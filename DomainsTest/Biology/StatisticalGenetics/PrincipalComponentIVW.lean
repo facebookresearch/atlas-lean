@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 
 open Matrix Domains.Biology.StatisticalGenetics.PrincipalComponentIVW
 
-private def corr : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1/2; 1/2, 1]
+private noncomputable def corr : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1/2; 1/2, 1]
 
 private theorem corr_symm : corr.IsSymm := by
   apply IsSymm.ext
