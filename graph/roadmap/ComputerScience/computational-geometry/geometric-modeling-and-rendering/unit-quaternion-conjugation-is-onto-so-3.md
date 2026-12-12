@@ -6,8 +6,9 @@
 
 ## Remarks
 
-The kernel of $\rho$ is $\{1, -1\}$: see [Unit quaternions with identity rotation matrix](../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-eq-one-iff.md). The homomorphism itself is the subject of [Unit quaternions map homomorphically into SO(3)](../../../Analysis/not-yet-classified/quaternion-rotation/exists-unitary-hom-special-orthogonal-gr.md).
+The source's claims beyond the statement above. The kernel of $\rho$ is $\{1, -1\}$: see [Unit quaternions with identity rotation matrix](../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-eq-one-iff.md). The homomorphism itself is the subject of [Unit quaternions map homomorphically into SO(3)](../../../Analysis/not-yet-classified/quaternion-rotation/exists-unitary-hom-special-orthogonal-gr.md).
 
 ## Sources
 
 - J. B. Kuipers, *Quaternions and Rotation Sequences*, Princeton University Press, 1999
+- J. Stillwell, *Naive Lie Theory*, Springer Undergraduate Texts in Mathematics, 2008, Sections 1.5 and 2.3, the source credited in the Lean docstring.
