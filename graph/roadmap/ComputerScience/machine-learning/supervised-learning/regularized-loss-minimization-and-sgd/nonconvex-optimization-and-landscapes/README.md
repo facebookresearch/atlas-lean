@@ -5,6 +5,8 @@ Convergence and landscape geometry for nonconvex objectives: the Polyak–Łojas
 - [Polyak–Łojasiewicz and quadratic-growth conditions](polyak-lojasiewicz-condition.md)
 - [Nonconvex SGD stationarity rate for smooth objectives](nonconvex-sgd-stationarity-rate.md)
 - [Convergence of SGD under the Polyak–Łojasiewicz inequality](sgd-under-polyak-lojasiewicz.md)
+- [Infimum of the Hessian Rayleigh quotient](min-hessian-eigenvalue.md)
+- [A specification for three strict-saddle predicates](strict-saddle-definitions.md)
 - [Strict saddle points and the strict saddle property](strict-saddle-property.md)
 - [Gradient descent avoids strict saddle points almost surely](gradient-descent-avoids-strict-saddles.md)
 - [Perturbed gradient descent escapes strict saddles in polylog dimension](perturbed-gradient-descent-escapes-saddles.md)
