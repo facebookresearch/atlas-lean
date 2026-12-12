@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Probability.Distributions.GammaConvolution
 public import MathlibExt.Probability.Distributions.GammaMoments
+public import MathlibExt.Probability.MarkovChain.PoissonTransportBalance
 public import MathlibExt.Probability.Moments.AffineJumpBalance
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Order.Field.GeomSum
@@ -383,8 +384,9 @@ private theorem mean_noise {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [I
   have ht (a b : ℕ) : Integrable (fun w => shot (fun t => X t w) a b) Q ∧
       ∫ w, shot (fun t => X t w) a b ∂Q = shot (fun t => ∫ w, X t w ∂Q) a b := by
     by_cases h : a = b ∧ a ≠ 0
-    · simp only [shot, ite_eq_left h, hx, and_self, and_true, true_and]
-    · simp only [shot, ite_eq_right h, integrable_zero, integral_zero, and_self]
+    · simp only [shot, ite_eq_left h, hx, and_self]
+    · simp only [shot, ite_eq_right h, integral_zero, and_true]
+      exact integrable_const _
   let D (x : ℕ → ℝ) := if i = j then
     if i = 0 then P.sb * x 0 + P.su * (1 - x 0) else P.gain i * x (i - 1) + P.loss L i * x i
     else 0
@@ -549,6 +551,56 @@ theorem elongation_statistics (n : ℕ) :
   refine ⟨hmass, integral_id_gammaMeasure hL ha, ?_⟩
   rw [variance_id_gammaMeasure hL ha, integral_id_gammaMeasure hL ha, Real.sqrt_div hL.le,
     Real.sqrt_sq ha.le, div_div_div_cancel_right₀ ha.ne', Real.sqrt_div_self']
+
+open scoped NNReal
+
+/-- **Constitutive promoter: a stationary product of Poisson laws.** With `L ≥ 1` segments and
+zero inactivation rate, on the `L+1` downstream coordinates take independent Poisson counts
+with the segment and mature means of Proposition 1. Their joint probability measure satisfies
+the full, state-by-state stationary master equation: immigration into the first site at `r`,
+transfer to the next site at `k`, detachment from each segment at `d`, and mature clearance
+at `dm`. This verifies a distributional result, not just vanishing cross-covariances.
+
+Sources: Filatova, Popović and Grima (2021), §2.3, constitutive limit following Eq. (9);
+Jahnke and Huisinga (2007), https://doi.org/10.1007/s00285-006-0034-x. -/
+theorem constitutive_product_law {L : ℕ} (hL : 0 < L) (hb : P.sb = 0) :
+    let m := fun j : Fin (L + 1) => (P.profile L (j.val + 1)).toNNReal
+    OpenTransportBalance (fun j : Fin (L + 1) => if j.val = 0 then P.r else 0)
+      (fun i => if i.val < L then P.d else P.dm)
+      (fun i j => if i.val + 1 = j.val then P.k else 0) (Measure.pi fun i => poissonMeasure (m i)) := by
+  let m := fun j : Fin (L + 1) => (P.profile L (j.val + 1)).toNNReal
+  have hm (j : Fin (L + 1)) : (m j : ℝ) = P.profile L (j.val + 1) := by
+    apply Real.coe_toNNReal
+    have hk := P.k_pos.le
+    have hd := P.d_nonneg
+    have hr := P.r_nonneg
+    have ha := P.su_pos.le
+    have hb' := P.sb_nonneg
+    have hdm := P.dm_pos.le
+    unfold profile
+    split_ifs <;> positivity
+  apply poisson_pi_transport_balance m
+  intro j
+  have row (a : Fin (L + 1)) : (∑ v : Fin (L + 1), if a.val + 1 = v.val then P.k else 0) =
+      if a.val < L then P.k else 0 := by
+    by_cases h : a.val < L
+    · let u : Fin (L + 1) := ⟨a.val + 1, by omega⟩
+      have e (v : Fin (L + 1)) : a.val + 1 = v.val ↔ v = u := by simp [Fin.ext_iff, u, eq_comm]
+      simp [e, h]
+    · have e (v : Fin (L + 1)) : a.val + 1 ≠ v.val := by have := v.isLt; omega
+      simp [e, h]
+  have l (a : Fin (L + 1)) :
+      (if a.val < L then P.d else P.dm) + (if a.val < L then P.k else 0) = P.loss L (a.val + 1) := by
+    by_cases h : a.val < L <;> simp [loss, h, Nat.succ_le_iff, add_comm]
+  rw [row, l, hm]
+  cases j using Fin.cases with
+  | zero =>
+    have f := P.feed_profile hL 0 (Nat.zero_le _)
+    simpa [gain, profile, hb, P.su_pos.ne', hL] using f
+  | succ t =>
+    have e (v : Fin (L + 1)) : v.val + 1 = t.succ.val ↔ v = t.castSucc := by simp [Fin.ext_iff]
+    have f := P.feed_profile hL (t.val + 1) (by have := t.isLt; omega)
+    simpa [e, ite_mul, hm, gain] using f
 
 end Rates
 
