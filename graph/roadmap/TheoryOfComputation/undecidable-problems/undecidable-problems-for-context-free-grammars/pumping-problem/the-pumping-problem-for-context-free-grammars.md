@@ -1,6 +1,6 @@
 # The pumping problem for context-free grammars is Π⁰₁-complete
 
-Whether the language of a given context-free grammar satisfies the context-free pumping lemma with a given pumping constant $p$ is undecidable, and complete for $\Pi^0_1$; for languages given by finite automata the question is decidable.
+Whether the language of a given context-free grammar satisfies the context-free pumping lemma with a given pumping constant $p$ is undecidable, and complete for $\Pi^0_1$.
 
 **Pumping with a constant.** A language $L \subseteq \Sigma^*$ *satisfies the context-free pumping lemma with constant* $p \in \mathbb{N}$ if every $z \in L$ with $|z| \ge p$ can be written as $z = uvwxy$ with $u, v, w, x, y \in \Sigma^*$, $|vx| \ge 1$ and $|vwx| \le p$, such that $u v^t w x^t y \in L$ for every $t \ge 0$. Every [context-free language](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md) satisfies it for some $p$ (the Bar-Hillel pumping lemma, in this one-constant form).
 
@@ -25,7 +25,7 @@ The source's claims beyond the statement above. Theorem 11: "Given a context-fre
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [The emptiness index set is Π⁰₁-complete](../../../degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md)
 - [Invalid Turing-machine computation histories form a linear context-free language](invalid-computation-histories.md)
-- [A regular language realizing any minimal context-free pumping constant](minimal-pumping-constant-realizable.md)
+- [Membership for context-free grammars is decidable](../../../decision-procedures/emptiness-of-context-free-grammars/tm2-decidable-mem-language.md)
 
 ## Sources
 

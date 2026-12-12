@@ -6,7 +6,6 @@ the same undecidability holds for linear context-free grammars, and the problem 
 the language is given instead by a finite automaton.
 
 - [Invalid Turing-machine computation histories form a linear context-free language](invalid-computation-histories.md)
-- [A regular language realizing any minimal context-free pumping constant](minimal-pumping-constant-realizable.md)
 - [The pumping problem for context-free grammars is Π⁰₁-complete](the-pumping-problem-for-context-free-grammars.md)
 
 ## Sources
