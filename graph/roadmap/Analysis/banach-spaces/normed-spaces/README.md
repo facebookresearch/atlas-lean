@@ -7,4 +7,5 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [Path connectedness in normed spaces](path-connectedness-in-normed-spaces/README.md)
 - [Unitization and completion of normed algebras](unitization-and-completion-of-normed-algebras/README.md)
 - [The operator norm is approached on the open unit ball](operator-norm-is-approached-on-the-open-unit-ball.md)
+- [Dual norm of value and derivative evaluation at one point](dual-norm-of-value-and-derivative-evaluation.md)
 - [Two norms on continuous functions](two-norms-on-continuous-functions/README.md)
