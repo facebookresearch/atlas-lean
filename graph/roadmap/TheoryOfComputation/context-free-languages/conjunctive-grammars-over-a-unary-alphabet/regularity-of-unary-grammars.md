@@ -2,7 +2,7 @@
 
 No algorithm decides, for a conjunctive grammar over a one-letter alphabet, whether its language is regular.
 
-**Theorem (Jeż and Okhotin; Theorem 5 of the source).** There is no algorithm that decides, given a [conjunctive grammar](conjunctive-grammars.md) $G$ over the alphabet $\{a\}$, whether $L(G)$ is regular. That is, under a standard computable encoding of these grammars by natural numbers, the set of codes of the grammars with a regular language is not decidable.
+**Theorem (Jeż and Okhotin; Theorem 5 of the source).** There is no algorithm that decides, given a [conjunctive grammar](conjunctive-grammars.md) $G$ over the alphabet $\{a\}$, whether $L(G)$ is regular, that is, whether $L(G) \subseteq a^*$ is accepted by a finite automaton. That is, under a standard computable encoding of these grammars by natural numbers, the set of codes of the grammars with a regular language is not decidable.
 
 ## Depends on
 
