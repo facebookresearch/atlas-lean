@@ -296,6 +296,108 @@ theorem expressible_const_comp [AddGroup.FG G] {C : Type*} [AddCommGroup C] (φ 
 
 /-! ### From functional equations to tilings (Theorem 4.1) -/
 
+namespace FunEq
+
+open scoped Pointwise
+
+variable {L : Type*} [AddCommGroup L]
+
+/-- The graph `{(x, γ x)}` of a function `γ : G → L`. -/
+def graph (γ : G → L) : Set (G × L) := {p | p.2 = γ p.1}
+
+/-- The tile `⋃_j {-shift j} × E j` of a functional equation (proof of Theorem 4.1). -/
+def tile (e : FunEq G L) : Set (G × L) := {p | ∃ j, p.1 = -e.shift j ∧ p.2 ∈ e.E j}
+
+/-- A graph solves the "vertical line test" tiling equation `A ⊕ ({0} × L) = G × L`. -/
+theorem isTiling_vertical_graph (γ : G → L) :
+    IsTiling ({0} ×ˢ (Set.univ : Set L)) (graph γ) := by
+  rw [Reductions.isTiling_iff]
+  refine ⟨fun g => ⟨(g.1, γ g.1), rfl, (0, g.2 - γ g.1), ⟨rfl, trivial⟩, ?_⟩, ?_⟩
+  · ext <;> simp
+  · rintro ⟨a, b⟩ ha ⟨f, u⟩ ⟨hf, -⟩ ⟨a', b'⟩ ha' ⟨f', u'⟩ ⟨hf', -⟩ he
+    simp only [graph, Set.mem_singleton_iff] at ha ha' hf hf'
+    change b = γ a at ha
+    change b' = γ a' at ha'
+    subst ha ha' hf hf'
+    simp only [Prod.mk_add_mk, add_zero, Prod.mk.injEq] at he
+    rw [he.1]
+
+/-- Every solution of the "vertical line test" tiling equation is a graph. -/
+theorem exists_eq_graph_of_isTiling_vertical {A : Set (G × L)}
+    (h : IsTiling ({0} ×ˢ (Set.univ : Set L)) A) : ∃ γ : G → L, A = graph γ := by
+  obtain ⟨hex, huniq⟩ := Reductions.isTiling_iff.1 h
+  choose p hp q hq hpq using fun g : G => hex (g, 0)
+  have hp1 : ∀ g, (p g).1 = g := fun g => by
+    have h1 := congrArg Prod.fst (hpq g)
+    have h2 : (q g).1 = 0 := (hq g).1
+    simpa [h2] using h1
+  refine ⟨fun g => (p g).2, Set.ext fun ⟨a, b⟩ => ⟨fun hab => ?_, fun hab => ?_⟩⟩
+  · have := huniq (a, b) hab (0, 0) ⟨rfl, trivial⟩ (p a) (hp a) (0, b - (p a).2) ⟨rfl, trivial⟩
+      (Prod.ext (by simp [hp1]) (by simp))
+    exact congrArg Prod.snd this
+  · change b = (p a).2 at hab
+    have : (a, b) = p a := Prod.ext (hp1 a).symm hab
+    rw [this]
+    exact hp a
+
+/-- The graph of a solution of `e` solves the tiling equation `A ⊕ tile e = G × L`. -/
+theorem isTiling_tile_of_holds {e : FunEq G L} {γ : G → L} (h : e.Holds γ) :
+    IsTiling (e.tile) (graph γ) := by
+  rw [Reductions.isTiling_iff]
+  refine ⟨fun ⟨y, z⟩ => ?_, ?_⟩
+  · obtain ⟨j, hj, -⟩ := h y z
+    exact ⟨(y + e.shift j, γ (y + e.shift j)), rfl, (-e.shift j, z - γ (y + e.shift j)),
+      ⟨j, rfl, hj⟩, Prod.ext (by simp) (by simp)⟩
+  · rintro ⟨x, b⟩ hb ⟨f, u⟩ ⟨j, hf, hu⟩ ⟨x', b'⟩ hb' ⟨f', u'⟩ ⟨j', hf', hu'⟩ he
+    change b = γ x at hb
+    change b' = γ x' at hb'
+    simp only at hf hu hf' hu'
+    subst hb hb' hf hf'
+    simp only [Prod.mk_add_mk, Prod.mk.injEq] at he
+    obtain ⟨he1, he2⟩ := he
+    obtain ⟨j₀, -, huq⟩ := h (x + -e.shift j) (γ x + u)
+    have h1 : j = j₀ := huq j (by beta_reduce; rwa [neg_add_cancel_right, add_sub_cancel_left])
+    have h2 : j' = j₀ := huq j' (by
+      beta_reduce; rwa [he1, he2, neg_add_cancel_right, add_sub_cancel_left])
+    have hx : x = x' := by
+      rw [h1, ← h2] at he1
+      exact add_right_cancel he1
+    subst hx
+    rfl
+
+/-- If `e` has some solution `γ₀`, then every graph solving `A ⊕ tile e = G × L` is the graph of a
+solution of `e`. (A solution of `e` forces the sets of terms with equal shifts to be disjoint.) -/
+theorem holds_of_isTiling_tile {e : FunEq G L} {γ₀ γ : G → L} (h₀ : e.Holds γ₀)
+    (h : IsTiling (e.tile) (graph γ)) : e.Holds γ := by
+  obtain ⟨hex, huniq⟩ := Reductions.isTiling_iff.1 h
+  intro x y
+  obtain ⟨⟨a, b⟩, hb, ⟨f, u⟩, ⟨j, hf, hu⟩, he⟩ := hex (x, y)
+  change b = γ a at hb
+  simp only at hf hu
+  subst hb hf
+  simp only [Prod.mk_add_mk, Prod.mk.injEq] at he
+  obtain ⟨he1, he2⟩ := he
+  have ha : a = x + e.shift j := by rw [← he1, neg_add_cancel_right]
+  subst ha
+  have hu' : u = y - γ (x + e.shift j) := by rw [← he2, add_sub_cancel_left]
+  subst hu'
+  refine ⟨j, hu, fun j' hj' => ?_⟩
+  beta_reduce at hj'
+  have hs : e.shift j' = e.shift j := by
+    have := huniq (x + e.shift j', γ (x + e.shift j')) rfl
+      (-e.shift j', y - γ (x + e.shift j')) ⟨j', rfl, hj'⟩
+      (x + e.shift j, γ (x + e.shift j)) rfl
+      (-e.shift j, y - γ (x + e.shift j)) ⟨j, rfl, hu⟩
+      (Prod.ext (by simp) (by simp))
+    exact add_left_cancel (congrArg Prod.fst this)
+  rw [hs] at hj'
+  obtain ⟨j₀, -, huq⟩ := h₀ x (γ₀ (x + e.shift j) + (y - γ (x + e.shift j)))
+  have h1 : j = j₀ := huq j (by beta_reduce; rw [add_sub_cancel_left]; exact hu)
+  have h2 : j' = j₀ := huq j' (by beta_reduce; rw [hs, add_sub_cancel_left]; exact hj')
+  rw [h1, h2]
+
+end FunEq
+
 /-- **Converting an aperiodic weakly expressible property into an aperiodic system of tiling
 equations** (Theorem 4.1 with the reduction of Theorem 4.16 to Theorem 3.4). -/
 theorem exists_aperiodicTilingSystem_of_weaklyExpressible {G H : Type} [AddCommGroup G]
@@ -303,6 +405,57 @@ theorem exists_aperiodicTilingSystem_of_weaklyExpressible {G H : Type} [AddCommG
     (hap : IsAperiodicProperty P) :
     ∃ (K : Type) (_ : AddCommGroup K) (_ : Finite K) (M : ℕ) (F : Fin M → Set (G × K)),
       0 < M ∧ (∀ i, (F i).Finite) ∧ (∀ i, (F i).Nonempty) ∧ IsAperiodicTilingSystem F := by
-  sorry
+  classical
+  obtain ⟨K, _, _, Q, ⟨S, hS⟩, hPQ⟩ := hP
+  obtain ⟨⟨α₀, hα₀⟩, hnp⟩ := hap
+  obtain ⟨β₀, hQ₀⟩ := (hPQ α₀).1 hα₀
+  have hγ₀ : ∀ e ∈ S, e.Holds (fun x => (α₀ x, β₀ x)) := (hS _).1 hQ₀
+  let F : Fin (S.length + 1) → Set (G × (H × K)) :=
+    Fin.cases ({0} ×ˢ Set.univ) (fun i => (S.get i).tile)
+  have hF0 : F 0 = {0} ×ˢ Set.univ := rfl
+  have hFs : ∀ i, F i.succ = (S.get i).tile := fun _ => rfl
+  refine ⟨H × K, inferInstance, inferInstance, S.length + 1, F, Nat.succ_pos _, ?_, ?_, ?_⟩
+  · intro i
+    refine Fin.cases ?_ (fun i => ?_) i
+    · rw [hF0]
+      exact (Set.finite_singleton _).prod Set.finite_univ
+    · rw [hFs]
+      refine (Set.finite_iUnion fun j => (Set.finite_singleton (-(S.get i).shift j)).prod
+        (Set.finite_univ (α := H × K))).subset ?_
+      rintro ⟨g, z⟩ ⟨j, hg, -⟩
+      exact Set.mem_iUnion.2 ⟨j, hg, trivial⟩
+  · intro i
+    refine Fin.cases ?_ (fun i => ?_) i
+    · rw [hF0]
+      exact ⟨(0, 0), rfl, trivial⟩
+    · rw [hFs]
+      obtain ⟨j, hj, -⟩ := hγ₀ _ (List.get_mem S i) 0 0
+      exact ⟨(-(S.get i).shift j, _), j, rfl, hj⟩
+  · refine ⟨⟨FunEq.graph (fun x => (α₀ x, β₀ x)), fun i => ?_⟩, fun A hA hper => ?_⟩
+    · refine Fin.cases ?_ (fun i => ?_) i
+      · rw [hF0]
+        exact FunEq.isTiling_vertical_graph _
+      · rw [hFs]
+        exact FunEq.isTiling_tile_of_holds (hγ₀ _ (List.get_mem S i))
+    · obtain ⟨γ, rfl⟩ := FunEq.exists_eq_graph_of_isTiling_vertical (hF0 ▸ hA 0)
+      have hQγ : Q γ := by
+        refine (hS γ).2 fun e he => ?_
+        obtain ⟨i, rfl⟩ := List.mem_iff_get.1 he
+        exact FunEq.holds_of_isTiling_tile (hγ₀ _ he) (hFs i ▸ hA i.succ)
+      refine hnp (fun x => (γ x).1) ((hPQ _).2 ⟨fun x => (γ x).2, hQγ⟩) ?_
+      obtain ⟨Λ, hΛ, s, hs⟩ := hper
+      refine ⟨Λ.comap (AddMonoidHom.inl G (H × K)), inferInstance, fun x h hh => ?_⟩
+      have hx : (x, γ x) ∈ FunEq.graph γ := rfl
+      rw [hs] at hx
+      obtain ⟨a, ha, l, hl, hal⟩ := hx
+      have hmem : (x + h, γ x) ∈ FunEq.graph γ := by
+        rw [hs]
+        refine ⟨a, ha, l + (h, 0), Λ.add_mem hl hh, ?_⟩
+        change a + (l + (h, 0)) = (x + h, γ x)
+        change a + l = (x, γ x) at hal
+        rw [← add_assoc, hal, Prod.mk_add_mk, add_zero]
+      change γ x = γ (x + h) at hmem
+      change (γ (x + h)).1 = (γ x).1
+      rw [hmem]
 
 end MathlibExt.Combinatorics.PeriodicTiling
