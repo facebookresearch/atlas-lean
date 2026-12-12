@@ -95,7 +95,10 @@
 - [The five-taxon pseudocaterpillar species tree has an anomaly zone](five-taxon-anomaly-zone-for-the-pseudocaterpilla.md)
 - [The five-taxon balanced species tree has an anomaly zone](five-taxon-anomaly-zone-for-the-balanced-shape.md)
 - [An anomalous root subtree makes the whole species tree anomalous](extension-lemma-anomaly-persists-when-adding-a-t.md)
-- [Every species tree with at least five species has an anomaly zone](every-species-tree-with-5-species-has-an-anomaly.md)
+- [Maximally probable labelled topology under the Yule model](n-maximally-probable-labelled-topology.md)
+- [A species tree that is not maximally probable has an anomaly zone](non-maximally-probable-species-trees-have-an-anomaly-zone.md)
+- [Maximally probable species trees on five to eight species have an anomaly zone](maximally-probable-small-species-trees-have-an-anomaly-zone.md)
+- [Every species tree with at least five species has an anomaly zone](every-species-tree-with-five-species-has-an-anomaly-zone.md)
 
 ## Unrooted quartets
 
