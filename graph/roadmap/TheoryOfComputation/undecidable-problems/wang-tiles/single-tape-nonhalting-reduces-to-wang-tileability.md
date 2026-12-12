@@ -1,13 +1,12 @@
 # Single-tape nonhalting reduces to Wang tileability
 
-Choose a finite tape alphabet $\Gamma$ with a blank symbol and primitive recursive coding, a finite state type $\Lambda$
-with a start state, a deterministic single-tape machine $M$, and a finite transition-closed state set witnessing
-[the undecidability of single-tape halting](../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md).
-Inputs are words $w : \operatorname{List}(\Gamma)$. Encode a finite Wang tile set by a finite list of quadruples of
-natural-number colors $(t_N,t_E,t_S,t_W)$, with duplicate entries ignored. The predicate that $M$ does not halt on
-$w$ is many-one reducible to the predicate that the encoded tile set admits a valid tiling of the plane: a multi-stack
-machine computes from the code of $w$ the code of a tile set $T_w$ such that $T_w$ tiles the plane if and only if
-$M$ does not halt on $w$.
+For every finite tape alphabet $\Gamma$ with a blank symbol and primitive recursive coding, state type $\Lambda$ with
+a start state, deterministic single-tape machine $M$, and finite set $S$ of states that contains the start state and
+is closed under the transitions of $M$, let inputs be words $w : \operatorname{List}(\Gamma)$. Encode a finite Wang
+tile set by a finite list of quadruples of natural-number colors $(t_N,t_E,t_S,t_W)$, with duplicate entries ignored.
+The predicate that $M$ does not halt on $w$ is many-one reducible to the predicate that the encoded tile set admits a
+valid tiling of the plane: a multi-stack machine computes from the code of $w$ the code of a tile set $T_w$ such that
+$T_w$ tiles the plane if and only if $M$ does not halt on $w$.
 
 ## Depends on
 
@@ -17,7 +16,6 @@ $M$ does not halt on $w$.
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 - [Compactness criterion for Wang tilings](exists-valid-iff-squares.md)
 
 ## Expansion
@@ -35,7 +33,7 @@ A complete expansion gives separate planned pages for:
 Durand, Romashchenko and Shen write that, to reduce a halting instance to the domino problem, one adds to the program
 embedded in their variable-zoom construction "the parallel computation of $M$ on the empty tape; if it terminates,
 this destroys the tiling." Linz's blank-tape transformation supplies the program that first writes $w$ and then
-simulates the fixed machine $M$.
+simulates the given machine $M$.
 
 ## Sources
 
