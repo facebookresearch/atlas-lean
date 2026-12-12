@@ -128,18 +128,20 @@ private lemma exp_bounds (t : ℝ) : partialExp 7 t ≤ exp (-t ^ 2) ∧
   obtain ⟨v, hv⟩ := rem 6
   constructor
   · apply sub_nonneg.mp
-    rw [hu]
+    rw [hu, show (-t ^ 2) ^ (7 + 1) = t ^ 16 by ring]
     positivity
   · apply sub_nonpos.mp
     rw [hv, show (-t ^ 2) ^ (6 + 1) = -(t ^ 14) by ring]
     exact div_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonneg_of_nonpos (exp_nonneg _) (neg_nonpos.mpr (by positivity))) (by positivity)
+      (mul_nonpos_of_nonneg_of_nonpos (exp_nonneg _) (neg_nonpos.mpr (by positivity)))
+      (by positivity)
 
 private lemma integral_partialExp (n : ℕ) (x : ℝ) :
     (∫ t in (0 : ℝ)..x, partialExp n t) = ∑ k ∈ Finset.range (n + 1),
       ((-1 : ℝ) ^ k / k.factorial) * (x ^ (2 * k + 1) / (2 * k + 1 : ℕ)) := by
   unfold partialExp
-  rw [intervalIntegral.integral_finsetSum (fun _ _ => Continuous.intervalIntegrable (by fun_prop) _ _)]
+  rw [intervalIntegral.integral_finsetSum
+    (fun _ _ => Continuous.intervalIntegrable (by fun_prop) _ _)]
   apply Finset.sum_congr rfl
   intro k _
   rw [intervalIntegral.integral_const_mul, integral_pow]
@@ -153,17 +155,18 @@ private lemma cutoff_bounds : 3.645 < chiSquareCriticalValue 1 (1/20) ∧
   have hs : 1.77 < √π ∧ √π < 1.78 := by
     constructor <;> nlinarith [Real.sq_sqrt pi_pos.le, sqrt_nonneg π, pi_gt_d2, pi_lt_d2]
   have hi : erf 1.35 < 0.95 := by
-    have hb := intervalIntegral.integral_mono_on (a := 0) (b := (1.35 : ℝ)) (by norm_num)
+    have hb := intervalIntegral.integral_mono_on (μ := volume) (a := 0) (b := (1.35 : ℝ)) (by norm_num)
       (f := fun t => exp (-t ^ 2)) (g := partialExp 6)
       (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (Continuous.intervalIntegrable (by unfold partialExp; fun_prop) _ _) (fun t _ => (exp_bounds t).2)
+      (Continuous.intervalIntegrable (by unfold partialExp; fun_prop) _ _)
+      (fun t _ => (exp_bounds t).2)
     rw [integral_partialExp] at hb
     norm_num [Finset.sum_range_succ, Nat.factorial] at hb
     unfold erf
     rw [div_mul_eq_mul_div, div_lt_iff₀ (sqrt_pos.mpr pi_pos)]
     linarith [hs.1]
   have lo : 0.95 ≤ erf 1.5 := by
-    have hb := intervalIntegral.integral_mono_on (a := 0) (b := (1.5 : ℝ)) (by norm_num)
+    have hb := intervalIntegral.integral_mono_on (μ := volume) (a := 0) (b := (1.5 : ℝ)) (by norm_num)
       (f := partialExp 7) (g := fun t => exp (-t ^ 2))
       (Continuous.intervalIntegrable (by unfold partialExp; fun_prop) _ _)
       (Continuous.intervalIntegrable (by fun_prop) _ _) (fun t _ => (exp_bounds t).1)
@@ -172,7 +175,7 @@ private lemma cutoff_bounds : 3.645 < chiSquareCriticalValue 1 (1/20) ∧
     unfold erf
     rw [div_mul_eq_mul_div, le_div_iff₀ (sqrt_pos.mpr pi_pos)]
     linarith [hs.2]
-  letI := isProbabilityMeasure_chiSquareMeasure (by decide : 0 < 1)
+  let := isProbabilityMeasure_chiSquareMeasure (by decide : 0 < 1)
   have hα : 1 - (1 / 20 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
   unfold chiSquareCriticalValue
   constructor
@@ -221,7 +224,8 @@ private lemma dispersed_log_ratio :
   rw [← dispersedFit.likelihood_selected 0, ← dispersedFit.likelihood_selected 10,
     dispersed_labels.1, dispersed_labels.2]
   simp only [ContaminationMixture.likelihood, Fintype.prod_bool, ↓reduceIte, Bool.false_eq_true]
-  have vpos (j : Bool) : 0 < dispersedFit.validDensity 0 j := gaussianPDFReal_pos _ _ _ (by decide)
+  have vpos (j : Bool) : 0 < dispersedFit.validDensity 0 j :=
+    gaussianPDFReal_pos _ _ _ (by norm_num [dispersedFit])
   have fpos (j : Bool) : 0 < dispersedFit.invalidDensity j := gaussianPDFReal_pos _ _ _ (by
     norm_num [dispersedFit])
   rw [log_mul (vpos _).ne' (vpos _).ne', log_mul (fpos _).ne' (fpos _).ne']
@@ -231,7 +235,8 @@ private lemma dispersed_log_ratio :
 -- strictly between q and 2q. The residual adjustment changes membership, not just a number.
 example : 10 ∉ dispersedFit.confidenceSet 0 1 ∧
     ∃ C, dispersedFit.adjustedConfidenceSet 0 = some C ∧ (10 : ℝ) ∈ C := by
-  have hadj : dispersedFit.adjustedConfidenceSet 0 = some (dispersedFit.confidenceSet 0 (sqrt 2)) := by
+  have hadj : dispersedFit.adjustedConfidenceSet 0 =
+      some (dispersedFit.confidenceSet 0 (sqrt 2)) := by
     rw [ContaminationMixture.adjustedConfidenceSet, dispersed_labels.1]
     norm_num [ContaminationMixture.assignedIVW, ivw, ivwWeight, weightedSSR, Fintype.sum_bool,
       dispersedFit]
