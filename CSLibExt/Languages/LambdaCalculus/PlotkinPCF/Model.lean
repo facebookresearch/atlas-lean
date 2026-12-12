@@ -36,7 +36,10 @@ instead; this file does not show that the two notions give the same function spa
 a flat domain is ω-continuous as soon as it is monotone, since every ω-chain of a flat domain is
 eventually constant (`flat_ωScottContinuous`); the conditionals are ω-continuous curried maps of
 three arguments by this criterion applied to each argument. `Tm.denote` is the denotation
-`𝒜_PA[[M]]` of a term, an ω-continuous map from environments to the domain of its type.
+`𝒜_PA[[M]]` of a term, an ω-continuous map from environments to the domain of its type. Applied
+to parallel or, the denotation of the term `M_n` (`Tm.parallelOrTest`), Plotkin's term for
+`n = 0, 1`, is `n` (`Tm.denote_parallelOrTest_apply`), so `M₀` and `M₁` have different
+denotations (`Tm.denote_parallelOrTest_zero_ne_one`).
 -/
 
 @[expose] public section
@@ -296,6 +299,70 @@ theorem denote_condOfPcond (σ : Ground) : denote (condOfPcond σ) η = denote (
       · rw [pcondFun_none_of_ne hy, pcondFun_none_of_eq]
   · simp [pcondFun_tt, condFun_tt]
   · simp [pcondFun_ff, condFun_ff]
+
+/-! ### The terms `M_n` of Plotkin's counterexample -/
+
+theorem denote_parallelOrTest (η : Env []) (V : Ty.dom (Ty.o ⇒ Ty.o ⇒ Ty.o)) (n : ℕ) :
+    denote (parallelOrTest n) η V =
+      condFun (V (Part.some true) Part.none)
+        (condFun (V Part.none (Part.some true))
+          (condFun (V (Part.some false) (Part.some false)) Part.none (Part.some n)) Part.none)
+        Part.none := by
+  -- Unfolded, the denotation is three nested sequential conditionals on values of `V`, with the
+  -- denotations of the divergent terms `Ω` in place of `⊥`.
+  have hΩ (σ : Ground) :
+      denote (Γ := [Ty.o ⇒ Ty.o ⇒ Ty.o]) (omega (.base σ)) (η, V) = Part.none :=
+    denote_omega _ _
+  have e : denote (parallelOrTest n) η V =
+      condFun (V (Part.some true) (denote (Γ := [Ty.o ⇒ Ty.o ⇒ Ty.o]) (omega Ty.o) (η, V)))
+        (condFun (V (denote (Γ := [Ty.o ⇒ Ty.o ⇒ Ty.o]) (omega Ty.o) (η, V)) (Part.some true))
+          (condFun (V (Part.some false) (Part.some false))
+            (denote (Γ := [Ty.o ⇒ Ty.o ⇒ Ty.o]) (omega Ty.ι) (η, V)) (Part.some n))
+          (denote (Γ := [Ty.o ⇒ Ty.o ⇒ Ty.o]) (omega Ty.ι) (η, V)))
+        (denote (Γ := [Ty.o ⇒ Ty.o ⇒ Ty.o]) (omega Ty.ι) (η, V)) := rfl
+  rw [e, hΩ .o, hΩ .ι]
+
+/-- **Applied to parallel or, the denotation of $M_n$ yields $n$.** Let $D_o$ be the flat domain
+`Part Bool` of truth values $\bot$, $\mathit{tt}$, $\mathit{ff}$, which the ground type $o$
+denotes, and let $V$ be an element of the domain of $o \to o \to o$, an ω-continuous map from
+$D_o$ to the ω-continuous maps from $D_o$ to $D_o$; write $V(p, q)$ for $V(p)(q)$. Suppose that
+$V$ is parallel or: $V(\mathit{tt}, x) = \mathit{tt}$ and $V(x, \mathit{tt}) = \mathit{tt}$ for
+every $x \in D_o$, and $V(\mathit{ff}, \mathit{ff}) = \mathit{ff}$. Then for every natural
+number $n$, the denotation of the closed term $M_n$ (`parallelOrTest n`) in the standard model,
+in the empty environment $\eta$ and applied to $V$, is the natural number $n$, an element of the
+flat domain `Part ℕ`.
+
+Source: G. D. Plotkin, "LCF considered as a programming language", *Theoretical Computer
+Science* 5(3):223–255, 1977, <https://homepages.inf.ed.ac.uk/gdp/publications/LCF.pdf>,
+Section 4: the terms $M_0, M_1$ of Fig. 5 and the function $V$ of Table 1. Plotkin states this
+for $n = 0, 1$; the statement for every $n$ is derived here. -/
+theorem denote_parallelOrTest_apply (η : Env []) (V : Ty.dom (Ty.o ⇒ Ty.o ⇒ Ty.o))
+    (h_tt_left : ∀ x : Part Bool, V (Part.some true) x = Part.some true)
+    (h_tt_right : ∀ x : Part Bool, V x (Part.some true) = Part.some true)
+    (h_ff : V (Part.some false) (Part.some false) = Part.some false) (n : ℕ) :
+    denote (parallelOrTest n) η V = Part.some n := by
+  rw [denote_parallelOrTest, h_tt_left, h_tt_right, h_ff, condFun_tt, condFun_tt, condFun_ff]
+
+/-- **$M_0$ and $M_1$ have different denotations.** The denotations in the standard model of
+Plotkin's closed terms $M_0$ and $M_1$ (`parallelOrTest 0` and `parallelOrTest 1`), as
+ω-continuous maps from environments, are different.
+
+Source: G. D. Plotkin, "LCF considered as a programming language", *Theoretical Computer
+Science* 5(3):223–255, 1977, <https://homepages.inf.ed.ac.uk/gdp/publications/LCF.pdf>,
+Section 4: the terms $M_0, M_1$ of Fig. 5 and the function $V$ of Table 1. -/
+theorem denote_parallelOrTest_zero_ne_one :
+    denote (parallelOrTest 0) ≠ denote (parallelOrTest 1) := by
+  intro h
+  -- Both denotations applied to the denotation of the term `parallelOr`, which is parallel or.
+  have hV := denote_parallelOr_eq (Γ := []) PUnit.unit
+  have key (n : ℕ) :
+      denote (parallelOrTest n) PUnit.unit (denote (Γ := []) parallelOr PUnit.unit) =
+        Part.some n :=
+    denote_parallelOrTest_apply _ _ (fun _ => by rw [hV]; simp) (fun _ => by rw [hV]; simp)
+      (by rw [hV]; simp) n
+  have h01 := (key 0).symm.trans
+    ((congrArg (fun f => f PUnit.unit (denote (Γ := []) parallelOr PUnit.unit)) h).trans (key 1))
+  simp at h01
 
 end Tm
 
