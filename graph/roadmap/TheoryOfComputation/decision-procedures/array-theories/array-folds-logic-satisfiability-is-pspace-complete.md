@@ -1,6 +1,6 @@
 # Satisfiability of array folds logic is PSPACE-complete
 
-The following decision problem is PSPACE-complete: given a well-formed [array folds logic](array-folds-logic-formulas.md) formula, decide whether it is satisfiable.
+Under the syntax and semantics adopted in the cited source, the following decision problem is PSPACE-complete: given an [array folds logic](array-folds-logic-formulas.md) formula whose folds use [array fold programs](array-fold-programs.md) satisfying the stated branch and control-flow requirements, decide whether it is satisfiable.
 
 ## Remarks
 
