@@ -104,10 +104,6 @@ public theorem exponential_growth_generation_time
       have hsub : t - t₀ ≠ 0 := ne_of_gt (sub_pos.mpr hlt)
       field_simp
 
-end WantedExt.Biology.GenerationTimeWanted
-
-namespace Domains.Biology.Microbiology.MicrobialGrowth
-
 /-- **Generation time in exponential growth.** A population model grows exponentially with
 generation time `g` when, on a nondegenerate real time interval `I` (`Set.OrdConnected` with two
 distinct points) with reference time `t₀ ∈ I`, initial population size or cell density `N₀ > 0`
@@ -129,4 +125,4 @@ public def HasExponentialGrowthWithGenerationTime (I : Set ℝ) (N : ℝ → ℝ
   Set.OrdConnected I ∧ (∃ a ∈ I, ∃ b ∈ I, a < b) ∧ t₀ ∈ I ∧ 0 < N₀ ∧ 0 < g ∧
     ∀ t ∈ I, N t = N₀ * (2 : ℝ) ^ ((t - t₀) / g)
 
-end Domains.Biology.Microbiology.MicrobialGrowth
+end WantedExt.Biology.GenerationTimeWanted

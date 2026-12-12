@@ -27,8 +27,8 @@ https://openstax.org/books/microbiology/pages/9-1-how-microbes-grow.
 
 namespace DomainsTest.Biology.GenerationTime
 
-open WantedExt.Biology.GenerationTimeWanted (exponential_growth_generation_time)
-open Domains.Biology.Microbiology.MicrobialGrowth (HasExponentialGrowthWithGenerationTime)
+open WantedExt.Biology.GenerationTimeWanted
+  (exponential_growth_generation_time HasExponentialGrowthWithGenerationTime)
 
 example : (fun t : ℝ ↦ 3 * (2 : ℝ) ^ ((t - 1) / 2)) 1 = 3 := by
   have h := exponential_growth_generation_time (I := Set.Icc (0 : ℝ) 10)
