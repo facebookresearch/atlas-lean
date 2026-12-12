@@ -3,6 +3,7 @@
 - [Integrability of a compact-support character Fourier kernel](integrable-haar-fourier-kernel.md)
 - [Fourier integral at an inverse continuous character](fourier-integral.md)
 - [Conjugate-character scalar formula of the Fourier integral](fourier-integral-apply.md)
+- [Fourier transforms of three radial exponential profiles in three dimensions](fourier-transforms-of-three-radial-exponential-profiles.md)
 - [Almost-everywhere equality preserves the Fourier integral](fourier-integral-congr-ae.md)
 - [Complex scalar homogeneity of the totalized Fourier integral](fourier-integral-const-smul.md)
 - [L¹ integral upper bound of a character Fourier value](norm-fourier-integral-le-integral-norm.md)
