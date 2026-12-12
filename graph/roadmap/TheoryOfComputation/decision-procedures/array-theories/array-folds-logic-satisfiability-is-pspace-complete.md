@@ -2,7 +2,9 @@
 
 The following decision problem is PSPACE-complete: given a well-formed [array folds logic](array-folds-logic-formulas.md) formula, decide whether it is satisfiable.
 
-For membership, the source translates the folds over each array to reversal-bounded symbolic counter machines and proves an exponential small-model property. A nondeterministic machine can guess each exponentially long array one cell at a time, simulate all its folds and keep the integer variables, fold counters and the current position in polynomial space; nondeterministic polynomial space is PSPACE. For hardness, the source gives a polynomial-time reduction from nonemptiness of the intersection of deterministic finite automata, using one fold per automaton over a shared array.
+## Remarks
+
+The source's claims beyond the statement above. For membership, it translates the folds over each array to reversal-bounded symbolic counter machines and proves an exponential small-model property. A nondeterministic machine can guess each exponentially long array one cell at a time, simulate all its folds and keep the integer variables, fold counters and the current position in polynomial space; nondeterministic polynomial space is PSPACE. For hardness, the source gives a polynomial-time reduction from nonemptiness of the intersection of deterministic finite automata, using one fold per automaton over a shared array.
 
 ## Depends on
 
