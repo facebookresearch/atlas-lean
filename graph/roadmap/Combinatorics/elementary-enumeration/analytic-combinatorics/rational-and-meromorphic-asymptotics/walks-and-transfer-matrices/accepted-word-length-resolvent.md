@@ -9,13 +9,13 @@ It is the weighted length series of distinct accepted words if the automaton is 
 ## Depends on
 
 - [Count At Length](../../../../../TheoryOfComputation/undecidable-problems/extended-finite-automata/count-at-length.md)
-- [Language accepted from a DFA state](../../../../../TheoryOfComputation/regular-languages/automata-and-expressions/kleene-s-theorem/from-state.md)
+- [Language accepted from a DFA state](../../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/from-state.md)
 
 ## Proof depends on
 
 - [Walk length generating functions](walk-length-resolvent.md)
-- [Weighted automata over a semiring](../../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/weighted-automata-over-a-semiring.md)
-- [Linear representations of recognizable series](../../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/linear-representations-of-recognizable-series.md)
+- [Weighted automata over a semiring](../../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/weighted-automata-over-a-semiring.md)
+- [Linear representations of recognizable series](../../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/linear-representations-of-recognizable-series.md)
 
 ## Sources
 

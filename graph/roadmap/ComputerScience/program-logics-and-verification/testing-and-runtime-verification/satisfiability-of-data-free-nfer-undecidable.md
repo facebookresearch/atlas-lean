@@ -20,7 +20,7 @@ The proof reduces nonemptiness of the intersection of two context-free languages
 
 - [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
 - [The Post correspondence problem is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Chomsky normal form theorem](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/exists-chomsky-normal-form.md)
+- [Chomsky normal form theorem](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/exists-chomsky-normal-form.md)
 
 ## Sources
 

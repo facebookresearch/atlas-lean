@@ -19,7 +19,7 @@ The paper also proves model checking for these programs to be in EXPTIME, and no
 
 ## Depends on
 
-- [Semirings and formal power series on a free monoid](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md)
+- [Semirings and formal power series on a free monoid](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

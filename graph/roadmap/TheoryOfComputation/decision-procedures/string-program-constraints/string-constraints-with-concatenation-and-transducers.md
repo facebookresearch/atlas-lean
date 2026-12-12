@@ -4,7 +4,7 @@ A string constraint with concatenation and transducers is a conjunction of relat
 
 Fix a finite alphabet $\Sigma$ and countably many string variables $x, y, z, \dots$ ranging over $\Sigma^*$.
 
-- An *atomic relational constraint* is $y = x_1 \cdots x_n$ (with $n \in \mathbb{N}$ and $y, x_1, \dots, x_n$ variables, not necessarily distinct), $y = w$ with $w \in \Sigma^*$ a constant word, or $R(x, y)$, where $R \subseteq \Sigma^* \times \Sigma^*$ is a [rational relation](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md) given by a transducer. A *relational constraint* is a finite conjunction of atomic relational constraints.
+- An *atomic relational constraint* is $y = x_1 \cdots x_n$ (with $n \in \mathbb{N}$ and $y, x_1, \dots, x_n$ variables, not necessarily distinct), $y = w$ with $w \in \Sigma^*$ a constant word, or $R(x, y)$, where $R \subseteq \Sigma^* \times \Sigma^*$ is a [rational relation](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md) given by a transducer. A *relational constraint* is a finite conjunction of atomic relational constraints.
 - An *atomic regular constraint* is $P(x)$, where $P \subseteq \Sigma^*$ is the language of a given nondeterministic finite automaton (finitely many states, initial and final states, and letter-labelled transitions; $P$ is the set of words labelling a path from an initial to a final state). A *regular constraint* is a Boolean combination (with $\wedge$, $\vee$, $\neg$) of atomic regular constraints.
 - A *string constraint* is the conjunction of a relational constraint and a regular constraint.
 
@@ -14,7 +14,7 @@ General word equations $x_1 \cdots x_n = y_1 \cdots y_m$ are expressed by two eq
 
 ## Depends on
 
-- [Rational relations and transducers](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md)
+- [Rational relations and transducers](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
 
 ## Proof depends on
 

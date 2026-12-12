@@ -18,8 +18,8 @@ Almost-sure reachability (qualitative existence) is decidable for POMDPs (one pl
 ## Proof depends on
 
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [The emptiness problem for probabilistic automata is undecidable](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/emptiness-problem-for-probabilistic-automata.md)
-- [The value-1 problem for probabilistic automata is undecidable](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/value-1-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](../../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
+- [The value-1 problem for probabilistic automata is undecidable](../../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/value-1-problem-for-probabilistic-automata.md)
 
 ## Expansion
 

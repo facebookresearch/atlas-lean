@@ -28,8 +28,8 @@ For MDPs with perfect observation and secrets given as DPA, the value is computa
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/emptiness-problem-for-probabilistic-automata.md)
-- [The value-1 problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/value-1-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
+- [The value-1 problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/value-1-problem-for-probabilistic-automata.md)
 
 ## Expansion
 

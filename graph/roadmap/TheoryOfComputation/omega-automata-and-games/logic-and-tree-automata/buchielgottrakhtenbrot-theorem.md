@@ -8,7 +8,7 @@ Let $\Sigma$ be a finite alphabet and view a nonempty word $w = a_1 \cdots a_n$ 
 
 ## Proof depends on
 
-- [Homomorphic images of regular languages over finite alphabets are regular](../../regular-languages/automata-and-expressions/closure-properties-of-regular-languages/hom-image.md)
+- [Homomorphic images of regular languages over finite alphabets are regular](../../automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-of-regular-languages/hom-image.md)
 
 ## Expansion
 

@@ -10,7 +10,7 @@ universality for nondeterministic automata, since such an automaton is an altern
 
 ## Proof depends on
 
-- [Universality of nondeterministic finite automata is PSPACE-complete](../../regular-languages/automata-and-expressions/decision-problems-for-finite-automata/universality-of-finite-automata-is-pspace-complete.md)
+- [Universality of nondeterministic finite automata is PSPACE-complete](../../automata-and-formal-languages/regular-languages-and-finite-automata/decision-problems-for-finite-automata/universality-of-finite-automata-is-pspace-complete.md)
 - [Alternating automata recognize exactly the regular languages](alternating-automata-recognize-exactly-the-regular.md)
 - [Complementing alternating automata by dualization](complementing-alternating-automata-by-dualization.md)
 

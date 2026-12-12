@@ -7,7 +7,7 @@ If $L$ excludes the empty word and every word in $L^*$ has a unique ordered fact
 ## Depends on
 
 - [Count At Length](../../../../../TheoryOfComputation/undecidable-problems/extended-finite-automata/count-at-length.md)
-- [Language denoted by a regular expression](../../../../../TheoryOfComputation/regular-languages/automata-and-expressions/kleene-s-theorem/is-regex-denoted.md)
+- [Language denoted by a regular expression](../../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 A Parikh automaton is a finite automaton whose transitions also carry vectors of natural numbers; over infinite words, a run is accepting when accepting states and prefix sums in a semilinear set occur together according to a safety, reachability, Büchi or co-Büchi condition.
 
-**Definition.** Let $\Sigma$ be a finite alphabet, $d \ge 1$ and $D \subseteq \mathbb N^d$ finite. A *Parikh automaton* (PA) is a pair $(\mathcal A, C)$ where $\mathcal A = (Q, \Sigma \times D, q_I, \Delta, F)$ is a nondeterministic finite automaton over $\Sigma \times D$ and $C \subseteq \mathbb N^d$ is [semilinear](../../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md). As an input, the vectors are written in binary and $C$ is given as a finite union of linear sets $\{\vec v_0+c_1\vec v_1+\cdots+c_k\vec v_k : c_i\in\mathbb N\}$, each by the list $(\vec v_0,\dots,\vec v_k)$. It is *deterministic* if for each state $q$ and letter $a \in \Sigma$ there is at most one pair $(q', \vec v)$ with $(q, (a, \vec v), q') \in \Delta$. An infinite run $(q_0, w_0, q_1)(q_1, w_1, q_2) \cdots$ of $\mathcal A$ with $q_0 = q_I$ processes the projection to $\Sigma$ of $w_0 w_1 \cdots$; write $\Phi_n$ for the sum of the vectors of $w_0 \cdots w_{n-1}$, so $\Phi_0 = \vec 0$ for the empty prefix. The run is
+**Definition.** Let $\Sigma$ be a finite alphabet, $d \ge 1$ and $D \subseteq \mathbb N^d$ finite. A *Parikh automaton* (PA) is a pair $(\mathcal A, C)$ where $\mathcal A = (Q, \Sigma \times D, q_I, \Delta, F)$ is a nondeterministic finite automaton over $\Sigma \times D$ and $C \subseteq \mathbb N^d$ is [semilinear](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md). As an input, the vectors are written in binary and $C$ is given as a finite union of linear sets $\{\vec v_0+c_1\vec v_1+\cdots+c_k\vec v_k : c_i\in\mathbb N\}$, each by the list $(\vec v_0,\dots,\vec v_k)$. It is *deterministic* if for each state $q$ and letter $a \in \Sigma$ there is at most one pair $(q', \vec v)$ with $(q, (a, \vec v), q') \in \Delta$. An infinite run $(q_0, w_0, q_1)(q_1, w_1, q_2) \cdots$ of $\mathcal A$ with $q_0 = q_I$ processes the projection to $\Sigma$ of $w_0 w_1 \cdots$; write $\Phi_n$ for the sum of the vectors of $w_0 \cdots w_{n-1}$, so $\Phi_0 = \vec 0$ for the empty prefix. The run is
 
 - *safety accepting* if $\Phi_n \in C$ and $q_n \in F$ for all $n \ge 0$;
 - *synchronous reachability accepting* if $\Phi_n \in C$ and $q_n \in F$ for some $n \ge 0$;
@@ -15,7 +15,7 @@ The corresponding automata are safety (SPA), synchronous and asynchronous reacha
 
 ## Depends on
 
-- [Semilinear set of vectors](../../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md)
+- [Semilinear set of vectors](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 
 ## Proof depends on
 

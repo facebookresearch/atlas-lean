@@ -12,10 +12,10 @@ theorem $\mathrm{NL} = \mathrm{coNL}$ and Ladner's theorem, and
 Baker–Gill–Solovay [oracles](hierarchy-theorems-and-barriers/relativization-and-oracle-separations/README.md) relative
 to which P and NP differ or coincide.
 
-In [regular languages](regular-languages/README.md), Kleene's theorem identifies the languages of finite automata with
-those of regular expressions, and [minimization](regular-languages/minimization/README.md) rests on the Myhill–Nerode
-theorem. [Context-free languages](context-free-languages/README.md) has normal forms, CYK and Earley recognizers, the
-equivalence of grammars with [pushdown automata](context-free-languages/grammars-and-pushdown-automata/README.md), and
+In [regular languages](automata-and-formal-languages/README.md), Kleene's theorem identifies the languages of finite automata with
+those of regular expressions, and [minimization](automata-and-formal-languages/automaton-minimization-and-algebraic-theory/README.md) rests on the Myhill–Nerode
+theorem. [Context-free languages](automata-and-formal-languages/context-free-grammars-and-parsing/README.md) has normal forms, CYK and Earley recognizers, the
+equivalence of grammars with [pushdown automata](automata-and-formal-languages/context-free-grammars-and-parsing/README.md), and
 the pumping and Ogden lemmas, and [decision procedures](decision-procedures/README.md) decide emptiness and
 equivalence of finite automata and emptiness of context-free grammars.
 
@@ -43,10 +43,8 @@ algorithms.
 - [Degrees of unsolvability and the arithmetical hierarchy](degrees-and-hierarchies/README.md)
 - [Undecidable problems](undecidable-problems/README.md)
 - [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
-- [Finite automata and regular languages](regular-languages/README.md)
+- [Automata and formal languages](automata-and-formal-languages/README.md)
 - [Automata on infinite words and infinite games](omega-automata-and-games/README.md)
-- [Context-free languages](context-free-languages/README.md)
-- [Context-sensitive languages](context-sensitive-languages/README.md)
 - [Complexity classes](complexity-classes/README.md)
 - [Hierarchy theorems and proof barriers](hierarchy-theorems-and-barriers/README.md)
 - [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)

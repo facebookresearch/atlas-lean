@@ -19,12 +19,12 @@ where $\mathrm{replaceAll}_e(x, y)$ is the [leftmost-longest replaceAll](leftmos
 
 - [Backward propagation decides path feasibility](backward-propagation-decides-path-feasibility.md)
 - [Leftmost-longest replaceAll](leftmost-longest-replaceall.md)
-- [Two-way transducers and MSO-definable string transductions](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/two-way-transducers-and-mso-transductions.md)
-- [Rational relations and transducers](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md)
+- [Two-way transducers and MSO-definable string transductions](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/two-way-transducers-and-mso-transductions.md)
+- [Rational relations and transducers](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
 
 ## Proof depends on
 
-- [Finite two-way nondeterministic automata accept regular languages](../../regular-languages/automata-and-expressions/two-way-finite-automata/language-is-regular-2.md)
+- [Finite two-way nondeterministic automata accept regular languages](../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/language-is-regular-2.md)
 
 ## Expansion
 

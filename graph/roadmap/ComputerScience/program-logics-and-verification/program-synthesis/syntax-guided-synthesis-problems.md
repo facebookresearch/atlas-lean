@@ -5,7 +5,7 @@ A syntax-guided synthesis (SyGuS) instance consists of a background first-order 
 ## Depends on
 
 - [Background theories in typed first-order logic](../../../Logic/first-order-logic/background-theories-in-typed-first-order-logic.md)
-- [Language generated from a nonterminal](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-grammars/language-from.md)
+- [Language generated from a nonterminal](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/language-from.md)
 
 ## Sources
 
