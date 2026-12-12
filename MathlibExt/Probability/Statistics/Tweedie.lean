@@ -108,15 +108,9 @@ private lemma abs_mul_exp_le {v : ℝ} (hv : 0 < v) (t : ℝ) :
     rw [this]
     apply div_nonneg _ (by positivity)
     nlinarith [sq_nonneg (|t| - v), abs_nonneg t, sq_nonneg |t|]
-  have hexp : rexp (-t ^ 2 / (2 * v)) * rexp (t ^ 2 / (2 * v)) = 1 := by
-    rw [← Real.exp_add]; ring_nf; simp
-  have hpos := Real.exp_pos (-t ^ 2 / (2 * v))
-  calc |t| * rexp (-t ^ 2 / (2 * v))
-      ≤ (v + 1) * (1 + t ^ 2 / (2 * v)) * rexp (-t ^ 2 / (2 * v)) :=
-        mul_le_mul_of_nonneg_right h2 hpos.le
-    _ ≤ (v + 1) * rexp (t ^ 2 / (2 * v)) * rexp (-t ^ 2 / (2 * v)) := by
-        gcongr
-    _ = v + 1 := by rw [mul_assoc, mul_comm (rexp _), hexp, mul_one]
+  rw [neg_div, Real.exp_neg, mul_inv_le_iff₀ (Real.exp_pos _)]
+  refine h2.trans ?_
+  gcongr
 
 private lemma gaussianPDFReal_le (μ : ℝ) (v : ℝ≥0) (y : ℝ) :
     gaussianPDFReal μ v y ≤ (√(2 * π * v))⁻¹ := by
@@ -159,6 +153,19 @@ private lemma integrable_mul_gaussianPDFReal_param (g : Measure ℝ) [IsFiniteMe
     ((integrable_gaussianPDFReal_param g v x).const_mul x)
   refine h.congr (Filter.Eventually.of_forall fun μ => ?_)
   simp only [Pi.add_apply]
+  ring
+
+/-- For a finite measure `g` and `v > 0`, the integral `∫ (μ - x) / v φ_v(x - μ) g(dμ)` equals
+`(∫ μ φ_v(x - μ) g(dμ) - x f(x)) / v`, with `f` the marginal density. -/
+private lemma integral_sub_div_mul_gaussianPDFReal (g : Measure ℝ) [IsFiniteMeasure g]
+    {v : ℝ≥0} [NeZero v] (x : ℝ) :
+    ∫ μ, (μ - x) / v * gaussianPDFReal μ v x ∂g =
+      ((∫ μ, μ * gaussianPDFReal μ v x ∂g) - x * gaussianMixtureDensity g v x) / v := by
+  rw [gaussianMixtureDensity, ← integral_const_mul,
+    ← integral_sub (integrable_mul_gaussianPDFReal_param g (NeZero.ne v) x)
+      ((integrable_gaussianPDFReal_param g v x).const_mul x), ← integral_div]
+  congr 1
+  ext μ
   ring
 
 /-- **The marginal density of a Gaussian location mixture is differentiable.** For a finite
@@ -210,15 +217,7 @@ theorem gaussianPosteriorMean_eq_add_mul_deriv_log (g : Measure ℝ) [IsFiniteMe
   have hvR : (v : ℝ) ≠ 0 := by exact_mod_cast hv
   have hf := gaussianMixtureDensity_pos g (v := v) x
   rw [((hasDerivAt_gaussianMixtureDensity g (v := v) x).log hf.ne').deriv, gaussianPosteriorMean]
-  have hsplit : ∫ μ, (μ - x) / v * gaussianPDFReal μ v x ∂g =
-      ((∫ μ, μ * gaussianPDFReal μ v x ∂g) - x * gaussianMixtureDensity g v x) / v := by
-    rw [gaussianMixtureDensity, ← integral_const_mul,
-      ← integral_sub (integrable_mul_gaussianPDFReal_param g hv x)
-        ((integrable_gaussianPDFReal_param g v x).const_mul x), ← integral_div]
-    congr 1
-    ext μ
-    ring
-  rw [hsplit]
+  rw [integral_sub_div_mul_gaussianPDFReal g x]
   field_simp
   ring
 
@@ -236,16 +235,13 @@ noncomputable def gaussianPosteriorSecondMoment (g : Measure ℝ) (v : ℝ≥0) 
 
 private lemma sq_mul_exp_le {v : ℝ} (hv : 0 < v) (t : ℝ) :
     t ^ 2 * rexp (-t ^ 2 / (2 * v)) ≤ 2 * v := by
-  have h1 : t ^ 2 / (2 * v) ≤ rexp (t ^ 2 / (2 * v)) := by
-    have := Real.add_one_le_exp (t ^ 2 / (2 * v)); linarith
-  have hexp : rexp (-t ^ 2 / (2 * v)) * rexp (t ^ 2 / (2 * v)) = 1 := by
-    rw [← Real.exp_add]; ring_nf; simp
-  have hpos := Real.exp_pos (-t ^ 2 / (2 * v))
-  have h2 : t ^ 2 = 2 * v * (t ^ 2 / (2 * v)) := by field_simp
   calc t ^ 2 * rexp (-t ^ 2 / (2 * v))
-      = 2 * v * (t ^ 2 / (2 * v)) * rexp (-t ^ 2 / (2 * v)) := by rw [← h2]
-    _ ≤ 2 * v * rexp (t ^ 2 / (2 * v)) * rexp (-t ^ 2 / (2 * v)) := by gcongr
-    _ = 2 * v := by rw [mul_assoc, mul_comm (rexp _), hexp, mul_one]
+      = 2 * v * (t ^ 2 / (2 * v) * rexp (-(t ^ 2 / (2 * v)))) := by
+        rw [neg_div, ← mul_assoc, mul_div_cancel₀ _ (by positivity)]
+    _ ≤ 2 * v * rexp (-1) := by gcongr; exact Real.mul_exp_neg_le_exp_neg_one _
+    _ ≤ 2 * v := by
+        rw [mul_le_iff_le_one_right (by positivity), Real.exp_le_one_iff]
+        norm_num
 
 private lemma sq_sub_mul_gaussianPDFReal_le (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (y : ℝ) :
     (μ - y) ^ 2 * gaussianPDFReal μ v y ≤ 2 * v * (√(2 * π * v))⁻¹ := by
@@ -332,10 +328,8 @@ theorem gaussianPosteriorSecondMoment_sub_sq_eq (g : Measure ℝ) [IsFiniteMeasu
   have i0 := integrable_gaussianPDFReal_param g v x
   have i1 := integrable_mul_gaussianPDFReal_param g hv x
   have i2 := integrable_sq_mul_gaussianPDFReal_param g hv x
-  have hF1 : ∫ μ, (μ - x) / v * gaussianPDFReal μ v x ∂g = (N1 - x * N0) / v := by
-    simp only [N0, N1, f, gaussianMixtureDensity]
-    rw [← integral_const_mul, ← integral_sub i1 (i0.const_mul x), ← integral_div]
-    congr 1; ext μ; ring
+  have hF1 : ∫ μ, (μ - x) / v * gaussianPDFReal μ v x ∂g = (N1 - x * N0) / v :=
+    integral_sub_div_mul_gaussianPDFReal g x
   have hF2 : ∫ μ, ((μ - x) ^ 2 / v ^ 2 - 1 / v) * gaussianPDFReal μ v x ∂g =
       (N2 - 2 * x * N1 + x ^ 2 * N0) / v ^ 2 - N0 / v := by
     have he : (fun μ => ((μ - x) ^ 2 / v ^ 2 - 1 / v) * gaussianPDFReal μ v x) =
@@ -546,11 +540,8 @@ theorem gaussianPosteriorMean_gaussianReal (A : ℝ≥0) {v : ℝ≥0} [NeZero v
       ring)
   have hN : ∫ μ, (x - μ) / v * gaussianPDFReal μ v x ∂g =
       (x * gaussianMixtureDensity g v x - ∫ μ, μ * gaussianPDFReal μ v x ∂g) / v := by
-    rw [gaussianMixtureDensity, ← integral_const_mul,
-      ← integral_sub ((integrable_gaussianPDFReal_param g v x).const_mul x)
-        (integrable_mul_gaussianPDFReal_param g hv x), ← integral_div]
-    congr 1
-    ext μ
+    simp_rw [← neg_sub _ x, neg_div, neg_mul, integral_neg,
+      integral_sub_div_mul_gaussianPDFReal g x]
     ring
   rw [hN] at hst
   have hf := gaussianMixtureDensity_pos g (v := v) x

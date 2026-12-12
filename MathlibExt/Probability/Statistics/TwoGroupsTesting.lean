@@ -210,29 +210,31 @@ theorem jointLaw_alt_prod {A : Set ℝ} (hA : MeasurableSet A) :
   simp [jointLaw, Measure.prod_prod, M.altLaw_apply hA,
     ENNReal.ofReal_mul (sub_nonneg.2 M.π₀_le_one)]
 
+/-- For any set `A`, `∫_A f = π₀ ∫_A f₀ + (1 - π₀) ∫_A f₁`. -/
+private theorem setIntegral_mixtureDensity (A : Set ℝ) :
+    ∫ z in A, M.mixtureDensity z =
+      M.π₀ * (∫ z in A, M.f₀ z) + (1 - M.π₀) * ∫ z in A, M.f₁ z := by
+  unfold mixtureDensity
+  rw [integral_add (M.integrable_f₀.const_mul _).integrableOn
+    (M.integrable_f₁.const_mul _).integrableOn, integral_const_mul, integral_const_mul]
+
 /-- The z-value has the mixture law: `P(Z ∈ A) = ∫_A f`. -/
 theorem jointLaw_univ_prod {A : Set ℝ} (hA : MeasurableSet A) :
     M.jointLaw (Set.univ ×ˢ A) = ENNReal.ofReal (∫ z in A, M.mixtureDensity z) := by
   have hu : (Set.univ : Set Bool) ×ˢ A = {true} ×ˢ A ∪ {false} ×ˢ A := by
     ext ⟨b, z⟩; cases b <;> simp
   rw [hu, measure_union _ ((measurableSet_singleton false).prod hA), M.jointLaw_null_prod hA,
-    M.jointLaw_alt_prod hA, ← ENNReal.ofReal_add
-      (mul_nonneg M.π₀_nonneg (setIntegral_nonneg hA fun z _ => M.f₀_nonneg z))
-      (mul_nonneg (sub_nonneg.2 M.π₀_le_one) (setIntegral_nonneg hA fun z _ => M.f₁_nonneg z))]
-  · unfold mixtureDensity
-    rw [integral_add (M.integrable_f₀.const_mul _).integrableOn
-      (M.integrable_f₁.const_mul _).integrableOn, integral_const_mul, integral_const_mul]
-  · rw [Set.disjoint_left]
-    rintro ⟨b, z⟩ h1 h2
-    simp_all
+    M.jointLaw_alt_prod hA,
+    ← ENNReal.ofReal_add (mul_nonneg M.π₀_nonneg (integral_nonneg M.f₀_nonneg))
+      (mul_nonneg (sub_nonneg.2 M.π₀_le_one) (integral_nonneg M.f₁_nonneg)),
+    M.setIntegral_mixtureDensity]
+  · simp
 
 /-- The joint law is a probability measure. -/
 instance : IsProbabilityMeasure M.jointLaw :=
   ⟨by
-    rw [← Set.univ_prod_univ, M.jointLaw_univ_prod MeasurableSet.univ, Measure.restrict_univ]
-    unfold mixtureDensity
-    rw [integral_add (M.integrable_f₀.const_mul _) (M.integrable_f₁.const_mul _),
-      integral_const_mul, integral_const_mul, M.integral_f₀, M.integral_f₁]
+    rw [← Set.univ_prod_univ, M.jointLaw_univ_prod MeasurableSet.univ,
+      M.setIntegral_mixtureDensity, Measure.restrict_univ, M.integral_f₀, M.integral_f₁]
     simp⟩
 
 /-- The law of the z-value under the joint law is the mixture `f · Lebesgue`. -/
@@ -527,14 +529,9 @@ theorem positiveFDR_pairLaw_eq_tailFdr {Γ : Set ℝ} (hΓ : MeasurableSet Γ) (
   rw [positiveFDR_eq (M.pairLaw Γ) (fun b => ENNReal.toReal_nonneg) hm]
   simp only [pairLaw, ite_true]
   rw [M.jointLaw_null_prod hΓ, M.jointLaw_alt_prod hΓ,
-    ENNReal.toReal_ofReal (mul_nonneg M.π₀_nonneg
-      (setIntegral_nonneg hΓ fun z _ => M.f₀_nonneg z)),
-    ENNReal.toReal_ofReal (mul_nonneg (sub_nonneg.2 M.π₀_le_one)
-      (setIntegral_nonneg hΓ fun z _ => M.f₁_nonneg z)), tailFdr]
-  congr 1
-  unfold mixtureDensity
-  rw [integral_add (M.integrable_f₀.const_mul _).integrableOn
-    (M.integrable_f₁.const_mul _).integrableOn, integral_const_mul, integral_const_mul]
+    ENNReal.toReal_ofReal (mul_nonneg M.π₀_nonneg (integral_nonneg M.f₀_nonneg)),
+    ENNReal.toReal_ofReal (mul_nonneg (sub_nonneg.2 M.π₀_le_one) (integral_nonneg M.f₁_nonneg)),
+    tailFdr, M.setIntegral_mixtureDensity]
 
 end TwoGroupsModel
 

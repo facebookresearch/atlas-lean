@@ -134,6 +134,16 @@ private theorem aeval_mem_pow {k : Type*} [Field k] {A : Type*} [CommRing A]
   exact key _
 
 open IsLocalRing in
+private theorem algebraMap_mem_imp_eq_zero {k : Type*} [Field k] {A : Type*}
+    [CommRing A] [IsLocalRing A] [Algebra k A] (c : k)
+    (hc : algebraMap k A c ∈ maximalIdeal A) : c = 0 := by
+  by_contra h
+  have h1 : algebraMap k A (c⁻¹ * c) ∈ maximalIdeal A := by
+    rw [map_mul]; exact (maximalIdeal A).mul_mem_left _ hc
+  rw [inv_mul_cancel₀ h, map_one] at h1
+  exact (Ideal.ne_top_iff_one _).1 (maximalIdeal.isMaximal A).ne_top h1
+
+open IsLocalRing in
 private theorem exists_coords {k : Type*} [Field k] {A : Type*} [CommRing A]
     [IsLocalRing A] [IsNoetherianRing A] [Algebra k A]
     (hk : ∀ a : A, ∃ c : k, a - algebraMap k A c ∈ maximalIdeal A)
@@ -145,12 +155,6 @@ private theorem exists_coords {k : Type*} [Field k] {A : Type*} [CommRing A]
       ∀ i j, D i (x j) - (if i = j then 1 else 0) ∈ maximalIdeal A := by
   classical
   set 𝔪 := maximalIdeal A with h𝔪
-  have hunit : ∀ c : k, algebraMap k A c ∈ 𝔪 → c = 0 := by
-    intro c hc
-    by_contra h
-    have h1 : algebraMap k A (c⁻¹ * c) ∈ 𝔪 := by rw [map_mul]; exact 𝔪.mul_mem_left _ hc
-    rw [inv_mul_cancel₀ h, map_one] at h1
-    exact (Ideal.ne_top_iff_one _).1 (maximalIdeal.isMaximal A).ne_top h1
   obtain ⟨S, hS⟩ := (IsNoetherian.noetherian 𝔪 : 𝔪.FG)
   let K0 : Submodule k A := LinearMap.range (Algebra.linearMap k A) ⊔
     (𝔪 ^ 2).restrictScalars k
@@ -213,7 +217,7 @@ private theorem exists_coords {k : Type*} [Field k] {A : Type*} [CommRing A]
         (Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ ?_)
       exact hS ▸ Ideal.subset_span (a i).2
     have hc₀ : c₀ = 0 := by
-      apply hunit
+      refine algebraMap_mem_imp_eq_zero (A := A) c₀ ?_
       have : (Algebra.linearMap k A) c₀ = y - q := by rw [← huq]; abel
       rw [Algebra.linearMap_apply] at this
       rw [this]
@@ -283,14 +287,25 @@ private theorem form_eq_zero {k : Type*} [Field k] {A : Type*} [CommRing A]
     exact (smul_eq_zero.1 this).resolve_left (Nat.cast_ne_zero.2 (Nat.succ_ne_zero d))
 
 open IsLocalRing in
-private theorem algebraMap_mem_imp_eq_zero {k : Type*} [Field k] {A : Type*}
-    [CommRing A] [IsLocalRing A] [Algebra k A] (c : k)
-    (hc : algebraMap k A c ∈ maximalIdeal A) : c = 0 := by
-  by_contra h
-  have h1 : algebraMap k A (c⁻¹ * c) ∈ maximalIdeal A := by
-    rw [map_mul]; exact (maximalIdeal A).mul_mem_left _ hc
-  rw [inv_mul_cancel₀ h, map_one] at h1
-  exact (Ideal.ne_top_iff_one _).1 (maximalIdeal.isMaximal A).ne_top h1
+/-- Let `k` be a field, `A` a commutative local `k`-algebra with maximal ideal `𝔪`,
+and `x j ∈ 𝔪` for all `j`. Let `F` be homogeneous of degree `d` with
+`b - aeval x F ∈ 𝔪^(d+1)`, and let `c ∈ 𝔪^e` with `c - aeval x G ∈ 𝔪^(e+1)`.
+Then `b * c - aeval x (F * G) ∈ 𝔪^(d+e+1)`. -/
+private theorem mul_sub_aeval_mul_mem_pow {k : Type*} [Field k] {A : Type*} [CommRing A]
+    [IsLocalRing A] [Algebra k A] {n : ℕ} (x : Fin n → A)
+    (hx : ∀ j, x j ∈ maximalIdeal A) {F G : MvPolynomial (Fin n) k} {d e : ℕ}
+    (hF : F.IsHomogeneous d) {b c : A} (hb : b - aeval x F ∈ maximalIdeal A ^ (d + 1))
+    (hc : c ∈ maximalIdeal A ^ e) (hG : c - aeval x G ∈ maximalIdeal A ^ (e + 1)) :
+    b * c - aeval x (F * G) ∈ maximalIdeal A ^ (d + e + 1) := by
+  have h : b * c - aeval x (F * G) =
+      (b - aeval x F) * c + aeval x F * (c - aeval x G) := by
+    rw [map_mul]; ring
+  rw [h]
+  refine Ideal.add_mem _ ?_ ?_
+  · have := Ideal.mul_mem_mul hb hc
+    rwa [← pow_add, add_right_comm d 1 e] at this
+  · have := Ideal.mul_mem_mul (aeval_mem_pow x _ hx F d hF) hG
+    rwa [← pow_add, ← add_assoc] at this
 
 open IsLocalRing in
 private theorem exists_linear_form {k : Type*} [Field k] {A : Type*} [CommRing A]
@@ -309,20 +324,15 @@ private theorem exists_linear_form {k : Type*} [Field k] {A : Type*} [CommRing A
     obtain ⟨G₁, hG₁, h₁⟩ := hy
     obtain ⟨G₂, hG₂, h₂⟩ := hz
     refine ⟨G₁ + G₂, hG₁.add hG₂, ?_⟩
-    have : y + z - aeval x (G₁ + G₂) = (y - aeval x G₁) + (z - aeval x G₂) := by
-      rw [map_add]; ring
-    rw [this]; exact Ideal.add_mem _ h₁ h₂
+    simpa only [map_add, add_sub_add_comm] using Ideal.add_mem _ h₁ h₂
   | smul r y _ hy =>
     obtain ⟨G, hG, h⟩ := hy
     obtain ⟨r₀, hr₀⟩ := hk r
-    refine ⟨C r₀ * G, by simpa using hG.C_mul r₀, ?_⟩
-    have e : r • y - aeval x (C r₀ * G) =
-        r * (y - aeval x G) + (r - algebraMap k A r₀) * aeval x G := by
-      rw [map_mul, aeval_C, smul_eq_mul]; ring
-    rw [e, pow_two]
-    refine Ideal.add_mem _ ?_ (Ideal.mul_mem_mul hr₀ ?_)
-    · rw [← pow_two]; exact Ideal.mul_mem_left _ _ h
-    · simpa using aeval_mem_pow x _ hx G 1 hG
+    refine ⟨G * C r₀, hG.mul (isHomogeneous_C _ r₀), ?_⟩
+    have hr : r - aeval x (C r₀) ∈ maximalIdeal A ^ (0 + 1) := by
+      rwa [aeval_C, zero_add, pow_one]
+    rw [smul_eq_mul, mul_comm r y]
+    exact mul_sub_aeval_mul_mem_pow x hx (e := 0) hG h (by simp) hr
 
 open IsLocalRing in
 private theorem exists_form {k : Type*} [Field k] {A : Type*} [CommRing A]
@@ -346,21 +356,11 @@ private theorem exists_form {k : Type*} [Field k] {A : Type*} [CommRing A]
     · obtain ⟨F, hF, hFb⟩ := ih b hb
       obtain ⟨G, hG, hGc⟩ := exists_linear_form x hx hk c (hspan.symm ▸ hc)
       refine ⟨F * G, hF.mul hG, ?_⟩
-      have e : b * c - aeval x (F * G) =
-          (b - aeval x F) * c + aeval x F * (c - aeval x G) := by
-        rw [map_mul]; ring
-      rw [e]
-      refine Ideal.add_mem _ ?_ ?_
-      · rw [pow_succ]; exact Ideal.mul_mem_mul hFb hc
-      · rw [show d + 1 + 1 = d + 2 from rfl, pow_add]
-        exact Ideal.mul_mem_mul (aeval_mem_pow x _ hx F d hF) hGc
+      exact mul_sub_aeval_mul_mem_pow x hx hF hFb (by rwa [pow_one]) hGc
     · obtain ⟨F₁, hF₁, h₁⟩ := hb
       obtain ⟨F₂, hF₂, h₂⟩ := hc
       refine ⟨F₁ + F₂, hF₁.add hF₂, ?_⟩
-      have e : b + c - aeval x (F₁ + F₂) =
-          (b - aeval x F₁) + (c - aeval x F₂) := by
-        rw [map_add]; ring
-      rw [e]; exact Ideal.add_mem _ h₁ h₂
+      simpa only [map_add, add_sub_add_comm] using Ideal.add_mem _ h₁ h₂
 
 /-- A Noetherian local algebra over a characteristic-zero field, with residue
 field equal to the field, is reduced when every cotangent functional lifts to
@@ -378,8 +378,6 @@ public theorem IsLocalRing.isReduced_of_forall_exists_derivation_of_charZero
     IsReduced A := by
   classical
   obtain ⟨n, x, D, hx, hspan, hD⟩ := exists_coords (k := k) (A := A) hk hder
-  have hunit : ∀ c : k, algebraMap k A c ∈ maximalIdeal A → c = 0 :=
-    fun c hc => algebraMap_mem_imp_eq_zero c hc
   refine ⟨fun a ha => ?_⟩
   by_contra hne
   obtain ⟨r, hr⟩ := ha
@@ -411,20 +409,14 @@ public theorem IsLocalRing.isReduced_of_forall_exists_derivation_of_charZero
     induction r with
     | zero => simp
     | succ r ihr =>
-      have e : a ^ (r + 1) - aeval x (F ^ (r + 1)) =
-          a * (a ^ r - aeval x (F ^ r)) + (a - aeval x F) * aeval x (F ^ r) := by
-        simp only [map_pow, map_mul, pow_succ]; ring
-      rw [e]
-      refine Ideal.add_mem _ ?_ ?_
-      · have := Ideal.mul_mem_mul hd0 ihr
-        rwa [← pow_add, show d + (d * r + 1) = d * (r + 1) + 1 by ring] at this
-      · have := Ideal.mul_mem_mul hFa (aeval_mem_pow x _ hx (F ^ r) (d * r) (hF.pow r))
-        rwa [← pow_add, show d + 1 + d * r = d * (r + 1) + 1 by ring] at this
+      rw [pow_succ a r, pow_succ F r, Nat.mul_succ]
+      exact mul_sub_aeval_mul_mem_pow x hx (hF.pow r) ihr hd0 hFa
   have hz : aeval x (F ^ r) ∈ maximalIdeal A ^ (d * r + 1) := by
     have := hpow r
     rw [hr, zero_sub] at this
     exact (Ideal.neg_mem_iff _).1 this
-  have hFr : F ^ r = 0 := form_eq_zero x D hx hD hunit (d * r) (F ^ r) (hF.pow r) hz
+  have hFr : F ^ r = 0 :=
+    form_eq_zero x D hx hD algebraMap_mem_imp_eq_zero (d * r) (F ^ r) (hF.pow r) hz
   have hr0 : r ≠ 0 := by
     rintro rfl
     rw [pow_zero] at hr
