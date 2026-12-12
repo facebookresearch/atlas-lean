@@ -26,7 +26,7 @@ $$
 V(x)=\frac{\log(\delta x)}{\delta}+\frac{1}{\delta^2}\Bigl(r+\frac{\theta^2}{2}-\delta\Bigr).
 $$
 
-On a finite horizon $T\lt\infty$ with constant relative risk aversion utility of consumption and the bequest function $U_T(x)=\varepsilon^\gamma x^{1-\gamma}/(1-\gamma)$ for $\gamma\ne 1$, or $U_T(x)=\varepsilon\log x$ for $\gamma=1$, with the same $\gamma$ and some $\varepsilon\ge 0$, the optimal portfolio fractions are the same constant vector and optimal consumption is proportional to wealth with a deterministic time-dependent rate.
+On a finite horizon $T\lt\infty$ with constant relative risk aversion utility of consumption and the bequest function $U_T(x)=\varepsilon^\gamma x^{1-\gamma}/(1-\gamma)$ for $\gamma\ne 1$, or $U_T(x)=\varepsilon\log x$ for $\gamma=1$, with the same $\gamma$ and some $\varepsilon\ge 0$ (allowing terminal wealth $X_T\ge 0$ when $\varepsilon=0$ and requiring $X_T>0$ when $\varepsilon>0$), the optimal portfolio fractions are the same constant vector and optimal consumption is proportional to wealth with a deterministic time-dependent rate.
 
 In particular, with a single risky asset of drift $\mu$ and volatility $\sigma$, the optimal risky fraction is the Merton ratio $(\mu-r)/(\gamma\sigma^2)$, and every investor with constant relative risk aversion holds the risky assets in the same proportions $\Sigma^{-1}(\mu-r\mathbf{1})$, so that the risky portfolio separates from the risk-aversion choice.
 

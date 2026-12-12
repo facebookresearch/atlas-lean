@@ -1,6 +1,6 @@
 # Kusuoka Representation of Law-Invariant Coherent Risk Measures
 
-Let $(\Omega,\mathcal{F},P)$ be an atomless probability space. A convex risk measure $\rho$ on $L^\infty(\Omega,\mathcal{F},P)$ is coherent if it is also positively homogeneous, $\rho(\lambda X)=\lambda\rho(X)$ for $\lambda\ge 0$, and it is law-invariant if $\rho(X)=\rho(Y)$ whenever $X$ and $Y$ have the same distribution under $P$. For $\lambda\in(0,1]$ the Average Value at Risk at level $\lambda$ is
+Let $(\Omega,\mathcal{F},P)$ be a measurably atomless probability space (every measurable set of positive probability contains a measurable subset of strictly smaller positive probability). A convex risk measure $\rho$ on $L^\infty(\Omega,\mathcal{F},P)$ is coherent if it is also positively homogeneous, $\rho(\lambda X)=\lambda\rho(X)$ for $\lambda\ge 0$, and it is law-invariant if $\rho(X)=\rho(Y)$ whenever $X$ and $Y$ have the same distribution under $P$. For $\lambda\in(0,1]$ the Average Value at Risk at level $\lambda$ is
 
 $$
 \mathrm{AV@R}_\lambda(X)=\frac{1}{\lambda}\int_0^\lambda \mathrm{V@R}_\gamma(X)\,d\gamma,\qquad \mathrm{V@R}_\gamma(X)=-q_X^+(\gamma),

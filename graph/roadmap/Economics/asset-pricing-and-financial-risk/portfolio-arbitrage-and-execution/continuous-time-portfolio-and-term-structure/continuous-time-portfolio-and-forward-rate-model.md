@@ -22,7 +22,7 @@ $$
 
 over admissible controls; on an infinite horizon the bequest term is dropped and $T=\infty$. The constant relative risk aversion utility with coefficient $\gamma>0$ is $U(c)=c^{1-\gamma}/(1-\gamma)$ for $\gamma\ne 1$ and $U(c)=\log c$ for $\gamma=1$.
 
-**Forward-rate model.** Fix a final date $\tau$. A forward-rate model is a family of processes $f(t,T)$, $0\le t\le T\le\tau$, with
+**Forward-rate model.** Fix a nonnegative final date $\tau\ge 0$. A forward-rate model is a family of processes $f(t,T)$, $0\le t\le T\le\tau$, with
 
 $$
 f(t,T)=f(0,T)+\int_0^t\alpha(s,T)\,ds+\int_0^t\sigma_f(s,T)\cdot dW_s,

@@ -6,11 +6,7 @@ Consider the costly state verification model, with deterministic contracts $(S,R
 
 1. If $S\neq X$, a deterministic contract $(S,R)$ is incentive compatible if and only if the repayment is constant off the verification set, say $R(x)=D$ for every $x\notin S$, and $R(x)\le D$ for every $x\in S$ with $x\ge D$. In particular the lender's payment cannot depend on the realized return in the states that are not verified.
 
-2. In the contracting program of the costly state verification model:
-
-    (a) (Townsend) an optimal deterministic incentive-compatible contract exists and can be chosen with verification set equal to a lower interval $S=\lbrace x\in X:x\lt D\rbrace$ and constant repayment $R(x)=D$ for every $x\notin S$;
-
-    (b) (Gale and Hellwig) when both parties are risk neutral, the optimal contract moreover has $R(x)=x$ for every $x\in S$, so it is a standard debt contract with face value $D$ and full seizure of the return in default.
+2. (Gale and Hellwig.) In the contracting program of the costly state verification model when both parties are risk neutral (positive-affine utility), an optimal deterministic incentive-compatible contract exists and is a standard debt contract with face value $D$: its verification set is the lower interval $S=\lbrace x\in X:x\lt D\rbrace$, repayment is constant $R(x)=D$ off $S$, and $R(x)=x$ (full seizure of the realized return in default) on $S$.
 
 The theorem explains the debt form of external finance as the cheapest way to provide the lender with a return when verifying the borrower's return is costly: verification is confined to the states in which the fixed promise cannot be met.
 
