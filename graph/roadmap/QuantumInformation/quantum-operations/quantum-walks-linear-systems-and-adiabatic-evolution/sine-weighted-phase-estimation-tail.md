@@ -1,13 +1,13 @@
 # Tail bound for sine-weighted phase estimation
 
-Let $A$ be Hermitian, let $|u_j\rangle$ be a normalized eigenstate with eigenvalue $\lambda_j$, and fix a time $t_0>0$. In the HHL phase-estimation procedure the clock has $T$ basis states and its amplitude at time $\tau$ is $\sqrt{2/T}\,\sin(\pi(\tau+1/2)/T)$ for $0\le\tau<T$. Apply the conditional evolution $e^{iA\tau t_0/T}$ to the eigenstate and read the clock in the Fourier basis. For an integer outcome $0\le k<T$, write $\delta=\lambda_jt_0-2\pi k$. Its amplitude is
+Let $A$ be Hermitian, let $|u_j\rangle$ be a normalized eigenstate with eigenvalue $\lambda_j$, and fix a time $t_0>0$. Let $T\ge2$ be an integer. In the HHL phase-estimation procedure the clock has $T$ basis states and its amplitude at integer time $\tau$ is $\sqrt{2/T}\,\sin(\pi(\tau+1/2)/T)$ for $0\le\tau<T$. Apply the conditional evolution $e^{iA\tau t_0/T}$ to the eigenstate and read the clock in the Fourier basis. For an integer outcome $0\le k<T$, write $\delta=\lambda_jt_0-2\pi k$. Its amplitude is
 
 $$
 \alpha_{k\mid j}=\frac{\sqrt{2}}{T}\sum_{\tau=0}^{T-1}
  e^{i\tau\delta/T}\sin\!\left(\frac{\pi(\tau+1/2)}{T}\right).
 $$
 
-For integers $T\ge 2$ and offsets in the range $2\pi\le\delta\le T/10$, the amplitude and the probability of that outcome satisfy
+For offsets in the range $2\pi\le\delta\le T/10$, the amplitude and the probability of that outcome satisfy
 
 $$
 |\alpha_{k\mid j}|\le
@@ -25,7 +25,8 @@ $$
 ## Proof depends on
 
 - [Closed form of a finite exponential sum](../../../ComputerScience/quantum-algorithms/phase-estimation-coefficient-bound/pe-amp-eq-div.md): Eqs. (A24)–(A26) sum the two exponentials in the sine window.
-- The bounds $x-x^3/6\le\sin x\le x$ for $x\ge0$, used between Eqs. (A31) and (A32).
+- [Cubic lower bound for sine](sine-cubic-lower-bound.md): $x-x^3/6\le\sin x$ for $x\ge0$.
+- [Linear upper bound for sine](sine-linear-upper-bound.md): $\sin x\le x$ for $x\ge0$. Both sine bounds are used between Eqs. (A31) and (A32).
 
 ## Sources
 
