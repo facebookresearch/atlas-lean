@@ -108,7 +108,8 @@ whose restriction to $B$ is the identity, and the identity of the cylinder is ho
 inclusion composed with $r$ through maps fixing $B$ pointwise.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Chapter 0, proof of Proposition 0.16, p. 15 (finite-dimensional disks). -/
+online edition, Chapter 0, proof of Proposition 0.16, p. 15 (finite-dimensional disks).
+The extension to the closed unit ball of an arbitrary real normed space is derived here. -/
 theorem exists_deformationRetraction :
     ∃ r : C(I × D, B), Function.LeftInverse r Subtype.val ∧
       (ContinuousMap.id (I × D)).HomotopicRel ((subtypeVal B).comp r) B := by
@@ -142,7 +143,8 @@ property: homotopies on the sphere starting at the restriction of a map on the b
 homotopies of that map on the ball, for any target space.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Chapter 0, p. 14 and proof of Proposition 0.16, p. 15 (disk pairs). -/
+online edition, Chapter 0, p. 14 and proof of Proposition 0.16, p. 15 (disk pairs).
+The extension to the closed unit ball of an arbitrary real normed space is derived here. -/
 theorem sphere_hasHomotopyExtensionProperty : Set.HasHomotopyExtensionProperty.{u, v} S := by
   classical
   intro Y _ f h h₀
