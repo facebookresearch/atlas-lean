@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.LiminfLimsup
 
@@ -76,8 +76,9 @@ def domain : Set (Fin 4 → ℝ) :=
 * `f_N = - n N - p/(h (B + I)) N (N + M) + β M I + δ M N - e N B`.
 
 Lean's division by zero is irrelevant on `domain`, where `B + I ≠ 0`. The last factor of `f_M` is
-`β I + δ N + e B`, as the description of the terms and the equation for `N` require; the source
-prints a different sign pattern there. -/
+`β I + δ N + e B`, as the Jacobian of the source (Section 3.2) and its equations (12) and (13) for
+the curves `ψ` and `η` require; the `f_M` that the source prints has a different sign pattern
+there. Locators are those of arXiv:1609.04314. -/
 noncomputable def vectorField (P : Parameters) (X : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let B := X 0
   let I := X 1
@@ -88,11 +89,6 @@ noncomputable def vectorField (P : Parameters) (X : Fin 4 → ℝ) : Fin 4 → �
     P.r * (M + N) - P.n * M - P.p / (P.h * (B + I)) * M * (M + N) -
       M * (P.β * I + P.δ * N + P.e * B),
     -(P.n * N) - P.p / (P.h * (B + I)) * N * (N + M) + P.β * M * I + P.δ * M * N - P.e * N * B]
-
-/-- A solution on `[0, ∞)` of `X' = f(X)`: a curve of states with, at every time `t ≥ 0`, the
-derivative `f(X t)` within `[0, ∞)`, which is the right derivative at `t = 0`. -/
-def IsSolution (P : Parameters) (X : ℝ → Fin 4 → ℝ) : Prop :=
-  ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt X (vectorField P (X t)) (Ici 0) t
 
 /-- An equilibrium of the model: a state of `domain` where the vector field vanishes. -/
 def IsEquilibrium (P : Parameters) (X : Fin 4 → ℝ) : Prop :=
@@ -128,11 +124,14 @@ noncomputable def etaCurve (P : Parameters) (M N : ℝ) : ℝ :=
 All twelve parameters are positive.
 
 *Well-posedness and boundedness.* For every initial state `X₀` of `domain` there is a solution
-`X` on `[0, ∞)` with `X 0 = X₀` that stays in `domain` for all times, and every solution on
-`[0, ∞)` with values in `domain` and the same initial state agrees with it at all times
-`t ≥ 0`. The total bee population `B + I` of this solution is bounded, with
-`b/(m + μ) ≤ liminf (B + I) ≤ limsup (B + I) ≤ b/m`, and for some constant `L > 0`, which may
-depend on the solution, the total mite population satisfies `M + N ≤ L` at all times `t ≥ 0`.
+`X` on `[0, ∞)` with `X 0 = X₀` that stays in `domain` at all times `t ≥ 0`, and every solution
+on `[0, ∞)` with values in `domain` and the same initial state agrees with it at all times
+`t ≥ 0`. A solution on `[0, ∞)` is an integral curve of `vectorField P` on `Set.Ici 0`
+(`IsIntegralCurveOn`): at every time `t ≥ 0` its derivative within `[0, ∞)` is `vectorField P`
+of its state, which at `t = 0` is the right derivative. The total bee population `B + I` of this
+solution is bounded, with `b/(m + μ) ≤ liminf (B + I) ≤ limsup (B + I) ≤ b/m`, and for some
+constant `L > 0`, which may depend on the solution, the total mite population satisfies
+`M + N ≤ L` at all times `t ≥ 0`.
 The `liminf` and `limsup` are those of real functions; the two boundedness statements make them
 the genuine limit inferior and superior.
 
@@ -149,22 +148,26 @@ arises as an intersection of the two conics in the closed first quadrant of the 
 
 The statement does not assert that the two conics meet outside the origin, and it says nothing
 about a coexistence equilibrium (which the source studies numerically) or about stability. The
-formula for `E₃` and its feasibility condition follow from setting `I = N = 0` and `B = b/m` in
-the equation for `M`, which gives the logistic law
-`M' = M (r - n - e b/m - p m M/(h b))`; the source prints a different formula and condition
-there. The sign pattern of `f_M` is as in `vectorField`.
+source does not prove the "exactly when" characterizations of `E₃` and `E₄` stated here, and its
+`E₃` differs: it prints `M₃ = (r - e b/m) b h/(r m)`, feasible for `r ≥ e b/m`, and for `E₄` the
+condition `0 < bγ - mμ < μ²` as sufficient for feasibility. The formula for `E₃` and its condition
+are derived here by setting `I = N = 0` and `B = b/m` in the equation for `M`, which gives the
+logistic law `M' = M (r - n - e b/m - p m M/(h b))`. The sign pattern of `f_M` is that of
+`vectorField`.
 
 Source: Sara Bernardi and Ezio Venturino, "An epidemiological model of viral infections in a
 Varroa-infested bee colony: the case of a bee-dependent mite population size", in Mathematical
 Biology and Biological Physics (2017), 165–186, https://doi.org/10.1142/9789813227880_0010,
 published version of arXiv:1609.04314 (2016), Section 2 (the model and the theorem on
 well-posedness and boundedness) and Section 3 (the equilibria and the healthy-bees-free
-equilibrium), https://doi.org/10.48550/arXiv.1609.04314. -/
+equilibrium), https://doi.org/10.48550/arXiv.1609.04314; the locators are those of the arXiv
+version. -/
 theorem_wanted wellPosed_and_boundaryEquilibria (P : Parameters) (hP : P.Pos) :
     (∀ X₀ ∈ domain, ∃ X : ℝ → Fin 4 → ℝ,
-      IsSolution P X ∧ X 0 = X₀ ∧ (∀ t ∈ Ici (0 : ℝ), X t ∈ domain) ∧
-      (∀ Y : ℝ → Fin 4 → ℝ, IsSolution P Y → Y 0 = X₀ →
-        (∀ t ∈ Ici (0 : ℝ), Y t ∈ domain) → ∀ t ∈ Ici (0 : ℝ), Y t = X t) ∧
+      IsIntegralCurveOn X (fun _ => vectorField P) (Ici 0) ∧ X 0 = X₀ ∧
+      (∀ t ∈ Ici (0 : ℝ), X t ∈ domain) ∧
+      (∀ Y : ℝ → Fin 4 → ℝ, IsIntegralCurveOn Y (fun _ => vectorField P) (Ici 0) →
+        Y 0 = X₀ → (∀ t ∈ Ici (0 : ℝ), Y t ∈ domain) → ∀ t ∈ Ici (0 : ℝ), Y t = X t) ∧
       IsBoundedUnder (· ≤ ·) atTop (fun t => X t 0 + X t 1) ∧
       IsBoundedUnder (· ≥ ·) atTop (fun t => X t 0 + X t 1) ∧
       P.b / (P.m + P.μ) ≤ liminf (fun t => X t 0 + X t 1) atTop ∧
