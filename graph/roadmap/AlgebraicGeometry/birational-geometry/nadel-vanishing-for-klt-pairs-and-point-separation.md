@@ -93,7 +93,7 @@ bundle on a compact complex manifold, with other constants (Theorems 0.1 and 0.3
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states 1 and 2 in this form, with an ideal sheaf whose cosupport is the non-klt locus in place of
   the multiplier ideal, as `GlobalTheory.Published.NadelVanishingAndNonKltDivisor` (the conjunction
   of `NadelVanishingPair` and `IsolatedNonKltDivisor`), and 3 as
