@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -75,6 +75,14 @@ private theorem norm_eq_one_of_toZMod_ne_zero {c : ℤ_[p]} (h : PadicInt.toZMod
   refine le_antisymm (PadicInt.norm_le_one c) (not_lt.mp fun hlt ↦ h ?_)
   exact toZMod_eq_zero_of_norm_lt_one hlt
 
+/-- For a prime `p` and `c s : ℤ_[p]`, if `‖s ^ 2 - c‖ < ‖2 * s‖ ^ 2`, then `c` is a square in
+`ℤ_[p]`. -/
+private theorem exists_sq_eq_of_norm_sq_sub_lt {c s : ℤ_[p]} (h : ‖s ^ 2 - c‖ < ‖2 * s‖ ^ 2) :
+    ∃ t : ℤ_[p], t ^ 2 = c := by
+  obtain ⟨t, ht, -⟩ :=
+    hensels_lemma (F := X ^ 2 - C c) (a := s) (by simpa [one_add_one_eq_two] using h)
+  exact ⟨t, by simpa [sub_eq_zero] using ht⟩
+
 private theorem exists_sq_eq_of_toZMod_eq_sq (hp2 : p ≠ 2) {c : ℤ_[p]} {s : ZMod p} (hs : s ≠ 0)
     (hcs : PadicInt.toZMod c = s ^ 2) : ∃ t : ℤ_[p], t ^ 2 = c := by
   obtain ⟨sl, hsl⟩ := ZMod.ringHom_surjective (PadicInt.toZMod (p := p)) s
@@ -83,23 +91,10 @@ private theorem exists_sq_eq_of_toZMod_eq_sq (hp2 : p ≠ 2) {c : ℤ_[p]} {s : 
     have h := (PadicInt.norm_natCast_eq_one_iff (p := p) (n := 2)).mpr
       ((Nat.coprime_primes hp.out Nat.prime_two).mpr hp2)
     simpa using h
-  set F : ℤ_[p][X] := X ^ 2 - C c with hF
-  have hFeval : aeval sl F = sl ^ 2 - c := by simp [hF]
-  have hF'eval : aeval sl (derivative F) = 2 * sl := by
-    simp [hF]; norm_num
-  have hnormF' : ‖aeval sl (derivative F)‖ = 1 := by
-    rw [hF'eval, norm_mul, htwo, hslnorm, one_mul]
-  have hnormF : ‖aeval sl F‖ < 1 := by
-    rw [hFeval]
-    apply norm_lt_one_of_toZMod_eq_zero
-    rw [map_sub, map_pow, hsl, hcs, sub_self]
-  have hhens : ‖aeval sl F‖ < ‖aeval sl (derivative F)‖ ^ 2 := by
-    rw [hnormF', one_pow]; exact hnormF
-  obtain ⟨t, ht, -⟩ := hensels_lemma hhens
-  refine ⟨t, ?_⟩
-  have : aeval t F = t ^ 2 - c := by simp [hF]
-  rw [this] at ht
-  exact sub_eq_zero.mp ht
+  refine exists_sq_eq_of_norm_sq_sub_lt (s := sl) ?_
+  rw [norm_mul, htwo, hslnorm, one_mul, one_pow]
+  apply norm_lt_one_of_toZMod_eq_zero
+  rw [map_sub, map_pow, hsl, hcs, sub_self]
 
 private theorem exists_primitive_zero {A B : ℚ_[p]} {z x y : ℚ_[p]} (hne : ¬ (z = 0 ∧ x = 0 ∧ y =
   0))
@@ -249,19 +244,10 @@ private theorem r_sq_mem (x : ℤ_[2]) : r x * r x ∈ ({0, 1, 4} : Finset (ZMod
 private theorem exists_sq_eq_of_r_eq_one {c : ℤ_[2]} (hc : r c = 1) : ∃ t : ℤ_[2], t ^ 2 = c := by
   have hc1 : ‖c - 1‖ ≤ (2 : ℝ) ^ (-3 : ℤ) := by
     rw [← r_eq_zero_iff, map_sub, hc, map_one, sub_self]
-  set F : ℤ_[2][X] := X ^ 2 - C c with hF
-  have hFeval : aeval (1 : ℤ_[2]) F = 1 - c := by simp [hF]
-  have hF'eval : aeval (1 : ℤ_[2]) (derivative F) = 2 := by
-    simp [hF]; norm_num
-  have hhens : ‖aeval (1 : ℤ_[2]) F‖ < ‖aeval (1 : ℤ_[2]) (derivative F)‖ ^ 2 := by
-    rw [hF'eval, hFeval, norm_two, norm_sub_rev]
-    refine lt_of_le_of_lt hc1 ?_
-    norm_num
-  obtain ⟨t, ht, -⟩ := hensels_lemma hhens
-  refine ⟨t, ?_⟩
-  have : aeval t F = t ^ 2 - c := by simp [hF]
-  rw [this] at ht
-  exact sub_eq_zero.mp ht
+  refine exists_sq_eq_of_norm_sq_sub_lt (s := 1) ?_
+  rw [one_pow, mul_one, norm_two, norm_sub_rev]
+  refine lt_of_le_of_lt hc1 ?_
+  norm_num
 
 private theorem norm_coe_sub_one (B : ℤ_[2]) : ‖B - 1‖ = ‖(B : ℚ_[2]) - 1‖ := by
   rw [PadicInt.norm_def, PadicInt.coe_sub, PadicInt.coe_one]
@@ -307,30 +293,41 @@ private theorem isotropic_of_norm_sub_one_le (a b : ℚ_[2]) (ha : ‖a‖ = 1) 
       exact this
     rw [this]; ring
 
+/-- If `z ^ 2 - C * x ^ 2 - B * y ^ 2` with `C B : ℤ_[2]` has a nontrivial zero over `ℚ_[2]`,
+then there are `sz sx sy ∈ {0, 1, 4}` (the squares in `ZMod 8`), at least one equal to `1`, with
+`sz - r C * sx - r B * sy = 0`, where `r` is reduction mod `8`. -/
+private theorem exists_sq_residues_of_isotropic {C B : ℤ_[2]} {z x y : ℚ_[2]}
+    (hne : ¬ (z = 0 ∧ x = 0 ∧ y = 0)) (h : z ^ 2 - C * x ^ 2 - B * y ^ 2 = 0) :
+    ∃ sz ∈ ({0, 1, 4} : Finset (ZMod 8)), ∃ sx ∈ ({0, 1, 4} : Finset (ZMod 8)),
+      ∃ sy ∈ ({0, 1, 4} : Finset (ZMod 8)),
+      (sz = 1 ∨ sx = 1 ∨ sy = 1) ∧ sz - r C * sx - r B * sy = 0 := by
+  obtain ⟨Z, X, Y, hprim, hZ⟩ := exists_primitive_zero hne h
+  have hrel : Z ^ 2 - C * X ^ 2 - B * Y ^ 2 = 0 := by
+    apply Subtype.val_injective
+    show (Z : ℚ_[2]) ^ 2 - C * (X : ℚ_[2]) ^ 2 - B * (Y : ℚ_[2]) ^ 2 = 0
+    linear_combination hZ
+  have hred : r Z * r Z - r C * (r X * r X) - r B * (r Y * r Y) = 0 := by
+    have := congrArg r hrel
+    simpa [map_sub, map_mul, map_pow, sq] using this
+  refine ⟨r Z * r Z, r_sq_mem Z, r X * r X, r_sq_mem X, r Y * r Y, r_sq_mem Y, ?_, hred⟩
+  rcases hprim with h1 | h1 | h1
+  · exact Or.inl (r_mul_self_of_norm_eq_one h1)
+  · exact Or.inr (Or.inl (r_mul_self_of_norm_eq_one h1))
+  · exact Or.inr (Or.inr (r_mul_self_of_norm_eq_one h1))
+
 private theorem units_iff (a b : ℚ_[2]) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
     (∃ z x y : ℚ_[2], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧ z ^ 2 - a * x ^ 2 - b * y ^ 2 = 0) ↔
       ‖a - 1‖ ≤ (2 : ℝ) ^ (-2 : ℤ) ∨ ‖b - 1‖ ≤ (2 : ℝ) ^ (-2 : ℤ) := by
   constructor
   · rintro ⟨z, x, y, hne, h⟩
-    obtain ⟨Z, X, Y, hprim, hZ⟩ := exists_primitive_zero hne h
     set A : ℤ_[2] := ⟨a, ha.le⟩ with hA
     set B : ℤ_[2] := ⟨b, hb.le⟩ with hB
     have hBn : ‖B‖ = 1 := hb
     have hAn : ‖A‖ = 1 := ha
-    have hrel : Z ^ 2 - A * X ^ 2 - B * Y ^ 2 = 0 := by
-      apply Subtype.val_injective
-      show (Z : ℚ_[2]) ^ 2 - a * (X : ℚ_[2]) ^ 2 - b * (Y : ℚ_[2]) ^ 2 = 0
-      linear_combination hZ
-    have hred : r Z * r Z - r A * (r X * r X) - r B * (r Y * r Y) = 0 := by
-      have := congrArg r hrel
-      simpa [map_sub, map_mul, map_pow, sq] using this
-    have hprim' : r Z * r Z = 1 ∨ r X * r X = 1 ∨ r Y * r Y = 1 := by
-      rcases hprim with h1 | h1 | h1
-      · exact Or.inl (r_mul_self_of_norm_eq_one h1)
-      · exact Or.inr (Or.inl (r_mul_self_of_norm_eq_one h1))
-      · exact Or.inr (Or.inr (r_mul_self_of_norm_eq_one h1))
+    obtain ⟨sz, hsz, sx, hsx, sy, hsy, hprim, hred⟩ :=
+      exists_sq_residues_of_isotropic (C := A) (B := B) hne h
     have hcore := core_units (r A) (r B) (r_mul_self_of_norm_eq_one hAn)
-      (r_mul_self_of_norm_eq_one hBn) _ (r_sq_mem Z) _ (r_sq_mem X) _ (r_sq_mem Y) hprim' hred
+      (r_mul_self_of_norm_eq_one hBn) sz hsz sx hsx sy hsy hprim hred
     rcases hcore with h1 | h1
     · left
       have : r (2 * (A - 1)) = 0 := by rwa [map_mul, map_sub, map_one, map_ofNat]
@@ -372,21 +369,11 @@ private theorem two_mul_iff (a b : ℚ_[2]) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1
     rw [PadicInt.norm_def]; push_cast [hA, hB]; rfl
   constructor
   · rintro ⟨z, x, y, hne, h⟩
-    obtain ⟨Z, X, Y, hprim, hZ⟩ := exists_primitive_zero hne h
-    have hrel : Z ^ 2 - 2 * A * X ^ 2 - B * Y ^ 2 = 0 := by
-      apply Subtype.val_injective
-      show (Z : ℚ_[2]) ^ 2 - 2 * a * (X : ℚ_[2]) ^ 2 - b * (Y : ℚ_[2]) ^ 2 = 0
-      linear_combination hZ
-    have hred : r Z * r Z - 2 * r A * (r X * r X) - r B * (r Y * r Y) = 0 := by
-      have := congrArg r hrel
-      simpa [map_sub, map_mul, map_pow, sq, map_ofNat] using this
-    have hprim' : r Z * r Z = 1 ∨ r X * r X = 1 ∨ r Y * r Y = 1 := by
-      rcases hprim with h1 | h1 | h1
-      · exact Or.inl (r_mul_self_of_norm_eq_one h1)
-      · exact Or.inr (Or.inl (r_mul_self_of_norm_eq_one h1))
-      · exact Or.inr (Or.inr (r_mul_self_of_norm_eq_one h1))
+    obtain ⟨sz, hsz, sx, hsx, sy, hsy, hprim, hred⟩ :=
+      exists_sq_residues_of_isotropic (C := 2 * A) (B := B) hne (by push_cast; exact h)
+    rw [map_mul, map_ofNat] at hred
     have hcore := core_two_mul (r A) (r B) (r_mul_self_of_norm_eq_one hAn)
-      (r_mul_self_of_norm_eq_one hBn) _ (r_sq_mem Z) _ (r_sq_mem X) _ (r_sq_mem Y) hprim' hred
+      (r_mul_self_of_norm_eq_one hBn) sz hsz sx hsx sy hsy hprim hred
     rcases hcore with h1 | h1
     · left
       have : r (B - 1) = 0 := by rw [map_sub, map_one, h1, sub_self]
