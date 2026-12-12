@@ -58,7 +58,7 @@ X_m\sqrt t\,\partial_{klm}h(W^{k,l}_{t,u})
 \right]dt\,du.
 $$
 
-For the Gaussian comparison in Lemma A.3, let $\widetilde Z$ be centered Gaussian with covariance $(\widetilde\sigma_{kl})$, and put
+For the Gaussian comparison in Lemma A.3, let $\widetilde Z$ be centered Gaussian with covariance $(\widetilde\sigma_{kl})$ and independent of $Z$, and put
 
 $$
 W_t:=\sqrt t\,\widetilde Z+\sqrt{1-t}\,Z.
@@ -124,7 +124,7 @@ and
 $$
 |I_3|
 \le\frac12\|f''\|_\infty
-\sum_{k\in T,\ l\in A_k}
+\sum_{k,l\in T}
 |\widetilde\sigma_{kl}-\sigma_{kl}|
 \sup_{t\in[0,1]}E_k(W_t)E_l(W_t).
 $$
