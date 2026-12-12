@@ -13,13 +13,13 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # Body mass index in metric and US units
 
-The body mass index is the body mass divided by the square of the height; in pounds and inches
-it is the weight divided by the square of the height, times `703`.
+The body mass index is the body mass divided by the square of the height. In pounds and inches,
+Shah and Braverman write it as the weight divided by the square of the height, times `703`.
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.BodyMassIndexWanted
+namespace Domains.Biology.BodyMassIndex
 
 /-- The body mass index `m / h ^ 2`, in kg/m², of a person of mass `m` kilograms and height `h`
 meters.
@@ -55,4 +55,4 @@ https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conver
 noncomputable def kilogramsPerPound : ℝ :=
   0.4535924
 
-end WantedExt.Biology.BodyMassIndexWanted
+end Domains.Biology.BodyMassIndex
