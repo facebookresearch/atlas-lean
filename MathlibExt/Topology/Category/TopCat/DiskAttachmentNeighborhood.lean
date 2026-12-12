@@ -218,7 +218,7 @@ theorem exists_deformation : ∃ H : C(I × neighborhood sq, neighborhood sq),
   ⟨shellPaths sq, fun z => Subtype.ext (starts sq z.val),
     fun x t => Subtype.ext (paths_left sq x t), finishes sq⟩
 
-/-- **The old stage retracts from the outer shell.**
+/-- **The old stage is homotopy equivalent to the outer shell.**
 In a space obtained by attaching a unit disk, the inclusion of the old stage into
 the outer-shell neighborhood is a homotopy equivalence. Its forward map is the old-stage
 inclusion, not an unspecified equivalence of the two spaces.
