@@ -24,6 +24,7 @@ where $\mathrm{AND}$ is the and of two bits. Taking the minimum over $\Pi$ gives
 - [Mutual information with a uniform choice bounds Hellinger distance](mutual-information-with-a-uniform-choice-bounds-hellinger-distance.md)
 - [Cut-and-paste lemma for randomized protocols](cut-and-paste-lemma-for-randomized-protocols.md)
 - [Transcripts on inputs with different answers are far apart](transcripts-on-inputs-with-different-answers-are-far-apart.md)
+- [The Hellinger distance satisfies the triangle inequality](../../../../Probability/convergence-of-measures/hellinger-distance/the-hellinger-distance-satisfies-the-triangle-inequality.md)
 
 ## Background
 
