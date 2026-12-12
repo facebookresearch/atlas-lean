@@ -83,7 +83,7 @@ theorem poisson_pi_transport_balance {I : Type*} [Fintype I] [DecidableEq I] (c 
     rw [mass, mass, ← mul_prod_erase univ _ (mem_univ i),
       ← mul_prod_erase univ (fun s => (poissonMeasure (c s)).real {y s}) (mem_univ i),
       update_self, ← mul_assoc, poisson_succ, mul_assoc]
-    congr 1
+    congr 2
     apply prod_congr rfl
     intro j hj
     rw [update_of_ne (ne_of_mem_erase hj)]
@@ -92,7 +92,10 @@ theorem poisson_pi_transport_balance {I : Type*} [Fintype I] [DecidableEq I] (c 
     | zero => simp [arrivalPredecessor, hn]
     | succ n =>
       have e := up (update x j n) j
-      simpa [arrivalPredecessor, hn, ← hn, update_self, update_idem] using e.symm
+      simp only [update_self, update_idem] at e
+      have hu : update x j (n + 1) = x := by rw [← hn, update_eq_self]
+      rw [hu] at e
+      simpa [arrivalPredecessor, hn] using e.symm
   have moves (j : I) : arrivalPredecessor (fun y =>
       ∑ i, T i j * (y i + 1 : ℕ) * w (update y i (y i + 1))) x j =
       (∑ i, T i j * c i) * arrivalPredecessor w x j := by
@@ -105,7 +108,7 @@ theorem poisson_pi_transport_balance {I : Type*} [Fintype I] [DecidableEq I] (c 
       intro i _
       ring
   have total : ∑ j, d j * (c j : ℝ) = ∑ j, b j := by
-    have H := sum_congr (s := univ) rfl (fun j _ => h j)
+    have H := sum_congr (s₁ := univ) rfl (fun j _ => h j)
     simp only [add_mul, sum_add_distrib, sum_mul] at H
     have t : (∑ j, ∑ i, T i j * (c i : ℝ)) = ∑ i, ∑ j, T i j * c i := sum_comm
     linarith only [H, t]
