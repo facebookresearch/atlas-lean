@@ -14,6 +14,8 @@ The double cover of the rotation group identifies the binary lifts. Tensoring ea
 
 ## Sources
 
-Source: B. P. Zimmermann, [*On finite groups acting on spheres and finite subgroups of orthogonal groups*](https://arxiv.org/pdf/1108.2602v1), §3.2, pp. 5–6, for the rotation double cover and its finite subgroups.
+Source: S. Boissière and A. Sarti, [*Contraction of excess fibres between the McKay correspondences in dimensions two and three*](https://aif.centre-mersenne.org/item/10.5802/aif.2315.pdf), *Annales de l’Institut Fourier* 57 (2007), §4, p. 1844, for the rotation double cover, its kernel and the binary groups as full inverse images.
+
+Source: B. P. Zimmermann, *On finite groups acting on spheres and finite subgroups of orthogonal groups*, arXiv:1108.2602v1, §3.2, pp. 5–6.
 
 Source: A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), *Algebraic Combinatorics* 6 (2023), §2.3, Definition 2.9, p. 518, and §3.1, Theorem 3.3, pp. 522–523, for the graph construction and the defining representation.
