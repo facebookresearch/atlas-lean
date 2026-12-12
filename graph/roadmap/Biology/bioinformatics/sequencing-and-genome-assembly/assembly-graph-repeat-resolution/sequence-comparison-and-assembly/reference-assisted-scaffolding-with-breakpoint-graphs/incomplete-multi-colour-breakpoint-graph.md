@@ -1,20 +1,16 @@
 # Incomplete multi-colour breakpoint graph
 
-Let $\mathcal{B}$ be a set of synteny blocks, let $P_1, \dots, P_k$ be reference genomes written as sequences (or cyclic sequences) of signed blocks, and let the target assembly $A$ be a set of contigs, each a sequence of signed blocks. Assume every block of $\mathcal{B}$ occurs exactly once in $A$ and at most once in each $P_c$ (blocks absent from $A$ and repeated blocks are filtered out first). The incomplete multi-colour breakpoint graph $BG(A, P_1, \dots, P_k) = (V, E)$ has vertex set
+Let the synteny blocks be the elements of a set $\mathcal{B}$. Each block $b$ has two extremities, its head $b^h$ and its tail $b^t$. A signed block is $+b$ ($b$ read forwards) or $-b$ ($b$ read backwards); a forward block is read from its tail to its head, so the left end of $+b$ is $\ell(+b) = b^t$ and its right end $r(+b) = b^h$, while $\ell(-b) = b^h$ and $r(-b) = b^t$. A chromosome is a linear or a circular sequence $x_1, \dots, x_n$ of signed blocks; its adjacencies are the unordered pairs $\{r(x_i), \ell(x_{i+1})\}$ for $1 \le i < n$, together with $\{r(x_n), \ell(x_1)\}$ when the chromosome is circular and $n \ge 1$. A genome is a list of chromosomes, the contigs for the target assembly, and its adjacencies are those of its chromosomes.
+
+For an assembly $A$ and reference genomes $P_1, \dots, P_k$, the incomplete multi-colour breakpoint graph $BG(A, P_1, \dots, P_k)$ has vertex set
 
 $$V = \{\, b^{h}, b^{t} : b \in \mathcal{B} \,\},$$
 
-the head and tail of each block, and an undirected edge of colour $c \in \{\mathrm{red}, P_1, \dots, P_k\}$ between two block extremities whenever they are adjacent in genome $c$ (red for the assembly).
+and is given colour by colour: for each colour $c \in \{\mathrm{red}, P_1, \dots, P_k\}$, two distinct extremities are joined by an edge of colour $c$ whenever they form an adjacency of the genome of colour $c$, which is $A$ for red. Two extremities may thus be joined by edges of several colours, one for each genome in which they are adjacent.
 
-Properties:
+## Remarks
 
-1. every vertex has at most one incident edge of each colour;
-2. if the target genome were complete, its red edges would form a perfect matching of $V$ (circular chromosomes), or a matching covering all vertices except the two ends of each linear chromosome;
-3. in the fragmented assembly, the vertices with no red edge are exactly the block extremities at contig ends, and recovering the target amounts to completing the red matching on those vertices.
-
-## Expansion
-
-Property 1 holds because each block extremity has at most one neighbour in a genome where the block occurs once. Property 2 holds because, in a complete genome, every block end is adjacent to exactly one other block end along its chromosome. The graph generalizes the classical breakpoint graph of complete genomes to a fragmented one. Candidate red edges at a contig end are the reference-coloured edges incident to that vertex, so the reference adjacencies propose joins and the phylogeny ranks them.
+Its properties for filtered blocks, every block occurring exactly once in $A$ and at most once in each $P_c$, are stated on their own pages: [at most one edge of each colour](../../../reference-assisted-scaffolding/incomplete-breakpoint-graph-neighbor-set.md); the red edges of a complete genome form a [matching covering all extremities but the ends of its linear chromosomes](../../../reference-assisted-scaffolding/is-matching-of-contains-each-once.md), and a [perfect matching when every chromosome is circular](../../../reference-assisted-scaffolding/is-perfect-matching-top.md); the [vertices without a red edge](../../../reference-assisted-scaffolding/forall-not-adj-red-iff.md) are the ends of the contigs; and the [perfect completions of the red matching](../../../reference-assisted-scaffolding/is-perfect-matching-top-iff.md) are the perfect matchings of these ends. With two colours the graph is the [classical breakpoint graph](../../../reference-assisted-scaffolding/sup-adj-graph-eq-breakpoint-graph.md).
 
 ## Sources
 
