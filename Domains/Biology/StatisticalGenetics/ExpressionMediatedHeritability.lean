@@ -152,7 +152,6 @@ theorem causalMediatedHeritability_eq_card_mul {Ω S G : Type*} {mΩ : Measurabl
       · simp [Finset.card_eq_zero.mp hD]
       · unfold meanCisHeritability
         field_simp [Nat.cast_ne_zero.mpr hD]
-        <;> ring
 
 /-- For finitely many markers in a probability law let `X j` be square integrable, with zero
 conditional mean and identity conditional second-moment matrix given a sub-σ-algebra `e`.
