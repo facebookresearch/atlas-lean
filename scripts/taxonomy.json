@@ -26481,6 +26481,7 @@
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},
   "WantedExt/Biology/LeafDepthMetaconceptWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance metaconcepts"},
   "WantedExt/Biology/LeastSquaresFlowEstimateWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
+  "WantedExt/Biology/LeaveOneOutBLUPWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions"},
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/LiftedLotkaVolterraAutocatalatorWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Oscillatory cores of reaction networks"},
   "WantedExt/Biology/LigationDiversityAdvantageWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
