@@ -3,7 +3,7 @@
 An HIV/AIDS transmission model with an infection delay and an information compartment driven by prevalence, through which susceptibles adopt protective behaviour.
 
 - [Effect of education dissemination on the HIV/AIDS endemic equilibrium](education-dissemination-and-the-hiv-aids-endemic-equilibrium.md)
-- [Threshold and permanence of the delayed HIV/AIDS model with education campaigns](threshold-and-permanence-of-the-delayed-hiv-aids-model-with-education-campaigns.md)
+- [Threshold for the disease-free equilibrium of the delayed HIV/AIDS model with education campaigns](threshold-and-permanence-of-the-delayed-hiv-aids-model-with-education-campaigns.md)
 - [Delayed HIV/AIDS model with education campaigns: parameters](params.md)
 - [Delayed HIV/AIDS model: standing assumptions](admissible.md)
 - [Delayed HIV/AIDS model: total response rate](untitled.md)
@@ -32,7 +32,6 @@ An HIV/AIDS transmission model with an infection delay and an information compar
 - [Unique positive root of `G(I) = μ + d` when `β₀ > 𝒟₀`](exists-unique-g-eq.md)
 - [Unique endemic equilibrium of the delayed HIV/AIDS model](exists-unique-endemic-equilibrium.md)
 - [Characteristic function at the disease-free equilibrium](char-fun-disease-free.md)
-- [Linear stability of the disease-free equilibrium](is-linearly-stable-disease-free-iff.md)
 - [Forward invariance of the phase set](in-phase-set-2.md)
 - [Eventual bound on the infected class](eventually-i-le.md)
 - [Global attractivity of the disease-free equilibrium](tendsto-disease-free.md)
