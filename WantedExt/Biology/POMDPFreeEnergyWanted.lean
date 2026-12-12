@@ -158,7 +158,7 @@ theorem_wanted freeEnergy_decomposition {m n k T : ℕ} (M : Model m n k T) (q :
   ((∀ r : MeanField M, freeEnergy q ≤ freeEnergy r) ↔
     ∀ r : MeanField M, divergence q ≤ divergence r)
 
-/-! ### Expected free energy -/
+/-! ## Expected free energy -/
 
 /-- **Predictive approximate posterior.** A predictive approximate posterior at a future time
 `τ > t`, on the hidden states `Fin (m + 1)`, outcomes `Fin (n + 1)`, policies `Fin (k + 1)` and
