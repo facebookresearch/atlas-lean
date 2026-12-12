@@ -22,7 +22,8 @@ public import Mathlib.Order.Interval.Set.Basic
 
 namespace MathlibExt.GroupTheory.GoldenRatioThompsonEmbedWanted
 
-/-! Source record `OWR-16167-018`. Following Hyde and Moore (arXiv:2103.14911, Section 7), both
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-16167-018`), CC BY 4.0. Following Hyde and Moore (arXiv:2103.14911, Section 7), both
 groups are subgroups of `PL₊(I)`: orientation-preserving piecewise-linear homeomorphisms of
 `I = [0, 1]` with finitely many breakpoints, viewed as permutations of `ℝ` that are the identity
 outside `I`. -/

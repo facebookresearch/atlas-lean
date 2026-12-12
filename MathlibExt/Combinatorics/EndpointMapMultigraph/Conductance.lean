@@ -57,6 +57,13 @@ theorem weightedDegree_nonneg (end₁ end₂ : E → V) {w : E → ℝ} (hw : 0 
     0 ≤ weightedDegree end₁ end₂ w a :=
   Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (by split_ifs <;> norm_num)
 
+omit [DecidableEq E] [Fintype V] in
+/-- **Volumes are nonnegative.** For nonnegative weights `w`, every volume `d(S)` is
+nonnegative. -/
+private theorem volume_nonneg (end₁ end₂ : E → V) {w : E → ℝ} (hw : 0 ≤ w) (S : Finset V) :
+    0 ≤ volume end₁ end₂ w S :=
+  Finset.sum_nonneg fun a _ => weightedDegree_nonneg end₁ end₂ hw a
+
 /-- **Easy direction of Cheeger's inequality for conductance.** Let `d` be the weighted degrees
 and `λ` a lower bound for the generalized Rayleigh quotient `yᵀLy / yᵀDy` over all `y` with
 `∑_a d(a) y(a) = 0` (the second-smallest eigenvalue `ν₂` of the normalized Laplacian is the best
@@ -76,32 +83,23 @@ theorem mul_volume_mul_volume_compl_le_of_forall (end₁ end₂ : E → V) {w : 
   set dS := volume end₁ end₂ w S
   set dSc := volume end₁ end₂ w (Finset.univ \ S)
   have hsplit : D = dS + dSc := by
-    simp only [D, dS, dSc, volume]
-    rw [← Finset.sum_union Finset.disjoint_sdiff, Finset.union_sdiff_of_subset
-      (Finset.subset_univ S)]
+    rw [add_comm dS dSc]
+    exact (Finset.sum_sdiff (Finset.subset_univ S)).symm
   set y : V → ℝ := D • indicator S - dS • (1 : V → ℝ) with hy
   have hyS : ∀ a ∈ S, y a = D - dS := fun a ha => by simp [hy, indicator, ha]
   have hyN : ∀ a ∉ S, y a = -dS := fun a ha => by simp [hy, indicator, ha]
-  have hsum : ∀ f : V → ℝ, ∑ a, f a = ∑ a ∈ S, f a + ∑ a ∈ Finset.univ \ S, f a := fun f => by
-    rw [← Finset.sum_union Finset.disjoint_sdiff, Finset.union_sdiff_of_subset
-      (Finset.subset_univ S)]
-  have hyd : ∑ a, d a * y a = 0 := by
-    have h1 : ∑ a ∈ S, d a * y a = ∑ a ∈ S, d a * (D - dS) :=
+  have hsum : ∀ g : ℝ → ℝ, ∑ a, d a * g (y a) = dS * g (D - dS) + dSc * g (-dS) := fun g => by
+    have h1 : ∑ a ∈ S, d a * g (y a) = ∑ a ∈ S, d a * g (D - dS) :=
       Finset.sum_congr rfl fun a ha => by rw [hyS a ha]
-    have h2 : ∑ a ∈ Finset.univ \ S, d a * y a = ∑ a ∈ Finset.univ \ S, d a * (-dS) :=
+    have h2 : ∑ a ∈ Finset.univ \ S, d a * g (y a) = ∑ a ∈ Finset.univ \ S, d a * g (-dS) :=
       Finset.sum_congr rfl fun a ha => by rw [hyN a (Finset.mem_sdiff.1 ha).2]
-    rw [hsum, h1, h2, ← Finset.sum_mul, ← Finset.sum_mul]
-    change dS * (D - dS) + dSc * (-dS) = 0
-    rw [hsplit]
+    rw [← Finset.sum_sdiff (Finset.subset_univ S), h1, h2, ← Finset.sum_mul, ← Finset.sum_mul]
+    exact add_comm (dSc * g (-dS)) (dS * g (D - dS))
+  have hyd : ∑ a, d a * y a = 0 := by
+    rw [hsum fun t => t, hsplit]
     ring
   have hyDy : ∑ a, d a * y a ^ 2 = dS * dSc * D := by
-    have h1 : ∑ a ∈ S, d a * y a ^ 2 = ∑ a ∈ S, d a * (D - dS) ^ 2 :=
-      Finset.sum_congr rfl fun a ha => by rw [hyS a ha]
-    have h2 : ∑ a ∈ Finset.univ \ S, d a * y a ^ 2 = ∑ a ∈ Finset.univ \ S, d a * (-dS) ^ 2 :=
-      Finset.sum_congr rfl fun a ha => by rw [hyN a (Finset.mem_sdiff.1 ha).2]
-    rw [hsum, h1, h2, ← Finset.sum_mul, ← Finset.sum_mul]
-    change dS * (D - dS) ^ 2 + dSc * (-dS) ^ 2 = dS * dSc * D
-    rw [hsplit]
+    rw [hsum (· ^ 2), hsplit]
     ring
   have hLy : y ⬝ᵥ (laplacian end₁ end₂ w *ᵥ y) = D ^ 2 * ∑ e ∈ cut end₁ end₂ S, w e := by
     have hL1 := laplacian_mulVec_one end₁ end₂ w
@@ -114,9 +112,9 @@ theorem mul_volume_mul_volume_compl_le_of_forall (end₁ end₂ : E → V) {w : 
     ring
   have key := hlam y hyd
   rw [hyDy, hLy] at key
-  have hD0 : 0 ≤ D := Finset.sum_nonneg fun a _ => weightedDegree_nonneg end₁ end₂ hw a
-  have hdS0 : 0 ≤ dS := Finset.sum_nonneg fun a _ => weightedDegree_nonneg end₁ end₂ hw a
-  have hdSc0 : 0 ≤ dSc := Finset.sum_nonneg fun a _ => weightedDegree_nonneg end₁ end₂ hw a
+  have hD0 : 0 ≤ D := volume_nonneg end₁ end₂ hw Finset.univ
+  have hdS0 : 0 ≤ dS := volume_nonneg end₁ end₂ hw S
+  have hdSc0 : 0 ≤ dSc := volume_nonneg end₁ end₂ hw (Finset.univ \ S)
   rcases hD0.eq_or_lt with h0 | hpos
   · have hdS : dS = 0 := by linarith
     rw [hdS, ← h0]
@@ -229,9 +227,8 @@ private theorem cheeger_min_volume_eq (end₁ end₂ : E → V) {w : E → ℝ} 
   have hd0 : ∀ a, 0 ≤ d a := fun a => weightedDegree_nonneg end₁ end₂ hw a
   have hvsplit : volume end₁ end₂ w S + volume end₁ end₂ w (Finset.univ \ S) =
       volume end₁ end₂ w Finset.univ := by
-    simp only [volume]
-    rw [← Finset.sum_union Finset.disjoint_sdiff, Finset.union_sdiff_of_subset
-      (Finset.subset_univ S)]
+    rw [add_comm (volume end₁ end₂ w S)]
+    exact Finset.sum_sdiff (Finset.subset_univ S)
   have hvmono : ∀ A B : Finset V, A ⊆ B → volume end₁ end₂ w A ≤ volume end₁ end₂ w B :=
     fun A B h => Finset.sum_le_sum_of_subset_of_nonneg h fun a _ _ => hd0 a
   by_cases hτ : τ ≤ 0
@@ -316,51 +313,28 @@ private theorem cheeger_expected_cut (end₁ end₂ : E → V) {w : E → ℝ} (
     intro τ e
     simp only [cut, S, Finset.mem_filter, Finset.mem_univ, true_and]
     by_cases h1 : z (end₁ e) < τ <;> by_cases h2 : z (end₂ e) < τ <;> simp [h1, h2]
-  have key : ∀ e x y, x ≤ y → (∀ τ, e ∈ cut end₁ end₂ (S τ) ↔ x < τ ∧ τ ≤ y) → x ∈ T →
-      y ∈ T → ∑ τ ∈ T, cheegerMu T τ * (if e ∈ cut end₁ end₂ (S τ) then w e else 0) =
-        w e * (cheegerG y - cheegerG x) := by
-    intro e x y hxy hiff hx hy
+  have edge_bound_of_ordered_endpoints : ∀ e (a b : V), z a ≤ z b →
+      (∀ τ, e ∈ cut end₁ end₂ (S τ) ↔ (z a < τ ↔ ¬ z b < τ)) →
+      ∑ τ ∈ T, cheegerMu T τ * (if e ∈ cut end₁ end₂ (S τ) then w e else 0) ≤
+        w e * (|z a - z b| * (|z a| + |z b|)) := by
+    intro e a b hab hiff
+    have hinterval (τ : ℝ) : (z a < τ ↔ ¬ z b < τ) ↔ z a < τ ∧ τ ≤ z b := by
+      have himpossible : ¬ (z b < τ ∧ ¬ z a < τ) := fun h => h.2 (hab.trans_lt h.1)
+      rw [← xor_iff_iff_not, xor_def, or_iff_left himpossible, not_lt]
     simp only [mul_ite, mul_zero]
-    rw [← Finset.sum_filter, Finset.filter_congr (fun τ _ => hiff τ), ← Finset.sum_mul,
-      cheegerMu_sum T hx hy hxy]
-    ring
+    rw [← Finset.sum_filter, Finset.filter_congr (fun τ _ => (hiff τ).trans (hinterval τ)),
+      ← Finset.sum_mul, cheegerMu_sum T (hzT a) (hzT b) hab,
+      mul_comm (cheegerG (z b) - cheegerG (z a)) (w e), abs_sub_comm,
+      abs_of_nonneg (sub_nonneg.2 hab)]
+    exact mul_le_mul_of_nonneg_left (cheegerG_sub_le hab) (hw e)
   have hEXe : ∀ e, ∑ τ ∈ T, cheegerMu T τ * (if e ∈ cut end₁ end₂ (S τ) then w e else 0) ≤
       w e * (|z (end₁ e) - z (end₂ e)| * (|z (end₁ e)| + |z (end₂ e)|)) := by
     intro e
     rcases le_total (z (end₁ e)) (z (end₂ e)) with h | h
-    · rw [key e _ _ h (fun τ => by
-        rw [hcutiff]
-        constructor
-        · intro hh
-          by_cases h1 : z (end₁ e) < τ
-          · exact ⟨h1, not_lt.1 (hh.1 h1)⟩
-          · exfalso
-            by_cases h2 : z (end₂ e) < τ
-            · exact h1 (lt_of_le_of_lt h h2)
-            · exact h1 (hh.2 h2)
-        · rintro ⟨h1, h2⟩
-          exact ⟨fun _ => not_lt.2 h2, fun _ => h1⟩) (hzT _) (hzT _)]
-      refine mul_le_mul_of_nonneg_left ?_ (hw e)
-      rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 h)]
-      exact cheegerG_sub_le h
-    · rw [key e _ _ h (fun τ => by
-        rw [hcutiff]
-        constructor
-        · intro hh
-          by_cases h2 : z (end₂ e) < τ
-          · refine ⟨h2, ?_⟩
-            by_contra h1
-            push Not at h1
-            exact (hh.1 h1) h2
-          · exfalso
-            by_cases h1 : z (end₁ e) < τ
-            · exact h2 (lt_of_le_of_lt h h1)
-            · exact h1 (hh.2 h2)
-        · rintro ⟨h2, h1⟩
-          exact ⟨fun h1' => absurd h1' (not_lt.2 h1), fun _ => absurd h2 ‹_›⟩) (hzT _) (hzT _)]
-      refine mul_le_mul_of_nonneg_left ?_ (hw e)
-      rw [abs_of_nonneg (sub_nonneg.2 h), add_comm]
-      exact cheegerG_sub_le h
+    · exact edge_bound_of_ordered_endpoints e (end₁ e) (end₂ e) h (hcutiff · e)
+    · rw [abs_sub_comm, add_comm |z (end₁ e)|]
+      exact edge_bound_of_ordered_endpoints e (end₂ e) (end₁ e) h fun τ =>
+        (hcutiff τ e).trans iff_not_comm
   have hX : ∀ τ, ∑ e ∈ cut end₁ end₂ (S τ), w e =
       ∑ e, if e ∈ cut end₁ end₂ (S τ) then w e else 0 := fun τ => by
     rw [Finset.sum_ite_mem, Finset.univ_inter]
@@ -471,12 +445,12 @@ theorem exists_threshold_cut_le_sqrt (end₁ end₂ : E → V) {w : E → ℝ} (
           min (volume end₁ end₂ w (Finset.univ.filter fun a => z a < τ))
             (volume end₁ end₂ w (Finset.univ \ Finset.univ.filter fun a => z a < τ)) := by
   have hmin := cheeger_min_volume_eq end₁ end₂ hw z hpos hneg
-  have hvol0 : ∀ A : Finset V, 0 ≤ volume end₁ end₂ w A := fun A =>
-    Finset.sum_nonneg fun a _ => weightedDegree_nonneg end₁ end₂ hw a
   simp only [hmin]
   refine exists_le_mul_of_sum_le (cheegerThresholds z) (cheegerMu (cheegerThresholds z)) _ _
     (cheegerMu_nonneg _) (fun τ => Finset.sum_nonneg fun e _ => hw e)
-    (fun τ => by rw [← hmin]; exact le_min (hvol0 _) (hvol0 _)) ?_ ?_
+    (fun τ => by
+      rw [← hmin]; exact le_min (volume_nonneg end₁ end₂ hw _) (volume_nonneg end₁ end₂ hw _))
+    ?_ ?_
   · rw [cheeger_expected_volume]
     exact (cheeger_expected_cut end₁ end₂ hw z).trans (cheeger_cauchy_schwarz end₁ end₂ hw z hz)
   · rw [cheeger_expected_volume]; exact hz

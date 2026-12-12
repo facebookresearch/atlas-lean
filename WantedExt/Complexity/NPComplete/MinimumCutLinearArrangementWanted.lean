@@ -23,6 +23,7 @@ maximum degree three).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -53,11 +54,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `0, ..., n - 1`), edge list, bound `K`. -/
@@ -70,8 +69,10 @@ def WellFormed (i : MinimumCutLinearArrangementInstance) : Prop :=
     0 < i.2.2
 
 /-- A one-to-one numbering of the vertices, given by the positions in a permutation `perm` of
-`0, ..., n - 1`, such that for every cut position `j` with `j + 1 < n` at most `K` edges have
-one endpoint at a position `≤ j` and the other at a position `> j`. -/
+`0, ..., n - 1`, such that for every cut position `j` with `j + 1 < n` at most `K` entries
+`(u, v)` of the edge list have one endpoint at a position `≤ j` and the other at a position
+`> j`; a vertex not in `perm` has position `n`. Entries are counted, so `(0, 1)` and `(1, 0)`
+count twice; on a simple edge list, which well-formedness checks, this counts edges. -/
 def MinimumCutLinearArrangementFeasible (i : MinimumCutLinearArrangementInstance) : Prop :=
   ∃ perm : List ℕ, perm.Perm (List.range i.1) ∧
     ∀ j, j + 1 < i.1 →
@@ -87,12 +88,18 @@ noncomputable def minimumCutLinearArrangementDec :
   | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
   | none => false
 
-/-- **MINIMUM CUT LINEAR ARRANGEMENT is NP-complete.** Source: Garey and Johnson (1979),
-[GT44] (Gavril 1977); Monien and Sudborough (1988). -/
-public theorem_wanted minimumCutLinearArrangement_npComplete :
-    minimumCutLinearArrangementDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumCutLinearArrangementDec
+/-- **MINIMUM CUT LINEAR ARRANGEMENT belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumCutLinearArrangement_mem_NP :
+    minimumCutLinearArrangementDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT44] (Gavril 1977); Monien and
+Sudborough (1988). -/
+public theorem_wanted satDec_polyManyOneRed_minimumCutLinearArrangement :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumCutLinearArrangementDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangement

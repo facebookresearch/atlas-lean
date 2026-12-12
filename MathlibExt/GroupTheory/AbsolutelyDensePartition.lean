@@ -35,7 +35,8 @@ namespace MathlibExt.GroupTheory.AbsolutelyDensePartitionKourovka13Problem47Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.47 (I. V.
-Protasov). UnsolvedMath record UM-00700965 (`KOU-13.47`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700965 (`KOU-13.47`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Every group topology" is read as every non-discrete Hausdorff group topology: no proper subset is
 dense in the discrete topology, and without the Hausdorff condition the claim fails, e.g. for `ℤ ×
@@ -318,7 +319,7 @@ private lemma dense_of_reflections {G : Type*} [CommGroup G] [TopologicalSpace G
     change c (e (Additive.ofMul g + (Additive.ofMul (a : G) - Additive.ofMul (b : G)))) = color
     simpa only [map_add, map_sub, v, neg_sub] using h
 
-/-- **Kourovka Problem 13.47 has a positive answer.** Every countable abelian group $G$ with only
+/-- **Kourovka Problem 13.47, as a statement.** Every countable abelian group $G$ with only
 finitely many elements of order $2$ can be partitioned into two disjoint sets $A_1$ and $A_2$ with
 $A_1 \cup A_2 = G$ such that $A_1$ and $A_2$ are both dense in every non-discrete Hausdorff group
 topology on $G$.

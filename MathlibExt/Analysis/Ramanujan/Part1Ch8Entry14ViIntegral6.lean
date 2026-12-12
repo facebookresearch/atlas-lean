@@ -36,6 +36,17 @@ noncomputable section
 def chapter8Entry14A (n : ℕ) (x : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..x, 1 / (1 + u ^ n)
 
+/-- For real `c` with `c ^ 2 < 4` and every real `t`, the quadratic `1 + t c + t ^ 2` is
+positive. -/
+private lemma quad_pos (c t : ℝ) (hc : c ^ 2 < 4) : 0 < 1 + t * c + t ^ 2 := by
+  nlinarith [sq_nonneg (t + c / 2)]
+
+/-- For real `c`, the map `t ↦ 1 + t c + t ^ 2` has derivative `c + 2 t` at every real `t`. -/
+private lemma hasDerivAt_quad (c t : ℝ) :
+    HasDerivAt (fun t : ℝ => 1 + t * c + t ^ 2) (c + 2 * t) t := by
+  have hlinear := (hasDerivAt_id' t).mul_const c
+  simpa using (hlinear.const_add (1 : ℝ)).fun_add (hasDerivAt_pow 2 t)
+
 /-- **Ramanujan's closed form for $\int_0^x du/(1 + u^6)$ (Chapter 8, Entry 14(vi)).** For every
 real number $x$, the function $u \mapsto 1/(1 + u^6)$ is integrable on the interval between $0$
 and $x$, $1 + \sqrt3\,x + x^2 > 0$, $1 - \sqrt3\,x + x^2 > 0$, and
@@ -60,12 +71,11 @@ theorem ramanujan_part1_ch8_entry14_vi_integral6 (x : ℝ) :
   have hsq : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hspos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
   have hsne : Real.sqrt 3 ≠ 0 := ne_of_gt hspos
-  have hN : ∀ t : ℝ, 0 < 1 + t * Real.sqrt 3 + t ^ 2 := by
-    intro t
-    nlinarith [sq_nonneg (t + Real.sqrt 3 / 2)]
-  have hD : ∀ t : ℝ, 0 < 1 - t * Real.sqrt 3 + t ^ 2 := by
-    intro t
-    nlinarith [sq_nonneg (t - Real.sqrt 3 / 2)]
+  have hN : ∀ t : ℝ, 0 < 1 + t * Real.sqrt 3 + t ^ 2 := fun t =>
+    quad_pos (Real.sqrt 3) t (by rw [hsq]; norm_num)
+  have hD : ∀ t : ℝ, 0 < 1 - t * Real.sqrt 3 + t ^ 2 := fun t => by
+    simpa [← sub_eq_add_neg] using
+      quad_pos (-Real.sqrt 3) t (by rw [neg_sq, hsq]; norm_num)
   have hF0 : (1 / 2 : ℝ) * Real.arctan (0 : ℝ) +
       (1 / 6 : ℝ) * Real.arctan ((0 : ℝ) ^ 3) +
       1 / (4 * Real.sqrt 3) *
@@ -100,25 +110,11 @@ theorem ramanujan_part1_ch8_entry14_vi_integral6 (x : ℝ) :
         ((1 / 6 : ℝ) * (1 / (1 + (t ^ 3) ^ 2) * ((3 : ℝ) * t ^ 2))) t :=
       earctan.const_mul (1 / 6)
     have hNderiv : HasDerivAt (fun t : ℝ => 1 + t * Real.sqrt 3 + t ^ 2)
-        (Real.sqrt 3 + 2 * t) t := by
-      have h1 : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 t := hasDerivAt_const t 1
-      have h2 : HasDerivAt (fun t : ℝ => t * Real.sqrt 3) (1 * Real.sqrt 3) t :=
-        (hasDerivAt_id t).mul_const _
-      have h3 : HasDerivAt (fun t : ℝ => t ^ 2) ((2 : ℝ) * t) t := by
-        simpa using hasDerivAt_pow 2 t
-      have h := (h1.add h2).add h3
-      convert h using 1
-      ring
+        (Real.sqrt 3 + 2 * t) t :=
+      hasDerivAt_quad (Real.sqrt 3) t
     have hDderiv : HasDerivAt (fun t : ℝ => 1 - t * Real.sqrt 3 + t ^ 2)
         (-Real.sqrt 3 + 2 * t) t := by
-      have h1 : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 t := hasDerivAt_const t 1
-      have h2 : HasDerivAt (fun t : ℝ => t * Real.sqrt 3) (1 * Real.sqrt 3) t :=
-        (hasDerivAt_id t).mul_const _
-      have h3 : HasDerivAt (fun t : ℝ => t ^ 2) ((2 : ℝ) * t) t := by
-        simpa using hasDerivAt_pow 2 t
-      have h := (h1.sub h2).add h3
-      convert h using 1
-      ring
+      simpa [← sub_eq_add_neg] using hasDerivAt_quad (-Real.sqrt 3) t
     have hR : HasDerivAt
         (fun t : ℝ => (1 + t * Real.sqrt 3 + t ^ 2) / (1 - t * Real.sqrt 3 + t ^ 2))
         (((Real.sqrt 3 + 2 * t) * (1 - t * Real.sqrt 3 + t ^ 2) -
