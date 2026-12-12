@@ -2,7 +2,7 @@
 
 Unlike the logical dimension, the number of pebbles a pebble transducer needs is not determined by the growth rate of the function it computes: already for quadratic output there is no bound on the number of pebbles required.
 
-A *$k$-pebble transducer* is a two-way transducer that can mark up to $k$ input positions with pebbles kept on a stack: only the most recently placed pebble can be moved, and the head counts as a pebble, so two-way transducers are $1$-pebble transducers and a $k$-pebble transducer has output size $O(n^k)$. Equivalently, it is a [string-to-string MSO interpretation](string-to-string-mso-interpretation.md) whose consecutive configurations (state together with the tuple of pebble positions) obey stack discipline: one tuple is a prefix of the other, or both have the same length and differ only in the last position. This model computes the same functions as the classical operational definition of pebble transducers, for every number of pebbles.
+A *$k$-pebble transducer* is a two-way transducer that can mark up to $k$ input positions with pebbles kept on a stack: only the most recently placed pebble can be moved, and the head counts as a pebble, so two-way transducers are $1$-pebble transducers and a $k$-pebble transducer has output size $O(n^k)$. Equivalently, it is a [string-to-string MSO interpretation with components](mso-word-interpretations-with-components.md) whose consecutive configurations (state together with the tuple of pebble positions) obey stack discipline: one tuple is a prefix of the other, or both have the same length and differ only in the last position. This model computes the same functions as the classical operational definition of pebble transducers, for every number of pebbles.
 
 **Theorem (Bojańczyk).** For every $k$ there is a polyregular function with quadratic growth rate that is not computed by any $k$-pebble transducer.
 
@@ -12,12 +12,12 @@ This result corrects an earlier published claim (Lhote, LICS 2020, Theorem 10) t
 
 ## Depends on
 
-- [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
+- [String-to-string MSO interpretation with components](mso-word-interpretations-with-components.md)
 - [Growth rate of a polyregular function equals its MSO interpretation dimension](growth-rate-equals-mso-interpretation-dimension.md)
 
 ## Proof depends on
 
-- [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
+- [String-to-string MSO interpretation with components](mso-word-interpretations-with-components.md)
 - [Growth rate of a polyregular function equals its MSO interpretation dimension](growth-rate-equals-mso-interpretation-dimension.md)
 
 ## Expansion
