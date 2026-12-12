@@ -44,4 +44,13 @@ example : sampledLibrary (T := Fin 1) (G := Fin 1) (K := Fin 1) (fun _ _ => 3)
   funext t
   norm_num [sampledLibrary, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
 
+-- Vertical duplication of two nonorthogonal columns with negative cross product. The
+-- cross product goes from -1 to -2, and the second squared column length from 2 to 4.
+example : let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, 1]
+    let B := A.submatrix (Sum.elim id id : Fin 2 ⊕ Fin 2 → Fin 2) id
+    A.col 0 ⬝ᵥ A.col 1 = -1 ∧ B.col 0 ⬝ᵥ B.col 1 = -2 ∧
+      A.col 1 ⬝ᵥ A.col 1 = 2 ∧ B.col 1 ⬝ᵥ B.col 1 = 4 := by
+  intro A B
+  norm_num [A, B, dotProduct, Fin.sum_univ_succ]
+
 end SparseRegulatoryNetworkTest

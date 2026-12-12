@@ -30,8 +30,7 @@ namespace SparseIdentification
 
 private lemma sum_smul_col {m ι : Type*} [Fintype ι] (A : Matrix m ι ℝ) (q : ι → ℝ) :
     ∑ j, q j • A.col j = A *ᵥ q := by
-  funext t
-  simp [Matrix.mulVec, dotProduct, Matrix.col, mul_comm]
+  simp only [Matrix.mulVec_eq_sum, Matrix.col, IsCentralScalar.op_smul_eq_smul]
 
 /-- For a finite real dictionary `A` with at least `2s` columns, suppose every set of exactly
 `2s` columns is linearly independent. Two coefficient vectors with at most `s` nonzero entries
