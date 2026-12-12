@@ -20,7 +20,7 @@ example : truncatedHilbertKernel 1 3 (1 / 2) = 0 := by
   rw [truncatedHilbertKernel, Set.indicator_of_notMem]
   norm_num [abs_of_pos]
 
--- Bass's range `ε ∈ (0, 1)`, `N ∈ (8, ∞)`: one constant for every `ε`, `N` and `y`.
+-- The range `ε ∈ (0, 1)`, `N ∈ (8, ∞)`: one constant for every `ε`, `N` and `y`.
 example : ∃ c : ℝ, ∀ ε N y : ℝ, ε ∈ Set.Ioo 0 1 → 8 < N →
     ∫ x in {x : ℝ | 2 * |y| ≤ |x|},
       |truncatedHilbertKernel ε N (x - y) - truncatedHilbertKernel ε N x| ≤ c :=
