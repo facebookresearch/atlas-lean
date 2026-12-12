@@ -151,6 +151,25 @@ example : ¬ Dependency.FinitelyImplies ℕ {fdAB} (.inclusion indBA) := by
   exact one_ne_zero h10
 
 open FiniteImplication in
+-- With one index, the cycle rules give back both consequences of Theorem 9.2.2.
+example (I : FiniteImplication.schema.Instance ℕ) (hfin : I.IsFinite)
+    (hfd : (⟨{0}, {1}⟩ : FD (Fin 2)).HoldsIn (I ())) (hind : indAB.HoldsIn I) :
+    (⟨{1}, {0}⟩ : FD (Fin 2)).HoldsIn (I ()) ∧ indBA.HoldsIn I := by
+  obtain ⟨h₁, h₂⟩ := IND.cycle_sound_of_finite (S := FiniteImplication.schema)
+    (Equiv.refl Unit) (fun _ => ()) (fun _ => (0 : Fin 2)) (fun _ => (1 : Fin 2)) hfin
+    (fun _ => hfd) (fun _ => hind)
+  exact ⟨h₁ (), h₂ ()⟩
+
+open FiniteImplication in
+-- Two indices with the nontrivial successor `Fin.revPerm`, both repeating the same step.
+example (I : FiniteImplication.schema.Instance ℕ) (hfin : I.IsFinite)
+    (hfd : (⟨{0}, {1}⟩ : FD (Fin 2)).HoldsIn (I ())) (hind : indAB.HoldsIn I) :
+    indBA.HoldsIn I :=
+  (IND.cycle_sound_of_finite (S := FiniteImplication.schema)
+    (Fin.revPerm : Equiv.Perm (Fin 2)) (fun _ => ()) (fun _ => (0 : Fin 2))
+    (fun _ => (1 : Fin 2)) hfin (fun _ => hfd) (fun _ => hind)).2 0
+
+open FiniteImplication in
 -- The inclusion dependency alone fails on the rows (0, 0) and (0, 1).
 example : ¬ Dependency.FinitelyImplies ℕ {.inclusion indAB} (.inclusion indBA) := by
   intro h
