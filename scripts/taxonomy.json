@@ -27136,6 +27136,7 @@
   "WantedExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Wanted": {"to": "Combinatorics/extremal-set-theory/hypergraph-colouring-matching", "title": "Independence in linear triple systems"},
   "WantedExt/Combinatorics/LorentzianPolynomialsWanted": {"to": "Combinatorics/matroid-theory", "title": "Lorentzian polynomials"},
   "WantedExt/Combinatorics/LorentzianToolboxWanted": {"to": "Combinatorics/matroid-theory", "title": "Lorentzian polynomials"},
+  "WantedExt/Combinatorics/LovaszExtensionWanted": {"to": "Combinatorics/matroid-theory", "title": "Submodular optimization"},
   "WantedExt/Combinatorics/Matroid/SeparatePackingCoveringWanted": {"to": "Combinatorics/matroid-theory", "title": "Matroid intersection theorem"},
   "WantedExt/Combinatorics/MatroidCharacteristicPolynomialLogConcaveAMR156Problem0026Wanted": {"to": "Combinatorics/matroid-theory", "title": "Heron–Rota–Welsh conjecture"},
   "WantedExt/Combinatorics/MatroidHodgeTheoryWanted": {"to": "Combinatorics/matroid-theory", "title": "Hodge theory for matroids"},
