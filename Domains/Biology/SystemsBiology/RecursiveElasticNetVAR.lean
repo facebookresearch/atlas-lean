@@ -142,6 +142,34 @@ def IsVARNetworkFit {ι : Type*} [Fintype ι] {N : ℕ} (y : Fin (N + 1) → ι 
   ∀ j, IsRecursiveFit (fun t k => (y t.castSucc k - μX k) / (sX k).val : Matrix (Fin N) ι ℝ)
     (fun t => y t.succ j - μZ j) (l₁ j) (l₂ j) δ corrected (fun n i => B n i j)
 
+/-- For a real lag-one coefficient matrix on any gene index type, the inferred directed edges
+are exactly the ordered pairs `(i, j)` with `B i j ≠ 0`. Diagonal coefficients are not excluded.
+
+Sources: Shimamura et al., Methods, Vector Autoregressive Model, after Eq. (1),
+<https://doi.org/10.1186/1752-0509-3-41>. -/
+def networkEdges {ι : Type*} (B : Matrix ι ι ℝ) : Set (ι × ι) := {e | B e.1 e.2 ≠ 0}
+
+/-- For `N+1` real expression observations on a finite gene type, given real lag and response
+centers, positive lag scales, nonnegative absolute penalties, strictly positive ridge penalties
+at every response gene, positive `δ`, and either bias-correction choice, there is exactly one
+matrix path satisfying the columnwise lag-one recursive fit.
+
+Sources: derived here from Shimamura et al., Methods, Eqs. (2), (10)–(11),
+<https://doi.org/10.1186/1752-0509-3-41>. -/
+theorem existsUnique_VARNetworkFit {ι : Type*} [Fintype ι] {N : ℕ} (y : Fin (N + 1) → ι → ℝ)
+    (μX μZ : ι → ℝ) (sX : ι → {s : ℝ // 0 < s}) (l₁ l₂ : ι → ℝ≥0)
+    (h₂ : ∀ j, 0 < (l₂ j : ℝ)) (δ : {d : ℝ // 0 < d}) (corrected : Bool) :
+    ∃! B, IsVARNetworkFit y μX μZ sX l₁ l₂ δ corrected B := by
+  let X : Matrix (Fin N) ι ℝ := fun t k => (y t.castSucc k - μX k) / (sX k).val
+  let z (j : ι) (t : Fin N) := y t.succ j - μZ j
+  have h (j : ι) : ∃! p, IsRecursiveFit X (z j) (l₁ j) (l₂ j) δ corrected p :=
+    existsUnique_recursiveFit X (z j) (l₁ j) (l₂ j) (h₂ j) δ corrected
+  refine ⟨fun n i j => (h j).exists.choose n i, fun j => (h j).exists.choose_spec, ?_⟩
+  intro B hB
+  funext n i j
+  have he := (h j).unique (hB j) (h j).exists.choose_spec
+  exact congrFun (congrFun he n) i
+
 end
 
 end Domains.Biology.RecursiveElasticNetVAR

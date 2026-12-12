@@ -51,12 +51,16 @@ example (B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
       0 1 ⟨1, by norm_num⟩ false B) :
     IsRecursiveFit (fun _ : Fin 1 => ![1, 2]) (fun _ => 4) 0 1 ⟨1, by norm_num⟩ false
       (fun n i => B n i 1) := by
-  have h1 := h (1 : Fin 2)
-  have hX : (fun (t : Fin 1) (k : Fin 2) =>
-      (![![1, 2], ![3, 4]] t.castSucc k - (0 : ℝ)) / 1) = (fun _ : Fin 1 => ![1, 2]) := by
-    funext t k; fin_cases t; simp
-  have hz : (fun t : Fin 1 => (![![1, 2], ![3, 4]] t.succ 1 : ℝ) - 0) = fun _ => 4 := by
-    funext t; fin_cases t; norm_num
-  change IsRecursiveFit _ _ 0 1 _ false _ at h1
-  rw [hX, hz] at h1
-  exact h1
+  let X : Matrix (Fin 1) (Fin 2) ℝ := fun t k =>
+    (![![1, 2], ![3, 4]] t.castSucc k - 0) / 1
+  let z : Fin 1 → ℝ := fun t => ![![1, 2], ![3, 4]] t.succ 1 - 0
+  have hc : IsRecursiveFit X z 0 1 ⟨1, by norm_num⟩ false (fun n i => B n i 1) := h 1
+  have hX : X = (fun _ : Fin 1 => ![1, 2] : Matrix (Fin 1) (Fin 2) ℝ) := by
+    funext t k; fin_cases t; simp [X]
+  have hz : z = fun _ => 4 := by funext t; fin_cases t; norm_num [z]
+  exact hX ▸ hz ▸ hc
+
+-- An off-diagonal coefficient represents the edge from its row to its column, not the reverse.
+example : (0, 1) ∈ networkEdges (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) ∧
+    (1, 0) ∉ networkEdges (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) := by
+  norm_num [networkEdges]
