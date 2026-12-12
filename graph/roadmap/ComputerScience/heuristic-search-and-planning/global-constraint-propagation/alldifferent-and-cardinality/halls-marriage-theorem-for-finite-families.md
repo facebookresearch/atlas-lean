@@ -12,4 +12,4 @@ The ambient type $A$ need not be finite. Neither $I$ nor any $T_i$ is assumed no
 
 ## Sources
 
-- Mathlib, [`Finset.all_card_le_biUnion_card_iff_existsInjective'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Hall/Finite.lean#L234-L254), in `Mathlib.Combinatorics.Hall.Finite`.
+- Mathlib, [`Finset.all_card_le_biUnion_card_iff_existsInjective'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Hall/Finite.lean#L242 "Finset.all_card_le_biUnion_card_iff_existsInjective'"), in `Mathlib.Combinatorics.Hall.Finite`.

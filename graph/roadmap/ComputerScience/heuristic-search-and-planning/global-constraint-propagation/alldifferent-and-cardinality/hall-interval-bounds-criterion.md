@@ -22,4 +22,4 @@ The second test is on endpoints, not on all the values of $D_j$. Bounds consiste
 
 - J.-F. Puget, [“A Fast Algorithm for the Bound Consistency of Alldiff Constraints”](https://cdn.aaai.org/AAAI/1998/AAAI98-051.pdf), AAAI 1998, §2, the corollary to Hall's theorem and Proposition 3, pp. 360–361.
 - W. J. van Hoeve, [“The alldifferent Constraint: A Survey”](https://arxiv.org/abs/cs/0105015v1), §4, Definition 7 and Proposition 4 (Puget).
-- [Hall's marriage theorem for finite families in Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Hall/Finite.lean#L235-L245) is the distinct-representatives theorem used in the proof, not the bounds-consistency criterion itself.
+- [Hall's marriage theorem for finite families in Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Hall/Finite.lean#L242 "Finset.all_card_le_biUnion_card_iff_existsInjective'") is the distinct-representatives theorem used in the proof, not the bounds-consistency criterion itself.
