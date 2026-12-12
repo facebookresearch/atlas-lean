@@ -23,11 +23,11 @@ Then $F(z)=z^m\prod_n E_{\ell_n}(z/a_n)$ is entire and its zeros are exactly the
 - [Every infinite subset of a compact space has a limit point](../../../../Topology/compactness/compact-implies-limit-point-compact.md): every fixed disc contains only finitely many distinct prescribed points, each with finite multiplicity, so the infinite repeated list escapes to infinity.
 - [Tail of a geometric series](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): for fixed $r$, eventually $|a_n|\ge2r$. With $\ell_n=n-1$ the tail of the displayed sum is bounded by $\sum 2^{-n}$.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): for any admissible indices, the elementary-factor estimate bounds $|E_{\ell_n}(z/a_n)-1|$ by $(r/|a_n|)^{\ell_n+1}$ on $|z|\le r$ once $|a_n|\ge r$. The majorant does not depend on $z$.
-- [Locally uniform limits of holomorphic functions are holomorphic](../../cauchy-theory/locally-uniform-limit-of-holomorphic.md): the compact-uniform product limit is holomorphic. At a listed nonzero point, remove its finitely many simple-zero factors; the remaining product still converges uniformly absolutely on compact sets and is nonzero there. At the origin every elementary factor has value one.
+- [Locally uniform limits of holomorphic functions are holomorphic](../../cauchy-theory/locally-uniform-limit-of-holomorphic.md): the compact-uniform product limit is holomorphic. At a listed nonzero point, remove its finitely many simple-zero factors; the remaining product still converges uniformly absolutely on compact sets and is nonzero at that particular point, so the removed factors give its exact order. At the origin every elementary factor has value one.
 
 ## Expansion
 
-Attach the simple-zero and disc deviation estimates for $E_\ell$ (Definition 8.2.1 and Lemma 8.2.3, p. 200) and the compact-uniform convergence and zero test for products of holomorphic functions (Propositions 8.1.7–8.1.8 and Corollary 8.1.9, pp. 198–199).
+Attach the simple zero at $w=1$ and the bound $|1-E_\ell(w)|\le |w|^{\ell+1}$ for $|w|\le1$ (Definition 8.2.1, the following paragraph, and Lemma 8.2.3, p. 200), and the passage from uniformly summable absolute deviations on a compact disc to uniform absolute product convergence and convergence of the original products (Propositions 8.1.7–8.1.8, p. 198), with the pointwise zero-factor test (Proposition 8.1.4, p. 197), as combined in Corollary 8.1.9, p. 199.
 
 ## Related topics
 
