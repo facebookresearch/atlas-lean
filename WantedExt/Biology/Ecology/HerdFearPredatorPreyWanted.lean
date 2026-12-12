@@ -51,7 +51,7 @@ source's Theorem 4.1.
   <https://doi.org/10.3934/math.2023173>; read in the preprint arXiv:2108.00546, model (2) of
   Section 2, Theorems 3.3, 4.1, 4.2 and 5.1.
 * L. Perko, *Differential Equations and Dynamical Systems*, 2nd ed., Springer (1996), Chapter 4,
-  Section 4.4 (the Hopf bifurcation) and Theorem 1, p. 330 (Sotomayor's theorem).
+  Section 4.4 (the Hopf bifurcation).
 -/
 
 @[expose] public section
@@ -115,11 +115,6 @@ noncomputable def preyRate (k u v : ℝ) : ℝ :=
 predation term, with the same herd and mutual-interference exponents. -/
 noncomputable def predatorRate (u v : ℝ) : ℝ :=
   -P.d * v + P.e * u ^ P.p * v ^ P.m
-
-/-- **The vector field of the model** at fear level `k`, as a map of `Fin 2 → ℝ`: the prey rate
-in coordinate `0` and the predator rate in coordinate `1`. -/
-noncomputable def field (k : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
-  ![P.preyRate k (x 0) (x 1), P.predatorRate (x 0) (x 1)]
 
 /-- **A solution of the model** at fear level `k`: two functions of time that are nonnegative on
 `[0, ∞)` and satisfy the two rate equations there. Nonnegativity is part of this definition, not
@@ -199,11 +194,11 @@ with positive `a, b, c, d, e`, fear level `k ≥ 0` and exponents `p, m ∈ (0, 
    are dissipative: there is a bound, depending on the parameters and the fear level alone, that
    every solution respects from some time on.
 5. **Saddle-node bifurcation in the fear level.** At a coexistence equilibrium of a fear level
-   `k_s` where the two nullclines are tangent (the Jacobian matrix has determinant `0`) and the
-   trace is negative, with Sotomayor's two nondegeneracy conditions, two coexistence equilibria
-   near it collide and disappear as `k` crosses `k_s`: on one side there is no coexistence
-   equilibrium near it, on the other exactly two. The equilibrium is taken at `k_s` alone, since
-   no branch of equilibria continuous at `k_s` reaches both sides of it.
+   `k_s > 0` where the two nullclines are tangent (the Jacobian matrix has determinant `0`) and
+   the trace is negative, two coexistence equilibria near it collide and disappear as `k` crosses
+   `k_s`: on one side there is no coexistence equilibrium near it, on the other exactly two. The
+   equilibrium is taken at `k_s` alone, since no branch of equilibria continuous at `k_s` reaches
+   both sides of it.
 6. **Fear-driven finite-time extinction.** There are parameters, a fear level `k > 0` and an
    initial state from which, at fear level `0`, every solution converges to a locally
    asymptotically stable coexistence equilibrium, while at fear level `k` some solution from that
@@ -233,9 +228,10 @@ mutual interference", AIMS Mathematics 8 (2023), 3353–3377,
 Lemma 3.2 (boundedness and dissipativity), Theorem 4.1 (the saddle-node bifurcation at `k_s`),
 Theorem 4.2 (the Hopf threshold `kₕ` and its three conditions) and Theorem 5.1 (fear-driven
 finite-time extinction). The periodic solutions of item 3 are those of the Hopf bifurcation
-theorem (Perko, Chapter 4, Section 4.4), which the source invokes, and the nondegeneracy
-conditions of item 5 are those of Sotomayor's theorem (Perko, Chapter 4, Theorem 1, p. 330),
-which the source's proof invokes while stating only the tangency and the trace condition. -/
+theorem (Perko, Chapter 4, Section 4.4), which the source invokes. Item 5 keeps the source's own
+hypotheses, the tangency and the negative trace; the nondegeneracy conditions of Sotomayor's
+theorem, which the source's proof invokes, are not needed, since along the predator nullcline the
+prey equation has one critical point whose value decreases strictly in the fear level. -/
 public theorem_wanted equilibria_hopf_and_fear_extinction :
     (∀ (P : Params) (k : ℝ), 0 ≤ k →
       (1 < P.p + P.m → ∃! x : ℝ × ℝ, P.IsCoexistenceEquilibrium k x.1 x.2) ∧
@@ -279,10 +275,6 @@ public theorem_wanted equilibria_hopf_and_fear_extinction :
     (∀ (P : Params) (ks us vs : ℝ), 0 < ks → P.IsCoexistenceEquilibrium ks us vs →
       (P.jacobian ks us vs).det = 0 →
       (P.jacobian ks us vs).trace < 0 →
-      ∀ w z : Fin 2 → ℝ, w ≠ 0 → z ≠ 0 →
-        P.jacobian ks us vs *ᵥ w = 0 → z ᵥ* P.jacobian ks us vs = 0 →
-        z ⬝ᵥ deriv (fun k => P.field k ![us, vs]) ks ≠ 0 →
-        z ⬝ᵥ fderiv ℝ (fderiv ℝ (P.field ks)) ![us, vs] w w ≠ 0 →
         ∃ ε > (0 : ℝ), ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ∃ r > (0 : ℝ),
           (∀ k, 0 < σ * (k - ks) → σ * (k - ks) < ε →
             ∀ x y : ℝ, dist (x, y) (us, vs) < r → ¬ P.IsCoexistenceEquilibrium k x y) ∧
