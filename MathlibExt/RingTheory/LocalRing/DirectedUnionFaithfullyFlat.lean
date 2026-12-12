@@ -16,7 +16,7 @@ of_directed_of_flat_of_map_maximalIdeal_eq.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -158,6 +158,17 @@ private lemma InitProp.add {Q₁ Q₂ : MvPolynomial σ (A ⧸ 𝔪)} (h₁ : In
   exact ⟨P₁ + P₂, hP₁.add hP₂, by rw [map_add, map_add, hm₁, hm₂],
     by rw [map_add]; exact Submodule.add_mem _ he₁ he₂⟩
 
+/-- If `t` spans `𝔪` and `P` is homogeneous of degree `i`, then `eval t P` times an element of
+`I ⊔ 𝔪 ^ (k + 1)` lies in `I ⊔ 𝔪 ^ (n + 1)`, where `i + k = n`. -/
+private lemma eval_mul_mem_sup_pow_succ (h𝔪 : Ideal.span (Set.range t) = 𝔪)
+    {P : MvPolynomial σ A} {i k n : ℕ} (hP : P.IsHomogeneous i) (hn : i + k = n) {x : A}
+    (hx : x ∈ I ⊔ 𝔪 ^ (k + 1)) : eval t P * x ∈ I ⊔ 𝔪 ^ (n + 1) := by
+  have hPev : eval t P ∈ 𝔪 ^ i := h𝔪 ▸ eval_mem_span_pow_of_isHomogeneous t hP
+  have hprod := Ideal.mul_mem_mul hPev hx
+  rw [Ideal.mul_sup] at hprod
+  rw [← hn, add_assoc, pow_add 𝔪 i (k + 1)]
+  exact sup_le_sup_right (Ideal.mul_le_right : 𝔪 ^ i * I ≤ I) _ hprod
+
 private lemma InitProp.mul_of_isHomogeneous (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {c : MvPolynomial σ (A ⧸ 𝔪)} {i : ℕ} (hc : c.IsHomogeneous i)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : InitProp 𝔪 t I Q) : InitProp 𝔪 t I (c * Q) := by
@@ -171,15 +182,7 @@ private lemma InitProp.mul_of_isHomogeneous (h𝔪 : Ideal.span (Set.range t) = 
       rwa [Nat.add_sub_cancel' hin] at this
     · rw [map_mul, hC'map, hPmap]
     · rw [map_mul]
-      obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hPev
-      rw [← hyz, mul_add]
-      refine Submodule.add_mem_sup (Ideal.mul_mem_left _ _ hy) ?_
-      have hC'ev : eval t C' ∈ 𝔪 ^ i := by
-        rw [← h𝔪]; exact eval_mem_span_pow_of_isHomogeneous t hC'h
-      have := Ideal.mul_mem_mul hC'ev hz
-      rw [← pow_add] at this
-      convert this using 2
-      omega
+      exact eval_mul_mem_sup_pow_succ h𝔪 hC'h (Nat.add_sub_cancel' hin) hPev
   · exact ⟨0, isHomogeneous_zero _ _ _, by simp, by simp⟩
 
 private lemma InitProp.mul (h𝔪 : Ideal.span (Set.range t) = 𝔪) (c : MvPolynomial σ (A ⧸ 𝔪))
@@ -189,7 +192,6 @@ private lemma InitProp.mul (h𝔪 : Ideal.span (Set.range t) = 𝔪) (c : MvPoly
     fun n _ => InitProp.mul_of_isHomogeneous h𝔪 (homogeneousComponent_isHomogeneous n c) hQ
 
 variable (𝔪 t I) in
-
 private def initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) : Ideal (MvPolynomial σ (A ⧸ 𝔪)) where
   carrier := {Q | InitProp 𝔪 t I Q}
   add_mem' := InitProp.add
@@ -208,8 +210,8 @@ private lemma map_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) {G : M
       isHomogeneous_map _ hG)]
   by_cases hnm : n = m
   · subst hnm
-    exact ⟨G, hG, by rw [if_pos rfl], hev⟩
-  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [if_neg hnm, map_zero], by simp⟩
+    exact ⟨G, hG, by rw [ite_eq_left rfl], hev⟩
+  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [ite_eq_right hnm, map_zero], by simp⟩
 
 private lemma homogeneousComponent_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : Q ∈ initIdeal 𝔪 t I h𝔪) (m : ℕ) :
@@ -218,9 +220,9 @@ private lemma homogeneousComponent_mem_initIdeal (h𝔪 : Ideal.span (Set.range 
   rw [homogeneousComponent_of_mem (homogeneousComponent_mem m Q)]
   by_cases hnm : n = m
   · subst hnm
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact hQ n
-  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [if_neg hnm, map_zero], by simp⟩
+  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [ite_eq_right hnm, map_zero], by simp⟩
 
 private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : 𝔪.FG)
     [IsNoetherianRing (A ⧸ 𝔪)] (I : Ideal A) :
@@ -267,7 +269,7 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
       MvPolynomial.map π F = Fb p ∧ y ∈ I ∧ m' ∈ 𝔪 ^ (p.2 + 1) ∧ eval t F = y + m' := by
     intro p hp
     obtain ⟨F, hFh, hFmap, hFev⟩ := hFb_mem p hp p.2
-    rw [homogeneousComponent_of_mem (hFb_hom p), if_pos rfl] at hFmap
+    rw [homogeneousComponent_of_mem (hFb_hom p), ite_eq_left rfl] at hFmap
     obtain ⟨y, hy, m', hm', h⟩ := Submodule.mem_sup.mp hFev
     exact ⟨F, y, m', hFh, hFmap, hy, hm', h.symm⟩
   choose! F y m' hFh hFmap hyI hm'𝔪 hFev using hgen
@@ -295,7 +297,7 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
         ∑ p ∈ T with p.2 ≤ m, homogeneousComponent (m - p.2) (l p) * Fb p := by
       have h1 : homogeneousComponent m (MvPolynomial.map π G) = MvPolynomial.map π G := by
         rw [homogeneousComponent_of_mem (show MvPolynomial.map π G ∈
-          homogeneousSubmodule s (A ⧸ 𝔪) m from isHomogeneous_map _ hGh), if_pos rfl]
+          homogeneousSubmodule s (A ⧸ 𝔪) m from isHomogeneous_map _ hGh), ite_eq_left rfl]
       rw [← h1, ← hlG, map_sum, Finset.sum_filter]
       refine Finset.sum_congr rfl fun p _ => ?_
       rw [smul_eq_mul, homogeneousComponent_mul_right _ (hFb_hom p)]
@@ -321,16 +323,9 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
       rw [map_sum]
       refine Submodule.sum_mem _ fun p hp => ?_
       obtain ⟨hpT, hp2⟩ := Finset.mem_filter.mp hp
-      rw [map_mul, hFev p hpT, mul_add]
-      refine Submodule.add_mem_sup
-        (Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨p, hpT, rfl⟩)) ?_
-      have hHev : eval t (H p) ∈ 𝔪 ^ (m - p.2) := by
-        have := eval_mem_span_pow_of_isHomogeneous t (hHh p)
-        rwa [h𝔪t] at this
-      have := Ideal.mul_mem_mul hHev (hm'𝔪 p hpT)
-      rw [← pow_add] at this
-      convert this using 2
-      omega
+      rw [map_mul, hFev p hpT]
+      exact eval_mul_mem_sup_pow_succ h𝔪t (hHh p) (Nat.sub_add_cancel hp2)
+        (Submodule.add_mem_sup (Ideal.subset_span ⟨p, hpT, rfl⟩) (hm'𝔪 p hpT))
     have hwmem : w ∈ J ⊔ 𝔪 ^ (m + 1) := by
       have : w = eval t G' + eval t (∑ p ∈ T with p.2 ≤ m, H p * F p) := by
         rw [hG', map_sub, sub_add_cancel, hGw]
@@ -586,8 +581,8 @@ end Tower
 end P2mTowerNoetherian
 
 /-- A directed union of Noetherian local subrings, with flat inclusion maps
-between comparable stages and with the maximal ideal of each stage mapping
-exactly onto the maximal ideal of any larger stage, is itself Noetherian
+between comparable stages and with the maximal ideal of each stage extending
+to the maximal ideal of any larger stage, is itself Noetherian
 and local, and is faithfully flat over every stage, with each stage maximal
 ideal extending to the maximal ideal of the union. -/
 public theorem
