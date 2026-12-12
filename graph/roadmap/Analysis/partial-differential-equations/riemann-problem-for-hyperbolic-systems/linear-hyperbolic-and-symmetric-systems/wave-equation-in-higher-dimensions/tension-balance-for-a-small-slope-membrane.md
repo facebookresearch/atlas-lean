@@ -1,14 +1,12 @@
 # Tension balance for a small-slope membrane
 
-Let a membrane have constant isotropic tension $T>0$ and constant mass per unit planar area $\rho>0$. Write $z=u(t,x,y)$ for its smooth transverse displacement. In the small-slope approximation, the vertical tension force exerted by the surrounding membrane on a smooth interior patch $D$ of the reference plane is
+Let $T>0$ and $\rho>0$ be constants, let $\Omega\subseteq\mathbb R^2$ be open and $I$ an open time interval, and let $u:I\times\Omega\to\mathbb R$ be $C^2$. In the small-slope model of a membrane $z=u(t,x,y)$ with tension $T$ and surface density $\rho$, the vertical force exerted on a patch $D$ by the surrounding membrane is taken to be $-T\int_{\partial D}\nabla u\cdot\nu\,ds$, where $\nu$ is the unit normal pointing **into** $D$. Suppose that, at every time $t\in I$ and for every smooth bounded domain $D$ with $\overline D\subset\Omega$,
 
-$$-T\int_{\partial D} \nabla u\cdot\nu\,ds,$$
+$$\int_D\rho\,u_{tt}\,dx\,dy=-T\int_{\partial D}\nabla u\cdot\nu\,ds.$$
 
-where $\nu$ points **into** $D$. If tension is the only transverse force, balancing this force with $\int_D\rho\,u_{tt}\,dx\,dy$ on every such patch yields the linear membrane equation
+Then $\rho\,u_{tt}=T(u_{xx}+u_{yy})$ on $I\times\Omega$. Conversely, every $C^2$ solution of this equation satisfies the balance on every such patch.
 
-$$\rho\,u_{tt}=T(u_{xx}+u_{yy}).$$
-
-The force formula is linearized in the spatial slope; it is not an exact finite-slope tension law.
+The force law is a linearization in the slope and enters only as a hypothesis; it is not an exact finite-slope tension law.
 
 ## Depends on
 
@@ -17,7 +15,6 @@ The force formula is linearized in the spatial slope; it is not an exact finite-
 
 ## Proof depends on
 
-- [Directional derivative from the gradient](../../../../real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md): the slope in the outward normal direction is $-\nabla u\cdot\nu$. To first order this is the vertical component per unit tension in the pull of the exterior membrane.
 - [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply planar Stokes to the flux form $T(u_x\,dy-u_y\,dx)$ with the outward-first boundary orientation. Its integral gives $T\int_D\Delta u\,dx\,dy$. Thus the continuous residual $\rho u_{tt}-T\Delta u$ integrates to zero on every disk compactly contained in the membrane; a nonzero value would give a disk of strict sign.
 
 ## Sources
