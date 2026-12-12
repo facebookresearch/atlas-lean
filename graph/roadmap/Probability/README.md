@@ -67,3 +67,4 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 - [Queueing theory](queueing-theory/README.md)
 
 - [Stochastic processes and stopping times](stochastic-processes/README.md)
+- [Multivariate and nonparametric statistics](multivariate-and-nonparametric-statistics/README.md)
