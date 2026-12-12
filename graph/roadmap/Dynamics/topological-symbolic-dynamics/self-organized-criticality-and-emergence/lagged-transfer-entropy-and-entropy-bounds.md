@@ -38,12 +38,14 @@ $$
 
 Conditioning on the additional variable $J_{n-\ell}$ cannot increase the second term, giving monotonicity in $\ell$. Nonnegativity of discrete conditional entropy gives $H(I_{n+1} \mid I_n^{(k)}, J_n^{(\ell)}) \ge 0$ (with equality iff $I_{n+1}$ is a.s. determined by $(I_n^{(k)}, J_n^{(\ell)})$), while $H(I_{n+1} \mid I_n^{(k)}) \le H(I_{n+1}) \le \log_2 |\mathcal{A}|$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md)
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md)
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
