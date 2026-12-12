@@ -8,7 +8,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md)
 - [Acyclic transducer constraints](acyclic-transducer-constraints/README.md)
 - [Straight-line string constraints](straight-line-string-constraints.md)
-- [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md)
+- [Straight-line transducer constraints](straight-line-transducer-expspace/README.md)
 - [Straight-line constraints with length and character constraints](straight-line-constraints-with-length-and-character-constraints.md)
 - [Leftmost-longest replaceAll](leftmost-longest-replaceall.md)
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
