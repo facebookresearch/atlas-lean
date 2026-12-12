@@ -1,53 +1,32 @@
 # Modular forms of type (k, ε) on Γ₀(N)
 
+The modular forms of type $(k, \varepsilon)$ on $\Gamma_0(N)$ form a subspace of the modular forms of weight $k$ on $\Gamma_1(N)$, on which the Hecke operators $T_p$, $p \nmid N$, act by Deligne and Serre's formula; their eigenvectors are the nonzero forms whose $q$-coefficients satisfy the corresponding recurrence.
+
 Let $N \ge 1$ and $k$ be integers. For a function $f$ on the upper half-plane
 $\mathfrak{H} = \{z \in \mathbb{C} : \operatorname{Im}(z) > 0\}$ and
 $\gamma = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(\mathbb{R})$, write
 $(f|_k\gamma)(z) = (cz + d)^{-k} f(\gamma z)$, where $\gamma z = (az + b)/(cz + d)$. A modular form of weight $k$ on
 [$\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md) is a holomorphic function
-$f$ on $\mathfrak{H}$ with $f|_k\gamma = f$ for every $\gamma \in \Gamma_1(N)$ and that is holomorphic at the cusps:
-for every $\sigma \in \mathrm{SL}_2(\mathbb{Z})$ the function $f|_k\sigma$ has an expansion in powers of $e^{2\pi i z/N}$
-with exponents $\ge 0$. It is a cusp form if, for every $\sigma$, these exponents are all $> 0$, that is, if $f$ is a
-[cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $k$ for $\Gamma_1(N)$. Since
-$\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \in \Gamma_1(N)$, such an $f$ satisfies $f(z + 1) = f(z)$, and its
-$q$-expansion is its expansion $f = \sum_{n \ge 0} c_n q^n$ in powers of $q = e^{2\pi i z}$.
+$f$ on $\mathfrak{H}$ with $f|_k\gamma = f$ for every $\gamma \in \Gamma_1(N)$ that is holomorphic at every cusp.
 
 Let $\varepsilon$ be a Dirichlet character mod $N$, that is, a homomorphism
-$\varepsilon \colon (\mathbb{Z}/N\mathbb{Z})^* \to \mathbb{C}^*$, with $\varepsilon(-1) = (-1)^k$. A modular form of
-type $(k, \varepsilon)$ on $\Gamma_0(N)$ is a modular form $f$ of weight $k$ on $\Gamma_1(N)$ such that
+$\varepsilon \colon (\mathbb{Z}/N\mathbb{Z})^* \to \mathbb{C}^*$, extended by $0$ to the classes not prime to $N$, with $\varepsilon(-1) = (-1)^k$. A modular form $f$ of weight $k$ on $\Gamma_1(N)$ has *type $(k, \varepsilon)$ on $\Gamma_0(N)$* if
 
-$$f\left(\frac{az+b}{cz+d}\right) = \varepsilon(d)\,(cz+d)^k f(z) \qquad \text{for all } \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma_0(N),$$
+$$f\left(\frac{az+b}{cz+d}\right) = \varepsilon(d)\,(cz+d)^k f(z) \qquad \text{for all } \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \Gamma_0(N) \text{ and } z \in \mathfrak{H},$$
 
 where [$\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md) is the group of the
 matrices of $\mathrm{SL}_2(\mathbb{Z})$ with $c \equiv 0 \pmod N$ and $\varepsilon(d)$ is the value of $\varepsilon$ at
-the class of $d$, which is prime to $N$. A cusp form of type $(k, \varepsilon)$ on $\Gamma_0(N)$ is a modular form of
-type $(k, \varepsilon)$ on $\Gamma_0(N)$ that is a cusp form. Without the condition $\varepsilon(-1) = (-1)^k$ the
-transformation law for $-1 \in \Gamma_0(N)$, $f = \varepsilon(-1)(-1)^k f$, would force $f = 0$.
+the class of $d$, which is prime to $N$.
 
-For a prime $p \nmid N$, the Hecke operator $T_p$ sends a modular form $f = \sum_{n \ge 0} c_n q^n$ of type
-$(k, \varepsilon)$ on $\Gamma_0(N)$ to the series
+**Theorem.**
 
-$$f|T_p = \sum_{n \ge 0} c_{pn} q^n + \varepsilon(p)\, p^{k-1} \sum_{n \ge 0} c_n q^{pn}.$$
+1. Every modular form $f$ of weight $k$ on $\Gamma_1(N)$ satisfies $f(z + 1) = f(z)$ and is the sum of its $q$-expansion $f(z) = \sum_{n \ge 0} c_n q^n$, $q = e^{2\pi i z}$, and for every $\sigma \in \mathrm{SL}_2(\mathbb{Z})$ the function $f|_k\sigma$ is the sum of an expansion $\sum_{n \ge 0} c^\sigma_n q_N^n$ in powers of $q_N = e^{2\pi i z/N}$ with exponents $\ge 0$.
+2. If a Dirichlet character $\varepsilon'$ mod $N$ has $\varepsilon'(-1) \ne (-1)^k$, then the only modular form of weight $k$ on $\Gamma_1(N)$ of type $(k, \varepsilon')$ is $0$.
+3. The modular forms of type $(k, \varepsilon)$ form a $\mathbb{C}$-subspace $S$ of the modular forms of weight $k$ on $\Gamma_1(N)$. A form $f \in S$ is a [cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md) of weight $k$ for $\Gamma_1(N)$ if and only if $c^\sigma_0 = 0$ for every $\sigma \in \mathrm{SL}_2(\mathbb{Z})$.
+4. For every prime $p \nmid N$ there is a $\mathbb{C}$-linear endomorphism $T_p$ of $S$ that sends $f = \sum_{n \ge 0} c_n q^n$ to $f|T_p = \sum_{n \ge 0} c_{pn} q^n + \varepsilon(p)\, p^{k-1} \sum_{n \ge 0} c_n q^{pn}$; that is, the coefficient of $q^n$ in $f|T_p$ is the [Hecke coefficient](hecke-type-coefficient.md) $c_{pn} + \varepsilon(p)\, p^{k-1} c_{n/p}$ for every $n \ge 0$, where $c_{n/p} = 0$ when $p \nmid n$.
+5. For a prime $p \nmid N$ and $a \in \mathbb{C}$, a form $f \in S$ is an [eigenvector](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md) of $T_p$ with eigenvalue $a$ if and only if $f \ne 0$ and $c_{pn} + \varepsilon(p)\, p^{k-1} c_{n/p} = a c_n$ for every $n \ge 0$. For numbers $a_p$, $f$ is an eigenvector of every $T_p$, $p \nmid N$, with eigenvalue $a_p$ if and only if $f \ne 0$ and $c_{pn} + \varepsilon(p)\, p^{k-1} c_{n/p} = a_p c_n$ for every prime $p \nmid N$ and every $n \ge 0$.
 
-For $f \ne 0$, $f$ is an eigenvector of $T_p$ with eigenvalue $a_p \in \mathbb{C}$ if $f|T_p = a_p f$, that is, if
-$c_{pn} + \varepsilon(p)\, p^{k-1} c_{n/p} = a_p c_n$ for every $n \ge 0$, where $c_{n/p} = 0$ when $p \nmid n$. For
-$f \ne 0$, $f$ is an eigenvector of the $T_p$, $p \nmid N$, with eigenvalues $a_p$ if $f|T_p = a_p f$ for every prime
-$p \nmid N$. As for an [eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md), an eigenvector is nonzero: the
-zero form satisfies $0|T_p = a \cdot 0$ for every $a \in \mathbb{C}$.
-
-These are the definitions of §§1.1–1.6 of Deligne–Serre, with $T_p$ given by their formula (1.6.1); the eigenvectors of
-their Théorème 4.1 and Proposition 5.1 are forms that are not identically zero.
-
-## Depends on
-
-- [Congruence subgroup $\Gamma_1(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md), for the group under which a modular form of weight $k$ is invariant
-- [Congruence subgroup $\Gamma_0(N)$](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the transformation law with the character $\varepsilon$
-- [Cusp form](../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the cusp forms of weight $k$ for $\Gamma_1(N)$
-- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md), for eigenvectors, which are nonzero
-
-## Proof depends on
-
-This node has no prerequisites.
+No normalization or cuspidality is imposed on an eigenvector.
 
 ## Sources
 
