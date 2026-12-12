@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceEightPatternPair
+public import MathlibExt.Combinatorics.Enumerative.InversionSixPatternRecordBlocks
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf101110
 public import MathlibExt.Combinatorics.Enumerative.InversionRepeatedMaximum
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
@@ -47,33 +48,6 @@ namespace MetaMathlibExt
 open PowerSeries
 
 @[expose] public section
-
-/-- **Five I-Wilf-equivalent sets of six patterns containing $000$, $010$ and $120$.** Write
-length-3 patterns as digit strings ($101$ is the pattern $(1, 0, 1)$) and let $|I_n(B)|$ be the
-number of inversion sequences of length $n$ that avoid every pattern in the set $B$. For a pattern
-$\tau$ let $A_\tau = \{000, 010, 100, 101, 120, \tau\}$ and $B_\tau = \{000, 010, 100, 110, 120,
-\tau\}$, and let $C = \{000, 010, 101, 110, 120, 201\}$. Then for every $n \ge 0$,
-$|I_n(A_{201})| = |I_n(A_{210})| = |I_n(B_{201})| = |I_n(B_{210})| = |I_n(C)|$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 13 (`integers-2024-A76-thm-13`). -/
-public theorem_wanted invSeq_wilf_000_010_120_six_class :
-    invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 2, 0], ![2, 0, 1]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1]}
-          : Set (Fin 3 → ℕ))
 
 /-- **Inversion sequences avoiding $\{000, 100, 101, 102, 110, 120, 201, 210\}$.** Let
 $B = \{000, 100, 101, 102, 110, 120, 201, 210\}$, where a pattern is written as a digit string
