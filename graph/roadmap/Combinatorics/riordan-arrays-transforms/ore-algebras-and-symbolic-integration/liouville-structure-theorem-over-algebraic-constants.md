@@ -23,5 +23,5 @@ The proof is not broken down here.
 
 ## Sources
 
-- M. Bronstein, *Symbolic Integration I: Transcendental Functions*, 2nd ed., Springer (2005), Chapter 5 (§5.5, Theorem 5.5.3), <https://doi.org/10.1007/b138171>.
+- M. Bronstein, *Symbolic Integration I: Transcendental Functions*, 2nd ed., Springer (2005), Chapter 5 (§5.5, Theorem 5.5.3), <https://doi.org/10.1007/b138171> (not consulted).
 - M. Rosenlicht, "Liouville's theorem on functions with elementary integrals," *Pacific J. Math.* 24 (1968), 153–161, <https://doi.org/10.2140/pjm.1968.24.153>, Theorem, pp. 157–158 (the case $C_E=C_F$).
