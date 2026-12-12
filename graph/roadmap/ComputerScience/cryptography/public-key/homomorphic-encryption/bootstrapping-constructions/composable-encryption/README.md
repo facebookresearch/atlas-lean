@@ -7,7 +7,7 @@ Can the ability to compose encrypted computations be used to construct a circula
 - [Full composability on decryptable ciphertexts](full-composability.md)
 - [Full composability implies correctness on fresh encryptions in the perfect case](fresh-correctness-from-composability.md)
 - [Circular IND-CPA security for a key encoding](encoded-key-circular-security.md)
-- [Bootstrapped evaluation on an encrypted key encoding](bootstrapped-evaluation.md)
+- [Bootstrapped evaluation on an encrypted key encoding](bootstrapped-evaluation.md) — the evaluator interface to specify
 - [Full composability of bootstrapping in the perfect-correctness case](bootstrapping-correctness.md)
 - [Security of bootstrapping with an encrypted key encoding](bootstrapping-security.md)
 - [Can a fully composable scheme be modified into a circular-secure one?](converse-question.md)

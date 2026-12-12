@@ -1,6 +1,6 @@
 # Security of bootstrapping with an encrypted key encoding
 
-Let $\psi:K\to M^k$ be the injective secret-key encoding of Micciancio's bootstrapping construction, where $K$ is the secret-key space and $M$ is the message space. Let the base scheme be valid and homomorphically correct for the construction's augmented decryption functions. If the base scheme is $\psi$-circular IND-CPA secure, then the bootstrapped scheme is IND-CPA secure. For the additional conclusion that the bootstrapped scheme is itself $\psi$-circular IND-CPA secure, Micciancio assumes security of the base scheme in the presence of multiple encryptions of the encoded secret key (Theorem 6, footnote 16).
+Let $\psi:K\to M^k$ be the injective secret-key encoding of Micciancio's bootstrapping construction, where $K$ is the secret-key space and $M$ is the message space. Let the base scheme be valid and homomorphically correct for supported descriptions of the construction's augmented decryption functions $M^k\to M$. If the base scheme is $\psi$-circular IND-CPA secure, then the bootstrapped scheme is IND-CPA secure. For the additional conclusion that the bootstrapped scheme is itself $\psi$-circular IND-CPA secure, Micciancio assumes security of the base scheme in the presence of multiple encryptions of the encoded secret key (Theorem 6, footnote 16).
 
 ## Proof sketch
 
