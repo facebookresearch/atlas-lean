@@ -58,6 +58,18 @@ theorem lineageRescue_eq_printed {m : ℝ} (hm : m ≠ 0) (L : ℝ≥0) :
     field_simp [hm] <;> ring
   rw [lineageRescue, hh, Real.sqrt_mul (sq_nonneg m), Real.sqrt_sq_eq_abs, mul_sub, mul_one]
 
+/-- Let a single lineage of any growth `m` be conditioned on extinction without marks. If its
+mass `Z` and decreasing no-mark events `A` on a probability space obey the doomed marked Feller
+forward model with initial mass one, conditioned drift `-|m|`, and mark rate `L ≥ 0`, then its
+probability of ever being marked is `p(m,L)`. No exception for critical growth is needed.
+Sources: Osmond, Otto and Martin (2020), Eq. (3), https://doi.org/10.1534/genetics.119.302890. -/
+theorem prob_lineageRescue {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {Z : ℝ → Ω → ℝ≥0} {A : ℝ → Set Ω} (m : ℝ) (L : ℝ≥0)
+    (h : IsDoomedMarkedDiffusion P Z A 1 (|m|).toNNReal L) :
+    P.real (⋂ n : ℕ, A n)ᶜ = lineageRescue m L := by
+  rw [h.prob_ever_marked, lineageRescue, Real.coe_toNNReal _ (abs_nonneg m), sq_abs]
+  simp only [NNReal.coe_one, mul_one, neg_sub]
+
 /-- The establishment probability in the variance-one diffusion approximation for a new mutant
 of growth `m`, ignoring further mutation: `1 - exp (-2m)` if `m > 0`, otherwise zero.
 Sources: Osmond, Otto and Martin (2020), Eq. (4), https://doi.org/10.1534/genetics.119.302890. -/
@@ -216,19 +228,14 @@ private theorem founder_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measu
       1 - (1 - lineageRescue m₀ L) ^ N := by
   have hmeas : MeasurableSet (⋂ n : ℕ, A n) := MeasurableSet.iInter fun n =>
     h.measurable_unmarked n (by positivity)
-  have hp := h.prob_ever_marked
+  have hp := prob_lineageRescue m₀ L (by simpa only [abs_of_neg hm] using h)
   rw [measureReal_compl hmeas, probReal_univ] at hp
-  simp only [Real.coe_toNNReal _ (neg_nonneg.mpr hm.le), neg_sq, NNReal.coe_one, mul_one] at hp
+  have heq : (P (⋂ n : ℕ, A n)).toReal = 1 - lineageRescue m₀ L := by
+    change P.real _ = _
+    linarith only [hp]
   rw [measureReal_compl (MeasurableSet.univ_pi fun _ => hmeas), probReal_univ,
     measureReal_def, Measure.pi_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    ENNReal.toReal_pow]
-  have heq : P.real (⋂ n : ℕ, A n) = 1 - lineageRescue m₀ L := by
-    simp only [lineageRescue, abs_of_neg hm, sub_sub_cancel]
-    have harg : -(√(m₀ ^ 2 + 2 * (L : ℝ)) - -m₀) = -m₀ - √(m₀ ^ 2 + 2 * L) := by ring
-    rw [harg] at hp
-    linarith only [hp]
-  rw [← heq]
-  rfl
+    ENNReal.toReal_pow, heq]
 
 /-- For negative wild-type growth `m₀` and `N` independent founders, use only the rate of
 paths of exactly `j+1` mutations to mark the doomed variance-one diffusion started from one

@@ -85,7 +85,9 @@ theorem IsDoomedMarkedDiffusion.prob_ever_marked {Ω : Type*} [MeasurableSpace �
   have hs := Real.sq_sqrt (show 0 ≤ (a : ℝ) ^ 2 + 2 * L by positivity)
   have hu : 0 ≤ u := by
     dsimp [u]
-    have := Real.sqrt_le_sqrt (show (a : ℝ) ^ 2 ≤ a ^ 2 + 2 * (L : ℝ) by linarith [L.2])
+    have hh : (a : ℝ) ^ 2 ≤ (a : ℝ) ^ 2 + 2 * (L : ℝ) :=
+      le_add_of_nonneg_right (mul_nonneg (by norm_num) L.2)
+    have := Real.sqrt_le_sqrt hh
     simpa [Real.sqrt_sq a.2] using sub_nonneg.mpr this
   have hroot : u ^ 2 / 2 + a * u - L = 0 := by dsimp [u]; nlinarith only [hs]
   let F (t : ℝ) := ∫ ω in A t, exp (-(u * (Z t ω : ℝ))) ∂P
@@ -166,7 +168,7 @@ private theorem tendsto_clusterMean {b : ℝ} (hb : 0 < b) (m : ℝ) :
     have he' : exp (m * n) ≠ 1 := (Real.one_lt_exp_iff.mpr (mul_pos hm hn')).ne'
     change m / (b * (1 - exp (-m * n))) = clusterMean b m n
     simp only [clusterMean, growth, hm.ne', ↓reduceIte, neg_mul, exp_neg]
-    field_simp [hb.ne', hm.ne', (exp_pos (m * n)).ne', sub_ne_zero.mpr he'] <;> ring
+    field_simp [hb.ne', hm.ne', (exp_pos (m * n)).ne', sub_ne_zero.mpr he']
 
 /-- For a Feller branching diffusion with coefficient `b > 0`, real drift `m` and initial
 mass `x ≥ 0`, the probability of nonzero mass at integer time `n` tends to
@@ -210,7 +212,8 @@ theorem hasPointwiseGenerator_extinctionWeighted {u : ℝ} (hu : 0 ≤ u) (m : �
     ∂(transitionKernel (1 / 2) m t y)) _ _ _
   simp_rw [hsum]
   apply (hg y).congr_deriv
-  rw [hquad, ← hsum]
+  change (y : ℝ) * (1 / 2 * (c + u) ^ 2 - m * (c + u)) * exp (-((c + u) * y)) = _
+  rw [hquad, ← hsum y]
   dsimp [c]
   ring
 
