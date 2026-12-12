@@ -36,7 +36,6 @@ noncomputable section
 
 namespace StatisticalGenetics.Garfield
 
-open scoped Classical
 open Cslib.MachineLearning.LogisticRegression (risk likelihood)
 
 /-- A study on variant identifiers `V`: the reference-panel variants, chromosome and base-pair
@@ -81,6 +80,7 @@ Sources: Iotchkova et al. (2019), Methods, “LD data”, doi:10.1038/s41588-018
 def Study.Linked {V : Type*} (d : Study V) (r : ℕ) (c : ℝ) (v w : V) : Prop :=
   d.chr v = d.chr w ∧ Nat.dist (d.pos v) (d.pos w) ≤ r ∧ c ≤ (d.r2 v w : ℝ)
 
+open Classical in
 /-- Starting with GWAS candidates observed in the panel, visit lowest p-values first, keeping a
 variant iff it has no previously retained neighbor at squared LD `≥ 0.01` within radius `r` bp.
 The output is in decreasing p-value order: `pwFilter` visits the sorted list from its right end.
@@ -98,8 +98,9 @@ squared LD cutoff `0.01`. This is a geometric and LD condition, not stochastic i
 Sources: Derived from Iotchkova et al. (2019), Methods, “Data processing”,
 doi:10.1038/s41588-018-0322-6. -/
 theorem Study.pairwise_leads {V : Type*} (d : Study V) (r : ℕ) (gwas : List V) :
-    (d.leads r gwas).Pairwise (fun a b => ¬ d.Linked r 0.01 a b) :=
-  List.pairwise_pwFilter _
+    (d.leads r gwas).Pairwise (fun a b => ¬ d.Linked r 0.01 a b) := by
+  classical
+  exact List.pairwise_pwFilter _
 
 /-- For every GWAS list and nonnegative base-pair radius, no variant occurs twice among the
 leads: self-LD is one, so a variant always blocks a second copy of itself.
@@ -111,7 +112,7 @@ theorem Study.nodup_leads {V : Type*} (d : Study V) (r : ℕ) (gwas : List V) :
   refine (d.pairwise_leads r gwas).imp fun {a b} hab heq => ?_
   subst b
   apply hab
-  simp [Study.Linked, d.r2_self]
+  norm_num [Study.Linked, d.r2_self]
 
 /-- Every panel GWAS candidate omitted from the greedy list has a retained neighbor within
 radius `r` at squared LD `≥ 0.01` whose p-value is no greater than its own.
@@ -121,6 +122,7 @@ doi:10.1038/s41588-018-0322-6. -/
 theorem Study.exists_lead_of_rejected {V : Type*} (d : Study V) (r : ℕ) (gwas : List V)
     {v : V} (hv : v ∈ gwas) (href : v ∈ d.panel) (h : v ∉ d.leads r gwas) :
     ∃ w ∈ d.leads r gwas, d.p w ≤ d.p v ∧ d.Linked r 0.01 v w := by
+  classical
   let l := gwas.filter fun a => decide (a ∈ d.panel)
   let cmp := fun a b => decide (d.p b ≤ d.p a)
   have hs : (l.mergeSort cmp).Pairwise (fun a b => d.p b ≤ d.p a) := by
@@ -135,6 +137,7 @@ theorem Study.exists_lead_of_rejected {V : Type*} (d : Study V) (r : ℕ) (gwas 
   obtain ⟨w, hw, hp, hb⟩ := List.exists_blocker_of_not_mem_pwFilter hs hin h
   exact ⟨w, hw, hp, not_not.mp hb⟩
 
+open Classical in
 /-- Distinct reference variants on the same chromosome within 500 kb of `v` with `r² ≥ 0.8`.
 Pruning does not remove a variant from the pool of possible proxies.
 
@@ -181,6 +184,7 @@ def row {J : Type*} [DecidableEq J] (t : Fin 5) (c : Fin 15) (hits : Finset J) :
   Pi.single (.inl ()) 1 + Pi.single (.inr (.inl t)) 1 + Pi.single (.inr (.inr (.inl c))) 1 +
     ∑ j ∈ hits, Pi.single (.inr (.inr (.inr j))) 1
 
+open Classical in
 /-- Given a retained list `leads`, build its `i`th regression row for the included annotations
 `S`. Both binning samples consist of the retained variants; proxy counts and overlap use the
 original reference panel, not just the retained variants.
@@ -204,7 +208,7 @@ doi:10.1038/s41588-018-0322-6; Bernoulli log-likelihood derived from the specifi
 def Study.logLikelihood {V J : Type*} [Fintype J] [DecidableEq J] (d : Study V) (r : ℕ)
     (gwas : List V) (T : unitInterval) (A : J → Set V) (S : Finset J) (β : Column J → ℝ) : ℝ :=
   let l := d.leads r gwas
-  -risk (d.design l A S) (fun i => decide (d.p (l.get i) < T)) β
+  Neg.neg (risk (d.design l A S) (fun i => decide (d.p (l.get i) < T)) β)
 
 /-- For any finite annotation family, study, threshold, included annotations, pruning radius and
 coefficients, the adjusted objective is the logarithm of the product of the fitted Bernoulli
@@ -281,16 +285,23 @@ def Study.forwardSelection {V J : Type*} [Fintype J] [DecidableEq J] (d : Study 
   let ordered := candidates.mergeSort fun a b => decide (pval ∅ a ≤ pval ∅ b)
   ordered.foldl (fun s j => if j ∉ s ∧ pval s j < 0.05 then insert j s else s) ∅
 
-/-- For the annotation correlation matrix `C` of a reference subsample, with Hermitian witness
-`h`, the effective-test Bonferroni cutoff is `α / ((∑ √λᵢ)² / ∑ λᵢ)`, using its actual
-eigenvalues (no rounding of the effective count). The statistical interpretation requires a
-nonempty correlation matrix of nonconstant annotations; Lean division returns zero at zero.
+open Classical in
+/-- On an independent subsample of variants, form the binary proxy-overlap column of each of a
+finite family of annotations. Subtract its empirical mean and divide by its Euclidean norm;
+write `λᵢ` for the eigenvalues of the Gram matrix of the resulting columns. The effective-test
+Bonferroni threshold at nominal level `α` is `α / ((∑ √λᵢ)² / ∑ λᵢ)`, with no rounding.
+The Gram matrix is the Pearson correlation matrix for nonconstant columns on a nonempty sample.
+A constant column is zero after normalization; Lean division gives zero at a zero denominator.
 
 Sources: Iotchkova et al. (2019), Supplementary Note §2, “Effective number of annotations”,
 doi:10.1038/s41588-018-0322-6, following Galwey (2009), Eq. 16, doi:10.1002/gepi.20408. -/
-def effectiveBonferroniCutoff {J : Type*} [Fintype J] [DecidableEq J] (α : ℝ)
-    {C : Matrix J J ℝ} (h : C.IsHermitian) : ℝ :=
-  let ev := h.eigenvalues
-  α / ((∑ j, Real.sqrt (ev j)) ^ 2 / ∑ j, ev j)
+def Study.effectiveBonferroniCutoff {V J : Type*} [Fintype J] [DecidableEq J] (d : Study V)
+    (sample : Finset V) (A : J → Set V) (α : unitInterval) : ℝ :=
+  let x := fun (v : sample) (j : J) => if d.overlaps (A j) v then (1 : ℝ) else 0
+  let centered := fun (v : sample) (j : J) => x v j - (∑ w : sample, x w j) / sample.card
+  let Z : Matrix sample J ℝ := fun v j =>
+    centered v j / Real.sqrt (∑ w : sample, (centered w j) ^ 2)
+  let ev := (Matrix.isHermitian_conjTranspose_mul_self Z).eigenvalues
+  (α : ℝ) / ((∑ j, Real.sqrt (ev j)) ^ 2 / ∑ j, ev j)
 
 end StatisticalGenetics.Garfield

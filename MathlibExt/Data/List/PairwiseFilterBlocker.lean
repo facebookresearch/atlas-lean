@@ -41,7 +41,7 @@ theorem exists_blocker_of_not_mem_pwFilter {α : Type*} {R P : α → α → Pro
     · rw [pwFilter_cons_of_neg h] at hout ⊢
       rcases mem_cons.mp hx with rfl | hx
       · classical
-        simp only [not_forall, Classical.not_imp] at h
+        simp only [not_forall] at h
         obtain ⟨y, hy, hxy⟩ := h
         exact ⟨y, hy, ha y (pwFilter_subset l hy), hxy⟩
       · exact ih ht hx hout

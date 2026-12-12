@@ -37,7 +37,7 @@ example : (panel 500000).overlaps {true} false := by
   norm_num [Study.proxies, Study.Linked, panel, Nat.dist]
 
 example : ¬ (panel 500001).overlaps {true} false := by
-  simp [Study.overlaps, Study.proxies, Study.Linked, panel, Nat.dist]
+  norm_num [Study.overlaps, Study.proxies, Study.Linked, panel, Nat.dist]
 
 -- Tied proxy counts never split; the next quantile is taken on the remaining observations.
 example : (quantileBin 2 [0, 0, 0, 1, 2, 3] 0).val = 0 ∧
