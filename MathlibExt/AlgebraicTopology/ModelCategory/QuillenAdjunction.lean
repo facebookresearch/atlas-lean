@@ -180,14 +180,29 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   [ModelCategory C] [ModelCategory D]
   {L : C ⥤ D} {R : D ⥤ C}
 
+omit [ModelCategory C] [ModelCategory D] in
+/-- For weak factorization systems `(W₁, W₂)` on `C` and `(W₁', W₂')` on `D` and `adj : L ⊣ R`,
+`L` sends `W₁` into `W₁'` if and only if `R` sends `W₂'` into `W₂`. -/
+private lemma map_le_iff_of_wfs (adj : L ⊣ R) {W₁ W₂ : MorphismProperty C}
+    [W₁.IsWeakFactorizationSystem W₂] {W₁' W₂' : MorphismProperty D}
+    [W₁'.IsWeakFactorizationSystem W₂'] :
+    W₁ ≤ W₁'.inverseImage L ↔ W₂' ≤ W₂.inverseImage R := by
+  constructor
+  · intro hL X Y p hp
+    rw [← rlp_eq_of_wfs W₁ W₂]
+    intro A B i hi
+    exact (adj.hasLiftingProperty_iff i p).mp
+      (hasLiftingProperty_of_wfs (L.map i) p (hL i hi) hp)
+  · intro hR A B i hi
+    rw [← llp_eq_of_wfs W₁' W₂']
+    intro X Y p hp
+    exact (adj.hasLiftingProperty_iff i p).mpr
+      (hasLiftingProperty_of_wfs i (R.map p) hi (hR p hp))
+
 /-- If the left adjoint preserves cofibrations, the right adjoint preserves trivial fibrations. -/
 theorem preservesTrivialFibrations_of_preservesCofibrations (adj : L ⊣ R)
-    (hL : PreservesCofibrations L) : PreservesTrivialFibrations R := by
-  intro Y Y' p hp
-  rw [← rlp_eq_of_wfs (cofibrations C) (trivialFibrations C)]
-  intro X X' i hi
-  exact (adj.hasLiftingProperty_iff i p).mp
-    (hasLiftingProperty_of_wfs (L.map i) p (hL i hi) hp)
+    (hL : PreservesCofibrations L) : PreservesTrivialFibrations R :=
+  (map_le_iff_of_wfs adj).mp hL
 
 /--
 A Quillen adjunction `L ⊣ R` between model categories is an adjunction
@@ -209,16 +224,8 @@ variable {adj : L ⊣ R}
 The proof uses `adj.hasLiftingProperty_iff` and the weak factorization systems
 `(trivialCofibrations, fibrations)` in both model categories. -/
 theorem preservesFibrations [h : IsQuillenAdjunction adj] :
-    PreservesFibrations (C := D) (D := C) R := by
-  intro X Y p hp
-  have h_eq : (trivialCofibrations C).rlp = fibrations C :=
-    rlp_eq_of_wfs (trivialCofibrations C) (fibrations C)
-  rw [← h_eq]
-  intro A B i hi
-  have hi' : trivialCofibrations D (L.map i) := h.preservesTrivialCofibrations _ hi
-  have hlp : HasLiftingProperty (L.map i) p :=
-    hasLiftingProperty_of_wfs (L.map i) p hi' hp
-  exact (adj.hasLiftingProperty_iff i p).mp hlp
+    PreservesFibrations (C := D) (D := C) R :=
+  (map_le_iff_of_wfs adj).mp h.preservesTrivialCofibrations
 
 /-- The right adjoint of a Quillen adjunction preserves trivial fibrations.
 The proof uses `adj.hasLiftingProperty_iff` and the weak factorization systems
@@ -233,26 +240,8 @@ lemma mkOfPreservesFibrations
     (hf : PreservesFibrations (C := D) (D := C) R)
     (ht : PreservesTrivialFibrations (C := D) (D := C) R) :
     IsQuillenAdjunction adj where
-  preservesCofibrations := by
-    intro A B i hi
-    have h_eq : (trivialFibrations D).llp = cofibrations D :=
-      llp_eq_of_wfs (cofibrations D) (trivialFibrations D)
-    rw [← h_eq]
-    intro X Y p hp
-    have hp' : trivialFibrations C (R.map p) := ht _ hp
-    have hlp : HasLiftingProperty i (R.map p) :=
-      hasLiftingProperty_of_wfs i (R.map p) hi hp'
-    exact (adj.hasLiftingProperty_iff i p).mpr hlp
-  preservesTrivialCofibrations := by
-    intro A B i hi
-    have h_eq : (fibrations D).llp = trivialCofibrations D :=
-      llp_eq_of_wfs (trivialCofibrations D) (fibrations D)
-    rw [← h_eq]
-    intro X Y p hp
-    have hp' : fibrations C (R.map p) := hf _ hp
-    have hlp : HasLiftingProperty i (R.map p) :=
-      hasLiftingProperty_of_wfs i (R.map p) hi hp'
-    exact (adj.hasLiftingProperty_iff i p).mpr hlp
+  preservesCofibrations := (map_le_iff_of_wfs adj).mpr ht
+  preservesTrivialCofibrations := (map_le_iff_of_wfs adj).mpr hf
 
 /-- A Quillen adjunction can be characterized by right-adjoint preservation. -/
 theorem isQuillenAdjunction_iff :
