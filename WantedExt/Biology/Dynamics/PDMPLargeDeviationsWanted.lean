@@ -43,15 +43,22 @@ open MeasureTheory ProbabilityTheory Set
 
 /-! ### The Skorokhod metric -/
 
-/-- A time change of $[0, T]$: a continuous strictly increasing map of $[0, T]$ onto itself. -/
+/-- The log-slopes of a time change of $[0, T]$, whose supremum is its slope norm. -/
+def slopes (T : ℝ) (lam : ℝ → ℝ) : Set ℝ :=
+  {r | ∃ s ∈ Icc 0 T, ∃ t ∈ Icc 0 T, s < t ∧ r = |Real.log ((lam t - lam s) / (t - s))|}
+
+/-- A time change of $[0, T]$: a continuous strictly increasing map of $[0, T]$ onto itself whose
+log-slopes are bounded, which is Billingsley's class $\Lambda^\circ_T$. Boundedness is part of
+the definition because an unbounded set of slopes has no supremum in $\mathbb R$, and the
+convention $\sup \emptyset$-style junk value would give such a time change slope norm $0$. -/
 def IsReparam (T : ℝ) (lam : ℝ → ℝ) : Prop :=
   ContinuousOn lam (Icc 0 T) ∧ (∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T, s < t → lam s < lam t) ∧
-    lam 0 = 0 ∧ lam T = T
+    lam 0 = 0 ∧ lam T = T ∧ BddAbove (slopes T lam)
 
 /-- Billingsley's slope norm of a time change,
 $\|\lambda\|^\circ_T = \sup_{s < t}\bigl|\log\frac{\lambda(t)-\lambda(s)}{t-s}\bigr|$. -/
 noncomputable def reparamNorm (T : ℝ) (lam : ℝ → ℝ) : ℝ :=
-  sSup {r | ∃ s ∈ Icc 0 T, ∃ t ∈ Icc 0 T, s < t ∧ r = |Real.log ((lam t - lam s) / (t - s))|}
+  sSup (slopes T lam)
 
 /-- The Skorokhod $J_1$ metric on càdlàg paths over $[0, T]$,
 $d^\circ_T(f, g) = \inf_\lambda \max\{\|\lambda\|^\circ_T, \sup_{s \le T}|f(s) - g(\lambda(s))|\}$.
@@ -99,17 +106,19 @@ the state space $\Upsilon$ of Lemma 1.2. -/
 structure IsPath (ξ : Fin M → Fin d → ℤ) (A : (Fin m → ℝ) → (Fin d → ℝ) → Fin m → ℝ)
     (uhat0 : Fin m → ℝ) (z : Fin M → ℝ → ℝ) (x : ℝ → Fin d → ℝ) (u : ℝ → Fin m → ℝ) : Prop where
   /-- Each reaction counter is right-continuous with left limits on $[0, \infty)$. -/
-  cadlag_z : ∀ α, ∀ t ≥ (0 : ℝ), ContinuousWithinAt (z α) (Ici t) t ∧
-    ∃ L, Filter.Tendsto (z α) (nhdsWithin t (Iio t)) (nhds L)
+  cadlag_z : ∀ α, ∀ t ≥ (0 : ℝ), ContinuousWithinAt (z α) (Ici t) t
+  /-- Each reaction counter has a left limit at every positive time. -/
+  left_limits_z : ∀ α, ∀ t > (0 : ℝ), ∃ L, Filter.Tendsto (z α) (nhdsWithin t (Iio t)) (nhds L)
   /-- Each reaction counter starts at `0` and never decreases. -/
   mono_z : ∀ α, z α 0 = 0 ∧ ∀ s ≥ (0 : ℝ), ∀ t ≥ s, z α s ≤ z α t
   /-- The concentration is right-continuous with left limits and nonnegative. -/
-  cadlag_x : ∀ t ≥ (0 : ℝ), (ContinuousWithinAt x (Ici t) t ∧
-    ∃ L, Filter.Tendsto x (nhdsWithin t (Iio t)) (nhds L)) ∧ ∀ i, 0 ≤ x t i
+  cadlag_x : ∀ t ≥ (0 : ℝ), ContinuousWithinAt x (Ici t) t ∧ ∀ i, 0 ≤ x t i
+  /-- The concentration has a left limit at every positive time. -/
+  left_limits_x : ∀ t > (0 : ℝ), ∃ L, Filter.Tendsto x (nhdsWithin t (Iio t)) (nhds L)
   /-- The concentration is the initial one displaced by the reactions that have fired. -/
   stoichiometry : ∀ t ≥ (0 : ℝ), ∀ i, x t i = x 0 i + ∑ α, z α t * (ξ α i : ℝ)
   /-- The continuous variables are continuous and start at `uhat0`. -/
-  continuous_u : Continuous u ∧ u 0 = uhat0
+  continuous_u : ContinuousOn u (Ici 0) ∧ u 0 = uhat0
   /-- Between the jumps of the concentration, the continuous variables solve the ODE. -/
   ode_u : ∀ t > (0 : ℝ), ContinuousAt x t →
     HasDerivAt u (A (u t) (x t)) t
@@ -169,8 +178,9 @@ reaction network with $M$ reactions of reaction vectors $\xi_\alpha \in \mathbb 
 $\lambda_\alpha(x, u) \ge 0$, coupled to continuous variables $u \in \mathbb R^m$ driven by
 $\dot u = A(u, x)$, with:
 
-* rates nonnegative and bounded by $K$, and vanishing whenever the reaction would make a
-  concentration negative, as the source's model asks;
+* rates nonnegative and bounded by $K$, and vanishing at a state the chain of size $N$ can
+  occupy — a nonnegative point of the lattice $\hat x^N_0 + N^{-1}\mathbb Z^d$ — whenever the
+  reaction would make a concentration negative, as the source's model asks;
 * $A$ continuous with $\|A(u, x)\| \le K(1 + \|u\|)$;
 * $A$ and $\lambda$ uniformly Lipschitz in $(u, x)$;
 * non-random initial conditions $u(0) = \hat u_0$ and $x^N(0) = \hat x^N_0 \to \hat x_0$, with
@@ -216,13 +226,14 @@ public theorem_wanted pdmp_large_deviations
     (ξ : Fin M → Fin d → ℤ) (lam : (Fin d → ℝ) → (Fin m → ℝ) → Fin M → ℝ)
     (A : (Fin m → ℝ) → (Fin d → ℝ) → Fin m → ℝ) (K C : ℝ) (hK : 0 < K)
     (hlam_nonneg : ∀ x u α, 0 ≤ lam x u α) (hlam_bdd : ∀ x u α, lam x u α ≤ K)
-    (hlam_nonneg_state : ∀ (N : ℕ) x u α, 0 < N → (∃ i, x i + (N : ℝ)⁻¹ * (ξ α i : ℝ) < 0) →
-      lam x u α = 0)
     (hA_bdd : ∀ u x, ‖A u x‖ ≤ K * (1 + ‖u‖))
     (hA_lip : ∀ u x u' x', ‖A u x - A u' x'‖ ≤ C * (‖u - u'‖ + ‖x - x'‖))
     (hlam_lip : ∀ x u x' u' α, |lam x u α - lam x' u' α| ≤ C * (‖u - u'‖ + ‖x - x'‖))
     (uhat0 : Fin m → ℝ) (xhat0 : Fin d → ℝ) (xhat : ℕ → Fin d → ℝ)
     (hxhat : Filter.Tendsto xhat Filter.atTop (nhds xhat0))
+    (hlam_nonneg_state : ∀ (N : ℕ) xv uv α, 0 < N → (∀ i, 0 ≤ xv i) →
+      (∀ i, ∃ k : ℤ, xv i = xhat N i + (k : ℝ) / N) →
+      (∃ i, xv i + (ξ α i : ℝ) / N < 0) → lam xv uv α = 0)
     (z : ℕ → Ω → Fin M → ℝ → ℝ) (x : ℕ → Ω → ℝ → Fin d → ℝ) (u : ℕ → Ω → ℝ → Fin m → ℝ)
     (hpath : ∀ N ω, IsPath ξ A uhat0 (z N ω) (x N ω) (u N ω))
     (hinit : ∀ N ω, x N ω 0 = xhat N)
