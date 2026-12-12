@@ -355,7 +355,10 @@ theorem implements_network {N : Cascade w} (hw : N.NodeWellPosed) (hf : N.Frozen
   refine ⟨input_dependent_absorption ht hd, ?_⟩
   intro u hu
   obtain ⟨x, hx, h0, huniq⟩ := exists_unique_trajectory hw hd u hu
-  exact ⟨x, hx, h0, huniq, fun l => (ha l).1 ▸ (tracks_reference hf hff hd hx l).tendsto⟩
+  refine ⟨x, hx, h0, huniq, fun l => ?_⟩
+  change Tendsto (x l) atTop (𝓝 (a l))
+  rw [← (ha l).1]
+  exact (tracks_reference hf hff hd hx l).tendsto
 
 end Cascade
 end ReliableActivation
