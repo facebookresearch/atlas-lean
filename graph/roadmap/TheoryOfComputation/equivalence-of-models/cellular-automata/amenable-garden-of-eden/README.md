@@ -35,7 +35,7 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 
 - [The classical lattice Garden-of-Eden theorem](../garden-of-eden-theorem.md) is the quiescent-state formulation on $\mathbb Z^d$.
 - [Amenable groups](../../../../Geometry/geometric-group-theory/amenable-groups/README.md) supplies the group-theoretic context.
-- [Rule 110 universality](../rule-110-is-computationally-universal.md) and [Game of Life universality](../the-game-of-life-is-computationally-universal.md) concern computation, not invertibility or entropy preservation.
+- [Rule 110 universality](../rule-110-is-computationally-universal.md) and [Game of Life universality](../game-of-life-dying-is-undecidable.md) concern computation, not invertibility or entropy preservation.
 
 ## Sources
 
