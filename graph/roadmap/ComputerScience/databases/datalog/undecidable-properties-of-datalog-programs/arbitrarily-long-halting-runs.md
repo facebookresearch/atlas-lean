@@ -1,6 +1,6 @@
 # Undecidability of arbitrarily long halting runs
 
-No algorithm decides, given a Turing machine with a single tape semi-infinite to the right, whether its runs from the empty tape to the halting state can have arbitrarily large finite length.
+No algorithm decides, given a nondeterministic Turing machine with a single tape semi-infinite to the right, whether its runs from the empty tape to the halting state can have arbitrarily large finite length.
 
 ## Proof sketch
 

@@ -1,6 +1,6 @@
 # From long halting runs to unbounded Datalog goals
 
-The reduction of Mazowiecki, Ochremiak and Witkowski assigns to a single-tape Turing machine $M$ a connected linear monadic Datalog program $P_M$ using child and proper descendant. Its goal is unbounded if and only if $M$ has arbitrarily long runs starting on an empty tape and ending in the halting state. The reduction applies over words and over ranked or unranked data trees.
+The reduction of Mazowiecki, Ochremiak and Witkowski assigns to a nondeterministic single-tape Turing machine $M$ a connected linear monadic Datalog program $P_M$ using child and proper descendant. Its goal is unbounded if and only if $M$ has arbitrarily long runs starting on an empty tape and ending in the halting state. The reduction applies over words and over ranked or unranked data trees.
 
 ## Proof sketch
 
@@ -8,7 +8,7 @@ The recursive program $P$ follows an encoding of a run from a node toward the ro
 
 ## Remarks
 
-The source's claims beyond the statement above. On an encoding error, Appendix C.1 says the program will hold “for every node of the tree in just 3 steps of the computation.” The [error-query page](error-queries-for-run-encodings.md) records the root case that still needs justification for this stronger claim.
+The source's claims beyond the statement above. On an encoding error, Appendix C.1 says the program will hold “for every node of the tree in just 3 steps of the computation.”
 
 ## Depends on
 
@@ -23,7 +23,7 @@ The source's claims beyond the statement above. On an encoding error, Appendix C
 
 ## Expansion
 
-Separate the correctness and length bound on run encodings from the bound on the goal on other inputs. An argument about the error rules must use proper descent as specified, not its reflexive closure.
+Separate the correctness and length bound on run encodings from the bound on the goal on other inputs.
 
 ## Sources
 

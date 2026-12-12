@@ -24,7 +24,7 @@ None (the displayed query defines $Q$ from $Q_{\rm err}$).
 
 ## Expansion
 
-Distinguish detecting a local error from propagating it. In particular, the appendix's all-nodes propagation claim calls for an argument when the error is detected only at the root and the output node is a proper descendant.
+Separate the six local error tests defining $Q_{\rm err}$ from the three displayed rules defining $Q$.
 
 ## Sources
 
