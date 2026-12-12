@@ -182,23 +182,33 @@ theorem two_mul_card_weighted_monomials_ge (w D : ℕ) (hw : 0 < w) :
   rw [hcard, Finset.mul_sum]
   exact le_trans hsum (Finset.sum_le_sum hterm)
 
+/-- Let `F` be a field, let `(α i, y i)` be an indexed family of `n` points in
+`F × F`, and let `w` and `D` be natural numbers. If `n` is less than the number
+of monomials `X ^ i * Y ^ j` with `i, j ≤ D` and `i + w * j ≤ D`, then there
+exists a nonzero bivariate polynomial over `F` of `(1, w)`-weighted degree at
+most `D` that vanishes at every indexed point. -/
+private theorem exists_bivariate_interpolant_of_card_lt (F : Type*) [Field F]
+    (n : ℕ) (α y : Fin n → F) (w D : ℕ)
+    (hcount : n < (((range (D + 1) ×ˢ range (D + 1)).filter
+      fun ij : ℕ × ℕ => ij.1 + w * ij.2 ≤ D).card)) :
+    ∃ Q : F[X][X], Q ≠ 0 ∧
+      Cslib.CodingTheory.GuruswamiSudan.WeightedDegLE w D Q ∧
+      ∀ i, (Q.eval (C (y i))).eval (α i) = 0 := by
+  obtain ⟨Q, hQ0, hQdeg, hQvan⟩ :=
+    Cslib.CodingTheory.GuruswamiSudan.exists_interpolant α y w D 1
+      (by omega)
+  exact ⟨Q, hQ0, hQdeg,
+    fun i => (hasRootMult_one_iff F Q (α i) (y i)).mp (hQvan i)⟩
+
 /-- A nonzero interpolant of `(1, k - 1)`-degree at most `n` exists. -/
 theorem exists_bivariate_interpolant (F : Type*) [Field F] (n : ℕ)
     (α y : Fin n → F) (k : ℕ) (_hk : 1 ≤ k) :
     ∃ Q : F[X][X], Q ≠ 0 ∧
       Cslib.CodingTheory.GuruswamiSudan.WeightedDegLE (k - 1) n Q ∧
       ∀ i, (Q.eval (C (y i))).eval (α i) = 0 := by
-  have hcount : n * (1 * (1 + 1) / 2)
-      < (((range (n + 1) ×ˢ range (n + 1)).filter
-        fun ij : ℕ × ℕ => ij.1 + (k - 1) * ij.2 ≤ n).card) := by
-    have heq : n * (1 * (1 + 1) / 2) = n := by simp
-    have hle := card_weighted_monomials_ge (k - 1) n
-    omega
-  obtain ⟨Q, hQ0, hQdeg, hQvan⟩ :=
-    Cslib.CodingTheory.GuruswamiSudan.exists_interpolant α y (k - 1) n 1
-      hcount
-  exact ⟨Q, hQ0, hQdeg,
-    fun i => (hasRootMult_one_iff F Q (α i) (y i)).mp (hQvan i)⟩
+  apply exists_bivariate_interpolant_of_card_lt F n α y (k - 1) n
+  have hle := card_weighted_monomials_ge (k - 1) n
+  omega
 
 @[nolint docBlame]
 def ceilSqrt (x : ℕ) : ℕ := delta% MathlibExt.Data.Nat.ceilSqrt x
@@ -213,45 +223,25 @@ theorem exists_bivariate_interpolant_sqrt (F : Type*) [Field F] (n : ℕ)
       ∀ i, (Q.eval (C (y i))).eval (α i) = 0 := by
   have hw : 0 < k - 1 := by omega
   let D : ℕ := ceilSqrt (2 * (k - 1) * n)
-  have hcount : n * (1 * (1 + 1) / 2)
-      < (((range (D + 1) ×ˢ range (D + 1)).filter
-        fun ij : ℕ × ℕ => ij.1 + (k - 1) * ij.2 ≤ D).card) := by
-    have heq : n * (1 * (1 + 1) / 2) = n := by simp
-    by_cases hn : n = 0
-    · subst hn
-      rw [heq]
-      have hle := card_weighted_monomials_ge (k - 1) D
+  apply exists_bivariate_interpolant_of_card_lt F n α y (k - 1) D
+  by_cases hn : n = 0
+  · subst hn
+    have hle := card_weighted_monomials_ge (k - 1) D
+    omega
+  · have hn_pos : 0 < n := by omega
+    have hL := two_mul_card_weighted_monomials_ge (k - 1) D hw
+    have hXpos : 0 < 2 * (k - 1) * n :=
+      Nat.mul_pos (Nat.mul_pos (show (0 : ℕ) < 2 by omega) hw) hn_pos
+    have hDpos : 0 < D := MathlibExt.Data.Nat.ceilSqrt_pos hXpos
+    have hle : 2 * (k - 1) * n ≤ D ^ 2 := MathlibExt.Data.Nat.le_ceilSqrt_sq _
+    have hsq : 2 * (k - 1) * n ≤ D * D := by
+      rw [pow_two] at hle
+      exact hle
+    have hmul : D * D < D * (D + 2) := by
+      have he : D * (D + 2) = D * D + D * 2 := Nat.left_distrib _ _ _
       omega
-    · have hn_pos : 0 < n := by omega
-      have hL := two_mul_card_weighted_monomials_ge (k - 1) D hw
-      have hXpos : 0 < 2 * (k - 1) * n :=
-        Nat.mul_pos (Nat.mul_pos (show (0 : ℕ) < 2 by omega) hw) hn_pos
-      have hDpos : 0 < D := MathlibExt.Data.Nat.ceilSqrt_pos hXpos
-      have hle : 2 * (k - 1) * n ≤ D ^ 2 := MathlibExt.Data.Nat.le_ceilSqrt_sq _
-      have hsq : 2 * (k - 1) * n ≤ D * D := by
-        rw [pow_two] at hle
-        exact hle
-      have hmul : D * D < D * (D + 2) := by
-        have he : D * (D + 2) = D * D + D * 2 := Nat.left_distrib _ _ _
-        omega
-      have hnc : n < (((range (D + 1) ×ˢ range (D + 1)).filter
-          fun ij : ℕ × ℕ => ij.1 + (k - 1) * ij.2 ≤ D).card) := by
-        have hchain : 2 * (k - 1) * n < 2 * (k - 1) *
-            (((range (D + 1) ×ˢ range (D + 1)).filter
-              fun ij : ℕ × ℕ => ij.1 + (k - 1) * ij.2 ≤ D).card) :=
-          lt_of_le_of_lt hsq (lt_of_lt_of_le hmul hL)
-        by_contra hcon
-        have hle : (((range (D + 1) ×ˢ range (D + 1)).filter
-            fun ij : ℕ × ℕ => ij.1 + (k - 1) * ij.2 ≤ D).card) ≤ n := by
-          omega
-        have hmul_le := Nat.mul_le_mul_left (2 * (k - 1)) hle
-        omega
-      omega
-  obtain ⟨Q, hQ0, hQdeg, hQvan⟩ :=
-    Cslib.CodingTheory.GuruswamiSudan.exists_interpolant α y (k - 1) D 1
-      hcount
-  exact ⟨Q, hQ0, hQdeg,
-    fun i => (hasRootMult_one_iff F Q (α i) (y i)).mp (hQvan i)⟩
+    exact Nat.lt_of_mul_lt_mul_left (a := 2 * (k - 1))
+      (lt_of_le_of_lt hsq (lt_of_lt_of_le hmul hL))
 
 /-- `exists_bivariate_interpolant` transported along
 `Polynomial.Bivariate.equivMvPolynomial`. -/
