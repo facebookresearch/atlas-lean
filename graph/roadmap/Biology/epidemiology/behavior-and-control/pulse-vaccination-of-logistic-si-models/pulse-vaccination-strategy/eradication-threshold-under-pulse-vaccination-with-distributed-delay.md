@@ -1,10 +1,12 @@
 # Eradication threshold under pulse vaccination with distributed delay
 
 **Model.** Time is scaled so that infected individuals leave infection at rate $1$. Let $\mu>0$
-be the birth and death rate, $R_0>0$ the basic reproduction number, and let $f\ge0$ be a
-probability density on $[0,h]$ describing the delay between infection and infectiousness, including
-survival through the delay by the factor $e^{-\mu s}$. A fraction $\theta\in(0,1)$ of susceptible
-individuals is vaccinated every $\tau>0$ time units. Between pulses,
+be the birth and death rate, $R_0>0$ the basic reproduction number, $h>0$ the maximal delay,
+and let $f\ge0$ be integrable on $[0,h]$ with $\int_0^h f(s)\,ds=1$, describing the delay
+between infection and infectiousness, including survival through the delay by the factor
+$e^{-\mu s}$. A fraction $\theta\in(0,1)$ of susceptible individuals is vaccinated every
+$\tau>0$ time units. A solution has $S$ continuous on $[-h,0]$ and left-continuous at pulse times,
+$I$ continuous on $[-h,\infty)$, and on each interval $(k\tau,(k+1)\tau)$ satisfies
 
 $$
 \dot S(t)=\mu-R_0\int_0^h f(s)S(t-s)I(t-s)e^{-\mu s}\,ds-\mu S(t),
@@ -36,8 +38,8 @@ $$
 R^*=R_0\frac{1-e^{-\mu\tau}}{1-(1-\theta)e^{-\mu\tau}}.
 $$
 
-**Theorem.** If $R^*<1$, every solution that is nonnegative on its delay history approaches the
-infection-free periodic solution:
+**Theorem.** If $S(t)\ge0$ and $I(t)\ge0$ for all $t\ge-h$ and $R^*<1$, then the solution
+approaches the infection-free periodic solution:
 
 $$
 S(t)-\widetilde S_e(t)\longrightarrow0,
@@ -48,13 +50,23 @@ $$
 
 ## Remarks
 
+The impulsive linear equation, its periodic solution and convergence to that solution are stated on
+[Periodic solution](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/periodic-solution-eq.md),
+[Periodic solution is a solution](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-solution-periodic-solution.md), and
+[Convergence to the periodic solution](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-sub-periodic-solution.md).
+The susceptible periodic function and the infection-free solution are stated on
+[Periodic susceptible fraction](../periodic-susceptible-eq.md) and
+[The infection-free periodic solution](../is-solution-infection-free.md).
+
 The threshold corollaries for $R_0\le1$, the vaccinated fraction and the pulse period are stated on
 [the $R_0$ page](../tendsto-of-r-le-one.md),
 [the vaccinated-fraction page](../tendsto-of-eradication-fraction-lt.md), and
 [the pulse-period page](../tendsto-of-lt-eradication-period.md). Persistence and permanence when
 the persistence number exceeds one are stated on the
 [persistence page](../exists-eventually-le-infected.md) and the
-[permanence page](../exists-eventually-le-susceptible-infecte.md).
+[permanence page](../exists-eventually-le-susceptible-infecte.md). The strict inequality between
+the persistence and eradication numbers is on
+[its own page](../persistence-number-lt-eradication-number.md).
 
 ## Sources
 
