@@ -10,4 +10,7 @@ Heap shape constraints given by homomorphisms into a fixed summary graph, and th
 - [Implication over a class](implies-over.md)
 - [The implication problem over a class](implication-problem.md)
 - [Regular graph constraints over heaps](regular-graph-constraints-over-heaps.md)
-- [Implication of regular graph constraints over heaps is undecidable](implication-of-graph-constraints-over-heaps.md)
+- [Corresponder graphs](corresponder-graphs.md)
+- [Satisfiability over corresponder graphs is undecidable](satisfiability-over-corresponder-graphs-is-undecidable.md)
+- [Corresponder graphs are characterized by homomorphisms to finitely many fixed graphs](corresponder-graphs-characterized-by-homomorphisms.md)
+- [Implication of regular graph constraints over heaps is undecidable](implication-of-regular-graph-constraints-is-undecidable.md)
