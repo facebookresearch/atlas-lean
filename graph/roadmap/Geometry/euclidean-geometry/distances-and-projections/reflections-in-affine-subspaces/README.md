@@ -10,7 +10,7 @@ Think of the displacement from a point of the subspace as two arrows: one parall
 
 - [The affine isometry reflecting in a subspace](the-affine-isometry-reflecting-in-a-subspace.md)
 - [Reflecting twice restores a point](reflecting-twice-restores-a-point.md)
-- [Reflection in the bisector exchanges the endpoints](reflection-in-the-bisector-exchanges-the-endpoints.md) — the real case of reflection in the bisector of a segment.
+- [Reflection in the perpendicular bisector sends one endpoint to the other](reflection-in-the-bisector-exchanges-the-endpoints.md) — the real case of reflection in the bisector of a segment.
 
 ## Background
 
