@@ -11,8 +11,8 @@ Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their extrapolation
 ## Proof depends on
 
 - [Asymptotic infimum of rooted Cohn–Elkies quotients, as a statement](asymptotic-quotient-root.md)
-- [Stirling root of the unit ball volume, as a statement](stirling-root-of-the-unit-ball-volume.md)
-- The bound $B_d\ge 2^d v_d^{-1}(\sqrt{e/(2\pi)}-\epsilon_d)^d$ of Theorem 3.8 combines with those two to give the root limit (§3, p. 10).
+- [Root asymptotics of the unit ball volume](root-asymptotics-of-the-unit-ball-volume.md)
+- $B_d^{1/d}=\tfrac12 V_d^{1/d}A_d$ by the definitions, which with the two pages above gives the limit.
 
 ## Sources
 

@@ -4,7 +4,7 @@
 - [Upper density of a Euclidean sphere packing](upper-density-of-a-sphere-packing.md)
 - [Asymptotic infimum of rooted Cohn–Elkies quotients, as a statement](asymptotic-quotient-root.md)
 - [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound-statement.md)
-- [Stirling root of the unit ball volume, as a statement](stirling-root-of-the-unit-ball-volume.md)
+- [Root asymptotics of the unit ball volume](root-asymptotics-of-the-unit-ball-volume.md)
 - [Logarithmic exponents of the full Cohn–Elkies bound, as a statement](base-two-exponent-of-the-full-cohn-elkies-bound.md)
 - [Decimal certificate for the positive Cohn–Elkies exponent, as a statement](certificate-for-the-base-two-exponent.md)
 - [Uniform lower bound on admissible Cohn–Elkies quotients, as a statement](uniform-lower-bound-on-full-cohn-elkies-quotients.md)
