@@ -43,7 +43,9 @@ In particular, a stress-free in-plane state ($\Phi \equiv 0$) requires $\det D^2
 - [Classical Föppl–von Kármán nonlinear plate equations](classical-foppl-von-karman-plate-equations.md)
 - [Gauss Theorema Egregium obstruction to flat stress-free embeddings](gauss-theorema-egregium-obstruction-to-stress-free-embedding.md)
 - [Saint-Venant compatibility and the linearized incompatibility tensor](saint-venant-compatibility-and-incompatibility-tensor.md)
-- [Monge–Ampère bracket and Airy stress potential](monge-ampere-bracket-and-airy-stress-function.md)
+- [Monge–Ampère bracket](monge-amp-re-bracket.md)
+- [Airy stress tensor of a scalar potential](airy-stress-tensor-of-a-scalar-potential.md)
+- [Airy stress tensor is divergence-free](airy-stress-tensor-is-divergence-free.md)
 
 ## Sources
 
