@@ -79226,6 +79226,7 @@
 "Domains.Economics.TeamContracts.Model.utility": "84635e57cd0aa941",
 "Domains.Economics.TeamContracts.Model.utility_update_true_sub_false": "eba5b075a53090da",
 "Domains.Economics.TeamContracts.successOnly": "8521e0bd3975b82a",
+"Domains.Economics.TitForTatEquilibrium.titForTat_isNash": "f909af3374c335bd",
 "Domains.Economics.TwoRiskBernoulliIndividualModel.twoRiskBernoulliIndividualModel": "5794bb521c74b3ba",
 "Domains.OperationsResearch.FacilityLocation.IntegralFeasible": "6f8aba9f4c706e35",
 "Domains.OperationsResearch.FacilityLocation.MixedFeasible": "2fc41dc77bcdc005",
