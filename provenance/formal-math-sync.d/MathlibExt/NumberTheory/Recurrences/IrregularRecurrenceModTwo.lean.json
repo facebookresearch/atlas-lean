@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/IrregularRecurrenceModTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3048598d1a357f2f74ca87737abe2c3bcfe83d7fb09c8a8230bccf9989e1adc7", "rationale": "Move and prove `not_isRegularMod_two_iff` from `WantedExt/NumberTheory/VelezUniformDistributionWanted.lean`, preserving the declaration and its documentation."}
+  ]
+}
