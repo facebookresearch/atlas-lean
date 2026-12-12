@@ -23,4 +23,4 @@ Attach the wreath-product prerequisites cited in the proof of Ribes–Steinberg,
 
 ## Sources
 
-Source: L. Ribes and B. Steinberg, [*A Wreath Product Approach to Classical Subgroup Theorems*](https://arxiv.org/pdf/0812.0027v2), *L’Enseignement Mathématique* 56 (2010), 49–72; arXiv:0812.0027v2, §3.2, Theorem 3.2.1 and (3.1), pp. 7–8.
+Source: L. Ribes and B. Steinberg, [*A Wreath Product Approach to Classical Subgroup Theorems*](https://arxiv.org/pdf/0812.0027v2), *L’Enseignement Mathématique* 56 (2010), 49–72; arXiv:0812.0027v2, §3.2, Theorem 3.2.1 and (3.1), pp. 7–8. See also the [journal version](https://ems.press/content/serial-article-files/44207), p. 57 for the theorem and (3.1); for the results cited in the Expansion, Proposition 2.2.1(b), p. 52, Theorem 2.3.1, p. 53, Lemma 2.3.2, p. 54, and Lemma 2.3.4(a)–(b), p. 55.
