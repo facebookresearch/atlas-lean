@@ -12,7 +12,7 @@ No algorithm decides whether the shuffle of the timed languages of two given tim
 
 ## Proof depends on
 
-- [Universality of timed automata over finite timed words is undecidable](universality-over-finite-timed-words-is-undecidable.md)
+- The undecidability of universality for timed automata over finite timed words, which the reduction starts from. This folder has no page for it on `main`; one is added by the pull request that expands the determinizability node, and this page should link it once that lands.
 - [Timed regular languages are not closed under shuffle](timed-regular-languages-are-not-closed-under-shuffle.md)
 
 ## Expansion
