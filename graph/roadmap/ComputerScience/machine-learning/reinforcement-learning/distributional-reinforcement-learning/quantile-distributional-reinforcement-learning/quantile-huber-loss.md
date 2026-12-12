@@ -16,13 +16,11 @@ where $\delta_{\{u < 0\}}$ is $1$ if $u < 0$ and $0$ otherwise, as in the [quant
 
 The source's claims beyond the statement above. Dabney, Rowland, Bellemare and Munos (p. 2895).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Quantile regression loss](quantile-regression-loss.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
