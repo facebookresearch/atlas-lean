@@ -33,8 +33,8 @@ Statements about the model of `Domains.Biology.Ecology.ParasiteLoadPopulation` u
   flow of solutions (`IsFlow`) and uniqueness is uniqueness in law: the source's strong (pathwise)
   uniqueness is not expressed.
 * The mean function `m` is a fixed point of the mean-field closure; its uniqueness is not
-  claimed (with `r` only continuous it can fail, see the page-problem issue linked in the pull
-  request), so the uniqueness statements are for a given `m`.
+  claimed (with `r` only continuous it can fail), so the uniqueness statements are for a given
+  `m`.
 * The states `0` and `∞` of the load are included (`ℝ≥0∞`); a test function vanishes at `∞`. The
   mean quantity of parasites per expected cell is a value in `[0, ∞]` and the lysis reinfection
   rate is `r` extended by `r ∞ = sup r` (it can be infinite under Assumption EU).
