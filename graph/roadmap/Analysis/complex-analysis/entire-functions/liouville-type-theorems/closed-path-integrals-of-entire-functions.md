@@ -1,0 +1,36 @@
+# Closed-path integrals of entire functions
+
+Let $f:\mathbb C\to\mathbb C$ be entire and let $\gamma:[a,b]\to\mathbb C$ be a path with $\gamma(a)=\gamma(b)$. Suppose $a=t_0<\cdots<t_n=b$ divides the path into smooth pieces: on each open subinterval $\gamma'$ is continuous and nonzero, with finite one-sided limits at its two ends. Then the contour integral along $\gamma$ vanishes:
+
+$$
+\int_\gamma f(z)\,dz
+=\sum_{j=1}^{n}\int_{t_{j-1}}^{t_j} f(\gamma(t))\,\gamma'(t)\,dt
+=0.
+$$
+
+## Depends on
+
+- [Entire functions](../growth-of-entire-functions-along-continua/entire.md)
+- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
+- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+
+## Proof depends on
+
+- [Homotopy of continuous maps](../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md): the contraction is a homotopy through closed paths.
+
+## Expansion
+
+Link the vanishing theorem for integrals along contractible paths (Wilkins, Course 214, Corollary 3.7, p. 40, and Theorem 6.11, p. 64) and the contractibility of every closed path in the plane (Lebl, Example 4.5.11, p. 113).
+
+## Related topics
+
+- [Cauchy's theorem for a curve minus small circles](../../cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+
+## Sources
+
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §4.3, Corollary 4.3.10, p. 71, and Corollary 4.3.8, p. 70; §4.5, Exercise 4.5.25(a), p. 78; §1.4, Definition 1.4.11 and footnote, pp. 13–14; §4.1, Definition 4.1.1, pp. 60–61.
+- David R. Wilkins, Course 214 (second semester 2008), [*Path Integrals in the Complex Plane*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S4_0708.pdf), §4.1, pp. 43–44 (parametrized integral and sum over the pieces, with no nonzero endpoint-speed requirement); [*Cauchy’s Theorem*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S6_0708.pdf), §6.6, Theorem 6.11, p. 64 (one closed path and the whole plane, so there are no exterior winding conditions).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 4.5.8, p. 112 (vanishing on a contractible path under the regularity convention of Definition 3.1.1, p. 52); Example 4.5.11, p. 113 (contraction of every closed path in the plane).
