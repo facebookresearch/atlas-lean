@@ -1,6 +1,6 @@
 # DNA origami scaffold routing
 
-- [Complexity of Eulerian circuits with turning costs](complexity-of-eulerian-circuits-with-turning-costs.md)
+- [EULERIAN CIRCUIT WITH TURNING COSTS is NP-complete](complexity-of-eulerian-circuits-with-turning-costs.md)
 - [Encoded turning-cost instance](turning-cost-instance.md)
 - [Edges of an instance within range and without loops](edges-valid.md)
 - [Well-formed turning-cost instance](well-formed.md)
