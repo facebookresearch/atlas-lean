@@ -1,6 +1,6 @@
 # The tally time hierarchy used in the EXP separation
 
-Hitchcock and Pavan’s argument when Hypothesis H fails uses a tally language in $\mathrm{EXP}$ that deterministic time $2^n$ does not suffice to decide, with $n$ the unary input length.
+There is a tally language $U\subseteq\{0\}^*$ in $\mathrm{EXP}$ but not in $\mathrm{DTIME}(2^n)$, where $n$ is the unary input length. Hitchcock and Pavan use this separation in the case where Hypothesis H fails.
 
 ## Expansion
 

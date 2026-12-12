@@ -1,6 +1,6 @@
 # Exhaustive search for small-threshold MCSP queries
 
-Fix $\delta>0$. Consider the MCSP queries produced on an input of length $n$ by a fixed polynomial-time truth-table reduction to MCSP. For a query $(x,k)$ whose threshold satisfies $k<n^{\delta}$, exhaustive circuit search decides membership in MCSP in time $2^{O(n^{\delta}\log n)}$.
+Fix $\delta>0$. Consider the MCSP queries produced on an input of length $n$ by a fixed polynomial-time truth-table reduction to MCSP. For a well-formed query $(x,k)$, where $x$ is a binary truth table of power-of-two length and $0\le k<n^{\delta}$, exhaustive circuit search decides membership in MCSP in time $2^{O(n^{\delta}\log n)}$.
 
 ## Proof sketch
 

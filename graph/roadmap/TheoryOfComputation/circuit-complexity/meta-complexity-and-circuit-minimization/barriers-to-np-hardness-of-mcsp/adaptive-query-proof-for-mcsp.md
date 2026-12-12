@@ -4,7 +4,7 @@ In a Turing reduction the next MCSP query can depend on earlier answers. For the
 
 ## Expansion
 
-Specify the adaptive reduction and its polylogarithmic query bound, and give the argument that carries the two EXP separations through with that bound. Account for how the proof obtains the needed queries when their generation depends on the oracle answers. This is the proof obligation for the polylog-Turing case, not an assumption that a nonadaptive list is available.
+Pin down the reduction in Theorem 4.5. In particular, justify the query-count interpretation of “polylog-Turing”: a deterministic polynomial-time oracle reduction making at most $(\log n)^{O(1)}$ adaptive queries on inputs of length $n$. Give the argument for the two EXP separations under the verified bound, accounting for queries whose generation depends on earlier answers.
 
 ## Depends on
 

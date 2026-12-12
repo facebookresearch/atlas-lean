@@ -1,10 +1,10 @@
 # A hard tally language forces large negative MCSP queries
 
-Let $T\subseteq\{0\}^*$ and $\varepsilon>0$ witness Hypothesis H: $T$ is in $\mathrm{NP}$ but not in deterministic time $2^{n^{\varepsilon}}$. Fix a polynomial-time truth-table reduction from $T$ to MCSP and an exponent $0<\delta<\varepsilon$. For infinitely many $n$, at least one query $(x,k)$ produced on $0^n$ satisfies both $k\ge n^{\delta}$ and $(x,k)\notin\mathrm{MCSP}$. The threshold is large relative to the **tally input length**, not to the length of $x$.
+Let $T\subseteq\{0\}^*$ and $\varepsilon>0$ witness Hypothesis H: $T$ is in $\mathrm{NP}$ but not in deterministic time $2^{n^{\varepsilon}}$. Fix a polynomial-time truth-table reduction from $T$ to MCSP and an exponent $0<\delta<\varepsilon$. For infinitely many $n$, at least one **well-formed** query $(x,k)$ produced on $0^n$ satisfies both $k\ge n^{\delta}$ and $(x,k)\notin\mathrm{MCSP}$. Here $k$ is a nonnegative integer and $x$ is a binary truth table of length $2^m$ for some $m\ge 0$. The threshold is large relative to the **tally input length**, not to the length of $x$.
 
 ## Proof sketch
 
-If there were only finitely many such lengths, every query with $k\ge n^{\delta}$ could be answered yes outside those lengths. The reduction's smaller queries can be answered by enumerating circuits and checking them against the supplied truth tables. Hitchcock and Pavan bound the work per small query by $2^{O(n^{\delta}\log n)}$. There are polynomially many queries, so combining their answers would decide $T$ within the forbidden time bound.
+Answer malformed queries no. If there were only finitely many lengths with a well-formed large negative query, every well-formed query with $k\ge n^{\delta}$ could be answered yes outside those lengths. The reduction's smaller queries can be answered by enumerating circuits and checking them against the supplied truth tables. Hitchcock and Pavan bound the work per small query by $2^{O(n^{\delta}\log n)}$. There are polynomially many queries, so combining their answers would decide $T$ within the forbidden time bound.
 
 ## Depends on
 

@@ -4,7 +4,7 @@ Assume there is a tally language in $\mathrm{NP}$ outside deterministic time $2^
 
 ## Proof sketch
 
-Apply completeness to the hard tally language. A large negative MCSP query gives a truth table whose circuit complexity exceeds its threshold; a logarithmic advice string selects such a query at infinitely many tally lengths. Hitchcock and Pavan then invoke their Observation 2.8 to obtain the language in $\mathrm E$.
+Apply completeness to the hard tally language. A well-formed large negative MCSP query gives a truth table whose circuit complexity exceeds its threshold; a logarithmic advice string selects such a query at infinitely many tally lengths. Hitchcock and Pavan then invoke their Observation 2.8 to obtain the language in $\mathrm E$.
 
 ## Depends on
 

@@ -6,7 +6,7 @@ $$
 \mathrm{EXP}\ne\mathrm{NP}\cap\mathrm{SIZE}\!\left(2^{n^{\varepsilon}}\right).
 $$
 
-Here completeness means that MCSP is in $\mathrm{NP}$ and every language in $\mathrm{NP}$ reduces to it by a deterministic polynomial-time oracle computation making at most $(\log n)^{O(1)}$ queries on inputs of length $n$. Unlike a truth-table reduction, these queries may be adaptive. The size bound is on the nonuniform Boolean circuits for a language at input length $n$.
+Here $n$ is the input length in the size bound for nonuniform Boolean circuits.
 
 ## Depends on
 

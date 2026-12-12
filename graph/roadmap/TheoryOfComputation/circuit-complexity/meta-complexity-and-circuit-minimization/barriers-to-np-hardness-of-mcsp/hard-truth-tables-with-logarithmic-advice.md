@@ -4,7 +4,7 @@ Let $T\subseteq\{0\}^*$ be in $\mathrm{NP}$ but not in deterministic time $2^{n^
 
 ## Proof sketch
 
-One advice bit says whether the query list contains a negative instance $(x,k)$ with $k\ge n^{\delta}$. If it does, the rest of the advice identifies the first such query. Its index takes only logarithmically many bits because the list is polynomial in $n$. The algorithm outputs that query's truth table, which needs more than $k$ gates. When the bit is zero, the algorithm outputs $0^n$; no hardness is required of that output.
+The advice selects only well-formed MCSP queries $(x,k)$: $x$ must be a binary truth table of power-of-two length and $k$ a nonnegative integer. A malformed query receives the answer no but cannot supply the hard truth table. One advice bit says whether the list contains a well-formed negative query with $k\ge n^{\delta}$. If it does, the rest of the advice identifies the first such query. Its index takes only logarithmically many bits because the list is polynomial in $n$. The algorithm outputs that query's truth table, which needs more than $k$ gates. When the bit is zero, the algorithm outputs $0^n$; no hardness is required of that output.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ One advice bit says whether the query list contains a negative instance $(x,k)$ 
 
 ## Sources
 
-- J. M. Hitchcock and A. Pavan, [“On the NP-Completeness of the Minimum Circuit Size Problem”](https://doi.org/10.4230/LIPIcs.FSTTCS.2015.236), FSTTCS 2015, Claim 4.3.2 and its proof, p. 244.
+- J. M. Hitchcock and A. Pavan, [“On the NP-Completeness of the Minimum Circuit Size Problem”](https://doi.org/10.4230/LIPIcs.FSTTCS.2015.236), FSTTCS 2015, Section 2 and Definition 2.1, p. 239 (truth tables and MCSP instances); Claim 4.3.2 and its proof, p. 244.
