@@ -2,6 +2,7 @@
 
 Restricted classes of word equations, their extensions by length, regular and counting constraints, and the exact complexity and decidability boundaries between them.
 
+- [Length constraints on regular-ordered equations](length-constraints-on-regular-ordered-equations/README.md)
 - [Word equations with length and regular constraints](length-and-regular-constraints.md)
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
 - [Commuting words are powers of a common word](commuting-words-are-powers-of-a-common-word.md)
@@ -19,7 +20,6 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Quadratic equations with infinitely many solutions have unbounded exponent](quadratic-infinite-solutions-unbounded-exponent.md)
 - [Regular-ordered equations with regular constraints are PSPACE-complete](regular-ordered-with-regular-constraints-pspace.md)
 - [A quadratic equation whose length set is not Presburger-definable](quadratic-length-abstraction-not-presburger.md)
-- [Regular-ordered equations with length constraints are decidable](regular-ordered-with-length-is-decidable.md)
 - [One-terminal word equations with length constraints are NP-complete](one-terminal-equations-with-length-np.md)
 - [Negation reduces length constraints to one-terminal equations](negation-reduces-length-to-one-terminal.md)
 - [Letter-counting constraints make word equations undecidable](letter-counting-constraints-undecidable.md)
