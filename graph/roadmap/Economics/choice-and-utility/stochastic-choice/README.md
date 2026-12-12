@@ -7,3 +7,4 @@ Random choice rules and the random utility models that generate them: the Luce r
 - [Single-crossing random utility models](single-crossing-random-utility/README.md)
 - [Random choice and private information](random-choice-and-private-information/README.md)
 - [Bayesian probit](bayesian-probit/README.md)
+- [Stochastic choice and random utility theorems](stochastic-choice-and-random-utility/README.md)

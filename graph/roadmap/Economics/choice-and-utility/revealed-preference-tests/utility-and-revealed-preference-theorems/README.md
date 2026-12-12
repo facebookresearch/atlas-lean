@@ -1,0 +1,25 @@
+# Utility representation and revealed preference theorems
+
+Flagship mathematical results and companion definitions in utility representation and revealed preference theorems.
+
+- [Semiorder](semiorder.md)
+- [Interval order](interval-order.md)
+- [Path-independent choice function](path-independent-choice-function.md)
+- [Sen: properties alpha and beta characterize ordering rationalizability](sen-alpha-beta-rationalizability.md)
+- [Richter: the congruence axiom characterizes rational choice](richter-congruence-axiom.md)
+- [Aumann: utility without completeness](aumann-incomplete-expected-utility.md)
+- [Luce–Tukey additive conjoint measurement](luce-tukey-conjoint-measurement.md)
+- [Debreu additive separability theorem](debreu-additive-utility.md)
+- [Suzumura: consistency is necessary and sufficient for an ordering extension](suzumura-consistent-extension.md)
+- [Dubra–Maccheroni–Ok expected multi-utility theorem](expected-multi-utility-theorem.md)
+- [Matzkin–Richter strictly concave rationalization](matzkin-richter-concave-rationality.md)
+- [Nishimura–Ok–Quah comprehensive revealed preference theorem](nishimura-ok-quah-rationalization.md)
+- [Path independence is Chernoff plus outcast](plott-path-independence.md)
+- [Aizerman–Malishevski: path independence is multi-order maximization](aizerman-malishevski-plural-rationality.md)
+- [Scott–Suppes: semiorders have threshold representations](scott-suppes-semiorder-representation.md)
+- [Fishburn: interval orders have interval representations](fishburn-interval-order-representation.md)
+- [The lexicographic order on the plane has no utility](lexicographic-order-no-utility.md)
+- [Rader: upper semicontinuous utility on second-countable spaces](rader-upper-semicontinuous-utility.md)
+- [Peleg: continuous order-preserving functions for spacious partial orders](peleg-partial-order-utility.md)
+- [Forges–Minelli: Afriat’s theorem for general budget sets](forges-minelli-general-budgets.md)
+- [Shafer: nontransitive preferences have skew-symmetric representations](shafer-nontransitive-representation.md)

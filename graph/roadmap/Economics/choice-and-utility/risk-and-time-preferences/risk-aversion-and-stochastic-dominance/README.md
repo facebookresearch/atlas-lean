@@ -1,0 +1,25 @@
+# Risk aversion and stochastic dominance
+
+Flagship mathematical results and companion definitions in risk aversion and stochastic dominance.
+
+- [Mean-preserving spread](mean-preserving-spread.md)
+- [Second-order stochastic dominance](second-order-stochastic-dominance.md)
+- [Rank-dependent utility functional](rank-dependent-utility-functional.md)
+- [Rothschild–Stiglitz characterization of increasing risk](rothschild-stiglitz-increasing-risk.md)
+- [Hadar–Russell second-order stochastic dominance theorem](hadar-russell-second-order-dominance.md)
+- [Quiggin anticipated (rank-dependent) utility](quiggin-anticipated-utility.md)
+- [Yaari dual theory representation](yaari-dual-theory.md)
+- [Kimball prudence and the precautionary premium](kimball-prudence-precautionary-premium.md)
+- [Gul disappointment aversion representation](gul-disappointment-aversion.md)
+- [Chew–Karni–Safra risk aversion under rank-dependent utility](chew-karni-safra-rdu-risk-aversion.md)
+- [Machina local utility analysis](machina-local-utility.md)
+- [Dekel implicit expected utility under betweenness](dekel-betweenness-representation.md)
+- [Chew weighted utility representation](chew-weighted-utility.md)
+- [Whitmore third-degree stochastic dominance](whitmore-third-degree-dominance.md)
+- [Ekern: increases in nth-degree risk](ekern-nth-degree-risk.md)
+- [Eeckhoudt–Schlesinger risk apportionment](eeckhoudt-schlesinger-risk-apportionment.md)
+- [Ross stronger risk aversion](ross-stronger-risk-aversion.md)
+- [Gollier–Pratt risk vulnerability](gollier-pratt-risk-vulnerability.md)
+- [Pratt–Zeckhauser proper risk aversion](pratt-zeckhauser-proper-risk-aversion.md)
+- [Kihlstrom–Mirman multivariate risk aversion](kihlstrom-mirman-multivariate-risk.md)
+- [Fishburn skew-symmetric bilinear utility](fishburn-ssb-utility.md)

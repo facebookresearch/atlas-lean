@@ -14,3 +14,4 @@ Representations of preferences over uncertain acts beyond subjective expected ut
 - [Consistent planning under ambiguity](consistent-planning-under-ambiguity/README.md)
 - [Self-defeating misguided learning](self-defeating-misguided-learning/README.md)
 - [Reverse Bayesianism](reverse-bayesianism/README.md)
+- [Ambiguity and uncertainty theorems](ambiguity-and-uncertainty-theorems/README.md)
