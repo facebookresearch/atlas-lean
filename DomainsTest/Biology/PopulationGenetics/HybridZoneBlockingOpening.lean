@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.PopulationGenetics.HybridZoneBlockingOpening
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.RealSqrt
 
 @[expose] public section
 
@@ -29,5 +30,4 @@ example : signedCapDistance (isthmus 1 1 4) 2 (WithLp.toLp 2 ![(-3 : ℝ), 0]) =
 
 -- A flat wall has zero slope correction, so its entire margin is its radius.
 example : openingMargin 1 2 3 (fun _ => 1) = 4 := by
-  simp [openingMargin, Set.image_const, Set.nonempty_Ioi]
-  <;> norm_num
+  norm_num [openingMargin, (Set.nonempty_Ioi : (Ioi (0 : ℝ)).Nonempty).image_const]
