@@ -13,7 +13,11 @@ public import MathlibExt.CategoryTheory.DGInductionSplittingModels
 public import MathlibExt.CategoryTheory.DGRestrictionIdentity
 public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleUniversalConeModels
+public import MathlibExt.CategoryTheory.DGModuleUniversalConeModelsConeDesc
+public import MathlibExt.CategoryTheory.DGModuleUniversalConeModelsConeMap
 public import MathlibExt.CategoryTheory.DGCoherentIndexModels
+public import MathlibExt.AlgebraicGeometry.DGModuleBiproductDesc
+public import MathlibExt.AlgebraicGeometry.DGModuleBiproductLift
 
 /-!
 # Wanted actual induction coherence and whole-diagram bar constructions
@@ -138,37 +142,6 @@ def_wanted dg_diagram_induction_shift (k : Type u) [Field k] (A B : DGCat k)
     (L : ExtensionModel T.functor R) (M : DGDerivedModules k (enveloping A A)) (n : ℤ)
     (SM : CofibrantShiftModel M n) (SN : CofibrantShiftModel (L.functor.obj M) n)
     (U : ShiftedInductionUnitModel L M n SM SN) : InductionShiftModel L M n SM SN U
-
-/-- Native descent from a module biproduct is fixed on both blocks. -/
-def_wanted dg_diagram_biproduct_desc (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : M ⟶ V) (b : N ⟶ V) :
-  ModuleBiproductDescModel Q a b
-
-/-- Native lift to a module biproduct is fixed on both projections. -/
-def_wanted dg_diagram_biproduct_lift (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : V ⟶ M) (b : V ⟶ N) :
-  ModuleBiproductLiftModel Q a b
-
-/-- The native cone descent has its full degree -1 homotopy block fixed. -/
-def_wanted dg_diagram_cone_desc (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (f : M ⟶ N) (Q : ModuleConeModel f) (b : N ⟶ V)
-    (h : DGHom k (-1) M V) (boundary : dgDifferential k (-1) h = moduleCycle (f ≫ b)) :
-  ModuleConeDescModel f Q b h boundary
-
-/-- For closed maps $f : M \to N$ and $g : M' \to N'$ of right DG modules over a DG category $C$
-over a field $k$, with cone models $Q$ of $f$ and $Q'$ of $g$, closed maps $a : M \to M'$ and
-$b : N \to N'$, and a degree $-1$ map $h : M \to N'$ with $dh = b \circ f - g \circ a$: a map from
-the cone of $f$ to the cone of $g$ which, at every object of $C$ and under the identifications of
-$Q$ and $Q'$ with the mapping cones of the components of $f$ and $g$ (in degree $r$, the terms
-$M^{r+1} \oplus N^r$ and $(M')^{r+1} \oplus (N')^r$, with the conventions of
-`CochainComplex.mappingCone`), has the blocks $a : M^{r+1} \to (M')^{r+1}$,
-$h : M^{r+1} \to (N')^r$ and $b : N^r \to (N')^r$. -/
-def_wanted dg_diagram_cone_map (k : Type u) [Field k] (C : DGCat k)
-    (M N M' N' : RightModule k C) (f : M ⟶ N) (g : M' ⟶ N')
-    (Q : ModuleConeModel f) (Q' : ModuleConeModel g) (a : M ⟶ M') (b : N ⟶ N')
-    (h : DGHom k (-1) M N')
-    (boundary : dgDifferential k (-1) h = moduleCycle (f ≫ b) - moduleCycle (a ≫ g)) :
-  ModuleConeMapModel f g Q Q' a b h boundary
 
 /-- Construct the actual free DG bar/cobar index, with every word and
  every chain differential fixed. -/
