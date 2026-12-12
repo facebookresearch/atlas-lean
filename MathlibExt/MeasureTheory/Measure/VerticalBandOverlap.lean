@@ -50,7 +50,7 @@ intersection is $\int_S\max(w-|f-g|,0)\,d\mu$, as a nonnegative extended real in
 An interval of nonpositive width is empty.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.3, Exercise
-10.3.7, p. 115, asks for nullity of a smooth graph. The overlap formula for thickened
+10.3.7, p. 115, asks for nullity of a $C^1$ graph. The overlap formula for thickened
 measurable graphs is derived here. -/
 theorem band_intersection (μ : Measure α) (hf : Measurable f) (hg : Measurable g)
     {s : Set α} (hs : MeasurableSet s) (w : ℝ) :
@@ -114,7 +114,7 @@ derivative equals $\mu\{|f-g|<w\}$. In particular the right derivative at zero i
 of the set where the graphs agree.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.3, Exercise
-10.3.7, p. 115, asks for the measure of a smooth graph. The one-sided volume derivatives for
+10.3.7, p. 115, asks for nullity of a $C^1$ graph. The one-sided volume derivatives for
 two measurable functions are derived here. -/
 theorem overlap_slopes (μ : Measure α) [IsFiniteMeasure μ] (hf : Measurable f) (hg : Measurable g)
     (w : ℝ) : let V := fun t => (μ.prod volume).real (bands f t ∩ bands g t)
