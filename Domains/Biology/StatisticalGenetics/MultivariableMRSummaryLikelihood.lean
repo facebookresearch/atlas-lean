@@ -212,7 +212,12 @@ correlation matrix on variant–trait pairs specifies all correlations, with pos
 errors. The same-trait entries for each pair of variants must equal their known LD correlation.
 
 Sources: Burgess and Thompson (2015), paragraph after equation (1), doi:10.1093/aje/kwu283. -/
-structure LinkedErrors (J K : ℕ) extends SamplingErrors (Fin J × Option (Fin K)) where
+structure LinkedErrors (J K : ℕ) where
+  /-- The full sampling-error specification on all variant–trait pairs: positive standard
+  errors and a positive definite correlation matrix with unit diagonal.
+
+Sources: Burgess and Thompson (2015), paragraph after equation (1), doi:10.1093/aje/kwu283. -/
+  toSamplingErrors : SamplingErrors (Fin J × Option (Fin K))
   /-- The known matrix of correlations between variants.
 
 Sources: Burgess and Thompson (2015), Methods, doi:10.1093/aje/kwu283. -/
@@ -220,7 +225,7 @@ Sources: Burgess and Thompson (2015), Methods, doi:10.1093/aje/kwu283. -/
   /-- For each trait, between-variant correlations of the association estimates equal LD.
 
 Sources: Burgess and Thompson (2015), paragraph after equation (1), doi:10.1093/aje/kwu283. -/
-  sameTrait : ∀ j l t, corr (j, t) (l, t) = ld j l
+  sameTrait : ∀ j l t, toSamplingErrors.corr (j, t) (l, t) = ld j l
 
 /-- With linked variants, known `LinkedErrors` and observed summaries `z`, the likelihood is
 one normalized `J(K+1)`-variate Gaussian density, not a product. The stacked mean has entries
@@ -238,7 +243,7 @@ is the product of their standard errors times the known correlation between thos
 Sources: Burgess and Thompson (2015), paragraph after equation (1), doi:10.1093/aje/kwu283. -/
 theorem linked_covariance_sameTrait {J K : ℕ} (e : LinkedErrors J K) (j l : Fin J)
     (t : Option (Fin K)) : e.toSamplingErrors.covariance (j, t) (l, t) =
-      e.se (j, t) * e.ld j l * e.se (l, t) := by
+      e.toSamplingErrors.se (j, t) * e.ld j l * e.toSamplingErrors.se (l, t) := by
   simp only [SamplingErrors.covariance, of_apply, e.sameTrait]
 
 /-- With `J` instruments and `K` exposures there are `K(J+1)` free scalar mean parameters:

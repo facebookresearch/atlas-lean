@@ -25,7 +25,7 @@ example : ¬ Function.Injective (fun b : Fin 1 → ℝ => fun j : Fin 2 =>
   intro h
   have heq := h (a₁ := 0) (a₂ := 1) (by
     funext j t
-    cases t <;> simp [summaryMean, dotProduct, Fin.sum_univ_one])
+    cases t <;> simp [summaryMean, dotProduct])
   exact zero_ne_one (congrFun heq 0)
 
 /- Table 2: the total response to a unit change is positive although the direct effect is negative. -/
@@ -57,7 +57,8 @@ example (z : Fin 1 → Option (Fin 1) → ℝ) :
     inv_one, Matrix.mul_one, nuisanceDesign]
   rw [Matrix.inv_subsingleton]
   norm_num [Matrix.mulVec, dotProduct, Matrix.mul_apply, Fintype.sum_option, Fin.sum_univ_one,
-    Matrix.diagonal_mul, Ring.inverse_eq_inv, Function.swap] <;> ring
+    Matrix.diagonal_mul, Ring.inverse_eq_inv, Function.swap]
+  ring
 
 /- Without variants the likelihood is the empty product; no effect is distinguished. -/
 example {K : ℕ} (e : Fin 0 → SamplingErrors (Option (Fin K))) (z ξ β) :
