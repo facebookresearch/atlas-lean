@@ -19,9 +19,9 @@ import MathlibExt.Analysis.ODE.RiccatiLifespan
 
 In the fixed-ball formulation of the tumour model of Esmaili, Eslahchi and Torres the radius
 `η(τ) = R(t)` is a function of the rescaled time `τ = ∫₀ᵗ R(s)⁻² ds`, and it solves
-`dη = η u(1, τ) dτ + η dB_*` with the boundary velocity `u(1, τ) = η(τ)² ∫₀¹ ρ² h(ρ, τ) dρ`. When
-the volume source `h` stays positive the tumour grows at least exponentially in `t`, so `τ` stays
-bounded and `η` blows up at a finite rescaled time.
+`dη = η u(1, τ) dτ + η dB_*` with the boundary velocity `u(1, τ) = η(τ)² ∫₀¹ ρ² h(ρ, τ) dρ`. If
+the volume source `h` is bounded below by a positive constant, the tumour grows at least
+exponentially in `t`, so `τ` stays bounded and `η` blows up at a finite rescaled time.
 
 This file makes this precise for one admissible instance of the model: mitosis rate `K_B = 3`,
 every other rate `0`, total density `N = 1`, no noise, and only proliferating cells initially
