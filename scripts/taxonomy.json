@@ -14471,6 +14471,7 @@
   "MathlibExt/Analysis/Fourier/ZModAddCharSum": {"to": "Analysis/harmonic-analysis/discrete-fourier-analysis", "title": "Character sums of linear and affine forms over ZMod N"},
   "MathlibExt/Analysis/Fourier/ZModConvolution": {"to": "Analysis/harmonic-analysis/discrete-fourier-analysis", "title": "Convolution theorem for the discrete Fourier transform"},
   "MathlibExt/Analysis/Fourier/ZTransform": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Bilateral z-transform"},
+  "MathlibExt/Analysis/Fourier/ZTransformProperties": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "The z-transform: region of convergence, shifts and convolution"},
   "MathlibExt/Analysis/FunctionSpaces/LiebThirring": {"to": "Analysis/function-spaces", "title": "Lieb–Thirring inequality"},
   "MathlibExt/Analysis/FunctionSpaces/SobolevInterval1D": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "MathlibExt/Analysis/FunctionalAnalysis/AgmonInequalitySchwartzLine": {"to": "Analysis/function-spaces", "title": "Agmon's inequality"},
