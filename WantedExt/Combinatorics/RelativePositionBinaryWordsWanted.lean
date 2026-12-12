@@ -38,6 +38,7 @@ public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
 public import MathlibExt.Combinatorics.Words.RelativePositionIncrements
 public import MathlibExt.Combinatorics.Words.RelativePositionInjective
 public import MathlibExt.Combinatorics.Words.RelativePositionRuns
+public import MathlibExt.Combinatorics.Words.ReversedFibonacciLimits
 public import MathlibExt.Combinatorics.Words.FibonacciSwitch
 public import MathlibExt.Combinatorics.Words.SubstitutionImageFrequency
 public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
@@ -126,31 +127,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
           Tendsto Q atTop (𝓝 (((2 - x + Real.sqrt (4 + x ^ 2)) / 2 : ℝ) : EReal))) ∧
       (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
-
-/-- **The iccanobiF iterates approximate $abf$ and $baf$.** Let $f = abaab\cdots$ be the
-Fibonacci word, the infinite Fibonacci word with each $0$ written as $a$ and each $1$ as $b$,
-and let $\varrho_F'$ be the iccanobiF substitution $a \mapsto ba$, $b \mapsto a$, extended to
-finite words by concatenation. For every $n \ge 0$, the word $(\varrho_F')^{2n}(a)$ is a prefix
-of the infinite word $abf$ and $(\varrho_F')^{2n}(b)$ is a prefix of $baf$, and for every $N$
-there is an $n$ such that $(\varrho_F')^{2n}(a)$ and $(\varrho_F')^{2n}(b)$ both have length at
-least $N$. Moreover, the relative position functions of $abf$ and $baf$ satisfy
-$r_{abf}(1) = 1$, $r_{baf}(1) = -1$ and $r_{abf}(n) = r_{baf}(n) = n - 1$ for every $n \ge 2$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 53
-(`jis-2025-25.1.5-thm-53`). -/
-public theorem_wanted iccanobiF_fixed_points :
-    let f := (fun i => !fibInf i)
-    let it := fun (n : ℕ) (x : Bool) => (fun u : List Bool => u.flatMap fun x => if x then [false,
-        true] else [true])^[2 * n] [x]
-    (∀ n i, i < (it n true).length → (it n true).getD i false = ([true, false] ++ₛ f) i) ∧
-      (∀ n i, i < (it n false).length → (it n false).getD i false = ([false, true] ++ₛ f) i) ∧
-      (∀ N, ∃ n, N ≤ (it n true).length ∧ N ≤ (it n false).length) ∧
-      relativePosition ([true, false] ++ₛ f) 1 = 1 ∧
-      relativePosition ([false, true] ++ₛ f) 1 = -1 ∧
-      ∀ n, 2 ≤ n → relativePosition ([true, false] ++ₛ f) n = n - 1 ∧
-        relativePosition ([false, true] ++ₛ f) n = n - 1
-
 
 /-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
 $m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
