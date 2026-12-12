@@ -9,4 +9,4 @@ $n / r_1$ elements.
 
 ## Sources
 
-- Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 4.
+- Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 4 with its proof (p. 10), stated there for $k \ge 2$, as are the abstract and §1 (pp. 1–2) and Theorem 1 (p. 5) on which the proof rests. For $k = 0$ and $k = 1$ the source does not state the result, and the page's statement of them rests on no source; $r_1 = 1$ for $n = 1$ is this page's own convention.
