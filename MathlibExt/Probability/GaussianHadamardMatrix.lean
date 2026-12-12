@@ -124,8 +124,8 @@ of all row and column sums of squares of `C`. Independence is encoded by the pro
 law on the entries. If `v = 0`, Lean's real division by zero gives the trivial bound `m+n`.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
-Algebra*, arXiv:1603.09730, Theorem 4.1; J. A. Tropp, *User-friendly tail bounds for sums of
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, Theorem 4.1; J. A. Tropp, *User-friendly tail bounds for sums of
 random matrices*, §4.3. -/
 theorem measureReal_norm_hadamard_gaussian_ge [Nonempty (Fin m ⊕ Fin n)]
     (C : Matrix (Fin m) (Fin n) ℝ) {x : ℝ} (hx : 0 ≤ x) :
@@ -168,8 +168,8 @@ is at most `(m+n) exp(-x²/(2v))`, where `v` is the maximum row or column sum of
 This uses the zero-extended singular values; division by zero at `v = 0` is totalized to zero.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential Algebra*,
-  arXiv:1603.09730, Corollary 3.1 and Theorem 4.1. The direct bound for a jointly independent
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, Corollary 3.1 and Theorem 4.1. The direct bound for a jointly independent
   perturbation of the whole matrix is derived here from these two results. -/
 theorem measureReal_singularValues_add_hadamard_gaussian_ge [Nonempty (Fin m ⊕ Fin n)]
     (M C : Matrix (Fin m) (Fin n) ℝ) {k : ℕ} (hr : Module.finrank ℝ M.toEuclideanLin.range ≤ k)
