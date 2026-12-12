@@ -34,7 +34,7 @@ namespace LatentTree
 
 open Filter MeasureTheory ProbabilityTheory TreeMetric
 open MathlibExt.Biology.Phylogenetics.SubstitutionModels
-open scoped Topology
+open scoped Topology ENNReal
 
 /-- The edge entering a vertex at depth `l+1` of a height-`h` dyadic tree is its nonempty
 binary address of length `l+1`, where `l < h`. For `h = 0` there are no edges.
@@ -86,7 +86,10 @@ Sources: Mossel, Roch and Sly, §1.2 and (6) (arXiv:1109.4668). -/
 def Recovers {h : ℕ} (ε : ℝ) (T U : BalancedTree h) : Prop := SameTopology T U ∧
   ∀ i l, |U.weight (pathEdge U i l) - T.weight (pathEdge T i l)| < ε
 
-private noncomputable def attenuation {h : ℕ} (T : BalancedTree h) (i : Fin h → Bool)
+/-- On the edge at depth `l+1` above label `i`, attenuation is `exp(-w)` for its weight `w`.
+
+Sources: Mossel, Roch and Sly, Definition 4 (arXiv:1109.4668). -/
+noncomputable def attenuation {h : ℕ} (T : BalancedTree h) (i : Fin h → Bool)
     (l : Fin h) : ℝ := Real.exp (-T.weight (pathEdge T i l))
 
 /-- Given a root innovation at `none` and one innovation at `some e` per edge, the Gaussian
@@ -115,7 +118,8 @@ noncomputable def gaussianJoint {h : ℕ} (T : BalancedTree h) : Measure (ℝ ×
 a probability measure (including the one-vertex case).
 
 Sources: Mossel, Roch and Sly, Definition 4 (arXiv:1109.4668); derived here. -/
-instance gaussianJoint_isProbability {h : ℕ} (T : BalancedTree h) : IsProbabilityMeasure (gaussianJoint T) := by
+instance gaussianJoint_isProbability {h : ℕ} (T : BalancedTree h) :
+    IsProbabilityMeasure (gaussianJoint T) := by
   have hm : Measurable (fun z : Option (Edge h) → ℝ => (z none, gaussianLeaf T z)) := by
     unfold gaussianLeaf
     fun_prop
@@ -157,7 +161,11 @@ Sources: Mossel, Roch and Sly, §1.1, normalization `λ₂ = -1` (arXiv:1109.466
 Sources: Mossel, Roch and Sly, §1.1, normalization `λ₂ = -1` (arXiv:1109.4668). -/
   gap : ∀ r : ℝ, r < 0 → (gtrRate (fun j => (π j).toReal) s).charpoly.eval r = 0 → r ≤ -1
 
-private noncomputable def transitionRow {q : ℕ} (M : GTR q) (w : ℝ) (i : Fin q) : PMF (Fin q) :=
+/-- The child-state probability mass function given parent `i` in a normalized GTR model
+with edge length `w` is row `i` of `exp(max(w,0) Q)`. Truncation matters only off-model.
+
+Sources: Mossel, Roch and Sly, Definition 3 (arXiv:1109.4668). -/
+noncomputable def transitionRow {q : ℕ} (M : GTR q) (w : ℝ) (i : Fin q) : PMF (Fin q) :=
   let Q := gtrRate (fun j => (M.π j).toReal) M.s
   have hQ : IsRateMatrix Q := isRateMatrix_gtrRate (fun _ => ENNReal.toReal_nonneg)
     fun i j hij => (M.strict i j hij).le
@@ -184,7 +192,7 @@ Sources: Mossel, Roch and Sly, Definition 3 (arXiv:1109.4668); derived here. -/
 instance gtrLeaves_isProbability {h q : ℕ} (T : BalancedTree h) (M : GTR q) :
     IsProbabilityMeasure (gtrLeaves T M) := by
   unfold gtrLeaves
-  exact (Measure.isProbabilityMeasure_map_iff (measurable_of_countable _).aemeasurable).2 inferInstance
+  infer_instance
 
 /-- For the height-`h` homogeneous tree with edge weight `w`, the root/leaf mutual information
 in nats is the relative entropy of the joint Gaussian law with respect to the product of its
@@ -202,8 +210,12 @@ Sources: Mossel, Roch and Sly, §1.2, Remark 2 and Theorem 4 (arXiv:1109.4668). 
 theorem one_lt_amplification_iff (w : ℝ) :
     1 < 2 * Real.exp (-2 * w) ↔ w < Real.log (Real.sqrt 2) := by
   rw [Real.log_sqrt (by norm_num)]
-  have he : Real.exp (-2 * w) = (Real.exp (2 * w))⁻¹ := by rw [← Real.exp_neg]; congr 1 <;> ring
-  rw [he, ← div_eq_mul_inv, one_lt_div (Real.exp_pos _), ← Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 2)]
+  have he : Real.exp (-2 * w) = (Real.exp (2 * w))⁻¹ := by
+    rw [← Real.exp_neg]
+    congr 1
+    ring
+  rw [he, ← div_eq_mul_inv, one_lt_div (Real.exp_pos _),
+    ← Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 2)]
   constructor <;> intro hs <;> linarith
 
 /-- For `0 < ρ < 1`, two square-integrable real siblings of unit first variance and
@@ -233,7 +245,8 @@ affect this limit. In particular the limiting target is the actual product mean.
 Sources: Mossel, Roch and Sly, (1) and Proposition 1 (arXiv:1109.4668); derived here
 from the strong law of large numbers. -/
 theorem empirical_distance_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (W : ℕ → Ω → ℝ) (hint : Integrable (W 0) μ) (hind : Pairwise (fun i j => IndepFun (W i) (W j) μ))
+    (W : ℕ → Ω → ℝ) (hint : Integrable (W 0) μ)
+    (hind : Pairwise (fun i j => IndepFun (W i) (W j) μ))
     (hid : ∀ i, IdentDistrib (W i) (W 0) μ μ) (hm : 0 < ∫ ω, W 0 ω ∂μ) :
     ∀ᵐ ω ∂μ, Tendsto (fun k : ℕ => -Real.log ((∑ i ∈ Finset.range k, W i ω) / k)) atTop
       (𝓝 (-Real.log (∫ ω, W 0 ω ∂μ))) := by
@@ -252,6 +265,64 @@ theorem edge_estimate_error {X : Type*} (d s : X → X → ℝ) (u : X → ℝ) 
     |quartetContrast s a b c e - t| < ε := by
   have hr := abs_quartetContrast_sub_lt d s u a b c e hac hbe hab hce
   rwa [hsplit, show 2 * (ε / 2) = ε by ring] at hr
+
+/-- For every real `d` and positive bias factors `a,b`, the
+negative logarithm of `a b exp(-d)` is `d - log a - log b`. This applies when two
+estimators have that product mean, not when their observed subtrees overlap in general.
+
+Sources: Mossel, Roch and Sly, proof of Proposition 1 (arXiv:1109.4668). -/
+theorem log_biased_correlation {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (d : ℝ) :
+    -Real.log (a * b * Real.exp (-d)) = d - Real.log a - Real.log b := by
+  rw [Real.log_mul (mul_pos ha hb).ne' (Real.exp_pos _).ne', Real.log_mul ha.ne' hb.ne',
+    Real.log_exp]
+  ring
+
+/-- The exact two-child weights for strictly positive attenuated biases `a,b` are
+`u=a/(a²+b²), v=b/(a²+b²)`. They are positive, satisfy `ua+vb=1`, and among all real
+pairs `x,y` with `xa+yb=1` they minimize `x²+y²`, attaining `1/(a²+b²)`.
+
+Sources: Mossel, Roch and Sly, §2.1, equations (9)–(10) (arXiv:1109.4668). -/
+theorem optimal_child_weights {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    let D := a ^ 2 + b ^ 2
+    let u := a / D
+    let v := b / D
+    0 < u ∧ 0 < v ∧ u * a + v * b = 1 ∧ u ^ 2 + v ^ 2 = 1 / D ∧
+      ∀ x y : ℝ, x * a + y * b = 1 → 1 / D ≤ x ^ 2 + y ^ 2 := by
+  dsimp only
+  have hD : 0 < a ^ 2 + b ^ 2 := by positivity
+  refine ⟨by positivity, by positivity, ?_, ?_, ?_⟩
+  · field_simp
+    ring
+  · field_simp
+    ring
+  · intro x y hxy
+    apply (div_le_iff₀ hD).2
+    have hsq : (x * a + y * b) ^ 2 = 1 := by rw [hxy]; norm_num
+    nlinarith only [hsq, sq_nonneg (x * b - y * a)]
+
+/-- If the three distance inputs in the parent bias estimator have absolute errors below
+`ε` and the two edge inputs also have absolute errors below `ε`, the resulting bias error
+`(u+v-w-2a-2b)/2` is strictly below `7ε/2` in absolute value.
+
+Sources: Mossel, Roch and Sly, proof of Proposition 2 (arXiv:1109.4668). -/
+theorem bias_estimate_error {u v w a b ε : ℝ} (hu : |u| < ε) (hv : |v| < ε) (hw : |w| < ε)
+    (ha : |a| < ε) (hb : |b| < ε) : |(u + v - w - 2 * a - 2 * b) / 2| < 7 * ε / 2 := by
+  obtain ⟨_, _⟩ := abs_lt.mp hu
+  obtain ⟨_, _⟩ := abs_lt.mp hv
+  obtain ⟨_, _⟩ := abs_lt.mp hw
+  obtain ⟨_, _⟩ := abs_lt.mp ha
+  obtain ⟨_, _⟩ := abs_lt.mp hb
+  exact abs_lt.mpr ⟨by linarith, by linarith⟩
+
+/-- For a resolved quartet with internal length `t>f`, if the computed contrast differs from
+`t` by less than `2ε` and `ε<f/4`, then the deep quartet test passes its strict `f/2`
+threshold. For a false split with contrast `t≤0` the same error bound puts it below `f/2`.
+
+Sources: Mossel, Roch and Sly, §2.2, deep four-point test (arXiv:1109.4668). -/
+theorem quartet_decision_margin {x t f ε : ℝ} (he : |x - t| < 2 * ε) (hf : ε < f / 4) :
+    (f < t → f / 2 < x) ∧ (t ≤ 0 → x < f / 2) := by
+  obtain ⟨_, _⟩ := abs_lt.mp he
+  constructor <;> intro ht <;> linarith
 
 /-- An estimator maps `k` observations of all `2^h` fixed leaf labels to a labelled weighted
 height-`h` dyadic tree, for each height and sample size. It has no access to latent states
