@@ -8,8 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.LogicProgramming.NormalProgram.Basic
+
+/-!
+# Splitting sets of finite ground normal programs
+
+A set `U` of atoms splits a finite ground normal program when every rule whose head lies in `U`
+has all its positive and negated body atoms in `U`.
+-/
 
 @[expose] public section
 
@@ -39,6 +45,10 @@ Sources: V. Lifschitz, "Foundations of logic programming", in G. Brewka (ed.),
 https://www.cs.utexas.edu/~vl/papers/flp.ps; V. Lifschitz and H. Turner,
 "Splitting a logic program", *Proceedings of ICLP 1994*, MIT Press, 1994, §3,
 https://www.cs.utexas.edu/~ai-lab/pubs/splitting.pdf. -/
-public def_wanted splittingSet (α : Type*) : SplittingSetSpec α
+def splittingSet (α : Type*) : SplittingSetSpec α where
+  isSplittingSet P U :=
+    ∀ (r : GroundRule α), r ∈ P → r.head ∈ U →
+      (∀ a ∈ r.pos, a ∈ U) ∧ (∀ a ∈ r.neg, a ∈ U)
+  isSplittingSet_iff _ _ := Iff.rfl
 
 end Cslib.LogicProgramming.NormalProgram
