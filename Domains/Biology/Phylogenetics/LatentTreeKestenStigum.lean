@@ -282,7 +282,7 @@ theorem neg_log_path_product {h : ℕ} (T : BalancedTree h) (i j : Fin h → Boo
     ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro l _
-  split_ifs <;> simp [attenuation, Real.log_mul, Real.exp_ne_zero]
+  split_ifs <;> simp [attenuation, Real.log_mul, Real.exp_ne_zero, add_comm]
 
 /-- For every real `d` and positive bias factors `a,b`, the
 negative logarithm of `a b exp(-d)` is `d - log a - log b`. This applies when two

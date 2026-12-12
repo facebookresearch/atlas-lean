@@ -93,9 +93,11 @@ theorem gaussian_square_deviation {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
     rcases le_total (A ω) 1 with h | h
     · left
       rw [abs_of_nonpos (sub_nonpos.mpr h)] at hω
+      change 0 ≤ ((1 - δ) - 1) * (A ω - (1 - δ))
       exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
     · right
       rw [abs_of_nonneg (sub_nonneg.mpr h)] at hω
+      change 0 ≤ ((1 + δ) - 1) * (A ω - (1 + δ))
       exact mul_nonneg (by linarith) (by linarith)
   calc
     _ ≤ μ.real (F (1 - δ) ∪ F (1 + δ)) := measureReal_mono hsub
@@ -104,9 +106,9 @@ theorem gaussian_square_deviation {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
       add_le_add (hF _ (by linarith)) (hF _ (by linarith))
     _ ≤ _ := by
       rw [two_mul]
-      exact add_le_add
-        (exp_le_exp.mpr (mul_le_mul_of_nonpos_left (min_le_left _ _) (by positivity)))
-        (exp_le_exp.mpr (mul_le_mul_of_nonpos_left (min_le_right _ _) (by positivity)))
+      have hn : -(k : ℝ) ≤ 0 := neg_nonpos.mpr (Nat.cast_nonneg k)
+      exact add_le_add (exp_le_exp.mpr (mul_le_mul_of_nonpos_left (min_le_left _ _) hn))
+        (exp_le_exp.mpr (mul_le_mul_of_nonpos_left (min_le_right _ _) hn))
 
 /-- Fix `0<δ<1`. For independent sites with centered Gaussian sum and difference projections
 of positive variances `v,w`, suppose explicitly that the normalized projection squares
@@ -155,8 +157,8 @@ theorem gaussian_product_deviation {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
       have hm' : |avg M ω - 1| < δ := lt_of_not_ge fun h => hn (Or.inr h)
       obtain ⟨hp₁, hp₂⟩ := abs_lt.mp hp'
       obtain ⟨hm₁, hm₂⟩ := abs_lt.mp hm'
+      change δ * (v + w) / 4 ≤ |avg (fun i z => X i z * Y i z) ω - (v - w) / 4| at hω
       apply (not_lt_of_ge hω)
-      change |avg (fun i z => X i z * Y i z) ω - (v - w) / 4| < _
       refine abs_lt.mpr ⟨?_, ?_⟩
       · nlinarith only [hpol ω, mul_lt_mul_of_pos_left hp₁ hv, mul_lt_mul_of_pos_left hm₂ hw]
       · nlinarith only [hpol ω, mul_lt_mul_of_pos_left hp₂ hv, mul_lt_mul_of_pos_left hm₁ hw]
