@@ -272,18 +272,18 @@ theorem treeRatio_coefficients (B : Component C V) (h : B.HasRootedTree) :
     (B.denominator ≠ 0 ∧ ∀ m, 0 ≤ B.denominator.coeff m) ∧
       ∀ j m, 0 ≤ (B.numerator j).coeff m := by
   have hp := (B.elimination h (y := fun _ => 1) (fun _ => zero_lt_one)).1
-  have hd : B.denominator ≠ 0 := fun he => by simpa [he] using hp
+  have hd : B.denominator ≠ 0 := fun he => by simp [he] at hp
   refine ⟨⟨hd, ?_⟩, ?_⟩
   · intro m
     cases ht : B.cutTotal with
-    | none => simpa [denominator, ht] using B.tree_coeff B.root m
+    | none => simpa only [denominator, ht] using B.tree_coeff B.root m
     | some t =>
       simp only [denominator, ht, coeff_sum]
       exact sum_nonneg fun j _ => B.tree_coeff j m
   · intro j m
     cases ht : B.cutTotal with
-    | none => simpa [numerator, ht] using B.tree_coeff j m
-    | some t => simpa [numerator, ht] using mul_nonneg t.2 (B.tree_coeff j m)
+    | none => simpa only [numerator, ht] using B.tree_coeff j m
+    | some t => simpa only [numerator, ht, coeff_C_mul] using mul_nonneg t.2 (B.tree_coeff j m)
 
 end Component
 
