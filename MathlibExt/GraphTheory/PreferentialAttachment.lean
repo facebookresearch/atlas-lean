@@ -19,12 +19,12 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Barabási–Albert preferential attachment model (LCD formulation)
 
-The Bollobás–Riordan–Spencer–Tusnády linearized chord diagram (LCD) formulation of the
-Barabási–Albert preferential attachment model: a growing random multigraph sequence
-`G_m⁽ᵗ⁾` indexed by `t ≥ 1`, with integer parameter `m ≥ 1`. The graph starts from a single
-vertex with `m` loops; each arriving vertex attaches `m` edges sequentially to existing
-vertices or itself, each attachment with probability proportional to the current degree
-(loops counting twice, the arriving vertex counting the fixed end of its new edge).
+A preferential attachment model, defined here, with loops and sequential attachment: a growing
+random multigraph sequence `G_m⁽ᵗ⁾` indexed by `t ≥ 1`, with integer parameter `m ≥ 1`. The
+graph starts from a single vertex with `m` loops; each arriving vertex attaches `m` edges
+sequentially to existing vertices or itself, each attachment with probability proportional to
+the current degree (loops counting twice, the arriving vertex counting the fixed end of its new
+edge).
 
 Definition item 1 (`m = 1` base process): with `m = 1`, `P 0` is one vertex with a single
 self-loop, and with `t = s - 2` the single factor of `paWeight` has denominator `2 * s - 1`,
@@ -35,7 +35,8 @@ Sources: A.-L. Barabási and R. Albert, "Emergence of scaling in random networks
 286 (1999), no. 5439, 509–512; B. Bollobás, O. Riordan, J. Spencer, and G. Tusnády, "The
 degree sequence of a scale-free random graph process", _Random Structures & Algorithms_ 18
 (2001), no. 3, 279–290, Section 2; R. van der Hofstad, _Random Graphs and Complex Networks,
-Volume 1_, Cambridge University Press, 2017, Chapter 8, Section 8.2.
+Volume 1_, Cambridge University Press, 2017, Chapter 8, Section 8.2. The precise construction
+above is defined here.
 -/
 
 set_option autoImplicit false
@@ -156,9 +157,8 @@ probability proportional to its intermediate degree, with one additional unit fo
 vertex. Every previous self-loop contributes two degree incidences.
 
 Source: B. Bollobás, O. Riordan, J. Spencer and G. Tusnády, *The degree sequence of a scale-free
-random graph process*, [§2, Eq. (1) and the following paragraph, p. 3](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10),
-for the sequential rule with $m\ge1$ and $j<m$. The same kernel is defined here for arbitrary
-old endpoint arrays and prefix lengths. -/
+random graph process*, §2, Eq. (1) and the following paragraph, p. 3. This kernel, for arbitrary
+old endpoint arrays and prefix lengths, is defined here. -/
 noncomputable def paNextTarget {m t j : ℕ} (s : PASnapshot m (t + 1)) (a : Fin j → Fin (t + 2)) :
     PMF (Fin (t + 2)) := by
   let W := 2 * (oldEdges m t + j) + 1
@@ -293,10 +293,9 @@ private noncomputable def law (m : ℕ) : (t : ℕ) → PMF (PASnapshot m (t + 1
   | 0 => PMF.pure (fun _ ↦ 0, fun _ ↦ 0)
   | t + 1 => advance (law m t)
 
-/-- The Barabási–Albert preferential attachment model with out-degree `m ≥ 1`, in the
-Bollobás–Riordan–Spencer–Tusnády linearized chord diagram (LCD) formulation: the sequence of
-laws `P t` of the growing random multigraph `G_m⁽ᵗ⁺¹⁾` with `t + 1` vertices and
-`m * (t + 1)` edges.
+/-- A preferential attachment model with out-degree `m ≥ 1`, defined here, with loops and
+sequential attachment: the sequence of laws `P t` of the growing random multigraph
+`G_m⁽ᵗ⁺¹⁾` with `t + 1` vertices and `m * (t + 1)` edges.
 
 Conventions (derived here): vertices are `Fin (t + 1)` and edges `Fin (m * (t + 1))`; the
 arriving vertex is `Fin.last _`; each new edge is oriented out of the arriving vertex toward
@@ -318,14 +317,12 @@ numerator `d(vᵢ)` for an old target `vᵢ` and `0 + 1` for the arriving vertex
 
 Sources:
 - B. Bollobás, O. Riordan, J. Spencer and G. Tusnády, *The degree sequence of a scale-free
-  random graph process*, [§2, Eq. (1) and the following paragraph, p. 3](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10),
-  for the sequential degree-proportional rule, the outward half-edge and the starting vertex
-  with loops.
+  random graph process*, §2, Eq. (1) and the following paragraph, p. 3.
 - R. van der Hofstad, *Random Graphs and Complex Networks, Volume 1*, Cambridge University
-  Press, 2017, [§8.2, Eq. (8.2.1)](https://doi.org/10.1017/9781316779422), the case $\delta=0$.
+  Press, 2017, §8.2, Eq. (8.2.1).
 - A.-L. Barabási and R. Albert, [*Emergence of scaling in random networks*](https://doi.org/10.1126/science.286.5439.509),
-  *Science* 286 (1999), 509–512, for the informal preferential-attachment model; the precise
-  formulation above is not stated there. -/
+  *Science* 286 (1999), 509–512, for the idea of preferential attachment; the precise
+  construction above, with loops and sequential attachment, is defined here. -/
 noncomputable def barabasiAlbert (m : ℕ) (hm : 1 ≤ m) :
     { P : (t : ℕ) → PMF (PASnapshot m (t + 1)) //
       P 0 = PMF.pure (fun _ => 0, fun _ => 0) ∧
@@ -390,9 +387,8 @@ $(d+h)/(2(E+j)+1)$. For the arriving vertex the numerator is $j+h+1$: all $j$ so
 the $h$ target ends of loops, and the current outward end count.
 
 Source: B. Bollobás, O. Riordan, J. Spencer and G. Tusnády, *The degree sequence of a scale-free
-random graph process*, [§2, Eq. (1) and the following paragraph, p. 3](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10),
-for sequential attachment and which edge ends are counted. The prefix formulas for arbitrary
-endpoint arrays are derived here. -/
+random graph process*, §2, Eq. (1) and the following paragraph, p. 3. The prefix formulas for
+arbitrary endpoint arrays are proved here. -/
 theorem paNextTarget_weights {m t j : ℕ} (s : PASnapshot m (t + 1)) (a : Fin j → Fin (t + 2)) :
     let h := fun v ↦ (univ.filter (fun e ↦ a e = v)).card
     let W : ENNReal := ((2 * (m * (t + 1) + j) + 1 : ℕ) : ENNReal)
@@ -408,8 +404,8 @@ At $j=m$ this is a full birth block, not $m$ independent draws from the original
 For $j>m$ the law continues drawing from that same vertex rather than starting another block.
 
 Source: B. Bollobás, O. Riordan, J. Spencer and G. Tusnády, *The degree sequence of a scale-free
-random graph process*, [§2, p. 3, paragraph after Eq. (1)](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10),
-for drawing one endpoint at a time. The finite array construction also covers empty histories. -/
+random graph process*, §2, p. 3, paragraph after Eq. (1). This law, including empty histories,
+is defined here. -/
 noncomputable def paTargetHistory {m t : ℕ} (s : PASnapshot m (t + 1)) (j : ℕ) :
     PMF (Fin j → Fin (t + 2)) := historyLaw (fun _ a ↦ paNextTarget s a) j
 
@@ -443,9 +439,8 @@ is $d\prod_{i=0}^{j-1}(1+1/(2(E+i)+1))$. Degrees count both ends of a loop. Taki
 gives the conditional expectation after the next arrival.
 
 Source: B. Bollobás, O. Riordan, J. Spencer and G. Tusnády, *The degree sequence of a scale-free
-random graph process*, [§2, p. 3, Eq. (1) and the sequential rule](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10),
-for the local probabilities. The exact conditional expectation product is not stated there
-and is proved here. -/
+random graph process*, §2, p. 3, Eq. (1). The exact conditional expectation product is proved
+here. -/
 theorem paTargetHistory_mean_old_degree {m t : ℕ} (s : PASnapshot m (t + 1))
     (v : Fin (t + 1)) (j : ℕ) :
     (∑ a : Fin j → Fin (t + 2), (paTargetHistory s j a).toReal *
@@ -481,8 +476,8 @@ graph mass is the earlier graph mass times the mass of its ordered target sequen
 This identity also applies when the earlier graph has probability zero.
 
 Source: B. Bollobás, O. Riordan, J. Spencer and G. Tusnády, *The degree sequence of a scale-free
-random graph process*, [§2, p. 3 following Eq. (1)](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10),
-for the sequential attachment rule. The two finite mass identities are derived here. -/
+random graph process*, §2, p. 3 following Eq. (1). The two finite mass identities are proved
+here. -/
 theorem paTargetHistory_transition {m t : ℕ} (hm : 1 ≤ m) (s : PASnapshot m (t + 1)) :
     (∀ (j : ℕ) (a : Fin j → Fin (t + 2)) (v : Fin (t + 2)),
       paTargetHistory s (j + 1) (Fin.snoc a v) = paTargetHistory s j a * paNextTarget s a v) ∧
@@ -526,8 +521,8 @@ of $1+1/(2e+1)$ over the edge counts $e=m,m+1,\ldots,m(t+1)-1$. The expectation 
 full graph law; it includes histories with loops and parallel edges. For $t=0$ the product is one.
 
 Source: B. Bollobás, O. Riordan, J. Spencer and G. Tusnády, *The degree sequence of a scale-free
-random graph process*, [§2, p. 3, Eq. (1) and the sequential rule](https://cs.nyu.edu/~spencer/papers/belariordanpapersubm.pdf#page=10),
-for the growth rule. The finite product for the expected seed degree is proved here. -/
+random graph process*, §2, p. 3, Eq. (1). The finite product for the expected seed degree is
+proved here. -/
 theorem barabasiAlbert_mean_seed_degree (m : ℕ) (hm : 1 ≤ m) (t : ℕ) :
     ((barabasiAlbert m hm).val t).expect (fun s ↦ (paDegree s 0 : ℝ)) =
       (2 * (m : ℝ)) * ∏ b ∈ range t, ∏ i ∈ range m,
