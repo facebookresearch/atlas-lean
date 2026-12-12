@@ -12,13 +12,17 @@ $$P(h \mid G, H) = \sum_{x \in \chi(h)} P(x \mid G, H) = \pi_c^{|h|} \sum_{x \in
 
 $$P(h_b \mid G, H) = \pi_c^{|h_b|} \sum_{a \in A_b} |S^a_b|\, R_b(a).$$
 
-**Theorem (complexity).** The values $R_b(\cdot)$ follow from $R_{b-1}(\cdot)$ by a linear recurrence using two shared sums over $A_{b-1}$; the class sizes satisfy $|S^a_b| = J^a_b - J^{a-1}_b$, where $J^a_b$ is the number of reference subpaths matching $h$ between nodes $a$ and $b$, each obtained from $J^a_{b-1}$ by one $O(1)$ extension of a graph positional Burrows–Wheeler search interval. Therefore $P(h \mid G, H)$ is computed in $O(n \cdot m)$ time, with $n$ the number of nodes of $h$ and $m = \max_b |A_b|$. The number of active classes is at most the largest number of reference occurrences of a queried oriented node; in particular, $m \le |H|$ when no cohort member visits any queried oriented node twice.
+**Theorem (complexity).** The values $R_b(\cdot)$ follow from $R_{b-1}(\cdot)$ by a linear recurrence using two shared sums over $A_{b-1}$; the class sizes satisfy $|S^a_b| = J^a_b - J^{a-1}_b$, where $J^a_b$ is the number of reference subpaths matching $h$ between nodes $a$ and $b$, each obtained from $J^a_{b-1}$ by one $O(1)$ extension of a graph positional Burrows–Wheeler search interval. In the source's unit-cost cached-index model with memoized within-node factors, $P(h \mid G, H)$ is computed in $O(n \cdot (m + 1))$ time, and hence in $O(n \cdot m)$ when $m \ge 1$, where $n$ is the number of nodes of $h$ and $m = \max_b |A_b|$. The number of active classes is at most the largest number of reference occurrences of a queried oriented node; in particular, $m \le |H|$ when no cohort member visits any queried oriented node twice.
 
 **Mutation.** With mutations independent of recombination, $P_{\mathrm{tot}}(h \mid G, H) = \sum_{h'} P_m(h \mid h')\, P_r(h' \mid G, H)$, where $P_m$ is supported on paths differing from $h$ by short non-overlapping substitutions, indels and cycles.
 
 ## Expansion
 
 The mosaic formula is the Li–Stephens recombination process applied to every base: each inter-base step either switches to one of $|H| - 1$ other haplotypes or not. Summing over mosaics consistent with a node path factors out $\pi_c^{|h|}$, leaving a generating function in $\rho$ over recombination counts. Mosaics whose final segment lies in different but path-identical reference subintervals have identical histories up to relabelling of the source haplotype, which is the bijection; it collapses the state space from individual haplotypes to left-maximal match classes, typically far fewer than $|H|$, so runtime is empirically sublinear in cohort size. The recurrence weights $f_s(w, \ell) = (1 + (w-1)\rho)^{\ell - 1}$ and $f_t(\ell) = (1 - \rho)^{\ell - 1}$ account for the $\ell$ base pairs of node $b$ during which recombination among the $w$ matching subintervals can occur. Recombination rate and effective cohort size may vary along the graph without changing the complexity.
+
+## Remarks
+
+The article states in Section 2.3 that $m \le |H|$, but its path model permits one cohort member to revisit an oriented node. For example, with the single reference path $v_0,v_1,v_0,v_2,v_1,v_0$ and query $v_2,v_1,v_0$, the last row has three active starts although $|H|=1$. The unconditional occurrence bound and the sufficient single-visit condition above are derived in the formalization. The interpretation of $n$ as a number of graph nodes is explicit in Supplementary Appendix A, p. 1.
 
 ## Sources
 
