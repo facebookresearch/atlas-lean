@@ -11,7 +11,8 @@ given a BAFA $B$, whether there are an input $w$ and a certificate $c$ such that
 The input alphabet is part of the instance; the reduction uses inputs over $\{0, 1, \kappa\}$
 with a separator $\kappa$.
 
-The reduction is from the acceptance problem for Turing machines. From a machine $M$ and an
+The reduction is from the halting problem for single-tape Turing machines, a halting
+configuration playing the part of the accepting last configuration. From a machine $M$ and an
 input $x$, let $C_0, \dots, C_n \in \{0,1\}^*$ be the configurations of the computation of
 $M$ on $x$, with $C_0$ initial and $C_n$ accepting, which exist exactly when $M$ accepts $x$.
 The automaton $B$ accepts only the input $\kappa\kappa C_0 \kappa\kappa C_1 \kappa\kappa
@@ -37,7 +38,10 @@ The comparison of input and certificate in the first branch is the technique of 
 
 ## Proof depends on
 
-- [Acceptance is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md)
+- [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+
+## Informally uses
+
 - [Blind alternating automata recognize the copy language](blind-alternating-automata-recognize-the-copy-language.md)
 
 ## Sources

@@ -18,6 +18,13 @@ comparing $w_2$ with $c$; inputs not of that shape are rejected deterministicall
 w_2$ the certificate $c = w_1$ makes both branches accept, and for $w_1 \ne w_2$ no certificate
 does.
 
+The source gives the two-branch construction above. It also derives the result from a
+realtime finite-state probabilistic verifier for the copy language with a linear certificate,
+which accepts every member with probability one and every non-member with probability at most
+two thirds — Say and Yakaryılmaz, "Finite state verifiers with constant randomness",
+*Logical Methods in Computer Science* 10(3), 2014, the source's reference [30] — together with
+its Lemma 3.3, which turns such a verifier into a blind alternating machine.
+
 ## Depends on
 
 - [Blind alternating finite automata](blind-alternating-finite-automata.md)
@@ -26,12 +33,9 @@ does.
 
 ## Proof depends on
 
-The source gives the explicit two-branch construction above, and also derives the result from
-its Lemma 3.3, which turns a time-bounded probabilistic verifier with a linear certificate,
-accepting every member with probability one and every non-member with probability less than
-one, into a blind alternating machine for the same language.
+None.
 
 ## Sources
 
-- H. Gökalp Demirci, Mika Hirvensalo, Klaus Reinhardt, A. C. Cem Say and Abuzer Yakaryılmaz, "Alternating, private alternating, and quantum alternating realtime automata", *Logical Methods in Computer Science* 15(3), 2019, paper 22, doi:[10.23638/LMCS-15(3:22)2019](https://doi.org/10.23638/LMCS-15(3:22)2019); numbering of arXiv:1407.0334v5 ([arXiv](https://arxiv.org/abs/1407.0334v5)): Corollary 3.4 with its proof, and Lemma 3.3 for the derivation from probabilistic
-  verifiers.
+- H. Gökalp Demirci, Mika Hirvensalo, Klaus Reinhardt, A. C. Cem Say and Abuzer Yakaryılmaz, "Alternating, private alternating, and quantum alternating realtime automata", *Logical Methods in Computer Science* 15(3), 2019, paper 22, doi:[10.23638/LMCS-15(3:22)2019](https://doi.org/10.23638/LMCS-15(3:22)2019); numbering of arXiv:1407.0334v5 ([arXiv](https://arxiv.org/abs/1407.0334v5)): Corollary 3.4 with its proof, and Lemma 3.3 with the source's reference [30] for the
+  derivation from probabilistic verifiers.

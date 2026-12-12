@@ -27,6 +27,7 @@ Undecidability of emptiness for realtime automata that combine existential and u
 - [BAFAs are the blind private alternating automata](blind-alternating-private-iff.md)
 - [Blind alternating automata recognize the copy language](blind-alternating-automata-recognize-the-copy-language.md)
 - [Emptiness of blind alternating finite automata is undecidable](emptiness-of-blind-alternating-automata-is-undecidable.md)
+- [Emptiness of realtime private alternating automata is undecidable](emptiness-of-private-alternating-automata-is-undecidable.md)
 - [Realtime QFA](realtime-qfa.md)
 - [Realtime QFASemantics](realtime-qfasemantics.md)
 - [Quantum finite automata](quantum-finite-automata.md)
