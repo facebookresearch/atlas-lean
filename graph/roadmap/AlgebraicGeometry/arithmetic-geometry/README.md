@@ -8,3 +8,4 @@ Rational points, zero-cycles and point counts of varieties over number fields an
 - [Neron models under base change](neron-models-under-base-change/README.md)
 - [The scheme theoretic closure of finitely many rational points](is-finite-and-flat-image-of-sections.md)
 - [The Weil conjectures](weil-conjectures.md)
+- [Arakelov surfaces, Faltings theory, and the Bogomolov conjecture](arakelov-surfaces-and-bogomolov/README.md)
