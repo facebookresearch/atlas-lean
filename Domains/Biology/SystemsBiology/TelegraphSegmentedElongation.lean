@@ -761,13 +761,13 @@ private theorem weight_symm (L i j : ℕ) : P.weight L i j = P.weight L j i := b
     | succ j ih =>
       conv_lhs => rw [weight]
       conv_rhs => rw [weight]
-      rw [ih, add_comm]
+      rw [ih, add_comm (P.loss L 0) (P.loss L (j + 1))]
   | succ i ih =>
     induction j with
     | zero =>
       conv_lhs => rw [weight]
       conv_rhs => rw [weight]
-      rw [ih, add_comm]
+      rw [ih, add_comm (P.loss L (i + 1)) (P.loss L 0)]
     | succ j jh =>
       conv_lhs => rw [weight]
       conv_rhs => rw [weight]
