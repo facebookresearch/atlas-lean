@@ -247,72 +247,47 @@ lemma Q9div_pos {m : ℕ} (hm1 : 1 ≤ m) (hd : m ∣ Q9) : 1 ≤ Q9 / m := by
 numbers $m$ and $n$, let $N_{10}(m, n) = 10 n \lfloor Q_9 / m \rfloor$. If $n \ge 1$, $m \ge 1$
 and $m$ divides $Q_9$, then $N_{10}(m, n) \ge 1$. -/
 lemma N10_pos {m n : ℕ} (hn : 1 ≤ n) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
-    1 ≤ N10m m n := by
-  have hqm := Q9div_pos hm1 hd
-  unfold N10m
-  have h10 : (1:ℕ) ≤ 10 := by norm_num
-  calc (1:ℕ) = 1*1*1 := by norm_num
-    _ ≤ 10*n*(Q9/m) := Nat.mul_le_mul (Nat.mul_le_mul h10 hn) hqm
+    1 ≤ N10m m n :=
+  Nat.mul_pos (Nat.mul_pos (by norm_num) hn) (Q9div_pos hm1 hd)
 
 /-- **Positivity of the scaled argument N₉.** For natural numbers $m$ and $n$ with $n \ge 1$,
 $m \ge 1$ and $m$ dividing $Q_9 = 210$, the scaled factorial argument
 $N_9(m, n) = 9n \lfloor Q_9 / m \rfloor$ satisfies $N_9(m, n) \ge 1$. -/
 lemma N9_pos {m n : ℕ} (hn : 1 ≤ n) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
-    1 ≤ N9m m n := by
-  have hqm := Q9div_pos hm1 hd
-  unfold N9m
-  have h9 : (1:ℕ) ≤ 9 := by norm_num
-  calc (1:ℕ) = 1*1*1 := by norm_num
-    _ ≤ 9*n*(Q9/m) := Nat.mul_le_mul (Nat.mul_le_mul h9 hn) hqm
+    1 ≤ N9m m n :=
+  Nat.mul_pos (Nat.mul_pos (by norm_num) hn) (Q9div_pos hm1 hd)
 
 /-- **Positivity of the scaled factorial argument $N_1$.** Let $Q_9 = 210$ and, for natural
 numbers $m$ and $n$, let $N_1(m, n) = n \lfloor Q_9 / m \rfloor$. If $n \ge 1$, $m \ge 1$ and $m$
 divides $Q_9$, then $N_1(m, n) \ge 1$. -/
 lemma N1_pos {m n : ℕ} (hn : 1 ≤ n) (hm1 : 1 ≤ m) (hd : m ∣ Q9) :
-    1 ≤ N1m m n := by
-  have hqm := Q9div_pos hm1 hd
-  unfold N1m
-  calc (1:ℕ) = 1*1 := by norm_num
-    _ ≤ n*(Q9/m) := Nat.mul_le_mul hn hqm
+    1 ≤ N1m m n :=
+  Nat.mul_pos hn (Q9div_pos hm1 hd)
+
+/-- For natural numbers $c \le 10$, $m$ and $n$, with $Q_9 = 210$ and $\lfloor Q_9 / 0 \rfloor$
+taken to be $0$, we have $c n \lfloor Q_9 / m \rfloor \le 10 Q_9 n$. -/
+private lemma scaled_le {c m n : ℕ} (hc : c ≤ 10) : c * n * (Q9 / m) ≤ 10 * Q9 * n :=
+  calc c * n * (Q9 / m) ≤ 10 * n * Q9 := by gcongr; exact Nat.div_le_self _ _
+    _ = 10 * Q9 * n := by ring
 
 /-- **Upper bound for the scaled factorial argument $N_{10}$.** Let $Q_9 = 210$ and, for natural
 numbers $m$ and $n$, let $N_{10}(m, n) = 10 n \lfloor Q_9 / m \rfloor$, where
 $\lfloor Q_9 / 0 \rfloor$ is taken to be $0$. Then $N_{10}(m, n) \le 10 Q_9 n$ for all natural
 numbers $m$ and $n$. -/
-lemma N10_le {m n : ℕ} : N10m m n ≤ 10 * Q9 * n := by
-  unfold N10m
-  have hqm : Q9 / m ≤ Q9 := Nat.div_le_self _ _
-  calc 10*n*(Q9/m) ≤ 10*n*Q9 := by gcongr
-    _ = 10*Q9*n := by ring
+lemma N10_le {m n : ℕ} : N10m m n ≤ 10 * Q9 * n :=
+  scaled_le le_rfl
 
 /-- **Upper bound for the scaled factorial argument $N_9$.** Let $Q_9 = 210$ and, for natural
 numbers $m$ and $n$, let $N_9(m, n) = 9 n \lfloor Q_9 / m \rfloor$, where $\lfloor Q_9 / 0 \rfloor$
 is taken to be $0$. Then $N_9(m, n) \le 10 Q_9 n$ for all natural numbers $m$ and $n$. -/
-lemma N9_le {m n : ℕ} : N9m m n ≤ 10 * Q9 * n := by
-  unfold N9m
-  have hqm : Q9 / m ≤ Q9 := Nat.div_le_self _ _
-  have h1 : 9*n*(Q9/m) ≤ 9*n*Q9 := by gcongr
-  have h2 : 9*n*Q9 ≤ 10*Q9*n := by
-    have h9 : (9:ℕ) ≤ 10 := by norm_num
-    have e2 : 9*(n*Q9) ≤ 10*(n*Q9) := Nat.mul_le_mul h9 (le_refl _)
-    have r1 : 9*n*Q9 = 9*(n*Q9) := by ring
-    have r4 : (10:ℕ)*Q9*n = 10*(n*Q9) := by ring
-    rw [r1, r4]
-    exact e2
-  exact le_trans h1 h2
+lemma N9_le {m n : ℕ} : N9m m n ≤ 10 * Q9 * n :=
+  scaled_le (by norm_num)
 
 /-- **Upper bound for the scaled factorial argument $N_1$.** Let $Q_9 = 210$ and, for natural
 numbers $m$ and $n$, let $N_1(m, n) = n \lfloor Q_9 / m \rfloor$, where $\lfloor Q_9 / 0 \rfloor$
 is taken to be $0$. Then $N_1(m, n) \le 10 Q_9 n$ for all natural numbers $m$ and $n$. -/
 lemma N1_le {m n : ℕ} : N1m m n ≤ 10 * Q9 * n := by
-  unfold N1m
-  have hqm : Q9 / m ≤ Q9 := Nat.div_le_self _ _
-  have h1 : n*(Q9/m) ≤ n*Q9 := by gcongr
-  have h2 : n*Q9 ≤ 10*Q9*n := by
-    calc n*Q9 = (n*Q9)*1 := by ring
-      _ ≤ (n*Q9)*10 := Nat.mul_le_mul (le_refl _) (by norm_num)
-      _ = 10*Q9*n := by ring
-  exact le_trans h1 h2
+  simpa [N1m] using scaled_le (c := 1) (m := m) (n := n) (by norm_num)
 
 -- N10 = N9 + N1 (needs m ∣ Q for the division to distribute).
 /-- **N₁₀ splits as N₉ + N₁.** For natural numbers $m$ and $n$ with $m \ge 1$ and $m$
@@ -586,6 +561,13 @@ lemma Z9_combined (n : ℕ) (hn : 1 ≤ n) :
   push_cast
   ring_nf
 
+/-- For natural numbers $N \ge 1$ and $n$ with $N \le 10 Q_9 n$, where $Q_9 = 210$, we have
+$\log N \le \log(2100 n)$. -/
+private lemma log_le_log_2100_mul {N n : ℕ} (hN : 1 ≤ N) (hle : N ≤ 10 * Q9 * n) :
+    Real.log (N:ℝ) ≤ Real.log ((2100*n:ℕ):ℝ) := by
+  rw [Q9_eq] at hle
+  exact Real.log_le_log (by exact_mod_cast hN) (by exact_mod_cast hle)
+
 /-- **Lower bound for $\log F_9(n)$.** Let $w_9$ be the table of divisors $d$ of $Q_9 = 210$
 paired with their Möbius values $\varepsilon$, and for a natural number $n$ let
 $$\log F_9(n) = \sum_{(d, \varepsilon) \in w_9}
@@ -638,45 +620,12 @@ lemma logF9_lower (n : ℕ) (hn : 1 ≤ n) :
           + Real.log ((N9m q.1 n:ℕ):ℝ) + Real.log ((N1m q.1 n:ℕ):ℝ)
           ≤ 1 + 3 * Real.log ((2100*n:ℕ):ℝ) := by
       intro q hq
-      have hA : Real.log ((N10m q.1 n:ℕ):ℝ) ≤ Real.log ((2100*n:ℕ):ℝ) := by
-        have hA1 : 1 ≤ N10m q.1 n := by
-          have hqmem : q ∈ w9 := List.mem_toFinset.mp hq
-          exact N10_pos hn (w9_pos q hqmem) (w9_dvd q hqmem)
-        have hA0 : (0:ℝ) < ((N10m q.1 n:ℕ):ℝ) := by
-          exact_mod_cast (lt_of_lt_of_le zero_lt_one hA1)
-        apply Real.log_le_log hA0
-        have hle : N10m q.1 n ≤ 2100*n := by
-          have h := N10_le (m := q.1) (n := n)
-          rw [Q9_eq] at h
-          have he : (10:ℕ)*210*n = 2100*n := by ring
-          rw [he] at h; exact h
-        exact_mod_cast hle
-      have hB : Real.log ((N9m q.1 n:ℕ):ℝ) ≤ Real.log ((2100*n:ℕ):ℝ) := by
-        have hB1 : 1 ≤ N9m q.1 n := by
-          have hqmem : q ∈ w9 := List.mem_toFinset.mp hq
-          exact N9_pos hn (w9_pos q hqmem) (w9_dvd q hqmem)
-        have hB0 : (0:ℝ) < ((N9m q.1 n:ℕ):ℝ) := by
-          exact_mod_cast (lt_of_lt_of_le zero_lt_one hB1)
-        apply Real.log_le_log hB0
-        have hle : N9m q.1 n ≤ 2100*n := by
-          have h := N9_le (m := q.1) (n := n)
-          rw [Q9_eq] at h
-          have he : (10:ℕ)*210*n = 2100*n := by ring
-          rw [he] at h; exact h
-        exact_mod_cast hle
-      have hC : Real.log ((N1m q.1 n:ℕ):ℝ) ≤ Real.log ((2100*n:ℕ):ℝ) := by
-        have hC1 : 1 ≤ N1m q.1 n := by
-          have hqmem : q ∈ w9 := List.mem_toFinset.mp hq
-          exact N1_pos hn (w9_pos q hqmem) (w9_dvd q hqmem)
-        have hC0 : (0:ℝ) < ((N1m q.1 n:ℕ):ℝ) := by
-          exact_mod_cast (lt_of_lt_of_le zero_lt_one hC1)
-        apply Real.log_le_log hC0
-        have hle : N1m q.1 n ≤ 2100*n := by
-          have h := N1_le (m := q.1) (n := n)
-          rw [Q9_eq] at h
-          have he : (10:ℕ)*210*n = 2100*n := by ring
-          rw [he] at h; exact h
-        exact_mod_cast hle
+      have hqmem : q ∈ w9 := List.mem_toFinset.mp hq
+      have hm1 : 1 ≤ q.1 := w9_pos q hqmem
+      have hd : q.1 ∣ Q9 := w9_dvd q hqmem
+      have hA := log_le_log_2100_mul (N10_pos hn hm1 hd) N10_le
+      have hB := log_le_log_2100_mul (N9_pos hn hm1 hd) N9_le
+      have hC := log_le_log_2100_mul (N1_pos hn hm1 hd) N1_le
       linarith [hA, hB, hC]
     calc w9.toFinset.sum (fun q : ℕ×ℤ => (1:ℝ) + Real.log ((N10m q.1 n:ℕ):ℝ)
           + Real.log ((N9m q.1 n:ℕ):ℝ) + Real.log ((N1m q.1 n:ℕ):ℝ))

@@ -88,12 +88,14 @@ private theorem pell_binom_closed (P : ℕ → ℤ) (h0 : P 0 = 0) (h1 : P 1 = 1
   · congr 1
     ring
 
-/-- Roots-of-unity filter for the Kronecker symbol `(k/8)`. -/
-private theorem kron_filter (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
-    (hw : w = (1 + Complex.I) / s) (k : ℕ) :
-    2 * s * (if k % 2 = 0 then (0 : ℂ)
-      else if k % 8 = 1 ∨ k % 8 = 7 then (1 : ℂ) else (-1 : ℂ)) =
-    w ^ k + (w ^ k)⁻¹ - w ^ (3 * k) - (w ^ (3 * k))⁻¹ := by
+/-- For `s` with `s ^ 2 = 2` and `s ≠ 0`, the eighth root of unity `w = (1 + i) / s` is nonzero
+and satisfies `w ^ 2 = i`, `w ^ 4 = -1`, `w ^ 6 = -i`, `s * w = 1 + i`, `s * w⁻¹ = 1 - i`,
+`s * w ^ 3 = i - 1` and `s * (w ^ 3)⁻¹ = -1 - i`. -/
+private theorem eighth_root_facts (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
+    (hw : w = (1 + Complex.I) / s) :
+    w ≠ 0 ∧ w ^ 2 = Complex.I ∧ w ^ 4 = -1 ∧ w ^ 6 = -Complex.I ∧
+      s * w = 1 + Complex.I ∧ s * w⁻¹ = 1 - Complex.I ∧
+      s * w ^ 3 = Complex.I - 1 ∧ s * (w ^ 3)⁻¹ = -1 - Complex.I := by
   have h1I : (1 : ℂ) + Complex.I ≠ 0 := by
     intro h
     have him : ((1 : ℂ) + Complex.I).im = ((0 : ℂ)).im := congrArg Complex.im h
@@ -102,53 +104,58 @@ private theorem kron_filter (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
   have hw0 : w ≠ 0 := by
     rw [hw]
     exact div_ne_zero h1I hs0
-  have hI2 : (1 + Complex.I) ^ 2 = 2 * Complex.I := by
-    linear_combination Complex.I_mul_I
-  have hIsq : Complex.I ^ 2 = -1 := by
-    linear_combination Complex.I_mul_I
   have hsw : s * w = 1 + Complex.I := by
     rw [hw, mul_comm s _, div_mul_cancel₀ _ hs0]
   have hw2 : w ^ 2 = Complex.I := by
+    have hI2 : (1 + Complex.I) ^ 2 = 2 * Complex.I := by
+      linear_combination Complex.I_mul_I
     rw [hw, div_pow, hI2, hs2]
     exact mul_div_cancel_left₀ _ two_ne_zero
   have hw4 : w ^ 4 = -1 := by
     calc w ^ 4 = (w ^ 2) ^ 2 := by ring
-      _ = -1 := by rw [hw2, hIsq]
+      _ = -1 := by rw [hw2, Complex.I_sq]
+  have hw6 : w ^ 6 = -Complex.I := by
+    calc w ^ 6 = w ^ 4 * w ^ 2 := by ring
+      _ = -Complex.I := by rw [hw4, hw2]; ring
+  have hswinv : s * w⁻¹ = 1 - Complex.I := by
+    have hwinv : w⁻¹ = s / (1 + Complex.I) := by rw [hw, inv_div]
+    rw [hwinv, ← mul_div_assoc, ← pow_two, hs2, div_eq_iff h1I]
+    linear_combination Complex.I_mul_I
+  have hsw3 : s * w ^ 3 = Complex.I - 1 := by
+    have e : s * w ^ 3 = (s * w) * w ^ 2 := by ring
+    rw [e, hsw, hw2]
+    linear_combination Complex.I_mul_I
+  have hswinv3 : s * (w ^ 3)⁻¹ = -1 - Complex.I := by
+    have e : s * (w ^ 3)⁻¹ = (s * w⁻¹) * (w⁻¹) ^ 2 := by
+      rw [← inv_pow]
+      ring
+    rw [e, hswinv, inv_pow, hw2, Complex.inv_I]
+    linear_combination Complex.I_mul_I
+  exact ⟨hw0, hw2, hw4, hw6, hsw, hswinv, hsw3, hswinv3⟩
+
+/-- Roots-of-unity filter for the Kronecker symbol `(k/8)`. -/
+private theorem kron_filter (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
+    (hw : w = (1 + Complex.I) / s) (k : ℕ) :
+    2 * s * (if k % 2 = 0 then (0 : ℂ)
+      else if k % 8 = 1 ∨ k % 8 = 7 then (1 : ℂ) else (-1 : ℂ)) =
+    w ^ k + (w ^ k)⁻¹ - w ^ (3 * k) - (w ^ (3 * k))⁻¹ := by
+  obtain ⟨-, hw2, hw4, hw6, hsw, hswinv, hsw3, hswinv3⟩ :=
+    eighth_root_facts s w hs2 hs0 hw
   have hw8 : w ^ 8 = 1 := by
     calc w ^ 8 = (w ^ 4) ^ 2 := by ring
       _ = 1 := by rw [hw4]; norm_num
   have hw5 : w ^ 5 = -w := by
     calc w ^ 5 = w ^ 4 * w := by ring
       _ = -w := by rw [hw4]; ring
-  have hw6 : w ^ 6 = -Complex.I := by
-    calc w ^ 6 = w ^ 4 * w ^ 2 := by ring
-      _ = -Complex.I := by rw [hw4, hw2]; ring
   have hw7 : w ^ 7 = -(w ^ 3) := by
     calc w ^ 7 = w ^ 4 * w ^ 3 := by ring
       _ = -(w ^ 3) := by rw [hw4]; ring
-  have hswinv : s * w⁻¹ = 1 - Complex.I := by
-    have hwinv : w⁻¹ = s / (1 + Complex.I) := by rw [hw, inv_div]
-    rw [hwinv, ← mul_div_assoc, ← pow_two, hs2, div_eq_iff h1I]
-    linear_combination Complex.I_mul_I
   have hws : w + w⁻¹ = s := by
     have h : s * (w + w⁻¹) = s * s := by
       rw [mul_add, hsw, hswinv]
       linear_combination -hs2
     exact mul_left_cancel₀ hs0 h
   have hws3 : w ^ 3 + (w ^ 3)⁻¹ = -s := by
-    have hsw3 : s * w ^ 3 = Complex.I - 1 := by
-      have e : s * w ^ 3 = (s * w) * w ^ 2 := by ring
-      rw [e, hsw, hw2]
-      linear_combination Complex.I_mul_I
-    have hswinv3 : s * (w ^ 3)⁻¹ = -1 - Complex.I := by
-      have e : s * (w ^ 3)⁻¹ = (s * w⁻¹) * (w⁻¹) ^ 2 := by
-        rw [← inv_pow]
-        ring
-      rw [e, hswinv]
-      have hwinv2 : (w⁻¹) ^ 2 = -Complex.I := by
-        rw [inv_pow, hw2, Complex.inv_I]
-      rw [hwinv2]
-      linear_combination Complex.I_mul_I
     have h : s * (w ^ 3 + (w ^ 3)⁻¹) = s * (-s) := by
       rw [mul_add, hsw3, hswinv3]
       linear_combination hs2
@@ -200,48 +207,26 @@ private theorem kron_symm (w : ℂ) (hw0 : w ≠ 0) (n : ℕ) :
     ∑ m ∈ Finset.range (2 * n + 1),
       (w ^ n * (w ^ m)⁻¹ + (w ^ n)⁻¹ * w ^ m - (w ^ 3) ^ n * ((w ^ 3) ^ m)⁻¹ -
         ((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ m) * ((2 * n).choose m : ℂ) := by
-  have hpsd : ∀ a b : ℕ, b ≤ a → w ^ (a - b) = w ^ a * (w ^ b)⁻¹ := by
-    intro a b hab
-    have h1 : w ^ (a - b) * w ^ b = w ^ a := by
-      rw [← pow_add, Nat.sub_add_cancel hab]
-    have h2 : w ^ b ≠ 0 := pow_ne_zero b hw0
-    rw [← div_eq_mul_inv, eq_div_iff h2]
-    exact h1
   have hC : ∀ j : ℕ, j ≤ n →
       (2 * n).choose (n + (n - j)) = (2 * n).choose j := by
     intro j hjn
     have e1 : n + (n - j) = 2 * n - j := by omega
     rw [e1]
     exact Nat.choose_symm (by omega)
-  have hFlower : ∀ j : ℕ, j ≤ n →
-      w ^ (n - j) + (w ^ (n - j))⁻¹ - w ^ (3 * (n - j)) -
-        (w ^ (3 * (n - j)))⁻¹ =
-      w ^ n * (w ^ j)⁻¹ + (w ^ n)⁻¹ * w ^ j - (w ^ 3) ^ n * ((w ^ 3) ^ j)⁻¹ -
-        ((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ j := by
-    intro j hjn
-    have e1 := hpsd n j hjn
-    have e3 : w ^ (3 * (n - j)) = (w ^ 3) ^ n * ((w ^ 3) ^ j)⁻¹ := by
-      have e : 3 * (n - j) = 3 * n - 3 * j := by omega
+  have hSummandSub : ∀ a b : ℕ, b ≤ a →
+      w ^ (a - b) + (w ^ (a - b))⁻¹ - w ^ (3 * (a - b)) -
+        (w ^ (3 * (a - b)))⁻¹ =
+      w ^ a * (w ^ b)⁻¹ + (w ^ a)⁻¹ * w ^ b - (w ^ 3) ^ a * ((w ^ 3) ^ b)⁻¹ -
+        ((w ^ 3) ^ a)⁻¹ * (w ^ 3) ^ b := by
+    intro a b hab
+    have e1 := pow_sub₀ w hw0 hab
+    have e3 : w ^ (3 * (a - b)) = (w ^ 3) ^ a * ((w ^ 3) ^ b)⁻¹ := by
+      have e : 3 * (a - b) = 3 * a - 3 * b := by omega
       rw [e]
-      have e2 := hpsd (3 * n) (3 * j) (by omega)
+      have e2 := pow_sub₀ w hw0 (show 3 * b ≤ 3 * a by omega)
       rw [e2, pow_mul, pow_mul]
     rw [e1, e3, mul_inv_rev, mul_inv_rev, inv_inv, inv_inv,
-      mul_comm (w ^ j) _, mul_comm ((w ^ 3) ^ j) _]
-  have hFupper : ∀ m : ℕ, n ≤ m → m ≤ 2 * n →
-      w ^ (m - n) + (w ^ (m - n))⁻¹ - w ^ (3 * (m - n)) -
-        (w ^ (3 * (m - n)))⁻¹ =
-      w ^ n * (w ^ m)⁻¹ + (w ^ n)⁻¹ * w ^ m - (w ^ 3) ^ n * ((w ^ 3) ^ m)⁻¹ -
-        ((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ m := by
-    intro m hnm hmn
-    have u1 := hpsd m n hnm
-    have u3 : w ^ (3 * (m - n)) = (w ^ 3) ^ m * ((w ^ 3) ^ n)⁻¹ := by
-      have e : 3 * (m - n) = 3 * m - 3 * n := by omega
-      rw [e]
-      have e2 := hpsd (3 * m) (3 * n) (by omega)
-      rw [e2, pow_mul, pow_mul]
-    rw [u1, u3, mul_inv_rev, mul_inv_rev, inv_inv, inv_inv,
-      mul_comm (w ^ m) _, mul_comm ((w ^ 3) ^ m) _]
-    abel
+      mul_comm (w ^ b) _, mul_comm ((w ^ 3) ^ b) _]
   have hrefl : (∑ k ∈ Finset.range (n + 1),
         (w ^ k + (w ^ k)⁻¹ - w ^ (3 * k) - (w ^ (3 * k))⁻¹) *
         ((2 * n).choose (n + k) : ℂ)) =
@@ -265,7 +250,7 @@ private theorem kron_symm (w : ℂ) (hw0 : w ≠ 0) (n : ℕ) :
       have hlt := Finset.mem_range.mp hj
       omega
     have e : n + 1 - 1 - j = n - j := by omega
-    rw [e, hC j hjn, hFlower j hjn]
+    rw [e, hC j hjn, hSummandSub n j hjn]
   have hVico : (∑ k ∈ Finset.range (n + 1),
         (w ^ k + (w ^ k)⁻¹ - w ^ (3 * k) - (w ^ (3 * k))⁻¹) *
         ((2 * n).choose (n + k) : ℂ)) =
@@ -355,8 +340,8 @@ private theorem kron_symm (w : ℂ) (hw0 : w ≠ 0) (n : ℕ) :
     intro m hm
     have hmem := Finset.mem_Ico.mp hm
     have hnm : n ≤ m := by omega
-    have hmn : m ≤ 2 * n := by omega
-    rw [hFupper m hnm hmn]
+    rw [hSummandSub m n hnm]
+    ring
   have hF0 : (w ^ 0 + (w ^ 0)⁻¹ - w ^ (3 * 0) - (w ^ (3 * 0))⁻¹) *
       ((2 * n).choose n : ℂ) = 0 := by
     rw [mul_zero, pow_zero, inv_one]
@@ -378,6 +363,17 @@ private theorem kron_symm (w : ℂ) (hw0 : w ≠ 0) (n : ℕ) :
           ((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ m) * ((2 * n).choose m : ℂ) := hrefl
   linear_combination e1 + e2 + hUpper - hFsplit + hF0
 
+/-- If `u ≠ 0` and `(1 + u) ^ 2 = c * u`, then
+`∑_{m=0}^{2n} (u ^ n)⁻¹ * u ^ m * C(2n, m) = c ^ n`. -/
+private theorem binom_sum_inv_mul (u c : ℂ) (hu : u ≠ 0) (hsq : (1 + u) ^ 2 = c * u) (n : ℕ) :
+    ∑ m ∈ Finset.range (2 * n + 1), ((u ^ n)⁻¹ * u ^ m) * ((2 * n).choose m : ℂ) = c ^ n := by
+  have e : ∀ m : ℕ, ((u ^ n)⁻¹ * u ^ m) * ((2 * n).choose m : ℂ) =
+      (u ^ n)⁻¹ * (((2 * n).choose m : ℂ) * u ^ m) := fun m => by ring
+  simp only [e]
+  rw [← Finset.mul_sum, binom_sum_pow, pow_mul, hsq, mul_pow,
+    ← mul_assoc, mul_comm ((u ^ n)⁻¹) _, mul_assoc,
+    inv_mul_cancel₀ (pow_ne_zero n hu), mul_one]
+
 /-- Evaluation of the full symmetric sum by the binomial theorem. -/
 private theorem kron_geom (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
     (hw : w = (1 + Complex.I) / s) (n : ℕ) :
@@ -385,29 +381,8 @@ private theorem kron_geom (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
       (w ^ n * (w ^ m)⁻¹ + (w ^ n)⁻¹ * w ^ m - (w ^ 3) ^ n * ((w ^ 3) ^ m)⁻¹ -
         ((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ m) * ((2 * n).choose m : ℂ)) =
     2 * ((2 + s) ^ n - (2 - s) ^ n) := by
-  have h1I : (1 : ℂ) + Complex.I ≠ 0 := by
-    intro h
-    have him : ((1 : ℂ) + Complex.I).im = ((0 : ℂ)).im := congrArg Complex.im h
-    rw [Complex.add_im, Complex.one_im, Complex.I_im, Complex.zero_im] at him
-    norm_num at him
-  have hw0 : w ≠ 0 := by
-    rw [hw]
-    exact div_ne_zero h1I hs0
-  have hsw : s * w = 1 + Complex.I := by
-    rw [hw, mul_comm s _, div_mul_cancel₀ _ hs0]
-  have hw2 : w ^ 2 = Complex.I := by
-    have hI2 : (1 + Complex.I) ^ 2 = 2 * Complex.I := by
-      linear_combination Complex.I_mul_I
-    rw [hw, div_pow, hI2, hs2]
-    exact mul_div_cancel_left₀ _ two_ne_zero
-  have hswinv : s * w⁻¹ = 1 - Complex.I := by
-    have hwinv : w⁻¹ = s / (1 + Complex.I) := by rw [hw, inv_div]
-    have h2 : (2 : ℂ) / (1 + Complex.I) = 1 - Complex.I := by
-      rw [div_eq_iff h1I]
-      linear_combination Complex.I_mul_I
-    calc s * w⁻¹ = s ^ 2 / (1 + Complex.I) := by rw [hwinv, ← mul_div_assoc, ← pow_two]
-      _ = 2 / (1 + Complex.I) := by rw [hs2]
-      _ = 1 - Complex.I := h2
+  obtain ⟨hw0, hw2, -, hw6, hsw, hswinv, hsw3, hswinv3⟩ :=
+    eighth_root_facts s w hs2 hs0 hw
   have hwinv2 : (w⁻¹) ^ 2 = -Complex.I := by
     rw [inv_pow, hw2, Complex.inv_I]
   have hSq1 : (1 + w) ^ 2 = (2 + s) * w := by
@@ -422,32 +397,14 @@ private theorem kron_geom (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
       rw [add_mul, hswinv]
     rw [e, hwinv2, e2]
     ring
-  have hw6 : w ^ 6 = -Complex.I := by
-    have hw4 : w ^ 4 = -1 := by
-      have hIsq : Complex.I ^ 2 = -1 := by
-        linear_combination Complex.I_mul_I
-      calc w ^ 4 = (w ^ 2) ^ 2 := by ring
-        _ = -1 := by rw [hw2, hIsq]
-    calc w ^ 6 = w ^ 4 * w ^ 2 := by ring
-      _ = -Complex.I := by rw [hw4, hw2]; ring
   have hw32 : (w ^ 3) ^ 2 = -Complex.I := by
     rw [← pow_mul]
     exact hw6
-  have hswinv3 : s * (w ^ 3)⁻¹ = -1 - Complex.I := by
-    have e : s * (w ^ 3)⁻¹ = (s * w⁻¹) * (w⁻¹) ^ 2 := by
-      rw [← inv_pow]
-      ring
-    rw [e, hswinv, hwinv2]
-    linear_combination Complex.I_mul_I
   have hu2 : ((w ^ 3)⁻¹) ^ 2 = Complex.I := by
     rw [inv_pow, hw32, inv_neg, Complex.inv_I, neg_neg]
   have hSq3 : (1 + w ^ 3) ^ 2 = (2 - s) * w ^ 3 := by
     have e : (1 + w ^ 3) ^ 2 = 1 + 2 * w ^ 3 + (w ^ 3) ^ 2 := by ring
     have e2 : (2 - s) * w ^ 3 = 2 * w ^ 3 - (Complex.I - 1) := by
-      have hsw3 : s * w ^ 3 = Complex.I - 1 := by
-        have ee : s * w ^ 3 = (s * w) * w ^ 2 := by ring
-        rw [ee, hsw, hw2]
-        linear_combination Complex.I_mul_I
       rw [sub_mul, hsw3]
     rw [e, hw32, e2]
     ring
@@ -459,45 +416,20 @@ private theorem kron_geom (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
     rw [e, hu2, e2]
     ring
   have gS2 : (∑ m ∈ Finset.range (2 * n + 1),
-        ((w ^ n)⁻¹ * w ^ m) * ((2 * n).choose m : ℂ)) = (2 + s) ^ n := by
-    have e : ∀ m : ℕ, ((w ^ n)⁻¹ * w ^ m) * ((2 * n).choose m : ℂ) =
-        (w ^ n)⁻¹ * (((2 * n).choose m : ℂ) * w ^ m) := fun m => by ring
-    simp only [e]
-    rw [← Finset.mul_sum, binom_sum_pow, pow_mul, hSq1, mul_pow,
-      ← mul_assoc, mul_comm ((w ^ n)⁻¹) _, mul_assoc,
-      inv_mul_cancel₀ (pow_ne_zero n hw0), mul_one]
+        ((w ^ n)⁻¹ * w ^ m) * ((2 * n).choose m : ℂ)) = (2 + s) ^ n :=
+    binom_sum_inv_mul w (2 + s) hw0 hSq1 n
   have gS1 : (∑ m ∈ Finset.range (2 * n + 1),
         (w ^ n * (w ^ m)⁻¹) * ((2 * n).choose m : ℂ)) = (2 + s) ^ n := by
-    have e : ∀ m : ℕ, (w ^ n * (w ^ m)⁻¹) * ((2 * n).choose m : ℂ) =
-        w ^ n * (((2 * n).choose m : ℂ) * (w⁻¹) ^ m) := by
-      intro m
-      rw [← inv_pow]
-      ring
-    simp only [e]
-    rw [← Finset.mul_sum, binom_sum_pow, pow_mul, hSq1i, mul_pow,
-      ← mul_assoc, mul_comm (w ^ n) _, mul_assoc, ← mul_pow,
-      mul_inv_cancel₀ hw0, one_pow, mul_one]
+    simpa only [inv_pow, inv_inv] using binom_sum_inv_mul w⁻¹ (2 + s) (inv_ne_zero hw0) hSq1i n
   have gS4 : (∑ m ∈ Finset.range (2 * n + 1),
         (((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ m) * ((2 * n).choose m : ℂ)) =
-      (2 - s) ^ n := by
-    have e : ∀ m : ℕ, (((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ m) * ((2 * n).choose m : ℂ) =
-        ((w ^ 3) ^ n)⁻¹ * (((2 * n).choose m : ℂ) * (w ^ 3) ^ m) := fun m => by ring
-    simp only [e]
-    rw [← Finset.mul_sum, binom_sum_pow, pow_mul, hSq3, mul_pow,
-      ← mul_assoc, mul_comm (((w ^ 3) ^ n)⁻¹) _, mul_assoc,
-      inv_mul_cancel₀ (pow_ne_zero n (pow_ne_zero 3 hw0)), mul_one]
+      (2 - s) ^ n :=
+    binom_sum_inv_mul (w ^ 3) (2 - s) (pow_ne_zero 3 hw0) hSq3 n
   have gS3 : (∑ m ∈ Finset.range (2 * n + 1),
         ((w ^ 3) ^ n * ((w ^ 3) ^ m)⁻¹) * ((2 * n).choose m : ℂ)) =
       (2 - s) ^ n := by
-    have e : ∀ m : ℕ, ((w ^ 3) ^ n * ((w ^ 3) ^ m)⁻¹) * ((2 * n).choose m : ℂ) =
-        (w ^ 3) ^ n * (((2 * n).choose m : ℂ) * ((w ^ 3)⁻¹) ^ m) := by
-      intro m
-      rw [← inv_pow]
-      ring
-    simp only [e]
-    rw [← Finset.mul_sum, binom_sum_pow, pow_mul, hSq3i, mul_pow,
-      ← mul_assoc, mul_comm ((w ^ 3) ^ n) _, mul_assoc, ← mul_pow,
-      mul_inv_cancel₀ (pow_ne_zero 3 hw0), one_pow, mul_one]
+    simpa only [inv_pow, inv_inv] using
+      binom_sum_inv_mul (w ^ 3)⁻¹ (2 - s) (inv_ne_zero (pow_ne_zero 3 hw0)) hSq3i n
   have hsplit : ∀ m : ℕ,
       (w ^ n * (w ^ m)⁻¹ + (w ^ n)⁻¹ * w ^ m - (w ^ 3) ^ n * ((w ^ 3) ^ m)⁻¹ -
         ((w ^ 3) ^ n)⁻¹ * (w ^ 3) ^ m) * ((2 * n).choose m : ℂ) =
@@ -520,14 +452,7 @@ private theorem kron_sum_closed (s w : ℂ) (hs2 : s ^ 2 = 2) (hs0 : s ≠ 0)
         else if k % 8 = 1 ∨ k % 8 = 7 then (1 : ℂ) else (-1 : ℂ)) *
       ((2 * n).choose (n + k) : ℂ) = ((2 + s) ^ n - (2 - s) ^ n) / (2 * s) := by
   have h2s : (2 : ℂ) * s ≠ 0 := mul_ne_zero (by norm_num) hs0
-  have hw0 : w ≠ 0 := by
-    have h1I : (1 : ℂ) + Complex.I ≠ 0 := by
-      intro h
-      have him : ((1 : ℂ) + Complex.I).im = ((0 : ℂ)).im := congrArg Complex.im h
-      rw [Complex.add_im, Complex.one_im, Complex.I_im, Complex.zero_im] at him
-      norm_num at him
-    rw [hw]
-    exact div_ne_zero h1I hs0
+  have hw0 : w ≠ 0 := (eighth_root_facts s w hs2 hs0 hw).1
   have hF := kron_filter s w hs2 hs0 hw
   have e : ∀ k : ℕ,
       (if k % 2 = 0 then (0 : ℂ)
