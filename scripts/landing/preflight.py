@@ -204,28 +204,29 @@ MAX_BLOBS_BYTES = 512 << 20
 # The libraries that CI's declaration-collision check imports together (scripts/checks/list_v2_modules.sh).
 # Test modules are built one by one, so two of them may declare the same name.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
-LEAN_PATHSPEC = tuple(f":(glob){library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
+# Their sources are under library/ (lakefile.toml's srcDir).
+LEAN_PATHSPEC = tuple(f":(glob)library/{library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
 ZERO_OID = "0" * 40
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 # Modules that about 1,900 other modules import: a change to one's interface rebuilds them in every
 # merge group behind it (measured 23 November 2026).
 HUB_MODULES = (
-    "MathlibExt/Computability/Complexity.lean",
-    "MathlibExt/Computability/BinaryNatEncoding.lean",
-    "CSLibExt/Computability/CookLevin.lean",
-    "CSLibExt/Computability/Complexity/Defs.lean",
-    "CSLibExt/Logics/Propositional/CNF/Basic.lean",
+    "library/MathlibExt/Computability/Complexity.lean",
+    "library/MathlibExt/Computability/BinaryNatEncoding.lean",
+    "library/CSLibExt/Computability/CookLevin.lean",
+    "library/CSLibExt/Computability/Complexity/Defs.lean",
+    "library/CSLibExt/Logics/Propositional/CNF/Basic.lean",
 )
 # Path prefixes of modules that take five minutes or more to build on a CI runner, or that ci.yml
 # builds one at a time for memory ("Build memory-heavy modules one at a time").
 HEAVY_MODULES = (
-    "MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
-    "MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
-    "MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
-    "MathlibExtTest/Combinatorics/TensorNetwork/Grid",
-    "MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
-    "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
-    "MathlibExt/NumberTheory/Digits/HappySixMin",
+    "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
+    "library/MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
+    "library/tests/MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
+    "library/tests/MathlibExtTest/Combinatorics/TensorNetwork/Grid",
+    "library/MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
+    "library/PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
+    "library/MathlibExt/NumberTheory/Digits/HappySixMin",
 )
 REFRESH = "merge main into the branch, push, wait for CI, and ask for an approval of the new head"
 
@@ -2684,7 +2685,8 @@ def placed_declarations(changes: list[tuple[str, str, str]], texts: dict[str, st
 
 
 def is_library_lean(path: str) -> bool:
-    return path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES
+    parts = path.split("/")
+    return path.endswith(".lean") and parts[:1] == ["library"] and len(parts) > 2 and parts[1] in LIBRARIES
 
 
 def head_changes(git: Git, main: str, heads: list[str], lean: bool = True) -> dict[str, list[tuple[str, str, str]]]:

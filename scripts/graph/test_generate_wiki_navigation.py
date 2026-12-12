@@ -166,7 +166,7 @@ class NavigationTests(unittest.TestCase):
         modules = ["Hull/Planar/A", "Hull/Planar/A", "Hull/Planar/B", "Hull/Planar/B", "Hull/Planar", "Hull/Graham", "Hull/Graham"]
         targets = [_target(index, module=f"CSLibExt/Geometry/{module}") for index, module in enumerate(modules)]
         with tempfile.TemporaryDirectory() as root:
-            umbrella = Path(root, "CSLibExt/Geometry/Hull/Planar.lean")
+            umbrella = Path(root, "library/CSLibExt/Geometry/Hull/Planar.lean")
             umbrella.parent.mkdir(parents=True)
             umbrella.write_text("module\n\n/-!\n# Planar convex hulls\n-/\n")
             with patch.object(wiki, "ROOT", Path(root)):

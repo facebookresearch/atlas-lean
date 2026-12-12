@@ -453,7 +453,7 @@ end N
         last = "namespace N\n@[simps apply] def e : Nat ≃ Nat :=\n  Equiv.refl _\nend N\n"
         appended = last.replace("end N", "theorem t : True := trivial\nend N")
         self.assertEqual(markers(appended), markers(last))  # appending another declaration after it
-        changes = [("a", "b", "MathlibExt/E.lean")]
+        changes = [("a", "b", "library/MathlibExt/E.lean")]
         texts = {"a": base, "b": base.replace("simps apply", "simps apply symm_apply")}
         self.assertEqual([n.split("#")[0] for n in preflight.placed_declarations(changes, texts) if n.startswith("?")],
                          ["?gen:simps:N.e"])
@@ -718,10 +718,10 @@ end N
         texts = {"o1": "namespace X\ndef moved := 1\ndef stays := 2\nend X\n",
                  "n1": "namespace X\ndef stays := 2\nend X\n",
                  "n2": "namespace X\ndef moved := 1\ndef fresh := 3\nend X\n"}
-        changes = [("o1", "n1", "MathlibExt/A.lean"), (preflight.ZERO_OID, "n2", "MathlibExt/B.lean")]
+        changes = [("o1", "n1", "library/MathlibExt/A.lean"), (preflight.ZERO_OID, "n2", "library/MathlibExt/B.lean")]
         placed = preflight.placed_declarations(changes, texts)
         self.assertEqual({k: v for k, v in placed.items() if not k.startswith("?eqns:")},
-                         {"X.moved": [("MathlibExt/B.lean", 2)], "X.fresh": [("MathlibExt/B.lean", 3)]})
+                         {"X.moved": [("library/MathlibExt/B.lean", 2)], "X.fresh": [("library/MathlibExt/B.lean", 3)]})
         self.assertIn("?eqns:X.fresh", placed)  # its reserved equation names
 
     def test_backtest_6645_6650(self):
@@ -771,7 +771,7 @@ class CheckCodeTests(unittest.TestCase):
             self.assertTrue(preflight.is_check_code(path), path)
         for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
-                     "README.md", "docs/infra/version-bumps.md", "MathlibExt/X.lean", "docs/X.lean",
+                     "README.md", "docs/infra/version-bumps.md", "library/MathlibExt/X.lean", "docs/X.lean",
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE"):
             self.assertFalse(preflight.is_check_code(path), path)
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
@@ -1600,9 +1600,9 @@ class Remote:
         for key, value in (("uploadpack.allowFilter", "true"), ("uploadpack.allowAnySHA1InWant", "true")):
             git(self.path, "config", key, value)
         self.write({"lean-toolchain": "leanprover/lean4:v4.35.0\n", "lakefile.toml": "name = \"atlas\"\n",
-                    "lake-manifest.json": "{}\n", "MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n",
-                    "MathlibExt/S.lean": f"namespace Foo\n{FILLER}end Foo\n",
-                    "MathlibExtTest/T.lean": "def testName := 1\n", **WORKFLOWS})
+                    "lake-manifest.json": "{}\n", "library/MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n",
+                    "library/MathlibExt/S.lean": f"namespace Foo\n{FILLER}end Foo\n",
+                    "library/tests/MathlibExtTest/T.lean": "def testName := 1\n", **WORKFLOWS})
         with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-11-01T00:00:00Z"}):
             self.main = self.commit("base")  # before the fixture's runs, so its workflows are not newer than them
 
@@ -1632,13 +1632,13 @@ class GitTests(unittest.TestCase):
         root = Path(self.tmp.name)
         self.remote = Remote(root)
         r = self.remote
-        self.dup = r.pull(1, {"MathlibExt/B.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n",
-                              "MathlibExtTest/U.lean": "def testName := 2\n"})
+        self.dup = r.pull(1, {"library/MathlibExt/B.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n",
+                              "library/tests/MathlibExtTest/U.lean": "def testName := 2\n"})
         self.bump = r.pull(2, {"lean-toolchain": "leanprover/lean4:v4.36.0\n"})
-        self.edit = r.pull(3, {"MathlibExt/A.lean": "namespace Foo\ndef a := 3\nend Foo\n"})
-        self.head = r.pull(10, {"MathlibExt/A.lean": "namespace Foo\ndef a := 10\nend Foo\n",
-                                "MathlibExt/C.lean": "namespace Foo\ndef dup : Nat := 0\nend Foo\n",
-                                "MathlibExtTest/V.lean": "def testName := 3\n"})
+        self.edit = r.pull(3, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 3\nend Foo\n"})
+        self.head = r.pull(10, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 10\nend Foo\n",
+                                "library/MathlibExt/C.lean": "namespace Foo\ndef dup : Nat := 0\nend Foo\n",
+                                "library/tests/MathlibExtTest/V.lean": "def testName := 3\n"})
         self.git = preflight.Git(root / "cache" / "repo.git", f"file://{r.path}")
         self.git.ensure()
         self.fetch(1, 2, 3, 10)
@@ -1917,9 +1917,9 @@ class GitTests(unittest.TestCase):
     @NEEDS_GIT_245
     def test_sizes_before_downloading(self):
         r = self.remote
-        first = r.pull(237, {"MathlibExt/Big1.lean": "def big1 := 1\n", "MathlibExt/Big2.lean": "def big2 := 2\n"})
+        first = r.pull(237, {"library/MathlibExt/Big1.lean": "def big1 := 1\n", "library/MathlibExt/Big2.lean": "def big2 := 2\n"})
         self.fetch(237)
-        oids = {self.git.out("rev-parse", f"{first}:MathlibExt/Big1.lean"), self.git.out("rev-parse", f"{first}:MathlibExt/Big2.lean")}
+        oids = {self.git.out("rev-parse", f"{first}:library/MathlibExt/Big1.lean"), self.git.out("rev-parse", f"{first}:library/MathlibExt/Big2.lean")}
         def present(oid):
             return subprocess.run(["git", "--git-dir", str(self.git.dir), "cat-file", "-e", oid], capture_output=True,
                                   env=dict(self.git.env, GIT_NO_LAZY_FETCH="1")).returncode == 0
@@ -1952,13 +1952,13 @@ class GitTests(unittest.TestCase):
     @NEEDS_GIT_245
     def test_a_merge_downloads_only_what_it_admits(self):
         r = self.remote
-        left = r.pull(241, {"MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n-- left\n"})
-        right = r.pull(242, {"MathlibExt/A.lean": "-- right\nnamespace Foo\ndef a := 1\nend Foo\n"})
+        left = r.pull(241, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n-- left\n"})
+        right = r.pull(242, {"library/MathlibExt/A.lean": "-- right\nnamespace Foo\ndef a := 1\nend Foo\n"})
         self.fetch(241, 242)
         self.git.size_oracle = lambda wanted: {o: preflight.MAX_MERGE_BLOB_BYTES + 1 for o in wanted}
         with self.assertRaises(preflight.Failure):  # its inputs are too large: no merge, and nothing downloaded
             self.git.merge_tree(left, right)
-        sides = {self.git.out("rev-parse", f"{c}:MathlibExt/A.lean") for c in (left, right)}
+        sides = {self.git.out("rev-parse", f"{c}:library/MathlibExt/A.lean") for c in (left, right)}
         self.assertFalse(any(self.git.present(o) for o in sides))
         self.git.size_oracle = lambda wanted: {o: 50 for o in wanted}
         self.git.cache = preflight.Cache()  # a blob's size is kept: another size needs another cache
@@ -2007,7 +2007,7 @@ class GitTests(unittest.TestCase):
         r.write({ci: WORKFLOWS[ci] + "    steps:\n      - run: python3 scripts/graph_check.py\n",
                  "scripts/graph_check.py": "open('scripts/taxonomy.json')\n", "scripts/taxonomy.json": "{}\n"})
         base = r.commit("Merge pull request #289 from x")
-        proof = r.pull(290, {"scripts/taxonomy.json": "{\"key\": 1}\n", "MathlibExt/P.lean": "def p := 1\n",
+        proof = r.pull(290, {"scripts/taxonomy.json": "{\"key\": 1}\n", "library/MathlibExt/P.lean": "def p := 1\n",
                              "graph/links/P.jsonl": "{}\n",
                              "graph/roadmap/P/README.md": "p\n"}, base=base)
         checker = r.pull(291, {"scripts/graph_check.py": "pass\n"}, base=base)
@@ -2049,13 +2049,13 @@ class GitTests(unittest.TestCase):
 
     def test_duplicates_need_the_main_its_ci_built_on(self):
         r = self.remote
-        r.write({"MathlibExt/Existing.lean": "namespace N\ndef reviewClash := 1\nend N\n"})
+        r.write({"library/MathlibExt/Existing.lean": "namespace N\ndef reviewClash := 1\nend N\n"})
         point = r.commit("Merge pull request #305 from x")
-        head = r.pull(306, {"MathlibExt/New.lean": "namespace N\ndef reviewClash := 2\nend N\n"}, base=point)
+        head = r.pull(306, {"library/MathlibExt/New.lean": "namespace N\ndef reviewClash := 2\nend N\n"}, base=point)
         git(r.path, "checkout", "-q", "main")
-        r.write({"MathlibExt/Existing.lean": "namespace N\nend N\n"})
+        r.write({"library/MathlibExt/Existing.lean": "namespace N\nend N\n"})
         tested = r.commit("Merge pull request #307 from x")  # main removes it, and CI runs on that main...
-        r.write({"MathlibExt/Existing.lean": "namespace N\ndef reviewClash := 1\nend N\n"})
+        r.write({"library/MathlibExt/Existing.lean": "namespace N\ndef reviewClash := 1\nend N\n"})
         main = r.commit("Merge pull request #308 from x")  # ...then main puts it back as it was
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main", "+refs/pull/306/head:refs/preflight/pr/306"])
@@ -2076,8 +2076,8 @@ class GitTests(unittest.TestCase):
 
     def test_a_merge_cached_under_another_configuration_is_redone(self):
         r = self.remote
-        left = r.pull(309, {"MathlibExt/C1.lean": "def c1 := 1\n"})
-        right = r.pull(310, {"MathlibExt/C2.lean": "def c2 := 2\n"})
+        left = r.pull(309, {"library/MathlibExt/C1.lean": "def c1 := 1\n"})
+        right = r.pull(310, {"library/MathlibExt/C2.lean": "def c2 := 2\n"})
         self.fetch(309, 310)
         first = self.git.merge_tree(left, right)
         included = self.git.dir / "extra.config"
@@ -2105,7 +2105,7 @@ class GitTests(unittest.TestCase):
                  "Makefile": "check:\n", "scripts/landing/fixtures/x.json": "{}\n", "scripts/taxonomy.json": "{}\n"})
         git(r.path, "update-index", "--chmod=+x", "tools/lint")
         tested = r.commit("Merge pull request #315 from x")
-        head = r.pull(316, {"MathlibExt/H.lean": "def h := 1\n"}, base=tested)
+        head = r.pull(316, {"library/MathlibExt/H.lean": "def h := 1\n"}, base=tested)
         makefile = r.pull(317, {"Makefile": "check:\n\ttrue\n"}, base=tested)
         links = r.pull(318, {"graph/links/X.jsonl": "{}\n", "scripts/taxonomy.json": "{\"q\": 1}\n"}, base=tested)
         git(r.path, "checkout", "-q", "main")
@@ -2258,7 +2258,7 @@ class GitTests(unittest.TestCase):
 
     def test_generated_names_alone_need_a_passing_build(self):
         r = self.remote
-        head = r.pull(355, {"MathlibExt/R.lean": "namespace Outer.Inner\nattribute [reassoc] foo\nend Outer.Inner\n"})
+        head = r.pull(355, {"library/MathlibExt/R.lean": "namespace Outer.Inner\nattribute [reassoc] foo\nend Outer.Inner\n"})
         self.fetch(355)
         main = self.git.rev_parse("refs/preflight/main")
         alone = self.git.commit_tree(self.git.merge_tree(main, head)["tree"], [main], "candidate")
@@ -2271,7 +2271,7 @@ class GitTests(unittest.TestCase):
 
     def test_names_that_any_merge_places(self):
         r = self.remote
-        new = {"MathlibExt/New.lean": "namespace Foo\ndef a := 2\nend Foo\n"}
+        new = {"library/MathlibExt/New.lean": "namespace Foo\ndef a := 2\nend Foo\n"}
         head = r.pull(353, new)
         ahead = r.pull(354, new)  # a queued pull request with the same file
         self.fetch(353, 354)
@@ -2291,8 +2291,8 @@ class GitTests(unittest.TestCase):
 
     def test_merges_are_kept(self):
         r = self.remote
-        left = r.pull(295, {"MathlibExt/K1.lean": "def k1 := 1\n"})
-        right = r.pull(296, {"MathlibExt/K2.lean": "def k2 := 2\n"})
+        left = r.pull(295, {"library/MathlibExt/K1.lean": "def k1 := 1\n"})
+        right = r.pull(296, {"library/MathlibExt/K2.lean": "def k2 := 2\n"})
         self.fetch(295, 296)
         merges = []
         real = self.git.run
@@ -2327,8 +2327,8 @@ class GitTests(unittest.TestCase):
 
     def test_compute_finds_a_queued_head_inside_the_candidate(self):
         r = self.remote
-        lower = r.pull(112, {"MathlibExt/L.lean": "namespace Foo\ndef low := 1\nend Foo\n"})
-        upper = r.pull(113, {"MathlibExt/U.lean": "namespace Foo\ndef up := 1\nend Foo\n"}, base=lower)
+        lower = r.pull(112, {"library/MathlibExt/L.lean": "namespace Foo\ndef low := 1\nend Foo\n"})
+        upper = r.pull(113, {"library/MathlibExt/U.lean": "namespace Foo\ndef up := 1\nend Foo\n"}, base=lower)
         facts = {"base": "main", "ci": None, "queue": {"entries": [{"number": 112, "position": 1, "head": lower}]}}
         self.git.ensure()
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
@@ -2337,18 +2337,18 @@ class GitTests(unittest.TestCase):
 
     def test_blob_sizes_are_bounded(self):
         r = self.remote
-        head = r.pull(114, {"MathlibExt/Big.lean": "-- " + "x" * 2000 + "\n"})
+        head = r.pull(114, {"library/MathlibExt/Big.lean": "-- " + "x" * 2000 + "\n"})
         self.fetch(114)
-        oid = self.git.out("rev-parse", f"{head}:MathlibExt/Big.lean")
+        oid = self.git.out("rev-parse", f"{head}:library/MathlibExt/Big.lean")
         self.git.prefetch({oid})
         with mock.patch.object(preflight, "MAX_BLOB_BYTES", 1000), self.assertRaises(preflight.Failure):
             self.git.blobs({oid})
         with mock.patch.object(preflight, "MAX_BLOBS_BYTES", 1000), self.assertRaises(preflight.Failure):
             self.git.blobs({oid})
         self.assertIn(oid, self.git.blobs({oid}))
-        small = r.pull(115, {"MathlibExt/Small.lean": "-- " + "y" * 900 + "\n"})
+        small = r.pull(115, {"library/MathlibExt/Small.lean": "-- " + "y" * 900 + "\n"})
         self.fetch(115)
-        other = self.git.out("rev-parse", f"{small}:MathlibExt/Small.lean")
+        other = self.git.out("rev-parse", f"{small}:library/MathlibExt/Small.lean")
         self.git.prefetch({other})
         fresh = preflight.Git(self.git.dir, self.git.url)
         with mock.patch.object(preflight, "MAX_BLOBS_BYTES", 2500):
@@ -2395,10 +2395,10 @@ class GitTests(unittest.TestCase):
 
     def test_parsers_whose_names_may_meet(self):
         r = self.remote
-        plain = r.pull(137, {"MathlibExt/Pa1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
-        suffixed = r.pull(138, {"MathlibExt/Pa2.lean": 'namespace N\nsyntax "quuxprobe_1" : term\nend N\n'})
-        dotted = r.pull(139, {"MathlibExt/Pa3.lean": 'namespace N\nsyntax "alpha.beta" : term\nend N\n'})
-        theorem = r.pull(140, {"MathlibExt/Pa4.lean": "namespace N\ntheorem «termAlpha.beta» : True := trivial\nend N\n"})
+        plain = r.pull(137, {"library/MathlibExt/Pa1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        suffixed = r.pull(138, {"library/MathlibExt/Pa2.lean": 'namespace N\nsyntax "quuxprobe_1" : term\nend N\n'})
+        dotted = r.pull(139, {"library/MathlibExt/Pa3.lean": 'namespace N\nsyntax "alpha.beta" : term\nend N\n'})
+        theorem = r.pull(140, {"library/MathlibExt/Pa4.lean": "namespace N\ntheorem «termAlpha.beta» : True := trivial\nend N\n"})
         self.fetch(137, 138, 139, 140)
         main = self.git.rev_parse("refs/preflight/main")
         for (queued, number), head in (((plain, 137), suffixed), ((suffixed, 138), plain)):  # both orders
@@ -2410,10 +2410,10 @@ class GitTests(unittest.TestCase):
 
     def test_quoted_parser_and_category_names(self):
         r = self.remote
-        parser = r.pull(145, {"MathlibExt/Q1.lean": 'namespace N\nsyntax (name := «two words») "probe" : term\nend N\n'})
-        theorem = r.pull(146, {"MathlibExt/Q2.lean": "namespace N\ntheorem «two words» : True := trivial\nend N\n"})
-        category = r.pull(147, {"MathlibExt/Q3.lean": "declare_syntax_cat «two words»\n"})
-        twin = r.pull(148, {"MathlibExt/Q4.lean": "declare_syntax_cat «two words»\n"})
+        parser = r.pull(145, {"library/MathlibExt/Q1.lean": 'namespace N\nsyntax (name := «two words») "probe" : term\nend N\n'})
+        theorem = r.pull(146, {"library/MathlibExt/Q2.lean": "namespace N\ntheorem «two words» : True := trivial\nend N\n"})
+        category = r.pull(147, {"library/MathlibExt/Q3.lean": "declare_syntax_cat «two words»\n"})
+        twin = r.pull(148, {"library/MathlibExt/Q4.lean": "declare_syntax_cat «two words»\n"})
         self.fetch(145, 146, 147, 148)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h, name in (((parser, 145), theorem, "N.«two words»"), ((theorem, 146), parser, "N.«two words»"),
@@ -2425,9 +2425,9 @@ class GitTests(unittest.TestCase):
 
     def test_unknown_parsers_against_predicted_ones(self):
         r = self.remote
-        unknown = r.pull(149, {"MathlibExt/U1.lean": 'namespace N\nsyntax "probe" many(term) : term\nend N\n'})
-        predicted = r.pull(150, {"MathlibExt/U2.lean": 'namespace N\nsyntax "probe" term : term\nend N\n'})
-        dotted = r.pull(151, {"MathlibExt/U3.lean": "namespace N\ntheorem «a.b» : True := trivial\nend N\n"})
+        unknown = r.pull(149, {"library/MathlibExt/U1.lean": 'namespace N\nsyntax "probe" many(term) : term\nend N\n'})
+        predicted = r.pull(150, {"library/MathlibExt/U2.lean": 'namespace N\nsyntax "probe" term : term\nend N\n'})
+        dotted = r.pull(151, {"library/MathlibExt/U3.lean": "namespace N\ntheorem «a.b» : True := trivial\nend N\n"})
         self.fetch(149, 150, 151)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((unknown, 149), predicted), ((predicted, 150), unknown), ((unknown, 149), dotted)):
@@ -2436,8 +2436,8 @@ class GitTests(unittest.TestCase):
 
     def test_scoped_notations_may_meet(self):
         r = self.remote
-        queued = r.pull(152, {"MathlibExt/Sc1.lean": 'scoped[N] notation "‖" x "‖" => x\n'})
-        head = r.pull(153, {"MathlibExt/Sc2.lean": 'namespace N\nscoped notation "‖" y "‖" => y\nend N\n'})
+        queued = r.pull(152, {"library/MathlibExt/Sc1.lean": 'scoped[N] notation "‖" x "‖" => x\n'})
+        head = r.pull(153, {"library/MathlibExt/Sc2.lean": 'namespace N\nscoped notation "‖" y "‖" => y\nend N\n'})
         self.fetch(152, 153)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 152), head), ((head, 153), queued)):
@@ -2446,8 +2446,8 @@ class GitTests(unittest.TestCase):
 
     def test_simps_on_a_quoted_name(self):
         r = self.remote
-        queued = r.pull(154, {"MathlibExt/Sm1.lean": "namespace N\n@[simps apply] def «my.e» : Nat ≃ Nat := Equiv.refl _\nend N\n"})
-        head = r.pull(155, {"MathlibExt/Sm2.lean": "namespace N\ntheorem «my.e_apply» : True := trivial\nend N\n"})
+        queued = r.pull(154, {"library/MathlibExt/Sm1.lean": "namespace N\n@[simps apply] def «my.e» : Nat ≃ Nat := Equiv.refl _\nend N\n"})
+        head = r.pull(155, {"library/MathlibExt/Sm2.lean": "namespace N\ntheorem «my.e_apply» : True := trivial\nend N\n"})
         self.fetch(154, 155)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 154), head), ((head, 155), queued)):  # both orders: a hand check
@@ -2456,10 +2456,10 @@ class GitTests(unittest.TestCase):
 
     def test_nested_helpers_and_shared_lines(self):
         r = self.remote
-        nested = r.pull(162, {"MathlibExt/Nh1.lean": "def f := g 1\nwhere\n  g (n : Nat) : Nat := h n\n  where\n    h (m : Nat) : Nat := m\n"})
-        explicit = r.pull(163, {"MathlibExt/Nh2.lean": "def f.g.h : Nat := 2\n"})
-        shared = r.pull(164, {"MathlibExt/Nh3.lean": "namespace N\ndef a := 1 def b := 2\nend N\n"})
-        named = r.pull(165, {"MathlibExt/Nh4.lean": "namespace N\ndef b := 3\nend N\n"})
+        nested = r.pull(162, {"library/MathlibExt/Nh1.lean": "def f := g 1\nwhere\n  g (n : Nat) : Nat := h n\n  where\n    h (m : Nat) : Nat := m\n"})
+        explicit = r.pull(163, {"library/MathlibExt/Nh2.lean": "def f.g.h : Nat := 2\n"})
+        shared = r.pull(164, {"library/MathlibExt/Nh3.lean": "namespace N\ndef a := 1 def b := 2\nend N\n"})
+        named = r.pull(165, {"library/MathlibExt/Nh4.lean": "namespace N\ndef b := 3\nend N\n"})
         self.fetch(162, 163, 164, 165)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((nested, 162), explicit), ((explicit, 163), nested)):
@@ -2470,10 +2470,10 @@ class GitTests(unittest.TestCase):
 
     def test_shared_lines_parsers_and_quoted_let_rec(self):
         r = self.remote
-        shared = r.pull(177, {"MathlibExt/Pl1.lean": "namespace N\ndef a := 1 def termQuuxprobe := 2\nend N\n"})
-        parser = r.pull(178, {"MathlibExt/Pl2.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
-        rec = r.pull(179, {"MathlibExt/Pl3.lean": "namespace N\ndef f : Nat :=\n  let rec «two words» : Nat := 1\n  1\nend N\n"})
-        explicit = r.pull(180, {"MathlibExt/Pl4.lean": "def N.f.«two words» : Nat := 3\n"})
+        shared = r.pull(177, {"library/MathlibExt/Pl1.lean": "namespace N\ndef a := 1 def termQuuxprobe := 2\nend N\n"})
+        parser = r.pull(178, {"library/MathlibExt/Pl2.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        rec = r.pull(179, {"library/MathlibExt/Pl3.lean": "namespace N\ndef f : Nat :=\n  let rec «two words» : Nat := 1\n  1\nend N\n"})
+        explicit = r.pull(180, {"library/MathlibExt/Pl4.lean": "def N.f.«two words» : Nat := 3\n"})
         self.fetch(177, 178, 179, 180)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((shared, 177), parser), ((parser, 178), shared)):  # both orders: a hand check
@@ -2486,8 +2486,8 @@ class GitTests(unittest.TestCase):
     def test_duplicate_scan_parses_each_blob_once(self):
         r = self.remote
         same = "namespace Same\ndef many := 1\nend Same\n"
-        queued = r.pull(185, {f"MathlibExt/Same{i}.lean": same for i in range(24)})
-        head = r.pull(186, {"MathlibExt/Mine.lean": "def mine := 1\n"})
+        queued = r.pull(185, {f"library/MathlibExt/Same{i}.lean": same for i in range(24)})
+        head = r.pull(186, {"library/MathlibExt/Mine.lean": "def mine := 1\n"})
         self.fetch(185, 186)
         main = self.git.rev_parse("refs/preflight/main")
         real = preflight.declarations
@@ -2497,10 +2497,10 @@ class GitTests(unittest.TestCase):
 
     def test_an_unknown_command_may_declare_any_name(self):
         r = self.remote
-        hashed = r.pull(200, {"MathlibExt/Mc3.lean": "namespace N\n#emit_def dup\nend N\n"})
+        hashed = r.pull(200, {"library/MathlibExt/Mc3.lean": "namespace N\n#emit_def dup\nend N\n"})
         self.fetch(200)
-        macro = r.pull(181, {"MathlibExt/Mc1.lean": "namespace N\nmy_macro dup\nend N\n"})
-        plain = r.pull(182, {"MathlibExt/Mc2.lean": "def dup := 2\n"})
+        macro = r.pull(181, {"library/MathlibExt/Mc1.lean": "namespace N\nmy_macro dup\nend N\n"})
+        plain = r.pull(182, {"library/MathlibExt/Mc2.lean": "def dup := 2\n"})
         self.fetch(181, 182)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((macro, 181), plain), ((plain, 182), macro), ((hashed, 200), plain), ((plain, 182), hashed)):
@@ -2509,10 +2509,10 @@ class GitTests(unittest.TestCase):
 
     def test_an_end_on_a_shared_line_and_quoted_helpers(self):
         r = self.remote
-        ended = r.pull(170, {"MathlibExt/E5.lean": "namespace N\ndef a := 1 end N\ndef dup := 1\n"})
-        root = r.pull(171, {"MathlibExt/E6.lean": "def dup := 2\n"})
-        quoted = r.pull(172, {"MathlibExt/E7.lean": "namespace N\ndef f := 1\nwhere\n  «two words» : Nat := 2\nend N\n"})
-        explicit = r.pull(173, {"MathlibExt/E8.lean": "def N.f.«two words» : Nat := 3\n"})
+        ended = r.pull(170, {"library/MathlibExt/E5.lean": "namespace N\ndef a := 1 end N\ndef dup := 1\n"})
+        root = r.pull(171, {"library/MathlibExt/E6.lean": "def dup := 2\n"})
+        quoted = r.pull(172, {"library/MathlibExt/E7.lean": "namespace N\ndef f := 1\nwhere\n  «two words» : Nat := 2\nend N\n"})
+        explicit = r.pull(173, {"library/MathlibExt/E8.lean": "def N.f.«two words» : Nat := 3\n"})
         self.fetch(170, 171, 172, 173)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((ended, 170), root), ((root, 171), ended)):  # both orders: a hand check
@@ -2524,12 +2524,12 @@ class GitTests(unittest.TestCase):
 
     def test_module_local_names_clash_only_in_one_file(self):
         r = self.remote
-        one = r.pull(187, {"WantedExt/W1.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
-        two = r.pull(188, {"WantedExt/W2.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
-        r.write({"WantedExt/W3.lean": "namespace N\n" + FILLER + "end N\n"})
+        one = r.pull(187, {"library/WantedExt/W1.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
+        two = r.pull(188, {"library/WantedExt/W2.lean": "namespace N\ninstance_wanted instLocal : Inhabited Nat\nend N\n"})
+        r.write({"library/WantedExt/W3.lean": "namespace N\n" + FILLER + "end N\n"})
         base = r.commit("Merge pull request #189 from x")
-        top = r.pull(190, {"WantedExt/W3.lean": "namespace N\ntheorem_wanted shared : True\n" + FILLER + "end N\n"}, base=base)
-        bottom = r.pull(191, {"WantedExt/W3.lean": "namespace N\n" + FILLER + "theorem_wanted shared : True\nend N\n"}, base=base)
+        top = r.pull(190, {"library/WantedExt/W3.lean": "namespace N\ntheorem_wanted shared : True\n" + FILLER + "end N\n"}, base=base)
+        bottom = r.pull(191, {"library/WantedExt/W3.lean": "namespace N\n" + FILLER + "theorem_wanted shared : True\nend N\n"}, base=base)
         self.fetch(187, 188, 190, 191)
         main = self.git.rev_parse("refs/preflight/main")
         apart = self.duplicates(main, [{"number": 187, "position": 1, "head": one}], two)
@@ -2539,8 +2539,8 @@ class GitTests(unittest.TestCase):
 
     def test_an_attribute_command_collides(self):
         r = self.remote
-        queued = r.pull(193, {"MathlibExt/At1.lean": "namespace N\ntheorem foo : True := trivial\nattribute [reassoc] foo\nend N\n"})
-        head = r.pull(194, {"MathlibExt/At2.lean": "namespace N\ntheorem foo_assoc : True := trivial\nend N\n"})
+        queued = r.pull(193, {"library/MathlibExt/At1.lean": "namespace N\ntheorem foo : True := trivial\nattribute [reassoc] foo\nend N\n"})
+        head = r.pull(194, {"library/MathlibExt/At2.lean": "namespace N\ntheorem foo_assoc : True := trivial\nend N\n"})
         self.fetch(193, 194)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 193), head), ((head, 194), queued)):
@@ -2549,19 +2549,19 @@ class GitTests(unittest.TestCase):
 
     def test_module_local_names_in_every_file_and_spelling(self):
         r = self.remote
-        r.write({"WantedExt/Z.lean": "namespace N\n" + FILLER + "end N\n"})
+        r.write({"library/WantedExt/Z.lean": "namespace N\n" + FILLER + "end N\n"})
         base = r.commit("Merge pull request #195 from x")
-        top = r.pull(196, {"WantedExt/Z.lean": "namespace N\nprivate def «dup» := 1\n" + FILLER + "end N\n"}, base=base)
-        bottom = r.pull(197, {"WantedExt/Z.lean": "namespace N\n" + FILLER + "private def dup := 2\nend N\n",
-                              "WantedExt/A.lean": "namespace N\nprivate def dup := 3\nend N\n"}, base=base)
+        top = r.pull(196, {"library/WantedExt/Z.lean": "namespace N\nprivate def «dup» := 1\n" + FILLER + "end N\n"}, base=base)
+        bottom = r.pull(197, {"library/WantedExt/Z.lean": "namespace N\n" + FILLER + "private def dup := 2\nend N\n",
+                              "library/WantedExt/A.lean": "namespace N\nprivate def dup := 3\nend N\n"}, base=base)
         self.fetch(196, 197)
         found = self.duplicates(base, [{"number": 196, "position": 1, "head": top}], bottom)["found"]
-        self.assertEqual([(d["name"], d["source"], d["path"]) for d in found], [("N.dup", "#196", "WantedExt/Z.lean")])
+        self.assertEqual([(d["name"], d["source"], d["path"]) for d in found], [("N.dup", "#196", "library/WantedExt/Z.lean")])
 
     def test_possible_names_from_an_attribute_command(self):
         r = self.remote
-        maybe = r.pull(198, {"MathlibExt/Pa5.lean": "namespace Outer\nopen Inner\nattribute [reassoc] foo\nend Outer\n"})
-        explicit = r.pull(199, {"MathlibExt/Pa6.lean": "theorem Outer.Inner.foo_assoc : True := trivial\n"})
+        maybe = r.pull(198, {"library/MathlibExt/Pa5.lean": "namespace Outer\nopen Inner\nattribute [reassoc] foo\nend Outer\n"})
+        explicit = r.pull(199, {"library/MathlibExt/Pa6.lean": "theorem Outer.Inner.foo_assoc : True := trivial\n"})
         self.fetch(198, 199)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((maybe, 198), explicit), ((explicit, 199), maybe)):  # both orders: a hand check
@@ -2573,8 +2573,8 @@ class GitTests(unittest.TestCase):
 
     def test_possible_attribute_names_against_parsers(self):
         r = self.remote
-        attr = r.pull(201, {"MathlibExt/Ap1.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
-        parser = r.pull(202, {"MathlibExt/Ap2.lean": 'namespace N\nsyntax "probe_assoc" : term\nend N\n'})
+        attr = r.pull(201, {"library/MathlibExt/Ap1.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
+        parser = r.pull(202, {"library/MathlibExt/Ap2.lean": 'namespace N\nsyntax "probe_assoc" : term\nend N\n'})
         self.fetch(201, 202)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((attr, 201), parser), ((parser, 202), attr)):  # both orders: a hand check
@@ -2584,8 +2584,8 @@ class GitTests(unittest.TestCase):
 
     def test_reserved_equation_names(self):
         r = self.remote
-        definition = r.pull(205, {"MathlibExt/Eq1.lean": "namespace N\ndef f : Nat → Nat\n  | 0 => 0\n  | n + 1 => n\nend N\n"})
-        explicit = r.pull(206, {"MathlibExt/Eq2.lean": "theorem N.f.eq_1 : True := trivial\n"})
+        definition = r.pull(205, {"library/MathlibExt/Eq1.lean": "namespace N\ndef f : Nat → Nat\n  | 0 => 0\n  | n + 1 => n\nend N\n"})
+        explicit = r.pull(206, {"library/MathlibExt/Eq2.lean": "theorem N.f.eq_1 : True := trivial\n"})
         self.fetch(205, 206)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((definition, 205), explicit), ((explicit, 206), definition)):  # both orders
@@ -2595,9 +2595,9 @@ class GitTests(unittest.TestCase):
 
     def test_reserved_equation_names_of_helpers(self):
         r = self.remote
-        helper = r.pull(207, {"MathlibExt/Eq3.lean": "namespace N\ndef f : Nat := go 1\nwhere\n  go : Nat → Nat\n"
+        helper = r.pull(207, {"library/MathlibExt/Eq3.lean": "namespace N\ndef f : Nat := go 1\nwhere\n  go : Nat → Nat\n"
                                                      "    | 0 => 0\n    | n + 1 => go n\nend N\n"})
-        explicit = r.pull(208, {"MathlibExt/Eq4.lean": "theorem N.f.go.eq_1 : True := trivial\n"})
+        explicit = r.pull(208, {"library/MathlibExt/Eq4.lean": "theorem N.f.go.eq_1 : True := trivial\n"})
         self.fetch(207, 208)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((helper, 207), explicit), ((explicit, 208), helper)):  # both orders
@@ -2606,8 +2606,8 @@ class GitTests(unittest.TestCase):
 
     def test_an_unknown_command_against_possible_names(self):
         r = self.remote
-        macro = r.pull(203, {"MathlibExt/Um1.lean": "namespace N\nemit_assoc termProbe\nend N\n"})
-        attr = r.pull(204, {"MathlibExt/Um2.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
+        macro = r.pull(203, {"library/MathlibExt/Um1.lean": "namespace N\nemit_assoc termProbe\nend N\n"})
+        attr = r.pull(204, {"library/MathlibExt/Um2.lean": "namespace N\nattribute [reassoc] termProbe\nend N\n"})
         self.fetch(203, 204)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((macro, 203), attr), ((attr, 204), macro)):  # both orders: a hand check
@@ -2617,10 +2617,10 @@ class GitTests(unittest.TestCase):
     def test_a_field_label_whatever_its_visibility(self):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
-        r.write({"MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #229 from x")
-        top = r.pull(230, {"MathlibExt/Pv.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n" + body + "end N\n"}, base=base)
-        bottom = r.pull(231, {"MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "  x : Nat\nend N\n"}, base=base)
+        top = r.pull(230, {"library/MathlibExt/Pv.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n" + body + "end N\n"}, base=base)
+        bottom = r.pull(231, {"library/MathlibExt/Pv.lean": "namespace N\nstructure S where\n  a : Nat\n" + body + "  x : Nat\nend N\n"}, base=base)
         self.fetch(230, 231)
         for (q, number), h in (((top, 230), bottom), ((bottom, 231), top)):  # private against public, both orders
             found = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)["found"]
@@ -2630,10 +2630,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure P where\n  p : Nat\n"
-        r.write({"MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #238 from x")
-        parent = r.pull(239, {"MathlibExt/Pp.lean": start + "structure S extends P where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        field = r.pull(240, {"MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "  private toP : Nat\nend N\n"}, base=base)
+        parent = r.pull(239, {"library/MathlibExt/Pp.lean": start + "structure S extends P where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        field = r.pull(240, {"library/MathlibExt/Pp.lean": start + "structure S where\n  a : Nat\n" + body + "  private toP : Nat\nend N\n"}, base=base)
         self.fetch(239, 240)
         for (q, number), h in (((parent, 239), field), ((field, 240), parent)):  # both orders
             found = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)["found"]
@@ -2642,10 +2642,10 @@ class GitTests(unittest.TestCase):
     def test_an_unreadable_field_line_against_a_private_field(self):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
-        r.write({"MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #243 from x")
-        groups = r.pull(244, {"MathlibExt/Pu.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n"}, base=base)
-        private = r.pull(245, {"MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
+        groups = r.pull(244, {"library/MathlibExt/Pu.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n"}, base=base)
+        private = r.pull(245, {"library/MathlibExt/Pu.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
         self.fetch(244, 245)
         for (q, number), h in (((groups, 244), private), ((private, 245), groups)):  # both orders: a hand check
             result = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)
@@ -2655,10 +2655,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure P where\n  p : Nat\n"
-        r.write({"MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #246 from x")
-        parent = r.pull(247, {"MathlibExt/Pn.lean": start + "structure S extends parentPart : P where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        field = r.pull(248, {"MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "  private parentPart : Nat\nend N\n"}, base=base)
+        parent = r.pull(247, {"library/MathlibExt/Pn.lean": start + "structure S extends parentPart : P where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        field = r.pull(248, {"library/MathlibExt/Pn.lean": start + "structure S where\n  a : Nat\n" + body + "  private parentPart : Nat\nend N\n"}, base=base)
         self.fetch(247, 248)
         for (q, number), h in (((parent, 247), field), ((field, 248), parent)):  # both orders
             found = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)["found"]
@@ -2667,12 +2667,12 @@ class GitTests(unittest.TestCase):
     def test_an_unreadable_field_line_in_two_files(self):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
-        r.write({"MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n",
-                 "MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  b0 : Nat\nend N\n"})  # the same N.S, first
+        r.write({"library/MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "end N\n",
+                 "library/MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  b0 : Nat\nend N\n"})  # the same N.S, first
         base = r.commit("Merge pull request #249 from x")
-        groups = r.pull(250, {"MathlibExt/Za.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n",
-                              "MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  (a : Nat) (x : Nat)\n  b0 : Nat\nend N\n"}, base=base)
-        private = r.pull(251, {"MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
+        groups = r.pull(250, {"library/MathlibExt/Za.lean": "namespace N\nstructure S where\n  (a : Nat) (x : Nat)\n  a0 : Nat\n" + body + "end N\n",
+                              "library/MathlibExt/Aa.lean": "namespace N\nprivate structure S where\n  (a : Nat) (x : Nat)\n  b0 : Nat\nend N\n"}, base=base)
+        private = r.pull(251, {"library/MathlibExt/Za.lean": "namespace N\nstructure S where\n  a0 : Nat\n" + body + "  private x : Nat\nend N\n"}, base=base)
         self.fetch(250, 251)
         for (q, number), h in (((groups, 250), private), ((private, 251), groups)):  # an unrelated file aside, both orders
             result = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)
@@ -2680,12 +2680,12 @@ class GitTests(unittest.TestCase):
 
     def test_a_command_elaborator_that_changes(self):
         r = self.remote
-        r.write({"MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n",
-                 "MathlibExt/Use.lean": "namespace N\nemit_dup\nend N\n"})
+        r.write({"library/MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n",
+                 "library/MathlibExt/Use.lean": "namespace N\nemit_dup\nend N\n"})
         base = r.commit("Merge pull request #274 from x")
-        changed = r.pull(275, {"MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.dup\nend N\n"}, base=base)
-        same = r.pull(276, {"MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n-- note\n"}, base=base)
-        candidate = r.pull(277, {"MathlibExt/New.lean": "namespace N\ndef dup := 1\nend N\n"}, base=base)
+        changed = r.pull(275, {"library/MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.dup\nend N\n"}, base=base)
+        same = r.pull(276, {"library/MathlibExt/Infra.lean": "namespace N\nelab_rules : command\n  | `(emit_dup) => addDecl `N.oldName\nend N\n-- note\n"}, base=base)
+        candidate = r.pull(277, {"library/MathlibExt/New.lean": "namespace N\ndef dup := 1\nend N\n"}, base=base)
         self.fetch(275, 276, 277)
         result = self.duplicates(base, [{"number": 275, "position": 1, "head": changed}], candidate)
         self.assertTrue(any("elab_rules" in item for item in result["unpredictable"]), result)  # consumers unchanged, still a hand check
@@ -2696,10 +2696,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure Parent where\n  p : Nat\nabbrev Alias := Parent\n"
-        r.write({"MathlibExt/Al.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Al.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #269 from x")
-        alias = r.pull(270, {"MathlibExt/Al.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        explicit = r.pull(271, {"MathlibExt/Al2.lean": "def N.S.toParent : Nat := 0\n"}, base=base)
+        alias = r.pull(270, {"library/MathlibExt/Al.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        explicit = r.pull(271, {"library/MathlibExt/Al2.lean": "def N.S.toParent : Nat := 0\n"}, base=base)
         self.fetch(270, 271)
         for (q, number), h in (((alias, 270), explicit), ((explicit, 271), alias)):  # both orders: a hand check
             result = self.duplicates(base, [{"number": number, "position": 1, "head": q}], h)
@@ -2709,11 +2709,11 @@ class GitTests(unittest.TestCase):
         r = self.remote
         body = "".join(f"  f{i} : Nat\n" for i in range(8))
         start = "namespace N\nstructure lower where\n  p : Nat\nabbrev Alias := lower\n"
-        r.write({"MathlibExt/Lw.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
+        r.write({"library/MathlibExt/Lw.lean": start + "structure S where\n  a : Nat\n" + body + "end N\n"})
         base = r.commit("Merge pull request #278 from x")
-        alias = r.pull(279, {"MathlibExt/Lw.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
-        explicit = r.pull(280, {"MathlibExt/Lw2.lean": "def N.S.tolower : Nat := 0\n"}, base=base)
-        plain = r.pull(281, {"MathlibExt/Lw3.lean": "namespace M\nstructure P where\n  p : Nat\nstructure S extends P where\n  a : Nat\nend M\n"}, base=base)
+        alias = r.pull(279, {"library/MathlibExt/Lw.lean": start + "structure S extends Alias where\n  a : Nat\n" + body + "end N\n"}, base=base)
+        explicit = r.pull(280, {"library/MathlibExt/Lw2.lean": "def N.S.tolower : Nat := 0\n"}, base=base)
+        plain = r.pull(281, {"library/MathlibExt/Lw3.lean": "namespace M\nstructure P where\n  p : Nat\nstructure S extends P where\n  a : Nat\nend M\n"}, base=base)
         self.fetch(279, 280, 281)
         result = self.duplicates(base, [{"number": 279, "position": 1, "head": alias}], explicit)
         self.assertTrue(any("tolower" in item for item in result["unpredictable"]), result)  # Lean does not capitalise
@@ -2728,11 +2728,11 @@ class GitTests(unittest.TestCase):
 
     def test_private_fields_clash_in_one_file(self):
         r = self.remote
-        r.write({"MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n" + "".join(f"  f{i} : Nat\n" for i in range(8)) + "end N\n"})
+        r.write({"library/MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n" + "".join(f"  f{i} : Nat\n" for i in range(8)) + "end N\n"})
         base = r.commit("Merge pull request #221 from x")
-        top = r.pull(222, {"MathlibExt/Pf.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n"
+        top = r.pull(222, {"library/MathlibExt/Pf.lean": "namespace N\nstructure S where\n  private x : Nat\n  a : Nat\n"
                            + "".join(f"  f{i} : Nat\n" for i in range(8)) + "end N\n"}, base=base)
-        bottom = r.pull(223, {"MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n"
+        bottom = r.pull(223, {"library/MathlibExt/Pf.lean": "namespace N\nstructure S where\n  a : Nat\n"
                               + "".join(f"  f{i} : Nat\n" for i in range(8)) + "  private x : Nat\nend N\n"}, base=base)
         self.fetch(222, 223)
         found = self.duplicates(base, [{"number": 222, "position": 1, "head": top}], bottom)["found"]
@@ -2749,19 +2749,19 @@ class GitTests(unittest.TestCase):
 
     def test_nested_modules_collide(self):
         r = self.remote
-        queued = r.pull(217, {"MathlibExt/Deep/Er/Down/Q.lean": "namespace N\ndef nestedDup := 1\nend N\n"})
-        head = r.pull(218, {"MathlibExt/Other/Place/H.lean": "namespace N\ndef nestedDup := 2\nend N\n"})
+        queued = r.pull(217, {"library/MathlibExt/Deep/Er/Down/Q.lean": "namespace N\ndef nestedDup := 1\nend N\n"})
+        head = r.pull(218, {"library/MathlibExt/Other/Place/H.lean": "namespace N\ndef nestedDup := 2\nend N\n"})
         self.fetch(217, 218)
         main = self.git.rev_parse("refs/preflight/main")
         changed = [path for _, _, path in self.git.diff_raw(main, head)]
-        self.assertEqual(changed, ["MathlibExt/Other/Place/H.lean"])  # the library pathspec reaches nested modules
+        self.assertEqual(changed, ["library/MathlibExt/Other/Place/H.lean"])  # the library pathspec reaches nested modules
         found = self.duplicates(main, [{"number": 217, "position": 1, "head": queued}], head)["found"]
         self.assertEqual([(d["name"], d["source"]) for d in found], [("N.nestedDup", "#217")])
 
     def test_where_helpers_collide(self):
         r = self.remote
-        queued = r.pull(157, {"MathlibExt/H1.lean": "def f : Nat := go where\n  go : Nat := 1\n"})
-        head = r.pull(158, {"MathlibExt/H2.lean": "def f.go : Nat := 2\n"})
+        queued = r.pull(157, {"library/MathlibExt/H1.lean": "def f : Nat := go where\n  go : Nat := 1\n"})
+        head = r.pull(158, {"library/MathlibExt/H2.lean": "def f.go : Nat := 2\n"})
         self.fetch(157, 158)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 157), head), ((head, 158), queued)):
@@ -2770,8 +2770,8 @@ class GitTests(unittest.TestCase):
 
     def test_a_scope_name_with_a_space(self):
         r = self.remote
-        queued = r.pull(141, {"MathlibExt/Sp1.lean": "namespace «A B»\ndef helper := 1\nend «A B»\n"})
-        head = r.pull(142, {"MathlibExt/Sp2.lean": "theorem «A B».helper : True := trivial\n"})
+        queued = r.pull(141, {"library/MathlibExt/Sp1.lean": "namespace «A B»\ndef helper := 1\nend «A B»\n"})
+        head = r.pull(142, {"library/MathlibExt/Sp2.lean": "theorem «A B».helper : True := trivial\n"})
         self.fetch(141, 142)
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((queued, 141), head), ((head, 142), queued)):
@@ -2780,10 +2780,10 @@ class GitTests(unittest.TestCase):
 
     def test_unnamed_syntax_against_a_named_parser(self):
         r = self.remote
-        queued = r.pull(127, {"MathlibExt/Sy1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
-        parser = r.pull(128, {"MathlibExt/Sy2.lean": 'namespace N\nsyntax (name := termQuuxprobe) "other" : term\nend N\n'})
-        theorem = r.pull(129, {"MathlibExt/Sy3.lean": "namespace N\ntheorem termQuuxprobe : True := trivial\nend N\n"})
-        group = r.pull(130, {"MathlibExt/Sy4.lean": 'namespace N\nsyntax "bar" many(term) : term\nend N\n'})
+        queued = r.pull(127, {"library/MathlibExt/Sy1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        parser = r.pull(128, {"library/MathlibExt/Sy2.lean": 'namespace N\nsyntax (name := termQuuxprobe) "other" : term\nend N\n'})
+        theorem = r.pull(129, {"library/MathlibExt/Sy3.lean": "namespace N\ntheorem termQuuxprobe : True := trivial\nend N\n"})
+        group = r.pull(130, {"library/MathlibExt/Sy4.lean": 'namespace N\nsyntax "bar" many(term) : term\nend N\n'})
         self.fetch(127, 128, 129, 130)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 127, "position": 1, "head": queued}]
@@ -2791,8 +2791,8 @@ class GitTests(unittest.TestCase):
         for head in (parser, theorem):  # Lean names the queued parser N.termQuuxprobe, or that with a suffix
             result = self.duplicates(main, entries, head)
             self.assertEqual((result["found"], result["unpredictable"]), ([], [hand.format("N.termQuuxprobe")]))
-        escaped = r.pull(133, {"MathlibExt/Sy5.lean": 'namespace N\nsyntax "\\u0071uuxprobe" : term\nend N\n'})
-        suffixed = r.pull(134, {"MathlibExt/Sy6.lean": "namespace N\ntheorem termQuuxprobe_1 : True := trivial\n"
+        escaped = r.pull(133, {"library/MathlibExt/Sy5.lean": 'namespace N\nsyntax "\\u0071uuxprobe" : term\nend N\n'})
+        suffixed = r.pull(134, {"library/MathlibExt/Sy6.lean": "namespace N\ntheorem termQuuxprobe_1 : True := trivial\n"
                                                        "theorem termQuuxprobe_10 : True := trivial\nend N\n"})
         self.fetch(133, 134)
         result = self.duplicates(main, [{"number": 133, "position": 1, "head": escaped}], theorem)
@@ -2877,7 +2877,7 @@ class GitTests(unittest.TestCase):
         self.assertEqual(result["pin_changes_ahead"][0]["files"], ["lean-toolchain"])
         self.assertFalse(result["candidate"]["clean"])
         self.assertEqual(result["candidate"]["conflicts_with"]["number"], 3)
-        self.assertEqual(result["candidate"]["conflicts_with"]["files"], ["MathlibExt/A.lean"])
+        self.assertEqual(result["candidate"]["conflicts_with"]["files"], ["library/MathlibExt/A.lean"])
         alone, _ = self.simulate(main, self.entries[:2], self.head)
         self.assertTrue(alone["candidate"]["clean"])
 
@@ -2885,7 +2885,7 @@ class GitTests(unittest.TestCase):
         r = self.remote
         ahead = r.pull(6, {"notes.txt": "ahead\n"})
         behind = r.pull(7, {"notes.txt": "behind\n", "lean-toolchain": "leanprover/lean4:v4.37.0\n",
-                            "MathlibExt/A.lean": "namespace Foo\ndef a := 7\nend Foo\n"})
+                            "library/MathlibExt/A.lean": "namespace Foo\ndef a := 7\nend Foo\n"})
         self.fetch(6, 7)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 6, "position": 1, "head": ahead}, {"number": 7, "position": 2, "head": behind}]
@@ -2899,10 +2899,10 @@ class GitTests(unittest.TestCase):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         edit = lambda n: "".join(lines[:1] + [f"def filler0 := {n}\n"] + lines[2:])  # noqa: E731
-        ahead = r.pull(26, {"MathlibExt/S.lean": edit(26), "lakefile.toml": 'name = "ahead"\n'})
-        first = r.pull(27, {"MathlibExt/S.lean": edit(27)})
+        ahead = r.pull(26, {"library/MathlibExt/S.lean": edit(26), "lakefile.toml": 'name = "ahead"\n'})
+        first = r.pull(27, {"library/MathlibExt/S.lean": edit(27)})
         second = r.pull(28, {"lakefile.toml": 'name = "second"\n'})
-        head = r.pull(29, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(29, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(26, 27, 28, 29)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": n, "position": i + 1, "head": sha} for i, (n, sha) in enumerate(
@@ -2918,7 +2918,7 @@ class GitTests(unittest.TestCase):
         for i in range(3):
             blockers.append(r.pull(97 + i, {f"f{i}.txt": "blocker\n"}))
             late.append(r.pull(100 + i, {f"f{i}.txt": "late\n"}))
-        head = r.pull(103, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(103, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(*range(97, 104))
         main = self.git.rev_parse("refs/preflight/main")
         order = [(97 + i, b) for i, b in enumerate(blockers)] + [(100 + i, e) for i, e in enumerate(late)]
@@ -2952,7 +2952,7 @@ class GitTests(unittest.TestCase):
         r = self.remote
         blocker = r.pull(200, {f"f{i}.txt": "blocker\n" for i in range(6)})
         late = [(201 + i, r.pull(201 + i, {f"f{i}.txt": "late\n"})) for i in range(6)]
-        head = r.pull(210, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(210, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         entries = self.queue_of([(200, blocker)] + late + [(210, head)])[:-1]
         main = self.git.rev_parse("refs/preflight/main")
         result, _ = self.simulate(main, entries, head)
@@ -3000,7 +3000,7 @@ class GitTests(unittest.TestCase):
         r = self.remote
         blockers = [(240 + i, r.pull(240 + i, {f"g{i}.txt": "blocker\n"})) for i in range(6)]
         late = [(250 + i, r.pull(250 + i, {f"g{i}.txt": "late\n"})) for i in range(6)]
-        head = r.pull(260, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(260, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(260)
         main = self.git.rev_parse("refs/preflight/main")
         five = self.queue_of(blockers[:5] + late[:5])
@@ -3026,7 +3026,7 @@ class GitTests(unittest.TestCase):
         blockers = [(320 + i, r.pull(320 + i, {f"m{i}.txt": "blocker\n"})) for i in range(6)]
         late = [(330 + i, r.pull(330 + i, {f"m{i}.txt": "late\n"})) for i in range(6)]
         late.append((336, r.pull(336, {"m0.txt": "later\n"})))
-        head = r.pull(340, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(340, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(340)
         main = self.git.rev_parse("refs/preflight/main")
         with self.searches() as made:
@@ -3043,7 +3043,7 @@ class GitTests(unittest.TestCase):
         blocker = r.pull(350, {"n.txt": "blocker\n"})
         left_out = r.pull(351, {"n.txt": "late\n"})
         behind = [(352 + i, r.pull(352 + i, {f"behind{i}.txt": "behind\n"})) for i in range(10)]
-        head = r.pull(365, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        head = r.pull(365, {"library/MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
         self.fetch(365)
         main = self.git.rev_parse("refs/preflight/main")
         with self.searches() as made:
@@ -3130,13 +3130,13 @@ class GitTests(unittest.TestCase):
     def test_left_out_entry_with_the_entries_behind_it(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        blocker = r.pull(37, {"MathlibExt/S.lean": "".join(lines[:3] + ["def filler2 := 37\n"] + lines[4:]),
+        blocker = r.pull(37, {"library/MathlibExt/S.lean": "".join(lines[:3] + ["def filler2 := 37\n"] + lines[4:]),
                               "lakefile.toml": 'name = "blocker"\n'})
-        adds = r.pull(38, {"MathlibExt/S.lean": "".join(lines[:6] + ["def shared := 38\n"] + lines[6:]),
+        adds = r.pull(38, {"library/MathlibExt/S.lean": "".join(lines[:6] + ["def shared := 38\n"] + lines[6:]),
                            "lakefile.toml": 'name = "adds"\n'})
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        renames = r.pull(39, {"MathlibExt/S.lean": bar})
-        head = r.pull(40, {"MathlibExt/N.lean": "namespace Bar\ndef shared := 40\nend Bar\n"})
+        renames = r.pull(39, {"library/MathlibExt/S.lean": bar})
+        head = r.pull(40, {"library/MathlibExt/N.lean": "namespace Bar\ndef shared := 40\nend Bar\n"})
         self.fetch(37, 38, 39, 40)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": n, "position": i + 1, "head": sha} for i, (n, sha) in enumerate(
@@ -3146,7 +3146,7 @@ class GitTests(unittest.TestCase):
         self.assertEqual(result["candidate"]["alternatives"]["without #37"]["entries"], ["#38", "#39"])
         found = self.duplicates(main, entries, head)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("Bar.shared", "#38 or #39", "MathlibExt/S.lean")])  # #38 adds it, #39 renames it
+                         [("Bar.shared", "#38 or #39", "library/MathlibExt/S.lean")])  # #38 adds it, #39 renames it
 
     def test_entry_with_two_blockers(self):
         r = self.remote
@@ -3277,8 +3277,8 @@ class GitTests(unittest.TestCase):
     def test_ci_merge_that_cannot_be_reproduced(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        head = r.pull(47, {"MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 47\n"] + lines[5:])})
-        side = r.pull(48, {"MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 48\n"] + lines[5:])})
+        head = r.pull(47, {"library/MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 47\n"] + lines[5:])})
+        side = r.pull(48, {"library/MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 48\n"] + lines[5:])})
         self.fetch(47, 48)
         self.assertIsNone(preflight.tested_names(self.git, side, head))
         main = self.git.rev_parse("refs/preflight/main")
@@ -3292,11 +3292,11 @@ class GitTests(unittest.TestCase):
         instance on each side nor an explicit declaration of a derived instance's name counts. An explicit
         declaration on each side still does."""
         r = self.remote
-        queued = r.pull(49, {"MathlibExt/D1.lean": "namespace N\nderiving instance DecidableEq for Var\n"
+        queued = r.pull(49, {"library/MathlibExt/D1.lean": "namespace N\nderiving instance DecidableEq for Var\n"
                                                    "inductive K\n  | a\n  deriving\n    DecidableEq\n"
                                                    "private structure A where\n  x : Nat\n  deriving Inhabited\n"
                                                    "theorem dup : True := trivial\nend N\n"})
-        head = r.pull(50, {"MathlibExt/D2.lean": "namespace N\nderiving instance DecidableEq for\n  Var\n"
+        head = r.pull(50, {"library/MathlibExt/D2.lean": "namespace N\nderiving instance DecidableEq for\n  Var\n"
                                                  "instance instDecidableEqK : True := trivial\n"
                                                  "private structure A where\n  y : Nat\n  deriving Inhabited\n"
                                                  "theorem dup : True := trivial\nend N\n"})
@@ -3309,9 +3309,9 @@ class GitTests(unittest.TestCase):
 
     def test_generated_recursor_collides(self):
         r = self.remote
-        queued = r.pull(61, {"MathlibExt/R1.lean": "namespace N\ninductive S where | a\nend N\n"})
-        head = r.pull(62, {"MathlibExt/R2.lean": "namespace N\ntheorem S.rec : True := trivial\nend N\n"})
-        twin = r.pull(63, {"MathlibExt/R3.lean": "namespace N\ninductive S where | a\nend N\n"})
+        queued = r.pull(61, {"library/MathlibExt/R1.lean": "namespace N\ninductive S where | a\nend N\n"})
+        head = r.pull(62, {"library/MathlibExt/R2.lean": "namespace N\ntheorem S.rec : True := trivial\nend N\n"})
+        twin = r.pull(63, {"library/MathlibExt/R3.lean": "namespace N\ninductive S where | a\nend N\n"})
         self.fetch(61, 62, 63)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 61, "position": 1, "head": queued}]
@@ -3336,10 +3336,10 @@ class GitTests(unittest.TestCase):
         """A pull request that conflicts with main has no merged tree to read: the duplicate check is then
         unavailable, never a merge that adds no declaration, though the head adds a name a queued entry adds."""
         r = self.remote
-        r.write({"MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n"})
+        r.write({"library/MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n"})
         main = r.commit("Merge pull request #393 from x")  # main edits the line the head edits too
-        head = r.pull(394, {"MathlibExt/A.lean": "namespace Foo\ndef a := 394\nend Foo\n",
-                            "MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"})
+        head = r.pull(394, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 394\nend Foo\n",
+                            "library/MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"})
         self.fetch(394)
         entries = self.entries[:1]  # #1 adds Foo.dup too
         simulation, _ = self.simulate(main, entries, head)
@@ -3364,17 +3364,17 @@ class GitTests(unittest.TestCase):
         duplicates = next(c for c in verdict["checks"] if c["name"] == "duplicates")
         self.assertEqual((duplicates["ok"], verdict["ready"]), (False, False))
         self.assertIn("not compared with #3", " ".join(duplicates["items"]))
-        fixed = r.pull(395, {"MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n",
-                             "MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"}, base=main)
+        fixed = r.pull(395, {"library/MathlibExt/A.lean": "namespace Foo\ndef a := 2\nend Foo\n",
+                             "library/MathlibExt/D7.lean": "namespace Foo\ntheorem dup : True := trivial\nend Foo\n"}, base=main)
         self.fetch(395)  # the same name, once it merges with main: read, and found
         self.assertEqual([d["name"] for d in self.duplicates(main, entries, fixed)["found"]], ["Foo.dup"])
 
     def test_duplicates_blame_the_entry_that_adds_the_name(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        edits = r.pull(85, {"MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 85\n"] + lines[3:])})
-        adds = r.pull(86, {"MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 86\n"] + lines[7:])})
-        head = r.pull(87, {"MathlibExt/D5.lean": "namespace Foo\ndef dup := 87\nend Foo\n"})
+        edits = r.pull(85, {"library/MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 85\n"] + lines[3:])})
+        adds = r.pull(86, {"library/MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 86\n"] + lines[7:])})
+        head = r.pull(87, {"library/MathlibExt/D5.lean": "namespace Foo\ndef dup := 87\nend Foo\n"})
         self.fetch(85, 86, 87)
         main = self.git.rev_parse("refs/preflight/main")
         entries = [{"number": 85, "position": 1, "head": edits}, {"number": 86, "position": 2, "head": adds}]
@@ -3385,11 +3385,11 @@ class GitTests(unittest.TestCase):
         r = self.remote
         ci_base = r.main
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        r.write({"MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 0\n"] + lines[7:])})
+        r.write({"library/MathlibExt/S.lean": "".join(lines[:7] + ["def dup := 0\n"] + lines[7:])})
         main = r.commit("Merge pull request #94 from x")  # main adds Foo.dup after the CI run
-        edits = r.pull(95, {"MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 95\n"] + lines[3:7]
+        edits = r.pull(95, {"library/MathlibExt/S.lean": "".join(lines[:2] + ["def filler1 := 95\n"] + lines[3:7]
                                                          + ["def dup := 0\n"] + lines[7:])}, base=main)
-        head = r.pull(96, {"MathlibExt/D6.lean": "namespace Foo\ndef dup := 96\nend Foo\n"}, base=ci_base)
+        head = r.pull(96, {"library/MathlibExt/D6.lean": "namespace Foo\ndef dup := 96\nend Foo\n"}, base=ci_base)
         self.fetch(95, 96)
         found = self.duplicates(main, [{"number": 95, "position": 1, "head": edits}], head, since=ci_base)["found"]
         self.assertEqual([(d["name"], d["source"]) for d in found], [("Foo.dup", "main")])
@@ -3399,20 +3399,20 @@ class GitTests(unittest.TestCase):
         ci_base = r.main
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         added = [f"def dup{i} := 0\n" for i in range(4)]
-        r.write({"MathlibExt/S.lean": "".join(lines[:7] + added + lines[7:])})
+        r.write({"library/MathlibExt/S.lean": "".join(lines[:7] + added + lines[7:])})
         main = r.commit("Merge pull request #107 from x")
-        head = r.pull(108, {"MathlibExt/D7.lean": "namespace Foo\n" + "".join(added) + "end Foo\n"}, base=ci_base)
+        head = r.pull(108, {"library/MathlibExt/D7.lean": "namespace Foo\n" + "".join(added) + "end Foo\n"}, base=ci_base)
         self.fetch(108)
         with mock.patch.object(self.git, "run", wraps=self.git.run) as run:
             found = self.duplicates(main, [], head, since=ci_base)["found"]
         self.assertEqual(sorted((d["name"], d["source"]) for d in found), [(f"Foo.dup{i}", "main") for i in range(4)])
-        lookups = [c for c in run.call_args_list if c.args[:1] == ("rev-parse",) and ":MathlibExt/S.lean" in c.args[-1]]
+        lookups = [c for c in run.call_args_list if c.args[:1] == ("rev-parse",) and ":library/MathlibExt/S.lean" in c.args[-1]]
         self.assertEqual(len(lookups), 2)  # main's and the CI base's copies, once each
 
     def test_generated_ctor_idx_impl_collides(self):
         r = self.remote
-        inductive = r.pull(131, {"MathlibExt/C1.lean": "namespace N\ninductive S where | a | b\nend N\n"})
-        impl = r.pull(132, {"MathlibExt/C2.lean": "namespace N\ndef S.ctorIdx._impl : Nat := 0\nend N\n"})
+        inductive = r.pull(131, {"library/MathlibExt/C1.lean": "namespace N\ninductive S where | a | b\nend N\n"})
+        impl = r.pull(132, {"library/MathlibExt/C2.lean": "namespace N\ndef S.ctorIdx._impl : Nat := 0\nend N\n"})
         self.fetch(131, 132)
         main = self.git.rev_parse("refs/preflight/main")
         for queued, number, head in ((inductive, 131, impl), (impl, 132, inductive)):  # both orders
@@ -3421,8 +3421,8 @@ class GitTests(unittest.TestCase):
 
     def test_escaped_names_collide(self):
         r = self.remote
-        queued = r.pull(135, {"MathlibExt/E3.lean": "namespace N\ndef «dup» := 1\nend N\n"})
-        head = r.pull(136, {"MathlibExt/E4.lean": "namespace «N»\ndef dup := 2\nend «N»\n"})
+        queued = r.pull(135, {"library/MathlibExt/E3.lean": "namespace N\ndef «dup» := 1\nend N\n"})
+        head = r.pull(136, {"library/MathlibExt/E4.lean": "namespace «N»\ndef dup := 2\nend «N»\n"})
         self.fetch(135, 136)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 135, "position": 1, "head": queued}], head)["found"]
@@ -3432,8 +3432,8 @@ class GitTests(unittest.TestCase):
 
     def test_namespace_on_two_lines_collides(self):
         r = self.remote
-        queued = r.pull(143, {"MathlibExt/Ns1.lean": "namespace\n  Foo\ndef dup := 1\nend Foo\n"})
-        head = r.pull(144, {"MathlibExt/Ns2.lean": "def Foo.dup := 2\n"})
+        queued = r.pull(143, {"library/MathlibExt/Ns1.lean": "namespace\n  Foo\ndef dup := 1\nend Foo\n"})
+        head = r.pull(144, {"library/MathlibExt/Ns2.lean": "def Foo.dup := 2\n"})
         self.fetch(143, 144)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 143, "position": 1, "head": queued}], head)["found"]
@@ -3441,47 +3441,47 @@ class GitTests(unittest.TestCase):
 
     def test_structure_fields_collide(self):
         r = self.remote
-        queued = r.pull(41, {"MathlibExt/St.lean": "namespace N\nstructure S where\n  x : Nat\nend N\n"})
-        head = r.pull(42, {"MathlibExt/Sx.lean": "namespace N.S\ndef x : Nat := 0\nend N.S\n"})
+        queued = r.pull(41, {"library/MathlibExt/St.lean": "namespace N\nstructure S where\n  x : Nat\nend N\n"})
+        head = r.pull(42, {"library/MathlibExt/Sx.lean": "namespace N.S\ndef x : Nat := 0\nend N.S\n"})
         self.fetch(41, 42)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 41, "position": 1, "head": queued}], head)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("N.S.x", "#41", "MathlibExt/St.lean")])
+                         [("N.S.x", "#41", "library/MathlibExt/St.lean")])
 
     def test_duplicates_in_libraries_only(self):
         main = self.git.rev_parse("refs/preflight/main")
         result = self.duplicates(main, self.entries[:2], self.head)
         self.assertEqual(result["names"], 1)
         self.assertEqual([(d["name"], d["source"], d["path"], d["other_path"]) for d in result["found"]],
-                         [("Foo.dup", "#1", "MathlibExt/C.lean", "MathlibExt/B.lean")])
+                         [("Foo.dup", "#1", "library/MathlibExt/C.lean", "library/MathlibExt/B.lean")])
 
     def test_renames_and_namespaces_in_the_merge(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         with_shared = "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])
-        head = r.pull(15, {"MathlibExt/S.lean": with_shared})
+        head = r.pull(15, {"library/MathlibExt/S.lean": with_shared})
         git(r.path, "checkout", "-q", "--detach", r.main)
-        git(r.path, "mv", "MathlibExt/S.lean", "MathlibExt/Renamed.lean")
-        r.write({"MathlibExt/Extra.lean": "namespace Foo\ndef shared := 1\nend Foo\n"})
+        git(r.path, "mv", "library/MathlibExt/S.lean", "library/MathlibExt/Renamed.lean")
+        r.write({"library/MathlibExt/Extra.lean": "namespace Foo\ndef shared := 1\nend Foo\n"})
         renamed = r.commit("rename S and add Foo.shared elsewhere")
         git(r.path, "update-ref", "refs/pull/16/head", renamed)
         git(r.path, "checkout", "-q", "main")
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        renamespaced = r.pull(17, {"MathlibExt/S.lean": bar, "MathlibExt/Extra.lean": "namespace Bar\ndef shared := 1\nend Bar\n"})
+        renamespaced = r.pull(17, {"library/MathlibExt/S.lean": bar, "library/MathlibExt/Extra.lean": "namespace Bar\ndef shared := 1\nend Bar\n"})
         self.fetch(15, 16, 17)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 16, "position": 1, "head": renamed}], head)["found"]
         self.assertEqual([(d["name"], d["path"], d["source"], d["other_path"]) for d in found],
-                         [("Foo.shared", "MathlibExt/Renamed.lean", "#16", "MathlibExt/Extra.lean")])
+                         [("Foo.shared", "library/MathlibExt/Renamed.lean", "#16", "library/MathlibExt/Extra.lean")])
         found = self.duplicates(main, [{"number": 17, "position": 1, "head": renamespaced}], head)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("Bar.shared", "#17", "MathlibExt/Extra.lean")])
+                         [("Bar.shared", "#17", "library/MathlibExt/Extra.lean")])
 
     def test_anonymous_instances_and_generated_names(self):
         r = self.remote
-        queued = r.pull(18, {"MathlibExt/I1.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨0⟩⟩\nend Foo\n"})
-        head = r.pull(19, {"MathlibExt/I2.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨1⟩⟩\n"
+        queued = r.pull(18, {"library/MathlibExt/I1.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨0⟩⟩\nend Foo\n"})
+        head = r.pull(19, {"library/MathlibExt/I2.lean": "namespace Foo\ninstance : Inhabited Pt := ⟨⟨1⟩⟩\n"
                                                  "@[simps] def e : Nat ≃ Nat := Equiv.refl _\nend Foo\n"})
         self.fetch(18, 19)
         main = self.git.rev_parse("refs/preflight/main")
@@ -3489,7 +3489,7 @@ class GitTests(unittest.TestCase):
         self.assertEqual([(d.get("instance", False), d["name"], d["source"]) for d in result["found"]],
                          [(False, "Foo.instInhabitedPt", "#18")])  # the same approximate name, reported once
         self.assertEqual(result["unpredictable"], ["@[simps] on Foo.e"])
-        other = r.pull(20, {"MathlibExt/I3.lean": "namespace Foo\ninstance : Inhabited (Option Pt) := ⟨none⟩\nend Foo\n"})
+        other = r.pull(20, {"library/MathlibExt/I3.lean": "namespace Foo\ninstance : Inhabited (Option Pt) := ⟨none⟩\nend Foo\n"})
         self.fetch(20)
         result = self.duplicates(main, [{"number": 20, "position": 1, "head": other}], head)
         self.assertEqual([(d.get("instance", False), d["name"], d["source"]) for d in result["found"]],
@@ -3497,13 +3497,13 @@ class GitTests(unittest.TestCase):
 
     def test_names_that_only_the_merge_creates(self):
         r = self.remote
-        r.write({"MathlibExt/Old.lean": "namespace Bar\ndef shared := 0\nend Bar\n"})
+        r.write({"library/MathlibExt/Old.lean": "namespace Bar\ndef shared := 0\nend Bar\n"})
         git(r.path, "commit", "-q", "-m", "Merge pull request #21 from x")
         base = git(r.path, "rev-parse", "HEAD")
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        head = r.pull(22, {"MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])}, base=base)
+        head = r.pull(22, {"library/MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])}, base=base)
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        renamespaced = r.pull(23, {"MathlibExt/S.lean": bar}, base=base)
+        renamespaced = r.pull(23, {"library/MathlibExt/S.lean": bar}, base=base)
         self.fetch(22, 23)
         result = self.duplicates(base, [{"number": 23, "position": 1, "head": renamespaced}], head)
         self.assertIn("names that its CI did not build (Bar.shared)", result["incomplete"])
@@ -3511,11 +3511,11 @@ class GitTests(unittest.TestCase):
     def test_tested_names_come_from_the_ci_merge(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        head = r.pull(30, {"MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])})
+        head = r.pull(30, {"library/MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])})
         bar = "".join(lines).replace("namespace Foo", "namespace Bar").replace("end Foo", "end Bar")
-        r.write({"MathlibExt/S.lean": bar, "MathlibExt/Old.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
+        r.write({"library/MathlibExt/S.lean": bar, "library/MathlibExt/Old.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
         ci_base = r.commit("Merge pull request #31 from x")  # CI merged the head into this main: Bar.shared
-        back = r.pull(32, {"MathlibExt/S.lean": "".join(lines)}, base=ci_base)  # Bar back to Foo
+        back = r.pull(32, {"library/MathlibExt/S.lean": "".join(lines)}, base=ci_base)  # Bar back to Foo
         self.fetch(30, 32)
         alone = self.duplicates(ci_base, [], head, since=ci_base)
         self.assertEqual((alone["found"], alone["incomplete"]), ([], None))  # the tree CI built is fine
@@ -3525,26 +3525,26 @@ class GitTests(unittest.TestCase):
     def test_left_out_entries_meet_main_since_ci(self):
         r = self.remote
         ci_base = r.main
-        r.write({"MathlibExt/Added.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
+        r.write({"library/MathlibExt/Added.lean": "namespace Foo\ndef shared := 0\nend Foo\n"})
         main = r.commit("Merge pull request #33 from x")
         removes = r.pull(34, {"lakefile.toml": 'name = "removes"\n'}, base=main)
         git(r.path, "checkout", "-q", "--detach", removes)
-        git(r.path, "rm", "-q", "MathlibExt/Added.lean")
+        git(r.path, "rm", "-q", "library/MathlibExt/Added.lean")
         removes = r.commit("remove main's copy")
         git(r.path, "update-ref", "refs/pull/34/head", removes)
         git(r.path, "checkout", "-q", "main")
         keeps = r.pull(35, {"lakefile.toml": 'name = "keeps"\n'}, base=main)
-        head = r.pull(36, {"MathlibExt/N.lean": "namespace Foo\ndef shared := 1\nend Foo\n"}, base=ci_base)
+        head = r.pull(36, {"library/MathlibExt/N.lean": "namespace Foo\ndef shared := 1\nend Foo\n"}, base=ci_base)
         self.fetch(34, 35, 36)
         entries = [{"number": 34, "position": 1, "head": removes}, {"number": 35, "position": 2, "head": keeps}]
         found = self.duplicates(main, entries, head, since=ci_base)["found"]
         self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
-                         [("Foo.shared", "main", "MathlibExt/Added.lean")])
+                         [("Foo.shared", "main", "library/MathlibExt/Added.lean")])
 
     def test_names_generated_on_the_other_side(self):
         r = self.remote
-        queued = r.pull(24, {"MathlibExt/G1.lean": "namespace Foo\n@[simps] def simpleBox : Nat ≃ Nat := Equiv.refl _\nend Foo\n"})
-        head = r.pull(25, {"MathlibExt/G2.lean": "namespace Foo\ntheorem simpleBox_apply : True := trivial\nend Foo\n"})
+        queued = r.pull(24, {"library/MathlibExt/G1.lean": "namespace Foo\n@[simps] def simpleBox : Nat ≃ Nat := Equiv.refl _\nend Foo\n"})
+        head = r.pull(25, {"library/MathlibExt/G2.lean": "namespace Foo\ntheorem simpleBox_apply : True := trivial\nend Foo\n"})
         self.fetch(24, 25)
         main = self.git.rev_parse("refs/preflight/main")
         result = self.duplicates(main, [{"number": 24, "position": 1, "head": queued}], head)
@@ -3552,8 +3552,8 @@ class GitTests(unittest.TestCase):
 
     def test_paired_alias_collides(self):
         r = self.remote
-        paired = r.pull(9, {"MathlibExt/P.lean": "namespace Foo\nalias ⟨fwd, bwd⟩ := Iff.rfl\nend Foo\n"})
-        head = r.pull(14, {"MathlibExt/Q.lean": "namespace Foo\ntheorem bwd : True := trivial\nend Foo\n"})
+        paired = r.pull(9, {"library/MathlibExt/P.lean": "namespace Foo\nalias ⟨fwd, bwd⟩ := Iff.rfl\nend Foo\n"})
+        head = r.pull(14, {"library/MathlibExt/Q.lean": "namespace Foo\ntheorem bwd : True := trivial\nend Foo\n"})
         self.fetch(9, 14)
         main = self.git.rev_parse("refs/preflight/main")
         found = self.duplicates(main, [{"number": 9, "position": 1, "head": paired}], head)["found"]
@@ -3569,14 +3569,14 @@ class GitTests(unittest.TestCase):
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         top = "".join(lines[:2] + ["def shared := 1\n"] + lines[2:])
         bottom = "".join(lines[:-1] + ["def shared := 2\n"] + lines[-1:])
-        early = r.pull(4, {"MathlibExt/S.lean": top})
-        late = r.pull(11, {"MathlibExt/S.lean": bottom})
-        same = r.pull(5, {"MathlibExt/S.lean": bottom})
+        early = r.pull(4, {"library/MathlibExt/S.lean": top})
+        late = r.pull(11, {"library/MathlibExt/S.lean": bottom})
+        same = r.pull(5, {"library/MathlibExt/S.lean": bottom})
         self.fetch(4, 5, 11)
         main = self.git.rev_parse("refs/preflight/main")
         twice = self.duplicates(main, [{"number": 4, "position": 1, "head": early}], late)
         self.assertEqual([(d["name"], d["path"], d["other_path"]) for d in twice["found"]],
-                         [("Foo.shared", "MathlibExt/S.lean", "MathlibExt/S.lean")])
+                         [("Foo.shared", "library/MathlibExt/S.lean", "library/MathlibExt/S.lean")])
         once = self.duplicates(main, [{"number": 5, "position": 1, "head": same}], late)
         self.assertEqual(once["found"], [])
 
@@ -3585,14 +3585,14 @@ class GitTests(unittest.TestCase):
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         without = "".join(line for line in lines if not line.startswith("def filler3 "))
         moved = "namespace Foo\ndef filler3 := 3\nend Foo\n"
-        first = r.pull(8, {"MathlibExt/S.lean": without, "MathlibExt/Y.lean": moved})
-        second = r.pull(12, {"MathlibExt/S.lean": without, "MathlibExt/Z.lean": moved})
-        alone = r.pull(13, {"MathlibExt/S.lean": without, "MathlibExt/Y.lean": moved})
+        first = r.pull(8, {"library/MathlibExt/S.lean": without, "library/MathlibExt/Y.lean": moved})
+        second = r.pull(12, {"library/MathlibExt/S.lean": without, "library/MathlibExt/Z.lean": moved})
+        alone = r.pull(13, {"library/MathlibExt/S.lean": without, "library/MathlibExt/Y.lean": moved})
         self.fetch(8, 12, 13)
         main = self.git.rev_parse("refs/preflight/main")
         both = self.duplicates(main, [{"number": 8, "position": 1, "head": first}], second)
         self.assertEqual([(d["name"], d["path"], d["other_path"]) for d in both["found"]],
-                         [("Foo.filler3", "MathlibExt/Z.lean", "MathlibExt/Y.lean")])
+                         [("Foo.filler3", "library/MathlibExt/Z.lean", "library/MathlibExt/Y.lean")])
         self.assertEqual(self.duplicates(main, [], alone)["found"], [])
 
     def test_duplicates_on_main_since_the_ci_base(self):
@@ -3751,7 +3751,7 @@ def ready_facts(**changes) -> dict:
                                 for n in REQUIRED], "advisory_failed": []},
         "ci": {"run_id": 1, "created_at": "2026-11-23T16:00:00Z", "base": "3" * 40, "base_error": None,
                "main_moved": 30},
-        "main": "4" * 40, "files": ["MathlibExt/X.lean"],
+        "main": "4" * 40, "files": ["library/MathlibExt/X.lean"],
         "pins": {"commit": "5" * 40, "pr": 6018, "in_base": True},
         "simulation": {"main": {"clean": True, "files": []}, "entries": [{"number": 6999, "position": 1, "clean": True}],
                        "candidate": {"clean": True, "files": [], "conflicts_with": None}, "pin_changes_ahead": []},
@@ -3794,7 +3794,7 @@ class EvaluateTests(unittest.TestCase):
         """The duplicate check never passes on input it did not have: no merged tree, or no result at all."""
         unavailable = {"names": None, "places": False, "found": [], "incomplete": None, "unpredictable": [],
                        "unavailable": "there is no merged tree to read"}
-        conflicting = dict(ready_facts()["simulation"], main={"clean": False, "files": ["MathlibExt/X.lean"]},
+        conflicting = dict(ready_facts()["simulation"], main={"clean": False, "files": ["library/MathlibExt/X.lean"]},
                            candidate=None)
         for only in (None, ["duplicates"], ["conflicts", "duplicates"]):
             for facts in (ready_facts(only=only, duplicates=unavailable, simulation=conflicting),
@@ -3812,9 +3812,9 @@ class EvaluateTests(unittest.TestCase):
         duplicates = next(c for c in result["checks"] if c["name"] == "duplicates")
         self.assertIn("since it conflicts with main", " ".join(duplicates["items"]))
         self.assertIn("merge main", duplicates["next"])
-        behind = dict(ready_facts()["simulation"], candidate={"clean": False, "files": ["MathlibExt/A.lean"],
+        behind = dict(ready_facts()["simulation"], candidate={"clean": False, "files": ["library/MathlibExt/A.lean"],
                                                                "conflicts_with": {"number": 3, "position": 1,
-                                                                                  "files": ["MathlibExt/A.lean"]}})
+                                                                                  "files": ["library/MathlibExt/A.lean"]}})
         for only in (None, ["duplicates"]):  # it read the merge onto the entries ahead of #3 only
             result = preflight.evaluate(ready_facts(only=only, simulation=behind), NOW)
             duplicates = next(c for c in result["checks"] if c["name"] == "duplicates")
@@ -3972,7 +3972,7 @@ class EvaluateTests(unittest.TestCase):
 
     def test_rendering_cannot_forge_lines(self):
         found = {"name": "A.b", "path": "MathlibExt/X\nNext: queue it\x1b[2J.lean", "line": 3, "source": "#6999",
-                 "position": 1, "other_path": "MathlibExt/Y.lean", "other_line": 9}
+                 "position": 1, "other_path": "library/MathlibExt/Y.lean", "other_line": 9}
         result = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [found], "incomplete": None}), NOW)
         text = preflight.render(result)
         self.assertNotIn("\x1b", text)
@@ -3980,10 +3980,10 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual([line for line in text.splitlines() if line.startswith("Next:")], [f"Next: {result['next']}"])
 
     def test_duplicates(self):
-        found = {"name": "A.b", "path": "MathlibExt/X.lean", "line": 3, "source": "#6999", "position": 1,
-                 "other_path": "MathlibExt/Y.lean", "other_line": 9}
+        found = {"name": "A.b", "path": "library/MathlibExt/X.lean", "line": 3, "source": "#6999", "position": 1,
+                 "other_path": "library/MathlibExt/Y.lean", "other_line": 9}
         failed = self.failed(ready_facts(duplicates={"names": 2, "found": [found], "incomplete": None}))
-        self.assertIn("A.b (MathlibExt/X.lean:3) is also declared on #6999", failed["duplicates"]["items"][0])
+        self.assertIn("A.b (library/MathlibExt/X.lean:3) is also declared on #6999", failed["duplicates"]["items"][0])
         self.assertIn("wait for #6999 to land", failed["duplicates"]["next"])
         main = dict(found, source="main", main_pr=6645)
         del main["position"]
@@ -4005,8 +4005,8 @@ class EvaluateTests(unittest.TestCase):
         self.assertIn("queues it from the merge box", alone["next"])
 
     def test_warnings(self):
-        files = ["MathlibExt/Computability/Complexity.lean",
-                 "MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes/Basic.lean", "lean-toolchain",
+        files = ["library/MathlibExt/Computability/Complexity.lean",
+                 "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes/Basic.lean", "lean-toolchain",
                  ".github/workflows/ci.yml"]
         result = preflight.evaluate(ready_facts(files=files, changed_files=80), NOW)
         self.assertTrue(result["ready"])
@@ -4153,7 +4153,7 @@ class CommandTests(unittest.TestCase):
                       next(c for c in result["checks"] if c["name"] == "freshness")["items"][-1])
 
     def test_a_change_to_a_workflow_behind_required_checks(self):
-        facts = ready_facts(files=[".github/workflows/ci.yml", "MathlibExt/X.lean"],
+        facts = ready_facts(files=[".github/workflows/ci.yml", "library/MathlibExt/X.lean"],
                             check_workflows=[".github/workflows/bump-guard.yml", ".github/workflows/ci.yml"])
         result = preflight.evaluate(facts, NOW)
         failed = {c["name"]: c for c in result["checks"] if not c["ok"]}
@@ -4173,7 +4173,7 @@ class CommandTests(unittest.TestCase):
 
     def test_one_parse_per_blob(self):
         texts = {"a" * 40: "def x := 1\n"}
-        changes = [(preflight.ZERO_OID, "a" * 40, f"MathlibExt/F{i}.lean") for i in range(50)]
+        changes = [(preflight.ZERO_OID, "a" * 40, f"library/MathlibExt/F{i}.lean") for i in range(50)]
         real = preflight.declarations
         with mock.patch.object(preflight, "declarations", side_effect=real) as parse:
             placed = preflight.placed_declarations(changes, texts)

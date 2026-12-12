@@ -210,7 +210,7 @@ related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      Lake dependency. MathlibExt extends Mathlib; MathlibExt/BACKPORTS.md lists the
+      Lake dependency. MathlibExt extends Mathlib; library/MathlibExt/BACKPORTS.md lists the
       Mathlib-derived code it maintains.
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
@@ -247,13 +247,13 @@ status:
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
     - declaration: "MathlibExt.AlgebraicGeometry.EllipticCurve.HasseBoundWanted.hasse_bound"
-      file: "MathlibExt/AlgebraicGeometry/EllipticCurve/HasseBound.lean"
+      file: "library/MathlibExt/AlgebraicGeometry/EllipticCurve/HasseBound.lean"
       sorry_count: 0
       note: >-
         For an elliptic curve over a finite field with q elements and N points,
         including the point at infinity: (q + 1 - N)² ≤ 4q in ℤ.
     - declaration: "MathlibExt.Analysis.CStarAlgebra.KadisonSingerWanted.kadison_singer_paving"
-      file: "MathlibExt/Analysis/CStarAlgebra/KadisonSinger.lean"
+      file: "library/MathlibExt/Analysis/CStarAlgebra/KadisonSinger.lean"
       sorry_count: 0
       note: >-
         For every ε > 0 there is r > 0 such that for every n and every
@@ -264,7 +264,7 @@ status:
         is known to be equivalent to the Kadison–Singer problem; the
         equivalence is not formalized here.
     - declaration: "StatMech.KingmanSigned.kingman_ae_general"
-      file: "MathlibExt/Dynamics/Ergodic/KingmanSigned.lean"
+      file: "library/MathlibExt/Dynamics/Ergodic/KingmanSigned.lean"
       sorry_count: 0
       note: >-
         Let T preserve a finite measure and let X be a subadditive cocycle over
@@ -273,7 +273,7 @@ status:
         and integrability of the limit are stated separately, for nonnegative
         cocycles.
     - declaration: "StatMech.Percolation.sharp_phase_transition"
-      file: "MathlibExt/Probability/Percolation/SharpnessTheorem.lean"
+      file: "library/MathlibExt/Probability/Percolation/SharpnessTheorem.lean"
       sorry_count: 0
       note: >-
         Bernoulli bond percolation on ℤ^d, d ≥ 1: p̃_c = p_c; the one-arm
@@ -283,7 +283,7 @@ status:
         StatMech.Percolation.sharp_phase_transition_pc gives the exponential
         decay for every p < p_c.
     - declaration: "StatMech.Sharpness.ising_sharp_phase_transition"
-      file: "PhyslibExt/CondensedMatter/IsingModel/Sharpness/IsingSharpnessTheorem.lean"
+      file: "library/PhyslibExt/CondensedMatter/IsingModel/Sharpness/IsingSharpnessTheorem.lean"
       sorry_count: 0
       note: >-
         Nearest-neighbour Ising model on ℤ^d, d ≥ 2: for β ≥ β_c the

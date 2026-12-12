@@ -61,6 +61,15 @@ See scripts/metrics/QUALITY_EVAL.md for the protocol, commands and limitations.
 Row = dict[str, Any]
 UPSTREAM_COMMIT = "0f3f1778e65c3118ffb9bf4644e55b2b406abede"
 ATLAS_ROOTS = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
+# Their folders: the libraries' sources are under library/ (lakefile.toml's srcDir).
+ATLAS_PATHS = tuple(f"library/{root}" for root in ATLAS_ROOTS)
+
+
+def atlas_root(path: str) -> str:
+    """The library a path relative to the repository root is in: its first folder below library/, or its first folder
+    for a path of the layout before library/ or of another package."""
+    parts = PurePosixPath(path).parts
+    return parts[1] if parts[:1] == ("library",) and len(parts) > 1 else (parts[0] if parts else "")
 MATHLIB_EXCLUDED = {"Tactic", "Util", "Lean", "Testing", "Deprecated"}
 INDICATORS = ("unnecessary-hypotheses", "duplicates-mathlib-inclusive", "repeated-proof-machinery")
 RUNNER_BYTES = Path(__file__).read_bytes()
@@ -252,7 +261,7 @@ def eligible_path(path: str, library: str) -> bool:
     if not parts or not path.endswith(".lean") or "Certificates" in parts:
         return False
     if library == "atlas":
-        return parts[0] in ATLAS_ROOTS
+        return atlas_root(path) in ATLAS_ROOTS
     return parts[0] == "Mathlib" and not (len(parts) > 1 and parts[1] in MATHLIB_EXCLUDED)
 
 
@@ -373,7 +382,7 @@ def scan_population(corpus: Path, library: str, paths: list[str], upstream: Upst
         commands = upstream.scan.split_commands(masked, docs, {"theorem_wanted", "def_wanted"})
         has_module = any(command.head == "module" for command in commands)
         declarations, _ = upstream.scan.scan(text, extra_other={"theorem_wanted", "def_wanted"})
-        root = PurePosixPath(path).parts[0]
+        root = atlas_root(path) if library == "atlas" else PurePosixPath(path).parts[0]
         counts = roots.setdefault(root, {"public_theorems": 0, "private_theorems": 0,
                                         "module_private_theorems": 0, "files": 0,
                                         "files_with_two_theorems": 0})
@@ -472,7 +481,7 @@ def prepare(args: argparse.Namespace) -> None:
         if git(checkout, "rev-parse", "HEAD") != package["rev"]:
             raise ValueError(f"Dependency pin mismatch: {package['name']}")
     run.mkdir(parents=True)
-    sources: Row = {"atlas": snapshot(repo, run / "corpus" / "atlas", ATLAS_ROOTS + (
+    sources: Row = {"atlas": snapshot(repo, run / "corpus" / "atlas", ATLAS_PATHS + (
         "lake-manifest.json", "lakefile.toml", "lean-toolchain"))}
     for package in packages:
         sources[package["name"]] = snapshot(packages_root / package["name"], run / "corpus" / package["name"])
@@ -631,7 +640,8 @@ def cited_name(verdict: Row) -> str:
 def module_file(module: str, roots: list[Path]) -> Path | None:
     parts = module.split(".")
     for root in roots:
-        bases = [root / "src", root / "src" / "lake", root] if root.name == "lean-core" else [root]
+        bases = ([root / "src", root / "src" / "lake", root] if root.name == "lean-core"
+                 else [root, root / "library", root / "library" / "tests"])
         for base in bases:
             path = base.joinpath(*parts).with_suffix(".lean")
             if path.is_file():
@@ -1362,7 +1372,7 @@ def sq_statements(text: str, path: str) -> List[Dict]:
         end = next((k for k in range(i + 1, len(lines)) if SQ_TOP_LEVEL.match(lines[k])), len(lines))
         while end > i + 1 and not lines[end - 1].strip():
             end -= 1
-        out.append(dict(id=full, path=path, library=path.split("/")[0], line=start + 1, end=end,
+        out.append(dict(id=full, path=path, library=atlas_root(path), line=start + 1, end=end,
                         text="\n".join(lines[start:end])[:SQ_MAX_CHARS]))
     return out
 
@@ -1384,7 +1394,7 @@ def sq_blobs(repo: Path, ref: str, paths: List[str]) -> Iterator[Tuple[str, str]
 
 def sq_population(repo: Path, ref: str, paths: Optional[List[str]] = None) -> List[Dict]:
     if paths is None:
-        paths = sq_git(repo, "ls-tree", "-r", "--name-only", ref, "--", *ATLAS_ROOTS).splitlines()
+        paths = sq_git(repo, "ls-tree", "-r", "--name-only", ref, "--", *ATLAS_PATHS).splitlines()
     rows = []
     for path, text in sq_blobs(repo, ref, [p for p in paths if p.endswith(".lean")]):
         rows.extend(sq_statements(text, path))
@@ -1392,9 +1402,14 @@ def sq_population(repo: Path, ref: str, paths: Optional[List[str]] = None) -> Li
 
 
 def sq_added_since(repo: Path, base: str, commit: str, current: List[Dict]) -> List[Dict]:
-    """Statements of `commit` in files changed since `base` whose qualified name those files lacked."""
-    changed = sq_git(repo, "diff", "--name-only", "--no-renames", base, commit, "--", *ATLAS_ROOTS).splitlines()
-    old = {r["id"] for r in sq_population(repo, base, changed)}
+    """Statements of `commit` in files changed since `base` whose qualified name those files lacked. A base from before
+    the libraries moved under library/ has each such file at its earlier path, without `library/`: it is read there
+    too, so that a statement the move only relocates is not new."""
+    # The earlier folders too, so that a statement moved across the move into another file is found in its old one.
+    changed = sq_git(repo, "diff", "--name-only", "--no-renames", base, commit, "--", *ATLAS_PATHS,
+                     *ATLAS_ROOTS).splitlines()
+    earlier = [path.removeprefix("library/") for path in changed]
+    old = {r["id"] for r in sq_population(repo, base, sorted(set(changed) | set(earlier)))}
     changed_set = set(changed)
     return [r for r in current if r["path"] in changed_set and r["id"] not in old]
 
@@ -1498,7 +1513,7 @@ def sq_run(args: argparse.Namespace, repo: Optional[Path] = None) -> Dict:
     mathlib = Path(args.mathlib)
     if sq_git(mathlib, "rev-parse", "HEAD").strip() != pinned:
         sys.exit(f"--mathlib must be checked out at the commit lake-manifest.json pins, {pinned[:10]}")
-    for checkout, roots in ((repo, ATLAS_ROOTS), (mathlib, ("Mathlib",))):
+    for checkout, roots in ((repo, ATLAS_PATHS), (mathlib, ("Mathlib",))):
         if sq_git(checkout, "diff", "--name-only", "HEAD", "--", *roots):
             sys.exit(f"{checkout} has uncommitted changes under {', '.join(roots)}")
 
@@ -1513,7 +1528,8 @@ def sq_run(args: argparse.Namespace, repo: Optional[Path] = None) -> Dict:
 
     # Freeze the only sources the judges may read: committed files, no Git metadata or scripts.
     out.mkdir(parents=True)
-    present = tuple(lib for lib in ATLAS_ROOTS if lib in sq_git(repo, "ls-tree", "--name-only", commit).split())
+    present = tuple(path for path in ATLAS_PATHS
+                    if path in sq_git(repo, "ls-tree", "--name-only", commit, "--", "library/").split())
     frozen = (snapshot(repo, out / "source", present)["commit"].strip(),
               snapshot(mathlib, out / "mathlib", ("Mathlib",))["commit"].strip())
     if frozen != (commit, pinned):

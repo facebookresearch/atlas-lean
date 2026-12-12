@@ -447,10 +447,10 @@ jobs:
           specs=(
             .github/workflows/ci.yml lean-toolchain lakefile.toml lake-manifest.json
             scripts ':(exclude,glob)scripts/**/*.json' ':(exclude,glob)scripts/**/*.jsonl'
-            MathlibExt/AlgebraicGeometry/ProjHomExtBasicOpen.lean
-            MathlibExt/AlgebraicGeometry/SeparatedOpenCover.lean
-            MathlibExtTest/AlgebraicGeometry/ProjHomExtBasicOpen.lean
-            MathlibExtTest/AlgebraicGeometry/SeparatedOpenCover.lean
+            library/MathlibExt/AlgebraicGeometry/ProjHomExtBasicOpen.lean
+            library/MathlibExt/AlgebraicGeometry/SeparatedOpenCover.lean
+            library/tests/MathlibExtTest/AlgebraicGeometry/ProjHomExtBasicOpen.lean
+            library/tests/MathlibExtTest/AlgebraicGeometry/SeparatedOpenCover.lean
           )
           # Any failure leaves no fingerprint, so the tests run.
           digest="$({

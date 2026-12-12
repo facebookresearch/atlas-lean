@@ -61,11 +61,11 @@ def module(names: list[str], heading: str = "") -> str:
 
 
 LEAN = {
-    "MathlibExt/Algebra/First.lean": module(FIRST, "Results of the first module"),
-    "MathlibExt/Algebra/Second.lean": module(SECOND),
-    "MathlibExt/Algebra/PolyA.lean": module(["poly_a1", "poly_a2"]),
-    "MathlibExt/Algebra/PolyB.lean": module(["poly_b1"]),
-    "MathlibExt/Algebra/Single.lean": module(["single"]),
+    "library/MathlibExt/Algebra/First.lean": module(FIRST, "Results of the first module"),
+    "library/MathlibExt/Algebra/Second.lean": module(SECOND),
+    "library/MathlibExt/Algebra/PolyA.lean": module(["poly_a1", "poly_a2"]),
+    "library/MathlibExt/Algebra/PolyB.lean": module(["poly_b1"]),
+    "library/MathlibExt/Algebra/Single.lean": module(["single"]),
 }
 
 
@@ -712,7 +712,7 @@ class PlanningAndMoves(unittest.TestCase):
 
     def test_a_field_nest_that_would_split_a_placement_is_refused(self) -> None:
         fixture = Fixture(self)
-        fixture.write("MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
+        fixture.write("library/MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
         fixture.add_page("Algebra/polynomials/single-two.md", "# Single two\n\nThe statement single_two.\n",
                          "Ext.single_two")
         fixture.write("graph/roadmap/Algebra/polynomials/README.md",
@@ -812,7 +812,7 @@ class PlanningAndMoves(unittest.TestCase):
     def test_a_module_past_120_pages_is_split_as_generate_wiki_splits_it(self) -> None:
         fixture = Fixture(self)
         names = FIRST + [f"first_{number}" for number in range(13, 122)]
-        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        fixture.write("library/MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
         readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         body = fixture.read(readme)
         for name in names[len(FIRST):]:
@@ -931,7 +931,7 @@ class CarriedFilesAndPlacements(unittest.TestCase):
             taxonomy["placements"]["MathlibExt/Algebra/Shifted"] = {
                 "to": "Algebra/polynomials", "title": "Shifted resolvents and row-sum bounds"}
             fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
-            fixture.write("MathlibExt/Algebra/Shifted.lean", module(["shifted_one", "shifted_two"]))
+            fixture.write("library/MathlibExt/Algebra/Shifted.lean", module(["shifted_one", "shifted_two"]))
             for folder, name in (("row-sum-bounds", "shifted_one"), ("other-card", "shifted_two")):
                 slug = name.replace("_", "-")
                 fixture.add_page(f"Algebra/polynomials/{folder}/README.md", f"# {folder}\n\n- [{title(name)}]({slug}.md)\n")
@@ -2926,7 +2926,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
     def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
         fixture = Fixture(self)
         names = FIRST + [f"first_{number}" for number in range(13, 31)]
-        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        fixture.write("library/MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
         readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         body = fixture.read(readme)
         for name in names[len(FIRST):]:

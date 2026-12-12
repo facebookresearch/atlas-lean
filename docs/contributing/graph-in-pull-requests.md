@@ -21,8 +21,10 @@
 Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
 ```
 
-- The module is a path without `.lean`; the field is a field or subfield of
-  `scripts/taxonomy.json`.
+- The module is its name written as a path, without `library/` and without
+  `.lean` (`MathlibExt/Algebra/Ring/Idempotents` for
+  `library/MathlibExt/Algebra/Ring/Idempotents.lean`); the field is a field or
+  subfield of `scripts/taxonomy.json`.
 - The batch reads only lines that GitHub shows as plain text. It drops every
   `Place:` line of a description edited after the merge, and, with a note, a
   line for a module whose pages already sit outside the topic it names:

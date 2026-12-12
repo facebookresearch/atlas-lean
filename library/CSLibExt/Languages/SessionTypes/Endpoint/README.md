@@ -356,7 +356,7 @@ remain directly checked in the runtime admission consumers.
 The original finite development and its cyclic-wait fixture are available in
 [Atlas PR #946](https://github.com/facebookresearch/atlas-lean/pull/946) at the
 same-repository path
-[`CSLibExtTest/Languages/SessionTypes/CyclicTests.lean`](../../../../CSLibExtTest/Languages/SessionTypes/CyclicTests.lean).
+[`CSLibExtTest/Languages/SessionTypes/CyclicTests.lean`](../../../../tests/CSLibExtTest/Languages/SessionTypes/CyclicTests.lean).
 Its Lean test declarations are private, but the source is public. The
 continuation's cyclic fixture preserves that mathematical example and cites
 this lineage. `FiniteBridge`, `FiniteContext`, `FiniteTyping` and

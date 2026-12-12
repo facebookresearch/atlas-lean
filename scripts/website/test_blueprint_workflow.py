@@ -255,7 +255,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
         row = '{"subject": [{"type": "generic", "uri": "../roadmap/%s/README.md"}], "id": "af_%s"%s}\n'
         card = ', "extensions": {"org.atlas-wiki": {"card": {}}}'
         base = {"README.md": "x\n", "scripts/graph/sync_wiki.py": "x\n", "scripts/card-moves.jsonl": "{}\n",
-                "scripts/taxonomy.json": "{}\n", "graph/roadmap/a.md": "x\n", "MathlibExt/Old.lean": "x\n",
+                "scripts/taxonomy.json": "{}\n", "graph/roadmap/a.md": "x\n", "library/MathlibExt/Old.lean": "x\n",
                 "graph/roadmap/T/README.md": "x\n", "graph/javascripts/mathjax.js": "x\n",
                 "graph/links/T.jsonl": row % ("T", "1" * 24, card),
                 # A file named like the revision the job compares, which `--` keeps from being ambiguous.
@@ -264,8 +264,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"scripts/taxonomy.json": "{\"x\": 1}\n"},
             {"scripts/wiki-sync.json": "{}\n"},
             {"docs/graph/rules.md": "y\n", "docs/graph/cards.md": "y\n", "README.md": "y\n"},
-            {"MathlibExt/A.lean": "theorem a : True := trivial\n"},
-            {"MathlibExt/Old.lean": None},
+            {"library/MathlibExt/A.lean": "theorem a : True := trivial\n"},
+            {"library/MathlibExt/Old.lean": None},
             {"HEAD": "y\n"},
             # A file whose name starts like a listed directory, or like a listed file, is another path.
             {"websites/a.css": "y\n", "scripts/graph/sync_wiki.py.orig": "y\n", "website.py": "y\n",
@@ -273,7 +273,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # The local install's pins: the workflow installs its own.
             {"scripts/requirements-blueprint.txt": "mkdocs\n"},
             # A JSON file Autoform does not take for a marker.
-            {"MathlibExt/Probability/notes.json": "{}\n"},
+            {"library/MathlibExt/Probability/notes.json": "{}\n"},
             # A module at the root, the decision's working directory, named like one the decision imports (which an
             # interpreter that builds that module in would not load anyway).
             {"unicodedata.py": "raise SystemExit('the repository ran')\n"},
@@ -320,21 +320,21 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"scripts/website/__init__.py": "\n"},
             {"scripts/landing/__init__.py": "\n"},
             # A file Autoform takes for a marker of its output, which hides its directory from the Lean source index.
-            {"MathlibExt/Probability/publication.json": "{}\n"},
-            {"MathlibExt/Probability/manifest.json": "{}\n"},
+            {"library/MathlibExt/Probability/publication.json": "{}\n"},
+            {"library/MathlibExt/Probability/manifest.json": "{}\n"},
             # Matched as Autoform matches them: case-folded.
-            {"MathlibExt/Probability/MANIFEST.JSON": "{}\n"},
-            {"MathlibExt/Probability/Publication.Json": "{}\n"},
-            {"MathlibExt/Probability/manifeſt.JSON": "{}\n"},
+            {"library/MathlibExt/Probability/MANIFEST.JSON": "{}\n"},
+            {"library/MathlibExt/Probability/Publication.Json": "{}\n"},
+            {"library/MathlibExt/Probability/manifeſt.JSON": "{}\n"},
             # A directory named like a marker, once folded, which can hide the marker beside it from Autoform.
-            {"MathlibExt/Probability/MANIFEST.JSON/note.txt": "x\n"},
+            {"library/MathlibExt/Probability/MANIFEST.JSON/note.txt": "x\n"},
             # Git attributes, which can change how the checkout writes what the build reads: a ledger's line endings,
             # the Autoform pin's, a document the Mathlib layer copies, or a marker's encoding.
             {".gitattributes": "scripts/mathgraph-map.jsonl eol=crlf\n"},
             {"scripts/.gitattributes": "*.jsonl eol=crlf\n"},
             {".github/.gitattributes": "autoform-ref text eol=crlf\n"},
             {"docs/.gitattributes": "*.md text eol=crlf\n"},
-            {"MathlibExt/.gitattributes": "manifest.json working-tree-encoding=UTF-16LE\n"},
+            {"library/MathlibExt/.gitattributes": "manifest.json working-tree-encoding=UTF-16LE\n"},
             # A file committed where the build writes its outputs: a page there would meet the strict link check.
             {"site/notes.html": "<p>x</p>\n"},
             {"build/lean-dependencies.json": "{}\n"},
@@ -378,13 +378,13 @@ class BlueprintWorkflowTests(unittest.TestCase):
         # Each reason is given once, a listed entry by its name, the others with no path.
         _, summary, _ = self.decide("pull_request", base,
                                     [{"docs/graph/mathlib-layer.md": "y\n", "docs/.gitattributes": "* -text\n",
-                                      "MathlibExt/x/manifest.json": "{}\n"}])
+                                      "library/MathlibExt/x/manifest.json": "{}\n"}])
         self.assertEqual(summary.splitlines(), [
             "The PR changes `docs/graph/mathlib-layer.md`: the site is built.",
             "The PR changes Git attributes: the site is built.",
             "The PR changes a file with the name of an Autoform output marker: the site is built."])
         # Past the first 300 changed paths, all a `paths` filter reads: the ledger sorts after the Lean files.
-        lean = {f"MathlibExt/F{n:03}.lean": "y\n" for n in range(400)}
+        lean = {f"library/MathlibExt/F{n:03}.lean": "y\n" for n in range(400)}
         outputs, _, changed = self.decide("pull_request", base, [{**lean, "scripts/card-moves.jsonl": "{}\n{}\n"}])
         self.assertEqual((len(changed), changed.index("scripts/card-moves.jsonl")), (401, 400))
         self.assertEqual(outputs["build"], "true")
@@ -395,8 +395,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
         self.assertEqual((len(changed), changed.index(fragment), outputs["build"]), (401, 400, "true"))
         # A ledger changed by an earlier commit of the PR than its last: the merge commit holds them all.
         outputs, _, changed = self.decide("pull_request", base, [{"scripts/card-moves.jsonl": "{}\n{}\n"},
-                                                                 {"MathlibExt/A.lean": "z\n"}])
-        self.assertEqual((sorted(changed), outputs["build"]), (["MathlibExt/A.lean", "scripts/card-moves.jsonl"],
+                                                                 {"library/MathlibExt/A.lean": "z\n"}])
+        self.assertEqual((sorted(changed), outputs["build"]), (["library/MathlibExt/A.lean", "scripts/card-moves.jsonl"],
                                                                "true"))
         # Scheduled and manual runs always build, on any branch, and read no diff.
         for event in ("schedule", "workflow_dispatch"):
@@ -551,15 +551,15 @@ class BlueprintWorkflowTests(unittest.TestCase):
             self.dump_fixture(root)
             (root / ".lake/build/lib/lean").mkdir(parents=True)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
-            (root / "MathlibExt").mkdir()
-            (root / "MathlibExt/Example.lean").write_text("-- fixture\n")
+            (root / "library" / "MathlibExt").mkdir(parents=True)
+            (root / "library/MathlibExt/Example.lean").write_text("-- fixture\n")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
             result = subprocess.run(
                 ["bash", "-c", self.step("Dump declaration dependencies")["run"]],
                 cwd=root, text=True, capture_output=True, check=False,
             )
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Missing compiled module: MathlibExt/Example.lean",
+            self.assertIn("Missing compiled module: library/MathlibExt/Example.lean",
                           result.stderr)
             self.assertFalse((root / "v2-dependencies.jsonl").exists())
 
@@ -573,8 +573,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             (root / "bin/lake").write_text("#!/usr/bin/env bash\necho '{}'\n")
             (root / "bin/lake").chmod(0o755)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
-            (root / "MathlibExt").mkdir()
-            (root / "MathlibExt/Étale.lean").write_text("-- fixture\n")
+            (root / "library" / "MathlibExt").mkdir(parents=True)
+            (root / "library/MathlibExt/Étale.lean").write_text("-- fixture\n")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
             result = subprocess.run(
                 ["bash", "-c", self.step("Dump declaration dependencies")["run"]],
@@ -594,7 +594,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             (root / "bin").mkdir()
             # `git ls-files` lists one module, then fails.
             (root / "bin/git").write_text(
-                "#!/usr/bin/env bash\nprintf 'MathlibExt/Example.lean\\0'\nexit 74\n")
+                "#!/usr/bin/env bash\nprintf 'library/MathlibExt/Example.lean\\0'\nexit 74\n")
             (root / "bin/lake").write_text("#!/usr/bin/env bash\necho '{}'\n")
             for name in ("git", "lake"):
                 (root / "bin" / name).chmod(0o755)
@@ -1538,7 +1538,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
             base = git("rev-parse", "HEAD")
             if moved:
                 git("mv", "blueprint", "graph")
-            for path in [*(["MathlibExt/Algebra/Changed.lean"] if lean else []), "README.md", *changed.split()]:
+            for path in [*(["library/MathlibExt/Algebra/Changed.lean"] if lean else []), "README.md", *changed.split()]:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text("changed\n")
             for path in removed.split():
@@ -1888,7 +1888,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         files = {"graph/roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
                  "graph/roadmap/A/README.md": "# A\n",
                  "graph/links/_defaults.json": '{"object": {"type": "lean", "uri": "../.."}}\n',
-                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n",
+                 "library/MathlibExt/Basic.lean": "theorem t : True := trivial\n",
                  "scripts/card-moves.jsonl": json.dumps({"page": "A/older", "to": "A/p", "article_id": f"af_{20:024x}"})
                  + "\n",
                  "scripts/card-moves.d/20260101T000000Z-q.jsonl": json.dumps(
@@ -1935,7 +1935,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         (tools / "python3").write_text("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$UV_ARGUMENTS\"\n"
                                        "exec \"$PYTHON\" \"$@\"\n")
         (tools / "python3").chmod(0o755)
-        lean = root / "MathlibExt" / "Basic.lean"
+        lean = root / "library" / "MathlibExt" / "Basic.lean"
         lean.chmod(0)
         try:
             result = subprocess.run(["bash", "-c", self.gate["run"]], cwd=root, capture_output=True, text=True, env={
@@ -1953,8 +1953,8 @@ class MoveLedgerGateTests(unittest.TestCase):
 
     def test_a_pull_request_is_checked_against_its_merge_commit_s_first_parent(self):
         unrelated = {
-            "Lean only": {"MathlibExt/Basic.lean": "theorem t : True := by trivial\n",
-                          "MathlibExt/New.lean": "theorem u : True := trivial\n"},
+            "Lean only": {"library/MathlibExt/Basic.lean": "theorem t : True := by trivial\n",
+                          "library/MathlibExt/New.lean": "theorem u : True := trivial\n"},
             "a blueprint change touching no ledger endpoint": {
                 "graph/roadmap/A/s.md": "# s\n", "graph/roadmap/A/r.md": "# r, edited\n",
                 "graph/links/A.jsonl": None},
@@ -2008,7 +2008,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         # the combined ledger alone. So does a checkout that is no merge commit at all.
         stop = "HEAD is no merge commit with both of its parents here: the pull request's base cannot be read"
         root = self.repository()
-        self.pull_request(root, {"MathlibExt/New.lean": "theorem u : True := trivial\n"})
+        self.pull_request(root, {"library/MathlibExt/New.lean": "theorem u : True := trivial\n"})
         shallow = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, shallow)
         self.git(shallow, "clone", "-q", "--depth=1", f"file://{root}", "checkout")

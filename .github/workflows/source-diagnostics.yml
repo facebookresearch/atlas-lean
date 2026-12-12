@@ -31,6 +31,8 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s scripts/checks -p test_week2_ci.py -v
           python3 scripts/checks/check_duplicate_defs.py --report-only --require-declarations \
-            CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt
+            library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest \
+            library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt
           python3 scripts/checks/check_hypothesis_debt.py --report-only --require-declarations \
-            CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt
+            library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest \
+            library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt

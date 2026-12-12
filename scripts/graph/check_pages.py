@@ -109,7 +109,7 @@ IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
                   "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
-    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "safe_math_markdown"),
+    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "module_parts", "safe_math_markdown", "source_folder"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
     "graph_folder": ("ROADMAP", "at", "laid_out", "rebase"),
     "autoform_cli.lean": ("index_project",),
@@ -813,7 +813,8 @@ class Scope:
 
 
 def in_libraries(path: str | None) -> bool:
-    return bool(path) and path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES and "/" in path
+    parts = wiki.module_parts(path) if path and path.endswith(".lean") else ()
+    return len(parts) > 1 and parts[0] in LIBRARIES
 
 
 def safe(path: str) -> bool:
@@ -1595,7 +1596,8 @@ class Check:
             words = sorted({word.rsplit(".", 1)[-1] for name in unresolved
                             for word in re.findall(r":=\s*([\w.'«»]+)", "\n".join(
                                 after_lines[after[name][0]][after[name][1] - 1:after[name][1] + 2]))})
-            others = sorted(path for path in self.git.grep(self.head.commit, words, *LIBRARIES)
+            others = sorted(path for path in self.git.grep(self.head.commit, words,
+                                                           *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in heads) if words else []
             if others:
                 wider, wider_lines = index(self.head.commit, heads + others[:200])
@@ -1659,7 +1661,8 @@ class Check:
         if removed:
             # A name the change's files no longer declare may be declared in another file of the head.
             short = {name.rsplit(".", 1)[-1].strip("«»") for name in removed}
-            others = sorted(path for path in self.git.grep(self.head.commit, sorted(short), *LIBRARIES)
+            others = sorted(path for path in self.git.grep(self.head.commit, sorted(short),
+                                                           *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in {new for _, new in files})
             if others:
                 elsewhere, _ = index(self.head.commit, others[:200])

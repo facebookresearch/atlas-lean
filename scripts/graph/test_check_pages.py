@@ -60,7 +60,7 @@ BASE = {
         row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g"),
     ]) + "\n",
     "scripts/card-moves.jsonl": "",
-    "MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\ntheorem a : True := trivial\n\n"
+    "library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\ntheorem a : True := trivial\n\n"
                            "/-- The group $g$. -/\ntheorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n",
 }
 
@@ -276,20 +276,20 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         # A pull request made before the move adds a links file under blueprint/ and merges after it: the head has both
         # folders, refused by every tool, never read as graph/ with the leftover silently unread (graph_folder).
         files = {"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": "",
-                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
+                 "library/MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
         base = self.commit(files)
         self.git("mv", "blueprint", "graph")
         self.commit({"blueprint/links/B.jsonl": "{}\n"})
         self.refused(base, "has both graph/ and blueprint/")
 
     def test_a_tree_with_no_roadmap_is_refused(self) -> None:
-        base = self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n", "scripts/../README.md": "x\n"})
-        self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n\ntheorem u : True := trivial\n"})
+        base = self.commit({"library/MathlibExt/Basic.lean": "theorem t : True := trivial\n", "scripts/../README.md": "x\n"})
+        self.commit({"library/MathlibExt/Basic.lean": "theorem t : True := trivial\n\ntheorem u : True := trivial\n"})
         self.refused(base, "has neither graph/roadmap nor blueprint/roadmap")
 
     def test_a_base_with_no_roadmap_is_refused(self) -> None:
         # The library fails closed (graph_folder.at, through laid_out): a base with neither folder is no empty wiki.
-        base = self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n"})
+        base = self.commit({"library/MathlibExt/Basic.lean": "theorem t : True := trivial\n"})
         self.commit({"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": ""})
         message = f"the commit {base} has neither graph/roadmap nor blueprint/roadmap"
         for argv in (("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD"),
@@ -305,7 +305,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
 
     def test_a_checkout_in_another_layout_than_its_data_is_refused(self) -> None:
         files = {"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": "",
-                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
+                 "library/MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
         base = self.commit(files)
         self.git("mv", "blueprint", "graph")
         self.commit({})
@@ -434,7 +434,7 @@ class Links(Fixture):
         self.assertClean(self.check(head))
 
     def test_a_link_that_leaves_the_wiki_keeps_only_its_text(self) -> None:
-        head = self.repo.commit({"graph/roadmap/Algebra/b.md": "# B\n\nSee [the code](../../../MathlibExt/Foo.lean)"
+        head = self.repo.commit({"graph/roadmap/Algebra/b.md": "# B\n\nSee [the code](../../../library/MathlibExt/Foo.lean)"
                                                                    " and [ext](https://example.org/x).\n\n"
                                                                    "## A section\n"})
         self.assertClean(self.check(head))
@@ -796,19 +796,28 @@ def real_card_check(repo: Repository, base: str, head: str) -> list[str]:
 
 class Lean(Fixture):
     def test_a_removed_declaration_a_row_credits_is_an_error(self) -> None:
-        head = self.repo.commit({"MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
                                                         "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
         self.assertFound(self.check(head), "lean", "credits MathlibExt.Foo.a, which the change removes or renames")
 
+    def test_a_declaration_the_head_declares_in_another_file_is_not_removed(self) -> None:
+        # The change takes `a` out of its file, but a file of the head's libraries that it leaves alone, under
+        # library/, declares it too: the row's credit stands.
+        base = self.repo.commit({"library/MathlibExt/Bar.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\n"
+                                                                "theorem a : True := trivial\n\nend MathlibExt.Foo\n"})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+                                                                "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
+        self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+
     def test_a_removed_declaration_relinked_passes(self) -> None:
         lines = rows_with(a_md=row("Algebra/a.md", af(3), "MathlibExt.Foo.a'"))
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("theorem a :",
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("theorem a :",
                                                                                             "theorem a' :"),
                                  "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
         self.assertEqual(self.errors(self.check(head), "lean"), [])
 
     def test_a_restated_declaration_whose_page_stays_is_a_warning(self) -> None:
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("1 = 1 := rfl",
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("1 = 1 := rfl",
                                                                                             "2 = 2 := rfl")})
         self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
                                                    "statement", "warning")
@@ -819,26 +828,26 @@ class Lean(Fixture):
                          "warning")
 
     def test_a_removed_declaration_a_held_marker_or_a_duplicates_entry_names_is_an_error(self) -> None:
-        lean = BASE["MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", "/-- C. -/\ntheorem c : 3 = 3 := rfl\n\n"
+        lean = BASE["library/MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", "/-- C. -/\ntheorem c : 3 = 3 := rfl\n\n"
                                                     "/-- D. -/\ntheorem d : 4 = 4 := rfl\n\nend MathlibExt.Foo\n")
         held = {"declaration": "MathlibExt.Foo.d", "reason": "false", "issue": 1}
         for own, said in (({"duplicates": ["MathlibExt.Foo.d"]}, "lists as a duplicate MathlibExt.Foo.d"),
                           ({"held": held}, "holds back MathlibExt.Foo.d")):
             with self.subTest(said=said):
                 lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.c", **own))
-                base = self.repo.commit({"MathlibExt/Foo.lean": lean,
+                base = self.repo.commit({"library/MathlibExt/Foo.lean": lean,
                                          "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
-                head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("/-- D. -/\ntheorem d : 4 = 4 := rfl\n\n",
+                head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("/-- D. -/\ntheorem d : 4 = 4 := rfl\n\n",
                                                                              "")})
                 self.assertFound(self.check(head, base=base), "lean", f"{said}, which the change removes or renames "
-                                 "(MathlibExt/Foo.lean): update or remove the")
+                                 "(library/MathlibExt/Foo.lean): update or remove the")
                 # Updated in the same pull request, it passes.
                 lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.c"))
                 head = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
                 self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
 
     def test_a_lean_path_out_of_the_tree_is_an_error_and_never_written(self) -> None:
-        # A crafted tree may name `MathlibExt/../../../evil.lean`, which Git refuses to check out.
+        # A crafted tree may name `library/MathlibExt/../../../evil.lean`, which Git refuses to check out.
         def git(*arguments: str, data: str | None = None) -> str:
             return subprocess.run(["git", "-C", str(self.repo.root), *arguments], input=data, check=True,
                                   capture_output=True, text=True).stdout.strip()
@@ -847,33 +856,35 @@ class Lean(Fixture):
         evil = git("mktree", data=f"100644 blob {blob}\tevil.lean\n")
         up = git("mktree", data=f"040000 tree {evil}\t..\n")
         upper = git("mktree", data=f"040000 tree {up}\t..\n")
-        library = git("mktree", data=git("ls-tree", f"{self.base}:MathlibExt") + f"\n040000 tree {upper}\t..\n")
-        top = "\n".join(line if not line.endswith("\tMathlibExt") else f"040000 tree {library}\tMathlibExt"
+        crafted = git("mktree", data=git("ls-tree", f"{self.base}:library/MathlibExt") + f"\n040000 tree {upper}\t..\n")
+        library = git("mktree", data="\n".join(line if not line.endswith("\tMathlibExt") else f"040000 tree {crafted}\tMathlibExt"
+                                               for line in git("ls-tree", f"{self.base}:library").splitlines()) + "\n")
+        top = "\n".join(line if not line.endswith("\tlibrary") else f"040000 tree {library}\tlibrary"
                         for line in git("ls-tree", self.base).splitlines())
         head = git("commit-tree", git("mktree", data=top + "\n"), "-p", self.base, "-m", "crafted")
         folder = self.tmp / "temporary"
         folder.mkdir()
         with patch.object(tempfile, "tempdir", str(folder)):
             findings = self.check(head)
-        self.assertFound(findings, "paths", "MathlibExt/../../../evil.lean: has a `..`, `.` or empty part")
+        self.assertFound(findings, "paths", "library/MathlibExt/../../../evil.lean: has a `..`, `.` or empty part")
         self.assertEqual(sorted(path.name for path in folder.rglob("*")), [])
         self.assertEqual([path for path in self.tmp.rglob("evil.lean")], [])
 
     def test_a_wanted_statement_proved_as_it_was_stated_passes(self) -> None:
-        base = self.repo.commit({"WantedExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+        base = self.repo.commit({"library/WantedExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
                                                        "theorem_wanted g : 1 = 1\n\nend MathlibExt.Foo\n",
-                                 "MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\n"
+                                 "library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The statement $a$. -/\n"
                                                         "theorem a : True := trivial\n\nend MathlibExt.Foo\n"})
-        head = self.repo.commit({"WantedExt/Foo.lean": None, "MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"]
+        head = self.repo.commit({"library/WantedExt/Foo.lean": None, "library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"]
                                  .replace("theorem g :", "public theorem g\n    :")})
         self.assertEqual(self.check(head, base=base), [])
         # Proved as another statement, it is restated.
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"]
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"]
                                  .replace("theorem g : 1 = 1", "public theorem g\n    : 2 = 2")})
         self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.g, whose statement", "warning")
 
     def test_a_restated_declaration_whose_page_the_change_fixes_passes(self) -> None:
-        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": BASE["library/MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
                                  "graph/roadmap/Algebra/groups/g.md": "# G\n\nA group again, see [B](../b.md).\n"})
         self.assertEqual(self.warnings(self.check(head), "lean"), [])
 
@@ -885,28 +896,28 @@ class Lean(Fixture):
                 "/-- A pair. -/\nstructure S where\n  x : ℕ\n  y : ℕ\n\nend MathlibExt.Foo\n")
         lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.conjecture")) + [
             row("Algebra/s.md", af(11), "MathlibExt.Foo.S")]
-        return self.repo.commit({"MathlibExt/Foo.lean": lean, "graph/roadmap/Algebra/s.md": "# S\n",
+        return self.repo.commit({"library/MathlibExt/Foo.lean": lean, "graph/roadmap/Algebra/s.md": "# S\n",
                                  "graph/roadmap/Algebra/README.md": BASE["graph/roadmap/Algebra/README.md"]
                                  + "- [S](s.md)\n", "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
 
     def test_a_restated_definition_s_value_is_a_warning(self) -> None:
         base = self.defined()
-        lean = (self.repo.root / "MathlibExt/Foo.lean").read_text()
-        head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("∃! p", "∃ p")})
+        lean = (self.repo.root / "library/MathlibExt/Foo.lean").read_text()
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("∃! p", "∃ p")})
         self.assertFound(self.check(head, base=base), "lean", "Algebra/b.md: linked page not updated: it credits "
                                                               "MathlibExt.Foo.conjecture, whose statement", "warning")
 
     def test_a_restated_structure_field_is_a_warning(self) -> None:
         base = self.defined()
-        lean = (self.repo.root / "MathlibExt/Foo.lean").read_text()
-        head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("  y : ℕ", "  y : ℤ")})
+        lean = (self.repo.root / "library/MathlibExt/Foo.lean").read_text()
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("  y : ℕ", "  y : ℤ")})
         self.assertFound(self.check(head, base=base), "lean", "Algebra/s.md: linked page not updated: it credits "
                                                               "MathlibExt.Foo.S, whose statement", "warning")
 
     def test_a_new_proof_of_a_theorem_passes(self) -> None:
         base = self.defined()
-        lean = (self.repo.root / "MathlibExt/Foo.lean").read_text()
-        head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("theorem a : True := trivial",
+        lean = (self.repo.root / "library/MathlibExt/Foo.lean").read_text()
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": lean.replace("theorem a : True := trivial",
                                                                      "theorem a : True := by\n  trivial")})
         self.assertEqual(self.check(head, base=base), [])
 
@@ -915,12 +926,12 @@ class Lean(Fixture):
         """Findings of a change from a base whose b.md credits MathlibExt.Foo.<name>, declared in *before* (after the
         base's a and g), to a head whose Foo.lean declares *after* instead."""
         def foo(text: str) -> str:
-            return BASE["MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", text + "\nend MathlibExt.Foo\n")
+            return BASE["library/MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", text + "\nend MathlibExt.Foo\n")
 
         lines = rows_with(b_md=row("Algebra/b.md", af(4), f"MathlibExt.Foo.{name}"))
-        base = self.repo.commit({"MathlibExt/Foo.lean": foo(before), "graph/links/Algebra.jsonl":
+        base = self.repo.commit({"library/MathlibExt/Foo.lean": foo(before), "graph/links/Algebra.jsonl":
                                  "\n".join(lines) + "\n", **(base_files or {})})
-        head = self.repo.commit({"MathlibExt/Foo.lean": foo(after), **(files or {})})
+        head = self.repo.commit({"library/MathlibExt/Foo.lean": foo(after), **(files or {})})
         return [f for f in self.check(head, base=base) if f.check == "lean"]
 
     def assertRestated(self, findings: list, name: str) -> None:
@@ -995,9 +1006,9 @@ class Lean(Fixture):
         # The shape of #21103: a wanted statement declared as `Sub.b`, proved as `b` in `namespace Sub`.
         lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.Sub.b"))
         wanted = "namespace MathlibExt.Foo\n\n/-- B. -/\npublic theorem_wanted Sub.b : 2 = 2\n\nend MathlibExt.Foo\n"
-        base = self.repo.commit({"WantedExt/Foo.lean": wanted,
+        base = self.repo.commit({"library/WantedExt/Foo.lean": wanted,
                                  "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
-        head = self.repo.commit({"WantedExt/Foo.lean": None, "MathlibExt/Sub.lean": "namespace MathlibExt.Foo.Sub\n\n"
+        head = self.repo.commit({"library/WantedExt/Foo.lean": None, "library/MathlibExt/Sub.lean": "namespace MathlibExt.Foo.Sub\n\n"
                                  "/-- B. -/\npublic theorem b : 2 = 2 := rfl\n\nend MathlibExt.Foo.Sub\n"})
         self.assertEqual([f.line() for f in self.check(head, base=base) if f.check == "lean"], [])
 
@@ -1067,20 +1078,20 @@ class Lean(Fixture):
         alias = '@[deprecated (since := "2026-12-06")] alias rel := MathlibExt.Bar.rel\n'
         moved = ("namespace MathlibExt.Bar\n\n/-- The relation. -/\ndef rel (S : Type) (s t : S) : Prop := s = t\n\n"
                  "end MathlibExt.Bar\n")
-        self.assertEqual(self.restated(before, alias, "rel", {"MathlibExt/Bar.lean": moved}), [])
-        restated = self.restated(before, alias, "rel", {"MathlibExt/Bar.lean": moved.replace("s = t", "s ≠ t")})
+        self.assertEqual(self.restated(before, alias, "rel", {"library/MathlibExt/Bar.lean": moved}), [])
+        restated = self.restated(before, alias, "rel", {"library/MathlibExt/Bar.lean": moved.replace("s = t", "s ≠ t")})
         self.assertRestated(restated, "rel")
         # Its target in a file the change leaves as it was.
-        self.assertEqual(self.restated(before, alias, "rel", base_files={"MathlibExt/Bar.lean": moved}), [])
+        self.assertEqual(self.restated(before, alias, "rel", base_files={"library/MathlibExt/Bar.lean": moved}), [])
 
     def test_a_docstring_with_a_display_formula_on_its_own_lines_passes(self) -> None:
         # The generator sets the formula apart as a block of its own, so its page pairs every delimiter.
-        head = self.repo.commit({"MathlibExt/Bar.lean": "/-- For every `δ > 0`,\n$$\\sum_p p^{-x} \\le \\delta$$\n"
+        head = self.repo.commit({"library/MathlibExt/Bar.lean": "/-- For every `δ > 0`,\n$$\\sum_p p^{-x} \\le \\delta$$\n"
                                                         "for all real `x > 1`. -/\ntheorem bound : True := trivial\n"})
         self.assertEqual(self.check(head), [])
 
     def test_a_docstring_with_a_spaced_span_is_a_warning(self) -> None:
-        head = self.repo.commit({"MathlibExt/Bar.lean": "/-- For $M = $ `fitMax`, a bound. -/\n"
+        head = self.repo.commit({"library/MathlibExt/Bar.lean": "/-- For $M = $ `fitMax`, a bound. -/\n"
                                                         "theorem bound : True := trivial\n"})
         self.assertFound(self.check(head), "lean", "opens or closes on a space", "warning")
 
@@ -1212,7 +1223,7 @@ class Command(Fixture):
         bad = row("Algebra/b.md", af(4), "MathlibExt.Foo.a").replace('"MathlibExt.Foo.a"', '"MathlibExt.Foo.\\q"')
         lines = rows_with(b_md=bad)
         head = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n",
-                                 "MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+                                 "library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
                                                         "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
         status, out = self.run_main("--base", self.base, "--head", head)
         self.assertEqual(status, 1, out)

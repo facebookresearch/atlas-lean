@@ -335,6 +335,9 @@ class PlaceLines(unittest.TestCase):
                       "MathlibExt/Algebra/Rings -> Algebra/groups extra words",
                       "Mathlib/Algebra/Group -> Algebra/groups",
                       "MathlibExt/Algebra/Rings.lean -> Algebra/groups",
+                      # A module is named without the library/ folder its file is in.
+                      "library/MathlibExt/Algebra/Rings.lean -> Algebra/groups",
+                      "library/MathlibExt/Algebra/Rings -> Algebra/groups",
                       "MathlibExt -> Algebra/groups",
                       "MathlibExt\\Algebra\\Rings -> Algebra/groups",
                       "@octocat -> Algebra/groups",
@@ -1782,11 +1785,87 @@ PAGES = {"README.md": "# ATLAS roadmap\n\n## Algebra & Number Theory\n\n- [Algeb
          "Algebra/groups/sylow-theorems/sylow.md": "# Sylow\n\nSylow subgroups exist.\n",
          "Algebra/rings/README.md": "# Rings\n\nRings.\n"}
 DECLARATIONS = {"Algebra/groups/group-basics/lagrange.md": "Ext.lagrange", "Algebra/groups/sylow-theorems/sylow.md": "Ext.sylow"}
-LEAN = {"MathlibExt/Algebra/Groups.lean": "namespace Ext\n\n/-- The order of a subgroup divides the order of the group. -/\n"
+LEAN = {"library/MathlibExt/Algebra/Groups.lean": "namespace Ext\n\n/-- The order of a subgroup divides the order of the group. -/\n"
                                          "theorem lagrange : True := trivial\n\nend Ext\n",
-        "WantedExt/Algebra/SylowWanted.lean": "namespace Ext\n\n/-- Sylow subgroups exist. -/\ntheorem sylow : True := "
+        "library/WantedExt/Algebra/SylowWanted.lean": "namespace Ext\n\n/-- Sylow subgroups exist. -/\ntheorem sylow : True := "
                                               "trivial\n\n/-- Sylow subgroups are conjugate. -/\ntheorem sylow_conj : True := "
                                               "trivial\n\nend Ext\n"}
+
+
+@unittest.skipUnless(shutil.which("git"), "git is not installed")
+class LibraryMoveReads(unittest.TestCase):
+    """changed_between counts no change for a file the move of the libraries' folders under library/ only relocates,
+    and a change of both paths for any other rename, a move back or into another folder included; without
+    relocations, for every rename."""
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.git("init", "-q", "-b", "main")
+        for path in ("MathlibExt/A/Pure.lean", "MathlibExt/A/Edited.lean", "MathlibExt/README.md",
+                     "MathlibExtTest/T.lean", "docs/old.md", "graph/roadmap/README.md"):
+            self.write(path, f"{path}\n")
+        self.write("scripts/taxonomy.json", "{}\n")
+        self.base = self.commit("base")
+        relocated = sync.relocated(root=self.root)
+        relocated.__enter__()
+        self.addCleanup(relocated.__exit__, None, None, None)
+
+    def write(self, path: str, text: str) -> None:
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text)
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def move(self) -> str:
+        (self.root / "library/tests").mkdir(parents=True)
+        self.git("mv", "MathlibExt", "library/MathlibExt")
+        self.git("mv", "MathlibExtTest", "library/tests/MathlibExtTest")
+        return self.commit("move")
+
+    def test_only_the_move_into_a_library_s_own_folder_is_a_relocation(self) -> None:
+        self.assertTrue(batch.relocated("MathlibExt/A/X.lean", "library/MathlibExt/A/X.lean"))
+        for old, new in (("library/MathlibExt/A/X.lean", "MathlibExt/A/X.lean"),
+                         ("MathlibExt/A/X.lean", "library/tests/MathlibExt/A/X.lean"),
+                         ("MathlibExt/A/X.lean", "library/MathlibExt/B/X.lean"),
+                         ("graph/x.md", "library/graph/x.md"),
+                         ("MathlibExt", "library/MathlibExt")):
+            with self.subTest(old=old, new=new):
+                self.assertFalse(batch.relocated(old, new))
+
+    def test_a_file_the_move_only_relocates_is_no_change(self) -> None:
+        (self.root / "library/tests").mkdir(parents=True)
+        self.git("mv", "MathlibExt", "library/MathlibExt")
+        self.git("mv", "MathlibExtTest", "library/tests/MathlibExtTest")
+        self.write("library/MathlibExt/A/Edited.lean", "edited\n")
+        self.git("mv", "docs/old.md", "docs/new.md")
+        head = self.commit("move")
+        # A test library's file, which no caller reads as a module, is a change of both paths, as before.
+        self.assertEqual(batch.changed_between(self.base, head), [
+            "MathlibExt/A/Edited.lean", "MathlibExtTest/T.lean", "docs/new.md", "docs/old.md",
+            "library/MathlibExt/A/Edited.lean", "library/tests/MathlibExtTest/T.lean"])
+        everything = batch.changed_between(self.base, head, relocations=False)
+        for path in ("MathlibExt/A/Pure.lean", "library/MathlibExt/A/Pure.lean", "MathlibExt/README.md",
+                     "library/MathlibExt/README.md", "docs/old.md", "docs/new.md"):
+            self.assertIn(path, everything)
+
+    def test_a_move_back_or_into_another_folder_is_a_change_of_both_paths(self) -> None:
+        moved = self.move()
+        (self.root / "MathlibExt/A").mkdir(parents=True)
+        self.git("mv", "library/MathlibExt/A/Pure.lean", "MathlibExt/A/Pure.lean")
+        (self.root / "library/tests/MathlibExt").mkdir(parents=True)
+        self.git("mv", "library/MathlibExt/README.md", "library/tests/MathlibExt/README.md")
+        back = self.commit("back")
+        self.assertEqual(batch.changed_between(moved, back), [
+            "MathlibExt/A/Pure.lean", "library/MathlibExt/A/Pure.lean", "library/MathlibExt/README.md",
+            "library/tests/MathlibExt/README.md"])
 
 
 @unittest.skipUnless(shutil.which("git"), "git is not installed")
@@ -2073,7 +2152,7 @@ class Batches(unittest.TestCase):
             f"/-- {name} holds. -/\ntheorem {name} : True := trivial\n\n" for name in names) + "end Ext\n")
 
     def cosets(self) -> None:
-        self.write("MathlibExt/Algebra/Groups.lean", LEAN["MathlibExt/Algebra/Groups.lean"].replace(
+        self.write("library/MathlibExt/Algebra/Groups.lean", LEAN["library/MathlibExt/Algebra/Groups.lean"].replace(
             "end Ext", "/-- Cosets partition the group. -/\ntheorem cosets : True := trivial\n\nend Ext"))
 
     def add(self, path: str, name: str) -> None:
@@ -2143,20 +2222,20 @@ class Batches(unittest.TestCase):
         # module, whose Place: line names the wanted module's field but no topic; a second one that takes the wanted
         # module's last declaration and deletes it, with no Place: line; and a new module that its Place: line places,
         # beside a line about a module the pull request does not change.
-        self.merge(1, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are rings. -/\n"
+        self.merge(1, lambda: self.write("library/MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are rings. -/\n"
                                          "theorem fields : True := trivial\n\n/-- Fields have no zero divisors. -/\n"
                                          "theorem fields_domain : True := trivial\n\nend Ext\n"))
-        self.merge(2, lambda: (self.write("MathlibExt/Algebra/Sylow.lean", "namespace Ext\n\n/-- Sylow subgroups exist. -/\n"
+        self.merge(2, lambda: (self.write("library/MathlibExt/Algebra/Sylow.lean", "namespace Ext\n\n/-- Sylow subgroups exist. -/\n"
                                           "theorem sylow : True := trivial\n\n/-- Sylow counting. -/\ntheorem sylow_count : True "
                                           ":= trivial\n\nend Ext\n"),
-                               self.write("WantedExt/Algebra/SylowWanted.lean", "namespace Ext\n\n/-- Sylow subgroups are "
+                               self.write("library/WantedExt/Algebra/SylowWanted.lean", "namespace Ext\n\n/-- Sylow subgroups are "
                                           "conjugate. -/\ntheorem sylow_conj : True := trivial\n\nend Ext\n")),
                    "Graph: new\nPlace: MathlibExt/Algebra/Sylow -> Algebra/groups\n")
-        self.merge(3, lambda: (self.write("MathlibExt/Algebra/SylowConj.lean", "namespace Ext\n\n/-- Sylow subgroups are "
+        self.merge(3, lambda: (self.write("library/MathlibExt/Algebra/SylowConj.lean", "namespace Ext\n\n/-- Sylow subgroups are "
                                           "conjugate. -/\ntheorem sylow_conj : True := trivial\n\n/-- Conjugates of a Sylow "
                                           "subgroup are Sylow. -/\ntheorem sylow_conj_sylow : True := trivial\n\nend Ext\n"),
-                               (self.root / "WantedExt/Algebra/SylowWanted.lean").unlink()))
-        self.merge(4, lambda: self.write("MathlibExt/Algebra/Units.lean", "/-!\n# Units of a ring\n-/\n\nnamespace Ext\n\n"
+                               (self.root / "library/WantedExt/Algebra/SylowWanted.lean").unlink()))
+        self.merge(4, lambda: self.write("library/MathlibExt/Algebra/Units.lean", "/-!\n# Units of a ring\n-/\n\nnamespace Ext\n\n"
                                          "/-- Units form a group. -/\ntheorem units : True := trivial\n\n/-- Units are not "
                                          "zero. -/\ntheorem units_ne_zero : True := trivial\n\nend Ext\n"),
                    "Graph: new\nPlace: MathlibExt/Algebra/Units -> Algebra/rings\n"
@@ -2291,7 +2370,7 @@ class Batches(unittest.TestCase):
             self.merge(number, change)
 
         # A Lean pull request merged after the batch was made: it still merges, and nothing breaks.
-        main_merges(9, lambda: self.write("MathlibExt/Algebra/Other.lean", "namespace Ext\n\n/-- Other. -/\n"
+        main_merges(9, lambda: self.write("library/MathlibExt/Algebra/Other.lean", "namespace Ext\n\n/-- Other. -/\n"
                                           "theorem other : True := trivial\n\nend Ext\n"))
         result = self.tool("verify", commit)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -2390,7 +2469,7 @@ class Batches(unittest.TestCase):
         self.land(5, "batch-1")
         self.merge(6, self.cosets)
         self.merge(7, lambda: self.git("mv", old, new), body="The wiki's move\n")
-        self.merge(8, lambda: self.add("MathlibExt/Algebra/Units.lean", "units_inv"))
+        self.merge(8, lambda: self.add("library/MathlibExt/Algebra/Units.lean", "units_inv"))
         head = self.git("rev-parse", "HEAD")
         result = self.tool("make")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -2413,7 +2492,7 @@ class Batches(unittest.TestCase):
     def test_verify_prints_what_the_reviewer_reads(self) -> None:
         # A Lean pull request edits the docstring of a declaration that has a page, and adds one more declaration:
         # the batch writes the new digest, so the page must be named for the reviewer to check.
-        self.merge(1, lambda: self.write("MathlibExt/Algebra/Groups.lean", LEAN["MathlibExt/Algebra/Groups.lean"]
+        self.merge(1, lambda: self.write("library/MathlibExt/Algebra/Groups.lean", LEAN["library/MathlibExt/Algebra/Groups.lean"]
                                          .replace("divides the order of the group.", "divides the order of the finite "
                                                   "group.").replace("end Ext", "/-- Cosets partition the group. -/\n"
                                                                     "theorem cosets : True := trivial\n\nend Ext")))
@@ -2432,7 +2511,7 @@ class Batches(unittest.TestCase):
 
     def test_make_needs_a_clean_checkout_and_an_older_base(self) -> None:
         self.lean_only_merges()
-        self.write("MathlibExt/Algebra/Fields.lean", "-- edited\n")
+        self.write("library/MathlibExt/Algebra/Fields.lean", "-- edited\n")
         result = self.tool("make", "--base", self.base)
         self.assertEqual(result.returncode, 1)
         self.assertIn("needs a clean checkout", result.stderr)
@@ -2684,8 +2763,8 @@ class Batches(unittest.TestCase):
             groups.write_text(groups.read_text() + "- [Ring facts](editor-home/README.md)\n")
             self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
         self.merge(1, name_the_folder, "Graph: none\n")
-        self.merge(2, lambda: (self.module("MathlibExt/Algebra/Rings/Units.lean", ["unit_one", "unit_mul"]),
-                               self.module("MathlibExt/Algebra/Rings/Ideals.lean", ["ideal_zero", "ideal_add"])),
+        self.merge(2, lambda: (self.module("library/MathlibExt/Algebra/Rings/Units.lean", ["unit_one", "unit_mul"]),
+                               self.module("library/MathlibExt/Algebra/Rings/Ideals.lean", ["ideal_zero", "ideal_add"])),
                    "Graph: new\n")
         result = self.tool("make", "--base", self.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -2696,12 +2775,57 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_a_batch_across_the_move_to_library_keeps_the_placements_and_pages(self) -> None:
+        # A base from before the libraries moved under library/ (lakefile.toml's srcDir), where each library is at the
+        # top: a module keeps its name through the move, so the batch that spans it keeps every placement, a folder's
+        # among them, gives a page only to the declaration a later pull request adds, and counts no module as changed
+        # that the move only relocates.
+        for library in ("MathlibExt", "WantedExt"):
+            (self.root / "library" / library).rename(self.root / library)
+        (self.root / "library").rmdir()
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/rings", "title": "Ring facts"}
+        self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
+        self.module("MathlibExt/Algebra/Rings/Units.lean", ["unit_one"])
+        # A module in a folder that is no subject: the move changes nothing in it, so the batch does not list it.
+        self.module("MathlibExt/Unsorted/Thing.lean", ["thing"])
+        before = self.commit("main before the move")
+        pages = {path for path in (self.root / "graph/roadmap").rglob("*.md")}
+
+        def move() -> None:
+            (self.root / "library").mkdir()
+            for library in ("MathlibExt", "WantedExt"):
+                (self.root / library).rename(self.root / "library" / library)
+        self.merge(1, move, "Graph: none\n")
+        self.merge(2, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets"))
+        text = self.description("--base", before)
+        self.assertEqual(self.placements(), taxonomy["placements"])
+        self.assertEqual(sorted(path.relative_to(self.root).as_posix()
+                                for path in set((self.root / "graph/roadmap").rglob("*.md")) - pages),
+                         ["graph/roadmap/Algebra/groups/group-basics/cosets.md"])
+        self.assertNotIn("MathlibExt/Unsorted/Thing", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_batch_that_also_moves_a_file_into_a_library_s_folder_is_refused(self) -> None:
+        # verify holds a batch to the files make writes, every path its commit changes: a file the commit moves into a
+        # library's folder under library/, which the graph tools otherwise read as no change (changed_between), too.
+        self.write("MathlibExt/notes.md", "Notes.\n")
+        self.merge(1, self.cosets)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("mv", "MathlibExt/notes.md", "library/MathlibExt/notes.md")
+        self.git("commit", "-q", "--amend", "--no-edit")
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("is not a batch of this checkout's main", result.stderr)
+
     def test_a_placement_keeps_a_modules_pages_together(self) -> None:
         self.lean_only_merges()
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
         self.land(5, "batch-1")
         # A later pull request adds to Fields, whose pages the first batch wrote in not-yet-classified/, and places it.
-        fields = self.root / "MathlibExt/Algebra/Fields.lean"
+        fields = self.root / "library/MathlibExt/Algebra/Fields.lean"
         self.merge(6, lambda: fields.write_text(fields.read_text().replace(
             "end Ext", "/-- Fields are commutative. -/\ntheorem fields_comm : True := trivial\n\nend Ext")),
                    "Graph: new\nPlace: MathlibExt/Algebra/Fields -> Algebra/rings\n")
@@ -2756,8 +2880,8 @@ class Batches(unittest.TestCase):
     def test_a_placement_keeps_a_modules_pages_in_their_topic(self) -> None:
         # A proof moves the wanted `sylow`, whose page is in the topic Sylow theorems, into a new module and asks for
         # another topic of the same field: the module stays where its page is, unplaced, with a note.
-        self.merge(1, lambda: (self.module("MathlibExt/Algebra/SylowNew.lean", ["sylow", "sylow_count"]),
-                               self.write("WantedExt/Algebra/SylowWanted.lean", "namespace Ext\n\n/-- Sylow subgroups "
+        self.merge(1, lambda: (self.module("library/MathlibExt/Algebra/SylowNew.lean", ["sylow", "sylow_count"]),
+                               self.write("library/WantedExt/Algebra/SylowWanted.lean", "namespace Ext\n\n/-- Sylow subgroups "
                                           "are conjugate. -/\ntheorem sylow_conj : True := trivial\n\nend Ext\n")),
                    "Graph: new\nPlace: MathlibExt/Algebra/SylowNew -> Algebra/groups | Sylow counting\n")
         text = self.description("--base", self.base)
@@ -2796,36 +2920,36 @@ class Batches(unittest.TestCase):
         taxonomy["placements"]["MathlibExt/Algebra/Old"] = {"to": "Algebra/rings", "title": "Old topic"}
         taxonomy["placements"]["Mathlib/Algebra/Gone"] = {"to": "Algebra/rings", "title": "Mathlib gone"}
         (self.root / "scripts/taxonomy.json").write_text(self.taxonomy_text(taxonomy))
-        self.module("MathlibExt/Algebra/Folder/Inner.lean", ["inner_one", "inner_two"])
-        self.module("MathlibExt/Algebra/Old.lean", ["old_one"])
-        self.module("MathlibExt/Algebra/Loose.lean", ["loose_one"])
-        self.module("MathlibExt/Nowhere/Older.lean", ["older_one"])
+        self.module("library/MathlibExt/Algebra/Folder/Inner.lean", ["inner_one", "inner_two"])
+        self.module("library/MathlibExt/Algebra/Old.lean", ["old_one"])
+        self.module("library/MathlibExt/Algebra/Loose.lean", ["loose_one"])
+        self.module("library/MathlibExt/Nowhere/Older.lean", ["older_one"])
         self.base = self.commit("more to start from")
         # Two pull requests change one module and ask for different topics.
-        self.merge(1, lambda: self.module("MathlibExt/Algebra/Rule1.lean", ["r1"]),
+        self.merge(1, lambda: self.module("library/MathlibExt/Algebra/Rule1.lean", ["r1"]),
                    "Place: MathlibExt/Algebra/Rule1 -> Algebra/rings\n")
-        self.merge(2, lambda: self.module("MathlibExt/Algebra/Rule1.lean", ["r1", "r1b"]),
+        self.merge(2, lambda: self.module("library/MathlibExt/Algebra/Rule1.lean", ["r1", "r1b"]),
                    "Place: MathlibExt/Algebra/Rule1 -> Algebra/rings | Rule one, again\n")
         # A field the taxonomy lacks, and a topic the line may not carry.
-        self.merge(3, lambda: (self.module("MathlibExt/Algebra/Rule3.lean", ["r3"]),
-                               self.module("MathlibExt/Algebra/Rule3b.lean", ["r3b"])),
+        self.merge(3, lambda: (self.module("library/MathlibExt/Algebra/Rule3.lean", ["r3"]),
+                               self.module("library/MathlibExt/Algebra/Rule3b.lean", ["r3b"])),
                    "Place: MathlibExt/Algebra/Rule3 -> Algebra/fields\n"
                    "Place: MathlibExt/Algebra/Rule3b -> Algebra/rings | Fixes #1, cc @octocat\n")
         # Declarations from a placed module and from an unplaced one.
-        self.merge(4, lambda: (self.module("MathlibExt/Algebra/Rule4.lean", ["lagrange", "loose_one"]),
-                               self.write("MathlibExt/Algebra/Groups.lean", "-- emptied\n"),
-                               (self.root / "MathlibExt/Algebra/Loose.lean").unlink()))
+        self.merge(4, lambda: (self.module("library/MathlibExt/Algebra/Rule4.lean", ["lagrange", "loose_one"]),
+                               self.write("library/MathlibExt/Algebra/Groups.lean", "-- emptied\n"),
+                               (self.root / "library/MathlibExt/Algebra/Loose.lean").unlink()))
         # The same line twice, for a module whose name says nothing of its topic.
-        self.merge(5, lambda: self.module("MathlibExt/Algebra/Rule5/Basic.lean", ["r5"]),
+        self.merge(5, lambda: self.module("library/MathlibExt/Algebra/Rule5/Basic.lean", ["r5"]),
                    "Place: MathlibExt/Algebra/Rule5/Basic -> Algebra/rings\n" * 2)
         # A module moved out of a placed folder, which is left with no file.
-        self.merge(6, lambda: (self.module("MathlibExt/Algebra/Moved.lean", ["inner_one", "inner_two"]),
-                               (self.root / "MathlibExt/Algebra/Folder/Inner.lean").unlink()))
+        self.merge(6, lambda: (self.module("library/MathlibExt/Algebra/Moved.lean", ["inner_one", "inner_two"]),
+                               (self.root / "library/MathlibExt/Algebra/Folder/Inner.lean").unlink()))
 
         # A module moved, its old placement removed by the same pull request: the base's placement counts.
         def move_old() -> None:
-            self.module("MathlibExt/Algebra/New.lean", ["old_one"])
-            (self.root / "MathlibExt/Algebra/Old.lean").unlink()
+            self.module("library/MathlibExt/Algebra/New.lean", ["old_one"])
+            (self.root / "library/MathlibExt/Algebra/Old.lean").unlink()
             path = self.root / "scripts/taxonomy.json"
             path.write_text(path.read_text().replace(
                 '  "MathlibExt/Algebra/Old": {"to": "Algebra/rings", "title": "Old topic"},\n', ""))
@@ -2833,21 +2957,21 @@ class Batches(unittest.TestCase):
         self.merge(7, move_old)
         # A module in a folder with no subject, and an older one there that gains a declaration and asks for a place,
         # which would leave its older declaration with no page.
-        self.merge(8, lambda: (self.module("MathlibExt/Nowhere/Thing.lean", ["thing"]),
-                               self.module("MathlibExt/Nowhere/Older.lean", ["older_one", "older_two"])),
+        self.merge(8, lambda: (self.module("library/MathlibExt/Nowhere/Thing.lean", ["thing"]),
+                               self.module("library/MathlibExt/Nowhere/Older.lean", ["older_one", "older_two"])),
                    "Place: MathlibExt/Nowhere/Older -> Algebra/rings\n")
         # A description edited after the merge: its lines are left out.
-        self.merge(9, lambda: self.module("MathlibExt/Algebra/Edited.lean", ["edited_one"]))
+        self.merge(9, lambda: self.module("library/MathlibExt/Algebra/Edited.lean", ["edited_one"]))
         self.bodies["9"] = {"body": "Place: MathlibExt/Algebra/Edited -> Algebra/rings\n", "edited": True}
-        self.merge(12, lambda: self.module("MathlibExt/Algebra/Escaped.lean", ["escaped_one"]))
+        self.merge(12, lambda: self.module("library/MathlibExt/Algebra/Escaped.lean", ["escaped_one"]))
         self.bodies["12"] = {"body": "Place: MathlibExt/Algebra/Escaped -\\> Algebra/rings\n",
                              "html": '<p dir="auto">Place: MathlibExt/Algebra/Escaped -&gt; Algebra/rings</p>'}
         # A description given with no rendering places nothing.
-        self.merge(11, lambda: self.module("MathlibExt/Algebra/NoHtml.lean", ["no_html_one"]))
+        self.merge(11, lambda: self.module("library/MathlibExt/Algebra/NoHtml.lean", ["no_html_one"]))
         self.bodies["11"] = {"body": "Place: MathlibExt/Algebra/NoHtml -> Algebra/rings\n"}
         # A line the Markdown reader would take but GitHub shows inside a code block, beside one it shows as text.
-        self.merge(10, lambda: (self.module("MathlibExt/Algebra/Coded.lean", ["coded_one"]),
-                                self.module("MathlibExt/Algebra/Shown.lean", ["shown_one"])))
+        self.merge(10, lambda: (self.module("library/MathlibExt/Algebra/Coded.lean", ["coded_one"]),
+                                self.module("library/MathlibExt/Algebra/Shown.lean", ["shown_one"])))
         self.bodies["10"] = {"body": "- item\n  ```\n  x\n```\nPlace: MathlibExt/Algebra/Coded -> Algebra/rings\n```\n\n"
                                      "Place: MathlibExt/Algebra/Shown -> Algebra/rings\n",
                              "html": '<ul dir="auto">\n<li>item\n<pre><code>x\n</code></pre>\n</li>\n</ul>\n<pre><code>'
@@ -2936,7 +3060,7 @@ class Batches(unittest.TestCase):
         links.write_text(links.read_text() + json.dumps({
             "subject": [{"type": "generic", "uri": f"../roadmap/{sylow}/pre-wanted.md"}], "id": a["pre"],
             "object": [{"location": {"declaration": "Ext.pre_wanted"}}]}) + "\n")
-        self.add_text("WantedExt/Algebra/SylowWanted.lean", "/-- Pre holds. -/\ntheorem_wanted pre_wanted : True")
+        self.add_text("library/WantedExt/Algebra/SylowWanted.lean", "/-- Pre holds. -/\ntheorem_wanted pre_wanted : True")
         digests = json.loads((self.root / "scripts/wiki-sync.json").read_text())
         digests["docstrings"]["Ext.pre_wanted"] = sync.digest("Pre holds.")
         self.write("scripts/wiki-sync.json", json.dumps(digests, indent=0) + "\n")
@@ -2957,7 +3081,7 @@ class Batches(unittest.TestCase):
         self.planned(f"{sylow}/dep.md", a["dep"], depends=True)
         self.planned(f"{sylow}/proof-dep.md", a["proofdep"], proof="sylow.md")
         self.planned(f"{sylow}/moved.md", a["moved"])
-        groups, wanted = "MathlibExt/Algebra/Groups.lean", "WantedExt/Algebra/SylowWanted.lean"
+        groups, wanted = "library/MathlibExt/Algebra/Groups.lean", "library/WantedExt/Algebra/SylowWanted.lean"
         (self.root / groups).write_text((self.root / groups).read_text().replace(
             "end Ext", "theorem held_decl : True := trivial\n\nend Ext"))
         self.base = self.commit("planned pages")
@@ -2965,14 +3089,14 @@ class Batches(unittest.TestCase):
         # One documented declaration in the page's topic, which the module's placement gives: linked.
         self.merge(1, lambda: self.add(wanted, "count_one"), f"Graph: {a['one']}\n")
         # Two there, in a module a `Place:` line puts there: neither, and no page for either.
-        self.merge(2, lambda: self.module("MathlibExt/Algebra/Several.lean", ["several_a", "several_b"]),
+        self.merge(2, lambda: self.module("library/MathlibExt/Algebra/Several.lean", ["several_a", "several_b"]),
                    f"Graph: {a['several']} new\nPlace: MathlibExt/Algebra/Several -> Algebra/groups | Sylow theorems\n")
         # A page two pull requests name.
         self.merge(3, lambda: self.add(groups, "two_a"), f"Graph: {a['two']}\n")
         self.merge(4, lambda: self.add(groups, "two_b"), f"Graph: {a['two']}\n")
         # A linked page, a folder page and an id no row has: left as they are, and the pull request's declaration gets
         # its page.
-        self.merge(5, lambda: self.module("MathlibExt/Algebra/RingFacts.lean", ["rings_thm"]),
+        self.merge(5, lambda: self.module("library/MathlibExt/Algebra/RingFacts.lean", ["rings_thm"]),
                    f"Graph: af_{5:024x}, af_{3:024x}, af_{'f' * 24}, new\n"
                    "Place: MathlibExt/Algebra/RingFacts -> Algebra/rings\n")
         # A description edited after the merge, and a line GitHub shows in a `<details>`: left out, with a note, and
@@ -2987,7 +3111,7 @@ class Batches(unittest.TestCase):
         # A theorem, for the page of a definition: no candidate, and the theorem gets its page.
         self.merge(8, lambda: self.add(groups, "mismatch_thm"), f"Graph: {a['def']}\n")
         # A declaration whose module is placed in another topic: no page.
-        self.merge(9, lambda: self.module("MathlibExt/Algebra/Far.lean", ["far_thm"]),
+        self.merge(9, lambda: self.module("library/MathlibExt/Algebra/Far.lean", ["far_thm"]),
                    f"Graph: {a['far']}\nPlace: MathlibExt/Algebra/Far -> Algebra/rings | Far results\n")
         # One declaration that may state either of two pages: neither.
         self.merge(10, lambda: self.add(wanted, "shared_thm"), f"Graph: {a['s1']} {a['s2']}\n")
@@ -3049,7 +3173,7 @@ class Batches(unittest.TestCase):
         # became gets no page.
         self.merge(38, lambda: self.add(wanted, "mv_a"), f"Graph: {a['moved']}\n")
         self.merge(39, lambda: (self.remove(wanted, "mv_a"),
-                                self.module("MathlibExt/Algebra/SylowMore.lean", ["mv_b"])),
+                                self.module("library/MathlibExt/Algebra/SylowMore.lean", ["mv_b"])),
                    "Graph: new\nPlace: MathlibExt/Algebra/SylowMore -> Algebra/groups | Sylow theorems\n")
         text = self.description("--base", self.base)
         commit = self.git("rev-parse", "HEAD")
@@ -3176,7 +3300,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(written.read_text(), text)
 
     def test_what_replaced_a_candidate_is_withheld_for_any_page_left_unlinked(self) -> None:
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         kept, two, several = ("af_" + digits * 12 for digits in ("c1", "c2", "c3"))
         self.planned(f"{sylow}/kept-renamed.md", kept, depends=True)
         self.planned(f"{sylow}/two-renamed.md", two)
@@ -3212,8 +3336,8 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_what_replaced_a_candidate_is_followed_through_moves_renames_and_topics(self) -> None:
-        sylow, groups = "Algebra/groups/sylow-theorems", "MathlibExt/Algebra/Groups.lean"
-        wanted, more = "WantedExt/Algebra/SylowWanted.lean", "MathlibExt/Algebra/SylowMore.lean"
+        sylow, groups = "Algebra/groups/sylow-theorems", "library/MathlibExt/Algebra/Groups.lean"
+        wanted, more = "library/WantedExt/Algebra/SylowWanted.lean", "library/MathlibExt/Algebra/SylowMore.lean"
         moved, far, reverted = ("af_" + digits * 12 for digits in ("d1", "d2", "d3"))
         self.planned(f"{sylow}/moved-then-renamed.md", moved)
         self.planned(f"{sylow}/far-renamed.md", far)
@@ -3229,7 +3353,7 @@ class Batches(unittest.TestCase):
         # another field too, whose declaration is no successor.
         self.merge(5, lambda: self.add(groups, "far_a"), f"Graph: {far}\n")
         self.merge(6, lambda: (self.remove(groups, "far_a"), self.add(groups, "far_b"),
-                               self.module("MathlibExt/Algebra/RingFacts.lean", ["ring_fact"])),
+                               self.module("library/MathlibExt/Algebra/RingFacts.lean", ["ring_fact"])),
                    "Graph: none\nPlace: MathlibExt/Algebra/RingFacts -> Algebra/rings | Ring facts\n")
         # A page whose one candidate a later pull request renames, another renames again, a third reverts, and a fourth
         # renames once more: the name that came back is followed again.
@@ -3261,7 +3385,7 @@ class Batches(unittest.TestCase):
         # A rename that also adds a helper definition, which a later pull request renames while it adds a theorem for
         # another page: the helper is of no theorem page's sort, so neither it nor what replaces it is a successor,
         # and that theorem states the page that names it.
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         old, separate = ("af_" + digits * 12 for digits in ("3a", "4b"))
         self.planned(f"{sylow}/old-statement.md", old)
         self.planned(f"{sylow}/separate-statement.md", separate)
@@ -3291,7 +3415,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_make_stops_on_a_math_delimiter_the_site_would_refuse(self) -> None:
-        groups = "MathlibExt/Algebra/Groups.lean"
+        groups = "library/MathlibExt/Algebra/Groups.lean"
         self.merge(1, lambda: self.add_text(groups, "/-- Here $\\Psi = $ `LSeries ψ`. -/\ntheorem psi_sum : True := "
                                                     "trivial"))
         head = self.git("rev-parse", "HEAD")
@@ -3316,7 +3440,7 @@ class Batches(unittest.TestCase):
         self.assertIn("the site's check would refuse the batch's pages: 1 math delimiter on them", result.stderr)
 
     def test_make_and_verify_warn_of_math_the_site_shows_as_typed(self) -> None:
-        groups = "MathlibExt/Algebra/Groups.lean"
+        groups = "library/MathlibExt/Algebra/Groups.lean"
         self.merge(1, lambda: self.add_text(groups, "/-- Here $G = $ `LSeries g`. -/\ntheorem g_sum : True := trivial"))
         result = self.tool("make", "--base", self.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -3342,8 +3466,8 @@ class Batches(unittest.TestCase):
         (self.root / "graph/roadmap" / sylow / "with-math.md").write_text(
             "# With math\n\nHere $H = $ `z` holds.\n\n## Depends on\n\nNothing yet.\n")
         self.base = self.commit("pages with math")
-        self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "with_math"), f"Graph: {article}\n")
-        self.merge(2, lambda: self.add("MathlibExt/Algebra/Groups.lean", "clean_fact"))
+        self.merge(1, lambda: self.add("library/WantedExt/Algebra/SylowWanted.lean", "with_math"), f"Graph: {article}\n")
+        self.merge(2, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "clean_fact"))
         text = self.description("--base", self.base)
         self.assertIn(f"- linked `{article}` (kind `theorem`) to `Ext.with_math`", text)
         self.assertIn("- [Clean fact](clean-fact.md)", readme.read_text())
@@ -3352,8 +3476,8 @@ class Batches(unittest.TestCase):
         self.assertNotIn("math", result.stderr)
 
     def test_what_replaced_a_candidate_stays_in_what_may_be_kept(self) -> None:
-        sylow, groups = "Algebra/groups/sylow-theorems", "MathlibExt/Algebra/Groups.lean"
-        wanted = "WantedExt/Algebra/SylowWanted.lean"
+        sylow, groups = "Algebra/groups/sylow-theorems", "library/MathlibExt/Algebra/Groups.lean"
+        wanted = "library/WantedExt/Algebra/SylowWanted.lean"
         bridged, unplaced, into, out, multi, away = ("af_" + digits * 12
                                                      for digits in ("e2", "e3", "e4", "e5", "e6", "e7"))
         self.planned(f"{sylow}/bridged.md", bridged, depends=True)
@@ -3370,9 +3494,9 @@ class Batches(unittest.TestCase):
         self.merge(3, lambda: (self.remove(groups, "br_x"), self.add(wanted, "br_y")))
         # A page whose one candidate is in a module nothing places, which a later pull request renames into another
         # such module of the same subject, whose pages go to the same folder.
-        self.merge(4, lambda: self.module("MathlibExt/Algebra/Unplaced1.lean", ["u_a"]), f"Graph: {unplaced}\n")
-        self.merge(5, lambda: (self.remove("MathlibExt/Algebra/Unplaced1.lean", "u_a"),
-                               self.module("MathlibExt/Algebra/Unplaced2.lean", ["u_b"])))
+        self.merge(4, lambda: self.module("library/MathlibExt/Algebra/Unplaced1.lean", ["u_a"]), f"Graph: {unplaced}\n")
+        self.merge(5, lambda: (self.remove("library/MathlibExt/Algebra/Unplaced1.lean", "u_a"),
+                               self.module("library/MathlibExt/Algebra/Unplaced2.lean", ["u_b"])))
         # A page whose one candidate is in another topic, which a later pull request renames into the page's topic.
         self.merge(6, lambda: self.add(groups, "in_a"), f"Graph: {into}\n")
         self.merge(7, lambda: (self.remove(groups, "in_a"), self.add(wanted, "in_b")))
@@ -3419,7 +3543,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_make_stops_on_a_description_past_its_bound(self) -> None:
-        self.merge(1, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_more"))
+        self.merge(1, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_more"))
         head = self.git("rev-parse", "HEAD")
         body = self.root.parent / f"{self.root.name}-body.md"
         self.addCleanup(body.unlink, True)
@@ -3442,7 +3566,7 @@ class Batches(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-q", "--amend", "--no-edit")
         self.base = self.git("rev-parse", "HEAD")
-        self.merge(1, lambda: self.module("MathlibExt/Algebra/SylowMore.lean", ["more_a", "more_b"]),
+        self.merge(1, lambda: self.module("library/MathlibExt/Algebra/SylowMore.lean", ["more_a", "more_b"]),
                    "Graph: new\nPlace: MathlibExt/Algebra/SylowMore -> Algebra/groups | Sylow theorems\n")
         text = self.description("--base", self.base)
         commit = self.git("rev-parse", "HEAD")
@@ -3465,13 +3589,13 @@ class Batches(unittest.TestCase):
         article = "af_" + "a" * 24
         self.planned("Algebra/groups/sylow-theorems/sylow-counting.md", article)
         self.base = self.commit("a planned page")
-        self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
+        self.merge(1, lambda: self.add("library/WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
         through = self.git("rev-parse", "HEAD")
         made = self.description("--base", self.base)
         commit = self.git("rev-parse", "HEAD")
         # main merges more Lean after the batch was made: the batch still merges, with its link.
         self.git("reset", "-q", "--hard", through)
-        self.merge(2, lambda: self.module("MathlibExt/Algebra/Other.lean", ["other"]))
+        self.merge(2, lambda: self.module("library/MathlibExt/Algebra/Other.lean", ["other"]))
         written = self.root.parent / f"{self.root.name}-verify-body.md"
         self.addCleanup(written.unlink, True)
         result = self.tool("verify", commit, "--body", str(written))
@@ -3488,7 +3612,7 @@ class Batches(unittest.TestCase):
         article = "af_" + "a" * 24
         self.planned("Algebra/groups/sylow-theorems/sylow-counting.md", article)
         self.base = self.commit("a planned page")
-        self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
+        self.merge(1, lambda: self.add("library/WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
         self.description("--base", self.base)
         commit = self.git("rev-parse", "HEAD")
         self.land(8, "batch")
@@ -3505,7 +3629,7 @@ class Batches(unittest.TestCase):
         page = self.root / "graph/roadmap/Algebra/groups/sylow-theorems/sylow-counting.md"
         page.write_text(page.read_text().replace("\n## Sources", "\n## Depends on\n\nNothing named yet.\n\n## Sources"))
         self.base = self.commit("a planned page")
-        self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
+        self.merge(1, lambda: self.add("library/WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
         self.assertEqual(self.rows()[article]["object"], [{"location": {"declaration": "Ext.count_one"}}])
         message = self.git("log", "-1", "--format=%B")
@@ -3530,7 +3654,7 @@ class Batches(unittest.TestCase):
         page = "Algebra/groups/sylow-theorems/sylow-several.md"
         self.planned(page, article)
         self.base = self.commit("a planned page")
-        self.merge(1, lambda: self.module("MathlibExt/Algebra/Several.lean", ["several_a", "several_b"]),
+        self.merge(1, lambda: self.module("library/MathlibExt/Algebra/Several.lean", ["several_a", "several_b"]),
                    f"Graph: {article} new\nPlace: MathlibExt/Algebra/Several -> Algebra/groups | Sylow theorems\n")
         self.assertIn("given no page: `Ext.several_a`, `Ext.several_b`", self.description("--base", self.base))
         self.land(2, "batch-1")
@@ -3557,7 +3681,7 @@ class Batches(unittest.TestCase):
         # The eight planned pages whose split needs pages for some of their own withheld candidates first: each named
         # by a pull request that adds the declaration that states it and those it then leaves out, which the batch
         # maker releases for the pull request that splits it.
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         articles = {slug: f"af_{'d' * 22}{at:02d}" for at, (slug, *_) in enumerate(DEADLOCK, 1)}
         for slug, kind, _, _ in DEADLOCK:
             self.planned(f"{sylow}/{slug}.md", articles[slug], {"org.atlas-wiki": {"kind": kind}})
@@ -3611,7 +3735,7 @@ class Batches(unittest.TestCase):
                       "`Ext.JobSchedule`): 6 released, 1 still withheld", shortest.read_text())
 
     def test_the_split_after_a_release_leaves_the_next_batch_nothing_to_sync(self) -> None:
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         article = "af_" + "da" * 12
         self.planned(f"{sylow}/awgn-capacity.md", article)
         self.base = self.commit("a planned page an editor splits")
@@ -3644,7 +3768,7 @@ class Batches(unittest.TestCase):
         self.assertLessEqual({"Ext.awgn_value", "Ext.awgn_gaussian", "Ext.awgn_kernel"}, self.credited())
 
     def test_make_refuses_a_release_it_cannot_apply(self) -> None:
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         one, shared_a, shared_b, late, lone, renamed, relinked, fresh, linked = (
             "af_" + digits * 12 for digits in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"))
         for name, article in (("one", one), ("shared-a", shared_a), ("shared-b", shared_b), ("lone", lone),
@@ -3756,7 +3880,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_pages_an_earlier_batch_left_the_same_way_are_counted_under_it_past_the_bound(self) -> None:
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         old = [f"af_{'c7' * 11}{number:02d}" for number in range(10)]
         released, changed, new = ("af_" + digits * 12 for digits in ("c8", "c9", "ca"))
         for number, article in enumerate(old):
@@ -3835,7 +3959,7 @@ class Batches(unittest.TestCase):
         self.assertNotIn("planned pages that earlier batches left", verified.stdout + result.stdout)
 
     def test_a_bodies_file_without_an_earlier_range_counts_no_page_there_and_notes_reach_stderr(self) -> None:
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         pages = [f"af_{'e7' * 11}{number:02d}" for number in range(3)]
         for number, article in enumerate(pages):
             self.planned(f"{sylow}/gap-left-{number}.md", article)
@@ -3882,7 +4006,7 @@ class Batches(unittest.TestCase):
         self.assertNotIn("test note", body.read_text() + verified.stdout)
 
     def test_verify_reads_the_releases_from_the_batch_commit(self) -> None:
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         article = "af_" + "db" * 12
         self.planned(f"{sylow}/working-set.md", article)
         self.base = self.commit("a planned page an editor splits")
@@ -3930,7 +4054,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_split_beside_a_row_the_batch_adds_has_a_refresh_that_conflicts(self) -> None:
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         beside, apart, filler = ("af_" + digits * 12 for digits in ("f1", "f2", "f3"))
         # The first page's released declaration gets a page whose path comes right after the page's own, so the batch
         # writes its row right after the page's row; the second's goes elsewhere. A page between them, which nothing
@@ -3994,7 +4118,7 @@ class Batches(unittest.TestCase):
     def test_a_split_conflict_is_found_in_a_links_file_of_bare_carriage_returns(self) -> None:
         # The sync reads a bare CR as the end of a row, so the trial edit of the page's row reads the file the same
         # way: in a links file whose rows end in CR alone, a split beside a row the batch adds still conflicts.
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         article = "af_" + "f1" * 12
         self.planned(f"{sylow}/awgn-capacity.md", article)
         links = self.root / "graph/links/Algebra.jsonl"
@@ -4024,7 +4148,7 @@ class Batches(unittest.TestCase):
 
     def test_a_declaration_released_for_two_pages_counts_once(self) -> None:
         # One declaration released for the splits of two planned pages gets one page, and every count says one.
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         first, second = ("af_" + digits * 12 for digits in ("e1", "e2"))
         self.planned(f"{sylow}/shared-0.md", first)
         self.planned(f"{sylow}/shared-1.md", second)
@@ -4080,7 +4204,7 @@ class Batches(unittest.TestCase):
     def held_pages(self) -> tuple[str, str, str]:
         """Two planned pages that #51 and #52 name, each with one candidate in its topic, which a batch links; and an
         id that no `Graph:` line names: (the first, the second, that id)."""
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         held, other, idle = ("af_" + digits * 12 for digits in ("d1", "d2", "d3"))
         self.planned(f"{sylow}/held.md", held)
         self.planned(f"{sylow}/other.md", other)
@@ -4141,7 +4265,7 @@ class Batches(unittest.TestCase):
         # make refuses a name that is no declaration, one withheld for a planned page already, one the batch would
         # give no new page anyway (it has one, or is not documented), and a name given twice.
         held, _, _ = self.held_pages()
-        wanted = "WantedExt/Algebra/SylowWanted.lean"
+        wanted = "library/WantedExt/Algebra/SylowWanted.lean"
         self.merge(53, lambda: self.add_text(wanted, "theorem undocumented_one : True := trivial"), "Graph: none\n")
         head = self.git("rev-parse", "HEAD")
         twice = self.root.parent / f"{self.root.name}-twice.txt"
@@ -4215,7 +4339,7 @@ class Batches(unittest.TestCase):
         # A release gives a page to a declaration the batch would withhold for a planned page an editor splits; the
         # same name withheld by request would be given a page and withheld at once: make refuses it, before anything is
         # written, and verify a batch whose trailers do the same.
-        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
         article = "af_" + "dc" * 12
         self.planned(f"{sylow}/working-set.md", article)
         self.base = self.commit("a planned page an editor splits")
@@ -4499,7 +4623,7 @@ class Batches(unittest.TestCase):
         self.description("--base", self.base, "--held", self.hold_list(held))
         first = self.git("rev-parse", "HEAD")
         self.land(60, "batch-1")
-        self.merge(61, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_hold"))
+        self.merge(61, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_hold"))
         spy = ("batch.BODY_LIMIT = 1; batch.body_problem = lambda text: None; earlier = batch.earlier_left; "
                "batch.earlier_left = lambda *args: (lambda found: print(f'earlier: {found}', file=sys.stderr) or found)"
                "(earlier(*args))")
@@ -4605,7 +4729,7 @@ class Batches(unittest.TestCase):
         def created_folder_only() -> tuple[str, str]:
             """A batch of one new module that nothing places, made and left aside: (the batch, the commit it was made
             on)."""
-            self.merge(11, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
+            self.merge(11, lambda: self.write("library/MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
                                               "rings. -/\ntheorem fields : True := trivial\n\nend Ext\n"))
             through = self.git("rev-parse", "HEAD")
             self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
@@ -4667,7 +4791,7 @@ class Batches(unittest.TestCase):
 
         def created_folder_only() -> tuple[str, str]:
             """A batch of one new module that nothing places, made and left aside: (the batch, its base)."""
-            self.merge(11, lambda: self.write("MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
+            self.merge(11, lambda: self.write("library/MathlibExt/Algebra/Fields.lean", "namespace Ext\n\n/-- Fields are "
                                               "rings. -/\ntheorem fields : True := trivial\n\nend Ext\n"))
             through = self.git("rev-parse", "HEAD")
             self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
@@ -4711,7 +4835,7 @@ class Batches(unittest.TestCase):
         refreshed, _ = self.refresh(commit)
         # Main writes one more digest beside the batch's: the refresh no longer merges either, though verify finds it
         # sound from that main.
-        second = self.graph_pr(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        second = self.graph_pr(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
         self.assertEqual(self.conflicted(second, refreshed), ["scripts/wiki-sync.json"])
         result = self.tool("verify", refreshed)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -4936,7 +5060,7 @@ class Batches(unittest.TestCase):
         self.assertIn("- 1 digests taken from `main`: 1 added", result.stdout)
         self.assertNotIn("What the batch does", result.stdout)
         # From a newer main it does not merge into: the merge refresh would write, checked.
-        second = self.graph_pr(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        second = self.graph_pr(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
         result = self.tool("verify", refreshed, of)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"It does not merge cleanly into {second}; merged as refresh would merge it, it takes 2 "
@@ -5101,7 +5225,7 @@ class Batches(unittest.TestCase):
     def test_a_digest_both_removed_that_main_then_restores_stops_a_second_refresh(self) -> None:
         # The review's case: a digest the batch and main both remove, which main then restores. Merged from the batch
         # alone the restored digest would be erased, so verify and refresh both refuse.
-        self.add("MathlibExt/Algebra/Groups.lean", "retired")
+        self.add("library/MathlibExt/Algebra/Groups.lean", "retired")
         retired = sync.digest("retired holds.")
         state = self.root / "scripts/wiki-sync.json"
         state.write_text(json.dumps({"docstrings": dict(sorted({**json.loads(state.read_text())["docstrings"],
@@ -5109,7 +5233,7 @@ class Batches(unittest.TestCase):
                                     indent=0, ensure_ascii=False) + "\n")
         self.base = self.commit("a documented declaration with a digest and no page")
         self.lean_only_merges()
-        self.merge(5, lambda: self.remove("MathlibExt/Algebra/Groups.lean", "retired"))
+        self.merge(5, lambda: self.remove("library/MathlibExt/Algebra/Groups.lean", "retired"))
         through = self.git("rev-parse", "HEAD")
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
         commit = self.git("rev-parse", "HEAD")
@@ -5150,7 +5274,7 @@ class Batches(unittest.TestCase):
             self.write(f"{folder}/README.md", "# Sylow theorems\n\n" + "".join(
                 f"A longer introduction to the Sylow theorems, line {at}.\n" for at in range(30))
                 + "\n- [Sylow](sylow.md)\n")
-            self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")
+            self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card")
 
         main = self.graph_pr(10, recreate)
         self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
@@ -5175,7 +5299,7 @@ class Batches(unittest.TestCase):
         refreshed, _ = self.refresh(commit)
         main = self.graph_pr(10, lambda: (
             self.write(page, made.replace("- [Sylow count](sylow-count.md)", "- [Counting Sylow subgroups](sylow-count.md)")
-                       + "\n"), self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")))
+                       + "\n"), self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card")))
         self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
         self.assertEqual(self.conflicted(main, commit), [page, "scripts/wiki-sync.json"])
         for command in ("verify", "refresh"):
@@ -5195,7 +5319,7 @@ class Batches(unittest.TestCase):
         self.graph_pr(9, lambda: (self.write(page, made + "\n"), self.cosets()))
         refreshed, _ = self.refresh(commit)
         main = self.graph_pr(10, lambda: (self.write(page, before + "\n"),
-                                          self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")))
+                                          self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card")))
         self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
         self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
         for command in ("verify", "refresh"):
@@ -5251,7 +5375,7 @@ class Batches(unittest.TestCase):
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", tampered)
         merge = self.git("rev-parse", "HEAD")
         self.bodies["10"] = "Graph: batch\n"
-        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.merge(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
         refusal = (f"{merge} merged {tampered}, whose message is a refresh's, but its re-check fails: {tampered} is not "
                    f"the refresh of the batch {commit} with main at {main} that refresh writes: scripts/wiki-sync.json "
                    "differs")
@@ -5308,7 +5432,7 @@ class Batches(unittest.TestCase):
         commit, through = self.batch_on_main()
         self.graph_pr(9, self.cosets)
         first, _ = self.refresh(commit)
-        second_main = self.graph_pr(10, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        second_main = self.graph_pr(10, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
         second, _ = self.refresh(first)
         self.assertEqual(self.git("rev-list", "-n", "1", "--parents", second).split()[1:], [first, second_main])
         result = self.tool("verify", second)
@@ -5322,7 +5446,7 @@ class Batches(unittest.TestCase):
                       result.stdout)
         self.git("merge", "--no-ff", "-q", "-m", "Merge pull request #12 from someone/batch-1", second)
         self.bodies["12"] = "Graph: batch\n"
-        following = self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "third_followup"))
+        following = self.merge(13, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "third_followup"))
         result = self.tool("base")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"Last batch: {commit}, ", result.stdout)
@@ -5350,7 +5474,7 @@ class Batches(unittest.TestCase):
         self.git("commit", "-q", "-m", "Refresh the graph-sync batch documentation")
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/topic-11", "topic-11")
-        self.merge(15, lambda: self.add("MathlibExt/Algebra/Groups.lean", "some_new_declaration"))
+        self.merge(15, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "some_new_declaration"))
         result = self.tool("base")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
@@ -5436,7 +5560,7 @@ class Batches(unittest.TestCase):
         self.assertIn(refusal, result.stderr)
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", commit)
         self.bodies["11"] = "Graph: batch\n"
-        self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_unresolved"))
+        self.merge(12, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_unresolved"))
         for args in (("base",), ("verify", commit), ("make",)):
             result = self.tool(*args)
             self.assertEqual(result.returncode, 1, result.stdout)
@@ -5450,7 +5574,7 @@ class Batches(unittest.TestCase):
         refreshed, _ = self.refresh(commit)
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
         self.bodies["10"] = "Graph: batch\n"
-        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.merge(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
         count = ("import atexit; calls = []; check = batch.check_refresh; "
                  "batch.check_refresh = lambda *args: calls.append(args) or check(*args); "
                  "atexit.register(lambda: print(f'rechecks: {len(calls)}', file=sys.stderr))")
@@ -5525,7 +5649,7 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.land(12, "batch-1")
-        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_resolved"))
+        self.merge(13, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_resolved"))
         result = self.tool("base")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.tool("make").returncode, 0)
@@ -5566,12 +5690,12 @@ class Batches(unittest.TestCase):
         # no longer base's or make's concern, nor the description's count of earlier batches (make --bodies).
         self.lean_only_merges()
         bad, merge = self.land_head(10, batch.refresh_subject(self.base, self.base) + "\n")
-        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "before_batch"))
+        self.merge(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "before_batch"))
         unseen = "batch.REFRESH_ENVELOPE = batch.re.compile('(?!)')"
         result = self.tool("make", "--base", self.base, setup=unseen)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.land(12, "batch-1")
-        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_batch"))
+        self.merge(13, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_batch"))
         for args in (("base",), ("make",)):
             result = self.tool(*args)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -5587,10 +5711,10 @@ class Batches(unittest.TestCase):
         refreshed, _ = self.refresh(commit)
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
         self.bodies["10"] = "Graph: batch\n"
-        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.merge(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
         self.assertEqual(self.tool("make").returncode, 0)
         self.land(12, "batch-2")
-        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_two"))
+        self.merge(13, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_two"))
         count = ("import atexit; calls = []; check = batch.check_refresh; "
                  "batch.check_refresh = lambda *args: calls.append(args) or check(*args); "
                  "atexit.register(lambda: print(f'rechecks: {len(calls)}', file=sys.stderr))")
@@ -5628,7 +5752,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
         self.bodies["10"] = "Graph: batch\n"
-        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_rename"))
+        self.merge(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_rename"))
         result = self.tool("base")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(commit, result.stdout)
@@ -5647,7 +5771,7 @@ class Batches(unittest.TestCase):
         result = self.tool("base")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
-        later = self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_resolution"))
+        later = self.merge(12, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_resolution"))
         result = self.tool("make")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         made = self.git("rev-parse", "HEAD")
@@ -6009,7 +6133,7 @@ class Batches(unittest.TestCase):
                  for subject, second in ((batch.refresh_subject("c" * 40, main), main),
                                          (batch.refresh_subject(commit, through), through))]
         other = self.git("commit-tree", self.git("rev-parse", f"{through}^{{tree}}"), "-p", through, "-m", "Other")
-        self.merge(10, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.merge(10, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
         for head in heads:
             with self.subTest(head=head):
                 result = self.tool("verify", head)
@@ -6161,7 +6285,7 @@ class Batches(unittest.TestCase):
         self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
         self.bodies["10"] = "Graph: batch\n"
-        following = self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_trailing"))
+        following = self.merge(11, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_trailing"))
         result = self.tool("base")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
@@ -6182,7 +6306,7 @@ class Batches(unittest.TestCase):
         first_main = self.graph_pr(9, self.trailing_change)
         first = self.trailing(commit, first_main, commit)
         again = ("Algebra/groups/sylow-theorems/again.md", "af_" + "e2" * 12)
-        second_main = self.graph_pr(10, lambda: (self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"),
+        second_main = self.graph_pr(10, lambda: (self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"),
                                                  self.planned(*again)))
         self.assertNotEqual(self.conflicted(second_main, first), [])
         second = self.trailing(first, second_main, commit)
@@ -6190,7 +6314,7 @@ class Batches(unittest.TestCase):
         self.assertEqual(self.merged_batch(second), commit)
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", second)
         self.bodies["11"] = "Graph: batch\n"
-        self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_two_trailing"))
+        self.merge(12, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "after_two_trailing"))
         result = self.tool("base")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
@@ -6221,7 +6345,7 @@ class Batches(unittest.TestCase):
             self.bodies[str(number)] = "Graph: batch\n"
             landed = self.git("rev-parse", "HEAD")
             self.merge(number + 1, lambda: self.git("mv", old, new), body="The wiki's move\n")
-            self.merge(number + 2, lambda: self.add("MathlibExt/Algebra/Groups.lean", f"after_move_{number}"))
+            self.merge(number + 2, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", f"after_move_{number}"))
             self.assertFalse((self.root / old).exists())
             return landed
 
@@ -6323,7 +6447,7 @@ class Batches(unittest.TestCase):
             self.git("reset", "-q", "--hard", through)
             self.graph_pr(130, self.cosets)
             refreshed, _ = self.refresh(commit)
-            onto = self.graph_pr(131, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+            onto = self.graph_pr(131, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "cosets_card"))
             return self.trailing(refreshed, onto, commit), onto
 
         def main_again() -> tuple[str, str]:
@@ -6400,8 +6524,8 @@ class Batches(unittest.TestCase):
              lambda head, onto: f"git cannot merge {page} when {head} merges {onto} into {commit}, which a trailing "
                                 "merge may not resolve"),
             ("changes a file git merges cleanly",
-             trail(change=lambda: self.add("MathlibExt/Algebra/Groups.lean", "smuggled")),
-             lambda head, onto: f"{head} changes MathlibExt/Algebra/Groups.lean, which git merges cleanly from "
+             trail(change=lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "smuggled")),
+             lambda head, onto: f"{head} changes library/MathlibExt/Algebra/Groups.lean, which git merges cleanly from "
                                 f"{commit} and {onto}"),
             ("merges a commit off main's first-parent history", trail(lambda: topic), shape),
             ("names another batch", trail(subject=f"Merge main at {main[:12]} into the graph-sync batch {'c' * 12}"),
@@ -6542,10 +6666,10 @@ class Batches(unittest.TestCase):
         self.base = self.commit("a planned page that a squashed pull request names")
         self.lean_only_merges()
         merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..HEAD").split()
-        squashed = self.squash(5, lambda: (self.module("MathlibExt/Algebra/Squashed.lean", ["squashed_one"]),
-                                           self.add("MathlibExt/Algebra/Groups.lean", "squashed_claim")),
+        squashed = self.squash(5, lambda: (self.module("library/MathlibExt/Algebra/Squashed.lean", ["squashed_one"]),
+                                           self.add("library/MathlibExt/Algebra/Groups.lean", "squashed_claim")),
                                f"Graph: {claimed}\nPlace: MathlibExt/Algebra/Squashed -> Algebra/rings\n")
-        tree, inner = self.trees([(6, lambda: self.module("MathlibExt/Algebra/InTree.lean", ["in_tree"]),
+        tree, inner = self.trees([(6, lambda: self.module("library/MathlibExt/Algebra/InTree.lean", ["in_tree"]),
                                    "Place: MathlibExt/Algebra/InTree -> Algebra/groups\n"),
                                   (7, lambda: self.write("notes.txt", "Notes.\n"), "Graph: none\n")])
         head = self.git("rev-parse", "HEAD")
@@ -6599,11 +6723,11 @@ class Batches(unittest.TestCase):
         self.git("switch", "-q", "-c", "trees")
         commits = {}
         for number, change, body, fix in (
-                (6, lambda: self.module("MathlibExt/Algebra/TreeMerged.lean", ["tree_merged"]),
+                (6, lambda: self.module("library/MathlibExt/Algebra/TreeMerged.lean", ["tree_merged"]),
                  "Place: MathlibExt/Algebra/TreeMerged -> Algebra/groups\n", None),
                 (7, lambda: self.write("notes.txt", "Notes.\n"),
                  "Place: MathlibExt/Algebra/TreeFixed -> Algebra/groups\n",
-                 lambda: self.module("MathlibExt/Algebra/TreeFixed.lean", ["tree_fixed"]))):
+                 lambda: self.module("library/MathlibExt/Algebra/TreeFixed.lean", ["tree_fixed"]))):
             self.git("switch", "-q", "-c", f"topic-{number}")
             change()
             self.commit(f"Pull request {number}")
@@ -6615,13 +6739,13 @@ class Batches(unittest.TestCase):
             commits[number] = self.git("rev-parse", "HEAD")
             self.bodies[str(number)] = body
         self.git("switch", "-q", "-c", "topic-8")
-        self.module("MathlibExt/Algebra/TreeSquashed.lean", ["tree_squashed"])
+        self.module("library/MathlibExt/Algebra/TreeSquashed.lean", ["tree_squashed"])
         pull = self.commit("Pull request 8")
         self.git("switch", "-q", "trees")
         self.git("merge", "-q", "--squash", pull)
         commits[8] = self.commit(f"Squashes #8 at {pull}")
         self.bodies["8"] = "Place: MathlibExt/Algebra/TreeSquashed -> Algebra/rings\n"
-        self.module("MathlibExt/Algebra/TreeRebased.lean", ["tree_rebased"])
+        self.module("library/MathlibExt/Algebra/TreeRebased.lean", ["tree_rebased"])
         commits[9] = self.commit("Merge pull request #9 from someone/topic-9")
         self.bodies["9"] = "Place: MathlibExt/Algebra/TreeRebased -> Algebra/rings\n"
         self.git("switch", "-q", "-c", "side")
@@ -6884,7 +7008,7 @@ class Batches(unittest.TestCase):
         # merge, names a commit outside the range or twice, a kind its commit is not, or is not oldest first, before
         # anything is written.
         self.lean_only_merges()
-        self.squash(5, lambda: self.module("MathlibExt/Algebra/Squashed.lean", ["squashed_one"]), "Graph: none\n")
+        self.squash(5, lambda: self.module("library/MathlibExt/Algebra/Squashed.lean", ["squashed_one"]), "Graph: none\n")
         self.write("notes.txt", "A direct push.\n")
         direct = self.commit("CI: a direct push to main")
         head = self.git("rev-parse", "HEAD")
@@ -6957,7 +7081,7 @@ class Batches(unittest.TestCase):
         # #N for merged_pull_requests, which matches the first line alone: merged_list.py lists it as a squash, which
         # the list's check takes, and not as a merge. A commit whose message is not UTF-8 stops neither.
         self.lean_only_merges()
-        self.module("MathlibExt/Algebra/Rebased.lean", ["rebased_one"])
+        self.module("library/MathlibExt/Algebra/Rebased.lean", ["rebased_one"])
         rebased = self.commit("Merge pull request #5 from someone/topic-5")
         self.bodies["5"] = "Place: MathlibExt/Algebra/Rebased -> Algebra/rings\n"
         latin = subprocess.run(["git", "-C", str(self.root), "commit-tree", self.git("rev-parse", "HEAD^{tree}"), "-p",
@@ -6986,7 +7110,7 @@ class Batches(unittest.TestCase):
         # number (f455ee32's case) is no pull request's, for merged_list.py and for the list's check alike.
         self.lean_only_merges()
         self.git("switch", "-q", "topic-2")
-        self.module("MathlibExt/Algebra/Again.lean", ["again_one"])
+        self.module("library/MathlibExt/Algebra/Again.lean", ["again_one"])
         self.commit("Pull request 2, again")
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #2 from someone/topic-2", "topic-2")
@@ -7034,14 +7158,14 @@ class Batches(unittest.TestCase):
         self.planned("Algebra/groups/group-basics/fixed-claim.md", claimed)
         self.base = self.commit("a planned page that a fix-merged pull request names")
         self.lean_only_merges()
-        fixed = self.fix_merge(5, lambda: self.module("MathlibExt/Algebra/Reviewed.lean", ["reviewed_one"]),
-                               lambda: self.add("MathlibExt/Algebra/Groups.lean", "fixed_claim"),
+        fixed = self.fix_merge(5, lambda: self.module("library/MathlibExt/Algebra/Reviewed.lean", ["reviewed_one"]),
+                               lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "fixed_claim"),
                                f"Graph: {claimed}\n")
         fix, pull = self.git("rev-parse", f"{fixed}^2", f"{fixed}^2^1").split()
         self.assertEqual(self.git("rev-list", "--parents", "-n", "1", fix).split()[1:], [pull])
         _, inner = self.trees([(6, lambda: self.write("notes.txt", "Notes.\n"),
                                 "Place: MathlibExt/Algebra/FixedInTree -> Algebra/groups\n",
-                                lambda: self.module("MathlibExt/Algebra/FixedInTree.lean", ["fixed_in_tree"]))])
+                                lambda: self.module("library/MathlibExt/Algebra/FixedInTree.lean", ["fixed_in_tree"]))])
         head = self.git("rev-parse", "HEAD")
         listing = self.merged_list(self.base)
         self.assertEqual([(entry["number"], entry["kind"]) for entry in listing["merged"]],
@@ -7116,7 +7240,7 @@ class Batches(unittest.TestCase):
         # before anything is written; and it refuses --merged without --bodies, which would fetch with gh.
         self.lean_only_merges()
         squash = "Place: MathlibExt/Algebra/Squashed -> Algebra/rings\n"
-        self.squash(5, lambda: self.module("MathlibExt/Algebra/Squashed.lean", ["squashed_one"]), squash)
+        self.squash(5, lambda: self.module("library/MathlibExt/Algebra/Squashed.lean", ["squashed_one"]), squash)
         head = self.git("rev-parse", "HEAD")
         path = self.merged_file(self.merged_list(self.base))
         bodies = self.root.parent / f"{self.root.name}-bodies.json"

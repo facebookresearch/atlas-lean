@@ -141,6 +141,47 @@ LIBRARIES = {
                 "Transport": "Economics", "Urban": "Economics"},
     "WantedExt": {"Complexity": "TheoryOfComputation", "Computation": "TheoryOfComputation", "ModelTheory": "Logic"},
 }
+# The libraries' sources live under library/, each in the folder lakefile.toml gives as its srcDir: the libraries
+# above in library/<library>/, their test libraries in library/tests/<library>/. Module names are the same as before
+# that layout, so a module's file is its library's folder followed by the rest of its name, and a path of the earlier
+# layout, <library>/..., names the same module.
+SOURCE_FOLDER = "library"
+
+
+def source_folder(library: str) -> str:
+    """The folder of *library*'s modules, relative to the repository root (lakefile.toml's srcDir, as
+    scripts/check_lake_surface.py requires it)."""
+    return f"{SOURCE_FOLDER}/tests/{library}" if library.endswith("Test") else f"{SOURCE_FOLDER}/{library}"
+
+
+def module_file(module: str | tuple[str, ...]) -> Path:
+    """The file of *module*, given as a path without `.lean` (as scripts/taxonomy.json keys it) or as its name's
+    components, relative to the repository root."""
+    parts = tuple(module.split("/")) if isinstance(module, str) else tuple(module)
+    return Path(source_folder(parts[0]), *parts[1:]).with_suffix(".lean")
+
+
+def library_folder(library: str) -> Path:
+    """The folder of *library*'s modules in the tree at ROOT: source_folder's, or, in a tree from before that layout
+    (an older commit, which a graph batch or a scoped sync reads as ROOT), the library's own name at the top."""
+    folder = ROOT / source_folder(library)
+    return ROOT / library if not folder.is_dir() and (ROOT / library).is_dir() else folder
+
+
+def module_source(module: str | tuple[str, ...]) -> Path:
+    """The file of *module* (as module_file takes it) in the tree at ROOT, in its library's folder there
+    (library_folder)."""
+    parts = tuple(module.split("/")) if isinstance(module, str) else tuple(module)
+    return library_folder(parts[0]).joinpath(*parts[1:]).with_suffix(".lean")
+
+
+def module_parts(path: str | Path) -> tuple[str, ...]:
+    """The components of the module the Lean file *path*, relative to the repository root, holds: the path without
+    `.lean` and without its library's folder above the library (see source_folder)."""
+    parts = Path(path).with_suffix("").parts
+    if parts[:2] == (SOURCE_FOLDER, "tests") and len(parts) > 2:
+        return parts[2:]
+    return parts[1:] if parts[:1] == (SOURCE_FOLDER,) and len(parts) > 1 else parts
 # Declarations inside a `mutual` block are indented; `declaration_lines` takes indented matches only there, or
 # where the Lean index puts a declaration.
 V2_DECLARATION = re.compile(
@@ -1275,7 +1316,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
     located = {
         (declaration.path, declaration.line): declaration
         for declaration in index.declarations.values()
-        if declaration.path.parts[:1] == (library,)
+        if module_parts(declaration.path)[:1] == (library,)
     }
     indexed_lines: dict[Path, set[int]] = defaultdict(set)
     declared_in: dict[Path, set[str]] = defaultdict(set)  # each module's declarations, by last name component
@@ -1286,13 +1327,13 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
     summary = {"public": 0, "documented": 0, "instances": 0, "subjects": set(), "unsubjected": [], "unindexed": []}
     named_by_docstring: set[int] = set()
     used_titles: dict[Path, set[str]] = defaultdict(set)
-    for path in sorted((ROOT / library).rglob("*.lean")):
+    for path in sorted(library_folder(library).rglob("*.lean")):
         relative = under(path, ROOT)
         text = path.read_text()
         lines = text.splitlines()
         # Blanking comments and literals writes no word, so a source without the word has none to find.
         has_sorry = "sorry" in text and re.search(r"\bsorry\b", without_comments(text)) is not None
-        module = relative.with_suffix("").parts
+        module = module_parts(relative)
         module_title = module_heading(text)
         placed = placement(module, taxonomy["placements"])
         # The titles the module's own folder can have: its placement's, or its name's.
@@ -1521,7 +1562,7 @@ def directory_pages(targets: list[Target], depth: int) -> list:
         children: list = []
         for name in sorted(node["dirs"]):
             # As in Mathlib, Foo.lean beside Foo/ introduces the directory: its heading titles the page and its articles lead it.
-            umbrella = (ROOT / Path(*at, name)).with_suffix(".lean")
+            umbrella = module_source((*at, name))
             title = page_title(module_heading(umbrella.read_text())) if umbrella.is_file() else None
             own = node["modules"].pop(name, [])
             children.append(chunk(title or topic_title(name), slugify(humanize(name)), own + build(node["dirs"][name], (*at, name)), ranges=False))
