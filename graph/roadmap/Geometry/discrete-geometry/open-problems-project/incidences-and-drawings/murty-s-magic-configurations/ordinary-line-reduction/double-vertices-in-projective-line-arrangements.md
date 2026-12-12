@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [Cells of a real projective line arrangement](../weighted-great-circle-arrangements/real-projective-line-arrangement-cells.md)
+- [Cells of a real projective line arrangement](../weighted-great-circle-arrangements/triangles-in-arrangements-of-projective-lines/real-projective-line-arrangement-cells.md)
 - [Multiplicity of a point in a line arrangement](../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/multiplicity.md)
 
 ## Proof depends on
