@@ -7,8 +7,6 @@ $a_1 \mathrel{r} b_1 \mathrel{r} a_2 \mathrel{r} \cdots \mathrel{r} a_n \mathrel
 that is, $a_k \mathrel{r} b_k$ for $1 \le k \le n$ and $b_k \mathrel{r} a_{k+1}$ for
 $1 \le k < n$. Two empty lists alternate, and lists of different lengths never alternate.
 
-
-
 ## Sources
 
-- Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*, INTEGERS 25 (2025), Article A68, Proposition 2 (quoting Fisk, Lemma 1.26).
+- Steve Fisk, *Polynomials, roots, and interlacing*, [§1.1, (1.1.1), pp. 2–3](https://arxiv.org/pdf/math/0612833#page=15), for weak alternation of two real root lists in one orientation; the formulation for a binary relation is defined here.

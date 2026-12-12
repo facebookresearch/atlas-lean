@@ -62,6 +62,42 @@ INTEGERS 25 (2025), Article A68, Proposition 2 (quoting Fisk, Lemma 1.26).
 public def HasOnlyRealRoots (f : Polynomial ℝ) : Prop :=
   f ≠ 0 ∧ f.roots.card = f.natDegree
 
+/-- **Alternating lists of equal length.** Let $r$ be a binary relation on a type $\alpha$ and
+let $n \ge 0$. A list $(a_1, \dots, a_n)$ alternates with a list $(b_1, \dots, b_n)$ with
+respect to $r$ when
+$a_1 \mathrel{r} b_1 \mathrel{r} a_2 \mathrel{r} \cdots \mathrel{r} a_n \mathrel{r} b_n$,
+that is, $a_k \mathrel{r} b_k$ for $1 \le k \le n$ and $b_k \mathrel{r} a_{k+1}$ for
+$1 \le k < n$. Two empty lists alternate, and lists of different lengths never alternate.
+
+Source: Steve Fisk, *Polynomials, roots, and interlacing*,
+[§1.1, (1.1.1), pp. 2–3](https://arxiv.org/pdf/math/0612833#page=15), for weak alternation of two real root
+lists in one orientation; the formulation for a binary relation is defined here.
+-/
+public def ListAlternates {α : Type*} (r : α → α → Prop) : List α → List α → Prop
+  | [], [] => True
+  | [a], [b] => r a b
+  | a :: a' :: as, b :: bs => r a b ∧ r b a' ∧ ListAlternates r (a' :: as) bs
+  | _, _ => False
+
+/-- **Alternating roots of equal-degree real polynomials.** Let $f$ and $g$ be real polynomials.
+Their roots alternate when $f$ and $g$ are nonzero of the same degree $n$, the real roots of $f$,
+counted with multiplicity, are exactly $a_1 \le \dots \le a_n$, those of $g$ are exactly
+$b_1 \le \dots \le b_n$ (so all roots of $f$ and $g$ are real), and either
+$a_1 \le b_1 \le a_2 \le b_2 \le \dots \le a_n \le b_n$ or
+$b_1 \le a_1 \le b_2 \le a_2 \le \dots \le b_n \le a_n$.
+
+Source: Steve Fisk, *Polynomials, roots, and interlacing*,
+[§1.1, (1.1.1), pp. 2–3](https://arxiv.org/pdf/math/0612833#page=15), for weak alternation of real root lists.
+Here either orientation is permitted.
+-/
+public def RealAlternates (f g : Polynomial ℝ) : Prop :=
+  f ≠ 0 ∧ g ≠ 0 ∧ f.natDegree = g.natDegree ∧
+    ∃ as bs : List ℝ,
+      (as : Multiset ℝ) = f.roots ∧ (bs : Multiset ℝ) = g.roots ∧
+        as.length = f.natDegree ∧ bs.length = g.natDegree ∧
+        List.Pairwise (· ≤ ·) as ∧ List.Pairwise (· ≤ ·) bs ∧
+        (ListAlternates (· ≤ ·) as bs ∨ ListAlternates (· ≤ ·) bs as)
+
 private lemma tendsto_leadingCoeff_of_coeffwise {ps : ℕ → Polynomial ℝ} {p : Polynomial ℝ}
     (hconv : ∀ k, Tendsto (fun n => (ps n).coeff k) atTop (nhds (p.coeff k)))
     (hdeg : ∀ᶠ n in atTop, (ps n).natDegree = p.natDegree) :
