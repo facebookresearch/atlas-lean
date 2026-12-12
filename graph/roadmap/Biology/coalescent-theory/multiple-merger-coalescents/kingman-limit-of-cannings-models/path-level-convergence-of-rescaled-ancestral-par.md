@@ -2,7 +2,7 @@
 
 Assume the Möhle–Sagitov conditions under which the ancestral partition chain of a sample of $n$ from a Cannings model, run at time scale $1/c_N$, has [transition matrices converging to Kingman's](tendsto-ancestral-matrix-pow.md). Then the rescaled chain converges in law, in the Skorokhod $J_1$ topology on $D([0, \infty), \mathcal{P}_n)$ with $\mathcal{P}_n$ the finite set of partitions of $[n]$, to Kingman's $n$-coalescent, the continuous-time Markov chain with the [finite-dimensional distributions](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md) of its rate matrix.
 
-The finite-dimensional part is [the matrix limit](tendsto-ancestral-matrix-pow.md). Tightness follows from the [criterion for finite state spaces](../../../../Probability/convergence-of-measures/skorokhod-space/sufficient-criterion-for-relative-compactness-an.md), part (b), with the bound: for every $T, \delta > 0$ and every $N$ with $c_N > 0$,
+The finite-dimensional part is [the matrix limit](tendsto-ancestral-matrix-pow.md). Tightness follows from the [endpoint-aware finite-state tightness condition](../../../../Probability/convergence-of-measures/skorokhod-space/half-line-compactness/README.md#finite-state-sufficient-hypotheses), with the bound: for every $T, \delta > 0$ and every $N$ with $c_N > 0$,
 
 $$\mathbb{P}\bigl(\text{two mergers within } \delta \text{ of each other in } [0, T], \text{ or a merger in } (0, \delta], \text{ or a merger in } [T - \delta, T]\bigr) \le n \binom{n}{2} (\delta + c_N).$$
 
@@ -16,6 +16,7 @@ Proof of the bound:
 
 - [Under Möhle–Sagitov, transition matrices converge to Kingman's](tendsto-ancestral-matrix-pow.md)
 - [Finite-dimensional distributions](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
+- [Local Skorokhod J1 topology on the half-line](../../../../Probability/convergence-of-measures/skorokhod-space/half-line-compactness/local-j1-metric.md)
 
 ## Proof depends on
 
@@ -29,5 +30,5 @@ Proof of the bound:
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), <https://doi.org/10.1002/9780470316658> (Skorokhod convergence of jump processes).
+- N. Freeman and J. M. Swart, [*Skorokhod’s topologies on path space*](https://alea.impa.br/articles/v23/23-34.pdf), ALEA 23 (2026), 919–961, §1.7, Lemma 1.17, for the local Skorokhod topology.
 - M. Möhle and S. Sagitov, A classification of coalescent processes for haploid exchangeable population models, *Ann. Probab.* 29 (2001), 1547–1562, <https://doi.org/10.1214/aop/1015345761> (limit).
