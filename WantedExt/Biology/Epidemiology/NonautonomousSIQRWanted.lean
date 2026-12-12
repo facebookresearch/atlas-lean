@@ -18,11 +18,6 @@ public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.Topology.UniformSpace.UniformConvergenceTopology
 
-@[expose] public section
-
-open Filter Set
-open scoped Topology
-
 /-!
 # Permanence and extinction thresholds of the nonautonomous SIQR model
 
@@ -41,6 +36,12 @@ follows; v1 states different hypotheses, among them `inf d > 0`), Section 2 (the
 hypotheses (H1)–(H4) and Propositions 1–2), Lemma 1, and Theorems 1, 2, 4 and 5. The published
 version was not compared.
 -/
+
+@[expose] public section
+
+open Filter Set
+open scoped Topology
+
 
 namespace WantedExt.Biology.Epidemiology.NonautonomousSIQRWanted
 
@@ -87,13 +88,13 @@ structure RateConditions (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) : Prop where
   death : ∃ ω > 0, 0 < liminf (fun t => ∫ s in t..(t + ω), d s) atTop
   recruitment : ∃ ω > 0, 0 < liminf (fun t => ∫ s in t..(t + ω), Λ s) atTop
 
-/-- Every solution with nonnegative initial data has its total population eventually at most
-`K`; Proposition 1(iii) of the source provides such a `K`. -/
+/-- Every solution with nonnegative initial data eventually stays in `Δ_{0,K}`: from some time
+on its total population is at most `K`. Proposition 1(iii) of the source provides such a `K`. -/
 def TotalEventuallyBounded (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (K : ℝ) : Prop :=
   ∀ S I Q R : ℝ → ℝ, IsSolution Λ d γ σ α₁ α₂ ε φ S I Q R →
     0 ≤ S 0 → 0 ≤ I 0 → 0 ≤ Q 0 → 0 ≤ R 0 →
-      limsup (fun t => S t + I t + Q t + R t) atTop ≤ K
+      ∀ᶠ t in atTop, S t + I t + Q t + R t ≤ K
 
 /-- The region `Δ_{θ,K} = {θ ≤ S ≤ K, 0 ≤ R, Q, I ≤ K}` of the source, on which the incidence is
 Lipschitz in the susceptibles, for states written `(S, R, Q, I)`. -/
@@ -101,8 +102,9 @@ def region (θ K : ℝ) : Set (ℝ × ℝ × ℝ × ℝ) :=
   {z | θ ≤ z.1 ∧ z.1 ≤ K ∧ 0 ≤ z.2.1 ∧ z.2.1 ≤ K ∧ 0 ≤ z.2.2.1 ∧ z.2.2.1 ≤ K ∧
     0 ≤ z.2.2.2 ∧ z.2.2.2 ≤ K}
 
-/-- The incidence hypotheses (H1)–(H4) of the page, for a continuous nonnegative incidence on
-nonnegative states, with the bound `K` of `TotalEventuallyBounded`. -/
+/-- The incidence hypotheses (H1)–(H4) of the source (Section 2 of arXiv:1205.5740v3), for a
+continuous nonnegative incidence on nonnegative states, with the bound `K` of
+`TotalEventuallyBounded`. -/
 structure IncidenceHypotheses (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) : Prop where
   continuous : Continuous fun z : ℝ × ℝ × ℝ × ℝ × ℝ => φ z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2
   nonneg : ∀ t ∈ Ici (0 : ℝ), ∀ S R Q I, 0 ≤ S → 0 ≤ R → 0 ≤ Q → 0 ≤ I → 0 ≤ φ t S R Q I
@@ -179,7 +181,10 @@ equation with `x(0) > 0` and any `λ > 0`, put `R_p(λ) = exp (r_p(λ))` and
 
 1. if `R_p(λ) > 1` for some `λ > 0`, the infectives are permanent;
 2. if `R_e(λ) < 1` for some `λ > 0`, the infectives go extinct and every disease-free solution
-   `(x(t), 0, 0, 0)` is globally attractive. -/
+   `(x(t), 0, 0, 0)` is globally attractive. 
+Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
+*Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
+read in arXiv:1205.5740v3, Lemma 1(2) and Theorem 1. -/
 theorem_wanted nonautonomous_siqr_permanence_extinction
     (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
     (hrates : RateConditions Λ d γ σ α₁ α₂ ε)
@@ -200,7 +205,10 @@ with `limsup`: the infectives are permanent if `R_p^AUT > 1` and go extinct, wit
 disease-free solution globally attractive, if `R_e^AUT < 1`. For mass-action incidence
 `φ₀ = β S I` both thresholds equal `β Λ / (d (γ + σ + d + α₁))`, and for standard incidence
 `β S I / (S + I + Q + R)` and quarantine-adjusted incidence `β S I / (S + I + R)` both equal
-`β / (γ + σ + d + α₁)`. -/
+`β / (γ + σ + d + α₁)`. 
+Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
+*Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
+read in arXiv:1205.5740v3, Theorem 2, with Theorems 6 and 7 for the three incidences. -/
 theorem_wanted nonautonomous_siqr_autonomous
     (cΛ cd cγ cσ cα₁ cα₂ cε : ℝ) (φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
     (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
@@ -228,7 +236,10 @@ theorem_wanted nonautonomous_siqr_autonomous
 constants and `φ(t, S, R, Q, I) → φ₀(S, R, Q, I)` for every state, with `φ₀` continuous, the
 right-hand sides converging uniformly on every compact subset of `[0, ∞)⁴` and `rhs t` and
 `rhsConst` locally Lipschitz in the state, then the autonomous thresholds of the limit system
-decide permanence and extinction. -/
+decide permanence and extinction. 
+Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
+*Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
+read in arXiv:1205.5740v3, Theorem 4. -/
 theorem_wanted nonautonomous_siqr_asymptotically_autonomous
     (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (cΛ cd cγ cσ cα₁ cα₂ cε : ℝ) (φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
@@ -254,7 +265,10 @@ theorem_wanted nonautonomous_siqr_asymptotically_autonomous
 rates and the incidence are `T`-periodic, the infectives are permanent when
 `(1/T) ∫_0^T liminf_{δ → 0} φ(s, Λ/d, 0, 0, δ)/δ ds > γ̄ + σ̄ + d + ᾱ₁`, and go extinct, with
 every disease-free solution globally attractive, when the same inequality with `limsup` is
-reversed, where `f̄ = (1/T) ∫_0^T f`. -/
+reversed, where `f̄ = (1/T) ∫_0^T f`. 
+Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
+*Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
+read in arXiv:1205.5740v3, Theorem 5. -/
 theorem_wanted nonautonomous_siqr_periodic
     (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
     (T cΛ cd : ℝ) (hT : 0 < T)
