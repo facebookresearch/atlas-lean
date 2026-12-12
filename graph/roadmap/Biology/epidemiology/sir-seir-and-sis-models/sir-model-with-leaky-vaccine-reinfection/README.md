@@ -42,7 +42,6 @@ In the weak-immune SIRVI model, vaccinated individuals can still be infected at 
 - [The endemic function is increasing for comonotone curves](strict-mono-on-endemic-function.md)
 - [Deterministic susceptibility is comonotone](comonotone-of-deterministic.md)
 - [SIRS-type susceptibility is comonotone](comonotone-of-sirs.md)
-- [Threshold for comonotone curves](exists-is-endemic-equilibrium-iff.md)
 - [Uniqueness for comonotone curves](eq-on-of-comonotone.md)
 - [Stationary Susc eq integral dfe](stationary-susc-eq-integral-dfe.md)
 - [`Φ` is convex](convex-on-mean-cum-susc.md)
