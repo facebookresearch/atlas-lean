@@ -15,6 +15,7 @@ public import CSLibExt.Logics.LTL.OmegaWord
 public import CSLibExt.Computability.Languages.ExampleInfinitelyOften
 public import Cslib.Computability.Automata.NA.BuchiInter
 public import Cslib.Computability.Automata.NA.Sum
+import CSLibExt.Computability.Languages.OmegaRegularClosure
 
 /-!
 # Büchi automata for a fragment of LTL
@@ -440,65 +441,18 @@ theorem exists_buchi_of_safety (ψ : Safety Atom) :
   | and ψ ρ ihψ ihρ =>
     obtain ⟨S1, hfin1, a1, ha1⟩ := ihψ
     obtain ⟨S2, hfin2, a2, ha2⟩ := ihρ
-    classical
-    -- Package the two automata as a `Bool`-indexed family for the intersection.
-    let State : Bool → Type := fun b => match b with | false => S1 | true => S2
-    let na : (i : Bool) → Cslib.Automata.NA (State i) (Set Atom) := fun b =>
-      match b with | false => a1.toNA | true => a2.toNA
-    let acc : (i : Bool) → Set (State i) := fun b =>
-      match b with | false => a1.accept | true => a2.accept
-    haveI : ∀ i, Finite (State i) := fun b => match b with
-      | false => hfin1
-      | true => hfin2
-    refine ⟨(Π i, State i) × Bool, inferInstance,
-      Buchi.mk (Buchi.interNA na acc) (Buchi.interAccept acc), ?_⟩
-    have hInf : (⨅ i, language (Buchi.mk (na i) (acc i))) =
-        language a1 ⊓ language a2 := by
-      apply le_antisymm
-      · apply le_inf
-        · exact iInf_le _ false
-        · exact iInf_le _ true
-      · apply le_iInf
-        intro b
-        cases b with
-        | false => exact inf_le_left
-        | true => exact inf_le_right
-    rw [Buchi.inter_language_eq, hInf]
-    show language a1 ⊓ language a2 =
-      Word.language (fun s a => a ∈ s) (Safety.toLTL (.and ψ ρ))
-    rw [ha1, ha2]
+    obtain ⟨S, hfin, a, ha⟩ := Buchi.exists_buchi_inf a1 a2
+    refine ⟨S, hfin, a, ?_⟩
+    rw [ha, ha1, ha2]
     show Word.language (fun s a => a ∈ s) ψ.toLTL ⊓ Word.language (fun s a => a ∈ s) ρ.toLTL =
       Word.language (fun s a => a ∈ s) (.and ψ.toLTL ρ.toLTL)
     rw [Word.language_and]
   | or ψ ρ ihψ ihρ =>
     obtain ⟨S1, hfin1, a1, ha1⟩ := ihψ
     obtain ⟨S2, hfin2, a2, ha2⟩ := ihρ
-    classical
-    let State : Bool → Type := fun b => match b with | false => S1 | true => S2
-    let na : (i : Bool) → Cslib.Automata.NA (State i) (Set Atom) := fun b =>
-      match b with | false => a1.toNA | true => a2.toNA
-    let acc : (i : Bool) → Set (State i) := fun b =>
-      match b with | false => a1.accept | true => a2.accept
-    haveI : ∀ i, Finite (State i) := fun b => match b with
-      | false => hfin1
-      | true => hfin2
-    refine ⟨Σ i, State i, inferInstance,
-      Buchi.mk (iSum na) (⋃ i, Sigma.mk i '' (acc i)), ?_⟩
-    have hSup : (⨆ i, language (Buchi.mk (na i) (acc i))) =
-        language a1 ⊔ language a2 := by
-      apply le_antisymm
-      · apply iSup_le
-        intro b
-        cases b with
-        | false => exact le_sup_left
-        | true => exact le_sup_right
-      · apply sup_le
-        · exact le_iSup (fun i => language (Buchi.mk (na i) (acc i))) false
-        · exact le_iSup (fun i => language (Buchi.mk (na i) (acc i))) true
-    rw [Buchi.iSum_language_eq, hSup]
-    show language a1 ⊔ language a2 =
-      Word.language (fun s a => a ∈ s) (Safety.toLTL (.or ψ ρ))
-    rw [ha1, ha2]
+    obtain ⟨S, hfin, a, ha⟩ := Buchi.exists_buchi_sup a1 a2
+    refine ⟨S, hfin, a, ?_⟩
+    rw [ha, ha1, ha2]
     show Word.language (fun s a => a ∈ s) ψ.toLTL ⊔ Word.language (fun s a => a ∈ s) ρ.toLTL =
       Word.language (fun s a => a ∈ s) (Formula.or ψ.toLTL ρ.toLTL)
     rw [Word.language_or]

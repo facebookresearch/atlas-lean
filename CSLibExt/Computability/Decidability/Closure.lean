@@ -125,19 +125,37 @@ theorem splitTest_iff {f g : List σ → Bool} {w : List σ} {n : ℕ} :
       · exact Or.inl ⟨i, hi, h⟩
       · exact Or.inr h
 
+variable [Primcodable σ]
+
+/-- **Splits of a word.** For a word $w$ over $\sigma$ of length $n$, this is the list of the
+$n + 1$ pairs $(u, v)$ of words with $uv = w$, ordered by the length of $u$: for each
+$i = 0, 1, \dots, n$ it contains the prefix of $w$ of length $i$ paired with the remaining
+suffix. -/
+def splits (w : List σ) : List (List σ × List σ) :=
+  (List.range (w.length + 1)).map fun i ↦ (w.take i, w.drop i)
+
+omit [Primcodable σ] in
+theorem mem_mul_iff_exists_mem_splits {L₁ L₂ : Language σ} (w : List σ) :
+    w ∈ L₁ * L₂ ↔ ∃ p ∈ splits w, p.1 ∈ L₁ ∧ p.2 ∈ L₂ := by
+  rw [mem_mul_iff_exists_append]
+  constructor
+  · rintro ⟨u, v, rfl, hu, hv⟩
+    refine ⟨(u, v), List.mem_map.mpr ⟨u.length, ?_, ?_⟩, hu, hv⟩
+    · rw [List.mem_range, List.length_append]
+      omega
+    · simp
+  · rintro ⟨⟨u, v⟩, hp, hu, hv⟩
+    obtain ⟨i, -, he⟩ := List.mem_map.mp hp
+    simp only [Prod.mk.injEq] at he
+    obtain ⟨rfl, rfl⟩ := he
+    exact ⟨w.take i, w.drop i, (List.take_append_drop i w).symm, hu, hv⟩
+
+omit [Primcodable σ] in
 theorem mem_mul_iff_splitTest {f g : List σ → Bool} (w : List σ) :
     w ∈ boolLang f * boolLang g ↔
       splitTest f g w (w.length + 1) = true := by
-  rw [mem_mul_iff_exists_append, splitTest_iff]
-  constructor
-  · rintro ⟨u, v, rfl, hu, hv⟩
-    refine ⟨u.length, by rw [List.length_append]; omega, ?_, ?_⟩
-    · simpa using hu
-    · simpa using hv
-  · rintro ⟨i, -, hu, hv⟩
-    exact ⟨w.take i, w.drop i, (List.take_append_drop i w).symm, hu, hv⟩
-
-variable [Primcodable σ]
+  rw [mem_mul_iff_exists_mem_splits, splitTest_iff]
+  simp [splits]
 
 /-- **Decidable languages have computable membership tests.** Let $L$ be a language over an
 alphabet $\sigma$ with a primitive recursive encoding. If membership in $L$ is decidable by a
@@ -174,33 +192,10 @@ theorem TM2Decidable.mul {L₁ L₂ : Language σ} (h₁ : TM2Decidable (· ∈ 
   · funext w
     exact propext (mem_mul_iff_splitTest w)
 
-/-- **Splits of a word.** For a word $w$ over $\sigma$ of length $n$, this is the list of the
-$n + 1$ pairs $(u, v)$ of words with $uv = w$, ordered by the length of $u$: for each
-$i = 0, 1, \dots, n$ it contains the prefix of $w$ of length $i$ paired with the remaining
-suffix. -/
-def splits (w : List σ) : List (List σ × List σ) :=
-  (List.range (w.length + 1)).map fun i ↦ (w.take i, w.drop i)
-
 theorem primrec_splits : Primrec (splits (σ := σ)) :=
   Primrec.list_map (Primrec.list_range.comp (Primrec.succ.comp Primrec.list_length))
     ((Primrec.pair (Primrec.list_take.comp Primrec.snd Primrec.fst)
       (Primrec.list_drop.comp Primrec.snd Primrec.fst)).to₂)
-
-omit [Primcodable σ] in
-theorem mem_mul_iff_exists_mem_splits {L₁ L₂ : Language σ} (w : List σ) :
-    w ∈ L₁ * L₂ ↔ ∃ p ∈ splits w, p.1 ∈ L₁ ∧ p.2 ∈ L₂ := by
-  rw [mem_mul_iff_exists_append]
-  constructor
-  · rintro ⟨u, v, rfl, hu, hv⟩
-    refine ⟨(u, v), List.mem_map.mpr ⟨u.length, ?_, ?_⟩, hu, hv⟩
-    · rw [List.mem_range, List.length_append]
-      omega
-    · simp
-  · rintro ⟨⟨u, v⟩, hp, hu, hv⟩
-    obtain ⟨i, -, he⟩ := List.mem_map.mp hp
-    simp only [Prod.mk.injEq] at he
-    obtain ⟨rfl, rfl⟩ := he
-    exact ⟨w.take i, w.drop i, (List.take_append_drop i w).symm, hu, hv⟩
 
 /-- **Recognizable languages are closed under concatenation.** Let $L_1$ and $L_2$ be
 languages over an alphabet $\sigma$ with a primitive recursive encoding. If membership in $L_1$

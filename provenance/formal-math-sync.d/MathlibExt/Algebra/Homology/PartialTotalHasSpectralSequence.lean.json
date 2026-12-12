@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalHasSpectralSequence.lean", "published_sha256": "3391dc25b8ce4749505fe7b394b86acad900aa5a58e701e4b349e14580ebfef9", "rationale": "ATLAS adds its copyright notice and documents the negative-stage and row-support vanishings that earn the unconditional spectral-sequence instance.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "9d87569695035dbe8a3ca04ca559ca2ba334357a4d1ff28e0300cb4a503d567e"}
-  ]
-}

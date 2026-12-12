@@ -20,16 +20,18 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # The Lajmanovich–Yorke threshold for the multigroup SIS model: well-posedness and die-out
 
 A population is divided into finitely many groups `ι`. With `I_i ∈ [0, 1]` the fraction of group
-`i` that is infective, the multigroup SIS model of Lajmanovich and Yorke (1976), divided by the
-group sizes, is the network Levins system of `Domains.Biology.Ecology.LevinsNetwork`,
+`i` that is infective, the multigroup SIS model [3.1] of Hethcote and Yorke (1984, p. 26), divided
+by the group sizes, is the network Levins system of `Domains.Biology.Ecology.LevinsNetwork`,
 
   `I_i' = (1 - I_i) (C I)_i - e_i I_i`,
 
 with a contact matrix `C ≥ 0` and recovery rates `e > 0` (`LevinsNetwork.field`,
 `LevinsNetwork.IsSolution`) and persistence number `R₀ = ρ(C diag(e)⁻¹)`
-(`LevinsNetwork.persistenceNumber`). This module proves two parts of the Lajmanovich–Yorke theorem
-as restated by Hethcote and Yorke (1984, Section 3.1). The endemic case `R₀ > 1` remains the
-wanted theorem `exists_endemic_of_one_lt_persistenceNumber` of
+(`LevinsNetwork.persistenceNumber`). Hethcote and Yorke (1984, p. 27) credit Lajmanovich and Yorke
+(1976) with the well-posedness of the model and with its threshold theorem, Hethcote and Yorke's
+Theorem 3.1. This module proves the well-posedness, without the continuous dependence on the
+initial data, and the die-out half of that theorem. The endemic case `R₀ > 1` remains the wanted
+theorem `exists_endemic_of_one_lt_persistenceNumber` of
 `WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted`.
 
 ## Main results
@@ -65,10 +67,11 @@ invariant subset of that set is `{0}`, and every solution starting in the box te
 
 ## References
 
-* A. Lajmanovich and J. A. Yorke, *A deterministic model for gonorrhea in a nonhomogeneous
-  population*, Math. Biosci. 28 (1976) 221–236.
 * H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture Notes in
-  Biomathematics 56, Springer (1984), Section 3.1, model [3.1] and Theorem 3.1.
+  Biomathematics 56, Springer (1984); pages of the authors' public-domain scan of the typed
+  manuscript (the version read): Section 3.1, model [3.1] (p. 26) and Theorem 3.1 (p. 27).
+* A. Lajmanovich and J. A. Yorke, *A deterministic model for gonorrhea in a nonhomogeneous
+  population*, Math. Biosci. 28 (1976) 221–236, as cited by Hethcote and Yorke.
 -/
 
 @[expose] public section
@@ -112,7 +115,11 @@ every `C_ij ≥ 0` and `e` recovery rates with every `e_i > 0` (for the multigro
 solution `I` of `I' = LevinsNetwork.field C e I` on `[0, ∞)` (`LevinsNetwork.IsSolution C e I`)
 with `I 0 = I₀`; it stays in `[0, 1]ⁿ`, and every solution `J` with `J 0 = I₀` agrees with `I`
 for all `t ≥ 0`. This is the source's well-posedness without its continuous dependence on the
-initial data, which is not stated here. -/
+initial data, which is not stated here.
+
+Source: H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture
+Notes in Biomathematics 56, Springer (1984), p. 27 of the authors' public-domain scan of the typed
+manuscript (the version read), which credits the well-posedness to Lajmanovich and Yorke (1976). -/
 theorem exists_unique_solution (C : Matrix ι ι ℝ) (e : ι → ℝ)
     (hC : ∀ i j, 0 ≤ C i j) (he : ∀ i, 0 < e i)
     (I₀ : ι → ℝ) (hI₀ : ∀ i, I₀ i ∈ Set.Icc (0 : ℝ) 1) :
@@ -264,11 +271,15 @@ Lajmanovich and Yorke (1976): let the index set `ι` of groups be finite and non
 contact matrix with every `C_ij ≥ 0` that is irreducible or has a single group, and let `e` be
 recovery rates with every `e_i > 0`. If the persistence number satisfies
 `R₀ = LevinsNetwork.persistenceNumber C e ≤ 1` (the critical case `R₀ = 1` included; equivalently
-`s(A) ≤ 0` in Lajmanovich and Yorke's notation), then every solution `I` of
+`s(A) ≤ 0` in Hethcote and Yorke's notation), then every solution `I` of
 `LevinsNetwork.IsSolution C e I` with `I 0 ∈ [0, 1]ⁿ` tends to `0`. The source asks only that the
 population cannot be split into two parts that do not contact each other. A single group cannot
 be split even when `C = 0`, which `Matrix.IsIrreducible` excludes, since it asks for a path of
-positive length from each group to itself. -/
+positive length from each group to itself.
+
+Source: H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture
+Notes in Biomathematics 56, Springer (1984), Theorem 3.1 (p. 27 of the authors' public-domain scan
+of the typed manuscript, the version read), which they credit to Lajmanovich and Yorke (1976). -/
 theorem tendsto_zero_of_persistenceNumber_le_one [Nonempty ι] (C : Matrix ι ι ℝ)
     (e : ι → ℝ) (hC : ∀ i j, 0 ≤ C i j) (hirr : C.IsIrreducible ∨ Subsingleton ι)
     (he : ∀ i, 0 < e i)

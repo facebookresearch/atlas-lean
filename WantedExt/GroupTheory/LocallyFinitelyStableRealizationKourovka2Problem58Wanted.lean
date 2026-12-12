@@ -22,7 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
 public import WantedExt.GroupTheory.LocallyNilpotentShared
-public import WantedExt.GroupTheory.StableSeriesShared
+public import MathlibExt.GroupTheory.StableSeriesShared
 
 @[expose] public section
 
@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.LocallyFinitelyStableRealizationKourovka2Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.58 (B. I.
-Plotkin). UnsolvedMath record UM-00700129 (`KOU-2.58`), dataset ulamai/UnsolvedMath v1.8.0.
+Plotkin). UnsolvedMath record UM-00700129 (`KOU-2.58`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A set of linear automorphisms is stable when some finite chain of subspaces `0 = W₀ ≤ W₁ ≤ ⋯ ≤ W_m =
 V` satisfies `g w - w ∈ W_i` for every element `g` of the set and every `w ∈ W_{i+1}` (a chain of
