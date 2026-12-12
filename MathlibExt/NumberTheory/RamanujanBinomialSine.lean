@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.Normed.Module.RCLike.Real
+import MathlibExt.Analysis.Series.BinomialAbsoluteTails
 
 /-!
 # Ramanujan's binomial sine series
@@ -26,30 +27,7 @@ open Complex Metric
 private lemma summable_abs_choose {N : ℝ} (hN : 0 < N) :
     Summable (fun n : ℕ => |Ring.choose N n|) := by
   obtain ⟨m, hm⟩ := exists_nat_ge N
-  rw [← summable_nat_add_iff m]
-  -- On this tail, the weighted absolute coefficients have successive differences
-  -- equal to N times the absolute coefficients.
-  let b (n : ℕ) := ((n + m : ℕ) : ℝ) * |Ring.choose N (n + m)|
-  have hb (n : ℕ) : 0 ≤ b n := by dsimp [b]; positivity
-  have hstep (n : ℕ) : b n - b (n + 1) = N * |Ring.choose N (n + m)| := by
-    have hchoose (k : ℕ) :
-        ((k : ℝ) + 1) * Ring.choose N (k + 1) = Ring.choose N k * (N - k) := by
-      simpa [Nat.choose_succ_self_right, nsmul_eq_mul, Ring.choose_one_right]
-        using Ring.choose_smul_choose N (n := k + 1) (k := k) (Nat.le_succ k)
-    have habs := congrArg abs (hchoose (n + m))
-    have hle : N ≤ ((n + m : ℕ) : ℝ) :=
-      hm.trans (by exact_mod_cast Nat.le_add_left m n)
-    rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ ((n + m : ℕ) : ℝ) + 1),
-      abs_of_nonpos (sub_nonpos.mpr hle)] at habs
-    simp only [b, show n + 1 + m = n + m + 1 by omega, Nat.cast_succ]
-    rw [habs]
-    ring
-  refine summable_of_sum_range_le (c := b 0 / N) (fun n => abs_nonneg _) fun k => ?_
-  apply (le_div_iff₀ hN).mpr
-  rw [mul_comm, Finset.mul_sum]
-  simp_rw [← hstep]
-  rw [Finset.sum_range_sub']
-  exact sub_le_self _ (hb k)
+  exact (summable_nat_add_iff m).mp (Real.hasSum_abs_choose_tail hN hm).summable
 
 private lemma hasSum_choose_mul_pow_closedDisk {N : ℝ} (hN : 0 < N) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     HasSum (fun n : ℕ => ((Ring.choose N n : ℝ) : ℂ) * z ^ n) ((1 + z) ^ (N : ℂ)) := by
