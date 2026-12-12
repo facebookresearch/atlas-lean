@@ -15,8 +15,9 @@ import Mathlib.Data.Int.Interval
 /-!
 # Tests for progression parameters in piecewise syndetic integer sets
 
-The residue class one modulo three gives a zero-length progression corollary and a
-three-term progression corollary identifying the necessary congruences on both parameters.
+The residue class one modulo three gives the one-term case (`k = 0`), whose set is
+`{p | p.1 % 3 = 1}`, and the three-term case (`k = 2`), whose set is exactly
+`{p | p.1 % 3 = 1 ∧ p.2 % 3 = 0}`.
 
 Source: Dibyendu De and Pintu Debnath, *Abundance of Arithmetic Progressions in CR-Sets*,
 INTEGERS 25 (2025), Article A4 (arXiv:2211.12372), Theorem 1.
