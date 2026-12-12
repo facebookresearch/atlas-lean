@@ -82,6 +82,12 @@ The same convergence holds with $\mathfrak t_t^{(n)}$ replaced by either
 $\eta_t^{(n)}$ or $\sigma_t^{(n)}$, and with $W$ replaced by
 $\mathbf 1_{\{W>0\}}$.
 
+## Remarks
+
+The stochastic-exponent limits for non-increasing growth rates and for the mono-directional path
+remain on the pages [Stochastic exponents under non-increasing growth rates](../../stochastic-exponents-of-growth-le.md)
+and [Stochastic exponents on the mono-directional path](../../stochastic-exponents-path.md).
+
 ## Sources
 
 - Vianney Brouard, "Genetic composition of supercritical branching populations under power law
