@@ -11,6 +11,7 @@ module
 public import Domains.Biology.PopulationGenetics.LogitLinearMixedModel
 public import Domains.Biology.StatisticalGenetics.Eigenstrat
 public import MathlibExt.Probability.Statistics.GeneralizedLeastSquaresBridge
+public import MathlibExt.Probability.Statistics.RestrictedLikelihood.Derivatives
 public import MathlibExt.Probability.FiniteProbability
 public import Mathlib.Data.Finset.Sort
 
@@ -18,12 +19,13 @@ public import Mathlib.Data.Finset.Sort
 # Testing a time trend at a single variant
 
 `Transect.directionalSelectionTest` assembles the single-variant test of Akbari et al.
-The same clustered diploid sample supplies the observed counts, dates, and leave-one-chromosome-out
-relationship matrix. The fitted working logits and the variant-specific drift variance are inputs
-from the binomial mixed-model fit, not estimates obtained from a typical variant. At those inputs
-the last working generalized least-squares update gives the intercept, slope and slope variance.
-Supplying an earlier iterate gives a working update, not a converged fit. We do not assert that
-the numerical fitting algorithm converges or implement its stopping rule.
+The same diploid sample supplies the clustered counts, dates, and leave-one-chromosome-out GRM.
+A `VariantTest` certifies a fixed point of the binomial working-logit update and first-order
+stationarity of the working restricted likelihood for the drift, subject to its MAF-specific
+floor. A single working regression is not a fitted test. These are exact estimating equations,
+not an assertion of uniqueness, global optimality or convergence of a numerical algorithm.
+`Transect.individualTrendShare` uses a separate fit on singleton clusters with the original
+individual dates, as in Methods Eq. (2), not coefficients or repeated dates from the clustered fit.
 
 `gwasTailEnrichment` gives the minor-allele-frequency-adjusted enrichment used for empirical
 calibration. The reported scale 1.51 is an observation from this study, not a universal correction
@@ -67,6 +69,10 @@ Sources: Akbari et al., Methods, “Fitting the generalized linear mixed model (
 
 Sources: Akbari et al., Methods, Eq. (1). -/
   date : Fin C → Set.Iic (0 : ℝ)
+  /-- Original date of each individual, before grouping individuals into clusters.
+
+Sources: Akbari et al., Methods, “Proportion of variance explained by directional selection”. -/
+  individualDate : Fin N → Set.Iic (0 : ℝ)
 
 namespace Transect
 
@@ -184,111 +190,178 @@ theorem slopeVariance_pos {m n : Fin C} (ht : d.date m ≠ d.date n) (j : Fin M)
   rw [Matrix.conjTranspose_eq_transpose_of_trivial] at hpd
   exact hpd.inv.diag_pos
 
+/-- Make each individual their own cluster, retaining the same genotypes and chromosome labels
+and replacing cluster dates by the original dates of those individuals.
+
+Sources: Akbari et al., Methods, “Proportion of variance explained by directional selection”. -/
+def unclustered : Transect N M N where
+  genotype := d.genotype
+  chromosome := d.chromosome
+  cluster := id
+  occupied i := Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
+  date := d.individualDate
+  individualDate := d.individualDate
+
+/-- One working GLS update `(Xᵀ V⁻¹ X)⁻¹ Xᵀ V⁻¹ u` of the intercept and slope, computed from
+this variant's pseudo-data. An update alone is not evidence of convergence.
+
+Sources: Sun et al., *Bioinformatics* 35 (2019), §2; Akbari et al., Supplementary Information §8. -/
+noncomputable def workingCoefficients (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) : Fin 2 → ℝ :=
+  glsEstimator d.timeDesign (d.workingCovariance j η τ) (d.workingResponse j η)
+
+/-- Working variance of the slope, entry `(1,1)` (zero-based) of `(Xᵀ V⁻¹ X)⁻¹`. With a
+singular information matrix the total matrix inverse is zero; no such fit is certified.
+
+Sources: Akbari et al., “Test of selection on single variants”; Sun et al., §2 (working LMM). -/
+noncomputable def slopeVariance (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) : ℝ :=
+  (d.timeDesignᵀ * (d.workingCovariance j η τ)⁻¹ * d.timeDesign)⁻¹ 1 1
+
+open MathlibExt.Probability.Statistics.LinearModel.AverageInformation (precision)
+
+/-- Updated working logits `X b + τ K P u`, where `b` is the working GLS coefficient, `u` the
+working response and `P = V⁻¹ − V⁻¹X(XᵀV⁻¹X)⁻¹XᵀV⁻¹` the residual precision. The second term
+is the predicted random effect, not an additional fixed covariate.
+
+Sources: Sun et al., §2, binomial PQL working model; Akbari et al., Methods, Eq. (1) and
+Supplementary Information §8. -/
+noncomputable def workingLogitUpdate (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) : Fin C → ℝ :=
+  let P := precision d.timeDesign (d.workingCovariance j η τ)
+  d.timeDesign *ᵥ d.workingCoefficients j η τ +
+    ((τ : ℝ) • d.locoRelationship j) *ᵥ (P *ᵥ d.workingResponse j η)
+
+/-- Restricted-likelihood score for the drift variance `τ` in the working LMM, holding the
+pseudo-data and weights fixed: `(uᵀ P K P u − tr(P K))/2`. The covariance derivative is the
+variant's leave-one-chromosome-out `K`. This is the unscaled covariance parameterization.
+
+Sources: S. Zhu, “Computing log-likelihood and its derivatives for restricted maximum likelihood”,
+§3.2, Theorem 3.2, Eq. (18) with unit residual scale; Sun et al., §2 (AI fitting step). -/
+noncomputable def driftScore (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) : ℝ :=
+  let P := precision d.timeDesign (d.workingCovariance j η τ)
+  let K := d.locoRelationship j
+  let u := d.workingResponse j η
+  (u ⬝ᵥ (P * K * P) *ᵥ u - (P * K).trace) / 2
+
+/-- A valid stationary binomial PQL fit for this variant: the marker is polymorphic, the LOCO
+panel is nonempty, the drift is feasible, and the working slope variance is positive. The logits
+must equal the fixed-plus-random working update. The working REML drift score is zero in the
+interior and nonpositive at the lower bound (the only feasible direction there is upwards).
+These are first-order conditions, not a claim of a unique or global optimum.
+
+Sources: Akbari et al., Methods, “Testing for selection while correcting for population
+structure” and Supplementary Information §8; Sun et al., §2; Zhu, §3.2, Eq. (18). -/
+def IsStationaryFit (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) (floor : ℝ → ℝ≥0) : Prop :=
+  let f := d.sampleFrequency j
+  let maf := min f (1 - f)
+  0 < maf ∧ (d.referenceMarkers j).Nonempty ∧ floor maf ≤ τ ∧ 0 < d.slopeVariance j η τ ∧
+    d.workingLogitUpdate j η τ = η ∧ d.driftScore j η τ ≤ 0 ∧
+      (floor maf < τ → d.driftScore j η τ = 0)
+
 end Transect
 
-/-- The outputs of one successful single-variant test: the fitted joint law of random effects
-and counts, the logit variance share of the time trend, and the signed nominal statistic `Z`.
+/-- A certified single-variant fit on a specified transect, variant and MAF-dependent drift floor.
+The stored logits and drift satisfy both the working mixed-model fixed point and the constrained
+drift score equation. Its law, Z and significance are computed from this fit, not stored freely.
 
-Sources: Akbari et al., Methods, Eqs. (1)–(4), and “Test of selection on single variants”. -/
-structure VariantTest (C : ℕ) where
-  /-- Joint law of random effects and cluster counts at the fitted parameters.
+Sources: Akbari et al., Methods, Eq. (1), “Test of selection on single variants” and Supplementary
+Information §8; Sun et al., §2. -/
+structure VariantTest {N M C : ℕ} (d : Transect N M C) (j : Fin M) (floor : ℝ → ℝ≥0) where
+  /-- Fitted cluster logits, fixed under the binomial working update.
 
-Sources: Akbari et al., Methods, Eq. (1) and the cluster-count model. -/
-  law : Measure (EuclideanSpace ℝ (Fin C) × (Fin C → ℕ))
-  /-- Fraction of fitted logit variance due to the date trend.
+Sources: Sun et al., §2; Akbari et al., Methods, Eq. (1). -/
+  logits : Fin C → ℝ
+  /-- Variant-specific drift variance at a constrained stationary point.
 
-Sources: Akbari et al., Methods, Eq. (2). -/
-  trendShare : ℝ
-  /-- Fitted slope in units of its strictly positive working standard error.
+Sources: Akbari et al., Methods, “Testing for selection while correcting for population
+structure”. -/
+  drift : ℝ≥0
+  /-- The fit certificate for these logits and this drift on these data.
 
-Sources: Akbari et al., “Test of selection on single variants”. -/
-  z : ℝ
+Sources: Akbari et al., Methods, Eq. (1) and Supplementary Information §8; Sun et al., §2. -/
+  isFit : d.IsStationaryFit j logits drift floor
 
-/-- The single-variant logit mixed-model test given the final working logits and the drift
-refitted at this variant. Using the two-column date design `X`, working response `u` and
-covariance `V`, let `(α̂,ŝ) = (XᵀV⁻¹X)⁻¹XᵀV⁻¹u` and `SE² = [(XᵀV⁻¹X)⁻¹]₁₁` (zero-based).
-Return the model law, `ŝ² Var(t)/(ŝ² Var(t)+σ²)` over individual dates, and `Z = ŝ/SE` for the
-two-sided alternative to `s = 0`. Return `none` at a monomorphic tested marker, with no usable
-reference markers, below the genome-wide drift floor for this minor allele frequency, or without
-a positive slope variance. The variance-share convention at `0/0` is zero.
+/-- Test the two-sided alternative `s ≠ 0` to neutrality using the clustered binomial logit
+mixed model. Accept candidate logits and drift only if they satisfy `IsStationaryFit` at this
+variant; return `none` for an inadmissible or nonstationary working iterate. The resulting
+certified fit supplies the joint law, signed statistic `ŝ/SE` and empirical two-sided decision.
 
-Sources: Akbari et al., *Nature* 654 (2026), Methods, Eqs. (1)–(4), “Test of selection on
-single variants”, and Supplementary Information §8; Sun et al., *Bioinformatics* 35 (2019), §2. -/
+Sources: Akbari et al., *Nature* 654 (2026), Methods, Eqs. (1), (3)–(4), “Test of selection on
+single variants” and Supplementary Information §§3, 8; Sun et al., *Bioinformatics* 35, §2. -/
 noncomputable def Transect.directionalSelectionTest {N M C : ℕ} (d : Transect N M C)
-    (j : Fin M) (η : Fin C → ℝ) (drift : ℝ≥0) (floor : ℝ → ℝ≥0) : Option (VariantTest C) :=
-  let f := d.sampleFrequency j
-  let X := d.timeDesign
-  let V := d.workingCovariance j η drift
-  let b := glsEstimator X V (d.workingResponse j η)
-  let v := (Xᵀ * V⁻¹ * X)⁻¹ 1 1
-  if 0 < min f (1 - f) ∧ (d.referenceMarkers j).Nonempty ∧ floor (min f (1 - f)) ≤ drift ∧
-      0 < v then
-    some { law := mixedModelLaw (clusterSize d.cluster) (fun m => d.date m) (d.locoRelationship j)
-             (b 0) (b 1) drift
-           trendShare := varianceShare (b 1) (sampleVar fun i => (d.date (d.cluster i) : ℝ)) drift
-           z := b 1 / √v }
-  else none
+    (j : Fin M) (η : Fin C → ℝ) (τ : ℝ≥0) (floor : ℝ → ℝ≥0) : Option (VariantTest d j floor) := by
+  classical
+  exact if h : d.IsStationaryFit j η τ floor then some ⟨η, τ, h⟩ else none
 
-/-- At two distinct dates the test is defined exactly when the tested marker is polymorphic,
-the reference panel is nonempty, and the fitted drift meets the floor at this marker's MAF.
-In particular a fit exactly at the floor is allowed.
+/-- A candidate produces a test result exactly when it satisfies the variant-specific feasibility,
+logit fixed-point and constrained drift stationarity conditions.
 
-Sources: Derived here from Akbari et al., Methods, “Testing for selection while correcting for
-population structure” and “Covariance structure for the GLMM”. -/
-theorem Transect.test_isSome_iff {N M C : ℕ} (d : Transect N M C) {m n : Fin C}
-    (ht : d.date m ≠ d.date n) (j : Fin M) (η : Fin C → ℝ) (drift : ℝ≥0) (floor : ℝ → ℝ≥0) :
-    (d.directionalSelectionTest j η drift floor).isSome ↔
-      0 < min (d.sampleFrequency j) (1 - d.sampleFrequency j) ∧ (d.referenceMarkers j).Nonempty ∧
-        floor (min (d.sampleFrequency j) (1 - d.sampleFrequency j)) ≤ drift := by
-  simp [directionalSelectionTest, d.slopeVariance_pos ht j η drift, apply_ite]
+Sources: Derived here from Akbari et al., Methods, Eq. (1), and the working PQL fit. -/
+theorem Transect.test_isSome_iff {N M C : ℕ} (d : Transect N M C) (j : Fin M) (η : Fin C → ℝ)
+    (τ : ℝ≥0) (floor : ℝ → ℝ≥0) :
+    (d.directionalSelectionTest j η τ floor).isSome ↔ d.IsStationaryFit j η τ floor := by
+  unfold directionalSelectionTest
+  split <;> simp_all
 
-/-- Every reported joint law is a probability measure, not just a formal covariance and a
-collection of marginal frequency parameters.
+namespace VariantTest
+
+variable {N M C : ℕ} {d : Transect N M C} {j : Fin M} {floor : ℝ → ℝ≥0}
+
+/-- The joint Gaussian-random-effect and conditional binomial-count law at the certified fit.
+
+Sources: Akbari et al., Methods, “Testing for selection while correcting for population
+structure”, Eq. (1), and “Fitting the generalized linear mixed model (GLMM)”. -/
+noncomputable def law (r : VariantTest d j floor) :
+    Measure (EuclideanSpace ℝ (Fin C) × (Fin C → ℕ)) :=
+  let b := d.workingCoefficients j r.logits r.drift
+  mixedModelLaw (clusterSize d.cluster) (fun m => d.date m) (d.locoRelationship j)
+    (b 0) (b 1) r.drift
+
+/-- The reported joint law at a certified fit has total mass one.
 
 Sources: Derived here from Akbari et al., Methods, Eq. (1) and the binomial cluster model. -/
-theorem Transect.test_isProbabilityMeasure {N M C : ℕ} (d : Transect N M C) (j : Fin M)
-    (η : Fin C → ℝ) (drift : ℝ≥0) (floor : ℝ → ℝ≥0) {r : VariantTest C}
-    (h : d.directionalSelectionTest j η drift floor = some r) : IsProbabilityMeasure r.law := by
-  unfold directionalSelectionTest at h
-  dsimp only at h
-  split at h
-  · cases h
-    exact isProbabilityMeasure_mixedModelLaw
-  · contradiction
+theorem isProbabilityMeasure_law (r : VariantTest d j floor) : IsProbabilityMeasure r.law :=
+  isProbabilityMeasure_mixedModelLaw
 
-/-- For a successful fit, the nominal statistic vanishes exactly when the *estimated* slope
-vanishes. A zero true slope does not force that event in noisy data.
+/-- The signed nominal test statistic `Z = ŝ/SE(ŝ)`, computed from the certified working fit.
+
+Sources: Akbari et al., “Test of selection on single variants”. -/
+noncomputable def z (r : VariantTest d j floor) : ℝ :=
+  d.workingCoefficients j r.logits r.drift 1 / √(d.slopeVariance j r.logits r.drift)
+
+/-- The statistic vanishes exactly when the estimated slope vanishes, since its certified
+standard error is positive. The true slope being zero need not force a zero estimated slope.
 
 Sources: Derived here from Akbari et al., “Test of selection on single variants”. -/
-theorem Transect.test_z_eq_zero_iff {N M C : ℕ} (d : Transect N M C) (j : Fin M)
-    (η : Fin C → ℝ) (drift : ℝ≥0) (floor : ℝ → ℝ≥0) {r : VariantTest C}
-    (h : d.directionalSelectionTest j η drift floor = some r) :
-    r.z = 0 ↔ glsEstimator d.timeDesign (d.workingCovariance j η drift) (d.workingResponse j η) 1
-      = 0 := by
-  unfold directionalSelectionTest at h
-  dsimp only at h
-  split at h
-  · rename_i hv
-    cases h
-    simp [div_eq_zero_iff, (Real.sqrt_pos.mpr hv.2.2.2).ne']
-  · contradiction
+theorem z_eq_zero_iff (r : VariantTest d j floor) :
+    r.z = 0 ↔ d.workingCoefficients j r.logits r.drift 1 = 0 := by
+  simp [z, div_eq_zero_iff, (Real.sqrt_pos.mpr r.isFit.2.2.2.1).ne']
 
-/-- The reported empirical significance rule for this transect: `|X| > 5.45` with
-`X = Z/1.51`. Both numbers are the published rounded calibration, not a normal-tail test.
+/-- The study's empirical significance rule on a certified fit: `|Z/1.51| > 5.45`. These are
+reported rounded calibration constants, not a universal normal-tail threshold.
 
 Sources: Akbari et al., “Test of selection on single variants”, Fig. 1a and Supplementary
 Information §3, “Statistical criterion for genome-wide significance”. -/
-def VariantTest.significant {C : ℕ} (r : VariantTest C) : Prop := 5.45 < |r.z / 1.51|
+def significant (r : VariantTest d j floor) : Prop := 5.45 < |r.z / 1.51|
 
-/-- Using the reported rounded scale and strict cutoff, selection is called in either direction
-exactly when `|Z| > 8.2295`. In particular equality at the cutoff is not a call.
+/-- At the published precision the two-sided decision is equivalent to `|Z| > 8.2295`.
 
 Sources: Derived here from Akbari et al., “Test of selection on single variants”, Fig. 1a. -/
-theorem VariantTest.significant_iff {C : ℕ} (r : VariantTest C) :
-    r.significant ↔ 8.2295 < |r.z| := by
-  rw [VariantTest.significant, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1.51),
-    lt_div_iff₀ (by norm_num)]
+theorem significant_iff (r : VariantTest d j floor) : r.significant ↔ 8.2295 < |r.z| := by
+  rw [significant, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 1.51), lt_div_iff₀ (by norm_num)]
   norm_num
+
+end VariantTest
+
+/-- The individual-level variance share in Eq. (2): `s² Var(t)/(s² Var(t) + τ)`, using the
+original date of each individual and `s, τ` from the corresponding singleton-cluster fit on the
+same genotypes and variant. A clustered fit cannot supply these coefficients. The finite date
+variance divides by the number of individuals; the underlying variance share is zero at `0/0`.
+
+Sources: Akbari et al., Methods, “Proportion of variance explained by directional selection”,
+Eq. (2) and the paragraph specifying the full unrelated sample without clustering. -/
+noncomputable def Transect.individualTrendShare {N M C : ℕ} (d : Transect N M C) {j : Fin M}
+    {floor : ℝ → ℝ≥0} (r : VariantTest d.unclustered j floor) : ℝ :=
+  varianceShare (d.unclustered.workingCoefficients j r.logits r.drift 1)
+    (sampleVar fun i => (d.individualDate i : ℝ)) r.drift
 
 /-- Empirical GWAS enrichment among the markers in a pruned panel with `|Zᵢ| ≥ c`. In any set
 `S`, `R(S)` is the mean of `yᵢ/sigmoid(a+b fᵢ)`, where `yᵢ` is the independent GWAS-hit indicator
