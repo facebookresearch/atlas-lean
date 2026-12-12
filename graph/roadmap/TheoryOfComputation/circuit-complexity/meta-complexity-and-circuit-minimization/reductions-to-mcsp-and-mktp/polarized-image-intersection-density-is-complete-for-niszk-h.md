@@ -1,6 +1,6 @@
 # Polarized Image Intersection Density is complete for non-interactive statistical zero knowledge with help
 
-For some fixed constant $k$, **Polarized Image Intersection Density** $\mathrm{PIID}$ is the promise problem on triples $(n,D_0,D_1)$, where $D_0$ and $D_1$ are Boolean circuits of size at most $n^k$ with $m$ input bits and a common output length. Writing $U_m$ for the uniform distribution on $\{0,1\}^m$:
+For some fixed constant $k$, **Polarized Image Intersection Density** $\mathrm{PIID}$ is the promise problem on triples $(n,D_0,D_1)$ with $n\ge 1$, where $D_0$ and $D_1$ are Boolean circuits of size at most $n^k$ with $m$ input bits and a common output length. Writing $U_m$ for the uniform distribution on $\{0,1\}^m$:
 
 - a yes-instance satisfies $\Delta(D_0(U_m),D_1(U_m))\le 2^{-n}$;
 - a no-instance satisfies
@@ -9,7 +9,7 @@ For some fixed constant $k$, **Polarized Image Intersection Density** $\mathrm{P
     \Pr_{x\leftarrow U_m}\bigl[\exists y\in\{0,1\}^m,\ D_1(y)=D_0(x)\bigr]<2^{-n}.
     $$
 
-The problem $\mathrm{PIID}$ is complete for $\mathsf{NISZK}_h$ under polynomial-time reductions between promise problems. The completeness still holds while assuming $m\ge n^\delta$ for a fixed $\delta>0$: unused input bits may be added to both circuits without changing either condition.
+The problem $\mathrm{PIID}$ is complete for $\mathsf{NISZK}_h$ under polynomial-time reductions between promise problems. For the strict no-instance threshold, pad the source instance so that Ben-Or and Gutfreund's Lemma 20 is applied with parameter $n+1$: its support-overlap bound is then at most $2^{-(n+1)}<2^{-n}$. The completeness still holds while assuming $m\ge n^\delta$ for a fixed $\delta>0$: unused input bits may be added to both circuits without changing either condition.
 
 ## Depends on
 

@@ -6,7 +6,14 @@ $$
 \mathsf{NISZK}_h=\mathsf{SZK}.
 $$
 
-The inclusion $\mathsf{NISZK}_h\subseteq\mathsf{SZK}$ follows by reducing Image Intersection Density to Statistical Difference. For the reverse inclusion, the source reduces the $\mathsf{SZK}$-complete Entropy Difference problem to Image Intersection Density through Entropy Approximation, its complement, and closure of $\mathsf{NISZK}_h$ under the required conjunctions and disjunctions.
+The inclusion $\mathsf{NISZK}_h\subseteq\mathsf{SZK}$ follows by reducing Image Intersection Density to Statistical Difference and using honest-verifier SZK $=$ general SZK. For the reverse inclusion, the source reduces the $\mathsf{SZK}$-complete Entropy Difference problem to Image Intersection Density through Entropy Approximation, its complement, and closure of $\mathsf{NISZK}_h$ under the required conjunctions and disjunctions.
+
+## Expansion
+
+Known unstated proof prerequisites needed before this page is ready for formalization:
+
+- Statistical Difference has an honest-verifier statistical zero-knowledge proof (Sahai–Vadhan).
+- Goldreich–Sahai–Vadhan Fact 6.3 reduces Entropy Difference to a conjunction of disjunctions of Entropy Approximation and its complement.
 
 ## Depends on
 
@@ -16,6 +23,7 @@ The inclusion $\mathsf{NISZK}_h\subseteq\mathsf{SZK}$ follows by reducing Image 
 ## Proof depends on
 
 - [Polarized Image Intersection Density is complete for non-interactive statistical zero knowledge with help](polarized-image-intersection-density-is-complete-for-niszk-h.md)
+- [Goldreich–Sahai–Vadhan: honest-verifier SZK equals general SZK](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/honest-verifier-szk-equals-general-szk.md)
 - [The Entropy Difference problem ED](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/entropy-difference-problem.md)
 - [Goldreich–Vadhan: every HVSZK problem Karp-reduces to Entropy Difference](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/every-hvszk-problem-reduces-to-ed.md)
 - [Goldreich–Sahai–Vadhan: Statistical Difference from Uniform and Entropy Approximation are NISZK-complete](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/sdu-and-ea-niszk-complete.md)
