@@ -43,13 +43,8 @@ variable {n m : Type*} [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
 matrix `K : Matrix m n ℂ`, the map `X ↦ K X Kᴴ` has Choi rank at most one. -/
 theorem choiRank_singleKraus_le_one (K : Matrix m n ℂ) :
     choiRank (singleKraus K) ≤ 1 := by
-  let K₁ : Fin 1 → Matrix m n ℂ := fun _ => K
-  have h_eq : kraus K₁ = singleKraus K := by
-    calc kraus K₁ = singleKraus (K₁ 0) := kraus_fin_one K₁
-      _ = singleKraus K := rfl
-  calc choiRank (singleKraus K) = choiRank (kraus K₁) := by rw [← h_eq]
-    _ ≤ Fintype.card (Fin 1) := choiRank_kraus_le_card K₁
-    _ = 1 := by simp
+  rw [choiRank, choiMatrix_singleKraus]
+  exact Matrix.rank_vecMulVec_le (Matrix.vec K) (star (Matrix.vec K))
 
 /-- **Choi rank at most one.** For finite decidable `n,m`, a completely positive map `φ : Matrix n n ℂ
 →CP Matrix m m ℂ` has Choi rank at most one exactly when `φ(X) = K X Kᴴ` for some `K : Matrix m n
