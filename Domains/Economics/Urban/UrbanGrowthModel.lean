@@ -25,8 +25,9 @@ Economic Studies (2007) 74, 597–624".
 
 This module states the model of §2: the city of §2.1, pp. 601–602; the firm and its external
 effect in §2.2, pp. 602–603; the household in §2.3, pp. 603–604; and the property developer in
-§2.4, p. 605. Propositions 1 and 2 and everything from §3 on are stated by sibling pages, not
-here.
+§2.4, p. 605. What is not stated here: the developer's maximisation itself, only its objective
+and constraint set; the equilibrium definition of §2.5; Propositions 1 and 2; and everything
+from §3 on, which sibling pages carry.
 
 A city is monocentric: production happens at the central business district, every resident
 occupies one unit of land around it, and commuting costs `τ` per unit of distance in units of
@@ -136,9 +137,9 @@ capital `H̃` and total workers `Ñ`, both intended positive: the source's knowl
 taken as given by firms. Source: §2.2, p. 602. -/
 noncomputable def productivity (A H N γ ε : ℝ) : ℝ := A * H ^ γ * N ^ ε
 
-/-- The industry-specific productivity shock is first-order Markov with bounded support: its law
-is an initial distribution and a transition kernel, each giving probability one to `[-M, M]`.
-Source: §2.2, p. 602. -/
+/-- The industry-specific productivity shock is first-order Markov, time-homogeneous, with
+bounded support: its law is an initial distribution and one transition kernel, each giving
+probability one to `[-M, M]`. Source: §2.2, p. 602. -/
 structure IsBoundedMarkovShock (μ₀ : Measure ℝ) (κ : ProbabilityTheory.Kernel ℝ ℝ) (M : ℝ) :
     Prop where
   initial_isProbabilityMeasure : IsProbabilityMeasure μ₀
@@ -159,17 +160,19 @@ consuming `C j > 0` of good `j`. Source: §2.3, p. 603. -/
 noncomputable def periodUtility {J : Type*} [Fintype J] (N : ℝ) (C : J → ℝ) : ℝ :=
   N * ∑ j, Real.log (C j / N)
 
-/-- The household's lifetime utility `(1 - δ) ∑ₜ δᵗ Nₜ ∑ⱼ log (C t j / Nₜ)`, the source's
-objective with the expectation taken along one realization. Source: §2.3, p. 603. -/
+/-- The household's realised lifetime utility `(1 - δ) ∑ₜ δᵗ Nₜ ∑ⱼ log (C t j / Nₜ)` along one
+path; the source's objective is its expectation `E₀`, which is not taken here. The sum is `0`
+where the series does not converge. Source: §2.3, p. 603. -/
 noncomputable def lifetimeUtility {J : Type*} [Fintype J] (δ : ℝ) (N : ℕ → ℝ)
     (C : ℕ → J → ℝ) : ℝ :=
   (1 - δ) * ∑' t : ℕ, δ ^ t * periodUtility (N t) (C t)
 
 /-- The source's standing assumptions on time preference and population growth: members grow at
 the exogenous rate `g_N` from `N₀ > 0`, and the discount factor satisfies `0 < δ < 1/(1 + g_N)`.
+`-1 < g_N` is what makes that bound meaningful; the source states no sign for `g_N`.
 Source: §2.3, p. 603. -/
 structure IsAdmissibleHousehold (δ gN : ℝ) (N : ℕ → ℝ) : Prop where
-  growth_nonneg : 0 ≤ gN
+  growth_gt : -1 < gN
   initial_pos : 0 < N 0
   growth : ∀ t : ℕ, N (t + 1) = (1 + gN) * N t
   discount_pos : 0 < δ
@@ -189,14 +192,19 @@ noncomputable def developerObjective (b N mu T tauK tauH r K s H p : ℝ) : ℝ 
   b / 2 * (N / mu) ^ (3 / 2 : ℝ) - T * (N / mu) - tauK * (r * K / (p * mu))
     - tauH * (s * H / (p * mu))
 
-/-- The constraints of the developer's problem of §2.4, p. 605: the two factor first-order
-conditions for physical and human capital, the income a resident must receive net of commuting
-costs, and the zero profits that free entry forces. The number of cities `μ` in the industry is
-a positive real, not an integer, since all cities of an industry are identical and the industry
-need not split into whole cities. -/
-structure IsDeveloperAllocation (Y N K H mu T tauK tauH r s p income alpha beta b : ℝ) :
+/-- The constraint set of the developer's problem of §2.4, p. 605: the two factor first-order
+conditions for physical and human capital, the income a resident receives net of commuting
+costs, the participation constraint that this income be at least the `Ibar` available in any
+other city of the industry, and the zero profits that free entry forces. The number of cities
+`μ` in the industry is a positive real, not an integer, since all cities of an industry are
+identical and the industry need not split into whole cities.
+
+This is the constraint set only: the maximisation of `developerObjective` over it is not stated
+here. -/
+structure IsDeveloperAllocation (Y N K H mu T tauK tauH r s p income Ibar alpha beta b : ℝ) :
     Prop where
   cities_pos : 0 < mu
+  participation : Ibar ≤ income
   capital_foc : (1 - tauK) * r / p = beta * Y / K
   humanCapital_foc : (1 - tauH) * s / p = alpha * Y / H
   resident_income : income
