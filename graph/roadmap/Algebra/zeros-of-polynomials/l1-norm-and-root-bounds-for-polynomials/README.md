@@ -6,6 +6,7 @@
 - [Nonnegativity of the L1 norm](l1-norm-nonneg.md)
 - [L1 norm as a sum up to the degree](l1-norm-eq-sum-range.md)
 - [L1 norm of a monic polynomial](l1-norm-eq-sum-range-add-one-of-monic.md)
+- [Complex root separation for trinomials](complex-root-separation-for-trinomials/README.md)
 - [Monic polynomials have L1 norm at least one](one-le-l1-norm-of-monic.md)
 - [Monic polynomials close in L1 norm have the same degree](nat-degree-eq-of-monic-of-l1-norm-sub-lt.md)
 - [Root bound by the L1 norm](aeval-lt-l1-norm-of-monic-of-aeval-eq-ze.md)
