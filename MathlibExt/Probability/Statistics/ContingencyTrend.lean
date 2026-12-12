@@ -138,16 +138,19 @@ theorem mean_trendContrast {ι : Type*} [Fintype ι] [DecidableEq ι] (R S : ℕ
         multinomialReal R p a * multinomialReal S q b) =
         (S * X a * multinomialReal R p a) * (∑ b ∈ piAntidiag univ S, multinomialReal S q b) -
         (R * multinomialReal R p a) * ∑ b ∈ piAntidiag univ S, X b * multinomialReal S q b := by
-    rw [mul_sum, mul_sum, ← sum_sub_distrib]
+    rw [mul_sum (piAntidiag univ S) (multinomialReal S q),
+      mul_sum (piAntidiag univ S) (fun b ↦ X b * multinomialReal S q b), ← sum_sub_distrib]
     exact sum_congr rfl fun b hb ↦ by rw [huv ha hb]; ring
   rw [sum_congr rfl (fun a ha ↦ inner ha)]
   simp only [sum_multinomialReal hq, mul_one, X, weighted_count_mean S hq hq₀, sum_sub_distrib]
   rw [show (∑ a ∈ piAntidiag univ R, S * (∑ i, w i * (a i : ℝ)) * multinomialReal R p a) =
       S * ∑ a ∈ piAntidiag univ R, (∑ i, w i * (a i : ℝ)) * multinomialReal R p a by
-        simp only [mul_sum, mul_assoc], weighted_count_mean R hp hp₀]
+        rw [mul_sum (piAntidiag univ R)]
+        exact sum_congr rfl fun a _ ↦ mul_assoc _ _ _, weighted_count_mean R hp hp₀]
   rw [show (∑ a ∈ piAntidiag univ R, R * multinomialReal R p a * (S * ∑ i, w i * q i)) =
       (R * (S * ∑ i, w i * q i)) * ∑ a ∈ piAntidiag univ R, multinomialReal R p a by
-        rw [mul_sum]; exact sum_congr rfl fun a _ ↦ by ring, sum_multinomialReal hp]
+        rw [mul_sum (piAntidiag univ R) (multinomialReal R p)]
+        exact sum_congr rfl fun a _ ↦ by ring, sum_multinomialReal hp]
   simp only [mul_sub, sum_sub_distrib]
   ring
 
