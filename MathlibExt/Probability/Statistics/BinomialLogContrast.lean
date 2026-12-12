@@ -98,11 +98,11 @@ theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω
       ((1 - q n ω) / q n ω) / ((1 - (p : ℝ)) / p))) atTop (fun x : ℝ ↦ (x, (1 : ℝ)))
       (fun _ ↦ P) (gaussianReal 0 1) := by
   intro q
-  let σ := Real.sqrt ((p : ℝ) * (1 - p))
-  have hσ : 0 < σ := Real.sqrt_pos.mpr (mul_pos hp (sub_pos.mpr h1))
-  let r := fun n : ℕ ↦ Real.sqrt n / σ
+  let sd := Real.sqrt ((p : ℝ) * (1 - p))
+  have hsd : 0 < sd := Real.sqrt_pos.mpr (mul_pos hp (sub_pos.mpr h1))
+  let r := fun n : ℕ ↦ Real.sqrt n / sd
   have hr : Tendsto r atTop atTop := (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
-    .atTop_div_const hσ
+    .atTop_div_const hsd
   have hm (n : ℕ) : AEMeasurable (q n) P :=
     (Finset.aemeasurable_fun_sum _ (fun i _ ↦ (hX i).aemeasurable)).div_const _
   have hb (j : ℕ) : ∀ᵐ ω ∂P, X j ω = 0 ∨ X j ω = 1 := by
@@ -122,10 +122,10 @@ theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω
     have hnr : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
     simp only [deMoivreLaplaceStandardized, mul_assoc (n : ℝ) (p : ℝ),
       Real.sqrt_mul hnr.le, r, q]
-    change _ / (Real.sqrt n * σ) = _
-    field_simp [hσ.ne', hnr.ne', (Real.sqrt_pos.mpr hnr).ne']
+    change _ / (Real.sqrt n * sd) = _
+    field_simp [hsd.ne', hnr.ne', (Real.sqrt_pos.mpr hnr).ne']
     nlinarith [Real.sq_sqrt hnr.le]
-  have hc := hnorm.tendstoInMeasure_of_smul_sub hr
+  have hc : TendstoInMeasure P q atTop (fun _ ↦ (p : ℝ)) := hnorm.tendstoInMeasure_of_smul_sub hr
   have hd : HasDerivAt (fun x : ℝ ↦ (p : ℝ) * Real.log x) 1 p := by
     simpa [hp.ne'] using (Real.hasDerivAt_log hp.ne').const_mul (p : ℝ)
   have hl := hnorm.delta_method_real hr hd hm
@@ -139,7 +139,7 @@ theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω
     (fun n ↦ (by dsimp [v]; fun_prop : Measurable v).comp_aemeasurable (hm n))
   refine hj.congr (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun x ↦ ?_)
   · congr 1
-    simp only [r, binomialLogSE, σ, div_eq_mul_inv, mul_inv_rev, inv_inv]
+    simp only [r, binomialLogSE, sd, div_eq_mul_inv, mul_inv_rev, inv_inv]
     ring
   · simp
 

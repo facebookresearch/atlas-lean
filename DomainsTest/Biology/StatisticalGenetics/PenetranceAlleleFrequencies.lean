@@ -30,7 +30,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
 
 -- The graph's unadjusted interval and the paper's implemented interval are different objects.
 example : logInterval (fun _ ↦ 1) (fun _ ↦ 5) 2 = {1} := by
-  simp [logInterval, estimate]
+  simp [logInterval]
 
 -- The half-count adjustment still gives finite, nonzero limits when no carriers were observed.
 example : 0 < (adjustedLimits (fun _ ↦ 10) (fun _ ↦ 0) 2).1 :=

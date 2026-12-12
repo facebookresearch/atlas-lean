@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Statistics.Slutsky
 public import Mathlib.MeasureTheory.Measure.FiniteMeasurePi
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Probability.Distributions.Gaussian.Basic
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
@@ -34,7 +35,7 @@ private theorem standardNormal_weighted_sum {ι : Type*} [Fintype ι] (w : ι �
       (Measure.pi fun _ : ι ↦ gaussianReal 0 1) := by
   let P := Measure.pi fun _ : ι ↦ gaussianReal 0 1
   let X := fun (i : ι) (x : ι → ℝ) ↦ w i * x i
-  have hX (i : ι) : HasLaw (X i) (gaussianReal 0 ⟨w i ^ 2, sq_nonneg _⟩) P := by
+  have hX (i : ι) : HasLaw (X i) (gaussianReal 0 (.mk (w i ^ 2) (sq_nonneg _))) P := by
     have he : HasLaw (Function.eval i : (ι → ℝ) → ℝ) (gaussianReal 0 1) P :=
       (measurePreserving_eval (fun _ : ι ↦ gaussianReal 0 1) i).hasLaw
     simpa [X] using gaussianReal_const_mul he (w i)
@@ -79,7 +80,7 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
     have hm (i : ι) (k : ℕ) := (hT i).forall_aemeasurable k
     let m (k : ℕ) (i : ι) : ProbabilityMeasure (ℝ × ℝ) := ⟨(P i).map (T i k), inferInstance⟩
     let m₀ : ι → ProbabilityMeasure (ℝ × ℝ) := fun _ ↦ ⟨γ.map (fun x : ℝ ↦ (x, (1 : ℝ))),
-      Measure.isProbabilityMeasure_map (measurable_id.prodMk measurable_const).aemeasurable⟩
+      inferInstance⟩
     have hlim : Tendsto m atTop (𝓝 m₀) := tendsto_pi_nhds.mpr fun i ↦ (hT i).tendsto
     refine ⟨fun k ↦ .of_eval fun i ↦ (hm i k).comp_quasiMeasurePreserving
       (Measure.quasiMeasurePreserving_eval P i), .of_eval fun i ↦
@@ -118,7 +119,7 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
   have hγ : NullSingletonClass γ := nullSingletonClass_gaussianReal (by norm_num)
   have hnull : G.map (fun x ↦ |L x| - z) (frontier (Set.Iic 0)) = 0 := by
     rw [frontier_Iic, Measure.map_apply_of_aemeasurable hd.aemeasurable_limit (by measurability)]
-    have hzero : γ ({-z, z} : Set ℝ) = 0 := (Set.finite_insert _ (Set.finite_singleton _)).countable.measure_zero γ
+    have hzero : γ ({-z, z} : Set ℝ) = 0 := ((Set.finite_singleton z).insert (-z)).countable.measure_zero γ
     refine measure_mono_null (t := L ⁻¹' ({-z, z} : Set ℝ)) ?_ ?_
     · intro x hx; change |L x| - z = 0 at hx
       rcases le_total 0 (L x) with h | h

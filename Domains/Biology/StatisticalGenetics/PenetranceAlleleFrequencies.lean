@@ -11,6 +11,8 @@ module
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.Probability.Statistics.BinomialLogContrast
+public import MathlibExt.Probability.Statistics.WeightedNormalBand
+import Mathlib.Tactic.FinCases
 
 /-!
 # Penetrance from case and population carrier frequencies
@@ -100,12 +102,13 @@ theorem mem_exp_interval_iff {π : ℝ} (hπ : 0 < π) (m r : ℝ) :
 in the order prevalence, case carriers, population carriers. The endpoints exponentiate the
 log estimate plus or minus `z` times the square root of `∑ᵢ (1-qᵢ)/(nᵢ qᵢ)`.
 The statistical formula is for positive proportions and sizes and a nonnegative normal
-critical value. Outside this domain division, logarithm and square root are totalized in Lean.
+critical value. At zero observed counts we use the sum of totalized component logs.
+This choice is immaterial to the limiting coverage for interior population probabilities.
 
 Sources: McGurk et al., supplemental methods §4.6, Eq. S9,
 <https://doi.org/10.1016/j.ajhg.2023.08.003>. -/
 noncomputable def logInterval (q n : Fin 3 → ℝ) (z : ℝ) : Set ℝ :=
-  let m := Real.log (estimate (q 0) (q 1) (q 2))
+  let m := Real.log (q 0) + Real.log (q 1) - Real.log (q 2)
   let r := z * Real.sqrt (∑ i, (1 - q i) / (n i * q i))
   Set.Icc (Real.exp (m - r)) (Real.exp (m + r))
 
@@ -139,5 +142,76 @@ theorem adjustedLimits_bounds (n : Fin 3 → ℕ) (x : (i : Fin 3) → Fin (n i 
     min_le_left ..⟩
   exact (sub_le_self _ (mul_nonneg hz (Real.sqrt_nonneg _))).trans
     (le_add_of_nonneg_right (mul_nonneg hz (Real.sqrt_nonneg _)))
+
+open Filter Topology
+
+/-- **Asymptotic coverage of the penetrance interval.** In independent prevalence, case
+and population cohorts `i = 0,1,2`, trials `X i j` on the probability space `(Ωᵢ,Pᵢ)`
+are independent Bernoulli indicators with respective success probabilities `0 < pᵢ < 1`.
+All three sample sizes `nᵢₖ` are positive and tend to infinity, at possibly different rates.
+Put `qᵢ = (∑ⱼ Xᵢⱼ)/nᵢₖ`. The probability that `p₀ p₁ / p₂` lies between
+`exp(log q₀ + log q₁ - log q₂ ± z √(∑ᵢ (1-qᵢ)/(nᵢₖ qᵢ)))` tends to the standard
+normal probability of `[-z,z]`. Thus a central normal critical value gives its nominal
+asymptotic coverage. At zero observed counts we use Lean's totalized log and division.
+This is the first-order interval, not a finite-sample guarantee for the corrected interval.
+
+Sources: McGurk et al., supplemental methods §§4.2, 4.6, Eqs. S2 and S9,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>; the coverage limit is derived here. -/
+theorem tendsto_logInterval_coverage {Ω : Fin 3 → Type*} [∀ i, MeasurableSpace (Ω i)]
+    (P : (i : Fin 3) → Measure (Ω i)) [∀ i, IsProbabilityMeasure (P i)] (p : Fin 3 → I)
+    (hp : ∀ i, 0 < (p i : ℝ)) (h1 : ∀ i, (p i : ℝ) < 1)
+    (X : (i : Fin 3) → ℕ → Ω i → ℝ) (hind : ∀ i, iIndepFun (X i) (P i))
+    (hX : ∀ i j, HasLaw (X i j) Ber(1, 0, p i) (P i)) (n : Fin 3 → ℕ → ℕ)
+    (hn : ∀ i k, 0 < n i k) (hn∞ : ∀ i, Tendsto (n i) atTop atTop) (z : ℝ) :
+    let q i k ω := (∑ j ∈ Finset.range (n i k), X i j ω) / (n i k : ℝ)
+    Tendsto (fun k ↦ (Measure.pi P).real {ω | estimate (p 0) (p 1) (p 2) ∈
+      logInterval (fun i ↦ q i k (ω i)) (fun i ↦ n i k) z}) atTop
+      (𝓝 ((gaussianReal 0 1).real (Set.Icc (-z) z))) := by
+  intro q
+  let e : Fin 3 → ℝ := ![1, 1, -1]
+  have he (i : Fin 3) : e i ^ 2 = 1 := by fin_cases i <;> norm_num [e]
+  let s := fun i k ↦ binomialLogSE (p i) (n i k)
+  have hs (i k) : 0 < s i k := by
+    dsimp [s, binomialLogSE]
+    exact div_pos (Real.sqrt_pos.mpr (mul_pos (hp i) (sub_pos.mpr (h1 i))))
+      (mul_pos (hp i) (Real.sqrt_pos.mpr (Nat.cast_pos.mpr (hn i k))))
+  let B := fun k ↦ Real.sqrt (∑ i, s i k ^ 2)
+  have hB (k) : 0 < B k := Real.sqrt_pos.mpr <| (sq_pos_of_pos (hs 0 k)).trans_le
+    (Finset.single_le_sum (f := fun i ↦ s i k ^ 2) (fun i _ ↦ sq_nonneg _) (Finset.mem_univ 0))
+  have hBs (k) : B k ^ 2 = ∑ i, s i k ^ 2 := Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)
+  let w := fun k i ↦ e i * s i k / B k
+  have hw (k) : ∑ i, w k i ^ 2 = 1 := by
+    simp only [w, div_pow, mul_pow, he, one_mul, ← Finset.sum_div, ← hBs]
+    exact div_self (pow_ne_zero _ (hB k).ne')
+  let T := fun i k (ω : Ω i) ↦ ((Real.log (q i k ω) - Real.log (p i)) / s i k,
+    ((1 - q i k ω) / q i k ω) / ((1 - (p i : ℝ)) / p i))
+  have hT (i) := (tendsto_binomial_log_and_variance_ratio (P i) (hp i) (h1 i)
+    (X i) (hind i) (hX i)).comp_tendsto (hn∞ i)
+  have hband := tendsto_weighted_normal_band P T w hw hT z
+  refine hband.congr fun k ↦ ?_
+  congr 1; ext ω
+  let a := fun i ↦ q i k (ω i)
+  have hscore (i) : w k i * (T i k (ω i)).1 =
+      (e i * (Real.log (a i) - Real.log (p i))) / B k := by
+    dsimp only [w, T, a]
+    field_simp [(hs i k).ne', (hB k).ne']
+  have hscale (i) : w k i ^ 2 * (T i k (ω i)).2 =
+      ((1 - a i) / (n i k * a i)) / B k ^ 2 := by
+    change (e i * s i k / B k) ^ 2 * (((1 - a i) / a i) / ((1 - (p i : ℝ)) / p i)) = _
+    rw [div_pow, mul_pow, he, one_mul, show s i k ^ 2 = _ from binomialLogSE_sq (hp i) (h1 i) (hn i k)]
+    by_cases ha : a i = 0
+    · simp [ha]
+    have hnr : (n i k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hn i k).ne'
+    field_simp [ha, hnr, (hp i).ne', (sub_pos.mpr (h1 i)).ne', (hB k).ne']
+  change (|∑ i, w k i * (T i k (ω i)).1| ≤ z * Real.sqrt (∑ i, w k i ^ 2 * (T i k (ω i)).2)) ↔ _
+  simp_rw [hscore, hscale, ← Finset.sum_div]
+  rw [abs_div, abs_of_pos (hB k), Real.sqrt_div' _ (sq_nonneg _), Real.sqrt_sq (hB k).le,
+    ← mul_div_assoc, div_le_div_iff_of_pos_right (hB k)]
+  change _ ↔ estimate (p 0) (p 1) (p 2) ∈ logInterval a _ z
+  rw [logInterval, mem_exp_interval_iff (div_pos (mul_pos (hp 0) (hp 1)) (hp 2)),
+    log_estimate (hp 0) (hp 1) (hp 2)]
+  congr 2
+  simp [Fin.sum_univ_three, e]
+  ring
 
 end StatisticalGenetics.Penetrance
