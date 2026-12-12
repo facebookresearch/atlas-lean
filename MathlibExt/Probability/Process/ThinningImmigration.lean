@@ -52,13 +52,13 @@ instance (p : I) (a : ℝ≥0) (μ : Measure ℕ) [IsProbabilityMeasure μ] :
 Sources: derived here from Poisson thinning and addition; Cloez et al., §4.1, Proposition 4.1,
 https://doi.org/10.1051/proc/201760225. -/
 theorem thinPoissonImmigration_poissonMeasure (p : I) (a r : ℝ≥0) :
-    thinPoissonImmigration p a (poissonMeasure r) = poissonMeasure (p.toNNReal * r + a) := by
+    thinPoissonImmigration p a (poissonMeasure r) = poissonMeasure (unitInterval.toNNReal p * r + a) := by
   rw [thinPoissonImmigration, binomialThinning_poissonMeasure, poissonMeasure_conv_poissonMeasure]
 
 private theorem binomial_pgf (n : ℕ) (p : I) (u : ℝ) :
     (∫ k, (1 - u) ^ k ∂binomial n p) = (1 - (p : ℝ) * u) ^ n := by
   rw [integral_binomial, show 1 - (p : ℝ) * u = (p : ℝ) * (1 - u) + (1 - p) by ring, add_pow]
-  rw [Nat.Iic_eq_range]
+  rw [Finset.range_succ_eq_Iic]
   apply Finset.sum_congr rfl
   intro i _
   simp only [smul_eq_mul, mul_pow]
@@ -93,18 +93,22 @@ theorem pgf_thinPoissonImmigration (p : I) (a : ℝ≥0) (μ : Measure ℕ) [IsP
       pgf id μ (1 - (p : ℝ) * u) * exp (-(a * u)) := by
   have hm : Measurable (fun n : ℕ => (1 - u) ^ n) := measurable_from_nat
   have ht : pgf id (binomialThinning p μ) (1 - u) = pgf id μ (1 - (p : ℝ) * u) := by
-    rw [← snd_compProd_binomialKernel, pgf, Measure.snd, integral_map measurable_snd.aemeasurable
+    rw [← snd_compProd_binomialKernel, pgf, Measure.snd]
+    simp only [id_eq]
+    rw [integral_map measurable_snd.aemeasurable
       hm.aestronglyMeasurable, Measure.integral_compProd]
     · simp only [id_eq, binomialKernel_apply, binomial_pgf, pgf]
     · exact integrable_pow_of_abs_le_one measurable_snd (abs_one_sub_le hu)
-  rw [← poisson_pgf, ← ht, thinPoissonImmigration, pgf, Measure.conv,
-    integral_map (measurable_of_countable _).aemeasurable hm.aestronglyMeasurable]
+  rw [← poisson_pgf, ← ht, thinPoissonImmigration, pgf, Measure.conv]
+  simp only [id_eq]
+  rw [integral_map (measurable_of_countable _).aemeasurable hm.aestronglyMeasurable]
   simp only [id_eq, pow_add]
   exact integral_prod_mul _ _
 
 private theorem mul_mem {x y : ℝ} (hx : x ∈ Icc 0 1) (hy : y ∈ Icc 0 1) : x * y ∈ Icc 0 1 :=
-  ⟨mul_nonneg hx.1 hy.1, mul_le_one₀ hx.2 hy.1 hy.2⟩
+  ⟨mul_nonneg hx.1 hy.1, (mul_le_mul_of_nonneg_right hx.2 hy.1).trans (by simpa using hy.2)⟩
 
+open MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocalsWanted in
 private theorem measure_eq_of_pgf (μ ν : Measure ℕ) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (h : ∀ u ∈ Icc (0 : ℝ) 1, pgf id μ (1-u) = pgf id ν (1-u)) :
     μ = ν := by
@@ -113,17 +117,17 @@ private theorem measure_eq_of_pgf (μ ν : Measure ℕ) [IsProbabilityMeasure μ
     apply Summable.of_norm_bounded (summable_geometric_of_lt_one (abs_nonneg x) hx)
     intro n
     rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg measureReal_nonneg]
-    exact mul_le_of_le_one_left (by positivity) (by simpa using measureReal_mono
-      (μ := ρ) (Set.subset_univ ({n} : Set ℕ)))
-  have he := MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocalsWanted.coeff_eq_of_tsum_eq_on_inv_nat_add_two
+    exact mul_le_of_le_one_left (by positivity) (by simp)
+  have he := coeff_eq_of_tsum_eq_on_inv_nat_add_two
     (fun n => μ.real {n}) (fun n => ν.real {n}) (hs μ) (hs ν) (fun n => by
       let x : ℝ := 1 / (n + 2)
       have hx : x ∈ Icc (0 : ℝ) 1 := ⟨by dsimp [x]; positivity, by
-        dsimp [x]; rw [div_le_one (by positivity)]; positivity⟩
+        dsimp [x]; rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]⟩
       have hh := h (1-x) ⟨sub_nonneg.mpr hx.2, by linarith [hx.1]⟩
+      have hax : |x| ≤ 1 := (abs_of_nonneg hx.1).trans_le hx.2
       rw [sub_sub_cancel, pgf, pgf,
-        integral_countable (integrable_pow_of_abs_le_one measurable_id (abs_le.mpr ⟨by linarith [hx.1], hx.2⟩)),
-        integral_countable (integrable_pow_of_abs_le_one measurable_id (abs_le.mpr ⟨by linarith [hx.1], hx.2⟩))] at hh
+        integral_countable (integrable_pow_of_abs_le_one (μ := μ) measurable_id hax),
+        integral_countable (integrable_pow_of_abs_le_one (μ := ν) measurable_id hax)] at hh
       simpa only [id_eq, smul_eq_mul] using hh)
   apply Measure.ext_of_singleton
   intro n
@@ -138,13 +142,13 @@ https://doi.org/10.1051/proc/201760225. -/
 theorem thinPoissonImmigration_comp (p q : I) (a b : ℝ≥0) (μ : Measure ℕ)
     [IsProbabilityMeasure μ] :
     thinPoissonImmigration q b (thinPoissonImmigration p a μ) =
-      thinPoissonImmigration (q * p) (q.toNNReal * a + b) μ := by
+      thinPoissonImmigration (q * p) (unitInterval.toNNReal q * a + b) μ := by
   apply measure_eq_of_pgf
   intro u hu
   rw [pgf_thinPoissonImmigration _ _ _ hu, pgf_thinPoissonImmigration _ _ _ (mul_mem q.2 hu),
     pgf_thinPoissonImmigration _ _ _ hu, mul_assoc, ← exp_add]
-  push_cast
-  simp only [unitInterval.coe_toNNReal, unitInterval.coe_mul]
+  change pgf id μ (1 - (p : ℝ) * ((q : ℝ) * u)) * _ =
+    pgf id μ (1 - ((q : ℝ) * p) * u) * exp (-(((q : ℝ) * a + b) * u))
   congr 2 <;> ring
 
 /-- Given `0 ≤ p < 1`, `a,r ≥ 0`, and `pr+a=r`, a probability measure on the naturals is invariant
@@ -154,7 +158,7 @@ if and only if it is `Poisson(r)`. No finite mean of the putative invariant law 
 Sources: derived here by iterating the generating-function equation towards one; Cloez et al.,
 §4.1, Proposition 4.1, https://doi.org/10.1051/proc/201760225. -/
 theorem thinPoissonImmigration_fixed_iff (p : I) (a r : ℝ≥0) (μ : Measure ℕ)
-    [IsProbabilityMeasure μ] (hp : (p : ℝ) < 1) (hr : p.toNNReal * r + a = r) :
+    [IsProbabilityMeasure μ] (hp : (p : ℝ) < 1) (hr : unitInterval.toNNReal p * r + a = r) :
     thinPoissonImmigration p a μ = μ ↔ μ = poissonMeasure r := by
   refine ⟨fun h => ?_, fun h => by rw [h, thinPoissonImmigration_poissonMeasure, hr]⟩
   have hr' := congrArg ((↑) : ℝ≥0 → ℝ) hr
@@ -165,32 +169,35 @@ theorem thinPoissonImmigration_fixed_iff (p : I) (a r : ℝ≥0) (μ : Measure �
     rw [h] at hg
     simp only [F, hg, mul_assoc, ← exp_add]
     congr 2
-    linear_combination u * hr'
+    linear_combination -u * hr'
   have hc : ContinuousOn F (Icc 0 1) := by
     apply ContinuousOn.mul _ (by fun_prop)
     apply continuousOn_of_dominated (bound := fun _ => (1 : ℝ))
     · exact fun _ _ => measurable_from_nat.aestronglyMeasurable
     · intro u hu
-      exact ae_of_all _ fun n => by simpa only [Real.norm_eq_abs, abs_pow] using
-        pow_le_one₀ (abs_nonneg (1-u)) (abs_one_sub_le hu) n
+      apply ae_of_all
+      intro n
+      simpa only [Real.norm_eq_abs, abs_pow] using
+        (pow_le_one₀ (n := n) (abs_nonneg (1-u)) (abs_one_sub_le hu))
     · exact integrable_const _
     · exact ae_of_all _ fun n => by fun_prop
   apply measure_eq_of_pgf
   intro u hu
   have hi (n : ℕ) : (p : ℝ)^n * u ∈ Icc 0 1 :=
-    mul_mem ⟨pow_nonneg p.2.1 _, pow_le_one₀ p.2.1 p.2.2 _⟩ hu
+    mul_mem ⟨pow_nonneg p.2.1 _, pow_le_one₀ p.2.1 p.2.2⟩ hu
   have he (n : ℕ) : F ((p : ℝ)^n * u) = F u := by
     induction n with
     | zero => simp
     | succ n ih => rw [pow_succ', mul_assoc, ← hF _ (hi n), ih]
   have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one p.2.1 hp).mul_const u
   rw [zero_mul] at ht
-  have hl := (hc (show (0 : ℝ) ∈ Icc 0 1 by simp)).tendsto.comp
+  have hl := (hc 0 (show (0 : ℝ) ∈ Icc 0 1 by simp)).tendsto.comp
     (tendsto_nhdsWithin_iff.mpr ⟨ht, Eventually.of_forall hi⟩)
   have hl' : Tendsto (fun _ : ℕ => F u) atTop (𝓝 (F 0)) := hl.congr (fun n => he n)
   have hf := tendsto_nhds_unique tendsto_const_nhds hl'
   simp only [F, mul_zero, exp_zero, mul_one, sub_zero, pgf_one] at hf
-  rw [poisson_pgf, Real.exp_neg, eq_inv_iff_mul_eq_one₀ (Real.exp_ne_zero _)]
-  exact hf
+  rw [poisson_pgf, Real.exp_neg]
+  apply (eq_div_iff (Real.exp_ne_zero _)).2 at hf
+  simpa using hf
 
 end ProbabilityTheory
