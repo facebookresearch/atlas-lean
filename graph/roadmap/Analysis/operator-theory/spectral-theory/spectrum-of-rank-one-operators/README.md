@@ -1,6 +1,7 @@
 # Spectrum of rank-one operators
 
 - [Square of the operator $x \mapsto f(x)\,y$](smul-right-mul-self.md)
+- [Absolute values of a rank-one operator and its adjoint](absolute-values-of-a-rank-one-operator-and-its-adjoint.md)
 - [The spectrum of $x \mapsto f(x)\,y$ lies in $\{0, f(y)\}$](not-mem-spectrum-smul-right.md)
 - [$f(y)$ is an eigenvalue of $x \mapsto f(x)\,y$](has-eigenvalue-smul-right.md)
 - [$f(y)$ lies in the spectrum of $x \mapsto f(x)\,y$](mem-spectrum-smul-right.md)
