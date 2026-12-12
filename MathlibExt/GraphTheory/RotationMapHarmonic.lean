@@ -87,12 +87,14 @@ is connected. Its walk $W$ averages a real function over the $D$ labels at each 
 neighbours with multiplicity. A function satisfies $Wf=f$ if and only if it is constant, and
 $1$ has algebraic multiplicity one in the characteristic polynomial of $W$.
 
-Source: S. Hoory, N. Linial and A. Wigderson, *Expander Graphs and Their Applications*,
-[§2.3, p. 453 and §3.1, p. 459](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=15),
-give the top adjacency eigenvalue $d$ and a constant eigenvector. When a second eigenvalue
-exists, §2.3 characterizes connectivity by $\lambda_1>\lambda_2$; §3.1 normalizes adjacency by
-$A/d$. The rotation-map formulation in terms of fixed functions and characteristic-polynomial
-root multiplicity, including the one-vertex case, is not stated there and is proved here. -/
+Sources:
+- D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed.,
+  [Lemma 1.16, pp. 12–13](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=28): for an
+  irreducible transition matrix, a function harmonic at every state is constant. The
+  rotation-map formulation, the irreducibility of this walk and the characteristic-polynomial
+  root multiplicity, including the one-vertex case, are proved here.
+- S. Hoory, N. Linial and A. Wigderson, *Expander Graphs and Their Applications*, §2.3, p. 453
+  and §3.1, p. 459. -/
 theorem normalizedWalk_fixed_iff_const_and_one_simple (G : RotationMap V L)
     (hc : (SimpleGraph.fromRel fun v w ↦ ∃ i : L, (G.rot (v, i)).1 = w).Connected) :
     (∀ f : V → ℝ, G.normalizedWalk f = f ↔ ∃ a : ℝ, f = fun _ ↦ a) ∧
