@@ -16,7 +16,11 @@ $$
 
 ## Proof depends on
 
-The proof of Lemma 2 invokes Euler’s formula for the embedding.
+- [Euler’s formula for 2-cell embeddings in the projective plane](../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-for-two-cell-projective-plane-embeddings.md): the proof of Lemma 2 invokes Euler’s formula for the embedding.
+
+## Expansion
+
+The source states the inequality without separating the case of an embedding whose faces are not all discs, which the formula above does not cover.
 
 ## Sources
 
