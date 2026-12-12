@@ -9,6 +9,8 @@ Bernoulli bond and site percolation: percolation probability, critical points, n
 - [Schramm–Loewner evolution and phase transitions](schramm-loewner-evolution/README.md)
 - [Conformal invariance of critical planar percolation](conformal-invariance-of-percolation/README.md)
 - [Discrete complex analysis and critical planar Ising](discrete-complex-analysis-and-planar-ising/README.md)
+- [Critical exponents, slabs, and first-passage percolation](critical-exponents-slabs-and-first-passage/README.md)
+- [Loop-erased walks, conformal loop ensembles, and Brownian exponents](loop-erasure-cle-and-brownian-exponents/README.md)
 
 ## Related topics
 

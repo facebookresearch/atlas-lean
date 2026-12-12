@@ -14,3 +14,4 @@
 - [Strong law for a compensated Poisson integral](compensated-poisson-integral-strong-law.md)
 - [Poisson arrivals see time averages](poisson-arrivals-see-time-averages.md)
 - [Finite Waiting-Room and Finite-Source Queues](finite-birth-death-queues/README.md)
+- [Multiclass networks, heavy traffic, and stability](multiclass-networks-heavy-traffic-and-stability/README.md)
