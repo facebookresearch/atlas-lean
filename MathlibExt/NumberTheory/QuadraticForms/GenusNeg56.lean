@@ -93,8 +93,8 @@ private lemma characters_neg56 {x : FormClass (-56)} (hx : x ∈ posDefSubgroup 
 exactly when their characters at $7$ agree. On the principal class and $(2,0,7)$ this
 character is $+1$; on $(3,2,5)$ and $(3,-2,5)$ it is $-1$.
 
-Source: F. Lemmermeyer, [*Elementary Number Theory*](http://www.fen.bilkent.edu.tr/~franz/nth06/nth.pdf), Bilkent, 10 May 2006, §4.2, Proposition 4.8, p. 64, and §4.3, Proposition 4.14, pp. 72–73. The genus partition is derived here using the genus-character criterion on
-the four reduced representatives. -/
+Source: computed here on the four reduced representatives, using the genus-character criterion
+`sameGenus_iff_genusCharacter_eq`. -/
 public theorem genera_neg56 :
     let T := mk (D := (-56)) 2 0 7 (by decide) (by decide)
     let G := mk (D := (-56)) 3 2 5 (by decide) (by decide)
