@@ -30,7 +30,7 @@ higher-precision computation.
 
 ## Proof depends on
 
-- [Error-free transformation of a sum (TwoSum, FastTwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum.md)
+- [Error-free transformation of a sum (TwoSum, FastTwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum-two-sum-fast-two-sum.md)
 - [Error-free transformation of a product via fused multiply-add](../floating-point-rounding/error-free-transformation-of-a-product-via-fused-multiply-ad.md)
 
 ## Sources
