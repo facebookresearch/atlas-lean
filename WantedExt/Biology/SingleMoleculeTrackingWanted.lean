@@ -54,7 +54,10 @@ molecule passes from status `a` to status `b` when reaction `r` fires and consum
 consumed molecule being chosen uniformly among the molecules of its species.
 
 The cemetery is absorbing: a molecule that has left the system keeps that status whatever fires,
-which is the source's condition that its transfer probabilities vanish. -/
+which is the source's condition that its transfer probabilities vanish. The source also asks a
+transfer probability to vanish unless the status it leaves is consumed by the reaction and the
+status it reaches is produced by it or is the cemetery; that is not asked here, since the
+statement below holds without it, so this data is the more general one. -/
 structure TrackingData (G : ReactionNetwork S ρ) (T : Type*) [Fintype T] [DecidableEq T] where
   /-- The species a status belongs to. -/
   species : T → S
@@ -142,16 +145,6 @@ def IsLimitLaw [Fintype ρ] {G : ReactionNetwork S ρ} (D : TrackingData G T)
 absolute differences. -/
 noncomputable def tvDist (p q : T → ℝ) : ℝ := (∑ a, |p a - q a|) / 2
 
-/-- **The source's balance condition on the transfer probabilities**, under which the aggregate
-count process can be reconstructed from independent tagged molecules: for every reaction and
-every status `b` other than the cemetery, the expected number of molecules that end the reaction
-in status `b`, counted over the statuses the reaction consumes, is the number of molecules of
-`b`'s species the reaction produces. -/
-def IsBalanced {G : ReactionNetwork S ρ} (D : TrackingData G T) : Prop :=
-  ∀ r : ρ, ∀ b : T, b ≠ D.cemetery →
-    ∑ a ∈ Finset.univ.filter (fun a : T => a ≠ D.cemetery),
-      (G.src r (D.species a) : ℝ) * D.transfer r a b = (G.prod r (D.species b) : ℝ)
-
 /-- **Single-molecule dynamics in the classical scaling limit.** Fix a reaction network `G` on
 finitely many species with finitely many reactions, tracking data `D` with finitely many
 statuses, nonnegative limit propensities `β` that are Lipschitz on compact sets, and a horizon
@@ -160,9 +153,11 @@ with every coordinate bounded below by a positive constant there, and let `q` be
 limit chain started at `q₀`. For each volume `V` let `C V` be a stochastic reaction network on
 `G` whose propensities satisfy the classical scaling, `(C V).propensity r ⌊V • w⌋ / V → β r w`
 uniformly on bounded sets of nonnegative densities, and let `μ V` be the law of the tracking
-system over `C V` on `[0, T₀]`, started from the tagged molecule's law `q₀` and counts
-`x₀ V` with `x₀ V / V → z 0`. Then the law of the tagged molecule's status converges to the
-limit chain's, uniformly on `[0, T₀]`:
+system over `C V` on `[0, T₀]`, started from an initial law `μ₀ V` on pairs whose status
+marginal is `q₀` and whose counts concentrate at `V • z 0`, in the sense that for every `ε > 0`
+the mass of the pairs whose scaled counts differ from `z 0` by more than `ε` in some coordinate
+tends to zero. Then the law of the tagged molecule's status converges to the limit chain's,
+uniformly on `[0, T₀]`:
 
 `lim_{V → ∞} sup_{t ∈ [0, T₀]} tvDist (statusLaw (μ V) t) (q t) = 0`.
 
@@ -184,7 +179,7 @@ theorem_wanted single_molecule_classical_scaling_limit
     [Fintype S] [Fintype ρ] (G : ReactionNetwork S ρ) (D : TrackingData G T)
     (β : ρ → (S → ℝ) → ℝ) (z : ℝ → S → ℝ) (q₀ : T → ℝ) (q : ℝ → T → ℝ)
     (C : ℕ → StochasticCRN S ρ) (hC : ∀ V, (C V).network = G)
-    (μ : ℕ → ℝ → T → (S → ℕ) → ℝ) (x₀ : ℕ → S → ℕ)
+    (μ : ℕ → ℝ → T → (S → ℕ) → ℝ) (μ₀ : ℕ → T → (S → ℕ) → ℝ)
     (T₀ : ℝ) (hT₀ : 0 < T₀) (hβ : ∀ r w, 0 ≤ β r w)
     (hβlip : ∀ r, ∀ K : Set (S → ℝ), IsCompact K → ∃ L : ℝ, ∀ u ∈ K, ∀ v ∈ K,
       |β r u - β r v| ≤ L * ∑ i, |u i - v i|)
@@ -195,9 +190,13 @@ theorem_wanted single_molecule_classical_scaling_limit
     (hscaling : ∀ r : ρ, ∀ C' > 0, Tendsto
       (fun V : ℕ => ⨆ w ∈ {w : S → ℝ | (∀ i, 0 ≤ w i) ∧ ∀ i, w i ≤ C'},
         |(C V).propensity r (fun i => ⌊(V : ℝ) * w i⌋₊) / V - β r w|) atTop (𝓝 0))
-    (hμ : ∀ V : ℕ, IsTrackingLaw (C V) ((hC V).symm ▸ D) T₀
-      (fun a x => if x = x₀ V then q₀ a else 0) (μ V))
-    (hx₀ : ∀ i : S, Tendsto (fun V : ℕ => (x₀ V i : ℝ) / V) atTop (𝓝 (z 0 i))) :
+    (hμ₀ : ∀ V : ℕ, (∀ a x, 0 ≤ μ₀ V a x) ∧
+      HasSum (fun p : T × (S → ℕ) => μ₀ V p.1 p.2) 1 ∧
+      ∀ a, ∑' x : S → ℕ, μ₀ V a x = q₀ a)
+    (hconc : ∀ ε > 0, Tendsto
+      (fun V : ℕ => ∑' p : T × (S → ℕ),
+        if ∃ i : S, ε < |(p.2 i : ℝ) / V - z 0 i| then μ₀ V p.1 p.2 else 0) atTop (𝓝 0))
+    (hμ : ∀ V : ℕ, IsTrackingLaw (C V) ((hC V).symm ▸ D) T₀ (μ₀ V) (μ V)) :
     Tendsto (fun V : ℕ => ⨆ t ∈ Set.Icc (0 : ℝ) T₀, tvDist (statusLaw (μ V) t) (q t))
       atTop (𝓝 0)
 
