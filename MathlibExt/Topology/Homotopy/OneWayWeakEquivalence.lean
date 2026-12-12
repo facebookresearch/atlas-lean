@@ -11,6 +11,7 @@ public import MathlibExt.AlgebraicGeometry.SimplicialDerivedModels
 public import MathlibExt.AlgebraicTopology.SingularHomology.PathComponents
 public import Mathlib.Topology.Instances.RatLemmas
 public import Mathlib.Topology.Category.TopCat.Adjunctions
+import Mathlib.Topology.ContinuousMap.Sigma
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Tactic
 
@@ -33,22 +34,19 @@ variable (X : TopCat.{u})
 
 /- The map from the topological sum is given by the original component inclusions. -/
 def project : TopCat.of (Σ c, X.pathComponentSubspace c) ⟶ X :=
-  TopCat.ofHom ⟨fun z ↦ X.pathComponentι z.1 z.2, continuous_sigma fun _ ↦ continuous_subtype_val⟩
+  TopCat.ofHom (ContinuousMap.sigma fun c ↦ (X.pathComponentι c).hom)
 
 private def points : (Σ c, X.pathComponentSubspace c) ≃ X :=
   Equiv.sigmaFiberEquiv (ZerothHomotopy.mk (X := X))
 
 theorem bijective : Bijective (project X) := (points X).bijective
 
-private def label : C((Σ c, X.pathComponentSubspace c), TopCat.discrete.obj (ZerothHomotopy X)) :=
-  ⟨Sigma.fst, continuous_sigma fun _ ↦ continuous_const⟩
-
 private theorem joined_iff (a b : Σ c, X.pathComponentSubspace c) : Joined a b ↔ a.1 = b.1 := by
   constructor
   · rintro ⟨p⟩
-    have h := ((label X).continuous.comp p.continuous).isConst_of_preconnectedSpace (0 : I) 1
-    change (label X) a = (label X) b
-    simpa only [comp_apply, p.source, p.target] using h
+    obtain ⟨i, q, eq⟩ := p.toContinuousMap.exists_lift_sigma
+    have eqt (t : I) : (p t).1 = i := congrArg Sigma.fst (DFunLike.congr_fun eq t)
+    simpa only [p.source, p.target] using (eqt 0).trans (eqt 1).symm
   · obtain ⟨i, a⟩ := a; obtain ⟨j, b⟩ := b; rintro rfl
     exact (Joined.map (PathConnectedSpace.joined a b) continuous_sigmaMk)
 
@@ -197,10 +195,9 @@ theorem unique_lift (ho : ∀ d : D, IsOpen (pathComponent d)) (f : C(D, X)) :
   exact ⟨g, hg, fun k hk ↦ ContinuousMap.ext fun d ↦ (bijective X).injective
     ((hk d).trans (hg d).symm)⟩
 
-private lemma joined_discrete {T : Type*} (a b : TopCat.discrete.obj T) (h : Joined a b) :
-    a = b := by
-  obtain ⟨p⟩ := h; simpa only [p.source, p.target] using
-    p.continuous.isConst_of_preconnectedSpace (0 : I) 1
+private lemma eq_of_joined {T : Type*} [TopologicalSpace T] [TotallyDisconnectedSpace T]
+    {a b : T} (h : Joined a b) : a = b := by
+  exact (show b = a by simpa using pathComponent_subset_component a h).symm
 
 /-- **The identity from the discrete topology is weak precisely for singleton path components.**
 On any space $X$ the identity from the discrete copy to $X$ is a weak homotopy
@@ -214,14 +211,14 @@ edition, §4.1, Exercise 18, p. 359. -/
 theorem discrete_weak_iff : IsWeakHomotopyEquivalence (TopCat.adj₁.counit.app X) ↔
     ∀ x y : X, Joined x y → x = y := by
   constructor
-  · intro h x y hxy; exact joined_discrete (T := (X : Type u)) x y (h.2.1 x y hxy)
+  · intro h x y hxy; exact eq_of_joined (T := TopCat.discrete.obj (X : Type u)) (h.2.1 x y hxy)
   · intro h; apply weak_of_lifts _ (bijective_id : Bijective (id : X → X))
     intro K _ _ a
     let k := Classical.choice (inferInstance : Nonempty K)
     exact ⟨ContinuousMap.const _ (a k : TopCat.discrete.obj (X : Type u)),
       fun t ↦ h _ _ ((PathConnectedSpace.joined k t).map a.continuous)⟩
 
-/-- **A weak equivalence back to the discrete copy forces discreteness.**
+/-- **Weak equivalences to the discrete copy for spaces with singleton path components.**
 Suppose all path components of $X$ are singletons. A weak equivalence from $X$ to
 the discrete space on its underlying set exists if and only if $X$ itself is discrete.
 Necessity uses only that the map reflects joinedness, so an arbitrary reindexing of
@@ -234,11 +231,9 @@ theorem discrete_reverse_iff (hp : ∀ x y : X, Joined x y → x = y) :
     (∃ g : X ⟶ TopCat.discrete.obj (X : Type u), IsWeakHomotopyEquivalence g) ↔
       DiscreteTopology X := by
   constructor
-  · rintro ⟨g, hg⟩; apply discreteTopology_iff_isOpen_singleton.mpr; intro x
-    have hinj : Injective g := fun a b e ↦ hp _ _ (hg.2.1 a b (e ▸ Joined.refl _))
-    have e : g ⁻¹' {g x} = {x} := Set.ext fun _ ↦ hinj.eq_iff
-    rw [← e]
-    exact (isOpen_discrete _).preimage g.hom.continuous
+  · rintro ⟨g, hg⟩
+    exact DiscreteTopology.of_continuous_injective g.hom.continuous fun a b e ↦
+      hp a b (hg.2.1 a b (e ▸ Joined.refl _))
   · intro h
     let g : X ⟶ TopCat.discrete.obj (X : Type u) :=
       TopCat.ofHom (X := X) (Y := TopCat.discrete.obj (X : Type u))
@@ -257,9 +252,7 @@ edition, §4.1, Exercise 18, p. 359. The rational example and the criteria above
 derived here, not an answer stated in the book. -/
 theorem rationals : IsWeakHomotopyEquivalence (TopCat.adj₁.counit.app (TopCat.of ℚ)) ∧
     ¬ ∃ g : TopCat.of ℚ ⟶ TopCat.discrete.obj ℚ, IsWeakHomotopyEquivalence g := by
-  have hp (x y : ℚ) (h : Joined x y) : x = y := by
-    obtain ⟨p⟩ := h; exact (isPreconnected_range p.continuous).subsingleton
-      ⟨0, p.source⟩ ⟨1, p.target⟩
+  have hp (x y : ℚ) (h : Joined x y) : x = y := eq_of_joined h
   refine ⟨(discrete_weak_iff _).mpr hp, fun e ↦ ?_⟩
   have hd := (discrete_reverse_iff (TopCat.of ℚ) hp).mp e
   exact not_isOpen_singleton (0 : ℚ) (discreteTopology_iff_isOpen_singleton.mp hd 0)
