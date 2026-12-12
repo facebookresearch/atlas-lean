@@ -18,17 +18,17 @@ This file derives the `Prop`-valued statements of Section 5 of D. Y. Kang, T. Ke
 A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198
 (2023), 537–618 (arXiv:2101.04698), from the results proved in `LinearHypergraph.LargeEdges`.
 
-`Obs52Statement`, `Prop53Statement` and `Prop54Statement` quantify over every finite vertex
-type, including the empty one, where no map `Finset V → Fin 0` exists; they are false there
-(`not_obs52Statement`, `not_prop53Statement`, `not_prop54Statement`). The versions with at
-least one vertex are proved (`obs_5_2_of_pos`, `prop_5_3_of_pos`, `prop_5_4_of_pos`).
+`Obs52Statement`, `Prop53Statement` and `Prop54Statement` assume at least one vertex; they
+follow from `obs_5_2_of_pos`, `prop_5_3_of_pos` and `prop_5_4_of_pos`, which do not need
+linearity.
 
 ## Main results
 
 * `lemma_5_1 : Lemma51Statement`.
 * `prop_5_5 : Prop55Statement`, through
   `card_commonNeighbors_add_two_le_of_le_card`, Proposition 5.5 for a general $\delta$.
-* `obs_5_2_of_pos`, `prop_5_3_of_pos`, `prop_5_4_of_pos`.
+* `obs_5_2 : Obs52Statement`, `prop_5_3 : Prop53Statement`,
+  `prop_5_4 : Prop54Statement`.
 -/
 
 @[expose] public section
@@ -175,34 +175,17 @@ theorem prop_5_4_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Fins
   exact ⟨x, y, fun i => (mem_inter.1 (hx i)).1, fun i => (mem_inter.1 (hy i)).1, hxi, hyi, hxy,
     hP⟩
 
-/-- `Obs52Statement` is false: it fails for the empty vertex type, where no map
-`Finset V → Fin 0` exists. -/
-theorem not_obs52Statement : ¬ Obs52Statement := by
-  intro h
-  obtain ⟨c, -⟩ := h Empty ∅ (by simp [IsLinear]) ∅ (by simp) (by simp) (by simp)
-  have := (c ∅).isLt
-  simp at this
+/-- **Observation 5.2** (Kang–Kelly–Kühn–Methuku–Osthus): `Obs52Statement` holds. -/
+theorem obs_5_2 : Obs52Statement :=
+  fun V _ _ H _ hV P hP hPc ht => obs_5_2_of_pos V H hV P hP hPc ht
 
-/-- `Prop53Statement` is false: it fails for the empty vertex type, where no map
-`Finset V → Fin 0` exists. -/
-theorem not_prop53Statement : ¬ Prop53Statement := by
-  intro h
-  have : IsEmpty (Fin ((∅ : Finset (Finset Empty)).card - Fintype.card Empty)) :=
-    ⟨fun i => by have := i.isLt; simp at this⟩
-  obtain ⟨c, -⟩ := h Empty ∅ (by simp [IsLinear]) isEmptyElim isEmptyElim
-    (fun x => by rcases x with i | i <;> exact isEmptyElim i)
-    (fun x => by rcases x with i | i <;> exact isEmptyElim i)
-    (fun x => by rcases x with i | i <;> exact isEmptyElim i) isEmptyElim
-  have := (c ∅).isLt
-  simp at this
+/-- **Proposition 5.3** (Kang–Kelly–Kühn–Methuku–Osthus): `Prop53Statement` holds. -/
+theorem prop_5_3 : Prop53Statement :=
+  fun V _ _ H _ hV a b hinj hmem hint huse => prop_5_3_of_pos V H hV a b hinj hmem hint huse
 
-/-- `Prop54Statement` is false: it fails for the empty vertex type, where no map
-`Finset V → Fin 0` exists. -/
-theorem not_prop54Statement : ¬ Prop54Statement := by
-  intro h
-  obtain ⟨c, -⟩ := h Empty ∅ (by simp [IsLinear]) ∅ ∅ (by simp) (by simp) (by simp) (by simp)
-  have := (c ∅).isLt
-  simp at this
+/-- **Proposition 5.4** (Kang–Kelly–Kühn–Methuku–Osthus): `Prop54Statement` holds. -/
+theorem prop_5_4 : Prop54Statement :=
+  fun V _ _ H _ hV A B hAB hdisj hsize huse => prop_5_4_of_pos V H hV A B hAB hdisj hsize huse
 
 private lemma arith_five_five_one (G S n K δ : ℝ) (hK : 11 ≤ K) (hδ : δ ≤ 1 / 4)
     (hG : 2 * K - 1 ≤ G) (h : G * ((1 - δ) * (K - 1) - 1) ≤ S) (hS : S + 1 ≤ n)

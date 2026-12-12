@@ -22,14 +22,13 @@ Ann. of Math. 198 (2023), 537–618 (arXiv:2101.04698), where graphs are sets of
 vertex sets, from the results proved for relations and `SimpleGraph`s in
 `SimpleGraph.HallTutteMatchings` and `SimpleGraph.ForbiddenListEdgeColoring`.
 
-`Lemma92Statement` allows an empty colour type, and with no vertices and no colours no map
-`Finset V → κ` exists, so it is false (`not_lemma92Statement`); the version with a nonempty
-colour type is proved (`lemma_9_2_of_nonempty`).
+`Lemma92Statement` assumes a nonempty colour type, since the colouring is a total map
+`Finset V → κ`.
 
 ## Main results
 
 * `obs_7_8 : Obs78Statement`, `obs_7_9 : Obs79Statement`, `obs_9_1 : Obs91Statement`.
-* `lemma_9_2_of_nonempty`.
+* `lemma_9_2 : Lemma92Statement`, from `lemma_9_2_of_nonempty`.
 -/
 
 @[expose] public section
@@ -277,13 +276,9 @@ theorem lemma_9_2_of_nonempty (δ : ℝ) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (V :
     rw [this, card_empty, Nat.cast_zero]
     exact mul_nonneg hδ.1.le (Nat.cast_nonneg _)
 
-/-- `Lemma92Statement` is false: with no vertices and an empty colour type, no map
-`Finset V → κ` exists. -/
-theorem not_lemma92Statement : ¬ Lemma92Statement := by
-  intro h
-  obtain ⟨φ, -⟩ := h (1 / 2) ⟨by norm_num, by norm_num⟩ Empty ∅ (by simp) Empty ∅ (by simp)
-    (fun _ => ∅) (fun w => w.elim) (fun w => w.elim) ⟨∅, by simp, by simp⟩ (fun w => w.elim)
-    (by simp)
-  exact (φ ∅).elim
+/-- **Lemma 9.2** (Kang–Kelly–Kühn–Methuku–Osthus): `Lemma92Statement` holds. -/
+theorem lemma_9_2 : Lemma92Statement :=
+  fun δ hδ V _ _ G hG κ _ _ C hC Cw hCw h1 hU h3 h4 =>
+    lemma_9_2_of_nonempty δ hδ V G hG κ C hC Cw hCw h1 hU h3 h4
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
