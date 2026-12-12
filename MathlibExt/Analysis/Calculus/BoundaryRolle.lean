@@ -27,12 +27,6 @@ namespace BoundaryRolle
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E} {f g : E → ℝ}
 
-omit [NormedSpace ℝ E] in
-private theorem interior_max (hK : IsCompact K) (hc : ContinuousOn f K) {a : E} (ha : a ∈ K)
-    (hb : ∀ y ∈ frontier K, f y < f a) : ∃ p ∈ interior K, IsMaxOn f K p := by
-  obtain ⟨p, hp, hm⟩ := hK.exists_isMaxOn ⟨a, ha⟩ hc
-  exact ⟨p, (mem_interior_iff_notMem_frontier hp).mpr (fun hh => (hb p hh).not_ge (hm ha)), hm⟩
-
 /-- **Interior contact with an affine majorant of prescribed slope.**
 Let $K$ be a compact subset of a real normed space and let $f$ be continuous on $K$ and
 Fréchet differentiable in its interior. Let $L$ be a continuous linear functional. If some
@@ -46,8 +40,8 @@ theorem exists_affine_contact (hK : IsCompact K) (hc : ContinuousOn f K)
     (hd : DifferentiableOn ℝ f (interior K)) (L : E →L[ℝ] ℝ) {a : E} (ha : a ∈ K)
     (hb : ∀ y ∈ frontier K, f y - L y < f a - L a) :
     ∃ p ∈ interior K, HasFDerivAt f L p ∧ ∀ x ∈ K, f x ≤ f p + L (x - p) := by
-  obtain ⟨p, hp, hm⟩ := interior_max (f := fun x => f x - L x) hK
-    (hc.sub L.continuous.continuousOn) ha hb
+  obtain ⟨p, hp, hm⟩ := hK.exists_isMaxOn_mem_subset (s := interior K)
+    (hc.sub L.continuous.continuousOn) ha (fun y hy ↦ hb y ⟨subset_closure hy.1, hy.2⟩)
   have hD := ((hd p hp).differentiableAt (isOpen_interior.mem_nhds hp)).hasFDerivAt
   have he := (hm.isLocalMax (mem_interior_iff_mem_nhds.mp hp)).hasFDerivAt_eq_zero
     (hD.sub L.hasFDerivAt)
@@ -73,12 +67,14 @@ theorem exists_matching_derivatives (hK : IsCompact K) (hI : (interior K).Nonemp
       (du : DifferentiableOn ℝ u (interior K)) (dv : DifferentiableOn ℝ v (interior K))
       (he : EqOn u v (frontier K)) {a : E} (ha : a ∈ K) (hlt : v a < u a) :
       ∃ p ∈ interior K, fderiv ℝ u p = fderiv ℝ v p := by
-    obtain ⟨p, hp, hm⟩ := interior_max hK (hu.sub hv) ha (fun y hy => by
-      change u y - v y < u a - v a; rw [he hy, sub_self]; exact sub_pos.mpr hlt)
-    have h₁ := ((du p hp).differentiableAt (isOpen_interior.mem_nhds hp)).hasFDerivAt
-    have h₂ := ((dv p hp).differentiableAt (isOpen_interior.mem_nhds hp)).hasFDerivAt
-    exact ⟨p, hp, sub_eq_zero.mp ((hm.isLocalMax (mem_interior_iff_mem_nhds.mp hp)
-      ).hasFDerivAt_eq_zero (h₁.sub h₂))⟩
+    have hbound : ∀ y ∈ frontier K,
+        (u - v) y - (0 : E →L[ℝ] ℝ) y < (u - v) a - (0 : E →L[ℝ] ℝ) a := by
+      intro y hy; simpa [he hy] using sub_pos.mpr hlt
+    obtain ⟨p, hp, hD, _⟩ := exists_affine_contact (f := u - v) hK (hu.sub hv) (du.sub dv)
+      0 ha hbound
+    have hU := ((du p hp).differentiableAt (isOpen_interior.mem_nhds hp)).hasFDerivAt
+    have hV := ((dv p hp).differentiableAt (isOpen_interior.mem_nhds hp)).hasFDerivAt
+    exact ⟨p, hp, sub_eq_zero.mp ((hU.sub hV).unique hD)⟩
   by_cases he : EqOn f g K
   · obtain ⟨p, hp⟩ := hI
     have h : f =ᶠ[𝓝 p] g := by
