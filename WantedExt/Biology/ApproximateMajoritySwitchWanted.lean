@@ -37,11 +37,14 @@ def amNetwork : ReactionNetwork Species Reaction where
   prod r := ![![1, 0, 1], ![0, 1, 1], ![2, 0, 0], ![0, 2, 0]] r
 
 /-- `c` solves the mass-action kinetics of the approximate majority network with rate constant
-`k` on all of `ℝ`: each species' count is differentiable in time with derivative the
-corresponding component of the mass-action vector field, which for `c t = (x, y, b)` is
-`(k * x * (b - y), k * y * (b - x), k * (2 * x * y - x * b - y * b))`. -/
+`k` from time zero on: at every `t ≥ 0` each species' count is differentiable in time with
+derivative the corresponding component of the mass-action vector field, which for
+`c t = (x, y, b)` is `(k * x * (b - y), k * y * (b - x), k * (2 * x * y - x * b - y * b))`.
+Only nonnegative times are asked for: the simplex is forward invariant but not backward
+invariant, since `b' = 2 k x y > 0` where `b = 0` and `x, y > 0`, so a state of the simplex need
+have no solution on the whole line, and asking for one would empty the statements below. -/
 def IsAMSolution (k : ℝ) (c : ℝ → Species → ℝ) : Prop :=
-  ∀ t : ℝ, ∀ s : Species,
+  ∀ t : ℝ, 0 ≤ t → ∀ s : Species,
     HasDerivAt (fun u => c u s) (amNetwork.massActionField (fun _ => k) (c t) s) t
 
 /-- The nonnegative states of total count `N`: the simplex `x + y + b = N` with `x, y, b ≥ 0`. -/
@@ -66,8 +69,8 @@ kinetics of `amNetwork` at rate `k` that starts in the simplex of total count `N
 * the total count `x + y + b` stays equal to `N`, and the state stays nonnegative;
 * the pure states `(N, 0, 0)` and `(0, N, 0)` and the interior state `(N/3, N/3, N/3)` are
   equilibria of the mass-action field;
-* the margin satisfies `(x - y)' = k * b * (x - y)` at every time, so an initial imbalance is
-  amplified and never changes sign;
+* the margin satisfies `(x - y)' = k * b * (x - y)` at every nonnegative time, so an initial
+  imbalance is amplified and never changes sign;
 * the system switches to the initial majority: if `x 0 > y 0` then `x t → N`, `y t → 0` and
   `b t → 0` as `t → ∞`, and symmetrically if `y 0 > x 0`.
 
@@ -90,7 +93,7 @@ theorem_wanted am_deterministic_switch (k N : ℝ) (hk : 0 < k) (hN : 0 < N) :
       amNetwork.massActionField (fun _ => k) (state N 0 0) = 0 ∧
       amNetwork.massActionField (fun _ => k) (state 0 N 0) = 0 ∧
       amNetwork.massActionField (fun _ => k) (state (N / 3) (N / 3) (N / 3)) = 0 ∧
-      (∀ c : ℝ → Species → ℝ, IsAMSolution k c → ∀ t : ℝ,
+      (∀ c : ℝ → Species → ℝ, IsAMSolution k c → ∀ t : ℝ, 0 ≤ t →
         HasDerivAt (fun u => c u 0 - c u 1) (k * c t 2 * (c t 0 - c t 1)) t) ∧
       (∀ c : ℝ → Species → ℝ, IsAMSolution k c → c 0 ∈ simplex N → c 0 1 < c 0 0 →
         Tendsto (fun t => c t 0) atTop (𝓝 N) ∧ Tendsto (fun t => c t 1) atTop (𝓝 0) ∧
@@ -100,7 +103,6 @@ theorem_wanted am_deterministic_switch (k N : ℝ) (hk : 0 < k) (hN : 0 < N) :
           Tendsto (fun t => c t 2) atTop (𝓝 0)) ∧
       IsStableIn k N (state N 0 0) ∧ IsStableIn k N (state 0 N 0) ∧
       ¬ IsStableIn k N (state (N / 3) (N / 3) (N / 3))
-
 
 /-! ### The field is the page's differential equation
 
