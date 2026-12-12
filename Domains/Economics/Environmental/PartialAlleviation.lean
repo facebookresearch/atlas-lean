@@ -45,7 +45,9 @@ formalized here; Part 1 takes those as hypotheses and inputs.
 
 * I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of Scylla and
   Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (Optimal Partial
-  Alleviation).
+  Alleviation); read in the authors' final accepted manuscript (LSE Research Online), PDF
+  pp. 25–26 (printed pp. 23–24). The source's alternative Inada-type costs with infinite endpoint
+  slopes are not covered: the derivatives here are finite and one-sided at the endpoints.
 -/
 
 open Real Set Filter
@@ -58,8 +60,8 @@ variable {N : ℕ}
 /-- The log objective `F(p) = log(1 + ∑ⱼ pⱼ Bⱼ) − ∑ⱼ kⱼ(pⱼ)`.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the
 logarithmic form of the partial-alleviation problem). -/
 noncomputable def objective (B : Fin N → ℝ) (k : Fin N → ℝ → ℝ) (p : Fin N → ℝ) : ℝ :=
   log (1 + ∑ i, p i * B i) - ∑ i, k i (p i)
@@ -171,8 +173,8 @@ Derived here: the objective lies below its first-order expansion at `p*`, whose 
 nonpositive on the box.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the
 Kuhn–Tucker conditions for the partial-alleviation problem). -/
 theorem le_objective_of_coordCond {B : Fin N → ℝ} {k k' : Fin N → ℝ → ℝ} (hB : ∀ i, 0 ≤ B i)
     (hk : ∀ i, ConvexOn ℝ (Icc 0 1) (k i))
@@ -261,8 +263,8 @@ convexity is needed.
 Derived here, from the one-sided difference quotients in each coordinate.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the
 Kuhn–Tucker conditions for the partial-alleviation problem). -/
 theorem coordCond_of_isMax {B : Fin N → ℝ} {k k' : Fin N → ℝ → ℝ} (hB : ∀ i, 0 ≤ B i)
     (hd : ∀ i, ∀ s ∈ Icc (0 : ℝ) 1, HasDerivWithinAt (k i) (k' i s) (Icc 0 1) s)
@@ -310,8 +312,8 @@ Derived here, from `coordCond_of_isMax`, `le_objective_of_coordCond` and
 `kuhnTucker_iff_coordCond`.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the
 Kuhn–Tucker conditions for the partial-alleviation problem). -/
 theorem isMax_iff_kuhnTucker {B : Fin N → ℝ} {k k' : Fin N → ℝ → ℝ} (hB : ∀ i, 0 ≤ B i)
     (hk : ∀ i, ConvexOn ℝ (Icc 0 1) (k i))
@@ -334,8 +336,8 @@ is concave on the box.
 Derived here: `log` is concave and `p ↦ 1 + ∑ⱼ pⱼ Bⱼ` is affine and positive on the box.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the convexity assumption). -/
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the convexity assumption). -/
 theorem concaveOn_objective {B : Fin N → ℝ} {k : Fin N → ℝ → ℝ} (hB : ∀ i, 0 ≤ B i)
     (hk : ∀ i, ConvexOn ℝ (Icc 0 1) (k i)) :
     ConcaveOn ℝ {p : Fin N → ℝ | Box p} (objective B k) := by
@@ -365,16 +367,16 @@ section Welfare
 /-- The cost factor `Kⱼ(p) = (1 − τⱼ(p))^(1−η) − 1` of alleviating catastrophe `j` by `p`.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the cost functions `τⱼ` and `Kⱼ`). -/
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the cost functions `τⱼ` and `Kⱼ`). -/
 noncomputable def costFactor (η : ℝ) (τ : Fin N → ℝ → ℝ) (j : Fin N) (s : ℝ) : ℝ :=
   (1 - τ j s) ^ (1 - η) - 1
 
 /-- The log cost `kⱼ(p) = log(1 + Kⱼ(p))`.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the log cost `kⱼ`). -/
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the log cost `kⱼ`). -/
 noncomputable def logCost (η : ℝ) (τ : Fin N → ℝ → ℝ) (j : Fin N) (s : ℝ) : ℝ :=
   log (1 + costFactor η τ j s)
 
@@ -384,8 +386,8 @@ welfare formula gives: `∏ⱼ (1 − τⱼ(pⱼ))^(1−η) / ((1 − η)(D + �
 from the multiple-catastrophe model and is taken as given here.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the partial-alleviation welfare). -/
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the partial-alleviation welfare). -/
 noncomputable def welfareAfter (η D : ℝ) (A : Fin N → ℝ) (τ : Fin N → ℝ → ℝ)
     (p : Fin N → ℝ) : ℝ :=
   (∏ j, (1 - τ j (p j)) ^ (1 - η)) / ((1 - η) * (D + ∑ j, p j * A j))
@@ -396,8 +398,8 @@ satisfies `(1 − wⱼ)^(1−η) = (D + Aⱼ) / D`, then `Bⱼ = (1 − wⱼ)^(1
 Derived here.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the benefit `Bⱼ`). -/
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the benefit `Bⱼ`). -/
 theorem benefit_eq {η D A w : ℝ} (hD : 0 < D) (hw : (1 - w) ^ (1 - η) = (D + A) / D) :
     (1 - w) ^ (1 - η) - 1 = A / D := by
   rw [hw]; field_simp; ring
@@ -409,8 +411,8 @@ theorem benefit_eq {η D A w : ℝ} (hD : 0 < D) (hw : (1 - w) ^ (1 - η) = (D +
 Derived here.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the welfare in terms of `Bⱼ` and `Kⱼ`). -/
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the welfare in terms of `Bⱼ` and `Kⱼ`). -/
 theorem welfareAfter_eq {η D : ℝ} {A w : Fin N → ℝ} (τ : Fin N → ℝ → ℝ) (hD : 0 < D)
     (hw : ∀ j, (1 - w j) ^ (1 - η) = (D + A j) / D) (p : Fin N → ℝ) :
     welfareAfter η D A τ p = (∏ j, (1 + costFactor η τ j (p j))) /
@@ -433,8 +435,8 @@ the box the welfare after alleviation at `p` is at most that at `q` exactly when
 Derived here: welfare is `−e^{−F}/((η − 1) D)`.
 
 Source: I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of
-Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2
-(the logarithmic form of the problem). -/
+Scylla and Charybdis", American Economic Review 105 (2015), 2947–2985, Section IV.A.2 (accepted
+manuscript, PDF pp. 25–26) (the logarithmic form of the problem). -/
 theorem welfareAfter_le_iff {η D : ℝ} {A w : Fin N → ℝ} {τ : Fin N → ℝ → ℝ} (hη : 1 < η)
     (hD : 0 < D) (hA : ∀ j, 0 ≤ A j) (hw : ∀ j, (1 - w j) ^ (1 - η) = (D + A j) / D)
     (hτ : ∀ j, ∀ s ∈ Icc (0 : ℝ) 1, τ j s ∈ Ico (0 : ℝ) 1) {p q : Fin N → ℝ} (hp : Box p)
