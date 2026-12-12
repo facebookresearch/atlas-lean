@@ -21,8 +21,8 @@ import Mathlib.Tactic.NormNum
   allocation `Z` has `(√2 - 1/2) · NW(Z) ≤ NW(B)` for some allocation `B` of all the goods.
 * `single`: one agent who values each of two goods at `1`. Giving it both goods is a maximum Nash
   welfare allocation, and every partial allocation with the theorem's bound keeps both goods: with
-  one agent the factor `2 ^ (1 - 1 / n)` is `1`. The agent has positive value, so the theorem's
-  half bound applies too, and the agent keeps at least one good by it alone.
+  one agent the factor `2 ^ (1 - 1 / n)` is `1`. The agent has positive value, and the theorem's
+  half bound applies too: the agent keeps at least one good by it alone.
 -/
 
 namespace MathlibExtTest.GameTheory.FairDivision.EFXDonatingNashWelfare
