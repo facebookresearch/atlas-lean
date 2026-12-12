@@ -17,7 +17,6 @@ The parameters are crossed: the factor containing $s$ has exponent $n+a$, and th
 
 ## Depends on
 
-- [Unsigned Charlier polynomials of order 0](unsigned-charlier-order0.md), the specialization $C_n(a,1)$ of the normalization above.
 - [Exponential generating function of a marked class](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/marked-generating-functions/exponential-marked-series.md), for the $x^n/n!$ convention with polynomial weights.
 - [Exponential of a power series with zero constant coefficient](../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero.md), here applied to $rsx$.
 - [Multiplicativity of formal binomial powers](../../../RingTheory/formal-power-series/binomial-series-subst-mul.md), for the binomial-series convention at constant term one.
@@ -31,6 +30,10 @@ The parameters are crossed: the factor containing $s$ has exponent $n+a$, and th
 ## Expansion
 
 Specialize the multilinear identity to $k=2$ and $x_{12}=x$, retaining the polynomial normalization and reading the equality coefficient by coefficient.
+
+## Related results
+
+- [Unsigned Charlier polynomials of order 0](unsigned-charlier-order0.md), the specialization $C_n(a,1)$ of the normalization above.
 
 ## Sources
 
