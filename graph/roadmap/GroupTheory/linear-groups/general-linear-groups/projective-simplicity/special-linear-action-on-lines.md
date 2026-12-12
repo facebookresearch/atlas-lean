@@ -1,6 +1,6 @@
 # The special linear action on projective points in degree at least three
 
-Let $F$ be a field and $n\ge 3$. The action of $\mathrm{SL}_n(F)$ on the one-dimensional subspaces of $F^n$ is doubly transitive: it is transitive on ordered pairs of distinct such subspaces. Its kernel is the center of $\mathrm{SL}_n(F)$. The stabilizer of the line spanned by the first standard basis vector contains the abelian normal subgroup
+Let $F$ be a field and $n\ge 3$, and let $\mathrm{SL}_n(F)$ act on the one-dimensional subspaces of $F^n$ (column vectors) by $A\cdot Fv=F(Av)$. This action is doubly transitive: it is transitive on ordered pairs of distinct such subspaces. Its kernel is the center of $\mathrm{SL}_n(F)$. The stabilizer of the line spanned by the first standard basis vector contains the abelian normal subgroup
 
 $$
 U=\left\{\begin{pmatrix}1&v\\0&I_{n-1}\end{pmatrix}:v\in F^{1\times(n-1)}\right\},
