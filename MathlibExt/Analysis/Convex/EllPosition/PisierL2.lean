@@ -8,7 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Topology.Constructions.SumProd
 public import MathlibExt.Analysis.Convex.EllPosition.Pisier
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
 
 /-!
 # Pisier's bound on the Gaussian projection in `L²`

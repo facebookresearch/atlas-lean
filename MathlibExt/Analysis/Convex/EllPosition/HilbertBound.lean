@@ -8,7 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 public import MathlibExt.Analysis.Convex.EllPosition.TrigClass
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The Hilbert-space bound on the complex Mehler pairing

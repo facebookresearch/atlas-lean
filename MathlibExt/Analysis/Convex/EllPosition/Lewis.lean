@@ -8,8 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Topology.Algebra.Module.Determinant
 public import MathlibExt.Analysis.Convex.EllPosition.Body
 public import MathlibExt.Analysis.Convex.EllPosition.Gaussian
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Lewis' lemma: the `ℓ`-position
@@ -247,9 +265,10 @@ theorem ellGauss_pos_of_det (hn : 1 ≤ finrank ℝ E) {A : E →L[ℝ] E} (hA :
   · exfalso
     have h1 : ‖A‖ ≤ 0 := by have := hle A; rwa [← h, mul_zero] at this
     have hA0 : A = 0 := norm_le_zero_iff.1 h1
-    have : Nontrivial E := Module.finrank_pos_iff.1 hn
     rw [hA0] at hA
-    simp [ContinuousLinearMap.det] at hA
+    change LinearMap.det (0 : E →ₗ[ℝ] E) = 1 at hA
+    rw [LinearMap.det_zero, zero_pow (by omega)] at hA
+    exact zero_ne_one hA
 
 /-- **Lewis' lemma, existence.** The `ℓ`-norm attains its minimum on the maps of determinant
 one. -/

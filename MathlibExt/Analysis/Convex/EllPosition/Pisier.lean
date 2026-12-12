@@ -8,10 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.Analysis.Convex.Mul
+public import Mathlib.MeasureTheory.Function.L2Space
 public import MathlibExt.Analysis.Convex.EllPosition.Density
 public import MathlibExt.Analysis.Convex.EllPosition.HilbertBound
 public import MathlibExt.Analysis.Convex.EllPosition.Lewis
 public import MathlibExt.Analysis.Convex.EllPosition.ThreeLines
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Pisier's bound on the Gaussian projection
