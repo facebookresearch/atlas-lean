@@ -4,7 +4,7 @@ In a real inner product affine space with its norm distance, let $p_0,\ldots,p_n
 
 ## Idea
 
-The condition on the centre matters when the simplex sits in a larger space. Look for the common centre in the affine span of the vertices and measure the radius from there to any vertex.
+Look for the common centre in the affine span of the vertices and measure the radius from there to any vertex.
 
 ## Statements
 
