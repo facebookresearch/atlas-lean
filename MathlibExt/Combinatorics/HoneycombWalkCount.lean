@@ -23,18 +23,26 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Combinatorics.HoneycombConnectiveConstant` — honeycomb_connective_constant (manifest `manifests/problems/honeycomb_connective_constant.toml`, rev 1, submitter Kim Morrison, status archived) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module
+`LeanEval.Combinatorics.HoneycombConnectiveConstant` — honeycomb_connective_constant (manifest
+`manifests/problems/honeycomb_connective_constant.toml`, rev 1, submitter Kim Morrison, status
+archived) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Combinatorics.HoneycombConnectiveConstantWanted` namespace. Mathematical
-statements are unchanged. Source: H. Duminil-Copin and S. Smirnov, 'The connective constant of the honeycomb lattice equals sqrt(2 + sqrt 2)', Ann. of Math. 175 (2012), 1653-1665, https://doi.org/10.4007/annals.2012.175.3.14.
+and placed the declarations in the `MathlibExt.Combinatorics.HoneycombConnectiveConstantWanted`
+namespace. Mathematical
+statements are unchanged. Source: H. Duminil-Copin and S. Smirnov, 'The connective constant of the
+honeycomb lattice equals sqrt(2 + sqrt 2)', Ann. of Math. 175 (2012), 1653-1665,
+https://doi.org/10.4007/annals.2012.175.3.14.
+Later moved unchanged from
+`WantedExt/Combinatorics/HoneycombConnectiveConstantWanted.lean` into this module, with
+`walkCount_six` as restated there.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib
 public import MathlibExt.Combinatorics.HoneycombLattice
 
@@ -42,6 +50,9 @@ public import MathlibExt.Combinatorics.HoneycombLattice
 
 namespace MathlibExt.Combinatorics.HoneycombConnectiveConstantWanted
 namespace Combinatorics.HoneycombConnectiveConstant
+
+-- The repeated namespace component is part of these existing public names.
+set_option linter.dupNamespace false
 
 /-!
 # The connective constant of the honeycomb lattice
@@ -55,8 +66,6 @@ The lattice is represented in bipartite integer coordinates. A vertex
 finite direction word determines a walk, and injectivity of its sequence
 of visited vertices is exactly the self-avoiding condition.
 -/
-
-open Filter Topology
 
 /-- **Endpoint of a direction word.** For a finite word $d_1 d_2 \cdots d_k$ of direction labels
 in $\{0, 1, 2\}$, its endpoint is the vertex reached from the origin by taking the step in
@@ -110,23 +119,6 @@ self-avoiding walks with $6$ steps on the honeycomb lattice starting at a fixed 
 Six is the first length at which a walk can close a hexagon. -/
 theorem walkCount_six : walkCount 6 = 90 := by
   decide
-
-/- **Duminil-Copin-Smirnov honeycomb connective-constant theorem.** The
-exponential growth rate of the number of self-avoiding walks is
-`sqrt (2 + sqrt 2)`. -/
-/-- **The connective constant of the honeycomb lattice.** Let $c_n$ be the number of $n$-step
-self-avoiding walks on the honeycomb lattice starting at the origin. Then
-$c_n^{1/n} \to \sqrt{2 + \sqrt{2}}$ as $n \to \infty$.
-
-Source: H. Duminil-Copin and S. Smirnov, 'The connective constant of the honeycomb lattice equals
-sqrt(2 + sqrt 2)', Ann. of Math. 175 (2012), 1653-1665,
-https://doi.org/10.4007/annals.2012.175.3.14. Via leanprover/lean-eval@38361be, problem
-`honeycomb_connective_constant`. -/
-public theorem_wanted honeycomb_connective_constant :
-    Tendsto
-      (fun n ↦ (walkCount n : ℝ) ^ (1 / n : ℝ))
-      atTop
-      (nhds (Real.sqrt (2 + Real.sqrt 2)))
 
 end Combinatorics.HoneycombConnectiveConstant
 
