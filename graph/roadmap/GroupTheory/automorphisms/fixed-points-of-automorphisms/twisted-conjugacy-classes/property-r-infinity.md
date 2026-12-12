@@ -6,7 +6,7 @@ Let $G$ be a [group](../../../group-basics/group.md) and $\varphi$ an automorphi
 
 ## Remarks
 
-The source's claims beyond the statement above. Every accessible group with infinitely many ends has property $R_\infty$ (Theorem 5.1.18). The authors note that this theorem recovers the earlier result, their reference [44], that every non-elementary hyperbolic group has property $R_\infty$ (the Remark after Theorem 6.1.2). A finitely generated group has property $R_\infty$ if it is non-elementary hyperbolic or has infinitely many ends (Corollary 8.1.6, items (1) and (3)). Numbering of arXiv:2504.12002v3.
+The source's claims beyond the statement above. Every accessible group with infinitely many ends has property $R_\infty$ (Theorem 5.1.18). The authors note that Theorem 6.1.2 recovers the earlier result, their reference [44], that every non-elementary hyperbolic group has property $R_\infty$ (the Remark after Theorem 6.1.2). A finitely generated group has property $R_\infty$ if it is non-elementary hyperbolic or has infinitely many ends (Corollary 8.1.6, items (1) and (3)). Numbering of arXiv:2504.12002v3.
 
 ## Sources
 
