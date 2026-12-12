@@ -94,9 +94,10 @@ immunodominance hierarchy, index the escape path so that `path i` is the variant
 escaped the `i` most dominant responses, and set `Rpath (i + 1) = R (path i)` (so the page's
 `y_i`, `R_i` are `path (i - 1)`, `Rpath i`). Let `k` be the largest index in `[1, n]` whose
 reproduction number exceeds its threshold, or `0`. Then the variants `path i` and the
-responses `j` with `i, j < k` persist, the next variant `path k` persists exactly when its
-reproduction number exceeds the `k`-th threshold, and every other variant and every response
-`j ≥ k` vanishes — in particular every variant off the escape path.
+responses `j` with `i, j < k` are **uniformly persistent** (one `ε` for all positive initial
+data), the next variant `path k` persists exactly when its reproduction number exceeds the
+`k`-th threshold, and every other variant and every response `j ≥ k` vanishes — in particular
+every variant off the escape path.
 
 Source: C. J. Browne and H. L. Smith, "Dynamics of virus and immune response in multi-epitope
 network", *Journal of Mathematical Biology* 77 (2018), 1833–1870,
@@ -115,16 +116,21 @@ theorem_wanted tendsto_zero_of_uniformCost {m n : ℕ} (hn : 0 < n) {variant : F
     {k : ℕ} (hk : k ≤ n)
     (hkcond : k = 0 ∨ threshold s Rpath k < Rpath k)
     (hkmax : ∀ l, k < l → l ≤ n → Rpath l ≤ threshold s Rpath l)
-    {x : ℝ → State m n} (hx : IsSolution (hypercubeParams variant R a γ σ ρ) x)
-    (hpos : ∀ t, Positive (x t)) :
-    (∃ ε > 0, (∀ i, i < k → ε ≤ liminf (fun t => (x t).2.1 (path i)) atTop) ∧
+    :
+    (∃ ε > 0, ∀ x : ℝ → State m n, IsSolution (hypercubeParams variant R a γ σ ρ) x →
+        (∀ t, Positive (x t)) →
+        (∀ i, i < k → ε ≤ liminf (fun t => (x t).2.1 (path i)) atTop) ∧
         ∀ j : Fin n, (j : ℕ) < k → ε ≤ liminf (fun t => (x t).2.2 j) atTop) ∧
-      ((threshold s Rpath k < Rpath (k + 1) ∧ k < n) →
-        ∃ ε > 0, ε ≤ liminf (fun t => (x t).2.1 (path k)) atTop) ∧
-      (Rpath (k + 1) ≤ threshold s Rpath k →
-        Tendsto (fun t => (x t).2.1 (path k)) atTop (𝓝 0)) ∧
-      (∀ i : Fin m, (∀ l ≤ k, i ≠ path l) →
-        Tendsto (fun t => (x t).2.1 i) atTop (𝓝 0)) ∧
-      ∀ j : Fin n, k ≤ (j : ℕ) → Tendsto (fun t => (x t).2.2 j) atTop (𝓝 0)
+      (threshold s Rpath k < Rpath (k + 1) →
+        ∃ ε > 0, ∀ x : ℝ → State m n, IsSolution (hypercubeParams variant R a γ σ ρ) x →
+          (∀ t, Positive (x t)) →
+          ε ≤ liminf (fun t => (x t).2.1 (path k)) atTop) ∧
+      ∀ x : ℝ → State m n, IsSolution (hypercubeParams variant R a γ σ ρ) x →
+        (∀ t, Positive (x t)) →
+        (Rpath (k + 1) ≤ threshold s Rpath k →
+          Tendsto (fun t => (x t).2.1 (path k)) atTop (𝓝 0)) ∧
+        (∀ i : Fin m, (∀ l ≤ k, i ≠ path l) →
+          Tendsto (fun t => (x t).2.1 i) atTop (𝓝 0)) ∧
+        ∀ j : Fin n, k ≤ (j : ℕ) → Tendsto (fun t => (x t).2.2 j) atTop (𝓝 0)
 
 end WantedExt.Biology.Epidemiology.HypercubeVirusCTLNestedWanted
