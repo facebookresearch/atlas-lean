@@ -21,7 +21,7 @@ pin `Params.ϖi`, `Params.ϖp`, `Params.ϖh`, `Params.R₀`, `Params.IsEquilibri
 
 @[expose] public section
 
-open Domains.Biology.Epidemiology.SEIPAHRFSuperSpreaders
+open Domains.Biology.Epidemiology.SEIPAHRFSuperSpreaders MetaMathlibExt
 
 namespace DomainsTest.Biology.Epidemiology.SEIPAHRFSuperSpreaders
 
@@ -83,5 +83,87 @@ example : ¬ P.InFeasibleRegion 60 10 10 10 10 10 10 10 := fun h => by
 
 example : P.V 1 1 1 1 1 = P.b₀ + P.b₁ + P.b₂ + P.b₃ + P.b₄ := by
   simp [Params.V]
+
+-- Non-vacuity: every constant disease-free state is a solution, whatever the admissible orders.
+theorem isSolution_const (p : Params) (hp : p.Admissible) (s r f : ℝ) :
+    p.IsSolution (fun _ => s) (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 0)
+      (fun _ => r) (fun _ => f) where
+  continuous_S := continuous_const
+  continuous_E := continuous_const
+  continuous_I := continuous_const
+  continuous_P := continuous_const
+  continuous_A := continuous_const
+  continuous_H := continuous_const
+  continuous_R := continuous_const
+  continuous_F := continuous_const
+  hasCaputoDerivAt_S t ht := by
+    have : HasCaputoDerivAt p.αS (fun _ : ℝ => s) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t s
+      · exact ⟨hp.αS_mem.1, lt_of_le_of_ne hp.αS_mem.2 h1, differentiableOn_const s,
+          by simp, by simp⟩
+    simpa using this
+  hasCaputoDerivAt_E t ht := by
+    have : HasCaputoDerivAt p.αE (fun _ : ℝ => (0 : ℝ)) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t 0
+      · exact ⟨hp.αE_mem.1, lt_of_le_of_ne hp.αE_mem.2 h1, differentiableOn_const 0,
+          by simp, by simp⟩
+    simpa using this
+  hasCaputoDerivAt_I t ht := by
+    have : HasCaputoDerivAt p.αI (fun _ : ℝ => (0 : ℝ)) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t 0
+      · exact ⟨hp.αI_mem.1, lt_of_le_of_ne hp.αI_mem.2 h1, differentiableOn_const 0,
+          by simp, by simp⟩
+    simpa using this
+  hasCaputoDerivAt_P t ht := by
+    have : HasCaputoDerivAt p.αP (fun _ : ℝ => (0 : ℝ)) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t 0
+      · exact ⟨hp.αP_mem.1, lt_of_le_of_ne hp.αP_mem.2 h1, differentiableOn_const 0,
+          by simp, by simp⟩
+    simpa using this
+  hasCaputoDerivAt_A t ht := by
+    have : HasCaputoDerivAt p.αA (fun _ : ℝ => (0 : ℝ)) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t 0
+      · exact ⟨hp.αA_mem.1, lt_of_le_of_ne hp.αA_mem.2 h1, differentiableOn_const 0,
+          by simp, by simp⟩
+    simpa using this
+  hasCaputoDerivAt_H t ht := by
+    have : HasCaputoDerivAt p.αH (fun _ : ℝ => (0 : ℝ)) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t 0
+      · exact ⟨hp.αH_mem.1, lt_of_le_of_ne hp.αH_mem.2 h1, differentiableOn_const 0,
+          by simp, by simp⟩
+    simpa using this
+  hasCaputoDerivAt_R t ht := by
+    have : HasCaputoDerivAt p.αR (fun _ : ℝ => r) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t r
+      · exact ⟨hp.αR_mem.1, lt_of_le_of_ne hp.αR_mem.2 h1, differentiableOn_const r,
+          by simp, by simp⟩
+    simpa using this
+  hasCaputoDerivAt_F t ht := by
+    have : HasCaputoDerivAt p.αF (fun _ : ℝ => f) 0 t := by
+      refine ⟨ht, ?_⟩
+      split_ifs with h1
+      · exact hasDerivAt_const t f
+      · exact ⟨hp.αF_mem.1, lt_of_le_of_ne hp.αF_mem.2 h1, differentiableOn_const f,
+          by simp, by simp⟩
+    simpa using this
+
+-- Hence the equilibrium characterization is not vacuous: `(P.N, 0, 0, 0, 0, 0, 0, 0)` is a
+-- solution and, by `isEquilibrium_iff_diseaseFree`, also an equilibrium.
+example : P.IsEquilibrium P.N 0 0 0 0 0 0 0 :=
+  (Params.isEquilibrium_iff_diseaseFree P admissible_P).2 ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 end DomainsTest.Biology.Epidemiology.SEIPAHRFSuperSpreaders
