@@ -60,7 +60,7 @@ Statements about the individual-based model of
 
 * S. Billiard, H. Leman, T. Rey and V. C. Tran, *Continuous limits of large plant-pollinator random
   networks and some applications*, MathematicS In Action 14 (2026), 23–54,
-  <https://doi.org/10.5802/msia.42>; open copy arXiv:2201.05219, whose numbering is used:
+  <https://doi.org/10.5802/msia.42>; open copy arXiv:2201.05219v3, whose numbering is used:
   Propositions 2.1, 2.3, 3.2 and 4.5.
 -/
 

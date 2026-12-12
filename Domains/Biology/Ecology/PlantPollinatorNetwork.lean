@@ -41,7 +41,7 @@ individuals of the pollinator species `j`, and an individual of pollinator speci
 
 * S. Billiard, H. Leman, T. Rey and V. C. Tran, *Continuous limits of large plant-pollinator random
   networks and some applications*, MathematicS In Action 14 (2026), 23–54,
-  <https://doi.org/10.5802/msia.42>; open copy arXiv:2201.05219, whose numbering is used:
+  <https://doi.org/10.5802/msia.42>; open copy arXiv:2201.05219v3, whose numbering is used:
   Assumption 1.5, Definition 1.6, Proposition 2.1, system (2.3), Proposition 2.3, Section 3,
   Proposition 3.2, Section 4.
 -/
@@ -143,13 +143,13 @@ def Network.field (r : Rates) (N : Network n m) (x : Species n m → ℝ) : Spec
     (fun j => x (Sum.inr j) *
       (r.gA (N.pollinatorResource x j) - ∑ l, N.h j l * x (Sum.inr l)))
 
-/-- `x` is a **solution** of the system `x' = field x` from `x₀`: `x 0 = x₀` and `x` has the right
-derivative `field x t` at every `t ≥ 0`.
+/-- `x` is a **solution** of the system `x' = field x` from `x₀`: `x 0 = x₀`, `x` is continuous on
+`[0, ∞)` and has the right derivative `field x t` at every `t ≥ 0`.
 
 Source: Billiard–Leman–Rey–Tran (2026), system (2.3) and Proposition 2.1. -/
 def Network.IsOdeSolution (r : Rates) (N : Network n m) (x₀ : Species n m → ℝ)
     (x : ℝ → Species n m → ℝ) : Prop :=
-  x 0 = x₀ ∧ ∀ t, 0 ≤ t → HasDerivWithinAt x (N.field r (x t)) (Ici t) t
+  x 0 = x₀ ∧ ContinuousOn x (Ici 0) ∧ ∀ t, 0 ≤ t → HasDerivWithinAt x (N.field r (x t)) (Ici t) t
 
 /-- The **states** of the individual-based model: the numbers of individuals of the species. -/
 abbrev State (n m : ℕ) := Species n m → ℕ
@@ -229,8 +229,7 @@ def Network.IsFluctuationSolution (r : Rates) (N : Network n m) (x : ℝ → Spe
 
 /-- The **paths in the product of Skorokhod spaces** `D([0, T])^ι` of a finite family of real
 processes, with the sup of the Skorokhod distances of the coordinates (the product topology) and
-its Borel σ-algebra. A family converges in distribution to a family of continuous processes in the
-product if and only if it does in the Skorokhod space `D([0, T], ℝ^ι)` of the vector processes. -/
+its Borel σ-algebra. -/
 def VecSkorokhod (ι : Type) (T : ℝ) : Type := ι → SkorokhodSpace T
 
 variable {ι : Type} [Fintype ι] {T : ℝ}
@@ -314,6 +313,8 @@ structure IsRandomNetwork [StandardBorelSpace Ω] (μ : Measure Ω) [IsFiniteMea
     (w : ∀ n : ℕ, Ω → Matrix (Fin n) (Fin (m n)) ℝ) : Prop where
   /-- The traits of the plants and of the pollinators are random variables. -/
   measurable_traits : (∀ i, Measurable (x i)) ∧ ∀ j, Measurable (y j)
+  /-- The weights are random variables. -/
+  measurable_weights : ∀ n i j, Measurable fun ω => w n ω i j
   /-- All the traits are independent. -/
   indep : iIndepFun (Sum.elim x y) μ
   /-- The traits of the plants have the law `νP`, a probability measure on `[0, 1]`. -/

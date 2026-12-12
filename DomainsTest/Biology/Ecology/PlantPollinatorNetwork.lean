@@ -48,7 +48,7 @@ example : network.IsAdmissible := by
 
 /-- The zero function solves the system from the empty community. -/
 example : network.IsOdeSolution rates 0 (fun _ => 0) := by
-  refine ⟨rfl, fun t _ => ?_⟩
+  refine ⟨rfl, continuousOn_const, fun t _ => ?_⟩
   have : network.field rates (0 : Species 1 1 → ℝ) = 0 := by
     ext a
     rcases a with i | j <;> simp [Network.field]
@@ -58,6 +58,17 @@ example : network.IsOdeSolution rates 0 (fun _ => 0) := by
 /-- No individual, no jump. -/
 example (K : ℕ) : network.rateMeasure rates K 0 = 0 := by
   simp [Network.rateMeasure]
+
+/-- One plant individual and no pollinator: the only jumps are the birth and the death of that
+individual, each at the rate `1` (the rates are `1` and the weights vanish), so the total jump rate
+is `2`. -/
+example : network.rateMeasure rates 1 (fun a => if a = Sum.inl 0 then 1 else 0) Set.univ = 2 := by
+  have h : ∀ (j : Fin 1), ((if (Sum.inr j : Species 1 1) = Sum.inl 0 then 1 else 0 : ℕ) : ENNReal) = 0 := by
+    intro j
+    simp
+  simp only [Network.rateMeasure, Fin.sum_univ_one, Measure.add_apply, smul_apply, h]
+  simp [rates, network, Network.plantResource, Network.pollinatorResource]
+  norm_num
 
 /-- A stationary state with two Dirac masses. -/
 example : IsStationaryState (fun R => 2 - R) (fun R => R) 1 1 (fun _ _ => 1)
