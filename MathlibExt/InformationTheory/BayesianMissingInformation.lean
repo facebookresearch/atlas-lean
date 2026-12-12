@@ -146,8 +146,11 @@ minus an expected entropy that does not depend on the model, and Gibbs' inequali
 minimizer. For the posterior law of `Θ` this is `posteriorMean_unique_minimizer`.
 
 Source: D. Y. Little and F. T. Sommer, "Learning and exploration in action-perception loops",
-Frontiers in Neural Circuits 7 (2013), 37, Theorem 1 and its proof in Appendix A1, read on
-PubMed Central (PMC3619626), https://doi.org/10.3389/fncir.2013.00037. -/
+Frontiers in Neural Circuits 7 (2013), 37, Theorem 1 and its proof in Appendix A1 (the posterior
+mean is the minimizer), read on PubMed Central (PMC3619626),
+https://doi.org/10.3389/fncir.2013.00037. Derived here, beyond the source: the extension from the
+posterior to an arbitrary probability measure `μ`, the finiteness of the minimum, and that the
+rows of the mean are the mixtures of the row laws. -/
 public theorem mean_unique_minimizer {Ω A S : Type*} [MeasurableSpace Ω] [Fintype A] [Fintype S]
     [MeasurableSpace S] [MeasurableSingletonClass S] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Θ : Ω → A → S → PMF S) (hΘ : ∀ a s, Measurable (fun ω => (Θ ω a s).toMeasure)) :
