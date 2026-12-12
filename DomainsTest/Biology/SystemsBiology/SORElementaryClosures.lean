@@ -17,10 +17,10 @@ Two separate compartments can realize both one-species loops without enabling a 
 requiring both species. Without an inflow the empty reaction set is realizable as well.
 -/
 
-namespace DomainsTest.Biology.OrganizationalReactions
-
 open Biology.OrganizationalReactions MathlibExt.Biology.Dynamics.ComplexBalanced
 open WantedExt.Biology.ChemicalOrganizationCyclesWanted
+
+namespace DomainsTest.Biology.OrganizationalReactions
 
 private def inputs : Option Bool → Bool → ℕ
   | none, _ => 1
