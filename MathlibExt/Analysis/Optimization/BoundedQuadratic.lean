@@ -27,23 +27,23 @@ namespace ConcaveQuadratic
 
 open Set
 
-variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-
 /-- For `a, c, l, u` in a linearly ordered field with `0 < c` and `l ≤ u`, let `k` be the
 projection of `a / (2c)` onto `[l,u]`. Every `e ∈ [l,u]` different from `k` satisfies
 `ae - ce² < ak - ck²`. This also allows a singleton interval.
 
 Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
 <https://doi.org/10.3390/joi1010004>; the arbitrary lower endpoint and field are derived here. -/
-theorem lt_at_projIcc {a c l u e : K} (hc : 0 < c) (hlu : l ≤ u) (he : e ∈ Icc l u)
+theorem lt_at_projIcc {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    {a c l u e : K} (hc : 0 < c) (hlu : l ≤ u) (he : e ∈ Icc l u)
     (hne : e ≠ (projIcc l u hlu (a / (2 * c)) : K)) :
     a * e - c * e ^ 2 <
       a * (projIcc l u hlu (a / (2 * c)) : K) - c * (projIcc l u hlu (a / (2 * c)) : K) ^ 2 := by
   set z := a / (2 * c)
-  set k : K := projIcc l u hlu z
+  set k := (projIcc l u hlu z).val
   have hz : 2 * c * z = a := by
     change 2 * c * (a / (2 * c)) = a
-    rw [mul_comm, div_mul_cancel₀ _ (mul_pos (by norm_num) hc).ne']
+    exact (mul_comm _ _).trans
+      (div_mul_cancel₀ _ (mul_pos (by norm_num : (0 : K) < 2) hc).ne')
   have hnormal : 0 ≤ (z - k) * (k - e) := by
     by_cases hleft : z ≤ l
     · have hk : k = l := congrArg Subtype.val (projIcc_of_le_left hlu hleft)
@@ -70,10 +70,11 @@ maximum of `ae - ce²` on `[0,u]` when `c > 0` and `u ≥ 0`.
 
 Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
 constrained Hamiltonian before (10), <https://doi.org/10.3390/joi1010004>. -/
-def boundedValue (a c u : K) : K :=
+def boundedValue {K : Type*} [Field K] [LinearOrder K] (a c u : K) : K :=
   if a ≤ 0 then 0 else if a < 2 * c * u then a ^ 2 / (4 * c) else a * u - c * u ^ 2
 
-private theorem eval_projIcc {a c u : K} (hc : 0 < c) (hu : 0 ≤ u) :
+private theorem eval_projIcc {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    {a c u : K} (hc : 0 < c) (hu : 0 ≤ u) :
     let k : K := projIcc 0 u hu (a / (2 * c))
     a * k - c * k ^ 2 = boundedValue a c u := by
   dsimp only
@@ -86,8 +87,9 @@ private theorem eval_projIcc {a c u : K} (hc : 0 < c) (hu : 0 ≤ u) :
       ⟨div_nonneg (le_of_lt (lt_of_not_ge h0)) hc'.le,
         (div_le_iff₀ hc').2 (by simpa [mul_comm] using h1.le)⟩
     rw [projIcc_of_mem hu hm]
-    simp only [Subtype.coe_mk, boundedValue, if_neg h0, if_pos h1]
-    field_simp <;> ring
+    simp only [boundedValue, ite_eq_right h0, ite_eq_left h1]
+    field_simp
+    ring
   · have hr : u ≤ a / (2 * c) :=
       (le_div_iff₀ hc').2 (by simpa [mul_comm] using le_of_not_gt h1)
     rw [projIcc_of_right_le hu hr]
@@ -99,7 +101,8 @@ private theorem eval_projIcc {a c u : K} (hc : 0 < c) (hu : 0 ≤ u) :
 
 Sources: Pramanik and Johora, “Stochastic Optimal Harvesting of Renewable Resources”, §2.4,
 constrained Hamiltonian before (10), <https://doi.org/10.3390/joi1010004>. -/
-theorem isGreatest_image {a c u : K} (hc : 0 < c) (hu : 0 ≤ u) :
+theorem isGreatest_image {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    {a c u : K} (hc : 0 < c) (hu : 0 ≤ u) :
     IsGreatest ((fun e ↦ a * e - c * e ^ 2) '' Icc 0 u) (boundedValue a c u) := by
   let k := projIcc 0 u hu (a / (2 * c))
   have hk : a * k - c * (k : K) ^ 2 = boundedValue a c u := eval_projIcc hc hu
