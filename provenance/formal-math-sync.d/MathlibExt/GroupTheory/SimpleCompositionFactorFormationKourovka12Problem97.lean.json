@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/SimpleCompositionFactorFormationKourovka12Problem97.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a9c761d1c19df445ecb113d8de1aed9aa652e54806d5769ce1391a6ea31d5422", "rationale": "Moved from WantedExt/GroupTheory/SimpleCompositionFactorFormationKourovka12Problem97Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

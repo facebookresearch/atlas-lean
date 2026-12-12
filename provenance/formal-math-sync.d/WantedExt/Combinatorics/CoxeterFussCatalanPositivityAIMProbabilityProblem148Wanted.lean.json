@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/CoxeterFussCatalanPositivityAIMProbabilityProblem148Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b97b56b3bdca1a357d54a6db69244dcd191a30404644d2654ff816468095614", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ef34005f678091ba852a9a8cec4734cab48a8b5e4592e720df18916b7a5013f7"}
-  ]
-}

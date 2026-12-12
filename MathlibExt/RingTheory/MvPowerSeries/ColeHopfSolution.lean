@@ -108,8 +108,9 @@ x`. For every `ν` and every power series `b`, `φ = heatSolution ν t x b` sati
 
 Here `K` is a field, `t` (time) and `x` (space) are distinct variables in `σ`, the heat operator is
 `heatRhs ν x φ = ν ∂²φ/∂X_x²`, the Burgers operator is `burgersRhs ν x u = ν ∂²u/∂X_x² - u ∂u/∂X_x`,
-and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes `Causal.solution t
-(heatRhs ν x) b`. -/
+and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes
+`Causal.solution t (heatRhs ν x) b`, which takes its coefficient at `n` from the Picard iterate
+`Causal.approx t (heatRhs ν x) b (n t)`. -/
 theorem heatSolution_pde [CharZero K] {t x : σ} (hxt : x ≠ t)
     (ν : K) (b : MvPowerSeries σ K) :
     pderiv t (heatSolution ν t x b) = heatRhs ν x (heatSolution ν t x b) :=
@@ -136,8 +137,9 @@ satisfies the formal Burgers equation `∂u/∂X_t = ν ∂²u/∂X_x² - u ∂u
 
 Here `K` is a field, `t` (time) and `x` (space) are distinct variables in `σ`, the heat operator is
 `heatRhs ν x φ = ν ∂²φ/∂X_x²`, the Burgers operator is `burgersRhs ν x u = ν ∂²u/∂X_x² - u ∂u/∂X_x`,
-and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes `Causal.solution t
-(heatRhs ν x) b`. -/
+and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes
+`Causal.solution t (heatRhs ν x) b`, which takes its coefficient at `n` from the Picard iterate
+`Causal.approx t (heatRhs ν x) b (n t)`. -/
 theorem coleHopf_heatSolution_pde [CharZero K] {t x : σ} (hxt : x ≠ t)
     {ν : K} {b : MvPowerSeries σ K} (hb : constantCoeff b ≠ 0) :
     pderiv t (coleHopf ν x (heatSolution ν t x b)) =
@@ -151,9 +153,10 @@ transform of the boundary data.
 
 Here `K` is a field, `t` (time) and `x` (space) are distinct variables in `σ`, the heat operator is
 `heatRhs ν x φ = ν ∂²φ/∂X_x²`, the Burgers operator is `burgersRhs ν x u = ν ∂²u/∂X_x² - u ∂u/∂X_x`,
-and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes `Causal.solution t
-(heatRhs ν x) b`. The transformed-slice identity needs distinct axes, but not characteristic zero.
--/
+and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes
+`Causal.solution t (heatRhs ν x) b`, which takes its coefficient at `n` from the Picard iterate
+`Causal.approx t (heatRhs ν x) b (n t)`. The transformed-slice identity needs distinct axes, but
+not characteristic zero. -/
 theorem coleHopf_heatSolution_slice {t x : σ} (hxt : x ≠ t)
     {ν : K} {b : MvPowerSeries σ K} (hb : constantCoeff b ≠ 0)
     (n : σ →₀ ℕ) (hn : n t = 0) :
@@ -169,8 +172,9 @@ coefficients are those of `coleHopf ν x b`.
 
 Here `K` is a field, `t` (time) and `x` (space) are distinct variables in `σ`, the heat operator is
 `heatRhs ν x φ = ν ∂²φ/∂X_x²`, the Burgers operator is `burgersRhs ν x u = ν ∂²u/∂X_x² - u ∂u/∂X_x`,
-and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes `Causal.solution t
-(heatRhs ν x) b`. -/
+and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`. Here `heatSolution ν t x b` denotes
+`Causal.solution t (heatRhs ν x) b`, which takes its coefficient at `n` from the Picard iterate
+`Causal.approx t (heatRhs ν x) b (n t)`. -/
 theorem coleHopf_heatSolution_eq_solution [CharZero K] {t x : σ} (hxt : x ≠ t)
     {ν : K} {b : MvPowerSeries σ K} (hb : constantCoeff b ≠ 0) :
     coleHopf ν x (heatSolution ν t x b) =
@@ -259,10 +263,16 @@ theorem coleHopf_initialHeatProfile [CharZero K] {ν : K} (hν : ν ≠ 0)
   rw [coleHopf, initialHeatProfile_pderiv, mul_assoc (C (-(2 * ν)⁻¹) * v),
     MvPowerSeries.mul_inv_cancel _ hc, mul_one, ← mul_assoc, hscale, one_mul]
 
-/-- **Solving Burgers by the Cole–Hopf method.** Let `K` be a field of characteristic zero, let `x ≠
-t`, and let `ν ≠ 0`. For every formal power series `v`, applying Cole–Hopf to the heat construction
-with initial profile `initialHeatProfile ν x v` gives the canonical Burgers series: `coleHopf ν x
-(heatSolution ν t x (initialHeatProfile ν x v)) = Causal.solution t (burgersRhs ν x) v`. -/
+/-- **Solving Burgers by the Cole–Hopf method.** Let `K` be a field of characteristic zero, let
+`x ≠ t`, and let `ν ≠ 0`. For every formal power series `v`, applying Cole–Hopf to the heat
+construction with initial profile `initialHeatProfile ν x v` gives the canonical Burgers series:
+`coleHopf ν x (heatSolution ν t x (initialHeatProfile ν x v))` equals
+`Causal.solution t (burgersRhs ν x) v`.
+
+Here `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`; `heatSolution ν t x b` is the formal solution of
+`∂φ/∂X_t = ν ∂²φ/∂X_x²` with time-zero slice `b`; `initialHeatProfile ν x v` is the formal solution
+of `∂b/∂X_x = -(2ν)⁻¹ v b` with spatial zero slice `1`; and `Causal.solution t (burgersRhs ν x) v`
+is the formal solution of `∂u/∂X_t = ν ∂²u/∂X_x² - u ∂u/∂X_x` with time-zero slice `v`. -/
 theorem coleHopf_heatSolution_initialHeatProfile [CharZero K] {t x : σ}
     (hxt : x ≠ t) {ν : K} (hν : ν ≠ 0) (v : MvPowerSeries σ K) :
     coleHopf ν x (heatSolution ν t x (initialHeatProfile ν x v)) =

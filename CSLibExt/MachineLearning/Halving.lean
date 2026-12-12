@@ -46,8 +46,9 @@ def versionSpace (C : Finset (X → Bool)) (S : List (X × Bool)) :
     Finset (X → Bool) :=
   C.filter (fun c => S.all (fun e => c e.1 = e.2))
 
-/-- Number of concepts in the version space predicting `true`
-on `x`. -/
+/-- **Number of concepts predicting true.** For a finite concept class $C$, labeled examples $S$ and
+a point $x$, the number of concepts in the version space of $C$ on $S$ that predict `true` on $x$.
+-/
 def countTrue (C : Finset (X → Bool)) (S : List (X × Bool))
     (x : X) : ℕ :=
   ((versionSpace C S).filter (fun c => c x = true)).card
@@ -119,9 +120,10 @@ theorem versionSpace_card_le_of_mistake (C : Finset (X → Bool))
       exact hle
     · simp [hle] at hmistake
 
-/-- **Mistakes of the halving algorithm.** Starting from the labelled history, process the remaining
-examples in order. Count one whenever the halving prediction disagrees with the next label, then
-append that example to the history. An empty remaining sequence contributes zero. -/
+/-- **Mistakes of the halving algorithm.** For a finite concept class $C$, starting from the
+labelled history, process the remaining examples in order. Count one whenever the halving
+prediction, computed from the version space of $C$ on the history, disagrees with the next label,
+then append that example to the history. An empty remaining sequence contributes zero. -/
 def halvingMistakes (C : Finset (X → Bool)) :
     List (X × Bool) → List (X × Bool) → ℕ
   | _, [] => 0

@@ -82,6 +82,13 @@ private lemma frag_spec {G : Finset ι} {F : ι → Finset α} {V : Finset α} {
   obtain ⟨s', hs', heq⟩ := mem_image.1 hmem
   exact ⟨s', (mem_filter.1 hs').1, (mem_filter.1 hs').2, heq.symm⟩
 
+/-- For `s ∈ G`, the fragment `frag G F V s` is contained in `F s`. -/
+private lemma frag_subset {G : Finset ι} {F : ι → Finset α} {V : Finset α} {s : ι} (hs : s ∈ G) :
+    frag G F V s ⊆ F s := by
+  obtain ⟨⟨s', -, hsub, heq⟩, -⟩ := frag_spec (F := F) (V := V) hs
+  rw [heq]
+  exact sdiff_le_iff'.2 hsub
+
 variable [Fintype ι]
 
 /-- The survivors and fragments after `i` rounds, the `k`-th round using the set `W k`. -/
@@ -114,16 +121,11 @@ private lemma stage_inv (hℓ : ∀ s, #(f s) ≤ ℓ) (W : ℕ → Finset α) :
   | i + 1, s, hs => by
     have hsi : s ∈ (stage f ℓ W i).1 := stage_fst_succ_subset f ℓ W i hs
     obtain ⟨-, hcard⟩ := mem_filter.1 hs
-    obtain ⟨⟨s', hs', hsub, heq⟩, -⟩ := frag_spec (V := W i) hsi
+    obtain ⟨⟨s', hs', -, heq⟩, -⟩ := frag_spec (V := W i) hsi
     obtain ⟨-, hfs, hdisj, -⟩ := stage_inv hℓ W i s hsi
     obtain ⟨-, -, -, t, ht⟩ := stage_inv hℓ W i s' hs'
-    have hfrag : frag (stage f ℓ W i).1 (stage f ℓ W i).2 (W i) s ⊆ (stage f ℓ W i).2 s := by
-      rw [heq]
-      intro x hx
-      obtain ⟨hx1, hx2⟩ := mem_sdiff.1 hx
-      rcases mem_union.1 (hsub hx1) with h | h
-      · exact h
-      · exact absurd h hx2
+    have hfrag : frag (stage f ℓ W i).1 (stage f ℓ W i).2 (W i) s ⊆ (stage f ℓ W i).2 s :=
+      frag_subset hsi
     refine ⟨hcard, hfrag.trans hfs, fun k hk => ?_, t, ?_⟩
     · change Disjoint (frag _ _ (W i) s) (W k)
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
@@ -240,17 +242,11 @@ private lemma card_bad_le (hℓ : ∀ s, #(f s) ≤ ℓ) {κ : ℝ} (hκ : 0 ≤
     rintro ⟨c, s⟩ hp
     obtain ⟨hs, hcard⟩ := (mem_filter.1 hp).2
     simp only at hs hcard
-    obtain ⟨⟨s', hs', hsub', heq⟩, hmin⟩ := frag_spec (V := piece c j i) hs
+    obtain ⟨⟨s', hs', -, heq⟩, hmin⟩ := frag_spec (V := piece c j i) hs
     obtain ⟨-, hFs, hdisj, -⟩ := stage_inv f ℓ hℓ _ i s hs
     set T := frag (stage f ℓ (piece c j) i).1 (stage f ℓ (piece c j) i).2 (piece c j i) s
       with hTdef
-    have hTF : T ⊆ (stage f ℓ (piece c j) i).2 s := by
-      rw [heq]
-      intro x hx
-      obtain ⟨hx1, hx2⟩ := mem_sdiff.1 hx
-      rcases mem_union.1 (hsub' hx1) with h | h
-      · exact h
-      · exact absurd h hx2
+    have hTF : T ⊆ (stage f ℓ (piece c j) i).2 s := frag_subset hs
     let c' : α → Fin R × Fin m := fun x => if x ∈ T then (j, ⟨i, hi⟩) else c x
     have hpieces : ∀ k < i, piece c' j k = piece c j k := by
       intro k hk
@@ -281,12 +277,7 @@ private lemma card_bad_le (hℓ : ∀ s, #(f s) ≤ ℓ) {κ : ℝ} (hκ : 0 ≤
       rw [hpi] at hs0W
       have hle := hmin s0 hs0 (hs0W.trans (union_subset_union_right hTF |>.trans
         (by rw [union_comm])))
-      have hsd : (stage f ℓ (piece c j) i).2 s0 \ piece c j i ⊆ T := by
-        intro x hx
-        obtain ⟨hx1, hx2⟩ := mem_sdiff.1 hx
-        rcases mem_union.1 (hs0W hx1) with h | h
-        · exact absurd h hx2
-        · exact h
+      have hsd : (stage f ℓ (piece c j) i).2 s0 \ piece c j i ⊆ T := sdiff_le_iff.2 hs0W
       have := eq_of_subset_of_card_le hsd hle
       rw [← this]
       exact sdiff_subset

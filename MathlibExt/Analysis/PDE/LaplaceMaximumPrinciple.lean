@@ -11,7 +11,10 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Topology.MetricSpace.ProperSpace
+
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Weak maximum principle for the Laplacian
@@ -135,6 +138,61 @@ theorem iteratedFDeriv_two_nonpos_of_isLocalMax {f : E → ℝ} {z : E} (hf : Co
   simp at hpos
 
 end NormedSpace
+
+/-- **Weighted Hessian at a local maximum.** Let $f : \mathbb R^n \to \mathbb R$ be twice
+continuously differentiable at a local maximum $x$. For every real positive semidefinite matrix
+$A$, one has $\sum_{i,j} A_{ij}\,D^2f(x)[e_i,e_j] \le 0$, where $e_i$ are the standard basis
+vectors. The weighted inequality is derived here from the second-derivative test. -/
+theorem weighted_hessian_nonpos {n : ℕ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {x : EuclideanSpace ℝ (Fin n)}
+    (hf : ContDiffAt ℝ 2 f x) (hmax : IsLocalMax f x)
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef) :
+    (∑ i, ∑ j, A i j *
+      iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) ≤ 0 := by
+  classical
+  obtain ⟨m, v, hv⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hA
+  have hsum (w : EuclideanSpace ℝ (Fin n)) :
+      ∑ i, w i • EuclideanSpace.single i 1 = w := by
+    simpa using (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr w
+  have hquad (w : EuclideanSpace ℝ (Fin n)) :
+      (∑ i, ∑ j, w i * w j *
+        iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) =
+      iteratedFDeriv ℝ 2 f x ![w, w] := by
+    simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+    calc
+      _ = (fderiv ℝ (fderiv ℝ f) x)
+          (∑ i, w i • EuclideanSpace.single i 1)
+          (∑ j, w j • EuclideanSpace.single j 1) := by
+        simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul,
+          Finset.mul_sum, mul_assoc]
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro i hi
+        apply Finset.sum_congr rfl
+        intro j hj
+        ring
+      _ = _ := by rw [hsum]
+  have heq : (∑ i, ∑ j, A i j *
+      iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) =
+      ∑ k, iteratedFDeriv ℝ 2 f x ![WithLp.toLp 2 (v k), WithLp.toLp 2 (v k)] := by
+    rw [hv]
+    simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, star_trivial, Finset.sum_mul]
+    calc
+      _ = ∑ i, ∑ k, ∑ j, v k i * v k j *
+          iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [Finset.sum_comm]
+      _ = ∑ k, ∑ i, ∑ j, v k i * v k j *
+          iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] :=
+        Finset.sum_comm
+      _ = _ := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        exact hquad (WithLp.toLp 2 (v k))
+  rw [heq]
+  exact Finset.sum_nonpos fun k _ =>
+    iteratedFDeriv_two_nonpos_of_isLocalMax hf hmax (WithLp.toLp 2 (v k))
 
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
