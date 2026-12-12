@@ -6,7 +6,7 @@ $$
 \begin{pmatrix}1&0&z\\0&1&0\\0&0&1\end{pmatrix},\qquad z\in k.
 $$
 
-The quotient $U/Z(U)$ is abelian, and $U$ has nilpotency class two.
+The quotient of $U$ by its center $Z(U)$ is abelian, and $U$ has nilpotency class two.
 
 ## Depends on
 
