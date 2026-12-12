@@ -16,7 +16,7 @@ Both cases reduce from control-state reachability of two-counter Minsky machines
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 

@@ -17,7 +17,7 @@ With strict inequalities allowed, the synthesis problem for flat global window $
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Quantifier elimination preserves truth](../../../model-theory/quantifier-elimination-for-real-closed-fields/holds-qe.md)

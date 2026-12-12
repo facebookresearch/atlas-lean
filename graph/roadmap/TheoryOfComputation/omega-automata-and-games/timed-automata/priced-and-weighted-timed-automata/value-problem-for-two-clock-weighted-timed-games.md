@@ -15,7 +15,7 @@ The value problem is decidable for one-clock weighted timed games, and it was kn
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 

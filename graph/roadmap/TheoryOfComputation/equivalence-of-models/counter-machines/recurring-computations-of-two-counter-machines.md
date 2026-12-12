@@ -10,7 +10,7 @@ In particular the problem is undecidable, and it is not even in the arithmetical
 
 ## Proof depends on
 
-- [Two-counter machines are universal](two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 
