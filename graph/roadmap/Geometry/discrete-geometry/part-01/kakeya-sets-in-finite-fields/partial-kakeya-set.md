@@ -10,6 +10,8 @@ Here $L$ counts vectors, not directions up to scalar multiple, and the intersect
 
 Source: Z. Dvir, [*On the size of Kakeya sets in finite fields*](https://arxiv.org/pdf/0803.2336v3#page=2), Definition 1.2, p. 2.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Affine line](affine-line.md)
