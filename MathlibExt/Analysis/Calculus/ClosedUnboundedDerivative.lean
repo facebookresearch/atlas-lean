@@ -81,11 +81,9 @@ $C([0,1])\times C([0,1])$ with the supremum norms, the graph of $f\mapsto f'$, n
 $(f,g)$ such that $f$ has derivative $g(x)$ within $[0,1]$ at every $x\in[0,1]$, is closed;
 and there is no constant $C$ with $\|g\|\le C\|f\|$ for all pairs $(f,g)$ in it.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.13, p. 194, https://bass.math.uconn.edu/, for $D:C^1([0,1])\to C([0,1])$, where
-closedness (Exercise 18.12(2)) concerns limits in $X\times Y$ whose first component is already
-$C^1$. Closedness of the graph in $C([0,1])\times C([0,1])$, which also yields the $C^1$
-regularity of a merely continuous limit, and the proof are derived here. -/
+Source: proved here, including closedness of the graph in $C([0,1])\times C([0,1])$, which also
+yields the $C^1$ regularity of a merely continuous limit. See also R. F. Bass, *Real Analysis for
+Graduate Students*, v5.0, Exercise 18.13, p. 194, and Exercise 18.12(2). -/
 theorem isClosed_graph_and_not_bounded :
     IsClosed {p : C(I, ℝ) × C(I, ℝ) | ∀ x ∈ I,
         HasDerivWithinAt (IccExtend zero_le_one p.1) (IccExtend zero_le_one p.2 x) I x} ∧
