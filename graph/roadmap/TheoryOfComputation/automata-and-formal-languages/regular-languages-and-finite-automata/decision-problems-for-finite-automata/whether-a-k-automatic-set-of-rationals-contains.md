@@ -19,7 +19,7 @@ where words whose second component represents $0$ (including the empty word) con
 
 ## Depends on
 
-- [Encoded NFA](../../automata-decision-procedures-and-word-equations/encoded-finite-automata/encoded-nfa.md)
+- [Encoded NFA](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

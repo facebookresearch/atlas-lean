@@ -12,8 +12,8 @@ By contrast, emptiness is decidable for data automata (Bojańczyk, David, Muscho
 
 ## Depends on
 
-- [Register automata on data words](../../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-02/part-09/register-automata-on-data-words.md)
-- [Rational relations and transducers](../../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-02/rational-relations-and-transducers.md)
+- [Register automata on data words](../../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-01/register-automata-on-data-words.md)
+- [Rational relations and transducers](../../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

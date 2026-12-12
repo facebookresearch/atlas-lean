@@ -19,7 +19,7 @@ equivalence.
 
 - [Copyless linear cost register automata over the tropical semirings](copyless-cost-register-automata-over-the-tropica.md)
 - [Semilinear set of vectors](../../../context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
-- [Weighted automata over a semiring](../part-04/weighted-automata-over-a-semiring.md)
+- [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -10,7 +10,7 @@ The same paper shows that NPAs are strictly more expressive than deterministic p
 
 ## Depends on
 
-- [Probabilistic automata and cut-point languages](../part-03/probabilistic-automata-and-cut-point-languages.md)
+- [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -16,7 +16,7 @@ every nonempty word $w$. For $\theta$ the identity, extended morphically to the 
 
 ## Depends on
 
-- [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
+- [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
 
 ## Proof depends on
 

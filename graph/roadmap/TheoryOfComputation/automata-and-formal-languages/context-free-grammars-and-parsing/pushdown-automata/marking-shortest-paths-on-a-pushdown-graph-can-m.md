@@ -20,7 +20,7 @@ sub-strategy of one, gives a graph with an undecidable MSO theory (Corollaries 1
 ## Depends on
 
 - [Pushdown automaton](pda.md)
-- [Arenas, strategies and memory structures](../../infinite-games-and-reactive-synthesis/muller-rabin-and-streett-games/part-01/arenas-strategies-and-memory-structures.md)
+- [Arenas, strategies and memory structures](../../../omega-automata-and-games/muller-rabin-and-streett-games/arenas-strategies-and-memory-structures.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

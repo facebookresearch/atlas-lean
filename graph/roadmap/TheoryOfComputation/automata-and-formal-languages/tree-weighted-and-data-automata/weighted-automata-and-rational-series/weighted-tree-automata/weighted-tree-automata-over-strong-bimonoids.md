@@ -31,7 +31,7 @@ Weighted string automata over $B$ are wta over monadic ranked alphabets (one sym
 
 ## Depends on
 
-- [Bottom-up finite tree automata](../../../omega-automata-and-timed-models/logic-and-tree-automata/part-01/bottom-up-finite-tree-automata.md)
+- [Bottom-up finite tree automata](../../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
 
 ## Proof depends on
 

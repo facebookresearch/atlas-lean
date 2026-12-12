@@ -3,7 +3,7 @@
 No algorithm decides whether, for some finite words $u$ and $v$, a given probabilistic automaton accepts the words
 $(u v^n)^{2^n}$ with probability tending to $1$.
 
-Let $\mathcal{A}$ range over [probabilistic automata](../part-03/probabilistic-automata-and-cut-point-languages.md)
+Let $\mathcal{A}$ range over [probabilistic automata](../part-01/probabilistic-automata-and-cut-point-languages.md)
 with acceptance probabilities $P_{\mathcal{A}}(w)$.
 
 **Theorem.** The following problem is undecidable: given a probabilistic automaton $\mathcal{A}$ whose transition probabilities are rational numbers, given as fractions of integers, are there finite words $u, v$ (the empty word allowed)
@@ -14,14 +14,14 @@ $$
 $$
 
 These *two-tier* sequences repeat $v$ a linear number of times and $u v^n$ an exponential number of times. A positive answer implies
-that $\mathcal{A}$ has [value 1](../part-04/value-1-problem-for-probabilistic-automata.md), so the
+that $\mathcal{A}$ has [value 1](../part-01/value-1-problem-for-probabilistic-automata.md), so the
 problem asks for a very restricted kind of witness of value $1$; the source reads this as showing that undecidability of the value-1
 problem arises when polynomial and exponential behaviors are combined, in contrast with the decidable case of the Markov Monoid
 algorithm.
 
 ## Depends on
 
-- [Probabilistic automata and cut-point languages](../part-03/probabilistic-automata-and-cut-point-languages.md)
+- [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

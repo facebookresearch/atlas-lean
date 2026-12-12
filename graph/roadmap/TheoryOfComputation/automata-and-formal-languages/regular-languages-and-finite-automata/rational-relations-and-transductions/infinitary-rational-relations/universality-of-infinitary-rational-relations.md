@@ -19,8 +19,8 @@ The source also shows (Theorem 4.7) that deciding whether $R(\mathcal T_z)$ is s
 
 ## Proof depends on
 
-- [Universality of real-time Büchi one-counter automata is Π¹₂-complete](../../../omega-automata-and-timed-models/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/universality-of-one-counter-omega-languages.md)
-- [Inclusion and equivalence of real-time Büchi one-counter automata are Π¹₂-complete](../../../omega-automata-and-timed-models/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/inclusion-of-one-counter-omega-languages.md)
+- [Universality of real-time Büchi one-counter automata is Π¹₂-complete](../../../../omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/universality-of-one-counter-omega-languages.md)
+- [Inclusion and equivalence of real-time Büchi one-counter automata are Π¹₂-complete](../../../../omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/inclusion-of-one-counter-omega-languages.md)
 
 ## Expansion
 

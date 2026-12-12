@@ -2,7 +2,7 @@
 
 No algorithm decides whether a weighted automaton with nonnegative rational weights has bounded values; zero isolation, whether its values stay above some positive constant, is undecidable as well.
 
-Consider [weighted automata](../part-04/weighted-automata-over-a-semiring.md) over the semiring $(\mathbb Q_{\ge0},+,\cdot)$, each defining a function $\mathcal A:\Sigma^*\to\mathbb Q_{\ge0}$. An instance is a finite alphabet, a finite set of states and the initial, transition and final weights, each a nonnegative rational given as a fraction of integers; in the threshold problems the threshold $c$ is a nonnegative rational given the same way.
+Consider [weighted automata](../part-01/weighted-automata-over-a-semiring.md) over the semiring $(\mathbb Q_{\ge0},+,\cdot)$, each defining a function $\mathcal A:\Sigma^*\to\mathbb Q_{\ge0}$. An instance is a finite alphabet, a finite set of states and the initial, transition and final weights, each a nonnegative rational given as a fraction of integers; in the threshold problems the threshold $c$ is a nonnegative rational given the same way.
 
 **Theorem.** The following problems are undecidable for weighted automata over $(\mathbb Q_{\ge0},+,\cdot)$:
 1. (*boundedness*) is there a number $c$ with $\mathcal A(w)\le c$ for all $w\in\Sigma^*$?
@@ -13,13 +13,13 @@ The threshold problems remain undecidable for linearly ambiguous automata. For f
 
 ## Depends on
 
-- [Weighted automata over a semiring](../part-04/weighted-automata-over-a-semiring.md)
+- [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The emptiness problem for probabilistic automata is undecidable](../part-01/emptiness-problem-for-probabilistic-automata.md)
-- [The value-1 problem for probabilistic automata is undecidable](../part-04/value-1-problem-for-probabilistic-automata.md)
+- [The value-1 problem for probabilistic automata is undecidable](../part-01/value-1-problem-for-probabilistic-automata.md)
 
 ## Expansion
 

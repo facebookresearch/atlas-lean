@@ -2,7 +2,7 @@
 
 For the Levenshtein, longest-common-subsequence and Damerau–Levenshtein edit distances, no algorithm decides whether a rational relation given by a finite transducer has a uniformizer within bounded edit distance of some sequential function.
 
-**Definitions.** A finite-state transducer (as in [rational relations and transducers](../part-02/rational-relations-and-transducers.md)) recognizes a rational relation $R \subseteq A^* \times B^*$; a function is *sequential* if it is recognized by an input-deterministic transducer (see [sequential and subsequential functions](../part-02/sequential-and-subsequential-functions.md)). An *edit distance* $d$ on $B^*$ is the least number of allowed edit operations rewriting one word into another, and $\infty$ if there is none: $d_{lcs}$ allows insertions and deletions and $d_l$ (Levenshtein) insertions, deletions and substitutions, the instances of [edit distance under general letter costs](../../../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/general-cost-edit-distance.md) with $\mathrm{del} = \mathrm{ins} = 1$, $\mathrm{sub}(a, a) = 0$ and, for $a \ne b$, $\mathrm{sub}(a, b) = 1$ for $d_l$ and $\mathrm{sub}(a, b) = 2$ for $d_{lcs}$ (as in [insertion-deletion distance and longest common subsequences](../../../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/indel-distance-lcs-duality.md)), and $d_{dl}$ (Damerau–Levenshtein) also swaps of adjacent letters. For partial functions $f_1, f_2 : A^* \to B^*$,
+**Definitions.** A finite-state transducer (as in [rational relations and transducers](../part-01/rational-relations-and-transducers.md)) recognizes a rational relation $R \subseteq A^* \times B^*$; a function is *sequential* if it is recognized by an input-deterministic transducer (see [sequential and subsequential functions](../part-01/sequential-and-subsequential-functions.md)). An *edit distance* $d$ on $B^*$ is the least number of allowed edit operations rewriting one word into another, and $\infty$ if there is none: $d_{lcs}$ allows insertions and deletions and $d_l$ (Levenshtein) insertions, deletions and substitutions, the instances of [edit distance under general letter costs](../../../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/general-cost-edit-distance.md) with $\mathrm{del} = \mathrm{ins} = 1$, $\mathrm{sub}(a, a) = 0$ and, for $a \ne b$, $\mathrm{sub}(a, b) = 1$ for $d_l$ and $\mathrm{sub}(a, b) = 2$ for $d_{lcs}$ (as in [insertion-deletion distance and longest common subsequences](../../../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/indel-distance-lcs-duality.md)), and $d_{dl}$ (Damerau–Levenshtein) also swaps of adjacent letters. For partial functions $f_1, f_2 : A^* \to B^*$,
 
 $$
 d(f_1, f_2) = \sup \{ d(f_1(w), f_2(w)) : w \in \mathrm{dom}(f_1) \} \text{ if } \mathrm{dom}(f_1) = \mathrm{dom}(f_2), \qquad d(f_1, f_2) = \infty \text{ otherwise}.
@@ -16,8 +16,8 @@ The exact version, whether a rational relation has a sequential uniformizer, is 
 
 ## Depends on
 
-- [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
-- [Sequential and subsequential functions](../part-02/sequential-and-subsequential-functions.md)
+- [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
+- [Sequential and subsequential functions](../part-01/sequential-and-subsequential-functions.md)
 - [Edit distance under general letter costs](../../../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/general-cost-edit-distance.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

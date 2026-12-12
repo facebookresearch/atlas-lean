@@ -7,11 +7,11 @@ For a finite automaton reading pairs of letters, it is undecidable whether it ac
 1. (ACCEPTS-SHIFT) there is no algorithm that decides, given an alphabet $\Gamma$, a letter $c \notin \Gamma$ and a finite automaton $M$ over the alphabet $(\Gamma \cup \{c\})^2$, whether $M$ accepts a word $xc^n \times c^n x$ for some $x \in \Gamma^*$ and $n \ge 0$ (Theorem 2 of the source);
 2. (ACCEPTS-GENERAL-SHIFT) there is no algorithm that decides, given a finite automaton $M$ over an alphabet $\Sigma^2$, whether $M$ accepts $x \times y$ for some conjugates $x, y \in \Sigma^*$ (Theorem 7).
 
-Under the extra requirement $n \ge |x|$ the first problem becomes decidable in cubic time (Theorem 4), and whether a deterministic finite automaton accepts two distinct conjugates $uv \ne vu$ is decidable (Theorem 8). As a consequence, it is undecidable whether a $k$-automatic set of rationals contains a power of $k$ (Theorems 5 and 6); see [the companion page](whether-a-k-automatic-set-of-rationals-contains.md), which also fixes the conventions on denominators and exponents. As inputs, finite automata are given as [encoded NFAs](../../automata-decision-procedures-and-word-equations/encoded-finite-automata/encoded-nfa.md), as on that page.
+Under the extra requirement $n \ge |x|$ the first problem becomes decidable in cubic time (Theorem 4), and whether a deterministic finite automaton accepts two distinct conjugates $uv \ne vu$ is decidable (Theorem 8). As a consequence, it is undecidable whether a $k$-automatic set of rationals contains a power of $k$ (Theorems 5 and 6); see [the companion page](whether-a-k-automatic-set-of-rationals-contains.md), which also fixes the conventions on denominators and exponents. As inputs, finite automata are given as [encoded NFAs](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md), as on that page.
 
 ## Depends on
 
-- [Encoded NFA](../../automata-decision-procedures-and-word-equations/encoded-finite-automata/encoded-nfa.md)
+- [Encoded NFA](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

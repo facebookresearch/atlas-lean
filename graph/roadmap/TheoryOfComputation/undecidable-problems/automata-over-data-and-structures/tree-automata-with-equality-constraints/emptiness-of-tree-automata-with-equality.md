@@ -2,7 +2,7 @@
 
 When the transitions of a bottom-up tree automaton may test equality or disequality of arbitrary subterms of the current node, no algorithm decides whether the automaton accepts any tree; restricting the tests to direct subterms (siblings) restores decidability.
 
-A *tree automaton with equality and disequality constraints* (AWEDC) over a ranked alphabet is a nondeterministic bottom-up [tree automaton](../../../automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/part-01/bottom-up-finite-tree-automata.md) whose transitions are guarded by Boolean combinations of tests $t|_p=t|_{p'}$ and $t|_p\ne t|_{p'}$, comparing the subterms of the current term $t$ at positions $p,p'$, which may lie arbitrarily deep below the node. A test that refers to a position not in $t$ makes an equality test false and a disequality test true.
+A *tree automaton with equality and disequality constraints* (AWEDC) over a ranked alphabet is a nondeterministic bottom-up [tree automaton](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md) whose transitions are guarded by Boolean combinations of tests $t|_p=t|_{p'}$ and $t|_p\ne t|_{p'}$, comparing the subterms of the current term $t$ at positions $p,p'$, which may lie arbitrarily deep below the node. A test that refers to a position not in $t$ makes an equality test false and a disequality test true.
 
 **Theorem.** Emptiness of tree automata with arbitrary equality and disequality constraints between subterms is undecidable.
 
@@ -10,7 +10,7 @@ Restrictions have been proposed to regain decidability: constraints between dire
 
 ## Depends on
 
-- [Bottom-up finite tree automata](../../../automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/part-01/bottom-up-finite-tree-automata.md)
+- [Bottom-up finite tree automata](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

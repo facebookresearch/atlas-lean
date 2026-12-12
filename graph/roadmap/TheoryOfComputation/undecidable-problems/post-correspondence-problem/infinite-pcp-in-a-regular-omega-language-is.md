@@ -5,7 +5,7 @@ Deciding whether a Post correspondence instance has an infinite solution whose i
 
 An instance of the *infinite Post correspondence problem in a regular ω-language* ($\omega$-PCP(Reg)) consists of two
 $n$-tuples $(x_1, \dots, x_n)$ and $(y_1, \dots, y_n)$ of nonempty words over a finite alphabet $\Gamma$ and a Büchi
-automaton $\mathcal{A}$ over the alphabet $\{1, \dots, n\}$, accepting by the [Büchi condition](../../automata-and-formal-languages/omega-automata-and-timed-models/emptiness-of-b-chi-automata/mem-language-iff.md).
+automaton $\mathcal{A}$ over the alphabet $\{1, \dots, n\}$, accepting by the [Büchi condition](../../omega-automata-and-games/emptiness-of-b-chi-automata/mem-language-iff.md).
 A *solution* is an infinite sequence $i_1 i_2 i_3 \cdots \in L(\mathcal{A})$ with
 
 $$
@@ -26,7 +26,7 @@ source does not fix the size of $\Gamma$ in the instances produced by the reduct
 ## Depends on
 
 - [The infinite Post correspondence problem](the-infinite-post-correspondence-problem.md)
-- [Büchi acceptance condition](../../automata-and-formal-languages/omega-automata-and-timed-models/emptiness-of-b-chi-automata/mem-language-iff.md)
+- [Büchi acceptance condition](../../omega-automata-and-games/emptiness-of-b-chi-automata/mem-language-iff.md)
 - [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

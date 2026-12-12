@@ -14,8 +14,8 @@ It is the weighted length series of distinct accepted words if the automaton is 
 ## Proof depends on
 
 - [Walk length generating functions](walk-length-resolvent.md)
-- [Weighted automata over a semiring](../../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-04/weighted-automata-over-a-semiring.md)
-- [Linear representations of recognizable series](../../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-02/linear-representations-of-recognizable-series.md)
+- [Weighted automata over a semiring](../../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/weighted-automata-over-a-semiring.md)
+- [Linear representations of recognizable series](../../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/linear-representations-of-recognizable-series.md)
 
 ## Sources
 

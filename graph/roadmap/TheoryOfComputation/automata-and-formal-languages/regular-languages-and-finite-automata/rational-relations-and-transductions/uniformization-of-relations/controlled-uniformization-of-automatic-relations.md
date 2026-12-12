@@ -8,8 +8,8 @@ For rational relations, already the fixed control by $(\Sigma\Gamma)^*(\Sigma^* 
 
 ## Depends on
 
-- [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
-- [Sequential and subsequential functions](../part-02/sequential-and-subsequential-functions.md)
+- [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
+- [Sequential and subsequential functions](../part-01/sequential-and-subsequential-functions.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

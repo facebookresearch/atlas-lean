@@ -27,7 +27,7 @@ In contrast, the joint spectral radius is approximable: an algorithm computes it
 
 ## Depends on
 
-- [Semirings and formal power series on a free monoid](../part-03/semirings-and-formal-power-series.md)
+- [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

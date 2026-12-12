@@ -1,6 +1,6 @@
 # Equivalence of max-plus weighted automata is undecidable
 
-There is no algorithm that decides, given two [weighted automata](../part-04/weighted-automata-over-a-semiring.md) over the max-plus semiring
+There is no algorithm that decides, given two [weighted automata](weighted-automata-over-a-semiring.md) over the max-plus semiring
 $(\mathbb{N} \cup \{-\infty\}, \max, +, -\infty, 0)$, whether their behaviors are equal (Krob). More precisely, there are series
 $r_1, r_2 : \Sigma^* \to \mathbb{N} \cup \{-\infty\}$ such that each of the sets of max-plus weighted automata $\mathcal{A}$ with $\|\mathcal{A}\| = r_1$,
 with $\|\mathcal{A}\| \le r_1$, and with $r_2 \le \|\mathcal{A}\|$ is undecidable; the same holds over the min-plus semiring
@@ -8,7 +8,7 @@ $(\mathbb{N} \cup \{\infty\}, \min, +, \infty, 0)$. Krob reduced Hilbert's tenth
 
 ## Depends on
 
-- [Weighted automata over a semiring](../part-04/weighted-automata-over-a-semiring.md)
+- [Weighted automata over a semiring](weighted-automata-over-a-semiring.md)
 
 ## Proof depends on
 

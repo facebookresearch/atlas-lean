@@ -1,6 +1,6 @@
 # Ginsburg–Rose characterization of sequential functions
 
-A partial function $\alpha : A^* \to B^*$ is [sequential](../part-02/sequential-and-subsequential-functions.md) if and only if
+A partial function $\alpha : A^* \to B^*$ is [sequential](sequential-and-subsequential-functions.md) if and only if
 
 1. $\alpha$ preserves prefixes: $\alpha(1) = 1$, and $\alpha(xy)$ defined implies $\alpha(xy) \in \alpha(x) B^*$;
 2. there is an integer $M$ such that $ua \in \mathrm{dom}(\alpha)$ and $\alpha(ua) = \alpha(u) y$ imply $|y| \le M$, for all $u \in A^*$ and $a \in A$;
@@ -8,7 +8,7 @@ A partial function $\alpha : A^* \to B^*$ is [sequential](../part-02/sequential-
 
 ## Depends on
 
-- [Sequential and subsequential functions](../part-02/sequential-and-subsequential-functions.md)
+- [Sequential and subsequential functions](sequential-and-subsequential-functions.md)
 
 ## Proof depends on
 
