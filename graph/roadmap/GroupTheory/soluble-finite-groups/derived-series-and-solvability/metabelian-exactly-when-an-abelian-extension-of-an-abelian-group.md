@@ -17,4 +17,6 @@ Let $G$ be a group. Then $G$ has a [normal subgroup](../../group-basics/normal-s
 
 ## Sources
 
-- K. Conrad, *Subgroup series II*, author’s PDF generated 24 November 2024, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf>, Remark 3.9, p. 7 (metabelian groups are those of solvable length at most $2$).
+- N. H. Sarmin, I. Gambo and S. M. S. Omer, [*The Conjugacy Classes of Metabelian Groups of Order at Most 24*](https://journals.utm.my/index.php/jurnalteknologi/article/download/4232/3948), Definition 1.1, p. 140, for the definition using an abelian normal subgroup and its quotient.
+- G. Baumslag, R. Mikhailov and K. E. Orr, *A New Look at Finitely Generated Metabelian Groups*, Contemp. Math. 582 (2012), [authors’ version](https://arxiv.org/pdf/1203.5431v1), §2, p. 2, for the criterion that the commutator subgroup $G' = [G,G]$ be abelian and its extension interpretation.
+- K. Conrad, *Subgroup series II*, Remark 3.9, p. 7.

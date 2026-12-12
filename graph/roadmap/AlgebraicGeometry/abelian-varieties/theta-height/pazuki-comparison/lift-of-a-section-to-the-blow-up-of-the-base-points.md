@@ -24,4 +24,4 @@ This node has no prerequisites.
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: the proof of Proposition 4.1, pp. 35–36; the numbering
   agrees with arXiv:0907.1458v2, §4.1, p. 14 there ("Let P̃ : S → X̃ the section of π̃ := π ◦ ν :
-  X̃ → S which lifts P : S → X (it exists by the properness of the map ν : X̃ → X)").
+  X̃ → S which lifts P : S → X (it exists by the properness of the map ν : X̃ → X)"). (not read; unverified)

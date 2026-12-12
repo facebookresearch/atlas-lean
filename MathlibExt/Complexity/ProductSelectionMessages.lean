@@ -26,10 +26,10 @@ $\binom nt^k(n^k-t^k)^m<(n^k)^m$, a fixed list of $m$ answer tuples works for ev
 Alice need only send the index of a tuple in the list. The subtraction in the criterion is
 $\max\{n^k-t^k,0\}$; no positive size assumptions are required.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 1, Exercise 1.10, p. 31.
-The finite counting criterion is the probabilistic construction for the parallel case. -/
+The existence of a single message book for every admissible input is proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+Chapter 1, Exercise 1.10, p. 31. -/
 theorem product_selection_messages (n t k m : ℕ)
     (h : n.choose t ^ k * (n ^ k - t ^ k) ^ m < (n ^ k) ^ m) :
     ∃ book : Fin m → Fin k → Fin n, ∀ A : Fin k → Finset (Fin n),
