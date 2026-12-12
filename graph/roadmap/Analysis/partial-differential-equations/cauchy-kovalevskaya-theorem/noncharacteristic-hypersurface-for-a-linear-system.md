@@ -6,7 +6,9 @@ $$\Lambda(x_0,\xi)=\sum_{|\alpha|=m} A_\alpha(x_0)\xi^\alpha,\qquad \xi^\alpha=\
 
 The hypersurface is noncharacteristic at $x_0$ precisely when $\det\Lambda(x_0,D\phi(x_0))\ne0$. This tests the linear operator on the conormal to the surface; the lower-order coefficients do not enter the test.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
