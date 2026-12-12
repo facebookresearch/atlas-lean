@@ -8,4 +8,5 @@
 - [$0$ lies in the spectrum of $x \mapsto f(x)\,y$ when $f$ has a nontrivial kernel](mem-spectrum-smul-right-zero.md)
 - [Spectrum of the operator $x \mapsto f(x)\,y$](spectrum-smul-right.md)
 - [Spectrum of $x \mapsto f(x)\,y$ when $f(y) = 0$](spectrum-smul-right-of-apply-eq-zero.md)
+- [Averaging the spectral measure over a real rank-one coupling](spectral-averaging-over-a-rank-one-coupling.md)
 - [Spectrum of the operator $z \mapsto \langle y, z \rangle\,x$ on a Hilbert space](spectrum-rank-one.md)
