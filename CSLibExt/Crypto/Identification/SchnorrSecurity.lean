@@ -177,6 +177,11 @@ theorem simTranscript_respond {g : G} (hg : g ^ q = 1) (x k r : ZMod q) :
   rw [respond, gpow_add hg, mul_comm r x, gpow_mul hg, mul_comm, ← mul_assoc, inv_mul_cancel,
     one_mul]
 
+/-- For the secret key `x`, the bijection `(k, c) ↦ (c, c x + k)` from prover coins and challenges
+in `C` to challenges in `C` and answers, with inverse `(c, s) ↦ (s - c x, c)`. -/
+private def honestSimEquiv (x : ZMod q) (C : Finset (ZMod q)) : ZMod q × C ≃ C × ZMod q :=
+  (Equiv.prodCongrLeft fun c : C => Equiv.addLeft (c.val * x)).trans (Equiv.prodComm _ _)
+
 -- Honest-verifier zero knowledge with challenges uniform in `C` (Boneh and Shoup, Theorem 19.4):
 -- the honest conversation `(g ^ k, c, c x + k)`, for `(k, c)` uniform on `ZMod q × C`, has the law
 -- of the simulated conversation `(g ^ s * (y ^ c)⁻¹, c, s)`, for `(c, s)` uniform on `C × ZMod q`.
@@ -184,12 +189,7 @@ theorem map_honestTranscript_eq_map_simTranscript {g : G} (hg : g ^ q = 1)
     (C : Finset (ZMod q)) [Nonempty C] (x : ZMod q) :
     (uniformOfFintype (ZMod q × C)).map (fun kc => honestTranscript g x (kc.1, kc.2)) =
       (uniformOfFintype (C × ZMod q)).map fun cs => simTranscript g (gpow g x) (cs.1, cs.2) := by
-  let e : ZMod q × C ≃ C × ZMod q :=
-    { toFun := fun kc => (kc.2, respond x kc.1 kc.2)
-      invFun := fun cs => (cs.2 - cs.1 * x, cs.1)
-      left_inv := fun kc => by simp [respond]
-      right_inv := fun cs => by simp [respond] }
-  rw [← uniformOfFintype_map_equiv e, PMF.map_comp]
+  rw [← uniformOfFintype_map_equiv (honestSimEquiv x C), PMF.map_comp]
   congr 1
   funext kc
   exact (simTranscript_respond hg x kc.1 kc.2).symm
@@ -289,19 +289,16 @@ theorem eavesdropGame_eq_directAttackGame {g : G} (hg : g ^ q = 1) (C : Finset (
     [Nonempty C] (A : Eavesdropper G q Q S) :
     eavesdropGame hg C A = directAttackGame hg C (A.toImpersonator g C) := by
   let e : ZMod q × S × (Fin Q → ZMod q × C) ≃ ZMod q × S × (Fin Q → C × ZMod q) :=
-    { toFun := fun ω => (ω.1, ω.2.1, fun i => ((ω.2.2 i).2, respond ω.1 (ω.2.2 i).1 (ω.2.2 i).2))
-      invFun := fun ω => (ω.1, ω.2.1, fun i => ((ω.2.2 i).2 - (ω.2.2 i).1 * ω.1, (ω.2.2 i).1))
-      left_inv := fun ω => by simp [respond]
-      right_inv := fun ω => by simp [respond] }
+    Equiv.prodShear (Equiv.refl _) fun x =>
+      (Equiv.refl S).prodCongr (Equiv.piCongrRight fun _ => honestSimEquiv x C)
   have hw : ∀ ω c, eavesdropWins hg C A ω c =
       directAttackWins hg (A.toImpersonator g C) (e ω) c := by
     intro ω c
-    have hT : simTranscripts g C (gpow g ω.1)
-        (fun i => ((ω.2.2 i).2, respond ω.1 (ω.2.2 i).1 (ω.2.2 i).2)) =
-          honestTranscripts g C ω.1 ω.2.2 :=
-      funext fun i => simTranscript_respond hg ω.1 _ _
-    simp only [eavesdropWins, directAttackWins, Eavesdropper.toImpersonator, e, Equiv.coe_fn_mk,
-      hT]
+    have hT : simTranscripts g C (gpow g ω.1) (fun i => honestSimEquiv ω.1 C (ω.2.2 i)) =
+        honestTranscripts g C ω.1 ω.2.2 :=
+      funext fun i => simTranscript_respond hg ω.1 (ω.2.2 i).1 (ω.2.2 i).2
+    rw [eavesdropWins, ← hT]
+    rfl
   rw [eavesdropGame, directAttackGame, ← uniformOfFintype_map_equiv e, PMF.bind_map]
   congr 1
   funext ω
