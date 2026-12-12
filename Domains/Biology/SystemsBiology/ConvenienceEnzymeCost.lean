@@ -174,43 +174,53 @@ private theorem reverseLaw_rate (l : ConvenienceRate E) (hk : (l.equilibrium : �
   field_simp [hk]
   ring
 
+omit [Fintype R] in
+private theorem exists_orientation {x : E} (hx : x ∈ domain A V) :
+    ∃ A' : R → ConvenienceRate E, (∀ j y, (A' j).rateAtLog y = (A j).rateAtLog y) ∧
+      (∀ j, V j ≠ 0 → 0 < V j / (A' j).scale) ∧ ∀ j, A' j = A j ∨ A' j = reverseLaw (A j) := by
+  classical
+  let flip (j : R) := V j / (A j).scale < 0 ∧ ((A j).equilibrium : ℝ) ≠ 0
+  let A' (j : R) := if flip j then reverseLaw (A j) else A j
+  refine ⟨A', ?_, ?_, ?_⟩
+  · intro j y
+    by_cases h : flip j
+    · simpa only [A', ite_eq_left h] using reverseLaw_rate (A j) h.2 y
+    · simp only [A', ite_eq_right h]
+  · intro j hj
+    have hp := (hx j hj).2
+    rw [demand_eq] at hp
+    rcases div_pos_iff.mp hp with ⟨h, _⟩ | ⟨h, hd⟩
+    · have ht := (mul_pos_iff_of_pos_right (relativeDenom_pos _ _)).mp h
+      have hh : ¬ flip j := fun hh => ht.not_gt hh.1
+      simpa only [A', ite_eq_right hh] using ht
+    · have ht : V j / (A j).scale < 0 := lt_of_not_ge fun hn =>
+        (not_lt_of_ge (mul_nonneg hn (relativeDenom_pos (A j) x).le)) h
+      have hk : ((A j).equilibrium : ℝ) ≠ 0 := by
+        intro hz
+        rw [hz, zero_mul, sub_zero] at hd
+        exact (not_lt_of_ge zero_le_one) hd
+      have hh : flip j := ⟨ht, hk⟩
+      simp only [A', ite_eq_left hh, reverseLaw]
+      rw [← div_div, div_neg]
+      exact div_pos (neg_pos.mpr ht) (lt_of_le_of_ne (A j).equilibrium.coe_nonneg hk.symm)
+  · intro j
+    by_cases h : flip j <;> simp [A', h]
+
 /-- **Convexity of enzyme cost in log concentrations.** For finitely many fixed signed fluxes
 and convenience kinetics at fixed external concentrations, the cost `∑ⱼ Vⱼ/fⱼ(exp y)` is convex
 on its exact compatibility domain: every used reaction has a nonzero rate and positive enzyme
-demand. Each rate is a scaled difference of concentration monomials divided by a nonempty
-positive-coefficient polynomial. Reverse fluxes, unused reactions, zero equilibrium coefficients
-and an empty domain are all allowed. No orientation or convexity assumption is needed.
+demand. Each denominator is a finite nonempty sum `∑ᵢ cᵢ exp(Lᵢ(y))`, with `cᵢ > 0` and `Lᵢ`
+real linear forms. The source's positive-coefficient polynomials are the special case with
+nonnegative integer monomial exponents in the original concentrations. Reverse fluxes, unused
+reactions, zero equilibrium coefficients and an empty domain are allowed.
 Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, Eq. (9), S1 Text, pp. 1–2. -/
 theorem convexOn_enzymeCost_convenience :
     ConvexOn ℝ {y | Compatible (fun j => (A j).rateAtLog y) V}
       (fun y => enzymeCost (fun j => (A j).rateAtLog y) V) := by
-  classical
   change ConvexOn ℝ (domain A V) _
   by_cases hne : (domain A V).Nonempty
   · obtain ⟨x, hx⟩ := hne
-    let flip (j : R) := V j / (A j).scale < 0 ∧ ((A j).equilibrium : ℝ) ≠ 0
-    let A' (j : R) := if flip j then reverseLaw (A j) else A j
-    have heq (j : R) (y : E) : (A' j).rateAtLog y = (A j).rateAtLog y := by
-      by_cases h : flip j
-      · simpa only [A', ite_eq_left h] using reverseLaw_rate (A j) h.2 y
-      · simp only [A', ite_eq_right h]
-    have hor (j : R) (hj : V j ≠ 0) : 0 < V j / (A' j).scale := by
-      have hp := (hx j hj).2
-      rw [demand_eq] at hp
-      rcases div_pos_iff.mp hp with ⟨h, _⟩ | ⟨h, hd⟩
-      · have ht := (mul_pos_iff_of_pos_right (relativeDenom_pos _ _)).mp h
-        have hh : ¬ flip j := fun hh => ht.not_gt hh.1
-        simpa only [A', ite_eq_right hh] using ht
-      · have ht : V j / (A j).scale < 0 := lt_of_not_ge fun hn =>
-          (not_lt_of_ge (mul_nonneg hn (relativeDenom_pos (A j) x).le)) h
-        have hk : ((A j).equilibrium : ℝ) ≠ 0 := by
-          intro hz
-          rw [hz, zero_mul, sub_zero] at hd
-          exact (not_lt_of_ge zero_le_one) hd
-        have hh : flip j := ⟨ht, hk⟩
-        simp only [A', ite_eq_left hh, reverseLaw]
-        rw [← div_div, div_neg]
-        exact div_pos (neg_pos.mpr ht) (lt_of_le_of_ne (A j).equilibrium.coe_nonneg hk.symm)
+    obtain ⟨A', heq, hor, _⟩ := exists_orientation A V hx
     simpa only [domain, heq] using convex_cost_oriented A' V hor
   · rw [Set.not_nonempty_iff_eq_empty.mp hne]
     exact ⟨convex_empty, by simp⟩
@@ -296,5 +306,217 @@ theorem exists_minimizer_enzymeCost {I : Type*} [Finite I] (f : (I → ℝ) → 
     exact hwmin hu
   have heq := hstrict.eq_of_isMinOn (hmin hz.1 hz.2) (hmin hx hm) (hmem hz.1) (hmem hx)
   exact (hel hz.1).symm.trans ((congrArg expVec heq).trans (hel hx))
+
+section Mechanisms
+
+/-- The five reversible kinetic families distinguished by their denominator monomials. The random
+family is the rapid-equilibrium case, not an arbitrary random binding law.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, pp. 1–9. -/
+inductive ReversibleFamily where
+  /-- Reversible uni-uni Michaelis–Menten kinetics.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, pp. 1–2. -/
+  | michaelisMenten
+  /-- Ordered substrate binding and product release.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, Theorem 1. -/
+  | ordered
+  /-- Random binding under the rapid-equilibrium assumption.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, p. 9. -/
+  | rapidEquilibriumRandom
+  /-- Thorell–Chance kinetics without a central complex.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, Lemma 2. -/
+  | thorellChance
+  /-- Ping-pong kinetics with equal numbers of substrates and products.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, Lemma 3. -/
+  | pingPong
+
+variable {I : Type*}
+
+/-- A reactant slot `some i` selects the internal log concentration `yᵢ`; `none` is a fixed
+external reactant, whose positive multiplicative factor is absorbed into the coefficients.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, Eq. (9) and S1 Text. -/
+def reactantCoordinate : Option I → (I → ℝ) →ₗ[ℝ] ℝ
+  | none => 0
+  | some i => LinearMap.proj i
+
+/-- The log monomial for a list of reactant slots is the sum of their internal log coordinates,
+with multiplicity. The empty product and all fixed external factors have zero linear exponent.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, pp. 1–4. -/
+noncomputable def reactantExponent : List (Option I) → (I → ℝ) →ₗ[ℝ] ℝ
+  | [] => 0
+  | a :: s => reactantCoordinate a + reactantExponent s
+
+/-- Structural denominator signatures of reversible kinetics, with substrate list `s` and
+product list `p` in release order. The two numerator exponents are the full reactant sums and
+`K > 0`. A term means a denominator monomial with its positive coefficient; extra positive
+terms are allowed. Michaelis–Menten requires `1,s₁,p₁`; ordered and Thorell–Chance require
+all substrate prefixes and product suffixes, including `1`; rapid-equilibrium random contains
+every substrate-only and product-only subproduct. For `M`-by-`M` ping-pong with `M ≥ 2`,
+the terms are the products of all substrates except one and all products except one.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, pp. 1–9,
+Theorem 1, Lemmas 2–3 and “Rapid Equilibrium Random Mechanism”. -/
+def ConvenienceRate.HasFamilyTerms (l : ConvenienceRate (I → ℝ)) (family : ReversibleFamily)
+    (s p : List (Option I)) : Prop :=
+  l.substrate = reactantExponent s ∧ l.product = reactantExponent p ∧ 0 < l.equilibrium ∧
+  let occurs := fun L => ∃ t, (l.term t).2 = L
+  let prefixes := fun (w : List (Option I)) => ∀ n, occurs (reactantExponent (w.take n))
+  match family with
+  | .michaelisMenten => ∃ a b, s = [a] ∧ p = [b] ∧ occurs 0 ∧
+      occurs (reactantCoordinate a) ∧ occurs (reactantCoordinate b)
+  | .ordered | .thorellChance => prefixes s ∧ prefixes p.reverse
+  | .rapidEquilibriumRandom =>
+      (∀ w, w.Sublist s → occurs (reactantExponent w)) ∧
+      (∀ w, w.Sublist p → occurs (reactantExponent w))
+  | .pingPong => 2 ≤ s.length ∧ s.length = p.length ∧
+      (∀ a ∈ s, occurs (reactantExponent s - reactantCoordinate a)) ∧
+      (∀ a ∈ p, occurs (reactantExponent p - reactantCoordinate a))
+
+private theorem eq_coords_of_prefix (s : List (Option I)) {x y : I → ℝ}
+    (h : ∀ n, reactantExponent (s.take n) x = reactantExponent (s.take n) y) :
+    ∀ a ∈ s, reactantCoordinate a x = reactantCoordinate a y := by
+  induction s with
+  | nil => simp
+  | cons a s ih =>
+    have ha : reactantCoordinate a x = reactantCoordinate a y := by
+      simpa [reactantExponent] using h 1
+    have hs (n : ℕ) : reactantExponent (s.take n) x = reactantExponent (s.take n) y := by
+      simpa only [List.take_succ_cons, reactantExponent, LinearMap.add_apply, ha, add_right_inj]
+        using h (n + 1)
+    intro b hb
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact ha
+    · exact ih hs b hb
+
+private theorem exponent_difference (s : List (Option I)) {x y : I → ℝ} {t : ℝ}
+    (h : ∀ a ∈ s, reactantCoordinate a x - reactantCoordinate a y = t) :
+    reactantExponent s x - reactantExponent s y = (s.length : ℝ) * t := by
+  induction s with
+  | nil => simp [reactantExponent]
+  | cons a s ih =>
+    have ha := h a (by simp)
+    have hs := ih fun b hb => h b (List.mem_cons_of_mem _ hb)
+    simp only [reactantExponent, LinearMap.add_apply, List.length_cons, Nat.cast_add, Nat.cast_one]
+    linarith
+
+private theorem ping_coordinates (s p : List (Option I)) {x y : I → ℝ} (hp₂ : 2 ≤ p.length)
+    (hs : ∀ a ∈ s, (reactantExponent s - reactantCoordinate a) x -
+      (reactantExponent s - reactantCoordinate a) y = reactantExponent s x - reactantExponent s y)
+    (hp : ∀ a ∈ p, (reactantExponent p - reactantCoordinate a) x -
+      (reactantExponent p - reactantCoordinate a) y = reactantExponent s x - reactantExponent s y) :
+    (∀ a ∈ s, reactantCoordinate a x = reactantCoordinate a y) ∧
+      ∀ a ∈ p, reactantCoordinate a x = reactantCoordinate a y := by
+  have hs' (a) (ha : a ∈ s) : reactantCoordinate a x = reactantCoordinate a y := by
+    have h := hs a ha
+    simp only [LinearMap.sub_apply] at h
+    linarith
+  have hS := exponent_difference s (x := x) (y := y) (t := 0) fun a ha => sub_eq_zero.mpr (hs' a ha)
+  have hp' (a) (ha : a ∈ p) : reactantCoordinate a x - reactantCoordinate a y =
+      reactantExponent p x - reactantExponent p y := by
+    have h := hp a ha
+    simp only [LinearMap.sub_apply] at h
+    linarith [hS]
+  have hP := exponent_difference p hp'
+  have hlen : (1 : ℝ) < p.length := by exact_mod_cast hp₂
+  have hz : ((p.length : ℝ) - 1) * (reactantExponent p x - reactantExponent p y) = 0 := by
+    linarith only [hP]
+  have hzero := (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hlen.ne')
+  exact ⟨hs', fun a ha => sub_eq_zero.mp ((hp' a ha).trans hzero)⟩
+
+private theorem family_coordinates {l : ConvenienceRate (I → ℝ)} {family : ReversibleFamily}
+    {s p : List (Option I)} {x y : I → ℝ} (hf : l.HasFamilyTerms family s p)
+    (q : (I → ℝ) →ₗ[ℝ] ℝ) (hq : q = l.substrate ∨ q = l.product)
+    (hflat : ∀ t, ((l.term t).2 - q) x = ((l.term t).2 - q) y) :
+    ∀ a, a ∈ s ∨ a ∈ p → reactantCoordinate a x = reactantCoordinate a y := by
+  obtain ⟨hs, hp, _, hterms⟩ := hf
+  have diff (L : (I → ℝ) →ₗ[ℝ] ℝ) (hL : ∃ t, (l.term t).2 = L) :
+      L x - L y = q x - q y := by
+    obtain ⟨t, rfl⟩ := hL
+    have h := hflat t
+    simp only [LinearMap.sub_apply] at h
+    linarith
+  have anchored (h0 : ∃ t, (l.term t).2 = 0) (L : (I → ℝ) →ₗ[ℝ] ℝ)
+      (hL : ∃ t, (l.term t).2 = L) : L x = L y := by
+    have hzero := diff 0 h0
+    simp only [LinearMap.zero_apply, sub_self] at hzero
+    linarith [diff L hL]
+  have prefixCase (h₁ : ∀ n, ∃ t, (l.term t).2 = reactantExponent (s.take n))
+      (h₂ : ∀ n, ∃ t, (l.term t).2 = reactantExponent (p.reverse.take n)) :
+      ∀ a, a ∈ s ∨ a ∈ p → reactantCoordinate a x = reactantCoordinate a y := by
+    have h0 : ∃ t, (l.term t).2 = 0 := h₁ 0
+    rintro a (ha | ha)
+    · exact eq_coords_of_prefix s (fun n => anchored h0 _ (h₁ n)) a ha
+    · exact eq_coords_of_prefix p.reverse (fun n => anchored h0 _ (h₂ n)) a
+        (List.mem_reverse.mpr ha)
+  cases family with
+  | michaelisMenten =>
+    obtain ⟨a, b, rfl, rfl, h0, ha, hb⟩ := hterms
+    rintro i (hi | hi)
+    · obtain rfl := List.mem_singleton.mp hi
+      exact anchored h0 _ ha
+    · obtain rfl := List.mem_singleton.mp hi
+      exact anchored h0 _ hb
+  | ordered => exact prefixCase hterms.1 hterms.2
+  | thorellChance => exact prefixCase hterms.1 hterms.2
+  | rapidEquilibriumRandom =>
+    obtain ⟨h₁, h₂⟩ := hterms
+    have h0 : ∃ t, (l.term t).2 = 0 := h₁ [] (List.nil_sublist s)
+    rintro a (ha | ha)
+    · simpa [reactantExponent] using anchored h0 _ (h₁ [a] (List.singleton_sublist.mpr ha))
+    · simpa [reactantExponent] using anchored h0 _ (h₂ [a] (List.singleton_sublist.mpr ha))
+  | pingPong =>
+    obtain ⟨hs₂, hlen, hleft, hright⟩ := hterms
+    rcases hq with rfl | rfl
+    · rw [hs] at diff
+      obtain ⟨h₁, h₂⟩ := ping_coordinates s p (hlen ▸ hs₂)
+        (fun a ha => diff _ (hleft a ha)) (fun a ha => diff _ (hright a ha))
+      exact fun a ha => ha.elim (h₁ a) (h₂ a)
+    · rw [hp] at diff
+      obtain ⟨h₂, h₁⟩ := ping_coordinates p s hs₂
+        (fun a ha => diff _ (hright a ha)) (fun a ha => diff _ (hleft a ha))
+      exact fun a ha => ha.elim (h₁ a) (h₂ a)
+
+/-- **Strict log-concentration convexity for the five reversible mechanisms.** In a finite
+reaction network let every used reaction have the positive denominator terms of reversible
+Michaelis–Menten, ordered, rapid-equilibrium random, Thorell–Chance or ping-pong kinetics, with
+full substrate and product monomials as numerator exponents and positive equilibrium coefficient.
+Each internal coordinate must occur as a substrate or product of at least one used reaction;
+external slots are fixed. Then `∑ⱼ Vⱼ/fⱼ(exp y)` is strictly convex on the compatible log
+domain, including for signed fluxes and arbitrary additional positive denominator terms. No
+rank or exponent-separation hypothesis is needed. For ping-pong the two equal arities are at
+least two; the reversible uni-uni case uses the Michaelis–Menten signature.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, S1 Text, pp. 1–9,
+Theorem 1, Lemmas 2–3 and “Rapid Equilibrium Random Mechanism”. -/
+theorem strictConvexOn_enzymeCost_reversibleFamilies (A : R → ConvenienceRate (I → ℝ)) (V : R → ℝ)
+    (family : R → ReversibleFamily) (s p : R → List (Option I))
+    (hshape : ∀ j, V j ≠ 0 → (A j).HasFamilyTerms (family j) (s j) (p j))
+    (hcover : ∀ i : I, ∃ j, V j ≠ 0 ∧ (some i ∈ s j ∨ some i ∈ p j)) :
+    StrictConvexOn ℝ {y | Compatible (fun j => (A j).rateAtLog y) V}
+      (fun y => enzymeCost (fun j => (A j).rateAtLog y) V) := by
+  classical
+  change StrictConvexOn ℝ (domain A V) _
+  by_cases hne : (domain A V).Nonempty
+  · obtain ⟨z, hz⟩ := hne
+    obtain ⟨A', heq, hor, hside⟩ := exists_orientation A V hz
+    suffices StrictConvexOn ℝ (domain A' V) (fun y => enzymeCost (fun j => (A' j).rateAtLog y) V) by
+      simpa only [domain, heq] using this
+    apply strictConvexOn_enzymeCost_convenience A' V hor
+    intro x _ y _ hxy
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hxy
+    obtain ⟨j, hj, hc⟩ := hcover i
+    have witness (q : (I → ℝ) →ₗ[ℝ] ℝ) (hq : q = (A j).substrate ∨ q = (A j).product) :
+        ∃ t, (((A j).term t).2 - q) x ≠ (((A j).term t).2 - q) y := by
+      by_contra! hflat
+      exact hi (family_coordinates (hshape j hj) q hq hflat (some i) hc)
+    refine ⟨j, hj, ?_⟩
+    rcases hside j with h | h
+    · rw [h]
+      obtain ⟨t, ht⟩ := witness _ (Or.inl rfl)
+      exact ⟨t, 0, by simp, by simpa using ht⟩
+    · rw [h]
+      obtain ⟨t, ht⟩ := witness _ (Or.inr rfl)
+      exact ⟨t, 0, by simp, by simpa [reverseLaw] using ht⟩
+  · rw [Set.not_nonempty_iff_eq_empty.mp hne]
+    exact ⟨convex_empty, by simp⟩
+
+end Mechanisms
 
 end MetabolicNetwork.SpecificFlux
