@@ -11,7 +11,8 @@ Deleting common first symbols and common last symbols as long as they agree ther
 
 - both sides are empty, and every substitution is a solution;
 - one side is empty and the other is not, and there is no solution, since a nonempty side evaluates to $\varepsilon$ only when it is a nonempty word in $X$ alone and $S(X) = \varepsilon$;
-- both sides are nonempty, and then, after exchanging them if necessary, one side begins with a constant and the other with $X$, so that the equation reads
+- both sides are nonempty and begin with different constants, or end with different constants, and there is no solution, by 2;
+- both sides are nonempty, one of them begins with a constant and the other with $X$, and one of them ends with a constant and the other with $X$; then, after exchanging the two sides if necessary, the equation reads
 
 $$A_0 X A_1 \cdots X A_{n_{\mathcal A}} = X B_1 \cdots X B_{n_{\mathcal B}}$$
 

@@ -2,11 +2,11 @@
 
 A description of all solutions of a word equation with one variable is computed deterministically in time $O(n + \#_X \log n)$, where $n$ is the length of the equation and $\#_X$ the number of occurrences of the variable.
 
-Let $\Gamma$ be an alphabet of constants whose letters are integers from $\{1, 2, \dots, (|\mathcal A| + |\mathcal B|)^c\}$ for a fixed $c$, so that pairs of letters are sorted by radix sort in linear time, and let $\mathcal A = \mathcal B$ be a one-variable word equation, $\mathcal A, \mathcal B \in (\Gamma \cup \{X\})^*$, with $n_{\mathcal A}$ and $n_{\mathcal B}$ occurrences of $X$ in $\mathcal A$ and in $\mathcal B$. There is a deterministic algorithm that reports all solutions $S$ of $\mathcal A = \mathcal B$ with $S(X) \ne \varepsilon$ and runs in time
+Let $\Gamma$ be an alphabet of constants whose letters are integers from $\{1, 2, \dots, (|\mathcal A| + |\mathcal B|)^c\}$ for a fixed $c$, so that pairs of letters are sorted by radix sort in linear time, and let $\mathcal A = \mathcal B$ be a one-variable word equation, $\mathcal A, \mathcal B \in (\Gamma \cup \{X\})^*$ with $|\mathcal A| + |\mathcal B| \ge 1$, with $n_{\mathcal A}$ and $n_{\mathcal B}$ occurrences of $X$ in $\mathcal A$ and in $\mathcal B$. There is a deterministic algorithm that reports all solutions $S$ of $\mathcal A = \mathcal B$ with $S(X) \ne \varepsilon$ and runs in time
 
 $$O\bigl(|\mathcal A| + |\mathcal B| + (n_{\mathcal A} + n_{\mathcal B})\log(|\mathcal A| + |\mathcal B|)\bigr).$$
 
-A solution is reported by the length of $S(X)$, which determines it, and the substitutions reported are those of the form $S(X) = a^\ell$ for the current letter $a$ of the algorithm, each paired with the weights that turn its length into the length of the corresponding solution of the input equation; a case in which every such substitution is a solution is reported as that case rather than enumerated.
+The algorithm first brings the equation to its [normal form](normal-form.md). If the two sides cancel to the empty word, every substitution is a solution, and that is what is reported; if the cancellation leaves an equation with no solution, nothing is reported. Otherwise the equation has the form $A_0 X A_1 \cdots X A_{n_{\mathcal A}} = X B_1 \cdots X B_{n_{\mathcal B}}$, each solution is determined by the length of $S(X)$, and the substitutions reported are those of the form $S(X) = a^\ell$ for a letter $a$ of the equation the algorithm currently holds, each paired with the weights that turn $\ell$ into the length of the corresponding solution of the input equation; a case in which every such substitution is a solution is reported as that case rather than enumerated.
 
 ## Depends on
 
