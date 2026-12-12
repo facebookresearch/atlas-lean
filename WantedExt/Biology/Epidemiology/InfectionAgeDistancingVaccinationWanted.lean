@@ -185,24 +185,24 @@ Then:
    `v* = 𝓛[f₂, 0, δ](E₂)` a.e. on `[T₁, T]`.
 
 The hypotheses named with a leading `_` are ones the source states or assumes and the result
-does not need: `x₊ > 0` and `T₁ ≤ T` (the source's setting, with `T₁ < T`); `c₋ > 0` (`Q` is
-read only on `[c₋, c₀]`, and the Volterra equation for `c Z` has a bounded kernel); `∫₀^{x₊} γ = ∞`
-(`survival` vanishes at `x₊` by definition, and `Γ` enters only through integrals); the
-positivity of `A₀` and `A₂₁`, which enter the cost, the dual system and `E₂` only linearly; and
-`A₂₂ < A₂₁`, recording the source's `0 < A₂₂ ≪ A₂₁`, where "much smaller" has no precise
-meaning. The source calls the four constants relative weights of the cost items. For its
+does not need: `x₊ > 0` (the source's setting; for `x₊ ≤ 0` every force of infection vanishes);
+`∫₀^{x₊} γ = ∞` (`survival` vanishes at `x₊` by definition, and `Γ` enters only through
+integrals); the positivity of `A₀` and `A₂₁`, which enter the cost, the dual system and `E₂` only
+linearly; and `A₂₂ < A₂₁`, recording the source's `0 < A₂₂ ≪ A₂₁`, where "much smaller" has no
+precise meaning. The source calls the four constants relative weights of the cost items. For its
 existence theorem it assumes, instead of (34), its (16): `Q` convex and lower semicontinuous on
 `(0, c₀]`, `Q(x) → +∞` as `x → 0⁺` and `Q(c₀) = 0`; on `[c₋, c₀]`, (34) gives what that proof
-uses. It takes `δ` a positive rate; the admissible set needs `0 ≤ δ`. `Q'` on `[c₋, c₀]` is the
-derivative within `[c₋, c₀]`.
+uses. The source takes `c₋ > 0` and `T₁ < T`; the result uses `0 ≤ c₋` (for `0 ≤ Z`) and
+`T₁ ≤ T` (for `0 ≤ T`). It takes `δ` a positive rate; the admissible set needs `0 ≤ δ`. `Q'` on
+`[c₋, c₀]` is the derivative within `[c₋, c₀]`.
 
 Source: arXiv:2405.06628, Section 4 (the proposition on the Volterra equation and the existence
 theorem) and Section 5 (the proposition on the dual system and the first-order optimality
 theorem). -/
 theorem_wanted optimal_distancing_vaccination (xp δ cm c0 T₁ T A₀ A₁ A₂₁ A₂₂ : ℝ)
     (β₀ γ Y₀ Q : ℝ → ℝ)
-    (_hxp : 0 < xp) (hδ : 0 ≤ δ) (_hcm : 0 < cm) (hcmc0 : cm ≤ c0) (hT₁ : 0 ≤ T₁)
-    (_hT₁T : T₁ ≤ T)
+    (_hxp : 0 < xp) (hδ : 0 ≤ δ) (hcm : 0 < cm) (hcmc0 : cm ≤ c0) (hT₁ : 0 ≤ T₁)
+    (hT₁T : T₁ ≤ T)
     (hβ₀ : ∀ x ∈ Icc 0 xp, 0 ≤ β₀ x) (hβ₀_lip : ∃ K, LipschitzOnWith K β₀ (Icc 0 xp))
     (hγ : ∀ᵐ x ∂(volume.restrict (Ioo 0 xp)), 0 ≤ γ x)
     (hγ_loc : ∀ x ∈ Ico 0 xp, IntervalIntegrable γ volume 0 x)
