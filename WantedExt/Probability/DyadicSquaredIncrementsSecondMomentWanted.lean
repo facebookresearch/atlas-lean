@@ -11,16 +11,13 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.Process.Filtration
+public import MathlibExt.Probability.Martingale.DyadicQuadraticVariation
 
 open MeasureTheory
 open scoped BigOperators NNReal
+open MathlibExt.Probability.Martingale
 
 namespace WantedExt.Probability.DyadicSquaredIncrementsSecondMoment
-
-public noncomputable def dyadicQuadVar {Ω : Type*} (M : ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
-    (n : ℕ) (ω : Ω) : ℝ :=
-  ∑ j ∈ Finset.range ⌈(T : ℝ) * 2 ^ n⌉₊,
-    (M (min T (((j : ℝ≥0) + 1) / 2 ^ n)) ω - M (min T ((j : ℝ≥0) / 2 ^ n)) ω) ^ 2
 
 /-- **Uniform second-moment bound for dyadic squared increments.** Let `M` be a real martingale
 with continuous paths for a filtration `ℱ` satisfying the usual conditions (completeness
