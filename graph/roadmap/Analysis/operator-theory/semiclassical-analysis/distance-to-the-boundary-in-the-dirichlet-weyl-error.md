@@ -11,18 +11,21 @@ Only the first term integrates over the interior away from the boundary. The sec
 ## Depends on
 
 - [Eigenvalue counting function](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/counting-function.md): the count uses a strict spectral threshold.
-- [Dirichlet spectrum of an open set](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/is-dirichlet-spectrum.md): use the spectrum with a zero Dirichlet trace on the full boundary.
+- [Dirichlet spectrum of an open set](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/is-dirichlet-spectrum.md): this is the variational Dirichlet realization.
+- [Sobolev space $H^1_0(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md): on this possibly irregular domain the form domain is the closure of compactly supported smooth functions in $H^1(\Omega)$; no boundary trace operator is assumed.
 - [Semiclassical counting coefficient](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/semiclassical-counting-coefficient.md): the leading coefficient includes the volume of the domain.
-- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): the distance is measured to the whole boundary, not to the center of the nearest cube.
+- [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): $\Sigma=\partial\Omega$; its layer is taken in the ambient Euclidean space.
 
 ## Proof depends on
 
-- [Variational eigenvalue](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/variational-eigenvalue.md): imposing internal Dirichlet faces and, in the opposite direction, allowing independent Neumann faces gives lower and upper counts. A cube of side $s$ contributes an error on the order of $\lambda^{(d-1)/2}s^{d-1}$ when $s\sqrt{\lambda}$ is bounded below. For interior cubes replace $s^{-1}$ in $s^{d-1}=s^d/s$ by a constant times $\gamma^{-1}$. The remaining cubes have side comparable to $\lambda^{-1/2}$ and their total volume is bounded by the boundary-layer volume.
+- [Variational Eigenvalue antitone](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/variational-laplace-eigenvalues-on-riemannian-ma/variational-eigenvalue-antitone.md): restricting the trial space raises the levels and lowers the strict count; allowing independent Neumann trials on the covering cubes gives the opposite comparison.
+- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): throughout an interior cube the distance differs from the cube’s distance to the boundary by at most the cube diameter.
+- [Lattice-point count of a dilate with boundary error](../../../Geometry/discrete-geometry/part-01/lattice-points-in-dilated-regions/lattice-point-count-asymptotics.md): after identifying the cube spectrum with the appropriate orthant of a ball, this gives the required volume term and order of the counting error.
 
 ## Expansion
 
-Attach the truncated boundary-distance cube covering and the uniform scaled cube-count remainder needed to sum the Dirichlet–Neumann bracket in §13.2.3 and Remark 13.2.5(a), pp. 367–369.
+Attach the truncated distance-adapted partition in Remark 13.2.5(a), (13.2.12), p. 369, the inner Dirichlet and covering Neumann brackets in §13.2.3, pp. 367–368, and the strict cube-mode orthant counts in Theorem 13.2.2, p. 365 (box remainder: Theorem 13.2.4, (13.2.7), p. 366).
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=379), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.2.4, Remark 13.2.5(a), p. 369, (13.2.12). The cubical upper and lower comparisons with the domain volume and the convention for the two-sided layer are in §13.2.3, pp. 367–368, (13.2.9)–(13.2.10); the box counting estimate is Theorem 13.2.4, §13.2.2. Constants absorb fixed multiples in the layer thickness.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=379), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.2.4, Remark 13.2.5(a), p. 369, (13.2.12). The cubical upper and lower comparisons with the domain volume and the convention for the two-sided layer are in §13.2.3, pp. 367–368, (13.2.9)–(13.2.10); the orthant count is Theorem 13.2.2, p. 365, and the box estimate is Theorem 13.2.4, (13.2.7), p. 366, with normalization from the calculation immediately above it. Constants absorb fixed multiples in the layer thickness.
