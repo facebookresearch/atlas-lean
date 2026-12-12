@@ -1,12 +1,14 @@
-# A unit representation cannot be stretched at scale ℓ
+# Set-find reaches a separation of order log^(−2/3) n
 
-The geometric obstruction behind the structure theorem: beyond a threshold growing like the cube root of the logarithm, no unit representation admits matchings that are stretched in many directions.
+The first stage of the structure theorem's proof: the procedure that projects on a random direction and deletes close matched pairs already achieves a separation of order $\log^{-2/3} n$.
 
-**Definition (stretched).** An $\ell_2^2$ set of points $v_1, \dots, v_n \in \mathbb{R}^d$ is *$(t, \gamma, \beta)$-stretched at scale $\ell$* when, for at least a $\gamma$ fraction of directions $u$, there is a partial matching $M_u$ of $\beta n$ disjoint pairs $(i_m, j_m)$ with $\lVert v_{i_m} - v_{j_m} \rVert^2 \le \ell^2$ and $\langle u, v_{i_m} - v_{j_m} \rangle \ge t \ell / \sqrt{d}$, so that each matched pair has stretch at least $t$ in the direction $u$.
+**Setting.** Directions $u$ are drawn uniformly from the unit sphere $S^{d-1}$ of the ambient space $\mathbb{R}^d$ the points live in. The source's procedure *set-find*, given a separation parameter $\Delta$, projects the points on a random direction, takes the two extreme sets it cuts off, and repeatedly deletes pairs across them that are closer than $\Delta$.
 
-**Theorem.** For all $\gamma, \beta > 0$ there is a constant $C = C(\gamma, \beta)$ such that no unit $\ell_2^2$ representation is $(t, \gamma, \beta)$-stretched at any scale $\ell$ once $t > C (\log n)^{1/3}$.
+**Definition (matching cover).** A *$(\sigma, \delta, c')$-matching cover* of a set of points in $\mathbb{R}^d$ is a set $\mathcal{M}$ of matchings such that, for at least a fraction $\delta$ of directions $u$, there is a matching $M_u \in \mathcal{M}$ of at least $c'n$ pairs with $\langle v_i - v_j, u \rangle \ge 2\sigma/\sqrt{d}$ for every pair in it. Its *matching graph* is the multigraph union of all the matchings.
 
-Applied with $\ell = \sqrt{\Delta}$ and $t = 2\sigma/\sqrt{\Delta}$, this gives a separation $\Delta = O(\log^{-2/3} n)$ for which the source's set-finding procedure succeeds with constant probability.
+**Lemma.** For every set of $n$ points that is $(\sigma, \delta, c')$-matching covered with matching graph $M$, there are positive constants $a = a(\delta, c')$ and $b = b(\delta, c')$ such that for every $k \ge 1$, either $\lvert S_k \rvert \ge a^k n$, or some pair $(v_i, v_j)$ at distance at most $k$ in $M$ has $\lVert v_i - v_j \rVert \ge b\sigma/\sqrt{k}$.
+
+**Theorem.** Set-find finds a $\Delta$-separated set for a [$c$-spread unit $\ell_2^2$ representation](delta-separated-sets-and-spread-representations.md) with constant probability, for some $\Delta = \Omega(1/\log^{2/3} n)$.
 
 ## Depends on
 
@@ -14,12 +16,16 @@ Applied with $\ell = \sqrt{\Delta}$ and $t = 2\sigma/\sqrt{\Delta}$, this gives 
 
 ## Proof depends on
 
-None.
+Not broken down here.
 
 ## Expansion
 
-The source proves this from its matching-cover machinery: Lemma 7, whose proof occupies Section 4.2 and chains the matchings of many directions into a long path, with the covering lemmas of Section 4.1 behind it. Pages for the notion of a cover and for Lemma 7 would carry the proof.
+The theorem follows from the lemma together with the source's Lemma 3, that a failing set-find leaves a matching cover. The lemma itself is proved in Section 4.3 from the covering machinery of Sections 3.2 and 4: the uniform matching covers of Definition 5, and Lemmas 10 and 11. Pages for Lemma 3, for the covering notions and for that proof would carry it.
+
+## Remarks
+
+The source's claims beyond the statement above. On a later strengthening: "the aforementioned paper by J. R. Lee [2005] strengthened Case (1) of the lemma to show the existence of $S_k$ of size at least $\lvert M \rvert / 2$, and thus that Case (2) meets the stronger condition that $\lVert v_i - v_j \rVert \ge g\sigma$ for some constant $g$. This implies that SET-FIND without any modification finds large $(1/\sqrt{\log n})$-separated sets." (Section 3.3.)
 
 ## Sources
 
-- S. Arora, S. Rao and U. Vazirani, "Expander flows, geometric embeddings and graph partitioning", *Journal of the ACM* 56(2) (2009), Article 5, doi:[10.1145/1502793.1502794](https://doi.org/10.1145/1502793.1502794); read in the authors' full version dated 12 April 2004, hosted at [berkeley.edu](https://people.eecs.berkeley.edu/~vazirani/pubs/arvfull.pdf), whose numbering is used and whose text was not checked against the published article: Section 3.2, Definition 4 and Theorem 5, with the application of Theorem 5 that follows it.
+- S. Arora, S. Rao and U. Vazirani, "Expander flows, geometric embeddings and graph partitioning", *Journal of the ACM* 56(2) (2009), Article 5, pp. 5:1–5:37, doi:[10.1145/1502793.1502794](https://doi.org/10.1145/1502793.1502794); the published article, open on an author's page at [berkeley.edu](https://people.eecs.berkeley.edu/~vazirani/pubs/arvjacm.pdf): Section 3.2, Definition 4 and Lemma 3, p. 5:12; Section 3.3, Lemma 7, p. 5:14, and Theorem 8, p. 5:15; set-find itself on p. 5:11.

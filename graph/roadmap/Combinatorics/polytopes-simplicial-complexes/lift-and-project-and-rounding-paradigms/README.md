@@ -9,7 +9,7 @@ Integer programming, semidefinite programming, and approximation paradigms: Jain
 - [Primal–dual approximation schema for covering linear programs](primal-dual-approximation-schema-for-covering-lps.md)
 - [Negative-type metrics and the Goemans–Linial SDP relaxation](negative-type-metric-and-goemans-linial-sdp.md)
 - [Spread representations and Δ-separated sets](delta-separated-sets-and-spread-representations.md)
-- [A unit representation cannot be stretched at scale ℓ](stretched-representations-do-not-exist.md)
+- [Set-find reaches a separation of order log^(−2/3) n](stretched-representations-do-not-exist.md)
 - [The ARV structure theorem](arv-structure-theorem-statement.md)
 - [Arora–Rao–Vazirani sparsest cut approximation theorem](arora-rao-vazirani-sparsest-cut-theorem.md)
 - [Sherali–Adams polyhedral lift-and-project hierarchy](sherali-adams-polyhedral-hierarchy.md)
