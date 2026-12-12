@@ -15,22 +15,6 @@ Let $x_0, x_1, x_2, \ldots \in X^o$ be iterates of the Bregman gradient method: 
 
     and hence $f(x_N) - f(x^\star) \le \gamma\, V_{x_0}(x^\star) / N$.
 
-The condition on $f$, which the source calls condition (8), is weaker than a Lipschitz gradient: it bounds the gap between $f$ and its linearization by the Bregman divergence instead of by a squared norm. For the Euclidean $\omega(x) = \tfrac12 \|x\|_2^2$ the method is projected gradient descent with step $1/\gamma$. The iterates are assumed to stay in $X^o$, where the source evaluates the divergence $V_{x_t}$.
-
-**Proof.** The function minimized at step $t$ is convex on $X$ and differentiable at $x_{t+1} \in X^o$, so the optimality criterion gives
-
-$$\bigl(Df(x_t) + \gamma(\omega'(x_{t+1}) - \omega'(x_t))\bigr)(u - x_{t+1}) \ge 0$$
-
-for all $u \in X$, and the three-point identity rewrites this as
-
-$$Df(x_t)(x_{t+1} - u) \le \gamma\bigl(V_{x_t}(u) - V_{x_{t+1}}(u) - V_{x_t}(x_{t+1})\bigr).$$
-
-With the condition on $f$ at $(x_{t+1}, x_t)$ and the first-order inequality $f(x_t) + Df(x_t)(u - x_t) \le f(u)$ of the convex $f$,
-
-$$f(x_{t+1}) \le f(u) + \gamma\bigl(V_{x_t}(u) - V_{x_{t+1}}(u)\bigr) \qquad \text{for all } u \in X.$$
-
-Taking $u = x_t$ gives part 1, because $V_{x_{t+1}}(x_t) \ge 0$ by the first-order inequality for the convex $\omega$. Taking $u = x^\star$ and summing over $t = 0, \dots, N-1$ telescopes to the sum bound, since $V_{x_N}(x^\star) \ge 0$; by part 1 the last iterate is the best, which gives the rate.
-
 ## Expansion
 
 Statement prerequisites:
