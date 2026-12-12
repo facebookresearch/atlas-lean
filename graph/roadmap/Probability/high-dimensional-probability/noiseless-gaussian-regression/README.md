@@ -16,7 +16,7 @@
 - [Uniform angular success at a finite sample budget](finite-budget-angular-success.md)
 - [Reflection bounds angular success below a linear sample budget](reflection-at-constant-accuracy.md)
 - [Sample lower bounds for angular accuracy at two memory scales](angular-precision-memory-sample-theorem.md)
-- [Averaged fresh information across a finite-memory Gaussian block](hybrid-averaged-block-information.md)
+- [Averaged fresh information across a finite-memory Gaussian block](averaged-fresh-block-information/README.md)
 - [Mixed Gaussian moments of smoothed and exact projection densities](mixed-projection-density-moments.md)
 - [Spherical kernel-potential drift for actual Gaussian rows](one-block-spherical-kernel-drift.md)
 - [One-level replacement with an explicit message-entropy penalty](one-level-row-replacement.md)
