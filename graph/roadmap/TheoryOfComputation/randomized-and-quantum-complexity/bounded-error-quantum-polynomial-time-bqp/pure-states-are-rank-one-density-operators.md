@@ -8,11 +8,11 @@ Let $\mathcal{X}$ be a finite-dimensional complex Euclidean space. For every uni
 
 ## Proof depends on
 
-None.
+- [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
 
 ## Proof sketch
 
-$uu^*$ is positive semidefinite with trace $u^* u = 1$ and range spanned by $u$. A density operator of rank one has, by the spectral theorem, the form $\lambda uu^*$ for a unit vector $u$ and its only nonzero eigenvalue $\lambda$, and $\lambda = \operatorname{Tr}(\lambda uu^*) = 1$. If $v = \alpha u$ with $\lvert \alpha \rvert = 1$, then $vv^* = \lvert \alpha \rvert^2 uu^* = uu^*$. Conversely, if $uu^* = vv^*$, applying both sides to $u$ gives $u = (v^* u)\, v$, so $\lvert v^* u \rvert = 1$ and $v = \alpha u$ with $\alpha = (v^* u)^{-1}$.
+$uu^*$ is positive semidefinite with trace $u^* u = 1$ and range spanned by $u$. A density operator of rank one has, by the [spectral theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md), the form $\lambda uu^*$ for a unit vector $u$ and its only nonzero eigenvalue $\lambda$, and $\lambda = \operatorname{Tr}(\lambda uu^*) = 1$. If $v = \alpha u$ with $\lvert \alpha \rvert = 1$, then $vv^* = \lvert \alpha \rvert^2 uu^* = uu^*$. Conversely, if $uu^* = vv^*$, applying both sides to $u$ gives $u = (v^* u)\, v$, so $\lvert v^* u \rvert = 1$ and $v = \alpha u$ with $\alpha = (v^* u)^{-1}$.
 
 ## Sources
 
