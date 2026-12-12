@@ -29,7 +29,7 @@ cover it for a bounded input.
 
 * B. Boldin, O. Diekmann and J. A. J. Metz, *Population growth in discrete time: a renewal
   equation oriented survey*, Journal of Difference Equations and Applications 30 (2024),
-  1062–1090, <https://doi.org/10.1080/10236198.2023.2265499>; author version arXiv:2306.09193,
+  1062–1090, <https://doi.org/10.1080/10236198.2023.2265499>; author version arXiv:2306.09193v2,
   whose numbering is used: Section 2.1, Theorem 2.1 (Feller's renewal theorem) and Section 2.2,
   Theorem 2.5 (Thieme's renewal theorem).
 -/
@@ -53,7 +53,9 @@ theorem_wanted feller_subcritical {k g b : ℕ → ℝ} (hk : IsRenewalKernel k)
 
 /-- **Feller's renewal theorem, `ℛ₀ = 1`.** If `k` satisfies A1–A3, `g ≥ 0` is summable and `b`
 solves the renewal equation with `ℛ₀ = 1`, then `b(t) → ḡ(1) / ∑_{s ≥ 1} s k(s)`. When the mean age
-`∑_{s ≥ 1} s k(s)` is infinite, `meanAge k = 0` and the quotient is `0`, the limit of `b`.
+`∑_{s ≥ 1} s k(s)` is infinite, `meanAge k = 0` and the quotient is `0`, the limit of `b`. The case
+of a finite mean age is `tendsto_of_critical`, proved from the key renewal theorem of
+`MathlibExt.Probability.Renewal`; the case of an infinite mean age is the statement here.
 
 Source: Boldin–Diekmann–Metz (2024), Theorem 2.1. -/
 theorem_wanted feller_critical {k g b : ℕ → ℝ} (hk : IsRenewalKernel k)
@@ -62,7 +64,10 @@ theorem_wanted feller_critical {k g b : ℕ → ℝ} (hk : IsRenewalKernel k)
 
 /-- **Feller's renewal theorem, `ℛ₀ > 1`.** If `k` satisfies A1–A3, `g ≥ 0` is summable and `b`
 solves the renewal equation with `ℛ₀ > 1`, then the Euler–Lotka equation `k̄(ρ) = 1` has a unique
-positive real root `ρ`, with `ρ > 1`, and `ρ^{-t} b(t) → ḡ(ρ) / ∑_{s ≥ 1} s k(s) ρ^{-s}`.
+positive real root `ρ`, with `ρ > 1`, and `ρ^{-t} b(t) → ḡ(ρ) / ∑_{s ≥ 1} s k(s) ρ^{-s}`. The limit
+for a finite tilted mean age is `tendsto_of_supercritical`, proved from the tilted key renewal
+theorem of `MathlibExt.Probability.Renewal`; the existence and uniqueness of `ρ`, `ρ > 1` and the
+case of an infinite tilted mean age are the statement here.
 
 Source: Boldin–Diekmann–Metz (2024), Theorem 2.1. -/
 theorem_wanted feller_supercritical {k g b : ℕ → ℝ} (hk : IsRenewalKernel k)
@@ -73,8 +78,9 @@ theorem_wanted feller_supercritical {k g b : ℕ → ℝ} (hk : IsRenewalKernel 
 
 /-- **Thieme's renewal theorem for systems.** Let `K` with the resolvent `R` satisfy A4–A7, let the
 input `G ≥ 0` be bounded and `B` solve the renewal equation `B(t) = ∑_{s=1}^t K(s) B(t - s) + G(t)`,
-and let `ℛ₀ = r(K̄(1)) > 1`, `r` the spectral radius. Then the Euler–Lotka condition
-`r(K̄(ρ)) = 1` has a unique positive real solution `ρ`, with `ρ > 1`; `K̄(ρ)` has a positive right
+and let `ℛ₀ = r(K̄(1)) > 1`, `r` the spectral radius. Then the Euler–Lotka equation
+`r(K̄(ρ)) = 1` (`IsEulerLotkaRoot`: `ρ > 0`, the series of `K̄(ρ)` converges and the spectral radius
+is `1`) has a unique solution `ρ`, with `ρ > 1`; `K̄(ρ)` has a positive right
 eigenvector `Φ` with `∑ Φ = 1` (`‖Φ‖₁ = 1`) and a positive left eigenvector `Ψ` with `Ψ Φ = 1` for
 the eigenvalue `1`; and for every such pair
 `ρ^{-t} B(t) → c Φ`, `c = Ψ Ḡ(ρ) / (Ψ (∑_{s ≥ 1} s ρ^{-s} K(s)) Φ)`. The boundedness `‖G(t)‖ ≤ M`
@@ -87,8 +93,8 @@ theorem_wanted thieme_supercritical {m : ℕ} {K R : ℕ → Matrix (Fin m) (Fin
     {G B : ℕ → Fin m → ℝ} (hK : IsSystemKernel K R) (hG₀ : ∀ t i, 0 ≤ G t i)
     (hGM : ∃ M : ℝ, ∀ t i, |G t i| ≤ M) (hB : SystemRenewalEq K G B)
     (hR : 1 < radiusKbar K 1) :
-    (∃! ρ : ℝ, 0 < ρ ∧ radiusKbar K ρ = 1) ∧
-      ∀ ρ : ℝ, 0 < ρ → radiusKbar K ρ = 1 →
+    (∃! ρ : ℝ, IsEulerLotkaRoot K ρ) ∧
+      ∀ ρ : ℝ, IsEulerLotkaRoot K ρ →
         1 < ρ ∧
         (∃ Φ Ψ : Fin m → ℝ, (∀ i, 0 < Φ i) ∧ Kbar K ρ *ᵥ Φ = Φ ∧ ∑ i, Φ i = 1 ∧
           (∀ i, 0 < Ψ i) ∧ Ψ ᵥ* Kbar K ρ = Ψ ∧ Ψ ⬝ᵥ Φ = 1) ∧
