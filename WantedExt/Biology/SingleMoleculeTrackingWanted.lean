@@ -91,16 +91,23 @@ noncomputable def trackingGenerator [Fintype ρ] (C : StochasticCRN S ρ)
       (1 - (C.network.src r (D.species a) : ℝ) / (x (D.species a) : ℝ)) * f a (C.jump r x) -
       f a x)
 
-/-- `μ` is the law of the tracking system over `C` on `[0, T₀]`, started at `μ₀`: it is a
-probability distribution on pairs at each time of that interval, and for every finitely
-supported function `f` of the pair the expectation of `f` moves at the rate the generator gives.
-The weak form avoids indexing the forward equation by the predecessors of a state, and the
-interval is bounded because a stochastic reaction network can explode in finite time. -/
+/-- `μ` is the law of the tracking system over `C` on `[0, T₀]`, started at `μ₀`: at each time
+of that interval it is a nonnegative summable mass of at most one on pairs, and for every
+finitely supported function `f` of the pair the expectation of `f` moves at the rate the
+generator gives.
+
+The weak form avoids indexing the forward equation by the predecessors of a state. The mass is
+asked to be at most one rather than exactly one because a stochastic reaction network can
+explode in finite time, and then the law of the non-exploded system is substochastic: the
+minimal solution of the forward equation has mass the probability of no explosion by that time.
+Every nonnegative solution dominates the minimal one, so the defect is at most that
+probability. -/
 def IsTrackingLaw [Fintype ρ] (C : StochasticCRN S ρ) (D : TrackingData C.network T) (T₀ : ℝ)
     (μ₀ : T → (S → ℕ) → ℝ) (μ : ℝ → T → (S → ℕ) → ℝ) : Prop :=
   (∀ a x, μ 0 a x = μ₀ a x) ∧
     (∀ t ∈ Set.Icc (0 : ℝ) T₀, (∀ a x, 0 ≤ μ t a x) ∧
-      HasSum (fun p : T × (S → ℕ) => μ t p.1 p.2) 1) ∧
+      Summable (fun p : T × (S → ℕ) => μ t p.1 p.2) ∧
+      ∑' p : T × (S → ℕ), μ t p.1 p.2 ≤ 1) ∧
     ∀ f : T → (S → ℕ) → ℝ, (Set.Finite {p : T × (S → ℕ) | f p.1 p.2 ≠ 0}) →
       ∀ t ∈ Set.Icc (0 : ℝ) T₀,
         HasDerivAt (fun u => ∑' p : T × (S → ℕ), μ u p.1 p.2 * f p.1 p.2)
@@ -121,12 +128,13 @@ noncomputable def limitRate [Fintype ρ] {G : ReactionNetwork S ρ} (D : Trackin
   ∑ r, D.transfer r a b * (G.src r (D.species a) : ℝ) * β r (z t) / z t (D.species a)
 
 /-- `q` is the law of the tagged molecule in the limit: it starts at `q₀` and solves the forward
-equation of the time-inhomogeneous Markov chain with rates `limitRate`, probability flowing into
-each status from the others and out of it into the others. -/
+equation of the time-inhomogeneous Markov chain with rates `limitRate` on `[0, T₀]`, probability
+flowing into each status from the others and out of it into the others. The interval is the one
+on which the mean-field trajectory that drives the rates is given. -/
 def IsLimitLaw [Fintype ρ] {G : ReactionNetwork S ρ} (D : TrackingData G T)
-    (β : ρ → (S → ℝ) → ℝ) (z : ℝ → S → ℝ) (q₀ : T → ℝ) (q : ℝ → T → ℝ) : Prop :=
+    (β : ρ → (S → ℝ) → ℝ) (z : ℝ → S → ℝ) (T₀ : ℝ) (q₀ : T → ℝ) (q : ℝ → T → ℝ) : Prop :=
   (∀ a, q 0 a = q₀ a) ∧
-    ∀ t : ℝ, 0 ≤ t → ∀ b : T,
+    ∀ t ∈ Set.Icc (0 : ℝ) T₀, ∀ b : T,
       HasDerivAt (fun u => q u b)
         (∑ a, q t a * limitRate D β z t a b - q t b * ∑ a, limitRate D β z t b a) t
 
@@ -183,7 +191,7 @@ theorem_wanted single_molecule_classical_scaling_limit
     (hz : ∀ t ∈ Set.Icc (0 : ℝ) T₀, ∀ i : S,
       HasDerivAt (fun s => z s i) (∑ r, β r (z t) * ((G.prod r i : ℝ) - G.src r i)) t)
     (hzpos : ∃ c > 0, ∀ t ∈ Set.Icc (0 : ℝ) T₀, ∀ i : S, c ≤ z t i)
-    (hq : IsLimitLaw D β z q₀ q)
+    (hq : IsLimitLaw D β z T₀ q₀ q)
     (hscaling : ∀ r : ρ, ∀ C' > 0, Tendsto
       (fun V : ℕ => ⨆ w ∈ {w : S → ℝ | (∀ i, 0 ≤ w i) ∧ ∀ i, w i ≤ C'},
         |(C V).propensity r (fun i => ⌊(V : ℝ) * w i⌋₊) / V - β r w|) atTop (𝓝 0))
