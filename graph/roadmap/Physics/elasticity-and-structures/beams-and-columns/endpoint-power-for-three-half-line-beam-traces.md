@@ -21,4 +21,4 @@ Suppose $u$ is smooth up to $x=0$ and its derivatives decay rapidly at infinity,
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=100), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). Conservation for the three listed trace pairs is posed as an exercise in the Problems to §2.7, Problem 2, printed p. 90. The flux identity verifies the clamped pair; the two explicit wave packets correct the assertion for the other pairs as printed.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=100), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). Conservation for the three listed trace pairs is posed as an exercise in the Problems to §2.7, Problem 2, printed p. 90. The two wave packets above exhibit nonzero endpoint power for the second and third pairs.
