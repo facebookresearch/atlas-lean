@@ -200311,6 +200311,7 @@
 "WantedExt.Analysis.ExactSamplingWanted.isHurwitz_iff_isConvergent_exp": "7498fab758a4a8be",
 "WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted.exponential_polynomial_integrability_criteria": "cf67f1079d4a9e50",
 "WantedExt.Analysis.ExponentialStabilityLinearDifferenceEquationsWanted.exponential_stability_linear_difference_equations": "f8267d412dfbf71c",
+"WantedExt.Analysis.GammaConvergenceWanted.gamma_convergence_fundamental_theorem": "bbee34af578d730d",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.chainEnergy": "0a769a0dc2e40e73",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.chainZ": "371d68a112335dea",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.corrLength": "95a7d4f73de92bb7",
