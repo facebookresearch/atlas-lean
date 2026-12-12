@@ -8,7 +8,7 @@ $$
 T \text{ tiles the plane} \quad\Longleftrightarrow\quad B(T) \text{ tiles the plane}.
 $$
 
-Both tilings use translations only, without rotations or reflections, and require colors to agree along every shared unit edge. The $29$ counts permitted bar types, not the translated copies used in a tiling: the construction has one encoder type, seven types that assemble into a selector, one aligner type, four linker types, eight first-group filler types and eight second-group filler types. Every left and right side in $B(T)$ is colored by one of the four fixed colors $\{0,x,y,z\}$, independently of $T$. The bars' other colors and their lengths depend effectively on $T$; in particular the encoder has length $n(2m+1)$.
+Both tilings use translations only, without rotations or reflections, and require colors to agree along every shared unit edge. The $29$ counts permitted bar types, not the translated copies used in a tiling: the construction has one encoder type, seven types that assemble into a selector, one aligner type, four linker types, eight first-group filler types and eight second-group filler types. The set of colors occurring on the right sides of the bars in $B(T)$ is exactly $\{0,x,y,z\}$: each of the four colors occurs on at least one bar, and the set is independent of $T$. The same is true of the left sides. The bars' other colors and their lengths depend effectively on $T$; in particular the encoder has length $n(2m+1)$.
 
 The source states the construction for an arbitrary finite tile set, but its displayed lengths and indexing use $n,m \ge 1$. The statement above therefore excludes the empty tile set. This corrected form is enough for the reduction: the empty set is a single, trivially negative instance, so decidability on all nonempty inputs would decide the unrestricted tiling problem as well.
 
@@ -30,4 +30,4 @@ This page remains not ready until the proof in Section 2 of the source is split 
 
 ## Sources
 
-- C. Yang and Z. Zhang, "Undecidability of tiling the plane with a fixed number of Wang bars", *Journal of the Operations Research Society of China*, published online 2026, doi:10.1007/s40305-025-00666-0; numbering of arXiv:2404.04504v1: the reduction announced in Section 2.1, the $29$ bar types in Section 2.2, and Facts 1–6 plus the two directions of the equivalence in Section 2.3.
+- C. Yang and Z. Zhang, "Undecidability of tiling the plane with a fixed number of Wang bars", *Journal of the Operations Research Society of China*, published online 2026, doi:10.1007/s40305-025-00666-0; numbering of arXiv:2404.04504v1: the reduction announced in Section 2.1, the $29$ bar types and their vertical-side colors in Section 2.2, Facts 1–6 plus the two directions of the equivalence in Section 2.3, and the sentence in the proof of Corollary 1 stating that the number of different colors on the east or west sides is four.
