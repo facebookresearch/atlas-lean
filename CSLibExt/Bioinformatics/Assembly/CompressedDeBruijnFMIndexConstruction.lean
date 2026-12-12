@@ -147,7 +147,7 @@ structure FMMachineState where
   /-- Write-only predecessor-result stream. -/
   predecessors : List ℕ
 
-/-- The four uniform programs requested by the theorem. Their finite instruction lists are fixed
+/-- The five uniform programs requested by the theorem. Their finite instruction lists are fixed
 before the alphabet, text, order, pattern or node identifier is supplied. -/
 structure FMCompressedDeBruijnPrograms where
   /-- Algorithm 1: construct `B_r` and `B_l`. -/
