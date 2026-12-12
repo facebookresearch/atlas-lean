@@ -13,7 +13,7 @@ The input is a finite list representing its set of entries, with no bound on its
 
 ## Proof depends on
 
-- [Undecidability for a fixed number of word pairs](../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-mortality-and-freeness/freeness-of-3-3-natural-matrices-with-13.md) — the word-pair assertion at $k=13$, not the matrix assertion.
+- [Undecidability for a fixed number of word pairs](../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-mortality-and-freeness/freeness-of-13-pairs-of-words-is-undecidable.md)
 
 ## Sources
 
