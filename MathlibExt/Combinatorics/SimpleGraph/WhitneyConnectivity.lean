@@ -77,8 +77,9 @@ Sources:
 - Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 1.4.2, p. 12.
 - D. Korándi, *Graph Theory 2018 – EPFL – Lecture Notes*, Lecture 9, §2,
   [Proposition 9.57, p. 33](https://archiveweb.epfl.ch/dcg.epfl.ch/wp-content/uploads/2018/10/GT-LectureNotes-1.pdf#page=33),
-  stated there as $\kappa(G)\le\kappa'(G)\le\delta(G)$ for the connectivity numbers; the form for
-  each $k$ is derived here. -/
+  stated there as $\kappa(G)\le\kappa'(G)\le\delta(G)$ for the connectivity $\kappa(G)$, the
+  edge-connectivity $\kappa'(G)$ and the minimum degree $\delta(G)$ of $G$; the form for each $k$
+  is derived here. -/
 theorem whitney_connectivity_inequalities (G : SimpleGraph V) [Nontrivial V] [DecidableRel G.Adj]
     (k : ℕ) : (G.IsVertexConnected k → G.IsEdgeConnected k) ∧
       (G.IsEdgeConnected k → k ≤ G.minDegree) :=
