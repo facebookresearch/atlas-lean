@@ -46,8 +46,8 @@ supremum of $A(x,x)/B(x,x)$ over nonzero $x$, and $A(x,x)\le m B(x,x)$ for every
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§6B, Exercise 16, p. 209](https://linear.axler.net/LADR4e.pdf#page=223), for existence of a
-positive norm comparison constant. Its sharp value and generalized eigenvalue interpretation
-are derived here. -/
+positive norm comparison constant. For the squared norms, the sharp comparison constant and its
+characterization as the largest generalized eigenvalue are derived here. -/
 theorem exists_greatest_generalized_eigenvalue_eq_iSup [FiniteDimensional 𝕜 V] [Nontrivial V]
     (A B : Core 𝕜 V) : ∃ m : ℝ, 0 < m ∧
       IsGreatest {r : ℝ | ∃ x : V, x ≠ 0 ∧ ∀ y, A.inner x y = (r : 𝕜) * B.inner x y} m ∧
