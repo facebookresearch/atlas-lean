@@ -49,7 +49,8 @@ J. L. Sarmiento and N. Gruber, *Ocean Biogeochemical Dynamics* (2006), Section 8
 https://doi.org/10.2307/j.ctt3fgxqx;
 E. S. Egleston, C. L. Sabine and F. M. M. Morel, Global Biogeochem. Cycles 24(1)
 (2010), GB1002, https://doi.org/10.1029/2008GB003407. -/
-@[expose] public noncomputable def revelle_buffer_factor (K1 K2 Kw A0 C : ℝ)
+@[expose, nolint unusedArguments]
+public noncomputable def revelle_buffer_factor (K1 K2 Kw A0 C : ℝ)
     (hK1 : 0 < K1) (hK2 : 0 < K2) (hKw : 0 < Kw) (hC : 0 < C)
     (hdiff : DifferentiableAt ℝ (carbonate_co2_at_log_dic K1 K2 Kw A0 hK1 hK2 hKw)
       (Real.log C)) :
