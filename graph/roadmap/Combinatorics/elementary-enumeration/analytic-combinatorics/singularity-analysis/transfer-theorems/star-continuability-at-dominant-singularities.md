@@ -6,7 +6,7 @@ $$
 U=\bigcap_{j=1}^q \xi_jD_{R,\theta}.
 $$
 
-A holomorphic germ $F$ at $0$, initially holomorphic on $|z|<\rho$ and with its singularities on $|z|=\rho$ precisely at $\xi_1,\ldots,\xi_q$, is **star-continuable through $\xi_1,\ldots,\xi_q$** if it has a holomorphic continuation to $U$ that agrees with the germ on their common domain. The radial slits and wedges in the factors $\xi_jD_{R,\theta}$ leave one inward-pointing dent at each $\xi_j$ while retaining an outer neighbourhood away from those points.
+A holomorphic germ $F$ at $0$, initially holomorphic on $|z|<\rho$ and with its singularities on $|z|=\rho$ precisely at $\xi_1,\ldots,\xi_q$, is **star-continuable through $\xi_1,\ldots,\xi_q$** if it has a holomorphic continuation to $U$ that agrees with the germ on their common domain. The outward wedges removed by the factors $\xi_jD_{R,\theta}$ leave one inward-pointing dent at each $\xi_j$ while retaining an outer neighbourhood away from those points.
 
 ## Depends on
 

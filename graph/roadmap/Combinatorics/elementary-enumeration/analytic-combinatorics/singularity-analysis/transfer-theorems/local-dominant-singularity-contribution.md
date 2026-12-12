@@ -21,6 +21,8 @@ as $n\to\infty$. The error is measured in modulus.
 
 After the change of variables $z=\xi_jw$, the model part is integrated on a local Delta contour at $1$. Closing that contour by the complementary arc in the model's own Delta domain gives the exact coefficient $[w^n]A(w)$; the added arc is exponentially small. For the remainder, the arguments of $1-w$ and of the logarithmic factor stay bounded on the local contour, so the complex model is comparable in modulus to the real-exponent transfer weight. The local contour bound gives the big-O estimate. For little-o, first make the remainder an arbitrarily small multiple of that weight near the apex; the rest of the loop is exponentially small.
 
+The source proves the big-O case in the proof of Theorem VI.5, part (ii), p. 399. The little-o case is derived here from the little-o variant stated after Theorem VI.5 on p. 398 and from Theorem VI.3 on p. 390, with its proof's part (ii) on p. 392. The source evaluates the model part by extending the open loop to infinity; closing it by the complementary arc is derived here.
+
 ## Depends on
 
 - [Composite contour for finitely many dominant singularities](composite-contour-for-dominant-singularities.md)
@@ -37,4 +39,4 @@ After the change of variables $z=\xi_jw$, the model part is integrated on a loca
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VI.5, proof of Theorem VI.5, part (ii), p. 399](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VI.5, Theorem VI.5 and the little-o variant following it, p. 398, and proof part (ii), p. 399](https://ac.cs.princeton.edu/home/AC.pdf); [§VI.3, Theorem VI.3, p. 390, and proof part (ii), p. 392](https://ac.cs.princeton.edu/home/AC.pdf).
