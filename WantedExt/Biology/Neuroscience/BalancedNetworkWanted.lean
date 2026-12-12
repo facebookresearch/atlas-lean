@@ -90,6 +90,18 @@ noncomputable def input (P : Network) (c : Connectivity P) (σ : State P) (α : 
       ∑ j : Fin (P.N β), (if c α β i j then (1 : ℝ) else 0) * ((σ β j).toNat : ℝ)) +
     Real.sqrt P.K * P.Eext α * P.m0
 
+/-- The input of a neuron whose own synapses are given by the row `r`: the same expression as
+`input`, read off one row of the connectivity. -/
+noncomputable def inputOfRow (P : Network) (r : ∀ β : Pop, Fin (P.N β) → Bool) (σ : State P)
+    (α : Pop) : ℝ :=
+  (∑ β : Pop, P.J α β / Real.sqrt P.K *
+      ∑ j : Fin (P.N β), (if r β j then (1 : ℝ) else 0) * ((σ β j).toNat : ℝ)) +
+    Real.sqrt P.K * P.Eext α * P.m0
+
+/-- The input of a neuron depends on the connectivity only through its own row. -/
+theorem input_eq_inputOfRow (P : Network) (c : Connectivity P) (σ : State P) (α : Pop)
+    (i : Fin (P.N α)) : input P c σ α i = inputOfRow P (fun β j => c α β i j) σ α := rfl
+
 /-- One asynchronous update at a neuron: it turns on exactly when its input exceeds its
 threshold. -/
 noncomputable def update (P : Network) (c : Connectivity P) (α : Pop) (i : Fin (P.N α))
@@ -115,40 +127,34 @@ Fix a valid network `P`, a state `σ` with mean activities `m_E` and `m_I`, and 
 population `α`. Over the sparse random connectivity:
 
 1. the mean input of the neuron is `√K (J_{αE} m_E + J_{αI} m_I + E_α m_0)`;
-2. its variance is `∑_β J_{αβ}² m_β (1 - K / N_β)`, which is at most `∑_β J_{αβ}² m_β`, a bound
-   that does not depend on `K`;
-3. so along any family of networks whose sizes and couplings are fixed, whose mean in-degree
-   grows and whose balance residual `J_{αE} m_E + J_{αI} m_I + E_α m_0` stays at least `δ > 0`
-   in absolute value, the mean input diverges, while the variance stays bounded: only a
-   residual of order `1/√K` keeps the input of order one.
-
-Source: van Vreeswijk and Sompolinsky, Neural Computation 10 (1998), §2, the scaling of the
-couplings and the drive and the resulting mean and variance of the input. -/
+2. its variance is `∑_β J_{αβ}² m_β (1 - K / N_β)`;
+Source: van Vreeswijk and Sompolinsky, Neural Computation 10 (1998), §3, Eqs. (3.5) and (3.6),
+derived in Eqs. (3.11) and (3.12). -/
 theorem_wanted balanced_network_input_mean_and_variance
-    (P : Network) (hP : P.Valid) (σ : State P) (α : Pop) (i : Fin (P.N α)) :
-    (∫ r, (∑ β : Pop, P.J α β / Real.sqrt P.K *
-            ∑ j : Fin (P.N β), (if r β j then (1 : ℝ) else 0) * ((σ β j).toNat : ℝ)) +
-          Real.sqrt P.K * P.Eext α * P.m0 ∂(rowLaw P) =
+    (P : Network) (hP : P.Valid) (σ : State P) (α : Pop) :
+    (∫ r, inputOfRow P r σ α ∂(rowLaw P) =
         Real.sqrt P.K * (∑ β : Pop, P.J α β * activity P σ β + P.Eext α * P.m0)) ∧
-      (∫ r, ((∑ β : Pop, P.J α β / Real.sqrt P.K *
-              ∑ j : Fin (P.N β), (if r β j then (1 : ℝ) else 0) * ((σ β j).toNat : ℝ)) +
-            Real.sqrt P.K * P.Eext α * P.m0 -
+      (∫ r, (inputOfRow P r σ α -
             Real.sqrt P.K * (∑ β : Pop, P.J α β * activity P σ β + P.Eext α * P.m0)) ^ 2
           ∂(rowLaw P) =
         ∑ β : Pop, P.J α β ^ 2 * activity P σ β * (1 - (P.K : ℝ) / P.N β))
 
 /-- **Divergence of the mean input off balance.** For a family of networks with the same
-populations, couplings, drive and thresholds, whose mean in-degree tends to infinity, and
-states whose mean activities keep the balance residual at least `δ > 0` in absolute value, the
-mean input of a neuron diverges in absolute value, while its variance stays bounded by a
-constant that does not depend on the mean in-degree.
+couplings and drive, whose mean in-degree tends to infinity while staying small beside the
+sizes of the populations, and states whose mean activities keep the balance residual at least
+`δ > 0` in absolute value, the mean input of a neuron diverges in absolute value, while its
+variance stays bounded by a constant that does not depend on the mean in-degree. Only a
+residual of order `1/√K` keeps the input of order one, which is the balance the model rests
+on.
 
-Source: van Vreeswijk and Sompolinsky, Neural Computation 10 (1998), §2. -/
+Source: van Vreeswijk and Sompolinsky, Neural Computation 10 (1998), §3, Eqs. (3.5) and (3.6),
+derived in Eqs. (3.11) and (3.12). -/
 theorem_wanted balanced_network_requires_cancellation
     (P : ℕ → Network) (hP : ∀ n, (P n).Valid)
-    (hN : ∀ n, (P n).N = (P 0).N) (hJ : ∀ n, (P n).J = (P 0).J)
+    (hJ : ∀ n, (P n).J = (P 0).J)
     (hE : ∀ n, (P n).Eext = (P 0).Eext) (hm : ∀ n, (P n).m0 = (P 0).m0)
     (hK : Tendsto (fun n => ((P n).K : ℝ)) atTop atTop)
+    (hsparse : ∀ β, Tendsto (fun n => ((P n).K : ℝ) / (P n).N β) atTop (𝓝 0))
     (σ : ∀ n, State (P n)) (α : Pop) (δ : ℝ) (hδ : 0 < δ)
     (hres : ∀ n, δ ≤ |∑ β : Pop, (P n).J α β * activity (P n) (σ n) β +
       (P n).Eext α * (P n).m0|) :
