@@ -63704,6 +63704,7 @@
 "Digraph.IsImmSDominator": "15d2bacebc914c10",
 "Digraph.IsImmTDominator": "7f84b08a5c2e2c4f",
 "Digraph.IsIncompatibleArcSet": "c21728005d83f01d",
+"Digraph.IsKernelPerfect": "f702f58b9feaed49",
 "Digraph.IsPathBetween": "8372239c46b55e07",
 "Digraph.IsRNormal": "3e314d7c85b8da95",
 "Digraph.IsRegularOfDegree": "06224d5cfe06ea33",

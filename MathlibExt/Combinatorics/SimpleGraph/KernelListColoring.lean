@@ -53,8 +53,10 @@ public theorem IsKernelOn.nonempty {S K : Set V} (hk : D.IsKernelOn S K) (hs : S
 /-- **Kernel-perfect digraph.** A digraph $D$ is kernel-perfect when each choice of a vertex
 set $S$ admits a kernel in the digraph induced by $S$.
 
-Source: Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§1, p. 2, definitions before Lemma 1](https://arxiv.org/pdf/1508.01820v1#page=2). -/
+Source: Ian Gossett, *A note on kernel-perfect orientations and DP-colorings from derangement
+assignments*, [§2.1, Definition 3, p. 2](https://arxiv.org/pdf/2407.10007v1#page=2), defines
+kernel-perfectness for finite loopless multidigraphs. The definition here uses the same condition
+without assuming finiteness or excluding loops. -/
 @[expose] public def IsKernelPerfect : Prop := ∀ S : Set V, ∃ K, D.IsKernelOn S K
 
 end Digraph
