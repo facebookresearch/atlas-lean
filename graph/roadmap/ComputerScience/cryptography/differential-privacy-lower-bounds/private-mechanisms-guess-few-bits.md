@@ -1,22 +1,18 @@
 # A differentially private mechanism guesses few secret bits
 
-Let $G$ map databases $d \in \{0,1\}^n$ to guesses in $\{0,1\}^n$ and be $(\varepsilon, \delta)$-differentially private for Hamming adjacency. Then, for a uniformly random database $d$, the expected number of coordinates on which $G(d)$ agrees with $d$ is at most
+Let $n \ge 0$, and let $G$ assign to each database $d \in \{0,1\}^n$ a probability distribution $G(d)$ on guesses in $\{0,1\}^n$ that is [$(\varepsilon, \delta)$-differentially private](../approximate-differential-privacy/is-approx-dp.md) for [replace-one adjacency](../differential-privacy/replace-one.md), that is, for databases that differ in at most one coordinate. Draw $d$ uniformly from $\{0,1\}^n$ and then a guess $y$ from $G(d)$. Then the [expected number of coordinates on which $y$ agrees with $d$](expected-bit-agreement.md) is at most
 
 $$
-\frac{e^\varepsilon}{1 + e^\varepsilon}\, n + \frac{\delta}{1 + e^\varepsilon}\, n .
+\frac{e^\varepsilon}{1 + e^\varepsilon}\, n + \frac{\delta}{1 + e^\varepsilon}\, n = \frac{n\,(e^\varepsilon + \delta)}{1 + e^\varepsilon}.
 $$
 
-Consequently, for $\varepsilon$ small and $\delta = o(1)$, any private mechanism errs on almost half of the rows in expectation, so a mechanism whose answers allow reconstruction of all but $o(n)$ bits cannot be differentially private.
+The coordinates of the guess need not be independent.
 
-## Proof sketch
+## Related topics
 
-For each coordinate $i$, pair each database with its neighbour obtained by flipping bit $i$; privacy bounds the probability of guessing bit $i$ correctly on one by $e^\varepsilon$ times the probability of guessing it incorrectly on the other plus $\delta$; summing over the pairs and coordinates gives the bound.
-
-## Depends on
-
-- [Differential privacy](../differential-privacy/differentially-private.md)
-- [Neighbouring row databases](../differential-privacy/hamming-adj.md)
+- [Le expected Hamming Dist](le-expected-hamming-dist.md): under the same hypotheses, the guess is wrong on at least $n(1 - \delta)/(1 + e^\varepsilon)$ coordinates in expectation.
+- [Not is Approx DP of lt expected Bit Agreement bind](not-is-approx-dp-of-lt-expected-bit-agre.md): a discrete mechanism one of whose randomized post-processings agrees with a uniform input on more than $n(e^\varepsilon + \delta)/(1 + e^\varepsilon)$ coordinates in expectation is not $(\varepsilon, \delta)$-differentially private.
 
 ## Sources
 
-- Cynthia Dwork and Aaron Roth, "The Algorithmic Foundations of Differential Privacy", Foundations and Trends in Theoretical Computer Science, 2014.
+- Cynthia Dwork and Aaron Roth, "The Algorithmic Foundations of Differential Privacy", Foundations and Trends in Theoretical Computer Science, 2014: Section 2.3, Definition 2.4 (pp. 17–18, $(\varepsilon, \delta)$-differential privacy) and Proposition 2.1 (p. 19, post-processing). The bound on the expected number of agreements is deduced from these; the book does not state it.

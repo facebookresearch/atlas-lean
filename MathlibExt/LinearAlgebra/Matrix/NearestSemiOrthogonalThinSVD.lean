@@ -122,22 +122,24 @@ private theorem isNearestSemiOrthogonal_of_isThinSVD {m n : ℕ} {G : Matrix (Fi
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), hS.frobenius_sub_sq, hB.frobenius_sub_sq]
   linarith [trace_le_sum_of_isThinSVD h hB]
 
-/-- **Nearest semi-orthogonal matrices.** For a real `m × n` matrix `G`, put
-`k = min m n`. Every semi-orthogonal `A` has squared Frobenius distance
-`k - 2 * trace (Aᵀ * G) + ‖G‖²`, and its trace pairing with `G` is bounded by
-the sum of the singular values. For every thin SVD `G = U * diagonal σ * Vᵀ`,
-the product `U * Vᵀ` attains the nearest semi-orthogonal matrix, including
-all zero-singular-value slots. At deficient rank, a zero weight exists, and
-negating every right singular vector with zero weight preserves the SVD and
-gives a distinct minimizer.
-The minimizer is unique exactly at rank `k`; then it is `Matrix.polarFactor G`.
+/-- **Nearest semi-orthogonal matrices.** For a real $m\times n$ matrix $G$, put $k=\min(m,n)$.
+Every semi-orthogonal $A$ has squared Frobenius distance
+$k-2\operatorname{tr}(A^{\mathsf T}G)+\|G\|_F^2$. For every thin SVD
+$G=U\operatorname{diag}(\sigma)V^{\mathsf T}$, the trace pairing of $A$ with $G$ is at most
+the sum of the weights of that SVD. The product $UV^{\mathsf T}$ is a nearest semi-orthogonal
+matrix. All slots, including those with zero weights, enter this product. At deficient rank,
+a zero weight exists, and negating every right singular vector with zero weight preserves the
+SVD and gives a distinct minimizer.
+The minimizer is unique exactly at rank $k$; then it is `Matrix.polarFactor G`.
 The dimensions may be zero.
 
 Source: J. Bernstein and L. Newhouse, *Old Optimizer, New Norm: An Anthology*,
-arXiv:2409.20325v2, Proposition 4, equation (17), and Appendix B, equations (44)–(47).
+[arXiv:2409.20325v2](https://arxiv.org/pdf/2409.20325v2), Proposition 4, (17), and Appendix B,
+(44)–(47), for the minimizer, uniqueness at full rank, the trace bound and the change of signs.
+The full statement is proved here.
 
-Source: N. J. Higham, *Functions of Matrices: Theory and Computation*,
-SIAM (2008), Chapter 8, Theorems 8.3–8.4. -/
+Source: N. J. Higham, *Functions of Matrices: Theory and Computation*, SIAM (2008), Chapter 8,
+Theorems 8.3–8.4. -/
 public theorem nearest_semi_orthogonal {m n : ℕ}
     (G : Matrix (Fin m) (Fin n) ℝ) :
     let k := min m n
