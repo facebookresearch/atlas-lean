@@ -12,9 +12,7 @@ public import MathlibExt.Probability.Statistics.LinearModel.FittedProjection
 public import MathlibExt.Probability.Distributions.GaussianCdf
 public import MathlibExt.Analysis.SpecialFunctions.Trigonometric.HarmonicSeasonalRegression
 public import Mathlib.Probability.Independence.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -37,7 +35,8 @@ positive true standard deviation, not to parameters estimated from the same obse
 * C. I. Siettos and L. Russo, *Mathematical modeling of infectious disease dynamics*, Virulence
   4 (2013), 295–306, https://doi.org/10.4161/viru.24041, section "Statistical-Based Methods for
   Epidemic Surveillance", "Regression methods": cyclic regression, Gaussian errors,
-  epidemic-free fitting and threshold alerts.
+  epidemic-free fitting and their two-sided threshold alert. The planned page's one-sided
+  normal-quantile rule is an adaptation, and its oracle size is derived here.
 * R. E. Serfling, *Methods for current statistical analysis of excess pneumonia-influenza
   deaths*, Public Health Reports 78 (1963), 494–506, https://doi.org/10.2307/4591848.
 -/
@@ -87,7 +86,9 @@ theorem baseline_add {K : ℕ} (P : ℝ) (β γ : Column K → ℝ) (t : ℝ) (q
     baseline P (β + γ) t quadratic = baseline P β t quadratic + baseline P γ t quadratic := by
   simp [baseline, mul_add, Finset.sum_add_distrib]
 
-private theorem baseline_smul {K : ℕ} (P a : ℝ) (β : Column K → ℝ) (t : ℝ) (quadratic : Bool) :
+/-- Scalar homogeneity of the Serfling baseline in its coefficients. Together with
+`baseline_add`, this states linearity over `ℝ` for both choices of the quadratic trend. -/
+theorem baseline_smul {K : ℕ} (P a : ℝ) (β : Column K → ℝ) (t : ℝ) (quadratic : Bool) :
     baseline P (a • β) t quadratic = a * baseline P β t quadratic := by
   unfold baseline
   rw [Finset.mul_sum]
@@ -144,8 +145,9 @@ theorem fit_minimizes {K n : ℕ} (P : ℝ) (time y : Fin n → ℝ) (γ : Colum
       residualSumSquares P time y γ quadratic :=
   Classical.choose_spec (exists_leastSquares (K := K) P time y quadratic) γ
 
-/-- The independent Gaussian-error Serfling model. At each positive integer time `t + 1`,
-`y t = baseline P β (t + 1) + ε t`, and the errors have common law `N(0, σ²)` and are jointly
+/-- The independent Gaussian-error Serfling model, with positive seasonal period `0 < P`.
+At each positive integer time `t + 1`, the response is the baseline (with the chosen quadratic
+trend convention) plus `ε t`, and the errors have common law `N(0, σ²)` and are jointly
 independent. The real-valued Gaussian model approximates surveillance counts; it is not a
 nonnegative integer-valued count model. Zero standard deviation is allowed in this definition. -/
 structure IsModel {Ω : Type*} [MeasurableSpace Ω] {K : ℕ} (μ : Measure Ω)
@@ -156,10 +158,13 @@ structure IsModel {Ω : Type*} [MeasurableSpace Ω] {K : ℕ} (μ : Measure Ω)
   error_law : ∀ t, HasLaw (ε t) (gaussianReal 0 (σ ^ 2)) μ
   independent : iIndepFun ε μ
 
-/-- **Pointwise Serfling alert.** An alert occurs precisely when the observed response strictly
-exceeds `μhat + Φ⁻¹(1 - α) σhat`. Here `μhat` and `σhat` are the fitted baseline and residual
-standard deviation at this observation. The meaningful normal-quantile levels have `0 < α < 1`;
-outside that interval the underlying `cdfQuantile` uses its documented junk value. -/
+/-- **Pointwise one-sided Serfling alert.** For any baseline value `μhat`, scale `σhat` and
+response `y`, the alert is the strict inequality `μhat + Φ⁻¹(1 - α) σhat < y`. In surveillance
+one supplies the fitted baseline and residual standard deviation; `measureReal_alert` instead
+uses their true values. The planned page's one-sided convention is an adaptation: Siettos and
+Russo (2013), "Regression methods", display the two-sided rule `|y(t) - μ| > k` with a threshold
+from a confidence interval. The meaningful normal-quantile levels have `0 < α < 1`; outside
+that interval the underlying `cdfQuantile` uses its documented junk value. -/
 noncomputable def alert (α μhat σhat y : ℝ) : Prop :=
   μhat + cdfQuantile (gaussianReal 0 1) (1 - α) * σhat < y
 
@@ -169,42 +174,52 @@ noncomputable def excessCount (times : Finset ℕ) (α σhat : ℝ) (μhat y : �
   classical
   exact ∑ t ∈ times, if alert α (μhat t) σhat (y t) then max (y t - μhat t) 0 else 0
 
-private theorem excessCount_nonneg (times : Finset ℕ) (α σhat : ℝ) (μhat y : ℕ → ℝ) :
-    0 ≤ excessCount times α σhat μhat y := by
-  classical
-  unfold excessCount
-  apply Finset.sum_nonneg
-  intro t _
-  split_ifs
-  · exact le_max_right _ _
-  · exact le_rfl
-
 private theorem harmonic_amplitude_phase (γ δ θ : ℝ) :
     γ * Real.cos θ + δ * Real.sin θ =
       Real.sqrt (γ ^ 2 + δ ^ 2) * Real.cos (θ - Complex.arg ⟨γ, δ⟩) := by
   simpa [Real.seasonalComponent] using
     (Real.seasonalComponent_spec (ω := 1) one_ne_zero γ δ 0 0).1 θ
 
-/-- **Amplitude–phase form of the Serfling baseline.** Every sine/cosine pair has amplitude
-`√(γₖ² + δₖ²)` and quadrant-aware phase `arg(γₖ + δₖ i)`, with phase zero for a zero-amplitude
-pair. Thus the fit is linear in its sine/cosine coefficients while allowing arbitrary seasonal
-amplitudes and phases. This form avoids dividing by a zero cosine coefficient in `tan φ = δ/γ`.
-The baseline and interpretation are from Siettos and Russo (2013), "Regression methods";
-the identity uses the standard cosine subtraction formula. -/
+/-- **Amplitude–phase form and realizability of the Serfling harmonics.** The baseline is the
+sum of harmonics with amplitudes `√(γₖ² + δₖ²)` and quadrant-aware phases `arg(γₖ + δₖ i)`;
+a zero coefficient pair has phase zero. Each phase satisfies `tan φₖ = δₖ / γₖ`, using Lean's
+totalized tangent and division (`x / 0 = 0`), not an inverse-tangent choice of quadrant.
+Conversely, every amplitude `A ≥ 0` and real phase `φ` is realized, at every angle, by some
+coefficient pair with amplitude exactly `A`. Thus arbitrary nonnegative amplitudes and phases
+are represented by the coefficient-linear seasonal model. Phases of waves are understood
+modulo `2π`; no equality of an arbitrary `φ` with the principal argument is claimed.
+The baseline is from Siettos and Russo (2013), "Regression methods"; the identities follow
+from standard trigonometric formulas. -/
 theorem baseline_amplitudePhase {K : ℕ} (P : ℝ) (β : Column K → ℝ) (t : ℝ)
     (quadratic : Bool := false) :
-    baseline P β t quadratic = β (.inl 0) + β (.inl 1) * t +
+    (baseline P β t quadratic = β (.inl 0) + β (.inl 1) * t +
       (if quadratic then β (.inl 2) * t ^ 2 else 0) +
       ∑ k : Fin K, Real.sqrt (β (.inr (k, false)) ^ 2 + β (.inr (k, true)) ^ 2) *
         Real.cos (2 * Real.pi * (k.val + 1) * t / P -
-          Complex.arg ⟨β (.inr (k, false)), β (.inr (k, true))⟩) := by
-  rw [baseline_eq]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro k _
-  exact harmonic_amplitude_phase _ _ _
+          Complex.arg ⟨β (.inr (k, false)), β (.inr (k, true))⟩)) ∧
+    (∀ k : Fin K, Real.tan (Complex.arg ⟨β (.inr (k, false)), β (.inr (k, true))⟩) =
+      β (.inr (k, true)) / β (.inr (k, false))) ∧
+    (∀ A : ℝ, 0 ≤ A → ∀ φ : ℝ, ∃ γ δ : ℝ,
+      Real.sqrt (γ ^ 2 + δ ^ 2) = A ∧
+      ∀ θ : ℝ, γ * Real.cos θ + δ * Real.sin θ = A * Real.cos (θ - φ)) := by
+  refine ⟨?_, fun k => ?_, fun A hA φ => ?_⟩
+  · rw [baseline_eq]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro k _
+    exact harmonic_amplitude_phase _ _ _
+  · exact Complex.tan_arg _
+  · refine ⟨A * Real.cos φ, A * Real.sin φ, ?_, fun θ => ?_⟩
+    · have hsq : (A * Real.cos φ) ^ 2 + (A * Real.sin φ) ^ 2 = A ^ 2 := by
+        calc
+          _ = A ^ 2 * (Real.sin φ ^ 2 + Real.cos φ ^ 2) := by ring
+          _ = A ^ 2 := by rw [Real.sin_sq_add_cos_sq, mul_one]
+      rw [hsq, Real.sqrt_sq hA]
+    · rw [Real.cos_sub]
+      ring
 
-/-- **Oracle pointwise false-alarm probability.** If an error has law `N(0, σ²)` with `σ > 0`,
+/-- **Oracle pointwise false-alarm probability, derived here for the one-sided rule.**
+If an error has law `N(0, σ²)` with `σ > 0`,
 and `0 < α < 1`, the strict alert at the *true* baseline and standard deviation has probability
 exactly `α`. Independence across times is not needed for this one-time statement. It does not
 assert this size for fitted parameters, include their estimation uncertainty, or control the

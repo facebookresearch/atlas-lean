@@ -111,4 +111,30 @@ example {K n : ℕ} (P : ℝ) (time : Fin n → ℝ) :
       fit_minimizes P time (fun _ => 0) (0 : Column K → ℝ)
   · exact Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+example : Complex.arg (⟨0, 0⟩ : ℂ) = 0 :=
+  Complex.arg_zero
+
+example : Complex.arg (⟨-1, 0⟩ : ℂ) = Real.pi := by
+  rw [show (⟨-1, 0⟩ : ℂ) = (-1 : ℂ) from Complex.ext (by simp) (by simp)]
+  exact Complex.arg_neg_one
+
+/-- For a lower-than-median quantile, an alert can occur below the baseline; the excess
+count must still clip a negative deviation to zero. -/
+example : ∃ y : ℝ, y < 0 ∧ alert (3 / 4) 0 1 y ∧
+    excessCount {0} (3 / 4) 1 (fun _ => 0) (fun _ => y) = 0 := by
+  let z := cdfQuantile (gaussianReal 0 1) (1 / 4)
+  have hpos : 0 < cdfQuantile (gaussianReal 0 1) (3 / 4) :=
+    cdfQuantile_gaussianReal_pos (by norm_num)
+  have hodd : z = -cdfQuantile (gaussianReal 0 1) (3 / 4) := by
+    convert cdfQuantile_gaussianReal_one_sub (3 / 4) using 1; norm_num [z]
+  have hz : z < 0 := by rw [hodd]; linarith
+  have hy : z / 2 < 0 := by linarith
+  have ha : alert (3 / 4) 0 1 (z / 2) := by
+    unfold alert
+    rw [show 1 - (3 / 4 : ℝ) = 1 / 4 by norm_num, mul_one, zero_add]
+    change z < z / 2
+    linarith
+  refine ⟨z / 2, hy, ha, ?_⟩
+  simp [excessCount, ha, max_eq_right hy.le]
+
 end DomainsTest.Biology.Epidemiology.Serfling
