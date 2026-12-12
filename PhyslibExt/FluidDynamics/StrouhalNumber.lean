@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Real.Basic
+import Batteries.Tactic.Lint.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -51,6 +52,7 @@ Using compatible units and `f = 1 / T`, the diameter-based Strouhal number is
 Source: MIT Department of Ocean Engineering, *Marine Hydrodynamics* (13.021), Lecture 16,
 “Vortex Shedding and Vortex Induced Vibrations”, opening discussion of the von Kármán street:
 https://web.mit.edu/zoya/MacData/afs.course/13/13.021/13021_2003/lecturenotes/lecture16.pdf. -/
+@[nolint unusedArguments]
 noncomputable def strouhalNumber {D U T : ℝ} (hD : 0 < D) (hU : 0 < U) (hT : 0 < T) :
     {s : ℝ // s = (1 / T) * D / U ∧ s = (D / U) / T} :=
   ⟨(D / U) / T, by ring, rfl⟩
