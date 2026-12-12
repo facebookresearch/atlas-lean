@@ -154,7 +154,7 @@ Sources:
   influenza*, PLoS Computational Biology 8 (2012), e1002425, Methods, "Dynamic Disease Model".
 * P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold endemic
   equilibria for compartmental models of disease transmission*, Mathematical Biosciences 180
-  (2002), 29--48, Theorem 2.
+  (2002), 29--48, Eq. (4) and the proof of Theorem 2 (pp. 33--34).
 * L. Di Domenico et al., *Impact of lockdown on COVID-19 epidemic in Île-de-France and possible
   exit strategies*, BMC Medicine 18 (2020), 240, Methods, "Mixing" and "Compartmental model and
   transmission", and Results, "Reproduction number, start of the epidemic, population infected".
