@@ -12,14 +12,14 @@ public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.OpenPos
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import MathlibExt.Analysis.FunctionalAnalysis.Daugavet
 
 /-!
 # Uniform approximation with a prescribed mean
 
 Subtracting a constant corrects the mean and minimizes the uniform error. The minimizer is
-unique for full-support probability measures, but the centering map on the unit interval can
-amplify uniform errors by a factor arbitrarily close to two.
+unique for full-support probability measures, but the centering map on the unit interval has
+uniform operator norm two.
 -/
 
 public section
@@ -119,38 +119,32 @@ Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8
 projection on that interval is derived here. -/
 theorem isLeast_centering_bound : IsLeast {C : ℝ | ∀ f : C(I, ℝ),
     ‖f - const I (∫ x, f x)‖ ≤ C * ‖f‖} 2 := by
-  refine ⟨fun f => ?_, fun C hC => ?_⟩
-  · calc ‖f - const I (∫ x, f x)‖ ≤ ‖f‖ + ‖const I (∫ x, f x)‖ := norm_sub_le ..
-         _ ≤ ‖f‖ + ‖f‖ := by
-           gcongr
-           apply (ContinuousMap.norm_le _ (norm_nonneg f)).mpr
-           intro x; exact (avg_apply volume f) ▸ bound volume f
-         _ = 2 * ‖f‖ := by ring
-  · let f (n : ℕ) : C(I, ℝ) := ⟨fun x => 2 * (x : ℝ)^n - 1, by fun_prop⟩
-    have hunit (n : ℕ) : ‖f n‖ = 1 := by
-      refine le_antisymm ((ContinuousMap.norm_le _ zero_le_one).mpr ?_) ?_
-      · intro x; change |2 * (x : ℝ)^n - 1| ≤ 1
-        rw [abs_le]
-        constructor <;> nlinarith [pow_nonneg x.2.1 n, pow_le_one₀ x.2.1 x.2.2 (n := n)]
-      · have H := (f n).norm_coe_le_norm (1 : I)
-        norm_num [f] at H ⊢; exact H
-    have hmean (n : ℕ) : (∫ x, f n x) = 2 / (n + 1 : ℝ) - 1 := by
-      have hx : Integrable (fun x : I => 2 * (x : ℝ)^n) :=
-        (by fun_prop : Continuous (fun x : I => 2 * (x : ℝ)^n)).integrable_of_hasCompactSupport
-          (.of_compactSpace _)
-      change (∫ x : I, 2 * (x : ℝ)^n - 1) = _
-      rw [integral_sub hx (integrable_const 1), integral_const_mul, integral_const,
-        integral_subtype measurableSet_Icc (fun x : ℝ => x^n), integral_Icc_eq_integral_Ioc,
-        ← intervalIntegral.integral_of_le zero_le_one, integral_pow]; simp [div_eq_mul_inv]
-    have hl (n : ℕ) : 2 - 2 / (n + 1 : ℝ) ≤ C := by
-      have H := (f n - const I (∫ x, f n x)).norm_coe_le_norm (1 : I)
-      have H' := H.trans (hC (f n)); rw [hmean, hunit, mul_one] at H'
-      change |2 * (1 : ℝ) ^ n - 1 - (2 / (n + 1 : ℝ) - 1)| ≤ C at H'
-      rw [one_pow, mul_one] at H'
-      linarith [(le_abs_self _).trans H']
-    have ht : Tendsto (fun n : ℕ => 2 - 2 / (n + 1 : ℝ)) atTop (𝓝 2) := by
-      simpa [div_eq_mul_inv] using (tendsto_const_nhds (x := (2 : ℝ))).sub
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ) |>.const_mul 2)
-    exact le_of_tendsto ht (Eventually.of_forall hl)
+  let L := avg (volume : Measure I)
+  let P := L.smulRight (1 : C(I, ℝ))
+  have hP (f : C(I, ℝ)) : P f = const I (∫ x, f x) := by
+    ext x; simp [P, L, avg_apply]
+  have hL : ‖L‖ = 1 := by
+    apply le_antisymm
+    · exact L.opNorm_le_bound (by norm_num) (fun f ↦ by
+        simpa [L, Real.norm_eq_abs] using bound volume f)
+    · have h := L.le_opNorm (1 : C(I, ℝ))
+      simpa [L, avg_apply] using h
+  have hT : IsCompactOperator P :=
+    (isCompactOperator_of_locallyCompactSpace_dom L).continuous_comp
+      (g := fun r : ℝ ↦ r • (1 : C(I, ℝ))) (continuous_id.smul continuous_const)
+  let T := ContinuousLinearMap.id ℝ C(I, ℝ) - P
+  have hTnorm : ‖T‖ = 2 := by
+    have H := MathlibExt.Analysis.FunctionalAnalysis.DaugavetWanted.daugavet (-P) hT.neg
+    have hP1 : ‖P‖ = 1 := by
+      simp only [P, ContinuousLinearMap.norm_smulRight_apply, hL, norm_one, mul_one]
+    calc ‖T‖ = 1 + ‖-P‖ := by simpa only [T,sub_eq_add_neg] using H
+         _ = 2 := by rw [norm_neg P, hP1]; norm_num
+  have happ (f : C(I, ℝ)) : T f = f - const I (∫ x, f x) := by simp [T, hP]
+  refine ⟨fun f ↦ by simpa only [hTnorm, happ] using T.le_opNorm f, ?_⟩
+  intro C hC
+  have hC0 : 0 ≤ C := by
+    have h := (norm_nonneg _).trans (hC (1 : C(I, ℝ)))
+    simpa using h
+  exact hTnorm ▸ T.opNorm_le_bound hC0 fun f ↦ (happ f).symm ▸ hC f
 
 end PrescribedMeanApproximation
