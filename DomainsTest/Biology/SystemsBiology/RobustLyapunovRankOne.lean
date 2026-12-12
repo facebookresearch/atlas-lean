@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SystemsBiology.RobustLyapunovRankOne
+public import Domains.Biology.SystemsBiology.RobustLyapunovRankOne
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -26,6 +26,8 @@ common kernel, and decreases along the one linear system. Nevertheless it vanish
 strictly positive rates `(1, 1)` where the species current is `(0, 1)`.
 -/
 
+@[expose] public section
+
 open MathlibExt.Biology.Dynamics.ComplexBalanced Domains.Biology.SystemsBiology
 
 namespace RobustLyapunovRankOneTest
@@ -37,13 +39,13 @@ private def network : ReactionNetwork (Fin 2) (Fin 2) where
 private noncomputable def candidate (r : Fin 2 → ℝ) : ℝ := (r 0 - r 1) ^ 2
 
 private theorem pair_iff (j i : Fin 2) : 0 < network.src j i ↔ j = 1 ∧ i = 0 := by
-  simp [network]
+  by_cases h : j = 1 ∧ i = 0 <;> simp [network, h]
 
 private theorem current_zero (r : Fin 2 → ℝ) : speciesCurrent network r 0 = r 0 - r 1 := by
   simp [speciesCurrent, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_two, network, sub_eq_add_neg]
 
 private theorem current_one (r : Fin 2 → ℝ) : speciesCurrent network r 1 = r 1 := by
-  simp [speciesCurrent, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_two, network]
+  simp [speciesCurrent, Matrix.mulVec_apply_eq_sum, network]
 
 private theorem common_zero_set (r : Fin 2 → ℝ) : candidate r = 0 ↔
     ∀ j i, 0 < network.src j i → rankOneVelocity network j i r = 0 := by
@@ -56,24 +58,23 @@ private theorem common_zero_set (r : Fin 2 → ℝ) : candidate r = 0 ↔
     have h₀ := h 0 ⟨1, (pair_iff 1 0).mpr ⟨rfl, rfl⟩⟩
     simp [candidate, ← current_zero, h₀]
 
-example : LocallyLipschitz candidate := by
+private theorem regular : LocallyLipschitz candidate := by
   apply ContDiff.locallyLipschitz (𝕂 := ℝ)
-  unfold candidate
-  fun_prop
+  exact ((contDiff_apply ℝ (fun _ : Fin 2 => ℝ) 0).sub
+    (contDiff_apply ℝ (fun _ : Fin 2 => ℝ) 1)).pow 2
 
-example (r : Fin 2 → ℝ) : 0 ≤ candidate r := sq_nonneg _
-
-example (r : Fin 2 → ℝ) : rankOneVelocity network 1 0 r 0 = 0 ∧
+private theorem velocity (r : Fin 2 → ℝ) : rankOneVelocity network 1 0 r 0 = 0 ∧
     rankOneVelocity network 1 0 r 1 = r 0 - r 1 := by
-  simp [rankOneVelocity, current_zero, Pi.single_apply]
+  simp [rankOneVelocity, current_zero]
 
-/-- For `u' = 0`, `v' = u - v`, the derivative of `(u-v)²` is `-2(u-v)²`. -/
 private theorem along_generator {u v : ℝ → ℝ} {D : Set ℝ} {t : ℝ}
     (hu : HasDerivWithinAt u 0 D t) (hv : HasDerivWithinAt v (u t - v t) D t) :
     HasDerivWithinAt (fun s => (u s - v s) ^ 2) (-2 * (u t - v t) ^ 2) D t := by
-  convert (hu.sub hv).fun_pow 2 using 1 <;> ring
+  rw [show -2 * (u t - v t) ^ 2 = (2 : ℝ) * (u t - v t) ^ (2 - 1 : ℕ) * (0 - (u t - v t)) by
+    ring]
+  exact (hu.sub hv).fun_pow 2
 
-example {D : Set ℝ} (hD : Convex ℝ D) {u v : ℝ → ℝ}
+private theorem antitone_along_generator {D : Set ℝ} (hD : Convex ℝ D) {u v : ℝ → ℝ}
     (hu : ∀ t ∈ D, HasDerivWithinAt u 0 D t)
     (hv : ∀ t ∈ D, HasDerivWithinAt v (u t - v t) D t) :
     AntitoneOn (fun t => (u t - v t) ^ 2) D := by
@@ -83,13 +84,31 @@ example {D : Set ℝ} (hD : Convex ℝ D) {u v : ℝ → ℝ}
   intro t _
   exact mul_nonpos_of_nonpos_of_nonneg (by norm_num) (sq_nonneg _)
 
-example : ∃ r : Fin 2 → ℝ, (∀ j, 0 < r j) ∧ candidate r = 0 ∧
-    (∀ j i, 0 < network.src j i → rankOneVelocity network j i r = 0) ∧
-    speciesCurrent network r ≠ 0 := by
-  refine ⟨fun _ => 1, fun _ => zero_lt_one, by simp [candidate],
-    (common_zero_set _).mp (by simp [candidate]), ?_⟩
-  intro h
-  have he := congrFun h 1
-  simpa [current_one] using he
+/-- There is a two-species, two-reaction network with a locally Lipschitz nonnegative
+function on real rate space which vanishes precisely on the common kernel and is
+nonincreasing on every generator trajectory on every real interval. It vanishes at a
+strictly positive rate vector with nonzero species current.
+Sources: Counterexample derived here for the zero sets in Definition 1 and Theorem 1 of
+Al-Radhawi, Angeli and Sontag (2020), https://doi.org/10.1371/journal.pcbi.1007681. -/
+theorem exists_common_not_robust :
+    ∃ (N : ReactionNetwork (Fin 2) (Fin 2)) (V : (Fin 2 → ℝ) → ℝ),
+      LocallyLipschitz V ∧ (∀ r, 0 ≤ V r) ∧
+      (∀ r, V r = 0 ↔ ∀ j i, 0 < N.src j i → rankOneVelocity N j i r = 0) ∧
+      (∀ j i, 0 < N.src j i → ∀ (D : Set ℝ), Convex ℝ D → ∀ y : ℝ → Fin 2 → ℝ,
+        (∀ t ∈ D, ∀ k, HasDerivWithinAt (fun s => y s k) (rankOneVelocity N j i (y t) k) D t) →
+        AntitoneOn (V ∘ y) D) ∧
+      ∃ r, (∀ j, 0 < r j) ∧ V r = 0 ∧ speciesCurrent N r ≠ 0 := by
+  refine ⟨network, candidate, regular, fun _ => sq_nonneg _, common_zero_set, ?_, ?_⟩
+  · intro j i hij D hD y hy
+    obtain ⟨rfl, rfl⟩ := (pair_iff j i).mp hij
+    apply antitone_along_generator (u := fun t => y t 0) (v := fun t => y t 1) hD
+    · intro t ht
+      simpa only [(velocity (y t)).1] using hy t ht 0
+    · intro t ht
+      simpa only [(velocity (y t)).2] using hy t ht 1
+  · refine ⟨fun _ => 1, fun _ => zero_lt_one, by simp [candidate], ?_⟩
+    intro h
+    have he := congrFun h 1
+    simp [current_one] at he
 
 end RobustLyapunovRankOneTest
