@@ -6,13 +6,13 @@ $$D(A) = \Bigl\{ f \in C[0, 1] \cap C^2(0, 1) : x(1 - x) f''(x) \to 0 \text{ as 
 
 and $A f = \frac{1}{2} x(1 - x) f''$. The boundaries $0$ and $1$ are absorbing exit boundaries, which forces $A f = 0$ there.
 
-The proof uses only the necessity half of the Hille–Yosida theorem, [that generators of contraction semigroups are dissipative](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md), with its resolvent facts. The sufficiency half is not used.
+The proof uses only the necessity half of the Hille–Yosida theorem, [that generators of contraction semigroups are dissipative](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md), with its resolvent facts. The sufficiency half is not used.
 
 ## Proof depends on
 
 - [Polynomials form a core for the neutral WF semigroup](polynomials-form-a-core-for-the-neutral-wf-semig.md)
 - [Generator of the Wright–Fisher diffusion on polynomials](tendsto-wf-semigroup-sub-div.md)
-- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md)
+- [Laplace resolvent of a contraction semigroup](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md)
 
 ## Expansion
 

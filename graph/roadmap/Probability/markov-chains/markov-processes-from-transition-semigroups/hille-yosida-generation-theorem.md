@@ -4,11 +4,11 @@ Let $X$ be a real Banach space and $A:D(A)\to X$ a linear operator. If $A$ is cl
 
 $$\|(\lambda-A)^{-1}\|\le\frac1\lambda,$$
 
-then $A$ is the generator of a strongly continuous semigroup of contractions on $X$; this semigroup is unique and is the strong limit $S(t)x=\lim_{\lambda\to\infty}e^{tA_\lambda}x$ of the semigroups of the Yosida approximations $A_\lambda=\lambda A(\lambda-A)^{-1}=\lambda^2(\lambda-A)^{-1}-\lambda I$. Under the hypothesis, $\|(\lambda-A)^{-n}\|\le\lambda^{-n}$ for all $n\ge1$ by submultiplicativity of the operator norm. Together with the [necessity half](necessity-half-of-hille-yosida-generators-of-con.md), this gives the contraction Hille–Yosida theorem: a linear operator generates a strongly continuous contraction semigroup if and only if it is closed and densely defined and satisfies the resolvent bound for every $\lambda>0$. The positive-maximum-principle (Feller) variant is a separate statement.
+then $A$ is the generator of a strongly continuous semigroup of contractions on $X$; this semigroup is unique and is the strong limit $S(t)x=\lim_{\lambda\to\infty}e^{tA_\lambda}x$ of the semigroups of the Yosida approximations $A_\lambda=\lambda A(\lambda-A)^{-1}=\lambda^2(\lambda-A)^{-1}-\lambda I$. Under the hypothesis, $\|(\lambda-A)^{-n}\|\le\lambda^{-n}$ for all $n\ge1$ by submultiplicativity of the operator norm. Together with the [necessity half](laplace-resolvent-of-contraction-semigroups.md), this gives the contraction Hille–Yosida theorem: a linear operator generates a strongly continuous contraction semigroup if and only if it is closed and densely defined and satisfies the resolvent bound for every $\lambda>0$. The positive-maximum-principle (Feller) variant is a separate statement.
 
 ## Depends on
 
-- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](necessity-half-of-hille-yosida-generators-of-con.md)
+- [Laplace resolvent of a contraction semigroup](laplace-resolvent-of-contraction-semigroups.md)
 - [Strongly continuous contraction semigroups, generators and cores](../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)
 
 ## Expansion
