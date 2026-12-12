@@ -24,27 +24,35 @@ Yamamoto and Shibuya compute the sensitivities, under a change of one individual
 statistics of a case–control GWAS with `N` alleles in each group, for releasing them with the
 Laplace mechanism. This module formalizes the exact algebra behind three of them:
 
-* `pObs` and `pObs_ratio`: the probability `P_obs(a, m) = C(N, a) C(N, m − a)/C(2N, m)` of the
-  observed `2 × 2` allele table, and the exact ratio identity
+* `pObs` and `pObs_ratio`: the expression `P_obs(a, m) = C(N, a) C(N, m − a)/C(2N, m)`, which is the
+  probability of the observed `2 × 2` allele table when the counts are admissible (`a ≤ m`,
+  `a ≤ N`, `m − a ≤ N`, `m ≤ 2N`), and the algebraic ratio identity
   `P_obs(a, m) · a (a − 1)(2N − m + 1)(2N − m + 2)` equals
-  `P_obs(a − 2, m − 2) · m (m − 1)(N − a + 1)(N − a + 2)` for one individual's two alleles moving;
-  `ratio_extreme` evaluates the ratio factor at the extreme table `a = 2`, `m = N + 2` as
-  `(N + 1)(N + 2)/2`, the value behind the sensitivity `log₁₀((N + 1)(N + 2)/2)`.
+  `P_obs(a − 2, m − 2) · m (m − 1)(N − a + 1)(N − a + 2)`. The move `(a, m) ↦ (a − 2, m − 2)` is
+  one case individual's genotype changing from two tested alleles to none, with case/control status
+  and group sizes fixed; it leaves the control tested count `m − a` unchanged. `ratio_extreme`
+  evaluates the ratio factor at the allelic endpoint `a = 2`, `m = N + 2` as `(N + 1)(N + 2)/2`.
+  This is an endpoint evaluation, not a verified maximum: under positive genotype margins that
+  pair needs every control homozygous for the tested allele and no heterozygote in the cases.
 * `logb_df_two_scaling`: for a statistic whose p-value is `exp(−x/2)` (the two-degree-of-freedom
-  `χ²` test), a change of the statistic from `a` to `b` changes `log₁₀ P` by exactly
-  `½ log₁₀(e) (b − a)`.
-* `chi2_allelic_sens_lt` and `trend_sens_lt`: the allelic `χ²` sensitivity `8N/(N + 2)` stays below
-  `8` and the Cochran–Armitage trend sensitivity `16N(N² + 6N + 4)/((N² + 8N − 4)(N + 18))` stays
-  below `16`.
+  `χ²` test), a change of the statistic from `a` to `b` gives
+  `log₁₀ P(b) − log₁₀ P(a) = ½ log₁₀(e) (a − b)`. This supplies only the scaling in the source's
+  `3 × 2` sensitivity, not the maximum of the raw statistic.
+* `chi2_allelic_sens_lt` and `trend_sens_lt`: the source's allelic `χ²` expression `8N/(N + 2)`
+  stays below `8`, and its Cochran–Armitage trend expression
+  `16N(N² + 6N + 4)/((N² + 8N − 4)(N + 18))` stays below `16`; these are bounds on the source's
+  expressions, not independently established sensitivities.
 
-That these expressions are the maxima over admissible tables, the sensitivity of the tail Fisher
-p-value, the bounds for the trend-test `log₁₀ P`, and the differential-privacy guarantee of the
-mechanism are not formalized here and are not stated as theorems.
+That these expressions are the maxima over admissible neighbouring tables, the sensitivity of the
+tail Fisher p-value, the bounds for the trend-test `log₁₀ P`, the `3 × 2` multivariate
+observed-table law, and the differential-privacy guarantee of the mechanism are not formalized
+here and are not stated as theorems.
 
 ## References
 
 * A. Yamamoto and T. Shibuya, "More practical differentially private publication of key statistics
-  in GWAS", Bioinformatics Advances 1 (2021), vbab004, Sections 2.1–2.3.
+  in GWAS", Bioinformatics Advances 1 (2021), vbab004: Theorem 1 (§2.1.1), Theorem 2 (§2.1.2),
+  Theorem 5 (§2.2.1, Eq. (3)), Theorem 6 (Eqs. (4)–(5)) and Theorem 8 (§2.3, Eq. (6)).
 -/
 
 open Real
@@ -53,11 +61,13 @@ namespace Domains.Biology.StatisticalGenetics.AssociationTests.ContingencySensit
 
 /-- The probability `P_obs(a, m) = C(N, a) C(N, m − a)/C(2N, m)` of the observed `2 × 2` allele
 table with `a` case alleles among `m` copies of the tested allele and `N` alleles in each group: the
-hypergeometric probability of the observed cell, not the tail Fisher p-value.
+hypergeometric probability of the observed cell, not the tail Fisher p-value. It is a probability
+only for admissible counts (`a ≤ m`, `a ≤ N`, `m − a ≤ N`, `m ≤ 2N`); outside them the expression
+uses truncated subtraction (for instance `pObs 3 1 0 = 3`).
 
 Source: A. Yamamoto and T. Shibuya, "More practical differentially private publication of key
-statistics in GWAS", Bioinformatics Advances 1 (2021), vbab004, Section 2 (the proofs of
-Theorems 5 and 6). -/
+statistics in GWAS", Bioinformatics Advances 1 (2021), vbab004, §2.2.1, Theorem 5, Eq. (3), and
+Theorem 6, Eqs. (4)–(5). -/
 noncomputable def pObs (N a m : ℕ) : ℝ :=
   (Nat.choose N a * Nat.choose N (m - a) : ℝ) / Nat.choose (2 * N) m
 
@@ -83,16 +93,19 @@ theorem choose_two_step {n k : ℕ} (h : k + 2 ≤ n) :
       = (Nat.choose n (k + 1) : ℝ) * ((k : ℝ) + 1) * ((n : ℝ) - k - 1) := by rw [e1]; ring
     _ = (Nat.choose n k : ℝ) * ((n : ℝ) - k) * ((n : ℝ) - k - 1) := by rw [e2]
 
-/-- **The observed-table ratio.** When one individual's two copies of the tested allele move from
-case to control, `(a, m)` becomes `(a − 2, m − 2)`; writing `a = k + 2`, `m = j + 2`,
+/-- **The observed-table ratio.** When one case individual's genotype changes from two tested
+alleles to none (case/control status and group sizes fixed), `(a, m)` becomes `(a − 2, m − 2)` and
+the control tested count `m − a` is unchanged. Writing `a = k + 2`, `m = j + 2`,
 `P_obs(a, m) · a (a − 1)(2N − m + 1)(2N − m + 2) =`
-`P_obs(a − 2, m − 2) · m (m − 1)(N − a + 1)(N − a + 2)` for admissible tables (`a ≤ N`,
-`a ≤ m`, `m − a ≤ N`, `m ≤ 2N`).
+`P_obs(a − 2, m − 2) · m (m − 1)(N − a + 1)(N − a + 2)`. This is an algebraic identity under the
+stated bounds; reading both sides as probabilities also needs the admissibility conditions of
+`pObs`.
 
 Derived here, from two steps of the binomial recursion in each binomial coefficient.
 
-Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, Section 2 (the proof
-of the sensitivity of `log₁₀ P` for the `2 × 2` table). -/
+Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, Theorem 6,
+Eqs. (4)–(5) (the log difference and this ratio), and §2.2.1, Theorem 5, Eq. (3) (the same pair of
+tables). -/
 theorem pObs_ratio {N k j : ℕ} (hk : k + 2 ≤ N) (hj : j + 2 ≤ 2 * N) :
     pObs N (k + 2) (j + 2) * (((k : ℝ) + 2) * ((k : ℝ) + 1) * (2 * (N : ℝ) - j - 1) *
         (2 * (N : ℝ) - j)) =
@@ -111,13 +124,16 @@ theorem pObs_ratio {N k j : ℕ} (hk : k + 2 ≤ N) (hj : j + 2 ≤ 2 * N) :
         (Nat.choose (2 * N) j : ℝ)) * e1 -
       ((Nat.choose N k : ℝ) * (Nat.choose N (j - k) : ℝ) * ((N : ℝ) - k) * ((N : ℝ) - k - 1)) * e2
 
-/-- **The extreme table.** At `a = 2` and `m = N + 2` (every control allele and two case alleles
+/-- **The allelic endpoint.** At `a = 2` and `m = N + 2` (every control allele and two case alleles
 carry the tested allele) the ratio factor `m (m − 1)(N − a + 1)(N − a + 2)/(a (a − 1)
-(2N − m + 1)(2N − m + 2))` equals `(N + 1)(N + 2)/2`, for `N ≥ 2`.
+(2N − m + 1)(2N − m + 2))` equals `(N + 1)(N + 2)/2`, for `N ≥ 2`. This is an evaluation at an
+allelic endpoint, not a verified maximum over neighbouring tables: under positive genotype margins
+that pair needs every control homozygous for the tested allele and the two tested case alleles in
+one homozygous individual.
 
 Derived here.
 
-Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, Section 2 (the
+Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, Theorem 6 (the
 sensitivity `log₁₀((N + 1)(N + 2)/2)` of `log₁₀ P_obs` for the `2 × 2` table). -/
 theorem ratio_extreme {N : ℝ} (h0 : N ≠ 0) (h1 : N ≠ 1) :
     (N + 2) * (N + 1) * (N - 2 + 1) * (N - 2 + 2) /
@@ -132,34 +148,36 @@ theorem ratio_extreme {N : ℝ} (h0 : N ≠ 0) (h1 : N ≠ 1) :
 
 /-- **The two-degree-of-freedom scaling.** If the p-value of a statistic `x` is `exp(−x/2)`, as for
 the `χ²` test with two degrees of freedom, a change of the statistic from `a` to `b` changes
-`log₁₀ P` by exactly `½ log₁₀(e) (a − b)`.
+`log₁₀ P` by exactly `½ log₁₀(e) (a − b)`. This supplies only the scaling, not the maximum of the
+raw statistic.
 
 Derived here.
 
-Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, Section 2 (the
-sensitivity `log₁₀(e) · 2N/(N + 2)` of `log₁₀ P` for the `3 × 2` `χ²` test). -/
+Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, §2.1.1, Theorem 1
+(the sensitivity `log₁₀(e) · 2N/(N + 2)` of `log₁₀ P` for the `3 × 2` `χ²` test, from the `χ²₂`
+tail `exp(−x/2)` and the raw genotypic sensitivity `4N/(N + 2)`). -/
 theorem logb_df_two_scaling (a b : ℝ) :
     logb 10 (exp (-b / 2)) - logb 10 (exp (-a / 2)) = 1 / 2 * logb 10 (exp 1) * (a - b) := by
   simp only [logb, log_exp]
   ring
 
-/-- The allelic `χ²` sensitivity `8N/(N + 2)` stays below `8`.
+/-- The source's allelic `χ²` sensitivity expression `8N/(N + 2)` stays below `8`.
 
 Derived here.
 
-Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, Section 2 (the
-sensitivity of the `2 × 2` allelic `χ²` statistic). -/
+Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, §2.1.2, Theorem 2
+(the sensitivity of the `2 × 2` allelic `χ²` statistic). -/
 theorem chi2_allelic_sens_lt {N : ℝ} (hN : 0 < N) : 8 * N / (N + 2) < 8 := by
   rw [div_lt_iff₀ (by linarith)]
   linarith
 
-/-- The Cochran–Armitage trend sensitivity `16N(N² + 6N + 4)/((N² + 8N − 4)(N + 18))` stays below
-`16` for `N ≥ 1`.
+/-- The source's Cochran–Armitage trend sensitivity expression
+`16N(N² + 6N + 4)/((N² + 8N − 4)(N + 18))` stays below `16` for `N ≥ 1`.
 
 Derived here.
 
-Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, Section 2 (the
-sensitivity of the trend `χ²` statistic). -/
+Source: A. Yamamoto and T. Shibuya, Bioinformatics Advances 1 (2021), vbab004, §2.3, Theorem 8,
+Eq. (6) (the sensitivity of the raw trend statistic). -/
 theorem trend_sens_lt {N : ℝ} (hN : 1 ≤ N) :
     16 * N * (N ^ 2 + 6 * N + 4) / ((N ^ 2 + 8 * N - 4) * (N + 18)) < 16 := by
   have hd : 0 < (N ^ 2 + 8 * N - 4) * (N + 18) := by
