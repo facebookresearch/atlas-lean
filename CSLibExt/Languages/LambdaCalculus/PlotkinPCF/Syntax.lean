@@ -23,7 +23,10 @@ combinators `Y_σ` at every type. The language `L_PA` of Section 4 adds the para
 This language differs from the PCF of `CSLibExt.Languages.LambdaCalculus.PCF`, which has a single
 ground type of natural numbers and whose predecessor of zero is zero. Terms are intrinsically
 typed de Bruijn terms over the simple types of `CSLibExt.Languages.LambdaCalculus.DeBruijn.Stlc`,
-with the constants as term formers; renaming and substitution follow the STLC development.
+with the constants as term formers; renaming and substitution follow the STLC development. The
+terms defined at the end include parallel or, sequential or, the sequential conditional recovered
+from the parallel one, and the terms `M_n` (`Tm.parallelOrTest`), of which `M₀` and `M₁` are
+Plotkin's terms of Section 4.
 -/
 
 @[expose] public section
@@ -164,6 +167,13 @@ def IsSequential : {Γ : List Ty} → {A : Ty} → Tm Γ A → Prop
   | _, _, .pcond _ => False
   | _, _, _ => True
 
+@[simp] theorem isSequential_rename (ρ : Ren Γ Δ) (t : Tm Γ A) :
+    (t.rename ρ).IsSequential ↔ t.IsSequential := by
+  induction t generalizing Δ with
+  | lam body ih => exact ih _
+  | app f a ihf iha => exact and_congr (ihf ρ) (iha ρ)
+  | _ => exact Iff.rfl
+
 /-! ### Some terms -/
 
 /-- **The identity** `λx. x` at a type `A`. -/
@@ -191,6 +201,37 @@ def condOfPcond {Γ : List Ty} (σ : Ground) :
       (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero)))) (.var (.succ .zero)))
         (omega _)))
       (.app (.app (.app (.pcond σ) (.var (.succ (.succ .zero)))) (omega _)) (.var .zero)))))
+
+/-- **The terms $M_n$ of Plotkin's counterexample.** For a natural number $n$, `parallelOrTest n`
+is the closed term $M_n$ of type $(o \to o \to o) \to \iota$ given by
+
+$$
+M_n = \lambda a.\ \mathrm{if}\ a\,\mathit{tt}\,\Omega_o
+\ \mathrm{then}\ \bigl(\mathrm{if}\ a\,\Omega_o\,\mathit{tt}
+\ \mathrm{then}\ (\mathrm{if}\ a\,\mathit{ff}\,\mathit{ff}\ \mathrm{then}\ \Omega_\iota
+\ \mathrm{else}\ k_n)\ \mathrm{else}\ \Omega_\iota\bigr)\ \mathrm{else}\ \Omega_\iota,
+$$
+
+where $\mathrm{if}\ L\ \mathrm{then}\ M\ \mathrm{else}\ N$ is ${\supset_\iota}\,L\,M\,N$, with the
+sequential conditional $\supset_\iota$ (`cond .ι`), $k_n$ is the numeral of $n$, and
+$\Omega_\sigma = Y_\sigma\,(\lambda x.\,x)$ (`omega`). Plotkin's terms $M_0$ and $M_1$ are
+`parallelOrTest 0` and `parallelOrTest 1`. Plotkin defines $M_0$ and $M_1$ (Fig. 5); the family
+for every $n$ is defined here.
+
+Source: G. D. Plotkin, "LCF considered as a programming language", *Theoretical Computer
+Science* 5(3):223–255, 1977, <https://homepages.inf.ed.ac.uk/gdp/publications/LCF.pdf>,
+Section 4: the terms $M_0, M_1$ of Fig. 5. -/
+def parallelOrTest (n : ℕ) : Tm [] ((Ty.o ⇒ Ty.o ⇒ Ty.o) ⇒ Ty.ι) :=
+  .lam
+    (.app (.app (.app (.cond .ι) (.app (.app (.var .zero) .tt) (omega Ty.o)))
+      (.app (.app (.app (.cond .ι) (.app (.app (.var .zero) (omega Ty.o)) .tt))
+        (.app (.app (.app (.cond .ι) (.app (.app (.var .zero) .ff) .ff)) (omega Ty.ι))
+          (.num n)))
+        (omega Ty.ι)))
+      (omega Ty.ι))
+
+theorem parallelOrTest_isSequential (n : ℕ) : (parallelOrTest n).IsSequential := by
+  trivial
 
 end Tm
 

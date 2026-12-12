@@ -37,7 +37,10 @@ The divergent program `Ω = Y (λx. x)` has no value, and neither has parallel o
 and `Ω`, nor sequential or applied to `Ω` and `tt`, while parallel or applied to `Ω` and `tt`
 evaluates to `tt`. The operational preorder `M ⊑_PA N` (`ApproxPA`) holds when every context
 making programs of `M` and `N` sends a result of `M` to the same result for `N`; contexts may
-contain the hole any number of times, under any binders.
+contain the hole any number of times, under any binders. For terms of PCF, the operational
+equivalence `M ≈_A N` of PCF (`EquivA`) holds when every context making programs of PCF of `M`
+and `N` gives both the same result or none; it is an equivalence relation on the terms of PCF
+(`EquivA.refl`, `EquivA.symm`, `EquivA.trans`).
 -/
 
 @[expose] public section
@@ -656,6 +659,51 @@ theorem ApproxPA.refl {Γ : List Ty} {A : Ty} (M : Tm Γ A) : ApproxPA M M := fu
 
 theorem ApproxPA.trans {Γ : List Ty} {A : Ty} {M N P : Tm Γ A} (h₁ : ApproxPA M N)
     (h₂ : ApproxPA N P) : ApproxPA M P := fun σ C c h => h₂ σ C c (h₁ σ C c h)
+
+/-! ### Operational equivalence of PCF -/
+
+theorem Ctx.isSequential_plug_of_isSequential_plug {Γ : List Ty} {A : Ty} {Δ : List Ty}
+    {B : Ty} (C : Ctx Γ A Δ B) {M N : Tm Γ A} (hM : (C.plug M).IsSequential)
+    (hN : N.IsSequential) : (C.plug N).IsSequential := by
+  induction C with
+  | hole ρ _ => exact (isSequential_rename ρ N).2 hN
+  | term s => exact hM
+  | lam c ih => exact ih hM
+  | app c d ihc ihd => exact ⟨ihc hM.1, ihd hM.2⟩
+
+/-- **Operational equivalence of PCF.** Let $M$ and $N$ be terms of the same type in the same
+context. Then $M \approx_A N$ when $M$ and $N$ are terms of PCF, that is, they contain no
+parallel conditional (`IsSequential`), and the following holds for every ground type $\sigma$,
+every context $C$ such that $C[M]$ and $C[N]$ are programs of PCF of type $\sigma$ (closed terms
+of type $\sigma$ without the parallel conditional), and every closed term $c$ of type $\sigma$:
+$\mathrm{Eval}(C[M]) = c$ if and only if $\mathrm{Eval}(C[N]) = c$. Here
+$\mathrm{Eval}(P) = c$ (`EvalPA`) means that $c$ is a constant ($\mathit{tt}$, $\mathit{ff}$ or
+a numeral) to which $P$ reduces in finitely many steps of `Step`. The contexts are those of
+`Ctx`, as for `ApproxPA`: any number of occurrences of the hole, under any binders, filled
+simultaneously, with a separately chosen injective renaming of the variables of the terms'
+context at each occurrence. Plotkin puts the same term, with the same names of variables, into
+every hole of a program context $C[\,\cdot\,]$; here each occurrence of the hole may rename the
+variables differently.
+
+Source: G. D. Plotkin, "LCF considered as a programming language", *Theoretical Computer
+Science* 5(3):223–255, 1977, <https://homepages.inf.ed.ac.uk/gdp/publications/LCF.pdf>,
+Section 4. -/
+def EquivA {Γ : List Ty} {A : Ty} (M N : Tm Γ A) : Prop :=
+  M.IsSequential ∧ N.IsSequential ∧
+    ∀ (σ : Ground) (C : Ctx Γ A [] (.base σ)), (C.plug M).IsSequential →
+      (C.plug N).IsSequential → ∀ c : Program σ, EvalPA (C.plug M) c ↔ EvalPA (C.plug N) c
+
+theorem EquivA.refl {Γ : List Ty} {A : Ty} {M : Tm Γ A} (hM : M.IsSequential) : EquivA M M :=
+  ⟨hM, hM, fun _ _ _ _ _ => Iff.rfl⟩
+
+theorem EquivA.symm {Γ : List Ty} {A : Ty} {M N : Tm Γ A} (h : EquivA M N) : EquivA N M :=
+  ⟨h.2.1, h.1, fun σ C hN hM c => (h.2.2 σ C hM hN c).symm⟩
+
+theorem EquivA.trans {Γ : List Ty} {A : Ty} {M N P : Tm Γ A} (h₁ : EquivA M N)
+    (h₂ : EquivA N P) : EquivA M P :=
+  ⟨h₁.1, h₂.2.1, fun σ C hM hP c =>
+    have hN := C.isSequential_plug_of_isSequential_plug hM h₁.2.1
+    (h₁.2.2 σ C hM hN c).trans (h₂.2.2 σ C hN hP c)⟩
 
 end Tm
 
