@@ -16,6 +16,7 @@ the two questions.
 
 - [What it means for a Nash equilibrium to be 0-optimal](zero-optimality.md)
 - [An equilibrium remains an equilibrium after an enabled continuation](enabled-continuations.md)
+- [Player 0 can guarantee a payoff arbitrarily close to one in hide-or-run](hide-or-run-payoff-guarantee.md)
 - [The hide-or-run game has no Nash equilibrium](hide-or-run.md)
 - [Removing the 0-optimality constraint](removing-zero-optimality.md)
 - [Simulating a two-counter machine by a three-player game](counter-machine-simulation.md)

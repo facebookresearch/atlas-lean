@@ -24,6 +24,7 @@ observe state histories, not actions. The right-hand side imposes no payoff cons
 
 - [Nash equilibria after enabled continuations](enabled-continuations.md)
 - [The hide-or-run game has no Nash equilibrium](hide-or-run.md)
+- [Player 0 can guarantee a payoff arbitrarily close to one](hide-or-run-payoff-guarantee.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ action distribution to depend on the whole history of visited states.
 
 ## Proof depends on
 
-None.
+- [Player 0 can guarantee a payoff arbitrarily close to one](hide-or-run-payoff-guarantee.md)
 
 ## Sources
 
