@@ -107,22 +107,28 @@ private noncomputable def singleX : Matrix.unitaryGroup (Fin 2) ℂ := by
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_permMatrix, ← Matrix.permMatrix_mul,
     inv_mul_cancel, Matrix.permMatrix_one]
 
-example : (singleQubitUnitary (1 : Fin 2) singleX : Matrix (Fin 4) (Fin 4) ℂ) 2 0 = 1 := by
-  have outBit : finFunctionFinEquiv.symm (2 : Fin (2 ^ 2)) 1 = 1 := by decide +kernel
-  have inBit : finFunctionFinEquiv.symm (0 : Fin (2 ^ 2)) 1 = 0 := by decide +kernel
-  have spectator : Fin.removeNth 1 (finFunctionFinEquiv.symm (2 : Fin (2 ^ 2))) =
-      Fin.removeNth 1 (finFunctionFinEquiv.symm (0 : Fin (2 ^ 2))) := by
-    funext q
-    fin_cases q
-    decide +kernel
-  norm_num [singleQubitUnitary, singleX, Matrix.kronecker, Matrix.kroneckerMap_apply,
-    Matrix.submatrix_apply, PEquiv.toMatrix, outBit, inBit, spectator]
+private theorem singleX_apply (i j : Fin 2) :
+    (singleX : Matrix (Fin 2) (Fin 2) ℂ) i j = if i = j then 0 else 1 := by
+  fin_cases i <;> fin_cases j <;> simp [singleX, Equiv.Perm.permMatrix, PEquiv.toMatrix]
 
-example : (singleQubitUnitary (1 : Fin 2) singleX : Matrix (Fin 4) (Fin 4) ℂ) 1 0 = 0 := by
-  have outBit : finFunctionFinEquiv.symm (1 : Fin (2 ^ 2)) 1 = 0 := by decide +kernel
-  have inBit : finFunctionFinEquiv.symm (0 : Fin (2 ^ 2)) 1 = 0 := by decide +kernel
-  norm_num [singleQubitUnitary, singleX, Matrix.kronecker, Matrix.kroneckerMap_apply,
-    Matrix.submatrix_apply, PEquiv.toMatrix, outBit, inBit]
+example : ((PhysicalQuantumGate.localGate (1 : Fin 2) singleX).unitary :
+    Matrix (Fin 4) (Fin 4) ℂ) 2 0 = 1 := by
+  have h : ∀ k : Fin 2, k.val ≠ 1 → qBit k.val (2 : Fin 4).val = qBit k.val (0 : Fin 4).val := by
+    decide +kernel
+  have hq : qBit 1 (2 : Fin 4).val ≠ qBit 1 (0 : Fin 4).val := by decide +kernel
+  show (if (∀ k : Fin 2, k.val ≠ 1 → qBit k.val (2 : Fin 4).val = qBit k.val (0 : Fin 4).val)
+    then (singleX : Matrix (Fin 2) (Fin 2) ℂ) (qBit 1 (2 : Fin 4).val) (qBit 1 (0 : Fin 4).val)
+    else 0) = 1
+  simp only [eq_true h, ↓reduceIte, singleX_apply, hq]
+
+example : ((PhysicalQuantumGate.localGate (1 : Fin 2) singleX).unitary :
+    Matrix (Fin 4) (Fin 4) ℂ) 1 0 = 0 := by
+  have h : ¬ ∀ k : Fin 2, k.val ≠ 1 → qBit k.val (1 : Fin 4).val = qBit k.val (0 : Fin 4).val := by
+    decide +kernel
+  show (if (∀ k : Fin 2, k.val ≠ 1 → qBit k.val (1 : Fin 4).val = qBit k.val (0 : Fin 4).val)
+    then (singleX : Matrix (Fin 2) (Fin 2) ℂ) (qBit 1 (1 : Fin 4).val) (qBit 1 (0 : Fin 4).val)
+    else 0) = 0
+  simp only [eq_false h, ↓reduceIte]
 
 /-! ### Gate, layer and output semantics -/
 
@@ -190,15 +196,13 @@ example : DisjointSupportCircuit.paritySuccess [leftLayer, controlledLayer] inpu
 -- A local gate denotes its single-qubit operator: X on qubit 1 sends basis state 2 to 0.
 example : ((PhysicalQuantumGate.localGate (1 : Fin 2) singleX).unitary :
     Matrix (Fin 4) (Fin 4) ℂ) 0 2 = 1 := by
-  have outBit : finFunctionFinEquiv.symm (0 : Fin (2 ^ 2)) 1 = 0 := by decide +kernel
-  have inBit : finFunctionFinEquiv.symm (2 : Fin (2 ^ 2)) 1 = 1 := by decide +kernel
-  have spectator : Fin.removeNth 1 (finFunctionFinEquiv.symm (0 : Fin (2 ^ 2))) =
-      Fin.removeNth 1 (finFunctionFinEquiv.symm (2 : Fin (2 ^ 2))) := by
-    funext q
-    fin_cases q
+  have h : ∀ k : Fin 2, k.val ≠ 1 → qBit k.val (0 : Fin 4).val = qBit k.val (2 : Fin 4).val := by
     decide +kernel
-  norm_num [PhysicalQuantumGate.unitary, singleQubitUnitary, singleX, Matrix.kronecker,
-    Matrix.kroneckerMap_apply, Matrix.submatrix_apply, PEquiv.toMatrix, outBit, inBit, spectator]
+  have hq : qBit 1 (0 : Fin 4).val ≠ qBit 1 (2 : Fin 4).val := by decide +kernel
+  show (if (∀ k : Fin 2, k.val ≠ 1 → qBit k.val (0 : Fin 4).val = qBit k.val (2 : Fin 4).val)
+    then (singleX : Matrix (Fin 2) (Fin 2) ℂ) (qBit 1 (0 : Fin 4).val) (qBit 1 (2 : Fin 4).val)
+    else 0) = 1
+  simp only [eq_true h, ↓reduceIte, singleX_apply, hq]
 
 -- The local operator is applied as given, not as its adjoint or transpose.
 private noncomputable def quarterTurn : Matrix.unitaryGroup (Fin 2) ℂ :=
@@ -206,25 +210,28 @@ private noncomputable def quarterTurn : Matrix.unitaryGroup (Fin 2) ℂ :=
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two])⟩
 
-example : (singleQubitUnitary (0 : Fin 1) quarterTurn : Matrix (Fin 2) (Fin 2) ℂ) 1 0 = 1 := by
-  have outBit : finFunctionFinEquiv.symm (1 : Fin (2 ^ 1)) 0 = 1 := by decide +kernel
-  have inBit : finFunctionFinEquiv.symm (0 : Fin (2 ^ 1)) 0 = 0 := by decide +kernel
-  have spectator : Fin.tail (finFunctionFinEquiv.symm (1 : Fin (2 ^ 1))) =
-      Fin.tail (finFunctionFinEquiv.symm (0 : Fin (2 ^ 1))) := Subsingleton.elim _ _
-  norm_num [singleQubitUnitary, quarterTurn, Matrix.kronecker, Matrix.kroneckerMap_apply,
-    Matrix.submatrix_apply, outBit, inBit, spectator]
+example : ((PhysicalQuantumGate.localGate (0 : Fin 1) quarterTurn).unitary :
+    Matrix (Fin 2) (Fin 2) ℂ) 1 0 = 1 := by
+  have h : ∀ k : Fin 1, k.val ≠ 0 → qBit k.val (1 : Fin 2).val = qBit k.val (0 : Fin 2).val := by
+    decide +kernel
+  have hb : qBit 0 (1 : Fin 2).val = 1 := by decide +kernel
+  have hb' : qBit 0 (0 : Fin 2).val = 0 := by decide +kernel
+  show (if (∀ k : Fin 1, k.val ≠ 0 → qBit k.val (1 : Fin 2).val = qBit k.val (0 : Fin 2).val)
+    then (quarterTurn : Matrix (Fin 2) (Fin 2) ℂ) (qBit 0 (1 : Fin 2).val) (qBit 0 (0 : Fin 2).val)
+    else 0) = 1
+  simp only [eq_true h, ↓reduceIte, hb, hb']
+  simp [quarterTurn]
 
 -- The spectator is left alone when it is one, too: X on qubit 1 sends basis state 1 to 3.
-example : (singleQubitUnitary (1 : Fin 2) singleX : Matrix (Fin 4) (Fin 4) ℂ) 3 1 = 1 := by
-  have outBit : finFunctionFinEquiv.symm (3 : Fin (2 ^ 2)) 1 = 1 := by decide +kernel
-  have inBit : finFunctionFinEquiv.symm (1 : Fin (2 ^ 2)) 1 = 0 := by decide +kernel
-  have spectator : Fin.removeNth 1 (finFunctionFinEquiv.symm (3 : Fin (2 ^ 2))) =
-      Fin.removeNth 1 (finFunctionFinEquiv.symm (1 : Fin (2 ^ 2))) := by
-    funext q
-    fin_cases q
+example : ((PhysicalQuantumGate.localGate (1 : Fin 2) singleX).unitary :
+    Matrix (Fin 4) (Fin 4) ℂ) 3 1 = 1 := by
+  have h : ∀ k : Fin 2, k.val ≠ 1 → qBit k.val (3 : Fin 4).val = qBit k.val (1 : Fin 4).val := by
     decide +kernel
-  norm_num [singleQubitUnitary, singleX, Matrix.kronecker, Matrix.kroneckerMap_apply,
-    Matrix.submatrix_apply, PEquiv.toMatrix, outBit, inBit, spectator]
+  have hq : qBit 1 (3 : Fin 4).val ≠ qBit 1 (1 : Fin 4).val := by decide +kernel
+  show (if (∀ k : Fin 2, k.val ≠ 1 → qBit k.val (3 : Fin 4).val = qBit k.val (1 : Fin 4).val)
+    then (singleX : Matrix (Fin 2) (Fin 2) ℂ) (qBit 1 (3 : Fin 4).val) (qBit 1 (1 : Fin 4).val)
+    else 0) = 1
+  simp only [eq_true h, ↓reduceIte, singleX_apply, hq]
 
 private theorem pairLayer_unitary :
     (pairLayer.unitary : Matrix (Fin (2 ^ 2)) (Fin (2 ^ 2)) ℂ) =
@@ -265,3 +272,73 @@ example : DisjointSupportCircuit.paritySuccess [pairLayer] inputAtHigh 0 oneInpu
   simp only [pairLayerColumn]
   norm_num [Fin.sum_univ_succ, qBit, oneInput]
   simp [Fin.sum_univ_succ]
+
+/-! ### The unmeasured qubits are summed over -/
+
+-- Column 2 after the single layer that flips qubit 0 only: the basis state 3.
+private theorem leftLayerColumn (y : Fin (2 ^ 2)) :
+    (DisjointSupportCircuit.unitary [leftLayer] : Matrix (Fin (2 ^ 2)) (Fin (2 ^ 2)) ℂ) y 2 =
+      if y = 3 then 1 else 0 := by
+  have key : ∀ y : Fin (2 ^ 2),
+      (controlledNotEquiv (∅ : Finset (Fin 2)) 0 (by simp)).symm y = 2 ↔ y = 3 := by
+    decide +kernel
+  calc (DisjointSupportCircuit.unitary [leftLayer] : Matrix (Fin (2 ^ 2)) (Fin (2 ^ 2)) ℂ) y 2 =
+        Matrix.mulVec (DisjointSupportCircuit.unitary [leftLayer] :
+          Matrix (Fin (2 ^ 2)) (Fin (2 ^ 2)) ℂ) (Pi.single 2 1) y := entry_eq_mulVec _ y 2
+    _ = if y = 3 then 1 else 0 := by
+      have hU : (DisjointSupportCircuit.unitary [leftLayer] :
+          Matrix (Fin (2 ^ 2)) (Fin (2 ^ 2)) ℂ) = (leftLayer.unitary : Matrix _ _ ℂ) := by
+        simp [DisjointSupportCircuit.unitary]
+      rw [hU, leftLayer_unitary, controlledNotUnitary_mulVec]
+      simp only [Function.comp_apply, Pi.single_apply, key]
+
+-- The output state is 3: the unmeasured qubit 0 reads one. Keeping only the outputs whose other
+-- bits are zero would give 0 here.
+example : DisjointSupportCircuit.paritySuccess [leftLayer] inputAtHigh 1 oneInput = 1 := by
+  unfold DisjointSupportCircuit.paritySuccess
+  rw [highInputIndex]
+  simp only [leftLayerColumn]
+  norm_num [Fin.sum_univ_succ, qBit, oneInput]
+  simp [Fin.sum_univ_succ]
+  decide +kernel
+
+-- A superposition: Hadamard gates on both qubits send the empty input to the uniform state. The
+-- outputs with qubit 0 equal to zero are 0 and 2, each with Born mass 1/4. Keeping only the
+-- outputs whose other bits are zero would give 1/4.
+private noncomputable def hadamardGate : Matrix.unitaryGroup (Fin 2) ℂ :=
+  ⟨hadamard, hadamard_mem_unitaryGroup⟩
+
+private noncomputable def hadamardPair : DisjointSupportLayer 2 where
+  gates := [.localGate 0 hadamardGate, .localGate 1 hadamardGate]
+  disjoint := by
+    simp [PhysicalQuantumGate.support, Finset.disjoint_singleton_left]
+
+private def noInput : Fin 0 ↪ Fin 2 := Function.Embedding.ofIsEmpty
+
+private theorem noInputIndex :
+    finFunctionFinEquiv (Function.extend noInput (![] : Fin 0 → Fin 2) 0) = (0 : Fin (2 ^ 2)) := by
+  have h : Function.extend noInput (![] : Fin 0 → Fin 2) 0 = 0 := by
+    funext q
+    exact Function.extend_apply' _ _ _ (by rintro ⟨i, _⟩; exact i.elim0)
+  rw [h]
+  decide +kernel
+
+private theorem hadamardPairColumn (y : Fin (2 ^ 2)) :
+    (DisjointSupportCircuit.unitary [hadamardPair] : Matrix (Fin (2 ^ 2)) (Fin (2 ^ 2)) ℂ) y 0 =
+      1 / 2 := by
+  have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  fin_cases y <;>
+  simp [DisjointSupportCircuit.unitary, DisjointSupportLayer.unitary, hadamardPair,
+    PhysicalQuantumGate.unitary, hadamardGate, singleQubitGate, hadamard, Matrix.mul_apply,
+    Fin.sum_univ_succ, qBit]
+  all_goals
+    rw [← mul_inv, ← Complex.ofReal_mul, h2]
+    norm_num
+
+example : DisjointSupportCircuit.paritySuccess [hadamardPair] noInput 0 ![] = 1 / 2 := by
+  unfold DisjointSupportCircuit.paritySuccess
+  rw [noInputIndex]
+  simp only [hadamardPairColumn]
+  norm_num [Fin.sum_univ_succ, qBit]
+  simp [Fin.sum_univ_succ]
+  norm_num

@@ -6,11 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/QACParity.lean`, lines 19–59 (`openai/math` at
+`3344da59991ed94f9ba711217b29c1d760badfa6`).
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+Adapted portions: the gate type and its support, the disjoint-support layer, the layer and
+circuit products, and the parity success probability. This version indexes basis states by
+`Fin (2 ^ N)` and reads qubits with `qBit`, takes a controlled NOT as the permutation matrix
+of `mcnotIndex`, and places the input on the qubits of an embedding.
+-/
+
 module
 
 public import CSLibExt.Computability.Complexity.QuantumGates.MultiControlledNot
+public import CSLibExt.Computability.Complexity.QuantumGates.QFTCircuit
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Disjoint-support quantum layers
@@ -35,29 +48,24 @@ namespace Cslib.Complexity.Classes.QuantumGates
 
 open scoped Kronecker Matrix
 
-/-- Applying a single-qubit unitary at one position, with identity on the other positions. -/
-noncomputable def singleQubitUnitary {N : ℕ} (q : Fin N)
-    (U : Matrix.unitaryGroup (Fin 2) ℂ) : Matrix.unitaryGroup (Fin (2 ^ N)) ℂ :=
-  match N with
-  | 0 => q.elim0
-  | n + 1 =>
-    let e : Fin (2 ^ (n + 1)) ≃ Fin 2 × (Fin n → Fin 2) :=
-      finFunctionFinEquiv.symm.trans (Fin.insertNthEquiv (fun _ => Fin 2) q).symm
-    let I : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ := 1
-    ⟨((U : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ I).submatrix e e,
-      Matrix.submatrix_equiv_mem_unitary.mpr (Matrix.kronecker_mem_unitary U.property (one_mem _))⟩
-
-/-- The existing multiply controlled NOT action, bundled as a basis permutation for distinct
-control and target positions. In particular, zero controls give an unconditional NOT. -/
+/-- The multiply controlled NOT basis map `mcnotIndex`, bundled as a permutation of basis
+indices for a target outside the controls. With no controls it is an unconditional NOT. -/
 def controlledNotEquiv {N : ℕ} (controls : Finset (Fin N)) (target : Fin N)
-    (h : target ∉ controls) : Equiv.Perm (Fin (2 ^ N)) := by
-  let cs := ((List.finRange N).filter fun q => decide (q ∈ controls)).map Fin.val
-  have ht : target.val ∉ cs := by
-    intro hm
-    obtain ⟨q, hq, heq⟩ := List.mem_map.mp hm
-    exact h (Fin.ext heq ▸ of_decide_eq_true (List.mem_filter.mp hq).2)
-  refine ⟨mcnotIndex N cs target.val, mcnotIndex N cs target.val, ?_, ?_⟩ <;>
-    exact mcnotIndex_mcnotIndex ht
+    (h : target ∉ controls) : Equiv.Perm (Fin (2 ^ N)) :=
+  Function.Involutive.toPerm
+    (mcnotIndex N (((List.finRange N).filter fun q => decide (q ∈ controls)).map Fin.val)
+      target.val)
+    (mcnotIndex_mcnotIndex fun hm => by
+      obtain ⟨q, hq, heq⟩ := List.mem_map.mp hm
+      exact h (Fin.ext heq ▸ of_decide_eq_true (List.mem_filter.mp hq).2))
+
+@[simp]
+theorem controlledNotEquiv_apply {N : ℕ} (controls : Finset (Fin N)) (target : Fin N)
+    (h : target ∉ controls) (s : Fin (2 ^ N)) :
+    controlledNotEquiv controls target h s =
+      mcnotIndex N (((List.finRange N).filter fun q => decide (q ∈ controls)).map Fin.val)
+        target.val s :=
+  rfl
 
 /-- The unitary operator of the basis permutation induced by a multiply controlled NOT. -/
 noncomputable def controlledNotUnitary {N : ℕ} (controls : Finset (Fin N)) (target : Fin N)
@@ -87,7 +95,7 @@ def PhysicalQuantumGate.support {N : ℕ} : PhysicalQuantumGate N → Finset (Fi
 /-- The unitary semantics of a physical gate. -/
 noncomputable def PhysicalQuantumGate.unitary {N : ℕ} :
     PhysicalQuantumGate N → Matrix.unitaryGroup (Fin (2 ^ N)) ℂ
-  | .localGate q U => singleQubitUnitary q U
+  | .localGate q U => ⟨singleQubitGate N q U, singleQubitGate_mem_unitaryGroup q.isLt U.2⟩
   | .controlledNot c q h => controlledNotUnitary c q h
 
 /-- A simultaneous layer, represented by a list whose gates have pairwise disjoint supports. -/
