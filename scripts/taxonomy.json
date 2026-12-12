@@ -15694,6 +15694,7 @@
   "Domains/Biology/Physiology/HuxleyMomentEquations": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
   "Domains/Biology/Physiology/MenstrualCycleOvarianHormoneDelays": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "Domains/Biology/Physiology/MinuteAlveolarVentilation": {"to": "Biology/physiology/respiration", "title": "Minute ventilation and alveolar ventilation"},
+  "Domains/Biology/Physiology/PerBranchGasTransport": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology", "folder": "mathematical-respiratory-physiology"},
   "Domains/Biology/Physiology/TCellExpansion": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Lymphocyte clonal selection and memory"},
   "Domains/Biology/PopulationGenetics/ADMIXTOOLS": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
   "Domains/Biology/PopulationGenetics/AbnormalProteinLoad": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
