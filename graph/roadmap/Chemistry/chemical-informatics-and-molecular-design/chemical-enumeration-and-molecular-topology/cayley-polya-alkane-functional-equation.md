@@ -29,13 +29,13 @@ None.
 ## Proof depends on
 
 - [Burnside's lemma: counting orbits by fixed points](../../../GroupTheory/permutation-groups/finite-permutation-groups/burnside-s-lemma/burnside-lemma.md)
-- [Ordinary generating function of a multiset class](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-generating-function.md)
+- [Ordinary generating function of a multiset class](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-class-ogf.md)
 
 ## Expansion
 
 An alkyl radical is either empty or a root carbon carrying an unordered multiset of three radicals (empty ones meaning hydrogens), and Pólya's theorem counts multisets of size $3$ from a weighted class by $Z(S_3;A)$, giving the first equation; comparing coefficients shows $a_n$ is determined by $a_0,\dots,a_{n-1}$. For an unrooted tree, the dissymmetry theorem says that rooting at a vertex, at an edge, or at an oriented edge, the counts satisfy $c=c_{\mathrm v}+c_{\mathrm e}-c_{\vec{\mathrm e}}$, because for every tree the numbers of orbits of its automorphism group on vertices, on edges and on oriented edges satisfy $o_{\mathrm v}+o_{\mathrm e}-o_{\vec{\mathrm e}}=1$ (proved by induction, stripping leaves, down to the centre, a vertex or an edge). Here $c_{\mathrm v}=xZ(S_4;A)$ (a carbon with four substituents), $c_{\mathrm e}=Z(S_2;A-1)=\tfrac12\big((A-1)^2+A(x^2)-1\big)$ (an unordered pair of nonempty radicals) and $c_{\vec{\mathrm e}}=(A-1)^2$ (an ordered pair).
 
-[Burnside's lemma](../../../GroupTheory/permutation-groups/finite-permutation-groups/burnside-s-lemma/burnside-lemma.md) and the [multiset generating function](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-generating-function.md) are the existing ingredients. What a good expansion still adds, as pages of their own, is Pólya's cycle-index formula for multisets of a fixed size $k$ from a weighted class, $Z(S_k;f)$, which Burnside's lemma gives by counting functions constant on cycles, and the dissymmetry theorem for unlabeled trees, $o_{\mathrm v}+o_{\mathrm e}-o_{\vec{\mathrm e}}=1$ for the automorphism orbits of every finite tree.
+[Burnside's lemma](../../../GroupTheory/permutation-groups/finite-permutation-groups/burnside-s-lemma/burnside-lemma.md) and the [multiset generating function](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-class-ogf.md) are the existing ingredients. What a good expansion still adds, as pages of their own, is Pólya's cycle-index formula for multisets of a fixed size $k$ from a weighted class, $Z(S_k;f)$, which Burnside's lemma gives by counting functions constant on cycles, and the dissymmetry theorem for unlabeled trees, $o_{\mathrm v}+o_{\mathrm e}-o_{\vec{\mathrm e}}=1$ for the automorphism orbits of every finite tree.
 
 ## Sources
 
