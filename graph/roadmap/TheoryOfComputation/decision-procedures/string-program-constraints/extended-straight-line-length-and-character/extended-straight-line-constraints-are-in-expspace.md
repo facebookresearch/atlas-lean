@@ -7,13 +7,13 @@ The reduction guesses a concatenation-free branch of size at most exponential in
 ## Depends on
 
 - [Straight-line constraints extended with integer and character tests](extended-straight-line-string-constraints.md)
-- [The class EXPSPACE](../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
 
 ## Proof depends on
 
 - [Removing concatenation from extended straight-line constraints](remove-concatenation-from-extended-straight-line-constraints.md)
 - [The concatenation-free extended straight-line core is in PSPACE](extended-straight-line-core-is-in-pspace.md)
-- [Savitch's theorem](../../complexity-classes/savitch.md)
+- [Savitch's theorem](../../../complexity-classes/savitch.md)
 
 ## Sources
 

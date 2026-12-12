@@ -5,7 +5,7 @@ For a monotonic $k$-counter machine with $n$ states, its reachable configuration
 ## Depends on
 
 - [Monotonic counter machines](monotonic-counter-machines.md)
-- [Existential Presburger arithmetic instance](../../np-completeness/number-and-packing-problems/algebraic-and-number-theoretic-problems/existential-presburger-arithmetic/existential-presburger-arithmetic-instan.md) (linear inequalities and Boolean combinations).
+- [Existential Presburger arithmetic instance](../../../np-completeness/number-and-packing-problems/algebraic-and-number-theoretic-problems/existential-presburger-arithmetic/existential-presburger-arithmetic-instan.md) (linear inequalities and Boolean combinations).
 
 ## Proof depends on
 

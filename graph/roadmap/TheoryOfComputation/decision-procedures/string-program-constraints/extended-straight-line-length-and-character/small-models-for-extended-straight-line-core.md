@@ -10,7 +10,7 @@ Both bounds concern that same assignment. The input size is that of the concaten
 
 ## Proof depends on
 
-- [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md) (the solution transducer described in its expansion, as used in Proposition 14, not the PSPACE lower bound).
+- [Acyclic transducer constraints are PSPACE-complete](../acyclic-transducer-constraints-are-pspace-complete.md) (the solution transducer described in its expansion, as used in Proposition 14, not the PSPACE lower bound).
 - [Counter data and terminal tests for the extended straight-line core](monotonic-counter-tests-for-extended-straight-line-constraints.md)
 - [Existential Presburger descriptions of monotonic counter reachability](presburger-reachability-for-monotonic-counters.md)
 

@@ -15,7 +15,7 @@ Then satisfiability is undecidable for each of the following extensions:
 
 The source also states undecidability with integer constraints when the straight-line part has a dependency graph of depth at most one (its Theorem 9.5); that claim is not included here, because its proof rests on a Diophantine normal form (its Theorem G.1) whose reference is unresolved in the source.
 
-By contrast, [straight-line transducer constraints with length and letter counts](extended-straight-line-constraints-are-in-expspace.md) remain decidable, including the fixed-pattern, fixed-replacement subclass discussed by Chen et al. in Section 10. This does not allow the variable replacement used for multiplication here.
+By contrast, [straight-line transducer constraints with length and letter counts](extended-straight-line-length-and-character/extended-straight-line-constraints-are-in-expspace.md) remain decidable, including the fixed-pattern, fixed-replacement subclass discussed by Chen et al. in Section 10. This does not allow the variable replacement used for multiplication here.
 
 ## Depends on
 

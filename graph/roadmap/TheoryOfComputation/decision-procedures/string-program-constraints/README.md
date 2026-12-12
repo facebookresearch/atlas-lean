@@ -2,26 +2,13 @@
 
 Decidability and complexity of satisfiability for string constraints from loop-free string-manipulating programs, combining concatenation, transducers, replaceAll, regex-dependent functions, length and string-number constraints under straight-line, acyclic and chain-free restrictions, together with negated containment, separability and scattered-subword constraints.
 
-The straight-line transducer result with integer and character tests does not settle decidability for [unrestricted word equations with length constraints](../word-equations-with-length/length-and-regular-constraints.md). In that unrestricted setting, [separate letter-counting constraints can make satisfiability undecidable](../word-equations-with-length/letter-counting-constraints-undecidable.md).
-
 - [String constraints with concatenation and transducers](string-constraints-with-concatenation-and-transducers.md)
 - [Diagonal transducer constraints are undecidable](diagonal-transducer-constraints-are-undecidable.md)
 - [One concatenation with erasing transducers is undecidable](one-concatenation-with-erasing-transducers-is-undecidable.md)
 - [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md)
 - [Straight-line string constraints](straight-line-string-constraints.md)
 - [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md)
-- [Linear integer constraints on strings](linear-integer-constraints-on-strings.md)
-- [Character constraints with formula-wide position validity](formula-wide-character-constraints.md)
-- [Straight-line constraints extended with integer and character tests](extended-straight-line-string-constraints.md)
-- [Translating length and character tests to word copies](translate-length-and-character-tests-to-copies.md)
-- [Removing concatenation from extended straight-line constraints](remove-concatenation-from-extended-straight-line-constraints.md)
-- [Monotonic counter machines](monotonic-counter-machines.md)
-- [Counter data and terminal tests for the extended straight-line core](monotonic-counter-tests-for-extended-straight-line-constraints.md)
-- [Existential Presburger descriptions of monotonic counter reachability](presburger-reachability-for-monotonic-counters.md)
-- [Small models for the concatenation-free extended straight-line core](small-models-for-extended-straight-line-core.md)
-- [The concatenation-free extended straight-line core is in PSPACE](extended-straight-line-core-is-in-pspace.md)
-- [Straight-line constraints with length and character tests are in EXPSPACE](extended-straight-line-constraints-are-in-expspace.md)
-- [Doubly exponential total model bound for extended straight-line constraints](doubly-exponential-models-for-extended-straight-line-constraints.md)
+- [Straight-line length and character constraints](extended-straight-line-length-and-character/README.md)
 - [Leftmost-longest replaceAll](leftmost-longest-replaceall.md)
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
 - [replaceAll with variable patterns is undecidable](replaceall-with-variable-patterns-is-undecidable.md)

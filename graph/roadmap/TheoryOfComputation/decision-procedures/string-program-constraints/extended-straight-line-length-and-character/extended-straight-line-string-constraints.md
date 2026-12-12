@@ -12,7 +12,7 @@ Write $\mathrm{SL}_r$ for the restriction of $\mathrm{SL}$ with no concatenation
 
 ## Depends on
 
-- [Straight-line string constraints](straight-line-string-constraints.md)
+- [Straight-line string constraints](../straight-line-string-constraints.md)
 - [Linear integer constraints on strings](linear-integer-constraints-on-strings.md)
 - [Character constraints with formula-wide position validity](formula-wide-character-constraints.md)
 

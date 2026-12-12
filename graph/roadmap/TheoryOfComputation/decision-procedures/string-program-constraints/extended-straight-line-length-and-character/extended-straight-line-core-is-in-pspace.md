@@ -7,13 +7,13 @@ The decision procedure guesses the relevant integer values, lengths, letter coun
 ## Depends on
 
 - [Straight-line constraints extended with integer and character tests](extended-straight-line-string-constraints.md)
-- [The complexity class PSPACE](../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [The complexity class PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 
 ## Proof depends on
 
 - [Small models for the concatenation-free extended straight-line core](small-models-for-extended-straight-line-core.md)
-- [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md) (the solution transducer in its expansion, with the polynomial-space state and transition checks of Proposition 14).
-- [Savitch's theorem](../../complexity-classes/savitch.md)
+- [Acyclic transducer constraints are PSPACE-complete](../acyclic-transducer-constraints-are-pspace-complete.md) (the solution transducer in its expansion, with the polynomial-space state and transition checks of Proposition 14).
+- [Savitch's theorem](../../../complexity-classes/savitch.md)
 
 ## Sources
 

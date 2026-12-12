@@ -13,7 +13,7 @@ For a valid position in the reassembled word there is exactly one copy containin
 ## Depends on
 
 - [Straight-line constraints extended with integer and character tests](extended-straight-line-string-constraints.md)
-- [String constraints with concatenation and transducers](string-constraints-with-concatenation-and-transducers.md)
+- [String constraints with concatenation and transducers](../string-constraints-with-concatenation-and-transducers.md)
 
 ## Proof depends on
 

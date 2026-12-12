@@ -10,7 +10,7 @@ Use the regular-constraint normalization and the concatenation-removal construct
 
 ## Proof depends on
 
-- [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md) (the normalization, copy construction, and selection of disjuncts in its expansion, not the lower bound).
+- [Straight-line transducer constraints are EXPSPACE-complete](../straight-line-transducer-constraints-are-expspace-complete.md) (the normalization, copy construction, and selection of disjuncts in its expansion, not the lower bound).
 - [Translating length and character tests to word copies](translate-length-and-character-tests-to-copies.md)
 
 ## Sources
