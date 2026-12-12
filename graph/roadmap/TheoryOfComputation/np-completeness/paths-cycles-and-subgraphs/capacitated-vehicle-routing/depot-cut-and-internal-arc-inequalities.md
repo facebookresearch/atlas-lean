@@ -8,7 +8,7 @@ $$
 \sum_{i,j\in S,\;i\ne j} x_{kij}\le \sum_{i\in S\setminus\{h\}} y_{ki}
 $$
 
-The outgoing sum has $j$ ranging over all vertices outside $S$, including the depot. These forms express the same constraint: the sum of the customer out-degrees over $S$ is the sum of the internal and outgoing arc counts. Neither capacity nor a positive lower bound on demands is needed.
+The outgoing sum has $j$ ranging over all vertices outside $S$, including the depot. The two forms are equivalent given the customer out-degree equations: the sum of those degrees over $S$ is the sum of the internal and outgoing arc counts. Neither capacity nor a positive lower bound on demands is needed.
 
 ## Depends on
 
