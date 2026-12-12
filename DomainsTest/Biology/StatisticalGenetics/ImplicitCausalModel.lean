@@ -13,7 +13,7 @@ import Domains.Biology.StatisticalGenetics.ImplicitCausalModel
 /-!
 # Tests for implicit causal models with a global confounder
 
-* the universal approximation of a mechanism with the activation `tanh`, and the failure of the
+* the universal approximation of a mechanism with the logistic activation, and the failure of the
   hypothesis for a constant activation;
 * the interventional law of a small structural model with Bernoulli noise;
 * the hypotheses of the Bernstein–von Mises theorem in the model without parameters.

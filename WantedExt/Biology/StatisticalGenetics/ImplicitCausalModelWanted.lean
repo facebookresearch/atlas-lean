@@ -55,7 +55,9 @@ concentration of the posterior at `ϑ₀`; with `g` the projection to the confou
 trait parameters `θ`, the concentration of their posteriors at `β₀` and `θ₀`.
 
 Source: Tran and Blei (2018), Proposition 1 and Appendix A (which invokes the Bernstein–von Mises
-theorem); the hypotheses are the standard ones written out in `BvMConditions`. -/
+theorem); the hypotheses are those of van der Vaart, *Asymptotic Statistics* (1998), Theorem 10.1,
+written out in `BvMConditions`, and the concentration follows from the total-variation
+conclusion of that theorem. -/
 theorem_wanted posterior_concentration {k : ℕ} {𝒵 : Type*} [MeasurableSpace 𝒵]
     (M : DensityModel k 𝒵) (π : Measure (Param k)) (ϑ₀ : Param k)
     (h : BvMConditions M π ϑ₀) {F : Type*} [PseudoMetricSpace F] [MeasurableSpace F] [BorelSpace F]
@@ -79,7 +81,11 @@ mass `doLaw sy fy ϑ₀ x A` by more than `ε`, on average over `x ∼ marginalX
 the interventional law at such `x` is not determined by the data.
 
 Source: Tran and Blei (2018), Proposition 1 and Appendix A, read for a global confounder of
-finite dimension; the sense of the convergence is made explicit here. -/
+finite dimension; the sense of the convergence is made explicit here, and the step from the
+concentration of the posterior (`posterior_concentration`) to this statement is derived here:
+differentiability in quadratic mean gives the continuity of `ϑ ↦ P_ϑ` in total variation at `ϑ₀`,
+`hlaw` and Tonelli's theorem bound the average over `x` of the difference of the interventional
+masses by the total-variation distance. -/
 theorem_wanted posterior_predictive_do_converges {k : ℕ} {Ex Ey X Y : Type*}
     [MeasurableSpace Ex] [MeasurableSpace Ey] [MeasurableSpace X] [MeasurableSpace Y]
     (M : DensityModel k (X × Y)) (π : Measure (Param k)) (ϑ₀ : Param k)

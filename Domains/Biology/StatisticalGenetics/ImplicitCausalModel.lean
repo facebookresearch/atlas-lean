@@ -43,10 +43,11 @@ the law of one individual `(x, y)` given `ϑ` is `individualLaw`; the individual
 * `DensityModel`: a parametric family `ϑ ↦ P_ϑ` on `ℝᵏ` with densities, the posterior
   `DensityModel.postMass` of a prior `π` after `N` observations, and the posterior predictive law
   `postPredDo` of the trait under `do(x)`.
-* `BvMConditions`: the standard hypotheses of the Bernstein–von Mises theorem for a smooth
-  parametric model at the true parameter `ϑ₀`: differentiability in quadratic mean with a
-  nonsingular Fisher information, uniformly consistent tests, and a prior with a continuous
-  positive density at `ϑ₀`. The source invokes the theorem without stating these hypotheses; the
+* `BvMConditions`: the hypotheses of the Bernstein–von Mises theorem for a smooth parametric model
+  at the true parameter `ϑ₀` (van der Vaart, *Asymptotic Statistics*, Theorem 10.1):
+  differentiability in quadratic mean with a nonsingular Fisher information, uniformly consistent
+  tests, and a prior with a continuous positive density at `ϑ₀`. The source invokes the theorem
+  without stating these hypotheses; the
   statement of `posterior_concentration` and `posterior_predictive_do_converges` (in `WantedExt`)
   uses them.
 
@@ -58,6 +59,8 @@ the law of one individual `(x, y)` given `ϑ` is `individualLaw`; the individual
   the sections on implicit causal models and on the confounded GWAS model, and Appendix A (the
   consistency argument, for a global confounder of finite dimension). The published ICLR text was
   not checked.
+* A. W. van der Vaart, *Asymptotic Statistics*, Cambridge University Press (1998), Theorem 10.1
+  (the Bernstein–von Mises theorem), for the hypotheses of `BvMConditions`.
 -/
 
 @[expose] public section
@@ -148,7 +151,7 @@ of `(x, y)` is the law of `x` followed by the interventional law of `y` given `x
 noise of `y` is independent of `x`.
 
 Source: Tran and Blei (2018), Appendix A (the equality `p*(y | do(X = x), β*) = p*(y | x, β*)`). -/
-theorem individualLaw_apply {sx : Measure Ex} {sy : Measure Ey} [SFinite sx] [SFinite sy]
+theorem individualLaw_apply {sx : Measure Ex} {sy : Measure Ey} [SFinite sy]
     {fx : Ex → Θ → X} {fy : Ey → X → Θ → Y} {ϑ : Θ} (hfx : Measurable fun e => fx e ϑ)
     (hfy : Measurable fun q : Ey × X => fy q.1 q.2 ϑ) {A : Set (X × Y)} (hA : MeasurableSet A) :
     individualLaw sx sy fx fy ϑ A =
@@ -270,11 +273,14 @@ structure IsRegularPrior {k : ℕ} (π : Measure (Param k)) (ϑ₀ : Param k) : 
   density : ∃ ρ : Param k → ℝ, Measurable ρ ∧ (∀ ϑ, 0 ≤ ρ ϑ) ∧
     π = volume.withDensity (fun ϑ => ENNReal.ofReal (ρ ϑ)) ∧ ContinuousAt ρ ϑ₀ ∧ 0 < ρ ϑ₀
 
-/-- The standard hypotheses of the **Bernstein–von Mises theorem** for the model `M` at the true
-parameter `ϑ₀` with the prior `π`: differentiability in quadratic mean at `ϑ₀` with a square
-integrable score and a nonsingular Fisher information (which gives the local asymptotic
-normality), uniformly consistent tests of `ϑ₀` against the complement of every ball (which gives
-the identifiability of `ϑ₀`), and a prior with a continuous positive density at `ϑ₀`. -/
+/-- The hypotheses of the **Bernstein–von Mises theorem** for the model `M` at the true parameter
+`ϑ₀` with the prior `π`: differentiability in quadratic mean at `ϑ₀` with a square integrable
+score and a nonsingular Fisher information (which gives the local asymptotic normality), uniformly
+consistent tests of `ϑ₀` against the complement of every ball (which gives the identifiability of
+`ϑ₀`), and a prior with a continuous positive density at `ϑ₀`. The prior here has a Lebesgue
+density on the whole parameter space, which is stronger than the local condition of the theorem.
+
+Source: van der Vaart, *Asymptotic Statistics* (1998), Theorem 10.1. -/
 structure BvMConditions {k : ℕ} {𝒵 : Type*} [MeasurableSpace 𝒵] (M : DensityModel k 𝒵)
     (π : Measure (Param k)) (ϑ₀ : Param k) : Prop where
   /-- Differentiability in quadratic mean with a nonsingular Fisher information. -/
