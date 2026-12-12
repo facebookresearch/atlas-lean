@@ -14,7 +14,7 @@ so that a resampled matrix counts once whenever its largest length-$L$ window me
 
 $$\mu\bigl(\exists\, k \in \{1,\dots,M-L+1\} :\ P_k \le \alpha\bigr) \le \alpha .$$
 
-In particular the probability that some window of length $L$ has adjusted p-value at most $\alpha$ is at most $\alpha$, so the adjusted p-values are valid and control the family-wise error rate over all windows of that length. This includes any data-dependent subset of the windows, such as the observed units of that length. The bound is for one length $L$ and one tail, not a simultaneous adjustment over several lengths or tails.
+In particular, when this exchangeability hypothesis (the complete null, under which no window is recurrently aberrant) holds, the probability that some window of length $L$ has adjusted p-value at most $\alpha$ is at most $\alpha$: the adjusted p-values are valid and control the family-wise error rate in the weak sense, over all windows of that length. This includes any data-dependent subset of the windows, such as the observed units of that length. The bound is for one length $L$ and one tail, not a simultaneous adjustment over several lengths or tails.
 
 ## Remarks
 
