@@ -18,6 +18,10 @@
 - [The mixed differential preserves stability](mixed-differential.md)
 - [The mixed differential preserves real stability](mixed-differential-2.md)
 
+## Multiaffine stability criteria
+
+- [Testing real stability of multiaffine polynomials by Rayleigh differences](rayleigh-differences-for-multiaffine-polynomials/README.md)
+
 ## The monotone column permanent theorem
 
 - [Monotone Column Permanent](is-real-stable-permanent-add-column-vars.md)
