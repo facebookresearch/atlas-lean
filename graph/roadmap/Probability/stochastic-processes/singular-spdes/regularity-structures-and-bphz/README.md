@@ -8,7 +8,7 @@ Hairer's regularity structures, admissible models, modelled distributions, the R
 - [Hairer's Reconstruction Theorem](hairer-reconstruction-theorem.md)
 - [Multilevel Schauder theorem for singular kernels on modelled distributions](multilevel-schauder-theorem-for-singular-kernels.md)
 - [Local subcriticality and abstract fixed-point theorem in regularity structures](local-subcriticality-and-abstract-fixed-point-theorem.md)
-- [Bruned–Hairer–Zambotti BPHZ algebraic renormalization group](bhz-algebraic-bphz-renormalization-group.md)
+- [Bruned–Hairer–Zambotti algebraic renormalization](bhz-renormalization/README.md)
 - [Gaussian model convergence and the BCCH renormalized SPDE theorem](bphz-convergence-and-renormalized-spde-equation.md)
 - [Symbols of negative homogeneity in the $\Phi^4_3$ regularity structure](negative-homogeneity-symbols-of-the-phi4-3-structure.md)
 - [Local well-posedness of the dynamic $\Phi^4_3$ model via regularity structures](phi4-3-local-well-posedness-via-regularity-structures.md)
