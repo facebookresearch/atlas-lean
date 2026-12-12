@@ -13,6 +13,7 @@ Non-commutative operator rings and symbolic integration foundations for certifie
 - [Hermite reduction for rational function integration](hermite-reduction-rational-integration.md)
 - [Rothstein–Trager and Lazard–Rioboo–Trager logarithmic integration theorem](rothstein-trager-logarithmic-integration.md)
 - [Liouville's structure theorem for elementary antiderivatives](liouville-structure-theorem.md)
+- [Liouville's theorem when the constants of the extension are algebraic over those of the base](liouville-structure-theorem-over-algebraic-constants.md)
 - [A derivation extends to an extension field](derivation-extends-to-field-extensions.md)
 - [Rosenlicht's lemma on a transcendental logarithmic or exponential generator](liouville-lemma-for-a-transcendental-generator.md)
 - [A Liouville representation with rationally independent constants](liouville-rationally-independent-constants.md)

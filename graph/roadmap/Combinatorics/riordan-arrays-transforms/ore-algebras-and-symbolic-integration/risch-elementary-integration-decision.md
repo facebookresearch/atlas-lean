@@ -25,6 +25,7 @@ This frontier decision procedure should be expanded following Bronstein (2005), 
 
 - [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
 - [Liouville's structure theorem for elementary antiderivatives](liouville-structure-theorem.md)
+- [Liouville's theorem when the constants of the extension are algebraic over those of the base](liouville-structure-theorem-over-algebraic-constants.md)
 
 ## Proof depends on
 
@@ -32,6 +33,7 @@ This frontier decision procedure should be expanded following Bronstein (2005), 
 - [Hermite reduction for rational function integration](hermite-reduction-rational-integration.md)
 - [Rothstein–Trager and Lazard–Rioboo–Trager logarithmic integration theorem](rothstein-trager-logarithmic-integration.md)
 - [Liouville's structure theorem for elementary antiderivatives](liouville-structure-theorem.md)
+- [Liouville's theorem when the constants of the extension are algebraic over those of the base](liouville-structure-theorem-over-algebraic-constants.md)
 
 ## Sources
 

@@ -13,4 +13,4 @@ Let $(F,D)$ be a differential field of characteristic $0$ and $F(t)$ a different
 
 ## Sources
 
-- M. Rosenlicht, "Liouville's theorem on functions with elementary integrals," *Pacific J. Math.* 24 (1968), 153–161, <https://doi.org/10.2140/pjm.1968.24.153>, proof of the Theorem, p. 159 (second transcendental case: the lemma gives $u_i=a_it^{\nu_i}$ with $a_i\in F$ and $\nu_i\in\mathbb Z$, and $v\in F[t]$; moving the terms $\nu_i\,Dt/t$ into $Dv$, then $Dv\in F$ forces $v\in F$).
+- M. Rosenlicht, "Liouville's theorem on functions with elementary integrals," *Pacific J. Math.* 24 (1968), 153–161, <https://doi.org/10.2140/pjm.1968.24.153>, proof of the Theorem, p. 159 (second transcendental case: the lemma gives $u_i=a_it^{\nu_i}$ with $a_i\in F$ and $\nu_i\in\mathbb Z$, and $v\in F[t]$; the terms $c_i\nu_i\,D\alpha$ coming from $Du_i/u_i=Da_i/a_i+\nu_i\,Dt/t$ are moved into $Dv$, so that $v$ becomes $v+(\sum_i c_i\nu_i)\alpha$ (the printed display omits the $c_i$); then $Dv\in F$ forces $v\in F$).
