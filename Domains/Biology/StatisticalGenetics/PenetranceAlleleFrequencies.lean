@@ -198,7 +198,8 @@ theorem tendsto_logInterval_coverage {Ω : Fin 3 → Type*} [∀ i, MeasurableSp
   have hscale (i) : w k i ^ 2 * (T i k (ω i)).2 =
       ((1 - a i) / (n i k * a i)) / B k ^ 2 := by
     change (e i * s i k / B k) ^ 2 * (((1 - a i) / a i) / ((1 - (p i : ℝ)) / p i)) = _
-    rw [div_pow, mul_pow, he, one_mul, show s i k ^ 2 = _ from binomialLogSE_sq (hp i) (h1 i) (hn i k)]
+    rw [div_pow, mul_pow, he, one_mul,
+      show s i k ^ 2 = _ from binomialLogSE_sq (hp i) (h1 i) (hn i k)]
     by_cases ha : a i = 0
     · simp [ha]
     have hnr : (n i k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hn i k).ne'

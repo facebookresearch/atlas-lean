@@ -39,7 +39,8 @@ private theorem standardNormal_weighted_sum {ι : Type*} [Fintype ι] (w : ι �
     have he : HasLaw (Function.eval i : (ι → ℝ) → ℝ) (gaussianReal 0 1) P :=
       (measurePreserving_eval (fun _ : ι ↦ gaussianReal 0 1) i).hasLaw
     simpa [X] using gaussianReal_const_mul he (w i)
-  have hInd : iIndepFun X P := iIndepFun_pi (fun i ↦ (measurable_const.mul measurable_id).aemeasurable)
+  have hInd : iIndepFun X P :=
+    iIndepFun_pi (fun i ↦ (measurable_const.mul measurable_id).aemeasurable)
   have hSum := hInd.hasGaussianLaw_fun_sum (fun i ↦ (hX i).hasGaussianLaw)
   have hMean : ∫ x, ∑ i, X i x ∂P = 0 := by
     rw [integral_finsetSum _ (fun i _ ↦ (hX i).hasGaussianLaw.integrable)]
@@ -48,7 +49,7 @@ private theorem standardNormal_weighted_sum {ι : Type*} [Fintype ι] (w : ι �
     rw [show (fun x ↦ ∑ i, X i x) = ∑ i, X i by ext x; simp]
     rw [IndepFun.variance_sum (fun i _ ↦ (hX i).hasGaussianLaw.memLp_two)
       (fun _ _ _ _ hij ↦ hInd.indepFun hij)]
-    simpa only [fun i ↦ (hX i).variance_eq, variance_id_gaussianReal] using hw
+    simpa only [fun i ↦ (hX i).variance_eq, variance_id_gaussianReal, NNReal.coe_mk] using hw
   refine ⟨hSum.aemeasurable, ?_⟩
   simpa only [hMean, hVar, Real.toNNReal_one] using hSum.map_eq_gaussianReal
 
@@ -103,7 +104,8 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
   have hk := hns.comp hms.tendsto_atTop
   have hwlim : Tendsto (fun j ↦ w (k j)) atTop (𝓝 a) := ha
   have haNorm : ∑ i, a i ^ 2 = 1 := by
-    have h := (show Continuous (fun b : ι → ℝ ↦ ∑ i, b i ^ 2) by fun_prop).continuousAt.tendsto.comp hwlim
+    have hcont : Continuous (fun b : ι → ℝ ↦ ∑ i, b i ^ 2) := by fun_prop
+    have h := hcont.continuousAt.tendsto.comp hwlim
     exact tendsto_nhds_unique h (by simpa only [Function.comp_def, hw] using
       (tendsto_const_nhds (x := (1 : ℝ)) (f := atTop (α := ℕ))))
   let f := fun b : (ι → ℝ × ℝ) × (ι → ℝ) ↦ |∑ i, b.2 i * (b.1 i).1| -
@@ -119,7 +121,8 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
   have hγ : NullSingletonClass γ := nullSingletonClass_gaussianReal (by norm_num)
   have hnull : G.map (fun x ↦ |L x| - z) (frontier (Set.Iic 0)) = 0 := by
     rw [frontier_Iic, Measure.map_apply_of_aemeasurable hd.aemeasurable_limit (by measurability)]
-    have hzero : γ ({-z, z} : Set ℝ) = 0 := ((Set.finite_singleton z).insert (-z)).countable.measure_zero γ
+    have hzero : γ ({-z, z} : Set ℝ) = 0 :=
+      ((Set.finite_singleton z).insert (-z)).countable.measure_zero γ
     refine measure_mono_null (t := L ⁻¹' ({-z, z} : Set ℝ)) ?_ ?_
     · intro x hx; change |L x| - z = 0 at hx
       rcases le_total 0 (L x) with h | h
@@ -127,7 +130,8 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
       · exact Or.inl (by rw [abs_of_nonpos h] at hx; linarith)
     · rwa [← Measure.map_apply_of_aemeasurable hL.aemeasurable (by measurability), hL.map_eq]
   have hport := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hd.tendsto hnull
-  have hr := (ENNReal.tendsto_toReal (measure_ne_top (G.map (fun x ↦ |L x| - z)) (Set.Iic 0))).comp hport
+  have hr := (ENNReal.tendsto_toReal
+    (measure_ne_top (G.map (fun x ↦ |L x| - z)) (Set.Iic 0))).comp hport
   have target : (G.map (fun x ↦ |L x| - z)).real (Set.Iic 0) = γ.real (Set.Icc (-z) z) := by
     rw [map_measureReal_apply_of_aemeasurable hd.aemeasurable_limit measurableSet_Iic,
       ← hL.map_eq, map_measureReal_apply_of_aemeasurable hL.aemeasurable measurableSet_Icc]

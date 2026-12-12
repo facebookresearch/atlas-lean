@@ -101,15 +101,15 @@ theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω
   let sd := Real.sqrt ((p : ℝ) * (1 - p))
   have hsd : 0 < sd := Real.sqrt_pos.mpr (mul_pos hp (sub_pos.mpr h1))
   let r := fun n : ℕ ↦ Real.sqrt n / sd
-  have hr : Tendsto r atTop atTop := (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
-    .atTop_div_const hsd
+  have hr : Tendsto r atTop atTop :=
+    (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).atTop_div_const hsd
   have hm (n : ℕ) : AEMeasurable (q n) P :=
     (Finset.aemeasurable_fun_sum _ (fun i _ ↦ (hX i).aemeasurable)).div_const _
   have hb (j : ℕ) : ∀ᵐ ω ∂P, X j ω = 0 ∨ X j ω = 1 := by
-    apply (hX j).ae_iff (by measurability) |>.mpr
+    apply ((hX j).ae_iff (p := fun t : ℝ ↦ t = 0 ∨ t = 1) (by measurability)).mpr
     rw [ae_iff]
     apply bernoulliMeasure_apply_of_notMem_of_notMem <;> simp <;> measurability
-  have hmean (j : ℕ) : P[X j] = p := by
+  have hmean (j : ℕ) : P[X j] = (p : ℝ) := by
     rw [(hX j).integral_eq, integral_bernoulliMeasure]
     simp
   have hclt := deMoivreLaplace_tendstoInDistribution X hp h1 hb hmean hind
@@ -124,7 +124,7 @@ theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω
       Real.sqrt_mul hnr.le, r, q]
     change _ / (Real.sqrt n * sd) = _
     field_simp [hsd.ne', hnr.ne', (Real.sqrt_pos.mpr hnr).ne']
-    nlinarith [Real.sq_sqrt hnr.le]
+    rw [Real.sq_sqrt hnr.le, mul_comm]
   have hc : TendstoInMeasure P q atTop (fun _ ↦ (p : ℝ)) := hnorm.tendstoInMeasure_of_smul_sub hr
   have hd : HasDerivAt (fun x : ℝ ↦ (p : ℝ) * Real.log x) 1 p := by
     simpa [hp.ne'] using (Real.hasDerivAt_log hp.ne').const_mul (p : ℝ)
