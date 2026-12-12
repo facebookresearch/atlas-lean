@@ -38,8 +38,8 @@ one by a `Bool` (`false` for `s₁`).
 ## What is stated
 
 The statements are `priority_strictTotalOrder` ("this is a total order"),
-`exists_unique_untiedOccurrenceFamily` (the untied occurrences of a set of irredundant common
-subwords are well defined),
+`exists_unique_untiedOccurrenceFamily` (the untied occurrences of a finite set of words are
+well defined),
 `exists_unique_isUnderlying` ("The underlying set exists and is unique"), `UA_self`,
 `UABar_self`, `dUA_self` (`UA(s₁, s₁) = (|s₁| + 1) / 2`, `UA̅(s₁, s₁) = 0`, `d_UA(s, s) = 0`) and
 `dUA_comm` ("`d_UA` is symmetric").
@@ -59,8 +59,9 @@ subwords are well defined),
   one solution, found by processing the words of `U` in priority order. The tie relation is
   defined only for distinct words: two occurrences of the same word are never tied.
 * Lean's conventions `x / 0 = 0`, `Real.logb 4 0 = 0` apply where the page leaves a quantity
-  undefined: for an empty string, or when `UA(s₁, s₂) = 0` (no common subword). The statements
-  about `UA(s₁, s₁)` assume `s₁ ≠ []`, as the page does implicitly.
+  undefined: for an empty string, or when `UA(s₁, s₂) = 0` (no common subword). `UA_self` assumes
+  `s ≠ []`, since `UA [] [] = 0` by these conventions; `UABar_self` and `dUA_self` hold for the
+  empty string by them as well.
 * The `choice`-based definitions `underlyingSubwords` and `untiedOccurrences` are specified by
   `exists_unique_isUnderlying` and `exists_unique_untiedOccurrenceFamily`: by them, `U_{s₁, s₂}`
   is the unique `U` with `IsUnderlying s₁ s₂ U`.
@@ -125,8 +126,8 @@ def firstOccurrence (s w : List α) : ℕ :=
 
 /-- **Priority.** For lists `s`, `w` and `w'`, `HasPriority s w w'` says that `w` has priority over
 `w'` (`w → w'`): `w ≠ w'`, and either `|w| > |w'|`, or `|w| = |w'|` and the first occurrence of `w`
-in `s` precedes that of `w'`. The page defines the priority for distinct subwords; the first
-occurrences are taken in `s`, which is `s₁` for the underlying set `U_{s₁, s₂}`.
+in `s` precedes that of `w'`. The first occurrences are taken in `s`, which is `s₁` for the
+underlying set `U_{s₁, s₂}`.
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, Underlying subwords (the priority
@@ -139,8 +140,8 @@ def HasPriority (s w w' : List α) : Prop :=
 /-- **Tied occurrences.** For lists `s`, `w` and `w'` and positions `l` and `l'`, the occurrence `l`
 of `w` is tied to the occurrence `l'` of `w'` when the intervals `[l, l + |w| - 1]` and
 `[l', l' + |w'| - 1]` intersect and `w' → w` (`HasPriority s w' w`, so `w ≠ w'`). The positions are
-those of occurrences in one sequence; the declaration does not test that `w` and `w'` occur there
-(the uses below do). The priority is taken with respect to `s`.
+those of occurrences in one sequence; the declaration does not test that `w` and `w'` occur
+there. The priority is taken with respect to `s`.
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, Underlying subwords (an
@@ -242,7 +243,7 @@ noncomputable def UA (s₁ s₂ : List α) : ℝ :=
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, A distance-like measure based on
-underlying subwords (the first displayed formula, `UA̅`). -/
+underlying subwords (the display defining `UA̅`, the second of the three displayed formulas). -/
 noncomputable def UABar (s₁ s₂ : List α) : ℝ :=
   Real.logb 4 s₂.length / UA s₁ s₂ - 2 * Real.logb 4 s₁.length / (s₁.length + 1)
 
@@ -251,14 +252,13 @@ noncomputable def UABar (s₁ s₂ : List α) : ℝ :=
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, A distance-like measure based on
-underlying subwords (the second displayed formula, `d_UA`). -/
+underlying subwords (the display defining `d_UA`, the last of the three displayed formulas). -/
 noncomputable def dUA (s₁ s₂ : List α) : ℝ :=
   (UABar s₁ s₂ + UABar s₂ s₁) / 2
 
 /-- **The priority is a total order.** For a list `s`, the priority `HasPriority s` is transitive
-and asymmetric, and any two distinct infixes (subwords) of `s` are comparable. The page states
-"this is a total order" for distinct subwords; the subwords here are those of `s`, the first
-occurrences being taken in `s`.
+and asymmetric, and any two distinct infixes (subwords) of `s` are comparable; the first
+occurrences are taken in `s`.
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, Underlying subwords ("any set of
@@ -269,11 +269,10 @@ public theorem_wanted priority_strictTotalOrder (s : List α) :
     (∀ a b : List α, a <:+: s → b <:+: s → a ≠ b →
       HasPriority s a b ∨ HasPriority s b a)
 
-/-- **The untied occurrences of a set of irredundant common subwords are well defined.** For lists
-`s₁` and `s₂` and a finite set `U ⊆ I_{s₁, s₂}`, there is exactly one predicate `T` with
+/-- **The untied occurrences of a finite set of words are well defined.** For lists `s₁` and `s₂`
+and a finite set `U` of lists, there is exactly one predicate `T` with
 `IsUntiedOccurrenceFamily s₁ s₂ U T`: the equation defining the untied occurrences of the words of
-`U` has a unique solution. The page does not state this; it is what makes the circular definition
-of the untied occurrences meaningful.
+`U`, with priorities taken in `s₁`, has a unique solution.
 
 Source: The source does not prove this statement; it is derived from the source's definition of
 priority, tied and untied occurrences (M. Comin and D. Verzotto, "Alignment-free phylogeny of whole
@@ -281,7 +280,7 @@ genomes using underlying subwords", Algorithms for Molecular Biology 7 (2012) 34
 Underlying subwords, Definition 2 and the sentence on the selection by priority in the
 subsection Efficient computation of underlying subwords). -/
 public theorem_wanted exists_unique_untiedOccurrenceFamily (s₁ s₂ : List α)
-    (U : Finset (List α)) (hU : U ⊆ irredundantSubwords s₁ s₂) :
+    (U : Finset (List α)) :
     ∃! T : Bool → List α → ℕ → Prop, IsUntiedOccurrenceFamily s₁ s₂ U T
 
 /-- **The underlying set exists and is unique.** For lists `s₁` and `s₂`, there is exactly one
@@ -295,29 +294,29 @@ for underlying patterns for the proof). -/
 public theorem_wanted exists_unique_isUnderlying (s₁ s₂ : List α) :
     ∃! U : Finset (List α), IsUnderlying s₁ s₂ U
 
-/-- **The score of a string against itself.** For a nonempty list `s`, `UA(s, s) = (|s| + 1) / 2`.
-The page states it for the nonempty `s₁`, as `U_{s₁, s₁}` contains only `s₁` itself, with one
-untied occurrence.
+/-- **The score of a string against itself.** For a nonempty list `s`, `UA(s, s) = (|s| + 1) / 2`
+(for `s = []`, `UA [] [] = 0` by the convention `x / 0 = 0`).
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, A distance-like measure based on
 underlying subwords (the correction term uses `UA(s₁, s₁) = (|s₁| + 1) / 2`). -/
 public theorem_wanted UA_self (s : List α) (hs : s ≠ []) : UA s s = (s.length + 1) / 2
 
-/-- **The corrected score of a string against itself vanishes.** For a nonempty list `s`,
-`UA̅(s, s) = 0`.
+/-- **The corrected score of a string against itself vanishes.** For a list `s`, `UA̅(s, s) = 0`;
+for `s = []` this holds by the conventions `x / 0 = 0` and `log₄ 0 = 0`.
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, A distance-like measure based on
 underlying subwords (the correction term makes the measure vanish for `s₁ = s₂`). -/
-public theorem_wanted UABar_self (s : List α) (hs : s ≠ []) : UABar s s = 0
+public theorem_wanted UABar_self (s : List α) : UABar s s = 0
 
-/-- **The distance of a string to itself vanishes.** For a nonempty list `s`, `d_UA(s, s) = 0`.
+/-- **The distance of a string to itself vanishes.** For a list `s`, `d_UA(s, s) = 0`; for `s = []`
+this holds by the conventions `x / 0 = 0` and `log₄ 0 = 0`.
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
 subwords", Algorithms for Molecular Biology 7 (2012) 34, Methods, A distance-like measure based on
 underlying subwords (the correction term ensures that `d_UA(s, s) = 0` always holds). -/
-public theorem_wanted dUA_self (s : List α) (hs : s ≠ []) : dUA s s = 0
+public theorem_wanted dUA_self (s : List α) : dUA s s = 0
 
 /-- **Symmetry of the distance.** For lists `s₁` and `s₂`, `d_UA(s₁, s₂) = d_UA(s₂, s₁)`.
 
