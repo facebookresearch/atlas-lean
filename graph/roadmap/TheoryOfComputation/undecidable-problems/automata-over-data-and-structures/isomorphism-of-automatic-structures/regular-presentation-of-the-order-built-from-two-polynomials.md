@@ -2,7 +2,7 @@
 
 The order is automatic: a regular language of convolutions, ordered by the lexicographic order on pairs, is isomorphic to it.
 
-**Lemma.** From polynomials $p, q \in \mathbb{N}[x_1, \ldots, x_k]$ one can construct a regular language $L \subseteq \{0,1\}^+ \otimes \{0,1\}^+$ such that $(L; \le^2_{\mathrm{lex}}) \cong L_{p,q}$, [the order built from them](the-linear-order-built-from-two-polynomials.md). Moreover, if $L_{p,q}$ has a nontrivial automorphism $h$, then $(L; \le^2_{\mathrm{lex}})$ has a nontrivial automorphism whose convolution $h^{\otimes}$ is regular.
+**Lemma.** From polynomials $p, q \in \mathbb{N}[x_1, \ldots, x_k]$ one can construct a regular language $L \subseteq \{0,1\}^+ \otimes \{0,1\}^+$ such that $(L; \le^2_{\mathrm{lex}}) \cong L_{p,q}$, [the order built from them](the-linear-order-built-from-two-polynomials.md). Moreover, if $L_{p,q}$ has a nontrivial automorphism, then there exists a nontrivial automorphism $h$ of $(L; \le^2_{\mathrm{lex}})$ such that $h^{\otimes}$ is regular.
 
 Here $\otimes$ is the convolution of words and $\le^2_{\mathrm{lex}}$ the order the source puts on such pairs. The source first builds the same order over an arbitrary alphabet and then codes that alphabet in $\{0,1\}$.
 
@@ -10,6 +10,7 @@ Here $\otimes$ is the convolution of words and $\le^2_{\mathrm{lex}}$ the order 
 
 - [The linear order built from two polynomials](the-linear-order-built-from-two-polynomials.md)
 - [Automatic structure](automatic-structure.md)
+- [Lexicographic orders on words and on convolutions](lexicographic-orders-on-words-and-convolutions.md)
 - [Scattered, rigid and automatically rigid linear orders](scattered-rigid-and-automatically-rigid-linear-orders.md)
 
 ## Proof depends on

@@ -4,8 +4,6 @@ Three properties of a linear order: that the rationals do not embed into it, tha
 
 **Definition.** A linear order is *scattered* if the rational line $(\mathbb{Q}; \le)$ does not embed into it, and *rigid* if the identity is its only automorphism. An [automatic](automatic-structure.md) linear order is *automatically rigid* if it has no nontrivial automorphism whose convolution is a regular relation, that is, no nontrivial automorphism recognisable by a finite automaton.
 
-A rigid order is automatically rigid; the converse can fail, since an order may have a nontrivial automorphism that no automaton recognises.
-
 ## Depends on
 
 - [Automatic structure](automatic-structure.md)
