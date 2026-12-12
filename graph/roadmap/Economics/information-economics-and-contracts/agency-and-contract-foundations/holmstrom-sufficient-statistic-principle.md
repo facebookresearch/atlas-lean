@@ -8,7 +8,7 @@ In the principal–agent moral hazard model with a risk-neutral principal, suppo
     \frac{1}{u'\bigl(s(x,y)\bigr)}=\lambda+\mu\,\frac{f_a(x,y\mid a^*)}{f(x,y\mid a^*)}.
     $$
 
-2. (Informativeness.) Let $s(x)$ be an optimal contract among the contracts that depend on the outcome $x$ alone, implementing an action $a^*$ in the interior of $A$, and suppose that wages are not bounded below. If $y$ is informative about $a$ at the action $a^*$ implemented by $s$, then there is a contract $s'(x,y)$ that makes both parties weakly better off and one of them strictly better off. Conversely, if such a contract $s'(x,y)$ exists, then $y$ is informative about $a$, that is, $x$ is not a sufficient statistic for $(x,y)$ with respect to $a$.
+2. (Informativeness.) Let $s(x)$ be an optimal contract among the contracts that depend on the outcome $x$ alone, implementing an action $a^*$ in the interior of $A$, and suppose that wages are not bounded below. If $y$ is informative about $a$ at the action $a^*$ implemented by $s$ (that is, $f_a(x,y\mid a^*)/f(x,y\mid a^*)$ is not almost everywhere under the action law $f(\cdot\mid a^*)\,d\nu$ a function of $x$ alone), then there is a contract $s'(x,y)$ that makes both parties weakly better off and one of them strictly better off. Conversely, if such a contract $s'(x,y)$ exists, then $y$ is informative about $a$, that is, $x$ is not a sufficient statistic for $(x,y)$ with respect to $a$.
 
 Thus a signal that is informative about the action the contract implements belongs in an optimal contract, and a signal that the outcome renders uninformative at every action is worthless.
 

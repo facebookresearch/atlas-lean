@@ -12,7 +12,7 @@ In the discounted repeated game with imperfect public monitoring, with finite ac
 
 Equilibrium payoffs of the repeated game are therefore characterized recursively by a one-period problem in which continuation payoffs, drawn from the equilibrium set itself, provide incentives.
 
-Abreu, Pearce and Stacchetti also allow public randomization, and the same arguments apply to public strategies prescribing mixed actions: with enforceability and the generating operator defined for mixed action profiles, the four statements hold for the set $E(\delta)$ of perfect public equilibrium payoffs in mixed public strategies.
+Abreu, Pearce and Stacchetti also allow public randomization, and the same arguments apply to public strategies prescribing mixed actions: with enforceability and the generating operator defined for independent mixed action profiles, the four statements hold for the set $E(\delta)$ of perfect public equilibrium payoffs in independently mixed public strategies, and public randomization extends the characterization to convexified payoff sets.
 
 ## Depends on
 
