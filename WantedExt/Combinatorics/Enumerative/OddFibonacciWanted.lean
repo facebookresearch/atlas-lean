@@ -63,6 +63,7 @@ public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Algebra.Polynomial.Basic
 public import MathlibExt.Combinatorics.Enumerative.Avoid3214123PositionZero
+public import MathlibExt.Combinatorics.Enumerative.NoncrossingNonnestingComponents
 public import MathlibExt.Combinatorics.Enumerative.OddFibonacciIndecomposableNcnnEquivAvoid3213412
 
 set_option autoImplicit false
@@ -278,17 +279,6 @@ Permutations", INTEGERS 25 (2025), Article A79, Proposition 6. -/
 theorem_wanted blockFountain_equiv_avoid_321_vincular2143 (n : ℕ) (hn : 1 ≤ n) :
     Nonempty ({rows : List (ℕ × ℕ) // IsBlockFountainAbove 0 n rows} ≃
       {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ pat321 ∧ ¬ HasVincular2143 σ})
-
-/-- **Corollary 1**: the noncrossing, nonnesting set
-partitions of `[n]` are in bijection with `Sₙ(321, 3412)`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Corollary 1. -/
-theorem_wanted ncnn_equiv_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty ({P : Finpartition (Finset.univ : Finset (Fin n)) //
-        IsNoncrossingNonnesting P} ≃
-      {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412})
 
 /-- **Proposition 12**: the directed column-convex
 polyominoes of area `n` (see `IsDCCPolyomino`) are in
