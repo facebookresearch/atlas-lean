@@ -1,0 +1,21 @@
+# Freeness of 13 pairs of words is undecidable
+
+For every $k \ge 13$, no algorithm decides whether a given set of $k$ pairs of binary words is a code.
+
+**Corollary.** For every integer $k \ge 13$, $\mathrm{Free}(k)[\mathbb{W} \times \mathbb{W}]$ is undecidable: there is no algorithm that, given $k$ elements of $\{0,1\}^* \times \{0,1\}^*$, decides whether they form a code.
+
+The bound is $2 \cdot 7 - 1$: the correspondence problem is undecidable for $7$ pairs on Claus instances, and freeness for $2k-1$ pairs would decide it for $k$ pairs.
+
+## Depends on
+
+- [The freeness problem for semigroups](the-freeness-problem-for-semigroups.md)
+
+## Proof depends on
+
+- [Freeness for pairs of words decides the correspondence problem on Claus instances](freeness-of-pairs-of-words-decides-correspondence.md)
+- [The Post correspondence problem is undecidable for Claus instances of size 7](../../post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md)
+- [Deciding freeness for more elements decides it for fewer](freeness-for-fewer-elements.md)
+
+## Sources
+
+- Julien Cassaigne and François Nicolas, "On the decidability of semigroup freeness", *RAIRO - Theoretical Informatics and Applications* 46(3):355–399, 2012, doi:[10.1051/ita/2012010](https://doi.org/10.1051/ita/2012010); read in arXiv:0808.3112v4 ([arXiv](https://arxiv.org/abs/0808.3112v4)), whose numbering is used and whose published numbering was not checked except where stated: Corollary 7.19 with its proof, which combines Corollary 7.9, Theorem 7.18 and Proposition 7.1.
