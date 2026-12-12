@@ -12,6 +12,7 @@ If the tiling problem for $\Gamma$ is solvable, then the tiling problem for $\De
 ## Depends on
 
 - [Simulations of labelled graphs](simulations-of-labelled-graphs.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof sketch
 
