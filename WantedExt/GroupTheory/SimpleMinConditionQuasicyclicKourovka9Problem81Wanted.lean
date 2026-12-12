@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SimpleMinConditionQuasicyclicKourovka9Problem81
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.81 (V. P.
-Shunkov). UnsolvedMath record UM-00700614 (`KOU-9.81`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700614 (`KOU-9.81`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The minimum condition is on subgroups. The minimum condition on subgroups is `WellFoundedLT
 (Subgroup G)`: every non-empty set of subgroups has a minimal member. A quasicyclic subgroup is the

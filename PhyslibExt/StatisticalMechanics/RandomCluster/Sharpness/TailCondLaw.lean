@@ -59,23 +59,31 @@ open StatMech.Probability OSSS.AdaptiveTau OSSS.AdaptMConditional
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
+/-- Coordinate `i` of `adaptWt (acp_join t A B) V m s` is, uniformly in `A`, `B` and `V`, either
+  the fresh label `V i`, or the head label `A i` (then `i < t` and `s ≤ i`), or the tail label
+  `B i` (then `¬ i < t`). -/
+private lemma atc_adaptWt_join_cases {n : ℕ} (t m s : ℕ) (i : Fin n) :
+    (∀ A B V, adaptWt (acp_join t A B) V m s i = V i) ∨
+    (∃ h : (i : ℕ) < t, s ≤ i ∧ ∀ A B V, adaptWt (acp_join t A B) V m s i = A ⟨i, h⟩) ∨
+    (∃ h : ¬ (i : ℕ) < t, ∀ A B V, adaptWt (acp_join t A B) V m s i = B ⟨i, h⟩) := by
+  by_cases hV : (i : ℕ) < s ∨ ¬ (i : ℕ) < m
+  · left; intro A B V; unfold adaptWt; split_ifs <;> tauto
+  · push Not at hV
+    have hjoin : ∀ A B, acp_join t A B i = if h : (i : ℕ) < t then A ⟨i, h⟩ else B ⟨i, h⟩ :=
+      fun A B => rfl
+    by_cases ht : (i : ℕ) < t
+    · exact Or.inr (Or.inl ⟨ht, hV.1, fun A B V => by simp [adaptWt, hV.1, hV.2, hjoin, ht]⟩)
+    · exact Or.inr (Or.inr ⟨ht, fun A B V => by simp [adaptWt, hV.1, hV.2, hjoin, ht]⟩)
+
 lemma atc_adaptWt_join_indep_head {n : ℕ} (t s m : ℕ) (hst : t ≤ s)
     (A A' : {i : Fin n // (i : ℕ) < t} → ℝ) (B : {i : Fin n // ¬ (i : ℕ) < t} → ℝ)
     (V : Fin n → ℝ) :
     adaptWt (acp_join t A B) V m s = adaptWt (acp_join t A' B) V m s := by
   funext i
-  unfold adaptWt
-  by_cases h1 : (i : ℕ) < s
-  · simp [h1]
-  · simp only [h1, ite_false]
-    by_cases h2 : (i : ℕ) < m
-    · simp only [h2, ite_true]
-      have hit : ¬ (i : ℕ) < t := by omega
-      change acp_join t A B i = acp_join t A' B i
-      have e1 : acp_join t A B i = if h : (i : ℕ) < t then A ⟨i, h⟩ else B ⟨i, h⟩ := rfl
-      have e2 : acp_join t A' B i = if h : (i : ℕ) < t then A' ⟨i, h⟩ else B ⟨i, h⟩ := rfl
-      rw [e1, e2, dite_eq_right hit, dite_eq_right hit]
-    · simp [h2]
+  rcases atc_adaptWt_join_cases t m s i with hV | ⟨hit, hsi, -⟩ | ⟨_, hB⟩
+  · rw [hV, hV]
+  · omega
+  · rw [hB, hB]
 
 /-! ## A. Fixed-switch fiber terms -/
 
@@ -95,6 +103,15 @@ lemma atc_innerFixed_const_head (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin
   unfold atc_innerFixed
   congr 1; funext B; congr 1; funext V
   rw [atc_adaptWt_join_indep_head t s m hst A A' B V]
+
+/-- If `|g| ≤ Cg` everywhere, then the expectation over fresh labels `V`, uniform on `[0, 1]^n`, of
+  `g` at the configuration coded by `adaptWt U V m s` has absolute value at most `Cg`. -/
+private lemma atc_abs_integral_le (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
+    {g : ConfigSpace E → ℝ} {Cg : ℝ} (hgC : ∀ ω, |g ω| ≤ Cg) (U : Fin n → ℝ) (m s : ℕ) :
+    |∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt U V m s)) ∂(Vcube n)| ≤ Cg := by
+  simpa using norm_integral_le_of_norm_le_const (μ := Vcube n)
+    (f := fun V => g (codeMap μ (σ : Fin n → E) (adaptWt U V m s)))
+    (Filter.Eventually.of_forall fun V => (Real.norm_eq_abs _).trans_le (hgC _))
 
 lemma atc_avg_innerFixed (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
     {n : ℕ} (σ : Fin n ≃ E) {g : ConfigSpace E → ℝ} {Cg : ℝ} (hgC : ∀ ω, |g ω| ≤ Cg)
@@ -116,18 +133,7 @@ lemma atc_avg_innerFixed (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
       = ∫ U, φ U ∂(Vcube n) := by rw [integral_prod _ hint]
   have hφm : Measurable φ := by
     rw [hφ]; exact hgmeas.stronglyMeasurable.integral_prod_right'.measurable
-  have hφC : ∀ U, |φ U| ≤ Cg := by
-    intro U; rw [hφ]
-    calc |∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt U V m s)) ∂(Vcube n)|
-        ≤ ∫ V, |g (codeMap μ (σ : Fin n → E) (adaptWt U V m s))| ∂(Vcube n) :=
-          abs_integral_le_integral_abs
-      _ ≤ ∫ V, Cg ∂(Vcube n) := integral_mono
-          (ContinuousFKG.integrable_of_bdd _
-            ((measurable_g_codeMap μ σ g).comp
-              ((measurable_adaptWt_fixed m s).comp (measurable_const.prodMk measurable_id))).abs
-            (fun V => by rw [abs_abs]; exact hgC _))
-          (integrable_const Cg) (fun V => hgC _)
-      _ = Cg := by simp
+  have hφC : ∀ U, |φ U| ≤ Cg := fun U => atc_abs_integral_le μ σ hgC U m s
   have hsplit : (∫ U, φ U ∂(cube n))
       = ∫ A, (∫ B, φ ((ubfSplit n t).symm (A, B)) ∂(ubfTail n t)) ∂(ubfHead n t) := by
     have h := ubf_integral_factor n t
@@ -219,19 +225,11 @@ lemma atc_joint_meas_BV (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E
       g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A p.1) p.2 m s))) := by
   refine (measurable_g_codeMap μ σ g).comp ?_
   apply Measurable.of_eval
-  intro i; unfold adaptWt
-  by_cases h1 : (i : ℕ) < s
-  · simp only [h1, ite_true]; exact (measurable_pi_apply i).comp measurable_snd
-  · simp only [h1, ite_false]
-    by_cases h2 : (i : ℕ) < m
-    · simp only [h2, ite_true]
-      have hrw : (fun p : ({i : Fin n // ¬ (i : ℕ) < t} → ℝ) × (Fin n → ℝ) => acp_join t A p.1 i)
-          = (fun p => if h : (i : ℕ) < t then A ⟨i, h⟩ else p.1 ⟨i, h⟩) := rfl
-      rw [hrw]
-      by_cases h3 : (i : ℕ) < t
-      · simp only [dite_eq_left h3]; exact measurable_const
-      · simp only [dite_eq_right h3]; exact (measurable_pi_apply _).comp measurable_fst
-    · simp only [h2, ite_false]; exact (measurable_pi_apply i).comp measurable_snd
+  intro i
+  rcases atc_adaptWt_join_cases t m s i with hV | ⟨_, _, hA⟩ | ⟨_, hB⟩
+  · simp only [hV]; exact (measurable_pi_apply i).comp measurable_snd
+  · simp only [hA]; exact measurable_const
+  · simp only [hB]; exact (measurable_pi_apply _).comp measurable_fst
 
 lemma atc_marg_meas_B (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) (g : ConfigSpace E → ℝ)
     (t m s : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
@@ -245,44 +243,25 @@ lemma atc_marg_mono_B {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
     Monotone (fun B : {i : Fin n // ¬ (i : ℕ) < t} → ℝ =>
       ∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A B) V m s)) ∂(Vcube n)) := by
+  have hint : ∀ B : {i : Fin n // ¬ (i : ℕ) < t} → ℝ, Integrable (fun V =>
+      g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A B) V m s))) (Vcube n) :=
+    fun B => ContinuousFKG.integrable_of_bdd _
+      ((measurable_g_codeMap μ σ g).comp ((measurable_adaptWt_fixed m s).comp
+        (measurable_const.prodMk measurable_id))) (fun V => hgC _)
   intro B B' hBB
-  apply integral_mono
-  · exact ContinuousFKG.integrable_of_bdd _
-      ((measurable_g_codeMap μ σ g).comp ((measurable_adaptWt_fixed m s).comp
-        (measurable_const.prodMk measurable_id))) (fun V => hgC _)
-  · exact ContinuousFKG.integrable_of_bdd _
-      ((measurable_g_codeMap μ σ g).comp ((measurable_adaptWt_fixed m s).comp
-        (measurable_const.prodMk measurable_id))) (fun V => hgC _)
-  · intro V
-    apply hg; apply codeMap_mono_u hpos hmono
-    intro i; unfold adaptWt
-    by_cases h1 : (i : ℕ) < s
-    · simp [h1]
-    · simp only [h1, ite_false]
-      by_cases h2 : (i : ℕ) < m
-      · simp only [h2, ite_true]
-        have e1 : acp_join t A B i = if h : (i : ℕ) < t then A ⟨i, h⟩ else B ⟨i, h⟩ := rfl
-        have e2 : acp_join t A B' i = if h : (i : ℕ) < t then A ⟨i, h⟩ else B' ⟨i, h⟩ := rfl
-        rw [e1, e2]
-        by_cases h3 : (i : ℕ) < t
-        · rw [dite_eq_left h3, dite_eq_left h3]
-        · rw [dite_eq_right h3, dite_eq_right h3]; exact hBB ⟨i, h3⟩
-      · simp [h2]
+  refine integral_mono (hint B) (hint B') fun V => ?_
+  apply hg; apply codeMap_mono_u hpos hmono
+  intro i
+  rcases atc_adaptWt_join_cases t m s i with hV | ⟨_, _, hA⟩ | ⟨h, hB⟩
+  · rw [hV, hV]
+  · rw [hA, hA]
+  · rw [hB, hB]; exact hBB ⟨i, h⟩
 
 lemma atc_marg_le_one (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) {g : ConfigSpace E → ℝ}
     (hgC : ∀ ω, |g ω| ≤ 1) (t m s : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ)
     (B : {i : Fin n // ¬ (i : ℕ) < t} → ℝ) :
-    |∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A B) V m s)) ∂(Vcube n)| ≤ 1 := by
-  calc |∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A B) V m s)) ∂(Vcube n)|
-      ≤ ∫ V, |g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A B) V m s))| ∂(Vcube n) :=
-        abs_integral_le_integral_abs
-    _ ≤ ∫ V, (1 : ℝ) ∂(Vcube n) := integral_mono
-        (ContinuousFKG.integrable_of_bdd _
-          ((measurable_g_codeMap μ σ g).comp ((measurable_adaptWt_fixed m s).comp
-            (measurable_const.prodMk measurable_id))).abs
-          (fun V => by rw [abs_abs]; exact hgC _))
-        (integrable_const 1) (fun V => hgC _)
-    _ = 1 := by simp
+    |∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A B) V m s)) ∂(Vcube n)| ≤ 1 :=
+  atc_abs_integral_le μ σ hgC (acp_join t A B) m s
 
 /-- The cross fiber term for coordinate `e` with fixed switch times `s₁` and `s₂`: the expectation
   over fresh labels `V`, uniform on `[0, 1]^n`, of `f` at the configuration coded by

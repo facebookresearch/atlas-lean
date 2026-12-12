@@ -11,8 +11,8 @@ Portions of this file are adapted from:
 
 `Theorems/Thm_Algebra_isReduced_tensorProduct_of_perfectField.lean` and
 `P2M/Sol/S_Algebra_isReduced_tensorProduct_of_perfectField.lean`
-(fermats-last-theorem):
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+(fermats-last-theorem, commit `6e837e75355538c7f80bab5b956861e86c4eacc2`):
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statement and proof are reused here with that machinery

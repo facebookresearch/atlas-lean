@@ -69,30 +69,26 @@ public theorem avl_rule_bal (t : Tree α Nat) (h : avl t) :
     refine ⟨by rw [hn]; exact_mod_cast le_refl _, by rw [hn]; exact_mod_cast hN,
       ihl h.2.2.1, ihr h.2.2.2⟩
 
+/-- For AVL trees `l` and `r`, the height of `avlJoin l a r` lies between
+`max (height l) (height r)` and `max (height l) (height r) + 1`, as reals. -/
+private theorem height_avlJoin_bounds {l r : Tree α Nat} {a : α} (hl : avl l) (hr : avl r) :
+    max ((height l : ℝ)) ((height r : ℝ)) ≤ (height (avlJoin l a r) : ℝ) ∧
+      (height (avlJoin l a r) : ℝ) ≤ max ((height l : ℝ)) ((height r : ℝ)) + 1 := by
+  rcases join_height l a r hl hr with h | h <;>
+    (rw [h]; push_cast; constructor <;> linarith)
+
 /-- Monotonicity rule for the AVL rank (AFP `rule_mono` for AVL). -/
 public theorem avl_rule_mono {l r : Tree α Nat} {a : α} (hl : avl l) (hr : avl r) :
-    max ((height l : ℝ)) ((height r : ℝ)) ≤ (height (avlJoin l a r) : ℝ) := by
-  rcases join_height l a r hl hr with h | h
-  · rw [h]
-    push_cast
-    exact le_refl _
-  · rw [h]
-    push_cast
-    linarith
+    max ((height l : ℝ)) ((height r : ℝ)) ≤ (height (avlJoin l a r) : ℝ) :=
+  (height_avlJoin_bounds hl hr).1
 
 /-- Submodularity rule for the AVL rank (AFP `rule_sub` for AVL). -/
 public theorem avl_rule_sub {l' l r' r : Tree α Nat} {a : α} {b : Nat} {x : ℝ}
     (h1 : (height l' : ℝ) ≤ (height l : ℝ) + x) (h2 : (height r' : ℝ) ≤ (height r : ℝ) + x)
     (hl' : avl l') (hr' : avl r') :
     (height (avlJoin l' a r') : ℝ) ≤ (height (Tree.Node l (a, b) r) : ℝ) + x := by
-  have hub : (height (avlJoin l' a r') : ℝ) ≤ max ((height l' : ℝ)) ((height r' : ℝ)) + 1 := by
-    rcases join_height l' a r' hl' hr' with h | h
-    · rw [h]
-      push_cast
-      linarith
-    · rw [h]
-      push_cast
-      exact le_refl _
+  have hub : (height (avlJoin l' a r') : ℝ) ≤ max ((height l' : ℝ)) ((height r' : ℝ)) + 1 :=
+    (height_avlJoin_bounds hl' hr').2
   have hmax : max ((height l' : ℝ)) ((height r' : ℝ)) ≤ max ((height l : ℝ)) ((height r : ℝ)) + x := by
     apply max_le
     · calc (height l' : ℝ) ≤ (height l : ℝ) + x := h1
@@ -179,55 +175,29 @@ public theorem TavlJoinL_bound (l : Tree α Nat) (a : α) (r : Tree α Nat)
       rw [hheight]
       omega
 
+/-- If `q ≤ p` and `n ≤ 1 + (p - q)` in `ℕ`, then `n ≤ 1 + |p - q|` in `ℝ`. -/
+private theorem cast_le_one_add_abs_sub {n p q : ℕ} (h : q ≤ p) (hn : n ≤ 1 + (p - q)) :
+    (n : ℝ) ≤ 1 + |(p : ℝ) - (q : ℝ)| := by
+  rw [← Nat.cast_sub h, Nat.abs_cast]
+  exact_mod_cast hn
+
 /-- The cost rule for AVL (AFP `rule_cost` for AVL). -/
 public theorem avl_rule_cost (l r : Tree α Nat) (a : α) (hl : avl l) (hr : avl r) :
     (TavlJoin l a r : ℝ) ≤ 1 + |(height l : ℝ) - (height r : ℝ)| := by
-  rcases lt_trichotomy (ht r) (ht l) with h1 | h1 | h1
-  · by_cases h2 : ht l > ht r + 1
-    · have hT : TavlJoin l a r = TavlJoinR l a r := by simp [TavlJoin, h2]
-      rw [hT]
-      have hB := TavlJoinR_bound l a r hl hr h2
-      have hht : ht l = height l := ht_height l hl
-      have hhtr : ht r = height r := ht_height r hr
-      have hle : height r ≤ height l := by omega
-      have hleR : (height r : ℝ) ≤ (height l : ℝ) := by exact_mod_cast hle
-      rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ (height l : ℝ) - (height r : ℝ))]
-      have hB2 : (TavlJoinR l a r : ℝ) ≤ 1 + ((height l - height r : ℕ) : ℝ) := by
-        exact_mod_cast hB
-      rw [Nat.cast_sub hle] at hB2
-      linarith
-    · have hT : TavlJoin l a r = 0 := by
-        simp [TavlJoin, h2, show ¬ ht r > ht l + 1 by omega]
-      rw [hT]
-      push_cast
-      have habs := abs_nonneg ((height l : ℝ) - (height r : ℝ))
-      linarith
-  · have hT : TavlJoin l a r = 0 := by
-      simp [TavlJoin, show ¬ ht l > ht r + 1 by omega, show ¬ ht r > ht l + 1 by omega]
+  have hht : ht l = height l := ht_height l hl
+  have hhtr : ht r = height r := ht_height r hr
+  by_cases h1 : ht l > ht r + 1
+  · have hT : TavlJoin l a r = TavlJoinR l a r := by simp [TavlJoin, h1]
     rw [hT]
-    push_cast
-    have habs := abs_nonneg ((height l : ℝ) - (height r : ℝ))
-    linarith
-  · by_cases h2 : ht r > ht l + 1
-    · have hT : TavlJoin l a r = TavlJoinL l a r := by
-        simp [TavlJoin, show ¬ ht l > ht r + 1 by omega, h2]
-      rw [hT]
-      have hB := TavlJoinL_bound l a r hl hr h2
-      have hht : ht l = height l := ht_height l hl
-      have hhtr : ht r = height r := ht_height r hr
-      have hle : height l ≤ height r := by omega
-      have hleR : (height l : ℝ) ≤ (height r : ℝ) := by exact_mod_cast hle
-      rw [abs_of_nonpos (by linarith : (height l : ℝ) - (height r : ℝ) ≤ 0)]
-      have hB2 : (TavlJoinL l a r : ℝ) ≤ 1 + ((height r - height l : ℕ) : ℝ) := by
-        exact_mod_cast hB
-      rw [Nat.cast_sub hle] at hB2
-      linarith
-    · have hT : TavlJoin l a r = 0 := by
-        simp [TavlJoin, show ¬ ht l > ht r + 1 by omega, h2]
-      rw [hT]
-      push_cast
-      have habs := abs_nonneg ((height l : ℝ) - (height r : ℝ))
-      linarith
+    exact cast_le_one_add_abs_sub (by omega) (TavlJoinR_bound l a r hl hr h1)
+  by_cases h2 : ht r > ht l + 1
+  · have hT : TavlJoin l a r = TavlJoinL l a r := by simp [TavlJoin, h1, h2]
+    rw [hT, abs_sub_comm]
+    exact cast_le_one_add_abs_sub (by omega) (TavlJoinL_bound l a r hl hr h2)
+  have hT : TavlJoin l a r = 0 := by simp [TavlJoin, h1, h2]
+  rw [hT]
+  push_cast
+  positivity
 
 /-- Node count for `balL` (AFP `balL_size`). -/
 public theorem tsize_balL (l : Tree α Nat) (a : α) (r : Tree α Nat) :

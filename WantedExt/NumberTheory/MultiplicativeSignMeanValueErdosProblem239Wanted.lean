@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.MultiplicativeSignMeanValueErdosProblem239Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #239, https://www.erdosproblems.com/239 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006787 (`EP-239`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006787 (`EP-239`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Multiplicative means `f(1) = 1` and `f(mn) = f(m) f(n)` for coprime `m, n`; the values on `n ≥ 1`
 are `±1` and `f(0)` is unused. Compared with the formal-conjectures statement

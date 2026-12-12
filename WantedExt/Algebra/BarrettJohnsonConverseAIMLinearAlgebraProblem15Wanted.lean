@@ -29,7 +29,7 @@ namespace MathlibExt.Algebra.BarrettJohnsonConverseAIMLinearAlgebraProblem15Want
 /-!
 Source: AimPL: Theory and applications of total positivity, Problem 1.55 (A. Khare),
 http://aimpl.org/totalpos/1/ (remark: 'This has now been answered affirmatively.'). UnsolvedMath
-record UM-20002221 (`AIM-LINEAR_ALGEBRA-0015`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20002221 (`AIM-LINEAR_ALGEBRA-0015`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `λ` and `μ` are nonincreasing sequences of `r ≥ 1` nonnegative integers summing to `n ≥ 1` (zero
 parts let two partitions share the length `r`; they change neither side). The sums run over ordered

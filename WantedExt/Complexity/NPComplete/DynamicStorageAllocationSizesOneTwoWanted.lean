@@ -20,9 +20,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DynamicStorageAllocationWanted
+public import CSLibExt.Complexity.NPComplete.DynamicStorageAllocationSizesOneTwoDefs
 
 @[expose] public section
 
@@ -44,7 +42,8 @@ This is the restriction of [SR2] DYNAMIC STORAGE ALLOCATION
 The instance type, the base well-formedness, the storage intervals and the question are those
 of the parent, reused unchanged (items are a list of records `(s(a), r(a), d(a))`, the last
 condition is required for distinct items, and `r(a) < d(a)` is not required, as in the source);
-this module adds only the restriction `s(a) ∈ {1, 2}` to `WellFormed`. Garey and Johnson state
+the definition module `DynamicStorageAllocationSizesOneTwoDefs` adds only the restriction
+`s(a) ∈ {1, 2}` to `WellFormed`. Garey and Johnson state
 the problem NP-complete in the strong sense under this restriction, so the binary encoding of
 the times and of `D` does not matter.
 
@@ -58,30 +57,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- An instance, as in `DynamicStorageAllocationWanted`: the items `(s(a), r(a), d(a))` (size,
-arrival time, departure time) and the storage size `D`. -/
-abbrev DynamicStorageAllocationSizesOneTwoInstance :=
-  DynamicStorageAllocation.DynamicStorageAllocationInstance
-
-/-- Well-formedness of an instance: the instance of DYNAMIC STORAGE ALLOCATION is well-formed,
-and every item has size `1` or `2`. -/
-def WellFormed (i : DynamicStorageAllocationSizesOneTwoInstance) : Prop :=
-  DynamicStorageAllocation.WellFormed i ∧ ∀ a ∈ i.1, a.1 = 1 ∨ a.1 = 2
-
-/-- A feasible allocation of storage, exactly as in `DynamicStorageAllocationWanted`. -/
-def DynamicStorageAllocationSizesOneTwoFeasible
-    (i : DynamicStorageAllocationSizesOneTwoInstance) : Prop :=
-  DynamicStorageAllocation.DynamicStorageAllocationFeasible i
-
-open Classical in
-/-- DYNAMIC STORAGE ALLOCATION with sizes 1 and 2 as a decision problem over bitstrings. -/
-noncomputable def dynamicStorageAllocationSizesOneTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DynamicStorageAllocationSizesOneTwoInstance) x with
-  | some i => decide (WellFormed i ∧ DynamicStorageAllocationSizesOneTwoFeasible i)
-  | none => false
 
 /-- **DYNAMIC STORAGE ALLOCATION with sizes 1 and 2 is NP-complete.** Source: Garey and Johnson
 (1979), [SR2], comment (the entry cites Stockmeyer, private communication). -/

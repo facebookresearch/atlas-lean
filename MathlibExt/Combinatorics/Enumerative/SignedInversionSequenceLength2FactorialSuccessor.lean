@@ -200,58 +200,63 @@ private theorem fiberCut_iff_pair {n : ℕ} {α β : Type*} [LinearOrder β]
         · exact (Bool.false_ne_true (hi.symm.trans hj)).elim
         · exact (((h j i hji).2.1 hj hi hf.symm).not_ge hle).elim
 
+/-- For a fiber assignment `fiber` and keys `key` in a linear order, assume `key a` is injective
+for every digit sequence `a`. If for every `a`, bar assignment `bars`, and pair `i < j`, the
+signed pattern realized by `i, j` lies outside `B` exactly when the pairwise condition of
+`fiberCut_iff_pair` holds for `fiber a`, `key a`, and `bars`, then
+`signedInvAvoidCount B n = (n + 1)!`. -/
+private theorem count_of_fiberCut_pair {B : Finset SignedPattern2} {n : ℕ}
+    {α β : Type*} [LinearOrder β]
+    (fiber : Digits n → Fin n → α) (key : Digits n → Fin n → β)
+    (hkey : ∀ a, Function.Injective (key a))
+    (h : ∀ (a : Digits n) (bars : Fin n → Bool) (i j : Fin n), i < j →
+      (⟨compare (a i).val (a j).val, bars i, bars j⟩ ∉ B ↔
+        (bars i = true → bars j = true → fiber a i = fiber a j) ∧
+        (bars i = true → bars j = false → fiber a i = fiber a j → key a i < key a j) ∧
+        (bars i = false → bars j = true → fiber a i = fiber a j → key a j < key a i))) :
+    signedInvAvoidCount B n = (n + 1)! := by
+  apply count_of_fiberCut fiber key hkey
+  intro a bars
+  rw [avoids_iff_pair, fiberCut_iff_pair]
+  exact forall_congr' fun i => forall_congr' fun j => imp_congr_right (h a bars i j)
+
 private theorem singleBar (n : ℕ) :
     signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩} n =
       (n + 1)! := by
-  apply count_of_fiberCut (fun _ i => i) (fun _ i => i) (fun _ => Function.injective_id)
-  intro a b
-  rw [avoids_iff_pair, fiberCut_iff_pair]
-  refine forall_congr' fun i => forall_congr' fun j => ?_
-  by_cases hij : i < j
-  · cases b i <;> cases b j <;>
-      simp [hij, hij.ne, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
-    omega
-  · simp [hij]
+  apply count_of_fiberCut_pair (fun _ i => i) (fun _ i => i) (fun _ => Function.injective_id)
+  intro a b i j hij
+  cases b i <;> cases b j <;>
+    simp [hij, hij.ne, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
+  omega
 
 private theorem equalBars (n : ℕ) (right : Bool) :
     signedInvAvoidCount
       {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, right, !right⟩} n = (n + 1)! := by
   cases right with
   | false =>
-    apply count_of_fiberCut (fun a i => (a i).val) (fun _ i => i) (fun _ => Function.injective_id)
-    intro a b
-    rw [avoids_iff_pair, fiberCut_iff_pair]
-    refine forall_congr' fun i => forall_congr' fun j => ?_
-    by_cases hij : i < j
-    · cases b i <;> cases b j <;>
-        simp [hij, hij.not_gt, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
-      omega
-    · simp [hij]
+    apply count_of_fiberCut_pair (fun a i => (a i).val) (fun _ i => i)
+      (fun _ => Function.injective_id)
+    intro a b i j hij
+    cases b i <;> cases b j <;>
+      simp [hij, hij.not_gt, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
+    omega
   | true =>
-    apply count_of_fiberCut (fun a i => (a i).val) (fun _ => OrderDual.toDual)
+    apply count_of_fiberCut_pair (fun a i => (a i).val) (fun _ => OrderDual.toDual)
       (fun _ => OrderDual.toDual.injective)
-    intro a b
-    rw [avoids_iff_pair, fiberCut_iff_pair]
-    refine forall_congr' fun i => forall_congr' fun j => ?_
-    by_cases hij : i < j
-    · cases b i <;> cases b j <;>
-        simp [hij, hij.not_gt, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
-      omega
-    · simp [hij]
+    intro a b i j hij
+    cases b i <;> cases b j <;>
+      simp [hij, hij.not_gt, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
+    omega
 
 private theorem suffixBars (n : ℕ) :
     signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.eq, true, false⟩, ⟨.lt, true, false⟩} n =
       (n + 1)! := by
-  apply count_of_fiberCut (fun _ _ => ()) (fun _ => OrderDual.toDual)
+  apply count_of_fiberCut_pair (fun _ _ => ()) (fun _ => OrderDual.toDual)
     (fun _ => OrderDual.toDual.injective)
-  intro a b
-  rw [avoids_iff_pair, fiberCut_iff_pair]
-  refine forall_congr' fun i => forall_congr' fun j => ?_
-  by_cases hij : i < j
-  · cases b i <;> cases b j <;>
-      simp [hij, hij.not_gt, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
-    omega
-  · simp [hij]
+  intro a b i j hij
+  cases b i <;> cases b j <;>
+    simp [hij, hij.not_gt, SignedPattern2.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
+  omega
 
 -- The two different tie orders on equal digits determine which of the two mixed equal
 -- patterns is forbidden. The primary order in either key is by magnitude.
@@ -263,29 +268,21 @@ private theorem magnitudeTies (n : ℕ) (right : Bool) :
     let key (a : Digits n) (i : Fin n) : ℕ ×ₗ Fin n := toLex ((a i).val, i)
     have hkey (a : Digits n) : Function.Injective (key a) := fun _ _ he =>
       congrArg (fun p => (ofLex p).2) he
-    apply count_of_fiberCut (fun _ _ => ()) key hkey
-    intro a b
-    rw [avoids_iff_pair, fiberCut_iff_pair]
-    refine forall_congr' fun i => forall_congr' fun j => ?_
-    by_cases hij : i < j
-    · cases b i <;> cases b j <;>
-        simp [hij, hij.not_gt, key, Prod.Lex.toLex_lt_toLex, SignedPattern2.mk.injEq,
-          compare_lt_iff_lt, compare_gt_iff_gt] <;> omega
-    · simp [hij]
+    apply count_of_fiberCut_pair (fun _ _ => ()) key hkey
+    intro a b i j hij
+    cases b i <;> cases b j <;>
+      simp [hij, hij.not_gt, key, Prod.Lex.toLex_lt_toLex, SignedPattern2.mk.injEq,
+        compare_lt_iff_lt, compare_gt_iff_gt] <;> omega
   | true =>
     let key (a : Digits n) (i : Fin n) : ℕ ×ₗ (Fin n)ᵒᵈ :=
       toLex ((a i).val, OrderDual.toDual i)
     have hkey (a : Digits n) : Function.Injective (key a) := fun _ _ he =>
       OrderDual.toDual.injective (congrArg (fun p => (ofLex p).2) he)
-    apply count_of_fiberCut (fun _ _ => ()) key hkey
-    intro a b
-    rw [avoids_iff_pair, fiberCut_iff_pair]
-    refine forall_congr' fun i => forall_congr' fun j => ?_
-    by_cases hij : i < j
-    · cases b i <;> cases b j <;>
-        simp [hij, hij.not_gt, key, Prod.Lex.toLex_lt_toLex, SignedPattern2.mk.injEq,
-          compare_lt_iff_lt, compare_gt_iff_gt] <;> omega
-    · simp [hij]
+    apply count_of_fiberCut_pair (fun _ _ => ()) key hkey
+    intro a b i j hij
+    cases b i <;> cases b j <;>
+      simp [hij, hij.not_gt, key, Prod.Lex.toLex_lt_toLex, SignedPattern2.mk.injEq,
+        compare_lt_iff_lt, compare_gt_iff_gt] <;> omega
 
 private abbrev zeroPatterns (mixed : Bool) : Finset SignedPattern2 :=
   {⟨.gt, true, !mixed⟩, ⟨.lt, true, true⟩, ⟨.lt, false, true⟩}
