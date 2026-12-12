@@ -396,6 +396,42 @@ theorem getD_codes {pc : ℕ} {instr : Instr} (hi : p[pc]? = some instr) :
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, hi]
   rfl
 
+/-- **The coded step at an instruction.** Let $p$ be a URM program with register bound $R$,
+let $\sigma$ be a register state, and suppose $p$ has instruction $I$ at position $pc$. Then the
+coded step, run on the list of codes of the instructions of $p$ from $pc$ and the register list
+$(\sigma(0), \dots, \sigma(R))$, yields program counter $pc + 1$ and the register list of $\sigma$
+with register $n$ set to $0$ if $I = Z\,n$, set to $\sigma(n) + 1$ if $I = S\,n$, and set to
+$\sigma(m)$ if $I = T\,m\,n$; if $I = J\,m\,n\,q$ it yields the register list of $\sigma$
+unchanged and program counter $q$ if $\sigma(m) = \sigma(n)$ and $pc + 1$ otherwise. -/
+private theorem codedStep_of_getElem? {pc : ℕ} {instr : Instr} (hi : p[pc]? = some instr)
+    (σ : Regs) :
+    codedStep (p.map encodeInstr) pc (toRegs p σ) = some (match instr with
+      | .Z n => (pc + 1, toRegs p (σ.write n 0))
+      | .S n => (pc + 1, toRegs p (σ.write n (σ.read n + 1)))
+      | .T m n => (pc + 1, toRegs p (σ.write n (σ.read m)))
+      | .J m n q => (if σ.read m = σ.read n then q else pc + 1, toRegs p σ)) := by
+  have hmem : instr ∈ p := List.mem_of_getElem? hi
+  have hlt : pc < (p.map encodeInstr).length := by
+    rw [List.length_map]; exact (List.getElem?_eq_some_iff.1 hi).1
+  unfold codedStep
+  rw [ite_eq_left hlt, getD_codes hi]
+  cases instr with
+  | Z n =>
+    simp [encodeInstr, Regs.write, toRegs_update p σ (writesTo_le_regBound p hmem rfl)]
+  | S n =>
+    have hn : n ≤ regBound p := writesTo_le_regBound p hmem rfl
+    simp [encodeInstr, Regs.write, Regs.read, toRegs_update p σ hn, hn]
+  | T m n =>
+    have hm : m ≤ regBound p := reads_le_regBound p hmem (by simp [Instr.readsFrom])
+    have hn : n ≤ regBound p := writesTo_le_regBound p hmem rfl
+    simp [encodeInstr, Regs.write, Regs.read, toRegs_update p σ hn, hm]
+  | J m n q =>
+    have hm : m ≤ regBound p := reads_le_regBound p hmem (by simp [Instr.readsFrom])
+    have hn : n ≤ regBound p := reads_le_regBound p hmem (by simp [Instr.readsFrom])
+    simp [encodeInstr, Regs.read, hm, hn]
+    -- the two sides differ only in the `Decidable` instance of the jump condition
+    rfl
+
 /-- **A machine step is a coded step.** Let $p$ be a URM program, let $R$ be the sum over the
 instructions of $p$ of the largest register index each one mentions, and let $s'$ be a state
 that $p$ reaches from the state $s$ in one step. Then the coded step, run on the list of codes of
@@ -404,109 +440,10 @@ of the contents of its registers $0, \dots, R$) to the coded state of $s'$. -/
 theorem codedStep_of_step {s s' : State} (h : Step p s s') :
     codedStep (p.map encodeInstr) (toCoded p s).1 (toCoded p s).2 =
       some (toCoded p s') := by
-  have hlt : s.pc < p.length := pc_lt_of_step h
-  have hlen : (p.map encodeInstr).length = p.length := by simp
-  have hlt' : s.pc < (p.map encodeInstr).length := by rw [hlen]; exact hlt
-  change codedStep (p.map encodeInstr) s.pc (toRegs p s.regs) = some (toCoded p s')
-  unfold codedStep
-  rw [ite_eq_left hlt']
   cases h with
-  | zero hi =>
-    rename_i n
-    have hni : n ≤ regBound p := writesTo_le_regBound p (List.mem_of_getElem? hi) rfl
-    have htag : ((p.map encodeInstr).getD s.pc 0).unpair.1 = 0 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hpay : ((p.map encodeInstr).getD s.pc 0).unpair.2 = n := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    rw [ite_eq_left htag, hpay]
-    simp only [toCoded, Regs.write]
-    rw [toRegs_update p s.regs hni]
-  | succ hi =>
-    rename_i n
-    have hni : n ≤ regBound p := writesTo_le_regBound p (List.mem_of_getElem? hi) rfl
-    have hnot0 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 0 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have htag : ((p.map encodeInstr).getD s.pc 0).unpair.1 = 1 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hpay : ((p.map encodeInstr).getD s.pc 0).unpair.2 = n := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hget : (toRegs p s.regs).getD n 0 = s.regs n := by
-      rw [getD_toRegs, ite_eq_left hni]
-    rw [ite_eq_right hnot0, ite_eq_left htag, hpay, hget]
-    simp only [toCoded, Regs.write, Regs.read]
-    rw [toRegs_update p s.regs hni]
-  | transfer hi =>
-    rename_i m n
-    have hm : m ≤ regBound p := reads_le_regBound p (List.mem_of_getElem? hi)
-      (by simp [Instr.readsFrom])
-    have hn : n ≤ regBound p := writesTo_le_regBound p (List.mem_of_getElem? hi) rfl
-    have hnot0 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 0 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hnot1 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 1 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have htag : ((p.map encodeInstr).getD s.pc 0).unpair.1 = 2 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hm' : ((p.map encodeInstr).getD s.pc 0).unpair.2.unpair.1 = m := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hn' : ((p.map encodeInstr).getD s.pc 0).unpair.2.unpair.2 = n := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hget : (toRegs p s.regs).getD m 0 = s.regs m := by
-      rw [getD_toRegs, ite_eq_left hm]
-    rw [ite_eq_right hnot0, ite_eq_right hnot1, ite_eq_left htag, hn', hm', hget]
-    simp only [toCoded, Regs.write, Regs.read]
-    rw [toRegs_update p s.regs hn]
-  | jump_eq hi heq =>
-    rename_i m n q
-    have hm : m ≤ regBound p := reads_le_regBound p (List.mem_of_getElem? hi)
-      (by simp [Instr.readsFrom])
-    have hn : n ≤ regBound p := reads_le_regBound p (List.mem_of_getElem? hi)
-      (by simp [Instr.readsFrom])
-    have hnot0 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 0 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hnot1 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 1 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hnot2 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 2 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have htag : ((p.map encodeInstr).getD s.pc 0).unpair.1 = 3 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hm' : ((p.map encodeInstr).getD s.pc 0).unpair.2.unpair.1 = m := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hn' : ((p.map encodeInstr).getD s.pc 0).unpair.2.unpair.2.unpair.1 = n := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hq : ((p.map encodeInstr).getD s.pc 0).unpair.2.unpair.2.unpair.2 = q := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hgetm : (toRegs p s.regs).getD m 0 = s.regs m := by
-      rw [getD_toRegs, ite_eq_left hm]
-    have hgetn : (toRegs p s.regs).getD n 0 = s.regs n := by
-      rw [getD_toRegs, ite_eq_left hn]
-    have heq' : s.regs m = s.regs n := heq
-    rw [ite_eq_right hnot0, ite_eq_right hnot1, ite_eq_right hnot2, ite_eq_left htag,
-      hm', hn', hq, hgetm, hgetn, ite_eq_left heq']
-  | jump_ne hi hne =>
-    rename_i m n q
-    have hm : m ≤ regBound p := reads_le_regBound p (List.mem_of_getElem? hi)
-      (by simp [Instr.readsFrom])
-    have hn : n ≤ regBound p := reads_le_regBound p (List.mem_of_getElem? hi)
-      (by simp [Instr.readsFrom])
-    have hnot0 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 0 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hnot1 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 1 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hnot2 : ¬ ((p.map encodeInstr).getD s.pc 0).unpair.1 = 2 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have htag : ((p.map encodeInstr).getD s.pc 0).unpair.1 = 3 := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hm' : ((p.map encodeInstr).getD s.pc 0).unpair.2.unpair.1 = m := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hn' : ((p.map encodeInstr).getD s.pc 0).unpair.2.unpair.2.unpair.1 = n := by
-      rw [getD_codes hi]; simp [encodeInstr]
-    have hgetm : (toRegs p s.regs).getD m 0 = s.regs m := by
-      rw [getD_toRegs, ite_eq_left hm]
-    have hgetn : (toRegs p s.regs).getD n 0 = s.regs n := by
-      rw [getD_toRegs, ite_eq_left hn]
-    have hne' : s.regs m ≠ s.regs n := hne
-    rw [ite_eq_right hnot0, ite_eq_right hnot1, ite_eq_right hnot2, ite_eq_left htag,
-      hm', hn', hgetm, hgetn, ite_eq_right hne']
+  | zero hi | succ hi | transfer hi => exact codedStep_of_getElem? hi s.regs
+  | jump_eq hi heq => simp [codedStep_of_getElem? hi s.regs, heq]
+  | jump_ne hi hne => simp [codedStep_of_getElem? hi s.regs, hne]
 
 /-- **A coded step is a machine step.** Let $p$ be a URM program and $s$ a machine state. If one
 coded URM step, run on the list of codes of the instructions of $p$ from the coded state of $s$,
@@ -517,103 +454,25 @@ theorem step_of_codedStep {s : State} {c' : ℕ × List ℕ}
     ∃ s' : State, Step p s s' ∧ toCoded p s' = c' := by
   obtain ⟨pc, σ⟩ := s
   change codedStep (p.map encodeInstr) pc (toRegs p σ) = some c' at h
-  have hlen : (p.map encodeInstr).length = p.length := by simp
-  have hlt : pc < p.length := by
-    by_contra hc
-    simp only [not_lt] at hc
-    have hnp : ¬ pc < (p.map encodeInstr).length := by rw [hlen]; exact not_lt.2 hc
-    have hnone : codedStep (p.map encodeInstr) pc (toRegs p σ) = Option.none := by
-      unfold codedStep
-      rw [ite_eq_right hnp]
-    rw [hnone] at h
-    simp at h
-  have hlt' : pc < (p.map encodeInstr).length := by rw [hlen]; exact hlt
-  unfold codedStep at h
-  rw [ite_eq_left hlt'] at h
   cases hc : p[pc]? with
   | none =>
-    exfalso
-    exact absurd (List.getElem?_eq_none_iff.mp hc) (by omega)
+    have hnp : ¬ pc < (p.map encodeInstr).length := by
+      rw [List.length_map]; exact not_lt.2 (List.getElem?_eq_none_iff.mp hc)
+    unfold codedStep at h
+    rw [ite_eq_right hnp] at h
+    simp at h
   | some instr =>
-    have hmem : instr ∈ p := List.mem_of_getElem? hc
+    rw [codedStep_of_getElem? hc σ] at h
     cases instr with
-    | Z n =>
-      have htag : ((p.map encodeInstr).getD pc 0).unpair.1 = 0 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hpay : ((p.map encodeInstr).getD pc 0).unpair.2 = n := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      rw [ite_eq_left htag, hpay] at h
-      refine ⟨⟨pc + 1, Regs.write σ n 0⟩, Step.zero hc, ?_⟩
-      simp only [toCoded, Regs.write]
-      rw [toRegs_update p σ (writesTo_le_regBound p hmem rfl)]
-      exact Option.some.inj h
-    | S n =>
-      have hni : n ≤ regBound p := writesTo_le_regBound p hmem rfl
-      have hnot0 : ¬ ((p.map encodeInstr).getD pc 0).unpair.1 = 0 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have htag : ((p.map encodeInstr).getD pc 0).unpair.1 = 1 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hpay : ((p.map encodeInstr).getD pc 0).unpair.2 = n := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hget : (toRegs p σ).getD n 0 = σ n := by
-        rw [getD_toRegs, ite_eq_left hni]
-      rw [ite_eq_right hnot0, ite_eq_left htag, hpay, hget] at h
-      refine ⟨⟨pc + 1, Regs.write σ n (Regs.read σ n + 1)⟩, Step.succ hc, ?_⟩
-      simp only [toCoded, Regs.write]
-      rw [toRegs_update p σ hni]
-      exact Option.some.inj h
-    | T m n =>
-      have hm : m ≤ regBound p := reads_le_regBound p hmem (by simp [Instr.readsFrom])
-      have hn : n ≤ regBound p := writesTo_le_regBound p hmem rfl
-      have hnot0 : ¬ ((p.map encodeInstr).getD pc 0).unpair.1 = 0 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hnot1 : ¬ ((p.map encodeInstr).getD pc 0).unpair.1 = 1 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have htag : ((p.map encodeInstr).getD pc 0).unpair.1 = 2 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hm' : ((p.map encodeInstr).getD pc 0).unpair.2.unpair.1 = m := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hn' : ((p.map encodeInstr).getD pc 0).unpair.2.unpair.2 = n := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hget : (toRegs p σ).getD m 0 = σ m := by
-        rw [getD_toRegs, ite_eq_left hm]
-      rw [ite_eq_right hnot0, ite_eq_right hnot1, ite_eq_left htag, hn', hm', hget] at h
-      refine ⟨⟨pc + 1, Regs.write σ n (Regs.read σ m)⟩, Step.transfer hc, ?_⟩
-      simp only [toCoded, Regs.write]
-      rw [toRegs_update p σ hn]
-      exact Option.some.inj h
+    | Z n => exact ⟨⟨pc + 1, σ.write n 0⟩, Step.zero hc, Option.some.inj h⟩
+    | S n => exact ⟨⟨pc + 1, σ.write n (σ.read n + 1)⟩, Step.succ hc, Option.some.inj h⟩
+    | T m n => exact ⟨⟨pc + 1, σ.write n (σ.read m)⟩, Step.transfer hc, Option.some.inj h⟩
     | J m n q =>
-      have hm : m ≤ regBound p := reads_le_regBound p hmem (by simp [Instr.readsFrom])
-      have hn : n ≤ regBound p := reads_le_regBound p hmem (by simp [Instr.readsFrom])
-      have hnot0 : ¬ ((p.map encodeInstr).getD pc 0).unpair.1 = 0 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hnot1 : ¬ ((p.map encodeInstr).getD pc 0).unpair.1 = 1 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hnot2 : ¬ ((p.map encodeInstr).getD pc 0).unpair.1 = 2 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have htag : ((p.map encodeInstr).getD pc 0).unpair.1 = 3 := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hm' : ((p.map encodeInstr).getD pc 0).unpair.2.unpair.1 = m := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hn' : ((p.map encodeInstr).getD pc 0).unpair.2.unpair.2.unpair.1 = n := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hq : ((p.map encodeInstr).getD pc 0).unpair.2.unpair.2.unpair.2 = q := by
-        rw [getD_codes hc]; simp [encodeInstr]
-      have hgetm : (toRegs p σ).getD m 0 = σ m := by
-        rw [getD_toRegs, ite_eq_left hm]
-      have hgetn : (toRegs p σ).getD n 0 = σ n := by
-        rw [getD_toRegs, ite_eq_left hn]
-      rw [ite_eq_right hnot0, ite_eq_right hnot1, ite_eq_right hnot2, ite_eq_left htag,
-        hm', hn', hq, hgetm, hgetn] at h
-      by_cases heq : σ m = σ n
-      · refine ⟨⟨q, σ⟩, Step.jump_eq hc heq, ?_⟩
-        simp only [toCoded]
-        rw [ite_eq_left heq] at h
-        exact Option.some.inj h
-      · refine ⟨⟨pc + 1, σ⟩, Step.jump_ne hc heq, ?_⟩
-        simp only [toCoded]
-        rw [ite_eq_right heq] at h
-        exact Option.some.inj h
+      by_cases heq : σ.read m = σ.read n
+      · simp [heq] at h
+        exact ⟨⟨q, σ⟩, Step.jump_eq hc heq, h⟩
+      · simp [heq] at h
+        exact ⟨⟨pc + 1, σ⟩, Step.jump_ne hc heq, h⟩
 
 end StepAgree
 

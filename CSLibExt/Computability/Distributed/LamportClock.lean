@@ -278,93 +278,6 @@ theorem HappensBefore.exists_events {tr : List (Event P)} {a b : ℕ} (h : Happe
 
 variable [LinearOrder P]
 
-/-- **Lamport's total order.** Fix a linear order on the processes. In an execution
-$e_0, \dots, e_{n-1}$ with Lamport timestamps $t_0, \dots, t_{n-1}$, position $a$ precedes
-position $b$ when $a < n$, $b < n$, and either $t_a < t_b$, or $t_a = t_b$ and the process of
-$e_a$ is smaller than the process of $e_b$. -/
-def TotalBefore (tr : List (Event P)) (a b : ℕ) : Prop :=
-  ∃ ea eb, tr[a]? = some ea ∧ tr[b]? = some eb ∧
-    toLex ((timestamps tr).getD a 0, ea.proc) < toLex ((timestamps tr).getD b 0, eb.proc)
-
-/-- **Lamport's total order extends happened-before.** In every execution, if the event at
-position $a$ happened before the event at position $b$, then position $a$ precedes position $b$
-in Lamport's total order. -/
-theorem totalBefore_of_happensBefore {tr : List (Event P)} {a b : ℕ}
-    (h : HappensBefore tr a b) : TotalBefore tr a b := by
-  obtain ⟨⟨ea, ha⟩, eb, hb⟩ := h.exists_events
-  exact ⟨ea, eb, ha, hb, Prod.Lex.lt_iff.mpr (Or.inl (clock_condition h))⟩
-
-theorem totalBefore_irrefl (tr : List (Event P)) (a : ℕ) : ¬ TotalBefore tr a a := by
-  rintro ⟨ea, eb, ha, hb, hlt⟩
-  rw [ha] at hb
-  obtain rfl := Option.some.inj hb
-  exact lt_irrefl _ hlt
-
-theorem totalBefore_trans {tr : List (Event P)} {a b c : ℕ} (hab : TotalBefore tr a b)
-    (hbc : TotalBefore tr b c) : TotalBefore tr a c := by
-  obtain ⟨ea, eb, ha, hb, h1⟩ := hab
-  obtain ⟨eb', ec, hb', hc, h2⟩ := hbc
-  rw [hb] at hb'
-  obtain rfl := Option.some.inj hb'
-  exact ⟨ea, ec, ha, hc, h1.trans h2⟩
-
-/-- **Lamport's order is total.** In every execution, for any two distinct positions $a \ne b$
-that both hold events, $a$ precedes $b$ or $b$ precedes $a$ in Lamport's total order.
-
-Two events of the same process have different timestamps (an earlier event of a process has
-a smaller timestamp), so ties only occur between different processes, which the order on
-processes breaks. -/
-theorem totalBefore_total {tr : List (Event P)} {a b : ℕ} {ea eb : Event P}
-    (ha : tr[a]? = some ea) (hb : tr[b]? = some eb) (hab : a ≠ b) :
-    TotalBefore tr a b ∨ TotalBefore tr b a := by
-  have hne : toLex ((timestamps tr).getD a 0, ea.proc) ≠
-      toLex ((timestamps tr).getD b 0, eb.proc) := by
-    intro heq
-    have h1 : (timestamps tr).getD a 0 = (timestamps tr).getD b 0 := congrArg Prod.fst heq
-    have h2 : ea.proc = eb.proc := congrArg Prod.snd heq
-    rcases Nat.lt_or_gt_of_ne hab with hlt | hlt
-    · exact absurd h1 (timestamp_lt_of_proc hlt ha hb h2).ne
-    · exact absurd h1 (timestamp_lt_of_proc hlt hb ha h2.symm).ne'
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · exact Or.inl ⟨ea, eb, ha, hb, hlt⟩
-  · exact Or.inr ⟨eb, ea, hb, ha, hlt⟩
-
-/-! ## Happened-before is a strict partial order; clock systems -/
-
-omit [DecidableEq P] [LinearOrder P] in
-/-- **Happened-before is irreflexive.** No event happened before itself. Lamport assumes this
-(1978, p. 559: "We assume that a ↛ a for any event a"); in this model of a finite execution it
-is a consequence, since happened-before only goes forward in the list. -/
-theorem happensBefore_irrefl (tr : List (Event P)) (a : ℕ) : ¬ HappensBefore tr a a :=
-  fun h => Nat.lt_irrefl a h.lt
-
-omit [DecidableEq P] [LinearOrder P] in
-/-- **Happened-before is an irreflexive partial order** on the positions of an execution
-(Lamport 1978, p. 559: "This implies that → is an irreflexive partial ordering on the set of all
-events in the system"). -/
-theorem isStrictOrder_happensBefore (tr : List (Event P)) :
-    IsStrictOrder ℕ (HappensBefore tr) where
-  irrefl := happensBefore_irrefl tr
-  trans _ _ _ := Relation.TransGen.trans
-
-omit [DecidableEq P] [LinearOrder P] in
-/-- **Conditions C1 and C2 imply the clock condition** (Lamport 1978, p. 560). Let `C` assign a
-number to every position of an execution. If `C` increases along each process (C1) and from the
-send of a message to its receipt (C2), then `C` satisfies the clock condition: `a` happened
-before `b` implies `C a < C b`. No clock algorithm is involved: this holds for every such `C`. -/
-theorem clockCondition_of_c1_c2 {tr : List (Event P)} (C : ℕ → ℕ)
-    (c1 : ∀ i j (ei ej : Event P), i < j → tr[i]? = some ei → tr[j]? = some ej →
-      ei.proc = ej.proc → C i < C j)
-    (c2 : ∀ i j (ej : Event P), i < j → tr[j]? = some ej → ej.recvFrom = some i → C i < C j)
-    {a b : ℕ} (h : HappensBefore tr a b) : C a < C b := by
-  have hstep : ∀ {i j}, Step tr i j → C i < C j := by
-    rintro i j ⟨hij, ei, ej, hi, hj, hp | hr⟩
-    · exact c1 i j ei ej hij hi hj hp
-    · exact c2 i j ej hij hj hr
-  induction h with
-  | single hs => exact hstep hs
-  | tail _ hs ih => exact ih.trans (hstep hs)
-
 omit [DecidableEq P] in
 /-- **The order induced by a clock system.** For a clock `C` assigning a number to each position,
 `a` precedes `b` when `C a < C b`, or `C a = C b` and the process of `a` precedes that of `b`
@@ -372,11 +285,6 @@ omit [DecidableEq P] in
 `TotalBefore` (`totalBefore_eq_clockBefore`). -/
 def ClockBefore (tr : List (Event P)) (C : ℕ → ℕ) (a b : ℕ) : Prop :=
   ∃ ea eb, tr[a]? = some ea ∧ tr[b]? = some eb ∧ toLex (C a, ea.proc) < toLex (C b, eb.proc)
-
-/-- **Lamport's total order is the order induced by the Lamport timestamps.** -/
-theorem totalBefore_eq_clockBefore (tr : List (Event P)) :
-    TotalBefore tr = ClockBefore tr (fun a => (timestamps tr).getD a 0) :=
-  rfl
 
 omit [DecidableEq P] in
 /-- **The order induced by a clock satisfying the clock condition extends happened-before.**
@@ -425,6 +333,80 @@ theorem clockBefore_total {tr : List (Event P)} {C : ℕ → ℕ}
   rcases lt_or_gt_of_ne hne with hlt | hlt
   · exact Or.inl ⟨ea, eb, ha, hb, hlt⟩
   · exact Or.inr ⟨eb, ea, hb, ha, hlt⟩
+
+/-- **Lamport's total order.** Fix a linear order on the processes. In an execution
+$e_0, \dots, e_{n-1}$ with Lamport timestamps $t_0, \dots, t_{n-1}$, position $a$ precedes
+position $b$ when $a < n$, $b < n$, and either $t_a < t_b$, or $t_a = t_b$ and the process of
+$e_a$ is smaller than the process of $e_b$. -/
+def TotalBefore (tr : List (Event P)) (a b : ℕ) : Prop :=
+  ∃ ea eb, tr[a]? = some ea ∧ tr[b]? = some eb ∧
+    toLex ((timestamps tr).getD a 0, ea.proc) < toLex ((timestamps tr).getD b 0, eb.proc)
+
+/-- **Lamport's total order is the order induced by the Lamport timestamps.** -/
+theorem totalBefore_eq_clockBefore (tr : List (Event P)) :
+    TotalBefore tr = ClockBefore tr (fun a => (timestamps tr).getD a 0) :=
+  rfl
+
+/-- **Lamport's total order extends happened-before.** In every execution, if the event at
+position $a$ happened before the event at position $b$, then position $a$ precedes position $b$
+in Lamport's total order. -/
+theorem totalBefore_of_happensBefore {tr : List (Event P)} {a b : ℕ}
+    (h : HappensBefore tr a b) : TotalBefore tr a b :=
+  clockBefore_of_happensBefore (fun _ _ => clock_condition) h
+
+theorem totalBefore_irrefl (tr : List (Event P)) (a : ℕ) : ¬ TotalBefore tr a a :=
+  clockBefore_irrefl tr (fun a => (timestamps tr).getD a 0) a
+
+theorem totalBefore_trans {tr : List (Event P)} {a b c : ℕ} (hab : TotalBefore tr a b)
+    (hbc : TotalBefore tr b c) : TotalBefore tr a c :=
+  clockBefore_trans (C := fun a => (timestamps tr).getD a 0) hab hbc
+
+/-- **Lamport's order is total.** In every execution, for any two distinct positions $a \ne b$
+that both hold events, $a$ precedes $b$ or $b$ precedes $a$ in Lamport's total order.
+
+Two events of the same process have different timestamps (an earlier event of a process has
+a smaller timestamp), so ties only occur between different processes, which the order on
+processes breaks. -/
+theorem totalBefore_total {tr : List (Event P)} {a b : ℕ} {ea eb : Event P}
+    (ha : tr[a]? = some ea) (hb : tr[b]? = some eb) (hab : a ≠ b) :
+    TotalBefore tr a b ∨ TotalBefore tr b a :=
+  clockBefore_total (fun _ _ => clock_condition) ha hb hab
+
+/-! ## Happened-before is a strict partial order; clock systems -/
+
+omit [DecidableEq P] [LinearOrder P] in
+/-- **Happened-before is irreflexive.** No event happened before itself. Lamport assumes this
+(1978, p. 559: "We assume that a ↛ a for any event a"); in this model of a finite execution it
+is a consequence, since happened-before only goes forward in the list. -/
+theorem happensBefore_irrefl (tr : List (Event P)) (a : ℕ) : ¬ HappensBefore tr a a :=
+  fun h => Nat.lt_irrefl a h.lt
+
+omit [DecidableEq P] [LinearOrder P] in
+/-- **Happened-before is an irreflexive partial order** on the positions of an execution
+(Lamport 1978, p. 559: "This implies that → is an irreflexive partial ordering on the set of all
+events in the system"). -/
+theorem isStrictOrder_happensBefore (tr : List (Event P)) :
+    IsStrictOrder ℕ (HappensBefore tr) where
+  irrefl := happensBefore_irrefl tr
+  trans _ _ _ := Relation.TransGen.trans
+
+omit [DecidableEq P] [LinearOrder P] in
+/-- **Conditions C1 and C2 imply the clock condition** (Lamport 1978, p. 560). Let `C` assign a
+number to every position of an execution. If `C` increases along each process (C1) and from the
+send of a message to its receipt (C2), then `C` satisfies the clock condition: `a` happened
+before `b` implies `C a < C b`. No clock algorithm is involved: this holds for every such `C`. -/
+theorem clockCondition_of_c1_c2 {tr : List (Event P)} (C : ℕ → ℕ)
+    (c1 : ∀ i j (ei ej : Event P), i < j → tr[i]? = some ei → tr[j]? = some ej →
+      ei.proc = ej.proc → C i < C j)
+    (c2 : ∀ i j (ej : Event P), i < j → tr[j]? = some ej → ej.recvFrom = some i → C i < C j)
+    {a b : ℕ} (h : HappensBefore tr a b) : C a < C b := by
+  have hstep : ∀ {i j}, Step tr i j → C i < C j := by
+    rintro i j ⟨hij, ei, ej, hi, hj, hp | hr⟩
+    · exact c1 i j ei ej hij hi hj hp
+    · exact c2 i j ej hij hj hr
+  induction h with
+  | single hs => exact hstep hs
+  | tail _ hs ih => exact ih.trans (hstep hs)
 
 omit [DecidableEq P] in
 /-- **Every total order extending happened-before comes from a clock system** (Lamport 1978,

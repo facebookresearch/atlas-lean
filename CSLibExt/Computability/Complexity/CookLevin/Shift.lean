@@ -943,46 +943,49 @@ theorem kbw_le {T H t k : ℕ} (ht : t < T) (hk : k < L.KK) :
   have h4 : L.rowW H = L.A + L.KK * (H * L.g) := rfl
   unfold kbv; omega
 
+/-- **A situation variable followed by a next-row cell variable is increasing.** For a layout
+$L$ with label block size $A$, $K$ stacks and $g$ symbol codes, let $t < T$, $a < A$, $k < K$,
+$j < H$ and $x < g$, and let $pos$ send $0$ to the label/state variable $a$ of row $t + 1$ and $1$
+to the cell variable of row $t + 1$, stack $k$, depth $j$ and symbol code $x$. Then
+$pos(0) < pos(1)$ and $pos(1)$ is below the number of variables $(T + 1) W$, where
+$W = A + K H g$ is the row width. -/
+private theorem xCell_mono {T H t a k j x : ℕ} {pos : ℕ → ℕ} (ht : t < T) (ha : a < L.A)
+    (hk : k < L.KK) (hj : j < H) (hx : x < L.g) (h0 : pos 0 = L.xIdx H (t + 1) a)
+    (h1 : pos 1 = L.cIdx H (t + 1) k j x) : Mono pos 2 (L.numVars T H) := by
+  have h2 := cIdx_lt_next_row (L := L) (t := t + 1) hk hj hx
+  have h3 := rowW_le (L := L) (H := H) ht
+  have h4 : (t + 1 + 1) * L.rowW H = (t + 1) * L.rowW H + L.rowW H := Nat.succ_mul _ _
+  have e0 : L.xIdx H (t + 1) a = (t + 1) * L.rowW H + a := rfl
+  have e1 : L.cIdx H (t + 1) k j x = (t + 1) * L.rowW H + L.A + (k * H + j) * L.g + x := rfl
+  refine ⟨fun l hl => ?_, fun l hl => ?_⟩
+  · obtain rfl : l = 0 := by omega
+    rw [h0, show 0 + 1 = 1 from rfl, h1]; omega
+  · obtain rfl : l = 1 := by omega
+    rw [h1]; omega
+
 theorem shPos_mono {T H t : ℕ} {i : Fin N} {k : Fin L.KK} {u x : ℕ} (ht : t < T)
     (hwf : WF L sa pl cn pu N H) (hu : u + max (pl i k) (cn i k) < H) (hx : x < L.g) :
     Mono (shPos L sa pl cn H t i k u x) 3 (L.numVars T H) := by
   have hs := hwf.sa_lt i i.2
   have h1 := cIdx_lt_next_row (L := L) (t := t) k.2 (show u + cn i k < H by omega) hx
-  have h2 := cIdx_lt_next_row (L := L) (t := t + 1) k.2 (show u + pl i k < H by omega) hx
-  have h3 := rowW_le (L := L) (H := H) ht
-  have h4 : (t + 1 + 1) * L.rowW H = (t + 1) * L.rowW H + L.rowW H := Nat.succ_mul _ _
+  have h12 := xCell_mono (pos := fun l => shPos L sa pl cn H t i k u x (l + 1)) ht hs k.2
+    (show u + pl i k < H by omega) hx rfl rfl
   have e0 : shPos L sa pl cn H t i k u x 0 = L.cIdx H t k (u + cn i k) x := rfl
   have e1 : shPos L sa pl cn H t i k u x 1 = (t + 1) * L.rowW H + sa i := rfl
-  have e2 : shPos L sa pl cn H t i k u x 2 = L.cIdx H (t + 1) k (u + pl i k) x := rfl
-  have e2' : L.cIdx H (t + 1) k (u + pl i k) x =
-      (t + 1) * L.rowW H + L.A + (k * H + (u + pl i k)) * L.g + x := rfl
   refine ⟨fun l hl => ?_, fun l hl => ?_⟩
   · obtain rfl | rfl : l = 0 ∨ l = 1 := by omega
     · rw [e0, show 0 + 1 = 1 from rfl, e1]; omega
-    · rw [e1, show 1 + 1 = 2 from rfl, e2]; omega
+    · exact h12.mono 0 (by omega)
   · obtain rfl : l = 2 := by omega
-    rw [e2]; omega
+    exact h12.last 1 rfl
 
 theorem ovPos_mono {T H t : ℕ} {i : Fin N} {k : Fin L.KK} {r : ℕ} (ht : t < T)
     (hwf : WF L sa pl cn pu N H) (hr : r < cn i k - pl i k) :
     Mono (ovPos L sa pl cn H t i k r) 2 (L.numVars T H) := by
-  have hs := hwf.sa_lt i i.2
   have hc := hwf.cn_le i i.2 k k.2
   have hd := hwf.d_le
-  have h2 := cIdx_lt_next_row (L := L) (t := t + 1) k.2
-    (show H - cn i k + pl i k + r < H by omega) hwf.g_pos
-  have h3 := rowW_le (L := L) (H := H) ht
-  have h4 : (t + 1 + 1) * L.rowW H = (t + 1) * L.rowW H + L.rowW H := Nat.succ_mul _ _
-  have h5 : (t + 1) * L.rowW H = t * L.rowW H + L.rowW H := Nat.succ_mul _ _
-  have e0 : ovPos L sa pl cn H t i k r 0 = (t + 1) * L.rowW H + sa i := rfl
-  have e1 : ovPos L sa pl cn H t i k r 1 = L.cIdx H (t + 1) k (H - cn i k + pl i k + r) 0 := rfl
-  have e1' : L.cIdx H (t + 1) k (H - cn i k + pl i k + r) 0 =
-      (t + 1) * L.rowW H + L.A + (k * H + (H - cn i k + pl i k + r)) * L.g + 0 := rfl
-  refine ⟨fun l hl => ?_, fun l hl => ?_⟩
-  · obtain rfl : l = 0 := by omega
-    rw [e0, show 0 + 1 = 1 from rfl, e1]; omega
-  · obtain rfl : l = 1 := by omega
-    rw [e1]; omega
+  exact xCell_mono ht (hwf.sa_lt i i.2) k.2 (show H - cn i k + pl i k + r < H by omega)
+    hwf.g_pos rfl rfl
 
 theorem clits_sh (H t : ℕ) (i : Fin N) (k : Fin L.KK) (u x : ℕ) (hx : x < L.g) :
     clits (shPos L sa pl cn H t i k u x) (.sh ⟨x,
@@ -1005,22 +1008,10 @@ def pfPos (L : Layout) (sa : ℕ → ℕ) (pu : ℕ → ℕ → ℕ → ℕ) (H 
 theorem pfPos_mono {T H t : ℕ} {i : Fin N} {k : Fin L.KK} {j : ℕ} (ht : t < T)
     (hwf : WF L sa pl cn pu N H) (hj : j < pl i k) :
     Mono (pfPos L sa pu H t i k j) 2 (L.numVars T H) := by
-  have hs := hwf.sa_lt i i.2
   have hp := hwf.pl_le i i.2 k k.2
   have hd := hwf.d_le
-  have hx := hwf.pu_lt i i.2 k k.2 j hj
-  have h2 := cIdx_lt_next_row (L := L) (t := t + 1) k.2 (show j < H by omega) hx
-  have h3 := rowW_le (L := L) (H := H) ht
-  have h4 : (t + 1 + 1) * L.rowW H = (t + 1) * L.rowW H + L.rowW H := Nat.succ_mul _ _
-  have e0 : pfPos L sa pu H t i k j 0 = (t + 1) * L.rowW H + sa i := rfl
-  have e1 : pfPos L sa pu H t i k j 1 = L.cIdx H (t + 1) k j (pu i k j) := rfl
-  have e1' : L.cIdx H (t + 1) k j (pu i k j) =
-      (t + 1) * L.rowW H + L.A + (k * H + j) * L.g + pu i k j := rfl
-  refine ⟨fun l hl => ?_, fun l hl => ?_⟩
-  · obtain rfl : l = 0 := by omega
-    rw [e0, show 0 + 1 = 1 from rfl, e1]; omega
-  · obtain rfl : l = 1 := by omega
-    rw [e1]; omega
+  exact xCell_mono ht (hwf.sa_lt i i.2) k.2 (show j < H by omega) (hwf.pu_lt i i.2 k k.2 j hj)
+    rfl rfl
 
 theorem clits_pf (H t : ℕ) (i : Fin N) (k : Fin L.KK) (j : ℕ) (hj : j < L.d) :
     clits (pfPos L sa pu H t i k j) (.pf ⟨j, hj⟩ : CL L.g L.d) = pfLits L sa pu H t i k j := by
@@ -1038,6 +1029,32 @@ structure Body (L : Layout) (T H t : ℕ) (F : CK → ℕ) : Prop extends Rest F
   Wc : F .Wc = L.rowW H
   TW : F .TW = t * L.rowW H
   TW1 : F .TW1 = (t + 1) * L.rowW H
+
+/-- **Running a label chain.** Let $M$ be a counter-view machine whose counter type $C$ has
+decidable equality. Let $\mathrm{entry}(n)$ be labels with $\mathrm{entry}(0) = \mathrm{stop}$,
+$F$ counter values, $B, m \in \mathbb{N}$ and $e_n$ bit lists. Suppose that for every $n < m$,
+output $o$ and flag $v$, $M$ runs in at most $B$ steps from label $\mathrm{entry}(n + 1)$, flag
+$v$, counters $F$ and output $o$ to label $\mathrm{entry}(n)$, some flag, counters $F$ and output
+$e_n$ followed by $o$. Then for every $n \le m$, output $o$ and flag $v$, $M$ runs in at most
+$n B$ steps from $\mathrm{entry}(n)$, flag $v$, counters $F$ and output $o$ to $\mathrm{stop}$,
+some flag, counters $F$ and output $e_0 \cdots e_{n-1}$ followed by $o$. -/
+private theorem chain_run {C Λ : Type} [DecidableEq C] {M : Λ → TM2.Stmt (SΓ C) Λ Bool}
+    (entry : ℕ → Λ) (stop : Λ) (F : C → ℕ) (B m : ℕ) (e : ℕ → List Bool) (h0 : entry 0 = stop)
+    (hstep : ∀ n < m, ∀ (o : List Bool) (v : Bool), ∃ v₁ : Bool,
+      RunLe M B ⟨some (entry (n + 1)), v, st F o⟩ ⟨some (entry n), v₁, st F (e n ++ o)⟩) :
+    ∀ n, n ≤ m → ∀ (o : List Bool) (v : Bool), ∃ v' : Bool,
+      RunLe M (n * B) ⟨some (entry n), v, st F o⟩
+        ⟨some stop, v', st F ((List.range n).flatMap e ++ o)⟩ := by
+  intro n
+  induction n with
+  | zero => intro _ o v; exact ⟨v, by simpa [h0] using RunLe.refl _ _⟩
+  | succ n ih =>
+      intro hn o v
+      obtain ⟨v₁, r⟩ := hstep n (by omega) o v
+      obtain ⟨v', r'⟩ := ih (by omega) (e n ++ o) v₁
+      refine ⟨v', Bud.start (r.bud (r'.bud (Bud.fin ?_ ?_)))⟩
+      · rw [Nat.succ_mul]; omega
+      · rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
 
 /-- **The in-range chain of the cell-shift generator.** Let $L$ be a layout with label block size
 $A$, $K$ stacks, $g$ symbol codes and window depth $d$, let $H, T \in \mathbb{N}$, let
@@ -1066,28 +1083,23 @@ theorem xs_run {T H t : ℕ} {i : Fin N} {k : Fin L.KK} {u : ℕ} (ht : t < T)
       RunLe (prog L sa pl cn pu N) (n * clauseB (L.numVars T H)) ⟨some (GL.xFrom i k n), v, st F o⟩
         ⟨some (.b i k (.dCB true)), v', st F ((List.range n).flatMap (fun x =>
           encodeClause (denseClause (L.numVars T H) (shLits L sa pl cn H t i k u x))) ++ o)⟩ := by
-  intro n
-  induction n with
-  | zero => intro _ o v; exact ⟨v, by simpa [GL.xFrom] using RunLe.refl _ _⟩
-  | succ n ih =>
-      intro hn o v
-      have hng : n < L.g := by omega
-      have hV := cw_le (L := L) (T := T) ht k.2 (show u < H by omega)
-      have r := clause_run (sa := sa) (pl := pl) (cn := cn) (pu := pu) (V := L.numVars T H) i k
-        (c := .sh ⟨n, hng⟩) (shPos L sa pl cn H t i k u n) F hF.toRest
-        (fun l => by
-          simp only [shPos, CL.bs, csv, CL.cs]
-          split_ifs <;> simp only [BS.k, hF.TW1, hCB, hCW, kbv, Layout.xIdx, Layout.cIdx] <;> ring)
-        (fun l => by
-          have := rowW_le (L := L) (H := H) ht
-          simp only [CL.bs]; split_ifs <;> simp only [BS.k, hF.TW1, hCB, hCW] <;> omega)
-        (shPos_mono ht hwf hu hng) hF.Vc hF.P o v
-      rw [show GL.nextC i k (CL.sh ⟨n, hng⟩) = GL.xFrom i k n from rfl, clits_sh] at r
-      rw [GL.xFrom_succ hng]
-      obtain ⟨v', r'⟩ := ih (by omega) _ false
-      refine ⟨v', Bud.start (r.bud (r'.bud (Bud.fin ?_ ?_)))⟩
-      · rw [Nat.succ_mul]; omega
-      · rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
+  refine chain_run (M := prog L sa pl cn pu N) (GL.xFrom i k) (.b i k (.dCB true)) F
+    (clauseB (L.numVars T H)) L.g
+    (fun x => encodeClause (denseClause (L.numVars T H) (shLits L sa pl cn H t i k u x))) rfl ?_
+  intro n hng o v
+  have hV := cw_le (L := L) (T := T) ht k.2 (show u < H by omega)
+  have r := clause_run (sa := sa) (pl := pl) (cn := cn) (pu := pu) (V := L.numVars T H) i k
+    (c := .sh ⟨n, hng⟩) (shPos L sa pl cn H t i k u n) F hF.toRest
+    (fun l => by
+      simp only [shPos, CL.bs, csv, CL.cs]
+      split_ifs <;> simp only [BS.k, hF.TW1, hCB, hCW, kbv, Layout.xIdx, Layout.cIdx] <;> ring)
+    (fun l => by
+      have := rowW_le (L := L) (H := H) ht
+      simp only [CL.bs]; split_ifs <;> simp only [BS.k, hF.TW1, hCB, hCW] <;> omega)
+    (shPos_mono ht hwf hu hng) hF.Vc hF.P o v
+  rw [show GL.nextC i k (CL.sh ⟨n, hng⟩) = GL.xFrom i k n from rfl, clits_sh] at r
+  rw [GL.xFrom_succ hng]
+  exact ⟨false, r⟩
 
 /-- **The pushed-fill chain of the cell-shift generator.** Let $L$ be a layout with label block
 size $A$, $K$ stacks and $g$ symbol codes, let $W = A + K H g$ be the row width and
@@ -1111,31 +1123,27 @@ theorem pf_run {T H t : ℕ} {i : Fin N} {k : Fin L.KK} (ht : t < T)
         ⟨some (GL.pfFrom i k n), v, st F o⟩
         ⟨some (.s i k .fD1), v', st F ((List.range n).flatMap (fun j =>
           encodeClause (denseClause (L.numVars T H) (pfLits L sa pu H t i k j))) ++ o)⟩ := by
-  intro n
-  induction n with
-  | zero => intro _ o v; exact ⟨v, by simpa [GL.pfFrom] using RunLe.refl _ _⟩
-  | succ n ih =>
-      intro hn o v
-      have hnd : n < L.d := by have := hwf.pl_le i i.2 k k.2; omega
-      have r := clause_run (sa := sa) (pl := pl) (cn := cn) (pu := pu) (V := L.numVars T H) i k
-        (c := .pf ⟨n, hnd⟩) (pfPos L sa pu H t i k n) F hF.toRest
-        (fun l => by
-          simp only [pfPos, CL.bs, csv, CL.cs]
-          split_ifs
-          · simp only [BS.k, hF.TW1, Layout.xIdx]
-          · simp only [BS.k, hCW, kbv, Layout.cIdx]; ring)
-        (fun l => by
-          have := rowW_le (L := L) (H := H) ht
-          have := kbw_le (L := L) (H := H) ht k.2
-          simp only [CL.bs]; split_ifs <;> simp only [BS.k, hF.TW1, hCW] <;> omega)
-        (pfPos_mono ht hwf (by omega)) hF.Vc hF.P o v
-      rw [show GL.nextC i k (CL.pf ⟨n, hnd⟩ : CL L.g L.d) = GL.pfFrom i k n from rfl,
-        clits_pf] at r
-      rw [GL.pfFrom_succ hnd]
-      obtain ⟨v', r'⟩ := ih (by omega) _ false
-      refine ⟨v', Bud.start (r.bud (r'.bud (Bud.fin ?_ ?_)))⟩
-      · rw [Nat.succ_mul]; omega
-      · rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
+  refine chain_run (M := prog L sa pl cn pu N) (GL.pfFrom i k) (.s i k .fD1) F
+    (clauseB (L.numVars T H)) (pl i k)
+    (fun j => encodeClause (denseClause (L.numVars T H) (pfLits L sa pu H t i k j))) rfl ?_
+  intro n hn o v
+  have hnd : n < L.d := by have := hwf.pl_le i i.2 k k.2; omega
+  have r := clause_run (sa := sa) (pl := pl) (cn := cn) (pu := pu) (V := L.numVars T H) i k
+    (c := .pf ⟨n, hnd⟩) (pfPos L sa pu H t i k n) F hF.toRest
+    (fun l => by
+      simp only [pfPos, CL.bs, csv, CL.cs]
+      split_ifs
+      · simp only [BS.k, hF.TW1, Layout.xIdx]
+      · simp only [BS.k, hCW, kbv, Layout.cIdx]; ring)
+    (fun l => by
+      have := rowW_le (L := L) (H := H) ht
+      have := kbw_le (L := L) (H := H) ht k.2
+      simp only [CL.bs]; split_ifs <;> simp only [BS.k, hF.TW1, hCW] <;> omega)
+    (pfPos_mono ht hwf hn) hF.Vc hF.P o v
+  rw [show GL.nextC i k (CL.pf ⟨n, hnd⟩ : CL L.g L.d) = GL.pfFrom i k n from rfl,
+    clits_pf] at r
+  rw [GL.pfFrom_succ hnd]
+  exact ⟨false, r⟩
 
 /-- **The decrement chain takes $n$ steps.** Fix a layout with $K$ stacks and window depth $d$,
 the generator's remaining parameters with $N$ situations, a situation $i < N$ and a stack $k < K$.
@@ -1557,18 +1565,12 @@ theorem ks_run {T H t : ℕ} (ht : t < T) (hwf : WF L sa pl cn pu N H) (i : Fin 
         ⟨some (GL.ik i.val n), v, st F o⟩
         ⟨some (GL.iFrom i.val), v', st F ((List.range n).flatMap
           (fun k => encodeCNF (shBlk L sa pl cn pu T H t i k)) ++ o)⟩ := by
-  intro n
-  induction n with
-  | zero => intro _ o v; exact ⟨v, by simpa [GL.ik] using RunLe.refl _ _⟩
-  | succ n ih =>
-      intro hn o v
-      have r := ik_run ht hwf i ⟨n, by omega⟩ F hF o v
-      obtain ⟨v', r'⟩ := ih (by omega) (encodeCNF (shBlk L sa pl cn pu T H t i n) ++ o) false
-      refine ⟨v', ?_⟩
-      rw [GL.ik_succ i.2 (by omega)]
-      refine Bud.start (r.bud (r'.bud (Bud.fin ?_ ?_)))
-      · rw [Nat.succ_mul]; omega
-      · rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
+  refine chain_run (M := prog L sa pl cn pu N) (GL.ik i.val) (GL.iFrom i.val) F
+    (ikB L.g L.KK H L.d (L.numVars T H)) L.KK
+    (fun k => encodeCNF (shBlk L sa pl cn pu T H t i k)) rfl ?_
+  intro n hn o v
+  rw [GL.ik_succ i.2 hn]
+  exact ⟨false, ik_run ht hwf i ⟨n, hn⟩ F hF o v⟩
 
 /-- **Correctness of the shift generator on the situation chain.** Let $t < T$, assume the
 well-formedness conditions for $N$ situations and stack height $H$, and let $F$ be counter
@@ -1593,18 +1595,11 @@ theorem is_run {T H t : ℕ} (ht : t < T) (hwf : WF L sa pl cn pu N H) (F : CK �
     have : (List.range n).flatMap (blkI L sa pl cn pu T H t) = [] := by simp [blkI, hK]
     rw [this, List.nil_append]
     exact RunLe.refl _ _
-  intro n
-  induction n with
-  | zero => intro _ o v; exact ⟨v, by simpa [GL.iFrom] using RunLe.refl _ _⟩
-  | succ n ih =>
-      intro hn o v
-      obtain ⟨v1, r⟩ := ks_run ht hwf ⟨n, by omega⟩ F hF L.KK le_rfl o v
-      obtain ⟨v', r'⟩ := ih (by omega) (blkI L sa pl cn pu T H t n ++ o) v1
-      refine ⟨v', ?_⟩
-      rw [GL.iFrom_succ (by omega) (by omega)]
-      refine Bud.start (r.bud (r'.bud (Bud.fin ?_ ?_)))
-      · rw [Nat.succ_mul]; omega
-      · rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
+  refine chain_run (M := prog L sa pl cn pu N) GL.iFrom .tEnd F
+    (L.KK * ikB L.g L.KK H L.d (L.numVars T H)) N (blkI L sa pl cn pu T H t) rfl ?_
+  intro n hn o v
+  rw [GL.iFrom_succ hn (by omega)]
+  exact ks_run ht hwf ⟨n, hn⟩ F hF L.KK le_rfl o v
 
 /-- **Step budget for one time step of the shift generator.** Let $L$ be a layout with $K$
 stacks, $g$ symbol codes and window depth $d$, let $N, T, H \in \mathbb{N}$, let $V = (T + 1) W$
