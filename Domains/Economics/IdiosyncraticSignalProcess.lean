@@ -39,8 +39,9 @@ being agent `i`'s signal `tᵢ`.
 
 * Y. Sun and N. C. Yannelis, *Perfect competition in asymmetric information economies:
   compatibility of efficiency and incentives*, Journal of Economic Theory 134 (2007), 175–194,
-  Section 2, Section 3.1 (Definitions 2 and 3), Section 3.2 (Definition 4) and the Appendix
-  (Definition 7).
+  read in the published version hosted by the author: Section 2 (pp. 177–179), Section 3.2
+  (Definition 4 and Remark 1, p. 181) and the Appendix (Definition 6, p. 189, Lemma 1,
+  pp. 189–190, and Definition 7, p. 190).
 * Y. Sun, *The exact law of large numbers via Fubini extension and characterization of insurable
   risks*, Journal of Economic Theory 126 (2006), 31–69, Definitions 2.2 and 2.7.
 -/
@@ -60,7 +61,7 @@ state being `s`: `Pᵀ_s(B) = P({s} × B) / P({s} × T)`.
 
 Source: Y. Sun and N. C. Yannelis, *Perfect competition in asymmetric information economies:
 compatibility of efficiency and incentives*, Journal of Economic Theory 134 (2007), 175–194,
-Section 2. -/
+read in the published version hosted by the author, Section 2 (pp. 177–179). -/
 public def stateProfileLaw (P : Measure (S × T)) (s : S) : Measure T :=
   (P[|Prod.fst ⁻¹' {s}]).map Prod.snd
 
@@ -83,7 +84,7 @@ profiles `(T, 𝒯)` read through `sig : T → I → T⁰`, when:
 
 Source: Y. Sun and N. C. Yannelis, *Perfect competition in asymmetric information economies:
 compatibility of efficiency and incentives*, Journal of Economic Theory 134 (2007), 175–194,
-Section 2. -/
+read in the published version hosted by the author, Section 2 (pp. 177–179). -/
 public structure IsSignalSetting [Fintype S] [DiscreteMeasurableSpace S] [Fintype T₀]
     (lam : Measure I) (sig : T → I → T₀) (P : Measure (S × T))
     (mW : MeasurableSpace (I × T)) (Q : S → Measure[mW] (I × T)) : Prop where
@@ -127,7 +128,9 @@ condition 1 with two profiles is the source's.
 
 Source: Y. Sun and N. C. Yannelis, *Perfect competition in asymmetric information economies:
 compatibility of efficiency and incentives*, Journal of Economic Theory 134 (2007), 175–194,
-Section 3.1 (Definitions 2 and 3), Section 3.2 (Definition 4) and the Appendix (Definition 7). -/
+read in the published version hosted by the author, Section 3.2 (Definition 4, p. 181) and the
+Appendix (Definition 7, p. 190, with essential pairwise independence as in Lemma 1,
+pp. 189–190). -/
 public structure IsIdiosyncraticSignalProcess [Fintype S] [DiscreteMeasurableSpace S]
     [Fintype T₀] [Fintype G] [DiscreteMeasurableSpace G]
     (lam : Measure I) (sig : T → I → T₀) (P : Measure (S × T))
@@ -161,7 +164,7 @@ signal process, at every agent.
 
 Source: Y. Sun and N. C. Yannelis, *Perfect competition in asymmetric information economies:
 compatibility of efficiency and incentives*, Journal of Economic Theory 134 (2007), 175–194,
-Section 3.1. -/
+read in the published version hosted by the author, Section 3.2, Remark 1 (p. 181). -/
 public theorem negligibleInfluence_signal [MeasurableSingletonClass I] {lam : Measure I}
     [IsProbabilityMeasure lam] (hlam : IsAtomless lam) (sig : T → I → T₀) (i : I) :
     ∃ A : Set I, MeasurableSet A ∧ lam A = 1 ∧
