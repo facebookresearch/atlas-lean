@@ -26555,6 +26555,7 @@
   "WantedExt/Biology/NeuropercolationPhaseTransitionWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neuropercolation with long-range axons"},
   "Domains/Biology/Dynamics/NondimensionalTuring": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
   "WantedExt/Biology/NonlinearSubunitTemplatingWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
+  "WantedExt/Biology/NonlocalFisherKPPStationaryWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal taxis and its local limit"},
   "WantedExt/Biology/NormalizedForwardSensitivityWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Sensitivity of the reproduction number"},
   "WantedExt/Biology/NucleatedPolymerizationMomentsWanted": {"to": "Biology/biochemistry/molecular-biophysics", "title": "Aggregation kinetics"},
   "WantedExt/Biology/OLAMeasureBoundWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Order-dependent tree dissimilarities"},
