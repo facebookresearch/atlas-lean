@@ -27,10 +27,12 @@ index `j` there. The definition below uses the repository's next-generation-matr
 states the corrected formula from the planned page. The equilibrium fixed-point Jacobian has the
 same spectral radius, by the usual `AB`/`BA` similarity with the positive diagonal removal matrix.
 
-The source treats birth/death and progression rates as positive, and allows vaccination, waning and
-recovery rates to vanish (in particular its SAIR case has `γ = 0`, its no-vaccination case has
-`νᵢ = 0`, and Remark 2 allows `δ_A = 0`). These standing assumptions are explicit below. The
-strict hypothesis `0 < μᵢ` is also needed for the disease-free state to be unique: if
+The source treats birth/death, progression and symptomatic-recovery rates as positive, while
+vaccination, waning and asymptomatic-recovery rates may vanish (in particular its SAIR case has
+`γ = 0`, its no-vaccination case has `νᵢ = 0`, and Remark 2 allows `δ_A = 0`). These standing
+assumptions are explicit below. Positivity of `δ_I` also prevents the endemic-equilibrium claim from
+degenerating: if `δ_A = δ_I = νᵢ = 0`, equilibrium balance forces the recovered fraction to vanish.
+The strict hypothesis `0 < μᵢ` is needed for the disease-free state to be unique: if
 `μᵢ = γ = νᵢ = 0`, every susceptible fraction with `Aᵢ = Iᵢ = 0` is an equilibrium.
 
 Source: S. Ottaviano, M. Sensi and S. Sottile, "Global stability of multi-group SAIRS epidemic
@@ -94,9 +96,9 @@ structure Params (ι : Type*) where
 
 namespace Params
 
-/-- The standing rate and contact hypotheses. Birth/death and progression rates are positive; the
-other rates and all transmission coefficients are nonnegative; both transmission matrices are
-irreducible and have positive diagonal entries.
+/-- The standing rate and contact hypotheses. Birth/death, progression and symptomatic-recovery
+rates are positive; vaccination, waning, asymptomatic recovery and all transmission coefficients
+are nonnegative; both transmission matrices are irreducible and have positive diagonal entries.
 
 Source: Ottaviano–Sensi–Sottile (2023), Section 2 and Assumption 1. -/
 structure Admissible (P : Params ι) : Prop where
@@ -110,8 +112,8 @@ structure Admissible (P : Params ι) : Prop where
   alpha_pos : 0 < P.alpha
   /-- The asymptomatic recovery rate is nonnegative. -/
   deltaA_nonneg : 0 ≤ P.deltaA
-  /-- The symptomatic recovery rate is nonnegative. -/
-  deltaI_nonneg : 0 ≤ P.deltaI
+  /-- The symptomatic recovery rate is positive. -/
+  deltaI_pos : 0 < P.deltaI
   /-- Asymptomatic transmission coefficients are nonnegative. -/
   betaA_nonneg : ∀ i j, 0 ≤ P.betaA i j
   /-- Symptomatic transmission coefficients are nonnegative. -/
