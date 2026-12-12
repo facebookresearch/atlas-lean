@@ -107,15 +107,6 @@ def_wanted native_affine_mapping_gamma_sources
     (A : SAlg k) (f : affineMapping k Q A ⟶ mappingPrestackFunctor k Q X F RF) :
     AffineMappingGammaSources E B BX.family.model A f
 
-/-- Lift the already computed projection/counit mate to its actual native A-linear module map. -/
-def_wanted native_affine_mapping_gamma_module_map
-    {X F : Prestack k} {RF : FibrantReplacement F} (E : EvaluationModel Q X F RF)
-    (B : MappingTangentSources (U := U) (R := R) (L := L) (D := D) (NC := NC) E)
-    (BX : SourcedScalarFamily M U R Q L V X) (compact : IsSourcedOCompact BX.family)
-    (A : SAlg k) (f : affineMapping k Q A ⟶ mappingPrestackFunctor k Q X F RF)
-    (C : AffineMappingGammaSources E B BX.family.model A f) :
-    AffineGammaModuleMap E B BX.family.model A f C
-
 /-- The actual coefficient mate computes RΓ_X_A(f*T_F), with every A-action retained. -/
 theorem_wanted native_affine_mapping_gamma_quasiIso
     {X F : Prestack k} {RF : FibrantReplacement F} (E : EvaluationModel Q X F RF)
