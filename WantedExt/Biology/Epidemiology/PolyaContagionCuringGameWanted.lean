@@ -113,9 +113,11 @@ noncomputable def expectedExposure (R B : V → ℝ) (Δr Δb : ℕ → V → �
 def budgetSet (b : ℝ) : Set (V → ℝ) := {v | (∀ i, 0 ≤ v i) ∧ ∑ i, v i ≤ b}
 
 /-- **The expected network exposure is convex in the curing parameters** (Harrington, Alajaji
-and Gharesifard, Proposition 2). For any time `n`, any initial urns and any history of draws and
-additions, and for infection parameters `y ≥ 0` fixed, the conditional expectation
-`E[S̃_{n+1} | Fₙ]` is a convex function of the curing parameters `x` on `ℝ_{≥0}^V`.
+and Gharesifard, Proposition 2). Let the initial counts `R` and `B` and every addition `Δr` and
+`Δb` be nonnegative, and let each super urn `N'ᵢ` hold at least one ball to begin with. Then,
+for any time `n`, any draw history `z` and any fixed infection parameters `y ≥ 0`, the
+conditional expectation `E[S̃_{n+1} | Fₙ]` is a convex function of the curing parameters `x` on
+`ℝ_{≥0}^V`.
 
 Source: Harrington, Alajaji and Gharesifard, Proposition 2. -/
 theorem_wanted convexOn_expectedExposure (R B : V → ℝ) (Δr Δb : ℕ → V → ℝ) (z : ℕ → V → Bool)
@@ -126,9 +128,11 @@ theorem_wanted convexOn_expectedExposure (R B : V → ℝ) (Δr Δb : ℕ → V 
     ConvexOn ℝ {x : V → ℝ | ∀ i, 0 ≤ x i} fun x => expectedExposure G R B Δr Δb z n x y
 
 /-- **The expected network exposure is concave in the infection parameters** (Harrington,
-Alajaji and Gharesifard, Proposition 2). For any time `n`, any initial urns and any history of
-draws and additions, and for curing parameters `x ≥ 0` fixed, the conditional expectation
-`E[S̃_{n+1} | Fₙ]` is a concave function of the infection parameters `y` on `ℝ_{≥0}^V`.
+Alajaji and Gharesifard, Proposition 2). Let the initial counts `R` and `B` and every addition
+`Δr` and `Δb` be nonnegative, and let each super urn `N'ᵢ` hold at least one ball to begin
+with. Then, for any time `n`, any draw history `z` and any fixed curing parameters `x ≥ 0`, the
+conditional expectation `E[S̃_{n+1} | Fₙ]` is a concave function of the infection parameters `y`
+on `ℝ_{≥0}^V`.
 
 Source: Harrington, Alajaji and Gharesifard, Proposition 2. -/
 theorem_wanted concaveOn_expectedExposure (R B : V → ℝ) (Δr Δb : ℕ → V → ℝ) (z : ℕ → V → Bool)
@@ -139,10 +143,14 @@ theorem_wanted concaveOn_expectedExposure (R B : V → ℝ) (Δr Δb : ℕ → V
     ConcaveOn ℝ {y : V → ℝ | ∀ i, 0 ≤ y i} fun y => expectedExposure G R B Δr Δb z n x y
 
 /-- **Nash equilibrium of the minimax curing game** (Harrington, Alajaji and Gharesifard,
-Theorem 3). Fix a time `n` and budgets `blackBudget, redBudget > 0`. In the two-player zero-sum
-game in which the curer minimizes and the infector maximizes `E[S̃_{n+1} | Fₙ]` over the budget
-sets of curing and infection parameters, a Nash equilibrium, that is a saddle point, exists, and
-some equilibrium spends both budgets in full.
+Theorem 3). Let the network have at least one node, let the initial counts `R` and `B` and
+every addition `Δr` and `Δb` be nonnegative, and let each super urn `N'ᵢ` hold at least one
+ball to begin with. Fix a time `n`, a draw history `z` and budgets
+`blackBudget, redBudget > 0`. In the two-player zero-sum game in which the curer minimizes and
+the infector maximizes `E[S̃_{n+1} | Fₙ]` over the budget sets of curing and of infection
+parameters, a Nash equilibrium, that is a saddle point, exists, and some equilibrium spends
+both budgets in full. The second claim needs the node: over an empty network no allocation
+sums to a positive budget.
 
 The source states that the equilibrium policy spends both budgets, that is for every
 equilibrium; the statement here claims it for some equilibrium, since a degenerate network, one
