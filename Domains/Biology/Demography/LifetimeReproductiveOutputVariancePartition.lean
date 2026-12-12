@@ -18,15 +18,17 @@ import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 # Within- and between-trajectory variance of lifetime reproductive output
 
 For the Markov chain with rewards of `Domains.Biology.Demography.LifetimeReproductiveOutput`, the
-lifetime reproductive output `L` of an individual varies for two reasons: individuals follow
-different trajectories `X` of stages, and along a given trajectory the rewards are random.
+lifetime reproductive output $L$ of an individual varies for two reasons: individuals follow
+different trajectories $X$ of stages, and along a given trajectory the rewards are random.
 `lifetime_reproductive_output_variance_partition` states the law of total variance
-`Var(L) = E[Var(L | X)] + Var(E[L | X])` for this model and identifies both terms: given the
-trajectory, the conditional mean of `L` is the lifetime output of the path whose rewards are
-replaced by the mean rewards of their transitions, so the between-trajectory variance
-`Var(E[L | X])` is the variance under the fixed reward model, `R₂ = R₁ ∘ R₁`, computed by the
-moment formula; and the within-trajectory variance `E[Var(L | X)]` is
-`Nᵀ Z (P ∘ (R₂ - R₁ ∘ R₁))ᵀ 1 ≥ 0`, with its Bernoulli and Poisson forms.
+$\mathrm{Var}(L) = \mathbb E[\mathrm{Var}(L \mid X)] + \mathrm{Var}(\mathbb E[L \mid X])$ for this
+model and identifies both terms: given the trajectory, the conditional mean of $L$ is the lifetime
+output of the path whose rewards are replaced by the mean rewards of their transitions, so the
+between-trajectory variance $\mathrm{Var}(\mathbb E[L \mid X])$ is the variance under the fixed
+reward model $R_2 = R_1 \circ R_1$, computed by the moment formula; and the within-trajectory
+variance $\mathbb E[\mathrm{Var}(L \mid X)]$ is
+$N^\top Z (P \circ (R_2 - R_1 \circ R_1))^\top \mathbf 1 \ge 0$, with its Bernoulli and Poisson
+forms.
 
 ## Implementation notes
 
@@ -173,12 +175,6 @@ private theorem measurableSet_states {N : ℕ} (B : Set (Fin (N + 1) → Fin τ 
   (Set.to_countable B).measurableSet.preimage
     (measurable_pi_iff.2 fun i => (measurable_pi_apply i.val).fst)
 
--- Functions of finitely many states are bounded.
-private theorem exists_bound' {X : Type*} [Finite X] (f : X → ℝ) : ∃ C, ∀ x, ‖f x‖ ≤ C := by
-  cases nonempty_fintype X
-  exact ⟨∑ x, ‖f x‖, fun x => Finset.single_le_sum (fun y _ => norm_nonneg (f y))
-    (Finset.mem_univ x)⟩
-
 -- Over a finite horizon, the collected rewards and the mean rewards of their transitions have the
 -- same integral over every event of the first states.
 private theorem setIntegral_partialSum_meanPath
@@ -255,7 +251,7 @@ private theorem setIntegral_partialSum_meanPath
   have hint1 : ∀ t : Fin n, Integrable
       (fun z : (Fin (n + 1) → Fin τ ⊕ Fin α) × (Fin n → ℝ) => f t z.1 * z.2 t)
       (pathLaw (Matrix.fromBlocks U 0 M 1) q n (Sum.inl j)) := fun t => by
-    obtain ⟨C, hC⟩ := exists_bound' (f t)
+    obtain ⟨C, hC⟩ := Finite.exists_le fun x => ‖f t x‖
     exact (integrable_reward_pathLaw (integrable_id_q hprocess) n _ t).bdd_mul
       ((hmeasf t).comp measurable_fst).aestronglyMeasurable
       (Filter.Eventually.of_forall fun z => hC z.1)
@@ -265,8 +261,8 @@ private theorem setIntegral_partialSum_meanPath
       (fun z : (Fin (n + 1) → Fin τ ⊕ Fin α) × (Fin n → ℝ) =>
         f t z.1 * ∫ r, r ∂q (z.1 t.succ) (z.1 t.castSucc))
       (pathLaw (Matrix.fromBlocks U 0 M 1) q n (Sum.inl j)) := fun t => by
-    obtain ⟨C, hC⟩ := exists_bound'
-      (fun x : Fin (n + 1) → Fin τ ⊕ Fin α => f t x * ∫ r, r ∂q (x t.succ) (x t.castSucc))
+    obtain ⟨C, hC⟩ := Finite.exists_le fun x : Fin (n + 1) → Fin τ ⊕ Fin α =>
+      ‖f t x * ∫ r, r ∂q (x t.succ) (x t.castSucc)‖
     exact Integrable.of_bound ((measurable_of_countable
       (fun x : Fin (n + 1) → Fin τ ⊕ Fin α => f t x * ∫ r, r ∂q (x t.succ) (x t.castSucc))).comp
         measurable_fst).aestronglyMeasurable C (Filter.Eventually.of_forall fun z => hC z.1)
@@ -473,9 +469,8 @@ and between-trajectory components by the law of conditional variance (equation (
 between-trajectory variance as the variance under the fixed reward model (equation (8)) and the
 within-trajectory variance by subtraction, with the variances $\rho_2 - \rho_1 \circ \rho_1$
 (equation (21)); its reward models are equations (5)–(9). The conditional expectation given the
-trajectory, the reading of the between-trajectory variance as the variance of a process with
-rewards fixed at their means, the formula for the within-trajectory variance, its nonnegativity,
-and its Bernoulli and Poisson forms are derived here.
+trajectory, the formula for the within-trajectory variance, its nonnegativity, and its Bernoulli
+and Poisson forms are derived here.
 
 Source: S. F. van Daalen and H. Caswell, "Lifetime reproductive output: individual stochasticity,
 variance, and sensitivity analysis", Theoretical Ecology 10 (2017), 355–374, read in the version on

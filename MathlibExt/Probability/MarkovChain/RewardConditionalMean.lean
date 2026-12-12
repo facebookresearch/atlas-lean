@@ -12,14 +12,17 @@ public import MathlibExt.Probability.MarkovChain.RewardPathLaw
 /-!
 # Conditional mean of a transition reward given the states
 
-For a matrix `P` on a finite set `S` of states (`P s' s` the probability of moving from `s` to
-`s'`) and reward laws `q s' s` on the transitions, the finite-horizon law `pathLaw P q n s` of the
-first `n + 1` states and `n` rewards draws each reward from the law of its transition,
-independently of everything else. So, given the states, the reward `r_t` of the transition from
-`x_t` to `x_{t+1}` has the mean `m(x_{t+1}, x_t) = ∫ r ∂q x_{t+1} x_t`:
-`integral_mul_reward_pathLaw` states that the integral of `f(x₀, …, x_n) r_t` against
-`pathLaw P q n s` equals that of `f(x₀, …, x_n) m(x_{t+1}, x_t)`, for every function `f` of the
-states.
+Let $P$ be a real matrix with nonnegative entries on a finite set $S$ of states, whose entry
+$P_{s's}$ (`P s' s`) is the weight of a move from $s$ to $s'$, and let the reward laws $q_{s's}$
+(`q s' s`) be probability measures on $\mathbb R$. The finite-horizon path measure
+`pathLaw P q n s` of the first $n + 1$ states $x_0, \dots, x_n$ and the $n$ rewards
+$r_0, \dots, r_{n-1}$ takes each reward from the law of its move, as a factor of a product measure.
+So, against every function of the states, a reward can be replaced by the mean
+$m_{x_{t+1} x_t} = \int r \, dq_{x_{t+1} x_t}(r)$ of the law of its move:
+`integral_mul_reward_pathLaw` states that the integral of $f(x_0, \dots, x_n)\, r_t$ against
+`pathLaw P q n s` equals that of $f(x_0, \dots, x_n)\, m_{x_{t+1} x_t}$, for every real function
+$f$ of the states. When $P$ is column-stochastic, `pathLaw P q n s` is a probability measure, and
+$m_{x_{t+1} x_t}$ is then the conditional mean of $r_t$ given the states.
 
 ## Main results
 
@@ -29,7 +32,7 @@ states.
 
 By induction on the horizon with `integral_pathLaw_succ`: the first reward is integrated against
 its own law, and a later reward is the corresponding reward of the rest of the path, which starts,
-almost surely, at the second state. Supporting public lemmas: `ae_pathLaw_state_zero`,
+almost everywhere, at the second state. Supporting public lemmas: `ae_pathLaw_state_zero`,
 `integrable_reward_pathLaw`.
 -/
 
@@ -45,7 +48,7 @@ open MathlibExt.Probability.MarkovChain.RewardPathLaw
 variable {S : Type*} [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S]
   {P : Matrix S S ℝ} {q : S → S → Measure ℝ}
 
--- Under `pathLaw P q n s` the path starts at `s` almost surely.
+-- Under `pathLaw P q n s` the path starts at `s` almost everywhere.
 theorem ae_pathLaw_state_zero (n : ℕ) (s : S) : ∀ᵐ z ∂pathLaw P q n s, z.1 0 = s := by
   have hmeas : MeasurableSet {z : (Fin (n + 1) → S) × (Fin n → ℝ) | z.1 0 ≠ s} :=
     ((measurableSet_singleton s).compl).preimage ((measurable_pi_apply 0).comp measurable_fst)
@@ -63,14 +66,8 @@ theorem ae_pathLaw_state_zero (n : ℕ) (s : S) : ∀ᵐ z ∂pathLaw P q n s, z
       simp [consStep]
     simp [this]
 
--- Functions of the states are bounded.
-private theorem exists_bound {X : Type*} [Finite X] (f : X → ℝ) : ∃ C, ∀ x, ‖f x‖ ≤ C := by
-  cases nonempty_fintype X
-  exact ⟨∑ x, ‖f x‖, fun x => Finset.single_le_sum (fun y _ => norm_nonneg (f y))
-    (Finset.mem_univ x)⟩
-
 omit [MeasurableSingletonClass S] in
--- Every reward is integrable under the finite-horizon law.
+-- Every reward is integrable under the finite-horizon path measure.
 theorem integrable_reward_pathLaw [∀ i j, IsFiniteMeasure (q i j)]
     (hq : ∀ i j, Integrable (fun r : ℝ => r) (q i j)) (n : ℕ) (s : S) (t : Fin n) :
     Integrable (fun z : (Fin (n + 1) → S) × (Fin n → ℝ) => z.2 t) (pathLaw P q n s) := by
@@ -110,16 +107,19 @@ theorem integrable_reward_pathLaw [∀ i j, IsFiniteMeasure (q i j)]
       simpa using ENNReal.mul_lt_top (measure_lt_top _ _) h
 
 /-- **Conditional mean of a transition reward given the states.** Let $S$ be a finite set of
-states, with a σ-algebra containing the singletons, let $P$ be a matrix with nonnegative entries
-indexed by $S$, $P_{s's}$ the probability of moving from $s$ to $s'$, and let the reward laws
-$q_{s's}$ be probability measures on $\mathbb R$ under which the reward is integrable, with means
-$m_{s's} = \int r \, dq_{s's}(r)$. For a horizon $n$ and a starting state $s$, let $\pi$ be the
-finite-horizon law of the first $n + 1$ states $x_0, \dots, x_n$ and the $n$ rewards
-$r_0, \dots, r_{n-1}$ of the chain started at $s$, under which the states move by $P$ and the
-reward $r_t$ is drawn from $q_{x_{t+1} x_t}$, independently. Then for every step $t < n$ and every
-real function $f$ of the states,
+states, with a σ-algebra containing the singletons, let $P$ be a real matrix on $S$ with
+nonnegative entries, whose entry $P_{s's}$ is the weight of a move from $s$ to $s'$, and let
+$q_{s's}$ be probability measures on $\mathbb R$, the laws of the rewards of the moves, under which
+the reward is integrable, with means $m_{s's} = \int r \, dq_{s's}(r)$. For a horizon $n$ and a
+starting state $s$, let $\pi^s_n$ be the finite-horizon path measure of the chain started at $s$,
+on the states $x_0, \dots, x_n$ and the rewards $r_0, \dots, r_{n-1}$: for $n = 0$ the point mass
+at the path that consists of $s$ alone, and for $n + 1$ the sum over $s'$ of $P_{s's}$ times the
+image of the product of $q_{s's}$ (the first reward) and $\pi^{s'}_n$ (the rest of the path) under
+putting $s$ in front of the states and the first reward in front of the rewards. Then for every
+step $t < n$ and every real function $f$ of the states,
 
-$$\int f(x_0, \dots, x_n)\, r_t \, d\pi = \int f(x_0, \dots, x_n)\, m_{x_{t+1} x_t} \, d\pi .$$
+$$\int f(x_0, \dots, x_n)\, r_t \, d\pi^s_n
+= \int f(x_0, \dots, x_n)\, m_{x_{t+1} x_t} \, d\pi^s_n .$$
 
 Source: derived here. -/
 theorem integral_mul_reward_pathLaw [∀ i j, IsProbabilityMeasure (q i j)] (hP : ∀ i j, 0 ≤ P i j)
@@ -135,13 +135,13 @@ theorem integral_mul_reward_pathLaw [∀ i j, IsProbabilityMeasure (q i j)] (hP 
     have hbd : ∀ {k : ℕ} (s'' : S) (g : (Fin (k + 1) → S) → ℝ),
         Integrable (fun w : (Fin (k + 1) → S) × (Fin k → ℝ) => g w.1) (pathLaw P q k s'') :=
       fun s'' g => by
-        obtain ⟨C, hC⟩ := exists_bound g
+        obtain ⟨C, hC⟩ := Finite.exists_le fun x => ‖g x‖
         exact Integrable.of_bound ((hmf g).comp measurable_fst).aestronglyMeasurable C
           (Filter.Eventually.of_forall fun w => hC w.1)
     have hbdr : ∀ {k : ℕ} (s'' : S) (g : (Fin (k + 1) → S) → ℝ) (u : Fin k),
         Integrable (fun w : (Fin (k + 1) → S) × (Fin k → ℝ) => g w.1 * w.2 u)
           (pathLaw P q k s'') := fun s'' g u => by
-      obtain ⟨C, hC⟩ := exists_bound g
+      obtain ⟨C, hC⟩ := Finite.exists_le fun x => ‖g x‖
       exact (integrable_reward_pathLaw hq _ s'' u).bdd_mul
         ((hmf g).comp measurable_fst).aestronglyMeasurable
         (Filter.Eventually.of_forall fun w => hC w.1)
