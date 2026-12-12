@@ -8,7 +8,7 @@ $$
 g(P)=\frac{1}{\operatorname{area}(K(P))}\int_{K(P)}x\,dx,
 $$
 
-the integral taken against Lebesgue measure on $\mathbb R^2$ and the area being that measure of $K(P)$, which is positive because $K(P)$ has nonempty interior and finite because $K(P)$ is bounded. The area centroid of the region is not the [arithmetic mean](../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centroid.md) $n^{-1}\sum_i p_i$ of the vertices, which is the center used in the [vertex-centroid question](vertex-centroid-polygon-regularization.md).
+the integral taken against Lebesgue measure on $\mathbb R^2$ and the area being that measure of $K(P)$, which is positive because $K(P)$ has nonempty interior and finite because $K(P)$ is bounded. The area centroid of the region is in general a different point from the [arithmetic mean](../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centroid.md) $n^{-1}\sum_i p_i$ of the vertices, which is the center the [vertex-centroid question](vertex-centroid-polygon-regularization.md) uses; the two agree for a triangle and, more generally, whenever the polygon has a center of symmetry, both being that center.
 
 ## Depends on
 
@@ -16,7 +16,6 @@ the integral taken against Lebesgue measure on $\mathbb R^2$ and the area being 
 - [Jordan curve theorem for polygons](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/jordan-curve-theorem-for-polygons.md)
 - [Polygon region](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/is-polygon-region.md)
 - [Center of mass](../../../../convex-geometry/convex-bodies/ulam-s-floating-body-problem/center-of-mass.md)
-- [Centroid](../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centroid.md), for the arithmetic mean of the vertices
 
 ## Proof depends on
 
