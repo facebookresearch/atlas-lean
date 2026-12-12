@@ -12,11 +12,9 @@ Let actions be $a \in \mathbb R^p$ and parameters $x = (x_1, \dots, x_n) \in \ma
 
 For $\alpha = 0$ the cost term is read as $\kappa$ times the number of nonzero $m_i$: a fixed cost paid for each parameter attended to.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
