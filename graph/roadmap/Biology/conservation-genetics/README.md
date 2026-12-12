@@ -21,3 +21,4 @@
 
 - [Census size, effective size and what kin-pair and temporal estimators count](conservation-genetics-reading-guide.md)
 - [Estimating squared linkage disequilibrium](estimating-squared-linkage-disequilibrium/README.md)
+- [Effective Size, Bottlenecks and Drift Load](effective-size-bottlenecks-and-drift-load/README.md)

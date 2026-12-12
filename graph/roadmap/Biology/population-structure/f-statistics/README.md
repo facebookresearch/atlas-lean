@@ -13,3 +13,4 @@ The f2, f3 and f4 statistics of population allele frequencies and the tests and 
 - [Rank of the f4 matrix of left and right populations](rank-of-the-f4-matrix-of-left-and-right-populati/README.md)
 - [ABBA–BABA test and f-statistic estimators](abba-baba-test-and-f-statistic-estimators/README.md)
 - [Coalescence times, f-statistics and PCA](coalescence-times-f-statistics-and-pca/README.md)
+- [Differentiation Indices and PCA Geometry](differentiation-indices-and-pca-geometry/README.md)

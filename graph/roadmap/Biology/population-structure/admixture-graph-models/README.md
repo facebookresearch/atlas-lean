@@ -9,3 +9,5 @@ Admixture graphs as models of population history: lineage weights and the drift 
 - [Identifiability of admixture-graph edge lengths](identifiability-of-admixture-graph-edge-lengths/README.md)
 - [Local non-identifiability of the three-population admixture graph](local-non-identifiability-of-the-three-populatio/README.md)
 - [Gaussian surrogate of the drift model](gaussian-surrogate-of-the-drift-model/README.md)
+- [Spatial and Subdivided Coalescent Limits](spatial-and-subdivided-coalescent-limits/README.md)
+- [Lookdown, Pedigree and Tree-Valued Ancestry](lookdown-pedigree-and-tree-valued-ancestry/README.md)

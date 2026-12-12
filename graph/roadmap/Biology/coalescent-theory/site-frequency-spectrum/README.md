@@ -14,3 +14,5 @@ The site frequency spectrum of a sample under infinite-sites mutation on a coale
 - [Site frequency spectrum under exponential growth](site-frequency-spectrum-under-exponential-growth/README.md)
 - [Site frequency spectrum under variable population size](site-frequency-spectrum-under-variable-populatio/README.md)
 - [Poisson mutation on the Kingman genealogy](poisson-mutation-on-the-kingman-genealogy/README.md)
+- [Exchangeable Coalescent Tree Functionals](exchangeable-coalescent-tree-functionals/README.md)
+- [Genealogies with Recombination and Selection](genealogies-with-recombination-and-selection/README.md)
