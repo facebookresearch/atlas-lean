@@ -225,7 +225,7 @@ private theorem zero_left_add {S P α : Type u} {Q : S → P → Prop} {w : S �
     {ls : S → List α} {lp : P → List α} (h : Realizes Q w ls lp) (u : S) (v : P)
     (hn : 0 < w u v) (hz : (ls u).length = 0) (hv : (lp v).length = w u v)
     (hmax : ∀ s p, Q s p → w s p ≤ w u v)
-    (hstrict : SatisfiesStrictP4Rule (fun s p => Q s p ∨ s = u ∧ p = v) w) :
+    (hrule : SatisfiesP4Rule (fun s p => Q s p ∨ s = u ∧ p = v) w) :
     ∃ (β : Type u) (ls' : S → List β) (lp' : P → List β),
       Realizes (fun s p => Q s p ∨ s = u ∧ p = v) w ls' lp' := by
   classical
@@ -273,7 +273,8 @@ private theorem zero_left_add {S P α : Type u} {Q : S → P → Prop} {w : S �
           rintro (he' | ⟨_, he'⟩)
           · exact hu p he'
           · exact hp he'
-        have hh := hstrict u' u p v (Or.inl hep) (Or.inl he)
+        have pos := (h.edge u' p hep).pos
+        have hh := hrule u' u p v (Or.inl hep) (Or.inl he)
           (Or.inr ⟨rfl, rfl⟩) hnot (max_le (by rw [hw]; exact hmax u' p hep) (by rw [hw]))
         omega
       subst p
@@ -326,6 +327,10 @@ private theorem transpose_strict {S P : Type*} {R : S → P → Prop} {w : S →
   simpa only [Nat.add_comm] using h s' s p' p h3 h2 h1 h4
     (by simpa only [max_comm] using hm)
 
+private theorem weak_of_strict {S P : Type*} {R : S → P → Prop} {w : S → P → ℕ}
+    (h : SatisfiesStrictP4Rule R w) : SatisfiesP4Rule R w :=
+  fun a b c d h₁ h₂ h₃ h₄ hm => (h a b c d h₁ h₂ h₃ h₄ hm).le
+
 private theorem add_labels {S P α : Type u} {Q : S → P → Prop} {w : S → P → ℕ}
     {ls : S → List α} {lp : P → List α} (h : Realizes Q w ls lp) (u : S) (v : P)
     (hnot : ¬ Q u v) (hn : 0 < w u v) (hmax : ∀ s p, Q s p → w s p ≤ w u v)
@@ -356,11 +361,11 @@ private theorem add_labels {S P α : Type u} {Q : S → P → Prop} {w : S → P
         hmissing (max_le (hmax u p hep) (hmax s v hes))
       omega
     rcases hz with hz | hz
-    · exact zero_left_add h u v hn hz (by omega) hmax hstrict
+    · exact zero_left_add h u v hn hz (by omega) hmax (weak_of_strict hstrict)
     · obtain ⟨β, a, b, hr⟩ := zero_left_add (transpose_realizes h) v u hn
         (by simpa only [List.length_reverse] using hz)
         (by simp only [List.length_reverse]; omega) (fun p s he => hmax s p he)
-        (by simpa only [and_comm] using transpose_strict hstrict)
+        (by simpa only [and_comm] using weak_of_strict (transpose_strict hstrict))
       exact ⟨β, (fun s => (b s).reverse), (fun p => (a p).reverse),
         by simpa only [and_comm] using transpose_realizes hr⟩
 
@@ -373,26 +378,29 @@ private theorem strict_restrict {S P : Type*} {R Q : S → P → Prop} {w : S �
   exact h s s' p p' (hQ s p h1) (hQ s p' h2) (hQ s' p' h3)
     (fun he => hC s s' p p' hs hp (hQ s p h1) (hQ s p' h2) he (hQ s' p' h3)) hm
 
-private theorem exists_labels_finset {S P : Type u} (E : Finset (S × P))
-    (w : S → P → ℕ) (hpos : ∀ e ∈ E, 0 < w e.1 e.2)
-    (hC : IsC4Free (fun s p => (s, p) ∈ E))
-    (hstrict : SatisfiesStrictP4Rule (fun s p => (s, p) ∈ E) w) :
+-- Insert edges in nondecreasing weight order. The rule used by each construction must
+-- persist after erasing edges; the construction itself only has to handle one new maximum.
+private theorem realize_by_inserting {S P : Type u} (E : Finset (S × P)) (w : S → P → ℕ)
+    (Good : (S → P → Prop) → Prop)
+    (shrink : ∀ {R Q}, Good R → (∀ s p, Q s p → R s p) → Good Q)
+    (grow : ∀ {Q : S → P → Prop} {α : Type u} {ls : S → List α} {lp : P → List α},
+      Realizes Q w ls lp → ∀ u v, ¬ Q u v → 0 < w u v → (∀ s p, Q s p → w s p ≤ w u v) →
+      Good (fun s p => Q s p ∨ s = u ∧ p = v) →
+      ∃ (β : Type u) (a : S → List β) (b : P → List β),
+        Realizes (fun s p => Q s p ∨ s = u ∧ p = v) w a b)
+    (hpos : ∀ e ∈ E, 0 < w e.1 e.2) (good : Good (fun s p => (s, p) ∈ E)) :
     ∃ (α : Type u) (ls : S → List α) (lp : P → List α),
       Realizes (fun s p => (s, p) ∈ E) w ls lp := by
   classical
-  revert hpos hC hstrict
+  revert hpos good
   refine Finset.strongInductionOn E ?_
-  intro E ih hpos hC hstrict
+  intro E ih hpos good
   by_cases hne : E.Nonempty
   · obtain ⟨⟨u, v⟩, he, hm⟩ := Finset.exists_max_image E (fun e => w e.1 e.2) hne
     let Q : S → P → Prop := fun s p => (s, p) ∈ E.erase (u, v)
     have hsub : ∀ s p, Q s p → (s, p) ∈ E := fun s p h => Finset.mem_of_mem_erase h
-    have hCQ : IsC4Free Q := by
-      intro s s' p p' hs hp h1 h2 h3 h4
-      exact hC s s' p p' hs hp (hsub s p h1) (hsub s p' h2)
-        (hsub s' p h3) (hsub s' p' h4)
     obtain ⟨α, ls, lp, hl⟩ := ih (E.erase (u, v)) (Finset.erase_ssubset he)
-      (fun e h => hpos e (Finset.mem_of_mem_erase h)) hCQ (strict_restrict hC hstrict hsub)
+      (fun e h => hpos e (Finset.mem_of_mem_erase h)) (shrink good hsub)
     have hN : (fun s p => Q s p ∨ s = u ∧ p = v) = (fun s p => (s, p) ∈ E) := by
       funext s p
       apply propext
@@ -404,9 +412,8 @@ private theorem exists_labels_finset {S P : Type u} (E : Finset (S × P))
         by_cases heq : (s, p) = (u, v)
         · exact Or.inr (Prod.mk.inj heq)
         · exact Or.inl (Finset.mem_erase.mpr ⟨heq, h⟩)
-    obtain ⟨β, ls', lp', hl'⟩ := add_labels hl u v (by simp) (hpos (u, v) he)
-      (fun s p h => hm (s, p) (hsub s p h)) (by rw [hN]; exact hC)
-      (by rw [hN]; exact hstrict)
+    obtain ⟨β, ls', lp', hl'⟩ := grow hl u v (by simp) (hpos (u, v) he)
+      (fun s p h => hm (s, p) (hsub s p h)) (by rw [hN]; exact good)
     exact ⟨β, ls', lp', by rwa [hN] at hl'⟩
   · have hE : E = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
     subst E
@@ -421,6 +428,20 @@ private theorem exists_labels_finset {S P : Type u} (E : Finset (S × P))
       omega
     · intro s; exact Or.inl rfl
     · intro p; exact Or.inl rfl
+
+private theorem exists_labels_finset {S P : Type u} (E : Finset (S × P))
+    (w : S → P → ℕ) (hpos : ∀ e ∈ E, 0 < w e.1 e.2)
+    (hC : IsC4Free (fun s p => (s, p) ∈ E))
+    (hstrict : SatisfiesStrictP4Rule (fun s p => (s, p) ∈ E) w) :
+    ∃ (α : Type u) (ls : S → List α) (lp : P → List α),
+      Realizes (fun s p => (s, p) ∈ E) w ls lp := by
+  apply realize_by_inserting E w (fun R => IsC4Free R ∧ SatisfiesStrictP4Rule R w) _ _ hpos
+    ⟨hC, hstrict⟩
+  · intro R Q h sub
+    exact ⟨fun s t p q hs hp a b c d => h.1 s t p q hs hp (sub _ _ a) (sub _ _ b)
+      (sub _ _ c) (sub _ _ d), strict_restrict h.1 h.2 sub⟩
+  · intro Q α ls lp h u v hn hp hm good
+    exact add_labels h u v hn hp hm good.1 good.2
 
 private theorem pad_overlaps {α : Type*} (X Y : List α) {k i : ℕ}
     (hX : X.length ≤ k) (hY : Y.length ≤ k) :
@@ -460,28 +481,20 @@ private theorem pad_overlaps {α : Type*} (X Y : List α) {k i : ℕ}
       ((overlaps_right_short (by simpa only [List.length_map] using ho.le_right)).mpr
         ((overlapsBy_map_iff Sum.inl_injective).mpr ho))
 
-private theorem exists_strict_labeling {S P : Type u} [Finite S] [Finite P]
-    (R : S → P → Prop) (w : S → P → ℕ) (k : ℕ) (hdec : IsDecomposition R w k)
-    (hC : IsC4Free R) (hstrict : SatisfiesStrictP4Rule R w) :
-    ∃ (α : Type u) (ls : S → List α) (lp : P → List α), IsBipOverlapLabeling R ls lp k := by
-  classical
-  let := Fintype.ofFinite S
-  let := Fintype.ofFinite P
-  let E := Finset.univ.filter (fun e : S × P => R e.1 e.2)
-  have hE : ∀ s p, (s, p) ∈ E ↔ R s p := by intro s p; simp [E]
-  obtain ⟨α, ls, lp, h⟩ := exists_labels_finset E w
-    (fun e he => (hdec e.1 e.2 ((hE e.1 e.2).mp he)).1)
-    (by simpa only [hE] using hC) (by simpa only [hE] using hstrict)
+private theorem labeling_of_realizes {S P α : Type u} {R : S → P → Prop} {w : S → P → ℕ}
+    {ls : S → List α} {lp : P → List α} {k : ℕ} (hdec : IsDecomposition R w k)
+    (h : Realizes R w ls lp) :
+    ∃ (β : Type u) (a : S → List β) (b : P → List β), IsBipOverlapLabeling R a b k := by
   have hs : ∀ s, (ls s).length ≤ k := by
     intro s
     rcases h.left_max s with hz | ⟨p, he, hw⟩
     · omega
-    · rw [← hw]; exact (hdec s p ((hE s p).mp he)).2
+    · rw [← hw]; exact (hdec s p he).2
   have hp : ∀ p, (lp p).length ≤ k := by
     intro p
     rcases h.right_max p with hz | ⟨s, he, hw⟩
     · omega
-    · rw [← hw]; exact (hdec s p ((hE s p).mp he)).2
+    · rw [← hw]; exact (hdec s p he).2
   let ls' : S → List (α ⊕ ℕ) := fun s => List.replicate (k - (ls s).length) (Sum.inr 0) ++
     (ls s).map Sum.inl
   let lp' : P → List (α ⊕ ℕ) := fun p => (lp p).map Sum.inl ++
@@ -496,9 +509,24 @@ private theorem exists_strict_labeling {S P : Type u} [Finite S] [Finite P]
     constructor
     · intro he
       exact ⟨w s p, (pad_overlaps (ls s) (lp p) (hs s) (hp p)).mpr
-        (h.edge s p ((hE s p).mpr he))⟩
+        (h.edge s p he)⟩
     · rintro ⟨i, ho⟩
-      exact (hE s p).mp (h.sound s p i ((pad_overlaps (ls s) (lp p) (hs s) (hp p)).mp ho)).1
+      exact (h.sound s p i ((pad_overlaps (ls s) (lp p) (hs s) (hp p)).mp ho)).1
+
+private theorem exists_strict_labeling {S P : Type u} [Finite S] [Finite P]
+    (R : S → P → Prop) (w : S → P → ℕ) (k : ℕ) (hdec : IsDecomposition R w k)
+    (hC : IsC4Free R) (hstrict : SatisfiesStrictP4Rule R w) :
+    ∃ (α : Type u) (ls : S → List α) (lp : P → List α), IsBipOverlapLabeling R ls lp k := by
+  classical
+  let := Fintype.ofFinite S
+  let := Fintype.ofFinite P
+  let E := Finset.univ.filter (fun e : S × P => R e.1 e.2)
+  have hE : ∀ s p, (s, p) ∈ E ↔ R s p := by intro s p; simp [E]
+  obtain ⟨α, ls, lp, h⟩ := exists_labels_finset E w
+    (fun e he => (hdec e.1 e.2 ((hE e.1 e.2).mp he)).1)
+    (by simpa only [hE] using hC) (by simpa only [hE] using hstrict)
+  apply labeling_of_realizes hdec
+  simpa only [hE] using h
 
 private theorem strict_number_spec {S P : Type u} [Finite S] [Finite P]
     (R : S → P → Prop) :
