@@ -28707,6 +28707,7 @@
   "WantedExt/ComputerScience/LaunchburyNaturalSemanticsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Abstract machines and equivalence"},
   "WantedExt/ComputerScience/LearningParityWithNoiseWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/LeftoverHashLemmaWanted": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
+  "WantedExt/ComputerScience/LinearCongruentialGeneratorWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Generator Attacks and Transformations"},
   "WantedExt/ComputerScience/LinearControlWanted": {"to": "ComputerScience/computer-systems", "title": "Congestion control"},
   "CSLibExt/Crypto/SymmetricKey/LinearFeedbackShiftRegisterDefs": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Generator Attacks and Transformations", "folder": "pseudorandom-generator-attacks-and-transformations"},
   "WantedExt/ComputerScience/LinearLoopEigenvectorWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
