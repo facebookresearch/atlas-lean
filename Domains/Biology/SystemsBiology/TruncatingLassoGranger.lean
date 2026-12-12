@@ -20,9 +20,10 @@ observation of gene `j` to the terminal observation of gene `i`. The weight of a
 edges across the whole preceding matrix, not just the row being fitted.
 
 `IsAdmissibleLimit` describes limits of ordered sweeps of Algorithm 1. `IsEstimate` additionally
-requires a fixed point of a sweep at the limit, not a global minimizer of (7). Thresholding is
-discontinuous: convergence alone need not give this fixed-point property. `convexOn_blockObjective`
-concerns the frozen subproblem only. The strict score bound in `IsSweep.lag_eq_zero_of_score_lt`
+requires a fixed point of the frozen-multiplier sweep at the limit. This is not stationarity of
+the coupled objective (7): perturbing an earlier lag can lower it by changing a later penalty,
+even at a sweep fixed point. Conversely, convergence alone need not give a sweep fixed point.
+`convexOn_blockObjective` concerns the frozen subproblem only. `IsSweep.lag_eq_zero_of_score_lt`
 forces an entire updated lag to vanish; a finite multiplier alone does not. The data are realized
 observations, with no distributional assumption needed for these deterministic statements.
 
@@ -316,14 +317,14 @@ theorem IsSweep.lag_eq_zero_of_score_lt {D : Panel n p d} {lam β M : ℝ}
       (blockObjective_zero_lt_of_score_lt D i lam β M (w t i) C t htr (hscore i) hv)
   exact congrFun hz j
 
-/-- A family is stationary for the block algorithm on the specified feasible rows when an
-ordered sweep can leave it unchanged: every row is feasible and minimizes its own frozen
-weighted lasso block with weights recomputed at this very family. This fixed-point condition
-alone asserts neither reachability from a particular starting point nor global optimality.
+/-- An ordered sweep can leave `fit` unchanged if every target row is feasible and minimizes
+its own weighted lasso block with the multiplier held fixed at the value computed from `fit`.
+This is a fixed point of the update relation, not a first-order stationarity condition for
+the discontinuous coupled objective (7), where changing a row can change another lag's penalty.
 
-Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, Algorithm 1; block
-stationarity here means a fixed point of its update relation. -/
-def IsStationaryEstimate (D : Panel n p d) (lam β M : ℝ) (w : Fin d → Fin p → Fin p → ℝ)
+Sources: derived from the block updates of Shojaie and Michailidis,
+doi:10.1093/bioinformatics/btq377, Algorithm 1. -/
+def IsSweepFixedPoint (D : Panel n p d) (lam β M : ℝ) (w : Fin d → Fin p → Fin p → ℝ)
     (allowed : Fin d → Fin p → Set (Fin p → ℝ)) (fit : Fin d → Matrix (Fin p) (Fin p) ℝ) : Prop :=
   IsSweep D lam β M w allowed fit fit
 
@@ -348,13 +349,13 @@ also fixed by a sweep evaluated at the limit. Each sweep fits each target's row 
 on the whole coefficient space with
 penalty `lam * Ψ * ∑ j, w j * |v j|`, recalculating `Ψ` from the preceding matrix of all targets.
 Here `lam > 0`, `0 ≤ β < 1` and `M > 1`; all-one coordinate weights give the plain version.
-It is not defined as a joint global minimizer.
+This algorithmic condition does not require first-order stationarity or joint global optimality.
 
 Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §2.3 (7), §2.5 Algorithm 1. -/
 def IsEstimate (D : Panel n p d) (lam β M : ℝ) (w : Fin d → Fin p → Fin p → ℝ)
     (start fit : Fin d → Matrix (Fin p) (Fin p) ℝ) : Prop :=
   IsAdmissibleLimit D lam β M w (fun _ _ => Set.univ) start fit ∧
-    IsStationaryEstimate D lam β M w (fun _ _ => Set.univ) fit
+    IsSweepFixedPoint D lam β M w (fun _ _ => Set.univ) fit
 
 /-- The adaptive truncating estimate uses a pilot minimizing the untruncated, unit-weight
 criterion for every target at a positive pilot tuning. It is a sweep limit from `start` at
@@ -370,7 +371,7 @@ def IsAdaptiveEstimate (D : Panel n p d) (pilotLam lam β M : ℝ)
   let support := fun t i => {v : Fin p → ℝ | ∀ j, pilot t i j = 0 → v j = 0}
   0 < pilotLam ∧ (∀ i, IsMinOn (rowCriterion D i pilotLam (fun _ => 1) (fun _ _ => 1))
     Set.univ (fun t => pilot t i)) ∧
-    IsAdmissibleLimit D lam β M w support start fit ∧ IsStationaryEstimate D lam β M w support fit
+    IsAdmissibleLimit D lam β M w support start fit ∧ IsSweepFixedPoint D lam β M w support fit
 
 /-- At zero false-negative rate, replacing one multiplier greater than one by any other gives
 the very same adaptive estimate relation, for the same panel, pilot tuning, final tuning,
@@ -386,7 +387,7 @@ theorem isAdaptiveEstimate_zero_rate_iff (D : Panel n p d) (pilotLam lam : ℝ) 
       blockObjective D i lam 0 M w A t = blockObjective D i lam 0 M' w A t := by
     funext v
     simp only [blockObjective, lagFactor_zero]
-  simp only [IsAdaptiveEstimate, IsAdmissibleLimit, IsStationaryEstimate, IsSweep, block, hM, hM']
+  simp only [IsAdaptiveEstimate, IsAdmissibleLimit, IsSweepFixedPoint, IsSweep, block, hM, hM']
 
 /-- Every coordinate that vanishes in the initial ordinary lasso pilot vanishes in any adaptive
 truncating estimate, even if its starting iterate had a nonzero entry. The adaptive fit uses

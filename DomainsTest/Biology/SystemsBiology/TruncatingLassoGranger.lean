@@ -91,7 +91,7 @@ example : IsEstimate shortPanel 2 (1 / 2) 7 (fun _ _ _ => 1) (fun _ _ _ => 0)
   filter_upwards [Filter.eventually_ge_atTop 1] with k hk
   simp [run, Nat.ne_of_gt hk]
 
-/-! ## A legal run whose limit is not stationary
+/-! ## A legal run whose limit is not a sweep fixed point
 
 The two predictor columns are `(1, 0)` and `(1, 1)`; the response is `(3, 2)`.
 For unit weights, λ = 1, β = 1/2, M = 10, let `u = (1/2)^k`. Sweep `k` sends
@@ -172,11 +172,11 @@ private lemma limitStep : sweep (state 0 2) (state 0 0) := by
     norm_num [state]
     nlinarith only [sq_nonneg (v 0), le_abs_self (v 0), abs_nonneg (v 0)]
 
--- The very same state is a reachable limit, admits a subsequent sweep to zero, and is not
--- block-stationary: at the limit the second row strictly prefers zero to its current value 2.
+-- The very same state is a reachable limit, yet a sweep cannot leave it unchanged: at the
+-- limit the second row strictly prefers zero to its current value 2.
 example : IsAdmissibleLimit jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
       (state 2 1) (state 0 2) ∧ sweep (state 0 2) (state 0 0) ∧
-    ¬ IsStationaryEstimate jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
+    ¬ IsSweepFixedPoint jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
       (state 0 2) := by
   refine ⟨?_, limitStep, ?_⟩
   · let u (k : ℕ) := (1 / 2 : ℝ) ^ k
@@ -213,5 +213,43 @@ example : truncationOrder 0 (1 / 2) (state 0 2) = 1 ∧ fittedOrder (state 0 2) 
   have hz : state 0 2 0 = 0 := rfl
   norm_num [truncationOrder, fittedOrder, Finset.univ_fin2, Finset.filter_insert,
     Finset.filter_singleton, h0, h1, hz, hn]
+
+private lemma scalarDesign (t : Fin 2) (k j : Fin 1) :
+    panel.design t k j = if t = 0 then 0 else 1 := by fin_cases t <;> rfl
+
+private lemma scalarResponse (i k : Fin 1) : panel.response i k = 200 := rfl
+
+private noncomputable def perturbedObjective (ε : ℝ) : ℝ :=
+  objective panel 0 1 (1 / 2) 100 (fun _ _ => 1) (state ε 150)
+
+-- The predictor for lag one is zero, so changing its coefficient leaves the residual unchanged
+-- but changes the *other* lag's multiplier. The block updates do not see this descent direction.
+example : IsSweepFixedPoint panel 1 (1 / 2) 100 (fun _ _ _ => 1) (fun _ _ => Set.univ)
+      (state 0 150) ∧ perturbedObjective 0 = 17500 ∧
+    ∀ ε : ℝ, 0 < ε → ε < 14850 →
+      perturbedObjective ε = 2650 + ε ∧ perturbedObjective ε < perturbedObjective 0 := by
+  have value (a : ℝ) : perturbedObjective a = if a = 0 then 17500 else 2650 + |a| := by
+    by_cases ha : a = 0 <;>
+      norm_num [perturbedObjective, objective, rowCriterion, scalarDesign, scalarResponse,
+        WeightedLasso.penalty, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Fin.sum_univ_two,
+        lagFactor, SparsePredecessor, edgeCount, state, ha, show panel.extra = 0 from rfl] <;> ring
+  refine ⟨?_, by simpa using value 0, ?_⟩
+  · intro t i
+    obtain rfl : i = 0 := Subsingleton.elim _ _
+    refine ⟨Set.mem_univ _, fun v _ => ?_⟩
+    have e0 : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
+    have e1 : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
+    fin_cases t <;>
+      norm_num [blockObjective, partialResponse, e0, e1, scalarDesign, scalarResponse,
+        Cslib.MachineLearning.LeastSquares.rss_eq_sum, WeightedLasso.penalty, Matrix.mulVec,
+        dotProduct, Fin.sum_univ_one, lagFactor, SparsePredecessor, edgeCount, state,
+        show panel.extra = 0 from rfl]
+    have h := Cslib.MachineLearning.LeastSquares.softThreshold_le (t := 50) (by norm_num) 200 (v 0)
+    norm_num [Cslib.MachineLearning.LeastSquares.softThreshold] at h
+    exact h
+  · intro ε hpos hlt
+    rw [value ε, value 0]
+    simp only [hpos.ne', if_false, abs_of_pos hpos, if_true, true_and]
+    linarith
 
 end TruncatingGrangerTest
