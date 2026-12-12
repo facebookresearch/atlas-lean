@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.FiniteMaxBarrier
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -36,12 +37,12 @@ private def sgnBit (b : Bool) : ℝ := if b then 1 else -1
 private theorem signed_le (b : Bool) (u : ℝ) : sgnBit b * u ≤ |u| := by
   cases b <;> simp [sgnBit, le_abs_self, neg_le_abs]
 
-private theorem sup_signed_eq {ι : Type*} [Fintype ι] (w x : ι → ℝ) (hw : ∀ i, 0 ≤ w i) :
+private theorem sup_signed_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (w x : ι → ℝ) (hw : ∀ i, 0 ≤ w i) :
     Finset.univ.sup' Finset.univ_nonempty (fun s : ι → Bool => ∑ i, w i * (sgnBit (s i) * x i)) =
       ∑ i, w i * |x i| := by
   classical
   apply le_antisymm
-  · exact (Finset.sup'_le_iff _).mpr fun s _ => Finset.sum_le_sum fun i _ =>
+  · exact (Finset.sup'_le_iff _ _).mpr fun s _ => Finset.sum_le_sum fun i _ =>
       mul_le_mul_of_nonneg_left (signed_le _ _) (hw i)
   · let s (i : ι) := decide (0 ≤ x i)
     have hsign (i : ι) : sgnBit (s i) * x i = |x i| := by
@@ -105,9 +106,11 @@ theorem weighted_l1_le_exp_of_column_sum {ι : Type*} [Fintype ι]
         exact mul_le_mul_of_nonneg_right (hcol t ht j) (abs_nonneg _)
       _ = k * V t := by simp only [V, Finset.mul_sum, mul_assoc]
   have hc : ContinuousOn V (Icc a b) := by
-    intro t ht
-    exact continuousWithinAt_finset_sum _ fun i _ =>
-      continuousWithinAt_const.mul (hz t ht i).continuousAt.continuousWithinAt.abs
+    have hv : V = fun t => Finset.univ.sup' Finset.univ_nonempty (fun s => g s t) :=
+      funext fun t => (hsup t).symm
+    rw [hv]
+    exact ContinuousOn.finset_sup'_apply Finset.univ_nonempty fun s _ t ht =>
+      (hd s t ht).continuousAt.continuousWithinAt
   have hder : ∀ t ∈ Ico a b, ∀ r, k * V t < r →
       ∃ᶠ u in 𝓝[>] t, (u - t)⁻¹ * (V u - V t) < r := by
     intro t ht r hr

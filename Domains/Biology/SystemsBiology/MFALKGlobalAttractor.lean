@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.RectangularInvariant
+import MathlibExt.Analysis.ODE.WeightedColumnDecay
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -197,6 +198,97 @@ theorem exists_steadyState (r : Rates n) : ∃ e ∈ Icc (0 : Fin n → ℝ) 1, 
   have hmul := (div_eq_iff (hd he i).ne').mp hfix
   change (1 - e i) * r.inflow e i - e i * r.outflow e i = 0
   linarith only [hmul]
+
+private def transfer (r : Rates n) (x y : Fin n → ℝ) (i j : Fin n) : ℝ :=
+  r.hop j i * (1 - (x i + y i) / 2) + r.hop i j * ((x i + y i) / 2)
+
+private def secant (r : Rates n) (x y : Fin n → ℝ) (i j : Fin n) : ℝ :=
+  r.transfer x y i j - if i = j then r.supply i + r.loss i + ∑ k, r.transfer x y k i else 0
+
+private theorem transfer_nonneg (r : Rates n) {x y : Fin n → ℝ}
+    (hx : x ∈ Icc 0 1) (hy : y ∈ Icc 0 1) (i j : Fin n) : 0 ≤ r.transfer x y i j := by
+  have hxi : x i ≤ 1 := hx.2 i
+  have hyi : y i ≤ 1 := hy.2 i
+  exact add_nonneg (mul_nonneg (r.hop_nonneg _ _) (by linarith))
+    (mul_nonneg (r.hop_nonneg _ _) (by linarith [show 0 ≤ x i from hx.1 i, show 0 ≤ y i from hy.1 i]))
+
+private theorem secant_apply (r : Rates n) (x y : Fin n → ℝ) (i : Fin n) :
+    r.field x i - r.field y i = ∑ j, r.secant x y i j * (x j - y j) := by
+  let H (v : Fin n → ℝ) (j : Fin n) := (1 - v i) * (r.hop j i * v j) -
+    v i * (r.hop i j * (1 - v j))
+  have hf (v : Fin n → ℝ) : r.field v i = (1 - v i) * r.supply i - v i * r.loss i + ∑ j, H v j := by
+    simp only [field, inflow, outflow, H, Finset.sum_sub_distrib, mul_add, Finset.mul_sum]
+    ring
+  have hpair (j) : H x j - H y j =
+      r.transfer x y i j * (x j - y j) - r.transfer x y j i * (x i - y i) := by
+    dsimp [H, transfer]; ring
+  have hsum := Finset.sum_congr (s := Finset.univ) rfl (fun j _ => hpair j)
+  simp only [Finset.sum_sub_distrib, ← Finset.sum_mul] at hsum
+  rw [hf, hf]
+  simp only [secant, sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul,
+    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  linarith only [hsum]
+
+private theorem secant_column (r : Rates n) (x y w : Fin n → ℝ) (j : Fin n) :
+    (∑ i, w i * r.secant x y i j) =
+      (∑ i, (w i - w j) * r.transfer x y i j) - w j * (r.supply j + r.loss j) := by
+  simp only [secant, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, if_true, sub_mul, Finset.sum_sub_distrib,
+    mul_add, Finset.mul_sum]
+  ring
+
+private theorem cube_at (r : Rates n) {x : ℝ → Fin n → ℝ}
+    (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t) (ha : x 0 ∈ Icc 0 1)
+    {t : ℝ} (ht : 0 ≤ t) : x t ∈ Icc 0 1 :=
+  r.mapsTo_cube (s := 0) (t := t) (fun u hu => (hx u hu.1).hasDerivWithinAt) ha ⟨ht, le_rfl⟩
+
+private theorem weighted_estimate (r : Rates n) {w : Fin n → ℝ} (hw : ∀ i, 0 < w i)
+    {s t k : ℝ} (hst : s ≤ t) {x y : ℝ → Fin n → ℝ}
+    (hx : ∀ u ∈ Icc s t, HasDerivAt x (r.field (x u)) u)
+    (hy : ∀ u ∈ Icc s t, HasDerivAt y (r.field (y u)) u)
+    (hxC : ∀ u ∈ Icc s t, x u ∈ Icc 0 1) (hyC : ∀ u ∈ Icc s t, y u ∈ Icc 0 1)
+    (hcol : ∀ u ∈ Icc s t, ∀ j, (∑ i, (w i - w j) * r.transfer (x u) (y u) i j) -
+      w j * (r.supply j + r.loss j) ≤ k * w j) :
+    (∑ i, w i * |x t i - y t i|) ≤ Real.exp (k * (t - s)) * ∑ i, w i * |x s i - y s i| := by
+  apply MathlibExt.Analysis.ODE.weighted_l1_le_exp_of_column_sum hst hw
+    (A := fun u => r.secant (x u) (y u)) (z := fun u i => x u i - y u i)
+  · intro u hu i
+    rw [← r.secant_apply]
+    exact (hasDerivAt_pi.mp (hx u hu) i).sub (hasDerivAt_pi.mp (hy u hu) i)
+  · intro u hu i j hij
+    simpa only [secant, if_neg hij, sub_zero] using r.transfer_nonneg (hxC u hu) (hyC u hu) i j
+  · intro u hu j
+    rw [r.secant_column]
+    exact hcol u hu j
+
+/-- **ℓ¹ contraction rate.** For a nonempty chain of `m+1` sites with nonnegative rates, `η` is
+the largest of the negatives of the total environmental exchange rates at individual sites,
+including the reservoir terms at the endpoints. Both ends contribute for a one-site chain.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2. -/
+def eta {m : ℕ} (r : Rates (m + 1)) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty (fun j => -(r.supply j + r.loss j))
+
+/-- **ℓ¹ estimate.** For any nonempty chain with nonnegative rates, two solutions of its
+MFALK equations on nonnegative times starting in the unit cube have ℓ¹ distance at time `t ≥ 0`
+at most `exp(ηt)` times their initial ℓ¹ distance, where `η ≤ 0` is the maximum over the sites of
+minus the total environmental exchange rate. No persistence or connectedness is required.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2. -/
+theorem l1_contraction {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) → ℝ}
+    (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t)
+    (hy : ∀ t ∈ Ici 0, HasDerivAt y (r.field (y t)) t)
+    (ha : x 0 ∈ Icc 0 1) (hb : y 0 ∈ Icc 0 1) {t : ℝ} (ht : 0 ≤ t) :
+    r.eta ≤ 0 ∧ (∑ i, |x t i - y t i|) ≤ Real.exp (r.eta * t) * ∑ i, |x 0 i - y 0 i| := by
+  constructor
+  · exact (Finset.sup'_le_iff _ _).mpr fun i _ => neg_nonpos.mpr (add_nonneg (r.supply_nonneg i)
+      (r.loss_nonneg i))
+  · have h := r.weighted_estimate (w := fun _ => 1) (fun _ => zero_lt_one) (k := r.eta) ht
+      (fun u hu => hx u hu.1) (fun u hu => hy u hu.1)
+      (fun _ hu => r.cube_at hx ha hu.1) (fun _ hu => r.cube_at hy hb hu.1) (by
+        intro u hu j
+        simpa using Finset.le_sup' (fun i => -(r.supply i + r.loss i)) (Finset.mem_univ j))
+    simpa using h
 
 end Rates
 end MFALK
