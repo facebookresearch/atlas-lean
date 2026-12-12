@@ -154,8 +154,8 @@ theorem expected_deviance (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : 
     integral_fun_fst f, integral_fun_snd g]
   simp only [f, g, probReal_univ, one_smul, integral_quadraticLoss_multivariateGaussian _
     hS.posSemidef, integral_quadraticLoss_multivariateGaussian _ hT.posSemidef,
-    nonsing_inv_mul _ (Matrix.isUnit_iff_isUnit_det.mp hS.isUnit),
-    nonsing_inv_mul _ (Matrix.isUnit_iff_isUnit_det.mp hT.isUnit), Matrix.trace_one,
+    nonsing_inv_mul _ (S.isUnit_iff_isUnit_det.mp hS.isUnit),
+    nonsing_inv_mul _ (T.isUnit_iff_isUnit_det.mp hT.isUnit), Matrix.trace_one,
     Fintype.card_fin, deviance]
   ring
 
