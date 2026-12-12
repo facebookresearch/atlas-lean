@@ -79751,6 +79751,7 @@
 "EarthScience.hasDerivAt_total_stock": "a14ea0d2355cf045",
 "EarthScience.hasDerivAt_total_stock_eq_zero": "09580eaf2449bfb5",
 "EarthScience.hasGradientAt_pointMass_potential": "ce5f7169889f8e86",
+"EarthScience.hasselmann_stochasticClimateModel": "ffa50cdbfbafc3b0",
 "EarthScience.heat_mode_boundary_initial": "c54883514da1a46c",
 "EarthScience.heat_mode_hasDerivAt_t": "7a3e9d6cc7359191",
 "EarthScience.heat_mode_satisfies_heat_eq": "882730b05b1c3e7e",
