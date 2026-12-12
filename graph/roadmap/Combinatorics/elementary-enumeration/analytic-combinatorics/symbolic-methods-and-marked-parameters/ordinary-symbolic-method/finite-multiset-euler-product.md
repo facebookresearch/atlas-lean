@@ -19,4 +19,4 @@ where $(1-t^m)^{-1}=\sum_{k\ge0}t^{mk}$ is the inverse of $1-t^m$ in $\mathbb Z[
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, proof, "Multiset construction", Eq. (25), first line, p. 29 (the relation translates into generating functions by the product and sequence rules)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' full text, typeset 3 October 2008), [Theorem I.1, proof, "Multiset construction", Eq. (25), first line, p. 29 (the relation translates into generating functions by the product and sequence rules)](https://ac.cs.princeton.edu/home/AC.pdf).

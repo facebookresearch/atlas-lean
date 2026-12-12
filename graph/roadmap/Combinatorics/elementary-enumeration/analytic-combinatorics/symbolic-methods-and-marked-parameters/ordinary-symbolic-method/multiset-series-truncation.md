@@ -11,6 +11,10 @@ Let $(X,w)$ be a combinatorial class with no object of size zero, with counts $c
 - [Counting sequence of a combinatorial class](counting-sequence.md)
 - [Multiset construction for unlabelled classes](multiset-construction.md)
 
+## Proof depends on
+
+- [Coefficient of the exponential in a given degree](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/coeff-exp-of-constant-coeff-zero-degree.md)
+
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009: [Theorem I.1, proof, "Powerset construction", p. 29 (each $A_n$ depends only on those $B_j$ with $j\le n$; the truncations $B^{(\le m)}$ and the remainder $O(z^{m+1})$), used for the multiset case by "The case of an infinite class $B$ follows by a limit argument analogous to the one used for powersets", p. 30](https://ac.cs.princeton.edu/home/AC.pdf); [Appendix A.5, p. 730 (formal convergence of sums and products)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' full text, typeset 3 October 2008): [Theorem I.1, proof, "Powerset construction", p. 29 (each $A_n$ depends only on those $B_j$ with $j\le n$; the truncations $B^{(\le m)}$ and the remainder $O(z^{m+1})$), used for the multiset case by "The case of an infinite class $B$ follows by a limit argument analogous to the one used for powersets", p. 30](https://ac.cs.princeton.edu/home/AC.pdf); [Appendix A.5, p. 730 (formal convergence of sums and products)](https://ac.cs.princeton.edu/home/AC.pdf).
