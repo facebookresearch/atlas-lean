@@ -8,28 +8,44 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Homotopy.Lifting
+import MathlibExt.Analysis.SpecialFunctions.Elliptic.ArgumentPrincipleSteps
 
 /-!
-# The rotation index of a simple closed regular plane curve
+# The rotation index of a simple closed plane curve
 
-A `C¹` curve `z : ℝ → ℂ` that is `L`-periodic, injective on `[0, L)` and regular (`z' ≠ 0`) has
-rotation index `±1`: for every continuous angle `α` of its velocity,
-`z'(t) = ‖z'(t)‖ exp (i α(t))`, the change `α (t + L) - α t` is `2π` for every `t` or `-2π` for
-every `t` (`MathlibExt.Geometry.FaryMilnor.Birth.angle_add_period_sub`).
+Let `z : ℝ → ℂ` be a regular `C¹` curve that is `L`-periodic and injective on `[0, L)`, and let `α`
+be a continuous angle of its velocity, `z'(t) = ‖z'(t)‖ exp (i α(t))`
+(`MathlibExt.Geometry.RotationIndex.IsSimpleClosedCurve`). Then the rotation index is `±1`:
+`α (t + L) - α t` is `2π` for every `t` or `-2π` for every `t`
+(`MathlibExt.Geometry.RotationIndex.angle_add_period_sub`).
 
-The proof is Hopf's secant argument and the winding-number comparison of
-`MathlibExt.Geometry.HopfUmlaufsatz`, adapted from there (where the lemmas are private) to curves
-of arbitrary nonzero speed; the orientation is not fixed, so no area argument is needed.
-A continuous angle of the velocity exists
-(`MathlibExt.Geometry.FaryMilnor.Birth.exists_continuous_angle_deriv`).
+## Proof
+
+Hopf's argument, as in `MathlibExt.Geometry.HopfUmlaufsatz`, which uses the two winding
+statements below and fixes the sign by the signed area.
+
+* **Hopf's secant map.** For a base point `b`, the direction of `z t - z s` on the triangle
+  `b ≤ s ≤ t ≤ b + L`, extended by `z' s` on the diagonal and by `-z' b` at the corner
+  `(b, b + L)`, is continuous and lifts to an angle. Along the diagonal the lift is `α`, and the
+  two other edges carry antipodal directions, so seen from any point of the curve, the rest of
+  the curve turns by half the turning `α (b + L) - α b` of the tangent.
+* **Winding numbers off the curve.** For `p` off the curve and a point `z t₁` of the curve
+  closest to `p`, the directions of `z t - p` and `z t - z t₁` are never opposite, so the angle
+  of `z t - p` turns by `(α L - α 0) / 2 ± π` over a period
+  (`MathlibExt.Geometry.RotationIndex.IsSimpleClosedCurve.sweep_eq`). Far from the curve it does
+  not turn at all (`MathlibExt.Geometry.RotationIndex.IsSimpleClosedCurve.sweep_eq_zero_of_far`),
+  so `α L - α 0 = ∓2π`.
 
 ## References
 
@@ -40,14 +56,12 @@ A continuous angle of the velocity exists
 
 noncomputable section
 
-namespace MathlibExt.Geometry.FaryMilnor.Birth
+namespace MathlibExt.Geometry.RotationIndex
 
 open Complex Set Filter Topology MeasureTheory Metric
 open scoped Real ComplexConjugate
 
 section Proof
-
-variable {z : ℝ → ℂ} {L : ℝ} {α : ℝ → ℝ}
 
 variable {z : ℝ → ℂ} {L : ℝ} {α : ℝ → ℝ}
 
@@ -194,11 +208,6 @@ private theorem continuousAt_toCircle {w : ℂ} (hw : w ≠ 0) : ContinuousAt to
 
 /-! ### Hopf's secant lift -/
 
-private theorem periodic_deriv (hper : Function.Periodic z L) : Function.Periodic (deriv z) L := by
-  intro t
-  have : (fun s => z (s + L)) = z := funext hper
-  rw [← deriv_comp_add_const, this]
-
 private theorem ne_of_lt_period (hL : 0 < L) (hper : Function.Periodic z L)
     (hinj : InjOn z (Ico 0 L))
     {s t : ℝ} (h1 : 0 < t - s) (h2 : t - s < L) : z t ≠ z s := by
@@ -301,25 +310,42 @@ private theorem secantVec_eq_smul (hz : Differentiable ℝ z) (hz' : Continuous 
   rw [f1, f2, ← hθ, ← neg_sub (z t) (z s)]
   simp only [smul_neg, neg_neg, smul_smul, add_smul]
 
-/-- Hypotheses on the curve used throughout. -/
-private structure CurveHyp (z : ℝ → ℂ) (L : ℝ) (α : ℝ → ℝ) : Prop where
+/-- A **simple closed regular curve with a continuous angle** in the plane `ℂ`, with period
+`L > 0`: the curve `z : ℝ → ℂ` is differentiable with continuous derivative, `L`-periodic and
+injective on `[0, L)`, its derivative never vanishes, and `α : ℝ → ℝ` is a continuous angle of
+its velocity, `z'(t) = ‖z'(t)‖ exp (i α(t))` for every `t`. -/
+structure IsSimpleClosedCurve (z : ℝ → ℂ) (L : ℝ) (α : ℝ → ℝ) : Prop where
+  /-- The period is positive. -/
   pos : 0 < L
+  /-- The curve is differentiable. -/
   diff : Differentiable ℝ z
+  /-- The derivative of the curve is continuous. -/
   cont_deriv : Continuous (deriv z)
+  /-- The curve is `L`-periodic. -/
   periodic : Function.Periodic z L
+  /-- The curve is injective on `[0, L)`. -/
   inj : InjOn z (Ico 0 L)
+  /-- The angle is continuous. -/
   cont : Continuous α
+  /-- The derivative never vanishes. -/
   deriv_ne : ∀ t, deriv z t ≠ 0
-  toCircle_deriv_eq : ∀ t, toCircle (deriv z t) = Circle.exp (α t)
+  /-- The angle is an angle of the velocity. -/
+  deriv_eq : ∀ t, deriv z t = ((‖deriv z t‖ : ℝ) : ℂ) * exp (α t * I)
 
-private theorem CurveHyp.deriv_ne_zero (h : CurveHyp z L α) (t : ℝ) : deriv z t ≠ 0 :=
+private theorem IsSimpleClosedCurve.deriv_ne_zero (h : IsSimpleClosedCurve z L α) (t : ℝ) :
+    deriv z t ≠ 0 :=
   h.deriv_ne t
 
-private theorem CurveHyp.toCircle_deriv (h : CurveHyp z L α) (t : ℝ) :
-    toCircle (deriv z t) = Circle.exp (α t) :=
-  h.toCircle_deriv_eq t
+private theorem IsSimpleClosedCurve.toCircle_deriv (h : IsSimpleClosedCurve z L α) (t : ℝ) :
+    toCircle (deriv z t) = Circle.exp (α t) := by
+  ext
+  have hn : ((‖deriv z t‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 (h.deriv_ne t)
+  rw [coe_toCircle (h.deriv_ne t), Circle.coe_exp]
+  nth_rewrite 1 [h.deriv_eq t]
+  field_simp
 
-private theorem CurveHyp.secantVec_ne_zero (h : CurveHyp z L α) (b : ℝ) {a c : ℝ}
+private theorem IsSimpleClosedCurve.secantVec_ne_zero (h : IsSimpleClosedCurve z L α) (b : ℝ)
+    {a c : ℝ}
     (ha : a ∈ Icc (0 : ℝ) 1) (hc : c ∈ Icc (0 : ℝ) 1) : secantVec z L b a c ≠ 0 := by
   have hθ0 : 0 ≤ a * (1 - c) := mul_nonneg ha.1 (by linarith [hc.2])
   have hθ1 : a * (1 - c) ≤ 1 := by nlinarith [ha.1, ha.2, hc.1, hc.2]
@@ -342,7 +368,7 @@ private theorem CurveHyp.secantVec_ne_zero (h : CurveHyp z L α) (b : ℝ) {a c 
 /-- **Hopf's secant lift.** Along the edge `s = b` of the triangle `b ≤ s ≤ t ≤ b + L`, the
 secant direction from `z b` (from `z' b` to `-z' b`) has a continuous lift whose total change
 is half the total change `α (b + L) - α b` of the tangent angle. -/
-private theorem CurveHyp.exists_secant_lift (h : CurveHyp z L α) (b : ℝ) :
+private theorem IsSimpleClosedCurve.exists_secant_lift (h : IsSimpleClosedCurve z L α) (b : ℝ) :
     ∃ φ : ℝ → ℝ, Continuous φ ∧
       (∀ a ∈ Icc (0 : ℝ) 1, Circle.exp (φ a) = toCircle (secantVec z L b a 0)) ∧
       φ 1 - φ 0 = (α (b + L) - α b) / 2 := by
@@ -384,7 +410,7 @@ private theorem CurveHyp.exists_secant_lift (h : CurveHyp z L α) (b : ℝ) :
     simp only [Set.Icc.coe_one, Set.Icc.coe_zero]
     rcases hc0.eq_or_lt with rfl | hc0'
     · rw [secantVec_one_zero, secantVec_of_eq_zero (by simp), toCircle_neg (h.deriv_ne_zero _),
-        periodic_deriv h.periodic b]
+        h.periodic.deriv b]
       simp
     rcases hc1.eq_or_lt with rfl | hc1'
     · rw [secantVec_of_eq_zero (by simp), secantVec_one_zero, toCircle_neg (h.deriv_ne_zero _),
@@ -505,7 +531,7 @@ private theorem circleExp_angleFn {p : ℂ} (hz : Differentiable ℝ z) (hz' : C
     ← Circle.exp_add]
   rfl
 
-private theorem CurveHyp.exists_closest (h : CurveHyp z L α) (p : ℂ) :
+private theorem IsSimpleClosedCurve.exists_closest (h : IsSimpleClosedCurve z L α) (p : ℂ) :
     ∃ t₁, ∀ t, ‖z t₁ - p‖ ≤ ‖z t - p‖ := by
   obtain ⟨t₁, -, ht₁⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := L)).exists_isMinOn
     (nonempty_Icc.2 h.pos.le) (f := fun t => ‖z t - p‖)
@@ -517,7 +543,8 @@ private theorem CurveHyp.exists_closest (h : CurveHyp z L α) (p : ℂ) :
   rw [hzs]
   exact this
 
-private theorem CurveHyp.re_eq_zero_of_closest (h : CurveHyp z L α) {p : ℂ} {t₁ : ℝ}
+private theorem IsSimpleClosedCurve.re_eq_zero_of_closest (h : IsSimpleClosedCurve z L α) {p : ℂ}
+    {t₁ : ℝ}
     (ht₁ : ∀ t, ‖z t₁ - p‖ ≤ ‖z t - p‖) : (deriv z t₁ * conj (z t₁ - p)).re = 0 := by
   have hd : HasDerivAt (fun t => ‖z t - p‖ ^ 2) (2 * inner ℝ (z t₁ - p) (deriv z t₁)) t₁ :=
     (((h.diff t₁).hasDerivAt).sub_const p).norm_sq
@@ -527,10 +554,10 @@ private theorem CurveHyp.re_eq_zero_of_closest (h : CurveHyp z L α) {p : ℂ} {
   rw [Complex.inner] at this
   linarith
 
-private theorem CurveHyp.alpha_add_period (h : CurveHyp z L α) (t : ℝ) :
+private theorem IsSimpleClosedCurve.alpha_add_period (h : IsSimpleClosedCurve z L α) (t : ℝ) :
     α (t + L) - α t = α L - α 0 := by
   have e : ∀ s, Circle.exp (α (s + L)) = Circle.exp (α s) := fun s => by
-    rw [← h.toCircle_deriv, ← h.toCircle_deriv, periodic_deriv h.periodic s]
+    rw [← h.toCircle_deriv, ← h.toCircle_deriv, h.periodic.deriv s]
   have := Circle.isCoveringMap_exp.eq_of_comp_eq (A := ℝ) (g₁ := fun t => α (t + L) - α t)
     (g₂ := fun _ => α L - α 0) ((h.cont.comp (continuous_id.add continuous_const)).sub h.cont)
     continuous_const ?_ 0 (by simp)
@@ -539,14 +566,15 @@ private theorem CurveHyp.alpha_add_period (h : CurveHyp z L α) (t : ℝ) :
     simp only [Function.comp_apply, Circle.exp_sub]
     rw [e t, show L = 0 + L by ring, e 0, div_self', div_self']
 
-private theorem CurveHyp.periodic_integrand (h : CurveHyp z L α) (p : ℂ) :
+private theorem IsSimpleClosedCurve.periodic_integrand (h : IsSimpleClosedCurve z L α) (p : ℂ) :
     Function.Periodic (fun t => deriv z t / (z t - p)) L := fun t => by
-  simp only [periodic_deriv h.periodic t, h.periodic t]
+  simp only [h.periodic.deriv t, h.periodic t]
 
-/-- **The winding sweep off the curve.** For a point `p` off the curve, the total change of the
-angle of `z t - p` over a period is `(α L - α 0) / 2 ± π`: compare with the secant directions
-from the point of the curve closest to `p`. -/
-private theorem CurveHyp.sweep_eq (h : CurveHyp z L α) {p : ℂ} (hp : ∀ t, z t ≠ p) :
+/-- **The winding sweep off the curve.** Let `z` be a simple closed regular curve of period `L`
+with a continuous angle `α` of its velocity, and let `p` be a point that the curve never meets.
+Then the imaginary part of `∫₀^L z'(t) / (z(t) - p) dt`, the total change of the angle of
+`z t - p` over a period, is `(α L - α 0) / 2 + σ` with `σ = π` or `σ = -π`. -/
+theorem IsSimpleClosedCurve.sweep_eq (h : IsSimpleClosedCurve z L α) {p : ℂ} (hp : ∀ t, z t ≠ p) :
     ∃ σ : ℝ, (σ = π ∨ σ = -π) ∧
       (∫ t in (0 : ℝ)..L, deriv z t / (z t - p)).im = (α L - α 0) / 2 + σ := by
   obtain ⟨t₁, ht₁⟩ := h.exists_closest p
@@ -568,7 +596,7 @@ private theorem CurveHyp.sweep_eq (h : CurveHyp z L α) {p : ℂ} (hp : ∀ t, z
   have hv0 : toCircle (secantVec z L t₁ 0 0) = toCircle (deriv z t₁) := by
     rw [secantVec_of_eq_zero (by simp)]; simp
   have hv1 : toCircle (secantVec z L t₁ 1 0) = -toCircle (deriv z t₁) := by
-    rw [secantVec_one_zero, periodic_deriv h.periodic t₁, toCircle_neg (h.deriv_ne_zero _)]
+    rw [secantVec_one_zero, h.periodic.deriv t₁, toCircle_neg (h.deriv_ne_zero _)]
   have hu1 : z (t₁ + L * 1) = q := by rw [mul_one, h.periodic t₁]
   have hu0 : z (t₁ + L * 0) = q := by rw [mul_zero, add_zero]
   have horth' : ((toCircle (deriv z t₁) : ℂ) * conj (q - p)).re = 0 := by
@@ -654,9 +682,11 @@ private theorem CurveHyp.sweep_eq (h : CurveHyp z L α) {p : ℂ} (hp : ∀ t, z
   simp only [d] at hφv_diff ⊢
   linarith
 
-/-- Far from the curve, the angle of `z t - p` stays in a half-plane, so its total change over a
-period vanishes. -/
-private theorem CurveHyp.sweep_eq_zero_of_far (h : CurveHyp z L α) {p : ℂ} (hp : ∀ t, ‖z t‖ < ‖p‖) :
+/-- **No winding far from the curve.** Let `z` be a simple closed regular curve of period `L`
+with a continuous angle `α` of its velocity, and let `p` satisfy `‖z t‖ < ‖p‖` for every `t`.
+Then the imaginary part of `∫₀^L z'(t) / (z(t) - p) dt` is `0`. -/
+theorem IsSimpleClosedCurve.sweep_eq_zero_of_far (h : IsSimpleClosedCurve z L α) {p : ℂ}
+    (hp : ∀ t, ‖z t‖ < ‖p‖) :
     (∫ t in (0 : ℝ)..L, deriv z t / (z t - p)).im = 0 := by
   have hp' : ∀ t, z t ≠ p := fun t he => by
     have := hp t; rw [he] at this; exact lt_irrefl _ this
@@ -709,53 +739,17 @@ private theorem CurveHyp.sweep_eq_zero_of_far (h : CurveHyp z L α) {p : ℂ} (h
 
 end Proof
 
-/-- A curve `z : ℝ → ℂ` with continuous, nowhere vanishing derivative has a continuous angle of
-its velocity: a continuous `α : ℝ → ℝ` with `z'(t) = ‖z'(t)‖ exp (i α(t))` for every `t`. -/
-theorem exists_continuous_angle_deriv {z : ℝ → ℂ} (hz' : Continuous (deriv z))
-    (hne : ∀ t, deriv z t ≠ 0) :
-    ∃ α : ℝ → ℝ, Continuous α ∧
-      ∀ t, deriv z t = ((‖deriv z t‖ : ℝ) : ℂ) * Complex.exp (α t * Complex.I) := by
-  let T : C(ℝ, Circle) := ⟨fun t => toCircle (deriv z t), continuous_iff_continuousAt.2 fun t =>
-    (continuousAt_toCircle (hne t)).comp hz'.continuousAt⟩
-  obtain ⟨θ₀, hθ₀⟩ := Circle.exp_surjective (T 0)
-  obtain ⟨F, ⟨-, hF⟩, -⟩ := Circle.isCoveringMap_exp.existsUnique_continuousMap_lifts T 0 θ₀ hθ₀
-  refine ⟨F, F.continuous, fun t => ?_⟩
-  have h1 : Circle.exp (F t) = toCircle (deriv z t) := congrFun hF t
-  have h2 := congrArg (fun u : Circle => (u : ℂ)) h1
-  simp only [Circle.coe_exp, coe_toCircle (hne t)] at h2
-  have hn : ((‖deriv z t‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 (hne t)
-  rw [h2]
-  field_simp
-
-/-- **Rotation index of a simple closed curve.** Let `z : ℝ → ℂ` be differentiable with continuous,
-nowhere vanishing derivative, `L`-periodic with `L > 0` and injective on `[0, L)`, and let `α` be a
-continuous angle of its velocity, `z'(t) = ‖z'(t)‖ exp (i α(t))`. Then either
-`α (t + L) - α t = 2π` for every `t`, or `α (t + L) - α t = -2π` for every `t`. -/
-theorem angle_add_period_sub {z : ℝ → ℂ} {L : ℝ} {α : ℝ → ℝ} (hL : 0 < L)
-    (hz : Differentiable ℝ z) (hz' : Continuous (deriv z)) (hper : Function.Periodic z L)
-    (hinj : InjOn z (Ico 0 L)) (hα : Continuous α) (hne : ∀ t, deriv z t ≠ 0)
-    (hαz : ∀ t, deriv z t = ((‖deriv z t‖ : ℝ) : ℂ) * Complex.exp (α t * Complex.I)) :
+/-- **Rotation index of a simple closed curve.** If `z : ℝ → ℂ` is a simple closed regular curve
+of period `L` with a continuous angle `α` of its velocity (`IsSimpleClosedCurve z L α`), then
+either `α (t + L) - α t = 2π` for every `t`, or `α (t + L) - α t = -2π` for every `t`. -/
+theorem angle_add_period_sub {z : ℝ → ℂ} {L : ℝ} {α : ℝ → ℝ} (hC : IsSimpleClosedCurve z L α) :
     (∀ t, α (t + L) - α t = 2 * π) ∨ (∀ t, α (t + L) - α t = -(2 * π)) := by
-  have hC : CurveHyp z L α :=
-    { pos := hL
-      diff := hz
-      cont_deriv := hz'
-      periodic := hper
-      inj := hinj
-      cont := hα
-      deriv_ne := hne
-      toCircle_deriv_eq := fun t => by
-        ext
-        have hn : ((‖deriv z t‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 (hne t)
-        rw [coe_toCircle (hne t), Circle.coe_exp]
-        nth_rewrite 1 [hαz t]
-        field_simp }
   -- a radius containing the curve
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := L)).exists_bound_of_continuousOn
-    hz.continuous.continuousOn
+    hC.diff.continuous.continuousOn
   have hbound : ∀ t, ‖z t‖ ≤ M := by
     intro t
-    obtain ⟨s, hs, hzs⟩ := hper.exists_mem_Ico₀ hL t
+    obtain ⟨s, hs, hzs⟩ := hC.periodic.exists_mem_Ico₀ hC.pos t
     rw [hzs]
     exact hM s (Ico_subset_Icc_self hs)
   set R := |M| + 1 with hR
@@ -773,4 +767,4 @@ theorem angle_add_period_sub {z : ℝ → ℂ} {L : ℝ} {α : ℝ → ℝ} (hL 
   · right; intro t; rw [hC.alpha_add_period t]; linarith
   · left; intro t; rw [hC.alpha_add_period t]; linarith
 
-end MathlibExt.Geometry.FaryMilnor.Birth
+end MathlibExt.Geometry.RotationIndex
