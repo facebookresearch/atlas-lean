@@ -23,7 +23,8 @@ order; the distinguished last coordinate is stored separately. Zero is an ordina
 so two empty heaps cannot coexist. A terminal board need not consist of empty heaps.
 
 Source: Zachary Silbernick and Robert Campbell, [*A Winning Strategy for the Game of Antonim*](https://arxiv.org/abs/1506.01042v1),
-arXiv preprint v1, 1 June 2015, §2 (legal states), §4, Theorem 1, and §7, Theorem 3.
+arXiv v1 (submitted 1 June 2015; title page dated 19 August 2021), §2 (legal states),
+§4, Theorem 1, and §7, Theorem 3.
 -/
 
 @[expose] public section

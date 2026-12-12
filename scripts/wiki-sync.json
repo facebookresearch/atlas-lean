@@ -124325,6 +124325,7 @@
 "MathlibExt.GameTheory.Pigou.bound_eq_feasibleBound": "cf8995a01f561654",
 "MathlibExt.GameTheory.Pigou.bound_polynomials": "89d9bff9474f6a94",
 "MathlibExt.GameTheory.Pigou.bound_polynomials_one": "afdb3ee5a7acc06a",
+"MathlibExt.GameTheory.Pigou.demandBound": "fa3a0f97550b8003",
 "MathlibExt.GameTheory.Pigou.equilibriumCost": "7a9b1676f97df626",
 "MathlibExt.GameTheory.Pigou.equilibriumCost_eq_zero_of_splitCost_eq_zero": "a425c24ec0310305",
 "MathlibExt.GameTheory.Pigou.equilibriumCost_le_splitCost_of_le": "9b864ec54219f4bb",
