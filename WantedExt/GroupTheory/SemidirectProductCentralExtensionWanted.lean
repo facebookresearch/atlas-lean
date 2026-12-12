@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.GroupExtension.Defs
-public import WantedExt.GroupTheory.CentralExtensionWanted
+public import MathlibExt.GroupTheory.CentralExtension
 
 @[expose] public section
 

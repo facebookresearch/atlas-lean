@@ -164,36 +164,14 @@ private theorem exists_lt_eq_pair {S : Finset ℕ} (h : S.card = 2) :
   let f := S.orderEmbOfFin h
   refine ⟨f 0, f 1, f.strictMono (by decide), ?_⟩
   ext s
-  rw [mem_ordered h]
-  change (∃ i : Fin 2, f i = s) ↔ s ∈ ({f 0, f 1} : Finset ℕ)
-  simp only [mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
+  simp [f, mem_ordered h, Fin.exists_fin_succ, eq_comm]
 
 private theorem exists_lt_lt_eq_triple {S : Finset ℕ} (h : S.card = 3) :
     ∃ a b c : ℕ, a < b ∧ b < c ∧ S = {a, b, c} := by
   let f := S.orderEmbOfFin h
   refine ⟨f 0, f 1, f 2, f.strictMono (by decide), f.strictMono (by decide), ?_⟩
   ext s
-  rw [mem_ordered h]
-  change (∃ i : Fin 3, f i = s) ↔ s ∈ ({f 0, f 1, f 2} : Finset ℕ)
-  simp only [mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr rfl)
-  · rintro (rfl | rfl | rfl)
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
-    · exact ⟨2, rfl⟩
+  simp [f, mem_ordered h, Fin.exists_fin_succ, eq_comm]
 
 /-- **Maker wins the $S$-game in $|S|$ moves when $|S| \le 3$.** If $S$ is a finite set of
 natural numbers with $|S| \le 3$, then, starting from the position where no number has been

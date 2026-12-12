@@ -137,6 +137,22 @@ lemma PeriodicPlaneEmbedding.rectSideConnectionEvent_mono_source
   exact ⟨x, hST hxS, hxInfinite, y, hySide, hxy⟩
 
 omit [Countable V] in
+/-- Translating a vertex of the square `[-M, M]²` by the preference-grid site of
+`v : PreferenceGridVertex width height` lands in the rectangle
+`[-M, M + width] × [-M, M + height]`. -/
+private lemma PeriodicPlaneEmbedding.shift_preferenceGridSite_mem_rectVertices
+    (E : PeriodicPlaneEmbedding P) {M width height : Nat}
+    (v : PreferenceGridVertex width height) {y : V}
+    (hy : y ∈ E.rectVertices (-(M : Real)) (M : Real) (-(M : Real)) (M : Real)) :
+    P.shift (preferenceGridSite v) y ∈
+      E.rectVertices (-(M : Real)) (M + width : Real)
+        (-(M : Real)) (M + height : Real) := by
+  have hshift := (E.shift_mem_rectVertices (preferenceGridSite v)
+    (-(M : Real)) M (-(M : Real)) M y).2 hy
+  refine E.rectVertices_mono ?_ ?_ ?_ ?_ hshift <;>
+    simp only [preferenceGridSite] <;> norm_num <;> omega
+
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.fourShiftTemplate_preferenceGrid_subset_rect
     (E : PeriodicPlaneEmbedding P) (M width height : Nat) (S : Finset V)
     (zLeft zRight zBottom zTop : Site 2)
@@ -165,26 +181,7 @@ lemma PeriodicPlaneEmbedding.fourShiftTemplate_preferenceGrid_subset_rect
     · exact hright hy
     · exact hbottom hy
     · exact htop hy
-  have hi0 : 0 ≤ (v.1.val : Real) := by positivity
-  have hiW : (v.1.val : Real) ≤ width := by
-    exact_mod_cast Nat.le_of_lt_succ v.1.isLt
-  have hj0 : 0 ≤ (v.2.val : Real) := by positivity
-  have hjH : (v.2.val : Real) ≤ height := by
-    exact_mod_cast Nat.le_of_lt_succ v.2.isLt
-  change -(M : Real) ≤ E.vertexCoord
-      (P.shift (preferenceGridSite v) y) 0 ∧
-    E.vertexCoord (P.shift (preferenceGridSite v) y) 0 ≤ M + width ∧
-    -(M : Real) ≤ E.vertexCoord
-      (P.shift (preferenceGridSite v) y) 1 ∧
-    E.vertexCoord (P.shift (preferenceGridSite v) y) 1 ≤ M + height
-  simp only [E.vertexCoord_shift, preferenceGridSite]
-  norm_num
-  rcases hySquare with ⟨hyL, hyR, hyB, hyT⟩
-  constructor
-  · linarith
-  constructor
-  · linarith
-  constructor <;> linarith
+  exact E.shift_preferenceGridSite_mem_rectVertices v hySquare
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.preferenceGrid_orbitBox_subset_rect_of_coordinateBound
@@ -201,27 +198,22 @@ lemma PeriodicPlaneEmbedding.preferenceGrid_orbitBox_subset_rect_of_coordinateBo
   have hu1 := E.abs_vertexCoord_le_orbitBoxCoordinateBound hu (1 : Fin 2)
   have hu0M : |E.vertexCoord u 0| ≤ (M : Real) := hu0.trans hx
   have hu1M : |E.vertexCoord u 1| ≤ (M : Real) := hu1.trans hy
-  have hi0 : 0 ≤ (v.1.val : Real) := by positivity
-  have hiW : (v.1.val : Real) ≤ width := by
-    exact_mod_cast Nat.le_of_lt_succ v.1.isLt
-  have hj0 : 0 ≤ (v.2.val : Real) := by positivity
-  have hjH : (v.2.val : Real) ≤ height := by
-    exact_mod_cast Nat.le_of_lt_succ v.2.isLt
-  change -(M : Real) ≤ E.vertexCoord
-      (P.shift (preferenceGridSite v) u) 0 ∧
-    E.vertexCoord (P.shift (preferenceGridSite v) u) 0 ≤ M + width ∧
-    -(M : Real) ≤ E.vertexCoord
-      (P.shift (preferenceGridSite v) u) 1 ∧
-    E.vertexCoord (P.shift (preferenceGridSite v) u) 1 ≤ M + height
-  simp only [E.vertexCoord_shift, preferenceGridSite]
-  norm_num
-  rcases abs_le.mp hu0M with ⟨hu0Lower, hu0Upper⟩
-  rcases abs_le.mp hu1M with ⟨hu1Lower, hu1Upper⟩
-  constructor
-  · linarith
-  constructor
-  · linarith
-  constructor <;> linarith
+  exact E.shift_preferenceGridSite_mem_rectVertices v
+    ⟨(abs_le.mp hu0M).1, (abs_le.mp hu0M).2, (abs_le.mp hu1M).1, (abs_le.mp hu1M).2⟩
+
+omit [Countable V] in
+/-- For finsets `A ⊆ T` and a finite measure `mu`, replacing the shifted source `P.shift z '' A`
+by the shifted source `T.image (P.shift z)` weakly increases the `mu.real`-measure of the
+side-connection event, for a fixed rectangle `[a, b] × [c, d]` and side `side`. -/
+private lemma PeriodicPlaneEmbedding.rectSideConnection_shift_image_measureReal_le
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsFiniteMeasure mu]
+    {a b c d : Real} (z : Site 2) {A T : Finset V} {side : Set V} (hAT : A ⊆ T) :
+    mu.real (E.rectSideConnectionEvent a b c d (P.shift z '' (A : Set V)) side) ≤
+      mu.real (E.rectSideConnectionEvent a b c d (T.image (P.shift z) : Set V) side) := by
+  refine measureReal_mono (μ := mu) (E.rectSideConnectionEvent_mono_source ?_)
+  rw [Finset.coe_image]
+  exact Set.image_mono (Finset.coe_subset.mpr hAT)
 
 lemma PeriodicPlaneEmbedding.rectBottomConnection_fourShiftTemplate_le
     (E : PeriodicPlaneEmbedding P)
@@ -256,14 +248,8 @@ lemma PeriodicPlaneEmbedding.rectBottomConnection_fourShiftTemplate_le
         change (M : Real) + i.val ≤ M + width
         simpa [add_comm] using add_le_add_left hi (M : Real))
       (by simp [z, preferenceGridSite])
-  refine hle.trans (measureReal_mono (μ := mu)
-    (E.rectSideConnectionEvent_mono_source ?_))
-  rintro x ⟨y, hy, rfl⟩
-  change P.shift z y ∈
-    (P.fourShiftTemplate S zLeft zRight zBottom zTop).image (P.shift z)
-  exact Finset.mem_image.mpr
-    ⟨y, P.image_bottom_subset_fourShiftTemplate S
-      zLeft zRight zBottom zTop hy, rfl⟩
+  exact hle.trans (E.rectSideConnection_shift_image_measureReal_le mu z
+    (P.image_bottom_subset_fourShiftTemplate S zLeft zRight zBottom zTop))
 
 lemma PeriodicPlaneEmbedding.rectLeftConnection_fourShiftTemplate_le
     (E : PeriodicPlaneEmbedding P)
@@ -298,14 +284,8 @@ lemma PeriodicPlaneEmbedding.rectLeftConnection_fourShiftTemplate_le
       (by
         change (M : Real) + j.val ≤ M + height
         simpa [add_comm] using add_le_add_left hj (M : Real))
-  refine hle.trans (measureReal_mono (μ := mu)
-    (E.rectSideConnectionEvent_mono_source ?_))
-  rintro x ⟨y, hy, rfl⟩
-  change P.shift z y ∈
-    (P.fourShiftTemplate S zLeft zRight zBottom zTop).image (P.shift z)
-  exact Finset.mem_image.mpr
-    ⟨y, P.image_subset_fourShiftTemplate S
-      zLeft zRight zBottom zTop hy, rfl⟩
+  exact hle.trans (E.rectSideConnection_shift_image_measureReal_le mu z
+    (P.image_subset_fourShiftTemplate S zLeft zRight zBottom zTop))
 
 lemma PeriodicPlaneEmbedding.rectRightConnection_fourShiftTemplate_le
     (E : PeriodicPlaneEmbedding P)
@@ -357,15 +337,8 @@ lemma PeriodicPlaneEmbedding.rectRightConnection_fourShiftTemplate_le
       · norm_num
       · norm_num
       · simpa [add_comm] using add_le_add_left hj (M : Real)
-    _ ≤ _ := by
-      refine measureReal_mono (μ := mu)
-        (E.rectSideConnectionEvent_mono_source ?_)
-      rintro x ⟨y, hy, rfl⟩
-      change P.shift z y ∈
-        (P.fourShiftTemplate S zLeft zRight zBottom zTop).image (P.shift z)
-      exact Finset.mem_image.mpr
-        ⟨y, P.image_right_subset_fourShiftTemplate S
-          zLeft zRight zBottom zTop hy, rfl⟩
+    _ ≤ _ := E.rectSideConnection_shift_image_measureReal_le mu z
+      (P.image_right_subset_fourShiftTemplate S zLeft zRight zBottom zTop)
 
 lemma PeriodicPlaneEmbedding.rectTopConnection_fourShiftTemplate_le
     (E : PeriodicPlaneEmbedding P)
@@ -417,15 +390,8 @@ lemma PeriodicPlaneEmbedding.rectTopConnection_fourShiftTemplate_le
       · norm_num
       · simpa [add_comm] using add_le_add_left hi (M : Real)
       · norm_num
-    _ ≤ _ := by
-      refine measureReal_mono (μ := mu)
-        (E.rectSideConnectionEvent_mono_source ?_)
-      rintro x ⟨y, hy, rfl⟩
-      change P.shift z y ∈
-        (P.fourShiftTemplate S zLeft zRight zBottom zTop).image (P.shift z)
-      exact Finset.mem_image.mpr
-        ⟨y, P.image_top_subset_fourShiftTemplate S
-          zLeft zRight zBottom zTop hy, rfl⟩
+    _ ≤ _ := E.rectSideConnection_shift_image_measureReal_le mu z
+      (P.image_top_subset_fourShiftTemplate S zLeft zRight zBottom zTop)
 
 /-- Four-shift templates of growing orbit boxes meet the infinite cluster with probability tending
 to `1` when an infinite cluster exists almost surely. Assumes translation invariance for `mu`. -/

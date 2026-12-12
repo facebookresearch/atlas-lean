@@ -1,3 +1,4 @@
 # Is Node Interval
 
-A maximal nonempty block of rows with the given suffix label, using half-open indices.
+The nonempty block of rows $[i, j)$ (half-open indices) holding exactly the rows with the given
+suffix label.
