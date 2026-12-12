@@ -8,8 +8,7 @@ tileset over $\mathcal S$, and finitely many forbidden patterns.
 
 This includes the classical domino problem, when $X$ is the edge-to-edge tiling by a unit square, and the corresponding
 earlier theorem for subshifts of rhombus tilings. The conclusion is hardness, not membership in $\Pi^0_1$: the tilings in
-an arbitrary fixed set $X$ can be arbitrarily complex. If the central patterns occurring in $X$ can be enumerated
-effectively, the source's Remark 17 strengthens the conclusion to $\Pi^0_1$-completeness.
+an arbitrary fixed set $X$ can be arbitrarily complex.
 
 ## Depends on
 

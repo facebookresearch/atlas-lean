@@ -17,18 +17,20 @@ from a description of $X$.
 
 The construction colors coding cells in grid-like placeholder tiles and takes
 $G=G_{\mathrm{grid}}\cup G_{\mathrm{coding}}\cup G_F$: the three parts enforce a square-grid structure, coherent colors,
-and avoidance of $F$. A valid $\mathbb{Z}^2$ configuration colors a generic grid drawn over any tiling in $X$; conversely,
-the local grids in any allowed geometric tiling determine a valid $\mathbb{Z}^2$ configuration.
+and avoidance of $F$. Finite local complexity makes the relevant $D_{\max}$-pattern families finite, grid-likeness is
+decidable from Definition 15, and coherence makes the induced symbolic pattern independent of the valid translated grid.
+A valid $\mathbb{Z}^2$ configuration colors a generic grid drawn over any tiling in $X$; conversely, the local grids in any
+allowed geometric tiling determine a valid $\mathbb{Z}^2$ configuration.
 
 ## Depends on
 
-- [The classical domino problem is $\Pi^0_1$-complete](classical-domino-problem-is-pi-one-complete.md)
+- [The classical and nearest-neighbor domino problems](classical-and-nearest-neighbor-domino-problems.md)
 - [Geometric tilings and the domino problem on a set of tilings](geometric-tilings-and-the-domino-problem-on-a-se.md)
 - [Grid-like patterns encode square-grid configurations in geometric tilings](grid-like-patterns-encode-square-grid-configurations.md)
 
 ## Proof depends on
 
-None.
+- [Shape boundaries have countably many maximal segments](shape-boundaries-have-countably-many-maximal-segments.md)
 
 ## Sources
 

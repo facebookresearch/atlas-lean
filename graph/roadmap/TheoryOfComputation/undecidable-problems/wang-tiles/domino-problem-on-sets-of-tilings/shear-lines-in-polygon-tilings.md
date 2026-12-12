@@ -4,8 +4,6 @@ Let $\mathcal S$ be a finite shapeset of polygons. A tiling has a *shear line* w
 of a shape in $\mathcal S$, splits it into two independently tiled half-planes that can be translated continuously relative
 to each other along that line while remaining a tiling.
 
-A finite polygon shapeset has only finitely many possible shear-line directions, namely the directions of its sides.
-
 ## Depends on
 
 - [Geometric tilings and the domino problem on a set of tilings](geometric-tilings-and-the-domino-problem-on-a-se.md)

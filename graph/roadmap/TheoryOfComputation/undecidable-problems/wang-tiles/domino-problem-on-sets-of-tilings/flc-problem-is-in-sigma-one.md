@@ -1,15 +1,12 @@
 # The finite-local-complexity problem is in $\Sigma^0_1$
 
-**Lemma.** The set of finite polygon shapesets whose purely geometric subshifts have finite local complexity belongs to
-$\Sigma^0_1$; equivalently, finite local complexity has a semidecision procedure.
+**Lemma.** The set of finite rational-coordinate polygon shapesets whose purely geometric subshifts have finite local
+complexity belongs to $\Sigma^0_1$; equivalently, finite local complexity has a semidecision procedure.
 
 For each of the finitely many side directions of the input polygons, search for a finite obstruction to tiling one of the
 two corresponding half-planes. Existence of a tiling of a half-plane is a $\Pi^0_1$ property by compactness. The searches
 halt for every direction exactly when no direction supports two independently tileable half-planes, which is exactly when
 the purely geometric subshift has finite local complexity.
-
-The source presents each polygon by the list of its vertices but does not specify how the coordinates in those lists are
-encoded.
 
 ## Depends on
 

@@ -1,10 +1,12 @@
 # The finite-local-complexity decision problem for polygon tilings
 
 The *finite-local-complexity problem for purely geometric subshifts* takes as input a finite shapeset $\mathcal S$ of
-polygonal tiles and asks whether the set of all geometric $\mathcal S$-tilings has finite local complexity.
+polygonal tiles whose vertices have rational coordinates and asks whether the set of all geometric $\mathcal S$-tilings
+has finite local complexity. Each rational coordinate is encoded by a signed numerator and a positive denominator in
+lowest terms.
 
-The source presents each polygon by the list of its vertices but does not specify how the coordinates in those lists are
-encoded.
+The source presents each polygon by the list of its vertices but does not fix a coordinate encoding. The rational
+encoding above makes the decision problem effective and includes the polygon shapes used by its hardness construction.
 
 ## Depends on
 

@@ -14,10 +14,8 @@ of that grid lies in a tile boundary or placeholder-cell boundary, the grid cont
 tiles, and each horizontal or vertical grid line crosses only cells marked as row or column cells, respectively. A
 grid-like colored pattern is *coherent* when any two coding cells at distance at most $1/4$ have the same color.
 
-A coherent grid-like pattern induces a pattern on $\mathbb{Z}^2$: at each grid vertex in its support, take the color of
-the coding cell containing the vertex. Coherence makes this induced pattern independent of the valid translated unit
-grid chosen. If a set $X$ of $\mathcal S$-tilings has finite local complexity and $D_{\max}$ is the largest shape
-diameter, then only finitely many labeled $D_{\max}$-patterns occur, and whether one is grid-like is decidable.
+Given a coherent grid-like pattern and a chosen valid translated unit grid, its *induced pattern* on $\mathbb{Z}^2$ takes,
+at each grid vertex in the support, the color of the coding cell containing that vertex.
 
 ## Depends on
 
@@ -25,7 +23,7 @@ diameter, then only finitely many labeled $D_{\max}$-patterns occur, and whether
 
 ## Proof depends on
 
-None.
+- [Shape boundaries have countably many maximal segments](shape-boundaries-have-countably-many-maximal-segments.md)
 
 ## Sources
 

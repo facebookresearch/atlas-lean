@@ -18,6 +18,12 @@ it does not reprove that implication.
 
 None.
 
+## Expansion
+
+This page becomes ready once:
+
+- A page states Kenyon's theorem that a polygonal tiling space without finite local complexity contains a tiling with a shear line (proof prerequisite; not yet stated).
+
 ## Sources
 
 - B. Hellouin de Menibus, V. H. Lutfalla and P. Vanier, "Decision problems on geometric tilings", *Theoretical Computer Science* 1067, article 115756, 2026, doi:10.1016/j.tcs.2026.115756; read in arXiv:2409.11739v2: the shear-line characterization used in the proof of Lemma 23, with the numbering of that version. The proof invokes Kenyon for the implication from failure of finite local complexity to a shear line and does not reprove it.

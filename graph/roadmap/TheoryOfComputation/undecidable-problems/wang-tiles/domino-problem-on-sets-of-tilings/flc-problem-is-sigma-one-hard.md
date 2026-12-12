@@ -2,16 +2,13 @@
 
 **Lemma.** The finite-local-complexity problem for purely geometric subshifts is $\Sigma^0_1$-hard under computable
 many-one reductions. More precisely, from a Turing machine $M$ one can effectively construct a finite polygon shapeset
-$\mathcal S_M$ whose purely geometric subshift is nonempty and has finite local complexity if and only if $M$ halts on
-the empty tape.
+$\mathcal S_M$ with rational vertices whose purely geometric subshift is nonempty and has finite local complexity if and
+only if $M$ halts on the empty tape.
 
 The construction geometrizes Robinson tiles modified by Gurevich and Koryakov. If $M$ halts, the smallest hierarchical
 square witnessing the halting computation forces a periodic tiling. If $M$ does not halt, there are tilings made from two
 independent half-planes of Robinson structure separated by a border along which either half-plane can slide continuously;
 the resulting shear line prevents finite local complexity.
-
-The source presents each polygon by the list of its vertices but does not specify how the coordinates in those lists are
-encoded.
 
 ## Depends on
 
@@ -29,7 +26,7 @@ encoded.
 
 This page becomes ready once:
 
-- A page states the effective Robinson–Gurevich–Koryakov construction that takes a Turing machine $M$ to a nonempty purely geometric polygonal tiling space with finite local complexity exactly when $M$ halts on the empty tape (proof prerequisite; not yet stated).
+- A page states the effective Robinson–Gurevich–Koryakov construction that takes a Turing machine $M$ to a nonempty purely geometric rational-polygon tiling space with finite local complexity exactly when $M$ halts on the empty tape (proof prerequisite; not yet stated).
 
 ## Sources
 

@@ -1,10 +1,8 @@
 # The finite-local-complexity problem is $\Sigma^0_1$-complete
 
-**Theorem.** The problem of deciding whether the purely geometric subshift of a finite polygon shapeset has finite local
-complexity is $\Sigma^0_1$-complete under computable many-one reductions, and therefore undecidable.
-
-The source presents each polygon by the list of its vertices but does not specify how the coordinates in those lists are
-encoded.
+**Theorem.** The problem of deciding whether the purely geometric subshift of a finite rational-coordinate polygon
+shapeset has finite local complexity is $\Sigma^0_1$-complete under computable many-one reductions, and therefore
+undecidable.
 
 ## Depends on
 

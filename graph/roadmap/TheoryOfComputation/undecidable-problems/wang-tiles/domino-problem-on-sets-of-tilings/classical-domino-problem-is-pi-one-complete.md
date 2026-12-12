@@ -1,17 +1,14 @@
 # The classical domino problem is $\Pi^0_1$-complete
 
-Given a finite alphabet $A$ and a finite family $F$ of forbidden finite patterns on $\mathbb{Z}^2$, let
-$X_F \subseteq A^{\mathbb{Z}^2}$ be the set of configurations that avoid every translate of every pattern in $F$.
-The *classical domino problem* asks whether $X_F$ is nonempty.
+For [the classical and nearest-neighbor domino problems](classical-and-nearest-neighbor-domino-problems.md):
 
 **Theorem (Berger).** The set of yes-instances of the classical domino problem is $\Pi^0_1$-complete under computable
-many-one reductions. The same is true when every forbidden pattern in $F$ consists of two nearest-neighbor cells: every
-subshift of finite type can be computably recoded as one given by nearest-neighbor forbidden patterns without changing
-whether it is empty.
+many-one reductions. The same is true for the nearest-neighbor restriction: every subshift of finite type can be
+computably recoded as one given by nearest-neighbor forbidden patterns without changing whether it is empty.
 
 ## Depends on
 
-- [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md)
+- [The classical and nearest-neighbor domino problems](classical-and-nearest-neighbor-domino-problems.md)
 - [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
