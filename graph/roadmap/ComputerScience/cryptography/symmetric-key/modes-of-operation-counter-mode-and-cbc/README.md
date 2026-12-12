@@ -10,7 +10,6 @@
 - [Counter-mode encryption](ctr-encrypt.md)
 - [Ctr Decrypt](ctr-decrypt.md)
 - [Counter-mode decryption inverts encryption](ctr-decrypt-ctr-encrypt.md)
-- [Counter mode](ctr-scheme.md)
 - [Correctness of counter mode](ctr-scheme-correct.md)
 - [Querying a vector of points](query-vec.md)
 - [Run query Vec](run-query-vec.md)
