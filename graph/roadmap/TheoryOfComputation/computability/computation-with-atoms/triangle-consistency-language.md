@@ -2,7 +2,7 @@
 
 Two [triangles over equality atoms](triangle-classes-over-equality-atoms.md) have a *conflict* when they share a side set but orient that side set in opposite directions. A finite sequence of triangles is *nonconflicting* when no two of its members have a conflict.
 
-The *triangle consistency language* $L$ has the $\approx$-triangles as its alphabet. A word $[\tau_1]_{\approx}\cdots[\tau_n]_{\approx}$ belongs to $L$ exactly when representatives $\tau_1,\ldots,\tau_n$ can be chosen that form a nonconflicting sequence. In particular, the empty word belongs to $L$. Membership depends only on the set of letters occurring in a word, not on their order or multiplicity.
+The *triangle consistency language* $L$ has the $\approx$-triangles as its alphabet. A word $\ell_1\cdots\ell_n$ of $\approx$-triangles belongs to $L$ exactly when there are triangles $\tau_i\in\ell_i$ forming a nonconflicting sequence. In particular, the empty word belongs to $L$. Membership depends only on the set of letters occurring in a word, not on their order or multiplicity.
 
 ## Depends on
 

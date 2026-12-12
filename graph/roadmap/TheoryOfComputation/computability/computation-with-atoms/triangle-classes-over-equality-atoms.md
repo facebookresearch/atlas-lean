@@ -12,7 +12,8 @@ Each $\approx$-triangle contains exactly four triangles. For a fixed set of thre
 
 ## Depends on
 
-- [Turing machines over orbit-finite alphabets](orbit-finite-turing-machines.md)
+- [Group of finitely supported permutations](../../../ComputerScience/programming-language-semantics/nominal-sets/fin-perm.md)
+- [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
 
 ## Proof depends on
 

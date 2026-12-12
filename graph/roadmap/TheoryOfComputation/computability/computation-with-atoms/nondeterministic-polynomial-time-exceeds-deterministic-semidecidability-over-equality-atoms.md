@@ -17,4 +17,4 @@ The quantifier over input alphabets is essential: this is a separation for a str
 
 ## Sources
 
-- M. Bojańczyk, B. Klin, S. Lasota and S. Toruńczyk, “Turing Machines with Atoms”, *LICS 2013*, [doi:10.1109/LICS.2013.24](https://doi.org/10.1109/LICS.2013.24), Theorem III.1 and §§III-A–III-C.
+- M. Bojańczyk, B. Klin, S. Lasota and S. Toruńczyk, “Turing Machines with Atoms”, *LICS 2013*, [doi:10.1109/LICS.2013.24](https://doi.org/10.1109/LICS.2013.24), Theorem III.1, §II “Complexity classes”, and §§III-A–III-C.
