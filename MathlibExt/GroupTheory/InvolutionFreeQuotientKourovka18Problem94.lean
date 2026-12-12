@@ -81,11 +81,11 @@ private def leftParity : KleinBottle →* Multiplicative (ZMod 2) where
         ZMod.neg_eq_self_mod_two]
 
 /--
-**Quotients by the normal closure of an odd power of a non-square can have involutions.** There
-exist a group $G$ without involutions (if $g^2 = 1$ then $g = 1$), an element $a \in G$ that is
-not the square of any element of $G$, and an odd natural number $n$ such that the quotient of $G$
-by the normal closure of $a^n$ contains an involution, that is, an element $y \ne 1$ with
-$y^2 = 1$. This answers Kourovka Problem 18.94 in the negative.
+**Negation of Sozutov's question on involutions in quotients (Kourovka 18.94), as a statement.**
+There exist a group $G$ without involutions (if $g^2 = 1$ then $g = 1$), an element $a \in G$ that
+is not the square of any element of $G$, and an odd natural number $n$ such that the quotient of $G$
+by the normal closure of $a^n$ contains an involution, that is, an element $y \ne 1$ with $y^2 = 1$.
+This answers Kourovka Problem 18.94 in the negative.
 
 Besides an example of V. I. Trofimov, the group $G = \langle a, b \mid a^2 = b^2 \rangle$ with
 $n = 1$ is an example: its quotient by the normal closure of $a$ has order $2$.

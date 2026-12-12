@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.NumberTheory.LSeries.OesterleResidueBoundNine
 public import MathlibExt.NumberTheory.LSeries.OesterleDominatingSeriesBound
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
+public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumberTotient
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 
@@ -255,5 +257,35 @@ theorem oesterle_jThree_le (h : ℕ) {d M : ℝ} (hd : 0 < d) (hM : 0 < M) {σ :
     _ = 4 * Real.pi ^ 2 * Real.exp 1 * M ^ (3 / 2 : ℝ) * max 2 (Real.log (4 * M)) * h ^ 2 /
           √d := by
         rw [hSdef]; ring
+
+/-- **Oesterlé's Proposition 1 c): the bound for `J₃`.** Let `-d` be a fundamental discriminant
+with `d > 4`, `Q_d^{réd}` the finite set of Gauss-reduced
+forms `q = (a, b, c)` with `b² - 4ac = -d`, `h = |Q_d^{réd}|` and `a(q) = a`, let `M > 0`,
+`γ(s) = M^s Γ(s)²`, and let `σ > 1`. Then
+$$J_3 = \frac{\pi^2}{4}\frac{h^2}{\sqrt d}\int_{\sigma-i\infty}^{\sigma+i\infty} 2^{2s}
+  \gamma(s + \tfrac12)\Bigl(\frac{s}{s - 1}\Bigr)^2 (s - \tfrac12)^{-3}\,\frac{ds}{2\pi i}
+  \le c_6 \frac{h^2}{\sqrt d}, \qquad c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M)).$$
+
+Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, and `≤` is the order of
+`ComplexOrder` (so `J₃` is real). This is `oesterle_jThree_le` at `h = |Q_d^{réd}|`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1 c) (p. 317) and its proof (p.
+318). -/
+theorem oesterle_jThree_le_of_reducedForms {d : ℤ}
+    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d)
+    {M : ℝ} (hM : 0 < M) {σ : ℝ} (hσ : 1 < σ) :
+    Real.pi ^ 2 / 4 * ((reducedFormsOfDiscriminant (-d)).card : ℂ) ^ 2 / (√(d : ℝ) : ℝ) * ((1 /
+        (2 * Real.pi)) • ∫ t : ℝ,
+        (2 : ℂ) ^ (2 * ((σ : ℂ) + t * I)) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (((σ : ℂ) + t * I) / ((σ : ℂ) + t * I - 1)) ^ 2 *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) ≤
+      ((4 * Real.pi ^ 2 * Real.exp 1 * M ^ (3 / 2 : ℝ) * max 2 (Real.log (4 * M)) *
+          ((reducedFormsOfDiscriminant (-d)).card : ℝ) ^ 2 / √(d : ℝ) :
+        ℝ) : ℂ) :=
+  oesterle_jThree_le _ (by have : (4 : ℝ) < d := by exact_mod_cast hd
+                           linarith) hM hσ
 
 end MetaMathlibExt

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/BoundedUnipotentGroupStableKourovka2Problem63Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69bc242cef6f9286176035b08c6b948fb6733406ae4558b7a41fdbac50fd4f25", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "13302fb34e522e7c203752ce18998135387d2b21607397757dedbe26b57605fb"}
-  ]
-}

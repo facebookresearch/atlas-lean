@@ -180,20 +180,11 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 local notation "V" => Lp ℝ 2 μ
 
 private theorem convex_box (a b : V) : Convex ℝ (Icc a b) := by
-  intro u hu v hv s t hs ht hst
-  have hrep : ((s • u + t • v : V) : X → ℝ) =ᵐ[μ] fun x => s * u x + t * v x := by
-    filter_upwards [Lp.coeFn_add (s • u) (t • v), Lp.coeFn_smul s u, Lp.coeFn_smul t v]
-      with x h₀ h₁ h₂
-    simpa only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, h₁, h₂] using h₀
-  constructor
-  · apply (Lp.coeFn_le _ _).1
-    filter_upwards [(Lp.coeFn_le _ _).2 hu.1, (Lp.coeFn_le _ _).2 hv.1, hrep] with x hx hy hr
-    have h := add_le_add (mul_le_mul_of_nonneg_left hx hs) (mul_le_mul_of_nonneg_left hy ht)
-    simpa only [← add_mul, hst, one_mul, ← hr] using h
-  · apply (Lp.coeFn_le _ _).1
-    filter_upwards [(Lp.coeFn_le _ _).2 hu.2, (Lp.coeFn_le _ _).2 hv.2, hrep] with x hx hy hr
-    have h := add_le_add (mul_le_mul_of_nonneg_left hx hs) (mul_le_mul_of_nonneg_left hy ht)
-    simpa only [← add_mul, hst, one_mul, ← hr] using h
+  have : PosSMulMono ℝ V := ⟨fun c hc f g hfg => by
+    apply (Lp.coeFn_le _ _).1
+    filter_upwards [Lp.coeFn_smul c f, Lp.coeFn_smul c g, (Lp.coeFn_le _ _).2 hfg] with x hf hg h
+    simpa only [hf, hg, Pi.smul_apply, smul_eq_mul] using mul_le_mul_of_nonneg_left h hc⟩
+  exact convex_Icc a b
 
 private def boxProjection (a b t : V) : V := b ⊓ (a ⊔ t)
 
@@ -236,9 +227,8 @@ private theorem boxProjection_eq_of_vi {a b u : V} (hab : a ≤ b) (t : V) (hu :
   have h₂ := boxProjection_vi t hu
   have hh : ⟪u - t, u - w⟫ - ⟪w - t, u - w⟫ ≤ 0 := by linarith only [h₁, h₂]
   have hd : (u - t) - (w - t) = u - w := by abel
-  rw [← inner_sub_left, hd, real_inner_self_eq_norm_sq] at hh
-  have hn : ‖u - w‖ ^ 2 = 0 := le_antisymm hh (sq_nonneg _)
-  exact sub_eq_zero.mp (norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp hn))
+  rw [← inner_sub_left, hd] at hh
+  exact sub_eq_zero.mp (real_inner_self_nonpos.mp hh)
 
 private noncomputable def coefficientMultiplier (β : Lp ℝ ⊤ μ) : V →L[ℝ] V :=
   (ContinuousLinearMap.mul ℝ ℝ).holderL μ ⊤ 2 2 β
@@ -355,6 +345,22 @@ private theorem reduced_gradient_pair (hn : 0 < n) (hU : IsOpen U) (hb : Bornolo
     mul_inv_cancel₀ hlam.ne', one_mul]
   ring
 
+/-- Let `U` be a bounded open subset of the positive-dimensional Euclidean space `E n`. For
+`lam > 0`, a convex set `K` of controls and `u ∈ K`, the control `u` minimizes the tracking cost
+on `K` exactly when `0 ≤ ⟪u - lam⁻¹ • β p, v - u⟫` for every `v ∈ K`, where `p` is
+the adjoint state of `u`. -/
+private theorem isMinOn_trackingCost_iff (hn : 0 < n) (hU : IsOpen U)
+    (hb : Bornology.IsBounded U) (β : L∞) (desired : L²) {lam : ℝ} (hlam : 0 < lam)
+    {K : Set L²} (hK : Convex ℝ K) {u : L²} (hu : u ∈ K) :
+    IsMinOn (trackingCost hn hU hb β desired lam) K u ↔
+      ∀ v ∈ K,
+        0 ≤ ⟪u - lam⁻¹ • coefficientMultiplier β (adjointState hn hU hb β desired u), v - u⟫ := by
+  change IsMinOn (cost (controlToState hn hU hb β) desired lam) K u ↔ _
+  rw [isMinOn_cost_iff (controlToState hn hU hb β) desired hlam hK hu]
+  refine forall₂_congr fun v _ => ?_
+  rw [reduced_gradient_pair hn hU hb β desired u (v - u) hlam]
+  exact mul_nonneg_iff_of_pos_left hlam
+
 private theorem scaled_load_ae (β : L∞) {lam : ℝ} (p : L²) :
     ((lam⁻¹ • coefficientMultiplier β p : L²) : E n → ℝ) =ᵐ[volume.restrict U]
       fun x => β x * p x / lam := by
@@ -397,38 +403,30 @@ theorem elliptic_optimality_system (hn : 0 < n) (hU : IsOpen U) (hb : Bornology.
   · intro u hu
     let w : L² := lam⁻¹ • coefficientMultiplier β (P u)
     have hw := scaled_load_ae (lam := lam) β (P u)
-    change IsMinOn (cost S desired lam) (Icc a b) u ↔ _
-    rw [isMinOn_cost_iff S desired hlam (convex_box a b) hu]
+    rw [isMinOn_trackingCost_iff hn hU hb β desired hlam (convex_box a b) hu]
     have hclamp : (boxProjection a b w : E n → ℝ) =ᵐ[volume.restrict U]
         fun x => min (b x) (max (a x) (β x * P u x / lam)) := by
       filter_upwards [boxProjection_ae a b w, hw] with x h₁ h₂
       rw [h₁, h₂]
     constructor
     · intro h
-      have e : u = boxProjection a b w := boxProjection_eq_of_vi hab w hu fun v hv => by
-        have hp := h v hv
-        rw [reduced_gradient_pair hn hU hb β desired u (v - u) hlam] at hp
-        exact nonneg_of_mul_nonneg_right hp hlam
+      have e : u = boxProjection a b w := boxProjection_eq_of_vi hab w hu h
       exact e ▸ hclamp
     · intro h v hv
       have e : u = boxProjection a b w := Lp.ext (h.trans hclamp.symm)
-      rw [reduced_gradient_pair hn hU hb β desired u (v - u) hlam]
-      change 0 ≤ lam * ⟪u - w, v - u⟫
+      change 0 ≤ ⟪u - w, v - u⟫
       rw [e]
-      exact mul_nonneg hlam.le (boxProjection_vi w hv)
+      exact boxProjection_vi w hv
   · obtain ⟨u, hu, huniq⟩ := existsUnique_minimizes_cost S desired hlam
       Set.univ_nonempty isClosed_univ convex_univ
     exact ⟨u, hu.2, fun v hv => huniq v ⟨mem_univ _, hv⟩⟩
   · intro u hu
     let w : L² := lam⁻¹ • coefficientMultiplier β (P u)
-    have hu' : IsMinOn (cost S desired lam) univ u := hu
-    have v := (isMinOn_cost_iff S desired hlam convex_univ (mem_univ u)).1 hu' w (mem_univ w)
-    rw [reduced_gradient_pair hn hU hb β desired u (w - u) hlam] at v
-    change 0 ≤ lam * ⟪u - w, w - u⟫ at v
-    have hv := nonneg_of_mul_nonneg_right v hlam
-    rw [← neg_sub u w, inner_neg_right, real_inner_self_eq_norm_sq] at hv
-    have hn' : ‖u - w‖ ^ 2 = 0 := le_antisymm (neg_nonneg.mp hv) (sq_nonneg _)
-    have e : u = w := sub_eq_zero.mp (norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp hn'))
+    have hv : 0 ≤ ⟪u - w, w - u⟫ :=
+      (isMinOn_trackingCost_iff hn hU hb β desired hlam convex_univ (mem_univ u)).1 hu w
+        (mem_univ w)
+    rw [← neg_sub u w, inner_neg_right, neg_nonneg] at hv
+    have e : u = w := sub_eq_zero.mp (real_inner_self_nonpos.mp hv)
     have he : (u : E n → ℝ) = (w : E n → ℝ) := congrArg (fun f : L² => (f : E n → ℝ)) e
     have hw : (u : E n → ℝ) =ᵐ[volume.restrict U] fun x => β x * P u x / lam :=
       (Filter.EventuallyEq.of_eq he).trans (scaled_load_ae (lam := lam) β (P u))

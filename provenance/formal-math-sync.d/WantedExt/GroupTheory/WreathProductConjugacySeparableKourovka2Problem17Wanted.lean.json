@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/WreathProductConjugacySeparableKourovka2Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "13a12a8bb7a1ba9f9eacf1d0483378de5aab3bfa11c3349d2a0daeebbbcbade7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9c1ce233298e46e057ec3533e820a010e2725f3af0529fd5ed9bfcb7bb12d9c4"}
-  ]
-}

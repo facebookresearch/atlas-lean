@@ -146,8 +146,8 @@ public theorem_wanted polishedCall_iff (reads : List (List Alignment)) (x : ℕ)
       ¬ Valid reads x φVal nMin ν ∧ ¬ Invalid reads x φInv ν ∧
         polishedCall reads x φInv φVal nMin current = current) ∧
     (∀ alignments ∈ reads, ∀ sites : Fin alignments.length → ℕ,
-      (∀ i, (trimmedToken alignments[i] (sites i)).isSome = true) →
+      (∀ i, (trimmedToken (alignments[i.val]'i.isLt) (sites i)).isSome = true) →
       (∑ i : Fin alignments.length,
-        depthContribution alignments.length alignments[i] (sites i)) = 1)
+        depthContribution alignments.length (alignments[i.val]'i.isLt) (sites i)) = 1)
 
 end WantedExt.Biology.FractionalDepthPileupPolishingWanted
