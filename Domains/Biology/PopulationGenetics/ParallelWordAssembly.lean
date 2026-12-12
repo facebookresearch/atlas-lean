@@ -10,8 +10,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Probability.UniformOn
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
 # Assembling a genomic word by parallel selection
@@ -29,43 +30,56 @@ mutation. The number of rounds until every letter is correct is `T_L`.
   incorrect then. Once a position is correct its later guesses are ignored, so the position
   is correct after `r` rounds exactly when `g (i, n) = w i` for some `n < r`.
 * `rounds w g`: the number of rounds `T_L` until every position is correct, for the target
-  word `w`; it is almost surely finite (the value `0` on the null set of guess arrays for which
-  some position is never correct is the junk value of `sInf ∅`).
+  word `w`. It is a least element of a set of numbers, so it is `0` on the guess arrays for
+  which some position is never correct; for `K ≥ 2` these form a null event.
 * `expectedRounds K L w`: the expected number of rounds `E[T_L]`.
 * `blindRounds w g` and `blindExpectedRounds K L w`: the "in series" model, in which the whole
-  word is re-guessed in every round and only a round that gets every letter right is kept.
-  Its guess array has the same law `guessLaw K L`: round `n + 1` guesses `g (i, n)` for every
-  position `i`.
+  word is re-guessed in every round and only a round that gets every letter right ends the
+  search. Its guess array has the same law `guessLaw K L`: round `n + 1` guesses `g (i, n)` for
+  every position `i`.
 
 ## The asymptotic expansion
 
-With `X = K / (K - 1)`, `growthBase K`, the expansion of `E[T_L]` has the form
-`log L / log X + β(L) + O(1 / L)`, where the periodic function
+With `X = K / (K - 1)` (`growthBase K`), the expected number of rounds has the expansion
+`E[T_L] = log L / log X + β(L) + O(1 / L)` as `L → ∞`, with the periodic function
 
-  `β(L) = 1/2 + γ / log X + (2 / log X) Σ_{k ≥ 1} Re (Γ(-1 - 2πik / log X) exp(2πik log_X L) ·
-    2πik / log X)`
+  `β(L) = 1/2 + γ / log X + (2 / log X) Σ_{k ≥ 1} Re (Γ(-1 - χ_k) exp(2πik log_X L) (1 + χ_k))`,
+  `χ_k = 2πik / log X`,
 
-(`beta`, with `γ` Euler's constant) depends on `L` only through `log_X L` and has period `1` in
-it (`oscillation_add_one`, `beta_mul_growthBase`). The wanted statements about `E[T_L]`, the
-size of the oscillation and the blind-search mean `K ^ L` are in
+where `γ` is Euler's constant (`beta`, `oscillation`, `oscillationTerm`). Since
+`Γ(-1 - χ) (1 + χ) = -Γ(-χ)`, this is the classical Fourier series of the mean of a maximum of
+independent geometric variables (`oscillationTerm_eq_neg_gamma`). `β` depends on `L` only through
+`log_X L` and has period `1` in it (`oscillation_add_one`, `beta_mul_growthBase`). The wanted
+statements about `E[T_L]`, the size of the oscillation and the blind-search mean are in
 `WantedExt.Biology.PopulationGenetics.ParallelWordAssemblyWanted`.
+
+**The coefficient differs from the source's eq. (7).** Wilf and Ewens print the last factor of
+each term as `χ_k`. Their eq. (4), de Bruijn's asymptotics of Knuth's sum `U_{m,n}`, has the term
+`n f₋₁(n)`, which contributes `(L + 1) f₋₁(L + 1) - L f₋₁(L) = f₋₁(L + 1) + L (f₋₁(L + 1) -
+f₋₁(L))` to `α(L) = 1 + U_{X,L+1} - U_{X,L}`. Their eqs. (5) and (6) keep the second summand and
+drop the first, `f₋₁(L + 1) = f₋₁(L) + O(1 / L)`; that is the term `1` in the factor `1 + χ_k`.
+With the printed factor `χ_k`, the remainder `E[T_L] - (log L / log X + β(L))` keeps a periodic
+part of size about `1.7 × 10⁻⁷` for `K = 2`, so the stated `O(1 / L)` fails; with `1 + χ_k` the
+remainder is about `0.72 / L` for `K = 2`.
 
 ## Main results
 
 * `isProbabilityMeasure_guessLaw`: for `K ≠ 0`, `guessLaw K L` is a probability measure, so the
   model is not vacuous.
-* `rounds_eq_of_exists_unique`, `rounds_zero`, `rounds_le_blindRounds`: the stopping time on
-  concrete guess arrays, and that parallel selection is never slower than blind search.
-* `oscillation_add_one`, `beta_mul_growthBase`: the periodicity of `β` in `log_X L`.
-* `tendsto_mul_log_growthBase`: `K log (K / (K - 1)) → 1` as `K → ∞`, so
-  `E[T_L] ≈ K log L` for a large alphabet.
+* `rounds_zero`, `rounds_eq_of_isLeast`, `rounds_le_blindRounds`: the stopping times on concrete
+  guess arrays, and that parallel selection is never slower than blind search.
+* `oscillationTerm_eq_neg_gamma`, `oscillation_add_one`, `beta_mul_growthBase`: the form and the
+  periodicity of `β` in `log_X L`.
+* `tendsto_mul_log_growthBase`: `K log (K / (K - 1)) → 1` as `K → ∞`, so for a large alphabet
+  `log L / log X` is asymptotically `K log L`.
 
 ## References
 
 * H. S. Wilf and W. J. Ewens, *There's plenty of time for evolution*, Proc. Natl. Acad. Sci.
   USA 107 (2010), no. 52, 22454–22456, <https://doi.org/10.1073/pnas.1016207107>
-  (arXiv:1010.5178): the model, Theorem 1 and eq. (7). The source writes `β(L)` for the periodic
-  function and `log` for the natural logarithm.
+  (arXiv:1010.5178): the model, Theorem 1 and eqs. (2)–(7). The source writes `β(L)` for the
+  periodic function and `log` for the natural logarithm. The coefficient `1 + χ_k` is derived here
+  from the source's eq. (4).
 -/
 
 @[expose] public section
@@ -80,7 +94,7 @@ namespace Domains.Biology.PopulationGenetics.ParallelWordAssembly
 /-- **The law of one guessed letter**: the uniform measure on the `K`-letter alphabet `Fin K`,
 which is a probability measure exactly when `K ≠ 0`. -/
 noncomputable def letterLaw (K : ℕ) : Measure (Fin K) :=
-  (K : ℝ≥0∞)⁻¹ • Measure.count
+  ProbabilityTheory.uniformOn Set.univ
 
 /-- **The law of all guesses**: independent uniform letters `g (i, n)`, one for every position
 `i : Fin L` and every round `n : ℕ` (the guess shown in round `n + 1` if the position is still
@@ -90,21 +104,24 @@ noncomputable def guessLaw (K L : ℕ) : Measure (Fin L × ℕ → Fin K) :=
 
 /-- **The number of rounds `T_L` to assemble the word `w` in parallel.** A position is correct
 after `r` rounds exactly when one of its first `r` guesses is the letter of `w` there, because a
-correct position is kept; `T_L` is the least `r` for which every position is correct. -/
+correct position is kept; `T_L` is the least `r` for which every position is correct. It is `0`
+for a guess array on which some position is never correct (the least element of an empty set). -/
 noncomputable def rounds {K L : ℕ} (w : Fin L → Fin K) (g : Fin L × ℕ → Fin K) : ℕ :=
   sInf {r : ℕ | ∀ i : Fin L, ∃ n < r, g (i, n) = w i}
 
 /-- **The expected number of rounds `E[T_L]`** to assemble the word `w` (the Bochner integral of
-`rounds w` against `guessLaw K L`). -/
+`rounds w` against `guessLaw K L`, which is `0` if `rounds w` is not integrable). -/
 noncomputable def expectedRounds (K L : ℕ) (w : Fin L → Fin K) : ℝ :=
   ∫ g, (rounds w g : ℝ) ∂guessLaw K L
 
 /-- **The number of rounds of blind search**: the whole word is re-guessed in every round, so the
-search stops at the first round `n + 1` in which every position shows its letter of `w`. -/
+search stops at the first round `n + 1` in which every position shows its letter of `w`. It is `0`
+for a guess array on which no round guesses the whole word (the least element of an empty set). -/
 noncomputable def blindRounds {K L : ℕ} (w : Fin L → Fin K) (g : Fin L × ℕ → Fin K) : ℕ :=
   sInf {r : ℕ | ∃ n < r, ∀ i : Fin L, g (i, n) = w i}
 
-/-- **The expected number of rounds of blind search** for the word `w`. -/
+/-- **The expected number of rounds of blind search** for the word `w` (the Bochner integral of
+`blindRounds w` against `guessLaw K L`, which is `0` if `blindRounds w` is not integrable). -/
 noncomputable def blindExpectedRounds (K L : ℕ) (w : Fin L → Fin K) : ℝ :=
   ∫ g, (blindRounds w g : ℝ) ∂guessLaw K L
 
@@ -112,14 +129,11 @@ section Model
 
 variable {K L : ℕ}
 
-theorem letterLaw_univ (K : ℕ) : letterLaw K Set.univ = (K : ℝ≥0∞)⁻¹ * K := by
-  simp [letterLaw, Measure.count_univ]
-
 /-- For `K ≠ 0` the uniform law of a letter is a probability measure. -/
 theorem isProbabilityMeasure_letterLaw (hK : K ≠ 0) : IsProbabilityMeasure (letterLaw K) := by
-  refine ⟨?_⟩
-  rw [letterLaw_univ]
-  exact ENNReal.inv_mul_cancel (by exact_mod_cast hK) (ENNReal.natCast_ne_top K)
+  have : NeZero K := ⟨hK⟩
+  unfold letterLaw
+  infer_instance
 
 /-- For `K ≠ 0` the law of all guesses is a probability measure: the model is not vacuous. -/
 theorem isProbabilityMeasure_guessLaw (hK : K ≠ 0) : IsProbabilityMeasure (guessLaw K L) := by
@@ -131,10 +145,11 @@ theorem isProbabilityMeasure_guessLaw (hK : K ≠ 0) : IsProbabilityMeasure (gue
 theorem rounds_zero (w : Fin 0 → Fin K) (g : Fin 0 × ℕ → Fin K) : rounds w g = 0 := by
   simp [rounds]
 
-/-- **The stopping time on a concrete guess array.** If `r` is a round such that every position
-`i` is first guessed correctly in some round `n < r`, and some position is first guessed correctly
-exactly in round `r - 1`, then the word is complete after exactly `r` rounds. -/
-theorem rounds_eq_of_exists_unique {w : Fin L → Fin K} {g : Fin L × ℕ → Fin K} {r : ℕ}
+/-- **The stopping time on a concrete guess array.** If, among the first `r` guesses, every
+position `i` has a guess `g (i, n) = w i`, and for every `r' < r` some position has no correct
+guess among its first `r'`, then the word is complete after exactly `r` rounds:
+`rounds w g = r`. -/
+theorem rounds_eq_of_isLeast {w : Fin L → Fin K} {g : Fin L × ℕ → Fin K} {r : ℕ}
     (hr : ∀ i : Fin L, ∃ n < r, g (i, n) = w i)
     (hmin : ∀ r' < r, ∃ i : Fin L, ∀ n < r', g (i, n) ≠ w i) : rounds w g = r := by
   apply le_antisymm
@@ -165,26 +180,61 @@ end Model
 `E[T_L] = log L / log X + β(L) + O(1 / L)`. -/
 noncomputable def growthBase (K : ℕ) : ℝ := (K : ℝ) / ((K : ℝ) - 1)
 
-/-- **The `k`-th term of the oscillating part of `β`** (index `k + 1` in the source's sum over
-`k ≥ 1`), as a function of `u = log_X L`:
-`Re (Γ(-1 - 2πi(k+1) / log X) exp(2πi(k+1) u) · 2πi(k+1) / log X)`. -/
+/-- **The `k`-th term of the oscillating part of `β`** (index `k + 1` in the sum over `k ≥ 1`), as
+a function of `u = log_X L`:
+`Re (Γ(-1 - 2πi(k+1) / log X) exp(2πi(k+1) u) (1 + 2πi(k+1) / log X))`.
+This is eq. (7) of Wilf and Ewens with its last factor `2πik / log X` replaced by
+`1 + 2πik / log X` (see the module documentation). -/
 noncomputable def oscillationTerm (X u : ℝ) (k : ℕ) : ℝ :=
   (Complex.Gamma (-1 - 2 * π * Complex.I * ((k : ℂ) + 1) / Real.log X) *
     Complex.exp (2 * π * Complex.I * ((k : ℂ) + 1) * u) *
-    (2 * π * Complex.I * ((k : ℂ) + 1) / Real.log X)).re
+    (1 + 2 * π * Complex.I * ((k : ℂ) + 1) / Real.log X)).re
 
 /-- **The oscillating part of `β`** as a function of `u = log_X L`:
-`(2 / log X) Σ_{k ≥ 1} Re (Γ(-1 - 2πik / log X) exp(2πik u) · 2πik / log X)`. It is a `tsum`,
-so it is `0` if the series is not summable; the series converges, and the wanted statement
+`(2 / log X) Σ_{k ≥ 1} Re (Γ(-1 - χ_k) exp(2πik u) (1 + χ_k))` with `χ_k = 2πik / log X`. It is a
+`tsum`, so it is `0` if the series is not summable; the series converges, and the wanted statement
 `WantedExt.Biology.PopulationGenetics.ParallelWordAssemblyWanted.expectedRounds_asymptotics`
 asserts it. -/
 noncomputable def oscillation (X u : ℝ) : ℝ :=
   2 / Real.log X * ∑' k : ℕ, oscillationTerm X u k
 
-/-- **The periodic function `β(L)` of Wilf and Ewens** (eq. (7)):
+/-- **The periodic function `β(L)`** (the corrected eq. (7) of Wilf and Ewens):
 `1/2 + γ / log X + oscillation X (log_X L)`, where `γ` is Euler's constant. -/
 noncomputable def beta (X L : ℝ) : ℝ :=
   1 / 2 + Real.eulerMascheroniConstant / Real.log X + oscillation X (Real.logb X L)
+
+/-- **The classical form of the term**: for `X ≠ 1`, `X > 0`,
+`Γ(-1 - χ) (1 + χ) = -Γ(-χ)`, so
+`oscillationTerm X u k = -Re (Γ(-χ_k) exp(2πi(k+1) u))`, with `χ_k = 2πi(k+1) / log X`. -/
+theorem oscillationTerm_eq_neg_gamma {X : ℝ} (hX : Real.log X ≠ 0) (u : ℝ) (k : ℕ) :
+    oscillationTerm X u k =
+      -(Complex.Gamma (-(2 * π * Complex.I * ((k : ℂ) + 1) / Real.log X)) *
+        Complex.exp (2 * π * Complex.I * ((k : ℂ) + 1) * u)).re := by
+  unfold oscillationTerm
+  set χ : ℂ := 2 * π * Complex.I * ((k : ℂ) + 1) / Real.log X with hχ
+  have him : χ.im = 2 * π * ((k : ℝ) + 1) / Real.log X := by
+    rw [hχ, Complex.div_ofReal_im]
+    simp
+  have hne : (-1 - χ) ≠ 0 := by
+    intro h
+    have h2 := congrArg Complex.im h
+    simp only [Complex.sub_im, Complex.neg_im, Complex.one_im, Complex.zero_im] at h2
+    rw [him] at h2
+    have : 2 * π * ((k : ℝ) + 1) / Real.log X ≠ 0 := by positivity
+    simp_all
+  have hg : Complex.Gamma (-1 - χ + 1) = (-1 - χ) * Complex.Gamma (-1 - χ) :=
+    Complex.Gamma_add_one _ hne
+  have h2 : (-1 - χ + 1) = -χ := by ring
+  rw [h2] at hg
+  have key : Complex.Gamma (-1 - χ) * (1 + χ) = -Complex.Gamma (-χ) := by
+    rw [hg]
+    ring
+  have : Complex.Gamma (-1 - χ) * Complex.exp (2 * π * Complex.I * ((k : ℂ) + 1) * u) * (1 + χ) =
+      -(Complex.Gamma (-χ) * Complex.exp (2 * π * Complex.I * ((k : ℂ) + 1) * u)) := by
+    calc _ = (Complex.Gamma (-1 - χ) * (1 + χ)) *
+          Complex.exp (2 * π * Complex.I * ((k : ℂ) + 1) * u) := by ring
+      _ = _ := by rw [key]; ring
+  rw [this, Complex.neg_re]
 
 theorem oscillationTerm_add_one (X u : ℝ) (k : ℕ) :
     oscillationTerm X (u + 1) k = oscillationTerm X u k := by
@@ -217,28 +267,22 @@ theorem beta_mul_growthBase {X : ℝ} (hX : 1 < X) {L : ℝ} (hL : 0 < L) :
 
 /-! ### The large-alphabet approximation -/
 
-/-- **`log (K / (K - 1)) ≈ 1 / K` for a large alphabet**: `K log (K / (K - 1)) → 1`, so the
-expansion's leading term `log L / log X` is asymptotically `K log L` as the alphabet grows. -/
+/-- **`log (K / (K - 1)) ≈ 1 / K` for a large alphabet**: `K log (K / (K - 1)) → 1` as the number
+`K` of letters grows, so for a fixed word length the leading term `log L / log X` of the expansion
+is asymptotically `K log L`. -/
 theorem tendsto_mul_log_growthBase :
-    Tendsto (fun K : ℝ => K * Real.log (K / (K - 1))) atTop (𝓝 1) := by
-  have hd : HasDerivAt (fun x : ℝ => Real.log (1 - x)) (-1) 0 := by
-    have h1 : HasDerivAt (fun x : ℝ => 1 - x) (-1) 0 := by
-      simpa using (hasDerivAt_id (0 : ℝ)).const_sub 1
-    have := h1.log (by norm_num : (1 - (0 : ℝ)) ≠ 0)
-    convert this using 1
-    norm_num
-  have hs := hd.tendsto_slope_zero
-  have hK : Tendsto (fun K : ℝ => K⁻¹) atTop (𝓝[≠] (0 : ℝ)) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_inv_atTop_zero,
-      (eventually_gt_atTop 0).mono fun K hK => by simpa using hK.ne'⟩
-  have h := (hs.comp hK).neg
-  refine (h.congr' ?_).trans_eq (by simp)
-  filter_upwards [eventually_gt_atTop 1] with K hK1
-  have hK0 : 0 < K := by linarith
-  have hK1' : 0 < K - 1 := by linarith
-  simp only [Function.comp, smul_eq_mul, zero_add, sub_zero, Real.log_one, inv_inv]
-  have : 1 - K⁻¹ = (K - 1) / K := by field_simp
-  rw [this, Real.log_div hK1'.ne' hK0.ne', Real.log_div hK0.ne' hK1'.ne']
+    Tendsto (fun K : ℕ => (K : ℝ) * Real.log (growthBase K)) atTop (𝓝 1) := by
+  have h : Tendsto (fun x : ℝ => x * Real.log (1 + (-1) / x)) atTop (𝓝 (-1)) :=
+    Real.tendsto_mul_log_one_add_div_atTop (-1)
+  have h1 := (h.neg).comp tendsto_natCast_atTop_atTop
+  refine h1.congr' ?_ |>.trans_eq (by simp)
+  filter_upwards [eventually_gt_atTop 1] with K hK
+  have hK0 : (0 : ℝ) < K := by positivity
+  have hK1 : (1 : ℝ) < K := by exact_mod_cast hK
+  have hsub : (0 : ℝ) < (K : ℝ) - 1 := by linarith
+  simp only [Function.comp, growthBase]
+  have : 1 + (-1) / (K : ℝ) = ((K : ℝ) - 1) / K := by field_simp; ring
+  rw [this, Real.log_div hsub.ne' hK0.ne', Real.log_div hK0.ne' hsub.ne']
   ring
 
 end Domains.Biology.PopulationGenetics.ParallelWordAssembly

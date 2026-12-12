@@ -13,29 +13,31 @@ import Mathlib.Tactic.NormNum
 
 /-! # Regression checks for the parallel word-assembly model
 
-Two letters over a two-letter alphabet with target word `(0, 1)`. In the guess array below,
-position `0` shows its letter `0` in every round and position `1` shows `0` in rounds `1` and
-`2` and its letter `1` in round `3`, so the word is complete after exactly `3` rounds. In the
-second array, position `0` is right only in rounds `2` and `3` and position `1` in rounds `1`
-and `3`: parallel selection needs `2` rounds, since a correct letter is kept, while blind search,
-which needs one round with both letters right, needs `3`. -/
+Two letters over a two-letter alphabet with target word `(0, 1)`. In the first guess array,
+position `0` shows its letter `0` in every round, and position `1` shows `0` in rounds `1` and `2`
+and its letter `1` in round `3` (and `0` afterwards), so the word is complete after exactly `3`
+rounds. In the second array, position `0` is wrong only in round `1` and position `1` is wrong
+only in round `2`: parallel selection needs `2` rounds, since a correct letter is kept, while
+blind search, which needs one round with both letters right, needs `3`. -/
 
 namespace DomainsTest.Biology.PopulationGenetics.ParallelWordAssembly
 
 open Domains.Biology.PopulationGenetics.ParallelWordAssembly MeasureTheory
+open scoped Real
 
 private def target : Fin 2 → Fin 2 := ![0, 1]
 
-/-- Position `0` is always right; position `1` is first right in round `3`. -/
+/-- Position `0` is always right; position `1` is first right in round `3` and wrong in rounds
+`1` and `2`. -/
 private def lateSecond : Fin 2 × ℕ → Fin 2 := fun p =>
   if p.1 = 0 then 0 else if p.2 = 2 then 1 else 0
 
-/-- Position `0` is right in rounds `2` and `3`, position `1` in rounds `1` and `3`. -/
+/-- Position `0` is wrong only in round `1`, position `1` only in round `2`. -/
 private def staggered : Fin 2 × ℕ → Fin 2 := fun p =>
   if p.1 = 0 then (if p.2 = 0 then 1 else 0) else (if p.2 = 1 then 0 else 1)
 
 example : rounds target lateSecond = 3 := by
-  refine rounds_eq_of_exists_unique (r := 3) ?_ ?_
+  refine rounds_eq_of_isLeast (r := 3) ?_ ?_
   · intro i
     fin_cases i
     · exact ⟨0, by norm_num, by simp [lateSecond, target]⟩
@@ -46,7 +48,7 @@ example : rounds target lateSecond = 3 := by
     interval_cases n <;> simp [lateSecond, target]
 
 example : rounds target staggered = 2 := by
-  refine rounds_eq_of_exists_unique (r := 2) ?_ ?_
+  refine rounds_eq_of_isLeast (r := 2) ?_ ?_
   · intro i
     fin_cases i
     · exact ⟨1, by norm_num, by simp [staggered, target]⟩
@@ -83,6 +85,18 @@ including the source's `K = 40` letters and `L = 20000` positions. -/
 example : IsProbabilityMeasure (guessLaw 40 20000) := isProbabilityMeasure_guessLaw (by norm_num)
 
 example : IsProbabilityMeasure (guessLaw 2 2) := isProbabilityMeasure_guessLaw (by norm_num)
+
+/-- The letter law is a probability measure for a nonempty alphabet, and the identity
+`Γ(-1 - χ) (1 + χ) = -Γ(-χ)` rewrites the oscillating term into its classical form. -/
+example : IsProbabilityMeasure (letterLaw 2) := isProbabilityMeasure_letterLaw (by norm_num)
+
+example (u : ℝ) (k : ℕ) : oscillationTerm (growthBase 2) u k =
+    -(Complex.Gamma (-(2 * π * Complex.I * ((k : ℂ) + 1) / Real.log (growthBase 2))) *
+      Complex.exp (2 * π * Complex.I * ((k : ℂ) + 1) * u)).re := by
+  refine oscillationTerm_eq_neg_gamma ?_ u k
+  have : growthBase 2 = 2 := by norm_num [growthBase]
+  rw [this]
+  exact (Real.log_pos (by norm_num)).ne'
 
 /-- The alphabet ratio `X = K / (K - 1)` is `2` for two letters and `40 / 39` for forty. -/
 example : growthBase 2 = 2 := by norm_num [growthBase]
