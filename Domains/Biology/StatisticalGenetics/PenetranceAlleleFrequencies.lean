@@ -297,7 +297,7 @@ private lemma grid_remainder (p : Fin 3 → I) (hp : ∀ i, 0 < (p i : ℝ)) :
   have hsq : |R| ^ 2 ≤ (∑ i, b i) ^ 2 := by gcongr
   refine hsq.trans ?_
   change (∑ i, b i) ^ 2 ≤ _
-  exact (sq_sum_three b).trans_eq (by simp only [b, mul_pow, ← pow_mul]; norm_num)
+  exact (sq_sum_three b).trans_eq (by simp only [b, mul_pow, ← pow_mul])
 
 private lemma memLp_counts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Fin 3 → Ω → ℕ} {n : Fin 3 → ℕ} {p : Fin 3 → I} (hX : ∀ i, HasLaw (X i) Bin(n i, p i) P)
