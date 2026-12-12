@@ -14,5 +14,5 @@ Separate the probability hypothesis from the exceptional containment constructio
 
 ## Sources
 
-- [Comparator statement: `OAI.TalagrandDiscreteConvexity.talagrand_discrete_convexity`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TalagrandDiscreteConvexity.lean#L46-L52)
+- [Claimed statement: `OAI.TalagrandDiscreteConvexity.talagrand_discrete_convexity`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TalagrandDiscreteConvexity.lean#L46-L52)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/175.md)
