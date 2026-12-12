@@ -51,28 +51,37 @@ namespace WantedExt.Biology.PopulationDynamics.IncentivePhaseTransitionWanted
 /-- The harmonic number `H_N = ∑_{j=1}^{N-1} 1/j` of the source's equation (9). -/
 noncomputable def harmonic (N : ℕ) : ℝ := ∑ j ∈ range (N - 1), ((j : ℝ) + 1)⁻¹
 
-/-- The coefficients `a_j = H_N + 1/(N-1-j)`, for `j = 0, …, N-2`, of the source's Supporting
-Information. -/
-noncomputable def coeffA (N j : ℕ) : ℝ := harmonic N + ((N : ℝ) - 1 - (j : ℝ))⁻¹
+/-- The coefficients of the source's Supporting Information, for `j = 0, …, N-2`:
+`a_j = H_N + 1/(N-1-j)` for reward, its equation (10), and `â_j = H_N + 1/(1+j)` for
+punishment, its equation (48). -/
+noncomputable def coeffA (reward : Bool) (N j : ℕ) : ℝ :=
+  harmonic N + (if reward then ((N : ℝ) - 1 - (j : ℝ))⁻¹ else ((j : ℝ) + 1)⁻¹)
 
 /-- The polynomial `Q(u) = (1+u) (∑_{j=0}^{N-2} a_j u^j) (∑_{j=0}^{N-1} u^j)` of the source's
-Supporting Information, the numerator of `F`. -/
-noncomputable def qPoly (N : ℕ) (u : ℝ) : ℝ :=
-  (1 + u) * (∑ j ∈ range (N - 1), coeffA N j * u ^ j) * (∑ j ∈ range N, u ^ j)
+Supporting Information, the numerator of `F`: its equation (10) for reward, its equation (49)
+for punishment. -/
+noncomputable def qPoly (reward : Bool) (N : ℕ) (u : ℝ) : ℝ :=
+  (1 + u) * (∑ j ∈ range (N - 1), coeffA reward N j * u ^ j) * (∑ j ∈ range N, u ^ j)
 
-/-- The polynomial `P` of the source's equation (10):
+/-- The polynomial `P` of the source's equation (10) for reward, its equation (48) for
+punishment:
 
 `P(u) = (1+u) [ (∑_{j=0}^{N-2} a_j u^j)(∑_{j=1}^{N-1} j u^{j-1})
               - (∑_{j=1}^{N-2} j a_j u^{j-1})(∑_{j=0}^{N-1} u^j) ]
-      - (∑_{j=0}^{N-2} a_j u^j)(∑_{j=0}^{N-1} u^j)`. -/
-noncomputable def pPoly (N : ℕ) (u : ℝ) : ℝ :=
-  (1 + u) * ((∑ j ∈ range (N - 1), coeffA N j * u ^ j) *
-        (∑ j ∈ Icc 1 (N - 1), (j : ℝ) * u ^ (j - 1)) -
-      (∑ j ∈ Icc 1 (N - 2), (j : ℝ) * coeffA N j * u ^ (j - 1)) * (∑ j ∈ range N, u ^ j)) -
-    (∑ j ∈ range (N - 1), coeffA N j * u ^ j) * (∑ j ∈ range N, u ^ j)
+      - (∑_{j=0}^{N-2} a_j u^j)(∑_{j=0}^{N-1} u^j)`,
 
-/-- The function `F(u) = Q(u)/(u P(u)) - log u` of the source's equation (11). -/
-noncomputable def fFun (N : ℕ) (u : ℝ) : ℝ := qPoly N u / (u * pPoly N u) - Real.log u
+with the coefficients of the case. -/
+noncomputable def pPoly (reward : Bool) (N : ℕ) (u : ℝ) : ℝ :=
+  (1 + u) * ((∑ j ∈ range (N - 1), coeffA reward N j * u ^ j) *
+        (∑ j ∈ Icc 1 (N - 1), (j : ℝ) * u ^ (j - 1)) -
+      (∑ j ∈ Icc 1 (N - 2), (j : ℝ) * coeffA reward N j * u ^ (j - 1)) *
+        (∑ j ∈ range N, u ^ j)) -
+    (∑ j ∈ range (N - 1), coeffA reward N j * u ^ j) * (∑ j ∈ range N, u ^ j)
+
+/-- The function `F(u) = Q(u)/(u P(u)) - log u` of the source's equation (11) for reward, its
+equation (51) for punishment. -/
+noncomputable def fFun (reward : Bool) (N : ℕ) (u : ℝ) : ℝ :=
+  qPoly reward N u / (u * pPoly reward N u) - Real.log u
 
 /-- The variable `u = e^{β(θ+δ)}` in which the sign of the derivative of the cost is read. -/
 noncomputable def uOf (β δ θ : ℝ) : ℝ := Real.exp (β * (θ + δ))
@@ -90,33 +99,36 @@ structure Valid (N : ℕ) (β δ ω : ℝ) : Prop where
   payoff : δ < 0
   level : 0 < ω ∧ ω < 1
 
-/-- **The polynomial `P` and the function `F` govern the cost of institutional reward**
-(Lemma 1.3, equations (10) and (11) and Proposition 1.6 of the source's Supporting
-Information).
+/-- **The polynomial `P` and the function `F` govern the cost** (Lemma 1.3, equations (10) and
+(11), Proposition 1.6 and Proposition 1.8 of the source's Supporting Information for reward,
+and its Section 2, equations (48), (49) and (51), for punishment).
 
-For a valid population, the polynomial `P` has a unique positive root `u₀`, it is greater than
-one, `P` is positive exactly beyond it, and the derivative of the expected cost of reward is
-positive wherever `P(u) ≤ 0` and a positive multiple of `F(u) + βδ` wherever `P(u) > 0`, at
-`u = e^{β(θ+δ)}`. The cost is differentiable in `θ`.
+For a valid population and either case, the polynomial `P` has a unique positive root `u₀`, it
+is greater than one, `P` is positive exactly at the positive reals beyond it, and the
+derivative of the expected cost is positive wherever `P(u) ≤ 0` and a positive multiple of
+`F(u) + βδ` wherever `P(u) > 0`, at `u = e^{β(θ+δ)}`. The cost is differentiable in `θ`, and
+`F` attains a least value on `(u₀, ∞)`, so the hypotheses of the statements below can hold.
 
 Source: Duong and Han, arXiv:2103.01131v1, Supporting Information, Lemma 1.3, equations (10)
-and (11), and Proposition 1.6. -/
-theorem_wanted reward_cost_sign_is_governed_by_F
-    (N : ℕ) (β δ ω : ℝ) (hv : Valid N β δ ω) :
-    ∃! u₀ : ℝ, 0 < u₀ ∧ pPoly N u₀ = 0 ∧
-      (1 < u₀ ∧ {u : ℝ | 0 < pPoly N u} = Ioi u₀ ∧
-        Differentiable ℝ (expectedCost true N β δ) ∧
-        (∀ θ : ℝ, pPoly N (uOf β δ θ) ≤ 0 → 0 < deriv (expectedCost true N β δ) θ) ∧
-        ∀ θ : ℝ, 0 < pPoly N (uOf β δ θ) →
-          ∃ k : ℝ, 0 < k ∧
-            deriv (expectedCost true N β δ) θ = k * (fFun N (uOf β δ θ) + β * δ))
+and (11), Propositions 1.6 and 1.8, and Section 2, equations (46) to (51). -/
+theorem_wanted cost_sign_is_governed_by_F
+    (reward : Bool) (N : ℕ) (β δ ω : ℝ) (hv : Valid N β δ ω) :
+    ∃! u₀ : ℝ, 0 < u₀ ∧ pPoly reward N u₀ = 0 ∧
+      (1 < u₀ ∧ {u : ℝ | 0 < u ∧ 0 < pPoly reward N u} = Ioi u₀ ∧
+        Differentiable ℝ (expectedCost reward N β δ) ∧
+        (∃ Fstar : ℝ, IsLeast (fFun reward N '' Ioi u₀) Fstar) ∧
+        (∀ θ : ℝ, pPoly reward N (uOf β δ θ) ≤ 0 → 0 < deriv (expectedCost reward N β δ) θ) ∧
+        ∀ θ : ℝ, 0 < pPoly reward N (uOf β δ θ) →
+          ∃ k : ℝ, 0 < k ∧ deriv (expectedCost reward N β δ) θ =
+            k * (fFun reward N (uOf β δ θ) + β * δ))
 
 /-- **The phase transition in the optimal per-capita incentive** (Theorem 3.2(1) and the first
 clause of Theorem 3.2(2) of the source).
 
-Let `u₀` be the unique positive root of `P`, let `F*` be the least value of `F` on `(u₀, ∞)`,
-which Proposition 1.8 of the Supporting Information attains, and let `β* = -F*/δ`. Then `β*` is
-positive, and for the expected cost of institutional reward:
+Let `u₀` be the unique positive root of `P`, beyond which it is positive on the positive reals,
+let `F*` be the least value of `F` on `(u₀, ∞)`, which Proposition 1.8 of the Supporting
+Information attains, and let `β* = -F*/δ`. Then `β*` is positive, and for the expected cost of
+institutional reward or of punishment:
 
 1. below the threshold, `β ≤ β*`, the cost is non-decreasing on `[θ₀, ∞)`, so the cheapest
    admissible incentive is the smallest one;
@@ -124,30 +136,30 @@ positive, and for the expected cost of institutional reward:
    whatever the population size: there are three incentives, in order, at which it is positive,
    negative and positive.
 
-Source: Duong and Han, arXiv:2103.01131v1, Theorem 3.2, with Proposition 1.8 of the Supporting
-Information for the minimizer. -/
+Source: Duong and Han, arXiv:2103.01131v1, Theorem 3.2, with Propositions 1.8 and its
+counterpart in Section 2 of the Supporting Information for the minimizer. -/
 theorem_wanted incentive_cost_phase_transition
-    (N : ℕ) (β δ ω u₀ Fstar : ℝ) (hv : Valid N β δ ω)
-    (hroot : {u : ℝ | 0 < pPoly N u} = Ioi u₀)
-    (hFstar : IsLeast (fFun N '' Ioi u₀) Fstar) :
+    (reward : Bool) (N : ℕ) (β δ ω u₀ Fstar : ℝ) (hv : Valid N β δ ω)
+    (hroot : {u : ℝ | 0 < u ∧ 0 < pPoly reward N u} = Ioi u₀)
+    (hFstar : IsLeast (fFun reward N '' Ioi u₀) Fstar) :
     0 < -Fstar / δ ∧
       (β ≤ -Fstar / δ →
-        MonotoneOn (expectedCost true N β δ) (Ici (θzero N β δ ω)) ∧
-          IsLeast (expectedCost true N β δ '' Ici (θzero N β δ ω))
-            (expectedCost true N β δ (θzero N β δ ω))) ∧
+        MonotoneOn (expectedCost reward N β δ) (Ici (θzero N β δ ω)) ∧
+          IsLeast (expectedCost reward N β δ '' Ici (θzero N β δ ω))
+            (expectedCost reward N β δ (θzero N β δ ω))) ∧
       (-Fstar / δ < β →
         ∃ t₁ t₂ t₃ : ℝ, t₁ < t₂ ∧ t₂ < t₃ ∧
-          0 < deriv (expectedCost true N β δ) t₁ ∧
-          deriv (expectedCost true N β δ) t₂ < 0 ∧
-          0 < deriv (expectedCost true N β δ) t₃)
+          0 < deriv (expectedCost reward N β δ) t₁ ∧
+          deriv (expectedCost reward N β δ) t₂ < 0 ∧
+          0 < deriv (expectedCost reward N β δ) t₃)
 
 /-- **The shape of the cost above the threshold, for a population of at most a hundred**
 (Theorem 3.2(2) and Algorithm 3.3 of the source).
 
 For `β > β*` and `N ≤ 100` the derivative changes sign exactly twice: there are `θ₁ < θ₂` with
 the cost increasing before `θ₁`, decreasing between `θ₁` and `θ₂` and increasing after `θ₂`,
-where `e^{β(θ₂+δ)}` is the largest root of `F(u) + βδ = 0`. The cheapest admissible incentive
-is then `θ₀` if `θ₂ ≤ θ₀`, and otherwise one of `θ₀` and `θ₂`.
+where `e^{β(θ₂+δ)}` is the largest root of `F(u) + βδ = 0` beyond `u₀`. The cheapest admissible
+incentive is then `θ₀` if `θ₂ ≤ θ₀`, and otherwise one of `θ₀` and `θ₂`.
 
 The source obtains the count of sign changes for `N ≤ 100` "by direct computations (using
 Mathematica)", through the Sturm sequence of the polynomial whose positive roots it counts
@@ -157,40 +169,41 @@ population size can be removed.
 Source: Duong and Han, arXiv:2103.01131v1, Theorem 3.2(2) and Algorithm 3.3, with
 Proposition 1.8 of the Supporting Information. -/
 theorem_wanted incentive_cost_two_sign_changes
-    (N : ℕ) (β δ ω u₀ Fstar : ℝ) (hv : Valid N β δ ω) (hN : N ≤ 100)
-    (hroot : {u : ℝ | 0 < pPoly N u} = Ioi u₀)
-    (hFstar : IsLeast (fFun N '' Ioi u₀) Fstar) (hβ : -Fstar / δ < β) :
+    (reward : Bool) (N : ℕ) (β δ ω u₀ Fstar : ℝ) (hv : Valid N β δ ω) (hN : N ≤ 100)
+    (hroot : {u : ℝ | 0 < u ∧ 0 < pPoly reward N u} = Ioi u₀)
+    (hFstar : IsLeast (fFun reward N '' Ioi u₀) Fstar) (hβ : -Fstar / δ < β) :
     ∃ θ₁ θ₂ : ℝ, θ₁ < θ₂ ∧
-      IsGreatest {u : ℝ | u₀ < u ∧ fFun N u + β * δ = 0} (uOf β δ θ₂) ∧
-      StrictMonoOn (expectedCost true N β δ) (Iic θ₁) ∧
-      StrictAntiOn (expectedCost true N β δ) (Icc θ₁ θ₂) ∧
-      StrictMonoOn (expectedCost true N β δ) (Ici θ₂) ∧
+      IsGreatest {u : ℝ | u₀ < u ∧ fFun reward N u + β * δ = 0} (uOf β δ θ₂) ∧
+      StrictMonoOn (expectedCost reward N β δ) (Iic θ₁) ∧
+      StrictAntiOn (expectedCost reward N β δ) (Icc θ₁ θ₂) ∧
+      StrictMonoOn (expectedCost reward N β δ) (Ici θ₂) ∧
       ((θ₂ ≤ θzero N β δ ω →
-          IsLeast (expectedCost true N β δ '' Ici (θzero N β δ ω))
-            (expectedCost true N β δ (θzero N β δ ω))) ∧
+          IsLeast (expectedCost reward N β δ '' Ici (θzero N β δ ω))
+            (expectedCost reward N β δ (θzero N β δ ω))) ∧
         (θzero N β δ ω < θ₂ →
-          IsLeast (expectedCost true N β δ '' Ici (θzero N β δ ω))
-            (min (expectedCost true N β δ (θzero N β δ ω))
-              (expectedCost true N β δ θ₂))))
+          IsLeast (expectedCost reward N β δ '' Ici (θzero N β δ ω))
+            (min (expectedCost reward N β δ (θzero N β δ ω))
+              (expectedCost reward N β δ θ₂))))
 
-/-- **The three-player reward case** (Example 1.1 of the source's Supporting Information, and
-Example 4.1 of its main text).
+/-- **The three-player reward case** (Example 1.1 of the source's Supporting Information).
 
-For `N = 3` the polynomial of equation (10) is `P(u) = 2u² - u - 5/2`, so it is positive beyond
-`u₀ = (1 + √21)/4`, the function of equation (11) is
+For `N = 3` the polynomial of equation (10) is `P(u) = 2u² - u - 5/2`, so it is positive at the
+positive reals beyond `u₀ = (1 + √21)/4`, the function of equation (11) is
 
 `F(u) = (u+1)(5u+4)(u²+u+1) / (u(4u² - 2u - 5)) - log u`,
 
 and the expected cost of reward is `(9θ/4)(5 + (4e^x - 1)/(1 + e^x + e^{2x}))` at
 `x = β(θ + δ)`.
 
-Source: Duong and Han, arXiv:2103.01131v1, Supporting Information, Example 1.1, which prints
-`F` with the denominator `u(4u² - 2u - 5)`; the main text's Example 4.1 prints the same
-function over `u(2u² - u - 5/2)`, with the factor two carried in its numerator. -/
+The main text's Example 4.1 prints the denominator `u(2u² - u - 5/2)` without the factor one
+half in its numerator, a misprint: its stated `F* ≈ 10.9291` is that of the Supporting
+Information's formula.
+
+Source: Duong and Han, arXiv:2103.01131v1, Supporting Information, Example 1.1. -/
 theorem_wanted three_player_reward_case
     (β δ ω : ℝ) (hv : Valid 3 β δ ω) :
-    (∀ u : ℝ, pPoly 3 u = 2 * u ^ 2 - u - 5 / 2) ∧
-      (∀ u : ℝ, 0 < u → u ≠ 0 → fFun 3 u =
+    (∀ u : ℝ, pPoly true 3 u = 2 * u ^ 2 - u - 5 / 2) ∧
+      (∀ u : ℝ, 0 < u → fFun true 3 u =
         (u + 1) * (5 * u + 4) * (u ^ 2 + u + 1) / (u * (4 * u ^ 2 - 2 * u - 5))
           - Real.log u) ∧
       (∀ θ : ℝ, expectedCost true 3 β δ θ =
