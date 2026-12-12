@@ -28889,7 +28889,6 @@
   "WantedExt/Dynamics/SmaleHorseshoeConjugacyWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "WantedExt/Dynamics/SmaleHorseshoeMapWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "WantedExt/Dynamics/TranscriticalBifurcationWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
-  "WantedExt/Dynamics/SaddleNodeBifurcationWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "WantedExt/Dynamics/TrigonometricAbelLimitCyclesAMR46Problem0006Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Period functions and limit cycles of planar systems"},
   "WantedExt/Dynamics/TwoOscillatorKuramotoPhaseDiffWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/UnipotentFlowsWanted": {"to": "Dynamics/homogeneous-dynamics", "title": "Unipotent flows"},
