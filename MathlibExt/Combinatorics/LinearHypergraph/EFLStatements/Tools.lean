@@ -162,12 +162,12 @@ def Lemma44ExactStatement : Prop :=
     (Fintype.card W : ℝ) ≤ 4 * r ^ 2 * D ^ 2 * (Fintype.card V + r * Fintype.card V * D)
 
 /-- **Theorem 4.5 (Vizing).** Every graph $G$ with $\Delta(G) \le D$ satisfies
-$\chi'(G) \le D + 1$; if moreover $G$ has at most two vertices of degree $D$, then
-$\chi'(G) \le D$. -/
+$\chi'(G) \le D + 1$; if moreover $D > 0$ and $G$ has at most two vertices of degree $D$,
+then $\chi'(G) \le D$. -/
 def Thm45Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : Finset (Finset V)), (∀ e ∈ G, e.card = 2) →
   ∀ D : ℕ, (∀ v, degree G v ≤ D) →
-    EdgeColorable G (D + 1) ∧ ((univ.filter fun v => degree G v = D).card ≤ 2 →
+    EdgeColorable G (D + 1) ∧ (0 < D → (univ.filter fun v => degree G v = D).card ≤ 2 →
       EdgeColorable G D)
 
 /-- **Theorem 4.6 (Kahn).** Let $\alpha \in (0, 1)$ and $r \ge 2$. For every sufficiently

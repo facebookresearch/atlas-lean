@@ -446,7 +446,7 @@ theorem exists_matching_or_edgeColorable (h45 : Thm45Statement) {V : Type} [Fint
           omega
         obtain ⟨-, hcol⟩ := h45 V (H \ insert e M₁) hG2 (Fintype.card V - 1)
           fun v => (hdegG v).trans (hdegle v)
-        obtain ⟨c', hc'⟩ := hcol ((card_le_card hone).trans (by simp))
+        obtain ⟨c', hc'⟩ := hcol (by omega) ((card_le_card hone).trans (by simp))
         refine ⟨fun f => if f ∈ insert e M₁ then ⟨Fintype.card V - 1, by omega⟩
           else Fin.castLE (by omega) (c' f), ?_⟩
         intro f hf g hg hfg hint
