@@ -27,8 +27,9 @@ susceptible partner at rate `β`; infection is permanent until the carrier leave
 
 Because individuals are exchangeable, the epidemic is a continuous-time Markov chain on the
 counts of a `State`: individuals without a partner, susceptible or infected; partnerships of two
-susceptibles, of a susceptible and an infected, and of two infected; and the number of individuals
-infected so far.
+susceptibles, of a susceptible and an infected, and of two infected; and the number of free
+binding sites of infected individuals created so far (`State.created`), which counts the
+individuals of the free-binding-site branching process that the source follows.
 
 ## Main definitions
 
@@ -42,9 +43,9 @@ infected so far.
 * `State.freeSiteFraction`: the fraction of binding sites that are free.
 * `Parameters.IsNetworkStationary`: a probability distribution of partnership configurations
   without infection that satisfies the global balance equations of the chain.
-* `seedInfection` and `Parameters.noOutbreakProbability`: the probability, from a stationary
+* `seedInfection` and `Parameters.probFewerThanFreeSites`: the probability, from a stationary
   partnership configuration in which one individual without a partner is infected, that fewer
-  than `K` individuals are ever infected.
+  than `K` free binding sites of infected individuals are ever created, the first one included.
 
 ## References
 
@@ -88,8 +89,11 @@ structure Parameters where
 
 /-- **Counts describing the epidemic.** `s` and `i` are the numbers of susceptible and infected
 individuals without a partner; `ss`, `si` and `ii` the numbers of partnerships of two
-susceptibles, of a susceptible and an infected, and of two infected; `e` the number of
-individuals infected so far, the initial case included.
+susceptibles, of a susceptible and an infected, and of two infected; `created` the number of
+free binding sites of infected individuals created so far, the seeded one included (an infected
+individual that regains a free binding site, by the end of a partnership with a susceptible or by
+the end of a partnership of two infected individuals, creates one for each infected member that
+survives it).
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 2 (the state of the Markov
@@ -105,12 +109,13 @@ structure State where
   si : ℕ
   /-- Partnerships of two infected individuals. -/
   ii : ℕ
-  /-- Number of individuals infected so far. -/
-  e : ℕ
+  /-- Number of free binding sites of infected individuals created so far. -/
+  created : ℕ
   deriving DecidableEq
 
 /-- The counts as a tuple. -/
-def State.toProd (x : State) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ := (x.s, x.i, x.ss, x.si, x.ii, x.e)
+def State.toProd (x : State) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ :=
+  (x.s, x.i, x.ss, x.si, x.ii, x.created)
 
 theorem State.toProd_injective : Function.Injective State.toProd := by
   rintro ⟨a, b, c, d, e, f⟩ ⟨a', b', c', d', e', f'⟩ h
@@ -153,6 +158,8 @@ inductive Event where
   | transmit
   deriving DecidableEq
 
+-- `deriving Fintype` fails on this inductive type (the generated instance has metavariables),
+-- so the list of its sixteen constructors is given by hand.
 instance : Fintype Event :=
   ⟨{.entrantAlone, .entrantPairsSusceptible, .entrantPairsInfected, .leaveSusceptibleAlone,
     .leaveInfectedAlone, .leaveFromSusceptiblePair, .leaveSusceptibleOfMixedPair,
@@ -162,7 +169,11 @@ instance : Fintype Event :=
 
 /-- **State after an event.** The counts after each kind of event at `x`; counts that an event
 would take below `0` stay at `0` (truncated subtraction), which only happens for events whose rate
-at `x` is `0`.
+at `x` is `0`. The count `created` of free binding sites of infected individuals grows by `1` when
+a partnership of an infected and a susceptible individual ends by separation or by the death of the
+susceptible one, and when a partnership of two infected individuals ends by the death of one of
+them (the survivor regains a free site); by `2` when it ends by separation. It does not change at
+any other event.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 2. -/
@@ -173,16 +184,18 @@ def eventSucc : Event → State → State
   | .leaveSusceptibleAlone, x => { x with s := x.s - 1 }
   | .leaveInfectedAlone, x => { x with i := x.i - 1 }
   | .leaveFromSusceptiblePair, x => { x with ss := x.ss - 1, s := x.s + 1 }
-  | .leaveSusceptibleOfMixedPair, x => { x with si := x.si - 1, i := x.i + 1 }
+  | .leaveSusceptibleOfMixedPair, x =>
+      { x with si := x.si - 1, i := x.i + 1, created := x.created + 1 }
   | .leaveInfectedOfMixedPair, x => { x with si := x.si - 1, s := x.s + 1 }
-  | .leaveFromInfectedPair, x => { x with ii := x.ii - 1, i := x.i + 1 }
+  | .leaveFromInfectedPair, x => { x with ii := x.ii - 1, i := x.i + 1, created := x.created + 1 }
   | .separateSusceptiblePair, x => { x with ss := x.ss - 1, s := x.s + 2 }
-  | .separateMixedPair, x => { x with si := x.si - 1, s := x.s + 1, i := x.i + 1 }
-  | .separateInfectedPair, x => { x with ii := x.ii - 1, i := x.i + 2 }
+  | .separateMixedPair, x =>
+      { x with si := x.si - 1, s := x.s + 1, i := x.i + 1, created := x.created + 1 }
+  | .separateInfectedPair, x => { x with ii := x.ii - 1, i := x.i + 2, created := x.created + 2 }
   | .pairSusceptibles, x => { x with s := x.s - 2, ss := x.ss + 1 }
   | .pairSusceptibleInfected, x => { x with s := x.s - 1, i := x.i - 1, si := x.si + 1 }
   | .pairInfecteds, x => { x with i := x.i - 2, ii := x.ii + 1 }
-  | .transmit, x => { x with si := x.si - 1, ii := x.ii + 1, e := x.e + 1 }
+  | .transmit, x => { x with si := x.si - 1, ii := x.ii + 1 }
 
 namespace Parameters
 
@@ -224,9 +237,9 @@ theorem pIn_le_one : p.pIn ≤ 1 := by
   unfold pIn
   linarith [p.freeSiteFractionRoot_pos]
 
-open scoped Classical in
 /-- **Event rates for the expected population size `N`.** At the state `x`, with
-`n = N`, `pIn` the probability `p_in` and `f = x.s + x.i` individuals without a partner:
+one binding site per individual (`n = 1`), `pIn` the probability `p_in` and
+`f = x.s + x.i` individuals without a partner:
 
 * an entrant arrives alone at rate `μ N (1 - p_in)`, and also at rate `μ N p_in` when `f = 0`
   (no one to pair with); it pairs with a susceptible at rate `μ N p_in x.s / f` and with an
@@ -317,33 +330,34 @@ noncomputable def stateAt (N : ℕ) (x₀ : State) (ω : ℕ → (State → Stat
   JumpHold.path (EventJumpHold.holdRate (p.eventRate N)) x₀ ω t
 
 /-- **Stationary partnership configurations.** A probability distribution `π` on states supported
-on states without infection (no infected individuals, no infected partnerships, no infected so
-far) that satisfies the global balance equations of the chain: for every state `y`, the rate of
+on states without infection (no infected individuals, no infected partnerships, nothing created
+so far) that satisfies the global balance equations of the chain: for every state `y`, the rate of
 entering `y` under `π`, `∑ₓ π x ∑_{e : succ e x = y} rate e x`, equals the rate of leaving it,
-`π y · ∑ₑ rate e y` (events that keep the state appear on both sides). For a chain that does not
-explode, as this one, this is the stationary distribution of the partnership network.
+`π y · ∑ₑ rate e y` (events that keep the state appear on both sides). These are the global
+balance equations of the infection-free partnership network; that a solution is a stationary
+distribution of the chain (non-explosion is not shown here) is not part of this definition.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 2 (the infection is
 introduced when the distribution of the configuration of the network is stationary). -/
 def IsNetworkStationary (N : ℕ) (π : PMF State) : Prop :=
-  (∀ x, π x ≠ 0 → x.i = 0 ∧ x.si = 0 ∧ x.ii = 0 ∧ x.e = 0) ∧
+  (∀ x, π x ≠ 0 → x.i = 0 ∧ x.si = 0 ∧ x.ii = 0 ∧ x.created = 0) ∧
     ∀ y, ∑' x, (π x).toReal *
         (∑ e ∈ Finset.univ.filter (fun e => eventSucc e x = y), p.eventRate N e x) =
       (π y).toReal * EventJumpHold.totalRate (p.eventRate N) y
 
 end Parameters
 
-/-- **Infecting one individual without a partner.** If some individual has no partner, one
-susceptible individual without a partner becomes infected, and the count of infected individuals
-rises by one; otherwise the state is unchanged.
+/-- **Infecting one individual without a partner.** If some susceptible individual has no partner,
+one such individual becomes infected, and the count of created free binding sites of infected
+individuals rises by one; otherwise the state is unchanged.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 2 (the infection is introduced
 by a single infectious individual) and Section 3.2 (an infected individual with a free binding
 site). -/
 def seedInfection (x : State) : State :=
-  if 0 < x.s then { x with s := x.s - 1, i := x.i + 1, e := x.e + 1 } else x
+  if 0 < x.s then { x with s := x.s - 1, i := x.i + 1, created := x.created + 1 } else x
 
 /-- **The fraction of free binding sites.** With one binding site per individual, the free sites
 are the `x.s + x.i` individuals without a partner among `x.s + x.i + 2 (x.ss + x.si + x.ii)`
@@ -364,19 +378,21 @@ namespace Parameters
 
 variable (p : Parameters)
 
-/-- **Probability that fewer than `K` individuals are ever infected.** For an expected population
-size `N`, a distribution `π` of partnership configurations and `K : ℕ`: the average over `π` of
-the probability that the jump chain started from the configuration with one individual without a
-partner infected (`seedInfection`) never reaches a state with `K` or more individuals infected so
-far (`State.e`). With `K` fixed and `N → ∞`, this is the probability that the outbreak started by
-one infected individual with a free binding site stays below `K` infections.
+/-- **Probability that fewer than `K` free binding sites of infected individuals are ever
+created.** For an expected population size `N`, a distribution `π` of partnership configurations
+and `K : ℕ`: the average over `π` of the probability that the jump chain started from the
+configuration with one individual without a partner infected (`seedInfection`) never reaches a
+state with `K` or more created free binding sites of infected individuals (`State.created`, the
+seeded one included).
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
-partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 3.2 (the probability of a
-minor outbreak starting from one infected individual with a free binding site). -/
-noncomputable def noOutbreakProbability (N : ℕ) (π : PMF State) (K : ℕ) : ℝ :=
+partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 3.2: the free binding sites of
+infected individuals, each of which the source treats as a new individual of the approximating
+branching process when it is created. The counter and this probability are defined here. -/
+noncomputable def probFewerThanFreeSites (N : ℕ) (π : PMF State) (K : ℕ) : ℝ :=
   ∑' x, (π x).toReal *
-    (p.inputMeasure N).real {ω | ∀ n, (ProbabilityTheory.ctmcJumpChain (seedInfection x) ω n).e < K}
+    (p.inputMeasure N).real
+      {ω | ∀ n, (ProbabilityTheory.ctmcJumpChain (seedInfection x) ω n).created < K}
 
 end Parameters
 

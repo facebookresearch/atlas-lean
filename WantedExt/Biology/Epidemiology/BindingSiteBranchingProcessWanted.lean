@@ -10,26 +10,31 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.BindingSiteEpidemicProcess
+public import MathlibExt.Probability.BranchingProcess.TotalProgeny
 
 /-!
-# The exact free-binding-site branching process for monogamous partnerships
+# The free-binding-site branching process for monogamous partnerships
 
 Target statements from Lashari and Trapman's branching-process analysis of an SI epidemic on a
 dynamic partnership network with one binding site per individual (`n = 1`):
 
-* the free-site fraction `F = freeSiteFractionRoot ρ σ` solves `ρ F² = σ (1 - F)` and is the
-  stable equilibrium of the equation for the empirical free-site fraction, which the fraction
-  follows as the population size `N → ∞` (Lemma 1);
-* the number `Y` of new free binding sites that one free binding site of an infected individual
-  produces has the law `offspringLaw`, which is a probability measure; the Galton–Watson process
-  with this offspring law has mean offspring number `R̂₀` and is certain to die out exactly when
-  `R̂₀ ≤ 1`;
-* its extinction probability is the minor-outbreak probability `q̂_φ`, in its two closed forms;
+* the free-site fraction `F = freeSiteFractionRoot ρ σ` is the unique positive solution of
+  `ρ F² = σ (1 - F)` and an asymptotically stable equilibrium of the equation that the empirical
+  free-site fraction follows as the population size `N → ∞` (Lemma 1, whose convergence statement
+  is `freeSiteFraction_tendsto_solution`);
+* the numbers `Y ∈ {0, 1, 2}` of new free binding sites that a free binding site of an infected
+  individual produces have the law `offspringLaw`, which is a probability measure; the
+  Galton–Watson process with this offspring law has mean offspring number `R̂₀` and is certain to
+  die out exactly when `R̂₀ ≤ 1`;
+* that process is asymptotically exact: in the epidemic chain started from one infected individual
+  with a free binding site, the probability that fewer than `K` free binding sites of infected
+  individuals are ever created tends, as `N → ∞`, to the probability that the Galton–Watson
+  process has total progeny less than `K`, for every `K`; as a consequence, the probability of
+  fewer than `K` of them is, as `N → ∞` and then `K → ∞`, the extinction probability of the
+  process;
+* its extinction probability is `q̂_φ`, in its two closed forms;
 * for `R₀ > 1`, `q_φ = q̂_φ + μ² (R₀ - 1) / (σ (σ + μ) R₀) > q̂_φ`, where `q_φ` is the source's
-  formula for the naive process;
-* the process is asymptotically exact as `N → ∞`: from one infected individual with a free
-  binding site in a stationary network, the probability that fewer than `K` individuals are ever
-  infected tends, as `N → ∞` and then `K → ∞`, to the extinction probability of this process.
+  formula for the naive process.
 
 The definitions come from `Domains.Biology.Epidemiology.BindingSiteBranchingProcess` (formulas)
 and `Domains.Biology.Epidemiology.BindingSiteEpidemicProcess` (the finite-population chain).
@@ -43,8 +48,8 @@ of the number of partners of an individual.
 
 * A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic partnership
   network*, Journal of Mathematical Biology 76(1) (2018) 265–294,
-  <https://doi.org/10.1007/s00285-017-1147-0>: Lemma 1, Eqs. (1)–(5), (7)–(9) and the comparison
-  of extinction probabilities in Section 3.
+  <https://doi.org/10.1007/s00285-017-1147-0>: Lemma 1 (Appendix A), Eqs. (1)–(5), (7)–(9) and the
+  comparison of extinction probabilities in Section 3.
 -/
 
 @[expose] public section
@@ -52,15 +57,17 @@ of the number of partners of an individual.
 open MeasureTheory Filter Topology Set
 open MathlibExt.Probability
 
-namespace WantedExt.Biology.Epidemiology.BindingSiteBranchingProcess
+namespace WantedExt.Biology.Epidemiology.BindingSiteBranchingProcessWanted
 
 open Domains.Biology.Epidemiology.BindingSiteBranchingProcess
 open Domains.Biology.Epidemiology.BindingSiteEpidemicProcess
 
-/-- **Stationary free-site fraction.** For `ρ > 0` and `σ > 0`, the free-site fraction
-`F = (-σ + √(σ² + 4ρσ)) / (2ρ)` (`freeSiteFractionRoot ρ σ`) solves `ρ F² = σ (1 - F)`, and it is
-the only positive solution of this equation: the stationarity of the number of partners of an
-individual requires `F = 1 - p_in` to solve `ρ F² = σ (1 - F)`.
+/-- **The free-site fraction is the unique positive solution of its equation.** For `ρ > 0` and
+`σ > 0`, the free-site fraction `F = (-σ + √(σ² + 4ρσ)) / (2ρ)` (`freeSiteFractionRoot ρ σ`)
+solves `ρ F² = σ (1 - F)`, and it is the only positive solution of this equation. The source
+derives the equation from the requirement that the number of partners of an individual be
+stationary when entrants have a `Bin(n, 1 - F)` number of partners; that derivation is not stated
+here.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 2, Eqs. (1) and (2). -/
@@ -69,17 +76,19 @@ theorem_wanted freeSiteFractionRoot_unique_pos_solution {ρ σ : ℝ} (hρ : 0 <
       ∀ F : ℝ, 0 < F → ρ * F ^ 2 = σ * (1 - F) → F = freeSiteFractionRoot ρ σ
 
 /-- **The free-site fraction is the stable equilibrium of its differential equation.** Let
-`ρ > 0`, `σ > 0`, `μ ≥ 0`, `F = freeSiteFractionRoot ρ σ` and `p_in = 1 - F`. Then `F` is an
+`ρ > 0`, `σ > 0`, `μ > 0`, `F = freeSiteFractionRoot ρ σ` and `p_in = 1 - F`. Then `F` is an
 equilibrium of `dφ/dt = freeSiteFractionDrift ρ σ μ p_in φ`
 (`-ρ φ² + σ (1 - φ) - 2μ (p_in - (1 - φ))`), and it is asymptotically stable: for every `ε > 0`
-there is a `δ > 0` such that every solution `φ` on `[0, ∞)` (with a right derivative at each
-`t ≥ 0`) with `|φ 0 - F| < δ` has `|φ t - F| < ε` for all `t ≥ 0` and `φ t → F` as `t → ∞`.
+there is a `δ > 0` such that every function `φ` that has, at each `t ≥ 0`, the derivative
+`freeSiteFractionDrift ρ σ μ p_in (φ t)` within `[0, ∞)` (so it is differentiable on `(0, ∞)` and
+from the right at `0`) and satisfies `|φ 0 - F| < δ` has `|φ t - F| < ε` for all `t ≥ 0` and
+`φ t → F` as `t → ∞`.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 2, Lemma 1 and the
 asymptotically stable equilibrium of its Eq. (3); stability in this sense is stated here. -/
 theorem_wanted freeSiteFractionDrift_asymptotically_stable {ρ σ μ : ℝ} (hρ : 0 < ρ)
-    (hσ : 0 < σ) (hμ : 0 ≤ μ) :
+    (hσ : 0 < σ) (hμ : 0 < μ) :
     freeSiteFractionDrift ρ σ μ (1 - freeSiteFractionRoot ρ σ) (freeSiteFractionRoot ρ σ) = 0 ∧
       ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ φ : ℝ → ℝ,
         (∀ t : ℝ, 0 ≤ t → HasDerivWithinAt φ
@@ -90,21 +99,21 @@ theorem_wanted freeSiteFractionDrift_asymptotically_stable {ρ σ μ : ℝ} (hρ
 
 /-- **The free-site fraction follows its differential equation as `N → ∞` (Lemma 1).** Let `p` be
 positive rates and, for each expected population size `N`, `x₀ N` an initial state of the epidemic
-chain (`Parameters.inputMeasure p N`) whose population size divided by `N` tends to `1` and whose
-fraction of free binding sites (`State.freeSiteFraction`) tends to `F₀`. Let `φ` solve
-`φ' = freeSiteFractionDrift ρ σ μ p_in φ` on `[0, ∞)` (with a right derivative at each `t ≥ 0`)
-with `φ 0 = F₀`, where `p_in = p.pIn`. Then for every `T` and `ε > 0` the probability that the
-fraction of free binding sites of the chain, started at `x₀ N`, differs from `φ t` by more than
-`ε` at some time `t ∈ [0, T]` tends to `0` as `N → ∞`. The condition on the population size is
-the source's use of `N*(t) / N → 1`, which closes the equation for the fraction.
+chain (`Parameters.inputMeasure p N`) whose population size satisfies
+`|N*(0) - N| ≤ N ^ (2/3)` for all large `N` and whose fraction of free binding sites
+(`State.freeSiteFraction`) tends to `F₀`. Let `φ` have, at each `t ≥ 0`, the derivative
+`freeSiteFractionDrift ρ σ μ p_in (φ t)` within `[0, ∞)` (with `p_in = p.pIn`) and `φ 0 = F₀`. Then
+for every `T` and `ε > 0` the probability that the fraction of free binding sites of the chain,
+started at `x₀ N`, differs from `φ t` by more than `ε` at some time `t ∈ [0, T]` tends to `0` as
+`N → ∞`.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 2, Lemma 1 (on every bounded
-interval with probability tending to `1`). The initial conditions are not spelled out in the
-source; they are made explicit here. -/
+interval with probability tending to `1`), and the initial conditions of its Appendix A:
+`F_N(0) → F(0)` and Eq. (23), `|N*_N(0) - N| ≤ N^{2/3}`. -/
 theorem_wanted freeSiteFraction_tendsto_solution
     (p : Parameters) (x₀ : ℕ → State) (F₀ : ℝ)
-    (hpop : Tendsto (fun N : ℕ => ((x₀ N).population : ℝ) / N) atTop (𝓝 1))
+    (hpop : ∀ᶠ N : ℕ in atTop, |((x₀ N).population : ℝ) - N| ≤ (N : ℝ) ^ ((2 : ℝ) / 3))
     (hfree : Tendsto (fun N : ℕ => (x₀ N).freeSiteFraction) atTop (𝓝 F₀))
     (φ : ℝ → ℝ) (hφ₀ : φ 0 = F₀)
     (hφ : ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt φ
@@ -177,7 +186,7 @@ theorem_wanted minorOutbreakProb_eq_minorOutbreakProbOfR0 {ρ σ μ β : ℝ} (h
     minorOutbreakProb β σ μ (freeSiteFractionRoot ρ σ) =
       minorOutbreakProbOfR0 (naiveR0 1 β σ μ (freeSiteFractionRoot ρ σ)) σ μ
 
-/-- **Ignoring the dependence overestimates the probability of a minor outbreak.** For positive
+/-- **The source's naive formula exceeds the minor-outbreak probability.** For positive
 rates `ρ`, `σ`, `μ`, `β`, `F = freeSiteFractionRoot ρ σ` and `R₀ = naiveR0 1 β σ μ F > 1`, with
 `q_φ = naiveMinorOutbreakProb R₀ σ μ` the source's formula for the extinction probability of the
 naive process (the process itself is not defined here) and `q̂_φ` the minor-outbreak probability
@@ -197,28 +206,51 @@ theorem_wanted naiveMinorOutbreakProb_eq_add_of_one_lt_naiveR0 {ρ σ μ β : �
       minorOutbreakProb β σ μ (freeSiteFractionRoot ρ σ) <
         naiveMinorOutbreakProb (naiveR0 1 β σ μ (freeSiteFractionRoot ρ σ)) σ μ
 
-/-- **The free-binding-site branching process is asymptotically exact.** Let `p` be positive
-rates and, for each expected population size `N`, let `π N` be a stationary distribution of the
-partnership configurations (`Parameters.IsNetworkStationary`). Introduce the infection by
-infecting one individual without a partner, that is one infected individual with a free binding
-site (`seedInfection`). Then the probability that fewer than `K` individuals are ever infected
-(`Parameters.noOutbreakProbability`) approaches, as `N → ∞` and then `K → ∞`, the extinction
-probability of the Galton–Watson process with offspring law `offspringLaw`: for every `ε > 0`
-there is `K₀` such that for every `K ≥ K₀` the two differ by less than `ε` for all large enough
-`N`. By the statements above, the limit is the minor-outbreak probability `q̂_φ`.
+/-- **The free-binding-site branching process is asymptotically exact.** Let `p` be positive rates
+and, for each expected population size `N > 0`, let `π N` be a stationary distribution of the
+partnership configurations (`Parameters.IsNetworkStationary`). Introduce the infection by infecting
+one individual without a partner, that is one infected individual with a free binding site
+(`seedInfection`). The free binding sites of infected individuals are the individuals of the
+branching process of the source: each produces a number `Y ∈ {0, 1, 2}` of new ones, with law
+`offspringLaw p.β p.σ p.μ F`, `F = freeSiteFractionRoot p.ρ p.σ`. Then for every `K`, the
+probability that fewer than `K` free binding sites of infected individuals are ever created, the
+seeded one included (`Parameters.probFewerThanFreeSites`), tends as `N → ∞` to the probability
+`∑_{n < K} P(T = n)` that the Galton–Watson process with this offspring law has total progeny `T`
+less than `K`; here `P(T = n)` is `GaltonWatson.hittingWeight` of the offspring probabilities with
+one ancestor, by the hitting-time formula of `MathlibExt.Probability.GaltonWatson`. The total
+progeny determines the offspring law.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
-partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 3.2 (the branching process
-is asymptotically exact, and its extinction probability is the probability of a minor outbreak
-starting from one infected individual with a free binding site). The source does not state
-asymptotic exactness as a theorem with a proof; reading it as convergence of the outbreak
-probabilities to the extinction probability, in the order `N → ∞` then `K → ∞`, is this
+partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 3.2 (each free binding site
+generates `Y` free binding sites independently of the others, the newborn ones being independent
+copies, "which is why this description leads to a branching process approximation of the epidemic
+spread which is asymptotically exact"). The source states this without a theorem or proof; reading
+it as the convergence of the law of the number of free sites created, for each `K`, is this
 statement's formalization. -/
-theorem_wanted noOutbreakProbability_tendsto_extinctionProb (p : Parameters)
+theorem_wanted probFewerThanFreeSites_tendsto_totalProgeny (p : Parameters)
+    (π : ℕ → PMF State) (hπ : ∀ N : ℕ, 0 < N → p.IsNetworkStationary N (π N)) (K : ℕ) :
+    Tendsto (fun N : ℕ => p.probFewerThanFreeSites N (π N) K) atTop
+      (𝓝 (∑ n ∈ Finset.range K, GaltonWatson.hittingWeight
+        (fun j => (offspringLaw p.β p.σ p.μ (freeSiteFractionRoot p.ρ p.σ)).real {j}) 1 n))
+
+/-- **Minor outbreaks of the epidemic chain approach the extinction probability.** In the
+setting of `probFewerThanFreeSites_tendsto_totalProgeny`, the probability that fewer than `K` free
+binding sites of infected individuals are ever created approaches, as `N → ∞` and then
+`K → ∞`, the extinction probability of the Galton–Watson process with offspring law
+`offspringLaw`: for every `ε > 0` there is `K₀` such that for every `K ≥ K₀` the two differ by less
+than `ε` for all large enough `N`. By the statements below, the limit is `q̂_φ`
+(`minorOutbreakProb`).
+
+Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
+partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Section 3.2 (the extinction probability
+of the approximating branching process is the probability of a minor outbreak starting from one
+infected individual with a free binding site). The source does not state this as a theorem; the
+reading with fewer than `K` created free binding sites is this statement's formalization. -/
+theorem_wanted probFewerThanFreeSites_tendsto_extinctionProb (p : Parameters)
     (π : ℕ → PMF State) (hπ : ∀ N : ℕ, 0 < N → p.IsNetworkStationary N (π N)) :
     ∀ ε : ℝ, 0 < ε → ∃ K₀ : ℕ, ∀ K : ℕ, K₀ ≤ K → ∀ᶠ N : ℕ in atTop,
-      |p.noOutbreakProbability N (π N) K -
+      |p.probFewerThanFreeSites N (π N) K -
           GaltonWatson.extinctionProb
             (offspringLaw p.β p.σ p.μ (freeSiteFractionRoot p.ρ p.σ))| < ε
 
-end WantedExt.Biology.Epidemiology.BindingSiteBranchingProcess
+end WantedExt.Biology.Epidemiology.BindingSiteBranchingProcessWanted

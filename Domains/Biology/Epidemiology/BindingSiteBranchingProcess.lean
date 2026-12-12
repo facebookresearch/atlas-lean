@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.MeasureTheory.Measure.Dirac.Def
+public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
 # Branching-process quantities of an SI epidemic on a monogamous partnership network
@@ -32,7 +33,7 @@ without any claim about them:
   `n = 1`, expressed through `R₀`. The naive process itself is not defined.
 * `offspringProbZero`, `offspringProbTwo`, `offspringProbOne` and `offspringLaw`: the law of the
   number `Y ∈ {0, 1, 2}` of new free binding sites that one free binding site of an infected
-  individual produces (`n = 1`), as a measure on `ℕ` for
+  individual produces (`n = 1`), as a measure on `ℕ` that can serve as the offspring law of
   `MathlibExt.Probability.GaltonWatson`.
 * `offspringMeanFormula β σ μ F`: the closed form `R̂₀` of the offspring mean `E Y`.
 * `minorOutbreakProb β σ μ F` and `minorOutbreakProbOfR0 R₀ σ μ`: the two closed forms of the
@@ -55,10 +56,11 @@ open scoped ENNReal
 
 namespace Domains.Biology.Epidemiology.BindingSiteBranchingProcess
 
-/-- **Stationary free-site fraction of the entrant-partnered network.** For a pairing rate `ρ` and
-a separation rate `σ`, `freeSiteFractionRoot ρ σ = (-σ + √(σ² + 4ρσ)) / (2ρ)`. For `ρ > 0` and
-`σ > 0` it is the root in `(0, 1)` of `ρ F² = σ (1 - F)`; entrants then have `Bin(n, 1 - F)`
-partners. With `ρ = 0` the Lean value is `0` (`x / 0 = 0`), and `√` of a negative number is `0`.
+/-- **Free-site fraction of the entrant-partnered network (formula).** For a pairing rate `ρ` and
+a separation rate `σ`, `freeSiteFractionRoot ρ σ = (-σ + √(σ² + 4ρσ)) / (2ρ)`, the value that the
+source gives for the free-site fraction `F`, to which it chooses the probability `p_in = 1 - F`
+that an entrant has a partner. With `ρ = 0` the Lean value is `0` (`x / 0 = 0`), and `√` of a
+negative number is `0`. That it solves `ρ F² = σ (1 - F)` is a wanted statement.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Eqs. (1) and (2). -/
@@ -129,8 +131,8 @@ noncomputable def offspringProbOne (β σ μ F : ℝ) : ℝ :=
 /-- **Offspring law of the free-binding-site branching process.** The measure on `ℕ` with mass
 `P(Y = 0)` (`offspringProbZero`) at `0`, `P(Y = 1)` (`offspringProbOne`) at `1` and `P(Y = 2)`
 (`offspringProbTwo`) at `2`, each taken as `0` when negative. It is a probability measure when
-the three values are nonnegative (they sum to `1` by definition of `P(Y = 1)`); the input of
-`MathlibExt.Probability.GaltonWatson.law`.
+the three values are nonnegative (they sum to `1` by definition of `P(Y = 1)`); it can serve as
+the offspring law of `MathlibExt.Probability.GaltonWatson`.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Eq. (7). -/
@@ -141,8 +143,8 @@ noncomputable def offspringLaw (β σ μ F : ℝ) : Measure ℕ :=
 
 /-- **Closed form of the offspring mean `R̂₀`.**
 `R̂₀ = (σ + μ)² (σ + 2μ + 2β) (1 - F) / ((σ (1 - F) + μ) (σ + 2μ) (β + σ + 2μ))`, the closed form
-that the source gives for `E Y`; it is the threshold parameter of the free-binding-site branching
-process.
+that the source gives for `E Y`, which it calls the threshold parameter of the free-binding-site
+branching process.
 
 Source: A. A. Lashari and P. Trapman, *Branching process approach for epidemics in dynamic
 partnership network*, J. Math. Biol. 76(1) (2018) 265–294, Eq. (8). -/
