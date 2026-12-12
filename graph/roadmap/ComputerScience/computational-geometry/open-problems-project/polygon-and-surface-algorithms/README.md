@@ -2,7 +2,8 @@
 
 - TOPP 1: [Minimum-weight triangulations](minimum-weight-triangulations.md)
 - TOPP 10: [A simpler linear-time polygon triangulation](a-simpler-linear-time-polygon-triangulation.md)
-- TOPP 16: [Counting polygonizations of a point set](counting-polygonizations-of-a-point-set.md)
+- [Simple polygonalizations of a planar point set](simple-polygonalizations-of-a-planar-point-set.md) (TOPP 16)
+- [Counting simple polygonalizations in polynomial time](counting-simple-polygonalizations-in-polynomial-time.md) (TOPP 16)
 - TOPP 17: [Recognizing visibility graphs with a given boundary](recognizing-visibility-graphs-with-a-given-boundary.md)
 - TOPP 21: [Shortest paths among polygonal obstacles](shortest-paths-among-polygonal-obstacles.md)
 - TOPP 22: [Paths with the fewest links](paths-with-the-fewest-links.md)
