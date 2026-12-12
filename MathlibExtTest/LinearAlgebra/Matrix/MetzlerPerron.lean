@@ -132,4 +132,12 @@ example : Tendsto (fun t => (∑ i, x t i)⁻¹ • x t) atTop
 example : Tendsto (fun t => Real.log (∑ i, x t i) / t) atTop (𝓝 0) :=
   hirr.tendsto_log_sum_div hW hpos hWv (fun t _ => hx t) hx0 hx0'
 
+/-- A right and a left eigenvector with nonzero dot product share their eigenvalue: `(0, 1)` is a
+left eigenvector of `!![1, 1; 0, 2]` for `2`, so any eigenvalue of the right eigenvector `(1, 1)`
+is `2`. -/
+example {s : ℝ}
+    (h : (!![1, 1; 0, 2] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ ![1, 1] = s • ![1, 1]) : s = 2 :=
+  eigenvalue_eq_of_dotProduct_ne_zero (u := ![0, 1]) (by simp [dotProduct]) h
+    (by ext i; fin_cases i <;> simp [Matrix.vecMul, dotProduct])
+
 end MathlibExtTest.LinearAlgebra.Matrix.MetzlerPerron

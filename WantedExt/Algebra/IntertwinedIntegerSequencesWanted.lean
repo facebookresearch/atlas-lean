@@ -29,6 +29,11 @@ public import MathlibExt.Algebra.Polynomial.KasselReutenauerTopCoefficient
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerChebyshevApproximation
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerSquareDivisibility
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormAlmostMultiplicativeSixth
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormMultiplicativeRootOfUnity
 
 /-!
 # Pairs of intertwined integer sequences (Kassel–Reutenauer)
@@ -52,6 +57,14 @@ Notation used throughout:
 Proposition 3.1, the positivity of `T̄_k(x)` for real `x ≥ 2`
 (`chebyshevC_eval_pos_of_two_le`), is proved in
 `MathlibExt.Algebra.Polynomial.ChebyshevCPositivity`.
+The theorem `kasselReutenauer_C_div_pow_eq_sum` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum`.
+The theorem `kasselReutenauerPoly_abs_eval_multiplicative_iff` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff`.
+The theorem `kasselReutenauerPoly_norm_almost_multiplicative_sixth` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormAlmostMultiplicativeSixth`.
+The theorem `kasselReutenauerPoly_norm_multiplicative_rootOfUnity` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormMultiplicativeRootOfUnity`.
 -/
 
 open Polynomial
@@ -105,108 +118,6 @@ public theorem kasselReutenauerPoly_three : kasselReutenauerPoly 3 = X ^ 2 + X -
   rw [Chebyshev.C_one, Chebyshev.C_two]
   ring
 
-
-/-- **Multiplicativity at roots of unity of order at most 4.** Let $q \in \mathbb{C}$ be a primitive
-$d$-th root of unity with $d \in \{1, 2, 3, 4\}$, and let $\bar P_n$ be the Kassel–Reutenauer
-polynomials. Then for all coprime integers $m, n \ge 1$,
-$$
-|\bar P_{mn}(q + q^{-1})| = |\bar P_m(q + q^{-1})| \, |\bar P_n(q + q^{-1})|.
-$$
-
-Since $|q| = 1$, $|\bar P_n(q + q^{-1})|$ is the absolute value $|P_n(q)|$ of the paper's
-polynomial $P_n(q) = q^{n-1} \bar P_n(q + q^{-1})$, so $n \mapsto |P_n(q)|$ is multiplicative.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.2
-(`jis-2026-26.4.4-prop-2`). -/
-public theorem_wanted kasselReutenauerPoly_norm_multiplicative_rootOfUnity (q : ℂ) (d : ℕ)
-    (hd : d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4) (hq : IsPrimitiveRoot q d) (m n : ℕ) (hm : 1 ≤ m)
-    (hn : 1 ≤ n) (hmn : m.Coprime n) :
-    ‖aeval (q + q⁻¹) (kasselReutenauerPoly (m * n))‖ =
-      ‖aeval (q + q⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (q + q⁻¹) (kasselReutenauerPoly n)‖
-
-/-- **Almost multiplicativity at a primitive sixth root of unity.** Let $\omega \in \mathbb{C}$ be a
-primitive sixth root of unity, and for $n \ge 1$ let $v_n = |\bar P_n(\omega + \omega^{-1})|$,
-where $\bar P_n$ is the Kassel–Reutenauer polynomial. Let $m, n \ge 1$ be coprime. Then
-$v_m v_n = v_{mn}$ if $(m \bmod 3, n \bmod 3)$ is $(0, 1)$, $(1, 1)$ or $(1, 2)$;
-$v_m v_n = 2 v_{mn}$ if $(m \bmod 3, n \bmod 3) = (0, 2)$; and $v_m v_n = 4 v_{mn}$ if
-$(m \bmod 3, n \bmod 3) = (2, 2)$. The residue pairs are ordered: nothing is claimed for the
-swapped pairs.
-
-Since $|\omega| = 1$, $v_n$ is the absolute value $|P_n(\omega)|$ of the paper's polynomial
-$P_n(q) = q^{n-1} \bar P_n(q + q^{-1})$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.3
-(`jis-2026-26.4.4-prop-3`). -/
-public theorem_wanted kasselReutenauerPoly_norm_almost_multiplicative_sixth (ω : ℂ)
-    (hω : IsPrimitiveRoot ω 6) (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : m.Coprime n) :
-    ((m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 2) →
-        ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
-          ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖) ∧
-      (m % 3 = 0 ∧ n % 3 = 2 →
-        ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
-          2 * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖) ∧
-      (m % 3 = 2 ∧ n % 3 = 2 →
-        ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
-          4 * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖)
-
-/-- **Multiplicativity of $\bar P_n^2$ modulo $X (X + 1) (X^2 - 4)$.** Let $\bar P_n$ be the
-Kassel–Reutenauer polynomials. For coprime integers $m, n \ge 1$, the polynomial
-$\bar P_{mn}(X)^2 - \bar P_m(X)^2 \bar P_n(X)^2$ is divisible in $\mathbb{Z}[X]$ by
-$X (X + 1) (X^2 - 4)$; if moreover $(m \bmod 3, n \bmod 3)$ is $(0, 1)$, $(1, 1)$ or $(1, 2)$,
-it is divisible by $X (X + 1) (X^2 - 4) (X - 1)$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Corollary 2.4
-(`jis-2026-26.4.4-cor-4`). -/
-public theorem_wanted kasselReutenauerPoly_sq_sub_dvd (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hmn : m.Coprime n) :
-    X * (X + 1) * (X ^ 2 - 4) ∣
-        kasselReutenauerPoly (m * n) ^ 2 - kasselReutenauerPoly m ^ 2 * kasselReutenauerPoly n ^ 2 ∧
-      ((m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 2) →
-        X * (X + 1) * (X ^ 2 - 4) * (X - 1) ∣
-          kasselReutenauerPoly (m * n) ^ 2 - kasselReutenauerPoly m ^ 2 * kasselReutenauerPoly n ^ 2)
-
-/-- **Integers at which $|\bar P_n|$ is multiplicative.** Let $\bar P_n$ be the
-Kassel–Reutenauer polynomial and let $N$ be an integer. Then
-$|\bar P_{mn}(N)| = |\bar P_m(N)|\,|\bar P_n(N)|$ for all coprime positive integers $m$ and $n$
-if and only if $N \in \{-2, -1, 0, 2\}$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.5
-(`jis-2026-26.4.4-prop-5`). -/
-public theorem_wanted kasselReutenauerPoly_abs_eval_multiplicative_iff (N : ℤ) :
-    (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → m.Coprime n →
-        |(kasselReutenauerPoly (m * n)).eval N| =
-          |(kasselReutenauerPoly m).eval N| * |(kasselReutenauerPoly n).eval N|) ↔
-      N = -2 ∨ N = -1 ∨ N = 0 ∨ N = 2
-
-
-/-- **$C_n(q)/q^n$ as a sum over the solutions of $h(h + 1 + 2a) = 2n$.** Let $n \ge 1$, let
-$\bar P_n$ be the Kassel–Reutenauer polynomial, and write $C_n(q)/q^n$ for the Laurent polynomial
-$(q - 2 + q^{-1})\,\bar P_n(q + q^{-1})$ in $\mathbb{Z}[q, q^{-1}]$. Then
-$$\frac{C_n(q)}{q^n} = \sum_{(h, a)} (-1)^h \left(q^a + q^{-a}\right),$$
-where the sum runs over the pairs of integers $(h, a)$ with $1 \le h \le 2n$, $-n \le a \le n$
-and $h(h + 1 + 2a) = 2n$. Moreover, if $h, h'$ are positive integers and $a, a'$ are
-integers with $h(h + 1 + 2a) = 2n$, $h'(h' + 1 + 2a') = 2n$ and $|a| = |a'|$, then $h = h'$
-and $a = a'$.
-
-Every pair of integers $(h, a)$ with $h \ge 1$ and $h(h + 1 + 2a) = 2n$ satisfies $h \le 2n$
-and $|a| \le n$, so the sum runs over all such pairs.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Lemma 5.2
-(`jis-2026-26.4.4-lem-22`). -/
-public theorem_wanted kasselReutenauer_C_div_pow_eq_sum (n : ℕ) (hn : 1 ≤ n) :
-    (LaurentPolynomial.T 1 - 2 + LaurentPolynomial.T (-1)) *
-        aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) : LaurentPolynomial ℤ)
-          (kasselReutenauerPoly n) =
-      ∑ p ∈ (Finset.Icc 1 (2 * n) ×ˢ Finset.Icc (-(n : ℤ)) n).filter
-          (fun p : ℕ × ℤ => (p.1 : ℤ) * (p.1 + 1 + 2 * p.2) = 2 * n),
-        (-1) ^ p.1 * (LaurentPolynomial.T p.2 + LaurentPolynomial.T (-p.2)) ∧
-    ∀ h h' : ℕ, ∀ a a' : ℤ, 1 ≤ h → 1 ≤ h' → (h : ℤ) * (h + 1 + 2 * a) = 2 * n →
-      (h' : ℤ) * (h' + 1 + 2 * a') = 2 * n → |a| = |a'| → h = h' ∧ a = a'
 
 /-- **Zeta function of the Hilbert scheme of points on the two-dimensional torus.** Let $p$ be a
 prime, $k \ge 1$, $q = p^k$ and $n \ge 1$. For $m \ge 1$ let $\mathbb{F}_{q^m}$ be the field with

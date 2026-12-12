@@ -19,8 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.BalancedKnockoutTournamentFixingDefs
 
 @[expose] public section
 
@@ -54,45 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the number `c` of rounds (there are `2^c` players `0, ..., 2^c - 1`), the pairs
-`(j, k)` such that player `j` beats player `k`, and the distinguished player `i*`. -/
-abbrev BalancedKnockoutTournamentFixingInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- Well-formedness of an instance: the listed pairs, without repetition, name two distinct
-players, at most one of `(j, k)` and `(k, j)` is listed, every two distinct players are listed
-in one of the two orders, and `i*` is a player. -/
-def WellFormed (i : BalancedKnockoutTournamentFixingInstance) : Prop :=
-  i.2.1.Nodup ∧
-    (∀ e ∈ i.2.1, e.1 < 2 ^ i.1 ∧ e.2 < 2 ^ i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (∀ j < 2 ^ i.1, ∀ k < 2 ^ i.1, j ≠ k → (j, k) ∈ i.2.1 ∨ (k, j) ∈ i.2.1) ∧
-    i.2.2 < 2 ^ i.1
-
-/-- The winner of the balanced knockout tournament with `r` rounds whose leaves, in order, are
-labelled by the list `s` of `2^r` players: for `r = 0` the single player, and for `r + 1` the
-winner of the final between the winners of the first and the second `2^r` leaves (the first
-finalist proceeds when it beats the second, otherwise the second does). -/
-def knockoutWinner (i : BalancedKnockoutTournamentFixingInstance) : ℕ → List ℕ → ℕ
-  | 0, s => s.headD 0
-  | r + 1, s =>
-    let x := knockoutWinner i r (s.take (2 ^ r))
-    let y := knockoutWinner i r (s.drop (2 ^ r))
-    if (x, y) ∈ i.2.1 then x else y
-
-/-- Some seeding of the `2^c` players makes `i*` the winner of the balanced knockout
-tournament. -/
-def BalancedKnockoutTournamentFixingFeasible (i : BalancedKnockoutTournamentFixingInstance) :
-    Prop :=
-  ∃ s : List ℕ, s.Perm (List.range (2 ^ i.1)) ∧ knockoutWinner i i.1 s = i.2.2
-
-open Classical in
-/-- TOURNAMENT FIXING (balanced knockout tournaments) as a decision problem over bitstrings. -/
-noncomputable def balancedKnockoutTournamentFixingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BalancedKnockoutTournamentFixingInstance) x with
-  | some i => decide (WellFormed i ∧ BalancedKnockoutTournamentFixingFeasible i)
-  | none => false
 
 /-- **TOURNAMENT FIXING (balanced knockout tournaments) belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
