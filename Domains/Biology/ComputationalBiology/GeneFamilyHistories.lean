@@ -166,13 +166,16 @@ def size : {u : Path} → History S rcv sl u → ℕ
 
 end History
 
-/-- **The number of histories of size `n`** rooted in the species `u`. -/
+/-- **The number of histories of size `n`** rooted in the species `u`. The set is finite in every
+model: each duplication and transfer has two children that are histories, so it adds an extant
+gene, and a lineage has at most as many speciations as the depth of the species tree. -/
 noncomputable def historyCount (S : STree) (rcv : Path → Path → Prop) (sl : Bool) (u : Path)
     (n : ℕ) : ℕ :=
   Nat.card {h : History S rcv sl u // h.size = n}
 
-/-- **The caterpillar** `CT_k`: the species tree of size `k` in which every internal node has a
-leaf child. -/
+/-- **The caterpillar**: `caterpillar k` is the caterpillar `CT_{k+1}` of the source, with `k + 1`
+leaves: the leaf is the left child at every internal node, the mirror image of the source's tree,
+which has the same number of histories. -/
 def caterpillar : ℕ → STree
   | 0 => .leaf
   | k + 1 => .binary .leaf (caterpillar k)
