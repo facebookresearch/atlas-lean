@@ -26,7 +26,7 @@ meet the spatial boundary, so they encode the no-flux conditions.
 
 Source: P. Colli, G. Marinoschi, E. Rocca and A. Viguerie, "Chemotaxis-inspired PDE model for
 airborne infectious disease transmission: analysis and simulations", *Journal of Nonlinear
-Science* 35 (2025), 28, <https://doi.org/10.1007/s00332-024-10121-8>; arXiv:2404.17506,
+Science* 35 (2025), 28, <https://doi.org/10.1007/s00332-024-10121-8>; arXiv:2404.17506v2 (2025),
 Theorems 3.1–3.2, Propositions 3.3–3.4, Theorem 3.5 and Theorem 4.1.
 -/
 
@@ -46,7 +46,7 @@ open MathlibExt.Analysis.PDE.NeumannCylinder (IsSmoothBoundedDomain MemNeumannH2
 /-- Data of the chemotactic reaction–diffusion SIR model, apart from its three diffusion
 coefficients. Space-time functions are curried with time first.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Section 2,
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Section 2,
 equations (2.11)–(2.24). -/
 structure Model (d : ℕ) where
   /-- The spatial domain. -/
@@ -68,19 +68,19 @@ structure Model (d : ℕ) where
 
 /-- The open space-time cylinder `Q = (0, T) × Ω`.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Section 2. -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Section 2. -/
 def Model.Q {d : ℕ} (M : Model d) : Set (ℝ × E d) :=
   cylinder M.T M.Ω
 
 /-- One diffusion coefficient for each of the susceptible, infected and removed compartments.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, assumption (3.1). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), assumption (3.1). -/
 abbrev Diffusivities (d : ℕ) := Fin 3 → ℝ → E d → ℝ
 
 /-- Replace the susceptible and removed diffusivities by spatially and temporally constant values,
 leaving the infected diffusivity unchanged.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 4.1. -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 4.1. -/
 def withOuterDiffusivities {d : ℕ} (nu : Diffusivities d) (nus nur : ℝ) : Diffusivities d :=
   fun j => if j = 0 then fun _ _ => nus else if j = 1 then nu 1 else fun _ _ => nur
 
@@ -89,7 +89,8 @@ coefficients: bounded nonnegative contact rate, positive removal rate, bounded C
 chemotactic sensitivity with `|χ(x,t,v)| ≤ χM` and `|χ(x,t,v)| ≤ χ1M v` for `v ≥ 0`, and
 nonnegative `L²` initial data with a bounded susceptible component.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, assumptions (3.2)–(3.6). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025),
+assumptions (3.2)–(3.6). -/
 structure Model.Assumptions {d : ℕ} (M : Model d) (betaM chiM chi1M sM : ℝ) : Prop where
   /-- The domain is bounded and smooth. -/
   domain : IsSmoothBoundedDomain M.Ω
@@ -121,7 +122,7 @@ everywhere. -/
 /-- Uniform ellipticity assumption (3.1) for the three diffusion coefficients:
 `0 < νm ≤ νs, νi, νr ≤ νM` almost everywhere in `Q`, with every coefficient in `L∞(Q)`.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, assumption (3.1). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), assumption (3.1). -/
 structure DiffusionAssumptions {d : ℕ} (M : Model d) (nu : Diffusivities d)
     (nuM nuMax : ℝ) : Prop where
   /-- The common lower ellipticity bound is positive. -/
@@ -135,7 +136,7 @@ structure DiffusionAssumptions {d : ℕ} (M : Model d) (nu : Diffusivities d)
 /-- A state together with chosen weak spatial gradients of its three components.
 
 Source: introduced here to package the unknowns and gradients in the variational formulation of
-Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.1. -/
+Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.1. -/
 structure State (d : ℕ) where
   /-- Susceptible density. -/
   s : ℝ → E d → ℝ
@@ -152,7 +153,7 @@ structure State (d : ℕ) where
 
 /-- Membership in `L²(0,T;H¹(Ω))`, with a chosen weak spatial gradient.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.1, (3.15). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.1, (3.15). -/
 def HasSpatialWeakGradient {d : ℕ} (M : Model d) (u : ℝ → E d → ℝ)
     (Du : Fin d → ℝ → E d → ℝ) : Prop :=
   MemLp (uncurry u) 2 (volume.restrict M.Q) ∧
@@ -163,7 +164,7 @@ def HasSpatialWeakGradient {d : ℕ} (M : Model d) (u : ℝ → E d → ℝ)
 /-- The source's weak-solution regularity
 `H¹(0,T;(H¹(Ω))') ∩ C([0,T];L²(Ω)) ∩ L²(0,T;H¹(Ω))`, with a chosen weak spatial gradient.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.1, (3.15). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.1, (3.15). -/
 def HasWeakRegularity {d : ℕ} (M : Model d) (u : ℝ → E d → ℝ)
     (Du : Fin d → ℝ → E d → ℝ) : Prop :=
   HasSpatialWeakGradient M u Du ∧ MemCSobolev 0 M.T M.Ω u ∧
@@ -172,7 +173,7 @@ def HasWeakRegularity {d : ℕ} (M : Model d) (u : ℝ → E d → ℝ)
 /-- Standard incidence `β s i / (s + i + r + ε)`. For `ε = 0`, Lean's division convention makes
 it zero where all three nonnegative densities vanish.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, equations (2.20)–(2.21),
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), equations (2.20)–(2.21),
 (3.12)–(3.14), and Theorem 3.2, (3.49). -/
 noncomputable def incidence {d : ℕ} (M : Model d) (epsilon : ℝ) (X : State d)
     (t : ℝ) (x : E d) : ℝ :=
@@ -180,7 +181,7 @@ noncomputable def incidence {d : ℕ} (M : Model d) (epsilon : ℝ) (X : State d
 
 /-- The weak susceptible-equation residual against a test function.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.1 and the
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.1 and the
 variational form following (3.15). -/
 noncomputable def susceptibleResidual {d : ℕ} (M : Model d) (nu : Diffusivities d)
     (epsilon : ℝ) (X : State d) (v : ℝ → E d → ℝ) (p : ℝ × E d) : ℝ :=
@@ -190,7 +191,7 @@ noncomputable def susceptibleResidual {d : ℕ} (M : Model d) (nu : Diffusivitie
 
 /-- The weak infected-equation residual against a test function.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.1 and the
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.1 and the
 variational form following (3.15). -/
 noncomputable def infectedResidual {d : ℕ} (M : Model d) (nu : Diffusivities d)
     (epsilon : ℝ) (X : State d) (v : ℝ → E d → ℝ) (p : ℝ × E d) : ℝ :=
@@ -201,7 +202,7 @@ noncomputable def infectedResidual {d : ℕ} (M : Model d) (nu : Diffusivities d
 
 /-- The weak removed-equation residual against a test function.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.1 and the
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.1 and the
 variational form following (3.15). -/
 noncomputable def removedResidual {d : ℕ} (M : Model d) (nu : Diffusivities d)
     (X : State d) (v : ℝ → E d → ℝ) (p : ℝ × E d) : ℝ :=
@@ -213,7 +214,7 @@ noncomputable def removedResidual {d : ℕ} (M : Model d) (nu : Diffusivities d)
 At `ε = 0` this is the original chemotactic SIR system. The test functions may meet the spatial
 boundary, so the three variational identities include the no-flux boundary conditions.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.1 and its
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.1 and its
 variational formulation; Theorem 3.2 for the limit system. -/
 def IsWeakSolution {d : ℕ} (M : Model d) (nu : Diffusivities d) (epsilon : ℝ)
     (X : State d) : Prop :=
@@ -231,33 +232,33 @@ def IsWeakSolution {d : ℕ} (M : Model d) (nu : Diffusivities d) (epsilon : ℝ
 
 /-- The positivity and upper bound furnished by the existence theorem.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorem 3.2, (3.48). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.2, (3.48). -/
 def IsNonnegativeBounded {d : ℕ} (M : Model d) (sM : ℝ) (X : State d) : Prop :=
   ∀ᵐ p ∂(volume.restrict M.Q),
     0 ≤ X.s p.1 p.2 ∧ X.s p.1 p.2 ≤ sM ∧ 0 ≤ X.i p.1 p.2 ∧ 0 ≤ X.r p.1 p.2
 
 /-- The initial susceptible density is bounded below by a positive constant, condition (3.53).
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, (3.53). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), (3.53). -/
 def InitialSusceptiblePositive {d : ℕ} (M : Model d) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ᵐ x ∂(volume.restrict M.Ω), c ≤ M.s0 x
 
 /-- A space-time coefficient is almost everywhere constant on `Q`.
 
 Source: introduced here to express the constant-`νs` hypothesis of Colli, Marinoschi, Rocca and
-Viguerie, arXiv:2404.17506, Proposition 3.4, (3.58). -/
+Viguerie, arXiv:2404.17506v2 (2025), Proposition 3.4, (3.58). -/
 def IsConstantOnCylinder {d : ℕ} (M : Model d) (a : ℝ → E d → ℝ) : Prop :=
   ∃ c : ℝ, ∀ᵐ p ∂(volume.restrict M.Q), a p.1 p.2 = c
 
 /-- The additional hypothesis `β ∈ L²(0,T;H¹(Ω))`.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, (3.58). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), (3.58). -/
 def BetaRegular {d : ℕ} (M : Model d) : Prop :=
   MemLqSobolev 2 1 2 M.T M.Ω M.beta
 
 /-- The source's uniform Lipschitz hypothesis (3.65) on the chemotactic sensitivity.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, (3.65). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), (3.65). -/
 def ChiLipschitz {d : ℕ} (M : Model d) : Prop :=
   ∃ L : ℝ, 0 ≤ L ∧ ∀ᵐ p ∂(volume.restrict M.Q), ∀ v w : ℝ, 0 ≤ v → 0 ≤ w →
     |M.chi p.1 p.2 v - M.chi p.1 p.2 w| ≤ L * |v - w|
@@ -265,7 +266,8 @@ def ChiLipschitz {d : ℕ} (M : Model d) : Prop :=
 /-- The additional susceptible regularity
 `H¹(0,T;H¹(Ω)) ∩ L∞(0,T;H²(Ω))`, with the homogeneous Neumann condition.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Proposition 3.4, (3.59). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025),
+Proposition 3.4, (3.59). -/
 def IsStrongSusceptible {d : ℕ} (M : Model d) (X : State d) : Prop :=
   MemH1TimeSobolev 1 M.T M.Ω X.s ∧ MemLqSobolev ∞ 2 2 M.T M.Ω X.s ∧
     ∀ᵐ t ∂(volume.restrict (Ioo 0 M.T)), MemNeumannH2 M.Ω (X.s t)
@@ -273,14 +275,15 @@ def IsStrongSusceptible {d : ℕ} (M : Model d) (X : State d) : Prop :=
 /-- Equality of two weak states in `L²(Ω)` at every time in `[0,T]`.
 
 Source: the equality notion used here for the uniqueness result of Colli, Marinoschi, Rocca and
-Viguerie, arXiv:2404.17506, Theorem 3.5. -/
+Viguerie, arXiv:2404.17506v2 (2025), Theorem 3.5. -/
 def SameState {d : ℕ} (M : Model d) (X Y : State d) : Prop :=
   ∀ t ∈ Icc 0 M.T, X.s t =ᵐ[volume.restrict M.Ω] Y.s t ∧
     X.i t =ᵐ[volume.restrict M.Ω] Y.i t ∧ X.r t =ᵐ[volume.restrict M.Ω] Y.r t
 
 /-- Strong convergence in `L²(Q)`.
 
-Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, (3.51), (4.14) and (4.16). -/
+Source: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025),
+(3.51), (4.14) and (4.16). -/
 def TendstoL2 {d : ℕ} (M : Model d) (u : ℕ → ℝ → E d → ℝ) (v : ℝ → E d → ℝ) : Prop :=
   Tendsto (fun n => eLpNorm (fun p : ℝ × E d => u n p.1 p.2 - v p.1 p.2) 2
     (volume.restrict M.Q)) atTop (𝓝 0)
@@ -301,7 +304,7 @@ def TendstoL2 {d : ℕ} (M : Model d) (u : ℕ → ℝ → E d → ℝ) (v : ℝ
    sequence of nonnegative weak solutions has a subsequence converging strongly in `L²(Q)` to a
    weak solution of the limiting system with no susceptible or removed diffusion.
 
-Sources: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506, Theorems 3.1–3.2,
+Sources: Colli, Marinoschi, Rocca and Viguerie, arXiv:2404.17506v2 (2025), Theorems 3.1–3.2,
 Propositions 3.3–3.4, Theorem 3.5 and Theorem 4.1; published as *J. Nonlinear Sci.* 35 (2025),
 28. -/
 public theorem_wanted chemotacticSIR_wellPosed {d : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
