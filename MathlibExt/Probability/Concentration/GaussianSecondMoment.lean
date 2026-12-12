@@ -163,6 +163,6 @@ theorem gaussian_product_deviation {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
       · nlinarith only [hpol ω, mul_lt_mul_of_pos_left hp₁ hv, mul_lt_mul_of_pos_left hm₂ hw]
       · nlinarith only [hpol ω, mul_lt_mul_of_pos_left hp₂ hv, mul_lt_mul_of_pos_left hm₁ hw]
     _ ≤ μ.real (bad P) + μ.real (bad M) := measureReal_union_le _ _
-    _ ≤ _ := by change μ.real _ + μ.real _ ≤ _; linarith [hP, hM]
+    _ ≤ _ := by linarith [hP, hM]
 
 end ProbabilityTheory

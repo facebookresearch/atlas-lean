@@ -377,7 +377,8 @@ theorem critical_log_ratio :
       Tendsto (homogeneousLogRatio 1) atTop (𝓝 0) := by
   have he (h : ℕ) : homogeneousLogRatio 1 h = Real.log (1 + 2 / (h : ℝ)) / 2 := by
     simp [homogeneousLogRatio, div_eq_mul_inv]
-    congr 2 <;> ring
+    congr 2
+    ring
   refine ⟨he, ?_⟩
   simp_rw [funext he]
   have hlim : Tendsto (fun h : ℕ => 1 + 2 / (h : ℝ)) atTop (𝓝 1) := by
@@ -394,11 +395,12 @@ theorem subcritical_log_ratio {r : ℝ} (hr : 0 < r) (hr₁ : r < 1) :
     Tendsto (fun h : ℕ => homogeneousLogRatio r h / r ^ h) atTop (𝓝 ((1 - r) / (2 - r))) := by
   let D := fun h : ℕ => (1 - r / 2) * ∑ j ∈ Finset.range h, r ^ j
   let d := (1 - r / 2) * (1 - r)⁻¹
-  have hd : 0 < d := mul_pos (by dsimp; linarith) (inv_pos.mpr (by linarith))
+  have hd : 0 < d := mul_pos (by linarith : 0 < 1 - r / 2) (inv_pos.mpr (by linarith))
   have hD : Tendsto D atTop (𝓝 d) :=
     (hasSum_geometric_of_lt_one hr.le hr₁).tendsto_sum_nat.const_mul _
   have hp : Tendsto (fun h : ℕ => r ^ h / D h) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr₁).div hD hd.ne'
+    simpa only [Pi.div_def, zero_div] using
+      (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr₁).div hD hd.ne'
   have hpos (h : ℕ) (hh : 0 < h) : 0 < D h := by
     apply mul_pos (by linarith : 0 < 1 - r / 2)
     exact Finset.sum_pos (fun _ _ => pow_pos hr _) ⟨0, Finset.mem_range.mpr hh⟩
@@ -411,7 +413,6 @@ theorem subcritical_log_ratio {r : ℝ} (hr : 0 < r) (hr₁ : r < 1) :
   have hrhs : 1 / d / 2 = (1 - r) / (2 - r) := by
     dsimp [d]
     field_simp [show 1 - r / 2 ≠ 0 by linarith, show 2 - r ≠ 0 by linarith]
-    ring
   rw [← hrhs]
   refine htotal.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with h hh
@@ -441,7 +442,8 @@ theorem supercritical_log_ratio {r : ℝ} (hr : 1 < r) (hr₂ : r < 2) :
   have hratio (h : ℕ) : homogeneousLogRatio r h = Real.log (1 + (D h)⁻¹) / 2 := by
     dsimp only [homogeneousLogRatio, D]
     rw [← hgeom]
-    simp [div_eq_mul_inv, mul_comm, mul_left_comm]
+    simp [div_eq_mul_inv, mul_comm]
+    rw [mul_assoc]
   have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr hr₀.le)
     (inv_lt_one_of_one_lt₀ hr)
   have hD : Tendsto D atTop (𝓝 d) := by
