@@ -28,6 +28,7 @@ open _root_.AlgebraicGeometry.EtaleSpacePresentations
 open MathlibExt.DGSource MathlibExt.CategoryTheory.DGModelContracts
 open MathlibExt.CategoryTheory.DGQuasiFunctorModels
 open MathlibExt.CategoryTheory.DGScalarExtensionModels
+open MathlibExt.AlgebraicGeometry.DerivedQCohEnhancementModels
 open MathlibExt.AlgebraicGeometry.AlgebraicSpaceComplexSourceSites
 open MathlibExt.AlgebraicGeometry.ClassicalComplexesSourceModels
 open MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations
@@ -37,60 +38,6 @@ open MathlibExt.AlgebraicGeometry.GeometricPerfectTestModels
 
 universe u
 
-section
-
-variable {k : Type u} [CommRing k] {C D : DGCat k} (f : C ⟶ D)
-
-private def restrictHom (M N : RightModule k D) (n : ℤ) :
-    DGHom k n M N →ₗ[k] DGHom k n (restrictModule f M) (restrictModule f N) :=
-  let values := LinearMap.pi fun x : Cᵒᵖ ↦ DGFunctor.dgApp k (F := M) (G := N) n (op (f.obj x.unop))
-  (DGFunctor.dgHomEquiv k _ _ n).symm.toLinearMap ∘ₗ values.codRestrict
-    (DGFunctor.natTransSubmodule (restrictModule f M) (restrictModule f N) n) (by
-      intro a
-      rw [DGFunctor.mem_natTransSubmodule, DGFunctor.isNatural_def]
-      intro X Y p m g h₁ h₂
-      simpa only [values, LinearMap.pi_apply, restrictModule, EnrichedFunctor.comp_dgMap,
-        EnrichedFunctor.op_obj] using!
-        DGFunctor.dgComp_dgMap_dgApp k a ((EnrichedFunctor.op (V := Cochains k) f).dgMap p g) h₁ h₂)
-
-private theorem restrictHom_app (M N : RightModule k D) (n : ℤ) (a : DGHom k n M N) (x : Cᵒᵖ) :
-    DGFunctor.dgApp k n x (restrictHom f M N n a) = DGFunctor.dgApp k n (op (f.obj x.unop)) a :=
-  DGFunctor.dgApp_dgHomEquiv_symm_apply k _ x
-
-private theorem restrictHom_d {M N : RightModule k D} (n : ℤ) (a : DGHom k n M N) :
-    restrictHom f M N (n + 1) (dgDifferential k n a) = dgDifferential k n (restrictHom f M N n a) :=
-  DGFunctor.dgHom_ext k fun x ↦
-    ((restrictHom_app f M N _ _ x).trans (DGFunctor.dgApp_dgDifferential k a _)).trans
-      ((DGFunctor.dgApp_dgDifferential k (restrictHom f M N n a) x).trans
-        (congrArg (dgDifferential k n) (restrictHom_app f M N n a x))).symm
-
-private theorem restrictHom_id (M : RightModule k D) :
-    restrictHom f M M 0 (dgId k M) = dgId k (restrictModule f M) :=
-  DGFunctor.dgHom_ext k fun x ↦
-    ((restrictHom_app f M M 0 _ x).trans (DGFunctor.dgApp_dgId k M _)).trans
-      (DGFunctor.dgApp_dgId k (restrictModule f M) x).symm
-
-private theorem restrictHom_comp {M N P : RightModule k D} {p q r : ℤ}
-    (a : DGHom k p M N) (b : DGHom k q N P) (h : p + q = r) :
-    restrictHom f M P r (dgComp k a b h) = dgComp k (restrictHom f M N p a)
-      (restrictHom f N P q b) h :=
-  DGFunctor.dgHom_ext k fun x ↦
-    ((restrictHom_app f M P r _ x).trans (DGFunctor.dgApp_dgComp k a b h _)).trans
-      ((DGFunctor.dgApp_dgComp k (restrictHom f M N p a) (restrictHom f N P q b) h x).trans
-        (congrArg₂ (fun s t ↦ dgComp k s t h) (restrictHom_app f M N p a x)
-          (restrictHom_app f N P q b x))).symm
-
-private def restriction : RestrictionModel f where
-  functor := EnrichedFunctor.ofDGMap (restrictModule f) (fun {M N} ↦ restrictHom f M N)
-    (restrictHom_d f) (restrictHom_id f) (restrictHom_comp f)
-  object_eq _ := rfl
-  component_eq M N n a x := heq_of_eq <|
-    (congrArg (DGFunctor.dgApp k (F := restrictModule f M) (G := restrictModule f N) n x)
-      (EnrichedFunctor.dgMap_ofDGMap (restrictModule f) (fun {M N} ↦ restrictHom f M N)
-        (restrictHom_d f) (restrictHom_id f) (restrictHom_comp f) n a)).trans
-      (restrictHom_app f M N n a x)
-end
-
 variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
   (L : EtalePullbackSystem O)
   (J : ∀ A : CommRingCat.{u}, AffineEtaleModuleSource O A)
@@ -98,10 +45,66 @@ variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
   (D : ProperSpaceSituation.{u}) (T : AffineProperFamily D)
   (S : ScalarLinearitySource T.ring (affineProperProjection D T))
 
+local notation "𝕜" => LargeScalar T.ring
+local notation "Perf" => perfectDGCategory O L J R S
+local notation "QCoh" => qcohDGCategory O L J R S
+local notation "incl" => perfectIntoQCoh O L J R S
+
+private def restrictHom (M N : RightModule 𝕜 QCoh) (n : ℤ) :
+    DGHom 𝕜 n M N →ₗ[𝕜] DGHom 𝕜 n (restrictModule incl M) (restrictModule incl N) :=
+  let values := LinearMap.pi fun x : Perfᵒᵖ ↦
+    DGFunctor.dgApp 𝕜 (F := M) (G := N) n (op ((incl).obj x.unop))
+  (DGFunctor.dgHomEquiv 𝕜 _ _ n).symm.toLinearMap ∘ₗ values.codRestrict
+    (DGFunctor.natTransSubmodule (restrictModule incl M) (restrictModule incl N) n) (by
+      intro a
+      rw [DGFunctor.mem_natTransSubmodule, DGFunctor.isNatural_def]
+      intro X Y p m g h₁ h₂
+      simpa only [values, LinearMap.pi_apply, restrictModule, EnrichedFunctor.comp_dgMap,
+        EnrichedFunctor.op_obj] using!
+        DGFunctor.dgComp_dgMap_dgApp 𝕜 a ((EnrichedFunctor.op (V := Cochains 𝕜) incl).dgMap p g)
+          h₁ h₂)
+
+local notation "res" => restrictHom O L J R D T S
+
+private theorem restrictHom_app (M N : RightModule 𝕜 QCoh) (n : ℤ) (a : DGHom 𝕜 n M N)
+    (x : Perfᵒᵖ) :
+    DGFunctor.dgApp 𝕜 n x (res M N n a) = DGFunctor.dgApp 𝕜 n (op ((incl).obj x.unop)) a :=
+  DGFunctor.dgApp_dgHomEquiv_symm_apply 𝕜 _ x
+
+local notation "resApp" => restrictHom_app O L J R D T S
+
+private theorem restrictHom_d {M N : RightModule 𝕜 QCoh} (n : ℤ) (a : DGHom 𝕜 n M N) :
+    res M N (n + 1) (dgDifferential 𝕜 n a) = dgDifferential 𝕜 n (res M N n a) :=
+  DGFunctor.dgHom_ext 𝕜 fun x ↦
+    ((resApp M N _ _ x).trans (DGFunctor.dgApp_dgDifferential 𝕜 a _)).trans
+      ((DGFunctor.dgApp_dgDifferential 𝕜 (res M N n a) x).trans
+        (congrArg (dgDifferential 𝕜 n) (resApp M N n a x))).symm
+
+private theorem restrictHom_id (M : RightModule 𝕜 QCoh) :
+    res M M 0 (dgId 𝕜 M) = dgId 𝕜 (restrictModule incl M) :=
+  DGFunctor.dgHom_ext 𝕜 fun x ↦
+    ((resApp M M 0 _ x).trans (DGFunctor.dgApp_dgId 𝕜 M _)).trans
+      (DGFunctor.dgApp_dgId 𝕜 (restrictModule incl M) x).symm
+
+private theorem restrictHom_comp {M N P : RightModule 𝕜 QCoh} {p q r : ℤ}
+    (a : DGHom 𝕜 p M N) (b : DGHom 𝕜 q N P) (h : p + q = r) :
+    res M P r (dgComp 𝕜 a b h) = dgComp 𝕜 (res M N p a) (res N P q b) h :=
+  DGFunctor.dgHom_ext 𝕜 fun x ↦
+    ((resApp M P r _ x).trans (DGFunctor.dgApp_dgComp 𝕜 a b h _)).trans
+      ((DGFunctor.dgApp_dgComp 𝕜 (res M N p a) (res N P q b) h x).trans
+        (congrArg₂ (fun s t ↦ dgComp 𝕜 s t h) (resApp M N p a x) (resApp N P q b x))).symm
+
 /-- Native enriched restriction fixes every original module value and every homogeneous component.
 -/
 def native_all_perfect_tests_restriction :
-    RestrictionModel (perfectIntoQCoh O L J R S) :=
-  restriction (perfectIntoQCoh O L J R S)
+    RestrictionModel (perfectIntoQCoh O L J R S) where
+  functor := EnrichedFunctor.ofDGMap (restrictModule incl) (fun {M N} ↦ res M N)
+    (restrictHom_d O L J R D T S) (restrictHom_id O L J R D T S) (restrictHom_comp O L J R D T S)
+  object_eq _ := rfl
+  component_eq M N n a x := heq_of_eq <|
+    (congrArg (DGFunctor.dgApp 𝕜 (F := restrictModule incl M) (G := restrictModule incl N) n x)
+      (EnrichedFunctor.dgMap_ofDGMap (restrictModule incl) (fun {M N} ↦ res M N)
+        (restrictHom_d O L J R D T S) (restrictHom_id O L J R D T S)
+        (restrictHom_comp O L J R D T S) n a)).trans (resApp M N n a x)
 
 end WantedExt.AlgebraicGeometry.GeometricPerfectTestsWanted
