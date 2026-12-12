@@ -178,9 +178,11 @@ theorem identical_motor_transport {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
   rw [eqn, abs_neg, abs_of_nonneg (div_nonneg (sub_nonneg.mpr hq'.le) scale.le)]
   exact div_le_div_of_nonneg_right (sub_le_self 1 hq.le) scale.le
 
-/-- With probability `0 < p < 1` the first motor detaches first. In branches one and two the
-return probabilities `q₁,q₂` are positive and at most one, mean durations `t₁,t₂` are positive,
-and real mean displacements `m₁,m₂` do not change on return (the reattachment jump is centered).
+/-- Motor one detaches first with probability `0 < p < 1`. In branches one and two the return
+probabilities `q₁,q₂` are positive and at most one, the mean durations `t₁,t₂` are positive,
+and the mean displacements `m₁,m₂` are real. The comparison uses the same branch means before
+and after conditioning on return: within each branch, conditioning preserves both the mean
+duration and the mean displacement. Only the branch weights can change.
 The unconditional mean-displacement/mean-time ratio equals the return-weighted ratio exactly
 when the return probabilities agree or the branch mean speeds agree, `m₁*t₂ = m₂*t₁`.
 
@@ -235,10 +237,11 @@ noncomputable def residenceLaw (p : unitInterval) (d r₁ r₂ : ℝ) : Measure 
   (expMeasure d).prod (unitInterval.toNNReal p • expMeasure r₁ +
     unitInterval.toNNReal (σ p) • expMeasure r₂)
 
-/-- For positive total exit rates `d` from the doubly attached state and `r₁,r₂` from the two
-singly attached branches, with branch-one probability `p ∈ [0,1]`, the mean cycle duration is
-`1/d + p/r₁ + (1-p)/r₂`. Its variance is `1/d² + p/r₁² + (1-p)/r₂²` plus the between-branch
-variance `p*(1-p)*(1/r₁-1/r₂)²`.
+/-- In `residenceLaw`, the holding time with both motors attached is exponential with positive
+rate `d` and is independent of the subsequent holding time with one motor attached. The latter
+is a mixture of exponentials with positive rates `r₁,r₂` and weights `p,1-p`, where `p ∈ [0,1]`.
+The mean cycle duration is `1/d + p/r₁ + (1-p)/r₂`. Its variance is `1/d² + p/r₁² + (1-p)/r₂²`
+plus the between-branch variance `p*(1-p)*(1/r₁-1/r₂)²`.
 
 Sources:
 - Klobusicky, Fricks and Kramer, [Proposition 3, (80), (82)](https://arxiv.org/abs/2007.02169). -/
