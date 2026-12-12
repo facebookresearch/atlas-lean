@@ -20,4 +20,5 @@ Let $R$ be an integral domain. For a prime ideal $\mathfrak p$ of $R$, write $R_
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, Lemma 10.37.10, Tag 030B, https://stacks.math.columbia.edu/tag/030B (version 58aa526; read 10 December 2026).
+- The Stacks Project Authors, *The Stacks Project*, Lemma 10.37.10, Tag 030B, https://stacks.math.columbia.edu/tag/030B (revision 58aa526).
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 2013 edition, <https://web.mit.edu/18.705/www/13Ed.pdf>, Definition (11.21), p. 69, for $R_{\mathfrak p}$ as the localization at the complement of the prime; (14.16), p. 87, for the prime-local characterization of a normal domain.

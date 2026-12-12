@@ -8,5 +8,5 @@ Mathlib states this as the [going-down instance for integral extensions of integ
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, Proposition 10.38.7, Tag 00H8, https://stacks.math.columbia.edu/tag/00H8 (version 58aa526; read 10 December 2026).
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.9), pp. 85–86, stated for strictly nested primes $\mathfrak p \subsetneq \mathfrak p'$.
+- The Stacks Project Authors, *The Stacks Project*, Proposition 10.38.7, Tag 00H8, https://stacks.math.columbia.edu/tag/00H8 (revision 58aa526).
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, 2013 edition, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.9), pp. 85–86, stated for strictly nested primes $\mathfrak p \subsetneq \mathfrak p'$.
