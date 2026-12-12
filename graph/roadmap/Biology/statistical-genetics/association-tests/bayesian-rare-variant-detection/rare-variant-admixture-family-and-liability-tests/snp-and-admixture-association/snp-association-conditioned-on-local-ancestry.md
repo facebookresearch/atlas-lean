@@ -22,12 +22,6 @@ The statistic is the likelihood-ratio statistic of $R = 1$ against $R \neq 1$, w
 
 $$\chi^2_{\mathrm{SNP1}} = 2 \log \frac{\sup_{R > 0,\ p_A, p_E \in [0, 1]} L(R, p_A, p_E)}{\sup_{p_A, p_E \in [0, 1]} L(1, p_A, p_E)} .$$
 
-## Remarks
-
-The source's claims beyond the statement above. Pasaniuc et al. (2011), Methods, "SNP1: SNP association conditioned on local ancestry": "A χ²(1dof) likelihood ratio test that compares the null hypothesis of case-control odds ratio R = 1 with the alternate hypothesis of R ≠ 1, where R is assumed to be the same across populations, while the allele frequencies are treated as nuisance parameters." Methods, "Optimization algorithm for association statistics for case-control phenotypes": "The number of parameters optimized in the likelihoods is 3 for the SNP1 score, 1 for the ADM score, 3 for the MIX score and 4 for the HET score." "For the SNP1, MIX and HET scores, Brent’s algorithm was used (GSL software library implementation; see Web Resources). The maximization is performed in one dimension over each parameter in turn, repeating for each parameter until the algorithm converges. In rare instances, extreme variation in the slope of the log likelihood as a function of odds ratio can cause the algorithm to not converge; in this situations a simple binary search is used." Results, "Simulations of case-control phenotypes": "The SNP1 score, which is conditioned on local ancestry, is analogous to disease mapping in Europeans or Africans (see Text S1)."
-
-The source writes the statistic with maxima whose parameter ranges it does not name: "Then, the χ² statistic with 1 degree of freedom is:" $\mathrm{SNP1} = 2\bigl(\max_{p_{A,0},\,p_{E,0},\,R} \log L_{AA,AE,EE}(p_{A,0}, p_{E,0}, R) - \max_{p_A,\,p_E} \log L_{AA,AE,EE}(p_A, p_E, 1)\bigr)$ (Methods, "SNP1: SNP association conditioned on local ancestry", p. 10). The ranges in the statement above, $R > 0$ and $p_A, p_E \in [0, 1]$, are those of the formal statement.
-
 ## Sources
 
 - B. Pasaniuc, N. Zaitlen, G. Lettre et al., "Enhanced statistical tests for GWAS in admixed populations: assessment using African Americans from CARe and a Breast Cancer Consortium", PLoS Genetics 7 (2011), e1001371, Methods ("SNP1: SNP association conditioned on local ancestry") and Text S1, <https://doi.org/10.1371/journal.pgen.1001371>, PMCID PMC3080860.

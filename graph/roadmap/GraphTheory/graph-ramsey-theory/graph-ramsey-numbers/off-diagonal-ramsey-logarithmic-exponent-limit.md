@@ -22,5 +22,5 @@ Squeeze the expression by taking logs in the two inequalities at fixed $s$, with
 
 ## Sources
 
-- [Comparator statement: `OAI.SharpLogRamsey.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SharpLogRamsey.lean#L32-L34)
+- [Claimed statement: `OAI.SharpLogRamsey.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SharpLogRamsey.lean#L32-L34)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/170.md)
