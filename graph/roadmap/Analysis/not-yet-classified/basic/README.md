@@ -98,7 +98,6 @@
 - [Constant-one germ has identity Riesz value](riesz-functional-calculus-one.md)
 - [Coordinate germ has the original algebra element as its Riesz value](riesz-functional-calculus-coordinate.md)
 - [Unital complex algebra homomorphism of the Riesz calculus](riesz-functional-calculus-alg-hom.md)
-- [Projection-valued measure with strong countable additivity](projection-valued-measure.md)
 - [Orthogonal projection property for every PVM value](is-star-projection.md)
 - [PVM equality from measurable-set values](ext-measurable.md)
 - [Vector measure obtained by evaluating a PVM](apply-vector-measure.md)
