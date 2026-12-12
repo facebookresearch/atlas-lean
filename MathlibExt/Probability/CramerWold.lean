@@ -28,6 +28,27 @@ If every linear projection `⟪t, X n⟫` of a sequence of random vectors in `�
 distribution to `⟪t, Z⟫`, then `X n` converges in distribution to `Z`.
 -/
 
+/-- A map `f` into `EuclideanSpace ℝ (Fin d)` is a.e.-measurable with respect to a measure `ν`
+if its inner product `⟪t, f a⟫` with every vector `t` is a.e.-measurable with respect to `ν`. -/
+private lemma aemeasurable_of_forall_inner {d : ℕ} {α : Type*} [MeasurableSpace α]
+    {ν : Measure α} {f : α → EuclideanSpace ℝ (Fin d)}
+    (hf : ∀ t, AEMeasurable (fun a => @inner ℝ (EuclideanSpace ℝ (Fin d)) _ t (f a)) ν) :
+    AEMeasurable f ν := by
+  have hcoord : ∀ i, AEMeasurable (fun a => f a i) ν := by
+    intro i
+    have heq : (fun a => f a i)
+        = (fun a => @inner ℝ (EuclideanSpace ℝ (Fin d)) _ (EuclideanSpace.single i 1) (f a)) := by
+      funext a
+      rw [EuclideanSpace.inner_single_left]
+      simp
+    rw [heq]
+    exact hf (EuclideanSpace.single i 1)
+  have hpi : AEMeasurable (fun a => (f a).ofLp) ν :=
+    (aemeasurable_pi_iff (δ := Fin d) (X := fun _ => ℝ)).mpr hcoord
+  have heq : f = (WithLp.toLp 2) ∘ (fun a => (f a).ofLp) := rfl
+  rw [heq]
+  exact (WithLp.measurable_toLp 2 _).comp_aemeasurable hpi
+
 /--
 **Cramér–Wold device.** Let $d$ be a natural number, let $(\Omega, \mu)$ and $(\Omega', \mu')$
 be probability spaces, and let $X_n : \Omega \to \mathbb{R}^d$ for $n \in \mathbb{N}$ and
@@ -55,41 +76,10 @@ theorem cramer_wold_device
         (fun ω' => @inner ℝ (EuclideanSpace ℝ (Fin d)) _ t (Z ω'))
         (fun _ => μ) μ') :
     TendstoInDistribution X Filter.atTop Z (fun _ => μ) μ' := by
-  have hZ : AEMeasurable Z μ' := by
-    have hcoord : ∀ i, AEMeasurable (fun ω' => Z ω' i) μ' := by
-      intro i
-      have hlim := (h (EuclideanSpace.single i 1)).aemeasurable_limit
-      have heq : (fun ω' => Z ω' i)
-          = (fun ω' => @inner ℝ (EuclideanSpace ℝ (Fin d)) _
-              (EuclideanSpace.single i 1) (Z ω')) := by
-        funext ω'
-        rw [EuclideanSpace.inner_single_left]
-        simp
-      rw [heq]
-      exact hlim
-    have hpi : AEMeasurable (fun x => (Z x).ofLp) μ' :=
-      (aemeasurable_pi_iff (δ := Fin d) (X := fun _ => ℝ)).mpr hcoord
-    have heq : Z = (WithLp.toLp 2) ∘ (fun x => (Z x).ofLp) := rfl
-    rw [heq]
-    exact (WithLp.measurable_toLp 2 _).comp_aemeasurable hpi
-  have hX : ∀ n, AEMeasurable (X n) μ := by
-    intro n
-    have hcoord : ∀ i, AEMeasurable (fun ω => (X n ω) i) μ := by
-      intro i
-      have hni := ((h (EuclideanSpace.single i 1)).forall_aemeasurable n)
-      have heq : (fun ω => (X n ω) i)
-          = (fun ω => @inner ℝ (EuclideanSpace ℝ (Fin d)) _
-              (EuclideanSpace.single i 1) (X n ω)) := by
-        funext ω
-        rw [EuclideanSpace.inner_single_left]
-        simp
-      rw [heq]
-      exact hni
-    have hpi : AEMeasurable (fun x => ((X n x)).ofLp) μ :=
-      (aemeasurable_pi_iff (δ := Fin d) (X := fun _ => ℝ)).mpr hcoord
-    have heq : X n = (WithLp.toLp 2) ∘ (fun x => ((X n x)).ofLp) := rfl
-    rw [heq]
-    exact (WithLp.measurable_toLp 2 _).comp_aemeasurable hpi
+  have hZ : AEMeasurable Z μ' :=
+    aemeasurable_of_forall_inner (fun t => (h t).aemeasurable_limit)
+  have hX : ∀ n, AEMeasurable (X n) μ :=
+    fun n => aemeasurable_of_forall_inner (fun t => (h t).forall_aemeasurable n)
   refine TendstoInDistribution.of_inner hZ hX fun t => ?_
   have ht := h t
   refine ht.congr
