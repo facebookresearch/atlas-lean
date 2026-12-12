@@ -1,10 +1,10 @@
 # Array folds logic with an ∃\*∀\* quantifier prefix is undecidable
 
-Adding a universally quantified index to [array folds logic](array-folds-logic-formulas.md), that is allowing formulas with an $\exists^*\forall^*$ prefix, makes its satisfiability undecidable, although the quantifier-free logic is PSPACE-complete.
+Adding a universally quantified index to [array folds logic](array-folds-logic-formulas.md), that is allowing formulas with an $\exists^*\forall^*$ prefix, makes its satisfiability undecidable, although the [quantifier-free logic is PSPACE-complete](array-folds-logic-satisfiability-is-pspace-complete.md).
 
 **Theorem.** Satisfiability of [array folds logic](array-folds-logic-formulas.md) formulas with an $\exists^*\forall^*$ quantifier prefix over integer variables is undecidable.
 
-The quantifier-free fragment, where all variables are implicitly existential, is decidable and PSPACE-complete. The source also shows that adding a concatenation operator on arrays makes AFL undecidable, by reduction from a theory of concatenation; that extension is not stated here.
+The [quantifier-free fragment is decidable and PSPACE-complete](array-folds-logic-satisfiability-is-pspace-complete.md). The source also shows that adding a concatenation operator on arrays makes AFL undecidable, by reduction from a theory of concatenation; that extension is not stated here.
 
 ## Depends on
 
