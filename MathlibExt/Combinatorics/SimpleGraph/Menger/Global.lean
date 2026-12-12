@@ -129,10 +129,14 @@ private lemma card_gt_of_independent_paths [Fintype V] (hst : s ≠ t)
 vertices and a natural number $k$, $G$ is $k$-vertex-connected if and only if every two distinct
 vertices $s,t$ are joined by $k$ distinct paths that meet one another only at $s$ and $t$.
 
-Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
-[Theorem 3.3.6(i), p. 76](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=14).
-For the convention excluding trivial graphs, see
-[§1.1, p. 2](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=2). -/
+Sources:
+- Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
+  [Theorem 3.3.6(i), p. 76](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=14);
+  see also §1.1, p. 2.
+- D. Korándi, *Graph Theory 2018 – EPFL – Lecture Notes*, Lecture 9, §2,
+  [Theorem 9.56(2), p. 33](https://archiveweb.epfl.ch/dcg.epfl.ch/wp-content/uploads/2018/10/GT-LectureNotes-1.pdf#page=33),
+  for the global characterization. The statement here is restricted to graphs with at least
+  two vertices. -/
 public theorem isVertexConnected_iff_independent_paths [Fintype V] [Nontrivial V] :
     G.IsVertexConnected k ↔ ∀ s t : V, s ≠ t →
       ∃ P : Fin k ↪ G.Path s t, IsInternallyVertexDisjointSTPaths P := by
@@ -199,10 +203,14 @@ private lemma edgeReachable_iff_edge_disjoint_paths [Finite V] (hst : s ≠ t) :
 vertices and a natural number $k$, $G$ is $k$-edge-connected if and only if every two distinct
 vertices $s,t$ are joined by $k$ pairwise edge-disjoint paths.
 
-Source: Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
-[Theorem 3.3.6(ii), p. 76](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=14).
-The order assumption is part of the definition of edge connectivity in
-[§1.4, p. 12](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=12). -/
+Sources:
+- Reinhard Diestel, *Graph Theory*, 6th ed., §3.3,
+  [Theorem 3.3.6(ii), p. 76](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch3.pdf#page=14);
+  see also §1.4, p. 12.
+- D. Korándi, *Graph Theory 2018 – EPFL – Lecture Notes*, Lecture 9, §2,
+  [Theorem 9.56(1), p. 33](https://archiveweb.epfl.ch/dcg.epfl.ch/wp-content/uploads/2018/10/GT-LectureNotes-1.pdf#page=33),
+  for the global characterization. The statement here is restricted to graphs with at least
+  two vertices. -/
 public theorem isEdgeConnected_iff_edge_disjoint_paths [Finite V] [_hV : Nontrivial V] :
     G.IsEdgeConnected k ↔ ∀ s t : V, s ≠ t →
       ∃ P : Fin k → G.Path s t, IsEdgeDisjointSTPaths P := by

@@ -25,4 +25,4 @@ The argument in Altman–Kleiman (2.19) uses that a quotient by a prime ideal is
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Exercise (2.19), p. 9, and solution p. 165; see also (1.2), p. 1, (2.9), p. 8, and (2.17), p. 9.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, p. 9: the result is posed as an exercise in (2.19) and proved in the published solution on p. 165. See also (1.2), p. 1, (2.9), p. 8, and (2.17), p. 9.

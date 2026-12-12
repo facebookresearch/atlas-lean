@@ -26,4 +26,4 @@ Let $Q_8 = \{\pm 1, \pm i, \pm j, \pm k\}$ be the quaternion group of order $8$,
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, Example 3.15, p. 41 (with the conjugacy classes and representations of §3.3, pp. 35–36).
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Example 3.15, p. 41; §3.3, pp. 35–36.
