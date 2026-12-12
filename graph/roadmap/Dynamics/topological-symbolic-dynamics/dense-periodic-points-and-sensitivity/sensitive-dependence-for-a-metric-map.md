@@ -8,7 +8,9 @@ $$
 
 Here $f^n$ means $n$ iterations of $f$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
