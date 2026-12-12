@@ -9,7 +9,12 @@ Finite automata with registers storing data values from an infinite domain, comp
 - [Bisimilarity of visibly pushdown register automata is undecidable](bisimilarity-of-visibly-pushdown-register.md)
 
 - [Emptiness of nested data class memory automata is undecidable](emptiness-of-nested-class-memory-automata.md)
-- [Nonemptiness of alternating one-register automata on data ω-words is undecidable](nonemptiness-of-alternating-one-register.md)
+- [One-way alternating automata with one register on data words](one-way-alternating-one-register-automata.md)
+- [Nonemptiness of one-way alternating one-register automata on data ω-words is Π⁰₁-complete](nonemptiness-of-alternating-one-register-automata-on-data-omega-words.md)
+- [Nonemptiness of one-way alternating one-register automata on finite data words is decidable but not primitive recursive](nonemptiness-of-alternating-one-register-automata-on-finite-data-words.md)
+- [Safety alternating automata with one register on data ω-words](safety-alternating-one-register-automata.md)
+- [Nonemptiness of safety alternating one-register automata is EXPSPACE-complete](nonemptiness-of-safety-alternating-one-register-automata.md)
+- [Inclusion of safety alternating one-register automata is decidable but not primitive recursive](inclusion-of-safety-alternating-one-register-automata.md)
 - [Synchronization of nondeterministic register automata is undecidable](synchronization-of-register-automata.md)
 - [Labeled Cert](labeled-cert.md)
 - [Labeled Cert subset reachable append](labeled-cert-subset-reachable-append.md)
