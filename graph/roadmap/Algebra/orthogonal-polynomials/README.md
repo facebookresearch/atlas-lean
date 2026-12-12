@@ -3,6 +3,7 @@
 Classical and combinatorial families of polynomials, their recurrences and generating functions, and orthogonality via Favard's theorem, J-fractions and Riordan arrays.
 
 - [Bessel polynomials](bessel-polynomials/README.md)
+- [Resultants and discriminants of adjacent Hermite combinations](quasi-hermite-resultants-and-discriminants/README.md)
 - [Catalan-type polynomials](catalan-type-polynomials/README.md)
 - [Charlier polynomials](charlier-polynomials/README.md)
 - [Chebyshev polynomials of the second kind](chebyshev-polynomials-of-the-second-kind/README.md)
