@@ -7,10 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-/-! # Dynamical compensation of parametrized initialized systems -/
+/-! # Dynamical compensation of parametrized initialized systems
+
+The predicate `WantedExt.Biology.DynamicalCompensationWanted.dynamicalCompensation` of
+dynamical compensation (`P`-invariance) for a parametrized initialized family of input–output
+systems, bundled with its defining characterization, together with the admissible inputs,
+solutions, families and outputs it is stated with. The declarations keep the full names under
+which they were stated with the wanted definition, so their pages stay linked.
+-/
 
 @[expose] public section
 
@@ -105,10 +111,14 @@ E. D. Sontag, "Dynamic compensation, parameter identifiability, and equivariance
 PLOS Computational Biology 13(4) (2017), e1005447, "Systems and equivalence",
 Equations (1)-(4) and the zero-input steady-state remark,
 https://doi.org/10.1371/journal.pcbi.1005447. -/
-public def_wanted dynamicalCompensation {n m q s : ℕ} (S : InitializedFamily n m q s) :
+def dynamicalCompensation {n m q s : ℕ} (S : InitializedFamily n m q s) :
     { invariant : Prop // invariant ↔
       ∀ u : ℝ → Fin m → ℝ, AdmissibleInput S.U u →
         ∀ p ∈ S.P, ∀ r ∈ S.P, ∀ t : ℝ, 0 ≤ t →
-          output S t (S.initialState p) u p = output S t (S.initialState r) u r }
+          output S t (S.initialState p) u p = output S t (S.initialState r) u r } :=
+  ⟨∀ u : ℝ → Fin m → ℝ, AdmissibleInput S.U u →
+      ∀ p ∈ S.P, ∀ r ∈ S.P, ∀ t : ℝ, 0 ≤ t →
+        output S t (S.initialState p) u p = output S t (S.initialState r) u r,
+    Iff.rfl⟩
 
 end WantedExt.Biology.DynamicalCompensationWanted
