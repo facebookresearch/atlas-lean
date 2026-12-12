@@ -27,6 +27,7 @@ public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatt
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaPeriodic
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -136,40 +137,6 @@ public theorem_wanted sum_pow_sub_floor (p : ℕ) [Fact p.Prime] {x : ℚ} (hx :
           floorSumCorrection p x n) ∧
       ∀ n : ℕ, basePDelay p x⁻¹ ≤ n →
         floorSumCorrection p x (n + basePPeriod p x⁻¹) = floorSumCorrection p x n
-
-/-- **Eventual periodicity of the $\delta$ sums.** Let $p$ be a prime and $d$ a divisor of
-$p - 1$; let $\delta$ be the rounding indicator, $\tau_D$ the denominator of $\tau = (p + 1)/d$
-in lowest terms, and $F_y(e)$ the $\delta_0$ correction sum of Lemma 9. Let $x$ be a positive
-rational such that the prime-to-$p$ part $x_D$ of the denominator of $x$ equals $\tau_D$, and
-write $D = D_{x^{-1}}$, $L = L_{x^{-1}}$ and $\overline{x^{-1}}$ for the delay, the period and
-the average repeating digit of the base-$p$ expansion of $x^{-1}$. Then
-$F_{x^{-1}}(e + L) = F_{x^{-1}}(e)$ for every natural number $e \ge D + 1$. Moreover, with
-$s = \max(D + 1, 0)$ and $\bar F = \frac{1}{L} \sum_{e=s}^{s+L-1} F_{x^{-1}}(e)$, there is a
-function $B : \mathbb{N} \to \mathbb{Q}$ with $B(n + L) = B(n)$ for every natural number
-$n \ge D$ such that for every natural number $n \ge D$,
-$$\sum_{i=1}^{\lfloor p^n/x \rfloor} \delta(i) =
-\frac{1}{2} x^{-1} \left(1 - \frac{1}{\tau_D}\right) p^n +
-\left(\bar F - \frac{\overline{x^{-1}}}{2p} \left(1 - \frac{1}{\tau_D}\right)\right) n + B(n).$$
-
-The paper's explicit $B$ (Equation (6)) is replaced by an existential.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 5 (`integers-2026-A78-prop-5`). -/
-public theorem_wanted sum_higherANumberDelta_periodic (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    {x : ℚ} (hx : 0 < x) (hxD : primeToPDen p x = tauDen p d) :
-    (∀ e : ℕ, basePDelay p x⁻¹ + 1 ≤ e →
-        deltaZeroSumCorrection p d x⁻¹ (e + basePPeriod p x⁻¹) =
-          deltaZeroSumCorrection p d x⁻¹ e) ∧
-      ∃ B : ℕ → ℚ, (∀ n : ℕ, basePDelay p x⁻¹ ≤ n → B (n + basePPeriod p x⁻¹) = B n) ∧
-        ∀ n : ℕ, basePDelay p x⁻¹ ≤ n →
-          ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / x⌋₊, (higherANumberDelta p d i : ℚ) =
-            1 / 2 * x⁻¹ * (1 - 1 / (tauDen p d : ℚ)) * (p : ℚ) ^ n +
-              ((∑ e ∈ Ico (basePDelay p x⁻¹ + 1).toNat
-                    ((basePDelay p x⁻¹ + 1).toNat + basePPeriod p x⁻¹),
-                    deltaZeroSumCorrection p d x⁻¹ e) / basePPeriod p x⁻¹ -
-                basePDigitAverage p x⁻¹ / (2 * p) * (1 - 1 / (tauDen p d : ℚ))) * n +
-              B n
 
 /-- **The linear coefficient of Proposition 5 vanishes at $\tau$.** Let $p$ be a prime and $d$ a
 divisor of $p - 1$, let $\tau = (p + 1)/d$, and let $\tau_D$ be the denominator of $\tau$ in
