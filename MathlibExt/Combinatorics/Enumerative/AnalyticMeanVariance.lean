@@ -9,16 +9,10 @@ module
 
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Probability.Moments.Variance
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
 # Analytic mean and variance
@@ -49,8 +43,9 @@ open Complex Filter Topology
 
 /-- **Analytic mean.** For a function `f : ℂ → ℂ`, its analytic mean is
 `m(f) = f'(1) / f(1)`, where `f'(1)` is the complex derivative `deriv f 1`. The definition is
-meant for `f` holomorphic at `1` with `f(1) ≠ 0`; otherwise `deriv f 1 = 0` or the division by
-`f(1) = 0` makes it `0` (Lean's conventions).
+meant for `f` holomorphic at `1` with `f(1) ≠ 0`. Otherwise Lean's conventions apply:
+`deriv f 1 = 0` when `f` is not complex-differentiable at `1`, and the value is `0` when
+`f(1) = 0` (`x / 0 = 0`).
 
 Source: P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press (2009),
 §IX.5, Eq. (27), p. 645. -/
@@ -71,12 +66,13 @@ noncomputable def analyticVariance (f : ℂ → ℂ) : ℂ :=
 /-- **The analytic mean and variance are logarithmic derivatives.** Let `f : ℂ → ℂ` be
 holomorphic at `1` with `f(1) ≠ 0`, and let `L(s) = log (f(e^s) / f(1))`, with the principal
 logarithm `Complex.log`. Near `s = 0` the argument `f(e^s) / f(1)` is close to `1`, so `L` is
-the local logarithm of `f(e^s) / f(1)` that vanishes at `0`. Then `L'(0) = m(f)`
-(`analyticMean`) and `L''(0) = v(f)` (`analyticVariance`), the derivatives being complex
-derivatives in `s`.
+the local logarithm of `f(e^s) / f(1)` that vanishes at `0`. Then `L'(0)` is the analytic mean
+`m(f) = f'(1) / f(1)` (`analyticMean`) and `L''(0)` is the analytic variance
+`v(f) = (f''(1) + f'(1)) / f(1) - (f'(1) / f(1))²` (`analyticVariance`), all derivatives being
+complex derivatives.
 
 Source: P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press (2009),
-§IX.5, the paragraph after Eq. (27), p. 645, and Note IX.21, p. 647. -/
+§IX.5, Eq. (27), p. 645, and Note IX.21, p. 647. -/
 theorem deriv_log_comp_exp_div {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 1) (h1 : f 1 ≠ 0) :
     deriv (fun s => log (f (exp s) / f 1)) 0 = analyticMean f ∧
       deriv (deriv fun s => log (f (exp s) / f 1)) 0 = analyticVariance f := by
@@ -304,8 +300,9 @@ private theorem integrable_and_hasSum_integral_comp {Ω : Type*} [MeasurableSpac
 variable with values in the nonnegative integers on a probability space `(Ω, μ)`, with law
 `pₖ = P(X = k)`, and suppose that its generating series converges beyond `1`: `∑ₖ pₖ rᵏ`
 converges for some `r > 1`. Let `f(z) = ∑ₖ pₖ zᵏ` be its probability generating function. Then
-`f` is holomorphic at `1` with `f(1) = 1`, and its analytic mean `m(f)` (`analyticMean`) and
-analytic variance `v(f)` (`analyticVariance`) are the expectation `E[X]` and the variance
+`f` is holomorphic at `1` with `f(1) = 1`, and its analytic mean `m(f) = f'(1) / f(1)`
+(`analyticMean`) and analytic variance `v(f) = (f''(1) + f'(1)) / f(1) - (f'(1) / f(1))²`
+(`analyticVariance`), with complex derivatives, are the expectation `E[X]` and the variance
 `Var(X)` of `X`.
 
 Source: P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press (2009),
