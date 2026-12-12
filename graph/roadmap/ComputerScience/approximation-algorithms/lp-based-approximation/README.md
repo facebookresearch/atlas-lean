@@ -3,7 +3,6 @@
 - [Integrality gaps of linear programming relaxations](integrality-gap-of-an-lp-relaxation.md)
 - [LP rounding for weighted vertex cover](lp-rounding-for-weighted-vertex-cover.md)
 - [Primal–dual frequency guarantee for weighted set cover](primal-dual-lp-guarantee.md)
-- [Classical approximation guarantees](classical-approximation-guarantees.md)
 - [Existence of an optimal fractional cover](exists-is-min-on-fractional-cover.md)
 - [Problem](problem.md)
 - [State](state.md)
