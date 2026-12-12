@@ -4,7 +4,7 @@ Let $M_N$ be an initial matrix, which may be deterministic, let $(\boldsymbol\la
 
 $$|\langle\mathbf q,G(z)\mathbf q\rangle-m(z)|<N^{\xi}\Bigl(\sqrt{\tfrac{\Im m(z)}{N\eta}}+\tfrac1{N\eta}\Bigr),\qquad\Bigl|\tfrac1N\operatorname{Tr}G(z)-m(z)\Bigr|<\tfrac{N^{\xi}}{N\eta}$$
 
-for all $t\in[0,1]$ and all $z$ in the spectral domain $\mathbf S(\omega,N)=\{z=E+i\eta:|E|\le\omega^{-1},\ N^{-1+\omega}\le\eta\le\omega^{-1}\}$, and $A(\mathbf q,\omega,\xi,\nu,N)$ for the set of pairs $(H_0,\boldsymbol\lambda)$ for which $A_1$ has conditional probability at least $1-N^{-\nu}$. The short-range dynamics is the cutoff of the moment flow generator at range $\ell$: with $c_{jk}(s)$ the coefficients of the flow's generator $\mathcal B$,
+for all $t\in[0,1]$ and all $z$ in the spectral domain $\mathbf S(\omega,N)=\{z=E+i\eta:|E|\le\omega^{-1},\ N^{-1+\omega}\le\eta\le\omega^{-1}\}$. The short-range dynamics is the cutoff of the moment flow generator at range $\ell$: with $c_{jk}(s)$ the coefficients of the flow's generator $\mathcal B$,
 
 $$(\mathcal Sf)(\boldsymbol\eta)=\sum_{|j-k|\le\ell}c_{jk}(s)\,2\eta_j(1+2\eta_k)\bigl(f(\boldsymbol\eta^{j,k})-f(\boldsymbol\eta)\bigr),$$
 

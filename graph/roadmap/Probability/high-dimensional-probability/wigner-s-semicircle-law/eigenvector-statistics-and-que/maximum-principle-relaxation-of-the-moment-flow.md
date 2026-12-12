@@ -1,10 +1,10 @@
 # Maximum principle relaxation of the eigenvector moment flow
 
-Let $H_0$ be a symmetric generalized Wigner matrix with eigenvalues $\boldsymbol\lambda_0$ and eigenbasis $\mathbf u_0$, let $(\boldsymbol\lambda,\mathbf u)$ evolve by the Dyson flows from them, and let $G(z)=(\mathbf u^*\boldsymbol\lambda\mathbf u-z)^{-1}$ be the Green function, with $m$ the Stieltjes transform of the semicircle law and $\eta=\Im z$. The source's standing hypothesis here is that $H_0$ is a symmetric generalized Wigner matrix. For $\omega>\xi>0$ and a unit vector $\mathbf q\in\mathbb R^N$, write $A_1(\mathbf q,\omega,\xi,N)$ for the event that
+Let $H_0$ be a symmetric generalized Wigner matrix with eigenvalues $\boldsymbol\lambda_0$ and eigenbasis $\mathbf u_0$, let $(\boldsymbol\lambda,\mathbf u)$ evolve by the Dyson flows from them, and let $G(z)=(\mathbf u^*\boldsymbol\lambda\mathbf u-z)^{-1}$ be the Green function, with $m$ the Stieltjes transform of the semicircle law and $\zeta=\Im z$. The source's standing hypothesis here is that $H_0$ is a symmetric generalized Wigner matrix. For $\omega>\xi>0$ and a unit vector $\mathbf q\in\mathbb R^N$, write $A_1(\mathbf q,\omega,\xi,N)$ for the event that
 
-$$|\langle\mathbf q,G(z)\mathbf q\rangle-m(z)|<N^{\xi}\Bigl(\sqrt{\tfrac{\Im m(z)}{N\eta}}+\tfrac1{N\eta}\Bigr),\qquad\Bigl|\tfrac1N\operatorname{Tr}G(z)-m(z)\Bigr|<\tfrac{N^{\xi}}{N\eta}$$
+$$|\langle\mathbf q,G(z)\mathbf q\rangle-m(z)|<N^{\xi}\Bigl(\sqrt{\tfrac{\Im m(z)}{N\zeta}}+\tfrac1{N\zeta}\Bigr),\qquad\Bigl|\tfrac1N\operatorname{Tr}G(z)-m(z)\Bigr|<\tfrac{N^{\xi}}{N\zeta}$$
 
-for all $t\in[0,1]$ and all $z$ in the spectral domain $\mathbf S(\omega,N)=\{z=E+i\eta:|E|\le\omega^{-1},\ N^{-1+\omega}\le\eta\le\omega^{-1}\}$, and $A(\mathbf q,\omega,\xi,\nu,N)$ for the set of pairs $(H_0,\boldsymbol\lambda)$ for which $A_1$ has conditional probability at least $1-N^{-\nu}$. Configurations of $n$ particles on $[\![1,N]\!]$ form $\Omega_n$, and $f_t$ is the eigenvector moment flow on $\Omega_n$ of [the moment flow page](dyson-eigenvector-flow-and-moment-flow.md). The source states this for a symmetric initial matrix, the case $\beta=1$; it notes that the Hermitian case $\beta=2$ follows with notational changes.
+for all $t\in[0,1]$ and all $z$ in the spectral domain $\mathbf S(\omega,N)=\{z=E+i\zeta:|E|\le\omega^{-1},\ N^{-1+\omega}\le\zeta\le\omega^{-1}\}$, and $A(\mathbf q,\omega,\xi,\nu,N)$ for the set of pairs $(H_0,\boldsymbol\lambda)$ for which $A_1$ has conditional probability at least $1-N^{-\nu}$. Configurations of $n$ particles on $[\![1,N]\!]$ form $\Omega_n$, and $f_t$ is the eigenvector moment flow on $\Omega_n$ of [the moment flow page](dyson-eigenvector-flow-and-moment-flow.md). The source states this for a symmetric initial matrix, the case $\beta=1$; it notes that the Hermitian case $\beta=2$ follows with notational changes.
 
 Let $n\in\mathbb N$ and let $f$ solve the eigenvector moment flow with initial matrix $H_0$ and path $\boldsymbol\lambda$ in $A(\mathbf q,\omega,\xi,\nu,N)$ for some $\nu>2$. Let $t=N^{-1/4+\delta}$ with $\delta\in(n\omega/2,1/4]$, and assume $\omega>\xi$ and $n\omega<1/2$. Then for every $\varepsilon>0$ and all large enough $N$,
 
@@ -22,7 +22,7 @@ with $C$ depending on $\varepsilon,\omega,\delta,n$ and not on $\mathbf q$.
 
 ## Proof depends on
 
-- The local spectral averaging step, which expresses averages of $f_t$ over eigenvalues in a window $\eta\gg N^{-1}$ through $\langle\mathbf q,\Im G(z)\mathbf q\rangle$ and the isotropic local law, and the parabolic maximum principle applied where $f_t-1$ is extremal, with the generator's jumps split into short- and long-range parts. This graph has no pages for either step.
+- The local spectral averaging step, which expresses averages of $f_t$ over eigenvalues in a window of width $\gg N^{-1}$ through $\langle\mathbf q,\Im G(z)\mathbf q\rangle$ and the isotropic local law, and the parabolic maximum principle applied where $f_t-1$ is extremal, with the generator's jumps split into short- and long-range parts. This graph has no pages for either step.
 
 ## Expansion
 
