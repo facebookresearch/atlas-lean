@@ -128,6 +128,8 @@ private theorem div_le_abs_orientedTriangleArea
     _ ≤ |Matrix.det !![x1, x2, x3; y1, y2, y3; w1, w2, w3]| * (2 * K ^ 3) :=
         mul_le_mul_of_nonneg_left h2 hD
 
+-- The frozen statement's ∀ binders (hw1K, hw2K, hw3K, hτ0, hτdet) are not referenced
+-- by name; this keeps their unused-variable warnings off.
 set_option linter.unusedVariables false in
 /-- **Triangle area after projective normalization.** For homogeneous columns
 `u_j = (x_j, y_j, w_j)` with positive weights, let `p_j = (x_j / w_j, y_j / w_j)`.
@@ -153,7 +155,7 @@ public theorem triangleAreaAfterProjectiveNormalization
         (hτ0 : 0 ≤ τ) (hτdet : τ ≤ |M.det|), τ / (2 * K ^ 3) ≤ A
     := by
   exact ⟨abs_orientedTriangleArea_eq x1 y1 w1 x2 y2 w2 x3 y3 w3 hw1 hw2 hw3,
-    fun K τ hw1K hw2K hw3K hτ0 hτdet =>
+    fun K τ hw1K hw2K hw3K _ hτdet =>
       div_le_abs_orientedTriangleArea x1 y1 w1 x2 y2 w2 x3 y3 w3 K τ
         hw1 hw2 hw3 hw1K hw2K hw3K hτdet⟩
 
