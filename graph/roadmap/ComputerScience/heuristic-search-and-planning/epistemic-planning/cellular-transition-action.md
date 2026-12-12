@@ -15,6 +15,7 @@ At a $\neg H$-world the inputs are instead $\langle a\rangle(H\land p_i)$ and $\
 - [Epistemic actions with preconditions and postconditions](epistemic-planning-problem.md)
 - [The cell-symbol code and parity marker](finite-linear-state-encoding.md)
 - [Cellular automata and local rules](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/cellular-automaton.md)
+- [Smith's cellular automaton simulating Minsky's machine](smith-halting-encoding.md)
 
 ## Proof depends on
 

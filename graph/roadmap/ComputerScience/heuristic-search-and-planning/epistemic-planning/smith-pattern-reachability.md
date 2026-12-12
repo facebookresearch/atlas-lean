@@ -2,7 +2,7 @@
 
 Consider Smith's 18-symbol cellular automaton $A_{\mathrm{Smith}}$ simulating Minsky's four-symbol, seven-state universal Turing machine. Its alphabet $\Sigma$ contains a blank $B$, and its local rule $f:\Sigma^3\to\Sigma$ has $f(B,B,B)=B$. The successor of a configuration $c:\mathbb Z\to\Sigma$ has symbol $f(c(i-1),c(i),c(i+1))$ at each $i$.
 
-There is a fixed finite word $h_{\mathrm{Smith}}$ over $\Sigma$ for which the following problem is undecidable. The input is a finite word $\alpha$. Start with $\alpha$ on a line otherwise filled with blanks. Does some configuration after zero or more steps contain $h_{\mathrm{Smith}}$ in consecutive cells? Neither the automaton nor the word to be found is part of the input.
+Fix [Smith's halting word](smith-halting-encoding.md) $h_{\mathrm{Smith}}=q_3\,0$ in the notation of Minsky's Table 14.8-1. Given a finite word $\alpha$ over $\Sigma$, start with $\alpha$ on a line otherwise filled with blanks. It is undecidable whether some configuration after zero or more steps contains $h_{\mathrm{Smith}}$ in consecutive cells. Neither the automaton nor the halting word is part of the input.
 
 ## Proof sketch
 
