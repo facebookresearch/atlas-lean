@@ -78,21 +78,23 @@ version arXiv:2604.13357, Section II-B, Assumptions 1 and 2 and Proposition 1, E
 This declaration states Proposition 1 alone; the source's further results, the positive
 invariance of its terminal set and its model predictive control guarantees (Theorems 1, 2
 and 3), are separate statements that it does not make. The source's standing conditions
-`ra, rs, rq > 0` on the recovery rates, `qa t i, qs t i ∈ [0, B]` on the isolation rates and
-`T > ts 0` on the horizon are kept as the hypotheses `_hra`, `_hrs`, `_hrq`, `_hqa`, `_hqs`
-and `_ht₀T`, named with a leading underscore because the conclusion holds without them. -/
+`ra, rs, rq > 0` on the recovery rates, `qa t i, qs t i ∈ [0, B]` on the isolation rates,
+`T > ts 0` on the horizon, `α > 0` on the decay rate and `Δt > 0` on the sampling step are
+kept as the hypotheses `_hra`, `_hrs`, `_hrq`, `_hqa`, `_hqs`, `_ht₀T`, `_hα` and `_hΔt`,
+named with a leading underscore because the conclusion holds without them; `Δt > 0` even
+follows from `hts`, `hMtot` and `hMtot'`. -/
 theorem_wanted exists_perron_weighted_decay {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {A : Matrix ι ι ℝ} {ε ra rs rq B α Δt T : ℝ} {Mtot : ℕ} {ts : ℕ → ℝ} {βa βs : ℝ → ℝ}
     {qa qs s xa xs k : ℝ → ι → ℝ} (hA : A.IsIrreducible) (hε : 0 < ε) (_hra : 0 < ra)
     (_hrs : 0 < rs) (_hrq : 0 < rq) (hβa : ∀ t, 0 < βa t) (hβs : ∀ t, 0 < βs t)
     (_hqa : ∀ t i, qa t i ∈ Set.Icc 0 B) (_hqs : ∀ t i, qs t i ∈ Set.Icc 0 B)
     (hsol : IsSolution A ε ra rs rq βa βs qa qs s xa xs k)
-    (hΔt : 0 < Δt) (hts : ∀ m, ts (m + 1) = ts m + Δt) (ht₀ : 0 ≤ ts 0) (_ht₀T : ts 0 < T)
+    (_hΔt : 0 < Δt) (hts : ∀ m, ts (m + 1) = ts m + Δt) (ht₀ : 0 ≤ ts 0) (_ht₀T : ts 0 < T)
     (hMtot : ts Mtot ≤ T) (hMtot' : T < ts (Mtot + 1))
     (hconst : ∀ m ≤ Mtot, ∀ t ∈ Set.Ico (ts m) (ts (m + 1)),
       βa t = βa (ts m) ∧ βs t = βs (ts m) ∧ qa t = qa (ts m) ∧ qs t = qs (ts m))
     (hs : ∀ t ∈ Set.Icc (ts 0) T, ∀ i, 0 < s t i)
-    (hxa : ∀ i, 0 ≤ xa (ts 0) i) (hxs : ∀ i, 0 ≤ xs (ts 0) i) (hα : 0 < α)
+    (hxa : ∀ i, 0 ≤ xa (ts 0) i) (hxs : ∀ i, 0 ≤ xs (ts 0) i) (_hα : 0 < α)
     (hspec : ∀ m ≤ Mtot, ∀ μ ∈ spectrum ℂ ((infectedMatrix A ε ra rs (βa (ts m)) (βs (ts m))
       (qa (ts m)) (qs (ts m)) (s (ts m))).map (algebraMap ℝ ℂ)), μ.re ≤ -α) :
     ∃ (v : ℕ → ι ⊕ ι → ℝ) (vbar vlow : ℝ),
