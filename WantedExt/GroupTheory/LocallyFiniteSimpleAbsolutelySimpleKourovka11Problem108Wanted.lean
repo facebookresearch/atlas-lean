@@ -22,7 +22,7 @@ public import Mathlib.Data.Finset.Defs
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Order.CompletePartialOrder
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.LocallyFiniteSimpleAbsolutelySimpleKourovka11Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.108 (R.
-Phillips). UnsolvedMath record UM-00700800 (`KOU-11.108`), dataset ulamai/UnsolvedMath v1.8.0.
+Phillips). UnsolvedMath record UM-00700800 (`KOU-11.108`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Composition series are taken in Kurosh's sense: a chain of subgroups containing `1` and `G`, closed
 under arbitrary unions and intersections, in which for every jump `A < B` (no member strictly

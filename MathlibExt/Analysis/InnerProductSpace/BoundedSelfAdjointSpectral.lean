@@ -270,16 +270,19 @@ private noncomputable def spectralMulLpOperator
     (T : E →L[ℂ] E) (hT : IsSelfAdjoint T) (v : E) :
     Lp ℂ 2 (spectralMulMeasure T hT v) →L[ℂ]
       Lp ℂ 2 (spectralMulMeasure T hT v) :=
-  LinearMap.mkContinuous
-    { toFun := fun g => spectralMulCoordinateLp T hT v • g
-      map_add' := fun g₁ g₂ => Lp.add_smul _ _ _
-      map_smul' := fun c g => by
-        change spectralMulCoordinateLp T hT v • (c • g) =
-          c • (spectralMulCoordinateLp T hT v • g)
-        exact (Lp.smul_comm (p := ∞) (q := 2) (r := 2) c
-          (spectralMulCoordinateLp T hT v) g).symm }
-    ‖spectralMulCoordinateLp T hT v‖
-    (fun g => Lp.norm_smul_le (spectralMulCoordinateLp T hT v) g)
+  ContinuousLinearMap.holderL _ ∞ 2 2 (ContinuousLinearMap.mul ℂ ℂ)
+    (spectralMulCoordinateLp T hT v)
+
+/-- If `φ ∈ L^∞(μ)` agrees `μ`-a.e. with `c`, then for `g ∈ L²(μ)` the Hölder product of `φ` and
+`g` (the multiplication operator of `φ` on `L²(μ)`) agrees `μ`-a.e. with `fun x => c x * g x`. -/
+private theorem holderL_mul_ae {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
+    {φ : Lp ℂ ∞ μ} {c : α → ℂ} (hφ : φ =ᵐ[μ] c) (g : Lp ℂ 2 μ) :
+    ContinuousLinearMap.holderL μ ∞ 2 2 (ContinuousLinearMap.mul ℂ ℂ) φ g =ᵐ[μ]
+      fun x => c x * g x := by
+  filter_upwards [ContinuousLinearMap.coeFn_holder (r := 2) (ContinuousLinearMap.mul ℂ ℂ) φ g,
+    hφ] with x hmul hx
+  rw [ContinuousLinearMap.holderL_apply_apply, hmul, hx]
+  rfl
 
 private theorem spectralMulLpOperator_toLp
     {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -290,19 +293,14 @@ private theorem spectralMulLpOperator_toLp
       ContinuousMap.toLp 2 (spectralMulMeasure T hT v) ℂ
         (spectralMulCoordinate T * f) := by
   apply Lp.ext
-  filter_upwards [Lp.coeFn_lpSMul (p := ∞) (q := 2) (r := 2)
-      (spectralMulCoordinateLp T hT v)
+  filter_upwards [holderL_mul_ae (spectralMulCoordinateLp_ae T hT v)
       (ContinuousMap.toLp 2 (spectralMulMeasure T hT v) ℂ f),
-    spectralMulCoordinateLp_ae T hT v,
     f.coeFn_toLp (p := 2) (𝕜 := ℂ) (spectralMulMeasure T hT v),
     (spectralMulCoordinate T * f).coeFn_toLp (p := 2) (𝕜 := ℂ)
-      (spectralMulMeasure T hT v)] with z hmul hc hf hcf
+      (spectralMulMeasure T hT v)] with z hmul hf hcf
   change _ = (spectralMulCoordinate T * f : C(spectrum ℂ T, ℂ)) z at hcf
-  have hprod : (spectralMulCoordinateLp T hT v) z *
-      (ContinuousMap.toLp 2 (spectralMulMeasure T hT v) ℂ f) z =
-      (z : ℂ) * f z := congrArg₂ (· * ·) hc hf
-  simpa [spectralMulLpOperator, spectralMulCoordinate, Pi.smul_apply, smul_eq_mul]
-    using hmul.trans hprod |>.trans hcf.symm
+  rw [spectralMulLpOperator, hmul, hf, hcf]
+  rfl
 
 private theorem spectralMulCyclicIsometry_intertwines
     {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -748,14 +746,7 @@ private theorem spectralMulLpOperator_ae
     (g : Lp ℂ 2 (spectralMulMeasure T hT v)) :
     spectralMulLpOperator T hT v g =ᵐ[spectralMulMeasure T hT v]
       fun z => (z : ℂ) * g z := by
-  change (spectralMulCoordinateLp T hT v • g :
-    Lp ℂ 2 (spectralMulMeasure T hT v)) =ᵐ[spectralMulMeasure T hT v] _
-  filter_upwards [Lp.coeFn_lpSMul (p := ∞) (q := 2) (r := 2)
-      (spectralMulCoordinateLp T hT v) g,
-    spectralMulCoordinateLp_ae T hT v] with z hmul hz
-  rw [hmul]
-  change (spectralMulCoordinateLp T hT v) z * g z = (z : ℂ) * g z
-  rw [hz]
+  exact holderL_mul_ae (spectralMulCoordinateLp_ae T hT v) g
 
 private def spectralMulGlobalCoordinate
     {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -796,16 +787,8 @@ private noncomputable def spectralMulGlobalLpOperator
     (T : E →L[ℂ] E) (hT : IsSelfAdjoint T) :
     Lp ℂ 2 (spectralMulSumMeasure T hT) →L[ℂ]
       Lp ℂ 2 (spectralMulSumMeasure T hT) :=
-  LinearMap.mkContinuous
-    { toFun := fun g => spectralMulGlobalCoordinateLp T hT • g
-      map_add' := fun g₁ g₂ => Lp.add_smul _ _ _
-      map_smul' := fun c g => by
-        change spectralMulGlobalCoordinateLp T hT • (c • g) =
-          c • (spectralMulGlobalCoordinateLp T hT • g)
-        exact (Lp.smul_comm (p := ∞) (q := 2) (r := 2) c
-          (spectralMulGlobalCoordinateLp T hT) g).symm }
-    ‖spectralMulGlobalCoordinateLp T hT‖
-    (fun g => Lp.norm_smul_le (spectralMulGlobalCoordinateLp T hT) g)
+  ContinuousLinearMap.holderL _ ∞ 2 2 (ContinuousLinearMap.mul ℂ ℂ)
+    (spectralMulGlobalCoordinateLp T hT)
 
 private theorem spectralMulGlobalLpOperator_ae
     {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -813,15 +796,7 @@ private theorem spectralMulGlobalLpOperator_ae
     (g : Lp ℂ 2 (spectralMulSumMeasure T hT)) :
     spectralMulGlobalLpOperator T hT g =ᵐ[spectralMulSumMeasure T hT]
       fun x => (x.2 : ℂ) * g x := by
-  change (spectralMulGlobalCoordinateLp T hT • g :
-    Lp ℂ 2 (spectralMulSumMeasure T hT)) =ᵐ[spectralMulSumMeasure T hT] _
-  filter_upwards [Lp.coeFn_lpSMul (p := ∞) (q := 2) (r := 2)
-      (spectralMulGlobalCoordinateLp T hT) g,
-    spectralMulGlobalCoordinateLp_ae T hT] with x hmul hx
-  rw [hmul]
-  change (spectralMulGlobalCoordinateLp T hT) x * g x = (x.2 : ℂ) * g x
-  rw [hx]
-  rfl
+  exact holderL_mul_ae (spectralMulGlobalCoordinateLp_ae T hT) g
 
 private theorem spectralMulGlobalLpOperator_fiber
     {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]

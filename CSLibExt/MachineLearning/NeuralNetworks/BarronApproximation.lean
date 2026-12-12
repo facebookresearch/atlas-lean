@@ -55,7 +55,7 @@ private lemma weight_nonneg (θ : ℝ × (Fin d → ℝ) × ℝ) : 0 ≤ weight 
 
 private lemma enorm_weight (θ : ℝ × (Fin d → ℝ) × ℝ) :
     ‖θ.1‖ₑ * (∑ j, ‖θ.2.1 j‖ₑ + ‖θ.2.2‖ₑ) = ENNReal.ofReal (weight θ) := by
-  simp only [weight, Real.enorm_eq_ofReal_abs]
+  simp only [weight, Real.eNorm_eq_ofReal_abs]
   rw [ENNReal.ofReal_mul (abs_nonneg _),
     ENNReal.ofReal_add (Finset.sum_nonneg fun _ _ => abs_nonneg _) (abs_nonneg _),
     ENNReal.ofReal_sum_of_nonneg fun _ _ => abs_nonneg _]
@@ -78,7 +78,7 @@ private lemma abs_reluNeuron_le {x : Fin d → ℝ} (hx : x ∈ unitCube d)
 
 private lemma enorm_reluNeuron_le {x : Fin d → ℝ} (hx : x ∈ unitCube d)
     (θ : ℝ × (Fin d → ℝ) × ℝ) : ‖reluNeuron θ x‖ₑ ≤ ENNReal.ofReal (weight θ) := by
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (abs_reluNeuron_le hx θ)
 
 private lemma continuous_reluNeuron :
@@ -185,6 +185,14 @@ private lemma lt_of_mul_inv_lt_one {a c : ℝ≥0∞} (h : a * c⁻¹ < 1) (hc0 
     _ < 1 * c := ENNReal.mul_lt_mul_left hc0 hct h
     _ = c := one_mul c
 
+/-- For `x` in the unit cube and any measure `ρ` on neuron parameters, the lower integral of
+`|reluNeuron θ x|²` against `ρ` is at most the second moment `∫⁻ |a|² (‖b‖₁ + |c|)² dρ`. -/
+private lemma lintegral_enorm_reluNeuron_sq_le {x : Fin d → ℝ} (hx : x ∈ unitCube d)
+    (ρ : Measure (ℝ × (Fin d → ℝ) × ℝ)) :
+    ∫⁻ θ, ‖reluNeuron θ x‖ₑ ^ 2 ∂ρ ≤ ∫⁻ θ, ‖θ.1‖ₑ ^ 2 * (∑ j, ‖θ.2.1 j‖ₑ + ‖θ.2.2‖ₑ) ^ 2 ∂ρ := by
+  rw [second_moment_eq]
+  exact lintegral_mono fun θ => by gcongr; exact enorm_reluNeuron_le hx θ
+
 /-- **Direct approximation theorem for the Barron space** (W. E, C. Ma and L. Wu, *The Barron
 space and the flow-induced function spaces for neural network models*, Constr. Approx. 55 (2022),
 Theorem 4; Theorem 3.1 of E, Ma and Wu, *A priori estimates of the population risk for
@@ -244,13 +252,9 @@ theorem barron_direct_approximation {d : ℕ} (f : (Fin d → ℝ) → ℝ)
   -- Square integrability of each neuron output on the cube.
   have hmem : ∀ x ∈ unitCube d, MemLp (fun θ => reluNeuron θ x) 2 ρ := by
     intro x hx
-    refine (memLp_two_iff_integrable_sq (measurable_reluNeuron x).aestronglyMeasurable).2
-      ⟨((measurable_reluNeuron x).pow_const 2).aestronglyMeasurable, ?_⟩
-    change ∫⁻ θ, ‖reluNeuron θ x ^ 2‖ₑ ∂ρ < ⊤
-    calc ∫⁻ θ, ‖reluNeuron θ x ^ 2‖ₑ ∂ρ ≤ ∫⁻ θ, ENNReal.ofReal (weight θ) ^ 2 ∂ρ :=
-          lintegral_mono fun θ => by rw [enorm_pow]; gcongr; exact enorm_reluNeuron_le hx θ
-      _ = M2 := (second_moment_eq ρ).symm
-      _ < ⊤ := hM2top.lt_top
+    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+      ENNReal.ofNat_ne_top (measurable_reluNeuron x).aestronglyMeasurable]
+    simpa [ENNReal.rpow_two] using (lintegral_enorm_reluNeuron_sq_le hx ρ).trans_lt hM2top.lt_top
   -- The function represented by `ρ`, measurable in `x`.
   set F : (Fin d → ℝ) → ℝ := fun x => ∫ θ, reluNeuron θ x ∂ρ with hF_def
   have hFm : Measurable F :=
@@ -273,20 +277,14 @@ theorem barron_direct_approximation {d : ℕ} (f : (Fin d → ℝ) → ℝ)
     have hmeas : Measurable (Function.uncurry h) := by
       refine (((hFm.comp measurable_snd).sub ((Finset.measurable_sum _ fun k _ =>
         continuous_reluNeuron.measurable.comp (measurable_snd.prodMk
-          ((measurable_pi_apply k).comp measurable_fst))).const_mul _)).enorm).pow_const 2
+          ((measurable_pi_apply k).comp measurable_fst))).const_mul _)).eNorm).pow_const 2
     calc ∫⁻ ω, E ω ∂P = ∫⁻ ω, ∫⁻ x, h ω x ∂μ ∂P := lintegral_congr fun ω => hEh ω
       _ = ∫⁻ x, ∫⁻ ω, h ω x ∂P ∂μ := lintegral_lintegral_swap hmeas.aemeasurable
       _ ≤ ∫⁻ _x, (m : ℝ≥0∞)⁻¹ * M2 ∂μ := by
           refine lintegral_mono_ae ?_
           filter_upwards [hae] with x hx
-          refine (lintegral_sampleMean_sub_sq_le ρ hm (hmem x hx)).trans ?_
-          gcongr
-          rw [hM2_def, second_moment_eq]
-          refine lintegral_mono fun θ => ?_
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
-            ← ENNReal.ofReal_pow (weight_nonneg θ)]
-          exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _)
-            (abs_reluNeuron_le hx θ) 2)
+          exact (lintegral_sampleMean_sub_sq_le ρ hm (hmem x hx)).trans
+            (mul_le_mul_right (lintegral_enorm_reluNeuron_sq_le hx ρ) (m : ℝ≥0∞)⁻¹)
       _ = (m : ℝ≥0∞)⁻¹ * M2 := by simp
   -- (ii) The expected path norm is at most `s`.
   have hNmeas : Measurable N := by

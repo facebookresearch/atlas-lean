@@ -127,6 +127,22 @@ theorem jfc_whb_adj_of_exterior (H : SimpleGraph (Site 2)) (R : ℕ)
     (whb_faceRegion H).Adj f g :=
   ⟨hadj, jfc_exterior_sharedEdge_not_mem H R hR hf hadj⟩
 
+/-- If the support of `H` is contained in `box 2 R`, then every face in `exterior 2 (R + 1)`
+lies in the same component of the face-region graph of `H` as `beacon 2 (R + 1)`. -/
+private theorem jfc_whb_exterior_mk_eq_beacon (H : SimpleGraph (Site 2)) (R : ℕ)
+    (hR : ∀ v ∈ H.support, v ∈ box 2 R) {x : Site 2} (hx : x ∈ exterior 2 (R + 1)) :
+    (whb_faceRegion H).connectedComponentMk x =
+      (whb_faceRegion H).connectedComponentMk (beacon 2 (R + 1)) := by
+  have hb_ext : beacon 2 (R + 1) ∈ exterior 2 (R + 1) := beacon_mem_exterior (R + 1) (by omega)
+  refine ConnectedComponent.sound ?_
+  have hconn := box_exterior_connected (R + 1) (by omega) x (beacon 2 (R + 1)) hx hb_ext
+  have hmap := hconn.map
+    (⟨Subtype.val, ?_⟩ :
+      ((hypercubicLattice 2).induce (exterior 2 (R + 1))) →g whb_faceRegion H)
+  · exact hmap
+  · intro a b hab
+    exact jfc_whb_adj_of_exterior H R hR a.2 hab
+
 theorem jfc_whb_regionComponents_finite (H : SimpleGraph (Site 2)) (hfin : H.edgeSet.Finite) :
     Finite (whb_faceRegion H).ConnectedComponent := by
   classical
@@ -134,17 +150,6 @@ theorem jfc_whb_regionComponents_finite (H : SimpleGraph (Site 2)) (hfin : H.edg
   set RG := whb_faceRegion H with hRG
   set S : Set (Site 2) := box 2 (R + 1) ∪ {beacon 2 (R + 1)} with hS
   have hSfin : S.Finite := (box_finite 2 (R + 1)).union (Set.finite_singleton _)
-  have hb_ext : beacon 2 (R + 1) ∈ exterior 2 (R + 1) := beacon_mem_exterior (R + 1) (by omega)
-  have hExtMk : ∀ x : Site 2, x ∈ exterior 2 (R + 1) →
-      RG.connectedComponentMk x = RG.connectedComponentMk (beacon 2 (R + 1)) := by
-    intro x hx
-    refine ConnectedComponent.sound ?_
-    have hconn := box_exterior_connected (R + 1) (by omega) x (beacon 2 (R + 1)) hx hb_ext
-    have hmap := hconn.map
-      (⟨Subtype.val, ?_⟩ : ((hypercubicLattice 2).induce (exterior 2 (R + 1))) →g RG)
-    · exact hmap
-    · intro a b hab
-      exact jfc_whb_adj_of_exterior H R (fun v hv => hR hv) a.2 hab
   rw [← Set.finite_univ_iff]
   refine Set.Finite.of_surjOn RG.connectedComponentMk ?_ hSfin
   intro c _
@@ -154,7 +159,7 @@ theorem jfc_whb_regionComponents_finite (H : SimpleGraph (Site 2)) (hfin : H.edg
   · have hxext : x ∈ exterior 2 (R + 1) := by rw [exterior_eq_compl_box]; exact hxbox
     refine ⟨beacon 2 (R + 1), Or.inr rfl, ?_⟩
     show RG.connectedComponentMk (beacon 2 (R + 1)) = c
-    rw [← hExtMk x hxext]; exact hx
+    rw [← jfc_whb_exterior_mk_eq_beacon H R hR hxext]; exact hx
 
 theorem jfc_whb_pushGraph_regionComponents_finite (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) :
     Finite (whb_faceRegion (jei_pushGraph P K)).ConnectedComponent :=
@@ -350,17 +355,8 @@ noncomputable def jfc_whb_outerRegion (P : PlanarZ2Subgraph) :
 
 theorem jfc_whb_exterior_in_outerRegion (P : PlanarZ2Subgraph) {x : Site 2}
     (hx : x ∈ exterior 2 (outerBoxRadius P + 1)) :
-    (whb_faceRegion (imageGraph P)).connectedComponentMk x = jfc_whb_outerRegion P := by
-  set R := outerBoxRadius P with hR
-  set RG := whb_faceRegion (imageGraph P) with hRG
-  have hb_ext : beacon 2 (R + 1) ∈ exterior 2 (R + 1) := beacon_mem_exterior (R + 1) (by omega)
-  refine ConnectedComponent.sound ?_
-  have hconn := box_exterior_connected (R + 1) (by omega) x (beacon 2 (R + 1)) hx hb_ext
-  have hmap := hconn.map
-    (⟨Subtype.val, ?_⟩ : ((hypercubicLattice 2).induce (exterior 2 (R + 1))) →g RG)
-  · exact hmap
-  · intro a b hab
-    exact jfc_whb_adj_of_exterior (imageGraph P) R (jfc_imageGraph_support_box P) a.2 hab
+    (whb_faceRegion (imageGraph P)).connectedComponentMk x = jfc_whb_outerRegion P :=
+  jfc_whb_exterior_mk_eq_beacon (imageGraph P) (outerBoxRadius P) (jfc_imageGraph_support_box P) hx
 
 theorem jfc_whb_outerRegion_infinite (P : PlanarZ2Subgraph) :
     (jfc_whb_outerRegion P).supp.Infinite := by
@@ -510,31 +506,32 @@ theorem jfc_sq_adj_of_ne_origin {f g : Site 2} (hadj : (hypercubicLattice 2).Adj
     (rw [Sym2.eq_iff] at h;
      rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> first | exact hf rfl | exact hg rfl)
 
+/-- A sequence of faces `γ` in which consecutive faces are lattice-adjacent and no face is the
+origin `(0, 0)` stays in one component of the face-region graph of the unit square:
+`γ 0` reaches `γ n` for every `n`. -/
+private theorem jfc_sq_reachable_of_chain (γ : ℕ → Site 2)
+    (hadj : ∀ k, (hypercubicLattice 2).Adj (γ k) (γ (k + 1))) (hne : ∀ k, γ k ≠ ![0, 0])
+    (n : ℕ) : (whb_faceRegion (imageGraph jbc_Pce)).Reachable (γ 0) (γ n) := by
+  have hequiv := (whb_faceRegion (imageGraph jbc_Pce)).reachable_is_equivalence
+  have := hequiv.stdRefl
+  have := hequiv.isTrans
+  exact Nat.rel_of_forall_rel_succ_of_le (whb_faceRegion (imageGraph jbc_Pce)).Reachable
+    (f := γ) (fun k => (jfc_sq_adj_of_ne_origin (hadj k) (hne k) (hne (k + 1))).reachable)
+    (Nat.zero_le n)
+
 theorem jfc_sq_row_east (b : ℤ) (hb : b ≠ 0) (a : ℤ) (n : ℕ) :
     (whb_faceRegion (imageGraph jbc_Pce)).Reachable ![a, b] ![a + n, b] := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    refine ih.trans ?_
-    have e : (![a + (↑(k + 1) : ℤ), b] : Site 2) = ![(a + (k : ℤ)) + 1, b] := by
-      push_cast; funext i; fin_cases i <;> simp; ring
-    rw [e]
-    apply (jfc_sq_adj_of_ne_origin (jfc_latadj_E _ _) ?_ ?_).reachable
-    · intro h; have := congrFun h 1; simp at this; omega
-    · intro h; have := congrFun h 1; simp at this; omega
+  have h := jfc_sq_reachable_of_chain (fun k : ℕ => ![a + k, b])
+    (fun k => by push_cast; rw [← add_assoc]; exact jfc_latadj_E (a + k) b)
+    (fun k h => by have := congrFun h 1; simp at this; omega) n
+  simpa using h
 
 theorem jfc_sq_col_north (a : ℤ) (ha : a ≠ 0) (b : ℤ) (n : ℕ) :
     (whb_faceRegion (imageGraph jbc_Pce)).Reachable ![a, b] ![a, b + n] := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    refine ih.trans ?_
-    have e : (![a, b + (↑(k + 1) : ℤ)] : Site 2) = ![a, (b + (k : ℤ)) + 1] := by
-      push_cast; funext i; fin_cases i <;> simp; ring
-    rw [e]
-    apply (jfc_sq_adj_of_ne_origin (jfc_latadj_N _ _) ?_ ?_).reachable
-    · intro h; have := congrFun h 0; simp at this; omega
-    · intro h; have := congrFun h 0; simp at this; omega
+  have h := jfc_sq_reachable_of_chain (fun k : ℕ => ![a, b + k])
+    (fun k => by push_cast; rw [← add_assoc]; exact jfc_latadj_N a (b + k))
+    (fun k h => by have := congrFun h 0; simp at this; omega) n
+  simpa using h
 
 theorem jfc_sq_farEast_exterior (M : ℕ) (a b : ℤ) :
     (![a + ((M + 1 + a.natAbs : ℕ) : ℤ), b] : Site 2) ∈ exterior 2 M := by

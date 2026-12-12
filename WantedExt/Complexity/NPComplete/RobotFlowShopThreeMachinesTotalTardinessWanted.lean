@@ -23,18 +23,13 @@ doi:10.1016/S0166-218X(00)00316-4 (the robot model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardiness
-
-open RobotFlowShopThreeMachinesWeightedTardiness
-  (RobotFlowShopThreeMachinesWeightedTardinessInstance
-    RobotFlowShopThreeMachinesWeightedTardinessFeasible)
 
 /-!
 # ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` is NP-complete
@@ -62,32 +57,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: every job has weight `1`. -/
-def WellFormed (i : RobotFlowShopThreeMachinesWeightedTardinessInstance) : Prop :=
-  ∀ x ∈ i.1, x.2.2.2 = 1
+/-- **ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted robotFlowShopThreeMachinesTotalTardiness_mem_NP :
+    robotFlowShopThreeMachinesTotalTardinessDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `F3;R1|p_ij=1;t_ik|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def robotFlowShopThreeMachinesTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := RobotFlowShopThreeMachinesWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ RobotFlowShopThreeMachinesWeightedTardinessFeasible i)
-  | none => false
+/-- **SAT reduces to ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` is NP-complete.** Source: Knust
-(1999), as recorded by Brucker and Knust; Hurink and Knust (2001) for the model. -/
-public theorem_wanted robotFlowShopThreeMachinesTotalTardiness_npComplete :
-    robotFlowShopThreeMachinesTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L robotFlowShopThreeMachinesTotalTardinessDec
+For the underlying NP-hardness result: Knust (1999), as recorded by Brucker and Knust; Hurink and
+Knust (2001) for the model. -/
+public theorem_wanted satDec_polyManyOneRed_robotFlowShopThreeMachinesTotalTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec robotFlowShopThreeMachinesTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardiness
