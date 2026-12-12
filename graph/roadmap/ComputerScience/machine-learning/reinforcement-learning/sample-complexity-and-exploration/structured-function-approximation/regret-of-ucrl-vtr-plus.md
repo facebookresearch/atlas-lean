@@ -26,7 +26,7 @@ $$
 
 ## Proof depends on
 
-- [Bernstein-type self-normalized bound for vector-valued martingales](bernstein-self-normalized-bound.md)
+- [Bernstein confidence bound for the ridge estimate](bernstein-self-normalized-concentration/bernstein-ridge-estimate-bound.md)
 - [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 - [Azuma's inequality](../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 
