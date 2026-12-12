@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.BinomialThinning
-public import MathlibExt.Probability.ProbabilityGeneratingFunction
+public import MathlibExt.Probability.Distributions.PoissonGeneratingFunction
+import MathlibExt.Probability.Percolation.TreePercolation
 public import MathlibExt.Probability.Process.ImmigrationDeath
 import MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocals
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
@@ -59,25 +60,16 @@ theorem thinPoissonImmigration_poissonMeasure (p : I) (a r : ℝ≥0) :
 
 private theorem binomial_pgf (n : ℕ) (p : I) (u : ℝ) :
     (∫ k, (1 - u) ^ k ∂binomial n p) = (1 - (p : ℝ) * u) ^ n := by
-  rw [integral_binomial, show 1 - (p : ℝ) * u = (p : ℝ) * (1 - u) + (1 - p) by ring, add_pow]
-  rw [Nat.range_succ_eq_Iic]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [smul_eq_mul, mul_pow]
+  change pgf id (binomial n p) (1 - u) = _
+  rw [StatMech.Percolation.pgf_binomial_eq_treeGF, StatMech.Percolation.treeGF]
+  congr 1
   ring
 
 private theorem poisson_pgf (a : ℝ≥0) (u : ℝ) :
     pgf id (poissonMeasure a) (1 - u) = exp (-(a * u)) := by
-  rw [pgf, integral_poissonMeasure]
-  have h := (NormedSpace.expSeries_div_hasSum_exp ((a : ℝ) * (1 - u))).mul_left (exp (-a))
-  rw [← Real.exp_eq_exp_ℝ, ← Real.exp_add] at h
-  convert h.tsum_eq using 1
-  · apply tsum_congr
-    intro n
-    simp only [id_eq, smul_eq_mul, mul_pow]
-    ring
-  · congr 1
-    ring
+  rw [MathlibExt.Probability.pgf_poissonMeasure]
+  congr 1
+  ring
 
 private theorem abs_one_sub_le {u : ℝ} (hu : u ∈ Icc 0 1) : |1 - u| ≤ 1 := by
   rw [abs_of_nonneg (sub_nonneg.mpr hu.2)]
