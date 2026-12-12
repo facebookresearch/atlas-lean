@@ -1144,6 +1144,24 @@ theorem throughMatchingComparison (q : r.Through d) :
   rw [nextP_old, Category.assoc, Iso.inv_hom_id_assoc]
   exact (matchingPAt_π r f L q b).symm
 
+/-- A map `m` out of the next prefix's latching cocone point is its latching map at `q` as soon
+as, for every object `a` of the through-degree latching category of `q`, the next prefix maps the
+arrow of `a` to the old object transport, followed by the lower colimit injection at `a`, followed
+by `m`. -/
+private theorem throughLatchingMap_eq_of_legs (q : r.Through d)
+    (m : (nextLatchingCocone r f L F q).pt ⟶ (StageFactory.nextPrefix r f L F).Z.obj q)
+    (h : ∀ a, (StageFactory.nextPrefix r f L F).Z.map ((r.throughStructure d).latchingArrow a) =
+      (oldObjIso r f L F ((r.throughStructure d).latchingSource a)
+        (StageBoundaryCones.latchingSource_lt r q a)).hom ≫
+        colimit.ι (StageBoundaryCones.lowerLatchingAt r L.Z q)
+          ((StageBoundaryCones.throughLatching r q).functor.obj a) ≫ m) :
+    (r.throughStructure d).latchingMapWith (StageFactory.nextPrefix r f L F).Z q
+      (nextLatchingCocone r f L F q) (nextLatchingIsColimit r f L F q) = m := by
+  apply (nextLatchingIsColimit r f L F q).hom_ext
+  intro a
+  rw [(r.throughStructure d).latchingMapWith_ι, h a, nextLatchingCocone_ι]
+  exact (Category.assoc _ _ _).symm
+
 /-- At the new degree the complete latching map is the actual factory incoming map and original
 object transport. -/
 theorem throughLatchingMap_new (q : r.Through d) (hq : r.degree q.obj = d) :
@@ -1151,28 +1169,26 @@ theorem throughLatchingMap_new (q : r.Through d) (hq : r.degree q.obj = d) :
       (nextLatchingCocone r f L F q)
       (nextLatchingIsColimit r f L F q) =
       StageFactory.newIncoming r f L F q.obj hq ≫ (newObjIso r f L F q hq).inv := by
-  apply (nextLatchingIsColimit r f L F q).hom_ext
+  refine throughLatchingMap_eq_of_legs r f L F q _ fun a => ?_
+  exact nextZ_map_incoming r f L F _ ((r.throughStructure d).latchingArrow_mem a) _ hq
+
+/-- A map `m` into the next prefix's matching cone point is its matching map at `q` as soon as,
+for every object `a` of the through-degree matching category of `q`, the next prefix maps the
+arrow of `a` to `m`, followed by the lower limit projection at `a`, followed by the inverse old
+object transport. -/
+private theorem throughMatchingMap_eq_of_legs (q : r.Through d)
+    (m : (StageFactory.nextPrefix r f L F).Z.obj q ⟶ (nextMatchingCone r f L F q).pt)
+    (h : ∀ a, (StageFactory.nextPrefix r f L F).Z.map ((r.throughStructure d).matchingArrow a) =
+      m ≫ limit.π (StageBoundaryCones.lowerMatchingAt r L.Z q)
+          ((StageBoundaryCones.throughMatching r q).functor.obj a) ≫
+        (oldObjIso r f L F ((r.throughStructure d).matchingTarget a)
+          (StageBoundaryCones.matchingTarget_lt r q a)).inv) :
+    (r.throughStructure d).matchingMapWith (StageFactory.nextPrefix r f L F).Z q
+      (nextMatchingCone r f L F q) (nextMatchingIsLimit r f L F q) = m := by
+  apply (nextMatchingIsLimit r f L F q).hom_ext
   intro a
-  rw [(r.throughStructure d).latchingMapWith_ι]
-  let k := (r.throughStructure d).latchingSource a
-  let hk := CategoryTheory.ReedyStructure.StageBoundaryCones.latchingSource_lt r q a
-  let b := (CategoryTheory.ReedyStructure.StageBoundaryCones.throughLatching r q).functor.obj a
-  let γ := (r.throughStructure d).latchingArrow a
-  have hγ : r.direct γ.hom := (r.throughStructure d).latchingArrow_mem a
-  let ι : L.Z.obj (⟨k.obj, hk⟩ : r.Below d) ⟶ (nextLatchingCocone r f L F q).pt :=
-    colimit.ι (CategoryTheory.ReedyStructure.StageBoundaryCones.lowerLatchingAt r L.Z q) b
-  let ni : (nextLatchingCocone r f L F q).pt ⟶
-    (StageFactory.coefficientFactor r f L F q.obj hq).Z :=
-    StageFactory.newIncoming r f L F q.obj hq
-  have hleg : (nextLatchingCocone r f L F q).ι.app a = (oldObjIso r f L F k hk).hom ≫ ι := rfl
-  rw [hleg]
-  change (StageFactory.nextPrefix r f L F).Z.map γ =
-    ((oldObjIso r f L F k hk).hom ≫ ι) ≫ (ni ≫ (newObjIso r f L F q hq).inv)
-  rw [Category.assoc]
-  have hm := nextZ_map_incoming r f L F γ hγ hk hq
-  change (StageFactory.nextPrefix r f L F).Z.map γ =
-    (oldObjIso r f L F k hk).hom ≫ ι ≫ ni ≫ (newObjIso r f L F q hq).inv at hm
-  exact hm
+  rw [(r.throughStructure d).matchingMapWith_π, nextMatchingCone_π]
+  exact h a
 
 /-- At the new degree the complete matching map is the original object transport and actual
 factory outgoing map. -/
@@ -1181,31 +1197,9 @@ theorem throughMatchingMap_new (q : r.Through d) (hq : r.degree q.obj = d) :
       (nextMatchingCone r f L F q)
       (nextMatchingIsLimit r f L F q) =
       (newObjIso r f L F q hq).hom ≫ StageFactory.newOutgoing r f L F q.obj hq := by
-  let o : (StageFactory.coefficientFactor r f L F q.obj hq).Z ⟶ (nextMatchingCone r f L F q).pt :=
-    StageFactory.newOutgoing r f L F q.obj hq
-  let m : (StageFactory.nextPrefix r f L F).Z.obj q ⟶ (nextMatchingCone r f L F q).pt :=
-    (newObjIso r f L F q hq).hom ≫ o
-  change (r.throughStructure d).matchingMapWith (StageFactory.nextPrefix r f L F).Z q
-    (nextMatchingCone r f L F q) (nextMatchingIsLimit r f L F q) = m
-  apply (nextMatchingIsLimit r f L F q).hom_ext
-  intro a
-  rw [(r.throughStructure d).matchingMapWith_π]
-  let k := (r.throughStructure d).matchingTarget a
-  let hk := CategoryTheory.ReedyStructure.StageBoundaryCones.matchingTarget_lt r q a
-  let b := (CategoryTheory.ReedyStructure.StageBoundaryCones.throughMatching r q).functor.obj a
-  let γ := (r.throughStructure d).matchingArrow a
-  have hγ : r.inverse γ.hom := (r.throughStructure d).matchingArrow_mem a
-  let π : (nextMatchingCone r f L F q).pt ⟶ L.Z.obj (⟨k.obj, hk⟩ : r.Below d) :=
-    limit.π (CategoryTheory.ReedyStructure.StageBoundaryCones.lowerMatchingAt r L.Z q) b
-  have hleg : (nextMatchingCone r f L F q).π.app a = π ≫ (oldObjIso r f L F k hk).inv := rfl
-  rw [hleg]
-  change (StageFactory.nextPrefix r f L F).Z.map γ =
-    ((newObjIso r f L F q hq).hom ≫ o) ≫ (π ≫ (oldObjIso r f L F k hk).inv)
-  rw [Category.assoc]
-  have hm := nextZ_map_outgoing r f L F γ hγ hq hk
-  change (StageFactory.nextPrefix r f L F).Z.map γ =
-    (newObjIso r f L F q hq).hom ≫ o ≫ π ≫ (oldObjIso r f L F k hk).inv at hm
-  exact hm
+  refine throughMatchingMap_eq_of_legs r f L F q _ fun a => ?_
+  exact (nextZ_map_outgoing r f L F ((r.throughStructure d).matchingArrow a)
+    ((r.throughStructure d).matchingArrow_mem a) hq _).trans (Category.assoc _ _ _).symm
 
 /-- At every old degree the complete latching map is the original lower latching map and
 endpoint transport. -/
@@ -1213,29 +1207,10 @@ theorem throughLatchingMap_old (q : r.Through d) (hq : r.degree q.obj < d) :
     (r.throughStructure d).latchingMapWith (StageFactory.nextPrefix r f L F).Z q
       (nextLatchingCocone r f L F q) (nextLatchingIsColimit r f L F q) =
       belowLatchingMapAt r f L q hq ≫ (oldObjIso r f L F q hq).inv := by
-  let M : (nextLatchingCocone r f L F q).pt ⟶ L.Z.obj (⟨q.obj, hq⟩ : r.Below d) :=
-    belowLatchingMapAt r f L q hq
-  let m : (nextLatchingCocone r f L F q).pt ⟶ (StageFactory.nextPrefix r f L F).Z.obj q :=
-    M ≫ (oldObjIso r f L F q hq).inv
-  change (r.throughStructure d).latchingMapWith (StageFactory.nextPrefix r f L F).Z q
-    (nextLatchingCocone r f L F q) (nextLatchingIsColimit r f L F q) = m
-  apply (nextLatchingIsColimit r f L F q).hom_ext
-  intro a
-  rw [(r.throughStructure d).latchingMapWith_ι]
-  let k := (r.throughStructure d).latchingSource a
-  let hk := CategoryTheory.ReedyStructure.StageBoundaryCones.latchingSource_lt r q a
-  let b := (CategoryTheory.ReedyStructure.StageBoundaryCones.throughLatching r q).functor.obj a
-  let γ := (r.throughStructure d).latchingArrow a
-  let ι : L.Z.obj (⟨k.obj, hk⟩ : r.Below d) ⟶ (nextLatchingCocone r f L F q).pt :=
-    colimit.ι (CategoryTheory.ReedyStructure.StageBoundaryCones.lowerLatchingAt r L.Z q) b
-  have hleg : (nextLatchingCocone r f L F q).ι.app a = (oldObjIso r f L F k hk).hom ≫ ι := rfl
-  have hι : ι ≫ M = L.Z.map (ObjectProperty.homMk γ.hom :
-      (⟨k.obj, hk⟩ : r.Below d) ⟶ ⟨q.obj, hq⟩) := belowLatchingMapAt_ι r f L q hq b
-  rw [hleg]
-  change (StageFactory.nextPrefix r f L F).Z.map γ =
-    ((oldObjIso r f L F k hk).hom ≫ ι) ≫ (M ≫ (oldObjIso r f L F q hq).inv)
-  rw [Category.assoc, ← Category.assoc ι M, hι]
-  exact nextZ_map_old r f L F γ hk hq
+  refine throughLatchingMap_eq_of_legs r f L F q _ fun a => ?_
+  exact (nextZ_map_old r f L F ((r.throughStructure d).latchingArrow a) _ hq).trans
+    (whisker_eq _ (belowLatchingMapAt_ι_assoc r f L q hq
+      ((StageBoundaryCones.throughLatching r q).functor.obj a) (oldObjIso r f L F q hq).inv).symm)
 
 /-- At every old degree the complete matching map is the endpoint transport and original lower
 matching map. -/
@@ -1243,29 +1218,11 @@ theorem throughMatchingMap_old (q : r.Through d) (hq : r.degree q.obj < d) :
     (r.throughStructure d).matchingMapWith (StageFactory.nextPrefix r f L F).Z q
       (nextMatchingCone r f L F q) (nextMatchingIsLimit r f L F q) =
       (oldObjIso r f L F q hq).hom ≫ belowMatchingMapAt r f L q hq := by
-  let M : L.Z.obj (⟨q.obj, hq⟩ : r.Below d) ⟶ (nextMatchingCone r f L F q).pt :=
-    belowMatchingMapAt r f L q hq
-  let m : (StageFactory.nextPrefix r f L F).Z.obj q ⟶ (nextMatchingCone r f L F q).pt :=
-    (oldObjIso r f L F q hq).hom ≫ M
-  change (r.throughStructure d).matchingMapWith (StageFactory.nextPrefix r f L F).Z q
-    (nextMatchingCone r f L F q) (nextMatchingIsLimit r f L F q) = m
-  apply (nextMatchingIsLimit r f L F q).hom_ext
-  intro a
-  rw [(r.throughStructure d).matchingMapWith_π]
-  let k := (r.throughStructure d).matchingTarget a
-  let hk := CategoryTheory.ReedyStructure.StageBoundaryCones.matchingTarget_lt r q a
-  let b := (CategoryTheory.ReedyStructure.StageBoundaryCones.throughMatching r q).functor.obj a
-  let γ := (r.throughStructure d).matchingArrow a
-  let π : (nextMatchingCone r f L F q).pt ⟶ L.Z.obj (⟨k.obj, hk⟩ : r.Below d) :=
-    limit.π (CategoryTheory.ReedyStructure.StageBoundaryCones.lowerMatchingAt r L.Z q) b
-  have hleg : (nextMatchingCone r f L F q).π.app a = π ≫ (oldObjIso r f L F k hk).inv := rfl
-  have hπ : M ≫ π = L.Z.map (ObjectProperty.homMk γ.hom :
-      (⟨q.obj, hq⟩ : r.Below d) ⟶ ⟨k.obj, hk⟩) := belowMatchingMapAt_π r f L q hq b
-  rw [hleg]
-  change (StageFactory.nextPrefix r f L F).Z.map γ =
-    ((oldObjIso r f L F q hq).hom ≫ M) ≫ (π ≫ (oldObjIso r f L F k hk).inv)
-  rw [Category.assoc, ← Category.assoc M π, hπ]
-  exact nextZ_map_old r f L F γ hq hk
+  refine throughMatchingMap_eq_of_legs r f L F q _ fun a => ?_
+  exact (nextZ_map_old r f L F ((r.throughStructure d).matchingArrow a) hq _).trans
+    ((whisker_eq _ (belowMatchingMapAt_π_assoc r f L q hq
+      ((StageBoundaryCones.throughMatching r q).functor.obj a) _)).symm.trans
+        (Category.assoc _ _ _).symm)
 
 end Stage
 
