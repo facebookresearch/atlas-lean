@@ -179,26 +179,29 @@ def unmark : T ⊕ T → List T :=
   Sum.elim (fun a => [a]) (fun a => [a])
 
 theorem flatten_map_unmark_inl (x : List T) : ((x.map Sum.inl).map unmark).flatten = x := by
-  induction x with
-  | nil => rfl
-  | cons a x ih => rw [List.map_cons, List.map_cons, List.flatten_cons, ih]; rfl
+  simp [unmark, ← List.flatMap_def]
 
 theorem flatten_map_unmark_inr (y : List T) : ((y.map Sum.inr).map unmark).flatten = y := by
-  induction y with
-  | nil => rfl
-  | cons a y ih => rw [List.map_cons, List.map_cons, List.flatten_cons, ih]; rfl
+  simp [unmark, ← List.flatMap_def]
 
 theorem flatten_map_eraseRight_inl (x : List T) :
     ((x.map Sum.inl).map (eraseRight (T := T) (T' := T))).flatten = x := by
-  induction x with
-  | nil => rfl
-  | cons a x ih => rw [List.map_cons, List.map_cons, List.flatten_cons, ih]; rfl
+  simp [eraseRight, ← List.flatMap_def]
 
 theorem flatten_map_eraseRight_inr (y : List T) :
     ((y.map Sum.inr).map (eraseRight (T := T) (T' := T))).flatten = [] := by
-  induction y with
-  | nil => rfl
-  | cons a y ih => rw [List.map_cons, List.map_cons, List.flatten_cons, ih]; rfl
+  simp [eraseRight]
+
+/-- Forgetting the copies in the marked word `x.map inl ++ y.map inr` gives `x ++ y`. -/
+private theorem flatten_map_unmark_marked (x y : List T) :
+    ((x.map Sum.inl ++ y.map Sum.inr).map unmark).flatten = x ++ y := by
+  rw [List.map_append, List.flatten_append, flatten_map_unmark_inl, flatten_map_unmark_inr]
+
+/-- Erasing the right copy in the marked word `x.map inl ++ y.map inr` gives `x`. -/
+private theorem flatten_map_eraseRight_marked (x y : List T) :
+    ((x.map Sum.inl ++ y.map Sum.inr).map eraseRight).flatten = x := by
+  rw [List.map_append, List.flatten_append, flatten_map_eraseRight_inl,
+    flatten_map_eraseRight_inr, List.append_nil]
 
 theorem image_eq (L R : Language T) :
     (fun u => (u.map eraseRight).flatten) ''
@@ -209,23 +212,14 @@ theorem image_eq (L R : Language T) :
   · rintro ⟨u, ⟨hu, hK⟩, rfl⟩
     obtain ⟨l, ⟨x, rfl⟩, r, ⟨y, hy, rfl⟩, rfl⟩ := Language.mem_mul.1 hK
     refine ⟨y, hy, ?_⟩
-    change ((x.map Sum.inl ++ y.map Sum.inr).map eraseRight).flatten ++ y ∈ L
-    have hu' : ((x.map Sum.inl ++ y.map Sum.inr).map unmark).flatten ∈ L := hu
-    rw [List.map_append, List.flatten_append, flatten_map_unmark_inl, flatten_map_unmark_inr]
-      at hu'
-    rw [List.map_append, List.flatten_append, flatten_map_eraseRight_inl,
-      flatten_map_eraseRight_inr,
-      List.append_nil]
-    exact hu'
+    rw [Set.mem_ofPred_eq, flatten_map_unmark_marked] at hu
+    beta_reduce
+    rwa [flatten_map_eraseRight_marked]
   · rintro ⟨y, hy, hxy⟩
     refine ⟨x.map Sum.inl ++ y.map Sum.inr, ⟨?_, Language.mem_mul.2
-      ⟨_, ⟨x, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩⟩, ?_⟩
-    · change ((x.map Sum.inl ++ y.map Sum.inr).map unmark).flatten ∈ L
-      rw [List.map_append, List.flatten_append, flatten_map_unmark_inl, flatten_map_unmark_inr]
-      exact hxy
-    · change ((x.map Sum.inl ++ y.map Sum.inr).map eraseRight).flatten = x
-      rw [List.map_append, List.flatten_append, flatten_map_eraseRight_inl,
-        flatten_map_eraseRight_inr, List.append_nil]
+      ⟨_, ⟨x, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩⟩, flatten_map_eraseRight_marked x y⟩
+    rw [Set.mem_ofPred_eq, flatten_map_unmark_marked]
+    exact hxy
 
 end RightQuotientLang
 
