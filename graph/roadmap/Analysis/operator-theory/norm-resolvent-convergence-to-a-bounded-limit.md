@@ -6,10 +6,11 @@ $$\|R_{A_n}-R_A\|\longrightarrow0,$$
 
 then there is $N$ such that for every $n\ge N$ one has $D(A_n)=H$ and $A_n$ is bounded. On this tail, $\|A_n-A\|\to0$ in operator norm.
 
+For a bounded linear map $B$ on the Hilbert space, $\|B\|=\sup_{\|u\|\le1}\|Bu\|$.
+
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the domain is part of an operator; the range of $R_T$ is precisely $D(T)$.
-- [Bounded linear operator between normed spaces, and its operator norm](bounded-operators/bounded-linear-operator.md): use the operator norm for bounded maps on the common Hilbert space.
 
 ## Proof depends on
 
