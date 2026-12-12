@@ -36,6 +36,9 @@ These report but never block:
   publishes from one
   ([GitHub Actions and publication](website.md#github-actions-and-publication)).
 - A lint of the workflow files, on pull requests that change `.github/`.
+- `claim branch`: a pull request that claims one task but does not come from
+  its claim branch
+  ([Claim the work you start](../contributing/picking-work.md#claim-the-work-you-start)).
 
 ## What a pull request skips
 
@@ -66,6 +69,7 @@ The checks are GitHub Actions workflows in
 | `source-diagnostics` | `source-diagnostics.yml` |
 | `guard` | `bump-guard.yml` |
 | `public-references` | `public-references.yml` |
+| `claim branch` | `claim-branch.yml` |
 | `graph sync` | `graph-sync.yml` |
 | The website, built on pull requests and published from `main` | `blueprint-pages.yml` |
 | Workflow lint | `actionlint.yml` |

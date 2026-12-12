@@ -22,8 +22,8 @@ things:
 
 ## A typical workflow
 
-1. **Pick** a task and **claim** it with a draft pull request
-   ([Picking a task](docs/contributing/picking-work.md#picking-a-task)).
+1. **Pick** a task and **claim** it with a draft pull request from its claim
+   branch ([Picking a task](docs/contributing/picking-work.md#picking-a-task)).
 2. **Work** on that pull request following the current
    [working instructions](docs/contributing/working.md), such as when to keep
    Lean and graph pull requests apart.
@@ -42,7 +42,7 @@ pull request merges.
 flowchart TD
   subgraph sgauthor["Author"]
     pick["1  Pick<br/>next_task.py --json, keep the category"]
-    claim["2  Claim with a draft PR<br/>Tasks: af_… or Nodes: … line"]
+    claim["2  Claim with a draft PR<br/>from its claim branch, claim/…,<br/>Tasks: af_… or Nodes: … line"]
     work["3  Work from upstream main<br/>a Lean PR or a graph PR"]
     handin["4  Hand in<br/>scripts/check.sh,<br/>PR template, mark ready"]
     fix["Fix and push a new head<br/>reply to each finding"]

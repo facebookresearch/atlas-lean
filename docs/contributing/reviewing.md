@@ -112,6 +112,10 @@ A pull request leaves nothing it proves in `WantedExt`, under any name.
 - Markdown is added or edited only where the change needs it: ask for agent
   notes, plans, reports, logs and unneeded doc files to be removed
   ([Keep the repository clean](code-style.md#keep-the-repository-clean)).
+- A pull request that claims one task comes from its claim branch
+  ([Claim the work you start](picking-work.md#claim-the-work-you-start)).
+  When one does not, say so as a note for the author's next claim, not as a
+  finding: GitHub cannot move an open pull request to another branch.
 
 ## Wiki and graph PRs
 

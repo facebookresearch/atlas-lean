@@ -24,6 +24,9 @@
 - **Claim**: a public sign that you are working on something: a draft pull
   request that names its tasks, or a `[Claim]` issue
   ([Claim the work you start](contributing/picking-work.md#claim-the-work-you-start)).
+- **Claim branch**: the branch that a claim's draft comes from, `claim/af_…`
+  for a statement or a proof and `claim/node-…` for a node to expand, by
+  which the picker finds the claim.
 - **Code owner**: a person listed in
   [`.github/CODEOWNERS`](../.github/CODEOWNERS) for some files, whose
   approval GitHub requires for every change to them.

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -80,6 +81,18 @@ def pull(number: int, title: str = "", body: str | None = "", branch: str = "top
             "base": {"ref": base}, "merged_at": merged_at, "updated_at": updated_at, "created_at": created_at}
 
 
+def branch_of(target: str) -> str:
+    """The claim branch of a claim_target, as docs/contributing/picking-work.md gives it."""
+    if target.startswith("af_"):
+        return f"claim/{target}"
+    return "claim/node-" + hashlib.sha256(target.encode()).hexdigest()[:24]
+
+
+def claiming(row: dict) -> dict:
+    """A suggestion as --json gives it: the row with its claim branch."""
+    return dict(row, claim_branch=branch_of(row["claim_target"]))
+
+
 def inline(body: str) -> str:
     """A paragraph with code spans in single backticks, as GitHub renders it."""
     return "<p>" + re.sub(r"`([^`]+)`", r"<code>\1</code>", escape(body)) + "</p>"
@@ -132,6 +145,8 @@ class Site:
         self.listings: list[str | None] = []
         self.open_listings: list[str | None] = []
         self.headers: dict[str, dict[str, str]] = {}
+        self.branch_lookups: list[list[str]] = []
+        self.recent_reads = 0
 
     @classmethod
     def pull_page(cls, rows: list[dict], more: bool, cursor: str | None) -> bytes:
@@ -155,6 +170,10 @@ class Site:
             received.update(self.headers.get(url, {}))
         if url == next_task.GRAPHQL:
             sent = json.loads(data)
+            if "pullRequests(headRefName:" in sent["query"]:
+                return self.branch_answer(sent)
+            if "pullRequests(states: [OPEN, MERGED]" in sent["query"]:
+                return self.recent_answer(sent)
             if "pullRequests(states: [OPEN]" in sent["query"]:
                 return self.open_listing(sent)
             return self.listing(sent) if "pullRequests(states: [MERGED]" in sent["query"] else self.graphql_answer(sent)
@@ -207,6 +226,38 @@ class Site:
                  for number in numbers}
         return json.dumps({"data": {"repository": found}}).encode()
 
+    def rows(self) -> list[dict]:
+        """Every pull request the site holds, with its state: the open ones, then those merged or closed."""
+        return ([dict(row, state="OPEN") for page in self.open_pages for row in page]
+                + [dict(row, state="MERGED" if row["merged_at"] else "CLOSED") for row in self.merged.values()])
+
+    def branch_answer(self, sent: dict) -> bytes:
+        # The open and the merged pull requests from each branch the query names, under its alias.
+        variables, query = sent["variables"], sent["query"]
+        assert (variables["owner"], variables["name"]) == ("facebookresearch", "atlas-lean")
+        aliases = re.findall(r"(b\d+): pullRequests\(headRefName: \$\1, states: \[OPEN, MERGED\], first: 100\)", query)
+        assert 0 < len(aliases) <= 100 and len(variables) == len(aliases) + 2, query
+        self.branch_lookups.append([variables[alias] for alias in aliases])
+        found = {}
+        for alias in aliases:
+            nodes = [{"number": row["number"], "state": row["state"], "baseRefName": row["base"]["ref"],
+                      "mergedAt": row["merged_at"]}
+                     for row in self.rows() if row["state"] != "CLOSED" and row["head"]["ref"] == variables[alias]]
+            found[alias] = {"totalCount": len(nodes), "nodes": nodes}
+        return json.dumps({"data": {"repository": found}}).encode()
+
+    def recent_answer(self, sent: dict) -> bytes:
+        # The hundred pull requests created last, open or merged, newest first.
+        variables, query = sent["variables"], sent["query"]
+        assert (variables["owner"], variables["name"]) == ("facebookresearch", "atlas-lean")
+        assert "orderBy: {field: CREATED_AT, direction: DESC}, first: 100" in query, query
+        self.recent_reads += 1
+        rows = sorted((row for row in self.rows() if row["state"] != "CLOSED"),
+                      key=lambda row: (row["created_at"], row["number"]), reverse=True)[:100]
+        nodes = [{"number": row["number"], "state": row["state"], "headRefName": row["head"]["ref"],
+                  "baseRefName": row["base"]["ref"], "createdAt": row["created_at"]} for row in rows]
+        return json.dumps({"data": {"repository": {"pullRequests": {"nodes": nodes}}}}).encode()
+
     @staticmethod
     def graphql(row: dict) -> dict:
         return {"number": row["number"], "title": row["title"], "body": row["body"], "bodyHTML": row["body_html"],
@@ -243,7 +294,7 @@ class Picking(unittest.TestCase):
         self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t2", "Algebra/t1", "Algebra/t4",
                                                                         "Algebra/t7"])
         # The tasks come as tasks.json has them, for agents.
-        self.assertEqual(result["next"][0], ITEMS[1])
+        self.assertEqual(result["next"][0], claiming(ITEMS[1]))
         self.assertEqual(result["taken_by"], [{"node_id": "Algebra/t3", "pull_requests": [1]},
                                               {"node_id": "Algebra/t5", "pull_requests": [2]},
                                               {"node_id": "Algebra/t6", "pull_requests": [4]},
@@ -269,7 +320,8 @@ class Picking(unittest.TestCase):
                       "  Lean         Ext.s1\n  article      graph/roadmap/Algebra/t2.md", out)
         self.assertIn("proof: Task 1", out)
         self.assertNotIn("Task 4", out)
-        self.assertIn("open a draft pull request that names its article id", out)
+        self.assertIn("  claim branch claim/af_000000000000000000000002\n", out)
+        self.assertIn("open a draft pull request from its claim branch that names its article id", out)
 
     def test_no_field_of_the_list_reaches_the_terminal_unescaped(self) -> None:
         # A list is a download or a file: control characters in it must not steer the terminal or forge lines.
@@ -284,7 +336,7 @@ class Picking(unittest.TestCase):
         self.assertIn("T\\x1b]0;owned\\x07\\nforged: line\\x9b2J", out)
         code, out, _ = run(Site(tasks=tasks, open_pages=([],), merged={}), "--json", env=TOKEN)
         self.assertTrue(out.isascii())
-        self.assertEqual(json.loads(out)["next"], [task])
+        self.assertEqual(json.loads(out)["next"], [claiming(task)])
 
     def test_every_page_of_open_pull_requests_is_read(self) -> None:
         filler = [pull(100 + number) for number in range(100)]
@@ -656,7 +708,7 @@ class Picking(unittest.TestCase):
             site = Site()
             code, out, _ = run(site, "--tasks", str(path), "--json", "-n", "1", env=TOKEN)
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out)["next"], [ITEMS[1]])
+        self.assertEqual(json.loads(out)["next"], [claiming(ITEMS[1])])
         self.assertNotIn(next_task.TASKS, [url for url, _ in site.read])
 
     def test_a_list_it_cannot_read_stops_it(self) -> None:
@@ -863,7 +915,7 @@ class Priorities(unittest.TestCase):
             # The free tasks are t2 (a statement), then the proofs t1, t4 and t7 in tasks.json's order.
             self.assertEqual([task["node_id"] for task in result["next"]], ["Algebra/t2", "Algebra/t7", "Algebra/t4",
                                                                             "Algebra/t1"])
-            self.assertEqual(result["next"][1], ITEMS[6])
+            self.assertEqual(result["next"][1], claiming(ITEMS[6]))
             self.assertEqual(result["priority"], {"Algebra/t2": 0.5, "Algebra/t7": 2, "Algebra/t4": 1,
                                                   "Algebra/t1": 0.5})
             self.assertEqual(result["priorities"], str(path))
@@ -1175,7 +1227,7 @@ class Graph(unittest.TestCase):
             # In the checkout's wiki folder: graph/ once the wiki has moved there, blueprint/ before.
             "article_path": f"{next_task.VAULT}/roadmap/Algebra/groups/sylow-applications.md",
             "page": "https://facebookresearch.github.io/atlas-lean/roadmap/Algebra/groups/index.html",
-            "priority": 1})
+            "priority": 1, "claim_branch": branch_of("Algebra/groups/sylow-applications")})
         self.assertEqual([graph["next"][2]["page"], graph["next"][3]["page"]], [None, None])
         # Graph work is dispatched through the same top-level field as formalization.
         self.assertEqual([row["node_id"] for row in result["next"]], [row["node_id"] for row in graph["next"]])
@@ -1531,6 +1583,171 @@ class Selecting(unittest.TestCase):
         self.assertIn("expand: Node Biology/population-genetics/selection", out)
         code, out, _ = areas("-n", "1")
         self.assertNotIn("Selected", out)
+
+
+class Lookups(unittest.TestCase):
+    """--lookup asks GitHub for the pull requests from each candidate's claim branch instead of reading them all."""
+
+    def test_a_claim_branch_takes_its_task_and_no_list_is_read(self) -> None:
+        # #31 is open from task 2's claim branch, onto another base; #32 merged into main after the list's commit from
+        # task 1's, #33 before it from task 4's, and #34 closed unmerged from task 7's. Without --saved-claims, the
+        # article id in #1's body, task 5 in #2's branch and the others take nothing: no list of pull requests is read.
+        open_pulls = OPEN_PULLS + [pull(31, branch=branch_of(ITEMS[1]["article_id"]), base="other")]
+        merged = {**MERGED_PULLS,
+                  32: pull(32, branch=branch_of(ITEMS[0]["article_id"]), merged_at="2026-11-20T18:00:00Z"),
+                  33: pull(33, branch=branch_of(ITEMS[3]["article_id"]), merged_at="2026-11-20T11:00:00Z"),
+                  34: pull(34, branch=branch_of(ITEMS[6]["article_id"]))}
+        site = Site(open_pages=(open_pulls,), merged=merged)
+        code, out, err = run(site, "--json", "--lookup", "--type", "formalization", "-n", "10", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        result = json.loads(out)
+        self.assertEqual([row["node_id"] for row in result["next"]],
+                         ["Algebra/t5", "Algebra/t3", "Algebra/t4", "Algebra/t6", "Algebra/t7", "Algebra/t8"])
+        self.assertEqual(result["next"][0], claiming(ITEMS[4]))
+        self.assertEqual(result["taken_by"], [{"node_id": "Algebra/t2", "pull_requests": [31]},
+                                              {"node_id": "Algebra/t1", "pull_requests": [32]}])
+        self.assertEqual(site.branch_lookups, [[branch_of(ITEMS[n]["article_id"]) for n in (1, 4, 0, 2, 3, 5, 6, 7)]])
+        self.assertEqual(result["lookup"], {"tasks": 8, "nodes": 0, "requests": 1, "saved_claims": None})
+        self.assertEqual((site.open_listings, site.listings, site.asked, site.recent_reads), ([], [], [], 0))
+        self.assertNotIn(SEARCH, [url[:len(SEARCH)] for url, _ in site.read])
+        code, out, _ = run(Site(open_pages=(open_pulls,), merged=merged), "--lookup", "--type", "formalization",
+                           env=TOKEN)
+        self.assertIn("8 ready tasks at cccccccccccc; looked up the claim branches of 8 of them and of 0 nodes to "
+                      "expand, in 1 requests: 2 tasks taken, 6 free.", out)
+
+    def test_branches_are_asked_a_hundred_at_a_time_and_only_as_far_as_needed(self) -> None:
+        items = [item(1000 + n, "statement", f"Many.s{n}") for n in range(250)]
+        claims = [pull(2000 + n, branch=branch_of(items[n]["article_id"])) for n in range(120)]
+        site = Site(tasks=dict(TASKS, items=items), open_pages=(claims,), merged={})
+        code, out, err = run(site, "--json", "--lookup", "--type", "formalization", "-n", "5", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        result = json.loads(out)
+        self.assertEqual([row["node_id"] for row in result["next"]], [items[n]["node_id"] for n in range(120, 125)])
+        self.assertEqual([len(asked) for asked in site.branch_lookups], [100, 100])
+        self.assertEqual(result["lookup"], {"tasks": 200, "nodes": 0, "requests": 2, "saved_claims": None})
+        self.assertEqual((result["taken"], result["free"]), (120, 80))
+
+    def test_saved_claims_count_as_taken_and_are_not_looked_up(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            saved = Path(folder) / "report.json"
+            code, out, _ = run(Site(), "--json", "-n", "1", env=TOKEN)
+            self.assertEqual(code, 0)
+            saved.write_text(out)
+            site = Site()
+            code, out, err = run(site, "--json", "--lookup", "--saved-claims", str(saved), "--type", "formalization",
+                                 "-n", "10", env=TOKEN)
+            self.assertEqual((code, err), (0, ""))
+            result = json.loads(out)
+            # The full read found t3, t5, t6 and t8 taken; the others are looked up.
+            self.assertEqual([row["node_id"] for row in result["next"]],
+                             ["Algebra/t2", "Algebra/t1", "Algebra/t4", "Algebra/t7"])
+            self.assertEqual(site.branch_lookups, [[branch_of(ITEMS[n]["article_id"]) for n in (1, 0, 3, 6)]])
+            self.assertEqual((result["taken"], result["lookup"]["saved_claims"]), (4, str(saved)))
+            # A report that --lookup wrote lists only what it looked up.
+            saved.write_text(out)
+            code, _, err = run(Site(), "--lookup", "--saved-claims", str(saved), env=TOKEN)
+        self.assertEqual(code, 1)
+        self.assertIn("without --lookup", err)
+
+    def test_lookup_needs_a_token_and_saved_claims_need_lookup(self) -> None:
+        code, _, err = run(Site(), "--lookup")
+        self.assertEqual(code, 1)
+        self.assertIn("needs a token", err)
+        with self.assertRaises(SystemExit):
+            run(Site(), "--saved-claims", "report.json", env=TOKEN)
+
+    def test_allocation_replays_the_claim_branches_of_the_newest_pull_requests(self) -> None:
+        # Since the list's commit two statements were claimed, then a node: 1, 2, then 2 - 3 = -1, so formalization.
+        # #63, claimed before the commit, takes its task but does not enter the balance.
+        items = [item(101 + n, "statement", f"Allocation.f{n}") for n in range(6)]
+        nodes = [node(f"GraphWork/g{n}") for n in range(3)]
+        pulls = [pull(60, branch=branch_of(items[0]["article_id"]), created_at="2026-11-21T01:00:00Z"),
+                 pull(61, branch=branch_of(items[1]["article_id"]), created_at="2026-11-21T02:00:00Z"),
+                 pull(62, branch=branch_of("GraphWork/g0"), created_at="2026-11-21T03:00:00Z"),
+                 pull(63, branch=branch_of(items[2]["article_id"]), created_at="2026-11-19T00:00:00Z")]
+        site = graph_site(dict(GRAPH, nodes=nodes), tasks=dict(TASKS, items=items), open_pages=(pulls,), merged={})
+        code, out, err = run(site, "--json", "--lookup", "-n", "2", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        result = json.loads(out)
+        allocation = result["allocation"]
+        self.assertEqual((allocation["recent_work"], allocation["feedback"]["balance"], allocation["next_type"]),
+                         ({"formalization": 2, "graph": 1}, -1, "formalization"))
+        self.assertEqual([row["node_id"] for row in result["next"]], [items[3]["node_id"], items[4]["node_id"]])
+        self.assertEqual(result["graph"]["taken_by"], [{"node_id": "GraphWork/g0", "pull_requests": [62]}])
+        self.assertEqual(result["lookup"], {"tasks": 6, "nodes": 3, "requests": 3, "saved_claims": None})
+        # With no claim since the commit the balance is 0, so graph, with the nodes' claim branches.
+        site = graph_site(dict(GRAPH, nodes=nodes), tasks=dict(TASKS, items=items), open_pages=([],), merged={})
+        result = json.loads(run(site, "--json", "--lookup", "-n", "2", env=TOKEN)[1])
+        self.assertEqual(result["allocation"]["next_type"], "graph")
+        self.assertEqual([(row["phase"], row["claim_branch"]) for row in result["next"]],
+                         [("graph", branch_of("GraphWork/g0")), ("graph", branch_of("GraphWork/g1"))])
+
+    def test_a_full_read_takes_a_node_by_its_claim_branch_too(self) -> None:
+        pulls = [pull(70, "Graph work", "", branch=branch_of("Combinatorics/ramsey"))]
+        code, out, err = run(graph_site(open_pages=(pulls,), merged={}), "--json", "--type", "graph", "-n", "10",
+                             env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn({"node_id": "Combinatorics/ramsey", "pull_requests": [70]}, json.loads(out)["graph"]["taken_by"])
+
+    def test_claim_branches(self) -> None:
+        self.assertEqual(next_task.claim_branch("af_" + "A" * 24), "claim/af_" + "a" * 24)
+        node_id = "Algebra/groups/sylow, part 2 [draft]?"
+        self.assertEqual(next_task.claim_branch(node_id),
+                         "claim/node-" + hashlib.sha256(node_id.encode()).hexdigest()[:24])
+
+
+class BranchCheck(unittest.TestCase):
+    """--branch-check says whether a pull request comes from the claim branch that its description names."""
+
+    def check(self, pull_request: object, actions: bool = False) -> tuple[int, str, str]:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "event.json"
+            path.write_text(json.dumps(pull_request))
+            return run(Site(), "--branch-check", str(path), env={"GITHUB_ACTIONS": "true"} if actions else {})
+
+    def test_a_single_claim_comes_from_its_claim_branch(self) -> None:
+        task = ITEMS[0]["article_id"]
+        event = {"pull_request": {"body": f"Proves it.\r\n\r\nTasks: {task}", "head": {"ref": f"claim/{task}"}}}
+        self.assertEqual(self.check(event), (0, f"claim/{task}: nothing to say\n", ""))
+        code, out, _ = self.check({"body": f"Tasks: `{task}`", "branch": "topic"}, actions=True)
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("::warning title=Claim branch::"), out)
+        self.assertIn(f"should come from the branch claim/{task}, not topic", out)
+        # A node on a Nodes: line is the claim, even beside its annotation's article id.
+        node_id = "Algebra/groups/sylow"
+        self.assertEqual(self.check({"body": f"Nodes: `{node_id}`\nTasks: {task}", "branch": branch_of(node_id)}),
+                         (0, f"{branch_of(node_id)}: nothing to say\n", ""))
+
+    def test_several_claims_or_none(self) -> None:
+        ids = [row["article_id"] for row in ITEMS[:3]]
+        code, out, _ = self.check({"body": "Tasks: " + ", ".join(ids), "branch": "batch"})
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("notice: this pull request claims 3 tasks"), out)
+        code, out, _ = self.check({"body": "No claim here.", "branch": f"claim/{ids[0]}"})
+        self.assertTrue(out.startswith("warning: ") and "names no task" in out, out)
+        self.assertEqual(self.check({"body": None, "branch": "typo"}), (0, "typo: nothing to say\n", ""))
+
+    def test_nothing_in_the_pull_request_forges_a_workflow_command(self) -> None:
+        code, out, _ = self.check({"body": "Nodes: Algebra/x%0A::error::forged", "branch": "topic\n::error::forged"},
+                                  actions=True)
+        self.assertEqual((code, out.count("\n")), (0, 1))
+        self.assertNotIn("%0A", out.replace("%250A", ""))
+
+    def test_a_file_without_a_pull_request_fails(self) -> None:
+        for content in ("[]", "{}", "not json"):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "event.json"
+                path.write_text(content)
+                code, _, err = run(Site(), "--branch-check", str(path))
+                self.assertEqual(code, 1)
+                self.assertIn("holds no pull request", err)
+
+    def test_the_workflow_checks_each_pull_request_with_its_event(self) -> None:
+        workflow = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "claim-branch.yml").read_text()
+        self.assertIn("pull_request:\n    types: [opened, reopened, edited]", workflow)
+        self.assertNotIn("pull_request_target", workflow)
+        self.assertIn("permissions:\n  contents: read", workflow)
+        self.assertIn('python3 -I scripts/graph/next_task.py --branch-check "$GITHUB_EVENT_PATH"', workflow)
 
 
 class Abbreviations(unittest.TestCase):

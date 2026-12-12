@@ -4,6 +4,8 @@
     python3 scripts/graph/next_task.py [-n N] [--json] [--tasks FILE_OR_URL] [--priorities FILE_OR_URL]
                                  [--repo OWNER/NAME] [--domain NODE_ID_START]...
                                  [--type statement|proof|formalization|graph|all] [--graph]
+                                 [--lookup [--saved-claims FILE_OR_URL]]
+    python3 scripts/graph/next_task.py --branch-check FILE
 
 The site publishes tasks.json: the articles Autoform finds ready to state or to prove (docs/graph/rules.md,
 What the tools own), as `autoform work list --json` lists them on the last main build, with the commit they come
@@ -29,6 +31,12 @@ it and without the quotes or the emphasis around it. A prime is part of a name, 
 nothing. The pull requests are listed with their bodies as GitHub renders them, so that the code of a body is what
 GitHub shows as code: an HTML comment, a link's title, or a block that GitHub shows as text, is none. An article id
 or a full declaration counts wherever the body's Markdown holds it, though, and counts as written there.
+
+A pull request also takes a task, or a node, when it comes from the task's claim branch, whatever its title and body
+say: claim/ and the article id for a statement or a proof (claim/af_...), and claim/node- and the first 24 hex digits
+of the SHA-256 of the node id, in UTF-8, for a node to expand, as a node id may hold characters that a branch name
+cannot (docs/contributing/picking-work.md, Claim the work you start). Each suggestion gives its claim branch, in JSON
+as claim_branch.
 
 Formalization tasks keep their order: statements to write first, then proofs; within each phase, higher
 priorities first, with ties in tasks.json's order. graph/priorities.json weighs the graph's subjects and fields
@@ -83,12 +91,30 @@ pagination, and only a task list without a commit date can be used: with one, th
 anything from the API. The open list's other pages are then read only when GitHub's answer to the first does not
 say that its unauthenticated limit has too few requests left for them. Every request to the API sends the token when
 set, and a redirect away from it drops the token. Only the Python standard library is used.
+
+--lookup reads no list of pull requests. It asks GitHub's GraphQL API which pull requests come from each candidate's
+claim branch, a hundred branches to a request, in the order the script would suggest the candidates and only as far as
+it needs: N free ones of the selected pool, or with automatic allocation one free task and one free node, and then N
+of the category chosen. A pull request then takes a task only by its claim branch: an open one whatever its base, or
+one merged into main since tasks.json's commit. A claim that comes from no claim branch, such as one made before the
+rule, one that takes several tasks or a hold, counts only through --saved-claims: a saved --json report of a run
+without --lookup, whose taken_by and graph.taken_by count as taken. Automatic allocation then replays the claim
+branches of the hundred newest pull requests, open or merged into main, in place of every claiming pull request since
+tasks.json's commit. taken, free and taken_by then count only the tasks looked up and those --saved-claims names, and
+lookup says how many tasks and nodes were looked up and in how many requests. --lookup needs a token.
+
+--branch-check FILE does nothing else: it reads one pull request, a GitHub pull_request event or a JSON object with
+the pull request's body and branch, and says whether it comes from the branch its claim names, as a warning that a
+GitHub Actions workflow shows when it runs in one. A description that names one node on its `Nodes:` lines claims
+that node, and one that names no node and one article id on its `Tasks:` lines claims that task. It fails only on a
+file it cannot read.
 """
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import html.parser
 import json
 import math
@@ -155,6 +181,12 @@ WORD = re.compile(r"[\w.'!?]+")
 NODE_RUN = re.compile(r"[\w/-]+")
 # A claim line of a body, `Nodes: <claim_target>`, several node ids separated by commas, each possibly in backticks.
 NODES_LINE = re.compile(r"^[ \t]*Nodes:(.*)$", re.MULTILINE)
+# A claim line of a body for statements and proofs, `Tasks: af_...`, with one article id or several.
+TASKS_LINE = re.compile(r"^[ \t]*Tasks:(.*)$", re.MULTILINE)
+# A claim branch (see claim_branch): claim/ and an article id, or claim/node- and this many hex digits of the SHA-256
+# of a node id.
+CLAIM = "claim/"
+NODE_DIGITS = 24
 # The API's media type for pull requests with their bodies as GitHub renders them (body_html), besides their Markdown.
 RENDERED = "application/vnd.github.full+json"
 # In a body as GitHub renders it, the elements that hold code, and those that run inside a line of text, whose text
@@ -452,9 +484,9 @@ def merged_into_main(row: dict, cutoff: datetime) -> bool:
             and (row.get("base") or {}).get("ref") == MAIN)
 
 
-def graphql(query: str, variables: dict, token: str | None) -> dict:
-    """The repository GitHub's GraphQL API gives for *query*. Any error stops the script, as a partial answer could
-    leave a task free."""
+def graphql(query: str, variables: dict, token: str | None, what: str = "the pull requests merged into main") -> dict:
+    """The repository GitHub's GraphQL API gives for *query*, which asks for *what*. Any error stops the script, as a
+    partial answer could leave a task free."""
     data = json.dumps({"query": query, "variables": variables}).encode()
     try:
         answer = json.loads(request(GRAPHQL, token, data=data))
@@ -463,7 +495,7 @@ def graphql(query: str, variables: dict, token: str | None) -> dict:
     found = (answer.get("data") or {}).get("repository") if isinstance(answer, dict) else None
     errors = answer.get("errors") if isinstance(answer, dict) else None
     if errors or not isinstance(found, dict):
-        raise Failure(f"GitHub's GraphQL API did not give the pull requests merged into main: {shown(errors)}")
+        raise Failure(f"GitHub's GraphQL API did not give {what}: {shown(errors)}")
     return found
 
 
@@ -795,11 +827,16 @@ def graph_taken(items: list[dict], pulls: list[dict]) -> dict[str, list[int]]:
     `Nodes:` line (the claim_target), and those whose title, body or branch name holds its node id as a whole word,
     as in its page's path (`graph/roadmap/<node id>.md`). Node ids are matched against the complete inventory as
     whole strings on a `Nodes:` line, so an id written with other characters (`Algebra/part.v2`) is taken by its
-    claim line, and that line does not also take a shorter id it starts with (`Algebra/part`)."""
+    claim line, and that line does not also take a shorter id it starts with (`Algebra/part`). A pull request that comes
+    from a node's claim branch takes it too (claim_branch)."""
     ids = {item["node_id"] for item in items}
+    by_branch = {claim_branch(node_id): node_id for node_id in ids}
     by_id: dict[str, set[int]] = {}
     texts = {}
     for pull in pulls:
+        branch = (pull.get("head") or {}).get("ref")
+        if isinstance(branch, str) and branch in by_branch:
+            by_id.setdefault(by_branch[branch], set()).add(pull["number"])
         body = pull.get("body") if isinstance(pull.get("body"), str) else ""
         exact, body = claim_lines(body, ids)
         for name in exact:
@@ -816,6 +853,210 @@ def graph_taken(items: list[dict], pulls: list[dict]) -> dict[str, list[int]]:
                 if end in ids:
                     by_id.setdefault(end, set()).add(number)
     return {item["node_id"]: sorted(by_id[item["node_id"]]) for item in items if item["node_id"] in by_id}
+
+
+def claim_branch(target: str) -> str:
+    """The claim branch of a claim_target (docs/contributing/picking-work.md, Claim the work you start): claim/ and the
+    article id for a statement or a proof, whose claim_target is its article id, and claim/node- and the first
+    NODE_DIGITS hex digits of the SHA-256 of the node id's UTF-8 for a node to expand, whose claim_target is its node
+    id, which may hold characters that a branch name cannot."""
+    if ARTICLE_ID.fullmatch(target):
+        return CLAIM + target.lower()
+    return f"{CLAIM}node-{hashlib.sha256(target.encode()).hexdigest()[:NODE_DIGITS]}"
+
+
+def branch_claims(repository: str, branches: list[str], since: str | None, token: str | None) -> dict[str, list[int]]:
+    """The numbers of the pull requests that come from each of *branches* and take its task, by branch, for the
+    branches some pull request takes: an open one whatever its base, and, when *since* is a time, one merged into MAIN
+    at or after it (see merged_into_main). GitHub's GraphQL API matches a branch's whole name, from any fork; it is
+    asked BATCH branches at a time. A branch with more pull requests than one answer lists stops the script, as any
+    error does."""
+    owner, _, name = repository.partition("/")
+    cutoff = moment(since) if since else None
+    found: dict[str, list[int]] = {}
+    for start in range(0, len(branches), BATCH):
+        batch = branches[start:start + BATCH]
+        query = ("query($owner: String!, $name: String!" + "".join(f", $b{k}: String!" for k in range(len(batch)))
+                 + ") { repository(owner: $owner, name: $name) { "
+                 + " ".join(f"b{k}: pullRequests(headRefName: $b{k}, states: [OPEN, MERGED], first: {PER_PAGE}) "
+                            "{ totalCount nodes { number state baseRefName mergedAt } }" for k in range(len(batch)))
+                 + " } }")
+        variables = {"owner": owner, "name": name} | {f"b{k}": branch for k, branch in enumerate(batch)}
+        answer = graphql(query, variables, token, "the pull requests of the claim branches")
+        for k, branch in enumerate(batch):
+            numbers = []
+            try:
+                rows = answer[f"b{k}"]["nodes"]
+                if not isinstance(rows, list) or answer[f"b{k}"]["totalCount"] != len(rows):
+                    raise ValueError
+                for row in rows:
+                    if type(row["number"]) is not int or row["state"] not in ("OPEN", "MERGED"):
+                        raise TypeError
+                    merged = {"merged_at": row["mergedAt"], "base": {"ref": row["baseRefName"]}}
+                    if row["state"] == "OPEN" or (cutoff is not None and merged_into_main(merged, cutoff)):
+                        numbers.append(row["number"])
+            except (KeyError, TypeError, ValueError, AttributeError):
+                raise Failure(f"GitHub's GraphQL API did not list the pull requests of {shown(branch)}") from None
+            if numbers:
+                found[branch] = sorted(numbers)
+    return found
+
+
+class Lookup:
+    """One pool's candidates, in the order the script would suggest them, whose claim branches it looks up BATCH at a
+    time, as far as it needs free ones (--lookup). *key* names the field that is a candidate's claim_target. *held*
+    gets, by node id, the pull requests that take each candidate found taken; free holds the others found so far,
+    checked counts the candidates looked up, and requests the requests that took."""
+
+    def __init__(self, repository: str, candidates: list[dict], key: str, since: str | None, token: str | None,
+                 held: dict[str, list[int]]) -> None:
+        self.repository, self.candidates, self.key, self.since, self.token = repository, candidates, key, since, token
+        self.held = held
+        self.free: list[dict] = []
+        self.checked = 0
+        self.requests = 0
+
+    def first(self, count: int) -> list[dict]:
+        """The first *count* free candidates, or every one there is when fewer, looking up those still unknown."""
+        while len(self.free) < count and self.checked < len(self.candidates):
+            batch = self.candidates[self.checked:self.checked + BATCH]
+            branches = [claim_branch(item[self.key]) for item in batch]
+            claims = branch_claims(self.repository, branches, self.since, self.token)
+            self.requests += 1
+            for item, branch in zip(batch, branches):
+                if branch in claims:
+                    self.held[item["node_id"]] = claims[branch]
+                else:
+                    self.free.append(item)
+            self.checked += len(batch)
+        return self.free[:count]
+
+
+def recent_claims(repository: str, token: str | None,
+                  branches: dict[str, str]) -> tuple[list[dict], dict[str, list[int]]]:
+    """The pull requests among the PER_PAGE created last, open or merged into MAIN, that come from one of *branches*,
+    claim branches each mapped to the node id of its task or node: as rows recent_work reads, and their numbers by node
+    id. --lookup's allocation replays them in place of every claiming pull request since tasks.json's commit."""
+    owner, _, name = repository.partition("/")
+    query = ("query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { "
+             "pullRequests(states: [OPEN, MERGED], orderBy: {field: CREATED_AT, direction: DESC}, "
+             f"first: {PER_PAGE}) {{ nodes {{ number state headRefName baseRefName createdAt }} }} }} }}")
+    found = graphql(query, {"owner": owner, "name": name}, token, "the newest pull requests")
+    rows: list[dict] = []
+    held: dict[str, list[int]] = {}
+    try:
+        for node in found["pullRequests"]["nodes"]:
+            if type(node["number"]) is not int or node["state"] not in ("OPEN", "MERGED"):
+                raise TypeError
+            target = branches.get(node["headRefName"])
+            if target is None or (node["state"] == "MERGED" and node["baseRefName"] != MAIN):
+                continue
+            rows.append({"number": node["number"], "created_at": node["createdAt"]})
+            held.setdefault(target, []).append(node["number"])
+    except (KeyError, TypeError, AttributeError):
+        raise Failure("GitHub's GraphQL API did not list the newest pull requests") from None
+    return rows, held
+
+
+def load_claims(source: str) -> tuple[dict[str, list[int]], dict[str, list[int]]]:
+    """What a saved --json report of a run without --lookup lists as taken: the pull requests that take each task, by
+    node id and, when a row gives one, by article id (taken_by), and those that take each node to expand, by node id
+    (graph.taken_by). These are the claims that --lookup cannot find by a branch. A report that --lookup wrote lists
+    only the tasks it looked up, and is refused."""
+    try:
+        data = request(source) if re.match(r"https?://", source) else Path(source).read_bytes()
+        report = json.loads(data)
+    except OSError as error:
+        raise Failure(f"{source}: {error.strerror or error}") from None
+    except ValueError:
+        raise Failure(f"{source} is not JSON") from None
+    if not isinstance(report, dict) or "taken_by" not in report or "lookup" in report:
+        raise Failure(f"{source} is not the --json report of a run of this script without --lookup")
+
+    def rows(value: object, what: str) -> dict[str, list[int]]:
+        if not isinstance(value, list) or not all(
+                isinstance(row, dict) and isinstance(row.get("node_id"), str)
+                and isinstance(row.get("pull_requests"), list) and row["pull_requests"]
+                and all(type(number) is int and number > 0 for number in row["pull_requests"]) for row in value):
+            raise Failure(f"{source}: its {what} is not a list of node ids with the pull requests that take them")
+        found: dict[str, list[int]] = {}
+        for row in value:
+            for key in (row["node_id"], row.get("article_id")):
+                if isinstance(key, str) and key:
+                    found[key] = sorted(set(found.get(key, [])) | set(row["pull_requests"]))
+        return found
+
+    graph = report.get("graph", {})
+    return (rows(report["taken_by"], "taken_by"),
+            rows(graph.get("taken_by", []) if isinstance(graph, dict) else None, "graph.taken_by"))
+
+
+def claimed(body: str) -> tuple[list[str], list[str]]:
+    """The article ids that the `Tasks:` lines of *body* name, and the node ids that its `Nodes:` lines name, separated
+    by commas, each without the spaces and one pair of backticks around it: each list in order, without repeats."""
+    body = body.replace("\r\n", "\n").replace("\r", "\n")
+    ids = list(dict.fromkeys(match.group(0).lower() for line in TASKS_LINE.finditer(body)
+                             for match in ARTICLE_ID.finditer(line.group(1))))
+    nodes: list[str] = []
+    for line in NODES_LINE.finditer(body):
+        for text in line.group(1).split(","):
+            text = text.strip()
+            if len(text) > 1 and text[0] == text[-1] == "`":
+                text = text[1:-1].strip()
+            if text and text not in nodes:
+                nodes.append(text)
+    return ids, nodes
+
+
+def branch_problem(body: str, branch: str) -> tuple[str, str] | None:
+    """What the rule of claim branches (docs/contributing/picking-work.md, Claim the work you start) says of a pull
+    request whose description is *body* and whose branch is *branch*: a level, warning or notice, and a message; None
+    when it has nothing to say. A description that names one node on its `Nodes:` lines claims that node, and one that
+    names no node and one article id on its `Tasks:` lines claims that task: the pull request should come from that
+    claim's branch. One that names several claims none of them by a branch, which --lookup sees only through
+    --saved-claims; one that names none should not come from a claim branch."""
+    ids, nodes = claimed(body)
+    target = nodes[0] if len(nodes) == 1 else ids[0] if not nodes and len(ids) == 1 else None
+    if target is not None:
+        expected = claim_branch(target)
+        if branch == expected:
+            return None
+        return ("warning", f"this pull request claims {target}, so it should come from the branch {expected}, not "
+                           f"{branch}: next_task.py --lookup finds a claim by its branch alone")
+    if ids or nodes:
+        what = f"{len(nodes)} nodes" if nodes else f"{len(ids)} tasks"
+        return ("notice", f"this pull request claims {what}: a branch names one claim, so next_task.py --lookup sees "
+                          "these only through --saved-claims")
+    if branch.startswith(CLAIM):
+        return ("warning", f"this pull request comes from the claim branch {branch} but names no task on a Tasks: line "
+                           "or node on a Nodes: line")
+    return None
+
+
+def check_branch(source: str) -> int:
+    """--branch-check: what branch_problem says of the pull request that the file *source* holds, a GitHub
+    pull_request event or an object with its body and branch, as a workflow command when it runs in GitHub Actions. It
+    only advises: it fails only when it cannot read the pull request."""
+    try:
+        data = json.loads(Path(source).read_bytes())
+        pull = data["pull_request"] if isinstance(data, dict) and "pull_request" in data else data
+        body = pull.get("body") or ""
+        branch = (pull.get("head") or {}).get("ref") if "head" in pull else pull.get("branch")
+        if not isinstance(body, str) or not isinstance(branch, str) or not branch:
+            raise ValueError
+    except (OSError, ValueError, AttributeError, TypeError, KeyError):
+        print(f"error: {shown(source)} holds no pull request with its body and branch", file=sys.stderr)
+        return 1
+    found = branch_problem(body, branch)
+    if found is None:
+        print(f"{shown(branch)}: nothing to say")
+        return 0
+    level, message = found
+    # shown() escapes line breaks, which would end a workflow command; a % would start one of its escapes.
+    text = shown(message)
+    print(f"::{level} title=Claim branch::{text.replace('%', '%25')}" if os.environ.get("GITHUB_ACTIONS") == "true"
+          else f"{level}: {text}")
+    return 0
 
 
 def shown(value: object) -> str:
@@ -931,7 +1172,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--type", choices=("statement", "proof", "formalization", "graph", "all"),
                         help="select assigned statement, proof, formalization or graph work; all uses the default "
                              "1-in-4 graph allocation")
+    parser.add_argument("--lookup", action="store_true",
+                        help="find the tasks that pull requests take by looking up the candidates' claim branches, as "
+                             "far as the suggestions need, rather than by reading every pull request (needs a token)")
+    parser.add_argument("--saved-claims", metavar="FILE_OR_URL",
+                        help="with --lookup, also count as taken what a saved --json report of a run without --lookup "
+                             "lists as taken: the claims that come from no claim branch")
+    parser.add_argument("--branch-check", metavar="FILE",
+                        help="only say whether the pull request in FILE (a GitHub pull_request event, or an object "
+                             "with its body and branch) comes from the claim branch its description names")
     args = parser.parse_args(argv)
+    if args.branch_check is not None:
+        return check_branch(args.branch_check)
+    if args.saved_claims is not None and not args.lookup:
+        parser.error("--saved-claims goes with --lookup")
     if args.graph and args.type not in (None, "all"):
         parser.error(f"--graph uses the automatic allocation, as --type all does, so it does not go with "
                      f"--type {args.type}")
@@ -957,51 +1211,93 @@ def main(argv: list[str] | None = None) -> int:
         tasks = load_tasks(args.tasks)
         graph = load_graph(tasks) if with_graph else []
         priorities = None if source is None else load_priorities(source)
-        pulls = pull_requests(args.repo, tasks.get("commit_date"), token)
+        if args.lookup and not token:
+            raise Failure(f"--lookup asks GitHub's GraphQL API, which needs a token: {TOKEN_HELP}")
+        claims, graph_claims = load_claims(args.saved_claims) if args.saved_claims is not None else ({}, {})
+        pulls = [] if args.lookup else pull_requests(args.repo, tasks.get("commit_date"), token)
     except Failure as failure:
         print(f"error: {shown(failure)}", file=sys.stderr)
         return 1
-    # Every task and every node is matched, whatever --domain and --type keep: they only narrow what is printed.
-    held = taken(tasks["items"], pulls)
-    free = [item for item in ordered(tasks["items"], priorities) if item["node_id"] not in held]
 
     def kept(item: dict) -> bool:
         return item["phase"] in phases and within(item["node_id"], domains)
 
     picked = [item for item in tasks["items"] if kept(item)]
-    picked_free = [item for item in free if kept(item)]
-    chosen = [dict(item, claim_target=item["article_id"]) for item in picked_free[:args.count]]
-    graph_held = graph_taken(graph, pulls) if graph else {}
-    graph_free = sorted((item for item in graph if item["node_id"] not in graph_held),
-                        key=lambda item: -priority(item, priorities))
     graph_picked = [item for item in graph if within(item["node_id"], domains)]
-    graph_picked_free = [item for item in graph_free if within(item["node_id"], domains)]
-    graph_chosen = graph_picked_free[:args.count]
-    allocation = None
-    if kind == "all":
-        # --domain narrows which claiming PRs form the cohort; a PR's category is global: graph when it takes any
-        # expansion node anywhere in the complete graph, even one outside the selected domains.
-        cohort = ({number for item in picked for number in held.get(item["node_id"], [])}
-                  | {number for item in graph_picked for number in graph_held.get(item["node_id"], [])})
-        graph_anywhere = {number for numbers in graph_held.values() for number in numbers}
-        graph_prs = cohort & graph_anywhere
-        formal_prs = cohort - graph_anywhere
-        try:
+    by_priority = ordered(tasks["items"], priorities)
+    graph_by_priority = sorted(graph, key=lambda item: -priority(item, priorities))
+    lookups: tuple[Lookup, Lookup] | None = None
+    requests = 0
+    try:
+        if args.lookup:
+            # Only candidates are looked up, as far as the suggestions need; what --saved-claims names is taken.
+            held = {item["node_id"]: claims.get(item["node_id"]) or claims[item["article_id"]]
+                    for item in tasks["items"] if item["node_id"] in claims or item["article_id"] in claims}
+            graph_held = {item["node_id"]: graph_claims[item["node_id"]] for item in graph
+                          if item["node_id"] in graph_claims}
+            lookups = (Lookup(args.repo, [item for item in by_priority if kept(item) and item["node_id"] not in held],
+                              "article_id", tasks.get("commit_date"), token, held),
+                       Lookup(args.repo, [item for item in graph_by_priority
+                                          if within(item["node_id"], domains) and item["node_id"] not in graph_held],
+                              "node_id", tasks.get("commit_date"), token, graph_held))
+            # Automatic allocation needs only to know whether each pool has a free task.
+            wanted = 1 if kind == "all" else args.count
+            picked_free, graph_picked_free = lookups[0].first(wanted), lookups[1].first(wanted)
+            free, graph_free = lookups[0].free, lookups[1].free
+        else:
+            # Every task and every node is matched, whatever --domain and --type keep: they only narrow what is
+            # printed.
+            held = taken(tasks["items"], pulls)
+            free = [item for item in by_priority if item["node_id"] not in held]
+            picked_free = [item for item in free if kept(item)]
+            graph_held = graph_taken(graph, pulls) if graph else {}
+            graph_free = [item for item in graph_by_priority if item["node_id"] not in graph_held]
+            graph_picked_free = [item for item in graph_free if within(item["node_id"], domains)]
+        allocation = None
+        if kind == "all":
+            claimers, graph_claimers = held, graph_held
+            if args.lookup:
+                # The claim branches of the newest pull requests stand in for every claiming PR since the cutoff.
+                branches = {claim_branch(item["article_id"]): item["node_id"] for item in tasks["items"]}
+                graph_branches = {claim_branch(item["node_id"]): item["node_id"] for item in graph}
+                pulls, recent = recent_claims(args.repo, token, branches | graph_branches)
+                requests += 1
+                graph_ids = set(graph_branches.values())
+                claimers = {node_id: numbers for node_id, numbers in recent.items() if node_id not in graph_ids}
+                graph_claimers = {node_id: numbers for node_id, numbers in recent.items() if node_id in graph_ids}
+            # --domain narrows which claiming PRs form the cohort; a PR's category is global: graph when it takes any
+            # expansion node anywhere in the complete graph, even one outside the selected domains.
+            cohort = ({number for item in picked for number in claimers.get(item["node_id"], [])}
+                      | {number for item in graph_picked for number in graph_claimers.get(item["node_id"], [])})
+            graph_anywhere = {number for numbers in graph_claimers.values() for number in numbers}
+            graph_prs = cohort & graph_anywhere
+            formal_prs = cohort - graph_anywhere
             counts = recent_work(pulls, formal_prs, graph_prs, tasks["commit_date"])
-        except Failure as failure:
-            print(f"error: {shown(failure)}", file=sys.stderr)
-            return 1
-        allocation = allocate(counts["balance"], bool(picked_free), bool(graph_picked_free))
-        # Diagnostics: every claiming PR since the cutoff, one unit each; the balance alone decides.
-        allocation["recent_work"] = {"formalization": counts["formalization"], "graph": counts["graph"]}
-        allocation["recent_work_prs"] = counts["formalization"] + counts["graph"]
-        allocation["since"] = tasks["commit_date"]
+            allocation = allocate(counts["balance"], bool(picked_free), bool(graph_picked_free))
+            # Diagnostics: every claiming PR since the cutoff, one unit each; the balance alone decides.
+            allocation["recent_work"] = {"formalization": counts["formalization"], "graph": counts["graph"]}
+            allocation["recent_work_prs"] = counts["formalization"] + counts["graph"]
+            allocation["since"] = tasks["commit_date"]
+            if lookups is not None:
+                if allocation["next_type"] == "formalization":
+                    picked_free = lookups[0].first(args.count)
+                if allocation["next_type"] == "graph":
+                    graph_picked_free = lookups[1].first(args.count)
+    except Failure as failure:
+        print(f"error: {shown(failure)}", file=sys.stderr)
+        return 1
+    if lookups is not None:
+        requests += lookups[0].requests + lookups[1].requests
+    chosen = [dict(item, claim_target=item["article_id"]) for item in picked_free[:args.count]]
+    graph_chosen = graph_picked_free[:args.count]
+    if allocation is not None:
         if allocation["next_type"] != "formalization":
             chosen = []
         if allocation["next_type"] != "graph":
             graph_chosen = []
     # One dispatch field for both kinds of work. Never expose off-category alternatives in automatic mode.
-    dispatch = chosen + [dict(item, phase="graph", claim_target=item["node_id"]) for item in graph_chosen]
+    dispatch = [dict(row, claim_branch=claim_branch(row["claim_target"]))
+                for row in chosen + [dict(item, phase="graph", claim_target=item["node_id"]) for item in graph_chosen]]
     if args.json:
         report = {
             "tasks": args.tasks, "commit": tasks.get("commit"), "commit_date": tasks.get("commit_date"),
@@ -1018,7 +1314,8 @@ def main(argv: list[str] | None = None) -> int:
         if with_graph:
             report["graph"] = {
                 "to_expand": len(graph), "taken": len(graph_held), "free": len(graph_free),
-                "next": [dict(item, priority=priority(item, priorities)) for item in graph_chosen],
+                "next": [dict(item, priority=priority(item, priorities), claim_branch=claim_branch(item["node_id"]))
+                         for item in graph_chosen],
                 "taken_by": [{"node_id": node_id, "pull_requests": numbers}
                              for node_id, numbers in graph_held.items()],
             }
@@ -1030,14 +1327,23 @@ def main(argv: list[str] | None = None) -> int:
                 }
         if allocation is not None:
             report["allocation"] = allocation
+        if lookups is not None:
+            report["lookup"] = {"tasks": lookups[0].checked, "nodes": lookups[1].checked, "requests": requests,
+                                "saved_claims": args.saved_claims}
         print(json.dumps(report, indent=2))  # ASCII only, so no character of the list reaches the terminal unescaped.
         return 0
     # The list comes from a download or a file: its fields are shown escaped.
     commit = shown((tasks.get("commit") or "")[:12]) or "an unrecorded commit"
-    print(f"{len(tasks['items'])} ready tasks at {commit}; pull requests take {len(held)} of them, so {len(free)} "
-          "are free.")
+    if lookups is not None:
+        print(f"{len(tasks['items'])} ready tasks at {commit}; looked up the claim branches of {lookups[0].checked} of "
+              f"them and of {lookups[1].checked} nodes to expand, in {requests} requests"
+              + (f", with the claims of {shown(args.saved_claims)}" if args.saved_claims is not None else "")
+              + f": {len(held)} tasks taken, {len(free)} free.")
+    else:
+        print(f"{len(tasks['items'])} ready tasks at {commit}; pull requests take {len(held)} of them, so {len(free)} "
+              "are free.")
     under = f" under {', '.join(map(shown, domains))}" if domains else ""
-    if narrowed and kind != "graph":
+    if narrowed and kind != "graph" and lookups is None:
         what = {"statement": "statements to write", "proof": "proofs"}.get(kind, "tasks")
         print(f"Selected the {what}{under}: {len(picked)} ready; pull requests take "
               f"{sum(item['node_id'] in held for item in picked)} of them, so {len(picked_free)} are free.")
@@ -1056,23 +1362,30 @@ def main(argv: list[str] | None = None) -> int:
     for item in chosen:
         print(f"\n{shown(item['phase'])}: {shown(item.get('title'))}\n  article id   {shown(item['article_id'])}\n"
               f"  node         {shown(item['node_id'])}\n  Lean         {shown(', '.join(declarations(item)) or '-')}\n"
-              f"  article      {shown(item.get('article_path'))}\n  priority     {shown(priority(item, priorities))}")
+              f"  article      {shown(item.get('article_path'))}\n  priority     {shown(priority(item, priorities))}\n"
+              f"  claim branch {shown(claim_branch(item['article_id']))}")
     if chosen:
-        print("\nTo take one, open a draft pull request that names its article id (docs/contributing/picking-work.md, Picking a task).")
+        print("\nTo take one, open a draft pull request from its claim branch that names its article id "
+              "(docs/contributing/picking-work.md, Picking a task).")
     if with_graph:
-        print(f"\n{len(graph)} nodes to expand; pull requests take {len(graph_held)} of them, so {len(graph_free)} "
-              "are free.")
-        if narrowed:
+        if lookups is not None:
+            print(f"\n{len(graph)} nodes to expand; {len(graph_held)} taken, {len(graph_free)} free.")
+        else:
+            print(f"\n{len(graph)} nodes to expand; pull requests take {len(graph_held)} of them, so {len(graph_free)} "
+                  "are free.")
+        if narrowed and lookups is None:
             print(f"Selected the nodes{under}: {len(graph_picked)} to expand; pull requests take "
                   f"{sum(item['node_id'] in graph_held for item in graph_picked)} of them, so "
                   f"{len(graph_picked_free)} are free.")
         for item in graph_chosen:
             print(f"\nexpand: {shown(item.get('title'))}\n  node         {shown(item['node_id'])}\n"
                   f"  page         {shown(item.get('page'))}\n  article      {shown(item['article_path'])}\n"
-                  f"  priority     {shown(priority(item, priorities))}")
+                  f"  priority     {shown(priority(item, priorities))}\n"
+                  f"  claim branch {shown(claim_branch(item['node_id']))}")
         if graph_chosen:
-            print("\nTo take one, open a draft pull request that names its node id (docs/contributing/picking-work.md, "
-                  "Picking a task). Read its page's `## Expansion` section first: it may only ask for a missing link.")
+            print("\nTo take one, open a draft pull request from its claim branch that names its node id "
+                  "(docs/contributing/picking-work.md, Picking a task). Read its page's `## Expansion` section first: "
+                  "it may only ask for a missing link.")
     return 0
 
 
