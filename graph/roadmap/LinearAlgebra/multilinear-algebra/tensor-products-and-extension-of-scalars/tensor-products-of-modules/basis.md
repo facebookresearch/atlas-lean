@@ -8,5 +8,5 @@ Conrad, Theorem 4.9 (pp. 16–17), treats the case $S=R$ for a commutative ring.
 
 ## Sources
 
-- Keith Conrad, *Tensor Products*, PDF of 25 September 2025, <https://kconrad.math.uconn.edu/blurbs/linmultialg/tensorprod.pdf>, Theorem 4.9, pp. 16–17.
+- Keith Conrad, *Tensor Products*, <https://kconrad.math.uconn.edu/blurbs/linmultialg/tensorprod.pdf>, Theorem 4.9, pp. 16–17.
 - The mathlib Community, *mathlib4*, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`Module.Basis.tensorProduct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Basis.lean#L40 "Module.Basis.tensorProduct"), [`Module.Basis.tensorProduct_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Basis.lean#L48 "Module.Basis.tensorProduct_apply").

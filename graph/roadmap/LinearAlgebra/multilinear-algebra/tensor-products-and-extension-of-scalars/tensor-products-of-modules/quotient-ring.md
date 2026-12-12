@@ -8,6 +8,6 @@ $$
 
 ## Sources
 
-- Keith Conrad, *Tensor Products*, PDF of 25 September 2025, <https://kconrad.math.uconn.edu/blurbs/linmultialg/tensorprod.pdf>, Theorem 4.5, p. 15 (the quotient isomorphism).
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 1 September 2013, <https://web.mit.edu/18.705/www/13Ed.pdf>, Exercise (8.16)(1), p. 51, asks for the quotient isomorphism. Its solution on p. 186 obtains the map on pure tensors from the multiplication isomorphism.
+- Keith Conrad, *Tensor Products*, <https://kconrad.math.uconn.edu/blurbs/linmultialg/tensorprod.pdf>, Theorem 4.5, p. 15 (the quotient isomorphism).
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 2013 edition, <https://web.mit.edu/18.705/www/13Ed.pdf>, the quotient isomorphism is posed as an exercise in (8.16)(1), p. 51. Its solution on p. 186 obtains the map on pure tensors from the multiplication isomorphism.
 - The mathlib Community, *mathlib4*, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`TensorProduct.quotTensorEquivQuotSMul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Quotient.lean#L151 "TensorProduct.quotTensorEquivQuotSMul"), [`TensorProduct.quotTensorEquivQuotSMul_mk_tmul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Quotient.lean#L167 "TensorProduct.quotTensorEquivQuotSMul_mk_tmul").
