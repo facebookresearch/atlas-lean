@@ -29,9 +29,18 @@ fail() {
   exit 1
 }
 
+# A library's folder: library/<name>, or library/tests/<name> for a test library.
+src() {
+  if [[ "$1" == *Test ]]; then
+    printf 'library/tests/%s' "$1"
+  else
+    printf 'library/%s' "$1"
+  fi
+}
+
 reset_fixture() {
   rm -rf "$TMP_ROOT/repo"
-  mkdir -p "$TMP_ROOT/repo"/{CSLibExt,CSLibExtTest,MathlibExt,MathlibExtTest,PhyslibExt,PhyslibExtTest,Domains,DomainsTest,WantedExt,scripts/checks,v1}
+  mkdir -p "$TMP_ROOT/repo"/{library/CSLibExt,library/tests/CSLibExtTest,library/MathlibExt,library/tests/MathlibExtTest,library/PhyslibExt,library/tests/PhyslibExtTest,library/Domains,library/tests/DomainsTest,library/WantedExt,scripts/checks,v1}
   cp "$REPO_ROOT/lakefile.toml" "$TMP_ROOT/repo/"
   cp "$REPO_ROOT/lake-manifest.json" "$TMP_ROOT/repo/"
   cp \
@@ -123,30 +132,30 @@ expect_pass "empty scaffold"
 
 # A WantedExt module that only imports others declares nothing: it is deleted instead.
 printf '%s\n' 'module' '' 'public import MathlibExt.Basic' '' 'export MathlibExt (one)' \
-  >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+  >"$TMP_ROOT/repo/library/WantedExt/Forwarding.lean"
 expect_report "WantedExt module that declares nothing" 'declare nothing'
 printf '%s\n' '/- theorem_wanted hidden : True -/' 'public import MathlibExt.Basic' \
-  '-- def hidden : Nat := 0' 'local notation "x" => 0' >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+  '-- def hidden : Nat := 0' 'local notation "x" => 0' >"$TMP_ROOT/repo/library/WantedExt/Forwarding.lean"
 expect_report "WantedExt module whose declarations are comments or local notation" 'declare nothing'
 printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted target : 1 = 1' \
-  >"$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+  >"$TMP_ROOT/repo/library/WantedExt/Forwarding.lean"
 expect_clean "WantedExt module with a wanted statement"
-rm "$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+rm "$TMP_ROOT/repo/library/WantedExt/Forwarding.lean"
 
 # A theorem_wanted that a theorem outside WantedExt proves under the same full name is retired.
-wanted="$TMP_ROOT/repo/WantedExt/Target.lean"
-proved="$TMP_ROOT/repo/MathlibExt/Proved.lean"
+wanted="$TMP_ROOT/repo/library/WantedExt/Target.lean"
+proved="$TMP_ROOT/repo/library/MathlibExt/Proved.lean"
 printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted Foo.bar : 1 = 1' >"$wanted"
 printf '%s\n' 'module' '' '@[simp, aesop safe [constructors]] theorem Foo.bar : 1 = 1 := rfl' >"$proved"
 expect_report "theorem_wanted proved under its full name" \
-  'Foo.bar: wanted at WantedExt/Target.lean:5; proved at MathlibExt/Proved.lean:3'
+  'Foo.bar: wanted at library/WantedExt/Target.lean:5; proved at library/MathlibExt/Proved.lean:3'
 printf '%s\n' 'module' '' 'theorem bar : 1 = 1 := rfl' 'namespace Baz' 'theorem Foo.bar : 1 = 1 := rfl' 'end Baz' \
   '-- theorem Foo.bar : 1 = 1 := rfl' '/- lemma Foo.bar : 1 = 1 := rfl -/' >"$proved"
 expect_clean "theorems whose full names differ from the theorem_wanted's"
 printf '%s\n' 'module' '' 'namespace A.B' 'section' '' 'theorem_wanted c : 1 = 1' '' 'end' 'end A.B' >"$wanted"
 printf '%s\n' 'module' '' 'namespace A' 'noncomputable section' 'theorem B.c : 1 = 1 := rfl' 'end' 'end A' >"$proved"
 expect_report "theorem_wanted proved under its full name in nested namespaces" \
-  'A.B.c: wanted at WantedExt/Target.lean:6; proved at MathlibExt/Proved.lean:5'
+  'A.B.c: wanted at library/WantedExt/Target.lean:6; proved at library/MathlibExt/Proved.lean:5'
 printf '%s\n' 'module' '' 'namespace A' 'theorem c : 1 = 1 := rfl' 'end A' 'namespace B' 'lemma c : 1 = 1 := rfl' 'end B' \
   >"$proved"
 expect_clean "theorems with the wanted name in other namespaces"
@@ -159,11 +168,11 @@ printf '%s\n' 'module' '' 'namespace Other' 'theorem _root_.A.B.c : 1 = 1 := rfl
 expect_report "private theorem_wanted proved under its full name with _root_" 'A.B.c: wanted at'
 printf '%s\n' 'module' '' 'theorem_wanted «a -- b» : 1 = 1' >"$wanted"
 printf '%s\n' 'module' '' 'theorem «a -- b» : 1 = 1 := rfl' >"$proved"
-expect_report "theorem_wanted with a «…» name proved under it" 'a -- b: wanted at WantedExt/Target.lean:3'
+expect_report "theorem_wanted with a «…» name proved under it" 'a -- b: wanted at library/WantedExt/Target.lean:3'
 rm "$wanted" "$proved"
 
 # Literals, names and comments that look like comment or quote marks hide no declaration.
-module="$TMP_ROOT/repo/WantedExt/Forwarding.lean"
+module="$TMP_ROOT/repo/library/WantedExt/Forwarding.lean"
 printf '%s\n' 'module' '' "#check '\"'" 'theorem_wanted after_quote : 1 = 1' >"$module"
 expect_clean "WantedExt module with a declaration after a quote char literal"
 printf '%s\n' 'module' '' '#eval r#"a "quoted" -- b"#' 'theorem_wanted after_raw : 1 = 1' >"$module"
@@ -179,8 +188,8 @@ rm "$module"
 printf '%s\n' 'module' '' 'public import MathlibExt.Basic' >"$module"
 printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'theorem_wanted Foo.bar : 1 = 1' >"$wanted"
 printf '%s\n' 'module' '' 'theorem Foo.bar : 1 = 1 := rfl' >"$proved"
-expect_report "two findings at once" 'WantedExt/Forwarding.lean' \
-  'Foo.bar: wanted at WantedExt/Target.lean:5; proved at MathlibExt/Proved.lean:3' \
+expect_report "two findings at once" 'library/WantedExt/Forwarding.lean' \
+  'Foo.bar: wanted at library/WantedExt/Target.lean:5; proved at library/MathlibExt/Proved.lean:3' \
   'report-only \[wanted modules\]: 2 finding'
 set_fail_closed True
 expect_failure "WantedExt module that declares nothing, failing closed" 'FAIL \[wanted modules\]: 1 WantedExt module'
@@ -195,18 +204,18 @@ rm "$module" "$wanted" "$proved"
 printf '%s\n' 'module' '' 'import Batteries.Util.ProofWanted' '' 'open Nat in theorem_wanted A.c : 1 = 1' >"$wanted"
 printf '%s\n' 'module' '' 'namespace A' 'omit x in theorem c : 1 = 1 := rfl' 'end A' >"$proved"
 expect_report "theorem_wanted proved by a theorem after omit … in" \
-  'A.c: wanted at WantedExt/Target.lean:5; proved at MathlibExt/Proved.lean:4' 'report-only \[wanted modules\]: 1 finding'
+  'A.c: wanted at library/WantedExt/Target.lean:5; proved at library/MathlibExt/Proved.lean:4' 'report-only \[wanted modules\]: 1 finding'
 printf 'module\n\377\n' >"$proved"
 printf 'module\n\376\n' >"$module"
-expect_report "files that are not UTF-8" 'MathlibExt/Proved.lean: not UTF-8' 'WantedExt/Forwarding.lean: not UTF-8' \
+expect_report "files that are not UTF-8" 'library/MathlibExt/Proved.lean: not UTF-8' 'library/WantedExt/Forwarding.lean: not UTF-8' \
   '0 finding(s) and 2 unreadable file(s)'
 set_fail_closed True
-expect_failure "a file that is not UTF-8, failing closed" 'MathlibExt/Proved.lean: not UTF-8'
+expect_failure "a file that is not UTF-8, failing closed" 'library/MathlibExt/Proved.lean: not UTF-8'
 set_fail_closed False
 rm "$module" "$wanted" "$proved"
 
 # An older PR may add a standalone model that imports nothing from the old tree.
-for roots in MathlibExt:Domains MathlibExtTest:DomainsTest; do
+for roots in library/MathlibExt:library/Domains library/tests/MathlibExtTest:library/tests/DomainsTest; do
   old="${roots%:*}/Transport/NewArea"
   new="${roots#*:}/Transport/NewArea"
   mkdir -p "$TMP_ROOT/repo/$old" "$TMP_ROOT/repo/$new"
@@ -388,17 +397,64 @@ reset_fixture
 replace_once 'globs = ["MathlibExt.+"]' 'globs = ["v1.+"]'
 expect_failure "archived library glob" 'build surface'
 
+# Each library keeps its own srcDir line; these replace WantedExt's.
 reset_fixture
-printf '%s\n' 'srcDir = "v1"' >>"$TMP_ROOT/repo/lakefile.toml"
-expect_failure "archived library source directory" 'build surface'
+replace_once $'name = "WantedExt"\nsrcDir = "library"' $'name = "WantedExt"\nsrcDir = "v1"'
+expect_failure "archived library source directory" 'WantedExt must keep its sources in library/WantedExt'
 
 reset_fixture
-printf '%s\n' '"srcDir" = "v1"' >>"$TMP_ROOT/repo/lakefile.toml"
-expect_failure "quoted archived library source directory" 'build surface'
+replace_once $'name = "WantedExt"\nsrcDir = "library"' $'name = "WantedExt"\n"srcDir" = "v1"'
+expect_failure "quoted archived library source directory" 'WantedExt must keep its sources in library/WantedExt'
 
 reset_fixture
-printf '%s\n' '"src\u0044ir" = "v1"' >>"$TMP_ROOT/repo/lakefile.toml"
-expect_failure "escaped archived library source directory" 'build surface'
+replace_once $'name = "WantedExt"\nsrcDir = "library"' $'name = "WantedExt"\n"src\\u0044ir" = "v1"'
+expect_failure "escaped archived library source directory" 'WantedExt must keep its sources in library/WantedExt'
+
+reset_fixture
+replace_once $'name = "WantedExt"\nsrcDir = "library"' $'name = "WantedExt"'
+expect_failure "library without a source directory" 'WantedExt must keep its sources in library/WantedExt'
+
+reset_fixture
+replace_once $'name = "MathlibExt"\nsrcDir = "library"' $'name = "MathlibExt"\nsrcDir = "library/tests"'
+expect_failure "library in the test libraries' folder" 'MathlibExt must keep its sources in library/MathlibExt'
+
+reset_fixture
+replace_once $'name = "MathlibExtTest"\nsrcDir = "library/tests"' $'name = "MathlibExtTest"\nsrcDir = "library"'
+expect_failure "test library outside library/tests" 'MathlibExtTest must keep its sources in library/tests/MathlibExtTest'
+
+# The libraries' folders are under library/, and no Lean file is anywhere else under it, nor under
+# publications/ or verified-software/, which no library holds yet.
+reset_fixture
+mkdir "$TMP_ROOT/repo/MathlibExt"
+expect_failure "library folder at the repository root" 'MathlibExt/ is at the repository root'
+
+for stray in library/Other/Stray.lean library/MathlibExtTest/Misplaced.lean library/tests/MathlibExt/Misplaced.lean \
+  publications/paper/Main.lean verified-software/program/Proof.lean; do
+  reset_fixture
+  mkdir -p "$TMP_ROOT/repo/$(dirname "$stray")"
+  touch "$TMP_ROOT/repo/$stray"
+  expect_failure "Lean file at $stray" "  $stray"
+done
+
+reset_fixture
+mkdir -p "$TMP_ROOT/repo/publications/paper"
+touch "$TMP_ROOT/repo/publications/README.md" "$TMP_ROOT/repo/publications/paper/paper.yaml"
+expect_pass "publications without Lean"
+
+for folder in publications verified-software; do
+  reset_fixture
+  mkdir -p "$TMP_ROOT/$folder-elsewhere/paper"
+  touch "$TMP_ROOT/$folder-elsewhere/paper/Main.lean"
+  ln -s "$TMP_ROOT/$folder-elsewhere" "$TMP_ROOT/repo/$folder"
+  expect_failure "symlinked $folder" "$folder is a symbolic link"
+  rm -rf "$TMP_ROOT/$folder-elsewhere"
+done
+
+reset_fixture
+mv "$TMP_ROOT/repo/library/tests" "$TMP_ROOT/tests-elsewhere"
+ln -s "$TMP_ROOT/tests-elsewhere" "$TMP_ROOT/repo/library/tests"
+expect_failure "symlinked test libraries' folder" 'library/tests is a symbolic link'
+rm -rf "$TMP_ROOT/tests-elsewhere"
 
 reset_fixture
 printf '%s\n' "'roots' = ['v1']" >>"$TMP_ROOT/repo/lakefile.toml"
@@ -447,19 +503,19 @@ expect_failure "library without policy" 'do not match policy'
 
 reset_fixture
 printf '%s\n' 'axiom hidden : Prop' >"$TMP_ROOT/linked.lean"
-ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/MathlibExt/Linked.lean"
+ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/library/MathlibExt/Linked.lean"
 expect_failure "symlinked Lean source" 'symlinked paths'
 
 reset_fixture
-ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/CSLibExt/Linked.lean"
+ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/library/CSLibExt/Linked.lean"
 expect_failure "symlinked CSLibExt source" 'symlinked paths'
 
 reset_fixture
-ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/CSLibExtTest/Linked.lean"
+ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/library/tests/CSLibExtTest/Linked.lean"
 expect_failure "symlinked CSLibExtTest source" 'symlinked paths'
 
 reset_fixture
-ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/PhyslibExt/Linked.lean"
+ln -s "$TMP_ROOT/linked.lean" "$TMP_ROOT/repo/library/PhyslibExt/Linked.lean"
 expect_failure "symlinked PhyslibExt source" 'symlinked paths'
 
 FAKE_BIN="$TMP_ROOT/bin"
@@ -538,7 +594,7 @@ grep -q 'FAIL \[build\]' "$TMP_ROOT/output.log" ||
   fail "failed Lake build produced the wrong diagnostic"
 
 if env PATH="$FAKE_BIN:$PATH" \
-  FAKE_LAKE_OUTPUT="warning: MathlibExt/Bad.lean:1:1: declaration uses 'sorry'" \
+  FAKE_LAKE_OUTPUT="warning: library/MathlibExt/Bad.lean:1:1: declaration uses 'sorry'" \
   "$REPO_ROOT/scripts/checks/check_diagnostics.sh" >"$TMP_ROOT/output.log" 2>&1; then
   fail "sorry diagnostic unexpectedly passed"
 fi
@@ -556,7 +612,7 @@ grep -q 'forbidden compiler diagnostic' "$TMP_ROOT/output.log" ||
 reset_fixture
 for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
   printf '%s\n' 'def sentinel : Nat := 1' \
-    >"$TMP_ROOT/repo/$library/Sentinel.lean"
+    >"$TMP_ROOT/repo/$(src "$library")/Sentinel.lean"
 done
 : >"$FAKE_LAKE_LOG"
 if ! PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_axioms.sh" \
@@ -583,7 +639,7 @@ for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt Physli
 done
 # The restored commit has no WantedExt.Sentinel, which left a stale .olean.
 git -C "$TMP_ROOT/repo" init -q && git -C "$TMP_ROOT/repo" add scripts \
-  CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest &&
+  library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest &&
   git -C "$TMP_ROOT/repo" -c user.name=t -c user.email=t@t commit -qm restored
 python3 "$TMP_ROOT/repo/scripts/checks/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
 printf 'x' >"$OLEANS/MathlibExt/Sentinel.olean"
@@ -602,13 +658,13 @@ import audit_rebuilt_modules as scoped
 assert scoped.batches_with(list("abcde"), {"d"}, 2) == list("cd")
 assert scoped.batches_with(list("abcde"), {"a", "e"}, 2) == list("abe")
 assert scoped.batches_with(list("abcde"), set(), 2) == []' || fail "scoped compiled audit chose the wrong batches"
-mkdir -p "$TMP_ROOT/graph/MathlibExt" "$TMP_ROOT/graph/WantedExt"
-printf 'module\n' >"$TMP_ROOT/graph/MathlibExt/A.lean"
-printf 'module\nimport MathlibExt.A\n' >"$TMP_ROOT/graph/MathlibExt/B.lean"
-printf 'module\npublic import\n  MathlibExt.B--note\n' >"$TMP_ROOT/graph/WantedExt/C.lean"
-printf 'module\nimport MathlibExt.D\n' >"$TMP_ROOT/graph/WantedExt/E.lean"
-printf 'module\nimport «WantedExt».C\n' >"$TMP_ROOT/graph/WantedExt/F.lean"
-printf 'module\nimport /- a /- nested -/ note -/ WantedExt.F -- why\n' >"$TMP_ROOT/graph/WantedExt/G.lean"
+mkdir -p "$TMP_ROOT/graph/library/MathlibExt" "$TMP_ROOT/graph/library/WantedExt"
+printf 'module\n' >"$TMP_ROOT/graph/library/MathlibExt/A.lean"
+printf 'module\nimport MathlibExt.A\n' >"$TMP_ROOT/graph/library/MathlibExt/B.lean"
+printf 'module\npublic import\n  MathlibExt.B--note\n' >"$TMP_ROOT/graph/library/WantedExt/C.lean"
+printf 'module\nimport MathlibExt.D\n' >"$TMP_ROOT/graph/library/WantedExt/E.lean"
+printf 'module\nimport «WantedExt».C\n' >"$TMP_ROOT/graph/library/WantedExt/F.lean"
+printf 'module\nimport /- a /- nested -/ note -/ WantedExt.F -- why\n' >"$TMP_ROOT/graph/library/WantedExt/G.lean"
 PYTHONPATH="$TMP_ROOT/repo/scripts/checks" python3 -c '
 import sys; from pathlib import Path
 import audit_rebuilt_modules as scoped
@@ -616,7 +672,7 @@ assert scoped.importers(Path(sys.argv[1]), {"MathlibExt.A"}) == {"MathlibExt.A",
 assert scoped.importers(Path(sys.argv[1]), set()) == set()' "$TMP_ROOT/graph" ||
   fail "scoped compiled audit missed an importer"
 : >"$OLEANS/DomainsTest/Sentinel.olean"
-git -C "$TMP_ROOT/repo" add WantedExt && git -C "$TMP_ROOT/repo" -c user.name=t -c user.email=t@t commit -qm audited
+git -C "$TMP_ROOT/repo" add library/WantedExt && git -C "$TMP_ROOT/repo" -c user.name=t -c user.email=t@t commit -qm audited
 python3 "$TMP_ROOT/repo/scripts/checks/audit_rebuilt_modules.py" record "$TMP_ROOT/restored.json" HEAD
 : >"$FAKE_LAKE_LOG"
 if ! env PATH="$FAKE_BIN:$PATH" ATLAS_AUDIT_RESTORED="$TMP_ROOT/restored.json" \
@@ -640,28 +696,28 @@ done
 reset_fixture
 cp "$REPO_ROOT/scripts/checks/"{check_declaration_collisions.sh,list_v2_modules.sh} "$TMP_ROOT/repo/scripts/checks/"
 for library in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt; do
-  mkdir -p "$TMP_ROOT/repo/$library/Nested" "$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested"
-  printf '%s\n' 'def sentinel : Nat := 1' >"$TMP_ROOT/repo/$library/Nested/Sentinel.lean"
+  mkdir -p "$TMP_ROOT/repo/$(src "$library")/Nested" "$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested"
+  printf '%s\n' 'def sentinel : Nat := 1' >"$TMP_ROOT/repo/$(src "$library")/Nested/Sentinel.lean"
   : >"$TMP_ROOT/repo/.lake/build/lib/lean/$library/Nested/Sentinel.olean"
 done
 git -C "$TMP_ROOT/repo" init -q
-git -C "$TMP_ROOT/repo" add CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt v1
+git -C "$TMP_ROOT/repo" add library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt v1
 # A non-ASCII path is read literally, not as Git's quoted form.
-printf '%s\n' 'def accented : Nat := 1' >"$TMP_ROOT/repo/MathlibExt/Nested/Étale.lean"
+printf '%s\n' 'def accented : Nat := 1' >"$TMP_ROOT/repo/library/MathlibExt/Nested/Étale.lean"
 : >"$TMP_ROOT/repo/.lake/build/lib/lean/MathlibExt/Nested/Étale.olean"
-git -C "$TMP_ROOT/repo" add MathlibExt/Nested/Étale.lean
+git -C "$TMP_ROOT/repo" add library/MathlibExt/Nested/Étale.lean
 # The compiled audit imports untracked sources too, so the check refuses to leave one out.
-printf '%s\n' 'def untracked : Nat := 1' >"$TMP_ROOT/repo/MathlibExt/Untracked.lean"
+printf '%s\n' 'def untracked : Nat := 1' >"$TMP_ROOT/repo/library/MathlibExt/Untracked.lean"
 : >"$FAKE_LAKE_LOG"
 if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed with an untracked audited source"
 fi
-grep -qF 'FAIL [declaration collisions]: MathlibExt/Untracked.lean is not tracked by Git, but the compiled audit reads it; add it, or remove it.' \
+grep -qF 'FAIL [declaration collisions]: library/MathlibExt/Untracked.lean is not tracked by Git, but the compiled audit reads it; add it, or remove it.' \
   "$TMP_ROOT/output.log" ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check reported an untracked source wrongly"; }
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean without an untracked source"
-rm "$TMP_ROOT/repo/MathlibExt/Untracked.lean"
+rm "$TMP_ROOT/repo/library/MathlibExt/Untracked.lean"
 if ! PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   cat "$TMP_ROOT/output.log" >&2
@@ -735,8 +791,8 @@ for sudo_status in 0 1; do
 done
 # Pathspec settings in the caller's environment do not change which sources are listed. An
 # index entry under a library name in another case would match only case-insensitively.
-blob="$(git -C "$TMP_ROOT/repo" hash-object -w MathlibExt/Nested/Sentinel.lean)"
-git -C "$TMP_ROOT/repo" update-index --add --cacheinfo "100644,$blob,mathlibext/Nested/Sentinel.lean"
+blob="$(git -C "$TMP_ROOT/repo" hash-object -w library/MathlibExt/Nested/Sentinel.lean)"
+git -C "$TMP_ROOT/repo" update-index --add --cacheinfo "100644,$blob,library/mathlibext/Nested/Sentinel.lean"
 for setting in GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_LITERAL_PATHSPECS GIT_ICASE_PATHSPECS; do
   : >"$FAKE_LAKE_LOG"
   env "$setting=1" PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
@@ -745,21 +801,21 @@ for setting in GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_LITERAL_PATHSPECS GIT
   LC_ALL=C sort "$FAKE_LEAN_INPUT" | diff -u "$TMP_ROOT/expected-modules" - >&2 ||
     fail "collision check listed the wrong modules with $setting=1"
 done
-git -C "$TMP_ROOT/repo" rm -q --cached mathlibext/Nested/Sentinel.lean
+git -C "$TMP_ROOT/repo" rm -q --cached library/mathlibext/Nested/Sentinel.lean
 # The module list is split at line feeds only: a path holding U+2028 stays one path, as the
 # audit reads it (Lean then rejects its name).
 separated="WantedExt/Nested/Line"$'\xe2\x80\xa8'"Separator"
-printf '%s\n' 'def separated : Nat := 1' >"$TMP_ROOT/repo/$separated.lean"
+printf '%s\n' 'def separated : Nat := 1' >"$TMP_ROOT/repo/library/$separated.lean"
 : >"$TMP_ROOT/repo/.lake/build/lib/lean/$separated.olean"
-git -C "$TMP_ROOT/repo" add "$separated.lean"
+git -C "$TMP_ROOT/repo" add "library/$separated.lean"
 : >"$FAKE_LAKE_LOG"
 PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check split a module path at U+2028"; }
 grep -qxF "${separated//\//.}" "$FAKE_LEAN_INPUT" ||
   fail "collision check did not list a module whose path holds U+2028 as one line"
-git -C "$TMP_ROOT/repo" rm -q --cached "$separated.lean"
-rm "$TMP_ROOT/repo/$separated.lean" "$TMP_ROOT/repo/.lake/build/lib/lean/$separated.olean"
+git -C "$TMP_ROOT/repo" rm -q --cached "library/$separated.lean"
+rm "$TMP_ROOT/repo/library/$separated.lean" "$TMP_ROOT/repo/.lake/build/lib/lean/$separated.olean"
 # A passing check leaves no temporary file behind.
 mkdir -p "$TMP_ROOT/collision-tmp-pass"
 TMPDIR="$TMP_ROOT/collision-tmp-pass" PATH="$FAKE_BIN:$PATH" \
@@ -769,54 +825,54 @@ TMPDIR="$TMP_ROOT/collision-tmp-pass" PATH="$FAKE_BIN:$PATH" \
 ! compgen -G "$TMP_ROOT/collision-tmp-pass/atlas-*" >/dev/null ||
   fail "a passing collision check left a temporary file behind"
 # A tracked source missing from the working tree is not imported by the audit either.
-mv "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean" "$TMP_ROOT/Sentinel.lean"
+mv "$TMP_ROOT/repo/library/WantedExt/Nested/Sentinel.lean" "$TMP_ROOT/Sentinel.lean"
 : >"$FAKE_LAKE_LOG"
 if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed without a tracked source"
 fi
-grep -qF "FAIL [declaration collisions]: WantedExt/Nested/Sentinel.lean is tracked by Git, but the compiled audit's walk of its libraries does not find it." \
+grep -qF "FAIL [declaration collisions]: library/WantedExt/Nested/Sentinel.lean is tracked by Git, but the compiled audit's walk of its libraries does not find it." \
   "$TMP_ROOT/output.log" ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check reported a missing source wrongly"; }
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean without a tracked source"
-mv "$TMP_ROOT/Sentinel.lean" "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean"
+mv "$TMP_ROOT/Sentinel.lean" "$TMP_ROOT/repo/library/WantedExt/Nested/Sentinel.lean"
 # Nor is one under a symlinked directory, which the audit's walk does not enter.
-mv "$TMP_ROOT/repo/WantedExt/Nested" "$TMP_ROOT/repo/WantedExt/Linked"
-ln -s Linked "$TMP_ROOT/repo/WantedExt/Nested"
+mv "$TMP_ROOT/repo/library/WantedExt/Nested" "$TMP_ROOT/repo/library/WantedExt/Linked"
+ln -s Linked "$TMP_ROOT/repo/library/WantedExt/Nested"
 : >"$FAKE_LAKE_LOG"
 if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a source under a symlinked directory"
 fi
-grep -qF "FAIL [declaration collisions]: WantedExt/Nested/Sentinel.lean is tracked by Git, but the compiled audit's walk of its libraries does not find it." \
+grep -qF "FAIL [declaration collisions]: library/WantedExt/Nested/Sentinel.lean is tracked by Git, but the compiled audit's walk of its libraries does not find it." \
   "$TMP_ROOT/output.log" ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check reported a symlinked directory wrongly"; }
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean with a symlinked directory"
-rm "$TMP_ROOT/repo/WantedExt/Nested"
-mv "$TMP_ROOT/repo/WantedExt/Linked" "$TMP_ROOT/repo/WantedExt/Nested"
+rm "$TMP_ROOT/repo/library/WantedExt/Nested"
+mv "$TMP_ROOT/repo/library/WantedExt/Linked" "$TMP_ROOT/repo/library/WantedExt/Nested"
 # A path with the flattened module name of a tracked source is a different module, both
 # beside that source and in its place.
-cp "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean" "$TMP_ROOT/repo/WantedExt/Nested.Sentinel.lean"
+cp "$TMP_ROOT/repo/library/WantedExt/Nested/Sentinel.lean" "$TMP_ROOT/repo/library/WantedExt/Nested.Sentinel.lean"
 : >"$FAKE_LAKE_LOG"
 if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a source beside one with its module name"
 fi
-grep -qF 'FAIL [declaration collisions]: WantedExt/Nested.Sentinel.lean is not tracked by Git' \
+grep -qF 'FAIL [declaration collisions]: library/WantedExt/Nested.Sentinel.lean is not tracked by Git' \
   "$TMP_ROOT/output.log" ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check reported a same-name source wrongly"; }
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean with a same-name source"
-rm "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean"
+rm "$TMP_ROOT/repo/library/WantedExt/Nested/Sentinel.lean"
 : >"$FAKE_LAKE_LOG"
 if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_collisions.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed a renamed source"
 fi
-grep -qF 'FAIL [declaration collisions]: WantedExt/Nested.Sentinel.lean is not tracked by Git' \
+grep -qF 'FAIL [declaration collisions]: library/WantedExt/Nested.Sentinel.lean is not tracked by Git' \
   "$TMP_ROOT/output.log" ||
   { cat "$TMP_ROOT/output.log" >&2; fail "collision check reported a renamed source wrongly"; }
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean with a renamed source"
-mv "$TMP_ROOT/repo/WantedExt/Nested.Sentinel.lean" "$TMP_ROOT/repo/WantedExt/Nested/Sentinel.lean"
+mv "$TMP_ROOT/repo/library/WantedExt/Nested.Sentinel.lean" "$TMP_ROOT/repo/library/WantedExt/Nested/Sentinel.lean"
 # When its second temporary file cannot be made, the check leaves the first one behind
 # neither.
 FAKE_MKTEMP="$TMP_ROOT/fake-mktemp"
@@ -869,7 +925,7 @@ if PATH="$FAKE_BIN:$PATH" "$TMP_ROOT/repo/scripts/checks/check_declaration_colli
   >"$TMP_ROOT/output.log" 2>&1; then
   fail "collision check passed without a compiled module"
 fi
-grep -q 'Missing compiled module: Domains/Nested/Sentinel.lean' "$TMP_ROOT/output.log" ||
+grep -q 'Missing compiled module: library/Domains/Nested/Sentinel.lean' "$TMP_ROOT/output.log" ||
   fail "collision check reported a missing compiled module wrongly"
 [[ ! -s "$FAKE_LAKE_LOG" ]] || fail "collision check ran Lean without every compiled module"
 : >"$TMP_ROOT/repo/.lake/build/lib/lean/Domains/Nested/Sentinel.olean"
@@ -878,7 +934,7 @@ FAKE_GIT="$TMP_ROOT/fake-git"
 mkdir -p "$FAKE_GIT"
 cat >"$FAKE_GIT/git" <<'SH'
 #!/usr/bin/env bash
-printf 'MathlibExt/Nested/Sentinel.lean\0'
+printf 'library/MathlibExt/Nested/Sentinel.lean\0'
 exit 74
 SH
 chmod +x "$FAKE_GIT/git"
@@ -900,16 +956,16 @@ fi
 [[ ! -e "$TMP_ROOT/repo/modules.txt" ]] || fail "failed module list left a list behind"
 : >"$TMP_ROOT/repo/.lake/build/lib/lean/WantedExt/Nested/Sentinel.olean"
 for name in 'Dotted.Name' $'Line\nBreak' $'Carriage\rReturn'; do
-  printf '%s\n' 'def odd : Nat := 1' >"$TMP_ROOT/repo/MathlibExt/Nested/$name.lean"
+  printf '%s\n' 'def odd : Nat := 1' >"$TMP_ROOT/repo/library/MathlibExt/Nested/$name.lean"
   : >"$TMP_ROOT/repo/.lake/build/lib/lean/MathlibExt/Nested/$name.olean"
-  git -C "$TMP_ROOT/repo" add "MathlibExt/Nested/$name.lean"
+  git -C "$TMP_ROOT/repo" add "library/MathlibExt/Nested/$name.lean"
   if (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1; then
     fail "module list accepted the file name ${name@Q}"
   fi
-  grep -qF "Module path is not a Lean module name (a directory or file name contains a dot or a line break): MathlibExt/Nested/${name%%[$'\n\r']*}" \
+  grep -qF "Module path is not a Lean module name (a directory or file name contains a dot or a line break): library/MathlibExt/Nested/${name%%[$'\n\r']*}" \
     "$TMP_ROOT/output.log" || { cat "$TMP_ROOT/output.log" >&2; fail "module list reported ${name@Q} wrongly"; }
   [[ ! -e "$TMP_ROOT/repo/modules.txt" ]] || fail "failed module list left a list behind"
-  git -C "$TMP_ROOT/repo" rm -q --cached "MathlibExt/Nested/$name.lean"
+  git -C "$TMP_ROOT/repo" rm -q --cached "library/MathlibExt/Nested/$name.lean"
 done
 (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt) >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "module list failed on valid modules"; }
@@ -925,8 +981,8 @@ LC_ALL=C sort "$TMP_ROOT/repo/modules.txt" | diff -u "$TMP_ROOT/expected-modules
   >"$TMP_ROOT/output.log" 2>&1 ||
   { cat "$TMP_ROOT/output.log" >&2; fail "module list failed on named libraries"; }
 printf '%s\n' DomainsTest.Nested.Sentinel WantedExt.Nested.Sentinel |
-  diff -u - "$TMP_ROOT/repo/modules.txt" >&2 || fail "module list ignored the named libraries"
-for library in 'MathlibExt/Nested' '*' '' '-x'; do
+  diff -u - <(LC_ALL=C sort "$TMP_ROOT/repo/modules.txt") >&2 || fail "module list ignored the named libraries"
+for library in 'MathlibExt/Nested' '*' '' '-x' tests; do
   if (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt "$library") \
     >"$TMP_ROOT/output.log" 2>&1; then
     fail "module list accepted the library name ${library@Q}"
@@ -936,17 +992,17 @@ for library in 'MathlibExt/Nested' '*' '' '-x'; do
   [[ ! -e "$TMP_ROOT/repo/modules.txt" ]] || fail "failed module list left a list behind"
 done
 # A named library that is not a directory of its own fails instead of listing nothing.
-ln -s MathlibExt "$TMP_ROOT/repo/Linked"
+ln -s MathlibExt "$TMP_ROOT/repo/library/Linked"
 for library in NotALibrary Linked; do
   if (cd "$TMP_ROOT/repo" && scripts/checks/list_v2_modules.sh modules.txt MathlibExt "$library") \
     >"$TMP_ROOT/output.log" 2>&1; then
     fail "module list accepted the missing library $library"
   fi
-  grep -qx "No library directory: $library" "$TMP_ROOT/output.log" ||
+  grep -qx "No library directory: library/$library" "$TMP_ROOT/output.log" ||
     { cat "$TMP_ROOT/output.log" >&2; fail "module list reported $library wrongly"; }
   [[ ! -e "$TMP_ROOT/repo/modules.txt" ]] || fail "failed module list left a list behind"
 done
-rm "$TMP_ROOT/repo/Linked"
+rm "$TMP_ROOT/repo/library/Linked"
 grep -qx '          scripts/checks/list_v2_modules.sh v2-modules.txt' \
   "$REPO_ROOT/.github/workflows/blueprint-pages.yml" ||
   fail "wiki dump does not use the shared module list"

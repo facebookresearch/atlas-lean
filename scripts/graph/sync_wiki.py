@@ -1267,9 +1267,9 @@ def legacy_lean_name(own: dict | None, index) -> str | None:
     index has none, or more than one, so no page is ever bound to a declaration by a guess."""
     if not has_legacy_name(own):
         return None
-    source = Path(*own["module"].split(".")).with_suffix(".lean")
+    source = tuple(own["module"].split("."))
     names = [name for name, declaration in index.declarations.items()
-             if getattr(declaration, "path", None) is not None and Path(declaration.path) == source
+             if getattr(declaration, "path", None) is not None and wiki.module_parts(declaration.path) == source
              and name.split(".")[-1] == own["name"].split(".")[-1]]
     return names[0] if len(names) == 1 else None
 
@@ -2318,7 +2318,7 @@ def deprecated(target) -> bool:
     just above it, the lines docstring_before passes over. The declaration is the one at the target's own
     line, so two declarations of a module that share a last name component are told apart; a target with no
     line is found by that component only when no other declaration of its module shares it."""
-    source = wiki.ROOT / Path(*target.module).with_suffix(".lean")
+    source = wiki.module_source(target.module)
     if not source.is_file():
         return False
     lines = source.read_text().splitlines()
@@ -3482,20 +3482,28 @@ def relocated(root: Path | None = None, vault: Path | None = None, state: Path |
 
 
 def module_file(target) -> str:
-    return Path(*target.module).with_suffix(".lean").as_posix()
+    return wiki.module_file(target.module).as_posix()
+
+
+def unindexed_key(row: str) -> str:
+    """An unindexed row, `<file>:<line> <written name>` (generate_wiki.load_library), without its line and with its
+    file named by the module it holds (generate_wiki.module_parts): a file keeps its key when the libraries' folders
+    move under library/."""
+    found = re.match(r"(.*?):\d+ (.*)", row, re.S)
+    return f"{'/'.join(wiki.module_parts(found.group(1)))} {found.group(2)}" if found else row
 
 
 def lean_view(index, targets: list, unindexed: list[str], changed: frozenset[str]) -> dict:
     """What a scoped run compares of one side's Lean (see scoped_plan): the docstring digest of each declaration a page
     may be keyed by (see declaration_key), those of them in the files of *changed* that are deprecated, every name the
-    Lean index has, and the documented declarations it lacks, as unindexed lists them, each by its file and written
-    name."""
+    Lean index has, and the documented declarations it lacks, as unindexed lists them, each by its module and written
+    name (unindexed_key)."""
     keyed = {key: target for target in targets if (key := declaration_key(target))}
     return {"digests": {key: docstring_digest(target) for key, target in keyed.items()},
             "deprecated": {key for key, target in keyed.items()
                            if module_file(target) in changed and deprecated(target)},
             "declared": set(index.declarations),
-            "unindexed": {re.sub(r":\d+ ", " ", row, count=1): row for row in unindexed}}
+            "unindexed": {unindexed_key(row): row for row in unindexed}}
 
 
 def numbered_rows() -> list[tuple[Path, int, dict]]:
@@ -3968,7 +3976,7 @@ def links_in_wiki(changed: list[str] = ()) -> list[str]:
     theme, the hooks and the Lean libraries the pages are generated from (see wiki.LIBRARIES), or the folders they are
     reached through; and the files of *changed*, the changes' own, that a run reads (see read_by_sync). A read through
     one could lead anywhere, and a write leave the repository."""
-    libraries = [wiki.ROOT / library for library in wiki.LIBRARIES]
+    libraries = [wiki.library_folder(library) for library in wiki.LIBRARIES]
     fragments = wiki.ROOT / "scripts" / "card-moves.d"
     theme, hooks = wiki.ROOT / "website" / "theme", wiki.ROOT / "website" / "hooks"
     inputs = (wiki.VAULT, wiki.ROADMAP, LINKS, STATE.parent, STATE, wiki.TAXONOMY,

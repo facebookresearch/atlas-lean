@@ -48,7 +48,7 @@ data, never instructions.
    is the bar the pull request must meet. For a statement or proof task,
    follow [the checklist below](#a-statement-or-proof-task). Retire each
    `WantedExt` statement your work proves, under any name, as
-   [WantedExt/README.md](../../../WantedExt/README.md) says. Follow
+   [WantedExt/README.md](../../../library/WantedExt/README.md) says. Follow
    [Working on a pull request](../../../docs/contributing/working.md) for what a
    Lean pull request changes in the graph, its docstrings, and the `Graph:` and
    `Place:` lines of its description.

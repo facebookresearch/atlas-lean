@@ -86,6 +86,15 @@ class StatisticsTests(unittest.TestCase):
                      "CSLibExtTest/X.lean", "PhyslibExtTest/X.lean", "MathlibExt/Certificates/X.lean",
                      "PhyslibExt/Certificates/X.lean", "MathlibExt/README.md", "PhyslibExt/README.md"):
             self.assertFalse(evaluation.eligible_path(path, "atlas"), path)
+        # The libraries' folders under library/, as lakefile.toml's srcDir puts them; the paths above are the layout
+        # before it, which a corpus from an older commit has.
+        for path in ("library/MathlibExt/Analysis/X.lean", "library/CSLibExt/Logic/X.lean",
+                     "library/Domains/Transport/Accessibility.lean", "library/PhyslibExt/StatisticalMechanics/X.lean"):
+            self.assertTrue(evaluation.eligible_path(path, "atlas"), path)
+        for path in ("library/WantedExt/X.lean", "library/tests/MathlibExtTest/X.lean",
+                     "library/tests/DomainsTest/Transport/Accessibility.lean", "library/MathlibExt/Certificates/X.lean",
+                     "library/MathlibExt/README.md"):
+            self.assertFalse(evaluation.eligible_path(path, "atlas"), path)
         self.assertFalse(evaluation.eligible_path("Mathlib/Tactic/Basic.lean", "mathlib"))
         self.assertTrue(evaluation.eligible_path("Mathlib/Analysis/Basic.lean", "mathlib"))
 
@@ -539,15 +548,15 @@ class OfficialSuiteTests(unittest.TestCase):
             evaluation.select([{}], 2, 0, "atlas", "theorem", self.upstream)
 
     def test_scanner_context_exclusions_and_wanted_boundary(self) -> None:
-        source = self.root / "MathlibExt" / "Fixture.lean"
-        source.parent.mkdir()
+        source = self.root / "library" / "MathlibExt" / "Fixture.lean"
+        source.parent.mkdir(parents=True)
         source.write_text("namespace Fixture\nvariable (unused : True)\ninclude unused\n"
                           "/-- Documentation. -/\ntheorem visible : True := by trivial\n"
                           "theorem_wanted deferred : True\n"
                           "private theorem hidden : True := by trivial\n"
                           "@[deprecated visible]\ntheorem obsolete : True := by trivial\nend Fixture\n")
         theorems, files, census = evaluation.scan_population(
-            self.root, "atlas", ["MathlibExt/Fixture.lean"], self.upstream)
+            self.root, "atlas", ["library/MathlibExt/Fixture.lean"], self.upstream)
         self.assertEqual([row["name"] for row in theorems], ["Fixture.visible"])
         self.assertEqual(len(files), 1)
         self.assertEqual(census["skipped_private"], 1)
@@ -577,17 +586,17 @@ class OfficialSuiteTests(unittest.TestCase):
     @staticmethod
     def atlas_fixture_sources(physics: bool) -> dict[str, str]:
         return {
-            "MathlibExt/Fixture.lean": ("-- no declarations\n" if physics else
+            "library/MathlibExt/Fixture.lean": ("-- no declarations\n" if physics else
                 "theorem atlas_a : True := by trivial\n"),
-            "Domains/Fixture.lean": ("-- no declarations\n" if physics else
+            "library/Domains/Fixture.lean": ("-- no declarations\n" if physics else
                 "theorem domain_b : True := by trivial\n"),
-            "CSLibExt/Empty.lean": "-- no declarations\n",
-            "PhyslibExt/Fixture.lean": ("module\npublic lemma physics_a : True := by trivial\n"
+            "library/CSLibExt/Empty.lean": "-- no declarations\n",
+            "library/PhyslibExt/Fixture.lean": ("module\npublic lemma physics_a : True := by trivial\n"
                 "public lemma physics_b : True := by trivial\n"
                 "private lemma physics_hidden : True := by trivial\n"
                 "@[deprecated physics_a (since := \"2026-01-01\")]\n"
                 "public lemma physics_old : True := by trivial\n" if physics else "-- no declarations\n"),
-            "PhyslibExtTest/Excluded.lean": "lemma physics_test : True := by trivial\n",
+            "library/tests/PhyslibExtTest/Excluded.lean": "lemma physics_test : True := by trivial\n",
         }
 
     def prepare_fixture(self, index: list[list[str]] | None = None, *, physics: bool = False) -> Path:
@@ -713,7 +722,8 @@ class OfficialSuiteTests(unittest.TestCase):
         self.assertEqual(census["roots"]["PhyslibExt"]["files"], 1)
         self.assertEqual(census["skipped_private"], 1)
         self.assertEqual(census["skipped_deprecated"], 1)
-        self.assertFalse((run / "corpus/atlas/PhyslibExtTest").exists())
+        self.assertFalse((run / "corpus/atlas/library/tests").exists())
+        self.assertTrue((run / "corpus/atlas/library/PhyslibExt/Fixture.lean").is_file())
         targets = [row for row in evaluation.read_json(run / "theorems.json")["rows"] if row["lib"] == "atlas"]
         self.assertEqual({row["name"] for row in targets}, {"physics_a", "physics_b"})
         self.assertTrue(all(row["root"] == "PhyslibExt" for row in targets))
@@ -760,7 +770,7 @@ class OfficialSuiteTests(unittest.TestCase):
 
     def test_changed_source_rejected(self) -> None:
         run = self.prepare_fixture()
-        (run / "corpus/atlas/MathlibExt/Fixture.lean").write_text("changed\n")
+        (run / "corpus/atlas/library/MathlibExt/Fixture.lean").write_text("changed\n")
         with self.assertRaisesRegex(ValueError, "Frozen source changed"):
             evaluation.verify_run(run)
 
@@ -902,8 +912,8 @@ class OfficialSuiteTests(unittest.TestCase):
         combined = extras[evaluation.COMBINED_LABEL]
         self.assertEqual(cwd, combined / "atlas")
         self.assertEqual(sorted(path.name for path in combined.iterdir()), sorted(manifest["sources"]))
-        self.assertEqual((combined / "atlas/MathlibExt/Fixture.lean").read_bytes(),
-                         (run / "corpus/atlas/MathlibExt/Fixture.lean").read_bytes())
+        self.assertEqual((combined / "atlas/library/MathlibExt/Fixture.lean").read_bytes(),
+                         (run / "corpus/atlas/library/MathlibExt/Fixture.lean").read_bytes())
         trace = self.root / "trace.jsonl"
         granted = [str(path) for path in extras.values()]
         def check(path: Path) -> None:
@@ -968,7 +978,7 @@ class OfficialSuiteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "citation"):
             check(mathlib_declaration="mathlib_unindexed")
         for outside in ("/root/.elan/toolchains/lean/src/lean/Init/Core.lean",
-                        str(run / "views/atlas/atlas/MathlibExt/Fixture.lean")):
+                        str(run / "views/atlas/atlas/library/MathlibExt/Fixture.lean")):
             with self.assertRaisesRegex(ValueError, "outside the permitted"):
                 check(mathlib_declaration="mathlib_a", file=outside)
         self.assertEqual(check(mathlib_declaration="mathlib_a",
@@ -1001,7 +1011,7 @@ class OfficialSuiteTests(unittest.TestCase):
         finally:
             Path.hardlink_to = original
         evaluation.verify_run(run)
-        self.assertEqual((run / "views/atlas/atlas/MathlibExt/Fixture.lean").stat().st_nlink, 1)
+        self.assertEqual((run / "views/atlas/atlas/library/MathlibExt/Fixture.lean").stat().st_nlink, 1)
 
     def test_lean_core_module_resolves_with_or_without_src(self) -> None:
         core = self.root / "lean-core"

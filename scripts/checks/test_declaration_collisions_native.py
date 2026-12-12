@@ -42,14 +42,16 @@ SOURCES = {
         'environment already contains \'sample\' from defaults"\n',
 }
 
-DOTTED_SOURCE = 'MathlibExt/CollisionFixture/Finite.Product.lean'
+DOTTED_SOURCE = 'library/MathlibExt/CollisionFixture/Finite.Product.lean'
 # `CSLibExtTest/CollisionFixture/PrivateTest.lean` renamed so that it keeps its flattened module
 # name, now declaring a public `collisionFixture`.
-RENAMED_SOURCE = 'CSLibExtTest/CollisionFixture.PrivateTest.lean'
+RENAMED_SOURCE = 'library/tests/CSLibExtTest/CollisionFixture.PrivateTest.lean'
 
 
 def source_path(module: str) -> str:
-    return module.replace('.', '/') + '.lean'
+    """The file of *module*, in its library's folder (audit.source_dir)."""
+    library, *rest = module.split('.')
+    return '/'.join([audit.source_dir(library), *rest]) + '.lean'
 
 
 TEXTS = {**{source_path(module): text for module, text in SOURCES.items()},
@@ -75,7 +77,7 @@ class DeclarationCollisionTests(unittest.TestCase):
                                                     target_is_directory=True)
         # The compiled audit's inventory needs every library it audits.
         for library in audit.ROOTS:
-            (cls.fixture / library).mkdir()
+            (cls.fixture / audit.source_dir(library)).mkdir(parents=True)
         # Lake builds a file whose name contains a dot as one module component.
         for path, text in TEXTS.items():
             (cls.fixture / path).parent.mkdir(parents=True, exist_ok=True)
@@ -159,8 +161,8 @@ class DeclarationCollisionTests(unittest.TestCase):
                                 cwd=self.fixture, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, text=True)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        for path in ('MathlibExt/CollisionFixture/Bad-name.lean',
-                     'MathlibExt/CollisionFixture/«Quoted».lean'):
+        for path in ('library/MathlibExt/CollisionFixture/Bad-name.lean',
+                     'library/MathlibExt/CollisionFixture/«Quoted».lean'):
             self.assertIn(f'FAIL [declaration collisions]: {path}: every directory and file '
                           'name of a module must be a Lean identifier; rename it.',
                           result.stderr)
@@ -187,7 +189,7 @@ class DeclarationCollisionTests(unittest.TestCase):
         result = self.check('MathlibExt.CollisionFixture.Original',
                             untracked=(source_path('Domains.CollisionFixture.Copy'),))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('FAIL [declaration collisions]: Domains/CollisionFixture/Copy.lean is not '
+        self.assertIn('FAIL [declaration collisions]: library/Domains/CollisionFixture/Copy.lean is not '
                       'tracked by Git, but the compiled audit reads it; add it, or remove it.',
                       result.stderr)
         self.assertNotIn('import together', result.stdout)

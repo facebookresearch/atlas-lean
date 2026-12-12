@@ -6,35 +6,35 @@ headers for the listed ATLAS modules. It does not replace or extend any
 applicable license terms.
 
 Files:
-  MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean
-  MathlibExt/CategoryTheory/Waldhausen/Basic.lean
-  MathlibExt/CategoryTheory/Waldhausen/ExactFunctor.lean
-  MathlibExt/CategoryTheory/Waldhausen/SConstruction/FiniteStage.lean
-  MathlibExt/KTheory/Waldhausen/K0/Basic.lean
-  MathlibExt/KTheory/Waldhausen/K0/WaldhausenExactFunctor.lean
-  MathlibExtTest/CategoryTheory/Waldhausen/SConstruction/FiniteStageTests.lean
-  MathlibExtTest/KTheory/Waldhausen/K0/WaldhausenExactFunctorTests.lean
+  library/MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean
+  library/MathlibExt/CategoryTheory/Waldhausen/Basic.lean
+  library/MathlibExt/CategoryTheory/Waldhausen/ExactFunctor.lean
+  library/MathlibExt/CategoryTheory/Waldhausen/SConstruction/FiniteStage.lean
+  library/MathlibExt/KTheory/Waldhausen/K0/Basic.lean
+  library/MathlibExt/KTheory/Waldhausen/K0/WaldhausenExactFunctor.lean
+  library/tests/MathlibExtTest/CategoryTheory/Waldhausen/SConstruction/FiniteStageTests.lean
+  library/tests/MathlibExtTest/KTheory/Waldhausen/K0/WaldhausenExactFunctorTests.lean
 
 Author: @toskua, Muse Spark (Meta)
 
 Additional source notices
 -------------------------
 
-- `MathlibExt/Algebra/Category/Grp/RepresentedFiveLemma.lean`: copyright (c)
+- `library/MathlibExt/Algebra/Category/Grp/RepresentedFiveLemma.lean`: copyright (c)
   2026 Tsutomu Okano. Author: Tsutomu Okano.
-- `MathlibExt/CategoryTheory/TrivialBundleWithFiberTerminal.lean`: adapts
+- `library/MathlibExt/CategoryTheory/TrivialBundleWithFiberTerminal.lean`: adapts
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
-  See `MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
+  See `library/MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
 - The CDIS probability modules of `MathlibExt`, the modules that declare
-  `namespace CDIS` under `MathlibExt/Probability/`: they formalize statements of
+  `namespace CDIS` under `library/MathlibExt/Probability/`: they formalize statements of
   the probability chapters of CDIS, *Calcul Différentiel, Intégral et
   Stochastique*, the Mines Paris course by Sébastien Boisgérault, Thomas Romary,
   Emilie Chautru and Pauline Bernard (https://github.com/boisgera/CDIS, commit
   afa15a2, licensed under CC BY-NC-SA 4.0). The selection of the statements and
   the statement ids that the docstrings cite come from the course; no course
   prose or proof is reproduced, and the Lean code is original.
-- `CSLibExt/Algorithms/Lean/Sort/CPythonListsort/`: ported from
+- `library/CSLibExt/Algorithms/Lean/Sort/CPythonListsort/`: ported from
   https://github.com/neelsomani/cpython-listsort-lean, commit
   7a5f47de2501d41980fafa0a363c61c2a2fa688c, and last kept in this repository as
   `Atlas/CPythonListsort/` at revision
@@ -42,7 +42,7 @@ Additional source notices
   commit 67e6be72be9c0b75a31795ed42f9afb5eb431d47 (`Objects/listobject.c` and
   `Objects/listsort.txt`). Each `Code/<path>.lean` there is `<path>.lean` here,
   except `Assembly/PowerSortCostRegression.lean`, whose theorem is now in
-  `CSLibExtTest/Algorithms/Lean/Sort/CPythonListsort/KernelRegressionsTests.lean`.
+  `library/tests/CSLibExtTest/Algorithms/Lean/Sort/CPythonListsort/KernelRegressionsTests.lean`.
 - *UnsolvedMath: A Curated Collection of Open Mathematics Problems*, by
   UnsolvedMath Contributors, published on Hugging Face as `ulamai/UnsolvedMath`
   (https://huggingface.co/datasets/ulamai/UnsolvedMath, version 1.8.0,
@@ -64,22 +64,22 @@ Additional source notices
   *Ten Advances in Mathematics and Theoretical Computer Science*, by OpenAI,
   released under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0); its
   license names no copyright holder. These modules adapt or copy parts of it:
-  - `MathlibExt/Analysis/Asymptotics/LogCardinalityRate.lean`
-  - `MathlibExt/Combinatorics/Coding/AsymptoticBinaryRate.lean`
-  - `MathlibExt/Combinatorics/ErdosProblem146.lean`
-  - `MathlibExt/Combinatorics/SimpleGraph/ExtremalSampledOrders.lean`
-  - `MathlibExt/Combinatorics/SimpleGraph/FreeMapNoIsolated.lean`
-  - `MathlibExt/Combinatorics/SimpleGraph/MulticolorTriangleRamsey.lean`
-  - `MathlibExt/Combinatorics/SimpleGraph/PairLayer.lean`
-  - `MathlibExt/Geometry/Convex/CenteredSimplex.lean`
-  - `MathlibExt/Geometry/Convex/LatticeCenteredBody.lean`
-  - `MathlibExt/Geometry/Spherical/CohnElkiesAdmissible.lean`
-  - `MathlibExt/Geometry/Spherical/CohnElkiesLinearProgram.lean`
-  - `MathlibExt/Geometry/Spherical/EuclideanPackingDensity.lean`
-  - `MathlibExt/Geometry/Spherical/SphericalCodeHierarchy.lean`
-  - `MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
-  - `MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
-  - `WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
+  - `library/MathlibExt/Analysis/Asymptotics/LogCardinalityRate.lean`
+  - `library/MathlibExt/Combinatorics/Coding/AsymptoticBinaryRate.lean`
+  - `library/MathlibExt/Combinatorics/ErdosProblem146.lean`
+  - `library/MathlibExt/Combinatorics/SimpleGraph/ExtremalSampledOrders.lean`
+  - `library/MathlibExt/Combinatorics/SimpleGraph/FreeMapNoIsolated.lean`
+  - `library/MathlibExt/Combinatorics/SimpleGraph/MulticolorTriangleRamsey.lean`
+  - `library/MathlibExt/Combinatorics/SimpleGraph/PairLayer.lean`
+  - `library/MathlibExt/Geometry/Convex/CenteredSimplex.lean`
+  - `library/MathlibExt/Geometry/Convex/LatticeCenteredBody.lean`
+  - `library/MathlibExt/Geometry/Spherical/CohnElkiesAdmissible.lean`
+  - `library/MathlibExt/Geometry/Spherical/CohnElkiesLinearProgram.lean`
+  - `library/MathlibExt/Geometry/Spherical/EuclideanPackingDensity.lean`
+  - `library/MathlibExt/Geometry/Spherical/SphericalCodeHierarchy.lean`
+  - `library/MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
+  - `library/MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
+  - `library/WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
 - `openai/math` (https://github.com/openai/math, commit
   3344da59991ed94f9ba711217b29c1d760badfa6), OpenAI's collection of
   mathematical manuscripts and supporting proof artifacts, released under
@@ -87,7 +87,7 @@ Additional source notices
   no copyright holder. The modules whose header says that they adapt parts of
   it at that commit, about 90 on 10 December 2026, carry those parts, and each
   header names the source file it adapts;
-  `WantedExt/Probability/ComplementaryPermutationCosetCapsWanted.lean` does the
+  `library/WantedExt/Probability/ComplementaryPermutationCosetCapsWanted.lean` does the
   same at commit fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb, under the same
   license.
 - `google-deepmind/formal-conjectures`
@@ -95,9 +95,9 @@ Additional source notices
   2026 The Formal Conjectures Authors, released under Apache 2.0
   (https://www.apache.org/licenses/LICENSE-2.0). Modules adapted from it either
   keep its Apache 2.0 header or name, in their header, the file they draw on.
-  The header of `MathlibExt/NumberTheory/OeisA113254.lean` records that it
+  The header of `library/MathlibExt/NumberTheory/OeisA113254.lean` records that it
   draws on the fork https://github.com/mo271/formal-conjectures.
-- `MathlibExt/NumberTheory/ErdosProblem1.lean`: its header records that it
+- `library/MathlibExt/NumberTheory/ErdosProblem1.lean`: its header records that it
   adapts `Erdos1/Resolutions/Erdos1_219usd_38h.lean` of tadamcz/erdos1
   (https://github.com/tadamcz/erdos1) at commit
   0e395153306f34b3829d118b85bdd704136f2843, copyright 2026 Tom Adamczewski /
@@ -116,9 +116,9 @@ Additional source notices
   54cdeeed2ef5838e3aa61a3a228e6867802d20df), by KitaKen1, which their module
   headers record as released under Apache 2.0
   (https://www.apache.org/licenses/LICENSE-2.0); the adapted files name no
-  copyright holder. `MathlibExt/NumberTheory/OeisA113255.lean` adapts
+  copyright holder. `library/MathlibExt/NumberTheory/OeisA113255.lean` adapts
   `lean/OeisA113249FamilyFC.lean` of the first, and
-  `MathlibExt/NumberTheory/OeisA114831.lean` adapts `lean/OeisA114831FC.lean`
+  `library/MathlibExt/NumberTheory/OeisA114831.lean` adapts `lean/OeisA114831FC.lean`
   of the second.
 - `scripts/metrics/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
@@ -135,229 +135,229 @@ Additional source notices
 Enriched categories, functors, and Reedy structures
 
 Files:
-  MathlibExt/CategoryTheory/Enriched/CotensorCoefficientAction.lean
-  MathlibExt/CategoryTheory/Enriched/CotensorOrdinaryComparison.lean
-  MathlibExt/CategoryTheory/Enriched/CotensorPointMap.lean
-  MathlibExt/CategoryTheory/Enriched/FreeHomTransport.lean
-  MathlibExt/CategoryTheory/Enriched/FunctorCategory.lean
-  MathlibExt/CategoryTheory/Enriched/FunctorCategoryIso.lean
-  MathlibExt/CategoryTheory/Enriched/FunctorCompositionLaws.lean
-  MathlibExt/CategoryTheory/Enriched/HomEndpointEquality.lean
-  MathlibExt/CategoryTheory/Enriched/HomEndpointMaps.lean
-  MathlibExt/CategoryTheory/Enriched/HomEqualityTransport.lean
-  MathlibExt/CategoryTheory/Enriched/Ordinary/FunctorCategory.lean
-  MathlibExt/CategoryTheory/Enriched/Ordinary/MapHomWhisker.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarCotensorUnit.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarFreeEvaluation.lean
-  MathlibExt/CategoryTheory/Enriched/StrictComposition.lean
-  MathlibExt/CategoryTheory/Enriched/TransportFunctor.lean
-  MathlibExt/CategoryTheory/Functor/CoaugmentationHomEquivalence.lean
-  MathlibExt/CategoryTheory/Functor/CoaugmentedTestRetract.lean
-  MathlibExt/CategoryTheory/Functor/EquivalenceTransport.lean
-  MathlibExt/CategoryTheory/Functor/IsofibrationEssentialSurjectivity.lean
-  MathlibExt/CategoryTheory/Functor/KanExtension/CompositeUnit.lean
-  MathlibExt/CategoryTheory/Functor/SequenceMapProperty.lean
-  MathlibExt/CategoryTheory/Functor/WholeArrowRetyping.lean
-  MathlibExt/CategoryTheory/Monoidal/Closed/CoefficientShuffle.lean
-  MathlibExt/CategoryTheory/Monoidal/Closed/UnitEvaluation.lean
-  MathlibExt/CategoryTheory/Monoidal/DayConvolution/FreeFunction/ActionIndexComparison.lean
+  library/MathlibExt/CategoryTheory/Enriched/CotensorCoefficientAction.lean
+  library/MathlibExt/CategoryTheory/Enriched/CotensorOrdinaryComparison.lean
+  library/MathlibExt/CategoryTheory/Enriched/CotensorPointMap.lean
+  library/MathlibExt/CategoryTheory/Enriched/FreeHomTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/FunctorCategory.lean
+  library/MathlibExt/CategoryTheory/Enriched/FunctorCategoryIso.lean
+  library/MathlibExt/CategoryTheory/Enriched/FunctorCompositionLaws.lean
+  library/MathlibExt/CategoryTheory/Enriched/HomEndpointEquality.lean
+  library/MathlibExt/CategoryTheory/Enriched/HomEndpointMaps.lean
+  library/MathlibExt/CategoryTheory/Enriched/HomEqualityTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/Ordinary/FunctorCategory.lean
+  library/MathlibExt/CategoryTheory/Enriched/Ordinary/MapHomWhisker.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarCotensorUnit.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarFreeEvaluation.lean
+  library/MathlibExt/CategoryTheory/Enriched/StrictComposition.lean
+  library/MathlibExt/CategoryTheory/Enriched/TransportFunctor.lean
+  library/MathlibExt/CategoryTheory/Functor/CoaugmentationHomEquivalence.lean
+  library/MathlibExt/CategoryTheory/Functor/CoaugmentedTestRetract.lean
+  library/MathlibExt/CategoryTheory/Functor/EquivalenceTransport.lean
+  library/MathlibExt/CategoryTheory/Functor/IsofibrationEssentialSurjectivity.lean
+  library/MathlibExt/CategoryTheory/Functor/KanExtension/CompositeUnit.lean
+  library/MathlibExt/CategoryTheory/Functor/SequenceMapProperty.lean
+  library/MathlibExt/CategoryTheory/Functor/WholeArrowRetyping.lean
+  library/MathlibExt/CategoryTheory/Monoidal/Closed/CoefficientShuffle.lean
+  library/MathlibExt/CategoryTheory/Monoidal/Closed/UnitEvaluation.lean
+  library/MathlibExt/CategoryTheory/Monoidal/DayConvolution/FreeFunction/ActionIndexComparison.lean
 
 Authors: Tsutomu Okano
 
 Files:
-  MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated.lean
-  MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGeneratedFactorization.lean
-  MathlibExt/CategoryTheory/Enriched/AdjunctionComparisonHEq.lean
-  MathlibExt/CategoryTheory/Enriched/CentralGradedInputActions.lean
-  MathlibExt/CategoryTheory/Enriched/CentralGradedYoneda.lean
-  MathlibExt/CategoryTheory/Enriched/CoendCharacteristicEquationTransport.lean
-  MathlibExt/CategoryTheory/Enriched/CoendGeneratorEquationTransport.lean
-  MathlibExt/CategoryTheory/Enriched/EnrichedAdjunctionFull.lean
-  MathlibExt/CategoryTheory/Enriched/EnrichedAdjunctionHom.lean
-  MathlibExt/CategoryTheory/Enriched/EnrichedAdjunctionValue.lean
-  MathlibExt/CategoryTheory/Enriched/EnrichedHomTransport.lean
-  MathlibExt/CategoryTheory/Enriched/Evaluation.lean
-  MathlibExt/CategoryTheory/Enriched/FreeAdjunctionSource.lean
-  MathlibExt/CategoryTheory/Enriched/FreeEvaluation.lean
-  MathlibExt/CategoryTheory/Enriched/FreeLifting.lean
-  MathlibExt/CategoryTheory/Enriched/FreeMappingSource.lean
-  MathlibExt/CategoryTheory/Enriched/FreeUnitComparison.lean
-  MathlibExt/CategoryTheory/Enriched/FreeYoneda.lean
-  MathlibExt/CategoryTheory/Enriched/FunctorCompositionFieldTransport.lean
-  MathlibExt/CategoryTheory/Enriched/FunctorFullLawTransport.lean
-  MathlibExt/CategoryTheory/Enriched/FunctorMapCongruence.lean
-  MathlibExt/CategoryTheory/Enriched/FunctorOpposite.lean
-  MathlibExt/CategoryTheory/Enriched/GradeNaturality.lean
-  MathlibExt/CategoryTheory/Enriched/GradedComponentActions.lean
-  MathlibExt/CategoryTheory/Enriched/GradedComposition.lean
-  MathlibExt/CategoryTheory/Enriched/GradedCompositionActions.lean
-  MathlibExt/CategoryTheory/Enriched/GradedInputComposition.lean
-  MathlibExt/CategoryTheory/Enriched/GradedRestriction.lean
-  MathlibExt/CategoryTheory/Enriched/GradedTensor.lean
-  MathlibExt/CategoryTheory/Enriched/GradedYoneda.lean
-  MathlibExt/CategoryTheory/Enriched/HomIsoEquivalence.lean
-  MathlibExt/CategoryTheory/Enriched/IndexedPointHomMap.lean
-  MathlibExt/CategoryTheory/Enriched/InducedOrdinary.lean
-  MathlibExt/CategoryTheory/Enriched/InducedPointTransport.lean
-  MathlibExt/CategoryTheory/Enriched/LocallySmall.lean
-  MathlibExt/CategoryTheory/Enriched/MappingEndOrientation.lean
-  MathlibExt/CategoryTheory/Enriched/NaturalTransformation.lean
-  MathlibExt/CategoryTheory/Enriched/OfObjectFunction.lean
-  MathlibExt/CategoryTheory/Enriched/Ordinary/Basic.lean
-  MathlibExt/CategoryTheory/Enriched/PointFunctionTransport.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseColimit.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseColimitAction.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseColimitReflection.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseFiniteInstances.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseLimit.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseLimitAction.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseShapeInstances.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseSizeInstances.lean
-  MathlibExt/CategoryTheory/Enriched/ProductRelationMapping.lean
-  MathlibExt/CategoryTheory/Enriched/Representable.lean
-  MathlibExt/CategoryTheory/Enriched/Restriction.lean
-  MathlibExt/CategoryTheory/Enriched/RestrictionInversePair.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarCoherence.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarCotensor.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarTensor.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarTensorBifunctor.lean
-  MathlibExt/CategoryTheory/Enriched/SphereOperatorTripleTensor.lean
-  MathlibExt/CategoryTheory/Enriched/WholePointHomMap.lean
-  MathlibExt/CategoryTheory/Functor/CoaugmentedLocalization.lean
-  MathlibExt/CategoryTheory/Functor/CoaugmentedReflection.lean
-  MathlibExt/CategoryTheory/Functor/ColimitGeneratorSourceTransport.lean
-  MathlibExt/CategoryTheory/Functor/ColimitHomFamilyFunctions.lean
-  MathlibExt/CategoryTheory/Functor/FullyFaithfulLifting.lean
-  MathlibExt/CategoryTheory/Functor/Isofibration.lean
-  MathlibExt/CategoryTheory/Functor/KanExtension/IndexAdjunctionProperties.lean
-  MathlibExt/CategoryTheory/Functor/KanExtension/RightIndexAdjunctionProperties.lean
-  MathlibExt/CategoryTheory/Functor/OriginalArrowBounds.lean
-  MathlibExt/CategoryTheory/Functor/PullbackObjObj/FactorComparison.lean
-  MathlibExt/CategoryTheory/Functor/PullbackObjObj/SourceArrowIso.lean
-  MathlibExt/CategoryTheory/Functor/PushoutObjObj/Transport.lean
-  MathlibExt/CategoryTheory/MorphismProperty/FunctorCategory.lean
-  MathlibExt/CategoryTheory/MorphismProperty/IndexEquivalence.lean
-  MathlibExt/CategoryTheory/MorphismProperty/PushoutProduct.lean
-  MathlibExtTest/CategoryTheory/Functor/FullyFaithfulLiftingTests.lean
-  MathlibExtTest/CategoryTheory/Functor/OriginalArrowBounds.lean
-  MathlibExtTest/CategoryTheory/Functor/SmallIndex.lean
+  library/MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated.lean
+  library/MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGeneratedFactorization.lean
+  library/MathlibExt/CategoryTheory/Enriched/AdjunctionComparisonHEq.lean
+  library/MathlibExt/CategoryTheory/Enriched/CentralGradedInputActions.lean
+  library/MathlibExt/CategoryTheory/Enriched/CentralGradedYoneda.lean
+  library/MathlibExt/CategoryTheory/Enriched/CoendCharacteristicEquationTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/CoendGeneratorEquationTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/EnrichedAdjunctionFull.lean
+  library/MathlibExt/CategoryTheory/Enriched/EnrichedAdjunctionHom.lean
+  library/MathlibExt/CategoryTheory/Enriched/EnrichedAdjunctionValue.lean
+  library/MathlibExt/CategoryTheory/Enriched/EnrichedHomTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/Evaluation.lean
+  library/MathlibExt/CategoryTheory/Enriched/FreeAdjunctionSource.lean
+  library/MathlibExt/CategoryTheory/Enriched/FreeEvaluation.lean
+  library/MathlibExt/CategoryTheory/Enriched/FreeLifting.lean
+  library/MathlibExt/CategoryTheory/Enriched/FreeMappingSource.lean
+  library/MathlibExt/CategoryTheory/Enriched/FreeUnitComparison.lean
+  library/MathlibExt/CategoryTheory/Enriched/FreeYoneda.lean
+  library/MathlibExt/CategoryTheory/Enriched/FunctorCompositionFieldTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/FunctorFullLawTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/FunctorMapCongruence.lean
+  library/MathlibExt/CategoryTheory/Enriched/FunctorOpposite.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradeNaturality.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradedComponentActions.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradedComposition.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradedCompositionActions.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradedInputComposition.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradedRestriction.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradedTensor.lean
+  library/MathlibExt/CategoryTheory/Enriched/GradedYoneda.lean
+  library/MathlibExt/CategoryTheory/Enriched/HomIsoEquivalence.lean
+  library/MathlibExt/CategoryTheory/Enriched/IndexedPointHomMap.lean
+  library/MathlibExt/CategoryTheory/Enriched/InducedOrdinary.lean
+  library/MathlibExt/CategoryTheory/Enriched/InducedPointTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/LocallySmall.lean
+  library/MathlibExt/CategoryTheory/Enriched/MappingEndOrientation.lean
+  library/MathlibExt/CategoryTheory/Enriched/NaturalTransformation.lean
+  library/MathlibExt/CategoryTheory/Enriched/OfObjectFunction.lean
+  library/MathlibExt/CategoryTheory/Enriched/Ordinary/Basic.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointFunctionTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseColimit.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseColimitAction.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseColimitReflection.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseFiniteInstances.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseLimit.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseLimitAction.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseShapeInstances.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseSizeInstances.lean
+  library/MathlibExt/CategoryTheory/Enriched/ProductRelationMapping.lean
+  library/MathlibExt/CategoryTheory/Enriched/Representable.lean
+  library/MathlibExt/CategoryTheory/Enriched/Restriction.lean
+  library/MathlibExt/CategoryTheory/Enriched/RestrictionInversePair.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarCoherence.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarCotensor.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarTensor.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarTensorBifunctor.lean
+  library/MathlibExt/CategoryTheory/Enriched/SphereOperatorTripleTensor.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholePointHomMap.lean
+  library/MathlibExt/CategoryTheory/Functor/CoaugmentedLocalization.lean
+  library/MathlibExt/CategoryTheory/Functor/CoaugmentedReflection.lean
+  library/MathlibExt/CategoryTheory/Functor/ColimitGeneratorSourceTransport.lean
+  library/MathlibExt/CategoryTheory/Functor/ColimitHomFamilyFunctions.lean
+  library/MathlibExt/CategoryTheory/Functor/FullyFaithfulLifting.lean
+  library/MathlibExt/CategoryTheory/Functor/Isofibration.lean
+  library/MathlibExt/CategoryTheory/Functor/KanExtension/IndexAdjunctionProperties.lean
+  library/MathlibExt/CategoryTheory/Functor/KanExtension/RightIndexAdjunctionProperties.lean
+  library/MathlibExt/CategoryTheory/Functor/OriginalArrowBounds.lean
+  library/MathlibExt/CategoryTheory/Functor/PullbackObjObj/FactorComparison.lean
+  library/MathlibExt/CategoryTheory/Functor/PullbackObjObj/SourceArrowIso.lean
+  library/MathlibExt/CategoryTheory/Functor/PushoutObjObj/Transport.lean
+  library/MathlibExt/CategoryTheory/MorphismProperty/FunctorCategory.lean
+  library/MathlibExt/CategoryTheory/MorphismProperty/IndexEquivalence.lean
+  library/MathlibExt/CategoryTheory/MorphismProperty/PushoutProduct.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/FullyFaithfulLiftingTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/OriginalArrowBounds.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/SmallIndex.lean
 
 Authors: Tsutomu Okano, Muse Spark (Meta)
 
 Files:
-  MathlibExt/CategoryTheory/Enriched/ScalarCorners.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarFreeTensor.lean
-  MathlibExt/CategoryTheory/Enriched/ScalarLeibniz.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarCorners.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarFreeTensor.lean
+  library/MathlibExt/CategoryTheory/Enriched/ScalarLeibniz.lean
 
 Authors: Tsutomu Okano, Muse Spark (Meta), Tsutomu Okano
 
 Files:
-  MathlibExt/AlgebraicTopology/ModelCategory/FramingCoefficientFactory.lean
-  MathlibExt/CategoryTheory/Enriched/HomTransport.lean
-  MathlibExt/CategoryTheory/Enriched/PointwiseLimitReflection.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationCurry.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationData.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationEquivalence.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationFreeComparison.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationFreeEvaluation.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationFreeObject.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationFunctor.lean
-  MathlibExt/CategoryTheory/Enriched/WholeRepresentationGenuine.lean
-  MathlibExt/CategoryTheory/Reedy/Basic.lean
-  MathlibExt/CategoryTheory/Reedy/Boundary.lean
-  MathlibExt/CategoryTheory/Reedy/BoundaryLifting.lean
-  MathlibExt/CategoryTheory/Reedy/Corner.lean
-  MathlibExt/CategoryTheory/Reedy/DegreeZero.lean
-  MathlibExt/CategoryTheory/Reedy/Extension.lean
-  MathlibExt/CategoryTheory/Reedy/Factorization.lean
-  MathlibExt/CategoryTheory/Reedy/FactorizationCorners.lean
-  MathlibExt/CategoryTheory/Reedy/FiniteBoundaries.lean
-  MathlibExt/CategoryTheory/Reedy/FunctorialFactorization.lean
-  MathlibExt/CategoryTheory/Reedy/Lifting.lean
-  MathlibExt/CategoryTheory/Reedy/Prefix.lean
+  library/MathlibExt/AlgebraicTopology/ModelCategory/FramingCoefficientFactory.lean
+  library/MathlibExt/CategoryTheory/Enriched/HomTransport.lean
+  library/MathlibExt/CategoryTheory/Enriched/PointwiseLimitReflection.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationCurry.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationData.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationEquivalence.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationFreeComparison.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationFreeEvaluation.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationFreeObject.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationFunctor.lean
+  library/MathlibExt/CategoryTheory/Enriched/WholeRepresentationGenuine.lean
+  library/MathlibExt/CategoryTheory/Reedy/Basic.lean
+  library/MathlibExt/CategoryTheory/Reedy/Boundary.lean
+  library/MathlibExt/CategoryTheory/Reedy/BoundaryLifting.lean
+  library/MathlibExt/CategoryTheory/Reedy/Corner.lean
+  library/MathlibExt/CategoryTheory/Reedy/DegreeZero.lean
+  library/MathlibExt/CategoryTheory/Reedy/Extension.lean
+  library/MathlibExt/CategoryTheory/Reedy/Factorization.lean
+  library/MathlibExt/CategoryTheory/Reedy/FactorizationCorners.lean
+  library/MathlibExt/CategoryTheory/Reedy/FiniteBoundaries.lean
+  library/MathlibExt/CategoryTheory/Reedy/FunctorialFactorization.lean
+  library/MathlibExt/CategoryTheory/Reedy/Lifting.lean
+  library/MathlibExt/CategoryTheory/Reedy/Prefix.lean
 
 Authors: Tsutomu Okano, Codex
 
 Tests of these modules
 
 Files:
-  MathlibExtTest/CategoryTheory/Enriched/FreeHomTransportClients.lean
-  MathlibExtTest/CategoryTheory/Enriched/FunctorCategoryTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/Ordinary/MapHomWhiskerTests.lean
-  MathlibExtTest/CategoryTheory/Functor/CoaugmentationHomTests.lean
-  MathlibExtTest/CategoryTheory/Functor/CoaugmentedTestRetract.lean
-  MathlibExtTest/CategoryTheory/Functor/KanExtension/CompositeUnitPublicApi.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FreeHomTransportClients.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FunctorCategoryTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/Ordinary/MapHomWhiskerTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/CoaugmentationHomTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/CoaugmentedTestRetract.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/KanExtension/CompositeUnitPublicApi.lean
 
 Authors: Tsutomu Okano
 
 Files:
-  MathlibExtTest/AlgebraicTopology/ModelCategory/CofibrantlyGeneratedTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/CentralGradedInputActionsTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/CentralGradedYonedaTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/EvaluationTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/FreeAdjunctionSourceTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/FreeEvaluationSimpTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/FreeEvaluationTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/FreeLiftingOwner.lean
-  MathlibExtTest/CategoryTheory/Enriched/FreeMappingSourcePointFunctionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/FunctorMapCongruenceTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/FunctorOppositeTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/GradeNaturalityTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/GradedCompositionActionsTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/GradedCompositionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/GradedInputCompositionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/GradedRestrictionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/GradedTensorTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/GradedYonedaTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/HomIsoEquivalenceTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/IndexedPointHomMapTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/InducedPointTransportTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/LocallySmallTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/NaturalTransformationTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseColimitActionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseColimitReflectionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseColimitTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseFiniteInstancesTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitActionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseShapeInstancesTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseSizeInstancesTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/RepresentableTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/RestrictionInversePairTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/RestrictionTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/ScalarCoherenceTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/ScalarCornersTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/ScalarCotensorTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/ScalarFreeTensorFullOwner.lean
-  MathlibExtTest/CategoryTheory/Enriched/ScalarTensorTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/SphereOperatorTripleTensorTests.lean
-  MathlibExtTest/CategoryTheory/Enriched/WholeInducedPointFunctionTests.lean
-  MathlibExtTest/CategoryTheory/Functor/CoaugmentedLocalization.lean
-  MathlibExtTest/CategoryTheory/Functor/CoaugmentedReflection.lean
-  MathlibExtTest/CategoryTheory/Functor/IsofibrationTest.lean
-  MathlibExtTest/CategoryTheory/Functor/KanExtension/IndexAdjunctionPropertiesTests.lean
-  MathlibExtTest/CategoryTheory/Functor/KanExtension/RightIndexAdjunctionPropertiesTests.lean
-  MathlibExtTest/CategoryTheory/MorphismProperty/PushoutProductTests.lean
+  library/tests/MathlibExtTest/AlgebraicTopology/ModelCategory/CofibrantlyGeneratedTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/CentralGradedInputActionsTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/CentralGradedYonedaTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/EvaluationTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FreeAdjunctionSourceTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FreeEvaluationSimpTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FreeEvaluationTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FreeLiftingOwner.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FreeMappingSourcePointFunctionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FunctorMapCongruenceTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/FunctorOppositeTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/GradeNaturalityTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/GradedCompositionActionsTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/GradedCompositionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/GradedInputCompositionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/GradedRestrictionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/GradedTensorTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/GradedYonedaTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/HomIsoEquivalenceTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/IndexedPointHomMapTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/InducedPointTransportTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/LocallySmallTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/NaturalTransformationTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseColimitActionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseColimitReflectionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseColimitTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseFiniteInstancesTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitActionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseShapeInstancesTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseSizeInstancesTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/RepresentableTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/RestrictionInversePairTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/RestrictionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/ScalarCoherenceTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/ScalarCornersTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/ScalarCotensorTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/ScalarFreeTensorFullOwner.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/ScalarTensorTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/SphereOperatorTripleTensorTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/WholeInducedPointFunctionTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/CoaugmentedLocalization.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/CoaugmentedReflection.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/IsofibrationTest.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/KanExtension/IndexAdjunctionPropertiesTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/Functor/KanExtension/RightIndexAdjunctionPropertiesTests.lean
+  library/tests/MathlibExtTest/CategoryTheory/MorphismProperty/PushoutProductTests.lean
 
 Authors: Tsutomu Okano, Muse Spark (Meta)
 
 Files:
-  MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitReflection.lean
-  MathlibExtTest/CategoryTheory/Enriched/WholeRepresentationClient.lean
-  MathlibExtTest/CategoryTheory/Enriched/WholeRepresentationFullClient.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitReflection.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/WholeRepresentationClient.lean
+  library/tests/MathlibExtTest/CategoryTheory/Enriched/WholeRepresentationFullClient.lean
 
 Authors: Tsutomu Okano, Codex
 
 Files:
-  MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Differential.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/AugmentedWhiskering.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ChainMap.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Differential.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/AugmentedWhiskering.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ChainMap.lean
 
 Author: @toskua, Muse Spark (Meta)
 
 Files:
-  MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleAlternating.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleUnit.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleAlternating.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleUnit.lean
 
 Authors: Muse Spark (Meta)
 
@@ -371,154 +371,154 @@ license notices remain in the source files.
 Author: @toskua
 
 Files:
-  MathlibExt/Algebra/Category/ModuleCat/BalancedTensor.lean
-  MathlibExt/Algebra/Category/ModuleCat/BalancedTensorLeft.lean
-  MathlibExt/Algebra/Category/ModuleCat/DirectLimit.lean
-  MathlibExt/Algebra/Category/ModuleCat/HomologyZero.lean
-  MathlibExt/Algebra/Category/ModuleCat/TensorBifunctor.lean
-  MathlibExt/Algebra/Category/ModuleCat/UliftCoherence.lean
-  MathlibExt/Algebra/Homology/ChainComplex/HomCochainComplex.lean
-  MathlibExt/Algebra/Homology/ChainComplex/HomCycles.lean
-  MathlibExt/Algebra/Homology/ChainComplex/HomCyclesConnecting.lean
-  MathlibExt/Algebra/Homology/ChainComplex/HomZeroSource.lean
-  MathlibExt/Algebra/Homology/ChainComplex/HomologyZero.lean
-  MathlibExt/Algebra/Homology/ChainComplex/MixedBicomplex.lean
-  MathlibExt/Algebra/Homology/ChainComplex/ModuleHomCochainComplex.lean
-  MathlibExt/Algebra/Homology/ChainComplexKernelTail.lean
-  MathlibExt/Algebra/Homology/CochainComplex/AlternatingDifferential.lean
-  MathlibExt/Algebra/Homology/ConnesSBI.lean
-  MathlibExt/Algebra/Homology/Embedding/Composition.lean
-  MathlibExt/Algebra/Homology/Embedding/DownNatToIntShift.lean
-  MathlibExt/Algebra/Homology/Embedding/DownNatToIntShiftInvNaturality.lean
-  MathlibExt/Algebra/Homology/Embedding/StupidTruncInclusion.lean
-  MathlibExt/Algebra/Homology/Embedding/StupidTruncInvNaturality.lean
-  MathlibExt/Algebra/Homology/Embedding/StupidTruncNested.lean
-  MathlibExt/Algebra/Homology/Embedding/SupportedRestrictionExtension.lean
-  MathlibExt/Algebra/Homology/FirstQuadrantTotalQuasiIso.lean
-  MathlibExt/Algebra/Homology/Hochschild/HomologyZero.lean
-  MathlibExt/Algebra/Homology/Hochschild/Maps.lean
-  MathlibExt/Algebra/Homology/HomComplex/LinearMap.lean
-  MathlibExt/Algebra/Homology/HomComplex/Map.lean
-  MathlibExt/Algebra/Homology/HomologicalBicomplex/TotalDiagram.lean
-  MathlibExt/Algebra/Homology/HomologicalComplex/CyclesComplex.lean
-  MathlibExt/Algebra/Homology/HomologicalComplex/CyclesImage.lean
-  MathlibExt/Algebra/Homology/HomologyMapSquare.lean
-  MathlibExt/Algebra/Homology/Homotopy/HomologyDegree.lean
-  MathlibExt/Algebra/Homology/HomotopyCategory/MappingConeZeroSource.lean
-  MathlibExt/Algebra/Homology/HomotopyCofiberSplitting.lean
-  MathlibExt/Algebra/Homology/InitialSegmentShape.lean
-  MathlibExt/Algebra/Homology/Linear.lean
-  MathlibExt/Algebra/Homology/MixedComplex/Comparison.lean
-  MathlibExt/Algebra/Homology/MixedComplex/ConnesConstruction.lean
-  MathlibExt/Algebra/Homology/MixedComplex/ConnesFunctoriality.lean
-  MathlibExt/Algebra/Homology/MixedComplex/ConnesTail.lean
-  MathlibExt/Algebra/Homology/MixedComplex/ContractingBridge.lean
-  MathlibExt/Algebra/Homology/MixedComplex/OfBoundaryHomotopy.lean
-  MathlibExt/Algebra/Homology/MixedComplex/TailGenerators.lean
-  MathlibExt/Algebra/Homology/PartialTotalBasic.lean
-  MathlibExt/Algebra/Homology/PartialTotalCokernel.lean
-  MathlibExt/Algebra/Homology/PartialTotalCoordinates.lean
-  MathlibExt/Algebra/Homology/PartialTotalEIntFiltration.lean
-  MathlibExt/Algebra/Homology/PartialTotalEvenTail.lean
-  MathlibExt/Algebra/Homology/PartialTotalFunctor.lean
-  MathlibExt/Algebra/Homology/PartialTotalHomologyCoordinates.lean
-  MathlibExt/Algebra/Homology/PartialTotalHomologyFiltration.lean
-  MathlibExt/Algebra/Homology/PartialTotalHomologyGraded.lean
-  MathlibExt/Algebra/Homology/PartialTotalNested.lean
-  MathlibExt/Algebra/Homology/PartialTotalRow.lean
-  MathlibExt/Algebra/Homology/PartialTotalSignedRowHomology.lean
-  MathlibExt/Algebra/Homology/PartialTotalSpectralObject.lean
-  MathlibExt/Algebra/Homology/PartialTotalStep.lean
-  MathlibExt/Algebra/Homology/PartialTotalStepHomology.lean
-  MathlibExt/Algebra/Homology/PartialTotalSuccessor.lean
-  MathlibExt/Algebra/Homology/PartialTotalZero.lean
-  MathlibExt/Algebra/Homology/SBISequence.lean
-  MathlibExt/Algebra/Homology/ShortComplex/CyclesImage.lean
-  MathlibExt/Algebra/Homology/ShortComplex/HomologyLimits.lean
-  MathlibExt/Algebra/Homology/ShortComplex/MorphismExt.lean
-  MathlibExt/Algebra/Homology/ShortComplex/PreservesHomology.lean
-  MathlibExt/Algebra/Homology/ShortComplex/PullbackShear.lean
-  MathlibExt/Algebra/Homology/SpectralSequence/IncreasingHomologicalCore.lean
-  MathlibExt/Algebra/Homology/TotalComplexFunctorTransport.lean
-  MathlibExt/Algebra/Homology/TotalComplexMap.lean
-  MathlibExt/Algebra/Ring/NegOnePow.lean
-  MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Basic.lean
-  MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Category.lean
-  MathlibExt/CategoryTheory/Abelian/DeltaFunctor/DimensionShift.lean
-  MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Effaceable.lean
-  MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Transport.lean
-  MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Universal.lean
-  MathlibExt/CategoryTheory/Abelian/Ext/FullyFaithfulDegreeOne.lean
-  MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveLinearComparison.lean
-  MathlibExt/CategoryTheory/Abelian/Ext/ProjectivePresentation.lean
-  MathlibExt/CategoryTheory/Abelian/Ext/ShortExactClasses.lean
-  MathlibExt/CategoryTheory/Abelian/Ext/ShortExactClassification.lean
-  MathlibExt/CategoryTheory/Abelian/Ext/ShortExactRepresentatives.lean
-  MathlibExt/CategoryTheory/Abelian/Ext/SizeEquiv.lean
-  MathlibExt/CategoryTheory/Abelian/Finite.lean
-  MathlibExt/CategoryTheory/Abelian/KernelImage.lean
-  MathlibExt/CategoryTheory/Abelian/LeftDerived/Isomorphism.lean
-  MathlibExt/CategoryTheory/Abelian/LeftDerived/ZeroClass.lean
-  MathlibExt/CategoryTheory/Abelian/LeftDerivedBifunctor.lean
-  MathlibExt/CategoryTheory/Abelian/RightDerived/Linear.lean
-  MathlibExt/CategoryTheory/Abelian/RightDerived/OpDuality.lean
-  MathlibExt/CategoryTheory/ComposableArrows/Edge.lean
-  MathlibExt/CategoryTheory/Dialgebra/Basic.lean
-  MathlibExt/CategoryTheory/Dialgebra/Iso.lean
-  MathlibExt/CategoryTheory/Functor/Effaceable.lean
-  MathlibExt/CategoryTheory/Functor/NonnegativeEIntExtension.lean
-  MathlibExt/CategoryTheory/Functor/NonnegativeIntExtension.lean
-  MathlibExt/CategoryTheory/Functor/Opposite.lean
-  MathlibExt/CategoryTheory/GradedObject/Evaluation.lean
-  MathlibExt/CategoryTheory/GradedObject/FiniteFibers.lean
-  MathlibExt/CategoryTheory/GradedObject/Preadditive.lean
-  MathlibExt/CategoryTheory/Limits/Shapes/PullbackShear.lean
-  MathlibExt/CategoryTheory/NatTrans/PointwiseArrow.lean
-  MathlibExt/CategoryTheory/Pi/Preadditive.lean
-  MathlibExt/CategoryTheory/Preadditive/Projective/Cover.lean
-  MathlibExt/LinearAlgebra/ExteriorPower/Contraction.lean
-  MathlibExt/LinearAlgebra/ExteriorPower/ContractionBaseChange.lean
-  MathlibExt/LinearAlgebra/ExteriorPower/ContractionWedge.lean
-  MathlibExt/LinearAlgebra/TensorPower/Cons.lean
-  MathlibExt/LinearAlgebra/TensorProduct/Balanced.lean
-  MathlibExt/LinearAlgebra/TensorProduct/Balanced/Actions.lean
+  library/MathlibExt/Algebra/Category/ModuleCat/BalancedTensor.lean
+  library/MathlibExt/Algebra/Category/ModuleCat/BalancedTensorLeft.lean
+  library/MathlibExt/Algebra/Category/ModuleCat/DirectLimit.lean
+  library/MathlibExt/Algebra/Category/ModuleCat/HomologyZero.lean
+  library/MathlibExt/Algebra/Category/ModuleCat/TensorBifunctor.lean
+  library/MathlibExt/Algebra/Category/ModuleCat/UliftCoherence.lean
+  library/MathlibExt/Algebra/Homology/ChainComplex/HomCochainComplex.lean
+  library/MathlibExt/Algebra/Homology/ChainComplex/HomCycles.lean
+  library/MathlibExt/Algebra/Homology/ChainComplex/HomCyclesConnecting.lean
+  library/MathlibExt/Algebra/Homology/ChainComplex/HomZeroSource.lean
+  library/MathlibExt/Algebra/Homology/ChainComplex/HomologyZero.lean
+  library/MathlibExt/Algebra/Homology/ChainComplex/MixedBicomplex.lean
+  library/MathlibExt/Algebra/Homology/ChainComplex/ModuleHomCochainComplex.lean
+  library/MathlibExt/Algebra/Homology/ChainComplexKernelTail.lean
+  library/MathlibExt/Algebra/Homology/CochainComplex/AlternatingDifferential.lean
+  library/MathlibExt/Algebra/Homology/ConnesSBI.lean
+  library/MathlibExt/Algebra/Homology/Embedding/Composition.lean
+  library/MathlibExt/Algebra/Homology/Embedding/DownNatToIntShift.lean
+  library/MathlibExt/Algebra/Homology/Embedding/DownNatToIntShiftInvNaturality.lean
+  library/MathlibExt/Algebra/Homology/Embedding/StupidTruncInclusion.lean
+  library/MathlibExt/Algebra/Homology/Embedding/StupidTruncInvNaturality.lean
+  library/MathlibExt/Algebra/Homology/Embedding/StupidTruncNested.lean
+  library/MathlibExt/Algebra/Homology/Embedding/SupportedRestrictionExtension.lean
+  library/MathlibExt/Algebra/Homology/FirstQuadrantTotalQuasiIso.lean
+  library/MathlibExt/Algebra/Homology/Hochschild/HomologyZero.lean
+  library/MathlibExt/Algebra/Homology/Hochschild/Maps.lean
+  library/MathlibExt/Algebra/Homology/HomComplex/LinearMap.lean
+  library/MathlibExt/Algebra/Homology/HomComplex/Map.lean
+  library/MathlibExt/Algebra/Homology/HomologicalBicomplex/TotalDiagram.lean
+  library/MathlibExt/Algebra/Homology/HomologicalComplex/CyclesComplex.lean
+  library/MathlibExt/Algebra/Homology/HomologicalComplex/CyclesImage.lean
+  library/MathlibExt/Algebra/Homology/HomologyMapSquare.lean
+  library/MathlibExt/Algebra/Homology/Homotopy/HomologyDegree.lean
+  library/MathlibExt/Algebra/Homology/HomotopyCategory/MappingConeZeroSource.lean
+  library/MathlibExt/Algebra/Homology/HomotopyCofiberSplitting.lean
+  library/MathlibExt/Algebra/Homology/InitialSegmentShape.lean
+  library/MathlibExt/Algebra/Homology/Linear.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/Comparison.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/ConnesConstruction.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/ConnesFunctoriality.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/ConnesTail.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/ContractingBridge.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/OfBoundaryHomotopy.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/TailGenerators.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalBasic.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalCokernel.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalCoordinates.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalEIntFiltration.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalEvenTail.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalFunctor.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalHomologyCoordinates.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalHomologyFiltration.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalHomologyGraded.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalNested.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalRow.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalSignedRowHomology.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalSpectralObject.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalStep.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalStepHomology.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalSuccessor.lean
+  library/MathlibExt/Algebra/Homology/PartialTotalZero.lean
+  library/MathlibExt/Algebra/Homology/SBISequence.lean
+  library/MathlibExt/Algebra/Homology/ShortComplex/CyclesImage.lean
+  library/MathlibExt/Algebra/Homology/ShortComplex/HomologyLimits.lean
+  library/MathlibExt/Algebra/Homology/ShortComplex/MorphismExt.lean
+  library/MathlibExt/Algebra/Homology/ShortComplex/PreservesHomology.lean
+  library/MathlibExt/Algebra/Homology/ShortComplex/PullbackShear.lean
+  library/MathlibExt/Algebra/Homology/SpectralSequence/IncreasingHomologicalCore.lean
+  library/MathlibExt/Algebra/Homology/TotalComplexFunctorTransport.lean
+  library/MathlibExt/Algebra/Homology/TotalComplexMap.lean
+  library/MathlibExt/Algebra/Ring/NegOnePow.lean
+  library/MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Basic.lean
+  library/MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Category.lean
+  library/MathlibExt/CategoryTheory/Abelian/DeltaFunctor/DimensionShift.lean
+  library/MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Effaceable.lean
+  library/MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Transport.lean
+  library/MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Universal.lean
+  library/MathlibExt/CategoryTheory/Abelian/Ext/FullyFaithfulDegreeOne.lean
+  library/MathlibExt/CategoryTheory/Abelian/Ext/ProjectiveLinearComparison.lean
+  library/MathlibExt/CategoryTheory/Abelian/Ext/ProjectivePresentation.lean
+  library/MathlibExt/CategoryTheory/Abelian/Ext/ShortExactClasses.lean
+  library/MathlibExt/CategoryTheory/Abelian/Ext/ShortExactClassification.lean
+  library/MathlibExt/CategoryTheory/Abelian/Ext/ShortExactRepresentatives.lean
+  library/MathlibExt/CategoryTheory/Abelian/Ext/SizeEquiv.lean
+  library/MathlibExt/CategoryTheory/Abelian/Finite.lean
+  library/MathlibExt/CategoryTheory/Abelian/KernelImage.lean
+  library/MathlibExt/CategoryTheory/Abelian/LeftDerived/Isomorphism.lean
+  library/MathlibExt/CategoryTheory/Abelian/LeftDerived/ZeroClass.lean
+  library/MathlibExt/CategoryTheory/Abelian/LeftDerivedBifunctor.lean
+  library/MathlibExt/CategoryTheory/Abelian/RightDerived/Linear.lean
+  library/MathlibExt/CategoryTheory/Abelian/RightDerived/OpDuality.lean
+  library/MathlibExt/CategoryTheory/ComposableArrows/Edge.lean
+  library/MathlibExt/CategoryTheory/Dialgebra/Basic.lean
+  library/MathlibExt/CategoryTheory/Dialgebra/Iso.lean
+  library/MathlibExt/CategoryTheory/Functor/Effaceable.lean
+  library/MathlibExt/CategoryTheory/Functor/NonnegativeEIntExtension.lean
+  library/MathlibExt/CategoryTheory/Functor/NonnegativeIntExtension.lean
+  library/MathlibExt/CategoryTheory/Functor/Opposite.lean
+  library/MathlibExt/CategoryTheory/GradedObject/Evaluation.lean
+  library/MathlibExt/CategoryTheory/GradedObject/FiniteFibers.lean
+  library/MathlibExt/CategoryTheory/GradedObject/Preadditive.lean
+  library/MathlibExt/CategoryTheory/Limits/Shapes/PullbackShear.lean
+  library/MathlibExt/CategoryTheory/NatTrans/PointwiseArrow.lean
+  library/MathlibExt/CategoryTheory/Pi/Preadditive.lean
+  library/MathlibExt/CategoryTheory/Preadditive/Projective/Cover.lean
+  library/MathlibExt/LinearAlgebra/ExteriorPower/Contraction.lean
+  library/MathlibExt/LinearAlgebra/ExteriorPower/ContractionBaseChange.lean
+  library/MathlibExt/LinearAlgebra/ExteriorPower/ContractionWedge.lean
+  library/MathlibExt/LinearAlgebra/TensorPower/Cons.lean
+  library/MathlibExt/LinearAlgebra/TensorProduct/Balanced.lean
+  library/MathlibExt/LinearAlgebra/TensorProduct/Balanced/Actions.lean
 
 Author: @toskua, Muse Spark (Meta)
 
 Files:
-  MathlibExt/Algebra/Category/Grp/AddCommGrpProduct.lean
-  MathlibExt/Algebra/Category/ModuleCat/TensorMonad.lean
-  MathlibExt/Algebra/Homology/Embedding/DownNatToIntExact.lean
-  MathlibExt/Algebra/Homology/Embedding/ExtendExact.lean
-  MathlibExt/Algebra/Homology/Hochschild/Basic.lean
-  MathlibExt/Algebra/Homology/HomologyDegreeTransport.lean
-  MathlibExt/Algebra/Homology/MixedComplex/Basic.lean
-  MathlibExt/Algebra/Homology/MixedComplex/Connes.lean
-  MathlibExt/Algebra/Homology/TotalComplexDownNat.lean
-  MathlibExt/AlgebraicTopology/SimplexCategory/GeneratorsRelations/DeltaChain.lean
-  MathlibExt/AlgebraicTopology/SimplexCategory/GeneratorsRelations/Equivalence.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/AugmentedRightExtraDegeneracy.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/DataAugmented.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/DataAugmentedRev.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/DataExtraDegeneracy.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/DataExtraToSimplicial.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/DataIso.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/DataRev.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/DataRightExtraDegeneracy.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/FromData.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/ToAugmented.lean
-  MathlibExt/AlgebraicTopology/SimplicialObject/ToSimplicial.lean
-  MathlibExt/CategoryTheory/Abelian/RightDerived/Additive.lean
-  MathlibExt/CategoryTheory/Monad/BalancedTensor.lean
-  MathlibExt/CategoryTheory/Monad/Bar.lean
-  MathlibExt/CategoryTheory/Monad/BarAlgebra.lean
-  MathlibExt/CategoryTheory/Monad/BarAugmentation.lean
-  MathlibExt/CategoryTheory/Monad/BarFunctorial.lean
-  MathlibExt/CategoryTheory/Monad/BarRegularContraction.lean
-  MathlibExt/CategoryTheory/Monad/BarResolution.lean
-  MathlibExt/CategoryTheory/Monad/BarSimplicial.lean
-  MathlibExt/CategoryTheory/Monad/Module.lean
-  MathlibExt/CategoryTheory/Monad/MonoidalBar.lean
+  library/MathlibExt/Algebra/Category/Grp/AddCommGrpProduct.lean
+  library/MathlibExt/Algebra/Category/ModuleCat/TensorMonad.lean
+  library/MathlibExt/Algebra/Homology/Embedding/DownNatToIntExact.lean
+  library/MathlibExt/Algebra/Homology/Embedding/ExtendExact.lean
+  library/MathlibExt/Algebra/Homology/Hochschild/Basic.lean
+  library/MathlibExt/Algebra/Homology/HomologyDegreeTransport.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/Basic.lean
+  library/MathlibExt/Algebra/Homology/MixedComplex/Connes.lean
+  library/MathlibExt/Algebra/Homology/TotalComplexDownNat.lean
+  library/MathlibExt/AlgebraicTopology/SimplexCategory/GeneratorsRelations/DeltaChain.lean
+  library/MathlibExt/AlgebraicTopology/SimplexCategory/GeneratorsRelations/Equivalence.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/AugmentedRightExtraDegeneracy.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/DataAugmented.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/DataAugmentedRev.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/DataExtraDegeneracy.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/DataExtraToSimplicial.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/DataIso.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/DataRev.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/DataRightExtraDegeneracy.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/FromData.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/ToAugmented.lean
+  library/MathlibExt/AlgebraicTopology/SimplicialObject/ToSimplicial.lean
+  library/MathlibExt/CategoryTheory/Abelian/RightDerived/Additive.lean
+  library/MathlibExt/CategoryTheory/Monad/BalancedTensor.lean
+  library/MathlibExt/CategoryTheory/Monad/Bar.lean
+  library/MathlibExt/CategoryTheory/Monad/BarAlgebra.lean
+  library/MathlibExt/CategoryTheory/Monad/BarAugmentation.lean
+  library/MathlibExt/CategoryTheory/Monad/BarFunctorial.lean
+  library/MathlibExt/CategoryTheory/Monad/BarRegularContraction.lean
+  library/MathlibExt/CategoryTheory/Monad/BarResolution.lean
+  library/MathlibExt/CategoryTheory/Monad/BarSimplicial.lean
+  library/MathlibExt/CategoryTheory/Monad/Module.lean
+  library/MathlibExt/CategoryTheory/Monad/MonoidalBar.lean
 
 
 Stable matrix module source attributions
@@ -529,10 +529,10 @@ below. This attribution does not change applicable license terms.
 
 Files:
 
-  MathlibExt/LinearAlgebra/Matrix/StableModule.lean
-  MathlibExt/LinearAlgebra/Matrix/StableModule/Truncate.lean
-  MathlibExtTest/LinearAlgebra/Matrix/StableModule.lean
-  MathlibExtTest/LinearAlgebra/Matrix/StableModule/Truncate.lean
+  library/MathlibExt/LinearAlgebra/Matrix/StableModule.lean
+  library/MathlibExt/LinearAlgebra/Matrix/StableModule/Truncate.lean
+  library/tests/MathlibExtTest/LinearAlgebra/Matrix/StableModule.lean
+  library/tests/MathlibExtTest/LinearAlgebra/Matrix/StableModule/Truncate.lean
 
 /-
 Author: @toskua
@@ -547,8 +547,8 @@ below. This attribution does not change applicable license terms.
 
 Files:
 
-  MathlibExt/LinearAlgebra/Matrix/Stable.lean
-  MathlibExtTest/LinearAlgebra/Matrix/Stable.lean
+  library/MathlibExt/LinearAlgebra/Matrix/Stable.lean
+  library/tests/MathlibExtTest/LinearAlgebra/Matrix/Stable.lean
 
 /-
 Author: @toskua
@@ -562,7 +562,7 @@ The original source authorship notice is retained for this contributed module.
 This attribution does not change applicable license terms.
 
 Files:
-  MathlibExt/Algebra/Lie/OfNonUnitalAssociative.lean
+  library/MathlibExt/Algebra/Lie/OfNonUnitalAssociative.lean
 
 /-
 Author: @toskua

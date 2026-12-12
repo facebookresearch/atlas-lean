@@ -18,18 +18,24 @@ class HealthEnumerationTests(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
-        for folder in (*LIBRARIES, "scripts/checks", "bin", "home", "tmp"):
+        folders = [f"library/tests/{library}" if library.endswith("Test") else f"library/{library}" for library in LIBRARIES]
+        for folder in (*folders, "scripts/checks", "bin", "home", "tmp"):
             (self.root / folder).mkdir(parents=True)
         for path in ("scripts/checks/check_health.sh", "scripts/checks/check_wanted_modules.py",
                      "scripts/check_lake_surface.py", "lakefile.toml", "lake-manifest.json"):
             shutil.copyfile(ROOT / path, self.root / path)
         (self.root / "bin/python3").symlink_to(sys.executable)
         find = self.root / "bin/find"
+        # The symlink enumeration, nine library folders then `-type l -print`, is the one this fakes; any other
+        # listing, as the layout check's, is the real one.
         find.write_text(
             '#!/bin/bash\n'
-            '[[ "$#" = 12 && "$1" = CSLibExt && "${10}" = -type && "${11}" = l && "${12}" = -print ]] || exit 97\n'
-            'if [[ "$FIND_OUTPUT" != "" ]]; then printf "%s\\n" "$FIND_OUTPUT"; fi\n'
-            'exit "$FIND_STATUS"\n', encoding="utf-8",
+            'if [[ "$#" = 12 && "$1" = library/CSLibExt && "${10}" = -type && "${11}" = l && "${12}" = -print ]]; then\n'
+            '  if [[ "$FIND_OUTPUT" != "" ]]; then printf "%s\\n" "$FIND_OUTPUT"; fi\n'
+            '  exit "$FIND_STATUS"\n'
+            'fi\n'
+            '[[ "$1" != library/CSLibExt ]] || exit 97\n'
+            f'exec {shutil.which("find", path="/usr/bin:/bin")} "$@"\n', encoding="utf-8",
         )
         find.chmod(0o700)
 
@@ -43,7 +49,7 @@ class HealthEnumerationTests(unittest.TestCase):
         )
 
     def test_incomplete_enumeration_fails_without_success(self):
-        for output in ("", "CSLibExt/Partial.lean"):
+        for output in ("", "library/CSLibExt/Partial.lean"):
             with self.subTest(output=output):
                 result = self.check(1, output)
                 self.assertEqual(result.returncode, 1, result)
@@ -55,8 +61,8 @@ class HealthEnumerationTests(unittest.TestCase):
         clean = self.check(0)
         self.assertEqual(clean.returncode, 0, clean)
         self.assertIn("ok [symlinks]", clean.stdout)
-        hit = self.check(0, "CSLibExt/Link.lean")
+        hit = self.check(0, "library/CSLibExt/Link.lean")
         self.assertEqual(hit.returncode, 1, hit)
         self.assertIn("audited libraries must not contain symlinked paths", hit.stderr)
-        self.assertIn("  CSLibExt/Link.lean\n", hit.stderr)
+        self.assertIn("  library/CSLibExt/Link.lean\n", hit.stderr)
         self.assertNotIn("ok [symlinks]", hit.stdout)

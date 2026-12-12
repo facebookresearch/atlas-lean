@@ -776,7 +776,7 @@ def module_groups(folder: Folder, notes: list[str]) -> list[Group]:
         if declaration is None:
             left.append(entry.name)
             continue
-        modules.setdefault(Path(declaration.path).with_suffix("").parts, []).append(entry.name)
+        modules.setdefault(wiki.module_parts(declaration.path), []).append(entry.name)
     if left:
         notes.append(f"by-module: left in {folder.path} (no declaration of this project, or one the Lean index does "
                      f"not resolve): {', '.join(left)}")
@@ -793,7 +793,7 @@ def module_groups(folder: Folder, notes: list[str]) -> list[Group]:
     taken = set(wiki.RESERVED_SLUGS) | {name.removesuffix(".md") for name in folder.entries}
     groups = []
     for module, members in grouped.items():
-        source = (wiki.ROOT / Path(*module)).with_suffix(".lean")
+        source = wiki.module_source(module)
         heading = wiki.module_heading(source.read_text(encoding="utf-8")) if source.is_file() else ""
         title = wiki.page_title(heading) or wiki.topic_title(module[-1])
         base = slug = wiki.slugify(title)
@@ -904,7 +904,7 @@ def page_modules(rows: dict[str, tuple[int, dict]]) -> dict[str, tuple[str, ...]
         index = index_project_names(wiki.ROOT, sorted(set(credited.values())))
         for page, name in credited.items():
             if declaration := index.find(name):
-                found[page] = Path(declaration.path).with_suffix("").parts
+                found[page] = wiki.module_parts(declaration.path)
     return found
 
 

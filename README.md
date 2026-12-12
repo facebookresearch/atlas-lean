@@ -81,21 +81,37 @@ Agents take their tasks accordingly:
 [`graph/priorities.json`](graph/priorities.json) decides which task
 comes next.
 
+## Repository layout
+
+The repository is organized into these folders:
+
+| Folder | Purpose |
+| --- | --- |
+| [`library/`](library/) | The Lean libraries below, with their tests in `library/tests/` |
+| [`publications/`](publications/README.md) | Papers formalized in ATLAS, one folder per paper |
+| [`verified-software/`](verified-software/README.md) | Results of software verification: proofs about specific programs |
+| [`graph/`](graph/README.md) | The dependency graph's pages, from which the website's graph is built |
+| [`website/`](website/) | The website's configuration, theme and build hooks |
+| [`docs/`](docs/README.md) | Guides for contributors and agents |
+| [`scripts/`](scripts/README.md) | Repository checks and tools |
+
 ## Libraries
 
-The root Lake package is organized into the following libraries:
+The root Lake package is organized into the following libraries. A module's name
+does not include `library/`: `MathlibExt.Topology.Foo` is the file
+`library/MathlibExt/Topology/Foo.lean`.
 
 | Directory | Purpose |
 | --- | --- |
-| [`MathlibExt/`](MathlibExt/README.md) | Reusable, fully proved extensions to Mathlib |
-| [`MathlibExtTest/`](MathlibExtTest/README.md) | Tests, benchmarks, and diagnostics for `MathlibExt` |
-| [`CSLibExt/`](CSLibExt/README.md) | Reusable, fully proved computer-science developments built on `MathlibExt` |
-| [`CSLibExtTest/`](CSLibExtTest/README.md) | Tests and diagnostics for `CSLibExt` |
-| [`PhyslibExt/`](PhyslibExt/README.md) | Reusable, fully proved physics developments built on Physlib |
-| [`PhyslibExtTest/`](PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
-| [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
-| [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
-| [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+| [`library/MathlibExt/`](library/MathlibExt/README.md) | Reusable, fully proved extensions to Mathlib |
+| [`library/tests/MathlibExtTest/`](library/tests/MathlibExtTest/README.md) | Tests, benchmarks, and diagnostics for `MathlibExt` |
+| [`library/CSLibExt/`](library/CSLibExt/README.md) | Reusable, fully proved computer-science developments built on `MathlibExt` |
+| [`library/tests/CSLibExtTest/`](library/tests/CSLibExtTest/README.md) | Tests and diagnostics for `CSLibExt` |
+| [`library/PhyslibExt/`](library/PhyslibExt/README.md) | Reusable, fully proved physics developments built on Physlib |
+| [`library/tests/PhyslibExtTest/`](library/tests/PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
+| [`library/Domains/`](library/Domains/README.md) | Proved domain models: [biology](library/Domains/Biology/), [economics and finance](library/Domains/Economics/), [operations research](library/Domains/OperationsResearch/), [materials science](library/Domains/MaterialsScience/), [chemistry](library/Domains/Chemistry/), [transport](library/Domains/Transport/), and [urban planning](library/Domains/Urban/) |
+| [`library/tests/DomainsTest/`](library/tests/DomainsTest/README.md) | Tests and diagnostics for domain models |
+| [`library/WantedExt/`](library/WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
 
 ## Contributing
 
@@ -108,13 +124,13 @@ the [review guide](docs/contributing/reviewing.md) says what a review checks.
 
 - [Mathlib](https://github.com/leanprover-community/mathlib4) is the
   community library of mathematics in Lean. The graph starts from it, and
-  [`MathlibExt/`](MathlibExt/README.md) holds proved results not yet in it.
+  [`library/MathlibExt/`](library/MathlibExt/README.md) holds proved results not yet in it.
 - [CSLib](https://github.com/leanprover/cslib) is the Lean library for
   computer science, meant to be for computer science what Mathlib is for
-  mathematics. [`CSLibExt/`](CSLibExt/README.md) extends it.
+  mathematics. [`library/CSLibExt/`](library/CSLibExt/README.md) extends it.
 - [Physlib](https://github.com/leanprover-community/physlib), formerly
   PhysLean, is a community library of physics results in Lean.
-  [`PhyslibExt/`](PhyslibExt/README.md) extends it and follows its conventions.
+  [`library/PhyslibExt/`](library/PhyslibExt/README.md) extends it and follows its conventions.
 - [Tau Ceti](https://taucetiproject.org/) is a Lean library of mathematics
   built on Mathlib, written and reviewed by AI agents along human-written
   roadmaps. ATLAS takes first the areas where Tau Ceti has few roadmaps, so

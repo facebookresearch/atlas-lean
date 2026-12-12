@@ -2381,9 +2381,9 @@ class Declarations(Vault):
         # Two declarations of a module share their last name component; only `A.same` is deprecated, in either order.
         old = '/-- Old entry. -/\n@[deprecated (since := "2026-01-01")]\ndef same : Nat := 1\n'
         new = "/-- Current entry. -/\ndef same : Nat := 2\n"
-        source = self.tmp / "MathlibExt" / "Algebra" / "Example.lean"
+        source = self.tmp / "library" / "MathlibExt" / "Algebra" / "Example.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
-        path = Path("MathlibExt/Algebra/Example.lean")
+        path = Path("library/MathlibExt/Algebra/Example.lean")
         for blocks in ((("A", old), ("B", new)), (("B", new), ("A", old))):
             with self.subTest(first=blocks[0][0]):
                 text, lines = "", {}
@@ -3630,7 +3630,7 @@ class UnindexedDeclarations(Vault):
     for one is kept, and read through the index only when the index makes it unambiguous."""
 
     def library(self, text: str):
-        source = self.tmp / "MathlibExt" / "Algebra" / "Wanted.lean"
+        source = self.tmp / "library" / "MathlibExt" / "Algebra" / "Wanted.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text(text)
         taxonomy = {"subjects": {"Algebra": {}}, "placements": {}}
@@ -3649,7 +3649,7 @@ class UnindexedDeclarations(Vault):
         for text, lines in cases:
             with self.subTest(lines=lines):
                 targets, summary = self.library(text)
-                expected = [f"MathlibExt/Algebra/Wanted.lean:{line} same" for line in lines]
+                expected = [f"library/MathlibExt/Algebra/Wanted.lean:{line} same" for line in lines]
                 self.assertEqual((targets, summary["unindexed"]), ([], expected))
                 report = sync.apply_declarations(targets, SimpleNamespace(declarations={}), unindexed=summary["unindexed"])
                 self.assertEqual((report["added"], report["unindexed"]), ([], sorted(expected)))
@@ -3675,7 +3675,7 @@ class UnindexedDeclarations(Vault):
         row = self.about("Algebra/wish.md", extensions={"org.atlas-wiki": {"module": "MathlibExt.Algebra.Wanted", "name": "wish"}})
         self.annotate([self.about("Algebra/README.md"), row])
         index = SimpleNamespace(declarations={"Deep.Space.wish": SimpleNamespace(
-            path=Path("MathlibExt/Algebra/Wanted.lean"), line=3, keyword="theorem_wanted", name="Deep.Space.wish")})
+            path=Path("library/MathlibExt/Algebra/Wanted.lean"), line=3, keyword="theorem_wanted", name="Deep.Space.wish")})
         targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
         for target in targets:
             target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
@@ -3689,7 +3689,7 @@ class UnindexedDeclarations(Vault):
         # the module folder's title), and a generic X ("conjecture") gives way to its namespace, less `Wanted`. A bold
         # title still wins, mirrored as written, unless it only spells out the name ("**Conjecture holds.**"), which
         # the page then leaves out while the description keeps it; file names are unchanged.
-        source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
+        source = self.tmp / "library" / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("namespace KotheConjectureWanted\n/-- There is a counterexample. -/\n"
                           "theorem_wanted conjecture_refuted : True\n"
@@ -3703,7 +3703,7 @@ class UnindexedDeclarations(Vault):
                           "/-- **Plain fact.** It is plain. -/\ntheorem plain_fact : True := trivial\n"
                           "end KotheConjectureWanted\nnamespace Sofic\n"
                           "/-- Some group is not sofic. -/\ndef nonsoficGroupExistence : Prop := True\nend Sofic\n")
-        path = Path("MathlibExt/Algebra/KotheConjecture.lean")
+        path = Path("library/MathlibExt/Algebra/KotheConjecture.lean")
         lines = {"conjecture_refuted": 3, "nonsoficGroupExistence_holds": 5, "upper_bound_holds": 7,
                  "plain_statement": 9, "conjecture_holds": 11, "lower_bound_refuted": 13, "plain_fact": 15}
         index = SimpleNamespace(declarations={
@@ -3739,7 +3739,7 @@ class UnindexedDeclarations(Vault):
     def test_a_verdict_title_meets_its_folder_and_a_lonely_module(self) -> None:
         # The fallback compares with the module folder's own title (its placement's, or its name's), spaces and case
         # aside; a module with one article still takes its own title, as any undocumented-title article does.
-        folder = self.tmp / "MathlibExt" / "Algebra"
+        folder = self.tmp / "library" / "MathlibExt" / "Algebra"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "ErdosProblem920.lean").write_text(
             "namespace ErdosProblem920Wanted\n/-- The problem. -/\ndef conjecture : Prop := True\n"
@@ -3751,7 +3751,7 @@ class UnindexedDeclarations(Vault):
                                             ("ErdosProblem920", "ErdosProblem920Wanted.conjecture_holds", 5,
                                              "theorem_wanted"),
                                             ("Lonely", "LonelyWanted.conjecture_holds", 3, "theorem_wanted")):
-            declarations[name] = SimpleNamespace(path=Path(f"MathlibExt/Algebra/{module}.lean"), line=line,
+            declarations[name] = SimpleNamespace(path=Path(f"library/MathlibExt/Algebra/{module}.lean"), line=line,
                                                  keyword=keyword, name=name)
         taxonomy = {"subjects": {"Algebra": {}}, "placements": {
             "MathlibExt/Algebra/ErdosProblem920": {"to": "Algebra", "title": "Erdos problem 920"}}}
@@ -3766,13 +3766,13 @@ class UnindexedDeclarations(Vault):
     def test_authored_bold_leads_are_mirrored_and_verdict_leads_are_fixed_in_docstrings(self) -> None:
         # The generator does not judge prose: an authored bold lead is the page title as written, even one that gives
         # a verdict. Such a lead is fixed in its docstring, not by the generator.
-        source = self.tmp / "MathlibExt" / "Algebra" / "LowerBound.lean"
+        source = self.tmp / "library" / "MathlibExt" / "Algebra" / "LowerBound.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("namespace LowerBoundWanted\n/-- **The lower bound is false.** -/\n"
                           "theorem_wanted lower_bound_refuted : True\nend LowerBoundWanted\n")
         name = "LowerBoundWanted.lower_bound_refuted"
         index = SimpleNamespace(declarations={name: SimpleNamespace(
-            path=Path("MathlibExt/Algebra/LowerBound.lean"), line=3, keyword="theorem_wanted", name=name)})
+            path=Path("library/MathlibExt/Algebra/LowerBound.lean"), line=3, keyword="theorem_wanted", name=name)})
         (target,), _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
         target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
         self.assertEqual((target.title, target.slug, target.description, target.shown),
@@ -3780,7 +3780,7 @@ class UnindexedDeclarations(Vault):
         self.assertIn("# The lower bound is false\n\n**The lower bound is false.**\n", wiki.render_target(target, None))
 
     def test_a_page_leaves_out_the_docstrings_citation_keys_and_its_digest_keeps_them(self) -> None:
-        source = self.tmp / "MathlibExt" / "NumberTheory" / "Cited.lean"
+        source = self.tmp / "library" / "MathlibExt" / "NumberTheory" / "Cited.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("namespace CitedWanted\n/-- Every $n$ is cited (`integers-2026-A80-prop-4`), case $h = 1$.\n\n"
                           "Source: A. Author, *A paper*, Integers 25 (2025), Article A41, Lemma 7\n"
@@ -3788,7 +3788,7 @@ class UnindexedDeclarations(Vault):
                           "-/\ntheorem_wanted cited : True\nend CitedWanted\n")
         name = "CitedWanted.cited"
         index = SimpleNamespace(declarations={name: SimpleNamespace(
-            path=Path("MathlibExt/NumberTheory/Cited.lean"), line=7, keyword="theorem_wanted", name=name)})
+            path=Path("library/MathlibExt/NumberTheory/Cited.lean"), line=7, keyword="theorem_wanted", name=name)})
         (target,), _ = wiki.load_library("MathlibExt", index, {"subjects": {"NumberTheory": {}}, "placements": {}})
         target.path = wiki.ROADMAP / "NumberTheory" / f"{target.slug}.md"
         digest = sync.docstring_digest(target)
@@ -3806,14 +3806,14 @@ class UnindexedDeclarations(Vault):
     def test_a_verdict_spelling_that_a_sentence_goes_on_from_stays_in_it(self) -> None:
         # A bold run that spells out the verdict name never titles the page, but the page leaves it out only when it
         # is a label of its own: a sentence that goes on from it stays whole, and what follows a colon gets a capital.
-        source = self.tmp / "MathlibExt" / "Algebra" / "Bounds.lean"
+        source = self.tmp / "library" / "MathlibExt" / "Algebra" / "Bounds.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("namespace BoundsWanted\n"
                           "/-- **Upper bound holds** only when n is even. -/\ntheorem_wanted upper_bound_holds : True\n"
                           "/-- **Lower bound refuted**: the bound fails for n = 3. -/\n"
                           "theorem_wanted lower_bound_refuted : True\nend BoundsWanted\n")
         index = SimpleNamespace(declarations={
-            f"BoundsWanted.{name}": SimpleNamespace(path=Path("MathlibExt/Algebra/Bounds.lean"), line=line,
+            f"BoundsWanted.{name}": SimpleNamespace(path=Path("library/MathlibExt/Algebra/Bounds.lean"), line=line,
                                                     keyword="theorem_wanted", name=f"BoundsWanted.{name}")
             for name, line in (("upper_bound_holds", 3), ("lower_bound_refuted", 5))})
         targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
@@ -3833,13 +3833,13 @@ class UnindexedDeclarations(Vault):
         # The page leaves out a label that only spells out the verdict name, but the docstring digest still reads
         # the whole statement, as earlier baselines have it: an unedited docstring is not reported as changed.
         statement = "**Conjecture holds.** Every nil ideal lies in a nil one-sided ideal."
-        source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
+        source = self.tmp / "library" / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text(f"namespace KotheConjectureWanted\n/-- {statement} -/\n"
                           "theorem_wanted conjecture_holds : True\nend KotheConjectureWanted\n")
         name = "KotheConjectureWanted.conjecture_holds"
         index = SimpleNamespace(declarations={name: SimpleNamespace(
-            path=Path("MathlibExt/Algebra/KotheConjecture.lean"), line=3, keyword="theorem_wanted", name=name)})
+            path=Path("library/MathlibExt/Algebra/KotheConjecture.lean"), line=3, keyword="theorem_wanted", name=name)})
         self.page("Algebra/README.md", "# Algebra\n\n- [Kothe conjecture](conjecture-holds.md)\n")
         self.page("Algebra/conjecture-holds.md", "# Kothe conjecture\n\nWiki text.\n")
         self.annotate([self.about("Algebra/conjecture-holds.md", object=[{"location": {"declaration": name}}])])
@@ -3858,14 +3858,14 @@ class UnindexedDeclarations(Vault):
         # A row an earlier sync wrote with a module and a name that the Lean index resolves stands for that
         # declaration as a Lean link does: an extraction without its row is refused (uncovered_owners) before the page
         # could claim to have no prerequisites, and lean-facts gives the build's row the declaration's Lean link.
-        source = self.tmp / "MathlibExt" / "Algebra" / "Wanted.lean"
+        source = self.tmp / "library" / "MathlibExt" / "Algebra" / "Wanted.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("/-- A wish. -/\ntheorem_wanted wish : True\n")
         self.page("Algebra/wish.md", "# Wish\n\nA wish.\n")
         legacy = {"org.atlas-wiki": {"module": "MathlibExt.Algebra.Wanted", "name": "wish"}}
         self.annotate([self.about("Algebra/wish.md", extensions=legacy)])
         index = SimpleNamespace(declarations={"MathlibExt.wish": SimpleNamespace(
-            path=Path("MathlibExt/Algebra/Wanted.lean"), line=2, keyword="theorem_wanted")})
+            path=Path("library/MathlibExt/Algebra/Wanted.lean"), line=2, keyword="theorem_wanted")})
         empty = {"articles": {}, "missing_articles": {}}
         self.assertEqual(sync.uncovered_owners(sync.read_annotations(), empty, index), ["MathlibExt.wish"])
         counts, _ = sync.apply_lean_facts(index, {"MathlibExt.wish": {"module": "MathlibExt.Algebra.Wanted",
@@ -4231,7 +4231,7 @@ class ScopedRun(unittest.TestCase):
 
     def groups(self, lagrange: str = LAGRANGE, more: str = "", name: str = "lagrange") -> None:
         text = self.GROUPS.format(lagrange=lagrange, more=more)
-        self.write("MathlibExt/Algebra/Groups.lean", text.replace("theorem lagrange", f"theorem {name}"))
+        self.write("library/MathlibExt/Algebra/Groups.lean", text.replace("theorem lagrange", f"theorem {name}"))
 
     def run_sync(self, *flags: str) -> tuple[int, str, str, dict]:
         out, err = io.StringIO(), io.StringIO()
@@ -4249,7 +4249,7 @@ class ScopedRun(unittest.TestCase):
         # A new declaration in a module the wiki has, beside an older one with no page, which stays without, and a
         # new module the taxonomy does not place yet.
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
-        self.write("MathlibExt/Algebra/Rings.lean", "namespace Ext.Rings\n\n/-- Rings have units. -/\ntheorem units : True := "
+        self.write("library/MathlibExt/Algebra/Rings.lean", "namespace Ext.Rings\n\n/-- Rings have units. -/\ntheorem units : True := "
                    "trivial\n\n/-- Fields are rings. -/\ntheorem fields : True := trivial\n\nend Ext.Rings\n")
         before = self.tree()
         status, out, err, report = self.run_sync()
@@ -4390,7 +4390,7 @@ class ScopedRun(unittest.TestCase):
         links.write_text(links.read_text() + json.dumps(held) + "\n")
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "held")
         self.base = self.git("rev-parse", "HEAD")
-        self.write("MathlibExt/Algebra/Groups.lean", self.GROUPS.format(lagrange=self.LAGRANGE, more="").replace(
+        self.write("library/MathlibExt/Algebra/Groups.lean", self.GROUPS.format(lagrange=self.LAGRANGE, more="").replace(
             "/-- A result that has no page yet. -/\ntheorem backlog : True := trivial\n\n", ""))
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 1)
@@ -4440,7 +4440,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_duplicate_the_lean_drops_stops_the_run_until_its_entry_goes(self) -> None:
         self.list_duplicates(["Ext.backlog"])
         self.commit_base("listed")
-        self.write("MathlibExt/Algebra/Groups.lean", self.GROUPS.format(lagrange=self.LAGRANGE, more="").replace(
+        self.write("library/MathlibExt/Algebra/Groups.lean", self.GROUPS.format(lagrange=self.LAGRANGE, more="").replace(
             "/-- A result that has no page yet. -/\ntheorem backlog : True := trivial\n\n", ""))
         before = self.tree()
         status, out, err, report = self.run_sync()
@@ -4757,7 +4757,7 @@ class ScopedRun(unittest.TestCase):
                          (0, True, "other", listed), out + err)
         taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Ring basics"}
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
         self.assertIn("graph/roadmap/Algebra/groups/ring-basics/units.md", report["written"])
@@ -4801,7 +4801,7 @@ class ScopedRun(unittest.TestCase):
         self.write("graph/roadmap/Algebra/README.md",
                    "# Algebra\n\nOperations.\n\n```\nnot a list\n```\n\n- [Groups](groups/README.md)\n")
         self.base = self.commit("a parent page with a code fence")
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 1)
         self.assertIn("Algebra/not-yet-classified is listed on no folder page", err)
@@ -4847,7 +4847,7 @@ class ScopedRun(unittest.TestCase):
         canonical = state.read_text()
         state.write_text(json.dumps(json.loads(canonical), indent=2) + "\n")
         self.base = self.commit("an indented baseline")
-        self.write("MathlibExt/Algebra/Groups.lean", self.GROUPS.format(lagrange=self.LAGRANGE, more="") + "-- note\n")
+        self.write("library/MathlibExt/Algebra/Groups.lean", self.GROUPS.format(lagrange=self.LAGRANGE, more="") + "-- note\n")
         status, out, err, report = self.run_sync()
         self.assertEqual((status, "Nothing to write." in out), (0, True))
         state.write_text(canonical)
@@ -4869,7 +4869,7 @@ class ScopedRun(unittest.TestCase):
         # An undeprecated declaration with no entry gets one with its page; a declaration the changes delete loses
         # the entry its unlinked page kept, though the base had it undocumented; and a docstring edit names its page
         # for a reader even once its digest is written.
-        groups = self.root / "MathlibExt/Algebra/Groups.lean"
+        groups = self.root / "library/MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text().replace("theorem backlog", "@[deprecated lagrange]\ntheorem backlog")
                           .replace("end Ext", "theorem undocumented : True := trivial\n\nend Ext"))
         self.write("graph/roadmap/Algebra/groups/group-basics/undocumented.md", "# Undocumented\n\nKept.\n")
@@ -4887,7 +4887,7 @@ class ScopedRun(unittest.TestCase):
         links.write_text(links.read_text().replace(', "object": [{"location": {"declaration": "Ext.undocumented"}}]', ""))
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
-        self.assertEqual(report["new"], {"Ext.backlog": "MathlibExt/Algebra/Groups.lean"})
+        self.assertEqual(report["new"], {"Ext.backlog": "library/MathlibExt/Algebra/Groups.lean"})
         self.assertEqual(report["digests"], {"Ext.backlog": sync.digest("A result that has no page yet."),
                                              "Ext.lagrange": sync.digest("The order of a subgroup divides the group's."),
                                              "Ext.undocumented": None})
@@ -4904,7 +4904,7 @@ class ScopedRun(unittest.TestCase):
         for number in range(21):
             taxonomy["placements"][f"MathlibExt/Algebra/Single{number:02d}"] = {"to": "Algebra/groups",
                                                                                "title": f"Single {number:02d}"}
-            self.write(f"MathlibExt/Algebra/Single{number:02d}.lean",
+            self.write(f"library/MathlibExt/Algebra/Single{number:02d}.lean",
                        f"namespace Ext.Single{number:02d}\n\n/-- A result. -/\ntheorem one : True := trivial\n\nend "
                        f"Ext.Single{number:02d}\n")
         for name in ("Zulu", "Beta"):
@@ -4912,7 +4912,7 @@ class ScopedRun(unittest.TestCase):
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
         zulu = ("namespace Ext.Zulu\n\n/-- One result. -/\ntheorem one : True := trivial\n\n/-- Another result. -/\n"
                 "theorem two : True := trivial\n\nend Ext.Zulu\n")
-        self.write("MathlibExt/Algebra/Zulu.lean", zulu)
+        self.write("library/MathlibExt/Algebra/Zulu.lean", zulu)
         self.write("graph/roadmap/Algebra/groups/README.md", "# Groups\n\nGroups.\n\n- [Middle](middle/README.md)\n"
                    "- [Group basics](group-basics/README.md)\n")
         self.write("graph/roadmap/Algebra/groups/middle/README.md", "# Middle\n\nMiddle.\n\n- [Zulu](zulu/README.md)\n")
@@ -4924,7 +4924,7 @@ class ScopedRun(unittest.TestCase):
         rows[2]["object"] = [{"location": {"declaration": "Ext.Zulu.one"}}]
         links.write_text(links.read_text() + "".join(json.dumps(row) + "\n" for row in rows))
         self.base = self.commit("a flat subfield of a field generate_wiki splits")
-        self.write("MathlibExt/Algebra/Beta.lean", zulu.replace("Zulu", "Beta"))
+        self.write("library/MathlibExt/Algebra/Beta.lean", zulu.replace("Zulu", "Beta"))
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
         self.assertEqual((self.root / "graph/roadmap/Algebra/groups/middle/README.md").read_text(),
@@ -4941,7 +4941,7 @@ class ScopedRun(unittest.TestCase):
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
         self.write("graph/roadmap/README.md", self.PAGES["README.md"] + "\n```\nnot a list\n```\n")
         self.base = self.commit("a roadmap page with a code fence")
-        self.write("MathlibExt/Logic/Basics.lean", "namespace Ext.Logic\n\n/-- A proof. -/\ntheorem proof : True := "
+        self.write("library/MathlibExt/Logic/Basics.lean", "namespace Ext.Logic\n\n/-- A proof. -/\ntheorem proof : True := "
                    "trivial\n\n/-- Another. -/\ntheorem other : True := trivial\n\nend Ext.Logic\n")
         self.assertEqual(self.run_sync()[0], 1)
         status, out, err, report = self.run_sync("--check")
@@ -4950,7 +4950,7 @@ class ScopedRun(unittest.TestCase):
                                             "README.md"])
 
     def test_a_new_folder_without_its_row_or_behind_a_link_is_not_in_step(self) -> None:
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.assertEqual(self.run_sync()[0], 0)
         links = self.root / "graph/links/Algebra.jsonl"
         kept = links.read_text()
@@ -5018,7 +5018,7 @@ class ScopedRun(unittest.TestCase):
                    "# Groups, part 1\n\n- [Cosets](cosets/README.md)\n")
         self.write("graph/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nCosets.\n")
         self.base = self.commit("a field split into parts")
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
         copy = "- [Rings](part-01/rings/README.md)\n"
@@ -5046,7 +5046,7 @@ class ScopedRun(unittest.TestCase):
                    "# Groups, part 1\n\n- [Cosets](cosets/README.md)\n")
         self.write("graph/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nCosets.\n")
         self.base = self.commit("a field split into parts, with a code fence")
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 1)
         self.assertIn("error: the copy of Algebra/groups/part-01's list on its parent's page could not be refreshed",
@@ -5111,7 +5111,7 @@ class ScopedRun(unittest.TestCase):
                            "## [Part 1](part-01/README.md)\n\n- [One](part-01/one.md)\n")
         self.write("graph/roadmap/Algebra/groups/part-01/README.md", "# Groups, part 1\n\n- [One](one.md)\n")
         self.write("graph/roadmap/Algebra/groups/part-01/one.md", "# One\n\nOne coset.\n")
-        self.write("MathlibExt/Algebra/Cosets.lean", "namespace Ext.Cosets\n\n/-- One coset. -/\ntheorem one : True := "
+        self.write("library/MathlibExt/Algebra/Cosets.lean", "namespace Ext.Cosets\n\n/-- One coset. -/\ntheorem one : True := "
                    "trivial\n\nend Ext.Cosets\n")
         links = self.root / "graph/links/Algebra.jsonl"
         rows = [{"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/part-01/README.md"}],
@@ -5128,7 +5128,7 @@ class ScopedRun(unittest.TestCase):
 
     def test_a_page_written_again_in_a_part_refreshes_the_parts_copy(self) -> None:
         field = self.split_field()
-        cosets = self.root / "MathlibExt/Algebra/Cosets.lean"
+        cosets = self.root / "library/MathlibExt/Algebra/Cosets.lean"
         two = "/-- Two cosets. -/\ntheorem two : True := trivial\n\nend Ext"
         cosets.write_text(cosets.read_text().replace("end Ext", two))
         self.assertEqual(self.run_sync()[0], 0)
@@ -5154,14 +5154,14 @@ class ScopedRun(unittest.TestCase):
         taxonomy = json.loads(json.dumps(self.TAXONOMY))
         taxonomy["placements"]["MathlibExt/Algebra/Cosets"] = {"to": "Algebra/groups", "title": "Cosets"}
         self.write("scripts/taxonomy.json", json.dumps(taxonomy))
-        self.write("MathlibExt/Algebra/Cosets.lean", "namespace Ext.Cosets\n\n/-- One coset. -/\ntheorem one : True := "
+        self.write("library/MathlibExt/Algebra/Cosets.lean", "namespace Ext.Cosets\n\n/-- One coset. -/\ntheorem one : True := "
                    "trivial\n\nend Ext.Cosets\n")
         links = self.root / "graph/links/Algebra.jsonl"
         links.write_text(links.read_text() + json.dumps({
             "subject": [{"type": "generic", "uri": "../../outside/one.md"}], "id": "af_" + "f" * 24,
             "object": [{"location": {"declaration": "Ext.Cosets.one"}}]}) + "\n")
         self.base = self.commit("a row outside the roadmap")
-        cosets = self.root / "MathlibExt/Algebra/Cosets.lean"
+        cosets = self.root / "library/MathlibExt/Algebra/Cosets.lean"
         two = "/-- Two cosets. -/\ntheorem two : True := trivial\n\nend Ext"
         cosets.write_text(cosets.read_text().replace("end Ext", two))
         before = self.tree()
@@ -5185,7 +5185,7 @@ class ScopedRun(unittest.TestCase):
         # base had none.
         state = self.root / "scripts/wiki-sync.json"
         reviewed = sync.digest(self.LAGRANGE)
-        groups = self.root / "MathlibExt/Algebra/Groups.lean"
+        groups = self.root / "library/MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text().replace(f"/-- {self.LAGRANGE} -/\n", ""))
         self.assertEqual(self.run_sync()[0], 0)
         self.assertEqual(json.loads(state.read_text())["docstrings"]["Ext.lagrange"], reviewed)
@@ -5309,7 +5309,7 @@ class ScopedRun(unittest.TestCase):
                 row.setdefault("extensions", {}).setdefault("org.autoform", {})["mathlib"] = False
             links.write_text("".join(json.dumps(row) + "\n" for row in rows))
         self.base = self.commit("defaults that flag rows for Mathlib")
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.assertEqual(self.run_sync()[0], 0)
         links = self.root / "graph/links/Algebra.jsonl"
         new = [json.loads(line) for line in links.read_text().splitlines() if "not-yet-classified" in line]
@@ -5378,7 +5378,7 @@ class ScopedRun(unittest.TestCase):
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, err)
         self.assertEqual(report["written"], ["scripts/wiki-sync.json"])
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.assertEqual(self.run_sync()[0], 0)
         links = self.root / "graph/links/Algebra.jsonl"
         folders = [json.loads(line) for line in links.read_text().splitlines() if "not-yet-classified" in line
@@ -5504,7 +5504,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_row_the_run_cannot_settle_stops_it_before_it_writes(self) -> None:
         # Every row the run may add is checked before anything is written: one that would not credit its declaration
         # leaves the tree as it was, the baseline included.
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
         before = self.tree()
         real = sync.settled
@@ -5611,7 +5611,7 @@ class ScopedRun(unittest.TestCase):
 
     def test_an_entry_to_drop_is_dropped_whatever_its_value(self) -> None:
         # The changes remove backlog, whose entry the baseline must lose: an entry left as null is still there.
-        groups = self.root / "MathlibExt/Algebra/Groups.lean"
+        groups = self.root / "library/MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text().replace("/-- A result that has no page yet. -/\ntheorem backlog : True := "
                                                      "trivial\n\n", ""))
         state = self.root / "scripts/wiki-sync.json"
@@ -5630,7 +5630,7 @@ class ScopedRun(unittest.TestCase):
         outside.write_text("")
         self.addCleanup(outside.unlink)
         (self.root / "scripts/card-moves.d").mkdir()
-        for link in ("graph/pages.json", "MathlibExt/Algebra/Linked.lean",
+        for link in ("graph/pages.json", "library/MathlibExt/Algebra/Linked.lean",
                      "scripts/card-moves.d/20200101T000000Z-move.jsonl"):
             (self.root / link).symlink_to(outside)
             with patch.object(sync, "numbered_rows", side_effect=AssertionError("read the links")), \
@@ -5707,12 +5707,12 @@ class ScopedRun(unittest.TestCase):
         elsewhere.mkdir()
         self.addCleanup(shutil.rmtree, elsewhere, True)
         (elsewhere / "Linked.lean").write_text("theorem linked : True := trivial\n")
-        linked = self.root / "MathlibExt/Linked"
+        linked = self.root / "library/MathlibExt/Linked"
         linked.symlink_to(elsewhere)
         self.base = self.commit("a linked folder of Lean")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["errors"]), (1, [
-            "MathlibExt/Linked is a link: the sync reads and writes through none; put what it links to in its place"]))
+            "library/MathlibExt/Linked is a link: the sync reads and writes through none; put what it links to in its place"]))
         linked.unlink()
         linked.mkdir()
         (linked / "Linked.lean").write_text("theorem linked : True := trivial\n")
@@ -5734,8 +5734,8 @@ class ScopedRun(unittest.TestCase):
 
 
     def test_a_link_in_a_library_the_generator_never_reads_leaves_a_change_alone(self) -> None:
-        self.write("MathlibExt/Algebra/guide.md", "A guide.\n")
-        (self.root / "MathlibExt/Algebra/guide-alias.md").symlink_to("guide.md")
+        self.write("library/MathlibExt/Algebra/guide.md", "A guide.\n")
+        (self.root / "library/MathlibExt/Algebra/guide-alias.md").symlink_to("guide.md")
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["errors"]), (0, True, []))
 
@@ -5767,7 +5767,7 @@ class ScopedRun(unittest.TestCase):
     def test_a_page_staged_and_then_removed_is_still_the_changes(self) -> None:
         # The index holds a page written by hand that the working tree no longer has, and the Lean changes only a
         # comment: the page is the changes', not the sync's.
-        groups = self.root / "MathlibExt/Algebra/Groups.lean"
+        groups = self.root / "library/MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text() + "-- A comment.\n")
         page = self.root / "graph/roadmap/Algebra/hand.md"
         page.write_text("# By hand\n")
@@ -5828,13 +5828,13 @@ class ScopedRun(unittest.TestCase):
         # The index holds one declaration and the working tree another: the run reads the working tree's, which a
         # commit may not take, so it stops until the two agree.
         self.groups(more="/-- Only in the index. -/\ntheorem indexOnly : True := trivial\n\n")
-        self.git("add", "--", "MathlibExt/Algebra/Groups.lean")
+        self.git("add", "--", "library/MathlibExt/Algebra/Groups.lean")
         self.groups(more="/-- Only in the working tree. -/\ntheorem workOnly : True := trivial\n\n")
         for flags in ((), ("--check",)):
             status, out, err, report = self.run_sync(*flags)
             self.assertEqual((status, report["in_step"], report["errors"]), (1, False, [
-                "MathlibExt/Algebra/Groups.lean: " + INDEX_DIFFERS]), flags)
-        self.git("add", "--", "MathlibExt/Algebra/Groups.lean")
+                "library/MathlibExt/Algebra/Groups.lean: " + INDEX_DIFFERS]), flags)
+        self.git("add", "--", "library/MathlibExt/Algebra/Groups.lean")
         self.assertEqual(self.run_sync("--check")[3]["missing"], ["Ext.workOnly"])
 
     def test_a_working_tree_like_the_base_has_no_wiki_changes(self) -> None:
@@ -5853,21 +5853,21 @@ class ScopedRun(unittest.TestCase):
         elsewhere = self.root.parent / f"{self.root.name}-lean"
         elsewhere.mkdir()
         self.addCleanup(shutil.rmtree, elsewhere, True)
-        (self.root / "MathlibExt/Linked").symlink_to(elsewhere)
+        (self.root / "library/MathlibExt/Linked").symlink_to(elsewhere)
         self.groups(more="/-- Staged. -/\ntheorem staged : True := trivial\n\n")
-        self.git("add", "--", "MathlibExt/Algebra/Groups.lean")
+        self.git("add", "--", "library/MathlibExt/Algebra/Groups.lean")
         with patch.object(sync, "disagreeing", side_effect=AssertionError("compared what is staged")):
             status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["errors"]), (1, [
-            "MathlibExt/Linked is a link: the sync reads and writes through none; put what it links to in its place"]))
+            "library/MathlibExt/Linked is a link: the sync reads and writes through none; put what it links to in its place"]))
 
     def test_line_ends_git_normalises_are_no_disagreement(self) -> None:
         # Git stores the Lean with line feeds and checks it out with carriage returns: staged, the two agree.
         self.write(".gitattributes", "*.lean text eol=crlf\n")
         self.base = self.commit("line ends")
-        groups = self.root / "MathlibExt/Algebra/Groups.lean"
+        groups = self.root / "library/MathlibExt/Algebra/Groups.lean"
         groups.write_text(groups.read_text() + "-- A comment.\n")
-        self.git("add", "--", "MathlibExt/Algebra/Groups.lean")
+        self.git("add", "--", "library/MathlibExt/Algebra/Groups.lean")
         groups.write_bytes(groups.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
         self.assertEqual(self.git("diff", "--name-only"), "")
         status, out, err, report = self.run_sync("--check")
@@ -5912,7 +5912,7 @@ class ScopedRun(unittest.TestCase):
         elsewhere = self.root.parent / f"{self.root.name}-lean"
         elsewhere.mkdir()
         self.addCleanup(shutil.rmtree, elsewhere, True)
-        (self.root / "MathlibExt/Linked").symlink_to(elsewhere)
+        (self.root / "library/MathlibExt/Linked").symlink_to(elsewhere)
         page = self.root / "graph/roadmap/Algebra/hand.md"
         page.write_text("# By hand\n")
         self.git("add", "--", "graph/roadmap/Algebra/hand.md")
@@ -5945,7 +5945,7 @@ class ScopedRun(unittest.TestCase):
         elsewhere = self.root.parent / f"{self.root.name}-lean"
         elsewhere.mkdir()
         self.addCleanup(shutil.rmtree, elsewhere, True)
-        (self.root / "MathlibExt/Linked").symlink_to(elsewhere)
+        (self.root / "library/MathlibExt/Linked").symlink_to(elsewhere)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["wiki_changes"]), (1, "none"))
 
@@ -5966,7 +5966,7 @@ class ScopedRun(unittest.TestCase):
         elsewhere = self.root.parent / f"{self.root.name}-lean"
         elsewhere.mkdir()
         self.addCleanup(shutil.rmtree, elsewhere, True)
-        (self.root / "MathlibExt/Linked").symlink_to(elsewhere)
+        (self.root / "library/MathlibExt/Linked").symlink_to(elsewhere)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual(status, 1)
         self.assertIn("In step: no\nWiki changes since the base: none\n", out)
@@ -6122,7 +6122,7 @@ class ScopedRun(unittest.TestCase):
             self.write(f"graph/roadmap/Algebra/groups/part-01/{folder}/README.md", f"# {folder}\n\nText.\n")
         self.base = self.commit("nested parts, the outer copy missing Old")
         kept = outer.read_bytes()
-        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        self.write("library/MathlibExt/Algebra/Rings.lean", self.RINGS)
         status, out, err, report = self.run_sync()
         self.assertEqual(status, 0, (out, err))
         changed = self.git("status", "--porcelain")
@@ -6645,6 +6645,18 @@ class Titles(unittest.TestCase):
             path.write_text(json.dumps({"file": "A.lean", "name": "f", "opening": "The  map\nf.", "title": "The map"}) + "\n")
             self.assertEqual(sync.load_titles(path), {("A.lean", "f"): [("The map", "The map f.")]})
 
+
+
+class UnindexedKeys(unittest.TestCase):
+    def test_an_unindexed_row_keeps_its_key_when_the_libraries_move(self) -> None:
+        # A row is keyed by its module and name, not its file and line: the move of the libraries' folders under
+        # library/ changes no key, so a scoped run across it finds no unindexed declaration new.
+        moved, earlier = "library/MathlibExt/Algebra/A.lean:3 Ext.x", "MathlibExt/Algebra/A.lean:7 Ext.x"
+        self.assertEqual(sync.unindexed_key(moved), "MathlibExt/Algebra/A Ext.x")
+        self.assertEqual(sync.unindexed_key(earlier), sync.unindexed_key(moved))
+        self.assertEqual(sync.unindexed_key("library/tests/MathlibExtTest/A.lean:1 Ext.y"), "MathlibExtTest/A Ext.y")
+        self.assertNotEqual(sync.unindexed_key("library/MathlibExt/Algebra/B.lean:3 Ext.x"), sync.unindexed_key(moved))
+        self.assertNotEqual(sync.unindexed_key("library/MathlibExt/Algebra/A.lean:3 Ext.z"), sync.unindexed_key(moved))
 
 if __name__ == "__main__":
     unittest.main()

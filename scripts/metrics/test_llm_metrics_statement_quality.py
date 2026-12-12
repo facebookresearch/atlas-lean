@@ -124,6 +124,30 @@ class StatementsTest(unittest.TestCase):
         self.assertEqual([r["id"] for r in lm.sq_statements(PLAIN, "MathlibExt/C.lean")], ["C.moved"])
 
 
+class AddedSinceTest(unittest.TestCase):
+    def test_a_statement_the_move_to_library_relocates_is_not_new(self):
+        # A base from before the libraries moved under library/: the file the move relocates is read at its earlier
+        # path, so only the statement added since counts as new.
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            git(repo, "init", "-q")
+            (repo / "MathlibExt").mkdir()
+            (repo / "MathlibExt" / "X.lean").write_text("theorem kept : True := trivial\n")
+            (repo / "MathlibExt" / "C.lean").write_text("theorem moved : True := trivial\n")
+            git(repo, "add", "-A"); git(repo, "commit", "-qm", "base")
+            base = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True,
+                                  text=True, check=True).stdout.strip()
+            (repo / "library").mkdir()
+            (repo / "MathlibExt").rename(repo / "library" / "MathlibExt")
+            (repo / "library" / "MathlibExt" / "Y.lean").write_text("theorem fresh : True := trivial\n")
+            # A statement the same change moves into another file is not new either.
+            (repo / "library" / "MathlibExt" / "C.lean").rename(repo / "library" / "MathlibExt" / "D.lean")
+            git(repo, "add", "-A"); git(repo, "commit", "-qm", "move")
+            current = lm.sq_population(repo, "HEAD")
+            self.assertEqual(sorted(r["id"] for r in current), ["fresh", "kept", "moved"])
+            self.assertEqual([r["id"] for r in lm.sq_added_since(repo, base, "HEAD", current)], ["fresh"])
+
+
 class VerdictTest(unittest.TestCase):
     def test_only_complete_valid_verdicts_count(self):
         verdict, error = lm.sq_parse_verdict(0, good(4))
@@ -189,15 +213,15 @@ class RunTest(unittest.TestCase):
         pin = subprocess.run(["git", "-C", str(self.mathlib), "rev-parse", "HEAD"],
                              capture_output=True, text=True).stdout.strip()
         self.repo = root / "repo"
-        (self.repo / "MathlibExt").mkdir(parents=True)
+        (self.repo / "library" / "MathlibExt").mkdir(parents=True)
         git(self.repo, "init", "-q")
         (self.repo / "lake-manifest.json").write_text(json.dumps({"packages": [{"name": "mathlib", "rev": pin}]}))
-        (self.repo / "MathlibExt" / "X.lean").write_text(MODULE)
-        (self.repo / "MathlibExt" / "C.lean").write_text(PLAIN)
+        (self.repo / "library" / "MathlibExt" / "X.lean").write_text(MODULE)
+        (self.repo / "library" / "MathlibExt" / "C.lean").write_text(PLAIN)
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "base", date="2020-01-01T00:00:00")
         # Move C.moved to another file and add a new statement in an existing namespace.
-        (self.repo / "MathlibExt" / "C.lean").unlink()
-        (self.repo / "MathlibExt" / "D.lean").write_text(PLAIN + "\nnamespace C\n\ntheorem fresh : True := trivial\n\nend C\n")
+        (self.repo / "library" / "MathlibExt" / "C.lean").unlink()
+        (self.repo / "library" / "MathlibExt" / "D.lean").write_text(PLAIN + "\nnamespace C\n\ntheorem fresh : True := trivial\n\nend C\n")
         git(self.repo, "add", "-A"); git(self.repo, "commit", "-qm", "more")
         self.out = root / "out"
 
@@ -215,7 +239,7 @@ class RunTest(unittest.TestCase):
         samples = [json.loads(line) for line in (self.out / "samples.jsonl").read_text().splitlines()]
         self.assertEqual([(s["stratum"], s["id"]) for s in samples], [("new", "C.fresh")])
         self.assertEqual((summary["status"], summary["population"]), ("complete", 7))
-        self.assertTrue((self.out / "source" / "MathlibExt" / "D.lean").is_file())
+        self.assertTrue((self.out / "source" / "library" / "MathlibExt" / "D.lean").is_file())
         self.assertTrue((self.out / "mathlib" / "Mathlib" / "Basic.lean").is_file())
         self.assertFalse((self.out / "source" / ".git").exists())
         self.assertFalse((self.out / "source" / "lake-manifest.json").exists())
@@ -260,7 +284,7 @@ class RunTest(unittest.TestCase):
                 self.assertFalse((out / "summary.json").exists())
 
     def test_run_rejects_uncommitted_sources(self):
-        (self.repo / "MathlibExt" / "D.lean").write_text("theorem edited : True := trivial\n")
+        (self.repo / "library" / "MathlibExt" / "D.lean").write_text("theorem edited : True := trivial\n")
         with self.assertRaisesRegex(SystemExit, "uncommitted"):
             lm.sq_run(self.args(), self.repo)
         self.assertFalse(self.out.exists())

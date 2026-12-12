@@ -19,7 +19,7 @@ rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../../CONT
 [docs/contributing/reviewing.md](../../docs/contributing/reviewing.md),
 [docs/graph/rules.md](../../docs/graph/rules.md),
 [docs/graph/maintaining.md](../../docs/graph/maintaining.md),
-[WantedExt/README.md](../../WantedExt/README.md) and the skills in
+[library/WantedExt/README.md](../../library/WantedExt/README.md) and the skills in
 `.agents/skills/`.
 
 ## Sources

@@ -95,6 +95,30 @@ class BlueprintTaxonomyTests(unittest.TestCase):
                     subject = wiki.LIBRARIES[library].get(root, root)
                     self.assertIn(subject, taxonomy["subjects"])
 
+    def test_a_library_is_read_under_library_or_at_the_top_in_a_tree_from_before(self):
+        # A module's file is in its library's folder under library/ (lakefile.toml's srcDir), its name the same as
+        # before that layout; a commit from before it, which a graph batch or a scoped sync reads, has each library at
+        # the top. Either way the library's declarations load, under the same module.
+        self.assertEqual(wiki.module_file("MathlibExt/Algebra/Fact"), Path("library/MathlibExt/Algebra/Fact.lean"))
+        self.assertEqual(wiki.module_file(("MathlibExtTest", "Fact")), Path("library/tests/MathlibExtTest/Fact.lean"))
+        for path in ("library/MathlibExt/Algebra/Fact.lean", "MathlibExt/Algebra/Fact.lean"):
+            self.assertEqual(wiki.module_parts(path), ("MathlibExt", "Algebra", "Fact"))
+        self.assertEqual(wiki.module_parts("library/tests/MathlibExtTest/Fact.lean"), ("MathlibExtTest", "Fact"))
+        taxonomy = {"subjects": {"Algebra": {}}, "placements": {}}
+        for folder in ("library/MathlibExt", "MathlibExt"):
+            with self.subTest(folder=folder), tempfile.TemporaryDirectory() as root:
+                module = Path(root, folder, "Algebra", "Fact.lean")
+                module.parent.mkdir(parents=True)
+                module.write_text("namespace Ext\n\n/-- A result. -/\ntheorem result : True := trivial\n\nend Ext\n")
+                index = SimpleNamespace(declarations={"Ext.result": SimpleNamespace(
+                    path=Path(folder, "Algebra", "Fact.lean"), line=4, keyword="theorem", name="Ext.result")})
+                with patch.object(wiki, "ROOT", Path(root)):
+                    self.assertEqual(wiki.library_folder("MathlibExt"), Path(root, folder))
+                    self.assertEqual(wiki.module_source("MathlibExt/Algebra/Fact"), module)
+                    targets, _ = wiki.load_library("MathlibExt", index, taxonomy)
+                self.assertEqual([(target.names[0], target.module) for target in targets],
+                                 [("Ext.result", ("MathlibExt", "Algebra", "Fact"))])
+
     def test_extracted_declarations_are_published_in_their_source_field(self):
         # A stable Lean name may retain its original namespace after the source module moves.
         # Index the actual modules: other declarations in those namespaces still belong to Biology.
@@ -111,9 +135,10 @@ class BlueprintTaxonomyTests(unittest.TestCase):
             for module, field in cases.items():
                 with self.subTest(module=module):
                     self.assertEqual(placements[module]["to"], field)
+                # The index keeps the module's path; the repository has its file under library/.
                 path = Path(module + ".lean")
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
-                (root / path).write_bytes((wiki.ROOT / path).read_bytes())
+                (root / path).write_bytes((wiki.ROOT / wiki.module_file(module)).read_bytes())
             index = wiki.index_project(root)
 
         covered = set()
@@ -144,14 +169,14 @@ class BlueprintTaxonomyTests(unittest.TestCase):
     def test_a_folder_without_a_subject_waits_instead_of_stopping(self):
         # Upstream adds library folders often; until one gets a subject its modules get no pages.
         with tempfile.TemporaryDirectory() as root:
-            module = Path(root, "MathlibExt", "BrandNewFolder", "Fact.lean")
+            module = Path(root, "library", "MathlibExt", "BrandNewFolder", "Fact.lean")
             module.parent.mkdir(parents=True)
             module.write_text("/-- A fact. -/\ntheorem fact : True := trivial\n")
             taxonomy = {"subjects": {"Algebra": {}}, "placements": {}}
             with patch.object(wiki, "ROOT", Path(root)):
                 targets, summary = wiki.load_library("MathlibExt", SimpleNamespace(declarations={}), taxonomy)
         self.assertEqual(targets, [])
-        self.assertEqual(summary["unsubjected"], ["MathlibExt/BrandNewFolder/Fact.lean"])
+        self.assertEqual(summary["unsubjected"], ["library/MathlibExt/BrandNewFolder/Fact.lean"])
         # The coverage still counts the waiting declaration.
         self.assertEqual((summary["public"], summary["documented"], summary["instances"]), (1, 1, 0))
 
@@ -159,7 +184,7 @@ class BlueprintTaxonomyTests(unittest.TestCase):
         # In a `module` file a declaration outside `public section` is private: no page, no count. A declaration
         # written `public`, one in a `public section`, and a wanted command (a private placeholder anyway) stay.
         with tempfile.TemporaryDirectory() as root:
-            module = Path(root, "MathlibExt", "Algebra", "Fact.lean")
+            module = Path(root, "library", "MathlibExt", "Algebra", "Fact.lean")
             module.parent.mkdir(parents=True)
             module.write_text("/- Copyright. -/\nmodule\n\npublic import Mathlib.Logic.Basic\n\n"
                               "/-- A helper. -/\ntheorem helper : True := trivial\n\n"
@@ -168,7 +193,7 @@ class BlueprintTaxonomyTests(unittest.TestCase):
                               "/-- Asked for. -/\ntheorem_wanted asked : True\n\n"
                               "public section\n\n/-- A result. -/\ntheorem result : True := trivial\n\nend\n")
             taxonomy = {"subjects": {"Algebra": {}}, "placements": {}}
-            path = Path("MathlibExt/Algebra/Fact.lean")
+            path = Path("library/MathlibExt/Algebra/Fact.lean")
             text = module.read_text().splitlines()
             declarations = {}
             for number, line in enumerate(text):
