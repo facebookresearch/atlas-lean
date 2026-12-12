@@ -52,10 +52,12 @@ private def assemble (K : RelNorm z f g) (p : Path (f z) (g z)) : f.Homotopy g w
   map_one_left x := by simp [mul_assoc]
 
 /-- **A homotopy into a topological group splits into a based part and its exact marked path.**
-For maps $f,g:X\to G$ and $z\in X$, each homotopy from $f$ to $g$ corresponds bijectively
-to a homotopy between their normalized maps fixing $z$ and a path from $f(z)$ to $g(z)$.
-The path is parametrized, not just its endpoint-preserving homotopy class. No homotopy
-extension property at the marked point is assumed.
+For maps $f,g:X\to G$ to a topological group and $z\in X$, put $u_f(x)=f(x)f(z)^{-1}$.
+A homotopy $H:f\simeq g$ has coordinates
+$K(t,x)=H(t,x)H(t,z)^{-1}$ and $p(t)=H(t,z)$. Here $K:u_f\simeq u_g$ fixes the value
+at $z$, and $p$ is a parametrized path from $f(z)$ to $g(z)$. This is a bijection:
+the inverse sends $(K,p)$ to $(t,x)\mapsto K(t,x)p(t)$. It requires no homotopy extension
+property at the marked point.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -78,8 +80,9 @@ def homotopyCoordinates (f g : C(X, G)) : f.Homotopy g ≃
 
 /-- **A freely homotopic pair of group-valued maps admits every prescribed basepoint track.**
 In a homotopy $H:f\simeq g$ into a topological group, the path at a marked point $z$ can
-be replaced pointwise by any path $p$ from $f(z)$ to $g(z)$. The endpoint maps and the
-normalized part of each time slice remain unchanged.
+be replaced by any path $p$ from $f(z)$ to $g(z)$. The new homotopy is
+$H'(t,x)=H(t,x)H(t,z)^{-1}p(t)$. It has the same endpoints, has marked path $p$,
+and satisfies $H'(t,x)H'(t,z)^{-1}=H(t,x)H(t,z)^{-1}$.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -123,8 +126,9 @@ theorem homotopicRel_iff (h : f z = g z) : f.HomotopicRel g {z} ↔ f.Homotopic 
 
 /-- **Free homotopy into a group detects both a component and a based class.**
 For maps $f,g$ into a topological group, free homotopy is equivalent to two conditions:
-the values at the chosen point lie in the same path component, and the normalized maps
-are homotopic relative to that point. The group is not required to be path-connected.
+the values at the chosen point $z$ lie in the same path component, and the maps
+$x\mapsto f(x)f(z)^{-1}$ and $x\mapsto g(x)g(z)^{-1}$ are homotopic relative to $z$.
+The group is not required to be path-connected.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

@@ -79,8 +79,8 @@ def coordinates (z : X) : C(X, G) ≃ₜ Based z G × G where
 
 /-- **Multiplication in marked mapping-space coordinates twists by conjugation.**
 For continuous maps $f,h$ from a marked space $(X,z)$ to a topological group, the
-based factor of their pointwise product at $x$ is the based factor of $f$ times the
-conjugate of the based factor of $h$ by $f(z)$. Their values at $z$ multiply in order.
+right-normalized factors $u_f(x)=f(x)f(z)^{-1}$ satisfy
+$u_{fh}(x)=u_f(x)f(z)u_h(x)f(z)^{-1}$. The other coordinate is $(fh)(z)=f(z)h(z)$.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
