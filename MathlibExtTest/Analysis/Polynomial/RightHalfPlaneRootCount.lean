@@ -18,11 +18,15 @@ open Polynomial Set
 example : ((X - C 1 : ℂ[X]) ^ 2).rightHalfPlaneRootCount = 2 := by
   classical
   rw [rightHalfPlaneRootCount, finsum_mem_def, finsum_eq_single _ (1 : ℂ)]
-  · simp [Set.indicator, rootMultiplicity_X_sub_C_pow]
+  · rw [Set.indicator_of_mem (show (1 : ℂ) ∈ {w : ℂ | 0 < w.re} by simp)]
+    exact rootMultiplicity_X_sub_C_pow 1 2
   · intro z hz
     have hn : ¬ ((X - C 1 : ℂ[X]) ^ 2).IsRoot z := by
       simpa [IsRoot.def, sub_eq_zero] using hz
-    simp [rootMultiplicity_eq_zero hn]
+    by_cases hm : z ∈ {w : ℂ | 0 < w.re}
+    · rw [Set.indicator_of_mem hm]
+      exact rootMultiplicity_eq_zero hn
+    · exact Set.indicator_of_notMem hm _
 
 example : (X : ℂ[X]).rightHalfPlaneRootCount = 0 := by
   classical

@@ -122,7 +122,7 @@ private theorem masterEntry {n m : ℕ} (D : Extension n m) (x : Fin (n + m) →
   have hU : DifferentiableAt ℝ (D.U i).mulVec x := L.differentiableAt
   calc
     _ = jacobianMatrix (D.a ∘ (D.U i).mulVec) x i j := by
-      simp [jacobianMatrix, production, Fin.append_left, Function.comp_def]
+      simp [jacobianMatrix, production, Fin.append_left]
     _ = _ := by rw [jacobianMatrix_comp _ _ _ hU (D.diff_a _), jacobianMatrix_fun_mulVec]
 
 private theorem moduleEntry {n m : ℕ} (D : Extension n m) (x : Fin (n + m) → ℝ)
@@ -182,6 +182,7 @@ theorem equivalent_of_gain_conditions {n m : ℕ} (D : Extension n m)
     · simpa only [lift, Fin.append_left, Pi.zero_apply] using hz s
     · change 0 ≤ Fin.append z (D.G *ᵥ z) (Fin.natAdd n r)
       rw [Fin.append_right]
+      simp only [Matrix.mulVec, dotProduct]
       exact Finset.sum_nonneg fun j _ => mul_nonneg (hG r j) (hz j)
   · intro he
     funext i
