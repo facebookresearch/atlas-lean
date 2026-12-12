@@ -12,17 +12,18 @@ $$
 w = ID_1 \# ID_3 \# ID_5 \cdots \# ID_{2k-1} \,\$\, ID_{2k}^R \# \cdots \# ID_6^R \# ID_4^R \# ID_2^R ,
 $$
 
-where $ID_i$ is the configuration of $Z$ after $i-1$ moves, written over an alphabet $\Sigma$, and $ID^R$ is the reverse of $ID$.
+where the $ID_i$ are the successive configurations of $Z$, written over an alphabet $\Sigma$, and $ID^R$ is the reverse of $ID$.
 
 A machine $M_1$ of the model above accepts exactly the words of this shape that encode a halting computation. On an input $x$ it enters a rejecting state $q_r$ unless $x$ has the displayed format, which the finite control detects, and unless each of the following holds: $ID_1$ is the initial configuration of $Z$ on the blank tape; $ID_{2k}$ is a halting configuration; and $ID_{i+1}$ is a successor of $ID_i$ for every $i$. Otherwise it enters the accepting state $q_h$.
 
-The two stores give the comparisons: reading the first half, $M_1$ pushes the odd configurations on one store while comparing consecutive ones, and reading the second half it pops them against the reversed even configurations, so each store pushes and then pops once. Every move reads a symbol, and the machine is deterministic. The construction is essentially that of Baker and Book.
+The two stores carry the comparisons, in two interleaved series. The first store pushes $ID_1, ID_3, \dots, ID_{2k-1}$ while the first half of the input is read; once the marker is passed it pops $ID_{2k-1}^R$ against $ID_{2k}^R$, then $ID_{2k-3}^R$ against $ID_{2k-2}^R$, and so on, which checks the pairs $(ID_{2j-1}, ID_{2j})$. The second store pushes $ID_3, \dots, ID_{2k-1}$, idles while $ID_{2k}^R$ is read, and then pops $ID_{2k-1}^R$ against $ID_{2k-2}^R$, then $ID_{2k-3}^R$ against $ID_{2k-4}^R$, and so on, which checks the pairs $(ID_{2j}, ID_{2j+1})$. Each store therefore pushes and then pops, one reversal each; every move reads one input symbol; and whether a configuration follows its predecessor is decided by the finite control from the window of symbols it compares. The construction is essentially that of Baker and Book.
 
 Thus $L(M_1)$ is nonempty exactly when $Z$ halts on the blank tape, and emptiness for the model is undecidable.
 
 ## Depends on
 
 - [Real-time deterministic two-pushdown automata with one reversal each](real-time-deterministic-two-pushdown-automata.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

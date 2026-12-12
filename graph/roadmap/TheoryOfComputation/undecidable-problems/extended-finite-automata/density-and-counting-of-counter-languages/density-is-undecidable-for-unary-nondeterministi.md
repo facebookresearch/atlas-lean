@@ -20,7 +20,7 @@ nondeterminism is used here.
 
 ## Proof depends on
 
-- [Density is undecidable for real-time deterministic two-pushdown automata](density-of-real-time-two-pushdown-automata.md)
+- [Emptiness is undecidable for real-time deterministic two-pushdown automata](emptiness-of-real-time-two-pushdown-automata.md)
 
 ## Expansion
 

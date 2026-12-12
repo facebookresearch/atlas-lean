@@ -12,11 +12,16 @@ Emptiness is undecidable for this model, by [emptiness is undecidable for real-t
 
 The source draws the corollary from Proposition 7 without checking the closure property for this family; the argument above is the verification, and it is where the real-time and one-reversal constraints are used.
 
-The source conjectures that density is decidable for unary languages of one-way deterministic two-pushdown machines, while for nondeterministic ones it is undecidable already over a unary alphabet; that case is [density is undecidable for unary nondeterministic two-pushdown machines](density-is-undecidable-for-unary-nondeterministi.md).
+For nondeterministic machines density is undecidable already over a unary alphabet; that case is [density is undecidable for unary nondeterministic two-pushdown machines](density-is-undecidable-for-unary-nondeterministi.md).
+
+### The source's claims beyond the statement above
+
+Of the unary case for deterministic machines the source writes: "It is not clear whether (or not) the result above can be extended to unary languages accepted by one-way deterministic two pushdown machines. In fact, we conjecture that density is decidable for this model." (arXiv:1903.03018v1, page 8, after Corollary 10.)
 
 ## Depends on
 
 - [Real-time deterministic two-pushdown automata with one reversal each](real-time-deterministic-two-pushdown-automata.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 
 ## Proof depends on

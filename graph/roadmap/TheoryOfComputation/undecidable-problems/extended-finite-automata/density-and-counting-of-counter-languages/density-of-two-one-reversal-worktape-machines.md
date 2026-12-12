@@ -15,6 +15,7 @@ The boundary lies between one and two worktapes: for a nondeterministic Turing m
 ## Depends on
 
 - [Real-time deterministic two-pushdown automata with one reversal each](real-time-deterministic-two-pushdown-automata.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 
 ## Proof depends on

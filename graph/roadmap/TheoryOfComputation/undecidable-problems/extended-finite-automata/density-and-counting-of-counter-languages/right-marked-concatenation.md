@@ -10,7 +10,9 @@ $$
 
 The marker $\$$ is not a letter of $L$, though it may be a letter of $R$.
 
-A family $\mathcal L$ of languages is *closed under right marked concatenation with regular languages* if $L\$R \in \mathcal L$ for every $L \in \mathcal L$ over an alphabet $\Sigma$, every $\$ \notin \Sigma$ and every regular $R \subseteq (\Sigma \cup \{\$\})^*$. For a family given by a class of machines, the closure is used effectively below: from a machine for $L$ and an automaton for $R$ one constructs a machine of the class for $L\$R$.
+A family $\mathcal L$ of languages is *closed under right marked concatenation with regular languages* if $L\$R \in \mathcal L$ for every $L \in \mathcal L$ over an alphabet $\Sigma$, every $\$ \notin \Sigma$ and every regular $R \subseteq (\Sigma \cup \{\$\})^*$.
+
+For a family presented by a class of machines, say that it is *effectively closed under right marked concatenation with regular languages* if, in addition, a machine of the class for $L\$R$ can be computed from a machine of the class for $L$ and a finite automaton for $R$. The reduction below uses the closure in this effective form.
 
 ## Depends on
 
