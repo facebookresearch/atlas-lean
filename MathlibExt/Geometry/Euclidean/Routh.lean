@@ -59,7 +59,6 @@ theorem routh :
         ((x * y * z - 1) ^ 2 / ((x * y + y + 1) * (y * z + z + 1) * (z * x + x + 1))) *
           (MeasureTheory.volume (convexHull ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))))).toReal := by
   intro A B C D E F P Q R x y z hx hy hz hxyz hvol hD hE hF hPBE hPCF hQCF hQAD hRAD hRBE
-  have hx1 : x + 1 ≠ 0 := by positivity
   have hy1 : y + 1 ≠ 0 := by positivity
   have hz1 : z + 1 ≠ 0 := by positivity
   have hS1 : y * z + z + 1 ≠ 0 := by positivity
@@ -125,10 +124,6 @@ theorem routh :
     ring
   have hdetf : f.det = Mf.det := by rw [← hTM, LinearMap.det_toMatrix]
   set T₀ : Set (EuclideanSpace ℝ (Fin 2)) := convexHull ℝ ({0, b 0, b 1} : Set (EuclideanSpace ℝ (Fin 2))) with hT₀
-  have hT0 : f '' T₀ = convexHull ℝ ({0, u, v} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    rw [hT₀, LinearMap.image_convexHull]
-    congr 1
-    rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, map_zero, hfu, hfv]
   have htransHull : ∀ (O X Y Z : EuclideanSpace ℝ (Fin 2)),
       convexHull ℝ ({X, Y, Z} : Set (EuclideanSpace ℝ (Fin 2)))
         = (fun x => O +ᵥ x) '' convexHull ℝ ({X - O, Y - O, Z - O} : Set (EuclideanSpace ℝ (Fin 2))) := by
@@ -171,16 +166,27 @@ theorem routh :
     intro a b c
     have hce : ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2))) = ↑({a, b, c} : Finset (EuclideanSpace ℝ (Fin 2))) := by simp
     rw [hce]; exact Finset.finite_toSet _
-  have hABC : convexHull ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2)))
-      = (fun x => A +ᵥ x) '' convexHull ℝ ({0, u, v} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    have h := htransHull A A B C
-    rwa [sub_self, ← hu, ← hv] at h
+  -- The triangle `O X Y` is the translate by `O` of the image of `T₀` under any linear map `L`
+  -- sending `b 0, b 1` to `X - O, Y - O`, so its area is `|det L|` times that of `T₀`.
+  have htriVol : ∀ (O X Y : EuclideanSpace ℝ (Fin 2))
+      (L : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)),
+      L (b 0) = X - O → L (b 1) = Y - O →
+      MeasureTheory.volume (convexHull ℝ ({O, X, Y} : Set (EuclideanSpace ℝ (Fin 2))))
+        = ENNReal.ofReal |L.det| * MeasureTheory.volume T₀ := by
+    intro O X Y L hLX hLY
+    have hLT0 : L '' T₀ = convexHull ℝ ({0, X - O, Y - O} : Set (EuclideanSpace ℝ (Fin 2))) := by
+      rw [hT₀, LinearMap.image_convexHull]
+      congr 1
+      rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, map_zero, hLX, hLY]
+    have hnullL : MeasureTheory.NullMeasurableSet (L '' T₀) MeasureTheory.volume := by
+      rw [hLT0]
+      exact hnull _ ((hfin3 0 (X - O) (Y - O)).isCompact_convexHull ℝ)
+    have hOXY := htransHull O O X Y
+    rw [sub_self, ← hLT0] at hOXY
+    rw [hOXY, htrans _ _ hnullL, MeasureTheory.Measure.addHaar_image_linearMap]
   have hvolABC : MeasureTheory.volume (convexHull ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))))
-      = ENNReal.ofReal |f.det| * MeasureTheory.volume T₀ := by
-    have hnull0 : MeasureTheory.NullMeasurableSet (f '' T₀) MeasureTheory.volume := by
-      rw [hT0]
-      exact hnull _ ((hfin3 0 u v).isCompact_convexHull ℝ)
-    rw [hABC, ← hT0, htrans _ _ hnull0, MeasureTheory.Measure.addHaar_image_linearMap]
+      = ENNReal.ofReal |f.det| * MeasureTheory.volume T₀ :=
+    htriVol A B C f hfu hfv
   have hdetne : f.det ≠ 0 := by
     intro h0
     apply hvol
@@ -232,42 +238,57 @@ theorem routh :
     exact sub_eq_zero.mp hac0
   have hsurj : Function.Surjective f := LinearMap.injective_iff_surjective.mp hinjf
   have hexist : ∀ (w : EuclideanSpace ℝ (Fin 2)), ∃ (s : ℝ) (t : ℝ),
-      w = A + s • u + t • v := by
+      w - A = s • u + t • v := by
     intro w
     obtain ⟨z, hz⟩ := hsurj (w - A)
     have hexp := hexpand z
     have hfz : f z = (z.ofLp 0) • u + (z.ofLp 1) • v := by
       conv_lhs => rw [hexp]
       rw [map_add, map_smul, map_smul, hfu, hfv]
-    refine ⟨z.ofLp 0, z.ofLp 1, ?_⟩
-    have hw : w = A + f z := by rw [hz]; abel
-    rw [hw, hfz, add_assoc]
-  -- Coordinates of P
-  obtain ⟨sP, tP, hsPtP⟩ := hexist P
-  have hPsPtP : P - A = sP • u + tP • v := by rw [hsPtP]; abel
-  have hPseg1 : P ∈ segment ℝ B E := by rw [← convexHull_pair]; exact hPBE
-  rw [segment_eq_image] at hPseg1
-  obtain ⟨lam, -, hlamP⟩ := hPseg1
-  have hlamP' : (1 - lam) • B + lam • E = P := hlamP
-  have hPeq1 : P - A = (1 - lam) • u + (lam * y / (y + 1)) • v := by
-    have hbase := aff (1 - lam) lam B E (by ring)
-    rw [hlamP'] at hbase
-    rw [hbase, ← hu, hEA, ← mul_smul,
-      show lam * (y / (y + 1)) = lam * y / (y + 1) from by ring]
-  have hPseg2 : P ∈ segment ℝ C F := by rw [← convexHull_pair]; exact hPCF
-  rw [segment_eq_image] at hPseg2
-  obtain ⟨mu, -, hmuP⟩ := hPseg2
-  have hmuP' : (1 - mu) • C + mu • F = P := hmuP
-  have hPeq2 : P - A = (mu / (z + 1)) • u + (1 - mu) • v := by
-    have hbase := aff (1 - mu) mu C F (by ring)
-    rw [hmuP'] at hbase
-    rw [hbase, ← hv, hFA, ← mul_smul,
-      show mu * (1 / (z + 1)) = mu / (z + 1) from by ring]
+    exact ⟨z.ofLp 0, z.ofLp 1, by rw [← hz, hfz]⟩
+  -- A point `W` of the segment `XY` satisfies `W - A = (1 - l) • (X - A) + l • (Y - A)`
+  have hseg : ∀ (X Y W : EuclideanSpace ℝ (Fin 2)),
+      W ∈ convexHull ℝ ({X, Y} : Set (EuclideanSpace ℝ (Fin 2))) →
+      ∃ l : ℝ, W - A = (1 - l) • (X - A) + l • (Y - A) := by
+    intro X Y W hW
+    rw [convexHull_pair, segment_eq_image] at hW
+    obtain ⟨l, -, hl⟩ := hW
+    refine ⟨l, ?_⟩
+    rw [← hl]
+    exact aff (1 - l) l X Y (by ring)
+  -- Coordinates `(s, t)` of a point of each of the segments `BE`, `CF` and `AD`
+  have hBE : ∀ (X : EuclideanSpace ℝ (Fin 2)) (s t : ℝ), X - A = s • u + t • v →
+      X ∈ convexHull ℝ ({B, E} : Set (EuclideanSpace ℝ (Fin 2))) →
+      ∃ l : ℝ, s = 1 - l ∧ t = l * y / (y + 1) := by
+    intro X s t hst hX
+    obtain ⟨l, hl⟩ := hseg B E X hX
+    refine ⟨l, uniq' s t (1 - l) (l * y / (y + 1)) ?_⟩
+    rw [← hst, hl, ← hu, hEA, ← mul_smul,
+      show l * (y / (y + 1)) = l * y / (y + 1) from by ring]
+  have hCF : ∀ (X : EuclideanSpace ℝ (Fin 2)) (s t : ℝ), X - A = s • u + t • v →
+      X ∈ convexHull ℝ ({C, F} : Set (EuclideanSpace ℝ (Fin 2))) →
+      ∃ m : ℝ, s = m / (z + 1) ∧ t = 1 - m := by
+    intro X s t hst hX
+    obtain ⟨m, hm⟩ := hseg C F X hX
+    refine ⟨m, uniq' s t (m / (z + 1)) (1 - m) ?_⟩
+    rw [← hst, hm, ← hv, hFA, ← mul_smul,
+      show m * (1 / (z + 1)) = m / (z + 1) from by ring]
     exact add_comm _ _
-  have eP1 : sP = 1 - lam ∧ tP = lam * y / (y + 1) :=
-    uniq' sP tP (1 - lam) (lam * y / (y + 1)) (by rw [← hPsPtP]; exact hPeq1)
-  have eP2 : sP = mu / (z + 1) ∧ tP = 1 - mu :=
-    uniq' sP tP (mu / (z + 1)) (1 - mu) (by rw [← hPsPtP]; exact hPeq2)
+  have hAD : ∀ (X : EuclideanSpace ℝ (Fin 2)) (s t : ℝ), X - A = s • u + t • v →
+      X ∈ convexHull ℝ ({A, D} : Set (EuclideanSpace ℝ (Fin 2))) → s = t * x := by
+    intro X s t hst hX
+    obtain ⟨n, hn⟩ := hseg A D X hX
+    have hnst : s = n * x / (x + 1) ∧ t = n / (x + 1) := by
+      refine uniq' s t (n * x / (x + 1)) (n / (x + 1)) ?_
+      rw [← hst, hn, sub_self, smul_zero, zero_add, hDA, smul_add, ← mul_smul, ← mul_smul,
+        show n * (x / (x + 1)) = n * x / (x + 1) from by ring,
+        show n * (1 / (x + 1)) = n / (x + 1) from by ring]
+    rw [hnst.1, hnst.2]
+    ring
+  -- Coordinates of P
+  obtain ⟨sP, tP, hPsPtP⟩ := hexist P
+  obtain ⟨lam, eP1⟩ := hBE P sP tP hPsPtP hPBE
+  obtain ⟨mu, eP2⟩ := hCF P sP tP hPsPtP hPCF
   have hlam : lam * (y * z + z + 1) = z * (y + 1) := by
     have g1 : sP * (z + 1) = mu := (eq_div_iff hz1).mp eP2.1
     have m1 : mu = (1 - lam) * (z + 1) := by rw [← g1, eP1.1]
@@ -279,73 +300,18 @@ theorem routh :
   have hsP : sP = 1 / (y * z + z + 1) := by rw [eP1.1, hlamv]; field_simp <;> ring
   have htP : tP = y * z / (y * z + z + 1) := by rw [eP1.2, hlamv]; field_simp
   -- Coordinates of Q
-  obtain ⟨sQ, tQ, hsQtQ⟩ := hexist Q
-  have hQsQtQ : Q - A = sQ • u + tQ • v := by rw [hsQtQ]; abel
-  have hQseg1 : Q ∈ segment ℝ C F := by rw [← convexHull_pair]; exact hQCF
-  rw [segment_eq_image] at hQseg1
-  obtain ⟨muQ, -, hmuQ⟩ := hQseg1
-  have hmuQ' : (1 - muQ) • C + muQ • F = Q := hmuQ
-  have hQeq1 : Q - A = (muQ / (z + 1)) • u + (1 - muQ) • v := by
-    have hbase := aff (1 - muQ) muQ C F (by ring)
-    rw [hmuQ'] at hbase
-    rw [hbase, ← hv, hFA, ← mul_smul,
-      show muQ * (1 / (z + 1)) = muQ / (z + 1) from by ring]
-    exact add_comm _ _
-  have hQseg2 : Q ∈ segment ℝ A D := by rw [← convexHull_pair]; exact hQAD
-  rw [segment_eq_image] at hQseg2
-  obtain ⟨nuQ, -, hnuQ⟩ := hQseg2
-  have hnuQ' : (1 - nuQ) • A + nuQ • D = Q := hnuQ
-  have hQeq2 : Q - A = (nuQ * x / (x + 1)) • u + (nuQ / (x + 1)) • v := by
-    have hbase := aff (1 - nuQ) nuQ A D (by ring)
-    rw [hnuQ'] at hbase
-    rw [hbase, sub_self, smul_zero, zero_add, hDA, smul_add, ← mul_smul, ← mul_smul,
-      show nuQ * (x / (x + 1)) = nuQ * x / (x + 1) from by ring,
-      show nuQ * (1 / (x + 1)) = nuQ / (x + 1) from by ring]
-  have eQ1 : sQ = muQ / (z + 1) ∧ tQ = 1 - muQ :=
-    uniq' sQ tQ (muQ / (z + 1)) (1 - muQ) (by rw [← hQsQtQ]; exact hQeq1)
-  have eQ2 : sQ = nuQ * x / (x + 1) ∧ tQ = nuQ / (x + 1) :=
-    uniq' sQ tQ (nuQ * x / (x + 1)) (nuQ / (x + 1)) (by rw [← hQsQtQ]; exact hQeq2)
+  obtain ⟨sQ, tQ, hQsQtQ⟩ := hexist Q
+  obtain ⟨muQ, eQ1⟩ := hCF Q sQ tQ hQsQtQ hQCF
+  have esQ : sQ = tQ * x := hAD Q sQ tQ hQsQtQ hQAD
   have eQ1s : sQ * (z + 1) = muQ := (eq_div_iff hz1).mp eQ1.1
-  have eQ2s : sQ * (x + 1) = nuQ * x := (eq_div_iff hx1).mp eQ2.1
-  have eQ2t : tQ * (x + 1) = nuQ := (eq_div_iff hx1).mp eQ2.2
-  have esQ : sQ = tQ * x := by
-    have e5 : sQ * (x + 1) = (tQ * x) * (x + 1) := by rw [eQ2s, ← eQ2t]; ring
-    exact mul_right_cancel₀ hx1 e5
   have htQ : tQ * (z * x + x + 1) = 1 := by
     linear_combination eQ1.2 + eQ1s - (z + 1) * esQ
   have htvQ : tQ = 1 / (z * x + x + 1) := (eq_div_iff hS2).mpr htQ
   have hsQ : sQ = x / (z * x + x + 1) := by rw [esQ, htvQ]; ring
   -- Coordinates of R
-  obtain ⟨sR, tR, hsRtR⟩ := hexist R
-  have hRsRtR : R - A = sR • u + tR • v := by rw [hsRtR]; abel
-  have hRseg1 : R ∈ segment ℝ A D := by rw [← convexHull_pair]; exact hRAD
-  rw [segment_eq_image] at hRseg1
-  obtain ⟨nuR, -, hnuR⟩ := hRseg1
-  have hnuR' : (1 - nuR) • A + nuR • D = R := hnuR
-  have hReq1 : R - A = (nuR * x / (x + 1)) • u + (nuR / (x + 1)) • v := by
-    have hbase := aff (1 - nuR) nuR A D (by ring)
-    rw [hnuR'] at hbase
-    rw [hbase, sub_self, smul_zero, zero_add, hDA, smul_add, ← mul_smul, ← mul_smul,
-      show nuR * (x / (x + 1)) = nuR * x / (x + 1) from by ring,
-      show nuR * (1 / (x + 1)) = nuR / (x + 1) from by ring]
-  have hRseg2 : R ∈ segment ℝ B E := by rw [← convexHull_pair]; exact hRBE
-  rw [segment_eq_image] at hRseg2
-  obtain ⟨lamR, -, hlamR⟩ := hRseg2
-  have hlamR' : (1 - lamR) • B + lamR • E = R := hlamR
-  have hReq2 : R - A = (1 - lamR) • u + (lamR * y / (y + 1)) • v := by
-    have hbase := aff (1 - lamR) lamR B E (by ring)
-    rw [hlamR'] at hbase
-    rw [hbase, ← hu, hEA, ← mul_smul,
-      show lamR * (y / (y + 1)) = lamR * y / (y + 1) from by ring]
-  have eR1 : sR = 1 - lamR ∧ tR = lamR * y / (y + 1) :=
-    uniq' sR tR (1 - lamR) (lamR * y / (y + 1)) (by rw [← hRsRtR]; exact hReq2)
-  have eR2 : sR = nuR * x / (x + 1) ∧ tR = nuR / (x + 1) :=
-    uniq' sR tR (nuR * x / (x + 1)) (nuR / (x + 1)) (by rw [← hRsRtR]; exact hReq1)
-  have eR2s : sR * (x + 1) = nuR * x := (eq_div_iff hx1).mp eR2.1
-  have eR2t : tR * (x + 1) = nuR := (eq_div_iff hx1).mp eR2.2
-  have esR : sR = tR * x := by
-    have e5 : sR * (x + 1) = (tR * x) * (x + 1) := by rw [eR2s, ← eR2t]; ring
-    exact mul_right_cancel₀ hx1 e5
+  obtain ⟨sR, tR, hRsRtR⟩ := hexist R
+  have esR : sR = tR * x := hAD R sR tR hRsRtR hRAD
+  obtain ⟨lamR, eR1⟩ := hBE R sR tR hRsRtR hRBE
   have gR : lamR * y = tR * (y + 1) := (div_eq_iff hy1).mp eR1.2.symm
   have mR : lamR = 1 - tR * x := by rw [← esR, eR1.1]; ring
   have keyR : tR * (x * y + y + 1) = y := by
@@ -409,33 +375,15 @@ theorem routh :
       = (x * y * z - 1) ^ 2 / (((x * y + y + 1) * (y * z + z + 1)) * (z * x + x + 1)) := by
     rw [← LinearMap.det_toMatrix b g, hTMg, Matrix.det_fin_two, e00, e01, e10, e11]
     field_simp <;> ring
-  set T₁ : Set (EuclideanSpace ℝ (Fin 2)) := convexHull ℝ ({p', q', r'} : Set (EuclideanSpace ℝ (Fin 2))) with hT₁
-  have hgT0 : g '' T₀ = convexHull ℝ ({0, q' - p', r' - p'} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    rw [hT₀, LinearMap.image_convexHull]
-    congr 1
-    rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, map_zero, hgu, hgv]
-  have hT1 : T₁ = (fun x => p' +ᵥ x) '' (g '' T₀) := by
-    have h := htransHull p' p' q' r'
-    rw [sub_self, ← hT₁, ← hgT0] at h
-    exact h
-  have hvolT1 : MeasureTheory.volume T₁ = ENNReal.ofReal |g.det| * MeasureTheory.volume T₀ := by
-    have hnullg : MeasureTheory.NullMeasurableSet (g '' T₀) MeasureTheory.volume := by
-      rw [hgT0]
-      exact hnull _ ((hfin3 0 (q' - p') (r' - p')).isCompact_convexHull ℝ)
-    rw [hT1, htrans _ _ hnullg, MeasureTheory.Measure.addHaar_image_linearMap]
-  have hfT1 : f '' T₁ = convexHull ℝ ({P - A, Q - A, R - A} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    rw [hT₁, LinearMap.image_convexHull]
-    congr 1
-    rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, hfp', hfq', hfr']
-  have hnullfT1 : MeasureTheory.NullMeasurableSet (f '' T₁) MeasureTheory.volume := by
-    rw [hfT1]
-    exact hnull _ ((hfin3 (P - A) (Q - A) (R - A)).isCompact_convexHull ℝ)
-  have hPQR : convexHull ℝ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2))) = (fun x => A +ᵥ x) '' (f '' T₁) := by
-    rw [hfT1]; exact htransHull A P Q R
+  -- `f ∘ g` sends `b 0, b 1` to `Q - P, R - P`, so `htriVol` applies to the triangle `PQR`
+  have hfg0 : (f ∘ₗ g) (b 0) = Q - P := by
+    rw [LinearMap.comp_apply, hgu, map_sub, hfq', hfp', sub_sub_sub_cancel_right]
+  have hfg1 : (f ∘ₗ g) (b 1) = R - P := by
+    rw [LinearMap.comp_apply, hgv, map_sub, hfr', hfp', sub_sub_sub_cancel_right]
   have hvolPQR : MeasureTheory.volume (convexHull ℝ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2))))
       = ENNReal.ofReal |g.det| * MeasureTheory.volume (convexHull ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2)))) := by
-    rw [hPQR, htrans _ _ hnullfT1, MeasureTheory.Measure.addHaar_image_linearMap,
-      hvolT1, hvolABC]
+    rw [htriVol P Q R (f ∘ₗ g) hfg0 hfg1, LinearMap.det_comp, abs_mul,
+      ENNReal.ofReal_mul (abs_nonneg _), hvolABC]
     ring
   have hKnn : 0 ≤ (x * y * z - 1) ^ 2 / (((x * y + y + 1) * (y * z + z + 1)) * (z * x + x + 1)) := by
     positivity

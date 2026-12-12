@@ -101,40 +101,20 @@ private theorem mem_points_int {B : Box n} {x : Fin n → ℤ} :
 private theorem mem_splitLE {B : Box n} {x : Fin n → ℤ} {j : Fin n} {k : ℤ}
     (hk : k ≤ B.upper j) :
     x ∈ (B.splitLE j k).points ↔ x ∈ B.points ∧ x j ≤ k := by
-  simp only [mem_points_int, Box.splitLE]
-  constructor
-  · intro h
-    have hj : x j ≤ k := by simpa using (h j).2
-    refine ⟨fun i ↦ ⟨(h i).1, ?_⟩, hj⟩
-    by_cases hi : i = j
-    · subst i
-      exact hj.trans hk
-    · simpa [Function.update_of_ne hi] using (h i).2
-  · rintro ⟨hx, hj⟩ i
-    refine ⟨(hx i).1, ?_⟩
-    by_cases hi : i = j
-    · subst i
-      simpa using hj
-    · simpa [Function.update_of_ne hi] using (hx i).2
+  have hpts : (B.splitLE j k).points = {y ∈ B.points | y j ∈ Finset.Icc (B.lower j) k} := by
+    simp only [Box.points, Box.splitLE, Function.apply_update (fun i ↦ Finset.Icc (B.lower i))]
+    exact Fintype.piFinset_update_eq_filter_piFinset_mem _ j (Finset.Icc_subset_Icc_right hk)
+  rw [hpts, Finset.mem_filter, Finset.mem_Icc]
+  exact and_congr_right fun hx ↦ and_iff_right (mem_points_int.mp hx j).1
 
 private theorem mem_splitGE {B : Box n} {x : Fin n → ℤ} {j : Fin n} {k : ℤ}
     (hk : B.lower j ≤ k + 1) :
     x ∈ (B.splitGE j k).points ↔ x ∈ B.points ∧ k + 1 ≤ x j := by
-  simp only [mem_points_int, Box.splitGE]
-  constructor
-  · intro h
-    have hj : k + 1 ≤ x j := by simpa using (h j).1
-    refine ⟨fun i ↦ ⟨?_, (h i).2⟩, hj⟩
-    by_cases hi : i = j
-    · subst i
-      exact hk.trans hj
-    · simpa [Function.update_of_ne hi] using (h i).1
-  · rintro ⟨hx, hj⟩ i
-    refine ⟨?_, (hx i).2⟩
-    by_cases hi : i = j
-    · subst i
-      simpa using hj
-    · simpa [Function.update_of_ne hi] using (hx i).1
+  have hpts : (B.splitGE j k).points = {y ∈ B.points | y j ∈ Finset.Icc (k + 1) (B.upper j)} := by
+    simp only [Box.points, Box.splitGE, Function.apply_update (fun i a ↦ Finset.Icc a (B.upper i))]
+    exact Fintype.piFinset_update_eq_filter_piFinset_mem _ j (Finset.Icc_subset_Icc_left hk)
+  rw [hpts, Finset.mem_filter, Finset.mem_Icc]
+  exact and_congr_right fun hx ↦ and_iff_left (mem_points_int.mp hx j).2
 
 private theorem floor_cut_bounds {B : Box n} {v : Fin n → ℝ} (hv : B.Contains v)
     {j : Fin n} (hf : (⌊v j⌋ : ℝ) ≠ v j) : B.lower j ≤ ⌊v j⌋ ∧ ⌊v j⌋ < B.upper j :=
