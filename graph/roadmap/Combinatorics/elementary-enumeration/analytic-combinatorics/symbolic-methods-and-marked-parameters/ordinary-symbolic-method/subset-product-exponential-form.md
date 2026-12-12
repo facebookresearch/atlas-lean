@@ -19,4 +19,4 @@ Here $\exp(w)=\sum_{m\ge0}w^m/m!$ is the formal exponential of a series $w$ with
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, proof, "Powerset construction", p. 29, equation (23) (the exponential–logarithm transformation $A(z)=\exp(\log A(z))$, the expansion $\log(1+u)=u-u^2/2+u^3/3-\cdots$ and the exchange of the order of summation)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
-- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`PowerSeries.subst_exp_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L135) (`exp` and `log` are mutually inverse: substituting `log` into `exp` gives `1 + X`).
+- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`PowerSeries.subst_exp_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L135) (substituting `log` into `exp` gives `1 + X`).

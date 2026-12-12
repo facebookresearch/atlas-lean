@@ -15,8 +15,8 @@ where $w(U)=\sum_{\beta\in U}w(\beta)$ is the size of the subset $U$ and only fi
 ## Proof depends on
 
 - [Subsets of a finite class as a product of two-element classes](finite-class-subsets-as-a-product.md)
-- [Ordinary marked series of a Cartesian product](../marked-generating-functions/marked-cartesian-product.md), for the product rule, applied to classes without marks
-- [Ordinary marked series of a disjoint sum](../marked-generating-functions/marked-disjoint-sum.md), for the sum rule, applied to classes without marks
+- [Ordinary marked series of a Cartesian product](../marked-generating-functions/marked-cartesian-product.md), for the product rule, with the zero parameter vector ($d=1$, $\xi\equiv0$)
+- [Ordinary marked series of a disjoint sum](../marked-generating-functions/marked-disjoint-sum.md), for the sum rule, with the zero parameter vector ($d=1$, $\xi\equiv0$)
 
 ## Sources
 
