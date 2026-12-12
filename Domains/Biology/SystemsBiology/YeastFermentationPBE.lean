@@ -219,7 +219,8 @@ noncomputable def Parameters.divisions (q : Parameters) (X : State) (t m : ℝ) 
   q.divisionRate m * X.W t m
 
 /-- A classical solution on the time window `[0,τ]` consists of a physical trajectory with
-initial data `W₀,N₀,S₀,O₀,E₀=0`, nonnegative concentrations, density and temperature rates,
+initial data `W₀,N₀,S₀,O₀,E₀=0`, time continuity up to both endpoints, nonnegative
+concentrations, density and temperature rates,
 finite mass integrals, no transport through either endpoint, the growth–fragmentation equation
 in the open mass interval, and the nitrogen, oxygen, sugar and ethanol balances. Differential
 equations are imposed at interior times. This predicate makes no assertion of existence or
@@ -234,6 +235,13 @@ Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1 (positive-time evolution). -
 Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.2), (2.11), (2.13), (2.16), (2.19). -/
   initial : EqOn (X.W 0) W₀ (Icc q.lo q.hi : Set ℝ) ∧
     X.N 0 = N₀ ∧ X.S 0 = S₀ ∧ X.O 0 = O₀ ∧ X.E 0 = 0
+  /-- Density at each mass and all four concentrations are continuous on `[0,τ]`, including
+right continuity at the prescribed initial data and left continuity at the terminal time.
+Sources: classical initial-value interpretation of Schenk & Schulz, arXiv:2104.06777v1,
+(2.1)–(2.3), (2.10)–(2.19). -/
+  time_cont : (∀ m ∈ (Icc q.lo q.hi : Set ℝ), ContinuousOn (fun t ↦ X.W t m) (Icc 0 τ)) ∧
+    ContinuousOn X.N (Icc 0 τ) ∧ ContinuousOn X.S (Icc 0 τ) ∧
+    ContinuousOn X.O (Icc 0 τ) ∧ ContinuousOn X.E (Icc 0 τ)
   /-- At times in `[0,τ]` the four concentrations are nonnegative and `W` is nonnegative
 throughout the closed mass interval.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1 (densities and concentrations). -/

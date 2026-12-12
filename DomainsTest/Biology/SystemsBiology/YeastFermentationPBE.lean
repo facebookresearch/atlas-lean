@@ -43,6 +43,8 @@ example (q : Parameters) (T : ℝ) (hμ : 0 ≤ (q.mu.1 : ℝ) * T - q.mu.2)
   constructor
   · exact zero_lt_one
   · simp [sterile, EqOn]
+  · exact ⟨fun _ _ ↦ continuousOn_const, continuousOn_const, continuousOn_const,
+      continuousOn_const, continuousOn_const⟩
   · simp [sterile]
   · exact fun _ _ ↦ ⟨hμ, hβ, hK⟩
   · exact fun _ _ ↦ intervalIntegrable_const

@@ -92,7 +92,8 @@ theorem hasDerivAt_moment {a b d t : ℝ} {F B w w' : ℝ → ℝ} {p W : ℝ �
   let G (x : ℝ) := ∫ y in a..b, J x y
   have hG : IntervalIntegrable G volume a b := by
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
-    simpa only [G, intervalIntegral.integral_of_le hab] using h.birth_int.integral_prod_left
+    simpa only [G, J, IntegrableOn, intervalIntegral.integral_of_le hab] using
+      h.birth_int.integral_prod_left
   have swap : (∫ x in a..b, G x) = ∫ y in a..b, (∫ x in a..b, w x * p x y) * B y := by
     calc
       _ = ∫ y in a..b, ∫ x in a..b, J x y := by
@@ -104,7 +105,8 @@ theorem hasDerivAt_moment {a b d t : ℝ} {F B w w' : ℝ → ℝ} {p W : ℝ �
     simp only [v, G, J, intervalIntegral.integral_const_mul, balanceRate]
     ring
   have hA := h.flux_deriv_int.continuousOn_mul hw
-  have hAB := hA.neg.add (hG.const_mul 2)
+  have hneg : IntervalIntegrable (fun x ↦ -(w x * deriv F x)) volume a b := hA.neg
+  have hAB := hneg.add (hG.const_mul 2)
   have hv : IntervalIntegrable v volume a b := (hAB.sub h.division_int).sub (h.density_int.const_mul d)
   obtain ⟨U, hU, L, hL, hlip⟩ := h.time_lip
   have hdiff : ∀ᵐ x ∂volume, x ∈ uIoc a b →
@@ -123,7 +125,7 @@ theorem hasDerivAt_moment {a b d t : ℝ} {F B w w' : ℝ → ℝ} {p W : ℝ �
   dsimp only [v]
   rw [intervalIntegral.integral_sub (hAB.sub h.division_int) (h.density_int.const_mul d),
     intervalIntegral.integral_sub hAB h.division_int,
-    intervalIntegral.integral_add hA.neg (hG.const_mul 2), intervalIntegral.integral_neg,
+    intervalIntegral.integral_add hneg (hG.const_mul 2), intervalIntegral.integral_neg,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, parts, swap]
   ring
 
