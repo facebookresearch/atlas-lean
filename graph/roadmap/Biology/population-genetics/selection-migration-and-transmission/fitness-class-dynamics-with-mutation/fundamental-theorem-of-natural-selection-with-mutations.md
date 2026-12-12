@@ -1,30 +1,25 @@
 # Fundamental theorem of natural selection with mutations
 
-**Model.** Partition a population into classes $P_1, \dots, P_N \ge 0$ (not all zero) whose members share birth rate $b_i \ge 0$, death rate $d_i \ge 0$ and Malthusian fitness $m_i = b_i - d_i$. A birth to a parent in class $j$ produces an offspring in class $i$ with probability $f_{ij} \ge 0$, $\sum_i f_{ij} = 1$. Then
+**Model.** A nonempty finite set of classes has sizes $P_i$, birth rates $b_i$, death rates $d_i$ and [Malthusian fitnesses](malthusian-fitness.md) $m_i = b_i - d_i$, all real; $f_{ij}$ is read as the probability that a birth to a parent of class $j$ produces an offspring of class $i$. No sign or normalisation of $b$, $d$ or $f$ is assumed except where an item states one. The [fitness-class equation](field.md) is
 
-$$\frac{dP_i}{dt} = \sum_{j} b_j f_{ij} P_j - d_i P_i, \qquad i = 1, \dots, N .$$
+$$\frac{dP_i}{dt} = \sum_{j} b_j f_{ij} P_j - d_i P_i .$$
 
-Without mutation ($f_{ij} = \delta_{ij}$) this reduces to independent exponential growth $P_i' = m_i P_i$.
+Write $B_i^{\mathrm{in}} = \sum_j b_j f_{ij} P_j$ for the rate of [births into class $i$](births-in.md), $B_i^{\mathrm{out}} = b_i P_i$ for the rate of [births by its members](births-out.md), $|P| = \sum_i P_i$, $\bar m$ and $\mathrm{Var}(m)$ for the [mean](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness.md) and the [variance](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/fitness-variance.md) of $m$ under the [frequencies](frequency.md) $P/|P|$, and $W$ for the [matrix](fitness-class-matrix.md) with entries $w_{ij} = b_j f_{ij} - d_i \delta_{ij}$. The [mutational term](mutational-term.md) is $\frac{1}{|P|}\sum_i (B_i^{\mathrm{in}} - B_i^{\mathrm{out}})(m_i - \bar m)$.
 
-**Theorem.** With $|P| = \sum_i P_i$, mean fitness $\bar m = \sum_i P_i m_i / |P|$ and variance $\mathrm{Var}(m) = \sum_i P_i (m_i - \bar m)^2 / |P|$,
+**Theorem.**
 
-$$\frac{d\bar m}{dt} = \mathrm{Var}(m) + \frac{1}{|P|} \sum_{i} \Bigl( B_i^{\mathrm{in}} - B_i^{\mathrm{out}} \Bigr) (m_i - \bar m), \qquad B_i^{\mathrm{in}} = \sum_j b_j f_{ij} P_j, \quad B_i^{\mathrm{out}} = b_i P_i,$$
+1. The equation is $P' = WP$; without mutation ($f_{ij} = \delta_{ij}$) it is $P_i' = m_i P_i$, independent exponential growth.
+2. Let $P$ have the derivative given by the equation at a time $t$ with $|P(t)| \ne 0$. Then $\bar m$ along $P$ has the derivative
 
-where $B_i^{\mathrm{in}}$ is the rate at which individuals are born into class $i$ and $B_i^{\mathrm{out}}$ the rate at which members of class $i$ give birth. With $f_{ij} = \delta_{ij}$ the second term vanishes and $\bar m' = \mathrm{Var}(m)$, Fisher's fundamental theorem in its Malthusian form. The mutational term is the covariance between net birth flux into a class and the class's fitness deviation; it is negative when mutation moves births toward below-average classes, and then mean fitness can decrease even though $\mathrm{Var}(m) \ge 0$.
+    $$\mathrm{Var}(m) + \frac{1}{|P|}\sum_i \bigl(B_i^{\mathrm{in}} - B_i^{\mathrm{out}}\bigr)(m_i - \bar m)$$
 
-**Long-term behaviour.** Writing $W = (w_{ij})$ with $w_{ij} = b_j f_{ij} - d_i \delta_{ij}$, the system is $P' = WP$. $W$ has non-negative off-diagonal entries, so when it is irreducible the Perron–Frobenius theorem gives a simple real dominant eigenvalue $\lambda$ with a positive eigenvector $v$; the composition $P(t)/|P(t)|$ converges to $v/|v|$, and $\bar m(t)$ converges to $\lambda$, the long-run growth rate of the population.
-
-## Depends on
-
-- [Fisher's fundamental theorem of natural selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-select-sub.md)
-
-## Proof depends on
-
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
-
-## Expansion
-
-By the quotient rule, $\bar m' = \sum_i P_i' (m_i - \bar m) / |P|$. Substituting $P_i' = B_i^{\mathrm{in}} - d_i P_i$ and $-d_i = m_i - b_i$ gives $P_i' = (B_i^{\mathrm{in}} - B_i^{\mathrm{out}}) + m_i P_i$; the second piece contributes $\sum_i P_i m_i (m_i - \bar m)/|P| = \mathrm{Var}(m)$ since $\sum_i P_i (m_i - \bar m) = 0$. For the limit, $\bar m = \mathbf{1}^\top \mathrm{diag}(m) P / |P|$ and $\mathbf{1}^\top W = (m_j)_j^\top$ (because $\sum_i f_{ij} = 1$), so $\bar m = \mathbf{1}^\top W P / \mathbf{1}^\top P = |P|'/|P|$, which tends to $\lambda$ as $P$ aligns with $v$. When $f_{ij}$ depends only on $m_i - m_j$ and is skewed toward deleterious effects, as measured mutational distributions are, the mutational term can outweigh the variance, so a continuous supply of mutations does not by itself guarantee perpetual fitness increase. The paper's numerical results on that question concern finite populations, obtained by deleting classes whose size falls below one individual.
+    at $t$, everything evaluated at $P(t)$. This needs no sign or normalisation of $b$, $d$ or $f$.
+3. Without mutation the mutational term vanishes at every $P$, and the hypotheses of item 2 give the derivative $\mathrm{Var}(m)$: Fisher's fundamental theorem in its Malthusian form.
+4. If $\sum_i f_{ij} = 1$ for every $j$, the net birth flux $B^{\mathrm{in}} - B^{\mathrm{out}}$ sums to zero over the classes, so the mutational term is unchanged when $\bar m$ is replaced by any constant: in this sense it is a covariance over the classes between the net birth flux into a class and the class's fitness deviation.
+5. $\mathrm{Var}(m) \ge 0$ whenever every $P_i \ge 0$.
+6. Let $|P| > 0$. If mutation moves births toward below-average classes, in that $B_i^{\mathrm{in}} - B_i^{\mathrm{out}} \ge 0$ for every class with $m_i < \bar m$ and $\le 0$ for every class with $m_i > \bar m$, then the mutational term is $\le 0$, and $< 0$ when some class with $m_i \ne \bar m$ has $B_i^{\mathrm{in}} \ne B_i^{\mathrm{out}}$.
+7. Mean fitness can decrease although $\mathrm{Var}(m) > 0$: there are two-class data with $b, d \ge 0$, $f \ge 0$ and $\sum_i f_{ij} = 1$, and a solution $P$ positive on $[0, \infty)$, whose mean fitness is strictly decreasing there while its fitness variance is positive.
+8. **Long-term behaviour.** Let $b \ge 0$, $f \ge 0$ and $\sum_i f_{ij} = 1$ for every $j$. Then the off-diagonal entries of $W$ are nonnegative; the total size grows at the per-capita rate $\bar m$, that is $|P|$ has the derivative $\bar m\,|P|$ wherever $P$ solves the equation and $|P| \ne 0$; and if $W$ is [irreducible](../../../../Analysis/numerical-analysis/stationary-iterative-methods/is-support-irreducible.md), in that its off-diagonal support is strongly connected, there are $\lambda \in \mathbb R$ and $v$ with positive entries such that $Wv = \lambda v$, $\lambda$ is a simple root of the characteristic polynomial of $W$, every other complex eigenvalue $\mu$ of $W$ has $\operatorname{Re}\mu < \lambda$, and every solution on $[0, \infty)$ whose initial value is nonnegative and nonzero satisfies $P(t)/|P(t)| \to v/|v|$, $\bar m(P(t)) \to \lambda$ and $\log|P(t)|/t \to \lambda$ as $t \to \infty$: $\lambda$ is the long-run growth rate of the population.
 
 ## Sources
 
