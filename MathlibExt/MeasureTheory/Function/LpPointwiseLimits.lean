@@ -39,9 +39,8 @@ let $f_n,f$ be $L^p$ functions from a measure space into a normed abelian group.
 any function from that space into the same group.
 If $\|f_n-f\|_p\to0$ and $f_n(x)\to g(x)$ almost everywhere, then $g=f$ almost everywhere.
 
-Source: proved here. For the scalar subsequence argument when $1\le p<\infty$, see
-Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, Propositions 10.2(2) and 10.5, pp.
-84–85.
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0,
+Propositions 10.2(2) and 10.5, pp. 84–85.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_eq_of_tendsto_lpNorm_sub_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0)
     {F : ℕ → X → E} {f g : X → E} (hF : ∀ n, MemLp (F n) p μ) (hf : MemLp f p μ)
