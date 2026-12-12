@@ -55,7 +55,8 @@ Definitions only; no proof prerequisites.
 
 ## Sources
 
-- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Section 2.2 (encoding terms as programs). In arXiv:1902.07515v1 this is Section
-  2.2, with Definition 5 (the compilation $\gamma$), Definition 6 (the relation $P \rhd s$),
-  the definition of program and command size before Lemma 7, Definition 8 ($\varphi$) and
-  Definition 10 (substitution on programs).
+- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Section 2.2 (encoding terms as programs), with Definition 2.3 (the compilation
+  $\gamma$), Definition 2.4 (the relation $P \rhd s$), the definition of program and command
+  size before Lemma 2.1, Definition 2.5 ($\varphi$) and Definition 2.6 (substitution on
+  programs). In arXiv:1902.07515v1 these are Definitions 5, 6, 8 and 10 and the size
+  definition before Lemma 7.

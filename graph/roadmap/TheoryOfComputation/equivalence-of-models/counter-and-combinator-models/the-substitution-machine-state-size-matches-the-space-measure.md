@@ -8,10 +8,6 @@ $m'$ with $P \rhd t$ and
 
 $$m \le m' \le 2m.$$
 
-So the machine's space is within a constant factor of the space measure of the term, in both
-directions; the lower bound is what keeps a simulation from reporting a smaller space than the
-term uses, and the upper bound is what makes the overhead constant.
-
 ## Depends on
 
 - [The substitution machine](the-substitution-machine.md)
@@ -25,6 +21,6 @@ together with its comparison of term size and program size. Both are internal to
 
 ## Sources
 
-- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Section 3 (the two abstract machines; its Lemmas 3.1 to 3.4 are their step and
-  state-size bounds). In arXiv:1902.07515v1 this bound is Theorem 15 (substitution machine
-  state size), with the big-step space measure of Definition 25 and Lemma 27.
+- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Lemma 3.2 (substitution machine state size), with the big-step space measure of
+  Definition A.2 and Lemma A.2. In arXiv:1902.07515v1 these are Theorem 15, Definition 25 and
+  Lemma 27.

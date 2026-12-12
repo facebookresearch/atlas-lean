@@ -24,6 +24,5 @@ internal to the source.
 
 ## Sources
 
-- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Section 3 (the two abstract machines; its Lemmas 3.1 to 3.4 are their step and
-  state-size bounds). In arXiv:1902.07515v1 this bound is Theorem 16 (heap machine runtime),
-  with the big-step time measure of Definition 24 and Lemma 26.
+- Yannick Forster, Fabian Kunze and Marc Roth, "The Weak Call-by-Value λ-Calculus Is Reasonable for Both Time and Space", Proceedings of the ACM on Programming Languages 4 (POPL), Article 27, 2020: Lemma 3.3 (heap machine runtime), with the big-step time measure of Definition A.1
+  and Lemma A.1. In arXiv:1902.07515v1 these are Theorem 16, Definition 24 and Lemma 26.
