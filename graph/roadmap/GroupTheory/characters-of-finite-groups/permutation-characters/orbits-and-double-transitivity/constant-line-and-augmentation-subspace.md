@@ -1,6 +1,6 @@
 # The constant line and its augmentation complement
 
-Let a finite group $G$ act on a nonempty finite set $X$. In $\mathbb C[X]$ the vector $\sum_{x\in X}e_x$ spans a copy of the trivial representation. It has a $G$-invariant direct complement consisting of the vectors $\sum_{x\in X}a_xe_x$ with $\sum_{x\in X}a_x=0$.
+Let a finite group $G$ act on a nonempty finite set $X$, and let $\mathbb C[X]$ be the complex vector space with basis $(e_x)_{x\in X}$, on which $G$ acts by $g\cdot e_x=e_{gx}$. The vector $\sum_{x\in X}e_x$ spans a copy of the trivial representation. It has a $G$-invariant direct complement consisting of the vectors $\sum_{x\in X}a_xe_x$ with $\sum_{x\in X}a_x=0$.
 
 ## Depends on
 
