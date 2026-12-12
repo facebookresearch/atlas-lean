@@ -7,3 +7,7 @@
 - [Quotient Decompose](quotient-decompose.md)
 - [Graded Algebra](graded-algebra.md)
 - [Decompose mk](decompose-mk.md)
+
+## Bounds and prime intersections
+
+- [Homogeneous bounds and prime intersections](homogeneous-bounds-and-prime-intersections/README.md)
