@@ -1,30 +1,20 @@
 # Number of most closely related reference haplotypes under the Kingman coalescent
 
-Consider a target haplotype and $n \ge 1$ reference haplotypes whose genealogy at a site is a Kingman coalescent tree on $n + 1$ exchangeable leaves (neutral, panmictic, constant or time-varying population size; only the topology matters below). The **most closely related reference haplotypes** of the target are the $u \ge 1$ reference leaves descending from the branch on which the target lineage first coalesces with the reference genealogy. An idealized imputation method that copies these haplotypes with equal weight imputes dosage $\hat g = j/u$ when $j$ of them carry the derived allele.
+**Setting.** Let $n \ge 1$. A target haplotype, labelled $0$, and $n$ reference haplotypes, labelled $1, \dots, n$, have a genealogy at a site whose topology is a ranked labeled history of the $n+1$ leaves under *random joining*: at each step the pair of lineages that merge is uniform among all current pairs of lineages, independently of the earlier steps. Only the topology enters, not the coalescence times or any mutations. The **first partner** of the target is the other lineage in the first merger that involves the target lineage, and the **most closely related reference haplotypes** are the reference leaves descending from it. Let $U$ be their number; it is at least $1$, since the first partner is a lineage of reference leaves only.
 
-**Lemma (Si, Vanderwerff and Zöllner 2021, Eq. 1).** In a Kingman coalescent with $m$ lineages, the probability that a specified set of $k$ lineages ($1 \le k \le m - 1$) all coalesce among themselves before any of them coalesces with one of the other $m - k$ lineages is
+**Theorem.** For every integer $u \ge 0$,
 
-$$q_{k, m-k} = \frac{2\,(k - 1)!\,(m - k)!}{(k + 1)\,(m - 1)!}.$$
+$$\mathbb{P}(U = u) = \begin{cases} \dfrac{4}{u(u+1)(u+2)} & 1 \le u \le n-1, \\[2ex] \dfrac{2}{n(n+1)} & u = n, \\[2ex] 0 & u = 0 \text{ or } u > n. \end{cases}$$
 
-**Proposition (Si, Vanderwerff and Zöllner 2021, Eqs. 2–3).** The number $U$ of most closely related reference haplotypes has law
+In particular, however large the reference panel, the target typically has only one or two equally close templates.
 
-$$\mathbb{P}(U = u; n) = \frac{4}{u(u + 1)(u + 2)} \quad (1 \le u \le n - 1), \qquad \mathbb{P}(U = n; n) = \frac{2}{n(n + 1)},$$
+## Remarks
 
-and mean
+The source's claims beyond the statement above. It says that "This probability depends only the topology of the genealogy, independent from mutation events", and works with the genealogy of Kingman's coalescent, whose topology has the random-joining law (Kingman 1982); that derivation from the coalescent process is not part of the theorem above. It computes the mean from the law: "The expected number of best templates is close to 2 when the reference is large", with
 
-$$\mathbb{E}[U; n] = \frac{2n}{n + 1} \longrightarrow 2 \quad (n \to \infty).$$
+$$\mathbb{E}[U] = \sum_{u=1}^{n} u\,\mathbb{P}(U = u) = \frac{2n}{n+1} \approx 2 \qquad \text{(Eq. (3), Methods, "Number of most closely related templates")}.$$
 
-In particular, however large the reference panel, the target typically has only one or two equally close templates, which bounds how well a rare variant private to a few closely related haplotypes can be imputed.
-
-## Depends on
-
-- [Kingman's coalescent](../coalescents/merger-rate-dirac-zero.md)
-- [The Li–Stephens copying model](../../population-structure/li-stephens-haplotype-copying-model/hmm.md)
-
-## Proof depends on
-
-- [Clade probability](../multispecies-coalescent/random-joining-is-clade.md)
-- [Kingman's coalescent](../coalescents/merger-rate-dirac-zero.md)
+For the law it uses the probability, attributed there to Wiuf and Donnelly (1999), "that a set of $k$ lines coalesce before they coalesce with any line among the rest $n-k$", which is $q_{k,n-k} = \dfrac{2\,(k-1)!\,(n-k)!}{(k+1)\,(n-1)!}$ (Eq. (1)), and the factorisation $\mathbb{P}(U = u) = q_{u+1,\,n-u}\, q_{u,1} \binom{n}{u}$ for $u < n$ (Eq. (2)).
 
 ## Expansion
 
