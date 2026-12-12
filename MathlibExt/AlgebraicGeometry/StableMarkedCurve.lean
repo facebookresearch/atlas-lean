@@ -49,7 +49,7 @@ of genus `g`.
 * F. F. Knudsen, *The projectivity of the moduli space of stable curves, II: The stacks
   `M_{g,n}`*, Math. Scand. 52 (1983) 161–199, §1, Definition 1.1 (p. 162),
   <https://doi.org/10.7146/math.scand.a-12001>.
-* The Stacks Project, Section 29.55, Normalization: Definition 29.55.1 (Tag 035E) and
+* The Stacks Project, Section 29.55, Normalization: Definition 29.55.1 (Tag 035N) and
   Lemma 29.55.6 (Tag 0CDV), <https://stacks.math.columbia.edu/tag/035E>.
 -/
 
@@ -107,7 +107,7 @@ normalization of `C` in `Spec κ(η)`, the integral closure of `𝒪_C` in the r
 The normalization of a scheme `C` whose quasi-compact opens have finitely many irreducible
 components is its relative normalization in `∐_Z Spec κ(η_Z)`, and it is the disjoint union of the
 normalizations of the components `Z` with their reduced structure (Stacks Project, Definition
-29.55.1, Tag 035E, and Lemma 29.55.6, Tag 0CDV); `C_Z` is the piece over `Spec κ(η_Z)`. These
+29.55.1, Tag 035N, and Lemma 29.55.6, Tag 0CDV); `C_Z` is the piece over `Spec κ(η_Z)`. These
 identifications are standard and are not proved here. -/
 def componentNormalization (C : Over (Spec (.of k)))
     (Z : irreducibleComponents C.left) : Scheme.{u} :=
