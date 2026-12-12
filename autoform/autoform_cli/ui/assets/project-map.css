@@ -124,6 +124,11 @@ body.pm-page { background: var(--pm-bg); color: var(--pm-fg); font: 14px/1.45 va
 .pm-route.pm-proof { stroke-dasharray: 6 4; }
 .pm-route.pm-involved { stroke: var(--pm-accent); opacity: 1; }
 .pm-route.pm-implied { opacity: .45; stroke-width: 1.25px; }
+/* A part's links at rest are solid, as the paths of a trunk share pixels: faint, they take a pale colour, never a
+   translucent one that would add up. */
+.pm-route.pm-part-route { opacity: 1; }
+.pm-route.pm-part-route.pm-dimmed { stroke: color-mix(in srgb, var(--pm-edge) 38%, color-mix(in srgb, var(--pm-bg) 55%, var(--pm-region))); }
+.pm-arrow-faint path { fill: color-mix(in srgb, var(--pm-edge) 38%, color-mix(in srgb, var(--pm-bg) 55%, var(--pm-region))); }
 .pm-arrow path { fill: var(--pm-edge); }
 .pm-arrow-on path { fill: var(--pm-accent); }
 .pm-result > rect { stroke-width: 1; cursor: pointer; }
