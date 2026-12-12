@@ -9,8 +9,9 @@ such that the closed Euclidean $\delta$-ball about every $\sigma(t)$ lies in $F$
 
 Let $G_n=(V_n,E_n)$ be the simplified roadmap on $s$ and $n$ independent
 uniform samples from $F$: distinct vertices at distance at most $r$ are joined
-when their straight segment lies in $F$. For this fixed problem and radius,
-there exist $a>0$ and $n_0\in\mathbb N$ such that, for every $n>n_0$,
+when their straight segment lies in $F$. The weaker, per-instance statement is
+that for this fixed problem and radius there exist $a>0$ and $n_0\in\mathbb N$
+such that, for every $n>n_0$,
 
 $$
 \Pr\bigl(\exists v\in V_n\cap T : s\text{ is connected to }v\text{ in }G_n\bigr)>1-e^{-an}.
@@ -18,6 +19,12 @@ $$
 
 The graph path must reach the goal itself, not just its closure. If $s\in T$,
 the path with no edges already reaches the goal.
+
+## Remarks
+
+The source's claims beyond the statement above. Karaman and Frazzoli
+([Theorem 15, p. 17](https://arxiv.org/pdf/1105.1186v1#page=17)) describe $a$ and $n_0$ as
+“dependent only on $X_{\mathrm{free}}$ and $X_{\mathrm{goal}}$” ($F$ and $T$ here).
 
 ## Depends on
 
