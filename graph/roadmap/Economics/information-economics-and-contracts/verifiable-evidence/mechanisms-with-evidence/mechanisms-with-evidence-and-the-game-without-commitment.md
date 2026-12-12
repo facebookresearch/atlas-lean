@@ -24,11 +24,13 @@ for all $i$, $s_i, t_i$, $e_i \in E_i(t_i)$, $t_{-i}$ and $e_{-i} \in \mathcal E
 
 In the *game without commitment*, each agent $i$ chooses $\sigma_i : T_i \to \Delta(T_i \times \mathcal E_i)$ with $\sigma_i(s_i, e_i \mid t_i) > 0$ only if $e_i \in E_i(t_i)$, and the principal, observing all reports and evidence, chooses $\sigma_P : T \times \mathcal E \to \Delta(A)$, with beliefs $\mu : T \times \mathcal E \to \Delta(T)$; equilibrium is perfect Bayesian equilibrium in the sense of Fudenberg and Tirole (1991) for games with observed actions and independent types, adapted to type-dependent sets of feasible actions. Such an equilibrium is *robust* if $\sigma_i(s_i, e_i \mid t_i) > 0$ implies that $(s_i, e_i)$ maximizes $\sum_a \sigma_P(a \mid s_i', e_i', s_{-i}, e_{-i})u_i(a, t_i)$ over $s_i' \in T_i$ and $e_i' \in E_i(t_i)$ for every $(s_{-i}, e_{-i}) \in T_{-i} \times \mathcal E_{-i}$. The *auxiliary game for agent $i$* is the two-player game in which type $t_i$ chooses $(s_i, e_i) \in T_i \times E_i(t_i)$, the principal then chooses $x$ in the interval $X = [\min_j\min_{t_j}v_j(t_j), \max_j\max_{t_j}v_j(t_j)]$, agent $i$ receives $x$ if $t_i \in T_i^+$ and $-x$ otherwise, and the principal receives $-(x - v_i(t_i))^2$. Two of its equilibria $(\sigma_i, X_i)$ and $(\hat\sigma_i, \hat X_i)$ are *essentially equivalent* if every type puts the same probability on reports that lead to each $x \in X$ under both, and an equilibrium is *essentially unique* if every equilibrium is essentially equivalent to it.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the page introduces every object it uses.
 
-## Proof depends on
+Proof prerequisites:
 
 None: the page is a definition.
 
