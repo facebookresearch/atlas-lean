@@ -98,25 +98,31 @@ def HasNonperiodicSolution (α : Type*) (S : System V) : Prop :=
 theorem Solves.mono {S T : System V} {σ : V → List α} (h : Solves S σ) (hT : T ⊆ S) :
     Solves T σ := fun e he => h e (hT he)
 
+/-- Adjoining an equation `e` to a system `A` leaves the solutions over `α` unchanged
+exactly when no substitution solves `A` but fails `e`. -/
+private theorem equivalent_insert_iff (α : Type*) (A : System V) (e : Equation V) :
+    Equivalent α (insert e A) A ↔ ¬ ∃ σ : V → List α, Solves A σ ∧ ¬ e.SatisfiedBy σ := by
+  constructor
+  · rintro h ⟨σ, hσ, hfail⟩
+    exact hfail ((h σ).2 hσ e (Set.mem_insert _ _))
+  · intro hw σ
+    refine ⟨fun hσ => hσ.mono (Set.subset_insert _ _), fun hσ => Set.forall_insert_of_forall hσ ?_⟩
+    by_contra hfail
+    exact hw ⟨σ, hσ, hfail⟩
+
 /-- Independence is equivalent to having, for every equation, a substitution
 that solves all the other equations but fails that equation. This holds also
 for infinite systems. -/
 theorem independent_iff_witness (α : Type*) (S : System V) :
     Independent α S ↔ ∀ e ∈ S, ∃ σ : V → List α, Solves (S \ {e}) σ ∧ ¬ e.SatisfiedBy σ := by
-  classical
   constructor
   · intro h e he
     by_contra hw
     have hsub : S \ {e} ⊂ S :=
       (Set.ssubset_iff_of_subset Set.sdiff_subset).2 ⟨e, he, by simp⟩
-    apply h _ hsub
-    intro σ
-    refine ⟨fun hσ => hσ.mono Set.sdiff_subset, fun hσ d hd => ?_⟩
-    by_cases hde : d = e
-    · subst d
-      by_contra hfail
-      exact hw ⟨σ, hσ, hfail⟩
-    · exact hσ d ⟨hd, by simpa using hde⟩
+    have hEq := (equivalent_insert_iff α (S \ {e}) e).2 hw
+    rw [Set.insert_sdiff_self_of_mem he] at hEq
+    exact h _ hsub hEq
   · intro h T hT hEq
     obtain ⟨e, he, heT⟩ := Set.exists_of_ssubset hT
     obtain ⟨σ, hσ, hfail⟩ := h e he
@@ -151,20 +157,7 @@ first, has a substitution satisfying all earlier equations but not the new one. 
 theorem isDecreasingChain_iff_witness [LinearOrder ι] (α : Type*) (es : ι → Equation V) :
     IsDecreasingChain α es ↔ ∀ i, ∃ σ : V → List α,
       Solves (before es i) σ ∧ ¬ (es i).SatisfiedBy σ := by
-  classical
-  constructor
-  · intro h i
-    by_contra hw
-    apply h i
-    intro σ
-    refine ⟨fun hσ => hσ.mono (Set.subset_insert _ _), fun hσ e he => ?_⟩
-    rcases Set.mem_insert_iff.mp he with rfl | he
-    · by_contra hfail
-      exact hw ⟨σ, hσ, hfail⟩
-    · exact hσ e he
-  · intro h i heq
-    obtain ⟨σ, hσ, hf⟩ := h i
-    exact hf ((heq σ).2 hσ _ (Set.mem_insert _ _))
+  simp only [IsDecreasingChain, through, equivalent_insert_iff, not_not]
 
 /-- An injective enumeration of an independent system is a decreasing chain
 in any index order. In particular this applies to finite and infinite sequences. -/
