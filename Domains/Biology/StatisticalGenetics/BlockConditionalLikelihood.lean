@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 # Conditional moments for a block of marginal association effects
 
 For the block design `X`, block effects `β` and remainder `R = X₋ᵦ β₋ᵦ + ε`, the
-phenotype is `X β + R`. The repaired moment calculation uses the covariance across
-*individuals* of `R` given `(X, β)`, not just the variance of each individual.
-The four-sign example separates these conditions even for exactly orthogonal LD blocks.
+phenotype is `X β + R`. Only the compression `Xᵀ C X` of the conditional residual covariance
+`C` enters the score covariance. In particular, a sample-centered residual can have zero
+variance in the all-ones direction without affecting these moments for centered columns.
 No Gaussian approximation is asserted.
 -/
 
@@ -57,7 +57,8 @@ private theorem fiber_moments (X : Matrix (Fin n) (Fin p) ℝ) (H : ℝ)
     (Q : Measure (Fin n → ℝ)) [IsProbabilityMeasure Q]
     (hL : ∀ k, MemLp (fun r : Fin n → ℝ => r k) 2 Q)
     (h0 : ∀ k, (∫ r, r k ∂Q) = 0)
-    (hC : ∀ k l, cov[fun r => r k, fun r => r l; Q] = if k = l then 1 - H else 0) :
+    (hC : Xᵀ * ((Matrix.of fun k l => cov[fun r => r k, fun r => r l; Q]) * X) =
+      (1 - H) • (Xᵀ * X)) :
     (∀ i, (∫ r, blockScore X r i ∂Q) = 0) ∧
     ∀ i j, (∫ r, blockScore X r i * blockScore X r j ∂Q) = (1 - H) / n * ldCorr X i j := by
   let A : Matrix (Fin p) (Fin n) ℝ := (n : ℝ)⁻¹ • Xᵀ
@@ -70,11 +71,20 @@ private theorem fiber_moments (X : Matrix (Fin n) (Fin p) ℝ) (H : ℝ)
   change cov[fun r => blockScore X r i, fun r => blockScore X r j; Q] = _ at hc
   rw [covariance] at hc
   simp only [hmean, sub_zero] at hc
-  rw [hc]
-  simp only [id_eq, hC, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  simp only [A, Matrix.smul_apply, smul_eq_mul, Matrix.transpose_apply, ldCorr, div_eq_mul_inv,
-    Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => by ring
+  let C := Matrix.of fun k l => cov[fun r : Fin n → ℝ => r k, fun r => r l; Q]
+  calc
+    _ = ∑ k, ∑ l, A i k * A j l * C k l := hc
+    _ = (n : ℝ)⁻¹ ^ 2 * (Xᵀ * (C * X)) i j := by
+      simp only [A, Matrix.smul_apply, smul_eq_mul, Matrix.transpose_apply, Matrix.mul_apply,
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+      ring
+    _ = _ := by
+      change (n : ℝ)⁻¹ ^ 2 * (Xᵀ * (Matrix.of _ * X)) i j = _
+      rw [hC]
+      simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Matrix.transpose_apply,
+        ldCorr, div_eq_mul_inv]
+      ring
 
 private theorem descend {Ω : Type*} {m₀ m₁ m₂ : MeasurableSpace Ω} {P : Measure[m₀] Ω}
     [IsProbabilityMeasure P] {f u : Ω → ℝ} (h₁ : m₁ ≤ m₂) (h₂ : m₂ ≤ m₀)
@@ -89,9 +99,10 @@ local notation "BlockData" n:max p:max => ((Fin n → Fin p → ℝ) × (Fin p �
 matrix and block-effect vector, and `R` the almost-everywhere measurable residual vector
 (outside-block genetic signal plus environmental noise). Write `D = XᵀX/n`, `Y = Xβ + R`,
 `S = XᵀY/n` and `u = Dβ`. Suppose that, almost surely, the conditional law of `R` given
-`Z` has square-integrable coordinates, zero means and covariance `(1 − H) I`, where `H`
-is the block heritability parameter. Assume each score and each product of the residual
-scores `XᵀR/n` is integrable under `P`. Then given **only `(D, β)`**, the conditional means
+`Z` has square-integrable coordinates, zero means and covariance matrix `C` satisfying
+`Xᵀ C X = (1 − H) Xᵀ X`, where `H` is the block heritability parameter. No restriction is
+placed on other directions. Assume each score and each product of residual scores `XᵀR/n` is
+integrable under `P`. Then given **only `(D, β)`**, the conditional means
 of `S` are `u` and the conditional centered cross moments are `(1 − H)D/n`, entry by entry
 almost surely. No definiteness of `D` is needed; for `n = 0` the scores and `D` are zero.
 
@@ -102,8 +113,10 @@ theorem block_conditional_moments {Ω : Type*} [MeasurableSpace Ω] (P : Measure
     [IsProbabilityMeasure P] (Z : Ω → (Fin n → Fin p → ℝ) × (Fin p → ℝ)) (hZ : Measurable Z)
     (R : Ω → Fin n → ℝ) (hR : AEMeasurable R P) (H : ℝ)
     (hQ : ∀ᵐ ω ∂P, let Q := condDistrib R Z P (Z ω)
+      let X := Matrix.of (Z ω).1
+      let C := Matrix.of fun k l => cov[fun r : Fin n → ℝ => r k, fun r => r l; Q]
       (∀ k, MemLp (fun r : Fin n → ℝ => r k) 2 Q) ∧ (∀ k, (∫ r, r k ∂Q) = 0) ∧
-      ∀ k l, cov[fun r => r k, fun r => r l; Q] = if k = l then 1 - H else 0)
+      Xᵀ * (C * X) = (1 - H) • (Xᵀ * X))
     (hS : ∀ i, Integrable (fun ω => blockScore (Matrix.of (Z ω).1)
       (Matrix.of (Z ω).1 *ᵥ (Z ω).2 + R ω) i) P)
     (hRR : ∀ i j, Integrable (fun ω => blockScore (Matrix.of (Z ω).1) (R ω) i *
@@ -211,15 +224,16 @@ private theorem geometry (w : Fin 4 → Bool) :
 /-- **Four individuals, two uncorrelated markers.** Under the product law of four fair bits, the
 bits are jointly independent, the design is independent of the effect vector, and the two
 effects are independent and centered. At every outcome, the design and the phenotype `Y = Xβ`
-are standardized
-(zero column sums and sums of squares four), the columns are orthogonal, and the first
-marginal score equals the first effect. Its conditional variance given that effect and its
+are standardized (zero sums and sums of squares four), the columns are orthogonal, and the
+first marginal score equals the first effect. Its conditional variance given that effect and its
 sample LD is identically zero. The first effect has variance `9/25`; at every outcome the
 proposed `(1 − Var(β₁)) D₁₁ / 4` is instead `4/25`.
 
 Sources: Hu et al. (2017), Methods, “Heritability partition” and “Calculation of posterior
 effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589, p. 9, block variance display.
-The counterexample to inferring that display from the stated assumptions is derived here. -/
+The witness refutes the exact variance formula under the planned page’s independence and moment
+assumptions. Its two-atom effects do not follow the paper’s Gaussian spike-and-slab priors; it
+is not a counterexample under those priors. -/
 theorem conditional_variance_counterexample :
     let β := fun w => effects w 0
     let D := fun w => ldCorr (design w) 0 0
