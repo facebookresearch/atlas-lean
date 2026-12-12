@@ -11,6 +11,7 @@ separate condition, that the relations too have a finite generating set.
 - [The determinant trick for a chosen family of generators](matrix-on-generators.md)
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md)
+- [Perturbing a module isomorphism by a map into a radical multiple](perturbing-an-isomorphism-modulo-the-radical.md)
 
 ## Nakayama and local generators
 
