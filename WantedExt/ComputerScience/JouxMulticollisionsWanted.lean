@@ -23,9 +23,13 @@ reach, give `2 ^ t` messages of `t` blocks with the same hash: choosing either b
 `2 ^ t` choices give pairwise distinct messages.
 
 Each single-block collision is a collision of the one-block function `fun x => h (c, x)` from
-the current chaining value `c`, which `Cslib.Crypto.BirthdayCollisionFinder` finds with
-probability at least `1 / 2` in about `2 * √|S|` evaluations, so the `t` searches together cost
-`O(t * √|S|)` evaluations of the compression function.
+the current chaining value `c`. When `S` and `B` are finite and nonempty and `|B| ≥ 100 * |S|`,
+`Cslib.Crypto.BirthdayCollisionFinder.birthdayCollisionFinder` finds one with probability at
+least `1 / 2` from `⌈2 * √|S|⌉ + 1` uniform samples, each costing one evaluation of that
+function. Repeating a failed search, the `t` collisions therefore take `O(t * √|S|)` evaluations
+of the compression function in expectation. That count is derived here from the one-search
+bound; no declaration states it, and without the hypothesis `|B| ≥ 100 * |S|` there need be no
+collision to find, as when `|B| ≤ |S|` and `h (c, ·)` is injective.
 -/
 
 @[expose] public section
@@ -51,13 +55,13 @@ message `(b 0, …, b (t-1))`.
 
 Source: A. Joux, "Multicollisions in Iterated Hash Functions. Application to Cascaded
 Constructions", Advances in Cryptology (CRYPTO 2004), Lecture Notes in Computer Science 3152,
-Springer, 2004, Section 2; D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*,
-version 0.6, 2023. The source's further claims, that the `t` collisions are found by birthday
-searches costing `O(t * 2 ^ (n / 2))` compression evaluations for `n`-bit chaining values and
-that a collision of the concatenation of two such hashes then costs `O(n * 2 ^ (n / 2))`
-evaluations, are not stated here: the cost of one search is
-`Cslib.Crypto.BirthdayCollisionFinder.birthdayCollisionFinder` applied to the one-block function
-`fun x => h (c i, x)`. -/
+Springer, 2004; D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version
+0.6, 2023. The sources' further claims are not stated here: that the `t` collisions are found
+by birthday searches costing `O(t * 2 ^ (n / 2))` compression evaluations for `n`-bit chaining
+values, and that a collision of the concatenation of two such hashes then costs
+`O(n * 2 ^ (n / 2))` evaluations. For the first, the cost of one search is
+`Cslib.Crypto.BirthdayCollisionFinder.birthdayCollisionFinder` applied to the one-block
+function `fun x => h (c i, x)`, under that theorem's own hypotheses on `S` and `B`. -/
 theorem_wanted multicollision_of_blockCollisions {S B : Type*} [DecidableEq B]
     (h : S × B → S) (iv : S) (lenBlock : ℕ → B) {t : ℕ} (b b' : Fin t → B)
     (c : Fin (t + 1) → S) (hc0 : c 0 = iv)
