@@ -178,7 +178,8 @@ Source: Figueira and Romero, arXiv:2304.06232v1, Section 2.1. -/
 inductive Semantics
   /-- Standard semantics: the paths are arbitrary. -/
   | standard
-  /-- Atom-injective semantics: each path is simple, or a simple cycle at a loop. -/
+  /-- Atom-injective semantics: each path is simple, or a simple cycle when the atom's two
+  variables are the same. -/
   | atomInjective
   /-- Query-injective semantics: the paths are simple, the assignment is injective, and
   distinct paths share no internal node. -/
@@ -205,8 +206,8 @@ def IsMatch (sem : Semantics) (G : GraphDb A V) (Q : Query A Var) (μ : Var → 
     Q.atoms[i]? = some a → ps[i]? = some π →
       IsPath G (μ a.src) (μ a.tgt) π.1 π.2 ∧ π.2 ∈ a.lang ∧
       (sem ≠ Semantics.standard →
-        (μ a.src = μ a.tgt → IsSimpleCycle G (μ a.src) π.1 π.2) ∧
-        (μ a.src ≠ μ a.tgt → IsSimplePath G (μ a.src) (μ a.tgt) π.1 π.2))) ∧
+        (a.src = a.tgt → IsSimpleCycle G (μ a.src) π.1 π.2) ∧
+        (a.src ≠ a.tgt → IsSimplePath G (μ a.src) (μ a.tgt) π.1 π.2))) ∧
   (sem = Semantics.queryInjective →
     Set.InjOn μ Q.vars ∧
     ∀ (i j : ℕ) (π ρ : List V × List A), i ≠ j → ps[i]? = some π → ps[j]? = some ρ →
@@ -270,7 +271,7 @@ Source: Diego Figueira and Miguel Romero, "Conjunctive Regular Path Queries unde
 Semantics", in Proceedings of the 42nd ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of
 Database Systems (PODS 2023), ACM, 2023, pp. 231–240,
 https://doi.org/10.1145/3584372.3588664, read as arXiv:2304.06232v1; Section 2.1,
-Remark 2.2. -/
+Remark 2.1. -/
 theorem_wanted eval_subset_of_semantics {A V Var : Type} (G : GraphDb A V) (Q : Crpq A Var) :
     eval Semantics.queryInjective G Q ⊆ eval Semantics.atomInjective G Q ∧
       eval Semantics.atomInjective G Q ⊆ eval Semantics.standard G Q
@@ -282,8 +283,8 @@ atom-injective; so neither converse inclusion holds in general.
 Source: Diego Figueira and Miguel Romero, "Conjunctive Regular Path Queries under Injective
 Semantics", in Proceedings of the 42nd ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of
 Database Systems (PODS 2023), ACM, 2023, pp. 231–240,
-https://doi.org/10.1145/3584372.3588664, read as arXiv:2304.06232v1; Section 2.1, Remark 2.2
-with the separating graph databases of Example 2.3. -/
+https://doi.org/10.1145/3584372.3588664, read as arXiv:2304.06232v1; Section 2.1, Remark 2.1
+with the separating graph databases of Example 2.1. -/
 theorem_wanted exists_eval_ssubset {A : Type} [Inhabited A] :
     (∃ (V : Type) (Var : Type) (G : GraphDb A V) (Q : Crpq A Var),
         ¬ eval Semantics.atomInjective G Q ⊆ eval Semantics.queryInjective G Q) ∧
