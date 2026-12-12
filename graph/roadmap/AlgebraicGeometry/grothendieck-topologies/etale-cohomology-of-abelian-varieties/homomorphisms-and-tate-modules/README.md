@@ -12,4 +12,5 @@ theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-red
 - [Divisibility of a homomorphism of abelian varieties is detected on Tate modules](divisibility-and-tate-modules.md)
 - [A homomorphism whose Tate map is divisible by ℓ^n vanishes on the ℓ^n-torsion](vanishing-on-torsion-from-tate-modules.md)
 - [Homomorphism groups of abelian varieties are finitely generated](finite-generation-of-homomorphism-groups.md)
+- [The endomorphism ring of a simple abelian variety is finitely generated](endomorphisms-of-a-simple-abelian-variety-are-finitely-generated.md)
 - [The ℓ-adic map on homomorphisms of abelian varieties is injective with torsion-free cokernel](l-adic-homomorphisms-and-tate-modules.md)
