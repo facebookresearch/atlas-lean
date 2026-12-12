@@ -20,7 +20,7 @@ The fitted intercept estimates the posterior mean at $s$. Fixing the slope at ze
 
 ## Interpretation
 
-In their discussion of equation (2), Beaumont, Zhang and Balding describe the adjustment as exact for a truly linear model with the stated error assumptions and the true coefficients. They also describe departures from linearity and additivity within the tolerance window as a source of bias (p. 2027, “Choice of tolerance”).
+Beaumont, Zhang and Balding describe the true-coefficient adjustment as exact in a linear model (p. 2027, after equation (3)). In the common-residual-law formulation, the conditional mean is affine and the residual about that mean has the same conditional distribution at every summary in the tolerance window, including the observed $s$. This is stronger than the authors’ assumptions after equation (2): uncorrelated errors with mean zero and common variance. The authors also describe departures from linearity and additivity within the window as a source of bias (p. 2027, “Choice of tolerance”).
 
 ## Background
 
