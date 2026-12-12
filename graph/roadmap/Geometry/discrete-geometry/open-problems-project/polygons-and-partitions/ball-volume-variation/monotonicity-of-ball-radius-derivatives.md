@@ -14,10 +14,12 @@ For every fixed $s>0$, both radius partial derivatives exist throughout the moti
 - [Time variation of a moving-ball union](time-variation-of-moving-ball-volumes.md) and [time variation of a moving-ball intersection](time-variation-of-moving-ball-intersection.md), with the wall convention and hypotheses stated on each page.
 - [Interchanging partials of moving-ball volumes](interchanging-partials-of-moving-ball-volumes.md), on the region of joint analyticity only.
 - [Nesting of truncated power walls](nesting-of-truncated-power-walls.md), for both closed-cell inclusions in Bezdek–Connelly’s Lemma 2, and [monotonicity of measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md), for the corresponding wall measures.
+- [Mixed time and radius partials of the moving-ball volumes](mixed-radius-time-partials-of-ball-volumes.md).
+- [The sign of the mixed partials for an expanding motion](radius-derivatives-monotone-in-time-on-the-analytic-region.md).
 
 ## Expansion
 
-Record the two mixed-partial formulas on the open set of Bezdek–Connelly’s Lemma 6. Specify which wall convention applies at ties before using either time-variation formula. Record the authors’ passage from nearby radius parameters to each fixed $s>0$ by continuity of the first partial derivatives.
+Take the two mixed partials and their sign from the pages above, which assume that every nonempty closed nearest-point power cell (for the union) or farthest-point power cell (for the intersection) has nonempty interior. Record the cases that hypothesis excludes: a closed nearest-point or farthest-point power cell with empty interior that persists during a motion, where the closed walls of the source's Lemma 6 can count lower-dimensional cells. Record the source's passage to a fixed radius: for a nearby radius parameter $s_0$ the $t$-derivative of the radius partials exists with the appropriate sign except at finitely many times (a statement for each such $s_0$, unlike the finitely many radii at a fixed time in the definition of the set $U$), the radius partials are continuous in $t$ at $s_0$, and a continuous function with nonnegative derivative except at finitely many points is monotone.
 
 ## Sources
 
