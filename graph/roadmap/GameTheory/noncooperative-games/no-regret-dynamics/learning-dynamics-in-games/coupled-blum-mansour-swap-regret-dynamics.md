@@ -11,4 +11,4 @@ Statement prerequisites:
 
 ## Sources
 
-- Avrim Blum and Yishay Mansour, "From External to Internal Regret", Journal of Machine Learning Research, 2007.
+- Avrim Blum and Yishay Mansour, "From External to Internal Regret", Journal of Machine Learning Research 8 (2007), 1307–1324, §3.
