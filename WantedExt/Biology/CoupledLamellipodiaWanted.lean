@@ -44,7 +44,8 @@ size `S = y + ŷ` (the sum of their edge positions), at the state `x = (S, ω, �
 the sum of the two edge velocities, and, for each angle `θ ∈ {ω, ω'}`,
 `θ' = m(θ) cos θ ((f_stress(S) - f_mem) / 4 + h(θ))`, with `m` any multiplier (the source's
 `1 / g`) and `h(θ) = μ_T (π - 2θ - φ₀) - 2θ μ̄_TM (π - 2θ - φ̄)₊` the twisting torque
-`twistingTorque μT μTM φ₀ φBar`. When `μ_A L = 0` the division gives `x / 0 = 0`.
+`twistingTorque μT μTM φ₀ φBar`, where `x₊ = max(x, 0)`. When `μ_A L = 0` the division gives
+`x / 0 = 0`.
 
 Source: S. Hirsch, A. Manhart and C. Schmeiser, "Mathematical modeling of myosin induced
 bistability of lamellipodial fragments", Journal of Mathematical Biology 74 (2017), 1–22,
@@ -56,10 +57,9 @@ noncomputable def coupledField (m : ℝ → ℝ) (μT μTM φ₀ φBar v μA L f
     angleField m μT μTM φ₀ φBar (fStress x.1) fMem x.2.2)
 
 /-- **Local asymptotic stability of a point.** For a vector field `f` on a real normed space,
-`xs` is Lyapunov stable for `x' = f(x)`, and there is
-`r > 0` such that every forward solution `x` (defined for all `t ≥ 0`) with `‖x 0 - xs‖ < r`
-converges to `xs` as `t → ∞`. Like `IsLyapunovStable`, it is relative to forward solutions and
-does not assert that they exist.
+`xs` is Lyapunov stable for `x' = f(x)`, and there is `r > 0` such that every forward solution
+`x` (defined for all `t ≥ 0`) with `‖x 0 - xs‖ < r` converges to `xs` as `t → ∞`. Like
+`IsLyapunovStable`, it is relative to forward solutions and does not assert that they exist.
 
 Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.1, Definition 4.1
 (p. 112), with the equilibrium shifted from the origin to `xs`. -/
@@ -98,7 +98,7 @@ here as local asymptotic stability relative to forward solutions; it has `1 / g`
 `g` in place of `m`; and, as in `filament_angle_bistability`, the assumption `φ₀ > 0`
 strengthens its angle assumptions so that the upper ordering is strict. The assumptions that
 `f_stress` is continuously differentiable and that `f_stress' < ε` are the source's; the
-conclusions hold without them. -/
+statement keeps them. -/
 public theorem_wanted coupled_lamellipodia_steady_states (μT μTM φ₀ φBar μA L : ℝ)
     (hμT : 0 < μT) (hφ₀ : 0 < φ₀) (hφ₀Bar : φ₀ < φBar) (hφBar : φBar < Real.pi)
     (hμA : 0 < μA) (hL : 0 < L)
