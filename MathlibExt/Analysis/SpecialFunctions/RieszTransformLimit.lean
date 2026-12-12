@@ -14,7 +14,7 @@ public import Mathlib.Order.Filter.Prod
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Topology.Order.AtTopBotIxx
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
@@ -25,8 +25,8 @@ $0<\varepsilon<1<N$ with $N$ large, the truncated integral of $f(x-y)K(y)$ over
 $\varepsilon<\|y\|<N$ splits into $\int_{\varepsilon<\|y\|<1}(f(x-y)-f(x))K(y)\,dy$, the term
 $f(x)\int_{\varepsilon<\|y\|<1}K$, which vanishes because $K$ is odd, and an integral over
 $\|y\|\ge1$ that does not depend on $N$. Since $f$ is Lipschitz, the first integrand is at most a
-constant times $\|y\|^{1-d}$, which is integrable near $0$, so dominated convergence applies as
-$\varepsilon\to0^+$.
+constant times $\|y\|^{1-d}$, which is integrable near $0$, so integration over the expanding
+shells converges as $\varepsilon\to0^+$.
 -/
 
 public section
@@ -69,9 +69,10 @@ $\int_{\varepsilon<\|y\|<N}f(x-y)\,\frac{\langle v,y\rangle}{\|y\|^{d+1}}\,dy$ c
 $\varepsilon\to0^+$ and $N\to\infty$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 24.9, p. 367, on $\mathbb R^n$ with $v$ a coordinate vector,
-https://bass.math.uconn.edu/. The statement for an arbitrary vector $v$ on a finite-dimensional
-inner product space and the proof are derived here. -/
+5.0, Exercise 24.9, p. 367, https://bass.math.uconn.edu/. Bass uses the coordinate kernel
+without a normalization constant on $\mathbb R^n$. The cutoffs here are on the integration
+variable $y$; the printed display uses $x$ in the cutoff instead. The arbitrary direction,
+real inner product space, Haar measure and proof are derived here. -/
 theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
     (hsupp : HasCompactSupport f) (v x : E) :
     ∃ L : ℝ, Tendsto (fun p : ℝ × ℝ ↦ ∫ y in {y : E | p.1 < ‖y‖ ∧ ‖y‖ < p.2},
@@ -94,8 +95,6 @@ theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
   obtain ⟨R₀, hR₀⟩ := hsupp.isCompact.isBounded.subset_closedBall 0
   have hf0 : ∀ z, R₀ < ‖z‖ → f z = 0 := fun z hz ↦ image_eq_zero_of_notMem_tsupport
     fun h ↦ by have := hR₀ h; rw [mem_closedBall, dist_zero_right] at this; linarith
-  obtain ⟨Cf, hCf⟩ := hsupp.exists_bound_of_continuous hf.continuous
-  have hCf0 : 0 ≤ Cf := (norm_nonneg _).trans (hCf 0)
   have hKm := measurable_kernel (E := E) v
   have hfm : Measurable fun y ↦ f (x - y) := hf.continuous.measurable.comp (by fun_prop)
   set F : E → ℝ := fun y ↦ f (x - y) * K y
@@ -131,27 +130,18 @@ theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
     simp [F, hf0 _ this]
   set Out : E → ℝ := {y : E | 1 ≤ ‖y‖}.indicator F
   have hOut : Integrable Out μ := by
-    refine Integrable.mono' ((integrableOn_const (C := Cf * ‖v‖)
-      (measure_closedBall_lt_top (x := (0 : E)) (r := R₁)).ne).integrable_indicator
-      measurableSet_closedBall) (hFm.indicator (measurableSet_le measurable_const
-        measurable_norm)).aestronglyMeasurable (ae_of_all _ fun y ↦ ?_)
-    simp only [Out]
+    have hint : Integrable (fun y ↦ f (x - y)) μ :=
+      (μ.measurePreserving_sub_left x).integrable_comp_of_integrable
+        (hf.continuous.integrable_of_hasCompactSupport (μ := μ) hsupp)
+    refine (hint.norm.mul_const ‖v‖).mono'
+      (hFm.indicator (measurableSet_le measurable_const measurable_norm)).aestronglyMeasurable
+      (ae_of_all _ fun y ↦ ?_)
     by_cases h1 : 1 ≤ ‖y‖
-    · by_cases h2 : ‖y‖ ≤ R₁
-      · rw [indicator_of_mem (show y ∈ {y : E | 1 ≤ ‖y‖} from h1),
-          indicator_of_mem (show y ∈ closedBall (0 : E) R₁ by simpa using h2)]
-        rw [Real.norm_eq_abs, abs_mul]
-        have hk : |K y| ≤ ‖v‖ := by
-          refine (abs_kernel_le v y).trans ?_
-          have : ‖y‖ ^ (-(d : ℝ)) ≤ 1 :=
-            Real.rpow_le_one_of_one_le_of_nonpos h1 (by simp)
-          nlinarith [norm_nonneg v]
-        exact mul_le_mul (by simpa using hCf (x - y)) hk (abs_nonneg _) hCf0
-      · rw [indicator_of_mem (show y ∈ {y : E | 1 ≤ ‖y‖} from h1), hFout y (not_le.mp h2),
-          norm_zero]
-        exact indicator_nonneg (fun _ _ ↦ by positivity) _
-    · rw [indicator_of_notMem (show y ∉ {y : E | 1 ≤ ‖y‖} from h1), norm_zero]
-      exact indicator_nonneg (fun _ _ ↦ by positivity) _
+    · rw [show Out y = F y from indicator_of_mem h1 _]
+      have hk := (abs_kernel_le v y).trans (mul_le_of_le_one_right (norm_nonneg _)
+        (Real.rpow_le_one_of_one_le_of_nonpos h1 (by simp)))
+      exact (norm_mul _ _).le.trans (mul_le_mul_of_nonneg_left hk (norm_nonneg _))
+    · rw [show Out y = 0 from indicator_of_notMem h1 _, norm_zero]; positivity
   -- the kernel integrates to zero on symmetric shells
   have hodd : ∀ ε, 0 < ε → ∫ y in {y : E | ε < ‖y‖ ∧ ‖y‖ < 1}, K y ∂μ = 0 := by
     intro ε hε
@@ -169,36 +159,26 @@ theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
         rw [indicator_of_notMem this, indicator_of_notMem hy, neg_zero]
     rw [hneg, integral_neg] at h
     linarith
-  -- the inner part converges by dominated convergence
+  -- The positive-cutoff shells increase to the punctured unit ball.
   set A : ℝ → ℝ := fun ε ↦ ∫ y in {y : E | ε < ‖y‖ ∧ ‖y‖ < 1}, g y ∂μ
-  set A₀ := ∫ y, {y : E | 0 < ‖y‖ ∧ ‖y‖ < 1}.indicator g y ∂μ
+  set A₀ := ∫ y in {y : E | 0 < ‖y‖ ∧ ‖y‖ < 1}, g y ∂μ
   have hA : Tendsto A (𝓝[>] 0) (𝓝 A₀) := by
-    have hS (ε : ℝ) : MeasurableSet {y : E | ε < ‖y‖ ∧ ‖y‖ < 1} :=
-      (measurableSet_lt measurable_const measurable_norm).inter
-        (measurableSet_lt measurable_norm measurable_const)
-    simp only [A, ← integral_indicator (hS _)]
-    refine tendsto_integral_filter_of_dominated_convergence ((ball (0 : E) 1).indicator
-      fun y ↦ ‖g y‖) (Eventually.of_forall fun ε ↦ (hgm.indicator (hS ε)).aestronglyMeasurable)
-      (Eventually.of_forall fun ε ↦ ae_of_all _ fun y ↦ ?_) (IntegrableOn.integrable_indicator
-        (f := fun y ↦ ‖g y‖) hgint.norm measurableSet_ball) (ae_of_all _ fun y ↦ ?_)
-    · by_cases hy : y ∈ {y : E | ε < ‖y‖ ∧ ‖y‖ < 1}
-      · rw [indicator_of_mem hy, indicator_of_mem (show y ∈ ball (0 : E) 1 by simpa using hy.2)]
-      · rw [indicator_of_notMem hy, norm_zero]
-        exact indicator_nonneg (fun _ _ ↦ norm_nonneg _) _
-    · rcases eq_or_ne y 0 with rfl | hy
-      · refine tendsto_const_nhds.congr' ?_
-        filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-        rw [indicator_of_notMem (show (0 : E) ∉ {y : E | 0 < ‖y‖ ∧ ‖y‖ < 1} by simp),
-          indicator_of_notMem (show (0 : E) ∉ {y : E | ε < ‖y‖ ∧ ‖y‖ < 1} by
-            simp only [mem_ofPred_eq, norm_zero, not_and, not_lt]; intro h; linarith)]
-      · have hy' : 0 < ‖y‖ := norm_pos_iff.mpr hy
-        refine tendsto_const_nhds.congr' ?_
-        filter_upwards [Ioo_mem_nhdsGT hy'] with ε hε
-        by_cases h1 : ‖y‖ < 1
-        · rw [indicator_of_mem (show y ∈ {y : E | ε < ‖y‖ ∧ ‖y‖ < 1} from ⟨hε.2, h1⟩),
-            indicator_of_mem (show y ∈ {y : E | 0 < ‖y‖ ∧ ‖y‖ < 1} from ⟨hy', h1⟩)]
-        · rw [indicator_of_notMem (show y ∉ {y : E | ε < ‖y‖ ∧ ‖y‖ < 1} from fun h ↦ h1 h.2),
-            indicator_of_notMem (show y ∉ {y : E | 0 < ‖y‖ ∧ ‖y‖ < 1} from fun h ↦ h1 h.2)]
+    let S (i : (Ioi (0 : ℝ))ᵒᵈ) :=
+      {y : E | ((OrderDual.ofDual i : Ioi (0 : ℝ)) : ℝ) < ‖y‖ ∧ ‖y‖ < 1}
+    have hS (i) : MeasurableSet (S i) := (measurableSet_lt measurable_const measurable_norm).inter
+      (measurableSet_lt measurable_norm measurable_const)
+    have hmono : Monotone S := fun i j hij y hy ↦ ⟨lt_of_le_of_lt hij hy.1, hy.2⟩
+    have hU : (⋃ i, S i) = {y : E | 0 < ‖y‖ ∧ ‖y‖ < 1} := by
+      ext y; rw [mem_iUnion]; constructor
+      · rintro ⟨i,hi⟩; exact ⟨(OrderDual.ofDual i).2.trans hi.1, hi.2⟩
+      · rintro ⟨hp,hy⟩; exact ⟨OrderDual.toDual (⟨‖y‖/2, half_pos hp⟩ : Ioi (0:ℝ)),
+          (by simpa [S] using And.intro (half_lt_self hp) hy)⟩
+    have hi : IntegrableOn g (⋃ i, S i) μ := hgint.mono_set (by
+      rw [hU]; exact fun y hy ↦ by simpa using hy.2)
+    apply (tendsto_comp_coe_Ioi_atBot (f := A)).mp
+    have ht := tendsto_setIntegral_of_monotone hS hmono hi
+    rw [hU] at ht
+    exact ht
   -- the splitting identity
   refine ⟨A₀ + ∫ y, Out y ∂μ, ?_⟩
   have hlim : Tendsto (fun p : ℝ × ℝ ↦ A p.1 + ∫ y, Out y ∂μ) (𝓝[>] 0 ×ˢ atTop)
