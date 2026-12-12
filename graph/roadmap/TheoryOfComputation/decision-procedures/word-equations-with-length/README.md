@@ -24,6 +24,7 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Negation reduces length constraints to one-terminal equations](negation-reduces-length-to-one-terminal.md)
 - [Letter-counting constraints make word equations undecidable](letter-counting-constraints-undecidable.md)
 - [Word equations with counting inequations are decidable](counting-inequations-are-decidable.md)
+- [Recursively enumerable languages are exactly those expressible with visibly pushdown constraints](recursively-enumerable-languages-expressible-with-visibly-pushdown-constraints.md)
 - [Word equations with visibly pushdown constraints are undecidable](visibly-pushdown-constraints-undecidable.md)
 - [Expressiveness of word equations with length and regular constraints](expressiveness-hierarchy-of-string-logics.md)
 - [Satisfiable ordinary](satisfiable-ordinary.md)
