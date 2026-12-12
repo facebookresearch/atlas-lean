@@ -499,14 +499,14 @@ noncomputable def infectedProportion (M : MemoryEpidemicModel d)
   ∫ p in {p | p.1 < M.infectionPeriod p.2}, E.density p ∂M.ageTraitMeasure
 
 /-- The conclusions of the endemic-equilibrium theorem: the normalized positive stationary trait
-profile is unique; below the threshold an endemic equilibrium exists and has the stated infected
-proportion; the running-mean condition makes it unique; and above the threshold no endemic
-equilibrium exists. -/
+profile is unique; below the threshold and under the uniform waiting-time bound an endemic
+equilibrium exists and has the stated infected proportion; the running-mean condition makes it
+unique; and above the threshold no endemic equilibrium exists. -/
 def HasEndemicEquilibria (M : MemoryEpidemicModel d) : Prop :=
   ∃ Sstar : Trait d → ℝ,
     M.IsStationaryTraitProfile Sstar ∧
     (∀ S, M.IsStationaryTraitProfile S → S =ᵐ[M.traitMeasure] Sstar) ∧
-    (M.endemicityIndex Sstar < 1 →
+    (M.endemicityIndex Sstar < 1 → M.HasUniformExponentialWaitingBound →
       ∃ E : Equilibrium d,
         M.IsEndemicEquilibrium E ∧
         E.traitSusceptibility =ᵐ[M.traitMeasure] Sstar ∧
@@ -540,10 +540,13 @@ exists. The endemic conclusion also assumes that `λ` is not zero almost everywh
 to Lebesgue measure on ages `a ≥ 0` times `ν`. The source leaves this non-degeneracy implicit,
 although its normalization `∫ λ(a, θ) S*(θ) da ν(dθ) = 1` presupposes it.
 
-The uniform bound is an additional hypothesis. Lemma 5.4 of the source takes `x → 0` under
-A2(3), but A2(3) bounds each fixed `x` separately. Without uniform domination, countably many
-traits with weights proportional to `1/k²` and waning gaps of length `exp(√k)` satisfy the source's
-assumptions while having threshold integral `1/10` and no endemic equilibrium.
+The uniform bound is an additional hypothesis used only for below-threshold existence. Lemma 5.4
+of the source takes `x → 0` under A2(3), but A2(3) bounds each fixed `x` separately. Without
+uniform domination, countably many traits with weights proportional to `1/k²` and waning gaps of
+length `exp(√k)` satisfy the source's assumptions while having threshold integral `1/10` and no
+endemic equilibrium. Under the running-mean condition (3.11), the uniform bound follows from
+A2(3) at `x = 1`, so the uniqueness and above-threshold nonexistence clauses require no separate
+uniform-bound assumption.
 
 Source: H. Guérin and A. B. Zotsa-Ngoufack, "A stochastic epidemic model with memory of the last
 infection and waning immunity", SIAM Journal on Applied Mathematics 86(5) (2026), 2615–2647,
@@ -554,7 +557,6 @@ theorem_wanted endemic_equilibria_with_infection_memory {d : ℕ} (_hd : 0 < d)
     (M : MemoryEpidemicModel d) :
     M.BaseAssumptions →
       M.LawOfLargeNumbers ∧
-        (M.EndemicAssumptions → M.HasNontrivialInfectivity →
-          M.HasUniformExponentialWaitingBound → M.HasEndemicEquilibria)
+        (M.EndemicAssumptions → M.HasNontrivialInfectivity → M.HasEndemicEquilibria)
 
 end WantedExt.Biology.VaryingInfectivityWaningImmunityWanted
