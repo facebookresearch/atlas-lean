@@ -19,7 +19,7 @@ concerns only the affine $k$-points.
 
 ## Proof depends on
 
-- [Nonsingularity of the projective cubic for nonzero discriminant](../weierstrass-curves/nonsingular-of-ne-zero.md)
+- [Nonsingularity of the projective cubic for nonzero discriminant](../weierstrass-curves/singular-points-of-weierstrass-cubics/nonsingular-of-ne-zero.md)
 - [An elliptic curve is an abelian variety of dimension one (item 1)](../../principal-polarization-of-an-elliptic-curve.md)
 - [Multiplication by $m$ has degree $m^2$](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md)
 - [Intersection numbers of divisors are invariant under linear equivalence](../../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/self-intersection-of-a-very-ample-divisor-proof/intersection-numbers-under-linear-equivalence.md)

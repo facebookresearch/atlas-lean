@@ -24,23 +24,23 @@ $(2y + a_1 x + a_3)\,dy = (3x^2 + 2a_2 x + a_4 - a_1 y)\,dx$.
 
 ## Depends on
 
-- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/equation-map-affine-coordinates-iff.md),
+- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/variable-changes-on-affine-weierstrass-points/equation-map-affine-coordinates-iff.md),
   for the variable changes between Weierstrass equations
 - [The projective Weierstrass curve](../weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/projective-scheme.md)
 - [The sheaf of relative Kähler differentials](../../../Algebra/categories-of-algebraic-structures/sheaves-of-modules/the-sheaf-of-relative-k-hler-differentials-over/kaehler.md)
-- [The invariant differential on the affine chart](../weierstrass-equations-and-coordinates/weierstrass-curves/invariant-differential.md)
+- [The invariant differential on the affine chart](../weierstrass-equations-and-coordinates/weierstrass-curves/the-invariant-differential-of-an-affine-weierstr/invariant-differential.md)
 
 ## Proof depends on
 
-- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/equation-map-affine-coordinates-iff.md),
+- [Variable changes transform the Weierstrass equation](../weierstrass-equations-and-coordinates/weierstrass-curves/variable-changes-on-affine-weierstrass-points/equation-map-affine-coordinates-iff.md),
   for the substitution behind item 2: $dx = u^2 dx'$ and $2y + a_1 x + a_3 = u^3 (2y' + a'_1 x' + a'_3)$
-- [The defining identities and basis property of the affine invariant differential](../weierstrass-equations-and-coordinates/weierstrass-curves/invariant-differential-spec.md)
+- [The defining identities and basis property of the affine invariant differential](../weierstrass-equations-and-coordinates/weierstrass-curves/the-invariant-differential-of-an-affine-weierstr/invariant-differential-spec.md)
 - [Sections of the sheaf of differentials on an affine open](../../../Algebra/categories-of-algebraic-structures/sheaves-of-modules/the-sheaf-of-relative-k-hler-differentials-under/kaehler-affine-open-equiv.md)
 - [The identities on the overlap for a form satisfying the affine equations](../weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/invariant-differential-at-infinity.md)
 - [A basis of differentials on a neighbourhood of the point at infinity](../weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/basis-away-partial-w.md)
 - [Global regular functions on the projective Weierstrass curve are constant](../weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/is-iso-app-top-projective-scheme-to-spec.md)
-- [The restriction of the projective variable change to the affine charts](../weierstrass-equations-and-coordinates/weierstrass-curves/affine-chart-comp-projective-scheme-vari.md)
-- [The invariant differential under a variable change](../weierstrass-equations-and-coordinates/weierstrass-curves/invariant-differential-variable-change.md),
+- [The restriction of the projective variable change to the affine charts](../weierstrass-equations-and-coordinates/weierstrass-curves/variable-changes-of-the-projective-weierstrass-c/affine-chart-comp-projective-scheme-vari.md)
+- [The invariant differential under a variable change](../weierstrass-equations-and-coordinates/weierstrass-curves/the-invariant-differential-of-an-affine-weierstr/invariant-differential-variable-change.md),
   for the affine pullback of $\omega_W$ to $u^{-1}\omega_{W'}$
 
 ## Expansion

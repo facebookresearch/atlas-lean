@@ -29,11 +29,11 @@ which satisfies $v^2 = u^3 - 1555200$ identically on $C$.
 
 Statement prerequisites:
 
-- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubic.md)
+- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/singular-points-of-weierstrass-cubic.md)
 
 Proof prerequisites:
 
-- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubic.md)
+- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/singular-points-of-weierstrass-cubic.md)
 
 ## Sources
 

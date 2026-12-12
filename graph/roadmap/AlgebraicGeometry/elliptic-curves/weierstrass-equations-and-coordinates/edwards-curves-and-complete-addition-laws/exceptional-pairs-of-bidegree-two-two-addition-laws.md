@@ -13,8 +13,8 @@ Consequently, two laws whose lines are distinct and meet in a point of $\mathbb{
 ## Proof depends on
 
 - [The complement of the point at infinity](../elliptic-curves-in-projective-coordinates/range-zero-section-eq-compl-basic-open.md): the affine chart $Z\ne 0$ of $E$ away from $O=(0:1:0)$.
-- [Functions with a pole of order at most three at infinity](../weierstrass-curves/valuation-at-infinity-le-exp-three-iff.md): the span of $1,x,y$ in the affine coordinate ring, with $x=X/Z$ and $y=Y/Z$.
-- [The decomposition as $p(x)+q(x)y$](../weierstrass-curves/exists-unique-eq-add-mul-affine-y.md): uniqueness of $p,q\in k[x]$.
+- [Functions with a pole of order at most three at infinity](../weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/valuation-at-infinity-le-exp-three-iff.md): the span of $1,x,y$ in the affine coordinate ring, with $x=X/Z$ and $y=Y/Z$.
+- [The decomposition as $p(x)+q(x)y$](../weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/exists-unique-eq-add-mul-affine-y.md): uniqueness of $p,q\in k[x]$.
 
 ## Expansion
 

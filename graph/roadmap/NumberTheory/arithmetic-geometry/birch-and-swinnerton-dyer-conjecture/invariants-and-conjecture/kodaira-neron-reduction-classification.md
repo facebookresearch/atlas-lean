@@ -42,7 +42,7 @@ Remaining results following Silverman ATAEC Chapter IV, §§7–11 and Tate (197
 - [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/smooth-locus.md), for the open subscheme where the Weierstrass model is smooth over $R$
 - [Discriminant orders of minimal equations](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/valuation-eq-of-is-minimal.md), for invariance of $v(\Delta_{\min})$ under changes between minimal equations
 - [Reduction of a minimal Weierstrass equation](reduction-of-a-minimal-weierstrass-equation.md), for exhaustiveness of the three valuation cases
-- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubic.md), for the smooth, nodal and cuspidal cases of the reduced cubic over $\bar{k}$
+- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/singular-points-of-weierstrass-cubic.md), for the smooth, nodal and cuspidal cases of the reduced cubic over $\bar{k}$
 - [Minimal Weierstrass models and the identity component of the Néron model](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/minimal-weierstrass-model-and-neron-model.md), for the isomorphism of the smooth locus of a minimal Weierstrass model with $\mathcal{E}^0$
 
 ## Sources

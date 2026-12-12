@@ -8,7 +8,7 @@ $$
 
 ## Proof depends on
 
-- [Variable changes give additive equivalences of points](../weierstrass-curves/variable-change-add-equiv.md)
+- [Variable changes give additive equivalences of points](../weierstrass-curves/variable-changes-on-affine-weierstrass-points/variable-change-add-equiv.md)
 
 ## Proof
 

@@ -11,7 +11,7 @@ The source's claims beyond the statement above. Bosma and Lenstra translate addi
 ## Depends on
 
 - [Weierstrass Cubic](../elliptic-curves-in-projective-coordinates/weierstrass-cubic.md)
-- [Nonsingularity of the projective cubic for nonzero discriminant](../weierstrass-curves/nonsingular-of-ne-zero.md), so that every point of $E(K)$ is nonsingular
+- [Nonsingularity of the projective cubic for nonzero discriminant](../weierstrass-curves/singular-points-of-weierstrass-cubics/nonsingular-of-ne-zero.md), so that every point of $E(K)$ is nonsingular
 - [The group of nonsingular projective points on a Weierstrass curve](nonsingular-projective-weierstrass-group.md), over each extension field $K$, for the sum $P_1+P_2$ in $E(K)$
 
 ## Proof depends on

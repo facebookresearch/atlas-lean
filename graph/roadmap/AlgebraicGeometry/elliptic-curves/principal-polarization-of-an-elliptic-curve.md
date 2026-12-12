@@ -51,12 +51,12 @@ The remaining results are:
 
 ## Proof depends on
 
-- [A Weierstrass cubic over a field is an integral proper curve](weierstrass-equations-and-coordinates/weierstrass-curves/is-integral-is-proper-dim-one-dense-affi.md), for properness and dimension one
+- [A Weierstrass cubic over a field is an integral proper curve](weierstrass-equations-and-coordinates/weierstrass-curves/a-weierstrass-cubic-over-a-field-is-an-integral/is-integral-is-proper-dim-one-dense-affi.md), for properness and dimension one
 - [Geometric irreducibility](weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/geometrically-irreducible-projective-sch.md), for irreducibility after field extension
-- [Nonsingular of Δ ne zero](weierstrass-equations-and-coordinates/weierstrass-curves/nonsingular-of-ne-zero.md), for nonsingularity of the projective points when the discriminant is nonzero
+- [Nonsingular of Δ ne zero](weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/nonsingular-of-ne-zero.md), for nonsingularity of the projective points when the discriminant is nonzero
 - [Over a field, the affine chart is the complement of the point at infinity](weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/range-zero-section-eq-compl-basic-open.md), for the support of the hyperplane section at infinity
 - [`ord_O w = 3`](weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/add-val-w-at-infinity.md), for the vanishing order of the local equation of the line at infinity
-- [Functions with a pole of order at most three at infinity](weierstrass-equations-and-coordinates/weierstrass-curves/valuation-at-infinity-le-exp-three-iff.md), for the functions with pole order at most three at infinity
+- [Functions with a pole of order at most three at infinity](weierstrass-equations-and-coordinates/weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/valuation-at-infinity-le-exp-three-iff.md), for the functions with pole order at most three at infinity
 - [Line bundles on abelian varieties](../abelian-varieties/rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for Mumford's Riemann–Roch theorem $\chi(\mathcal{O}(D)) = (D^g)/g!$ and $\deg \varphi_L = \chi(L)^2$ (item 2), and the degree-zero convention for non-isogenies (item 4)
 - [Dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\varphi_L$ being an isogeny when $L$ is ample and for the Cartier duality of $E[n]$ and $E^\vee[n]$ (items 2 and 3)
 - [Isogenies of abelian schemes](../abelian-varieties/isogenies-of-abelian-schemes.md), for flatness of an isogeny $f$ and its degree as the rank of $f_* \mathcal{O}$ (item 1)

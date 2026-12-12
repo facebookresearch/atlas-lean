@@ -16,7 +16,7 @@ $$
 \psi_{2m+1}=\psi_{m+2}\psi_m^3-\psi_{m-1}\psi_{m+1}^3,\qquad \psi_2\,\psi_{2m}=\psi_m\bigl(\psi_{m+2}\psi_{m-1}^2-\psi_{m-2}\psi_{m+1}^2\bigr),\qquad \psi_{-m}=-\psi_m .
 $$
 
-Put $\phi_n=X\psi_n^2-\psi_{n+1}\psi_{n-1}$. Let $\Phi_n\in R[X]$ be the polynomial in $X$ alone that is congruent to $\phi_n$ modulo the Weierstrass equation of $W$; it is unique because $1$ and $Y$ form a basis of the coordinate ring of $W$ over $R[X]$ ([The decomposition `f = p(x) + q(x) y`](../../weierstrass-equations-and-coordinates/weierstrass-curves/exists-unique-eq-add-mul-affine-y.md)). Then for every integer $n$
+Put $\phi_n=X\psi_n^2-\psi_{n+1}\psi_{n-1}$. Let $\Phi_n\in R[X]$ be the polynomial in $X$ alone that is congruent to $\phi_n$ modulo the Weierstrass equation of $W$; it is unique because $1$ and $Y$ form a basis of the coordinate ring of $W$ over $R[X]$ ([The decomposition `f = p(x) + q(x) y`](../../weierstrass-equations-and-coordinates/weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/exists-unique-eq-add-mul-affine-y.md)). Then for every integer $n$
 
 $$
 \deg\Phi_n=n^2 .

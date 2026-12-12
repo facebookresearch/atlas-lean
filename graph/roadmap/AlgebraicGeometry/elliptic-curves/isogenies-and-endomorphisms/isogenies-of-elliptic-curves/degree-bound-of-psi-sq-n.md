@@ -1,6 +1,6 @@
 # The polynomial ΨSqₙ of a Weierstrass curve has degree at most n² − 1
 
-Let $W\colon Y^2+a_1XY+a_3Y=X^3+a_2X^2+a_4X+a_6$ be a Weierstrass curve over a commutative ring $R$; no nonsingularity is assumed. Let $\psi_n\in R[X,Y]$, $n\in\mathbb Z$, be its division polynomials, as on [The polynomial Φₙ of a Weierstrass curve has degree n²](degree-of-phi-n.md), and let $\Psi\mathrm{Sq}_n\in R[X]$ be the polynomial in $X$ alone that is congruent to $\psi_n^2$ modulo the Weierstrass equation of $W$; it is unique because $1$ and $Y$ form a basis of the coordinate ring of $W$ over $R[X]$ ([The decomposition `f = p(x) + q(x) y`](../../weierstrass-equations-and-coordinates/weierstrass-curves/exists-unique-eq-add-mul-affine-y.md)). Then for every integer $n$
+Let $W\colon Y^2+a_1XY+a_3Y=X^3+a_2X^2+a_4X+a_6$ be a Weierstrass curve over a commutative ring $R$; no nonsingularity is assumed. Let $\psi_n\in R[X,Y]$, $n\in\mathbb Z$, be its division polynomials, as on [The polynomial Φₙ of a Weierstrass curve has degree n²](degree-of-phi-n.md), and let $\Psi\mathrm{Sq}_n\in R[X]$ be the polynomial in $X$ alone that is congruent to $\psi_n^2$ modulo the Weierstrass equation of $W$; it is unique because $1$ and $Y$ form a basis of the coordinate ring of $W$ over $R[X]$ ([The decomposition `f = p(x) + q(x) y`](../../weierstrass-equations-and-coordinates/weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/exists-unique-eq-add-mul-affine-y.md)). Then for every integer $n$
 
 $$
 \deg\Psi\mathrm{Sq}_n\le n^2-1 ,

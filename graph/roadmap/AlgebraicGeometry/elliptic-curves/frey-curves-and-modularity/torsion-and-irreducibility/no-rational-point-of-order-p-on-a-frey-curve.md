@@ -24,7 +24,7 @@ So of the two possible arrangements for a Galois-stable line of the $p$-torsion 
 
 - [At most $16$ rational torsion points on an elliptic curve over $\mathbb{Q}$](../../../../NumberTheory/arithmetic-geometry/mazur-s-torsion-theorem/mazur-torsion-ncard-le.md)
 - [The coordinates of the negative point](../../weierstrass-equations-and-coordinates/negation-of-an-affine-weierstrass-point/the-coordinates-of-the-negative-point.md)
-- [Nonsingular of Δ ne zero](../../weierstrass-equations-and-coordinates/weierstrass-curves/nonsingular-of-ne-zero.md)
+- [Nonsingular of Δ ne zero](../../weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/nonsingular-of-ne-zero.md)
 - [Rational points of a Weierstrass curve as Galois invariants](../../torsion-and-galois-representations/range-base-change-eq-fixed-points.md)
 
 ## Expansion

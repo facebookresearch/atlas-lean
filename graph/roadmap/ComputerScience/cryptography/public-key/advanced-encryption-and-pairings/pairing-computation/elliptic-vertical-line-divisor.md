@@ -16,7 +16,7 @@ The two positive terms give a zero of multiplicity two when $C=\iota(C)$.
 ## Proof depends on
 
 - [Order of an element at a place](../../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/place/ord.md)
-- [`r + u x` has a pole of order exactly two when `u ≠ 0`](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/valuation-at-infinity-add-mul-affine-x-e.md): with $r=-c$ and $u=1$, the function $x-c$ has order $-2$ at $O$.
+- [`r + u x` has a pole of order exactly two when `u ≠ 0`](../../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/valuation-at-infinity-add-mul-affine-x-e.md): with $r=-c$ and $u=1$, the function $x-c$ has order $-2$ at $O$.
 
 ## Sources
 
