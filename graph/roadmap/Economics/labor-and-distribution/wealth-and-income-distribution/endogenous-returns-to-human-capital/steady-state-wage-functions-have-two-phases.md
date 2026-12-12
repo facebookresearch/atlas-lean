@@ -18,7 +18,6 @@ In the [economy with bequests and occupational choice](competitive-equilibrium-w
 - [Occupational-choice economy and steady state](occupational-choice-economy-and-steady-state.md)
 - [Equivalent representation of steady-state wages](equivalent-representation-of-steady-state-wages.md)
 - [Benchmark bequest problem and limit wealth](benchmark-bequest-problem-and-limit-wealth.md)
-- [Average return to occupational investment](average-return-to-occupational-investment.md)
 - [Steady-state wages are continuous in training costs](steady-state-wages-are-continuous-in-training-costs.md)
 
 ## Proof depends on

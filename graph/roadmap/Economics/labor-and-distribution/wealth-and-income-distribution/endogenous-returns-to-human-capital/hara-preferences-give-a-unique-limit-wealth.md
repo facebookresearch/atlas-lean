@@ -9,11 +9,7 @@ with $(\alpha, \beta) \ge 0$, not both zero. Then condition [UN] holds for every
 
 ## Depends on
 
-- [Competitive equilibrium with occupational choice](competitive-equilibrium-with-occupational-choice.md)
-- [Occupational-choice economy and steady state](occupational-choice-economy-and-steady-state.md)
-- [Equivalent representation of steady-state wages](equivalent-representation-of-steady-state-wages.md)
 - [Benchmark bequest problem and limit wealth](benchmark-bequest-problem-and-limit-wealth.md)
-- [Average return to occupational investment](average-return-to-occupational-investment.md)
 
 ## Proof depends on
 
