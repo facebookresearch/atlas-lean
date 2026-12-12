@@ -28,6 +28,7 @@ $$
 
 ## Proof depends on
 
+- [Inverse of a Riordan array from its A- and Z-sequences](../../../Combinatorics/riordan-arrays-transforms/riordan-arrays/a-and-z-sequences-of-riordan-arrays/riordan-array-inverse-via-a-and-z-sequen-2.md), with $d_{00}=1$, $A(t)=D(t)$ and $Z(t)=(a-c)+(b-d)t$: the inverse pair $((A-tZ)/A,t/A)$ is $R$, so these are the production parameters of $R^{-1}$.
 - [Specialized Stieltjes matrix](../../../Combinatorics/riordan-arrays-transforms/hankel-continued-fractions/stieltjes-production-matrices/stieltjes-matrix-of.md), with $\lambda=-c$ and $\mu=-d$, for the diagonal and subdiagonal of the production matrix of $R^{-1}$.
 - [Moment generating function as a J-fraction](moment-generating-function-as-j-fraction-2.md), to pass from the three-term recurrence to the Jacobi fraction of the normalized moments.
 - [Heilermann's formula](../../../Combinatorics/riordan-arrays-transforms/hankel-continued-fractions/heilermann-s-formula/hankel-transform-eq-prod-of-has-jacobi-f.md), for the Hankel determinant in terms of the quadratic coefficients.
