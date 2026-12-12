@@ -8,7 +8,7 @@ Strong LP duality gives an optimal dual $(u, p)$ with equal objective; complemen
 
 ## Depends on
 
-- [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Combinatorial auction LP relaxation and its dual](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Combinatorial Auctions
 
-- [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Combinatorial auction LP relaxation and its dual](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
 - [Request](request.md)
 - [Bidder Type](bidder-type.md)
 - [Auction Definitions](auction-definitions.md)
