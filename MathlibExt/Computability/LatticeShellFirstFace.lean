@@ -1,0 +1,132 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Int.Interval
+import Mathlib.Tactic
+
+/-! # Disjoint first-face enumeration of finite box shells -/
+
+@[expose] public section
+namespace ShellFaces
+open Finset
+
+/-- **Generate the words of a fixed length over a finite coordinate alphabet.**
+The zero-dimensional box contains a single empty tuple even for an empty alphabet.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§5.4.1, enumeration for Hilbert, pp. 174–175,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the finite
+box from which the integer search shells are formed. -/
+def box {A : Type*} [DecidableEq A] (D : Finset A) : Nat → Finset (List A)
+  | 0 => {[]} | n+1 => D.biUnion (fun x => (box D n).image (x::·))
+
+/-- **Emit a shell tuple when its first exterior coordinate is encountered.**
+An exterior head allows any remaining outer-box tuple. An interior head passes the same
+shell obligation to the tail. In dimension zero there is no exterior coordinate to emit.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§5.4.1, enumeration for Hilbert, pp. 174–175,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This refines the
+text's increasing-box enumeration to a recursive disjoint split. -/
+def shell {A : Type*} [DecidableEq A] (D I : Finset A) : Nat → Finset (List A)
+  | 0 => ∅
+  | n+1 => ((D \ I).biUnion (fun x => (box D n).image (x::·))) ∪
+      (I.biUnion (fun x => (shell D I n).image (x::·)))
+
+private theorem sz {A : Type*} [DecidableEq A] (Z : Finset A) (k : Nat) :
+    (box Z k).card=Z.card^k := by
+    induction k with
+    | zero => simp [box]
+    | succ k ih =>
+      rw [box,Finset.card_biUnion]
+      · simp [Finset.card_image_of_injective _ List.cons_injective,ih,pow_succ,Nat.mul_comm]
+      · intro x _ y _ ne; apply Finset.disjoint_left.mpr; simp; grind
+
+/-- **Select the first exterior symbol at one fixed coordinate of the shell.**
+An interior prefix of length $j$ precedes that symbol, then an arbitrary outer suffix of
+length $k$ follows. No tuple from a different first-exterior position belongs to this face.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§5.4.1, enumeration for Hilbert, pp. 174–175,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This isolates one
+disjoint part of the search shell at an arbitrary dimension. -/
+def face {A : Type*} [DecidableEq A] (D I : Finset A) : Nat → Nat → Finset (List A)
+  | 0,k => (D \ I).biUnion (fun x => (box D k).image (x::·))
+  | j+1,k => I.biUnion (fun x => (face D I j k).image (x::·))
+
+/-- **Face size factors into choices before, at and after the first exterior position.**
+In particular the first-coordinate cells and deeper-coordinate cells need not have the
+same size, even though their union is the complete shell.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§5.4.1, enumeration for Hilbert, pp. 174–175,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This count refines
+the whole-shell size used in the search. -/
+theorem faceSize {A : Type*} [DecidableEq A] (D I : Finset A) (j k : Nat) :
+    (face D I j k).card=I.card^j*(D \ I).card*D.card^k := by
+  have dis (S : Finset (List A)) (Z : Finset A) :
+      (Z : Set A).Pairwise (Function.onFun Disjoint (fun x => S.image (x::·))) := by
+    intro x _ y _ ne; apply Finset.disjoint_left.mpr; simp; grind
+  induction j with
+  | zero => rw [face,Finset.card_biUnion (dis ..)]
+            simp [Finset.card_image_of_injective _ List.cons_injective,sz,Nat.mul_comm]
+  | succ j ih => rw [face,Finset.card_biUnion (dis ..)]
+                 simp [Finset.card_image_of_injective _ List.cons_injective,ih,pow_succ]; ring
+
+/-- **The recursive first-face output is exactly the outer box minus the inner box.**
+For nested finite alphabets, the emitted tuples have the prescribed length, use only
+outer symbols, and have at least one exterior coordinate. Hence their number plus the
+inner box size equals the outer box size. Distinct first-face depths represent disjoint
+branches: only interior heads can descend to another shell recursion.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§5.4.1, enumeration for Hilbert, pp. 174–175,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source gives the
+shell size for integer boxes. The construction and the nested-alphabet specification below
+also explain how to enumerate only new tuples. -/
+theorem exactShell {A : Type*} [DecidableEq A] (D I : Finset A) (sub : I ⊆ D) (n : Nat) :
+    shell D I n=box D n \ box I n ∧ (shell D I n).card+I.card^n=D.card^n ∧
+    ∀ w, w ∈ shell D I n ↔ w.length=n ∧ (∀ a ∈ w, a ∈ D) ∧ ∃ a ∈ w, a ∉ I := by
+  have mem (Z : Finset A) (k : Nat) (w : List A) :
+      w ∈ box Z k ↔ w.length=k ∧ ∀ a ∈ w, a ∈ Z := by
+    induction k generalizing w with
+    | zero => cases w <;> simp [box]
+    | succ k ih => cases w <;> simp [box,ih]; grind
+  have diff (k : Nat) : shell D I k=box D k \ box I k := by
+    induction k with
+    | zero => simp [shell,box]
+    | succ k ih => ext w; cases w <;> simp [shell,box,ih]; grind
+  have hs : box I n ⊆ box D n := fun w h => (mem ..).2 ⟨((mem ..).1 h).1,
+    fun a m => sub (((mem ..).1 h).2 a m)⟩
+  rw [diff]; refine ⟨rfl,?_,?_⟩
+  · rw [card_sdiff_of_subset hs,sz,sz]; have le := Finset.card_le_card hs; rw [sz,sz] at le; omega
+  · intro w; simp [mem]; grind
+
+/-- **An integer shell of positive radius has the difference-of-odd-powers size.**
+In dimension $n$ extend radius $r$ to $r+1$. Endpoints of the larger coordinate interval
+supply the new symbols. The outer side has $2r+3$ integer points and the inner side
+$2r+1$, so the formula also covers a zero-dimensional box with empty shell.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+§5.4.1, enumeration for Hilbert, pp. 174–175,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the exact
+shell count used by the textbook enumeration, with the first positive radius numbered by
+taking $r=0$. -/
+theorem integerShell (r n : Nat) :
+    (shell (Icc (-(r:ℤ)-1) ((r:ℤ)+1)) (Icc (-(r:ℤ)) (r:ℤ)) n).card+(2*r+1)^n=(2*r+3)^n := by
+  have sub : Icc (-(r:ℤ)) (r:ℤ) ⊆ Icc (-(r:ℤ)-1) ((r:ℤ)+1) := by intro i hi; simp_all; omega
+  have c := (exactShell _ _ sub n).2.1
+  simp only [Int.card_Icc] at c
+  have hi : ((r:ℤ)+1-(-r)).toNat=2*r+1 := by omega
+  have ho : ((r:ℤ)+1+1-(-r-1)).toNat=2*r+3 := by omega
+  simpa only [hi,ho] using c
+
+end ShellFaces
