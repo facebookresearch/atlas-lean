@@ -27,6 +27,7 @@ Whether the prefixes, suffixes or infixes of a language exhaust all words, wheth
 - [Prefix-density is undecidable for one-counter one-reversal languages](prefix-density-of-ncm-1-1-languages.md)
 - [Density is undecidable for nondeterministic one-counter languages](infix-density-of-one-counter-languages.md)
 - [Density is undecidable for deterministic pushdown languages](infix-density-of-dpda-languages.md)
+- [Final-state pushdown acceptors with moving accepting states](moving-accepting-state-pushdown-automata.md)
 - [Every-third central-binomial generating series is not rational](central-binomial-every-third-series-not-rational.md)
 - [Halting histories yield two one-reversal DPDA languages](halting-history-one-reversal-dpda-pair.md)
 - [Counting-regularity of intersections of one-reversal DPDA languages is undecidable](intersection-counting-regularity-of-dpda.md)

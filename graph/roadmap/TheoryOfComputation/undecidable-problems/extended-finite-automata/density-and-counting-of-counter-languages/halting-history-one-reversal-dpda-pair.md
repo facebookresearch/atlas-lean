@@ -1,6 +1,6 @@
 # Halting histories yield two one-reversal DPDA languages
 
-Use finite final-state pushdown acceptors: the input alphabet, state set and stack alphabet are finite, and a designated subset of states is accepting. A computation accepts a word exactly when it reads the whole word and ends in an accepting state. Real-time means that every move reads one input letter; deterministic means that at most one move is available from each configuration; and $1$-reversal-bounded means that every computation, accepting or not, changes at most once between non-decreasing and non-increasing stack height.
+Use [finite final-state pushdown acceptors with moving accepting states](moving-accepting-state-pushdown-automata.md): the input alphabet, state set and stack alphabet are finite, and a designated subset of states is accepting. Accepting states may still have outgoing moves. A computation accepts a word exactly when it reads the whole word and ends in an accepting state. Real-time means that every move reads one input letter; deterministic means that at most one move is available from each configuration; and $1$-reversal-bounded means that every computation, accepting or not, changes at most once between non-decreasing and non-increasing stack height.
 
 **Construction lemma.** From every single-tape deterministic Turing machine $Z$, one can effectively construct a finite input alphabet containing three distinct letters $a,b,1$ and two real-time $1$-reversal-bounded deterministic pushdown acceptors $M_1$ and $M_2$, each accepting a strongly counting-regular language, with the following properties:
 
@@ -10,12 +10,9 @@ Use finite final-state pushdown acceptors: the input alphabet, state set and sta
 
 ## Depends on
 
-- [Pushdown Acceptor](pushdown-acceptor.md)
-- [Accepting](accepting.md)
-- [Language](language.md)
-- [Is Reversal Bounded](is-reversal-bounded.md)
-- [Strongly counting-regular languages](../../counting-regular-languages/is-strongly-counting-regular.md)
-- [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Final-state pushdown acceptors with moving accepting states](moving-accepting-state-pushdown-automata.md)
+- [Is Strongly Counting Regular](../../counting-regular-languages/is-strongly-counting-regular.md)
+- [Halting of a single-tape machine](../../../computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 
 ## Proof depends on
 
