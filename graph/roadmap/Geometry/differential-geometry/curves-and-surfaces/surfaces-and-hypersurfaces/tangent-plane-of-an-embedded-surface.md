@@ -1,11 +1,8 @@
 # Tangent plane of a smooth embedded surface
 
-Let $S$ be a smooth embedded surface in Euclidean three-space and $p\in S$. Its linear tangent plane $T_pS$ is the set of velocities at $p$ of smooth paths in $S$ through $p$ (including the zero velocity). In any smooth regular surface chart $X$ with $X(u,v)=p$, this is the span of $X_u$ and $X_v$ at $(u,v)$. Indeed a curve in chart coordinates has velocity $X_u u'+X_v v'$, and straight lines in the parameter plane realise all such combinations. The regularity of the chart gives a two-dimensional vector space; its affine translate through $p$ is the affine tangent plane.
+Let $S$ be a subset of Euclidean three-space, let $p\in S$, let $s$ be a smooth regular chart of $S$ on $U$, and let $q\in U$ satisfy $s(q)=p$. Then the [tangent vectors of $S$ at $p$](smooth-embedded-surface-patches/tangent-vectors.md) form the span of the chart partial derivatives $s_u(q)$ and $s_v(q)$, and this span is two-dimensional. Nothing is required of $S$ away from the patch.
 
-## Depends on
-
-- [Euclidean three-space](../plane-and-space-curves/f-ry-milnor-theorem/space.md)
-- [Velocity of a space curve](../plane-and-space-curves/f-ry-milnor-theorem/velocity.md)
+The corresponding [affine tangent plane](smooth-embedded-surface-patches/affine-tangent-plane.md) is defined separately as the translate of the tangent vectors through $p$.
 
 ## Sources
 
