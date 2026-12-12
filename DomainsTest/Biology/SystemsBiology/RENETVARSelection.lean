@@ -70,7 +70,10 @@ example (B : ℕ → Matrix (Fin 1) (Fin 1) ℝ) :
 
 -- Keep the tie at rounds 1 and 2, reject the increase at round 3, and do not look ahead to 0.
 example : retainedRound (fun i => match i with | 0 => 5 | 1 | 2 => 3 | 3 => 4 | _ => 0) 4 = 2 := by
-  norm_num [retainedRound]
+  have h₁ : (3 : WithTop ℝ) ≤ 5 := WithTop.coe_le_coe.mpr (by norm_num : (3 : ℝ) ≤ 5)
+  have h₂ : ¬ (4 : WithTop ℝ) ≤ 3 := not_le.mpr
+    (WithTop.coe_lt_coe.mpr (by norm_num : (3 : ℝ) < 4))
+  simp [retainedRound, h₁, h₂]
 
 -- An invalid initial model does not win by a fictitious later improvement.
 example : retainedScore (fun i => if i = 0 then ⊤ else 0) 2 = ⊤ := by simp [retainedScore]
@@ -102,7 +105,8 @@ example : IsRENETFit series ⟨1, by norm_num⟩ false false 1
         ((3 + 3 * Real.log (2 / 9) : ℝ) : WithTop ℝ) := by
     rw [design_eq, response_eq]; norm_num [modelCriterion, activeDegreesOfFreedom, dotProduct,
       Fin.sum_univ_three, Fin.sum_univ_one]
-  have hm (r : NNReal) : emptyFit.matrix false r = 0 := by rfl
+  have hm (r : NNReal) : emptyFit.matrix false r = 0 := by
+    funext i j; simp [CandidateRound.matrix, reported, emptyFit]
   have hsum (r : NNReal) : summedCriterion emptyFit false false (lagDesign series)
       (centeredResponse series) r = ((3 + 3 * Real.log (2 / 9) : ℝ) : WithTop ℝ) := by
     simpa [summedCriterion, reported, emptyFit] using hval r 0
@@ -111,8 +115,8 @@ example : IsRENETFit series ⟨1, by norm_num⟩ false false 1
     constructor
     · cases n with
       | zero => exact hmin _ _ (NNReal.coe_nonneg _) (NNReal.coe_nonneg _) _ zero_le_one j
-      | succ n => exact hmin _ _ (NNReal.coe_nonneg _) (NNReal.coe_nonneg _) _
-          (weight_pos _ _).le j
+      | succ n =>
+        exact hmin _ _ (NNReal.coe_nonneg _) (NNReal.coe_nonneg _) _ (weight_pos _ _).le j
     · simp [emptyFit, reported]
   · simp [hsum, retainedScore]
   · intro k; simp [hsum, retainedScore]
