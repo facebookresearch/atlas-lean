@@ -6,4 +6,4 @@ The attention action $Y$ has the same events, relations and preconditions as $X$
 
 ## Sources
 
-- Gaia Belardinelli and Rasmus K. Rendsvig, "Epistemic Planning with Attention as a Bounded Resource", Logic, Rationality, and Interaction (LORI 2021), Lecture Notes in Computer Science 13039, pp. 14–30, Springer, 2021, <https://doi.org/10.1007/978-3-030-88708-7_2>. Read in arXiv:2105.09976v1, <https://arxiv.org/abs/2105.09976v1>; Section 3.2, Definitions 15 to 17 and Proposition 18 and its proof sketch, numbering of arXiv:2105.09976v1.
+- Gaia Belardinelli and Rasmus K. Rendsvig, "Epistemic Planning with Attention as a Bounded Resource", Logic, Rationality, and Interaction (LORI 2021), Lecture Notes in Computer Science 13039, pp. 14–30, Springer, 2021, <https://doi.org/10.1007/978-3-030-88708-7_2>. Read in arXiv:2105.09976v1, <https://arxiv.org/abs/2105.09976v1>; Section 3.2, Definitions 15 to 17 and Proposition 18 and its proof sketch, and the full proof of Proposition 18 in the proof appendix (the costs $c_i(\varphi, f) = 0$ and the questions $\top$), numbering of arXiv:2105.09976v1.

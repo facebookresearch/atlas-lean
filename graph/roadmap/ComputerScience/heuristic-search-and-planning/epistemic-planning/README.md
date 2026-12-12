@@ -9,6 +9,6 @@ Planning in dynamic epistemic logic, where states are pointed Kripke models, act
 - [Epistemic planning under b-commutativity](epistemic-planning-under-b-commutativity.md)
 - [Epistemic planning under b-commutativity is undecidable for three or more agents](planning-under-b-commutativity-undecidable.md)
 - [Plan existence with attention actions is undecidable, already for actions with trivial questions](attention-plan-existence-is-undecidable.md)
-- [Plan existence for epistemic actions without postconditions is undecidable at modal depth two](del-plan-existence-is-undecidable-at-modal-depth-two.md)
+- [Plan existence for S5 epistemic actions without postconditions is undecidable for two or more agents](del-plan-existence-is-undecidable-without-postconditions.md)
 - [Epistemic states embed in attention states](epistemic-states-embed-in-attention-states.md)
 - [Epistemic actions without postconditions embed in attention actions](epistemic-actions-without-postconditions-embed-in-attention-actions.md)

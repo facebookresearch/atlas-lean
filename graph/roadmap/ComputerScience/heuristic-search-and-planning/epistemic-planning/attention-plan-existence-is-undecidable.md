@@ -10,13 +10,10 @@ The agent set $I$ and the attention bound $N$ are fixed throughout the source; t
 
 - [Attention models and attention planning tasks](attention-models-and-attention-planning-tasks.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Plan existence for epistemic actions without postconditions is undecidable at modal depth two](del-plan-existence-is-undecidable-at-modal-depth-two.md)
-- [Epistemic states embed in attention states](epistemic-states-embed-in-attention-states.md)
-- [Epistemic actions without postconditions embed in attention actions](epistemic-actions-without-postconditions-embed-in-attention-actions.md)
 
 ## Proof depends on
 
-- [Plan existence for epistemic actions without postconditions is undecidable at modal depth two](del-plan-existence-is-undecidable-at-modal-depth-two.md)
+- [Plan existence for S5 epistemic actions without postconditions is undecidable for two or more agents](del-plan-existence-is-undecidable-without-postconditions.md)
 - [Epistemic states embed in attention states](epistemic-states-embed-in-attention-states.md)
 - [Epistemic actions without postconditions embed in attention actions](epistemic-actions-without-postconditions-embed-in-attention-actions.md)
 
