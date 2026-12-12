@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.ODE.StrictLyapunovMatrix
-import Mathlib.Tactic.FinCases
+import Mathlib.Algebra.Order.Star.Real
 
 open Matrix MathlibExt.Analysis.ODE
 
@@ -17,11 +17,16 @@ open Matrix MathlibExt.Analysis.ODE
 private abbrev I₁ := (1 : Matrix (Fin 1) (Fin 1) ℝ)
 
 example : (-((-I₁)ᵀ * I₁ + I₁ * (-I₁) + (2 * (1 / 2 : ℝ)) • I₁)).PosDef := by
+  rw [show (2 * (1 / 2 : ℝ)) = 1 by norm_num]
   convert (Matrix.PosDef.one : I₁.PosDef) using 1
-  ext i j
-  fin_cases i; fin_cases j; norm_num [Matrix.mul_apply, Matrix.one_apply]
+  simp only [I₁, Matrix.transpose_neg, Matrix.transpose_one, mul_one, one_mul, one_smul]
+  abel
 
 example : ¬ (-((-I₁)ᵀ * I₁ + I₁ * (-I₁) + (2 * (1 : ℝ)) • I₁)).PosDef := by
+  have hm : -((-I₁)ᵀ * I₁ + I₁ * (-I₁) + (2 * (1 : ℝ)) • I₁) = 0 := by
+    simp only [mul_one, two_smul, I₁, Matrix.transpose_neg, Matrix.transpose_one, one_mul]
+    abel
+  rw [hm]
   intro h
-  have hp := h.dotProduct_mulVec_pos (x := (fun _ : Fin 1 => (1 : ℝ))) (by simp)
-  norm_num [Matrix.mul_apply, Matrix.one_apply, dotProduct, Matrix.mulVec] at hp
+  have hn : (fun _ : Fin 1 => (1 : ℝ)) ≠ 0 := fun hz => one_ne_zero (congrFun hz 0)
+  simpa using h.dotProduct_mulVec_pos hn

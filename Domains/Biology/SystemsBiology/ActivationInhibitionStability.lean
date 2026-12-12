@@ -78,7 +78,7 @@ private theorem row_apply (L : State →L[ℝ] ℝ) (v : State) :
   have hv : v 0 • (![1, 0] : State) + v 1 • (![0, 1] : State) = v := by
     funext i
     fin_cases i <;> simp
-  simpa using (congrArg L hv).symm
+  simpa only [map_add, map_smul, smul_eq_mul] using (congrArg L hv).symm
 
 private theorem field_derivative {α β : ℝ} {f g : State → ℝ} {u z : State}
     {F G : State →L[ℝ] ℝ} (hf : HasFDerivAt f F z) (hg : HasFDerivAt g G z) :
@@ -92,13 +92,13 @@ private theorem field_derivative {α β : ℝ} {f g : State → ℝ} {u z : Stat
     change -α * v 0 + F v = ((jacobian α β F G) *ᵥ v) 0
     rw [row_apply F v]
     simp [jacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    <;> ring
+    ring
   · apply ((((hasFDerivAt_apply 1 z).const_smul (-β)).add_const (u 1)).add hg).congr_fderiv
     ext v
     change -β * v 1 + G v = ((jacobian α β F G) *ᵥ v) 1
     rw [row_apply G v]
     simp [jacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    <;> ring
+    ring
 
 /-- **Fixed-input trace–determinant stability.** Suppose the two balance equations hold at `z`
 for one fixed input `u`, and the two feedback functions have Fréchet derivatives `F,G` there.
@@ -125,9 +125,9 @@ theorem fixedInput_stability {α β : ℝ} {f g : State → ℝ} {u z : State} {
     apply (MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos _).2
     constructor
     · simp [jacobian, Matrix.trace, Fin.sum_univ_two]
-      <;> linarith
+      linarith
     · simp [jacobian, Matrix.det_fin_two]
-      <;> nlinarith only [hdet]
+      nlinarith only [hdet]
   refine ⟨LinearizedStability.globalSolution_decay_of_hasFDerivAt hz hd hA, fun hC => ?_⟩
   obtain ⟨δ, _, _, hδ, _, _, h⟩ :=
     LinearizedStability.exists_solution_and_decay_of_contDiffAt hz hd hA hC
@@ -181,8 +181,11 @@ theorem perturbedInput_counterexample {dz du ρ : ℝ} (k : ℝ) (hz : 0 < dz) (
   have hw : field 1 1 (fun z => z 1) (fun z => -z 0) u w = 0 := by
     apply field_eq_zero_iff.2
     constructor <;> simp [w, u] <;> ring
-  have hd : ε ≤ ‖w - ![2, 1]‖ := by
-    simpa [w, Real.norm_eq_abs, abs_of_pos hε] using norm_le_pi_norm (w - ![2, 1]) 0
+  have hd : ε ≤ ‖w - (![2, 1] : State)‖ := by
+    calc ε = ‖(w - (![2, 1] : State)) 0‖ := by
+           change ε = |(2 + ε) - 2|
+           rw [add_sub_cancel_left, abs_of_pos hε]
+      _ ≤ _ := norm_le_pi_norm (w - (![2, 1] : State)) 0
   refine ⟨ε, hε, (pi_norm_le_iff_of_nonneg hz.le).2 ?_, (pi_norm_le_iff_of_nonneg hu.le).2 ?_,
     fun t _ => ?_, ?_⟩
   · intro i

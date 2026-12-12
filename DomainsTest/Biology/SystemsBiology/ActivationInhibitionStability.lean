@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.SystemsBiology.ActivationInhibitionStability
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.FinCases
 
 open Matrix Biology.ActivationInhibition
