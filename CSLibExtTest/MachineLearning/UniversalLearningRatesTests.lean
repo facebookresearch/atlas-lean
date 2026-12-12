@@ -16,8 +16,9 @@ public import CSLibExt.MachineLearning.UniversalLearningRates
 The class whose only concept is constantly `true` on the reals is measurable, and a
 distribution with labels `true` almost surely is realizable by it. The constant learner
 predicting `true` has learning curve zero on every realizable distribution, so the class is
-learnable at every rate; for the rate `1 / (n + 1)`, which is positive, it is not learnable
-faster than that rate, so the class does not require arbitrarily slow rates.
+learnable at every rate. For the rate `R n = 1 / (n + 1)`, which is positive, that curve is
+below `C * scaledRate R c n` for all `C, c > 0` and every `n`, so the class is not "not
+learnable faster than" that rate, and therefore it does not require arbitrarily slow rates.
 -/
 
 open MeasureTheory Filter
@@ -67,8 +68,9 @@ example (R : Rate) : (universalRates H₁ measurable_H₁).learnableAtRate R := 
   have hR : 0 ≤ scaledRate R 1 n := (R.2.1 _).1
   linarith [learningCurve_constLearner_le_zero P hP n]
 
--- The class is not learnable faster than the rate `1 / (n + 1)`, so it does not require
--- arbitrarily slow rates.
+-- The class is not "not learnable faster than" the rate `R n = 1 / (n + 1)`: the constant
+-- learner's curve, zero, is below `C * scaledRate R c n` for all `C, c > 0` and every `n`. So
+-- the class does not require arbitrarily slow rates.
 example : ¬(universalRates H₁ measurable_H₁).requiresArbitrarilySlowRates := by
   intro h
   obtain ⟨P, hP, C, hC, c, -, hfreq⟩ := h harmonicRate constLearner isLearner_constLearner

@@ -103,14 +103,15 @@ integer $n \ge 1$, $R(cn)$ stands for $R(\max(1, \lceil cn \rceil))$. Then:
 
 The constants may depend on $P$. Learners are deterministic, and their outputs need not lie in
 $H$. The four notions do not use that $X$ is Polish or that $H$ is measurable, which belong to the
-setting of the definition.
+setting of the definition. As $H$ is measurable, each $f \in H$ is Borel, so the set
+$\{(x, y) : f(x) \ne y\}$ is measurable and $\mathrm{er}_P(f)$ is its probability.
 
 Source: introduced here, for the universal rates of O. Bousquet, S. Hanneke, S. Moran,
-R. van Handel and A. Yehudayoff, *A theory of universal learning*, arXiv:2011.04483v1 (2020),
-Definition 1.4 (pp. 4–5), with realizable distributions and learning algorithms on p. 4 and
-measurable classes in Definition 3.3 (p. 17), which are stated there with $R(cn)$ for a real
-$c > 0$, with the upper bound for all $n$, and with the third notion called learnability with
-optimal rate $R$. -/
+R. van Handel and A. Yehudayoff, *A theory of universal learning*, arXiv:2011.04483v1 (2020)
+(the version read), Definition 1.4 (pp. 4–5), with realizable distributions and learning
+algorithms on p. 4 and measurable classes in Definition 3.3 (p. 17), which are stated there with
+$R(cn)$ for a real $c > 0$, with the upper bound for all $n$, and with the third notion called
+learnability with optimal rate $R$. -/
 noncomputable def universalRates {X : Type u} [TopologicalSpace X] [MeasurableSpace X]
     [_hX : PolishSpace X] [_hXB : BorelSpace X] (H : Set (X → Bool))
     (_hH : ∃ (Θ : Type u) (_ : TopologicalSpace Θ) (_ : PolishSpace Θ) (_ : MeasurableSpace Θ)
