@@ -40,8 +40,20 @@ theorem essBoundary_P : P.essBoundary true 0 = (1 : ℂ) := by
 /-- **A real instance:** with `c = 5 > c* = 4`, the leading absolute spectrum
 `{Λ ≤ 1 − 25/16}` lies in the closed left half-line. -/
 theorem absSpectrum_true_P : P.absSpectrum true ⊆ Set.Iic 0 := by
-  rw [P.absSpectrum_true_subset_iff]
+  rw [P.absSpectrum_true_subset_iff admissible_P]
   norm_num [P]
+
+/-- The absolute spectrum really is the equal-real-part set: it is the closed half-line
+`{Λ ≤ 1 − 25/16}`. -/
+theorem absSpectrum_eq_P :
+    P.absSpectrum true = {Λ : ℝ | Λ ≤ P.lam - P.c ^ 2 / (4 * P.Di)} := by
+  rw [P.absSpectrum_eq true (by norm_num [Params.farD, P])]
+  rfl
+
+/-- The weight `ν = c/(2 D_i)` moves the leading edge furthest. -/
+theorem furthest_P (ν : ℝ) :
+    P.lam - P.c ^ 2 / (4 * P.Di) ≤ P.weightedRightEdge true ν :=
+  P.weightedRightEdge_true_ge admissible_P ν
 
 /-- The trailing absolute spectrum always lies in the open left half-line. -/
 theorem absSpectrum_false_P : P.absSpectrum false ⊆ Set.Iio 0 :=

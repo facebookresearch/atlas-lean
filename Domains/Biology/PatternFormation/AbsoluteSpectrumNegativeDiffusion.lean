@@ -39,10 +39,11 @@ and proved in terms of the matrices `A_±(Λ)` and the dispersion curves they de
 
 * `farFieldMatrix`: the matrices `A_±(Λ)`.
 * `discriminant`, `eigenvalue`: `s² = c² + 4 D_±(Λ − R'_±)` and `μ = (−c ± s)/2`.
+* `det_sub_farFieldMatrix`: the characteristic polynomial of `A_±(Λ)`.
 * `essBoundary`: the parabola `Λ_±(k) = −D_± k² + i c k + R'_±` traced by the eigenvalue
   `i D_± k` (the purely imaginary eigenvalues of `A_±`).
-* `absSpectrum`: the `Λ ∈ ℝ` with equal real parts of the two eigenvalues (the closed
-  half-line `Λ ≤ R'_± − c²/(4 D_±)`).
+* `absSpectrum`: the `Λ ∈ ℝ` with equal real parts of the two eigenvalues of `A_±(Λ)` — the
+  closed half-line `Λ ≤ R'_± − c²/(4 D_±)`, as `equalRe_iff` shows.
 * `weightedRightEdge`: `D_± ν² − c ν + R'_±`, the right edge of the `±` dispersion curve in
   `H¹_ν`.
 * `minimalSpeed`: `c* = 2√(λ D_i)`.
@@ -52,8 +53,9 @@ and proved in terms of the matrices `A_±(Λ)` and the dispersion curves they de
 * `eigenvalue_isRoot`: `μ` solves the characteristic equation `μ² + cμ − D_±(Λ − R'_±) = 0`.
 * `absSpectrum_eq`: the equal-real-part set is the closed half-line.
 * `absolutelyUnstable_of_lt_minimalSpeed`, `exists_weight_of_minimalSpeed_lt`,
-  `weightedEdge_neg_of_mem_interval`, `marginal_at_minimalSpeed`: the page's items 3–5 as
-  dispersion-curve inequalities, the middle two giving the corrected interval of (37).
+  `weightedEdge_neg_of_mem_interval`, `weightedRightEdge_true_ge`, `marginal_at_minimalSpeed`:
+  the page's items 3–5 as dispersion-curve inequalities, with the corrected interval of (37)
+  and the furthest weight `ν = c/(2 D_i)`.
 
 ## References
 
@@ -116,9 +118,9 @@ noncomputable def farFieldMatrix (plus : Bool) (Λ : ℂ) : Matrix (Fin 2) (Fin 
 noncomputable def discriminant (plus : Bool) (Λ : ℂ) : ℂ :=
   (P.c : ℂ) ^ 2 + 4 * (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ))
 
-/-- **An eigenvalue** `μ = (−c + sign·s)/2` of `A_±(Λ)`, for a chosen square root `s` of the
-discriminant and a sign `sign ∈ {+1, −1}`. -/
-noncomputable def eigenvalue (_plus : Bool) (_Λ s sign : ℂ) : ℂ := (-(P.c : ℂ) + sign * s) / 2
+/-- **An eigenvalue** `μ = (−c + sign·s)/2` of `A_±(Λ)`, where `s` is a square root of the
+discriminant `discriminant plus Λ` and `sign ∈ {+1, −1}`. -/
+noncomputable def eigenvalue (s sign : ℂ) : ℂ := (-(P.c : ℂ) + sign * s) / 2
 
 /-- **The essential-spectrum boundary parabola** `Λ_±(k) = −D_± k² + i c k + R'_±`, the values
 of `Λ` at which `A_±(Λ)` has the purely imaginary eigenvalue `i k`.
@@ -134,7 +136,9 @@ noncomputable def essBoundary (plus : Bool) (k : ℝ) : ℂ :=
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
 equations (35)–(36) (the source prints the open half-line; equal real parts give the closed
 one, which includes the endpoint). -/
-def absSpectrum (plus : Bool) : Set ℝ := {Λ | Λ ≤ P.farR plus - P.c ^ 2 / (4 * P.farD plus)}
+def absSpectrum (plus : Bool) : Set ℝ :=
+  {Λ : ℝ | ∃ s : ℂ, s ^ 2 = P.discriminant plus (Λ : ℂ) ∧
+    (P.eigenvalue s 1).re = (P.eigenvalue s (-1)).re}
 
 /-- **The right edge of the `±` dispersion curve in the weighted space `H¹_ν`**,
 `D_± ν² − c ν + R'_±`.
@@ -161,12 +165,47 @@ Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.*
 Section 3, the dispersion relation. -/
 theorem eigenvalue_isRoot (plus : Bool) (Λ s sign : ℂ) (hs : s ^ 2 = P.discriminant plus Λ)
     (hsign : sign ^ 2 = 1) :
-    (P.eigenvalue plus Λ s sign) ^ 2 + (P.c : ℂ) * P.eigenvalue plus Λ s sign
+    (P.eigenvalue s sign) ^ 2 + (P.c : ℂ) * P.eigenvalue s sign
         - (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ)) = 0 := by
   have heq : s ^ 2 = (P.c : ℂ) ^ 2 + 4 * (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ)) := by
     rw [hs, discriminant]
   rw [eigenvalue]
   linear_combination (s ^ 2 / 4) * hsign + (1 / 4 : ℂ) * heq
+
+
+/-- **The characteristic polynomial of the far-field matrix**:
+`det(μ I − A_±(Λ)) = μ² + c μ − D_±(Λ − R'_±)`.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
+Section 3, equations (33)–(34). -/
+theorem det_sub_farFieldMatrix (plus : Bool) (Λ μ : ℂ) :
+    (Matrix.scalar (Fin 2) μ - P.farFieldMatrix plus Λ).det
+      = μ ^ 2 + (P.c : ℂ) * μ - (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ)) := by
+  rw [farFieldMatrix, Matrix.det_fin_two]
+  simp [Matrix.scalar_apply]
+  ring
+
+/-- **A purely imaginary eigenvalue puts `Λ` on the boundary parabola.** If `i T` is a root of
+the characteristic polynomial of `A_±(Λ)` and `D_± ≠ 0`, then `Λ = Λ_±(T/D_±)`.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
+Section 3, the dispersion relation preceding (35). -/
+theorem eq_essBoundary_of_isRoot (plus : Bool) (Λ : ℂ) (T : ℝ) (hD : P.farD plus ≠ 0)
+    (hroot : (Complex.I * T) ^ 2 + (P.c : ℂ) * (Complex.I * T)
+      - (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ)) = 0) :
+    Λ = P.essBoundary plus (T / P.farD plus) := by
+  have hD' : (P.farD plus : ℂ) ≠ 0 := by exact_mod_cast hD
+  have hΛ : Λ = (P.farR plus : ℂ) +
+      ((Complex.I * T) ^ 2 + (P.c : ℂ) * (Complex.I * T)) / (P.farD plus : ℂ) := by
+    field_simp at hroot ⊢
+    linear_combination -hroot
+  rw [hΛ, essBoundary]
+  push_cast
+  have hI : (Complex.I * (T : ℂ)) ^ 2 = -(T : ℂ) ^ 2 := by
+    rw [mul_pow, Complex.I_sq]; ring
+  rw [hI]
+  field_simp
+  ring
 
 /-- **The boundary parabola carries a purely imaginary eigenvalue.** The matrix
 `A_±(Λ_±(k))` has the purely imaginary eigenvalue `i D_± k`:
@@ -183,9 +222,75 @@ theorem essBoundary_isRoot (plus : Bool) (k : ℝ) :
   rw [Complex.I_sq]
   ring
 
-/-- **The absolute spectrum is the closed half-line** `Λ ≤ R'_± − c²/(4 D_±)`. -/
-theorem absSpectrum_eq (plus : Bool) :
-    P.absSpectrum plus = {Λ | Λ ≤ P.farR plus - P.c ^ 2 / (4 * P.farD plus)} := rfl
+
+/-- **The equal-real-part condition** on the two eigenvalues of `A_±(Λ)`: there is a square
+root `s` of the discriminant with `Re((−c + s)/2) = Re((−c − s)/2)`, which happens exactly
+when `Λ` is real and at most `R'_± − c²/(4 D_±)`.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
+equations (35)–(36). -/
+theorem equalRe_iff (plus : Bool) (Λ : ℂ) (hD : 0 < P.farD plus) :
+    (∃ s : ℂ, s ^ 2 = P.discriminant plus Λ ∧
+        (P.eigenvalue s 1).re = (P.eigenvalue s (-1)).re) ↔
+      Λ.im = 0 ∧ Λ.re ≤ P.farR plus - P.c ^ 2 / (4 * P.farD plus) := by
+  have h4 : (0:ℝ) < 4 * P.farD plus := by linarith
+  have hdre : (P.discriminant plus Λ).re
+      = P.c ^ 2 + 4 * P.farD plus * (Λ.re - P.farR plus) := by
+    simp [discriminant, Complex.add_re, Complex.mul_re, Complex.sub_re, pow_two]
+  have hdim : (P.discriminant plus Λ).im = 4 * P.farD plus * Λ.im := by
+    simp [discriminant, Complex.add_im, Complex.mul_im, Complex.sub_im, pow_two]
+  constructor
+  · rintro ⟨s, hs, hre⟩
+    have hs0 : s.re = 0 := by
+      simp only [eigenvalue, Complex.div_re, Complex.add_re, Complex.neg_re,
+        Complex.mul_re, Complex.one_re, Complex.one_im, Complex.neg_im,
+        Complex.ofReal_re, Complex.ofReal_im, Complex.add_im,
+        Complex.neg_im] at hre
+      norm_num at hre
+      linarith
+    have hsqre : (s ^ 2).re = -(s.im ^ 2) := by
+      simp [pow_two, Complex.mul_re, hs0]
+    have hsqim : (s ^ 2).im = 0 := by
+      simp [pow_two, Complex.mul_im, hs0]
+    refine ⟨?_, ?_⟩
+    · have him0 := congrArg Complex.im hs
+      rw [hsqim, hdim] at him0
+      rcases mul_eq_zero.mp him0.symm with h | h
+      · exact absurd h (by positivity)
+      · exact h
+    · have hc := congrArg Complex.re hs
+      rw [hsqre, hdre] at hc
+      rw [le_sub_iff_add_le, ← le_sub_iff_add_le', div_le_iff₀ h4]
+      nlinarith [sq_nonneg s.im, hc]
+  · rintro ⟨him, hre⟩
+    have hle : P.c ^ 2 + 4 * P.farD plus * (Λ.re - P.farR plus) ≤ 0 := by
+      rw [le_sub_iff_add_le, ← le_sub_iff_add_le', div_le_iff₀ h4] at hre
+      nlinarith [hre]
+    set d : ℝ := -(P.c ^ 2 + 4 * P.farD plus * (Λ.re - P.farR plus)) with hd
+    have hdnn : 0 ≤ d := by rw [hd]; linarith
+    refine ⟨Complex.I * (Real.sqrt d : ℂ), ?_, ?_⟩
+    · have hsq : (Complex.I * (Real.sqrt d : ℂ)) ^ 2 = ((-d : ℝ) : ℂ) := by
+        rw [mul_pow, Complex.I_sq, ← Complex.ofReal_pow, Real.sq_sqrt hdnn]
+        push_cast; ring
+      rw [hsq]
+      apply Complex.ext
+      · rw [hdre]
+        simp only [Complex.ofReal_re, hd]
+        ring
+      · rw [hdim, him]
+        simp
+    · simp [eigenvalue, Complex.add_re, Complex.mul_re]
+
+/-- **The absolute spectrum is the closed half-line** `Λ ≤ R'_± − c²/(4 D_±)`, by
+`equalRe_iff`.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
+equations (35)–(36) (which print the half-line open). -/
+theorem absSpectrum_eq (plus : Bool) (hD : 0 < P.farD plus) :
+    P.absSpectrum plus = {Λ : ℝ | Λ ≤ P.farR plus - P.c ^ 2 / (4 * P.farD plus)} := by
+  ext Λ
+  rw [absSpectrum, Set.mem_ofPred_eq, Set.mem_ofPred_eq, P.equalRe_iff plus (Λ : ℂ) hD]
+  simp
 
 /-- **The leading boundary parabola has value `λ` at `k = 0`.**
 
@@ -201,11 +306,12 @@ Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.*
 item 2 (`σ⁻_abs` always in the open left half-plane). -/
 theorem absSpectrum_false_subset (hP : P.Admissible) :
     P.absSpectrum false ⊆ Set.Iio 0 := by
-  intro Λ hΛ
   have hDg : 0 < P.Dg := hP.Dg_pos
+  have hD : 0 < P.farD false := hDg
+  rw [P.absSpectrum_eq false hD]
+  intro Λ hΛ
   have h1 : 0 ≤ P.c ^ 2 / (4 * P.Dg) := by positivity
-  have hmem : Λ ≤ -P.lam - P.c ^ 2 / (4 * P.Dg) := by
-    simpa [absSpectrum, farD, farR] using hΛ
+  have hmem : Λ ≤ -P.lam - P.c ^ 2 / (4 * P.Dg) := hΛ
   simp only [Set.mem_Iio]; nlinarith [hP.lam_pos, h1, hmem]
 
 /-- **The leading (closed) absolute spectrum lies in the closed left half-line exactly when
@@ -215,25 +321,23 @@ open left half-plane" is the strict version; with the closed equal-real-part set
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
 item 2 and equation (35). -/
-theorem absSpectrum_true_subset_iff :
+theorem absSpectrum_true_subset_iff (hP : P.Admissible) :
     P.absSpectrum true ⊆ Set.Iic 0 ↔ P.lam ≤ P.c ^ 2 / (4 * P.Di) := by
+  have hDi : 0 < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
   have hfR : P.farR true = P.lam := rfl
   have hfD : P.farD true = P.Di := rfl
+  rw [P.absSpectrum_eq true (by rw [hfD]; exact hDi), hfR, hfD]
   constructor
   · intro h
-    have hmem : (P.lam - P.c ^ 2 / (4 * P.Di)) ∈ P.absSpectrum true := by
-      change P.lam - P.c ^ 2 / (4 * P.Di) ≤ P.farR true - P.c ^ 2 / (4 * P.farD true)
-      rw [hfR, hfD]
-    have h2 := h hmem
+    have h2 := h (show P.lam - P.c ^ 2 / (4 * P.Di) ≤ P.lam - P.c ^ 2 / (4 * P.Di) from le_rfl)
     rw [Set.mem_Iic] at h2; linarith
   · intro h Λ hΛ
-    have hΛ' : Λ ≤ P.farR true - P.c ^ 2 / (4 * P.farD true) := hΛ
-    rw [hfR, hfD] at hΛ'
+    have hΛ' : Λ ≤ P.lam - P.c ^ 2 / (4 * P.Di) := hΛ
     rw [Set.mem_Iic]; linarith
 
 /-- **Absolute instability below the minimal speed** (item 3). For `0 < c < c*` the leading
-dispersion curve meets the closed right half-plane in every weighted space: `K₊^ν ≥ 0` for
-every weight `ν`, so `weightedEdge ≥ 0`.
+dispersion curve meets the **open** right half-plane in every weighted space: `K₊^ν > 0` for
+every weight `ν`, so `weightedEdge > 0` — strictly, as the theorem states.
 
 The identification of this with absolute instability of the wave is the far-field theory
 (Kapitula–Promislow; Sandstede 2002), cited, not formalised.
@@ -347,6 +451,21 @@ theorem weightedEdge_neg_of_mem_interval (hP : P.Admissible) (hc : P.minimalSpee
     rw [hexp2] at hplus
     nlinarith [hplus, hP.lam_pos, hP.Di_gt, hDg, sq_nonneg ν]
   rw [weightedEdge, max_lt_iff]; exact ⟨hplus, hminus⟩
+
+
+/-- **The weight `ν = c/(2 D_i)` moves the leading edge furthest**: for every `ν`,
+`λ − c²/(4 D_i) ≤ K₊^ν`, with equality at `ν = c/(2 D_i)` (completing the square).
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
+Section 3, equation (37). -/
+theorem weightedRightEdge_true_ge (hP : P.Admissible) (ν : ℝ) :
+    P.lam - P.c ^ 2 / (4 * P.Di) ≤ P.weightedRightEdge true ν := by
+  have hDi : 0 < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
+  have hval : P.weightedRightEdge true ν = P.Di * ν ^ 2 - P.c * ν + P.lam := rfl
+  rw [hval]
+  have hdiv : P.c ^ 2 / (4 * P.Di) * (4 * P.Di) = P.c ^ 2 :=
+    div_mul_cancel₀ _ (by positivity)
+  nlinarith [sq_nonneg (2 * P.Di * ν - P.c), hDi, hdiv]
 
 /-- **Marginal stability at the minimal speed** (item 5). At `c = c*` the leading right edge
 is `0` at the best weight `ν = c*/(2 D_i)`, and no weight makes it negative: for every `ν`,
