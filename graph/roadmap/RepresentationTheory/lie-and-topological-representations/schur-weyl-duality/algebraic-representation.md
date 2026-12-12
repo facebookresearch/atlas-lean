@@ -2,7 +2,9 @@
 
 Let $k$ be an algebraically closed field of characteristic zero and $V$ a finite-dimensional $k$-vector space. A finite-dimensional $k$-representation of $\mathrm{GL}(V)$ is **algebraic** if, in coordinates, every matrix coefficient belongs to the ring $k[g_{ij},\det(g)^{-1}]$. Here $g_{ij}$ are the matrix entries of $g$. Thus polynomial expressions may use the entries of both $g$ and $g^{-1}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Coordinate Ring](../../../AlgebraicGeometry/not-yet-classified/native-general-linear-scheme-coordinates/coordinate-ring.md)
 - [Determinant of a linear map](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
