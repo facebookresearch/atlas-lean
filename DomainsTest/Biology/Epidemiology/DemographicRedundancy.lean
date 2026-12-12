@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.DemographicRedundancy
+public import Domains.Biology.Epidemiology.DemographicRedundancy
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.NormNum
@@ -27,7 +27,7 @@ https://doi.org/10.48550/arXiv.2302.04223.
 
 public section
 
-namespace DomainsTest.Biology.DemographicRedundancy
+namespace DomainsTest.Biology.Epidemiology.DemographicRedundancy
 
 open WantedExt.Biology.DemographicRedundancyWanted
 
@@ -143,4 +143,4 @@ example : HasDerivAt (fun t => fractions (mass_curve t) 0) (-6 / 5) 0 ∧
   · convert h.2.2 using 1
     norm_num [massAction, fractions, population, Fin.sum_univ_two, mass_curve]
 
-end DomainsTest.Biology.DemographicRedundancy
+end DomainsTest.Biology.Epidemiology.DemographicRedundancy
