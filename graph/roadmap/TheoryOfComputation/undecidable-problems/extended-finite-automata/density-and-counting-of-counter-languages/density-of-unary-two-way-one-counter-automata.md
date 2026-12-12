@@ -1,21 +1,23 @@
 # Density is undecidable for unary two-way automata with one counter
 
-Let $2\mathrm{DFA}$ be the two-way deterministic finite automata with end-markers on both sides of the input, as in [the deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md); a *two-way deterministic automaton with one unrestricted counter* adds one counter over the natural numbers that each transition increments, decrements or leaves alone and whose zero test the transition may read, with no bound on the number of reversals, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a two-way input head and no reversal bound. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
+Let $2\mathrm{DFA}$ be the two-way deterministic finite automata, a two-way automaton as in [the deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md), with end-markers on both sides of the input added; it accepts when it enters an accepting state; a *two-way deterministic automaton with one unrestricted counter* adds one counter over the natural numbers that each transition increments, decrements or leaves alone and whose zero test the transition may read, with no bound on the number of reversals, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a two-way input head and no reversal bound. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
 
 **Theorem (Ibarra and McQuillan).** It is undecidable, given a two-way deterministic finite
 automaton $M$ with one unrestricted counter over a one-letter input alphabet $\{a\}$, whether
 $L(M)$ is dense (Proposition 14).
 
 The proof reduces the halting problem for a machine $Z$ with no input and two unrestricted
-counters, both initially zero, which may be assumed to run into an infinite loop with
-increasing counter values when it does not halt. On input $a^k$, between its end-markers, $M$
+counters, both initially zero. It uses that such a machine may be assumed to run, when it does
+not halt, into an infinite loop with increasing counter values; the source states this with
+its reference to Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics
+in theory of Turing machines", *Annals of Mathematics* 74 (1961) 3, pp. 437–455. On input $a^k$, between its end-markers, $M$
 simulates $Z$, holding the first counter of $Z$ in its own counter and the second in the
 position of its input head; $M$ accepts if the simulation tries to move past the right
 end-marker, and rejects if $Z$ halts. So $L(M) = a^*$ when $Z$ does not halt and $L(M)$ is
 finite when it does, and $L(M)$ is dense exactly when $Z$ does not halt.
 
-The two-way input head is what makes one counter enough here. With reversal-bounded counters
-instead, density on a one-letter alphabet is
+In the proof the position of the input head serves as the second counter of $Z$. With
+reversal-bounded counters instead, density on a one-letter alphabet is
 [decidable](density-is-decidable-for-unary-two-way-reversal-bounded-counter-machines.md), while for two reversal-bounded counters over an arbitrary alphabet it
 is [undecidable](density-of-two-way-two-counter-machines.md) again.
 

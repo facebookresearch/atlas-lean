@@ -1,7 +1,7 @@
 # Density is decidable for unary two-way machines with reversal-bounded counters
 
-Let $2\mathrm{NCM}$ be the two-way nondeterministic finite automata with end-markers on both
-sides of the input and, for some $k$, with $k$ reversal-bounded counters: counters over the
+Let $2\mathrm{NCM}$ be the two-way nondeterministic finite automata, a two-way automaton as in [the deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md), with end-markers on both sides of the input added; it accepts when it enters an accepting state,
+with, for some $k$, $k$ reversal-bounded counters: counters over the
 natural numbers that each transition increments, decrements or leaves alone and whose zero test
 it may read, each alternating between increasing and decreasing at most a fixed number of times
 in every accepting computation, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a
@@ -12,10 +12,10 @@ languages](prefix-suffix-and-infix-dense-languages.md).
 **Theorem (Ibarra and McQuillan).** Given a $2\mathrm{NCM}$ machine $M$ over a one-letter
 input alphabet, it is decidable whether $L(M)$ is dense (Proposition 13).
 
-The decision procedure rests on a result of Ibarra, Jiang, Tran and Wang, cited by the source
-as its reference [11]: every $2\mathrm{NCM}$ accepting a unary language can be converted
-effectively into a finite automaton, and density is decidable for the languages of finite
-automata.
+The decision procedure rests on the result of Ibarra, Jiang, Tran and Wang that every
+$2\mathrm{NCM}$ over a one-letter alphabet can be [converted effectively into a finite
+automaton](unary-two-way-reversal-bounded-counter-machines-are-finite-automata.md); the source then takes as known that density is decidable for the languages
+of finite automata.
 
 ## Depends on
 
@@ -26,8 +26,10 @@ automata.
 
 ## Proof depends on
 
-The effective conversion of a unary $2\mathrm{NCM}$ into a finite automaton, which the source
-takes from its reference [11] (Ibarra, Jiang, Tran and Wang).
+- [Unary two-way reversal-bounded counter machines are finite automata](unary-two-way-reversal-bounded-counter-machines-are-finite-automata.md)
+
+The remaining step, that density is decidable for the languages of finite automata, is one the
+source takes as known.
 
 ## Sources
 

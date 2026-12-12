@@ -1,6 +1,6 @@
 # Universality and finiteness are undecidable for unary two-way automata with one counter
 
-Let $2\mathrm{DFA}$ be the two-way deterministic finite automata with end-markers on both sides of the input, as in [the deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md); a *two-way deterministic automaton with one unrestricted counter* adds one counter over the natural numbers that each transition increments, decrements or leaves alone and whose zero test the transition may read, with no bound on the number of reversals, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a two-way input head and no reversal bound. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
+Let $2\mathrm{DFA}$ be the two-way deterministic finite automata, a two-way automaton as in [the deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md), with end-markers on both sides of the input added; it accepts when it enters an accepting state; a *two-way deterministic automaton with one unrestricted counter* adds one counter over the natural numbers that each transition increments, decrements or leaves alone and whose zero test the transition may read, with no bound on the number of reversals, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a two-way input head and no reversal bound. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
 
 **Theorem (Ibarra and McQuillan).** It is undecidable, given a two-way deterministic finite
 automaton $M$ with one unrestricted counter over a one-letter input alphabet $\{a\}$, whether
@@ -9,8 +9,9 @@ $L(M) = a^*$; and it is undecidable, for the same machines, whether $L(M)$ is fi
 
 The two questions are undecidable for the same reason as
 [density](density-of-unary-two-way-one-counter-automata.md): the construction behind that result sends a two-counter machine $Z$ to a
-machine $M$ whose language is $a^*$ when $Z$ does not halt and finite when it does, so each of
-the three properties holds exactly when $Z$ does not halt.
+machine $M$ whose language is $a^*$ when $Z$ does not halt and finite when it does. So $L(M)$
+is dense, equals $a^*$ and is infinite exactly when $Z$ does not halt, and finite exactly when
+it halts.
 
 ## Depends on
 
@@ -21,6 +22,7 @@ the three properties holds exactly when $Z$ does not halt.
 ## Proof depends on
 
 - [Density is undecidable for unary two-way automata with one counter](density-of-unary-two-way-one-counter-automata.md)
+- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Sources
 
