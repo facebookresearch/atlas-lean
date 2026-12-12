@@ -16,7 +16,7 @@ Let $m\ge 2$ and $N\ge 1$. For $0\le t\le 1$, let $c(t)$ be a smooth (infinitely
 
 ## Expansion
 
-A good expansion records the continuity in $s$ of the boundary measures along the radii $r_i(s)$, which carries the radius partials at $s=0$ to every $s>0$, and the continuity of the time partial of the intersection volume at times not covered by the stated intersection wall formula. Joint first differentiability is not the hypothesis used for interchanging the partials in the journal version.
+A good expansion records the continuity of $\sum_i K_i(s)/r_i(s)$ in $s$, with $K_i(s)$ the boundary measures for the radii $r_i(s)$, which gives the two-sided partial in $s$ and its continuity, and the continuity of the time partial of the intersection volume at times not covered by the stated intersection wall formula. Joint first differentiability is not the hypothesis used for interchanging the partials in the journal version.
 
 ## Sources
 
