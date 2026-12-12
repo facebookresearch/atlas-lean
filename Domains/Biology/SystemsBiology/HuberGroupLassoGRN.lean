@@ -86,13 +86,15 @@ Method section, doi:10.1186/1752-0509-8-S3-S1. -/
 theorem convexOn_rowObjective {m p : ℕ} (n : Fin m → ℕ)
     (X : (k : Fin m) → Fin (n k) → Fin p → ℝ) (y : (k : Fin m) → Fin (n k) → ℝ)
     (δ lam : ℝ≥0) : ConvexOn ℝ univ (rowObjective n X y δ lam) := by
-  unfold rowObjective
-  refine ConvexOn.add_groupNorm ?_ (fun l : Fin p ↦ LinearMap.proj l) lam
-  apply convexOn_finset_sum convex_univ
-  intro k _
-  apply ConvexOn.smul (weight_nonneg n k)
-  apply convexOn_finset_sum convex_univ
-  intro j _
+  let loss (k : Fin m) (j : Fin (n k)) (B : Fin p → EuclideanSpace ℝ (Fin m)) :=
+    Real.huberLoss δ (y k j - ∑ l, B l k * X k j l)
+  let fit (k : Fin m) (B : Fin p → EuclideanSpace ℝ (Fin m)) :=
+    datasetWeight n k * ∑ j, loss k j B
+  refine ConvexOn.add_groupNorm (F := EuclideanSpace ℝ (Fin m))
+    (f := fun B ↦ ∑ k, fit k B) ?_ (fun l : Fin p ↦ LinearMap.proj l) lam
+  refine convexOn_finset_sum (g := fit) convex_univ Finset.univ fun k _ ↦ ?_
+  refine ConvexOn.smul (weight_nonneg n k) ?_
+  refine convexOn_finset_sum (g := loss k) convex_univ Finset.univ fun j _ ↦ ?_
   refine ⟨convex_univ, ?_⟩
   intro U _ V _ a b ha hb hab
   change Real.huberLoss δ (y k j - ∑ l, (a * U l k + b * V l k) * X k j l) ≤ _
@@ -120,10 +122,11 @@ doi:10.1186/1752-0509-8-S3-S1. -/
 theorem convexOn_objective {m p : ℕ} (n : Fin m → ℕ)
     (T : (k : Fin m) → Fin (n k + 1) → Fin p → ℝ) (δ lam : ℝ≥0) :
     ConvexOn ℝ univ (objective n T δ lam) := by
-  apply convexOn_finset_sum convex_univ
-  intro i _
+  let row (i : Fin p) (A : Fin p → Fin p → EuclideanSpace ℝ (Fin m)) :=
+    rowObjective n (fun k j ↦ T k j.castSucc) (fun k j ↦ T k j.succ i) δ lam (A i)
+  refine convexOn_finset_sum (g := row) convex_univ Finset.univ fun i _ ↦ ?_
   exact (convexOn_rowObjective n (fun k j ↦ T k j.castSucc) (fun k j ↦ T k j.succ i)
-    δ lam).comp_linearMap (LinearMap.proj i)
+    δ lam).comp_linearMap (LinearMap.proj (φ := fun _ : Fin p ↦ Fin p → EuclideanSpace ℝ (Fin m)) i)
 
 /-- An ordered pair `(i,l)` belongs to the inferred edge set when target `i` differs from
 regulator `l` and their coefficient block over the `m` datasets has nonzero Euclidean norm.

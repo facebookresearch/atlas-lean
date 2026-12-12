@@ -98,8 +98,8 @@ theorem hasDerivAt_huberLoss (δ : ℝ≥0) (x : ℝ) :
   refine ((hq.sub hp).sub hn).congr_deriv ?_
   have hd := δ.coe_nonneg
   rcases le_or_gt x (-(δ : ℝ)) with h | h
-  · simp [max_eq_right h, min_eq_left (show -(δ : ℝ) ≤ δ by linarith),
-      max_eq_right (show x - δ ≤ 0 by linarith), max_eq_left (show 0 ≤ -x - δ by linarith)]; ring
+  · simp [max_eq_right h, max_eq_right (show x - δ ≤ 0 by linarith),
+      max_eq_left (show 0 ≤ -x - δ by linarith)]; ring
   · rw [max_eq_left h.le, max_eq_right (show -x - δ ≤ 0 by linarith)]
     rcases le_or_gt x (δ : ℝ) with h' | h'
     · simp [min_eq_left h', max_eq_right (sub_nonpos.mpr h')]
