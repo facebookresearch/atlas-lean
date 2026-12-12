@@ -211,7 +211,7 @@ make the same choice at every time before `t`. Their choices at `t` and later ma
 def SamePast {Ω : Type*} (φ ψ : Mechanism Ω) (t : ℝ≥0) (ω : Ω) : Prop :=
   ∀ s < t, φ.choice s ω = ψ.choice s ω
 
-/-- **Dynamic exchange pools and dynamically efficient mechanisms.** The wanted data are
+/-- **Dynamic exchange pools and dynamically efficient mechanisms.** The data are
 the efficiency predicate on admissible mechanisms: at every nonnegative time it maximizes
 present and future exchange surplus against every admissible continuation agreeing with
 the actual past choices. This records a definition, not existence of an optimizer.
