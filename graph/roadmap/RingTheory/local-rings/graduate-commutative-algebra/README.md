@@ -6,5 +6,6 @@ Cohen–Macaulay, Gorenstein and regular local rings, completion, homological di
 differentials and Gröbner bases.
 
 - [Reading route: graduate commutative algebra](advanced-commutative-algebra-reading-route.md)
+- [Regular sequences under quotient, permutation and base change](regular-sequences-and-base-change/README.md)
 - [Filtrations and Hilbert functions](filtrations-and-hilbert-functions/README.md)
 - [Local cohomology and duality](local-cohomology-and-duality/README.md)
