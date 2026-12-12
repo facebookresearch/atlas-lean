@@ -23,7 +23,7 @@ $$
 
 ## Expansion
 
-Link the vanishing theorem for integrals along contractible paths (§4.3, Corollary 4.3.8, p. 70) and the contractibility of every closed path in the plane (§4.5, Exercise 4.5.25(a), p. 78).
+Link the vanishing theorem for integrals along contractible paths (Wilkins, Course 214, Corollary 3.7, p. 40, and Theorem 6.11, p. 64) and the contractibility of every closed path in the plane (Lebl, Example 4.5.11, p. 113).
 
 ## Related topics
 
@@ -31,4 +31,6 @@ Link the vanishing theorem for integrals along contractible paths (§4.3, Coroll
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.3, Corollary 4.3.10, p. 71, and its justification on p. 70 (Corollary 4.3.8, with the contractibility of closed paths posed as an exercise in §4.5, Exercise 4.5.25(a), p. 78). For the path and integral conventions, see §1.4, Definition 1.4.11 and its footnote, pp. 13–14, and §4.1, Definition 4.1.1, pp. 60–61.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §4.3, Corollary 4.3.10, p. 71, and Corollary 4.3.8, p. 70; §4.5, Exercise 4.5.25(a), p. 78; §1.4, Definition 1.4.11 and footnote, pp. 13–14; §4.1, Definition 4.1.1, pp. 60–61.
+- David R. Wilkins, Course 214 (second semester 2008), [*Path Integrals in the Complex Plane*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S4_0708.pdf), §4.1, pp. 43–44 (parametrized integral and sum over the pieces, with no nonzero endpoint-speed requirement); [*Cauchy’s Theorem*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S6_0708.pdf), §6.6, Theorem 6.11, p. 64 (one closed path and the whole plane, so there are no exterior winding conditions).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 4.5.8, p. 112 (vanishing on a contractible path under the regularity convention of Definition 3.1.1, p. 52); Example 4.5.11, p. 113 (contraction of every closed path in the plane).
