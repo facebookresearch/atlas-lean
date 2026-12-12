@@ -4,7 +4,7 @@ If every $\pm 1$ function of rank $r$ has a monochromatic rectangle of density $
 
 Let $X$ and $Y$ be finite nonempty sets and $f : X \times Y \to \{-1, 1\}$. A *rectangle* is a set $A \times B$ with $A \subseteq X$ and $B \subseteq Y$. The *rank* of $f$ is the rank over $\mathbb{R}$ of its $X \times Y$ matrix of values $\pm 1$. A rectangle is *monochromatic* if $f$ is constant on it. Deterministic protocols and their cost are as on the [log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md) page.
 
-**Theorem (Nisan and Wigderson).** Let $c : (0, \infty) \to [0, \infty)$, and assume that for every $r \ge 1$, every $f : X \times Y \to \{-1, 1\}$ of rank $r$, over all finite nonempty $X$ and $Y$, has a monochromatic rectangle $R$ with $|R| \ge 2^{-c(r)} |X \times Y|$. Then every $f : X \times Y \to \{-1, 1\}$ of rank $r$ is computed by a deterministic protocol of cost
+**Theorem (Nisan and Wigderson).** Let $c : (0, \infty) \to [0, \infty)$ be nondecreasing, and assume that for every $r \ge 1$, every $f : X \times Y \to \{-1, 1\}$ of rank $r$, over all finite nonempty $X$ and $Y$, has a monochromatic rectangle $R$ with $|R| \ge 2^{-c(r)} |X \times Y|$. Then every $f : X \times Y \to \{-1, 1\}$ of rank $r$ is computed by a deterministic protocol of cost
 
 $$
 O\Big(\log^2 r + \sum_{i=0}^{\log r} c(r / 2^i)\Big).

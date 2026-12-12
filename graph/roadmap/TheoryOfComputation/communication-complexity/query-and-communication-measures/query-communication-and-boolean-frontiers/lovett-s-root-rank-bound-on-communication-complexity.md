@@ -1,12 +1,12 @@
 # Lovett's $O(\sqrt{r} \log r)$ upper bound on communication complexity from rank
 
-Every Boolean function $f : X \times Y \to \{0,1\}$ whose real communication matrix has rank $r = \operatorname{rank}_{\mathbb{R}}(M_f) \ge 2$ satisfies deterministic communication complexity $D(f) = O(\sqrt{r} \log r)$.
+Every function $f : X \times Y \to \{-1, 1\}$ whose $\pm 1$ matrix has rank $r \ge 2$ over $\mathbb{R}$ is computed by a deterministic protocol of cost $O(\sqrt{r} \log r)$.
 
 ## Statement
 
-There exists an absolute constant $C > 0$ such that for all finite nonempty sets $X, Y$ and every function $f : X \times Y \to \{-1, 1\}$ whose $\pm 1$ matrix has rank $r \ge 2$ over $\mathbb{R}$, there is a deterministic protocol computing $f$ of cost at most $C \sqrt{r} \log_2 r$. For the $\{0,1\}$-valued $f$ of the statement above, the $0/1$ matrix $M_f$ and the $\pm 1$ matrix $J - 2M_f$, with $J$ the all-ones matrix, have ranks differing by at most $1$, so $D(f) = O(\sqrt{r} \log r)$ in either form.
+There exists an absolute constant $C > 0$ such that for all finite nonempty sets $X, Y$ and every function $f : X \times Y \to \{-1, 1\}$ whose $\pm 1$ matrix has rank $r \ge 2$ over $\mathbb{R}$, there is a deterministic protocol computing $f$ of cost at most $C \sqrt{r} \log_2 r$. Deterministic protocols and their cost are as on the [log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md) page, with leaves labelled by $\pm 1$.
 
-Together with the log-rank lower bound $D(f) \ge \lceil \log_2 r \rceil$, this bounds deterministic communication complexity between $\log_2 r$ and $O(\sqrt{r} \log r)$.
+The [log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md) bounds deterministic communication complexity from below by the logarithm of the rank of the $0/1$ communication matrix.
 
 ## Depends on
 
