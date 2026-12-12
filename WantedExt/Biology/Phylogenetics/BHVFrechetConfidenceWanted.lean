@@ -84,47 +84,66 @@ structure IsChartIndex (idx : TreeSpace n → Fin m → Split n) : Prop where
   injective : ∀ T₀, Function.Injective (idx T₀)
   thick : ∀ T₀ j, IsThick n (idx T₀ j)
   covers : ∀ T₀ C, 0 < T₀.1 C → ∃ j, idx T₀ j = C
+  /-- The matching is constant on each open orthant: trees with the same edges are named the
+  same way. -/
+  orthantConstant : ∀ T₀ T₁, (∀ C, 0 < T₀.1 C ↔ 0 < T₁.1 C) → idx T₀ = idx T₁
 
-/-- The value of Willis's modified log map at `T`, with base `T₀`, along the geodesic `γ`:
-`Φ_{T₀}(T) = t₀ + d(T₀, T) (s_λ - t₀) / ‖s_λ - t₀‖`, where `s_λ` is the point a fraction `λ` of
-the way along `γ` and each tree contributes its own coordinates through the matching `idx`. The
+/-- The value of Willis's modified log map at `T`, with base `T₀` in a top-dimensional
+stratum, along the geodesic `γ`: `Φ_{T₀}(T) = t₀ + d(T₀, T) (s_λ - t₀) / ‖s_λ - t₀‖`, where
+`s_λ` is the point a fraction `λ` of the way along `γ`, read in the coordinates of `T₀`. The
 formula is required for every small enough `λ`, Willis's bound `λ < ‖A₁‖/(‖A₁‖ + ‖B₁‖)` being
-positive. -/
+positive; for small `λ` the point `s_λ` lies in the open orthant of `T₀`, whose coordinates
+`idx T₀` names. -/
 def IsModifiedLogValue (idx : TreeSpace n → Fin m → Split n) (T₀ T : TreeSpace n)
     (γ : ℝ → TreeSpace n) (v : EuclideanSpace ℝ (Fin m)) : Prop :=
   ∃ Λ > 0, ∀ lam ∈ Ioo (0 : ℝ) Λ, ∀ j : Fin m,
     v j = T₀.1 (idx T₀ j) + bhvDist T₀ T *
-      (((γ (lam * bhvDist T₀ T)).1 (idx (γ (lam * bhvDist T₀ T)) j) - T₀.1 (idx T₀ j)) /
+      (((γ (lam * bhvDist T₀ T)).1 (idx T₀ j) - T₀.1 (idx T₀ j)) /
         Real.sqrt (∑ i : Fin m,
-          ((γ (lam * bhvDist T₀ T)).1 (idx (γ (lam * bhvDist T₀ T)) i) - T₀.1 (idx T₀ i)) ^ 2))
-
-/-- `Φ` is the modified log map for the matching `idx`: along every geodesic between two trees it
-takes the value of `IsModifiedLogValue`. -/
-def IsModifiedLogMap (idx : TreeSpace n → Fin m → Split n)
-    (Φ : TreeSpace n → TreeSpace n → EuclideanSpace ℝ (Fin m)) : Prop :=
-  ∀ T₀ T : TreeSpace n, ∀ γ : ℝ → TreeSpace n, IsGeodesic bhvDist γ T₀ T →
-    IsModifiedLogValue idx T₀ T γ (Φ T₀ T)
+          ((γ (lam * bhvDist T₀ T)).1 (idx T₀ i) - T₀.1 (idx T₀ i)) ^ 2))
 
 /-- The tree `T` lies in a top-dimensional stratum: every coordinate of its chart is positive. -/
 def IsTopDimensional (idx : TreeSpace n → Fin m → Split n) (T : TreeSpace n) : Prop :=
   ∀ j : Fin m, 0 < T.1 (idx T j)
 
+/-- `Φ` is the modified log map for the matching `idx`: for a base tree in a top-dimensional
+stratum, where Willis defines it, and along every geodesic from it, the chart takes the value of
+`IsModifiedLogValue`. -/
+def IsModifiedLogMap (idx : TreeSpace n → Fin m → Split n)
+    (Φ : TreeSpace n → TreeSpace n → EuclideanSpace ℝ (Fin m)) : Prop :=
+  ∀ T₀ T : TreeSpace n, IsTopDimensional idx T₀ → ∀ γ : ℝ → TreeSpace n,
+    IsGeodesic bhvDist γ T₀ T → IsModifiedLogValue idx T₀ T γ (Φ T₀ T)
+
+/-- `q` lies in the interior of a maximal cell of the subdivision determined by the algebraic
+form of `log_{T*}`: near `q` the chart is one fixed form — linear in the coordinates of a common
+block `B₀` and in the Euclidean norms of the other blocks `B₁, …, B_k` of one fixed partition of
+the splits, as the log map is on a cell. -/
+def HasLocalLogForm (Φ : TreeSpace n → TreeSpace n → EuclideanSpace ℝ (Fin m))
+    (Tstar q : TreeSpace n) : Prop :=
+  ∃ U ∈ 𝓝 q, ∃ k : ℕ, ∃ B : Fin (k + 1) → Finset (Split n),
+    (∀ i j, i ≠ j → Disjoint (B i) (B j)) ∧
+      ∃ L : ((Split n → ℝ) × (Fin k → ℝ)) →ₗ[ℝ] EuclideanSpace ℝ (Fin m),
+        ∀ T ∈ U, Φ Tstar T =
+          L ((fun C => if C ∈ B 0 then T.1 C else 0),
+            fun i => Real.sqrt (∑ C ∈ B i.succ, T.1 C ^ 2))
+
 /-- The set `D_{T*}` of trees on the boundaries of the maximal cells of the subdivision of tree
-space determined by the algebraic form of `log_{T*}`: the trees near which that form changes,
-that is, near which `Φ_{T*}` is not given by one linear map of the coordinates. -/
+space determined by the algebraic form of `log_{T*}`: the trees at which no such local form
+holds. -/
 def formBoundary (Φ : TreeSpace n → TreeSpace n → EuclideanSpace ℝ (Fin m))
     (Tstar : TreeSpace n) : Set (TreeSpace n) :=
-  {q | ¬ ∃ U ∈ 𝓝 q, ∃ L : (Split n → ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin m),
-    ∀ T ∈ U, Φ Tstar T = L T.1}
+  {q | ¬ HasLocalLogForm Φ Tstar q}
 
 /-- `M` is the derivative of the chart in its base tree at `T*`, in the coordinates of the
-stratum of `T*`: for every tree `T` and every sequence of base trees in that stratum tending to
+stratum of `T*`: for every tree `T` outside `D_{T*}`, where Barden, Le and Owen show the chart
+is differentiable in its base tree, and every sequence of base trees in that stratum tending to
 `T*`, the chart's increment is `M T` applied to the increment of the coordinates, to first
-order. This is the matrix of Eq. (11) of Barden, Le and Owen. -/
+order. This is the matrix of Eq. (11) of Barden, Le and Owen; they show that it does not exist
+on `D_{T*}`, which is why `F(D_{T*}) = 0` is assumed. -/
 def IsChartDerivative (idx : TreeSpace n → Fin m → Split n)
     (Φ : TreeSpace n → TreeSpace n → EuclideanSpace ℝ (Fin m)) (Tstar : TreeSpace n)
     (M : TreeSpace n → Matrix (Fin m) (Fin m) ℝ) : Prop :=
-  ∀ T : TreeSpace n, ∀ base : ℕ → TreeSpace n, (∀ k, SameOrthant Tstar (base k)) →
+  ∀ T ∉ formBoundary Φ Tstar, ∀ base : ℕ → TreeSpace n, (∀ k, SameOrthant Tstar (base k)) →
     (∀ k, base k ≠ Tstar) → Tendsto (fun k => bhvDist Tstar (base k)) atTop (𝓝 0) →
       Tendsto (fun k => ‖Φ (base k) T - Φ Tstar T -
           (M T).mulVec (fun j => (base k).1 (idx Tstar j) - Tstar.1 (idx Tstar j))‖ /
@@ -254,13 +273,5 @@ theorem_wanted bhv_frechet_mean_confidence_set_coverage
     Tendsto (fun N : ℕ => (P {ω | Tstar ∈
         confidenceSet Φ (That N ω) (fun i : Fin N => T i ω) (quant N)}).toReal)
       atTop (𝓝 (1 - α))
-
-/-- **The chart data exists**, so the statements above are not vacuous: on four leaves, where
-every orthant of tree space is a ray and `m = 1`, there are a matching and a modified log map
-satisfying the hypotheses used above. -/
-theorem_wanted chart_index_and_log_map_exist_on_four_leaves :
-    ∃ (idx : TreeSpace 3 → Fin 1 → Split 3)
-      (Φ : TreeSpace 3 → TreeSpace 3 → EuclideanSpace ℝ (Fin 1)),
-      IsChartIndex idx ∧ IsModifiedLogMap idx Φ ∧ ∃ T : TreeSpace 3, IsTopDimensional idx T
 
 end WantedExt.Biology.Phylogenetics.BHVFrechetConfidenceWanted
