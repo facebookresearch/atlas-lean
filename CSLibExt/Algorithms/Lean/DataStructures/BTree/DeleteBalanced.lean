@@ -632,6 +632,43 @@ private theorem borrowRight_valid {t h : Nat} (ht : 2 ≤ t) {child : BTree α}
                           · intro c hc
                             exact hchS c (List.mem_cons_of_mem sc0 hc)
 
+/-- **Unfolding `borrowLeft` on two leaves.** If `2 ≤ t` and the left sibling leaf holds
+`t ≤ kss.length` keys, then `splitLast kss = some (init, last)` for some `init` and `last`,
+and `borrowLeft` returns the leaf `init`, the key `last` and the leaf `sep :: ksc`. -/
+private theorem borrowLeft_leaf_eq {t : Nat} (ht : 2 ≤ t) {kss ksc : List α} {sep : α}
+    (hks : t ≤ kss.length) :
+    ∃ init last, splitLast kss = some (init, last) ∧
+      borrowLeft (.leaf kss) sep (.leaf ksc) = (.leaf init, last, .leaf (sep :: ksc)) := by
+  have hne : kss ≠ [] := fun hh => by
+    rw [hh] at hks
+    simp at hks
+    omega
+  obtain ⟨init, last, hsl⟩ := splitLast_of_ne_nil hne
+  exact ⟨init, last, hsl, by simp [borrowLeft, hsl]⟩
+
+/-- **Unfolding `borrowLeft` on two internal nodes.** If `2 ≤ t`, the left sibling
+`.node kss css` holds `t ≤ kss.length` keys and `css.length = kss.length + 1`, then
+`splitLast kss = some (iks, last)` and `splitLast css = some (ics, clast)` for some `iks`,
+`last`, `ics` and `clast`, and `borrowLeft` returns the node `.node iks ics`, the key `last`
+and the node `.node (sep :: ksc) (clast :: csc)`. -/
+private theorem borrowLeft_node_eq {t : Nat} (ht : 2 ≤ t) {kss ksc : List α}
+    {css csc : List (BTree α)} {sep : α}
+    (hks : t ≤ kss.length) (hlenS : css.length = kss.length + 1) :
+    ∃ iks last ics clast, splitLast kss = some (iks, last) ∧
+      splitLast css = some (ics, clast) ∧
+      borrowLeft (.node kss css) sep (.node ksc csc) =
+        (.node iks ics, last, .node (sep :: ksc) (clast :: csc)) := by
+  have hneK : kss ≠ [] := fun hh => by
+    rw [hh] at hks
+    simp at hks
+    omega
+  have hneC : css ≠ [] := fun hh => by
+    rw [hh] at hlenS
+    simp at hlenS
+  obtain ⟨iks, last, hslK⟩ := splitLast_of_ne_nil hneK
+  obtain ⟨ics, clast, hslC⟩ := splitLast_of_ne_nil hneC
+  exact ⟨iks, last, ics, clast, hslK, hslC, by simp [borrowLeft, hslK, hslC]⟩
+
 private theorem borrowLeft_valid {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
     {sep : α} {child : BTree α}
     (hsib : Valid t (t - 1) h sib) (hchild : Valid t (t - 1) h child)
@@ -648,14 +685,8 @@ private theorem borrowLeft_valid {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
               | leaf hloC hhiC =>
                   have hks' : t ≤ kss.length := hks
                   have hkc' : ksc.length = t - 1 := hkc
-                  have hne : kss ≠ [] := fun hh => by
-                    rw [hh] at hks'
-                    simp at hks'
-                    omega
-                  obtain ⟨init, last, hsl⟩ := splitLast_of_ne_nil hne
-                  have hform : borrowLeft (.leaf kss) sep (.leaf ksc) =
-                      (.leaf init, last, .leaf (sep :: ksc)) := by
-                    simp [borrowLeft, hsl]
+                  obtain ⟨init, last, hsl, hform⟩ :=
+                    borrowLeft_leaf_eq (sep := sep) (ksc := ksc) ht hks'
                   have hlen : init.length + 1 = kss.length := splitLast_length hsl
                   have hlenSep : (sep :: ksc).length = ksc.length + 1 := rfl
                   rw [hform]
@@ -675,18 +706,8 @@ private theorem borrowLeft_valid {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
               | node hloC hhiC hlenC hchC =>
                   have hks' : t ≤ kss.length := hks
                   have hkc' : ksc.length = t - 1 := hkc
-                  have hneK : kss ≠ [] := fun hh => by
-                    rw [hh] at hks'
-                    simp at hks'
-                    omega
-                  have hneC : css ≠ [] := fun hh => by
-                    rw [hh] at hlenS
-                    simp at hlenS
-                  obtain ⟨iks, last, hslK⟩ := splitLast_of_ne_nil hneK
-                  obtain ⟨ics, clast, hslC⟩ := splitLast_of_ne_nil hneC
-                  have hform : borrowLeft (.node kss css) sep (.node ksc csc) =
-                      (.node iks ics, last, .node (sep :: ksc) (clast :: csc)) := by
-                    simp [borrowLeft, hslK, hslC]
+                  obtain ⟨iks, last, ics, clast, hslK, hslC, hform⟩ :=
+                    borrowLeft_node_eq (sep := sep) (ksc := ksc) (csc := csc) ht hks' hlenS
                   have hlenK : iks.length + 1 = kss.length :=
                     splitLast_length hslK
                   have hlenCK : ics.length + 1 = css.length :=
@@ -776,15 +797,8 @@ private theorem flatten_borrowLeft {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
       | leaf ksc =>
           cases hsib with
           | leaf hloS hhiS =>
-              have hks' : t ≤ kss.length := hks
-              have hne : kss ≠ [] := fun hh => by
-                rw [hh] at hks'
-                simp at hks'
-                omega
-              obtain ⟨init, last, hsl⟩ := splitLast_of_ne_nil hne
-              have hform : borrowLeft (.leaf kss) sep (.leaf ksc) =
-                  (.leaf init, last, .leaf (sep :: ksc)) := by
-                simp [borrowLeft, hsl]
+              obtain ⟨init, last, hsl, hform⟩ :=
+                borrowLeft_leaf_eq (sep := sep) (ksc := ksc) ht hks
               rw [hform]
               exact flatten_borrowLeft_leaf (splitLast_spec hsl)
       | node ksc csc =>
@@ -798,19 +812,8 @@ private theorem flatten_borrowLeft {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
       | node ksc csc =>
           cases hsib with
           | node hloS hhiS hlenS hchS =>
-              have hks' : t ≤ kss.length := hks
-              have hneK : kss ≠ [] := fun hh => by
-                rw [hh] at hks'
-                simp at hks'
-                omega
-              have hneC : css ≠ [] := fun hh => by
-                rw [hh] at hlenS
-                simp at hlenS
-              obtain ⟨iks, last, hslK⟩ := splitLast_of_ne_nil hneK
-              obtain ⟨ics, clast, hslC⟩ := splitLast_of_ne_nil hneC
-              have hform : borrowLeft (.node kss css) sep (.node ksc csc) =
-                  (.node iks ics, last, .node (sep :: ksc) (clast :: csc)) := by
-                simp [borrowLeft, hslK, hslC]
+              obtain ⟨iks, last, ics, clast, hslK, hslC, hform⟩ :=
+                borrowLeft_node_eq (sep := sep) (ksc := ksc) (csc := csc) ht hks hlenS
               have hlenK : iks.length + 1 = kss.length := splitLast_length hslK
               have hlenCK : ics.length + 1 = css.length := splitLast_length hslC
               have hlenI : ics.length = iks.length + 1 := by omega
@@ -1042,15 +1045,8 @@ private theorem borrowLeft_sep_mem {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
   | leaf kss =>
       cases child with
       | leaf ksc =>
-          have hks' : t ≤ kss.length := hks
-          have hne : kss ≠ [] := fun hh => by
-            rw [hh] at hks'
-            simp at hks'
-            omega
-          obtain ⟨init, last, hsl⟩ := splitLast_of_ne_nil hne
-          have hform : borrowLeft (.leaf kss) sep (.leaf ksc) =
-              (.leaf init, last, .leaf (sep :: ksc)) := by
-            simp [borrowLeft, hsl]
+          obtain ⟨init, last, hsl, hform⟩ :=
+            borrowLeft_leaf_eq (sep := sep) (ksc := ksc) ht hks
           rw [hform]
           change last ∈ flatten (.leaf kss : BTree α)
           rw [flatten_leaf, splitLast_spec hsl]
@@ -1066,19 +1062,8 @@ private theorem borrowLeft_sep_mem {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
       | node ksc csc =>
           cases hsib with
           | node hloS hhiS hlenS hchS =>
-              have hks' : t ≤ kss.length := hks
-              have hneK : kss ≠ [] := fun hh => by
-                rw [hh] at hks'
-                simp at hks'
-                omega
-              have hneC : css ≠ [] := fun hh => by
-                rw [hh] at hlenS
-                simp at hlenS
-              obtain ⟨iks, last, hslK⟩ := splitLast_of_ne_nil hneK
-              obtain ⟨ics, clast, hslC⟩ := splitLast_of_ne_nil hneC
-              have hform : borrowLeft (.node kss css) sep (.node ksc csc) =
-                  (.node iks ics, last, .node (sep :: ksc) (clast :: csc)) := by
-                simp [borrowLeft, hslK, hslC]
+              obtain ⟨iks, last, ics, clast, hslK, hslC, hform⟩ :=
+                borrowLeft_node_eq (sep := sep) (ksc := ksc) (csc := csc) ht hks hlenS
               rw [hform]
               change last ∈ flatten (.node kss css)
               have hm := mem_node (x := last) (keys := kss) (children := css)
@@ -1096,15 +1081,8 @@ private theorem borrowLeft_sib'_mem {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
   | leaf kss =>
       cases child with
       | leaf ksc =>
-          have hks' : t ≤ kss.length := hks
-          have hne : kss ≠ [] := fun hh => by
-            rw [hh] at hks'
-            simp at hks'
-            omega
-          obtain ⟨init, last, hsl⟩ := splitLast_of_ne_nil hne
-          have hform : borrowLeft (.leaf kss) sep (.leaf ksc) =
-              (.leaf init, last, .leaf (sep :: ksc)) := by
-            simp [borrowLeft, hsl]
+          obtain ⟨init, last, hsl, hform⟩ :=
+            borrowLeft_leaf_eq (sep := sep) (ksc := ksc) ht hks
           rw [hform] at hy
           have hy' : y ∈ flatten (.leaf init : BTree α) := hy
           change y ∈ flatten (.leaf kss : BTree α)
@@ -1122,19 +1100,8 @@ private theorem borrowLeft_sib'_mem {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
       | node ksc csc =>
           cases hsib with
           | node hloS hhiS hlenS hchS =>
-              have hks' : t ≤ kss.length := hks
-              have hneK : kss ≠ [] := fun hh => by
-                rw [hh] at hks'
-                simp at hks'
-                omega
-              have hneC : css ≠ [] := fun hh => by
-                rw [hh] at hlenS
-                simp at hlenS
-              obtain ⟨iks, last, hslK⟩ := splitLast_of_ne_nil hneK
-              obtain ⟨ics, clast, hslC⟩ := splitLast_of_ne_nil hneC
-              have hform : borrowLeft (.node kss css) sep (.node ksc csc) =
-                  (.node iks ics, last, .node (sep :: ksc) (clast :: csc)) := by
-                simp [borrowLeft, hslK, hslC]
+              obtain ⟨iks, last, ics, clast, hslK, hslC, hform⟩ :=
+                borrowLeft_node_eq (sep := sep) (ksc := ksc) (csc := csc) ht hks hlenS
               have hlenK2 : iks.length + 1 = kss.length :=
                 splitLast_length hslK
               have hlenCK : ics.length + 1 = css.length :=
@@ -1256,6 +1223,21 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                     fun y hy => hgtB y (by
                       rw [hT sib]
                       exact List.mem_append_right _ hy)
+                  have hxNotKeySeg : x ∉ key :: flatten sib := by
+                    intro hx
+                    rw [List.mem_cons] at hx
+                    rcases hx with hx | hx
+                    · exact ne_of_lt h1 hx
+                    · exact lt_asymm h1 (hgtSib x hx)
+                  have hxNotRest : x ∉ key :: (flatten sib ++ T) := by
+                    intro hx
+                    rw [List.mem_cons] at hx
+                    rcases hx with hx | hx
+                    · exact ne_of_lt h1 hx
+                    · rw [List.mem_append] at hx
+                      rcases hx with hx | hx
+                      · exact lt_asymm h1 (hgtSib x hx)
+                      · exact lt_asymm h1 (hgtT x hx)
                   have hgeSib : t - 1 ≤ keyCount sib :=
                     keyCount_ge_of_valid hvSib
                   by_cases hSib : t ≤ keyCount sib
@@ -1295,21 +1277,6 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                         subst hx
                         exact lt_asymm h1 hksep
                       · exact lt_asymm h1 (hgtSib x (hsib'Mem x hx))
-                    have hxNotKeySeg : x ∉ key :: flatten sib := by
-                      intro hx
-                      rw [List.mem_cons] at hx
-                      rcases hx with hx | hx
-                      · exact ne_of_lt h1 hx
-                      · exact lt_asymm h1 (hgtSib x hx)
-                    have hxNotRest : x ∉ key :: (flatten sib ++ T) := by
-                      intro hx
-                      rw [List.mem_cons] at hx
-                      rcases hx with hx | hx
-                      · exact ne_of_lt h1 hx
-                      · rw [List.mem_append] at hx
-                        rcases hx with hx | hx
-                        · exact lt_asymm h1 (hgtSib x hx)
-                        · exact lt_asymm h1 (hgtT x hx)
                     rw [e] at hp
                     subst hp
                     refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -1351,21 +1318,6 @@ private theorem delList_spec [LinearOrder α] {t h : Nat} (ht : 2 ≤ t)
                       rw [hfMerge]
                       exact hpSeg2
                     have hspec := hdel (merge key child sib) hvMerge hOrdMerge x
-                    have hxNotKeySeg : x ∉ key :: flatten sib := by
-                      intro hx
-                      rw [List.mem_cons] at hx
-                      rcases hx with hx | hx
-                      · exact ne_of_lt h1 hx
-                      · exact lt_asymm h1 (hgtSib x hx)
-                    have hxNotRest : x ∉ key :: (flatten sib ++ T) := by
-                      intro hx
-                      rw [List.mem_cons] at hx
-                      rcases hx with hx | hx
-                      · exact ne_of_lt h1 hx
-                      · rw [List.mem_append] at hx
-                        rcases hx with hx | hx
-                        · exact lt_asymm h1 (hgtSib x hx)
-                        · exact lt_asymm h1 (hgtT x hx)
                     rw [e] at hp
                     subst hp
                     refine ⟨?_, ?_, ?_, ?_, ?_⟩
