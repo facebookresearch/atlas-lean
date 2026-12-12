@@ -44,14 +44,17 @@ private def affineBranch (c : ℝ) : EquilibriumBranch (0 : Fin 2) Set.univ wher
     rw [rateDerivative]
     simp [rateLinear, drive, Pi.single_eq_of_ne hk]
 
+private theorem branchDerivative (c s : ℝ) :
+    fderiv ℝ (affineBranch c).rates ((affineBranch c).state s, s) = rateLinear :=
+  rateDerivative c _
+
 private theorem gain_eq_one (c s : ℝ) : (affineBranch c).inputGain s = 1 := by
-  change fderiv ℝ (fun p => rateLinear p + Pi.single 1 c) _ (0, 1) 0 = 1
-  rw [rateDerivative]
+  rw [EquilibriumBranch.inputGain, branchDerivative]
   simp [rateLinear, drive]
 
 private theorem jacobian_eq_neg_one (c s : ℝ) : (affineBranch c).jacobian s = -1 := by
   ext j k
-  simp only [EquilibriumBranch.jacobian, affineBranch, rateDerivative, LinearMap.toMatrix'_apply]
+  rw [EquilibriumBranch.jacobian, LinearMap.toMatrix'_apply, branchDerivative]
   simp [rateLinear, Matrix.one_apply, Pi.single_apply, eq_comm]
 
 -- All gains and determinants are nonzero. Set points may differ across the parameter family.
