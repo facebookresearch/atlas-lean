@@ -130,9 +130,9 @@ theorem pairedQuantileIntegral_eq_signed {f : ℝ → ℝ} (hf : IntervalIntegra
     convert hr.symm.comp_sub_left 1 using 1 <;> norm_num
   let w := fun t : ℝ ↦ (if t < 1 / 2 then (-1 : ℝ) else 1) * f t
   have el : EqOn (fun t ↦ -f t) w (Ioo 0 (1 / 2)) := fun _ ht ↦ by
-    simp only [w, if_pos ht.2, neg_one_mul]
+    simp only [w, ite_eq_left ht.2, neg_one_mul]
   have er : EqOn f w (Ioo (1 / 2) 1) := fun _ ht ↦ by
-    simp only [w, if_neg (not_lt.mpr ht.1.le), one_mul]
+    simp only [w, ite_eq_right (not_lt.mpr ht.1.le), one_mul]
   have wl : IntervalIntegrable w volume 0 (1 / 2) := by
     apply hl.neg.congr_uIoo
     rwa [uIoo_of_le h₀]
@@ -146,6 +146,6 @@ theorem pairedQuantileIntegral_eq_signed {f : ℝ → ℝ} (hf : IntervalIntegra
     pairedQuantileIntegral, intervalIntegral.integral_sub hrefl hl,
     intervalIntegral.integral_comp_sub_left]
   norm_num
-  <;> ring
+  ring
 
 end ProbabilityTheory
