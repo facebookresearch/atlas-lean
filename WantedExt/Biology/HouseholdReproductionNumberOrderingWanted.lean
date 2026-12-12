@@ -275,7 +275,8 @@ structure IsValid : Prop where
           ∑ t, w t * ∏ b ∈ univ.erase a, (if g a b then θ t else 1 - θ t)
   /-- Infectives make global contacts. -/
   muG_pos : 0 < H.μG
-  /-- A typical household epidemic has secondary cases. -/
+  /-- A typical household epidemic has secondary cases. This is the source's explicit standing
+  assumption; `epi_contacts` already gives it. -/
   muH_pos : 0 < H.muH
   /-- The highly locally infectious case is excluded when households can hold three members.
   This is the source's explicit standing assumption; `epi_contacts` already gives it. -/
