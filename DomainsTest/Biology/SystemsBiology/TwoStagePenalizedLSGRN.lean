@@ -59,7 +59,7 @@ private def cis : Finset (Fin 2) := {0}
 
 private theorem scalar_smoother {t : ℝ} (ht : 0 < t) :
     RidgeRegression.smoother (1 : Design) t = (1 + t)⁻¹ • 1 := by
-  letI := invertibleOfNonzero (show 1 + t ≠ 0 by linarith)
+  let _ := invertibleOfNonzero (show 1 + t ≠ 0 by linarith)
   have h : (1 : Design) + t • 1 = (1 + t) • (1 : Design) := by rw [add_smul, one_smul]
   simp only [RidgeRegression.smoother, transpose_one, Matrix.one_mul, Matrix.mul_one, h]
   rw [Matrix.inv_smul (1 : Design) (1 + t) (by simp), inv_one, invOf_eq_inv]
@@ -92,9 +92,10 @@ private theorem cis_residual : residualMatrix (cisDesign (1 : Design) cis) = dia
     norm_num [C, cisDesign, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
   change residualMatrix C = _
   rw [residualMatrix, olsMatrix_eq, h, inv_one, Matrix.one_mul]
+  have hmarker : (Finset.univ : Finset ↥cis) = {⟨0, by decide⟩} := by decide
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [C, cisDesign, cis, Matrix.mul_apply,
-    Finset.sum_coe_sort, Matrix.one_apply, diagonal_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [C, cisDesign, Matrix.mul_apply,
+    hmarker, Matrix.one_apply, diagonal_apply]
 
 private theorem example_loss (b : Regulator → ℝ) :
     objective (1 : Design) expression 0 cis (fun _ => 1) 2
