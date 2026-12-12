@@ -38,13 +38,17 @@ and `bilinPP τ` is `B` for the doubly parabolic one, whose chemoattractant grad
 
 ## Main statements
 
-* `exists_unique_mild_of_normE_lt`: part 1 of the page, the global small solutions of both
-  systems, with a bound on their decay norm, uniformly in `τ`.
-* `tendsto_normX_mildPP_sub_mildPE`: part 2, the singular limit: the solutions of the doubly
+* `mild_solutions_and_parabolicElliptic_limit`: parts 1 to 3 of the page, in one existential
+  over the source's absolute constants, so that the limits are taken along the small solutions
+  the first part provides: the global small solutions of both systems, with a bound on their
+  decay norm that is uniform in `τ`; the singular limit, in which the solutions of the doubly
   parabolic system converge in `𝒳` to the solution of the parabolic–elliptic system as
-  `τ ↘ 0`.
-* `tendsto_eLpNorm_mildPP_sub_mildPE`: part 3 for `𝓛 = L¹`: both solutions stay bounded in
-  `L¹` uniformly in time, and the convergence holds uniformly in time in `L¹`.
+  `τ ↘ 0`; and, for `𝓛 = L¹`, the uniform-in-time `L¹` bound on each solution and the
+  convergence in `L¹`, uniformly in time.
+
+The data here are functions on the plane, a special case of the source's `E ⊂ 𝒮'`, which also
+holds the Dirac mass; `heatFlow` is a Bochner integral, so it is `0` where the integrand is not
+integrable.
 
 Part 3 of the page also allows `𝓛` to be a shift-invariant Banach space of local measures, and
 part 4 states that complex-valued solutions of the doubly parabolic system with a large
@@ -124,57 +128,52 @@ noncomputable def normX (u : Plane → ℝ → ℝ) : ℝ≥0∞ :=
 /-- The norm `‖u₀‖_E = ‖e^{tΔ}u₀‖_𝒳` of the critical data space `E`. -/
 noncomputable def normE (u₀ : Plane → ℝ) : ℝ≥0∞ := normX fun x t => heatFlow u₀ t x
 
-/-- **Global small solutions of both systems** (Biler and Brandolese, Theorems 2.1 and 3.1).
-There are absolute constants `ε, β > 0` for the parabolic–elliptic system and `ε', β' > 0` for
-the doubly parabolic system such that a datum `u₀` with `‖u₀‖_E < ε` (resp. `< ε'`) admits a
-mild solution of that system (resp., for every `τ > 0`, of that system with relaxation time
-`τ`) whose decay norm is at most `ε β` (resp. `ε' β'`), and only one such solution, two of them
-agreeing in `𝒳`. The constants do not depend on `u₀`, and those of the doubly parabolic system
-do not depend on `τ`.
+/-- **Global small solutions and the parabolic–elliptic limit** (Biler and Brandolese,
+Theorems 2.1, 3.1, 4.1 and 4.2). There are absolute constants `ε, β, ε', β', ε'', ε₁, β₁ > 0`,
+none of them depending on the datum or on `τ`, such that the following four clauses hold.
 
-Source: Biler and Brandolese (2008), Theorems 2.1 and 3.1. -/
-theorem_wanted exists_unique_mild_of_normE_lt :
-    ∃ ε β ε' β' : ℝ, 0 < ε ∧ 0 < β ∧ 0 < ε' ∧ 0 < β' ∧
+1. Every datum `u₀` with `‖u₀‖_E < ε` has a mild solution of the parabolic–elliptic system of
+   decay norm at most `ε β`, and only one, two such solutions agreeing in `𝒳` (Theorem 2.1).
+2. Every datum `u₀` with `‖u₀‖_E < ε'` has, for every `τ > 0`, a mild solution of the doubly
+   parabolic system with relaxation time `τ` of decay norm at most `ε' β'`, and only one in
+   that ball (Theorem 3.1).
+3. For a datum with `‖u₀‖_E < ε''`, a mild solution `u` of the parabolic–elliptic system with
+   `‖u‖_𝒳 ≤ ε β` and mild solutions `u^τ` of the doubly parabolic systems with
+   `‖u^τ‖_𝒳 ≤ ε' β'`, that is the solutions of clauses 1 and 2, the difference `u^τ - u` tends
+   to `0` in the decay norm as `τ ↘ 0` (Theorem 4.1).
+4. For an integrable datum that is nonnegative or of `L¹` norm below `ε₁`, with
+   `‖u₀‖_E < ε₁`, and solutions `u` and `u^τ` as in clause 3 but of decay norm at most
+   `β₁ ε₁`, each of `u` and of the `u^τ` is bounded in `L¹` uniformly in time, and
+   `u^τ - u` tends to `0` in `L¹`, uniformly in time, as `τ ↘ 0` (Theorem 4.2 for `𝓛 = L¹`).
+
+The `L¹` bounds are those of the source: uniform in time, for each solution separately, and
+the source states no bound uniform in `τ`.
+
+Source: Biler and Brandolese (2008), Theorems 2.1, 3.1, 4.1 and 4.2. -/
+theorem_wanted mild_solutions_and_parabolicElliptic_limit :
+    ∃ ε β ε' β' ε'' ε₁ β₁ : ℝ,
+      0 < ε ∧ 0 < β ∧ 0 < ε' ∧ 0 < β' ∧ 0 < ε'' ∧ 0 < ε₁ ∧ 0 < β₁ ∧
       (∀ u₀ : Plane → ℝ, normE u₀ < ENNReal.ofReal ε →
         ∃ u : Plane → ℝ → ℝ, IsMildPE u₀ u ∧ normX u ≤ ENNReal.ofReal (ε * β) ∧
           ∀ v : Plane → ℝ → ℝ, IsMildPE u₀ v → normX v ≤ ENNReal.ofReal (ε * β) →
             normX (fun x t => v x t - u x t) = 0) ∧
-      ∀ u₀ : Plane → ℝ, normE u₀ < ENNReal.ofReal ε' → ∀ τ > 0,
+      (∀ u₀ : Plane → ℝ, normE u₀ < ENNReal.ofReal ε' → ∀ τ > 0,
         ∃ u : Plane → ℝ → ℝ, IsMildPP τ u₀ u ∧ normX u ≤ ENNReal.ofReal (ε' * β') ∧
           ∀ v : Plane → ℝ → ℝ, IsMildPP τ u₀ v → normX v ≤ ENNReal.ofReal (ε' * β') →
-            normX (fun x t => v x t - u x t) = 0
-
-/-- **The singular limit `τ ↘ 0`** (Biler and Brandolese, Theorem 4.1). There is an absolute
-constant `ε'' > 0` such that, for a datum `u₀` with `‖u₀‖_E < ε''`, a mild solution `u` of the
-parabolic–elliptic system and mild solutions `u^τ` of the doubly parabolic system, all of decay
-norm at most `M`, the difference `u^τ - u` tends to `0` in the decay norm as `τ ↘ 0`.
-
-Source: Biler and Brandolese (2008), Theorem 4.1. -/
-theorem_wanted tendsto_normX_mildPP_sub_mildPE :
-    ∃ ε'' : ℝ, 0 < ε'' ∧ ∀ (M : ℝ) (u₀ : Plane → ℝ) (u : Plane → ℝ → ℝ)
-      (uτ : ℝ → Plane → ℝ → ℝ), normE u₀ < ENNReal.ofReal ε'' →
-      IsMildPE u₀ u → normX u ≤ ENNReal.ofReal M →
-      (∀ τ > 0, IsMildPP τ u₀ (uτ τ) ∧ normX (uτ τ) ≤ ENNReal.ofReal M) →
-      Tendsto (fun τ => normX fun x t => uτ τ x t - u x t) (𝓝[>] 0) (𝓝 0)
-
-/-- **The singular limit in `L¹`** (Biler and Brandolese, Theorem 4.2, for `𝓛 = L¹`). There is
-an absolute constant `ε₁ > 0` such that, for an integrable datum `u₀` which is nonnegative or
-of small `L¹` norm and has `‖u₀‖_E < ε₁`, a mild solution `u` of the parabolic–elliptic system
-and mild solutions `u^τ` of the doubly parabolic system, all of decay norm at most `M`, both
-stay bounded in `L¹` uniformly in time, and `u^τ - u` tends to `0` in `L¹`, uniformly in time,
-as `τ ↘ 0`.
-
-Source: Biler and Brandolese (2008), Theorem 4.2, in the case `𝓛 = L¹`. -/
-theorem_wanted tendsto_eLpNorm_mildPP_sub_mildPE :
-    ∃ ε₁ : ℝ, 0 < ε₁ ∧ ∀ (M : ℝ) (u₀ : Plane → ℝ) (u : Plane → ℝ → ℝ)
-      (uτ : ℝ → Plane → ℝ → ℝ), Integrable u₀ →
-      ((∀ x, 0 ≤ u₀ x) ∨ eLpNorm u₀ 1 volume < ENNReal.ofReal ε₁) →
-      normE u₀ < ENNReal.ofReal ε₁ →
-      IsMildPE u₀ u → normX u ≤ ENNReal.ofReal M →
-      (∀ τ > 0, IsMildPP τ u₀ (uτ τ) ∧ normX (uτ τ) ≤ ENNReal.ofReal M) →
-      (∃ C : ℝ≥0∞, C < ⊤ ∧ (∀ t > 0, eLpNorm (fun x => u x t) 1 volume ≤ C) ∧
-          ∀ τ > 0, ∀ t > 0, eLpNorm (fun x => uτ τ x t) 1 volume ≤ C) ∧
-        Tendsto (fun τ => ⨆ t ∈ Set.Ioi (0 : ℝ),
-          eLpNorm (fun x => uτ τ x t - u x t) 1 volume) (𝓝[>] 0) (𝓝 0)
+            normX (fun x t => v x t - u x t) = 0) ∧
+      (∀ (u₀ : Plane → ℝ) (u : Plane → ℝ → ℝ) (uτ : ℝ → Plane → ℝ → ℝ),
+        normE u₀ < ENNReal.ofReal ε'' → IsMildPE u₀ u → normX u ≤ ENNReal.ofReal (ε * β) →
+        (∀ τ > 0, IsMildPP τ u₀ (uτ τ) ∧ normX (uτ τ) ≤ ENNReal.ofReal (ε' * β')) →
+        Tendsto (fun τ => normX fun x t => uτ τ x t - u x t) (𝓝[>] 0) (𝓝 0)) ∧
+      ∀ (u₀ : Plane → ℝ) (u : Plane → ℝ → ℝ) (uτ : ℝ → Plane → ℝ → ℝ),
+        Integrable u₀ → ((∀ x, 0 ≤ u₀ x) ∨ eLpNorm u₀ 1 volume < ENNReal.ofReal ε₁) →
+        normE u₀ < ENNReal.ofReal ε₁ →
+        IsMildPE u₀ u → normX u ≤ ENNReal.ofReal (β₁ * ε₁) →
+        (∀ τ > 0, IsMildPP τ u₀ (uτ τ) ∧ normX (uτ τ) ≤ ENNReal.ofReal (β₁ * ε₁)) →
+        ((∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ t > 0, eLpNorm (fun x => u x t) 1 volume ≤ C) ∧
+            ∀ τ > 0, ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ t > 0,
+              eLpNorm (fun x => uτ τ x t) 1 volume ≤ C) ∧
+          Tendsto (fun τ => ⨆ t ∈ Set.Ioi (0 : ℝ),
+            eLpNorm (fun x => uτ τ x t - u x t) 1 volume) (𝓝[>] 0) (𝓝 0)
 
 end WantedExt.Biology.PatternFormation.KellerSegelParabolicEllipticLimitWanted
