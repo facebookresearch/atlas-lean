@@ -101,14 +101,14 @@ count-pair law `μ`; for zero packets return `(0,0)`.
 
 Sources: compound sums of independent marks, derived here. -/
 noncomputable def packetSumKernel (μ : Measure (ℕ × ℕ)) : Kernel ℕ (ℕ × ℕ) :=
-  Kernel.ofFunOfCountable (countSumLaw μ)
+  Kernel.ofFunOfCountable μ.convPow
 
 /-- For probability packet law `μ`, sums of any number of independent packets give a Markov
 kernel, including the empty sum.
 
 Sources: normalization of finite convolution powers. -/
 instance (μ : Measure (ℕ × ℕ)) [IsProbabilityMeasure μ] : IsMarkovKernel (packetSumKernel μ) :=
-  ⟨fun n => inferInstanceAs (IsProbabilityMeasure (countSumLaw μ n))⟩
+  ⟨fun n => Measure.isProbabilityMeasure_convPow (ν := μ) n⟩
 
 /-- The pre-replication transition from a deterministic birth state `(m,p)` over duration
 `t ≥ 0`, for nonnegative transcription `λ`, translation `k` and positive degradation `σ`.
@@ -119,7 +119,7 @@ Sources: independent-molecule construction from the reaction clocks in Cloez et 
 arXiv:1706.09163v1. -/
 noncomputable def translationKernel (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ≥0) :
     Kernel (ℕ × ℕ) (ℕ × ℕ) := Kernel.ofFunOfCountable fun z =>
-  Measure.dirac (0, z.2) ∗ countSumLaw (c.transcriptKernel k t) z.1 ∗
+  Measure.dirac (0, z.2) ∗ (c.transcriptKernel k t).convPow z.1 ∗
     (packetSumKernel (c.immigrantMarkLaw k t) ∘ₘ poissonMeasure (c.transcription * t))
 
 /-- For every duration and nonnegative translation rate, the transition from every birth state
@@ -130,7 +130,8 @@ instance (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ≥0) :
     IsMarkovKernel (translationKernel c k t) := by
   constructor
   intro z
-  change IsProbabilityMeasure (Measure.dirac (0, z.2) ∗ countSumLaw (c.transcriptKernel k t) z.1 ∗
+  let := Measure.isProbabilityMeasure_convPow (ν := c.transcriptKernel k t) z.1
+  change IsProbabilityMeasure (Measure.dirac (0, z.2) ∗ (c.transcriptKernel k t).convPow z.1 ∗
     (packetSumKernel (c.immigrantMarkLaw k t) ∘ₘ poissonMeasure (c.transcription * t)))
   infer_instance
 
@@ -180,15 +181,10 @@ theorem translationLaw_zero (c : SystemsBiology.ReplicatingCellCycle) (k : ℝ�
   have hI : packetSumKernel (c.immigrantMarkLaw k 0) ∘ₘ poissonMeasure 0 = Measure.dirac 0 := by
     rw [poissonMeasure_zero]
     exact Measure.dirac_bind (packetSumKernel (c.immigrantMarkLaw k 0)).measurable 0
-  have hS (n : ℕ) : countSumLaw (Measure.dirac (1, 0) : Measure (ℕ × ℕ)) n =
-      Measure.dirac (n, 0) := by
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [countSumLaw, ih, Measure.dirac_conv_dirac]; rfl
   have hK (z : ℕ × ℕ) : c.translationKernel k 0 z = Measure.dirac z := by
-    change Measure.dirac (0,z.2) ∗ countSumLaw _ z.1 ∗
+    change Measure.dirac (0, z.2) ∗ (c.transcriptKernel k 0).convPow z.1 ∗
       (packetSumKernel (c.immigrantMarkLaw k 0) ∘ₘ poissonMeasure (c.transcription * 0)) = _
-    rw [mul_zero, hI, hT, hS, Measure.conv_dirac_zero, Measure.dirac_conv_dirac]
+    rw [mul_zero, hI, hT, Measure.convPow_dirac, Measure.conv_dirac_zero, Measure.dirac_conv_dirac]
     congr 1; ext <;> simp
   change B.bind (c.translationKernel k 0) = B
   rw [Measure.bind_congr_right (ae_of_all B hK), Measure.bind_dirac]
@@ -370,7 +366,8 @@ private theorem compound_stats (μ : Measure (ℕ × ℕ)) [IsProbabilityMeasure
     (f : (ℕ × ℕ) →+ ℝ) {a v : ℝ} (h : HasCountMoments μ f a v) :
     HasCountMoments (packetSumKernel μ ∘ₘ poissonMeasure r) f (r * a) (r * (v + a ^ 2)) := by
   let K := packetSumKernel μ
-  have hc (n : ℕ) : HasCountMoments (K n) f ((n : ℝ) * a) ((n : ℝ) * v) := h.countSum f n
+  have hc (n : ℕ) : HasCountMoments (K n) f ((n : ℝ) * a) ((n : ℝ) * v) :=
+    h.convPow f (measurable_of_countable _) n
   have hm : HasCountMoments (poissonMeasure r) (fun n : ℕ => (n : ℝ) * a) (r * a) (a ^ 2 * r) := by
     simpa only [add_zero, mul_comm a] using (poisson_stats r).affine a 0
   have hh := HasCountMoments.totalVariance (poissonMeasure r) K (measurable_of_countable _) hc hm
@@ -412,7 +409,10 @@ private theorem joint_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ
   have hc (z : ℕ × ℕ) : HasCountMoments (c.translationKernel k t z) f (m z) (v z) := by
     have hd : HasCountMoments (Measure.dirac (0, z.2)) f (b * P₁ z) 0 := by
       refine ⟨memLp_dirac (by simp), ?_, ?_⟩ <;> simp [f, projection, P₁]
-    have hh := hd.convolution f (((transcript_stats c k t a b).countSum f z.1).convolution f hi)
+    have hf : Measurable f := measurable_of_countable _
+    let := Measure.isProbabilityMeasure_convPow (ν := c.transcriptKernel k t) z.1
+    have hOld := (transcript_stats c k t a b).convPow f hf z.1
+    have hh := hd.convolution f hf (hOld.convolution f hf hi)
     simp only [zero_add] at hh
     exact hh
   let G := projection (A t) b

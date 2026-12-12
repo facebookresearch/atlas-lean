@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
-public import MathlibExt.Probability.Distributions.PoissonKernel
-import Mathlib.MeasureTheory.Group.Convolution
+public import Mathlib.Probability.Moments.Variance
+public import MathlibExt.Probability.InfinitelyDivisible
 
 /-! # First and second moments of marked count sums -/
 
@@ -76,18 +76,17 @@ theorem image {E F : Type*} [MeasurableSpace E] [MeasurableSpace F] {μ : Measur
   · rw [integral_map hg.aemeasurable hf.aestronglyMeasurable]; exact h.mean_eq
   · rw [integral_map hg.aemeasurable (hf.pow_const 2).aestronglyMeasurable]; exact h.second_eq
 
-/-- For two probability laws on a countable discrete additive monoid and an additive real
-observable, convolution adds its means and its variances if both input observables are square
-integrable with the indicated moments.
+/-- For two probability laws on an additive monoid with jointly measurable addition,
+convolution adds the means and variances of a measurable additive real observable that is
+square integrable under both laws with the indicated moments.
 
 Sources: variance additivity for independent summands. -/
-theorem convolution {E : Type*} [AddMonoid E] [MeasurableSpace E] [DiscreteMeasurableSpace E]
-    [Countable E] {μ ν : Measure E} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (f : E →+ ℝ) {a b v w : ℝ} (h : HasCountMoments μ f a v) (k : HasCountMoments ν f b w) :
+theorem convolution {E : Type*} [AddMonoid E] [MeasurableSpace E] [MeasurableAdd₂ E]
+    {μ ν : Measure E} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (f : E →+ ℝ) (hf : Measurable f) {a b v w : ℝ} (h : HasCountMoments μ f a v) (k : HasCountMoments ν f b w) :
     HasCountMoments (μ ∗ ν) f (a + b) (v + w) := by
   let X (z : E × E) := f z.1
   let Y (z : E × E) := f z.2
-  have hf : Measurable f := measurable_of_countable _
   have hfst := measurePreserving_fst (μ := μ) (ν := ν)
   have hsnd := measurePreserving_snd (μ := μ) (ν := ν)
   have hX : MemLp X 2 (μ.prod ν) := h.mem.comp_measurePreserving hfst
@@ -118,7 +117,7 @@ theorem convolution {E : Type*} [AddMonoid E] [MeasurableSpace E] [DiscreteMeasu
     change Var[X + Y; μ.prod ν] = Var[X; μ.prod ν] + Var[Y; μ.prod ν] at hv
     rw [variance_eq_sub (hX.add hY), he, hVX, hVY, sub_eq_iff_eq_add] at hv
     exact hv
-  apply image (g := fun z : E × E => z.1 + z.2) (measurable_of_countable _) hf
+  apply image (g := fun z : E × E => z.1 + z.2) measurable_add hf
   have hh : (f ∘ fun z : E × E => z.1 + z.2) = X + Y := by funext z; exact f.map_add _ _
   rwa [hh]
 
@@ -175,39 +174,28 @@ theorem totalVariance {E F : Type*} [MeasurableSpace E] [MeasurableSpace F] (μ 
 
 end HasCountMoments
 
-/-- The distribution of a sum of `n` independent draws of law `μ` on an additive monoid:
-zero draws give the point mass at zero, and adding a draw convolves the preceding law with `μ`.
+/-- For a probability law `μ` on an additive commutative monoid with jointly measurable
+addition, `μ.convPow n` is the law of a sum of `n` independent draws from `μ`. If a measurable
+additive real observable is square integrable under `μ` with mean `a` and variance `v`,
+then under `μ.convPow n` it is square integrable with mean `n a` and variance `n v`.
+The empty sum has the point mass at zero as its law and both moments are zero.
 
-Sources: the standard convolution construction of the law of independent sums. -/
-noncomputable def countSumLaw {E : Type*} [AddMonoid E] [MeasurableSpace E] (μ : Measure E) :
-    ℕ → Measure E
-  | 0 => Measure.dirac 0
-  | n + 1 => countSumLaw μ n ∗ μ
-
-/-- Every finite convolution power of a probability law on a measurable additive monoid
-is a probability law, including the empty sum.
-
-Sources: normalization of convolution. -/
-instance {E : Type*} [AddMonoid E] [MeasurableSpace E]
-    (μ : Measure E) [IsProbabilityMeasure μ] (n : ℕ) : IsProbabilityMeasure (countSumLaw μ n) := by
-  induction n with
-  | zero => unfold countSumLaw; infer_instance
-  | succ n ih => rw [countSumLaw]; infer_instance
-
-/-- For a probability measure on a countable discrete additive monoid, the sum of `n` independent
-copies multiplies the mean `a` and variance `v` of a square-integrable additive observable by `n`.
-
-Sources: mean and variance additivity for independent sums. -/
-theorem HasCountMoments.countSum {E : Type*} [AddMonoid E] [MeasurableSpace E]
-    [DiscreteMeasurableSpace E] [Countable E] {μ : Measure E} [IsProbabilityMeasure μ]
-    (f : E →+ ℝ) {a v : ℝ} (h : HasCountMoments μ f a v) (n : ℕ) :
-    HasCountMoments (countSumLaw μ n) f (n * a) (n * v) := by
+Sources: mean and variance additivity for independent sums; the convolution powers are
+`MeasureTheory.Measure.convPow`. -/
+theorem HasCountMoments.convPow {E : Type*} [AddCommMonoid E] [MeasurableSpace E] [MeasurableAdd₂ E]
+    {μ : Measure E} [IsProbabilityMeasure μ] (f : E →+ ℝ) (hf : Measurable f) {a v : ℝ}
+    (h : HasCountMoments μ f a v) (n : ℕ) : HasCountMoments (μ.convPow n) f (n * a) (n * v) := by
   induction n with
   | zero =>
-    simp only [countSumLaw, Nat.cast_zero, zero_mul]
-    exact ⟨memLp_dirac (by simp), by simp, by simp⟩
+    rw [Measure.convPow_zero, Nat.cast_zero, zero_mul, zero_mul]
+    have hs := (hf.pow_const 2).stronglyMeasurable
+    refine ⟨(memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2
+      (integrable_dirac' hs (by simp)), ?_, ?_⟩
+    · rw [integral_dirac' _ _ hf.stronglyMeasurable, f.map_zero]
+    · rw [integral_dirac' _ _ hs, f.map_zero]; norm_num
   | succ n ih =>
-    rw [countSumLaw, Nat.cast_succ, add_mul, add_mul, one_mul, one_mul]
-    exact ih.convolution f h
+    let := Measure.isProbabilityMeasure_convPow (ν := μ) n
+    rw [Measure.convPow_succ, Nat.cast_succ, add_mul, add_mul, one_mul, one_mul]
+    exact ih.convolution f hf h
 
 end ProbabilityTheory
