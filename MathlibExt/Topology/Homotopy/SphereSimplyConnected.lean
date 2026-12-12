@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.SetTheory.Cardinal.Order
 
+import MathlibExt.Topology.Sphere.ChordHomotopy
 import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Geometry.Manifold.Instances.Sphere
@@ -45,68 +46,17 @@ open Metric Topology unitInterval
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The segment between two points of the unit sphere that are not antipodal avoids the origin. -/
-private theorem segment_ne_zero {p q : Metric.sphere (0 : E) 1}
-    (h : (q : E) ≠ -(p : E)) (t : I) :
-    (1 - (t : ℝ)) • (p : E) + (t : ℝ) • (q : E) ≠ 0 := by
-  intro hzero
-  have ht0 : (0:ℝ) ≤ (t : ℝ) := t.2.1
-  have ht1 : (t : ℝ) ≤ 1 := t.2.2
-  by_cases hs : (t : ℝ) = 0
-  · rw [hs] at hzero
-    simp only [sub_zero, one_smul, zero_smul, add_zero] at hzero
-    have hp := norm_eq_of_mem_sphere p
-    rw [hzero] at hp
-    simp at hp
-  · have hseq : (t : ℝ) • (q : E) = -((1 - (t : ℝ)) • (p : E)) := by
-      have hA : (1 - (t : ℝ)) • (p : E) = -((t : ℝ) • (q : E)) :=
-        add_eq_zero_iff_eq_neg.mp hzero
-      rw [hA, neg_neg]
-    have hqeq : (q : E) = (-((1 - (t : ℝ)) / (t : ℝ))) • (p : E) := by
-      have hscalar : -((t : ℝ)⁻¹ * (1 - (t : ℝ))) =
-          -((1 - (t : ℝ)) / (t : ℝ)) := by
-        rw [div_eq_mul_inv, mul_comm]
-      calc (q : E) = (t : ℝ)⁻¹ • ((t : ℝ) • (q : E)) :=
-            (inv_smul_smul₀ hs (q : E)).symm
-        _ = (t : ℝ)⁻¹ • (-((1 - (t : ℝ)) • (p : E))) := by rw [hseq]
-        _ = (-((1 - (t : ℝ)) / (t : ℝ))) • (p : E) := by
-            rw [smul_neg, smul_smul, ← neg_smul, hscalar]
-    have hratio : (1 - (t : ℝ)) / (t : ℝ) = 1 := by
-      have h3 := congrArg norm hqeq
-      rw [norm_eq_of_mem_sphere q, norm_smul, norm_eq_of_mem_sphere p,
-        Real.norm_eq_abs, abs_neg,
-        abs_of_nonneg (div_nonneg (by linarith) (by linarith)), mul_one] at h3
-      exact h3.symm
-    apply h
-    rw [hqeq, hratio]
-    simp
-
-/-- The path on the unit sphere from `p` to a point `q ≠ -p` obtained by normalising the straight
-segment from `p` to `q`. -/
+/-- The normalized chord path, obtained from the shared relative sphere homotopy. -/
 private noncomputable def chordPath {p q : Metric.sphere (0 : E) 1}
-    (h : (q : E) ≠ -(p : E)) : Path p q where
-  toFun t :=
-    ⟨‖(1 - (t : ℝ)) • (p : E) + (t : ℝ) • (q : E)‖⁻¹ •
-      ((1 - (t : ℝ)) • (p : E) + (t : ℝ) • (q : E)), by
-      rw [Metric.mem_sphere, dist_eq_norm, sub_zero, norm_smul, norm_inv,
-        norm_norm]
-      exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr (segment_ne_zero h t))⟩
-  continuous_toFun := by
-    apply Continuous.subtype_mk
-    have hseg : Continuous fun t : I =>
-        (1 - (t : ℝ)) • (p : E) + (t : ℝ) • (q : E) := by fun_prop
-    exact (hseg.norm.inv₀
-      (fun t => norm_ne_zero_iff.mpr (segment_ne_zero h t))).smul hseg
-  source' := by
-    apply Subtype.ext
-    change ‖(1 - ((0 : I) : ℝ)) • (p : E) + ((0 : I) : ℝ) • (q : E)‖⁻¹ •
-        ((1 - ((0 : I) : ℝ)) • (p : E) + ((0 : I) : ℝ) • (q : E)) = (p : E)
-    simp [norm_eq_of_mem_sphere p]
-  target' := by
-    apply Subtype.ext
-    change ‖(1 - ((1 : I) : ℝ)) • (p : E) + ((1 : I) : ℝ) • (q : E)‖⁻¹ •
-        ((1 - ((1 : I) : ℝ)) • (p : E) + ((1 : I) : ℝ) • (q : E)) = (q : E)
-    simp [norm_eq_of_mem_sphere q]
+    (h : (q : E) ≠ -(p : E)) : Path p q :=
+  (AlgebraicTopology.SphereCoincidence.chordHomotopyRel (ContinuousMap.const PUnit.{1} p)
+    (ContinuousMap.const PUnit.{1} q) (fun _ he ↦ h (congrArg Subtype.val he))).toHomotopy.evalAt
+      PUnit.unit
+
+private lemma chordPath_val {p q : Metric.sphere (0 : E) 1} (h : (q : E) ≠ -(p : E)) (t : I) :
+    (chordPath h t : E) = NormedSpace.normalize ((1 - (t : ℝ)) • (p : E) + (t : ℝ) • (q : E)) :=
+  AlgebraicTopology.SphereCoincidence.chordHomotopyRel_apply (ContinuousMap.const PUnit.{1} p)
+    (ContinuousMap.const PUnit.{1} q) (fun _ he ↦ h (congrArg Subtype.val he)) t PUnit.unit
 
 /-- The unit sphere with one point removed is simply connected, being homeomorphic by stereographic
 projection to a real vector space. -/
@@ -150,11 +100,12 @@ private theorem inner_chordPath_pos {p q : Metric.sphere (0 : E) 1}
   have hs0 : (0:ℝ) ≤ (s : ℝ) := s.2.1
   have hs1 : (s : ℝ) ≤ 1 := s.2.2
   have hinv : (0:ℝ) < ‖(1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E)‖⁻¹ :=
-    inv_pos.mpr (norm_pos_iff.mpr (segment_ne_zero h s))
+    inv_pos.mpr (norm_pos_iff.mpr (AlgebraicTopology.SphereCoincidence.segment_ne_zero h s))
   have hseg : (0:ℝ) < inner ℝ ((1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E)) (p : E) := by
     rw [inner_add_left, real_inner_smul_left, real_inner_smul_left,
       real_inner_self_eq_norm_sq, hp]
     nlinarith [hqp, hs0, hs1]
+  rw [chordPath_val]
   change 0 < inner ℝ (‖(1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E)‖⁻¹ •
       ((1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E))) (p : E)
   rw [real_inner_smul_left]
@@ -468,7 +419,7 @@ private theorem loop_homotopic_refl (hE : 2 < Module.rank ℝ E)
             ‖(1 - (u : ℝ)) • ((γ (t k.castSucc) : E)) +
               (u : ℝ) • ((γ (t k.succ) : E))‖⁻¹ •
               ((1 - (u : ℝ)) • ((γ (t k.castSucc) : E)) +
-                (u : ℝ) • ((γ (t k.succ) : E))) := rfl
+                (u : ℝ) • ((γ (t k.succ) : E))) := chordPath_val _ _
         rw [hchordEq]
         apply Submodule.smul_mem
         apply Submodule.add_mem
