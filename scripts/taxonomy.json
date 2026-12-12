@@ -33286,6 +33286,7 @@
   "WantedExt/Economics/ParametricSubmodelsWanted": {"to": "Economics/econometric-theory", "title": "Semiparametric efficiency bounds"},
   "WantedExt/Economics/PerfectCompetitionWithAdverseSelectionWanted": {"to": "Economics/information-economics-and-contracts", "title": "Screening"},
   "WantedExt/Economics/PersuasionMechanismsWanted": {"to": "Economics/information-economics-and-contracts", "title": "Persuasion of a privately informed receiver"},
+  "WantedExt/Economics/PoissonLogBilinearMortalityWanted": {"to": "Economics/actuarial-mathematics", "title": "Reserving and mortality models"},
   "WantedExt/Economics/PriceDependentExchangeEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/ProductionEconomyWalrasianEquilibriumWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/ProductionNetworkWithEntryWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},

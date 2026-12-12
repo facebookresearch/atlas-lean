@@ -117463,6 +117463,7 @@
 "MathlibExt.Economics.Pigouvian.marginalBenefit_eq_marginalCost_add_tax": "8c33d0df3c9a557c",
 "MathlibExt.Economics.Pigouvian.socialWelfare": "1113f351e7853c9c",
 "MathlibExt.Economics.Pigouvian.taxedSurplus": "5e3de3cf44fa8b57",
+"MathlibExt.Economics.PoissonLogBilinearMortalityWanted.poissonLogBilinearMortalityModel": "74086ad6ea7ba16a",
 "MathlibExt.Economics.Poverty.fgt": "618e9dca71323a28",
 "MathlibExt.Economics.Poverty.fgtTerm": "60408bc74789aa4e",
 "MathlibExt.Economics.Poverty.fgt_eq_sum_groups": "824c834ce2a2d3f6",
