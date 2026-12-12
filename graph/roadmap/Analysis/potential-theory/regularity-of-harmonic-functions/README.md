@@ -16,6 +16,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
 - [Compactness of sequences of harmonic functions bounded in $L^1$ on compact sets](compactness-of-locally-integrable-bounded-harmonic-sequences.md)
+- [One-point tests for convergence of nonnegative harmonic functions](one-point-tests-for-convergence-of-nonnegative-harmonic-functions.md)
 
 ## Related topics
 
