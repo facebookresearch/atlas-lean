@@ -9,11 +9,14 @@ $$
 ## Depends on
 
 - [Joint spectral radius of a finite matrix set](joint-spectral-radius.md)
-- [Submultiplicativity of induced operator norms](../../../../Analysis/operator-theory/bounded-operators/operator-norm-submultiplicative.md), a class of norms satisfying the hypothesis
 
 ## Proof depends on
 
 The cited introduction states these properties without giving their proofs.
+
+## Example
+
+An [induced operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norm-submultiplicative.md) satisfies the submultiplicativity hypothesis.
 
 ## Expansion
 

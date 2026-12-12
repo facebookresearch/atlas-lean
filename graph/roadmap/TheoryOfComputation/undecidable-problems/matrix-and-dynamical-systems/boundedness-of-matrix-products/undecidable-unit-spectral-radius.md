@@ -9,7 +9,7 @@ There is no algorithm that, given a nonempty finite set $\Sigma$ of rational $n\
 
 ## Proof depends on
 
-- [Undecidability of strict cut-point emptiness](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/emptiness-problem-for-probabilistic-automata.md)
+- [Strict cut-point emptiness for rational probabilistic automata](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/probabilistic-automata/probabilistic-automaton-emptiness-is-undecidable.md), already undecidable with one accepting state and cut-point $1/7$ (Rote, Theorem 1(b))
 - [Reduction of strict cut-point emptiness to a pair of rational matrices](pfa-emptiness-to-matrix-pairs.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
