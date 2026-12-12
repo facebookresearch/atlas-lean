@@ -7,10 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
-/-! # Bergman minimal model of glucose disappearance -/
+/-! # Bergman minimal model of glucose disappearance
+
+The Bergman minimal model `WantedExt.Biology.BergmanMinimalModelWanted.bergmanMinimalModel` of
+glucose disappearance after an intravenous bolus: its solution predicate together with the
+glucose-effectiveness and insulin-sensitivity indices, recorded in the structure `MinimalModel`.
+The declarations keep the full names under which they were stated with the wanted definition, so
+their pages stay linked.
+-/
 
 @[expose] public section
 
@@ -59,9 +65,21 @@ R. N. Bergman, L. S. Phillips and C. Cobelli,
 measurement of insulin sensitivity and beta-cell glucose sensitivity from the
 response to intravenous glucose", Journal of Clinical Investigation 68(6)
 (1981), 1456–1467, https://doi.org/10.1172/JCI110398. -/
-public def_wanted bergmanMinimalModel (G_b I_b G_0 p₁ p₂ p₃ : ℝ) (I : ℝ → ℝ)
+@[nolint unusedArguments]
+noncomputable def bergmanMinimalModel (G_b I_b G_0 p₁ p₂ p₃ : ℝ) (I : ℝ → ℝ)
     (hG_b : 0 < G_b) (hI_b : 0 ≤ I_b) (hG_0 : 0 < G_0)
     (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (hp₃ : 0 < p₃)
-    (hI : ContinuousOn I (Set.Ici 0)) : MinimalModel G_b I_b G_0 p₁ p₂ p₃ I
+    (hI : ContinuousOn I (Set.Ici 0)) : MinimalModel G_b I_b G_0 p₁ p₂ p₃ I where
+  isSolution G X := G 0 = G_0 ∧ X 0 = 0 ∧
+    ∀ t : ℝ, 0 ≤ t →
+      HasDerivWithinAt G (-(p₁ + X t) * G t + p₁ * G_b) (Set.Ici 0) t ∧
+      HasDerivWithinAt X (-p₂ * X t + p₃ * (I t - I_b)) (Set.Ici 0) t
+  solution_iff _ _ := Iff.rfl
+  glucoseEffectiveness := p₁
+  glucoseEffectiveness_eq := rfl
+  glucoseEffectiveness_pos := hp₁
+  insulinSensitivity := p₃ / p₂
+  insulinSensitivity_eq := rfl
+  insulinSensitivity_pos := div_pos hp₃ hp₂
 
 end WantedExt.Biology.BergmanMinimalModelWanted
