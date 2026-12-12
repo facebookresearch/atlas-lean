@@ -104,11 +104,11 @@ These articles explain what is being estimated, computed or proved. Their depend
 
 ### Physiology
 
-- [Cellular and cardiac electrophysiology](physiology/cellular-and-cardiac-electrophysiology-reading-guide.md): Ion-channel populations and electrical waves in tissue.
-- [Circulatory and microvascular hemodynamics](physiology/circulatory-and-microvascular-hemodynamics-reading-guide.md): From a pressure–flow law to a distributed vessel model.
-- [Endocrine and metabolic homeostasis](physiology/endocrine-and-metabolic-homeostasis-reading-guide.md): Adaptation of an equilibrium versus compensation of a trajectory.
-- [Gastrointestinal physiology](physiology/gastrointestinal-physiology-reading-guide.md): Peristaltic flow and entrainment of electrical rhythms.
-- [Hematopoietic and cellular homeostasis](physiology/hematopoietic-and-cellular-homeostasis-reading-guide.md): From age-structured populations to delay and renewal equations.
-- [Muscle and tissue biomechanics](physiology/muscle-and-tissue-biomechanics-reading-guide.md): Microstructural transport and macroscopic stress.
-- [Renal and epithelial transport](physiology/renal-and-epithelial-transport-reading-guide.md): Renal transport: forward balances and inverse spectral estimation.
-- [Respiratory physiology](physiology/respiratory-physiology-reading-guide.md): Bulk ventilation versus flow heterogeneity.
+- [Cellular and cardiac electrophysiology](physiology/electrophysiology/cellular-and-cardiac-electrophysiology-reading-guide.md): Ion-channel populations and electrical waves in tissue.
+- [Circulatory and microvascular hemodynamics](physiology/circulation/circulatory-and-microvascular-hemodynamics-reading-guide.md): From a pressure–flow law to a distributed vessel model.
+- [Endocrine and metabolic homeostasis](physiology/endocrine-feedback/endocrine-and-metabolic-homeostasis-reading-guide.md): Adaptation of an equilibrium versus compensation of a trajectory.
+- [Gastrointestinal physiology](physiology/gastrointestinal-physiology/gastrointestinal-physiology-reading-guide.md): Peristaltic flow and entrainment of electrical rhythms.
+- [Hematopoietic and cellular homeostasis](physiology/hematopoietic-and-cellular-homeostasis/hematopoietic-and-cellular-homeostasis-reading-guide.md): From age-structured populations to delay and renewal equations.
+- [Muscle and tissue biomechanics](physiology/muscle/muscle-and-tissue-biomechanics-reading-guide.md): Microstructural transport and macroscopic stress.
+- [Renal and epithelial transport](physiology/renal-and-epithelial-transport/renal-and-epithelial-transport-reading-guide.md): Renal transport: forward balances and inverse spectral estimation.
+- [Respiratory physiology](physiology/respiration/respiratory-physiology-reading-guide.md): Bulk ventilation versus flow heterogeneity.

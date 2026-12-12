@@ -6,8 +6,8 @@ For steady laminar flow of a Newtonian fluid through a straight rigid circular t
 
 ## Depends on
 
-- [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](circulation/vessel-resistance-under-poiseuille-s-law.md)
-- [Mean arterial pressure](circulation/mean-arterial-pressure.md)
+- [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](vessel-resistance-under-poiseuille-s-law.md)
+- [Mean arterial pressure](mean-arterial-pressure.md)
 
 ## Sources
 
