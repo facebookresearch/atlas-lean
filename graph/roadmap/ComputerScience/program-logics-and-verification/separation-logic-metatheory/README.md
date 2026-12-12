@@ -12,3 +12,6 @@ Separating implication and local reasoning in the heap model, abstract separatio
 - [Regular graph constraints](regular-graph-constraints/README.md)
 - [Decision problems for separation logic](separation-logic-decision-problems/README.md)
 - [Self-framing with implicit dynamic frames](implicit-dynamic-frames/README.md)
+- [Abduction complexity, symbolic execution, and shape analysis](abduction-and-shape-analysis/README.md)
+- [Incorrectness separation logic and under-approximate concurrency](incorrectness-separation-logic/README.md)
+- [Information hiding, data refinement, garbage collection, and graphical models](information-hiding-and-refinement/README.md)
