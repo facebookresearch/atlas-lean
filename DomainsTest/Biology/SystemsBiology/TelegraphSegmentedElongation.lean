@@ -58,5 +58,5 @@ example (Q : Measure (Fin 2 → ℕ)) [IsProbabilityMeasure Q]
     simpa [noInput, rates] using hQ)
   rw [h]
   calc _ = ∏ i : Fin 2, (poissonMeasure ((noInput.profile 1 (i.val + 1)).toNNReal)).real {0} := by
-          simp [measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
+          simp [measureReal_def, Measure.pi_singleton]
        _ = 1 := by simp [poissonMeasure_real_singleton, Rates.profile, noInput, rates]
