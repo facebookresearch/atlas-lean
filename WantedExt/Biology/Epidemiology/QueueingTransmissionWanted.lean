@@ -43,8 +43,9 @@ departure times, i.i.d. nonnegative thresholds independent of those times,
 and point-shift invariance — re-centring the indices and the clock at any
 customer leaves the law of the times unchanged, which is the Palm picture of
 a stationary queue and is what makes the model satisfiable (a translation
-invariant law of a single labelled arrival time would be a translation
-invariant probability measure on the line, of which there is none).
+invariant law of a single labelled arrival time would be a
+translation-invariant probability measure on the line, of which there is
+none).
 `expected_infectedCount_eq` is Proposition 1 over that model, with the
 infectious customer's own infections on the left and twice the contribution
 of the customers present at its arrival on the right; the factor `2` is
@@ -93,8 +94,11 @@ structure ServiceFacility (P : Measure Ω) where
   arrival_zero : ∀ ω, arrival 0 ω = 0
   /-- The customers are indexed in order of arrival. -/
   arrival_mono : ∀ ω, Monotone fun k => arrival k ω
-  /-- A customer leaves after it arrives. -/
-  arrival_le_departure : ∀ k ω, arrival k ω ≤ departure k ω
+  /-- A customer leaves strictly after it arrives, as in the source's
+  queues; with zero-length visits allowed, a customer present at the arrival
+  of a zero-sojourn infectious customer would still count towards
+  `presentInfectionMass` through a threshold at `0`. -/
+  arrival_lt_departure : ∀ k ω, arrival k ω < departure k ω
   /-- Thresholds are nonnegative. -/
   threshold_nonneg : ∀ k ω, 0 ≤ threshold k ω
   /-- Only finitely many customers are in the system while the infectious
@@ -222,9 +226,9 @@ theorem_wanted facilityR0_mm1 (ρ η : ℝ) (hρ : 0 < ρ) (hρ1 : ρ < 1)
 /-- **Shape of the M/M/1 reproduction number** (Kang, Doroudi, Delasay and
 Wickeham, Proposition 2). In the arrival rate it is convex and increasing, in
 the service rate convex and decreasing, and in the transmission rate concave
-and increasing; the infection rate `λ R₀` is convex and increasing in the
-arrival rate as well, and its shape in the service and transmission rates
-follows from that of `R₀`, since `λ` is a constant factor there.
+and increasing. The source's further claim that the infection rate `λ R₀` has
+the same shape in the service and transmission rates is not stated here; it
+follows from the statement below, `λ` being a positive constant there.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
@@ -248,8 +252,8 @@ noncomputable def erlangC (c : ℕ) (ρ : ℝ) : ℝ :=
     ((∑ s ∈ Finset.range c, (c * ρ) ^ s / (Nat.factorial s : ℝ)) +
       (c * ρ) ^ c / ((1 - ρ) * (Nat.factorial c : ℝ)))
 
-/-- The stationary law of the number in system of M/M/c with load `ρ`, as the
-source gives it: `C(c, ρ) c! (1 - ρ) / (s! (cρ)^(c-s))` for `s ≤ c` and
+/-- The source's formula for the stationary law of the number in system of
+M/M/c with load `ρ`: `C(c, ρ) c! (1 - ρ) / (s! (cρ)^(c-s))` for `s ≤ c` and
 `C(c, ρ) (1 - ρ) ρ^(s-c)` for `s > c`. -/
 noncomputable def mmcStationary (c : ℕ) (ρ : ℝ) (s : ℕ) : ℝ :=
   if s ≤ c then erlangC c ρ * ((Nat.factorial c : ℝ) * (1 - ρ)) /
@@ -280,6 +284,8 @@ the stationary law `mmcStationary` and the overlap transforms
 load `ρ = λ / (c μ) < 1`, exponential thresholds and normalized transmission
 rate `η = α / μ`, the series of the reproduction number sums to
 `2 (ρ/(1-ρ) C(c,ρ) + cρ - (1/(η+2)) (C(c,ρ) (2cρ - cη)/(η + c - cρ) + 2cρ))`.
+That these formulas are the stationary law and the overlap transforms of the
+queue is the source's queueing input, and is not stated here.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
