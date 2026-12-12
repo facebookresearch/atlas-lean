@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Probability.StrongLaw
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -83,12 +84,27 @@ Sources: Mossel, Roch and Sly, Definitions 1–2 and §1.2 (arXiv:1109.4668). -/
 def SameTopology {h : ℕ} (T U : BalancedTree h) : Prop := ∀ i j l,
   pathEdge T i l = pathEdge T j l ↔ pathEdge U i l = pathEdge U j l
 
-/-- Recovery with tolerance `ε` requires the same labelled topology and absolute error
-strictly below `ε` for every edge, comparing the depth-`l+1` ancestors of the same label.
+/-- The length of the edge obtained by suppressing the degree-two root: the sum of the
+weights at its two child addresses, or zero for a height-zero tree.
 
-Sources: Mossel, Roch and Sly, §1.2 and (6) (arXiv:1109.4668). -/
+Sources: Mossel, Roch and Sly, Definitions 1–4 (arXiv:1109.4668); the two terms are the
+root-incident contributions to every path between the two root subtrees. -/
+noncomputable def rootEdgeSum {h : ℕ} (T : BalancedTree h) : ℝ :=
+  if hh : 0 < h then
+    T.weight ⟨⟨0, hh⟩, fun _ => false⟩ + T.weight ⟨⟨0, hh⟩, fun _ => true⟩
+  else 0
+
+/-- Recovery at prescribed tolerance `ε` requires the same labelled topology, absolute error
+strictly less than `ε` for the root-edge sum, and absolute error strictly less than `ε` for
+all edges not incident to the root. These edges are compared at matching depths along paths
+to the same leaf label (`l>0` means depth at least two). No split of the root-edge sum is
+compared. Both root-edge sums are zero at height zero.
+
+Sources: Mossel, Roch and Sly, Definitions 1–4, §§2.3–2.4 and (6) (arXiv:1109.4668);
+length accuracy is expressed after suppressing the degree-two root. -/
 def Recovers {h : ℕ} (ε : ℝ) (T U : BalancedTree h) : Prop := SameTopology T U ∧
-  ∀ i l, |U.weight (pathEdge U i l) - T.weight (pathEdge T i l)| < ε
+  |rootEdgeSum U - rootEdgeSum T| < ε ∧
+    ∀ i (l : Fin h), 0 < l.val → |U.weight (pathEdge U i l) - T.weight (pathEdge T i l)| < ε
 
 /-- On the edge at depth `l+1` above label `i`, attenuation is `exp(-w)` for its weight `w`.
 
@@ -344,22 +360,6 @@ theorem quartet_decision_margin {x t f ε : ℝ} (he : |x - t| < 2 * ε) (hf : �
   obtain ⟨_, _⟩ := abs_lt.mp he
   constructor <;> intro ht <;> linarith
 
-/-- For amplification `r=2ρ²` and height `h`, the covariance row sum of the homogeneous
-leaf experiment has the scalar expression `1+(r/2)∑_{j<h}r^j`. Subtracting `r^h` gives
-`(1-r/2)∑_{j<h}r^j`, also at the critical value `r=1` and at height zero. As an algebraic
-identity this holds for every real `r`.
-
-Sources: Mossel, Roch and Sly, proof of Theorem 4, row sum and determinant ratio
-(arXiv:1109.4668); the division-free identity is derived here. -/
-theorem homogeneous_noise_sum (r : ℝ) (h : ℕ) :
-    1 + r / 2 * (∑ j ∈ Finset.range h, r ^ j) - r ^ h =
-      (1 - r / 2) * ∑ j ∈ Finset.range h, r ^ j := by
-  induction h with
-  | zero => simp
-  | succ h ih =>
-    rw [Finset.sum_range_succ, pow_succ]
-    linarith only [ih]
-
 /-- The finite-height scalar log determinant ratio after cancelling nonconstant leaf modes:
 `½ log(1+r^h/((1-r/2)∑_{j<h}r^j))`. It represents the source's expression for height
 `h>0` and `0<r=2 exp(-2w)<2`. At `h=0` Lean's total division gives zero, not the mutual
@@ -439,7 +439,7 @@ theorem supercritical_log_ratio {r : ℝ} (hr : 1 < r) (hr₂ : r < 2) :
       (1 - (r⁻¹) ^ h) / (r - 1) := by
     rw [inv_pow]
     field_simp [hR.ne', (pow_pos hr₀ h).ne']
-    linarith only [homogeneous_noise_sum r h]
+    linarith only [mul_geom_sum r h]
   have hratio (h : ℕ) : homogeneousLogRatio r h = Real.log (1 + (D h)⁻¹) / 2 := by
     dsimp only [homogeneousLogRatio, D]
     rw [← hgeom]
@@ -483,13 +483,14 @@ theorem log_distance_of_product_error {x m ε : ℝ} (hm : 0 < m)
   rw [Real.log_mul hm.ne' (Real.exp_pos _).ne', Real.log_exp] at h₁ h₂
   exact ⟨hx, abs_lt.mpr ⟨by linarith, by linarith⟩⟩
 
-/-- Fix positive `m₀,C,ε,γ`. For a pair with positive projection variances `v,w`, let
+/-- Fix positive `m₀,C,ε,γ`. For a pair with positive projection second moments `v,w`, let
 `m=(v−w)/4≥m₀` and `(v+w)/4≤C`. Assume the two sequences of squared projections
 `(Xᵢ+Yᵢ)²/v` and `(Xᵢ−Yᵢ)²/w` are each measurable, independent across sites and distributed
 as standard-normal squares. There is `κ>0` depending only on `m₀,C,ε,γ` such that for
 `n>0`, `k>0`, `κ log n ≤ k`, the probability of error at least `ε` in the negative log
-of the empirical product mean about `−log m` is at most `4 n^(−γ)`. No independence between
-the two projections is assumed. Nonpositive empirical means count as failures too.
+of the empirical product mean about `−log m` is at most `4 n^(−γ)`. The projections need
+not be independent. Independent sites with centered Gaussian projections of second moments
+`v,w` suffice for the square-law hypotheses. Nonpositive empirical means count as failures too.
 
 Sources: Mossel, Roch and Sly, proof of Proposition 1 and (11) (arXiv:1109.4668);
 polarization and the explicit failure event are derived here. -/

@@ -59,11 +59,7 @@ theorem empirical_gaussian_square_tail {Ω : Type*} [MeasurableSpace Ω] {μ : M
   have hts : t * s = (s - 1) / 2 := by dsimp [t]; field_simp
   nlinarith
 
-/-- The Gaussian-square tail rate `(s−1−log s)/2` is strictly positive for every `s>0`
-other than `1`. Thus either nontrivial relative deviation has an exponentially small tail.
-
-Sources: Mossel, Roch and Sly, Proposition 1, (11) (arXiv:1109.4668); derived here. -/
-theorem gaussian_square_rate_pos {s : ℝ} (hs : 0 < s) (hne : s ≠ 1) :
+private theorem gaussian_square_rate_pos {s : ℝ} (hs : 0 < s) (hne : s ≠ 1) :
     0 < (s - 1 - log s) / 2 := by linarith [Real.log_lt_sub_one_of_pos hs hne]
 
 /-- For `0<δ<1`, there is a `c>0` depending only on `δ` such that, for every probability
@@ -110,12 +106,14 @@ theorem gaussian_square_deviation {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
       exact add_le_add (exp_le_exp.mpr (mul_le_mul_of_nonpos_left (min_le_left _ _) hn))
         (exp_le_exp.mpr (mul_le_mul_of_nonpos_left (min_le_right _ _) hn))
 
-/-- Fix `0<δ<1`. For independent sites with centered Gaussian sum and difference projections
-of positive variances `v,w`, suppose explicitly that the normalized projection squares
+/-- Fix `0<δ<1`. Let `v,w` be the positive second moments of the sum and difference
+projections. Assume that the normalized projection squares
 `Pᵢ=(Xᵢ+Yᵢ)²/v`, `Mᵢ=(Xᵢ−Yᵢ)²/w` are each a measurable independent sequence of standard
 normal squares. No independence between the two sequences is needed. The empirical mean of
 `XᵢYᵢ` departs from `(v−w)/4` by at least `δ(v+w)/4` with probability at most `4 exp(-kc)`,
-for `k>0` and some `c>0` depending only on `δ`. Only the stated square-law properties enter.
+for `k>0` and some `c>0` depending only on `δ`. Independent sites with centered Gaussian
+projections of second moments `v,w` are one sufficient example; centering is not required
+by the square-law hypotheses.
 
 Sources: Mossel, Roch and Sly, *Robust estimation of latent tree graphical models*, proof of
 Proposition 1 and (11) (arXiv:1109.4668); using the two-square polarization identity. -/

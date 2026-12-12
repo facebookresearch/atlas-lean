@@ -42,6 +42,31 @@ example : Nonempty (GTR 2) := by
     rw [fair_charpoly] at hchar
     rcases mul_eq_zero.mp hchar with h | h <;> linarith
 
+private noncomputable def lengthFixture (h : ℕ) (a b inner : ℝ) : BalancedTree h :=
+  ⟨Equiv.refl _, fun e => if e.1.val = 0 then (if e.2 0 then b else a) else inner⟩
+
+-- Redistributing a fixed root-edge sum changes no identifiable length.
+example {ε : ℝ} (hε : 0 < ε) :
+    Recovers ε (lengthFixture 2 1 3 2) (lengthFixture 2 2 2 2) := by
+  refine ⟨fun _ _ _ => Iff.rfl, ?_, ?_⟩
+  · norm_num [rootEdgeSum, lengthFixture, hε]
+  · intro i l hl
+    simpa [pathEdge, lengthFixture, Nat.ne_of_gt hl] using hε
+
+-- At the strict accuracy boundary a wrong sum is rejected even when every other edge agrees.
+example : ¬ Recovers 1 (lengthFixture 2 1 3 2) (lengthFixture 2 2 3 2) := by
+  intro h
+  have hs := h.2.1
+  norm_num [rootEdgeSum, lengthFixture] at hs
+
+-- Conversely, keeping the root sum cannot hide a wrong non-root-incident length.
+example : ¬ Recovers 1 (lengthFixture 2 1 3 2) (lengthFixture 2 2 2 3) := by
+  intro h
+  have hs := h.2.2 (fun _ => false) (1 : Fin 2) (by decide)
+  norm_num [pathEdge, lengthFixture] at hs
+
+example (T : BalancedTree 0) : rootEdgeSum T = 0 := by simp [rootEdgeSum]
+
 example (T : BalancedTree 0) (z : Option (Edge 0) → ℝ) (i : Fin 0 → Bool) :
     gaussianLeaf T z i = z none := by simp [gaussianLeaf]
 

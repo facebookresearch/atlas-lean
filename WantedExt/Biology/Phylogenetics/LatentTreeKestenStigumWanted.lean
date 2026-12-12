@@ -27,35 +27,38 @@ namespace LatentTree
 open Filter MeasureTheory
 open scoped Topology ENNReal
 
-/-- For `0 < f < g < log √2`, there are `κ>0`, a constant length tolerance `ε>0` and a
-leaf-only estimator. For every `δ>0` and all sufficiently large heights `h`, for every
-balanced Gaussian tree on `n=2^h` fixed labels with every edge strictly between `f` and `g`,
-`⌈κ(log n)²⌉` independent leaf observations recover its labelled topology and all edge
-weights within `ε` on a measurable event of probability at least `1−δ`. No arbitrarily
-prescribed precision for the two separate root-incident lengths is asserted.
+/-- For `0 < f < g < log √2` and every prescribed length tolerance `ε>0`, there are
+`κ=κ(f,g,ε)>0` and a leaf-only estimator. For every `δ>0` and all sufficiently large heights
+`h`, for every balanced Gaussian tree with `n=2^h` fixed labels and all lengths in `(f,g)`,
+`⌈κ(log n)²⌉` i.i.d. leaf samples recover the labelled topology on a measurable event of
+probability at least `1−δ`. On that same event, every non-root-incident length and the sum
+of the two root-incident lengths are estimated with absolute error strictly below `ε`.
+The two root-incident lengths are not required to be individually identifiable.
 
 Sources: E. Mossel, S. Roch and A. Sly, *Robust estimation of latent tree graphical models:
-inferring hidden states with inexact parameters*, Theorem 1, §§1.1–1.2, 2.4 (arXiv:1109.4668). -/
+inferring hidden states with inexact parameters*, Theorem 1, §§1.1–1.2 and 2.3–2.4
+(arXiv:1109.4668). -/
 public theorem_wanted gaussian_polylog_reconstruction {f g : ℝ} (hf : 0 < f) (hfg : f < g)
     (hg : g < Real.log (Real.sqrt 2)) :
-    ∃ κ > 0, ∃ ε > 0, ∃ a : Estimator ℝ, ∀ δ > 0, ∀ᶠ h : ℕ in atTop,
+    ∀ ε : ℝ, 0 < ε → ∃ κ > 0, ∃ a : Estimator ℝ, ∀ δ > 0, ∀ᶠ h : ℕ in atTop,
       ∀ T : BalancedTree h, InBounds T f g →
         Succeeds (gaussianJoint T).snd (sampleBudget κ h) a (Recovers ε) T δ
 
-/-- For `q ≥ 2` and `0 < f < g < log √2`, there are `κ>0`, an edge tolerance `ε>0` and a
-single estimator of weighted topology that does not take the rate matrix as input. For each
-fixed unknown strictly positive reversible normalized `q`-state model and each `δ>0`, the
-estimator succeeds with probability at least `1−δ` at all sufficiently large heights, for
-every tree with edge lengths in `(f,g)`, using `⌈κ(log n)²⌉` i.i.d. leaf samples at `n=2^h`.
-The height after which the guarantee applies may depend on the fixed model; it is not a
-uniform assertion over sequences of stationary laws varying with height.
+/-- For `q ≥ 2`, `0 < f < g < log √2` and every prescribed length tolerance `ε>0`, there
+are `κ=κ(q,f,g,ε)>0` and a single estimator not given the rate matrix. For each fixed
+unknown strictly positive reversible normalized `q`-state model, each `δ>0` and all
+sufficiently large heights `h`, the estimator succeeds with probability at least `1−δ` for
+every tree with lengths in `(f,g)` from `⌈κ(log n)²⌉` i.i.d. leaf samples at `n=2^h`.
+Success means the correct labelled topology and simultaneous absolute errors strictly below
+`ε` for each non-root-incident length and for the sum of the two root-incident lengths.
+The height cutoff may depend on the fixed generator, not the choice of tree at that height.
 
 Sources: E. Mossel, S. Roch and A. Sly, *Robust estimation of latent tree graphical models:
 inferring hidden states with inexact parameters*, Theorem 3, §3 (fixing `Q`), Proposition 5
 (arXiv:1109.4668). -/
 public theorem_wanted gtr_polylog_reconstruction {q : ℕ} (hq : 2 ≤ q) {f g : ℝ} (hf : 0 < f)
     (hfg : f < g) (hg : g < Real.log (Real.sqrt 2)) :
-    ∃ κ > 0, ∃ ε > 0, ∃ a : Estimator (Fin q), ∀ M : GTR q, ∀ δ > 0, ∀ᶠ h : ℕ in atTop,
+    ∀ ε : ℝ, 0 < ε → ∃ κ > 0, ∃ a : Estimator (Fin q), ∀ M : GTR q, ∀ δ > 0, ∀ᶠ h : ℕ in atTop,
       ∀ T : BalancedTree h, InBounds T f g →
         Succeeds (gtrLeaves T M) (sampleBudget κ h) a (Recovers ε) T δ
 
