@@ -6,6 +6,11 @@ Fix $d \ge 1$. In the *convex hull size verification* problem the input is a lis
 
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
 - [Algebraic decision tree](algebraic-decision-tree.md)
+- [A leaf returns its Boolean label after no tests](run-leaf.md)
+- [A branch follows the tested sign and charges one test](run-branch.md)
+- [A leaf has height zero](height-leaf.md)
+- [A branch's height is one plus the maximum child height](height-branch.md)
+- [A tree decides a set exactly when its answer agrees with membership](decides-iff.md)
 
 ## Proof depends on
 
