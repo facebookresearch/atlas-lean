@@ -292,6 +292,14 @@ private theorem seh_triangle_swap (q : ℕ) (f : ℕ → ℕ → ℝ) :
     _ = _ := (Finset.sum_sigma' (Finset.range (q + 1))
       (fun i => Finset.range (i + 1)) (fun i s => f s (i - s))).symm
 
+/-- For `f : ℕ → M` with `M` an additive commutative monoid, the sum over `Finset.range n`
+equals the sum over `Finset.range m` (`n ≤ m`) if `f s = 0` whenever `n ≤ s < m`. -/
+private theorem seh_sum_range_eq_of_vanish {M : Type*} [AddCommMonoid M] (f : ℕ → M)
+    {n m : ℕ} (hnm : n ≤ m) (hf : ∀ s, n ≤ s → s < m → f s = 0) :
+    ∑ s ∈ Finset.range n, f s = ∑ s ∈ Finset.range m, f s :=
+  Finset.sum_subset (Finset.range_subset_range.mpr hnm) fun s hs hsn =>
+    hf s (by simpa only [Finset.mem_range, not_lt] using hsn) (Finset.mem_range.mp hs)
+
 private theorem seh_hockey_shift (q k i : ℕ) (hi : i ≤ q) :
     (∑ s ∈ Finset.range (i + 1),
         (k + s).choose k * (q - s).choose (i - s)) =
@@ -318,24 +326,14 @@ private theorem seh_hockey_shift (q k i : ℕ) (hi : i ≤ q) :
       _ = (k + (q + 1)).choose (k + (q - i) + 1) := h
       _ = _ := by
         rw [show k + (q + 1) = q + k + 1 by omega]
-  have hsubset : Finset.range (i + 1) ⊆ Finset.range (q + 1) :=
-    Finset.range_subset_range.mpr (by omega)
   have htrunc :
       (∑ s ∈ Finset.range (i + 1),
           (k + s).choose k * (q - s).choose (q - i)) =
         ∑ s ∈ Finset.range (q + 1),
-          (k + s).choose k * (q - s).choose (q - i) := by
-    apply Finset.sum_subset hsubset
-    intro s hs hsi
-    have hsle : s ≤ q := by
-      have := Finset.mem_range.mp hs
-      omega
-    have his0 : i + 1 ≤ s := by
-      simpa only [Finset.mem_range, not_lt] using hsi
-    have his : i < s := by omega
-    have hchoose : (q - s).choose (q - i) = 0 :=
-      Nat.choose_eq_zero_of_lt (by omega)
-    rw [hchoose, mul_zero]
+          (k + s).choose k * (q - s).choose (q - i) :=
+    seh_sum_range_eq_of_vanish (fun s => (k + s).choose k * (q - s).choose (q - i))
+      (by omega) fun s his hsq => by
+        rw [Nat.choose_eq_zero_of_lt (show q - s < q - i by omega), mul_zero]
   calc
     (∑ s ∈ Finset.range (i + 1),
         (k + s).choose k * (q - s).choose (i - s)) =
@@ -447,26 +445,18 @@ private theorem seh_stirling_coeff_eq_alt (N k : ℕ) (hk : k ≤ N) :
       ∑ i ∈ Finset.range (N - k + 1),
         (-1 : ℝ) ^ i * ((N + 1).choose i : ℝ) *
           (((N - k - i : ℕ) : ℝ) ^ N) := by
-  have hsubset : Finset.range (N - k + 1) ⊆ Finset.range (N + 1) :=
-    Finset.range_subset_range.mpr (by omega)
   have htrunc :
       (∑ r ∈ Finset.range (N - k + 1),
           (Nat.factorial r : ℝ) * (Nat.stirlingSecond N r : ℝ) *
             ((N - r).choose k : ℝ) * (-1 : ℝ) ^ (N - r - k)) =
         ∑ r ∈ Finset.range (N + 1),
           (Nat.factorial r : ℝ) * (Nat.stirlingSecond N r : ℝ) *
-            ((N - r).choose k : ℝ) * (-1 : ℝ) ^ (N - r - k) := by
-    apply Finset.sum_subset hsubset
-    intro r hr hsmall
-    have hrle : r ≤ N := by
-      have := Finset.mem_range.mp hr
-      omega
-    have hrgt : N - k < r := by
-      have : N - k + 1 ≤ r := by
-        simpa only [Finset.mem_range, not_lt] using hsmall
-      omega
-    have hchoose : (N - r).choose k = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [hchoose, Nat.cast_zero, mul_zero, zero_mul]
+            ((N - r).choose k : ℝ) * (-1 : ℝ) ^ (N - r - k) :=
+    seh_sum_range_eq_of_vanish (fun r => (Nat.factorial r : ℝ) *
+        (Nat.stirlingSecond N r : ℝ) * ((N - r).choose k : ℝ) * (-1 : ℝ) ^ (N - r - k))
+      (by omega) fun r hrk hrN => by
+        rw [Nat.choose_eq_zero_of_lt (show N - r < k by omega), Nat.cast_zero, mul_zero,
+          zero_mul]
   rw [← htrunc]
   simpa only [Nat.sub_add_cancel hk] using seh_stirling_coeff_core (N - k) k
 
@@ -490,15 +480,10 @@ private theorem seh_binomial_basis_expand (N : ℕ) (x : ℝ) (a : ℕ → ℝ) 
             apply Finset.sum_congr rfl
             intro r hr
             congr 1
-            have hle : N - r + 1 ≤ N + 1 :=
-              Nat.add_le_add_right (Nat.sub_le N r) 1
-            apply Finset.sum_subset (Finset.range_subset_range.mpr hle)
-            intro k hk hsmall
-            have hkgt : N - r < k := by
-              have : N - r + 1 ≤ k := by
-                simpa only [Finset.mem_range, not_lt] using hsmall
-              omega
-            rw [Nat.choose_eq_zero_of_lt hkgt, Nat.cast_zero, mul_zero]
+            exact seh_sum_range_eq_of_vanish
+              (fun k => x ^ k * (-1 : ℝ) ^ (N - r - k) * ((N - r).choose k : ℝ))
+              (by omega) fun k hk _ => by
+                rw [Nat.choose_eq_zero_of_lt (show N - r < k by omega), Nat.cast_zero, mul_zero]
     _ = ∑ r ∈ Finset.range (N + 1), ∑ k ∈ Finset.range (N + 1),
         a r * (x ^ k * (-1 : ℝ) ^ (N - r - k) * ((N - r).choose k : ℝ)) := by
           apply Finset.sum_congr rfl

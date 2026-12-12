@@ -1,0 +1,26 @@
+# Context-free hypergrammars
+
+A context-free hypergrammar is a context-free grammar over tuples of letters together with a quantifier prefix over word variables; it defines a hyperlanguage, a set of languages, and its emptiness problem is undecidable already for two universal quantifiers.
+
+- [Context-free hypergrammars and hyperlanguages](context-free-hypergrammars-and-hyperlanguages.md)
+- [Emptiness of ∀*- and ∃∀-context-free hypergrammars is undecidable](emptiness-of-context-free-hypergrammars.md)
+- [Hyperlanguage](hyperlanguage.md)
+- [CFHG](cfhg.md)
+- [Hat Language](hat-language.md)
+- [Pad Insert](pad-insert.md)
+- [Word Assignment](word-assignment.md)
+- [Sat](sat.md)
+- [Derives](derives.md)
+- [Hyperlanguage of a hypergrammar](hyperlanguage-2.md)
+- [Is Exists Star](is-exists-star.md)
+- [Enc Tuple](enc-tuple.md)
+- [Enc Symbol](enc-symbol.md)
+- [Enc Rule](enc-rule.md)
+- [Enc CFHG](enc-cfhg.md)
+- [Decode Tuple](decode-tuple.md)
+- [Decode Symbol](decode-symbol.md)
+- [Decode Rule](decode-rule.md)
+- [Decode](decode.md)
+- [Well Formed](well-formed.md)
+- [Cfhg Nonempty](cfhg-nonempty.md)
+- [Nonemptiness of ∃*-context-free hypergrammars is in polynomial time](exists-star-nonempty-in-p.md)

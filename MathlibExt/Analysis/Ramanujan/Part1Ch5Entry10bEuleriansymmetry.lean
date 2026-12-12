@@ -108,12 +108,12 @@ private theorem sum_range_two_mul_succ (g : ℕ → ℚ) (m : ℕ)
     rw [ih]
     congr 1
 
-private def eulerEGF : PowerSeries ℚ :=
+def eulerEGF : PowerSeries ℚ :=
   PowerSeries.mk fun n =>
     if n % 2 = 1 then 0
     else (((chapter5EulerEven (n / 2) : ℤ) : ℚ) / (n.factorial : ℚ))
 
-private def coshPS : PowerSeries ℚ :=
+def coshPS : PowerSeries ℚ :=
   (PowerSeries.exp ℚ + (PowerSeries.rescale (-1)) (PowerSeries.exp ℚ)) *
     PowerSeries.C (2⁻¹ : ℚ)
 
@@ -121,13 +121,13 @@ private def sinhPS : PowerSeries ℚ :=
   (PowerSeries.exp ℚ - (PowerSeries.rescale (-1)) (PowerSeries.exp ℚ)) *
     PowerSeries.C (2⁻¹ : ℚ)
 
-private theorem coeff_eulerEGF (n : ℕ) :
+theorem coeff_eulerEGF (n : ℕ) :
     PowerSeries.coeff n eulerEGF =
       if n % 2 = 1 then 0
       else (((chapter5EulerEven (n / 2) : ℤ) : ℚ) / (n.factorial : ℚ)) := by
   simp [eulerEGF, PowerSeries.coeff_mk]
 
-private theorem coeff_coshPS (n : ℕ) :
+theorem coeff_coshPS (n : ℕ) :
     PowerSeries.coeff n coshPS =
       (if n % 2 = 0 then (1 : ℚ) / (n.factorial : ℚ) else 0) := by
   unfold coshPS
@@ -180,7 +180,7 @@ private theorem coeff_sinhPS (n : ℕ) :
       exact Even.neg_one_pow hev
     simp [hn, hpow]
 
-private theorem euler_cosh : eulerEGF * coshPS = 1 := by
+theorem euler_cosh : eulerEGF * coshPS = 1 := by
   ext n
   have hant : (∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,
         PowerSeries.coeff p.1 eulerEGF * PowerSeries.coeff p.2 coshPS) =

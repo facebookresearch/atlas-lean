@@ -9,15 +9,25 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
+import Mathlib.Tactic.Ring
 
 /-!
 # Subset and subsequence sums with bounded numbers of terms
 
 For a finite set containing zero, a subset sum with a bounded number of terms can be written
 as a generalized sum with a fixed number of terms by padding with zeros.
+
+## References
+
+* Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*,
+  INTEGERS 24 (2024), Article A116, pp. 1–35, Sections 1 and 4, Lemmas 1–3 and Theorems 7–8.
+* The translation-invariance proof comes from
+  `MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive`, where
+  `card_generalizedHFoldSumset_sub_const` was used to prove the sharp bound for positive sequences.
 -/
 
 namespace MetaMathlibExt
@@ -36,6 +46,24 @@ def generalizedHFoldSumset {G : Type*} [AddCommMonoid G] [DecidableEq G] {k : �
     (a : Fin k → G) (r : Fin k → ℕ) (h : ℕ) : Finset G :=
   ((Fintype.piFinset fun i => Finset.range (r i + 1)).filter fun s => ∑ i, s i = h).image
     fun s => ∑ i, s i • a i
+
+/-- **Enumerating generalized sumsets by bounded coefficients.** For a tuple `a` in an
+additive commutative monoid, fix a sum length `h` and capacities `r i`. The sumset consists of
+the values `∑ i, (s i).val • a i` as `s i : Fin (r i + 1)` ranges over tuples with
+`∑ i, (s i).val = h`. -/
+public theorem generalizedHFoldSumset_eq_image_coefficients {G : Type*} [AddCommMonoid G]
+    [DecidableEq G] {k : ℕ} (a : Fin k → G) (r : Fin k → ℕ) (h : ℕ) :
+    generalizedHFoldSumset a r h =
+      (Finset.univ.filter (fun s : (i : Fin k) → Fin (r i + 1) => ∑ i, (s i).val = h)).image
+        (fun s => ∑ i, (s i).val • a i) := by
+  ext x
+  simp only [generalizedHFoldSumset, Finset.mem_image, Finset.mem_filter,
+    Fintype.mem_piFinset, Finset.mem_range, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨s, ⟨hs, htotal⟩, hsum⟩
+    exact ⟨fun i => ⟨s i, hs i⟩, htotal, hsum⟩
+  · rintro ⟨s, htotal, hsum⟩
+    exact ⟨fun i => (s i).val, ⟨fun i => (s i).isLt, htotal⟩, hsum⟩
 
 /-- **Reordering invariance of the generalized $h$-fold sumset.** Let $G$ be an additive
 commutative monoid, $a_0, \dots, a_{k-1} \in G$, $r_0, \dots, r_{k-1}$ and $h$ natural numbers,
@@ -67,6 +95,23 @@ public theorem generalizedHFoldSumset_comp_perm {G : Type*} [AddCommMonoid G]
     exact ⟨s ∘ π, ⟨fun i => hs (π i), (Equiv.sum_comp π s).trans htotal⟩,
       (Equiv.sum_comp π (fun i => s i • a i)).trans hsum⟩
 
+/-- **Translation invariance of the generalized sumset cardinality.** In an additive commutative
+group, subtracting `c` from all terms translates every admissible `h`-term sum by `-(h • c)`,
+preserving the cardinality. -/
+theorem card_generalizedHFoldSumset_sub_const {G : Type*} [AddCommGroup G] [DecidableEq G]
+    {k : ℕ} (a : Fin k → G) (r : Fin k → ℕ) (h : ℕ) (c : G) :
+    (generalizedHFoldSumset (fun i => a i - c) r h).card =
+      (generalizedHFoldSumset a r h).card := by
+  have htranslate : generalizedHFoldSumset (fun i => a i - c) r h =
+      (generalizedHFoldSumset a r h).image (fun x => x - h • c) := by
+    simp only [generalizedHFoldSumset, Finset.image_image]
+    apply Finset.image_congr
+    intro s hs
+    -- Each admissible coefficient vector has the same total, so the shift is constant.
+    have hlen : ∑ i, s i = h := (Finset.mem_filter.mp (Finset.mem_coe.mp hs)).2
+    simp only [Function.comp_apply, nsmul_sub, Finset.sum_sub_distrib, Finset.sum_nsmul_assoc, hlen]
+  rw [htranslate, Finset.card_image_of_injective _ sub_left_injective]
+
 /-- **The Yang–Chen bound.** Let $k, h \in \mathbb{N}$ and $\bar r = (r_0, \dots, r_{k-1})$ with
 all $r_j \in \mathbb{N}$; all sums below run over indices $j \in \{0, \dots, k-1\}$. Let $\mu$ be
 the largest $m \in \{0, \dots, k\}$ with $\sum_{j < m} r_j \le h$, let $\eta$ be the integer such
@@ -87,6 +132,109 @@ def yangChenBound {k : ℕ} (r : Fin k → ℕ) (h : ℕ) : ℤ :=
   let θ : ℤ := (h : ℤ) - suf m₀
   ((∑ j : Fin k with m₀ ≤ j.val, (j.val : ℤ) * r j) - ∑ j : Fin k with j.val < μ, (j.val : ℤ) * r j)
     + θ * η - δ * μ + 1
+
+private theorem sum_filter_fin_val_lt {M : Type*} [AddCommMonoid M] (f : ℕ → M)
+    {k m : ℕ} (hm : m ≤ k) :
+    (∑ i : Fin k with i.val < m, f i.val) = ∑ j ∈ Finset.range m, f j := by
+  refine Finset.sum_bij (fun i _ => i.val) (fun i hi => ?_) (fun i hi j hj hij => ?_)
+    (fun j hj => ?_) (fun _ _ => rfl)
+  · simpa using hi
+  · exact Fin.ext hij
+  · have hjm := Finset.mem_range.mp hj
+    exact ⟨⟨j, hjm.trans_le hm⟩, by simpa using hjm, rfl⟩
+
+/-- **Yang–Chen bound with one repeated entry at zero.** For `a < h` and `a < k`,
+the capacities on indices `0, …, k` are `h - a` at zero and `1` elsewhere. At sum
+length `h`, the bound is the sum of the largest `min k h` positive indices minus
+the sum of the first `a` positive indices, plus one. -/
+public theorem yangChenBound_cons_sub_one (k a h : ℕ) (hah : a < h) (hak : a < k) :
+    yangChenBound (Fin.cons (h - a) (fun _ : Fin k => 1)) h =
+      ((k + 1).choose 2 : ℤ) - (a + 1).choose 2 - (k - h + 1).choose 2 + 1 := by
+  let r : Fin (k + 1) → ℕ := Fin.cons (h - a) fun _ => 1
+  let pre (m : ℕ) := ∑ i : Fin (k + 1) with i.val < m, r i
+  let suf (m : ℕ) := ∑ i : Fin (k + 1) with m ≤ i.val, r i
+  have hpre (m : ℕ) (hm : m ≤ k + 1) :
+      pre m = if m = 0 then 0 else h - a + (m - 1) := by
+    cases m with
+    | zero => simp [pre]
+    | succ m =>
+      simp only [pre, Finset.sum_filter, Fin.sum_univ_succ, r, Fin.val_zero, Nat.zero_lt_succ,
+        ↓reduceIte, Fin.cons_zero, Fin.cons_succ, Fin.val_succ, Nat.succ_lt_succ_iff,
+        Nat.succ_ne_zero, Nat.add_sub_cancel]
+      rw [← Finset.sum_filter, sum_filter_fin_val_lt (fun _ => (1 : ℕ)) (by omega : m ≤ k)]
+      simp
+  have htotal : ∑ i, r i = h - a + k := by simp [r, Fin.sum_univ_succ]
+  have hsplit (m : ℕ) : pre m + suf m = h - a + k := by
+    simpa only [pre, suf, not_lt, htotal] using
+      Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin (k + 1) => i.val < m) r
+  have hsufLen (j : ℕ) (hj : j ≤ k) : suf (k + 1 - j) = j := by
+    have he := hsplit (k + 1 - j)
+    rw [hpre _ (by omega), ite_eq_right (by omega)] at he
+    omega
+  -- The least sums fill zero and then the first a positive indices.
+  have hμ : Nat.findGreatest (fun m => pre m ≤ h) (k + 1) = a + 1 := by
+    refine Nat.findGreatest_eq_iff.mpr ⟨by omega, fun _ => ?_, fun j hj hjk => ?_⟩
+    · rw [hpre _ (by omega), ite_eq_right (by omega)]
+      omega
+    · rw [hpre _ hjk, ite_eq_right (by omega)]
+      omega
+  -- The greatest sums fill the last min k h positive indices, then use zero if needed.
+  have hν : Nat.findGreatest (fun j => suf (k + 1 - j) ≤ h) (k + 1) = min k h := by
+    refine Nat.findGreatest_eq_iff.mpr ⟨by omega, fun _ => ?_, fun j hj hjk => ?_⟩
+    · rw [hsufLen _ (min_le_left ..)]
+      exact min_le_right ..
+    · by_cases hj' : j ≤ k
+      · rw [hsufLen _ hj']
+        omega
+      · have he : j = k + 1 := by omega
+        subst j
+        have hs := hsplit 0
+        rw [hpre 0 (by omega)] at hs
+        simp only [Nat.sub_self, ↓reduceIte, zero_add] at hs ⊢
+        omega
+  have hweight (i : Fin (k + 1)) : (i.val : ℤ) * r i = i.val :=
+    Fin.cases (by simp) (fun j => by simp [r]) i
+  have htri (m : ℕ) (hm : m ≤ k + 1) :
+      (∑ i : Fin (k + 1) with i.val < m, (i.val : ℤ) * r i) = (m.choose 2 : ℤ) := by
+    simp only [hweight, sum_filter_fin_val_lt (fun j : ℕ => (j : ℤ)) hm, Nat.choose_two_right]
+    calc
+      (∑ j ∈ Finset.range m, (j : ℤ)) = ((∑ j ∈ Finset.range m, j : ℕ) : ℤ) :=
+        (Nat.cast_sum (R := ℤ) (Finset.range m) id).symm
+      _ = _ := congrArg (fun t : ℕ => (t : ℤ)) (Finset.sum_range_id m)
+  have htriSuf (m : ℕ) (hm : m ≤ k + 1) :
+      (∑ i : Fin (k + 1) with m ≤ i.val, (i.val : ℤ) * r i) =
+        ((k + 1).choose 2 : ℤ) - m.choose 2 := by
+    have hfull : (∑ i : Fin (k + 1), (i.val : ℤ) * r i) = ((k + 1).choose 2 : ℤ) := by
+      have hall (i : Fin (k + 1)) := i.isLt
+      simpa only [hall, Finset.filter_true] using htri (k + 1) le_rfl
+    have he := Finset.sum_filter_add_sum_filter_not Finset.univ
+      (fun i : Fin (k + 1) => i.val < m) (fun i => (i.val : ℤ) * r i)
+    rw [htri _ hm, hfull] at he
+    simp only [not_lt] at he
+    omega
+  have hδ : pre (a + 1) = h := by
+    rw [hpre _ (by omega), ite_eq_right (by omega)]
+    omega
+  have hθ : ((h : ℤ) - suf (k + 1 - min k h)) *
+      (((k + 1 - min k h : ℕ) : ℤ) - 1) = 0 := by
+    rw [hsufLen _ (min_le_left ..)]
+    rcases le_total h k with hhk | hkh
+    · simp [min_eq_right hhk]
+    · rw [min_eq_left hkh, show k + 1 - k = 1 by omega]
+      simp
+  change yangChenBound r h = _
+  dsimp only [yangChenBound]
+  change (∑ i : Fin (k + 1) with k + 1 - Nat.findGreatest (fun j => suf (k + 1 - j) ≤ h)
+      (k + 1) ≤ i.val, (i.val : ℤ) * r i) -
+    (∑ i : Fin (k + 1) with i.val < Nat.findGreatest (fun j => pre j ≤ h) (k + 1),
+      (i.val : ℤ) * r i) +
+    ((h : ℤ) - suf (k + 1 - Nat.findGreatest (fun j => suf (k + 1 - j) ≤ h) (k + 1))) *
+      (((k + 1 - Nat.findGreatest (fun j => suf (k + 1 - j) ≤ h) (k + 1) : ℕ) : ℤ) - 1) -
+    ((h : ℤ) - pre (Nat.findGreatest (fun j => pre j ≤ h) (k + 1))) *
+      (Nat.findGreatest (fun j => pre j ≤ h) (k + 1) : ℤ) + 1 = _
+  rw [hμ, hν, hδ, hθ, sub_self, zero_mul, add_zero, sub_zero,
+    htri _ (by omega), htriSuf _ (by omega), show k + 1 - min k h = k - h + 1 by omega]
+  omega
 
 /-- **Yang–Chen bound at $(1, 1, 1)$ and $h = 2$.** The Yang–Chen bound $L(\bar r, h)$ for
 $\bar r = (1, 1, 1)$ and $h = 2$ equals $3$.
@@ -117,6 +265,7 @@ Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of T
 (2024), Article A116, Section 1 (definition of `h^{(r̄)}A`). -/
 theorem generalizedHFoldSumset_zero_one_two :
     generalizedHFoldSumset ![(0 : ℤ), 1, 2] (fun _ => 1) 2 = {1, 2, 3} := by
+  rw [generalizedHFoldSumset_eq_image_coefficients]
   decide
 
 /-- **Subset sums with a bounded number of terms.** For natural numbers $\alpha, \beta$ and a
@@ -153,6 +302,14 @@ Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of T
 (2024), Article A116, Section 4 (notation `(A, t̄)` for a finite sequence). -/
 def repetitionSequence {G : Type*} {k : ℕ} (a : Fin k → G) (t : Fin k → ℕ) : Multiset G :=
   ∑ i, Multiset.replicate (t i) (a i)
+
+/-- **Concatenating sequences with repetitions.** The multiset obtained by concatenating the
+value and multiplicity tuples is the sum of the multisets obtained from the two blocks. -/
+theorem repetitionSequence_append {G : Type*} {m n : ℕ} (a : Fin m → G) (b : Fin n → G)
+    (r : Fin m → ℕ) (s : Fin n → ℕ) :
+    repetitionSequence (Fin.append a b) (Fin.append r s) =
+      repetitionSequence a r + repetitionSequence b s := by
+  simp only [repetitionSequence, Fin.sum_univ_add, Fin.append_left, Fin.append_right]
 
 /-- **Length of a sequence with repetitions.** Let $G$ be a set, $a_0, \dots, a_{k-1} \in G$ (not
 necessarily distinct), $t_0, \dots, t_{k-1}$ natural numbers, $A = (a_0, \dots, a_{k-1})$ and
@@ -274,6 +431,51 @@ def mixedSignZeroSubsetSumBound (n p α β : ℕ) : ℤ :=
     base - T₀ (a - N)
   else if 1 ≤ N ∧ N ≤ P ∧ P < a ∧ a < kb then base - T₀ (a - N) - T₀ (a - P)
   else 0
+
+/-- **Truncated triangular form of the mixed-sign bound with zero.** For $1 \le n \le p$ and
+$1 \le \alpha < h = n + p + 1 - \beta$, subtract four triangular numbers from the base
+$T(p) + T(n) + 1$. Their arguments are the nonnegative parts of $n-h$, $p-h$,
+$\alpha-1-n$ and $\alpha-1-p$. -/
+theorem mixedSignZeroSubsetSumBound_eq_triangular (n p α β : ℕ) (hn : 1 ≤ n) (hnp : n ≤ p)
+    (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ n + p + 1) :
+    let h := n + p + 1 - β
+    let a := α - 1
+    let T : ℤ → ℤ := fun x => x * (x + 1) / 2
+    mixedSignZeroSubsetSumBound n p α β = T p + T n + 1 - T (n - h : ℕ) - T (p - h : ℕ) -
+      T (a - n : ℕ) - T (a - p : ℕ) := by
+  let h := n + p + 1 - β
+  let a := α - 1
+  let T : ℤ → ℤ := fun x => x * (x + 1) / 2
+  change _ = T p + T n + 1 - T (n - h : ℕ) - T (p - h : ℕ) - T (a - n : ℕ) - T (a - p : ℕ)
+  have hh : (h : ℤ) = (n : ℤ) + p + 1 - β := by omega
+  have hT (x : ℤ) : x * (x - 1) / 2 = T (x - 1) := by
+    unfold T
+    congr 1
+    ring
+  have hn₀ : h ≤ n → (↑(n - h : ℕ) : ℤ) = (β : ℤ) - p - 1 := by omega
+  have hp₀ : h ≤ p → (↑(p - h : ℕ) : ℤ) = (β : ℤ) - n - 1 := by omega
+  have hn₁ : n ≤ a → (↑(a - n : ℕ) : ℤ) = (α : ℤ) - n - 1 := by omega
+  have hp₁ : p ≤ a → (↑(a - p : ℕ) : ℤ) = (α : ℤ) - p - 1 := by omega
+  have htriangle (x : ℤ) : x * (x + 1) / 2 = T x := rfl
+  have hzero : T 0 = 0 := by decide
+  simp only [mixedSignZeroSubsetSumBound, ← hh, hT, htriangle]
+  split_ifs
+  · rw [hn₀ (by omega), hp₀ (by omega), show a - n = 0 by omega, show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero, sub_right_comm]
+  · rw [show n - h = 0 by omega, hp₀ (by omega), show a - n = 0 by omega,
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, show a - n = 0 by omega,
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, hp₀ (by omega), hn₁ (by omega), show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, hn₁ (by omega),
+      show a - p = 0 by omega]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · rw [show n - h = 0 by omega, show p - h = 0 by omega, hn₁ (by omega), hp₁ (by omega)]
+    simp only [Nat.cast_zero, hzero, sub_zero]
+  · omega
 
 /-- **A value of the mixed-sign subset-sum bound with zero.** For $n = p = 1$ and
 $\alpha = \beta = 1$, the mixed-sign subset-sum bound with zero is $L^0_{1,1}(1, 1) = 3$; this
