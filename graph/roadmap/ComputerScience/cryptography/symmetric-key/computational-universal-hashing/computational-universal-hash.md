@@ -1,11 +1,14 @@
 # Computational universal hash function
 
-A keyed hash family $H$ with a secret uniform key is a *computational universal hash function* if every efficient adversary, given the security parameter but not the key, outputs two distinct valid messages $m \ne m'$ with $H_k(m) = H_k(m')$ only with negligible probability. It is *multi-query* secure if this holds for adversaries outputting a list of $Q$ messages and winning when some distinct pair in the list collides.
+Let $H = (H_n)_{n \in \mathbb N}$ be a keyed hash family on bitstrings: at each security parameter $n$, a finite nonempty key set $K_n$, a map $H_n : K_n \times \{0,1\}^* \to Y_n$, and a set $D_n \subseteq \{0,1\}^*$ of valid messages. In the *pair collision experiment* at $n$, a key $k \in K_n$ and the adversary's coins $r$ are drawn uniformly and independently, and the adversary $A$ wins when its output $(m, m') = A(r)$ consists of two distinct valid messages $m \ne m'$ in $D_n$ with $H_n(k, m) = H_n(k, m')$. The adversary is given neither the key nor any hash value.
 
-## Depends on
+**Definition.** $H$ is a **computational universal hash function** if for every polynomial $p$ with natural-number coefficients and every uniform polynomial-time algorithm $A$ that, given $n$ in unary and $p(n)$ independent fair bits, outputs a pair of bitstrings, the probability that $A$ wins the pair collision experiment at $n$ is negligible in $n$.
 
-- [Universal hash family](../../../data-structures/hashing/universal-hashing/is-universal.md)
-- [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
+## Remarks
+
+The source's claims beyond the statement above.
+
+The source defines the au-advantage of an adversary that "(takes no inputs and) returns a pair of messages in Dom" as the probability that $F(K, M_1) = F(K, M_2) \wedge M_1 \ne M_2$, and adds: "This represents a very weak form of collision-resistance since A must produce M1, M2 without being given any information about K." (Section 2, "cAU and collision-probability".)
 
 ## Sources
 
