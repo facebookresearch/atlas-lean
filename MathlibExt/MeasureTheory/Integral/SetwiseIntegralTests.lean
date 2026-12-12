@@ -34,9 +34,8 @@ Suppose $\nu_n(A)\to\mu(A)$ for every measurable set of a measure space. For eve
 $f:X\to[0,\infty]$, its lower integral under $\mu$ is at most the lower limit of its lower
 integrals under $\nu_n$. Neither measurability of $f$ nor finiteness of the measures is needed.
 
-Source: derived here from approximation by finite-valued simple functions. The probability
-case for measurable functions is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §7.5, Exercise 7.26(2), p. 67, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.26(2), p. 67. -/
 theorem lintegral_le_liminf_of_setwise_tendsto
     (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A))) (f : X → ℝ≥0∞) :
     (∫⁻ x, f x ∂μ) ≤ liminf (fun n ↦ ∫⁻ x, f x ∂ν n) atTop := by
@@ -64,9 +63,8 @@ Let $\nu_n$ be probability measures and $\mu$ a measure on the same measurable s
 If $\nu_n(A)\to\mu(A)$ for every measurable $A$, then for each bounded measurable real $f$,
 $\int f\,d\nu_n\to\int f\,d\mu$. The whole-space test already forces $\mu(X)=1$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §7.5, Exercise 7.26(1), p. 67, https://bass.math.uconn.edu/. The explicit
-real-valued formulation is proved here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.26(1), p. 67. -/
 theorem tendsto_integral_bounded_of_setwise [∀ n, IsProbabilityMeasure (ν n)]
     (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A)))
     {f : X → ℝ} (hf : Measurable f) (hb : ∃ M, ∀ x, |f x| ≤ M) :
@@ -89,9 +87,8 @@ For each measurable nonnegative real $f$, one has $\int f\,d\mu\le\liminf_n\int 
 where these nonnegative integrals may be infinite. For every finite $R\ge0$, the integrals of
 $\min(f,R)$ converge to the integral of $\min(f,R)$ under $\mu$.
 
-Source: the lower bound is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §7.5, Exercise 7.26(2), p. 67, https://bass.math.uconn.edu/.
-The assertion about truncations is derived here from part (1). -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.26(2), p. 67. -/
 theorem probability_lintegral_le_liminf_of_setwise [∀ n, IsProbabilityMeasure (ν n)]
     (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A)))
     {f : X → ℝ≥0} (hf : Measurable f) :
