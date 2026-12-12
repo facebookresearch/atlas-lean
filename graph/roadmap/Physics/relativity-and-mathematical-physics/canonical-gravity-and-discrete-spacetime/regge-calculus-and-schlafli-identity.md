@@ -30,7 +30,7 @@ the sum running over the $n$-simplices containing $h$, and the **Regge action** 
     $$
 
     where only hinges containing $e$ contribute. For $n = 4$ one has $\partial A_h/\partial \ell_e = \frac12 \ell_e \cot\theta_{e,h}$, with $\theta_{e,h}$ the angle of the triangle $h$ opposite to $e$.
-4. (Flat case.) The deficit angles all vanish if and only if the piecewise-flat metric is locally Euclidean near every hinge; such $\ell$ solve the Regge equations.
+4. (Flat case.) The deficit angles all vanish if and only if the piecewise-flat metric is locally Euclidean near the relative interior of every hinge; such $\ell$ solve the Regge equations.
 
 ## Depends on
 

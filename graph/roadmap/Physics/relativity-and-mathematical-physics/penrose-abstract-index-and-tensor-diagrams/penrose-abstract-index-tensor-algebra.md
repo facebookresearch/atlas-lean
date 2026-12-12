@@ -12,7 +12,7 @@ where an unordered tensor product over a finite index set $I$ is the vector spac
 
 1. (Relabelling.) For a bijection $\phi$ from $U \sqcup D$ onto $U' \sqcup D'$ mapping $U$ onto $U'$ and $D$ onto $D'$, the induced isomorphism $V^{U}{}_{D} \to V^{U'}{}_{D'}$, written $T^{a}{}_{b} \mapsto T^{\phi(a)}{}_{\phi(b)}$.
 2. (Outer product and sum.) For $U_1 \sqcup D_1$ disjoint from $U_2 \sqcup D_2$, the bilinear map $V^{U_1}{}_{D_1} \times V^{U_2}{}_{D_2} \to V^{U_1 \sqcup U_2}{}_{D_1 \sqcup D_2}$, $(S, T) \mapsto S T$, and addition within each $V^U{}_D$.
-3. (Contraction.) For $a \in U$ and $b \in D$, the linear map $V^{U}{}_{D} \to V^{U \setminus \{a\}}{}_{D \setminus \{b\}}$ that pairs the $V$-slot labelled $a$ with the $V^*$-slot labelled $b$, written by repeating a label, $T^{\dots c \dots}{}_{\dots c \dots}$; it is independent of bases, and the identity of $V$ is the Kronecker tensor $\delta^a{}_b$ with $\delta^a{}_b v^b = v^a$ and $\delta^a{}_a = \dim V$.
+3. (Contraction.) For $a \in U$ and $b \in D$, the linear map $V^{U}{}_{D} \to V^{U \setminus \{a\}}{}_{D \setminus \{b\}}$ that pairs the $V$-slot labelled $a$ with the $V^*$-slot labelled $b$, written by repeating a label, $T^{\dots c \dots}{}_{\dots c \dots}$; it is independent of bases, and the identity of $V$ is the Kronecker tensor $\delta^a{}_b$ with $\delta^a{}_b v^b = v^a$ and $\delta^a{}_a = (\dim V) \cdot 1_k$.
 4. (Symmetrization.) If $\operatorname{char} k = 0$ or $\operatorname{char} k > p$, for $p$ lower labels $b_1, \dots, b_p$ of $T$,
 
     $$
