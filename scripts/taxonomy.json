@@ -27012,6 +27012,7 @@
   "WantedExt/Combinatorics/BlumenthalMinimaxAngleErdosProblem504Wanted": {"to": "Geometry/discrete-geometry", "title": "Blumenthal's minimax angle problem"},
   "WantedExt/Combinatorics/BollobasBrightwellLeaderUnateDensityWanted": {"to": "Combinatorics/boolean-functions", "title": "Enumeration of k-SAT functions"},
   "WantedExt/Combinatorics/BourgainExplicitExpanderAIMCombinatoricsProblem238Wanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Explicit sum-product expanders over prime fields"},
+  "WantedExt/Combinatorics/BourgainKatzTaoSumProductWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Bourgain–Katz–Tao sum-product and subgroup exponential sums", "folder": "bourgain-sum-product-and-subgroup-sums"},
   "MathlibExt/Combinatorics/BridgeTorchGeneralizations": {"to": "Combinatorics/elementary-enumeration", "title": "Bridge and torch problem"},
   "WantedExt/Combinatorics/CRSetArithmeticProgressionWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Arithmetic progressions in CR-sets"},
   "WantedExt/Combinatorics/CanonicalLineEhrhartWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Ehrhart polynomials with roots on the canonical line"},
