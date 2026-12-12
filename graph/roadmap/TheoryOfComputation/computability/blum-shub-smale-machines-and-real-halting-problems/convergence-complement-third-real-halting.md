@@ -11,8 +11,8 @@ $$
 Here $\preceq$ is BSS many-one reducibility by total BSS-computable maps.
 The third real halting problem is halting for a constant-free oracle BSS
 program with oracle $\mathbb H^{\mathbb H}$, the halting problem for
-constant-free oracle BSS programs with oracle $\mathbb H$. It is the
-*complement* of $\mathbb K$ that has this many-one degree, not $\mathbb K$.
+constant-free oracle BSS programs with oracle $\mathbb H$. Both reductions
+concern the complement of $\mathbb K$.
 
 ## Depends on
 

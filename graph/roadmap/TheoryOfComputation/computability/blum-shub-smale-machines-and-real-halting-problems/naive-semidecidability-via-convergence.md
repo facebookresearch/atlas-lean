@@ -12,11 +12,7 @@ BSS-computable reduction. The target problem asks merely for convergence;
 its input machine is not required to have limit $0$.
 
 In the forward direction, package the fixed semidecider code with its input
-and any real parameters. In the reverse direction, compose the given
-reduction with the divergence test for $\mathbb K^{\mathrm c}$, and apply the
-dyadic-output construction to that test. Its output converges to zero on $S$
-and diverges on the complement; the original machine need not print scalar
-outputs or have a known limit.
+and any real parameters.
 
 ## Depends on
 
@@ -32,9 +28,11 @@ outputs or have a known limit.
 
 ## Remarks
 
-In §3.3, immediately after Definition 3.10, Gärtner and Ziegler credit Hotz,
-Vierke and Schieffer with the earlier diagonalization showing that $\mathbb K$
-is undecidable by a weakly analytic machine.
+The source’s claims beyond the statement above.
+
+> Diagonalization shows [HVS95] that $\mathbb K$ is undecidable to a weakly analytic machine
+
+Gärtner and Ziegler, §3.3, p. 17, immediately after Definition 3.10.
 
 ## Sources
 
