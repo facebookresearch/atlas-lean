@@ -69,7 +69,7 @@ $ca+sb,-sa+cb$, while all other coordinates are fixed. Here $i\ne j$ and $c^2+s^
 Source: T. Frerix and J. Bruna, *Approximating Orthogonal Matrices with Effective Givens
 Factorization*, Proc. 36th International Conference on Machine Learning, PMLR 97 (2019),
 1993–2001 (https://proceedings.mlr.press/v97/frerix19a.html), read in arXiv:1905.05796v1, §3,
-(1), p. 2, give this block with $c=\cos\alpha$ and $s=\sin\alpha$.
+(1), p. 2, give this block for a real angle $\alpha$, with $c=\cos\alpha$ and $s=\sin\alpha$.
 
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §5.
 -/
@@ -207,9 +207,9 @@ end GivensRotation
 
 open GivensRotation
 
-/-- **Reduction of a vector to the first axis.** In $\mathbb R^m$ for $m\ge 2$, a list of $m-1$
-coordinate-plane rotations sends a vector $x$ to the first coordinate vector scaled
-by $\sqrt{\sum_j x_j^2}$.
+/-- **Reduction of a vector to the first axis.** For each integer $m\ge2$ and each vector
+$x\in\mathbb R^m$, there is a list of exactly $m-1$ coordinate-plane rotations whose product
+sends $x$ to the first coordinate vector scaled by $\sqrt{\sum_{j=1}^m x_j^2}$.
 
 Source: The exact count and the nonnegative first coordinate are proved here.
 

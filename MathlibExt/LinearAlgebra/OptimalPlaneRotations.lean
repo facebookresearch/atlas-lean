@@ -346,8 +346,7 @@ orthogonal. These factors commute. Their number is $\operatorname{rank}(I-T)/2$,
 $\lfloor n/2\rfloor$. No product of fewer planar rotations can equal $T$, even if the competing
 planes need not be orthogonal and their rotations need not commute. The identity uses no factors.
 
-Source: *Normal forms for orthogonal transformations*, Reinhard Schultz’s UC Riverside Math 132
-course materials,
+Source: *Normal forms for orthogonal transformations*, UC Riverside Math 132 course materials,
 section “Small dimensional orthogonal transformations,”
 [Strong Normal Form](https://math.ucr.edu/~res/math132-2017/orthog-nform.pdf), for the orthogonal
 decomposition into invariant lines and rotation planes. The commuting factorization on the

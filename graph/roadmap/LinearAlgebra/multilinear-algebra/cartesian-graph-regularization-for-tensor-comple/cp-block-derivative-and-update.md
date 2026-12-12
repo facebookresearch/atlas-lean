@@ -7,10 +7,12 @@ and negative terms come from the degree and adjacency matrices, respectively, no
 the positive and negative parts of the *already subtracted* gradient.
 
 Assume the regularization weight, the observed data and all three factors are nonnegative.
-At an entry with positive denominator, the updated value is nonnegative and is fixed exactly
-when complementary slackness holds; this does not assert dual feasibility at a zero entry.
-If all denominators are positive, updating the block cannot increase the objective when the
-other two factors are held fixed. This declaration updates the first-mode factor `A`; the
+At an entry where the positive term is strictly positive, multiply the current entry by the
+negative term divided by the positive term. The result is nonnegative, and it equals the current
+entry exactly when that entry times the objective's derivative along it is zero; this does not
+assert dual feasibility at a zero entry. If the positive term is strictly positive at every
+entry, updating the whole first-mode factor this way, with the other two factors held fixed,
+cannot increase the objective. This declaration updates the first-mode factor `A`; the
 corresponding rules for the other two factors, obtained by permuting the data, mask, graphs and
 factors together, are not proved here. No ratio at zero denominator or convergence of the factors
 is specified.
