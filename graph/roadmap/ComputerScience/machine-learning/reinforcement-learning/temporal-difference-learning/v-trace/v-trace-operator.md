@@ -6,20 +6,11 @@ $$\mathcal{R}V(x) = V(x) + \mathbb{E}_\mu\Bigl[\sum_{t \ge 0} \gamma^t (c_0 \cdo
 
 where the expectation $\mathbb{E}_\mu$ is over the [trajectory](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md) $(x_t)_{t \ge 0}$ that $\mu$ generates, $x_0 = x$, $a_t \sim \mu(\cdot \mid x_t)$ and $x_{t+1} \sim p(\cdot \mid x_t, a_t)$, with $r_t = r(x_t, a_t)$, the truncated importance sampling weights $\rho_t = \min\bigl(\bar\rho, \pi(a_t \mid x_t)/\mu(a_t \mid x_t)\bigr)$ and $c_t = \min\bigl(\bar c, \pi(a_t \mid x_t)/\mu(a_t \mid x_t)\bigr)$, and $c_0 \cdots c_{t-1} = 1$ for $t = 0$.
 
+The ratios use the convention $z/0 = 0$, so an action that $\mu$ never takes contributes nothing. The states and actions carry their discrete $\sigma$-algebras, the sum over $t$ is the sum of a summable series and is taken to be $0$ otherwise, and the expectation is the Bochner integral, $0$ for a non-integrable integrand. The source requires $\bar\rho \ge \bar c$ and does not state $\bar c \ge 0$, which is assumed here.
+
 ## Remarks
 
-*The source.* Espeholt and coauthors write: "Define the V-trace operator $\mathcal{R}$: $\mathcal{R}V(x) \overset{\mathrm{def}}{=} V(x) + \mathbb{E}_\mu\bigl[\sum_{t \ge 0} \gamma^t (c_0 \ldots c_{t-1}) \rho_t \bigl(r_t + \gamma V(x_{t+1}) - V(x_t)\bigr) \big| x_0 = x, \mu\bigr]$, (1) where the expectation $\mathbb{E}_\mu$ is with respect to the policy $\mu$ which has generated the trajectory $(x_t)_{t \ge 0}$, i.e., $x_0 = x$, $x_{t+1} \sim p(\cdot|x_t, a_t)$, $a_t \sim \mu(\cdot|x_t)$. Here we consider the infinite-horizon operator but very similar results hold for the $n$-step truncated operator." (supplementary material, Appendix A.1). The weights are those of Theorem 1 there, "$\rho_t = \min\bigl(\bar\rho, \frac{\pi(a_t|x_t)}{\mu(a_t|x_t)}\bigr)$ and $c_t = \min\bigl(\bar c, \frac{\pi(a_t|x_t)}{\mu(a_t|x_t)}\bigr)$ be truncated importance sampling weights, with $\bar\rho \ge \bar c$", and the reward at time $t$ is written $r(x_t, a)$ in its proof. The empty product follows the notation of Section 4.1 (p. 1409). The statement takes nonnegative truncation levels.
-
-## Depends on
-
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
-- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
-- [Parameters of V-trace](parameters.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Espeholt and coauthors write, after defining the operator (Appendix A.1): "Here we consider the infinite-horizon operator but very similar results hold for the $n$-step truncated operator."
 
 ## Sources
 
