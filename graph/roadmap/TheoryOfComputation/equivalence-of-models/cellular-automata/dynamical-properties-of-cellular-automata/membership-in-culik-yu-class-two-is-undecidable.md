@@ -1,4 +1,4 @@
-# Membership in Culik–Yu Class Two is undecidable
+# Membership in Culik–Yu Class Two and Class One within Class Two are undecidable
 
 For one-dimensional cellular automata it is undecidable whether a given automaton is in Class Two, and undecidable whether a given automaton of Class Two is in Class One.
 
@@ -21,7 +21,7 @@ In the proof of Theorem 8 the source assigns to each Turing machine $M$ a cellul
 ## Proof depends on
 
 - [Halting of a Turing machine from every instantaneous description is undecidable](halting-from-every-instantaneous-description-is-undecidable.md)
-- [Whether all finite configurations evolve to the quiescent configuration is undecidable](finite-configurations-evolving-to-quiescence-is-undecidable.md)
+- [Quiescence of all finite configurations and Culik–Yu Class One membership are undecidable](finite-configurations-evolving-to-quiescence-is-undecidable.md)
 
 ## Sources
 

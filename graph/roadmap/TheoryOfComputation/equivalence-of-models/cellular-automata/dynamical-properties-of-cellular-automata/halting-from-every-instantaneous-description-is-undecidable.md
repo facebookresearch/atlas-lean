@@ -2,7 +2,7 @@
 
 It is undecidable in general whether a Turing machine halts when started from every one of its instantaneous descriptions.
 
-**Conventions.** The Turing machine has a single one-way infinite tape and a single read-write head, and is $M=(Q,\Gamma,\Sigma,\delta,q_0,q_f,B)$ with a blank symbol $B$ (the model of the proofs of Theorems 5 and 12 and of Appendix A of the source). An *instantaneous description* (ID) of $M$ is a string $uqv$ in which $u$ and $v$ are strings of tape symbols and $q$ is a state: $M$ is in state $q$, the nonempty portion of its tape is $uv$ and its reading head is over the first symbol of $v$ (the proof of Theorem 8).
+**Conventions.** The source states Corollary 2 for an arbitrary Turing machine; the corollary itself does not fix tape-sidedness. The proofs of Theorems 5 and 12 use a single one-way infinite tape and a single read-write head. Appendix A writes the machine as $M=(Q,\Gamma,\Sigma,\delta,q_0,q_f,B)$ with blank symbol $B$, but does not specify that it has a one-way tape. Here *halting* means that no next move is defined, as in the Appendix A construction, which can stop without entering $q_f$. An *instantaneous description* (ID) is a string $uqv$ in which $u$ and $v$ are strings of tape symbols and $q$ is a state: the machine is in state $q$, the nonempty portion of its tape is $uv$ and its head is over the first symbol of $v$ (the proof of Theorem 8). The proof of Theorem 12 refers to Hopcroft and Ullman [3, p. 148] for the definition of an ID.
 
 **Theorem (Culik and Yu, Corollary 2).** Let $M$ be an arbitrary Turing machine and $\Omega$ the set of all instantaneous descriptions of $M$. Then it is undecidable in general whether $M$ starting with $c\in\Omega$ halts for all $c\in\Omega$.
 
@@ -12,7 +12,7 @@ It is undecidable in general whether a Turing machine halts when started from ev
 
 ## Proof depends on
 
-- [Whether all finite configurations evolve to the quiescent configuration is undecidable](finite-configurations-evolving-to-quiescence-is-undecidable.md)
+- [Quiescence of all finite configurations and Culik–Yu Class One membership are undecidable](finite-configurations-evolving-to-quiescence-is-undecidable.md)
 
 ## Sources
 
