@@ -10,7 +10,11 @@ Construct a scheme in which encryptions of the secret key combined with the perm
 
 - [Indistinguishability and virtual black-box obfuscation](../../../program-obfuscation/indistinguishability-and-virtual-black-box.md)
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
-- [Circular security from fully composable homomorphic encryption](../../circular-security-from-composable-homomorphic-encryption.md)
+- [The Gentry–Sahai–Waters encryption scheme](../../homomorphic-encryption/gsw-encryption/gsw-scheme.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
