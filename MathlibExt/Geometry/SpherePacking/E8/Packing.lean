@@ -50,13 +50,14 @@ lemma E8_norm_lower_bound (v : Fin 8 → ℝ) (hv : v ∈ E8Submodule ℝ) :
   exact le_of_sq_le_sq
     (by simpa [hn', Real.sq_sqrt zero_le_two] using (show (2 : ℝ) ≤ n from mod_cast hn2)) (by simp)
 
-/-- **The `E₈` lattice in `ℝ⁸`.** The image of `E8Submodule ℝ` in `EuclideanSpace ℝ (Fin 8)` under
-`WithLp.toLp 2` (the linear equivalence `(WithLp.linearEquiv 2 ℤ (Fin 8 → ℝ)).symm`), as a
-`ℤ`-submodule. -/
+/-- **The $E_8$ lattice in $\mathbb{R}^8$.** The $E_8$ lattice `E8Submodule ℝ` of the vectors
+$v \in \mathbb{R}^8$ whose coordinates are all integers or all in $\mathbb{Z} + \tfrac12$ and whose
+coordinate sum is even, as a $\mathbb{Z}$-submodule of the Euclidean space $\mathbb{R}^8$
+(`EuclideanSpace ℝ (Fin 8)`). -/
 public noncomputable def E8Lattice : Submodule ℤ (EuclideanSpace ℝ (Fin 8)) :=
   (E8Submodule ℝ).map (WithLp.linearEquiv 2 ℤ (Fin 8 → ℝ)).symm.toLinearMap
 
-/-- The `E8` lattice is a discrete subgroup of `EuclideanSpace ℝ (Fin 8)`. -/
+/-- The $E_8$ lattice is discrete in the Euclidean space $\mathbb{R}^8$. -/
 public instance instDiscreteE8Lattice : DiscreteTopology E8Lattice := by
   rw [discreteTopology_iff_isOpen_singleton_zero, Metric.isOpen_singleton_iff]
   refine ⟨1, by norm_num, ?_⟩
@@ -67,7 +68,7 @@ public instance instDiscreteE8Lattice : DiscreteTopology E8Lattice := by
     simpa [Subtype.dist_eq] using hx'
   simpa [dist_zero_right] using hd
 
-/-- The `E8` lattice spans `EuclideanSpace ℝ (Fin 8)` over `ℝ`. -/
+/-- The $E_8$ lattice spans the Euclidean space $\mathbb{R}^8$ over $\mathbb{R}$. -/
 public instance instIsZLatticeE8Lattice : IsZLattice ℝ E8Lattice where
   span_top := by
     have hE8 : Submodule.span ℝ (E8Submodule ℝ : Set (Fin 8 → ℝ)) = ⊤ :=
@@ -99,22 +100,23 @@ noncomputable def E8_ℤBasis : Basis (Fin 8) ℤ E8Lattice := by
 
 open scoped Real
 
-/-- **Minimal norm of the `E₈` lattice.** Every nonzero vector of the `E₈` lattice in
-`EuclideanSpace ℝ (Fin 8)` has norm at least `√2`. -/
+/-- **Minimal norm of the $E_8$ lattice.** Every nonzero vector $v$ of the $E_8$ lattice in the
+Euclidean space $\mathbb{R}^8$ has $\lVert v \rVert \ge \sqrt 2$. -/
 public theorem sqrt_two_le_norm_of_mem_E8Lattice :
     ∀ v ∈ E8Lattice, v ≠ 0 → √2 ≤ ‖v‖ := by
   rintro _ ⟨a, ha, rfl⟩ hv
   simp only [LinearEquiv.coe_coe, WithLp.linearEquiv_symm_apply] at hv ⊢
   exact (E8_norm_lower_bound a ha).resolve_left fun h ↦ hv (by simp [h])
 
-/-- **The `E₈` lattice packing.** The periodic packing in `ℝ⁸` whose centers and lattice of
-periods are the `E₈` lattice, with separation `√2` (balls of radius `√2 / 2`). -/
+/-- **The $E_8$ lattice packing.** The periodic packing in $\mathbb{R}^8$ whose set of centers and
+lattice of periods are the $E_8$ lattice and whose separation is $\sqrt 2$, so that its balls have
+radius $\sqrt 2 / 2$. -/
 @[expose] public noncomputable def E8Packing : PeriodicPacking 8 :=
   latticePacking E8Lattice (r := √2) (by positivity) sqrt_two_le_norm_of_mem_E8Lattice
 
 open MeasureTheory ZSpan in
-/-- **Covolume of the `E₈` lattice.** The `E₈` lattice in `EuclideanSpace ℝ (Fin 8)` has
-covolume `1`. -/
+/-- **Covolume of the $E_8$ lattice.** The $E_8$ lattice in the Euclidean space $\mathbb{R}^8$ has
+covolume $1$ for Lebesgue measure. -/
 public theorem covolume_E8Lattice : ZLattice.covolume E8Lattice = 1 := by
   have hpreim : (WithLp.linearEquiv 2 ℝ (Fin 8 → ℝ)).symm ⁻¹' fundamentalDomain
       (E8_ℤBasis.ofZLatticeBasis ℝ E8Lattice) = fundamentalDomain (E8Basis ℝ) := by
@@ -149,8 +151,9 @@ private theorem upperDensity_E8Packing_aux :
   norm_num [Nat.factorial]
   ring
 
-/-- **Density of the `E₈` lattice packing.** The packing of balls of radius `√2 / 2` centered at
-the vectors of the `E₈` lattice has upper density `ENNReal.ofReal (π⁴ / 384)`. -/
+/-- **Density of the $E_8$ lattice packing.** The periodic packing of $\mathbb{R}^8$ by the open
+balls of radius $\sqrt 2 / 2$ centered at the vectors of the $E_8$ lattice (`E8Packing`) has upper
+density $\pi^4 / 384$. -/
 public theorem upperDensity_E8Packing :
     E8Packing.upperDensity = ENNReal.ofReal (π ^ 4 / 384) := by
   rw [upperDensity_E8Packing_aux, ENNReal.ofReal_div_of_pos (by norm_num),

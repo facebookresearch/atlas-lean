@@ -50,7 +50,9 @@ private abbrev intCastVec {ι : Type*} (R : Type*) [Ring R] : (ι → ℤ) →�
 @[simp] private lemma intCastVec_apply {ι : Type*} (R : Type*) [Ring R] (f : ι → ℤ) (i : ι) :
     intCastVec R f i = (f i : R) := rfl
 
-/-- The checkerboard lattice `Dₙ` in `Fin n → ℤ`: the integer vectors with even coordinate sum. -/
+/-- **The checkerboard lattice over $\mathbb{Z}$.** For $n \in \mathbb{N}$, the lattice
+$D_n = \{v \in \mathbb{Z}^n : \sum_i v_i \in 2\mathbb{Z}\}$ of integer vectors with even coordinate
+sum, as a $\mathbb{Z}$-submodule of $\mathbb{Z}^n$. -/
 public def checkerboardLatticeInt (n : ℕ) : Submodule ℤ (Fin n → ℤ) where
   carrier := {v | ∑ i, v i ≡ 0 [PMOD 2]}
   add_mem' {a b} ha hb := by
@@ -58,15 +60,17 @@ public def checkerboardLatticeInt (n : ℕ) : Submodule ℤ (Fin n → ℤ) wher
   zero_mem' := by simp
   smul_mem' c a ha := by simpa [Finset.mul_sum] using modEq_zsmul ha (n := c)
 
-/-- The checkerboard lattice `Dₙ` in `Fin n → R`: the image of `checkerboardLatticeInt n` under the
-coefficientwise cast `ℤ → R`. -/
+/-- **The checkerboard lattice in $R^n$.** For a ring $R$ and $n \in \mathbb{N}$, the
+$\mathbb{Z}$-submodule of $R^n$ that is the image of
+$D_n = \{v \in \mathbb{Z}^n : \sum_i v_i \in 2\mathbb{Z}\}$ (`checkerboardLatticeInt n`) under the
+coordinatewise map $\mathbb{Z} \to R$. -/
 public def checkerboardLattice (R : Type*) (n : ℕ) [Ring R] : Submodule ℤ (Fin n → R) :=
   (checkerboardLatticeInt n).map (intCastVec R)
 
-/-- **Coordinates of `checkerboardLattice`.** For a ring `R` of characteristic zero,
-`checkerboardLattice R n` is the set of vectors in `Fin n → R` whose coordinates are integers and
-whose coordinate sum is even.
--/
+/-- **Coordinates of the checkerboard lattice.** For a ring $R$ of characteristic zero and
+$n \in \mathbb{N}$, the checkerboard lattice $D_n \subseteq R^n$ (`checkerboardLattice R n`) is the
+set of vectors $v = (v_i)_{i < n} \in R^n$ such that every $v_i$ is (the image of) an integer and
+$\sum_i v_i = 2k$ for some integer $k$. -/
 public lemma coe_checkerboardLattice (R : Type*) (n : ℕ) [Ring R] [CharZero R] :
     (checkerboardLattice R n : Set (Fin n → R)) =
     {v | (∀ i, ∃ n : ℤ, (n : R) = v i) ∧ ∑ i, v i ≡ 0 [PMOD 2]} := by
@@ -81,16 +85,17 @@ public lemma coe_checkerboardLattice (R : Type*) (n : ℕ) [Ring R] [CharZero R]
   simpa [checkerboardLatticeInt] using (AddCommGroup.intCast_modEq_intCast' (G := R)
     (a := ∑ i, w i) (b := 0) (n := 2)).1 (by simpa [← hw, Int.cast_sum] using hv')
 
-/-- For a ring `R` of characteristic zero, a vector lies in `checkerboardLattice R n` exactly when
-its coordinates are integers with even sum. -/
+/-- For a ring $R$ of characteristic zero, $n \in \mathbb{N}$ and $v = (v_i)_{i < n} \in R^n$, $v$
+lies in the checkerboard lattice $D_n \subseteq R^n$ (`checkerboardLattice R n`) if and only if
+every $v_i$ is (the image of) an integer and $\sum_i v_i = 2k$ for some integer $k$. -/
 public lemma mem_checkerboardLattice {R : Type*} [Ring R] [CharZero R] (n : ℕ) {v : Fin n → R} :
     v ∈ checkerboardLattice R n ↔
       (∀ i, ∃ n : ℤ, (n : R) = v i) ∧ ∑ i, v i ≡ 0 [PMOD 2] := by
   simp [← SetLike.mem_coe, coe_checkerboardLattice]
 
-/-- **The `E₈` lattice.** For a field `R` in which `2 ≠ 0`, the `ℤ`-submodule of `Fin 8 → R` of
-the vectors `v` whose coordinates are either all integers or all in `ℤ + 1/2` (each `2 • v i` an
-odd integer), and whose coordinate sum is even (`∑ i, v i ≡ 0 [PMOD 2]`). -/
+/-- **The $E_8$ lattice.** For a field $R$ in which $2 \ne 0$, the $\mathbb{Z}$-submodule of $R^8$
+of the vectors $v = (v_0, \dots, v_7)$ such that either every $v_i$ is (the image of) an integer or
+every $2 v_i$ is (the image of) an odd integer, and $\sum_i v_i = 2k$ for some integer $k$. -/
 public noncomputable def E8Submodule (R : Type*) [Field R] [NeZero (2 : R)] :
     Submodule ℤ (Fin 8 → R) where
   carrier :=
@@ -168,15 +173,17 @@ theorem E8Submodule_eq_sup (R : Type*) [Field R] [CharZero R] :
     nsmul_eq_mul, Nat.cast_ofNat, show (8 : R) * 2⁻¹ = 2 • 2 by norm_num] at hx'
   exact ⟨by simp, by simpa using (AddCommGroup.add_nsmul_modEq _).symm.trans hx'⟩
 
-/-- The `8 × 8` matrix over `R` whose rows are `2 e₀`, `eᵢ - eᵢ₋₁` for `1 ≤ i ≤ 6` and
-`(1/2, …, 1/2)`; `span_E8Matrix` shows that its rows span the `E₈` lattice over `ℤ`. -/
+/-- **A generator matrix of $E_8$.** For a field $R$, the $8 \times 8$ matrix over $R$ whose rows,
+in order, are $2 e_0$, the six vectors $e_i - e_{i-1}$ for $1 \le i \le 6$, and
+$(2^{-1}, \dots, 2^{-1})$, where $e_0, \dots, e_7$ is the standard basis of $R^8$. -/
 @[expose] public def E8Matrix (R : Type*) [Field R] : Matrix (Fin 8) (Fin 8) R :=
   !![2, 0, 0, 0, 0, 0, 0, 0; -1, 1, 0, 0, 0, 0, 0, 0;
      0, -1, 1, 0, 0, 0, 0, 0; 0, 0, -1, 1, 0, 0, 0, 0;
      0, 0, 0, -1, 1, 0, 0, 0; 0, 0, 0, 0, -1, 1, 0, 0;
      0, 0, 0, 0, 0, -1, 1, 0; 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹]
 
-/-- In characteristic zero, every row of `E8Matrix` lies in the `E₈` lattice. -/
+/-- For a field $R$ of characteristic zero, every row of the matrix `E8Matrix R` lies in the $E_8$
+lattice in $R^8$ (`E8Submodule R`). -/
 public lemma E8Matrix_row_mem_E8 [Field R] [CharZero R] :
     ∀ i, (E8Matrix R).row i ∈ E8Submodule R := by
   rw [E8Submodule_eq_sup, Fin.forall_fin_succ']
@@ -191,7 +198,7 @@ lemma E8Matrix_eq_cast (R : Type*) [Field R] [CharZero R] :
     E8Matrix R = (E8Matrix ℚ).map (Rat.castHom R) := by
   rw [← Matrix.ext_iff]; norm_num [Fin.forall_fin_succ, E8Matrix]
 
-/-- Over a field in which `2 ≠ 0`, `E8Matrix` has determinant `1`. -/
+/-- For a field $R$ in which $2 \ne 0$, the matrix `E8Matrix R` has determinant $1$. -/
 public theorem det_E8Matrix (R : Type*) [Field R] [NeZero (2 : R)] :
     (E8Matrix R).det = 1 := by
   rw [Matrix.det_of_isLowerTriangular _ (by
@@ -207,31 +214,34 @@ private lemma E8Matrix_is_basis (R : Type*) [Field R] [NeZero (2 : R)] :
   rw [show (E8Matrix R).row = E8Matrix R from rfl, h]
   exact isUnit_one
 
-/-- Over a field in which `2 ≠ 0`, the rows of `E8Matrix` are linearly independent. -/
+/-- For a field $R$ in which $2 \ne 0$, the rows of the matrix `E8Matrix R` are linearly independent
+over $R$. -/
 public lemma linearIndependent_E8Matrix (R : Type*) [Field R] [NeZero (2 : R)] :
     LinearIndependent R (E8Matrix R).row := (E8Matrix_is_basis _).1
 
-/-- Over a field in which `2 ≠ 0`, the rows of `E8Matrix` span `Fin 8 → R` over `R`. -/
+/-- For a field $R$ in which $2 \ne 0$, the rows of the matrix `E8Matrix R` span $R^8$ over $R$. -/
 public lemma span_E8Matrix_eq_top (R : Type*) [Field R] [NeZero (2 : R)] :
     Submodule.span R (Set.range (E8Matrix R).row) = ⊤ := (E8Matrix_is_basis _).2
 
-/-- For a field `R` in which `2 ≠ 0`, the basis of `Fin 8 → R` over `R` given by the rows of
-`E8Matrix`. -/
+/-- For a field $R$ in which $2 \ne 0$, the basis of $R^8$ over $R$ formed by the rows of the matrix
+`E8Matrix R`. -/
 @[expose] public noncomputable def E8Basis (R : Type*) [Field R] [NeZero (2 : R)] :
     Basis (Fin 8) R (Fin 8 → R) :=
   Basis.mk (linearIndependent_E8Matrix R) (span_E8Matrix_eq_top R).ge
 
-/-- The `i`-th vector of `E8Basis R` is the `i`-th row of `E8Matrix R`. -/
+/-- For a field $R$ in which $2 \ne 0$ and $i \in \{0, \dots, 7\}$, the $i$-th vector of the basis
+`E8Basis R` is the $i$-th row of `E8Matrix R`. -/
 public lemma E8Basis_apply [Field R] [NeZero (2 : R)] (i : Fin 8) :
     E8Basis R i = (E8Matrix R).row i := by rw [E8Basis, Basis.coe_mk]
 
-/-- In characteristic zero, the matrix whose rows are the vectors of `E8Basis R` is
-`E8Matrix R`. -/
+/-- For a field $R$ of characteristic zero, the $8 \times 8$ matrix whose $i$-th row is the $i$-th
+vector of the basis `E8Basis R` is `E8Matrix R`. -/
 public lemma of_E8Basis_eq_E8Matrix [Field R] [CharZero R] :
     Matrix.of (E8Basis R) = E8Matrix R := by
   ext; simp [E8Basis_apply]
 
-/-- In characteristic zero, the set of rows of `E8Matrix` lies in the `E₈` lattice. -/
+/-- For a field $R$ of characteristic zero, the set of rows of the matrix `E8Matrix R` is contained
+in the $E_8$ lattice in $R^8$ (`E8Submodule R`). -/
 public theorem range_E8Matrix_row_subset (R : Type*) [Field R] [CharZero R] :
     Set.range (E8Matrix R).row ⊆ E8Submodule R :=
   Set.range_subset_iff.2 (E8Matrix_row_mem_E8 (R := R))
@@ -277,7 +287,8 @@ lemma exists_cast_eq_vecMul_E8Inverse {R : Type*} [Field R] [CharZero R]
   obtain ⟨c6, hc6⟩ := aux ![0, 0, 0, 0, 0, 0, 1, -1] rfl 6
   exact ⟨![c0, c1, c2, c3, c4, c5, c6, c7], by rw [funext_iff]; simp [Fin.forall_fin_succ, *]⟩
 
-/-- In characteristic zero, the `E₈` lattice is the `ℤ`-span of the rows of `E8Matrix`. -/
+/-- **A $\mathbb{Z}$-basis of $E_8$.** For a field $R$ of characteristic zero, the $E_8$ lattice in
+$R^8$ (`E8Submodule R`) is the $\mathbb{Z}$-span of the rows of the matrix `E8Matrix R`. -/
 public theorem span_E8Matrix (R : Type*) [Field R] [CharZero R] :
     Submodule.span ℤ (Set.range (E8Matrix R).row) = E8Submodule R := by
   refine Submodule.span_eq_of_le _ (range_E8Matrix_row_subset R) fun v hv ↦ ?_
@@ -306,8 +317,9 @@ lemma dotProduct_eq_inn {R : Type*} [Field R] [CharZero R] (i j : Fin 8) :
         show E8Matrix ℚ * (E8Matrix ℚ).transpose = E8Gram.map (↑) by decide +kernel,
         Matrix.map_map]; ext; simp)
 
-/-- **The `E₈` lattice is even.** In characteristic zero, the dot product `v ⬝ᵥ v` of every vector
-`v` of the `E₈` lattice with itself is an even integer. -/
+/-- **The $E_8$ lattice is even.** For a field $R$ of characteristic zero and every vector $v$ of
+the $E_8$ lattice in $R^8$ (`E8Submodule R`), the dot product $v \cdot v = \sum_i v_i^2$ is (the
+image of) an even integer. -/
 public theorem exists_even_eq_dotProduct_self_of_mem_E8Submodule {R : Type*} [Field R]
     [CharZero R] (v : Fin 8 → R) (hv : v ∈ E8Submodule R) : ∃ z : ℤ, Even z ∧ z = v ⬝ᵥ v := by
   rw [← span_E8Matrix, Submodule.mem_span_range_iff_exists_fun] at hv

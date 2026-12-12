@@ -56,51 +56,64 @@ open scoped BigOperators ENNReal Pointwise
 
 namespace MathlibExt.Geometry.SpherePacking
 
-/-- **Periodic sphere packing.** A Euclidean packing in `ℝ^d` together with a `ℤ`-submodule
-`lattice` of `ℝ^d` that is discrete and spans `ℝ^d` over `ℝ` (a full-rank lattice), such that
-translating a center by a lattice vector gives a center. -/
+/-- **Periodic sphere packing.** For $d \in \mathbb{N}$, a periodic packing in $\mathbb{R}^d$ is a
+Euclidean packing in $\mathbb{R}^d$, that is, a set of centers $C$ and a separation $s > 0$ with
+$\lVert x - y \rVert \ge s$ for all distinct $x, y \in C$, together with a $\mathbb{Z}$-submodule
+$\Lambda \subseteq \mathbb{R}^d$, its lattice of periods, that is discrete and spans $\mathbb{R}^d$
+over $\mathbb{R}$, such that $\lambda + x \in C$ for all $\lambda \in \Lambda$ and $x \in C$. -/
 public structure PeriodicPacking (d : ℕ) extends EuclideanPacking d where
-  /-- The lattice of periods. -/
+  /-- The lattice of periods $\Lambda$ of a periodic packing in $\mathbb{R}^d$, a
+  $\mathbb{Z}$-submodule of $\mathbb{R}^d$. -/
   lattice : Submodule ℤ (EuclideanSpace ℝ (Fin d))
-  /-- Translating a center by a lattice vector gives a center. -/
+  /-- The set of centers $C$ of a periodic packing is invariant under its lattice of periods
+  $\Lambda$: $\lambda + x \in C$ for all $\lambda \in \Lambda$ and $x \in C$. -/
   lattice_action : ∀ ⦃x y⦄, x ∈ lattice → y ∈ centers → x + y ∈ centers
-  /-- The lattice is discrete. -/
+  /-- The lattice of periods of a periodic packing in $\mathbb{R}^d$ is discrete in the subspace
+  topology. -/
   lattice_discrete : DiscreteTopology lattice := by infer_instance
-  /-- The lattice spans `ℝ^d` over `ℝ`. -/
+  /-- The lattice of periods of a periodic packing in $\mathbb{R}^d$ spans $\mathbb{R}^d$ over
+  $\mathbb{R}$. -/
   lattice_isZLattice : IsZLattice ℝ lattice := by infer_instance
 
 variable {d : ℕ}
 
 attribute [instance] PeriodicPacking.lattice_discrete PeriodicPacking.lattice_isZLattice
 
-/-- **Lattice action on the centers.** The lattice of a periodic packing acts on its centers by
-translation. -/
+/-- **Lattice action on the centers.** For a periodic packing with set of centers $C$ and lattice of
+periods $\Lambda$, the action of $\Lambda$ on $C$ by translation, $\lambda \cdot x = \lambda + x$.
+-/
 public instance PeriodicPacking.addAction (S : PeriodicPacking d) :
     AddAction S.lattice S.centers where
   vadd x y := ⟨↑x + ↑y, S.lattice_action x.prop y.prop⟩
   zero_vadd y := Subtype.ext (zero_add y.val)
   add_vadd _ _ _ := Subtype.ext (add_assoc ..)
 
-/-- **The lattice action is translation.** A lattice vector `x` sends a center `y` to `x + y`. -/
+/-- **The lattice action is translation.** For a periodic packing with set of centers $C$ and
+lattice of periods $\Lambda$, the action of $\lambda \in \Lambda$ sends $x \in C$ to $\lambda + x$.
+-/
 @[simp]
 public theorem PeriodicPacking.addAction_vadd (S : PeriodicPacking d) {x : S.lattice}
     {y : S.centers} : x +ᵥ y = ⟨x.val + y.val, S.lattice_action x.prop y.prop⟩ := rfl
 
-/-- **A lattice basis spans the lattice.** For a `ℤ`-basis `b` of the lattice of a periodic
-packing, the `ℤ`-span of the vectors of `b` in `ℝ^d` is the lattice. -/
+/-- **A lattice basis spans the lattice.** For a periodic packing in $\mathbb{R}^d$ with lattice of
+periods $\Lambda$ and a $\mathbb{Z}$-basis $(b_i)_{i \in \iota}$ of $\Lambda$, the $\mathbb{Z}$-span
+of the vectors $b_i \in \mathbb{R}^d$ is $\Lambda$. -/
 public theorem PeriodicPacking.span_ofZLatticeBasis_eq (S : PeriodicPacking d) {ι : Type*}
     (b : Basis ι ℤ S.lattice) : Submodule.span ℤ (Set.range (b.ofZLatticeBasis ℝ _)) = S.lattice :=
   Basis.ofZLatticeBasis_span ℝ S.lattice b
 
-/-- **Membership in the span of a lattice basis.** For a `ℤ`-basis `b` of the lattice of a periodic
-packing, a vector lies in the `ℤ`-span of `b` exactly when it lies in the lattice. -/
+/-- **Membership in the span of a lattice basis.** For a periodic packing in $\mathbb{R}^d$ with
+lattice of periods $\Lambda$, a $\mathbb{Z}$-basis $(b_i)_{i \in \iota}$ of $\Lambda$ and
+$v \in \mathbb{R}^d$, $v$ lies in the $\mathbb{Z}$-span of the vectors $b_i$ if and only if
+$v \in \Lambda$. -/
 public theorem PeriodicPacking.mem_span_ofZLatticeBasis_iff (S : PeriodicPacking d) {ι : Type*}
     (b : Basis ι ℤ S.lattice) (v) :
     v ∈ Submodule.span ℤ (Set.range (b.ofZLatticeBasis ℝ _)) ↔ v ∈ S.lattice :=
   SetLike.ext_iff.mp (S.span_ofZLatticeBasis_eq b) v
 
-/-- **Scaling a periodic packing.** For `c > 0`, the periodic packing whose centers, separation and
-lattice are `c` times those of `S`. -/
+/-- **Scaling a periodic packing.** For a periodic packing with set of centers $C$, separation $s$
+and lattice of periods $\Lambda$, and for $c > 0$, the periodic packing with set of centers
+$cC = \{c x : x \in C\}$, separation $c s$ and lattice of periods $c \Lambda$. -/
 @[expose] public def PeriodicPacking.scale (S : PeriodicPacking d) {c : ℝ} (hc : 0 < c) :
     PeriodicPacking d := {
   S.toEuclideanPacking.scale hc with
@@ -135,8 +148,8 @@ lattice are `c` times those of `S`. -/
           simpa [smul_smul, inv_mul_cancel₀ hc.ne'] using Set.smul_set_mono (a := c⁻¹) hp))
 }
 
-/-- **Periodic sphere-packing constant.** In dimension `d`, the supremum in `[0, ∞]` of the upper
-densities of all periodic packings. -/
+/-- **Periodic sphere-packing constant.** For $d \in \mathbb{N}$, the supremum in $[0, \infty]$ of
+the upper densities of all periodic packings in $\mathbb{R}^d$. -/
 @[expose] public def periodicPackingDensity (d : ℕ) : ℝ≥0∞ :=
   ⨆ S : PeriodicPacking d, S.upperDensity
 
@@ -218,8 +231,9 @@ private theorem finite_of_bounded_iUnion_of_volume_lower_bound
     As_disj (ne_top_of_le_ne_top measure_ball_lt_top.ne (volume.mono hL))).subset fun i hi ↦ by
     simpa [As, hi] using h_volume i hi
 
-/-- **Finitely many centers in a bounded set.** In positive dimension, a periodic packing has only
-finitely many centers in a bounded set `D`. -/
+/-- **Finitely many centers in a bounded set.** For $d > 0$, a periodic packing in $\mathbb{R}^d$
+with set of centers $C$ and a bounded set $D \subseteq \mathbb{R}^d$, the set $C \cap D$ is finite.
+-/
 public lemma finite_centers_inter_of_isBounded (hD_isBounded : IsBounded D) (hd : 0 < d) :
     Finite ↑(S.centers ∩ D) := by
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
@@ -245,8 +259,9 @@ open scoped Pointwise
 
 variable {d : ℕ}
 
-/-- If `D` meets each lattice orbit at exactly one point, distinct translates of `D` are
-disjoint. -/
+/-- Let $\Lambda$ be a $\mathbb{Z}$-submodule of $\mathbb{R}^d$ and $D \subseteq \mathbb{R}^d$ a set
+such that for every $x \in \mathbb{R}^d$ there is exactly one $g \in \Lambda$ with $g + x \in D$.
+Then for all distinct $g, h \in \Lambda$ the translates $g + D$ and $h + D$ are disjoint. -/
 public lemma disjoint_vadd_of_unique_covers {Λ : Submodule ℤ (EuclideanSpace ℝ (Fin d))}
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD_unique_covers : ∀ x, ∃! g : Λ, g +ᵥ x ∈ D)
     {g h : Λ} (hgh : g ≠ h) : Disjoint (g +ᵥ D) (h +ᵥ D) := by
@@ -336,8 +351,8 @@ noncomputable def PeriodicPacking.addActionOrbitRelEquiv''
             (floor_eq_zero_iff_mem ..).mp hu_fd]
           simp }
 
-/-- **Finitely many orbits.** The lattice of a periodic packing has finitely many orbits on its
-centers. -/
+/-- **Finitely many orbits.** For a periodic packing with set of centers $C$ and lattice of periods
+$\Lambda$, the translation action of $\Lambda$ on $C$ has finitely many orbits. -/
 public noncomputable instance PeriodicPacking.finiteOrbitRelQuotient :
     Finite (Quotient S.addAction.orbitRel) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
@@ -350,13 +365,15 @@ public noncomputable instance PeriodicPacking.finiteOrbitRelQuotient :
 open Finset Set
 variable (D : Set (EuclideanSpace ℝ (Fin d)))
 
-/-- **Number of orbit representatives.** The number of orbits of the lattice of a periodic packing
-on its centers, that is, the number of centers in a fundamental domain of the lattice. -/
+/-- **Number of orbit representatives.** For a periodic packing with set of centers $C$ and lattice
+of periods $\Lambda$, the number of orbits of the translation action of $\Lambda$ on $C$, a natural
+number since there are finitely many (`PeriodicPacking.finiteOrbitRelQuotient`). -/
 @[expose] public noncomputable def PeriodicPacking.numReps : ℕ :=
   Nat.card (Quotient S.addAction.orbitRel)
 
-/-- **Lattice packings have one orbit.** If the centers of a periodic packing are exactly the
-vectors of its lattice, then `numReps = 1`. -/
+/-- **Lattice packings have one orbit.** If the set of centers of a periodic packing equals its
+lattice of periods $\Lambda$, then the number `numReps` of orbits of $\Lambda$ on the centers is
+$1$. -/
 public theorem PeriodicPacking.numReps_eq_one (hS : S.centers = S.lattice) :
     S.numReps = 1 :=
   haveI : Subsingleton (Quotient S.addAction.orbitRel) :=
@@ -364,8 +381,11 @@ public theorem PeriodicPacking.numReps_eq_one (hS : S.centers = S.lattice) :
       ⟨⟨y - x, by rw [hS] at hx hy; exact sub_mem hy hx⟩, by simp [addAction_vadd]⟩⟩
   Nat.card_eq_one_iff_exists.2 ⟨⟦(⟨0, by simp [hS]⟩ : S.centers)⟧, (Subsingleton.elim · _)⟩
 
-/-- **Centers in a fundamental domain.** In positive dimension, if `D` is bounded and meets every
-lattice orbit of `ℝ^d` in exactly one point, then `D` contains exactly `numReps` centers. -/
+/-- **Centers in a fundamental domain.** Let $d > 0$, let $P$ be a periodic packing in
+$\mathbb{R}^d$ with set of centers $C$ and lattice of periods $\Lambda$, and let
+$D \subseteq \mathbb{R}^d$ be a bounded set such that for every $x \in \mathbb{R}^d$ there is
+exactly one $g \in \Lambda$ with $g + x \in D$. Then the finite set $C \cap D$ has `numReps`
+elements, the number of orbits of $\Lambda$ on $C$. -/
 public theorem PeriodicPacking.card_centers_inter_isFundamentalDomain
     (hD_isBounded : IsBounded D) (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D)
     (hd : 0 < d) :
@@ -375,9 +395,11 @@ public theorem PeriodicPacking.card_centers_inter_isFundamentalDomain
   rw [Set.toFinset_card, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr (S.addActionOrbitRelEquiv D hD_unique_covers).symm
 
-/-- **Centers in a fundamental domain, as a cardinal.** In positive dimension, if `D` is bounded and
-meets every lattice orbit of `ℝ^d` in exactly one point, then the set of centers in `D` has
-`encard` equal to `numReps`. -/
+/-- **Centers in a fundamental domain, as a cardinal.** Let $d > 0$, let $P$ be a periodic packing
+in $\mathbb{R}^d$ with set of centers $C$ and lattice of periods $\Lambda$, and let
+$D \subseteq \mathbb{R}^d$ be a bounded set such that for every $x \in \mathbb{R}^d$ there is
+exactly one $g \in \Lambda$ with $g + x \in D$. Then the cardinality of $C \cap D$ in
+$\mathbb{N} \cup \{\infty\}$ is `numReps`, the number of orbits of $\Lambda$ on $C$. -/
 public theorem PeriodicPacking.encard_centers_inter_isFundamentalDomain
     (hD_isBounded : IsBounded D) (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D)
     (hd : 0 < d) : (S.centers ∩ D).encard = S.numReps := by
@@ -399,24 +421,28 @@ theorem PeriodicPacking.encard_centers_inter_vadd_fundamentalDomain (hd : 0 < d)
     (S.centers ∩ (v +ᵥ fundamentalDomain (b.ofZLatticeBasis ℝ _))).encard = S.numReps := by
   rw [← S.card_centers_inter_vadd_fundamentalDomain hd b]; convert Set.encard_eq_coe_toFinset_card _
 
-/-- A periodic packing in positive dimension has finitely many centers in a bounded set `D`;
-this is the resulting `Fintype` structure on those centers. -/
+/-- For $d > 0$, a periodic packing in $\mathbb{R}^d$ with set of centers $C$ and a bounded set
+$D \subseteq \mathbb{R}^d$, the `Fintype` structure on $C \cap D$ given by its finiteness
+(`finite_centers_inter_of_isBounded`). -/
 public noncomputable abbrev PeriodicPacking.fintypeCentersInter
     (S : PeriodicPacking d) (hd : 0 < d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD_isBounded : IsBounded D) :
     Fintype ↑(S.centers ∩ D) := @Fintype.ofFinite _ <|
   finite_centers_inter_of_isBounded S D hD_isBounded hd
 
-/-- **Number of centers in a bounded set.** In positive dimension, the number of centers of a
-periodic packing in a bounded set `D`. -/
+/-- **Number of centers in a bounded set.** For $d > 0$, a periodic packing in $\mathbb{R}^d$ with
+set of centers $C$ and a bounded set $D \subseteq \mathbb{R}^d$, the number of elements of the
+finite set $C \cap D$. -/
 @[expose] public noncomputable def PeriodicPacking.numReps'
     (S : PeriodicPacking d) (hd : 0 < d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD_isBounded : IsBounded D) : ℕ :=
   haveI := S.fintypeCentersInter hd hD_isBounded; Fintype.card ↑(S.centers ∩ D)
 
-/-- **Counting orbits in a fundamental domain.** In positive dimension, if `D` is bounded and meets
-every lattice orbit of `ℝ^d` in exactly one point, then `numReps` is the number of centers in
-`D`. -/
+/-- **Counting orbits in a fundamental domain.** Let $d > 0$, let $P$ be a periodic packing in
+$\mathbb{R}^d$ with lattice of periods $\Lambda$, and let $D \subseteq \mathbb{R}^d$ be a bounded
+set such that for every $x \in \mathbb{R}^d$ there is exactly one $g \in \Lambda$ with
+$g + x \in D$. Then the number `numReps` of orbits of $\Lambda$ on the centers equals the number
+`numReps'` of centers in $D$. -/
 public theorem PeriodicPacking.numReps_eq_numReps' (S : PeriodicPacking d) (hd : 0 < d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD_isBounded : IsBounded D)
     (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D) :
@@ -518,7 +544,10 @@ theorem isAddFundamentalDomain_of_unique_covers
     (hD_measurable : MeasurableSet D) : IsAddFundamentalDomain S.lattice D :=
   .mk' (μ := volume) hD_measurable.nullMeasurableSet hD_unique_covers
 
-/-- An add-left-invariant measure is invariant under translations by a submodule. -/
+/-- Let $E$ be an additive commutative group with a $\mathbb{Z}$-module structure and a measurable
+structure in which addition is measurable, and let $\mu$ be a left-invariant measure on $E$. Then
+$\mu$ is invariant under translation by every $\mathbb{Z}$-submodule $s$ of $E$:
+$\mu(\{x : g + x \in A\}) = \mu(A)$ for every $g \in s$ and every measurable $A \subseteq E$. -/
 public instance instVAddInvariantMeasureSubmodule (E : Type*) [AddCommGroup E] [MeasurableSpace E]
     [MeasurableAdd E] [Module ℤ E] (μ : Measure E) [μ.IsAddLeftInvariant] (s : Submodule ℤ E) :
     VAddInvariantMeasure s E μ :=
@@ -677,7 +706,10 @@ section VolumeBallRatio
 
 open ENNReal
 
-/-- As `R → ∞`, `volume (ball 0 R) / volume (ball 0 (R + C))` → `1` for `C ≥ 0`. -/
+/-- For $d > 0$ and real $C \ge 0$,
+$\operatorname{vol}(B(0, R)) / \operatorname{vol}(B(0, R + C)) \to 1$ in $[0, \infty]$ as
+$R \to \infty$, where $B(0, r)$ is the open ball of radius $r$ about the origin of $\mathbb{R}^d$
+and $\operatorname{vol}$ is Lebesgue measure. -/
 public theorem volume_ball_ratio_tendsto_nhds_one {C : ℝ} (hd : 0 < d) (hC : 0 ≤ C) :
     Tendsto (fun R ↦ volume (ball (0 : EuclideanSpace ℝ (Fin d)) R)
       / volume (ball (0 : EuclideanSpace ℝ (Fin d)) (R + C))) atTop (𝓝 1) := by
@@ -714,7 +746,10 @@ public theorem volume_ball_ratio_tendsto_nhds_one {C : ℝ} (hd : 0 < d) (hC : 0
   convert hk₂ (n / C) ((le_div_iff₀ hC).mpr hn)
   rw [div_add_one, div_div_div_cancel_right₀, div_pow] <;> positivity
 
-/-- As `R → ∞`, `volume (ball 0 (R + C)) / volume (ball 0 (R + C'))` → `1` for `C, C' ≥ 0`. -/
+/-- For $d > 0$ and real $C, C' \ge 0$,
+$\operatorname{vol}(B(0, R + C)) / \operatorname{vol}(B(0, R + C')) \to 1$ in $[0, \infty]$ as
+$R \to \infty$, where $B(0, r)$ is the open ball of radius $r$ about the origin of $\mathbb{R}^d$
+and $\operatorname{vol}$ is Lebesgue measure. -/
 public theorem volume_ball_ratio_tendsto_nhds_one'
     {d : ℕ} {C C' : ℝ} (hd : 0 < d) (hC : 0 ≤ C) (hC' : 0 ≤ C') :
       Tendsto (fun R ↦ volume (ball (0 : EuclideanSpace ℝ (Fin d)) (R + C))
@@ -739,7 +774,10 @@ private theorem tendsto_atTop_iff_comp_add_const {β : Type*} {f : ℝ → β} (
   ⟨fun hf => tendsto_map'_iff.mp (by simpa [hmap]),
     fun hf => by simpa [hmap] using tendsto_map'_iff.mpr hf⟩
 
-/-- Same as `volume_ball_ratio_tendsto_nhds_one'`, without sign assumptions on `C, C'`. -/
+/-- For $d > 0$ and all real $C$ and $C'$,
+$\operatorname{vol}(B(0, R + C)) / \operatorname{vol}(B(0, R + C')) \to 1$ in $[0, \infty]$ as
+$R \to \infty$, where $B(0, r)$ is the open ball of radius $r$ about the origin of $\mathbb{R}^d$
+and $\operatorname{vol}$ is Lebesgue measure. -/
 public theorem volume_ball_ratio_tendsto_nhds_one'' {d : ℕ} {C C' : ℝ} (hd : 0 < d) :
     Tendsto (fun R ↦ volume (ball (0 : EuclideanSpace ℝ (Fin d)) (R + C))
       / volume (ball (0 : EuclideanSpace ℝ (Fin d)) (R + C'))) atTop (𝓝 1) := by
@@ -765,9 +803,18 @@ variable
   {S : PeriodicPacking d}
   {ι : Type*} [Finite ι] (b : Basis ι ℤ S.lattice) {L : ℝ} (R : ℝ)
 
-/-- **Density of a periodic packing.** In positive dimension, for a `ℤ`-basis `b` of the lattice of
-a periodic packing of separation `s` whose fundamental domain lies in the closed ball of radius
-`L`, the upper density is `numReps * vol(ball 0 (s / 2)) / vol(fundamental domain of b)`. -/
+/-- **Density of a periodic packing.** Let $d > 0$, let $P$ be a periodic packing in $\mathbb{R}^d$
+with separation $s$ and lattice of periods $\Lambda$, let $(b_i)_{i \in \iota}$ be a
+$\mathbb{Z}$-basis of $\Lambda$ indexed by a finite type, and let
+$F = \{\sum_i t_i b_i : t_i \in [0, 1)\}$ be its fundamental parallelepiped. If
+$\lVert x \rVert \le L$ for every $x \in F$, then the upper density of $P$ is, in $[0, \infty]$,
+
+$$
+\frac{n \cdot \operatorname{vol}(B(0, s/2))}{\operatorname{vol}(F)},
+$$
+
+where $n$ (`numReps`) is the number of orbits of $\Lambda$ on the centers, $B(0, r)$ is the open
+ball of radius $r$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 public theorem PeriodicPacking.upperDensity_eq
     (hL : ∀ x ∈ fundamentalDomain (b.ofZLatticeBasis ℝ _), ‖x‖ ≤ L) (hd : 0 < d) :
     S.upperDensity
@@ -788,9 +835,10 @@ public theorem PeriodicPacking.upperDensity_eq
 
 end DensityEqFdDensity
 
-/-- **The periodic sphere-packing constant over packings of separation one.** In every dimension
-`d`, `periodicPackingDensity d` is the supremum of the upper densities of the periodic packings of
-separation one. -/
+/-- **The periodic sphere-packing constant over packings of separation one.** For every
+$d \in \mathbb{N}$, the periodic sphere-packing constant `periodicPackingDensity d` equals the
+supremum in $[0, \infty]$ of the upper densities of the periodic packings in $\mathbb{R}^d$ of
+separation $1$. -/
 public theorem periodicPackingDensity_eq_iSup_separation_eq_one :
     periodicPackingDensity d = ⨆ (S : PeriodicPacking d) (_ : S.separation = 1),
     S.upperDensity := by
@@ -807,7 +855,10 @@ open Submodule
 
 variable (S : PeriodicPacking d) (b : Basis (Fin d) ℤ S.lattice)
 
-/-- Every point has a unique translate in the fundamental domain associated to a lattice basis. -/
+/-- For a periodic packing in $\mathbb{R}^d$ with lattice of periods $\Lambda$ and a
+$\mathbb{Z}$-basis $(b_i)_{i < d}$ of $\Lambda$, every $x \in \mathbb{R}^d$ has exactly one
+$g \in \Lambda$ with $g + x \in F$, where $F = \{\sum_i t_i b_i : t_i \in [0, 1)\}$ is the
+fundamental parallelepiped of the basis. -/
 public theorem PeriodicPacking.unique_covers_fundamentalDomain :
     ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ fundamentalDomain (b.ofZLatticeBasis ℝ _) := fun x =>
   have hspan : S.lattice = span ℤ (Set.range (b.ofZLatticeBasis ℝ _)) :=
@@ -824,9 +875,16 @@ noncomputable def PeriodicPacking.defaultBasis (S : PeriodicPacking d) :
   ((ZLattice.module_free ℝ S.lattice).chooseBasis).reindex
     (MathlibExt.EuclideanLattice.latticeBasisIndexEquiv S.lattice)
 
-/-- **Density of a periodic packing, via the covolume.** In positive dimension, a periodic packing
-of separation `s` with lattice `Λ` has upper density `numReps * vol(ball 0 (s / 2)) / covolume Λ`.
--/
+/-- **Density of a periodic packing, via the covolume.** For $d > 0$, a periodic packing in
+$\mathbb{R}^d$ with separation $s$ and lattice of periods $\Lambda$ has upper density
+
+$$
+\frac{n \cdot \operatorname{vol}(B(0, s/2))}{\operatorname{covol}(\Lambda)}
+$$
+
+in $[0, \infty]$, where $n$ (`numReps`) is the number of orbits of $\Lambda$ on the centers,
+$\operatorname{covol}(\Lambda)$ is the covolume of $\Lambda$, $B(0, r)$ is the open ball of radius
+$r$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 public theorem PeriodicPacking.upperDensity_eq'
     (S : PeriodicPacking d) (hd : 0 < d) : S.upperDensity =
     (ENat.toENNReal (S.numReps : ENat)) *
@@ -846,8 +904,8 @@ public theorem PeriodicPacking.upperDensity_eq'
   exact (ZLattice.covolume_eq_measure_fundamentalDomain S.lattice volume
     (ZLattice.isAddFundamentalDomain b volume)).symm
 
-/-- **Empty periodic packings have density zero.** In positive dimension, a periodic packing with no
-centers has upper density zero. -/
+/-- **Empty periodic packings have density zero.** For $d > 0$, a periodic packing in $\mathbb{R}^d$
+with no centers has upper density $0$. -/
 public theorem PeriodicPacking.upperDensity_of_centers_empty (S : PeriodicPacking d)
     (hd : 0 < d) [instEmpty : IsEmpty S.centers] : S.upperDensity = 0 := by
   let b := S.defaultBasis; let D := fundamentalDomain (Basis.ofZLatticeBasis ℝ S.lattice b)
@@ -861,9 +919,11 @@ end DensityFormula
 
 section LatticePacking
 
-/-- **Upper density of a packing whose centers form its lattice.** In positive dimension `d`, if
-the centers of a periodic packing of separation `s` are exactly the vectors of its lattice `Λ`,
-its upper density is `vol(ball 0 (s / 2)) / covolume Λ`. -/
+/-- **Upper density of a packing whose centers form its lattice.** For $d > 0$, a periodic packing
+in $\mathbb{R}^d$ with separation $s$ whose set of centers equals its lattice of periods $\Lambda$
+has upper density $\operatorname{vol}(B(0, s/2)) / \operatorname{covol}(\Lambda)$ in $[0, \infty]$,
+where $\operatorname{covol}(\Lambda)$ is the covolume of $\Lambda$, $B(0, r)$ is the open ball of
+radius $r$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 public theorem PeriodicPacking.upperDensity_eq_of_centers_eq_lattice (S : PeriodicPacking d)
     (hS : S.centers = S.lattice) (hd : 0 < d) :
     S.upperDensity = volume (ball (0 : EuclideanSpace ℝ (Fin d)) (S.separation / 2)) /
@@ -871,9 +931,10 @@ public theorem PeriodicPacking.upperDensity_eq_of_centers_eq_lattice (S : Period
   rw [S.upperDensity_eq' hd, S.numReps_eq_one hS]
   simp
 
-/-- **Lattice packing.** For a full-rank discrete `ℤ`-lattice `Λ ⊆ ℝ^d` whose nonzero vectors all
-have norm at least `r > 0`, the periodic packing with centers `Λ`, separation `r` and lattice of
-periods `Λ`. -/
+/-- **Lattice packing.** Let $\Lambda$ be a discrete $\mathbb{Z}$-submodule of $\mathbb{R}^d$ that
+spans $\mathbb{R}^d$ over $\mathbb{R}$, and let $r > 0$ be such that $\lVert v \rVert \ge r$ for
+every nonzero $v \in \Lambda$. The periodic packing with set of centers $\Lambda$, separation $r$
+and lattice of periods $\Lambda$. -/
 @[expose] public def latticePacking (Λ : Submodule ℤ (EuclideanSpace ℝ (Fin d)))
     [DiscreteTopology Λ] [IsZLattice ℝ Λ] {r : ℝ} (hr : 0 < r) (hΛ : ∀ v ∈ Λ, v ≠ 0 → r ≤ ‖v‖) :
     PeriodicPacking d where
@@ -886,9 +947,13 @@ periods `Λ`. -/
   lattice := Λ
   lattice_action := fun _ _ hx hy ↦ add_mem hx hy
 
-/-- **Density of a lattice packing.** In positive dimension `d`, let `Λ ⊆ ℝ^d` be a full-rank
-discrete `ℤ`-lattice whose nonzero vectors all have norm at least `r > 0`. The packing with
-centers `Λ` and separation `r` has upper density `vol(ball 0 (r / 2)) / covolume Λ`. -/
+/-- **Density of a lattice packing.** Let $d > 0$, let $\Lambda$ be a discrete
+$\mathbb{Z}$-submodule of $\mathbb{R}^d$ that spans $\mathbb{R}^d$ over $\mathbb{R}$, and let
+$r > 0$ be such that $\lVert v \rVert \ge r$ for every nonzero $v \in \Lambda$. Then the lattice
+packing with set of centers $\Lambda$ and separation $r$ has upper density
+$\operatorname{vol}(B(0, r/2)) / \operatorname{covol}(\Lambda)$ in $[0, \infty]$, where
+$\operatorname{covol}(\Lambda)$ is the covolume of $\Lambda$, $B(0, r/2)$ is the open ball of radius
+$r/2$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 public theorem upperDensity_latticePacking (Λ : Submodule ℤ (EuclideanSpace ℝ (Fin d)))
     [DiscreteTopology Λ] [IsZLattice ℝ Λ] {r : ℝ} (hr : 0 < r) (hΛ : ∀ v ∈ Λ, v ≠ 0 → r ≤ ‖v‖)
     (hd : 0 < d) :

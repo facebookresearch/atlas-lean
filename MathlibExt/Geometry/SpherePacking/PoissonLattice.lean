@@ -57,8 +57,17 @@ section FourierLinearEquiv
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 
-/-- Change-of-variables for the Fourier transform under an invertible linear map. For
-`A : V ≃ₗ[ℝ] V`, `𝓕 (f ∘ A) w = |det A|⁻¹ • 𝓕 f ((A.symm).adjoint w)`. -/
+/-- **Fourier transform under a linear change of variables.** Let $V$ be a finite-dimensional real
+inner product space with its Lebesgue measure, $A : V \to V$ an invertible linear map,
+$f : V \to \mathbb{C}$ and $w \in V$. Then
+
+$$
+\widehat{f \circ A}(w) = |\det A|^{-1}\, \hat f\big((A^{-1})^* w\big),
+$$
+
+where $(A^{-1})^*$ is the adjoint of $A^{-1}$ and
+$\hat g(w) = \int g(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$ is Mathlib's Fourier transform (which
+is $0$ when $g$ is not integrable). -/
 public theorem fourier_comp_linearEquiv (A : V ≃ₗ[ℝ] V) (f : V → ℂ) (w : V) :
     𝓕 (fun x ↦ f (A x)) w =
       (abs (LinearMap.det (A : V →ₗ[ℝ] V)))⁻¹ •
@@ -84,9 +93,10 @@ public theorem fourier_comp_linearEquiv (A : V ≃ₗ[ℝ] V) (f : V → ℂ) (w
 
 end FourierLinearEquiv
 
-/-- **Fourier transform of a rescaled Schwartz function.** For `c ≠ 0` and a Schwartz function
-`f : ℝⁿ → ℂ`, the Fourier transform of `x ↦ f (c • x)` (the composition of `f` with the scaling
-`LinearEquiv.smulOfNeZero c hc`) at `w` is `(|c| ^ n)⁻¹ • 𝓕 f (c⁻¹ • w)`. -/
+/-- **Fourier transform of a rescaled Schwartz function.** For $n \in \mathbb{N}$, real $c \ne 0$, a
+Schwartz function $f : \mathbb{R}^n \to \mathbb{C}$ and $w \in \mathbb{R}^n$, the Fourier transform
+of the Schwartz function $x \mapsto f(c x)$ takes at $w$ the value $|c|^{-n}\, \hat f(c^{-1} w)$,
+where $\hat g(w) = \int g(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$. -/
 public theorem fourier_comp_smulOfNeZero_apply {n : ℕ} {c : ℝ} (hc : c ≠ 0)
     (f : SchwartzMap (EuclideanSpace ℝ (Fin n)) ℂ) (w : EuclideanSpace ℝ (Fin n)) :
     𝓕 (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
@@ -120,12 +130,9 @@ variable {d : ℕ}
 
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/--
-Reindex the chosen `ℤ`-basis of a full-rank lattice in `ℝ^d` by `Fin d`.
-
-This is useful for building `Basis (Fin d) ℤ Λ` via `.reindex` without carrying around an
-abstract basis-index type.
--/
+/-- For a discrete $\mathbb{Z}$-submodule $\Lambda$ of $\mathbb{R}^d$ that spans $\mathbb{R}^d$ over
+$\mathbb{R}$, a bijection from the index type of the $\mathbb{Z}$-basis of $\Lambda$ chosen by
+`Module.Free.chooseBasis` to `Fin d`, the set $\{0, \dots, d - 1\}$. -/
 public noncomputable def latticeBasisIndexEquiv (Λ : Submodule ℤ E)
     [DiscreteTopology Λ] [IsZLattice ℝ Λ] :
     (Module.Free.ChooseBasisIndex ℤ Λ) ≃ (Fin d) := by
@@ -136,32 +143,36 @@ public noncomputable def latticeBasisIndexEquiv (Λ : Submodule ℤ E)
 
 section StandardLattice
 
-/-- The standard `ℤ`-lattice in `E = ℝ^d`, i.e. the span of the standard basis over `ℤ`. -/
+/-- **The standard lattice.** The lattice $\mathbb{Z}^d \subseteq \mathbb{R}^d$: the
+$\mathbb{Z}$-span of the standard basis vectors of $\mathbb{R}^d$. -/
 @[expose] public noncomputable def standardLattice (d : ℕ) :
     Submodule ℤ (EuclideanSpace ℝ (Fin d)) :=
   Submodule.span ℤ (Set.range ((EuclideanSpace.basisFun (Fin d) ℝ).toBasis))
 
 namespace standardLattice
 
-/-- The standard lattice is discrete. -/
+/-- The standard lattice $\mathbb{Z}^d$ is discrete in $\mathbb{R}^d$. -/
 public instance instDiscreteTopology : DiscreteTopology (standardLattice d) := by
   unfold standardLattice; infer_instance
 
-/-- The standard lattice spans `ℝ^d` over `ℝ`. -/
+/-- The standard lattice $\mathbb{Z}^d$ spans $\mathbb{R}^d$ over $\mathbb{R}$. -/
 public instance instIsZLattice : IsZLattice ℝ (standardLattice d) := by
   unfold standardLattice; infer_instance
 
 end standardLattice
 
-/-- Embed an integer vector `k : ℤ^d` into `E = ℝ^d`. -/
+/-- For an integer vector $k = (k_i)_{i < d}$, the vector of $\mathbb{R}^d$ whose $i$-th coordinate
+is $k_i$. -/
 @[expose] public noncomputable def intVec (k : Fin d → ℤ) : E :=
   WithLp.toLp (2 : ENNReal) (fun i : Fin d => (k i : ℝ))
 
-/-- The coordinates of `intVec k` are the integers `k i`. -/
+/-- For an integer vector $k = (k_i)_{i < d}$ and $i < d$, the $i$-th coordinate of `intVec k` is
+the real number $k_i$. -/
 @[simp] public lemma intVec_apply (k : Fin d → ℤ) (i : Fin d) :
     intVec (d := d) k i = (k i : ℝ) := by simp [intVec]
 
-/-- Every integer vector lies in the standard lattice. -/
+/-- For every integer vector $k = (k_i)_{i < d}$, the vector `intVec k` of $\mathbb{R}^d$ lies in
+the standard lattice $\mathbb{Z}^d$. -/
 public lemma intVec_mem_standardLattice (k : Fin d → ℤ) :
     intVec (d := d) k ∈ standardLattice d := by
   rw [show intVec (d := d) k =
@@ -170,7 +181,8 @@ public lemma intVec_mem_standardLattice (k : Fin d → ℤ) :
       Pi.single_apply]]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
-/-- Every element of the standard lattice comes from an integer vector via `intVec`. -/
+/-- Every element $x$ of the standard lattice $\mathbb{Z}^d \subseteq \mathbb{R}^d$ equals
+`intVec n` for some integer vector $n = (n_i)_{i < d}$. -/
 public lemma exists_intVec_eq_of_mem_standardLattice (x : E)
     (hx : x ∈ standardLattice d) : ∃ n : Fin d → ℤ, x = intVec (d := d) n := by
   choose n hn using (Module.Basis.mem_span_iff_repr_mem (R := ℤ)
@@ -178,7 +190,10 @@ public lemma exists_intVec_eq_of_mem_standardLattice (x : E)
     (by simpa [standardLattice] using hx)
   exact ⟨n, by ext i; simpa [intVec_apply] using (hn i).symm⟩
 
-/-- The dual of the standard lattice (for the Euclidean inner product) is the standard lattice. -/
+/-- **The standard lattice is self-dual.** The dual of the standard lattice for the Euclidean inner
+product,
+$\{x \in \mathbb{R}^d : \langle x, y \rangle \in \mathbb{Z} \text{ for all } y \in \mathbb{Z}^d\}$,
+is $\mathbb{Z}^d$. -/
 public lemma dualSubmodule_standardLattice_eq :
     LinearMap.BilinForm.dualSubmodule (B := (innerₗ E : LinearMap.BilinForm ℝ E))
         (standardLattice d) = standardLattice d := by
@@ -201,7 +216,8 @@ public lemma dualSubmodule_standardLattice_eq :
         (RCLike.inner_apply' (n i : ℝ) (m i : ℝ)).trans (by simp)]⟩
 
 
-/-- **The standard lattice is unimodular.** The standard lattice `ℤ^d ⊆ ℝ^d` has covolume `1`. -/
+/-- **The standard lattice is unimodular.** The standard lattice
+$\mathbb{Z}^d \subseteq \mathbb{R}^d$ has covolume $1$ for Lebesgue measure. -/
 public lemma covolume_standardLattice : ZLattice.covolume (standardLattice d) = 1 := by
   let b₀ : Basis (Fin d) ℝ E := (EuclideanSpace.basisFun (Fin d) ℝ).toBasis
   let b : Basis (Fin d) ℤ (standardLattice d) :=
@@ -215,8 +231,9 @@ public lemma covolume_standardLattice : ZLattice.covolume (standardLattice d) = 
   rw [ZLattice.covolume_eq_det_mul_measureReal (L := standardLattice d) (μ := volume) b b₀, hb,
     Basis.det_self, abs_one, one_mul, hvol]
 
-/-- **Integer vectors and the standard lattice.** The bijection `n ↦ intVec n` between integer
-vectors `Fin d → ℤ` and the standard lattice `ℤ^d ⊆ ℝ^d`. -/
+/-- **Integer vectors and the standard lattice.** The bijection $n \mapsto$ `intVec n` from the
+integer vectors $n = (n_i)_{i < d}$ to the standard lattice $\mathbb{Z}^d \subseteq \mathbb{R}^d$.
+-/
 @[expose] public noncomputable def equivIntVec : (Fin d → ℤ) ≃ standardLattice d :=
   Equiv.ofBijective
     (fun n : Fin d → ℤ => ⟨intVec (d := d) n, intVec_mem_standardLattice (d := d) n⟩)
@@ -226,14 +243,20 @@ vectors `Fin d → ℤ` and the standard lattice `ℤ^d ⊆ ℝ^d`. -/
       let ⟨n, hn⟩ := exists_intVec_eq_of_mem_standardLattice (d := d) (x := (ℓ : E)) ℓ.property
       ⟨n, Subtype.ext hn.symm⟩⟩
 
-/-- **The equivalence with integer vectors is `intVec`.** The standard-lattice vector attached to
-`n : ℤ^d` by `equivIntVec` is `intVec n`. -/
+/-- **The equivalence with integer vectors is `intVec`.** For an integer vector $n = (n_i)_{i < d}$,
+the vector of $\mathbb{R}^d$ underlying `equivIntVec n` is `intVec n`. -/
 @[simp] public lemma coe_equivIntVec (n : Fin d → ℤ) :
     ((equivIntVec (d := d) n : standardLattice d) : E) = intVec n := rfl
 
-/-- **Poisson summation over `ℤ^d`.** For a Schwartz function `f : ℝ^d → ℂ` and `v : ℝ^d`, the sum
-of `f (v + ℓ)` over the standard lattice `ℓ ∈ ℤ^d` equals the sum over `n ∈ ℤ^d` of
-`𝓕 f n · exp (2πi ⟪v, n⟫)`. -/
+/-- **Poisson summation over $\mathbb{Z}^d$.** For a Schwartz function
+$f : \mathbb{R}^d \to \mathbb{C}$ and $v \in \mathbb{R}^d$,
+
+$$
+\sum_{\ell \in \mathbb{Z}^d} f(v + \ell)
+= \sum_{n \in \mathbb{Z}^d} \hat f(n)\, e^{2\pi i \langle v, n \rangle},
+$$
+
+where $\hat f(w) = \int_{\mathbb{R}^d} f(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$. -/
 public theorem poissonSummation_standard (f : SchwartzMap E ℂ) (v : E) :
     (∑' ℓ : standardLattice d, f (v + (ℓ : E))) =
       ∑' n : Fin d → ℤ,
@@ -254,7 +277,10 @@ public theorem poissonSummation_standard (f : SchwartzMap E ℂ) (v : E) :
 
 end StandardLattice
 
-/-- The dual `ℤ`-lattice with respect to the Euclidean inner product. -/
+/-- **Dual lattice.** For a $\mathbb{Z}$-submodule $L$ of $\mathbb{R}^d$, its dual for the Euclidean
+inner product,
+$L^* = \{x \in \mathbb{R}^d : \langle x, \ell \rangle \in \mathbb{Z} \text{ for all } \ell \in L\}$.
+-/
 public noncomputable abbrev dualLattice (L : Submodule ℤ E) : Submodule ℤ E :=
   LinearMap.BilinForm.dualSubmodule (B := (innerₗ E : LinearMap.BilinForm ℝ E)) L
 
@@ -428,10 +454,19 @@ private lemma poissonSummation_lattice_rhs (f : SchwartzMap E ℂ) (v : E) :
   simp [F, cC, show ZLattice.covolume L = abs detA from by
     simpa [Aₗ, detA] using covolume_eq_abs_det_A (d := d) (L := L), one_div]
 
-/-- **Poisson summation over a full-rank lattice.** For a full-rank discrete `ℤ`-lattice
-`L ⊆ ℝ^d`, a Schwartz function `f : ℝ^d → ℂ` and `v : ℝ^d`,
-`∑_{ℓ ∈ L} f (v + ℓ) = (1 / covolume L) ∑_{m ∈ L*} 𝓕 f m · exp (2πi ⟪v, m⟫)`, where `L*` is the
-dual lattice for the Euclidean inner product. -/
+/-- **Poisson summation over a full-rank lattice.** Let $L$ be a discrete $\mathbb{Z}$-submodule of
+$\mathbb{R}^d$ that spans $\mathbb{R}^d$ over $\mathbb{R}$, let $f : \mathbb{R}^d \to \mathbb{C}$ be
+a Schwartz function and let $v \in \mathbb{R}^d$. Then
+
+$$
+\sum_{\ell \in L} f(v + \ell)
+= \frac{1}{\operatorname{covol}(L)} \sum_{m \in L^*} \hat f(m)\, e^{2\pi i \langle v, m \rangle},
+$$
+
+where
+$L^* = \{x \in \mathbb{R}^d : \langle x, \ell \rangle \in \mathbb{Z} \text{ for all } \ell \in L\}$
+is the dual lattice, $\operatorname{covol}(L)$ is the covolume of $L$ for Lebesgue measure and
+$\hat f(w) = \int_{\mathbb{R}^d} f(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$. -/
 public theorem poissonSummation_lattice (f : SchwartzMap E ℂ) (v : E) :
     (∑' ℓ : L, f (v + (ℓ : E))) =
       (1 / ZLattice.covolume L) *

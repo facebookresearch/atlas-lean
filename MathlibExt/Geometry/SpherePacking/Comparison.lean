@@ -45,26 +45,34 @@ open KeplerPackingComparison (Δ)
 
 variable {d : ℕ}
 
-/-- **A packing reaching an upper bound is optimal.** In dimension `d`, if the sphere-packing
-constant is at most `δ` and some packing has upper density at least `δ`, then the sphere-packing
-constant equals `δ`. -/
+/-- **A packing reaching an upper bound is optimal.** Let $d \in \mathbb{N}$, let
+$\delta \in [0, \infty]$ and let $P$ be a Euclidean packing in $\mathbb{R}^d$. If the sphere-packing
+constant $\rho_d \in [0, \infty]$ of $\mathbb{R}^d$ (`euclideanPackingDensity d`, the supremum of
+the upper densities of the Euclidean packings in $\mathbb{R}^d$) is at most $\delta$ and the upper
+density of $P$ is at least $\delta$, then $\rho_d = \delta$. -/
 theorem euclideanPackingDensity_eq_of_le_upperDensity (P : EuclideanPacking d) {δ : ℝ≥0∞}
     (hle : euclideanPackingDensity d ≤ δ) (hP : δ ≤ P.upperDensity) :
     euclideanPackingDensity d = δ :=
   le_antisymm hle (hP.trans P.upperDensity_le_euclideanPackingDensity)
 
-/-- **The optimal density from a packing reaching an upper bound.** In dimension `d`, if the
-sphere-packing constant is at most `δ ∈ [0, ∞]` and some packing has upper density at least `δ`,
-then the optimal density `Δ d` of packings of open unit balls is the real number `δ.toReal`. -/
+/-- **The optimal density from a packing reaching an upper bound.** Let $d \in \mathbb{N}$, let
+$\delta \in [0, \infty]$ and let $P$ be a Euclidean packing in $\mathbb{R}^d$. If the sphere-packing
+constant $\rho_d \in [0, \infty]$ of $\mathbb{R}^d$ (`euclideanPackingDensity d`, the supremum of
+the upper densities of the Euclidean packings in $\mathbb{R}^d$) is at most $\delta$ and the upper
+density of $P$ is at least $\delta$, then the optimal density $\Delta(d)$ of packings of open unit
+balls in $\mathbb{R}^d$ (`KeplerPackingComparison.Δ d`) is the real number $\delta$ when
+$\delta < \infty$, and $0$ when $\delta = \infty$. -/
 theorem optimalDensity_eq_toReal_of_le_upperDensity (P : EuclideanPacking d) {δ : ℝ≥0∞}
     (hle : euclideanPackingDensity d ≤ δ) (hP : δ ≤ P.upperDensity) : Δ d = δ.toReal := by
   rw [KeplerPackingComparison.optimalDensity_eq_toReal,
     euclideanPackingDensity_eq_of_le_upperDensity P hle hP]
 
-/-- **The optimal density from a packing of known real density.** In dimension `d`, if some
-packing has upper density `ENNReal.ofReal δ` for a real `δ ≥ 0`, and the sphere-packing constant
-is at most `ENNReal.ofReal δ`, then the optimal density `Δ d` of packings of open unit balls is
-`δ`. -/
+/-- **The optimal density from a packing of known real density.** Let $d \in \mathbb{N}$, let
+$\delta \ge 0$ be real and let $P$ be a Euclidean packing in $\mathbb{R}^d$ with upper density
+$\delta$. If the sphere-packing constant $\rho_d \in [0, \infty]$ of $\mathbb{R}^d$
+(`euclideanPackingDensity d`, the supremum of the upper densities of the Euclidean packings in
+$\mathbb{R}^d$) is at most $\delta$, then the optimal density $\Delta(d)$ of packings of open unit
+balls in $\mathbb{R}^d$ (`KeplerPackingComparison.Δ d`) equals $\delta$. -/
 theorem optimalDensity_eq_of_upperDensity_eq (P : EuclideanPacking d) {δ : ℝ} (hδ : 0 ≤ δ)
     (hP : P.upperDensity = ENNReal.ofReal δ)
     (hle : euclideanPackingDensity d ≤ ENNReal.ofReal δ) : Δ d = δ := by
@@ -81,11 +89,21 @@ private lemma fullQuotient_nonneg (g : FullAdmissible d) : 0 ≤ fullQuotient g 
   exact div_nonneg ((norm_nonneg _).trans (g.norm_function_le_re_function_zero 0))
     g.fourier_zero_pos.le
 
-/-- **The Cohn–Elkies bound with a real right-hand side.** For `d ≥ 1` and an admissible function
-`g` of the full Cohn–Elkies linear program (`PackingBounds.FullAdmissible d`: `g` and `𝓕 g` are
-real-valued, `g x ≤ 0` whenever `‖x‖ ≥ 1`, `𝓕 g ≥ 0`, and `𝓕 g 0 > 0`), the sphere-packing
-constant is at most `ENNReal.ofReal (fullQuotient g · vol(ball 0 (1 / 2)))`, where
-`fullQuotient g = g 0 / 𝓕 g 0`. -/
+/-- **The Cohn–Elkies bound with a real right-hand side.** Let $d \ge 1$ and let $g$ be an
+admissible function of the full Cohn–Elkies linear program (`PackingBounds.FullAdmissible d`: a
+Schwartz function $g : \mathbb{R}^d \to \mathbb{C}$ such that $g$ and its Fourier transform
+$\hat g(\xi) = \int_{\mathbb{R}^d} g(x)\, e^{-2\pi i \langle x, \xi \rangle}\,dx$ take only real
+values, $\hat g(\xi) \ge 0$ for every $\xi$, $\hat g(0) > 0$, and $g(x) \le 0$ whenever
+$\lVert x \rVert \ge 1$). Then the sphere-packing constant $\rho_d \in [0, \infty]$ of
+$\mathbb{R}^d$ (`euclideanPackingDensity d`, the supremum of the upper densities of the Euclidean
+packings in $\mathbb{R}^d$) satisfies
+
+$$
+\rho_d \le \frac{g(0)}{\hat g(0)} \operatorname{vol}\big(B(0, 1/2)\big),
+$$
+
+where $B(0, 1/2)$ is the open ball of radius $1/2$ about the origin and $\operatorname{vol}$ is
+Lebesgue measure. -/
 theorem euclideanPackingDensity_le_ofReal_of_linearProgramming (hd : 0 < d)
     (g : FullAdmissible d) :
     euclideanPackingDensity d ≤ ENNReal.ofReal (fullQuotient g *
@@ -104,11 +122,16 @@ theorem euclideanPackingDensity_le_ofReal_of_linearProgramming (hd : 0 < d)
     ENNReal.ofReal_div_of_pos g.fourier_zero_pos, measureReal_def,
     ENNReal.ofReal_toReal measure_ball_lt_top.ne]
 
-/-- **Optimality from the Cohn–Elkies bound.** For `d ≥ 1`, let `g` be an admissible function of
-the full Cohn–Elkies linear program (`PackingBounds.FullAdmissible d`). If some packing in `ℝ^d`
-has upper density `ENNReal.ofReal δ` with `δ = fullQuotient g · vol(ball 0 (1 / 2))`, where
-`fullQuotient g = g 0 / 𝓕 g 0`, then the optimal density `Δ d` of packings of open unit balls is
-`δ`. -/
+/-- **Optimality from the Cohn–Elkies bound.** Let $d \ge 1$, let $g$ be an admissible function of
+the full Cohn–Elkies linear program (`PackingBounds.FullAdmissible d`: a Schwartz function
+$g : \mathbb{R}^d \to \mathbb{C}$ such that $g$ and its Fourier transform
+$\hat g(\xi) = \int_{\mathbb{R}^d} g(x)\, e^{-2\pi i \langle x, \xi \rangle}\,dx$ take only real
+values, $\hat g(\xi) \ge 0$ for every $\xi$, $\hat g(0) > 0$, and $g(x) \le 0$ whenever
+$\lVert x \rVert \ge 1$), and let $P$ be a Euclidean packing in $\mathbb{R}^d$ whose upper density
+is the real number $\delta = \frac{g(0)}{\hat g(0)} \operatorname{vol}(B(0, 1/2))$, where
+$B(0, 1/2)$ is the open ball of radius $1/2$ about the origin and $\operatorname{vol}$ is Lebesgue
+measure. Then the optimal density $\Delta(d)$ of packings of open unit balls in $\mathbb{R}^d$
+(`KeplerPackingComparison.Δ d`) equals $\delta$. -/
 theorem optimalDensity_eq_of_linearProgrammingBound (hd : 0 < d) (g : FullAdmissible d)
     (P : EuclideanPacking d) {δ : ℝ}
     (hδ : fullQuotient g * volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2)) = δ)
@@ -123,10 +146,18 @@ end LinearProgramming
 section FullLinearProgram
 
 open MathlibExt.Geometry.PackingBounds MathlibExt.Geometry.CohnElkies in
-/-- **The optimal density is at most the full Cohn–Elkies linear program.** In every positive
-dimension `d`, the optimal density `Δ d` of packings of open unit balls is at most
-`fullLinearProgram d`, the infimum over admissible functions `f` of
-`V_d · 2^{-d} · f 0 / 𝓕 f 0`, where `V_d` is the volume of the unit ball. -/
+/-- **The optimal density is at most the full Cohn–Elkies linear program.** For every $d > 0$, the
+optimal density $\Delta(d)$ of packings of open unit balls in $\mathbb{R}^d$
+(`KeplerPackingComparison.Δ d`) satisfies $\Delta(d) \le F(d)$, where $F(d)$ (`fullLinearProgram d`)
+is
+
+$$
+F(d) = \frac{V_d}{2^d} \inf_g \frac{g(0)}{\hat g(0)},
+$$
+
+the infimum in $\mathbb{R}$ runs over the admissible functions $g$ of the full Cohn–Elkies linear
+program (`PackingBounds.FullAdmissible d`), $\hat g$ is the Fourier transform of $g$, and $V_d$ is
+the volume of the unit ball of $\mathbb{R}^d$. -/
 theorem optimalDensity_le_fullLinearProgram (hd : 0 < d) : Δ d ≤ fullLinearProgram d := by
   have : Nontrivial (EuclideanSpace ℝ (Fin d)) := by
     have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd

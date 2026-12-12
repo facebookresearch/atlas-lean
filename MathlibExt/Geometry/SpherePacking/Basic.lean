@@ -48,25 +48,30 @@ namespace MathlibExt.Geometry.EuclideanPacking
 
 variable {d : ℕ}
 
-/-- **Separation of distinct centers, on the subtype.** Two distinct centers of a Euclidean
-packing, viewed as elements of the subtype of centers, are at distance at least the separation. -/
+/-- **Separation of distinct centers, on the subtype.** For a Euclidean packing in $\mathbb{R}^d$
+with set of centers $C$ and separation $s$, any two distinct elements $x \ne y$ of $C$, taken in the
+subtype of centers, satisfy $\operatorname{dist}(x, y) \ge s$. -/
 theorem pairwise_separation_le_dist (P : EuclideanPacking d) :
     Pairwise (P.separation ≤ dist · · : P.centers → P.centers → Prop) :=
   fun x y hxy ↦ P.separated x.2 y.2 (Subtype.coe_ne_coe.mpr hxy)
 
-/-- **Centers form a discrete set.** The subtype of centers of a Euclidean packing is discrete. -/
+/-- **Centers form a discrete set.** The set of centers of a Euclidean packing in $\mathbb{R}^d$,
+with the subspace topology, is discrete. -/
 instance instDiscreteTopologyCenters (P : EuclideanPacking d) : DiscreteTopology P.centers :=
   .of_forall_le_dist P.separation_pos P.pairwise_separation_le_dist
 
-/-- **Occupied region as a union over the centers.** The occupied region of a Euclidean packing
-is the union, over its centers `x`, of the open balls of radius half the separation about `x`. -/
+/-- **Occupied region as a union over the centers.** For a Euclidean packing in $\mathbb{R}^d$ with
+set of centers $C$ and separation $s$, the occupied region is $\bigcup_{x \in C} B(x, s/2)$, where
+$B(x, r)$ is the open ball of radius $r$ about $x$. -/
 theorem occupiedRegion_eq_iUnion (P : EuclideanPacking d) :
     P.occupiedRegion = ⋃ x : P.centers, ball (x : EuclideanSpace ℝ (Fin d)) (P.separation / 2) := by
   rw [occupiedRegion, Metric.thickening_eq_biUnion_ball, Set.biUnion_eq_iUnion]
 
-/-- **Covered fraction as a quotient of volumes.** The covered fraction of a Euclidean packing at
-radius `R` is the volume of the occupied part of the open ball `ball 0 R` divided by the volume of
-that ball. -/
+/-- **Covered fraction as a quotient of volumes.** For a Euclidean packing in $\mathbb{R}^d$ with
+occupied region $O$ and for $R \in \mathbb{R}$, the covered fraction at radius $R$ is
+$\operatorname{vol}(O \cap B(0, R)) / \operatorname{vol}(B(0, R))$ in $[0, \infty]$, where $B(0, R)$
+is the open ball of radius $R$ about the origin and $\operatorname{vol}$ is Lebesgue measure (with
+$0/0 = 0$, so the value is $0$ for $R \le 0$). -/
 theorem densityAtRadius_eq (P : EuclideanPacking d) (R : ℝ) :
     P.densityAtRadius R =
       volume (P.occupiedRegion ∩ ball 0 R) / volume (ball (0 : EuclideanSpace ℝ (Fin d)) R) :=
@@ -74,8 +79,9 @@ theorem densityAtRadius_eq (P : EuclideanPacking d) (R : ℝ) :
 
 section Scaling
 
-/-- **Scaling a packing.** For `c > 0`, the packing whose centers are `c` times those of `P` and
-whose separation is `c` times that of `P`. -/
+/-- **Scaling a packing.** For a Euclidean packing $P$ in $\mathbb{R}^d$ with set of centers $C$ and
+separation $s$, and for $c > 0$, the Euclidean packing with set of centers $cC = \{c x : x \in C\}$
+and separation $c s$. -/
 def scale (P : EuclideanPacking d) {c : ℝ} (hc : 0 < c) : EuclideanPacking d where
   centers := c • P.centers
   separation := c * P.separation
@@ -85,17 +91,18 @@ def scale (P : EuclideanPacking d) {c : ℝ} (hc : 0 < c) : EuclideanPacking d w
     rw [dist_smul₀, Real.norm_of_nonneg hc.le]
     exact mul_le_mul_of_nonneg_left (P.separated hx hy fun h ↦ hxy (congrArg (c • ·) h)) hc.le
 
-/-- **Occupied region of a scaled packing.** Scaling a packing by `c > 0` scales its occupied
-region by `c`. -/
+/-- **Occupied region of a scaled packing.** For a Euclidean packing $P$ in $\mathbb{R}^d$ with
+occupied region $O$ and for $c > 0$, the occupied region of $P$ scaled by $c$ is
+$cO = \{c x : x \in O\}$. -/
 theorem occupiedRegion_scale (P : EuclideanPacking d) {c : ℝ} (hc : 0 < c) :
     (P.scale hc).occupiedRegion = c • P.occupiedRegion := by
   ext
   simp [occupiedRegion_eq_iUnion, scale, Set.smul_set_iUnion, Set.mem_smul_set,
     _root_.smul_ball hc.ne', Real.norm_eq_abs, abs_of_pos hc, mul_div_assoc]
 
-/-- **Covered fraction of a scaled packing.** For `c > 0`, the covered fraction of the packing
-scaled by `c` at radius `c * R` equals the covered fraction of the original packing at
-radius `R`. -/
+/-- **Covered fraction of a scaled packing.** For a Euclidean packing $P$ in $\mathbb{R}^d$, $c > 0$
+and $R \in \mathbb{R}$, the covered fraction of $P$ scaled by $c$ at radius $cR$ equals the covered
+fraction of $P$ at radius $R$. -/
 theorem densityAtRadius_scale (P : EuclideanPacking d) {c : ℝ} (hc : 0 < c) (R : ℝ) :
     (P.scale hc).densityAtRadius (c * R) = P.densityAtRadius R := by
   have hball : ball (0 : EuclideanSpace ℝ (Fin d)) (c * R) = c • ball 0 R := by
@@ -107,15 +114,15 @@ theorem densityAtRadius_scale (P : EuclideanPacking d) {c : ℝ} (hc : 0 < c) (R
       (by simp only [finrank_euclideanSpace, Fintype.card_fin, ne_eq, ENNReal.ofReal_eq_zero,
         not_le]; positivity) ENNReal.ofReal_ne_top, densityAtRadius_eq]
 
-/-- **Covered fraction of a scaled packing, at a fixed radius.** For `c > 0`, the covered fraction
-of the packing scaled by `c` at radius `R` equals that of the original packing at radius
-`R / c`. -/
+/-- **Covered fraction of a scaled packing, at a fixed radius.** For a Euclidean packing $P$ in
+$\mathbb{R}^d$, $c > 0$ and $R \in \mathbb{R}$, the covered fraction of $P$ scaled by $c$ at radius
+$R$ equals the covered fraction of $P$ at radius $R/c$. -/
 theorem densityAtRadius_scale' (P : EuclideanPacking d) {c : ℝ} (hc : 0 < c) (R : ℝ) :
     (P.scale hc).densityAtRadius R = P.densityAtRadius (R / c) := by
   simpa [mul_div_assoc', hc.ne'] using P.densityAtRadius_scale hc (R / c)
 
-/-- **Scaling preserves the upper density.** For `c > 0`, the packing scaled by `c` has the same
-upper density as the original packing. -/
+/-- **Scaling preserves the upper density.** For a Euclidean packing $P$ in $\mathbb{R}^d$ and
+$c > 0$, the packing $P$ scaled by $c$ has the same upper density as $P$. -/
 theorem upperDensity_scale (P : EuclideanPacking d) {c : ℝ} (hc : 0 < c) :
     (P.scale hc).upperDensity = P.upperDensity := by
   simpa [upperDensity, Function.comp_def, map_div_atTop_eq c hc] using
@@ -128,9 +135,17 @@ section Counting
 
 variable (P : EuclideanPacking d)
 
-/-- **Volume of disjoint balls about centers in a ball.** For `r' ≤ s / 2`, where `s` is the
-separation, the open balls of radius `r'` about the centers in `ball 0 R` are disjoint, so the
-volume of their union is the sum of their volumes. -/
+/-- **Volume of the balls about the centers in a ball.** Let $P$ be a Euclidean packing in
+$\mathbb{R}^d$ with set of centers $C$ and separation $s$, let $R \in \mathbb{R}$, and let
+$r' \le s/2$. Then
+
+$$
+\operatorname{vol}\Big(\bigcup_{x \in C \cap B(0, R)} B(x, r')\Big)
+= \sum_{x \in C \cap B(0, R)} \operatorname{vol}(B(x, r')),
+$$
+
+where $B(x, r)$ is the open ball of radius $r$ about $x$ and $\operatorname{vol}$ is Lebesgue
+measure. -/
 theorem volume_iUnion_balls_eq_tsum (R : ℝ) {r' : ℝ} (hr' : r' ≤ P.separation / 2) :
     volume (⋃ x : ↑(P.centers ∩ ball 0 R), ball (x : EuclideanSpace ℝ (Fin d)) r')
       = ∑' x : ↑(P.centers ∩ ball 0 R), volume (ball (x : EuclideanSpace ℝ (Fin d)) r') :=
@@ -139,9 +154,17 @@ theorem volume_iUnion_balls_eq_tsum (R : ℝ) {r' : ℝ} (hr' : r' ≤ P.separat
   measure_iUnion (fun ⟨x, hx⟩ ⟨y, hy⟩ h ↦ ball_disjoint_ball <| by
     linarith [P.separated hx.1 hy.1 (by simpa using h)]) fun _ ↦ measurableSet_ball
 
-/-- **Upper bound on the number of centers in a ball.** The number of centers in `ball 0 R` is at
-most the volume of the occupied part of `ball 0 (R + s / 2)` divided by the volume of a ball of
-radius `s / 2`, where `s` is the separation. -/
+/-- **Upper bound on the number of centers in a ball.** Let $P$ be a Euclidean packing in
+$\mathbb{R}^d$ with set of centers $C$, separation $s$ and occupied region $O$, and let
+$R \in \mathbb{R}$. Then, in $[0, \infty]$,
+
+$$
+\#\big(C \cap B(0, R)\big)
+\le \frac{\operatorname{vol}(O \cap B(0, R + s/2))}{\operatorname{vol}(B(0, s/2))},
+$$
+
+where $\#$ is the cardinality in $\mathbb{N} \cup \{\infty\}$, $B(0, r)$ is the open ball of radius
+$r$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 theorem encard_centers_inter_ball_le (R : ℝ) :
     (P.centers ∩ ball 0 R).encard ≤ volume (P.occupiedRegion ∩ ball 0 (R + P.separation / 2))
       / volume (ball (0 : EuclideanSpace ℝ (Fin d)) (P.separation / 2)) := by
@@ -160,9 +183,17 @@ theorem encard_centers_inter_ball_le (R : ℝ) :
     (.inl (Metric.measure_ball_pos volume _ (by linarith [P.separation_pos])).ne.symm)
     (.inl MeasureTheory.measure_ball_lt_top.ne)] at h
 
-/-- **Lower bound on the number of centers in a ball.** The number of centers in `ball 0 R` is at
-least the volume of the occupied part of `ball 0 (R - s / 2)` divided by the volume of a ball of
-radius `s / 2`, where `s` is the separation. -/
+/-- **Lower bound on the number of centers in a ball.** Let $P$ be a Euclidean packing in
+$\mathbb{R}^d$ with set of centers $C$, separation $s$ and occupied region $O$, and let
+$R \in \mathbb{R}$. Then, in $[0, \infty]$,
+
+$$
+\frac{\operatorname{vol}(O \cap B(0, R - s/2))}{\operatorname{vol}(B(0, s/2))}
+\le \#\big(C \cap B(0, R)\big),
+$$
+
+where $\#$ is the cardinality in $\mathbb{N} \cup \{\infty\}$, $B(0, r)$ is the open ball of radius
+$r$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 theorem le_encard_centers_inter_ball (R : ℝ) :
     volume (P.occupiedRegion ∩ ball 0 (R - P.separation / 2))
       / volume (ball (0 : EuclideanSpace ℝ (Fin d)) (P.separation / 2)) ≤
@@ -182,9 +213,17 @@ theorem le_encard_centers_inter_ball (R : ℝ) :
   rw [occupiedRegion_eq_iUnion]
   exact ENNReal.div_le_of_le_mul h
 
-/-- **Lower bound on the covered fraction by counting centers.** The covered fraction at radius
-`R` is at least the number of centers in `ball 0 (R - s / 2)` times the volume of a ball of
-radius `s / 2`, divided by the volume of `ball 0 R`, where `s` is the separation. -/
+/-- **Lower bound on the covered fraction by counting centers.** Let $P$ be a Euclidean packing in
+$\mathbb{R}^d$ with set of centers $C$ and separation $s$, and let $R \in \mathbb{R}$. Then the
+covered fraction $\delta_R(P)$ of $P$ at radius $R$ satisfies, in $[0, \infty]$,
+
+$$
+\frac{\#\big(C \cap B(0, R - s/2)\big) \cdot \operatorname{vol}(B(0, s/2))}
+{\operatorname{vol}(B(0, R))} \le \delta_R(P),
+$$
+
+where $\#$ is the cardinality in $\mathbb{N} \cup \{\infty\}$, $B(0, r)$ is the open ball of radius
+$r$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 theorem le_densityAtRadius (R : ℝ) :
     (P.centers ∩ ball 0 (R - P.separation / 2)).encard
       * volume (ball (0 : EuclideanSpace ℝ (Fin d)) (P.separation / 2))
@@ -195,9 +234,17 @@ theorem le_densityAtRadius (R : ℝ) :
     (.inl MeasureTheory.measure_ball_lt_top.ne)).1
     (by simpa [sub_add_cancel] using P.encard_centers_inter_ball_le (R - P.separation / 2))) _
 
-/-- **Upper bound on the covered fraction by counting centers.** The covered fraction at radius
-`R` is at most the number of centers in `ball 0 (R + s / 2)` times the volume of a ball of
-radius `s / 2`, divided by the volume of `ball 0 R`, where `s` is the separation. -/
+/-- **Upper bound on the covered fraction by counting centers.** Let $P$ be a Euclidean packing in
+$\mathbb{R}^d$ with set of centers $C$ and separation $s$, and let $R \in \mathbb{R}$. Then the
+covered fraction $\delta_R(P)$ of $P$ at radius $R$ satisfies, in $[0, \infty]$,
+
+$$
+\delta_R(P) \le \frac{\#\big(C \cap B(0, R + s/2)\big) \cdot \operatorname{vol}(B(0, s/2))}
+{\operatorname{vol}(B(0, R))},
+$$
+
+where $\#$ is the cardinality in $\mathbb{N} \cup \{\infty\}$, $B(0, r)$ is the open ball of radius
+$r$ about the origin and $\operatorname{vol}$ is Lebesgue measure. -/
 theorem densityAtRadius_le (R : ℝ) :
     P.densityAtRadius R ≤ (P.centers ∩ ball 0 (R + P.separation / 2)).encard
       * volume (ball (0 : EuclideanSpace ℝ (Fin d)) (P.separation / 2))
@@ -215,9 +262,10 @@ end MathlibExt.Geometry.EuclideanPacking
 
 namespace MathlibExt.Geometry.SpherePacking
 
-/-- **The sphere-packing constant over packings of separation one.** In every dimension `d`, the
-Euclidean sphere-packing constant `euclideanPackingDensity d` equals the supremum of the upper
-densities of the packings of separation one. -/
+/-- **The sphere-packing constant over packings of separation one.** For every $d \in \mathbb{N}$,
+the Euclidean sphere-packing constant of $\mathbb{R}^d$, `euclideanPackingDensity d`, equals the
+supremum in $[0, \infty]$ of the upper densities of the Euclidean packings in $\mathbb{R}^d$ of
+separation $1$. -/
 theorem euclideanPackingDensity_eq_iSup_separation_eq_one {d : ℕ} :
     euclideanPackingDensity d =
       ⨆ (P : EuclideanPacking d) (_ : P.separation = 1), P.upperDensity := by

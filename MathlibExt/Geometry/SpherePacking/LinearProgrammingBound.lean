@@ -707,9 +707,10 @@ theorem exists_periodicSpherePacking_sep_one_density_gt_of_lt_density (hd : 0 < 
       (by simpa [show R + 2⁻¹ + 2 * C = R + ((2⁻¹ : ℝ) + 2 * C) by ring] using hs_mul))
 
 
-/-- **Periodic packings are dense among packings.** In every positive dimension `d`, the supremum
-of the upper densities of periodic packings equals the sphere-packing constant
-`euclideanPackingDensity d`. -/
+/-- **Periodic packings are dense among packings.** For every $d > 0$, the periodic sphere-packing
+constant `periodicPackingDensity d`, the supremum of the upper densities of the periodic packings in
+$\mathbb{R}^d$, equals the sphere-packing constant `euclideanPackingDensity d`, the supremum of the
+upper densities of all Euclidean packings in $\mathbb{R}^d$. -/
 public theorem periodicPackingDensity_eq_euclideanPackingDensity (hd : 0 < d) :
     periodicPackingDensity d = euclideanPackingDensity d := by
   rw [periodicPackingDensity_eq_iSup_separation_eq_one,
@@ -1163,9 +1164,10 @@ theorem hIntegrable : MeasureTheory.Integrable (𝓕 ⇑f) :=
   (FourierTransform.fourierCLE ℂ (SchwartzMap (EuclideanSpace ℝ (Fin d)) ℂ) f).integrable
 
 include hReal hRealFourier hCohnElkies₂ hne_zero in
-/-- **A Cohn–Elkies function is positive at the origin.** If `f : ℝ^d → ℂ` is a nonzero Schwartz
-function such that `f` and `𝓕 f` are real-valued and `𝓕 f ≥ 0` (real part), then the real part of
-`f 0` is positive. -/
+/-- **A Cohn–Elkies function is positive at the origin.** Let $f : \mathbb{R}^d \to \mathbb{C}$ be a
+nonzero Schwartz function such that $f$ and its Fourier transform
+$\hat f(\xi) = \int_{\mathbb{R}^d} f(x)\, e^{-2\pi i \langle x, \xi \rangle}\,dx$ take only real
+values and $\hat f(\xi) \ge 0$ for every $\xi$. Then $f(0) > 0$. -/
 public theorem re_apply_zero_pos_of_cohnElkies : 0 < (f 0).re := by
   refine lt_of_le_of_ne (show 0 ≤ (f 0).re by
     rw [← fourierInv_fourier_coe f, fourierInv_eq]
@@ -1470,11 +1472,20 @@ end Fundamental_Domain_Dependent
 
 include d f hne_zero hReal hRealFourier hCohnElkies₁ hCohnElkies₂
 
-/-- **The Cohn–Elkies bound for one periodic packing.** For `d ≥ 1`, let `f : ℝ^d → ℂ` be a nonzero
-Schwartz function such that `f` and `𝓕 f` are real-valued, `f x ≤ 0` (real part) whenever
-`‖x‖ ≥ 1` and `𝓕 f ≥ 0` (real part). Then every periodic packing `P` of separation one has upper
-density at most `f 0 / 𝓕 f 0 · vol(ball 0 (1 / 2))`, with the real parts of `f 0` and `𝓕 f 0`
-truncated to `ℝ≥0`. -/
+/-- **The Cohn–Elkies bound for one periodic packing.** Let $d \ge 1$ and let
+$f : \mathbb{R}^d \to \mathbb{C}$ be a nonzero Schwartz function such that $f$ and its Fourier
+transform $\hat f(\xi) = \int_{\mathbb{R}^d} f(x)\, e^{-2\pi i \langle x, \xi \rangle}\,dx$ take
+only real values, $f(x) \le 0$ whenever $\lVert x \rVert \ge 1$, and $\hat f(\xi) \ge 0$ for every
+$\xi$. Then every periodic packing $P$ in $\mathbb{R}^d$ of separation $1$ has upper density
+
+$$
+\overline{\delta}(P) \le \frac{f(0)}{\hat f(0)} \operatorname{vol}\big(B(0, 1/2)\big),
+$$
+
+where $B(0, 1/2)$ is the open ball of radius $1/2$ about the origin, $\operatorname{vol}$ is
+Lebesgue measure, and the quotient of the nonnegative reals $f(0)$ and $\hat f(0)$ is taken in
+$[0, \infty]$, so it is $\infty$ when $\hat f(0) = 0$ (since $f(0) > 0$,
+`re_apply_zero_pos_of_cohnElkies`). -/
 public theorem upperDensity_le_cohnElkies {P : PeriodicPacking d} (hP : P.separation = 1)
     (hd : 0 < d) :
     P.upperDensity ≤ (f 0).re.toNNReal / (𝓕 f 0).re.toNNReal *
@@ -1487,12 +1498,24 @@ public theorem upperDensity_le_cohnElkies {P : PeriodicPacking d} (hP : P.separa
       (((ZLattice.module_free ℝ P.lattice).chooseBasis).reindex
         (MathlibExt.EuclideanLattice.latticeBasisIndexEquiv P.lattice))) hd
 
-/-- **The Cohn–Elkies linear programming bound.** For `d ≥ 1`, let `f : ℝ^d → ℂ` be a nonzero
-Schwartz function such that `f` and `𝓕 f` are real-valued, `f x ≤ 0` (real part) whenever
-`‖x‖ ≥ 1` and `𝓕 f ≥ 0` (real part). Then the sphere-packing constant
-`euclideanPackingDensity d` is at most `f 0 / 𝓕 f 0 · vol(ball 0 (1 / 2))`, with the real parts
-of `f 0` and `𝓕 f 0` truncated to `ℝ≥0` (so the bound is `∞` if `𝓕 f 0 = 0`). Source: H. Cohn and
-N. Elkies, *New upper bounds on sphere packings I*, Theorem 3.1. -/
+/-- **The Cohn–Elkies linear programming bound.** Let $d \ge 1$ and let
+$f : \mathbb{R}^d \to \mathbb{C}$ be a nonzero Schwartz function such that $f$ and its Fourier
+transform $\hat f(\xi) = \int_{\mathbb{R}^d} f(x)\, e^{-2\pi i \langle x, \xi \rangle}\,dx$ take
+only real values, $f(x) \le 0$ whenever $\lVert x \rVert \ge 1$, and $\hat f(\xi) \ge 0$ for every
+$\xi$. Then the sphere-packing constant $\rho_d$ of $\mathbb{R}^d$ (`euclideanPackingDensity d`)
+satisfies
+
+$$
+\rho_d \le \frac{f(0)}{\hat f(0)} \operatorname{vol}\big(B(0, 1/2)\big),
+$$
+
+where $B(0, 1/2)$ is the open ball of radius $1/2$ about the origin, $\operatorname{vol}$ is
+Lebesgue measure, and the quotient of the nonnegative reals $f(0)$ and $\hat f(0)$ is taken in
+$[0, \infty]$, so it is $\infty$ when $\hat f(0) = 0$ (since $f(0) > 0$,
+`re_apply_zero_pos_of_cohnElkies`).
+
+Source: H. Cohn and N. Elkies, *New upper bounds on sphere packings I*, Ann. of Math. (2) 157
+(2003), no. 2, 689–714, Theorem 3.1. -/
 public theorem euclideanPackingDensity_le_cohnElkies (hd : 0 < d) : euclideanPackingDensity d ≤
     (f 0).re.toNNReal / (𝓕 ⇑f 0).re.toNNReal *
       volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) (1 / 2)) := by
