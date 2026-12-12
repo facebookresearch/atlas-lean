@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Coins
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Round
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundLaw
 
 /-!
 # Sparsified pseudorandom matchings by a Rödl nibble
@@ -29,4 +30,6 @@ spans two rounds.
 * `PseudorandomMatching.Round`: the deterministic part of one round and its counting bounds.
 * `PseudorandomMatching.Coins`: probabilities of coin patterns, the union bound, and the
   equalising-coin probability.
+* `PseudorandomMatching.RoundLaw`: the law of the coins of a round, and the exact probabilities
+  that an edge survives the round or joins its matching.
 -/
