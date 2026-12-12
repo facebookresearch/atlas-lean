@@ -143,7 +143,8 @@ private theorem preserve_cons {X : Type*} [MeasurableSpace X] (ν : Measure X) [
 private theorem preserve_outputs (f : ℕ → E × U → V × E) (π : ℕ → Measure E)
     [∀ t, IsProbabilityMeasure (π t)] (ν : Measure U) [IsProbabilityMeasure ν]
     (ρ : Measure V) [IsProbabilityMeasure ρ]
-    (hf : ∀ t, MeasurePreserving (f t) ((π t).prod ν) (ρ.prod (π (t + 1)))) (k t : ℕ) :
+    {N : ℕ} (hf : ∀ t < N, MeasurePreserving (f t) ((π t).prod ν) (ρ.prod (π (t + 1))))
+    (k t : ℕ) (ht : t + k ≤ N) :
     MeasurePreserving (outputs f k t) ((π t).prod (Measure.pi fun _ => ν))
       (Measure.pi fun _ => ρ) := by
   induction k generalizing t with
@@ -155,9 +156,9 @@ private theorem preserve_outputs (f : ℕ → E × U → V × E) (π : ℕ → M
     let tail := Measure.pi fun _ : Fin k => ν
     have a := (MeasurePreserving.id (π t)).prod (preserve_uncons ν k)
     have b := (measurePreserving_prodAssoc (π t) ν tail).symm
-    have c := (hf t).prod (MeasurePreserving.id tail)
+    have c := (hf t (by omega)).prod (MeasurePreserving.id tail)
     have d := measurePreserving_prodAssoc ρ (π (t + 1)) tail
-    have e := (MeasurePreserving.id ρ).prod (ih (t + 1))
+    have e := (MeasurePreserving.id ρ).prod (ih (t + 1) (by omega))
     exact (preserve_cons ρ k).comp (e.comp (d.comp (c.comp (b.comp a))))
 
 omit [MeasurableSpace E] [MeasurableSpace U] [MeasurableSpace V] in
@@ -184,10 +185,10 @@ end Paths
 
 /-- **Product law of normalized Kalman innovations.** Start a constant-state filter with centered
 Gaussian error of covariance `P 0` independent of the complete finite sequence of independent
-centered Gaussian noises of covariance `R`. Given deterministic regressors, the Kalman error and
-covariance updates send these inputs to a sequence whose joint law is the product of standard
-Gaussian laws. The initial covariance may be singular; the observation covariance is positive
-definite. The input independence and Gaussian laws are expressed by their product law.
+centered Gaussian noises of covariance `R`. For deterministic regressors, suppose the Kalman error
+and covariance updates hold at each time `t < N`. The joint law of the `N` normalized innovations
+is the product of standard Gaussian laws. The initial covariance may be singular; the observation
+covariance is positive definite. The product input law expresses independence and Gaussianity.
 
 Sources: B. D. O. Anderson and J. B. Moore, *Optimal Filtering* (1979), §5.3, Theorem 3.1,
 and §5.4, equation (4.13). -/
@@ -200,26 +201,26 @@ theorem hasLaw_normalizedInnovationPath {Ω : Type*} [MeasurableSpace Ω] {μ : 
     let S := fun t => H t * P t * (H t)ᵀ + R
     let K := fun t => P t * (H t)ᵀ * (S t)⁻¹
     let e := fun t ω => toEuclideanLin (H t) (x t ω) + v t ω
-    (∀ t, P (t + 1) = (1 - K t * H t) * P t) →
+    (∀ t < N, P (t + 1) = (1 - K t * H t) * P t) →
     (∀ t < N, ∀ ω, x (t + 1) ω = x t ω - toEuclideanLin (K t) (e t ω)) →
     HasLaw (fun ω (i : Fin N) => toEuclideanLin (CFC.sqrt (S i))⁻¹ (e i ω))
       (Measure.pi fun _ => multivariateGaussian 0 (1 : Matrix p p ℝ)) μ := by
   intro S K e hcov hx
-  have hp (t) : (P t).PosSemidef := by
+  have hp (t) (ht : t ≤ N) : (P t).PosSemidef := by
     induction t with
     | zero => exact hP
     | succ t ih =>
-      rw [hcov]
-      exact update_valid (H t) (0 : Vec p) (b := ⟨0, P t⟩) ih hR
+      rw [hcov t (by omega)]
+      exact update_valid (H t) (0 : Vec p) (b := ⟨0, P t⟩) (ih (by omega)) hR
   let f := fun t => splitError (H t) R (P t)
-  have hf t : MeasurePreserving (f t) ((multivariateGaussian 0 (P t)).prod
+  have hf t (ht : t < N) : MeasurePreserving (f t) ((multivariateGaussian 0 (P t)).prod
       (multivariateGaussian 0 R)) ((multivariateGaussian 0 (1 : Matrix p p ℝ)).prod
         (multivariateGaussian 0 (P (t + 1)))) := by
-    rw [hcov]
-    exact preserve_splitError (hp t) hR (H t)
+    rw [hcov t ht]
+    exact preserve_splitError (hp t ht.le) hR (H t)
   have hout := (preserve_outputs f (fun t => multivariateGaussian 0 (P t))
-    (multivariateGaussian 0 R) (multivariateGaussian 0 (1 : Matrix p p ℝ)) hf N 0).fun_comp_hasLaw
-    hinput
+    (multivariateGaussian 0 R) (multivariateGaussian 0 (1 : Matrix p p ℝ)) hf N 0
+    (by omega)).fun_comp_hasLaw hinput
   apply hout.congr
   filter_upwards [] with ω
   symm

@@ -138,7 +138,7 @@ public theorem innovationWhiteness {Ω : Type*} [MeasurableSpace Ω]
     hindRestart.comp (measurable_const.sub measurable_id)
       (measurable_pi_iff.2 fun i : Fin N => measurable_pi_apply (i : ℕ))
   have hz := hasLaw_normalizedInnovationPath N A hR C hP₀ x w (hxi.hasLaw_prod h0 hw)
-    (fun _ => rfl) hx
+    (fun _ _ => rfl) hx
   have hε : HasLaw (fun ω i => ε i ω)
       (Measure.pi fun _ => multivariateGaussian 0 (1 : Matrix (Fin m) (Fin m) ℝ)) μ := by
     apply hz.congr
