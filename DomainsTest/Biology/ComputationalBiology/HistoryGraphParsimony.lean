@@ -39,12 +39,12 @@ example {C : ℝ} (h1 : (weighted 1 1 (by norm_num) (by norm_num)).cost 3 2 ≤ 
     C = (weighted 1 1 (by norm_num) (by norm_num)).cost 3 2 :=
   avg_cost_pinned _ rfl rfl h1 h2
 
--- Module re-pairing counts: ⌈v/2⌉ − 1 for v = 1,2,3,4,5 is 0,0,1,1,2.
+-- Module lower-bound contributions ⌈v/2⌉ − 1 for v = 1,2,3,4,5 are 0,0,1,1,2.
 example : (moduleRepair 1, moduleRepair 2, moduleRepair 3, moduleRepair 4, moduleRepair 5)
     = (0, 0, 1, 1, 2) := by decide
 
 -- Modules of sizes 3 and 5 give a lower bound of 1 + 2 = 3 rearrangements.
 example : moduleRepairCost {3, 5} = 3 := by decide
 
--- A module needs no rearrangement iff it has at most two sides.
+-- The contribution is zero at size two and positive at size three.
 example : moduleRepair 2 = 0 ∧ moduleRepair 3 ≠ 0 := by decide

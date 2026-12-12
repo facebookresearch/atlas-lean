@@ -56,8 +56,8 @@ rearrangement costs strictly more. This is the source's monotone cost function w
 substitution and rearrangement costs.
 
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, "A unifying model of genome evolution
-under parsimony", BMC Bioinformatics 15 (2014) 206, Background and Methods, the definition of a
-cost function monotone in the numbers of substitutions and rearrangements with each event type
+under parsimony", BMC Bioinformatics 15 (2014) 206, Results ("Simple histories"), the definition of
+a cost function monotone in the numbers of substitutions and rearrangements with each event type
 costing more than none. -/
 structure CostFunction where
   /-- The cost of a realisation with `s` substitutions and `r` rearrangements. -/
@@ -86,11 +86,14 @@ theorem mono_rearrangement (c : CostFunction) (s : ℕ) {r₁ r₂ : ℕ} (h : r
   | step _ ih => exact ih.trans (c.cost_lt_rearrangement _ _).le
 
 /-- **Monotonicity of a cost function.** If `s₁ ≤ s₂` and `r₁ ≤ r₂`, then
-`c.cost s₁ r₁ ≤ c.cost s₂ r₂`. This is the property the source invokes to turn its per-count bounds
-into a bound on the cost.
+`c.cost s₁ r₁ ≤ c.cost s₂ r₂`.
+
+Derived here from the one-step increases of a cost function (`cost_lt_substitution`,
+`cost_lt_rearrangement`). The source invokes this monotonicity when it turns the per-count bounds
+into a bound on the cost in the proof of Theorem 1 (Methods).
 
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, BMC Bioinformatics 15 (2014) 206,
-Methods ("Costing histories") and the proof of Theorem 1. -/
+Results ("Simple histories"), the cost-function definition. -/
 theorem mono (c : CostFunction) {s₁ s₂ r₁ r₂ : ℕ} (hs : s₁ ≤ s₂) (hr : r₁ ≤ r₂) :
     c.cost s₁ r₁ ≤ c.cost s₂ r₂ :=
   (c.mono_substitution r₁ hs).trans (c.mono_rearrangement s₂ hr)
@@ -130,9 +133,10 @@ reductions and matching simple-history costs (Methods, Lemma 23), not by a side-
 construction. (`⌈v/2⌉` is `(v + 1) / 2` in `ℕ`; for `v = 0` the `ℕ` subtraction truncates to `0` by
 convention, though an actual module component is nonempty.)
 
+Derived here: isolating a single summand of the printed sum, and the natural-number encoding.
+
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, BMC Bioinformatics 15 (2014) 206,
-Theorem 1 ("Bounds on cost") and Methods, Lemma 23 (the rearrangement lower bound `r_l`).
-Isolating a single summand of the printed sum and the natural-number encoding are derived here. -/
+Theorem 1 ("Bounds on cost") and Methods, Lemma 23 (the rearrangement lower bound `r_l`). -/
 def moduleRepair (v : ℕ) : ℕ := (v + 1) / 2 - 1
 
 /-- The rearrangement lower bound `r_l(G) = ∑_M (⌈|V_M|/2⌉ − 1)`, summed over the sizes of the
@@ -161,7 +165,7 @@ theorem moduleRepair_eq_zero_iff {v : ℕ} : moduleRepair v = 0 ↔ v ≤ 2 := b
 /-- The summand never exceeds `v − 1`; a derived numerical bound on the contribution, not a
 construction resolving one side at a time.
 
-Source: derived here from the formula of `moduleRepair`. -/
+Derived here from the formula of `moduleRepair`. -/
 theorem moduleRepair_le (v : ℕ) : moduleRepair v ≤ v - 1 := by
   unfold moduleRepair; omega
 
