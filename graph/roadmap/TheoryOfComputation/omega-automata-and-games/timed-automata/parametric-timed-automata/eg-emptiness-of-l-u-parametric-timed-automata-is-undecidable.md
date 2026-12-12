@@ -10,7 +10,12 @@ that some maximal run of $v(\mathcal{A})$ stays in $T$ is empty. Automata, maxim
 
 ## Remarks
 
-The source's claims beyond the statement above. EG-emptiness is also undecidable for open bounded L/U-PTAs with at least $4$ clocks and $4$ parameters (Theorem 5.11) and for PTAs with at least $4$ clocks and $2$ parameters (Corollary 5.15), whereas it is decidable for closed bounded L/U-PTAs (Theorem 5.10). The source notes that EF and AG are dual properties, and so are AF and EG, so that, for instance, EF-emptiness and AG-universality are dual, and so are AF-emptiness and EG-universality (Section 2).
+The source's claims beyond the statement above.
+
+- Theorem 5.11: “The EG-emptiness problem is undecidable for open bounded L/U-PTAs, with at least 4 clocks and 4 parameters.”
+- Corollary 5.15: “The EG-emptiness problem is undecidable for PTAs with at least 4 clocks and 2 parameters.”
+- Theorem 5.10: “The EG-emptiness problem is decidable for closed bounded L/U-PTAs.”
+- Section 2: “Note that EF and AG are dual properties, and so are AF and EG. In our parametric setting this implies that, for instance, EF-emptiness and AG-universality are dual, and so are AF-emptiness and EG-universality.”
 
 ## Depends on
 
