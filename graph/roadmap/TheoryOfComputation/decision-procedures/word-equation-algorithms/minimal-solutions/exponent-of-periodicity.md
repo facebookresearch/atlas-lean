@@ -18,17 +18,13 @@ $$
 
 a maximum over a finite nonempty set, and its $A$-exponent of periodicity is defined in the same way with $\mathrm{per}_A$. For an equation without nonerasing solutions, such as $X = \varepsilon$, neither quantity is defined.
 
-## Depends on
-
-- [Length-minimal solution of a word equation](length-minimal-solution.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The candidate set in the definition of $\mathrm{per}(w)$ is bounded by $|w|$, because $u^k$ with $u \neq \varepsilon$ is a factor of $w$ only for $k \le |w|$; including $0$ makes the maximum exist also for the empty word and for the empty alphabet. The maximum over length-minimal solutions exists because an equation with a nonerasing solution has finitely many, and at least one, length-minimal solutions.
+
+Statement prerequisites:
+
+- [Length-minimal solution of a word equation](length-minimal-solution.md)
 
 ## Sources
 
