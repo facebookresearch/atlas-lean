@@ -73,6 +73,12 @@ def IsQuasiIsometry (f : X → Y) (L C : ℝ) : Prop :=
 def QuasiIsometric (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] : Prop :=
   ∃ (f : X → Y) (L C : ℝ), IsQuasiIsometry f L C
 
+/-- For `0 < L`, the lower-bound condition `a / L - C ≤ d` of a quasi-isometric embedding is
+equivalent to `a ≤ L (d + C)`. -/
+private theorem div_sub_le_iff_le_mul_add {a d L C : ℝ} (hL : 0 < L) :
+    a / L - C ≤ d ↔ a ≤ L * (d + C) := by
+  rw [sub_le_iff_le_add, div_le_iff₀ hL, mul_comm]
+
 namespace IsQuasiIsometricEmbedding
 
 variable {f : X → Y} {g : Y → Z} {L C L' C' : ℝ}
@@ -86,11 +92,8 @@ theorem dist_le (hf : IsQuasiIsometricEmbedding f L C) (x y : X) :
 /-- **Lower bound of a quasi-isometric embedding.** An `(L, C)`-quasi-isometric embedding
 satisfies `d(x, y) ≤ L (d(f x, f y) + C)`. -/
 theorem dist_le_mul_add (hf : IsQuasiIsometricEmbedding f L C) (x y : X) :
-    dist x y ≤ L * (dist (f x) (f y) + C) := by
-  have hL : 0 < L := lt_of_lt_of_le one_pos hf.1
-  have h := (hf.2.2 x y).1
-  rw [div_sub' hL.ne', div_le_iff₀ hL] at h
-  nlinarith
+    dist x y ≤ L * (dist (f x) (f y) + C) :=
+  (div_sub_le_iff_le_mul_add (lt_of_lt_of_le one_pos hf.1)).1 (hf.2.2 x y).1
 
 /-- **Weakening the constants of a quasi-isometric embedding.** An `(L, C)`-quasi-isometric
 embedding is an `(L', C')`-quasi-isometric embedding whenever `L ≤ L'` and `C ≤ C'`. -/
@@ -117,23 +120,18 @@ theorem _root_.Isometry.isQuasiIsometricEmbedding (hf : Isometry f) :
 embedding. -/
 theorem comp (hg : IsQuasiIsometricEmbedding g L' C') (hf : IsQuasiIsometricEmbedding f L C) :
     IsQuasiIsometricEmbedding (g ∘ f) (L' * L) (L' * C + C') := by
-  obtain ⟨hL, hC, hf'⟩ := hf
-  obtain ⟨hL', hC', hg'⟩ := hg
+  have ⟨hL, hC, hf'⟩ := hf
+  have ⟨hL', hC', hg'⟩ := hg
   have hL0 : 0 < L := lt_of_lt_of_le one_pos hL
   have hL0' : 0 < L' := lt_of_lt_of_le one_pos hL'
   refine ⟨one_le_mul_of_one_le_of_one_le hL' hL, by positivity, fun x y => ⟨?_, ?_⟩⟩
-  · obtain ⟨h1, -⟩ := hf' x y
-    obtain ⟨h2, -⟩ := hg' (f x) (f y)
-    have h3 : (dist x y / L - C) / L' ≤ dist (f x) (f y) / L' :=
-      div_le_div_of_nonneg_right h1 hL0'.le
-    have h4 : (dist x y / L - C) / L' = dist x y / (L' * L) - C / L' := by
-      field_simp
-    have h5 : C / L' ≤ L' * C := by
-      rw [div_le_iff₀ hL0']
-      have h6 : C ≤ L' * C := by nlinarith
-      nlinarith
+  · rw [div_sub_le_iff_le_mul_add (mul_pos hL0' hL0)]
+    have h1 := hf.dist_le_mul_add x y
+    have h2 : L * dist (f x) (f y) ≤ L * (L' * (dist (g (f x)) (g (f y)) + C')) :=
+      mul_le_mul_of_nonneg_left (hg.dist_le_mul_add (f x) (f y)) hL0.le
+    have h3 : C ≤ L' * L' * C := le_mul_of_one_le_left hC (one_le_mul_of_one_le_of_one_le hL' hL')
     simp only [Function.comp]
-    linarith
+    nlinarith [mul_le_mul_of_nonneg_left h3 hL0.le]
   · obtain ⟨-, h1⟩ := hf' x y
     obtain ⟨-, h2⟩ := hg' (f x) (f y)
     have h3 : L' * dist (f x) (f y) ≤ L' * (L * dist x y + C) :=
@@ -205,14 +203,9 @@ theorem exists_quasiInverse (hf : IsQuasiIsometry f L C) :
   · -- lower bound
     have h1 := hemb.dist_le (g y) (g y')
     have h2 := (abs_le.mp (hfg y y')).1
-    have h3 : dist y y' / L - 3 * C / L ≤ dist (g y) (g y') := by
-      rw [div_sub_div_same, div_le_iff₀ hL0]
-      nlinarith
-    have h4 : 3 * C / L ≤ 3 * L * C := by
-      rw [div_le_iff₀ hL0]
-      have h5 : C ≤ L * C := by nlinarith
-      nlinarith
-    linarith
+    have h3 : C ≤ L * L * C := le_mul_of_one_le_left hC (one_le_mul_of_one_le_of_one_le hL hL)
+    rw [div_sub_le_iff_le_mul_add hL0]
+    nlinarith
   · -- upper bound
     have h1 := hemb.dist_le_mul_add (g y) (g y')
     have h2 := (abs_le.mp (hfg y y')).2

@@ -381,9 +381,8 @@ of `M` picks out one of them. -/
 theorem sum_dgHomEquiv_dgId_dgComp {M : DGAdditiveClosure C} {Z : C} {q : ℤ}
     (F : ∀ j, DGHom R q (M.X j) Z) (i : M.ι) :
     ∑ j, dgComp R (dgHomEquiv R M M 0 (dgId R M) i j) (F j) (zero_add q) = F i := by
-  classical
-  rw [Finset.sum_eq_single i (fun j _ hj ↦ by rw [dgHomEquiv_dgId_of_ne R M (Ne.symm hj),
-    zero_dgComp]) (by simp), dgHomEquiv_dgId_self, dgId_dgComp]
+  rw [(homComplexData R).dgId_toDGCategory M]
+  exact congrFun (congrFun (id_comp' R (N := ⟨PUnit, fun _ ↦ Z⟩) fun j _ ↦ F j) i) PUnit.unit
 
 /-- Multiplying a column of morphisms into the summands of `M` on the right by a column of the
 identity of `M` picks out one of them. -/
@@ -391,9 +390,8 @@ identity of `M` picks out one of them. -/
 theorem sum_dgComp_dgHomEquiv_dgId {M : DGAdditiveClosure C} {Z : C} {p : ℤ}
     (F : ∀ j, DGHom R p Z (M.X j)) (k : M.ι) :
     ∑ j, dgComp R (F j) (dgHomEquiv R M M 0 (dgId R M) j k) (add_zero p) = F k := by
-  classical
-  rw [Finset.sum_eq_single k (fun j _ hj ↦ by rw [dgHomEquiv_dgId_of_ne R M hj, dgComp_zero])
-    (by simp), dgHomEquiv_dgId_self, dgComp_dgId]
+  rw [(homComplexData R).dgId_toDGCategory M]
+  exact congrFun (congrFun (comp_id' R (M := ⟨PUnit, fun _ ↦ Z⟩) fun _ j ↦ F j) PUnit.unit) k
 
 /- The entries of `single` and `proj` are entries of the identity of `M`, whose types agree with
 the types of the entries of `single` and `proj` only after reducing the projections of the
