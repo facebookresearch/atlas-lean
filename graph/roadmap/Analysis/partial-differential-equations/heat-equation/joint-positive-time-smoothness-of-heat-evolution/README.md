@@ -4,3 +4,4 @@
 - [The heat solution is smooth at positive times](heat-solution-cont-diff-at.md)
 - [The time-scaled heat solution is smooth at positive times](heat-solution-cont-diff-on-scaled.md)
 - [The heat solution is smooth on positive-time rectangles](heat-solution-cont-diff-on-rectangle.md)
+- [Interior smoothness of a classical heat solution on a bounded cylinder](interior-smoothness-of-classical-heat-solutions-on-a-cylinder.md)
