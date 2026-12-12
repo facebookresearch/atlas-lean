@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.NestedModelAIC
 public import Mathlib.Data.Finset.Powerset
-public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Order.Bounds.Defs
 import Mathlib.Data.Finset.Union
 import Mathlib.Data.Fintype.Powerset
@@ -37,8 +37,6 @@ namespace CytokineNetwork
 
 open NestedModel
 
-variable {E : Type*}
-
 /-- Suppose `logL w η` is the finite log-likelihood for nonnegative weights on the screened,
 fixed-sign edges, with nuisance parameters `η` common to all configurations. If for each `S`,
 `D S` is the attained least value of `-2 * logL w η` with all weights outside `S` zero, then
@@ -46,7 +44,7 @@ fixed-sign edges, with nuisance parameters `η` common to all configurations. If
 exact support at an optimum.
 
 Sources: Jansen et al. (2022), Eqs. (1)–(4) and Remark 1, doi:10.1371/journal.pcbi.1010112. -/
-theorem antitone_of_fitted_logLikelihood {H : Type*} (logL : (E → ℝ≥0) → H → ℝ)
+theorem antitone_of_fitted_logLikelihood {E : Type*} {H : Type*} (logL : (E → ℝ≥0) → H → ℝ)
     (D : Finset E → ℝ) (hfit : ∀ S, IsLeast
       {r : ℝ | ∃ (w : E → ℝ≥0) (η : H), (∀ e ∉ S, w e = 0) ∧ -2 * logL w η = r} (D S)) :
     Antitone D := by
@@ -54,15 +52,15 @@ theorem antitone_of_fitted_logLikelihood {H : Type*} (logL : (E → ℝ≥0) →
   obtain ⟨w, η, hw, hr⟩ := (hfit S).1
   exact (hfit T).2 ⟨w, η, fun e he => hw e (fun h => he (hST h)), hr⟩
 
-variable [DecidableEq E]
-
-private noncomputable def exchangePool (D : Finset E → ℝ) (O I B : Finset E) : Finset (Finset E) :=
+private noncomputable def exchangePool {E : Type*} [DecidableEq E]
+    (D : Finset E → ℝ) (O I B : Finset E) : Finset (Finset E) :=
   by
     classical
     exact (I.powerset.filter (fun T => ¬ Essential D O I B T)).biUnion fun T =>
       ((O \ I).powersetCard T.card).image fun R => R ∪ (I \ T)
 
-private theorem mem_exchangePool_of_improves {D : Finset E → ℝ} (hD : Antitone D)
+private theorem mem_exchangePool_of_improves {E : Type*} [DecidableEq E]
+    {D : Finset E → ℝ} (hD : Antitone D)
     {O I B W : Finset E} (hW : W ⊆ O) (hc : W.card = I.card) (h : aic D W < aic D B) :
     W ∈ exchangePool D O I B := by
   classical
@@ -84,7 +82,7 @@ private theorem mem_exchangePool_of_improves {D : Finset E → ℝ} (hD : Antito
   exact Finset.mem_biUnion.mpr ⟨T, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hT, hn⟩,
     Finset.mem_image.mpr ⟨R, Finset.mem_powersetCard.mpr ⟨hR, hk⟩, hrepr⟩⟩
 
-private noncomputable def restart (D : Finset E → ℝ) (O : Finset E) :
+private noncomputable def restart {E : Type*} [DecidableEq E] (D : Finset E → ℝ) (O : Finset E) :
     ℕ → Finset (Finset E) → Finset E → Finset E → Finset E
   | 0, _, _, B => B
   | k + 1, todo, I, B => by
@@ -94,7 +92,8 @@ private noncomputable def restart (D : Finset E → ℝ) (O : Finset E) :
 
 -- Each accepted model is erased from the remaining set. Strict decrease makes revisiting it
 -- unnecessary. Thus one unit of fuel per initially available model suffices even with restarts.
-private theorem restart_spec {D : Finset E → ℝ} (hD : Antitone D) (O : Finset E) (k : ℕ)
+private theorem restart_spec {E : Type*} [DecidableEq E]
+    {D : Finset E → ℝ} (hD : Antitone D) (O : Finset E) (k : ℕ)
     (todo : Finset (Finset E)) (I B : Finset E) (hk : todo.card ≤ k)
     (ht : ∀ W ∈ todo, W ⊆ O ∧ W.card = I.card) :
     let Z := restart D O k todo I B
@@ -116,7 +115,7 @@ private theorem restart_spec {D : Finset E → ℝ} (hD : Antitone D) (O : Finse
         intro W hW
         obtain ⟨hsub, hc⟩ := ht W (Finset.mem_of_mem_erase hW)
         exact ⟨hsub, hc.trans (ht _ hw).2.symm⟩)
-      refine ⟨Or.inr (hz.elim (fun he => he ▸ hw) Finset.mem_of_mem_erase),
+      refine ⟨Or.inr (hz.elim (fun he => he.symm ▸ hw) Finset.mem_of_mem_erase),
         hle.trans himp.le, fun W hW => ?_⟩
       by_cases he : W = h.choose
       · simpa only [he] using hle
@@ -131,7 +130,8 @@ incumbent if none exists. The fuel is the number of subsets of `O` of that size;
 accepted configurations are removed. The choice between improvements is unspecified.
 
 Sources: Jansen et al. (2022), Procedure Ω, steps 1–13, doi:10.1371/journal.pcbi.1010112. -/
-noncomputable def omegaPass (D : Finset E → ℝ) (O I B : Finset E) : Finset E :=
+noncomputable def omegaPass {E : Type*} [DecidableEq E]
+    (D : Finset E → ℝ) (O I B : Finset E) : Finset E :=
   let todo := O.powersetCard I.card
   restart D O todo.card todo I B
 
@@ -140,13 +140,14 @@ incumbent `B`, the pass returns `B` or a size-`I.card` subset of `O`. Its AIC is
 that of `B` and of every size-`I.card` subset of `O`, including when strict updates retain a tie.
 
 Sources: Jansen et al. (2022), Lemmas 1–2 and Procedure Ω, doi:10.1371/journal.pcbi.1010112. -/
-theorem omegaPass_spec {D : Finset E → ℝ} (hD : Antitone D) (O I B : Finset E) :
+theorem omegaPass_spec {E : Type*} [DecidableEq E]
+    {D : Finset E → ℝ} (hD : Antitone D) (O I B : Finset E) :
     let Z := omegaPass D O I B
     (Z = B ∨ Z ∈ O.powersetCard I.card) ∧ aic D Z ≤ aic D B ∧
       ∀ W ∈ O.powersetCard I.card, aic D Z ≤ aic D W :=
   restart_spec hD O _ _ I B le_rfl fun _ h => Finset.mem_powersetCard.mp h
 
-private noncomputable def cheaper (D : Finset E → ℝ) (B W : Finset E) : Finset E :=
+private noncomputable def cheaper {E : Type*} (D : Finset E → ℝ) (B W : Finset E) : Finset E :=
   if aic D W < aic D B then W else B
 
 private theorem fold_bounds {α β : Type*} (score : β → ℝ) (valid : β → Prop)
@@ -165,7 +166,8 @@ private theorem fold_bounds {α β : Type*} (score : β → ℝ) (valid : β →
     · exact hle.trans (hw w hc)
     · exact hall y hy w hc
 
-private theorem pass_bounds {D : Finset E → ℝ} (hD : Antitone D) (O I B : Finset E)
+private theorem pass_bounds {E : Type*} [DecidableEq E]
+    {D : Finset E → ℝ} (hD : Antitone D) (O I B : Finset E)
     (hI : I.Nonempty ∧ I ⊆ O) (hB : B.Nonempty ∧ B ⊆ O) :
     let Z := omegaPass D O I B
     (Z.Nonempty ∧ Z ⊆ O) ∧ aic D Z ≤ aic D B ∧
@@ -183,7 +185,7 @@ Figure 4 uses one top-weight initial model per proper positive size in increasin
 definition allows arbitrary initial lists; `selectNonempty_spec` gives the coverage conditions.
 
 Sources: Jansen et al. (2022), Method, Fig. 4 and Procedure Ω, doi:10.1371/journal.pcbi.1010112. -/
-noncomputable def selectNonempty (D : Finset E → ℝ) (O : Finset E)
+noncomputable def selectNonempty {E : Type*} [DecidableEq E] (D : Finset E → ℝ) (O : Finset E)
     (initials : List (Finset E)) : Finset E :=
   let B := initials.foldl (cheaper D) O
   initials.foldl (fun z I => omegaPass D O I z) (omegaPass D O B B)
@@ -195,7 +197,8 @@ tie-breaking among top-weight edges affects this score guarantee.
 
 Sources: Jansen et al. (2022), Method, Fig. 4 and Procedure Ω, doi:10.1371/journal.pcbi.1010112;
 positive-size search domain made explicit here. -/
-theorem selectNonempty_spec {D : Finset E → ℝ} (hD : Antitone D) {O : Finset E}
+theorem selectNonempty_spec {E : Type*} [DecidableEq E]
+    {D : Finset E → ℝ} (hD : Antitone D) {O : Finset E}
     (hO : O.Nonempty) (initials : List (Finset E))
     (hi : ∀ I ∈ initials, I.Nonempty ∧ I ⊆ O)
     (hc : ∀ n, 0 < n → n < O.card → ∃ I ∈ initials, I.card = n) :
@@ -219,7 +222,7 @@ theorem selectNonempty_spec {D : Finset E → ℝ} (hD : Antitone D) {O : Finset
   refine ⟨hz, fun W hW hn => ?_⟩
   by_cases he : W.card = O.card
   · have heq := Finset.eq_of_subset_of_card_le hW he.ge
-    exact heq ▸ hzp.trans (hpb.trans hbO)
+    simpa only [heq] using hzp.trans (hpb.trans hbO)
   · obtain ⟨I, hI, hsize⟩ := hc W.card hn.card_pos (lt_of_le_of_ne (Finset.card_le_card hW) he)
     exact hall I hI W (Finset.mem_powersetCard.mpr ⟨hW, hsize.symm⟩)
 
@@ -228,7 +231,8 @@ empty model, replacing it only on strict improvement; for the empty universe ret
 
 Sources: Derived here from the positive-size search of Jansen et al. (2022), Fig. 4 and Eq. (4),
 doi:10.1371/journal.pcbi.1010112. The final zero-size comparison is an addition. -/
-noncomputable def selectAll (D : Finset E → ℝ) (O : Finset E) (initials : List (Finset E)) :
+noncomputable def selectAll {E : Type*} [DecidableEq E]
+    (D : Finset E → ℝ) (O : Finset E) (initials : List (Finset E)) :
     Finset E := if O = ∅ then ∅ else cheaper D (selectNonempty D O initials) ∅
 
 /-- Given antitone deviance, a finite edge universe `O` (possibly empty), nonempty initial
@@ -237,7 +241,8 @@ the repaired result is a subset of `O` of minimum AIC over **all** subsets, ties
 
 Sources: Derived here from Jansen et al. (2022), Eq. (4), Fig. 4 and Procedure Ω,
 doi:10.1371/journal.pcbi.1010112, by the additional comparison with the empty model. -/
-theorem selectAll_spec {D : Finset E → ℝ} (hD : Antitone D) (O : Finset E)
+theorem selectAll_spec {E : Type*} [DecidableEq E]
+    {D : Finset E → ℝ} (hD : Antitone D) (O : Finset E)
     (initials : List (Finset E)) (hi : ∀ I ∈ initials, I.Nonempty ∧ I ⊆ O)
     (hc : ∀ n, 0 < n → n < O.card → ∃ I ∈ initials, I.card = n) :
     selectAll D O initials ⊆ O ∧ ∀ W ⊆ O, aic D (selectAll D O initials) ≤ aic D W := by
@@ -273,7 +278,7 @@ of squared loss for each missing coordinate and zero for each included coordinat
 
 Sources: Example derived here for Jansen et al. (2022), Eq. (4) and Fig. 4,
 doi:10.1371/journal.pcbi.1010112. -/
-def twoFeatureDistance (S : Finset Bool) : ℝ :=
+noncomputable def twoFeatureDistance (S : Finset Bool) : ℝ :=
   (if false ∈ S then 0 else 1) + (if true ∈ S then 0 else 1)
 
 /-- For every subset of the two coordinate predictors, `twoFeatureDistance` is the attained
@@ -325,11 +330,14 @@ theorem twoFeature_empty_model_omission :
   have hO : aic D O = 4 := by norm_num [O, aic, D, twoFeatureDistance]
   have hOn : O.Nonempty := ⟨false, by simp [O]⟩
   have hi : ∀ I ∈ seeds, I.Nonempty ∧ I ⊆ O := by
-    simpa [seeds, O] using (show ({false} : Finset Bool).Nonempty ∧ {false} ⊆ O by decide)
+    intro I hI
+    have he : I = {false} := by simpa [seeds] using hI
+    subst I
+    decide
   have hc : ∀ n, 0 < n → n < O.card → ∃ I ∈ seeds, I.card = n := by
     intro n hp hn
     have h2 : O.card = 2 := by decide
-    exact ⟨{false}, by simp [seeds], by simp; omega⟩
+    exact ⟨{false}, by simp [seeds], by simpa using (show 1 = n by omega)⟩
   obtain ⟨hz, hbest⟩ := selectNonempty_spec twoFeatureDistance_antitone hOn seeds hi hc
   have hub := hbest {false} (by decide) (by decide)
   have hcases : ∀ W : Finset Bool, W = ∅ ∨ W = {false} ∨ W = {true} ∨ W = O := by decide
