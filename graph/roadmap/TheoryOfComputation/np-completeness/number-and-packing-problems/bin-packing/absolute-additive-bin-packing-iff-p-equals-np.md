@@ -10,7 +10,7 @@ There exists an absolute natural constant $c$ and a deterministic polynomial-tim
 
 ## Proof depends on
 
-- [NP-hardness of each fixed additive bin packing gap](fixed-additive-gap-np-hardness.md) and [conditional exact optimization](exact-bin-packing-from-p-equals-np.md).
+- [NP-hardness of each fixed additive bin packing gap](fixed-additive-gap-np-hardness.md) and [conditional exact optimization](exact-rational-bin-packing-under-p-equals-np.md).
 
 ## Expansion
 
