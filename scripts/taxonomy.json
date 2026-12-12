@@ -28831,6 +28831,7 @@
   "WantedExt/ComputerScience/TlbShootdownConsistencyWanted": {"to": "ComputerScience/computer-systems", "title": "Os resource management"},
   "WantedExt/ComputerScience/TorusLWESamplesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "WantedExt/ComputerScience/TotallyAsynchronousIterationModelWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Routing protocols"},
+  "WantedExt/ComputerScience/TradeoffFunctionsWanted": {"to": "ComputerScience/cryptography", "title": "Privacy Accounting, Lower Bounds and Private Learning", "folder": "privacy-accounting-lower-bounds-and-private-learning"},
   "WantedExt/ComputerScience/TrapezoidalMapInsertionWanted": {"to": "ComputerScience/computational-geometry", "title": "Point location"},
   "WantedExt/ComputerScience/TreapExpectedDepthWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
   "MathlibExt/GameTheory/TreeSwap": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Fast Swap Regret and Correlated Equilibria"},
