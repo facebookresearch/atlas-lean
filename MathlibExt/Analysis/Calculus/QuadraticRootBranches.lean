@@ -39,14 +39,14 @@ private lemma split (p : Plane) (hp : 0 < D p) (z : ℝ) :
 private lemma ordered (p : Plane) (hp : 0 < D p) : lo p < hi p := by
   unfold lo hi; linarith [Real.sqrt_pos.mpr hp]
 
-/-- **Smooth ordered root functions on the positive-discriminant region.**
+/-- **Real-analytic ordered root functions on the positive-discriminant region.**
 Write $D=x^2-4y$ for the discriminant of $z^2+xz+y$. On the open region $D>0$ both root
-functions $(-x-\sqrt D)/2$ and $(-x+\sqrt D)/2$ are infinitely differentiable in $(x,y)$.
+functions $(-x-\sqrt D)/2$ and $(-x+\sqrt D)/2$ are real-analytic in $(x,y)$.
 The first is strictly smaller, and their values exhaust the real roots at each point.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
 §8.5, Exercise 8.5.5, p. 58. The source asks for local $C^1$ branches near a simple real root; the
-global ordered formulas and infinite differentiability on $D>0$ are derived here. -/
+global ordered formulas and real analyticity on $D>0$ are derived here. -/
 theorem smooth_ordered_roots :
     let U : Set (ℝ × ℝ) := {p | 0 < p.1 ^ 2 - 4 * p.2}
     let L := fun p : ℝ × ℝ => (-p.1 - Real.sqrt (p.1 ^ 2 - 4 * p.2)) / 2
