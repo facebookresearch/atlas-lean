@@ -39,17 +39,30 @@ in the statements on quasi-stationary distributions, as in the model; `ρ₀ = -
 
 ## Corrections of the source
 
-The limit equation of Theorem 2.1 is printed with the particle parameters `s`, `σ`, `r` and no
-rates; the limit of the particle system under the stated scaling has `s̄ = ω_I σ`, `σ̄ = √(2 ω_I)`
-and `r̄ = w_G r`, to which the results of Section 2.1 and 2.2 then apply. The convergence rate of
-Proposition 2.2.2 is printed as `ρ_α - ρ` with `ρ = ρ₀ ∧ ρ₁`; the decay rate is `ρ - ρ_α`.
+The source does not prove the following corrected forms.
+
+* The limit equation of Theorem 2.1 is printed with the particle parameters `s`, `σ`, `r` and no
+  rates; the limit of the particle system under the stated scaling has `s̄ = ω_I σ`,
+  `σ̄ = √(2 ω_I)` and `r̄ = w_G r`, to which the results of Sections 2.1 and 2.2 then apply.
+* The group-level selection `r` of Theorem 2.1 is continuous on `[0, 1]` (the generator
+  convergence needs it).
+* The limit equation is solved in the integrated weak form (see `IsMeasureSolution`).
+* The convergence rate of Proposition 2.2.2 is printed as `ρ_α - ρ` with `ρ = ρ₀ ∧ ρ₁`; the decay
+  rate is `ρ - ρ_α`.
+* The sets `ℳ^{0,1}_{n,ξ}` of laws are used for `n ≥ 3` (empty or degenerate otherwise), and the
+  sets `ℳ^0_{n,ξ}` for `n ≥ 1`.
 
 ## References
 
 * A. Velleret, *Individual-based models under various time-scales*, ESAIM: Proceedings and Surveys
-  68 (2020), 123–152, <https://doi.org/10.1051/proc/202068007> (peer-reviewed: all the articles
-  of ESAIM: Proceedings and Surveys are peer-reviewed); preprint arXiv:1912.00921v2 (March 2020),
-  whose numbering is used: Section 2, Theorem 2.1, Propositions 2.1.1 and 2.2.1–2.2.7.
+  68 (2020), 123–152, <https://doi.org/10.1051/proc/202068007> (the journal states that all its
+  articles are peer-reviewed: <https://www.esaim-proc.org/submit-a-paper>, Section 5); preprint
+  arXiv:1912.00921v2 (March 2020), whose numbering is used: Section 2, Theorem 2.1, Propositions
+  2.1.1 and 2.2.1–2.2.7.
+* A. Velleret, *Two level natural selection with a quasi-stationarity approach*, Discrete Contin.
+  Dyn. Syst. Ser. B 29 (2024), 1019–1057, <https://doi.org/10.3934/dcdsb.2023122>; preprint
+  arXiv:1903.10161v3: the results on the quasi-stationary distributions and on the rates of
+  Propositions 2.2.1–2.2.6 of the survey (its Propositions 2.0.1, 2.1.1, 2.5.1 and 2.8.1–2.8.3).
 -/
 
 @[expose] public section
@@ -70,7 +83,8 @@ theorem_wanted exists_wfDiffusion (sbar σbar : ℝ) (μ₀ : Measure ℝ) (h₀
       (X : ℝ≥0 → Ω → ℝ), IsWFDiffusion sbar σbar μ₀ P X
 
 /-- **Existence and uniqueness for the limit equation.** For a bounded measurable `r̄` and an
-initial law `μ₀` on `[0, 1]`, the equation (5) has a unique solution.
+initial law `μ₀` on `[0, 1]`, the equation (5) has a unique solution in the integrated weak form
+with `C²_b` test functions (`IsMeasureSolution`).
 
 Source: Velleret (2020), Theorem 2.1. -/
 theorem_wanted exists_unique_measureSolution (sbar σbar : ℝ) (rbar : ℝ → ℝ)
@@ -79,7 +93,7 @@ theorem_wanted exists_unique_measureSolution (sbar σbar : ℝ) (rbar : ℝ → 
 
 /-- **The large-population limit.** Let `w_I / n → ω_I` and `n s → σ` as the numbers `m` of groups
 and `n` of individuals tend to infinity, with `w_G` and the group-level selection `r ≥ -1`
-bounded and measurable fixed, and let the groups of the particle system be initially independent
+continuous on `[0, 1]` fixed, and let the groups of the particle system be initially independent
 with the laws `ν₀` on `{0, …, n}` such that the laws of `i / n` converge weakly to a law `μ₀` on
 `[0, 1]`. Then for every continuous `f`, every `T` and every `ε > 0`, the probability that
 `sup_{t ≤ T} |⟨μ^{m;n}_t, f⟩ - ⟨μ_t, f⟩| > ε` tends to `0`, where `μ` is the solution of the limit
@@ -88,8 +102,8 @@ convergence of the empirical measure process in `D([0, T]; M₁([0, 1]))` to thi
 continuous limit.)
 
 Source: Velleret (2020), Theorem 2.1, with the scaling of the limit as in the corrections above. -/
-theorem_wanted largePopulationLimit (wG ωI σ : ℝ) (r : ℝ → ℝ) (hr : BoundedMeasurable r)
-    (hr1 : ∀ x, -1 ≤ r x) (μ₀ : Measure ℝ) (h₀ : IsLawOn01 μ₀) (μ : ℝ≥0 → Measure ℝ)
+theorem_wanted largePopulationLimit (wG ωI σ : ℝ) (r : ℝ → ℝ) (hr : ContinuousOn r (Icc 0 1))
+    (hr1 : ∀ x ∈ Icc (0 : ℝ) 1, -1 ≤ r x) (μ₀ : Measure ℝ) (h₀ : IsLawOn01 μ₀) (μ : ℝ≥0 → Measure ℝ)
     (hμ : IsMeasureSolution (ωI * σ) (Real.sqrt (2 * ωI)) (fun x => wG * r x) μ₀ μ)
     (m n : ℕ → ℕ) (hm : Tendsto m atTop atTop) (hn : Tendsto n atTop atTop) (wI s : ℕ → ℝ)
     (hwI : Tendsto (fun k => wI k / n k) atTop (𝓝 ωI))
@@ -140,11 +154,12 @@ theorem_wanted qsd_exponentialConvergence (sbar σbar : ℝ) (hσ : 0 < σbar) (
 /-- **Polymorphic groups maintain themselves** if `ρ_α < ρ₀ ∧ ρ₁`, with `ρ₀ = -r̄(0)` and
 `ρ₁ = -r̄(1)`. Then there is a quasi-stationary distribution `α_{0,1} = y₀ δ₀ + y₁ δ₁ + y_α α`
 (with `y_α > 0` and the weights summing to `1`) of the diffusion penalised but not killed at
-fixation, with the extinction rate `ρ_α`, and for every `n` and `ξ > 0` there is `C` such that, from
-every initial law with mass at least `ξ` on `[1 / n, 1 - 1 / n]`, the conditioned laws are within
-`C e^{-(ρ₀ ∧ ρ₁ - ρ_α) t}` of `α_{0,1}` in total variation.
+fixation, with the extinction rate `ρ_α`, and for every `n ≥ 3` and `ξ > 0` there is `C` such
+that, from every initial law with mass at least `ξ` on `[1 / n, 1 - 1 / n]`, the conditioned laws
+are within `C e^{-(ρ₀ ∧ ρ₁ - ρ_α) t}` of `α_{0,1}` in total variation.
 
-Source: Velleret (2020), Proposition 2.2.2 (with the decay rate `ρ - ρ_α`, `ρ = ρ₀ ∧ ρ₁`). -/
+Source: Velleret (2020), Proposition 2.2.2 (with the decay rate `ρ - ρ_α`, `ρ = ρ₀ ∧ ρ₁`); the
+rate is Proposition 2.5.1 of Velleret, DCDS-B 29 (2024). -/
 theorem_wanted polymorphic_qsd (sbar σbar : ℝ) (hσ : 0 < σbar) (hs : 0 ≤ sbar)
     (rbar : ℝ → ℝ) (hr : IsDeathRate rbar) (α : Measure ℝ) (ρα : ℝ)
     (hα : IsQSD sbar σbar rbar (Ioo 0 1) α ρα)
@@ -152,22 +167,23 @@ theorem_wanted polymorphic_qsd (sbar σbar : ℝ) (hσ : 0 < σbar) (hs : 0 ≤ 
     ∃ y₀ y₁ yα : ℝ, 0 ≤ y₀ ∧ 0 ≤ y₁ ∧ 0 < yα ∧ y₀ + y₁ + yα = 1 ∧
       IsQSD sbar σbar rbar univ (ENNReal.ofReal y₀ • Measure.dirac 0 +
         ENNReal.ofReal y₁ • Measure.dirac 1 + ENNReal.ofReal yα • α) ρα ∧
-      ∀ (n : ℕ) (ξ : ℝ), 0 < ξ → ∃ C : ℝ, ∀ μ ∈ polymorphicLaws n ξ,
+      ∀ (n : ℕ) (ξ : ℝ), 3 ≤ n → 0 < ξ → ∃ C : ℝ, ∀ μ ∈ polymorphicLaws n ξ,
         KilledConvergence sbar σbar rbar univ μ (ENNReal.ofReal y₀ • Measure.dirac 0 +
           ENNReal.ofReal y₁ • Measure.dirac 1 + ENNReal.ofReal yα • α)
           (min (-rbar 0) (-rbar 1) - ρα) C
 
 /-- **Fixation of type `C` is the most stable case** if `ρ₁ < ρ₀ < ρ_α`, with `ρ₀ = -r̄(0)` and
-`ρ₁ = -r̄(1)`: for every `n` and `ξ > 0` there is `C` such that, from every initial law with mass
-at least `ξ` on `[1 / n, 1]`, the conditioned laws are within `C e^{-(ρ₀ - ρ₁) t}` of `δ₁` in
-total variation.
+`ρ₁ = -r̄(1)`: for every `n ≥ 1` and `ξ > 0` there is `C` such that, from every initial law with
+mass at least `ξ` on `[1 / n, 1]`, the conditioned laws are within `C e^{-(ρ₀ - ρ₁) t}` of `δ₁`
+in total variation.
 
-Source: Velleret (2020), Proposition 2.2.6. -/
+Source: Velleret (2020), Proposition 2.2.6; the rate is Proposition 2.1.1 of Velleret, DCDS-B 29
+(2024). -/
 theorem_wanted fixation_at_one (sbar σbar : ℝ) (hσ : 0 < σbar) (hs : 0 ≤ sbar)
     (rbar : ℝ → ℝ) (hr : IsDeathRate rbar) (α : Measure ℝ) (ρα : ℝ)
     (hα : IsQSD sbar σbar rbar (Ioo 0 1) α ρα)
     (h₁₀ : -rbar 1 < -rbar 0) (h₀α : -rbar 0 < ρα) :
-    ∀ (n : ℕ) (ξ : ℝ), 0 < ξ → ∃ C : ℝ, ∀ μ ∈ awayFromZeroLaws n ξ,
+    ∀ (n : ℕ) (ξ : ℝ), 1 ≤ n → 0 < ξ → ∃ C : ℝ, ∀ μ ∈ awayFromZeroLaws n ξ,
       KilledConvergence sbar σbar rbar univ μ (Measure.dirac 1) (-rbar 0 - -rbar 1) C
 
 /-- **Strong group selection maintains polymorphism.** For `σ̄ > 0`, `s̄ ≥ 0` and a bounded

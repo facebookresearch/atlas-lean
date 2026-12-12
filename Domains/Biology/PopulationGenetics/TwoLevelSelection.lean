@@ -46,6 +46,8 @@ quasi-stationary distributions of the penalised diffusion killed at fixation.
   convergence in probability of `sup_{t ≤ T} |⟨μ^{m;n}_t, f⟩ - ⟨μ_t, f⟩|` to `0` for every
   continuous `f`.
 * The total variation distance is the supremum over measurable sets.
+* The limit equation is stated in the integrated weak form, with `C²_b` test functions and weak
+  continuity in time (for a merely measurable `r̄` the derivative need not exist at every time).
 * The group-level penalty `r̄ ≤ 0` is a death rate; the extinction times `τ_∂`, `τ_{0,1,∂}` and
   `τ_{1,∂}` are encoded by the weights `Z_t = exp ∫₀ᵗ r̄(X_u) du` and the indicators that `X` has
   not hit `{0, 1}` (resp. `{1}`) before `t`.
@@ -54,9 +56,14 @@ quasi-stationary distributions of the penalised diffusion killed at fixation.
 ## References
 
 * A. Velleret, *Individual-based models under various time-scales*, ESAIM: Proceedings and Surveys
-  68 (2020), 123–152, <https://doi.org/10.1051/proc/202068007> (peer-reviewed: all the articles
-  of ESAIM: Proceedings and Surveys are peer-reviewed); preprint arXiv:1912.00921v2 (March 2020),
-  whose numbering is used: Section 2, Theorem 2.1, Propositions 2.1.1 and 2.2.1–2.2.7.
+  68 (2020), 123–152, <https://doi.org/10.1051/proc/202068007> (the journal states that all its
+  articles are peer-reviewed: <https://www.esaim-proc.org/submit-a-paper>, Section 5); preprint
+  arXiv:1912.00921v2 (March 2020), whose numbering is used: Section 2, Theorem 2.1, Propositions
+  2.1.1 and 2.2.1–2.2.7.
+* A. Velleret, *Two level natural selection with a quasi-stationarity approach*, Discrete Contin.
+  Dyn. Syst. Ser. B 29 (2024), 1019–1057, <https://doi.org/10.3934/dcdsb.2023122>; preprint
+  arXiv:1903.10161v3: the results on the quasi-stationary distributions and on the rates of
+  Propositions 2.2.1–2.2.6 of the survey (its Propositions 2.0.1, 2.1.1, 2.5.1 and 2.8.1–2.8.3).
 -/
 
 @[expose] public section
@@ -139,18 +146,22 @@ noncomputable def fkWeight (rbar : ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (t 
 def IsLawOn01 (μ : Measure ℝ) : Prop :=
   IsProbabilityMeasure μ ∧ μ (Icc (0 : ℝ) 1)ᶜ = 0
 
-/-- A **solution of the limit equation** (5): probability measures `μ_t` on `[0, 1]` with the
-initial value `μ₀` such that, for every `f ∈ C²_b`, `t ↦ ⟨μ_t, f⟩` is differentiable on `[0, ∞)`
-with the derivative `⟨μ_t, ℒ_WF f⟩ + ⟨μ_t, r̄ f⟩ - ⟨μ_t, f⟩ ⟨μ_t, r̄⟩`.
+/-- A **solution of the limit equation** (5) in the integrated weak form: probability measures
+`μ_t` on `[0, 1]`, weakly continuous in `t`, with the initial value `μ₀`, such that for every
+`f ∈ C²_b` and `t ≥ 0`,
+`⟨μ_t, f⟩ = ⟨μ₀, f⟩ + ∫₀ᵗ (⟨μ_u, ℒ_WF f⟩ + ⟨μ_u, r̄ f⟩ - ⟨μ_u, f⟩ ⟨μ_u, r̄⟩) du`.
 
-Source: Velleret (2020), Theorem 2.1, Eq. (5), with the parameters `s̄`, `σ̄`, `r̄` of the limit. -/
+Source: Velleret (2020), Theorem 2.1, Eq. (5), with the parameters `s̄`, `σ̄`, `r̄` of the limit;
+the source writes the equation as a derivative in time. -/
 def IsMeasureSolution (sbar σbar : ℝ) (rbar : ℝ → ℝ) (μ₀ : Measure ℝ) (μ : ℝ≥0 → Measure ℝ) :
     Prop :=
   (∀ t, IsLawOn01 (μ t)) ∧ μ 0 = μ₀ ∧
+    (∀ f : ℝ → ℝ, Continuous f → (∃ C, ∀ x, |f x| ≤ C) →
+      Continuous fun t : ℝ≥0 => ∫ x, f x ∂μ t) ∧
     ∀ f : ℝ → ℝ, IsC2b f → ∀ t : ℝ≥0,
-      HasDerivWithinAt (fun s : ℝ => ∫ x, f x ∂μ s.toNNReal)
-        (∫ x, wfGen sbar σbar f x ∂μ t + ∫ x, rbar x * f x ∂μ t -
-          (∫ x, f x ∂μ t) * ∫ x, rbar x ∂μ t) (Ici 0) t
+      ∫ x, f x ∂μ t = ∫ x, f x ∂μ₀ + ∫ u in (0 : ℝ)..t,
+        (∫ x, wfGen sbar σbar f x ∂μ u.toNNReal + ∫ x, rbar x * f x ∂μ u.toNNReal -
+          (∫ x, f x ∂μ u.toNNReal) * ∫ x, rbar x ∂μ u.toNNReal)
 
 /-- The **generator of the nested Moran particle system** on the configurations
 `c : Fin m → ℕ` (the numbers of `C` in the `m` groups of `n` individuals): in a group with `k`

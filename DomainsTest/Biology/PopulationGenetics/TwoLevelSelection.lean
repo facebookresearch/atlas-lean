@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationGenetics.TwoLevelSelection
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Tests for the two-level selection model
@@ -70,12 +72,28 @@ example {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure 
 group-level rate. -/
 example (μ₀ : Measure ℝ) (h₀ : IsLawOn01 μ₀) :
     IsMeasureSolution 0 0 (fun _ => 0) μ₀ fun _ => μ₀ := by
-  refine ⟨fun _ => h₀, rfl, fun f _ t => ?_⟩
-  have h : (∫ x, wfGen 0 0 f x ∂μ₀ + ∫ x, (0 : ℝ) * f x ∂μ₀ -
-      (∫ x, f x ∂μ₀) * ∫ x, (0 : ℝ) ∂μ₀) = 0 := by
-    simp [wfGen]
-  rw [h]
-  exact hasDerivWithinAt_const (t : ℝ) (Ici 0) _
+  refine ⟨fun _ => h₀, rfl, fun f _ _ => continuous_const, fun f _ t => ?_⟩
+  simp [wfGen]
+
+/-- The generator of the Wright–Fisher diffusion on `f(x) = x²`. -/
+example (s σ x : ℝ) :
+    wfGen s σ (fun y => y ^ 2) x = -2 * s * x ^ 2 * (1 - x) + σ ^ 2 * x * (1 - x) := by
+  have h1 : deriv (fun y : ℝ => y ^ 2) = fun y => 2 * y := by
+    funext y
+    have : HasDerivAt (fun y : ℝ => y ^ 2) (2 * y) y := by simpa using hasDerivAt_pow 2 y
+    exact this.deriv
+  have h2 : deriv (fun y : ℝ => 2 * y) x = 2 := by
+    simp
+  simp only [wfGen, h1, h2]
+  ring
+
+/-- The generator of the particle system at the configuration `(1, 2)` of two groups of two
+individuals, with `w_I = w_G = s = 1`, `r(x) = x`, on the number of `C` in the first group:
+`k = 1` gives `+1` at rate `1/2` and `-1` at rate `1`, and the replacement of the first group by
+the second (`+1`) has rate `(1 + r(1))/2 = 1`, so the total is `1/2 - 1 + 1 = 1/2`. -/
+example : particleGen 2 2 1 1 1 (fun x => x) (fun c => (c 0 : ℝ)) ![1, 2] = 1 / 2 := by
+  simp [particleGen, Fin.sum_univ_two, Function.update_apply]
+  norm_num
 
 /-- The constant configuration of one group of one individual is a particle process without
 individual-level and group-level rates. -/
