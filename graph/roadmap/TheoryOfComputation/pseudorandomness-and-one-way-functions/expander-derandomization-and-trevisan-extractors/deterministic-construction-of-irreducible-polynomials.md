@@ -1,6 +1,6 @@
 # Deterministic construction of irreducible polynomials over finite fields
 
-For a finite field $\mathbb{F}_q$ of characteristic $p$ and every $d \in \mathbb{N}$, a univariate irreducible polynomial of degree $d$ over $\mathbb{F}_q$ can be found deterministically in time $\mathrm{poly}(p, \log q, d)$.
+For a finite field $\mathbb{F}_q$ of characteristic $p$, given $\mathbb{F}_q$ (for example by an irreducible polynomial of degree $\log_p q$ over $\mathbb{F}_p$), and every positive integer $d$, a univariate irreducible polynomial of degree $d$ over $\mathbb{F}_q$ can be found deterministically in time $\mathrm{poly}(p, \log q, d)$.
 
 ## Depends on
 
