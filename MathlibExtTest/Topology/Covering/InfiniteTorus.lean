@@ -48,7 +48,7 @@ private lemma mixed_index : L.index = 2 := by
 
 -- The same fiber cardinalities do not imply the same local covering property: the second
 -- quotient has two points over *every* tuple, but no covering can realize its subgroup.
-example (x : Torus ℕ) : Nat.card ((projection L) ⁻¹' {x}) = 2 ∧
+example (x : UnitAddTorus ℕ) : Nat.card ((projection L) ⁻¹' {x}) = 2 ∧
     Nat.card ((projection paritySubgroup) ⁻¹' {x}) = 2 ∧ IsCoveringMap (projection L) ∧
     ¬ IsCoveringMap (projection paritySubgroup) := by
   refine ⟨(Nat.card_congr (fiberLabels L x)).trans ?_,

@@ -48,18 +48,17 @@ universe u
 variable {ι : Type*}
 
 /- Product topology throughout. -/
-public abbrev Torus (ι : Type*) := ι → UnitAddCircle
 public abbrev Windings (ι : Type*) := ι → ℤ
 
 /- The simultaneous coordinate loops, with no finite-support requirement. -/
-@[expose] public def turns (n : Windings ι) : Path (0 : Torus ι) 0 :=
+@[expose] public def turns (n : Windings ι) : Path (0 : UnitAddTorus ι) 0 :=
   Path.pi fun i ↦ AddCircle.zsmulLoop 1 0 (n i)
 
-private abbrev coordinate (i : ι) : FundamentalGroup (Torus ι) 0 →* Multiplicative ℤ :=
+private abbrev coordinate (i : ι) : FundamentalGroup (UnitAddTorus ι) 0 →* Multiplicative ℤ :=
   (AddCircle.windingNumberIso (0 : UnitAddCircle)).toMonoidHom.comp (map ⟨_, continuous_apply i⟩ 0)
 
-private def wind : FundamentalGroup (Torus ι) 0 ≃* Multiplicative (Windings ι) := by
-  let f : FundamentalGroup (Torus ι) 0 →* Multiplicative (Windings ι) := {
+private def wind : FundamentalGroup (UnitAddTorus ι) 0 ≃* Multiplicative (Windings ι) := by
+  let f : FundamentalGroup (UnitAddTorus ι) 0 →* Multiplicative (Windings ι) := {
     toFun γ := .ofAdd fun i ↦ (coordinate i γ).toAdd
     map_one' := funext fun i ↦ congrArg Multiplicative.toAdd (map_one (coordinate i))
     map_mul' γ δ := funext fun i ↦ congrArg Multiplicative.toAdd (map_mul (coordinate i) γ δ) }
@@ -83,7 +82,7 @@ private lemma inverse_turn (n : Windings ι) : wind.symm (.ofAdd n) = fromPath (
 public abbrev castVector : Windings ι →+ (ι → ℝ) :=
   AddMonoidHom.pi fun i ↦ (Int.castAddHom ℝ).comp (Pi.evalAddMonoidHom _ i)
 
-private abbrev modOne : (ι → ℝ) →+ Torus ι := AddMonoidHom.pi fun i ↦
+private abbrev modOne : (ι → ℝ) →+ UnitAddTorus ι := AddMonoidHom.pi fun i ↦
   (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ))).comp (Pi.evalAddMonoidHom _ i)
 
 private lemma mod_cast_zero (n : Windings ι) : modOne (castVector n) = 0 := by
@@ -116,7 +115,7 @@ public abbrev Model (L : AddSubgroup (Windings ι)) := (ι → ℝ) ⧸ L.map ca
 
 /- The marked point is the class of zero. -/
 public abbrev point (L : AddSubgroup (Windings ι)) : (ι → ℝ) →+ Model L := QuotientAddGroup.mk' _
-public def projection (L : AddSubgroup (Windings ι)) : Model L →+ Torus ι :=
+public def projection (L : AddSubgroup (Windings ι)) : Model L →+ UnitAddTorus ι :=
   QuotientAddGroup.lift _ modOne (by rintro _ ⟨n, _, rfl⟩; exact mod_cast_zero n)
 
 public theorem projection_point (L : AddSubgroup (Windings ι)) (v : ι → ℝ) (i : ι) :
@@ -139,7 +138,7 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author’s online edition, §1.3, Proposition 1.32, printed p. 61, for the index and sheet count
 of a path-connected covering. The coset count for this quotient map, even when it is not a
 covering, is derived here. -/
-public def fiberLabels (L : AddSubgroup (Windings ι)) (x : Torus ι) :
+public def fiberLabels (L : AddSubgroup (Windings ι)) (x : UnitAddTorus ι) :
     (projection L) ⁻¹' {x} ≃ (Windings ι) ⧸ L := by
   let g : Windings ι →+ (projection L).ker :=
     ((point L).comp castVector).codRestrict _ (fun n ↦ mod_cast_zero n)
@@ -188,7 +187,7 @@ private lemma cover_of_tail (L : AddSubgroup (Windings ι)) (hL : FiniteCoordina
 private instance : LocallyPathConnectedSpace UnitAddCircle :=
   (AddCircle.isAddQuotientCoveringMap_coe (1 : ℝ)).toIsQuotientMap.locallyPathConnectedSpace
 
-variable {E : Type*} [TopologicalSpace E] {p : E → Torus ι}
+variable {E : Type*} [TopologicalSpace E] {p : E → UnitAddTorus ι}
 
 private abbrev imageGroup (hp : IsCoveringMap p) (e : p ⁻¹' {0}) :=
   (mapOfEq ⟨p, hp.continuous⟩ (y := 0) e.property).range
@@ -299,7 +298,7 @@ private lemma model_pc (L : AddSubgroup (Windings ι)) : PathConnectedSpace (Mod
   (QuotientAddGroup.mk_surjective (s := L.map castVector)).pathConnectedSpace
     continuous_quotient_mk'
 
-private lemma range_eq_iff {Y : Type*} [TopologicalSpace Y] {q : Y → Torus ι}
+private lemma range_eq_iff {Y : Type*} [TopologicalSpace Y] {q : Y → UnitAddTorus ι}
     (hp : IsCoveringMap p) (hq : IsCoveringMap q) (e : p ⁻¹' {0}) (b : q ⁻¹' {0}) :
     imageGroup hp e = imageGroup hq b ↔ lattice hp e = lattice hq b := by
   constructor
@@ -360,7 +359,7 @@ public theorem finiteCoordinates_iff (L : AddSubgroup (Windings ι)) :
 
 /- A path-connected marked cover realizing the specified winding subgroup. -/
 @[expose] public def Realized {ι : Type u} (L : AddSubgroup (Windings ι)) : Prop :=
-  ∃ (Y : Type u) (_ : TopologicalSpace Y) (_ : PathConnectedSpace Y) (q : Y → Torus ι)
+  ∃ (Y : Type u) (_ : TopologicalSpace Y) (_ : PathConnectedSpace Y) (q : Y → UnitAddTorus ι)
     (h : IsCoveringMap q) (e : q ⁻¹' {0}), lattice h e = L
 
 /-- **Exactly the finite-coordinate winding subgroups arise from covers of a product torus.**
@@ -383,18 +382,18 @@ public theorem realized_iff {ι : Type u} (L : AddSubgroup (Windings ι)) :
       model_lattice L _⟩
 
 private noncomputable def splitT (F : Finset ι) :
-    Torus ι ≃ₜ Torus F × Torus {i : ι // i ∉ F} := by
+    UnitAddTorus ι ≃ₜ UnitAddTorus F × UnitAddTorus {i : ι // i ∉ F} := by
   classical
   exact Homeomorph.piEquivPiSubtypeProd (· ∈ F) (fun _ ↦ UnitAddCircle)
 
 /- Reassemble a finite-coordinate quotient cover and the unchanged complementary coordinates. -/
 public def splitProjection (F : Finset ι) (K : AddSubgroup (Windings F)) :
-    Model K × Torus {i : ι // i ∉ F} → Torus ι :=
+    Model K × UnitAddTorus {i : ι // i ∉ F} → UnitAddTorus ι :=
   (splitT F).symm ∘ Prod.map (projection K) id
 
 open scoped Classical in
 public theorem split_apply (F : Finset ι) (K : AddSubgroup (Windings F))
-    (z : Model K × Torus {i : ι // i ∉ F}) (i : ι) :
+    (z : Model K × UnitAddTorus {i : ι // i ∉ F}) (i : ι) :
     splitProjection F K z i = if h : i ∈ F then projection K z.1 ⟨i, h⟩ else z.2 ⟨i, h⟩ := by
   classical
   rfl
@@ -402,7 +401,7 @@ public theorem split_apply (F : Finset ι) (K : AddSubgroup (Windings F))
 public theorem split_covering (F : Finset ι) (K : AddSubgroup (Windings F)) :
     IsCoveringMap (splitProjection F K) :=
   ((cover_of_tail K (all_finite K)).prodMap
-    (Homeomorph.refl (Torus {i : ι // i ∉ F})).isCoveringMap).homeomorph_comp (splitT F).symm
+    (Homeomorph.refl (UnitAddTorus {i : ι // i ∉ F})).isCoveringMap).homeomorph_comp (splitT F).symm
 
 private lemma split_zero (F : Finset ι) (K : AddSubgroup (Windings F)) :
     splitProjection F K 0 = 0 := by
@@ -413,7 +412,7 @@ private lemma split_lattice (F : Finset ι) (K : AddSubgroup (Windings F)) :
     lattice (split_covering F K) ⟨0, split_zero F K⟩ = K.comap (restrictVector F) := by
   ext n; rw [mem_lattice_iff]
   let m := restrictVector F n
-  let f : C(I, Model K × Torus {i : ι // i ∉ F}) :=
+  let f : C(I, Model K × UnitAddTorus {i : ι // i ∉ F}) :=
     ⟨fun t ↦ (point K (ray m t), fun i ↦ turns n t i.val), by
       apply Continuous.prodMk
       · exact continuous_quotient_mk'.comp (ray m).continuous
@@ -427,7 +426,7 @@ private lemma split_lattice (F : Finset ι) (K : AddSubgroup (Windings F)) :
   have h₁ : f 1 = (point K (castVector m), 0) := Prod.ext (congrArg (point K) (ray_one m))
     (funext fun i ↦ congrFun (turns n).target i.val)
   rw [Subtype.ext_iff, (split_covering F K).monodromy_eq_apply_one (Γ := f) he h₀, h₁]
-  change (_, (0 : Torus {i : ι // i ∉ F})) = (0, 0) ↔ _
+  change (_, (0 : UnitAddTorus {i : ι // i ∉ F})) = (0, 0) ↔ _
   simp only [Prod.mk.injEq, and_true]; exact point_zero K m
 
 /-- **Every connected cover of a product torus descends to finitely many coordinates.**
@@ -443,7 +442,8 @@ author’s online edition, §1.3, Propositions 1.36–1.37, printed pp. 66–67,
 subgroup realization and marked isomorphism background. The finite-coordinate product
 decomposition is derived here. -/
 public theorem finite_factor [PathConnectedSpace E] (hp : IsCoveringMap p) (e : p ⁻¹' {0}) :
-    ∃ (F : Finset ι) (K : AddSubgroup (Windings F)) (H : E ≃ₜ Model K × Torus {i : ι // i ∉ F}),
+    ∃ (F : Finset ι) (K : AddSubgroup (Windings F))
+      (H : E ≃ₜ Model K × UnitAddTorus {i : ι // i ∉ F}),
       H e.val = 0 ∧ splitProjection F K ∘ H = p := by
   obtain ⟨F, K, hK⟩ := (finiteCoordinates_iff _).mp (finite_coordinates hp e)
   have := model_pc K
