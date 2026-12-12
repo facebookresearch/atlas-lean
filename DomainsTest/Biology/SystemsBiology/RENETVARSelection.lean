@@ -78,3 +78,42 @@ example : retainedScore (fun i => if i = 0 then ⊤ else 0) 2 = ⊤ := by simp [
 -- A zero residual variance is never assigned a finite logarithmic criterion.
 example (r : NNReal) : modelCriterion false (0 : Matrix (Fin 3) (Fin 1) ℝ) 0 r 0 = ⊤ := by
   simp [modelCriterion, dotProduct]
+
+private def emptyFit : CandidateRound (Fin 1) 1 where
+  candidate := fun _ a => (if a = 0 then 0 else 2, 0)
+  chosen := fun _ => 1
+
+-- Run two ridge choices, two knots and two rounds on the four observations above. Every
+-- candidate has the same zero optimum for the standardized, orthogonal response. Both
+-- criterion and grid ties are accepted; the differing knots still have to be true minimizers.
+example : IsRENETFit series ⟨1, by norm_num⟩ false false 1
+    (fun i : Fin 2 => if i = 0 then 1 else 2) (fun _ _ => emptyFit) 1 0 := by
+  have hmin (a r : ℝ) (ha : 0 ≤ a) (hr : 0 ≤ r) (w : Fin 1 → ℝ) (hw : 0 ≤ w 0)
+      (j : Fin 1) : IsMinOn (weightedObjective (lagDesign series) (centeredResponse series j)
+        a r w) univ 0 := by
+    apply isMinOn_univ_iff.mpr
+    intro v
+    rw [design_eq, response_eq]
+    norm_num [weightedObjective, dotProduct, Fin.sum_univ_three, Fin.sum_univ_one]
+    nlinarith [mul_nonneg ha (mul_nonneg hw (abs_nonneg (v 0))),
+      mul_nonneg hr (sq_nonneg (v 0)), sq_nonneg (v 0)]
+  have hval (r : NNReal) (j : Fin 1) :
+      modelCriterion false (lagDesign series) (centeredResponse series j) r 0 =
+        ((3 + 3 * Real.log (2 / 9) : ℝ) : WithTop ℝ) := by
+    rw [design_eq, response_eq]; norm_num [modelCriterion, activeDegreesOfFreedom, dotProduct,
+      Fin.sum_univ_three, Fin.sum_univ_one]
+  have hm (r : NNReal) : emptyFit.matrix false r = 0 := by rfl
+  have hsum (r : NNReal) : summedCriterion emptyFit false false (lagDesign series)
+      (centeredResponse series) r = ((3 + 3 * Real.log (2 / 9) : ℝ) : WithTop ℝ) := by
+    simpa [summedCriterion, reported, emptyFit] using hval r 0
+  refine ⟨series_admissible, ?_, ?_, ?_, ?_⟩
+  · intro k n _ j a
+    constructor
+    · cases n with
+      | zero => exact hmin _ _ (NNReal.coe_nonneg _) (NNReal.coe_nonneg _) _ zero_le_one j
+      | succ n => exact hmin _ _ (NNReal.coe_nonneg _) (NNReal.coe_nonneg _) _
+          (weight_pos _ _).le j
+    · simp [emptyFit, reported]
+  · simp [hsum, retainedScore]
+  · intro k; simp [hsum, retainedScore]
+  · exact (hm _).symm

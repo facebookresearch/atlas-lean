@@ -82,7 +82,12 @@ Sources: Shimamura et al., Algorithm RENET-VAR, step 3(c),
 <https://doi.org/10.1186/1752-0509-3-41>. -/
   chosen : ι → Fin (u + 1)
 
-private def reported {ι : Type*} {u : ℕ} (q : CandidateRound ι u) (corrected : Bool) (r : ℝ≥0)
+/-- For one of a round's `u+1` candidates for response `j`, the reported vector is its raw
+vector multiplied by `1+r` for the corrected variant and unchanged otherwise, with `r≥0`.
+
+Sources: Shimamura et al., Algorithm RENET-VAR, Eq. (18) and its bias-corrected version,
+<https://doi.org/10.1186/1752-0509-3-41>. -/
+def reported {ι : Type*} {u : ℕ} (q : CandidateRound ι u) (corrected : Bool) (r : ℝ≥0)
     (j : ι) (a : Fin (u + 1)) : ι → ℝ :=
   (if corrected then 1 + (r : ℝ) else 1) • (q.candidate j a).2
 
@@ -95,7 +100,13 @@ Sources: Shimamura et al., Algorithm RENET-VAR, step 3(c) and corrected Eq. (18)
 def CandidateRound.matrix {ι : Type*} {u : ℕ} (q : CandidateRound ι u) (corrected : Bool)
     (r : ℝ≥0) : Matrix ι ι ℝ := fun i j => reported q corrected r j (q.chosen j) i
 
-private def summedCriterion {ι : Type*} [Fintype ι] {N u : ℕ} (q : CandidateRound ι u)
+/-- For a finite set of genes, a real `N`-row design, a response per gene, a nonnegative ridge,
+a criterion and correction choice, sum each gene's criterion at its chosen reported candidate.
+An undefined summand gives `⊤`; an empty gene set sums to zero.
+
+Sources: Shimamura et al., Algorithm RENET-VAR, Eq. (19), <https://doi.org/10.1186/1752-0509-3-41>.
+-/
+def summedCriterion {ι : Type*} [Fintype ι] {N u : ℕ} (q : CandidateRound ι u)
     (aicc corrected : Bool) (X : Matrix (Fin N) ι ℝ) (z : ι → Fin N → ℝ) (r : ℝ≥0) : WithTop ℝ :=
   ∑ j, modelCriterion aicc X (z j) r (reported q corrected r j (q.chosen j))
 
@@ -107,8 +118,8 @@ Sources: Shimamura et al., Algorithm RENET-VAR, stopping rule after Eq. (19),
 <https://doi.org/10.1186/1752-0509-3-41>. -/
 def retainedRound (score : ℕ → WithTop ℝ) : ℕ → ℕ
   | 0 => 0
-  | n + 1 => let k := retainedRound score n
-             if k = n ∧ score (n + 1) ≤ score n then n + 1 else k
+  | n + 1 => if retainedRound score n = n ∧ score (n + 1) ≤ score n then n + 1
+             else retainedRound score n
 
 /-- Given `m+1` rounds and any extended-real trial scores, the retained index is at most `m`;
 no result can be read past the iteration cap.
@@ -135,12 +146,12 @@ theorem retainedRound_spec (score : ℕ → WithTop ℝ) (m : ℕ) :
   | succ n ih =>
     have hb := retainedRound_le score n
     by_cases h : retainedRound score n = n ∧ score (n + 1) ≤ score n
-    · rw [retainedRound, if_pos h]
+    · rw [retainedRound, ite_eq_left h]
       refine ⟨fun i hi => ?_, fun hlt => (lt_irrefl _ hlt).elim⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with hlt | rfl
-      · exact ih.1 i (h.1 ▸ hlt)
+      · exact ih.1 i (by rwa [h.1])
       · exact h.2
-    · rw [retainedRound, if_neg h]
+    · rw [retainedRound, ite_eq_right h]
       refine ⟨ih.1, fun _ => ?_⟩
       rcases lt_or_eq_of_le hb with hlt | heq
       · exact ih.2 hlt
