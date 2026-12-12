@@ -58,8 +58,11 @@ example (β : Column Unit → ℝ) :
       -Cslib.MachineLearning.LogisticRegression.logLoss false
         (β ⬝ᵥ d.design [false] (fun _ : Unit => ∅) ∅ 0) := by
   have hl : (panel 0).leads 500000 [false] = [false] := by simp [Study.leads, panel, List.pwFilter]
-  simp only [Study.logLikelihood, hl, Cslib.MachineLearning.LogisticRegression.risk]
-  simp [panel]
+  let obj := fun l : List Bool => -(Cslib.MachineLearning.LogisticRegression.risk
+    ((panel 0).design l (fun _ : Unit => ∅) ∅) (fun i => decide ((panel 0).p (l.get i) < 0)) β)
+  change obj ((panel 0).leads 500000 [false]) = _
+  rw [hl]
+  simp [obj, Cslib.MachineLearning.LogisticRegression.risk, panel]
 
 -- At a zero annotation coefficient the adjusted odds are equal, at any baseline odds.
 example (t : Fin 5) (c : Fin 15) (β : Column Unit → ℝ)
