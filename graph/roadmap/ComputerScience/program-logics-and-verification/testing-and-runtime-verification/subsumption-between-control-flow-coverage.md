@@ -8,4 +8,4 @@ The source's claims beyond the statement above. On the two statement-level crite
 
 ## Sources
 
-- H. Zhu, P. A. V. Hall and J. H. R. May, "Software unit test coverage and adequacy", *ACM Computing Surveys* 29(4):366–427, 1997: Section 2.1.1, pp. 373–377 (Definitions 2.1, 2.2 and 2.5, the condition-coverage definition and the discussion of infeasible elements), and Definition 5.1 (subsume relation), p. 409.
+- H. Zhu, P. A. V. Hall and J. H. R. May, "Software unit test coverage and adequacy", *ACM Computing Surveys* 29(4):366–427, 1997: Section 2.1.1, pp. 373–377 (Definitions 2.1, 2.2 and 2.5, the condition-coverage definition and the discussion of infeasible elements), and Definition 5.1 (subsume relation), p. 408.
