@@ -347,42 +347,32 @@ over `(k, m)`. -/
 private theorem summable_double_norm (f g h : ℓ¹(ℤ, ℂ)) (n : ℤ) :
     Summable fun p : ℤ × ℤ =>
       ‖(f : ℤ → ℂ) p.1‖ * ‖g (p.2 - p.1)‖ * ‖(h : ℤ → ℂ) (n - p.2)‖ := by
+  have hbound : ∀ k m : ℤ,
+      ‖(f : ℤ → ℂ) k‖ * ‖g (m - k)‖ * ‖(h : ℤ → ℂ) (n - m)‖
+        ≤ ‖(f : ℤ → ℂ) k‖ * ‖g‖ * ‖(h : ℤ → ℂ) (n - m)‖ := fun k m =>
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left
+        (lp.norm_apply_le_norm one_ne_zero_ennreal g (m - k)) (norm_nonneg _))
+      (norm_nonneg _)
+  have hshift : Summable fun m => ‖(h : ℤ → ℂ) (n - m)‖ :=
+    (Equiv.subLeft n).summable_iff.mpr
+      (MathlibExt.Analysis.Normed.Lp.DualC0.summable_norm_lp_one h)
+  have hdom : ∀ k : ℤ,
+      Summable fun m => ‖(f : ℤ → ℂ) k‖ * ‖g‖ * ‖(h : ℤ → ℂ) (n - m)‖ := fun k =>
+    hshift.mul_left (‖(f : ℤ → ℂ) k‖ * ‖g‖)
   have hinner : ∀ k : ℤ,
       Summable fun m => ‖(f : ℤ → ℂ) k‖ * ‖g (m - k)‖ * ‖(h : ℤ → ℂ) (n - m)‖ := by
     intro k
-    refine Summable.of_norm_bounded
-      (g := fun m => ‖(f : ℤ → ℂ) k‖ * ‖g‖ * ‖(h : ℤ → ℂ) (n - m)‖) ?_ (fun m => ?_)
-    · have hh : Summable fun m => ‖(h : ℤ → ℂ) (n - m)‖ := by
-        have h2 := ((Equiv.subLeft n).hasSum_iff (f := fun j => ‖(h : ℤ → ℂ) j‖)
-          (a := ∑' j, ‖(h : ℤ → ℂ) j‖)).mpr
-          (MathlibExt.Analysis.Normed.Lp.DualC0.summable_norm_lp_one h).hasSum
-        simpa [Function.comp_def, Equiv.subLeft_apply] using h2.summable
-      exact hh.mul_left _
-    · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-      exact mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left
-          (lp.norm_apply_le_norm one_ne_zero_ennreal g (m - k)) (norm_nonneg _))
-        (norm_nonneg _)
+    refine Summable.of_norm_bounded (hdom k) (fun m => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact hbound k m
   have hinner_le : ∀ k : ℤ,
       (∑' m, ‖(f : ℤ → ℂ) k‖ * ‖g (m - k)‖ * ‖(h : ℤ → ℂ) (n - m)‖)
         ≤ ‖(f : ℤ → ℂ) k‖ * (‖g‖ * ‖h‖) := by
     intro k
     calc (∑' m, ‖(f : ℤ → ℂ) k‖ * ‖g (m - k)‖ * ‖(h : ℤ → ℂ) (n - m)‖)
-        ≤ ∑' m, ‖(f : ℤ → ℂ) k‖ * ‖g‖ * ‖(h : ℤ → ℂ) (n - m)‖ := by
-          apply Summable.tsum_le_tsum (fun m => ?_) (hinner k)
-          · have hh : Summable fun m => ‖(f : ℤ → ℂ) k‖ * ‖g‖ * ‖(h : ℤ → ℂ) (n - m)‖ := by
-              have h2 : Summable fun m => ‖(h : ℤ → ℂ) (n - m)‖ := by
-                have h3 := ((Equiv.subLeft n).hasSum_iff
-                  (f := fun j => ‖(h : ℤ → ℂ) j‖)
-                  (a := ∑' j, ‖(h : ℤ → ℂ) j‖)).mpr
-                  (MathlibExt.Analysis.Normed.Lp.DualC0.summable_norm_lp_one h).hasSum
-                simpa [Function.comp_def, Equiv.subLeft_apply] using h3.summable
-              exact h2.mul_left _
-            exact hh
-          · exact mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left
-                (lp.norm_apply_le_norm one_ne_zero_ennreal g (m - k)) (norm_nonneg _))
-              (norm_nonneg _)
+        ≤ ∑' m, ‖(f : ℤ → ℂ) k‖ * ‖g‖ * ‖(h : ℤ → ℂ) (n - m)‖ :=
+          Summable.tsum_le_tsum (hbound k) (hinner k) (hdom k)
       _ = (‖(f : ℤ → ℂ) k‖ * ‖g‖) * (∑' m, ‖(h : ℤ → ℂ) (n - m)‖) := by
           rw [tsum_mul_left]
       _ = ‖(f : ℤ → ℂ) k‖ * (‖g‖ * ‖h‖) := by
