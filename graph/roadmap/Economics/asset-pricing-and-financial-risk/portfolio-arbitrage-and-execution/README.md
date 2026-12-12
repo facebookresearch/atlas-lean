@@ -6,4 +6,6 @@ Mathematical results on optimal portfolios, arbitrage and the execution of trade
 - [Frictions and execution](frictions-and-execution/README.md)
 - [Robust pricing and arbitrage](robust-pricing-and-arbitrage/README.md)
 - [Equilibrium asset pricing](equilibrium-asset-pricing/README.md)
+- [Continuous-Time Portfolio and Term Structure](continuous-time-portfolio-and-term-structure/README.md)
+- [Market Microstructure and Insider Trading](market-microstructure-insider-trading/README.md)
 - [Bibliography 2001–2026: portfolio, arbitrage and equilibrium asset pricing](bibliography-2001-2026-portfolio.md)
