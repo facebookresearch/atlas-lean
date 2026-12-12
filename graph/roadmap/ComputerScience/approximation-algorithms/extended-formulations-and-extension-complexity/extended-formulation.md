@@ -20,7 +20,7 @@ Its size is the number of inequality rows. Equation rows and auxiliary variables
 
 ## Remarks
 
-The source's claims beyond the statement above. The **extension complexity** of $P$ is the minimum number of inequality rows in an extended formulation, with value $\top$ if no formulation exists; its [finite upper bounds](extension-complexity-le-iff.md) and [infinite case](extension-complexity-eq-top-iff.md) have separate pages. For a polytope described by inequalities and listed vertices, the slack matrix records the inequality slack at each vertex; see the [slack-entry formula](slack-matrix-apply.md) and [nonnegativity at feasible points](slack-matrix-nonneg.md).
+The source's claims beyond the statement above. Fiorini, Massar, Pokutta, Tiwary and de Wolf define the [extension complexity](extension-complexity.md) of a polytope $P$ as “the minimum size (i.e., number of inequalities) of an EF of $P$” (§3); its [finite upper bounds](extension-complexity-le-iff.md) and [infinite case](extension-complexity-eq-top-iff.md) have separate pages. Just before that, for an inequality description $Ax\le b$ and listed vertices $v_j$, they define $S_{ij}:=b_i-A_i v_j$ as “the [slack matrix](slack-matrix.md) of $P$ w.r.t. $Ax\le b$ and $V$” (§3); see also the [slack-entry formula](slack-matrix-apply.md) and [nonnegativity at feasible points](slack-matrix-nonneg.md).
 
 ## Sources
 

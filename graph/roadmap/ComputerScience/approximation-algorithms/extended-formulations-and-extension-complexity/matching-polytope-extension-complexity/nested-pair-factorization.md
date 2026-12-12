@@ -2,7 +2,7 @@
 
 Let $P \subseteq Q$ be presented as in the definition of the slack matrix $S=S(P,Q)$.
 
-(i) If $S=UV$ with $U \in \mathbb{R}_{\ge 0}^{f \times r}$ and $V \in \mathbb{R}_{\ge 0}^{r \times N}$, then $K=\{x : \exists y \in \mathbb{R}_{\ge 0}^{r},\ Ax+Uy=b\}$ satisfies $P \subseteq K \subseteq Q$ and $\mathrm{xc}(K) \le r$: its extension has the $r$ inequalities $y \ge 0$, and the $f$ equations $Ax+Uy=b$ are not counted.
+(i) If $S=UV$ with $U \in \mathbb{R}_{\ge 0}^{f \times r}$ and $V \in \mathbb{R}_{\ge 0}^{r \times N}$, then $K=\{x : \exists y \in \mathbb{R}_{\ge 0}^{r},\ Ax+Uy=b\}$ satisfies $P \subseteq K \subseteq Q$ and has [extension complexity](../extension-complexity.md) $\mathrm{xc}(K) \le r$: its extension has the $r$ inequalities $y \ge 0$, and the $f$ equations $Ax+Uy=b$ are not counted.
 
 (ii) Conversely, if $P \subseteq K \subseteq Q$ for a polyhedron $K$ with $\mathrm{xc}(K) \le r$, then $\mathrm{rk}_+(S) \le r+1$.
 
@@ -15,7 +15,7 @@ For (i), each vertex $v_j$ lifts to $(v_j,V^{j})$, and any $x$ violating a row $
 ## Depends on
 
 - [Slack matrix of a nested pair of polytopes](slack-matrix-nested-pair.md)
-- [Extended formulations and extension complexity](../extended-formulation.md)
+- [Extension complexity](../extension-complexity.md)
 - [Nonnegative rank of a matrix](../../../machine-learning/unsupervised-learning/non-negative-matrix-factorization/nonneg-rank.md)
 
 ## Proof depends on
