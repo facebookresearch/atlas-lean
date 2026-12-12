@@ -40,7 +40,6 @@ specialization theorem
 Private helpers identify the two incidence matrices
 (`MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.orientedIncidence_eq_incidenceMatrix`,
 `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.isEdgeSTFlow_iff_isArcFeasible`,
-`MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.sum_orientedIncidence_mulVec_eq_zero`,
 `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.flowValue_aggregate_eq_neg_oriented`),
 compute net inflow in the augmented network
 (`MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.augmented_mulVec`,
@@ -164,13 +163,6 @@ private theorem isEdgeSTFlow_iff_isArcFeasible {V E : Type*} [Fintype V] [Decida
   simp only [IsEdgeSTFlow, ArcNetwork.IsArcFeasible, orientedIncidence_eq_incidenceMatrix]
   exact ⟨fun h => ⟨fun e => (h.1 e).1, fun e => (h.1 e).2, h.2⟩,
     fun h => ⟨fun e => ⟨h.1 e, h.2.1 e⟩, h.2.2⟩⟩
-
-/-- The total net inflow of an `orientedIncidence` transfer vanishes. -/
-private theorem sum_orientedIncidence_mulVec_eq_zero {V E : Type*} [Fintype V] [DecidableEq V]
-    [Fintype E] [DecidableEq E] (tail head : E → V) (F : E → ℝ) :
-    ∑ v, (EndpointMapMultigraph.orientedIncidence head tail).mulVec F v = 0 := by
-  rw [orientedIncidence_eq_incidenceMatrix]
-  exact ArcNetwork.sum_incidenceMatrix_mulVec_eq_zero tail head F
 
 /-- The dense flow value of an aggregate is minus the net inflow at the source. -/
 private theorem flowValue_aggregate_eq_neg_oriented {V E : Type*} [Fintype V] [DecidableEq V]
@@ -362,7 +354,7 @@ private theorem feasibleFlow_augmented_iff {V E : Type*} [Fintype V] [Fintype E]
         (fun e => f (some e)) s = -f none := by
       have h5 := flowValue_aggregate_eq_neg_oriented tail head (fun e => f (some e)) s
       linarith
-    have hsum0 := sum_orientedIncidence_mulVec_eq_zero tail head (fun e => f (some e))
+    have hsum0 := EndpointMapMultigraph.sum_orientedIncidence_mulVec head tail (fun e => f (some e))
     have hsplit : (EndpointMapMultigraph.orientedIncidence head tail).mulVec
           (fun e => f (some e)) s +
         (EndpointMapMultigraph.orientedIncidence head tail).mulVec (fun e => f (some e)) t
