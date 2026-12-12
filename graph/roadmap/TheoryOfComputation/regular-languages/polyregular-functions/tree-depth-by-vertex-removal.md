@@ -4,7 +4,7 @@ Bojańczyk and Klin bound the tree-depth of a graph by removing one vertex and b
 
 Graphs are undirected and without parallel edges, viewed as structures whose universe is the set of vertices, with one binary relation for the edges. For integers $k \ge 1$, the graphs of *tree-depth at most $k$* are defined by induction on $k$. A graph has tree-depth at most $1$ (the source says tree-depth $k = 1$) if it has no edges. For $k > 1$, a graph has tree-depth at most $k$ if it has a vertex $v$ such that, after removing $v$, every connected component of the remaining graph has tree-depth at most $k - 1$. The vertex $v$ is chosen once for the whole graph, even when the graph is disconnected.
 
-This is the source's definition, and on disconnected graphs it differs from the usual tree-depth. In the usual notion, the tree-depth of a disconnected graph is the maximum of the tree-depths of its connected components, and a vertex is removed only from a connected graph, so each component loses a vertex of its own; here one vertex is removed from the whole graph. So two disjoint edges have tree-depth at most $3$ but not at most $2$ here, while their usual tree-depth is $2$.
+This is the source's definition; it treats disconnected graphs differently from the usual tree-depth. In the usual notion, the tree-depth of a disconnected graph is the maximum of the tree-depths of its connected components, and a vertex is removed only from a connected graph, so each component loses a vertex of its own; here one vertex is removed from the whole graph.
 
 ## Depends on
 
