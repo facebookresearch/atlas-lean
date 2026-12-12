@@ -15,14 +15,14 @@ $$\hat P=\hat\Sigma^{-1}-\hat\Sigma^{-1}X(X^\top\hat\Sigma^{-1}X)^{-1}X^\top\hat
 Then:
 
 1. the fit solves $\hat\alpha=(X^\top\hat\Sigma^{-1}X)^{-1}X^\top\hat\Sigma^{-1}\tilde Y$ and $\hat b=\bigl(\sum_k\hat\tau_kV_k\bigr)\hat P\tilde Y$, and $\hat PX=0$ and $\hat P\hat\Sigma\hat P=\hat P$;
-2. for every genotype vector $G$ with $G^\top\hat PG>0$, the score for $H_0:\beta=0$, the derivative at $\beta=0$ of the log-probability of the observed phenotypes given $b=\hat b$, is
+2. for every genotype vector $G$ with $G^\top\hat PG>0$, the score for $H_0:\beta=0$, the derivative at $\beta=0$ of the log-probability of the observed phenotypes given $\alpha=\hat\alpha$ and $b=\hat b$, is
 
 $$T=G^\top(y-\hat\pi_0)=G^\top\hat P\tilde Y;$$
 
-3. under the working Gaussian model $\tilde Y\sim N(X\hat\alpha,\hat\Sigma)$, the statistic $G^\top\hat P\tilde Y$ has variance $\widehat{\operatorname{Var}}(T\mid H_0)=G^\top\hat PG$ and $T^2/(G^\top\hat PG)$ has the $\chi^2_1$ distribution, to which the statistic is referred; no exact finite-sample law of $T$ for binary phenotypes is asserted;
+3. the response $X\hat\alpha+b+\varepsilon$ of the working model, with $b\sim N\bigl(0,\sum_k\hat\tau_kV_k\bigr)$ and $\varepsilon\sim N(0,\hat W^{-1})$ independent, has law $N(X\hat\alpha,\hat\Sigma)$; under this working Gaussian law of $\tilde Y$, the statistic $G^\top\hat P\tilde Y$ has variance $\widehat{\operatorname{Var}}(T\mid H_0)=G^\top\hat PG$ and $T^2/(G^\top\hat PG)$ has the $\chi^2_1$ distribution; no exact finite-sample law of $T$ for binary phenotypes is asserted;
 4. $G^\top\hat PG=\sum_{i,j}G_i\hat P_{ij}G_j$, a quadratic form in the matrix $\hat P$, which is shared by all variants.
 
-## Expansion
+## Proof sketch
 
 Penalized quasi-likelihood linearizes the logit link around the current fit, so each iteration is a linear mixed model with heteroscedastic residual variance $W^{-1}$; this is what lets binary traits keep the right mean–variance relation, unlike a linear mixed model applied directly to 0/1 outcomes, whose residual variance cannot depend on the fitted probability. $\hat P$ is the REML projection that removes the fixed covariates, so $G^\top\hat PG$ is the variance of the covariate-adjusted score. Multiple components let the model absorb population structure, cryptic relatedness and shared environment at once.
 
