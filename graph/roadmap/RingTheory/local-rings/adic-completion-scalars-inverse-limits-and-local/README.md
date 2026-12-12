@@ -2,6 +2,7 @@
 
 - [Finite algebras over complete local rings](finite-maximal-spectrum-and-bijective-lo.md)
 - [Inverse limits of modules over an adically complete ring](finite-and-surjective-and-apply-eq-zero.md)
+- [Ring maps from compatible adic reductions](ring-maps-from-compatible-adic-reductions/README.md)
 - [Adic completion of an invariant algebra](map-algebra-linear-map-injective-and-mem.md)
 - [Adic completion at a maximal ideal and localization](exists-adic-completion-localization-ring.md)
 
