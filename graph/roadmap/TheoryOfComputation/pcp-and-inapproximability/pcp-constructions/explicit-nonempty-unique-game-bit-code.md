@@ -6,11 +6,15 @@ The output word first lists $V$, $q$, and the number of constraint occurrences. 
 
 ## Depends on
 
-- [Unique games](is-unique-game.md)
+Nothing named yet.
 
 ## Proof depends on
 
 Nothing named yet.
+
+## Related topics
+
+- [Unique games](is-unique-game.md)
 
 ## Sources
 

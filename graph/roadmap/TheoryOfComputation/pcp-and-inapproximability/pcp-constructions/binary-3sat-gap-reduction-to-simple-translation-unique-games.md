@@ -2,21 +2,19 @@
 
 For every pair of reals $\varepsilon,\delta$ with $0<\varepsilon<1/2$ and $0<\delta<1/2$, there exists a [bit-coded binary gap reduction](bit-coded-binary-gap-reduction-contract.md) with completeness at least $1-\varepsilon$ and soundness at most $\delta$.
 
-Equivalently, its fixed alphabet is a binary vector space of positive dimension; every output game is finite, nonempty, explicit, unweighted, occurrence-wise simple, and bipartite from side zero to side one; every constraint is a translation in one fixed coordinate system; and one fixed finite-alphabet multi-stack machine computes the output in polynomial time. Satisfiable canonically framed three-slot inputs have a labeling satisfying at least $1-\varepsilon$ of the occurrences, while every unsatisfiable or malformed word has optimum at most $\delta$.
+Equivalently, its fixed alphabet is a binary vector space of positive dimension; every output game is finite, nonempty, explicit, unweighted, occurrence-wise simple, and bipartite from side zero to side one; every constraint is a translation in one fixed coordinate system; and one fixed finite-alphabet multi-stack machine computes the output in polynomial time. Satisfiable canonically framed three-slot inputs have a labeling satisfying at least $1-\varepsilon$ of the occurrences, while for every unsatisfiable or malformed word every labeling satisfies at most a $\delta$ fraction of the occurrences.
 
-Khot (2002) conjectured that for arbitrarily small positive completeness and soundness errors there is a constant answer size for which distinguishing unique games of value near one from those of small value is NP-hard, and called proving or disproving this an important open problem. Khot, Minzer and Safra (2023) state that the conjecture's correctness remains open and prove the 2-to-2 Games Conjecture with imperfect completeness. The checked Lean development cited below proves the stronger gap-reduction statement on this page; its accompanying preprint is unrefereed.
+Khot (2002) conjectured that for arbitrarily small positive completeness and soundness errors there is a constant answer size for which distinguishing unique games of value near one from those of small value is NP-hard, and called proving or disproving this an important open problem. Khot, Minzer and Safra (2023) state that the conjecture's correctness remains open and prove the 2-to-2 Games Conjecture with imperfect completeness. The checked Lean development cited below proves the gap-reduction statement on this page; its accompanying preprint is unrefereed.
 
 This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Depends on
 
 - [Bit-coded binary gap-reduction contract for translation unique games](bit-coded-binary-gap-reduction-contract.md)
-- [Polynomial bridge from framed CNF words to native three-SAT](framed-cnf-to-native-three-sat.md)
-- [Optimum of a unique game](ug-opt.md)
 
 ## Proof depends on
 
-Nothing named yet.
+- [Polynomial bridge from framed CNF words to native three-SAT](framed-cnf-to-native-three-sat.md)
 
 ## Related topics
 

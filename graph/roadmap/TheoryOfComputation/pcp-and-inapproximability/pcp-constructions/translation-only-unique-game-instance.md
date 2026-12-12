@@ -1,6 +1,6 @@
 # Translation-only unique-game instances
 
-Fix integers $q,s$ and a bijection between the label set $[q]$ and the binary vector space $\mathbb F_2^s$. A unique-game instance is translation-only in these coordinates when, for every constraint occurrence $e$, there is a vector $b_e\in\mathbb F_2^s$ such that for every label $z\in[q]$,
+Fix natural numbers $q,s$ and a bijection between the label set $[q]$ and the binary vector space $\mathbb F_2^s$. A unique-game instance is translation-only in these coordinates when, for every constraint occurrence $e$, there is a vector $b_e\in\mathbb F_2^s$ such that for every label $z\in[q]$,
 
 $$
 \operatorname{coord}(\pi_e(z))=\operatorname{coord}(z)+b_e.
