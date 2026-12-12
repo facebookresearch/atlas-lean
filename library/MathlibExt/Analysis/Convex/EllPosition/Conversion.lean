@@ -8,8 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.MeasureTheory.Function.L1Space.HasFiniteIntegral
+public import Mathlib.Topology.Algebra.ConstMulAction
 public import MathlibExt.Analysis.Convex.EllPosition.Lewis
 public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The `ℓ`-norm against `exp (-π ‖x‖²) dx` and against the standard Gaussian

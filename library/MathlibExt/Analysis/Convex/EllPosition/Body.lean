@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Convex.Gauge
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.LocallyConvex.Basic
+public import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # Gauges of symmetric convex bodies

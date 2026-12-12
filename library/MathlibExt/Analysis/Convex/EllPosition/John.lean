@@ -8,7 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Ring.Pow
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import MathlibExt.Analysis.Convex.EllPosition.Euclidean
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
 
 /-!
 # John's theorem: a Euclidean structure at distance `√n` from a norm

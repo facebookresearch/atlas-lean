@@ -8,7 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
+public import Mathlib.MeasureTheory.Function.L1Space.HasFiniteIntegral
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.Topology.Algebra.Module.Basic
 public import MathlibExt.Analysis.Convex.EllPosition.TrigClass
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
 
 /-!
 # Density of trigonometric polynomials in `L²` of the standard Gaussian measure
