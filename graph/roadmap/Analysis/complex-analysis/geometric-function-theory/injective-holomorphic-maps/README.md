@@ -3,6 +3,7 @@
 ## Complex
 
 - [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md)
+- [The image of a global inverse branch of a holomorphic cover](the-image-of-a-global-inverse-branch-of-a-holomorphic-cover.md)
 - [An injective holomorphic map has nonvanishing derivative](deriv-ne-zero-of-inj-on.md)
 - [The derivative of the inverse of an injective holomorphic map](has-deriv-at-inv-fun-on.md)
 - [An injective holomorphic map is biholomorphic onto its image](is-biholomorphic-on-image-of-inj-on.md)
