@@ -325,4 +325,135 @@ theorem optimal_of_same_finalDoses {m : Model ι} {A B : ℝ → ℝ} (w : Weigh
   rw [hd]
   exact (add_le_add_left hb _).trans (isMinOn_iff.mp hP.2 V hV)
 
+/-! ### A small, vulnerable group
+
+M. J. Penn and C. A. Donnelly, *Asymptotic analysis of optimal vaccination policies*, Bulletin of
+Mathematical Biology 85 (2023), article 15, doi:10.1007/s11538-022-01114-3, §§2–3 and
+Appendices A–B, use the model above unchanged (§2.1). Their analysis of a small, vulnerable
+group shrinks one group with its initial data, keeps every other datum fixed, and weights that
+group by `1 / ε` (equations (22)–(24) and (30)). -/
+
+omit [Fintype ι] in
+/-- The rate conditions of the small-group analysis: those of `Model.Valid` without its
+normalization and initial data. For every ordered pair of groups, local effectiveness
+`0 ≤ betaVV ≤ betaUV ≤ betaUU` and `betaVV ≤ betaVU ≤ betaUU`; in each group
+`0 < muU ≤ muV`. The source's constraint (18) states only the comparisons for a vaccinated
+source, `betaUV ≤ betaUU` and `betaVV ≤ betaVU`, and `muU ≤ muV`, and refers to the companion
+model for details. The proofs of its Theorems 1 and 2 (equations (A163) and (B218)–(B223)) also
+use those for a vaccinated recipient, `betaVU ≤ betaUU` and `betaVV ≤ betaUV`.
+
+Source: M. J. Penn and C. A. Donnelly, *Asymptotic analysis of optimal vaccination policies*,
+Bulletin of Mathematical Biology 85 (2023), article 15, doi:10.1007/s11538-022-01114-3, §2.1,
+equation (18), and Appendices A–B, equations (A163) and (B218)–(B223); M. J. Penn and
+C. A. Donnelly, *Optimality of Maximal-Effort Vaccination*, Bulletin of Mathematical Biology 85
+(2023), doi:10.1007/s11538-023-01179-8, for the model. -/
+structure Model.Rates (m : Model ι) : Prop where
+  protection : ∀ g j, 0 ≤ m.betaVV g j ∧ m.betaVV g j ≤ m.betaUV g j ∧
+    m.betaVV g j ≤ m.betaVU g j ∧ m.betaUV g j ≤ m.betaUU g j ∧ m.betaVU g j ≤ m.betaUU g j
+  removal : ∀ g, 0 < m.muU g ∧ m.muU g ≤ m.muV g
+
+/-- A valid model satisfies the rate conditions of the small-group analysis.
+
+Source: derived here. -/
+theorem Model.Valid.rates {m : Model ι} (h : m.Valid) : m.Rates :=
+  ⟨h.protection, h.removal⟩
+
+omit [Fintype ι] in
+/-- The small-group family of (30) and (22): group `v` of `m` gets size `ε`, initial susceptible
+mass `σ ε` and initial infected mass `(1 - σ) ε`. Every other size and initial mass, and every
+contact coefficient and removal rate, is that of `m`, so does not depend on `ε`. The group sizes
+need not sum to one: with the other sizes fixed, the members of the family cannot all keep the
+normalization (19), so it is not imposed.
+
+Source: M. J. Penn and C. A. Donnelly, *Asymptotic analysis of optimal vaccination policies*,
+Bulletin of Mathematical Biology 85 (2023), article 15, doi:10.1007/s11538-022-01114-3, equations
+(22) and (30), and Appendix A, equation (A1). -/
+def Model.smallGroup [DecidableEq ι] (m : Model ι) (v : ι) (σ ε : ℝ) : Model ι :=
+  { m with
+    size := Function.update m.size v ε
+    initialS := Function.update m.initialS v (σ * ε)
+    initialI := Function.update m.initialI v ((1 - σ) * ε) }
+
+section SmallGroup
+
+omit [Fintype ι]
+
+variable [DecidableEq ι] (m : Model ι) (v : ι) (σ ε : ℝ)
+
+@[simp] theorem Model.smallGroup_size (g : ι) :
+    (m.smallGroup v σ ε).size g = if g = v then ε else m.size g := by
+  simp [Model.smallGroup, Function.update_apply]
+
+@[simp] theorem Model.smallGroup_initialS (g : ι) :
+    (m.smallGroup v σ ε).initialS g = if g = v then σ * ε else m.initialS g := by
+  simp [Model.smallGroup, Function.update_apply]
+
+@[simp] theorem Model.smallGroup_initialI (g : ι) :
+    (m.smallGroup v σ ε).initialI g = if g = v then (1 - σ) * ε else m.initialI g := by
+  simp [Model.smallGroup, Function.update_apply]
+
+@[simp] theorem Model.smallGroup_betaUU : (m.smallGroup v σ ε).betaUU = m.betaUU := rfl
+
+@[simp] theorem Model.smallGroup_betaUV : (m.smallGroup v σ ε).betaUV = m.betaUV := rfl
+
+@[simp] theorem Model.smallGroup_betaVU : (m.smallGroup v σ ε).betaVU = m.betaVU := rfl
+
+@[simp] theorem Model.smallGroup_betaVV : (m.smallGroup v σ ε).betaVV = m.betaVV := rfl
+
+@[simp] theorem Model.smallGroup_muU : (m.smallGroup v σ ε).muU = m.muU := rfl
+
+@[simp] theorem Model.smallGroup_muV : (m.smallGroup v σ ε).muV = m.muV := rfl
+
+/-- Shrinking a group changes no rate, so it keeps the rate conditions.
+
+Source: M. J. Penn and C. A. Donnelly, *Asymptotic analysis of optimal vaccination policies*,
+Bulletin of Mathematical Biology 85 (2023), article 15, doi:10.1007/s11538-022-01114-3, equation
+(30): all other parameter values are independent of `ε`. -/
+theorem Model.Rates.smallGroup {m : Model ι} (h : m.Rates) : (m.smallGroup v σ ε).Rates :=
+  ⟨h.protection, h.removal⟩
+
+/-- The shrunken group's initial masses add up to its size `ε`, for every `σ`.
+
+Source: M. J. Penn and C. A. Donnelly, *Asymptotic analysis of optimal vaccination policies*,
+Bulletin of Mathematical Biology 85 (2023), article 15, doi:10.1007/s11538-022-01114-3, equations
+(14) and (30). -/
+theorem Model.smallGroup_initial_add :
+    (m.smallGroup v σ ε).initialS v + (m.smallGroup v σ ε).initialI v =
+      (m.smallGroup v σ ε).size v := by
+  rw [Model.smallGroup_initialS, Model.smallGroup_initialI, Model.smallGroup_size]
+  simp only [↓reduceIte]
+  ring
+
+end SmallGroup
+
+omit [Fintype ι] in
+/-- The terminal recovered counts of a program, as the nonnegative final sizes of
+equation (21): `removed` and `removedV`, truncated at zero. For an admissible program both are
+limits of nonnegative masses, so the truncation changes nothing
+(`Admissible.finalSize_unvaccinated`, `Admissible.finalSize_breakthrough`).
+
+Source: M. J. Penn and C. A. Donnelly, *Asymptotic analysis of optimal vaccination policies*,
+Bulletin of Mathematical Biology 85 (2023), article 15, doi:10.1007/s11538-022-01114-3, equation
+(21). -/
+noncomputable def Program.finalSize (P : Program ι) (g : ι) : VaccinationPriority.FinalSize :=
+  ⟨(P.removed g).toNNReal, (P.removedV g).toNNReal⟩
+
+/-- For an admissible program the unvaccinated final size is the limit `removed` itself.
+
+Source: derived here. -/
+theorem Admissible.finalSize_unvaccinated {m : Model ι} {P : Program ι} (hP : Admissible m P)
+    (g : ι) : ((P.finalSize g).unvaccinated : ℝ) = P.removed g := by
+  refine Real.coe_toNNReal _ (ge_of_tendsto (hP.limitU g) ?_)
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  exact ((hP.solves g).1 t ht).2.2.1
+
+/-- For an admissible program the breakthrough final size is the limit `removedV` itself.
+
+Source: derived here. -/
+theorem Admissible.finalSize_breakthrough {m : Model ι} {P : Program ι} (hP : Admissible m P)
+    (g : ι) : ((P.finalSize g).breakthrough : ℝ) = P.removedV g := by
+  refine Real.coe_toNNReal _ (ge_of_tendsto (hP.limitV g) ?_)
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  exact ((hP.solves g).1 t ht).2.2.2.2.2
+
 end Domains.Biology.Epidemiology.VaccinationEffort

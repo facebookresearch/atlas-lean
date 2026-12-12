@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 public section
 
 open Domains.Biology.Epidemiology.VaccinationEffort MeasureTheory Set
-open Domains.Biology.Epidemiology.VaccinationPriority (doses)
+open Domains.Biology.Epidemiology.VaccinationPriority (doses objective background FinalSize)
 
 namespace DomainsTest.Biology.Epidemiology.VaccinationEffort
 
@@ -242,6 +242,102 @@ example {m : Model Unit} {A B : ℝ → ℝ} {P Q : Program Unit}
   · refine ⟨hp, isMinOn_iff.mpr fun V _ => ?_⟩
     simp [burden, hzero]
   · simp [burden]
+
+/-! ### The small-group family -/
+
+/-- Two groups in which vaccinated members are *more* susceptible than unvaccinated ones
+(`betaVU > betaUU`). The source's printed constraint (18) allows this, but its proofs use the
+opposite comparison, so the rate conditions refuse it. -/
+private def adverseGroup : Model Bool where
+  size b := if b then 0 else 1
+  initialS b := if b then 0 else 1 / 2
+  initialI b := if b then 0 else 1 / 2
+  betaUU _ _ := 1
+  betaUV _ _ := 1
+  betaVU _ _ := 2
+  betaVV _ _ := 0
+  muU _ := 1
+  muV _ := 2
+
+example : ¬ adverseGroup.Rates := fun h => by
+  have h' := (h.protection true false).2.2.2.2
+  norm_num [adverseGroup] at h'
+
+/-- Two groups, of which `true` is the one to shrink, with locally effective vaccination:
+vaccinated sources and recipients both halve transmission. -/
+private def twoGroup : Model Bool where
+  size b := if b then 0 else 1
+  initialS b := if b then 0 else 1 / 2
+  initialI b := if b then 0 else 1 / 2
+  betaUU _ _ := 1
+  betaUV _ _ := 1 / 2
+  betaVU _ _ := 1 / 2
+  betaVV _ _ := 1 / 4
+  muU _ := 1
+  muV _ := 2
+
+example : twoGroup.Rates :=
+  ⟨fun _ _ => by norm_num [twoGroup], fun _ => by norm_num [twoGroup]⟩
+
+example : zeroModel.Rates := Model.Valid.rates (by constructor <;> simp [zeroModel])
+
+/-- A member of the small-group family keeps the rate conditions but, with sizes summing to
+`3 / 2`, is not valid: the rate conditions are strictly weaker than `Model.Valid`. -/
+example : (twoGroup.smallGroup true (1 / 2) (1 / 2)).Rates ∧
+    ¬ (twoGroup.smallGroup true (1 / 2) (1 / 2)).Valid := by
+  refine ⟨Model.Rates.smallGroup true _ _ ⟨fun _ _ => by norm_num [twoGroup],
+    fun _ => by norm_num [twoGroup]⟩, fun h => ?_⟩
+  have h' := h.normalized
+  norm_num [twoGroup] at h'
+
+/-- Shrinking group `true` sets its size and initial data from `σ` and `ε` and leaves the other
+group alone. -/
+example (ε : ℝ) : (twoGroup.smallGroup true (1 / 4) ε).size true = ε ∧
+    (twoGroup.smallGroup true (1 / 4) ε).size false = 1 ∧
+    (twoGroup.smallGroup true (1 / 4) ε).initialS true = 1 / 4 * ε ∧
+    (twoGroup.smallGroup true (1 / 4) ε).initialI true = 3 / 4 * ε ∧
+    (twoGroup.smallGroup true (1 / 4) ε).initialI false = 1 / 2 ∧
+    (twoGroup.smallGroup true (1 / 4) ε).betaVU = twoGroup.betaVU := by
+  norm_num [twoGroup]
+
+/-- At `ε = 0` the shrunken group is empty, for every `σ`. -/
+example (σ : ℝ) : (twoGroup.smallGroup true σ 0).size true = 0 ∧
+    (twoGroup.smallGroup true σ 0).initialS true = 0 ∧
+    (twoGroup.smallGroup true σ 0).initialI true = 0 := by
+  simp
+
+/-- With the other size fixed the family does not keep the normalization (19). -/
+example : ∑ b, (twoGroup.smallGroup true (1 / 2) (1 / 2)).size b = 3 / 2 := by
+  norm_num [twoGroup]
+
+example (σ ε : ℝ) :
+    (twoGroup.smallGroup true σ ε).initialS true + (twoGroup.smallGroup true σ ε).initialI true =
+      ε := by
+  simpa using Model.smallGroup_initial_add twoGroup true σ ε
+
+/-- A record that is not admissible may carry a negative count; its final size truncates it,
+so `Admissible.finalSize_unvaccinated` needs admissibility. -/
+example (b : ℝ) : ((endpoint (-1) b).finalSize ()).unvaccinated = 0 := by
+  simp [Program.finalSize, endpoint]
+
+/-- With one group the rescaled objective is that group's weighted final size divided by `ε`. -/
+example (a b ε : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (p κ : Unit → ℝ) :
+    objective () ε p κ (endpoint a b).finalSize = (a + κ () * b) / ε := by
+  simp [objective, background, FinalSize.burden, Program.finalSize, endpoint, ha, hb]
+
+/-- Terminal records for two groups: one and two unvaccinated removals, no breakthrough. -/
+private def twoRecord : Program Bool where
+  rate _ _ := 0
+  path _ _ := ⟨0, 0, 0, 0, 0, 0⟩
+  removed b := if b then 1 else 2
+  removedV _ := 0
+  finalDoses _ := 0
+
+/-- With two groups the small group `true` has weight `1 / ε` and the other group its weight
+`p false`. -/
+example (ε : ℝ) (p κ : Bool → ℝ) :
+    objective true ε p κ twoRecord.finalSize = 1 / ε + p false * 2 := by
+  norm_num [objective, background, FinalSize.burden, Program.finalSize, twoRecord]
 
 end
 
