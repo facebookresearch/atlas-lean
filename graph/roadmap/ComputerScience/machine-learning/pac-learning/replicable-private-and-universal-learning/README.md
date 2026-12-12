@@ -18,3 +18,4 @@
 - [`1`-VCL trees are Littlestone trees](has-kvcltree-one-iff.md)
 - [An infinite VCL tree gives an infinite Littlestone tree](has-infinite-littlestone-tree-of-has-inf.md)
 - [All concepts on an infinite domain](has-infinite-vcltree-univ.md)
+- [Differentially private estimation and learning](differentially-private-estimation-and-learning/README.md)
