@@ -19,9 +19,9 @@ Phase I reads an initial portion of the stream and maintains a subgraph $H$ of b
 
 ## Proof depends on
 
-- [Every graph contains a (beta, beta^-)-EDCS, and it has O(n beta) edges](../../../graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-existence-and-sparsity.md)
-- [An EDCS contains an almost 3/2-approximate maximum matching](../../../graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-three-halves-approximation.md)
-- [Edge-degree constrained subgraphs (EDCS)](../../../graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edge-degree-constrained-subgraph.md)
+- [Every graph contains a (beta, beta^-)-EDCS, and it has O(n beta) edges](../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-existence-and-sparsity.md)
+- [An EDCS contains an almost 3/2-approximate maximum matching](../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-three-halves-approximation.md)
+- [Edge-degree constrained subgraphs (EDCS)](../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edge-degree-constrained-subgraph.md)
 
 ## Sources
 

@@ -20,7 +20,7 @@ would lower the total, so it equals $\mu$, and no man prefers $\nu(m)$ to $\mu(m
 
 ## Background
 
-- [Proposer-optimality](../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/gale-shapley-algorithm/gs-matching-proposer-optimal.md): the algorithmic proof, for deferred acceptance on $n$ proposers and $n$ receivers.
+- [Proposer-optimality](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/gs-matching-proposer-optimal.md): the algorithmic proof, for deferred acceptance on $n$ proposers and $n$ receivers.
 
 ## Sources
 

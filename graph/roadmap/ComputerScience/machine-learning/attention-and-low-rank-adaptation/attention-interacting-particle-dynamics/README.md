@@ -25,4 +25,4 @@ Continuous-time interacting-particle dynamics of self-attention on the unit sphe
 
 - [Attention Lipschitz bounds and rank collapse](../attention-lipschitz-and-rank-collapse/README.md): discrete-depth rank collapse and softmax Jacobian
 - [Wasserstein gradient flows and the JKO scheme](../../../../MeasureTheory/optimal-transport/wasserstein-gradient-flows-and-the-jko-scheme/README.md): variational Wasserstein-2 gradient flows and minimizing movements
-- [Voronoi diagrams](../../../computational-geometry-and-graphics/proximity-and-geometric-algorithms/voronoi-diagrams/README.md): convexity and nearest-site geometry of Voronoi cells
+- [Voronoi diagrams](../../../computational-geometry/voronoi-diagrams/README.md): convexity and nearest-site geometry of Voronoi cells

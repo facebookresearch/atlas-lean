@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/convex-hull-algorithms/part-01/convex-hull-of-a-finite-planar-point-set.md)
+- [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
 - [Reflection of a vector in a line](../../../polygon-geometry/polygons/illumination-of-mirrored-rooms/reflect-in-line.md): the change of direction at a mirror interior.
 
 ## Proof depends on

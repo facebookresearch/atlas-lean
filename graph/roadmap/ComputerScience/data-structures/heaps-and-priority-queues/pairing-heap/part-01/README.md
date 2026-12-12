@@ -1,4 +1,4 @@
-# Pairing heap (part 1 of 10)
+# Pairing heap (part 1 of 9)
 
 - [A del Min](a-del-min-2.md)
 - [A del Min](a-del-min.md)
@@ -17,3 +17,5 @@
 - [Delta Phi del Min](delta-phi-del-min-2.md)
 - [Delta Phi del Min](delta-phi-del-min.md)
 - [Delta Phi insert](delta-phi-insert-2.md)
+- [Delta Phi insert](delta-phi-insert.md)
+- [Delta Phi link](delta-phi-link.md)

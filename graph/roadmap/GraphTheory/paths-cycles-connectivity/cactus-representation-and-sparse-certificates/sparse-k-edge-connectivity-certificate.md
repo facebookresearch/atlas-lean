@@ -10,7 +10,7 @@ equivalently (by Menger's theorem) $|\partial_H S| \ge \min\{|\partial_G S|, k\}
 
 ## Depends on
 
-- [Spanning forest of an input graph](../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/is-spanning-forest.md)
+- [Spanning forest of an input graph](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/is-spanning-forest.md)
 - [Edge cuts separating two vertices](../menger-s-theorem/is-stedge-cut.md)
 
 ## Sources

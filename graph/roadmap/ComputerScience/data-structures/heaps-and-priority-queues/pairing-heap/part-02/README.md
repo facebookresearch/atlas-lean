@@ -1,7 +1,5 @@
-# Pairing heap (part 2 of 10)
+# Pairing heap (part 2 of 9)
 
-- [Delta Phi insert](delta-phi-insert.md)
-- [Delta Phi link](delta-phi-link.md)
 - [Delta Phi merge](delta-phi-merge.md)
 - [Delta Phi pass1](delta-phi-pass1-2.md)
 - [Delta Phi pass1](delta-phi-pass1.md)
@@ -17,3 +15,7 @@
 - [Get Min defined](get-min-defined-2.md)
 - [Get Min defined](get-min-defined-3.md)
 - [Get Min defined](get-min-defined.md)
+- [Get Min is Least](get-min-is-least-2.md)
+- [Get Min is Least](get-min-is-least.md)
+- [Get Min le](get-min-le-2.md)
+- [Get Min le](get-min-le.md)

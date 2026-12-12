@@ -18,11 +18,11 @@ Necessity is immediate: every spanning $r$-arborescence contains at least one ar
 
 ## Depends on
 
-- [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
+- [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
 
 ## Proof depends on
 
-- [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
+- [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
 
 ## Sources
 

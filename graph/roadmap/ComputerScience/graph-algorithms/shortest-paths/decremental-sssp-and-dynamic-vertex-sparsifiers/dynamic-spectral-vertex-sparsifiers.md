@@ -17,7 +17,7 @@ The Schur complement equals the expected sum of terminal-to-terminal random-walk
 
 ## Proof depends on
 
-- [Spectral sparsification by effective-resistance sampling](../../traversal-and-connectivity/graph-algorithm-bounds/spectral-sparsification-by-effective-resistance.md)
+- [Spectral sparsification by effective-resistance sampling](../../graph-algorithm-bounds/spectral-sparsification-by-effective-resistance.md)
 - [Laplacian Schur complements are Laplacians and preserve terminal effective resistances](schur-complement-preserves-resistances.md)
 
 ## Sources

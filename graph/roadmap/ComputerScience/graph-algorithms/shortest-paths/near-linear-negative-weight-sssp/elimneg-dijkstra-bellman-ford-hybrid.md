@@ -19,7 +19,7 @@ Maintain distance estimates $d(\cdot)$ and alternate a Dijkstra phase, which rel
 
 ## Proof depends on
 
-- [Dijkstra's algorithm with a binary heap](../../traversal-and-connectivity/graph-algorithm-bounds/dijkstra-s-algorithm-with-a-binary-heap.md)
+- [Dijkstra's algorithm with a binary heap](../../graph-algorithm-bounds/dijkstra-s-algorithm-with-a-binary-heap.md)
 - [A feasible price function exists exactly when the graph has no negative cycle](feasible-potential-iff-no-negative-cycle.md)
 - [Dense Dijkstra's algorithm](../dijkstra-s-algorithm/dijkstra.md)
 - [Bellman–Ford algorithm](../bellman-ford-algorithm/bellman-ford.md)

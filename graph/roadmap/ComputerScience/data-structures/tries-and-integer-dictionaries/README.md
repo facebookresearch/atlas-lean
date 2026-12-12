@@ -2,12 +2,12 @@
 
 Tries, radix tries, suffix arrays and trees, van Emde Boas trees, x-fast/y-fast tries and fusion trees.
 
-- [Fusion Trees](fusion-trees/README.md)
 - [Radix trie](radix-trie/README.md)
-- [Recursive van Emde Boas Trees](recursive-van-emde-boas-trees/README.md)
 - [Suffix array](suffix-array/README.md)
 - [Suffix tree](suffix-tree/README.md)
 - [Trie](trie/README.md)
 - [Van Emde Boas tree](van-emde-boas-tree/README.md)
 - [X-fast trie](x-fast-trie/README.md)
 - [Y-fast trie](y-fast-trie/README.md)
+- [Fusion Trees](fusion-trees/README.md)
+- [Recursive van Emde Boas Trees](recursive-van-emde-boas-trees/README.md)

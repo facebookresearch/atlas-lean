@@ -35,12 +35,12 @@ because every edge with both endpoints in $U$ contributes $u_e + u_e \equiv 0$, 
 ## Depends on
 
 - [Edmonds–Johnson b-matching polytope theorem](edmonds-johnson-b-matching-polytope.md)
-- [Every symmetric submodular function has a Gomory-Hu tree](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/gomory-hu-trees/gomory-hu-existence.md)
+- [Every symmetric submodular function has a Gomory-Hu tree](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/gomory-hu-existence.md)
 
 ## Proof depends on
 
-- [Every symmetric submodular function has a Gomory-Hu tree](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/gomory-hu-trees/gomory-hu-existence.md)
-- [Flow equivalence of Gomory-Hu trees](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/gomory-hu-trees/gomory-hu-flow-equivalence.md)
+- [Every symmetric submodular function has a Gomory-Hu tree](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/gomory-hu-existence.md)
+- [Flow equivalence of Gomory-Hu trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/gomory-hu-flow-equivalence.md)
 - [Edmonds–Johnson b-matching polytope theorem](edmonds-johnson-b-matching-polytope.md)
 
 ## Sources

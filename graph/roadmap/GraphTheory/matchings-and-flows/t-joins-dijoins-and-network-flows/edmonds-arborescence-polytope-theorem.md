@@ -26,12 +26,12 @@ For (1), total dual integrality of the $r$-cut covering system is proved directl
 
 ## Depends on
 
-- [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
+- [Spanning out-arborescences as rooted trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/is-branching-some-iff-is-rooted-tree.md)
 - [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 
-- [Correctness and optimality of Chu-Liu/Edmonds](../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/optimum-arborescences-and-branchings/chu-liu-edmonds-correctness.md)
+- [Correctness and optimality of Chu-Liu/Edmonds](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/chu-liu-edmonds-correctness.md)
 - [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources

@@ -1,7 +1,5 @@
-# Braun-tree priority queues (part 2 of 8)
+# Braun-tree priority queues (part 2 of 7)
 
-- [Del Left size](del-left-size.md)
-- [Del Left some of ne leaf](del-left-some-of-ne-leaf.md)
 - [Del Left spec](del-left-spec.md)
 - [Del Left](del-left.md)
 - [Del Min height](del-min-height.md)
@@ -17,3 +15,7 @@
 - [Heap Merge](heap-merge.md)
 - [Heap node](heap-node.md)
 - [Heap Of A](heap-of-a.md)
+- [Heap Of B](heap-of-b.md)
+- [Heap sift Down](heap-sift-down.md)
+- [Heapify correct](heapify-correct.md)
+- [Heapify snd](heapify-snd.md)

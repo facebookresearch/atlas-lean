@@ -4,7 +4,7 @@ An editorial selection of 100 original mathematical research works on matching a
 
 For each work the entry gives the final venue and its date, and, where an earlier refereed version is documented (a conference paper, or online publication before the issue), that event too; the dates are the earliest documented in the sources checked. "Read" records how much of the work was read for this page. Pages on this site that state a work's own contribution are linked as such; background pages on stable matchings, deferred acceptance and random assignment are prerequisites, not coverage of the works below.
 
-Background pages: [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md), [Gale–Shapley algorithm](../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/gale-shapley-algorithm/README.md), [Lattice of stable matchings](lattice-of-stable-matchings/README.md), [Rural hospitals theorem](rural-hospitals-theorem/README.md), [Housing markets](housing-markets/README.md), [Random assignment](../social-choice/random-assignment/README.md).
+Background pages: [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md), [Gale–Shapley algorithm](../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/README.md), [Lattice of stable matchings](lattice-of-stable-matchings/README.md), [Rural hospitals theorem](rural-hospitals-theorem/README.md), [Housing markets](housing-markets/README.md), [Random assignment](../social-choice/random-assignment/README.md).
 
 ## Matching with contracts, substitutes and trading networks
 

@@ -14,7 +14,7 @@ $$(k+1)\log(md) \le (m - k - 1)\log\sigma .$$
 
 ## Depends on
 
-- [Kruskal's algorithm gives a minimum spanning forest](../../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/kruskal-minimal.md)
+- [Kruskal's algorithm gives a minimum spanning forest](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 - [The LCP array](../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lcp-array.md)
 
 ## Proof depends on

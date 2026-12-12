@@ -5,8 +5,8 @@
 ## Depends on
 
 - [Sets with no three collinear points](../../part-01/convex-and-general-position-of-point-sets/non-trilinear.md)
-- [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/convex-hull-algorithms/part-01/convex-hull-of-a-finite-planar-point-set.md)
-- [Straight-line triangulation of a planar point set (the underlying definition, without the Delaunay condition)](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/delaunay-triangulation.md)
+- [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
+- [Straight-line triangulation of a planar point set (the underlying definition, without the Delaunay condition)](../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md)
 
 ## Proof depends on
 

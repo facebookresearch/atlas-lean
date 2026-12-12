@@ -2,7 +2,7 @@
 
 **Question as posed (TOPP 7).** For $n$ points in $d$-dimensional Euclidean space, count the distinct subsets of size $k$ that can be selected by an open halfspace. How large can this count be as a function of $n$ and $k$ for fixed $d$? The source also asks for the corresponding extremal complexity of a level in a hyperplane arrangement.
 
-Related Atlas material: [Point–line duality](../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/arrangements-and-duality/part-02/point-line-duality.md).
+Related Atlas material: [Point–line duality](../../../../ComputerScience/computational-geometry/arrangements-and-duality/point-line-duality.md).
 
 ## Depends on
 

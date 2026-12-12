@@ -7,7 +7,7 @@ The subscript is the total number $6m$ of cones; the bound applies starting with
 ## Depends on
 
 - [Incoming-edge pruning in a Yao–Yao graph](../incoming-pruning-in-a-yao-yao-graph.md), using the common half-open sector grid.
-- [Geometric spanner](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/well-separated-pair-decompositions/geometric-spanner.md), with Euclidean edge lengths.
+- [Geometric spanner](../../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md), with Euclidean edge lengths.
 
 ## Proof depends on
 

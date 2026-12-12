@@ -31,6 +31,7 @@
 - [Reconstruction of a binary word from its relative position function](letter-position-reconstruction.md)
 - [Reflection of binary words and relative position](reflection-image-and-relative-position.md)
 - [Periodicity of the gaps between the $b$'s](letter-position-diff-periodic-iff-delete.md)
+- [Cancellation on a single infinite continuation](deletion-iterate-prepend-eq-iff.md)
 - [Prepending an equilibrious word is undone by deletion](is-equilibrious-word-iff-deletion-iterat.md)
 - [Prepending an equilibrious word shifts the position functions](letter-position-prepend-equilibrious.md)
 - [Position functions of a cloned word](letter-position-clone.md)

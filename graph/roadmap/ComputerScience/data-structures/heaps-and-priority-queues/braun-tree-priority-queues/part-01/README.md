@@ -1,4 +1,4 @@
-# Braun-tree priority queues (part 1 of 8)
+# Braun-tree priority queues (part 1 of 7)
 
 - [Braun del Min](braun-del-min.md)
 - [Braun del Min2](braun-del-min2.md)
@@ -17,3 +17,5 @@
 - [Del Left mset sub](del-left-mset-sub.md)
 - [Del Left mset](del-left-mset.md)
 - [Del Left set](del-left-set.md)
+- [Del Left size](del-left-size.md)
+- [Del Left some of ne leaf](del-left-some-of-ne-leaf.md)

@@ -8,7 +8,7 @@ The Open Problems Project records problem 47 as settled by this result (status l
 
 ## Depends on
 
-- [Simple polygons](../../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/simple-polygons.md): the targets bound planar regions of equal area.
+- [Simple polygons](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md): the targets bound planar regions of equal area.
 - [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md): the incidence graph of the construction is a chain.
 - [Planar configurations of a hinged figure](../planar-configurations-of-a-hinged-figure.md): both tilings and intermediate placements must be legal.
 

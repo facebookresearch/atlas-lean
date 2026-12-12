@@ -15,7 +15,7 @@ The leading constant is approximately $6.03$. The asymptotic bound does not say 
 ## Depends on
 
 - [Incoming-edge pruning in a Yao–Yao graph](../incoming-pruning-in-a-yao-yao-graph.md), using the left-closed convention.
-- [Geometric spanner](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/well-separated-pair-decompositions/geometric-spanner.md).
+- [Geometric spanner](../../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md).
 
 ## Proof depends on
 

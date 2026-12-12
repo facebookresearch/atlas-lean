@@ -5,12 +5,12 @@ Traverse a simple closed curve once in the oriented Euclidean plane. Suppose it 
 ## Depends on
 
 - [Signed bending and the change of tangent angle on an arc](bending-at-arbitrary-speed.md)
-- [Simple polygons](../../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/simple-polygons.md)
+- [Simple polygons](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md)
 
 ## Proof depends on
 
-- [Interior and exterior of a simple polygon](../../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-02/jordan-curve-theorem-for-polygons.md)
-- [Triangulating a simple polygon](../../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/triangulation-theorem-for-simple-polygons.md)
+- [Interior and exterior of a simple polygon](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/jordan-curve-theorem-for-polygons.md)
+- [Triangulating a simple polygon](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/triangulation-theorem-for-simple-polygons.md)
 
 ## Expansion
 

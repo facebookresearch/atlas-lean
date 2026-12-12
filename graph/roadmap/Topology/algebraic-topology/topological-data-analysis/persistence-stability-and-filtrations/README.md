@@ -19,4 +19,4 @@ Geometric filtrations and stability theorems for one-parameter persistent homolo
 - [Simplicial complexes from point clouds](../simplicial-complexes-from-point-clouds/README.md): nerves, intrinsic Čech and Vietoris–Rips complexes, and the Rips–Čech interleaving.
 - [Persistence modules and barcodes](../persistence-modules-and-barcodes/README.md): Crawley-Boevey interval decompositions, interleavings, matchings, and bottleneck and Wasserstein distances.
 - [Persistent homology of simplicial filtrations](../persistent-homology-of-simplicial-filtrations/README.md): simplicial chains, persistent Betti numbers, and barcodes of finite filtrations.
-- [Delaunay triangulations](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/README.md): planar Voronoi cells, Delaunay triangulations, and planar alpha complexes.
+- [Delaunay triangulations](../../../../ComputerScience/computational-geometry/delaunay-triangulations/README.md): planar Voronoi cells, Delaunay triangulations, and planar alpha complexes.

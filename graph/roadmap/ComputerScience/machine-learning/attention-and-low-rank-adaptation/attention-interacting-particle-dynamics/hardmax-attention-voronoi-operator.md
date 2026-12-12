@@ -19,12 +19,12 @@ The associated **hardmax spherical vector field** is $F_i^{\infty}(x) = \mathbf{
 ## Depends on
 
 - [Continuous-time spherical self-attention ODE](continuous-time-self-attention-ode.md)
-- [Nearest-site membership](../../../computational-geometry-and-graphics/proximity-and-geometric-algorithms/voronoi-diagrams/part-01/mem-voronoi-nearest-sites-iff.md)
+- [Nearest-site membership](../../../computational-geometry/voronoi-diagrams/mem-voronoi-nearest-sites-iff.md)
 
 ## Proof depends on
 
 - [Continuous-time spherical self-attention ODE](continuous-time-self-attention-ode.md)
-- [Nearest-site membership](../../../computational-geometry-and-graphics/proximity-and-geometric-algorithms/voronoi-diagrams/part-01/mem-voronoi-nearest-sites-iff.md)
+- [Nearest-site membership](../../../computational-geometry/voronoi-diagrams/mem-voronoi-nearest-sites-iff.md)
 
 ## Sources
 

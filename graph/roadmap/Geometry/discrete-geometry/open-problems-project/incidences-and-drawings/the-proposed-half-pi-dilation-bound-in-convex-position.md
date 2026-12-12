@@ -4,12 +4,12 @@
 
 **Published result.** No. Bose, Devroye, Löffler, Snoeyink and Verma construct a finite set in convex position whose Delaunay triangulation has dilation greater than $1.5810$, hence greater than $\pi/2$.
 
-Related Atlas material: [The Delaunay triangulation is a geometric spanner](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-02/the-delaunay-triangulation-is-a-geometric-spanner.md).
+Related Atlas material: [The Delaunay triangulation is a geometric spanner](../../../../ComputerScience/computational-geometry/delaunay-triangulations/the-delaunay-triangulation-is-a-geometric-spanner.md).
 
 ## Depends on
 
-- [Geometric spanner](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/well-separated-pair-decompositions/geometric-spanner.md)
-- [Delaunay triangulation](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/delaunay-triangulation.md)
+- [Geometric spanner](../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md)
+- [Delaunay triangulation](../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md)
 
 ## Proof depends on
 

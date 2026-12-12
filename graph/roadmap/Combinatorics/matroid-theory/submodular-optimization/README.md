@@ -16,5 +16,5 @@ Continuous extensions and optimization algorithms for submodular set functions: 
 
 - [Matroid polytopes and polymatroids](../matroid-polytopes-and-polymatroids/README.md): base polyhedra and Edmonds' polymatroid greedy theorem.
 - [Submodular maximization and oracle complexity](../../../ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/README.md): Nemhauser–Wolsey–Fisher cardinality-constrained greedy and value-oracle lower bounds.
-- [Deterministic global minimum cuts](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/deterministic-global-minimum-cuts/README.md): Queyranne's algorithm for symmetric submodular minimization.
+- [Deterministic global minimum cuts](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/deterministic-global-minimum-cuts/README.md): Queyranne's algorithm for symmetric submodular minimization.
 - [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): geometric separation and convex minimization.

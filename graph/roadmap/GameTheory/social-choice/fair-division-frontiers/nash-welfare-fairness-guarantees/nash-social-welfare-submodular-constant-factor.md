@@ -13,7 +13,7 @@ First assign to each agent at most one good via a maximum-weight matching in whi
 
 ## Proof depends on
 
-- [Correctness of the Hungarian algorithm](../../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/auction-algorithm-for-assignment/hungarian-algorithm.md)
+- [Correctness of the Hungarian algorithm](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/hungarian-algorithm.md)
 
 ## Sources
 

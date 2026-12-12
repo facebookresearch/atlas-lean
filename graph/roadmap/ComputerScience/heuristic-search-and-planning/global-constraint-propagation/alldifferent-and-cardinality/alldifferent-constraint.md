@@ -6,13 +6,13 @@ Let $X_C=(x_1,\dots,x_p)$, $p\ge1$, be distinct variables with finite domains $D
 
 - The constraint $\mathrm{ALLDIFFERENT}(x_1,\dots,x_p)$ allows exactly the tuples $(d_1,\dots,d_p)\in D_1\times\dots\times D_p$ with $d_u\ne d_v$ for all $u\ne v$ (Régin's *constraint of difference*).
 - Its **value graph** is the bipartite graph $GV(C)$ with vertex classes $X_C$ and $V$ (disjoint copies) and an edge $(x_i,a)$ iff $a\in D_i$. Régin takes $V=D_1\cup\dots\cup D_p$; values outside every domain are isolated vertices and change nothing below.
-- A [matching](../../../graph-algorithms/spanning-trees-and-matchings/maximum-bipartite-matching/is-matching.md) $M$ (no two edges share a vertex) **covers** $X_C$ when every $x_i$ is an endpoint of an edge of $M$. A matching covering $X_C$ is a maximum matching of $GV(C)$, since no matching has more than $p$ edges.
+- A [matching](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching.md) $M$ (no two edges share a vertex) **covers** $X_C$ when every $x_i$ is an endpoint of an edge of $M$. A matching covering $X_C$ is a maximum matching of $GV(C)$, since no matching has more than $p$ edges.
 
 The map sending an allowed tuple $(d_1,\dots,d_p)$ to the edge set $\{(x_i,d_i)\}$ is a bijection between allowed tuples and matchings of $GV(C)$ that cover $X_C$. In particular the constraint has an allowed tuple iff a maximum matching of $GV(C)$ has $p$ edges; an empty domain makes it unsatisfiable. Conversely, every finite bipartite graph with classes $L=\{1,\dots,p\}$ and $R$ is the value graph, over $V=R$, of the ALLDIFFERENT constraint with $D_i$ the set of neighbours of $i$; when $|R|=p$, the matchings covering the variables are exactly the perfect matchings of the graph.
 
 ## Depends on
 
-- [Matching in a bipartite graph](../../../graph-algorithms/spanning-trees-and-matchings/maximum-bipartite-matching/is-matching.md): matchings of the value graph.
+- [Matching in a bipartite graph](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching.md): matchings of the value graph.
 
 ## Proof depends on
 

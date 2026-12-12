@@ -6,14 +6,14 @@ Let $X=(x_1,\dots,x_k)$, $k\ge1$, be distinct variables with finite domains $D_1
 
 - The **global cardinality constraint** $\mathrm{GCC}(X,(l_i),(u_i))$ allows exactly the tuples $P\in D_1\times\dots\times D_k$ with $l_i\le\#(a_i,P)\le u_i$ for every $i$. With all $l_i=0$ and $u_i=1$ it is [ALLDIFFERENT](alldifferent-constraint.md).
 - The **value network** $G(C)$ has vertices $s$, $t$, one vertex per variable and one per value (all distinct), and the arcs $(s,x_j)$ with bounds $[1,1]$, $(x_j,a_i)$ with bounds $[0,1]$ whenever $a_i\in D_j$ (the value-graph edges oriented from variables to values), and $(a_i,t)$ with bounds $[l_i,u_i]$.
-- A **feasible flow** of $G(C)$ is a function $f$ on its arcs with $\mathrm{lower}(e)\le f(e)\le\mathrm{upper}(e)$ on every arc and conservation at every vertex other than $s$ and $t$. Since all arcs leaving $s$ are fixed to 1, every feasible flow sends exactly $k$ units from $s$ to $t$; equivalently it is a [flow with bounds and prescribed net inflows](../../../graph-algorithms/network-flows-and-cuts/bounded-circulations/circulations-with-bounds-by-maximum-flow.md) $b_s=-k$, $b_t=k$ and $b_v=0$ elsewhere.
+- A **feasible flow** of $G(C)$ is a function $f$ on its arcs with $\mathrm{lower}(e)\le f(e)\le\mathrm{upper}(e)$ on every arc and conservation at every vertex other than $s$ and $t$. Since all arcs leaving $s$ are fixed to 1, every feasible flow sends exactly $k$ units from $s$ to $t$; equivalently it is a [flow with bounds and prescribed net inflows](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/circulations-with-bounds-by-maximum-flow.md) $b_s=-k$, $b_t=k$ and $b_v=0$ elsewhere.
 
 The map sending an allowed tuple $P$ to the flow with $f(s,x_j)=1$, $f(x_j,a)=1$ iff $P_j=a$ and $f(a_i,t)=\#(a_i,P)$ is a bijection between allowed tuples and integral feasible flows of $G(C)$.
 
 ## Depends on
 
 - [The ALLDIFFERENT constraint and its value graph](alldifferent-constraint.md): the value graph, and the special case $l_i=0$, $u_i=1$.
-- [Flows with bounds and supplies by maximum flow](../../../graph-algorithms/network-flows-and-cuts/bounded-circulations/circulations-with-bounds-by-maximum-flow.md): flows with lower and upper arc bounds and prescribed net inflows.
+- [Flows with bounds and supplies by maximum flow](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/circulations-with-bounds-by-maximum-flow.md): flows with lower and upper arc bounds and prescribed net inflows.
 
 ## Proof depends on
 

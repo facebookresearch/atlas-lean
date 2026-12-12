@@ -12,7 +12,7 @@ $L_{ij} = 1$ exactly when the observed number of $i$-$j$ edges equals the number
 
 ## Depends on
 
-- [Delaunay triangulation](../../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/delaunay-triangulation.md)
+- [Delaunay triangulation](../../../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md)
 
 ## Remarks
 

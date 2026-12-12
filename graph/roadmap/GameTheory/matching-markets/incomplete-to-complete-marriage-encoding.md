@@ -50,7 +50,7 @@ No unconditional bijection between stable matchings with singles and stable perf
 ## Related topics
 
 - [Bridge to the stable marriage model](rural-hospitals-theorem/stable-with-singles-iff-stable-perfect-matching.md)
-- [The Gale-Shapley matching](../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/gale-shapley-algorithm/gs-matching.md)
+- [The Gale-Shapley matching](../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/gs-matching.md)
 
 ## Sources
 

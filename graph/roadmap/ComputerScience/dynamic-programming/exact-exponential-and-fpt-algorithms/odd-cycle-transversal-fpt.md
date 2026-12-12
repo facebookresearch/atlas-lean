@@ -14,7 +14,7 @@ Iterative compression over $n$ vertices, at most $3^{k+1}$ guesses per compressi
 ## Proof depends on
 
 - [Odd cycle transversal compression via minimum vertex separators](oct-compression-step.md)
-- [Minimum vertex separators by vertex splitting](../../graph-algorithms/network-flows-and-cuts/flow-decompositions-separators-and-chain-covers/minimum-vertex-separators.md)
+- [Minimum vertex separators by vertex splitting](../../graph-algorithms/spanning-trees-flows-matchings/flow-decompositions-separators-and-chain-covers/minimum-vertex-separators.md)
 
 ## Sources
 

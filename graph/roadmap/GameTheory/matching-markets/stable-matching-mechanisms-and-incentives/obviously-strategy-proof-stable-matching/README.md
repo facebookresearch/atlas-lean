@@ -21,7 +21,7 @@ When the women's priorities are aligned enough, the men-optimal stable matching 
 
 - [Stable matching mechanisms and incentives](../README.md): strategy-proofness of the men-optimal stable mechanism.
 - [Rural hospitals theorem](../../rural-hospitals-theorem/README.md): every stable matching matches the same agents, which pins down the strategy-proof stable rule.
-- [Gale–Shapley algorithm](../../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/gale-shapley-algorithm/README.md): deferred acceptance, which computes the men-optimal stable matching.
+- [Gale–Shapley algorithm](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/README.md): deferred acceptance, which computes the men-optimal stable matching.
 
 ## Sources
 

@@ -6,7 +6,7 @@ Can every such polygon be made regular in finitely many moves, with every polygo
 
 ## Depends on
 
-- [Simple polygon boundary](../../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-02/is-simple-polygon.md), for the starting and intermediate polygons.
+- [Simple polygon boundary](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/is-simple-polygon.md), for the starting and intermediate polygons.
 
 ## Proof depends on
 
