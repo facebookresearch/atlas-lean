@@ -402,7 +402,8 @@ to $(x\bar y, |x|^2)$, so this homeomorphism identifies the spherical Hopf proje
 with the actual projectivization map on unit pairs.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Example 4.46, p. 378. The formula uses right quaternionic lines. -/
+author's online edition, Example 4.46, p. 378, for $\mathbb{HP}^1=S^4$. The explicit
+coordinate homeomorphism with right quaternionic lines is derived here. -/
 def projectiveLine : Line ≃ₜ Base := by
   have sur : Surjective descend := by
     intro b; obtain ⟨v, rfl⟩ := onto b; exact ⟨line v, descend_line v⟩
