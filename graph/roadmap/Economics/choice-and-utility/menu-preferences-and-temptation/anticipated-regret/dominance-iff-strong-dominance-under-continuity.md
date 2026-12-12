@@ -22,11 +22,13 @@ The preference satisfies:
 
 **Lemma.** If $\succsim$ is a weak order (complete and transitive) satisfying continuity, then it satisfies dominance if and only if it satisfies strong dominance.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites. Proof (Appendix C.1):
 
