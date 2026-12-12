@@ -57,7 +57,8 @@ example : ¬ ∃ x ∈ Set.Icc (0 : Fin 1 → ℝ) 1, ∃ p ∈ Set.Icc (1 : Fin
     rw [Matrix.one_mulVec]
     have hi : i = 0 := Subsingleton.elim _ _
     subst i
-    simp [stateParameterMonomials, inflow, mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+    simp [stateParameterMonomials, inflow, mulVec, dotProduct, Fin.sum_univ_two]
+    ring
   · intro x _ p hp j
     have hlo : 1 ≤ p 0 := hp.1 0
     have hhi : p 0 ≤ 2 := hp.2 0
