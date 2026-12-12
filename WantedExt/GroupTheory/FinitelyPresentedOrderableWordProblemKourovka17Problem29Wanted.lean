@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FinitelyPresentedGroup
-public import WantedExt.GroupTheory.WordProblemSolvableShared
+public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
 @[expose] public section
 
@@ -26,14 +26,15 @@ namespace MathlibExt.GroupTheory.FinitelyPresentedOrderableWordProblemKourovka17
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.29 (V. V.
-Bludov, A. M. W. Glass). UnsolvedMath record UM-00701331 (`KOU-17.29`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Bludov, A. M. W. Glass). UnsolvedMath record UM-00701331 (`KOU-17.29`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 "Construct" is formalized as existence. Orderable means two-sided orderable: a linear order
 invariant under left and right multiplication. Finitely presented is Mathlib's
 `Group.IsFinitelyPresented`; the word problem for a finite generating family `gens : Fin k → G` is
 the set of words spelling `1`, insoluble when not computable: the shared predicate
-`WordProblemSolvable (FreeGroup.lift gens)` of `WantedExt.GroupTheory.WordProblemSolvableShared`
+`WordProblemSolvable (FreeGroup.lift gens)` of `MathlibExt.GroupTheory.WordProblemSolvableShared`
 fails.
 -/
 

@@ -10,14 +10,17 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Analysis.Meromorphic.NormalForm
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import MathlibExt.Analysis.Complex.ArgumentPrinciple
 
 /-!
 # Rouché's theorem for the disc
 
-Proves `Wanted` entry `rouche_closedBall`.
+Compares zero counts for analytic functions on a disc and for meromorphic functions
+in normal form with an analytic perturbation.
 -/
 
 @[expose] public section
@@ -162,6 +165,16 @@ private theorem aux_bridge {c : ℂ} {R : ℝ}
     have hmap : ENat.map Nat.cast (analyticOrderAt f w) = ⊤ := hbridge ▸ htop
     exact (ENat.map_eq_top_iff).mp hmap
 
+/-- For any finite set `s` of points and any exponents `m`, the root-factor product
+`∏ a ∈ s, (z - a) ^ m a` is nonzero at every point `z ∉ s`. -/
+private theorem prod_sub_pow_ne_zero {s : Finset ℂ} (m : ℂ → ℕ) {z : ℂ} (hz : z ∉ s) :
+    ∏ a ∈ s, (z - a) ^ m a ≠ 0 := by
+  rw [Finset.prod_ne_zero_iff]
+  intro a ha
+  apply pow_ne_zero
+  apply sub_ne_zero.mpr
+  exact fun hza => hz (hza ▸ ha)
+
 private theorem aux_h_at_mem {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ → ℂ} {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
     (hmemBall : ∀ a ∈ Z, a ∈ Metric.ball c R)
     (h1m : ∀ a ∈ Z, 1 ≤ m a)
@@ -179,12 +192,8 @@ private theorem aux_h_at_mem {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ
   have hgAW : AnalyticAt ℂ (g w) w := hgA w
   have hRW : AnalyticAt ℂ (fun z => ∏ b ∈ Z.erase w, (z - b) ^ m b) w :=
     Finset.analyticAt_fun_prod _ (fun b hb => by fun_prop)
-  have hRw0 : (∏ b ∈ Z.erase w, (w - b) ^ m b) ≠ 0 := by
-    rw [Finset.prod_ne_zero_iff]
-    intro b hb
-    apply pow_ne_zero
-    apply sub_ne_zero.mpr
-    exact Ne.symm (Finset.ne_of_mem_erase hb)
+  have hRw0 : (∏ b ∈ Z.erase w, (w - b) ^ m b) ≠ 0 :=
+    prod_sub_pow_ne_zero m (Finset.notMem_erase w Z)
   have hfq : ∀ᶠ z in nhdsWithin w ({w}ᶜ : Set ℂ), f z ≠ 0 := by
     have hgnear : ∀ᶠ z in nhds w, g w z ≠ 0 :=
       hgAW.continuousAt.eventually_ne hg0W
@@ -229,6 +238,15 @@ private theorem aux_h_at_mem {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ
       exact mul_div_mul_left _ _ hpow
   exact (hgAW.fun_div hRW hRw0).congr (Filter.EventuallyEq.symm heq)
 
+/-- If `z ∈ s` and `1 ≤ m z`, then the root-factor product `∏ a ∈ s, (z - a) ^ m a`
+vanishes at `z`. -/
+private theorem prod_sub_pow_eq_zero {s : Finset ℂ} {m : ℂ → ℕ} {z : ℂ} (hz : z ∈ s)
+    (hm : 1 ≤ m z) :
+    ∏ a ∈ s, (z - a) ^ m a = 0 := by
+  apply Finset.prod_eq_zero hz
+  rw [sub_self]
+  exact zero_pow (by omega)
+
 private theorem aux_h_at_notmem
     {Z : Finset ℂ} {m : ℂ → ℕ} {g : ℂ → ℂ → ℂ} {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
     (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R))
@@ -238,25 +256,14 @@ private theorem aux_h_at_notmem
       else f z / ∏ a ∈ Z, (z - a) ^ m a))
     {w : ℂ} (hw : w ∈ Metric.closedBall c R) (hwZ : w ∉ Z) :
     AnalyticAt ℂ h w := by
-  have hPzero : ∀ z ∈ Z, ∏ a ∈ Z, (z - a) ^ m a = 0 := by
-    intro z hz
-    apply Finset.prod_eq_zero hz
-    rw [sub_self]
-    exact zero_pow (by have := h1m z hz; omega)
-  have hPw : ∏ a ∈ Z, (w - a) ^ m a ≠ 0 := by
-    intro hcon
-    rw [Finset.prod_eq_zero_iff] at hcon
-    obtain ⟨b, hbZ, hb0⟩ := hcon
-    have hmb : m b ≠ 0 := by have := h1m b hbZ; omega
-    have : w = b := sub_eq_zero.mp ((pow_eq_zero_iff hmb).mp hb0)
-    exact hwZ (this ▸ hbZ)
+  have hPw : ∏ a ∈ Z, (w - a) ^ m a ≠ 0 := prod_sub_pow_ne_zero m hwZ
   have hPA : AnalyticAt ℂ (fun z => ∏ a ∈ Z, (z - a) ^ m a) w :=
     Finset.analyticAt_fun_prod _ (fun a ha => by fun_prop)
   have heq : ∀ᶠ z in nhds w, h z = f z / ∏ a ∈ Z, (z - a) ^ m a := by
     have hPnear : ∀ᶠ z in nhds w, ∏ a ∈ Z, (z - a) ^ m a ≠ 0 :=
       hPA.continuousAt.eventually_ne hPw
     filter_upwards [hPnear] with z hz
-    rw [hdef z, ite_eq_right (fun hzZ => hz (hPzero z hzZ))]
+    rw [hdef z, ite_eq_right (fun hzZ => hz (prod_sub_pow_eq_zero hzZ (h1m z hzZ)))]
   exact ((hf w hw).fun_div hPA hPw).congr (Filter.EventuallyEq.symm heq)
 
 private theorem aux_factor {c : ℂ} {R : ℝ} {f : ℂ → ℂ}
@@ -310,20 +317,6 @@ private theorem aux_factor {c : ℂ} {R : ℝ} {f : ℂ → ℂ}
   have hg0Pt : ∀ a ∈ Z, g a a ≠ 0 := fun a ha => ((hmg a).2 ha).1
   have hfac' : ∀ a ∈ Z, ∀ z, f z = (z - a) ^ m a * g a z :=
     fun a ha => ((hmg a).2 ha).2.1
-  have hPzero : ∀ z ∈ Z, ∏ a ∈ Z, (z - a) ^ m a = 0 := by
-    intro z hz
-    apply Finset.prod_eq_zero hz
-    rw [sub_self]
-    exact zero_pow (by have := h1m z hz; omega)
-  have hPne : ∀ z, z ∉ Z → ∏ a ∈ Z, (z - a) ^ m a ≠ 0 := by
-    intro z hz
-    rw [Finset.prod_ne_zero_iff]
-    intro a ha hzero
-    apply hz
-    have hma : m a ≠ 0 := by have := h1m a ha; omega
-    have hza2 : z = a := sub_eq_zero.mp ((pow_eq_zero_iff hma).mp hzero)
-    rw [hza2]
-    exact ha
   set h : ℂ → ℂ := fun z => if z ∈ Z then g z z / ∏ b ∈ Z.erase z, (z - b) ^ m b
     else f z / ∏ a ∈ Z, (z - a) ^ m a with hhdef
   have hdef : ∀ z, h z = (if z ∈ Z then g z z / ∏ b ∈ Z.erase z, (z - b) ^ m b
@@ -332,27 +325,21 @@ private theorem aux_factor {c : ℂ} {R : ℝ} {f : ℂ → ℂ}
     intro z
     rw [hdef z]
     by_cases hzZ : z ∈ Z
-    · rw [ite_eq_left hzZ, hPzero z hzZ, mul_zero]
+    · rw [ite_eq_left hzZ, prod_sub_pow_eq_zero hzZ (h1m z hzZ), mul_zero]
       have h1 := hfacPt z hzZ z
       have hmz : m z ≠ 0 := by have := h1m z hzZ; omega
       rw [h1, sub_self, zero_pow hmz, zero_mul]
     · rw [ite_eq_right hzZ]
-      exact (div_mul_cancel₀ _ (hPne z hzZ)).symm
+      exact (div_mul_cancel₀ _ (prod_sub_pow_ne_zero m hzZ)).symm
   have hne : ∀ z ∈ Metric.closedBall c R, h z ≠ 0 := by
     intro w hw hcon
     have hfw : f w = 0 := by rw [hfac_all w, hcon, zero_mul]
     by_cases hwB : w ∈ Metric.ball c R
     · by_cases hwZ : w ∈ Z
-      · have hRw0 : (∏ b ∈ Z.erase w, (w - b) ^ m b) ≠ 0 := by
-          rw [Finset.prod_ne_zero_iff]
-          intro b hb
-          apply pow_ne_zero
-          apply sub_ne_zero.mpr
-          exact Ne.symm (Finset.ne_of_mem_erase hb)
-        rw [hdef w, ite_eq_left hwZ] at hcon
+      · rw [hdef w, ite_eq_left hwZ] at hcon
         rcases div_eq_zero_iff.mp hcon with hL | hR
         · exact (hg0Pt w hwZ) hL
-        · exact hRw0 hR
+        · exact prod_sub_pow_ne_zero m (Finset.notMem_erase w Z) hR
       · have hDz : MeromorphicOn.divisor f (Metric.ball c R) w = 0 :=
           Function.notMem_support.mp (by
             intro hmem
@@ -433,13 +420,6 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
       simp only [Finset.prod_insert has, Finset.sum_insert has]
       rw [← hval]
       exact hmul
-  have hPne : ∀ z ∈ Metric.sphere c R, ∏ a ∈ Z, (z - a) ^ m a ≠ 0 := by
-    intro z hz
-    rw [Finset.prod_ne_zero_iff]
-    intro a ha
-    apply pow_ne_zero
-    apply sub_ne_zero.mpr
-    exact hza z hz a ha
   have hfderiv : ∀ z ∈ Metric.sphere c R, HasDerivAt f
       (deriv h z * (∏ a ∈ Z, (z - a) ^ m a)
         + h z * ((∏ a ∈ Z, (z - a) ^ m a) * ∑ a ∈ Z, ((m a : ℂ) / (z - a)))) z := by
@@ -456,7 +436,8 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
     intro z hz
     have hfz : f z ≠ 0 := hf0 z hz
     have hhz : h z ≠ 0 := hneh z (Metric.sphere_subset_closedBall hz)
-    have hPz0 := hPne z hz
+    have hPz0 : ∏ a ∈ Z, (z - a) ^ m a ≠ 0 :=
+      prod_sub_pow_ne_zero m (fun hzZ => hza z hz z hzZ rfl)
     rw [(hfderiv z hz).deriv, hfac z]
     field_simp
   -- continuity / integrability on the sphere
@@ -472,27 +453,10 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
     have hA : AnalyticAt ℂ (fun w => ∑ a ∈ Z, ((m a : ℂ) / (w - a))) z :=
       Finset.analyticAt_fun_sum _ (fun a ha => htermA a ha z hz)
     exact hA.continuousAt.continuousWithinAt
-  have hcont_h : ContinuousOn (fun z => deriv h z / h z) (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv h) z :=
-        (hAh z (Metric.sphere_subset_closedBall hz)).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact (fun z hz =>
-        (hAh z (Metric.sphere_subset_closedBall hz)).continuousAt.continuousWithinAt)
-    · intro z hz
-      exact hneh z (Metric.sphere_subset_closedBall hz)
-  have hcont_f : ContinuousOn (fun z => deriv f z / f z) (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv f) z :=
-        (hf z (Metric.sphere_subset_closedBall hz)).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact (hf.mono Metric.sphere_subset_closedBall).continuousOn
-    · intro z hz
-      exact hf0 z hz
+  have hcont_h : ContinuousOn (fun z => deriv h z / h z) (Metric.closedBall c R) :=
+    hAh.deriv.continuousOn.div hAh.continuousOn hneh
   have hint_h : CircleIntegrable (fun z => deriv h z / h z) c R :=
-    ContinuousOn.circleIntegrable hR.le hcont_h
+    ContinuousOn.circleIntegrable hR.le (hcont_h.mono Metric.sphere_subset_closedBall)
   have hint_sum : CircleIntegrable (fun z => ∑ a ∈ Z, ((m a : ℂ) / (z - a))) c R :=
     ContinuousOn.circleIntegrable hR.le hcont_sum
   have hInt : ∮ z in C(c, R), deriv f z / f z
@@ -503,13 +467,7 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
   have hvan : ∮ z in C(c, R), deriv h z / h z = 0 := by
     apply Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable
       hR.le Set.countable_empty
-    · apply ContinuousOn.div
-      · intro z hz
-        have ha : AnalyticAt ℂ (deriv h) z := (hAh z hz).deriv
-        exact ha.continuousAt.continuousWithinAt
-      · exact hAh.continuousOn
-      · intro z hz
-        exact hneh z hz
+    · exact hcont_h
     · intro z hz
       rw [Set.sdiff_empty] at hz
       have haH : AnalyticAt ℂ h z := hAh z (Metric.ball_subset_closedBall hz)
@@ -547,34 +505,20 @@ private theorem aux_arg {c : ℂ} {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
   exact Finset.sum_mul Z (fun a => ((m a : ℕ) : ℂ)) (2 * ↑Real.pi * Complex.I)
 
 private theorem aux_step {c : ℂ} {R : ℝ} (hR : 0 < R) {f g : ℂ → ℂ}
-    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R))
-    (hg : AnalyticOnNhd ℂ g (Metric.closedBall c R))
+    (hf : AnalyticOnNhd ℂ f (Metric.sphere c R))
+    (hg : AnalyticOnNhd ℂ g (Metric.sphere c R))
     (hfg : ∀ z ∈ Metric.sphere c R, ‖g z‖ < ‖f z‖) :
     ∮ z in C(c, R), deriv (fun z => f z + g z) z / ((fun z => f z + g z) z)
     = ∮ z in C(c, R), deriv f z / f z := by
   obtain ⟨hf0, hF0⟩ := aux_sphere_ne_zero hfg
-  have hF : AnalyticOnNhd ℂ (fun z => f z + g z) (Metric.closedBall c R) :=
+  have hF : AnalyticOnNhd ℂ (fun z => f z + g z) (Metric.sphere c R) :=
     hf.add hg
   have hcontF : ContinuousOn
       (fun z => deriv (fun z => f z + g z) z / ((fun z => f z + g z) z))
-      (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv (fun z => f z + g z)) z :=
-        (hF z (Metric.sphere_subset_closedBall hz)).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact (hF.mono Metric.sphere_subset_closedBall).continuousOn
-    · intro z hz
-      exact hF0 z hz
-  have hcontf : ContinuousOn (fun z => deriv f z / f z) (Metric.sphere c R) := by
-    apply ContinuousOn.div
-    · intro z hz
-      have ha : AnalyticAt ℂ (deriv f) z :=
-        (hf z (Metric.sphere_subset_closedBall hz)).deriv
-      exact ha.continuousAt.continuousWithinAt
-    · exact (hf.mono Metric.sphere_subset_closedBall).continuousOn
-    · intro z hz
-      exact hf0 z hz
+      (Metric.sphere c R) :=
+    hF.deriv.continuousOn.div hF.continuousOn hF0
+  have hcontf : ContinuousOn (fun z => deriv f z / f z) (Metric.sphere c R) :=
+    hf.deriv.continuousOn.div hf.continuousOn hf0
   have hintF : CircleIntegrable
       (fun z => deriv (fun z => f z + g z) z / ((fun z => f z + g z) z)) c R :=
     ContinuousOn.circleIntegrable hR.le hcontF
@@ -588,8 +532,8 @@ private theorem aux_step {c : ℂ} {R : ℝ} (hR : 0 < R) {f g : ℂ → ℂ}
     have hfz : f z ≠ 0 := hf0 z hz
     have hFz : (fun z => f z + g z) z ≠ 0 := hF0 z hz
     have hFz' : f z + g z ≠ 0 := hF0 z hz
-    have hfA : AnalyticAt ℂ f z := hf z (Metric.sphere_subset_closedBall hz)
-    have hgA : AnalyticAt ℂ g z := hg z (Metric.sphere_subset_closedBall hz)
+    have hfA : AnalyticAt ℂ f z := hf z hz
+    have hgA : AnalyticAt ℂ g z := hg z hz
     have hug : ‖g z / f z‖ < 1 := by
       have hfp : 0 < ‖f z‖ :=
         lt_of_le_of_lt (norm_nonneg _) (hfg z hz)
@@ -666,7 +610,8 @@ theorem rouche_closedBall
     hf.add hg
   have hAf := aux_arg hR hf hf0
   have hAF := aux_arg hR hF (fun z hz => hF0 z hz)
-  have hEq := aux_step hR hf hg hfg
+  have hEq := aux_step hR (hf.mono Metric.sphere_subset_closedBall)
+    (hg.mono Metric.sphere_subset_closedBall) hfg
   have hboth : ((∑ᶠ z, MeromorphicOn.divisor (fun z => f z + g z) (Metric.ball c R) z : ℤ) : ℂ)
       * (2 * ↑Real.pi * Complex.I)
       = ((∑ᶠ z, MeromorphicOn.divisor f (Metric.ball c R) z : ℤ) : ℂ)
@@ -678,4 +623,145 @@ theorem rouche_closedBall
     mul_right_cancel₀ Complex.two_pi_I_ne_zero hboth
   exact (Int.cast_injective hcast).symm
 
+open Set Metric MeromorphicOn
+
+/-- No order on the boundary contributes to the closed-disc divisor sum. -/
+private theorem signedSum_closedBall_eq_ball {f : ℂ → ℂ} {R : ℝ}
+    (hf : MeromorphicOn f (closedBall 0 R))
+    (hbd : ∀ z ∈ sphere 0 R, divisor f (closedBall 0 R) z = 0) :
+    (∑ᶠ z, divisor f (closedBall 0 R) z) = ∑ᶠ z, divisor f (ball 0 R) z := by
+  classical
+  apply finsum_congr
+  intro z
+  rw [← hf.divisor_restrict ball_subset_closedBall, Function.locallyFinsuppWithin.restrict_apply]
+  by_cases hz : z ∈ ball (0 : ℂ) R
+  · rw [ite_eq_left hz]
+  · rw [ite_eq_right hz]
+    by_cases hz' : z ∈ closedBall (0 : ℂ) R
+    · exact hbd z (mem_sphere.mpr (le_antisymm (mem_closedBall.mp hz')
+        (not_lt.mp (fun h => hz (mem_ball.mpr h)))))
+    · exact (divisor f (closedBall 0 R)).apply_eq_zero_of_notMem hz'
+
+/-- Split a finite divisor sum into its zero and pole counts. -/
+private theorem signedSum_eq_pos_sub_neg {U : Set ℂ} (hU : IsCompact U)
+    (D : Function.locallyFinsuppWithin U ℤ) :
+    (∑ᶠ z, D z) = (∑ᶠ z, D⁺ z) - ∑ᶠ z, D⁻ z := by
+  have hp : Function.HasFiniteSupport (fun z => D⁺ z) := (D.finiteSupport hU).subset fun z hz => by
+    rw [Function.mem_support] at hz ⊢
+    intro h
+    exact hz (by simp [h])
+  have hn : Function.HasFiniteSupport (fun z => D⁻ z) := (D.finiteSupport hU).subset fun z hz => by
+    rw [Function.mem_support] at hz ⊢
+    intro h
+    exact hz (by simp [h])
+  rw [← finsum_sub_distrib hp hn]
+  exact finsum_congr fun z => by
+    simp only [Function.locallyFinsuppWithin.posPart_apply,
+      Function.locallyFinsuppWithin.negPart_apply, posPart_sub_negPart]
+
 end MathlibExt.Analysis.Complex.Rouche
+
+namespace MathlibExt.Analysis.RoucheWanted.ComplexAnalysis
+
+open Set Metric MeromorphicOn
+open MathlibExt.Analysis.Complex.Rouche
+  (aux_sphere_ne_zero aux_step signedSum_closedBall_eq_ball signedSum_eq_pos_sub_neg)
+
+/-
+LeanEval attribution for `rouche_zero_count_eq`
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Attribution and modification notice (Apache License 2.0, Section 4):
+taken from leanprover/lean-eval at commit
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.ComplexAnalysis.Rouche` —
+rouche_zero_count_eq (manifest `manifests/problems/rouche_zero_count_eq.toml`, rev 1, submitter Kim
+Morrison, status archived) —
+distributed under the Apache License, Version 2.0. lean-eval ships no
+`NOTICE` file. The ATLAS import changed the namespace and converted the LeanEval marker to
+`theorem_wanted`. This revision preserves the statement and its audited docstring, and replaces
+the wanted declaration with a proof using the existing circle comparison and argument principle.
+-/
+
+/-- **Rouché's theorem.** Let $R > 0$, let $f : \mathbb{C} \to \mathbb{C}$ be meromorphic on
+$\mathbb{C}$ and in normal form (at every point $f$ is either analytic, or has a pole and takes
+the value $0$ there), and let $g : \mathbb{C} \to \mathbb{C}$ be analytic on $\mathbb{C}$.
+If $|g(z)| < |f(z)|$ for every $z$ with $|z| = R$, then $f + g$ and $f$ have the same number
+of zeros in the closed disk $|z| \le R$, counted with multiplicity: the sum over the points of
+the disk of the positive part of the order of $f + g$ equals the same sum for $f$.
+
+Source: E. Rouché, *Mémoire sur la série de Lagrange*, J. École Polytechnique 22 (1862)
+(Rouché's theorem). Via leanprover/lean-eval@38361be, problem `rouche`. -/
+public theorem rouche_zero_count_eq
+    {f g : ℂ → ℂ} {R : ℝ}
+    (hR : 0 < R)
+    (hf : MeromorphicNFOn f Set.univ)
+    (hg : AnalyticOn ℂ g Set.univ)
+    (hbound : ∀ z : ℂ, ‖z‖ = R → ‖g z‖ < ‖f z‖) :
+    (∑ᶠ z, ((divisor (f + g) (Metric.closedBall 0 R))⁺) z) =
+      (∑ᶠ z, ((divisor f (Metric.closedBall 0 R))⁺) z) := by
+  have hfg (z : ℂ) (hz : z ∈ sphere 0 R) : ‖g z‖ < ‖f z‖ :=
+    hbound z (by simpa only [mem_sphere, dist_zero_right] using hz)
+  obtain ⟨hf0, hF0⟩ := aux_sphere_ne_zero hfg
+  have hgA : AnalyticOnNhd ℂ g univ := isOpen_univ.analyticOn_iff_analyticOnNhd.mp hg
+  have hfA : AnalyticOnNhd ℂ f (sphere 0 R) := by
+    intro z hz
+    have hnf := hf (mem_univ z)
+    exact hnf.meromorphicOrderAt_nonneg_iff_analyticAt.mp
+      (hnf.meromorphicOrderAt_eq_zero_iff.mpr (hf0 z hz)).symm.le
+  have hFs : AnalyticOnNhd ℂ (f + g) (sphere 0 R) :=
+    hfA.add (hgA.mono (subset_univ _))
+  have hmerof : MeromorphicOn f univ := hf.meromorphicOn
+  have hmeroF : MeromorphicOn (f + g) univ := hmerof.add hgA.meromorphicOn
+  have hord (q : ℂ → ℂ) (hq : AnalyticOnNhd ℂ q (sphere 0 R))
+      (hq0 : ∀ z ∈ sphere 0 R, q z ≠ 0) (z : ℂ) (hz : z ∈ sphere 0 R) :
+      meromorphicOrderAt q z = 0 := by
+    have ha := hq z hz
+    rw [ha.meromorphicOrderAt_eq, ha.analyticOrderAt_eq_zero.mpr (hq0 z hz), ENat.map_zero]
+    simp
+  obtain ⟨z₀, hz₀⟩ := (NormedSpace.sphere_nonempty (x := (0 : ℂ))).mpr hR.le
+  have ht (q : ℂ → ℂ) (hq : MeromorphicOn q univ) (hq₀ : meromorphicOrderAt q z₀ = 0)
+      (z : ℂ) : meromorphicOrderAt q z ≠ ⊤ :=
+    hq.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_univ (mem_univ z₀) (mem_univ z)
+      (by rw [hq₀]; exact WithTop.zero_ne_top)
+  have hbd (q : ℂ → ℂ) (hq : MeromorphicOn q (closedBall 0 R))
+      (horder : ∀ z ∈ sphere 0 R, meromorphicOrderAt q z = 0) (z : ℂ) (hz : z ∈ sphere 0 R) :
+      divisor q (closedBall 0 R) z = 0 := by
+    rw [MeromorphicOn.divisor_apply hq (sphere_subset_closedBall hz), horder z hz]
+    simp
+  have hfM := hmerof.mono_set (subset_univ (closedBall 0 R))
+  have hFM := hmeroF.mono_set (subset_univ (closedBall 0 R))
+  have hbf := hbd f hfM (hord f hfA hf0)
+  have hbF := hbd (f + g) hFM (hord (f + g) hFs hF0)
+  have haf := MathlibExt.Analysis.Complex.ArgumentPrinciple.argumentPrinciple_closedBall_general
+    hR hfM (fun z _ => ht f hmerof (hord f hfA hf0 z₀ hz₀) z) hbf
+  have haF := MathlibExt.Analysis.Complex.ArgumentPrinciple.argumentPrinciple_closedBall_general
+    hR hFM (fun z _ => ht (f + g) hmeroF (hord (f + g) hFs hF0 z₀ hz₀) z) hbF
+  -- Compare signed counts using only analyticity on the boundary.
+  have hi := aux_step hR hfA (hgA.mono (subset_univ _)) hfg
+  change (∮ z in C(0, R), logDeriv (f + g) z) = (∮ z in C(0, R), logDeriv f z) at hi
+  rw [haF, haf] at hi
+  have hsignedOpen : (∑ᶠ z, divisor (f + g) (ball 0 R) z) = ∑ᶠ z, divisor f (ball 0 R) z :=
+    Int.cast_injective (mul_left_cancel₀ Complex.two_pi_I_ne_zero hi)
+  have hsigned :
+      (∑ᶠ z, divisor (f + g) (closedBall 0 R) z) = ∑ᶠ z, divisor f (closedBall 0 R) z := by
+    rw [signedSum_closedBall_eq_ball hFM hbF, signedSum_closedBall_eq_ball hfM hbf]
+    exact hsignedOpen
+  -- The pole counts cancel because the perturbation is analytic.
+  have hc := isCompact_closedBall (0 : ℂ) R
+  rw [signedSum_eq_pos_sub_neg hc (divisor (f + g) (closedBall 0 R)),
+    signedSum_eq_pos_sub_neg hc (divisor f (closedBall 0 R)),
+    negPart_divisor_add_of_analyticNhdOn_right hfM (hgA.mono (subset_univ _))] at hsigned
+  omega
+
+end MathlibExt.Analysis.RoucheWanted.ComplexAnalysis

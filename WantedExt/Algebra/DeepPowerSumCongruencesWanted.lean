@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.Data.List.GetD
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.NumberTheory.Padics.PadicIntegers
@@ -19,9 +20,18 @@ public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.Algebra.DeepPowerSumCongruences
+public import MathlibExt.Algebra.DeepPowerSumCongruences.ArtinHasse
 public import MathlibExt.Algebra.DeepPowerSumCongruences.DividedPowerIdeal
+public import MathlibExt.Algebra.DeepPowerSumCongruences.DividedPowerSpan
+public import MathlibExt.Algebra.DeepPowerSumCongruences.DVRMaximalIdeal
+public import MathlibExt.Algebra.DeepPowerSumCongruences.DVRMaximalIdealPow
 public import MathlibExt.Algebra.DeepPowerSumCongruences.Moebius
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PadicInt
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClass
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClassDisjointProduct
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionIntegrality
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionProduct
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PowerSumExp
 
 /-!
 # Elementary symmetric functions and deep power-sum congruences
@@ -39,9 +49,15 @@ paper's `e_n(P)` and `polyPowerSum P n` its `p_n(P)`, defined through Newton's i
 finitely many variables (`MvPolynomial σ ℚ`, `σ` finite), which loses nothing for identities
 between them.
 
-Proposition 3, `pow_mem_prime_pow_padicValNat_factorial_iff`, and Corollary 24,
+Proposition 3, `pow_mem_prime_pow_padicValNat_factorial_iff`, Kummer's theorem for multinomial
+coefficients, `padicValNat_multinomial_eq_sum_carries`, and Corollary 24,
 `padicValNat_sum_le_add_padicValNat_multinomial`, are proved in
 `MathlibExt.Algebra.DeepPowerSumCongruences`.
+
+The $p$-splitting relation `IsPSplitting`, the $p$-equivalence classes `pEquivClass` and their class
+sums `pEquivClassSum` used below are defined in
+`MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClass`, which also proves that the signs in a
+class sum are constant for odd $p$ (`pEquivClassSum_eq_neg_one_pow_smul`).
 -/
 
 open Polynomial
@@ -59,7 +75,7 @@ theorem isDividedPowerIdeal_bot {A : Type*} [CommRing A] : IsDividedPowerIdeal (
   intro a ha k hk
   rw [Ideal.mem_bot] at ha
   refine ⟨0, Ideal.zero_mem _, ?_⟩
-  rw [ha, zero_pow (by omega), mul_zero]
+  rw [ha, zero_pow (Nat.one_le_iff_ne_zero.mp hk), mul_zero]
 
 /-- **Ideals with divided powers are divided-power ideals.** Let $I$ be an ideal of a commutative
 ring $A$. If $I$ carries a divided-power structure $(\gamma_k)_{k \ge 0}$ in the usual sense, then
@@ -71,7 +87,8 @@ Congruences*, INTEGERS 24 (2024), Article A46, Section 2.2 (the maps `γ_k(a) = 
 theorem DividedPowers.isDividedPowerIdeal {A : Type*} [CommRing A] {I : Ideal A}
     (hI : DividedPowers I) : IsDividedPowerIdeal I := by
   intro a ha k hk
-  exact ⟨hI.dpow k a, hI.dpow_mem (by omega) ha, (hI.factorial_mul_dpow_eq_pow ha).symm⟩
+  exact ⟨hI.dpow k a, hI.dpow_mem (Nat.one_le_iff_ne_zero.mp hk) ha,
+    (hI.factorial_mul_dpow_eq_pow ha).symm⟩
 
 /-- **Elementary symmetric functions of a polynomial.** Let $P$ be a polynomial of degree $d$ over
 a commutative ring, with $d = 0$ for $P = 0$. For a natural number $n$, $e_n(P)$ is $(-1)^n$ times
@@ -101,6 +118,15 @@ theorem polyElemSymm_of_natDegree_lt {A : Type*} [CommRing A] {P : A[X]} {n : �
     (h : P.natDegree < n) : polyElemSymm P n = 0 := by
   simp [polyElemSymm, Nat.not_le.mpr h]
 
+-- The list `[p_0, …, p_n]` of the first power sums of a polynomial, built by Newton's identities
+-- from the list for `n - 1`; `polyPowerSum` reads its last entry.
+noncomputable def polyPowerSumList {A : Type*} [CommRing A] (P : A[X]) : ℕ → List A
+  | 0 => [(P.natDegree : A)]
+  | n + 1 => polyPowerSumList P n ++
+      [(-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
+        ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) *
+          (polyPowerSumList P n).getD (n - i) 0]
+
 /-- **Power sums of a polynomial.** For a polynomial $P$ over a commutative ring $A$, with
 elementary symmetric functions $e_i = e_i(P)$, the power sums $p_n = p_n(P) \in A$ are defined
 recursively: $p_0$ is the degree of $P$ as a natural number ($0$ for $P = 0$), and for
@@ -114,11 +140,39 @@ $p_n = \alpha_1^n + \cdots + \alpha_d^n$ for every $n$.
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Sections 2.1 and 3.2 (Newton's identities,
 Macdonald I.2.11'). -/
-noncomputable def polyPowerSum {A : Type*} [CommRing A] (P : A[X]) : ℕ → A
-  | 0 => P.natDegree
-  | n + 1 => (-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
-      ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) * polyPowerSum P (n - i)
-  decreasing_by omega
+noncomputable def polyPowerSum {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) : A :=
+  (polyPowerSumList P n).getD n 0
+
+-- The list of power sums `[p_0, …, p_n]` has `n + 1` entries.
+theorem polyPowerSumList_length {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
+    (polyPowerSumList P n).length = n + 1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [polyPowerSumList, List.length_append, ih]
+    rfl
+
+-- Extending the list of power sums keeps its earlier entries.
+theorem polyPowerSumList_getD_succ {A : Type*} [CommRing A] (P : A[X]) (n k : ℕ) (hk : k ≤ n) :
+    (polyPowerSumList P (n + 1)).getD k 0 = (polyPowerSumList P n).getD k 0 := by
+  rw [polyPowerSumList]
+  exact List.getD_append _ _ _ _ ((polyPowerSumList_length P n).symm ▸ Nat.lt_succ_of_le hk)
+
+-- Each entry of the list of power sums is the corresponding power sum.
+theorem polyPowerSumList_getD {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
+    ∀ k, k ≤ n → (polyPowerSumList P n).getD k 0 = polyPowerSum P k := by
+  induction n with
+  | zero =>
+    intro k hk
+    rw [Nat.le_zero.mp hk]
+    rfl
+  | succ n ih =>
+    intro k hk
+    rcases Nat.lt_or_eq_of_le hk with h | h
+    · rw [polyPowerSumList_getD_succ P n k (Nat.lt_succ_iff.mp h)]
+      exact ih k (Nat.lt_succ_iff.mp h)
+    · rw [h]
+      rfl
 
 /-- **The zeroth power sum of a polynomial is its degree.** For every polynomial $P$ over a
 commutative ring $A$, the power sum $p_0(P)$ equals the degree of $P$ as a natural number
@@ -127,18 +181,8 @@ commutative ring $A$, the power sum $p_0(P)$ equals the degree of $P$ as a natur
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
 theorem polyPowerSum_zero {A : Type*} [CommRing A] (P : A[X]) :
-    polyPowerSum P 0 = P.natDegree := by
-  rw [polyPowerSum]
-
-/-- **The first power sum is the first elementary symmetric function.** For every polynomial $P$
-over a commutative ring, $p_1(P) = e_1(P)$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities). -/
-theorem polyPowerSum_one {A : Type*} [CommRing A] (P : A[X]) :
-    polyPowerSum P 1 = polyElemSymm P 1 := by
-  rw [polyPowerSum]
-  simp
+    polyPowerSum P 0 = P.natDegree :=
+  rfl
 
 /-- **Newton's recurrence for the power sums of a polynomial.** For every polynomial $P$ over a
 commutative ring and every $n \ge 0$, writing $e_i = e_i(P)$ and $p_i = p_i(P)$ for the
@@ -151,66 +195,21 @@ Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities)
 theorem polyPowerSum_succ {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
     polyPowerSum P (n + 1) = (-1) ^ n * ((n + 1 : ℕ) : A) * polyElemSymm P (n + 1) +
       ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) * polyPowerSum P (n - i) := by
-  rw [polyPowerSum]
+  have hlen : (polyPowerSumList P n).length ≤ n + 1 := (polyPowerSumList_length P n).le
+  rw [polyPowerSum, polyPowerSumList, List.getD_append_right _ _ _ _ hlen,
+    polyPowerSumList_length P n, Nat.sub_self]
+  refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
+  rw [polyPowerSumList_getD P n (n - i) (Nat.sub_le n i)]
 
-/-- **Divided-power ideals generated by a set.** Let $p$ be a prime and $A$ a commutative ring in
-which every natural number not divisible by $p$ is a unit (a $\mathbb{Z}_{(p)}$-algebra). For a
-subset $S \subseteq A$, the ideal $\mathfrak{a}$ generated by $S$ is a divided-power ideal if and
-only if for every $a \in S$ there is $c \in \mathfrak{a}$ with $a^p = pc$, that is,
-$a^p \in p\mathfrak{a}$.
-
-Torsion-freeness of $A$ is not needed.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 5 (`integers-2024-A46-prop-5`). -/
-public theorem_wanted isDividedPowerIdeal_span_iff {p : ℕ} [Fact p.Prime]
-    {A : Type*} [CommRing A] (hA : ∀ n : ℕ, ¬ p ∣ n → IsUnit (n : A)) (S : Set A) :
-    IsDividedPowerIdeal (Ideal.span S) ↔ ∀ a ∈ S, ∃ c ∈ Ideal.span S, a ^ p = (p : A) * c
-
-/-- **Product of a divided-power ideal with an ideal.** Let $A$ be a commutative ring. If
-$\mathfrak{a}$ is a divided-power ideal of $A$, then for every ideal $\mathfrak{b}$ of $A$ the
-product $\mathfrak{a}\mathfrak{b}$ is a divided-power ideal.
+/-- **The first power sum is the first elementary symmetric function.** For every polynomial $P$
+over a commutative ring, $p_1(P) = e_1(P)$.
 
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Corollary 6 (`integers-2024-A46-cor-6`). -/
-public theorem_wanted IsDividedPowerIdeal.mul {A : Type*} [CommRing A] {I : Ideal A}
-    (hI : IsDividedPowerIdeal I) (J : Ideal A) : IsDividedPowerIdeal (I * J)
-
-/-- **Powers of the maximal ideal of a DVR that are divided-power ideals.** Let $p$ be a prime and
-let $O$ be a discrete valuation ring with maximal ideal $\mathfrak{m}$ such that
-$pO = \mathfrak{m}^e$ for some integer $e \ge 1$. Then for every $k \ge 0$, the ideal
-$\mathfrak{m}^k$ is a divided-power ideal if and only if $e \le (p - 1)k$.
-
-Equivalently, with $v_p(\mathfrak{m}) = 1/e$, the condition is $v_p(\mathfrak{m}^k) \ge 1/(p - 1)$.
-The paper states this for $p$-adic discrete valuation rings and remarks that it also holds for
-localizations of rings of integers; here $O$ is any such ring, and the zero ideal is omitted.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Lemma 7 (`integers-2024-A46-lem-7`). -/
-public theorem_wanted isDividedPowerIdeal_maximalIdeal_pow_iff {p : ℕ} [Fact p.Prime]
-    {O : Type*} [CommRing O] [IsDomain O] [IsDiscreteValuationRing O] {e : ℕ} (he0 : e ≠ 0)
-    (he : Ideal.span {(p : O)} = IsLocalRing.maximalIdeal O ^ e) (k : ℕ) :
-    IsDividedPowerIdeal (IsLocalRing.maximalIdeal O ^ k) ↔ e ≤ (p - 1) * k
-
-/-- **When the maximal ideal of a DVR is a divided-power ideal.** Let $p$ be a prime and let $O$ be
-a discrete valuation ring with maximal ideal $\mathfrak{m}$ such that $pO = \mathfrak{m}^e$ for
-some integer $e \ge 1$. Then $\mathfrak{m}$ is a divided-power ideal if and only if $e \le p - 1$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Corollary 8 (`integers-2024-A46-cor-8`). -/
-public theorem_wanted isDividedPowerIdeal_maximalIdeal_iff {p : ℕ} [Fact p.Prime]
-    {O : Type*} [CommRing O] [IsDomain O] [IsDiscreteValuationRing O] {e : ℕ} (he0 : e ≠ 0)
-    (he : Ideal.span {(p : O)} = IsLocalRing.maximalIdeal O ^ e) :
-    IsDividedPowerIdeal (IsLocalRing.maximalIdeal O) ↔ e ≤ p - 1
-
-/-- **$(p)$ is a divided-power ideal of $\mathbb{Z}_p$.** For every prime $p$, the ideal generated
-by $p$ in the ring $\mathbb{Z}_p$ of $p$-adic integers is a divided-power ideal.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Corollary 8, last sentence
-(`integers-2024-A46-cor-8`). -/
-public theorem_wanted isDividedPowerIdeal_span_prime_padicInt (p : ℕ) [Fact p.Prime] :
-    IsDividedPowerIdeal (Ideal.span {(p : ℤ_[p])})
+Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities). -/
+theorem polyPowerSum_one {A : Type*} [CommRing A] (P : A[X]) :
+    polyPowerSum P 1 = polyElemSymm P 1 := by
+  rw [polyPowerSum_succ]
+  simp
 
 /-- **Congruent elementary symmetric functions give deep power-sum congruences.** Let $p$ be a
 prime and let $A$ be a commutative ring without additive torsion in which every natural number
@@ -247,77 +246,6 @@ public theorem_wanted polyElemSymm_sub_mem_of_polyPowerSum_sub_mem {p : ℕ} [Fa
     (h : ∀ n, 1 ≤ n → n ≤ N → ∃ c ∈ I, polyPowerSum P n - polyPowerSum Q n = (n : A) * c) :
     ∀ n, 1 ≤ n → n ≤ N → polyElemSymm P n - polyElemSymm Q n ∈ I
 
-/-- **Exponential of a power-sum series restricted to a set of degrees.** Let $\sigma$ be a finite
-set of variables, and in $\mathbb{Q}[x_i : i \in \sigma]$ let $p_s = \sum_{i \in \sigma} x_i^s$
-be the $s$-th power sum. Let $S$ be a set of natural numbers and let
-$P_S(t) = \sum_{s \in S,\ s \ge 1} \frac{(-1)^{s-1}}{s} p_s t^s$. For a partition $\lambda$ of
-$n$ with parts $\lambda_1, \dots, \lambda_\ell$, write
-$p_\lambda = p_{\lambda_1} \cdots p_{\lambda_\ell}$, $\varepsilon_\lambda = (-1)^{n - \ell}$ and
-$z_\lambda = \prod_a a^{r_a} \, r_a!$, where $r_a$ is the number of parts equal to $a$ and the
-product runs over the distinct parts $a$. Then, as formal power series in $t$ with coefficients
-in $\mathbb{Q}[x_i : i \in \sigma]$, $\exp P_S(t) = \sum_{n \ge 0} c_n t^n$, where $c_n$ is the
-sum of $\varepsilon_\lambda p_\lambda / z_\lambda$ over the partitions $\lambda$ of $n$ all of
-whose parts lie in $S$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 19 (`integers-2024-A46-prop-19`). -/
-public theorem_wanted exp_signedPowerSumSeries_eq_sum_partitions (σ : Type*) [Fintype σ]
-    (S : Set ℕ) [DecidablePred (· ∈ S)] :
-    (PowerSeries.subst (PowerSeries.mk fun s => if s ∈ S ∧ s ≠ 0 then
-        ((-1 : ℚ) ^ (s - 1) / s) • MvPolynomial.psum σ ℚ s else 0) (PowerSeries.exp ℚ) :
-        PowerSeries (MvPolynomial σ ℚ)) =
-      PowerSeries.mk fun n => ∑ l : n.Partition with ∀ a ∈ l.parts, a ∈ S,
-        ((-1 : ℚ) ^ (n - Multiset.card l.parts) /
-          ((l.parts.toFinset.prod fun a => a ^ l.parts.count a * (l.parts.count a).factorial :
-            ℕ) : ℚ)) • (l.parts.map (MvPolynomial.psum σ ℚ)).prod
-
-/-- **The generating function of the elementary symmetric polynomials.** Let $\sigma$ be a finite
-set of variables, and in $\mathbb{Q}[x_i : i \in \sigma]$ let $e_k$ be the $k$-th elementary
-symmetric polynomial and $p_n = \sum_{i \in \sigma} x_i^n$ the $n$-th power sum. Then, as formal
-power series in $t$ with coefficients in $\mathbb{Q}[x_i : i \in \sigma]$,
-$$\sum_{k \ge 0} e_k t^k = \exp\Big(\sum_{n \ge 1} \frac{(-1)^{n-1}}{n} p_n t^n\Big).$$
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 20 (`integers-2024-A46-prop-20`). -/
-public theorem_wanted exp_signedPowerSumSeries_eq_esymmSeries (σ : Type*) [Fintype σ] :
-    (PowerSeries.subst (PowerSeries.mk fun n => if n = 0 then 0 else
-        ((-1 : ℚ) ^ (n - 1) / n) • MvPolynomial.psum σ ℚ n) (PowerSeries.exp ℚ) :
-        PowerSeries (MvPolynomial σ ℚ)) =
-      PowerSeries.mk fun k => MvPolynomial.esymm σ ℚ k
-
-/-- **Elementary symmetric polynomials in terms of power sums.** Let $\sigma$ be a finite set of
-variables, and in $\mathbb{Q}[x_i : i \in \sigma]$ let $e_n$ be the $n$-th elementary symmetric
-polynomial and $p_k = \sum_{i \in \sigma} x_i^k$ the $k$-th power sum. For a partition $\lambda$
-of $n$ with parts $\lambda_1, \dots, \lambda_\ell$, write
-$p_\lambda = p_{\lambda_1} \cdots p_{\lambda_\ell}$, $\varepsilon_\lambda = (-1)^{n - \ell}$ and
-$z_\lambda = \prod_a a^{r_a} \, r_a!$, where $r_a$ is the number of parts equal to $a$ and the
-product runs over the distinct parts $a$. Then for every $n \ge 0$,
-$$e_n = \sum_{\lambda \vdash n} \frac{\varepsilon_\lambda}{z_\lambda} \, p_\lambda.$$
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Corollary 21 (`integers-2024-A46-cor-21`). -/
-public theorem_wanted esymm_eq_sum_partitions (σ : Type*) [Fintype σ] (n : ℕ) :
-    MvPolynomial.esymm σ ℚ n = ∑ l : n.Partition,
-      ((-1 : ℚ) ^ (n - Multiset.card l.parts) /
-        ((l.parts.toFinset.prod fun a => a ^ l.parts.count a * (l.parts.count a).factorial :
-          ℕ) : ℚ)) • (l.parts.map (MvPolynomial.psum σ ℚ)).prod
-
-/-- **Kummer's theorem for multinomial coefficients.** Let $p$ be a prime and let
-$r_1, \dots, r_k$ be natural numbers with sum $m$. For $i \ge 1$ let
-$c_i = \lfloor ((r_1 \bmod p^i) + \dots + (r_k \bmod p^i)) / p^i \rfloor$. Then
-
-$$v_p\binom{m}{r_1, \dots, r_k} = \sum_{i=1}^{m} c_i.$$
-
-Here $c_i$ is the carry into digit position $i$ when $r_1 + \dots + r_k$ is added in base $p$, and
-$c_i = 0$ for $i > m$, so the right side is the sum of all the carries.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Theorem 23 (`integers-2024-A46-thm-23`). -/
-public theorem_wanted padicValNat_multinomial_eq_sum_carries {p : ℕ} [Fact p.Prime] {ι : Type*}
-    (s : Finset ι) (r : ι → ℕ) :
-    padicValNat p (Nat.multinomial s r) =
-      ∑ i ∈ Finset.Icc 1 (∑ j ∈ s, r j), (∑ j ∈ s, r j % p ^ i) / p ^ i
-
 /-- **The Artin–Hasse exponential has $p$-integral coefficients.** Let $p$ be a prime and let
 $F(z) = \exp\big(\sum_{j \ge 0} z^{p^j} / p^j\big) \in \mathbb{Q}[[z]]$ be the Artin–Hasse
 exponential. For every $n \ge 0$, the coefficient of $z^n$ in $F$, written in lowest terms, has a
@@ -329,146 +257,6 @@ public theorem_wanted artinHasse_coeff_den_not_dvd (p : ℕ) [Fact p.Prime] (n :
     ¬ p ∣ (PowerSeries.coeff n (PowerSeries.subst
       (PowerSeries.mk fun m : ℕ => if p ^ Nat.log p m = m then (m : ℚ)⁻¹ else 0)
       (PowerSeries.exp ℚ) : PowerSeries ℚ)).den
-
-/-- **The Artin–Hasse exponential as a product.** Let $p$ be a prime, let $\mu$ be the Möbius
-function and let $F(z) = \exp\big(\sum_{j \ge 0} z^{p^j} / p^j\big) \in \mathbb{Q}[[z]]$ be the
-Artin–Hasse exponential. For $d \ge 1$ and $a \in \mathbb{Q}$ write
-$(1 - z^d)^a = \exp\big(a \log(1 - z^d)\big)$, where $\log(1 - z^d) = -\sum_{k \ge 1} z^{dk}/k$.
-Then for every $N \ge 0$, $F$ has the same coefficients of $z^0, \dots, z^N$ as the finite product
-of the series $(1 - z^d)^{-\mu(d)/d}$ over the integers $1 \le d \le N$ not divisible by $p$.
-Since the factors with $d > N$ are $1 + O(z^{N+1})$, this is the identity
-$F(z) = \prod_{p \nmid d} (1 - z^d)^{-\mu(d)/d}$ read coefficientwise.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 27 (`integers-2024-A46-prop-27`). -/
-public theorem_wanted artinHasse_eq_prod_one_sub_pow (p : ℕ) [Fact p.Prime] (N : ℕ) :
-    PowerSeries.trunc (N + 1) (PowerSeries.subst
-      (PowerSeries.mk fun m : ℕ => if p ^ Nat.log p m = m then (m : ℚ)⁻¹ else 0)
-      (PowerSeries.exp ℚ) : PowerSeries ℚ) =
-    PowerSeries.trunc (N + 1) (∏ d ∈ Finset.Icc 1 N with ¬ p ∣ d,
-      (PowerSeries.subst (PowerSeries.mk fun m : ℕ => if m ≠ 0 ∧ d ∣ m then
-          (-(ArithmeticFunction.moebius d : ℚ) / d) * (-(d : ℚ) / m) else 0)
-        (PowerSeries.exp ℚ) : PowerSeries ℚ))
-
-/-- **$p$-splitting of multisets of parts.** Let $p$ be a natural number and $s$, $t$ multisets of
-natural numbers (multisets of parts). Then $s$ is a *$p$-splitting* of $t$ when there is $u \ge 1$
-such that $t$ contains the part $pu$ and $s$ is obtained from $t$ by removing one instance of $pu$
-and adding $p$ copies of $u$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Definition 30. -/
-public def IsPSplitting (p : ℕ) (s t : Multiset ℕ) : Prop :=
-  ∃ u, 1 ≤ u ∧ p * u ∈ t ∧ s = t.erase (p * u) + Multiset.replicate p u
-
-/-- **$p$ copies of $u$ form a $p$-splitting of $\{pu\}$.** For every natural number $p$ and every
-integer $u \ge 1$, the multiset consisting of $p$ copies of $u$ is a $p$-splitting of the
-one-element multiset $\{pu\}$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Definition 30. -/
-public theorem isPSplitting_replicate_singleton (p : ℕ) {u : ℕ} (hu : 1 ≤ u) :
-    IsPSplitting p (Multiset.replicate p u) {p * u} :=
-  ⟨u, hu, Multiset.mem_singleton_self _, by simp⟩
-
-/-- **The $p$-equivalence class of a multiset of parts.** Let $p$ be a natural number and $\lambda$
-a multiset of natural numbers whose elements sum to $n$. The $p$-equivalence class $C_\lambda$ is
-the set of partitions $\mu$ of $n$ with $\mu \sim_p \lambda$, where $\sim_p$ ($p$-equivalence) is
-the equivalence relation on multisets of natural numbers generated by $p$-splitting.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Definition 31. -/
-public noncomputable def pEquivClass (p : ℕ) (s : Multiset ℕ) : Finset s.sum.Partition := by
-  classical
-  exact Finset.univ.filter fun μ => Relation.EqvGen (IsPSplitting p) μ.parts s
-
-/-- **The $p$-equivalence class sum.** Let $\sigma$ be a finite set of variables, let $p$ be a
-natural number and let $\lambda$ be a multiset of natural numbers whose elements sum to $n$. In
-$\mathbb{Q}[x_i : i \in \sigma]$ let $p_k = \sum_{i \in \sigma} x_i^k$ be the $k$-th power sum. For
-a partition $\mu$ of $n$ with parts $\mu_1, \dots, \mu_\ell$, write
-$p_\mu = p_{\mu_1} \cdots p_{\mu_\ell}$, $\varepsilon_\mu = (-1)^{n - \ell}$ and
-$z_\mu = \prod_a a^{r_a} \, r_a!$, where $r_a$ is the number of parts of $\mu$ equal to $a$ and the
-product runs over the distinct parts $a$ of $\mu$. The $p$-equivalence class sum of $\lambda$ is
-
-$$g_\lambda = \sum_{\mu \in C_\lambda} \frac{\varepsilon_\mu}{z_\mu} \, p_\mu,$$
-
-where $C_\lambda$ is the $p$-equivalence class of $\lambda$: the set of partitions of $n$ that are
-$p$-equivalent to $\lambda$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 5.2, display (8). -/
-public noncomputable def pEquivClassSum (σ : Type*) [Fintype σ] (p : ℕ) (s : Multiset ℕ) :
-    MvPolynomial σ ℚ :=
-  ∑ μ ∈ pEquivClass p s, ((-1 : ℚ) ^ (s.sum - Multiset.card μ.parts) /
-    ((μ.parts.toFinset.prod fun a => a ^ μ.parts.count a * (μ.parts.count a).factorial : ℕ) : ℚ)) • (μ.parts.map (MvPolynomial.psum σ ℚ)).prod
-
-/-- **The class sum of the empty partition.** For every finite set of variables $\sigma$ and every
-natural number $p$, the $p$-equivalence class sum of the empty multiset is $g_\emptyset = 1$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Section 5.2. -/
-public theorem pEquivClassSum_zero (σ : Type*) [Fintype σ] (p : ℕ) :
-    pEquivClassSum σ p 0 = 1 := by
-  classical
-  have h0 : ∀ μ : Nat.Partition 0, μ.parts = 0 := fun μ =>
-    Multiset.eq_zero_of_forall_notMem fun a ha =>
-      (Nat.pos_iff_ne_zero.mp (μ.parts_pos ha)) (Multiset.sum_eq_zero_iff.mp μ.parts_sum a ha)
-  have hc : pEquivClass p 0 = Finset.univ := by
-    ext μ
-    simp only [pEquivClass, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-    rw [h0 μ]; exact Relation.EqvGen.refl _
-  rw [pEquivClassSum, hc]
-  change ∑ μ : Nat.Partition 0, _ = 1
-  rw [Finset.univ_unique, Finset.sum_singleton, h0]
-  simp
-
-/-- **Multiplicativity of $g_\lambda$ over disjoint parts.** Let $p$ be a prime, $\sigma$ a finite
-set of variables, and for a multiset $\lambda$ of parts let $g_\lambda$ be its $p$-equivalence class
-sum in $\mathbb{Q}[x_i : i \in \sigma]$. Let $\lambda$ and $\mu$ be multisets of natural numbers,
-none of whose elements is divisible by $p$ (so no part is $0$), with no part in common. Then
-$g_{\lambda + \mu} = g_\lambda \, g_\mu$, where $\lambda + \mu$ is the union of $\lambda$ and $\mu$
-counted with multiplicity. Moreover $g_\lambda = \prod_u g_{(u)^{r_u(\lambda)}}$, the product over
-the distinct parts $u$ of $\lambda$, where $r_u(\lambda)$ is the number of times $u$ occurs in
-$\lambda$ and $(u)^r$ is the multiset of $r$ copies of $u$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Lemma 34 (`integers-2024-A46-lem-34`). -/
-public theorem_wanted pEquivClassSum_add_of_disjoint (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] {s t : Multiset ℕ} (hs : ∀ a ∈ s, ¬ p ∣ a) (ht : ∀ a ∈ t, ¬ p ∣ a)
-    (hst : ∀ a ∈ s, a ∉ t) :
-    pEquivClassSum σ p (s + t) = pEquivClassSum σ p s * pEquivClassSum σ p t ∧
-      pEquivClassSum σ p s =
-        ∏ u ∈ s.toFinset, pEquivClassSum σ p (Multiset.replicate (s.count u) u)
-
-/-- **For odd $p$ the signs in $g_\lambda$ are constant.** Let $p$ be an odd prime, $\sigma$ a
-finite set of variables and $\lambda$ a partition of $n$ with $\ell(\lambda)$ parts. Then the
-$p$-equivalence class sum $g_\lambda$ in $\mathbb{Q}[x_i : i \in \sigma]$ satisfies
-
-$$g_\lambda = (-1)^{n - \ell(\lambda)} \sum_{\mu \in C_\lambda} \frac{p_\mu}{z_\mu},$$
-
-where $C_\lambda$ is the $p$-equivalence class of $\lambda$ (the partitions $\mu$ of $n$ with
-$\mu \sim_p \lambda$), $p_\mu = \prod_i p_{\mu_i}$ is the product of the power sums
-$p_k = \sum_{i \in \sigma} x_i^k$, and $z_\mu = \prod_a a^{r_a} \, r_a!$, the product over the
-distinct parts $a$ of $\mu$, with $r_a$ the number of parts of $\mu$ equal to $a$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Lemma 35 (`integers-2024-A46-lem-35`). -/
-public theorem_wanted pEquivClassSum_eq_neg_one_pow_smul (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] (hp : Odd p) {n : ℕ} (l : n.Partition) :
-    pEquivClassSum σ p l.parts = ((-1 : ℚ) ^ (n - Multiset.card l.parts)) •
-      ∑ μ ∈ pEquivClass p l.parts, (1 / ((μ.parts.toFinset.prod fun a => a ^ μ.parts.count a * (μ.parts.count a).factorial : ℕ) : ℚ)) • (μ.parts.map (MvPolynomial.psum σ ℚ)).prod
-
-/-- **$g_\lambda$ is $p$-integral.** Let $p$ be a prime, $\sigma$ a finite set of variables and
-$\lambda$ a partition of $n$. Every coefficient of the $p$-equivalence class sum $g_\lambda$ in
-$\mathbb{Q}[x_i : i \in \sigma]$ is a rational number whose denominator in lowest terms is not
-divisible by $p$.
-
-This is the paper's $g_\lambda \in \Lambda_{\mathbb{Z}_{(p)}}$, in finitely many variables.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 36 (`integers-2024-A46-prop-36`). -/
-public theorem_wanted pEquivClassSum_coeff_den_not_dvd (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] {n : ℕ} (l : n.Partition) (m : σ →₀ ℕ) :
-    ¬ p ∣ ((pEquivClassSum σ p l.parts).coeff m).den
 
 end
 

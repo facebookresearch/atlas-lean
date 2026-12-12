@@ -16,8 +16,8 @@ import Mathlib.Topology.Order.IntermediateValue
 # Hodgkin–Huxley with a constant applied current: the equilibrium branch and its linear stability
 
 `HodgkinHuxley.lean` proves global existence, boundedness and the stability of the squid resting
-state for `I = 0` (T199), and that the squid steady-state current `steadyCurrent squid` is
-strictly increasing on `[-12, 115]` mV (T256). This file adds the applied current `I` as a
+state for `I = 0`, and that the squid steady-state current `steadyCurrent squid` is
+strictly increasing on `[-12, 115]` mV. This file adds the applied current `I` as a
 parameter (`squidI I`, the squid parameters with current `I`) and follows the equilibrium branch.
 
 ## The branch
@@ -25,7 +25,7 @@ parameter (`squidI I`, the squid parameters with current `I`) and follows the eq
 Every equilibrium of `squidI I` is `eqPoint V = (V, m∞(V), h∞(V), n∞(V))` for a voltage `V` with
 `I∞(V) = I`, where `I∞ = Iss` abbreviates the steady-state current–voltage relation
 `steadyCurrent squid` (`field_squidI_eq_zero_iff`). So `V ↦ (I∞(V), eqPoint V)` parametrizes all
-equilibria of all currents; `V = 0` is T199's resting state (`steadyCurrent_squid_zero`,
+equilibria of all currents; `V = 0` is the squid resting state (`steadyCurrent_squid_zero`,
 `eqPoint_zero`), and every current has at least one equilibrium (`exists_equilibrium`). The
 current does not enter the Jacobian, which along the branch is the arrowhead matrix
 `(arrowAt V).mat` (`jac_eqPoint`).
@@ -58,7 +58,7 @@ current does not enter the Jacobian, which along the branch is the arrowhead mat
   below `V*`.
 * `exists_spectral_hopf_candidate_of_deriv_Iss_pos`: if `I∞' > 0` on `[0, 15]`, the
   zero-eigenvalue case is excluded and the candidate sits at a current `I* ∈ (0, I∞(15))`.
-* `exists_spectral_hopf_candidate`: **main theorem.** T256's `steadyCurrentDeriv_squid_pos`
+* `exists_spectral_hopf_candidate`: **main theorem.** `steadyCurrentDeriv_squid_pos`
   gives `I∞' > 0` on `[0, 15]`, so there is `V* ∈ (0, 15)` mV with Hurwitz Jacobians along the
   branch for `V ∈ [0, V*)` and the spectral Hopf conditions at `V*`, at a current
   `I* ∈ (0, I∞(15))`: the branch first stops being Hurwitz at a spectral Hopf candidate, where
@@ -69,7 +69,7 @@ current does not enter the Jacobian, which along the branch is the arrowhead mat
 
 ## Scope: what is weakened or deferred
 
-The task asks for the Hopf bifurcation in `I` (rest → periodic firing). Proved here are the
+The goal is the Hopf bifurcation in `I` (rest → periodic firing). Proved here are the
 equilibrium branch, Hurwitz Jacobians along it up to `V*`, and the spectral Hopf conditions at
 `V*` (`exists_spectral_hopf_candidate`): a Hopf candidate, not a Hopf bifurcation. Deferred,
 exactly:
@@ -80,7 +80,7 @@ exactly:
 2. **Transversality is not proved.** The sign of `d Re λ / d I` at `I*` is not controlled, since
    `V*` is only characterized as the first voltage where the branch Jacobian stops being Hurwitz;
    without it `V*` is only a spectral Hopf candidate.
-3. **No periodic orbits.** Mathlib has no Hopf bifurcation theorem. Rinzel and Miller (1980)
+3. **No periodic orbits.** No Hopf bifurcation theorem is proved or used. Rinzel and Miller (1980)
    compute that the squid Hopf bifurcation at this current is subcritical, so the orbits born
    there are unstable; repetitive firing (the stable large-amplitude limit cycle) is not
    addressed. The second Hopf bifurcation they report (`I ≈ 154` µA/cm²) is not treated.
@@ -88,13 +88,13 @@ exactly:
    `eqPoint_globalSolution_decay` adds decay of global solutions near such a point but not their
    existence, and uniqueness of the equilibrium for those currents is not shown.
 
-## Source receipt (reuse search, 2026-11-14)
+## Reused results
 
-Reused from ATLAS: `HodgkinHuxley` (T199: rates, `field`, `field_eq_zero_iff`, `jac`,
-`hasFDerivAt_field`, rate values at `V = 0`; T256: `mInf`, `hInf`, `nInf`, `steadyCurrent`,
-`hasDerivAt_steady`, `hasDerivAt_steadyCurrent`, `steadyCurrentDeriv_squid_pos`),
-`Matrix.IsHurwitz` and `LinearizedStability.globalSolution_decay_of_hasFDerivAt`. ATLAS has only
-the planar Routh–Hurwitz criterion (`PlanarStability`); Mathlib has none. Reused from Mathlib:
+From `HodgkinHuxley`: the rates, `field`, `field_eq_zero_iff`, `jac`, `hasFDerivAt_field`, the
+rate values at `V = 0`, `mInf`, `hInf`, `nInf`, `steadyCurrent`, `hasDerivAt_steady`,
+`hasDerivAt_steadyCurrent` and `steadyCurrentDeriv_squid_pos`; also `Matrix.IsHurwitz` and
+`LinearizedStability.globalSolution_decay_of_hasFDerivAt`. The quartic Routh–Hurwitz criterion is
+proved in this file (`PlanarStability` treats the planar case). From Mathlib:
 `Matrix.det_succ_row_zero`, `Matrix.det_fin_three`, `Matrix.isUnit_iff_isUnit_det`,
 `Real.exp_bound`, `intermediate_value_Icc'`, `IsClosed.csInf_mem`, `strictMonoOn_of_deriv_pos`.
 
@@ -234,8 +234,9 @@ theorem re_neg_of_quartic_eq_zero {a₁ a₂ a₃ a₄ : ℝ} (h₁ : 0 < a₁) 
       linarith
     linarith
 
-/-- **The factorization at `Δ₃ = 0`.** If `Δ₃ = 0` with `a₁, a₃, a₄ > 0`, then with
-`ω² = a₃ / a₁` and `c = a₁ a₄ / a₃ > 0`, the quartic factors as `(μ² + ω²)(μ² + a₁ μ + c)`. -/
+/-- **The factorization at `Δ₃ = 0`.** If `Δ₃ = 0` with `a₁, a₃ > 0` (no sign condition on
+`a₄`), then with `ω = √(a₃ / a₁)`, so `ω² = a₃ / a₁`, and `c = a₁ a₄ / a₃`, the quartic factors
+as `(μ² + ω²)(μ² + a₁ μ + c)` for every complex `μ`; `c` has the sign of `a₄`. -/
 theorem quartic_eq_mul_of_hurwitz3_eq_zero {a₁ a₂ a₃ a₄ : ℝ} (h₁ : 0 < a₁) (h₃ : 0 < a₃)
     (hH : hurwitz3 a₁ a₂ a₃ a₄ = 0) (μ : ℂ) :
     quartic a₁ a₂ a₃ a₄ μ = (μ ^ 2 + ((√(a₃ / a₁) : ℝ) : ℂ) ^ 2) *
@@ -278,8 +279,9 @@ theorem hurwitz3_eq_zero_of_quartic_I_mul {a₁ a₂ a₃ a₄ ω : ℝ} (hω : 
 
 /-! ## B. Arrowhead matrices -/
 
-/-- The entries of an arrowhead matrix `[[a, b₁, b₂, b₃], [c₁, -k₁, 0, 0], [c₂, 0, -k₂, 0],
-[c₃, 0, 0, -k₃]]`, the shape of the Hodgkin–Huxley Jacobian. -/
+/-- The entries of an arrowhead matrix
+`[[a, b₁, b₂, b₃], [c₁, -k₁, 0, 0], [c₂, 0, -k₂, 0], [c₃, 0, 0, -k₃]]`, the shape of the
+Hodgkin–Huxley Jacobian. -/
 structure Arrow where
   a : ℝ
   b₁ : ℝ
@@ -341,10 +343,10 @@ theorem isHurwitz_of_hdet_pos (h₁ : 0 < A.coef₁) (h₃ : 0 < A.coef₃) (h�
     (hH : 0 < A.hdet) : A.mat.IsHurwitz := fun μ hμ =>
   re_neg_of_quartic_eq_zero h₁ h₃ h₄ hH ((A.mem_spectrum_iff μ).1 hμ)
 
-/-- The spectral Hopf conditions at frequency `ω`, which make the point a Hopf candidate:
-`± i ω` are eigenvalues, they are the only eigenvalues in the closed right half-plane, and `i ω`
-is a simple root of the characteristic polynomial. No parameter crossing is part of this, so it
-does not by itself give a Hopf bifurcation. -/
+/-- The spectral Hopf conditions at frequency `ω`, which make the matrix a Hopf candidate:
+`ω > 0`, `± i ω` are eigenvalues, they are the only eigenvalues in the closed right half-plane,
+and `i ω` is a simple root of the characteristic polynomial. No parameter crossing is part of
+this, so it does not by itself give a Hopf bifurcation. -/
 def IsSpectralHopfCandidate (ω : ℝ) : Prop :=
   0 < ω ∧ Complex.I * ω ∈ spectrum ℂ (A.mat.map (algebraMap ℝ ℂ)) ∧
     -(Complex.I * ω) ∈ spectrum ℂ (A.mat.map (algebraMap ℝ ℂ)) ∧
@@ -425,7 +427,7 @@ theorem squidI_valid (I : ℝ) : (squidI I).Valid :=
 
 theorem squidI_zero : squidI 0 = squid := rfl
 
-/-- The applied current does not enter the ionic current or the Jacobian. -/
+/-- The applied current does not enter the ionic current: `ionic (squidI I) = ionic squid`. -/
 theorem ionic_squidI (I : ℝ) : ionic (squidI I) = ionic squid := rfl
 theorem jac_squidI (I : ℝ) : jac (squidI I) = jac squid := rfl
 
@@ -552,7 +554,8 @@ theorem arrowAt_coef₁_pos (V : ℝ) : 0 < (arrowAt V).coef₁ := by
   simp only [arrowAt] at *
   linarith
 
-/-- The coefficients along the branch are continuous in `V`. -/
+/-- The coefficients `coef₃` and `coef₄` and the Hurwitz determinant `Δ₃` along the branch are
+continuous in `V`. -/
 theorem continuous_arrowAt :
     Continuous (fun V => (arrowAt V).coef₃) ∧ Continuous (fun V => (arrowAt V).coef₄) ∧
       Continuous (fun V => (arrowAt V).hdet) := by
@@ -709,8 +712,93 @@ private theorem exp_three_eq : exp 3 = exp 1 * exp 1 * exp 1 := by
 
 /-! ## G. Signs of the characteristic coefficients at `V = 15` and `V = 0` -/
 
-set_option maxHeartbeats 2000000 in
--- The interval-arithmetic chain discharges a few hundred `norm_num`/`linarith` goals.
+/-- Interval enclosures of the entries `-a`, `b₁`, `b₂` and `-b₃` of `arrowAt V` for
+`-12 ≤ V ≤ 115`, from enclosures `l ≤ x ≤ u` with `0 ≤ l` of `mInf V`, `hInf V` and `nInf V`. -/
+private theorem arrowAt_entry_bounds {V ml mu hl hu nl nu : ℝ}
+    (hm : ml ≤ mInf V ∧ mInf V ≤ mu) (hh : hl ≤ hInf V ∧ hInf V ≤ hu)
+    (hn : nl ≤ nInf V ∧ nInf V ≤ nu) (hml : 0 ≤ ml) (hhl : 0 ≤ hl) (hnl : 0 ≤ nl)
+    (hV₁ : -12 ≤ V) (hV₂ : V ≤ 115) :
+    (120 * ml ^ 3 * hl + 36 * nl ^ 4 + 3 / 10 ≤ -(arrowAt V).a ∧
+      -(arrowAt V).a ≤ 120 * mu ^ 3 * hu + 36 * nu ^ 4 + 3 / 10) ∧
+    (360 * ml ^ 2 * hl * (115 - V) ≤ (arrowAt V).b₁ ∧
+      (arrowAt V).b₁ ≤ 360 * mu ^ 2 * hu * (115 - V)) ∧
+    (120 * ml ^ 3 * (115 - V) ≤ (arrowAt V).b₂ ∧ (arrowAt V).b₂ ≤ 120 * mu ^ 3 * (115 - V)) ∧
+    (4 * 36 * nl ^ 3 * (V - -12) ≤ -(arrowAt V).b₃ ∧
+      -(arrowAt V).b₃ ≤ 4 * 36 * nu ^ 3 * (V - -12)) := by
+  obtain ⟨hm₁, hm₂⟩ := hm
+  obtain ⟨hh₁, hh₂⟩ := hh
+  obtain ⟨hn₁, hn₂⟩ := hn
+  have hm₀ : 0 ≤ mInf V := hml.trans hm₁
+  have hmu : 0 ≤ mu := hm₀.trans hm₂
+  have hh₀ : 0 ≤ hInf V := hhl.trans hh₁
+  have hn₀ : 0 ≤ nInf V := hnl.trans hn₁
+  have hV₂' : 0 ≤ 115 - V := by linarith
+  have hV₁' : 0 ≤ V - -12 := by linarith
+  simp only [arrowAt, neg_neg]
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> gcongr
+
+/-- Interval enclosures of the coefficients `coef₁`, …, `coef₄` of an arrowhead matrix `A`, from
+enclosures `l ≤ x ≤ u` with `0 ≤ l` of each of `-a`, `b₁`, `b₂`, `-b₃`, `c₁`, `-c₂`, `c₃`, `k₁`,
+`k₂`, `k₃`. -/
+private theorem Arrow.coef_bounds (A : Arrow) {al au b₁l b₁u b₂l b₂u b₃l b₃u c₁l c₁u c₂l c₂u c₃l
+    c₃u k₁l k₁u k₂l k₂u k₃l k₃u : ℝ} (ha : al ≤ -A.a ∧ -A.a ≤ au)
+    (hb₁ : b₁l ≤ A.b₁ ∧ A.b₁ ≤ b₁u) (hb₂ : b₂l ≤ A.b₂ ∧ A.b₂ ≤ b₂u)
+    (hb₃ : b₃l ≤ -A.b₃ ∧ -A.b₃ ≤ b₃u) (hc₁ : c₁l ≤ A.c₁ ∧ A.c₁ ≤ c₁u)
+    (hc₂ : c₂l ≤ -A.c₂ ∧ -A.c₂ ≤ c₂u) (hc₃ : c₃l ≤ A.c₃ ∧ A.c₃ ≤ c₃u)
+    (hk₁ : k₁l ≤ A.k₁ ∧ A.k₁ ≤ k₁u) (hk₂ : k₂l ≤ A.k₂ ∧ A.k₂ ≤ k₂u)
+    (hk₃ : k₃l ≤ A.k₃ ∧ A.k₃ ≤ k₃u) (hal : 0 ≤ al) (hb₁l : 0 ≤ b₁l) (hb₂l : 0 ≤ b₂l)
+    (hb₃l : 0 ≤ b₃l) (hc₁l : 0 ≤ c₁l) (hc₂l : 0 ≤ c₂l) (hc₃l : 0 ≤ c₃l) (hk₁l : 0 ≤ k₁l)
+    (hk₂l : 0 ≤ k₂l) (hk₃l : 0 ≤ k₃l) :
+    (al + (k₁l + k₂l + k₃l) ≤ A.coef₁ ∧ A.coef₁ ≤ au + (k₁u + k₂u + k₃u)) ∧
+    (al * (k₁l + k₂l + k₃l) + (k₁l * k₂l + k₁l * k₃l + k₂l * k₃l) - b₁u * c₁u + b₂l * c₂l +
+        b₃l * c₃l ≤ A.coef₂ ∧
+      A.coef₂ ≤ au * (k₁u + k₂u + k₃u) + (k₁u * k₂u + k₁u * k₃u + k₂u * k₃u) - b₁l * c₁l +
+        b₂u * c₂u + b₃u * c₃u) ∧
+    (al * (k₁l * k₂l + k₁l * k₃l + k₂l * k₃l) + k₁l * k₂l * k₃l - b₁u * c₁u * (k₂u + k₃u) +
+        b₂l * c₂l * (k₁l + k₃l) + b₃l * c₃l * (k₁l + k₂l) ≤ A.coef₃ ∧
+      A.coef₃ ≤ au * (k₁u * k₂u + k₁u * k₃u + k₂u * k₃u) + k₁u * k₂u * k₃u -
+        b₁l * c₁l * (k₂l + k₃l) + b₂u * c₂u * (k₁u + k₃u) + b₃u * c₃u * (k₁u + k₂u)) ∧
+    (al * (k₁l * k₂l * k₃l) - b₁u * c₁u * (k₂u * k₃u) + b₂l * c₂l * (k₁l * k₃l) +
+        b₃l * c₃l * (k₁l * k₂l) ≤ A.coef₄ ∧
+      A.coef₄ ≤ au * (k₁u * k₂u * k₃u) - b₁l * c₁l * (k₂l * k₃l) + b₂u * c₂u * (k₁u * k₃u) +
+        b₃u * c₃u * (k₁u * k₂u)) := by
+  have Ak₁ := mul_bounds ha hk₁ hal hk₁l
+  have Ak₂ := mul_bounds ha hk₂ hal hk₂l
+  have Ak₃ := mul_bounds ha hk₃ hal hk₃l
+  have k₁₂ := mul_bounds hk₁ hk₂ hk₁l hk₂l
+  have k₁₃ := mul_bounds hk₁ hk₃ hk₁l hk₃l
+  have k₂₃ := mul_bounds hk₂ hk₃ hk₂l hk₃l
+  have s₁ := mul_bounds hb₁ hc₁ hb₁l hc₁l
+  have s₂ := mul_bounds hb₂ hc₂ hb₂l hc₂l
+  have s₃ := mul_bounds hb₃ hc₃ hb₃l hc₃l
+  have Ak₁₂ := mul_bounds Ak₁ hk₂ (mul_nonneg hal hk₁l) hk₂l
+  have Ak₁₃ := mul_bounds Ak₁ hk₃ (mul_nonneg hal hk₁l) hk₃l
+  have Ak₂₃ := mul_bounds Ak₂ hk₃ (mul_nonneg hal hk₂l) hk₃l
+  have k₁₂₃ := mul_bounds k₁₂ hk₃ (mul_nonneg hk₁l hk₂l) hk₃l
+  have s₁k₂ := mul_bounds s₁ hk₂ (mul_nonneg hb₁l hc₁l) hk₂l
+  have s₁k₃ := mul_bounds s₁ hk₃ (mul_nonneg hb₁l hc₁l) hk₃l
+  have s₂k₁ := mul_bounds s₂ hk₁ (mul_nonneg hb₂l hc₂l) hk₁l
+  have s₂k₃ := mul_bounds s₂ hk₃ (mul_nonneg hb₂l hc₂l) hk₃l
+  have s₃k₁ := mul_bounds s₃ hk₁ (mul_nonneg hb₃l hc₃l) hk₁l
+  have s₃k₂ := mul_bounds s₃ hk₂ (mul_nonneg hb₃l hc₃l) hk₂l
+  have Ak₁₂₃ := mul_bounds Ak₁₂ hk₃ (by positivity) hk₃l
+  have s₁k₂₃ := mul_bounds s₁k₂ hk₃ (by positivity) hk₃l
+  have s₂k₁₃ := mul_bounds s₂k₁ hk₃ (by positivity) hk₃l
+  have s₃k₁₂ := mul_bounds s₃k₁ hk₂ (by positivity) hk₂l
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp only [Arrow.coef₁]
+    constructor <;> linarith [ha.1, ha.2, hk₁.1, hk₁.2, hk₂.1, hk₂.2, hk₃.1, hk₃.2]
+  · simp only [Arrow.coef₂]
+    constructor <;> linarith [Ak₁.1, Ak₁.2, Ak₂.1, Ak₂.2, Ak₃.1, Ak₃.2, k₁₂.1, k₁₂.2, k₁₃.1,
+      k₁₃.2, k₂₃.1, k₂₃.2, s₁.1, s₁.2, s₂.1, s₂.2, s₃.1, s₃.2]
+  · simp only [Arrow.coef₃]
+    constructor <;> linarith [Ak₁₂.1, Ak₁₂.2, Ak₁₃.1, Ak₁₃.2, Ak₂₃.1, Ak₂₃.2, k₁₂₃.1, k₁₂₃.2,
+      s₁k₂.1, s₁k₂.2, s₁k₃.1, s₁k₃.2, s₂k₁.1, s₂k₁.2, s₂k₃.1, s₂k₃.2, s₃k₁.1, s₃k₁.2, s₃k₂.1,
+      s₃k₂.2]
+  · simp only [Arrow.coef₄]
+    constructor <;> linarith [Ak₁₂₃.1, Ak₁₂₃.2, s₁k₂₃.1, s₁k₂₃.2, s₂k₁₃.1, s₂k₁₃.2, s₃k₁₂.1,
+      s₃k₁₂.2]
+
 /-- At `V = 15` mV: `coef₂ < 0` and `coef₃, coef₄ > 0`. -/
 theorem arrowAt_15_signs :
     (arrowAt 15).coef₂ < 0 ∧ 0 < (arrowAt 15).coef₃ ∧ 0 < (arrowAt 15).coef₄ := by
@@ -881,158 +969,13 @@ theorem arrowAt_15_signs :
   have hc3 : (33291 / 10000000 : ℝ) ≤ (arrowAt 15).c₃ ∧ (arrowAt 15).c₃ ≤ (6667 / 2000000 : ℝ) := by
     simp only [arrowAt, deriv_alphaN_15, deriv_betaN_15]
     constructor <;> linarith [P5.1, P5.2, P6.1, P6.2]
-  have m2 : (6287 / 100000 : ℝ) ≤ mInf 15 ^ 2 ∧ mInf 15 ^ 2 ≤ (63127 / 1000000 : ℝ) :=
-    widen (pow_bounds hm 2 (by norm_num)) (by norm_num) (by norm_num)
-  have m3 : (3941 / 250000 : ℝ) ≤ mInf 15 ^ 3 ∧ mInf 15 ^ 3 ≤ (15861 / 1000000 : ℝ) :=
-    widen (pow_bounds hm 3 (by norm_num)) (by norm_num) (by norm_num)
-  have n3 : (8353 / 50000 : ℝ) ≤ nInf 15 ^ 3 ∧ nInf 15 ^ 3 ≤ (3343 / 20000 : ℝ) :=
-    widen (pow_bounds hn 3 (by norm_num)) (by norm_num) (by norm_num)
-  have n4 : (92013 / 1000000 : ℝ) ≤ nInf 15 ^ 4 ∧ nInf 15 ^ 4 ≤ (46037 / 500000 : ℝ) :=
-    widen (pow_bounds hn 4 (by norm_num)) (by norm_num) (by norm_num)
-  have b1a : (22633 / 1000 : ℝ) ≤ 360 * (mInf 15 ^ 2) ∧ 360 * (mInf 15 ^ 2) ≤ (11363 / 500 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ m2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b1b : (34691 / 10000 : ℝ) ≤ (360 * (mInf 15 ^ 2)) * hInf 15 ∧
-      (360 * (mInf 15 ^ 2)) * hInf 15 ≤ (17439 / 5000 : ℝ) :=
-    widen (mul_bounds b1a hh (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have hb1 : (34691 / 100 : ℝ) ≤ (arrowAt 15).b₁ ∧ (arrowAt 15).b₁ ≤ (17439 / 50 : ℝ) :=
-    widen (mul_bounds b1b ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b2a : (4729 / 2500 : ℝ) ≤ 120 * (mInf 15 ^ 3) ∧ 120 * (mInf 15 ^ 3) ≤ (9517 / 5000 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ m3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have hb2 : (4729 / 25 : ℝ) ≤ (arrowAt 15).b₂ ∧ (arrowAt 15).b₂ ≤ (9517 / 50 : ℝ) :=
-    widen (mul_bounds b2a ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b3a : (144 : ℝ) ≤ 4 * 36 ∧ 4 * 36 ≤ (144 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _, le_refl _⟩ ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b3b : (3007 / 125 : ℝ) ≤ (4 * 36) * (nInf 15 ^ 3) ∧ (4 * 36) * (nInf 15 ^ 3) ≤
-      (2407 / 100 : ℝ) :=
-    widen (mul_bounds b3a n3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b3c : (64951 / 100 : ℝ) ≤ ((4 * 36) * (nInf 15 ^ 3)) * (15 - -12) ∧
-      ((4 * 36) * (nInf 15 ^ 3)) * (15 - -12) ≤ (64989 / 100 : ℝ) :=
-    widen (mul_bounds b3b ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have hb3 : (-64989 / 100 : ℝ) ≤ (arrowAt 15).b₃ ∧ (arrowAt 15).b₃ ≤ (-64951 / 100 : ℝ) :=
-    widen (neg_bounds b3c) (by norm_num) (by norm_num)
-  have hnb3 : (64951 / 100 : ℝ) ≤ -(arrowAt 15).b₃ ∧ -(arrowAt 15).b₃ ≤ (64989 / 100 : ℝ) :=
-    widen (neg_bounds hb3) (by norm_num) (by norm_num)
-  have A1 : (4729 / 2500 : ℝ) ≤ 120 * (mInf 15 ^ 3) ∧ 120 * (mInf 15 ^ 3) ≤ (9517 / 5000 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ m3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have A2 : (14497 / 50000 : ℝ) ≤ (120 * (mInf 15 ^ 3)) * hInf 15 ∧
-      (120 * (mInf 15 ^ 3)) * hInf 15 ≤ (7303 / 25000 : ℝ) :=
-    widen (mul_bounds A1 hh (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have A3 : (8281 / 2500 : ℝ) ≤ 36 * (nInf 15 ^ 4) ∧ 36 * (nInf 15 ^ 4) ≤ (33147 / 10000 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ n4 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have A4 : (36023 / 10000 : ℝ) ≤ (120 * (mInf 15 ^ 3)) * hInf 15 + (36 * (nInf 15 ^ 4)) ∧
-      (120 * (mInf 15 ^ 3)) * hInf 15 + (36 * (nInf 15 ^ 4)) ≤ (36069 / 10000 : ℝ) :=
-    widen (add_bounds A2 A3) (by norm_num) (by norm_num)
-  have A5 : (39023 / 10000 : ℝ) ≤
-      (120 * (mInf 15 ^ 3)) * hInf 15 + (36 * (nInf 15 ^ 4)) + (3 / 10) ∧
-          (120 * (mInf 15 ^ 3)) * hInf 15 + (36 * (nInf 15 ^ 4)) + (3 / 10) ≤ (39069 / 10000 : ℝ) :=
-    widen (add_bounds A4 ⟨le_refl _, le_refl _⟩) (by norm_num) (by norm_num)
-  have ha : (-39069 / 10000 : ℝ) ≤ (arrowAt 15).a ∧ (arrowAt 15).a ≤ (-39023 / 10000 : ℝ) :=
-    widen (neg_bounds A5) (by norm_num) (by norm_num)
-  have hA : (39023 / 10000 : ℝ) ≤ -(arrowAt 15).a ∧ -(arrowAt 15).a ≤ (39069 / 10000 : ℝ) :=
-    widen (neg_bounds ha) (by norm_num) (by norm_num)
-  have s1 : (8589 / 500 : ℝ) ≤ (arrowAt 15).b₁ * (arrowAt 15).c₁ ∧
-      (arrowAt 15).b₁ * (arrowAt 15).c₁ ≤ (17319 / 1000 : ℝ) :=
-    widen (mul_bounds hb1 hc1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2 : (34839 / 50000 : ℝ) ≤ (arrowAt 15).b₂ * (-(arrowAt 15).c₂) ∧
-      (arrowAt 15).b₂ * (-(arrowAt 15).c₂) ≤ (17557 / 25000 : ℝ) :=
-    widen (mul_bounds hb2 hnc2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3 : (10811 / 5000 : ℝ) ≤ (-(arrowAt 15).b₃) * (arrowAt 15).c₃ ∧
-      (-(arrowAt 15).b₃) * (arrowAt 15).c₃ ≤ (4333 / 2000 : ℝ) :=
-    widen (mul_bounds hnb3 hc3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak1 : (11299 / 1250 : ℝ) ≤ (-(arrowAt 15).a) * (arrowAt 15).k₁ ∧
-      (-(arrowAt 15).a) * (arrowAt 15).k₁ ≤ (22671 / 2500 : ℝ) :=
-    widen (mul_bounds hA hk1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak2 : (84071 / 100000 : ℝ) ≤ (-(arrowAt 15).a) * (arrowAt 15).k₂ ∧
-      (-(arrowAt 15).a) * (arrowAt 15).k₂ ≤ (42101 / 50000 : ℝ) :=
-    widen (mul_bounds hA hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak3 : (45007 / 50000 : ℝ) ≤ (-(arrowAt 15).a) * (arrowAt 15).k₃ ∧
-      (-(arrowAt 15).a) * (arrowAt 15).k₃ ≤ (90137 / 100000 : ℝ) :=
-    widen (mul_bounds hA hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k12 : (3119 / 6250 : ℝ) ≤ (arrowAt 15).k₁ * (arrowAt 15).k₂ ∧
-      (arrowAt 15).k₁ * (arrowAt 15).k₂ ≤ (2001 / 4000 : ℝ) :=
-    widen (mul_bounds hk1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k13 : (6679 / 12500 : ℝ) ≤ (arrowAt 15).k₁ * (arrowAt 15).k₃ ∧
-      (arrowAt 15).k₁ * (arrowAt 15).k₃ ≤ (53551 / 100000 : ℝ) :=
-    widen (mul_bounds hk1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k23 : (9939 / 200000 : ℝ) ≤ (arrowAt 15).k₂ * (arrowAt 15).k₃ ∧
-      (arrowAt 15).k₂ * (arrowAt 15).k₃ ≤ (49723 / 1000000 : ℝ) :=
-    widen (mul_bounds hk2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak12 : (9737 / 5000 : ℝ) ≤ ((-(arrowAt 15).a) * (arrowAt 15).k₁) * (arrowAt 15).k₂ ∧
-      ((-(arrowAt 15).a) * (arrowAt 15).k₁) * (arrowAt 15).k₂ ≤ (3909 / 2000 : ℝ) :=
-    widen (mul_bounds Ak1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak13 : (417 / 200 : ℝ) ≤ ((-(arrowAt 15).a) * (arrowAt 15).k₁) * (arrowAt 15).k₃ ∧
-      ((-(arrowAt 15).a) * (arrowAt 15).k₁) * (arrowAt 15).k₃ ≤ (10461 / 5000 : ℝ) :=
-    widen (mul_bounds Ak1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak23 : (606 / 3125 : ℝ) ≤ ((-(arrowAt 15).a) * (arrowAt 15).k₂) * (arrowAt 15).k₃ ∧
-      ((-(arrowAt 15).a) * (arrowAt 15).k₂) * (arrowAt 15).k₃ ≤ (19427 / 100000 : ℝ) :=
-    widen (mul_bounds Ak2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k123 : (11511 / 100000 : ℝ) ≤ ((arrowAt 15).k₁ * (arrowAt 15).k₂) * (arrowAt 15).k₃ ∧
-      ((arrowAt 15).k₁ * (arrowAt 15).k₂) * (arrowAt 15).k₃ ≤ (5771 / 50000 : ℝ) :=
-    widen (mul_bounds k12 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have s1k2 : (2313 / 625 : ℝ) ≤ ((arrowAt 15).b₁ * (arrowAt 15).c₁) * (arrowAt 15).k₂ ∧
-      ((arrowAt 15).b₁ * (arrowAt 15).c₁) * (arrowAt 15).k₂ ≤ (18663 / 5000 : ℝ) :=
-    widen (mul_bounds s1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have s1k3 : (4953 / 1250 : ℝ) ≤ ((arrowAt 15).b₁ * (arrowAt 15).c₁) * (arrowAt 15).k₃ ∧
-      ((arrowAt 15).b₁ * (arrowAt 15).c₁) * (arrowAt 15).k₃ ≤ (39957 / 10000 : ℝ) :=
-    widen (mul_bounds s1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2k1 : (807 / 500 : ℝ) ≤ ((arrowAt 15).b₂ * (-(arrowAt 15).c₂)) * (arrowAt 15).k₁ ∧
-      ((arrowAt 15).b₂ * (-(arrowAt 15).c₂)) * (arrowAt 15).k₁ ≤ (16301 / 10000 : ℝ) :=
-    widen (mul_bounds t2 hk1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2k3 : (2009 / 12500 : ℝ) ≤ ((arrowAt 15).b₂ * (-(arrowAt 15).c₂)) * (arrowAt 15).k₃ ∧
-      ((arrowAt 15).b₂ * (-(arrowAt 15).c₂)) * (arrowAt 15).k₃ ≤ (16203 / 100000 : ℝ) :=
-    widen (mul_bounds t2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3k1 : (10017 / 2000 : ℝ) ≤ ((-(arrowAt 15).b₃) * (arrowAt 15).c₃) * (arrowAt 15).k₁ ∧
-      ((-(arrowAt 15).b₃) * (arrowAt 15).c₃) * (arrowAt 15).k₁ ≤ (50287 / 10000 : ℝ) :=
-    widen (mul_bounds t3 hk1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3k2 : (23291 / 50000 : ℝ) ≤ ((-(arrowAt 15).b₃) * (arrowAt 15).c₃) * (arrowAt 15).k₂ ∧
-      ((-(arrowAt 15).b₃) * (arrowAt 15).c₃) * (arrowAt 15).k₂ ≤ (46693 / 100000 : ℝ) :=
-    widen (mul_bounds t3 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak123 : (1123 / 2500 : ℝ) ≤
-      (((-(arrowAt 15).a) * (arrowAt 15).k₁) * (arrowAt 15).k₂) * (arrowAt 15).k₃ ∧
-          (((-(arrowAt 15).a) * (arrowAt 15).k₁) * (arrowAt 15).k₂) * (arrowAt 15).k₃ ≤
-              (45093 / 100000 : ℝ) :=
-    widen (mul_bounds Ak12 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have s1k23 : (42683 / 50000 : ℝ) ≤
-      (((arrowAt 15).b₁ * (arrowAt 15).c₁) * (arrowAt 15).k₂) * (arrowAt 15).k₃ ∧
-          (((arrowAt 15).b₁ * (arrowAt 15).c₁) * (arrowAt 15).k₂) * (arrowAt 15).k₃ ≤
-              (17223 / 20000 : ℝ) :=
-    widen (mul_bounds s1k2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2k13 : (3723 / 10000 : ℝ) ≤
-      (((arrowAt 15).b₂ * (-(arrowAt 15).c₂)) * (arrowAt 15).k₁) * (arrowAt 15).k₃ ∧
-          (((arrowAt 15).b₂ * (-(arrowAt 15).c₂)) * (arrowAt 15).k₁) * (arrowAt 15).k₃ ≤
-              (37609 / 100000 : ℝ) :=
-    widen (mul_bounds t2k1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3k12 : (1079 / 1000 : ℝ) ≤
-      (((-(arrowAt 15).b₃) * (arrowAt 15).c₃) * (arrowAt 15).k₁) * (arrowAt 15).k₂ ∧
-          (((-(arrowAt 15).b₃) * (arrowAt 15).c₃) * (arrowAt 15).k₁) * (arrowAt 15).k₂ ≤
-              (5419 / 5000 : ℝ) :=
-    widen (mul_bounds t3k1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have ha1 : (8331 / 1250 : ℝ) ≤ (arrowAt 15).coef₁ ∧ (arrowAt 15).coef₁ ≤ (66743 / 10000 : ℝ) := by
-    simp only [Arrow.coef₁]
-    constructor <;> linarith [hA.1, hA.2, hk1.1, hk1.2, hk2.1, hk2.2, hk3.1, hk3.2]
-  have ha2 : (-2597 / 1000 : ℝ) ≤ (arrowAt 15).coef₂ ∧ (arrowAt 15).coef₂ ≤
-      (-24119 / 10000 : ℝ) := by
-    simp only [Arrow.coef₂]
-    constructor <;> linarith [Ak1.1, Ak1.2, Ak2.1, Ak2.2, Ak3.1, Ak3.2, k12.1, k12.2, k13.1,
-        k13.2, k23.1, k23.2, s1.1, s1.2, t2.1, t2.2, t3.1, t3.2]
-  have ha3 : (38621 / 10000 : ℝ) ≤ (arrowAt 15).coef₃ ∧ (arrowAt 15).coef₃ ≤ (3981 / 1000 : ℝ) := by
-    simp only [Arrow.coef₃]
-    constructor <;> linarith [Ak12.1, Ak12.2, Ak13.1, Ak13.2, Ak23.1, Ak23.2, k123.1, k123.2,
-        s1k2.1, s1k2.2, s1k3.1, s1k3.2, t2k1.1, t2k1.2, t2k3.1, t2k3.2, t3k1.1, t3k1.2, t3k2.1,
-            t3k2.2]
-  have ha4 : (10393 / 10000 : ℝ) ≤ (arrowAt 15).coef₄ ∧ (arrowAt 15).coef₄ ≤ (2643 / 2500 : ℝ) := by
-    simp only [Arrow.coef₄]
-    constructor <;> linarith [Ak123.1, Ak123.2, s1k23.1, s1k23.2, t2k13.1, t2k13.2, t3k12.1,
-        t3k12.2]
-  exact ⟨by linarith [ha2.2], by linarith [ha3.1], by linarith [ha4.1]⟩
+  obtain ⟨hA, hb1, hb2, hnb3⟩ := arrowAt_entry_bounds hm hh hn (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨-, ha2, ha3, ha4⟩ := (arrowAt 15).coef_bounds hA hb1 hb2 hnb3 hc1 hnc2 hc3 hk1 hk2 hk3
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨ha2.2.trans_lt (by norm_num), lt_of_lt_of_le (by norm_num) ha3.1,
+    lt_of_lt_of_le (by norm_num) ha4.1⟩
 
 /-- `Δ₃ < 0` at `V = 15` mV. -/
 theorem arrowAt_15_hdet_neg : (arrowAt 15).hdet < 0 := by
@@ -1041,34 +984,33 @@ theorem arrowAt_15_hdet_neg : (arrowAt 15).hdet < 0 := by
   simp only [Arrow.hdet, hurwitz3]
   nlinarith [mul_pos h1 h3, mul_pos (mul_pos h1 h1) h4, mul_neg_of_pos_of_neg (mul_pos h1 h3) h2]
 
-set_option maxHeartbeats 2000000 in
--- The interval-arithmetic chain discharges a few hundred `norm_num`/`linarith` goals.
-/-- At rest (`V = 0`): `coef₃, coef₄ > 0` and `Δ₃ > 0` (the Routh–Hurwitz conditions). -/
+/-- At rest (`V = 0`): `coef₃, coef₄ > 0` and `Δ₃ > 0`. With `coef₁ > 0`, which holds at every
+`V`, these are the Routh–Hurwitz conditions. -/
 theorem arrowAt_0_signs :
     0 < (arrowAt 0).coef₃ ∧ 0 < (arrowAt 0).coef₄ ∧ 0 < (arrowAt 0).hdet := by
   have he : (67957 / 25000 : ℝ) ≤ exp 1 ∧ exp 1 ≤ (271829 / 100000 : ℝ) :=
-      ⟨(lt_trans (by norm_num) exp_one_gt_d9).le, (lt_trans exp_one_lt_d9 (by norm_num)).le⟩
+      ⟨(lt_trans (by norm_num1) exp_one_gt_d9).le, (lt_trans exp_one_lt_d9 (by norm_num1)).le⟩
   have hq : (164867 / 100000 : ℝ) ≤ exp (1 / 2) ∧ exp (1 / 2) ≤ (164873 / 100000 : ℝ) := by
     obtain ⟨l, u⟩ := exp_near (1 / 2) (by norm_num) (by norm_num)
-    constructor <;> linarith
+    constructor <;> linarith only [l, u]
   have Y1 : (7389 / 1000 : ℝ) ≤ exp 1 * exp 1 ∧ exp 1 * exp 1 ≤ (18473 / 2500 : ℝ) :=
-    widen (mul_bounds he he (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds he he (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have Y2 : (6091 / 500 : ℝ) ≤ (exp 1 * exp 1) * exp (1 / 2) ∧ (exp 1 * exp 1) * exp (1 / 2) ≤
       (12183 / 1000 : ℝ) :=
-    widen (mul_bounds Y1 hq (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds Y1 hq (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hY : (6091 / 500 : ℝ) ≤ exp (5 / 2) ∧ exp (5 / 2) ≤ (12183 / 1000 : ℝ) := by
     rw [exp_five_halves_eq]; exact Y2
   have Z2 : (4017 / 200 : ℝ) ≤ (exp 1 * exp 1) * exp 1 ∧ (exp 1 * exp 1) * exp 1 ≤
       (10043 / 500 : ℝ) :=
-    widen (mul_bounds Y1 he (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds Y1 he (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hZ : (4017 / 200 : ℝ) ≤ exp 3 ∧ exp 3 ≤ (10043 / 500 : ℝ) := by
     rw [exp_three_eq]; exact Z2
   have Ym1 : (5591 / 500 : ℝ) ≤ exp (5 / 2) - 1 ∧ exp (5 / 2) - 1 ≤ (11183 / 1000 : ℝ) :=
-    widen (sub_bounds hY ⟨le_refl _, le_refl _⟩) (by norm_num) (by norm_num)
+    widen (sub_bounds hY ⟨le_refl _, le_refl _⟩) (by norm_num1) (by norm_num1)
   have am_ : (4471 / 20000 : ℝ) ≤ (5 / 2) / (exp (5 / 2) - 1) ∧ (5 / 2) / (exp (5 / 2) - 1) ≤
       (11179 / 50000 : ℝ) :=
     widen (div_bounds ⟨le_refl _,
-        le_refl _⟩ Ym1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ Ym1 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have ham : (4471 / 20000 : ℝ) ≤ alphaM 0 ∧ alphaM 0 ≤ (11179 / 50000 : ℝ) := by
     rw [alphaM_zero]; exact am_
   have hbm : (4 : ℝ) ≤ betaM 0 ∧ betaM 0 ≤ (4 : ℝ) := by rw [betaM_zero]; exact ⟨le_refl _,
@@ -1076,21 +1018,21 @@ theorem arrowAt_0_signs :
   have hah : (7 / 100 : ℝ) ≤ alphaH 0 ∧ alphaH 0 ≤ (7 / 100 : ℝ) :=
       by rw [alphaH_zero]; exact ⟨le_refl _, le_refl _⟩
   have Zp1 : (4217 / 200 : ℝ) ≤ exp 3 + 1 ∧ exp 3 + 1 ≤ (10543 / 500 : ℝ) :=
-    widen (add_bounds hZ ⟨le_refl _, le_refl _⟩) (by norm_num) (by norm_num)
+    widen (add_bounds hZ ⟨le_refl _, le_refl _⟩) (by norm_num1) (by norm_num1)
   have bh_ : (741 / 15625 : ℝ) ≤ 1 / (exp 3 + 1) ∧ 1 / (exp 3 + 1) ≤ (11857 / 250000 : ℝ) :=
     widen (div_bounds ⟨le_refl _,
-        le_refl _⟩ Zp1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ Zp1 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hbh : (741 / 15625 : ℝ) ≤ betaH 0 ∧ betaH 0 ≤ (11857 / 250000 : ℝ) := by
     rw [betaH_zero]; exact bh_
   have em1 : (8591 / 5000 : ℝ) ≤ exp 1 - 1 ∧ exp 1 - 1 ≤ (17183 / 10000 : ℝ) :=
-    widen (sub_bounds he ⟨le_refl _, le_refl _⟩) (by norm_num) (by norm_num)
+    widen (sub_bounds he ⟨le_refl _, le_refl _⟩) (by norm_num1) (by norm_num1)
   have an_d : (8591 / 500 : ℝ) ≤ 10 * (exp 1 - 1) ∧ 10 * (exp 1 - 1) ≤ (17183 / 1000 : ℝ) :=
     widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ em1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ em1 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have an_ : (58197 / 1000000 : ℝ) ≤ 1 / (10 * (exp 1 - 1)) ∧ 1 / (10 * (exp 1 - 1)) ≤
       (58201 / 1000000 : ℝ) :=
     widen (div_bounds ⟨le_refl _,
-        le_refl _⟩ an_d (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ an_d (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have han : (58197 / 1000000 : ℝ) ≤ alphaN 0 ∧ alphaN 0 ≤ (58201 / 1000000 : ℝ) := by
     rw [alphaN_zero]; exact an_
   have hbn : (1 / 8 : ℝ) ≤ betaN 0 ∧ betaN 0 ≤ (1 / 8 : ℝ) :=
@@ -1098,250 +1040,105 @@ theorem arrowAt_0_signs :
   have dam_n1 : (18273 / 1000 : ℝ) ≤ (3 / 2) * exp (5 / 2) ∧ (3 / 2) * exp (5 / 2) ≤
       (731 / 40 : ℝ) :=
     widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ hY (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ hY (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have dam_n : (19273 / 1000 : ℝ) ≤ (3 / 2) * exp (5 / 2) + 1 ∧ (3 / 2) * exp (5 / 2) + 1 ≤
       (771 / 40 : ℝ) :=
-    widen (add_bounds dam_n1 ⟨le_refl _, le_refl _⟩) (by norm_num) (by norm_num)
+    widen (add_bounds dam_n1 ⟨le_refl _, le_refl _⟩) (by norm_num1) (by norm_num1)
   have Ym1sq : (12503 / 100 : ℝ) ≤ (exp (5 / 2) - 1) ^ 2 ∧ (exp (5 / 2) - 1) ^ 2 ≤
       (6253 / 50 : ℝ) :=
-    widen (pow_bounds Ym1 2 (by norm_num)) (by norm_num) (by norm_num)
+    widen (pow_bounds Ym1 2 (by norm_num1)) (by norm_num1) (by norm_num1)
   have dam_d : (12503 / 10 : ℝ) ≤ 10 * ((exp (5 / 2) - 1) ^ 2) ∧ 10 * ((exp (5 / 2) - 1) ^ 2) ≤
       (6253 / 5 : ℝ) :=
     widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ Ym1sq (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ Ym1sq (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have dam : (15411 / 1000000 : ℝ) ≤
       ((3 / 2) * exp (5 / 2) + 1) / (10 * ((exp (5 / 2) - 1) ^ 2)) ∧
           ((3 / 2) * exp (5 / 2) + 1) / (10 * ((exp (5 / 2) - 1) ^ 2)) ≤ (15417 / 1000000 : ℝ) :=
-    widen (div_bounds dam_n dam_d (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (div_bounds dam_n dam_d (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have Zp1sq : (44457 / 100 : ℝ) ≤ (exp 3 + 1) ^ 2 ∧ (exp 3 + 1) ^ 2 ≤ (22231 / 50 : ℝ) :=
-    widen (pow_bounds Zp1 2 (by norm_num)) (by norm_num) (by norm_num)
+    widen (pow_bounds Zp1 2 (by norm_num1)) (by norm_num1) (by norm_num1)
   have dbh_d : (44457 / 10 : ℝ) ≤ 10 * ((exp 3 + 1) ^ 2) ∧ 10 * ((exp 3 + 1) ^ 2) ≤
       (22231 / 5 : ℝ) :=
     widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ Zp1sq (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ Zp1sq (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have dbh : (45173 / 10000000 : ℝ) ≤ exp 3 / (10 * ((exp 3 + 1) ^ 2)) ∧
       exp 3 / (10 * ((exp 3 + 1) ^ 2)) ≤ (45181 / 10000000 : ℝ) :=
-    widen (div_bounds hZ dbh_d (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (div_bounds hZ dbh_d (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have em1sq : (14761 / 5000 : ℝ) ≤ (exp 1 - 1) ^ 2 ∧ (exp 1 - 1) ^ 2 ≤ (14763 / 5000 : ℝ) :=
-    widen (pow_bounds em1 2 (by norm_num)) (by norm_num) (by norm_num)
+    widen (pow_bounds em1 2 (by norm_num1)) (by norm_num1) (by norm_num1)
   have dan_d : (14761 / 50 : ℝ) ≤ 100 * ((exp 1 - 1) ^ 2) ∧ 100 * ((exp 1 - 1) ^ 2) ≤
       (14763 / 50 : ℝ) :=
     widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ em1sq (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ em1sq (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have dan : (8467 / 2500000 : ℝ) ≤ 1 / (100 * ((exp 1 - 1) ^ 2)) ∧
       1 / (100 * ((exp 1 - 1) ^ 2)) ≤ (16937 / 5000000 : ℝ) :=
     widen (div_bounds ⟨le_refl _,
-        le_refl _⟩ dan_d (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+        le_refl _⟩ dan_d (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hm : (52929 / 1000000 : ℝ) ≤ mInf 0 ∧ mInf 0 ≤ (52937 / 1000000 : ℝ) :=
-    widen (steady_bounds ham hbm (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (steady_bounds ham hbm (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hh : (5961 / 10000 : ℝ) ≤ hInf 0 ∧ hInf 0 ≤ (29807 / 50000 : ℝ) :=
-    widen (steady_bounds hah hbh (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (steady_bounds hah hbh (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hn : (31767 / 100000 : ℝ) ≤ nInf 0 ∧ nInf 0 ≤ (31769 / 100000 : ℝ) :=
-    widen (steady_bounds han hbn (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (steady_bounds han hbn (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hk1 : (8447 / 2000 : ℝ) ≤ (arrowAt 0).k₁ ∧ (arrowAt 0).k₁ ≤ (10559 / 2500 : ℝ) :=
-    widen (add_bounds ham hbm) (by norm_num) (by norm_num)
+    widen (add_bounds ham hbm) (by norm_num1) (by norm_num1)
   have hk2 : (5871 / 50000 : ℝ) ≤ (arrowAt 0).k₂ ∧ (arrowAt 0).k₂ ≤ (11743 / 100000 : ℝ) :=
-    widen (add_bounds hah hbh) (by norm_num) (by norm_num)
+    widen (add_bounds hah hbh) (by norm_num1) (by norm_num1)
   have hk3 : (18319 / 100000 : ℝ) ≤ (arrowAt 0).k₃ ∧ (arrowAt 0).k₃ ≤ (18321 / 100000 : ℝ) :=
-    widen (add_bounds han hbn) (by norm_num) (by norm_num)
+    widen (add_bounds han hbn) (by norm_num1) (by norm_num1)
   have om : (47353 / 50000 : ℝ) ≤ 1 - mInf 0 ∧ 1 - mInf 0 ≤ (23677 / 25000 : ℝ) :=
-    widen (sub_bounds ⟨le_refl _, le_refl _⟩ hm) (by norm_num) (by norm_num)
+    widen (sub_bounds ⟨le_refl _, le_refl _⟩ hm) (by norm_num1) (by norm_num1)
   have oh : (20193 / 50000 : ℝ) ≤ 1 - hInf 0 ∧ 1 - hInf 0 ≤ (4039 / 10000 : ℝ) :=
-    widen (sub_bounds ⟨le_refl _, le_refl _⟩ hh) (by norm_num) (by norm_num)
+    widen (sub_bounds ⟨le_refl _, le_refl _⟩ hh) (by norm_num1) (by norm_num1)
   have on : (68231 / 100000 : ℝ) ≤ 1 - nInf 0 ∧ 1 - nInf 0 ≤ (68233 / 100000 : ℝ) :=
-    widen (sub_bounds ⟨le_refl _, le_refl _⟩ hn) (by norm_num) (by norm_num)
+    widen (sub_bounds ⟨le_refl _, le_refl _⟩ hn) (by norm_num1) (by norm_num1)
   have P1 : (2919 / 200000 : ℝ) ≤
       (((3 / 2) * exp (5 / 2) + 1) / (10 * ((exp (5 / 2) - 1) ^ 2))) * (1 - mInf 0) ∧
           (((3 / 2) * exp (5 / 2) + 1) / (10 * ((exp (5 / 2) - 1) ^ 2))) * (1 - mInf 0) ≤
               (7301 / 500000 : ℝ) :=
-    widen (mul_bounds dam om (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds dam om (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have P4 : (26927 / 10000000 : ℝ) ≤ (exp 3 / (10 * ((exp 3 + 1) ^ 2))) * hInf 0 ∧
       (exp 3 / (10 * ((exp 3 + 1) ^ 2))) * hInf 0 ≤ (5387 / 2000000 : ℝ) :=
-    widen (mul_bounds dbh hh (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds dbh hh (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have P5 : (5777 / 2500000 : ℝ) ≤ (1 / (100 * ((exp 1 - 1) ^ 2))) * (1 - nInf 0) ∧
       (1 / (100 * ((exp 1 - 1) ^ 2))) * (1 - nInf 0) ≤ (11557 / 5000000 : ℝ) :=
-    widen (mul_bounds dan on (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds dan on (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hc1 : (26357 / 1000000 : ℝ) ≤ (arrowAt 0).c₁ ∧ (arrowAt 0).c₁ ≤ (13183 / 500000 : ℝ) := by
     simp only [arrowAt, hasDerivAt_alphaM_zero.deriv, hasDerivAt_betaM_zero.deriv]
-    constructor <;> linarith [P1.1, P1.2, hm.1, hm.2]
+    constructor <;> linarith only [P1.1, P1.2, hm.1, hm.2]
   have hc2 : (-2567 / 625000 : ℝ) ≤ (arrowAt 0).c₂ ∧ (arrowAt 0).c₂ ≤ (-20531 / 5000000 : ℝ) := by
     simp only [arrowAt, hasDerivAt_alphaH_zero.deriv, hasDerivAt_betaH_zero.deriv]
-    constructor <;> linarith [hh.1, hh.2, P4.1, P4.2]
+    constructor <;> linarith only [hh.1, hh.2, P4.1, P4.2]
   have hnc2 : (20531 / 5000000 : ℝ) ≤ -(arrowAt 0).c₂ ∧ -(arrowAt 0).c₂ ≤ (2567 / 625000 : ℝ) :=
-    widen (neg_bounds hc2) (by norm_num) (by norm_num)
+    widen (neg_bounds hc2) (by norm_num1) (by norm_num1)
   have hc3 : (28071 / 10000000 : ℝ) ≤ (arrowAt 0).c₃ ∧ (arrowAt 0).c₃ ≤ (14039 / 5000000 : ℝ) := by
     simp only [arrowAt, hasDerivAt_alphaN_zero.deriv, hasDerivAt_betaN_zero.deriv]
-    constructor <;> linarith [P5.1, P5.2, hn.1, hn.2]
-  have m2 : (14007 / 5000000 : ℝ) ≤ mInf 0 ^ 2 ∧ mInf 0 ^ 2 ≤ (3503 / 1250000 : ℝ) :=
-    widen (pow_bounds hm 2 (by norm_num)) (by norm_num) (by norm_num)
-  have m3 : (14827 / 100000000 : ℝ) ≤ mInf 0 ^ 3 ∧ mInf 0 ^ 3 ≤ (2967 / 20000000 : ℝ) :=
-    widen (pow_bounds hm 3 (by norm_num)) (by norm_num) (by norm_num)
-  have n3 : (32057 / 1000000 : ℝ) ≤ nInf 0 ^ 3 ∧ nInf 0 ^ 3 ≤ (501 / 15625 : ℝ) :=
-    widen (pow_bounds hn 3 (by norm_num)) (by norm_num) (by norm_num)
-  have n4 : (10183 / 1000000 : ℝ) ≤ nInf 0 ^ 4 ∧ nInf 0 ^ 4 ≤ (10187 / 1000000 : ℝ) :=
-    widen (pow_bounds hn 4 (by norm_num)) (by norm_num) (by norm_num)
-  have b1a : (2017 / 2000 : ℝ) ≤ 360 * (mInf 0 ^ 2) ∧ 360 * (mInf 0 ^ 2) ≤ (10089 / 10000 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ m2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b1b : (15029 / 25000 : ℝ) ≤ (360 * (mInf 0 ^ 2)) * hInf 0 ∧
-      (360 * (mInf 0 ^ 2)) * hInf 0 ≤ (12029 / 20000 : ℝ) :=
-    widen (mul_bounds b1a hh (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have hb1 : (69133 / 1000 : ℝ) ≤ (arrowAt 0).b₁ ∧ (arrowAt 0).b₁ ≤ (69167 / 1000 : ℝ) :=
-    widen (mul_bounds b1b ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b2a : (278 / 15625 : ℝ) ≤ 120 * (mInf 0 ^ 3) ∧ 120 * (mInf 0 ^ 3) ≤ (8901 / 500000 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ m3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have hb2 : (1023 / 500 : ℝ) ≤ (arrowAt 0).b₂ ∧ (arrowAt 0).b₂ ≤ (20473 / 10000 : ℝ) :=
-    widen (mul_bounds b2a ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b3a : (144 : ℝ) ≤ 4 * 36 ∧ 4 * 36 ≤ (144 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _, le_refl _⟩ ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b3b : (23081 / 5000 : ℝ) ≤ (4 * 36) * (nInf 0 ^ 3) ∧ (4 * 36) * (nInf 0 ^ 3) ≤
-      (46173 / 10000 : ℝ) :=
-    widen (mul_bounds b3a n3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have b3c : (27697 / 500 : ℝ) ≤ ((4 * 36) * (nInf 0 ^ 3)) * (0 - -12) ∧
-      ((4 * 36) * (nInf 0 ^ 3)) * (0 - -12) ≤ (6926 / 125 : ℝ) :=
-    widen (mul_bounds b3b ⟨le_refl _,
-        le_refl _⟩ (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have hb3 : (-6926 / 125 : ℝ) ≤ (arrowAt 0).b₃ ∧ (arrowAt 0).b₃ ≤ (-27697 / 500 : ℝ) :=
-    widen (neg_bounds b3c) (by norm_num) (by norm_num)
-  have hnb3 : (27697 / 500 : ℝ) ≤ -(arrowAt 0).b₃ ∧ -(arrowAt 0).b₃ ≤ (6926 / 125 : ℝ) :=
-    widen (neg_bounds hb3) (by norm_num) (by norm_num)
-  have A1 : (278 / 15625 : ℝ) ≤ 120 * (mInf 0 ^ 3) ∧ 120 * (mInf 0 ^ 3) ≤ (8901 / 500000 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ m3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have A2 : (2121 / 200000 : ℝ) ≤ (120 * (mInf 0 ^ 3)) * hInf 0 ∧
-      (120 * (mInf 0 ^ 3)) * hInf 0 ≤ (10613 / 1000000 : ℝ) :=
-    widen (mul_bounds A1 hh (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have A3 : (18329 / 50000 : ℝ) ≤ 36 * (nInf 0 ^ 4) ∧ 36 * (nInf 0 ^ 4) ≤ (18337 / 50000 : ℝ) :=
-    widen (mul_bounds ⟨le_refl _,
-        le_refl _⟩ n4 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have A4 : (18859 / 50000 : ℝ) ≤ (120 * (mInf 0 ^ 3)) * hInf 0 + (36 * (nInf 0 ^ 4)) ∧
-      (120 * (mInf 0 ^ 3)) * hInf 0 + (36 * (nInf 0 ^ 4)) ≤ (4717 / 12500 : ℝ) :=
-    widen (add_bounds A2 A3) (by norm_num) (by norm_num)
-  have A5 : (33859 / 50000 : ℝ) ≤
-      (120 * (mInf 0 ^ 3)) * hInf 0 + (36 * (nInf 0 ^ 4)) + (3 / 10) ∧
-          (120 * (mInf 0 ^ 3)) * hInf 0 + (36 * (nInf 0 ^ 4)) + (3 / 10) ≤ (8467 / 12500 : ℝ) :=
-    widen (add_bounds A4 ⟨le_refl _, le_refl _⟩) (by norm_num) (by norm_num)
-  have ha : (-8467 / 12500 : ℝ) ≤ (arrowAt 0).a ∧ (arrowAt 0).a ≤ (-33859 / 50000 : ℝ) :=
-    widen (neg_bounds A5) (by norm_num) (by norm_num)
-  have hA : (33859 / 50000 : ℝ) ≤ -(arrowAt 0).a ∧ -(arrowAt 0).a ≤ (8467 / 12500 : ℝ) :=
-    widen (neg_bounds ha) (by norm_num) (by norm_num)
-  have s1 : (18221 / 10000 : ℝ) ≤ (arrowAt 0).b₁ * (arrowAt 0).c₁ ∧
-      (arrowAt 0).b₁ * (arrowAt 0).c₁ ≤ (18237 / 10000 : ℝ) :=
-    widen (mul_bounds hb1 hc1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2 : (21003 / 2500000 : ℝ) ≤ (arrowAt 0).b₂ * (-(arrowAt 0).c₂) ∧
-      (arrowAt 0).b₂ * (-(arrowAt 0).c₂) ≤ (84087 / 10000000 : ℝ) :=
-    widen (mul_bounds hb2 hnc2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3 : (15549 / 100000 : ℝ) ≤ (-(arrowAt 0).b₃) * (arrowAt 0).c₃ ∧
-      (-(arrowAt 0).b₃) * (arrowAt 0).c₃ ≤ (7779 / 50000 : ℝ) :=
-    widen (mul_bounds hnb3 hc3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak1 : (143 / 50 : ℝ) ≤ (-(arrowAt 0).a) * (arrowAt 0).k₁ ∧
-      (-(arrowAt 0).a) * (arrowAt 0).k₁ ≤ (28609 / 10000 : ℝ) :=
-    widen (mul_bounds hA hk1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak2 : (39757 / 500000 : ℝ) ≤ (-(arrowAt 0).a) * (arrowAt 0).k₂ ∧
-      (-(arrowAt 0).a) * (arrowAt 0).k₂ ≤ (79543 / 1000000 : ℝ) :=
-    widen (mul_bounds hA hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak3 : (2481 / 20000 : ℝ) ≤ (-(arrowAt 0).a) * (arrowAt 0).k₃ ∧
-      (-(arrowAt 0).a) * (arrowAt 0).k₃ ≤ (1241 / 10000 : ℝ) :=
-    widen (mul_bounds hA hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k12 : (6199 / 12500 : ℝ) ≤ (arrowAt 0).k₁ * (arrowAt 0).k₂ ∧
-      (arrowAt 0).k₁ * (arrowAt 0).k₂ ≤ (24799 / 50000 : ℝ) :=
-    widen (mul_bounds hk1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k13 : (7737 / 10000 : ℝ) ≤ (arrowAt 0).k₁ * (arrowAt 0).k₃ ∧
-      (arrowAt 0).k₁ * (arrowAt 0).k₃ ≤ (77381 / 100000 : ℝ) :=
-    widen (mul_bounds hk1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k23 : (2151 / 100000 : ℝ) ≤ (arrowAt 0).k₂ * (arrowAt 0).k₃ ∧
-      (arrowAt 0).k₂ * (arrowAt 0).k₃ ≤ (4303 / 200000 : ℝ) :=
-    widen (mul_bounds hk2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak12 : (16791 / 50000 : ℝ) ≤ ((-(arrowAt 0).a) * (arrowAt 0).k₁) * (arrowAt 0).k₂ ∧
-      ((-(arrowAt 0).a) * (arrowAt 0).k₁) * (arrowAt 0).k₂ ≤ (8399 / 25000 : ℝ) :=
-    widen (mul_bounds Ak1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak13 : (6549 / 12500 : ℝ) ≤ ((-(arrowAt 0).a) * (arrowAt 0).k₁) * (arrowAt 0).k₃ ∧
-      ((-(arrowAt 0).a) * (arrowAt 0).k₁) * (arrowAt 0).k₃ ≤ (10483 / 20000 : ℝ) :=
-    widen (mul_bounds Ak1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak23 : (7283 / 500000 : ℝ) ≤ ((-(arrowAt 0).a) * (arrowAt 0).k₂) * (arrowAt 0).k₃ ∧
-      ((-(arrowAt 0).a) * (arrowAt 0).k₂) * (arrowAt 0).k₃ ≤ (7287 / 500000 : ℝ) :=
-    widen (mul_bounds Ak2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have k123 : (90847 / 1000000 : ℝ) ≤ ((arrowAt 0).k₁ * (arrowAt 0).k₂) * (arrowAt 0).k₃ ∧
-      ((arrowAt 0).k₁ * (arrowAt 0).k₂) * (arrowAt 0).k₃ ≤ (90869 / 1000000 : ℝ) :=
-    widen (mul_bounds k12 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have s1k2 : (4279 / 20000 : ℝ) ≤ ((arrowAt 0).b₁ * (arrowAt 0).c₁) * (arrowAt 0).k₂ ∧
-      ((arrowAt 0).b₁ * (arrowAt 0).c₁) * (arrowAt 0).k₂ ≤ (2677 / 12500 : ℝ) :=
-    widen (mul_bounds s1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have s1k3 : (33379 / 100000 : ℝ) ≤ ((arrowAt 0).b₁ * (arrowAt 0).c₁) * (arrowAt 0).k₃ ∧
-      ((arrowAt 0).b₁ * (arrowAt 0).c₁) * (arrowAt 0).k₃ ≤ (33413 / 100000 : ℝ) :=
-    widen (mul_bounds s1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2k1 : (17741 / 500000 : ℝ) ≤ ((arrowAt 0).b₂ * (-(arrowAt 0).c₂)) * (arrowAt 0).k₁ ∧
-      ((arrowAt 0).b₂ * (-(arrowAt 0).c₂)) * (arrowAt 0).k₁ ≤ (7103 / 200000 : ℝ) :=
-    widen (mul_bounds t2 hk1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2k3 : (1539 / 1000000 : ℝ) ≤ ((arrowAt 0).b₂ * (-(arrowAt 0).c₂)) * (arrowAt 0).k₃ ∧
-      ((arrowAt 0).b₂ * (-(arrowAt 0).c₂)) * (arrowAt 0).k₃ ≤ (7703 / 5000000 : ℝ) :=
-    widen (mul_bounds t2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3k1 : (65671 / 100000 : ℝ) ≤ ((-(arrowAt 0).b₃) * (arrowAt 0).c₃) * (arrowAt 0).k₁ ∧
-      ((-(arrowAt 0).b₃) * (arrowAt 0).c₃) * (arrowAt 0).k₁ ≤ (65711 / 100000 : ℝ) :=
-    widen (mul_bounds t3 hk1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3k2 : (18257 / 1000000 : ℝ) ≤ ((-(arrowAt 0).b₃) * (arrowAt 0).c₃) * (arrowAt 0).k₂ ∧
-      ((-(arrowAt 0).b₃) * (arrowAt 0).c₃) * (arrowAt 0).k₂ ≤ (1827 / 100000 : ℝ) :=
-    widen (mul_bounds t3 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have Ak123 : (30759 / 500000 : ℝ) ≤
-      (((-(arrowAt 0).a) * (arrowAt 0).k₁) * (arrowAt 0).k₂) * (arrowAt 0).k₃ ∧
-          (((-(arrowAt 0).a) * (arrowAt 0).k₁) * (arrowAt 0).k₂) * (arrowAt 0).k₃ ≤
-              (3847 / 62500 : ℝ) :=
-    widen (mul_bounds Ak12 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have s1k23 : (39193 / 1000000 : ℝ) ≤
-      (((arrowAt 0).b₁ * (arrowAt 0).c₁) * (arrowAt 0).k₂) * (arrowAt 0).k₃ ∧
-          (((arrowAt 0).b₁ * (arrowAt 0).c₁) * (arrowAt 0).k₂) * (arrowAt 0).k₃ ≤
-              (39237 / 1000000 : ℝ) :=
-    widen (mul_bounds s1k2 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t2k13 : (64999 / 10000000 : ℝ) ≤
-      (((arrowAt 0).b₂ * (-(arrowAt 0).c₂)) * (arrowAt 0).k₁) * (arrowAt 0).k₃ ∧
-          (((arrowAt 0).b₂ * (-(arrowAt 0).c₂)) * (arrowAt 0).k₁) * (arrowAt 0).k₃ ≤
-              (16267 / 2500000 : ℝ) :=
-    widen (mul_bounds t2k1 hk3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have t3k12 : (7711 / 100000 : ℝ) ≤
-      (((-(arrowAt 0).b₃) * (arrowAt 0).c₃) * (arrowAt 0).k₁) * (arrowAt 0).k₂ ∧
-          (((-(arrowAt 0).b₃) * (arrowAt 0).c₃) * (arrowAt 0).k₁) * (arrowAt 0).k₂ ≤
-              (15433 / 200000 : ℝ) :=
-    widen (mul_bounds t3k1 hk2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
-  have ha1 : (13003 / 2500 : ℝ) ≤ (arrowAt 0).coef₁ ∧ (arrowAt 0).coef₁ ≤ (3251 / 625 : ℝ) := by
-    simp only [Arrow.coef₁]
-    constructor <;> linarith [hA.1, hA.2, hk1.1, hk1.2, hk2.1, hk2.2, hk3.1, hk3.2]
-  have ha2 : (6737 / 2500 : ℝ) ≤ (arrowAt 0).coef₂ ∧ (arrowAt 0).coef₂ ≤ (13489 / 5000 : ℝ) := by
-    simp only [Arrow.coef₂]
-    constructor <;> linarith [Ak1.1, Ak1.2, Ak2.1, Ak2.2, Ak3.1, Ak3.2, k12.1, k12.2, k13.1,
-        k13.2, k23.1, k23.2, s1.1, s1.2, t2.1, t2.2, t3.1, t3.2]
-  have ha3 : (1411 / 1250 : ℝ) ≤ (arrowAt 0).coef₃ ∧ (arrowAt 0).coef₃ ≤ (11303 / 10000 : ℝ) := by
-    simp only [Arrow.coef₃]
-    constructor <;> linarith [Ak12.1, Ak12.2, Ak13.1, Ak13.2, Ak23.1, Ak23.2, k123.1, k123.2,
-        s1k2.1, s1k2.2, s1k3.1, s1k3.2, t2k1.1, t2k1.2, t2k3.1, t2k3.2, t3k1.1, t3k1.2, t3k2.1,
-            t3k2.2]
-  have ha4 : (10589 / 100000 : ℝ) ≤ (arrowAt 0).coef₄ ∧ (arrowAt 0).coef₄ ≤ (2651 / 25000 : ℝ) := by
-    simp only [Arrow.coef₄]
-    constructor <;> linarith [Ak123.1, Ak123.2, s1k23.1, s1k23.2, t2k13.1, t2k13.2, t3k12.1,
-        t3k12.2]
+    constructor <;> linarith only [P5.1, P5.2, hn.1, hn.2]
+  obtain ⟨hA, hb1, hb2, hnb3⟩ := arrowAt_entry_bounds hm hh hn (by norm_num1) (by norm_num1)
+    (by norm_num1) (by norm_num1) (by norm_num1)
+  obtain ⟨ha1, ha2, ha3, ha4⟩ := (arrowAt 0).coef_bounds hA hb1 hb2 hnb3 hc1 hnc2 hc3 hk1 hk2 hk3
+    (by norm_num1) (by norm_num1) (by norm_num1) (by norm_num1) (by norm_num1) (by norm_num1)
+    (by norm_num1) (by norm_num1) (by norm_num1) (by norm_num1)
   have a12 : (1752 / 125 : ℝ) ≤ (arrowAt 0).coef₁ * (arrowAt 0).coef₂ ∧
       (arrowAt 0).coef₁ * (arrowAt 0).coef₂ ≤ (14033 / 1000 : ℝ) :=
-    widen (mul_bounds ha1 ha2 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds ha1 ha2 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have a123 : (15821 / 1000 : ℝ) ≤
       ((arrowAt 0).coef₁ * (arrowAt 0).coef₂) * (arrowAt 0).coef₃ ∧
           ((arrowAt 0).coef₁ * (arrowAt 0).coef₂) * (arrowAt 0).coef₃ ≤ (7931 / 500 : ℝ) :=
-    widen (mul_bounds a12 ha3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds a12 ha3 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have a33 : (12741 / 10000 : ℝ) ≤ (arrowAt 0).coef₃ * (arrowAt 0).coef₃ ∧
       (arrowAt 0).coef₃ * (arrowAt 0).coef₃ ≤ (1597 / 1250 : ℝ) :=
-    widen (mul_bounds ha3 ha3 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds ha3 ha3 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have a11 : (6763 / 250 : ℝ) ≤ (arrowAt 0).coef₁ * (arrowAt 0).coef₁ ∧
       (arrowAt 0).coef₁ * (arrowAt 0).coef₁ ≤ (27057 / 1000 : ℝ) :=
-    widen (mul_bounds ha1 ha1 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds ha1 ha1 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have a114 : (5729 / 2000 : ℝ) ≤ ((arrowAt 0).coef₁ * (arrowAt 0).coef₁) * (arrowAt 0).coef₄ ∧
       ((arrowAt 0).coef₁ * (arrowAt 0).coef₁) * (arrowAt 0).coef₄ ≤ (7173 / 2500 : ℝ) :=
-    widen (mul_bounds a11 ha4 (by norm_num) (by norm_num)) (by norm_num) (by norm_num)
+    widen (mul_bounds a11 ha4 (by norm_num1) (by norm_num1)) (by norm_num1) (by norm_num1)
   have hH : (5837 / 500 : ℝ) ≤ (arrowAt 0).hdet ∧ (arrowAt 0).hdet ≤ (2931 / 250 : ℝ) := by
     simp only [Arrow.hdet, hurwitz3]
-    constructor <;> linarith [a123.1, a123.2, a33.1, a33.2, a114.1, a114.2]
-  exact ⟨by linarith [ha3.1], by linarith [ha4.1], by linarith [hH.1]⟩
+    constructor <;> linarith only [a123.1, a123.2, a33.1, a33.2, a114.1, a114.2]
+  exact ⟨by linarith only [ha3.1], by linarith only [ha4.1], by linarith only [hH.1]⟩
 
 
 /-! ## H. A spectral Hopf candidate or a zero eigenvalue along the branch -/
@@ -1349,8 +1146,9 @@ theorem arrowAt_0_signs :
 /-- **`Δ₃ = 0` or `coef₄ = 0` along the branch (coefficient form).** Between `V = 0` (rest,
 `I = 0`) and `V = 15` mV there is a branch voltage `V*` where either
 
-* `Δ₃ = 0` with `coef₃, coef₄ > 0`, and for every `W ∈ [0, V*)` the Routh–Hurwitz conditions
-  `coef₃, coef₄, Δ₃ > 0` hold, so `V*` is where they first fail; or
+* `Δ₃ = 0` with `coef₃, coef₄ > 0`, and for every `W ∈ [0, V*)` the conditions
+  `coef₃, coef₄, Δ₃ > 0` hold; with `coef₁ > 0`, true at every `W`, these are the Routh–Hurwitz
+  conditions, so `V*` is where they first fail; or
 * `coef₄ = 0`, i.e. `0` is an eigenvalue. This alternative says nothing about `[0, V*)`, where the
   Routh–Hurwitz conditions may already have failed. -/
 theorem exists_hdet_eq_zero_or_coef₄_eq_zero :
@@ -1431,9 +1229,10 @@ theorem exists_hdet_eq_zero_or_coef₄_eq_zero :
       · exact h
     exact ⟨U, ⟨hU0, hU15⟩, Or.inr hUz'⟩
 
-/-- **Conditional decay at a branch point with a Hurwitz Jacobian.** For the current
-`I = I∞(V)` there are `δ, K, α > 0` such that every solution of the squid system on `[0, ∞)`
-starting within `δ` of `eqPoint V` satisfies `‖x t - eqPoint V‖ ≤ K e^{-α t} ‖x 0 - eqPoint V‖`.
+/-- **Conditional decay at a branch point with a Hurwitz Jacobian.** If the Jacobian at
+`eqPoint V` is Hurwitz, then for the current `I = I∞(V)` there are `δ, K, α > 0` such that every
+solution of the squid system on `[0, ∞)` starting within `δ` of `eqPoint V` satisfies
+`‖x t - eqPoint V‖ ≤ K e^{-α t} ‖x 0 - eqPoint V‖` (sup norm on `Fin 4 → ℝ`).
 Like `LinearizedStability.globalSolution_decay_of_hasFDerivAt`, which it specializes, this does
 not assert that such solutions exist, so it is not by itself local exponential stability. -/
 theorem eqPoint_globalSolution_decay {V : ℝ} (h : (jac squid (eqPoint V)).IsHurwitz) :
@@ -1533,8 +1332,8 @@ theorem zero_mem_spectrum_jac_iff (V : ℝ) :
   · intro h
     rw [h, mul_zero]
 
-/-- **The spectral Hopf candidate, given monotonicity of the I–V curve on `[0, 15]`.** If
-`I∞' > 0` on `[0, 15]` mV (the steady-state current is increasing there), the zero-eigenvalue
+/-- **The spectral Hopf candidate, given a positive slope of the I–V curve on `[0, 15]`.** If
+`I∞' > 0` on `[0, 15]` mV (so the steady-state current is increasing there), the zero-eigenvalue
 alternative of `exists_spectral_hopf_candidate_or_zero_eigenvalue` cannot occur: there is
 `V* ∈ (0, 15)` with the spectral Hopf conditions at the equilibrium for
 `I* = I∞(V*) ∈ (0, I∞(15))`, and the branch equilibria for every `I = I∞(W)`, `W ∈ [0, V*)`,
@@ -1556,11 +1355,11 @@ theorem exists_spectral_hopf_candidate_of_deriv_Iss_pos
   · exact ⟨V, hV, hI, heq, hH, hW⟩
   · exact absurd ((zero_mem_spectrum_jac_iff V).1 h0) (hmono V ⟨hV.1.le, hV.2.le⟩).ne'
 
-/-- **The squid branch first stops being Hurwitz at a spectral Hopf candidate.** T256's
-`steadyCurrentDeriv_squid_pos` gives `I∞' > 0` on `[-12, 115]` mV, which is the hypothesis of
-`exists_spectral_hopf_candidate_of_deriv_Iss_pos`. So there is `V* ∈ (0, 15)` mV such that the
-branch equilibria for the currents `I∞(W)`, `W ∈ [0, V*)`, have Hurwitz Jacobians and the
-equilibrium for `I* = I∞(V*) ∈ (0, I∞(15))` satisfies the spectral Hopf conditions; in
+/-- **The squid branch first stops being Hurwitz at a spectral Hopf candidate.**
+`steadyCurrentDeriv_squid_pos` gives `I∞' > 0` on `[-12, 115]` mV, hence on `[0, 15]`, which is
+the hypothesis of `exists_spectral_hopf_candidate_of_deriv_Iss_pos`. So there is `V* ∈ (0, 15)` mV
+such that the branch equilibria for the currents `I∞(W)`, `W ∈ [0, V*)`, have Hurwitz Jacobians
+and the equilibrium for `I* = I∞(V*) ∈ (0, I∞(15))` satisfies the spectral Hopf conditions; in
 particular `0` is not an eigenvalue there. Transversality is not shown, so `V*` is a Hopf
 candidate, not a proved Hopf bifurcation. -/
 theorem exists_spectral_hopf_candidate :

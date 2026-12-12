@@ -23,7 +23,8 @@ saturating analog-to-digital quantizer is
 `Q(x) = Delta * clamp(kmin, kmax, floor(x / Delta + 1 / 2))`, where
 rounding is to nearest with ties toward `+infinity`. This module proves
 the explicit quantization contract: `Q` is monotone, the error is at
-most `Delta / 2` on the full-scale interval `[Delta * kmin, Delta * kmax]`,
+most `Delta / 2` on every unclipped input, in particular on the
+full-scale interval `[Delta * kmin, Delta * kmax]`,
 and for arbitrary inputs the error is at most the distance to that
 interval plus `Delta / 2`. Clipping is exposed separately as
 `IsClipped`, and signed `w`-bit codes (`w >= 1`) are handled with the
@@ -90,12 +91,14 @@ the code range `[kmin, kmax]`. -/
 def IsClipped (Δ : ℝ) (kmin kmax : ℤ) (x : ℝ) : Prop :=
   round (x / Δ) < kmin ∨ kmax < round (x / Δ)
 
-/-- The least signed `w`-bit code, `-(2 ^ (w - 1))`. Meaningful for
-`1 <= w`; the theorems below carry that hypothesis. -/
+/-- The integer `-(2 ^ (w - 1))`. For `1 ≤ w` it is the least signed `w`-bit code. At `w = 0`
+the definition returns the convention value `-1`, because truncated natural subtraction gives
+`w - 1 = 0`. -/
 def signedMinCode (w : ℕ) : ℤ := -(2 : ℤ) ^ (w - 1)
 
-/-- The greatest signed `w`-bit code, `2 ^ (w - 1) - 1`. Meaningful for
-`1 <= w`; the theorems below carry that hypothesis. -/
+/-- The integer `2 ^ (w - 1) - 1`. For `1 ≤ w` it is the greatest signed `w`-bit code. At
+`w = 0` the definition returns the convention value `0`, because truncated natural subtraction
+gives `w - 1 = 0`. -/
 def signedMaxCode (w : ℕ) : ℤ := (2 : ℤ) ^ (w - 1) - 1
 
 /-- The endpoints of the full-scale interval are ordered, as required
@@ -104,7 +107,8 @@ theorem fullScale_le {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ} (hk : kmin ≤ 
     Δ * (kmin : ℝ) ≤ Δ * (kmax : ℝ) := by
   exact mul_le_mul_of_nonneg_left (Int.cast_le.mpr hk) hΔ.le
 
-/-- The code in floor form: `round y = ⌊y + 1 / 2⌋`. -/
+/-- The saturating code in floor form: for real `Δ`, `x` and integers `kmin`, `kmax`,
+`code Δ kmin kmax x = max kmin (min kmax ⌊x / Δ + 1 / 2⌋)`, since `round y = ⌊y + 1 / 2⌋`. -/
 theorem code_eq_floor_add_half (Δ : ℝ) (kmin kmax : ℤ) (x : ℝ) :
     code Δ kmin kmax x = max kmin (min kmax ⌊x / Δ + 1 / 2⌋) := by
   unfold code
@@ -157,13 +161,20 @@ theorem quantize_mono {Δ : ℝ} (hΔ : 0 < Δ) (kmin kmax : ℤ) :
   unfold quantize
   exact mul_le_mul_of_nonneg_left (Int.cast_le.mpr (code_mono hΔ _ _ hab)) hΔ.le
 
+/-- For `0 < Δ` and `kmin ≤ k ≤ kmax`, the saturating code of the code point
+`Δ * k` is `k`. -/
+private theorem code_codePoint {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax k : ℤ}
+    (hlo : kmin ≤ k) (hhi : k ≤ kmax) :
+    code Δ kmin kmax (Δ * (k : ℝ)) = k := by
+  unfold code
+  rw [mul_div_cancel_real Δ hΔ _, round_intCast, min_eq_right hhi, max_eq_right hlo]
+
 /-- Every in-range code point is a fixed point of the quantizer. -/
 theorem quantize_codePoint {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax k : ℤ}
     (hlo : kmin ≤ k) (hhi : k ≤ kmax) :
     quantize Δ kmin kmax (Δ * (k : ℝ)) = Δ * (k : ℝ) := by
-  have hdiv : (Δ * (k : ℝ)) / Δ = (k : ℝ) := mul_div_cancel_real Δ hΔ _
-  unfold quantize code
-  rw [hdiv, round_intCast, min_eq_right hhi, max_eq_right hlo]
+  unfold quantize
+  rw [code_codePoint hΔ hlo hhi]
 
 /-- Inputs in the full-scale interval are never clipped. -/
 theorem not_isClipped_of_mem_Icc {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ} {x : ℝ}
@@ -189,13 +200,12 @@ theorem not_isClipped_of_mem_Icc {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ} {x 
     have hcast : (kmax : ℝ) + 1 ≤ (round (x / Δ) : ℝ) := by exact_mod_cast h1
     linarith
 
-/-- In the full-scale interval the quantization error is at most `Δ / 2`. -/
-theorem abs_quantize_sub_le_of_mem_Icc {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ}
-    {x : ℝ} (hx : x ∈ Set.Icc (Δ * (kmin : ℝ)) (Δ * (kmax : ℝ))) :
+/-- Away from clipping the quantization error is at most `Δ / 2`. -/
+theorem abs_quantize_sub_le_of_not_isClipped {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ}
+    {x : ℝ} (hx : ¬ IsClipped Δ kmin kmax x) :
     |quantize Δ kmin kmax x - x| ≤ Δ / 2 := by
-  have hnc : ¬ IsClipped Δ kmin kmax x := not_isClipped_of_mem_Icc hΔ hx
   have hcode : code Δ kmin kmax x = round (x / Δ) :=
-    code_eq_round_of_not_isClipped hnc
+    code_eq_round_of_not_isClipped hx
   have habs := abs_sub_round (x / Δ)
   have hDx : Δ * (x / Δ) = x := mul_div_cancel₀ x (ne_of_gt hΔ)
   have h1 : Δ * (round (x / Δ) : ℝ) - x = Δ * ((round (x / Δ) : ℝ) - x / Δ) := by
@@ -209,6 +219,12 @@ theorem abs_quantize_sub_le_of_mem_Icc {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : �
         mul_le_mul_of_nonneg_left habs2 hΔ.le
     _ = Δ / 2 := by ring
 
+/-- In the full-scale interval the quantization error is at most `Δ / 2`. -/
+theorem abs_quantize_sub_le_of_mem_Icc {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ}
+    {x : ℝ} (hx : x ∈ Set.Icc (Δ * (kmin : ℝ)) (Δ * (kmax : ℝ))) :
+    |quantize Δ kmin kmax x - x| ≤ Δ / 2 :=
+  abs_quantize_sub_le_of_not_isClipped hΔ (not_isClipped_of_mem_Icc hΔ hx)
+
 /-- The Mathlib interval projection `Set.projIcc` is a nearest point:
 for real endpoints `a <= b`, `|x - (Set.projIcc a b hab x : ℝ)|` is at
 most the distance from `x` to any point of `[a, b]`, so it is the
@@ -218,26 +234,19 @@ theorem abs_sub_projIcc_le {a b : ℝ} (hab : a ≤ b) (x : ℝ) {z : ℝ}
     |x - (Set.projIcc a b hab x : ℝ)| ≤ |x - z| := by
   rw [Set.mem_Icc] at hz
   obtain ⟨hz1, hz2⟩ := hz
-  rw [Set.coe_projIcc]
   by_cases hx1 : x ≤ a
-  · have hmin : min b x = x := min_eq_right (le_trans hx1 hab)
-    have hmax : max a x = a := max_eq_left hx1
-    rw [hmin, hmax]
+  · rw [Set.projIcc_of_le_left hab hx1]
     have hxz : x ≤ z := le_trans hx1 hz1
     rw [abs_of_nonpos (sub_nonpos.mpr hx1), abs_of_nonpos (sub_nonpos.mpr hxz)]
     linarith
   · have hx1' : a < x := lt_of_not_ge hx1
     by_cases hx2 : b ≤ x
-    · have hmin : min b x = b := min_eq_left hx2
-      have hmax : max a b = b := max_eq_right hab
-      rw [hmin, hmax]
+    · rw [Set.projIcc_of_right_le hab hx2]
       have hzx : z ≤ x := le_trans hz2 hx2
       rw [abs_of_nonneg (sub_nonneg.mpr hx2), abs_of_nonneg (sub_nonneg.mpr hzx)]
       linarith
     · have hx2' : x < b := lt_of_not_ge hx2
-      have hmin : min b x = x := min_eq_right (le_of_lt hx2')
-      have hmax : max a x = x := max_eq_right (le_of_lt hx1')
-      rw [hmin, hmax, sub_self, abs_zero]
+      rw [Set.projIcc_of_mem hab ⟨le_of_lt hx1', le_of_lt hx2'⟩, sub_self, abs_zero]
       exact abs_nonneg _
 
 /-- Quantizing an input agrees with quantizing its projection onto
@@ -249,14 +258,8 @@ theorem quantize_eq_quantize_projIcc {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ}
           (Set.projIcc (Δ * (kmin : ℝ)) (Δ * (kmax : ℝ))
             (fullScale_le hΔ hk) x : ℝ) := by
   have hle : Δ * (kmin : ℝ) ≤ Δ * (kmax : ℝ) := fullScale_le hΔ hk
-  have hcode_a : code Δ kmin kmax (Δ * (kmin : ℝ)) = kmin := by
-    unfold code
-    rw [mul_div_cancel_real Δ hΔ _, round_intCast, min_eq_right hk,
-      max_eq_right le_rfl]
-  have hcode_b : code Δ kmin kmax (Δ * (kmax : ℝ)) = kmax := by
-    unfold code
-    rw [mul_div_cancel_real Δ hΔ _, round_intCast, min_eq_left le_rfl,
-      max_eq_right hk]
+  have hcode_a : code Δ kmin kmax (Δ * (kmin : ℝ)) = kmin := code_codePoint hΔ le_rfl hk
+  have hcode_b : code Δ kmin kmax (Δ * (kmax : ℝ)) = kmax := code_codePoint hΔ hk le_rfl
   have hmem := code_mem_Icc hk Δ x
   rw [Set.mem_Icc] at hmem
   obtain ⟨hlo_code, hhi_code⟩ := hmem
@@ -264,29 +267,19 @@ theorem quantize_eq_quantize_projIcc {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ}
       code Δ kmin kmax x = code Δ kmin kmax (Set.projIcc (Δ * (kmin : ℝ))
         (Δ * (kmax : ℝ)) (fullScale_le hΔ hk) x : ℝ) := by
     by_cases hx1 : x ≤ Δ * (kmin : ℝ)
-    · have hclamp : (Set.projIcc (Δ * (kmin : ℝ)) (Δ * (kmax : ℝ))
-          (fullScale_le hΔ hk) x : ℝ) = Δ * (kmin : ℝ) := by
-        rw [Set.coe_projIcc, min_eq_right (le_trans hx1 hle), max_eq_left hx1]
-      rw [hclamp, hcode_a]
+    · rw [Set.projIcc_of_le_left hle hx1, hcode_a]
       have hle1 : code Δ kmin kmax x ≤ code Δ kmin kmax (Δ * (kmin : ℝ)) :=
         code_mono hΔ kmin kmax hx1
       rw [hcode_a] at hle1
       exact le_antisymm hle1 hlo_code
     · have hx1' : Δ * (kmin : ℝ) < x := lt_of_not_ge hx1
       by_cases hx2 : Δ * (kmax : ℝ) ≤ x
-      · have hclamp : (Set.projIcc (Δ * (kmin : ℝ)) (Δ * (kmax : ℝ))
-            (fullScale_le hΔ hk) x : ℝ) = Δ * (kmax : ℝ) := by
-          rw [Set.coe_projIcc, min_eq_left hx2, max_eq_right hle]
-        rw [hclamp, hcode_b]
+      · rw [Set.projIcc_of_right_le hle hx2, hcode_b]
         have hle2 : code Δ kmin kmax (Δ * (kmax : ℝ)) ≤ code Δ kmin kmax x :=
           code_mono hΔ kmin kmax hx2
         rw [hcode_b] at hle2
         exact le_antisymm hhi_code hle2
-      · have hclamp : (Set.projIcc (Δ * (kmin : ℝ)) (Δ * (kmax : ℝ))
-            (fullScale_le hΔ hk) x : ℝ) = x := by
-          rw [Set.coe_projIcc, min_eq_right (le_of_lt (lt_of_not_ge hx2)),
-            max_eq_right (le_of_lt hx1')]
-        rw [hclamp]
+      · rw [Set.projIcc_of_mem hle ⟨le_of_lt hx1', le_of_lt (lt_of_not_ge hx2)⟩]
   unfold quantize
   rw [hcode_eq]
 

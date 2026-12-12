@@ -81,7 +81,12 @@ jobs:
                   require(type(event["number"]) is int and event["number"] == pr["number"])
                   require(pr["base"]["repo"]["full_name"] == repository)
                   base, head = sha(pr["base"]["sha"]), sha(pr["head"]["sha"])
-                  require(ref("refs/heads/" + pr["base"]["ref"]) == os.environ["GITHUB_REF"])
+                  base_ref = ref("refs/heads/" + pr["base"]["ref"])
+                  # A run for a PR into a non-default branch can carry the
+                  # default branch's ref; either way the scanner below is the
+                  # default branch and the range comes from the PR's API record.
+                  default_ref = "refs/heads/" + event["repository"]["default_branch"]
+                  require(os.environ["GITHUB_REF"] in (base_ref, default_ref))
                   number = str(pr["number"])
               else:
                   raise ValueError("unsupported event")
@@ -127,7 +132,7 @@ jobs:
           PR_NUMBER: ${{ steps.event.outputs.pr_number }}
           PR_HEAD: ${{ steps.event.outputs.head_sha }}
         run: >-
-          python3 scripts/check_public_references.py
+          python3 scripts/checks/check_public_references.py
           --github-repository "$REPOSITORY"
           --pr "$PR_NUMBER"
           --expected-head "$PR_HEAD"
@@ -178,7 +183,7 @@ jobs:
               # Keep the trusted worktree; the existing CLI reads the combined
               # range, including intermediate commits, without executing it.
               status = subprocess.run([
-                  sys.executable, "scripts/check_public_references.py",
+                  sys.executable, "scripts/checks/check_public_references.py",
                   "--base", base, "--head", head,
               ], check=False).returncode
               # ls-remote patterns also match suffixes of other refs. Accept

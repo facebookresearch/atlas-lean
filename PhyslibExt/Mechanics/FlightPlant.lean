@@ -268,7 +268,8 @@ open Units.EngineeringFrames Mechanics.RigidMotionPorts
 
 /-- The body velocity `v_B = Rᵀ X'` of the motion `M`: the body components of the velocity `X'`
 of its centre of mass, with `X` the inertial coordinates of the centre-of-mass trajectory and `R`
-the orientation. -/
+the orientation. The time derivative is total: at a time where `X` is not differentiable, `X'` is
+taken to be `0`. -/
 noncomputable def bodyVelocity (M : RigidBodyMotion 3) (t : Time) : Fin 3 → ℝ :=
   inertialToBodyVec (M.orientation t) (∂ₜ (fun s j => M.comTrajectory s j) t)
 
@@ -360,7 +361,10 @@ lemma newton_iff_deriv_bodyVelocity (M : RigidBodyMotion 3) {U : Set Time} (hU :
 /-- The six-degree-of-freedom body equations of the motion `M` at time `t`, with its mass
 `m = M.mass`, uniform gravity `g` (inertial components), body force `F_B` and body moment `M_B`
 about the centre of mass: the translational equation `v_B' = F_B / m + Rᵀ g - ω_B × v_B` and
-Euler's equations `I_B ω_B' + ω_B × (I_B ω_B) = M_B` of the rotating-frame module. -/
+Euler's equations `I_B ω_B' + ω_B × (I_B ω_B) = M_B` of the rotating-frame module. Time
+derivatives are total (`0` where a curve is not differentiable), and with the convention
+`0⁻¹ = 0` the force drops out of the translational equation when `m = 0`; the intended domain is
+positive mass and `C²` data, as in `SixDofPlant`. -/
 def SixDofBodyEquations (M : RigidBodyMotion 3) (g FB MB : Fin 3 → ℝ) (t : Time) : Prop :=
   ∂ₜ (bodyVelocity M) t = M.mass⁻¹ • FB + inertialToBodyVec (M.orientation t) g -
       M.bodyAngularVelocity t ⨯₃ bodyVelocity M t ∧
@@ -449,12 +453,14 @@ noncomputable def flightSpeed (x z : ℝ) : ℝ := Real.sqrt ((1 + x) ^ 2 + z ^ 
 
 /-- The lift at the velocity `(1 + x, z, 0)` with unit air density and reference area: magnitude
 `½ V² C_L`, along the velocity turned a quarter turn from forward toward up, written as
-`½ V C_L (-z, 1 + x, 0)`. -/
+`½ V C_L (-z, 1 + x, 0)`: in inertial components, independent of the attitude, and `0` at
+`V = 0`. -/
 noncomputable def liftForce (x z : ℝ) : Fin 3 → ℝ :=
   (flightSpeed x z * liftCoeff / 2) • ![-z, 1 + x, 0]
 
 /-- The drag at the velocity `(1 + x, z, 0)` with unit air density and reference area: magnitude
-`½ V² C_D`, against the velocity, written as `-½ V C_D (1 + x, z, 0)`. -/
+`½ V² C_D`, against the velocity, written as `-½ V C_D (1 + x, z, 0)`: in inertial components,
+independent of the attitude, and `0` at `V = 0`. -/
 noncomputable def dragForce (x z : ℝ) : Fin 3 → ℝ :=
   -(flightSpeed x z * dragCoeff / 2) • ![1 + x, z, 0]
 
@@ -478,7 +484,9 @@ noncomputable def reducedField (e : Fin 4 → ℝ) : Fin 4 → ℝ :=
 absolute value. -/
 def actuatorBox : Set (Fin 4 → ℝ) := {e | ∀ i, |e i| ≤ 1 / 100}
 
-/-- The pitch orientation `Rz(θ)`, the rotation by `θ` about the third axis. -/
+/-- The pitch orientation `Rz(θ)`, the rotation by `θ` about the third axis. With the first two axes
+spanning the forward/up plane, `θ > 0` turns the body forward axis `Rz(θ) e₁ = (cos θ, sin θ, 0)`
+from forward toward up (nose up). -/
 noncomputable def pitchOrientation (θ : ℝ) : Matrix.specialOrthogonalGroup (Fin 3) ℝ :=
   ⟨rotZ θ, rotZ_mem_specialOrthogonalGroup θ⟩
 
@@ -499,7 +507,8 @@ noncomputable def planarMotion (B : RigidBody 3) (X₁ X₂ θ : Time → ℝ) :
   orientation := fun s => pitchOrientation (θ s)
 
 /-- The longitudinal state of the planar motion at time `t`: `x = X₁' - 1`, `z = X₂'`, the pitch
-angle `θ` and the pitch rate `q = θ'`. -/
+angle `θ` and the pitch rate `q = θ'`. Time derivatives are total, taken as `0` at a time where the
+function is not differentiable. -/
 noncomputable def planarState (X₁ X₂ θ : Time → ℝ) (t : Time) : Fin 4 → ℝ :=
   ![∂ₜ X₁ t - 1, ∂ₜ X₂ t, θ t, ∂ₜ θ t]
 
@@ -1525,10 +1534,10 @@ lemma fderiv_longitudinalLyapunov_nonlinearReducedField_neg_iff
     have h1 := (fderiv_longitudinalLyapunov_nonlinearReducedField_le he).1
     nlinarith
 
-/-- **The invariant sublevel set.** The sublevel set `{V ≤ r² / 8} = {V ≤ 1/80000}` is compact,
-contains the closed ball of radius `r / 4 = 1/400` about the trim (where `V ≤ 2 ‖e‖²`), and lies
-in the ball `‖e‖² ≤ r² / 2 = 1/20000` (where `V ≥ ‖e‖² / 4`), hence in the actuator box: every
-coordinate is at most the Euclidean norm. -/
+/-- **A compact sublevel set between two balls.** The sublevel set `{V ≤ r² / 8} = {V ≤ 1/80000}`
+is compact, contains the closed ball of radius `r / 4 = 1/400` about the trim (where
+`V ≤ 2 ‖e‖²`), and lies in the ball `‖e‖² ≤ r² / 2 = 1/20000` (where `V ≥ ‖e‖² / 4`), hence in the
+actuator box: every coordinate is at most the Euclidean norm. -/
 lemma longitudinalLyapunov_sublevel_spec :
     IsCompact {e : EuclideanSpace ℝ (Fin 4) | longitudinalLyapunov e ≤ 1 / 80000} ∧
       (∀ e : EuclideanSpace ℝ (Fin 4), ‖e‖ ≤ 1 / 400 → longitudinalLyapunov e ≤ 1 / 80000) ∧
@@ -1546,6 +1555,23 @@ lemma longitudinalLyapunov_sublevel_spec :
     fun e he => ?_, fun e he => ⟨hin e he, fun i => abs_ofLp_le_of_norm_le (hball e he) i⟩⟩
   nlinarith [(longitudinalLyapunov_bounds e).2, norm_nonneg e]
 
+/-- **Endpoint sublevel bound.** Let `0 ≤ b` and let `γ` solve `γ' = nonlinearReducedField γ` on
+`[0, b]` and satisfy `‖γ t‖ < 1/100` for `t ∈ (0, b)`. If `V (γ 0) ≤ c`, then `V (γ b) ≤ c`: on
+that ball the orbital derivative of `V` is `≤ 0`. -/
+private lemma longitudinalLyapunov_le_at_end_of_nonlinearReducedField
+    {γ : ℝ → EuclideanSpace ℝ (Fin 4)} {b c : ℝ} (hb : 0 ≤ b)
+    (hγ : IsIntegralCurveOn γ (fun _ x => nonlinearReducedField x) (Set.Icc 0 b))
+    (hball : ∀ t ∈ Set.Ioo 0 b, ‖γ t‖ < 1 / 100) (h₀ : longitudinalLyapunov (γ 0) ≤ c) :
+    longitudinalLyapunov (γ b) ≤ c :=
+  MathlibExt.Analysis.ODE.finite_interval_mapsTo_sublevel
+    (f := fun _ x => nonlinearReducedField x) hb
+    (differentiable_longitudinalLyapunov.continuous.comp_continuousOn hγ.continuousOn)
+    (fun t ht => (hγ t (Set.Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2))
+    (fun _ _ => differentiable_longitudinalLyapunov _)
+    (fun t ht => by
+      nlinarith [(fderiv_longitudinalLyapunov_nonlinearReducedField_le (hball t ht).le).1,
+        sq_nonneg ‖γ t‖]) h₀ ⟨hb, le_rfl⟩
+
 /-- **Sublevel invariance.** Every forward solution of the nonlinear reduced field on `[0, ∞)`
 that starts in a sublevel set `{V ≤ c}` with `c ≤ 1/80000` stays in it. The sublevel set lies
 strictly inside the ball `‖e‖ < 1/100`, where the orbital derivative is `≤ 0`; up to the first
@@ -1559,20 +1585,14 @@ lemma mapsTo_sublevel_of_isIntegralCurveOn_nonlinearReducedField
   have hsub : ∀ x : EuclideanSpace ℝ (Fin 4), longitudinalLyapunov x ≤ c → ‖x‖ < 1 / 100 := by
     intro x hx
     nlinarith [(longitudinalLyapunov_sublevel_spec.2.2 x (hx.trans hc)).1, norm_nonneg x]
-  have hcont : ContinuousOn e (Set.Ici 0) := fun t ht => (he t ht).continuousWithinAt
-  have hderiv : ∀ t, 0 < t → HasDerivAt e (nonlinearReducedField (e t)) t := fun t ht =>
-    (he t (Set.mem_Ici.2 ht.le)).hasDerivAt (Ici_mem_nhds ht)
-  have hdV : ∀ x : EuclideanSpace ℝ (Fin 4), ‖x‖ ≤ 1 / 100 →
-      fderiv ℝ longitudinalLyapunov x (nonlinearReducedField x) ≤ 0 := fun x hx => by
-    nlinarith [(fderiv_longitudinalLyapunov_nonlinearReducedField_le hx).1, sq_nonneg ‖x‖]
   have hball : ∀ t, 0 ≤ t → ‖e t‖ < 1 / 100 := by
     by_contra hne
     push Not at hne
     obtain ⟨t₁, ht₁, hle⟩ := hne
     set A : Set ℝ := Set.Icc 0 t₁ ∩ (fun t => ‖e t‖) ⁻¹' Set.Ici (1 / 100) with hA
     have hAcl : IsClosed A :=
-      ((hcont.mono Set.Icc_subset_Ici_self).norm).preimage_isClosed_of_isClosed isClosed_Icc
-        isClosed_Ici
+      ((he.continuousOn.mono Set.Icc_subset_Ici_self).norm).preimage_isClosed_of_isClosed
+        isClosed_Icc isClosed_Ici
     have hAne : A.Nonempty := ⟨t₁, ⟨ht₁, le_rfl⟩, hle⟩
     have hAbdd : BddBelow A := ⟨0, fun t ht => ht.1.1⟩
     have hτ : sInf A ∈ A := hAcl.csInf_mem hAne hAbdd
@@ -1582,17 +1602,10 @@ lemma mapsTo_sublevel_of_isIntegralCurveOn_nonlinearReducedField
       push Not at h
       have h' : sInf A ≤ t := csInf_le hAbdd ⟨⟨ht.1.le, ht.2.le.trans hτ.1.2⟩, h⟩
       linarith [ht.2]
-    have hmaps := MathlibExt.Analysis.ODE.finite_interval_mapsTo_sublevel
-      (V := longitudinalLyapunov) (f := fun _ x => nonlinearReducedField x) hτ.1.1
-      (differentiable_longitudinalLyapunov.continuous.comp_continuousOn
-        (hcont.mono Set.Icc_subset_Ici_self))
-      (fun t ht => hderiv t ht.1) (fun t _ => differentiable_longitudinalLyapunov _)
-      (fun t ht => hdV _ (hbefore t ht).le) h₀
-    exact absurd hτ.2 (not_le.2 (hsub _ (hmaps ⟨hτ.1.1, le_rfl⟩)))
-  exact he.mapsTo_sublevel_of_lyapunov (s := {x | ‖x‖ < 1 / 100})
-    (V' := fderiv ℝ longitudinalLyapunov) hball
-    (fun x _ => (differentiable_longitudinalLyapunov x).hasFDerivAt)
-    (fun _ _ x hx => hdV x (le_of_lt hx)) h₀
+    exact absurd hτ.2 (not_le.2 (hsub _ (longitudinalLyapunov_le_at_end_of_nonlinearReducedField
+      hτ.1.1 (he.mono Set.Icc_subset_Ici_self) hbefore h₀)))
+  exact fun t ht => longitudinalLyapunov_le_at_end_of_nonlinearReducedField ht
+    (he.mono Set.Icc_subset_Ici_self) (fun s hs => hball s hs.1.le) h₀
 
 /-- **Conditional decay from the Lyapunov inequality.** A forward solution of the nonlinear
 reduced field that stays in the ball `‖e‖ ≤ 1/100` for `t ≥ 0` satisfies
@@ -1664,19 +1677,10 @@ lemma exists_nonlinearReducedField_solution (e₀ : EuclideanSpace ℝ (Fin 4))
   have hinv : ∀ t ∈ I, 0 ≤ t → longitudinalLyapunov (x t) ≤ 1 / 80000 := by
     intro t ht ht0
     have hsub : Set.Icc 0 t ⊆ I := hIc 0 h0I t ht
-    have hmaps := MathlibExt.Analysis.ODE.finite_interval_mapsTo_sublevel
-      (V := longitudinalLyapunov) (f := fun _ y => nonlinearReducedField y) (c := 1 / 80000) ht0
-      (differentiable_longitudinalLyapunov.continuous.comp_continuousOn
-        (fun s hs => (hsol s (hsub hs)).2.continuousAt.continuousWithinAt))
-      (fun s hs => (hsol s (hsub (Set.Ioo_subset_Icc_self hs))).2)
-      (fun _ _ => differentiable_longitudinalLyapunov _)
-      (fun s hs => by
-        have hU' := (hsol s (hsub (Set.Ioo_subset_Icc_self hs))).1.2
-        have hn : ‖x s‖ ≤ 1 / 100 := (mem_ball_zero_iff.1 hU').le
-        nlinarith [(fderiv_longitudinalLyapunov_nonlinearReducedField_le hn).1,
-          sq_nonneg ‖x s‖])
+    exact longitudinalLyapunov_le_at_end_of_nonlinearReducedField ht0
+      (fun s hs => (hsol s (hsub hs)).2.hasDerivWithinAt)
+      (fun s hs => mem_ball_zero_iff.1 (hsol s (hsub (Set.Ioo_subset_Icc_self hs))).1.2)
       (by rw [hx0]; exact hball e₀ he₀)
-    exact hmaps ⟨ht0, le_rfl⟩
   have hIci : Set.Ici 0 ⊆ I := by
     intro T hT
     by_contra hTI

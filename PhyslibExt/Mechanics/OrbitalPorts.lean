@@ -210,12 +210,14 @@ def speedSq (v : Fin 3 → ℝ) : ℝ := v ⬝ᵥ v
 noncomputable def radius (x : Fin 3 → ℝ) : ℝ := Real.sqrt (x ⬝ᵥ x)
 
 /-- Specific energy `E = |v|² / 2 - μ / r` of the state `(x, v)`. At the collision point `x = 0`
-Lean's convention `μ / 0 = 0` gives a meaningless value. -/
+the convention `μ / 0 = 0` gives `E = |v|² / 2`; the intended domain is `x ≠ 0`. -/
 noncomputable def specificEnergy (μ : ℝ) (x v : Fin 3 → ℝ) : ℝ :=
   speedSq v / 2 - μ / radius x
 
-/-- Energy-defined semi-major axis `a = -μ / (2 E)`. It is a length only for `E < 0`; at `E = 0`
-(parabolic) Lean's convention `x / 0 = 0` gives the meaningless value `0`. -/
+/-- Energy-defined semi-major axis `a = -μ / (2 E)`. It is a positive length for `μ > 0` and
+`E < 0`, negative for `μ > 0` and `E > 0`, and `0` for `μ = 0`; at `E = 0` (for example a parabolic
+state, `μ > 0`, `x ≠ 0`) the convention `c / 0 = 0` gives the meaningless value `0`. At `x = 0` the
+energy `E` is its conventional value `|v|² / 2`. -/
 noncomputable def semiMajorAxis (μ : ℝ) (x v : Fin 3 → ℝ) : ℝ :=
   -μ / (2 * specificEnergy μ x v)
 
@@ -240,8 +242,9 @@ lemma visViva {μ : ℝ} {x v : Fin 3 → ℝ} (hμ : 0 < μ) (hr : 0 < radius x
   field_simp
   ring
 
-/-- A parabolic state (`E = 0`) has no finite semi-major axis: `-μ / (2 E)` is the junk value
-`0`, so `a > 0` fails and `E < 0` cannot be weakened to `E ≤ 0`. -/
+/-- A state with `E = 0` (for example a parabolic state, with `μ > 0` and `x ≠ 0`) has no finite
+semi-major axis: `-μ / (2 E)` is the junk value `0`, so `a > 0` fails and `E < 0` cannot be
+weakened to `E ≤ 0`. -/
 lemma semiMajorAxis_of_specificEnergy_eq_zero {μ : ℝ} {x v : Fin 3 → ℝ}
     (hE : specificEnergy μ x v = 0) :
     semiMajorAxis μ x v = 0 ∧ ¬ 0 < semiMajorAxis μ x v := by
@@ -324,6 +327,7 @@ lemma speedSq_tangentialImpulse {v : Fin 3 → ℝ} (hv : v ≠ 0) (Δv : ℝ) :
   linear_combination (-(Real.sqrt (v ⬝ᵥ v) + Δv) ^ 2) * hsq
 
 /-- A tangential impulse multiplies the specific angular momentum `x ⨯₃ v` by `1 + Δv / |v|`.
+At `v = 0` the convention `Δv / 0 = 0` makes the factor `1`, and both sides are `0`.
 The identity holds for all `x`, `v` and `Δv` and by itself gives no orbital plane: there is none
 when `x ⨯₃ v = 0` (a radial state, or `v = 0`) or when the factor vanishes (`Δv = -|v|` brings
 the body to rest). When both are nonzero, the new specific angular momentum is a nonzero
@@ -335,9 +339,9 @@ lemma cross_tangentialImpulse (x v : Fin 3 → ℝ) (Δv : ℝ) :
   nth_rewrite 1 [← one_smul ℝ (x ⨯₃ v)]
   rw [← add_smul]
 
-/-- Vis-viva after one tangential impulse at the fixed state: if the post-impulse energy is
-negative, `(|v| + Δv)² = μ (2 / r - 1 / a')` for the post-impulse semi-major axis `a'`, that is
-`1 / a' = 2 / r - (|v| + Δv)² / μ`. -/
+/-- Vis-viva after one tangential impulse at the fixed state: for `μ > 0`, `r > 0` and `v ≠ 0`,
+if the post-impulse energy is negative, `(|v| + Δv)² = μ (2 / r - 1 / a')` for the post-impulse
+semi-major axis `a'`, that is `1 / a' = 2 / r - (|v| + Δv)² / μ`. -/
 lemma visViva_tangentialImpulse {μ Δv : ℝ} {x v : Fin 3 → ℝ} (hμ : 0 < μ) (hr : 0 < radius x)
     (hv : v ≠ 0) (hE : specificEnergy μ x (tangentialImpulse v Δv) < 0) :
     (Real.sqrt (speedSq v) + Δv) ^ 2
@@ -354,9 +358,9 @@ lemma visViva_tangentialImpulse {μ Δv : ℝ} {x v : Fin 3 → ℝ} (hμ : 0 < 
   field_simp at hvv ⊢
   linear_combination hvv
 
-/-- At circular speed, `|v|² = μ / r`, a tangential impulse with negative post-impulse energy
-keeps `a' = r` only if it keeps the speed (`Δv = 0`) or reverses the velocity
-(`Δv = -2 |v|`). Only the speed enters: the statement holds for a circular state
+/-- At circular speed, `|v|² = μ / r` with `μ > 0` and `r > 0`, a tangential impulse with
+negative post-impulse energy gives `a' = r` if and only if it keeps the velocity (`Δv = 0`) or
+reverses it (`Δv = -2 |v|`). Only the speed enters: the statement holds for a circular state
 (`semiMajorAxis_of_circular`) and for a radial state at circular speed alike. No transfer
 cost or optimality is claimed. -/
 lemma semiMajorAxis_tangentialImpulse_eq_radius_iff {μ Δv : ℝ} {x v : Fin 3 → ℝ}
@@ -498,31 +502,17 @@ lemma IsCircularOrbit.norm_vel_sq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircul
 with `G = μ`, `M = 1`). -/
 lemma IsCircularOrbit.norm_vel_eq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircularOrbit μ R r v)
     (t : ℝ) : ‖v t‖ = Real.sqrt (μ / R) := by
-  have hsq := h.norm_vel_sq t
-  have hpos : 0 < μ / R := div_pos h.mu_pos h.radius_pos
-  have hne : ‖v t‖ ≠ 0 := by
-    intro hz
-    rw [hz, zero_pow two_ne_zero] at hsq
-    linarith
-  have hv : 0 < ‖v t‖ := lt_of_le_of_ne (norm_nonneg _) hne.symm
-  have hbal : ‖v t‖ ^ 2 = μ * 1 / R := by
-    rw [hsq, mul_one]
-  have hcs := kepler_circular_speed h.mu_pos one_pos h.radius_pos hv hbal
-  rwa [mul_one] at hcs
+  rw [← h.norm_vel_sq t, Real.sqrt_sq (norm_nonneg (v t))]
 
 /-- The period `T = 2 π R / ‖v‖`, the time to travel the circumference at the constant speed,
 satisfies Kepler's third law `T ^ 2 = 4 π ^ 2 R ^ 3 / μ` (`kepler_third_law`). -/
 lemma IsCircularOrbit.period_sq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircularOrbit μ R r v) (t : ℝ) :
     (2 * Real.pi * R / ‖v t‖) ^ 2 = 4 * Real.pi ^ 2 * R ^ 3 / μ := by
-  have hsq := h.norm_vel_sq t
-  have hpos : 0 < μ / R := div_pos h.mu_pos h.radius_pos
-  have hne : ‖v t‖ ≠ 0 := by
-    intro hz
-    rw [hz, zero_pow two_ne_zero] at hsq
-    linarith
-  have hv : 0 < ‖v t‖ := lt_of_le_of_ne (norm_nonneg _) hne.symm
+  have hv : 0 < ‖v t‖ := by
+    rw [h.norm_vel_eq t]
+    exact Real.sqrt_pos.2 (div_pos h.mu_pos h.radius_pos)
   have hbal : ‖v t‖ ^ 2 = μ * 1 / R := by
-    rw [hsq, mul_one]
+    rw [h.norm_vel_sq t, mul_one]
   have htl := kepler_third_law h.mu_pos one_pos h.radius_pos hv hbal rfl
   rwa [mul_one] at htl
 
@@ -533,8 +523,9 @@ to hours `s = 1 / 3600`), a coordinate of dimension `L^a T^b` is multiplied by `
 lengths by `l`, times by `s`, speeds by `l / s`, the gravitational parameter (`L³ T⁻²`) by
 `l ^ 3 / s ^ 2`. In the new units the state at the new time `τ` is the old state at `τ / s`. -/
 
-/-- The premises are preserved by a change of units with the gravitational parameter scaled by
-`l ^ 3 / s ^ 2` and the radius by `l`. -/
+/-- For `l, s > 0` new length and time units per old unit, the premises are preserved by the
+change of units `τ ↦ l • r (τ / s)`, `τ ↦ (l / s) • v (τ / s)`, with the gravitational parameter
+scaled by `l ^ 3 / s ^ 2` and the radius by `l`. -/
 lemma IsCircularOrbit.unitChange {μ R l s : ℝ} {r v : ℝ → ℂ} (h : IsCircularOrbit μ R r v)
     (hl : 0 < l) (hs : 0 < s) :
     IsCircularOrbit (l ^ 3 / s ^ 2 * μ) (l * R) (fun τ => l • r (τ / s))
@@ -579,8 +570,8 @@ lemma IsCircularOrbit.unitChange {μ R l s : ℝ} {r v : ℝ → ℂ} (h : IsCir
     rw [hscalv] at hsmulv
     exact hsmulv
 
-/-- Wrong time units are rejected: a change of time unit (`s ≠ 1`) that leaves out the factor
-`s⁻²` of the gravitational parameter gives no circular orbit. -/
+/-- Wrong time units are rejected: for `l, s > 0`, a change of time unit (`s ≠ 1`) that leaves out
+the factor `s⁻²` of the gravitational parameter gives no circular orbit. -/
 lemma IsCircularOrbit.not_wrong_time_unit {μ R l s : ℝ} {r v : ℝ → ℂ}
     (h : IsCircularOrbit μ R r v) (hl : 0 < l) (hs : 0 < s) (hs1 : s ≠ 1) :
     ¬ IsCircularOrbit (l ^ 3 * μ) (l * R) (fun τ => l • r (τ / s))
@@ -613,8 +604,8 @@ lemma IsCircularOrbit.not_wrong_time_unit {μ R l s : ℝ} {r v : ℝ → ℂ}
     · linarith
   exact hs1 hs1eq
 
-/-- Consistent speed and period units: under the change of units the circular speed `√(μ / R)`
-scales by `l / s` and the period `2 π R / √(μ / R)` by `s`. -/
+/-- Consistent speed and period units: for `μ, R, l, s > 0`, under the change of units the
+circular speed `√(μ / R)` scales by `l / s` and the period `2 π R / √(μ / R)` by `s`. -/
 lemma speed_period_unitChange {μ R l s : ℝ} (hμ : 0 < μ) (hR : 0 < R) (hl : 0 < l)
     (hs : 0 < s) :
     Real.sqrt (l ^ 3 / s ^ 2 * μ / (l * R)) = l / s * Real.sqrt (μ / R) ∧
@@ -663,7 +654,17 @@ lemma spatialState_dotProduct_normal (Q : Matrix.specialOrthogonalGroup (Fin 3) 
   simp only [spatialState, bodyToInertialVec_dotProduct, planarToBody]
   simp
 
-/-- The planar-to-spatial map commutes with time derivatives. -/
+/-- For `Q ∈ SO(3)`, the planar-to-spatial map `z ↦ Q (Re z, Im z, 0)` commutes with real
+scalar multiplication. -/
+private lemma bodyToInertialVec_planarToBody_smul (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
+    (c : ℝ) (z : ℂ) :
+    bodyToInertialVec Q (planarToBody (c • z)) = c • bodyToInertialVec Q (planarToBody z) := by
+  have hsmul : planarToBody (c • z) = c • planarToBody z := by
+    simp only [planarToBody, Matrix.smul_vec3, Complex.smul_re, Complex.smul_im, smul_zero]
+  simp only [bodyToInertialVec, hsmul, Matrix.mulVec_smul]
+
+/-- The planar-to-spatial map commutes with time derivatives: if `z` has derivative `w` at `t`,
+then `spatialState Q z` has derivative `Q (Re w, Im w, 0)` at `t`. -/
 lemma hasDerivAt_spatialState (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ) {z : ℝ → ℂ}
     {w : ℂ} {t : ℝ} (hz : HasDerivAt z w t) :
     HasDerivAt (spatialState Q z) (bodyToInertialVec Q (planarToBody w)) t := by
@@ -674,12 +675,7 @@ lemma hasDerivAt_spatialState (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ) {z
           ext i
           fin_cases i <;> simp [planarToBody, Complex.add_re, Complex.add_im]
         simp only [bodyToInertialVec, hadd, Matrix.mulVec_add]
-      map_smul' := fun c x => by
-        simp only [RingHom.id_apply]
-        have hsmul : planarToBody (c • x) = c • planarToBody x := by
-          ext i
-          fin_cases i <;> simp [planarToBody]
-        simp only [bodyToInertialVec, hsmul, Matrix.mulVec_smul]
+      map_smul' := fun c x => bodyToInertialVec_planarToBody_smul Q c x
       cont := by
         have hvec : Continuous fun z : ℂ => ![z.re, z.im, (0 : ℝ)] := by
           rw [continuous_pi_iff]
@@ -720,29 +716,20 @@ lemma IsCircularOrbit.hasDerivAt_spatialVelocity {μ R : ℝ} {r v : ℝ → ℂ
   have hsqrt : Real.sqrt (spatialState Q r t ⬝ᵥ spatialState Q r t) = ‖r t‖ := by
     rw [OrbitalPorts.dotProduct_spatialState]
     exact Real.sqrt_sq (norm_nonneg _)
-  have hlin : bodyToInertialVec Q (planarToBody (-(μ / ‖r t‖ ^ 3) • r t))
-      = (-(μ / ‖r t‖ ^ 3)) • bodyToInertialVec Q (planarToBody (r t)) := by
-    have hsmul : planarToBody (-(μ / ‖r t‖ ^ 3) • r t)
-        = (-(μ / ‖r t‖ ^ 3)) • planarToBody (r t) := by
-      have gen : ∀ (c : ℝ) (z : ℂ), planarToBody (c • z) = c • planarToBody z := by
-        intro c z
-        ext i
-        fin_cases i <;> simp [planarToBody]
-      exact gen _ _
-    simp only [bodyToInertialVec, hsmul, Matrix.mulVec_smul]
   rw [hsqrt]
-  rw [hlin] at h1
+  rw [bodyToInertialVec_planarToBody_smul] at h1
   exact h1
 
 /-! ## G. The eccentricity vector and the energy identity -/
 
 /-- Eccentricity vector `e = (v ⨯₃ h) / μ - x / r` of the state `(x, v)`, with `h = x ⨯₃ v` the
-specific angular momentum and `r = |x|`. Declared for `μ > 0` and `r > 0`; at `x = 0` or `μ = 0`
-Lean's convention `1 / 0 = 0` gives a meaningless value. -/
+specific angular momentum and `r = |x|`. Declared for `μ > 0` and `r > 0`; with the convention
+`1 / 0 = 0` it is `-x / r` when `μ = 0` and `r > 0`, and `0` at `x = 0`. -/
 noncomputable def eccentricityVector (μ : ℝ) (x v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   (1 / μ) • (v ⨯₃ (x ⨯₃ v)) - (1 / radius x) • x
 
-/-- Eccentricity `|e| = √(e ⬝ᵥ e)`, the Euclidean length of the eccentricity vector. -/
+/-- Eccentricity `|e| = √(e ⬝ᵥ e)`, the Euclidean length of the eccentricity vector. By the
+conventions of `eccentricityVector` it is `1` when `μ = 0` and `r > 0`, and `0` at `x = 0`. -/
 noncomputable def eccentricity (μ : ℝ) (x v : Fin 3 → ℝ) : ℝ :=
   Real.sqrt (eccentricityVector μ x v ⬝ᵥ eccentricityVector μ x v)
 
@@ -1042,7 +1029,8 @@ lemma radius_spatialState_planarPath (Q : Matrix.specialOrthogonalGroup (Fin 3) 
   ring
 
 /-- **Energy in the upstream normalization.** The planar energy `vx² + vy² - 2 μ / √(x² + y²)` is
-twice the specific energy `|V|² / 2 - μ / |X|` of the spatial state: the factor two is kept. -/
+twice the specific energy `|V|² / 2 - μ / |X|` of the spatial state: the factor two is kept. At a
+time where `x = y = 0` the convention `c / 0 = 0` makes both sides `vx² + vy²`. -/
 lemma two_mul_specificEnergy_spatialState (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ) (μ : ℝ)
     (x y vx vy : ℝ → ℝ) (t : ℝ) :
     2 * specificEnergy μ (spatialState Q (planarPath x y) t)
@@ -1058,7 +1046,7 @@ lemma two_mul_specificEnergy_spatialState (Q : Matrix.specialOrthogonalGroup (Fi
 
 /-- **Energy transport.** Equal planar energies at `t₀` and `t₁`, in the upstream normalization
 (the conclusion of the upstream energy conservation lemma), give equal specific energies of the
-spatial states. -/
+spatial states. At a time where `x = y = 0` both energies use the convention `c / 0 = 0`. -/
 lemma specificEnergy_spatialState_eq_of_energy_eq (Q : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
     (μ : ℝ) {x y vx vy : ℝ → ℝ} {t₀ t₁ : ℝ}
     (hE : vx t₀ ^ 2 + vy t₀ ^ 2 - 2 * μ / Real.sqrt (x t₀ ^ 2 + y t₀ ^ 2) =
@@ -1157,32 +1145,17 @@ lemma IsPlanarKeplerArc.hasDerivAt_spatialVelocity {μ t₀ t₁ : ℝ} {x y vx 
     HasDerivAt (spatialState Q (planarPath vx vy))
       (-(μ / radius (spatialState Q (planarPath x y) t) ^ 3) •
         spatialState Q (planarPath x y) t) t := by
-  have hvec : planarToBody (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
+  have hacc : (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
         -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3⟩ : ℂ)
-      = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) • ![x t, y t, 0] := by
-    have h0 : planarToBody (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
-          -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3⟩ : ℂ)
-        = ![-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
-          -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3, 0] := rfl
-    rw [h0]
-    ext i
-    fin_cases i
-    · change -μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3
-          = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) * x t
+      = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) • planarPath x y t := by
+    apply Complex.ext
+    · simp only [planarPath, Complex.smul_re, smul_eq_mul]
       ring
-    · change -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3
-          = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) * y t
+    · simp only [planarPath, Complex.smul_im, smul_eq_mul]
       ring
-    · change (0 : ℝ) = (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) * 0
-      ring
-  have hss : spatialState Q (planarPath x y) t = bodyToInertialVec Q ![x t, y t, 0] := rfl
-  have hval : (-(μ / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3)) • spatialState Q (planarPath x y) t
-      = bodyToInertialVec Q (planarToBody (⟨-μ * x t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3,
-        -μ * y t / Real.sqrt (x t ^ 2 + y t ^ 2) ^ 3⟩ : ℂ)) := by
-    rw [hvec]
-    simp only [hss, bodyToInertialVec, Matrix.mulVec_smul]
   have hbase := hasDerivAt_spatialState Q (hasDerivAt_planarPath (h.dvx t ht) (h.dvy t ht))
-  rw [radius_spatialState_planarPath, hval]
+  rw [hacc, bodyToInertialVec_planarToBody_smul] at hbase
+  rw [radius_spatialState_planarPath]
   exact hbase
 
 /-! ## M. One equal-speed plane change -/

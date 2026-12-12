@@ -34,7 +34,7 @@ example : (eqHashProtocol 2 0).errorProb (eqFn 2) (fun _ => false) (fun _ => tru
   · norm_num
   · intro h; simpa using congrFun h 0
 
-/-- The hypotheses of `newman_private_coins` (WantedExt) are jointly satisfiable at the largest
+/-- The hypotheses of `newman_private_coins` are jointly satisfiable at the largest
 allowed error `ε = 1 / 2`: the random-hash protocol with one-bit hashes on one-bit inputs, with a
 nonempty set of random strings, has error at most `1 / 2` on every input. -/
 example : ∀ x y : Fin 1 → Bool, ((eqHashProtocol 1 1).errorProb (eqFn 1) x y : ℝ) ≤ 1 / 2 := by
@@ -61,7 +61,7 @@ noncomputable example : ℚ :=
 
 /-- Guard for the error range of `newman_private_coins`: without the bound `ε ≤ 1 / 2` the
 statement is false, since for large `ε` the cost-0 constant protocol meets the hypothesis while
-`log₂(n / ε²)` is negative. (Counterexample found by the reviewer of this change set.) -/
+`log₂(n / ε²)` is negative. -/
 def NewmanWithoutErrorBound : Prop :=
   ∃ C₀ : ℝ, ∀ n : ℕ, 1 ≤ n → ∀ ε : ℝ, 0 < ε →
     ∀ (g : (Fin n → Bool) → (Fin n → Bool) → Bool) (R : Type) [Fintype R] [Nonempty R]

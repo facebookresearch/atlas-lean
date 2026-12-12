@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.Fin.VecNotation
 import MathlibExt.Combinatorics.PiecewiseSyndetic
 
 open MetaMathlibExt
@@ -82,3 +83,41 @@ example : cubeGapSize (∅ : Set (Fin 0 → ℕ)) = 0 := by
     mem_latticeCube.mpr fun i => i.elim0
   obtain ⟨x, _, hx⟩ := hd a hsub
   exact hx
+
+-- Partition regularity in Ramsey form: when the points of a piecewise syndetic set get `r`
+-- colors, some color class is piecewise syndetic.
+example (t r : ℕ) (A : Set (Fin t → ℕ)) (hA : IsPiecewiseSyndetic A)
+    (c : (Fin t → ℕ) → Fin r) : ∃ j, IsPiecewiseSyndetic {x ∈ A | c x = j} :=
+  hA.exists_of_eq_iUnion (fun j => {x ∈ A | c x = j}) (by ext x; simp)
+
+-- For a red/blue coloring of `ℕ^t`, the red set or its complement is piecewise syndetic.
+example (t : ℕ) (red : Set (Fin t → ℕ)) :
+    IsPiecewiseSyndetic red ∨ IsPiecewiseSyndetic redᶜ := by
+  simpa using isPiecewiseSyndetic_univ.exists_of_eq_iUnion ![red, redᶜ]
+    (by ext x; by_cases hx : x ∈ red <;> simp [hx])
+
+-- The sets that are not piecewise syndetic are closed under binary unions.
+example (t : ℕ) (B C : Set (Fin t → ℕ)) (hB : ¬ IsPiecewiseSyndetic B)
+    (hC : ¬ IsPiecewiseSyndetic C) : ¬ IsPiecewiseSyndetic (B ∪ C) := fun h => by
+  simpa [hB, hC] using h.exists_of_eq_iUnion ![B, C] (by ext x; simp)
+
+-- With no pieces the union is empty, so it is never a piecewise syndetic set.
+example (t : ℕ) (A : Set (Fin t → ℕ)) (hA : IsPiecewiseSyndetic A)
+    (B : Fin 0 → Set (Fin t → ℕ)) : A ≠ ⋃ i, B i := fun hAB =>
+  (hA.exists_of_eq_iUnion B hAB).elim fun i _ => i.elim0
+
+-- In dimension one, taking `f = id` gives strictly more points than the gap size.
+example : ∃ B : ℕ, ∀ c : (Fin 1 → ℕ) → Fin 2, ∃ j : Fin 2, ∃ S : Finset (Fin 1 → ℕ),
+    (S : Set (Fin 1 → ℕ)) ⊆ latticeCube 0 B ∧
+      (∀ x ∈ S, c x = j) ∧ cubeGapSize (S : Set (Fin 1 → ℕ)) < S.card :=
+  exists_cube_bound_monochromatic_card_gt_gapSize 2 1 le_rfl id monotone_id
+
+-- For the checkerboard coloring, some finite set of constant parity exceeds any fixed size.
+example (k : ℕ) : ∃ (B : ℕ) (j : Fin 2) (S : Finset (Fin 2 → ℕ)),
+    (S : Set (Fin 2 → ℕ)) ⊆ latticeCube 0 B ∧
+      (∀ x ∈ S, (x 0 + x 1) % 2 = j.val) ∧ k < S.card := by
+  let c (x : Fin 2 → ℕ) : Fin 2 := ⟨(x 0 + x 1) % 2, Nat.mod_lt _ (by decide)⟩
+  obtain ⟨B, hB⟩ :=
+    exists_cube_bound_monochromatic_card_gt_gapSize 2 2 (by decide) (fun _ => k) monotone_const
+  obtain ⟨j, S, hS, hcolor, hcard⟩ := hB c
+  exact ⟨B, j, S, hS, fun x hx => congrArg Fin.val (hcolor x hx), hcard⟩

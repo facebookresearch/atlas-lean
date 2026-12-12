@@ -45,10 +45,11 @@ Section F assembles the simplest case from the spring networks of
 of stiffness `k`, with `M = diag(m₁, m₂)` and `K = k [[1, -1], [-1, 1]]`. The rigid translation
 `(1, 1)` is a zero mode with no spring energy; the mode `(m₂, -m₁)`, mass-orthogonal to it, has
 `ω² = k (m₁ + m₂) / (m₁ m₂)`. Scaled to unit modal mass the two modes form an explicit modal
-matrix, whose response is the centre-of-mass drift plus the oscillation of the spring extension.
-Holding either mass at zero displacement leaves the one-degree-of-freedom stiffness `k`, positive
-for `k > 0`. This uses the connection of the two masses: in a network with a component not
-connected to the grounded mass, the remaining stiffness keeps a zero mode.
+matrix, whose response is the centre-of-mass drift plus the modal response of the spring extension,
+an oscillation for `k > 0` and a drift for `k ≤ 0`. Holding either mass at zero displacement leaves
+the one-degree-of-freedom stiffness `k`, positive for `k > 0`. This uses the connection of the two
+masses: in a network with a component not connected to the grounded mass, the remaining stiffness
+keeps a zero mode.
 
 ## ii. Key results
 
@@ -110,7 +111,7 @@ noncomputable def modalCoordinate (μ q₀ v₀ t : ℝ) : ℝ :=
   else q₀ + v₀ * t
 
 /-- The modal response in physical coordinates, `x (t) = C q (t)`, where the modal coordinates
-start from `q (0) = C⁻¹ x₀` and `q' (0) = C⁻¹ v₀`. -/
+start from `q (0) = C⁻¹ x₀` and `q' (0) = C⁻¹ v₀` (`C⁻¹ = 0` when `C` is not invertible). -/
 noncomputable def modalResponse (C : Matrix n n ℝ) (μ : n → ℝ) (x₀ v₀ : n → ℝ) (t : ℝ) :
     n → ℝ :=
   C *ᵥ fun i => modalCoordinate (μ i) ((C⁻¹ *ᵥ x₀) i) ((C⁻¹ *ᵥ v₀) i) t
@@ -138,8 +139,9 @@ lemma inv_eq_transpose_mul {M C : Matrix n n ℝ} (hMC : Cᵀ * M * C = 1) :
 
 /-! ## C. Decoupling -/
 
-/-- In the modal coordinates `q = C⁻¹ x` the equation `M x'' + K x = 0` decouples into
-`q_i'' + μ i q_i = 0`, for every twice continuously differentiable `x`. -/
+/-- For `Cᵀ M C = 1` and `Cᵀ K C = diagonal μ`, in the modal coordinates `q = C⁻¹ x` the
+equation `M x'' + K x = 0` at `t` decouples into `q_i'' + μ i q_i = 0` at `t`, for every twice
+continuously differentiable `x`. -/
 lemma modal_decoupling {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ * M * C = 1)
     (hKC : Cᵀ * K * C = diagonal μ) {x : ℝ → n → ℝ} (hx : ContDiff ℝ 2 x) (t : ℝ) :
     M *ᵥ deriv (deriv x) t + K *ᵥ x t = 0 ↔
@@ -149,8 +151,7 @@ lemma modal_decoupling {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ * M
   have hCCi : C * C⁻¹ = 1 := Matrix.mul_nonsing_inv C hCdet
   let L : (n → ℝ) →L[ℝ] (n → ℝ) := LinearMap.toContinuousLinearMap (Matrix.mulVecLin C⁻¹)
   have hxd : Differentiable ℝ x := hx.differentiable (by norm_num)
-  have hxdd : Differentiable ℝ (deriv x) :=
-    ((contDiff_succ_iff_deriv (n := 1)).mp hx).2.2.differentiable (by norm_num)
+  have hxdd : Differentiable ℝ (deriv x) := hx.differentiable_deriv_two
   have hq1 : deriv (fun s => C⁻¹ *ᵥ x s) = fun s => C⁻¹ *ᵥ deriv x s := by
     funext s
     exact (L.hasFDerivAt.comp_hasDerivAt s (hxd s).hasDerivAt).deriv
@@ -271,8 +272,7 @@ lemma modalCoordinate_unique {μ : ℝ} (hμ : 0 ≤ μ) {q : ℝ → ℝ} (hq :
       ∀ t, HasDerivAt (fun s => (f s, deriv f s)) (A (f t, deriv f t)) t := by
     intro f hf hfe t
     have hfd : Differentiable ℝ f := hf.differentiable (by norm_num)
-    have hfdd : Differentiable ℝ (deriv f) :=
-      ((contDiff_succ_iff_deriv (n := 1)).mp hf).2.2.differentiable (by norm_num)
+    have hfdd : Differentiable ℝ (deriv f) := hf.differentiable_deriv_two
     have h : HasDerivAt (fun s => (f s, deriv f s)) (deriv f t, deriv (deriv f) t) t :=
       (hfd t).hasDerivAt.prodMk (hfdd t).hasDerivAt
     refine h.congr_deriv ?_
@@ -288,8 +288,26 @@ lemma modalCoordinate_unique {μ : ℝ} (hμ : 0 ≤ μ) {q : ℝ → ℝ} (hq :
 
 /-! ## E. The physical response -/
 
-/-- The modal response `x = C q` is twice continuously differentiable, solves
-`M x'' + K x = 0`, and matches both initial-data vectors: `x (0) = x₀`, `x' (0) = v₀`. -/
+omit [DecidableEq n] in
+/-- If `n` is finite and `φ : ℝ → n → ℝ` is twice continuously differentiable, the first and
+second derivatives at `s` are computed componentwise: `φ' s i = (fun s => φ s i)' s` and
+`φ'' s i = (fun s => φ s i)'' s`. -/
+private lemma deriv_deriv_apply {φ : ℝ → n → ℝ} (hφ : ContDiff ℝ 2 φ) (i : n) (s : ℝ) :
+    deriv φ s i = deriv (fun s => φ s i) s ∧
+      deriv (deriv φ) s i = deriv (deriv fun s => φ s i) s := by
+  have hd : Differentiable ℝ φ := hφ.differentiable (by norm_num)
+  have e1 : ∀ s, deriv φ s i = deriv (fun s => φ s i) s := fun s => by
+    rw [deriv_pi (fun j => (differentiableAt_pi.mp (hd s)) j)]
+  refine ⟨e1 s, ?_⟩
+  rw [deriv_pi (fun j => (differentiableAt_pi.mp (hφ.differentiable_deriv_two s)) j)]
+  change deriv (fun x => deriv φ x i) s = _
+  congr 1
+  funext s'
+  exact e1 s'
+
+/-- For `Cᵀ M C = 1`, `Cᵀ K C = diagonal μ` and `μ ≥ 0`, the modal response `x = C q` is twice
+continuously differentiable, solves `M x'' + K x = 0`, and matches both initial-data vectors:
+`x (0) = x₀`, `x' (0) = v₀`. -/
 lemma modalResponse_solves {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ * M * C = 1)
     (hKC : Cᵀ * K * C = diagonal μ) (hμ : ∀ i, 0 ≤ μ i) (x₀ v₀ : n → ℝ) :
     ContDiff ℝ 2 (modalResponse C μ x₀ v₀) ∧
@@ -299,21 +317,6 @@ lemma modalResponse_solves {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ
   have hCdet : IsUnit C.det := (Matrix.isUnit_iff_isUnit_det C).mp hCu
   have hCiC : C⁻¹ * C = 1 := Matrix.nonsing_inv_mul C hCdet
   have hCCi : C * C⁻¹ = 1 := Matrix.mul_nonsing_inv C hCdet
-  have hpi : ∀ φ : ℝ → n → ℝ, ContDiff ℝ 2 φ → ∀ i s,
-      deriv φ s i = deriv (fun s => φ s i) s ∧
-        deriv (deriv φ) s i = deriv (deriv fun s => φ s i) s := by
-    intro φ hφ i s
-    have hd : Differentiable ℝ φ := hφ.differentiable (by norm_num)
-    have hdd : Differentiable ℝ (deriv φ) :=
-      ((contDiff_succ_iff_deriv (n := 1)).mp hφ).2.2.differentiable (by norm_num)
-    have e1 : ∀ s, deriv φ s i = deriv (fun s => φ s i) s := fun s => by
-      rw [deriv_pi (fun j => (differentiableAt_pi.mp (hd s)) j)]
-    refine ⟨e1 s, ?_⟩
-    rw [deriv_pi (fun j => (differentiableAt_pi.mp (hdd s)) j)]
-    change deriv (fun x => deriv φ x i) s = _
-    congr 1
-    funext s'
-    exact e1 s'
   set a := C⁻¹ *ᵥ x₀ with ha
   set b := C⁻¹ *ᵥ v₀ with hb
   set Q : ℝ → n → ℝ := fun t i => modalCoordinate (μ i) (a i) (b i) t with hQ
@@ -333,7 +336,7 @@ lemma modalResponse_solves {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ
   refine ⟨hxC, fun t => ?_, ?_, ?_⟩
   · rw [modal_decoupling hMC hKC hxC t, hCQ, hCQt]
     intro i
-    rw [(hpi Q hQC i t).2]
+    rw [(deriv_deriv_apply hQC i t).2]
     exact (hsol i).2.1 t
   · rw [hxQ]
     have hQ0 : Q 0 = a := by
@@ -345,12 +348,13 @@ lemma modalResponse_solves {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ
       exact (Lc.hasFDerivAt.comp_hasDerivAt 0 (hQd 0).hasDerivAt).deriv
     have hQ'0 : deriv Q 0 = b := by
       funext i
-      rw [(hpi Q hQC i 0).1]
+      rw [(deriv_deriv_apply hQC i 0).1]
       exact (hsol i).2.2.2
     rw [hdx, hQ'0, hb, Matrix.mulVec_mulVec, hCCi, Matrix.one_mulVec]
 
-/-- Every twice continuously differentiable solution of `M x'' + K x = 0` is the modal response
-with its own initial position and velocity. -/
+/-- For `Cᵀ M C = 1`, `Cᵀ K C = diagonal μ` and `μ ≥ 0`, every twice continuously
+differentiable solution of `M x'' + K x = 0` is the modal response with its own initial position
+and velocity. -/
 lemma modalResponse_unique {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ * M * C = 1)
     (hKC : Cᵀ * K * C = diagonal μ) (hμ : ∀ i, 0 ≤ μ i) {x : ℝ → n → ℝ} (hx : ContDiff ℝ 2 x)
     (hEq : ∀ t, M *ᵥ deriv (deriv x) t + K *ᵥ x t = 0) :
@@ -358,21 +362,6 @@ lemma modalResponse_unique {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ
   obtain ⟨hCu, -⟩ := inv_eq_transpose_mul hMC
   have hCdet : IsUnit C.det := (Matrix.isUnit_iff_isUnit_det C).mp hCu
   have hCCi : C * C⁻¹ = 1 := Matrix.mul_nonsing_inv C hCdet
-  have hpi : ∀ φ : ℝ → n → ℝ, ContDiff ℝ 2 φ → ∀ i s,
-      deriv φ s i = deriv (fun s => φ s i) s ∧
-        deriv (deriv φ) s i = deriv (deriv fun s => φ s i) s := by
-    intro φ hφ i s
-    have hd : Differentiable ℝ φ := hφ.differentiable (by norm_num)
-    have hdd : Differentiable ℝ (deriv φ) :=
-      ((contDiff_succ_iff_deriv (n := 1)).mp hφ).2.2.differentiable (by norm_num)
-    have e1 : ∀ s, deriv φ s i = deriv (fun s => φ s i) s := fun s => by
-      rw [deriv_pi (fun j => (differentiableAt_pi.mp (hd s)) j)]
-    refine ⟨e1 s, ?_⟩
-    rw [deriv_pi (fun j => (differentiableAt_pi.mp (hdd s)) j)]
-    change deriv (fun x => deriv φ x i) s = _
-    congr 1
-    funext s'
-    exact e1 s'
   let L : (n → ℝ) →L[ℝ] (n → ℝ) := LinearMap.toContinuousLinearMap (Matrix.mulVecLin C⁻¹)
   set q : ℝ → n → ℝ := fun s => C⁻¹ *ᵥ x s with hq
   have hqC : ContDiff ℝ 2 q := L.contDiff.comp hx
@@ -383,7 +372,7 @@ lemma modalResponse_unique {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ
     intro i
     apply modalCoordinate_unique (hμ i) ((contDiff_pi.mp hqC) i)
     intro t
-    rw [← (hpi q hqC i t).2]
+    rw [← (deriv_deriv_apply hqC i t).2]
     exact hdec t i
   have hq'0 : deriv q 0 = C⁻¹ *ᵥ deriv x 0 :=
     (L.hasFDerivAt.comp_hasDerivAt 0 (hxd 0).hasDerivAt).deriv
@@ -394,7 +383,7 @@ lemma modalResponse_unique {M K C : Matrix n n ℝ} {μ : n → ℝ} (hMC : Cᵀ
   unfold modalResponse
   congr 1
   funext i
-  rw [show q t i = (fun s => q s i) t from rfl, hcomp i, ← (hpi q hqC i 0).1, hq'0]
+  rw [show q t i = (fun s => q s i) t from rfl, hcomp i, ← (deriv_deriv_apply hqC i 0).1, hq'0]
 
 /-! ## F. Two masses and one spring -/
 
@@ -405,21 +394,25 @@ self-spring. -/
 def twoMassWeights (k : ℝ) : Fin 2 → Fin 2 → ℝ :=
   ![![0, k], ![k, 0]]
 
-/-- The squared angular frequency `ω² = k (m₁ + m₂) / (m₁ m₂)` of the positive mode. -/
+/-- The squared angular frequency `ω² = k (m₁ + m₂) / (m₁ m₂)` of the positive mode (`0` when
+`m₁ m₂ = 0`, by `u / 0 = 0`). -/
 noncomputable def twoMassFrequencySq (m₁ m₂ k : ℝ) : ℝ :=
   k * (m₁ + m₂) / (m₁ * m₂)
 
 /-- The mass-orthonormal modal matrix: its columns are the rigid translation `(1, 1)` and the mode
 `(m₂, -m₁)`, each divided by the square root of its modal mass, `m₁ + m₂` and
-`m₁ m₂ (m₁ + m₂)`. -/
+`m₁ m₂ (m₁ + m₂)`. Meant for `m₁, m₂ > 0`; otherwise `√u = 0` for `u < 0` and `u / 0 = 0`
+apply. -/
 noncomputable def twoMassModalMatrix (m₁ m₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1 / Real.sqrt (m₁ + m₂), m₂ / Real.sqrt (m₁ * m₂ * (m₁ + m₂));
     1 / Real.sqrt (m₁ + m₂), -m₁ / Real.sqrt (m₁ * m₂ * (m₁ + m₂))]
 
-/-- The free response as centre-of-mass drift plus relative oscillation: the centre of mass
-`X = (m₁ x₁ + m₂ x₂) / (m₁ + m₂)` follows the zero-mode response from `X₀` with velocity `V₀`
-along `(1, 1)`, and the spring extension `r = x₂ - x₁` follows the modal response at `ω²` from
-`r₀` with rate `ṙ₀`, along `(-m₂, m₁) / (m₁ + m₂)`. -/
+/-- The free response as centre-of-mass drift plus the modal response of the extension: the
+centre of mass `X = (m₁ x₁ + m₂ x₂) / (m₁ + m₂)` follows the zero-mode response from `X₀` with
+velocity `V₀` along `(1, 1)`, and the spring extension `r = x₂ - x₁` follows the modal response at
+`ω²` from `r₀` with rate `ṙ₀`, along `(-m₂, m₁) / (m₁ + m₂)`. For `m₁, m₂ > 0` the extension
+oscillates when `k > 0` and drifts when `k ≤ 0`. In the physical reading `m₁, m₂ > 0` and
+`k ≥ 0`; the formula uses the convention `u / 0 = 0`. -/
 noncomputable def twoMassResponse (m₁ m₂ k : ℝ) (x₀ v₀ : Fin 2 → ℝ) (t : ℝ) : Fin 2 → ℝ :=
   modalCoordinate 0 ((m₁ * x₀ 0 + m₂ * x₀ 1) / (m₁ + m₂)) ((m₁ * v₀ 0 + m₂ * v₀ 1) / (m₁ + m₂))
       t • ![1, 1] +
@@ -475,8 +468,8 @@ lemma twoMass_rigidMode (k : ℝ) :
   · ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   · simp [springEnergy, twoMassWeights, Fin.sum_univ_two]
 
-/-- The positive mode: `φ = (m₂, -m₁)` is mass-orthogonal to the rigid translation and satisfies
-`K φ = ω² M φ` with `ω² = k (m₁ + m₂) / (m₁ m₂) > 0`. -/
+/-- The positive mode: for `m₁, m₂, k > 0`, `φ = (m₂, -m₁)` is mass-orthogonal to the rigid
+translation and satisfies `K φ = ω² M φ` with `ω² = k (m₁ + m₂) / (m₁ m₂) > 0`. -/
 lemma twoMass_positiveMode {m₁ m₂ k : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hk : 0 < k) :
     0 < twoMassFrequencySq m₁ m₂ k ∧
       stiffnessMatrix (twoMassWeights k) 0 *ᵥ ![m₂, -m₁] =
@@ -490,22 +483,25 @@ lemma twoMass_positiveMode {m₁ m₂ k : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m
       field_simp <;> ring
   · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
 
-/-- The explicit mass-orthonormal modal basis: `Cᵀ M C = 1` and `Cᵀ K C = diag(0, ω²)`. -/
+/-- For `m₁, m₂ > 0` there are nonzero `a, b` with `a ^ 2 = m₁ + m₂` and
+`b ^ 2 = m₁ m₂ (m₁ + m₂)` such that the modal matrix is
+`!![1 / a, m₂ / b; 1 / a, -m₁ / b]`. -/
+private lemma twoMassModalMatrix_eq {m₁ m₂ : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) :
+    ∃ a b : ℝ, a ^ 2 = m₁ + m₂ ∧ b ^ 2 = m₁ * m₂ * (m₁ + m₂) ∧ a ≠ 0 ∧ b ≠ 0 ∧
+      twoMassModalMatrix m₁ m₂ = !![1 / a, m₂ / b; 1 / a, -m₁ / b] := by
+  have hs : 0 < m₁ + m₂ := by positivity
+  have hp : 0 < m₁ * m₂ * (m₁ + m₂) := by positivity
+  exact ⟨Real.sqrt (m₁ + m₂), Real.sqrt (m₁ * m₂ * (m₁ + m₂)), Real.sq_sqrt hs.le,
+    Real.sq_sqrt hp.le, (Real.sqrt_pos.mpr hs).ne', (Real.sqrt_pos.mpr hp).ne', rfl⟩
+
+/-- The explicit mass-orthonormal modal basis: for `m₁, m₂ > 0`, `Cᵀ M C = 1` and
+`Cᵀ K C = diag(0, ω²)`. -/
 lemma twoMass_modalBasis {m₁ m₂ : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (k : ℝ) :
     (twoMassModalMatrix m₁ m₂)ᵀ * Matrix.diagonal ![m₁, m₂] * twoMassModalMatrix m₁ m₂ = 1 ∧
       (twoMassModalMatrix m₁ m₂)ᵀ * stiffnessMatrix (twoMassWeights k) 0 *
           twoMassModalMatrix m₁ m₂ =
         Matrix.diagonal ![0, twoMassFrequencySq m₁ m₂ k] := by
-  have hs : 0 < m₁ + m₂ := by positivity
-  have hp : 0 < m₁ * m₂ * (m₁ + m₂) := by positivity
-  obtain ⟨a, ha_def⟩ : ∃ a, a = Real.sqrt (m₁ + m₂) := ⟨_, rfl⟩
-  obtain ⟨b, hb_def⟩ : ∃ b, b = Real.sqrt (m₁ * m₂ * (m₁ + m₂)) := ⟨_, rfl⟩
-  have ha : a ^ 2 = m₁ + m₂ := by rw [ha_def]; exact Real.sq_sqrt hs.le
-  have hb : b ^ 2 = m₁ * m₂ * (m₁ + m₂) := by rw [hb_def]; exact Real.sq_sqrt hp.le
-  have ha0 : a ≠ 0 := by rw [ha_def]; exact (Real.sqrt_pos.mpr hs).ne'
-  have hb0 : b ≠ 0 := by rw [hb_def]; exact (Real.sqrt_pos.mpr hp).ne'
-  have hC : twoMassModalMatrix m₁ m₂ = !![1 / a, m₂ / b; 1 / a, -m₁ / b] := by
-    rw [ha_def, hb_def]; rfl
+  obtain ⟨a, b, ha, hb, ha0, hb0, hC⟩ := twoMassModalMatrix_eq hm₁ hm₂
   rw [K_eq, hC]
   refine ⟨?_, ?_⟩
   · ext i j
@@ -520,26 +516,19 @@ lemma twoMass_modalBasis {m₁ m₂ : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
     · ring
     · linear_combination (-(k * (m₁ + m₂))) * hb
 
-/-- The modal response of the explicit basis, with initial position `x₀` and velocity `v₀`, is the
-centre-of-mass drift plus the relative oscillation. -/
+/-- For `m₁, m₂ > 0`, the modal response of the explicit basis, with initial position `x₀` and
+velocity `v₀`, is the centre-of-mass drift plus the modal response of the extension, an
+oscillation when `k > 0` and a drift when `k ≤ 0`. -/
 lemma modalResponse_twoMass {m₁ m₂ : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (k : ℝ)
     (x₀ v₀ : Fin 2 → ℝ) :
     modalResponse (twoMassModalMatrix m₁ m₂) ![0, twoMassFrequencySq m₁ m₂ k] x₀ v₀ =
       twoMassResponse m₁ m₂ k x₀ v₀ := by
   have hs : 0 < m₁ + m₂ := by positivity
-  have hp : 0 < m₁ * m₂ * (m₁ + m₂) := by positivity
   have hm₁' : m₁ ≠ 0 := hm₁.ne'
   have hm₂' : m₂ ≠ 0 := hm₂.ne'
   have hs' : m₁ + m₂ ≠ 0 := hs.ne'
   obtain ⟨-, hinv⟩ := inv_eq_transpose_mul (twoMass_modalBasis hm₁ hm₂ k).1
-  obtain ⟨a, ha_def⟩ : ∃ a, a = Real.sqrt (m₁ + m₂) := ⟨_, rfl⟩
-  obtain ⟨b, hb_def⟩ : ∃ b, b = Real.sqrt (m₁ * m₂ * (m₁ + m₂)) := ⟨_, rfl⟩
-  have ha : a ^ 2 = m₁ + m₂ := by rw [ha_def]; exact Real.sq_sqrt hs.le
-  have hb : b ^ 2 = m₁ * m₂ * (m₁ + m₂) := by rw [hb_def]; exact Real.sq_sqrt hp.le
-  have ha0 : a ≠ 0 := by rw [ha_def]; exact (Real.sqrt_pos.mpr hs).ne'
-  have hb0 : b ≠ 0 := by rw [hb_def]; exact (Real.sqrt_pos.mpr hp).ne'
-  have hC : twoMassModalMatrix m₁ m₂ = !![1 / a, m₂ / b; 1 / a, -m₁ / b] := by
-    rw [ha_def, hb_def]; rfl
+  obtain ⟨a, b, ha, hb, ha0, hb0, hC⟩ := twoMassModalMatrix_eq hm₁ hm₂
   rw [hC] at hinv
   have hq : ∀ y : Fin 2 → ℝ,
       ((twoMassModalMatrix m₁ m₂)⁻¹ *ᵥ y) 0 = a * ((m₁ * y 0 + m₂ * y 1) / (m₁ + m₂)) ∧
@@ -572,8 +561,8 @@ lemma modalResponse_twoMass {m₁ m₂ : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m�
   · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
     field_simp; ring_nf; simp only [hb]; ring
 
-/-- For `k ≥ 0` the two-mass response is twice continuously differentiable, solves
-`M x'' + K x = 0`, and matches both initial-data vectors. -/
+/-- For `m₁, m₂ > 0` and `k ≥ 0` the two-mass response is twice continuously differentiable,
+solves `M x'' + K x = 0`, and matches both initial-data vectors. -/
 lemma twoMassResponse_solves {m₁ m₂ k : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hk : 0 ≤ k)
     (x₀ v₀ : Fin 2 → ℝ) :
     ContDiff ℝ 2 (twoMassResponse m₁ m₂ k x₀ v₀) ∧
@@ -590,8 +579,8 @@ lemma twoMassResponse_solves {m₁ m₂ k : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 <
   rw [modalResponse_twoMass hm₁ hm₂ k x₀ v₀] at h
   exact h
 
-/-- For `k ≥ 0` every twice continuously differentiable solution of `M x'' + K x = 0` is the
-two-mass response with its own initial position and velocity. -/
+/-- For `m₁, m₂ > 0` and `k ≥ 0` every twice continuously differentiable solution of
+`M x'' + K x = 0` is the two-mass response with its own initial position and velocity. -/
 lemma twoMassResponse_unique {m₁ m₂ k : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hk : 0 ≤ k)
     {x : ℝ → Fin 2 → ℝ} (hx : ContDiff ℝ 2 x)
     (hEq : ∀ t, Matrix.diagonal ![m₁, m₂] *ᵥ deriv (deriv x) t +

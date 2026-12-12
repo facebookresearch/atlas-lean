@@ -14,13 +14,20 @@ public import Mathlib.Order.SetNotation
 public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Order.Lattice.Nat
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Piecewise syndetic sets in `ℕ^t`
 
 This module proves Brown’s dense color class lemma for lattice cubes, and its consequence that
 some color class is `d`-dense in a subcube of side `m > f(d)` inside a cube `[1, A]^t` whose
-size `A` depends only on `r`, `t` and `f` (Lemmas 1 and 2). The definitions follow
+size `A` depends only on `r`, `t` and `f` (Lemmas 1 and 2). For `t ≥ 1` and nondecreasing `f`,
+Theorem 2 uses this density to find a finite monochromatic set `S` in a box `[0, B)^t` with
+`|S| > f(gs(S))`, where `gs(S)` is its gap size and `B` depends only on `r`, `t` and `f`.
+This module also proves that piecewise syndeticity is partition regular: when a piecewise syndetic
+set is the union of finitely many sets, one of them is piecewise syndetic. The proof shows that a
+union of two sets that are not piecewise syndetic is not piecewise syndetic. The definitions follow
 Tom C. Brown, *Piecewise Syndetic Sets in `N^t` and `N^X`*,
 INTEGERS 24 (2024), Article A2.
 
@@ -30,8 +37,8 @@ every subcube of `M` of size `d^t` meets `C` (Lemma 1 of the paper). A set `C` i
 piecewise syndetic when, for some fixed `d`, `C + [0, d]^t` contains arbitrarily
 large subcubes (Proof 1 of Theorem 2 of the paper).
 
-Here `ℕ` contains `0`, while the paper works in positive integers; translating by
-the all-ones vector identifies the two settings and preserves all notions above.
+Here `ℕ` contains `0`. Theorem 2 uses the zero-based box `[0, B)^t`, which becomes the
+paper's `[1, B]^t` when the all-ones vector is added to the points and cube corners.
 -/
 
 namespace MetaMathlibExt
@@ -124,6 +131,83 @@ theorem not_isPiecewiseSyndetic_empty {t : ℕ} :
   obtain ⟨a, ha⟩ := h 1
   obtain ⟨y, hy, -⟩ := ha (by rw [latticeCube_one]; exact Set.mem_singleton a)
   exact hy
+
+/-- A superset of a piecewise syndetic set is piecewise syndetic. -/
+private theorem IsPiecewiseSyndetic.mono {t : ℕ} {A A' : Set (Fin t → ℕ)}
+    (hA : IsPiecewiseSyndetic A) (hAA' : A ⊆ A') : IsPiecewiseSyndetic A' := by
+  obtain ⟨d, hd⟩ := hA
+  refine ⟨d, fun m => ?_⟩
+  obtain ⟨a, ha⟩ := hd m
+  refine ⟨a, fun x hx => ?_⟩
+  obtain ⟨y, hy, z, hz, rfl⟩ := ha hx
+  exact ⟨y, hAA' hy, z, hz, rfl⟩
+
+/-- If $B \cup C$ is piecewise syndetic and $B$ is not, then $C$ is piecewise syndetic. -/
+private theorem IsPiecewiseSyndetic.of_union_of_not {t : ℕ} {B C : Set (Fin t → ℕ)}
+    (h : IsPiecewiseSyndetic (B ∪ C)) (hB : ¬ IsPiecewiseSyndetic B) :
+    IsPiecewiseSyndetic C := by
+  obtain ⟨d, hd⟩ := h
+  -- For the same `d`, no lattice cube of some side `k` fits inside `B + [0, d]^t`.
+  obtain ⟨k, hk⟩ : ∃ k : ℕ, ∀ b : Fin t → ℕ,
+      ¬ latticeCube b k ⊆ {x | ∃ y ∈ B, ∃ z ∈ latticeCube 0 (d + 1), x = y + z} :=
+    Classical.byContradiction fun hcon => hB ⟨d, fun k => Classical.byContradiction
+      fun hk => hcon ⟨k, fun b hb => hk ⟨b, hb⟩⟩⟩
+  -- Cut `k` off the lower corner of a cube of side `m + k` inside `(B ∪ C) + [0, d]^t`.
+  refine ⟨d + k, fun m => ?_⟩
+  obtain ⟨a, ha⟩ := hd (m + k)
+  refine ⟨a + fun _ => k, fun x hx => ?_⟩
+  -- The cube of side `k` just below `x` has a point `w` outside `B + [0, d]^t`. It lies in the
+  -- big cube, so `w = y + z` with `y ∈ B ∪ C` and `z ∈ [0, d]^t`, and then `y ∈ C`.
+  obtain ⟨w, hw, hwB⟩ := Set.not_subset.mp (hk (x - fun _ => k))
+  have hxi := mem_latticeCube.mp hx
+  have hwi := mem_latticeCube.mp hw
+  simp only [Pi.add_apply, Pi.sub_apply] at hxi hwi
+  have hwa : w ∈ latticeCube a (m + k) := mem_latticeCube.mpr fun i => by
+    have := hxi i
+    have := hwi i
+    omega
+  obtain ⟨y, hy | hy, z, hz, rfl⟩ := ha hwa
+  · exact absurd ⟨y, hy, z, hz, rfl⟩ hwB
+  have hzi := mem_latticeCube.mp hz
+  simp only [Pi.add_apply, Pi.zero_apply, zero_add] at hwi hzi
+  -- Since `x - k ≤ y + z < x` coordinatewise, `x = y + (z + (x - (y + z)))` with the shift in
+  -- `[0, d + k]^t`.
+  refine ⟨y, hy, z + (x - (y + z)), mem_latticeCube.mpr fun i => ?_, funext fun i => ?_⟩
+  · have := hwi i
+    have := hzi i
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.zero_apply]
+    omega
+  · have := hxi i
+    have := hwi i
+    simp only [Pi.add_apply, Pi.sub_apply]
+    omega
+
+/-- **Piecewise syndeticity is partition regular.** Let $A \subseteq \mathbb{N}^t$ be piecewise
+syndetic and let $A_1, \dots, A_r \subseteq \mathbb{N}^t$ with $A = A_1 \cup \dots \cup A_r$. Then
+some $A_i$ is piecewise syndetic.
+
+Source: Tom C. Brown, *Piecewise Syndetic Sets in `N^t` and `N^X`*, INTEGERS 24
+(2024), Article A2, Theorem 1 (`integers-2024-A2-thm-1`). -/
+theorem IsPiecewiseSyndetic.exists_of_eq_iUnion {t r : ℕ}
+    {A : Set (Fin t → ℕ)} (hA : IsPiecewiseSyndetic A) (B : Fin r → Set (Fin t → ℕ))
+    (hAB : A = ⋃ i, B i) : ∃ i, IsPiecewiseSyndetic (B i) := by
+  subst hAB
+  induction r with
+  | zero =>
+    -- With no pieces the union is empty, and the empty set is not piecewise syndetic.
+    exact (not_isPiecewiseSyndetic_empty (hA.mono fun x hx =>
+      (Set.mem_iUnion.mp hx).elim fun i _ => i.elim0)).elim
+  | succ r ih =>
+    -- Either the first piece is piecewise syndetic, or the union of the others is.
+    by_cases h0 : IsPiecewiseSyndetic (B 0)
+    · exact ⟨0, h0⟩
+    have hsplit : IsPiecewiseSyndetic (B 0 ∪ ⋃ i : Fin r, B i.succ) := hA.mono fun x hx => by
+      obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
+      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
+      · exact Or.inl hi
+      · exact Or.inr (Set.mem_iUnion.mpr ⟨j, hi⟩)
+    obtain ⟨i, hi⟩ := ih (fun i => B i.succ) (hsplit.of_union_of_not h0)
+    exact ⟨i.succ, hi⟩
 
 /-- **A color class is dense in a subcube (Brown, Lemma 1).** Let $t, r \in \mathbb{N}$ and let
 $1 = m_0 < m_1 < m_2 < \cdots$ be a strictly increasing sequence of natural numbers. Let $M$ be a
@@ -276,6 +360,81 @@ public theorem cubeGapSize_singleton {t : ℕ} (x : Fin t → ℕ) : cubeGapSize
   have hne : {d : ℕ | 0 < d ∧ ∃ (a : Fin t → ℕ) (m : ℕ), ({x} : Set (Fin t → ℕ)) ⊆
       latticeCube a m ∧ IsDenseInCubes d {x} (latticeCube a m)}.Nonempty := ⟨1, hmem⟩
   exact (Nat.sInf_mem hne).1
+
+/-- **Monochromatic sets that are large relative to their gap size.** Let $r, t \in \mathbb{N}$ with
+$t \ge 1$, and let $f : \mathbb{N} \to \mathbb{N}$ be nondecreasing. There is $B \in \mathbb{N}$
+such that for every coloring of $\mathbb{N}^t$ with $r$ colors there is a finite monochromatic set
+$S \subseteq [0, B)^t$ with $|S| > f(\operatorname{gs}(S))$, where $\operatorname{gs}(S)$ is the gap
+size of $S$ and $[0, B)^t$ is the set of points $x$ with $0 \le x_i < B$ for every coordinate $i$.
+This box is the translate of the paper's $[1, B]^t$ by subtracting one in each coordinate.
+
+The paper's "(a smallest)" is omitted: it follows from existence. Only the restriction of the
+coloring to $[0, B)^t$ matters. The hypothesis $t \ge 1$ is the paper's; for $t = 0$ and $r \ge 1$
+the statement fails when $f(1) \ge 1$, since the only point gives $|S| = 1 = \operatorname{gs}(S)$.
+The paper's hypothesis $r \ge 1$ is dropped: for $r = 0$ there is no coloring and the statement
+holds vacuously.
+
+Source: Tom C. Brown, *Piecewise Syndetic Sets in `N^t` and `N^X`*, INTEGERS 24
+(2024), Article A2, Theorem 2 (`integers-2024-A2-thm-2`). -/
+public theorem exists_cube_bound_monochromatic_card_gt_gapSize (r t : ℕ) (ht : 1 ≤ t)
+    (f : ℕ → ℕ) (hf : Monotone f) :
+    ∃ B : ℕ, ∀ c : (Fin t → ℕ) → Fin r, ∃ j : Fin r, ∃ S : Finset (Fin t → ℕ),
+      (S : Set (Fin t → ℕ)) ⊆ latticeCube 0 B ∧ (∀ x ∈ S, c x = j) ∧
+        f (cubeGapSize (S : Set (Fin t → ℕ))) < S.card := by
+  classical
+  obtain ⟨A, hA⟩ := exists_cube_bound_isDenseInCubes r t (fun d => d * (f d + 1))
+  refine ⟨A + 1, fun c => ?_⟩
+  obtain ⟨d, m, hd, hm, j, a, hsub, hdense⟩ := hA c
+  have hbox : latticeCube (fun _ : Fin t => 1) A ⊆ latticeCube 0 (A + 1) := by
+    intro x hx
+    rw [mem_latticeCube] at hx ⊢
+    intro i
+    refine ⟨Nat.zero_le _, ?_⟩
+    simpa only [Pi.zero_apply, zero_add, Nat.add_comm 1 A] using (hx i).2
+  let S := (Fintype.piFinset fun i => Finset.Ico (a i) (a i + m)).filter fun x => c x = j
+  have mem_S {x : Fin t → ℕ} : x ∈ S ↔ x ∈ latticeCube a m ∧ c x = j := by
+    simp only [S, Finset.mem_filter, Fintype.mem_piFinset, mem_latticeCube, Finset.mem_Ico]
+  have hS : (S : Set (Fin t → ℕ)) ⊆ latticeCube a m := fun _ hx => (mem_S.mp hx).1
+  -- Restricting the color class to the cube preserves density inside it.
+  have hdenseS : IsDenseInCubes d (S : Set (Fin t → ℕ)) (latticeCube a m) := by
+    intro b hb
+    obtain ⟨x, hx, hcolor⟩ := hdense b hb
+    exact ⟨x, hx, mem_S.mpr ⟨hb hx, hcolor⟩⟩
+  have hgap := cubeGapSize_le_of_isDenseInCubes hd hS hdenseS
+  -- Pack `f d + 1` side-`d` cubes by moving along a single coordinate.
+  let i₀ : Fin t := ⟨0, ht⟩
+  let b (k : Fin (f d + 1)) (i : Fin t) : ℕ := a i + if i = i₀ then d * (k : ℕ) else 0
+  have hb (k : Fin (f d + 1)) : latticeCube (b k) d ⊆ latticeCube a m := by
+    intro x hx
+    rw [mem_latticeCube] at hx ⊢
+    intro i
+    have hxi := hx i
+    have hk := Nat.mul_le_mul_left d (show (k : ℕ) + 1 ≤ f d + 1 from k.isLt)
+    rw [Nat.mul_add, Nat.mul_one] at hk
+    by_cases hi : i = i₀
+    · subst i
+      simp [b] at hxi
+      omega
+    · simp [b, hi] at hxi
+      omega
+  let p (k : Fin (f d + 1)) := Classical.choose (hdenseS (b k) (hb k))
+  have hp (k : Fin (f d + 1)) : p k ∈ latticeCube (b k) d ∧ p k ∈ S :=
+    Classical.choose_spec (hdenseS (b k) (hb k))
+  -- Along that coordinate, every point of an earlier cube precedes every point of a later one.
+  have hpMono : StrictMono fun k => p k i₀ := by
+    intro k l hkl
+    have hmul := Nat.mul_le_mul_left d (show (k : ℕ) + 1 ≤ (l : ℕ) from hkl)
+    rw [Nat.mul_add, Nat.mul_one] at hmul
+    have hk := (mem_latticeCube.mp (hp k).1 i₀).2
+    have hl := (mem_latticeCube.mp (hp l).1 i₀).1
+    simp [b] at hk hl
+    change p k i₀ < p l i₀
+    omega
+  have hcard : f d + 1 ≤ S.card := by
+    simpa using Fintype.card_le_of_injective (fun k => (⟨p k, (hp k).2⟩ : S))
+      (fun _ _ heq => hpMono.injective (congrArg (fun x : S => (x : Fin t → ℕ) i₀) heq))
+  exact ⟨j, S, (hS.trans hsub).trans hbox, fun x hx => (mem_S.mp hx).2,
+    (hf hgap).trans_lt (Nat.lt_of_succ_le hcard)⟩
 
 end
 

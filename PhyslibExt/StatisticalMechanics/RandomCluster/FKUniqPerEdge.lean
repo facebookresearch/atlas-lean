@@ -33,6 +33,8 @@ every increasing box event for all but countably many `t`.
 - `fpe2_free_density_nonEdge`, `fpe2_wired_density_nonEdge` : non-edges have infinite-volume
   density `1/2`.
 - `fpe2_fk_uniqueness_of_genuine` : countable-exception uniqueness from per-edge derivative data.
+- `fpd_fk_uniqueness` : countable-exception uniqueness from `fpd_IVDensityIsOneSidedDeriv`, for
+  every box.
 
 ## iii. Table of contents
 
@@ -125,20 +127,17 @@ lemma fpe2_edgeMargProb_eq_closedFiber (μ : ConfigSpace (Sym2 V) → ℝ) (e : 
     simp [setOpen]
   · intro ω hω
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hω
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hω]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    rw [setOpen_setClosed]
+    exact Function.update_eq_self_iff.mpr hω.symm
   · intro ψ hψ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hψ
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hψ]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    rw [setClosed_setOpen]
+    exact Function.update_eq_self_iff.mpr hψ.symm
   · intro ω hω
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hω
+    rw [setOpen_setClosed]
     congr 1
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hω]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    exact (Function.update_eq_self_iff.mpr hω.symm).symm
 
 lemma fpe2_closedFiber_pairMass_eq_sum (μ : ConfigSpace (Sym2 V) → ℝ) (e : Sym2 V) :
     ∑ ψ ∈ Finset.univ.filter (fun ψ : ConfigSpace (Sym2 V) => ψ e = false),
@@ -153,9 +152,7 @@ lemma fpe2_closedFiber_pairMass_eq_sum (μ : ConfigSpace (Sym2 V) → ℝ) (e : 
     intro ψ hψ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hψ
     congr 1
-    funext x; by_cases hx : x = e
-    · subst hx; simp [hψ]
-    · simp [setClosed_of_ne hx]
+    exact Function.update_eq_self_iff.mpr hψ.symm
   rw [hclosed]
   have hne : (Finset.univ.filter (fun ω : ConfigSpace (Sym2 V) => ω e = false))
       = Finset.univ.filter (fun ω : ConfigSpace (Sym2 V) => ¬ ω e = true) := by
@@ -328,6 +325,16 @@ lemma fpe2_wired_genuine_eq_ref (hd : 0 < d) (N : ℕ)
     rot_wired_box_edge_const hd N e' he' (fsc_logistic_pos t) (fsc_logistic_lt_one t),
     rot_wired_box_edge_const hd N eb heb (fsc_logistic_pos t) (fsc_logistic_lt_one t)]
 
+/-- For a non-edge `e'` of `Λ_N` and a real parameter `t`, the wired marginal of `e'` is
+continuous at `t`. -/
+private lemma fpe2_wired_marg_nonEdge_continuousAt (N : ℕ) {e' : Sym2 (boxVerts d N)}
+    (he' : e' ∉ (boxGraph d N).edgeFinset) (t : ℝ) :
+    ContinuousAt (fun t => edgeMargProb (fuc_wiredMass d N t) e') t := by
+  refine (continuousAt_const (y := (1 / 2 : ℝ))).congr (Eventually.of_forall fun s => ?_)
+  show (1 / 2 : ℝ) = edgeMargProb (fuc_wiredMass d N s) e'
+  rw [fuc_edgeMargProb_wired]
+  exact (fpe2_wired_density_nonEdge N e' he' (fsc_logistic_pos s) (fsc_logistic_lt_one s)).symm
+
 lemma fpe2_hlink (hd : 0 < d) (N : ℕ) (eb : Sym2 (boxVerts d N))
     (heb : eb ∈ (boxGraph d N).edgeFinset) :
     ∀ t : ℝ, ContinuousAt (fun t => edgeMargProb (fuc_wiredMass d N t) eb) t →
@@ -339,11 +346,7 @@ lemma fpe2_hlink (hd : 0 < d) (N : ℕ) (eb : Sym2 (boxVerts d N))
         = fun t => edgeMargProb (fuc_wiredMass d N t) eb :=
       funext (fun t => fpe2_wired_genuine_eq_ref hd N he' heb t)
     rw [heq]; exact hcont
-  · have heq : (fun t => edgeMargProb (fuc_wiredMass d N t) e') = fun _ => (1/2 : ℝ) := by
-      funext t
-      rw [fuc_edgeMargProb_wired]
-      exact fpe2_wired_density_nonEdge N e' he' (fsc_logistic_pos t) (fsc_logistic_lt_one t)
-    rw [heq]; exact continuousAt_const
+  · exact fpe2_wired_marg_nonEdge_continuousAt N he' t
 
 /-! ## D. Uniqueness from derivative data -/
 
@@ -365,6 +368,30 @@ lemma fpe2_fk_uniqueness_of_genuine (hd : 0 < d) (N : ℕ) (eb : Sym2 (boxVerts 
     (fpe2_perEdgeG d N G) (fpe2_perEdgeG_convex d N hG)
     (fpe2_ha_eq d N hfree) (fpe2_hb_eq d N hwired)
     (fpe2_hlink hd N eb heb)
+
+lemma fpd_fk_uniqueness (d N : ℕ) (eb : Sym2 (boxVerts d N)) {g : ℝ → ℝ}
+    (hg : ConvexOn ℝ univ g) (hres : fpd_IVDensityIsOneSidedDeriv d N g) :
+    {t : ℝ | ∃ A : Set (ConfigSpace (Sym2 (boxVerts d N))), IsIncreasing A ∧
+        eventMassProb (fuc_freeMass d N t) A
+          ≠ eventMassProb (fuc_wiredMass d N t) A}.Countable := by
+  by_cases hE : (boxGraph d N).edgeFinset.Nonempty
+  · obtain ⟨e, he⟩ := hE
+    have hd : 0 < d := by
+      refine Nat.pos_of_ne_zero fun hd0 => ?_
+      subst hd0
+      induction e with
+      | h u v =>
+        rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
+        exact he.ne (Subtype.ext (funext fun i => i.elim0))
+    exact fpe2_fk_uniqueness_of_genuine hd N e he hg hres.2 hres.1
+  · -- Without edges every coordinate has constant density `1/2`.
+    choose P hP using fuc_hcoup d N
+    exact fud_countable_phi_ne_of_convexPerEdge
+      (fun t => fuc_freeMass d N t) (fun t => fuc_wiredMass d N t) eb P hP
+      (fuc_hmono d N eb)
+      (fpe2_perEdgeG d N g) (fpe2_perEdgeG_convex d N hg)
+      (fpe2_ha_eq d N hres.2) (fpe2_hb_eq d N hres.1) fun t _ e' =>
+        fpe2_wired_marg_nonEdge_continuousAt N (fun he' => hE ⟨e', he'⟩) t
 
 /-! ## E. Uniqueness from free-energy limits and density collapse -/
 

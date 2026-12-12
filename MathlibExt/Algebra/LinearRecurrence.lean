@@ -12,13 +12,15 @@ public import Mathlib.Algebra.LinearRecurrence
 import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
-# Closed forms for linear recurrences with distinct characteristic roots
+# Linear recurrences: closed forms and annihilators
 
 Over any field, a linear recurrence of order `d` with `d` distinct characteristic roots has
 exactly one expression for each solution as a linear combination of their geometric sequences.
 The order may be zero, and one of the roots may be zero. No characteristic assumption is needed.
+The closed form makes no completeness claim for repeated roots.
 
-This is a distinct-root theorem only; it makes no completeness claim for repeated roots.
+For any linear recurrence over a field, its characteristic polynomial annihilates its solutions
+when applied as a polynomial in the shift operator.
 -/
 
 @[expose] public section
@@ -39,8 +41,19 @@ theorem isSolution_sum_mul_pow {R : Type*} [CommRing R] (E : LinearRecurrence R)
   exact E.solSpace.sum_mem fun i hi ↦ E.solSpace.smul_mem _
     ((E.is_sol_iff_mem_solSpace _).1 ((E.geom_sol_iff_root_charPoly _).2 (hroot i hi)))
 
-/-- Over a field, if the characteristic polynomial has `E.order` pairwise distinct roots, every
-solution is a unique linear combination of the corresponding geometric sequences. -/
+/-- **Closed form for linear recurrences with distinct characteristic roots.**
+
+Let $K$ be a field and $E$ a linear recurrence over $K$ of order $d$ with coefficients
+$c_0, \dots, c_{d-1}$ (solutions: $u_{n+d} = \sum_{i<d} c_i u_{n+i}$ for all $n$). Suppose
+$r_0, \dots, r_{d-1} \in K$ are pairwise distinct roots of the characteristic polynomial
+$X^d - \sum_{i<d} c_i X^i$. Then every solution $u \colon \mathbb{N} \to K$ has exactly one
+expression
+
+$$u_n = \sum_{i=0}^{d-1} a_i\,r_i^{\,n} \quad (n \in \mathbb{N})$$
+
+with coefficients $a_0, \dots, a_{d-1} \in K$. Here $0^0 = 1$, so one of the roots may be $0$; for
+$d = 0$ the only solution is the zero sequence and the coefficient family is empty. No assumption on
+the characteristic of $K$ is needed. -/
 theorem exists_unique_eq_sum_pow_of_injective {K : Type*} [Field K] (E : LinearRecurrence K)
     {r : Fin E.order → K} (hr : Function.Injective r) (hroot : ∀ i, E.charPoly.IsRoot (r i))
     {u : ℕ → K} (hu : E.IsSolution u) :
@@ -67,3 +80,54 @@ theorem exists_unique_eq_sum_pow_of_injective {K : Type*} [Field K] (E : LinearR
   exact (hd n).symm.trans (congrFun heq n)
 
 end LinearRecurrence
+
+/-! ## Annihilators of recurrence solutions -/
+
+namespace MetaMathlibExt
+
+open Polynomial
+
+/-- **Annihilator of a sequence.** Let $K$ be a semiring, $p = \sum_i a_i X^i \in K[X]$ and
+$G \colon \mathbb{N} \to K$ a sequence, and let $E$ be the translation operator
+$E(G_s) = G_{s+1}$. The operator $p(E)$ annihilates $G$ when $\sum_i a_i G_{s+i} = 0$ for every
+$s \ge 0$.
+
+Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
+Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
+Section 3 (definitions of the translation operator and of an annihilator). -/
+def AnnihilatesSeq {K : Type*} [Semiring K] (p : K[X]) (G : ℕ → K) : Prop :=
+  ∀ s : ℕ, p.sum (fun i a => a * G (s + i)) = 0
+
+/-- **Every operator annihilates the zero sequence.** For every semiring $K$ and every polynomial
+$p \in K[X]$, the operator $p(E)$ annihilates the zero sequence, where $E$ is the translation
+operator $E(G_s) = G_{s+1}$.
+
+Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
+Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
+Section 3 (definition of an annihilator). -/
+theorem annihilatesSeq_zero {K : Type*} [Semiring K] (p : K[X]) : AnnihilatesSeq p (0 : ℕ → K) := by
+  intro s
+  simp [Polynomial.sum]
+
+/-- **The characteristic polynomial annihilates the solutions of its recurrence.** Let $K$ be a
+field, $d \ge 0$ and $a_0, \dots, a_{d-1} \in K$. If a sequence $G \colon \mathbb{N} \to K$
+satisfies $G_{n+d} = \sum_{i=0}^{d-1} a_i G_{n+i}$ for every $n \ge 0$, then the characteristic
+polynomial $X^d - \sum_{i=0}^{d-1} a_i X^i$ of this recurrence annihilates $G$.
+
+Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
+Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
+Lemma 3.4 (`fq-2024-hendel08232024rev2-lem-3.4`). -/
+theorem annihilatesSeq_charPoly_of_isSolution {K : Type*} [Field K]
+    (E : LinearRecurrence K) (G : ℕ → K) (hG : E.IsSolution G) :
+    AnnihilatesSeq E.charPoly G := by
+  intro s
+  let evalShift : K[X] →ₗ[K] K :=
+    (Finsupp.linearCombination K (fun i : ℕ => G (s + i))).comp
+      (AddMonoidAlgebra.coeffLinearEquiv K).toLinearMap
+  change evalShift E.charPoly = 0
+  have hmonomial (i : ℕ) (a : K) : evalShift (monomial i a) = a * G (s + i) :=
+    Finsupp.linearCombination_single K a i
+  rw [LinearRecurrence.charPoly, map_sub, map_sum]
+  simpa only [hmonomial, one_mul, sub_eq_zero] using hG s
+
+end MetaMathlibExt

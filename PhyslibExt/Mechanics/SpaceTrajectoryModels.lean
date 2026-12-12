@@ -173,7 +173,8 @@ open Set PhyslibExt.Mechanics.PropulsionPorts Units.EngineeringFrames
 /-! ## A. The rotating frame, the primaries and the effective potential -/
 
 /-- Orientation at time `t` of the frame rotating with the primaries: the rotation by the angle `t`
-about the third axis (unit angular speed). -/
+about the third axis, counterclockwise seen from the positive third axis (unit angular speed,
+angular velocity `e₃`). -/
 noncomputable def rotatingFrame (t : ℝ) : Matrix.specialOrthogonalGroup (Fin 3) ℝ :=
   ⟨rotZ t, rotZ_mem_specialOrthogonalGroup t⟩
 
@@ -182,14 +183,17 @@ noncomputable def rotatingFrame (t : ℝ) : Matrix.specialOrthogonalGroup (Fin 3
 noncomputable def rotatingToInertial (ξ : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
   bodyToInertial 0 (rotatingFrame t) ξ
 
-/-- Newtonian attraction `-m d / |d|³` toward a point mass `m` at relative position `d`, with
-gravitational constant one and the Euclidean length `|d| = √(d ⬝ᵥ d)`. At `d = 0` Lean's
-convention `x / 0 = 0` gives a meaningless value. -/
+/-- Newtonian acceleration `-m d / |d|³` due to a point mass `m`, where `d` is the position of the
+attracted point relative to the mass, with gravitational constant one and the Euclidean length
+`|d| = √(d ⬝ᵥ d)`. For `m > 0` and `d ≠ 0` it points toward the mass (an attraction); the definition
+takes any real `m`. At `d = 0` the value is the zero vector, not a physical attraction. -/
 noncomputable def pointMassPull (m : ℝ) (d : Fin 3 → ℝ) : Fin 3 → ℝ :=
   -(m / Real.sqrt (d ⬝ᵥ d) ^ 3) • d
 
 /-- Inertial gravitational field at the position `X` and time `t` of the two primaries: mass
-`1 - μ` fixed at `(-μ, 0, 0)` and mass `μ` fixed at `(1 - μ, 0, 0)` in the rotating frame. -/
+`1 - μ` fixed at `(-μ, 0, 0)` and mass `μ` fixed at `(1 - μ, 0, 0)` in the rotating frame. The
+intended domain is off both primaries; at a primary's position that primary's pull is the zero
+vector, so the value is the other primary's pull alone. -/
 noncomputable def primaryGravity (μ t : ℝ) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
   pointMassPull (1 - μ) (X - rotatingToInertial ![-μ, 0, 0] t) +
     pointMassPull μ (X - rotatingToInertial ![1 - μ, 0, 0] t)
@@ -202,10 +206,60 @@ noncomputable def primaryDistOne (μ x y : ℝ) : ℝ := Real.sqrt ((x + μ) ^ 2
 `(1 - μ, 0)`. -/
 noncomputable def primaryDistTwo (μ x y : ℝ) : ℝ := Real.sqrt ((x - (1 - μ)) ^ 2 + y ^ 2)
 
-/-- Effective potential `Ω = (x² + y²) / 2 + (1 - μ) / r₁ + μ / r₂` of the rotating frame. At a
-primary Lean's convention `x / 0 = 0` gives a finite meaningless value. -/
+/-- Effective potential `Ω = (x² + y²) / 2 + (1 - μ) / r₁ + μ / r₂` of the rotating frame. The
+intended domain is off both primaries; with the convention `u / 0 = 0` it takes the finite value
+`μ² / 2 + μ` at the first primary and `(1 - μ)² / 2 + (1 - μ)` at the second. -/
 noncomputable def effectivePotential (μ x y : ℝ) : ℝ :=
   (x ^ 2 + y ^ 2) / 2 + (1 - μ) / primaryDistOne μ x y + μ / primaryDistTwo μ x y
+
+/-- Chain rule for the effective potential along a path: if `x` and `y` have derivatives `x'` and
+`y'` at `t` and `(x t, y t)` is off both primaries, then `s ↦ Ω (x s, y s)` has derivative
+`Ω_x x' + Ω_y y'` at `t`, with `Ω_x = x - (1 - μ) (x + μ) / r₁³ - μ (x - 1 + μ) / r₂³` and
+`Ω_y = y - (1 - μ) y / r₁³ - μ y / r₂³` evaluated at `(x t, y t)`. -/
+private lemma hasDerivAt_effectivePotential_comp {μ t x' y' : ℝ} {x y : ℝ → ℝ}
+    (hx : HasDerivAt x x' t) (hy : HasDerivAt y y' t)
+    (h₁ : 0 < primaryDistOne μ (x t) (y t)) (h₂ : 0 < primaryDistTwo μ (x t) (y t)) :
+    HasDerivAt (fun s => effectivePotential μ (x s) (y s))
+      ((x t - (1 - μ) * (x t + μ) / primaryDistOne μ (x t) (y t) ^ 3 -
+          μ * (x t - (1 - μ)) / primaryDistTwo μ (x t) (y t) ^ 3) * x' +
+        (y t - (1 - μ) * y t / primaryDistOne μ (x t) (y t) ^ 3 -
+          μ * y t / primaryDistTwo μ (x t) (y t) ^ 3) * y') t := by
+  have hq1 : (x t + μ) ^ 2 + (y t) ^ 2 ≠ 0 := by
+    intro h
+    unfold primaryDistOne at h₁
+    rw [h, Real.sqrt_zero] at h₁
+    exact lt_irrefl 0 h₁
+  have hq2 : (x t - (1 - μ)) ^ 2 + (y t) ^ 2 ≠ 0 := by
+    intro h
+    unfold primaryDistTwo at h₂
+    rw [h, Real.sqrt_zero] at h₂
+    exact lt_irrefl 0 h₂
+  have hd1 : HasDerivAt (fun s => (x s + μ) ^ 2 + (y s) ^ 2)
+      (2 * (x t + μ) * x' + 2 * (y t) * y') t := by
+    have h := ((hx.add_const μ).pow 2).add (hy.pow 2)
+    convert h using 1; simp
+  have hd2 : HasDerivAt (fun s => (x s - (1 - μ)) ^ 2 + (y s) ^ 2)
+      (2 * (x t - (1 - μ)) * x' + 2 * (y t) * y') t := by
+    have h := ((hx.sub_const (1 - μ)).pow 2).add (hy.pow 2)
+    convert h using 1; simp
+  have hs1 : HasDerivAt (fun s => primaryDistOne μ (x s) (y s))
+      ((2 * (x t + μ) * x' + 2 * (y t) * y') / (2 * primaryDistOne μ (x t) (y t))) t :=
+    hd1.sqrt hq1
+  have hs2 : HasDerivAt (fun s => primaryDistTwo μ (x s) (y s))
+      ((2 * (x t - (1 - μ)) * x' + 2 * (y t) * y') / (2 * primaryDistTwo μ (x t) (y t))) t :=
+    hd2.sqrt hq2
+  have hp : HasDerivAt (fun s => ((x s) ^ 2 + (y s) ^ 2) / 2) ((x t) * x' + (y t) * y') t := by
+    have h := ((hx.pow 2).add (hy.pow 2)).div_const 2
+    convert h using 1
+    ring
+  have h := (hp.add ((hasDerivAt_const t (1 - μ)).div hs1 h₁.ne')).add
+    ((hasDerivAt_const t μ).div hs2 h₂.ne')
+  unfold effectivePotential
+  convert h using 1
+  have h₁' := h₁.ne'
+  have h₂' := h₂.ne'
+  field_simp
+  ring
 
 /-- The partial derivative `Ω_x = x - (1 - μ) (x + μ) / r₁³ - μ (x - 1 + μ) / r₂³` away from the
 primaries. -/
@@ -214,35 +268,9 @@ lemma hasDerivAt_effectivePotential_fst {μ x y : ℝ} (h₁ : 0 < primaryDistOn
     HasDerivAt (fun ξ => effectivePotential μ ξ y)
       (x - (1 - μ) * (x + μ) / primaryDistOne μ x y ^ 3 -
         μ * (x - (1 - μ)) / primaryDistTwo μ x y ^ 3) x := by
-  have hq1 : (x + μ) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistOne at h₁
-    rw [h, Real.sqrt_zero] at h₁
-    exact lt_irrefl 0 h₁
-  have hq2 : (x - (1 - μ)) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistTwo at h₂
-    rw [h, Real.sqrt_zero] at h₂
-    exact lt_irrefl 0 h₂
-  have hd1 : HasDerivAt (fun ξ => (ξ + μ) ^ 2 + y ^ 2) (2 * (x + μ)) x := by
-    have := (((hasDerivAt_id x).add_const μ).pow 2).add_const (y ^ 2)
-    convert this using 1 <;> simp
-  have hd2 : HasDerivAt (fun ξ => (ξ - (1 - μ)) ^ 2 + y ^ 2) (2 * (x - (1 - μ))) x := by
-    have := (((hasDerivAt_id x).sub_const (1 - μ)).pow 2).add_const (y ^ 2)
-    convert this using 1 <;> simp
-  have hs1 : HasDerivAt (fun ξ => primaryDistOne μ ξ y)
-      (2 * (x + μ) / (2 * primaryDistOne μ x y)) x := hd1.sqrt hq1
-  have hs2 : HasDerivAt (fun ξ => primaryDistTwo μ ξ y)
-      (2 * (x - (1 - μ)) / (2 * primaryDistTwo μ x y)) x := hd2.sqrt hq2
-  have hp : HasDerivAt (fun ξ : ℝ => (ξ ^ 2 + y ^ 2) / 2) x x := by
-    have := ((hasDerivAt_pow 2 x).add_const (y ^ 2)).div_const 2
-    convert this using 1
-    ring
-  have h := (hp.add ((hasDerivAt_const x (1 - μ)).div hs1 h₁.ne')).add
-    ((hasDerivAt_const x μ).div hs2 h₂.ne')
-  unfold effectivePotential
+  have h := hasDerivAt_effectivePotential_comp (x := fun ξ => ξ) (y := fun _ => y)
+    (hasDerivAt_id' x) (hasDerivAt_const x y) h₁ h₂
   convert h using 1
-  field_simp
   ring
 
 /-- The partial derivative `Ω_y = y - (1 - μ) y / r₁³ - μ y / r₂³` away from the primaries. -/
@@ -250,37 +278,9 @@ lemma hasDerivAt_effectivePotential_snd {μ x y : ℝ} (h₁ : 0 < primaryDistOn
     (h₂ : 0 < primaryDistTwo μ x y) :
     HasDerivAt (fun η => effectivePotential μ x η)
       (y - (1 - μ) * y / primaryDistOne μ x y ^ 3 - μ * y / primaryDistTwo μ x y ^ 3) y := by
-  have hq1 : (x + μ) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistOne at h₁
-    rw [h, Real.sqrt_zero] at h₁
-    exact lt_irrefl 0 h₁
-  have hq2 : (x - (1 - μ)) ^ 2 + y ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistTwo at h₂
-    rw [h, Real.sqrt_zero] at h₂
-    exact lt_irrefl 0 h₂
-  have hd1 : HasDerivAt (fun η => (x + μ) ^ 2 + η ^ 2) (2 * y) y := by
-    have := (hasDerivAt_pow 2 y).const_add ((x + μ) ^ 2)
-    convert this using 1
-    simp
-  have hd2 : HasDerivAt (fun η => (x - (1 - μ)) ^ 2 + η ^ 2) (2 * y) y := by
-    have := (hasDerivAt_pow 2 y).const_add ((x - (1 - μ)) ^ 2)
-    convert this using 1
-    simp
-  have hs1 : HasDerivAt (fun η => primaryDistOne μ x η)
-      (2 * y / (2 * primaryDistOne μ x y)) y := hd1.sqrt hq1
-  have hs2 : HasDerivAt (fun η => primaryDistTwo μ x η)
-      (2 * y / (2 * primaryDistTwo μ x y)) y := hd2.sqrt hq2
-  have hp : HasDerivAt (fun η : ℝ => (x ^ 2 + η ^ 2) / 2) y y := by
-    have := ((hasDerivAt_pow 2 y).const_add (x ^ 2)).div_const 2
-    convert this using 1
-    ring
-  have h := (hp.add ((hasDerivAt_const y (1 - μ)).div hs1 h₁.ne')).add
-    ((hasDerivAt_const y μ).div hs2 h₂.ne')
-  unfold effectivePotential
+  have h := hasDerivAt_effectivePotential_comp (x := fun _ => x) (y := fun η => η)
+    (hasDerivAt_const y x) (hasDerivAt_id' y) h₁ h₂
   convert h using 1
-  field_simp
   ring
 
 /-! ## B. The rotating equations -/
@@ -527,7 +527,8 @@ lemma primaries_two_body (μ t : ℝ) :
 /-! ## D. The Jacobi function and the Coriolis power -/
 
 /-- The Jacobi function `C = 2 Ω - (vx² + vy²)` of the rotating-frame state with position
-`(x, y)` and velocity `(vx, vy)`. -/
+`(x, y)` and velocity `(vx, vy)`. The intended domain is off both primaries; at a primary it uses
+the finite value that the convention `u / 0 = 0` gives `Ω` there. -/
 noncomputable def jacobiConstant (μ x y vx vy : ℝ) : ℝ :=
   2 * effectivePotential μ x y - (vx ^ 2 + vy ^ 2)
 
@@ -566,49 +567,12 @@ lemma hasDerivAt_jacobiConstant {μ t ax ay : ℝ} {x y : ℝ → ℝ} (hx : Con
     (hx.differentiable_deriv_two t).hasDerivAt
   have hy2 : HasDerivAt (deriv y) (deriv (deriv y) t) t :=
     (hy.differentiable_deriv_two t).hasDerivAt
-  have hq1 : (x t + μ) ^ 2 + (y t) ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistOne at h₁
-    rw [h, Real.sqrt_zero] at h₁
-    exact lt_irrefl 0 h₁
-  have hq2 : (x t - (1 - μ)) ^ 2 + (y t) ^ 2 ≠ 0 := by
-    intro h
-    unfold primaryDistTwo at h₂
-    rw [h, Real.sqrt_zero] at h₂
-    exact lt_irrefl 0 h₂
   have hΩ : HasDerivAt (fun s => effectivePotential μ (x s) (y s))
       (deriv (fun ξ => effectivePotential μ ξ (y t)) (x t) * deriv x t +
         deriv (fun η => effectivePotential μ (x t) η) (y t) * deriv y t) t := by
-    have hd1 : HasDerivAt (fun s => (x s + μ) ^ 2 + (y s) ^ 2)
-        (2 * (x t + μ) * deriv x t + 2 * (y t) * deriv y t) t := by
-      have h := ((hx1.add_const μ).pow 2).add (hy1.pow 2)
-      convert h using 1; simp
-    have hd2 : HasDerivAt (fun s => (x s - (1 - μ)) ^ 2 + (y s) ^ 2)
-        (2 * (x t - (1 - μ)) * deriv x t + 2 * (y t) * deriv y t) t := by
-      have h := ((hx1.sub_const (1 - μ)).pow 2).add (hy1.pow 2)
-      convert h using 1; simp
-    have hs1 : HasDerivAt (fun s => primaryDistOne μ (x s) (y s))
-        ((2 * (x t + μ) * deriv x t + 2 * (y t) * deriv y t) /
-          (2 * primaryDistOne μ (x t) (y t))) t := hd1.sqrt hq1
-    have hs2 : HasDerivAt (fun s => primaryDistTwo μ (x s) (y s))
-        ((2 * (x t - (1 - μ)) * deriv x t + 2 * (y t) * deriv y t) /
-          (2 * primaryDistTwo μ (x t) (y t))) t := hd2.sqrt hq2
-    have hp : HasDerivAt (fun s => ((x s) ^ 2 + (y s) ^ 2) / 2)
-        ((x t) * deriv x t + (y t) * deriv y t) t := by
-      have h := ((hx1.pow 2).add (hy1.pow 2)).div_const 2
-      convert h using 1
-      ring
-    have h := (hp.add ((hasDerivAt_const t (1 - μ)).div hs1 h₁.ne')).add
-      ((hasDerivAt_const t μ).div hs2 h₂.ne')
-    have hOx := (hasDerivAt_effectivePotential_fst h₁ h₂).deriv
-    have hOy := (hasDerivAt_effectivePotential_snd h₁ h₂).deriv
-    rw [hOx, hOy]
-    unfold effectivePotential
-    convert h using 1
-    have h₁' := h₁.ne'
-    have h₂' := h₂.ne'
-    field_simp
-    ring
+    rw [(hasDerivAt_effectivePotential_fst h₁ h₂).deriv,
+      (hasDerivAt_effectivePotential_snd h₁ h₂).deriv]
+    exact hasDerivAt_effectivePotential_comp hx1 hy1 h₁ h₂
   have hv : HasDerivAt (fun s => (deriv x s) ^ 2 + (deriv y s) ^ 2)
       (2 * deriv x t * deriv (deriv x) t + 2 * deriv y t * deriv (deriv y) t) t := by
     have h := (hx2.pow 2).add (hy2.pow 2)
@@ -677,8 +641,10 @@ lemma jacobiConstant_eq_of_newton {μ t₀ t₁ : ℝ} {x y : ℝ → ℝ} (hx :
 
 /-! ## F. The forbidden region -/
 
-/-- **Zero-velocity bound.** Under the hypotheses of `jacobiConstant_eq_of_rotating_equations`,
-the trajectory stays in the region `2 Ω ≥ C` of its initial Jacobi constant `C`. -/
+/-- **Zero-velocity bound.** Let `x`, `y` be `C²`, avoid both primaries and obey the rotating
+equations `x'' - 2 y' = Ω_x`, `y'' + 2 x' = Ω_y` at every time of `[t₀, t₁]`. Then the
+trajectory stays in the region `2 Ω ≥ C` of its initial Jacobi constant `C`: `C ≤ 2 Ω` at every
+time of `[t₀, t₁]`. -/
 lemma jacobiConstant_le_two_effectivePotential {μ t₀ t₁ : ℝ} {x y : ℝ → ℝ}
     (hx : ContDiff ℝ 2 x) (hy : ContDiff ℝ 2 y)
     (h₁ : ∀ t ∈ Icc t₀ t₁, 0 < primaryDistOne μ (x t) (y t))
@@ -696,10 +662,11 @@ lemma jacobiConstant_le_two_effectivePotential {μ t₀ t₁ : ℝ} {x y : ℝ �
   unfold jacobiConstant at hC ⊢
   linarith
 
-/-- **A forbidden point is not reached.** Under the hypotheses of
-`jacobiConstant_eq_of_rotating_equations`, a point `(a, b)` with `2 Ω(a, b) < C`, for the
-initial Jacobi constant `C`, is not the position at any time of `[t₀, t₁]`; in particular it is
-not the terminal point. -/
+/-- **A forbidden point is not reached.** Let `x`, `y` be `C²`, avoid both primaries and obey the
+rotating equations `x'' - 2 y' = Ω_x`, `y'' + 2 x' = Ω_y` at every time of `[t₀, t₁]`. Then a
+point `(a, b)` with `2 Ω(a, b) < C`, for the initial Jacobi constant `C`, is not the position at
+any time of `[t₀, t₁]`; in particular, when `t₀ ≤ t₁`, it is not the position at `t₁`. At a
+primary `Ω(a, b)` is the finite value that `u / 0 = 0` gives, and the path avoids it anyway. -/
 lemma not_reach_of_two_effectivePotential_lt {μ t₀ t₁ a b : ℝ} {x y : ℝ → ℝ}
     (hx : ContDiff ℝ 2 x) (hy : ContDiff ℝ 2 y)
     (h₁ : ∀ t ∈ Icc t₀ t₁, 0 < primaryDistOne μ (x t) (y t))
@@ -723,11 +690,16 @@ lemma not_reach_of_two_effectivePotential_lt {μ t₀ t₁ a b : ℝ} {x y : ℝ
 flow `1`, so the mass falls from `2` to `1` on the burn interval `[0, 1]`. -/
 def burnMass (t : ℝ) : ℝ := 2 - t
 
-/-- The velocity history `v t = log (2 / (2 - t))` of the burn, from rest at `t = 0`. -/
+/-- The velocity history `v t = log (2 / (2 - t))` of the burn, from rest at `t = 0`, measured
+along the thrust direction. The intended domain is the burn interval `[0, 1]`; with `u / 0 = 0`,
+`log 0 = 0` and `log u = log |u|` it is `0` at the depletion time `t = 2` and
+`log (2 / (t - 2))` for `t > 2`. -/
 noncomputable def burnVelocity (t : ℝ) : ℝ := Real.log (2 / (2 - t))
 
 /-- The position history `x t = t + (2 - t) * log ((2 - t) / 2)` of the burn, from the origin at
-`t = 0`. -/
+`t = 0`, measured along the thrust direction. The intended domain is the burn interval `[0, 1]`;
+with `log 0 = 0` and `log u = log |u|` it is `2` at the depletion time `t = 2` and
+`t + (2 - t) * log ((t - 2) / 2)` for `t > 2`. -/
 noncomputable def burnPosition (t : ℝ) : ℝ := t + (2 - t) * Real.log ((2 - t) / 2)
 
 /-- The target `x_target t = 1 - 2 * log 2 + t * log 2`, coasting at the constant speed `log 2`.
@@ -771,7 +743,8 @@ lemma hasDerivAt_burnVelocity {t : ℝ} (ht : t < 2) :
   exact hlog
 
 /-- On `[0, 1]` the burn obeys the reduced variable-mass law `m v' = -ve * m'` with exhaust speed
-`ve = 1` and `m' = -1`, and the common value, the thrust `ve * (-m')`, is `1`. -/
+`ve = 1`, `m' = -1` and the velocity rate `v' = 1 / (2 - t)`: `m * (1 / (2 - t)) = -1 * (-1)`,
+and the common value, the thrust `ve * (-m')`, is `1`. -/
 lemma burn_law {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     burnMass t * (1 / (2 - t)) = -1 * (-1) ∧ burnMass t * (1 / (2 - t)) = 1 := by
   have hne : (2 : ℝ) - t ≠ 0 := by

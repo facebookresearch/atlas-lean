@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSum
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumCyclic
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumZModTwo
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Analysis.Asymptotics.Defs
@@ -18,6 +21,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Logic.Relation
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumHalfGoodThresholdPiZmodPrimePowLe
 
 namespace MetaMathlibExt
 
@@ -38,46 +42,6 @@ public theorem_wanted exists_zero_sum_cross_number_le_one {Γ : Type*} [AddCommG
     ∃ s : Finset (Fin (Fintype.card Γ)), s.Nonempty ∧ ∑ i ∈ s, g i = 0 ∧
       ∑ i ∈ s, (1 : ℚ) / addOrderOf (g i) ≤ 1
 
-/-- **Lemke–Kleitman theorem.** For every positive integer $n$, every sequence
-$g_1, \dots, g_n$ of $n$ elements of $\mathbb{Z}/n\mathbb{Z}$ has a nonempty zero-sum
-subsequence with cross number at most one: there is a nonempty set $S \subseteq \{1, \dots, n\}$
-of indices with $\sum_{i \in S} g_i = 0$ and $\sum_{i \in S} 1/\operatorname{ord}(g_i) \le 1$,
-where $\operatorname{ord}(g_i)$ is the additive order of $g_i$. The theorem is due to Lemke and
-Kleitman and to Chung.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small
-Cross Numbers in Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 2
-(`integers-2024-A93-thm-2`). -/
-public theorem_wanted ZMod.exists_zero_sum_cross_number_le_one {n : ℕ} (hn : 0 < n)
-    (g : Fin n → ZMod n) :
-    ∃ s : Finset (Fin n), s.Nonempty ∧ ∑ i ∈ s, g i = 0 ∧
-      ∑ i ∈ s, (1 : ℚ) / addOrderOf (g i) ≤ 1
-
-/-- **Good sequences in a finite abelian group.** Let $\Gamma$ be a finite abelian group, written
-additively, and let $g = (g_1, \dots, g_t)$ be a sequence of $t$ elements of $\Gamma$. The
-sequence $g$ is *good* if there is a nonempty set $S \subseteq \{1, \dots, t\}$ of indices with
-$\sum_{i \in S} g_i = 0$ whose cross number $\sum_{i \in S} 1/|g_i|$ is at most $1$, where
-$|g_i|$ is the order of $g_i$.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 1 (definition of good sequences). -/
-def IsGoodSequence {Γ : Type*} [AddCommGroup Γ] [Finite Γ] {t : ℕ} (g : Fin t → Γ) : Prop :=
-  ∃ s : Finset (Fin t), s.Nonempty ∧ ∑ i ∈ s, g i = 0 ∧
-    ∑ i ∈ s, (1 : ℚ) / addOrderOf (g i) ≤ 1
-
-/-- **Probability that a random sequence is good.** Let $\Gamma$ be a finite abelian group and
-$t \ge 0$ an integer. A sequence $g_1, \dots, g_t$ in $\Gamma$ is good if some nonempty set
-$S \subseteq \{1, \dots, t\}$ of indices has $\sum_{i \in S} g_i = 0$ and
-$\sum_{i \in S} 1/\operatorname{ord}(g_i) \le 1$, where $\operatorname{ord}(g_i)$ is the order
-of $g_i$. The good-sequence probability of $\Gamma$ at length $t$ is the number of good sequences
-of length $t$ in $\Gamma$ divided by $|\Gamma|^t$, that is, the probability that a uniformly
-random sequence of length $t$ in $\Gamma$ is good.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 1.1 (the event `E_Γ(t)`). -/
-noncomputable def goodSequenceProb (Γ : Type*) [AddCommGroup Γ] [Finite Γ] (t : ℕ) : ℝ :=
-  ({g : Fin t → Γ | IsGoodSequence g}.ncard : ℝ) / (Nat.card Γ : ℝ) ^ t
-
 /-- **Good-sequence probability at length zero.** For every finite abelian group $\Gamma$, the
 probability that a uniformly random sequence of length $0$ in $\Gamma$ is good equals $0$: the
 empty sequence has no nonempty zero-sum subsequence, so it is not good.
@@ -87,23 +51,11 @@ Abelian Groups*, INTEGERS 24 (2024), Article A93, characteristic lemma of the Se
 definition. -/
 theorem goodSequenceProb_zero (Γ : Type*) [AddCommGroup Γ] [Finite Γ] :
     goodSequenceProb Γ 0 = 0 := by
-  have h : {g : Fin 0 → Γ | IsGoodSequence g} = ∅ := by
-    ext g
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨s, ⟨i, -⟩, -⟩
-    exact i.elim0
-  simp [goodSequenceProb, h]
-
-/-- **Half-good threshold.** For a finite abelian group $\Gamma$, $P_{1/2}(\Gamma)$ is the least
-$t \ge 0$ such that a uniformly random sequence of $t$ elements of $\Gamma$ is good (has a
-nonempty zero-sum subsequence with cross number at most one) with probability at least $1/2$,
-that is, such that at least half of the $|\Gamma|^t$ sequences of length $t$ are good. If no
-such $t$ exists, $P_{1/2}(\Gamma)$ is defined to be $0$.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 1.1 (definition of `P_{1/2}(Γ)`). -/
-noncomputable def halfGoodThreshold (Γ : Type*) [AddCommGroup Γ] [Finite Γ] : ℕ :=
-  sInf {t : ℕ | (1 : ℝ) / 2 ≤ goodSequenceProb Γ t}
+  have h : {g : Fin 0 → Γ | IsGoodSequence g} = ∅ :=
+    Set.eq_empty_of_subset_empty fun g (hg : IsGoodSequence g) =>
+      Exists.elim hg fun _ hs => Exists.elim hs.1 fun i _ => i.elim0
+  unfold goodSequenceProb
+  rw [h, Set.ncard_empty, Nat.cast_zero, zero_div]
 
 /-- **Half-good threshold of a group of order at most two.** If $\Gamma$ is a finite abelian
 group with at most two elements, then its half-good threshold $P_{1/2}(\Gamma)$ equals $1$.
@@ -129,7 +81,7 @@ theorem halfGoodThreshold_eq_one_of_card_le_two (Γ : Type*) [AddCommGroup Γ] [
       exact_mod_cast hpos
     have hcard' : (0 : ℝ) < (Nat.card Γ : ℝ) := by exact_mod_cast hcard
     have h2 : (Nat.card Γ : ℝ) ≤ 2 := by exact_mod_cast h
-    show (1 : ℝ) / 2 ≤ goodSequenceProb Γ 1
+    change (1 : ℝ) / 2 ≤ goodSequenceProb Γ 1
     rw [goodSequenceProb, pow_one, le_div_iff₀ hcard']
     linarith
   refine le_antisymm (Nat.sInf_le h1) (Nat.one_le_iff_ne_zero.2 fun hz => ?_)
@@ -137,26 +89,6 @@ theorem halfGoodThreshold_eq_one_of_card_le_two (Γ : Type*) [AddCommGroup Γ] [
   · exact h0 h
   · rw [h] at h1
     exact h1
-
-/-- **Threshold functions.** Let $P : \mathbb{N} \times \mathbb{N} \to \mathbb{R}$, where
-$P(k, s)$ is read as the probability of an event in the $k$-th space when $s$ random elements
-are chosen. A function $t : \mathbb{N} \to \mathbb{R}$ is a *threshold function* for $P$ if
-$t(k) > 0$ for all sufficiently large $k$ and, for every function $f : \mathbb{N} \to \mathbb{N}$,
-$P(k, f(k)) \to 1$ as $k \to \infty$ whenever $t = o(f)$, and $P(k, f(k)) \to 0$ as
-$k \to \infty$ whenever $f = o(t)$.
-
-The source's thresholds are positive functions; since little-o ignores sign, without the
-positivity condition $-t$ would be a threshold function whenever $t$ is.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 1.1 (definition of a threshold and of
-`τ(G)`). -/
-def IsThresholdFunction (P : ℕ → ℕ → ℝ) (t : ℕ → ℝ) : Prop :=
-  (∀ᶠ k in Filter.atTop, 0 < t k) ∧ ∀ f : ℕ → ℕ,
-    (t =o[Filter.atTop] (fun k => (f k : ℝ)) →
-        Filter.Tendsto (fun k => P k (f k)) Filter.atTop (nhds 1)) ∧
-      ((fun k => (f k : ℝ)) =o[Filter.atTop] t →
-        Filter.Tendsto (fun k => P k (f k)) Filter.atTop (nhds 0))
 
 /-- **Positive multiples of threshold functions.** Let $P : \mathbb{N} \times \mathbb{N} \to
 \mathbb{R}$ and $t : \mathbb{N} \to \mathbb{R}$. If $t$ is a threshold function for $P$ and
@@ -258,8 +190,10 @@ Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cro
 Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 2.1 (grids and cubes). -/
 def gridGraph (d k : ℕ) : SimpleGraph (Fin d → Fin k) where
   Adj x y := ∃ i, (∀ j, j ≠ i → x j = y j) ∧ ((x i : ℕ) + 1 = y i ∨ (y i : ℕ) + 1 = x i)
-  symm := ⟨fun _ _ ⟨i, h1, h2⟩ => ⟨i, fun j hj => (h1 j hj).symm, h2.symm⟩⟩
-  loopless := ⟨fun _ ⟨_, _, h2⟩ => by omega⟩
+  symm := ⟨fun _ _ hxy =>
+    Exists.elim hxy fun i h => ⟨i, fun j hj => (h.1 j hj).symm, h.2.symm⟩⟩
+  loopless := ⟨fun _ hxx =>
+    Exists.elim hxx fun _ h => h.2.elim (Nat.succ_ne_self _) (Nat.succ_ne_self _)⟩
 
 /-- **Grid edge costs.** Let $d$ and $k$ be natural numbers and let $w_0, \dots, w_{d-1}$ be
 natural numbers. The grid cost with cost $w_i$ in coordinate $i$ assigns to each unordered pair
@@ -270,8 +204,8 @@ $i$ costs $w_i$.
 Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
 Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 3.2 (cost `wᵢ` in coordinate `i`). -/
 def gridCost {d k : ℕ} (w : Fin d → ℕ) : Sym2 (Fin d → Fin k) → ℕ :=
-  Sym2.lift ⟨fun x y => ∑ i, if x i = y i then 0 else w i, fun x y =>
-    Finset.sum_congr rfl fun i _ => by simp only [eq_comm]⟩
+  Sym2.lift ⟨fun x y => ∑ i, if x i = y i then 0 else w i, fun _ _ =>
+    Finset.sum_congr rfl fun _ _ => if_congr eq_comm rfl rfl⟩
 
 /-- **Grid cost of a pair differing in one coordinate.** Let $d$ and $k$ be natural numbers, let
 $w_0, \dots, w_{d-1}$ be natural numbers, let $x, y \in \{0, \dots, k-1\}^d$, and let
@@ -283,33 +217,9 @@ Abelian Groups*, INTEGERS 24 (2024), Article A93, characteristic lemma of the Se
 grid costs. -/
 theorem gridCost_eq_of_eq_off {d k : ℕ} (w : Fin d → ℕ) {x y : Fin d → Fin k} {i : Fin d}
     (hj : ∀ j, j ≠ i → x j = y j) (hi : x i ≠ y i) : gridCost w s(x, y) = w i := by
-  show (∑ j, if x j = y j then 0 else w j) = w i
+  change (∑ j, if x j = y j then 0 else w j) = w i
   rw [Finset.sum_eq_single i (fun j _ hji => by simp [hj j hji]) (by simp)]
   simp [hi]
-
-/-- **Threshold version of Geroldinger's theorem.** Let $d \ge 0$, let $p_1, \dots, p_d$ be
-primes, not necessarily distinct, and for each $k$ let
-$\Gamma_k = \prod_{i=1}^d \mathbb{Z}/p_i^k\mathbb{Z}$, and let $P_{1/2}(\Gamma_k)$ be its
-half-good threshold. Write $\lg = \log_2$. Then there is a real constant $C$ such that for all
-sufficiently large $k$,
-
-$$
-P_{1/2}(\Gamma_k) \le k^d \exp\left(\left(\frac{(d+1)! \prod_{i=1}^d \lg p_i}{2}
-\lg k\right)^{1/(d+1)} - \frac{d}{d+1} \lg \lg k + C\right).
-$$
-
-This is an upper bound only, as in the journal record (the source's final comments say the bound
-need not be an equality). The case $d = 0$, where $\Gamma_k$ is trivial, is included.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 4 (`integers-2024-A93-thm-4`). -/
-public theorem_wanted halfGoodThreshold_pi_zmod_prime_pow_le (d : ℕ) (p : Fin d → ℕ)
-    [∀ i, Fact (p i).Prime] :
-    ∃ C : ℝ, ∀ᶠ k : ℕ in Filter.atTop,
-      (halfGoodThreshold ((i : Fin d) → ZMod (p i ^ k)) : ℝ) ≤
-        (k : ℝ) ^ d * Real.exp ((((d + 1).factorial : ℝ) * (∏ i, Real.logb 2 (p i)) / 2 *
-            Real.logb 2 k) ^ ((1 : ℝ) / (d + 1)) -
-          (d : ℝ) / (d + 1) * Real.logb 2 (Real.logb 2 k) + C)
 
 /-- **Bushaw–Kettle pebbling threshold for grids.** Let $d \ge 1$ and let $w_0, \dots, w_{d-1}$
 be natural numbers with $w_i \ge 2$ for every $i$. For each $k$ give the grid $P_k^d$ on
@@ -366,37 +276,6 @@ public theorem_wanted cube_pebbling_threshold_bounds (ε : ℝ) (hε : 0 < ε) (
     (fun d : ℕ => ((2 : ℝ) ^ d) ^ (1 - ε)) =O[Filter.atTop] t ∧
       t =O[Filter.atTop]
         fun d : ℕ => (2 : ℝ) ^ d / Real.logb 2 (Real.logb 2 ((2 : ℝ) ^ d)) ^ (1 - ε)
-
-/-- **Threshold for good sequences in $\mathbb{Z}_2^d$.** Write $\lg = \log_2$. Let $t$ be a
-threshold function, in $d$, for the probability that a uniformly random sequence of $s$ elements
-of $\mathbb{Z}_2^d$ is good, and write $n = 2^d$. Then for every $\varepsilon > 0$,
-$t(d) = O\left(n / (\lg \lg n)^{1-\varepsilon}\right)$ as $d \to \infty$.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 11 (`integers-2024-A93-thm-11`). -/
-public theorem_wanted zmod_two_pi_good_threshold_isBigO (ε : ℝ) (hε : 0 < ε) (t : ℕ → ℝ)
-    (ht : IsThresholdFunction (fun d s => goodSequenceProb (Fin d → ZMod 2) s) t) :
-    t =O[Filter.atTop]
-      fun d : ℕ => (2 : ℝ) ^ d / Real.logb 2 (Real.logb 2 ((2 : ℝ) ^ d)) ^ (1 - ε)
-
-/-- **Threshold for good sequences in $\mathbb{Z}/35^k\mathbb{Z}$.** Write $\lg = \log_2$. Let $t$
-be a threshold function, in $k$, for the probability that a uniformly random sequence of $s$
-elements of $\mathbb{Z}/35^k\mathbb{Z}$ is good. Then there is a real constant $C$ such that for
-all sufficiently large $k$,
-$$t(k) \le k^2 \exp\left((3 \lg 5 \lg 7 \lg k)^{1/3} - \tfrac{2}{3} \lg \lg k + C\right).$$
-
-The source writes the prefactor as $n$; here $n = k^2$, the factor $k^d$ of the source's
-Theorem 4 at $d = 2$, since $\mathbb{Z}/35^k\mathbb{Z} \cong \mathbb{Z}/5^k\mathbb{Z} \times
-\mathbb{Z}/7^k\mathbb{Z}$. The constant $C$ depends on $t$: thresholds are only determined up to
-constant factors, so no single $C$ serves every threshold.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Corollary 2 (`integers-2024-A93-cor-2`). -/
-public theorem_wanted zmod_thirtyFive_pow_good_threshold_le (t : ℕ → ℝ)
-    (ht : IsThresholdFunction (fun k s => goodSequenceProb (ZMod (35 ^ k)) s) t) :
-    ∃ C : ℝ, ∀ᶠ k : ℕ in Filter.atTop,
-      t k ≤ (k : ℝ) ^ 2 * Real.exp ((3 * Real.logb 2 5 * Real.logb 2 7 * Real.logb 2 k) ^
-          ((1 : ℝ) / 3) - 2 / 3 * Real.logb 2 (Real.logb 2 k) + C)
 
 end
 

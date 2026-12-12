@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.RandomGraphLongPathErdosProblem900Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #900, https://www.erdosproblems.com/900 (status
-PROVED). UnsolvedMath record UM-30007077 (`EP-900`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007077 (`EP-900`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The random graph is the uniform model `G(n, ⌊c n⌋)` on `Fin n`; with high probability is probability
 tending to `1`. `f(c) > 0` for every `c > 1/2` is required: without it `f ≤ 0` near `1/2` would make
@@ -36,7 +36,8 @@ of this problem.
 
 open Classical in
 /-- The proportion of the graphs on `Fin n` with exactly `m` edges (the uniform model `G(n, m)`)
-that contain a path of length at least `x`. -/
+that contain a path of length at least `x`. For `m > n.choose 2` there is no such graph, and the
+value `0` is a convention (division by zero). -/
 noncomputable def longPathProportion (n m : ℕ) (x : ℝ) : ℝ :=
   ((Finset.univ.filter fun G : SimpleGraph (Fin n) => G.edgeFinset.card = m ∧
       ∃ (u v : Fin n) (p : G.Walk u v), p.IsPath ∧ x ≤ p.length).card : ℝ) /
