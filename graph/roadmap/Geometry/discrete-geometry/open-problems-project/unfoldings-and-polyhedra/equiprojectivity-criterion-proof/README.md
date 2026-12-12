@@ -4,6 +4,7 @@ Hasan and Lubiw's characterization tests whether a convex polyhedron has the sam
 
 - [Characterizing equiprojectivity by compensating pairs](equiprojectivity-by-compensating-pairs-theorem.md)
 - [A path of views crossing one facet direction at a time](generic-path-between-admissible-views.md)
+- [Orthogonal crossing of one parallel class of facet planes](orthogonal-crossing-of-one-facet-plane-class.md)
 - [A single facet-direction crossing swaps silhouette chains](silhouette-swap-across-a-facet-direction.md)
 - [Balancing oriented incidences within parallel families](parallel-family-compensation.md)
 
