@@ -1,30 +1,25 @@
 # Rooted species tree identifiable from unrooted weighted gene trees
 
-**Setting.** A species phylogeny $S = (V_s, E_s; r, \vec\tau, \vec\mu)$ with $n \ge 3$ leaves, edge lengths $\tau_e$ and arbitrary positive edge mutation rates $\mu_e$ (no molecular clock). A gene tree $G$ is drawn from the multispecies coalescent on $S$; its branch $e$ gets the rate-weighted length $\delta_e$, and $\delta_{ab}$ denotes the induced path-length metric on leaves. On the species side, $r$ is the root of $S$ and $\mu_{ab} = \sum_{e \in \pi(a,b;S)} \tau_e\mu_e$ is the rate-weighted length of the path $\pi(a,b;S)$ between vertices $a$ and $b$ of $S$.
+Without a molecular clock, the rooted topology of a species tree is determined by the law of the leaf-to-leaf distances of a single gene tree drawn from the multispecies coalescent with rate-weighted branch lengths, even though no gene root is observed.
 
-**Theorem.** The rooted topology of $S$ is identifiable from the distribution of the *unrooted* weighted gene tree $G$, i.e. from the joint law of the metric $(\delta_{ab})_{a,b \in L}$.
+**Setting.** A [species tree](../../../../coalescent-theory/multispecies-coalescent/species-tree.md) $T$ on the taxa $\{1, \dots, n\}$ is a rooted binary tree whose internal branches carry lengths in coalescent units. It is [admissible](../../../../coalescent-theory/multispecies-coalescent/admissible.md) when each taxon labels exactly one leaf and every internal branch below the root has positive length. It is completed by positive pendant lengths $\tau_i$, one for the branch incident to each leaf $i$, and by mutation rates $\mu_C > 0$ indexed by the [clusters](../../../../coalescent-theory/multispecies-coalescent/clusters.md) $C$ of $T$, that is, by the branches, including the ancestral population above the root. The rates may vary independently among branches, so there is no molecular-clock hypothesis.
 
-**Key step.** For three leaves and a permutation $(x, y, z)$ of $(1,2,3)$, let $\delta^{(1/2)}_{ab}$ be the median of $\delta_{ab}$ and
+One gene is sampled per species. Its gene tree is drawn from the [weighted multispecies coalescent](weighted-gene-prob.md):
+- Within each branch of $T$, Kingman's coalescent runs for the branch's length, with exponential holding times of rate $\binom{k}{2}$ for $k$ lineages and a uniformly chosen merging pair.
+- Daughter populations evolve independently.
+- The ancestral population runs until one lineage remains.
+- Each segment of a lineage in branch $C$ contributes its duration times $\mu_C$ to the distance between leaves $a$ and $b$ whenever the lineage carries exactly one of them.
 
-$$
-\mathscr{E}_I = \big\{ \delta_{xy} \le \delta^{(1/2)}_{xy},\ \delta_{xz} > \delta^{(1/2)}_{xz},\ \delta_{yz} > \delta^{(1/2)}_{yz} \big\}.
-$$
+The observable is the joint law of the [array](gene-distances.md) $(\delta_{ab})_{a,b}$ of all leaf-to-leaf distances.
 
-Then $\mathscr{E}_I$ has positive probability and forces the rooted gene-tree topology $xy|z$, and
+**Theorem.** Let $n \ge 3$, and let $(T_1, \tau^{(1)}, \mu^{(1)})$ and $(T_2, \tau^{(2)}, \mu^{(2)})$ be admissible species trees with positive pendant lengths and positive rates on their clusters. If their weighted multispecies coalescents give the same joint law of all leaf-to-leaf distances, then $T_1$ and $T_2$ have the same clusters, that is, the same rooted topology.
 
-$$
-\mathbb{E}\big[\delta_{xz} - \delta_{yz} \mid \mathscr{E}_I\big] = \Delta_{xy} := \mu_{rx} - \mu_{ry}.
-$$
+## Remarks
 
-So the root-to-leaf differences are identifiable; adding those offsets turns the problem into the clock-like case, where the rooted triple topologies (hence the rooted species tree) are identified.
+The source's claims beyond the statement above.
 
-## Depends on
-
-- [Species tree](../../../../coalescent-theory/multispecies-coalescent/species-tree.md)
-
-## Expansion
-
-On $\mathscr{E}_I$ the gene-tree cherry is $\{x, y\}$, so $z$ attaches above the most recent common ancestor of $x$ and $y$, and $\delta_{xz} - \delta_{yz}$ equals the difference of the rate-weighted lengths from that ancestor down to $x$ and to $y$; the source shows that its conditional expectation is the species-tree offset $\Delta_{xy}$. Knowing all offsets, one corrects the gene metrics to an ultrametric, from which the rooted triple topologies and therefore the rooted species tree are identified.
+- Proposition 1: "Let (x, y, z) be an arbitrary permutation of (1, 2, 3). The event $\mathcal{E}_I = \{\delta_{xy} \le \delta_{xy}^{(1/2)}, \delta_{xz} > \delta_{xz}^{(1/2)}, \delta_{yz} > \delta_{yz}^{(1/2)}\}$ has positive probability and implies that the rooted topology of G is xy|z." Here, for $\beta \in [0, 1]$, "$\delta_{xy}^{(\beta)}$ is the smallest number α ∈ [0, 1] such that $P[\delta_{xy} \le \alpha] \ge \beta$." (Section 3.1).
+- Proposition 2: "Using the notation of Proposition 1, we have $E[\delta_{xz} - \delta_{yz} \mid \mathcal{E}_I] = \Delta_{xy}$, almost surely." With "the species-based difference $\Delta_{xy} = \mu_{rx} - \mu_{ry}$", the source continues: "From the values of $\Delta_{xy}$, x, y ∈ X, we can solve for $\mu_{rx}$, x ∈ X. Hence, combining the properties of the Farris transform with Propositions 1 and 2, we arrive at Theorem 3." (Section 3.1).
 
 ## Sources
 
