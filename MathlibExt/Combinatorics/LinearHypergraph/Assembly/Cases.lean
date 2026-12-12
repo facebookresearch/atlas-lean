@@ -224,4 +224,190 @@ theorem edgeColorable_typeA1 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.ca
     (fun e he => card_of_mem_twoEdges e (hRsub (hsubR he)))
     (hUC4 (Or.inl Finset.sdiff_disjoint)) w₀
 
+/-- **Lower bound on the reservoir degree, regularising case.** For a regularising reservoir
+$R_{\mathrm{res}} = R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ with $\rho\varepsilon + \xi \le
+20\varepsilon$, every vertex has $d_{R_{\mathrm{res}}}(v) \ge (\rho - 20\varepsilon) n$ and
+$d_{R_{\mathrm{res}}}(v) \le (\rho + \xi) n$. -/
+theorem IsRegularisingReservoir.degree_bounds {H 𝒱 Rabs Rreg : Finset (Finset V)} {ρ ξ ε : ℝ}
+    (h : IsRegularisingReservoir H 𝒱 Rabs Rreg ρ ξ ε) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hε0 : 0 ≤ ε)
+    (hξ : ρ * ε + ξ ≤ 20 * ε) (v : V) :
+    (ρ - 20 * ε) * Fintype.card V ≤ (degree (Rabs ∪ Rreg) v : ℝ) ∧
+      (degree (Rabs ∪ Rreg) v : ℝ) ≤ (ρ + ξ) * Fintype.card V := by
+  have hn0 : (0 : ℝ) ≤ Fintype.card V := Nat.cast_nonneg _
+  have hdG : (degree (twoEdges id H) v : ℝ) ≤ Fintype.card V := by
+    have := degree_le_card_sub_one (card_of_mem_twoEdges (E := id) (s := H)) v
+    have : degree (twoEdges id H) v ≤ Fintype.card V := this.trans (Nat.sub_le _ _)
+    exact_mod_cast this
+  have hρdG := mul_le_mul_of_nonneg_left hdG hρ0
+  have hρε : ρ * ε * Fintype.card V ≤ ε * Fintype.card V := by
+    have := mul_le_mul_of_nonneg_right (mul_le_of_le_one_left hε0 hρ1) hn0
+    linarith
+  by_cases hv : v ∈ nearFullVerts id H ε
+  · have h1 := abs_le.1 (h.2.2.1 v hv)
+    have h2 : (1 - ε) * Fintype.card V ≤ (degree (twoEdges id H) v : ℝ) := mem_highDeg.1 hv
+    have h3 := mul_le_mul_of_nonneg_left h2 hρ0
+    have hξn : (ρ * ε + ξ) * Fintype.card V ≤ 20 * ε * Fintype.card V :=
+      mul_le_mul_of_nonneg_right hξ hn0
+    constructor <;> nlinarith
+  · obtain ⟨h1, h2⟩ := h.2.2.2 v hv
+    have h3 := (le_max_right _ _).trans h1
+    have hξn : 0 ≤ ρ * ε * Fintype.card V := by positivity
+    exact ⟨h3, by linarith⟩
+
+set_option maxHeartbeats 2000000 in
+-- one application of Steps 3-9 with all its hypotheses, then Corollary 9.6
+/-- **Theorem 1.1 in Type $A_2$.** If $\varphi$ is a Type A colouring of the medium and large
+edges and $H$ is $(\rho_1, \varepsilon_1)$-full, then $H$ is $n$-edge-colourable: the reservoir
+is $R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ (Proposition 10.3 and Lemma 10.4), $S = U$, and
+$H_{\mathrm{final}}$ is coloured by Vizing's theorem or by Corollary 9.6. -/
+theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
+    (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
+    (φ : Finset V → Fin (Fintype.card V))
+    (hA : IsTypeAColoring (largerEdges H K.r₁) K.r₁ K.r₀ K.β K.γ₁ K.σ φ)
+    (hfull : IsFull H K.ρ₁ K.ε₁) : EdgeColorable H (Fintype.card V) := by
+  classical
+  obtain ⟨hμβξ, hμρ⟩ := K.μ_le hK
+  obtain ⟨-, hgA2, -, hr₁3, hξ0, hβ0, hσ0, hσ1, h2ρσ, h20ε, h200, h28, h12, -, -, -, -, -, -, -,
+    -, -, h4ξ⟩ := hK
+  obtain ⟨-, -, hIA2, -, h106A, -, h104, h712, -, h103A2, -, h96, h22, hμ⟩ := hI
+  have hgA2' := hgA2
+  obtain ⟨hρa0, hρaρ, hρ1, hε0, hε1, hγ0, hgε, hgρ, hgξ, hξγ, hβγ, hr₁β, hr₀ρε⟩ := hgA2'
+  simp only [Consts.typeA2] at hρa0 hρaρ hρ1 hε0 hε1 hγ0 hgε hgρ hgξ hξγ hβγ hr₁β hr₀ρε
+  have hn0 : (0 : ℝ) ≤ Fintype.card V := Nat.cast_nonneg _
+  have hμn : K.μ * Fintype.card V ≤ K.β * K.γ₁ * Fintype.card V := by
+    have := mul_le_mul_of_nonneg_right hμβξ hn0
+    have h' : K.β * K.ξ * Fintype.card V ≤ K.β * K.γ₁ * Fintype.card V :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) hβ0.le) hn0
+    linarith
+  have hn : (10 : ℝ) ^ 6 ≤ K.β * K.γ₁ * Fintype.card V := hμ.trans hμn
+  have hρn : (10 : ℝ) ^ 6 ≤ K.ρ₁ * Fintype.card V :=
+    hμ.trans (mul_le_mul_of_nonneg_right hμρ hn0)
+  have hn6 : (10 : ℝ) ^ 6 ≤ Fintype.card V := by
+    have := mul_le_mul_of_nonneg_right (show K.ρ₁ ≤ 1 by linarith) hn0
+    linarith
+  have hn8 : 8 ≤ Fintype.card V := by
+    have : (8 : ℝ) ≤ Fintype.card V := by linarith
+    exact_mod_cast this
+  have hV : Nonempty V := Fintype.card_pos_iff.1 (by omega)
+  obtain ⟨w₀⟩ := hV
+  set HL := largerEdges H K.r₁ with hHL
+  set U := nearFullVerts id H K.ε₁ with hU
+  set G' := nearFullGraph id H K.ε₁ with hG'
+  set 𝒱 := famV H HL φ K.ε₁ with h𝒱
+  obtain ⟨hhugeU, hdiff, hdiff1⟩ := typeA_huge hH hr₁3 hε0.le hA
+  obtain ⟨hprop, himg, -, Cmed, hCmc, hmed, hmedcov, hrest⟩ := hA
+  have h𝒱c := card_famV_le_rpow H HL φ K.ε₁ hn8
+  obtain ⟨Rrnd, hRsub, habsR, hlowR, -⟩ := h103A2 V rfl H hH 𝒱 h𝒱c
+  set Rabs := Rrnd ∩ G' with hRabs
+  obtain ⟨Rreg, hreg⟩ := h104 V rfl H hH hfull 𝒱 h𝒱c (univ_mem_famV _ _ _ _) Rabs habsR
+  set Rres := Rabs ∪ Rreg with hRres
+  have hRresG : Rres ⊆ twoEdges id H :=
+    Finset.union_subset (Finset.inter_subset_left.trans hRsub) (hreg.2.1.trans Finset.sdiff_subset)
+  obtain ⟨s', hs', hs'1, hs'2⟩ := h106A V rfl H hH 𝒱 (univ_mem_famV _ _ _ _) Rres hRresG
+    (Or.inr (Or.inl ⟨Rabs, Rreg, rfl, habsR, hlowR, hreg⟩))
+  have hRup : ∀ w ∉ U, (degree Rres w : ℝ) ≤
+      K.ρ₁ * (1 - K.ε₁) * Fintype.card V + K.ξ * Fintype.card V := fun w hw =>
+    (hreg.2.2.2 w hw).2
+  have hS : (1 - 10 * K.ε₁) * Fintype.card V < U.card →
+      (1 - K.ρ₁ + 5 * K.ε₁) * Fintype.card V ≤ (U.card : ℝ) := by
+    intro h
+    have : 15 * K.ε₁ * Fintype.card V ≤ K.ρ₁ * Fintype.card V :=
+      mul_le_mul_of_nonneg_right (by linarith) hn0
+    linarith
+  rcases exists_final K K.typeA2 hgA2 hr₁3 hξ0 hβ0 hIA2 h712 h22 hn H hH h2 φ hprop Cmed hCmc
+    hmed hmedcov hrest hhugeU hdiff hdiff1 Rres Rabs hRresG Finset.subset_union_left habsR hRup
+    s' hs' hs'1 hs'2 U subset_rfl hS with h | ⟨I, M, hm, -, hF3, hUC3, -, -, hUC3b, -, hT1, -,
+      h1115⟩
+  · exact h
+  have hσn : 2 * K.ρ₁ * Fintype.card V ≤ K.σ * Fintype.card V :=
+    mul_le_mul_of_nonneg_right h2ρσ hn0
+  have hT1' := hT1 (by
+    have : (1 - K.σ) * (Fintype.card V : ℝ) ≤ (1 - K.ρ₁) * (Fintype.card V - 1) - 1 := by
+      nlinarith
+    exact himg.trans this)
+  set X := I.biUnion M with hX
+  have hsubR : H \ X ⊆ Rres := by
+    intro e he
+    rcases hF3 e he with h | ⟨h1, h3⟩
+    · exact h
+    · have : e ∈ colorClass HL φ (φ e) := mem_colorClass.2 ⟨h1, rfl⟩
+      rw [hT1' _ h3] at this
+      exact absurd this (Finset.notMem_empty e)
+  have hRresH : Rres ⊆ H := fun e he => by
+    obtain ⟨i, hi, -, rfl⟩ := mem_twoEdges.1 (hRresG he)
+    exact hi
+  have hHf2 : ∀ e ∈ H \ X, e.card = 2 := fun e he => card_of_mem_twoEdges e (hRresG (hsubR he))
+  by_cases hall : ∀ w, degree (H \ X) w + 1 + I.card ≤ Fintype.card V
+  · exact edgeColorable_of_final_degree_le I M hm hHf2 hall w₀
+  push Not at hall
+  obtain ⟨w₁, hw₁⟩ := hall
+  have hw₁' : degree (H \ X) w₁ = (univ \ I).card := by
+    have := hUC3 w₁
+    rw [card_univ_sdiff_fin]
+    omega
+  refine edgeColorable_of_final_coloring I M hm ?_
+  -- Corollary 9.6
+  have hsq0 : 0 < Real.sqrt K.γ₁ := Real.sqrt_pos.2 hγ0
+  have hρε1 : K.ρ₁ * K.ε₁ ≤ 1 := by
+    have := mul_le_mul hρ1 hε1 hε0.le (by norm_num)
+    linarith
+  have hξ1 : K.ξ < 1 := by linarith
+  have hα1 : 14 * Real.sqrt K.γ₁ < 1 := by linarith
+  have hlow : IsLowerRegGraphOn univ (H \ X) (K.ρ₁ / 4) (2 * Real.sqrt K.ε₁) := by
+    refine isLowerRegGraphOn_final (Rabs := Rabs) (X := X) (α := 14 * Real.sqrt K.γ₁) (by linarith : (0:ℝ) < K.ρ₁)
+      (by linarith) hε0 h200 hξ0 hξ1 (by positivity) hα1 h4ξ h12 hfull.1
+      Finset.inter_subset_right hlowR (fun e he => ?_) fun v => ?_
+    · obtain ⟨he1, he2⟩ := Finset.mem_sdiff.1 he
+      exact Finset.mem_sdiff.2 ⟨hRresH (Finset.subset_union_left he1), he2⟩
+    · refine le_trans ?_ (h1115 v)
+      have : degree (Rabs \ (Rabs \ X)) v ≤ degree (Rres ∩ X) v := by
+        refine degree_mono (fun e he => ?_) v
+        rw [Finset.mem_sdiff, Finset.mem_sdiff] at he
+        refine Finset.mem_inter.2 ⟨Finset.subset_union_left he.1, ?_⟩
+        by_contra h
+        exact he.2 ⟨he.1, h⟩
+      exact_mod_cast this
+  have hdeg_lo : ∀ v, (degree Rres v : ℝ) ≤ degree (H \ X) v + degree (Rres ∩ X) v := by
+    intro v
+    have h1 : Rres ⊆ (H \ X) ∪ (Rres ∩ X) := by
+      intro e he
+      by_cases heX : e ∈ X
+      · exact Finset.mem_union.2 (Or.inr (Finset.mem_inter.2 ⟨he, heX⟩))
+      · exact Finset.mem_union.2 (Or.inl (Finset.mem_sdiff.2 ⟨hRresH he, heX⟩))
+    have := (degree_mono h1 v).trans (degree_union_le _ _ v)
+    exact_mod_cast this
+  have hρεε : K.ρ₁ * K.ε₁ ≤ K.ε₁ := mul_le_of_le_one_left hε0.le (by linarith)
+  have hξε : K.ξ ≤ K.ε₁ := by linarith [Real.sqrt_nonneg K.γ₁]
+  have hρεξ : K.ρ₁ * K.ε₁ + K.ξ ≤ 20 * K.ε₁ := by linarith
+  have hbounds := fun v => IsRegularisingReservoir.degree_bounds hreg (by linarith) (by linarith) hε0.le hρεξ v
+  have hgn : 14 * Real.sqrt K.γ₁ * Fintype.card V ≤ K.ε₁ / 2 * Fintype.card V :=
+    mul_le_mul_of_nonneg_right (by linarith) hn0
+  have hξn : K.ξ * Fintype.card V ≤ K.ε₁ * Fintype.card V :=
+    mul_le_mul_of_nonneg_right hξε hn0
+  have hspread : ∀ v, ((univ \ I).card : ℝ) - degree (H \ X) v ≤ 22 * K.ε₁ * Fintype.card V := by
+    intro v
+    have hk : ((univ \ I).card : ℝ) ≤ degree Rres w₁ := by
+      rw [← hw₁']; exact_mod_cast degree_mono hsubR w₁
+    have h1 : (degree Rres w₁ : ℝ) ≤ (K.ρ₁ + K.ξ) * Fintype.card V := (hbounds w₁).2
+    have h2 : (K.ρ₁ - 20 * K.ε₁) * Fintype.card V ≤ (degree Rres v : ℝ) := (hbounds v).1
+    have h3 := hdeg_lo v
+    have h4 : (degree (Rres ∩ X) v : ℝ) ≤ 14 * Real.sqrt K.γ₁ * Fintype.card V := h1115 v
+    linarith
+  have hcount : (univ \ I).card ≤ (univ.filter fun v => degree (H \ X) v < (univ \ I).card).card := by
+    have h1 := Finset.card_filter_add_card_filter_not (s := (univ : Finset V))
+      (p := fun w => Fintype.card V ≤ degree (H \ X) w + I.card)
+    rw [Finset.card_univ] at h1
+    have h2 : (univ.filter fun w => ¬ Fintype.card V ≤ degree (H \ X) w + I.card) ⊆
+        univ.filter fun v => degree (H \ X) v < (univ \ I).card := by
+      intro w hw
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_le] at hw ⊢
+      rw [card_univ_sdiff_fin]
+      omega
+    have h3 := Finset.card_le_card h2
+    have h4 := hUC3b
+    rw [card_univ_sdiff_fin] at h3 ⊢
+    omega
+  exact h96 V rfl (H \ X) hHf2 hlow (univ \ I).card (fun v => by
+      have := hUC3 v; rw [card_univ_sdiff_fin]; omega) ⟨w₁, hw₁'⟩ hspread hcount
+
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
