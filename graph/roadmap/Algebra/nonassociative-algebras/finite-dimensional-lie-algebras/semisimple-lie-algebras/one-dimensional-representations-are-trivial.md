@@ -4,7 +4,7 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 
 ## Depends on
 
-- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Representation of a Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra-representation.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
