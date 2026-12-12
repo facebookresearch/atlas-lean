@@ -10,7 +10,7 @@ Every tied minimizer qualifies. Neither the empty set nor the whole vertex set h
 
 ## Remarks
 
-The source's claims beyond the statement above. The source also uses minimum spanning trees, spanning trees of $G$ of least total weight; [a graph on the vertex set of $G$ is a minimum spanning tree exactly when it is a tree contained in $G$ whose edge sum is no larger than that of every other tree contained in $G$](is-minimum-spanning-tree-iff.md).
+The source's claims beyond the statement above. The source also uses minimum spanning trees: [a graph on the vertex set of $G$ is a minimum spanning tree exactly when it is a tree contained in $G$ whose edge sum is no larger than that of every other tree contained in $G$](is-minimum-spanning-tree-iff.md).
 
 ## Sources
 
