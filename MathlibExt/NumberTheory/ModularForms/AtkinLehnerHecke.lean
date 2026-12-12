@@ -46,8 +46,8 @@ permutes the coset representatives of `T_ℓ`.
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition, §2.4, p. 18 (the weight-two slash `f ∣ M`) and p. 19: for each prime
   `q ∣ N`, with `q^α ∥ N`, the involution `W_q` of matrix `!![q^α x, y; N z, q^α w]` of
-  determinant `q^α`, and "The operators `T_p` for primes `p` not dividing `N` and `W_q` for primes
-  `q` dividing `N` together generate a commutative ℚ-algebra": the case of a prime power `Q`, in
+  determinant `q^α`, and the statement that the `T_p` for primes `p ∤ N` and the `W_q` for primes
+  `q ∣ N` together generate a commutative ℚ-algebra: the case of a prime power `Q`, in
   weight two, on all of `S₂(Γ₀(N))`.
 
 Atkin–Lehner state the commutation for a prime power `Q` in the even weights `2k ≥ 2`, for their
