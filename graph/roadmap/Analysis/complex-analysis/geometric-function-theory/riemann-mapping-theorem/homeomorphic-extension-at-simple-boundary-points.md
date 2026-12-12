@@ -1,0 +1,28 @@
+# Homeomorphic extension of a Riemann map on a Jordan domain
+
+Let $\Omega$ be a bounded simply connected plane domain whose boundary is a Jordan curve, that is, the image of a circle under a continuous injection. A conformal bijection $f:\Omega\to\mathbb D$ extends to a homeomorphism $\overline\Omega\to\overline{\mathbb D}$ taking $\partial\Omega$ bijectively onto the unit circle.
+
+## Depends on
+
+- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Open unit disc](unit-disk.md)
+- [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)
+- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
+- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
+
+## Proof depends on
+
+- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md): at a Jordan boundary point there is only one access, so there is a single boundary value.
+- [Distinct accesses have distinct Riemann map values](separation-of-simple-boundary-points.md): the values at distinct Jordan boundary points differ.
+- [Homeomorphisms from a compact space to a Hausdorff space](../../../../Topology/compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md): once the extension is a continuous bijection of the compact closure onto the closed disc, its inverse is continuous.
+
+## Expansion
+
+Attach the step from the access values to a continuous boundary map onto the whole unit circle in Beliaev’s Theorem 2.6.6: injectivity follows from separation, but the continuity argument by monotonicity of argument and the passage to the full boundary correspondence still need graph inputs; the proof details are left to the reader.
+
+## Sources
+
+- D. Beliaev, [*Conformal Maps and Geometry*](https://people.maths.ox.ac.uk/belyaev/TCC/lecture_notes.pdf#page=23), June 8, 2015, §2.6, Theorem 2.6.6, p. 23, with the single-access observation on p. 19.
+- D. Belyaev, [*C4.8 Complex Analysis: conformal maps and geometry*](https://courses.maths.ox.ac.uk/pluginfile.php/83912/mod_resource/content/0/C4_8_lecture_notes.pdf#page=33), May 15, 2018, §2.7, Theorems 2.7.6–2.7.7, pp. 33–34, for the equivalent homeomorphism-of-closures formulation.
