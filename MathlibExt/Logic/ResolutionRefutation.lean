@@ -7,9 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Set.Basic
+
+/-!
+# Resolution refutations with set-valued clauses
+
+Clauses are finite sets of signed variables. A refutation of a set of non-tautological
+clauses is a finite ranked graph of non-tautological clauses whose sources are input
+clauses, whose other vertices are resolvents of their two predecessors, and whose only
+sink is the empty clause. The refutation predicate is defined by exactly these conditions.
+-/
 
 @[expose] public section
 
@@ -53,7 +61,8 @@ Source: K. L. McMillan, "Interpolation and SAT-Based Model Checking", CAV 2003, 
 the convention that clauses are non-tautological, resolution immediately before
 Definition 1, and proof of unsatisfiability (Definition 1).
 https://mcmil.net/pubs/CAV03.pdf -/
-public def_wanted resolutionRefutation (Var : Type*) [DecidableEq Var]
+@[nolint unusedArguments]
+public def resolutionRefutation (Var : Type*) [DecidableEq Var]
     (F : Set (Clause Var)) (hF : ∀ C ∈ F, IsNonTautological C) :
     { IsRef : RefutationShape Var → Prop //
       ∀ G : RefutationShape Var, IsRef G ↔
@@ -63,6 +72,15 @@ public def_wanted resolutionRefutation (Var : Type*) [DecidableEq Var]
         (∀ C ∈ G.verts, (G.pred C = ∅ ∧ C ∈ F) ∨
           ∃ x A B, G.pred C = {A, B} ∧ A ≠ B ∧
             (x, true) ∈ A ∧ (x, false) ∈ B ∧ C = resolvent x A B) ∧
-        (∅ ∈ G.verts ∧ ∀ C ∈ G.verts, (∀ D ∈ G.verts, C ∉ G.pred D) ↔ C = ∅) }
+        (∅ ∈ G.verts ∧ ∀ C ∈ G.verts, (∀ D ∈ G.verts, C ∉ G.pred D) ↔ C = ∅) } :=
+  ⟨fun G =>
+      (∀ C ∈ G.verts, IsNonTautological C) ∧
+      (∀ C ∈ G.verts, ∀ P ∈ G.pred C, P ∈ G.verts) ∧
+      (∀ C ∈ G.verts, ∀ P ∈ G.pred C, G.rank P < G.rank C) ∧
+      (∀ C ∈ G.verts, (G.pred C = ∅ ∧ C ∈ F) ∨
+        ∃ x A B, G.pred C = {A, B} ∧ A ≠ B ∧
+          (x, true) ∈ A ∧ (x, false) ∈ B ∧ C = resolvent x A B) ∧
+      (∅ ∈ G.verts ∧ ∀ C ∈ G.verts, (∀ D ∈ G.verts, C ∉ G.pred D) ↔ C = ∅),
+    fun _ => Iff.rfl⟩
 
 end MathlibExt.Logic.ResolutionRefutationWanted
