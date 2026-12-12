@@ -36,11 +36,10 @@ The source's claims beyond the statement above.
 - From the identity $E[\bar y^{R_r} \mid R_0 = n] = \bar y^n$ the source concludes that "$(\bar y^{R_r})_{r \ge 0}$ is a martingale" (arXiv:1710.04573v2, Section 4, Corollary 4, p. 10).
 - It writes the equilibrium as an absorption probability, "$\bar y = P(\lim_{r\to\infty} R_r = 0 \mid R_0 = 1)$" (Corollary 6, Eq. (4.6), p. 10).
 - In case 3 it states that "conditional on non-absorption of R in 0, $R_r \to \infty$ with probability 1" (Lemma 5 (iii), p. 10).
-- "The states 0 and $\Delta$ are absorbing; all other states are transient." (Section 4, after Eq. (4.1), p. 8). The switch from transient to null and positive recurrent at $u = s$, for $\nu_0 = 0$, is that of the line-counting process of the pruned lookdown ASG (Section 5, Proposition 11), another process; see [the representative ancestral type via the pruned lookdown ASG](representative-ancestral-type-via-the-pruned-lookdown-asg.md).
 
-## Expansion
+The source notes, after Definition 1, that the states $0$ and $\Delta$ of $R$ are absorbing and all other states are transient (Section 4). The switch from transient to null and positive recurrent at $u = s$, for $\nu_0 = 0$, is that of the line-counting process of the pruned lookdown ASG (Section 5, Proposition 11), another process.
 
-Read forward, a sampled individual is unfit at time $t$ exactly when all its potential ancestors in the graph are unfit at time $0$ and no beneficial mutation hits them: branching at rate $s$ adds the incoming parent of a selective event (the individual is unfit only if both potential parents are), a deleterious mutation decides the type of a line regardless of its past (prune), and a beneficial mutation decides it is fit (kill). Hence $P(\text{all } n \text{ sampled unfit}) = y(t)^n = E[y_0^{R_t}]$. Differentiating the right side gives the generator identity $\partial_t E[y_0^{R_t}] = (s y_0^2 - (s+u)y_0 + u\nu_1)\,\partial_{y_0}E[y_0^{R_t}]$, which is the ODE. At equilibrium, $\bar y^{R_r}$ is a bounded martingale that converges to $1$ on absorption in $0$ and to $0$ otherwise. Case 3 is a supercritical birth–death chain with birth rate $s$ and death rate $u$.
+See [the representative ancestral type via the pruned lookdown ASG](representative-ancestral-type-via-the-pruned-lookdown-asg.md).
 
 ## Sources
 
