@@ -70,4 +70,5 @@
 - [Minimal backward equation for a countable CTMC](minimal-backward-equation-for-countable-ctmcs.md)
 - [Non-explosion criteria and Kolmogorov equations on a countable state space](non-explosion-criteria-and-kolmogorov-equations.md)
 - [Generator of the pruned lookdown ancestral selection graph line count](pruned-lookdown-asg-line-counting-generator-froz.md)
-- [Stationary law of the pruned lookdown ancestral selection graph line count](stationary-law-of-the-pruned-lookdown-asg-line-c.md)
+- [Non-explosion and stationarity of the pruned lookdown line count](non-explosion-and-stationary-law-of-the-pruned-line-count.md)
+- [Stationary tail recurrence of the pruned lookdown line count](stationary-tail-recurrence-of-the-pruned-line-count.md)
