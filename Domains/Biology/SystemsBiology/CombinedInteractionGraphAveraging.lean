@@ -54,6 +54,27 @@ Sources: derived here by characteristics for the master equation of arXiv:0803.0
 noncomputable def pairDensity (t x : ℝ) (i : Bool × Bool) : ℝ :=
   cauchyPDFReal 0 1 (x - pairVelocity i * t) / 4
 
+open MeasureTheory in
+/-- At every real time the four state densities are nonnegative at every position. Each has
+Lebesgue integral one quarter over the real line, so their total probability mass is one.
+Sources: derived here from the translated Cauchy densities in the two-pair construction for
+Kirkilionis and Sbano, arXiv:0803.0635v3, Eq. (1), and Mathlib's Cauchy normalization. -/
+theorem pairDensity_probability (t : ℝ) :
+    (∀ x i, 0 ≤ pairDensity t x i) ∧
+    (∀ i, (∫ x : ℝ, pairDensity t x i) = 1 / 4) ∧
+    (∑ i : Bool × Bool, ∫ x : ℝ, pairDensity t x i) = 1 := by
+  have shift (i : Bool × Bool) (x : ℝ) :
+      pairDensity t x i = cauchyPDFReal (pairVelocity i * t) 1 x / 4 := by
+    simp only [pairDensity, cauchyPDFReal, sub_zero]
+  have mass (i : Bool × Bool) : (∫ x : ℝ, pairDensity t x i) = 1 / 4 := by
+    simp_rw [shift]
+    rw [integral_div, integral_cauchyPDFReal_eq_one _ one_ne_zero]
+  refine ⟨fun x i => ?_, mass, ?_⟩
+  · rw [shift]
+    exact div_nonneg (cauchyPDF_pos _ one_ne_zero x).le (by norm_num)
+  · simp_rw [mass]
+    norm_num
+
 /-- At a frozen concentration, suppose the velocity in state `(i,j)` is the sum of a term
 `a * f i` and a term `b * g j`. Averaging any such scalar component over finite state spaces
 with joint weights `p` gives the corresponding linear combination of its marginal averages.

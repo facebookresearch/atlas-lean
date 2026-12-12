@@ -82,7 +82,8 @@ theorem rank_of_comparable_paths [Nonempty ι] (hQ : IsRateMatrix Q)
 
 /-- Every real rate matrix on a nonempty finite type has a stationary probability row: its
 entries are nonnegative, sum to one, and its product with the generator is zero.
-Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, Eq. (6); by finite-chain uniformization. -/
+Sources: the stationarity equation is Kirkilionis and Sbano, arXiv:0803.0635v3, Eq. (6);
+existence is derived here by finite-chain uniformization. -/
 theorem exists_stationary_probability [Nonempty ι] (hQ : IsRateMatrix Q) :
     ∃ p : ι → ℝ, (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧ p ᵥ* Q = 0 := by
   classical
@@ -148,7 +149,8 @@ theorem existsUnique_stationary_of_comparable_paths [Nonempty ι] (hQ : IsRateMa
 /-- For finitely many stationary probability rows `p l` of a finite real matrix `Q`, any
 nonnegative mixing weights `w` summing to one yield another stationary probability row.
 This implication uses no sign condition on `Q` itself. Individual weights may be zero.
-Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, Def. 2.4 and its two following properties. -/
+Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, Def. 2.4 and the following properties;
+the generalization to zero weights and arbitrary finite real matrices is derived here. -/
 theorem stationary_probability_mixture {L : Type*} [Fintype L] {p : L → ι → ℝ} {w : L → ℝ}
     (hw : ∀ l, 0 ≤ w l) (hw₁ : ∑ l, w l = 1) (hp : ∀ l i, 0 ≤ p l i)
     (hp₁ : ∀ l, ∑ i, p l i = 1) (hs : ∀ l, p l ᵥ* Q = 0) :
