@@ -16,7 +16,12 @@ and via a set of paths with the sum of these probabilities. The lead of the winn
 
 ## Depends on
 
-- [Limit law of the centred target hitting time](../tendsto-hitting-time.md)
+- [Branching process on a type graph](../model.md)
+- [Standing assumptions of the source](../assumptions.md)
+- [Root fitness](../root-fitness.md)
+- [Path weight](../path-weight.md)
+- [Total weight of a vertex](../total-weight.md)
+- [Target hitting time](../hitting-time-2.md)
 
 ## Expansion
 
