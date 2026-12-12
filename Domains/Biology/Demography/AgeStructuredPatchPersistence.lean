@@ -35,15 +35,19 @@ This module formalizes the scalar mechanism on one patch (`N = 1`, no dispersal)
   `E' = −μ E` is the survival factor and `G' = μ E/L`; `profile_hasDerivAt` checks that it solves
   the age equation `Φ' = −μ Φ (1 + Φ/L)`, and `profile_zero` that it starts at `ρ`.
 * `profile_div_strictAntiOn` and `profile_sublinear`: the per-newborn profile `Φ/ρ` is strictly
-  decreasing in `ρ` and `θ Φ(a; ρ) < Φ(a; θ ρ)` for `0 < θ < 1`, pointwise wherever `E, G > 0`:
-  the strict sublinearity that density-dependent mortality gives the characteristic map.
-* `tendsto_profile_linearization`: `Φ(a; ε ρ)/ε → ρ E(a)` as `ε → 0`, the linearization at zero
-  whose integral against `m` is the net reproductive number.
-* `exists_pos_fixed_iff` and `fixed_unique`: for a per-capita reproduction function `r` that is
-  continuous and strictly decreasing on `[0, ∞)` and tends to `0`, the characteristic equation
-  `r ρ = 1` has a positive solution iff `r 0 > 1`, and that solution is unique.
+  decreasing in `ρ` and `θ Φ(a; ρ) < Φ(a; θ ρ)` for `0 < θ < 1`, pointwise wherever `E, G > 0`
+  (nothing is asserted where `G = 0`, including at the birth boundary).
+* `tendsto_profile_linearization`: `Φ(a; ε ρ)/ε → ρ E(a)` as `ε → 0`, pointwise. `ρ E(a)` is the
+  integrand before multiplication by the fertility `m`; its fertility-weighted integral is `ρ R₀`,
+  the scalar reproductive map applied to `ρ`. No exchange of limit and integral is proved.
+* `exists_pos_fixed_iff` and `fixed_unique`: for a per-newborn reproduction function `r` that is
+  continuous and strictly decreasing on `[0, ∞)` and tends to `0`, the level `r ρ = 1` is crossed
+  at a positive `ρ` iff `r 0 > 1`, and the crossing is unique.
 
-That the scalar characteristic map `ρ ↦ ∫ m Φ(·; ρ)` has these properties under the source's
+In the scalar model the characteristic map is `K ρ = ∫ m Φ(·; ρ) = ρ r(ρ)` for `ρ > 0`, with the
+per-newborn function `r(ρ) = ∫ m E/(1 + ρ G)`; a positive fixed point of `K` is a positive crossing
+of `r`. It is `r`, not `K`, that should be continuous, strictly decreasing and tend to zero: `K`
+itself increases in `ρ` where `E, G > 0`. That this `r` has those properties under the source's
 hypotheses, the `N`-patch characteristic equation and its spectral threshold, the large-time
 dichotomy, and the periodic and irregular environments are not formalized here and are not stated
 as theorems.
@@ -51,8 +55,9 @@ as theorems.
 ## References
 
 * V. Kozlov, S. Radosavljevic, V. G. Tkachev and U. Wennergren, "Persistence analysis of the
-  age-structured population model on several patches", arXiv:1608.04492 (2016), Section 2,
-  Theorem 1 and Lemma 2.
+  age-structured population model on several patches", arXiv:1608.04492v1 (2016), Section 2,
+  Eq. (1), the scalar characteristic display between Eq. (7) and Theorem 1, the paragraph after
+  Eq. (7), and Theorem 1.
 -/
 
 open Filter Topology
@@ -117,8 +122,9 @@ theorem profile_div_strictAntiOn {ρ₁ ρ₂ a : ℝ} {E G : ℝ → ℝ} (hE :
 
 Derived here.
 
-Source: V. Kozlov, S. Radosavljevic, V. G. Tkachev and U. Wennergren, arXiv:1608.04492 (2016),
-Lemma 2 (the strict sublinearity of the characteristic map). -/
+Source: V. Kozlov, S. Radosavljevic, V. G. Tkachev and U. Wennergren, arXiv:1608.04492v1 (2016),
+Section 2, Eq. (1) without dispersal, with the scalar characteristic display between Eq. (7) and
+Theorem 1 as context. -/
 theorem profile_sublinear {ρ θ a : ℝ} {E G : ℝ → ℝ} (hE : 0 < E a) (hG : 0 < G a) (hρ : 0 < ρ)
     (hθ : 0 < θ) (hθ1 : θ < 1) :
     θ * profile ρ E G a < profile (θ * ρ) E G a := by
@@ -128,14 +134,15 @@ theorem profile_sublinear {ρ θ a : ℝ} {E G : ℝ → ℝ} (hE : 0 < E a) (hG
   rw [div_lt_div_iff₀ hρ hθρ] at h
   nlinarith
 
-/-- **The linearization at zero.** `Φ(a; ε ρ)/ε → ρ E(a)` as `ε → 0`, `ε ≠ 0`: the linearized
-profile is the survival-weighted density `ρ E(a)`, whose integral against the fertility `m` is
-the net reproductive number `R₀ ρ`.
+/-- **The linearization at zero.** `Φ(a; ε ρ)/ε → ρ E(a)` as `ε → 0`, `ε ≠ 0`, pointwise: the
+linearized profile is the survival-weighted density `ρ E(a)`, the integrand before multiplication by
+the fertility `m`. Its fertility-weighted integral is `ρ R₀`; no exchange of limit and integral is
+proved here.
 
 Derived here.
 
-Source: V. Kozlov, S. Radosavljevic, V. G. Tkachev and U. Wennergren, arXiv:1608.04492 (2016),
-Section 2 (the net reproductive map as the linearization of the characteristic map at zero). -/
+Source: V. Kozlov, S. Radosavljevic, V. G. Tkachev and U. Wennergren, arXiv:1608.04492v1 (2016),
+the paragraph after Eq. (7) (the net reproductive map as the linearization at zero). -/
 theorem tendsto_profile_linearization (ρ a : ℝ) (E G : ℝ → ℝ) :
     Tendsto (fun ε => profile (ε * ρ) E G a / ε) (𝓝[≠] 0) (𝓝 (ρ * E a)) := by
   have hg : ContinuousAt (fun ε : ℝ => ρ * E a / (1 + ε * ρ * G a)) 0 := by
@@ -156,12 +163,14 @@ theorem tendsto_profile_linearization (ρ a : ℝ) (E G : ℝ → ℝ) :
   · have hd' : 1 + ε * ρ * G a ≠ 0 := by intro h; exact hd (by linarith)
     field_simp
 
-/-- **The scalar persistence dichotomy.** Let `r` be a per-capita reproduction function that is
-continuous and strictly decreasing on `[0, ∞)` and tends to `0` at infinity. The characteristic
-equation `r ρ = 1` has a positive solution iff `r 0 > 1`.
+/-- **The scalar persistence dichotomy.** Let `r` be a per-newborn reproduction function that is
+continuous and strictly decreasing on `[0, ∞)` and tends to `0` at infinity. The level `r ρ = 1` is
+crossed at a positive `ρ` iff `r 0 > 1`. A positive crossing of `r` is a positive fixed point of
+the characteristic map `K ρ = ρ r ρ`, not a fixed point of `r` itself.
 
-Derived here. In the scalar model `r ρ = ∫ m E/(1 + ρ G)`, with `r 0 = R₀`; that this `r` has the
-hypotheses is not formalized here.
+Derived here, as an abstract scalar mechanism, not a formalization of the spectral-radius theorem.
+In the scalar model `r ρ = ∫ m E/(1 + ρ G)`, with `r 0 = R₀`; that this `r` has the hypotheses is
+not formalized here.
 
 Source: V. Kozlov, S. Radosavljevic, V. G. Tkachev and U. Wennergren, arXiv:1608.04492 (2016),
 Theorem 1 (a nontrivial solution of the characteristic equation exists iff the spectral radius of
@@ -185,7 +194,7 @@ theorem exists_pos_fixed_iff {r : ℝ → ℝ} (hc : ContinuousOn r (Set.Ici 0))
     rintro rfl
     linarith
 
-/-- The positive solution of the scalar characteristic equation is unique.
+/-- The positive crossing of the per-newborn reproduction level is unique.
 
 Derived here.
 

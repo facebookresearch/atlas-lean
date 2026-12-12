@@ -35,17 +35,9 @@ example : (1 / 2 : ℝ) * profile 4 (fun _ => 1 / 2) (fun _ => 1 / 4) 0 <
 -- The profile starts at `ρ` when `E 0 = 1` and `G 0 = 0`.
 example : profile 3 (fun a => 1 - a) (fun a => a) 0 = 3 := profile_zero (by norm_num) (by norm_num)
 
--- The dichotomy for `r ρ = 2/(1 + ρ)`: `r 0 = 2 > 1`, so a positive solution exists (it is `1`).
+-- The level crossing for `r ρ = 2/(1 + ρ)`: `r 0 = 2 > 1`, and the crossing is at `ρ = 1`.
 example : ∃ ρ : ℝ, 0 < ρ ∧ (fun x : ℝ => 2 / (1 + x)) ρ = 1 := by
   refine ⟨1, one_pos, ?_⟩; norm_num
-
--- For `r ρ = (1/2)/(1 + ρ)`, `r 0 = 1/2 < 1`, so no positive solution exists.
-example : ¬ ∃ ρ : ℝ, 0 < ρ ∧ (fun x : ℝ => (1 / 2) / (1 + x)) ρ = 1 := by
-  rintro ⟨ρ, hρ, h⟩
-  have : (1 : ℝ) + ρ ≠ 0 := by positivity
-  simp only at h
-  rw [div_eq_one_iff_eq this] at h
-  linarith
 
 -- The dichotomy theorem itself, on `r ρ = c/(1 + ρ)`: its hypotheses hold for every `c > 0`, and
 -- the positive solution exists exactly when `c > 1`.
@@ -76,3 +68,10 @@ example : ¬ ∃ ρ : ℝ, 0 < ρ ∧ (fun x : ℝ => (1 / 3) / (1 + x)) ρ = 1 
 example {ρ₁ ρ₂ : ℝ} (h1 : 0 ≤ ρ₁) (h2 : 0 ≤ ρ₂) (e1 : 3 / (1 + ρ₁) = 1) (e2 : 3 / (1 + ρ₂) = 1) :
     ρ₁ = ρ₂ :=
   fixed_unique (hyps 3 (by norm_num)).2.1 h1 h2 e1 e2
+
+-- At the threshold `r 0 = 1` itself, `1/(1 + ρ) = 1` has no strictly positive solution (it meets
+-- the level only at `ρ = 0`).
+example : ¬ ∃ ρ : ℝ, 0 < ρ ∧ (fun x : ℝ => 1 / (1 + x)) ρ = 1 := by
+  obtain ⟨h1, h2, h3⟩ := hyps 1 (by norm_num)
+  rw [exists_pos_fixed_iff h1 h2 h3]
+  norm_num
