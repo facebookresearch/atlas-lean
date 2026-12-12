@@ -4,4 +4,5 @@
 - [A uniformly bounded sequence on an open set is locally uniformly bounded](is-locally-uniformly-bounded-on-of-foral.md)
 - [Locally uniformly bounded sequences are uniformly bounded on compact subsets](exists-bound-of-is-compact.md)
 - [Montel's theorem](montel.md)
+- [Stability of the zero count in the winding-one region of a cycle](stability-of-the-zero-count-in-the-winding-one-region-of-a-cycle.md)
 - [Vitali's convergence theorem](vitali.md)
