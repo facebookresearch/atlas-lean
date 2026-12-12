@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -43,31 +44,33 @@ same type.
 The statement `rabies_threshold_dynamics_and_optimal_control` records, for positive
 parameters:
 
-1. nonnegativity and uniform boundedness of solutions for measurable controls valued in
-   `[0, 1]` with `u₁ + u₃ ≤ 1` and `u₁ + u₂ ≤ 1` (the source's Lemma 1 and Theorem 2, which
+1. that the effective reproduction number `𝓡_e = ρ(F V⁻¹)` of the source's (14)–(15) equals
+   its closed form (16) for control values in `[0, 1]⁴` with `u₁ + u₂ ≤ 1`, with `γ₁` for the
+   `γ` that the printed `a₃` has in the numerator (the source's `V` in (15) has `-γ₁` in the
+   `I_D` row);
+2. nonnegativity and uniform boundedness of solutions for measurable controls valued in
+   `[0, 1]⁴` with `u₁ + u₃ ≤ 1` and `u₁ + u₂ ≤ 1` (the source's Lemma 1 and Theorem 2, which
    take the whole box `[0, 1]⁴`; on the box the factors `1 - u₁ - u₃` and `1 - u₁ - u₂` can be
    negative and solutions can leave the nonnegative orthant);
-2. without the environmental route (`τ₃ = κ₃ = ψ₃ = 0`) and without controls, global
+3. without the environmental route (`τ₃ = κ₃ = ψ₃ = 0`) and without controls, global
    asymptotic stability of the rabies-free equilibrium when `𝓡₀ < 1` and its instability
    when `𝓡₀ > 1` (the source's Theorem 3, which it states for the full model);
-3. for constant controls with `u₁ + u₃ < 1` and `u₁ + u₂ < 1`, if `𝓡_e > 1`, a unique
+4. for constant controls with `u₁ + u₃ < 1` and `u₁ + u₂ < 1`, if `𝓡_e > 1`, a unique
    equilibrium with `E_H, E_F, E_D > 0`, globally asymptotically stable on the open positive
    orthant (the source's Theorem 4, with `𝓡_e > 1` for its printed `𝓡_e ≥ 1`, and its
    appendix theorem);
-4. for the objective `J` of the source's (22), existence of an optimal control over
+5. for the objective `J` of the source's (22), existence of an optimal control over
    measurable controls valued in `[0, 1]⁴` (the source's Theorem 5) and the Pontryagin
    characterization of every optimal control (the source's Theorem 7).
 
-The effective reproduction number is the source's (16), with `γ₁` for the `γ` that its
-printed `a₃` has in the numerator (its `V` in (15) has `-γ₁` in the `I_D` row). The source's
-uniqueness claim for the optimal control (its Theorem 6) is not stated.
+The source's uniqueness claim for the optimal control (its Theorem 6) is not stated.
 
 Sources: Mfano Charles, Sayoki G. Mfinanga, G. A. Lyakurwa, Delfim F. M. Torres, Verdiana G.
 Masanja, "A Mathematical and Optimal Control Model for Rabies Transmission Dynamics Among
 Humans and Dogs With Environmental Effects", Journal of Applied Mathematics 2025 (2025),
 5559842, `https://doi.org/10.1155/jama/5559842`; arXiv:2507.08895 (2025),
 `https://doi.org/10.48550/arXiv.2507.08895`, whose numbering is used: Section 2 (model (1)),
-Lemma 1, Theorems 2–7 and the appendix theorem on the endemic equilibrium.
+(14)–(16), Lemma 1, Theorems 2–7 and the appendix theorem on the endemic equilibrium.
 -/
 
 @[expose] public section
@@ -207,14 +210,14 @@ noncomputable def domesticForce (p : Params) (y : Fin 12 → ℝ) : ℝ :=
 
 /-- The right-hand side of the source's system (1) at the control values `c`, for a state
 `y = (S_H, E_H, I_H, R_H, S_F, E_F, I_F, S_D, E_D, I_D, R_D, M)`:
-`Ṡ_H = θ₁ + β₃ R_H - μ₁ S_H - (1 - u₁ - u₃) λ_H S_H`,
-`Ė_H = (1 - u₁ - u₃) λ_H S_H - (μ₁ + β₁ + β₂ + u₄) E_H`, `İ_H = β₁ E_H - (σ₁ + μ₁) I_H`,
-`Ṙ_H = (β₂ + u₄) E_H - (β₃ + μ₁) R_H`, `Ṡ_F = θ₂ - λ_F S_F - μ₂ S_F`,
-`Ė_F = λ_F S_F - (μ₂ + γ) E_F`, `İ_F = γ E_F - (μ₂ + σ₂) I_F`,
-`Ṡ_D = θ₃ - μ₃ S_D - (1 - u₁ - u₂) λ_D S_D + γ₃ R_D`,
-`Ė_D = (1 - u₁ - u₂) λ_D S_D - (μ₃ + γ₁ + γ₂ + u₄) E_D`, `İ_D = γ₁ E_D - (μ₃ + σ₃) I_D`,
+`Ṡ_H = θ₁ + β₃ R_H - μ₁ S_H - (1 - u₁ - u₃) f_H S_H`,
+`Ė_H = (1 - u₁ - u₃) f_H S_H - (μ₁ + β₁ + β₂ + u₄) E_H`, `İ_H = β₁ E_H - (σ₁ + μ₁) I_H`,
+`Ṙ_H = (β₂ + u₄) E_H - (β₃ + μ₁) R_H`, `Ṡ_F = θ₂ - f_F S_F - μ₂ S_F`,
+`Ė_F = f_F S_F - (μ₂ + γ) E_F`, `İ_F = γ E_F - (μ₂ + σ₂) I_F`,
+`Ṡ_D = θ₃ - μ₃ S_D - (1 - u₁ - u₂) f_D S_D + γ₃ R_D`,
+`Ė_D = (1 - u₁ - u₂) f_D S_D - (μ₃ + γ₁ + γ₂ + u₄) E_D`, `İ_D = γ₁ E_D - (μ₃ + σ₃) I_D`,
 `Ṙ_D = (γ₂ + u₄) E_D - (μ₃ + γ₃) R_D`, `Ṁ = ν₁ I_H + ν₂ I_F + ν₃ I_D - μ₄ M`,
-where `λ_H`, `λ_F` and `λ_D` are `humanForce`, `freeRangeForce` and `domesticForce`. -/
+where `f_H`, `f_F` and `f_D` are `humanForce`, `freeRangeForce` and `domesticForce`. -/
 noncomputable def field (p : Params) (c : Control) (y : Fin 12 → ℝ) : Fin 12 → ℝ :=
   ![p.θ₁ + p.β₃ * y 3 - p.μ₁ * y 0 - (1 - c.u₁ - c.u₃) * humanForce p y * y 0,
     (1 - c.u₁ - c.u₃) * humanForce p y * y 0 - (p.μ₁ + p.β₁ + p.β₂ + c.u₄) * y 1,
@@ -229,16 +232,53 @@ noncomputable def field (p : Params) (c : Control) (y : Fin 12 → ℝ) : Fin 12
     (p.γ₂ + c.u₄) * y 8 - (p.μ₃ + p.γ₃) * y 10,
     p.ν₁ * y 2 + p.ν₂ * y 6 + p.ν₃ * y 9 - p.μ₄ * y 11]
 
-/-- The effective reproduction number `𝓡_e` of the source's (16) at constant control values
-`c`: `𝓡_e = (R₃₃ + R₂₁ + √(R₂₁² - 2 R₃₃ R₂₁ + 4 R₃₁ R₂₃ + R₃₃²)) / 2` with
+/-- The new-infection matrix `F` of the source's (14) at constant control values `c`: the
+Jacobian at the rabies-free equilibrium of the new infections in
+`(E_H, I_H, E_F, I_F, E_D, I_D, M)`. Its only nonzero entries are
+`(1 - u₁ - u₃) τ₁ θ₁ / μ₁` and `(1 - u₁ - u₃) τ₂ θ₁ / μ₁` in the `E_H` row, `κ₁ θ₂ / μ₂` and
+`κ₂ θ₂ / μ₂` in the `E_F` row, and `(1 - u₁ - u₂) ψ₁ θ₃ / ((1 + ρ₁) μ₃)` and
+`(1 - u₁ - u₂) ψ₂ θ₃ / ((1 + ρ₂) μ₃)` in the `E_D` row, in the `I_F` and `I_D` columns. As in
+the source, the column of `M` is zero. -/
+noncomputable def newInfectionMatrix (p : Params) (c : Control) : Matrix (Fin 7) (Fin 7) ℝ :=
+  !![0, 0, 0, (1 - c.u₁ - c.u₃) * p.τ₁ * p.θ₁ / p.μ₁, 0,
+      (1 - c.u₁ - c.u₃) * p.τ₂ * p.θ₁ / p.μ₁, 0;
+    0, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, p.κ₁ * p.θ₂ / p.μ₂, 0, p.κ₂ * p.θ₂ / p.μ₂, 0;
+    0, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, (1 - c.u₁ - c.u₂) * p.ψ₁ * p.θ₃ / ((1 + p.ρ₁) * p.μ₃), 0,
+      (1 - c.u₁ - c.u₂) * p.ψ₂ * p.θ₃ / ((1 + p.ρ₂) * p.μ₃), 0;
+    0, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, 0, 0, 0]
+
+/-- The transfer matrix `V` of the source's (15) at constant control values `c`: the Jacobian
+at the rabies-free equilibrium of the other transfers in `(E_H, I_H, E_F, I_F, E_D, I_D, M)`,
+with the exit rates `μ₁ + β₁ + β₂ + u₄`, `σ₁ + μ₁`, `μ₂ + γ`, `μ₂ + σ₂`,
+`μ₃ + γ₁ + γ₂ + u₄`, `μ₃ + σ₃` and `μ₄` on the diagonal and the progression rates `β₁`, `γ`,
+`γ₁` and shedding rates `ν₁`, `ν₂`, `ν₃` negated off it. -/
+noncomputable def transferMatrix (p : Params) (c : Control) : Matrix (Fin 7) (Fin 7) ℝ :=
+  !![p.μ₁ + p.β₁ + p.β₂ + c.u₄, 0, 0, 0, 0, 0, 0;
+    -p.β₁, p.σ₁ + p.μ₁, 0, 0, 0, 0, 0;
+    0, 0, p.μ₂ + p.γ, 0, 0, 0, 0;
+    0, 0, -p.γ, p.μ₂ + p.σ₂, 0, 0, 0;
+    0, 0, 0, 0, p.μ₃ + p.γ₁ + p.γ₂ + c.u₄, 0, 0;
+    0, 0, 0, 0, -p.γ₁, p.μ₃ + p.σ₃, 0;
+    0, -p.ν₁, 0, -p.ν₂, 0, -p.ν₃, p.μ₄]
+
+/-- The effective reproduction number `𝓡_e = ρ(F V⁻¹)` at constant control values `c`: the
+spectral radius `NextGenerationMatrix.R0` of the next-generation matrix of
+`newInfectionMatrix` and `transferMatrix`. It does not involve `τ₃`, `κ₃` or `ψ₃`. -/
+noncomputable def effectiveReproductionNumber (p : Params) (c : Control) : ℝ :=
+  MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 (newInfectionMatrix p c)
+    (transferMatrix p c)
+
+/-- The closed form (16) of the effective reproduction number at constant control values `c`:
+`(R₃₃ + R₂₁ + √(R₂₁² - 2 R₃₃ R₂₁ + 4 R₃₁ R₂₃ + R₃₃²)) / 2` with
 `R₂₁ = κ₁ θ₂ γ / (μ₂ (μ₂ + γ) (σ₂ + μ₂))`, `R₂₃ = κ₂ θ₂ a₃ / μ₂`,
 `R₃₁ = (1 - u₁ - u₂) ψ₁ θ₃ γ / ((1 + ρ₁) μ₃ (μ₂ + γ) (σ₂ + μ₂))`,
 `R₃₃ = (1 - u₁ - u₂) ψ₂ θ₃ a₃ / ((1 + ρ₂) μ₃)` and
 `a₃ = γ₁ / ((μ₃ + γ₁ + γ₂ + u₄) (σ₃ + μ₃))`. The source's printed `a₃` has `γ` in the
-numerator; its `V` in (15) has `-γ₁` in the `I_D` row, which gives `γ₁`. It is the spectral
-radius of the next-generation matrix `F V⁻¹` of the source's (14)–(15), whose `F` has a zero
-column for `M`; it does not involve `τ₃`, `κ₃` or `ψ₃`. -/
-noncomputable def effectiveReproductionNumber (p : Params) (c : Control) : ℝ :=
+numerator; its `V` in (15) has `-γ₁` in the `I_D` row, which gives `γ₁`. -/
+noncomputable def effectiveReproductionNumberFormula (p : Params) (c : Control) : ℝ :=
   let a₃ := p.γ₁ / ((p.μ₃ + p.γ₁ + p.γ₂ + c.u₄) * (p.σ₃ + p.μ₃))
   let R₂₁ := p.κ₁ * p.θ₂ * p.γ / (p.μ₂ * (p.μ₂ + p.γ) * (p.σ₂ + p.μ₂))
   let R₂₃ := p.κ₂ * p.θ₂ * a₃ / p.μ₂
@@ -365,9 +405,9 @@ def IsAdjoint (p : Params) (K : Weights) (t₀ t_f : ℝ) (w : ℝ → Control)
 `y = (S_H, E_H, I_H, R_H, S_F, E_F, I_F, S_D, E_D, I_D, R_D, M)` and the adjoint vector
 `l = (λ₁, …, λ₁₂)`: each is the projection `max {0, min (1, ·)}` onto `[0, 1]` of the point
 where the Hamiltonian is stationary in that control,
-`u₁ = ((λ₂ - λ₁) λ_H S_H + (λ₉ - λ₈) λ_D S_D) / A₁`, `u₂ = (λ₉ - λ₈) λ_D S_D / A₂`,
-`u₃ = (λ₂ - λ₁) λ_H S_H / A₃` and `u₄ = ((λ₂ - λ₄) E_H + (λ₉ - λ₁₁) E_D) / A₄`, where
-`λ_H` and `λ_D` are `humanForce` and `domesticForce`. -/
+`u₁ = ((λ₂ - λ₁) f_H S_H + (λ₉ - λ₈) f_D S_D) / A₁`, `u₂ = (λ₉ - λ₈) f_D S_D / A₂`,
+`u₃ = (λ₂ - λ₁) f_H S_H / A₃` and `u₄ = ((λ₂ - λ₄) E_H + (λ₉ - λ₁₁) E_D) / A₄`, where
+`f_H` and `f_D` are `humanForce` and `domesticForce`. -/
 noncomputable def pontryaginControl (p : Params) (K : Weights) (y l : Fin 12 → ℝ) :
     Control where
   u₁ := max 0 (min 1
@@ -379,34 +419,54 @@ noncomputable def pontryaginControl (p : Params) (K : Weights) (y l : Fin 12 →
 /-- **Threshold dynamics and optimal control of the human–dog–environment rabies model.** For
 positive parameters:
 
-1. *(Well-posedness.)* For every measurable control path with values in `[0, 1]⁴` and
+1. *(Reproduction number.)* For control values in `[0, 1]⁴` with `u₁ + u₂ ≤ 1`, the effective
+   reproduction number `𝓡_e = ρ(F V⁻¹)` equals the closed form (16), with `γ₁` in `a₃`.
+2. *(Well-posedness.)* For every measurable control path with values in `[0, 1]⁴` and
    `u₁ + u₃ ≤ 1`, `u₁ + u₂ ≤ 1` at all times `t ≥ 0`, every solution of the system on
    `[0, ∞)` (in integral form) starting in the nonnegative orthant stays nonnegative, and the
    solutions are uniformly bounded: for each `α` there is `β` such that every solution starting
    in the nonnegative orthant with all coordinates at most `α` has all coordinates at most `β`
    for all `t ≥ 0`.
-2. *(Rabies-free equilibrium.)* Without the environmental route (`τ₃ = κ₃ = ψ₃ = 0`) and
+3. *(Rabies-free equilibrium.)* Without the environmental route (`τ₃ = κ₃ = ψ₃ = 0`) and
    without controls, if `𝓡₀ < 1` then `E⁰` is an equilibrium, Lyapunov stable, and every
    forward solution starting in the nonnegative orthant tends to it; if `𝓡₀ > 1` then `E⁰`
    is not Lyapunov stable.
-3. *(Endemic equilibrium.)* For constant control values in `[0, 1]⁴` with `u₁ + u₃ < 1` and
+4. *(Endemic equilibrium.)* For constant control values in `[0, 1]⁴` with `u₁ + u₃ < 1` and
    `u₁ + u₂ < 1`, if `𝓡_e > 1` there is exactly one equilibrium with `E_H, E_F, E_D > 0`, and
    it is Lyapunov stable and attracts every forward solution starting in the open positive
    orthant.
-4. *(Optimal control.)* For positive weights, a horizon `t₀ < t_f` and an initial state in
+5. *(Optimal control.)* For positive weights, a horizon `t₀ < t_f` and an initial state in
    the nonnegative orthant, the problem of minimizing the objective (22) over measurable
-   controls with values in `[0, 1]⁴` has an optimal solution, and for every optimal solution
-   `(w, y)` there is an adjoint `l` solving `λⱼ' = -∂H/∂yⱼ` with `λⱼ(t_f) = 0` such that
-   `w = pontryaginControl p K y l` almost everywhere on `[t₀, t_f]`.
+   controls with values in `[0, 1]⁴` has an optimal solution. For every optimal solution there
+   are adjoint variables `λ₁, …, λ₁₂` with `λⱼ' = -∂H/∂yⱼ` and `λⱼ(t_f) = 0` such that, almost
+   everywhere on `[t₀, t_f]`, each optimal control `uⱼ*` equals `max {0, min (1, vⱼ)}`, where
+   `vⱼ` is the point where the Hamiltonian `H` is stationary in `uⱼ`:
+   `v₁ = ((λ₂ - λ₁) f_H S_H + (λ₉ - λ₈) f_D S_D) / A₁`, `v₂ = (λ₉ - λ₈) f_D S_D / A₂`,
+   `v₃ = (λ₂ - λ₁) f_H S_H / A₃` and `v₄ = ((λ₂ - λ₄) E_H + (λ₉ - λ₁₁) E_D) / A₄`. Here
+   `f_H = τ₁ I_F + τ₂ I_D + τ₃ λ(M)` and
+   `f_D = ψ₁ I_F / (1 + ρ₁) + ψ₂ I_D / (1 + ρ₂) + ψ₃ λ(M) / (1 + ρ₃)` are the forces of
+   infection on humans and domestic dogs before their control factors.
 
-The source states its Lemma 1 for the whole box `[0, 1]⁴`, its Theorem 3 for the full model
-and its Theorem 4 with `𝓡_e ≥ 1`; the restrictions above are those of the page. The control
-formulas hold almost everywhere, since controls that differ on a null set give the same
-trajectory and objective.
+Departures from the source: its Lemma 1 and Theorem 2 take the whole box `[0, 1]⁴`, on which
+`1 - u₁ - u₃` and `1 - u₁ - u₂` can be negative and solutions can leave the nonnegative orthant,
+so item 2 adds `u₁ + u₃ ≤ 1` and `u₁ + u₂ ≤ 1`. Its Theorem 3 is stated for the full model, but
+among the contact rates `𝓡₀` involves only `κ₁`, `κ₂`, `ψ₁`, `ψ₂`, and it ignores the loop
+`M → E_F → I_F → M`, so it does not decide stability with the environmental route; item 3
+drops that route. Its Theorem 4 has `𝓡_e ≥ 1`; item 4 takes `𝓡_e > 1`, since with
+`τ₃ = κ₃ = ψ₃ = 0` no such equilibrium exists at `𝓡_e = 1`. The source leaves the controls of
+Theorem 4 implicit; item 4 takes constant controls with `u₁ + u₃ < 1` and `u₁ + u₂ < 1`, since
+at `u₁ + u₃ = 1` (or `u₁ + u₂ = 1`) no equilibrium has `E_H > 0` (or `E_D > 0`), and beyond
+these bounds solutions do not stay nonnegative. The source does not prove existence of an
+optimal control for controls with `u₁ + u₃ > 1` or `u₁ + u₂ > 1`, where solutions can leave
+the nonnegative orthant. Its uniqueness claim for the optimal control (Theorem 6) is not
+stated. The control formulas hold almost everywhere, since controls that differ on a null set
+give the same trajectory and objective.
 
-Source: Charles, Mfinanga, Lyakurwa, Torres and Masanja (2025), arXiv:2507.08895, Lemma 1,
-Theorems 2–5 and 7 and the appendix theorem on the endemic equilibrium. -/
+Source: Charles, Mfinanga, Lyakurwa, Torres and Masanja (2025), arXiv:2507.08895, (14)–(16),
+Lemma 1, Theorems 2–5 and 7 and the appendix theorem on the endemic equilibrium. -/
 theorem_wanted rabies_threshold_dynamics_and_optimal_control (p : Params) (hp : p.Pos) :
+    (∀ c : Control, c.InBox → c.u₁ + c.u₂ ≤ 1 →
+      effectiveReproductionNumber p c = effectiveReproductionNumberFormula p c) ∧
     (∀ w : ℝ → Control, IsMeasurableControl w →
       (∀ t, 0 ≤ t → (w t).KeepsInfectionNonneg) →
       (∀ y : ℝ → Fin 12 → ℝ, SolvesOn p w 0 (Set.Ici 0) y → (∀ i, 0 ≤ y 0 i) →
