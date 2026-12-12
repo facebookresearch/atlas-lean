@@ -20,5 +20,3 @@ example (w : (Unit → ℕ) → ℝ) : arrivalPredecessor w (fun _ => 0) () = 0 
 example (w : (Unit → ℕ) → ℝ) : arrivalPredecessor w (fun _ => 1) () = w (fun _ => 0) := by
   simp [arrivalPredecessor]
   congr 1
-  funext i
-  cases i

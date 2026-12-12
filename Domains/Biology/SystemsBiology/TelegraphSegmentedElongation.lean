@@ -591,9 +591,10 @@ private theorem stoich_sum {L : ℕ} (i : Fin (L + 2)) (g : Fin (L + 2) ⊕ Fin 
     · have hn (v : Fin (L + 2)) : ¬ (0 < i.val ∧ v.val = i.val + 1) := by
         have := v.isLt
         omega
-      simp [hn]
+      simp only [ite_eq_right (hn _), zero_mul, sum_const_zero]
   simp only [Fintype.sum_sum_type, stoichiometry, Matrix.of_apply, sub_mul, neg_mul,
-    sum_sub_distrib, sum_neg_distrib, sel, step, sub_eq_add_neg]
+    sum_sub_distrib, sum_neg_distrib, sel, step]
+  rfl
 
 private theorem gain_succ_of_pos {n : ℕ} (h : 0 < n) : P.gain (n + 1) = P.k := by
   cases n with
@@ -638,8 +639,55 @@ theorem stoichiometry_noise (L : ℕ) (x : ℕ → ℝ) (i j : Fin (L + 2)) :
   rcases i with ⟨i, hi⟩
   rcases j with ⟨j, hj⟩
   cases i <;> cases j <;>
-    simp [intensity, stoichiometry, noiseAt, shot, loss, g0, g2, add_comm (a := P.k) (b := P.d)] <;>
-    split_ifs <;> first | omega | (simp_all [g0, g2]; ring)
+    simp [intensity, stoichiometry, noiseAt, shot, loss, g0, g2, Fin.lt_def]
+  all_goals try split_ifs
+  all_goals try omega
+  all_goals subst_vars
+  all_goals simp_all [g0, g2, Fin.lt_def]
+  all_goals ring
+
+private theorem quad_jump (L : ℕ) (x : ℕ → ℝ) (i j : Fin (L + 2)) (u v : ℝ) :
+    (∑ e, P.intensity L x e * ((u + stoichiometry L i e) * (v + stoichiometry L j e) - u * v)) =
+      v * P.drift L x i.val + u * P.drift L x j.val + P.noiseAt L x i.val j.val := by
+  rw [← P.stoichiometry_drift L x i, ← P.stoichiometry_drift L x j, ← P.stoichiometry_noise L x i j,
+    Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, Matrix.transpose_apply, Matrix.mulVec_apply, dotProduct,
+    mul_sum, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro e _
+  ring
+
+/-- **Stationary moments of telegraph-promoter counts.** Take `L ≥ 1` segments, a probability
+law for a binary promoter and `L+1` natural downstream counts (segments followed by mature RNA).
+Write `X i` for these coordinates, using zero outside the chain, and assume finite second moments.
+Suppose the mean jump generator vanishes on each coordinate and each product of two centered
+coordinates, with the jump vectors and affine rates of the telegraph model. Then the coordinate
+expectations equal the geometric stationary profile and every pairwise covariance equals its
+Poisson diagonal term plus the propagated promoter term. These are expectations and covariances
+under the input law, not variables defined by requiring a Lyapunov equation.
+
+Sources: Filatova, Popović and Grima, *Bulletin of Mathematical Biology* 83 (2021), art. 3,
+§2.2, Propositions 1 and 2, Eqs. (2)–(7), https://doi.org/10.1007/s11538-020-00827-7. -/
+theorem stationary_count_moments {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
+    [IsProbabilityMeasure Q] {L : ℕ} (hL : 0 < L) (G : Ω → Bool) (Y : Fin (L + 1) → Ω → ℕ) :
+    let X : ℕ → Ω → ℝ := fun i w => match i with
+      | 0 => if G w then 1 else 0
+      | n + 1 => if h : n < L + 1 then (Y ⟨n, h⟩ w : ℝ) else 0
+    let S := stoichiometry L
+    let a := fun w => P.intensity L (fun t => X t w)
+    let Z := fun i w => X i w - ∫ z, X i z ∂Q
+    (∀ i, MemLp (X i) 2 Q) →
+    (∀ i, ∫ w, (S *ᵥ a w) i ∂Q = 0) →
+    (∀ i j : Fin (L + 2), ∫ w, ∑ e, a w e *
+      ((Z i.val w + S i e) * (Z j.val w + S j e) - Z i.val w * Z j.val w) ∂Q = 0) →
+    (∀ i ≤ L + 1, ∫ w, X i w ∂Q = P.profile L i) ∧
+      ∀ i j, i ≤ L + 1 → j ≤ L + 1 → covariance (X i) (X j) Q = P.covProfile L i j := by
+  intro X S a Z hX hfirst hsecond
+  apply P.stationary_moments Q hL X hX
+  · intro i hi
+    simpa only [S, a, P.stoichiometry_drift] using hfirst ⟨i, by omega⟩
+  · intro i j hi hj
+    simpa only [S, a, P.quad_jump, Z] using hsecond ⟨i, by omega⟩ ⟨j, by omega⟩
 
 open scoped NNReal
 
