@@ -26,4 +26,4 @@ Thus the squared temperature is nonincreasing. At a given time the Dirichlet or 
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=134), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 3, Problem 10(b)–(c), (8)–(10) and the hint, printed p. 124. Showing decay of the squared-temperature integral and the loss at each radiating endpoint is posed as an exercise. Remark 3.P.1 there distinguishes this integral from physical energy.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=134), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 3, Problem 10(b)–(c), (8)–(10) and the hint, printed p. 124. The decrease of the squared-temperature integral for homogeneous Dirichlet or Neumann data and the losses at the two radiating Robin endpoints are posed as an exercise in Problem 10(b)–(c), printed p. 124. Remark 3.P.1 there distinguishes this integral from physical energy.
