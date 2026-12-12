@@ -12,14 +12,14 @@ No algorithm decides whether the shuffle of the timed languages of two given tim
 
 ## Proof depends on
 
-- The undecidability of universality for timed automata over finite timed words, which the reduction starts from. This folder has no page for it on `main`; one is added by the pull request that expands the determinizability node, and this page should link it once that lands.
+- The undecidability of universality for timed automata over finite timed words with positive delays (Adams, Ouaknine and Worrell, *Formal Modeling and Analysis of Timed Systems (FORMATS 2007)*, Lecture Notes in Computer Science 4763, pp. 25–37, Theorem 2), which the reduction starts from.
 - [Timed regular languages are not closed under shuffle](timed-regular-languages-are-not-closed-under-shuffle.md)
 
 ## Expansion
 
-The source's proof builds, from a timed automaton for $L$ and a fresh letter $c$, a language whose shuffle with the witness $R_2$ is timed regular when $L$ is universal and not timed regular otherwise, so universality reduces to the question. Its first case is argued by the claim that the shuffle is then the set of all timed words over the extended alphabet; that claim is false, since every word of the shuffle contains the two occurrences of $b$ that $R_2$ contributes, though the shuffle is timed regular in that case for a different reason. A page for the reduction should state the first case correctly.
+The source's published reduction does not establish this theorem: it fails in both of its cases. In the case where the given language is universal, the proof asserts that the shuffle is then the set of all timed words over the extended alphabet, which is false, since every word of the shuffle contains the two occurrences of the second witness's letter. In the other case, where the given language is not universal, the proof asserts that a word lies in a certain intersection exactly when its suffix lies in a non-regular language; that equivalence fails when the given language's alphabet contains the letter the second witness uses, because the shuffle may take that letter from the prefix instead, and there are then non-universal languages whose shuffle is timed regular.
 
-The source also draws three bounded-resource variants from the same proof, on whether the shuffle is accepted by a timed automaton with given resources, with fewer clocks, or by a deterministic one. Its argument for them rests on that same false claim, by way of a clockless witness, so none of them is stated here; a corrected argument would settle them.
+So this page's statement needs either a page giving a corrected reduction — one route is to keep the alphabets of the two witnesses disjoint from the given language's — or another source that settles it.
 
 ## Sources
 

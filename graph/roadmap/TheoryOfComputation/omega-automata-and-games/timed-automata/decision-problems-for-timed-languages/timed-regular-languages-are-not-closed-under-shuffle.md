@@ -6,7 +6,9 @@ Two timed regular languages whose shuffle no timed automaton accepts.
 
 Taking $\Sigma = \{a, b\}$, the source's witnesses are $R_1$, the timed words $t_1.a\,1.a\,t_2.a$ with $t_1 + t_2 = 1$, and $R_2$, the timed words $1.b\,s.b$ with $s > 0$; both are timed regular, and the shuffle is not.
 
-The result was also obtained independently through C. Dima's characterisation of timed regular expressions with shuffle by stopwatch automata.
+## Remarks
+
+The source's claims beyond the statement above. "C. Dima proved in [Dim05] that timed regular expressions with shuffle characterize timed languages accepted by stopwatch automata. This implies that the class of timed regular languages is not closed under shuffle. We proved this result independently in [Fin06]." (Section 5).
 
 ## Depends on
 

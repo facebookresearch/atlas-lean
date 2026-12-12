@@ -4,7 +4,9 @@ Interleaving two timed words block by block, each letter keeping the delay attac
 
 **Definition.** The *shuffle* of two elements $x, y$ of a monoid $M$ is the set $x \bowtie y$ of all products $x_1 y_1 x_2 y_2 \cdots x_n y_n$ with $x = x_1 \cdots x_n$ and $y = y_1 \cdots y_n$ in $M$, and for subsets $R_1 \bowtie R_2 = \bigcup \{x \bowtie y : x \in R_1,\ y \in R_2\}$. Taking for $M$ the monoid $(\mathcal{R} \times \Sigma)^\star$ of [finite timed words](timed-automata-over-finite-timed-words.md) gives the shuffle of timed languages: each letter carries its own delay, so interleaving reorders the letters with their delays.
 
-The untimed regular languages are closed under shuffle.
+## Remarks
+
+The source's claims beyond the statement above. "We know that the class of regular (untimed) languages is closed under shuffle." (Section 5).
 
 ## Depends on
 
