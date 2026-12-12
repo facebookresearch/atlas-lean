@@ -23,18 +23,21 @@ private noncomputable def linear : Coefficients :=
 example : variance linear 2 3 = 72 ∧ variance linear 0 3 = 36 := by
   norm_num [variance, linear]
 
--- The one-sided threshold subtracts half the square of the environmental slope, not its slope.
-example : invasionRate linear = 3 := by
+private noncomputable def thresholdLinear : Coefficients :=
+  { linear with environmental := fun x => 3 * x }
+
+-- With environmental slope 3, subtracting half its square gives 1/2, not 2.
+example : invasionRate thresholdLinear = 1 / 2 := by
   have h0 : UniqueDiffWithinAt ℝ (Ici (0 : ℝ)) 0 :=
     (uniqueDiffOn_Ici (0 : ℝ)) 0 self_mem_Ici
-  have hb : derivWithin linear.drift (Ici 0) 0 = 5 := by
+  have hb : derivWithin thresholdLinear.drift (Ici 0) 0 = 5 := by
     apply HasDerivWithinAt.derivWithin _ h0
-    simpa [linear] using (((hasDerivAt_id (0 : ℝ)).const_mul (5 : ℝ)).hasDerivWithinAt
-      (s := Ici 0))
-  have hσ : derivWithin linear.environmental (Ici 0) 0 = 2 := by
+    simpa [thresholdLinear, linear] using
+      (((hasDerivAt_id (0 : ℝ)).const_mul (5 : ℝ)).hasDerivWithinAt (s := Ici 0))
+  have hσ : derivWithin thresholdLinear.environmental (Ici 0) 0 = 3 := by
     apply HasDerivWithinAt.derivWithin _ h0
-    simpa [linear] using (((hasDerivAt_id (0 : ℝ)).const_mul (2 : ℝ)).hasDerivWithinAt
-      (s := Ici 0))
+    simpa [thresholdLinear] using
+      (((hasDerivAt_id (0 : ℝ)).const_mul (3 : ℝ)).hasDerivWithinAt (s := Ici 0))
   rw [invasionRate, hb, hσ]
   norm_num
 
@@ -48,20 +51,29 @@ example : generator linear 2 (fun x => x ^ 2) 3 = 162 := by
   rw [generator, hd, hdd]
   norm_num [variance, linear]
 
-private noncomputable def unitDiffusion : Coefficients := ⟨fun _ => -(1 / 2), fun _ => 1, id⟩
-
--- The adjoint acts on the products with the density and subtracts the drift derivative.
-example : forwardGenerator unitDiffusion 0 (fun x => x ^ 2) 3 = 4 := by
-  have hVar : (fun y => variance unitDiffusion 0 y * y ^ 2) = (fun y : ℝ => y ^ 2) := by
+-- With variable coefficients, differentiating each coefficient–density product is essential.
+example : forwardGenerator linear 2 (fun x => x ^ 2) 3 = 189 := by
+  have hVar : (fun y => variance linear 2 y * y ^ 2) = (fun y : ℝ => 12 * y ^ 3 + 4 * y ^ 4) := by
     funext y
-    norm_num [variance, unitDiffusion]
-  have hDrift : (fun y => unitDiffusion.drift y * y ^ 2) =
-      (fun y : ℝ => -(1 / 2) * y ^ 2) := rfl
-  have hd : deriv (fun y : ℝ => y ^ 2) = fun y => 2 * y := by
+    unfold variance linear
+    ring
+  have hDrift : (fun y => linear.drift y * y ^ 2) = (fun y : ℝ => 5 * y ^ 3) := by
     funext y
-    simp
-  rw [forwardGenerator, hVar, hDrift, deriv_const_mul_field, hd, deriv_const_mul_id]
+    unfold linear
+    ring
+  have hd : deriv (fun y : ℝ => 12 * y ^ 3 + 4 * y ^ 4) = fun y => 36 * y ^ 2 + 16 * y ^ 3 := by
+    funext y
+    change deriv ((fun y : ℝ => 12 * y ^ 3) + (fun y : ℝ => 4 * y ^ 4)) y = _
+    rw [deriv_add (by fun_prop) (by fun_prop), deriv_const_mul_field, deriv_const_mul_field,
+      deriv_pow_field, deriv_pow_field]
+    ring
+  rw [forwardGenerator, hVar, hDrift, hd]
+  change deriv ((fun y : ℝ => 36 * y ^ 2) + (fun y : ℝ => 16 * y ^ 3)) 3 / 2 - _ = _
+  rw [deriv_add (by fun_prop) (by fun_prop)]
+  simp only [deriv_const_mul_field, deriv_pow_field]
   norm_num
+
+private noncomputable def unitDiffusion : Coefficients := ⟨fun _ => -(1 / 2), fun _ => 1, id⟩
 
 private theorem unitGibbs (x : ℝ) : gibbsDensity unitDiffusion 0 x = Real.exp (1 - x) := by
   rw [gibbsDensity_eq]

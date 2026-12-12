@@ -75,7 +75,12 @@ structure IsQSDData (M : Coefficients) (P : DiffusionFamily M) (ε : ℝ)
 /-- The diffusion is absorbed in finite time at every positive demographic intensity.
 For all sufficiently small positive intensities it has the unique smooth QSD of Lemma 3.4.
 
-Source: Hening, Qi, Shen and Yi, [arXiv:2207.08883v2, §2 and Lemma 3.4](https://arxiv.org/abs/2207.08883v2). -/
+Source: Hening, Qi, Shen and Yi, [arXiv:2207.08883v2, §2 and Lemma 3.4](https://arxiv.org/abs/2207.08883v2).
+
+The absorption clause extends §2's small-intensity convention to each fixed `ε > 0`.
+Boundedness of `a / σ²` on a tail preserves the dissipative scale criterion there,
+and the linear behavior `αε(x) ∼ ε² a′(0) x` makes zero accessible. The QSD clause
+retains the small-intensity scope of Lemma 3.4. -/
 theorem_wanted absorption_and_qsd (M : Coefficients) (hM : Hypotheses M) (P : DiffusionFamily M) :
     (∀ ε > 0, ∀ x, ∀ᵐ ω ∂P.law ε x, extinctionTime 1 ω < ⊤) ∧
       ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∃ μ u, IsQSDData M P ε μ u
