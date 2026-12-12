@@ -37,10 +37,7 @@ open scoped BigOperators Topology ComplexInnerProductSpace
 
 /-- For a square complex matrix `A`, write each vector `v` as the sum of its components in the
 maximal generalized eigenspaces of `A`. The spectral projector at `μ` is the matrix sending `v`
-to its `μ`-component, or to zero if `μ` is not an eigenvalue.
-
-Sources: Y. Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition,
-SIAM, 2011, §1.8.2, equations (1.16)–(1.19). -/
+to its `μ`-component, or to zero if `μ` is not an eigenvalue. -/
 noncomputable def spectralProjector {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (μ : ℂ) :
     Matrix (Fin n) (Fin n) ℂ := by
   classical
