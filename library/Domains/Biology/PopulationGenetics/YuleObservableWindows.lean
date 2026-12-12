@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Domains.Biology.PopulationGenetics.YuleImmigration
+public import Domains.Biology.PopulationGenetics.YuleFisherWindows
+public import Domains.Biology.PopulationGenetics.YuleSizeCounts
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
 public import Mathlib.Probability.Moments.Covariance
 
@@ -100,7 +100,7 @@ Corollary 2 (part 2), Section 4.2 with Theorem 2 and Corollary 3, and Section 4.
 preprint arXiv:2210.07307v2 numbers these sections and results alike. For the family-size counts:
 S. Karlin, J. McGregor, "The number of mutant forms maintained in a population", Proc. Fifth
 Berkeley Symp. Math. Statist. Probab. 4 (1967), 415–438, Theorem 2.1 and Eq. (2.4). -/
-theorem_wanted hasLaw_observableCount {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+theorem hasLaw_observableCount {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {θ : ℝ≥0} (hθ : 0 < θ) {T : ℕ → Ω → ℝ} {E : ℕ → ℕ → Ω → ℝ}
     (h : IsYuleImmigration θ T E P) :
     -- The model: geometric family sizes (Kendall's law with `b = 1`, `d = 0`) and independent
@@ -155,6 +155,13 @@ theorem_wanted hasLaw_observableCount {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
             observableCount T E (fisherTime θ (fun _ => m) j)
               (fisherTime θ (fun _ => m) (j + 1)) ω) ^ 2) / ((p : ℝ) * (p - 1))
       (∀ m : ℕ, 0 < m → ∫ ω, V m ω ∂P = θ * Real.log ((2 * (m : ℝ) + θ) / (m + θ))) ∧
-      Tendsto (fun m : ℕ => ∫ ω, V m ω ∂P) atTop (𝓝 (θ * Real.log 2)))
+      Tendsto (fun m : ℕ => ∫ ω, V m ω ∂P) atTop (𝓝 (θ * Real.log 2))) := by
+  refine ⟨fun k s hs j ↦ h.prob_familySize hθ k hs j, h.sizeCount_poisson hθ,
+    fun a b ha hab ↦ h.hasLaw_observableCount_window hθ ha hab, ?_,
+    h.fisher_windows hθ, h.fisher_sample_variance hθ⟩
+  intro a b c d ha hab hbc hcd
+  have he : Real.exp d - Real.exp c + Real.exp b - Real.exp a + 1 =
+      (Real.exp d - Real.exp c) + (Real.exp b - Real.exp a) + 1 := by ring
+  simpa only [he] using h.two_windows hθ ha hab hbc hcd
 
 end WantedExt.Biology.PopulationGenetics.YuleImmigrationWanted
