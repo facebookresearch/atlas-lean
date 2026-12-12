@@ -21,6 +21,8 @@ The NFA $\mathcal{A}_{e_0} = (Q_{e_0}, \delta_{e_0}, q_{0,e_0}, F_{e_0})$ over $
     4. *End long.* From $(S_1, \mathrm{long}, S)$: if $\delta_0(S_1, a) \cap F_0 \neq \emptyset$ and $\delta_0(S, a) \cap F_0 = \emptyset$, then $\big((S_1, \mathrm{long}, S),\, a,\, (\{q_{0,0}\}, \mathrm{left}, \delta_0(S, a) \cup \delta_0(S_1, a))\big) \in \delta_{e_0}$.
     5. *The letter matches $e_0$.* If $U \cap F_0 = \emptyset$, $\delta_0(\{q_{0,0}\}, a) \cap F_0 \neq \emptyset$ and $\delta_0(S, a) \cap F_0 = \emptyset$, then $\big((\rho\{q_{0,0}\}, \mathrm{left}, S),\, a,\, (\{q_{0,0}\}, \mathrm{left}, \delta_0(S, a) \cup U \cup \delta_0(\{q_{0,0}\}, a))\big) \in \delta_{e_0}$.
 
+Let $Q_{\mathrm{left}}$ and $Q_{\mathrm{long}}$ be the sets of states of $\mathcal{A}_{e_0}$ of the forms $(-, \mathrm{left}, -)$ and $(-, \mathrm{long}, -)$ respectively.
+
 In a "left" state the first component records the sets of states of the threads of $A_0$ started at the earlier positions, and the last component the states that must never reach $F_0$; a "long" state follows the single thread started at the first position of the match.
 
 ## Depends on

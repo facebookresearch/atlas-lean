@@ -8,6 +8,7 @@ This page states only the upper bound. A lower bound for regular constraints giv
 
 ## Depends on
 
+- [Leftmost-longest replaceAll](leftmost-longest-replaceall.md)
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
 - [The class EXPSPACE](../../complexity-classes/time-and-space-complexity-classes/expspace.md)
 
@@ -17,6 +18,7 @@ This page states only the upper bound. A lower bound for regular constraints giv
 - [Leftmost-longest parsing automaton](leftmost-longest-parsing-automaton.md)
 - [Replacement automaton for a regular pattern](regular-pattern-replacement-automaton.md)
 - [Pre-images of regular constraints under replaceAll with regular patterns](preimages-under-replaceall-with-regular-patterns.md)
+- [Savitch's theorem](../../complexity-classes/savitch.md)
 
 ## Remarks
 

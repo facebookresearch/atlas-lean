@@ -22,7 +22,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. "Since $|\mathcal{A}_{e_0}|$ is $2^{O(p(|\mathcal{A}_0|))}$, it follows that $|\mathcal{B}_{\mathcal{A}_1,e_0,T_z}|$ is $|\mathcal{A}_1| \cdot 2^{O(p(|\mathcal{A}_0|))}$. In addition, since $|\mathcal{A}_0| = O(|e_0|)$, we deduce that $|\mathcal{B}_{\mathcal{A}_1,e_0,T_z}|$ is $|\mathcal{A}_1| \cdot 2^{O(p(|e_0|))}$." (Section 8, p. 3:24). The source states this without proof. For a pattern with $\varepsilon \notin L(e_0)$ the source gives the construction above and states no criterion that a replaceAll constraint is satisfiable exactly when some $T$ makes the two intersections of the [single-letter criterion](satisfiability-of-single-letter-replaceall-by-guessed-state-pairs.md) nonempty, with $\mathcal{B}_{A_1,e_0,T}$ in the place of $B_{A_1,a,T}$; for a constant-string pattern it states such a criterion in Section 7 (p. 3:16) without proof.
+The source's claims beyond the statement above. "Since $|\mathcal{A}_{e_0}|$ is $2^{O(p(|\mathcal{A}_0|))}$, it follows that $|\mathcal{B}_{\mathcal{A}_1,e_0,T_z}|$ is $|\mathcal{A}_1| \cdot 2^{O(p(|\mathcal{A}_0|))}$. In addition, since $|\mathcal{A}_0| = O(|e_0|)$, we deduce that $|\mathcal{B}_{\mathcal{A}_1,e_0,T_z}|$ is $|\mathcal{A}_1| \cdot 2^{O(p(|e_0|))}$." (Section 8, p. 3:24). "To check the satisfiability of C, similar to the constant-string case, we construct a parsing automaton […]" (Section 8, p. 3:20). For a constant word $u$ the source states: "More precisely, C is satisfiable iff there is $T_z \subseteq Q_1 \times Q_1$ such that $L(A_3) \cap \bigcap_{(q,q') \in T_z} L(A_1(q, q')) \neq \emptyset$ and $L(A_2) \cap L(B_{A_1,u,T_z}) \neq \emptyset$." (Section 7, p. 3:16). The source states these without proof.
 
 ## Sources
 
