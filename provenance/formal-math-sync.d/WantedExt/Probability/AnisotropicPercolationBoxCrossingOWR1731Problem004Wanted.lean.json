@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/AnisotropicPercolationBoxCrossingOWR1731Problem004Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8fa0810b4a7f6bc69aec4b9ce733b5d548805390ccf9aa70fcf4126fbabab5c3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5cac54141aba80a9daba6e564d4593ed15b45745ced68817e3e197e18c78a1ad"}
-  ]
-}

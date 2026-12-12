@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/SnortQueenGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1d233ad8a3e3144ed34e0fb34bbae9b4708c933b745472d070edfe506d3c188b", "rationale": "Move queenGraph and its decidable adjacency instance unchanged from WantedExt/GraphTheory/SnortOppositionsWanted.lean and prove the Peaceable Queens odd-side result (Theorem 12), preserving the original name, statement and docstring. Also: imports the bishop module's coordinate-reversal lemmas, now public, with an ordinary import instead of import all."}
-  ]
-}

@@ -3,7 +3,7 @@
 <!-- Describe the mathematical or infrastructure change and its scope. -->
 
 <!--
-One `Graph:` line, as CONTRIBUTING.md asks: the article ids (`af_…`) of the
+One `Graph:` line: the article ids (`af_…`) of the
 pages this pull request proves, fixes or extends, naming every planned page it
 proves, fixes or extends, compound ones included, plus `new` when it adds
 declarations that get pages (the next graph-sync batch writes them for a Lean
@@ -18,8 +18,9 @@ and before the merge, unless it takes declarations only of modules that
 folder's, all in one place. A Lean pull request fixes by hand each linked page
 whose declaration's statement it changes, or whose link it points at a successor
 that states something else, and the page's item on its folder page when the fix
-changes its title. CONTRIBUTING.md ("Say how a pull request touches the graph")
-gives the details. Name each ready task it takes on a `Tasks: af_…` line.
+changes its title. docs/contributing/working.md ("Say how a pull request touches
+the graph") gives the details. Name each ready task it takes on a `Tasks: af_…`
+line.
 -->
 Graph:
 

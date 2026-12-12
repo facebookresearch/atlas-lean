@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DistinctReciprocalSubsetSumsErdosProblem321Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d5e9f36a2cb4e2d4e18b69a99ee8da0984b37903502b5a68046502ba8eb70030", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "78c5a076f798a7b54b25a64e2ad4a83861b3613d9935a13a8ce8f484da67f82f"}
-  ]
-}

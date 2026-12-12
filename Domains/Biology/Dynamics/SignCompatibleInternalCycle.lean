@@ -9,7 +9,7 @@ module
 
 public import Mathlib.Basic.Real.Sign
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Domains.Biology.LooplessFluxNotContainsLoopIffCertificates
+public import Domains.Biology.Dynamics.LooplessFluxNotContainsLoopIffCertificates
 
 /-!
 # Loops of an internal flux scale and depend only on its sign vector

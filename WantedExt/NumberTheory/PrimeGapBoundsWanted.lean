@@ -197,11 +197,12 @@ theorem tuple186_admissible : MetaMathlibExt.IsHardyLittlewoodAdmissible 40 tupl
   intro p hp
   by_cases h : p < 41
   · have small : ∀ q ∈ Finset.range 41, Nat.Prime q →
-        MetaMathlibExt.hardyLittlewoodResidueCount 40 tuple186 q ≠ q := by decide +kernel
+        MetaMathlibExt.hardyLittlewoodResidueCount 40 tuple186 q ≠ q := by
+      set_option maxRecDepth 20000 in decide
     exact small p (Finset.mem_range.mpr h) hp
   · have hcard : MetaMathlibExt.hardyLittlewoodResidueCount 40 tuple186 p ≤ 40 := by
       unfold MetaMathlibExt.hardyLittlewoodResidueCount
       exact Finset.card_image_le.trans (by simp)
-    exact ne_of_lt (hcard.trans_lt (by omega))
+    exact ne_of_lt (hcard.trans_lt (Nat.le_of_not_lt h))
 
 end WantedExt.NumberTheory.PrimeGapBounds

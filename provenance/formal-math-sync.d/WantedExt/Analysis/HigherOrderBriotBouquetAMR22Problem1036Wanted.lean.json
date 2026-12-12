@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/HigherOrderBriotBouquetAMR22Problem1036Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "02b725d321510d9ebccc05f236a7c7156aa5421971d2444e95c317160360fafc", "rationale": "Re-export the predicates and proved refutation from MathlibExt/Analysis/Complex/HigherOrderBriotBouquet.lean under their original names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9ffc53e769370c111988defbf85308d41e3e36f7d703cf8b697c8dbba19411d5"}
-  ]
-}
