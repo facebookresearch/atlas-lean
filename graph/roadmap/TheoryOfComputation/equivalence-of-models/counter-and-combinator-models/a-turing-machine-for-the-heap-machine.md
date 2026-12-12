@@ -9,8 +9,8 @@ the fixed word $\langle\text{failure}\rangle$.
 
 The machine is a deterministic multi-tape Turing machine whose bounds are per input, as in
 [computability in time and space](../../turing-machines/universal-machines/codes-for-multi-tape-turing-machines/computable-in-time-and-space-iff-exists.md): on the encoding of an input $x$ it halts within
-$t(x)$ steps and visits at most $s(x)$ work-tape cells ([the space of a
-computation](../../complexity-classes/containments-between-time-and-space-classes/space-used.md)), with $t$ and $s$ the bounds above up to constant factors. A term
+$T(x)$ steps and visits at most $S(x)$ work-tape cells ([the space of a
+computation](../../complexity-classes/containments-between-time-and-space-classes/space-used.md)), with $T$ and $S$ the bounds above up to constant factors. A term
 is written as its program $\gamma s$, one symbol per command and a fifth symbol for each unit
 of a de Bruijn index. Natural numbers are written in unary, or in binary where the statement
 says so. Tuples, closures, heap entries and heaps are written componentwise with a separator.
