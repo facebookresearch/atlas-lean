@@ -232,7 +232,8 @@ example : IsSweepFixedPoint panel 1 (1 / 2) 100 (fun _ _ _ => 1) (fun _ _ => Set
     by_cases ha : a = 0 <;>
       norm_num [perturbedObjective, objective, rowCriterion, scalarDesign, scalarResponse,
         WeightedLasso.penalty, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Fin.sum_univ_two,
-        lagFactor, SparsePredecessor, edgeCount, state, ha, show panel.extra = 0 from rfl] <;> ring
+        lagFactor, SparsePredecessor, edgeCount, state, ha, show panel.extra = 0 from rfl]
+    ring
   refine ⟨?_, by simpa using value 0, ?_⟩
   · intro t i
     obtain rfl : i = 0 := Subsingleton.elim _ _
@@ -249,7 +250,7 @@ example : IsSweepFixedPoint panel 1 (1 / 2) 100 (fun _ _ _ => 1) (fun _ _ => Set
     exact h
   · intro ε hpos hlt
     rw [value ε, value 0]
-    simp only [hpos.ne', if_false, abs_of_pos hpos, if_true, true_and]
+    simp only [hpos.ne', ite_false, abs_of_pos hpos, ite_true, true_and]
     linarith
 
 end TruncatingGrangerTest
