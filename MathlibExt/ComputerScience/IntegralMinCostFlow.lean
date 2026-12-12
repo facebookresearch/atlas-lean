@@ -26,6 +26,7 @@ specializes them to maximum flow through an appended return arc. The public
 declarations are the instance and flow predicates
 (`MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsIntegralInstance`,
 `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsFeasibleFlow`,
+`MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsCirculation`,
 `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.cost`,
 `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsOptimalValue`,
 `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsMinimumCostFlow`), the
@@ -58,6 +59,7 @@ prove each conjunct of the specialization
 
 * `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsIntegralInstance`
 * `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsFeasibleFlow`
+* `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsCirculation`
 * `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.cost`
 * `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsOptimalValue`
 * `MathlibExt.Combinatorics.Graph.IntegralMinCostFlow.IsMinimumCostFlow`
@@ -103,6 +105,11 @@ def IsFeasibleFlow {V E : Type*} [Fintype E] [DecidableEq V]
     (tail head : E → V) (d : V → ℤ) (lower upper : E → ℤ) (f : E → ℝ) : Prop :=
   (EndpointMapMultigraph.orientedIncidence head tail).mulVec f = (fun v => (d v : ℝ)) ∧
     ∀ e, (lower e : ℝ) ≤ f e ∧ f e ≤ (upper e : ℝ)
+
+/-- Real vectors with zero net inflow at every vertex. -/
+def IsCirculation {V E : Type*} [Fintype E] [DecidableEq V]
+    (tail head : E → V) (Δ : E → ℝ) : Prop :=
+  (EndpointMapMultigraph.orientedIncidence head tail).mulVec Δ = 0
 
 /-- The linear objective `∑ c_e f_e`, with integer edge costs and real edge flows. -/
 noncomputable def cost {E : Type*} [Fintype E] (c : E → ℤ) (f : E → ℝ) : ℝ :=
