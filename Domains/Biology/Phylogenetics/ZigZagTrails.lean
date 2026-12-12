@@ -24,13 +24,15 @@ is *maximal* when no zig-zag trail properly contains it. A maximal zig-zag trail
 one of four types (Hayamizu, Section 4.1):
 
 * a **crown** (`RootedBinaryPhyloNetwork.IsCrown`): `m ≥ 4` is even and the last arc shares an end
-  with the first, `v₀ < v₁ > v₂ < ⋯ > v_{m-1} > v_m = v₀`;
+  with the first, `v₀ < v₁ > v₂ < ⋯ > v_{m-2} < v_{m-1} > v_m = v₀`;
 * an **N-fence** (`RootedBinaryPhyloNetwork.IsNFence`): not a crown and `m` odd,
-  `v₀ > v₁ < ⋯ > v_m`;
+  `v₀ > v₁ < v₂ > ⋯ > v_{m-2} < v_{m-1} > v_m`;
 * an **M-fence** (`RootedBinaryPhyloNetwork.IsMFence`): not a crown, `m` even, and the first two
-  arcs share their tail, `v₀ < v₁ > ⋯ < v_{m-1} > v_m` with both endpoints heads of arcs;
+  arcs share their tail, `v₀ < v₁ > v₂ < ⋯ > v_{m-2} < v_{m-1} > v_m`, both endpoints being heads
+  of arcs;
 * a **W-fence** (`RootedBinaryPhyloNetwork.IsWFence`): not a crown, `m` even, and the first two arcs
-  share their head, `v₀ > v₁ < ⋯ > v_{m-1} < v_m` with both endpoints tails of arcs.
+  share their head, `v₀ > v₁ < v₂ > ⋯ < v_{m-2} > v_{m-1} < v_m`, both endpoints being tails of
+  arcs.
 
 The structure theorem (`RootedBinaryPhyloNetwork.existsUnique_isTrailDecomposition`) says that the
 arcs of `N` are partitioned in exactly one way into maximal zig-zag trails
@@ -388,27 +390,27 @@ theorem existsUnique_isTrailDecomposition : ∃! 𝒵 : Set (Set N.Arc), N.IsTra
 
 /-- A maximal zig-zag trail is a **crown** (Hayamizu, Section 4.1) when it can be listed as
 `a₁, …, a_m` with `m ≥ 4` even and the last arc sharing an end with the first, which is the form
-`v₀ < v₁ > v₂ < ⋯ > v_{m-1} > v_m = v₀` (the trail closes up). -/
+`v₀ < v₁ > v₂ < ⋯ > v_{m-2} < v_{m-1} > v_m = v₀` (the trail closes up). -/
 def IsCrown (Z : Set N.Arc) : Prop :=
   N.IsMaximalZigZagTrail Z ∧ ∃ l : List N.Arc, N.IsOrderedTrail l ∧ {a | a ∈ l} = Z ∧
     4 ≤ l.length ∧ Even l.length ∧ ∃ a b, l.head? = some a ∧ l.getLast? = some b ∧ N.ShareEnd b a
 
 /-- A maximal zig-zag trail which is not a crown is a **fence**; it is an **N-fence** when its
-number `m` of arcs is odd, `v₀ > v₁ < ⋯ > v_m` (Hayamizu, Section 4.1). -/
+number `m` of arcs is odd, `v₀ > v₁ < v₂ > ⋯ > v_{m-2} < v_{m-1} > v_m` (Hayamizu, Section 4.1). -/
 def IsNFence (Z : Set N.Arc) : Prop :=
   N.IsMaximalZigZagTrail Z ∧ ¬ N.IsCrown Z ∧ Odd Z.ncard
 
 /-- A fence with an even number `m ≥ 2` of arcs is an **M-fence** when, listed as `a₁, …, a_m`, its
-first two arcs share their tail, as in the pattern `v₀ < v₁ > v₂ < ⋯ > v_{m-1} < ⋯` of the paper's
-M-fence, whose endpoints are heads of arcs (Hayamizu, Section 4.1). -/
+first two arcs share their tail, as in the pattern `v₀ < v₁ > v₂ < ⋯ > v_{m-2} < v_{m-1} > v_m` of
+the paper's M-fence, whose endpoints are heads of arcs (Hayamizu, Section 4.1). -/
 def IsMFence (Z : Set N.Arc) : Prop :=
   N.IsMaximalZigZagTrail Z ∧ ¬ N.IsCrown Z ∧ Even Z.ncard ∧
     ∃ (l : List N.Arc) (a b : N.Arc) (t : List N.Arc),
       N.IsOrderedTrail l ∧ {x | x ∈ l} = Z ∧ l = a :: b :: t ∧ a.tail = b.tail
 
 /-- A fence with an even number `m ≥ 2` of arcs is a **W-fence** when, listed as `a₁, …, a_m`, its
-first two arcs share their head, as in the pattern `v₀ > v₁ < v₂ > ⋯` of the paper's W-fence,
-whose endpoints are tails of arcs (Hayamizu, Section 4.1). -/
+first two arcs share their head, as in the pattern `v₀ > v₁ < v₂ > ⋯ < v_{m-2} > v_{m-1} < v_m` of
+the paper's W-fence, whose endpoints are tails of arcs (Hayamizu, Section 4.1). -/
 def IsWFence (Z : Set N.Arc) : Prop :=
   N.IsMaximalZigZagTrail Z ∧ ¬ N.IsCrown Z ∧ Even Z.ncard ∧
     ∃ (l : List N.Arc) (a b : N.Arc) (t : List N.Arc),
