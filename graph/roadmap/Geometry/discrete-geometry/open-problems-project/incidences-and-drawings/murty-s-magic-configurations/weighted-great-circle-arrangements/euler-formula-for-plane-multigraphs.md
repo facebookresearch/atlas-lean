@@ -12,14 +12,9 @@ $$
 
 ## Proof depends on
 
-- [Jordan curve separation in the plane](../../../../../../Topology/not-yet-classified/jordan-curve-separation.md)
-- [A cut edge is an edge whose deletion increases the number of connected components](../../../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-nat-card-connected-compone.md)
-
-## Expansion
-
-Extract the edge-removal facts in Felsner's proof for topological drawings, including loops and parallel edges: deleting an edge incident to two distinct faces merges those faces without changing the number of graph components; deleting an edge with the same face on both sides increases the number of graph components by one without changing the face count. Record the base case that a plane drawing consisting of finitely many vertices and no edges has one face.
+- [Counting the two kinds of edge removals](counting-the-two-kinds-of-edge-removals.md)
 
 ## Sources
 
-- S. Felsner, [*Geometric Graphs and Arrangements*](https://page.math.tu-berlin.de/~felsner/Buch/gga-book.pdf), Vieweg, 2004 (author's copy dated 16 December 2003), §1.3, pp. 3–4, Theorem 1.3, both cases of the edge-removal proof, and the remark following it allowing loops and multiple edges.
+- S. Felsner, [*Geometric Graphs and Arrangements*](https://page.math.tu-berlin.de/~felsner/Buch/gga-book.pdf), Vieweg, 2004 (author's copy dated 16 December 2003), §1.3, pp. 3–4, Theorem 1.3 and the remark following its proof allowing loops and multiple edges. After the proof of Theorem 1.3 (p. 4) the source remarks: "Note that the formula even holds if $G$ has multiple edges connecting the same pair of vertices or loops, i.e, edges with a double endpoint."
 - J. Morris, [*Combinatorics*](https://deductivepress.ca/math3860/3860textbook.pdf), version 2.1.5, September 2025, Theorem 15.2.1 (p. 168) for Euler's formula explicitly including multigraphs with or without loops; Definitions 15.1.1 and 15.1.5 (pp. 163–164) for the embedding and its faces.
