@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.AtomlessCdfTransform
+public import MathlibExt.MeasureTheory.OptimalTransport.InfiniteSlabEnergy
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 
 /-! # Depth rescaling of root-system measures
@@ -39,11 +40,12 @@ private theorem fst_depthRescale {X : Type*} [MeasurableSpace X]
     (depthRescale μ).fst = (μ : Measure (ℝ × X)).fst.map (cdf (μ : Measure (ℝ × X)).fst) := by
   let F := cdf (μ : Measure (ℝ × X)).fst
   have hF : Measurable F := F.mono.measurable
+  have hfst : Measurable (Prod.fst : ℝ × X → ℝ) := measurable_fst
+  have hcomp : Measurable (fun z : ℝ × X ↦ F z.1) := hF.comp hfst
   calc
     _ = (μ : Measure (ℝ × X)).map (fun z ↦ F z.1) :=
-      Measure.fst_map_prodMk (μ := (μ : Measure (ℝ × X)))
-        (X := fun z ↦ F z.1) (Y := Prod.snd) (hF.comp measurable_fst) measurable_snd
-    _ = _ := (Measure.map_map hF measurable_fst).symm
+      Measure.fst_map_prodMk (μ := (μ : Measure (ℝ × X))) hcomp measurable_snd
+    _ = _ := (Measure.map_map hF hfst).symm
 
 /-- A probability measure on real depth and a nonempty standard Borel horizontal space with
 atomless depth marginal admits horizontal probability layers after CDF rescaling: the rescaled
@@ -84,5 +86,97 @@ theorem depthRescale_dirac_zero :
   rw [Measure.fst_compProd, h] at bad
   have e := congrArg (fun ρ : Measure ℝ ↦ ρ ({1} : Set ℝ)) bad
   simp at e
+
+open scoped ENNReal NNReal
+open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein (transportCost)
+
+/-- Probability laws on real depth and horizontal position whose depth marginal assigns zero
+mass to each singleton. Real depths permit arbitrary origins, including the nonnegative depths
+of root systems. No condition is imposed on atoms of the horizontal marginal.
+
+Sources: Kim, Pass and Schneider, Definitions 2.1–2.2, https://doi.org/10.2140/paa.2020.2.581;
+the domain restriction for deterministic rescaling is made explicit here. -/
+abbrev AtomlessDepthLaw (X : Type*) [MeasurableSpace X] :=
+  {μ : ProbabilityMeasure (ℝ × X) // NullSingletonClass (μ : Measure (ℝ × X)).fst}
+
+/-- For a law with atomless real depth and nonempty standard Borel horizontal space, its
+horizontal layer at rank `l` is the probability given by the conditional kernel of the
+vertically rescaled measure. This choice is canonical only almost everywhere in the rank.
+
+Sources: Kim, Pass and Schneider, Definition 2.2, https://doi.org/10.2140/paa.2020.2.581. -/
+noncomputable def horizontalLayer {X : Type*} [MeasurableSpace X] [StandardBorelSpace X]
+    [Nonempty X] (μ : AtomlessDepthLaw X) (l : ℝ) : ProbabilityMeasure X := by
+  have : IsFiniteMeasure (depthRescale μ.1) := by unfold depthRescale; infer_instance
+  exact ((depthRescale μ.1).condKernel l).toProbabilityMeasure
+
+/-- For two probability laws with atomless real depth and nonempty standard Borel horizontal
+space equipped with a pseudo-extended metric, the squared layerwise transport cost is the
+quadratic depth transport cost plus the integral of the quadratic horizontal transport costs
+against Lebesgue measure on the unit interval. The value may be infinite.
+
+Sources: Kim, Pass and Schneider, Definition 2.2, equation (2-1),
+https://doi.org/10.2140/paa.2020.2.581; the extended-valued version is used here. -/
+noncomputable def layerwiseCost {X : Type*} [PseudoEMetricSpace X] [MeasurableSpace X]
+    [StandardBorelSpace X] [Nonempty X] (μ ν : AtomlessDepthLaw X) : ℝ≥0∞ :=
+  transportCost 2 (μ.1.map Prod.fst) (ν.1.map Prod.fst) +
+    ∫⁻ l in Icc (0 : ℝ) 1, transportCost 2 (horizontalLayer μ l) (horizontalLayer ν l)
+
+/-- Lebesgue probability on the unit rectangle with depth interval `[a,a+1]` and horizontal
+interval `[0,1]`. The first coordinate is depth. Each measure has compact support and is
+absolutely continuous with respect to planar Lebesgue measure.
+
+Sources: explicit example derived here for Corollary 2.6 of Kim, Pass and Schneider,
+https://doi.org/10.2140/paa.2020.2.581. -/
+noncomputable def unitRectangle (a : ℝ) : AtomlessDepthLaw ℝ :=
+  ⟨(QuadraticTransport.unitSlab a).prod (QuadraticTransport.unitSlab 0), by
+    rw [ProbabilityMeasure.toMeasure_prod, Measure.fst_prod]
+    change NullSingletonClass (volume.restrict (Icc a (a + 1)))
+    infer_instance⟩
+
+/-- For the uniform unit rectangles whose lower depth endpoints are the positive integers,
+with respective probability weights `1/(k(k+1))`, every candidate joint probability with
+atomless depth has infinite layerwise Fréchet energy. This already holds for its depth term,
+regardless of its horizontal layers or of whether the candidate has finite second moment.
+
+Sources: counterexample derived here to omitting a finite expected cost hypothesis in
+Kim, Pass and Schneider, Corollary 2.6, https://doi.org/10.2140/paa.2020.2.581. -/
+theorem unitRectangle_layerwiseEnergy_eq_top (μ : AtomlessDepthLaw ℝ) :
+    (∑' n : ℕ, ENNReal.ofReal (1 / (((n : ℝ) + 1) * (n + 2))) *
+      layerwiseCost μ (unitRectangle (n + 1))) = ∞ := by
+  apply top_unique
+  rw [← QuadraticTransport.unitSlab_energy_eq_top (μ.1.map Prod.fst)]
+  apply ENNReal.tsum_le_tsum
+  intro n
+  unfold layerwiseCost unitRectangle
+  rw [ProbabilityMeasure.map_fst_prod]
+  exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (zero_le _)) (zero_le _)
+
+/-- For finitely many input probability laws of atomless real depth on a nonempty standard
+Borel pseudo-extended metric horizontal space, compare two candidates. Suppose the first has
+no larger weighted quadratic transport cost in depth and, at almost every uniform rank, no
+larger weighted quadratic horizontal cost. For finite nonnegative weights and measurable
+horizontal cost functions for both candidates, its weighted layerwise cost is no larger.
+In particular minimizers of the component costs minimize the total cost.
+
+Sources: Kim, Pass and Schneider, Proposition 2.5 (sufficiency, finite input family),
+https://doi.org/10.2140/paa.2020.2.581. -/
+theorem layerwiseCost_sum_le_of_components {X ι : Type*} [PseudoEMetricSpace X] [MeasurableSpace X]
+    [StandardBorelSpace X] [Nonempty X] [Fintype ι] (w : ι → ℝ≥0) (ν : ι → AtomlessDepthLaw X)
+    (μ η : AtomlessDepthLaw X)
+    (hm : ∀ i, Measurable (fun l ↦ transportCost 2 (horizontalLayer μ l) (horizontalLayer (ν i) l)))
+    (he : ∀ i, Measurable (fun l ↦ transportCost 2 (horizontalLayer η l) (horizontalLayer (ν i) l)))
+    (hd : ∑ i, (w i : ℝ≥0∞) * transportCost 2 (μ.1.map Prod.fst) ((ν i).1.map Prod.fst) ≤
+      ∑ i, (w i : ℝ≥0∞) * transportCost 2 (η.1.map Prod.fst) ((ν i).1.map Prod.fst))
+    (hl : ∀ᵐ l ∂volume.restrict (Icc (0 : ℝ) 1),
+      ∑ i, (w i : ℝ≥0∞) * transportCost 2 (horizontalLayer μ l) (horizontalLayer (ν i) l) ≤
+        ∑ i, (w i : ℝ≥0∞) * transportCost 2 (horizontalLayer η l) (horizontalLayer (ν i) l)) :
+    ∑ i, (w i : ℝ≥0∞) * layerwiseCost μ (ν i) ≤ ∑ i, (w i : ℝ≥0∞) * layerwiseCost η (ν i) := by
+  simp only [layerwiseCost, mul_add, Finset.sum_add_distrib]
+  apply add_le_add hd
+  have h := lintegral_mono_ae hl
+  simp only [lintegral_finsetSum Finset.univ (fun i _ ↦ measurable_const.mul (hm i)),
+    lintegral_finsetSum Finset.univ (fun i _ ↦ measurable_const.mul (he i)),
+    lintegral_const_mul' _ _ ENNReal.coe_ne_top] at h
+  exact h
 
 end RootSystemMeasure

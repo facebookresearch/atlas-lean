@@ -44,7 +44,7 @@ theorem slabWeight_hasSum : HasSum (fun n : ℕ ↦ 1 / (((n : ℝ) + 1) * (n + 
     | succ n ih =>
       rw [Finset.sum_range_succ, ih, Nat.cast_succ]
       field_simp
-      <;> ring
+      ring
   simp_rw [h]
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub
     (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
@@ -93,7 +93,8 @@ theorem unitSlab_energy_eq_top (η : ProbabilityMeasure ℝ) :
     rw [hcover, measure_univ] at hz
     exact one_ne_zero hz
   let b := (η : Measure ℝ) (Iic (r : ℝ))
-  have hb : 0 < ENNReal.ofReal (1 / 8) * b := mul_pos (by norm_num) (pos_iff_ne_zero.mpr hr)
+  have hb : 0 < ENNReal.ofReal (1 / 8) * b :=
+    pos_iff_ne_zero.mpr (mul_ne_zero (by norm_num) hr)
   by_contra hfin
   have hsmall := (ENNReal.tendsto_atTop_zero_of_tsum_ne_top hfin).eventually_lt_const hb
   obtain ⟨n, hn, hsmall⟩ := ((eventually_ge_atTop (2 * r)).and hsmall).exists
@@ -106,10 +107,11 @@ theorem unitSlab_energy_eq_top (η : ProbabilityMeasure ℝ) :
   apply (not_lt_of_ge ?_) hsmall
   calc
     ENNReal.ofReal (1 / 8) * b ≤ ENNReal.ofReal ((1 / (((n : ℝ) + 1) * (n + 2))) *
-        (((n : ℝ) + 1) / 2) ^ 2) * b := mul_le_mul_right' (ENNReal.ofReal_le_ofReal hnum) b
+        (((n : ℝ) + 1) / 2) ^ 2) * b :=
+        mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hnum) (zero_le _)
     _ = ENNReal.ofReal (1 / (((n : ℝ) + 1) * (n + 2))) *
         (ENNReal.ofReal ((((n : ℝ) + 1) / 2) ^ 2) * b) := by
       rw [ENNReal.ofReal_mul (by positivity), mul_assoc]
-    _ ≤ _ := mul_le_mul_left' hlow _
+    _ ≤ _ := mul_le_mul_of_nonneg_left hlow (zero_le _)
 
 end QuadraticTransport
