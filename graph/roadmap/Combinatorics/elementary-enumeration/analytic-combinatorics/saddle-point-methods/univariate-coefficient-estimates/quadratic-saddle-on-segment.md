@@ -16,8 +16,8 @@ $$\frac{1}{2\pi i}\int_{C_n}F_n(z)\,dz\sim\epsilon_n e^{-i\phi_n/2}\frac{e^{f_n(
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VIII.3, Theorem VIII.3 and its descending-line case of (18), Eqs. (14)–(19), pp. 551–553](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VIII.3, Eqs. (14)–(19) and Theorem VIII.3, printed pp. 551–553](https://ac.cs.princeton.edu/home/AC.pdf). The theorem assumes that the two endpoints of the original contour lie in opposite valleys. The estimate under the straight central segment and negligible-tail hypotheses stated here, without that endpoint condition, is derived here from the quadratic approximation and oriented Gaussian completion in (15)–(19).
 
 ## Expansion
 
-Formalize the straight-segment case of Theorem VIII.3, including the contour orientation in (18)–(19).
+Formalize the estimate with the stated straight central segment and the sign determined by its orientation.
