@@ -42,8 +42,9 @@ open WantedExt.Biology.FilamentAngleBistabilityWanted
 size `S = y + ŷ` (the sum of their edge positions), at the state `x = (S, ω, ω')`:
 `S' = (v sin ω - (f_stress(S) + f_mem) / (μ_A L)) + (v sin ω' - (f_stress(S) + f_mem) / (μ_A L))`,
 the sum of the two edge velocities, and, for each angle `θ ∈ {ω, ω'}`,
-`θ' = m(θ) cos θ ((f_stress(S) - f_mem) / 4 + h(θ))`, with `h` the twisting torque
-`twistingTorque μT μTM φ₀ φBar` and `m = 1 / g` the multiplier of the angle equation.
+`θ' = m(θ) cos θ ((f_stress(S) - f_mem) / 4 + h(θ))`, with `m` any multiplier (the source's
+`1 / g`) and `h(θ) = μ_T (π - 2θ - φ₀) - 2θ μ̄_TM (π - 2θ - φ̄)₊` the twisting torque
+`twistingTorque μT μTM φ₀ φBar`. When `μ_A L = 0` the division gives `x / 0 = 0`.
 
 Source: S. Hirsch, A. Manhart and C. Schmeiser, "Mathematical modeling of myosin induced
 bistability of lamellipodial fragments", Journal of Mathematical Biology 74 (2017), 1–22,
@@ -54,14 +55,15 @@ noncomputable def coupledField (m : ℝ → ℝ) (μT μTM φ₀ φBar v μA L f
     angleField m μT μTM φ₀ φBar (fStress x.1) fMem x.2.1,
     angleField m μT μTM φ₀ φBar (fStress x.1) fMem x.2.2)
 
-/-- **Asymptotic stability of a point.** `xs` is Lyapunov stable for `x' = f(x)`, and there is
+/-- **Local asymptotic stability of a point.** For a vector field `f` on a real normed space,
+`xs` is Lyapunov stable for `x' = f(x)`, and there is
 `r > 0` such that every forward solution `x` (defined for all `t ≥ 0`) with `‖x 0 - xs‖ < r`
 converges to `xs` as `t → ∞`. Like `IsLyapunovStable`, it is relative to forward solutions and
 does not assert that they exist.
 
 Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.1, Definition 4.1
 (p. 112), with the equilibrium shifted from the origin to `xs`. -/
-def IsAsymptoticallyStable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : E → E)
+def IsLocallyAsymptoticallyStable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : E → E)
     (xs : E) : Prop :=
   IsLyapunovStable f xs ∧ ∃ r > 0, ∀ x : ℝ → E, IsForwardSolution f x → ‖x 0 - xs‖ < r →
     Tendsto x atTop (𝓝 xs)
@@ -78,7 +80,7 @@ with `0 < f_stress' < ε` everywhere and taking every value `c` with `|c| ≤ δ
 `2 C δ < ω₁₀ - ω₃₀`, and for each of the four pairs `(a, b)` with `a, b ∈ {ω₁₀, ω₃₀}` the
 coupled field `coupledField` has an equilibrium `(S, ω, ω')` such that:
 
-1. it is asymptotically stable;
+1. it is locally asymptotically stable;
 2. `ω` and `ω'` lie in `(0, π/2)` with `|ω - a| ≤ C δ` and `|ω' - b| ≤ C δ`, and `ω = ω'` when
    `a = b`;
 3. the two edge velocities there are `v sin ω - (f_stress(S) + f_mem) / (μ_A L) =
@@ -89,18 +91,19 @@ coupled field `coupledField` has an equilibrium `(S, ω, ω')` such that:
 Source: S. Hirsch, A. Manhart and C. Schmeiser, "Mathematical modeling of myosin induced
 bistability of lamellipodial fragments", Journal of Mathematical Biology 74 (2017), 1–22,
 Section 6, Theorem 3 and Eqs. (18)–(26), https://doi.org/10.1007/s00285-016-1008-2. The source
-does not prove the theorem in this form: it does not assume that `f_stress` takes the values
-`|c| ≤ δ`, without which a steady state need not exist (for `f_stress(s) = 1 + ε arctan s`,
-`f_mem = 0` and `μ_A v L ≤ 1/2`, Eq. (25) has no solution); it leaves `v > 0` implicit; it writes
-the distances to `ω₁₀` and `ω₃₀` as `O(f_mem + μ_A v L)`; it has `1 / g` for a specific `g` in
-place of `m`; and, as in `filament_angle_bistability`, the assumption `φ₀ > 0` strengthens its
-angle assumptions so that the upper ordering is strict. -/
+does not prove the theorem in this form: it does not assume that `f_stress` takes every value
+`c` with `|c| ≤ δ`; it leaves `v > 0` implicit; it writes the distances to `ω₁₀` and `ω₃₀` as
+`O(f_mem + μ_A v L)` and does not state the bound `2 C δ < ω₁₀ - ω₃₀`; it says "stable", read
+here as local asymptotic stability relative to forward solutions; it has `1 / g` for a specific
+`g` in place of `m`; and, as in `filament_angle_bistability`, the assumption `φ₀ > 0`
+strengthens its angle assumptions so that the upper ordering is strict. The assumptions that
+`f_stress` is continuously differentiable and that `f_stress' < ε` are the source's; the
+conclusions hold without them. -/
 public theorem_wanted coupled_lamellipodia_steady_states (μT μTM φ₀ φBar μA L : ℝ)
     (hμT : 0 < μT) (hφ₀ : 0 < φ₀) (hφ₀Bar : φ₀ < φBar) (hφBar : φBar < Real.pi)
     (hμA : 0 < μA) (hL : 0 < L)
-    (hmyosin : μTM / μT >
-      (φBar + Real.pi - 2 * φ₀ +
-        2 * Real.sqrt ((Real.pi - φ₀) * (φBar - φ₀))) / (Real.pi - φBar) ^ 2)
+    (hmyosin : (φBar + Real.pi - 2 * φ₀ +
+        2 * Real.sqrt ((Real.pi - φ₀) * (φBar - φ₀))) / (Real.pi - φBar) ^ 2 < μTM / μT)
     (m : ℝ → ℝ) (hm : ContinuousOn m angleDomain)
     (hmpos : ∀ ω ∈ angleDomain, 0 < m ω) :
     ∃ ω₃₀ : ℝ, 0 < ω₃₀ ∧ ω₃₀ < (Real.pi - φBar) / 2 ∧
@@ -116,7 +119,7 @@ public theorem_wanted coupled_lamellipodia_steady_states (μT μTM φ₀ φBar �
           ∀ a b : ℝ, (a = ω₁₀ ∨ a = ω₃₀) → (b = ω₁₀ ∨ b = ω₃₀) →
             ∃ S ω ω' : ℝ,
               coupledField m μT μTM φ₀ φBar v μA L fMem fStress (S, ω, ω') = 0 ∧
-              IsAsymptoticallyStable (coupledField m μT μTM φ₀ φBar v μA L fMem fStress)
+              IsLocallyAsymptoticallyStable (coupledField m μT μTM φ₀ φBar v μA L fMem fStress)
                 (S, ω, ω') ∧
               ω ∈ Set.Ioo 0 (Real.pi / 2) ∧ ω' ∈ Set.Ioo 0 (Real.pi / 2) ∧
               |ω - a| ≤ C * δ ∧ |ω' - b| ≤ C * δ ∧ (a = b → ω = ω') ∧
