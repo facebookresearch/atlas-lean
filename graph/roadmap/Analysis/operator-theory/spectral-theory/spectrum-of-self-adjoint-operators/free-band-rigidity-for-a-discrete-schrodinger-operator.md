@@ -13,7 +13,7 @@ Let $W_0$ be the free operator, the case $b_n=0$ for every $n$. If the **entire 
 ## Proof depends on
 
 - [Positivity iff spectrum nonnegative](positive-iff-spectrum-nonneg.md)
-- [Cauchy–Schwarz for a positive semidefinite Hermitian form](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources
 
