@@ -1,6 +1,6 @@
 # Common domain for a sum of unbounded spectral integrals
 
-Let $P$ be a projection-valued measure on the Borel subsets of $\mathbb R$ acting on a separable complex Hilbert space $H$. For $x\in H$ write $\mu_x(E)=\|P(E)x\|^2$. For a complex Borel symbol $h$, denote its spectral integral by $T_h$, acting by norm limits of bounded truncations on $D_h=\{x\in H:\int |h|^2\,d\mu_x<\infty\}$.
+Let $P$ be a projection-valued measure on the Borel subsets of $\mathbb R$ acting on a separable complex Hilbert space $H$. For $x\in H$ write $\mu_x(E)=\|P(E)x\|^2$. For a complex Borel symbol $h:\mathbb R\to\mathbb C$, set $D_h=\{x\in H:\int |h|^2\,d\mu_x<\infty\}$ and $h_n=h\,\mathbf 1_{\{|h|\le n\}}$. For $x\in D_h$ define $T_hx=\lim_{n\to\infty}(\int h_n\,dP)x$ in the Hilbert norm, using bounded spectral integration inside the limit.
 
 Let $f,g:\mathbb R\to\mathbb C$ be Borel and $\alpha,\beta\in\mathbb C$. In the algebraic sum $\alpha T_f+\beta T_g$ each scalar multiple retains the domain of its operator, even if that scalar is zero. Then
 
@@ -22,5 +22,5 @@ The inclusion means equality of the two actions on the common domain, not equali
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=116), AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.2, (3.29)–(3.30) and the linear-combination clause (3.32), p. 104, including the common-cutoff proof at the foot of the page. The complex-symbol domain and its truncations are introduced on p. 103.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=116), AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.2, (3.29)–(3.30) and the linear-combination clause (3.32), p. 104, including the common-cutoff proof at the foot of the page. The complex-symbol domain, cutoff and norm limit are (3.26)–(3.28), p. 103.
 - Pinned mathlib4: [`LinearPMap.smul_domain`, `LinearPMap.add_domain` and `LinearPMap.add_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/LinearPMap.lean#L428-L482), for the partial-operator domain conventions, not the spectral inclusion.
