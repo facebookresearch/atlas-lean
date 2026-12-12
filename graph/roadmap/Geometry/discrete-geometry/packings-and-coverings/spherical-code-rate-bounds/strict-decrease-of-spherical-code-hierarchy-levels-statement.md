@@ -11,6 +11,11 @@ Both assertions compare consecutive levels, including the first step from level 
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 - [Sidelnikov localization of spherical code bounds](sidelnikov-localized-rates.md)
 
+## Proof depends on
+
+- [Strict decrease of the spherical code level rates, as a statement](strict-decrease-of-level-rates.md)
+- [Strict decrease of the localized spherical code level rates, as a statement](strict-decrease-of-localized-level-rates.md)
+
 ## Sources
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): Corollary 1.3, p. 31.
