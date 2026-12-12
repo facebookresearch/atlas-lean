@@ -302,61 +302,21 @@ private lemma hcont1 : Continuous fun p : plane => p 1 := by
   have h := ContinuousLinearMap.continuous (EuclideanSpace.proj (1 : Fin 2) : plane →L[ℝ] ℝ)
   simpa only [EuclideanSpace.coe_proj] using h
 
+/-- The open box `(a, b) × (c, d)` is an open subset of the plane. -/
+private lemma isOpen_box (a b c d : ℝ) :
+    IsOpen {p : plane | a < p 0 ∧ p 0 < b ∧ c < p 1 ∧ p 1 < d} :=
+  (isOpen_lt continuous_const hcont0).inter ((isOpen_lt hcont0 continuous_const).inter
+    ((isOpen_lt continuous_const hcont1).inter (isOpen_lt hcont1 continuous_const)))
+
 private lemma open1_sub : open1 ⊆ interior (O1 ∪ O2) := by
-  apply interior_maximal
-  · intro p hp
-    have hp' : 0 < p 0 ∧ p 0 < 1 ∧ 0 < p 1 ∧ p 1 < 1 := hp
-    obtain ⟨h1, h2, h3, h4⟩ := hp'
-    refine Or.inl ?_
-    have g : (0:ℝ) ≤ p 0 ∧ p 0 ≤ 1 ∧ (0:ℝ) ≤ p 1 ∧ p 1 ≤ 1 :=
-      ⟨le_of_lt h1, le_of_lt h2, le_of_lt h3, le_of_lt h4⟩
-    exact g
-  · have e : open1 = (fun p : plane => p 0) ⁻¹' Set.Ioo (0:ℝ) 1 ∩
-        (fun p : plane => p 1) ⁻¹' Set.Ioo (0:ℝ) 1 := by
-      ext p
-      constructor
-      · intro h
-        have h' : 0 < p 0 ∧ p 0 < 1 ∧ 0 < p 1 ∧ p 1 < 1 := h
-        obtain ⟨h1, h2, h3, h4⟩ := h'
-        exact ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
-      · intro h
-        have h' : (p 0 ∈ Set.Ioo (0:ℝ) 1) ∧ (p 1 ∈ Set.Ioo (0:ℝ) 1) := h
-        obtain ⟨g1, g2⟩ := h'
-        have h12 : 0 < p 0 ∧ p 0 < 1 := g1
-        have h34 : 0 < p 1 ∧ p 1 < 1 := g2
-        obtain ⟨h1, h2⟩ := h12
-        obtain ⟨h3, h4⟩ := h34
-        exact ⟨h1, h2, h3, h4⟩
-    rw [e]
-    exact IsOpen.inter (isOpen_Ioo.preimage hcont0) (isOpen_Ioo.preimage hcont1)
+  refine interior_maximal ?_ (isOpen_box 0 1 0 1)
+  rintro p ⟨h1, h2, h3, h4⟩
+  exact Or.inl ⟨h1.le, h2.le, h3.le, h4.le⟩
 
 private lemma open2_sub : open2 ⊆ interior (O1 ∪ O2) := by
-  apply interior_maximal
-  · intro p hp
-    have hp' : 2 < p 0 ∧ p 0 < 3 ∧ 0 < p 1 ∧ p 1 < 1 := hp
-    obtain ⟨h1, h2, h3, h4⟩ := hp'
-    refine Or.inr ?_
-    have g : (2:ℝ) ≤ p 0 ∧ p 0 ≤ 3 ∧ (0:ℝ) ≤ p 1 ∧ p 1 ≤ 1 :=
-      ⟨le_of_lt h1, le_of_lt h2, le_of_lt h3, le_of_lt h4⟩
-    exact g
-  · have e : open2 = (fun p : plane => p 0) ⁻¹' Set.Ioo (2:ℝ) 3 ∩
-        (fun p : plane => p 1) ⁻¹' Set.Ioo (0:ℝ) 1 := by
-      ext p
-      constructor
-      · intro h
-        have h' : 2 < p 0 ∧ p 0 < 3 ∧ 0 < p 1 ∧ p 1 < 1 := h
-        obtain ⟨h1, h2, h3, h4⟩ := h'
-        exact ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
-      · intro h
-        have h' : (p 0 ∈ Set.Ioo (2:ℝ) 3) ∧ (p 1 ∈ Set.Ioo (0:ℝ) 1) := h
-        obtain ⟨g1, g2⟩ := h'
-        have h12 : 2 < p 0 ∧ p 0 < 3 := g1
-        have h34 : 0 < p 1 ∧ p 1 < 1 := g2
-        obtain ⟨h1, h2⟩ := h12
-        obtain ⟨h3, h4⟩ := h34
-        exact ⟨h1, h2, h3, h4⟩
-    rw [e]
-    exact IsOpen.inter (isOpen_Ioo.preimage hcont0) (isOpen_Ioo.preimage hcont1)
+  refine interior_maximal ?_ (isOpen_box 2 3 0 1)
+  rintro p ⟨h1, h2, h3, h4⟩
+  exact Or.inr ⟨h1.le, h2.le, h3.le, h4.le⟩
 
 private lemma openUnion_sub_interior : open1 ∪ open2 ⊆ interior (O1 ∪ O2) := by
   intro p hp
@@ -458,352 +418,81 @@ theorem adj_P_t : VisAdj (coord .P) (coord .t) := by
 
 -- Non-adjacency facts, each witnessed by an interior point on the segment.
 
-theorem not_adj_s_B : ¬ VisAdj (coord .s) (coord .B) := by
-  unfold VisAdj
-  simp only [coord]
+/-- If the point `(1 - u) • a + u • b` of the segment from `a` to `b`, with `0 ≤ u ≤ 1`,
+lies in one of the open squares `open1`, `open2`, then `a` and `b` are not
+visibility-adjacent. -/
+private lemma not_visAdj_of_mem_open {a b : plane} (u : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1)
+    (h : (1 - u) • a + u • b ∈ open1 ∪ open2) : ¬ VisAdj a b := by
   intro hsub
-  have hmem : WithLp.toLp 2 ![1/5, 1/5] ∈ segment ℝ VisibilityInstance.s B := by
+  have hmem : (1 - u) • a + u • b ∈ segment ℝ a b := by
     rw [segment_eq_image]
-    refine ⟨3/5, by show (0:ℝ) ≤ 3/5 ∧ 3/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 3/5) • VisibilityInstance.s + (3/5) • B) i
-      = (WithLp.toLp 2 ![1/5, 1/5] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, s0, s1, B0, B1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![1/5, 1/5] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inl ?_
-    simp only [open1, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1 ∧ (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1
-    norm_num
-  exact hG hI
+    exact ⟨u, ⟨hu0, hu1⟩, rfl⟩
+  exact hsub hmem (openUnion_sub_interior h)
+
+theorem not_adj_s_B : ¬ VisAdj (coord .s) (coord .B) := by
+  refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inl ?_)
+  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, B0, B1]
+  norm_num
 
 theorem not_adj_s_C : ¬ VisAdj (coord .s) (coord .C) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![1/5, 4/5] ∈ segment ℝ VisibilityInstance.s C := by
-    rw [segment_eq_image]
-    refine ⟨3/5, by show (0:ℝ) ≤ 3/5 ∧ 3/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 3/5) • VisibilityInstance.s + (3/5) • C) i
-      = (WithLp.toLp 2 ![1/5, 4/5] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, s0, s1, C0, C1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![1/5, 4/5] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inl ?_
-    simp only [open1, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1 ∧ (0:ℝ) < 4/5 ∧ (4/5:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inl ?_)
+  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, C0, C1]
+  norm_num
 
 theorem not_adj_s_E : ¬ VisAdj (coord .s) (coord .E) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![1/5, 3/10] ∈ segment ℝ VisibilityInstance.s E := by
-    rw [segment_eq_image]
-    refine ⟨2/5, by show (0:ℝ) ≤ 2/5 ∧ 2/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 2/5) • VisibilityInstance.s + (2/5) • E) i
-      = (WithLp.toLp 2 ![1/5, 3/10] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, s0, s1, E0, E1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![1/5, 3/10] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inl ?_
-    simp only [open1, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1 ∧ (0:ℝ) < 3/10 ∧ (3/10:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inl ?_)
+  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, E0, E1]
+  norm_num
 
 theorem not_adj_s_F : ¬ VisAdj (coord .s) (coord .F) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![1/5, 7/20] ∈
-      segment ℝ VisibilityInstance.s VisibilityInstance.cBotR := by
-    rw [segment_eq_image]
-    refine ⟨3/10, by show (0:ℝ) ≤ 3/10 ∧ 3/10 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 3/10) • VisibilityInstance.s + (3/10) • VisibilityInstance.cBotR) i
-      = (WithLp.toLp 2 ![1/5, 7/20] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, s0, s1, cBotR0, cBotR1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![1/5, 7/20] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inl ?_
-    simp only [open1, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1 ∧ (0:ℝ) < 7/20 ∧ (7/20:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (3/10) (by norm_num) (by norm_num) (Or.inl ?_)
+  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, cBotR0, cBotR1]
+  norm_num
 
 theorem not_adj_s_P : ¬ VisAdj (coord .s) (coord .P) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![1/5, 13/20] ∈
-      segment ℝ VisibilityInstance.s VisibilityInstance.cTopR := by
-    rw [segment_eq_image]
-    refine ⟨3/10, by show (0:ℝ) ≤ 3/10 ∧ 3/10 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 3/10) • VisibilityInstance.s + (3/10) • VisibilityInstance.cTopR) i
-      = (WithLp.toLp 2 ![1/5, 13/20] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, s0, s1, cTopR0, cTopR1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![1/5, 13/20] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inl ?_
-    simp only [open1, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1 ∧ (0:ℝ) < 13/20 ∧ (13/20:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (3/10) (by norm_num) (by norm_num) (Or.inl ?_)
+  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, cTopR0, cTopR1]
+  norm_num
 
 theorem not_adj_s_Q : ¬ VisAdj (coord .s) (coord .Q) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![1/5, 7/10] ∈ segment ℝ VisibilityInstance.s Q := by
-    rw [segment_eq_image]
-    refine ⟨2/5, by show (0:ℝ) ≤ 2/5 ∧ 2/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 2/5) • VisibilityInstance.s + (2/5) • Q) i
-      = (WithLp.toLp 2 ![1/5, 7/10] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, s0, s1, Q0, Q1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![1/5, 7/10] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inl ?_
-    simp only [open1, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1 ∧ (0:ℝ) < 7/10 ∧ (7/10:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inl ?_)
+  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, Q0, Q1]
+  norm_num
 
 theorem not_adj_s_t : ¬ VisAdj (coord .s) (coord .t) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![1/2, 1/2] ∈
-      segment ℝ VisibilityInstance.s VisibilityInstance.t := by
-    rw [segment_eq_image]
-    refine ⟨3/10, by show (0:ℝ) ≤ 3/10 ∧ 3/10 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 3/10) • VisibilityInstance.s + (3/10) • VisibilityInstance.t) i
-      = (WithLp.toLp 2 ![1/2, 1/2] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, s0, s1, t0, t1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![1/2, 1/2] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inl ?_
-    simp only [open1, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (0:ℝ) < 1/2 ∧ (1/2:ℝ) < 1 ∧ (0:ℝ) < 1/2 ∧ (1/2:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (3/10) (by norm_num) (by norm_num) (Or.inl ?_)
+  simp only [open1, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, s0, s1, t0, t1]
+  norm_num
 
 theorem not_adj_A_t : ¬ VisAdj (coord .A) (coord .t) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![12/5, 3/10] ∈
-      segment ℝ VisibilityInstance.cBotL VisibilityInstance.t := by
-    rw [segment_eq_image]
-    refine ⟨3/5, by show (0:ℝ) ≤ 3/5 ∧ 3/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 3/5) • VisibilityInstance.cBotL + (3/5) • VisibilityInstance.t) i
-      = (WithLp.toLp 2 ![12/5, 3/10] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, cBotL0, cBotL1, t0, t1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![12/5, 3/10] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inr ?_
-    simp only [open2, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (2:ℝ) < 12/5 ∧ (12/5:ℝ) < 3 ∧ (0:ℝ) < 3/10 ∧ (3/10:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inr ?_)
+  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, cBotL0, cBotL1, t0, t1]
+  norm_num
 
 theorem not_adj_B_t : ¬ VisAdj (coord .B) (coord .t) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![5/2, 1/4] ∈
-      segment ℝ B VisibilityInstance.t := by
-    rw [segment_eq_image]
-    refine ⟨1/2, by show (0:ℝ) ≤ 1/2 ∧ 1/2 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 1/2) • B + (1/2) • VisibilityInstance.t) i
-      = (WithLp.toLp 2 ![5/2, 1/4] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, B0, B1, t0, t1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![5/2, 1/4] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inr ?_
-    simp only [open2, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (2:ℝ) < 5/2 ∧ (5/2:ℝ) < 3 ∧ (0:ℝ) < 1/4 ∧ (1/4:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (1/2) (by norm_num) (by norm_num) (Or.inr ?_)
+  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, B0, B1, t0, t1]
+  norm_num
 
 theorem not_adj_C_t : ¬ VisAdj (coord .C) (coord .t) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![5/2, 3/4] ∈
-      segment ℝ C VisibilityInstance.t := by
-    rw [segment_eq_image]
-    refine ⟨1/2, by show (0:ℝ) ≤ 1/2 ∧ 1/2 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 1/2) • C + (1/2) • VisibilityInstance.t) i
-      = (WithLp.toLp 2 ![5/2, 3/4] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, C0, C1, t0, t1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![5/2, 3/4] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inr ?_
-    simp only [open2, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (2:ℝ) < 5/2 ∧ (5/2:ℝ) < 3 ∧ (0:ℝ) < 3/4 ∧ (3/4:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (1/2) (by norm_num) (by norm_num) (Or.inr ?_)
+  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, C0, C1, t0, t1]
+  norm_num
 
 theorem not_adj_D_t : ¬ VisAdj (coord .D) (coord .t) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![12/5, 7/10] ∈
-      segment ℝ VisibilityInstance.cTopL VisibilityInstance.t := by
-    rw [segment_eq_image]
-    refine ⟨3/5, by show (0:ℝ) ≤ 3/5 ∧ 3/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 3/5) • VisibilityInstance.cTopL + (3/5) • VisibilityInstance.t) i
-      = (WithLp.toLp 2 ![12/5, 7/10] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, cTopL0, cTopL1, t0, t1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![12/5, 7/10] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inr ?_
-    simp only [open2, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (2:ℝ) < 12/5 ∧ (12/5:ℝ) < 3 ∧ (0:ℝ) < 7/10 ∧ (7/10:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (3/5) (by norm_num) (by norm_num) (Or.inr ?_)
+  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, cTopL0, cTopL1, t0, t1]
+  norm_num
 
 theorem not_adj_E_t : ¬ VisAdj (coord .E) (coord .t) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![14/5, 1/5] ∈
-      segment ℝ E VisibilityInstance.t := by
-    rw [segment_eq_image]
-    refine ⟨2/5, by show (0:ℝ) ≤ 2/5 ∧ 2/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 2/5) • E + (2/5) • VisibilityInstance.t) i
-      = (WithLp.toLp 2 ![14/5, 1/5] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, E0, E1, t0, t1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![14/5, 1/5] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inr ?_
-    simp only [open2, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (2:ℝ) < 14/5 ∧ (14/5:ℝ) < 3 ∧ (0:ℝ) < 1/5 ∧ (1/5:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inr ?_)
+  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, E0, E1, t0, t1]
+  norm_num
 
 theorem not_adj_Q_t : ¬ VisAdj (coord .Q) (coord .t) := by
-  unfold VisAdj
-  simp only [coord]
-  intro hsub
-  have hmem : WithLp.toLp 2 ![14/5, 4/5] ∈
-      segment ℝ Q VisibilityInstance.t := by
-    rw [segment_eq_image]
-    refine ⟨2/5, by show (0:ℝ) ≤ 2/5 ∧ 2/5 ≤ 1; norm_num, ?_⟩
-    ext i
-    show ((1 - 2/5) • Q + (2/5) • VisibilityInstance.t) i
-      = (WithLp.toLp 2 ![14/5, 4/5] : plane) i
-    fin_cases i <;>
-      simp only [Fin.mk_zero, Fin.mk_one, PiLp.toLp_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.tail_cons, seg_c0, seg_c1, Q0, Q1, t0, t1] <;>
-      norm_num
-  have hG := hsub hmem
-  have hI : WithLp.toLp 2 ![14/5, 4/5] ∈
-      interior (VisibilityInstance.O1 ∪ VisibilityInstance.O2) := by
-    apply openUnion_sub_interior
-    refine Or.inr ?_
-    simp only [open2, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.tail_cons]
-    show (2:ℝ) < 14/5 ∧ (14/5:ℝ) < 3 ∧ (0:ℝ) < 4/5 ∧ (4/5:ℝ) < 1
-    norm_num
-  exact hG hI
+  refine not_visAdj_of_mem_open (2/5) (by norm_num) (by norm_num) (Or.inr ?_)
+  simp only [open2, Set.mem_ofPred_eq, coord, seg_c0, seg_c1, Q0, Q1, t0, t1]
+  norm_num
 
 -- Per-step lower bound: potential drop plus bonus.
 
