@@ -20,15 +20,15 @@ import Mathlib.Tactic.Ring
 # Maximum character probability on rooted phylogenetic trees
 
 This module defines rooted phylogenetic trees and the single-character fully symmetric r-state
-model: character length, the parameter box, and extension and character probabilities. It proves
-Theorem 1 for rooted trees: for `r ≥ 2` states, the maximum character probability over
-`0 ≤ p e ≤ (r - 1) / r` is attained and equals `r ^ (-(l(χ, T) + 1))`. The root may have
-degree two or be a labelled leaf. The existing declaration names are kept for compatibility
-with the pinned interface.
+model: character length, the parameter box, and extension and character probabilities. It proves,
+following Tuffley and Steel (1997), the single-character maximum for rooted trees: for `r ≥ 2`
+states, the maximum character probability over `0 ≤ p e ≤ (r - 1) / r` is attained and equals
+`r ^ (-(l(χ, T) + 1))`. The root may have degree two or be a labelled leaf. The existing declaration
+names are kept for compatibility with the pinned interface.
 
 Sources: C. Tuffley and M. Steel, "Links between maximum likelihood and maximum parsimony under a
 simple model of site substitution", Bulletin of Mathematical Biology 59 (1997) 581–607,
-doi:10.1007/BF02459467, Definitions 1–2, equations (1)–(3), (13), Theorem 1.
+doi:10.1007/BF02459467.
 -/
 
 @[expose] public section
@@ -93,14 +93,14 @@ def InBox (p : Sym2 V → ℝ) : Prop :=
   ∀ e ∈ G.edgeSet, 0 ≤ p e ∧ p e ≤ ((Fintype.card S : ℝ) - 1) / Fintype.card S
 
 open Classical in
-/-- The probability of the extension `σ` in the fully symmetric model (equation (2)):
+/-- The probability of the extension `σ` in the fully symmetric model:
 `(1 / r) ∏_{e unchanged} (1 - p e) ∏_{e changed} p e / (r - 1)`. -/
 noncomputable def extProb (p : Sym2 V → ℝ) (σ : V → S) : ℝ :=
   (Fintype.card S : ℝ)⁻¹ * ∏ e ∈ G.edgeFinset,
     if Changed σ e then p e / ((Fintype.card S : ℝ) - 1) else 1 - p e
 
 open Classical in
-/-- The probability of the character `χ` (equation (3)): the sum over its extensions. -/
+/-- The probability of the character `χ`: the sum over its extensions. -/
 noncomputable def charProb (p : Sym2 V → ℝ) (χ : X → S) : ℝ :=
   ∑ σ ∈ Finset.univ.filter (IsExtension ℓ χ), extProb G p σ
 
@@ -627,11 +627,12 @@ private theorem box_upper {X S V : Type} [Fintype S] [Fintype V] [Nonempty X]
   exact corner_upper hS G hG ℓ χ A (Finset.filter_subset _ _)
 variable {X S : Type} [Fintype S]
 
-/-- **Theorem 1, rooted** (Tuffley and Steel 1997, equation (13)): for `r ≥ 2` states and a rooted
-phylogenetic tree, whose root may have degree two or be a labelled leaf, the maximum of
-`P[χ | T, p]` over the box `0 ≤ p e ≤ (r - 1) / r` is attained and equals `r ^ (-(l(χ, T) + 1))`.
+/-- **Maximum character probability on rooted phylogenetic trees**, following Tuffley and Steel
+(1997): for `r ≥ 2` states and a rooted phylogenetic tree, whose root may have degree two or be a
+labelled leaf, the maximum of `P[χ | T, p]` over the box `0 ≤ p e ≤ (r - 1) / r` is attained and
+equals `r ^ (-(l(χ, T) + 1))`.
 
-Source: Tuffley and Steel (1997), Theorem 1. -/
+Source: Tuffley and Steel (1997). -/
 public theorem isGreatest_charProb_rooted (hS : 2 ≤ Fintype.card S)
     (T : RootedPhyloTree X) (χ : X → S) :
     IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}

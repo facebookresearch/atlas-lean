@@ -76,26 +76,28 @@ private theorem exists_pow_mem_map_maximalIdeal (m : A) (hm : m ∈ maximalIdeal
 
 omit [IsLocalRing A] [Module.Finite 𝒪 A] [Module.Free 𝒪 A]
   [IsLocalHom (algebraMap 𝒪 A)] in
+/-- For a commutative local ring `𝒪`, a commutative `𝒪`-algebra `A` and `r : 𝒪`,
+base-changed to the residue field of `𝒪`, multiplication by `algebraMap 𝒪 A r` on `A`
+is scalar multiplication by `residue 𝒪 r`. -/
+private theorem baseChange_lmul_algebraMap (r : 𝒪) :
+    (Algebra.lmul 𝒪 A (algebraMap 𝒪 A r)).baseChange (ResidueField 𝒪) =
+      residue 𝒪 r • (1 : Module.End (ResidueField 𝒪) (ResidueField 𝒪 ⊗[𝒪] A)) := by
+  rw [← ResidueField.algebraMap_eq, algebraMap_smul, ← Algebra.algebraMap_eq_smul_one]
+  exact ((Module.End.baseChangeHom 𝒪 (ResidueField 𝒪) A).comp (Algebra.lmul 𝒪 A)).commutes r
+
+omit [IsLocalRing A] [Module.Finite 𝒪 A] [Module.Free 𝒪 A]
+  [IsLocalHom (algebraMap 𝒪 A)] in
 private theorem baseChange_lmul_eq_zero_of_mem {a : A}
     (ha : a ∈ (maximalIdeal 𝒪).map (algebraMap 𝒪 A)) :
     (Algebra.lmul 𝒪 A a).baseChange (ResidueField 𝒪) = 0 := by
-  refine Submodule.span_induction
-    (p := fun a _ => (Algebra.lmul 𝒪 A a).baseChange (ResidueField 𝒪) = 0)
-    ?_ ?_ ?_ ?_ ha
-  · rintro _ ⟨r, hr, rfl⟩
-    have h1 : Algebra.lmul 𝒪 A (algebraMap 𝒪 A r) = r • (1 : Module.End 𝒪 A) := by
-      ext b
-      simp [Algebra.smul_def]
-    rw [h1, LinearMap.baseChange_smul, LinearMap.baseChange_one,
-      ← algebraMap_smul (ResidueField 𝒪) r, ResidueField.algebraMap_eq,
-      (IsLocalRing.residue_eq_zero_iff r).mpr hr, zero_smul]
-  · change (Algebra.lmul 𝒪 A 0).baseChange (ResidueField 𝒪) = 0
-    rw [map_zero, LinearMap.baseChange_zero]
-  · intro a b _ _ ha hb
-    rw [map_add, LinearMap.baseChange_add, ha, hb, add_zero]
-  · intro a b _ hb
-    rw [smul_eq_mul, map_mul, Module.End.mul_eq_comp, LinearMap.baseChange_comp, hb,
-      LinearMap.comp_zero]
+  let f := (Module.End.baseChangeHom 𝒪 (ResidueField 𝒪) A).comp (Algebra.lmul 𝒪 A)
+  have hle : (maximalIdeal 𝒪).map (algebraMap 𝒪 A) ≤ RingHom.ker f := by
+    rw [Ideal.map_le_iff_le_comap]
+    intro r hr
+    rw [Ideal.mem_comap, RingHom.mem_ker]
+    change (Algebra.lmul 𝒪 A (algebraMap 𝒪 A r)).baseChange (ResidueField 𝒪) = 0
+    rw [baseChange_lmul_algebraMap, (IsLocalRing.residue_eq_zero_iff r).mpr hr, zero_smul]
+  exact RingHom.mem_ker.mp (hle ha)
 
 private theorem exists_monic_aeval_eq_zero_map_residue_eq_pow
     {F : Type w} [CommRing F] [Algebra 𝒪 F]
@@ -124,12 +126,7 @@ private theorem exists_monic_aeval_eq_zero_map_residue_eq_pow
     exact baseChange_lmul_eq_zero_of_mem hn
   have hkey : (Algebra.lmul 𝒪 A m).baseChange (ResidueField 𝒪) =
       f.baseChange (ResidueField 𝒪) - (residue 𝒪 c₀) • 1 := by
-    have h1 : Algebra.lmul 𝒪 A (algebraMap 𝒪 A c₀) = c₀ • (1 : Module.End 𝒪 A) := by
-      ext b
-      simp [Algebra.smul_def]
-    rw [hm, map_sub, LinearMap.baseChange_sub, hf, h1, LinearMap.baseChange_smul,
-      LinearMap.baseChange_one, ← algebraMap_smul (ResidueField 𝒪) c₀,
-      ResidueField.algebraMap_eq]
+    rw [hm, map_sub, LinearMap.baseChange_sub, hf, baseChange_lmul_algebraMap]
   have hchar : (f.baseChange (ResidueField 𝒪) - (residue 𝒪 c₀) • 1).charpoly =
       X ^ Module.finrank (ResidueField 𝒪) (ResidueField 𝒪 ⊗[𝒪] A) := by
     rw [← hkey]
