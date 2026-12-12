@@ -108,6 +108,16 @@ private theorem character_spec (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (a : ra
   (rootChar_spec hn hζ (chosenRoot_pow a) σ).trans
     (ratio_independent hn hζ ((chosenRoot_pow a).trans hu.symm) σ)
 
+/-- For a field extension `L/F`, `0 < n` and a primitive `n`-th root of unity `ζ` in `F`, the
+character of a radicand `a : radicals F L n` with `c ^ n = a.1` for some `c : Fˣ` is trivial. -/
+private theorem characterMap_eq_one_of_pow (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n)
+    (a : radicals F L n) {c : Fˣ} (hc : c ^ n = a.1) : characterMap hn hζ a = 1 := by
+  ext σ : 1
+  apply Subtype.ext (Units.map_injective (algebraMap F L).injective ?_)
+  have hcn : (liftUnit F L c) ^ n = liftUnit F L a.1 := by rw [← map_pow, hc]
+  change liftUnit F L (characterMap hn hζ a σ).1 = liftUnit F L (1 : Fˣ)
+  rw [map_one, character_spec hn hζ a hcn σ, scalar_fixed, div_self']
+
 private theorem fixedUnit [FiniteDimensional F L] [IsGalois F L] (u : Lˣ)
     (hu : ∀ σ : Gal(L/F), σ • u = u) : ∃ c : Fˣ, liftUnit F L c = u := by
   obtain ⟨c, hc⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := F) (u : L)).2
@@ -129,16 +139,7 @@ private theorem character_ker [FiniteDimensional F L] [IsGalois F L]
     change liftUnit F L (c ^ n) = liftUnit F L a.1
     rw [map_pow, hc, chosenRoot_pow]
   · rintro ⟨c, hc⟩
-    apply MonoidHom.ext
-    intro σ
-    apply Subtype.ext (Units.map_injective (algebraMap F L).injective ?_)
-    have hcn : (liftUnit F L c) ^ n = liftUnit F L a.1 := (map_pow _ _ _).symm.trans
-      (congrArg (liftUnit F L) hc)
-    have he := character_spec hn hζ a hcn σ
-    rw [scalar_fixed, div_self'] at he
-    change liftUnit F L _ = liftUnit F L (1 : Fˣ)
-    rw [map_one]
-    exact he
+    exact characterMap_eq_one_of_pow hn hζ a hc
 
 private theorem character_surjective [FiniteDimensional F L] [IsGalois F L]
     (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) :
@@ -219,16 +220,25 @@ private theorem radicalField_isGalois (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) 
   rw [hK]
   exact {}
 
+/-- For `0 < n` and `b : Fˣ` in `B`, an `n`-th root `x : AlgebraicClosure F` of the image of `b`
+yields a unit `u : (radicalField B n)ˣ` whose image in `AlgebraicClosure F` is `x` and whose
+`n`-th power is `liftUnit F (radicalField B n) b`. -/
+private theorem exists_unit_root (hn : 0 < n) (B : Subgroup Fˣ) {b : Fˣ} (hb : b ∈ B)
+    {x : AlgebraicClosure F} (hx : x ^ n = algebraMap F _ (b : F)) :
+    ∃ u : (radicalField B n)ˣ, ((u : radicalField B n) : AlgebraicClosure F) = x ∧
+      u ^ n = liftUnit F (radicalField B n) b := by
+  have hx0 : x ≠ 0 := (pow_ne_zero_iff hn.ne').mp <| by
+    rw [hx]
+    exact (map_ne_zero (algebraMap F (AlgebraicClosure F))).2 b.ne_zero
+  let y : radicalField B n := ⟨x, subset_adjoin F _ ⟨⟨b, hb⟩, hx⟩⟩
+  exact ⟨Units.mk0 y (fun he => hx0 (congrArg Subtype.val he)), rfl, Units.ext (Subtype.ext hx)⟩
+
 private theorem subgroup_le_radicals (hn : 0 < n) (B : Subgroup Fˣ) :
     B ≤ radicals F (radicalField B n) n := by
   intro b hb
   obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq (algebraMap F (AlgebraicClosure F) (b : F)) hn
-  have hx0 : x ≠ 0 := by
-    intro he
-    rw [he, zero_pow hn.ne'] at hx
-    exact ((map_ne_zero (algebraMap F (AlgebraicClosure F))).2 b.ne_zero) hx.symm
-  let y : radicalField B n := ⟨x, subset_adjoin F _ ⟨⟨b, hb⟩, hx⟩⟩
-  exact ⟨Units.mk0 y (fun he => hx0 (congrArg Subtype.val he)), Units.ext (Subtype.ext hx)⟩
+  obtain ⟨u, -, hu⟩ := exists_unit_root hn B hb hx
+  exact ⟨u, hu⟩
 
 private def pairing (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (B : Subgroup Fˣ) :
     classes B n →* (Gal(radicalField B n/F) →* rootsOfUnity n F) := by
@@ -237,14 +247,7 @@ private def pairing (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (B : Subgroup Fˣ)
   refine QuotientGroup.lift _ f ?_
   intro b hb
   have ⟨c, hc⟩ := hb
-  apply MonoidHom.ext
-  intro σ
-  let L := radicalField B n
-  have hu : (liftUnit F L c) ^ n = liftUnit F L (i b).1 :=
-    (map_pow _ _ _).symm.trans (congrArg (liftUnit F L) hc)
-  apply Subtype.ext (Units.map_injective (algebraMap F L).injective ?_)
-  change liftUnit F L (characterMap hn hζ (i b) σ).1 = liftUnit F L (1 : Fˣ)
-  rw [map_one, character_spec hn hζ (i b) hu, scalar_fixed, div_self']
+  exact characterMap_eq_one_of_pow hn hζ (i b) hc
 
 private theorem pairing_faithful (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (B : Subgroup Fˣ) :
     Function.Injective (pairing hn hζ B).flip := by
@@ -254,14 +257,8 @@ private theorem pairing_faithful (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (B : 
   intro x hx
   obtain ⟨b, hb⟩ := hx
   let L := radicalField B n
-  let y : L := ⟨x, subset_adjoin F _ ⟨b, hb⟩⟩
-  have hx0 : x ≠ 0 := by
-    intro he
-    rw [he, zero_pow hn.ne'] at hb
-    exact ((map_ne_zero (algebraMap F (AlgebraicClosure F))).2 b.1.ne_zero) hb.symm
-  let u : Lˣ := Units.mk0 y (fun he => hx0 (congrArg Subtype.val he))
+  obtain ⟨u, rfl, hu⟩ := exists_unit_root hn B b.2 hb
   let a := Subgroup.inclusion (subgroup_le_radicals hn B) b
-  have hu : u ^ n = liftUnit F L a.1 := Units.ext (Subtype.ext hb)
   have hh : characterMap hn hζ a σ = characterMap hn hζ a τ :=
     DFunLike.congr_fun h (QuotientGroup.mk b)
   have hr := (character_spec hn hζ a hu σ).symm.trans <|

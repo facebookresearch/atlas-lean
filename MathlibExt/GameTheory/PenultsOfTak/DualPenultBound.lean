@@ -147,6 +147,18 @@ private theorem exists_col_hole {n : ℕ} {S : Finset (Cell n)}
   by_contra! hf
   exact hS.1 (Or.inl (Or.inr ⟨c, hf⟩))
 
+/-- If at most one index `i` has `line i ∉ S`, and `line i₀ ∉ S`, then every `line i`
+lies in `insert (line i₀) S`: playing the only hole of a line fills it. -/
+private theorem line_full_of_card_le_one {α β : Type*} [DecidableEq α] [Fintype β]
+    {S : Finset α} (line : β → α) {i₀ : β} (h₀ : line i₀ ∉ S)
+    (hle : (Finset.univ.filter fun i => line i ∉ S).card ≤ 1) :
+    ∀ i, line i ∈ insert (line i₀) S := by
+  intro i
+  by_cases hi : line i ∈ S
+  · exact Finset.mem_insert_of_mem hi
+  · rw [Finset.card_le_one.mp hle i (by simp [hi]) i₀ (by simp [h₀])]
+    exact Finset.mem_insert_self _ _
+
 /-- Every row of a penult has at least two holes: with exactly one hole,
 playing it would complete the row, so the resulting position would be
 terminal rather than an ult. -/
@@ -155,24 +167,8 @@ private theorem two_le_rowHoles {n : ℕ} {S : Finset (Cell n)}
   rw [rowHoles_card_eq]
   obtain ⟨c₀, hc₀⟩ := exists_row_hole hS r
   by_contra hlt
-  have hle : (Finset.univ.filter fun c => (r, c) ∉ S).card ≤ 1 := by omega
-  have hsub : Finset.univ.filter (fun c => (r, c) ∉ S) ⊆ {c₀} := by
-    intro c hc
-    simp only [Finset.mem_singleton]
-    by_contra hne
-    have hc₀mem : c₀ ∈ Finset.univ.filter (fun c => (r, c) ∉ S) := by
-      simp [hc₀]
-    have h2 := Finset.one_lt_card.mpr ⟨c₀, hc₀mem, c, hc, fun h => hne h.symm⟩
-    omega
-  have hfull : ∀ c, (r, c) ∈ insert (r, c₀) S := by
-    intro c
-    by_cases hc : (r, c) ∈ S
-    · exact Finset.mem_insert_of_mem hc
-    · have : c = c₀ := by
-        have := hsub (by simp [hc] : c ∈ Finset.univ.filter (fun c => (r, c) ∉ S))
-        exact Finset.mem_singleton.mp this
-      subst this
-      exact Finset.mem_insert_self _ _
+  have hfull : ∀ c, (r, c) ∈ insert (r, c₀) S :=
+    line_full_of_card_le_one (fun c => (r, c)) hc₀ (by omega)
   exact (hS.2 (r, c₀) hc₀).1 (Or.inl (Or.inl ⟨r, hfull⟩))
 
 /-- Every column of a penult has at least two holes, by the symmetric argument. -/
@@ -181,83 +177,23 @@ private theorem two_le_colHoles {n : ℕ} {S : Finset (Cell n)}
   rw [colHoles_card_eq]
   obtain ⟨r₀, hr₀⟩ := exists_col_hole hS c
   by_contra hlt
-  have hle : (Finset.univ.filter fun r => (r, c) ∉ S).card ≤ 1 := by omega
-  have hsub : Finset.univ.filter (fun r => (r, c) ∉ S) ⊆ {r₀} := by
-    intro r hr
-    simp only [Finset.mem_singleton]
-    by_contra hne
-    have hr₀mem : r₀ ∈ Finset.univ.filter (fun r => (r, c) ∉ S) := by
-      simp [hr₀]
-    have h2 := Finset.one_lt_card.mpr ⟨r₀, hr₀mem, r, hr, fun h => hne h.symm⟩
-    omega
-  have hfull : ∀ r, (r, c) ∈ insert (r₀, c) S := by
-    intro r
-    by_cases hr : (r, c) ∈ S
-    · exact Finset.mem_insert_of_mem hr
-    · have : r = r₀ := by
-        have := hsub (by simp [hr] : r ∈ Finset.univ.filter (fun r => (r, c) ∉ S))
-        exact Finset.mem_singleton.mp this
-      subst this
-      exact Finset.mem_insert_self _ _
+  have hfull : ∀ r, (r, c) ∈ insert (r₀, c) S :=
+    line_full_of_card_le_one (fun r => (r, c)) hr₀ (by omega)
   exact (hS.2 (r₀, c) hr₀).1 (Or.inl (Or.inr ⟨c, hfull⟩))
 
 private theorem card_filter_fst_eq_sum {n : ℕ} (T : Finset (Cell n))
     (P : Fin n → Prop) [DecidablePred P] :
     (T.filter fun p => P p.1).card =
       ∑ r ∈ Finset.univ.filter P, (T.filter fun p => p.1 = r).card := by
-  have hfib := Finset.card_eq_sum_card_fiberwise (s := T.filter fun p => P p.1)
-    (f := Prod.fst) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)
-  rw [hfib, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro r _
-  by_cases hP : P r
-  · simp only [hP, ite_true]
-    have heq : (T.filter fun p => P p.1).filter (fun p => p.1 = r) =
-        T.filter fun p => p.1 = r := by
-      rw [Finset.filter_filter]
-      apply Finset.filter_congr
-      intro a _
-      constructor
-      · intro h; exact h.2
-      · intro h; exact ⟨h ▸ hP, h⟩
-    rw [heq]
-  · simp only [hP, ite_false]
-    have heq : (T.filter fun p => P p.1).filter (fun p => p.1 = r) = ∅ := by
-      rw [Finset.filter_filter]
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro a ha
-      have ha' := Finset.mem_filter.mp ha
-      exact hP (ha'.2.2 ▸ ha'.2.1)
-    rw [heq, Finset.card_empty]
+  simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using
+    (Finset.sum_card_fiberwise_eq_card_filter T (Finset.univ.filter P) Prod.fst).symm
 
 private theorem card_filter_snd_eq_sum {n : ℕ} (T : Finset (Cell n))
     (P : Fin n → Prop) [DecidablePred P] :
     (T.filter fun p => P p.2).card =
       ∑ c ∈ Finset.univ.filter P, (T.filter fun p => p.2 = c).card := by
-  have hfib := Finset.card_eq_sum_card_fiberwise (s := T.filter fun p => P p.2)
-    (f := Prod.snd) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)
-  rw [hfib, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro c _
-  by_cases hP : P c
-  · simp only [hP, ite_true]
-    have heq : (T.filter fun p => P p.2).filter (fun p => p.2 = c) =
-        T.filter fun p => p.2 = c := by
-      rw [Finset.filter_filter]
-      apply Finset.filter_congr
-      intro a _
-      constructor
-      · intro h; exact h.2
-      · intro h; exact ⟨h ▸ hP, h⟩
-    rw [heq]
-  · simp only [hP, ite_false]
-    have heq : (T.filter fun p => P p.2).filter (fun p => p.2 = c) = ∅ := by
-      rw [Finset.filter_filter]
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro a ha
-      have ha' := Finset.mem_filter.mp ha
-      exact hP (ha'.2.2 ▸ ha'.2.1)
-    rw [heq, Finset.card_empty]
+  simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using
+    (Finset.sum_card_fiberwise_eq_card_filter T (Finset.univ.filter P) Prod.snd).symm
 
 private theorem sum_rowHoles {n : ℕ} (S : Finset (Cell n)) :
     ∑ r, (rowHoles S r).card = (Finset.univ \ S).card := by
@@ -335,14 +271,8 @@ private theorem sum_badRows_le {n : ℕ} {S : Finset (Cell n)}
   have hB2 : ∑ c ∈ Finset.univ.filter (fun c => (colHoles S c).card ≤ 2),
       (colHoles S c).card =
       2 * (Finset.univ.filter fun c => (colHoles S c).card ≤ 2).card := by
-    have hsum : ∑ c ∈ Finset.univ.filter (fun c => (colHoles S c).card ≤ 2),
-        (colHoles S c).card =
-        ∑ _c ∈ Finset.univ.filter (fun c => (colHoles S c).card ≤ 2), 2 := by
-      apply Finset.sum_congr rfl
-      intro c hc
-      have hc2 : (colHoles S c).card ≤ 2 := (Finset.mem_filter.mp hc).2
-      exact le_antisymm hc2 (two_le_colHoles hS c)
-    rw [hsum, Finset.sum_const, nsmul_eq_mul, Nat.cast_id, Nat.mul_comm]
+    rw [Finset.sum_const_nat fun c hc =>
+      le_antisymm (Finset.mem_filter.mp hc).2 (two_le_colHoles hS c), Nat.mul_comm]
   calc
     ∑ r ∈ Finset.univ.filter (fun r => ¬ (rowHoles S r).card ≤ 2), (rowHoles S r).card
       = ((Finset.univ \ S).filter fun p => ¬ (rowHoles S p.1).card ≤ 2).card := hA.symm
@@ -374,14 +304,8 @@ private theorem sum_badCols_le {n : ℕ} {S : Finset (Cell n)}
   have hB2 : ∑ r ∈ Finset.univ.filter (fun r => (rowHoles S r).card ≤ 2),
       (rowHoles S r).card =
       2 * (Finset.univ.filter fun r => (rowHoles S r).card ≤ 2).card := by
-    have hsum : ∑ r ∈ Finset.univ.filter (fun r => (rowHoles S r).card ≤ 2),
-        (rowHoles S r).card =
-        ∑ _r ∈ Finset.univ.filter (fun r => (rowHoles S r).card ≤ 2), 2 := by
-      apply Finset.sum_congr rfl
-      intro r hr
-      have hr2 : (rowHoles S r).card ≤ 2 := (Finset.mem_filter.mp hr).2
-      exact le_antisymm hr2 (two_le_rowHoles hS r)
-    rw [hsum, Finset.sum_const, nsmul_eq_mul, Nat.cast_id, Nat.mul_comm]
+    rw [Finset.sum_const_nat fun r hr =>
+      le_antisymm (Finset.mem_filter.mp hr).2 (two_le_rowHoles hS r), Nat.mul_comm]
   calc
     ∑ c ∈ Finset.univ.filter (fun c => ¬ (colHoles S c).card ≤ 2), (colHoles S c).card
       = ((Finset.univ \ S).filter fun p => ¬ (colHoles S p.2).card ≤ 2).card := hA.symm
@@ -424,25 +348,13 @@ public theorem impartialTic_dual_penult_card_le {n : ℕ} (hn : 5 ≤ n)
   have hgoodR : ∑ r ∈ Finset.univ.filter (fun r => (rowHoles S r).card ≤ 2),
       (rowHoles S r).card =
       2 * (Finset.univ.filter fun r => (rowHoles S r).card ≤ 2).card := by
-    have hsum : ∑ r ∈ Finset.univ.filter (fun r => (rowHoles S r).card ≤ 2),
-        (rowHoles S r).card =
-        ∑ _r ∈ Finset.univ.filter (fun r => (rowHoles S r).card ≤ 2), 2 := by
-      apply Finset.sum_congr rfl
-      intro r hr
-      have hr2 : (rowHoles S r).card ≤ 2 := (Finset.mem_filter.mp hr).2
-      exact le_antisymm hr2 (two_le_rowHoles hS r)
-    rw [hsum, Finset.sum_const, nsmul_eq_mul, Nat.cast_id, Nat.mul_comm]
+    rw [Finset.sum_const_nat fun r hr =>
+      le_antisymm (Finset.mem_filter.mp hr).2 (two_le_rowHoles hS r), Nat.mul_comm]
   have hgoodC : ∑ c ∈ Finset.univ.filter (fun c => (colHoles S c).card ≤ 2),
       (colHoles S c).card =
       2 * (Finset.univ.filter fun c => (colHoles S c).card ≤ 2).card := by
-    have hsum : ∑ c ∈ Finset.univ.filter (fun c => (colHoles S c).card ≤ 2),
-        (colHoles S c).card =
-        ∑ _c ∈ Finset.univ.filter (fun c => (colHoles S c).card ≤ 2), 2 := by
-      apply Finset.sum_congr rfl
-      intro c hc
-      have hc2 : (colHoles S c).card ≤ 2 := (Finset.mem_filter.mp hc).2
-      exact le_antisymm hc2 (two_le_colHoles hS c)
-    rw [hsum, Finset.sum_const, nsmul_eq_mul, Nat.cast_id, Nat.mul_comm]
+    rw [Finset.sum_const_nat fun c hc =>
+      le_antisymm (Finset.mem_filter.mp hc).2 (two_le_colHoles hS c), Nat.mul_comm]
   have hcardR : (Finset.univ.filter fun r => ¬ (rowHoles S r).card ≤ 2).card +
       (Finset.univ.filter fun r => (rowHoles S r).card ≤ 2).card = n := by
     have h := Finset.card_filter_add_card_filter_not (s := Finset.univ)
