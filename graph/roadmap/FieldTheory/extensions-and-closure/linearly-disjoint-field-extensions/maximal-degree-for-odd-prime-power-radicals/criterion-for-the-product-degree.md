@@ -27,6 +27,7 @@ The power test is in $D$. The field $F$ is not required to contain a primitive r
 ## Proof depends on
 
 - Szechtman, Lemma 1 (v2, pp. 3–4), for the elements of the base field that become $p$th powers after adjoining $p$th roots.
+- [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8: the rational root theorem gives $F^p\cap D=D^p$, as used in Szechtman’s proof of Lemma 8 (v2, p. 5). Thus for $M\in S_p$ with $S_p\cap D^p=\varnothing$, criterion (C) (v2, p. 1) makes $X^p-M$ irreducible over $F$. This supplies the degree-$p$ step in the proof of Theorem A (v2, p. 6).
 - [The order-reversing Galois correspondence](../../../galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md) and [Finite subgroups of a cyclic group are determined by their orders](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroups-of-cyclic-group-determined-by-order.md), combined with Szechtman’s Lemma 4 (v2, p. 4): the Galois group after adjoining a primitive $\operatorname{lcm}(m_1,\ldots,m_\ell)$th root of unity is cyclic, so it has at most one subgroup of index $p$.
 - Szechtman, Lemmas 7–8 (v2, pp. 4–6), for the cases where none or just one of the tested products becomes a $p$th power in that auxiliary cyclotomic field.
 
