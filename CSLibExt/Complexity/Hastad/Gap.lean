@@ -12,8 +12,8 @@ public import CSLibExt.Complexity.Hastad.LongCodeTest
 public import CSLibExt.Complexity.Hastad.ParallelRepetition
 public import CSLibExt.Complexity.Hastad.Max3SATValue
 public import CSLibExt.Computability.Complexity.Karp.ColorComplete
-import CSLibExt.Complexity.Hastad.GapLemmas.GameSize
-import CSLibExt.Complexity.Hastad.GapLemmas.Instance
+import CSLibExt.Complexity.Hastad.Game.Basic
+import CSLibExt.Complexity.Hastad.Max3SATInstance
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -37,6 +37,24 @@ open MetaMathlibExt.Complexity.KeyTheorems.Hastad
 open MetaMathlibExt.Complexity.KeyTheorems.ThreeXorToExactThreeCNF
 open Cslib.Complexity.Karp
 open Cslib.Complexity.PCPTheorem
+
+/-- **A valid powering parameter.** Some `t` satisfies `ampMinT ≤ t` and
+`2 ≤ alphabetReduceSoundLoss · (ampConst E0 · ⌊√t⌋)`, the hypotheses of
+`dinurFinalCSP_properties`. -/
+theorem exists_dinur_t : ∃ t : ℕ, ampMinT ≤ t ∧
+    2 ≤ alphabetReduceSoundLoss * (ampConst E0 * (Nat.sqrt t : ℚ)) := by
+  have hc_pos : (0 : ℚ) < alphabetReduceSoundLoss * ampConst E0 :=
+    mul_pos alphabetReduceSoundLoss_pos (ampConst_pos E0)
+  obtain ⟨N, hN⟩ := exists_nat_gt (2 / (alphabetReduceSoundLoss * ampConst E0))
+  refine ⟨max ampMinT (N ^ 2), le_max_left _ _, ?_⟩
+  have hsqrt : N ≤ Nat.sqrt (max ampMinT (N ^ 2)) :=
+    Nat.le_sqrt.mpr (by rw [← sq]; exact le_max_right ampMinT (N ^ 2))
+  have hsqrtQ : (N : ℚ) ≤ (Nat.sqrt (max ampMinT (N ^ 2)) : ℚ) := by exact_mod_cast hsqrt
+  have h2 : 2 ≤ (alphabetReduceSoundLoss * ampConst E0) * (N : ℚ) := by
+    have := (div_lt_iff₀ hc_pos).mp hN
+    linarith
+  have h3 := mul_le_mul_of_nonneg_left hsqrtQ hc_pos.le
+  linarith
 
 /-- **The gap of Håstad's reduction.** For every rational `ε > 0` there are parameters `P` and
 rationals `0 ≤ c_N < (7/8 + ε) c_Y` such that for every bitstring `x`, with `(u, φ)` the instance

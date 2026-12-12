@@ -63,7 +63,7 @@ theorem exists_pow_valueAtMost (γ η : ℝ) (hγ : 0 < γ) (hη : 0 < η) :
     | zero => simpa using collLe_one (G.pow 0)
     | succ n ih =>
       rw [pow_succ, mul_comm]
-      exact collLe_prod G (G.pow n) (wellFormed_pow hG n) (by linarith) (by linarith) hval'
+      exact collLe_prod G (G.pow n) (pow_wellFormed G hG n) (by linarith) (by linarith) hval'
         (pow_pos hF0 n) ih
   intro σ τ
   rw [passCount_eq]

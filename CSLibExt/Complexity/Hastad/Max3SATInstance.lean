@@ -33,7 +33,10 @@ open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.KeyTheorems.Hastad
 open MetaMathlibExt.Complexity.KeyTheorems.ThreeXorToExactThreeCNF
 
-/-- **Size of the gadget CNF.** `|xorSysCNF S| = 4 |S|`. -/
+/-- **Size of the gadget CNF.** `|xorSysCNF S| = 4 |S|`.
+
+The file defining `xorSysCNF` proves this fact as a private lemma; it is restated here, under a
+distinct name, so that it can be used outside that file. -/
 theorem length_xorSysCNF (S : List XorConstraint) : (xorSysCNF S).length = 4 * S.length := by
   induction S with
   | nil => rfl
@@ -44,15 +47,20 @@ theorem length_xorSysCNF (S : List XorConstraint) : (xorSysCNF S).length = 4 * S
     omega
 
 /-- Under any assignment `v`, three clauses of the gadget of `c` hold, plus one more exactly when
-`v` satisfies the equation `c`. -/
-private theorem gadget_count (c : XorConstraint) (v : ℕ → Bool) :
+`v` satisfies the equation `c`. The file defining `xorGadget` has a private version of this
+count, stated with `xorConstraintSat`. -/
+private theorem length_filter_xorGadget (c : XorConstraint) (v : ℕ → Bool) :
     ((xorGadget c).filter (fun C => C.any (fun l => decide (v l.1 = l.2)))).length =
       3 + if Bool.xor (Bool.xor (v c.x1) (v c.x2)) (v c.x3) = c.rhs then 1 else 0 := by
   cases h1 : v c.x1 <;> cases h2 : v c.x2 <;> cases h3 : v c.x3 <;> cases hb : c.rhs <;>
     simp [xorGadget, h1, h2, h3, hb]
 
 /-- **Clauses satisfied in the gadget CNF.** For every bitstring `a`,
-`satisfiedCount (xorSysCNF S) a = 3 |S| + xorSysSatCount S a`. -/
+`satisfiedCount (xorSysCNF S) a = 3 |S| + xorSysSatCount S a`.
+
+The file defining `xorSysCNF` has a private version of this identity over `ℚ`, and exports it
+only for assignments of length `n` inside its packaged gadget theorem; this version holds for
+every bitstring. -/
 theorem satisfiedCount_xorSysCNF (S : List XorConstraint) (a : List Bool) :
     satisfiedCount (xorSysCNF S) a = 3 * S.length + xorSysSatCount S a := by
   induction S with
@@ -64,7 +72,7 @@ theorem satisfiedCount_xorSysCNF (S : List XorConstraint) (a : List Bool) :
     have hg : satisfiedCount (xorGadget c) a = 3 +
         if Bool.xor (Bool.xor (a.getD c.x1 false) (a.getD c.x2 false)) (a.getD c.x3 false) = c.rhs
         then 1 else 0 := by
-      simpa only [satisfiedCount] using gadget_count c (fun i => a.getD i false)
+      simpa only [satisfiedCount] using length_filter_xorGadget c (fun i => a.getD i false)
     rw [happ, hg, ih]
     simp only [xorSysSatCount, List.filter_cons, List.length_cons]
     split_ifs <;> simp_all <;> omega

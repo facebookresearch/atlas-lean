@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Complexity.Hastad.Game
+public import CSLibExt.Complexity.Hastad.Game.Basic
 public import Mathlib.Data.List.OfFn
 
 /-!
@@ -90,30 +90,6 @@ theorem IGame.encEdges_prod (G H : IGame) :
 def edgesPow (nU nV LB : ℕ) (es : List (ℕ × ℕ × List ℕ)) : ℕ → List (ℕ × ℕ × List ℕ)
   | 0 => [(0, 0, [0])]
   | k + 1 => edgesProd (nU ^ k) (nV ^ k) (LB ^ k) es (edgesPow nU nV LB es k)
-
-/-- **Left vertices of a power.** `(G.pow k).nU = G.nU ^ k`. -/
-theorem IGame.pow_nU (G : IGame) (k : ℕ) : (G.pow k).nU = G.nU ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp only [IGame.pow, IGame.prod, ih, pow_succ']
-
-/-- **Right vertices of a power.** `(G.pow k).nV = G.nV ^ k`. -/
-theorem IGame.pow_nV (G : IGame) (k : ℕ) : (G.pow k).nV = G.nV ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp only [IGame.pow, IGame.prod, ih, pow_succ']
-
-/-- **Left labels of a power.** `(G.pow k).LA = G.LA ^ k`. -/
-theorem IGame.pow_LA (G : IGame) (k : ℕ) : (G.pow k).LA = G.LA ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp only [IGame.pow, IGame.prod, ih, pow_succ']
-
-/-- **Right labels of a power.** `(G.pow k).LB = G.LB ^ k`. -/
-theorem IGame.pow_LB (G : IGame) (k : ℕ) : (G.pow k).LB = G.LB ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp only [IGame.pow, IGame.prod, ih, pow_succ']
 
 /-- **Edge list of a power.** The edge list of `G.pow k` is
 `edgesPow G.nU G.nV G.LB G.encEdges k`. -/

@@ -10,6 +10,7 @@ module
 
 import CSLibExt.Complexity.KeyTheorems.Hastad
 import CSLibExt.Complexity.Hastad.CSPGame
+import CSLibExt.Complexity.Hastad.Game.Basic
 import CSLibExt.Complexity.Hastad.Polytime
 
 namespace Cslib.Complexity.Hastad.Tests

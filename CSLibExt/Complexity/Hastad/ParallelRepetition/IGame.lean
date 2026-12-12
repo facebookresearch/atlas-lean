@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.Hastad.ParallelRepetition.Product
-public import CSLibExt.Complexity.Hastad.Game
+public import CSLibExt.Complexity.Hastad.Game.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
@@ -131,14 +131,10 @@ private lemma getElem_flatMap_map {α β γ : Type*} (l : List α) (l' : List β
       simp only [hidx, List.getElem_cons_succ]
       exact ih i hi' h2
 
-private lemma length_prod (G H : IGame) :
-    (G.prod H).edges.length = G.edges.length * H.edges.length :=
-  length_flatMap_map _ _ _
-
 /-- Edge index equivalence for the product of indexed games. -/
 private def prodEdgeEquiv (G H : IGame) :
     Fin G.edges.length × Fin H.edges.length ≃ Fin (G.prod H).edges.length :=
-  finProdFinEquiv.trans (finCongr (length_prod G H).symm)
+  finProdFinEquiv.trans (finCongr (prod_edges_length G H).symm)
 
 private lemma prod_edges_get (G H : IGame) (i : Fin G.edges.length) (j : Fin H.edges.length) :
     (G.prod H).edges.get (prodEdgeEquiv G H (i, j)) =
@@ -202,41 +198,6 @@ lemma collLe_prod (G H : IGame) (hH : H.WellFormed) {v : ℝ} (hv0 : 0 ≤ v) (h
     (fun p a => hf0 _ _) (fun p => ?_)
   rw [finProdFinEquiv.sum_comp (fun a => f (p.2 + H.nU * p.1) a)]
   exact hf1 _
-
-/-- Products of well-formed games are well formed. -/
-lemma wellFormed_prod {G H : IGame} (hG : G.WellFormed) (hH : H.WellFormed) :
-    (G.prod H).WellFormed := by
-  intro e he
-  have he' : (e : ℕ × ℕ × (Fin (G.LA * H.LA) → Fin (G.LB * H.LB))) ∈
-      G.edges.flatMap fun e => H.edges.map fun f =>
-      (f.1 + H.nU * e.1, f.2.1 + H.nV * e.2.1, prodProj e.2.2 f.2.2) := he
-  obtain ⟨e1, he1, he2⟩ := List.mem_flatMap.mp he'
-  obtain ⟨e2, he2', rfl⟩ := List.mem_map.mp he2
-  obtain ⟨hu, hv⟩ := hG e1 he1
-  obtain ⟨hu', hv'⟩ := hH e2 he2'
-  constructor
-  · change e2.1 + H.nU * e1.1 < G.nU * H.nU
-    have : H.nU * (e1.1 + 1) ≤ H.nU * G.nU := Nat.mul_le_mul_left _ hu
-    rw [Nat.mul_succ] at this
-    rw [mul_comm G.nU]
-    omega
-  · change e2.2.1 + H.nV * e1.2.1 < G.nV * H.nV
-    have : H.nV * (e1.2.1 + 1) ≤ H.nV * G.nV := Nat.mul_le_mul_left _ hv
-    rw [Nat.mul_succ] at this
-    rw [mul_comm G.nV]
-    omega
-
-/-- Powers of a well-formed game are well formed. -/
-lemma wellFormed_pow {G : IGame} (hG : G.WellFormed) (k : ℕ) : (G.pow k).WellFormed := by
-  induction k with
-  | zero =>
-    intro e he
-    change (e : ℕ × ℕ × (Fin 1 → Fin 1)) ∈ [((0 : ℕ), (0 : ℕ), (id : Fin 1 → Fin 1))] at he
-    replace he := List.mem_singleton.mp he
-    have h1 : e.1 = 0 := by rw [he]
-    have h2 : e.2.1 = 0 := by rw [he]
-    exact ⟨by rw [h1]; exact Nat.one_pos, by rw [h2]; exact Nat.one_pos⟩
-  | succ k ih => exact wellFormed_prod hG ih
 
 /-- Every indexed game has collision bound `1`. -/
 lemma collLe_one (G : IGame) : G.CollLe 1 := fun _ hf0 hf1 => G.toPG.coll_le_one hf0 hf1

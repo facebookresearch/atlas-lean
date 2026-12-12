@@ -12,12 +12,12 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
-# The constraint–variable game and products of projection games
+# The constraint–variable game
 
-The constraint–variable game of a binary constraint system is satisfiable when the system is, and
-has value at most `1 - δ / 2` when every assignment violates a `δ` fraction of the constraints.
-Products and powers of games preserve well-formedness and satisfiability, and padding the left
-alphabet does not increase the value.
+The constraint–variable game of a binary constraint system is well formed when the system is, has
+two edges per constraint, is satisfiable when the system is, and has value at most `1 - δ / 2`
+when every assignment violates a `δ` fraction of the constraints. Products, powers and padding of
+games are treated in `CSLibExt.Complexity.Hastad.Game.Basic`.
 
 Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
 University Press 2009, §22.4 (Label Cover from a constraint system); J. Håstad, "Some optimal
@@ -213,115 +213,5 @@ theorem cspGame_valueAtMost (C : RawCSP16) (δ : ℚ) (hC : C.UnsatAtLeast δ) :
       exact_mod_cast hpc
     push_cast
     linarith
-
-namespace IGame
-
-/-- The edges of `G.prod H` are the combinations of an edge of `G` and an edge of `H`. -/
-private theorem mem_prod_edges {G H : IGame}
-    {x : ℕ × ℕ × (Fin (G.LA * H.LA) → Fin (G.LB * H.LB))} :
-    x ∈ (G.prod H).edges ↔ ∃ e ∈ G.edges, ∃ f ∈ H.edges,
-      x = (f.1 + H.nU * e.1, f.2.1 + H.nV * e.2.1, prodProj e.2.2 f.2.2) := by
-  constructor
-  · intro h
-    obtain ⟨e, he, h⟩ := List.mem_flatMap.mp h
-    obtain ⟨f, hf, rfl⟩ := List.mem_map.mp h
-    exact ⟨e, he, f, hf, rfl⟩
-  · rintro ⟨e, he, f, hf, rfl⟩
-    exact List.mem_flatMap.mpr ⟨e, he, List.mem_map.mpr ⟨f, hf, rfl⟩⟩
-
-/-- **Products of well-formed games are well formed.** If `u < G.nU`, `v < G.nV`, `u' < H.nU`
-and `v' < H.nV` then `u' + H.nU u < G.nU H.nU` and `v' + H.nV v < G.nV H.nV`. -/
-theorem prod_wellFormed (G H : IGame) (hG : G.WellFormed) (hH : H.WellFormed) :
-    (G.prod H).WellFormed := by
-  intro x hx
-  obtain ⟨e, he, f, hf, rfl⟩ := mem_prod_edges.mp hx
-  obtain ⟨he1, he2⟩ := hG e he
-  obtain ⟨hf1, hf2⟩ := hH f hf
-  change f.1 + H.nU * e.1 < G.nU * H.nU ∧ f.2.1 + H.nV * e.2.1 < G.nV * H.nV
-  constructor <;> nlinarith
-
-/-- The trivial game is well formed. -/
-private theorem unit_wellFormed : unit.WellFormed := by
-  intro e he
-  cases he with
-  | head => exact ⟨Nat.one_pos, Nat.one_pos⟩
-  | tail _ h => cases h
-
-/-- **Powers of well-formed games are well formed.** `G.pow k` is well formed for every `k`. -/
-theorem pow_wellFormed (G : IGame) (hG : G.WellFormed) (k : ℕ) : (G.pow k).WellFormed := by
-  induction k with
-  | zero => exact unit_wellFormed
-  | succ k ih => exact prod_wellFormed _ _ hG ih
-
-/-- **Products of satisfiable games are satisfiable.** If `G` is satisfied by `(σ, τ)` and the
-well-formed game `H` by `(σ', τ')`, then `G.prod H` is satisfied by labeling the left vertex
-`n` with the pair `(σ (n / H.nU), σ' (n % H.nU))` and the right vertex `n` with
-`(τ (n / H.nV), τ' (n % H.nV))`. -/
-theorem prod_satisfiable (G H : IGame) (hH : H.WellFormed)
-    (hGs : G.Satisfiable) (hHs : H.Satisfiable) : (G.prod H).Satisfiable := by
-  obtain ⟨σ, τ, hστ⟩ := hGs
-  obtain ⟨σ', τ', hστ'⟩ := hHs
-  refine ⟨fun n => finProdFinEquiv (σ (n / H.nU), σ' (n % H.nU)),
-    fun n => finProdFinEquiv (τ (n / H.nV), τ' (n % H.nV)), ?_⟩
-  intro x hx
-  obtain ⟨e, he, f, hf, rfl⟩ := mem_prod_edges.mp hx
-  obtain ⟨hf1, hf2⟩ := hH f hf
-  have h1 := hστ e he
-  have h2 := hστ' f hf
-  simp only [passes, decide_eq_true_eq] at h1 h2 ⊢
-  have hu : (f.1 + H.nU * e.1) / H.nU = e.1 := by
-    rw [Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt hf1, zero_add]
-  have hu' : (f.1 + H.nU * e.1) % H.nU = f.1 := by
-    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hf1]
-  have hv : (f.2.1 + H.nV * e.2.1) / H.nV = e.2.1 := by
-    rw [Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt hf2, zero_add]
-  have hv' : (f.2.1 + H.nV * e.2.1) % H.nV = f.2.1 := by
-    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hf2]
-  simp only [hu, hu', hv, hv', prodProj, Equiv.symm_apply_apply, h1, h2]
-  rfl
-
-/-- The trivial game is satisfiable. -/
-private theorem unit_satisfiable : unit.Satisfiable := by
-  refine ⟨fun _ => (0 : Fin 1), fun _ => (0 : Fin 1), ?_⟩
-  intro e he
-  cases he with
-  | head => rfl
-  | tail _ h => cases h
-
-/-- **Powers of satisfiable games are satisfiable.** If `G` is well formed and satisfiable, so
-is `G.pow k` for every `k`. -/
-theorem pow_satisfiable (G : IGame) (hG : G.WellFormed) (hGs : G.Satisfiable) (k : ℕ) :
-    (G.pow k).Satisfiable := by
-  induction k with
-  | zero => exact unit_satisfiable
-  | succ k ih => exact prod_satisfiable _ _ (pow_wellFormed G hG k) hGs ih
-
-/-- **Padding does not increase the value.** If `G` has value at most `η`, so does its product
-with a padding game. -/
-theorem prod_padGame_valueAtMost (G : IGame) (M : ℕ) (η : ℝ) (hG : G.ValueAtMost η) :
-    (G.prod (padGame M)).ValueAtMost η := by
-  intro σ τ
-  have hedges : (G.prod (padGame M)).edges = G.edges.map fun e =>
-      ((e.1, e.2.1, prodProj e.2.2 (fun _ : Fin M => (0 : Fin 1))) :
-        ℕ × ℕ × (Fin (G.prod (padGame M)).LA → Fin (G.prod (padGame M)).LB)) := by
-    simp only [prod, padGame, List.map_cons, List.map_nil, zero_add, one_mul]
-    exact List.map_eq_flatMap.symm
-  let σ0 : ℕ → Fin G.LA := fun n => (finProdFinEquiv.symm (σ n)).1
-  let τ0 : ℕ → Fin G.LB := fun n => (finProdFinEquiv.symm (τ n)).1
-  have hle : (G.prod (padGame M)).passCount σ τ ≤ G.passCount σ0 τ0 := by
-    unfold passCount
-    rw [hedges, List.filter_map, List.length_map]
-    apply (List.monotone_filter_right _ _).length_le
-    intro e he
-    simp only [Function.comp_apply, passes, decide_eq_true_eq] at he ⊢
-    have := congrArg (fun z => (finProdFinEquiv.symm z).1) he
-    simpa [prodProj, σ0, τ0] using this
-  have hlen : (G.prod (padGame M)).edges.length = G.edges.length := by
-    rw [hedges, List.length_map]
-  calc ((G.prod (padGame M)).passCount σ τ : ℝ) ≤ G.passCount σ0 τ0 := by exact_mod_cast hle
-    _ ≤ η * G.edges.length := hG σ0 τ0
-    _ = η * (G.prod (padGame M)).edges.length := by rw [hlen]
-
-end IGame
 
 end Cslib.Complexity.Hastad
