@@ -9,7 +9,7 @@
 
 ## Proof depends on
 
-- [Polynomial method for quantum query complexity](polynomial-method-for-quantum-query-complexity.md)
+- [Polynomial method for quantum query complexity](polynomial-method-bounds-on-quantum-query-complexity.md)
 
 ## Sources
 
