@@ -21,6 +21,7 @@ The source gives the uniform-mask observation rather than constructing a simulat
 
 ## Proof depends on
 
+- [Reconstruction in the perfect-tree millionaires’ protocol](millionaires-tree-correctness.md)
 - [Uniform Boolean shares](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/additive-secret-sharing.md)
 
 ## Sources

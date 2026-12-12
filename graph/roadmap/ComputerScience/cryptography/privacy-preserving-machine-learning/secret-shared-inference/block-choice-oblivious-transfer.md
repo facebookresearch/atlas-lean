@@ -6,7 +6,7 @@ A comparison leaf with a $w$-bit input uses this interface with $k=2^w$ and $t=1
 
 ## Related interfaces
 
-The [one-out-of-two and one-out-of-four interfaces](../../signatures-and-protocols/secure-multiparty-computation/oblivious-transfer-protocols/oblivious-transfer-functionalities.md) use smaller sender tables. The definition above specifies the ideal input and output for arbitrary $k$; it does not construct the transfer from a smaller one.
+The [one-out-of-two and one-out-of-four interfaces](../../signatures-and-protocols/secure-multiparty-computation/oblivious-transfer-protocols/oblivious-transfer-functionalities.md) are the fixed-arity cases $k=2$ and $k=4$, respectively. The definition above specifies the ideal input and output for arbitrary $k$; it does not construct the transfer from a smaller one.
 
 ## Depends on
 
