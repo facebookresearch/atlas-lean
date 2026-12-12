@@ -17,7 +17,8 @@ import Mathlib.Topology.ContinuousMap.Basic
 
 The hypothesis concerns a neighborhood of an individual point, not a pair of compact sets.
 The orbit chart is a topological one: it uses no metric, displacement gap, local compactness,
-faithfulness or smooth structure. A covering conclusion requires freeness.
+faithfulness or smooth structure. Freeness gives a quotient covering by the specified group.
+Without freeness, the orbit projection can still be an ordinary covering map.
 
 ## References
 
@@ -35,7 +36,7 @@ open scoped Pointwise Topology
 variable {G X : Type*} [Group G] [TopologicalSpace X] [MulAction G X]
 
 variable (G) in
-/-- **A neighborhood meeting only finitely many of its translates.**
+/-- **A neighborhood with finitely many returning group elements.**
 
 A point $x$ has the finite-return property for a group action if some neighborhood $U$ of $x$
 meets $gU$ for only finitely many group elements $g$. The count is of elements, not of distinct
@@ -180,10 +181,10 @@ public def Slice.chart (S : Slice G x) : Quotient (orbitRel (stabilizer G x) S.r
     (Quotient.mk (orbitRel G X)) '' (S.region : Set X) := by
   let q := Quotient.mk (orbitRel G X)
   let Z := q '' (S.region : Set X)
-  let f : C(S.region, Z) := ⟨fun y ↦ ⟨q y.val, y.val, y.property, rfl⟩,
+  let f : C(S.region, Z) := ⟨Set.imageFactorization q (S.region : Set X),
     (continuous_quotient_mk'.comp continuous_subtype_val).subtype_mk _⟩
   have hq : IsOpenQuotientMap f :=
-    ⟨fun ⟨_, y, hy, e⟩ ↦ ⟨⟨y, hy⟩, Subtype.ext e⟩, f.continuous,
+    ⟨Set.imageFactorization_surjective, f.continuous,
       (MulAction.isOpenQuotientMap_quotientMk.isOpenMap.comp
         S.isOpen_region.isOpenMap_subtype_val).subtype_mk _⟩
   have eq (a b : S.region) : a ∈ orbit (stabilizer G x) b ↔ f a = f b := by
