@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicTopology.SingularHomology.LocalCoefficients
 import all MathlibExt.AlgebraicTopology.SingularHomology.LocalCoefficients
 public import MathlibExt.Topology.Covering.NumberOfSheets
 public import Mathlib.Topology.Homotopy.Lifting
+import MathlibExt.Analysis.Convex.StdSimplexHull
 import Mathlib.Topology.Algebra.Module.LocallyConvex
 
 /-! # Homology of a cover with permutation coefficients on the base -/
@@ -37,18 +38,10 @@ private abbrev Sm (X : TopCat.{u}) (n : SimplexCategoryᵒᵖ) := (TopCat.toSSet
 
 private abbrev simplex {X : TopCat.{u}} {n : SimplexCategoryᵒᵖ} (s : Sm X n) := X.toSSetObjEquiv n s
 
-private lemma convexRange (n : SimplexCategoryᵒᵖ) :
-    Convex ℝ (Set.range fun t : Δ n ↦ ⇑t.weights) := by
-  rw [StdSimplex.range_toFun_comp_weights]
-  refine (convex_iInter fun i ↦ convex_halfSpace_ge
-    (LinearMap.proj i (R := ℝ) (φ := fun _ ↦ ℝ)).isLinear 0).inter ?_
-  simpa only [LinearMap.sum_apply, LinearMap.proj_apply] using
-    convex_hyperplane (∑ i : Fin (n.unop.len + 1),
-      LinearMap.proj i (R := ℝ) (φ := fun _ ↦ ℝ)).isLinear 1
-
 private instance lpc (n : SimplexCategoryᵒᵖ) : LocallyPathConnectedSpace (Δ n) := by
   let e := (StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin (n.unop.len + 1))).toHomeomorph
-  have := (convexRange n).locallyPathConnectedSpace
+  have := (MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights
+    (𝕜 := ℝ) (ι := Fin (n.unop.len + 1))).locallyPathConnectedSpace
   exact e.symm.locallyPathConnectedSpace
 
 private abbrev fib (x : X) := p ⁻¹' {x}
@@ -66,10 +59,9 @@ private lemma idx_bij (n) : Function.Bijective (idx p n) := by
     have hs : project p t = project p t' := congrArg Sigma.fst h
     have he : atBase t = atBase t' := congrArg (fun a : Σ s : Sm X n, fib p (atBase s) ↦ a.2.val) h
     apply (E.toSSetObjEquiv n).injective
-    apply (hp.existsUnique_continuousMap_lifts (simplex (project p t')) (base n)
-      (atBase t') rfl).unique
-    · exact ⟨he, congrArg (fun τ : Sm X n ↦ (simplex τ : Δ n → X)) hs⟩
-    · exact ⟨rfl, rfl⟩
+    apply DFunLike.coe_injective
+    exact hp.eq_of_comp_eq (simplex t).continuous (simplex t').continuous
+      (congrArg (fun τ : Sm X n ↦ (simplex τ : Δ n → X)) hs) (base n) he
   · rintro ⟨s, e⟩
     obtain ⟨l, ⟨hle, hlp⟩, _⟩ := hp.existsUnique_continuousMap_lifts (simplex s) (base n) e.val e.2
     refine ⟨(E.toSSetObjEquiv n).symm l, ?_⟩
@@ -199,8 +191,6 @@ public def chainIso :
       (permutationSystem p hp A).singularChainComplex :=
   (alternatingFaceMapComplex _).mapIso (simplicialIso p hp A)
 
-private abbrev subgroup {x : X} (e : fib p x) := (FundamentalGroup.mapOfEq p.hom e.2).range
-
 /-- **Coset coordinates on a marked permutation fiber.**
 
 For a path-connected covering space, mark a lift of a basepoint and let $H$ be the image
@@ -210,11 +200,30 @@ The subgroup need not be normal.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §3.H, Example 3H.2, printed p. 329, using the fiber–coset
-bijection of §1.3, Proposition 1.32, printed p. 61. -/
+bijection of §1.3, proof of Proposition 1.32, printed p. 61, for path-connected total
+and base spaces. Here only the component of the marked basepoint matters; categorical loop
+multiplication exchanges the printed right-coset notation with left cosets. -/
 public def cosetFiberIso [PathConnectedSpace E] {x : X} (e : p ⁻¹' {x}) :
     (∐ fun _ : FundamentalGroup X x ⧸ (FundamentalGroup.mapOfEq p.hom e.2).range ↦ A) ≅
       (permutationSystem p hp A).obj ⟨x⟩ :=
   Sigma.reindex (hp.quotientRangeEquivFiber e) (fun _ ↦ A)
+
+/-- **The sheet represented by a coset summand.**
+
+For a cover with path-connected total space and a marked lift, the summand indexed by the
+left coset of a loop maps to the sheet reached by lifting that loop from the marked point.
+The coefficient itself is unchanged.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author’s online edition, §1.3, proof of Proposition 1.32, printed p. 61, for right cosets in
+traversal order with both spaces path-connected. The summand formula in categorical order on
+the marked component is derived here for the coefficients of §3.H, Example 3H.2, p. 329. -/
+public theorem ι_cosetFiberIso_hom [PathConnectedSpace E] {x : X} (e : p ⁻¹' {x})
+    (k : FundamentalGroup X x) :
+    Sigma.ι (fun _ : FundamentalGroup X x ⧸ (FundamentalGroup.mapOfEq p.hom e.2).range ↦ A)
+        (QuotientGroup.mk k) ≫ (cosetFiberIso p hp A e).hom =
+      Sigma.ι (fun _ : p ⁻¹' {x} ↦ A) (hp.monodromy k.asHom e) :=
+  Sigma.ι_reindex_hom (hp.quotientRangeEquivFiber e) (fun _ ↦ A) (QuotientGroup.mk k)
 
 /-- **Loop action in coset coordinates of a covering space.**
 
@@ -233,14 +242,9 @@ public theorem cosetFiberIso_transport [PathConnectedSpace E] {x : X} (e : p ⁻
       Sigma.ι (fun _ : FundamentalGroup X x ⧸ (FundamentalGroup.mapOfEq p.hom e.2).range ↦ A)
           (QuotientGroup.mk (g * k)) ≫
           (cosetFiberIso p hp A e).hom := by
-  have eqn (j : FundamentalGroup X x) :
-      Sigma.ι (fun _ : FundamentalGroup X x ⧸ subgroup p e ↦ A)
-        (QuotientGroup.mk j) ≫ (cosetFiberIso p hp A e).hom =
-        sheet p hp A (hp.monodromy j.asHom e) :=
-    Sigma.ι_reindex_hom (hp.quotientRangeEquivFiber e) (fun _ ↦ A) (QuotientGroup.mk j)
-  rw [← Category.assoc, eqn]
+  rw [← Category.assoc, ι_cosetFiberIso_hom p hp A e k]
   erw [ι_transport p hp A g.asHom (hp.monodromy k.asHom e)]
-  rw [eqn]
+  rw [ι_cosetFiberIso_hom p hp A e (g * k)]
   congr 1
   exact (congrArg (fun f : Equiv.Perm (fib p x) ↦ f e) ((hp.monodromyPerm x).map_mul g k)).symm
 
@@ -288,12 +292,8 @@ public def augmentation : (permutationSystem p hp A).singularChainComplex ⟶
 private lemma simplexSheet_inv (n : ℕ) (t : Sm E (op ⦋n⦌)) :
     simplexSheet p hp A n (project p t) ⟨atBase t, rfl⟩ ≫ (chainIso p hp A).inv.f n =
       gen A n t := by
-  let e := chainIso p hp A
-  have h : gen A n t ≫ e.hom.f n = simplexSheet p hp A n (project p t) ⟨atBase t, rfl⟩ :=
-    generator_degreeIso ..
-  rw [← h, Category.assoc]
-  exact (congrArg (gen A n t ≫ ·) ((HomologicalComplex.eval _ _ n).mapIso e).hom_inv_id).trans
-    (Category.comp_id _)
+  exact (((HomologicalComplex.eval _ _ n).mapIso (chainIso p hp A)).comp_inv_eq).mpr
+    (generator_degreeIso p hp A n t).symm
 
 include hp in
 private lemma allSheets (n : ℕ) (P : ∀ s : Sm X (op ⦋n⦌), fib p (atBase s) → Prop)
@@ -366,8 +366,8 @@ to the fiber permutation chains downstairs. Both sides use the given homomorphis
 abelian coefficient groups.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author’s online edition, §3.H, naturality in the coefficient group for the identification
-of Example 3H.2, printed p. 329, made explicit here. -/
+author’s online edition, §3.H, Example 3H.2, printed p. 329, for the identification with
+abelian coefficients; the commuting square for a coefficient homomorphism is derived here. -/
 public theorem chainIso_naturality {A B : AddCommGrpCat.{u}} (a : A ⟶ B) :
     (chainIso p hp A).hom ≫ mapCoefficients p hp a =
       ((singularChainComplexFunctor AddCommGrpCat.{u}).map a).app E ≫
