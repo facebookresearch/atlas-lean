@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.VectorMeasure.Integral
 /-!
 # Fourier transforms determine finite signed measures
 
-The Fourier transform of a finite signed measure $s$ is
+For a signed Borel measure $s$ of finite variation, write
 $\hat s(u)=\int e^{i\langle u,x\rangle}\,ds^+(x)-\int e^{i\langle u,x\rangle}\,ds^-(x)$, the
 difference of the characteristic functions of the two parts of its Jordan decomposition. If
 $\mu_1-\mu_2$ and $\nu_1-\nu_2$ (finite measures) have the same Fourier transform, then the finite
@@ -64,8 +64,7 @@ private theorem integral_exp_eq (r : SignedMeasure E) (u : E) :
   have hint (μ : Measure E) [IsFiniteMeasure μ] :
       μ.toSignedMeasure.Integrable fun x : E ↦ Complex.exp (⟪x, u⟫_ℝ * Complex.I) := by
     simp only [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
-    refine (integrable_const (1 : ℂ)).mono (by fun_prop) (ae_of_all _ fun x ↦ ?_)
-    simp [Complex.norm_exp_ofReal_mul_I]
+    exact (BoundedContinuousFunction.innerProbChar u).integrable μ
   conv_lhs => rw [← r.toSignedMeasure_toJordanDecomposition]
   rw [JordanDecomposition.toSignedMeasure, VectorMeasure.integral_sub_vectorMeasure (hint _)
     (hint _), VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure,
@@ -76,11 +75,13 @@ Borel measures on a complete second-countable real inner product space. If
 $\int e^{i\langle x,u\rangle}\,ds(x)=\int e^{i\langle x,u\rangle}\,dt(x)$ for every $u$, then
 $s=t$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 16.6, p. 170, https://bass.math.uconn.edu/, on $\mathbb R^n$; the hint on pp. 446–447
-argues with Schwartz functions and the inversion theorem. The statement on inner product spaces
-for Borel measures and the proof, through Mathlib's uniqueness theorem for characteristic
-functions of finite measures, are derived here. -/
+Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, Exercise 16.6,
+p. 170, https://bass.math.uconn.edu/, poses uniqueness on $\mathbb R^n$ for signed measures on
+the completion of the product of the one-dimensional Lebesgue σ-algebras. The result here is
+for Borel sets on a complete second-countable real inner product space; it does not identify
+arbitrary extensions to that larger σ-algebra. Bass’s hint on pp. 446–447 uses Schwartz tests
+and Fourier inversion. The proof here instead applies uniqueness for finite positive measures
+to sums of Jordan parts. -/
 theorem eq_of_integral_exp_eq {s t : SignedMeasure E}
     (h : ∀ u : E, ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•s =
       ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•t) :
