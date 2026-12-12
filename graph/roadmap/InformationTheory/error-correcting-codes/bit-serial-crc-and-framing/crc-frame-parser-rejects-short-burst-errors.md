@@ -11,12 +11,14 @@ The corrupted body still has $l + r$ bits, so the parser reaches $\mathsf{End}$ 
 corrupted body polynomial modulo $g$, which is nonzero because the
 [serial check detects every short burst](serial-crc-check-detects-short-bursts.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A fixed-length CRC frame parser recovers every encoded payload](fixed-length-crc-frame-parser-recovers-encoded-payloads.md)
 - [Burst errors](../cyclic-redundancy-checks/is-burst-le.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A bit-serial CRC check detects every short burst](serial-crc-check-detects-short-bursts.md)
 
