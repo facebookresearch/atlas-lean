@@ -77,15 +77,19 @@ def HasWeakGradientOn {d : ℕ} (Ω : Set (Point d)) (u : Point d → ℝ) (g : 
       ∀ i, ∫ z, u z * fderiv ℝ φ z (Pi.single i 1) = -∫ z, g z i * φ z
 
 /-- The constants and the inflow profile of the model, with the source's conditions: the domain
-is an open, connected, bounded subset of `ℝ^d`, the diffusion strengths `α, β`, the predation
-rate `γ`, the inflow strength `δ` and the decay rate `η` are positive, the Allee threshold
-`u_min` lies in `(0, 1)`, the fitting parameter `κ` is positive, and the inflow profile `χ_Θ`
-is nonnegative, bounded, supported in a subdomain and of total mass one.
+is an open, connected, bounded subset of `ℝ²` or `ℝ³` with a boundary of class `C²`, the
+diffusion strengths `α, β`, the predation rate `γ`, the inflow strength `δ` and the decay rate
+`η` are positive, the Allee threshold `u_min` lies in `(0, 1)`, the fitting parameter `κ` is
+positive, and the inflow profile `χ_Θ` is nonnegative, bounded, supported in a subdomain and of
+total mass one.
 
-The source works in two or three dimensions, as a model of an organ, but its conditions and its
-proofs do not use the dimension, so `d` is left free here.
+The boundary regularity and the dimension are the source's own: its proofs use a Neumann
+Green's function, a bounded stationary solution of the Neumann problem and maximum points on
+the boundary, which a general bounded open set does not support.
 
-Source: Reisch and Langemann, arXiv:2008.01435, Section 2, equations (1), (2), (3) and (4). -/
+Source: Reisch and Langemann, arXiv:2008.01435, Section 2, equations (1), (2), (3) and (4),
+where the domain is a subset of `ℝ^d` with `d ∈ {2, 3}` carrying the outward normal of the
+Neumann condition, and Section 3.3, which uses that regularity. -/
 structure Params (d : ℕ) where
   /-- The domain the virus and the T cells live on. -/
   Ω : Set (Point d)
@@ -107,9 +111,16 @@ structure Params (d : ℕ) where
   umin : ℝ
   /-- The parameter fitting the growth to a logistic one near the capacity. -/
   κ : ℝ
-  /-- The domain is open, connected and bounded, as the source's is: a domain of `ℝ^d` on
-  which the divergence theorem and the Neumann problem make sense, with a positive volume. -/
-  domain : IsOpen Ω ∧ IsConnected Ω ∧ Bornology.IsBounded Ω ∧ 0 < volume Ω
+  /-- A defining function for the domain, whose zero set is its boundary. -/
+  ρ : Point d → ℝ
+  /-- The domain is open, connected and bounded with a boundary of class `C²`, as the source's
+  is: its proofs use a Neumann Green's function with a bounded potential, a bounded stationary
+  solution of the Neumann problem, and maximum points on the boundary, none of which a general
+  bounded open set supports. -/
+  domain : IsOpen Ω ∧ IsConnected Ω ∧ Bornology.IsBounded Ω ∧ 0 < volume Ω ∧
+    ContDiff ℝ 2 ρ ∧ Ω = {z | ρ z < 0} ∧ ∀ z, ρ z = 0 → fderiv ℝ ρ z ≠ 0
+  /-- The domain sits in two or three dimensions, as the source's organ does. -/
+  dim : d = 2 ∨ d = 3
   /-- The subdomain lies in the domain. -/
   sub : Θ ⊆ Ω
   /-- The constants are positive. -/
@@ -178,8 +189,10 @@ identity carries the homogeneous Neumann condition. On a domain whose boundary i
 restrictions of smooth functions do not span `H¹(Ω)`, and testing against them alone would ask
 only that opposite fluxes cancel. The time factors do not vanish at time zero, which is how the
 identity ties the solution to its initial data, as the source's definition does through the
-continuity in `L²(Ω)` that its `H⁻¹` time derivative gives. The integrability clauses are part
-of the definition, since a Bochner integral of a function that is not integrable is zero.
+continuity in `L²(Ω)` that its `H⁻¹` time derivative gives. That time regularity is asked for
+here as the absolute continuity of each pairing `t ↦ ∫ u(t) ψ` with a derivative controlled, in
+the source's `H⁻¹` norm, by a square-integrable function of time. The integrability clauses are
+part of the definition, since a Bochner integral of a function that is not integrable is zero.
 
 Source: Reisch and Langemann, arXiv:2008.01435, Section 3.1, Definition 5 of a weak solution of
 equation (1), with the Neumann conditions and the initial conditions of (1). -/
@@ -193,6 +206,16 @@ def IsWeakSolution (T : ℝ) (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point 
     IntegrableOn (fun t => ∫ z in p.Ω, (u t z ^ 2 + pairing (gu t z) (gu t z) +
       v t z ^ 2 + pairing (gv t z) (gv t z))) (Set.Ico 0 T) ∧
     IntegrableOn u₀ p.Ω ∧ IntegrableOn v₀ p.Ω ∧
+    (∃ g : ℝ → ℝ, IntegrableOn (fun t => g t ^ 2) (Set.Ico 0 T) ∧
+      ∀ (ψ : Point d → ℝ) (gψ : Point d → Point d), HasWeakGradientOn p.Ω ψ gψ →
+        IntegrableOn (fun z => ψ z ^ 2 + pairing (gψ z) (gψ z)) p.Ω →
+        ∀ s ∈ Set.Ico (0 : ℝ) T, ∀ t ∈ Set.Ico (0 : ℝ) T, s ≤ t →
+          |(∫ z in p.Ω, u t z * ψ z) - ∫ z in p.Ω, u s z * ψ z| ≤
+            (∫ r in Set.Ioo s t, |g r|) *
+              Real.sqrt (∫ z in p.Ω, (ψ z ^ 2 + pairing (gψ z) (gψ z))) ∧
+          |(∫ z in p.Ω, v t z * ψ z) - ∫ z in p.Ω, v s z * ψ z| ≤
+            (∫ r in Set.Ioo s t, |g r|) *
+              Real.sqrt (∫ z in p.Ω, (ψ z ^ 2 + pairing (gψ z) (gψ z)))) ∧
     ∀ (ζ : ℝ → ℝ) (ψ : Point d → ℝ) (gψ : Point d → Point d),
       ContDiff ℝ 1 ζ → HasCompactSupport ζ → tsupport ζ ⊆ Set.Iio T →
       HasWeakGradientOn p.Ω ψ gψ →
