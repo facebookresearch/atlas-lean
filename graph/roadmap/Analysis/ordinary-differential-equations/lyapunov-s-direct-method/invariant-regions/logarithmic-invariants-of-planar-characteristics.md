@@ -9,7 +9,7 @@ Set $X=h(x)$ and $Y=h(y)$, where $h(v)=\operatorname{sgn}(v)\sqrt{\log(1+v^2)}$ 
 - For the **minus sign**, the solutions are exactly $u=G(X^2+Y^2)$ with $G\in C^1((0,\infty))$. Such a solution extends continuously to the origin exactly when $G(s)$ has a finite limit as $s\downarrow0$.
 - For the **plus sign**, put $P=X+Y$, $Q=X-Y$ and $s=PQ=\log(1+x^2)-\log(1+y^2)$. Choose $F_+,F_-\in C^1(\mathbb R)$ with $F_+(0)=F_-(0)=a$ and $F_+'(0)=F_-'(0)$. The solutions are exactly $u=F_+(s)$ on $P>0$, $u=F_-(s)$ on $P<0$, and $u=a$ on the punctured line $P=0$. Each extends continuously to the origin with value $a$. The two branch functions need not agree away from $s=0$.
 
-The first integrals label connected characteristic curves: one radial label suffices for the center, whereas a single unrestricted function of the logarithmic difference would miss some saddle solutions.
+For the center, each positive level of $X^2+Y^2$ is one characteristic circle. For the saddle, each nonzero level of $PQ$ has two characteristic branches, distinguished by the sign of $P$; its zero level on the punctured plane consists of four separate rays. A single function of $PQ$ need not describe the solution on both branches.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ The first integrals label connected characteristic curves: one radial label suff
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=49), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.1, Problem 3, printed p. 39, referring to Problem 2(a,b) on the same page for the punctured domain and the test of continuity at the origin. Solving both nonlinear characteristic fields and treating the origin are posed as an exercise. The relation between transport equations and their characteristic curves is §2.1.1, (2.1.1)–(2.1.2), p. 27.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=49), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.1, Problem 3, printed p. 39, referring to Problem 2(a,b) on the same page for the punctured domain and the test of continuity at the origin. The classification of the two nonlinear transport equations, including continuity at the origin, is posed as an exercise in Problem 3, printed p. 39. The relation between transport equations and their characteristic curves is §2.1.1, (2.1.1)–(2.1.2), p. 27.
