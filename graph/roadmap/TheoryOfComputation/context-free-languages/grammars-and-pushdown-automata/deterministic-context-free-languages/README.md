@@ -20,3 +20,4 @@
 - [End-marker encodings form a regular language](is-regular-encoded-words.md)
 - [Deterministic context-free language](is-deterministic-context-free.md)
 - [Deterministic context-free languages are context-free](is-context-free.md)
+- [Sénizergues's theorem: equivalence of deterministic pushdown automata is decidable](senizergues-dpda-equivalence.md)

@@ -13,3 +13,4 @@
 - [Encodings of a class of ordered graphs](og-encodings.md)
 - [Definability in FO + LFP](og-lfpdefinable.md)
 - [Immerman-Vardi: FO + least fixed point is P on ordered structures](immerman-vardi.md)
+- [Grohe's theorem: fixed-point logic with counting captures PTIME on minor-closed graph classes](grohe-minor-closed-ptime.md)
