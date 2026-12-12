@@ -10,12 +10,16 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.ODE.GronwallIntegral
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+public import Mathlib.MeasureTheory.Measure.FiniteMeasure
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Topology.Order.Cadlag
 
-/-! # Epidemic law of large numbers with varying infectivity and waning immunity -/
+/-! # Varying-infectivity epidemic models with waning immunity and infection memory -/
 
 @[expose] public section
 
@@ -162,5 +166,360 @@ theorem_wanted epidemic_law_of_large_numbers {Ω E : Type*}
           ε < max (|(populationState lam γ marks B τ N ω t).1 - (x t).1|)
             (|(populationState lam γ marks B τ N ω t).2 - (x t).2|)})
           atTop (𝓝 0))
+
+/-! ## Epidemics with memory of the last infection -/
+
+/-- The Euclidean trait space used by the infection-memory model. -/
+abbrev Trait (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
+/-- The age and trait of one individual. -/
+abbrev IndividualState (d : ℕ) := ℝ × Trait d
+
+/-- The age and trait of every individual in a population of size `N`. -/
+abbrev FinitePopulationState (d N : ℕ) := Fin N → IndividualState d
+
+/-- Data of a varying-infectivity epidemic with memory of the last infection. Traits lie in
+`traitSet`, `traitMeasure` is the reference measure, and `memoryKernel old new` is the density for
+the new trait following an infection. -/
+structure MemoryEpidemicModel (d : ℕ) where
+  /-- The measurable set of traits `Θ ⊆ ℝᵈ`. -/
+  traitSet : Set (Trait d)
+  /-- The σ-finite reference measure `ν` on the trait set. -/
+  traitMeasure : Measure (Trait d)
+  /-- The transition density `K(old, new)` for the trait at reinfection. -/
+  memoryKernel : Trait d → Trait d → ℝ
+  /-- Infectivity `λ(a, θ)` at infection age `a` and trait `θ`. -/
+  infectivity : ℝ → Trait d → ℝ
+  /-- Susceptibility `γ(a, θ)` at infection age `a` and trait `θ`. -/
+  susceptibility : ℝ → Trait d → ℝ
+  /-- The long-run mean susceptibility `γ*(θ)`. -/
+  meanSusceptibility : Trait d → ℝ
+
+namespace MemoryEpidemicModel
+
+variable {d : ℕ}
+
+/-- The age-trait state space `[0, ∞) × Θ`. -/
+def stateSet (M : MemoryEpidemicModel d) : Set (IndividualState d) :=
+  {p | 0 ≤ p.1 ∧ p.2 ∈ M.traitSet}
+
+/-- Assumption A1 and the boundedness assumptions used by the law of large numbers: `ν` is
+supported on `Θ`; `K` is a nonnegative measurable transition density; and `λ` and `γ` are
+nonnegative measurable functions, bounded respectively by a positive constant and by `1`. -/
+structure BaseAssumptions (M : MemoryEpidemicModel d) : Prop where
+  traitSet_measurable : MeasurableSet M.traitSet
+  traitMeasure_supported : M.traitMeasure M.traitSetᶜ = 0
+  traitMeasure_sigmaFinite : SigmaFinite M.traitMeasure
+  memoryKernel_measurable : Measurable (fun p : M.traitSet × M.traitSet =>
+    M.memoryKernel p.1.1 p.2.1)
+  memoryKernel_nonneg : ∀ old ∈ M.traitSet, ∀ new ∈ M.traitSet,
+    0 ≤ M.memoryKernel old new
+  memoryKernel_integrable : ∀ old ∈ M.traitSet,
+    Integrable (M.memoryKernel old) M.traitMeasure
+  memoryKernel_probability : ∀ old ∈ M.traitSet,
+    ∫ new, M.memoryKernel old new ∂M.traitMeasure = 1
+  infectivity_measurable : Measurable (fun p : Ici (0 : ℝ) × M.traitSet =>
+    M.infectivity p.1.1 p.2.1)
+  susceptibility_measurable : Measurable (fun p : Ici (0 : ℝ) × M.traitSet =>
+    M.susceptibility p.1.1 p.2.1)
+  infectivity_nonneg : ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet, 0 ≤ M.infectivity a θ
+  susceptibility_mem_Icc : ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
+    M.susceptibility a θ ∈ Icc 0 1
+  infectivity_bounded : ∃ lamStar : ℝ, 0 < lamStar ∧
+    ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet, M.infectivity a θ ≤ lamStar
+
+/-- The pointwise supremum of a column of the memory kernel, as a nonnegative extended real. -/
+noncomputable def kernelColumnSup (M : MemoryEpidemicModel d) (new : Trait d) : ℝ≥0∞ :=
+  ⨆ old : M.traitSet, ENNReal.ofReal (M.memoryKernel old.1 new)
+
+/-- Assumption A2 of Guérin and Zotsa-Ngoufack. In addition to the base assumptions, susceptibility
+vanishes at infection, infectivity and susceptibility have ordered disjoint positive supports,
+`meanSusceptibility` is their positive long-run Cesàro mean, the exponential waiting-time integrals
+are essentially uniformly finite, and the strictly positive memory kernel has an integrable column
+supremum. -/
+structure EndemicAssumptions (M : MemoryEpidemicModel d) : Prop extends BaseAssumptions M where
+  susceptibility_zero : ∀ θ ∈ M.traitSet, M.susceptibility 0 θ = 0
+  infectivity_mul_susceptibility : ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
+    M.infectivity a θ * M.susceptibility a θ = 0
+  ordered_supports : ∀ θ ∈ M.traitSet,
+    sSup {a : ℝ | 0 ≤ a ∧ 0 < M.infectivity a θ} ≤
+      sInf {a : ℝ | 0 ≤ a ∧ 0 < M.susceptibility a θ}
+  meanSusceptibility_measurable : Measurable (fun θ : M.traitSet =>
+    M.meanSusceptibility θ.1)
+  meanSusceptibility_mem_Ioc : ∀ θ ∈ M.traitSet,
+    M.meanSusceptibility θ ∈ Ioc 0 1
+  meanSusceptibility_limit : ∀ᵐ θ ∂M.traitMeasure,
+    Tendsto (fun a : ℝ => (1 / a) * ∫ s in (0 : ℝ)..a, M.susceptibility s θ)
+      atTop (𝓝 (M.meanSusceptibility θ))
+  exponential_waiting_bound : ∀ x : ℝ, 0 < x →
+    ∃ C : ℝ≥0∞, C < ∞ ∧ ∀ᵐ θ ∂M.traitMeasure,
+      (∫⁻ a in Ici (0 : ℝ), ENNReal.ofReal
+        (Real.exp (-x * ∫ s in (0 : ℝ)..a, M.susceptibility s θ)) ∂volume) ≤ C
+  memoryKernel_pos : ∀ old ∈ M.traitSet, ∀ new ∈ M.traitSet,
+    0 < M.memoryKernel old new
+  kernelColumnSup_aemeasurable : AEMeasurable M.kernelColumnSup M.traitMeasure
+  kernelColumnSup_lintegral_lt_top :
+    (∫⁻ θ, M.kernelColumnSup θ ∂M.traitMeasure) < ∞
+
+/-- A bounded `C¹` test function in time and infection age, with the displayed partial
+derivatives, as used in the weak measure-valued equation. -/
+def IsWeakTestFunction (M : MemoryEpidemicModel d)
+    (f ft fa : ℝ → ℝ → Trait d → ℝ) : Prop :=
+  Measurable (fun p : (Ici (0 : ℝ) × Ici (0 : ℝ)) × M.traitSet =>
+    f p.1.1.1 p.1.2.1 p.2.1) ∧
+  Measurable (fun p : (Ici (0 : ℝ) × Ici (0 : ℝ)) × M.traitSet =>
+    ft p.1.1.1 p.1.2.1 p.2.1) ∧
+  Measurable (fun p : (Ici (0 : ℝ) × Ici (0 : ℝ)) × M.traitSet =>
+    fa p.1.1.1 p.1.2.1 p.2.1) ∧
+  (∃ C : ℝ, ∀ t, 0 ≤ t → ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet, |f t a θ| ≤ C) ∧
+  (∀ t, 0 ≤ t → ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
+    HasDerivWithinAt (fun s => f s a θ) (ft t a θ) (Ici 0) t) ∧
+  ∀ t, 0 ≤ t → ∀ a, 0 ≤ a → ∀ θ ∈ M.traitSet,
+    HasDerivWithinAt (fun b => f t b θ) (fa t a θ) (Ici 0) a
+
+/-- The renewal operator
+`R f(a, θ) = ∫ (f(0, new) - f(a, θ)) γ(a, θ) K(θ, new) ν(d new)`. -/
+noncomputable def renewalOperator (M : MemoryEpidemicModel d)
+    (f : ℝ → ℝ → Trait d → ℝ) (t a : ℝ) (θ : Trait d) : ℝ :=
+  ∫ new, (f t 0 new - f t a θ) * M.susceptibility a θ * M.memoryKernel θ new
+    ∂M.traitMeasure
+
+/-- The force of infection `∫ λ(a, θ) μ(da,dθ)`. -/
+noncomputable def forceOfInfection (M : MemoryEpidemicModel d)
+    (μ : Measure (IndividualState d)) : ℝ :=
+  ∫ p, M.infectivity p.1 p.2 ∂μ
+
+/-- A probability-measure-valued càdlàg path solves the limiting weak transport-renewal equation
+of Theorem 3.1. -/
+def IsMeanFieldSolution (M : MemoryEpidemicModel d)
+    (μ₀ : FiniteMeasure (IndividualState d))
+    (μ : ℝ≥0 → FiniteMeasure (IndividualState d)) : Prop :=
+  μ 0 = μ₀ ∧
+  IsCadlag μ ∧
+  (∀ t, (μ t).toMeasure Set.univ = 1 ∧ (μ t).toMeasure M.stateSetᶜ = 0) ∧
+  ∀ (f ft fa : ℝ → ℝ → Trait d → ℝ), M.IsWeakTestFunction f ft fa →
+    ∀ t : ℝ, 0 ≤ t →
+      (∫ p, f t p.1 p.2 ∂(μ (Real.toNNReal t)).toMeasure) =
+        (∫ p, f 0 p.1 p.2 ∂μ₀.toMeasure) +
+        ∫ s in (0 : ℝ)..t,
+          (∫ p, ft s p.1 p.2 + fa s p.1 p.2
+            ∂(μ (Real.toNNReal s)).toMeasure) +
+          M.forceOfInfection (μ (Real.toNNReal s)).toMeasure *
+            ∫ p, M.renewalOperator f s p.1 p.2
+              ∂(μ (Real.toNNReal s)).toMeasure
+
+/-- The empirical age-trait measure `N⁻¹ ∑ₖ δ_(aₖ,θₖ)`. -/
+noncomputable def empiricalState (N : ℕ) (x : FinitePopulationState d N) :
+    FiniteMeasure (IndividualState d) :=
+  ∑ k, (⟨(N : ℝ≥0∞)⁻¹ • Measure.dirac (x k),
+    (Measure.dirac (x k)).smul_finite (by
+      have hN : N ≠ 0 := by
+        intro h
+        subst N
+        exact Fin.elim0 k
+      simp [hN])⟩ : FiniteMeasure (IndividualState d))
+
+/-- The finite-population force of infection `N⁻¹ ∑ₖ λ(aₖ, θₖ)`. -/
+noncomputable def finiteForce (M : MemoryEpidemicModel d) (N : ℕ)
+    (x : FinitePopulationState d N) : ℝ :=
+  (∑ k, M.infectivity (x k).1 (x k).2) / N
+
+/-- The generator of the individual age-trait process: deterministic unit-speed aging and, for
+each individual, reinfection at rate `F γ` with its age reset to zero and its new trait drawn from
+`K(old, new) ν(d new)`. -/
+noncomputable def finiteGenerator (M : MemoryEpidemicModel d) (N : ℕ)
+    (G : FinitePopulationState d N → ℝ)
+    (dAge : FinitePopulationState d N → Fin N → ℝ)
+    (x : FinitePopulationState d N) : ℝ :=
+  ∑ k, (dAge x k + M.finiteForce N x * M.susceptibility (x k).1 (x k).2 *
+    ∫ new, M.memoryKernel (x k).2 new *
+      (G (Function.update x k (0, new)) - G x) ∂M.traitMeasure)
+
+/-- A bounded differentiable test function for the finite-population generator, with `dAge x k`
+the derivative obtained by varying only the age of individual `k`. -/
+def IsGeneratorTest (N : ℕ) (G : FinitePopulationState d N → ℝ)
+    (dAge : FinitePopulationState d N → Fin N → ℝ) : Prop :=
+  Measurable G ∧
+  Measurable (fun p : FinitePopulationState d N × Fin N => dAge p.1 p.2) ∧
+  (∃ C : ℝ, ∀ x, |G x| ≤ C ∧ ∀ k, |dAge x k| ≤ C) ∧
+  ∀ x k, HasDerivAt (fun a : ℝ => G (Function.update x k (a, (x k).2))) (dAge x k) (x k).1
+
+/-- The martingale problem for the piecewise deterministic finite-population epidemic, including
+i.i.d. initial age-trait pairs with law `μ₀`. -/
+def IsFiniteMemoryEpidemic {Ω : Type*} [MeasurableSpace Ω]
+    (M : MemoryEpidemicModel d) (P : Measure Ω)
+    (μ₀ : FiniteMeasure (IndividualState d)) (N : ℕ)
+    (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›)
+    (X : ℝ≥0 → Ω → FinitePopulationState d N) : Prop :=
+  Adapted ℱ X ∧
+  (∀ᵐ ω ∂P, IsCadlag (fun t => X t ω) ∧
+    ∀ t k, 0 ≤ (X t ω k).1 ∧ (X t ω k).2 ∈ M.traitSet) ∧
+  iIndepFun (fun k ω => X 0 ω k) P ∧
+  (∀ k, HasLaw (fun ω => X 0 ω k) μ₀.toMeasure P) ∧
+  ∀ (G : FinitePopulationState d N → ℝ)
+    (dAge : FinitePopulationState d N → Fin N → ℝ),
+    IsGeneratorTest N G dAge →
+      (∀ᵐ ω ∂P, ∀ t : ℝ≥0,
+        IntervalIntegrable (fun s : ℝ =>
+          M.finiteGenerator N G dAge (X (Real.toNNReal s) ω)) volume 0 t) ∧
+      Martingale (fun t ω =>
+        G (X t ω) - G (X 0 ω) -
+          ∫ s in (0 : ℝ)..(t : ℝ),
+            M.finiteGenerator N G dAge (X (Real.toNNReal s) ω)) ℱ P
+
+/-- The Skorokhod `J₁` distance on `[0,T]` between paths of finite age-trait measures, using the
+Lévy-Prokhorov distance on measures. -/
+noncomputable def measureSkorokhodDistance (T : ℝ≥0)
+    (η ζ : ℝ≥0 → FiniteMeasure (IndividualState d)) : ℝ :=
+  ⨅ e : Icc (0 : ℝ≥0) T ≃o Icc (0 : ℝ≥0) T,
+    max (⨆ t : Icc (0 : ℝ≥0) T, |((e t).val : ℝ) - (t.val : ℝ)|)
+      (⨆ t : Icc (0 : ℝ≥0) T,
+        levyProkhorovDist (η t.val).toMeasure (ζ (e t).val).toMeasure)
+
+/-- Theorem 3.1: every sequence of finite epidemics with i.i.d. initial law `μ₀` has empirical
+age-trait measures converging to the unique solution of the weak measure-valued equation. Since the
+limit is deterministic, the source's convergence in law is equivalently written as convergence in
+probability for the Skorokhod distance. -/
+def LawOfLargeNumbers (M : MemoryEpidemicModel d) : Prop :=
+  ∀ (μ₀ : FiniteMeasure (IndividualState d)), μ₀.toMeasure Set.univ = 1 →
+    μ₀.toMeasure M.stateSetᶜ = 0 →
+    ∀ (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+      (ℱ : ℕ → Filtration ℝ≥0 ‹MeasurableSpace Ω›)
+      (X : (N : ℕ) → ℝ≥0 → Ω → FinitePopulationState d N),
+      (∀ N, 0 < N → M.IsFiniteMemoryEpidemic P μ₀ N (ℱ N) (X N)) →
+      ∃ μ : ℝ≥0 → FiniteMeasure (IndividualState d),
+        M.IsMeanFieldSolution μ₀ μ ∧
+        (∀ μ', M.IsMeanFieldSolution μ₀ μ' → μ' = μ) ∧
+        ∀ T : ℝ≥0, 0 < T → ∀ ε : ℝ, 0 < ε →
+          Tendsto (fun N : ℕ => P {ω |
+            ε < measureSkorokhodDistance T (fun t => empiricalState N (X N t ω)) μ})
+            atTop (𝓝 0)
+
+/-- Lebesgue measure on nonnegative infection ages, times the trait measure. -/
+noncomputable def ageTraitMeasure (M : MemoryEpidemicModel d) :
+    Measure (IndividualState d) :=
+  (volume.restrict (Ici (0 : ℝ))).prod M.traitMeasure
+
+/-- A stationary solution of the age-structured transport system, represented by its force of
+infection, trait-specific boundary susceptibility, and age-trait density. -/
+structure Equilibrium (d : ℕ) where
+  /-- Constant force of infection `F*`. -/
+  force : ℝ
+  /-- Boundary susceptibility profile `S*(θ)`. -/
+  traitSusceptibility : Trait d → ℝ
+  /-- Stationary age-trait density `u*(a, θ)`. -/
+  density : IndividualState d → ℝ
+
+/-- The stationary system (5.1): the density follows characteristics, its infectivity integral is
+the force of infection, and its susceptibility-memory integral is the boundary profile. -/
+def IsEquilibrium (M : MemoryEpidemicModel d)
+    (E : Equilibrium d) : Prop :=
+  0 ≤ E.force ∧
+  Integrable E.density M.ageTraitMeasure ∧
+  (∀ᵐ p ∂M.ageTraitMeasure, 0 ≤ E.density p) ∧
+  AEMeasurable E.traitSusceptibility M.traitMeasure ∧
+  (∀ᵐ θ ∂M.traitMeasure, 0 ≤ E.traitSusceptibility θ) ∧
+  Integrable (fun p => M.infectivity p.1 p.2 * E.density p) M.ageTraitMeasure ∧
+  E.force = ∫ p, M.infectivity p.1 p.2 * E.density p ∂M.ageTraitMeasure ∧
+  (∀ᵐ θ ∂M.traitMeasure,
+    Integrable (fun p => M.susceptibility p.1 p.2 * M.memoryKernel p.2 θ * E.density p)
+      M.ageTraitMeasure ∧
+    E.traitSusceptibility θ =
+      ∫ p, M.susceptibility p.1 p.2 * M.memoryKernel p.2 θ * E.density p
+        ∂M.ageTraitMeasure) ∧
+  ∀ᵐ p ∂M.ageTraitMeasure,
+    E.density p = E.force * E.traitSusceptibility p.2 *
+      Real.exp (-E.force * ∫ s in (0 : ℝ)..p.1, M.susceptibility s p.2)
+
+/-- An endemic equilibrium is a stationary probability density with positive force of infection. -/
+def IsEndemicEquilibrium (M : MemoryEpidemicModel d)
+    (E : Equilibrium d) : Prop :=
+  M.IsEquilibrium E ∧ 0 < E.force ∧ ∫ p, E.density p ∂M.ageTraitMeasure = 1
+
+/-- Equality of equilibria, with their function-valued components compared almost everywhere. -/
+def SameEquilibrium (M : MemoryEpidemicModel d)
+    (E E' : Equilibrium d) : Prop :=
+  E.force = E'.force ∧
+  E.traitSusceptibility =ᵐ[M.traitMeasure] E'.traitSusceptibility ∧
+  E.density =ᵐ[M.ageTraitMeasure] E'.density
+
+/-- A positive integrable stationary trait profile satisfying the memory-kernel eigenfunction
+equation and the infectivity normalization of Theorem 3.3. -/
+def IsStationaryTraitProfile (M : MemoryEpidemicModel d)
+    (S : Trait d → ℝ) : Prop :=
+  Integrable S M.traitMeasure ∧
+  (∀ᵐ θ ∂M.traitMeasure, 0 < S θ) ∧
+  (∀ᵐ θ ∂M.traitMeasure,
+    Integrable (fun old => M.memoryKernel old θ * S old) M.traitMeasure ∧
+      S θ = ∫ old, M.memoryKernel old θ * S old ∂M.traitMeasure) ∧
+  Integrable (fun p => M.infectivity p.1 p.2 * S p.2) M.ageTraitMeasure ∧
+  (∫ p, M.infectivity p.1 p.2 * S p.2 ∂M.ageTraitMeasure) = 1
+
+/-- The threshold integral `∫ S*(θ) / γ*(θ) ν(dθ)`, allowed to be infinite. -/
+noncomputable def endemicityIndex (M : MemoryEpidemicModel d) (S : Trait d → ℝ) : ℝ≥0∞ :=
+  ∫⁻ θ, ENNReal.ofReal (S θ / M.meanSusceptibility θ) ∂M.traitMeasure
+
+/-- Susceptibility is at least its running mean, condition (3.11). -/
+def SusceptibilityAboveRunningMean (M : MemoryEpidemicModel d) : Prop :=
+  ∀ a : ℝ, 0 < a → ∀ᵐ θ ∂M.traitMeasure,
+    (1 / a) * ∫ s in (0 : ℝ)..a, M.susceptibility s θ ≤ M.susceptibility a θ
+
+/-- The end of the positive support of infectivity, the infectious period `T_I(θ)`. -/
+noncomputable def infectionPeriod (M : MemoryEpidemicModel d) (θ : Trait d) : ℝ :=
+  sSup {a : ℝ | 0 ≤ a ∧ 0 < M.infectivity a θ}
+
+/-- The stationary infected proportion, integrating the stationary density over ages before the
+infectious period. -/
+noncomputable def infectedProportion (M : MemoryEpidemicModel d)
+    (E : Equilibrium d) : ℝ :=
+  ∫ p in {p | p.1 < M.infectionPeriod p.2}, E.density p ∂M.ageTraitMeasure
+
+/-- The conclusions of the endemic-equilibrium theorem: the normalized positive stationary trait
+profile is unique; below the threshold an endemic equilibrium exists and has the stated infected
+proportion; the running-mean condition makes it unique; and above the threshold every equilibrium
+is disease-free. -/
+def HasEndemicEquilibria (M : MemoryEpidemicModel d) : Prop :=
+  ∃ Sstar : Trait d → ℝ,
+    M.IsStationaryTraitProfile Sstar ∧
+    (∀ S, M.IsStationaryTraitProfile S → S =ᵐ[M.traitMeasure] Sstar) ∧
+    (M.endemicityIndex Sstar < 1 →
+      ∃ E : Equilibrium d,
+        M.IsEndemicEquilibrium E ∧
+        E.traitSusceptibility =ᵐ[M.traitMeasure] Sstar ∧
+        M.infectedProportion E = E.force *
+          ∫ θ, M.infectionPeriod θ * Sstar θ ∂M.traitMeasure ∧
+        (M.SusceptibilityAboveRunningMean →
+          ∀ E', M.IsEndemicEquilibrium E' → M.SameEquilibrium E' E)) ∧
+    (M.SusceptibilityAboveRunningMean → 1 < M.endemicityIndex Sstar →
+      ∀ E, M.IsEquilibrium E → E.force = 0)
+
+end MemoryEpidemicModel
+
+/-- **Law of large numbers and endemic equilibria for a varying-infectivity epidemic with memory
+of the last infection.** Let `Θ ⊆ ℝᵈ`, `d ≥ 1`, carry a nonnegative σ-finite measure `ν`. At each
+infection, age resets to zero and the new trait has density `K(old, new)` with respect to `ν`.
+Infectivity is `λ(a, θ)` and susceptibility is `γ(a, θ)`.
+
+Under A1 and the nonnegative measurable bounds `λ ≤ λ*` and `γ ≤ 1`, the empirical age-trait
+measure of the finite piecewise deterministic epidemic converges, as the population tends to
+infinity, to the unique solution of the weak age-structured transport equation with renewal
+boundary condition and force of infection `F(t) = ∫ λ dμ_t` (Theorem 3.1).
+
+Under all of A2 as well, there is a unique positive normalized `S* ∈ L¹(ν)` satisfying
+`S*(θ) = ∫ K(old, θ) S*(old) ν(d old)` and `∫ λ(a, θ) S*(θ) da ν(dθ) = 1`. If
+`∫ S*/γ* dν < 1`, an endemic equilibrium exists and its infected proportion is
+`I* = F* ∫ T_I(θ) S*(θ) ν(dθ)`. If susceptibility is at least its running mean, that endemic
+equilibrium is unique; under the same condition, if `∫ S*/γ* dν > 1`, every equilibrium is
+disease-free.
+
+Source: H. Guérin and A. B. Zotsa-Ngoufack, "A stochastic epidemic model with memory of the last
+infection and waning immunity", SIAM Journal on Applied Mathematics 86(5) (2026), 2615–2647,
+Assumptions A1 and A2, Theorems 3.1 and 3.3, https://doi.org/10.1137/25m1757940. The endemic
+result is Theorem 3.6 in arXiv:2505.00601. The `_hd` hypothesis records the source's `d ≥ 1`;
+the formal definitions themselves also make sense for the empty coordinate type at `d = 0`. -/
+theorem_wanted endemic_equilibria_with_infection_memory {d : ℕ} (_hd : 0 < d)
+    (M : MemoryEpidemicModel d) :
+    M.BaseAssumptions →
+      M.LawOfLargeNumbers ∧ (M.EndemicAssumptions → M.HasEndemicEquilibria)
 
 end WantedExt.Biology.VaryingInfectivityWaningImmunityWanted
