@@ -40735,6 +40735,7 @@
 "Cslib.Complexity.Classes.applyCircuit_eq_ampSum": "dc111e932167c883",
 "Cslib.Complexity.Classes.applyGate": "f2a83715d04dc56a",
 "Cslib.Complexity.Classes.basisState": "eff9ba9ab50936a5",
+"Cslib.Complexity.Classes.bpp_subset_exp": "c61e39937e8c849c",
 "Cslib.Complexity.Classes.bqpInitIndex": "8ee83fcf648b09bd",
 "Cslib.Complexity.Classes.bqpInitState": "2837fae2c19b4c12",
 "Cslib.Complexity.Classes.circuitDepth": "3b91b60de2b370e2",
