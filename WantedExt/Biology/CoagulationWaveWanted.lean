@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Data.EReal.Basic
-public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Order.Basic
 public import MathlibExt.Analysis.Calculus.Jacobian
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
@@ -29,9 +28,9 @@ coagulation cascade in platelet-poor plasma, far from the vessel wall (`k₁ = 0
   `F₁ = (k₅ u + k₆ T + k₇ T² + k₈ T³)(T₀ - T) - k₉ T`,   `F₂ = (k₂ T + k₃ T²)(u₀ - u) - k₄ u`
 
 (Bull. Math. Biol. 83 (2021), 50, Section 3.1, Eqs. (7)–(8)). The wanted theorems state that the
-system is monotone on `[0, T₀] × [0, u₀]`, the reduction of its equilibria to one equation for
-`T` (Eq. (9)), and the existence, uniqueness of speed, global stability and minimax speed formula
-of the bistable travelling wave (Theorem 1).
+system is monotone on `[0, T₀] × [0, u₀]`, the reduction of its equilibria to one equation for `T`
+(Eq. (9), with the misprint `k₂ + k₂ T` there read as `k₂ + k₃ T`), and the existence, uniqueness of
+speed, global stability and minimax speed formula of the bistable travelling wave (Theorem 1).
 -/
 
 namespace WantedExt.Biology.CoagulationWaveWanted
@@ -114,7 +113,9 @@ noncomputable def equilibriumXa (p : Params) (T : ℝ) : ℝ :=
   (p.k₂ * T + p.k₃ * T ^ 2) * p.u₀ / (p.k₄ + p.k₂ * T + p.k₃ * T ^ 2)
 
 /-- **Positive root of the equilibrium equation** (Eq. (9)): `T > 0` and
-`(k₅ (k₂ + k₃ T) u₀ / (k₄ + k₂ T + k₃ T²) + k₆ + k₇ T + k₈ T²)(T₀ - T) = k₉`.
+`(k₅ (k₂ + k₃ T) u₀ / (k₄ + k₂ T + k₃ T²) + k₆ + k₇ T + k₈ T²)(T₀ - T) = k₉`. The source prints
+`k₂ + k₂ T` in Eq. (9), a misprint; substituting `u = equilibriumXa T` into `F₁ = 0` gives
+`k₂ + k₃ T`.
 
 Source: N. Ratto, A. Bouchnita, P. Chelle, M. Marion, M. Panteleev, D. Nechipurenko,
 B. Tardy-Poncet and V. Volpert, *Patient-specific modelling of blood coagulation*, Bull. Math.
@@ -214,7 +215,8 @@ T_*`. Then:
 
 The source assumes only the two positive roots and describes the stability of the three
 equilibria for physiological parameters; the stability is assumed here because two positive
-roots alone allow a tangential root, at which the speed is not unique.
+roots alone allow `(k₅ k₂ u₀ / k₄ + k₆) T₀ > k₉`, where `(0, 0)` is a saddle of the kinetics and
+one positive root is tangential.
 
 Source: N. Ratto, A. Bouchnita, P. Chelle, M. Marion, M. Panteleev, D. Nechipurenko,
 B. Tardy-Poncet and V. Volpert, *Patient-specific modelling of blood coagulation*, Bull. Math.
