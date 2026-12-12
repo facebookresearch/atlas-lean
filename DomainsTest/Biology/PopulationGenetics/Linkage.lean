@@ -101,6 +101,29 @@ the junk value `log 0 = 0` and returns distance `0`, whose recombination fractio
 example : haldane (-(1 / 2) * Real.log (1 - 2 * (1 / 2))) = 0 := by
   norm_num [haldane]
 
+/-! ### Kosambi's map function
+
+`r_K(d) = (1/2) tanh (2 d)` vanishes at `0`, has slope `1` there and stays below `1/2`; its
+derivative is `1 - 4 r_K²`, and it is concave on `[0, ∞)` with limit `1/2`. -/
+
+example : kosambiMapFunction 0 = 0 := kosambiMapFunction_conditions.2.2.1
+
+/-- The slope at `0` is `1`: `r_K'(0) = 1 - 4 r_K(0)² = 1`. -/
+example : HasDerivAt kosambiMapFunction 1 0 := by
+  simpa [kosambiMapFunction_conditions.2.2.1] using hasDerivAt_kosambiMapFunction 0
+
+/-- Every recombination fraction given by Kosambi's map function is below `1/2`. -/
+example (d : ℝ) : kosambiMapFunction d < 1 / 2 := by
+  have h := Real.tanh_lt_one (2 * d)
+  simp only [kosambiMapFunction]
+  linarith
+
+example (d : ℝ) (hd : 0 ≤ d) : deriv (deriv kosambiMapFunction) d ≤ 0 :=
+  kosambiMapFunction_conditions.2.2.2.2.2.1 d hd
+
+example : Tendsto kosambiMapFunction atTop (𝓝 (1 / 2)) :=
+  kosambiMapFunction_conditions.2.2.2.2.2.2
+
 #print axioms linkageDiseq_iterate
 #print axioms poissonMeasure_real_odd
 #print axioms tendsto_haldane_atTop
