@@ -10,6 +10,7 @@ module
 public import MathlibExt.Topology.Covering.CyclicWedge
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
 public import Mathlib.Topology.Homotopy.Contractible
+import MathlibExt.Topology.Convenient.ProperQuotientProduct
 import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Tactic
@@ -54,8 +55,8 @@ private lemma turn_one : turn 1 = 0 := by
   change ((1 : ℝ) : UnitAddCircle) = 0; exact AddCircle.coe_period _
 private lemma turn_onto : Surjective turn := by
   intro y
-  let u := AddCircle.equivIco (1 : ℝ) 0 y
-  exact ⟨⟨u.val, u.property.1, by simpa using u.property.2.le⟩, AddCircle.coe_equivIco⟩
+  obtain ⟨v, hv, hy⟩ := (AddCircle.coe_image_Icc_eq (1 : ℝ) 0).symm ▸ mem_univ y
+  exact ⟨⟨v, by simpa using hv⟩, hy⟩
 
 private def track : C(I × Ret, UnitAddCircle) := ⟨fun p ↦ side p.2 (turn p.1),
   side_eval.comp (continuous_snd.prodMk (turn.continuous.comp continuous_fst))⟩
@@ -85,9 +86,9 @@ private lemma contIndex : Continuous index := by
   change Continuous (fun r ↦ (index r : ℝ)); simp_rw [cast_index]
   exact raised.continuous.comp (continuous_const.prodMk continuous_id)
 
-/-- **The real bridge of a figure-eight retraction.** From its normalized real lift
-on the second circle subtract the linear path from zero to its winding integer. The
-result is a real path vanishing at both endpoints.
+/-- **The real bridge of a figure-eight retraction.** For a retraction onto the first circle,
+traverse the second circle once positively and lift its image to a path $u:[0,1]\to\mathbb R$
+with $u(0)=0$. Its real bridge is $b(t)=u(t)-t u(1)$, which vanishes at both endpoints.
 
 Source: Derived here for the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -134,9 +135,8 @@ private lemma loose_zero (p : ℤ × Bridge) : loose p 0 = 0 := by
   simpa only [turn_zero, show ((0 : I) : ℝ) = 0 from rfl, mul_zero, p.2.property.1, add_zero,
     AddCircle.coe_zero] using loose_turn p 0
 private lemma loose_joint : Continuous fun q : (ℤ × Bridge) × UnitAddCircle ↦ loose q.1 q.2 := by
-  have prop := (isProperMap_id (X := ℤ × Bridge)).prodMap turn.continuous.isProperMap
-  have q := prop.isClosedMap.isQuotientMap prop.continuous (surjective_id.prodMap turn_onto)
-  apply q.continuous_iff.mpr
+  apply (IsQuotientMap.prodMap_right_of_compact_to_t2 (K := ℤ × Bridge)
+    turn.continuous turn_onto).continuous_iff.mpr
   change Continuous fun q : (ℤ × Bridge) × I ↦ loose q.1 (turn q.2)
   simp_rw [loose_turn]; apply (AddCircle.continuous_mk' _).comp
   exact ((Real.isClosedEmbedding_intCast.continuous.comp (continuous_fst.comp continuous_fst)).mul
@@ -199,8 +199,9 @@ theorem residual_assemble (p : ℤ × Bridge) : residual (assemble p) = p.2 := b
 /-- **The retraction space of the figure eight in integer and real path coordinates.**
 With the compact-open topology, the retractions of two wedged circles onto the first
 are homeomorphic to the product of discrete $\mathbb Z$ and the space of continuous
-real paths on $[0,1]$ vanishing at both ends. The integer is the displacement of the
-based real lift on the second circle; the path is its deviation from constant speed.
+real paths on $[0,1]$ vanishing at both ends. Lift the image of one positive traversal of the
+second circle to a real path $u$ starting at zero. The coordinates are its endpoint $u(1)$
+and the path $t\mapsto u(t)-t u(1)$.
 
 Source: Derived here for the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
