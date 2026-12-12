@@ -18,7 +18,7 @@ These are identities of rational functions. The change at the output need not be
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with coefficients in $K$.
 - [The extension degree given by a reduced rational function](extension-degree.md), for the degree convention using the larger degree in a reduced numerator and denominator.
 - [Rational function fields](../exists-alg-equiv-apply-x-eq-moebius.md), for affine changes and inversion as invertible fractional linear substitutions over $K$.
-- [Field theory reading route](../../extensions-and-closure/field-theory-reading-route.md), §1 for the characteristic of a field.
+- [Field theory reading route](../../extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**, for the characteristic of a field.
 
 ## Proof depends on
 
@@ -27,7 +27,7 @@ These are identities of rational functions. The change at the output need not be
 
 ## Expansion
 
-Supply the coefficient reduction to a linear denominator, including the separate characteristic-two case with vanishing linear terms. For a linear denominator, the remaining input is the normalization by translations and scalings and the nonvanishing of the resulting constant numerator term by coprimality.
+Formalize the two-sided reduction in Mattarei–Pizzato, Theorem 2 (v2, pp. 4–5), treating the characteristic-two case with vanishing linear coefficients separately from the reduction to a linear denominator.
 
 ## Sources
 
