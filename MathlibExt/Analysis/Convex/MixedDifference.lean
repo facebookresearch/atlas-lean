@@ -43,6 +43,34 @@ theorem ConvexOn.mixedDifference_nonneg {f : ℝ → ℝ} (hf : ConvexOn ℝ uni
   by_contra! h
   nlinarith only [h₁, h₂, mul_neg_of_pos_of_neg (add_pos ha hb) h]
 
+/-- For any convex real function on the line and any two oriented real steps, a nonzero
+rectangular second difference has the product of the two step signs. Unlike the strictly
+convex case, the difference can vanish even when both steps are nonzero.
+
+Sources: Sadowski, Dahl, Zaitlen and Border, *The geometry of G × E*, Methods, Eqs. (16)–(17),
+https://doi.org/10.1371/journal.pgen.1012073; non-strict curvature version derived here. -/
+theorem ConvexOn.sign_mixedDifference_of_ne_zero {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f)
+    (x a b : ℝ) (hn : f (x + a + b) - f (x + a) - f (x + b) + f x ≠ 0) :
+    sign (f (x + a + b) - f (x + a) - f (x + b) + f x) = sign a * sign b := by
+  rcases lt_trichotomy a 0 with ha | rfl | ha
+  · rcases lt_trichotomy b 0 with hb | rfl | hb
+    · have h := hf.mixedDifference_nonneg (x + a + b) (neg_nonneg.mpr ha.le) (neg_nonneg.mpr hb.le)
+      ring_nf at h hn ⊢
+      rw [sign_pos (lt_of_le_of_ne (by linarith only [h]) hn.symm),
+        sign_neg ha, sign_neg hb]; decide
+    · simp
+    · have h := hf.mixedDifference_nonneg (x + a) (neg_nonneg.mpr ha.le) hb.le
+      ring_nf at h hn ⊢
+      rw [sign_neg (lt_of_le_of_ne (by linarith only [h]) hn), sign_neg ha, sign_pos hb]; decide
+  · simp
+  · rcases lt_trichotomy b 0 with hb | rfl | hb
+    · have h := hf.mixedDifference_nonneg (x + b) ha.le (neg_nonneg.mpr hb.le)
+      ring_nf at h hn ⊢
+      rw [sign_neg (lt_of_le_of_ne (by linarith only [h]) hn), sign_pos ha, sign_neg hb]; decide
+    · simp
+    · rw [sign_pos (lt_of_le_of_ne (hf.mixedDifference_nonneg x ha.le hb.le) hn.symm),
+        sign_pos ha, sign_pos hb]; decide
+
 private theorem mixedDifference_pos {f : ℝ → ℝ} (hf : StrictConvexOn ℝ univ f)
     (x : ℝ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     0 < f (x + a + b) - f (x + a) - f (x + b) + f x := by
