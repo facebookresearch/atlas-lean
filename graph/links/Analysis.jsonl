@@ -2706,6 +2706,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/harmonic-analysis/gabor-frames/walnut-representation-of-gabor-frame-operator.md"}], "id": "af_8b1403ba1c61877ba1391c91", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/harmonic-analysis/gabor-frames/wexler-raz-biorthogonality-relations.md"}], "id": "af_7ed65c655287fb5844897472", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/harmonic-analysis/gabor-frames/zak-transform-and-unitarity.md"}], "id": "af_49c5b207ac871c14219cfd6d", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Analysis/harmonic-analysis/gabor-frames/fourier-samples-as-quasiperiodic-cell-coefficients.md"}], "id": "af_194976ff8e0715169f43853d", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/harmonic-analysis/gabor-frames/zak-transform-zero-theorem.md"}], "id": "af_e1a53230f52a424e383594bd", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/harmonic-analysis/integral-transforms/README.md"}], "id": "af_3ecc77fc1e761e522d69a343"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/harmonic-analysis/integral-transforms/bilateral-z-transform/README.md"}], "id": "af_849eb33bd2095159d3c70722", "extensions": {"org.autoform": {"navigation": "module"}}}
