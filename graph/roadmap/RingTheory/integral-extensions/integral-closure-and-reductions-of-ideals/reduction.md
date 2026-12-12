@@ -7,7 +7,9 @@ $$ JI^n=I^{n+1}. $$
 
 The powers and products are taken in $R$, with $I^0=R$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
