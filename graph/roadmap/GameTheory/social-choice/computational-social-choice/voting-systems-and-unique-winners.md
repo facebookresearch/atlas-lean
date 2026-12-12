@@ -20,6 +20,7 @@ compressed into binary counts.
 - [Condorcet Rule](../election-control/condorcet-rule.md): a candidate wins when it defeats every other candidate by a
   strict majority in their pairwise election.
 - [Approval voting](approval-voting.md)
+- [Election Rule](../election-control/election-rule.md): the Lean form of a voting system on the active candidates and voters.
 
 ## Sources
 

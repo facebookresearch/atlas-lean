@@ -7,13 +7,17 @@ says which winners of a subelection move forward:
   candidates tie for winning, none moves forward;
 - *Ties-Promote* (TP): every winner of the subelection moves forward.
 
-The candidates that move forward are the subelection's *survivors*. The source notes that the two rules do not apply to
-Condorcet voting, under which a winner, when one exists, is unique, and it makes the distinction only for plurality and
-approval voting.
+The candidates that move forward are the subelection's *survivors*.
 
 ## Depends on
 
 - [Voting systems and unique winners](voting-systems-and-unique-winners.md)
+
+## Remarks
+
+The source's claims beyond the statement above. "Note that these models do not apply to Condorcet voting, under which when
+a winner exists s/he is inherently unique; so the TE/TP distinction is made only for plurality and approval voting."
+(Section 1.)
 
 ## Sources
 

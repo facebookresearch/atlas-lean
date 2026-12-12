@@ -8,6 +8,7 @@
 - [Voting systems and unique winners](voting-systems-and-unique-winners.md)
 - [Approval voting](approval-voting.md)
 - [Control by adding candidates](control-by-adding-candidates.md)
+- [Destructive control by adding a limited number of candidates](destructive-control-by-adding-a-limited-number-of-candidates.md)
 - [Control by deleting candidates](control-by-deleting-candidates.md)
 - [Control by adding voters](control-by-adding-voters.md)
 - [Control by deleting voters](control-by-deleting-voters.md)
