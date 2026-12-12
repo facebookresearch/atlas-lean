@@ -80,13 +80,13 @@ def partyKey (e : G₁ →* G₂ →* Gt) (s : ZMod n) (X Y : G₁ × G₂) : Gt
   gpow (e X.1 Y.2) s
 
 /-- Pairing powers of the two points raises the pairing value to the product of the exponents. -/
-theorem pairing_pow_pow (e : G₁ →* G₂ →* Gt) (P : G₁) (Q : G₂) (k m : ℕ) :
+private theorem pairing_pow_pow (e : G₁ →* G₂ →* Gt) (P : G₁) (Q : G₂) (k m : ℕ) :
     e (P ^ k) (Q ^ m) = e P Q ^ (k * m) := by
   rw [map_pow (e (P ^ k)) Q m, map_pow e P k, MonoidHom.pow_apply, ← pow_mul]
 
 /-- The key computed from two broadcasts with secrets `x` and `y` by a party with secret `s` is
 `e(P, Q) ^ (x y s)`. -/
-theorem partyKey_broadcast (e : G₁ →* G₂ →* Gt) (P : G₁) (Q : G₂) (s x y : ZMod n) :
+private theorem partyKey_broadcast (e : G₁ →* G₂ →* Gt) (P : G₁) (Q : G₂) (s x y : ZMod n) :
     partyKey e s (broadcast P Q x) (broadcast P Q y) = e P Q ^ (x.val * y.val * s.val) := by
   simp only [partyKey, broadcast, gpow, pairing_pow_pow, ← pow_mul]
 
@@ -109,10 +109,11 @@ theorem keys_eq (e : G₁ →* G₂ →* Gt) (P : G₁) (Q : G₂) (a b c : ZMod
       partyKey e c (broadcast P Q a) (broadcast P Q b) = e P Q ^ (a.val * b.val * c.val) := by
   refine ⟨?_, ?_, ?_⟩ <;> rw [partyKey_broadcast] <;> congr 1 <;> ring
 
-/-- **The common tripartite key with exponents modulo `n`.** If the target group `Gt` has order
-`n`, the key `e(P ^ b, Q ^ c) ^ a` that Alice computes (and therefore, by `keys_eq`, the keys of
-Bob and Carol) is `e(P, Q) ^ (a b c)`, where `a b c` is the product in `ℤ/nℤ` read as its
-representative in `{0, …, n - 1}`.
+/-- **The common tripartite key with exponents modulo `n`.** Let `G₁`, `G₂` and `Gt` be
+commutative groups, `Gt` of order `n`, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`,
+`Q ∈ G₂` and `a, b, c` secrets modulo `n`. The key `e(P ^ b, Q ^ c) ^ a` that Alice computes from
+the broadcasts of Bob and Carol is `e(P, Q) ^ (a b c)`, where `a b c` is the product in `ℤ/nℤ`
+read as its representative in `{0, …, n - 1}`.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two independent
@@ -148,8 +149,13 @@ theorem zpowers_pairing_eq_top (hn : n.Prime) (hcard : Nat.card Gt = n)
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hQ.ge (Subgroup.mem_top y))
   exact hxy (by simp [map_zpow, MonoidHom.zpow_apply, he])
 
-/-- The outcome of one run of tripartite Diffie–Hellman: the three public broadcasts, which are
-what a passive eavesdropper sees, and the keys computed by Alice, Bob and Carol. -/
+/-- **The outcome of one run of tripartite Diffie–Hellman**: the three public broadcasts, which
+are what a passive eavesdropper sees, and the keys computed by Alice, Bob and Carol.
+
+Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
+Section 23.6 (crediting A. Joux, ANTS IV, 2000), which lists the points each party sends and the
+key each computes, https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf; the source does
+not define this record of a run. -/
 structure Transcript (G₁ G₂ Gt : Type*) where
   /-- Alice's broadcast `(P ^ a, Q ^ a)`. -/
   pubA : G₁ × G₂
@@ -176,7 +182,7 @@ Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two ind
 https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf; derived here:
 secrets that are independent and uniform modulo `n` (the source says random integers), any
 bilinear pairing, and the run as a distribution. -/
-noncomputable def protocol [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G₂ →* Gt) :
+noncomputable def protocol (n : ℕ) [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G₂ →* Gt) :
     PMF (Transcript G₁ G₂ Gt) :=
   (uniformOfFintype (ZMod n)).bind fun a =>
     (uniformOfFintype (ZMod n)).bind fun b =>
@@ -186,18 +192,19 @@ noncomputable def protocol [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G₂ 
           keyB := partyKey e b (broadcast P Q a) (broadcast P Q c),
           keyC := partyKey e c (broadcast P Q a) (broadcast P Q b) }
 
-/-- **In every run of tripartite Diffie–Hellman the three keys equal `e(P, Q) ^ (abc)`.** The
-protocol is the same as drawing independent uniform secrets `a`, `b`, `c` modulo `n`, publishing
-the three broadcasts and giving each party the key `e(P, Q) ^ (a b c)` (exponents read as their
-natural representatives).
+/-- **In every run of tripartite Diffie–Hellman the three keys equal `e(P, Q) ^ (abc)`.** Let
+`G₁`, `G₂` and `Gt` be commutative groups, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`,
+`Q ∈ G₂` and `n ≠ 0`. Running the protocol is the same as drawing independent uniform secrets
+`a`, `b`, `c` modulo `n`, publishing the three broadcasts and giving each party the key
+`e(P, Q) ^ (a b c)` (exponents read as their natural representatives).
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two independent
 `n`-torsion points of an elliptic curve,
 https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf; derived here: the
 statement about the distribution of a run, for any bilinear pairing. -/
-theorem protocol_eq [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G₂ →* Gt) :
-    protocol (n := n) P Q e =
+theorem protocol_eq (n : ℕ) [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G₂ →* Gt) :
+    protocol n P Q e =
       (uniformOfFintype (ZMod n)).bind fun a =>
         (uniformOfFintype (ZMod n)).bind fun b =>
           (uniformOfFintype (ZMod n)).map fun c =>
@@ -207,16 +214,18 @@ theorem protocol_eq [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G₂ →* Gt
               keyC := e P Q ^ (a.val * b.val * c.val) } := by
   simp only [protocol, partyKey_broadcast, mul_comm, mul_left_comm, mul_assoc]
 
-/-- **Agreement in every run.** Every possible outcome of the tripartite Diffie–Hellman protocol
-gives Alice, Bob and Carol the same key.
+/-- **Agreement in every run.** Let `G₁`, `G₂` and `Gt` be commutative groups,
+`e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`, `Q ∈ G₂` and `n ≠ 0`. Every possible outcome
+of the tripartite Diffie–Hellman protocol with secrets modulo `n` gives Alice, Bob and Carol the
+same key.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two independent
 `n`-torsion points of an elliptic curve,
 https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf; derived here: the
 statement about every outcome of a run, for any bilinear pairing. -/
-theorem keyA_eq_keyB_and_keyB_eq_keyC_of_mem_support [NeZero n] (P : G₁) (Q : G₂)
-    (e : G₁ →* G₂ →* Gt) {t : Transcript G₁ G₂ Gt} (ht : t ∈ (protocol (n := n) P Q e).support) :
+theorem keyA_eq_keyB_and_keyB_eq_keyC_of_mem_support (n : ℕ) [NeZero n] (P : G₁) (Q : G₂)
+    (e : G₁ →* G₂ →* Gt) {t : Transcript G₁ G₂ Gt} (ht : t ∈ (protocol n P Q e).support) :
     t.keyA = t.keyB ∧ t.keyB = t.keyC := by
   rw [protocol_eq] at ht
   simp only [PMF.support_bind, PMF.support_map, Set.mem_iUnion, Set.mem_image] at ht

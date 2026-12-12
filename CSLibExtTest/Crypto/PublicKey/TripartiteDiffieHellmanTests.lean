@@ -71,8 +71,8 @@ example (a b c : ZMod 5) : partyKey (1 : G →* G →* G) a (B b) (B c) = 1 := b
   simp [partyKey, gpow]
 
 -- Every run of the protocol gives the three parties the same key.
-example (t : Transcript G G G) (ht : t ∈ (protocol (n := 5) g g pairing).support) :
+example (t : Transcript G G G) (ht : t ∈ (protocol 5 g g pairing).support) :
     t.keyA = t.keyB ∧ t.keyB = t.keyC :=
-  keyA_eq_keyB_and_keyB_eq_keyC_of_mem_support g g pairing ht
+  keyA_eq_keyB_and_keyB_eq_keyC_of_mem_support 5 g g pairing ht
 
 end CSLibExtTest.Crypto.PublicKey.TripartiteDiffieHellman
