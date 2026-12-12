@@ -2,7 +2,7 @@
 
 Fix a horizon $T \in \mathbb N$ and an initial price $S_0 > 0$. Paths are points $x = (x_1, \dots, x_T)$ of $\mathbb R_+^T = [0, \infty)^T$, the risky asset is the canonical process $S_t(x) = x_t$ with $x_0 := S_0$, and the riskless asset is constant $1$. Options with Borel payoff functions $\varphi_i : \mathbb R_+^T \to \mathbb R$, $i \in I$, for an arbitrary index set $I$, can be bought at time $0$ at price $0$; an option that can be bought and sold appears as both $\varphi$ and $-\varphi$.
 
-- The *admissible measures* are the probability measures $\pi$ on $\mathbb R_+^T$ with $\int \varphi_i\,d\pi \le 0$ for all $i \in I$; their set is $\mathcal P_{(\varphi_i)}$.
+- The *admissible measures* are the probability measures $\pi$ on $\mathbb R_+^T$ with $\int \varphi_i\,d\pi \le 0$ for all $i \in I$; their set is $\mathcal P_{(\varphi_i)}$. Every payoff integral is taken to be finite: $\int |\varphi_i|\,d\pi < \infty$ for all $i \in I$.
 - A *martingale measure* is a probability measure on $\mathbb R_+^T$ under which every $S_t$ has finite first moment and $(S_t)_{t=0}^T$ is a martingale in its natural filtration; their set is $\mathcal M$, and $\mathcal M_{(\varphi_i)} = \mathcal P_{(\varphi_i)} \cap \mathcal M$.
 - A *trading strategy* $\Delta = (\Delta_t)_{t=0}^{T-1}$ consists of Borel functions $\Delta_t : \mathbb R_+^t \to \mathbb R$ ($\Delta_0$ a constant). Its gains are
 
