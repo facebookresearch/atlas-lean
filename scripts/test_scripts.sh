@@ -1100,6 +1100,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.p
 if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_readiness.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_remerge_bookkeeping.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v

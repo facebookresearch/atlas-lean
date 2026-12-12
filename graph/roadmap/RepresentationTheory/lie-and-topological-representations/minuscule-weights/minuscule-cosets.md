@@ -19,3 +19,4 @@ Still to attach: the weight and root lattices.
 ## Sources
 
 - P. Galashin, S. Hopkins, T. McConville and A. Postnikov, [*Root System Chip-Firing I: Interval-Firing*](https://arxiv.org/pdf/1708.04850v3), §2, p. 11, first paragraph.
+- J. R. Stembridge, [*The Partial Order of Dominant Weights*](https://websites.umich.edu/~jrs/papers/dominant.pdf), corrected April 1998, §1.2, Corollary 1.13, p. 7 (the nontrivial cosets), and the definition before Proposition 1.12, p. 6 (the nonzero convention).

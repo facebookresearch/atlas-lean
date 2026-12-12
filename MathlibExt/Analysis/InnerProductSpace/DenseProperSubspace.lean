@@ -11,7 +11,7 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.PSeries
 
 /-!
-# A dense proper subspace of `ℓ²`
+# A dense proper subspace of $\ell^2$
 
 The finitely supported sequences form a subspace $M$ of $\ell^2$, spanned by the standard unit
 vectors. Its orthogonal complement is $\{0\}$, yet $M$ is not all of $\ell^2$, because the
@@ -28,7 +28,7 @@ namespace DenseProperSubspace
 
 variable (𝕜 : Type*) [RCLike 𝕜]
 
-/-- The span of the standard unit vectors of `ℓ²`, i.e. the finitely supported sequences. -/
+/-- The span of the standard unit vectors of $\ell^2$, i.e. the finitely supported sequences. -/
 private noncomputable def finSpan : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) :=
   span 𝕜 (Set.range fun k : ℕ ↦ lp.single 2 k (1 : 𝕜))
 
@@ -62,7 +62,7 @@ private theorem finite_support_of_mem {x : lp (fun _ : ℕ ↦ 𝕜) 2} (hx : x 
     simp only [Set.mem_ofPred_eq, not_not] at h
     exact hk (by rw [lp.coeFn_smul, Pi.smul_apply, h, smul_zero])
 
-/-- The square-summable sequence `1 / (k + 1)`, which has no zero term. -/
+/-- The square-summable sequence with terms $1/(k+1)$ for $k\ge0$, none of them zero. -/
 private noncomputable def harmonic : lp (fun _ : ℕ ↦ 𝕜) 2 :=
   ⟨fun k ↦ ((1 / ((k : ℝ) + 1) : ℝ) : 𝕜), by
     refine memℓp_gen ?_
@@ -83,10 +83,10 @@ private theorem harmonic_not_mem : harmonic 𝕜 ∉ finSpan 𝕜 := by
 $\mathbb C$, there is a subspace $M$ of the Hilbert space $\ell^2$ with $M\ne\ell^2$ and
 $M^\perp=\{0\}$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.4, p. 215, https://bass.math.uconn.edu/; its hint on p. 452 points to Example
-19.8, p. 200, the finitely supported sequences in $\ell^2$, which is the subspace used here. The
-computation of its orthogonal complement and the Lean proof are derived here. -/
+Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, Exercise 19.4,
+p. 215, https://bass.math.uconn.edu/, asks for such a subspace. The hint on p. 452 points to
+Example 19.8, p. 200, which gives the finitely supported sequences in $\ell^2$ and the sequence
+$(1,1/2,1/3,\ldots)$ outside that subspace. The calculation $M^\perp=\{0\}$ is proved here. -/
 theorem exists_ne_top_orthogonal_eq_bot :
     ∃ M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2), M ≠ ⊤ ∧ Mᗮ = ⊥ :=
   ⟨finSpan 𝕜, fun h ↦ harmonic_not_mem 𝕜 (h ▸ mem_top), orthogonal_finSpan 𝕜⟩
@@ -95,10 +95,10 @@ theorem exists_ne_top_orthogonal_eq_bot :
 $\mathbb R$ or $\mathbb C$, there is a subspace $M$ of the Hilbert space $\ell^2$ with
 $(M^\perp)^\perp\ne M$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.3, p. 215, https://bass.math.uconn.edu/; its hint on p. 452 names Example 19.8,
-p. 200, the finitely supported sequences in $\ell^2$, as the counterexample. The Lean proof is
-derived here. -/
+Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, Exercise 19.3,
+p. 215, https://bass.math.uconn.edu/. This theorem answers only the counterexample part of the
+exercise, not the identity for closed subspaces. The hint on p. 452 points to the finitely
+supported sequences of Example 19.8, p. 200. The double-complement calculation is proved here. -/
 theorem exists_orthogonal_orthogonal_ne :
     ∃ M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2), Mᗮᗮ ≠ M := by
   refine ⟨finSpan 𝕜, fun h ↦ harmonic_not_mem 𝕜 ?_⟩
