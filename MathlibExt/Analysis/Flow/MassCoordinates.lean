@@ -40,8 +40,7 @@ theorem strictMonoOn_clock {I : Set ℝ} (hI : OrdConnected I) {c : ℝ} (hc : c
     ⟨x, ⟨le_rfl, hxy.le⟩, inv_pos.mpr (hp x hx)⟩
   have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     ((hi.mono (sub hc hx)).intervalIntegrable) ((hi.mono (sub hx hy)).intervalIntegrable)
-  unfold clock
-  linarith
+  exact (lt_add_of_pos_right _ hpos).trans_eq hadd
 
 /-- Given an inverse time map `q`, a mass profile `f` and a family of mass maps `S`, the
 frequency from `s` to `t` at level `v` is `S(q s,q t,v f(q s)) / f(q t)`. This formula

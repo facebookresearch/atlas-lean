@@ -48,7 +48,7 @@ theorem map_one_sub_betaMeasure (a b : ℝ) :
   rw [lintegral_map hF hm, betaMeasure, betaMeasure,
     lintegral_withDensity_eq_lintegral_mul volume (hd a b) (g := fun x ↦ F (1 - x)) (hF.comp hm),
     lintegral_withDensity_eq_lintegral_mul volume (hd b a) hF]
-  have h := (measurePreserving_sub_left (volume : Measure ℝ) (1 : ℝ)).lintegral_comp
+  have h := (Measure.measurePreserving_sub_left (volume : Measure ℝ) (1 : ℝ)).lintegral_comp
     ((hd b a).mul hF)
   simpa only [Pi.mul_apply, betaPDF_one_sub] using h
 
@@ -70,12 +70,13 @@ theorem dirichletMeasure_fin_two_eq_map_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < 
     rw [hm]
     by_cases hx : 0 < x ∧ x < 1
     · simp [dirichletDensity, betaPDF, betaPDFReal, hx, ← ENNReal.ofReal_div_of_pos (beta_pos ha hb),
-        div_eq_mul_inv, mul_comm, mul_left_comm]
+        div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
     · simp [dirichletDensity, betaPDF, betaPDFReal, hx]
   have hC (x : ℝ) : simplexCompletion (fun _ : Fin 1 ↦ x) = ![x, 1 - x] := by
     ext i
     refine Fin.lastCases ?_ (fun j ↦ ?_) i
-    · change Fin.snoc (fun _ : Fin 1 ↦ x) (1 - ∑ _ : Fin 1, x) (Fin.last 1) = 1 - x
+    · change Fin.snoc (α := fun _ : Fin 2 ↦ ℝ) (fun _ : Fin 1 ↦ x)
+        (1 - ∑ _ : Fin 1, x) (Fin.last 1) = 1 - x
       simp only [Fin.snoc_last, Fin.sum_univ_one]
     · fin_cases j
       rfl
@@ -85,7 +86,7 @@ theorem dirichletMeasure_fin_two_eq_map_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < 
     lintegral_withDensity_eq_lintegral_mul volume ((measurable_dirichletDensity ![a,b]).div_const _)
       (g := fun x ↦ F (simplexCompletion x)) (hF.comp (measurable_simplexCompletion 1)),
     lintegral_map hF hmap, betaMeasure, lintegral_withDensity_eq_lintegral_mul volume
-      (ENNReal.measurable_ofReal.comp (measurable_betaPDFReal a b))
+      (f := betaPDF a b) (ENNReal.measurable_ofReal.comp (measurable_betaPDFReal a b))
       (g := fun x ↦ F ![x, 1 - x]) (hF.comp hmap)]
   rw [MeasurePreserving.lintegral_map_equiv _ _ he]
   apply lintegral_congr

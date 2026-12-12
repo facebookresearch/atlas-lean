@@ -50,6 +50,8 @@ theorem_wanted squaredBessel_disintegration {Ω : Type*} [MeasurableSpace Ω]
     (hstrong : StrongFrom P false 0 W (fun t ω ↦ f ω t)) :
     let g := fun ω (x : ℝ) ↦ f ω (max x 0)
     let Y := fun ω ↦ MassCoordinates.transform (followTotal (S ω) (g ω)) (g ω) (inverseClock (g ω))
+    (∀ᵐ ω ∂P, ∀ t ≥ 0, ∃ x ≥ 0, (∀ r ∈ Icc 0 x, 0 < f ω r) ∧
+      MassCoordinates.clock (g ω) 0 x = t) ∧
     ∃ M : ℝ → ℝ → Ω → ℝ, IsProjectedDriver P W M g ∧ IsDriver P true M ∧
       IsFlow P true killed d e M Y ∧
       IndepFun (fun ω (p : ℝ≥0 × Icc (0 : ℝ) 1) ↦ M p.1 p.2 ω) (fun ω (r : ℝ≥0) ↦ f ω r) P ∧
@@ -72,6 +74,23 @@ theorem_wanted jacobiFlows_from_one_brownian {Ω : Type*} [MeasurableSpace Ω]
       ∃ F : (ℝ → ℝ) → {p : ℝ × ℝ × ℝ // p.1 ≤ p.2.1 ∧ p.2.2 ∈ Icc 0 1} → ℝ,
         Measurable F ∧ ∀ᵐ ω ∂P, ∀ p, Y ω p.1.1 p.1.2.1 p.1.2.2 = F (B ω) p
 
+/-- For `μ>0` and a two-sided standard Brownian motion on a probability space, read the
+local times `L` of the perturbed path at inverse local times. On each translated half-axis these
+lines form a non-killed squared Bessel flow of dimension `2/μ` forwards and a killed flow of
+dimension `2-2/μ` backwards. The reverse driver is the negative of the reflected noise.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, (2.2)–(2.4), Propositions 2.4 and 2.7. -/
+theorem_wanted perturbedPath_besselFlows {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B)
+    (μ : ℝ) (hμ : 0 < μ) :
+    let L := fun ω ↦ occupationLocalTime (perturbedPath μ (B ω) (signedZeroTime (B ω)))
+    let S := fun ω r x a ↦ L ω (sInf {t | a < L ω t r}) x
+    ∃ W : ℝ → ℝ → Ω → ℝ, ∀ h : ℝ,
+      let U := fun t a ω ↦ W (h + t) a ω - W h a ω
+      let V := fun t a ω ↦ W (h - t) a ω - W h a ω
+      IsDriver P false U ∧ IsDriver P false V ∧
+        IsFlow P false false (2 / μ) 0 U (fun ω s t ↦ S ω (h + s) (h + t)) ∧
+        IsFlow P false true (2 - 2 / μ) 0 V (fun ω s t ↦ S ω (h - s) (h - t))
+
 /-- For positive `μ,b`, on a probability space with two-sided standard Brownian motion, the
 normalized local-time flow of `|B|-μL` stopped at local mass `b` has a forward non-killed
 Jacobi `(2/μ,0)` flow on the positive half-axis and a backward killed Jacobi `(2-2/μ,0)`
@@ -89,6 +108,8 @@ theorem_wanted localJacobiFlow_half_axes {Ω : Type*} [MeasurableSpace Ω]
 /-- On a probability space carrying a two-sided standard Brownian motion, take
 `μ,b>0`, `δ=2/μ`, and the normalized local-time flow from Remark 4.8. The threshold of the
 backward lines that reach one admits a measurable version with initial law `Beta(δ/2,1)`.
+At every level it is the normalized local time accumulated up to the first nonnegative time
+at which the terminal occupation density vanishes at the perturbed path's position.
 Given that initial value, its negative-time and positive-time paths are independent (the
 conditional probabilities of past and future events factor). Started at the shared value
 they solve the Jacobi martingale problems `(δ,2)` and `(δ,0)`, respectively.
@@ -97,8 +118,13 @@ theorem_wanted primitiveEve_law {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B)
     (μ b : ℝ) (hμ : 0 < μ) (hb : 0 < b) :
     let d := 2 / μ
+    let X := fun ω ↦ perturbedPath μ (B ω) (signedZeroTime (B ω))
+    let L := fun ω ↦ occupationLocalTime (X ω)
+    let f := fun ω ↦ L ω (sInf {t | b < L ω t 0})
+    let splitTime := fun ω ↦ sInf {t | 0 ≤ t ∧ f ω (X ω t) = 0}
     ∃ E : ℝ → Ω → ℝ, (∀ r, Measurable (E r)) ∧
-      (∀ᵐ ω ∂P, ∀ r, E r ω = eve (fromBrownian μ b (B ω)) r) ∧
+      (∀ᵐ ω ∂P, ∀ r, E r ω = eve (fromBrownian μ b (B ω)) r ∧
+        E r ω = L ω (splitTime ω) (inverseClock (f ω) r) / f ω (inverseClock (f ω) r)) ∧
       HasLaw (E 0) (betaMeasure (d / 2) 1) P ∧
       (∀ A D : Set (ℝ≥0 → ℝ), MeasurableSet A → MeasurableSet D →
         let m := MeasurableSpace.comap (E 0) inferInstance

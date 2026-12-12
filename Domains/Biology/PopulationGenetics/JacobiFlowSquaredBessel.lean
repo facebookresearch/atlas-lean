@@ -266,14 +266,14 @@ noncomputable def signedZeroTime (B : ℝ → ℝ) (t : ℝ) : ℝ :=
   atTop.limUnder fun n : ℕ ↦ ((n : ℝ) + 1) / 2 *
     ∫ s in (0 : ℝ)..t, if |B s| < 1 / ((n : ℝ) + 1) then (1 : ℝ) else 0
 
-/-- The occupation density at real level `x` through real time `t`, including the entire
-negative past, is the limit of occupation times of symmetric windows divided by their width.
-It is used for transient perturbed reflecting paths with bicontinuous local times; `limUnder`
-and the real-valued measure are total outside that domain.
-Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, §3.2, occupation formula before (3.1). -/
+/-- The local time at level `x` through time `t`, including the entire negative past, is the
+limit of the time spent in `[x,x+1/(n+1)]` divided by that window's width. It is used for
+perturbed reflecting paths with bicontinuous occupation densities; `limUnder` and the real
+measure are total outside that domain.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, displayed definition immediately before (1.3). -/
 noncomputable def occupationLocalTime (X : ℝ → ℝ) (t x : ℝ) : ℝ :=
-  atTop.limUnder fun n : ℕ ↦ ((n : ℝ) + 1) / 2 *
-    volume.real {s : ℝ | s ≤ t ∧ |X s - x| < 1 / ((n : ℝ) + 1)}
+  atTop.limUnder fun n : ℕ ↦ ((n : ℝ) + 1) *
+    volume.real {s : ℝ | s ≤ t ∧ X s ∈ Icc x (x + 1 / ((n : ℝ) + 1))}
 
 /-- For a Brownian path, positive perturbation `μ` and positive initial mass `b`, take the
 local-time flow of `|B|-μL`, stopped at inverse local time `b` at zero, and normalize it.
