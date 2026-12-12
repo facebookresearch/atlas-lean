@@ -6,9 +6,9 @@ $$
 {}^\omega u_L\;w\;u_R^\omega.
 $$
 
-The left and right words are repeated indefinitely on their respective sides; the boundaries fix their phases. Thus only the middle word is finite input data. The two periods need not be equal, and neither repeated background is required to be all zero. The empty middle word is allowed by this encoding convention.
+The left and right words are repeated indefinitely on their respective sides. The middle word $w$ occupies cells $0,\ldots,|w|-1$; the last copy of $u_L$ ends at cell $-1$, and the first copy of $u_R$ starts at cell $|w|$. This fixes the configuration and the phases of both backgrounds, including when $w$ is empty. The two periods need not be equal, and neither repeated background is required to be all zero.
 
-In Cook's simulation, the left background supplies ossifiers and the right background supplies the cyclic appendant list. For a fixed simulated universal machine these backgrounds are fixed, while the middle encodes its program and data. This is the periodic-background, or *weak*, input convention: it is not a finite-support configuration, which would require all but finitely many cells to be in one quiescent state.
+In Cook's simulation, the left background supplies ossifiers and the right background supplies the cyclic appendant list. For a fixed simulated universal machine these backgrounds are fixed, while the middle encodes its program and data. This is the periodic-background input convention: it is not a finite-support configuration, which would require all but finitely many cells to be in one quiescent state.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ None.
 
 ## Sources
 
-- M. Cook, "Universality in elementary cellular automata", *Complex Systems* **15**(1) (2004), 1–40, [published journal text](https://wpmedia.wolfram.com/sites/13/2018/02/15-1-1.pdf), Section 2.3, Figure 2 and pp. 10–11 (fixed repeating patterns and finite tape data), Section 4.4, pp. 30–31 (periodic right-hand sequence), and Section 4.6, p. 37. The term *weak* here names this input convention; no finite-support universality claim is made.
+- M. Cook, "Universality in elementary cellular automata", *Complex Systems* **15**(1) (2004), 1–40, [published journal text](https://wpmedia.wolfram.com/sites/13/2018/02/15-1-1.pdf), Section 2.3, Figure 2 and pp. 10–11 (fixed repeating patterns and finite tape data), Section 4.4, pp. 30–31 (periodic right-hand sequence), and Section 4.6, p. 37.
