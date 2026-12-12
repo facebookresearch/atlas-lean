@@ -82,7 +82,10 @@ def outerFunctor :
   obj := outerObject k A
   map := outerMap k A
   map_id X := by
-    simp only [outerMap, Functor.map_id, Category.comp_id, Iso.hom_inv_id]
+    change (outerCoordinateIso k A X).hom ≫
+      ModuleCat.AlgebraScalarExtension.map k (A ⊗[k] Aᵐᵒᵖ) (𝟙 X) ≫
+        (outerCoordinateIso k A X).inv = 𝟙 (outerObject k A X)
+    rw [ModuleCat.AlgebraScalarExtension.map_id, Category.id_comp, Iso.hom_inv_id]
   map_comp f g := by
     simp only [outerMap, Functor.map_comp, Category.assoc, Iso.inv_hom_id_assoc]
 
@@ -98,7 +101,9 @@ theorem outerFunctor_map_tmul {X Y : ModuleCat.{max u v w} k} (f : X ⟶ Y)
     (a b : A) (x : X) :
     (outerFunctor k A).map f (a ⊗ₜ[k] (x ⊗ₜ[k] b)) =
       a ⊗ₜ[k] (f x ⊗ₜ[k] b) := by
-  simp only [outerFunctor, outerMap_apply, coefficientMap_tmul, AlgHom.id_apply]
+  change outerMap k A f (a ⊗ₜ[k] (x ⊗ₜ[k] b)) = a ⊗ₜ[k] (f x ⊗ₜ[k] b)
+  exact (outerMap_apply k A f _).trans (by
+    simpa only [AlgHom.id_apply] using coefficientMap_tmul (AlgHom.id k A) f.hom a b x)
 
 /-- The natural coordinate is the original pure enveloping coordinate. -/
 @[simp]

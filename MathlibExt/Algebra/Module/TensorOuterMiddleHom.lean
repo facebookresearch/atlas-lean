@@ -65,9 +65,6 @@ theorem homEquiv_apply
   change f ((coordinateModuleEquiv k A V).symm
       ((1 : A ⊗[k] Aᵐᵒᵖ) ⊗ₜ[k] x)) = _
   congr 1
-  apply (coordinateModuleEquiv k A V).injective
-  simpa only [LinearEquiv.apply_symm_apply, Algebra.TensorProduct.one_def,
-    MulOpposite.op_one] using (coordinateModuleEquiv_tmul k A V (1 : A) (1 : A) x).symm
 
 /-- The inverse universal map uses the actual enveloping scalar on a pure tensor. -/
 @[simp]
@@ -99,6 +96,6 @@ theorem homEquiv_postcomp (ψ : M →ₗ[A ⊗[k] Aᵐᵒᵖ] N)
   letI := outerModule k A V
   letI := scalarTower k A V
   ext x
-  simp only [homEquiv_apply, LinearMap.comp_apply]
+  simp only [homEquiv_apply, LinearMap.comp_apply, LinearMap.restrictScalars_apply]
 
 end TensorProduct.OuterMiddleAction

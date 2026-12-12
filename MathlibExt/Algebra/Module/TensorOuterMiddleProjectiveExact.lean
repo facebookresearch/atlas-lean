@@ -105,14 +105,16 @@ theorem coefficientMap_exact [Module.Flat k (A ⊗[k] Aᵐᵒᵖ)]
   have h12 :
       (f.lTensor (A ⊗[k] Aᵐᵒᵖ)).comp (TensorPower.outerTensorCoordinate k A V).toLinearMap =
         (TensorPower.outerTensorCoordinate k A W).toLinearMap.comp (coefficientMap (AlgHom.id k A) f) := by
-    ext x
+    apply LinearMap.ext
+    intro x
     change f.baseChange (A ⊗[k] Aᵐᵒᵖ) (TensorPower.outerTensorCoordinate k A V x) =
       TensorPower.outerTensorCoordinate k A W (coefficientMap (AlgHom.id k A) f x)
     exact (coefficientMap_coordinate_baseChange f x).symm
   have h23 :
       (g.lTensor (A ⊗[k] Aᵐᵒᵖ)).comp (TensorPower.outerTensorCoordinate k A W).toLinearMap =
         (TensorPower.outerTensorCoordinate k A U).toLinearMap.comp (coefficientMap (AlgHom.id k A) g) := by
-    ext x
+    apply LinearMap.ext
+    intro x
     change g.baseChange (A ⊗[k] Aᵐᵒᵖ) (TensorPower.outerTensorCoordinate k A W x) =
       TensorPower.outerTensorCoordinate k A U (coefficientMap (AlgHom.id k A) g x)
     exact (coefficientMap_coordinate_baseChange g x).symm

@@ -34,6 +34,8 @@ private abbrev A := Matrix (Fin 2) (Fin 2) ℤ
 private abbrev V := ZMod 3
 private abbrev M := A ⊗[ℤ] (V ⊗[ℤ] A)
 
+local instance instOuterModule : Module (A ⊗[ℤ] Aᵐᵒᵖ) M := outerModule ℤ A V
+
 private def r : A := fun i j => if i = 0 ∧ j = 1 then 1 else 0
 private def s : A := fun i j => if i = 1 ∧ j = 0 then 1 else 0
 
@@ -56,7 +58,7 @@ private theorem doubleCoefficient_one : doubleCoefficient (1 : V) = 2 := by
 private def entry11 : A →ₗ[ℤ] ℤ where
   toFun a := a 1 1
   map_add' _ _ := rfl
-  map_smul' _ _ := by simp only [Matrix.smul_apply]
+  map_smul' _ _ := by simp only [Matrix.smul_apply, RingHom.id_apply]
 
 private def reader : M →ₗ[ℤ] V :=
   (TensorProduct.lid ℤ V).toLinearMap.comp
@@ -66,8 +68,9 @@ private def reader : M →ₗ[ℤ] V :=
 
 private theorem reader_tmul (a b : A) (x : V) :
     reader (a ⊗ₜ[ℤ] (x ⊗ₜ[ℤ] b)) = (a 1 1) • ((b 1 1) • x) := by
-  simp only [reader, LinearMap.comp_apply, TensorProduct.map_tmul,
-    TensorProduct.lid_tmul, TensorProduct.rid_tmul, LinearMap.id_apply, entry11]
+  change (TensorProduct.lid ℤ V)
+    (entry11 a ⊗ₜ[ℤ] ((TensorProduct.rid ℤ V) (x ⊗ₜ[ℤ] entry11 b))) = _
+  simp only [TensorProduct.lid_tmul, TensorProduct.rid_tmul, entry11]
 
 private def scalar : A ⊗[ℤ] Aᵐᵒᵖ := r ⊗ₜ[ℤ] op s
 private def point : M := s ⊗ₜ[ℤ] ((1 : V) ⊗ₜ[ℤ] r)
@@ -99,8 +102,9 @@ example :
     mapped_action_value, reversedRightProduct_value, ?_, ?_⟩
   · intro h
     have hv := mapped_action_value
-    rw [h, map_zero] at hv
-    exact (by decide : (0 : V) ≠ 2) hv
-  · norm_num [nsmul_eq_mul]
+    rw [h] at hv
+    have hz : reader (0 : M) = 0 := reader.map_zero
+    exact (by decide : (0 : V) ≠ 2) (hz.symm.trans hv)
+  · exact (by decide : (3 : ℕ) • (1 : V) = 0)
 
 end TensorOuterMiddleNaturalityTorsion

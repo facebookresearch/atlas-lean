@@ -70,9 +70,11 @@ theorem homEquiv_naturality_left_symm
   apply ModuleCat.hom_ext
   apply TensorProduct.AlgebraTensorModule.ext
   intro e x
-  change (regularTensorHomEquiv k E X' Y).symm (g.hom.comp f.hom) (e ⊗ₜ[k] x) =
-    (regularTensorHomEquiv k E X Y).symm g.hom (e ⊗ₜ[k] f.hom x)
-  simp only [regularTensorHomEquiv_symm_tmul, LinearMap.comp_apply]
+  change (homEquiv k E X' Y).symm (f ≫ g) (e ⊗ₜ[k] x) =
+    (homEquiv k E X Y).symm g (e ⊗ₜ[k] f x)
+  exact (homEquiv_symm_tmul k E X' Y (f ≫ g) e x).trans (by
+    change e • g (f x) = (homEquiv k E X Y).symm g (e ⊗ₜ[k] f x)
+    exact (homEquiv_symm_tmul k E X Y g e (f x)).symm)
 
 /-- Postcomposition is native restriction of the original target module morphism. -/
 theorem homEquiv_naturality_right
@@ -83,9 +85,15 @@ theorem homEquiv_naturality_right
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change regularTensorHomEquiv k E X Y' (g.hom.comp f.hom) x =
-    g.hom (regularTensorHomEquiv k E X Y f.hom x)
-  simp only [regularTensorHomEquiv_apply, LinearMap.comp_apply]
+  change homEquiv k E X Y' (f ≫ g) x =
+    (ModuleCat.restrictScalars (algebraMap k E)).map g (homEquiv k E X Y f x)
+  calc
+    homEquiv k E X Y' (f ≫ g) x = (f ≫ g) ((1 : E) ⊗ₜ[k] x) :=
+      homEquiv_apply k E X Y' (f ≫ g) x
+    _ = g (f ((1 : E) ⊗ₜ[k] x)) := ModuleCat.comp_apply f g _
+    _ = g (homEquiv k E X Y f x) :=
+      congrArg (fun y : Y => g y) (homEquiv_apply k E X Y f x).symm
+    _ = _ := (ModuleCat.restrictScalars.map_apply (algebraMap k E) g _).symm
 
 end ModuleCat.AlgebraScalarExtension
 
