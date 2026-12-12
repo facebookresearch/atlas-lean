@@ -179656,6 +179656,7 @@
 "PhyslibExt.Physics.projected_total_mass_circular_double_lined_binary": "d223f96a068657de",
 "PhyslibExt.Physics.reactionWheelArray_dynamics": "a30acd3605cb6406",
 "PhyslibExt.Physics.reduced_mass_isotope_shift": "04fabc4625958e73",
+"PhyslibExt.Physics.sommerfeld_fermiSphere": "70f5368b921e8dd9",
 "PhyslibExt.Physics.timeAverage_macroscopicDeviation_of_noResonances": "36ee3b8c5321329b",
 "PhyslibExt.Physics.twoSlit_fraunhofer_pattern": "40c26b5ceda2d7e0",
 "PhyslibExt.QuantumInfo.CircuitBridge.channel_eq_of_phaseEquivalent": "c74043716564ac0d",
