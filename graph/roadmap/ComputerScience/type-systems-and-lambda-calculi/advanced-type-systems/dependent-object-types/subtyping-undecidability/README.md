@@ -25,6 +25,7 @@ Why remove arrows from the **source** calculus? The proposed translation of full
 - [Translated contexts are invertible](translated-contexts-are-invertible.md)
 - [Subtyping is preserved and reflected on the translation](subtyping-reduction.md)
 - [Undecidability of original subtyping](undecidability.md)
+- [Arrow-free subtyping is preserved without subtyping reflection](preservation-without-reflection.md)
 - [Undecidability without subtyping reflection](undecidability-without-reflection.md)
 
 ## Sources

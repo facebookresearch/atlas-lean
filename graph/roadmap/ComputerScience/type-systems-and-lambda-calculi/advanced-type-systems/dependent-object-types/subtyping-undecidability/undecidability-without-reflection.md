@@ -12,7 +12,9 @@ Delete only SR (subtyping reflection) from the normal-form $D_{<:}$ rules. Keep 
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Undecidability of F-sub subtyping already without arrows](../../subtyping-in-full-f-sub-is-undecidable.md)
 - [Translation of arrow-free types and contexts](arrow-free-translation.md)
-- [Subtyping is preserved and reflected on the arrow-free translation](subtyping-reduction.md)
+- [Preservation into the normal-form rules without SR](preservation-without-reflection.md)
+- [Equivalence of original and normal-form subtyping](normal-form-equivalence.md)
+- [Reflection of translated judgments from original subtyping](subtyping-reduction.md)
 
 ## Sources
 
