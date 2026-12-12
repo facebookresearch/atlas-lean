@@ -3,7 +3,7 @@
 Monadic second-order logic over the natural numbers with successor and order defines exactly the languages of Büchi
 automata, so its theory S1S is decidable, and over infinite words every monadic second-order formula is equivalent to one
 whose set quantifiers range over finite sets. The finite-word counterpart is the
-[Büchi–Elgot–Trakhtenbrot theorem](../logic-and-tree-automata/buchielgottrakhtenbrot-theorem.md).
+[Büchi–Elgot–Trakhtenbrot theorem](../logic-and-tree-automata/buchi-elgot-trakhtenbrot-theorem.md).
 
 - [MSO₀: monadic logic with set variables only](mso0-logic.md)
 - [Büchi automata for the atomic MSO₀ formulas](buchi-automata-for-atomic-mso0-formulas.md)
