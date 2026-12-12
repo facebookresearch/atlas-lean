@@ -3,6 +3,7 @@
 The fixed subring records the elements unchanged by every symmetry. Products over the group give integral equations over that subring; sums over cosets give relative traces.
 
 - [The fixed subring of a group action](fixed-subring.md)
+- [Separating sets and fixed subspaces](separating-sets-and-fixed-subspaces/README.md)
 - [The polynomial of the translates of a ring element](polynomial-of-translates.md)
 - [The coefficients of the polynomial of translates are invariant](fixed-coefficients.md)
 - [A ring is integral over the fixed subring of a finite group](integral-over-invariants.md)
