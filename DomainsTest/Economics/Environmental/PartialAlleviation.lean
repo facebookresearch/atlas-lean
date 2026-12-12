@@ -77,7 +77,7 @@ private theorem box1 : Box (fun _ : Fin 1 => (1 : ℝ)) := fun _ => ⟨zero_le_o
 example : ∀ p, Box p → objective B1 kZero p ≤ objective B1 kZero (fun _ => 1) :=
   (isMax_iff_kuhnTucker (fun _ => zero_le_one) (fun _ => convexOn_const 0 (convex_Icc 0 1))
     (fun _ s _ => hasDerivWithinAt_const s _ 0) box1).mpr fun _ =>
-    ⟨1 / 2, 0, by norm_num, le_rfl, by simp [marginal, B1]; norm_num, by ring, by ring⟩
+    ⟨1 / 2, 0, by norm_num, le_rfl, by simp [marginal]; norm_num, by ring, by ring⟩
 
 -- A welfare comparison with a nonzero tax: one type, `η = 2`, `D = A = 1`, `w = 1/2` (so
 -- `(1 − w)^(1−η) = 2 = (D + A)/D` and `B = 1`) and `τ(s) = s/4`. Welfare is `−1` at `p = 0` and
