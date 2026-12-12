@@ -1,6 +1,10 @@
-# Heaps as graphs and reachability
+# Heap as a graph
 
-An abstract heap is a finite set of cells together with a successor relation (the pointers stored in each cell) and a set of root cells. A cell is *reachable* if it is reachable from some root along successor edges.
+An abstract heap over an address type consists of a finite set of allocated cells, a directed graph whose vertices are exactly those cells, and a set of root cells chosen among them. An edge from $u$ to $v$ means that cell $u$ stores a pointer to cell $v$; a cell may have any number of successors, including none, and may point to itself. Both the set of allocated cells and the set of roots may be empty.
+
+## Remarks
+
+Which cells are reachable from the roots, along any finite walk of pointer edges, is the subject of [the characterization of reachable cells](reachable-iff.md).
 
 ## Sources
 
