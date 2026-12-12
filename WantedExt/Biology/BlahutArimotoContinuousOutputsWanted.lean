@@ -38,7 +38,10 @@ noncomputable def normalize {m : ℕ} (w : Fin (m + 1) → ℝ≥0) : Input m :=
       nonneg := fun i => by
         simpa using div_nonneg (w i).coe_nonneg (Finset.sum_nonneg fun j _ => (w j).coe_nonneg)
       total := by
-        simpa [Finsupp.sum_fintype, ← Finset.sum_div, s] using div_self hs }
+        rw [Finsupp.sum_fintype _ _ fun _ => rfl]
+        simp only [Finsupp.equivFunOnFinite_symm_apply_apply]
+        rw [← Finset.sum_div]
+        exact div_self hs }
 
 /-- Conditional response law with the specified nonnegative Lebesgue density. -/
 noncomputable def responseLaw {m d : ℕ} (f : Fin (m + 1) → Response d → ℝ≥0)

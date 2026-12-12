@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/IrrationalTernaryFormSmallValueErdosProblem496Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c25e9018d8c2a63fb2fb5af8e641e9c6071994f97d342ff1b4947f9717915bf", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b51a17321047f8a82af41a5968809202931bef949b9c630b9bdf5845672e8d0f"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/RookNumberFactorization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "621d101a369c5933bda7c61cfe75fa769f0839df06fd4389d1e83bca770855f7", "rationale": "Prove the Goldman–Joichi–White factorization of rook numbers (rookNumber_factorization) from weightedFileNumber_factorization at m = 1, preserving the statement and docstring. Also: Use the general singleton-board coefficient equality at level size one in the Goldman–Joichi–White factorization, preserving the public statement and docstring."}
-  ]
-}

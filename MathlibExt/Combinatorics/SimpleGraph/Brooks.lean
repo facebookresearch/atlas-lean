@@ -572,6 +572,41 @@ private theorem exists_coloring_of_lovasz_triple {V : Type*} [Fintype V] [Decida
   rw [hunion] at hf
   exact ⟨f, hf⟩
 
+/-- Let `v ≠ y`, let `P ∪ Q = univ \ {v, y}` with no edge from `P` to `Q`, let `p ∈ P` and
+`q ∈ Q`, and suppose `univ \ {v, p}` is linked. Then every `T ⊆ univ \ {p, q}` that contains a
+vertex of `P` and avoids `y` has an edge to a vertex of `univ \ {p, q}` outside `T`. -/
+private theorem exists_edge_leaving_of_mem_piece {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {v y p q : V} (hvy : v ≠ y) {P Q : Finset V}
+    (hPQ : P ∪ Q = Finset.univ \ {v, y}) (hnoedge : ∀ s ∈ P, ∀ t ∈ Q, ¬ G.Adj s t)
+    (hpP : p ∈ P) (hqQ : q ∈ Q) (hL : LinkedOn G (Finset.univ \ {v, p}))
+    {T : Finset V} (hT : T ⊆ Finset.univ \ {p, q}) {z : V} (hzT : z ∈ T) (hzP : z ∈ P)
+    (hyT : y ∉ T) :
+    ∃ s ∈ T, ∃ t ∈ Finset.univ \ {p, q}, t ∉ T ∧ G.Adj s t := by
+  have hPQ_mem : ∀ x, x ∈ P ∨ x ∈ Q ↔ x ≠ v ∧ x ≠ y := by
+    intro x
+    rw [← Finset.mem_union, hPQ]
+    simp
+  have hyp : y ≠ p := fun h => ((hPQ_mem p).mp (Or.inl hpP)).2 h.symm
+  have hyq : y ≠ q := fun h => ((hPQ_mem q).mp (Or.inr hqQ)).2 h.symm
+  have hTP : T ∩ P ⊆ Finset.univ \ {v, p} := by
+    intro x hx
+    obtain ⟨hxT, hxP⟩ := Finset.mem_inter.mp hx
+    have hxpq : x ≠ p ∧ x ≠ q := by simpa using hT hxT
+    simp [((hPQ_mem x).mp (Or.inl hxP)).1, hxpq.1]
+  have hTPne : (T ∩ P).Nonempty := ⟨z, Finset.mem_inter.mpr ⟨hzT, hzP⟩⟩
+  have hcompTP : ∃ t ∈ Finset.univ \ {v, p}, t ∉ T ∩ P :=
+    ⟨y, by simp [hvy.symm, hyp], fun h => hyT (Finset.mem_inter.mp h).1⟩
+  obtain ⟨s, hsTP, t, htVP, htTP, hadj⟩ := hL (T ∩ P) hTP hTPne hcompTP
+  have hsT : s ∈ T := (Finset.mem_inter.mp hsTP).1
+  have htQ : t ∉ Q := fun ht => hnoedge s (Finset.mem_inter.mp hsTP).2 t ht hadj
+  have htvp : t ≠ v ∧ t ≠ p := by simpa using htVP
+  by_cases hty : t = y
+  · exact ⟨s, hsT, y, by simp [hyp, hyq], hyT, hty ▸ hadj⟩
+  · have htP : t ∈ P := ((hPQ_mem t).mpr ⟨htvp.1, hty⟩).resolve_right htQ
+    have htT : t ∉ T := fun h => htTP (Finset.mem_inter.mpr ⟨h, htP⟩)
+    have htq : t ≠ q := fun h => htQ (h ▸ hqQ)
+    exact ⟨s, hsT, t, by simp [htvp.2, htq], htT, hadj⟩
+
 private theorem linkedOn_compl_pair_of_nonseparating {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V)
     {v y u w : V} (hvy : v ≠ y)
@@ -603,7 +638,6 @@ private theorem linkedOn_compl_pair_of_nonseparating {V : Type*} [Fintype V] [De
     exact (Finset.mem_sdiff.mp hwR).2 huS
   have hyu : y ≠ u := hu_ne.2.symm
   have hyw : y ≠ w := hw_ne.2.symm
-  have hyv : y ≠ v := hvy.symm
   have hvu : v ≠ u := hu_ne.1.symm
   have hvw : v ≠ w := hw_ne.1.symm
   have hyW : y ∈ W := by
@@ -611,122 +645,20 @@ private theorem linkedOn_compl_pair_of_nonseparating {V : Type*} [Fintype V] [De
     refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ y, ?_⟩
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨hyu, hyw⟩
-  have hyVU : y ∈ Finset.univ \ {v, u} := by
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ y, ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨hyv, hyu⟩
-  have hyVW : y ∈ Finset.univ \ {v, w} := by
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ y, ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨hyv, hyw⟩
   have hSRunion : S ∪ R = Finset.univ \ {v, y} := by
     rw [hR]
     exact Finset.union_sdiff_of_subset hSsub
   have side_S : ∀ z ∈ W, z ∈ S → ∀ T : Finset V, T ⊆ W → T.Nonempty →
       z ∈ T → y ∉ T → ∃ s ∈ T, ∃ t ∈ W, t ∉ T ∧ G.Adj s t := by
-    intro z hzW hzS T hTW hTne hzT hyT
-    have hTSsub : T ∩ S ⊆ Finset.univ \ {v, u} := by
-      intro x hx
-      obtain ⟨hxT, hxS⟩ := Finset.mem_inter.mp hx
-      have hxW : x ∈ W := hTW hxT
-      have hxv : x ≠ v := by
-        have h := hSsub hxS
-        have h2 := (Finset.mem_sdiff.mp h).2
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h2
-        exact h2.1
-      have hxu : x ≠ u := by
-        rw [hW] at hxW
-        have h2 := (Finset.mem_sdiff.mp hxW).2
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h2
-        exact h2.1
-      refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, ?_⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hxv, hxu⟩
-    have hTSne : (T ∩ S).Nonempty := ⟨z, Finset.mem_inter.mpr ⟨hzT, hzS⟩⟩
-    have hcompTS : ∃ t ∈ Finset.univ \ {v, u}, t ∉ T ∩ S := by
-      refine ⟨y, hyVU, ?_⟩
-      intro h
-      exact hyT (Finset.mem_inter.mp h).1
-    obtain ⟨s, hsTS, t, htVU, htTS, hadj⟩ := hLvu (T ∩ S) hTSsub hTSne hcompTS
-    have hsT : s ∈ T := (Finset.mem_inter.mp hsTS).1
-    have hsS : s ∈ S := (Finset.mem_inter.mp hsTS).2
-    have htR : t ∉ R := fun ht => hnoedge s hsS t ht hadj
-    have htne : t ≠ v ∧ t ≠ u := by
-      have h := (Finset.mem_sdiff.mp htVU).2
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h
-      exact h
-    by_cases hty : t = y
-    · refine ⟨s, hsT, y, hyW, hyT, hty ▸ hadj⟩
-    · have htwhole : t ∈ Finset.univ \ {v, y} := by
-        refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ t, ?_⟩
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨htne.1, hty⟩
-      have htS : t ∈ S := by
-        by_contra hcon
-        exact htR (by rw [hR]; exact Finset.mem_sdiff.mpr ⟨htwhole, hcon⟩)
-      have htT : t ∉ T := fun h => htTS (Finset.mem_inter.mpr ⟨h, htS⟩)
-      have htw : t ≠ w := fun h => htR (h ▸ hwR)
-      have htW : t ∈ W := by
-        rw [hW]
-        refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ t, ?_⟩
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨htne.2, htw⟩
-      exact ⟨s, hsT, t, htW, htT, hadj⟩
+    intro z _ hzS T hTW _ hzT hyT
+    exact exists_edge_leaving_of_mem_piece G hvy hSRunion hnoedge huS hwR hLvu hTW hzT hzS hyT
   have side_R : ∀ z ∈ W, z ∈ R → ∀ T : Finset V, T ⊆ W → T.Nonempty →
       z ∈ T → y ∉ T → ∃ s ∈ T, ∃ t ∈ W, t ∉ T ∧ G.Adj s t := by
-    intro z hzW hzR T hTW hTne hzT hyT
-    have hTRsub : T ∩ R ⊆ Finset.univ \ {v, w} := by
-      intro x hx
-      obtain ⟨hxT, hxR⟩ := Finset.mem_inter.mp hx
-      have hxW : x ∈ W := hTW hxT
-      have hxv : x ≠ v := by
-        have h : x ∈ Finset.univ \ {v, y} := by
-          rw [hR] at hxR
-          exact (Finset.mem_sdiff.mp hxR).1
-        have h2 := (Finset.mem_sdiff.mp h).2
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h2
-        exact h2.1
-      have hxw : x ≠ w := by
-        rw [hW] at hxW
-        have h2 := (Finset.mem_sdiff.mp hxW).2
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h2
-        exact h2.2
-      refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, ?_⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hxv, hxw⟩
-    have hTRne : (T ∩ R).Nonempty := ⟨z, Finset.mem_inter.mpr ⟨hzT, hzR⟩⟩
-    have hcompTR : ∃ t ∈ Finset.univ \ {v, w}, t ∉ T ∩ R := by
-      refine ⟨y, hyVW, ?_⟩
-      intro h
-      exact hyT (Finset.mem_inter.mp h).1
-    obtain ⟨s, hsTR, t, htVW, htTR, hadj⟩ := hLvw (T ∩ R) hTRsub hTRne hcompTR
-    have hsT : s ∈ T := (Finset.mem_inter.mp hsTR).1
-    have hsR : s ∈ R := (Finset.mem_inter.mp hsTR).2
-    have htS : t ∉ S := fun ht => hnoedge t ht s hsR hadj.symm
-    have htne : t ≠ v ∧ t ≠ w := by
-      have h := (Finset.mem_sdiff.mp htVW).2
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h
-      exact h
-    by_cases hty : t = y
-    · refine ⟨s, hsT, y, hyW, hyT, hty ▸ hadj⟩
-    · have htwhole : t ∈ Finset.univ \ {v, y} := by
-        refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ t, ?_⟩
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨htne.1, hty⟩
-      have htR : t ∈ R := by
-        have hmem : t ∈ S ∪ R := by rw [hSRunion]; exact htwhole
-        simp only [Finset.mem_union] at hmem
-        rcases hmem with h | h
-        · exact absurd h htS
-        · exact h
-      have htT : t ∉ T := fun h => htTR (Finset.mem_inter.mpr ⟨h, htR⟩)
-      have htu : t ≠ u := fun h => htS (h ▸ huS)
-      have htW : t ∈ W := by
-        rw [hW]
-        refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ t, ?_⟩
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨htu, htne.2⟩
-      exact ⟨s, hsT, t, htW, htT, hadj⟩
+    intro z _ hzR T hTW _ hzT hyT
+    rw [hW, Finset.pair_comm u w] at hTW ⊢
+    have hRSunion : R ∪ S = Finset.univ \ {v, y} := by rw [Finset.union_comm, hSRunion]
+    exact exists_edge_leaving_of_mem_piece G hvy hRSunion
+      (fun s hs t ht hadj => hnoedge t ht s hs hadj.symm) hwR huS hLvw hTW hzT hzR hyT
   have main : ∀ T : Finset V, T ⊆ W → T.Nonempty → (∃ t ∈ W, t ∉ T) → y ∉ T →
       ∃ s ∈ T, ∃ t ∈ W, t ∉ T ∧ G.Adj s t := by
     intro T hTW hTne hcomp hyT
@@ -799,6 +731,17 @@ private theorem linkedOn_compl_pair_of_nonseparating {V : Type*} [Fintype V] [De
     exact ⟨t, htT, s, hsW, hsT, hadj.symm⟩
   · exact main T hTW hTne hcomp hyT
 
+/-- If no edge joins `S` to `(univ \ {a, b}) \ S`, then every neighbour of a vertex of `S`
+lies in `S` or is `a` or `b`. -/
+private theorem closed_of_no_cut_edges {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {a b : V} {S : Finset V}
+    (hno : ∀ s ∈ S, ∀ t ∈ (Finset.univ \ {a, b}) \ S, ¬ G.Adj s t) :
+    ∀ d ∈ S, ∀ z : V, G.Adj d z → z ∈ S ∨ z = a ∨ z = b := by
+  intro d hd z hadj
+  by_contra h
+  simp only [not_or] at h
+  exact hno d hd z (by simp [h.1, h.2.1, h.2.2]) hadj
+
 private theorem exists_nonseparating_neighbor {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V)
     (h2conn : ∀ z, LinkedOn G (Finset.univ.erase z))
@@ -853,16 +796,8 @@ private theorem exists_nonseparating_neighbor {V : Type*} [Fintype V] [Decidable
         have hyWT : y ∉ W \ S := fun h => (Finset.mem_sdiff.mp h).2 hyS
         have hxWT : x ∉ W \ S := fun h => hxW (by rw [hW] at h ⊢; exact hWTsub h)
         have hnoB : ∀ s ∈ W \ S, ∀ t ∈ W \ (W \ S), ¬ G.Adj s t := by
-          intro s hs t ht hadj
-          have hsS : s ∉ S := (Finset.mem_sdiff.mp hs).2
-          have hsW : s ∈ W := (Finset.mem_sdiff.mp hs).1
-          have htW : t ∈ W := (Finset.mem_sdiff.mp ht).1
-          have htS : t ∈ S := by
-            by_contra hcon
-            exact (Finset.mem_sdiff.mp ht).2 (Finset.mem_sdiff.mpr ⟨htW, hcon⟩)
-          have hsW' : s ∈ Finset.univ \ {x, u} := by rwa [hW] at hsW
-          have htW' : t ∈ Finset.univ \ {x, u} := by rwa [hW] at htW
-          exact (hno t htS s hsW' hsS) hadj.symm
+          rw [Finset.sdiff_sdiff_eq_self hSsub]
+          exact fun s hs t htS hadj => hno' t htS s hs hadj.symm
         have hsubD : W \ S ⊆ D := by
           have h := subset_of_cut_avoiding G hxy hxD hyD hclosed huD (h2conn x)
             (W \ S) (by rwa [hW] at hWTsub ⊢) hyWT
@@ -874,28 +809,7 @@ private theorem exists_nonseparating_neighbor {V : Type*} [Fintype V] [Decidable
         have hcard : #(W \ S) < #(D) := Finset.card_lt_card hssub
         have hle' : #(W \ S) ≤ n := by omega
         have hclosedB : ∀ d ∈ W \ S, ∀ z : V,
-            G.Adj d z → z ∈ W \ S ∨ z = x ∨ z = u := by
-          intro d hd z hadj
-          by_cases hz : z ∈ W \ S
-          · exact Or.inl hz
-          · by_cases hzx : z = x
-            · exact Or.inr (Or.inl hzx)
-            · by_cases hzu : z = u
-              · exact Or.inr (Or.inr hzu)
-              · exfalso
-                by_cases hzW : z ∈ W
-                · have hzC : z ∈ W \ (W \ S) := Finset.mem_sdiff.mpr ⟨hzW, hz⟩
-                  exact (hnoB d hd z hzC) hadj
-                · have hzmem : z ∈ ({x, u} : Finset V) := by
-                    by_contra hcon
-                    have hzW' : z ∈ W := by
-                      rw [hW]
-                      exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ z, hcon⟩
-                    exact hzW hzW'
-                  simp only [Finset.mem_insert, Finset.mem_singleton] at hzmem
-                  rcases hzmem with h | h
-                  · exact absurd h hzx
-                  · exact absurd h hzu
+            G.Adj d z → z ∈ W \ S ∨ z = x ∨ z = u := closed_of_no_cut_edges G hnoB
         obtain ⟨u', hu', hxu', hL'⟩ := ih u (W \ S) hle' hxu_ne hWTne hxWT huWT hclosedB
         exact ⟨u', hsubD hu', hxu', hL'⟩
       · have hsubD : S ⊆ D :=
@@ -906,22 +820,7 @@ private theorem exists_nonseparating_neighbor {V : Type*} [Fintype V] [Decidable
         have hcard : #(S) < #(D) := Finset.card_lt_card hssub
         have hle' : #(S) ≤ n := by omega
         have hclosedS : ∀ d ∈ S, ∀ z : V,
-            G.Adj d z → z ∈ S ∨ z = x ∨ z = u := by
-          intro d hd z hadj
-          by_cases hzS : z ∈ S
-          · exact Or.inl hzS
-          · by_cases hzx : z = x
-            · exact Or.inr (Or.inl hzx)
-            · by_cases hzu : z = u
-              · exact Or.inr (Or.inr hzu)
-              · exfalso
-                have hzW : z ∈ Finset.univ \ {x, u} := by
-                  refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ z, ?_⟩
-                  simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-                  exact ⟨hzx, hzu⟩
-                have hzC : z ∈ (Finset.univ \ {x, u}) \ S :=
-                  Finset.mem_sdiff.mpr ⟨hzW, hzS⟩
-                exact (hno d hd z hzW hzS) hadj
+            G.Adj d z → z ∈ S ∨ z = x ∨ z = u := closed_of_no_cut_edges G hno'
         obtain ⟨u', hu', hxu', hL'⟩ := ih u S hle' hxu_ne hSne hxS huS hclosedS
         exact ⟨u', hsubD hu', hxu', hL'⟩
 
@@ -961,56 +860,13 @@ private theorem exists_lovasz_triple {V : Type*} [Fintype V] [DecidableEq V]
       have htS : t ∉ S := (Finset.mem_sdiff.mp ht).2
       have htW' : t ∈ Finset.univ \ {a, y} := by rwa [hW] at htW
       exact (hno s hs t htW' htS) hadj
-    have hclosedS : ∀ d ∈ S, ∀ z : V, G.Adj d z → z ∈ S ∨ z = a ∨ z = y := by
-      intro d hd z hadj
-      by_cases hzS : z ∈ S
-      · exact Or.inl hzS
-      · by_cases hza : z = a
-        · exact Or.inr (Or.inl hza)
-        · by_cases hzy : z = y
-          · exact Or.inr (Or.inr hzy)
-          · exfalso
-            by_cases hzW : z ∈ W
-            · have hzC : z ∈ W \ S := Finset.mem_sdiff.mpr ⟨hzW, hzS⟩
-              exact (hnoR d hd z hzC) hadj
-            · have hzmem : z ∈ ({a, y} : Finset V) := by
-                by_contra hcon
-                have hzW' : z ∈ W := by
-                  rw [hW]
-                  exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ z, hcon⟩
-                exact hzW hzW'
-              simp only [Finset.mem_insert, Finset.mem_singleton] at hzmem
-              rcases hzmem with h | h
-              · exact absurd h hza
-              · exact absurd h hzy
-    have hclosedR : ∀ d ∈ W \ S, ∀ z : V, G.Adj d z → z ∈ W \ S ∨ z = a ∨ z = y := by
-      intro d hd z hadj
-      have hdW : d ∈ W := hRsub hd
-      have hdS : d ∉ S := (Finset.mem_sdiff.mp hd).2
-      by_cases hzR : z ∈ W \ S
-      · exact Or.inl hzR
-      · by_cases hza : z = a
-        · exact Or.inr (Or.inl hza)
-        · by_cases hzy : z = y
-          · exact Or.inr (Or.inr hzy)
-          · exfalso
-            by_cases hzW : z ∈ W
-            · have hzS : z ∈ S := by
-                by_contra hcon
-                exact hzR (Finset.mem_sdiff.mpr ⟨hzW, hcon⟩)
-              have hzW' : z ∈ Finset.univ \ {a, y} := by rwa [hW] at hzW
-              have hdW' : d ∈ Finset.univ \ {a, y} := by rwa [hW] at hdW
-              exact (hno z hzS d hdW' hdS) hadj.symm
-            · have hzmem : z ∈ ({a, y} : Finset V) := by
-                by_contra hcon
-                have hzW' : z ∈ W := by
-                  rw [hW]
-                  exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ z, hcon⟩
-                exact hzW hzW'
-              simp only [Finset.mem_insert, Finset.mem_singleton] at hzmem
-              rcases hzmem with h | h
-              · exact absurd h hza
-              · exact absurd h hzy
+    have hclosedS : ∀ d ∈ S, ∀ z : V, G.Adj d z → z ∈ S ∨ z = a ∨ z = y :=
+      closed_of_no_cut_edges G hnoR
+    have hnoRS : ∀ s ∈ W \ S, ∀ t ∈ W \ (W \ S), ¬ G.Adj s t := by
+      rw [Finset.sdiff_sdiff_eq_self hSsub]
+      exact fun s hs t htS hadj => hnoR t htS s hs hadj.symm
+    have hclosedR : ∀ d ∈ W \ S, ∀ z : V, G.Adj d z → z ∈ W \ S ∨ z = a ∨ z = y :=
+      closed_of_no_cut_edges G hnoRS
     obtain ⟨u, huS, hau, hLau⟩ :=
       exists_nonseparating_neighbor G h2conn hyne.symm hSne haS hyS hclosedS
     obtain ⟨w, hwR, haw, hLaw⟩ :=

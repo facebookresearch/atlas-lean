@@ -124,7 +124,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n : ℕ}
 
 omit [Fintype α] [DecidableEq α] [Nonempty α] in
 /-- If no latent node is a descendant of an observed node (the semi-Markovian convention of
-Tian and Pearl 2002, p. 568), the arrows of the latent projection are the arrows of the network
+Tian and Pearl 2002, p. 569), the arrows of the latent projection are the arrows of the network
 between observed nodes. So the projection is the causal graph of the source on the observed
 nodes, and `ADMG.NoBidirPathToChild` speaks of the children of `x` in the network. -/
 theorem latentProjection_dir_iff_edge (hSM : b.NoObservedAncestorOfLatent L)
@@ -421,7 +421,7 @@ theorem qFactor_erase_eq_tianFormula {x : {i : Fin n // i ∉ L}}
 
 /-- The networks of the identification problem for a graph `G` on the observed nodes (Tian and
 Pearl 2002, Definition 1): no latent node is a descendant of an observed node (the source's
-semi-Markovian convention, p. 568), the latent projection is `G`, and the observed law is
+semi-Markovian convention, p. 569), the latent projection is `G`, and the observed law is
 strictly positive. -/
 def tianClass (G : ADMG {i : Fin n // i ∉ L}) : Set (BayesNet α n) :=
   {b | b.NoObservedAncestorOfLatent L ∧ b.latentProjection L = G ∧ ∀ v, 0 < b.observedLaw L v}

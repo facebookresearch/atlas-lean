@@ -58,8 +58,8 @@ def SATState.impliedAt (S : SATState) (i : Nat) (l : Literal) : Prop :=
 def SATState.normal (S : SATState) : Prop :=
   ∀ i : Fin S.decisions.length,
     OneConsistent (S.prefix i.val).formula ∧
-    ¬ Derives (S.prefix i.val).formula S.decisions[i] ∧
-    ¬ Derives (S.prefix i.val).formula (complement S.decisions[i])
+    ¬ Derives (S.prefix i.val).formula (S.decisions[i.val]'i.isLt) ∧
+    ¬ Derives (S.prefix i.val).formula (complement (S.decisions[i.val]'i.isLt))
 
 structure Entry where
   literal : Literal
@@ -130,7 +130,7 @@ structure TrailProperties (S : SATState) (i : Nat) (τ : Trail) : Prop where
   literalStatus : ∀ l,
     (τ.trueOn l ∨ τ.falseOn l ∨ τ.unassigned l.1) ∧
     ¬ (τ.trueOn l ∧ τ.falseOn l)
-  decisionsTrue : ∀ j : Fin S.decisions.length, ⟨S.decisions[j], j.val + 1⟩ ∈ τ
+  decisionsTrue : ∀ j : Fin S.decisions.length, ⟨S.decisions[j.val]'j.isLt, j.val + 1⟩ ∈ τ
   conflictExactly : Conflict (S.input ++ S.learned) τ ↔ OneInconsistent S.formula
   earlierConsistent : ∀ m < i, OneConsistent (S.prefix m).formula
   prefixCorrespondence : ∀ m ≤ i, OneConsistent (S.prefix m).formula → ∀ l,

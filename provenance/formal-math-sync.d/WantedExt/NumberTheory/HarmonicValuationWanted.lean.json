@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/HarmonicValuationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b62716d50ecb82f4cee5c54d37d4a38d55b3a135e15a6756c2d04050bdd6df1", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 21efee09f (State Corollary 3 for infinitely many n). Also: reverts 21efee09f, stating Corollary 3 for some n ≥ k as the source does. Also: Move the elementary symmetric sum, its small-value lemma, and the proved Stirling-number identity and valuation bound to MathlibExt/NumberTheory/HarmonicValuation.lean, re-exported by the existing public import. Also: Retire the proved declaration for Lengyel’s Lemma 2, re-exported through the existing public import. Also: Move the proved equality case of the logarithmic bound to MathlibExt/NumberTheory/HarmonicValuation.lean, re-exported by the existing public import.", "upstream_sha256": "73b4abc8171caf56eed1b6d6084552894f35f4696f37835f808543bf57677d04"}
-  ]
-}

@@ -18,7 +18,10 @@ for every finite group H that satisfies the following conditions: 1) P is a Sylo
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.BaerSuzukiWanted
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.GroupTheory.Nilpotent
+public import MathlibExt.GroupTheory.BaerSuzukiBinaryFinite
 
 @[expose] public section
 

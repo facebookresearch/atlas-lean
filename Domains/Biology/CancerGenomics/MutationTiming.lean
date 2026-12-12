@@ -196,37 +196,29 @@ def wgd : GainHistory := ⟨2, ![2, 2]⟩
 theorem singleGain_timing {μ : ℝ} (t : ℝ) (hμ : μ ≠ 0) :
     t = 3 * singleGain.expectedCount μ t 2 /
       (singleGain.expectedCount μ t 1 + 2 * singleGain.expectedCount μ t 2) := by
-  have c1 : (univ.filter fun i => singleGain.desc i = 1).card = 1 := by decide
-  have c2 : (univ.filter fun i => singleGain.desc i = 2).card = 1 := by decide
-  have f : singleGain.finalCopies = 3 := by decide
-  simp only [expectedCount, c1, c2, f]
-  norm_num
-  field_simp
-  ring
+  have hc : singleGain.finalCopies = 3 := by decide
+  have ha : singleGain.amplified = 1 := by decide
+  simpa [sum_range_succ, hc, ha] using
+    timing_eq singleGain t hμ (B := 2) (by decide) (by decide) (by decide)
 
 /-- **Copy-neutral LOH** (`2 + 0`): `t = 2 E₂ / (E₁ + 2 E₂)`, for `μ ≠ 0`. -/
 theorem cnLOH_timing {μ : ℝ} (t : ℝ) (hμ : μ ≠ 0) :
     t = 2 * cnLOH.expectedCount μ t 2 /
       (cnLOH.expectedCount μ t 1 + 2 * cnLOH.expectedCount μ t 2) := by
-  have c1 : (univ.filter fun i => cnLOH.desc i = 1).card = 0 := by decide
-  have c2 : (univ.filter fun i => cnLOH.desc i = 2).card = 1 := by decide
-  have f : cnLOH.finalCopies = 2 := by decide
-  simp only [expectedCount, c1, c2, f]
-  norm_num
-  field_simp
-  ring
+  have hc : cnLOH.finalCopies = 2 := by decide
+  have ha : cnLOH.amplified = 1 := by decide
+  simpa [sum_range_succ, hc, ha] using
+    timing_eq cnLOH t hμ (B := 2) (by decide) (by decide) (by decide)
 
 /-- **Whole-genome doubling** (`2 + 2`): `t = 2 E₂ / (E₁ + 2 E₂)`, for `μ ≠ 0`. -/
 theorem wgd_timing {μ : ℝ} (t : ℝ) (hμ : μ ≠ 0) :
     t = 2 * wgd.expectedCount μ t 2 /
       (wgd.expectedCount μ t 1 + 2 * wgd.expectedCount μ t 2) := by
-  have c1 : (univ.filter fun i => wgd.desc i = 1).card = 0 := by decide
-  have c2 : (univ.filter fun i => wgd.desc i = 2).card = 2 := by decide
-  have f : wgd.finalCopies = 4 := by decide
-  simp only [expectedCount, c1, c2, f]
-  norm_num
-  field_simp
-  ring
+  have hc : wgd.finalCopies = 4 := by decide
+  have ha : wgd.amplified = 2 := by decide
+  have ht := timing_eq wgd t hμ (B := 2) (by decide) (by decide) (by decide)
+  simp [sum_range_succ, hc, ha] at ht
+  exact ht.trans (by rw [div_mul_eq_div_div]; ring)
 
 end GainHistory
 

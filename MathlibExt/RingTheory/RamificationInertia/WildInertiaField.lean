@@ -39,8 +39,13 @@ subgroup containing `G_1` has index dividing `(G_0 : G_1)`.
 As in `MathlibExt.RingTheory.RamificationInertia.RamificationQuotients`, the statement about
 `L_1` assumes that a uniformizer `ϖ` generates `B` as an algebra over a ring `A₀` on which `G_0`
 acts trivially; in the source this holds because `L / L_0` is totally ramified (proof of
-Proposition 1.62, p. 22), and deducing it from total ramification is not covered. Not covered
-either: the source's setting of complete discretely valued fields with perfect residue fields,
+Proposition 1.62, p. 22). `Ideal.adjoin_uniformizer_eq_top_of_isInvariant_ramificationGroup_zero`
+(`MathlibExt.RingTheory.DiscreteValuationRing.InertiaAdjoinUniformizer`) shows that, for finite
+`G` and a finite injective local homomorphism `A₀ → B` from a discrete valuation ring `A₀` such
+that `G_0` acts by `A₀`-algebra automorphisms with invariant ring `A₀`, when the residue field of
+`B` is separable over that of `A₀`, every uniformizer `ϖ` satisfies `Algebra.adjoin A₀ {ϖ} = ⊤`
+(the case `G₀ = G_0` of `IsDiscreteValuationRing.adjoin_uniformizer_eq_top_of_inertia_eq_top`).
+Not covered: the source's setting of complete discretely valued fields with perfect residue fields,
 which is replaced here by the hypotheses above (separable residue field extensions included).
 
 ## Main results

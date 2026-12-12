@@ -1,0 +1,37 @@
+# Cover–Gardner optimal storage capacity of a spherical perceptron storing binary patterns
+
+The maximal number of random unbiased binary patterns that can be stabilized with margin $\kappa \ge 0$ by any spherical synaptic weight vector scales linearly with neuron count at the Cover–Gardner critical load $\alpha_c(\kappa)$, achieving $\alpha_c(0) = 2$.
+
+**Theorem.** Let $\xi^{(1)}, \dots, \xi^{(p)} \in \{-1, +1\}^N$ be independent uniformly random binary patterns in the proportional scaling $p = \lfloor \alpha N \rfloor$ ($\alpha > 0$) as $N \to \infty$. Fix a stability margin $\kappa \ge 0$, and consider for a single neuron the Gardner volume of normalized weights $w \in \mathbb{R}^{N-1}$ with $\|w\|_2 = \sqrt{N - 1}$ satisfying the $p$ margin inequalities
+
+$$
+\frac{\xi_i^{(\mu)}}{\sqrt{N - 1}}\sum_{j \ne i} w_j \xi_j^{(\mu)} \ge \kappa \qquad (\mu = 1, \dots, p).
+$$
+
+Define the *Gardner critical capacity*
+
+$$
+\alpha_c(\kappa) = \left(\int_{-\kappa}^{\infty} (z + \kappa)^2\, \frac{e^{-z^2/2}}{\sqrt{2\pi}}\, dz\right)^{-1}.
+$$
+
+At zero margin $\kappa = 0$, $\alpha_c(0) = 2$ is Cover's exact sharp existence threshold: the probability that a stabilizing weight vector exists tends to $1$ for $\alpha < 2$ and to $0$ for $\alpha > 2$. For every positive margin $\kappa > 0$, Shcherbina and Tirozzi (2003, Theorem 3) prove that the normalized log-volume $\mathbb{E}[N^{-1}\ln V_N]$ converges to Gardner's replica-symmetric formula for $\alpha \le \alpha_c(\kappa)$ and diverges to $-\infty$ for $\alpha > \alpha_c(\kappa)$.
+
+## Depends on
+
+- [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
+
+## Proof depends on
+
+- [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
+
+## Expansion
+
+1. Prove Cover's exact counting theorem for linear dichotomies of $p$ points in general position in $\mathbb{R}^N$: $C(p, N) = 2\sum_{k=0}^{N-1} \binom{p-1}{k}$, yielding the sharp $\kappa = 0$ threshold $\alpha_c(0) = 2$.
+2. Formulate the convex-feasibility dual / Gaussian minimax (Gordon's comparison theorem) or Shcherbina–Tirozzi (2003) rigorous cavity proof for positive margin $\kappa > 0$ on the sphere.
+3. Show that decoupling rows of $W$ (without requiring symmetry) makes $\alpha_c(\kappa)$ an upper bound on the storage capacity of any recurrent binary threshold network, and note the separate open problem for symmetric weights $W = W^\top$.
+
+## Sources
+
+- T. M. Cover, "Geometrical and statistical properties of systems of linear inequalities with applications in pattern recognition," *IEEE Transactions on Electronic Computers* EC-14(3) (1965), 326–334. <https://doi.org/10.1109/PGEC.1965.264137>
+- E. Gardner, "The space of interactions in neural network models," *Journal of Physics A: Mathematical and General* 21(1) (1988), 257–270. <https://doi.org/10.1088/0305-4470/21/1/030>
+- M. Shcherbina and B. Tirozzi, "Rigorous solution of the Gardner problem," *Communications in Mathematical Physics* 234(3) (2003), 383–422, Theorem 3. <https://doi.org/10.1007/s00220-002-0783-3>

@@ -54,7 +54,7 @@ def oldestTip {n : ℕ} (a : Fin n → ℝ) : ℝ :=
 /-- Lean index `i.val` represents mathematical draw `i.val + 1`, whose lower bound
 is mathematical tip `a_(i.val + 2)`, hence Lean tip index `i.val + 1`. -/
 def intervalLower {n : ℕ} (a : Fin n → ℝ) (i : Fin (n - 2)) : ℝ :=
-  a ⟨i.val + 1, by omega⟩
+  a ⟨i.val + 1, Nat.lt_trans (Nat.lt_succ_self _) (Nat.add_lt_of_lt_sub i.isLt : i.val + 2 < n)⟩
 
 noncomputable def rootTail {n : ℕ} (h : ℝ → ℝ) (a : Fin n → ℝ) : ℝ :=
   ∫ u in Set.Ioi (oldestTip a), h u
@@ -150,7 +150,8 @@ def feasibleAges {n : ℕ} (a : Fin n → ℝ) (t : Fin (n - 2) → ℝ) : Prop 
 
 noncomputable def lineageCount {n : ℕ} (a : Fin n → ℝ) (H : RankedHistory n)
     (t : Fin (n - 2) → ℝ) (ell : Fin (n - 2)) : ℕ :=
-  (presentLineages a H ⟨ell.val, by omega⟩ (t ell)).card
+  (presentLineages a H
+    ⟨ell.val, Nat.lt_of_lt_of_le ell.isLt (Nat.sub_le_sub_left (Nat.le_succ 1) n)⟩ (t ell)).card
 
 /-- Lebesgue measure on the root and each interior age, times counting measure on
 the finite set of ranked labelled histories. Invalid histories have zero density. -/

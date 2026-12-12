@@ -36,7 +36,7 @@ theorem hermite_hadamard {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
   have hb_mem : b ∈ Set.Icc a b := ⟨hab', le_refl b⟩
   -- Secant upper bound from convexity.
   have hub : ∀ x ∈ Set.Icc a b,
-      f x ≤ ((b - x) * f a + (x - a) * f b) / (b - a) := by
+      f x ≤ (b - x) / (b - a) * f a + (x - a) / (b - a) * f b := by
     intro x hx
     have h1 : (0 : ℝ) ≤ (b - x) / (b - a) :=
       div_nonneg (sub_nonneg.mpr hx.2) hba.le
@@ -52,8 +52,7 @@ theorem hermite_hadamard {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     have h := hf.2 ha_mem hb_mem h1 h2 h3
     rw [hcomb] at h
     simp only [smul_eq_mul] at h
-    calc f x ≤ (b - x) / (b - a) * f a + (x - a) / (b - a) * f b := h
-      _ = ((b - x) * f a + (x - a) * f b) / (b - a) := by ring
+    exact h
   -- Reflection stays in the interval.
   have hrefl_mem : ∀ x ∈ Set.Icc a b, a + b - x ∈ Set.Icc a b := by
     intro x hx
@@ -74,29 +73,10 @@ theorem hermite_hadamard {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
   -- Upper bound by endpoint values.
   have hU : ∀ x ∈ Set.Icc a b, f x ≤ |f a| + |f b| := by
     intro x hx
-    have h1 : (0 : ℝ) ≤ (b - x) / (b - a) :=
-      div_nonneg (sub_nonneg.mpr hx.2) hba.le
-    have h2 : (0 : ℝ) ≤ (x - a) / (b - a) :=
-      div_nonneg (sub_nonneg.mpr hx.1) hba.le
-    have h3 : (b - x) / (b - a) + (x - a) / (b - a) = 1 := by
-      rw [← add_div, div_eq_iff hbane]
-      ring
-    have hle : f x ≤ (b - x) / (b - a) * f a + (x - a) / (b - a) * f b := by
-      have h := hub x hx
-      have heq : ((b - x) * f a + (x - a) * f b) / (b - a)
-          = (b - x) / (b - a) * f a + (x - a) / (b - a) * f b := by ring
-      rwa [heq] at h
-    calc f x ≤ (b - x) / (b - a) * f a + (x - a) / (b - a) * f b := hle
-      _ ≤ (b - x) / (b - a) * (|f a| + |f b|)
-          + (x - a) / (b - a) * (|f a| + |f b|) := by
-        apply add_le_add
-        · exact le_trans (mul_le_mul_of_nonneg_left (le_abs_self (f a)) h1)
-            (mul_le_mul_of_nonneg_left
-              (le_add_of_nonneg_right (abs_nonneg (f b))) h1)
-        · exact le_trans (mul_le_mul_of_nonneg_left (le_abs_self (f b)) h2)
-            (mul_le_mul_of_nonneg_left
-              (le_add_of_nonneg_left (abs_nonneg (f a))) h2)
-      _ = |f a| + |f b| := by rw [← add_mul, h3, one_mul]
+    calc f x ≤ max (f a) (f b) := hf.le_max_of_mem_Icc ha_mem hb_mem hx
+      _ ≤ |f a| + |f b| := max_le_iff.mpr
+        ⟨le_add_of_le_of_nonneg (le_abs_self (f a)) (abs_nonneg (f b)),
+          le_add_of_nonneg_of_le (abs_nonneg (f a)) (le_abs_self (f b))⟩
   -- Lower bound via the midpoint value.
   have hL : ∀ x ∈ Set.Icc a b,
       -(|f a| + |f b| + 2 * |f ((a + b) / 2)|) ≤ f x := by
@@ -140,10 +120,8 @@ theorem hermite_hadamard {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
   have hub_aff : ∀ x ∈ Set.Icc a b,
       f x ≤ (f b - f a) / (b - a) * x + (b * f a - a * f b) / (b - a) := by
     intro x hx
-    have h := hub x hx
-    have heq : ((b - x) * f a + (x - a) * f b) / (b - a)
-        = (f b - f a) / (b - a) * x + (b * f a - a * f b) / (b - a) := by ring
-    rwa [heq] at h
+    calc f x ≤ (b - x) / (b - a) * f a + (x - a) / (b - a) * f b := hub x hx
+      _ = (f b - f a) / (b - a) * x + (b * f a - a * f b) / (b - a) := by ring
   have hbase : IntervalIntegrable (fun x : ℝ => x) MeasureTheory.volume a b :=
     Continuous.intervalIntegrable continuous_id' a b
   have hg1 := hbase.const_mul ((f b - f a) / (b - a))

@@ -72,14 +72,18 @@ private theorem gammaSeq_le_gamma {s : ℝ} (hs : 0 < s) {n : ℕ} (hn : n ≠ 0
   rw [Real.exp_log hGs] at hexp
   rwa [exp_logGammaSeq_eq_gammaSeq hs hn] at hexp
 
+/-- For `0 < s` and `n ≠ 0`, the Gauss sequence `Real.GammaSeq s n` is positive. -/
+private theorem gammaSeq_pos {s : ℝ} (hs : 0 < s) {n : ℕ} (hn : n ≠ 0) :
+    0 < Real.GammaSeq s n := by
+  rw [← exp_logGammaSeq_eq_gammaSeq hs hn]; exact Real.exp_pos _
+
 private theorem gamma_le_one_add_inv_mul_gammaSeq {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1)
     {n : ℕ} (hn : n ≠ 0) :
     Real.Gamma s ≤ (1 + 1 / (n : ℝ)) * Real.GammaSeq s n := by
   have hnR : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   have hn1R : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have hGs : 0 < Real.Gamma s := Real.Gamma_pos_of_pos hs
-  have hGS : 0 < Real.GammaSeq s n := by
-    rw [← exp_logGammaSeq_eq_gammaSeq hs hn]; exact Real.exp_pos _
+  have hGS : 0 < Real.GammaSeq s n := gammaSeq_pos hs hn
   have hle := Real.BohrMollerup.le_logGammaSeq (f := Real.log ∘ Real.Gamma)
     Real.convexOn_log_Gamma logGamma_fe hs hs1 n
   simp only [Function.comp_apply, Real.Gamma_one, Real.log_one, zero_add] at hle
@@ -128,18 +132,9 @@ private theorem phi_mem {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
         Finset.prod_range_zero]
       rw [Real.one_rpow]
       ring
-    have hfeq : ∀ {y : ℝ}, 0 < y → (Real.log ∘ Real.Gamma) (y + 1)
-        = (Real.log ∘ Real.Gamma) y + Real.log y :=
-      logGamma_fe
-    have hge := Real.BohrMollerup.ge_logGammaSeq (f := Real.log ∘ Real.Gamma)
-      Real.convexOn_log_Gamma hfeq hs (by norm_num : (1:ℕ) ≠ 0)
-    simp only [Function.comp_apply, Real.Gamma_one, Real.log_one, zero_add] at hge
-    have hexp := Real.exp_le_exp.mpr hge
-    have hbridge : Real.exp (Real.BohrMollerup.logGammaSeq (1 - x) 1)
-        = Real.GammaSeq (1 - x) 1 :=
-      exp_logGammaSeq_eq_gammaSeq hs (by norm_num)
-    rw [Real.exp_log hGs] at hexp
-    rw [hbridge, hseq1] at hexp
+    have hexp : Real.GammaSeq (1 - x) 1 ≤ Real.Gamma (1 - x) :=
+      gammaSeq_le_gamma hs one_ne_zero
+    rw [hseq1] at hexp
     have hprod : (0 : ℝ) < (1 - x) * ((1 - x) + 1) := by positivity
     have hprod_le : (1 - x) * ((1 - x) + 1) ≤ 2 := by nlinarith
     have hG12 : (1 / 2 : ℝ) ≤ Real.Gamma (1 - x) :=
@@ -173,12 +168,6 @@ private theorem integrand_eq (n : ℕ) (hn : 2 ≤ n) (x : ℝ) (_hx0 : 0 ≤ x)
   have hn0 : (0 : ℝ) < (n : ℝ) := by linarith
   have hs : (0 : ℝ) < 1 - x := by linarith
   have hGs_ne : Real.Gamma (1 - x) ≠ 0 := ne_of_gt (Real.Gamma_pos_of_pos hs)
-  have hQ : (0 : ℝ) < ∏ j ∈ Finset.range (n + 1), ((1 - x) + (j : ℝ)) := by
-    apply Finset.prod_pos
-    intro j _
-    have : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
-    linarith
-  have hQ_ne : (∏ j ∈ Finset.range (n + 1), ((1 - x) + (j : ℝ))) ≠ 0 := ne_of_gt hQ
   have hA : (0 : ℝ) < (n : ℝ) + 1 - x := by linarith
   have hB : (0 : ℝ) < (n : ℝ) - x := by linarith
   have hA_ne : ((n : ℝ) + 1 - x) ≠ 0 := ne_of_gt hA
@@ -188,13 +177,6 @@ private theorem integrand_eq (n : ℕ) (hn : 2 ≤ n) (x : ℝ) (_hx0 : 0 ≤ x)
   have hfact_ne : (n.factorial : ℝ) ≠ 0 := ne_of_gt hfact
   have hrpow_pos : (0 : ℝ) < (n : ℝ) ^ (-x) := Real.rpow_pos_of_pos hn0 _
   have hrpow_ne : (n : ℝ) ^ (-x) ≠ 0 := ne_of_gt hrpow_pos
-  have hrpow1_pos : (0 : ℝ) < (n : ℝ) ^ ((1 : ℝ) - x) := Real.rpow_pos_of_pos hn0 _
-  have hrpow1_ne : (n : ℝ) ^ ((1 : ℝ) - x) ≠ 0 := ne_of_gt hrpow1_pos
-  have hGS_ne : Real.GammaSeq (1 - x) n ≠ 0 := by
-    rw [Real.GammaSeq.eq_1]
-    apply div_ne_zero
-    · apply mul_ne_zero hrpow1_ne hfact_ne
-    · exact hQ_ne
   have hN1 := prod_range_sub_mul_eq_prod_one_sub_add n x
   have hP : (∏ j ∈ Finset.range n, (x - (j : ℝ)))
       = (((-1 : ℝ) ^ (n + 1) * x * ∏ j ∈ Finset.range (n + 1), ((1 - x) + (j : ℝ)))
@@ -237,14 +219,7 @@ private theorem abs_integrand_sub_le (n : ℕ) (hn : 2 ≤ n) (x : ℝ)
     have hs : (0 : ℝ) < 1 - x := by linarith
     have hGs : (0 : ℝ) < Real.Gamma (1 - x) := Real.Gamma_pos_of_pos hs
     have hGs_ne : Real.Gamma (1 - x) ≠ 0 := ne_of_gt hGs
-    have hGS : (0 : ℝ) < Real.GammaSeq (1 - x) n := by
-      rw [Real.GammaSeq.eq_1]
-      apply div_pos
-      · apply mul_pos (Real.rpow_pos_of_pos hn0 _)
-        exact_mod_cast Nat.factorial_pos n
-      · apply Finset.prod_pos
-        intro j _
-        have : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j; linarith
+    have hGS : (0 : ℝ) < Real.GammaSeq (1 - x) n := gammaSeq_pos hs (by omega)
     have hGS_ne : Real.GammaSeq (1 - x) n ≠ 0 := ne_of_gt hGS
     have hN4 := integrand_eq n hn x hx0 hx1lt
     set D : ℝ := ((n : ℝ) + 1 - x) * ((n : ℝ) - x) with hD

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DistinctConsecutiveProductsErdosProblem421Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "793a3c0c93759265ab3bc21a34eeb51b5b33f78403680d41ea476e798a56e054", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0ea8dc16f4a9c67ac2bd7ee7daca6ebcec8072265b586728e677a7b49a26f091"}
-  ]
-}

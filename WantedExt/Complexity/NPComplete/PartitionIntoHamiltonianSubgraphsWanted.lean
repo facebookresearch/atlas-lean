@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Logic.Equiv.Defs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsDefs
 
 @[expose] public section
 
@@ -54,37 +51,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`) and the arc list; a pair `(u, v)` is the
-arc `u → v`. -/
-abbrev PartitionIntoHamiltonianSubgraphsInstance := ℕ × List (ℕ × ℕ)
-
-/-- The directed graph of the instance on the vertices below `n`, with an arc `u → v` for each
-pair `(u, v)` of the arc list with both endpoints below `n`. Pairs with an endpoint at least `n`
-give no arc, and a listed pair `(u, u)` gives a loop. -/
-def Graph (i : PartitionIntoHamiltonianSubgraphsInstance) : Digraph (Fin i.1) where
-  Adj u v := ((u : ℕ), (v : ℕ)) ∈ i.2
-
-/-- Well-formedness of an instance: no repeated arcs, endpoints in range, and no loops.
-Opposite arcs `u → v` and `v → u` may both occur. -/
-def WellFormed (i : PartitionIntoHamiltonianSubgraphsInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2
-
-/-- The vertices split into blocks of at least three vertices, each inducing a subgraph with a
-directed Hamiltonian circuit: there is a permutation `σ` of the vertices with an arc from every
-vertex `v` to `σ v` and with no cycles of length one or two. -/
-def PartitionIntoHamiltonianSubgraphsFeasible
-    (i : PartitionIntoHamiltonianSubgraphsInstance) : Prop :=
-  ∃ σ : Equiv.Perm (Fin i.1), ∀ v, (Graph i).Adj v (σ v) ∧ σ v ≠ v ∧ σ (σ v) ≠ v
-
-open Classical in
-/-- PARTITION INTO HAMILTONIAN SUBGRAPHS as a decision problem over bitstrings. -/
-noncomputable def partitionIntoHamiltonianSubgraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartitionIntoHamiltonianSubgraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PartitionIntoHamiltonianSubgraphsFeasible i)
-  | none => false
 
 /-- **PARTITION INTO HAMILTONIAN SUBGRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

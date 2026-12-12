@@ -672,49 +672,41 @@ theorem sizeFn_eq_inv_dual (h : PiecewiseHistory K) (hK : 0 < K) {s : ℝ} (hs :
   rw [h.sizeFn_eq hj h1 h2, h.dual.sizeFn_eq hj d1 d2]
   simp [dual]
 
+/-- If `s` lies in piece `j` and `R(s)` lies in piece `j` of the dual (right ends included), then
+`cumRate dual (R s) = cumRate dual (R (start j)) + (s - start j)`. -/
+private lemma cumRate_dual_piece (h : PiecewiseHistory K) {j : ℕ} (hj : j < K) {s : ℝ}
+    (h1 : h.start j ≤ s) (h2 : j + 1 < K → s ≤ h.start (j + 1))
+    (d1 : h.dual.start j ≤ cumRate h.sizeFn s)
+    (d2 : j + 1 < K → cumRate h.sizeFn s ≤ h.dual.start (j + 1)) :
+    cumRate h.dual.sizeFn (cumRate h.sizeFn s) =
+      cumRate h.dual.sizeFn (h.dual.start j) + (s - h.start j) := by
+  have hη := h.size_pos j hj
+  rw [(h.dual.cumRate_piece j hj _ d1 d2).2]
+  simp only [dual]
+  rw [(h.cumRate_piece j hj s h1 h2).2]
+  field_simp
+  ring
+
 /-- The dual cumulative rate inverts the cumulative rate. -/
 theorem cumRate_dual_cumRate (h : PiecewiseHistory K) (hK : 0 < K) {s : ℝ} (hs : 0 ≤ s) :
     cumRate h.dual.sizeFn (cumRate h.sizeFn s) = s := by
-  have key : ∀ j < K, ∀ s, h.start j ≤ s → (j + 1 < K → s ≤ h.start (j + 1)) →
-      cumRate h.dual.sizeFn (cumRate h.sizeFn s) = s := by
+  -- the dual cumulative rate maps each dual breakpoint `R(start j)` back to `start j`
+  have hstart : ∀ j < K, cumRate h.dual.sizeFn (h.dual.start j) = h.start j := by
     intro j
     induction j with
     | zero =>
-      intro hK0 s h1 h2
-      have hη := h.size_pos 0 hK0
-      have e1 := (h.cumRate_piece 0 hK0 s h1 h2).2
-      rw [h.start_zero] at e1 h1
-      have hc0 : cumRate h.sizeFn 0 = 0 := by simp [cumRate]
-      rw [hc0, zero_add] at e1
-      have e2 := (h.dual.cumRate_piece 0 hK0 (cumRate h.sizeFn s) (by
-        simp only [dual, h.start_zero, hc0]; rw [e1]; positivity) (fun hk => by
-          simp only [dual]; rw [e1, (h.cumRate_piece 0 hK0 _ (h.start_lt 0 hk).le
-            fun _ => le_rfl).2, h.start_zero, hc0]
-          have := h2 hk
-          linarith [div_le_div_of_nonneg_right (sub_le_sub_right this 0) hη.le])).2
-      rw [e2]
-      simp only [dual, h.start_zero, hc0, e1]
-      simp [cumRate]
-      field_simp
+      intro _
+      simp [h.dual.start_zero, h.start_zero, cumRate]
     | succ j ih =>
-      intro hj s h1 h2
-      have hη := h.size_pos (j + 1) hj
-      have hprev := ih (by omega) (h.start (j + 1)) (h.start_lt j hj).le (fun _ => le_rfl)
-      have e1 := (h.cumRate_piece (j + 1) hj s h1 h2).2
-      have hd1 : h.dual.start (j + 1) ≤ cumRate h.sizeFn s := by
-        simp only [dual]; rw [e1]; linarith [div_nonneg (sub_nonneg.2 h1) hη.le]
-      have hd2 : j + 1 + 1 < K → cumRate h.sizeFn s ≤ h.dual.start (j + 1 + 1) := by
-        intro hk
-        simp only [dual]
-        rw [e1, (h.cumRate_piece (j + 1) hj _ (h.start_lt (j + 1) hk).le fun _ => le_rfl).2]
-        linarith [div_le_div_of_nonneg_right (sub_le_sub_right (h2 hk) (h.start (j + 1))) hη.le]
-      rw [(h.dual.cumRate_piece (j + 1) hj _ hd1 hd2).2]
-      simp only [dual] at hprev ⊢
-      rw [hprev, e1]
-      field_simp
+      intro hj
+      refine (h.cumRate_dual_piece (by omega) (h.start_lt j hj).le (fun _ => le_rfl)
+        (h.dual.start_lt j hj).le (fun _ => le_rfl)).trans ?_
+      rw [ih (by omega)]
       ring
   obtain ⟨j, hj, h1, h2⟩ := h.exists_piece hK hs
-  exact key j hj s h1 fun hk => (h2 hk).le
+  obtain ⟨d1, d2⟩ := h.cumRate_mem_piece hj h1 h2
+  rw [h.cumRate_dual_piece hj h1 (fun hk => (h2 hk).le) d1 (fun hk => (d2 hk).le), hstart j hj]
+  ring
 
 /-- The cumulative rate is strictly increasing on `[0, ∞)`. -/
 theorem cumRate_strictMonoOn (h : PiecewiseHistory K) (hK : 0 < K) :

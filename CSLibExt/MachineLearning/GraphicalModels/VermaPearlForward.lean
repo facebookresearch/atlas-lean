@@ -82,7 +82,13 @@ theorem DSeparatedPa.symm {V : Type*} {Pa : V → Finset V} {X Y Z : Set V}
   rwa [List.reverse_reverse] at h2
 
 -- Adjacent vertices are never d-separated (Lemma 1, (1) => (2)); no acyclicity needed
-/-- Verma-Pearl Lemma 1 (1) ⇒ (2) (arXiv:1304.1108): adjacent ⇒ unseparable. -/
+/-- **Adjacent nodes are never d-separated in a structure.** In any structure given by finite parent
+sets, if $u$ and $w$ are adjacent ($u \in \mathrm{Pa}(w)$ or $w \in \mathrm{Pa}(u)$) then $\{u\}$
+and $\{w\}$ are not d-separated by any conditioning set $Z$.
+
+Source: T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI
+1990*, arXiv:1304.1108, Lemma 1, (1) implies (2), for a DAG. Its proof sketch: "That (1) implies (2)
+follows from the fact that a link is a path which cannot be de-activated". -/
 theorem not_dSeparatedPa_of_adjacent {V : Type*} {Pa : V → Finset V} {u w : V}
     (h : Adjacent Pa u w) (Z : Set V) : ¬DSeparatedPa Pa {u} {w} Z := by
   intro hds
@@ -381,8 +387,8 @@ relations along $e$: $X$ and $Y$ are d-separated by $Z$ in the first network exa
 $e(Y)$ are d-separated by $e(Z)$ in the second.
 
 Source: T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI
-1990*, Theorem 1 (the labelled-DAG criterion; the statement above is its d-separation formulation
-along a relabelling); arXiv:1304.1108. -/
+1990*, §2, Theorem 1 (the labelled-DAG criterion; the statement above is its d-separation
+formulation along a relabeling); arXiv:1304.1108. -/
 theorem BayesNet.markovEquivalent_iff_dSeparated_iff {n : ℕ} (b : BayesNet α n)
     (b' : BayesNet β n) (e : Fin n ≃ Fin n) :
     ((∀ i j, b.Adj i j ↔ b'.Adj (e i) (e j)) ∧

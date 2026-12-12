@@ -11,6 +11,8 @@ module
 public import MathlibExt.NumberTheory.LSeries.OesterleResidueBoundEight
 public import MathlibExt.NumberTheory.LSeries.OesterleDominatingSeriesBound
 public import MathlibExt.NumberTheory.LSeries.SquaresMeasureComparison
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
+public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumberTotient
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import Mathlib.MeasureTheory.Integral.Pi
 
@@ -286,5 +288,45 @@ theorem oesterle_jTwo_le (R : Finset (ℤ × ℤ × ℤ)) (hR : ∀ q ∈ R, 0 <
   rw [Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
   ring
+
+/-- **Oesterlé's Proposition 1 b): the bound for `J₂`.** Let `-d` be a fundamental discriminant
+with `d > 4`, `Q_d^{réd}` the finite set of Gauss-reduced
+forms `q = (a, b, c)` with `b² - 4ac = -d`, `h = |Q_d^{réd}|` and `a(q) = a`, let `M > 0`,
+`γ(s) = M^s Γ(s)²`, and let `σ > 1`. Then
+$$J_2 = \pi h \int_{\sigma-i\infty}^{\sigma+i\infty} 2^s d^{(s-1)/2} \gamma(s + \tfrac12)
+  \frac{s}{s - 1} \Bigl(\sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-s}\Bigr) \zeta(2s) (s -
+\tfrac12)^{-3}
+  \,\frac{ds}{2\pi i} \le c_5 h \sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1}, \qquad
+  c_5 = 16\pi\Gamma(\tfrac32)^2\zeta(2) M^{3/2} = \frac{2\pi^4}{3} M^{3/2}.$$
+
+Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, `ζ` is Mathlib's `riemannZeta`, and
+`≤` is the order of `ComplexOrder` (so `J₂` is real). This is `oesterle_jTwo_le` at
+`R = Q_d^{réd}`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1 b) and its proof (pp. 317–318).
+-/
+theorem oesterle_jTwo_le_of_reducedForms {d : ℤ}
+    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d)
+    {M : ℝ} (hM : 0 < M) {σ : ℝ} (hσ : 1 < σ) :
+    Real.pi * (reducedFormsOfDiscriminant (-d)).card * ((1 / (2 * Real.pi)) • ∫ t : ℝ,
+        (2 : ℂ) ^ ((σ : ℂ) + t * I) * ((d : ℝ) : ℂ) ^ (((σ : ℂ) + t * I - 1) / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (((σ : ℂ) + t * I) / ((σ : ℂ) + t * I - 1)) *
+          (∑ q ∈ reducedFormsOfDiscriminant (-d), (q.1 : ℂ) ^ (-((σ : ℂ) + t * I))) *
+              riemannZeta (2 * ((σ : ℂ) + t * I)) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) ≤
+      ((2 * Real.pi ^ 4 / 3 * M ^ (3 / 2 : ℝ) * (reducedFormsOfDiscriminant (-d)).card *
+          ∑ q ∈ reducedFormsOfDiscriminant (-d), ((q.1 : ℝ))⁻¹ : ℝ) : ℂ) := by
+  have hR : ∀ q ∈ reducedFormsOfDiscriminant (-d), 0 < q.1 ∧ |q.2.1| ≤ q.1 ∧ q.1 ≤ q.2.2 ∧
+      q.2.1 ^ 2 - 4 * q.1 * q.2.2 = -d := by
+    intro q hq
+    obtain ⟨hr, hdisc⟩ := GaussClassNumberTotient.mem_reducedForms.1 hq
+    obtain ⟨ha, -, hb, hac, -⟩ := hr
+    exact ⟨ha, hb, hac, hdisc⟩
+  exact oesterle_jTwo_le _ (fun q hq => (hR q hq).1)
+    (by have : (4 : ℝ) < d := by exact_mod_cast hd
+        linarith) hM hσ
 
 end MetaMathlibExt

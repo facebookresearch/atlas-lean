@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/AntiPalindromicGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f1f8d6d4fc4209dc7aaf25d6f2123713882c78feba3dcd19c885df92df5336c7", "rationale": "Move the count definition and generating-function statement from WantedExt/Combinatorics/Enumerative/ArndtCompositionsGeneratingFunctionsWanted.lean with their docstrings. Prove Theorem 6 of Checa and Ramírez by the mirror-pair orientation count and transport of Corollary 3, keeping the legacy public import."}
-  ]
-}

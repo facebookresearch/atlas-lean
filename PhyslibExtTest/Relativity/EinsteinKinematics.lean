@@ -155,4 +155,12 @@ lemma purely_transverse_worldline :
   refine ⟨hx, hy, ?_⟩
   simpa using transverse_worldline 1 (3 / 5) (1 / 2) 5 3 2 (by norm_num) hx hy
 
+/-- At `c = 1` and `v = 3/5`, the clock clause of `lorentzBoost_kinematics` applies to the
+events `(t, x) = (0, 0)` and `(5, 3)`, which share a primed longitudinal coordinate. -/
+lemma lorentzBoost_kinematics_clock : ∃ Δt' : ℝ, |Δt'| ≤ |(5 : ℝ) - 0| := by
+  have h := lorentzBoost_kinematics 1 (3 / 5) one_pos (by norm_num) 0 0 0 0 3 5 0 0
+  simp only at h
+  obtain ⟨-, h1, -, -, -⟩ := h
+  exact ⟨_, (h1 (by norm_num)).2.1⟩
+
 end EinsteinKinematicsTest

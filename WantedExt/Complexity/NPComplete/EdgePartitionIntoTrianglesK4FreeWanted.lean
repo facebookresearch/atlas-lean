@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.EdgePartitionIntoTrianglesWanted
+public import CSLibExt.Complexity.NPComplete.EdgePartitionIntoTrianglesK4FreeDefs
 
 @[expose] public section
 
@@ -65,20 +62,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed EDGE PARTITION INTO TRIANGLES instance (a
-simple edge list on `Fin n`) whose graph has no 4-clique. -/
-def WellFormed (i : EdgePartitionIntoTrianglesInstance) : Prop :=
-  EdgePartitionIntoTriangles.WellFormed i ∧ (Graph i).CliqueFree 4
-
-open Classical in
-/-- EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs as a decision problem over bitstrings. -/
-noncomputable def edgePartitionIntoTrianglesK4FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EdgePartitionIntoTrianglesInstance) x with
-  | some i => decide (WellFormed i ∧ EdgePartitionIntoTrianglesFeasible i)
-  | none => false
 
 /-- **EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

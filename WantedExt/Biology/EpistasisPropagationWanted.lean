@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Dynamics.EpistasisPropagation
 public import Domains.Biology.Dynamics.SystemsBiology
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -20,25 +21,6 @@ namespace WantedExt.Biology.EpistasisPropagationWanted
 
 open Finset Matrix Filter Topology
 
-/-- The generator of the first-order kinetics with rates `k`, where `k i j` is the rate of `i → j`:
-the matrix whose off-diagonal entry `(i, j)` is `k j i` and whose diagonal entry `(i, i)` is
-`-∑ l, k i l` (the sum includes `l = i`). It acts on concentration columns, so when every `k i i` is
-`0` (as `epistasis_propagation` assumes), `generator k *ᵥ S` is the vector of rates of change of the
-concentrations `S`. -/
-noncomputable def generator {V : Type*} [Fintype V] [DecidableEq V]
-    (k : V → V → ℝ) : Matrix V V ℝ :=
-  fun i j => if i = j then -(∑ l, k i l) else k j i
-
-noncomputable def internalMatrix {V : Type*} [Fintype V] [DecidableEq V]
-    (k : V → V → ℝ) (I : Finset V) : Matrix I I ℝ :=
-  (generator k).submatrix Subtype.val Subtype.val
-
-/-- A module has two distinct ports and no other connections to its exterior. -/
-def IsTwoPortModule {V : Type*} [DecidableEq V] (k : V → V → ℝ)
-    (I : Finset V) (a b : V) : Prop :=
-  a ≠ b ∧ a ∉ I ∧ b ∉ I ∧
-    ∀ i ∈ I, ∀ j ∉ I, j ≠ a → j ≠ b → k i j = 0 ∧ k j i = 0
-
 /-- Quasi-steady concentrations for the internal set `I` given the concentrations `s`: outside `I`
 they are `s`; on `I` they are `-(internalMatrix k I)⁻¹` applied to the inflows
 `u ↦ ∑ j ∉ I, k j u * s j`, so that the internal rates of change vanish. Here `internalMatrix k I`
@@ -48,13 +30,6 @@ noncomputable def quasiSteady {V : Type*} [Fintype V] [DecidableEq V]
   fun i => if h : i ∈ I then
     -(∑ u : I, (internalMatrix k I)⁻¹ ⟨i, h⟩ u * ∑ j ∈ Iᶜ, k j u * s j)
   else s i
-
-/-- Off-diagonal rates after Schur-complement elimination of `I`; eliminated vertices
-remain as isolated vertices. The effective forward rate of a module is `reducedRate k I a b`. -/
-noncomputable def reducedRate {V : Type*} [Fintype V] [DecidableEq V]
-    (k : V → V → ℝ) (I : Finset V) : V → V → ℝ :=
-  fun i j => if i ∈ I ∨ j ∈ I ∨ i = j then 0 else
-    k i j - ∑ u : I, ∑ v : I, k u j * (internalMatrix k I)⁻¹ u v * k i v
 
 /-- Replace the reduced module's rate by `z`, keeping its equilibrium ratio fixed. -/
 noncomputable def replaceModule {V : Type*} [Fintype V] [DecidableEq V]
@@ -67,12 +42,6 @@ argument `y` by the relative amount `d`, that is `g (y * (1 + d)) / g y - 1`. Me
 `g y ≠ 0`. -/
 noncomputable def relativeEffect (g : ℝ → ℝ) (y d : ℝ) : ℝ :=
   (g (y * (1 + d)) - g y) / g y
-
-/-- The epistasis coefficient `(dAB - dA - dB) / (2 * dA * dB)` of two mutations with relative
-effects `dA`, `dB` and joint relative effect `dAB` (Kryazhimskiy 2021, Equation 5). Meaningful when
-`dA ≠ 0` and `dB ≠ 0`. -/
-noncomputable def epistasis (dA dB dAB : ℝ) : ℝ :=
-  (dAB - dA - dB) / (2 * dA * dB)
 
 /-- The output reaction has unit enzyme level and steady flux `g y`; the other enzyme
 coordinate is the input effective rate `y`. This uses the systems-biology

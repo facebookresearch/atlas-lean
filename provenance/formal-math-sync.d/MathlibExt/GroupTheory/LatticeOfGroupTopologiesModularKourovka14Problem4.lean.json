@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/LatticeOfGroupTopologiesModularKourovka14Problem4.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a82d15baf976c68322133d86a7dbfd33789281dc64ececd8658f45c65a17b782", "rationale": "Moved from WantedExt/GroupTheory/LatticeOfGroupTopologiesModularKourovka14Problem4Wanted.lean when the wanted statement was proved; same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

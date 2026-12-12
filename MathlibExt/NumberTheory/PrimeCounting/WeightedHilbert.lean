@@ -190,8 +190,8 @@ private theorem hasDerivAt_cscSqDeriv {y : ℝ} (hy0 : 0 < y) (hy1 : y < 1) :
 private theorem hasDerivAt_cscSq_of_sin_ne {y : ℝ}
     (hne : Real.sin (Real.pi * y) ≠ 0) :
     HasDerivAt cscSq (cscSqDeriv y) y := by
-  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y := by
-    simpa only [id_eq, mul_one] using (hasDerivAt_id y).const_mul Real.pi
+  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y :=
+    hasDerivAt_const_mul Real.pi
   have hs := harg.sin
   have hspow := hs.pow 2
   have hquot := (hasDerivAt_const y (1 : ℝ)).div hspow (pow_ne_zero _ hne)
@@ -205,8 +205,8 @@ private theorem hasDerivAt_cscSq_of_sin_ne {y : ℝ}
 private theorem hasDerivAt_cscSqDeriv_of_sin_ne {y : ℝ}
     (hne : Real.sin (Real.pi * y) ≠ 0) :
     HasDerivAt cscSqDeriv (cscSqDeriv2 y) y := by
-  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y := by
-    simpa only [id_eq, mul_one] using (hasDerivAt_id y).const_mul Real.pi
+  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y :=
+    hasDerivAt_const_mul Real.pi
   have hs := harg.sin
   have hc := harg.cos
   have hnum := hc.const_mul (-2 * Real.pi)
@@ -353,8 +353,8 @@ private noncomputable def logAbsSinPi (y : ℝ) : ℝ :=
 private theorem hasDerivAt_cotPi_of_sin_ne {y : ℝ}
     (hne : Real.sin (Real.pi * y) ≠ 0) :
     HasDerivAt cotPi (-Real.pi * cscSq y) y := by
-  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y := by
-    simpa only [id_eq, mul_one] using (hasDerivAt_id y).const_mul Real.pi
+  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y :=
+    hasDerivAt_const_mul Real.pi
   have hquot := harg.cos.div harg.sin hne
   convert hquot using 1
   · ext t
@@ -366,8 +366,8 @@ private theorem hasDerivAt_cotPi_of_sin_ne {y : ℝ}
 private theorem hasDerivAt_logAbsSinPi_of_sin_ne {y : ℝ}
     (hne : Real.sin (Real.pi * y) ≠ 0) :
     HasDerivAt logAbsSinPi (Real.pi * cotPi y) y := by
-  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y := by
-    simpa only [id_eq, mul_one] using (hasDerivAt_id y).const_mul Real.pi
+  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y :=
+    hasDerivAt_const_mul Real.pi
   have hs := harg.sin
   rcases lt_or_gt_of_ne hne with hneg | hpos
   · have habs := (hs.hasFDerivAt.abs_of_neg hneg).hasDerivAt
@@ -768,8 +768,8 @@ private noncomputable def cscSqAnti (y : ℝ) : ℝ :=
 
 private theorem hasDerivAt_cscSqAnti {y : ℝ} (hy0 : 0 < y) (hy1 : y < 1) :
     HasDerivAt cscSqAnti (cscSq y) y := by
-  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y := by
-    simpa only [id_eq, mul_one] using (hasDerivAt_id y).const_mul Real.pi
+  have harg : HasDerivAt (fun t : ℝ => Real.pi * t) Real.pi y :=
+    hasDerivAt_const_mul Real.pi
   have hs := harg.sin
   have hc := harg.cos
   have hnum := hc.neg
@@ -847,50 +847,31 @@ private theorem circleCoord_dist_ge {ι : Type*} (x : ι → ℝ) (s r t : ι) :
   rw [← circleCoord_sub_coe x s r t]
   exact QuotientAddGroup.norm_mk_le_norm
 
+/-- If two reals `a` and `b` agree modulo `1`, then `|sin (π a)| = |sin (π b)|`. -/
+private theorem abs_sin_pi_eq_of_coe_eq {a b : ℝ}
+    (h : (a : AddCircle (1 : ℝ)) = (b : AddCircle (1 : ℝ))) :
+    |Real.sin (Real.pi * a)| = |Real.sin (Real.pi * b)| := by
+  have h2π := congrArg
+    (AddCircle.equivAddCircle (1 : ℝ) (2 * Real.pi) one_ne_zero Real.two_pi_pos.ne') h
+  simp only [AddCircle.equivAddCircle_apply_mk] at h2π
+  have hdouble (c : ℝ) : (2 : ℕ) • ((Real.pi * c : ℝ) : Real.Angle) =
+      ((c * (1⁻¹ * (2 * Real.pi)) : ℝ) : Real.Angle) := by
+    rw [← Real.Angle.coe_nsmul, nsmul_eq_mul]
+    congr 1
+    ring
+  simpa only [Real.Angle.sin_coe] using
+    Real.Angle.abs_sin_eq_of_two_nsmul_eq ((hdouble a).trans (h2π.trans (hdouble b).symm))
+
 private theorem sin_pi_circleCoord_sq {ι : Type*} (x : ι → ℝ) (s r : ι) :
     Real.sin (Real.pi * (x r - x s)) ^ 2 =
       Real.sin (Real.pi * circleCoord x s r) ^ 2 := by
-  have hzero :
-      (((x r - x s - circleCoord x s r : ℝ) : AddCircle (1 : ℝ))) = 0 := by
-    rw [AddCircle.coe_sub, circleCoord_coe]
-    simp
-  obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp hzero
-  have hn' : (n : ℝ) = x r - x s - circleCoord x s r := by
-    simpa using hn
-  rw [show Real.pi * (x r - x s) =
-    Real.pi * circleCoord x s r + (n : ℝ) * Real.pi by rw [hn']; ring,
-    Real.sin_add_int_mul_pi]
-  have hp : |((-1 : ℝ) ^ n)| = 1 := by
-    rw [abs_zpow]
-    norm_num
-  have hp2 : ((-1 : ℝ) ^ n) ^ 2 = 1 := by
-    rw [← sq_abs, hp]
-    norm_num
-  rw [mul_pow, hp2, one_mul]
+  rw [← sq_abs, abs_sin_pi_eq_of_coe_eq (circleCoord_coe x s r).symm, sq_abs]
 
 private theorem sin_pi_circleCoord_sub_sq {ι : Type*} (x : ι → ℝ) (s r t : ι) :
     Real.sin (Real.pi * (x r - x t)) ^ 2 =
       Real.sin (Real.pi * (circleCoord x s r - circleCoord x s t)) ^ 2 := by
-  have hzero :
-      (((x r - x t - (circleCoord x s r - circleCoord x s t) : ℝ) :
-          AddCircle (1 : ℝ))) = 0 := by
-    rw [AddCircle.coe_sub, circleCoord_sub_coe]
-    simp
-  obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp hzero
-  have hn' : (n : ℝ) =
-      x r - x t - (circleCoord x s r - circleCoord x s t) := by
-    simpa using hn
-  rw [show Real.pi * (x r - x t) =
-    Real.pi * (circleCoord x s r - circleCoord x s t) + (n : ℝ) * Real.pi by
-      rw [hn']; ring,
-    Real.sin_add_int_mul_pi]
-  have hp : |((-1 : ℝ) ^ n)| = 1 := by
-    rw [abs_zpow]
-    norm_num
-  have hp2 : ((-1 : ℝ) ^ n) ^ 2 = 1 := by
-    rw [← sq_abs, hp]
-    norm_num
-  rw [mul_pow, hp2, one_mul]
+  rw [← sq_abs, abs_sin_pi_eq_of_coe_eq (circleCoord_sub_coe x s r t).symm,
+    sq_abs]
 
 private theorem integral_cscSq_symmetric_le {d : ℝ} (hd : 0 < d) (hdhalf : d ≤ 1 / 2) :
     ∫ y in d / 2..1 - d / 2, cscSq y ≤ 4 / (Real.pi ^ 2 * d) := by
@@ -902,18 +883,9 @@ private theorem integral_cscSq_symmetric_le {d : ℝ} (hd : 0 < d) (hdhalf : d �
   rw [show Real.pi * (1 - d / 2) = Real.pi - Real.pi * (d / 2) by ring,
     Real.sin_pi_sub, Real.cos_pi_sub]
   let z : ℝ := Real.pi * (d / 2)
-  have hz : 0 < z := by simp only [z]; positivity
-  have hzhalf : z < Real.pi / 2 := by
-    simp only [z]
-    nlinarith [Real.pi_pos]
-  have hsin : 0 < Real.sin z := Real.sin_pos_of_pos_of_lt_pi hz (hzhalf.trans (by linarith))
-  have hcos : 0 < Real.cos z := by
-    exact Real.cos_pos_of_mem_Ioo ⟨by nlinarith [Real.pi_pos], hzhalf⟩
-  have htan := Real.le_tan hz.le hzhalf
-  rw [Real.tan_eq_sin_div_cos] at htan
-  have hcot : Real.cos z / Real.sin z ≤ 1 / z := by
-    rw [div_le_div_iff₀ hsin hz]
-    simpa only [one_mul, mul_comm] using (le_div_iff₀ hcos).mp htan
+  have hsin : 0 < Real.sin z := sin_pi_mul_pos hA (by linarith)
+  have hcot : Real.cos z / Real.sin z ≤ 2 / (Real.pi * d) :=
+    cotPi_half_le hd (by linarith)
   change -(-Real.cos z) / (Real.pi * Real.sin z) -
       (-Real.cos z / (Real.pi * Real.sin z)) ≤ _
   calc
@@ -922,12 +894,21 @@ private theorem integral_cscSq_symmetric_le {d : ℝ} (hd : 0 < d) (hdhalf : d �
         2 / Real.pi * (Real.cos z / Real.sin z) := by
       field_simp [Real.pi_ne_zero, hsin.ne']
       ring
-    _ ≤ 2 / Real.pi * (1 / z) := by
+    _ ≤ 2 / Real.pi * (2 / (Real.pi * d)) := by
       gcongr
     _ = 4 / (Real.pi ^ 2 * d) := by
-      simp only [z]
       field_simp [Real.pi_ne_zero, hd.ne']
       ring
+
+/-- If `δ r ≤ ‖x r - x t‖` in `AddCircle 1` for all `r ≠ t`, then for `r ≠ t` also
+`δ t ≤ ‖x r - x t‖`, since the circle norm of `x r - x t` is symmetric in `r` and `t`. -/
+private theorem le_circle_norm_sub_of_sep_symm {ι : Type*} (x δ : ι → ℝ)
+    (hsep : ∀ r t, r ≠ t →
+      δ r ≤ ‖((x r - x t : ℝ) : AddCircle (1 : ℝ))‖)
+    {r t : ι} (hrt : r ≠ t) :
+    δ t ≤ ‖((x r - x t : ℝ) : AddCircle (1 : ℝ))‖ := by
+  simpa only [AddCircle.coe_sub] using (hsep t r hrt.symm).trans_eq
+    (norm_sub_rev ((x t : ℝ) : AddCircle (1 : ℝ)) ((x r : ℝ) : AddCircle (1 : ℝ)))
 
 private theorem circle_cscSq_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x δ : ι → ℝ) (hδ : ∀ r, 0 < δ r)
@@ -955,24 +936,14 @@ private theorem circle_cscSq_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     have hleft (a : {r : ι // r ≠ s}) :
         δ s / 2 ≤ c a - w a / 2 := by
       have har := hsep a s a.property
-      have hsa0 := hsep s a (Ne.symm a.property)
-      have hsa : δ s ≤
-          ‖((x a - x s : ℝ) : AddCircle (1 : ℝ))‖ := by
-        simpa only [AddCircle.coe_sub] using hsa0.trans_eq
-          (norm_sub_rev ((x s : ℝ) : AddCircle (1 : ℝ))
-            ((x a : ℝ) : AddCircle (1 : ℝ)))
+      have hsa := le_circle_norm_sub_of_sep_symm x δ hsep a.property
       have hcoord := circleCoord_norm_le_left x s a
       dsimp only [c, w]
       linarith
     have hright (a : {r : ι // r ≠ s}) :
         c a + w a / 2 ≤ 1 - δ s / 2 := by
       have har := hsep a s a.property
-      have hsa0 := hsep s a (Ne.symm a.property)
-      have hsa : δ s ≤
-          ‖((x a - x s : ℝ) : AddCircle (1 : ℝ))‖ := by
-        simpa only [AddCircle.coe_sub] using hsa0.trans_eq
-          (norm_sub_rev ((x s : ℝ) : AddCircle (1 : ℝ))
-            ((x a : ℝ) : AddCircle (1 : ℝ)))
+      have hsa := le_circle_norm_sub_of_sep_symm x δ hsep a.property
       have hcoord := circleCoord_norm_le_right x s a
       dsimp only [c, w]
       linarith
@@ -982,12 +953,7 @@ private theorem circle_cscSq_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
         intro h
         exact hab (Subtype.ext h)
       have hab0 := hsep a b habv
-      have hba0 := hsep b a (Ne.symm habv)
-      have hba : δ b ≤
-          ‖((x a - x b : ℝ) : AddCircle (1 : ℝ))‖ := by
-        simpa only [AddCircle.coe_sub] using hba0.trans_eq
-          (norm_sub_rev ((x b : ℝ) : AddCircle (1 : ℝ))
-            ((x a : ℝ) : AddCircle (1 : ℝ)))
+      have hba := le_circle_norm_sub_of_sep_symm x δ hsep habv
       have hcoord := circleCoord_dist_ge x s a b
       dsimp only [c, w]
       linarith
@@ -1027,11 +993,7 @@ private theorem circle_cscSqProduct_sum_le {ι : Type*} [Fintype ι]
   have hds : 0 < δ s := hδ s
   have hdt : 0 < δ t := hδ t
   have hts0 := hsep t s (Ne.symm hst)
-  have hst0 := hsep s t hst
-  have hst' : δ s ≤ ‖((x t - x s : ℝ) : AddCircle (1 : ℝ))‖ := by
-    simpa only [AddCircle.coe_sub] using hst0.trans_eq
-      (norm_sub_rev ((x s : ℝ) : AddCircle (1 : ℝ))
-        ((x t : ℝ) : AddCircle (1 : ℝ)))
+  have hst' := le_circle_norm_sub_of_sep_symm x δ hsep (Ne.symm hst)
   have haLeft : (δ s + δ t) / 2 ≤ a := by
     have hc := circleCoord_norm_le_left x s t
     dsimp only [a]
@@ -1057,31 +1019,19 @@ private theorem circle_cscSqProduct_sum_le {ι : Type*} [Fintype ι]
   have houterLeft (r : ι) (hrs : r ≠ s) :
       δ s / 2 ≤ circleCoord x s r - δ r / 2 := by
     have hrs0 := hsep r s hrs
-    have hsr0 := hsep s r (Ne.symm hrs)
-    have hsr : δ s ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖ := by
-      simpa only [AddCircle.coe_sub] using hsr0.trans_eq
-        (norm_sub_rev ((x s : ℝ) : AddCircle (1 : ℝ))
-          ((x r : ℝ) : AddCircle (1 : ℝ)))
+    have hsr := le_circle_norm_sub_of_sep_symm x δ hsep hrs
     have hc := circleCoord_norm_le_left x s r
     linarith
   have houterRight (r : ι) (hrs : r ≠ s) :
       circleCoord x s r + δ r / 2 ≤ 1 - δ s / 2 := by
     have hrs0 := hsep r s hrs
-    have hsr0 := hsep s r (Ne.symm hrs)
-    have hsr : δ s ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖ := by
-      simpa only [AddCircle.coe_sub] using hsr0.trans_eq
-        (norm_sub_rev ((x s : ℝ) : AddCircle (1 : ℝ))
-          ((x r : ℝ) : AddCircle (1 : ℝ)))
+    have hsr := le_circle_norm_sub_of_sep_symm x δ hsep hrs
     have hc := circleCoord_norm_le_right x s r
     linarith
   have htLeft (r : ι) (hrt : r ≠ t) (hrpos : circleCoord x s r < a) :
       circleCoord x s r + δ r / 2 ≤ a - δ t / 2 := by
     have hrt0 := hsep r t hrt
-    have htr0 := hsep t r (Ne.symm hrt)
-    have htr : δ t ≤ ‖((x r - x t : ℝ) : AddCircle (1 : ℝ))‖ := by
-      simpa only [AddCircle.coe_sub] using htr0.trans_eq
-        (norm_sub_rev ((x t : ℝ) : AddCircle (1 : ℝ))
-          ((x r : ℝ) : AddCircle (1 : ℝ)))
+    have htr := le_circle_norm_sub_of_sep_symm x δ hsep hrt
     have hc := circleCoord_dist_ge x s r t
     dsimp only [a] at hrpos ⊢
     rw [abs_of_nonpos (sub_nonpos.mpr hrpos.le)] at hc
@@ -1089,11 +1039,7 @@ private theorem circle_cscSqProduct_sum_le {ι : Type*} [Fintype ι]
   have htRight (r : ι) (hrt : r ≠ t) (hrpos : a < circleCoord x s r) :
       a + δ t / 2 ≤ circleCoord x s r - δ r / 2 := by
     have hrt0 := hsep r t hrt
-    have htr0 := hsep t r (Ne.symm hrt)
-    have htr : δ t ≤ ‖((x r - x t : ℝ) : AddCircle (1 : ℝ))‖ := by
-      simpa only [AddCircle.coe_sub] using htr0.trans_eq
-        (norm_sub_rev ((x t : ℝ) : AddCircle (1 : ℝ))
-          ((x r : ℝ) : AddCircle (1 : ℝ)))
+    have htr := le_circle_norm_sub_of_sep_symm x δ hsep hrt
     have hc := circleCoord_dist_ge x s r t
     dsimp only [a] at hrpos ⊢
     rw [abs_of_nonneg (sub_nonneg.mpr hrpos.le)] at hc
@@ -1101,11 +1047,7 @@ private theorem circle_cscSqProduct_sum_le {ι : Type*} [Fintype ι]
   have hpsep (r u : ι) (hru : r ≠ u) :
       (δ r + δ u) / 2 ≤ |circleCoord x s r - circleCoord x s u| := by
     have hru0 := hsep r u hru
-    have hur0 := hsep u r (Ne.symm hru)
-    have hur : δ u ≤ ‖((x r - x u : ℝ) : AddCircle (1 : ℝ))‖ := by
-      simpa only [AddCircle.coe_sub] using hur0.trans_eq
-        (norm_sub_rev ((x u : ℝ) : AddCircle (1 : ℝ))
-          ((x r : ℝ) : AddCircle (1 : ℝ)))
+    have hur := le_circle_norm_sub_of_sep_symm x δ hsep hru
     have hc := circleCoord_dist_ge x s r u
     linarith
   have hAB₁ : δ s / 2 ≤ a - δ t / 2 := by linarith
@@ -1955,16 +1897,7 @@ private theorem two_circle_norm_le_abs_sin_pi (d : ℝ) :
         rw [abs_mul, abs_of_pos Real.pi_pos]
         field_simp [Real.pi_ne_zero]
       _ ≤ |Real.sin (Real.pi * y)| := hJordan
-  have hzero : ((d - y : ℝ) : AddCircle (1 : ℝ)) = 0 := by
-    rw [AddCircle.coe_sub]
-    simp [hycoe]
-  obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp hzero
-  have hn' : (n : ℝ) = d - y := by simpa using hn
-  have hsin : |Real.sin (Real.pi * d)| = |Real.sin (Real.pi * y)| := by
-    rw [show Real.pi * d = Real.pi * y + (n : ℝ) * Real.pi by
-      rw [hn']; ring, Real.sin_add_int_mul_pi]
-    simp
-  rw [hynorm, hsin]
+  rw [hynorm, abs_sin_pi_eq_of_coe_eq hycoe.symm]
   exact hySin
 
 private theorem cosecantKernel_sq_le {ι : Type*} [DecidableEq ι]
@@ -1979,11 +1912,7 @@ private theorem cosecantKernel_sq_le {ι : Type*} [DecidableEq ι]
     rw [hdiag]
     norm_num
     positivity
-  have hdist := hsep s r (Ne.symm hrs)
-  have hdist' : δ s ≤ ‖((x r - x s : ℝ) : AddCircle (1 : ℝ))‖ := by
-    simpa only [AddCircle.coe_sub] using hdist.trans_eq
-      (norm_sub_rev ((x s : ℝ) : AddCircle (1 : ℝ))
-        ((x r : ℝ) : AddCircle (1 : ℝ)))
+  have hdist' := le_circle_norm_sub_of_sep_symm x δ hsep hrs
   have hsin := two_circle_norm_le_abs_sin_pi (x r - x s)
   have hlower : 2 * δ s ≤ |Real.sin (Real.pi * (x r - x s))| := by linarith
   have hsq : (2 * δ s) ^ 2 ≤ |Real.sin (Real.pi * (x r - x s))| ^ 2 :=

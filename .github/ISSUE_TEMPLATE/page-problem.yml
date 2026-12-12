@@ -8,7 +8,7 @@ body:
       value: >-
         Lean checks proofs, not whether a statement means what was intended.
         A page with no Lean link is checked against its source alone.
-        [Mathematical faithfulness](https://github.com/facebookresearch/atlas-lean/blob/main/REVIEWING.md#mathematical-faithfulness)
+        [Mathematical faithfulness](https://github.com/facebookresearch/atlas-lean/blob/main/docs/contributing/reviewing.md#mathematical-faithfulness)
         lists what to compare. Search the open issues first.
   - type: input
     id: page

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
 
+import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -89,6 +90,18 @@ private lemma sqrt_dot_add_le (x y : V → ℝ) :
   have hxy := dot_le_sqrt_mul x y
   simp only [add_dotProduct, dotProduct_add, dotProduct_comm y x] at *
   nlinarith
+
+/-- **Cauchy–Schwarz for a vector supported on `B`.** On a finite vertex type, if `y v = 0` for
+every `v ∉ B`, then `|∑ v, y v| ≤ √|B| * √(y ⬝ᵥ y)`. -/
+private lemma abs_sum_le_sqrt_card_mul (B : Finset V) (y : V → ℝ) (hy : ∀ v, v ∉ B → y v = 0) :
+    |∑ v, y v| ≤ √(B.card : ℝ) * √(y ⬝ᵥ y) := by
+  have hB : ∀ g : V → ℝ, (∀ v, v ∉ B → g v = 0) → ∑ v ∈ B, g v = ∑ v, g v := fun g hg =>
+    Finset.sum_subset (Finset.subset_univ B) fun v _ hv => hg v hv
+  have h2 : (∑ v, y v) ^ 2 ≤ B.card * (y ⬝ᵥ y) := by
+    rw [← hB y hy, dotProduct, ← hB (fun v => y v * y v) fun v hv => by simp [hy v hv]]
+    simpa [sq] using (_root_.sq_sum_le_card_mul_sum_sq (s := B) (f := y))
+  rw [← Real.sqrt_mul (Nat.cast_nonneg _)]
+  exact Real.abs_le_sqrt h2
 
 /-- **Hitting property of expander walks.** Let `G` be a `d`-regular graph, `d ≥ 1`, on a
 nonempty vertex set, that is a spectral expander with parameter `λ`, and let `B` be a vertex set
@@ -193,19 +206,7 @@ theorem walkProb_forall_mem_le [DecidableEq V] {G : SimpleGraph V} [DecidableRel
     rw [hsplit]
     refine (sqrt_dot_add_le _ _).trans ?_
     -- The constant part.
-    have hs : |s| ≤ √(B.card : ℝ) * √(y ⬝ᵥ y) := by
-      have hsf : s = f ⬝ᵥ y := by
-        simp only [s, dotProduct]
-        refine Finset.sum_congr rfl fun v _ => ?_
-        by_cases hv : v ∈ B
-        · simp [hf, indicator, hv]
-        · simp [hf, indicator, hv, hy v hv]
-      have h2 : s ^ 2 ≤ (f ⬝ᵥ f) * (y ⬝ᵥ y) := by
-        rw [hsf]
-        simpa [dotProduct, sq] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ f y
-      rw [hff] at h2
-      rw [← Real.sqrt_mul (Nat.cast_nonneg _)]
-      exact Real.abs_le_sqrt h2
+    have hs : |s| ≤ √(B.card : ℝ) * √(y ⬝ᵥ y) := abs_sum_le_sqrt_card_mul B y hy
     have h1 : √((((1 - lam) * ybar) • f) ⬝ᵥ (((1 - lam) * ybar) • f)) ≤
         (1 - lam) * μ * √(y ⬝ᵥ y) := by
       rw [smul_dotProduct, dotProduct_smul, hff, smul_eq_mul, smul_eq_mul, ← mul_assoc,
@@ -280,16 +281,10 @@ theorem walkProb_forall_mem_le [DecidableEq V] {G : SimpleGraph V} [DecidableRel
         _ ≤ ρ * (ρ ^ t * √(B.card : ℝ)) := mul_le_mul_of_nonneg_left ih hρ0
         _ = _ := by ring
   have hsum : ∑ v, stay f M t v ≤ B.card * ρ ^ t := by
-    have heq : ∑ v, stay f M t v = f ⬝ᵥ stay f M t := by
-      simp only [dotProduct]
-      refine Finset.sum_congr rfl fun v _ => ?_
-      by_cases hv : v ∈ B
-      · simp [hf, indicator, hv]
-      · rw [hsupp t v hv]; simp
-    rw [heq]
-    calc _ ≤ √(f ⬝ᵥ f) * √(stay f M t ⬝ᵥ stay f M t) := dot_le_sqrt_mul _ _
-      _ ≤ √(B.card : ℝ) * (ρ ^ t * √(B.card : ℝ)) := by
-          rw [hff]; exact mul_le_mul_of_nonneg_left (hnorm t) (Real.sqrt_nonneg _)
+    calc _ ≤ √(B.card : ℝ) * √(stay f M t ⬝ᵥ stay f M t) :=
+          (le_abs_self _).trans (abs_sum_le_sqrt_card_mul B (stay f M t) (hsupp t))
+      _ ≤ √(B.card : ℝ) * (ρ ^ t * √(B.card : ℝ)) :=
+          mul_le_mul_of_nonneg_left (hnorm t) (Real.sqrt_nonneg _)
       _ = _ := by
           rw [mul_comm (ρ ^ t), ← mul_assoc, Real.mul_self_sqrt (Nat.cast_nonneg _)]
   rw [ha]

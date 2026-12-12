@@ -1,0 +1,13 @@
+# An infinite finitely presented periodic Steinberg group, as a statement
+
+This is the statement that there exists a unital ring $R$ with an $\mathbb F_2$-algebra structure such that $\operatorname{St}_{12}(R)$ is infinite and finitely presented, and every element has finite order. Here the group has generators $x_{ij}(a)$ for $i\ne j$ in twelve indices and $a\in R$, with relations $x_{ij}(a+b)=x_{ij}(a)x_{ij}(b)$, $[x_{ij}(a),x_{kl}(b)]=1$ for $j\ne k$ and $i\ne l$, and $[x_{ij}(a),x_{jk}(b)]=x_{ik}(ab)$ for pairwise distinct $i,j,k$. Use $[x,y]=xyx^{-1}y^{-1}$. Periodicity is $\forall g\,\exists m>0\ (g^m=1)$, not a common exponent or residual finiteness.
+
+Ol'shanskii and Sapir (2003) write that "Probably the most famous problem in that series is the problem about finding a finitely presented infinite torsion group", among questions about finitely presented groups with unusual properties. A proof of the statement here has been claimed in an OpenAI preprint, "An infinite finitely presented periodic group" (23 September 2026, Theorem 1.1, second sentence). The source is a preprint; no published version is listed. This statement contains that of [An infinite finitely presented periodic group, as a statement](infinite-finitely-presented-periodic-group.md), whose page records the finitely presented Burnside question.
+
+The cited formal development of the statement here has been checked independently by the maintainers on 9 December 2026 (all checks passed).
+
+## Sources
+
+- [Claimed statement: `OAI.SourceBurnside.thm_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PeriodicGroup.lean#L9-L52), in the formal development in the openai/math repository at commit 3344da59, with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PeriodicGroup.json), which permits only the axioms propext, Quot.sound and Classical.choice; this page states its first conjunct, `MainStatement`.
+- A. Yu. Ol'shanskii and M. V. Sapir, *Non-amenable finitely presented torsion-by-cyclic groups*, Publ. Math. Inst. Hautes Études Sci. 96 (2003), 43–169, <https://doi.org/10.1007/s10240-002-0006-7>: Section 1; read in [arXiv:math/0208237](https://arxiv.org/abs/math/0208237).
+- OpenAI, *An infinite finitely presented periodic group* (23 September 2026, released in the openai/math repository), Theorem 1.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-infinite-finitely-presented-periodic-group-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.

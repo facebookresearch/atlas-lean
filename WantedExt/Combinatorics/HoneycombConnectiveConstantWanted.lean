@@ -101,12 +101,15 @@ self-avoiding walks with $3$ steps on the honeycomb lattice starting at a fixed 
 theorem walkCount_three : walkCount 3 = 12 := by
   decide
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 50000000 in
+-- `decide` enumerates all `3 ^ 6` direction words in the elaborator.
 /-- **Six-step self-avoiding walks on the honeycomb lattice.** There are exactly $90$
 self-avoiding walks with $6$ steps on the honeycomb lattice starting at a fixed vertex.
 
 Six is the first length at which a walk can close a hexagon. -/
 theorem walkCount_six : walkCount 6 = 90 := by
-  decide +kernel
+  decide
 
 /- **Duminil-Copin-Smirnov honeycomb connective-constant theorem.** The
 exponential growth rate of the number of self-avoiding walks is

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Dynamics.PrionStrainParams
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 
@@ -25,21 +26,6 @@ namespace WantedExt.Biology.PrionCompetitiveExclusionWanted
 
 open Filter
 open scoped Topology
-
-/-- The `n + 1` strains are indexed by `Fin (n + 1)`; index `0` is the source's strain 1. -/
-structure Params (n : ℕ) where
-  /-- Production rate of normal monomers. -/
-  lambda : ℝ
-  /-- Degradation rate of normal monomers. -/
-  gamma : ℝ
-  /-- Recruitment rate of each strain. -/
-  tau : Fin (n + 1) → ℝ
-  /-- Breakage rate per link of each strain. -/
-  beta : Fin (n + 1) → ℝ
-  /-- Clearance rate of each strain. -/
-  mu : Fin (n + 1) → ℝ
-  /-- Nucleus size of each strain. -/
-  x : Fin (n + 1) → ℝ
 
 /-- A state `(V, U, W)` of the moment equations. -/
 abbrev State (n : ℕ) := ℝ × (Fin (n + 1) → ℝ) × (Fin (n + 1) → ℝ)

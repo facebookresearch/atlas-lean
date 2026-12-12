@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LatticeOfGroupTopologiesModularKourovka14Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e04ed2410b3b66bbd1bcf4c083540c94a088aaf621c80f0033a8e72bcf03cb53", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move `countableNilpotentNonabelianTopologyLatticeNotModular` and `countableNilpotentNonabelianTopologyLatticeNotModular_refuted` to MathlibExt/GroupTheory/LatticeOfGroupTopologiesModularKourovka14Problem4.lean and re-export them here. Publicly import the proved module MathlibExt.GroupTheory.LatticeOfGroupTopologiesModularKourovka14Problem4. Also: Move the proved `nilpotentGroupTopologyLatticeNotModular_holds` to MathlibExt/GroupTheory/LatticeOfGroupTopologiesModularKourovka14Problem4NilpotentGroupTopologyLatticeNotModularHolds.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a2f5835bab302e76eb7723bc257609f0ae293eb58d414588121cac905c6dcd4"}
-  ]
-}

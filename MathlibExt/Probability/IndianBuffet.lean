@@ -321,6 +321,15 @@ theorem coe_historyRate (α : ℝ≥0) (h : Fin N → Bool) :
       α * (((onesCount h - 1).factorial * (N - onesCount h).factorial : ℝ) / N.factorial) := by
   simp [historyRate]
 
+/-- **The history rates sum to `α H_N`.** The Poisson rates of the non-zero histories of the
+Indian buffet process sum to `α H_N` (Griffiths and Ghahramani 2011,
+Equation 16 multiplied by `α`). -/
+theorem coe_sum_historyRate (α : ℝ≥0) (N : ℕ) :
+    ((∑ h ∈ ({h | 0 < onesCount h} : Finset (Fin N → Bool)), historyRate α h : ℝ≥0) : ℝ) =
+      α * (harmonic N : ℝ) := by
+  rw [NNReal.coe_sum, ← sum_onesCount_factorial_div N, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun h _ => coe_historyRate α h
+
 /-- **Equation 14 as a product of Poisson probabilities** (Griffiths and Ghahramani 2011,
 Section 4.5). For a matrix `Z` whose columns are all non-zero, the product over the `2^N - 1`
 non-zero histories `h` of the `Poisson(α (m_h - 1)! (N - m_h)! / N!)` probabilities of the
@@ -341,11 +350,7 @@ theorem prod_poissonMeasure_historyCount (α : ℝ≥0) (Z : Fin N → Fin r →
     exact lt_irrefl 0 this
   -- the three products over `S`
   have hexp : ∏ h ∈ S, Real.exp (-(historyRate α h : ℝ)) = Real.exp (-α * (harmonic N : ℝ)) := by
-    rw [← Real.exp_sum, ← sum_onesCount_factorial_div N, Finset.mul_sum]
-    congr 1
-    refine Finset.sum_congr rfl fun h _ => ?_
-    rw [coe_historyRate]
-    ring
+    rw [← Real.exp_sum, Finset.sum_neg_distrib, ← NNReal.coe_sum, coe_sum_historyRate, neg_mul]
   have hfac : ∏ h ∈ S, ((historyCount Z h).factorial : ℝ) = historyFactorial Z := by
     rw [historyFactorial, Nat.cast_prod]
     refine Finset.prod_subset (subset_univ S) fun h _ hh => ?_
@@ -369,15 +374,6 @@ theorem prod_poissonMeasure_historyCount (α : ℝ≥0) (Z : Fin N → Fin r →
   simp only [poissonMeasure_real_singleton]
   rw [Finset.prod_div_distrib, Finset.prod_mul_distrib, hexp, hfac, hpow, lofProb]
   ring
-
-/-- **The history rates sum to `α H_N`.** The Poisson rates of the non-zero histories of the
-Indian buffet process sum to `α H_N` (Griffiths and Ghahramani 2011,
-Equation 16 multiplied by `α`). -/
-theorem coe_sum_historyRate (α : ℝ≥0) (N : ℕ) :
-    ((∑ h ∈ ({h | 0 < onesCount h} : Finset (Fin N → Bool)), historyRate α h : ℝ≥0) : ℝ) =
-      α * (harmonic N : ℝ) := by
-  rw [NNReal.coe_sum, ← sum_onesCount_factorial_div N, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun h _ => coe_historyRate α h
 
 /-- **Independent Poisson history counts give `Poisson(α H_N)` features** (Griffiths and
 Ghahramani 2011, Section 4.6). If random counts `K_h` are independent with

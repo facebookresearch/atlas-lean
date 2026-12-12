@@ -304,6 +304,13 @@ private theorem deriv_sqrt_eq_iteratedDeriv_two
   rw [hiter2]
   ring
 
+/-- Squaring maps the open unit disk of `ℂ` into itself: if `‖z‖ < 1` then `‖z ^ 2‖ < 1`. -/
+private theorem sq_mem_ball_one {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
+    z ^ 2 ∈ Metric.ball (0 : ℂ) 1 := by
+  rw [mem_ball_zero_iff] at hz ⊢
+  rw [norm_pow]
+  exact pow_lt_one₀ (norm_nonneg z) hz two_ne_zero
+
 private theorem koebe_G_injOn
     (f s k G : ℂ → ℂ)
     (hsne : ∀ w ∈ Metric.ball (0 : ℂ) 1, s w ≠ 0)
@@ -315,14 +322,8 @@ private theorem koebe_G_injOn
     (∀ z ∈ Metric.ball (0 : ℂ) 1, z ≠ 0 → G z = (z * s (z ^ 2))⁻¹) ∧
     (∀ z ∈ Metric.ball (0 : ℂ) 1, z ≠ 0 → G z ≠ 0) ∧
     Set.InjOn G (Metric.ball (0 : ℂ) 1 \ {0}) := by
-  have hsq_mem : ∀ z ∈ Metric.ball (0 : ℂ) 1, z ≠ 0 → z ^ 2 ∈ Metric.ball (0 : ℂ) 1 := by
-    intro z hz _
-    have h1 : ‖z‖ < 1 := by
-      have h := Metric.mem_ball.mp hz
-      rwa [dist_zero_right] at h
-    rw [Metric.mem_ball, dist_zero_right, norm_pow]
-    have hnn : 0 ≤ ‖z‖ := norm_nonneg _
-    nlinarith [sq_nonneg ‖z‖, sq_nonneg (‖z‖ - 1)]
+  have hsq_mem : ∀ z ∈ Metric.ball (0 : ℂ) 1, z ≠ 0 → z ^ 2 ∈ Metric.ball (0 : ℂ) 1 :=
+    fun z hz _ => sq_mem_ball_one hz
   have hGinv : ∀ z : ℂ, z ≠ 0 → G z = (z * s (z ^ 2))⁻¹ := by
     intro z hzne
     have h1 := hkinv (z ^ 2)
@@ -391,14 +392,8 @@ private theorem koebe_G_hasDerivAt
       HasDerivAt G (-(z ^ 2)⁻¹ + m z) z := by
   have hopen : IsOpen (Metric.ball (0 : ℂ) 1) := Metric.isOpen_ball
   have hmem0 : (0 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by simp
-  have hmaps : Set.MapsTo (fun z : ℂ => z ^ 2) (Metric.ball (0 : ℂ) 1) (Metric.ball (0 : ℂ) 1) := by
-    intro z hz
-    have h1 : ‖z‖ < 1 := by
-      have h := Metric.mem_ball.mp hz
-      rwa [dist_zero_right] at h
-    rw [Metric.mem_ball, dist_zero_right, norm_pow]
-    have hnn : 0 ≤ ‖z‖ := norm_nonneg _
-    nlinarith [sq_nonneg ‖z‖, sq_nonneg (‖z‖ - 1)]
+  have hmaps : Set.MapsTo (fun z : ℂ => z ^ 2) (Metric.ball (0 : ℂ) 1) (Metric.ball (0 : ℂ) 1) :=
+    fun z hz => sq_mem_ball_one hz
   have hsq_diff : DifferentiableOn ℂ (fun z : ℂ => z ^ 2) (Metric.ball (0 : ℂ) 1) :=
     DifferentiableOn.pow differentiableOn_id 2
   have hcomp : DifferentiableOn ℂ (fun z : ℂ => k (z ^ 2)) (Metric.ball (0 : ℂ) 1) :=
@@ -573,6 +568,26 @@ private theorem koebe_pointwise_lower
     linarith
   rwa [Complex.normSq_eq_norm_sq] at hle
 
+/-- If `m` is differentiable on the open unit disk and `0 < t < 1`, then on the circle of
+radius `t` both `θ ↦ m (circleMap 0 t θ)` and the integrand
+`θ ↦ -(circleMap 0 t θ ^ 2)⁻¹ + m (circleMap 0 t θ)` are continuous. -/
+private theorem koebe_circle_integrand_continuous
+    (m : ℂ → ℂ) (t : ℝ)
+    (hm : DifferentiableOn ℂ m (Metric.ball (0 : ℂ) 1))
+    (ht0 : 0 < t) (ht1 : t < 1) :
+    Continuous (fun θ : ℝ => m (circleMap 0 t θ)) ∧
+      Continuous (fun θ : ℝ => -(((circleMap 0 t θ) ^ 2))⁻¹ + m (circleMap 0 t θ)) := by
+  have hmem : ∀ θ : ℝ, circleMap 0 t θ ∈ Metric.ball (0 : ℂ) 1 := by
+    intro θ
+    rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos ht0]
+    exact ht1
+  have hmw : Continuous (fun θ : ℝ => m (circleMap 0 t θ)) :=
+    hm.continuousOn.comp_continuous (continuous_circleMap 0 t) hmem
+  have hA : Continuous (fun θ : ℝ => -(((circleMap 0 t θ) ^ 2))⁻¹) :=
+    (((continuous_circleMap 0 t).pow 2).inv₀
+      (fun θ => pow_ne_zero 2 (circleMap_ne_center (ne_of_gt ht0)))).neg
+  exact ⟨hmw, hA.add hmw⟩
+
 private theorem koebe_circle_integral_lower
     (m : ℂ → ℂ) (c : ℂ) (t : ℝ)
     (hm : DifferentiableOn ℂ m (Metric.ball (0 : ℂ) 1))
@@ -581,24 +596,14 @@ private theorem koebe_circle_integral_lower
     2 * Real.pi * (t⁻¹ ^ 4 + ‖c‖ ^ 2) ≤
       ∫ θ in (0 : ℝ)..(2 * Real.pi),
         ‖-(((circleMap 0 t θ) ^ 2)⁻¹) + m (circleMap 0 t θ)‖ ^ 2 := by
-  have htne : t ≠ 0 := ne_of_gt ht0
   have hnorm : ∀ θ : ℝ, ‖circleMap 0 t θ‖ = t := by
     intro θ
     rw [norm_circleMap_zero, abs_of_pos ht0]
-  have hmem : ∀ θ : ℝ, circleMap 0 t θ ∈ Metric.ball (0 : ℂ) 1 := by
-    intro θ
-    rw [Metric.mem_ball, dist_zero_right, hnorm θ]
-    exact ht1
   have hpos : (0 : ℝ) < 2 * Real.pi := by positivity
   have h2π : (2 * Real.pi) ≠ 0 := ne_of_gt hpos
+  obtain ⟨hmw, hsum⟩ := koebe_circle_integrand_continuous m t hm ht0 ht1
   have hmw_cont : ContinuousOn (fun θ : ℝ => m (circleMap 0 t θ))
-      (Set.uIcc 0 (2 * Real.pi)) := by
-    have hmaps : Set.MapsTo (circleMap 0 t) (Set.uIcc 0 (2 * Real.pi))
-        (Metric.ball (0 : ℂ) 1) :=
-      fun θ _ => hmem θ
-    have h := (hm.continuousOn).comp (continuous_circleMap 0 t).continuousOn
-      hmaps
-    exact h.congr (fun θ _ => rfl)
+      (Set.uIcc 0 (2 * Real.pi)) := hmw.continuousOn
   have hsqc : ContinuousOn (fun θ : ℝ => (circleMap 0 t θ) ^ 2)
       (Set.uIcc 0 (2 * Real.pi)) :=
     ((continuous_circleMap 0 t).continuousOn.mul
@@ -625,28 +630,10 @@ private theorem koebe_circle_integral_lower
     have h := (Complex.continuous_re.continuousOn).comp hF2c
       (Set.mapsTo_univ _ _)
     exact h.congr (fun θ _ => rfl)
-  have hAc : ContinuousOn (fun θ : ℝ => -(((circleMap 0 t θ) ^ 2))⁻¹)
-      (Set.uIcc 0 (2 * Real.pi)) := by
-    have hne : ∀ θ ∈ Set.uIcc 0 (2 * Real.pi),
-        ((circleMap 0 t θ) ^ 2) ≠ 0 := by
-      intro θ _
-      have h0' : circleMap 0 t θ ≠ 0 := by
-        intro hcon
-        apply htne
-        rw [← hnorm θ, hcon, norm_zero]
-      exact pow_ne_zero 2 h0'
-    have h := hsqc.inv₀ hne
-    have h2 := h.neg
-    exact h2.congr (fun θ _ => rfl)
-  have hsumc : ContinuousOn
-      (fun θ : ℝ => -(((circleMap 0 t θ) ^ 2))⁻¹ + m (circleMap 0 t θ))
-      (Set.uIcc 0 (2 * Real.pi)) :=
-    (hAc.add hmw_cont).congr (fun θ _ => rfl)
   have hFc : ContinuousOn
       (fun θ : ℝ => ‖-(((circleMap 0 t θ) ^ 2))⁻¹ + m (circleMap 0 t θ)‖ ^ 2)
-      (Set.uIcc 0 (2 * Real.pi)) := by
-    have h := (hsumc.norm).mul (hsumc.norm)
-    exact h.congr (fun θ _ => pow_two _)
+      (Set.uIcc 0 (2 * Real.pi)) :=
+    (hsum.norm.pow 2).continuousOn
   have hint_F : IntervalIntegrable
       (fun θ : ℝ => ‖-(((circleMap 0 t θ) ^ 2))⁻¹ + m (circleMap 0 t θ)‖ ^ 2)
       volume 0 (2 * Real.pi) := hFc.intervalIntegrable
@@ -949,47 +936,10 @@ private theorem koebe_area_lower
     intro t ht
     have ht0 : 0 < t := lt_trans hρ0 ht.1
     have ht1 : t < 1 := lt_trans ht.2 hr1
-    have htne : t ≠ 0 := ne_of_gt ht0
-    have hnorm_t : ∀ θ : ℝ, ‖circleMap 0 t θ‖ = t := by
-      intro θ
-      rw [norm_circleMap_zero, abs_of_pos ht0]
-    have hmw_cont : ContinuousOn (fun θ : ℝ => m (circleMap 0 t θ))
-        (Set.uIcc (-Real.pi) Real.pi) := by
-      have hmaps : Set.MapsTo (circleMap 0 t) (Set.uIcc (-Real.pi) Real.pi)
-          (Metric.ball (0 : ℂ) 1) := by
-        intro θ _
-        rw [Metric.mem_ball, dist_zero_right, hnorm_t θ]
-        exact ht1
-      have h := (hm.continuousOn).comp
-        (continuous_circleMap 0 t).continuousOn hmaps
-      exact h.congr (fun θ _ => rfl)
-    have hsqc : ContinuousOn (fun θ : ℝ => (circleMap 0 t θ) ^ 2)
-        (Set.uIcc (-Real.pi) Real.pi) :=
-      ((continuous_circleMap 0 t).continuousOn.mul
-        (continuous_circleMap 0 t).continuousOn).congr
-        (fun θ _ => pow_two _)
-    have hAc : ContinuousOn (fun θ : ℝ => -(((circleMap 0 t θ) ^ 2))⁻¹)
-        (Set.uIcc (-Real.pi) Real.pi) := by
-      have hne : ∀ θ ∈ Set.uIcc (-Real.pi) Real.pi,
-          ((circleMap 0 t θ) ^ 2) ≠ 0 := by
-        intro θ _
-        have h0' : circleMap 0 t θ ≠ 0 := by
-          intro hcon
-          apply htne
-          rw [← hnorm_t θ, hcon, norm_zero]
-        exact pow_ne_zero 2 h0'
-      have h := hsqc.inv₀ hne
-      have h2 := h.neg
-      exact h2.congr (fun θ _ => rfl)
     have hcont : ContinuousOn
         (fun θ => ‖-((((circleMap 0 t θ) ^ 2))⁻¹) + m (circleMap 0 t θ)‖ ^ 2)
-        (Set.uIcc (-Real.pi) Real.pi) := by
-      have hsumc : ContinuousOn
-          (fun θ : ℝ => -(((circleMap 0 t θ) ^ 2))⁻¹ + m (circleMap 0 t θ))
-          (Set.uIcc (-Real.pi) Real.pi) :=
-        (hAc.add hmw_cont).congr (fun θ _ => rfl)
-      have h := (hsumc.norm).mul (hsumc.norm)
-      exact h.congr (fun θ _ => pow_two _)
+        (Set.uIcc (-Real.pi) Real.pi) :=
+      ((koebe_circle_integrand_continuous m t hm ht0 ht1).2.norm.pow 2).continuousOn
     have hper : Function.Periodic
         (fun θ => ‖-((((circleMap 0 t θ) ^ 2))⁻¹) + m (circleMap 0 t θ)‖ ^ 2)
         (2 * Real.pi) := by
@@ -1310,14 +1260,8 @@ private theorem koebe_H_holo
   have hsq : DifferentiableOn ℂ (fun z : ℂ => z ^ 2) (Metric.ball (0 : ℂ) 1) :=
     DifferentiableOn.pow differentiableOn_id 2
   have hmaps : Set.MapsTo (fun z : ℂ => z ^ 2) (Metric.ball (0 : ℂ) 1)
-      (Metric.ball (0 : ℂ) 1) := by
-    intro z hz
-    have h1 : ‖z‖ < 1 := by
-      have h := Metric.mem_ball.mp hz
-      rwa [dist_zero_right] at h
-    rw [Metric.mem_ball, dist_zero_right, norm_pow]
-    have hnn : 0 ≤ ‖z‖ := norm_nonneg _
-    nlinarith [sq_nonneg ‖z‖, sq_nonneg (‖z‖ - 1)]
+      (Metric.ball (0 : ℂ) 1) :=
+    fun z hz => sq_mem_ball_one hz
   exact differentiableOn_id.mul (hs.comp hsq hmaps)
 
 private theorem koebe_H_zero_iff
@@ -1325,13 +1269,7 @@ private theorem koebe_H_zero_iff
     (hsne : ∀ w ∈ Metric.ball (0 : ℂ) 1, s w ≠ 0)
     (z : ℂ) (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     (z * s (z ^ 2) = 0) ↔ z = 0 := by
-  have hsq_mem : z ^ 2 ∈ Metric.ball (0 : ℂ) 1 := by
-    have h1 : ‖z‖ < 1 := by
-      have h := Metric.mem_ball.mp hz
-      rwa [dist_zero_right] at h
-    rw [Metric.mem_ball, dist_zero_right, norm_pow]
-    have hnn : 0 ≤ ‖z‖ := norm_nonneg _
-    nlinarith [sq_nonneg ‖z‖, sq_nonneg (‖z‖ - 1)]
+  have hsq_mem : z ^ 2 ∈ Metric.ball (0 : ℂ) 1 := sq_mem_ball_one hz
   constructor
   · intro hcon
     rcases mul_eq_zero.mp hcon with h | h

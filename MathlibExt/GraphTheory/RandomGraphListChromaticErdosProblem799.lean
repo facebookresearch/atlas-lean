@@ -44,7 +44,7 @@ Sources:
 - T. F. Bloom, Erdős Problems, Problem #799, https://www.erdosproblems.com/799.
 - N. Alon, Choice numbers of graphs: a probabilistic approach, Combin. Probab. Comput.
   1 (1992), 107–114, https://doi.org/10.1017/S0963548300000122.
-- UnsolvedMath record UM-30007038 (`EP-799`), dataset ulamai/UnsolvedMath v1.8.0.
+- UnsolvedMath record UM-30007038 (`EP-799`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PrimorialCoprimeGapDistributionErdosProblem235Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8fa501a198ae8fd4985d3797bcab01422f01726d045c380dda299c3c513787be", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "54281f496f7e6a219e0455a40d14ee914a9a8b195588b49279ee8bf7b1349d5c"}
-  ]
-}

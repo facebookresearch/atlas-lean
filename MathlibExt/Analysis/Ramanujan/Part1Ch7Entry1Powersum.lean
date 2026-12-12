@@ -280,18 +280,26 @@ private theorem ch7Entry1EulerMaclaurin_real
     MetaMathlibExt.eulerMaclaurinFormula a b p f hab hp hdf
   simpa only [ch7Entry1Kernel_eq_of_spec P p hper hunit] using hformula
 
+/-- If `f : ℝ → ℂ` is `C^q` within a uniquely differentiable set `s` at `x ∈ s` and
+`L : ℂ →L[ℝ] ℝ` is a continuous real-linear functional, then the `q`-th iterated derivative
+within `s` of `fun y => L (f y)` at `x` is `L` applied to that of `f`. -/
+private theorem ch7Entry1_iteratedDerivWithin_clm (L : ℂ →L[ℝ] ℝ)
+    {f : ℝ → ℂ} {s : Set ℝ} {x : ℝ} (q : ℕ)
+    (hf : ContDiffWithinAt ℝ q f s x) (hs : UniqueDiffOn ℝ s) (hx : x ∈ s) :
+    iteratedDerivWithin q (fun y => L (f y)) s x = L (iteratedDerivWithin q f s x) := by
+  change iteratedDerivWithin q (L ∘ f) s x = L (iteratedDerivWithin q f s x)
+  unfold iteratedDerivWithin
+  rw [L.iteratedFDerivWithin_comp_left hf hs hx le_rfl]
+  rfl
+
 /-- If `f : ℝ → ℂ` is `C^q` within a uniquely differentiable set `s` at `x ∈ s`, then the `q`-th
 iterated derivative within `s` of `fun y => (f y).re` at `x` is the real part of that of `f`. -/
 theorem ch7Entry1_iteratedDerivWithin_re
     {f : ℝ → ℂ} {s : Set ℝ} {x : ℝ} (q : ℕ)
     (hf : ContDiffWithinAt ℝ q f s x) (hs : UniqueDiffOn ℝ s) (hx : x ∈ s) :
     iteratedDerivWithin q (fun y => (f y).re) s x =
-      (iteratedDerivWithin q f s x).re := by
-  change iteratedDerivWithin q (Complex.reCLM ∘ f) s x =
-    Complex.reCLM (iteratedDerivWithin q f s x)
-  unfold iteratedDerivWithin
-  rw [Complex.reCLM.iteratedFDerivWithin_comp_left hf hs hx le_rfl]
-  rfl
+      (iteratedDerivWithin q f s x).re :=
+  ch7Entry1_iteratedDerivWithin_clm Complex.reCLM q hf hs hx
 
 /-- If `f : ℝ → ℂ` is `C^q` within a uniquely differentiable set `s` at `x ∈ s`, then the `q`-th
 iterated derivative within `s` of `fun y => (f y).im` at `x` is the imaginary part of that
@@ -300,12 +308,8 @@ theorem ch7Entry1_iteratedDerivWithin_im
     {f : ℝ → ℂ} {s : Set ℝ} {x : ℝ} (q : ℕ)
     (hf : ContDiffWithinAt ℝ q f s x) (hs : UniqueDiffOn ℝ s) (hx : x ∈ s) :
     iteratedDerivWithin q (fun y => (f y).im) s x =
-      (iteratedDerivWithin q f s x).im := by
-  change iteratedDerivWithin q (Complex.imCLM ∘ f) s x =
-    Complex.imCLM (iteratedDerivWithin q f s x)
-  unfold iteratedDerivWithin
-  rw [Complex.imCLM.iteratedFDerivWithin_comp_left hf hs hx le_rfl]
-  rfl
+      (iteratedDerivWithin q f s x).im :=
+  ch7Entry1_iteratedDerivWithin_clm Complex.imCLM q hf hs hx
 
 private theorem ch7Entry1EulerMaclaurin_complex
     (a b : ℤ) (p : ℕ) (f : ℝ → ℂ) (hab : a < b) (hp : 1 ≤ p) (hp1 : p ≠ 1)
@@ -322,22 +326,6 @@ private theorem ch7Entry1EulerMaclaurin_complex
   let s : Set ℝ := Set.Icc (a : ℝ) (b : ℝ)
   have habr : (a : ℝ) < (b : ℝ) := by exact_mod_cast hab
   have hs : UniqueDiffOn ℝ s := uniqueDiffOn_Icc habr
-  have hdfre : ContDiffOn ℝ (p : WithTop ℕ∞) (fun x => (f x).re) s := by
-    change ContDiffOn ℝ (p : WithTop ℕ∞) (Complex.reCLM ∘ f) s
-    exact hdf.continuousLinearMap_comp Complex.reCLM
-  have hdfim : ContDiffOn ℝ (p : WithTop ℕ∞) (fun x => (f x).im) s := by
-    change ContDiffOn ℝ (p : WithTop ℕ∞) (Complex.imCLM ∘ f) s
-    exact hdf.continuousLinearMap_comp Complex.imCLM
-  have hR := ch7Entry1EulerMaclaurin_real a b p (fun x => (f x).re) hab hp hdfre
-  have hI := ch7Entry1EulerMaclaurin_real a b p (fun x => (f x).im) hab hp hdfim
-  have hder_re (q : ℕ) (hq : q ≤ p) (x : ℝ) (hx : x ∈ s) :
-      iteratedDerivWithin q (fun y => (f y).re) s x =
-        (iteratedDerivWithin q f s x).re :=
-    ch7Entry1_iteratedDerivWithin_re q ((hdf x hx).of_le (by exact_mod_cast hq)) hs hx
-  have hder_im (q : ℕ) (hq : q ≤ p) (x : ℝ) (hx : x ∈ s) :
-      iteratedDerivWithin q (fun y => (f y).im) s x =
-        (iteratedDerivWithin q f s x).im :=
-    ch7Entry1_iteratedDerivWithin_im q ((hdf x hx).of_le (by exact_mod_cast hq)) hs hx
   have hfint : IntervalIntegrable f volume (a : ℝ) (b : ℝ) :=
     (hdf.continuousOn.mono (by simp [Set.uIcc_of_le habr.le])).intervalIntegrable
   have hdcont : ContinuousOn (iteratedDerivWithin p f s) s :=
@@ -347,87 +335,59 @@ private theorem ch7Entry1EulerMaclaurin_complex
       volume (a : ℝ) (b : ℝ) :=
     (((Complex.continuous_ofReal.comp (bernoulliKernel_continuous hp1)).continuousOn.mul
       hdcont).mono (by simp [s, Set.uIcc_of_le habr.le])).intervalIntegrable
-  have hrem_re :
-      (∫ x in (a : ℝ)..(b : ℝ), bernoulliKernel p x *
-          iteratedDerivWithin p (fun y => (f y).re) s x) =
-        (∫ x in (a : ℝ)..(b : ℝ), (bernoulliKernel p x : ℂ) *
-          iteratedDerivWithin p f s x).re := by
-    calc
-      _ = ∫ x in (a : ℝ)..(b : ℝ),
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).re := by
-        apply intervalIntegral.integral_congr
-        intro x hx
-        change bernoulliKernel p x *
-            iteratedDerivWithin p (fun y => (f y).re) s x =
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).re
-        rw [hder_re p le_rfl x (by simpa [s, Set.uIcc_of_le habr.le] using hx)]
-        simp
-      _ = _ := intervalIntegral.intervalIntegral_re hremint
-  have hrem_im :
-      (∫ x in (a : ℝ)..(b : ℝ), bernoulliKernel p x *
-          iteratedDerivWithin p (fun y => (f y).im) s x) =
-        (∫ x in (a : ℝ)..(b : ℝ), (bernoulliKernel p x : ℂ) *
-          iteratedDerivWithin p f s x).im := by
-    calc
-      _ = ∫ x in (a : ℝ)..(b : ℝ),
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).im := by
-        apply intervalIntegral.integral_congr
-        intro x hx
-        change bernoulliKernel p x *
-            iteratedDerivWithin p (fun y => (f y).im) s x =
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).im
-        rw [hder_im p le_rfl x (by simpa [s, Set.uIcc_of_le habr.le] using hx)]
-        simp
-      _ = _ := intervalIntegral.intervalIntegral_im hremint
-  have hf_re : (∫ x in (a : ℝ)..(b : ℝ), f x).re =
-      ∫ x in (a : ℝ)..(b : ℝ), (f x).re := by
-    exact (intervalIntegral.intervalIntegral_re hfint).symm
-  have hf_im : (∫ x in (a : ℝ)..(b : ℝ), f x).im =
-      ∫ x in (a : ℝ)..(b : ℝ), (f x).im := by
-    exact (intervalIntegral.intervalIntegral_im hfint).symm
-  have hsum_re :
-      (∑ k ∈ Finset.Icc 1 (p / 2),
-        (bernoulli (2 * k) : ℝ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) (fun x => (f x).re) s b -
-            iteratedDerivWithin (2 * k - 1) (fun x => (f x).re) s a)) =
-      ∑ k ∈ Finset.Icc 1 (p / 2),
-        (((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) f s b -
-            iteratedDerivWithin (2 * k - 1) f s a)).re := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hq : 2 * k - 1 ≤ p := by
-      have := (Finset.mem_Icc.mp hk).2
-      omega
-    rw [hder_re _ hq b (by simp [s, habr.le]), hder_re _ hq a (by simp [s, habr.le])]
-    simp [Complex.mul_re]
-  have hsum_im :
-      (∑ k ∈ Finset.Icc 1 (p / 2),
-        (bernoulli (2 * k) : ℝ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) (fun x => (f x).im) s b -
-            iteratedDerivWithin (2 * k - 1) (fun x => (f x).im) s a)) =
-      ∑ k ∈ Finset.Icc 1 (p / 2),
-        (((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) f s b -
-            iteratedDerivWithin (2 * k - 1) f s a)).im := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hq : 2 * k - 1 ≤ p := by
-      have := (Finset.mem_Icc.mp hk).2
-      omega
-    rw [hder_im _ hq b (by simp [s, habr.le]), hder_im _ hq a (by simp [s, habr.le])]
-    simp [Complex.mul_im]
-  apply Complex.ext
-  · simp only [Complex.re_sum, Complex.add_re, Complex.div_ofNat_re]
-    rw [hf_re, ← hsum_re]
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-    rw [← hrem_re]
+  -- Applying a real-linear functional `L` to both sides gives the real formula for `L ∘ f`;
+  -- we use it for `L = re` and `L = im`.
+  have hEulerMaclaurin_apply (L : ℂ →L[ℝ] ℝ) :
+      L (∑ n ∈ Finset.Icc a b, f (n : ℝ)) =
+        L ((∫ x in (a : ℝ)..(b : ℝ), f x) + (f a + f b) / 2 +
+          (∑ k ∈ Finset.Icc 1 (p / 2),
+            ((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
+              (iteratedDerivWithin (2 * k - 1) f s b -
+                iteratedDerivWithin (2 * k - 1) f s a)) +
+          ((((-1 : ℝ) ^ (p + 1) / (Nat.factorial p : ℝ) : ℝ) : ℂ) *
+            (∫ x in (a : ℝ)..(b : ℝ), (bernoulliKernel p x : ℂ) *
+              iteratedDerivWithin p f s x))) := by
+    have hR := ch7Entry1EulerMaclaurin_real a b p (fun x => L (f x)) hab hp
+      (hdf.continuousLinearMap_comp L)
+    have hsmul (r : ℝ) (z : ℂ) : L ((r : ℂ) * z) = r * L z := by
+      rw [← Complex.real_smul, L.map_smul, smul_eq_mul]
+    have hder (q : ℕ) (hq : q ≤ p) (x : ℝ) (hx : x ∈ s) :
+        iteratedDerivWithin q (fun y => L (f y)) s x = L (iteratedDerivWithin q f s x) :=
+      ch7Entry1_iteratedDerivWithin_clm L q ((hdf x hx).of_le (by exact_mod_cast hq)) hs hx
+    have hrem :
+        (∫ x in (a : ℝ)..(b : ℝ), bernoulliKernel p x *
+            iteratedDerivWithin p (fun y => L (f y)) s x) =
+          L (∫ x in (a : ℝ)..(b : ℝ), (bernoulliKernel p x : ℂ) *
+            iteratedDerivWithin p f s x) := by
+      rw [← L.intervalIntegral_comp_comm hremint]
+      apply intervalIntegral.integral_congr
+      intro x hx
+      beta_reduce
+      rw [hder p le_rfl x (by simpa [s, Set.uIcc_of_le habr.le] using hx), hsmul]
+    have hsum :
+        (∑ k ∈ Finset.Icc 1 (p / 2),
+          (bernoulli (2 * k) : ℝ) / (Nat.factorial (2 * k) : ℝ) *
+            (iteratedDerivWithin (2 * k - 1) (fun x => L (f x)) s b -
+              iteratedDerivWithin (2 * k - 1) (fun x => L (f x)) s a)) =
+        L (∑ k ∈ Finset.Icc 1 (p / 2),
+          ((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
+            (iteratedDerivWithin (2 * k - 1) f s b -
+              iteratedDerivWithin (2 * k - 1) f s a)) := by
+      rw [map_sum]
+      apply Finset.sum_congr rfl
+      intro k hk
+      have hq : 2 * k - 1 ≤ p := by
+        have := (Finset.mem_Icc.mp hk).2
+        omega
+      rw [hder _ hq b (by simp [s, habr.le]), hder _ hq a (by simp [s, habr.le]),
+        ← Complex.ofReal_div, hsmul, map_sub]
+    have hhalf : L ((f a + f b) / 2) = (L (f a) + L (f b)) / 2 := by
+      simp [div_eq_inv_mul, ← Complex.ofReal_ofNat, ← Complex.ofReal_inv, ← Complex.real_smul]
+      ring
+    rw [map_sum, map_add, map_add, map_add, ← L.intervalIntegral_comp_comm hfint, hhalf, ← hsum,
+      hsmul, ← hrem]
     exact hR
-  · simp only [Complex.im_sum, Complex.add_im, Complex.div_ofNat_im]
-    rw [hf_im, ← hsum_im]
-    simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-    rw [← hrem_im]
-    simpa [s] using hI
+  exact Complex.ext (hEulerMaclaurin_apply Complex.reCLM) (hEulerMaclaurin_apply Complex.imCLM)
 
 /-- The sum of `k ^ r` over the integers `1 ≤ k ≤ n` is `chapter7PowerSum r n`. -/
 theorem ch7Entry1_sum_int_eq_powerSum (r : ℂ) (n : ℕ) :
@@ -847,6 +807,18 @@ private theorem ch7Entry1Constant_eq_zeta_on_convex
   exact (hf.analyticOnNhd hUopen).eqOn_of_preconnected_of_eventuallyEq
     (hg.analyticOnNhd hUopen) hUconv.isPreconnected hz₀ heq
 
+/-- For `0 < N`, `ch7Entry1Constant N` agrees with `z ↦ ζ(-z)` on every open convex set
+`U ⊆ {z | z.re < 2 * N}` that avoids `-1` and contains a point `z₀` with `z₀.re < -1`. -/
+private theorem ch7Entry1Constant_eq_zeta_on_convex_of_re_lt
+    (N : ℕ) (hN : 0 < N) (U : Set ℂ) (hUopen : IsOpen U) (hUconv : Convex ℝ U)
+    (hUre : ∀ z ∈ U, z.re < 2 * N) (hUne : ∀ z ∈ U, z ≠ -1)
+    {z₀ : ℂ} (hz₀ : z₀ ∈ U) (hz₀re : z₀.re < -1) :
+    Set.EqOn (ch7Entry1Constant N) (fun z => riemannZeta (-z)) U := by
+  have heq : ch7Entry1Constant N =ᶠ[𝓝 z₀] fun z => riemannZeta (-z) :=
+    ((isOpen_lt Complex.continuous_re continuous_const).eventually_mem hz₀re).mono
+      fun z hz => ch7Entry1Constant_eq_zeta_of_re_lt_neg_one N hN z hz
+  exact ch7Entry1Constant_eq_zeta_on_convex N hN U hUopen hUconv hUre hUne hz₀ heq
+
 private theorem ch7Entry1Constant_eq_zeta
     (N : ℕ) (hN : 0 < N) (r : ℂ) (hr : r ≠ -1) (hu : r.re < 2 * N) :
     ch7Entry1Constant N r = riemannZeta (-r) := by
@@ -870,17 +842,9 @@ private theorem ch7Entry1Constant_eq_zeta
       have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
       linarith
     · norm_num
-  have heventu : ch7Entry1Constant N =ᶠ[𝓝 zu] fun z => riemannZeta (-z) := by
-    have hbaseOpen : IsOpen {z : ℂ | z.re < -1} :=
-      isOpen_lt Complex.continuous_re continuous_const
-    have hzbase : zu ∈ {z : ℂ | z.re < -1} := by
-      dsimp [zu]
-      norm_num
-    filter_upwards [hbaseOpen.eventually_mem hzbase] with z hz
-    exact ch7Entry1Constant_eq_zeta_of_re_lt_neg_one N hN z hz
   have hequ : Set.EqOn (ch7Entry1Constant N) (fun z => riemannZeta (-z)) Uu :=
-    ch7Entry1Constant_eq_zeta_on_convex N hN Uu hUuOpen hUuConv
-      (fun _ hz => hz.1) hUuNe hzu heventu
+    ch7Entry1Constant_eq_zeta_on_convex_of_re_lt N hN Uu hUuOpen hUuConv
+      (fun _ hz => hz.1) hUuNe hzu (by norm_num [zu])
   let Ul : Set ℂ := {z | z.re < (2 * N : ℝ)} ∩ {z | z.im < 0}
   have hUlOpen : IsOpen Ul := by
     dsimp [Ul]
@@ -901,17 +865,9 @@ private theorem ch7Entry1Constant_eq_zeta
       have hNr : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
       linarith
     · norm_num
-  have heventl : ch7Entry1Constant N =ᶠ[𝓝 zl] fun z => riemannZeta (-z) := by
-    have hbaseOpen : IsOpen {z : ℂ | z.re < -1} :=
-      isOpen_lt Complex.continuous_re continuous_const
-    have hzbase : zl ∈ {z : ℂ | z.re < -1} := by
-      dsimp [zl]
-      norm_num
-    filter_upwards [hbaseOpen.eventually_mem hzbase] with z hz
-    exact ch7Entry1Constant_eq_zeta_of_re_lt_neg_one N hN z hz
   have heql : Set.EqOn (ch7Entry1Constant N) (fun z => riemannZeta (-z)) Ul :=
-    ch7Entry1Constant_eq_zeta_on_convex N hN Ul hUlOpen hUlConv
-      (fun _ hz => hz.1) hUlNe hzl heventl
+    ch7Entry1Constant_eq_zeta_on_convex_of_re_lt N hN Ul hUlOpen hUlConv
+      (fun _ hz => hz.1) hUlNe hzl (by norm_num [zl])
   let Ud : Set ℂ := {z | (-1 : ℝ) < z.re} ∩ {z | z.re < (2 * N : ℝ)}
   have hUdOpen : IsOpen Ud := by
     dsimp [Ud]

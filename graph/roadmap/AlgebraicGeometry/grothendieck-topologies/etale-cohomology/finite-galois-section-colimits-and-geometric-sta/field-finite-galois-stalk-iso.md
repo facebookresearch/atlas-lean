@@ -1,0 +1,6 @@
+# Field Finite Galois Stalk Iso
+
+For a field k, prescribed separable closure Ω, and additive-group small-étale sheaf Q of
+height max(u,w), finality gives colim_{L⊆Ω finite Galois} Q(Spec L) ≅ Q_{η̄}. The stalk is
+the common-height geometric stalk of Spec(Ω) → Spec(k), and the comparison uses the same
+section restrictions.
