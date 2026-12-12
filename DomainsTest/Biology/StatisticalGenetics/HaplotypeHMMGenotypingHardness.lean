@@ -58,4 +58,4 @@ private noncomputable def constantParent (b : Bool) : HMM (Fin 1) Bool ℝ where
 
 example : sitePosterior (constantParent false) (constantParent true) (fun _ _ => 1) 0 0 1 = 1 := by
   norm_num [sitePosterior, likelihood_eq_sum_forward, forward, founderPairs, restrictSite,
-    dosage, constantParent]
+    WantedExt.Biology.DriveResistanceTransmissionWanted.copies, constantParent]

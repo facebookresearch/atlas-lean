@@ -11,6 +11,7 @@ public import CSLibExt.MachineLearning.Sequence.BinaryPrefix
 public import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 public import CSLibExt.MachineLearning.Sequence.CliqueWord
 public import CSLibExt.MachineLearning.Sequence.ForwardBackward
+public import Domains.Biology.PopulationGenetics.DriveResistanceTransmission
 public import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -29,11 +30,7 @@ namespace Domains.Biology.StatisticalGenetics.HaplotypeGenotyping
 
 open Cslib.MachineLearning.Sequence.HiddenMarkov
 open Cslib.MachineLearning.Sequence.HiddenMarkovLaw
-
-/-- **Haplotype suffix.** For `t ≥ 0`, a suffix has `t+1` biallelic loci.
-
-Sources: Duitama et al., Theorem 1, https://doi.org/10.1186/1471-2105-12-S1-S53. -/
-abbrev Word (t : ℕ) := Fin (t + 1) → Bool
+open WantedExt.Biology.DriveResistanceTransmissionWanted (copies)
 
 /-- **Multilocus dosage vector.** A first-locus dosage and `t+1` further dosages, each in
 `{0,1,2}`, represent a genotype at `t+2` loci.
@@ -56,21 +53,15 @@ private theorem encode_injective {t : ℕ} : Function.Injective (@encodeWord t) 
   clear h
   cases hu : u i <;> cases hv : v i <;> simp_all
 
-/-- **Diploid dosage.** For any pair of biallelic chromosome values, count the ones.
-
-Sources: Duitama et al., equation (5), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
-def dosage (a b : Bool) : Fin 3 :=
-  if a then (if b then 2 else 1) else (if b then 1 else 0)
-
 /-- **Dosage from two marked haplotypes.** For a suffix of `t+1` sites, `none` denotes the
 all-zero chromosome and `some w` denotes a leading one followed by `w`. Take the sitewise
 sums of the two bits, including the first (marker) site.
 
 Sources: Duitama et al., Theorem 1, equation (7), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
-def diploid {t : ℕ} : Option (Word t) → Option (Word t) → Call t
+def diploid {t : ℕ} : Option (Fin (t + 1) → Bool) → Option (Fin (t + 1) → Bool) → Call t
   | none, none => (0, fun _ => 0)
   | some w, none | none, some w => encodeWord w
-  | some v, some w => (2, fun i => dosage (v i) (w i))
+  | some v, some w => (2, fun i => copies (v i) (w i))
 
 /-- **Opposite ordered marker reads.** Given a dosage `d` in `{0,1,2}`, the likelihood of
 an error-free zero then an error-free one, under independent uniform chromosome sampling,
@@ -86,26 +77,28 @@ chromosome (`none`) or of a one marker followed by a `t+1`-bit word (`some w`).
 
 Sources: Duitama et al., Theorem 1, https://doi.org/10.1186/1471-2105-12-S1-S53. -/
 noncomputable def chromosome {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
-    (a : Option (Word t)) : ℝ :=
-  likelihood (fairPrefix h) (marked a.isSome (a.elim (fun _ => false) (extend t))) (t + 1)
+    (a : Option (Fin (t + 1) → Bool)) : ℝ :=
+  likelihood (fairPrefix h) (Stream'.cons a.isSome (a.elim (fun _ => false) (extend t))) (t + 1)
 
 private theorem chromosome_none {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) :
     chromosome h t none = 1 / 2 := by
   simp [chromosome, likelihood_fairPrefix]
 
-private theorem chromosome_some {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) (w : Word t) :
+private theorem chromosome_some {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
+    (w : Fin (t + 1) → Bool) :
     chromosome h t (some w) = likelihood h (extend t w) t / 2 := by
   simpa [chromosome] using likelihood_fairPrefix h true (extend t w) t
 
-/-- **Read-weighted genotype sum.** For a finite real binary HMM, a suffix length `t+1`,
-and a real test function on dosages, sum over both independently drawn, ordered parental
-chromosomes the product of their likelihoods, the opposite-marker read likelihood, and the
-test function evaluated at their sitewise dosage sum.
+/-- **Read-weighted genotype sum.** For a finite-state binary HMM `h` with arbitrary real
+weights, a suffix of length `t+1`, and a real function on dosages, sum over ordered parental
+chromosome pairs. Each summand is the product of the two chromosome weights, the likelihood
+of the opposite marker reads, and the function at the pair's dosage vector. When `h` is
+normalized, the chromosome weights are probabilities for two independent parental draws.
 
 Sources: Duitama et al., equations (5)–(7), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
 noncomputable def readMass {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
     (f : Call t → ℝ) : ℝ :=
-  ∑ a : Option (Word t), ∑ b : Option (Word t),
+  ∑ a : Option (Fin (t + 1) → Bool), ∑ b : Option (Fin (t + 1) → Bool),
     chromosome h t a * chromosome h t b * readPair (diploid a b).1 * f (diploid a b)
 
 private theorem readMass_eq {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
@@ -150,7 +143,7 @@ theorem posterior_fairPrefix {S : Type*} [Fintype S] {h : HMM S Bool ℝ} (hn : 
   · intro w
     simp [genotypePosterior, hZ, readMass_eq, encode_injective.eq_iff, mul_ite]
   · intro g hg
-    have hne : ∀ w : Word t, encodeWord w ≠ g := fun w hw => hg ⟨w, hw⟩
+    have hne : ∀ w : Fin (t + 1) → Bool, encodeWord w ≠ g := fun w hw => hg ⟨w, hw⟩
     simp [genotypePosterior, readMass_eq, hne]
 
 /-- **Preservation of every positive decision threshold.** For a normalized binary HMM with
@@ -259,21 +252,22 @@ theorem maximum_genotype_probability {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [
       exact_mod_cast (isClique_compatible G w).card_le_cliqueNum
     · rw [hoff g he]; positivity
 
-/-- **Independent parental founder-pair chain with read weights.** Given binary HMMs with
-`K` maternal and `L` paternal states and real weights, identify the pairs with `Fin (K*L)`.
-Multiply the parental initial and transition weights. At a pair `(i,j)`, the weight of a
-read-likelihood vector `r` is `∑ₐ∑ᵦ eᵢ(a)eⱼ(b)r(a+b)` for binary alleles `a,b`.
-The observation is a vector of likelihoods, not a probability distribution over vectors.
+/-- **Time-homogeneous parental founder-pair chain with read weights.** Given time-homogeneous
+binary parental HMMs with `K` maternal and `L` paternal states and real weights, identify
+state pairs with `Fin (K*L)`. Multiply the parental initial and transition weights. At `(i,j)`,
+the weight of a read-likelihood vector `r` is `∑ₐ∑ᵦ eᵢ(a)eⱼ(b)r(a+b)` for binary alleles.
+The parental transition and allele-emission weights do not depend on the locus; only the
+observed read-likelihood vector may change. No probability law on these vectors is assumed.
 
 Sources: Duitama et al., equations (5), (8)–(10) and Posterior decoding algorithm,
-https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+https://doi.org/10.1186/1471-2105-12-S1-S53; time-homogeneous specialization. -/
 noncomputable def founderPairs {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM (Fin L) Bool ℝ) :
     HMM (Fin (K * L)) (Fin 3 → ℝ) ℝ where
   init s := M.init (finProdFinEquiv.symm s).1 * N.init (finProdFinEquiv.symm s).2
   trans s u := M.trans (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm u).1 *
     N.trans (finProdFinEquiv.symm s).2 (finProdFinEquiv.symm u).2
   emit s r := ∑ a : Bool, ∑ b : Bool,
-    M.emit (finProdFinEquiv.symm s).1 a * N.emit (finProdFinEquiv.symm s).2 b * r (dosage a b)
+    M.emit (finProdFinEquiv.symm s).1 a * N.emit (finProdFinEquiv.symm s).2 b * r (copies a b)
 
 /-- **Restricting the dosage at a single site.** For an arbitrary stream of real read
 likelihoods, a natural site `i` and dosage `d`, keep each likelihood except at `i`,
@@ -284,8 +278,8 @@ https://doi.org/10.1186/1471-2105-12-S1-S53; likelihood mask derived here. -/
 def restrictSite (r : ℕ → Fin 3 → ℝ) (i : ℕ) (d : Fin 3) : ℕ → Fin 3 → ℝ :=
   fun j e => if j = i ∧ e ≠ d then 0 else r j e
 
-/-- **One-site genotype posterior.** Given two finite binary parental HMMs, site `t`, `k`
-further loci, read-likelihood vectors `r`, and dosage `d`, divide the founder-pair likelihood
+/-- **One-site genotype posterior.** Given two finite time-homogeneous binary parental HMMs,
+site `t`, `k` further loci, read-likelihood vectors `r`, and dosage `d`, divide the likelihood
 with `d` imposed at `t` by the unrestricted likelihood, both through site `t+k`. With
 normalized models, genuine read likelihoods, and positive evidence, this is the conditional
 probability that the dosage at `t` is `d`. As a real expression it is zero at zero evidence.
@@ -297,8 +291,8 @@ noncomputable def sitePosterior {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM 
   likelihood (founderPairs M N) (restrictSite r t d) (t + k) /
     likelihood (founderPairs M N) r (t + k)
 
-/-- **Read weight by founder-pair tables.** For finite parental chains with real weights,
-read-likelihood vectors `r`, site `t` and `k` further sites, form the forward and backward
+/-- **Read weight by founder-pair tables.** For finite time-homogeneous parental chains with
+real weights, read-likelihood vectors `r`, site `t` and `k` further sites, form the two
 tables at `t` and sum their entrywise products over the `K*L` founder pairs. Each table is
 constructed once, outside the sum; no genotype strings are enumerated.
 
@@ -316,10 +310,11 @@ private theorem tableEvidence_eq {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM
   rw [likelihood_eq_sum_forward_mul_backward]
   simp only [tableEvidence, forwardTab_get, backwardTab_get]
 
-/-- **Single-site posterior decoding by forward–backward tables.** For finite binary parental
-HMMs, arbitrary real read-likelihood vectors, a site `t`, `k` further sites and dosage `d`,
-the site posterior is the ratio of restricted and unrestricted table sums. This tabulates the
-ordinary dense founder-pair recursion; it does not require positive parameters. For a
+/-- **Single-site posterior decoding by forward–backward tables.** For finite, time-homogeneous
+binary parental HMMs, arbitrary real read-likelihood vectors, a site `t`, `k` further sites
+and dosage `d`, the site posterior is the ratio of restricted and unrestricted table sums.
+Both tables use the same parental transition and allele-emission weights at every locus, but
+read likelihoods may vary by locus. The identity does not require positive parameters. For a
 probability interpretation the parental models are normalized, the read weights are their
 conditional likelihoods, and the unrestricted evidence is positive.
 
@@ -331,9 +326,9 @@ theorem sitePosterior_eq_tables {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM 
       tableEvidence M N r t k := by
   simp only [sitePosterior, tableEvidence_eq]
 
-/-- **Posterior-decoded site.** For finite binary parental HMMs, read likelihoods through
-site `t+k`, and query site `t`, choose the first of the three dosages maximizing its
-forward–backward table ratio. At zero total evidence all three totalized ratios are zero.
+/-- **Posterior-decoded site.** For finite time-homogeneous binary parental HMMs, read
+likelihoods through site `t+k`, and query site `t`, choose the first of the three dosages
+maximizing its forward–backward table ratio. At zero evidence all three ratios are zero.
 
 Sources: Duitama et al., Posterior decoding algorithm, Steps 1–2,
 https://doi.org/10.1186/1471-2105-12-S1-S53. -/
@@ -341,10 +336,10 @@ noncomputable def posteriorCall {K L : ℕ} (M : HMM (Fin K) Bool ℝ) (N : HMM 
     (r : ℕ → Fin 3 → ℝ) (t k : ℕ) : Fin 3 :=
   argmaxFin fun d => tableEvidence M N (restrictSite r t d) t k / tableEvidence M N r t k
 
-/-- **The decoded dosage maximizes its single-site posterior.** For any finite binary parental
-models, read likelihoods, site `t`, and `k` further loci, no dosage has a larger totalized
-single-site posterior than the dosage returned by the table decoder. This makes no joint-MAP
-claim about calls at different sites.
+/-- **The decoded dosage maximizes its single-site posterior.** For finite time-homogeneous
+binary parental HMMs, read likelihoods, site `t`, and `k` further loci, no dosage has a larger
+totalized single-site posterior than the dosage returned by the table decoder. This does not
+claim that combining calls at different sites maximizes the joint posterior.
 
 Sources: Duitama et al., Posterior decoding algorithm, Steps 1–2,
 https://doi.org/10.1186/1471-2105-12-S1-S53. -/
