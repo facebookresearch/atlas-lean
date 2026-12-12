@@ -25,6 +25,10 @@ the ratio. This model makes no empirical claims about a sample or organism.
 A. G. Chapman, L. Fall, and D. E. Atkinson, *Adenylate energy charge in Escherichia coli
 during growth and starvation*, Journal of Bacteriology 108 (1971), 1072–1086, abstract.
 <https://doi.org/10.1128/jb.108.3.1072-1086.1971>
+
+D. E. Atkinson and G. M. Walton, *Adenosine triphosphate conservation in metabolic regulation*,
+Journal of Biological Chemistry 242 (1967), 3239–3241, the paper to which the energy charge is
+attributed. <https://doi.org/10.1016/S0021-9258(18)95956-9>
 -/
 
 @[expose] public section
