@@ -13,19 +13,25 @@ public import Mathlib.Geometry.Euclidean.Volume.Measure
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds
 
 @[expose] public section
 
 /-!
 # Restriction exponent for the unit two-sphere
 
-This file formalizes Optimization Problem 46a. It defines all exact upper-bound
-rows and Stein's conjectured value. The Fourier extension estimate on the unit
+This file formalizes Optimization Problem 46a. It defines the exact upper-bound
+rows other than `upperBoundInfinity`, and Stein's conjectured value. The
+definition `upperBoundInfinity` is defined in
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`.
+The Fourier extension estimate on the unit
 sphere, the infimal finite admissible exponent, and the lower-bound row are
 defined in `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
 The historical analytic bounds in this file are recorded as propositions, not
 asserted as proved theorems. The theorem `lowerBoundThree_holds` is proved in
-`MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
+`MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`. The theorem
+`upperBoundInfinity_holds` is proved in
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`.
 
 Frozen source: Optimization Problems `constants/46a.md` at commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`.
@@ -50,9 +56,6 @@ def SteinTomasL2Estimate : Prop :=
           (fun y => (Real.fourierChar (-(inner ℝ y x)) : ℂ) * f y)
           surfaceMeasure) ∧
       eLpNorm (extension f) 4 volume ≤ C * eLpNorm f 2 surfaceMeasure
-
-/-- The trivial endpoint estimate at `p = ∞`. -/
-def upperBoundInfinity : Prop := ExtensionEstimate ⊤
 
 /-- Stein's 1967 row: `C₄₆ ≤ 6`. -/
 def upperBoundSix : Prop := restrictionExponent ≤ (6 : ENNReal)
@@ -99,14 +102,6 @@ def upperBoundTwentyTwoSevenths : Prop :=
 /-- Stein's conjectured sharp value `C₄₆ = 3`. -/
 def conjectureRestrictionExponentEqThree : Prop :=
   restrictionExponent = (3 : ENNReal)
-
-/--
-The statement that the trivial endpoint row holds: the extension estimate at `p = ∞`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `∞` (trivial).
--/
-public theorem_wanted upperBoundInfinity_holds : upperBoundInfinity
 
 /--
 The statement that Stein's 1967 row holds: `C₄₆ ≤ 6`.

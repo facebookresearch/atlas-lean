@@ -286,8 +286,13 @@ private lemma hasFDerivAt_predictor (X : Matrix ι κ ℝ) (o : ι → ℝ) (β 
   rw [h]
   exact (Real.hasFDerivAt_dotProduct (X i) β).add_const (o i)
 
-/-- **The score vector.** For `θ > 0`, the Fréchet derivative of the log-likelihood at `β` is
-`v ↦ ⟪v, Xᵀ s(β)⟫` (`Real.dotL`). -/
+/-- **Derivative of the negative binomial regression log-likelihood.** For a shape $\theta > 0$, a
+real design matrix $X$ with finitely many rows and columns, offset $o$, responses $y$ and
+$\eta(\beta) = X\beta + o$, let
+$\ell(\beta) = \sum_i\big(y_i\eta_i - (y_i + \theta)\log(\theta + e^{\eta_i})\big)$ be the negative
+binomial log-link log-likelihood (up to a term free of $\beta$) and
+$s_i = \theta(y_i - e^{\eta_i})/(\theta + e^{\eta_i})$. Then at every $\beta$, $\ell$ is
+differentiable with derivative $v \mapsto \langle v, X^\top s(\beta)\rangle$. -/
 theorem hasFDerivAt_nbLogLik {θ : ℝ} (hθ : 0 < θ) (X : Matrix ι κ ℝ) (o y : ι → ℝ)
     (β : κ → ℝ) : HasFDerivAt (nbLogLik θ X o y) (Real.dotL (nbGradient θ X o y β)) β := by
   have h : HasFDerivAt (nbLogLik θ X o y)
