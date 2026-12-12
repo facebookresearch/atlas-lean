@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Geometry.Convex.Cone.Dual
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Instances.Real.Lemmas
@@ -25,24 +26,25 @@ from the matrices, and `Sⁿ₊` the set of positive semidefinite matrices in it
 that `Sⁿ₊` is a closed convex cone containing no line, that its interior in `Sⁿ` is the set `Sⁿ₊₊`
 of positive definite matrices (so it is nonempty), and that it is self-dual for the trace pairing
 `⟪X, Y⟫ = tr (X * Y)`: `tr (X * Y) ≥ 0` for every positive semidefinite `X` if and only if `Y` is
-positive semidefinite.
+positive semidefinite. The index type `n` is any finite type, possibly empty.
 
 The interior and the dual cone are taken inside `Sⁿ`, as in the source, not inside the space of all
-square matrices.
+square matrices. The dual cone is Mathlib's `PointedCone.dual` for the trace pairing `traceForm`.
 
 ## Main definitions
 
 * `symmetricMatrices n`: the real vector space `Sⁿ` of symmetric matrices.
 * `posSemidefCone n`: the positive semidefinite cone `Sⁿ₊ ⊆ Sⁿ`.
 * `posDefSet n`: the positive definite matrices `Sⁿ₊₊ ⊆ Sⁿ`.
-* `dualCone K`: the dual cone `{Y ∈ Sⁿ | ∀ X ∈ K, 0 ≤ tr (X * Y)}` of `K ⊆ Sⁿ`.
+* `traceForm n`: the trace pairing `⟪X, Y⟫ = tr (X * Y)` on `Sⁿ`.
 
 ## Main results
 
-* `isClosed_posSemidefCone`, `convex_posSemidefCone`, `smul_mem_posSemidefCone` and
-  `eq_zero_of_mem_of_neg_mem`: `Sⁿ₊` is a closed convex cone containing no line.
+* `isClosed_posSemidefCone`, `convex_posSemidefCone`, `smul_mem_posSemidefCone`,
+  `add_mem_posSemidefCone` and `eq_zero_of_mem_of_neg_mem`: `Sⁿ₊` is a closed convex cone
+  containing no line.
 * `interior_posSemidefCone`: the interior of `Sⁿ₊` in `Sⁿ` is `Sⁿ₊₊`.
-* `dualCone_posSemidefCone`: `(Sⁿ₊)* = Sⁿ₊`.
+* `dual_posSemidefCone`: `(Sⁿ₊)* = Sⁿ₊` for `PointedCone.dual (traceForm n)`.
 
 ## References
 
@@ -82,25 +84,28 @@ def posSemidefCone : Set (symmetricMatrices n) := {X | X.1.PosSemidef}
 Source: Boyd–Vandenberghe, *Convex Optimization*, Section 2.2.5. -/
 def posDefSet : Set (symmetricMatrices n) := {X | X.1.PosDef}
 
-/-- The dual cone of `K ⊆ Sⁿ` for the trace pairing `⟪X, Y⟫ = tr (X * Y)`, taken inside `Sⁿ`.
+/-- The trace pairing `⟪X, Y⟫ = tr (X * Y)` on the space `Sⁿ` of symmetric matrices.
 
-Source: Boyd–Vandenberghe, *Convex Optimization*, Section 2.6.1 and Example 2.24. -/
-def dualCone (K : Set (symmetricMatrices n)) : Set (symmetricMatrices n) :=
-  {Y | ∀ X ∈ K, 0 ≤ (X.1 * Y.1).trace}
+Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.24 (the standard inner product
+`tr (X * Y)` on `Sⁿ`). -/
+noncomputable def traceForm : symmetricMatrices n →ₗ[ℝ] symmetricMatrices n →ₗ[ℝ] ℝ :=
+  LinearMap.mk₂ ℝ (fun X Y => (X.1 * Y.1).trace)
+    (fun X X' Y => by simp [Matrix.add_mul, Matrix.trace_add])
+    (fun c X Y => by simp [Matrix.smul_mul, Matrix.trace_smul])
+    (fun X Y Y' => by simp [Matrix.mul_add, Matrix.trace_add])
+    (fun c X Y => by simp [Matrix.mul_smul, Matrix.trace_smul])
 
 variable {n}
 
 omit [Fintype n] in
-theorem symmetricMatrices_transpose (X : symmetricMatrices n) : X.1ᵀ = X.1 := X.2
-
-omit [Fintype n] in
-theorem isHermitian_symmetricMatrices (X : symmetricMatrices n) : X.1.IsHermitian := by
+private theorem isHermitian_symmetricMatrices (X : symmetricMatrices n) : X.1.IsHermitian := by
   rw [IsHermitian, conjTranspose_eq_transpose_of_trivial]
   exact X.2
 
 /-- A symmetric real matrix is positive semidefinite iff its quadratic form is nonnegative.
 
-Source: derived here. -/
+Source: Boyd–Vandenberghe, *Convex Optimization*, Appendix A.5.2 (definition of positive
+semidefinite). -/
 theorem mem_posSemidefCone_iff (X : symmetricMatrices n) :
     X ∈ posSemidefCone n ↔ ∀ v : n → ℝ, 0 ≤ v ⬝ᵥ X.1 *ᵥ v := by
   simp only [posSemidefCone, Set.mem_ofPred_eq, posSemidef_iff_dotProduct_mulVec,
@@ -109,37 +114,25 @@ theorem mem_posSemidefCone_iff (X : symmetricMatrices n) :
 
 /-- A symmetric real matrix is positive definite iff its quadratic form is positive off zero.
 
-Source: derived here. -/
+Source: Boyd–Vandenberghe, *Convex Optimization*, Appendix A.5.2 (definition of positive
+definite). -/
 theorem mem_posDefSet_iff (X : symmetricMatrices n) :
     X ∈ posDefSet n ↔ ∀ v : n → ℝ, v ≠ 0 → 0 < v ⬝ᵥ X.1 *ᵥ v := by
   simp only [posDefSet, Set.mem_ofPred_eq, posDef_iff_dotProduct_mulVec, star_trivial]
   exact ⟨fun h => h.2, fun h => ⟨isHermitian_symmetricMatrices X, h⟩⟩
 
-theorem continuous_quadratic (v : n → ℝ) :
-    Continuous fun X : symmetricMatrices n => v ⬝ᵥ X.1 *ᵥ v := by
-  have hc : ∀ i j, Continuous fun X : symmetricMatrices n => X.1 i j := fun i j =>
-    (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)
-  simp only [dotProduct, mulVec]
-  exact continuous_finsetSum _ fun i _ => continuous_const.mul
-    (continuous_finsetSum _ fun j _ => (hc i j).mul continuous_const)
-
 omit [Fintype n] in
 /-- `Sⁿ₊` is closed in `Sⁿ`.
 
-Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.15 (the cone is proper); the
-proof is derived here. -/
-theorem isClosed_posSemidefCone [Finite n] : IsClosed (posSemidefCone n) := by
-  have := Fintype.ofFinite n
-  have h : posSemidefCone n = ⋂ v : n → ℝ, {X | 0 ≤ v ⬝ᵥ X.1 *ᵥ v} := by
-    ext X
-    simp [mem_posSemidefCone_iff]
-  rw [h]
-  exact isClosed_iInter fun v => isClosed_le continuous_const (continuous_quadratic v)
+Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.15 (the cone is proper); the proof
+is derived here from Mathlib's closedness of the positive semidefinite matrices. -/
+theorem isClosed_posSemidefCone : IsClosed (posSemidefCone n) :=
+  isClosed_setOfPred_posSemidef.preimage continuous_subtype_val
 
 omit [Fintype n] in
 /-- `Sⁿ₊` is closed under nonnegative scalar multiples.
 
-Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.7. -/
+Source: Boyd–Vandenberghe, *Convex Optimization*, Section 2.2.5 (`Sⁿ₊` is a convex cone). -/
 theorem smul_mem_posSemidefCone {c : ℝ} (hc : 0 ≤ c) {X : symmetricMatrices n}
     (hX : X ∈ posSemidefCone n) : c • X ∈ posSemidefCone n := by
   change (c • X.1).PosSemidef
@@ -148,7 +141,7 @@ theorem smul_mem_posSemidefCone {c : ℝ} (hc : 0 ≤ c) {X : symmetricMatrices 
 omit [Fintype n] in
 /-- `Sⁿ₊` is closed under addition.
 
-Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.7. -/
+Source: Boyd–Vandenberghe, *Convex Optimization*, Section 2.2.5 (`Sⁿ₊` is a convex cone). -/
 theorem add_mem_posSemidefCone {X Y : symmetricMatrices n} (hX : X ∈ posSemidefCone n)
     (hY : Y ∈ posSemidefCone n) : X + Y ∈ posSemidefCone n := by
   change (X.1 + Y.1).PosSemidef
@@ -197,23 +190,26 @@ theorem trace_mul_nonneg {X Y : symmetricMatrices n} (hX : X ∈ posSemidefCone 
   rw [vecMulVec_mul, trace_vecMulVec, star_trivial, dotProduct_comm, ← dotProduct_mulVec]
   exact (mem_posSemidefCone_iff Y).mp hY (v i)
 
-theorem trace_vecMulVec_mul (v : n → ℝ) (Y : Matrix n n ℝ) :
+private theorem trace_vecMulVec_mul (v : n → ℝ) (Y : Matrix n n ℝ) :
     (vecMulVec v v * Y).trace = v ⬝ᵥ Y *ᵥ v := by
   rw [vecMulVec_mul, trace_vecMulVec, dotProduct_comm, ← dotProduct_mulVec]
 
 omit [Fintype n] in
-theorem vecMulVec_mem_symmetricMatrices (v : n → ℝ) :
+private theorem vecMulVec_mem_symmetricMatrices (v : n → ℝ) :
     vecMulVec v v ∈ symmetricMatrices n := by
   change (vecMulVec v v)ᵀ = vecMulVec v v
   ext i j
   simp [vecMulVec_apply, mul_comm]
 
 /-- **The positive semidefinite cone is self-dual.** Inside the space `Sⁿ` of symmetric matrices
-with the trace pairing `⟪X, Y⟫ = tr (X * Y)`, the dual cone of `Sⁿ₊` is `Sⁿ₊`: `tr (X * Y) ≥ 0` for
-every positive semidefinite `X` if and only if `Y` is positive semidefinite.
+with the trace pairing `⟪X, Y⟫ = tr (X * Y)`, the dual cone of `Sⁿ₊` (the set of `Y ∈ Sⁿ` with
+`0 ≤ tr (X * Y)` for every `X ∈ Sⁿ₊`) is `Sⁿ₊`: `tr (X * Y) ≥ 0` for every positive semidefinite
+`X` if and only if `Y` is positive semidefinite.
 
 Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.24. -/
-theorem dualCone_posSemidefCone : dualCone n (posSemidefCone n) = posSemidefCone n := by
+theorem dual_posSemidefCone :
+    (PointedCone.dual (traceForm n) (posSemidefCone n) : Set (symmetricMatrices n)) =
+      posSemidefCone n := by
   ext Y
   refine ⟨fun hY => ?_, fun hY X hX => trace_mul_nonneg hX hY⟩
   rw [mem_posSemidefCone_iff]
@@ -222,10 +218,11 @@ theorem dualCone_posSemidefCone : dualCone n (posSemidefCone n) = posSemidefCone
   have hX : X ∈ posSemidefCone n := by
     change (vecMulVec v v).PosSemidef
     simpa using posSemidef_vecMulVec_self_star v
-  have := hY X hX
-  rwa [show X.1 = vecMulVec v v from rfl, trace_vecMulVec_mul] at this
+  have := hY hX
+  rwa [show traceForm n X Y = (X.1 * Y.1).trace from rfl, show X.1 = vecMulVec v v from rfl,
+    trace_vecMulVec_mul] at this
 
-theorem continuous_quadratic_pair :
+private theorem continuous_quadratic_pair :
     Continuous fun z : symmetricMatrices n × (n → ℝ) => z.2 ⬝ᵥ z.1.1 *ᵥ z.2 := by
   have hs : Continuous fun z : symmetricMatrices n × (n → ℝ) => z.1.1 :=
     continuous_subtype_val.comp continuous_fst
@@ -308,8 +305,7 @@ theorem interior_posSemidefCone [Finite n] : interior (posSemidefCone n) = posDe
   linarith
 
 omit [Fintype n] in
-/-- **`Sⁿ₊` has nonempty interior in `Sⁿ`** (it contains the identity matrix as an interior
-point).
+/-- **`Sⁿ₊` has nonempty interior in `Sⁿ`.**
 
 Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.15. -/
 theorem interior_posSemidefCone_nonempty [Finite n] :

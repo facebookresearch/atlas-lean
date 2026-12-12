@@ -72,6 +72,29 @@ example :
   simp [C₀, B₀, Matrix.vecHead, Matrix.vecTail] at this
   norm_num at this
 
+/-- The row vector `(0 1)`, whose transpose is not in the range of `diag (1, 0)`. -/
+private abbrev B₁ : Matrix (Fin 1) (Fin 2) ℝ := !![0, 1]
+
+/-- With the same singular block `C = diag (1, 0)` and `B = (0 1)`, `C` is positive semidefinite and
+the generalized Schur complement `1 - B C⁺ Bᵀ = 1` is positive semidefinite, but the range
+condition fails, so the block matrix is not positive semidefinite: the range condition is not
+implied by the other two. -/
+example :
+    C₀.PosSemidef ∧ ((!![1] : Matrix (Fin 1) (Fin 1) ℝ) - B₁ * C₀ * B₁ᵀ).PosSemidef ∧
+      ¬ (Matrix.fromBlocks (!![1] : Matrix (Fin 1) (Fin 1) ℝ) B₁ B₁ᵀ C₀).PosSemidef := by
+  refine ⟨C₀_posSemidef, ?_, ?_⟩
+  · have : (!![1] : Matrix (Fin 1) (Fin 1) ℝ) - B₁ * C₀ * B₁ᵀ = 1 := by
+      ext i j
+      fin_cases i
+      fin_cases j
+      simp [C₀, B₁, Matrix.vecHead, Matrix.vecTail]
+    rw [this]
+    exact Matrix.PosSemidef.one
+  · rw [posSemidef_fromBlocks_iff_of_isMoorePenroseInverse _ _ isMoorePenroseInverse_C₀]
+    rintro ⟨-, h, -⟩
+    have := congrFun (congrFun h 1) 0
+    simp [C₀, B₁, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail] at this
+
 /-- With `C = 0` the Moore–Penrose inverse is `0` and the range condition fails for any `B ≠ 0`,
 so no choice of the corner block makes `[[A, 1], [1, 0]]` positive semidefinite. -/
 example (a : ℝ) :

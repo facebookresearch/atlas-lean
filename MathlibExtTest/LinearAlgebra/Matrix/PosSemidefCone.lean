@@ -66,12 +66,31 @@ example : signs ∉ posSemidefCone (Fin 2) := by
   norm_num at this
 
 /-- By self-duality, `diag (1, -1)` is therefore not in the dual cone either. -/
-example : signs ∉ dualCone (Fin 2) (posSemidefCone (Fin 2)) := by
-  rw [dualCone_posSemidefCone]
-  rw [mem_posSemidefCone_iff]
+example : signs ∉ (PointedCone.dual (traceForm (Fin 2)) (posSemidefCone (Fin 2)) :
+    Set (symmetricMatrices (Fin 2))) := by
+  rw [dual_posSemidefCone, mem_posSemidefCone_iff]
   intro h
   have := h ![0, 1]
   simp [signs, dotProduct, Matrix.mulVec, Fin.sum_univ_two] at this
+  norm_num at this
+
+/-- The dual cone of the set `{ones}` directly from the definition: `diag (1, -1)` pairs with the
+all-ones matrix to `tr (ones * diag (1, -1)) = 0 ≥ 0`, so it is in the dual of `{ones}`, although
+it is not positive semidefinite. -/
+example :
+    signs ∈ (PointedCone.dual (traceForm (Fin 2)) {ones} : Set (symmetricMatrices (Fin 2))) := by
+  intro X hX
+  rw [Set.mem_singleton_iff] at hX
+  subst hX
+  simp [traceForm, ones, signs, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- The trace pairing of the all-ones matrix with `-ones` is negative, so `-ones` is not in the
+dual of `{ones}`. -/
+example : -ones ∉ (PointedCone.dual (traceForm (Fin 2)) {ones} :
+    Set (symmetricMatrices (Fin 2))) := by
+  intro h
+  have := h (Set.mem_singleton ones)
+  simp [traceForm, ones, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two] at this
   norm_num at this
 
 /-- The cone is pointed: the zero matrix is the only one in the cone whose negative is too. -/
@@ -79,10 +98,7 @@ example (X : symmetricMatrices (Fin 2)) (h : X ∈ posSemidefCone (Fin 2))
     (h' : -X ∈ posSemidefCone (Fin 2)) : X = 0 :=
   eq_zero_of_mem_of_neg_mem h h'
 
-/-- The trace pairing of two positive semidefinite matrices is nonnegative; here
-`tr (ones * ones) = 4`. -/
-example : (ones.1 * ones.1).trace = 4 := by
-  simp [ones, Matrix.trace, Fin.sum_univ_two]
-  norm_num
+/-- The trace pairing of two positive semidefinite matrices is nonnegative. -/
+example : 0 ≤ (ones.1 * ones.1).trace := trace_mul_nonneg ones_mem ones_mem
 
 end MathlibExtTest.LinearAlgebra.Matrix.PosSemidefCone

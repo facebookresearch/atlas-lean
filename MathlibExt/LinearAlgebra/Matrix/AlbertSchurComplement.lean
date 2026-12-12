@@ -17,21 +17,23 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # The generalized Schur complement criterion for positive semidefiniteness
 
-For real matrices `A`, `B`, `C`, the symmetric block matrix `[[A, B], [Bᵀ, C]]` is positive
-semidefinite if and only if `C` is positive semidefinite, the columns of `Bᵀ` lie in the range of
-`C` (that is, `(1 - C C⁺) Bᵀ = 0`) and the generalized Schur complement `A - B C⁺ Bᵀ` is positive
-semidefinite. Here `C⁺ = Matrix.moorePenrose C` is the Moore–Penrose inverse. For an invertible
-`C` the range condition is automatic, `C⁺ = C⁻¹`, and the criterion is Mathlib's
-`Matrix.PosSemidef.fromBlocks₂₂`.
+For real matrices `A`, `B`, `C` indexed by finite types (possibly empty), the block matrix
+`[[A, B], [Bᵀ, C]]` is positive semidefinite if and only if `C` is positive semidefinite, the range
+condition `(1 - C C⁺) Bᵀ = 0` holds and the generalized Schur complement `A - B C⁺ Bᵀ` is positive
+semidefinite. Here `C⁺ = Matrix.moorePenrose C` is the Moore–Penrose inverse, and the range
+condition says exactly that the range of `Bᵀ` lies in the range of `C`
+(`sub_mul_moorePenrose_mul_eq_zero_iff`). For a positive definite `C` the range condition is
+automatic, `C⁺ = C⁻¹`, and the criterion is Mathlib's `Matrix.PosSemidef.fromBlocks₂₂`.
 
-The statement is the generalized Schur complement criterion of A. Albert, "Conditions for positive
-and nonnegative definiteness in terms of pseudoinverses", SIAM J. Appl. Math. 17 (1969) 434–440
-(Theorem 1), as presented in S. Boyd and L. Vandenberghe, *Convex Optimization*, Cambridge
-University Press (2004), Appendix A.5.5.
+The criterion is Albert's theorem (A. Albert, "Conditions for positive and nonnegative definiteness
+in terms of pseudoinverses", SIAM J. Appl. Math. 17 (1969) 434–440), in the form stated in
+S. Boyd and L. Vandenberghe, *Convex Optimization*, Cambridge University Press (2004),
+Appendix A.5.5.
 
 ## Main results
 
 * `posSemidef_fromBlocks_iff`: Albert's criterion.
+* `sub_mul_moorePenrose_mul_eq_zero_iff`: the range condition as a range inclusion.
 * `posSemidef_fromBlocks_iff_of_isMoorePenroseInverse`: the same criterion for any matrix `X`
   satisfying the four Penrose equations for `C`.
 -/
@@ -43,7 +45,7 @@ namespace MathlibExt.LinearAlgebra.Matrix.AlbertSchurComplement
 variable {m n : Type*} [Fintype m] [Fintype n]
 
 -- The Moore–Penrose inverse of a symmetric matrix is symmetric, by uniqueness.
-theorem transpose_moorePenrose {C : Matrix n n ℝ} (hC : Cᵀ = C) :
+private theorem transpose_moorePenrose {C : Matrix n n ℝ} (hC : Cᵀ = C) :
     (moorePenrose C)ᵀ = moorePenrose C := by
   obtain ⟨h1, h2, h3, h4⟩ := isMoorePenroseInverse_moorePenrose C
   have h : IsMoorePenroseInverse C (moorePenrose C)ᵀ := by
@@ -54,15 +56,7 @@ theorem transpose_moorePenrose {C : Matrix n n ℝ} (hC : Cᵀ = C) :
     · simpa [transpose_mul, hC] using h3.symm
   exact h.eq_moorePenrose
 
--- A symmetric matrix commutes with its Moore–Penrose inverse.
-theorem mul_moorePenrose_comm {C : Matrix n n ℝ} (hC : Cᵀ = C) :
-    C * moorePenrose C = moorePenrose C * C := by
-  obtain ⟨_, _, h3, _⟩ := isMoorePenroseInverse_moorePenrose C
-  have := transpose_moorePenrose hC
-  calc C * moorePenrose C = (C * moorePenrose C)ᵀ := h3.symm
-    _ = moorePenrose C * C := by rw [transpose_mul, this, hC]
-
-theorem congruence_cancel {ι : Type*} [Fintype ι] [DecidableEq ι] (P Q D : Matrix ι ι ℝ)
+private theorem congruence_cancel {ι : Type*} [Fintype ι] [DecidableEq ι] (P Q D : Matrix ι ι ℝ)
     (hPQ : P * Q = 1) :
     Qᵀ * (Pᵀ * D * P) * Q = D := by
   calc Qᵀ * (Pᵀ * D * P) * Q = (P * Q)ᵀ * D * (P * Q) := by
@@ -74,13 +68,13 @@ section
 
 variable [DecidableEq m] [DecidableEq n]
 
-theorem lowerUnitary_mul (Z : Matrix n m ℝ) :
+private theorem lowerTriangular_mul_neg (Z : Matrix n m ℝ) :
     fromBlocks (1 : Matrix m m ℝ) 0 Z (1 : Matrix n n ℝ) *
       fromBlocks (1 : Matrix m m ℝ) 0 (-Z) (1 : Matrix n n ℝ) = 1 := by
   rw [fromBlocks_multiply]
   simp [fromBlocks_one]
 
-theorem fromBlocks_eq_congruence (A : Matrix m m ℝ) (B : Matrix m n ℝ) {C : Matrix n n ℝ}
+private theorem fromBlocks_eq_congruence (A : Matrix m m ℝ) (B : Matrix m n ℝ) {C : Matrix n n ℝ}
     (hC : Cᵀ = C) (hR : C * moorePenrose C * Bᵀ = Bᵀ) :
     fromBlocks A B Bᵀ C =
       (fromBlocks (1 : Matrix m m ℝ) 0 (moorePenrose C * Bᵀ) (1 : Matrix n n ℝ))ᵀ *
@@ -105,8 +99,9 @@ theorem fromBlocks_eq_congruence (A : Matrix m m ℝ) (B : Matrix m n ℝ) {C : 
     exact hR.symm
 
 omit [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] in
-theorem posSemidef_fromBlocks_diag [Finite m] [Finite n] {S : Matrix m m ℝ} {C : Matrix n n ℝ}
-    (hS : S.PosSemidef) (hC : C.PosSemidef) : (fromBlocks S 0 0 C).PosSemidef := by
+private theorem posSemidef_fromBlocks_diag [Finite m] [Finite n] {S : Matrix m m ℝ}
+    {C : Matrix n n ℝ} (hS : S.PosSemidef) (hC : C.PosSemidef) :
+    (fromBlocks S 0 0 C).PosSemidef := by
   have := Fintype.ofFinite m
   have := Fintype.ofFinite n
   refine PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun v => ?_
@@ -150,16 +145,14 @@ theorem sub_mul_moorePenrose_mul_eq_zero_iff (B : Matrix m n ℝ)
     simpa [mulVec_single_one] using congrFun (hall (Pi.single j 1)) i
 
 omit [Fintype m] [DecidableEq m] in
-/-- **Albert's generalized Schur complement criterion.** For real matrices `A`, `B`, `C`, the
-symmetric block matrix `[[A, B], [Bᵀ, C]]` is positive semidefinite if and only if `C` is positive
-semidefinite, the range condition `(1 - C C⁺) Bᵀ = 0` holds (equivalently, the columns of `Bᵀ` lie
-in the range of `C`), and the generalized Schur complement `A - B C⁺ Bᵀ` is positive semidefinite,
-where `C⁺ = Matrix.moorePenrose C` is the Moore–Penrose inverse of `C`.
+/-- **Albert's generalized Schur complement criterion.** For real matrices `A`, `B`, `C` (with `C`
+square), the block matrix `[[A, B], [Bᵀ, C]]` is positive semidefinite if and only if `C` is
+positive semidefinite, `(1 - C C⁺) Bᵀ = 0`, and the generalized Schur complement `A - B C⁺ Bᵀ` is
+positive semidefinite, where `C⁺ = Matrix.moorePenrose C` is the Moore–Penrose inverse of `C`.
 
-Source: A. Albert, "Conditions for positive and nonnegative definiteness in terms of
-pseudoinverses", SIAM J. Appl. Math. 17 (1969), Theorem 1, as stated in S. Boyd and
-L. Vandenberghe, *Convex Optimization*, Appendix A.5.5 ("Schur complement with singular `A`"),
-there with the roles of the diagonal blocks exchanged. -/
+Source: S. Boyd and L. Vandenberghe, *Convex Optimization*, Appendix A.5.5 ("Schur complement with
+singular `A`"), where the roles of the diagonal blocks are exchanged; this is Albert's theorem
+(A. Albert, SIAM J. Appl. Math. 17 (1969) 434–440). -/
 theorem posSemidef_fromBlocks_iff [Finite m] (A : Matrix m m ℝ) (B : Matrix m n ℝ)
     (C : Matrix n n ℝ) :
     (fromBlocks A B Bᵀ C).PosSemidef ↔
@@ -177,7 +170,6 @@ theorem posSemidef_fromBlocks_iff [Finite m] (A : Matrix m m ℝ) (B : Matrix m 
       rwa [heq] at h
     have hCs : Cᵀ = C := by simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hC.1
     have hXs := transpose_moorePenrose hCs
-    have hcomm := mul_moorePenrose_comm hCs
     obtain ⟨h1, h2, -, -⟩ := isMoorePenroseInverse_moorePenrose C
     -- every vector killed by `C` is killed by `B`
     have hker : ∀ w : n → ℝ, C *ᵥ w = 0 → B *ᵥ w = 0 := by
@@ -210,7 +202,7 @@ theorem posSemidef_fromBlocks_iff [Finite m] (A : Matrix m m ℝ) (B : Matrix m 
       have hQ := hM.conjTranspose_mul_mul_same
         (fromBlocks (1 : Matrix m m ℝ) 0 (-(moorePenrose C * Bᵀ)) (1 : Matrix n n ℝ))
       rw [fromBlocks_eq_congruence A B hCs hR, conjTranspose_eq_transpose_of_trivial,
-        congruence_cancel _ _ _ (lowerUnitary_mul (moorePenrose C * Bᵀ))] at hQ
+        congruence_cancel _ _ _ (lowerTriangular_mul_neg (moorePenrose C * Bᵀ))] at hQ
       exact hQ
     have h := hD.submatrix (Sum.inl : m → m ⊕ n)
     have heq : (fromBlocks (A - B * moorePenrose C * Bᵀ) 0 0 C).submatrix Sum.inl Sum.inl =
@@ -234,7 +226,9 @@ theorem posSemidef_fromBlocks_iff [Finite m] (A : Matrix m m ℝ) (B : Matrix m 
 omit [Fintype m] [DecidableEq m] in
 /-- Albert's criterion for any matrix `X` satisfying the four Penrose equations for `C`.
 
-Source: as for `posSemidef_fromBlocks_iff`. -/
+Source: S. Boyd and L. Vandenberghe, *Convex Optimization*, Appendix A.5.5, with the roles of the
+diagonal blocks exchanged; the form for an arbitrary matrix satisfying the four Penrose equations is
+derived here, since those equations determine the Moore–Penrose inverse uniquely. -/
 theorem posSemidef_fromBlocks_iff_of_isMoorePenroseInverse [Finite m] (A : Matrix m m ℝ)
     (B : Matrix m n ℝ) {C X : Matrix n n ℝ} (hX : IsMoorePenroseInverse C X) :
     (fromBlocks A B Bᵀ C).PosSemidef ↔
