@@ -6,7 +6,7 @@ Indeed, for every $M\ge 0$ the polynomial
 
 $$f(z)=M\left(\frac{z-p}{r}\right)^n$$
 
-has modulus $M$ on that circle and has $c_n=M/r^n$.
+is such that the supremum of $|f|$ on that circle is $M$ and $|c_n|=M/r^n$.
 
 ## Depends on
 
