@@ -28,7 +28,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Draghici, Haase and Manea write: "The full first-order theory of generalised Semënov arithmetic is known to be undecidable [11]." (Section 2.3), where their reference [11] is an unpublished manuscript. They also write: "Moreover, since we are interpreting numbers over non-negative integers, we can define the order relation in existential Semënov arithmetic. This enables us to without loss of generality assume that existential formulas of Semënov arithmetic are positive, since $\neg(x = y) \equiv x < y \vee y < x$ and $\neg(x = 2^y) \equiv \exists z\; z = 2^y \wedge \neg(x = z)$." (Section 2.3). The first claim rests on an unpublished manuscript and the source gives no proof of either.
+The source's claims beyond the statement above. Draghici, Haase and Manea write: "The full first-order theory of generalised Semënov arithmetic is known to be undecidable [11]." (Section 2.3), where their reference [11] is an unpublished manuscript. They also write: "Moreover, since we are interpreting numbers over non-negative integers, we can define the order relation in existential Semënov arithmetic. This enables us to without loss of generality assume that existential formulas of Semënov arithmetic are positive, since $\neg(x = y) \equiv x < y \vee y < x$ and $\neg(x = 2^y) \equiv \exists z\; z = 2^y \wedge \neg(x = z)$." (Section 2.3). The first claim rests on an unpublished manuscript, and the source justifies the second only by the displayed equivalences.
 
 ## Sources
 

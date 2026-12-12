@@ -19,7 +19,7 @@ Consider the existential fragment of [generalised Semënov arithmetic](generalis
 
 ## Remarks
 
-The source's claims beyond the statement above. Draghici, Haase and Manea write: "Note that obtaining an elementary upper bound is non-trivial since, e.g., the family of formulas $\Phi_n$ above shows that smallest solution of an existential formula can be non-elementary in bit-length." (Section 1). They also write: "It is clear that generalised Semënov arithmetic is PSPACE-hard since it can readily express the DFA intersection non-emptiness problem, but this still leaves a considerable gap with respect to the EXPSPACE upper bound we established." (Section 7). The source states the PSPACE-hardness without proof.
+The source's claims beyond the statement above. Draghici, Haase and Manea define "the family of formulas $\Phi_n \equiv x_1 = 1 \wedge \bigwedge_{1 \le i \le n} x_{i+1} = 2^{x_i} \wedge y < x_n$" (Section 1) and write: "Note that obtaining an elementary upper bound is non-trivial since, e.g., the family of formulas $\Phi_n$ above shows that smallest solution of an existential formula can be non-elementary in bit-length." (Section 1). They also write: "It is clear that generalised Semënov arithmetic is PSPACE-hard since it can readily express the DFA intersection non-emptiness problem, but this still leaves a considerable gap with respect to the EXPSPACE upper bound we established." (Section 7). The source states the PSPACE-hardness without proof.
 
 ## Sources
 

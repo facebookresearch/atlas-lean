@@ -1,6 +1,6 @@
 # Restricted labelled affine VASS
 
-A restricted LAVASS is an LAVASS whose counters come in pairs, in which the first counter of each pair is only incremented, and from its first increment on at every transition, the second counter is only doubled or doubled plus one, and a configuration is accepting when the two counters of every pair are equal.
+A restricted LAVASS is an LAVASS whose counters come in pairs, in which the first counter of each pair is left unchanged or incremented, and is incremented at every transition from its first increment on, the second counter is only doubled or doubled plus one, and a configuration is accepting when the two counters of every pair are equal.
 
 Write $\mathrm{id}$ for the map $x \mapsto x$, $\mathrm{++}$ for $x \mapsto x + 1$, and $\times 2$ and $\times 2{+}1$ for $x \mapsto 2x$ and $x \mapsto 2x + 1$. An [LAVASS](labelled-affine-vector-addition-systems-with-states.md) is *restricted* if it has an even number $2d$ of counters, called $x_i, y_i$ for $1 \le i \le d$, such that every pair $(x_i, y_i)$, with $x_i$ the first counter (its *$x$-counter*) and $y_i$ the second (its *$y$-counter*), satisfies:
 
