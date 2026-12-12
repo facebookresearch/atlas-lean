@@ -262,7 +262,7 @@ private theorem signed_current_nonneg (h : Stationary l t ψ θ μ p u b) (e : �
       exact hmk.trans (hK q (by omega)).le
   have hneg := hmk.trans_lt hk
   cases m with
-  | zero => simpa [J, current_zero h] using hneg
+  | zero => simp [J, current_zero h] at hneg
   | succ n =>
     obtain ⟨_, ht, hψ, hθ, hm⟩ := h.rates
     have hrec : μ * (n + 1 : ℝ) * (J (n + 2) - J (n + 1)) =
@@ -303,7 +303,7 @@ private theorem signed_current_sum (h : Stationary l t ψ θ μ p u b) (e : ℝ)
     push_cast
     linarith only [eqn, mul_nonneg (div_nonneg hθ.le hk.le) (hJ (n + 1)),
       mul_le_mul_of_nonneg_right hd (hJ (n + 1))]
-  have prefix (m : ℕ) : ψ * (∑ n ∈ Finset.range m, J (n + 1)) ≤
+  have hpartial (m : ℕ) : ψ * (∑ n ∈ Finset.range m, J (n + 1)) ≤
       ψ * d * (∑ n ∈ Finset.range m, u (n + 1)) + F m - F 0 := by
     induction m with
     | zero => simp
@@ -319,7 +319,7 @@ private theorem signed_current_sum (h : Stationary l t ψ θ μ p u b) (e : ℝ)
   have hineq := le_of_tendsto_of_tendsto'
     ((shifted hs hz).tendsto_sum_nat.const_mul ψ)
     ((hu.tendsto_sum_nat.const_mul (ψ * d)).add hlim)
-    (fun m => (prefix m).trans (by linarith only [endBound m]))
+    (fun m => (hpartial m).trans (by linarith only [endBound m]))
   simp only [mul_zero, add_zero] at hineq
   have hup : ψ * d * (p - u 0) ≤ ψ * (d * p) := by
     nlinarith only [mul_nonneg (mul_nonneg hψ.le he) (h.nonneg 0).1,
@@ -356,5 +356,119 @@ theorem occupancy_bounds (h : Stationary l t ψ θ μ p u b) :
       constructor <;> linarith only [h1, h2]
   constructor <;> nlinarith only [congrArg (μ * ·) hflux,
     mul_le_mul_of_nonneg_right hmean.1 hψ.le, mul_le_mul_of_nonneg_right hmean.2 hψ.le]
+
+private lemma poisson_step (r : ℝ≥0) (n : ℕ) :
+    (n + 1 : ℝ) * (ProbabilityTheory.poissonMeasure r).real {n + 1} =
+      (r : ℝ) * (ProbabilityTheory.poissonMeasure r).real {n} := by
+  simp only [ProbabilityTheory.poissonMeasure_real_singleton, Nat.factorial_succ, Nat.cast_mul,
+    Nat.cast_succ, pow_succ]
+  field_simp
+  <;> ring
+
+private lemma poisson_sum (r : ℝ≥0) :
+    HasSum (fun n : ℕ => (ProbabilityTheory.poissonMeasure r).real {n}) 1 := by
+  simpa only [ProbabilityTheory.poissonMeasure_real_singleton] using
+    ProbabilityTheory.hasSum_one_poissonMeasure r
+
+private lemma identify_poisson (r : ℝ≥0) {f : ℕ → ℝ} {a : ℝ} (hf : HasSum f a)
+    (hstep : ∀ n : ℕ, (n + 1 : ℝ) * f (n + 1) = (r : ℝ) * f n) (n : ℕ) :
+    f n = a * (ProbabilityTheory.poissonMeasure r).real {n} := by
+  let q := fun k : ℕ => (ProbabilityTheory.poissonMeasure r).real {k}
+  have h0 : 0 < q 0 := by simp [q, ProbabilityTheory.poissonMeasure_real_singleton, Real.exp_pos]
+  have scale (k : ℕ) : f k * q 0 = f 0 * q k := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      apply mul_left_cancel₀ (show (k + 1 : ℝ) ≠ 0 by positivity)
+      have hq : (k + 1 : ℝ) * q (k + 1) = (r : ℝ) * q k := poisson_step r k
+      linear_combination q 0 * hstep k - f 0 * hq + (r : ℝ) * ih
+  have hs : HasSum (fun k => f 0 * q k) (a * q 0) :=
+    (hf.mul_right (q 0)).congr_fun fun k => (scale k).symm
+  have hbase : a * q 0 = f 0 := by simpa using hs.unique ((poisson_sum r).mul_left (f 0))
+  change f n = a * q n
+  apply mul_right_cancel₀ h0.ne'
+  linear_combination scale n - q n * hbase
+
+/-- In a normalized stationary law with equal positive production rates `l` and positive
+binding, release and decay rates `ψ, θ, μ`, the unbound probability is `μθ/(μθ+lψ)`.
+Conditionally on either promoter state the **free** count has Poisson law of mean `l/μ`:
+its mass at `n` is `u n / p` when unbound and `b (n+1) / (1-p)` when bound.
+
+Sources: Martin Jansen, arXiv:1403.3265v1, Corollary 2.3, (2.16), and §4.5, (4.1). -/
+theorem equal_production_law (h : Stationary l l ψ θ μ p u b) :
+    let r : NNReal := ⟨l / μ, div_nonneg h.rates.1.le h.rates.2.2.2.2.le⟩
+    p = μ * θ / (μ * θ + l * ψ) ∧ ∀ n : ℕ,
+      u n / p = (ProbabilityTheory.poissonMeasure r).real {n} ∧
+      b (n + 1) / (1 - p) = (ProbabilityTheory.poissonMeasure r).real {n} := by
+  intro r
+  obtain ⟨hl, _, hψ, hθ, hm⟩ := h.rates
+  obtain ⟨ha, hb⟩ := occupancy_bounds h
+  simp only [min_self, max_self] at ha hb
+  have hp := le_antisymm hb ha
+  have hp0 : 0 < p := hp ▸ div_pos (mul_pos hm hθ) (by positivity)
+  have hpb : 0 < 1 - p := sub_pos.mpr (hp ▸ (div_lt_one (by positivity)).2 (by nlinarith))
+  have zeroJ (n : ℕ) : current l μ u n = 0 := by
+    have h1 := signed_current_nonneg h 1 (by simp) n
+    have h2 := signed_current_nonneg h (-1) (by simp) n
+    linarith
+  have hu (n : ℕ) : (n + 1 : ℝ) * u (n + 1) = (r : ℝ) * u n := by
+    change _ = l / μ * u n
+    rw [div_mul_eq_mul_div, eq_div_iff hm.ne']
+    simpa only [current, sub_eq_zero, mul_assoc, mul_comm μ] using (zeroJ n).symm
+  have hbound (n : ℕ) : (n + 1 : ℝ) * b (n + 2) = (r : ℝ) * b (n + 1) := by
+    change _ = l / μ * b (n + 1)
+    rw [div_mul_eq_mul_div, eq_div_iff hm.ne']
+    have hx := current_bound h (n + 1)
+    rw [zeroJ] at hx
+    push_cast at hx
+    linarith only [hx]
+  refine ⟨hp, fun n => ⟨(div_eq_iff hp0.ne').2 ?_, (div_eq_iff hpb.ne').2 ?_⟩⟩
+  · simpa only [mul_comm p] using identify_poisson r h.mass.1 hu n
+  · simpa only [mul_comm (1 - p)] using identify_poisson r (shifted h.mass.2 h.bound_zero) hbound n
+
+/-- At five unit rates there is a normalized stationary law with unbound probability `1/2`
+for which the conditional mass of **total** count zero given a bound promoter is zero,
+whereas the Poisson(1) mass at zero is `exp(-1)`, strictly positive. Thus the total bound-row
+count does not have that Poisson law, even in this equal-production case.
+
+Sources: derived here from Martin Jansen, arXiv:1403.3265v1, §2.1 (state space and (2.1))
+and §4.5 (equal-rate stationary law). -/
+theorem unit_rate_bound_total_counterexample :
+    ∃ u b : ℕ → ℝ, Stationary 1 1 1 1 1 (1 / 2) u b ∧
+      b 0 / (1 - 1 / 2) = 0 ∧ (ProbabilityTheory.poissonMeasure 1).real {(0 : ℕ)} = Real.exp (-1) ∧
+      b 0 / (1 - 1 / 2) ≠ Real.exp (-1) := by
+  let q := fun n : ℕ => (ProbabilityTheory.poissonMeasure 1).real {n}
+  let u := fun n : ℕ => (1 / 2 : ℝ) * q n
+  let b : ℕ → ℝ := fun n => Nat.casesOn n 0 u
+  have hs : HasSum u (1 / 2) := by simpa [u, q] using (poisson_sum 1).mul_left (1 / 2)
+  have hu (n : ℕ) : (n + 1 : ℝ) * u (n + 1) = u n := by
+    have hq := poisson_step 1 n
+    simp only [NNReal.coe_one, one_mul] at hq
+    change _ * (1 / 2 * _) = 1 / 2 * _
+    linear_combination (1 / 2 : ℝ) * hq
+  have hb (n : ℕ) : (n : ℝ) * u n = b n := by
+    cases n with
+    | zero => simp [b]
+    | succ n => simpa only [Nat.cast_succ] using hu n
+  have hu0 (n : ℕ) : 0 ≤ u n := by
+    exact mul_nonneg (by norm_num) (measureReal_nonneg)
+  refine ⟨u, b, ⟨by norm_num, fun n => ⟨hu0 n, ?_⟩, ⟨hs, ?_⟩, rfl, ?_, ?_, ?_⟩, ?_⟩
+  · cases n with
+    | zero => exact le_rfl
+    | succ n => exact hu0 n
+  · apply (hasSum_nat_add_iff' (f := b) 1).1
+    simpa [b] using hs
+  · simpa using (hu 0).symm
+  · intro n
+    change (1 + (1 + 1) * (n + 1 : ℝ)) * u (n + 1) =
+      1 * u n + 1 * (n + 2 : ℝ) * u (n + 2) + 1 * u n
+    have hnext := hu (n + 1)
+    push_cast at hnext
+    linarith only [hu n, hnext]
+  · intro n
+    change (1 + 1 + 1 * (n : ℝ)) * u n =
+      1 * b n + 1 * (n + 1 : ℝ) * u (n + 1) + 1 * (n + 1 : ℝ) * u (n + 1)
+    linarith only [hu n, hb n]
+  · simp [b, ProbabilityTheory.poissonMeasure_real_singleton, (Real.exp_pos (-1)).ne']
 
 end SelfRegulatingGene
