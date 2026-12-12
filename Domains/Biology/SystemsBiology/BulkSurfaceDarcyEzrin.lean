@@ -394,7 +394,7 @@ theorem Cell.energy_hasDerivAt {d : ℕ} (C : Cell d) (k : Kinetics) (ε t : ℝ
     ring
   have hh := (hasDerivAt_integral_of_dominated_loc_of_lip hN hmeas hfinite
     hi'.neg.aestronglyMeasurable hlip hB hdiff).2
-  simpa only [integral_neg, ← he'] using hh
+  simpa only [Pi.neg_apply, integral_neg, ← he'] using hh
 
 end
 
