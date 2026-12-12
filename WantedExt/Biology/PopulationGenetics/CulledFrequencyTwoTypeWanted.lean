@@ -21,10 +21,12 @@ process exists and is the limit of the culling chains; under polynomial interact
 is moment dual to the block-counting chain; and as the total mass grows it converges to the
 solution of a deterministic ODE.
 
-The `L¹`-Lipschitz dependence of Proposition 3.2 is **not** stated: it compares two solutions
-driven by the same noise, which needs the strong (noise-driven) formulation this module does
-not have — the martingale problem fixes only the law. The Feller property is not stated
-either.
+Proposition 3.2's `L¹`-Lipschitz dependence is stated as a coupling: from any two initial
+frequencies there are solutions on one space whose expected distance is Lipschitz in the
+initial distance, with a time-dependent constant, which is what the source's estimate for
+solutions driven by the same noise gives. The Feller property is stated as weak continuity
+of the law in the initial frequency together with convergence to the initial point as
+`t ↓ 0`.
 
 ## References
 
@@ -48,15 +50,20 @@ namespace WantedExt.Biology.PopulationGenetics.CulledFrequencyTwoTypeWanted
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- **The culled frequency process exists and is the limit of the culling chains.** For a
-fixed total mass `z > 0` and every initial frequency the martingale problem for
-`freqGenerator` has a solution on some probability space, its one-dimensional laws are
-determined by the initial frequency, and the culling chains of parameter `n`, whose jump
-kernels are the page's, converge in law in the Skorokhod space to it whenever their initial
-frequencies converge.
+/-- **The culled frequency process: existence, uniqueness in law, Lipschitz dependence, the
+Feller property, and the culling limit.** For a fixed total mass `z > 0` and every initial
+frequency the martingale problem for `freqGenerator` has a solution on some probability
+space; its one-dimensional laws are determined by the initial frequency; two solutions can
+be coupled so that their expected distance is Lipschitz in the initial distance; the law at
+time `t` depends continuously on the initial frequency and collapses to it as `t ↓ 0`; and
+the culling chains of parameter `n`, whose jump kernels are the page's, converge in law in
+the Skorokhod space to the process whenever their initial frequencies converge.
 
 Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
-Springer (2025), 241–275, Section 3, Propositions 3.1 and 3.3 and Theorem 3.1 (numbering of
+Springer (2025), 241–275, Section 3: Proposition 3.2 (existence, uniqueness and the
+`L¹`-Lipschitz estimate), Proposition 3.3 (the generator) and Theorem 3.1 (the culling
+limit); the uniqueness of the martingale problem's laws is derived from the source's strong
+uniqueness by Yamada–Watanabe and Kurtz, not stated there (numbering of
 arXiv:2406.04255v1). -/
 theorem_wanted exists_culledFrequency {M : Model} (hM : M.IsAdmissible) {z ε L : ℝ}
     (hz : 0 < z) (hε : 0 < ε) (hεz : ε < z) (hzL : z < L) {T : ℝ} (hT : 0 < T) :
@@ -72,6 +79,23 @@ theorem_wanted exists_culledFrequency {M : Model} (hM : M.IsAdmissible) {z ε L 
           IsCulledFrequency M z ℱ₁ prob₁ R₁ → IsCulledFrequency M z ℱ₂ prob₂ R₂ →
           prob₁.map (R₁ 0) = prob₂.map (R₂ 0) →
           ∀ t : ℝ≥0, prob₁.map (R₁ t) = prob₂.map (R₂ t)) ∧
+      (∃ K : ℝ → ℝ, ∀ r ∈ Icc (0 : ℝ) 1, ∀ s ∈ Icc (0 : ℝ) 1,
+        ∃ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (prob : Measure Ω')
+          (ℱ : @Filtration Ω' ℝ≥0 _ mΩ') (R R' : ℝ≥0 → Ω' → ℝ),
+          IsProbabilityMeasure prob ∧ IsCulledFrequency M z ℱ prob R ∧
+            IsCulledFrequency M z ℱ prob R' ∧ (∀ᵐ ω ∂prob, R 0 ω = r) ∧
+            (∀ᵐ ω ∂prob, R' 0 ω = s) ∧
+            ∀ t : ℝ≥0, (∫ ω, |R t ω - R' t ω| ∂prob) ≤ K t * |r - s|) ∧
+      (∀ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (prob : Measure Ω')
+          (ℱ : @Filtration Ω' ℝ≥0 _ mΩ') (R : ℝ → ℝ≥0 → Ω' → ℝ),
+          IsProbabilityMeasure prob →
+          (∀ r ∈ Icc (0 : ℝ) 1, IsCulledFrequency M z ℱ prob (R r) ∧
+            ∀ᵐ ω ∂prob, R r 0 ω = r) →
+          (∀ t : ℝ≥0, ∀ g : ℝ → ℝ, Continuous g → (∃ c : ℝ, ∀ y, |g y| ≤ c) →
+            ContinuousOn (fun r => ∫ ω, g (R r t ω) ∂prob) (Icc (0 : ℝ) 1)) ∧
+          ∀ r ∈ Icc (0 : ℝ) 1, ∀ g : ℝ → ℝ, Continuous g → (∃ c : ℝ, ∀ y, |g y| ≤ c) →
+            Tendsto (fun t : ℝ≥0 => ∫ ω, g (R r t ω) ∂prob) (nhdsWithin 0 (Ioi 0))
+              (𝓝 (g r))) ∧
       ∀ ρ : ℕ → ℝ → Measure ℝ, (∀ n, IsCullKernel M z ε L n (ρ n)) →
         ∀ (prob : Measure Ω) (_ : IsProbabilityMeasure prob) (ℱ : Filtration ℝ≥0 mΩ)
           (Rbar : ℕ → ℝ≥0 → Ω → ℝ) (R : ℝ≥0 → Ω → ℝ),

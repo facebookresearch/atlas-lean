@@ -36,8 +36,9 @@ the page's item 1 is not stated here.
 
 * `Model`, `Model.IsAdmissible`: the data of the two-type process and the source's standing
   assumptions.
-* `pairGenerator`, `IsPairSolution`, `cullTime`, `IsCullKernel`: the two-type process, the
-  culling time and the jump kernel of the culling chain.
+* `pairGenerator`, `IsPairSolution`, `IsStoppedPairSolution`, `cullTime`, `IsCullKernel`:
+  the two-type process, its stopped martingale problem, the culling time and the jump kernel
+  of the culling chain.
 * `diffusionCoeff`, `selectionDrift`, `interactionDrift`, `freqGenerator`,
   `IsCulledFrequency`: the frequency diffusion coefficient
   `2r(1-r)[(1-r)c₁ + r c₂]/z`, the two drifts, the generator of the frozen-mass frequency
@@ -213,11 +214,32 @@ noncomputable def cullTime (ε L : ℝ) (X : ℝ≥0 → Ω → ℝ × ℝ) (ω 
   sInf {s : ℝ≥0∞ | ∃ t : ℝ≥0, (t : ℝ≥0∞) = s ∧
     (totalMass (X t ω) = ε ∨ L < totalMass (X t ω))}
 
+/-- **The two-type process stopped at the culling time** as a solution of the martingale
+problem for `pairGenerator` up to `τ`, with nonnegative coordinates and càdlàg paths: the
+process is constant after `τ` and the compensated test functional is a martingale. Stopping
+makes the notion non-vacuous even when the unstopped process explodes, which is how the
+source's Proposition 3.1 uses it.
+
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 3, Proposition 3.1, after
+Ma (2014), Theorems 3.1–3.2. -/
+def IsStoppedPairSolution (M : Model) (ε L : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (prob : Measure Ω)
+    (X : ℝ≥0 → Ω → ℝ × ℝ) : Prop :=
+  (∀ t ω, 0 ≤ (X t ω).1 ∧ 0 ≤ (X t ω).2) ∧ Adapted ℱ X ∧
+    (∀ ω, ∀ t : ℝ≥0, Filter.Tendsto (fun s : ℝ≥0 => X s ω) (nhdsWithin t (Ici t))
+      (nhds (X t ω))) ∧
+    (∀ ω, ∀ t : ℝ≥0, (cullTime ε L X ω) ≤ (t : ℝ≥0∞) →
+      X t ω = X (ENNReal.toNNReal (cullTime ε L X ω)) ω) ∧
+    ∀ f : ℝ × ℝ → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
+      Martingale (fun t ω => f (X t ω) - f (X 0 ω) -
+        ∫ s in (0 : ℝ)..((min (t : ℝ≥0∞) (cullTime ε L X ω)).toReal),
+          pairGenerator M f (X (Real.toNNReal s) ω)) ℱ prob
+
 /-- **The culling kernel** `ρ^{(z,n)}(r, ·)` of the page: the law of the frequency of the
 stopped pair at time `1/n ∧ τ`, started from frequency `r` and total mass `z`. The condition
-is imposed on every solution of the martingale problem started there, so it determines `ρ`
-whenever the law of the solution is unique, and the minimum is taken in `ℝ≥0∞`, so a path
-that is never culled is sampled at `1/n`.
+is imposed on every solution of the martingale problem **stopped at `τ`** started there — a
+notion that has solutions, unique in law, even when the unstopped process explodes — and the
+minimum is taken in `ℝ≥0∞`, so a path that is never culled is sampled at `1/n`.
 
 Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
 Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 3, the definition of
@@ -225,7 +247,7 @@ Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 3, the def
 def IsCullKernel (M : Model) (z ε L : ℝ) (n : ℕ) (ρ : ℝ → Measure ℝ) : Prop :=
   ∀ r ∈ Icc (0 : ℝ) 1, ∀ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (prob : Measure Ω')
     (ℱ : @Filtration Ω' ℝ≥0 _ mΩ') (X : ℝ≥0 → Ω' → ℝ × ℝ),
-    IsProbabilityMeasure prob → IsPairSolution M ℱ prob X →
+    IsProbabilityMeasure prob → IsStoppedPairSolution M ε L ℱ prob X →
       (∀ ω, X 0 ω = (r * z, (1 - r) * z)) →
       ρ r = prob.map fun ω =>
         frequency (X (ENNReal.toNNReal (min ((n : ℝ≥0∞))⁻¹ (cullTime ε L X ω))) ω)
@@ -269,6 +291,10 @@ arXiv:2406.04255v1). -/
 def IsCulledFrequency (M : Model) (z : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (prob : Measure Ω)
     (R : ℝ≥0 → Ω → ℝ) : Prop :=
   (∀ t ω, R t ω ∈ Icc (0 : ℝ) 1) ∧ Adapted ℱ R ∧
+    (∀ ω, ∀ t : ℝ≥0, Filter.Tendsto (fun s : ℝ≥0 => R s ω) (nhdsWithin t (Ici t))
+      (nhds (R t ω))) ∧
+    (∀ ω, ∀ t : ℝ≥0, 0 < t → ∃ l : ℝ, Filter.Tendsto (fun s : ℝ≥0 => R s ω)
+      (nhdsWithin t (Iio t)) (nhds l)) ∧
     ∀ f : ℝ → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
       Martingale (fun t ω => f (R t ω) - f (R 0 ω) -
         ∫ s in (0 : ℝ)..(t : ℝ), freqGenerator M z f (R (Real.toNNReal s) ω)) ℱ prob
