@@ -35,10 +35,10 @@ private theorem fix_of_zero {X Y : Type*} (P : RandomizedProtocol X Y) (f : X �
 finite input sets, the least worst-case cost of a randomized protocol with zero error on every
 input equals the deterministic communication complexity.
 
-Source: Rao and Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft of 2016-02-22, Chapter 3, p. 48 (the zero-error fixing observation); the equality
-compares the two minimum costs. -/
+The equality of the two minimum costs is proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+Chapter 3, p. 48. -/
 theorem randComplexity_zero_eq_commComplexity {X Y : Type*} [Finite X] [Finite Y]
     (f : X → Y → Bool) : randComplexity f 0 = commComplexity f := by
   classical
