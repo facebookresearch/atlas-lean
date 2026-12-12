@@ -6,3 +6,4 @@ Linear algebra of recent state-space sequence layers such as Mamba and Mamba-2: 
 - [Time-invariant state-space layers are lower-triangular Toeplitz matrices](lti-ssm-eq-lower-toeplitz.md)
 - [Satisfiability of state space models is undecidable](satisfiability-of-state-space-models-undecidable.md)
 - [Structured state-space sequence model theory](structured-state-space-theory/README.md)
+- [State tracking and copying limits of state-space models](state-tracking-and-copying-limits/README.md)
