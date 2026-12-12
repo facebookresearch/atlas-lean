@@ -13,7 +13,7 @@ import Mathlib.Tactic.NormNum
 
 open TwoLocusTwoDemeSelection MathlibExt.Biology.PopulationGenetics.Linkage
 
-private def uniformLandscape : Landscape :=
+private noncomputable def uniformLandscape : Landscape :=
   ⟨1/2, 1/2, by norm_num, le_rfl, by norm_num, 0, ⟨le_rfl, zero_le_one⟩, 1, zero_lt_one, 1⟩
 
 -- With equal effects and a central optimum the two intermediate haplotypes have higher fitness.
@@ -36,6 +36,7 @@ example : field uniformLandscape 1 2 (fun k g => if g = (k, k) then 1 else 0)
 -- Complete migrant replacement swaps the fixed demes after neutral selection and recombination.
 example : generation (fun _ _ => 1) (1/2) 1
     (fun k g => if g = (k, k) then 1 else 0) false (true, true) = 1 := by
+  have h : ({b ∈ ({true, false} : Finset Bool) | b = true}).card = 1 := by decide
   norm_num [generation, recombine, MathlibExt.Biology.PopulationGenetics.Selection.select,
     MathlibExt.Biology.PopulationGenetics.Selection.meanFitness, sum_four, alleleFreqFst,
-    alleleFreqSnd, Fintype.sum_bool]
+    alleleFreqSnd, Fintype.sum_bool, h]
