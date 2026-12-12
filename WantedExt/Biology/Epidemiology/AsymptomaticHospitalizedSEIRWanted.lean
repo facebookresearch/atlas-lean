@@ -40,10 +40,15 @@ their `R₀ = ρ(F V⁻¹)`, the `R0` of `Domains.Biology.Epidemiology.NextGener
 Sources: A. B. Gumel, E. A. Iboi, C. N. Ngonghala and E. H. Elbasha, "A primer on using
 mathematics to understand COVID-19 dynamics: Modeling, analysis and simulations", Infectious
 Disease Modelling 6 (2021), 148-168, Section 2, model (1), Eqs. (2)-(4) and Theorems 2.2 and
-2.3, https://doi.org/10.1016/j.idm.2020.11.005; J. Arino, F. Brauer, P. van den Driessche,
-J. Watmough and J. Wu, "A final size relation for epidemic models", Mathematical Biosciences
-and Engineering 4 (2007), 159-175, Theorems 2.1 and 5.1,
-https://doi.org/10.3934/mbe.2007.4.159, for the final-size relation.
+2.3, https://doi.org/10.1016/j.idm.2020.11.005, for the model, the reproduction number and the
+convergence; J. Arino, F. Brauer, P. van den Driessche, J. Watmough and J. Wu, "A final size
+relation for epidemic models", Mathematical Biosciences and Engineering 4 (2007), 159-175,
+Theorem 5.1 and the inequality for a non-increasing contact rate that follows it in Section 5,
+https://doi.org/10.3934/mbe.2007.4.159, for the final-size relation as stated here. Gumel,
+Iboi, Ngonghala and Elbasha's Theorem 2.3 prints that relation with `1/S(0)` in place of
+`1/N(0)` and with `βs` in place of `βh`; the form stated here is Arino, Brauer, van den
+Driessche, Watmough and Wu's inequality for this model, whose `βh` is also the one the
+Lyapunov coefficient `g₂` of the source's own Theorem 2.2 uses.
 -/
 
 @[expose] public section
@@ -207,8 +212,15 @@ continuum have `S* > 0`, and `ln(S(0)/S(∞))` needs `S(0) > 0`. Nonnegative ini
 with `S(0) > 0` put the curve in the source's invariant region, whose living population stays
 at most `N(0)`.
 
-Sources: Gumel, Iboi, Ngonghala and Elbasha (2021), Section 2, Eqs. (2)-(4), Theorems 2.2 and
-2.3; Arino, Brauer, van den Driessche, Watmough and Wu (2007), Theorems 2.1 and 5.1. -/
+Part 3 is Arino, Brauer, van den Driessche, Watmough and Wu's final-size inequality for a
+non-increasing contact rate, in Section 5 just after their Theorem 5.1, applied to this model;
+their Theorem 5.1 is the equality, which this part gives without disease-induced mortality.
+Gumel, Iboi, Ngonghala and Elbasha's Theorem 2.3 prints the relation with `1/S(0)` in place of
+`1/N(0)` and with `βs` in place of `βh`.
+
+Sources: Gumel, Iboi, Ngonghala and Elbasha (2021), Section 2, Eqs. (2)-(4) and Theorems 2.2
+and 2.3, for the model and parts 1 and 2; Arino, Brauer, van den Driessche, Watmough and Wu
+(2007), Theorem 5.1 and the inequality after it in Section 5, for part 3. -/
 theorem_wanted r0Formula_stability_and_finalSize (P : Params) (hP : P.Admissible) :
     (∀ s : ℝ, 0 ≤ s → P.R0 s = P.R0Formula s) ∧
     (P.R0 1 ≤ 1 → ∀ x : ℝ → Fin 6 → ℝ,
