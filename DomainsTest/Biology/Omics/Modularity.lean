@@ -13,7 +13,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Regression checks for the modularity of a cell-graph partition
 
-Two cells joined by one edge of weight one: putting both in one cluster gives modularity `1/2`
+Two cells joined by one edge of weight one: putting both in one cluster gives modularity `0`
 at resolution one, and separating them gives `-1/2`.
 -/
 
@@ -31,10 +31,10 @@ lemma edgeAdjacency_symm (i j : Fin 2) : edgeAdjacency i j = edgeAdjacency j i :
 lemma edgeAdjacency_total : 0 < ∑ i, ∑ j, edgeAdjacency i j := by
   simp [edgeAdjacency, Fin.sum_univ_two]
 
--- One cluster: `Q = (1/2) * (2 - 4/2) + ... = 1/2`.
+-- One cluster: `Q = (1/2) * (2 - 4 * (1/2)) = 0`.
 example :
     (modularity 2 edgeAdjacency edgeAdjacency_nonneg edgeAdjacency_symm edgeAdjacency_total
-      (fun _ => (0 : ℕ)) 1 one_pos).1 = 1 / 2 := by
+      (fun _ => (0 : ℕ)) 1 one_pos).1 = 0 := by
   rw [(modularity 2 edgeAdjacency edgeAdjacency_nonneg edgeAdjacency_symm edgeAdjacency_total
       (fun _ => (0 : ℕ)) 1 one_pos).2]
   simp [edgeAdjacency, Fin.sum_univ_two]
