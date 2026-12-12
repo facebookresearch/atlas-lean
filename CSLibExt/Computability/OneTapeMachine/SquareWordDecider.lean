@@ -28,11 +28,12 @@ on the left and $5,6$ on the right. During comparison it blanks each used left c
 a matched right cell by $7$. The control remembers only one bit while crossing the tape.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
-Exercise 1(b), p. 16 (PDF p. 117),
+Exercise 1(b), p. 16 of Lecture 6 (PDF p. 117),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 Constructing a machine deciding binary whole-word squares on a standard semi-infinite tape is
 posed as an exercise.
-The two-phase table, integer-indexed tape and marking symbols are defined here. -/
+The two-phase table and marking symbols are defined here; the integer-indexed tape comes from
+`CSLibExt.Computability.OneTapeMachine`. -/
 def squareWordDecider : Machine where
   extraSymbols := 5
   extraStates := 8
@@ -253,7 +254,7 @@ $(n+2)(2n+4)$ steps. It accepts exactly if $w=v v$ for some bit list $v$, where 
 is concatenation in the original order and $v$ may be empty. All other inputs are rejected.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
-Exercise 1(b), p. 16 (PDF p. 117),
+Exercise 1(b), p. 16 of Lecture 6 (PDF p. 117),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The decision machine, not a time bound, is posed as an exercise. The correctness and $(n+2)(2n+4)$
 transition guarantee for this integer-indexed one-tape implementation are proved here. -/
