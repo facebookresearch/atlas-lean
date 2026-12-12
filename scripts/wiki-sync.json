@@ -200347,7 +200347,7 @@
 "WantedExt.Analysis.KatoTempleWanted.kato_temple": "5cb22cd6563a740d",
 "WantedExt.Analysis.LinearQuadraticInfiniteHorizonWanted.continuous_lqr_infinite_horizon": "17e7a87ade6e671c",
 "WantedExt.Analysis.Optimization.BarzilaiBorweinWanted.raydan_tendsto_gradient": "081f545d362c63c5",
-"WantedExt.Analysis.Optimization.FletcherReevesWanted.fletcherReeves_liminf_norm_gradient": "cf58a7d1cfa41a88",
+"WantedExt.Analysis.Optimization.FletcherReevesWanted.fletcherReeves_liminf_norm_gradient": "7381998c9fb6c948",
 "WantedExt.Analysis.PerronEigenvectorWanted.perron_eigenvector_nonneg": "314988d521fba6d4",
 "WantedExt.Analysis.ScalarModelReferenceAdaptiveTrackingWanted.IsScalarMRACSolution": "f466c7055869b6fb",
 "WantedExt.Analysis.ScalarModelReferenceAdaptiveTrackingWanted.PiecewiseContinuousOnNonneg": "c7bcfcddc1a44118",

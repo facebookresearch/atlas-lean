@@ -14863,6 +14863,7 @@
   "MathlibExt/Analysis/Optimization/BarzilaiBorwein": {"to": "Analysis/numerical-analysis", "title": "Barzilai–Borwein step size"},
   "MathlibExt/Analysis/Optimization/ConvexFusion": {"to": "Analysis/convex-analysis-and-variations", "title": "Quadratic clustering with pairwise fusion"},
   "MathlibExt/Analysis/Optimization/DaiYuan": {"to": "Analysis/numerical-analysis", "title": "Nonlinear conjugate gradient methods"},
+  "MathlibExt/Analysis/Optimization/FletcherReeves": {"to": "Analysis/numerical-analysis", "title": "Nonlinear conjugate gradient methods"},
   "MathlibExt/Analysis/Optimization/DirectionalSparsity": {"to": "Analysis/convex-analysis-and-variations", "title": "Subdifferential calculus"},
   "MathlibExt/Analysis/Optimization/LineSearch": {"to": "Analysis/numerical-analysis", "title": "Line search methods"},
   "MathlibExt/Analysis/Optimization/LowOrderValue": {"to": "Analysis/numerical-analysis", "title": "Line search methods"},
