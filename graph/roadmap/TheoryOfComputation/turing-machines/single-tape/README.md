@@ -8,4 +8,4 @@ Single-tape machines: configurations, steps, halting, composition of machines, t
 - [Simulating multi-stack machines on a single tape](simulating-multi-stack-machines-on-a-single-tape/README.md)
 - [Equivalent tape representations](equivalent-tape-representations/README.md)
 - [Capped one-writable-tape simulation in two-fifths-power space](capped-two-fifths-space-simulation.md)
-- [Unknown-time one-writable-tape simulation](unknown-time-one-writable-tape-simulation/README.md)
+- [Unknown-time one-writable-tape simulation in two-fifths-power space](unknown-time-two-fifths-space-simulation.md)

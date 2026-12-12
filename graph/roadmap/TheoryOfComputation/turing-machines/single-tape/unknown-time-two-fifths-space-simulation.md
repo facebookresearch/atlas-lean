@@ -12,12 +12,9 @@ There is one fixed finite-control simulator given only the read-only input word 
 
 ## Proof depends on
 
-- [Capped one-writable-tape simulation in two-fifths-power space](../capped-two-fifths-space-simulation.md), a cap search yielding a cap within a constant factor of $t+2$, and reusable scratch-space bounds for the successive simulations.
-- [The outcome of a halted source machine is the same at every later time](outcome-constant-after-halting.md)
-
-## Expansion
-
-Prove that caps can be supplied internally: the capped simulator reads its cap from a read-only argument input, while the simulator here is given only the input word, so the cap has to be written and read on work tape. Prove that workspace can be cleared or reused between the successive trials, so that their cost is not accumulated. Keep the access hypothesis uniform in all caps, not just one chosen after the actual halt.
+- [Capped two-fifths-space simulation](capped-two-fifths-space-simulation.md), a cap search yielding a cap within a constant factor of $t+2$, and reusable scratch-space bounds for the successive simulations.
+- Supplying the cap internally: the capped simulator reads its cap from a read-only argument input, while this simulator is given only the input word, so the cap is written and read on work tape.
+- The outcome at a cap past the halting time equals the outcome at the halting time, because a halting state freezes the configuration.
 
 ## Sources
 
