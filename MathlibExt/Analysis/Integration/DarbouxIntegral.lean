@@ -403,8 +403,9 @@ private lemma darbouxSums_add (P : Partition a b) {f g : ℝ → ℝ}
 real functions bounded on $[a,b]$. The lower integral of their sum is at least the sum of
 their lower integrals. The upper integral of their sum is at most the sum of their upper integrals.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/),
-v6.3, §5.2, Exercise 5.2.16(a), p. 199. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §5.2,
+Proposition 5.2.5, p. 194, states both inequalities. Exercise 5.2.16(a), p. 199, asks for
+their proof. -/
 theorem darbouxIntegral_add_bounds {f g : ℝ → ℝ} (hab : a < b)
     (fl : BddBelow (f '' Icc a b)) (fu : BddAbove (f '' Icc a b))
     (gl : BddBelow (g '' Icc a b)) (gu : BddAbove (g '' Icc a b)) :
@@ -454,8 +455,10 @@ $[a,b]$ with $a<b$, each function has lower integral zero and upper integral $b-
 both integrals of their sum equal $b-a$.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/),
-v6.3, §5.2, Exercise 5.2.16(b), p. 199, for an example of strict inequality. The simultaneous
-example on every nondegenerate interval and the exact integral values are derived here. -/
+v6.3, §5.2, Exercise 5.2.16(b), p. 199. The exercise asks for strict inequality and its hint
+suggests choosing two functions that fail to be Riemann integrable. The complementary indicators,
+their simultaneous strictness on every nondegenerate interval and the exact values are derived here.
+-/
 theorem exists_complementary_darboux_addition_example :
     ∃ f g : ℝ → ℝ, (∀ x, f x ∈ ({0, 1} : Set ℝ) ∧ g x ∈ ({0, 1} : Set ℝ)) ∧ f + g = 1 ∧
       ∀ a b : ℝ, a < b → lowerDarbouxIntegral f a b = 0 ∧ lowerDarbouxIntegral g a b = 0 ∧
