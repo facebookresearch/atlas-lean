@@ -363,7 +363,8 @@ There is no dimension axiom or CW hypothesis on $X$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=280),
 author's online edition, §3.B, Example 3B.3, pp. 271–272, for ordinary integral homology of a
-CW product with a sphere. The extension to the stated theories and spaces is derived here. -/
+CW product with a sphere. Naturality in $X$ and the extension to the stated theories and spaces
+are derived here. -/
 public def splitting [E.IsExact] [E.IsHomotopyInvariant] [E.IsExcisive] (k : ℕ) (n : ℤ) :
     tensorRight (TopCat.sphere.{w} k) ⋙ E.H n ≅ (pointwiseBinaryBicone (E.H n) (E.H (n - k))).pt :=
   NatIso.ofComponents (fun X ↦ total X E k n) (fun f ↦ total_nat E f k n)
@@ -433,8 +434,10 @@ $X\times S^0$ induces the identity on its second degree-$n$ coordinate after the
 identification $n-0=n$. Here $S^0$ is pointed at its north pole.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=280),
-author's online edition, §3.B, Example 3B.3, pp. 271–272, for the product decomposition.
-The zero-sphere coordinate with the other point as relative generator is derived here. -/
+author's online edition, §3.B, Example 3B.3, pp. 271–272, for the product decomposition in
+ordinary integral homology of a CW complex times a sphere. The extension to the stated theories
+and spaces, and the zero-sphere coordinate with the south point as relative generator, are derived
+here. -/
 public theorem south_zero_snd [E.IsExact] [E.IsHomotopyInvariant] [E.IsExcisive] (n : ℤ) :
     (E.H n).map ((ρ_ X).inv ≫ X ◁ TopCat.ofHom
         (ContinuousMap.const PUnit.{w + 1} (ULift.up.{w, 0} (southPt 0)))) ≫
@@ -449,7 +452,8 @@ Both summands here are the usual nonnegatively indexed singular homology groups.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=280),
 author's online edition, §3.B, Example 3B.3, pp. 271–272, for the integral homology of a CW
-product with a sphere. Arbitrary spaces and abelian coefficients are a derived extension. -/
+product with a sphere. Naturality, arbitrary spaces and abelian coefficients are a derived
+extension. -/
 public def singularSplitting (R : AddCommGrpCat.{w}) (k m : ℕ) :
     tensorRight (TopCat.sphere.{w} k) ⋙
       (singularHomologyFunctor.{w} AddCommGrpCat.{w} (k + m)).obj R ≅
@@ -465,8 +469,10 @@ an isomorphism on ordinary singular homology in every degree $0\le n<k$. In this
 is no shifted summand: its degree is negative, not degree zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=280),
-author's online edition, §3.B, Example 3B.3, pp. 271–272, for the integral splitting with
-the second chain complex shifted up by $k$. The projection and coefficient form is derived here. -/
+author's online edition, §3.B, Example 3B.3, pp. 271–272, for the integral splitting of the
+cellular chain complex of a CW complex times $S^k$ into two copies of the chain complex of the
+CW complex, one shifted up by $k$. The projection and coefficient form, and the extension to
+arbitrary spaces, are derived here. -/
 public theorem isIso_projection_of_lt (R : AddCommGrpCat.{w}) {k n : ℕ} (hn : n < k) :
     IsIso (((singularHomologyFunctor.{w} AddCommGrpCat.{w} n).obj R).map
       (CartesianMonoidalCategory.fst X (TopCat.sphere k))) := below X R hn
