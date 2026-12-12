@@ -27,17 +27,17 @@ The infected state `y = (x^a, x^s)` on `ι ⊕ ι` then solves the linear time-v
 
 ## Main results
 
-* `IsSolution`: the model, as two-sided derivatives at every `t ≥ 0`.
+* `IsSolution`: the model, as continuity on `[0, ∞)` together with a right derivative at every
+  `t ≥ 0`, so that the isolation rates and the transmission rates may jump.
 * `infectedMatrix`: the `2n × 2n` matrix
   `M(σ, q | β) = [[β^a diag(σ) A - (ε + r^a) I - diag(q^a), β^s diag(σ) A],
   [ε I, -(r^s I + diag(q^s))]]`.
 * `infectedMatrix_mulVec`: `M(σ, q | β)` applied to a stacked infected state gives the
   right-hand sides of the two infected equations with `s = σ`.
-* `IsSolution.hasDerivAt_infected`: along a solution, the stacked infected state has derivative
-  `M(s(t), q(t) | β(t))` applied to it.
+* `IsSolution.hasDerivWithinAt_infected`: along a solution, the stacked infected state has the
+  right derivative `M(s(t), q(t) | β(t))` applied to it.
 * `infectedMatrix_offDiag_nonneg`: `M(σ, q | β)` is Metzler for nonnegative data.
-* `infectedMatrix_le`: `M(σ, q | β)` is entrywise nondecreasing in `σ`, so it does not increase
-  while the susceptible proportions fall.
+* `infectedMatrix_le`: `M(σ, q | β)` is entrywise nondecreasing in `σ`.
 
 ## References
 
@@ -61,31 +61,47 @@ omit [DecidableEq ι] in
 `A`, `s t i`, `xa t i`, `xs t i` and `k t i` are the susceptible, asymptomatic infected,
 symptomatic infected and isolated proportions of region `i` at time `t`. With transmission rates
 `βa t`, `βs t`, symptom-onset rate `ε`, recovery rates `ra`, `rs`, `rq` and isolation rates
-`qa t i`, `qs t i`, the quadruple solves on `[0, ∞)` (two-sided derivatives at every `t ≥ 0`)
+`qa t i`, `qs t i`, the quadruple solves on `[0, ∞)`
 `s_i' = -s_i ∑_j a_ij (βa xa_j + βs xs_j)`, `xa_i' = -s_i' - (ε + ra + qa_i) xa_i`,
 `xs_i' = ε xa_i - (rs + qs_i) xs_i` and `k_i' = qa_i xa_i + qs_i xs_i - rq k_i`.
 
+The four proportions are continuous on `[0, ∞)` and each equation holds as a right derivative
+at every `t ≥ 0`: a continuous function whose right derivative is prescribed on `[0, ∞)` is
+determined by its value at `0`, and right derivatives let the isolation rates and the
+transmission rates jump, as a control that is constant on each sampling interval does. A
+two-sided derivative at a time where a rate jumps would force the two one-sided limits of the
+right-hand side to agree, which rules such a control out.
+
 Source: M. Talaei, A. Olshevsky, L. F. White and I. Ch. Paschalidis, "Network Epidemic Control
 via Model Predictive Control", IEEE Control Systems Letters 10 (2026), 1597–1602; extended
-version arXiv:2604.13357, Section II-A, Eqs. (1a)–(1d). -/
+version arXiv:2604.13357, Section II-A, Eqs. (1a)–(1d), with the piecewise-constant controls of
+Section II-B, Assumption 1. -/
 structure IsSolution (A : Matrix ι ι ℝ) (ε ra rs rq : ℝ) (βa βs : ℝ → ℝ)
     (qa qs s xa xs k : ℝ → ι → ℝ) : Prop where
+  /-- The susceptible proportions are continuous on `[0, ∞)`. -/
+  continuousOn_s : ContinuousOn s (Set.Ici 0)
+  /-- The asymptomatic proportions are continuous on `[0, ∞)`. -/
+  continuousOn_xa : ContinuousOn xa (Set.Ici 0)
+  /-- The symptomatic proportions are continuous on `[0, ∞)`. -/
+  continuousOn_xs : ContinuousOn xs (Set.Ici 0)
+  /-- The isolated proportions are continuous on `[0, ∞)`. -/
+  continuousOn_k : ContinuousOn k (Set.Ici 0)
   /-- Susceptibles are infected at rate `s_i ∑_j a_ij (βa xa_j + βs xs_j)`. -/
-  hasDerivAt_s : ∀ t, 0 ≤ t →
-    HasDerivAt s (fun i => -(s t i * (A *ᵥ (βa t • xa t + βs t • xs t)) i)) t
+  hasDerivWithinAt_s : ∀ t, 0 ≤ t →
+    HasDerivWithinAt s (fun i => -(s t i * (A *ᵥ (βa t • xa t + βs t • xs t)) i)) (Set.Ici t) t
   /-- New infections enter the asymptomatic class, which loses `(ε + ra + qa_i) xa_i` to symptom
   onset, recovery and isolation. -/
-  hasDerivAt_xa : ∀ t, 0 ≤ t →
-    HasDerivAt xa (fun i => s t i * (A *ᵥ (βa t • xa t + βs t • xs t)) i -
-      (ε + ra + qa t i) * xa t i) t
+  hasDerivWithinAt_xa : ∀ t, 0 ≤ t →
+    HasDerivWithinAt xa (fun i => s t i * (A *ᵥ (βa t • xa t + βs t • xs t)) i -
+      (ε + ra + qa t i) * xa t i) (Set.Ici t) t
   /-- Symptoms appear at rate `ε`, and the symptomatic class loses `(rs + qs_i) xs_i` to recovery
   and isolation. -/
-  hasDerivAt_xs : ∀ t, 0 ≤ t →
-    HasDerivAt xs (fun i => ε * xa t i - (rs + qs t i) * xs t i) t
+  hasDerivWithinAt_xs : ∀ t, 0 ≤ t →
+    HasDerivWithinAt xs (fun i => ε * xa t i - (rs + qs t i) * xs t i) (Set.Ici t) t
   /-- Isolation moves `qa_i xa_i + qs_i xs_i` into the isolated class, which recovers at rate
   `rq`. -/
-  hasDerivAt_k : ∀ t, 0 ≤ t →
-    HasDerivAt k (fun i => qa t i * xa t i + qs t i * xs t i - rq * k t i) t
+  hasDerivWithinAt_k : ∀ t, 0 ≤ t →
+    HasDerivWithinAt k (fun i => qa t i * xa t i + qs t i * xs t i - rq * k t i) (Set.Ici t) t
 
 /-- **Infected-subsystem matrix of the networked SIQR model.** For an infection-flow matrix `A`,
 symptom-onset rate `ε`, recovery rates `ra`, `rs`, transmission rates `βa`, `βs`, isolation rates
@@ -125,23 +141,23 @@ theorem infectedMatrix_mulVec (A : Matrix ι ι ℝ) (ε ra rs βa βs : ℝ) (q
     ring
 
 /-- **The stacked infected state solves `y' = M(s, q | β) y`.** Along a solution of the networked
-SIQR model, the stacked infected state `y = (xa, xs)` on `ι ⊕ ι` has, at every `t ≥ 0`, the
+SIQR model, the stacked infected state `y = (xa, xs)` on `ι ⊕ ι` has, at every `t ≥ 0`, the right
 derivative `M(s t, q t | β t)` applied to `y t`.
 
 Source: M. Talaei, A. Olshevsky, L. F. White and I. Ch. Paschalidis, "Network Epidemic Control
 via Model Predictive Control", IEEE Control Systems Letters 10 (2026), 1597–1602; extended
 version arXiv:2604.13357, Section II-B, the linear time-varying system before Eq. (2). -/
-theorem IsSolution.hasDerivAt_infected {A : Matrix ι ι ℝ} {ε ra rs rq : ℝ} {βa βs : ℝ → ℝ}
+theorem IsSolution.hasDerivWithinAt_infected {A : Matrix ι ι ℝ} {ε ra rs rq : ℝ} {βa βs : ℝ → ℝ}
     {qa qs s xa xs k : ℝ → ι → ℝ} (hsol : IsSolution A ε ra rs rq βa βs qa qs s xa xs k)
     (t : ℝ) (ht : 0 ≤ t) :
-    HasDerivAt (fun τ => Sum.elim (xa τ) (xs τ))
+    HasDerivWithinAt (fun τ => Sum.elim (xa τ) (xs τ))
       (infectedMatrix A ε ra rs (βa t) (βs t) (qa t) (qs t) (s t) *ᵥ
-        Sum.elim (xa t) (xs t)) t := by
+        Sum.elim (xa t) (xs t)) (Set.Ici t) t := by
   rw [infectedMatrix_mulVec]
-  refine hasDerivAt_pi.2 fun p => ?_
+  refine hasDerivWithinAt_pi.2 fun p => ?_
   rcases p with i | i
-  · simpa using hasDerivAt_pi.1 (hsol.hasDerivAt_xa t ht) i
-  · simpa using hasDerivAt_pi.1 (hsol.hasDerivAt_xs t ht) i
+  · simpa using hasDerivWithinAt_pi.1 (hsol.hasDerivWithinAt_xa t ht) i
+  · simpa using hasDerivWithinAt_pi.1 (hsol.hasDerivWithinAt_xs t ht) i
 
 /-- **The infected-subsystem matrix is Metzler.** For an infection-flow matrix `A` with
 nonnegative entries, nonnegative transmission rates `βa`, `βs`, a nonnegative symptom-onset rate
@@ -169,8 +185,7 @@ theorem infectedMatrix_offDiag_nonneg {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 �
 /-- **The infected-subsystem matrix is entrywise nondecreasing in the susceptible proportions.**
 For an infection-flow matrix `A` with nonnegative entries and nonnegative transmission rates
 `βa`, `βs`, if `σ i ≤ σ' i` for every region `i`, then every entry of `M(σ, q | β)` is at most
-the corresponding entry of `M(σ', q | β)`. Along a solution the susceptible proportions do not
-increase, so `M(s(t), q | β) ≤ M(s(t₀), q | β)` for `t ≥ t₀`.
+the corresponding entry of `M(σ', q | β)`.
 
 Source: M. Talaei, A. Olshevsky, L. F. White and I. Ch. Paschalidis, "Network Epidemic Control
 via Model Predictive Control", IEEE Control Systems Letters 10 (2026), 1597–1602; extended
