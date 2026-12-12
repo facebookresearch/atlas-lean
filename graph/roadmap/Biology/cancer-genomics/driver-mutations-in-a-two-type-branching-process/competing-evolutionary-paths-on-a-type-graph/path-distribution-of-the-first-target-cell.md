@@ -16,7 +16,7 @@ and via a set of paths with the sum of these probabilities. The lead of the winn
 
 ## Depends on
 
-- [Path weights and the target hitting time on a type graph](path-weights-and-the-target-hitting-time.md)
+- [Limit law of the centred target hitting time](../tendsto-hitting-time.md)
 
 ## Expansion
 
