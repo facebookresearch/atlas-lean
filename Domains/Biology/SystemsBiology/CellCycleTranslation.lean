@@ -152,4 +152,118 @@ instance (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ≥0) (B : Measure 
   unfold translationLaw
   infer_instance
 
+private def projection (a b : ℝ) : (ℕ × ℕ) →+ ℝ where
+  toFun z := a * z.1 + b * z.2
+  map_zero' := by simp
+  map_add' u v := by simp [mul_add]; ring
+
+private theorem exponential_split {g : ℝ} (hg : 0 < g) (t : ℝ≥0) (y : ℝ)
+    (f : ℝ → ℝ) (hf : Continuous f) :
+    let F := fun l : ℝ => if (t : ℝ) < l then y else f (min t l.toNNReal : ℝ≥0)
+    Integrable F (expMeasure g) ∧
+      (∫ l, F l ∂expMeasure g) = exp (-(g * t)) * y + ∫ r in 0..(t : ℝ), g * exp (-(g*r)) * f r := by
+  intro F
+  let := isProbabilityMeasure_expMeasure hg
+  have h0 : expMeasure g (Iic 0) = 0 := by
+    rw [← ofReal_cdf, cdf_expMeasure_eq hg]; simp
+  have hpos : ∀ᵐ l ∂expMeasure g, 0 < l := by simpa [ae_iff] using h0
+  have he : F =ᵐ[expMeasure g] (Ioi (t:ℝ)).indicator (fun _ => y) +
+      (Ioc (0:ℝ) t).indicator f := by
+    filter_upwards [hpos] with l hl
+    by_cases h : (t : ℝ) < l
+    · simp [F, h, Set.indicator, not_le_of_gt h]
+    · have hle : l.toNNReal ≤ t := by
+        change (l.toNNReal : ℝ) ≤ t
+        rwa [Real.coe_toNNReal _ hl.le, ← not_lt]
+      simp [F, h, Set.indicator, hl, not_lt.mp h, min_eq_right hle, Real.coe_toNNReal _ hl.le]
+  have h₁ := (integrable_const (μ := expMeasure g) y).indicator (measurableSet_Ioi (a := (t:ℝ)))
+  have h₂ : Integrable ((Ioc (0:ℝ) t).indicator f) (expMeasure g) :=
+    (integrable_indicator_iff measurableSet_Ioc).2
+      ((hf.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self)
+  refine ⟨(h₁.add h₂).congr he.symm, ?_⟩
+  rw [integral_congr_ae he, integral_add' h₁ h₂, integral_indicator_const _ measurableSet_Ioi,
+    integral_indicator measurableSet_Ioc, intervalIntegral.integral_of_le t.2, smul_eq_mul]
+  have hq : (expMeasure g).real (Ioi (t:ℝ)) = exp (-(g*t)) := by
+    rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
+      cdf_expMeasure_eq hg, ite_eq_left t.2, sub_sub_cancel]
+  rw [hq]
+  congr 1
+  change (∫ r in Ioc (0:ℝ) t, f r ∂volume.withDensity (exponentialPDF g)) = _
+  rw [setIntegral_withDensity_eq_setIntegral_toReal_smul
+    (show Measurable (exponentialPDF g) from ENNReal.measurable_ofReal.comp
+      (measurable_exponentialPDFReal g)) (ae_of_all _ (fun _ => ENNReal.ofReal_lt_top)) f
+    measurableSet_Ioc]
+  apply setIntegral_congr_fun measurableSet_Ioc
+  intro r hr
+  rw [exponentialPDF_of_nonneg hr.1.le, ENNReal.toReal_ofReal (by positivity), smul_eq_mul]
+
+private noncomputable def packetMean (g k a b t : ℝ) : ℝ :=
+  exp (-(g*t)) * (a + b*(k*t)) + ∫ r in 0..t, g * exp (-(g*r)) * (b*(k*r))
+
+private noncomputable def packetRaw (g k a b t : ℝ) : ℝ :=
+  exp (-(g*t)) * (b^2*(k*t) + (a + b*(k*t))^2) +
+    ∫ r in 0..t, g * exp (-(g*r)) * (b^2*(k*r) + (b*(k*r))^2)
+
+private theorem poisson_stats (r : ℝ≥0) : HasCountMoments (poissonMeasure r) (fun n => (n:ℝ)) r r :=
+  ⟨(memLp_two_iff_integrable_sq (by fun_prop)).2 (integrable_natCast_sq_poissonMeasure r),
+    integral_natCast_poissonMeasure r, integral_natCast_sq_poissonMeasure r⟩
+
+private theorem mark_stats (k t : ℝ≥0) (l a b : ℝ) :
+    let rate := k * min t l.toNNReal
+    let m := (if (t:ℝ) < l then a else 0) + b * rate
+    HasCountMoments (translationMark k (t,l)) (projection a b) m (b^2*rate) := by
+  intro rate m
+  by_cases h : (t : ℝ) < l
+  · change HasCountMoments (if _ then _ else _) _ _ _
+    rw [ite_eq_left h]
+    apply HasCountMoments.image (measurable_prodMk_left) (measurable_of_countable _)
+    simpa [projection, m, h, add_comm, Function.comp_def] using (poisson_stats rate).affine b a
+  · change HasCountMoments (if _ then _ else _) _ _ _
+    rw [ite_eq_right h]
+    apply HasCountMoments.image (measurable_prodMk_left) (measurable_of_countable _)
+    simpa [projection, m, h, Function.comp_def] using (poisson_stats rate).affine b 0
+
+private theorem transcript_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ≥0) (a b : ℝ) :
+    let m := packetMean c.degradation k a b t
+    HasCountMoments (c.transcriptKernel k t) (projection a b) m
+      (packetRaw c.degradation k a b t - m ^ 2) := by
+  intro m
+  have hg : 0 < (c.degradation : ℝ) := by exact_mod_cast c.degradation_pos
+  let := isProbabilityMeasure_expMeasure hg
+  let L := expMeasure c.degradation
+  let K := (translationMark k).comap (Prod.mk t) measurable_prodMk_left
+  have hK : c.transcriptKernel k t = K ∘ₘ L := by
+    rw [transcriptKernel, Kernel.comp_apply, Kernel.prod_apply, Kernel.id_apply, Kernel.const_apply,
+      Measure.dirac_prod, Measure.bind_map measurable_prodMk_left.aemeasurable
+        (translationMark k).aemeasurable]
+    rfl
+  rw [hK]
+  let r (l : ℝ) : ℝ := (k : ℝ) * (min t l.toNNReal : ℝ≥0)
+  let M (l : ℝ) := (if (t:ℝ) < l then a else 0) + b * r l
+  let V (l : ℝ) := b ^ 2 * r l
+  have hs (l : ℝ) : HasCountMoments (K l) (projection a b) (M l) (V l) := mark_stats k t l a b
+  have eq₁ (l : ℝ) : M l = if (t:ℝ) < l then a + b*(k*t : ℝ)
+      else b * ((k:ℝ) * (min t l.toNNReal : ℝ≥0)) := by
+    by_cases h : (t:ℝ) < l
+    · have hle : t ≤ l.toNNReal := by
+        change (t:ℝ) ≤ (l.toNNReal:ℝ); rw [Real.coe_toNNReal _ (t.2.trans h.le)]; exact h.le
+      simp [M,r,h,min_eq_left hle]
+    · simp [M,r,h]
+  have eq₂ (l : ℝ) : V l + M l ^ 2 = if (t:ℝ) < l then
+      b^2*(k*t:ℝ) + (a+b*(k*t:ℝ))^2 else
+      b^2*((k:ℝ)*(min t l.toNNReal : ℝ≥0)) + (b*((k:ℝ)*(min t l.toNNReal : ℝ≥0)))^2 := by
+    rw [eq₁]
+    by_cases h : (t:ℝ) < l
+    · have hle : t ≤ l.toNNReal := by
+        change (t:ℝ) ≤ (l.toNNReal:ℝ); rw [Real.coe_toNNReal _ (t.2.trans h.le)]; exact h.le
+      simp [V,r,h,min_eq_left hle]
+    · simp [V,r,h]
+  have hm := exponential_split hg t (a + b*((k:ℝ)*t)) (fun r => b*(k*r)) (by fun_prop)
+  have hv := exponential_split hg t (b^2*((k:ℝ)*t)+(a+b*((k:ℝ)*t))^2)
+    (fun r => b^2*(k*r) + (b*(k*r))^2) (by fun_prop)
+  apply HasCountMoments.mixture L K (measurable_of_countable _) hs
+  · simpa only [eq₂] using hv.1
+  · simpa only [eq₁, L, m, packetMean] using hm.2
+  · simpa only [eq₂, L, sub_add_cancel, packetRaw] using hv.2
+
 end SystemsBiology.ReplicatingCellCycle
