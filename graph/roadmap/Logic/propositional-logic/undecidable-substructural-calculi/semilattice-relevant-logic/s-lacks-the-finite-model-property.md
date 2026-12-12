@@ -1,6 +1,6 @@
 # The semilattice logic S in ∧, ∨ and → does not have the finite model property
 
-Let $\mathcal{L}$ be the set of formulas built from the propositional letters by $\wedge$, $\vee$ and $\to$, and let $\mathsf{S} \subseteq \mathcal{L}$ be the [semilattice logic](../positive-relevant-logics-and-routley-meyer-frames.md), the set of formulas valid on every semilattice frame. A *finite semilattice frame* is a semilattice frame $(K, \sqcup, 0)$ whose carrier $K$ is a finite set. Then $\mathsf{S}$ does not have the finite model property: some formula of $\mathcal{L}$ that is not in $\mathsf{S}$ is valid on every finite semilattice frame.
+Let $\mathcal{L}$ be the set of formulas built from the propositional letters by $\wedge$, $\vee$ and $\to$, and let $\mathsf{S} \subseteq \mathcal{L}$ be the [semilattice logic](../semilattice-logic.md), the set of formulas valid on every semilattice frame. A *finite semilattice frame* is a semilattice frame $(K, \sqcup, 0)$ whose carrier $K$ is a finite set. Then $\mathsf{S}$ does not have the finite model property: some formula of $\mathcal{L}$ that is not in $\mathsf{S}$ is valid on every finite semilattice frame.
 
 The page assumes that the propositional letters are $p_0, p_1, \dots$, one for each natural number, and that "$\mathsf{S}$ has the finite model property" means that every formula of $\mathcal{L}$ that is not in $\mathsf{S}$ is refuted by some finite semilattice frame, that is, is not valid on it.
 
@@ -10,7 +10,9 @@ The source states: "**Corollary 6.3.** $\mathsf{S}$ *does not have the finite mo
 
 ## Depends on
 
-- [Positive relevant logics and Routley–Meyer frames](../positive-relevant-logics-and-routley-meyer-frames.md)
+- [Formula](../formula-4.md)
+- [Semilattice Logic](../semilattice-logic.md)
+- [Semilattice Frame](../semilattice-frame.md)
 
 ## Proof depends on
 
