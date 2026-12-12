@@ -374,4 +374,7 @@ theorem prop_6_8_of_pos : ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
     (fun i _ => hM i) (fun i _ j _ hij => hdisj hij) (fun i _ => hcov i)
   rwa [card_univ, Fintype.card_fin] at this
 
+/-- **Proposition 6.8** in the form `Prop68Statement`. -/
+theorem prop_6_8 : Prop68Statement := prop_6_8_of_pos
+
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

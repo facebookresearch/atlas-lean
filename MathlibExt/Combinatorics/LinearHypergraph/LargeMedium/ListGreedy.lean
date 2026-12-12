@@ -302,4 +302,7 @@ theorem prop_6_9_of_nonempty :
     have := hL e he
     linarith
 
+/-- **Proposition 6.9** in the form `Prop69Statement`. -/
+theorem prop_6_9 : Prop69Statement := prop_6_9_of_nonempty
+
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

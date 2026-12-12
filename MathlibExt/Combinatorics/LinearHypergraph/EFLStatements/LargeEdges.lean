@@ -206,7 +206,7 @@ $k$-edge-colourable in place of $\chi'(H)$). -/
 def Prop68Statement : Prop :=
   ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
-    (∀ e ∈ H, r + 1 ≤ e.card) →
+    0 < Fintype.card V → (∀ e ∈ H, r + 1 ≤ e.card) →
     (∀ (t : ℕ) (M : Fin t → Finset (Finset V)),
         (∀ i, M i ⊆ H ∧ (M i : Set (Finset V)).PairwiseDisjoint id) →
         Pairwise (fun i j => Disjoint (M i) (M j)) →
@@ -227,8 +227,8 @@ def Prop69Statement : Prop :=
   ∀ α₁ ∈ Set.Ioo (0 : ℝ) 1, ∀ α₂ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ r in atTop, ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ (H : Finset (Finset V)) (rk : Finset V → ℕ), IsLinear H → Set.InjOn rk H →
-    (∀ e ∈ H, r ≤ e.card) → ∀ (κ : Type) [DecidableEq κ] (L : Finset V → Finset κ),
-    (∀ e ∈ H, (predDeg H rk e : ℝ) + α₁ * n ≤ ((L e).card : ℝ)) →
+    (∀ e ∈ H, r ≤ e.card) → ∀ (κ : Type) [DecidableEq κ] [Nonempty κ]
+    (L : Finset V → Finset κ), (∀ e ∈ H, (predDeg H rk e : ℝ) + α₁ * n ≤ ((L e).card : ℝ)) →
   ∃ c : Finset V → κ, IsProperEdgeColoring H c ∧ (∀ e ∈ H, c e ∈ L e) ∧
     IsBoundedColoring H c α₂
 
