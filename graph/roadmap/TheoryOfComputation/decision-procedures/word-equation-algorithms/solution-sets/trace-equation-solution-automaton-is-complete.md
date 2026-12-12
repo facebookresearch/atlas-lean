@@ -26,7 +26,7 @@ $$
 |W|\le 2^{|\mathcal R|^2+7|\mathcal R|}\,|W_{\mathrm{init}}|
 $$
 
-and the number of variables by an explicit factor exponential in $|\mathcal R|$. This page remains not ready until those subprocedures and the decreasing-weight argument are broken into proof prerequisites.
+and the number of variables by an explicit factor exponential in $|\mathcal R|$. Because these bounds are proved for the generated path before the finite automaton's cutoff is imposed, choosing $\kappa'$ above them keeps the path that completeness requires. This page remains not ready until those subprocedures and the decreasing-weight argument are broken into proof prerequisites.
 
 ## Sources
 

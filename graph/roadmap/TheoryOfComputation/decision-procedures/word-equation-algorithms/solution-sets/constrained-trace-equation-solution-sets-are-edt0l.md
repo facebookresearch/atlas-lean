@@ -29,13 +29,11 @@ The source's claims beyond the statement above. “Theorem 1 generalizes to syst
 
 ## Proof depends on
 
-- [Self-involuting constants can be eliminated from trace equations](self-involuting-constants-can-be-eliminated-from-trace-equations.md)
-- [The initial trace encodes a constrained trace equation](initial-trace-encodes-a-constrained-trace-equation.md)
-- [The trace-equation solution automaton](trace-equation-solution-automaton.md)
-- [The trace-equation solution automaton is sound](trace-equation-solution-automaton-is-sound.md)
-- [Trace-equation recompression keeps equations linear](trace-equation-recompression-keeps-equations-linear.md)
-- [The trace-equation solution automaton is complete](trace-equation-solution-automaton-is-complete.md)
-- [The trace-equation solution automaton detects solvability and infinitude](trace-equation-solution-automaton-detects-solvability-and-infinitude.md)
+None.
+
+## Expansion
+
+The general involution claim above follows the journal construction directly, not the conference paper's marker-normalized route. A ready expansion needs pages for the journal's standard extended equations with self-involuting letters, its substitution and compression arcs and involution-preserving transducer, the soundness of those arcs, the pre-cutoff path and size bound of Corollary 131, the completeness argument leading to a semi-final state, and the final EDT0L and directed-cycle conclusions of Theorem 21. The [conference preprocessing](self-involuting-constants-can-be-eliminated-from-trace-equations.md), [initial trace](initial-trace-encodes-a-constrained-trace-equation.md) and [conference automaton](trace-equation-solution-automaton.md) remain background for the separate 2016 route; they are not proof prerequisites for the journal theorem stated here.
 
 ## Sources
 
