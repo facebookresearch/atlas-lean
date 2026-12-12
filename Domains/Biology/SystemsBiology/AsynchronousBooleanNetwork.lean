@@ -11,8 +11,10 @@ public import Domains.Biology.Dynamics.AttractorsReachability
 public import MathlibExt.Combinatorics.Digraph.SecondNeighborhood
 public import MathlibExt.Combinatorics.Digraph.TerminalComponent
 public import MathlibExt.Combinatorics.SimpleGraph.HypercubeExtremal
-public import MathlibExt.Probability.MarkovChain.UniformHitting
+public import MathlibExt.Probability.MarkovChain.UniformHittingPath
 public import Mathlib.Dynamics.FixedPoints.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Instances
+import Mathlib.Tactic.FinCases
 
 /-! # Asynchronous transition graph and stable states of a Boolean network
 
@@ -200,5 +202,98 @@ theorem uniformWalk_hits_attractor {n : ℕ} (F : (Fin n → Bool) → (Fin n �
   · intro A hA v hv w path
     rw [← hA.2 v hv]
     exact path
+
+open MeasureTheory
+open MathlibExt.Probability.MarkovChainConstruction (markovChainMeasure)
+
+/-- For an `n`-bit Boolean network `F` and initial state `x`, the law on infinite asynchronous
+paths is the Markov chain started at `x` whose next state is uniform among the distinct
+asynchronous successors of the current state, with a probability-one hold at a sink.
+A holding step at a sink is not an arc of the asynchronous transition graph.
+
+Sources:
+L. Calzone et al., Methods, “Boolean formalism, synchronous vs. asynchronous strategy”,
+https://doi.org/10.1371/journal.pcbi.1000702 (uniform outgoing arcs); holding convention above. -/
+noncomputable def uniformWalkLaw {n : ℕ} (F : (Fin n → Bool) → (Fin n → Bool))
+    (x : Fin n → Bool) : Measure (ℕ → (Fin n → Bool)) :=
+  markovChainMeasure (Finset.uniformWalkKernel
+    (fun v => (Set.toFinite (outNeighborhood (transitionGraph F) v)).toFinset)) (Measure.dirac x)
+
+/-- For any `n`-bit Boolean network `F`, starting state `x` and deadline `t`, the probability
+under the uniform walk (holding at sinks) that some `ω k`, `k ≤ t`, belongs to an asynchronous
+attractor is exactly the first-step recursion `uniformHitBy` for the union of those attractors.
+
+Sources:
+L. Calzone et al., Methods, https://doi.org/10.1371/journal.pcbi.1000702 (uniform arc weights);
+the finite-horizon path-event identity is derived here. -/
+theorem measure_hitAttractorBy {n : ℕ} (F : (Fin n → Bool) → (Fin n → Bool))
+    (x : Fin n → Bool) (t : ℕ) :
+    (uniformWalkLaw F x).real {ω | ∃ k ≤ t, ∃ A, IsAttractor (transitionGraph F).Adj A ∧ ω k ∈ A} =
+      Finset.uniformHitBy (fun v => (Set.toFinite (outNeighborhood (transitionGraph F) v)).toFinset)
+        {v | ∃ A, IsAttractor (transitionGraph F).Adj A ∧ v ∈ A} t x :=
+  Finset.measureReal_hitBy_uniformWalk
+    (fun v : Fin n → Bool => (Set.toFinite (outNeighborhood (transitionGraph F) v)).toFinset)
+    {v : Fin n → Bool | ∃ A, IsAttractor (transitionGraph F).Adj A ∧ v ∈ A} t x
+
+/-- For every Boolean network `F` on `n` bits and every starting state `x`, almost every infinite
+trajectory of the uniform asynchronous walk, holding at sinks, visits an attractor at some finite
+time. Neither the entry time nor the attractor is required to be the same for all paths.
+
+Sources:
+L. Calzone et al., Methods, https://doi.org/10.1371/journal.pcbi.1000702 (uniform arc weights);
+almost-sure entry derived here for arbitrary finite Boolean networks. -/
+theorem ae_enters_attractor {n : ℕ} (F : (Fin n → Bool) → (Fin n → Bool)) (x : Fin n → Bool) :
+    ∀ᵐ ω ∂uniformWalkLaw F x, ∃ k, ∃ A, IsAttractor (transitionGraph F).Adj A ∧ ω k ∈ A := by
+  apply Finset.ae_hit_uniformWalk _ {v | ∃ A, IsAttractor (transitionGraph F).Adj A ∧ v ∈ A}
+  intro v
+  obtain ⟨A, hA, b, hb, path⟩ := exists_reachable_attractor F v
+  refine ⟨b, ⟨A, hA, hb⟩, ReflTransGen.mono (fun a _ e => ?_) v b path⟩
+  exact (Set.toFinite (outNeighborhood (transitionGraph F) a)).mem_toFinset.2 e
+
+/-- There exists a two-bit Boolean network and an infinite sequence of states such that every
+consecutive pair is joined by a genuine asynchronous arc and no state of the sequence belongs
+to any asynchronous attractor. A path may repeatedly decline an available exit.
+
+Sources:
+L. Calzone et al., Methods, https://doi.org/10.1371/journal.pcbi.1000702 (update convention);
+the two-bit counterexample is derived here. -/
+theorem exists_trajectory_avoiding_attractors :
+    ∃ F : (Fin 2 → Bool) → (Fin 2 → Bool), ∃ p : ℕ → (Fin 2 → Bool),
+      (∀ t, (transitionGraph F).Adj (p t) (p (t + 1))) ∧
+      ∀ t, ¬ ∃ A, IsAttractor (transitionGraph F).Adj A ∧ p t ∈ A := by
+  let bits (a b : Bool) (i : Fin 2) := if i = 0 then a else b
+  let F (x : Fin 2 → Bool) := bits (x 0 || x 1) (x 0 || !x 1)
+  let u := bits false false
+  let v := bits false true
+  let z := bits true true
+  have up : (transitionGraph F).Adj u v := by
+    refine ⟨1, Bool.noConfusion, ?_⟩
+    funext i; fin_cases i <;> rfl
+  have down : (transitionGraph F).Adj v u := by
+    refine ⟨1, Bool.noConfusion, ?_⟩
+    funext i; fin_cases i <;> rfl
+  have exitArc : (transitionGraph F).Adj v z := by
+    refine ⟨0, Bool.noConfusion, ?_⟩
+    funext i; fin_cases i <;> rfl
+  have fixed : IsFixedPt F z := by funext i; fin_cases i <;> rfl
+  have outside (w : Fin 2 → Bool) (hw : w 0 = false)
+      (path : ReflTransGen (transitionGraph F).Adj w z) :
+      ¬ ∃ A, IsAttractor (transitionGraph F).Adj A ∧ w ∈ A := by
+    rintro ⟨A, hA, hwA⟩
+    have hzA : z ∈ A := by rw [← hA.2 w hwA]; exact path
+    have back : ReflTransGen (transitionGraph F).Adj z w := by
+      change w ∈ WantedExt.Biology.AttractorsReachabilityWanted.forwardReachable _ _
+      rwa [hA.2 _ hzA]
+    rcases back.cases_head with he | ⟨w', e, -⟩
+    · exact Bool.noConfusion ((congrFun he 0).trans hw)
+    · exact (fixedPoint_iff_sink F z).1 fixed w' e
+  let p (t : ℕ) := if t % 2 = 0 then u else v
+  refine ⟨F, p, fun t => ?_, fun t => ?_⟩
+  · by_cases h : t % 2 = 0
+    · simpa [p, h, show (t + 1) % 2 ≠ 0 by omega] using up
+    · simpa [p, h, show (t + 1) % 2 = 0 by omega] using down
+  · by_cases h : t % 2 = 0
+    · simpa [p, h] using outside u rfl ((ReflTransGen.single up).tail exitArc)
+    · simpa [p, h] using outside v rfl (ReflTransGen.single exitArc)
 
 end AsynchronousBooleanNetwork
