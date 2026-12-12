@@ -27,6 +27,12 @@ $Q$ assigns mass to ties. The threshold is an input to the rule.
 - [Trend hyperprior](trend-hyperprior.md) and [decomposition of the change in over-dispersion](logb-div-eq-mean-add-residual.md).
 - [Tail branch](../is-differentially-variable-iff-of-ne-zer.md), [zero-tolerance branch](../is-differentially-variable-zero-iff.md), and [comparison of the two strict one-sided probabilities for laws without ties](../is-differentially-variable-zero-iff-abs.md).
 
+## Remarks
+
+The source's claims beyond the statement above. “In both cases, the posterior probability threshold $\alpha_R$ is chosen to control the expected false discovery rate (EFDR) (Newton et al., 2004). The default value for EFDR is set to 10%.” (STAR Methods, “Probabilistic Rule Associated to the Differential Test”, after Equation (35).)
+
+“In the limiting case when $\psi_0=0$, the probability in Equation 34 is equal to 1 regardless of the information contained in the data.” (Same section, before Equation (35).) [At tolerance zero the tail probability is identically one](tail-prob-zero-eq-one.md) states this for probability laws without ties.
+
 ## Sources
 
-- N. Eling, A. C. Richard, S. Richardson, J. C. Marioni, and C. A. Vallejos, "Correcting the mean-variance dependency for differential variability testing using single-cell RNA sequencing data", *Cell Systems* 7(3) (2018), 284–294, <https://doi.org/10.1016/j.cels.2018.06.011>, STAR Methods, "Probabilistic Rule Associated to the Differential Test", Equations (34)–(35). The arbitrary-measure and negative-tolerance cases are extensions of the rule stated in the paper.
+- N. Eling, A. C. Richard, S. Richardson, J. C. Marioni, and C. A. Vallejos, "Correcting the mean-variance dependency for differential variability testing using single-cell RNA sequencing data", *Cell Systems* 7(3) (2018), 284–294.e12, <https://doi.org/10.1016/j.cels.2018.06.011>, STAR Methods, "Probabilistic Rule Associated to the Differential Test", Equations (34)–(35). The arbitrary-measure and negative-tolerance cases are extensions of the rule stated in the paper.
