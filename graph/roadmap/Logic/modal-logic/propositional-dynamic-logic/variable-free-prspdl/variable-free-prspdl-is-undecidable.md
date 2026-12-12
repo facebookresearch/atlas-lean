@@ -1,6 +1,6 @@
 # The variable-free fragment of PRSPDL over ∗-separated models is undecidable
 
-Consider [PRSPDL](../pdl-with-parallel-composition-prspdl.md) with the set $\mathit{Var} = \{p_1, p_2, \dots\}$ of propositional variables and the set $\mathit{AP} = \{a_1, a_2, \dots\}$ of atomic program terms. The page assumes that $\mathit{Var}$ and $\mathit{AP}$ are countably infinite. The page assumes that the models are $\ast$-separated in the sense of Balbiani and Tinchev, that is, that they satisfy the condition of [∗-separated PRSPDL models](star-separated-prspdl-models.md). A formula is [variable-free](../propositional-dynamic-logic-with-parallel-compos/variable-free.md) when no propositional variable occurs in it, in its program terms included, and *valid over $\ast$-separated models* when it holds at every state of every $\ast$-separated model. Formulas are identified with natural numbers through a computable coding. Then the set of variable-free formulas valid over $\ast$-separated models is not [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Consider [PRSPDL](../propositional-dynamic-logic-with-parallel-compos/prspdl-specification.md) with the set $\mathit{Var} = \{p_1, p_2, \dots\}$ of propositional variables and the set $\mathit{AP} = \{a_1, a_2, \dots\}$ of atomic program terms. The page assumes that $\mathit{Var}$ and $\mathit{AP}$ are countably infinite. The page assumes that the models are $\ast$-separated in the sense of Balbiani and Tinchev, that is, that they satisfy the condition of [∗-separated PRSPDL models](star-separated-prspdl-models.md). A formula is [variable-free](../propositional-dynamic-logic-with-parallel-compos/variable-free.md) when no propositional variable occurs in it, in its program terms included, and *valid over $\ast$-separated models* when it holds at every state of every $\ast$-separated model. Formulas are identified with natural numbers through a computable coding. Then the set of variable-free formulas valid over $\ast$-separated models is not [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -12,7 +12,7 @@ The source introduces "a countable set $\mathit{Var} = \{p_1, p_2, \dots\}$ of p
 
 ## Depends on
 
-- [PDL with parallel composition (PRSPDL)](../pdl-with-parallel-composition-prspdl.md)
+- [Semantic laws of PRSPDL](../propositional-dynamic-logic-with-parallel-compos/prspdl-specification.md)
 - [Variable-free formulas of PRSPDL](../propositional-dynamic-logic-with-parallel-compos/variable-free.md)
 - [∗-separated PRSPDL models](star-separated-prspdl-models.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

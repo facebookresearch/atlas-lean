@@ -41,6 +41,5 @@ the test cases in the full-language proof.
 - [Craig interpolation for propositional dynamic logic](craig-interpolation-for-pdl.md)
 - [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
 - [ALC with visibly pushdown paths and Self or nominals is undecidable](alc-with-visibly-pushdown-paths-and-self-or.md)
-- [PDL with parallel composition (PRSPDL)](pdl-with-parallel-composition-prspdl.md)
 - [Variable-free PRSPDL](variable-free-prspdl/README.md)
 - [Variants of PDL that express well-structured program equivalence have Π¹₁-hard validity](pdl-with-well-structured-program-equivalence.md)

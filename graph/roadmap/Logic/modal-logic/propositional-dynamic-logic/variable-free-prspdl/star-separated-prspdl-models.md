@@ -1,6 +1,6 @@
 # ∗-separated PRSPDL models
 
-A [PRSPDL model](../pdl-with-parallel-composition-prspdl.md) $\mathcal{M} = (S, \{R_a\}_a, \ast, V)$ is *$\ast$-separated* when, for all states $x, y, z, t \in S$, if $(x \ast y) \cap (z \ast t) \neq \emptyset$, then $x = z$ and $y = t$.
+A [PRSPDL model](../propositional-dynamic-logic-with-parallel-compos/prspdl-specification.md) $\mathcal{M} = (S, \{R_a\}_a, \ast, V)$ is *$\ast$-separated* when, for all states $x, y, z, t \in S$, if $(x \ast y) \cap (z \ast t) \neq \emptyset$, then $x = z$ and $y = t$.
 
 ## Remarks
 
@@ -8,7 +8,7 @@ Balbiani and Tinchev state the condition for frames $\mathcal{F} = (W, R, \ast)$
 
 ## Depends on
 
-- [PDL with parallel composition (PRSPDL)](../pdl-with-parallel-composition-prspdl.md)
+- [Semantic laws of PRSPDL](../propositional-dynamic-logic-with-parallel-compos/prspdl-specification.md)
 
 ## Sources
 

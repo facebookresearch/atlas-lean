@@ -1,6 +1,6 @@
 # Validity of storing-free PRSPDL formulas over ∗-separated models is Π¹₁-hard
 
-Consider [PRSPDL](../pdl-with-parallel-composition-prspdl.md) over a countably infinite set of propositional variables and a countably infinite set of atomic programs, and call a formula *storing-free* when neither of the programs $s_1$ and $s_2$ occurs in it. Formulas are identified with natural numbers through a computable coding, and a set of formulas is *$\Pi^1_1$-hard* when every set in $\Pi^1_1$, a class of the [analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), many-one reduces to it, as in [Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md). A formula is *valid over $\ast$-separated models* when it holds at every state of every [∗-separated model](star-separated-prspdl-models.md). Then the set of storing-free formulas valid over $\ast$-separated models is $\Pi^1_1$-hard.
+Consider [PRSPDL](../propositional-dynamic-logic-with-parallel-compos/prspdl-specification.md) over a countably infinite set of propositional variables and a countably infinite set of atomic programs, and call a formula *storing-free* when neither of the programs $s_1$ and $s_2$ occurs in it. Formulas are identified with natural numbers through a computable coding, and a set of formulas is *$\Pi^1_1$-hard* when every set in $\Pi^1_1$, a class of the [analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), many-one reduces to it, as in [Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md). A formula is *valid over $\ast$-separated models* when it holds at every state of every [∗-separated model](star-separated-prspdl-models.md). Then the set of storing-free formulas valid over $\ast$-separated models is $\Pi^1_1$-hard.
 
 ## Remarks
 
@@ -12,7 +12,7 @@ The source does not name its reductions. Its proof concludes: "Hence, the $\math
 
 ## Depends on
 
-- [PDL with parallel composition (PRSPDL)](../pdl-with-parallel-composition-prspdl.md)
+- [Semantic laws of PRSPDL](../propositional-dynamic-logic-with-parallel-compos/prspdl-specification.md)
 - [∗-separated PRSPDL models](star-separated-prspdl-models.md)
 - [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
