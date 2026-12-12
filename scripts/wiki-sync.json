@@ -8181,7 +8181,7 @@
 "CartesianGraphCPCompletion.IsSolution": "acd3cc08caf2ea7f",
 "CartesianGraphCPCompletion.Vertex": "5557738089324136",
 "CartesianGraphCPCompletion.cartesian_lapMatrix_and_cp_energy": "3353f7ab182aac9a",
-"CartesianGraphCPCompletion.cp_block_derivative_and_update": "a293408a6f5d2ffe",
+"CartesianGraphCPCompletion.cp_block_derivative_and_update": "5ce0a830d3e2d3ea",
 "CartesianGraphCPCompletion.dataLoss": "43cf7d54fc668416",
 "CartesianGraphCPCompletion.energy": "41c143cd3a5418e7",
 "CartesianGraphCPCompletion.energy_eq_sum_adj": "0c8b9eff22673857",
