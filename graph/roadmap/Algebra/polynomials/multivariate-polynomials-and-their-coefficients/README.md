@@ -15,3 +15,4 @@
 - [Polynomial expansion is finite and flat of rank a power](finite-and-flat-and-finrank-expand-eq-po.md)
 - [Rigidity of a binary rational polynomial under a dilation](exists-eq-c-mul-x-add-x-pow-of-total-deg.md)
 - [Kronecker’s zero certificate for bivariate integer polynomials](kronecker-zero.md)
+- [Polynomial coefficient tests over commutative rings](polynomial-coefficient-tests/README.md)
