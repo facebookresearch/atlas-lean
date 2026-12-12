@@ -39,14 +39,15 @@ Growth", SIAM Journal on Applied Mathematics 85 (2025), 2295–2317,
 
 @[expose] public section
 
-namespace WantedExt.Biology.Epidemiology.BiofilmChemostatWashoutWanted
+namespace WantedExt.Biology.BiofilmChemostatWashoutWanted
 
 open Filter Set Topology
 
 /-- The data of the biofilm chemostat: the nutrient uptake functions `f` (planktonic) and `g`
 (wall), the biofilm capacity `w₀`, the adhesion rate `α` and the sloughing rate `β`.
 
-Source: Duan and Pilyugin (2025), Section 2, the dimensionless model, <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Section 2, the dimensionless model,
+<https://doi.org/10.1137/24m1704890>. -/
 structure Params where
   /-- The uptake function `f` of the planktonic biomass. -/
   f : ℝ → ℝ
@@ -64,7 +65,8 @@ namespace Params
 /-- The assumptions: `f, g` are `C¹`, increasing, with `f 0 = g 0 = 0`, and the capacity and the
 adhesion and sloughing rates are positive.
 
-Source: Duan and Pilyugin (2025), Section 2, assumptions on the uptake functions, <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Section 2, assumptions on the uptake functions,
+<https://doi.org/10.1137/24m1704890>. -/
 structure Admissible (P : Params) : Prop where
   contDiff_f : ContDiff ℝ 1 P.f
   contDiff_g : ContDiff ℝ 1 P.g
@@ -78,7 +80,8 @@ structure Admissible (P : Params) : Prop where
 
 /-- The dilution rate `D(w) = w₀ / (w₀ - w)` (dimensionless), which blows up as `w ↑ w₀`.
 
-Source: Duan and Pilyugin (2025), Section 2, the dilution rate `D(w)`, <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Section 2, the dilution rate `D(w)`,
+<https://doi.org/10.1137/24m1704890>. -/
 noncomputable def dilution (P : Params) (w : ℝ) : ℝ := P.w₀ / (P.w₀ - w)
 
 /-- The **original system** on the state `x = (S, u, w)` (`x 0 = S`, `x 1 = u`, `x 2 = w`):
@@ -96,7 +99,8 @@ noncomputable def originalField (P : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ
 `u' = -u + (1 - w / w₀) [(f(S) - α) u + β w]`,
 `w' = (1 - w / w₀) [α u + (g(S) - β) w]`.
 
-Source: Duan and Pilyugin (2025), Section 2, the rescaled system and Theorem 2.1, <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Section 2, the rescaled system and Theorem 2.1,
+<https://doi.org/10.1137/24m1704890>. -/
 noncomputable def field (P : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![1 - x 0 - (1 - x 2 / P.w₀) * (x 1 * P.f (x 0) + x 2 * P.g (x 0)),
     -x 1 + (1 - x 2 / P.w₀) * ((P.f (x 0) - P.α) * x 1 + P.β * x 2),
@@ -110,18 +114,21 @@ def Omega (P : Params) : Set (Fin 3 → ℝ) :=
 
 /-- The interior of `Ω`: `0 < S < 1`, `u > 0`, `0 < w < w₀`.
 
-Source: Duan and Pilyugin (2025), Theorems 3.2 and 4.3, solutions starting in the interior of `Ω`, <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Theorems 3.2 and 4.3, solutions starting in the interior of `Ω`,
+<https://doi.org/10.1137/24m1704890>. -/
 def OmegaInterior (P : Params) : Set (Fin 3 → ℝ) :=
   {x | 0 < x 0 ∧ x 0 < 1 ∧ 0 < x 1 ∧ 0 < x 2 ∧ x 2 < P.w₀}
 
 /-- The washout equilibrium `E₀ = (1, 0, 0)`.
 
-Source: Duan and Pilyugin (2025), Section 3, the washout equilibrium `E₀`, <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Section 3, the washout equilibrium `E₀`,
+<https://doi.org/10.1137/24m1704890>. -/
 def washout : Fin 3 → ℝ := ![1, 0, 0]
 
 /-- The clogged state `E_w = (1, 0, w₀)`.
 
-Source: Duan and Pilyugin (2025), Section 4, the clogged state `E_w`, <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Section 4, the clogged state `E_w`,
+<https://doi.org/10.1137/24m1704890>. -/
 def clogged (P : Params) : Fin 3 → ℝ := ![1, 0, P.w₀]
 
 /-- `A = f(1) - 1 - α`.
@@ -138,7 +145,8 @@ def B (P : Params) : ℝ := P.g 1 - P.β
 there are `r, C, κ > 0` such that forward integral curves starting in `Ω` within `r` of `x`
 satisfy `dist (y t) x ≤ C exp (-κ t) dist (y 0) x` for all `t ≥ 0`.
 
-Source: Duan and Pilyugin (2025), Theorems 3.1 and 4.3 (local exponential stability), <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Theorems 3.1 and 4.3 (local exponential stability),
+<https://doi.org/10.1137/24m1704890>. -/
 def IsLocallyExponentiallyStable (P : Params) (x : Fin 3 → ℝ) : Prop :=
   ∃ r > 0, ∃ C > 0, ∃ κ > 0, ∀ y : ℝ → Fin 3 → ℝ,
     IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ P.Omega → dist (y 0) x < r →
@@ -162,20 +170,24 @@ open Params
 /-- **Washout and clogging in the biofilm chemostat** (Duan and Pilyugin). For admissible
 parameters:
 
-0. The rescaled field is the original field times `1 - w / w₀` where `w ≠ w₀`; `Ω` is forward
-   invariant for the rescaled system; and the equilibria of the rescaled system in `Ω` with
-   `u = 0` are exactly the washout state `E₀ = (1, 0, 0)` and the clogged state
+0. The rescaled field is the original field times `1 - w / w₀` where `w ≠ w₀` (the equilibria in
+   `{w < w₀}` are therefore the same, Remark 3.3 of the source); `Ω` is forward invariant for the
+   rescaled system; and the equilibria of the rescaled system on the boundary of `Ω` (not in its
+   interior) are exactly the washout state `E₀ = (1, 0, 0)` and the clogged state
    `E_w = (1, 0, w₀)`.
 1. (Theorem 3.1) With `A = f(1) - 1 - α` and `B = g(1) - β`, `E₀` is locally exponentially stable
    if and only if `A < 0`, `B < 0` and `A B > α β`.
 2. (Theorem 3.2) If `E₀` is locally exponentially stable, it attracts every solution of the
    rescaled system starting in the interior of `Ω`.
 3. (Clogged state) `E_w` is locally exponentially stable if `β < g(1)`; if `β > g(1)` it is a
-   saddle with stable manifold `{w = w₀}`: the Jacobian has a positive eigenvalue and every
-   solution starting on the face `{w = w₀}` of `Ω` converges to `E_w`.
+   saddle with stable manifold `{w = w₀}`: the Jacobian has a positive eigenvalue, and a rescaled
+   solution starting in `Ω` converges to `E_w` if and only if it starts on the face `{w = w₀}`.
 4. (Lemma 4.1) If `E_w` is locally exponentially stable, then `E₀` is unstable.
-5. (Lemma 4.2) A solution of the original system does not reach the clogged state in infinite
-   time: no solution on `[0, ∞)` inside `{w < w₀}` converges to `E_w`.
+5. (Lemma 4.2) For `β < g(1)`, a solution of the original system does not reach the clogged state
+   in infinite time: no solution on `[0, ∞)` inside `{w < w₀}` converges to `E_w`. The source's
+   proof assumes `ν = g(1) - β > 0`; the statement for `β = g(1)` is false in general (take
+   `f = g = id`, `α = 2`, `β = g(1) = 1`, `w₀ = 1`: the rescaled time to reach `w₀` is infinite),
+   and the case `β > g(1)` is not covered.
 6. (Theorem 4.3) If `f(1) - α < 1`, there is `β₀ > 0` such that for every sloughing rate
    `0 < β < β₀` (the other data fixed), `E_w` attracts all interior solutions of the rescaled
    system.
@@ -186,7 +198,8 @@ theorem_wanted washout_and_clogging_in_biofilm_chemostat (P : Params) (hP : P.Ad
     ((∀ x : Fin 3 → ℝ, x 2 ≠ P.w₀ → P.field x = (1 - x 2 / P.w₀) • P.originalField x) ∧
       (∀ y : ℝ → Fin 3 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ P.Omega →
         ∀ t, 0 ≤ t → y t ∈ P.Omega) ∧
-      (∀ x ∈ P.Omega, x 1 = 0 → (P.field x = 0 ↔ x = washout ∨ x = P.clogged))) ∧
+      (∀ x ∈ P.Omega, x ∉ P.OmegaInterior →
+        (P.field x = 0 ↔ x = washout ∨ x = P.clogged))) ∧
     (P.IsLocallyExponentiallyStable washout ↔ P.A < 0 ∧ P.B < 0 ∧ P.α * P.β < P.A * P.B) ∧
     (P.IsLocallyExponentiallyStable washout →
       ∀ y : ℝ → Fin 3 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) →
@@ -196,9 +209,9 @@ theorem_wanted washout_and_clogging_in_biofilm_chemostat (P : Params) (hP : P.Ad
       (∃ c : ℝ, 0 < c ∧ Module.End.HasEigenvalue
         (LinearMap.toMatrix' (fderiv ℝ P.field P.clogged).toLinearMap).toLin' c) ∧
       ∀ y : ℝ → Fin 3 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ P.Omega →
-        y 0 2 = P.w₀ → Tendsto y atTop (𝓝 P.clogged)) ∧
+        (y 0 2 = P.w₀ ↔ Tendsto y atTop (𝓝 P.clogged))) ∧
     (P.IsLocallyExponentiallyStable P.clogged → P.IsUnstable washout) ∧
-    (¬ ∃ y : ℝ → Fin 3 → ℝ, y 0 ∈ P.Omega ∧
+    (P.β < P.g 1 → ¬ ∃ y : ℝ → Fin 3 → ℝ, y 0 ∈ P.Omega ∧
       (∀ t, 0 ≤ t → y t 2 < P.w₀ ∧ HasDerivAt y (P.originalField (y t)) t) ∧
       Tendsto y atTop (𝓝 P.clogged)) ∧
     (P.f 1 - P.α < 1 →
@@ -207,4 +220,4 @@ theorem_wanted washout_and_clogging_in_biofilm_chemostat (P : Params) (hP : P.Ad
           IsIntegralCurveOn y (fun _ => ({ P with β := b } : Params).field) (Ici 0) →
           y 0 ∈ P.OmegaInterior → Tendsto y atTop (𝓝 P.clogged))
 
-end WantedExt.Biology.Epidemiology.BiofilmChemostatWashoutWanted
+end WantedExt.Biology.BiofilmChemostatWashoutWanted
