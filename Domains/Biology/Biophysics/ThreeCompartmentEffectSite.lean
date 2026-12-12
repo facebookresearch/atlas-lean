@@ -1108,12 +1108,12 @@ end Targets
 
 /-! ### The model's statement -/
 
-/-- **Three-compartment mammillary model with an effect site.** Let the volumes and clearances
-`V₁, V₂, V₃, Q₂, Q₃, CL` (`Params`) and the equilibration rate `k_e0` be positive. For a solution
-`(A₁, A₂, A₃)` of the amount equations with input `u` (`IsSolution`), write `C_p = A₁ / V₁` for
-the plasma concentration and `C_e = effectConc k_e0 C_e0 C_p` for the effect-site concentration
-that starts at `C_e0`; `M` is the rate matrix (`rateMatrix`), `e₁ = Pi.single 0 1`, and
-derivatives are taken within `t ≥ 0`. Then:
+/-- **Solutions, bolus decay and infusion rates of the three-compartment effect-site model.**
+Let the volumes and clearances `V₁, V₂, V₃, Q₂, Q₃, CL` (`Params`) and the equilibration rate `k_e0`
+be positive. For a solution `(A₁, A₂, A₃)` of the amount equations with input `u` (`IsSolution`),
+write `C_p = A₁ / V₁` for the plasma concentration and `C_e = effectConc k_e0 C_e0 C_p` for the
+effect-site concentration that starts at `C_e0`; `M` is the rate matrix (`rateMatrix`),
+`e₁ = Pi.single 0 1`, and derivatives are taken within `t ≥ 0`. Then:
 
 1. `(A₁, A₂, A₃)` solves the amount equations exactly when `A = ![A₁, A₂, A₃]` solves
     `A' = M A + u e₁` at every `t ≥ 0`; the off-diagonal entries of `M` are nonnegative and its
