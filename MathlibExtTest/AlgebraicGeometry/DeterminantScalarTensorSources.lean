@@ -20,6 +20,7 @@ open scoped TensorProduct
 example {R S : CommRingCat.{0}} (g : R ⟶ S) (r : R) :
     (scalarTensorSources g).unit.inv (g.hom r) = vector g (𝟙_ (ModuleCat R)) r := by
   apply (scalarTensorSources g).unit.toLinearEquiv.symm_apply_eq.mpr
+  rw [CategoryTheory.Iso.toLinearEquiv_apply]
   simpa only [one_smul, one_mul] using ((scalarTensorSources g).unit_normalized 1 r).symm
 
 example {R S : CommRingCat.{0}} (g : R ⟶ S) (M N : ModuleCat.{0} R) (s : S) (m : M) (n : N) :
