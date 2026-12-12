@@ -16,7 +16,8 @@ Here VC dimension is the supremum of the sizes of finite sets on which the class
 
 ## Proof depends on
 
-- [VC dimension bound for a finite concept class](../../../sample-complexity-and-combinatorial-dimensions/growth-function-and-sauer-closed-form/vc-dim-le-log-two-card.md)
+- [Shattering is realizing all traces on a finite set](../../../sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/set-shatters-iff-card-trace-family.md)
+- [Finite traces of a list equal its trace family](../../../sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/finite-traces-eq-trace-family.md)
 
 ## Sources
 

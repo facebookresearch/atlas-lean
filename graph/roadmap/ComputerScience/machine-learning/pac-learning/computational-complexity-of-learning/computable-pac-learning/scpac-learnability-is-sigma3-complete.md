@@ -21,6 +21,7 @@ In particular, for that family no algorithm decides SCPAC learnability of $\math
 ## Proof depends on
 
 - [The finite VC dimension index set is Σ⁰₂](pac-learnability-index-sets/finite-vc-dimension-index-set.md)
+- [The index set of computable c.e. sets is Σ⁰₃-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/recursiveness-index-set-is-sigma03-complete.md)
 
 ## Expansion
 
