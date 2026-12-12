@@ -4,9 +4,15 @@ Let $(A,w)$ be a combinatorial class with no object of size zero and counting se
 
 For every $n$ and $\ell\ge1$ each primitive cycle of length $\ell$ has exactly $\ell$ linear representations, which are distinct primitive sequences, and every primitive sequence represents exactly one primitive cycle; hence $[z^nu^\ell]PC(z,u)=\ell^{-1}[z^nu^\ell]PS(z,u)$, that is, $PC(z,u)=\int_0^uPS(z,v)\,dv/v$ termwise in $u$. Consequently
 
-$$PC(z,u)=\sum_{k\ge1}\frac{\mu(k)}{k}\log\frac{1}{1-u^kA(z^k)},$$
+$$PC(z,u)=\sum_{k\ge1}\frac{\mu(k)}{k}\,\bigl[-\log(1-u^kA(z^k))\bigr],$$
 
-where $\mu$ is the Möbius function and the logarithm is expanded formally at a series with constant coefficient one.
+where $\mu$ is the Möbius function. For a series $Y$ with zero constant coefficient, $-\log(1-Y)$ means $\sum_{j\ge1}Y^j/j$, the negative of the formal logarithm of the unit series $1-Y$.
+
+**Proof route** (Appendix A.4, p. 730).
+
+- By [the primitive sequences](primitive-sequence-series.md), $PS(z,v)=\sum_{k\ge1}\sum_{j\ge1}\mu(k)\,v^{kj}A(z^k)^j$.
+- Termwise integration: $\int_0^uv^{kj}\,dv/v=u^{kj}/(kj)$, so $PC(z,u)=\sum_{k\ge1}\frac{\mu(k)}{k}\sum_{j\ge1}\frac1j\bigl(u^kA(z^k)\bigr)^j$, which is the displayed formula.
+- Formal summability: $u^kA(z^k)$ has $z$-order at least $k$, so the $k$-th term has $z$-order at least $k$.
 
 ## Depends on
 

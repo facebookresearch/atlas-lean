@@ -8,6 +8,13 @@ $$PS(z,u)=\sum_{k\ge1}\mu(k)\,S(z^k,u^k)=\sum_{k\ge1}\mu(k)\,\frac{u^kA(z^k)}{1-
 
 where $\mu$ is the Möbius function.
 
+**Proof route** (Appendix A.4, p. 730).
+
+- From [the primitive roots of sequences](primitive-sequence-roots.md), $[z^nu^\ell]S(z,u)=\sum_{k\mid\gcd(n,\ell)}[z^{n/k}u^{\ell/k}]PS(z,u)$.
+- Hence $[z^nu^\ell]\sum_k\mu(k)S(z^k,u^k)=\sum_{m\mid\gcd(n,\ell)}\bigl(\sum_{k\mid m}\mu(k)\bigr)[z^{n/m}u^{\ell/m}]PS(z,u)$, and $\sum_{k\mid m}\mu(k)$ is $1$ for $m=1$ and $0$ otherwise, by Möbius inversion; this leaves $[z^nu^\ell]PS(z,u)$.
+- The closed form of $S(z^k,u^k)$ is the one of [the primitive roots page](primitive-sequence-roots.md) with $(z,u)$ replaced by $(z^k,u^k)$.
+- Formal summability: $S(z^k,u^k)$ has $z$-order at least $k$, so the $k$-th term of the sum has $z$-order at least $k$.
+
 ## Depends on
 
 - [Combinatorial class](combinatorial-class.md)
