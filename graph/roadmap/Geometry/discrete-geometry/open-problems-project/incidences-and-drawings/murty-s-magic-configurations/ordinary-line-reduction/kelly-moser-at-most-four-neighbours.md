@@ -8,7 +8,7 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 
 ## Proof depends on
 
-- [Incidences on a line neighbouring three points](kelly-moser-three-common-neighbours.md)
+- [Incidences on a line neighbouring three points](kelly-moser-three-common-neighbours-incidences.md)
 
 ## Expansion
 
