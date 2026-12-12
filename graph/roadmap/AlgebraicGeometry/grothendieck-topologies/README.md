@@ -17,5 +17,8 @@ and sheaves on general sites are under category theory.
 - [First pro-étale cohomology with ℓ-adic coefficients](first-pro-etale-cohomology/README.md)
 - [Étale cohomology of abelian varieties](etale-cohomology-of-abelian-varieties/README.md)
 - [Restriction along a map of schemes over a field preserves fpqc torsors](fpqc-restriction-preserves-torsors.md)
+- [Quasi-coherent modules on the big and small sites of a scheme](quasi-coherent-modules-on-sites-of-a-scheme.md)
+- [The Picard group of the big sites of a scheme](picard-group-of-the-big-sites-of-a-scheme.md)
+- [Big and small étale and Zariski sites have the same cohomology](big-and-small-site-cohomology.md)
 - [Čech cochains of ordered affine covers](ech-cochains-of-ordered-affine-covers/README.md)
 - [Čech double complexes](ech-double-complexes/README.md)
