@@ -29778,6 +29778,7 @@
   "WantedExt/Physics/BrewsterAngleWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},
   "WantedExt/Physics/CardyWeightWanted": {"to": "Physics/quantum-mechanics", "title": "Modular bootstrap"},
   "WantedExt/Physics/ClosedCellShearFlowWanted": {"to": "Physics/elasticity-and-structures", "title": "Beams and columns"},
+  "WantedExt/Physics/CoherentSourcesIntensityWanted": {"to": "Physics/waves-and-acoustics", "title": "Interference and diffraction"},
   "WantedExt/Physics/CompactifiedClosedStringTDualityWanted": {"to": "Physics/quantum-field-theory", "title": "T-duality of the compactified closed string spectrum"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/ControlLyapunovFunctionWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
