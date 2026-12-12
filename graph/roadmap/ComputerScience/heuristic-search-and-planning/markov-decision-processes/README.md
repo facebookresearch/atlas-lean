@@ -7,7 +7,7 @@ Markov decision processes and the algorithms that solve them, including finite-h
 - [Strongly polynomial algorithms for Markov decision processes](strongly-polynomial-algorithms-for-mdps.md)
 - [LP formulation and occupancy-measure duality](lp-formulation-and-occupancy-measure-duality.md)
 - [History-dependent policies](history-dependent-policies/README.md)
-- [MDP optimal-value decision is P-hard](mdp-optimal-value-decision-is-p-hard.md)
+- [MDP value thresholds](mdp-value-thresholds/README.md)
 - [Deterministic stationary policies suffice](deterministic-stationary-policies-suffice.md)
 - [Fan-in exactly two](is-fan-in-two.md)
 - [Transition row of `ptMDP` moving to one gate](at-idx.md)
