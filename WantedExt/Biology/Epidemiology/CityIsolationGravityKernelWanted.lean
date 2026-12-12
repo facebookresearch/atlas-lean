@@ -57,7 +57,9 @@ solution of the fixed-point equation, the survival probability of the backward b
 (the equation always has the solution `0` as well); `Z_a` and `Z_(1+b)` are assumed finite, as the
 source needs for `ν_(O,→)` and `ν_(I,→)` to be probability measures, and the entries of `W` are
 assumed finite for `R_0`, as the source assumes (`R_0 = ∞` otherwise); `I_⋆` is a prescribed
-positive finite number of infected people.
+positive finite number of infected people; and the threshold bound `p_∨ ≤ L_∨ Z_δ / Z_(δ+1)` is
+stated cross-multiplied, as `p_∨ Z_(δ+1) ≤ L_∨ Z_δ`, the form the source's own proof (Section S.3)
+calls equivalent and the one that stays correct when a moment of negative exponent is infinite.
 
 Sources: Viktor Bezborodov, Tyll Krueger, Cornelia Pokalyuk, Piotr Szymański and Aurélien
 Velleret, "Inter-city infections and the role of size heterogeneity in containment strategies",
@@ -79,7 +81,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Tactic.DeriveFintype
 
 @[expose] public section
 
@@ -218,8 +219,9 @@ finite:
    thresholds are tuned so that both strategies infect the same positive finite number `I_⋆` of
    people, then `Q_U = Q_P` when `a = 1`, `Q_P < Q_U` when `a < 1`, and `Q_U < Q_P` when `a > 1`.
 4. **Thresholds at equal `R_0`.** For `δ ≤ (2a - 1) ⊓ (2b + 1)` and `Z_((2a) ⊔ (2+2b))` finite,
-   `Z_(δ+1) r_0^U ≤ Z_δ r_0^P`, and hence `p_∨ ≤ L_∨ Z_δ / Z_(δ+1)` whenever the two strategies
-   have the same basic reproduction number.
+   `Z_(δ+1) r_0^U ≤ Z_δ r_0^P`, and hence `p_∨ Z_(δ+1) ≤ L_∨ Z_δ`, the source's
+   `p_∨ ≤ L_∨ Z_δ / Z_(δ+1)` cross-multiplied, whenever the two strategies have the same basic
+   reproduction number.
 
 Source: Viktor Bezborodov, Tyll Krueger, Cornelia Pokalyuk, Piotr Szymański and Aurélien
 Velleret, "Inter-city infections and the role of size heterogeneity in containment strategies",
@@ -261,7 +263,7 @@ theorem_wanted city_isolation_strategies
         sizeMoment β (max (2 * a) (2 + 2 * b)) ≠ ⊤ →
           sizeMoment β (δ + 1) * r0U a b β ≤ sizeMoment β δ * r0P a b β
           ∧ (ENNReal.ofReal (kB * Lvee) * r0U a b β = ENNReal.ofReal (kB * pvee) * r0P a b β →
-              ENNReal.ofReal pvee ≤
-                ENNReal.ofReal Lvee * sizeMoment β δ / sizeMoment β (δ + 1)))
+              ENNReal.ofReal pvee * sizeMoment β (δ + 1) ≤
+                ENNReal.ofReal Lvee * sizeMoment β δ))
 
 end WantedExt.Biology.Epidemiology.CityIsolationGravityKernelWanted
