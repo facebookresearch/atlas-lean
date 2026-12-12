@@ -1,0 +1,281 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Phylogenetics.SubstitutionModels
+public import MathlibExt.Combinatorics.Tree.QuartetContrast
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.StrongLaw
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Balanced latent-tree experiments
+
+Leaf labels are fixed binary words. A permutation attaches these labels to positions in a
+complete dyadic tree; the permutation itself is not the inferential target. A label-preserving
+change of left/right conventions preserves every partition of the leaves by prefixes.
+-/
+
+@[expose] public section
+
+namespace LatentTree
+
+open Filter MeasureTheory ProbabilityTheory TreeMetric
+open MathlibExt.Biology.Phylogenetics.SubstitutionModels
+open scoped Topology
+
+/-- The edge entering a vertex at depth `l+1` of a height-`h` dyadic tree is its nonempty
+binary address of length `l+1`, where `l < h`. For `h = 0` there are no edges.
+
+Sources: Mossel, Roch and Sly, *Robust estimation of latent tree graphical models*,
+Definition 2 (arXiv:1109.4668); binary addresses implement the dyadic tree. -/
+abbrev Edge (h : ℕ) := (l : Fin h) × (Fin (l.val + 1) → Bool)
+
+/-- A height-`h` dyadic tree has `2^h` fixed labels (binary words of length `h`), a bijection
+from labels to leaf positions, and a real weight for each nonroot address. Positivity or
+interval constraints on the weights are imposed separately by `InBounds`.
+
+Sources: Mossel, Roch and Sly, *Robust estimation of latent tree graphical models*,
+Definition 2 (arXiv:1109.4668). -/
+structure BalancedTree (h : ℕ) where
+  /-- The bijection taking each fixed length-`h` binary label to its length-`h` leaf address.
+
+Sources: Mossel, Roch and Sly, Definition 2 (arXiv:1109.4668). -/
+  label : Equiv.Perm (Fin h → Bool)
+  /-- The branch length at every nonempty binary address of depth at most `h`.
+
+Sources: Mossel, Roch and Sly, Definition 2 (arXiv:1109.4668). -/
+  weight : Edge h → ℝ
+
+/-- At index `l < h`, the path to label `i` uses the edge whose address consists of the first
+`l+1` bits of the position of `i` in `T`.
+
+Sources: Mossel, Roch and Sly, Definitions 1–2 (arXiv:1109.4668). -/
+def pathEdge {h : ℕ} (T : BalancedTree h) (i : Fin h → Bool) (l : Fin h) : Edge h :=
+  ⟨l, fun j => T.label i (j.castLE l.isLt)⟩
+
+/-- Every branch of `T` has length strictly between `f` and `g`.
+
+Sources: Mossel, Roch and Sly, Theorems 1–3 (arXiv:1109.4668). -/
+def InBounds {h : ℕ} (T : BalancedTree h) (f g : ℝ) : Prop := ∀ e, f < T.weight e ∧ T.weight e < g
+
+/-- Two height-`h` trees have the same rooted labelled topology when at each depth every
+pair of labels shares an edge in one tree exactly when it does in the other. Equivalently,
+the partitions by ancestral address coincide; sibling order and weights play no role.
+
+Sources: Mossel, Roch and Sly, Definitions 1–2 and §1.2 (arXiv:1109.4668). -/
+def SameTopology {h : ℕ} (T U : BalancedTree h) : Prop := ∀ i j l,
+  pathEdge T i l = pathEdge T j l ↔ pathEdge U i l = pathEdge U j l
+
+/-- Recovery with tolerance `ε` requires the same labelled topology and absolute error
+strictly below `ε` for every edge, comparing the depth-`l+1` ancestors of the same label.
+
+Sources: Mossel, Roch and Sly, §1.2 and (6) (arXiv:1109.4668). -/
+def Recovers {h : ℕ} (ε : ℝ) (T U : BalancedTree h) : Prop := SameTopology T U ∧
+  ∀ i l, |U.weight (pathEdge U i l) - T.weight (pathEdge T i l)| < ε
+
+private noncomputable def attenuation {h : ℕ} (T : BalancedTree h) (i : Fin h → Bool)
+    (l : Fin h) : ℝ := Real.exp (-T.weight (pathEdge T i l))
+
+/-- Given a root innovation at `none` and one innovation at `some e` per edge, the Gaussian
+leaf state for `i` is the root innovation times all path attenuations `ρ = exp(-w)`, plus
+each path innovation times `√(1-ρ²)` and all subsequent attenuations. This is the unrolled
+recursion `child = ρ parent + √(1-ρ²) innovation`; it models the Gaussian process for
+positive lengths and independent standard normal innovations.
+
+Sources: Mossel, Roch and Sly, Definition 4 and the following equivalent edge process
+(arXiv:1109.4668). -/
+noncomputable def gaussianLeaf {h : ℕ} (T : BalancedTree h) (z : Option (Edge h) → ℝ)
+    (i : Fin h → Bool) : ℝ :=
+  (∏ l, attenuation T i l) * z none + ∑ l : Fin h,
+    ((∏ m ∈ Finset.univ.filter (l < ·), attenuation T i m) *
+      Real.sqrt (1 - attenuation T i l ^ 2)) * z (some (pathEdge T i l))
+
+/-- The joint law of the root and labelled leaves of `T`: independent standard normal
+innovations at the root and all edges, mapped to the root coordinate and `gaussianLeaf`.
+For positive edge lengths this is the centered unit-variance Gaussian tree model.
+
+Sources: Mossel, Roch and Sly, Definition 4 (arXiv:1109.4668). -/
+noncomputable def gaussianJoint {h : ℕ} (T : BalancedTree h) : Measure (ℝ × ((Fin h → Bool) → ℝ)) :=
+  (Measure.pi (fun _ : Option (Edge h) => gaussianReal 0 1)).map fun z => (z none, gaussianLeaf T z)
+
+/-- For any height and real edge weights, the explicit Gaussian root/leaf construction is
+a probability measure (including the one-vertex case).
+
+Sources: Mossel, Roch and Sly, Definition 4 (arXiv:1109.4668); derived here. -/
+instance gaussianJoint_isProbability {h : ℕ} (T : BalancedTree h) : IsProbabilityMeasure (gaussianJoint T) := by
+  have hm : Measurable (fun z : Option (Edge h) → ℝ => (z none, gaussianLeaf T z)) := by
+    unfold gaussianLeaf
+    fun_prop
+  exact (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2 inferInstance
+
+/-- A `q`-state GTR law consists of strictly positive stationary frequencies, symmetric
+strictly positive off-diagonal exchangeabilities, and spectral normalization: `-1` is a
+root of the generator's characteristic polynomial and no negative eigenvalue exceeds it.
+The generator is `gtrRate π s`; its diagonal exchangeabilities are immaterial.
+
+Sources: Mossel, Roch and Sly, §1.1, Definition 3 (arXiv:1109.4668); Tavaré (1986). -/
+structure GTR (q : ℕ) where
+  /-- The root state has probability mass function `π` on the `q` states.
+
+Sources: Mossel, Roch and Sly, Definition 3 (arXiv:1109.4668). -/
+  π : PMF (Fin q)
+  /-- Every state has strictly positive stationary mass.
+
+Sources: Mossel, Roch and Sly, §1.1 (arXiv:1109.4668). -/
+  positive : ∀ i, 0 < π i
+  /-- The real exchangeability array; off diagonal, `Q i j = s i j * (π j).toReal`.
+
+Sources: Tavaré (1986), general reversible substitution models. -/
+  s : Matrix (Fin q) (Fin q) ℝ
+  /-- The exchangeabilities are symmetric for every pair of states.
+
+Sources: Tavaré (1986), general reversible substitution models. -/
+  symm : ∀ i j, s i j = s j i
+  /-- Every off-diagonal exchangeability is strictly positive.
+
+Sources: Mossel, Roch and Sly, §1.1, class `𝒬_q` (arXiv:1109.4668). -/
+  strict : ∀ i j, i ≠ j → 0 < s i j
+  /-- The characteristic polynomial of `gtrRate π s` vanishes at `-1`.
+
+Sources: Mossel, Roch and Sly, §1.1, normalization `λ₂ = -1` (arXiv:1109.4668). -/
+  unitRoot : (gtrRate (fun j => (π j).toReal) s).charpoly.eval (-1) = 0
+  /-- Any negative real root of the characteristic polynomial of `gtrRate π s` is at most `-1`.
+
+Sources: Mossel, Roch and Sly, §1.1, normalization `λ₂ = -1` (arXiv:1109.4668). -/
+  gap : ∀ r : ℝ, r < 0 → (gtrRate (fun j => (π j).toReal) s).charpoly.eval r = 0 → r ≤ -1
+
+private noncomputable def transitionRow {q : ℕ} (M : GTR q) (w : ℝ) (i : Fin q) : PMF (Fin q) :=
+  let Q := gtrRate (fun j => (M.π j).toReal) M.s
+  have hQ : IsRateMatrix Q := isRateMatrix_gtrRate (fun _ => ENNReal.toReal_nonneg)
+    fun i j hij => (M.strict i j hij).le
+  PMF.ofFintype (fun j => ENNReal.ofReal (ctmcTransition Q (max w 0) i j)) (by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun j _ => hQ.ctmcTransition_nonneg (le_max_right _ _) i j),
+      hQ.sum_ctmcTransition, ENNReal.ofReal_one])
+
+/-- The GTR leaf law on a dyadic tree: draw the root from `π`. Independently for each edge
+and possible parent state draw a child from the corresponding row of `exp(max(w,0) Q)`.
+Propagate along each address using its realized parent state; shared prefixes reuse the
+same draws. The maximum agrees with `w` on nonnegative lengths.
+
+Sources: Mossel, Roch and Sly, §1.1, Definition 3 (arXiv:1109.4668). -/
+noncomputable def gtrLeaves {h q : ℕ} (T : BalancedTree h) (M : GTR q) :
+    Measure ((Fin h → Bool) → Fin q) :=
+  (M.π.toMeasure.prod (Measure.pi fun ei : Edge h × Fin q =>
+    (transitionRow M (T.weight ei.1) ei.2).toMeasure)).map fun p i =>
+      (List.ofFn (pathEdge T i)).foldl (fun j e => p.2 (e, j)) p.1
+
+/-- The GTR construction is a probability measure for each normalized model and any
+height and edge weights (negative lengths are truncated to zero in `gtrLeaves`).
+
+Sources: Mossel, Roch and Sly, Definition 3 (arXiv:1109.4668); derived here. -/
+instance gtrLeaves_isProbability {h q : ℕ} (T : BalancedTree h) (M : GTR q) :
+    IsProbabilityMeasure (gtrLeaves T M) := by
+  unfold gtrLeaves
+  exact (Measure.isProbabilityMeasure_map_iff (measurable_of_countable _).aemeasurable).2 inferInstance
+
+/-- For the height-`h` homogeneous tree with edge weight `w`, the root/leaf mutual information
+in nats is the relative entropy of the joint Gaussian law with respect to the product of its
+marginals. The extended value includes `+∞` at height zero.
+
+Sources: Mossel, Roch and Sly, Definition 5 and §2.5.2 (arXiv:1109.4668). -/
+noncomputable def rootInformation (w : ℝ) (h : ℕ) : ℝ≥0∞ :=
+  let P := gaussianJoint (h := h) ⟨Equiv.refl _, fun _ => w⟩
+  InformationTheory.klDiv P (P.fst.prod P.snd)
+
+/-- For any real edge length `w`, binary amplification `2 exp(-2w)` exceeds one precisely
+when `w < log √2`.
+
+Sources: Mossel, Roch and Sly, §1.2, Remark 2 and Theorem 4 (arXiv:1109.4668). -/
+theorem one_lt_amplification_iff (w : ℝ) :
+    1 < 2 * Real.exp (-2 * w) ↔ w < Real.log (Real.sqrt 2) := by
+  rw [Real.log_sqrt (by norm_num)]
+  have he : Real.exp (-2 * w) = (Real.exp (2 * w))⁻¹ := by rw [← Real.exp_neg]; congr 1 <;> ring
+  rw [he, ← div_eq_mul_inv, one_lt_div (Real.exp_pos _), ← Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 2)]
+  constructor <;> intro hs <;> linarith
+
+/-- For `0 < ρ < 1`, two square-integrable real siblings of unit first variance and
+cross-covariance `ρ²` on a finite measure space give the equal-edge parent estimator
+`S=(Y+Z)/(2ρ)` covariance `(1+ρ²)/(2ρ) > ρ` with its own first child `Y`.
+The inequality distinguishes overlapping subtrees from the separated pairs used by quartets.
+
+Sources: Mossel, Roch and Sly, Definition 4 and (9) (arXiv:1109.4668); the overlap
+calculation is derived here. -/
+theorem covariance_parent_estimator_child {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsFiniteMeasure μ] {Y Z : Ω → ℝ} (hY : MemLp Y 2 μ) (hZ : MemLp Z 2 μ) {ρ : ℝ}
+    (hρ : 0 < ρ) (hρ₁ : ρ < 1) (hYY : covariance Y Y μ = 1) (hZY : covariance Z Y μ = ρ ^ 2) :
+    let c := covariance (fun ω => (Y ω + Z ω) / (2 * ρ)) Y μ
+    c = (1 + ρ ^ 2) / (2 * ρ) ∧ ρ < c := by
+  dsimp only
+  rw [covariance_fun_div_left]
+  change (covariance (Y + Z) Y μ / _ = _ ∧ _ < covariance (Y + Z) Y μ / _)
+  rw [covariance_add_left hY hZ hY, hYY, hZY]
+  refine ⟨rfl, (lt_div_iff₀ (by positivity)).2 ?_⟩
+  nlinarith [mul_pos (sub_pos.mpr hρ₁) (show 0 < 1 + ρ by linarith)]
+
+/-- If products `W i` are pairwise independent and identically distributed, `W 0` is
+integrable and has positive mean `m`, the negative logarithm of their empirical mean tends
+almost surely to `-log m`. The total real logarithm outside the positive half-line does not
+affect this limit. In particular the limiting target is the actual product mean.
+
+Sources: Mossel, Roch and Sly, (1) and Proposition 1 (arXiv:1109.4668); derived here
+from the strong law of large numbers. -/
+theorem empirical_distance_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (W : ℕ → Ω → ℝ) (hint : Integrable (W 0) μ) (hind : Pairwise (fun i j => IndepFun (W i) (W j) μ))
+    (hid : ∀ i, IdentDistrib (W i) (W 0) μ μ) (hm : 0 < ∫ ω, W 0 ω ∂μ) :
+    ∀ᵐ ω ∂μ, Tendsto (fun k : ℕ => -Real.log ((∑ i ∈ Finset.range k, W i ω) / k)) atTop
+      (𝓝 (-Real.log (∫ ω, W 0 ω ∂μ))) := by
+  filter_upwards [strong_law_ae_real W hint hind hid] with ω hω
+  exact ((Real.continuousAt_log hm.ne').tendsto.comp hω).neg
+
+/-- For four labels, suppose the true signed four-point contrast is the internal length `t`
+and each of its four pair estimates differs from the true distance plus both endpoint biases
+by strictly less than `ε/2`. Then the estimated length differs from `t` by less than `ε`.
+
+Sources: Mossel, Roch and Sly, §2.3, Proposition 4 (arXiv:1109.4668). -/
+theorem edge_estimate_error {X : Type*} (d s : X → X → ℝ) (u : X → ℝ) (a b c e : X)
+    {ε t : ℝ} (hsplit : quartetContrast d a b c e = t)
+    (hac : |s a c - (d a c + u a + u c)| < ε / 2) (hbe : |s b e - (d b e + u b + u e)| < ε / 2)
+    (hab : |s a b - (d a b + u a + u b)| < ε / 2) (hce : |s c e - (d c e + u c + u e)| < ε / 2) :
+    |quartetContrast s a b c e - t| < ε := by
+  have hr := abs_quartetContrast_sub_lt d s u a b c e hac hbe hab hce
+  rwa [hsplit, show 2 * (ε / 2) = ε by ring] at hr
+
+/-- An estimator maps `k` observations of all `2^h` fixed leaf labels to a labelled weighted
+height-`h` dyadic tree, for each height and sample size. It has no access to latent states
+or the generating tree and its parameters.
+
+Sources: Mossel, Roch and Sly, §1.1–1.2 (arXiv:1109.4668). -/
+abbrev Estimator (A : Type) :=
+  ∀ (h k : ℕ), (Fin k → (Fin h → Bool) → A) → BalancedTree h
+
+/-- For leaf law `P`, sample size `k`, estimator `a`, accuracy relation `ok` and generating
+tree `T`, a measurable set of `k` i.i.d. leaf samples of probability at least `1-δ` consists
+entirely of inputs on which the estimated tree satisfies `ok T`. This formulation does
+not assign probabilities to arbitrary nonmeasurable success sets.
+
+Sources: Mossel, Roch and Sly, §1.2 (arXiv:1109.4668). -/
+def Succeeds {A : Type} [MeasurableSpace A] {h : ℕ} (P : Measure ((Fin h → Bool) → A))
+    (k : ℕ) (a : Estimator A) (ok : BalancedTree h → BalancedTree h → Prop) (T : BalancedTree h)
+    (δ : ℝ) : Prop := ∃ E, MeasurableSet E ∧ 1 - δ ≤ (Measure.pi fun _ : Fin k => P).real E ∧
+      ∀ x ∈ E, ok T (a h k x)
+
+/-- The integer sample budget at height `h` with coefficient `κ` is the natural ceiling
+of `κ(log n)²`, where `n=2^h`. The real logarithm is natural.
+
+Sources: Mossel, Roch and Sly, §1.2, Theorems 1 and 3 (arXiv:1109.4668). -/
+noncomputable def sampleBudget (κ : ℝ) (h : ℕ) : ℕ := ⌈κ * Real.log ((2 : ℝ) ^ h) ^ 2⌉₊
+
+end LatentTree
