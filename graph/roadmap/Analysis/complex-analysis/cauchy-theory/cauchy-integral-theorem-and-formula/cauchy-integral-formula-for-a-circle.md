@@ -23,11 +23,13 @@ where the circle $C[w, R] = \{z : |z - w| = R\}$ is run through once countercloc
 
 ## Expansion
 
-Attach invariance of the integral under homotopy of paths, the integral of $1/(z - w)$ over a circle about $w$, and continuity at a point of complex differentiability (Beck et al., Theorem 4.3.4, p. 68, Exercise 4.5.4 and Proposition 2.2.5(e), p. 27).
+Attach invariance of the integral under homotopy of paths, the integral of $1/(z - w)$ over a circle about $w$, and continuity at a point of complex differentiability (Lebl, Corollary 4.5.7, p. 112; Example 3.1.4, p. 54; §2.1.1, pp. 26–27).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §4.4, p. 71, for the disc notation, orientation and Theorem 4.4.1; p. 72 for its proof. The smooth-path integral is Definition 4.1.1 (§4.1, p. 60); the auxiliary integral of $1/(z-w)$ on a counterclockwise circle centered at $w$ is stated in Example 4.1.9 (p. 64); the calculation is posed as an exercise in §4.5, Exercise 4.5.4 (p. 75).
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.2.15 (pp. 69–70), evaluated at the centre; Definition 3.1.3 (p. 53) and the circle parametrization on p. 56. Example 3.1.4 (p. 54), translated by $w$, gives the reciprocal integral. See §2.1.1 (pp. 26–27) for the pointwise linear approximation, Proposition 3.1.8 (pp. 57–58) for the ML estimate, and Corollary 4.5.7 (p. 112) for homotopic closed paths.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, Theorem 28 (p. 36): homotopy with fixed endpoints.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Theorem 4.4.1 (§4.4, pp. 71–72); Definition 4.1.1 (§4.1, p. 60); Example 4.1.9 (p. 64); Exercise 4.5.4 (§4.5, p. 75); Theorem 4.3.4 (p. 68); Proposition 2.2.5(e) (p. 27).
 
 ## Related topics
 

@@ -14,11 +14,12 @@ Let $G \subseteq \mathbb{C}$ be a region (a connected open set) and let $f : G \
 
 ## Expansion
 
-Attach Beck et al.'s Cauchy integral formula for the first two derivatives (Theorem 5.1.1, p. 81) and the coordinate Cauchy–Riemann identities (Theorem 2.3.1(a), p. 29).
+Attach Cauchy's integral formula for the first two derivatives and the coordinate Cauchy–Riemann identities (Lebl, Theorem 3.3.4, pp. 74–75, and Proposition 2.1.4, p. 28).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 5.1.6, §5.1, p. 83; the paragraph just before it on p. 83 says that the partial derivatives meant are those obtained by any finite sequence of partial differentiations. Regions are Definition 1.4.8, §1.4, p. 13, and the derivative is Definition 2.2.1, §2.2, p. 26.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Definitions 1.1.3 and 2.1.1 (pp. 11, 27); Theorem 3.3.3 (p. 74) for complex derivatives of all orders. Propositions 7.1.3–7.1.4 and the observation on the real and imaginary parts (p. 167) give smoothness in the real coordinates. Theorem 3.3.4 (pp. 74–75) gives the integral formulas, and Proposition 2.1.4 (p. 28) gives the coordinate identities.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 5.1.6 and preceding paragraph (§5.1, p. 83); Definitions 1.4.8 (§1.4, p. 13) and 2.2.1 (§2.2, p. 26); Theorems 5.1.1 (p. 81) and 2.3.1(a) (p. 29).
 
 ## Related topics
 

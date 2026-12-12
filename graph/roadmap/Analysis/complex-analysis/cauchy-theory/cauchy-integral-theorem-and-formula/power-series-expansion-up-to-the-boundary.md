@@ -18,11 +18,12 @@ Here the radius of convergence of $\sum_{k \ge 0} c_k (z - z_0)^k$ is the number
 
 ## Expansion
 
-Attach the open-disc power series representation of Beck et al., Theorem 8.1.8 (§8.1, p. 123), and the radius of convergence of §7.4 (Theorem 7.4.3 and Definition 7.4.4, p. 111).
+Attach the open-disc power series representation and the radius of convergence (Lebl, Theorem 3.3.1, pp. 71–72, and Proposition 2.3.2 with (2.4), p. 42).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 8.1.10, §8.1, p. 124, with Definition 8.1.9 (distance to the boundary) on the same page; the expansion is the one of Theorem 8.1.8, §8.1, p. 123. The radius of convergence is Theorem 7.4.3 and Definition 7.4.4, §7.4, p. 111, and the boundary is Definition 1.4.5, §1.4, p. 13.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.3.1 and the paragraph before Figure 3.8 (pp. 71–72): one series on the largest centred open disc, hence on every finite centred disc when the domain is the plane. Proposition 2.3.2 and (2.4) (p. 42) characterize its radius. For the boundary and its distance see Definition A.2.22 (p. 244), Proposition A.5.5(ii) (p. 259, nonempty set), and the distance formula in the proof of Theorem 8.2.7 (p. 205).
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 8.1.10 and Definition 8.1.9 (§8.1, p. 124); Theorem 8.1.8 (§8.1, p. 123); Theorem 7.4.3 and Definition 7.4.4 (§7.4, p. 111); Definition 1.4.5 (§1.4, p. 13).
 
 ## Related topics
 

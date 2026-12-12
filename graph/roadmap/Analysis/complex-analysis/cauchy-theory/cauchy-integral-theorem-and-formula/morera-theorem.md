@@ -29,8 +29,10 @@ $$
 
 ## Expansion
 
-Attach the existence of a primitive for a continuous function whose integrals over closed paths vanish, from Beck et al., Theorem 4.2.9 (§4.2, p. 66).
+Attach the existence of a primitive for a continuous function whose integrals over closed paths vanish (Romik, §5, Proposition 2, p. 16).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 5.2.1, §5.2, p. 84; paths, smooth paths, and closed paths are Definitions 1.4.11 and 1.4.14, §1.4, pp. 13–15, and the integral along a piecewise smooth path is Definition 4.1.1 with the paragraph after it, §4.1, pp. 60–61.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, Theorem 8 (p. 17; proof, p. 23), for Morera with all closed contours; Proposition 2 (p. 16) for the primitive on the region.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Definitions 1.1.3 and 2.1.1 (pp. 11, 27) for the region and complex derivative; Definitions 3.1.1 and 3.1.3 (pp. 52–53) for closed paths, nonzero one-sided velocities and piecewise integration. Theorems 3.3.3 and 3.3.5 (pp. 74, 76) give holomorphy of the derivative and the local triangle version of Morera.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 5.2.1 (§5.2, p. 84); Definitions 1.4.11 and 1.4.14 (§1.4, pp. 13–15); Definition 4.1.1 and following paragraph (§4.1, pp. 60–61); Theorem 4.2.9 (§4.2, p. 66).
