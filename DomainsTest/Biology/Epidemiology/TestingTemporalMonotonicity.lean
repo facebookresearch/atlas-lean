@@ -9,7 +9,8 @@ module
 
 import Domains.Biology.Epidemiology.TestingTemporalMonotonicity
 import MathlibExt.Probability.Statistics.ProbabilityRaising
-import Domains.Biology.Epidemiology.SelectiveTestingInfectionBounds
+import Mathlib.MeasureTheory.Measure.Real
+import Mathlib.Probability.Independence.Basic
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
