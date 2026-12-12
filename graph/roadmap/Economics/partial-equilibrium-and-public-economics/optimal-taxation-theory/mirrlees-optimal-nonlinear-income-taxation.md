@@ -6,16 +6,16 @@ Mirrlees (1971) solved the problem of choosing an income tax schedule when the g
 
 Work in the Mirrlees income-tax economy of [Models of Optimal Taxation in General Equilibrium](optimal-taxation-general-equilibrium-models.md), with skill set $N$, utility $u(x, y)$ of consumption $x$ and labor $y$, and earnings $z = n y$. Assume Mirrlees's regularity conditions: $u$ is twice continuously differentiable, increasing in $x$, decreasing in $y$ and concave, consumption is a normal good, and the indifference curves of skill types in the $(z, x)$ plane satisfy the single-crossing condition that at each bundle, a higher-skill individual requires less extra consumption to earn an extra unit of income. Then:
 
-1. **Incentive compatibility.** An incentive-compatible allocation $n \mapsto (x(n), z(n))$ has $z$ nondecreasing in $n$, and its utility profile $U(n) = u(x(n), z(n)/n)$ is locally absolutely continuous on $N$ (absolutely continuous when $N$ is compact) with
+1. **Incentive compatibility.** An incentive-compatible allocation $n \mapsto (x(n), z(n))$ with nonnegative earnings $z(n) \ge 0$ has $z$ nondecreasing in $n$, and its utility profile $U(n) = u(x(n), z(n)/n)$ is locally absolutely continuous on $N$ (absolutely continuous when $N$ is compact) with
 
     $$
     U'(n) = -\frac{z(n)}{n^2} \, u_y\left(x(n), \frac{z(n)}{n}\right) \quad \text{for almost every } n \in N.
     $$
 
-2. **Bounds on marginal rates.** If the tax schedule $T$ implements an optimal allocation and is differentiable at an earnings level $z > 0$ chosen by some individual, then
+2. **Bounds on marginal rates.** If the tax schedule $T$ implements an optimal allocation $(x, z)$, then for almost every skill type $n \in N$ with $z(n) > 0$ at which $T$ is differentiable at $z(n)$,
 
     $$
-    0 \le T'(z) \le 1.
+    0 \le T'(z(n)) \le 1.
     $$
 
 The first part turns the government's problem into an optimal control problem in which $n$ plays the role of time and $U$ is the state; the second is the conclusion Mirrlees draws from the necessary conditions of that problem.

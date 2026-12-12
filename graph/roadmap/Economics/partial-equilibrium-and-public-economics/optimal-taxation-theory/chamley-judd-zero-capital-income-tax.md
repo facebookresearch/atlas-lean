@@ -6,13 +6,13 @@ Judd (1985) and Chamley (1986) studied how a government that commits to a tax pa
 
 Work in the growth economy with capital of [Models of Optimal Taxation in General Equilibrium](optimal-taxation-general-equilibrium-models.md), with $U$ and $F$ satisfying the smoothness and concavity conditions stated there, capital income tax rates bounded above by the finite constant $\bar\tau$ of that page, and government spending $g(s)$ converging to a constant.
 
-1. **Representative household (Chamley).** Let a Ramsey plan with capital income tax path $\tau_k(s) \le \bar\tau$ be given, and suppose that both the plan's allocation $(c(s), l(s), k(s))$ and its multipliers, the costate of capital and the multiplier on the household's implementability constraint, converge to finite limits, with the limiting allocation interior. Then
+1. **Representative household (Chamley).** Let a Ramsey plan with capital income tax path $\tau_k(s) \le \bar\tau$ be given, and suppose that both the plan's allocation $(c(s), l(s), k(s))$ and its multipliers, the costate of capital and the multiplier on the household's implementability constraint, converge to finite limits with vanishing allocation time derivatives, nonzero limiting capital costate, and an interior limiting allocation. Then
 
     $$
     \lim_{s \to \infty} \tau_k(s) = 0.
     $$
 
-2. **Capitalists and workers (Judd).** In Judd's variant, let the government maximize any weighted sum of the two classes' utilities, including the case in which only workers' utility carries weight. If both the Ramsey plan's allocation and its multipliers converge to finite limits, with the limiting allocation interior, then the limiting tax rate on capital income is again zero.
+2. **Capitalists and workers (Judd).** In Judd's variant, let the government maximize any weighted sum of the two classes' utilities, including the case in which only workers' utility carries weight. If both the Ramsey plan's allocation and its multipliers converge to finite limits with vanishing allocation time derivatives, nonzero limiting capital costate, and an interior limiting allocation, then the limiting tax rate on capital income is again zero.
 
 The convergence hypotheses on the multipliers are part of the theorem: Straub and Werning (2020) show that optimal plans need not satisfy them, and that the limiting capital income tax can then remain positive.
 

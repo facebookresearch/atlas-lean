@@ -16,7 +16,7 @@ $$
 u(x, y) = \hat u\big(g(x), y\big) \quad \text{for every individual},
 $$
 
-with $g$ continuous and locally nonsatiated and $\hat u$ strictly increasing in its first argument. Then, in the form due to Laroque (2005), for every feasible pair $(T, t)$, that is, one with $p + t \in \mathbb{R}^m_{++}$ under which every skill type has an optimal choice and the resource constraint holds, there is an income tax $\tilde T$ such that, with $t = 0$, every skill type attains the same utility as under $(T, t)$ and, when each type keeps the earnings it chose under $(T, t)$, which remains optimal, the government raises at least as much revenue. Hence differential commodity taxes cannot raise social welfare above what the income tax achieves alone: if the joint problem has an optimum, it has one with $t = 0$, so taxing all goods at a common proportional rate loses nothing.
+with $g$ continuous and locally nonsatiated and $\hat u$ strictly increasing in its first argument. Then, in the form due to Laroque (2005), for every feasible pair $(T, t)$, that is, one with $p + t \in \mathbb{R}^m_{++}$ under which every skill type has an optimal choice with integrable earnings and producer-price expenditure and the resource constraint holds, there is an income tax $\tilde T$ such that, with $t = 0$, every skill type attains the same utility as under $(T, t)$ and, when each type keeps the earnings it chose under $(T, t)$, which remains optimal, the government raises at least as much revenue. Hence differential commodity taxes cannot raise social welfare above what the income tax achieves alone: if the joint problem has an optimum, it has one with $t = 0$, so taxing all goods at a common proportional rate loses nothing.
 
 ## Depends on
 
