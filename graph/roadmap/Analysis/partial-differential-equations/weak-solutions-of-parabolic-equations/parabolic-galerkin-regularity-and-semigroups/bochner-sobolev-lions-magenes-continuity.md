@@ -18,7 +18,7 @@ $$
 
 for almost every $t \in [0, T]$.
 
-In particular, initial traces $u(0) \in L^2(U)$ are well defined for weak parabolic solutions. The proof extends $u$ across $t = 0$ and $t = T$ by reflection, mollifies in time, applies the fundamental theorem of calculus to smooth approximations, and passes to the limit.
+In particular, the continuous representative has a well-defined $L^2(U)$ value at time zero for weak parabolic solutions.
 
 ## Expansion
 
