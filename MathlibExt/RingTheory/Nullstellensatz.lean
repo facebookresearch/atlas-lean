@@ -38,29 +38,6 @@ namespace HilbertNullstellensatz
 
 open MvPolynomial Ideal
 
-/-- **Vanishing ideal of a point.** For a point $a \in \mathbb{C}^n$, the ideal of polynomials in
-$\mathbb{C}[x_1, \ldots, x_n]$ that vanish on $\{a\}$ equals the kernel of the evaluation
-homomorphism $\mathbb{C}[x_1, \ldots, x_n] \to \mathbb{C}$, $f \mapsto f(a)$. -/
-theorem vanishingIdeal_singleton_eq_ker_aeval (n : ℕ) (a : Fin n → ℂ) :
-    (vanishingIdeal ℂ {a} : Ideal (MvPolynomial (Fin n) ℂ)) =
-      RingHom.ker (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ) := by
-  ext p
-  simp [RingHom.mem_ker]
-
-/-- **Weak Nullstellensatz, kernel form.** Let $n$ be a natural number. An ideal $I$ of the
-polynomial ring $\mathbb{C}[x_1, \ldots, x_n]$ is maximal if and only if there is a point
-$a \in \mathbb{C}^n$ such that $I$ is the kernel of the evaluation homomorphism
-$\mathbb{C}[x_1, \ldots, x_n] \to \mathbb{C}$, $f \mapsto f(a)$. -/
-theorem isMaximal_iff_eq_ker_aeval (n : ℕ) (I : Ideal (MvPolynomial (Fin n) ℂ)) :
-    I.IsMaximal ↔
-      ∃ a : Fin n → ℂ, I = RingHom.ker (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ) := by
-  rw [MvPolynomial.isMaximal_iff_eq_vanishingIdeal_singleton]
-  constructor
-  · rintro ⟨a, ha⟩
-    exact ⟨a, ha.trans (vanishingIdeal_singleton_eq_ker_aeval n a)⟩
-  · rintro ⟨a, ha⟩
-    exact ⟨a, ha.trans (vanishingIdeal_singleton_eq_ker_aeval n a).symm⟩
-
 /-- **Generalized Hilbert Nullstellensatz for Jacobson rings.** All rings are commutative with $1$.
 A ring $R$ is a Jacobson ring (`IsJacobsonRing R`) if, for every ideal $\mathfrak a$ of $R$, the
 radical $\sqrt{\mathfrak a}$ equals the intersection of all maximal ideals of $R$ containing
@@ -103,6 +80,29 @@ theorem generalized_nullstellensatz_of_isJacobsonRing {R S : Type*} [CommRing R]
   have : Module.Finite (R ⧸ m'.comap (algebraMap R S)) (S ⧸ m') :=
     Module.Finite.of_restrictScalars_finite R _ _
   exact Algebra.IsAlgebraic.of_finite _ _
+
+/-- **Vanishing ideal of a point.** For a point $a \in \mathbb{C}^n$, the ideal of polynomials in
+$\mathbb{C}[x_1, \ldots, x_n]$ that vanish on $\{a\}$ equals the kernel of the evaluation
+homomorphism $\mathbb{C}[x_1, \ldots, x_n] \to \mathbb{C}$, $f \mapsto f(a)$. -/
+theorem vanishingIdeal_singleton_eq_ker_aeval (n : ℕ) (a : Fin n → ℂ) :
+    (vanishingIdeal ℂ {a} : Ideal (MvPolynomial (Fin n) ℂ)) =
+      RingHom.ker (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ) := by
+  ext p
+  simp [RingHom.mem_ker]
+
+/-- **Weak Nullstellensatz, kernel form.** Let $n$ be a natural number. An ideal $I$ of the
+polynomial ring $\mathbb{C}[x_1, \ldots, x_n]$ is maximal if and only if there is a point
+$a \in \mathbb{C}^n$ such that $I$ is the kernel of the evaluation homomorphism
+$\mathbb{C}[x_1, \ldots, x_n] \to \mathbb{C}$, $f \mapsto f(a)$. -/
+theorem isMaximal_iff_eq_ker_aeval (n : ℕ) (I : Ideal (MvPolynomial (Fin n) ℂ)) :
+    I.IsMaximal ↔
+      ∃ a : Fin n → ℂ, I = RingHom.ker (aeval a : MvPolynomial (Fin n) ℂ →ₐ[ℂ] ℂ) := by
+  rw [MvPolynomial.isMaximal_iff_eq_vanishingIdeal_singleton]
+  constructor
+  · rintro ⟨a, ha⟩
+    exact ⟨a, ha.trans (vanishingIdeal_singleton_eq_ker_aeval n a)⟩
+  · rintro ⟨a, ha⟩
+    exact ⟨a, ha.trans (vanishingIdeal_singleton_eq_ker_aeval n a).symm⟩
 
 set_option linter.style.haveILetI false in
 /-- **Weak Nullstellensatz, quotient form.** Let $P_1, \ldots, P_m$ be polynomials in
