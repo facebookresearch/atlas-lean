@@ -40,7 +40,7 @@ public import Mathlib.Data.Nat.Choose.Sum
 
 The h-vector entries and the face numbers of the cyclic polytope `C(n, d)`, used by the upper bound
 statements for simplicial spheres and polytopes
-(`WantedExt/Combinatorics/UpperBoundSimplicialSpheresWanted.lean` and
+(`MathlibExt/Combinatorics/UpperBoundSimplicialSpheres.lean` and
 `WantedExt/Geometry/Polytope/FaceNumbersWanted.lean`). They keep the namespace of the first.
 
 Source: P. McMullen, "The maximum numbers of faces of a convex polytope", Mathematika 17 (1970),
