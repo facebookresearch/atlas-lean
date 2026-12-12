@@ -91,8 +91,8 @@ example : ∃ g : ℝ → Fin 1 → ℝ, g 1 = 1 ∧ deriv (fun t => g t 0) 1 �
     rw [ConservationReduction.reducedJacobian, kinetic_map, hd.fderiv, det_fin_one]
     simp [LinearMap.toMatrix'_apply]
   have heq : birthDeath.massActionField (fun _ => 1) 1 = 0 := by
-    have h := congrFun kinetic_map (1 : Fin 1 → ℝ)
-    simpa [kinetic, ConservationReduction.equilibriumMap] using h
+    ext j
+    simp [birthDeath, RealExponentNetwork.massActionField, RealExponentNetwork.reactionVector]
   obtain ⟨g, hg, hiff⟩ := kinetic.rate_homeostasis_iff (fun _ => 1) 1 (fun _ => one_pos)
     heq false 0 (by simp [kinetic]) (c := 1) one_ne_zero (by
       ext j
