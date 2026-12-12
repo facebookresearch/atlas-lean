@@ -23,15 +23,12 @@ Let $K$ be a $p$-adic field in the sense of Brinon and Conrad, a field of charac
 
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
   <https://math.stanford.edu/~conrad/papers/notes.pdf>: Definitions 1.2.5 and 1.3.1, p. 7; §13.1, the setting,
-  p. 199 ("Let $\{K_n\}_{n \geqslant 0}$ be any increasing sequence of finite Galois extensions of $K$ inside of
-  $\overline{K}$, and define $K_\infty = \cup K_n$"; "Assume there exists $n_0 \geqslant 0$ so that for $n \geqslant n_0$,
-  $K_n/K_{n_0}$ is totally ramified with $\mathrm{Gal}(K_n/K_{n_0}) \simeq \mathbf{Z}/p^{n-n_0}\mathbf{Z}$"); Example 13.1.4,
-  pp. 199–200 ("Given any such tower $\{K_n\}$ over $K$, we can naturally make one over any finite extension $L/K$
-  inside of $\overline{K}$ by defining $L_n = K_nL$. The union $L_\infty$ of this tower is $K_\infty L$"; "Let
-  $F = L \cap K_\infty$, so there is an $n_L$ such that $F$ is contained in $K_n$ when $n \geqslant n_L$. Hence, $L$ is
-  linearly disjoint over $F$ from $K_\infty$ and $K_n$ for $n \geqslant n_L$. In particular, $L_\infty = K_\infty \otimes_F L$
-  and $L_n = K_n \otimes_F L$ for $n \geqslant n_L$. Therefore, $\mathrm{Gal}(L_\infty/L) = \mathrm{Gal}(K_\infty/F)$ is open
-  in $\Gamma$"; "and $\mathrm{Gal}(L_n/L) = \mathrm{Gal}(K_n/F)$ for $n \geqslant n_L$"; p. 200, "$L_n = K_n \otimes_F L =
-  K_n \otimes_{K_{n_0(L)}} (K_{n_0(L)} \otimes_F L) = K_n \otimes_{K_{n_0(L)}} L_{n_0(L)}$ for $n \geqslant n_0(L)$, so each
-  layer $L_n/K_n$ is obtained from the single layer $L_{n_0(L)}/K_{n_0(L)}$ via scalar extension to $K_n$ (for
-  $n \geqslant n_0(L)$)", with $n_0(L) := \max(n_L, n_0)$ from p. 199).
+  p. 199: an increasing sequence of finite Galois extensions $K_n$ of $K$ in $\overline{K}$ with union $K_\infty$,
+  and some $n_0 \ge 0$ such that, for $n \ge n_0$, $K_n/K_{n_0}$ is totally ramified with Galois group
+  $\mathbf{Z}/p^{n-n_0}\mathbf{Z}$; Example 13.1.4, pp. 199–200, which makes from such a tower one over a finite
+  extension $L/K$ in $\overline{K}$ by $L_n = K_nL$, with union $K_\infty L$, takes $F = L \cap K_\infty$ and $n_L$
+  with $F \subseteq K_n$ for $n \ge n_L$, and deduces that $L$ is linearly disjoint over $F$ from $K_\infty$ and from
+  $K_n$ for $n \ge n_L$, so that $L_n = K_n \otimes_F L$, $\mathrm{Gal}(L_\infty/L) = \mathrm{Gal}(K_\infty/F)$ is open in
+  $\Gamma$ and $\mathrm{Gal}(L_n/L) = \mathrm{Gal}(K_n/F)$ for $n \ge n_L$; and p. 200, where, with
+  $n_0(L) = \max(n_L, n_0)$ from p. 199, each layer $L_n/K_n$ for $n \ge n_0(L)$ is shown to be the scalar extension to
+  $K_n$ of the single layer $L_{n_0(L)}/K_{n_0(L)}$.

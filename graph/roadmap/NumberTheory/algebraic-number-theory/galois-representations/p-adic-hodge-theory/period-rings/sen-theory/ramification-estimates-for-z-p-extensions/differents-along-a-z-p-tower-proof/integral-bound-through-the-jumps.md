@@ -17,10 +17,8 @@ $$\int_{-1}^{h} \frac{dy}{\# \operatorname{Gal}(K_n/K)^y} \le p^{-n} \sum_{m=0}^
 
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
   <https://math.stanford.edu/~conrad/papers/notes.pdf>: Example 13.1.5, p. 200 (the jumps $y_m$); proof of
-  Proposition 13.1.9, p. 204, (13.1.1) ("Compatibility of the upper numbering with quotients gives
-  $\# \mathrm{Gal}(K_n/K)^y = \Gamma^y/(\Gamma^y \cap p^n\Gamma)$, so $\# \mathrm{Gal}(K_n/K)^y = p^{n-m}$ if
-  $y_{m-1} < y \leqslant y_m$ with $0 \leqslant m \leqslant n$, $1$ otherwise"); proof of Lemma 13.1.10, p. 205 ("The
-  integrand was computed in (13.1.1), with an especially nice formula when $y \leqslant y_n$, so by choosing $n_0$ large
-  enough so that $y_{n_0} > h$ (as we may certainly do) we can replace the final integral over $[-1, h]$ with the
-  analogous integral over $[-1, y_{n_0}]$ and use (13.1.1) to get $v(\mathfrak{D}_{L_n/K_n}) \leqslant \frac{1}{e}
-  \sum_{m=0}^{n_0} (y_m - y_{m-1}) p^{m-n} = \frac{p^{-n}}{e} \sum_{m=0}^{n_0} (y_m - y_{m-1}) p^m$").
+  Proposition 13.1.9, p. 204, (13.1.1), which uses the compatibility of the upper numbering with quotients to get
+  $\# \mathrm{Gal}(K_n/K)^y = p^{n-m}$ for $y_{m-1} < y \le y_m$ with $0 \le m \le n$, and $1$ otherwise; proof of
+  Lemma 13.1.10, p. 205, which chooses $n_0$ with $y_{n_0} > h$, replaces the integral over $[-1, h]$ by the integral
+  over $[-1, y_{n_0}]$, and evaluates it with (13.1.1) to get
+  $v(\mathfrak{D}_{L_n/K_n}) \le \frac{p^{-n}}{e} \sum_{m=0}^{n_0} (y_m - y_{m-1}) p^m$.
