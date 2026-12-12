@@ -1,6 +1,6 @@
 # Closedness and operator norm of a countable orthogonal sum
 
-Let $A_j:D_j\subseteq H_j\to H_j$ be linear operators on complex Hilbert spaces, indexed by $j\ge1$. In the Hilbert sum $H=\bigoplus_j H_j$, take the block operator $Ax=(A_jx_j)_j$ on its maximal block domain
+Let $A_j:D_j\subseteq H_j\to H_j$ be linear operators on separable complex Hilbert spaces, indexed by $j\ge1$. In the Hilbert sum $H=\bigoplus_j H_j$, take the block operator $Ax=(A_jx_j)_j$ on its maximal block domain
 
 $$D(A)=\{x\in H:x_j\in D_j\text{ for every }j,\quad \sum_j\|A_jx_j\|^2<\infty\}.$$
 
@@ -9,6 +9,7 @@ Then $A$ is closed if and only if every $A_j$ is closed. Also $\|A\|=\sup_j\|A_j
 ## Depends on
 
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): the squared norm of a family in $H$ is the sum of its squared component norms.
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): each summand has a countable dense subset, as in Teschl’s standing convention (p. 48).
 
 ## Proof depends on
 
