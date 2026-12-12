@@ -11,6 +11,7 @@ public import CSLibExt.Algorithms.Lean.MDP.LocalSurrogate
 public import Mathlib.Data.EReal.Operations
 import Mathlib.Analysis.SpecificLimits.Normed
 import MathlibExt.InformationTheory.MeasurePinsker
+import MathlibExt.Probability.PoincareMixing
 
 /-!
 # Trust-region policy improvement bound
@@ -23,26 +24,32 @@ surrogate with exact advantages gives policies whose returns never decrease.
 ## Main results
 
 * `policyObjective_ge_localSurrogate_sub`: for an initial probability vector, the return of a
-  stochastic policy `π̃` is at least `L_π(π̃) - C_π α²`, with `α` the maximal total variation
-  distance between `π` and `π̃`, `ε_π` the largest absolute advantage of `π` and
-  `C_π = 4 ε_π γ / (1 - γ)²`; it is at least `L_π(π̃) - C_π D^max_KL(π, π̃)` in the extended
-  reals; and, for a sequence of policies with the penalized surrogates `M_i` around them,
-  `η(π_{i+1}) - η(π_i) ≥ M_i(π_{i+1}) - M_i(π_i)`, the returns being nondecreasing when each
-  `π_{i+1}` maximizes `M_i`.
+  stochastic policy $\tilde\pi$ is at least $L_\pi(\tilde\pi) - C_\pi \alpha^2$, with $\alpha$
+  the maximal total variation distance between $\pi$ and $\tilde\pi$, $\varepsilon_\pi$ the
+  largest absolute advantage of $\pi$ and $C_\pi = 4 \varepsilon_\pi \gamma / (1 - \gamma)^2$; it
+  is at least $L_\pi(\tilde\pi) - C_\pi D^{\max}_{\mathrm{KL}}(\pi, \tilde\pi)$ in the extended
+  reals; and, for a sequence of policies with the penalized surrogates $M_i$ around them,
+  $\eta(\pi_{i+1}) - \eta(\pi_i) \ge M_i(\pi_{i+1}) - M_i(\pi_i)$, the returns being nondecreasing
+  when each $\pi_{i+1}$ maximizes $M_i$.
 * `policyObjective_ge_localSurrogate_sub_maxTVDist`,
   `policyObjective_ge_localSurrogate_sub_maxKLDiv` and `policyObjective_sub_policyObjective_ge`:
-  the three parts separately; `penalizedSurrogate` is `M_i`.
+  the three parts separately; `penalizedSurrogate` is $M_i$.
 
 ## Implementation notes
 
-* The rewards `r(s, a)` of the Markov decision process may depend on the action; a reward of the
-  state alone is the case `r(s, a) = r(s)`. The discount is any `0 ≤ γ < 1`.
+* The rewards $r(s, a)$ of the Markov decision process may depend on the action; a reward of the
+  state alone is the case $r(s, a) = r(s)$. The discount is any $0 \le \gamma < 1$.
 * The proof follows the perturbation argument: the performance difference lemma writes
-  `η(π̃) - L_π(π̃)` as `∑ s, (ρ_π̃(s) - ρ_π(s)) Ā(s)` with `Ā(s) = ∑ a, π̃(a | s) A_π(s, a)`;
-  `|Ā(s)| ≤ 2 α ε`, as the advantage of `π` averages to zero under `π`; and the laws of the state
-  at time `t` under the two policies are at total variation `t α` at most, so that
-  `∑ s, |ρ_π̃(s) - ρ_π(s)| ≤ 2 α γ / (1 - γ)²`.
-* The extended reals give `C D^max_KL` the value `0` when `C = 0` and `D^max_KL = ∞`.
+  $\eta(\tilde\pi) - L_\pi(\tilde\pi)$ as
+  $\sum_s (\rho_{\tilde\pi}(s) - \rho_\pi(s)) \bar A(s)$ with
+  $\bar A(s) = \sum_a \tilde\pi(a \mid s) A_\pi(s, a)$; $|\bar A(s)| \le 2 \alpha \varepsilon_\pi$,
+  as the advantage of $\pi$ averages to zero under $\pi$; and the laws of the state at time $t$
+  under the two policies are at total variation $t \alpha$ at most, so that
+  $\sum_s |\rho_{\tilde\pi}(s) - \rho_\pi(s)| \le 2 \alpha \gamma / (1 - \gamma)^2$.
+* The extended reals give $C_\pi D^{\max}_{\mathrm{KL}}$ the value $0$ when $C_\pi = 0$ and
+  $D^{\max}_{\mathrm{KL}} = \infty$.
+* The Kullback–Leibler divergence is that of the laws of the action distributions, for a
+  σ-algebra on the actions in which every singleton is measurable.
 
 ## References
 
@@ -66,21 +73,6 @@ variable {S A : Type*} [Fintype S] [DecidableEq S] [Fintype A] {M : MDP S A ℝ}
 /-! ### Distances along the chain -/
 
 section Chain
-
--- A row-stochastic matrix does not increase the sum of absolute values of a row vector.
-private theorem sum_abs_vecMul_le {Q : Matrix S S ℝ} (hQ : Q ∈ rowStochastic ℝ S) (x : S → ℝ) :
-    ∑ s', |(x ᵥ* Q) s'| ≤ ∑ s, |x s| := by
-  have hQ' := mem_rowStochastic_iff_sum.1 hQ
-  calc ∑ s', |(x ᵥ* Q) s'| ≤ ∑ s', ∑ s, |x s| * Q s s' := by
-        refine Finset.sum_le_sum fun s' _ => ?_
-        simp only [vecMul, dotProduct]
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-        refine Finset.sum_congr rfl fun s _ => ?_
-        rw [abs_mul, abs_of_nonneg (hQ'.1 s s')]
-    _ = ∑ s, |x s| := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun s _ => ?_
-        rw [← Finset.mul_sum, hQ'.2 s, mul_one]
 
 omit [DecidableEq S] in
 -- A row vector times a matrix, in absolute values, is bounded by the row sums of the matrix.
@@ -149,8 +141,14 @@ private theorem sum_abs_vecMul_pow_sub_le {P P' : Matrix S S ℝ} (hP : P ∈ ro
             ∑ s, |((μ ᵥ* P ^ t) ᵥ* (P' - P)) s| := by
           rw [← Finset.sum_add_distrib]
           exact Finset.sum_le_sum fun s _ => (e s).symm ▸ abs_add_le _ _
-      _ ≤ ∑ s, |(μ ᵥ* P' ^ t - μ ᵥ* P ^ t) s| + (∑ s, |(μ ᵥ* P ^ t) s|) * c :=
-          add_le_add (sum_abs_vecMul_le hP' _) (sum_abs_vecMul_le_mul hc' _)
+      _ ≤ ∑ s, |(μ ᵥ* P' ^ t - μ ᵥ* P ^ t) s| + (∑ s, |(μ ᵥ* P ^ t) s|) * c := by
+          refine add_le_add ?_ (sum_abs_vecMul_le_mul hc' _)
+          have h := MathlibExt.Probability.PoincareMixing.tvDist_vecMul_le hP'
+            (μ ᵥ* P' ^ t) (μ ᵥ* P ^ t)
+          simp only [MathlibExt.Probability.MarkovMixing.tvDist] at h
+          rw [sub_vecMul]
+          simp only [Pi.sub_apply]
+          linarith
       _ = ∑ s, |(μ ᵥ* P' ^ t) s - (μ ᵥ* P ^ t) s| + c := by
           simp only [Pi.sub_apply, abs_of_nonneg (hν0 _), hν1, one_mul]
       _ ≤ t * c + c := by linarith
@@ -402,8 +400,9 @@ $D_{\mathrm{TV}}(p \,\|\, q) = \frac12 \sum_{a \in A} |p(a) - q(a)|$ and let
 $D^{\max}_{\mathrm{TV}}(\pi, \tilde\pi)$ and
 $D^{\max}_{\mathrm{KL}}(\pi, \tilde\pi) \in [0, \infty]$ be the maxima over the states $s$ of
 $D_{\mathrm{TV}}(\pi(\cdot \mid s) \,\|\, \tilde\pi(\cdot \mid s))$ and of the Kullback–Leibler
-divergence $\mathrm{KL}(\pi(\cdot \mid s) \,\|\, \tilde\pi(\cdot \mid s))$, with the natural
-logarithm, which is $\infty$ unless $\pi(\cdot \mid s)$ is absolutely continuous with respect to
+divergence $\mathrm{KL}(\pi(\cdot \mid s) \,\|\, \tilde\pi(\cdot \mid s))$ of their laws, for a
+σ-algebra on $A$ in which every singleton is measurable, with the natural logarithm; it is
+$\infty$ unless $\pi(\cdot \mid s)$ is absolutely continuous with respect to
 $\tilde\pi(\cdot \mid s)$. Let $\varepsilon_\pi = \max_{s, a} |A_\pi(s, a)|$ and
 $C_\pi = 4 \varepsilon_\pi \gamma / (1 - \gamma)^2$. Then:
 
