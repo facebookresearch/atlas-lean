@@ -1,6 +1,10 @@
 # Davenport–Schinzel sequence
 
-Let $n, s \ge 1$. An *$(n, s)$-Davenport–Schinzel sequence* is a finite sequence over an alphabet $A$ of $n$ symbols in which no two consecutive symbols are equal and which contains no alternating subsequence $\dots a \dots b \dots a \dots b \dots$ of length $s + 2$ for any two distinct symbols $a, b \in A$. Write $\lambda_s(n)$ for the largest length of an $(n, s)$-Davenport–Schinzel sequence. For example, $abcbacb$ is a $(3, 4)$- but not a $(3, 3)$-Davenport–Schinzel sequence, since it contains $bcbcb$.
+Let $n, s \ge 1$. An *$(n, s)$-Davenport–Schinzel sequence* is a finite sequence over an alphabet $A$ of $n$ symbols in which no two consecutive symbols are equal and which contains no alternating subsequence $\dots a \dots b \dots a \dots b \dots$ of length $s + 2$ for any two distinct symbols $a, b \in A$. Not every symbol of $A$ has to appear, and the empty sequence and every sequence of length one qualify.
+
+## Remarks
+
+The source's claims beyond the statement above. "Let $\lambda_s(n)$ be the length of a longest $(n, s)$-Davenport-Schinzel sequence." (ETH Zürich notes, after Definition 12.1); for $n, s \ge 1$ this length [is attained](is-greatest-extremal-length.md). The notes add: "For example, $abcbacb$ is a $(3, 4)$-DS sequence but not a $(3, 3)$-DS sequence because it contains the subsequence $bcbcb$."
 
 ## Sources
 
