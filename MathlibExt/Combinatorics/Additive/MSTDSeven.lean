@@ -35,7 +35,7 @@ positive differences then give a contradiction (Proposition 4.1).
 
 ## Main results
 
-* `MetaMathlibExt.not_isMSTDSet_insert_negSymmetric_six`
+* `MetaMathlibExt.not_isMSTDSet_insert_of_card_eq_six_of_sub_mem`
 * `MetaMathlibExt.not_isMSTDSet_of_card_eq_seven`
 * `MetaMathlibExt.not_isMSTDSet_int_of_card_eq_seven`
 -/
@@ -395,37 +395,29 @@ private theorem not_subset_add_of_shifted_symmetry {C : Finset ℝ} {t : ℝ}
   have hm := hsym q (mem_filter.mp hq).1
   exact (show -t - q = -r by linarith [hends.1, hends.2]) ▸ hm
 
+/-- Sum-dominance is preserved by every injective affine map. -/
+private theorem isMSTDSet_image_affine {A : Finset ℝ} {c : ℝ} (t : ℝ) (hc : c ≠ 0)
+    (hA : IsMSTDSet A) : IsMSTDSet (A.image fun z => c * z + t) := by
+  have hinj (s : ℝ) : Function.Injective fun z : ℝ => c * z + s :=
+    (add_left_injective s).comp (mul_right_injective₀ hc)
+  have hadd : (A + A).image (fun z => c * z + (t + t)) =
+      (A.image fun z => c * z + t) + (A.image fun z => c * z + t) :=
+    image_image₂_distrib (f := (· + ·)) (f' := (· + ·)) fun a b => by ring
+  have hsub : (A - A).image (fun z => c * z + 0) =
+      (A.image fun z => c * z + t) - (A.image fun z => c * z + t) :=
+    image_image₂_distrib (f := (· - ·)) (f' := (· - ·)) fun a b => by ring
+  change ((A.image fun z => c * z + t) - (A.image fun z => c * z + t)).card <
+    ((A.image fun z => c * z + t) + (A.image fun z => c * z + t)).card
+  rw [← hadd, ← hsub, card_image_of_injective _ (hinj _), card_image_of_injective _ (hinj _)]
+  exact hA
+
 private theorem isMSTDSet_image_neg {A : Finset ℝ} (hA : IsMSTDSet A) :
     IsMSTDSet (A.image Neg.neg) := by
-  classical
-  let B := A.image Neg.neg
-  have hs : B + B = (A + A).image Neg.neg := by
-    ext x
-    constructor
-    · intro hx
-      rcases mem_add.mp hx with ⟨a, ha, b, hb, rfl⟩
-      obtain ⟨a', ha', rfl⟩ := mem_image.mp ha
-      obtain ⟨b', hb', rfl⟩ := mem_image.mp hb
-      exact mem_image.mpr ⟨a' + b', mem_add.mpr ⟨_, ha', _, hb', rfl⟩, neg_add _ _⟩
-    · intro hx
-      obtain ⟨s, hs, rfl⟩ := mem_image.mp hx
-      rcases mem_add.mp hs with ⟨a, ha, b, hb, rfl⟩
-      exact mem_add.mpr ⟨-a, mem_image_of_mem _ ha, -b, mem_image_of_mem _ hb, (neg_add _ _).symm⟩
-  have hd : B - B = (A - A).image Neg.neg := by
-    ext x
-    constructor
-    · intro hx
-      rcases mem_sub.mp hx with ⟨a, ha, b, hb, rfl⟩
-      obtain ⟨a', ha', rfl⟩ := mem_image.mp ha
-      obtain ⟨b', hb', rfl⟩ := mem_image.mp hb
-      exact mem_image.mpr ⟨a' - b', mem_sub.mpr ⟨_, ha', _, hb', rfl⟩, by ring⟩
-    · intro hx
-      obtain ⟨d, hd, rfl⟩ := mem_image.mp hx
-      rcases mem_sub.mp hd with ⟨a, ha, b, hb, rfl⟩
-      exact mem_sub.mpr ⟨-a, mem_image_of_mem _ ha, -b, mem_image_of_mem _ hb, by ring⟩
-  change (B - B).card < (B + B).card
-  rw [hd, hs, card_image_of_injective _ neg_injective, card_image_of_injective _ neg_injective]
-  exact hA
+  simpa using isMSTDSet_image_affine 0 (by norm_num : (-1 : ℝ) ≠ 0) hA
+
+private theorem isMSTDSet_image_add {A : Finset ℝ} (t : ℝ) (hA : IsMSTDSet A) :
+    IsMSTDSet (A.image (· + t)) := by
+  simpa using isMSTDSet_image_affine t one_ne_zero hA
 
 private theorem not_isMSTDSet_insert_centered_of_pos {B : Finset ℝ} {x : ℝ}
     (hB₆ : B.card = 6) (hB : ∀ b ∈ B, -b ∈ B) (hx : 0 < x) :
@@ -454,14 +446,8 @@ private theorem not_isMSTDSet_insert_centered_of_pos {B : Finset ℝ} {x : ℝ}
     exact hzero (mem_add.mpr ⟨u, hu, v, hv, by linarith⟩)
   exact not_subset_add_of_shifted_symmetry hC₆ (by positivity) hsym h0 hC
 
-/-- **Adding a point to a symmetric six-element set does not give more sums than differences.**
-Let $B$ be a set of six real numbers such that $b \in B$ implies $-b \in B$. For every real $x$,
-$|(B \cup \{x\}) + (B \cup \{x\})| \le |(B \cup \{x\}) - (B \cup \{x\})|$.
-The statement includes the case $x \in B$.
-
-The proof follows Do and Nguyen, *An elementary proof that sets of cardinality seven are not
-sum-dominant*, arXiv:2609.36415v1, Proposition 3.2 (with the symmetry center fixed at zero). -/
-public theorem not_isMSTDSet_insert_negSymmetric_six {B : Finset ℝ} {x : ℝ}
+-- Do–Nguyen, Proposition 3.2, for a set symmetric about zero.
+private theorem not_isMSTDSet_insert_negSymmetric_six {B : Finset ℝ} {x : ℝ}
     (hB₆ : B.card = 6) (hB : ∀ b ∈ B, -b ∈ B) : ¬ IsMSTDSet (insert x B) := by
   classical
   rcases lt_trichotomy x 0 with hx | rfl | hx
@@ -482,6 +468,25 @@ public theorem not_isMSTDSet_insert_negSymmetric_six {B : Finset ℝ} {x : ℝ}
     have h := (add_mem_add_of_isMSTDSet_insert hB hA).2
     exact h (mem_add.mpr ⟨b, hb, -b, hB _ hb, by simp⟩)
   · exact not_isMSTDSet_insert_centered_of_pos hB₆ hB hx
+
+/-- **Adding a point to a symmetric six-element set does not give more sums than differences.**
+Let $B$ be a set of six real numbers and $c$ a real number such that $c - b \in B$ for every
+$b \in B$, so that $B$ is symmetric about $c / 2$. For every real $x$,
+$|(B \cup \{x\}) + (B \cup \{x\})| \le |(B \cup \{x\}) - (B \cup \{x\})|$.
+The statement includes the case $x \in B$.
+
+Source: Thai Duong Do and Van Thien Nguyen, *An elementary proof that sets of cardinality seven
+are not sum-dominant*, arXiv:2609.36415v1, Proposition 3.2, which assumes $x \notin B$. -/
+public theorem not_isMSTDSet_insert_of_card_eq_six_of_sub_mem {B : Finset ℝ} {c x : ℝ}
+    (hB₆ : B.card = 6) (hB : ∀ b ∈ B, c - b ∈ B) : ¬ IsMSTDSet (insert x B) := by
+  intro hM
+  have hM' := isMSTDSet_image_add (-(c / 2)) hM
+  rw [image_insert] at hM'
+  refine not_isMSTDSet_insert_negSymmetric_six (B := B.image (· + -(c / 2))) ?_ ?_ hM'
+  · rw [card_image_of_injective _ (add_left_injective _), hB₆]
+  · intro b hb
+    obtain ⟨d, hd, rfl⟩ := mem_image.mp hb
+    exact mem_image.mpr ⟨c - d, hB d hd, by ring⟩
 
 /-! ### Representation counts -/
 
@@ -796,7 +801,8 @@ private theorem six_le_sumRep {A : Finset ℝ} {s x : ℝ} (hA : A.card = 7) (hx
   rw [card_erase_of_mem hx, hA] at this
   omega
 
-/-- Splits a statement about a pair of elements of a seven-point set into its 49 cases. -/
+/-- Splits a statement about a pair of elements of a seven-point set into its 49 cases and closes
+each case with `simp` or `linarith`. -/
 local macro "pair_cases " hmem:ident : tactic => `(tactic| (
   intro x hx y hy hxy
   rw [$hmem:ident] at hx hy
@@ -805,8 +811,8 @@ local macro "pair_cases " hmem:ident : tactic => `(tactic| (
     first | (simp; done) | (exfalso; linarith)))
 
 /-- Splits a statement about an element `w` of a seven-point set, with `s - w` in the set, into
-its 49 cases. -/
-local macro "fibre_cases " hmem:ident : tactic => `(tactic| (
+its 49 cases and closes each case with `simp` or `linarith`. -/
+local macro "fiber_cases " hmem:ident : tactic => `(tactic| (
   intro w hw hsw
   rw [$hmem:ident] at hw hsw
   rcases hw with h | h | h | h | h | h | h <;> subst h <;>
@@ -902,7 +908,7 @@ private theorem sumRep_bottom
   have mem (x : ℝ) (hx : x = a₀ ∨ x = a₁ ∨ x = a₂) : x ∈ A := (hmem x).mpr (by tauto)
   exact sumRep_eq_three h₀₁ h₁₂ (mem _ (by simp)) (mem _ (by simp)) (mem _ (by simp))
     (mem _ (Or.inr (Or.inr (by linarith)))) (mem _ (Or.inr (Or.inl (by ring))))
-    (mem _ (Or.inl (by linarith))) (by fibre_cases hmem)
+    (mem _ (Or.inl (by linarith))) (by fiber_cases hmem)
 
 /-- If `a₄, a₅, a₆` are in arithmetic progression, `2 a₅` has three ordered representations. -/
 private theorem sumRep_top
@@ -913,7 +919,7 @@ private theorem sumRep_top
   have mem (x : ℝ) (hx : x = a₄ ∨ x = a₅ ∨ x = a₆) : x ∈ A := (hmem x).mpr (by tauto)
   exact sumRep_eq_three h₄₅ h₅₆ (mem _ (by simp)) (mem _ (by simp)) (mem _ (by simp))
     (mem _ (Or.inr (Or.inr (by linarith)))) (mem _ (Or.inr (Or.inl (by ring))))
-    (mem _ (Or.inl (by linarith))) (by fibre_cases hmem)
+    (mem _ (Or.inl (by linarith))) (by fiber_cases hmem)
 
 /-- **Do–Nguyen, Proposition 4.1**, for a seven-element set listed in increasing order, in which
 no sum has more than five ordered representations. -/
@@ -922,7 +928,7 @@ private theorem not_isMSTDSet_of_sorted
     (hmem : ∀ x, x ∈ A ↔ x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆)
     (hA : A.card = 7) (hr : ∀ s, sumRep A s ≤ 5) : ¬ IsMSTDSet A := by
   intro hM
-  obtain ⟨h₀₁, h₁₂, h₂₃, h₃₄, h₄₅, h₅₆⟩ := hs
+  have ⟨h₀₁, h₁₂, h₂₃, h₃₄, h₄₅, h₅₆⟩ := hs
   have mem (x : ℝ) (hx : x = a₀ ∨ x = a₁ ∨ x = a₂ ∨ x = a₃ ∨ x = a₄ ∨ x = a₅ ∨ x = a₆) :
       x ∈ A := (hmem x).mpr hx
   have hD {x y : ℝ} (hx : x ∈ A) (hy : y ∈ A) (hxy : y < x) : x - y ∈ positiveDifferences A :=
@@ -933,16 +939,16 @@ private theorem not_isMSTDSet_of_sorted
   have ha₄ := mem a₄ (by simp)
   have ha₅ := mem a₅ (by simp)
   have ha₆ := mem a₆ (by simp)
-  have hs := And.intro h₀₁ (And.intro h₁₂ (And.intro h₂₃ (And.intro h₃₄ (And.intro h₄₅ h₅₆))))
   have hL := diffRep_top hs hmem
   have hLD := hD ha₆ ha₀ (by linarith)
   -- The second largest difference is `max (a₆ - a₁) (a₅ - a₀)`, and is represented twice.
-  rcases lt_trichotomy (a₅ - a₀) (a₆ - a₁) with h₂ | h₂ | h₂
-  · exact false_of_two_unique hA hM hr hLD (hD ha₆ ha₁ (by linarith)) (by intro h; linarith) hL
-      (diffRep_second_left hs hmem h₂)
-  rotate_left
-  · exact false_of_two_unique hA hM hr hLD (hD ha₅ ha₀ (by linarith)) (by intro h; linarith) hL
-      (diffRep_second_right hs hmem h₂)
+  obtain h₂ : a₅ - a₀ = a₆ - a₁ := by
+    rcases lt_trichotomy (a₅ - a₀) (a₆ - a₁) with h₂ | h₂ | h₂
+    · exact (false_of_two_unique hA hM hr hLD (hD ha₆ ha₁ (by linarith)) (by intro h; linarith)
+        hL (diffRep_second_left hs hmem h₂)).elim
+    · exact h₂
+    · exact (false_of_two_unique hA hM hr hLD (hD ha₅ ha₀ (by linarith)) (by intro h; linarith)
+        hL (diffRep_second_right hs hmem h₂)).elim
   have hm₂ := diffRep_second_eq hs hmem h₂
   have hD₂ := hD ha₅ ha₀ (by linarith)
   -- If `a₆ - a₂ = a₄ - a₀`, the sum `a₀ + a₆` has six ordered representations.
@@ -981,28 +987,6 @@ private theorem not_isMSTDSet_of_sorted
 
 end Sorted
 
-private theorem isMSTDSet_image_add {A : Finset ℝ} (t : ℝ) (hA : IsMSTDSet A) :
-    IsMSTDSet (A.image (· + t)) := by
-  have hs : A.image (· + t) + A.image (· + t) = (A + A).image (· + (t + t)) := by
-    ext x
-    simp only [mem_add, mem_image]
-    constructor
-    · rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, rfl⟩
-      exact ⟨a + b, ⟨a, ha, b, hb, rfl⟩, by ring⟩
-    · rintro ⟨_, ⟨a, ha, b, hb, rfl⟩, rfl⟩
-      exact ⟨a + t, ⟨a, ha, rfl⟩, b + t, ⟨b, hb, rfl⟩, by ring⟩
-  have hd : A.image (· + t) - A.image (· + t) = A - A := by
-    ext x
-    simp only [mem_sub, mem_image]
-    constructor
-    · rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, rfl⟩
-      exact ⟨a, ha, b, hb, by ring⟩
-    · rintro ⟨a, ha, b, hb, rfl⟩
-      exact ⟨a + t, ⟨a, ha, rfl⟩, b + t, ⟨b, hb, rfl⟩, by ring⟩
-  change (A.image (· + t) - A.image (· + t)).card < (A.image (· + t) + A.image (· + t)).card
-  rw [hs, hd, card_image_of_injective _ (add_left_injective _)]
-  exact hA
-
 /-- If some sum has at least six ordered representations, the set contains a symmetric subset of
 six elements, or is itself symmetric, and is not sum-dominant. -/
 private theorem not_isMSTDSet_of_six_le_sumRep {A : Finset ℝ} (hA : A.card = 7) {s : ℝ}
@@ -1022,13 +1006,8 @@ private theorem not_isMSTDSet_of_six_le_sumRep {A : Finset ℝ} (hA : A.card = 7
       omega
     have hAeq : insert x F = A :=
       eq_of_subset_of_card_le (insert_subset hxA hFA) (by rw [card_insert_of_notMem hxF]; omega)
-    have hM' := isMSTDSet_image_add (-(s / 2)) hM
-    rw [← hAeq, image_insert] at hM'
-    refine not_isMSTDSet_insert_negSymmetric_six (B := F.image (· + -(s / 2))) ?_ ?_ hM'
-    · rw [card_image_of_injective _ (add_left_injective _), h6]
-    · intro b hb
-      obtain ⟨c, hc, rfl⟩ := mem_image.mp hb
-      exact mem_image.mpr ⟨s - c, hFsym c hc, by ring⟩
+    rw [← hAeq] at hM
+    exact not_isMSTDSet_insert_of_card_eq_six_of_sub_mem h6 hFsym hM
   · have hFA' : F = A := eq_of_subset_of_card_le hFA (by omega)
     have hsub : A + A ⊆ (A - A).image (· + s) := by
       intro z hz
