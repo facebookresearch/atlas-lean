@@ -3,6 +3,8 @@
 - [Full Cohn–Elkies linear-programming bound](full-cohn-elkies-linear-program.md)
 - [Upper density of a Euclidean sphere packing](upper-density-of-a-sphere-packing.md)
 - [Asymptotic infimum of rooted Cohn–Elkies quotients, as a statement](asymptotic-quotient-root.md)
+- [Lower side of the rooted Cohn–Elkies limit, as a statement](lower-side-of-the-rooted-quotient-limit.md)
+- [Sign-change radius of the constructed Fourier pair, as a statement](sign-change-radius-of-the-constructed-fourier-pair.md)
 - [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound.md)
 - [Logarithmic exponents of the full Cohn–Elkies bound, as a statement](base-two-exponent-of-the-full-cohn-elkies-bound.md)
 - [Decimal certificate for the positive Cohn–Elkies exponent, as a statement](certificate-for-the-base-two-exponent.md)
