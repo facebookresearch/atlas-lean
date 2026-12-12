@@ -726,45 +726,42 @@ lemma abHamiltonian_hasEigenvalue_betaBeta (νA νB J : ℝ) :
   rw [abHamiltonian_mulVec_eq_smul_iff]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [abEnergyBetaBeta]
 
+/-- For real `νA`, `νB` and `J`, every complex `E` with
+`(E + J / 4) ^ 2 = (√((νA - νB) ^ 2 + J ^ 2) / 2) ^ 2` is an eigenvalue of `H`. -/
+private lemma abHamiltonian_hasEigenvalue_of_sq (νA νB J : ℝ) (E : ℂ)
+    (hE : (E + J / 4) ^ 2 = ((Real.sqrt ((νA - νB) ^ 2 + J ^ 2) / 2 : ℝ) : ℂ) ^ 2) :
+    Module.End.HasEigenvalue (Matrix.toLin' (abHamiltonian νA νB J)) E := by
+  have hr2C : ((Real.sqrt ((νA - νB) ^ 2 + J ^ 2) / 2 : ℝ) : ℂ) ^ 2 =
+      ((νA - νB) / 2 : ℂ) ^ 2 + (J / 2 : ℂ) ^ 2 := by
+    exact_mod_cast ab_half_sqrt_sq νA νB J
+  rw [abHamiltonian_hasEigenvalue_iff_exists]
+  by_cases hcase : (J / 2 : ℂ) = 0 ∧ E + J / 4 + (νA - νB) / 2 = 0
+  · refine ⟨Pi.single (0, 1) 1, fun h0 => by simpa using congrFun h0 (0, 1), ?_⟩
+    rw [abHamiltonian_mulVec_eq_smul_iff]
+    push_cast
+    refine ⟨by simp, ?_, by simp [hcase.1], by simp⟩
+    simp
+    linear_combination -hcase.2
+  · refine ⟨Pi.single (0, 1) (J / 2 : ℂ) + Pi.single (1, 0) (E + J / 4 + (νA - νB) / 2),
+      fun h0 => hcase ⟨by simpa using congrFun h0 (0, 1), by simpa using congrFun h0 (1, 0)⟩, ?_⟩
+    rw [abHamiltonian_mulVec_eq_smul_iff]
+    push_cast
+    refine ⟨by simp, ?_, ?_, by simp⟩
+    · simp
+      ring
+    · simp
+      linear_combination -hr2C - hE
+
 /-- The upper mixed state is an eigenvector of `H` with energy `abEnergyPlus`: with
 `a = (νA - νB) / 2`, `b = J / 2` and `r = √(a ^ 2 + b ^ 2)`, it is `b αβ + (r + a) βα`, or `αβ`
 when that vector vanishes. -/
 lemma abHamiltonian_hasEigenvalue_plus (νA νB J : ℝ) :
     Module.End.HasEigenvalue (Matrix.toLin' (abHamiltonian νA νB J))
       (abEnergyPlus νA νB J) := by
-  set a : ℝ := (νA - νB) / 2 with ha
-  set b : ℝ := J / 2 with hb
-  set r : ℝ := Real.sqrt ((νA - νB) ^ 2 + J ^ 2) / 2 with hr
-  have hr2C : (r : ℂ) ^ 2 = (a : ℂ) ^ 2 + (b : ℂ) ^ 2 := by
-    exact_mod_cast ab_half_sqrt_sq νA νB J
-  have h : ((abEnergyPlus νA νB J : ℝ) : ℂ) = -J / 4 + r := by
-    simp only [abEnergyPlus, hr]; push_cast; ring
-  have hcast01 : ((((-(νA - νB)) / 2 - J / 4 : ℝ) : ℂ)) = -(a : ℂ) - J / 4 := by
-    rw [ha]; push_cast; ring
-  have hcast10 : ((((νA - νB) / 2 - J / 4 : ℝ) : ℂ)) = (a : ℂ) - J / 4 := by
-    rw [ha]; push_cast; ring
-  rw [abHamiltonian_hasEigenvalue_iff_exists]
-  by_cases hcase : b = 0 ∧ r + a = 0
-  · have hb0 : (b : ℂ) = 0 := by exact_mod_cast hcase.1
-    have hra : (r : ℂ) + a = 0 := by exact_mod_cast hcase.2
-    refine ⟨Pi.single (0, 1) 1, fun h0 => by simpa using congrFun h0 (0, 1), ?_⟩
-    rw [abHamiltonian_mulVec_eq_smul_iff, hcast01, hcast10, ← hb]
-    refine ⟨by simp, ?_, by simp [hb0], by simp⟩
-    simp
-    linear_combination -h - hra
-  · refine ⟨Pi.single (0, 1) (b : ℂ) + Pi.single (1, 0) ((r : ℂ) + a), fun h0 => hcase ?_, ?_⟩
-    · have h01 := congrFun h0 (0, 1)
-      have h10 := congrFun h0 (1, 0)
-      simp only [Fin.isValue, Pi.add_apply, Pi.single_eq_same, ne_eq, Prod.mk.injEq,
-        zero_ne_one, one_ne_zero, and_self, not_false_eq_true, Pi.single_eq_of_ne, add_zero,
-        Pi.zero_apply, zero_add, Complex.ofReal_eq_zero] at h01 h10
-      exact ⟨h01, by exact_mod_cast h10⟩
-    · rw [abHamiltonian_mulVec_eq_smul_iff, hcast01, hcast10, ← hb]
-      refine ⟨by simp, ?_, ?_, by simp⟩
-      · simp
-        linear_combination -(b : ℂ) * h
-      · simp
-        linear_combination (-(r : ℂ) - a) * h - hr2C
+  apply abHamiltonian_hasEigenvalue_of_sq
+  simp only [abEnergyPlus]
+  push_cast
+  ring
 
 /-- The lower mixed state is an eigenvector of `H` with energy `abEnergyMinus`: with
 `a = (νA - νB) / 2`, `b = J / 2` and `r = √(a ^ 2 + b ^ 2)`, it is `(r + a) αβ - b βα`, or `βα`
@@ -772,40 +769,10 @@ when that vector vanishes. -/
 lemma abHamiltonian_hasEigenvalue_minus (νA νB J : ℝ) :
     Module.End.HasEigenvalue (Matrix.toLin' (abHamiltonian νA νB J))
       (abEnergyMinus νA νB J) := by
-  set a : ℝ := (νA - νB) / 2 with ha
-  set b : ℝ := J / 2 with hb
-  set r : ℝ := Real.sqrt ((νA - νB) ^ 2 + J ^ 2) / 2 with hr
-  have hr2C : (r : ℂ) ^ 2 = (a : ℂ) ^ 2 + (b : ℂ) ^ 2 := by
-    exact_mod_cast ab_half_sqrt_sq νA νB J
-  have h : ((abEnergyMinus νA νB J : ℝ) : ℂ) = -J / 4 - r := by
-    simp only [abEnergyMinus, hr]; push_cast; ring
-  have hcast01 : ((((-(νA - νB)) / 2 - J / 4 : ℝ) : ℂ)) = -(a : ℂ) - J / 4 := by
-    rw [ha]; push_cast; ring
-  have hcast10 : ((((νA - νB) / 2 - J / 4 : ℝ) : ℂ)) = (a : ℂ) - J / 4 := by
-    rw [ha]; push_cast; ring
-  rw [abHamiltonian_hasEigenvalue_iff_exists]
-  by_cases hcase : b = 0 ∧ r + a = 0
-  · have hb0 : (b : ℂ) = 0 := by exact_mod_cast hcase.1
-    have hra : (r : ℂ) + a = 0 := by exact_mod_cast hcase.2
-    refine ⟨Pi.single (1, 0) 1, fun h0 => by simpa using congrFun h0 (1, 0), ?_⟩
-    rw [abHamiltonian_mulVec_eq_smul_iff, hcast01, hcast10, ← hb]
-    refine ⟨by simp, by simp [hb0], ?_, by simp⟩
-    simp
-    linear_combination hra - h
-  · refine ⟨Pi.single (0, 1) ((r : ℂ) + a) + Pi.single (1, 0) (-(b : ℂ)), fun h0 => hcase ?_,
-      ?_⟩
-    · have h01 := congrFun h0 (0, 1)
-      have h10 := congrFun h0 (1, 0)
-      simp only [Fin.isValue, Pi.add_apply, Pi.single_eq_same, ne_eq, Prod.mk.injEq,
-        zero_ne_one, one_ne_zero, and_self, not_false_eq_true, Pi.single_eq_of_ne, add_zero,
-        Pi.zero_apply, zero_add, neg_eq_zero, Complex.ofReal_eq_zero] at h01 h10
-      exact ⟨h10, by exact_mod_cast h01⟩
-    · rw [abHamiltonian_mulVec_eq_smul_iff, hcast01, hcast10, ← hb]
-      refine ⟨by simp, ?_, ?_, by simp⟩
-      · simp
-        linear_combination hr2C - ((r : ℂ) + a) * h
-      · simp
-        linear_combination (b : ℂ) * h
+  apply abHamiltonian_hasEigenvalue_of_sq
+  simp only [abEnergyMinus]
+  push_cast
+  ring
 
 /-- Every eigenvalue of `H` is one of the four energies: an eigenvector with a nonzero `αα` or
 `ββ` component forces `abEnergyAlphaAlpha` or `abEnergyBetaBeta`; otherwise it lies in the
@@ -923,41 +890,31 @@ noncomputable def abMixingEigenPlus (νA νB J : ℝ) : ℝ :=
 noncomputable def abMixingEigenMinus (νA νB J : ℝ) : ℝ :=
   (νA + νB) / 2 - (1 / 2) * Real.sqrt ((νA - νB) ^ 2 + J ^ 2)
 
+/-- `l` satisfies the characteristic equation `det (abMixingMatrix - l • 1) = 0` whenever
+`(l - (νA + νB) / 2) ^ 2 = ((νA - νB) / 2) ^ 2 + (J / 2) ^ 2`. -/
+private lemma ab_det_eq_zero_of_sq (νA νB J l : ℝ)
+    (h : (l - (νA + νB) / 2) ^ 2 = ((νA - νB) / 2) ^ 2 + (J / 2) ^ 2) :
+    Matrix.det (abMixingMatrix νA νB J - l • 1) = 0 := by
+  rw [Matrix.det_fin_two]
+  simp [abMixingMatrix, show (0 : Fin 2) ≠ 1 from by decide,
+    show (1 : Fin 2) ≠ 0 from by decide]
+  linear_combination h
+
 /-- The upper value satisfies the characteristic equation of `abMixingMatrix`,
 `det (M - λ • 1) = 0`. -/
 lemma ab_det_plus (νA νB J : ℝ) :
     Matrix.det (abMixingMatrix νA νB J - abMixingEigenPlus νA νB J • 1) = 0 := by
-  have hD : (0 : ℝ) ≤ (νA - νB) ^ 2 + J ^ 2 := by positivity
-  have hsq : (Real.sqrt ((νA - νB) ^ 2 + J ^ 2)) ^ 2 =
-      (νA - νB) ^ 2 + J ^ 2 :=
-    Real.sq_sqrt hD
-  have hM : abMixingMatrix νA νB J - abMixingEigenPlus νA νB J • 1 =
-      !![νA - abMixingEigenPlus νA νB J, J / 2; J / 2, νB - abMixingEigenPlus νA νB J] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [abMixingMatrix, show (0 : Fin 2) ≠ 1 from by decide,
-        show (1 : Fin 2) ≠ 0 from by decide]
-  rw [hM, Matrix.det_fin_two_of]
+  apply ab_det_eq_zero_of_sq
   simp only [abMixingEigenPlus]
-  linear_combination (1 / 4 : ℝ) * hsq
+  linear_combination ab_half_sqrt_sq νA νB J
 
 /-- The lower value satisfies the characteristic equation of `abMixingMatrix`,
 `det (M - λ • 1) = 0`. -/
 lemma ab_det_minus (νA νB J : ℝ) :
     Matrix.det (abMixingMatrix νA νB J - abMixingEigenMinus νA νB J • 1) = 0 := by
-  have hD : (0 : ℝ) ≤ (νA - νB) ^ 2 + J ^ 2 := by positivity
-  have hsq : (Real.sqrt ((νA - νB) ^ 2 + J ^ 2)) ^ 2 =
-      (νA - νB) ^ 2 + J ^ 2 :=
-    Real.sq_sqrt hD
-  have hM : abMixingMatrix νA νB J - abMixingEigenMinus νA νB J • 1 =
-      !![νA - abMixingEigenMinus νA νB J, J / 2; J / 2, νB - abMixingEigenMinus νA νB J] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [abMixingMatrix, show (0 : Fin 2) ≠ 1 from by decide,
-        show (1 : Fin 2) ≠ 0 from by decide]
-  rw [hM, Matrix.det_fin_two_of]
+  apply ab_det_eq_zero_of_sq
   simp only [abMixingEigenMinus]
-  linear_combination (1 / 4 : ℝ) * hsq
+  linear_combination ab_half_sqrt_sq νA νB J
 
 /-- Trace matching: the two eigenvalues of `abMixingMatrix` sum to `νA + νB`. Together with
 `ab_eigen_prod` this is the provable form of `(X - λ₁)(X - λ₂)` equaling the
@@ -972,12 +929,8 @@ lemma ab_eigen_sum (νA νB J : ℝ) :
 lemma ab_eigen_prod (νA νB J : ℝ) :
     abMixingEigenPlus νA νB J * abMixingEigenMinus νA νB J =
       νA * νB - (J / 2) ^ 2 := by
-  have hD : (0 : ℝ) ≤ (νA - νB) ^ 2 + J ^ 2 := by positivity
-  have hsq : (Real.sqrt ((νA - νB) ^ 2 + J ^ 2)) ^ 2 =
-      (νA - νB) ^ 2 + J ^ 2 :=
-    Real.sq_sqrt hD
   simp only [abMixingEigenPlus, abMixingEigenMinus]
-  linear_combination (-1 / 4 : ℝ) * hsq
+  linear_combination -ab_half_sqrt_sq νA νB J
 
 /-- The mixed-state energies are the eigenvalues of `abMixingMatrix` minus the scalar
 `(νA + νB) / 2 + J / 4`. -/
