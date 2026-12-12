@@ -12,6 +12,7 @@ The source's reason is that each diamond uses at least one l-edge.
 
 ## Depends on
 
+- [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
 - [Diamond index and l-length of a replaceAll dependency graph](diamond-index-and-l-length.md)
 
 ## Proof depends on
