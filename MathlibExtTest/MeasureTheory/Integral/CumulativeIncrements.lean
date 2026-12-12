@@ -14,17 +14,17 @@ import Mathlib.Probability.CDF
 open MeasureTheory Measure Set ProbabilityTheory
 open scoped ENNReal
 
--- A window of positive length gives an infinite lower integral when the base is Lebesgue measure.
+-- For Lebesgue measure, the width-one window has lower integral equal to infinity.
 example : (∫⁻ x : ℝ, volume (Ioc x (x + 1))) = ∞ := by
   rw [lintegral_sliding_window_mass]
   simp
 
--- Negative window width, in contrast, gives zero even though the base measure is infinite.
+-- At width −1 the lower integral is zero despite infinite Lebesgue mass (`Real.volume_univ`).
 example : (∫⁻ x : ℝ, volume (Ioc x (x + (-1)))) = 0 := by
   rw [lintegral_sliding_window_mass]
   norm_num
 
--- The signed increment for a point mass has a negative integral when shifted left.
+-- At shift −2 the signed cumulative increment of a point mass is integrable with integral −2.
 example (t : ℝ) :
     Integrable (fun x : ℝ ↦ (dirac t).real (Iic (x + (-2))) - (dirac t).real (Iic x)) ∧
     (∫ x : ℝ, (dirac t).real (Iic (x + (-2))) - (dirac t).real (Iic x)) = -2 := by

@@ -15,9 +15,9 @@ import Mathlib.MeasureTheory.Group.Integral
 /-!
 # Integrating translated increments of a cumulative mass function
 
-A point belongs to the window $(x,x+c]$ for a set of starting positions of length $c$ when
-$c\ge0$. Computing the measure of this strip by its two sections avoids subtracting the two
-possibly infinite integrals of the original cumulative mass functions.
+For every real $c$ and every s-finite Borel measure $\mu$ on $\mathbb R$, the integral of
+$x\mapsto\mu((x,x+c])$ against Lebesgue measure equals $\max(c,0)\mu(\mathbb R)$ in the extended
+nonnegative reals. The proof computes the measure of $\{(x,y):x<y\le x+c\}$ by its two sections.
 -/
 
 public section
@@ -95,9 +95,9 @@ theorem integral_cumulative_increment (μ : Measure ℝ) [IsFiniteMeasure μ] (c
   ring
 
 /-- **The absolute integral of a cumulative increment records the magnitude of the shift.**
-For a finite Borel measure $\mu$ with cumulative mass $F(x)=\mu(({-\infty},x])$, the integral of
-$|F(x+c)-F(x)|$ over $x\in\mathbb R$ with respect to Lebesgue measure (Mathlib's Bochner integral)
-equals $|c|\mu(\mathbb R)$.
+For every real $c$, if $\mu$ is a finite Borel measure with cumulative mass
+$F(x)=\mu(({-\infty},x])$, then the integral of $|F(x+c)-F(x)|$ over $x\in\mathbb R$ with respect
+to Lebesgue measure (Mathlib's Bochner integral) equals $|c|\mu(\mathbb R)$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
 Exercise 11.13, p. 99. -/
