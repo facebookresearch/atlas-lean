@@ -15,7 +15,7 @@ For every $n \ge 1$, the path feasibility problem of $\mathrm{SL}[\mathrm{FT}, \
 
 ## Proof depends on
 
-- [Nondeterministic Turing machine computations as torus tilings with an initial condition](../../np-completeness/strings-and-puzzles/tilings-packings-and-puzzles/tiling-and-packing/turing-machine-computations-as-torus-tilings.md)
+None.
 
 ## Informally uses
 
