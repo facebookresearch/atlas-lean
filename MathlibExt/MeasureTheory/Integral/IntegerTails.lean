@@ -20,7 +20,9 @@ import MathlibExt.Probability.Statistics.WaldInequalities
 Counting the positive integer thresholds reached by a finite height gives its floor.
 For a nonnegative measurable function, the sum of the masses of its positive integer
 superlevel sets is at most its integral. The integral is at most this sum plus the total mass
-of the space. Each threshold includes its endpoint.
+of the space. Each threshold includes its endpoint. On a finite measure space, integrability is
+equivalent to summability of these masses; counting measure on the natural numbers shows that
+finite total mass is needed.
 -/
 
 public section
@@ -44,15 +46,14 @@ private lemma lintegral_floor_eq_tsum_integer_tails {f : X → ℝ≥0} (hf : Me
   exact (lintegral_congr fun x ↦ (ENat.toENNReal_coe ⌊f x⌋₊).symm).trans h
 
 /-- **The integer tail sum bounds the integral to within the total mass.**
-For a measurable $f:X\to[0,\infty)$, put $T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
+For a measure $\mu$ on a measurable space $X$ and a measurable $f:X\to[0,\infty)$, put
+$T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
 Then $T\le\int f\,d\mu\le T+\mu(X)$ as extended nonnegative numbers. The upper bound
 accounts for the part of each value left after rounding down.
 
-Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.6,
-p. 75, https://bass.math.uconn.edu/, asks for the integrability criterion for a finite measure.
-The hint on p. 431 compares the integral and the tail series using unit-height bands. The bounds
-above, for arbitrary measures, are derived here from the ATLAS tail-sum theorem for extended
-natural numbers. -/
+Source: proved here for arbitrary measures, from the ATLAS tail-sum theorem for extended natural
+numbers. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3, Exercise 8.6,
+p. 75, hint p. 431. -/
 theorem integer_tail_sum_integral_bounds {f : X → ℝ≥0} (hf : Measurable f) :
     let T := ∑' n : ℕ, μ {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x}
     T ≤ (∫⁻ x, f x ∂μ) ∧ (∫⁻ x, f x ∂μ) ≤ T + μ univ := by
@@ -75,10 +76,8 @@ Let $f$ be a nonnegative measurable real function and $\mu$ a finite measure on 
 Then $f$ is integrable exactly when the series of real numbers
 $\sum_{n=1}^{\infty}\mu\{x:f(x)\ge n\}$ converges. A value equal to the threshold is counted.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, §8.3, Exercise 8.6, p. 75, https://bass.math.uconn.edu/. The hint on p. 431 groups values
-into unit-height bands and changes the summation order to compare the integral with the tail
-series. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.6, p. 75, hint p. 431. -/
 theorem integrable_nonneg_iff_summable_integer_tails [IsFiniteMeasure μ] {f : X → ℝ}
     (hf : Measurable f) (hpos : ∀ x, 0 ≤ f x) :
     Integrable f μ ↔ Summable (fun n : ℕ ↦ μ.real {x | (n : ℝ) + 1 ≤ f x}) := by
@@ -117,9 +116,9 @@ theorem integrable_nonneg_iff_summable_integer_tails [IsFiniteMeasure μ] {f : X
 On the natural numbers with counting measure, the constant function with value $1/2$ is not
 integrable, although every one of its superlevel sets at a positive integer has measure zero.
 
-Source: derived here to illustrate why finite total measure matters in the criterion posed
-as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3,
-Exercise 8.6, p. 75, https://bass.math.uconn.edu/. -/
+Source: proved here, to show that the integrability criterion above needs finite total
+measure. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3, Exercise 8.6,
+p. 75. -/
 theorem count_half_not_integrable_zero_integer_tails :
     ¬Integrable (fun _ : ℕ ↦ (1 / 2 : ℝ)) Measure.count ∧
       ∀ n : ℕ, Measure.count {x : ℕ | (n : ℝ) + 1 ≤ (fun _ ↦ (1 / 2 : ℝ)) x} = 0 := by
