@@ -4,8 +4,6 @@ Let $p$ be a natural number and let $F$ and $K$ be fields of characteristic $p$.
 
 **Lemma.** There are a nonzero commutative ring $T$ and ring homomorphisms $F\to T$ and $K\to T$.
 
-The ring can be taken to be the tensor product $F\otimes_{k}K$ over the prime field $k$ ($\mathbb F_p$ if $p$ is prime, $\mathbb Q$ if $p=0$), with the two inclusions.
-
 ## Depends on
 
 None.
