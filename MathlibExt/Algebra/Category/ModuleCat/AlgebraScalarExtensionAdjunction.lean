@@ -68,7 +68,7 @@ theorem homEquiv_naturality_left_symm
     (homEquiv k E X' Y).symm (f ≫ g) =
       (ModuleCat.algebraScalarExtension k E).map f ≫ (homEquiv k E X Y).symm g := by
   apply ModuleCat.hom_ext
-  apply TensorProduct.ext'
+  apply TensorProduct.AlgebraTensorModule.ext
   intro e x
   change (regularTensorHomEquiv k E X' Y).symm (g.hom.comp f.hom) (e ⊗ₜ[k] x) =
     (regularTensorHomEquiv k E X Y).symm g.hom (e ⊗ₜ[k] f.hom x)

@@ -80,7 +80,7 @@ def algebraScalarExtension :
 
 /-- The generalized scalar-extension functor is additive in the original coefficient map. -/
 instance algebraScalarExtension_additive : (algebraScalarExtension.{u, v, w} k E).Additive where
-  map_add f g := by
+  map_add {X Y f g} := by
     apply ModuleCat.hom_ext
     change (f.hom + g.hom).baseChange E = f.hom.baseChange E + g.hom.baseChange E
     exact LinearMap.baseChange_add f.hom g.hom

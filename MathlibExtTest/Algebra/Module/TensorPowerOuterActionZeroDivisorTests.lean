@@ -11,7 +11,7 @@ module
 import MathlibExt.Algebra.Module.TensorPowerOuterAction
 import Mathlib.LinearAlgebra.Matrix.StdBasis
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.PiTensorProduct
+import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
 
@@ -48,7 +48,14 @@ private def read (i j r s : Fin 2) : W →ₗ[k] k :=
 
 private lemma read_tprod (i j r s : Fin 2) (a : A) (v : Fin 1 → A) :
     read i j r s (a ⊗ₜ[k] PiTensorProduct.tprod k v) = a i j * (v 0) r s := by
-  simp [read, entry, MultilinearMap.mkPiRing_apply, Fin.prod_univ_one, smul_eq_mul]
+  change (a i j) •
+    (PiTensorProduct.lift
+      ((MultilinearMap.mkPiRing k (Fin 1) (1 : k)).compLinearMap
+        (fun _ : Fin 1 => entry r s)) (PiTensorProduct.tprod k v)) = _
+  rw [PiTensorProduct.lift.tprod, MultilinearMap.compLinearMap_apply,
+    MultilinearMap.mkPiRing_apply, Fin.prod_univ_one]
+  change (a i j) * ((v 0) r s * (1 : k)) = (a i j) * (v 0) r s
+  rw [mul_one]
 
 private lemma xy : x * y = p := by
   ext i j
@@ -77,8 +84,23 @@ private lemma read_acted : read 0 0 0 0 acted = 1 := by
   change read 0 0 0 0
     ((x ⊗ₜ[k] MulOpposite.op y) • (y ⊗ₜ[k] PiTensorProduct.tprod k
       (fun _ : Fin 1 => x))) = 1
-  rw [TensorPower.outerModule_tprod]
-  simp [read_tprod, xy, p]
+  calc
+    read 0 0 0 0
+        ((x ⊗ₜ[k] MulOpposite.op y) • (y ⊗ₜ[k] PiTensorProduct.tprod k
+          (fun _ : Fin 1 => x))) =
+        read 0 0 0 0 ((x * y) ⊗ₜ[k] PiTensorProduct.tprod k
+          (Fin.snoc (Fin.init (fun _ : Fin 1 => x)) (x * y))) :=
+      congrArg (read 0 0 0 0)
+        (TensorPower.outerModule_tprod k A 0 x y y (fun _ : Fin 1 => x))
+    _ = (x * y) 0 0 *
+        (Fin.snoc (Fin.init (fun _ : Fin 1 => x)) (x * y) (Fin.last 0)) 0 0 :=
+      read_tprod 0 0 0 0 (x * y)
+        (Fin.snoc (Fin.init (fun _ : Fin 1 => x)) (x * y))
+    _ = (x * y) 0 0 * (x * y) 0 0 := by rw [Fin.snoc_last]
+    _ = p 0 0 * p 0 0 := congrArg (fun z : A => z 0 0 * z 0 0) xy
+    _ = 1 := by
+      change (1 : k) * (1 : k) = 1
+      exact one_mul (1 : k)
 
 private lemma nonzero_of_read_one (ρ : W →ₗ[k] k) (v : W) (h : ρ v = 1) : v ≠ 0 := by
   intro hv

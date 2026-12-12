@@ -71,8 +71,18 @@ theorem coefficientMap_comp (φ : A →ₐ[k] B) (ψ : B →ₐ[k] C)
     coefficientMap (ψ.comp φ) (h.comp g) =
       (coefficientMap ψ h).comp (coefficientMap φ g) := by
   change TensorProduct.map (ψ.toLinearMap.comp φ.toLinearMap)
-    (TensorProduct.map (h.comp g) (ψ.toLinearMap.comp φ.toLinearMap)) = _
-  rw [TensorProduct.map_comp, TensorProduct.map_comp]
+      (TensorProduct.map (h.comp g) (ψ.toLinearMap.comp φ.toLinearMap)) =
+    (TensorProduct.map ψ.toLinearMap (TensorProduct.map h ψ.toLinearMap)).comp
+      (TensorProduct.map φ.toLinearMap (TensorProduct.map g φ.toLinearMap))
+  have hmiddle : TensorProduct.map (h.comp g) (ψ.toLinearMap.comp φ.toLinearMap) =
+      (TensorProduct.map h ψ.toLinearMap).comp
+        (TensorProduct.map g φ.toLinearMap) :=
+    TensorProduct.map_comp h ψ.toLinearMap g φ.toLinearMap
+  exact (congrArg
+    (fun f : (V ⊗[k] A) →ₗ[k] U ⊗[k] C =>
+      TensorProduct.map (ψ.toLinearMap.comp φ.toLinearMap) f) hmiddle).trans
+    (TensorProduct.map_comp ψ.toLinearMap (TensorProduct.map h ψ.toLinearMap)
+      φ.toLinearMap (TensorProduct.map g φ.toLinearMap))
 
 /-- The same tensor map becomes the enveloping algebra map tensored with the coefficient map
 under the actual constructed coordinate equivalences. -/
@@ -81,23 +91,25 @@ theorem coefficientMap_coordinate (φ : A →ₐ[k] B) (g : V →ₗ[k] W)
     TensorPower.outerTensorCoordinate k B W (coefficientMap φ g y) =
       TensorProduct.map (Algebra.TensorProduct.map φ φ.op).toLinearMap g
         (TensorPower.outerTensorCoordinate k A V y) := by
-  induction y using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction y using TensorProduct.inductionOn with
   | add y z hy hz => simp only [map_add, hy, hz]
   | tmul a t =>
-    induction t using TensorProduct.induction_on with
-    | zero => simp only [TensorProduct.tmul_zero, map_zero]
+    induction t using TensorProduct.inductionOn with
     | add x y hx hy =>
       simpa only [TensorProduct.tmul_add, map_add] using congrArg₂ (· + ·) hx hy
     | tmul x b =>
-      simpa only [coefficientMap_tmul, TensorPower.outerTensorCoordinate_tmul, TensorProduct.map_tmul] using
-        (rfl : (φ a ⊗ₜ[k] op (φ b)) ⊗ₜ[k] g x =
-          (Algebra.TensorProduct.map φ φ.op).toLinearMap (a ⊗ₜ[k] op b) ⊗ₜ[k] g x)
+      rw [coefficientMap_tmul, TensorPower.outerTensorCoordinate_tmul,
+        TensorPower.outerTensorCoordinate_tmul, TensorProduct.map_tmul]
+      change (φ a ⊗ₜ[k] op (φ b)) ⊗ₜ[k] g x =
+        (Algebra.TensorProduct.map φ φ.op) (a ⊗ₜ[k] op b) ⊗ₜ[k] g x
+      exact congrArg (fun z : B ⊗[k] Bᵐᵒᵖ => z ⊗ₜ[k] g x)
+        (Algebra.TensorProduct.map_tmul φ φ.op a (op b)).symm
 
 /-- The constructed outer-module action is regular multiplication in its actual coordinate. -/
 theorem coordinate_smul (z : A ⊗[k] Aᵐᵒᵖ) (y : A ⊗[k] (V ⊗[k] A)) :
     letI := outerModule k A V
-    TensorPower.outerTensorCoordinate k A V (z • y) = z • TensorPower.outerTensorCoordinate k A V y := by
+    TensorPower.outerTensorCoordinate k A V (z • y) =
+      z • TensorPower.outerTensorCoordinate k A V y := by
   letI := outerModule k A V
   change TensorPower.outerTensorCoordinate k A V (representation k A V z y) = _
   rw [representation_apply, LinearEquiv.apply_symm_apply]
@@ -107,8 +119,7 @@ private theorem regular_coefficientMap_smul (φ : A →ₐ[k] B) (g : V →ₗ[k
     TensorProduct.map (Algebra.TensorProduct.map φ φ.op).toLinearMap g (z • y) =
       (Algebra.TensorProduct.map φ φ.op) z •
         TensorProduct.map (Algebra.TensorProduct.map φ φ.op).toLinearMap g y := by
-  induction y using TensorProduct.induction_on with
-  | zero => simp only [smul_zero, map_zero]
+  induction y using TensorProduct.inductionOn with
   | add y t hy ht => simp only [smul_add, map_add, hy, ht]
   | tmul a x =>
     rw [TensorProduct.smul_tmul', TensorProduct.map_tmul, TensorProduct.map_tmul,
@@ -143,7 +154,12 @@ theorem coefficientMap_coordinate_baseChange (g : V →ₗ[k] W)
         (LinearMap.id : (A ⊗[k] Aᵐᵒᵖ) →ₗ[k] A ⊗[k] Aᵐᵒᵖ) := by
     change (Algebra.TensorProduct.map (AlgHom.id k A)
       (AlgHom.id k Aᵐᵒᵖ)).toLinearMap = _
-    rw [Algebra.TensorProduct.map_id]
+    apply LinearMap.ext
+    intro t
+    have hId : Algebra.TensorProduct.map (AlgHom.id k A) (AlgHom.id k Aᵐᵒᵖ) =
+        AlgHom.id k (A ⊗[k] Aᵐᵒᵖ) := Algebra.TensorProduct.map_id
+    exact congrArg
+      (fun f : (A ⊗[k] Aᵐᵒᵖ) →ₐ[k] A ⊗[k] Aᵐᵒᵖ => f t) hId
   calc
     TensorPower.outerTensorCoordinate k A W (coefficientMap (AlgHom.id k A) g y) =
         TensorProduct.map
