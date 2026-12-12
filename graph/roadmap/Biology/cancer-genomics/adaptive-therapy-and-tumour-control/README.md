@@ -6,3 +6,4 @@ Optimal control and therapeutic containment models for cancer: adaptive-therapy 
 - [Stochastic free-boundary tumour control model](stochastic-free-boundary-tumour-control-model/README.md)
 - [Control of the Cahn–Hilliard–Darcy tumour model](control-of-the-cahn-hilliard-darcy-tumour-model/README.md)
 - [Controllability of adaptive cancer therapy](controllability-of-adaptive-cancer-therapy/README.md)
+- [Optimal Chemotherapy Scheduling Theorems](optimal-chemotherapy-scheduling-theorems/README.md)
