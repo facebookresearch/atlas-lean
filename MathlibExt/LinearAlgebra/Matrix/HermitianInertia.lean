@@ -131,7 +131,8 @@ every nonzero $x$ are the counts, with multiplicity, of its positive or negative
 respectively.
 
 Source: Y. Nakatsukasa and V. Noferini, *Inertia laws and localization of real eigenvalues for
-generalized indefinite eigenvalue problems*,
+generalized indefinite eigenvalue problems*, Linear Algebra and its Applications 578 (2019),
+272–296, [DOI](https://doi.org/10.1016/j.laa.2019.05.010), read in
 [arXiv:1711.00495v1](https://arxiv.org/pdf/1711.00495v1),
 §1, proof of Theorem 1, identify the positive eigenvalue count with the maximal dimension of a
 positive subspace. The negative count is proved here.
@@ -155,7 +156,8 @@ invertible, the counts of positive, negative and zero eigenvalues agree for $P^*
 with multiplicity in each count.
 
 Source: Y. Nakatsukasa and V. Noferini, *Inertia laws and localization of real eigenvalues for
-generalized indefinite eigenvalue problems*,
+generalized indefinite eigenvalue problems*, Linear Algebra and its Applications 578 (2019),
+272–296, [DOI](https://doi.org/10.1016/j.laa.2019.05.010), read in
 [arXiv:1711.00495v1](https://arxiv.org/pdf/1711.00495v1),
 §1, equation (1) and the forward direction of Theorem 1, give invariance of the three inertia
 counts under congruence. The empty-matrix case is included here.
