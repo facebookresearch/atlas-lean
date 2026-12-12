@@ -24,15 +24,21 @@ open MathlibExt.Probability MathlibExt.Probability.GaltonWatson
 noncomputable def binaryPgf (β γ u : ℝ) : ℝ :=
   γ / (β + γ) + β / (β + γ) * u ^ 2
 
-/-- Minor-outbreak probability from `i` founders: the supremum over generations `n` of the
-probability that `i` independent Galton–Watson processes with offspring law
-`binaryOffspring (β / (β + γ))` have total generation-`n` size `0`. -/
+/-- Minor-outbreak probability from `i` founders. For all real `β` and `γ`, this is the supremum
+over generations `n` of the real-valued mass at `0` of the `i`-fold convolution power of the
+generation-`n` law of the Galton–Watson process with offspring measure
+`binaryOffspring (β / (β + γ))`. The probability interpretation requires positive infection and
+recovery rates `0 < β` and `0 < γ`: then that offspring measure is a probability law, and the mass
+is the probability that `i` independent such processes have total generation-`n` size `0`. -/
 noncomputable def minorOutbreakProb (β γ : ℝ) (i : ℕ) : ℝ :=
   ⨆ n : ℕ, ((law (binaryOffspring (β / (β + γ))) n).convPow i).real {0}
 
-/-- Major-outbreak probability from `i` founders: the infimum over generations `n` of `1` minus
-the probability that `i` independent Galton–Watson processes with offspring law
-`binaryOffspring (β / (β + γ))` have total generation-`n` size `0`. -/
+/-- Major-outbreak probability from `i` founders. For all real `β` and `γ`, this is the infimum
+over generations `n` of `1` minus the real-valued mass at `0` of the `i`-fold convolution power
+of the generation-`n` law of the Galton–Watson process with offspring measure
+`binaryOffspring (β / (β + γ))`. The probability interpretation requires positive infection and
+recovery rates `0 < β` and `0 < γ`: then that offspring measure is a probability law, and the mass
+is the probability that `i` independent such processes have total generation-`n` size `0`. -/
 noncomputable def majorOutbreakProb (β γ : ℝ) (i : ℕ) : ℝ :=
   ⨅ n : ℕ, 1 - ((law (binaryOffspring (β / (β + γ))) n).convPow i).real {0}
 

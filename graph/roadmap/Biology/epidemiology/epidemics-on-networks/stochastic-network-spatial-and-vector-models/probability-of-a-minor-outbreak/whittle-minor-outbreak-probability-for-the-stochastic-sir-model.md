@@ -12,7 +12,7 @@ with $f'(1) = 2\beta/(\beta + \gamma) > 1 \iff R_0 > 1$.
 
 $$\mathbb{P}(\text{minor outbreak}) = \begin{cases} (1/R_0)^i, & R_0 > 1,\\ 1, & R_0 \le 1,\end{cases} \qquad \mathbb{P}(\text{major outbreak}) = 1 - \mathbb{P}(\text{minor outbreak}).$$
 
-For $R_0 > 1$ the fixed point $1/R_0$ is a stable and $u = 1$ an unstable equilibrium, and for $R_0 < 1$ the fixed point $u = 1$ is a stable equilibrium, of Allen's extinction-probability equation $u' = g(u) = (\beta+\gamma)(f(u) - u)$ on $[0,1]$ (Appendix B, Eq. B.4). An equilibrium $q \in [0,1]$ with $g(q) = 0$ is stable when $(u - q)\,g(u) < 0$, and unstable when $(u - q)\,g(u) > 0$, for all $u \in [0,1]$ with $0 < |u - q| < \delta$, for some $\delta > 0$. Allen's Appendix B shows that $u = 1$ (for $R_0 < 1$) and $u = 1/R_0$ (for $R_0 > 1$) are the stable steady states of that equation, and does not state that $u = 1$ is unstable.
+For $R_0 > 1$ the fixed point $1/R_0$ is a stable and $u = 1$ an unstable equilibrium, and for $R_0 < 1$ the fixed point $u = 1$ is a stable equilibrium, of Allen's extinction-probability equation $u' = g(u) = (\beta+\gamma)(f(u) - u)$ on $[0,1]$ (Appendix B, Eq. B.4). An equilibrium $q \in [0,1]$ with $g(q) = 0$ is stable when $(u - q)\,g(u) < 0$, and unstable when $(u - q)\,g(u) > 0$, for all $u \in [0,1]$ with $0 < |u - q| < \delta$, for some $\delta > 0$.
 
 ## Expansion
 
