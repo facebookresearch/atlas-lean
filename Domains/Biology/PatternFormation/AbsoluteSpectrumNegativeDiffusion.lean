@@ -172,7 +172,6 @@ theorem eigenvalue_isRoot (plus : Bool) (Λ s sign : ℂ) (hs : s ^ 2 = P.discri
   rw [eigenvalue]
   linear_combination (s ^ 2 / 4) * hsign + (1 / 4 : ℂ) * heq
 
-
 /-- **The characteristic polynomial of the far-field matrix**:
 `det(μ I − A_±(Λ)) = μ² + c μ − D_±(Λ − R'_±)`.
 
@@ -221,7 +220,6 @@ theorem essBoundary_isRoot (plus : Bool) (k : ℝ) :
   ring_nf
   rw [Complex.I_sq]
   ring
-
 
 /-- **The equal-real-part condition** on the two eigenvalues of `A_±(Λ)`: there is a square
 root `s` of the discriminant with `Re((−c + s)/2) = Re((−c − s)/2)`, which happens exactly
@@ -409,7 +407,6 @@ theorem exists_weight_of_minimalSpeed_lt (hP : P.Admissible) (hc : P.minimalSpee
     linarith [hP.lam_pos]
   rw [weightedEdge, max_lt_iff]; exact ⟨hplus, hminus⟩
 
-
 /-- **The corrected weight interval of (37)**: for `c > c*`, **every** weight `ν` strictly
 between `(c − √(c² − (c*)²))/(2 D_i)` and `(c + √(c² − (c*)²))/(2 D_i)` makes both weighted
 dispersion edges negative.
@@ -452,9 +449,10 @@ theorem weightedEdge_neg_of_mem_interval (hP : P.Admissible) (hc : P.minimalSpee
     nlinarith [hplus, hP.lam_pos, hP.Di_gt, hDg, sq_nonneg ν]
   rw [weightedEdge, max_lt_iff]; exact ⟨hplus, hminus⟩
 
-
 /-- **The weight `ν = c/(2 D_i)` moves the leading edge furthest**: for every `ν`,
-`λ − c²/(4 D_i) ≤ K₊^ν`, with equality at `ν = c/(2 D_i)` (completing the square).
+`λ − c²/(4 D_i) ≤ K₊^ν` (completing the square). That the bound is attained at
+`ν = c/(2 D_i)` is the second conjunct of `exists_weight_of_minimalSpeed_lt`, and at the
+minimal speed `marginal_at_minimalSpeed` gives the value `0` there.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
 Section 3, equation (37). -/
@@ -491,7 +489,6 @@ theorem marginal_at_minimalSpeed (hP : P.Admissible) (hc : P.c = P.minimalSpeed)
   · have : P.weightedRightEdge true (P.c / (2 * P.Di))
         = P.Di * (P.c / (2 * P.Di)) ^ 2 - P.c * (P.c / (2 * P.Di)) + P.lam := rfl
     rw [this]; field_simp; nlinarith [hmsq]
-
 
 end Params
 
