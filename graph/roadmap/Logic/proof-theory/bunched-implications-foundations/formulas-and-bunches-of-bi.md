@@ -2,7 +2,7 @@
 
 The propositions of the logic of bunched implications BI are defined over the additive connectives of intuitionistic logic together with the multiplicative unit $\mathrm{I}$, conjunction $\ast$ and implication $\mathrel{-\!\!\ast}$; the antecedent of a BI judgement is a bunch, a finite tree built with two context-forming operations.
 
-Fix a countable set $L$ of propositional letters. The set $\mathcal{P}(L)$ of BI propositions over $L$ is given by
+Fix a set $L$ of propositional letters (Galmiche, Méry and Pym take $L$ countable). The set $\mathcal{P}(L)$ of BI propositions over $L$ is given by
 
 $$
 \varphi ::= p \mid \mathrm{I} \mid \varphi \ast \varphi \mid \varphi \mathrel{-\!\!\ast} \varphi \mid \top \mid \bot \mid \varphi \wedge \varphi \mid \varphi \to \varphi \mid \varphi \vee \varphi \qquad (p \in L).
@@ -27,14 +27,6 @@ where $\varphi$ ranges over propositions, ";" is *additive combination* with uni
 Neither combination distributes over the other: for example $\varphi ; (\psi , \chi)$ and $(\varphi ; \psi) , (\varphi ; \chi)$ are not coherently equivalent. A *judgement* (sequent) has the form $\Gamma \vdash \varphi$ with $\Gamma$ a bunch and $\varphi$ a proposition.
 
 The formula $\Phi_\Gamma$ of a bunch $\Gamma$ is obtained by replacing each ";" by $\wedge$, each "," by $\ast$, each $\emptyset_a$ by $\top$ and each $\emptyset_m$ by $\mathrm{I}$, with association following the tree structure of $\Gamma$; semantics of judgements is defined through $\Phi_\Gamma$.
-
-## Depends on
-
-- [Equivalence relation](../../../Order/ordered-sets/equivalence-relation.md)
-
-## Proof depends on
-
-None.
 
 ## Expansion
 
