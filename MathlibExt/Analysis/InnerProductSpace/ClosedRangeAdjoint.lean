@@ -64,18 +64,10 @@ theorem range_comp_subtypeL_orthogonalComplement_ker (S : E →L[𝕜] F) :
   · rintro y ⟨x, rfl⟩
     exact ⟨(x : E), by simp [ContinuousLinearMap.comp_apply]⟩
   · rintro y ⟨x, rfl⟩
-    set x' := (LinearMap.ker S.toLinearMap)ᗮ.starProjection x with hx'
-    have hx'_mem : x' ∈ (LinearMap.ker S.toLinearMap)ᗮ :=
-      Submodule.starProjection_apply_mem _ _
-    have hdiff : x - x' ∈ LinearMap.ker S.toLinearMap := by
-      have h := Submodule.sub_starProjection_mem_orthogonal
-        (K := (LinearMap.ker S.toLinearMap)ᗮ) x
-      rwa [Submodule.orthogonal_orthogonal] at h
-    have h0 : S (x - x') = 0 := LinearMap.mem_ker.mp hdiff
-    have hSx : S x' = S x := by
-      have hsub : S x - S x' = 0 := by rw [← map_sub]; exact h0
-      exact (eq_of_sub_eq_zero hsub).symm
-    exact ⟨⟨x', hx'_mem⟩, by simp [ContinuousLinearMap.comp_apply, hSx]⟩
+    obtain ⟨u, hu, v, hv, hsum⟩ :=
+      Submodule.exists_add_mem_mem_orthogonal (K := LinearMap.ker S.toLinearMap) x
+    have hu0 : S u = 0 := LinearMap.mem_ker.mp hu
+    exact ⟨⟨v, hv⟩, by simp [ContinuousLinearMap.comp_apply, hsum, hu0]⟩
 
 omit [CompleteSpace E] [CompleteSpace F] in
 /-- **Restriction to the orthogonal complement of the kernel is injective.** Let $E$ and $F$
@@ -133,21 +125,12 @@ theorem isClosed_range_adjoint_of_isClosed_range (T : E →L[𝕜] F)
         rw [← ContinuousLinearMap.orthogonal_range T,
           Submodule.orthogonal_orthogonal_eq_closure]
         exact hT.submodule_topologicalClosure_eq
-      have hy_range : (y : F) ∈ LinearMap.range T.toLinearMap := hker ▸ y.2
-      obtain ⟨x, hx⟩ := hy_range
-      set x' := (LinearMap.ker T.toLinearMap)ᗮ.starProjection x with hx'
-      have hx'_mem : x' ∈ (LinearMap.ker T.toLinearMap)ᗮ :=
-        Submodule.starProjection_apply_mem _ _
-      have hTx' : T x' = (y : F) := by
-        have hdiff : x - x' ∈ LinearMap.ker T.toLinearMap := by
-          have h := Submodule.sub_starProjection_mem_orthogonal
-            (K := (LinearMap.ker T.toLinearMap)ᗮ) x
-          rwa [Submodule.orthogonal_orthogonal] at h
-        have h0 : T (x - x') = 0 := LinearMap.mem_ker.mp hdiff
-        have hTx : T x = (y : F) := hx
-        have hsub : T x - T x' = 0 := by rw [← map_sub]; exact h0
-        rw [hTx] at hsub
-        exact (eq_of_sub_eq_zero hsub).symm
+      have hy_range : (y : F) ∈ Set.range T₁ := by
+        rw [hT₁, range_comp_subtypeL_orthogonalComplement_ker T,
+          setRange_eq_coe_linearMap_range T]
+        exact hker ▸ y.2
+      obtain ⟨⟨x', hx'_mem⟩, hx⟩ := hy_range
+      have hTx' : T x' = (y : F) := by simpa [hT₁, ContinuousLinearMap.comp_apply] using hx
       have hanti : ‖x'‖ ≤ (C : ℝ) * ‖T x'‖ := by
         have h := hC.le_mul_dist ⟨x', hx'_mem⟩ (0 : ↥(LinearMap.ker T.toLinearMap)ᗮ)
         simpa [hT₁] using h

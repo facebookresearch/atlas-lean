@@ -53,40 +53,19 @@ noncomputable def nonUnitalCompletionStarRing
     rC.toNonUnitalRing.toNonUnitalSemiring.toNonUnitalNonAssocSemiring
   change StarRing C
   let fStar : A →+ A := (starAddEquiv : A ≃+ A).toAddMonoidHom
-  have hUC : UniformContinuous (star : A → A) :=
-    uniformContinuous_addMonoidHom_of_continuous (f := fStar)
-      (show Continuous fStar from continuous_star)
   let s : C → C := UniformSpace.Completion.map (star : A → A)
   have hs : Continuous s := UniformSpace.Completion.continuous_map
+  have hStarCoe (a : A) : s (a : C) = ((star a : A) : C) :=
+    fStar.completion_coe continuous_star a
   have hInv : Function.Involutive s := by
     intro x
     refine UniformSpace.Completion.induction_on
       (α := A) (p := fun x : C => s (s x) = x) x
       (isClosed_eq (hs.comp hs) continuous_id) ?_
     intro a
-    change UniformSpace.Completion.map (star : A → A)
-      (UniformSpace.Completion.map (star : A → A) (a : C)) = (a : C)
-    rw [UniformSpace.Completion.map_coe hUC,
-      UniformSpace.Completion.map_coe hUC, star_star]
-  have hAdd : ∀ x y : C, s (x + y) = s x + s y := by
-    intro x y
-    have hLeft : Continuous (fun p : C × C => s (p.1 + p.2)) :=
-      hs.comp (continuous_fst.add continuous_snd)
-    have hRight : Continuous (fun p : C × C => s p.1 + s p.2) :=
-      (hs.comp continuous_fst).add (hs.comp continuous_snd)
-    refine UniformSpace.Completion.induction_on₂
-      (α := A) (β := A) (p := fun x y : C => s (x + y) = s x + s y)
-      x y (isClosed_eq hLeft hRight) ?_
-    intro a b
-    change UniformSpace.Completion.map (star : A → A)
-      ((a : C) + (b : C)) =
-        UniformSpace.Completion.map (star : A → A) (a : C) +
-          UniformSpace.Completion.map (star : A → A) (b : C)
-    rw [← UniformSpace.Completion.coe_add,
-      UniformSpace.Completion.map_coe hUC,
-      UniformSpace.Completion.map_coe hUC,
-      UniformSpace.Completion.map_coe hUC, star_add]
-    exact UniformSpace.Completion.coe_add (star a) (star b)
+    rw [hStarCoe, hStarCoe, star_star]
+  have hAdd : ∀ x y : C, s (x + y) = s x + s y :=
+    (fStar.completion continuous_star).map_add
   have hMul : ∀ x y : C, s (x * y) = s y * s x := by
     intro x y
     have hLeft : Continuous (fun p : C × C => s (p.1 * p.2)) :=
@@ -97,14 +76,8 @@ noncomputable def nonUnitalCompletionStarRing
       (α := A) (β := A) (p := fun x y : C => s (x * y) = s y * s x)
       x y (isClosed_eq hLeft hRight) ?_
     intro a b
-    change UniformSpace.Completion.map (star : A → A)
-      ((a : C) * (b : C)) =
-        UniformSpace.Completion.map (star : A → A) (b : C) *
-          UniformSpace.Completion.map (star : A → A) (a : C)
-    rw [← nonUnitalCompletion_coe_mul A,
-      UniformSpace.Completion.map_coe hUC,
-      UniformSpace.Completion.map_coe hUC,
-      UniformSpace.Completion.map_coe hUC, star_mul]
+    change s ((a : C) * (b : C)) = s (b : C) * s (a : C)
+    rw [← nonUnitalCompletion_coe_mul A, hStarCoe, hStarCoe, hStarCoe, star_mul]
     exact nonUnitalCompletion_coe_mul A (star b) (star a)
   exact
     { star := s
@@ -131,11 +104,7 @@ theorem nonUnitalCompletionStarRing_star_coe
     nonUnitalCompletionStarRing A
   change UniformSpace.Completion.map (star : A → A)
     (a : UniformSpace.Completion A) = ((star a : A) : UniformSpace.Completion A)
-  let fStar : A →+ A := (starAddEquiv : A ≃+ A).toAddMonoidHom
-  have hUC : UniformContinuous (star : A → A) :=
-    uniformContinuous_addMonoidHom_of_continuous (f := fStar)
-      (show Continuous fStar from continuous_star)
-  exact UniformSpace.Completion.map_coe hUC a
+  exact ((starAddEquiv : A ≃+ A).toAddMonoidHom).completion_coe continuous_star a
 
 /-- **Continuity of the completed involution.** Let `A` be a nonunital seminormed ring with a continuous
 ring involution. The extended involution is continuous for the uniform-completion topology. -/

@@ -66,45 +66,30 @@ theorem orthogonal_iSup_eigenspaces_ne_zero_eq_ker {T : H →L[𝕜] H}
   apply le_antisymm
   · intro x hx
     have hTx_bot : T x ∈ (⨆ μ, eigenspace (T : End 𝕜 H) μ)ᗮ := by
+      rw [← Submodule.iInf_orthogonal, Submodule.mem_iInf]
+      intro μ
       rw [Submodule.mem_orthogonal']
-      intro y hy
-      exact Submodule.iSup_induction (p := fun μ => eigenspace (T : End 𝕜 H) μ)
-        (motive := fun v => @inner 𝕜 H _ (T x) v = 0) hy
-        (fun μ v hv => by
-          have hTv := mem_eigenspace_iff.mp hv
-          change @inner 𝕜 H _ ((T : H →ₗ[𝕜] H) x) v = 0
-          rw [hsym x v, hTv, inner_smul_right]
-          by_cases hμ : μ = 0
-          · simp [hμ]
-          · have hv_mem : v ∈ ⨆ (μ : 𝕜) (_ : μ ≠ 0),
-                (eigenspace (T : End 𝕜 H) μ : Submodule 𝕜 H) :=
-              Submodule.mem_iSup_of_mem μ (Submodule.mem_iSup_of_mem hμ hv)
-            have := (Submodule.mem_orthogonal' _ _).mp hx v hv_mem
-            rw [this, mul_zero])
-        (inner_zero_right _)
-        (fun a b ha hb => by
-          show @inner 𝕜 H _ (T x) (a + b) = 0
-          rw [inner_add_right, ha, hb, add_zero])
+      intro v hv
+      have hTv := mem_eigenspace_iff.mp hv
+      change @inner 𝕜 H _ ((T : H →ₗ[𝕜] H) x) v = 0
+      rw [hsym x v, hTv, inner_smul_right]
+      by_cases hμ : μ = 0
+      · simp [hμ]
+      · have hv_mem : v ∈ ⨆ (μ : 𝕜) (_ : μ ≠ 0),
+            (eigenspace (T : End 𝕜 H) μ : Submodule 𝕜 H) :=
+          Submodule.mem_iSup_of_mem μ (Submodule.mem_iSup_of_mem hμ hv)
+        have := (Submodule.mem_orthogonal' _ _).mp hx v hv_mem
+        rw [this, mul_zero]
     rw [h_span, Submodule.mem_bot] at hTx_bot
     exact LinearMap.mem_ker.mpr hTx_bot
   · intro x hx
-    rw [Submodule.mem_orthogonal']
-    intro y hy
     have hx_eig : x ∈ eigenspace (T : End 𝕜 H) 0 := by
       simp [LinearMap.mem_ker.mp hx]
-    exact Submodule.iSup_induction
-      (p := fun μ => ⨆ (_ : μ ≠ 0), eigenspace (T : End 𝕜 H) μ)
-      (motive := fun v => @inner 𝕜 H _ x v = 0) hy
-      (fun μ v hv => by
-        by_cases hμ : μ = 0
-        · subst hμ; simp at hv; rw [hv, inner_zero_right]
-        · have hv' : v ∈ eigenspace (T : End 𝕜 H) μ := by
-            simp only [ne_eq, hμ, not_false_eq_true, iSup_true] at hv; exact hv
-          exact hsym.orthogonalFamily_eigenspaces (Ne.symm hμ) ⟨x, hx_eig⟩ ⟨v, hv'⟩)
-      (inner_zero_right _)
-      (fun a b ha hb => by
-        show @inner 𝕜 H _ x (a + b) = 0
-        rw [inner_add_right, ha, hb, add_zero])
+    rw [iSup_subtype', ← Submodule.iInf_orthogonal, Submodule.mem_iInf]
+    rintro ⟨μ, hμ⟩
+    rw [Submodule.mem_orthogonal']
+    intro v hv
+    exact hsym.orthogonalFamily_eigenspaces (Ne.symm hμ) ⟨x, hx_eig⟩ ⟨v, hv⟩
 
 /-- **Spectral theorem for compact self-adjoint operators (range
 decomposition form).** Let $H$ be a Hilbert space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$
