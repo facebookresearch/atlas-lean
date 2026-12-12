@@ -1,8 +1,7 @@
 # Single-server workload
 
 The workload at time $t$ is the real sum of the remaining service
-requirements over all customers, with value zero if the family is not summable. When only finitely
-many customers have arrived by $t$ and residuals vanish before arrival, the sum is finite.
+requirements over all customers, with value zero if the family is not summable.
 
 ## Sources
 
