@@ -11,5 +11,8 @@
 - [Floor contact in an ideal settler](floor-contact.md)
 - [Capture in an ideal settler](capture-in-an-ideal-settler.md)
 - [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md)
+- [Effective viscosity tensor of a suspension of rigid particles](effective-viscosity-tensor-of-a-rigid-suspension.md)
+- [Einstein's formula with an interaction error under uniform separation](einstein-formula-error-under-uniform-separation.md)
+- [Einstein's first-order coefficient for independent particle shapes](first-order-einstein-coefficient-for-independent-shapes.md)
 - [Molecular radius and Avogadro's number from viscosity and diffusion](molecular-radius-and-avogadro-number-from-viscosity-and-diffusion.md)
 - [First-order effective viscosity of a cubic array of spheres](first-order-effective-viscosity-of-a-cubic-array-of-spheres.md)
