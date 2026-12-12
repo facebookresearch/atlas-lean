@@ -199,27 +199,13 @@ theorem hasDerivAt_gallagerE0_zero (p : PMF α) (W : α → PMF β) :
     rw [this, ENNReal.toReal_mul]
   have hfst : ∀ a, ((J.map Prod.fst) a).toReal = (p a).toReal := by
     intro a
-    rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum (fun _ _ => by
-      split_ifs <;> simp [PMF.apply_ne_top])]
-    rw [Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single a]
-    · simp only [ite_true]
-      simp_rw [hJ]
-      rw [← Finset.mul_sum, sum_toReal_eq_one, mul_one]
-    · intro a' _ ha'
-      simp [Ne.symm ha']
-    · simp
+    rw [PMF.toReal_map_fst_apply]
+    simp_rw [hJ]
+    rw [← Finset.mul_sum, sum_toReal_eq_one, mul_one]
   have hsnd : ∀ b, ((J.map Prod.snd) b).toReal = ∑ a, (p a).toReal * ((W a) b).toReal := by
     intro b
-    rw [PMF.map_apply, tsum_fintype, ENNReal.toReal_sum (fun _ _ => by
-      split_ifs <;> simp [PMF.apply_ne_top])]
-    rw [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Finset.sum_eq_single b]
-    · simp [hJ]
-    · intro b' _ hb'
-      simp [Ne.symm hb']
-    · simp
+    rw [PMF.toReal_map_snd_apply]
+    simp_rw [hJ]
   rw [finiteMutualInformation_eq]
   simp only [shannonEntropy]
   have hlog2 : Real.log 2 ≠ 0 := by positivity

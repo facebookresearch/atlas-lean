@@ -258,53 +258,32 @@ theorem lowerUnit_single (i : β) (j : α) (a : R) :
       _root_.Matrix.GeneralLinearGroup.coe_elementary, fromBlocks,
       Matrix.single, Matrix.one_apply, Matrix.add_apply]
 
+/-- Let `m`, `n` be finite index types with decidable equality, `K` an additive commutative
+monoid and `S` a subgroup of a group `G`. If a map `f` from `m × n` matrices over `K` to `G` sends
+`0` to `1`, sends sums to products, and sends every single-entry matrix into `S`, then `f A ∈ S`
+for every matrix `A`. -/
+private lemma mem_of_single_mem {m n K G : Type*} [DecidableEq m] [DecidableEq n] [Finite m]
+    [Finite n] [AddCommMonoid K] [Group G] (S : Subgroup G) (f : Matrix m n K → G)
+    (h_zero : f 0 = 1) (h_add : ∀ A B, f (A + B) = f A * f B)
+    (h_single : ∀ i j a, f (Matrix.single i j a) ∈ S) (A : Matrix m n K) : f A ∈ S := by
+  induction A using Matrix.induction_on' with
+  | h_zero => rw [h_zero]; exact S.one_mem
+  | h_add p q hp hq => rw [h_add]; exact S.mul_mem hp hq
+  | h_std_basis i j a => exact h_single i j a
+
 theorem upperUnit_mem_elementarySubgroup (A : Matrix α β R) :
     upperUnit A ∈
-      _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R := by
-  let P : Matrix α β R → Prop := fun M =>
-    upperUnit M ∈ _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R
-  have h_zero : P 0 := by
-    dsimp [P]
-    rw [upperUnit_zero]
-    exact Subgroup.one_mem _
-  have h_add : ∀ p q, P p → P q → P (p + q) := by
-    intro p q hp hq
-    dsimp [P] at hp hq ⊢
-    have h_eq : upperUnit (p + q) = upperUnit p * upperUnit q :=
-      upperUnit_add p q
-    rw [h_eq]
-    exact Subgroup.mul_mem _ hp hq
-  have h_single : ∀ i j a, P (Matrix.single i j a) := by
-    intro i j a
-    dsimp [P]
+      _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R :=
+  mem_of_single_mem _ upperUnit upperUnit_zero upperUnit_add (fun i j a => by
     rw [upperUnit_single]
-    exact _root_.Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup
-      _ _ _ _
-  exact Matrix.induction_on' A h_zero h_add h_single
+    exact _root_.Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup _ _ _ _) A
 
 theorem lowerUnit_mem_elementarySubgroup (A : Matrix β α R) :
     lowerUnit A ∈
-      _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R := by
-  let P : Matrix β α R → Prop := fun M =>
-    lowerUnit M ∈ _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R
-  have h_zero : P 0 := by
-    dsimp [P]
-    rw [lowerUnit_zero]
-    exact Subgroup.one_mem _
-  have h_add : ∀ p q, P p → P q → P (p + q) := by
-    intro p q hp hq
-    dsimp [P] at hp hq ⊢
-    have h_eq : lowerUnit (p + q) = lowerUnit p * lowerUnit q :=
-      lowerUnit_add p q
-    rw [h_eq]
-    exact Subgroup.mul_mem _ hp hq
-  have h_single : ∀ i j a, P (Matrix.single i j a) := by
-    intro i j a
-    dsimp [P]
+      _root_.Matrix.GeneralLinearGroup.elementarySubgroup (α ⊕ β) R :=
+  mem_of_single_mem _ lowerUnit lowerUnit_zero lowerUnit_add (fun i j a => by
     rw [lowerUnit_single]
-    exact _root_.Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup
-      _ _ _ _
-  exact Matrix.induction_on' A h_zero h_add h_single
+    exact _root_.Matrix.GeneralLinearGroup.elementary_mem_elementarySubgroup _ _ _ _) A
 
 /-- **Ordered product of upper and lower block unipotents.**
 
@@ -353,6 +332,18 @@ theorem blockAltProd_mem_elementarySubgroup
 theorem blockAltProd_nil :
     blockAltProd ([] : List (Matrix α β R ⊕ Matrix β α R)) = 1 := rfl
 
+omit [DecidableEq α] [DecidableEq β] in
+/-- For finite block index types `α`, `β` and entries in a nonunital, nonassociative semiring
+`K`, left multiplication of an arbitrary `(α ⊕ β)`-square matrix `M` by a block matrix, written in
+terms of the four blocks of `M`. -/
+private lemma fromBlocks_mul {K : Type*} [NonUnitalNonAssocSemiring K] (A : Matrix α α K)
+    (B : Matrix α β K) (C : Matrix β α K) (D : Matrix β β K) (M : Matrix (α ⊕ β) (α ⊕ β) K) :
+    fromBlocks A B C D * M =
+      fromBlocks (A * M.toBlocks₁₁ + B * M.toBlocks₂₁) (A * M.toBlocks₁₂ + B * M.toBlocks₂₂)
+        (C * M.toBlocks₁₁ + D * M.toBlocks₂₁) (C * M.toBlocks₁₂ + D * M.toBlocks₂₂) := by
+  conv_lhs => rw [← fromBlocks_toBlocks M]
+  rw [fromBlocks_multiply]
+
 theorem blockAltProd_cons_inl
     (A : Matrix α β R) (L : List (Matrix α β R ⊕ Matrix β α R)) :
     (↑(blockAltProd (Sum.inl A :: L)) : Matrix (α ⊕ β) (α ⊕ β) R) =
@@ -365,32 +356,8 @@ theorem blockAltProd_cons_inl
         ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₂) := by
   have h_prod : blockAltProd (Sum.inl A :: L) = upperUnit A * blockAltProd L := by
     simp [blockAltProd]
-  calc (↑(blockAltProd (Sum.inl A :: L)) : Matrix (α ⊕ β) (α ⊕ β) R)
-      = (↑(upperUnit A * blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R) := by
-        rw [h_prod]
-    _ = (↑(upperUnit A) : Matrix (α ⊕ β) (α ⊕ β) R) *
-        (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R) := rfl
-    _ = fromBlocks (1 : Matrix α α R) A (0 : Matrix β α R)
-          (1 : Matrix β β R) *
-        (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R) := by
-        rw [coe_upperUnit]
-    _ = fromBlocks (1 : Matrix α α R) A (0 : Matrix β α R)
-          (1 : Matrix β β R) *
-        fromBlocks ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₁)
-          ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₂)
-          ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₁)
-          ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₂) := by
-        conv => lhs; rw [(Matrix.fromBlocks_toBlocks
-            (M := (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R))).symm]
-    _ = fromBlocks
-        ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₁ +
-          A * (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₁)
-        ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₂ +
-          A * (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₂)
-        ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₁)
-        ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₂) := by
-        rw [Matrix.fromBlocks_multiply]
-        simp
+  rw [h_prod, Units.val_mul, coe_upperUnit, fromBlocks_mul]
+  simp
 
 theorem blockAltProd_cons_inr
     (C : Matrix β α R) (L : List (Matrix α β R ⊕ Matrix β α R)) :
@@ -404,32 +371,8 @@ theorem blockAltProd_cons_inr
           (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₂) := by
   have h_prod : blockAltProd (Sum.inr C :: L) = lowerUnit C * blockAltProd L := by
     simp [blockAltProd]
-  calc (↑(blockAltProd (Sum.inr C :: L)) : Matrix (α ⊕ β) (α ⊕ β) R)
-      = (↑(lowerUnit C * blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R) := by
-        rw [h_prod]
-    _ = (↑(lowerUnit C) : Matrix (α ⊕ β) (α ⊕ β) R) *
-        (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R) := rfl
-    _ = fromBlocks (1 : Matrix α α R) (0 : Matrix α β R) C
-          (1 : Matrix β β R) *
-        (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R) := by
-        rw [coe_lowerUnit]
-    _ = fromBlocks (1 : Matrix α α R) (0 : Matrix α β R) C
-          (1 : Matrix β β R) *
-        fromBlocks ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₁)
-          ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₂)
-          ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₁)
-          ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₂) := by
-        conv => lhs; rw [(Matrix.fromBlocks_toBlocks
-            (M := (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R))).symm]
-    _ = fromBlocks
-        ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₁)
-        ((↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₂)
-        (C * (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₁ +
-          (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₁)
-        (C * (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₁₂ +
-          (↑(blockAltProd L) : Matrix (α ⊕ β) (α ⊕ β) R).toBlocks₂₂) := by
-        rw [Matrix.fromBlocks_multiply]
-        simp
+  rw [h_prod, Units.val_mul, coe_lowerUnit, fromBlocks_mul]
+  simp
 
 end BlockElementary
 end GeneralLinearGroup

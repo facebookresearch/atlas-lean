@@ -78,30 +78,23 @@ theorem dualSubmodule_span_localization (M : Submodule A V) (hM : M.FG) :
       exact Submonoid.prod_mem S (fun u _ => (sp u).2.2)
     -- `s₀ • x` lies in the original dual.
     have hsm : s₀ • x ∈ B.dualSubmodule M := by
-      refine (mem_dualSubmodule B).mpr ?_
-      intro y hy
+      refine (mem_dualSubmodule B).mpr (fun y hy => ?_)
       rw [← hT] at hy
-      refine Submodule.span_induction (p := fun y _ => B (s₀ • x) y ∈ (1 : Submodule A K))
-        ?_ ?_ ?_ ?_ (x := y) hy
-      · intro z hz
-        have hzT : z ∈ T := hz
-        let u : ↥T := ⟨z, hzT⟩
-        have key : B x z * algebraMap A K s₀ ∈ algebraMap A K '' Set.univ := by
-          have hdiv : s₀ = ((sp u).2 : A) * ∏ v ∈ Finset.univ.erase u, ((sp v).2 : A) :=
-            (Finset.mul_prod_erase _ _ (Finset.mem_univ u)).symm
-          refine ⟨(sp u).1 * ∏ v ∈ Finset.univ.erase u, ((sp v).2 : A),
-            Set.mem_univ _, ?_⟩
-          rw [hdiv, map_mul, map_mul, ← mul_assoc, hsp u]
-        obtain ⟨a, _, ha⟩ := key
-        rw [BilinForm.smul_left_of_tower, Algebra.smul_def, mul_comm]
-        exact Submodule.mem_one.mpr ⟨a, ha⟩
-      · simp [BilinForm.zero_right]
-      · intro a b _ _ ha hb
-        rw [BilinForm.add_right]
-        exact Submodule.add_mem (1 : Submodule A K) ha hb
-      · intro r z _ hz
-        rw [BilinForm.smul_right_of_tower]
-        exact Submodule.smul_mem _ _ hz
+      refine (Submodule.image_span_subset ((B (s₀ • x)).restrictScalars A) (T : Set V)
+        (1 : Submodule A K)).mpr ?_ ⟨y, hy, rfl⟩
+      intro z hz
+      have hzT : z ∈ T := hz
+      let u : ↥T := ⟨z, hzT⟩
+      have key : B x z * algebraMap A K s₀ ∈ algebraMap A K '' Set.univ := by
+        have hdiv : s₀ = ((sp u).2 : A) * ∏ v ∈ Finset.univ.erase u, ((sp v).2 : A) :=
+          (Finset.mul_prod_erase _ _ (Finset.mem_univ u)).symm
+        refine ⟨(sp u).1 * ∏ v ∈ Finset.univ.erase u, ((sp v).2 : A),
+          Set.mem_univ _, ?_⟩
+        rw [hdiv, map_mul, map_mul, ← mul_assoc, hsp u]
+      obtain ⟨a, _, ha⟩ := key
+      rw [LinearMap.restrictScalars_apply, BilinForm.smul_left_of_tower, Algebra.smul_def,
+        mul_comm]
+      exact Submodule.mem_one.mpr ⟨a, ha⟩
     -- `algebraMap A Aₛ s₀` is a unit, so `x` is an `Aₛ`-multiple of `s₀ • x`.
     have hunit : IsUnit (algebraMap A Aₛ s₀) :=
       IsLocalization.map_units Aₛ ⟨s₀, hs₀S⟩
@@ -116,22 +109,14 @@ theorem dualSubmodule_span_localization (M : Submodule A V) (hM : M.FG) :
     exact Submodule.subset_span hsm
   · rw [Submodule.span_le]
     intro x hx
-    refine (mem_dualSubmodule B).mpr ?_
-    intro y hy
-    refine Submodule.span_induction (p := fun y _ => B x y ∈ (1 : Submodule Aₛ K))
-      ?_ ?_ ?_ ?_ (x := y) hy
-    · intro z hz
-      obtain ⟨a, ha⟩ := Submodule.mem_one.mp ((mem_dualSubmodule B).mp hx z hz)
-      exact Submodule.mem_one.mpr ⟨algebraMap A Aₛ a, by
-        rw [← IsScalarTower.algebraMap_apply A Aₛ K]
-        exact ha⟩
-    · simp [BilinForm.zero_right]
-    · intro a b _ _ ha hb
-      rw [BilinForm.add_right]
-      exact Submodule.add_mem (1 : Submodule Aₛ K) ha hb
-    · intro r z _ hz
-      rw [BilinForm.smul_right_of_tower]
-      exact Submodule.smul_mem _ _ hz
+    refine (mem_dualSubmodule B).mpr (fun y hy => ?_)
+    refine (Submodule.image_span_subset ((B x).restrictScalars Aₛ) (M : Set V)
+      (1 : Submodule Aₛ K)).mpr ?_ ⟨y, hy, rfl⟩
+    intro z hz
+    obtain ⟨a, ha⟩ := Submodule.mem_one.mp ((mem_dualSubmodule B).mp hx z hz)
+    exact Submodule.mem_one.mpr ⟨algebraMap A Aₛ a, by
+      rw [← IsScalarTower.algebraMap_apply A Aₛ K]
+      exact ha⟩
 
 end BilinForm
 
