@@ -26,6 +26,12 @@ Additional source notices
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
   See `MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
+- `MathlibExt/Combinatorics/Komlos/`: ported from https://github.com/gdahia/Komlos,
+  commit 6a70b2b0ebef38d8363e5b2bf14c51159aae7d07, copyright (c) 2026 Gabriel Dahia,
+  released under Apache 2.0. Author: Gabriel Dahia. Each `Komlos/<name>.lean` there is
+  `<name>.lean` here; `Komlos/BeckFiala.lean` is not ported. It formalizes the proof of the
+  Komlós bound in S. R. Karingula and S. Lovett, *An elementary proof of the Komlós
+  conjecture*, arXiv:2609.20979.
 - The CDIS probability modules of `MathlibExt`, the modules that declare
   `namespace CDIS` under `MathlibExt/Probability/`: they formalize statements of
   the probability chapters of CDIS, *Calcul Différentiel, Intégral et
