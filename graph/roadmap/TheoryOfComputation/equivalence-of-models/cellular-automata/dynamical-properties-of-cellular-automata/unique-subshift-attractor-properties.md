@@ -15,7 +15,6 @@ The proof reduces nilpotency for cellular automata with a spreading state throug
 ## Proof depends on
 
 - [Nilpotency of cellular automata with a spreading state is undecidable](nilpotency-with-a-spreading-state-is-undecidable.md)
-- [Every nonempty stable property of limit set dynamics is undecidable](stable-properties-of-limit-set-dynamics.md)
 
 ## Sources
 

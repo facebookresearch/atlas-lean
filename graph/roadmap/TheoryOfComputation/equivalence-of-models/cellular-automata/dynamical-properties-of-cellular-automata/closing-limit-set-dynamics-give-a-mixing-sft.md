@@ -14,7 +14,12 @@ Let $(A^{\mathbb{Z}}, F)$ be a one-dimensional [cellular automaton](limit-sets-a
 
 None.
 
+## Expansion
+
+A good expansion links pages for the results the source's proof of Theorem 3.6 uses. Proposition 1.4, which the source proves: for every attractor $Y$ of a cellular automaton $(A^{\mathbb{Z}}, F)$ and every $\varepsilon > 0$ there is an $F$-invariant clopen set $U$ inside the $\varepsilon$-neighbourhood of $Y$ with $\omega_F(U) = Y$. Propositions 1.7 and 1.8, which the source cites from Formenti and Kůrka: calling a clopen $F$-invariant set $U$ *spreading* when $F^{k}(U) \subseteq \sigma^{-1}(U) \cap U \cap \sigma(U)$ for some $k > 0$ (Definition 1.6), $\omega_F(U)$ is a subshift attractor if and only if $U$ is spreading, and a spreading $U$ contains a mixing shift of finite type $\Sigma$ with $F(\Sigma) \subseteq \Sigma$, with $W = \{[w] \mid w \in \mathcal{L}_{k}(\Sigma), k \text{ the order of } \Sigma\}$ clopen and $F$-invariant, and with $\omega_F(\Sigma) = \omega_F(W) = \omega_F(U)$. And the fact the source states in Section 1.1, that a continuous, $\sigma$-commuting, closing self-map of a mixing shift of finite type is onto.
+
 ## Sources
 
 - P. Di Lena and L. Margara, "Undecidable Properties of Limit Set Dynamics of Cellular Automata", in *26th International Symposium on Theoretical Aspects of Computer Science (STACS 2009)*, Leibniz International Proceedings in Informatics 3, Schloss Dagstuhl–Leibniz-Zentrum für Informatik, 2009, pp. 337–348, doi:[10.4230/LIPIcs.STACS.2009.1819](https://doi.org/10.4230/LIPIcs.STACS.2009.1819); read as arXiv:0902.1441v1, whose numbering is used here: Theorem 3.6 with its proof, and Section 1.1 for languages, forbidden words, shifts of finite type and the two closing conditions, where the condition on a left-infinite ray is the source's right-closing condition and the source defines left-closing symmetrically.
 - D. Lind and B. Marcus, *An Introduction to Symbolic Dynamics and Coding*, Cambridge University Press, Cambridge, 1995, the source's reference for symbolic dynamics: the mixing condition above.
+- E. Formenti and P. Kůrka, "Subshift attractors of cellular automata", *Nonlinearity* 20, no. 1:105–117, 2007, as the source's bibliography gives it: the source's reference for its Propositions 1.7 and 1.8, which the expansion above names.
