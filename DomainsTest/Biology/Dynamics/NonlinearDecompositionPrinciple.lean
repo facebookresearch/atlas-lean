@@ -32,21 +32,15 @@ open Domains.Biology.Dynamics.NonlinearDecompositionPrinciple
 
 namespace DomainsTest.Biology.Dynamics.NonlinearDecompositionPrinciple
 
-private lemma fderiv_coord (x : State 1) :
-    fderiv ℝ (fun x : State 1 => x 0) x = ContinuousLinearMap.proj 0 :=
-  (hasFDerivAt_apply (0 : Fin 1) x).fderiv
-
 private lemma isRegular_const (c : ℝ) :
-    IsRegular (univ : Set ℝ) {x : State 1 | 0 < x 0} (fun _ _ => c) := by
-  refine ⟨continuousOn_const, fun _ _ => differentiableOn_const _, ?_⟩
-  simp only [fderiv_fun_const]
-  exact continuousOn_const
+    IsRegular (univ : Set ℝ) {x : State 1 | 0 < x 0} (fun _ _ => c) :=
+  ⟨continuousOn_const, fun _ _ _ _ => ⟨1, one_pos, 1, one_pos, 0, fun _ _ _ =>
+    (LipschitzWith.const c).lipschitzOnWith⟩⟩
 
 private lemma isRegular_coord :
-    IsRegular (univ : Set ℝ) {x : State 1 | 0 < x 0} (fun _ x => x 0) := by
-  refine ⟨by fun_prop, fun _ _ => (differentiable_apply 0).differentiableOn, ?_⟩
-  simp only [fderiv_coord]
-  exact continuousOn_const
+    IsRegular (univ : Set ℝ) {x : State 1 | 0 < x 0} (fun _ x => x 0) :=
+  ⟨by fun_prop, fun _ _ _ _ => ⟨1, one_pos, 1, one_pos, 1, fun _ _ _ =>
+    (LipschitzWith.eval (0 : Fin 1)).lipschitzOnWith⟩⟩
 
 /-- The one-compartment system `ẋ = 1 - x²` on `x > 0`: no internal flow, the output intensity
 `q0 = x` and the input `z = 1`. -/
@@ -129,6 +123,28 @@ example : IsSolution sys 1 0 (fun i => 1 * (fun _ => 1) i) univ
 example (t : ℝ) : (Matrix.of fun (i k : Fin 1) => W1 k t i).det ≠ 0 :=
   det_initialSubstorage_ne_zero decomposed_Y1_W1 ordConnected_univ (fun _ => one_ne_zero)
     (mem_univ t)
+
+/-- The constant `x ≡ 1` solves `ẋ = 1 - x²`. -/
+private lemma const_solution : IsSolution sys 1 0 (fun _ => 1) univ (fun _ _ => 1) := by
+  refine ⟨subset_univ _, mem_univ _, rfl, fun t _ => ⟨by simp [sys], ?_⟩⟩
+  have : vfield sys 1 t (fun _ => 1) = 0 := by
+    ext i
+    rw [vfield, Pi.add_apply, flowMatrix_mulVec]
+    fin_cases i
+    simp [sys]
+  rw [this]
+  exact hasDerivAt_const _ _
+
+/-- By the uniqueness for the original system, the solution `x ≡ 1` is the total storage
+`x + x̲` of the decomposed solution. -/
+example : ∀ t ∈ (univ : Set ℝ), (fun _ _ => (1 : ℝ)) t = total Y1 W1 t :=
+  solution_eq_total isOpen_univ ordConnected_univ const_solution decomposed_Y1_W1
+
+/-- The uniqueness for the decomposed system: the solution `(x, x̲)` is the only one. -/
+example (Y W : Fin 1 → ℝ → State 1) (h : IsDecomposedSolution sys 1 1 0 (fun _ => 1) univ Y W) :
+    ∀ t ∈ (univ : Set ℝ) ∩ univ, ∀ k, Y k t = Y1 k t ∧ W k t = W1 k t :=
+  decomposedSolution_unique isOpen_univ isOpen_univ ordConnected_univ ordConnected_univ
+    decomposed_Y1_W1 h
 
 /-- The initial substorage `1 / (1 + t)` of the problem without input. -/
 private noncomputable def W2 : Fin 1 → ℝ → State 1 := fun _ t _ => 1 / (1 + t)

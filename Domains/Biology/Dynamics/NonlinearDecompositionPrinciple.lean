@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Analysis.ODE.Gronwall
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
@@ -46,15 +47,19 @@ for the `2 n²` decomposed storages, coupled through the total storage `x`.
   initial stock `x_{k,0} ≠ 0`, the matrix `X̲(t)` of the columns `x̲_k(t)` is invertible at every
   time of the interval.
 
-Local existence and uniqueness for the decomposed and the original systems (Theorem 3 and Theorem 4,
-items 1 and 2) are in `WantedExt`.
+* `eventually_eq_of_agree`, `isSolution_unique`, `solution_eq_total`, `decomposedSolution_unique`:
+  uniqueness for the original system (Picard–Lindelöf uniqueness from the local Lipschitz continuity
+  of the vector field, `vfield_locallyLipschitz`), `x = X̲ 1 + X 1` (Theorem 4, item 2), and the
+  uniqueness for the decomposed system (Theorem 3 and Theorem 4, item 1).
+
+Local existence for the decomposed system (Theorem 3) is in `WantedExt`.
 
 ## Modelling choices
 
 * The preprint writes the flows with `q_{ij}` continuous in `(t, x)` and continuously differentiable
-  in `x` (equation (4)); `IsRegular` takes this to mean that `q` is continuous in `(t, x)`, that
-  `q(t, ·)` is differentiable and that its derivative is continuous in `(t, x)` jointly (the
-  standard hypothesis for local Lipschitz continuity in `x`, locally uniformly in `t`).
+  in `x` (equation (4)); `IsRegular` takes the hypothesis of Picard's theorem that this is used
+  for: `q` continuous in `(t, x)` and locally Lipschitz in `x`, locally uniformly in `t` (implied
+  by a derivative in `x` that is continuous in `(t, x)`, by the mean value theorem).
   Nonnegativity of the flows is part of the definition of a compartmental system (Definition 1 of
   the preprint); conservation (7) is not needed for the results stated here and is not part of the
   structure.
@@ -88,12 +93,15 @@ open Matrix Set Finset
 /-- The storage vector `x = (x_1, …, x_n)` of `n` compartments. -/
 abbrev State (n : ℕ) := Fin n → ℝ
 
-/-- A function `g(t, x)` is **regular** on `I × Ω` if it is continuous in `(t, x)`, differentiable
-in `x` and its derivative in `x` is continuous in `(t, x)`. -/
+/-- A function `g(t, x)` is **regular** on `I × Ω` if it is continuous in `(t, x)` and locally
+Lipschitz in `x`, locally uniformly in `t`: every `(t₀, y₀) ∈ I × Ω` has a neighbourhood
+`|t - t₀| < δ`, `‖x - y₀‖ < ρ` on which `g(t, ·)` is `L`-Lipschitz. This is what the source uses of
+"continuous in `(t, x)` and continuously differentiable in `x`" (Picard's theorem), and it follows
+from a derivative in `x` that is continuous in `(t, x)` by the mean value theorem. -/
 def IsRegular {n : ℕ} (I : Set ℝ) (Ω : Set (State n)) (g : ℝ → State n → ℝ) : Prop :=
   ContinuousOn (fun p : ℝ × State n => g p.1 p.2) (I ×ˢ Ω) ∧
-    (∀ t ∈ I, DifferentiableOn ℝ (g t) Ω) ∧
-    ContinuousOn (fun p : ℝ × State n => fderiv ℝ (g p.1) p.2) (I ×ˢ Ω)
+    ∀ t₀ ∈ I, ∀ y₀ ∈ Ω, ∃ δ > 0, ∃ ρ > 0, ∃ L : NNReal, ∀ t ∈ I, |t - t₀| < δ →
+      LipschitzOnWith L (g t) (Metric.ball y₀ ρ)
 
 /-- A **compartmental system** (Definition 1 of the preprint, without conservation) on the time
 interval `I` and the domain `Ω` of storages: the flow from compartment `j` to `i` is
@@ -373,5 +381,321 @@ theorem det_initialSubstorage_ne_zero (h : IsDecomposedSolution S α 1 t₀ x₀
   exact (mul_eq_zero.1 this).resolve_right (hx k)
 
 end Subsystems
+
+/-! ### Local Lipschitz continuity of the vector field -/
+
+section Lipschitz
+
+open Filter Topology
+
+/-- `g` is bounded and Lipschitz in `x`, with constants `M`, `L`, near `(t₀, y₀)`: on a
+neighbourhood of `(t₀, y₀, y₀)` in `ℝ × State n × State n`, `|g(t, y)|, |g(t, y')| ≤ M` and
+`|g(t, y) - g(t, y')| ≤ L ‖y - y'‖`. -/
+def LocallyBddLip {n : ℕ} (g : ℝ → State n → ℝ) (t₀ : ℝ) (y₀ : State n) : Prop :=
+  ∃ M L : ℝ, ∀ᶠ q in 𝓝 ((t₀, y₀, y₀) : ℝ × State n × State n),
+    |g q.1 q.2.1| ≤ M ∧ |g q.1 q.2.2| ≤ M ∧ |g q.1 q.2.1 - g q.1 q.2.2| ≤ L * ‖q.2.1 - q.2.2‖
+
+namespace LocallyBddLip
+
+variable {g h : ℝ → State n → ℝ} {t₀ : ℝ} {y₀ : State n}
+
+theorem const (c : ℝ) : LocallyBddLip (fun _ _ => c) t₀ y₀ :=
+  ⟨|c|, 0, Eventually.of_forall fun _ => ⟨le_rfl, le_rfl, by simp⟩⟩
+
+theorem coord (j : Fin n) : LocallyBddLip (fun _ y => y j) t₀ y₀ := by
+  refine ⟨‖y₀‖ + 1, 1, ?_⟩
+  have c1 : Continuous fun q : ℝ × State n × State n => ‖q.2.1 - y₀‖ := by fun_prop
+  have c2 : Continuous fun q : ℝ × State n × State n => ‖q.2.2 - y₀‖ := by fun_prop
+  have h1 : ∀ᶠ q in 𝓝 ((t₀, y₀, y₀) : ℝ × State n × State n), ‖q.2.1 - y₀‖ < 1 :=
+    c1.continuousAt.eventually_lt continuousAt_const (by simp)
+  have h2 : ∀ᶠ q in 𝓝 ((t₀, y₀, y₀) : ℝ × State n × State n), ‖q.2.2 - y₀‖ < 1 :=
+    c2.continuousAt.eventually_lt continuousAt_const (by simp)
+  filter_upwards [h1, h2] with q hq1 hq2
+  refine ⟨?_, ?_, ?_⟩
+  · have := norm_le_pi_norm q.2.1 j
+    have h3 : ‖q.2.1‖ ≤ ‖q.2.1 - y₀‖ + ‖y₀‖ := by simpa using norm_add_le (q.2.1 - y₀) y₀
+    rw [Real.norm_eq_abs] at this
+    linarith
+  · have := norm_le_pi_norm q.2.2 j
+    have h3 : ‖q.2.2‖ ≤ ‖q.2.2 - y₀‖ + ‖y₀‖ := by simpa using norm_add_le (q.2.2 - y₀) y₀
+    rw [Real.norm_eq_abs] at this
+    linarith
+  · have := norm_le_pi_norm (q.2.1 - q.2.2) j
+    simpa [Real.norm_eq_abs] using this
+
+theorem add (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
+    LocallyBddLip (fun t y => g t y + h t y) t₀ y₀ := by
+  obtain ⟨M₁, L₁, h₁⟩ := hg
+  obtain ⟨M₂, L₂, h₂⟩ := hh
+  refine ⟨M₁ + M₂, L₁ + L₂, ?_⟩
+  filter_upwards [h₁, h₂] with q hq hq'
+  refine ⟨?_, ?_, ?_⟩
+  · exact (abs_add_le _ _).trans (add_le_add hq.1 hq'.1)
+  · exact (abs_add_le _ _).trans (add_le_add hq.2.1 hq'.2.1)
+  · calc |g q.1 q.2.1 + h q.1 q.2.1 - (g q.1 q.2.2 + h q.1 q.2.2)|
+        = |(g q.1 q.2.1 - g q.1 q.2.2) + (h q.1 q.2.1 - h q.1 q.2.2)| := by ring_nf
+      _ ≤ _ := (abs_add_le _ _).trans (by nlinarith [hq.2.2, hq'.2.2])
+
+theorem neg (hg : LocallyBddLip g t₀ y₀) : LocallyBddLip (fun t y => -g t y) t₀ y₀ := by
+  obtain ⟨M, L, hM⟩ := hg
+  refine ⟨M, L, ?_⟩
+  filter_upwards [hM] with q hq
+  refine ⟨by simpa using hq.1, by simpa using hq.2.1, ?_⟩
+  have : |-g q.1 q.2.1 - -g q.1 q.2.2| = |g q.1 q.2.1 - g q.1 q.2.2| := by
+    rw [← abs_neg]; ring_nf
+  rw [this]
+  exact hq.2.2
+
+theorem mul (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
+    LocallyBddLip (fun t y => g t y * h t y) t₀ y₀ := by
+  obtain ⟨M₁, L₁, h₁⟩ := hg
+  obtain ⟨M₂, L₂, h₂⟩ := hh
+  refine ⟨|M₁| * |M₂|, |M₁| * |L₂| + |M₂| * |L₁|, ?_⟩
+  filter_upwards [h₁, h₂] with q hq hq'
+  have a1 : |g q.1 q.2.1| ≤ |M₁| := hq.1.trans (le_abs_self _)
+  have a2 : |g q.1 q.2.2| ≤ |M₁| := hq.2.1.trans (le_abs_self _)
+  have b1 : |h q.1 q.2.1| ≤ |M₂| := hq'.1.trans (le_abs_self _)
+  have b2 : |h q.1 q.2.2| ≤ |M₂| := hq'.2.1.trans (le_abs_self _)
+  have c1 : |g q.1 q.2.1 - g q.1 q.2.2| ≤ |L₁| * ‖q.2.1 - q.2.2‖ :=
+    hq.2.2.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
+  have c2 : |h q.1 q.2.1 - h q.1 q.2.2| ≤ |L₂| * ‖q.2.1 - q.2.2‖ :=
+    hq'.2.2.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
+  refine ⟨?_, ?_, ?_⟩
+  · rw [abs_mul]; exact mul_le_mul a1 b1 (abs_nonneg _) (abs_nonneg _)
+  · rw [abs_mul]; exact mul_le_mul a2 b2 (abs_nonneg _) (abs_nonneg _)
+  · have e : g q.1 q.2.1 * h q.1 q.2.1 - g q.1 q.2.2 * h q.1 q.2.2 =
+        g q.1 q.2.1 * (h q.1 q.2.1 - h q.1 q.2.2) + h q.1 q.2.2 * (g q.1 q.2.1 - g q.1 q.2.2) := by
+      ring
+    rw [e]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul]
+    have n0 := norm_nonneg (q.2.1 - q.2.2)
+    nlinarith [mul_le_mul a1 c2 (abs_nonneg _) (abs_nonneg _),
+      mul_le_mul b2 c1 (abs_nonneg _) (abs_nonneg _)]
+
+theorem sub (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
+    LocallyBddLip (fun t y => g t y - h t y) t₀ y₀ := by
+  simpa [sub_eq_add_neg] using hg.add hh.neg
+
+theorem sum {ι : Type*} (s : Finset ι) {f : ι → ℝ → State n → ℝ}
+    (hf : ∀ i ∈ s, LocallyBddLip (f i) t₀ y₀) :
+    LocallyBddLip (fun t y => ∑ i ∈ s, f i t y) t₀ y₀ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using const (t₀ := t₀) (y₀ := y₀) 0
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
+
+/-- A regular function is bounded and Lipschitz in `x` near every point of `I × Ω`. -/
+theorem of_isRegular {I : Set ℝ} {Ω : Set (State n)} (hI : IsOpen I) (hΩ : IsOpen Ω)
+    (hg : IsRegular I Ω g) (ht₀ : t₀ ∈ I) (hy₀ : y₀ ∈ Ω) : LocallyBddLip g t₀ y₀ := by
+  obtain ⟨hcont, hlip⟩ := hg
+  obtain ⟨δ, hδ, ρ, hρ, L, hL⟩ := hlip t₀ ht₀ y₀ hy₀
+  have hc : ContinuousAt (fun p : ℝ × State n => g p.1 p.2) (t₀, y₀) :=
+    hcont.continuousAt ((hI.prod hΩ).mem_nhds ⟨ht₀, hy₀⟩)
+  have e1 : Tendsto (fun q : ℝ × State n × State n => (q.1, q.2.1)) (𝓝 (t₀, y₀, y₀))
+      (𝓝 (t₀, y₀)) := by
+    have : Continuous fun q : ℝ × State n × State n => (q.1, q.2.1) := by fun_prop
+    exact this.tendsto _
+  have e2 : Tendsto (fun q : ℝ × State n × State n => (q.1, q.2.2)) (𝓝 (t₀, y₀, y₀))
+      (𝓝 (t₀, y₀)) := by
+    have : Continuous fun q : ℝ × State n × State n => (q.1, q.2.2) := by fun_prop
+    exact this.tendsto _
+  have hb := hc.tendsto.eventually (Metric.ball_mem_nhds (g t₀ y₀) one_pos)
+  have hb1 := e1.eventually hb
+  have hb2 := e2.eventually hb
+  have ht : ∀ᶠ q in 𝓝 ((t₀, y₀, y₀) : ℝ × State n × State n), q.1 ∈ I ∧ q.1 ∈ Metric.ball t₀ δ :=
+    (continuous_fst.tendsto _).eventually
+      (Filter.inter_mem (hI.mem_nhds ht₀) (Metric.ball_mem_nhds t₀ hδ))
+  have hy1 : ∀ᶠ q in 𝓝 ((t₀, y₀, y₀) : ℝ × State n × State n), q.2.1 ∈ Metric.ball y₀ ρ :=
+    ((continuous_fst.comp continuous_snd).tendsto _).eventually (Metric.ball_mem_nhds y₀ hρ)
+  have hy2 : ∀ᶠ q in 𝓝 ((t₀, y₀, y₀) : ℝ × State n × State n), q.2.2 ∈ Metric.ball y₀ ρ :=
+    ((continuous_snd.comp continuous_snd).tendsto _).eventually (Metric.ball_mem_nhds y₀ hρ)
+  refine ⟨|g t₀ y₀| + 1, L, ?_⟩
+  filter_upwards [hb1, hb2, ht, hy1, hy2] with q h1 h2 ht' hy1' hy2'
+  refine ⟨?_, ?_, ?_⟩
+  · have h3 := abs_sub_abs_le_abs_sub (g q.1 q.2.1) (g t₀ y₀)
+    simp only [Real.dist_eq] at h1
+    linarith
+  · simp only [Real.dist_eq] at h2
+    have h3 := abs_sub_abs_le_abs_sub (g q.1 q.2.2) (g t₀ y₀)
+    linarith
+  · have := (hL q.1 ht'.1 (by simpa [Real.dist_eq] using ht'.2)).dist_le_mul q.2.1 hy1' q.2.2 hy2'
+    simpa [Real.dist_eq, dist_eq_norm] using this
+
+end LocallyBddLip
+
+section VField
+
+open Filter Topology
+
+theorem vfield_locallyLipschitz (α : Fin n → ℝ) {t₀ : ℝ} (ht₀ : t₀ ∈ S.I) {y₀ : State n}
+    (hy₀ : y₀ ∈ S.Ω) :
+    ∃ ε > 0, ∃ L : NNReal, ∀ t, |t - t₀| < ε →
+      LipschitzOnWith L (vfield S α t) (Metric.ball y₀ ε) := by
+  have hq : ∀ i j, LocallyBddLip (S.q i j) t₀ y₀ := fun i j =>
+    .of_isRegular S.isOpen_I S.isOpen_Ω (S.q_regular i j) ht₀ hy₀
+  have hq0 : ∀ i, LocallyBddLip (S.q0 i) t₀ y₀ := fun i =>
+    .of_isRegular S.isOpen_I S.isOpen_Ω (S.q0_regular i) ht₀ hy₀
+  have hz : ∀ i, LocallyBddLip (S.z i) t₀ y₀ := fun i =>
+    .of_isRegular S.isOpen_I S.isOpen_Ω (S.z_regular i) ht₀ hy₀
+  have hA : ∀ i j, LocallyBddLip (fun t y => flowMatrix S t y i j) t₀ y₀ := by
+    intro i j
+    by_cases hij : i = j
+    · simp only [flowMatrix, Matrix.of_apply, hij, ite_true]
+      exact (hq j j).sub ((hq0 j).add (LocallyBddLip.sum _ fun l _ => hq l j))
+    · simpa [flowMatrix, hij] using hq i j
+  have hc : ∀ i, LocallyBddLip (fun t y => vfield S α t y i) t₀ y₀ := by
+    intro i
+    have := ((LocallyBddLip.const (α i)).mul (hz i)).add
+      (LocallyBddLip.sum Finset.univ fun j _ => (hA i j).mul (LocallyBddLip.coord j))
+    simpa [vfield, Matrix.mulVec, dotProduct] using this
+  choose M L hML using hc
+  have hall := Filter.eventually_all.2 hML
+  obtain ⟨ε, hε, hε'⟩ := Metric.eventually_nhds_iff.1 hall
+  refine ⟨ε, hε, (∑ i, |L i|).toNNReal, fun t ht => ?_⟩
+  refine LipschitzOnWith.of_dist_le_mul fun y hy y' hy' => ?_
+  have hd : dist (t, y, y') (t₀, y₀, y₀) < ε := by
+    simp only [Prod.dist_eq, Real.dist_eq]
+    refine max_lt ht (max_lt ?_ ?_)
+    · simpa [Metric.mem_ball] using hy
+    · simpa [Metric.mem_ball] using hy'
+  have key := hε' hd
+  rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (Finset.sum_nonneg fun i _ => abs_nonneg _)]
+  refine (pi_norm_le_iff_of_nonneg (mul_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)
+    (norm_nonneg _))).2 fun i => ?_
+  have := (key i).2.2
+  simp only [Pi.sub_apply, Real.norm_eq_abs]
+  refine this.trans ?_
+  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+  exact (le_abs_self _).trans (Finset.single_le_sum (f := fun i => |L i|)
+    (fun i _ => abs_nonneg _) (Finset.mem_univ i))
+
+end VField
+
+end Lipschitz
+/-! ### Uniqueness of the solutions -/
+
+section Uniqueness
+
+open Filter Topology
+
+/-- **Local uniqueness**: two solutions of the system that agree at a time `t₁` of the open
+intervals on which they are defined agree near `t₁` (Grönwall, from the local Lipschitz continuity
+of the vector field). -/
+theorem eventually_eq_of_agree (α : Fin n → ℝ) {J J' : Set ℝ} (hJ : IsOpen J) (hJ' : IsOpen J')
+    (hJI : J ⊆ S.I) {x x' : ℝ → State n}
+    (hx : ∀ t ∈ J, x t ∈ S.Ω ∧ HasDerivAt x (vfield S α t (x t)) t)
+    (hx' : ∀ t ∈ J', x' t ∈ S.Ω ∧ HasDerivAt x' (vfield S α t (x' t)) t) {t₁ : ℝ}
+    (ht₁ : t₁ ∈ J) (ht₁' : t₁ ∈ J') (h : x t₁ = x' t₁) : x =ᶠ[𝓝 t₁] x' := by
+  obtain ⟨ε, hε, L, hL⟩ := vfield_locallyLipschitz (S := S) α (hJI ht₁) (hx t₁ ht₁).1
+  refine ODE_solution_unique_of_eventually (v := vfield S α)
+    (s := fun _ => Metric.ball (x t₁) ε) (K := L) ?_ ?_ ?_ h
+  · filter_upwards [Metric.ball_mem_nhds t₁ hε] with t ht
+    exact hL t (by simpa [Real.dist_eq] using ht)
+  · filter_upwards [hJ.mem_nhds ht₁,
+      (hx t₁ ht₁).2.continuousAt.eventually (Metric.ball_mem_nhds _ hε)] with t ht ht'
+    exact ⟨(hx t ht).2, ht'⟩
+  · filter_upwards [hJ'.mem_nhds ht₁',
+      (hx' t₁ ht₁').2.continuousAt.eventually (Metric.ball_mem_nhds (x' t₁) hε)] with t ht ht'
+    exact ⟨(hx' t ht).2, by rw [Metric.mem_ball, h]; exact ht'⟩
+
+/-- **Uniqueness for the original system**: two solutions with the same initial storage on open
+intervals through `t₀` agree on the common part (Picard–Lindelöf uniqueness: the vector field is
+continuous in `(t, x)` and locally Lipschitz in `x`, locally uniformly in `t`).
+
+Source: Coskun (2019), Section 2.1 (existence and uniqueness of the solutions of the governing
+equations) and Theorem 4 (2). -/
+theorem isSolution_unique {α : Fin n → ℝ} {t₀ : ℝ} {x₀ : State n} {J J' : Set ℝ}
+    (hJ : IsOpen J) (hJ' : IsOpen J') (hJc : J.OrdConnected) (hJc' : J'.OrdConnected)
+    {x x' : ℝ → State n} (hx : IsSolution S α t₀ x₀ J x) (hx' : IsSolution S α t₀ x₀ J' x') :
+    ∀ t ∈ J ∩ J', x' t = x t := by
+  obtain ⟨hJI, ht0, hx0, hxd⟩ := hx
+  obtain ⟨hJI', ht0', hx0', hxd'⟩ := hx'
+  set u : Set ℝ := {t | x =ᶠ[𝓝 t] x'} with hu
+  have hK : (J ∩ J').OrdConnected := hJc.inter hJc'
+  have hu_open : IsOpen u := isOpen_setOfPred_eventually_nhds
+  have hloc : ∀ t ∈ J ∩ J', x t = x' t → t ∈ u := fun t ht h =>
+    eventually_eq_of_agree α hJ hJ' hJI hxd hxd' ht.1 ht.2 h
+  have hsub : J ∩ J' ⊆ u := by
+    refine hK.isPreconnected.subset_of_closure_inter_subset hu_open
+      ⟨t₀, ⟨ht0, ht0'⟩, hloc t₀ ⟨ht0, ht0'⟩ (hx0.trans hx0'.symm)⟩ ?_
+    rintro t ⟨htc, htK⟩
+    refine hloc t htK ?_
+    have hfreq : ∃ᶠ r in 𝓝 t, x r - x' r ∈ ({0} : Set (State n)) := by
+      rw [mem_closure_iff_frequently] at htc
+      refine htc.mono fun r hr => ?_
+      simpa [sub_eq_zero] using hr.eq_of_nhds
+    have hcont : Tendsto (fun r => x r - x' r) (𝓝 t) (𝓝 (x t - x' t)) :=
+      ((hxd t htK.1).2.continuousAt.sub (hxd' t htK.2).2.continuousAt).tendsto
+    have := isClosed_singleton.mem_of_frequently_of_tendsto hfreq hcont
+    simpa [sub_eq_zero] using this
+  intro t ht
+  exact (hsub ht).eq_of_nhds.symm
+
+/-- **The solution of the original system is the total storage of the decomposed solution**
+(Theorem 4, item 2 of the preprint): `x(t) = X̲(t) 1 + X(t) 1`, derived here from the uniqueness
+for the original system and `total_isSolution`. -/
+theorem solution_eq_total {t₀ : ℝ} {x₀ : State n} {J : Set ℝ} (hJ : IsOpen J)
+    (hJc : J.OrdConnected) {x : ℝ → State n} {Y W : Fin n → ℝ → State n}
+    (hx : IsSolution S 1 t₀ x₀ J x) (hYW : IsDecomposedSolution S 1 1 t₀ x₀ J Y W) :
+    ∀ t ∈ J, x t = total Y W t := by
+  have h1 := total_isSolution hYW
+  have hx₀ : (fun i => (1 : Fin n → ℝ) i * x₀ i) = x₀ := by ext i; simp
+  rw [hx₀] at h1
+  intro t ht
+  exact (isSolution_unique hJ hJ hJc hJc hx h1 t ⟨ht, ht⟩).symm
+
+/-- A solution of the decomposed system on `J` restricts to a solution on a subset `K` containing
+`t₀`. -/
+theorem IsDecomposedSolution.mono {α β : Fin n → ℝ} {t₀ : ℝ} {x₀ : State n} {J K : Set ℝ}
+    {Y W : Fin n → ℝ → State n} (h : IsDecomposedSolution S α β t₀ x₀ J Y W) (hK : K ⊆ J)
+    (ht₀ : t₀ ∈ K) : IsDecomposedSolution S α β t₀ x₀ K Y W :=
+  ⟨hK.trans h.1, ht₀, h.2.2.1, h.2.2.2.1, fun t ht => h.2.2.2.2 t (hK ht)⟩
+
+/-- **Uniqueness for the decomposed system** (Theorem 3 of the preprint, uniqueness part; Theorem 4
+(1)): two solutions of the decomposed system with the same data on open intervals through `t₀`
+agree on the common part. It follows from the uniqueness for the original system, which fixes the
+total storage, and the Grönwall uniqueness for the linear system satisfied by each subsystem. -/
+theorem decomposedSolution_unique {α β : Fin n → ℝ} {t₀ : ℝ} {x₀ : State n} {J J' : Set ℝ}
+    (hJ : IsOpen J) (hJ' : IsOpen J') (hJc : J.OrdConnected) (hJc' : J'.OrdConnected)
+    {Y W Y' W' : Fin n → ℝ → State n} (h : IsDecomposedSolution S α β t₀ x₀ J Y W)
+    (h' : IsDecomposedSolution S α β t₀ x₀ J' Y' W') :
+    ∀ t ∈ J ∩ J', ∀ k, Y' k t = Y k t ∧ W' k t = W k t := by
+  have htot : ∀ t ∈ J ∩ J', total Y' W' t = total Y W t :=
+    isSolution_unique hJ hJ' hJc hJc' (total_isSolution h) (total_isSolution h')
+  have ht0 : t₀ ∈ J ∩ J' := ⟨h.2.1, h'.2.1⟩
+  have hK : (J ∩ J').OrdConnected := hJc.inter hJc'
+  have hA : ContinuousOn (fun t => entrySum (flowMatrix S t (total Y W t))) (J ∩ J') :=
+    continuousOn_entrySum_flowMatrix (h.mono inter_subset_left ht0)
+  intro t ht k
+  constructor
+  · have hD : ∀ s ∈ J ∩ J', HasDerivAt (fun r => Y' k r - Y k r)
+        (flowMatrix S s (total Y W s) *ᵥ (Y' k s - Y k s)) s := by
+      intro s hs
+      have d1 := ((h'.2.2.2.2 s hs.2).2 k).1
+      have d2 := ((h.2.2.2.2 s hs.1).2 k).1
+      rw [htot s hs] at d1
+      refine (d1.sub d2).congr_deriv ?_
+      rw [Matrix.mulVec_sub]
+      abel
+    have := eq_zero_of_linear_ode hK hA hD ht0 (by simp [h.2.2.1 k, h'.2.2.1 k]) t ht
+    exact sub_eq_zero.1 this
+  · have hD : ∀ s ∈ J ∩ J', HasDerivAt (fun r => W' k r - W k r)
+        (flowMatrix S s (total Y W s) *ᵥ (W' k s - W k s)) s := by
+      intro s hs
+      have d1 := ((h'.2.2.2.2 s hs.2).2 k).2
+      have d2 := ((h.2.2.2.2 s hs.1).2 k).2
+      rw [htot s hs] at d1
+      refine (d1.sub d2).congr_deriv ?_
+      rw [Matrix.mulVec_sub]
+    have := eq_zero_of_linear_ode hK hA hD ht0 (by simp [h.2.2.2.1 k, h'.2.2.2.1 k]) t ht
+    exact sub_eq_zero.1 this
+
+end Uniqueness
+
 
 end Domains.Biology.Dynamics.NonlinearDecompositionPrinciple
