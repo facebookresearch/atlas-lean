@@ -19,14 +19,9 @@ Series B 82(1) (2001), 102-117, doi:10.1006/jctb.2000.2026, Theorem 4.1(a).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.IndependentSetTwoConnectedCubicPlanarDefs
 
 @[expose] public section
 
@@ -61,49 +56,27 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `independentSetTwoConnectedCubicPlanarDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `independentSetTwoConnectedCubicPlanarDec` from SAT (`Cslib.CookLevin.satDec`), which is already
+proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev IndependentSetTwoConnectedCubicPlanarInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **INDEPENDENT SET on 2-connected cubic planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetTwoConnectedCubicPlanar_mem_NP :
+    independentSetTwoConnectedCubicPlanarDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : IndependentSetTwoConnectedCubicPlanarInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **SAT reduces to INDEPENDENT SET on 2-connected cubic planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`, the graph
-is 2-connected, cubic and planar, and `0 < K ≤ |V|`. -/
-def WellFormed (i : IndependentSetTwoConnectedCubicPlanarInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsVertexConnected 2 ∧ (Graph i).IsRegularOfDegree 3 ∧ (Graph i).IsPlanar ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- Some set of at least `K` vertices contains no two adjacent vertices. -/
-def IndependentSetTwoConnectedCubicPlanarFeasible
-    (i : IndependentSetTwoConnectedCubicPlanarInstance) : Prop :=
-  ∃ s : Finset (Fin i.1), i.2.2 ≤ s.card ∧ (Graph i).IsIndepSet (s : Set (Fin i.1))
-
-open Classical in
-/-- INDEPENDENT SET on 2-connected cubic planar graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetTwoConnectedCubicPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IndependentSetTwoConnectedCubicPlanarInstance) x with
-  | some i => decide (WellFormed i ∧ IndependentSetTwoConnectedCubicPlanarFeasible i)
-  | none => false
-
-/-- **INDEPENDENT SET on 2-connected cubic planar graphs is NP-complete.**
-Source: Garey and Johnson (1979), [GT20];
-Mohar (2001), Theorem 4.1(a). -/
-public theorem_wanted independentSetTwoConnectedCubicPlanar_npComplete :
-    independentSetTwoConnectedCubicPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetTwoConnectedCubicPlanarDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Mohar (2001), Theorem
+4.1(a). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetTwoConnectedCubicPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetTwoConnectedCubicPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetTwoConnectedCubicPlanar

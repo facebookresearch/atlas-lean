@@ -71,6 +71,15 @@ private lemma arcWalk_reachable_aux {V E : Type*} {tail head : E → V} (l : Lis
             exact Relation.ReflTransGen.single ⟨a, rfl, rfl⟩
           exact h1.trans h2
 
+/-- For finite types `P` and `V` with decidable equality on `V`, maps `a b : P → V`, a
+real-valued function `f` on `P`, and `v : V`, summing over `o : V` the total of `f` on the fibre
+of `p ↦ (a p, b p)` over `(o, v)` gives the total of `f` on the fibre of `b` over `v`. -/
+private lemma sum_sum_filter_pair_eq_snd {P V : Type*} [Fintype P] [Fintype V] [DecidableEq V]
+    (a b : P → V) (f : P → ℝ) (v : V) :
+    ∑ o, ∑ p with (a p, b p) = (o, v), f p = ∑ p with b p = v, f p := by
+  rw [← Finset.sum_fiberwise _ a f]
+  simp_rw [Finset.filter_filter, Prod.mk.injEq, and_comm]
+
 /-- OD node balance: if every supplied route is valid and the path flow meets the demand table
 `r` on every OD pair, then inflow minus outflow of the edge volumes at `v` is the demand
 attracted to `v` minus the demand produced at `v`; intrazonal demand `r (v, v)` cancels.
@@ -84,64 +93,16 @@ theorem incidenceMatrix_mulVec_edgeVolume_of_demand {V E P : Type*} [Fintype V]
       ∑ o, r (o, v) - ∑ d, r (v, d) := by
   have h3 := incidenceMatrix_mulVec_edgeVolume hwalk f v
   rw [h3]
-  have hD : (∑ p, f p * (if dest p = v then (1 : ℝ) else 0)) =
-      ∑ p with dest p = v, f p := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro p _
-    by_cases h : dest p = v <;> simp [h]
-  have hO : (∑ p, f p * (if orig p = v then (1 : ℝ) else 0)) =
-      ∑ p with orig p = v, f p := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro p _
-    by_cases h : orig p = v <;> simp [h]
   have hsplit : (∑ p,
         f p * ((if dest p = v then (1 : ℝ) else 0) - (if orig p = v then 1 else 0))) =
         (∑ p with dest p = v, f p) - (∑ p with orig p = v, f p) := by
-    simp_rw [mul_sub, Finset.sum_sub_distrib, hD, hO]
+    simp [mul_sub, Finset.sum_filter]
   have hdest : ∑ o, r (o, v) = ∑ p with dest p = v, f p := by
-    have hrw : ∀ o, r (o, v) = ∑ p with (orig p, dest p) = (o, v), f p :=
-      fun o => (hdem _).symm
-    simp_rw [hrw, Finset.sum_filter]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro p _
-    by_cases h : dest p = v
-    · subst h
-      simp only [Prod.mk.injEq, and_true]
-      rw [Finset.sum_eq_single (orig p)
-        (fun o _ ho => by rw [ite_eq_right (Ne.symm ho)])
-        (fun hcon => absurd (Finset.mem_univ _) hcon)]
-      simp
-    · have hterm : ∀ o, (if (orig p, dest p) = (o, v) then f p else 0) = 0 := by
-        intro o
-        apply ite_eq_right
-        intro hcon
-        exact h (congrArg Prod.snd hcon)
-      simp_rw [hterm]
-      rw [Finset.sum_const_zero, ite_eq_right h]
+    simp only [← hdem]
+    exact sum_sum_filter_pair_eq_snd orig dest f v
   have horig : ∑ d, r (v, d) = ∑ p with orig p = v, f p := by
-    have hrw : ∀ d, r (v, d) = ∑ p with (orig p, dest p) = (v, d), f p :=
-      fun d => (hdem _).symm
-    simp_rw [hrw, Finset.sum_filter]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro p _
-    by_cases h : orig p = v
-    · subst h
-      simp only [Prod.mk.injEq, true_and]
-      rw [Finset.sum_eq_single (dest p)
-        (fun d _ hd => by rw [ite_eq_right (Ne.symm hd)])
-        (fun hcon => absurd (Finset.mem_univ _) hcon)]
-      simp
-    · have hterm : ∀ d, (if (orig p, dest p) = (v, d) then f p else 0) = 0 := by
-        intro d
-        apply ite_eq_right
-        intro hcon
-        exact h (congrArg Prod.fst hcon)
-      simp_rw [hterm]
-      rw [Finset.sum_const_zero, ite_eq_right h]
+    simp only [← hdem, ← Prod.swap_inj (p := (orig _, dest _)), Prod.swap_prod_mk]
+    exact sum_sum_filter_pair_eq_snd dest orig f v
   rw [hsplit, hdest, horig]
 
 /-- Unreachable OD pairs are unserved: if every supplied route is a valid walk and `d` is not

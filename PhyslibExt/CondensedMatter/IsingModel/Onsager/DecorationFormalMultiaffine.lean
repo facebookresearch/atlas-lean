@@ -191,6 +191,15 @@ lemma norm_ons_scaleDecEdgeWeight_le
 
 /-! ## B. Vanishing for the Kac-Ward root -/
 
+/-- If `F t = A * (1 - t * B)` for all `‖t‖ ≤ 2`, then the second difference
+`F 2 - 2 * F 1 + F 0` vanishes. -/
+private lemma ons_secondDifference_eq_zero_of_affine
+    (F : ℂ → ℂ) (A B : ℂ)
+    (h : ∀ t : ℂ, ‖t‖ ≤ 2 → F t = A * (1 - t * B)) :
+    F 2 - 2 * F 1 + F 0 = 0 := by
+  rw [h 2 (by norm_num), h 1 (by norm_num), h 0 (by norm_num)]
+  ring
+
 lemma ons_detWalkRoot_scaleDecEdge_secondDifference_small
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
@@ -237,14 +246,15 @@ lemma ons_detWalkRoot_scaleDecEdge_secondDifference_small
       (fun f ↦ (hscaledBound selected t ht f).trans hrOne)
       (fun d ↦ hscaledBound selected t ht s(d, ons_dartRev L d))
       d₂ d₁
-  have hscaleOne (selected : ons_DecEdge L) :
-      ons_scaleDecEdgeWeight decWeight selected 1 = decWeight := by
+  let F : ℂ → ℂ := fun t ↦ ons_detWalkRoot
+    (ons_KWmatDecorationWeightedPhase L
+      (ons_scaleDecEdgeWeight decWeight edge t)
+      ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b))
+  have hscaleOne : ons_scaleDecEdgeWeight decWeight edge 1 = decWeight := by
     funext f
     simp [ons_scaleDecEdgeWeight]
-  have hcancel (A B : ℂ) :
-      A * (1 - 2 * B) - 2 * (A * (1 - B)) +
-        A * (1 - 0 * B) = 0 := by
-    ring
+  suffices hF : F 2 - 2 * F 1 + F 0 = 0 by
+    simpa only [F, hscaleOne] using hF
   rcases ons_decGraph_edge_external_or_chain L edge hedge with
     ⟨d, hd⟩ | ⟨site, i, hi⟩
   · subst edge
@@ -268,14 +278,7 @@ lemma ons_detWalkRoot_scaleDecEdge_secondDifference_small
           L decWeight a b q hq t d
           (hentry s(d, ons_dartRev L d) t ht)
           hsmallCompressed hcardCompressed
-    have haff1 :
-        ons_detWalkRoot
-          (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-            (ons_spinPhase L a) (ons_spinPhase L b)) =
-          A * (1 - B) := by
-      simpa only [hscaleOne, one_mul] using haff 1 (by norm_num)
-    rw [haff 2 (by norm_num), haff1, haff 0 (by norm_num)]
-    exact hcancel A B
+    exact ons_secondDifference_eq_zero_of_affine F A B haff
   · subst edge
     have hicases : i = 0 ∨ i = 1 ∨ i = 2 := by omega
     rcases hicases with rfl | rfl | rfl
@@ -300,14 +303,7 @@ lemma ons_detWalkRoot_scaleDecEdge_secondDifference_small
             q hq
             (hentry s((site, 0), ons_dartRev L (site, 0)) t ht)
             hsmallCompressed hcardCompressed
-      have haff1 :
-          ons_detWalkRoot
-            (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-              (ons_spinPhase L a) (ons_spinPhase L b)) =
-            A * (1 - B) := by
-        simpa only [hscaleOne, one_mul] using haff 1 (by norm_num)
-      rw [haff 2 (by norm_num), haff1, haff 0 (by norm_num)]
-      exact hcancel A B
+      exact ons_secondDifference_eq_zero_of_affine F A B haff
     · let lambda : ℂ := (r : ℂ)
       have hlambda : lambda ≠ 0 := by
         dsimp only [lambda]
@@ -373,14 +369,7 @@ lemma ons_detWalkRoot_scaleDecEdge_secondDifference_small
             L decWeight a b t lambda hlambda site q q hq hq
             (hentryCompressed t ht) (hentryAugmented t ht)
             hsmallCompressed hsmallAugmented
-      have haff1 :
-          ons_detWalkRoot
-            (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-              (ons_spinPhase L a) (ons_spinPhase L b)) =
-            A * (1 - B) := by
-        simpa only [hscaleOne, one_mul] using haff 1 (by norm_num)
-      rw [haff 2 (by norm_num), haff1, haff 0 (by norm_num)]
-      exact hcancel A B
+      exact ons_secondDifference_eq_zero_of_affine F A B haff
     · let A := ons_detWalkRoot
         (ons_maskMatrix
           ({(site, 3), ons_dartRev L (site, 3)} : Finset (ons_Dart L))
@@ -402,14 +391,7 @@ lemma ons_detWalkRoot_scaleDecEdge_secondDifference_small
             q hq
             (hentry s((site, 3), ons_dartRev L (site, 3)) t ht)
             hsmallCompressed hcardCompressed
-      have haff1 :
-          ons_detWalkRoot
-            (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
-              (ons_spinPhase L a) (ons_spinPhase L b)) =
-            A * (1 - B) := by
-        simpa only [hscaleOne, one_mul] using haff 1 (by norm_num)
-      rw [haff 2 (by norm_num), haff1, haff 0 (by norm_num)]
-      exact hcancel A B
+      exact ons_secondDifference_eq_zero_of_affine F A B haff
 
 /-! ## C. Coefficients -/
 
@@ -483,7 +465,6 @@ lemma ons_decFormalRoot_coeff_eq_zero_of_repeated_mem
     have hRaugmented : R ≤ augmentedRadius := by
       exact (min_le_right (1 : ℝ) _).trans (min_le_right _ _)
     have hr : 0 < r := by dsimp only [r]; linarith
-    have hq : 0 < q := by dsimp only [q]; linarith
     have hrOne : 2 * r ≤ 1 := by
       dsimp only [r]
       linarith
@@ -513,27 +494,33 @@ lemma ons_decFormalRoot_coeff_eq_zero_of_repeated_mem
           abs_of_nonneg (div_nonneg hr.le hden.le)]
       rw [hnorm, div_mul_eq_mul_div, div_le_iff₀ hden]
       nlinarith
-    have hscaleOne :
-        ons_scaleDecEdgeWeight base edge 1 = base := by
+    have hscaleOne (w : ons_DecEdge L → ℂ) :
+        ons_scaleDecEdgeWeight w edge 1 = w := by
       funext e
       simp [ons_scaleDecEdgeWeight]
-    have hrootSummable (t : ℂ) (ht : ‖t‖ ≤ 2) :
-        ons_MvSeriesEvalSummable root
-          (ons_scaleDecEdgeWeight base edge t) := by
-      have hbound := norm_ons_scaleDecEdgeWeight_le
-        base edge t r hr.le ht hbase
-      apply ons_MvSeriesEvalSummable_decFormalRoot L
-        (ons_scaleDecEdgeWeight base edge t) a b q hq.le
-      · intro e
-        exact (hbound e).trans hrOne
-      · intro d
-        exact hbound s(d, ons_dartRev L d)
-      · exact hcard
+    have hrootAt (w : ons_DecEdge L → ℂ) (hw : ∀ e, ‖w e‖ ≤ r)
+        (t : ℂ) (ht : ‖t‖ ≤ 2) :
+        ons_MvSeriesEvalSummable root (ons_scaleDecEdgeWeight w edge t) ∧
+          ons_mvSeriesEval root (ons_scaleDecEdgeWeight w edge t) =
+            ons_detWalkRoot
+              (ons_KWmatDecorationWeightedPhase L
+                (ons_scaleDecEdgeWeight w edge t)
+                ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)) := by
+      have hbound := norm_ons_scaleDecEdgeWeight_le w edge t r hr.le ht hw
+      have hone : ∀ e, ‖ons_scaleDecEdgeWeight w edge t e‖ ≤ 1 :=
+        fun e ↦ (hbound e).trans hrOne
+      have hdart : ∀ d, ‖ons_scaleDecEdgeWeight w edge t
+          s(d, ons_dartRev L d)‖ ≤ q :=
+        fun d ↦ hbound s(d, ons_dartRev L d)
+      exact ⟨ons_MvSeriesEvalSummable_decFormalRoot L
+          (ons_scaleDecEdgeWeight w edge t) a b q hone hdart hcard,
+        ons_mvSeriesEval_decFormalRoot L
+          (ons_scaleDecEdgeWeight w edge t) a b q hone hdart hcard⟩
     have hsumSecond : ons_MvSeriesEvalSummable second base := by
       apply ons_MvSeriesEvalSummable_decFormalSecondDifference
-      · exact hrootSummable 2 (by norm_num)
-      · simpa only [hscaleOne] using hrootSummable 1 (by norm_num)
-      · exact hrootSummable 0 (by norm_num)
+      · exact (hrootAt base hbase 2 (by norm_num)).1
+      · simpa only [hscaleOne] using (hrootAt base hbase 1 (by norm_num)).1
+      · exact (hrootAt base hbase 0 (by norm_num)).1
     have hzero : ∀ᶠ s : ℂ in nhds 0,
         ons_mvSeriesEval second (fun e ↦ s * base e) = 0 := by
       filter_upwards [Metric.ball_mem_nhds (0 : ℂ)
@@ -549,46 +536,18 @@ lemma ons_decFormalRoot_coeff_eq_zero_of_repeated_mem
         rw [norm_mul]
         simpa only [one_mul] using
           mul_le_mul hs1 (hbase e) (norm_nonneg _) (by norm_num)
-      have hsum (t : ℂ) (ht : ‖t‖ ≤ 2) :
-          ons_MvSeriesEvalSummable root
-            (ons_scaleDecEdgeWeight scaled edge t) := by
-        have hbound := norm_ons_scaleDecEdgeWeight_le
-          scaled edge t r hr.le ht hscaled
-        apply ons_MvSeriesEvalSummable_decFormalRoot L
-          (ons_scaleDecEdgeWeight scaled edge t) a b q hq.le
-        · intro e
-          exact (hbound e).trans hrOne
-        · intro d
-          exact hbound s(d, ons_dartRev L d)
-        · exact hcard
-      have heval (t : ℂ) (ht : ‖t‖ ≤ 2) :
-          ons_mvSeriesEval root
-              (ons_scaleDecEdgeWeight scaled edge t) =
-            ons_detWalkRoot
-              (ons_KWmatDecorationWeightedPhase L
-                (ons_scaleDecEdgeWeight scaled edge t)
-                ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b)) := by
-        have hbound := norm_ons_scaleDecEdgeWeight_le
-          scaled edge t r hr.le ht hscaled
-        exact ons_mvSeriesEval_decFormalRoot L
-          (ons_scaleDecEdgeWeight scaled edge t) a b q hq.le
-          (fun e ↦ (hbound e).trans hrOne)
-          (fun d ↦ hbound s(d, ons_dartRev L d)) hcard
-      have hscaleOneScaled :
-          ons_scaleDecEdgeWeight scaled edge 1 = scaled := by
-        funext e
-        simp [ons_scaleDecEdgeWeight]
+      have hroot := hrootAt scaled hscaled
       rw [ons_mvSeriesEval_decFormalSecondDifference root edge scaled
-        (hsum 2 (by norm_num))
-        (by simpa only [hscaleOneScaled] using hsum 1 (by norm_num))
-        (hsum 0 (by norm_num))]
-      rw [heval 2 (by norm_num)]
+        (hroot 2 (by norm_num)).1
+        (by simpa only [hscaleOne] using (hroot 1 (by norm_num)).1)
+        (hroot 0 (by norm_num)).1]
+      rw [(hroot 2 (by norm_num)).2]
       have heval1 : ons_mvSeriesEval root scaled =
           ons_detWalkRoot
             (ons_KWmatDecorationWeightedPhase L scaled ons_turnRoot
               (ons_spinPhase L a) (ons_spinPhase L b)) := by
-        simpa only [hscaleOneScaled] using heval 1 (by norm_num)
-      rw [heval1, heval 0 (by norm_num)]
+        simpa only [hscaleOne] using (hroot 1 (by norm_num)).2
+      rw [heval1, (hroot 0 (by norm_num)).2]
       exact ons_detWalkRoot_scaleDecEdge_secondDifference_small
         L scaled a b edge hedge r hr hrOne hscaled
         hsmallCompressed hsmallAugmented
