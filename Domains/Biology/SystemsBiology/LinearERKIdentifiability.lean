@@ -40,8 +40,8 @@ noncomputable def concentrations (θ : ℝ × ℝ × ℝ) (t : ℝ) : ℝ × ℝ
     else 5 * k * (1 - p) * (Real.exp (-l * t) - Real.exp (-k * t)) / (k - l)
   (s₀, s₁, 5 - s₀ - s₁)
 
-private noncomputable def response (d x : ℝ) : ℝ :=
-  if d = 0 then x else (Real.exp (d * x) - 1) / d
+private noncomputable def response (d : ℝ) : ℝ → ℝ :=
+  if d = 0 then id else fun x => (Real.exp (d * x) - 1) / d
 
 private theorem hasDerivAt_response (d x : ℝ) :
     HasDerivAt (response d) (Real.exp (d * x)) x := by
@@ -56,13 +56,13 @@ private theorem normalized_middle (k l p t : ℝ) :
       (5 * Real.exp (-k * t)) * ((k * (1 - p)) * response (k - l) t) := by
   by_cases h : k = l
   · subst l
-    simp only [concentrations, if_true, sub_self, response]
+    simp only [concentrations, ite_true, sub_self, response, id_eq]
     ring
   · have he : Real.exp (-l * t) = Real.exp (-k * t) * Real.exp ((k - l) * t) := by
       rw [← Real.exp_add]
       congr 1
       ring
-    simp only [concentrations, if_neg h, response, if_neg (sub_ne_zero.mpr h), he]
+    simp only [concentrations, ite_eq_right h, response, ite_eq_right (sub_ne_zero.mpr h), he]
     ring
 
 /-- At time zero the concentrations are `(5,0,0)` for every real parameter triple `(k,l,p)`.
