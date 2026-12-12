@@ -14,7 +14,7 @@ public import Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLin
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign
 
 /-!
-# Well-posedness, endemic stability and crossing direction for the memory-driven SVQI model
+# Well-posedness, endemic stability for the memory-driven SVQI model
 
 The SVQI model with memory-driven isolation and vaccination, its solutions, equilibria, the
 uniform kernel, the characteristic function and the function `K` are those of
@@ -22,11 +22,12 @@ uniform kernel, the characteristic function and the function `K` are those of
 of solutions, the invariance of `Γ`, the equilibrium count, the stability results at the
 disease-free state and the characterization of purely imaginary roots. The theorem
 `exists_charFun_eq_det_linearization` is proved in
-`Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization`. The statements
-below record the existence and uniqueness part of Theorem 1, the stability of the endemic
-equilibrium for small behavioral sensitivities (Proposition 5) and for fast return from isolation
-with small `q₂` (Theorem 6), and the crossing direction of purely imaginary roots
-(Proposition 8) of Bouziane, Bercisse, Chekroun and Girel.
+`Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization`. The crossing
+direction of purely imaginary roots (Proposition 8) is proved in
+`Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign`. The statements below record
+the existence and uniqueness part of Theorem 1, the stability of the endemic equilibrium for
+small behavioral sensitivities (Proposition 5) and for fast return from isolation with small
+`q₂` (Theorem 6).
 
 ## Conventions
 
