@@ -2,7 +2,7 @@
 
 For every finite undirected graph $G$ in which every vertex lies on an edge, there is a program whose interference graph is $G$ together with one more vertex joined to every vertex of $G$. This is the construction of Chaitin et al., in the form given by Bouchez, Darte, Guillon and Rastello.
 
-Two variables *interfere* when they are live at a common program point ([live-variables analysis](../static-analysis/live-variables-analysis.md)), and the interference graph has the variables as vertices and an edge between every two interfering variables ([Interference graphs](interference-graphs.md)).
+Two variables *interfere* when they are live at a common program point ([live-variables analysis](../static-analysis/live-variables-analysis.md)), and the interference graph has the variables as vertices and an edge between every two interfering variables. On $P_G$ below this coincides with the interference of [Interference graphs](interference-graphs.md), where two variables interfere when they belong to a common live-out set or one is defined by an instruction at whose exit the other is live: in $P_G$ two variables are live together only at the exits of the definitions of $v$ and of $x$ in a block $B_{u,v}$ and at the entry of a block $B_u$, which follows the exit of a definition of $x$, while at the exit of the definition of $u$ only $u$ is live. In general the two notions differ: the variable of an isolated vertex of $G$ would only be read, in a block with no predecessor, and would interfere with $x$ in the first sense but with no variable in the second.
 
 **Construction.** Let $G=(V,E)$ be a finite undirected graph in which every vertex is an endpoint of at least one edge. The program $P_G$ has one variable for each vertex $u\in V$ and one further variable $x$, and the following control-flow graph:
 
@@ -34,6 +34,6 @@ None.
 
 ## Sources
 
-- F. Bouchez, A. Darte, C. Guillon and F. Rastello, "Register allocation: what does the NP-completeness proof of Chaitin et al. really prove?", Annual Workshop on Duplicating, Deconstructing, and Debunking (WDDD 2006), held with ISCA 2006, Boston, <https://pharm.ece.wisc.edu/wddd/2006/papers/wddd_05.pdf>: Section 2 with footnote 2 (strict programs and Chaitin et al.'s notion of interference), and Figures 1 and 2 (PDF pp. 3–4).
+- F. Bouchez, A. Darte, C. Guillon and F. Rastello, "Register allocation: what does the NP-completeness proof of Chaitin et al. really prove?", Annual Workshop on Duplicating, Deconstructing, and Debunking (WDDD 2006), held with ISCA 2006, Boston (refereed workshop proceedings), <https://pharm.ece.wisc.edu/wddd/2006/papers/wddd_05.pdf>: Section 2 with footnote 2 (strict programs and Chaitin et al.'s notion of interference), and Figures 1 and 2 (PDF pp. 3–4).
 - G. J. Chaitin, M. A. Auslander, A. K. Chandra, J. Cocke, M. E. Hopkins and P. W. Markstein, "Register allocation via coloring", *Computer Languages* 6 (1981) 47–57: Section 3 (interference of names, pp. 48–49) and Appendix 2, "Proof that all graphs can arise in register allocation" (p. 56).
 - F. M. Q. Pereira and J. Palsberg, "Register allocation after classical SSA elimination is NP-complete", *Foundations of Software Science and Computation Structures (FoSSaCS 2006)*, <https://web.cs.ucla.edu/~palsberg/paper/fossacs06.pdf>: Section 1.3 and Fig. 4 (a) and (b), top.
