@@ -27,4 +27,4 @@ The source's claims beyond the statement above. Gronemeier writes: "By the upper
 
 ## Sources
 
-- A. Gronemeier, "Asymptotically optimal lower bounds on the NIH-multi-party information complexity of the AND-function and disjointness", *Proceedings of STACS 2009*, LIPIcs 3, pp. 505–516, 2009, <https://doi.org/10.4230/LIPIcs.STACS.2009.1846>: Theorem 1.2, derived in Sections 2.4 and 3 from Theorem 3.2 through Observation 2.9 (the problem is an $\mathrm{OR}_n$-$\mathrm{AND}_k$-direct sum), the remark opening Section 3 that the distribution of Definition 3.1 is collapsing for $\mathrm{OR}_n$ and $\mathrm{AND}_k$, is partitioned by $D$ and honors the unique intersection promise, Theorem 2.8 and Theorem 2.4.
+- {GR}: Theorem 1.2, with the range of $\varepsilon$ from Theorem 3.2, derived in Sections 2.4 and 3 from Theorem 3.2 through Observation 2.9 (the problem is an $\mathrm{OR}_n$-$\mathrm{AND}_k$-direct sum), the remark opening Section 3 that the distribution of Definition 3.1 is collapsing for $\mathrm{OR}_n$ and $\mathrm{AND}_k$, is partitioned by $D$ and honors the unique intersection promise, Theorem 2.8 and Theorem 2.4.
