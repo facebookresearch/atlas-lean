@@ -49,11 +49,10 @@ theorem lipschitzOnWith_ghostCurve {ι E : Type*} [Fintype ι] [NormedAddCommGro
         (mem_iInter.mp hl i) z (mem_iInter.mp hz i)) (w i).coe_nonneg
     _ = _ := by simp [Finset.sum_mul]
 
-/-- For one horizontal layer with finitely many source limbs, a coupling carried almost surely
-by the Cartesian product of the limb sets has its barycentric image carried almost surely by
-the finite set of weighted sums. This support containment holds for any weights in a real
-normed space, independently of optimality and of atom masses. The coordinate joint law may
-be any probability measure with the specified almost-sure coordinate supports.
+/-- In a second-countable real normed space with its Borel σ-algebra, consider a finite family of
+finite sets of horizontal positions and arbitrary real weights. If a joint probability law lies
+almost surely in those sets coordinate by coordinate, its barycentric image lies almost surely
+in the finite set of weighted sums. No optimality or hypothesis on the atom masses is required.
 
 Sources: Kim, Pass and Schneider, discussion following Definition 3.8 in §3A,
 https://doi.org/10.2140/paa.2020.2.581; the finite-support pushforward step is derived here. -/
@@ -100,10 +99,10 @@ theorem absolutelyContinuous_hausdorff_of_depth {X : Type*} [MetricSpace X]
   intro z hz
   exact subset_toMeasurable μ.fst A (show z.1 ∈ A from ⟨z, hz, rfl⟩)
 
-/-- Consider two horizontal tuples with positive weights and the same weighted barycentric
-position `b`. Suppose that swapping any single coordinate between them cannot increase the
-sum of squared norms of their two barycentric positions. Then the tuples coincide. This is
-the two-point exchange implication, not an assumption that the barycentric map is injective.
+/-- Let `x` and `y` be tuples indexed by the same finite family, with entries in a real inner
+product space and strictly positive real weights. Suppose they have the same weighted barycentric
+position and that swapping any single coordinate between them cannot increase the sum of squared
+norms of their two barycentric positions. Then the tuples coincide. The weights need not sum to one.
 
 Sources: Kim, Pass and Schneider, proof of Lemma 3.9 (injectivity on optimal support),
 https://doi.org/10.2140/paa.2020.2.581; the algebraic exchange implication is derived here. -/
@@ -123,8 +122,9 @@ theorem eq_of_ghost_collision_of_no_improving_swap {ι E : Type*} [Fintype ι]
 open ProbabilityTheory Filter
 open scoped Topology ProbabilityTheory
 
-/-- A weak skeletal root probability on real depth and a metric horizontal space is carried by
-finitely many Lipschitz limb graphs, on closed subintervals `[aᵢ,bᵢ]` of `[0,H]`. The first
+/-- Let the horizontal space be a second-countable metric space with its Borel σ-algebra, and
+let depth be real. A weak skeletal root probability on their product is carried by finitely many
+Lipschitz limb graphs on closed subintervals `[aᵢ,bᵢ]` of `[0,H]`. The first
 starts at zero; every other starts at positive depth in the interior of an older limb, with the
 same position there. The joint law is absolutely continuous for one-dimensional Hausdorff
 measure. Some version `κ` of its horizontal conditional probabilities satisfies (W3): if two

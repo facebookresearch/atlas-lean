@@ -22,15 +22,6 @@ open scoped NNReal ENNReal
 
 namespace InformationTheory
 
-private theorem mulLog_mul (a b : ℝ) :
-    (a * b) * Real.log (a * b) = a * (b * Real.log b) + b * (a * Real.log a) := by
-  by_cases ha : a = 0
-  · simp [ha]
-  by_cases hb : b = 0
-  · simp [hb]
-  rw [Real.log_mul ha hb]
-  ring
-
 /-- Suppose the joint density on real depth and a horizontal space of s-finite reference measure
 `ξ` factors as `v(y) p(y,x)`, with nonnegative measurable densities `v,p`. Suppose `v` is the
 Lebesgue density of a probability `η`, and the horizontal density integrates to one for
@@ -63,7 +54,11 @@ theorem entropy_eq_quantileLayerIntegral_add {X : Type*} [MeasurableSpace X]
       _ = _ := by rw [map_cdfQuantile_restrict_Icc]
   change _ = (∫ l in Icc (0 : ℝ) 1, H (cdfQuantile η l)) + _
   rw [hQ, hη, integral_withDensity_eq_integral_smul hv H]
-  simp only [mulLog_mul, integral_add hc hd]
+  have split (a b : ℝ) : (a * b) * Real.log (a * b) =
+      a * (b * Real.log b) + b * (a * Real.log a) := by
+    simpa only [Real.negMulLog_eq_neg, mul_neg, ← neg_add, neg_inj, add_comm] using
+      Real.negMulLog_mul a b
+  simp only [split, integral_add hc hd]
   congr 1
   · rw [integral_prod _ hc]
     simp only [H, integral_const_mul, NNReal.smul_def, smul_eq_mul]

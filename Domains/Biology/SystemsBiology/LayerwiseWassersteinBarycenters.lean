@@ -8,10 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.AtomlessCdfTransform
+public import Mathlib.Probability.CDF
 public import MathlibExt.MeasureTheory.OptimalTransport.InfiniteSlabEnergy
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
+import Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 import MathlibExt.Probability.CdfContinuityPoints
+import MathlibExt.Probability.Copula.Basic
+import MathlibExt.Probability.Quantile
 
 /-! # Depth rescaling of root-system measures
 
@@ -60,8 +63,11 @@ theorem exists_horizontalLayers {X : Type*} [MeasurableSpace X] [StandardBorelSp
       (volume.restrict (Icc (0 : ℝ) 1)) ⊗ₘ κ = depthRescale μ := by
   have : IsFiniteMeasure (depthRescale μ) := by unfold depthRescale; infer_instance
   refine ⟨(depthRescale μ).condKernel, inferInstance, ?_⟩
+  have hc : Continuous (cdf (μ : Measure (ℝ × X)).fst) := continuous_iff_continuousAt.mpr fun x ↦
+    (MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero
+      _ x).mpr (measure_singleton x)
   have h := Measure.disintegrate (depthRescale μ) (depthRescale μ).condKernel
-  rwa [fst_depthRescale, map_cdf_of_noAtoms] at h
+  rwa [fst_depthRescale, MathlibExt.Probability.map_cdf_eq_uniform _ hc] at h
 
 /-- The joint point mass at depth zero and horizontal position zero has rescaled depth law
 `δ₁`, not Lebesgue measure on `[0,1]`. It cannot be disintegrated into probability layers
@@ -113,7 +119,11 @@ noncomputable def horizontalLayer {X : Type*} [MeasurableSpace X] [StandardBorel
 /-- For two probability laws with atomless real depth and nonempty standard Borel horizontal
 space equipped with a pseudo-extended metric, the squared layerwise transport cost is the
 quadratic depth transport cost plus the integral of the quadratic horizontal transport costs
-against Lebesgue measure on the unit interval. The value may be infinite.
+against Lebesgue measure on the unit interval. The value may be infinite. The measurable space
+on `X` need not come from the pseudo-metric. Without measurability, `∫⁻` in the rank integral
+and in the coupling costs denotes the lower integral: the supremum of the integrals of measurable
+simple functions bounded above by the integrand. For measurable integrands these are the usual
+nonnegative Lebesgue integrals.
 
 Sources: Kim, Pass and Schneider, Definition 2.2, equation (2-1),
 https://doi.org/10.2140/paa.2020.2.581; the extended-valued version is used here. -/
@@ -134,16 +144,23 @@ noncomputable def unitRectangle (a : ℝ) : AtomlessDepthLaw ℝ :=
     change NullSingletonClass (volume.restrict (Icc a (a + 1)))
     infer_instance⟩
 
-/-- For the uniform unit rectangles whose lower depth endpoints are the positive integers,
-with respective probability weights `1/(k(k+1))`, every candidate joint probability with
-atomless depth has infinite layerwise Fréchet energy. This already holds for its depth term,
-regardless of its horizontal layers or of whether the candidate has finite second moment.
+/-- For the uniform unit rectangles whose lower depth endpoints are the positive integers, the
+weights `1/(k(k+1))` sum to one, but every candidate joint probability with atomless depth has
+infinite layerwise Fréchet energy. This already holds for its depth term, regardless of its
+horizontal layers or of whether the candidate has finite second moment.
 
 Sources: counterexample derived here to omitting a finite expected cost hypothesis in
 Kim, Pass and Schneider, Corollary 2.6, https://doi.org/10.2140/paa.2020.2.581. -/
 theorem unitRectangle_layerwiseEnergy_eq_top (μ : AtomlessDepthLaw ℝ) :
-    (∑' n : ℕ, ENNReal.ofReal (1 / (((n : ℝ) + 1) * (n + 2))) *
-      layerwiseCost μ (unitRectangle (n + 1))) = ∞ := by
+    HasSum (fun n : ℕ ↦ 1 / (((n : ℝ) + 1) * (n + 2))) 1 ∧
+      (∑' n : ℕ, ENNReal.ofReal (1 / (((n : ℝ) + 1) * (n + 2))) *
+        layerwiseCost μ (unitRectangle (n + 1))) = ∞ := by
+  refine ⟨?_, ?_⟩
+  · have hw := Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum.hasSum_one_div_mul_add_one
+      (j := 1) le_rfl
+    have shift (n : ℕ) : 1 / ((1 + (n : ℝ)) * (1 + n + 1)) =
+        1 / (((n : ℝ) + 1) * (n + 2)) := by ring
+    simpa only [Nat.cast_one, div_one, shift] using hw
   apply top_unique
   rw [← QuadraticTransport.unitSlab_energy_eq_top (μ.1.map Prod.fst)]
   apply tsum_le_tsum

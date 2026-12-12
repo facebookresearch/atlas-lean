@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.MeasureTheory.OptimalTransport.Wasserstein
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! # Infinite quadratic barycenter energy for translated uniform intervals -/
 
@@ -29,25 +28,6 @@ Sources: Kim, Pass and Schneider, https://doi.org/10.2140/paa.2020.2.581, use pr
 vertical marginals in Definition 2.2. This explicit example is derived here. -/
 noncomputable def unitSlab (a : ℝ) : ProbabilityMeasure ℝ :=
   ⟨volume.restrict (Icc a (a + 1)), ⟨by simp [Real.volume_Icc]⟩⟩
-
-/-- The weights `1/((n+1)(n+2))`, for naturals `n` starting at zero, form a probability vector.
-
-Sources: derived here by telescoping for the translated-interval example concerning Corollary 2.6
-of Kim, Pass and Schneider, https://doi.org/10.2140/paa.2020.2.581. -/
-theorem slabWeight_hasSum : HasSum (fun n : ℕ ↦ 1 / (((n : ℝ) + 1) * (n + 2))) 1 := by
-  apply (hasSum_iff_tendsto_nat_of_nonneg (fun n ↦ by positivity) _).2
-  have h : ∀ n : ℕ, ∑ i ∈ Finset.range n, 1 / (((i : ℝ) + 1) * (i + 2)) =
-      1 - 1 / ((n : ℝ) + 1) := by
-    intro n
-    induction n with
-    | zero => norm_num
-    | succ n ih =>
-      rw [Finset.sum_range_succ, ih, Nat.cast_succ]
-      field_simp
-      ring
-  simp_rw [h]
-  simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub
-    (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
 private theorem lower_transportCost (η : ProbabilityMeasure ℝ) (a r : ℝ) (ha : 0 ≤ a)
     (hr : 2 * r ≤ a) :

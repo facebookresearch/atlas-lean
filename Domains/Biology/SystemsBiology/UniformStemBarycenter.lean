@@ -12,6 +12,8 @@ public import Domains.Biology.SystemsBiology.LayerwiseWassersteinBarycenters
 public import Domains.Biology.SystemsBiology.SkeletalRootGhost
 public import MathlibExt.MeasureTheory.OptimalTransport.DiracBarycenter
 import Mathlib.Probability.Kernel.Disintegration.Unique
+import MathlibExt.Probability.CdfContinuityPoints
+import MathlibExt.Probability.Copula.Basic
 
 /-! # Layerwise barycenters of parallel single-stem roots -/
 
@@ -49,13 +51,16 @@ private theorem layer_uniformStem {E : Type*} [MeasurableSpace E] [StandardBorel
     change ((η : Measure ℝ).prod (Measure.dirac a)).fst = η
     exact Measure.fst_prod
   have : NullSingletonClass (η : Measure ℝ) := by rw [hη]; infer_instance
+  have hc : Continuous (cdf (η : Measure ℝ)) := continuous_iff_continuousAt.mpr fun x ↦
+    (MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero
+      _ x).mpr (measure_singleton x)
   have hr : depthRescale ρ = U ⊗ₘ Kernel.const ℝ (Measure.dirac a) := by
     change (ρ : Measure (ℝ × E)).map (fun z ↦ (cdf (ρ : Measure (ℝ × E)).fst z.1, z.2)) = _
     rw [hv, Measure.compProd_const]
     calc
       _ = ((η : Measure ℝ).map (cdf (η : Measure ℝ))).prod ((Measure.dirac a).map id) :=
         (Measure.map_prod_map _ _ (monotone_cdf _).measurable measurable_id).symm
-      _ = _ := by rw [map_cdf_of_noAtoms, Measure.map_id]
+      _ = _ := by rw [MathlibExt.Probability.map_cdf_eq_uniform _ hc, Measure.map_id]
   have : IsFiniteMeasure U := by dsimp [U]; infer_instance
   have hd : IsFiniteMeasure (depthRescale ρ) := by unfold depthRescale; infer_instance
   have hker : (depthRescale ρ).condKernel =ᵐ[U] Kernel.const ℝ (Measure.dirac a) := by
