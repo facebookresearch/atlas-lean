@@ -12,7 +12,7 @@ $$
 N_{F_1}=N_{F_2}.
 $$
 
-For a fixed configuration $c$, a finite cylinder meets $N_F(c)$ exactly when it has positive $S_F(c)$-measure. The reachable set $N_F(c)$ is closed, because the explicit global function is continuous and the random-configuration space is compact, so the cylinders that meet it determine it. No converse is asserted: equal reachable-image sets do not determine the probabilities on them.
+For a fixed configuration $c$, a finite cylinder meets $N_F(c)$ exactly when it has positive $S_F(c)$-measure. The reachable set $N_F(c)$ is closed, because the explicit global function is continuous and the random-configuration space is compact, so the cylinders that meet it determine it. The source proves this implication only; no converse is asserted here.
 
 ## Depends on
 

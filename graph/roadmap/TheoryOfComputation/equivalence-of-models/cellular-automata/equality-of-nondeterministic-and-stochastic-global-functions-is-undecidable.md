@@ -1,6 +1,6 @@
 # Equality of non-deterministic and stochastic global functions is undecidable in dimension at least two
 
-Fix an integer $d\ge2$ and a finite nonempty state set $Q$. Consider two [stochastic cellular automata](stochastic-cellular-automata-and-global-functions.md) on $Q^{\mathbb Z^d}$; their finite nonempty random-symbol sets, neighbourhoods and local functions may differ. Both of the following decision problems are undecidable:
+Fix an integer $d\ge2$. Given a finite nonempty state set $Q$ and two [stochastic cellular automata](stochastic-cellular-automata-and-global-functions.md) on $Q^{\mathbb Z^d}$, whose finite nonempty random-symbol sets, neighbourhoods and local functions may differ, both of the following decision problems are undecidable:
 
 1. whether their non-deterministic global functions $N_{F_1}$ and $N_{F_2}$ are equal;
 2. whether their stochastic global functions $S_{F_1}$ and $S_{F_2}$ are equal.
@@ -10,11 +10,11 @@ For the reduction, given a deterministic cellular automaton $F$ on $Q^{\mathbb Z
 ## Depends on
 
 - [Stochastic cellular automata and their global functions](stochastic-cellular-automata-and-global-functions.md)
-- [Surjectivity is equivalent to preserving the uniform configuration measure](cellular-automaton-surjective-iff-preserves-uniform-measure.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Surjectivity is equivalent to preserving the uniform configuration measure](cellular-automaton-surjective-iff-preserves-uniform-measure.md)
 - [Surjectivity of cellular automata is undecidable in every fixed dimension at least two](cellular-automaton-surjectivity-undecidable-in-dimension-at-least-two.md)
 
 ## Sources

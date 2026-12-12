@@ -14,7 +14,7 @@ Here $(F_*\nu_Q)(B)=\nu_Q(F^{-1}(B))$ for every Borel set $B$; equivalently, equ
 
 ## Proof depends on
 
-- The finite-cylinder counting and compactness argument in the cited sources.
+- The all-dimensional uniform-measure characterization stated in the proof of Theorem 4.1 of the cited source.
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Noisiness of squares of correlation-free cellular automata is undecidable
+# White noise and noisiness of squares of correlation-free cellular automata are undecidable in dimension at least two
 
 Fix an integer $d\ge2$. For a correlation-free [stochastic cellular automaton](stochastic-cellular-automata-and-global-functions.md) $F$ in dimension $d$, each of the following problems is undecidable:
 
@@ -16,11 +16,11 @@ Then $G^2((c,c'),s,s')=(H(s),s')$. Consequently $G^2$ is white noise exactly whe
 ## Depends on
 
 - [Stochastic cellular automata and their global functions](stochastic-cellular-automata-and-global-functions.md)
-- [Surjectivity is equivalent to preserving the uniform configuration measure](cellular-automaton-surjective-iff-preserves-uniform-measure.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Surjectivity is equivalent to preserving the uniform configuration measure](cellular-automaton-surjective-iff-preserves-uniform-measure.md)
 - [Surjectivity of cellular automata is undecidable in every fixed dimension at least two](cellular-automaton-surjectivity-undecidable-in-dimension-at-least-two.md)
 
 ## Sources

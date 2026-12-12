@@ -6,7 +6,7 @@ $R_1^{\mathbb Z^d}\times R_2^{\mathbb Z^d}$ such that
 1. the marginals of $\gamma_c$ are the uniform product measures $\nu_{R_1}$ and $\nu_{R_2}$; and
 2. $\gamma_c\{(s_1,s_2):F_1(c,s_1)=F_2(c,s_2)\}=1$.
 
-The coupling may depend on $c$. This characterizes equality of the measure-valued stochastic global functions; it does not characterize equality of the set-valued non-deterministic global functions.
+The coupling may depend on $c$. This theorem characterizes equality of the measure-valued stochastic global functions.
 
 ## Depends on
 

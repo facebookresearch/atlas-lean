@@ -18,7 +18,6 @@ The reduction sends a deterministic cellular automaton $F$ to the stochastic aut
 ## Proof depends on
 
 - [Surjectivity of cellular automata is undecidable in every fixed dimension at least two](cellular-automaton-surjectivity-undecidable-in-dimension-at-least-two.md)
-- The construction in [Equality of non-deterministic and stochastic global functions is undecidable in dimension at least two](equality-of-nondeterministic-and-stochastic-global-functions-is-undecidable.md)
 
 ## Sources
 

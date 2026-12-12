@@ -26,7 +26,7 @@ $$
 S_F(c)=(s\mapsto F(c,s))_*\nu_R,
 $$
 
-where $\nu_R$ is the uniform product measure on $R^{\mathbb Z^d}$. Thus $N_F$ records which images are possible and $S_F$ records their probabilities. Equality of stochastic global functions forces equality of non-deterministic global functions, but equality of the reachable-image sets alone does not determine their probabilities.
+where $\nu_R$ is the uniform product measure on $R^{\mathbb Z^d}$. Thus $N_F$ records which images are possible and $S_F$ records their probabilities. [Equal stochastic global functions have equal non-deterministic global functions](equal-stochastic-global-functions-imply-equal-nondeterministic-global-functions.md).
 
 The automaton is *correlation-free* when $V'=\{0\}$, so distinct cells read independent random symbols at one step. It is *noisy* when $N_F(c)=Q^{\mathbb Z^d}$ for every $c$, and it is *white noise* when $S_F(c)=\nu_Q$ for every $c$. It is deterministic when $f$ is independent of its random-symbol argument. Successive steps use independent random configurations; for example,
 $F^2(c,s_1,s_2)=F(F(c,s_1),s_2)$.
@@ -37,4 +37,4 @@ $F^2(c,s_1,s_2)=F(F(c,s_1),s_2)$.
 
 ## Sources
 
-- P. Arrighi, N. Schabanel and G. Theyssier, "Stochastic Cellular Automata: Correlations, Decidability and Simulations", *Fundamenta Informaticae* 126(2–3):121–156, 2013, doi:[10.3233/FI-2013-875](https://doi.org/10.3233/FI-2013-875); read as arXiv:1304.7185v2: Definitions 3.1 and 3.2 and Sections 3.2–3.3.
+- P. Arrighi, N. Schabanel and G. Theyssier, "Stochastic Cellular Automata: Correlations, Decidability and Simulations", *Fundamenta Informaticae* 126(2–3):121–156, 2013, doi:[10.3233/FI-2013-875](https://doi.org/10.3233/FI-2013-875); read as arXiv:1304.7185v2: Definitions 3.1 and 3.2, Sections 3.2–3.3, the paragraph defining noisiness before Proposition 4.6 in Section 4.2, and the parenthetical defining white noise in Theorem 5.7.
