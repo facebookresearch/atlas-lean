@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
+public import MathlibExt.GameTheory.ExtensiveFormGame
 public import MathlibExt.GameTheory.BackwardInduction
 public import MathlibExt.GameTheory.StrategicGame
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -96,13 +96,7 @@ abbrev BehaviorStrategy {ι : Type u} {H : ι → Type v} (C : ∀ i, H i → Ty
 noncomputable def mixedProfileDistribution {ι : Type u} {H : ι → Type v}
     {C : ∀ i, H i → Type w} [Fintype ι] [∀ i, Fintype (H i)]
     [∀ i h, Fintype (C i h)] (σ : ∀ i, MixedStrategy C i) :
-    PMF (∀ i, PureStrategy C i) := by
-  classical
-  refine PMF.ofFintype (fun s => ∏ i, σ i (s i)) ?_
-  rw [← Fintype.prod_sum]
-  have h (i : ι) : ∑ s, σ i s = 1 := by
-    simpa only [tsum_fintype] using (σ i).tsum_coe
-  simp only [h, Finset.prod_const_one]
+    PMF (∀ i, PureStrategy C i) := ExtensiveFormGame.mixedProfileDistribution σ
 
 /-- Expected payoff under any of the terminal-history distributions. -/
 noncomputable def expectedPayoff {ι : Type u} {H : ι → Type v}
@@ -167,34 +161,69 @@ structure Realization (ι : Type u) (H : ι → Type v) (C : ∀ i, H i → Type
     CompatibleProfile σ g.tree τ →
       (pureDistribution g σ).map (leafPayoff g.tree) = PMF.pure τ.outcome
 
-/-- **Finite extensive-form games with information sets.** Supply the realization maps for
-`Game ι H C`: leaves carry real payoff vectors, chance nodes carry probability masses,
-and decision nodes name a player `i` and an information set `h : H i`. Their children are
-indexed by `C i h`, so every occurrence of that information set has the same choices.
-Each game bundles its tree with `WellFormed`: every `h : H i` occurs at a decision node.
-Thus information sets are nonempty classes of decision nodes, including off-path nodes
-and nodes below zero-probability chance branches. Occurrence is structural, not probabilistic.
-Auxiliary `TreeSemantics` applies to raw subtrees, which may omit some global labels;
-the profile realization maps and strategic form apply only to bundled games.
+private noncomputable def play {ι : Type u} {H : ι → Type v} {C : ∀ i, H i → Type w}
+    (σ : ∀ i, BehaviorStrategy C i) : (t : GameTree ι H C) → PMF (Leaf t)
+  | .leaf _ => PMF.pure PUnit.unit
+  | .chance law child => law.bind fun a => (play σ (child a)).map (Sigma.mk a)
+  | .decision i h child => (σ i h).bind fun a => (play σ (child a)).map (Sigma.mk a)
 
-A pure strategy chooses at every information set, including those off the path of play.
-A mixed strategy distributes over complete pure strategies; players sample independently
-once before play. A behavior strategy distributes over local choices, sampled independently
-at each decision visit. The defining laws give a probability distribution on terminal
-histories for every pure, mixed and behavior profile; `expectedPayoff` gives their real
-expected payoffs. The pure strategic form reuses `StrategicGame`, and compatible chance-free
-profiles recover the outcome of the existing `PerfectInfoGame.Profile`.
+private theorem compatible_payoff {ι : Type u} {H : ι → Type v} {C : ∀ i, H i → Type w}
+    {σ : ∀ i, PureStrategy C i} {t : GameTree ι H C} {p : PerfectInfoGame ι}
+    {τ : PerfectInfoGame.Profile p} (hτ : CompatibleProfile σ t τ) :
+    (play (fun i h => PMF.pure (σ i h)) t).map (leafPayoff t) = PMF.pure τ.outcome := by
+  induction hτ with
+  | leaf v => exact PMF.pure_map _ _
+  | @decision i h n child next e a sub hchoice _ ih =>
+    rw [play, PMF.pure_bind]
+    let k := σ i h
+    let μ : PMF (Leaf (child k)) := play (fun j h' => PMF.pure (σ j h')) (child k)
+    let pay (l : Σ c, Leaf (child c)) := leafPayoff (child l.1) l.2
+    change (μ.map (Sigma.mk (β := fun c => Leaf (child c)) k)).map pay = PMF.pure (sub a).outcome
+    rw [PMF.map_comp]
+    change μ.map (leafPayoff (child k)) = PMF.pure (sub a).outcome
+    exact (ih k).trans (congrArg PMF.pure (congrArg (fun j => (sub j).outcome) hchoice))
 
-The finite player, information-set and choice types and nonempty choice types make explicit
-the finite-game conditions in the source; chance nodes likewise have nonempty finite child
-sets. No perfect-recall assumption or mixed/behavior realization equivalence is asserted.
+/-- **Finite extensive-form games with information sets.** A finite tree has terminal payoff
+vectors, chance nodes with probabilities on their nonempty sets of children, and decision nodes
+at which player $i$ chooses from the menu associated with the node's information set. Every
+information set occurs somewhere in the tree, even if play reaches it with probability zero.
 
-Source: B. von Stengel, "Equilibrium Computation for Two-Player Games in Strategic and
-Extensive Form", in *Algorithmic Game Theory*, Cambridge University Press, 2007,
-§3.7 (information sets and strategies) and §3.10 (leaf probabilities and payoffs). -/
-def_wanted finiteExtensiveFormGame (ι : Type u) (H : ι → Type v)
+A pure plan chooses at every information set. A mixed strategy samples a complete plan once,
+independently across players. A behavior strategy draws from the local choice distribution at
+each visit. Each profile determines a distribution on terminal histories. The pure strategic
+form gives each player the expected terminal payoff. In a compatible chance-free tree, the
+payoff distribution of pure play is concentrated on its perfect-information outcome.
+No perfect recall or equivalence of mixed and behavior strategies is required.
+
+Source: B. von Stengel, [“Equilibrium Computation for Two-Player Games in Strategic and
+Extensive Form”](http://www.maths.lse.ac.uk/Personal/stengel/TEXTE/agt-stengel.pdf), in
+*Algorithmic Game Theory* (2007), §§3.7 and 3.10, for strategic forms and randomization in
+extensive games.
+
+Source: Y. Shoham and K. Leyton-Brown, [*Multiagent
+Systems*](https://www.masfoundations.org/download.html), authors’ revision 1.1 (2010), §5.2,
+Definitions 5.2.1–5.2.2 and the discussion of randomization following them, for information
+sets, complete plans and behavior strategies. -/
+@[no_expose] noncomputable def finiteExtensiveFormGame (ι : Type u) (H : ι → Type v)
     (C : ∀ i, H i → Type w) [Fintype ι] [∀ i, Fintype (H i)]
     [∀ i h, Fintype (C i h)] [∀ i h, Nonempty (C i h)] :
-    Realization ι H C
+    Realization ι H C where
+  treeSemantics := {
+    behaviorDistribution := fun t σ => play σ t
+    behavior_leaf := fun _ _ => rfl
+    behavior_chance := fun _ _ _ => rfl
+    behavior_decision := fun _ _ _ _ => rfl }
+  behaviorDistribution g σ := play σ g.tree
+  behavior_eq _ _ := rfl
+  pureDistribution g σ := play (fun i h => PMF.pure (σ i h)) g.tree
+  pure_eq _ _ := rfl
+  mixedDistribution g σ := (mixedProfileDistribution σ).bind
+    fun s => play (fun i h => PMF.pure (s i h)) g.tree
+  mixed_eq _ _ := rfl
+  toStrategicGame g := {
+    payoff := fun i s => expectedPayoff g.tree (play (fun j h => PMF.pure (s j h)) g.tree) i
+    strategy_nonempty := fun _ => inferInstance }
+  strategic_payoff _ _ _ := rfl
+  perfectInfo_agreement _ _ _ _ := compatible_payoff
 
 end MathlibExt.GameTheory.ExtensiveFormGameWanted
