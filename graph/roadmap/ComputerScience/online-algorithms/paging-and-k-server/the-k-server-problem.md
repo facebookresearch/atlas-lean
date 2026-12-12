@@ -1,15 +1,7 @@
 # The k-server problem
 
-An instance of the $k$-server problem consists of a metric space $(M, d)$, initial positions $s_1, \dots, s_k \in M$ of $k$ servers, and a sequence of requests $r_1, \dots, r_T \in M$ revealed one at a time. Each request must be served, before the next is revealed, by moving some server to the requested point; the cost is the total distance moved. A configuration is a multiset of $k$ points, and the offline optimum is the cheapest sequence of configurations $C_0 = \{s_1, \dots, s_k\}, C_1, \dots, C_T$ with $r_t \in C_t$, where moving between configurations costs the minimum-cost matching distance.
-
-## Expansion
-
-This page becomes ready once these prerequisites are stated:
-
-- Online algorithms as causal request-answer strategies (statement prerequisite; not yet stated)
-- The statement must be checked against the cited sources, which have not been opened
+Let $(M, d)$ be a metric space, not necessarily finite, and $k \ge 1$. A *configuration* is an ordered $k$-tuple of points of $M$, the positions of $k$ servers. The distance between two configurations $A$ and $B$ is the *matching distance* $\min_\pi \sum_{i=1}^k d(A_i, B_{\pi(i)})$ over the permutations $\pi$ of $\{1, \dots, k\}$, so that relabelling the servers is free; the order of the tuple therefore plays no role. The *$k$-server problem* with initial configuration $C_0$ is the [online problem](../competitive-framework/online-problem.md) in which the requests are points of $M$, every finite request sequence is legal, and the answer to a request is a configuration. One by one, points are requested, and each request $r_t$ must be served upon arrival by moving servers to a configuration $C_t$ that contains a server at $r_t$; a trace $(r_1, C_1), \dots, (r_T, C_T)$ is *feasible* when $r_t \in C_t$ for all $t$, and its cost is $\sum_{t=1}^T d(C_{t-1}, C_t)$, the total distance moved by the servers. A deterministic online algorithm is a [strategy](../competitive-framework/strategy.md) that answers each request knowing only the requests so far. The [offline optimum](../competitive-framework/opt-cost.md) for a request sequence is the infimum of the costs of its feasible traces.
 
 ## Sources
 
-- M. S. Manasse, L. A. McGeoch and D. D. Sleator, "Competitive algorithms for server problems", *Journal of Algorithms* 11(2):208–230, 1990
-- E. Koutsoupias and C. H. Papadimitriou, "On the k-server conjecture", *Journal of the ACM* 42(5):971–983, 1995
+- C. Coester and E. Koutsoupias, "Towards the k-server conjecture: A unifying potential, pushing the frontier to the circle", *Proceedings of the 53rd Annual ACM Symposium on Theory of Computing (STOC 2021)*, arXiv:2102.10474: the introduction (requests served one by one on arrival by moving a server to the requested point, the problem typically considered online, the goal being to minimize the total distance traveled by the servers) and Section 2, "The $k$-server problem" (an instance is a metric space, an initial configuration of $k$ points and requests $r_1, \dots, r_T$; a feasible solution is a sequence of configurations with $r_t \in C_t$; its cost is $\sum_t d(C_{t-1}, C_t)$, with $d$ the value of the minimum matching between configurations).
