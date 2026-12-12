@@ -59,7 +59,7 @@ abbrev w10 : Fin 2 → Bool := ![true, false]
 noncomputable abbrev δ01 : StdSimplex ℝ (Fin 2 → Bool) := StdSimplex.single w01
 
 /-- In the orbit `{01, 10}`, the point mass at `01` is minimal only at `10`. -/
-example : orbitMinimizers δ01 {w01, w10} = {w10} := by
+private theorem orbitMinimizers_δ01_pair : orbitMinimizers δ01 {w01, w10} = {w10} := by
   have : Nonempty ({w01, w10} : Finset (Fin 2 → Bool)) := ⟨⟨w10, by decide⟩⟩
   have hmin : ⨅ y : ({w01, w10} : Finset (Fin 2 → Bool)), δ01.weights y = 0 :=
     le_antisymm ((ciInf_le (Finite.bddBelow_range fun y : ({w01, w10} : Finset _) =>
@@ -112,5 +112,113 @@ example (P : StdSimplex ℝ (Fin 2 → Bool)) :
   rw [← lawOf_singleton P x, ← (hlaw 0).map_eq,
     map_measureReal_apply (hXm 0) (measurableSet_singleton x)]
   rfl
+
+/-! ### The jump at zero -/
+
+private abbrev w00 : Fin 2 → Bool := ![false, false]
+private abbrev w11 : Fin 2 → Bool := ![true, true]
+
+private theorem binary_orbits :
+    (Finset.univ : Finset (Fin 2 → Bool)).image coordOrbit = {{w00}, {w11}, {w01, w10}} := by
+  decide
+
+private theorem inf_singleton {α : Type*} [DecidableEq α] (p : α → ℝ) (a : α) :
+    (⨅ x : ({a} : Finset α), p x) = p a := by
+  have : Nonempty ({a} : Finset α) := ⟨⟨a, by simp⟩⟩
+  exact le_antisymm (ciInf_le (Finite.bddBelow_range fun x : ({a} : Finset α) => p x) ⟨a, by simp⟩)
+    (le_ciInf fun x => by rw [Finset.mem_singleton.1 x.2])
+
+private theorem singleton_orbitMinimizers {ι 𝒳 : Type*} [DecidableEq (ι → 𝒳)]
+    (P : StdSimplex ℝ (ι → 𝒳)) (a : ι → 𝒳) : orbitMinimizers P {a} = {a} := by
+  ext y
+  simp only [mem_orbitMinimizers, Finset.mem_singleton, inf_singleton]
+  exact ⟨And.left, fun h => ⟨h, congrArg P.weights h⟩⟩
+
+private theorem inf_δ01_eq_zero {z : Finset (Fin 2 → Bool)} {a : Fin 2 → Bool}
+    (ha : a ∈ z) (hne : a ≠ w01) : (⨅ x : z, δ01.weights x) = 0 := by
+  have : Nonempty z := ⟨⟨a, ha⟩⟩
+  exact le_antisymm ((ciInf_le (Finite.bddBelow_range fun x : z => δ01.weights x)
+    ⟨a, ha⟩).trans (by simp [hne])) (le_ciInf fun x => δ01.weights_nonneg x)
+
+/-- A point mass at the nonconstant word `01` has zero variance and unique orbit minima.
+With repeated observations of that law, the resampled and sampling CDFs are exactly `1`
+at the jump `t = 0`, at every sample size. -/
+example :
+    let μ := lawOf δ01
+    let ℰ := exchangeableDistributions (Fin 2) Bool
+    ∀ᵐ ω ∂μ, ∀ n : ℕ,
+      (bootstrapMeasure (fun _ => ω)).real {y | Real.sqrt (n : ℝ) *
+        (latentWeight ℰ (empiricalDistribution (y n) n) -
+          latentWeight ℰ (empiricalDistribution (fun _ => ω) n)) ≤ 0} = 1 ∧
+      μ.real {x | Real.sqrt (n : ℝ) *
+        (latentWeight ℰ (empiricalDistribution (fun _ => x) n) - latentWeight ℰ δ01) ≤ 0} = 1 := by
+  intro μ ℰ
+  have hU : ∀ z ∈ (Finset.univ : Finset (Fin 2 → Bool)).image coordOrbit,
+      (orbitMinimizers δ01 z).card = 1 := by
+    intro z hz
+    rw [binary_orbits] at hz
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl
+    · simp [singleton_orbitMinimizers]
+    · simp [singleton_orbitMinimizers]
+    · simp [orbitMinimizers_δ01_pair]
+  have hmin (z : Finset (Fin 2 → Bool))
+      (hz : z ∈ (Finset.univ : Finset (Fin 2 → Bool)).image coordOrbit) :
+      (⨅ y : z, δ01.weights y) = 0 := by
+    rw [binary_orbits] at hz
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl
+    · exact inf_δ01_eq_zero (a := w00) (by decide) (by decide)
+    · exact inf_δ01_eq_zero (a := w11) (by decide) (by decide)
+    · exact inf_δ01_eq_zero (a := w10) (by decide) (by decide)
+  have hweight : latentWeight ℰ δ01 = 0 := by
+    rw [(latentWeight_exchangeableDistributions δ01).2.1]
+    exact Finset.sum_eq_zero fun z hz => by rw [hmin z hz, mul_zero]
+  have hV : (∑ z ∈ (Finset.univ : Finset (Fin 2 → Bool)).image coordOrbit,
+      (z.card : ℝ) ^ 2 * (⨅ y : z, δ01.weights y)) - latentWeight ℰ δ01 ^ 2 = 0 := by
+    rw [Finset.sum_eq_zero (fun z hz => by rw [hmin z hz, mul_zero]), hweight]
+    norm_num
+  have h := latentWeight_bootstrap_cdf_of_variance_zero (μ := μ) δ01 (fun _ => id)
+    (lawOf_singleton δ01)
+    (fun _ => ⟨measurable_id.aemeasurable, measurable_id.aemeasurable, rfl⟩) hU hV
+  filter_upwards [h] with ω hω n
+  simpa using hω n 0
+
+private abbrev u0 : Fin 1 → Bool := fun _ => false
+private abbrev u1 : Fin 1 → Bool := fun _ => true
+
+/-- For a point mass on a one-coordinate word the weight is one and the variance is zero.
+The bootstrap CDF is zero below the jump, including with the empty-sample convention. -/
+example :
+    let P : StdSimplex ℝ (Fin 1 → Bool) := StdSimplex.single u0
+    let ℰ := exchangeableDistributions (Fin 1) Bool
+    ∀ᵐ ω ∂lawOf P, ∀ n : ℕ, (bootstrapMeasure (fun _ => ω)).real {y | Real.sqrt (n : ℝ) *
+      (latentWeight ℰ (empiricalDistribution (y n) n) -
+        latentWeight ℰ (empiricalDistribution (fun _ => ω) n)) ≤ -1} = 0 := by
+  intro P ℰ
+  have horbits : (Finset.univ : Finset (Fin 1 → Bool)).image coordOrbit = {{u0}, {u1}} := by
+    decide
+  have hU : ∀ z ∈ (Finset.univ : Finset (Fin 1 → Bool)).image coordOrbit,
+      (orbitMinimizers P z).card = 1 := by
+    intro z hz
+    rw [horbits] at hz
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl <;> simp [singleton_orbitMinimizers]
+  have hne : ({u0} : Finset (Fin 1 → Bool)) ∉ ({{u1}} : Finset (Finset (Fin 1 → Bool))) := by
+    decide
+  have h01 : u1 ≠ u0 := by decide
+  have hweight : latentWeight ℰ P = 1 := by
+    rw [(latentWeight_exchangeableDistributions P).2.1, horbits, Finset.sum_insert hne]
+    simp [P, h01]
+  have hV : (∑ z ∈ (Finset.univ : Finset (Fin 1 → Bool)).image coordOrbit,
+      (z.card : ℝ) ^ 2 * (⨅ y : z, P.weights y)) - latentWeight ℰ P ^ 2 = 0 := by
+    rw [horbits, Finset.sum_insert hne, hweight]
+    simp [P, h01]
+  have h := latentWeight_bootstrap_cdf_of_variance_zero (μ := lawOf P) P (fun _ => id)
+    (lawOf_singleton P)
+    (fun _ => ⟨measurable_id.aemeasurable, measurable_id.aemeasurable, rfl⟩) hU hV
+  filter_upwards [h] with ω hω n
+  have hneg : ¬ (0 : ℝ) ≤ -1 := by norm_num
+  simpa only [id_eq, hneg, ↓reduceIte, ℰ] using (hω n (-1)).1
 
 end MathlibExtTest.Probability.Statistics.LatentWeightAsymptotics
