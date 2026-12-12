@@ -58,43 +58,47 @@ def walkWeight {V : Type*} (G : SimpleGraph V) (w : V → V → ℝ) {u v : V} :
   | .nil' _ => 0
   | .cons' a b _ _ p => w a b + walkWeight G w p
 
-structure RNNIGraphData (n : ℕ) (ρ : ℝ) where
-  /-- The graph on ranked trees: edges are exactly the rank and NNI moves. -/
-  graph : SimpleGraph (RankedHistory n)
-  /-- Edge weights on ordered pairs: `ρ` on rank moves, `1` on NNI moves. -/
-  weight : RankedHistory n → RankedHistory n → ℝ
-  /-- The RNNI distance: infimum of total weights of joining walks. -/
-  dist : RankedHistory n → RankedHistory n → ℝ
-  /-- Adjacency is exactly the two move relations. -/
-  adj_iff : ∀ T R : RankedHistory n, graph.Adj T R ↔ RankMove T R ∨ NNIMove T R
-  /-- Rank moves have weight `ρ`. -/
-  weight_rank : ∀ T R : RankedHistory n, RankMove T R → weight T R = ρ
-  /-- NNI moves have weight `1`. -/
-  weight_nni : ∀ T R : RankedHistory n, NNIMove T R → weight T R = 1
-  /-- The distance is the infimum of total weights of joining walks. -/
-  dist_eq : ∀ T R : RankedHistory n,
-    dist T R = sInf {c : ℝ | ∃ p : graph.Walk T R, walkWeight graph weight p = c}
-  /-- At `ρ = 1` the graph is connected. -/
-  connected_of_rho_one : ρ = 1 → graph.Connected
-
 /-- **RNNI graph of ranked phylogenetic trees** (Collienne–Gavryushkin 2021, section
-"Definitions and background results"). For `n ≥ 1` and a real `ρ ≥ 0`, `RNNI(ρ)` is the
-graph data over the ranked trees on `n` leaves: vertices are the ranked labeled histories
-`RankedHistory n` (leaves labelled by `Fin n`, internal-node ranks `1, …, n - 1`), two trees
-are adjacent exactly for a rank move or an NNI move on consecutive ranks (defined via the
-cluster representation `clustersOf`, where `clustersOf T i` is the leaf set merged at rank
-`i.val + 1`), rank moves have weight `ρ`, NNI moves have weight `1`, and the RNNI distance
-is the infimum of total walk weights over joining walks. A rank move transposes the
-clusters at two consecutive ranks when they are disjoint; an NNI move rewires an edge
-joining consecutively ranked nodes, keeping every other cluster and splitting the same
-parent cluster into the same three blocks. At `ρ = 1` every specified weight is `1` and
-the graph is connected. Trees have `n ≥ 1` leaves: `hn` excludes the degenerate `n = 0`
-case.
+"Definitions and background results"). The vertices are the ranked labeled histories
+`RankedHistory n` (leaves labelled by `Fin n`, internal-node ranks `1, …, n - 1`), and two
+distinct trees are adjacent when one is obtained from the other by a rank move or an NNI move
+on consecutive ranks (defined via the cluster representation `clustersOf`, where
+`clustersOf T i` is the leaf set merged at rank `i.val + 1`). A rank move transposes the
+clusters at two consecutive ranks when they are disjoint; an NNI move rewires an edge joining
+consecutively ranked nodes, keeping every other cluster and splitting the same parent cluster
+into the same three blocks. `SimpleGraph.fromRel` makes the move relation symmetric and drops
+loops.
 
 Source: L. Collienne and A. Gavryushkin, "Computing nearest neighbour interchange
 distances between ranked phylogenetic trees", Journal of Mathematical Biology 82 (2021),
 article 8, https://doi.org/10.1007/s00285-021-01567-5 (PMC7835203; section "Definitions
 and background results"). -/
-public def_wanted rnniGraph (n : ℕ) (ρ : ℝ) (hρ : 0 ≤ ρ) (hn : 1 ≤ n) : RNNIGraphData n ρ
+def rnniGraph (n : ℕ) : SimpleGraph (RankedHistory n) :=
+  SimpleGraph.fromRel fun T R => RankMove T R ∨ NNIMove T R
+
+open Classical in
+/-- **RNNI edge weights.** The weight of the ordered pair `(T, R)` is `ρ` when `R` is obtained
+from `T` by a rank move and `1` otherwise, so NNI moves have weight `1`; a pair that is both a
+rank move and an NNI move has weight `ρ`, and pairs that are not edges, which no walk uses,
+have weight `1`. -/
+noncomputable def rnniWeight {n : ℕ} (ρ : ℝ) (T R : RankedHistory n) : ℝ :=
+  if RankMove T R then ρ else 1
+
+/-- **RNNI distance.** The infimum of the total weights `walkWeight` of the walks joining `T`
+and `R` in `rnniGraph n`, with edges weighted by `rnniWeight ρ`. As `sInf` of the empty set
+of reals is `0`, a disconnected pair has distance `0`. The values are meaningful only for
+`ρ ≥ 0`: for `ρ < 0` the set of walk weights can be unbounded below, and `sInf` of such a
+set is also the junk value `0`. -/
+noncomputable def rnniDist {n : ℕ} (ρ : ℝ) (T R : RankedHistory n) : ℝ :=
+  sInf {c : ℝ | ∃ p : (rnniGraph n).Walk T R, walkWeight (rnniGraph n) (rnniWeight ρ) p = c}
+
+/-- **RNNI graph is connected.** For `n ≥ 1`, any two ranked trees on `n` leaves are joined by
+a walk in `rnniGraph n`, that is, by a sequence of rank moves and NNI moves.
+
+Source: L. Collienne and A. Gavryushkin, "Computing nearest neighbour interchange
+distances between ranked phylogenetic trees", Journal of Mathematical Biology 82 (2021),
+article 8, https://doi.org/10.1007/s00285-021-01567-5 (PMC7835203; section "Definitions
+and background results"; constructively Proposition 1, the algorithm FindPath). -/
+public theorem_wanted rnniGraph_connected {n : ℕ} (hn : 1 ≤ n) : (rnniGraph n).Connected
 
 end WantedExt.Biology.RNNIGraphWanted
