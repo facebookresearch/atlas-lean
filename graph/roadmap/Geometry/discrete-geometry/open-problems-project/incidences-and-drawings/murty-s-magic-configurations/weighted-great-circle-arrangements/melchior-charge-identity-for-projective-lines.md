@@ -20,7 +20,7 @@ $$
 
 ## Remarks
 
-Since only the coefficient of $t_2$ is positive, the identity bounds the number of ordinary vertices from below, which is Melchior's proof of the dual Sylvester–Gallai statement.
+The source's claims beyond the statement above. Felsner writes: "Observe that in the definition of $Y$ only the coefficient of $t_2$ is positive, it is 1. This gives a strengthening of Proposition 5.2 in its dual form." (p. 73)
 
 ## Depends on
 

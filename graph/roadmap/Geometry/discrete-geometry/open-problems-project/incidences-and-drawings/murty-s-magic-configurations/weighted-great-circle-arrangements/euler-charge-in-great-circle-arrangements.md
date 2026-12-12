@@ -17,7 +17,7 @@ This is the total charge when a face of size $k$ and a vertex incident to $k$ ci
 
 ## Proof sketch
 
-The blue circles form a spherical great-circle arrangement in their own right, so the
+If every blue circle passes through one antipodal pair of points, the arrangement of $n\ge2$ blue circles has two vertices, each on all $n$ circles, $2n$ edges and $2n$ digons, so the charge is $-2n + 2(n-3) = -6$. Otherwise the blue circles form a spherical great-circle arrangement not of that kind, so the
 [incidence counts in a spherical great-circle arrangement](incidence-counts-in-great-circle-arrangements.md)
 apply to it: with $v$, $e$ and $f$ its numbers of vertices, edges and faces,
 $\sum_k t_k = v$, $\sum_k k\,t_k = e$, $\sum_k f_k = f$ and $\sum_k k\,f_k = 2e$. Hence
@@ -32,10 +32,8 @@ once there are at least two blue circles.
 
 ## Remarks
 
-The same computation in the projective plane, where Euler's formula reads $f_0-f_1+f_2=1$, is
-[Melchior's charge identity](melchior-charge-identity-for-projective-lines.md), whose value is
-$3$; the sphere is the double cover of the projective plane, which is why the total here is
-$-6$ rather than $-3$ with the signs of the page's charges.
+Compare [Melchior's charge identity](melchior-charge-identity-for-projective-lines.md) for
+projective arrangements.
 
 ## Sources
 
