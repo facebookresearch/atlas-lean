@@ -24,6 +24,7 @@ The separating Noether number $\beta_{\mathrm{sep}}^{\mathbb Q}(C_4)$ is four: f
 
 - [Regular functions](../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/regular-function.md), for monomials in the four coordinate functions.
 - [Evaluation of a regular function at a point](../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/aeval.md), to evaluate orbit sums at the two specified vectors.
+- [Orbit sums form a basis of the invariant subspace](../../../GroupTheory/characters-of-finite-groups/permutation-characters/orbits-and-double-transitivity/orbit-sums-basis-of-the-invariants.md), applied to the cyclic permutation of the degree-$d$ monomials in four variables. For $d=1,2,3$, agreement on their orbit sums gives agreement on every invariant of those degrees (Proposition 2, p. 5).
 
 Domokos’s proof of Proposition 2, p. 5, compares invariant monomial orbit sums at the given vectors. Its upper bound for arbitrary rational representations uses the nonmodular Noether bound and the separation inequality recalled in §2, (2), p. 2; it is not a consequence of evaluating just one quartic.
 

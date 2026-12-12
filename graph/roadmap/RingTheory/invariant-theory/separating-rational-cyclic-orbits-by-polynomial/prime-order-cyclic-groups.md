@@ -23,6 +23,7 @@ These statements separate rational vectors, not just vectors satisfying a generi
 
 - [Embedding a cyclotomic extension of the rationals](../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/exists-ring-hom-zeta-eq-of-is-cyclotomic.md), for realizing the $p$th cyclotomic field inside $\mathbb C$.
 - [Second orthogonality relation for characters](../../../RepresentationTheory/finite-group-representations/characters-of-representations/column-orthogonality.md), for the character identity used in the change of basis (7).
+- [Orbit sums form a basis of the invariant subspace](../../../GroupTheory/characters-of-finite-groups/permutation-characters/orbits-and-double-transitivity/orbit-sums-basis-of-the-invariants.md), applied to the permutation of degree-$d$ monomials in the regular coordinates. For $K=\mathbb Q(\zeta_p)$, Domokos uses that the rational invariants in each degree span the invariants of that degree over $K$. Thus equality on rational invariants through degree three gives equality on the character-coordinate invariants in (8) (proof of Theorem 1, p. 4).
 - [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §5 for irreducibility of the cyclotomic polynomial over $\mathbb Q$.
 - [Maschke's theorem: invariant complements](../../../RepresentationTheory/representations-of-groups/semisimple-representations/maschke-invariant-complement.md), for the semisimplicity input; its Remarks include the form valid when the group order is nonzero in the coefficient field.
 
