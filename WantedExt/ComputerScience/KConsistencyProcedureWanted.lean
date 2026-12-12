@@ -129,9 +129,10 @@ exactly when every terminal relation is nonempty (`Succeeds`). This construction
 decomposition.
 
 Each strict command removes a tuple, and the command count is bounded by
-`(1 + databaseSize D q)^k * (1 + querySize q)^k`. A naive implementation whose initialization
-and each search-and-semijoin phase have the same bound therefore runs in
-`O(‖D‖^(2*k) * ‖q‖^(2*k))` time for fixed `k`.
+`(1 + databaseSize D q)^k * (1 + querySize q)^k`. This explicit bound, in the file's
+`databaseSize` and `querySize` rather than the source's size measures, is derived here. The source
+instead gives the asymptotic step bound `O(‖D‖^k * ‖q‖^k)`. Its resulting running-time bound
+`O(‖D‖^(2*k) * ‖q‖^(2*k))` for fixed `k` is not stated by this declaration.
 
 Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
 Data*, preliminary version of 19 August 2022, Algorithm 9 and the running-time analysis following
