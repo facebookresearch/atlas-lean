@@ -1,6 +1,6 @@
 # Brauer’s restriction test for virtual characters
 
-Let $G$ be a finite group and $f:G\to\mathbb C$ a class function. Then $f\in R(G)$ if and only if $f|_E\in R(E)$ for every elementary subgroup $E\le G$. Here $R$ denotes the ring of virtual complex characters.
+Let $G$ be a finite group and $f:G\to\mathbb C$ a class function. Then $f\in R(G)$ if and only if $f|_E\in R(E)$ for every elementary subgroup $E\le G$ (a subgroup that is the direct product of a $p$-group and a cyclic group of order prime to $p$, for some prime $p$). Here $R$ denotes the ring of virtual complex characters.
 
 ## Depends on
 
