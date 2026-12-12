@@ -7,12 +7,19 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-/-! # Sackin index of a rooted tree -/
+/-! # Sackin index of a rooted tree
+
+The Sackin index `WantedExt.Biology.SackinIndexWanted.sackinIndex` of a finite unlabelled rooted
+tree, the sum of its leaf depths, together with the rooted-tree representatives, their
+root-preserving isomorphism classes and the vertex data it is built from. A root-preserving
+isomorphism preserves graph distance from the root, hence children, leaves and depths, so the
+leaf-depth sum is constant on isomorphism classes. The declarations keep the full names under
+which they were stated with the wanted definition, so their pages stay linked.
+-/
 
 @[expose] public section
 
@@ -67,6 +74,33 @@ def rootedTreeSetoid : Setoid RootedTreeRep where
 considered up to root-preserving isomorphism. -/
 def RootedTree : Type := Quotient rootedTreeSetoid
 
+-- A root-preserving isomorphism maps the children of a vertex onto the children of its image.
+theorem mem_children_iso {T U : RootedTreeRep} (e : T.graph ≃g U.graph) (he : e T.root = U.root)
+    (v w : Fin T.vertexCount) :
+    e w ∈ children U.graph U.root (e v) ↔ w ∈ children T.graph T.root v := by
+  classical
+  simp only [children, Finset.mem_filter, Finset.mem_univ, true_and]
+  rw [← he, e.map_adj_iff, e.dist_eq, e.dist_eq]
+
+-- A root-preserving isomorphism maps leaves onto leaves.
+theorem mem_leaves_iso {T U : RootedTreeRep} (e : T.graph ≃g U.graph) (he : e T.root = U.root)
+    (v : Fin T.vertexCount) : e v ∈ leaves U ↔ v ∈ leaves T := by
+  classical
+  simp only [leaves, Finset.mem_filter, Finset.mem_univ, true_and,
+    Finset.eq_empty_iff_forall_notMem]
+  constructor
+  · intro h w hw
+    exact h (e w) ((mem_children_iso e he v w).2 hw)
+  · intro h w hw
+    have hw' : e (e.symm w) ∈ children U.graph U.root (e v) := by simpa using hw
+    exact h (e.symm w) ((mem_children_iso e he v (e.symm w)).1 hw')
+
+-- A root-preserving isomorphism preserves depth.
+theorem depth_iso {T U : RootedTreeRep} (e : T.graph ≃g U.graph) (he : e T.root = U.root)
+    (v : Fin T.vertexCount) : depth U (e v) = depth T v := by
+  simp only [depth]
+  rw [← he, e.dist_eq]
+
 /-- The Sackin index of a finite rooted tree is the sum of its leaf depths, where depth
 counts edges from the root. Every inner vertex has at least two children; binary trees
 are included without restricting to them. The singleton tree has its root as its only
@@ -76,8 +110,14 @@ leaves are unlabelled and children unordered.
 Source: M. Fischer, "Extremal values of the Sackin tree balance index", Annals of
 Combinatorics 25 (2021), 515–541, Section 2 and Definition 2,
 https://doi.org/10.1007/s00026-021-00539-2 (also arXiv:1801.10418v6). -/
-public def_wanted sackinIndex :
+noncomputable def sackinIndex :
     {S : RootedTree → ℕ // ∀ T : RootedTreeRep,
-      S (Quotient.mk rootedTreeSetoid T) = ∑ x ∈ leaves T, depth T x}
+      S (Quotient.mk rootedTreeSetoid T) = ∑ x ∈ leaves T, depth T x} :=
+  ⟨Quotient.lift (fun T => ∑ x ∈ leaves T, depth T x) (by
+    rintro T U ⟨e, he⟩
+    exact Finset.sum_nbij' e e.symm (fun a ha => (mem_leaves_iso e he a).2 ha)
+      (fun b hb => (mem_leaves_iso e he (e.symm b)).1 (by simpa using hb))
+      (fun a _ => e.symm_apply_apply a) (fun b _ => e.apply_symm_apply b)
+      (fun a _ => (depth_iso e he a).symm)), fun _ => rfl⟩
 
 end WantedExt.Biology.SackinIndexWanted
