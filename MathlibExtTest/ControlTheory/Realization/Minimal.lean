@@ -47,10 +47,37 @@ example : oneState.Canonical := by
     norm_num [Triple.markov, oneState, Matrix.mul_apply] at h
   · omega
 
--- No direct feedthrough: the next Hankel block captures a genuine delayed response.
-example : hankel delayed.markov 1 1 (0, 0) (0, 0) = 0 ∧
-    hankel delayed.markov 2 1 (1, 0) (0, 0) = 1 := by
-  norm_num [hankel, Triple.markov, delayed, Matrix.mul_apply, Fin.sum_univ_two]
+-- The sole block of O₁R₁ is zero; the sole block of O₁AR₁ is the delayed nonzero response.
+example : (delayed.observability 1 * reachabilityMatrix delayed.A delayed.B 1) (0, 0) (0, 0) = 0 ∧
+    (delayed.observability 1 * delayed.A * reachabilityMatrix delayed.A delayed.B 1)
+      (0, 0) (0, 0) = 1 := by
+  constructor
+  · rw [delayed.hankel_factor 1 1]
+    norm_num [hankel, Triple.markov, delayed, Matrix.mul_apply, Fin.sum_univ_two]
+  · rw [delayed.hankel_shift 1 1]
+    change hankel delayed.markov 2 1 (1, 0) (0, 0) = 1
+    norm_num [hankel, Triple.markov, delayed, Matrix.mul_apply, Fin.sum_univ_two]
+
+-- The two-block Hankel matrix swaps the two coordinates, so no smaller triple can realize it.
+example : delayed.Minimal := by
+  let H := hankel delayed.markov 2 2
+  have swap_sq : H * H = 1 := by
+    have ends : ∀ i : Fin 2, i = 0 ∨ i = 1 := by decide
+    have oneIndex : ∀ i : Fin 1, i = 0 := by decide
+    apply Matrix.ext
+    rintro ⟨i, a⟩ ⟨j, b⟩
+    rw [oneIndex a, oneIndex b]
+    rcases ends i with rfl | rfl <;> rcases ends j with rfl | rfl <;>
+      norm_num [H, hankel, Triple.markov, delayed, Matrix.mul_apply,
+        Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.one_apply, pow_succ]
+  have onto : Function.Surjective H.mulVec := fun y =>
+    ⟨H *ᵥ y, by rw [mulVec_mulVec, swap_sq, one_mulVec]⟩
+  have hr : H.rank = 2 := by
+    simpa using Matrix.mulVec_surjective_iff_rank_eq_card.mp onto
+  intro k U hU
+  have hu := U.hankel_rank_le 2 2
+  rw [hU] at hu
+  exact hr ▸ hu
 
 private theorem reach_rank_ne : (reachabilityMatrix unreachable.A unreachable.B 2).rank ≠ 2 := by
   intro h

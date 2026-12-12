@@ -185,7 +185,7 @@ theorem reachability_span_stable (A : Matrix (Fin n) (Fin n) K) (B : Matrix (Fin
 /-- Canonical triples attain Hankel rank equal to the state dimension, for both horizons
 at least that dimension, including the zero-dimensional case.
 
-Source: E. D. Sontag, [*Mathematical Control Theory*](https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf), 2nd ed., Springer, 1998, Corollary 6.5.7, p. 286. -/
+Source: E. D. Sontag, [*Mathematical Control Theory*](https://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf), 2nd ed., Springer, 1998, Corollary 6.5.7, pp. 285–286. -/
 theorem Triple.hankel_rank_of_canonical {T : Triple K n m p} (h : T.Canonical)
     (s t : ℕ) (hs : n ≤ s) (ht : n ≤ t) : (hankel T.markov s t).rank = n := by
   have stable {a : ℕ} (A : Matrix (Fin n) (Fin n) K) (B : Matrix (Fin n) (Fin a) K)
