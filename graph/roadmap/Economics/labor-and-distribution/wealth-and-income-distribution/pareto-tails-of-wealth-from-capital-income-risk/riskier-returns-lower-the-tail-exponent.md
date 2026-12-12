@@ -3,11 +3,13 @@
 
 Let $a \colon I \to (0, \infty)$ be convex on an interval $I$, and let $r$ and $r'$ be $I$-valued random variables such that $r'$ is riskier than $r$ in the convex order: $\mathbb E[g(r')] \ge \mathbb E[g(r)]$ for every convex $g \colon I \to \mathbb R$ for which both expectations exist. Suppose that $\alpha = a(r)$ and $\alpha' = a(r')$ both satisfy the hypotheses of [the tail exponent equation](the-tail-exponent-equation-has-a-unique-positive-root.md), with roots $\mu$ and $\mu'$. If $\mu \ge 1$, then $\mu' \le \mu$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The tail exponent equation has a unique positive root](the-tail-exponent-equation-has-a-unique-positive-root.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The tail exponent equation has a unique positive root](the-tail-exponent-equation-has-a-unique-positive-root.md): the sign of $\mathbb E[\alpha'^s] - 1$ on either side of $\mu'$.
 
