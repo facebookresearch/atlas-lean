@@ -108,12 +108,16 @@ private theorem domain_eq_singleton :
   constructor
   · rintro ⟨⟨h₀, h₁⟩, ⟨h₂, h₃⟩⟩
     ext i
-    fin_cases i <;> change _ = (1 : ℝ) <;> linarith
+    fin_cases i
+    · change x 0 = (1 : ℝ)
+      linarith
+    · change x 1 = (1 : ℝ)
+      linarith
   · rintro rfl
     change ((1 : ℝ) - 1 ≤ 0 ∧ -(1 - 1) ≤ 0) ∧ (1 - 1 ≤ 0 ∧ -(1 - 1) ≤ 0)
     norm_num
 
-private noncomputable def lpMetric (p : ℝ≥0∞) [Fact (1 ≤ p)] :
+private noncomputable abbrev lpMetric (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     MetricSpace (EuclideanSpace ℝ (Fin 2)) :=
   let e := (WithLp.equiv 2 (Fin 2 → ℝ)).trans (WithLp.equiv p (Fin 2 → ℝ)).symm
   MetricSpace.induced e e.injective inferInstance
@@ -121,8 +125,9 @@ private noncomputable def lpMetric (p : ℝ≥0∞) [Fact (1 ≤ p)] :
 private theorem violation_singleton (m : MetricSpace (EuclideanSpace ℝ (Fin 2))) :
     singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 m =
       ENNReal.ofReal (m.dist 0 ones) := by
-  rw [NumericalTrace.violationDegree, domain_eq_singleton, Metric.infEDist_singleton]
-  exact m.edist_dist _ _
+  rw [NumericalTrace.violationDegree, domain_eq_singleton]
+  exact (@Metric.infEDist_singleton _ (@PseudoMetricSpace.toPseudoEMetricSpace _
+    m.toPseudoMetricSpace) 0 ones).trans (m.edist_dist _ _)
 
 -- Fix both the formula and constants: only the distance on the two coordinates changes.
 example : singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 = ENNReal.ofReal (√2) ∧
