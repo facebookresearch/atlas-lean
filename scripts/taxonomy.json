@@ -28643,7 +28643,6 @@
   "WantedExt/Complexity/NPComplete/ZhedWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Tilings, packings and puzzles"},
   "WantedExt/ComputerScience/AggregateCombineGNNWanted": {"to": "ComputerScience/machine-learning", "title": "Graph neural network verification"},
   "WantedExt/ComputerScience/AjtaiBaseDecompositionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
-  "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "WantedExt/ComputerScience/AsynchronousStochasticApproximationBoundednessWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Temporal-difference learning"},
   "WantedExt/ComputerScience/AttackerKnowledgeWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
   "WantedExt/ComputerScience/AttentionNadarayaWatsonWanted": {"to": "ComputerScience/machine-learning/attention-and-low-rank-adaptation", "title": "In-context learning theory"},
