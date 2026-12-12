@@ -21,7 +21,7 @@ A WE + VPL formula is built from word equations and atoms $x \in K$ using the Bo
 
 ## Expansion
 
-Normalize a one-tape deterministic Turing machine recognizing $L$ so that it has a left-end marker, one accepting state, and a fixed final head position. Encode an accepting computation as equal-length configurations in a palindromic arrangement. The source constructs a visibly pushdown automaton $E$ that checks adjacent configurations, uses the offset-copy language $L_2$ to carry the result of one checked step into the next, and combines these constraints with word equations in $\varphi$ so that the distinguished variable is exactly the input word. The Turing-machine normal form and the $E$/$L_2$/$\varphi$ construction are internal to the source.
+Normalize a one-tape deterministic Turing machine recognizing $L$ so that it has a left-end marker, one accepting state, and its head scans the leftmost blank cell at acceptance. Encode an accepting computation as equal-length configurations in a palindromic arrangement. The source builds a visibly pushdown automaton $E$ that checks each step between adjacent configurations ($L_1$). It uses the mirrored-copy language $L_2 = \{z\,\bot\,f(z) : z \in \Sigma_c^*\}$ together with word equations that concatenate earlier variables and constants to copy each step's result to the next pair with a one-configuration offset, which no visibly pushdown language expresses alone. A further word equation extracts the input word as the distinguished variable. The Turing-machine normal form and the $E$/$L_2$/$\varphi$ construction are internal to the source.
 
 ## Sources
 
