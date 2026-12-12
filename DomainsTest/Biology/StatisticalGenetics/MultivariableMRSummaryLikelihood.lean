@@ -32,6 +32,31 @@ example (x₁ x₂ x₃ u : ℝ) :
       ((3 / 10) * x₁ + (-1 / 10) * x₃ + u) = 1 / 20 := by
   convert mediated_outcome_change (3 / 10) 0 (-1 / 10) (1 / 2) x₁ x₂ x₃ u 1 using 1 <;> ring
 
+private def unitErrors (ι : Type) [Fintype ι] [DecidableEq ι] : SamplingErrors ι where
+  se _ := 1
+  se_pos _ := zero_lt_one
+  corr := 1
+  corr_self _ := one_apply_eq _
+  corr_posDef := Matrix.PosDef.one
+
+private theorem unitErrors_covariance (ι : Type) [Fintype ι] [DecidableEq ι] :
+    (unitErrors ι).covariance = 1 := by
+  ext i j
+  simp [SamplingErrors.covariance, unitErrors]
+
+/- With one exposure and unit error variances, fixing the direct effect at one gives the
+average of the exposure and outcome estimates as the GLS estimate of the latent association. -/
+example (z : Fin 1 → Option (Fin 1) → ℝ) :
+    profiledAssociations (fun _ => unitErrors _) z (fun _ => 1) 0 0 =
+      (z 0 (some 0) + z 0 none) / 2 := by
+  simp only [profiledAssociations, of_apply, unitErrors_covariance,
+    MathlibExt.Probability.Statistics.GeneralizedLeastSquaresBridge.glsEstimator,
+    MathlibExt.Probability.Statistics.GeneralizedLeastSquares.glsMatrix,
+    inv_one, Matrix.mul_one, nuisanceDesign]
+  rw [Matrix.inv_subsingleton]
+  norm_num [Matrix.mulVec, dotProduct, Matrix.mul_apply, Fintype.sum_option, Fin.sum_univ_one,
+    Matrix.diagonal_mul, Ring.inverse_eq_inv] <;> ring
+
 /- Without variants the likelihood is the empty product; no effect is distinguished. -/
 example {K : ℕ} (e : Fin 0 → SamplingErrors (Option (Fin K))) (z ξ β) :
     summaryLikelihood e z ξ β = 1 := by simp [summaryLikelihood]

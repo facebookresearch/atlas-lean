@@ -127,7 +127,12 @@ theorem summaryMean_injective_iff {J K : ℕ} (ξ : Matrix (Fin J) (Fin K) ℝ) 
   · intro h b c heq
     exact h (funext fun j => congrFun (congrFun heq j) none)
 
-private def nuisanceDesign {K : ℕ} (β : Fin K → ℝ) : Matrix (Option (Fin K)) (Fin K) ℝ :=
+/-- For fixed direct effects `β` on `K` exposures the nuisance design has the `K` identity
+rows at the exposure coordinates and the row `βᵀ` at the outcome. Applied to one instrument's
+latent association vector it gives that instrument's summary mean.
+
+Sources: Burgess and Thompson (2015), equation (1), doi:10.1093/aje/kwu283. -/
+def nuisanceDesign {K : ℕ} (β : Fin K → ℝ) : Matrix (Option (Fin K)) (Fin K) ℝ :=
   of fun i => match i with
     | none => β
     | some k => (1 : Matrix (Fin K) (Fin K) ℝ) k
@@ -242,13 +247,22 @@ Sources: Burgess and Thompson (2015), Methods, following equation (1), doi:10.10
 theorem parameter_count (J K : ℕ) :
     Fintype.card ((Fin J × Fin K) ⊕ Fin K) = K * (J + 1) := by simp; ring
 
-private def effectDesign {J K : ℕ} (ξ : Matrix (Fin J) (Fin K) ℝ) :
+/-- For `J` instruments and `K` fixed latent exposure associations per instrument, this
+stacked design has the instrument's association row at its outcome coordinate, and zero
+at all exposure coordinates. It multiplies the unknown direct-effect vector.
+
+Sources: Derived here from Burgess and Thompson (2015), equation (1), doi:10.1093/aje/kwu283. -/
+def effectDesign {J K : ℕ} (ξ : Matrix (Fin J) (Fin K) ℝ) :
     Matrix (Fin J × Option (Fin K)) (Fin K) ℝ := of fun p =>
   match p.2 with
   | none => ξ p.1
   | some _ => 0
 
-private def effectOffset {J K : ℕ} (ξ : Matrix (Fin J) (Fin K) ℝ) :
+/-- For fixed latent exposure associations, the offset in the stacked mean equals those
+associations at each exposure and equals zero at every outcome coordinate.
+
+Sources: Derived here from Burgess and Thompson (2015), equation (1), doi:10.1093/aje/kwu283. -/
+def effectOffset {J K : ℕ} (ξ : Matrix (Fin J) (Fin K) ℝ) :
     Fin J × Option (Fin K) → ℝ := fun p => summaryMean (ξ p.1) 0 p.2
 
 private theorem effectDesign_mean {J K : ℕ} (ξ : Matrix (Fin J) (Fin K) ℝ) (b : Fin K → ℝ) :
