@@ -4,6 +4,7 @@
 - [FPT time](fpttime.md)
 - [Fixed-parameter tractable problems](fpt.md)
 - [FPT-reductions](fptreduces.md)
+- [FPT-reductions compose, and FPT is closed under FPT-reductions](fpt-reductions-compose-and-fpt-is-closed-under-them.md)
 - [Instance compression of parametric problems](instance-compression-of-parametric-problems.md)
 - [OR-SAT is not compressible unless NP ⊆ coNP/poly](or-sat-is-not-compressible-unless-np-in-conp-poly.md)
 - [Succinct PCPs for SAT and self-compression](succinct-pcps-for-sat-and-self-compression.md)

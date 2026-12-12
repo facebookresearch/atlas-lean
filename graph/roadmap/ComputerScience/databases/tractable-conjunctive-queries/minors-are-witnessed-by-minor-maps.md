@@ -5,6 +5,9 @@ from a subgraph of $G$ by contracting edges, if and only if there is a [minor ma
 moreover $G$ is connected, $H$ has at least one vertex and $H$ is a minor of $G$, then there is an onto minor map from
 $H$ to $G$.
 
+Neither source states the hypothesis that $H$ has a vertex; without it the claim fails for the graph with no vertices,
+whose only minor map is empty.
+
 ## Depends on
 
 - [Minor maps](minor-maps.md)

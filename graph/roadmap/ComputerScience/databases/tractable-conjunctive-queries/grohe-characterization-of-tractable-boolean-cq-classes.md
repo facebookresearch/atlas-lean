@@ -28,6 +28,7 @@ queries in $\mathcal C$. The following are equivalent:
 - [Conjunctive queries whose core has bounded generalized hypertreewidth](cqs-whose-core-has-bounded-ghw-are-tractable.md)
 - [Bounded arity makes treewidth and generalized hypertreewidth equivalent for Boolean queries](bounded-arity-treewidth-and-generalized-hypertreewidth.md)
 - [Evaluation is W(1)-hard for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md)
+- [FPT-reductions compose, and FPT is closed under FPT-reductions](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt-reductions-compose-and-fpt-is-closed-under-them.md)
 
 ## Sources
 
