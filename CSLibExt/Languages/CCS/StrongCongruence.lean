@@ -94,6 +94,22 @@ theorem choiceLift_isSimulation
       · obtain ⟨next', hnext', hrel'⟩ := hright hrightRel action _ hstep
         exact ⟨next', .choiceRight hnext', .right hrel'⟩
 
+omit [DecidableEq Name] in
+/-- Flipping a choice-lifted relation gives the choice lift of the flipped relations. -/
+private theorem flip_choiceLift
+    (leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop) :
+    flip (ChoiceLift leftRel rightRel) = ChoiceLift (flip leftRel) (flip rightRel) := by
+  have hflip : ∀ {leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop}
+      {source target}, ChoiceLift leftRel rightRel source target →
+        ChoiceLift (flip leftRel) (flip rightRel) target source := by
+    intro leftRel rightRel source target hrel
+    cases hrel with
+    | left hrel => exact .left hrel
+    | right hrel => exact .right hrel
+    | choice hleftRel hrightRel => exact .choice hleftRel hrightRel
+  funext target source
+  exact propext ⟨hflip, hflip⟩
+
 theorem choiceLift_isBisimulation
     {leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop}
     (hleft : lts.IsHomBisimulation leftRel) (hright : lts.IsHomBisimulation rightRel) :
@@ -101,26 +117,8 @@ theorem choiceLift_isBisimulation
   apply _root_.Cslib.LTS.IsBisimulation.isSimulation_iff.mpr
   constructor
   · exact choiceLift_isSimulation hleft.isSimulation hright.isSimulation
-  · intro target source hrel action next hstep
-    cases hrel with
-    | left hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hleft.flip_isSimulation hrel action next hstep
-        exact ⟨next', hnext', .left hrel'⟩
-    | right hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hright.flip_isSimulation hrel action next hstep
-        exact ⟨next', hnext', .right hrel'⟩
-    | choice hleftRel hrightRel =>
-        change Step (.choice _ _) action next at hstep
-        rw [choice_step_iff] at hstep
-        rcases hstep with hstep | hstep
-        · obtain ⟨next', hnext', hrel'⟩ :=
-            hleft.flip_isSimulation hleftRel action _ hstep
-          exact ⟨next', .choiceLeft hnext', .left hrel'⟩
-        · obtain ⟨next', hnext', hrel'⟩ :=
-            hright.flip_isSimulation hrightRel action _ hstep
-          exact ⟨next', .choiceRight hnext', .right hrel'⟩
+  · rw [flip_choiceLift]
+    exact choiceLift_isSimulation hleft.flip_isSimulation hright.flip_isSimulation
 
 /-- Choice preserves strong bisimilarity componentwise. -/
 theorem choice_congr {left₁ left₂ right₁ right₂ : StaticProcess Name}
@@ -169,6 +167,22 @@ theorem parallelLift_isSimulation
           exact ⟨.parallel left' right', .communicate hleft' hright' complementary,
             .parallel hleftRel' hrightRel'⟩
 
+omit [DecidableEq Name] in
+/-- Flipping a parallel-lifted relation gives the parallel lift of the flipped relations. -/
+private theorem flip_parallelLift
+    (leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop) :
+    flip (ParallelLift leftRel rightRel) = ParallelLift (flip leftRel) (flip rightRel) := by
+  have hflip : ∀ {leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop}
+      {source target}, ParallelLift leftRel rightRel source target →
+        ParallelLift (flip leftRel) (flip rightRel) target source := by
+    intro leftRel rightRel source target hrel
+    cases hrel with
+    | left hrel => exact .left hrel
+    | right hrel => exact .right hrel
+    | parallel hleftRel hrightRel => exact .parallel hleftRel hrightRel
+  funext target source
+  exact propext ⟨hflip, hflip⟩
+
 theorem parallelLift_isBisimulation
     {leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop}
     (hleft : lts.IsHomBisimulation leftRel) (hright : lts.IsHomBisimulation rightRel) :
@@ -176,33 +190,8 @@ theorem parallelLift_isBisimulation
   apply _root_.Cslib.LTS.IsBisimulation.isSimulation_iff.mpr
   constructor
   · exact parallelLift_isSimulation hleft.isSimulation hright.isSimulation
-  · intro target source hrel action next hstep
-    cases hrel with
-    | left hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hleft.flip_isSimulation hrel action next hstep
-        exact ⟨next', hnext', .left hrel'⟩
-    | right hrel =>
-        obtain ⟨next', hnext', hrel'⟩ :=
-          hright.flip_isSimulation hrel action next hstep
-        exact ⟨next', hnext', .right hrel'⟩
-    | parallel hleftRel hrightRel =>
-        cases hstep with
-        | parallelLeft step =>
-            obtain ⟨next', hnext', hrel'⟩ :=
-              hleft.flip_isSimulation hleftRel action _ step
-            exact ⟨.parallel next' _, .parallelLeft hnext', .parallel hrel' hrightRel⟩
-        | parallelRight step =>
-            obtain ⟨next', hnext', hrel'⟩ :=
-              hright.flip_isSimulation hrightRel action _ step
-            exact ⟨.parallel _ next', .parallelRight hnext', .parallel hleftRel hrel'⟩
-        | communicate leftStep rightStep complementary =>
-            obtain ⟨left', hleft', hleftRel'⟩ :=
-              hleft.flip_isSimulation hleftRel _ _ leftStep
-            obtain ⟨right', hright', hrightRel'⟩ :=
-              hright.flip_isSimulation hrightRel _ _ rightStep
-            exact ⟨.parallel left' right', .communicate hleft' hright'
-              complementary, .parallel hleftRel' hrightRel'⟩
+  · rw [flip_parallelLift]
+    exact parallelLift_isSimulation hleft.flip_isSimulation hright.flip_isSimulation
 
 /-- Parallel composition preserves strong bisimilarity componentwise. -/
 theorem parallel_congr {left₁ left₂ right₁ right₂ : StaticProcess Name}

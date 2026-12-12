@@ -30,8 +30,9 @@ namespace MathlibExt.Geometry.WenteShadowProblemAMR69Problem0011Wanted
 
 /-!
 Source: M. Ghomi, Open Problems in Geometry of Curves and Surfaces (2019), Problem 2.2 (Wente's
-shadow problem). UnsolvedMath record UM-07000011 (`AMR-069-0011`), dataset ulamai/UnsolvedMath
-v1.8.0.
+shadow problem). UnsolvedMath record UM-07000011 (`AMR-069-0011`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Formalized in `3`-space (`n = 2`), the case Wente posed and the only one settled: `M` is a closed
 (compact, connected, Hausdorff) smooth surface modelled on `ℝ²`, `f` a `C^∞` immersion, and the

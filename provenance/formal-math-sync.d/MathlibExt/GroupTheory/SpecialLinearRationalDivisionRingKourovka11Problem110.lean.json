@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/SpecialLinearRationalDivisionRingKourovka11Problem110.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a70dc2057d8750feb714aca6918ce0d8ab2a14769464766e02224db6acd7cb35", "rationale": "Moved from WantedExt/GroupTheory/SpecialLinearRationalDivisionRingKourovka11Problem110Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SpecialLinearRationalDivisionRingKourovka11Problem110Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

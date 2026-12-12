@@ -35,7 +35,7 @@ namespace MathlibExt.Probability.DiscreteLogConcaveSelfConvolutionOWR14298808Pro
 Source: M. Fradelizi (with L. Gavalakis and M. Rapaport), On the monotonicity of discrete entropy
 for log-concave random vectors in Z^d, in Convex Geometry and its Applications, Oberwolfach Reports
 21 (2024), no. 58, p. 3360, DOI 10.4171/OWR/2024/58. UnsolvedMath record UM-30006136
-(`OWR-14298808-013`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-14298808-013`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The report calls a probability mass function `p` on `ℤᵈ` log-concave if some log-concave `f : ℝᵈ →
 ℝ` (`f ≥ 0` and `f((1 - t) x + t y) ≥ f(x)^{1 - t} f(y)^t` for `t ∈ [0, 1]`, the standard

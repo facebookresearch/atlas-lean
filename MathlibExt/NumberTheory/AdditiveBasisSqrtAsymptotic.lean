@@ -37,7 +37,8 @@ https://doi.org/10.1007/BF02941296.
 
 namespace MathlibExt.NumberTheory.AdditiveBasisSqrtAsymptoticWanted
 
-/-! Source record `EP-791`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-791`),
+CC BY 4.0. -/
 
 /-- A finite set is an additive basis of [0,n] if it lies in [0,n] and
 every m ≤ n is a sum a + b of two of its elements. -/

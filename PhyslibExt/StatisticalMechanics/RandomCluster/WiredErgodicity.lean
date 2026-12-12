@@ -256,6 +256,15 @@ lemma cbk_boxMultiOpen_union (m : ℕ) (s s' : Finset (Sym2 (boxVerts d m))) :
     · exact h1 e he
     · exact h2 e he
 
+/-- For `flc_vrad v ≤ r`, translating the realised edge set `t.image (edgeIncl d N)` by
+`(ofAdd (-v))⁻¹` gives the realised edge set in `Λ_{N+r}` of `t.image (cbk_shiftEdge v hv)`. -/
+private lemma cbk_shifted_neg_inv_realised {N r : ℕ} (v : Site d) (hv : flc_vrad v ≤ r)
+    (t : Finset (Sym2 (boxVerts d N))) :
+    (t.image (edgeIncl d N)).image (fun e => (Multiplicative.ofAdd (-v))⁻¹ • e)
+      = (t.image (cbk_shiftEdge v hv)).image (edgeIncl d (N + r)) := by
+  rw [← ofAdd_neg, neg_neg]
+  exact cbk_shifted_realised v hv t
+
 lemma cbk_factorise_pair_ge1 {d : ℕ} (i₀ : Fin d) {N : ℕ} (hN : 1 ≤ N)
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (t_T t_T' : Finset (Sym2 (boxVerts d N))) :
@@ -280,20 +289,11 @@ lemma cbk_factorise_pair_ge1 {d : ℕ} (i₀ : Fin d) {N : ℕ} (hN : 1 ≤ N)
   have hvr : flc_vrad v ≤ r := by rw [hrdef]; omega
   set T := t_T.image (edgeIncl d N) with hT
   set T' := t_T'.image (edgeIncl d N) with hT'
-  have hginv : (g⁻¹ : Multiplicative (Site d)) = Multiplicative.ofAdd v := by
-    rw [hgdef, ← ofAdd_neg, neg_neg]
   set tT := t_T.image (innerEdgeLE d hNr) with htT
-  have hTreal : T = tT.image (edgeIncl d (N + r)) := by
-    rw [hT, htT, Finset.image_image]
-    apply Finset.image_congr; intro e _
-    simp only [Function.comp_apply, edgeIncl_innerEdgeLE]
+  have hTreal : T = tT.image (edgeIncl d (N + r)) := fwm_realised_box_mono hNr hT
   set tT' := t_T'.image (cbk_shiftEdge v hvr) with htT'
-  have hT'real : T'.image (fun e => g⁻¹ • e) = tT'.image (edgeIncl d (N + r)) := by
-    rw [hT', htT']
-    have : (t_T'.image (edgeIncl d N)).image (fun e => g⁻¹ • e)
-        = (t_T'.image (edgeIncl d N)).image (fun e => (Multiplicative.ofAdd v) • e) := by
-      apply Finset.image_congr; intro e _; rw [hginv]
-    rw [this, cbk_shifted_realised v hvr t_T']
+  have hT'real : T'.image (fun e => g⁻¹ • e) = tT'.image (edgeIncl d (N + r)) :=
+    cbk_shifted_neg_inv_realised v hvr t_T'
   set F := ocd_innerEdgeFinset (boxVertInclLE d hNr) with hF
   have hdisj : ∀ e ∈ tT', e ∉ F := by
     intro e he
@@ -368,19 +368,13 @@ lemma cbk_wiredDisjointBoxFactorise_ge1 {d : ℕ} (hd : 1 ≤ d) {p : ℝ} (hp :
   obtain ⟨t₀T', ht₀T'⟩ := hreal T' hT'
   constructor
   · rw [hNr]
-    have hginv : (g⁻¹ : Multiplicative (Site d)) = Multiplicative.ofAdd v := by
-      rw [hgdef, ← ofAdd_neg, neg_neg]
     have hvr : flc_vrad v ≤ rK := by rw [hrK]; omega
     refine ⟨tT.image (innerEdgeLE d (Nat.le_add_right K rK))
         ∪ tT'.image (cbk_shiftEdge v hvr), ?_⟩
     rw [Finset.image_union, hTreal, hT'real]
     congr 1
-    · rw [Finset.image_image]
-      apply Finset.image_congr; intro e _
-      simp only [Function.comp_apply, edgeIncl_innerEdgeLE]
-    · rw [show (fun e => g⁻¹ • e) = (fun e : Sym2 (Site d) => (Multiplicative.ofAdd v) • e) by
-            funext e; rw [hginv],
-        cbk_shifted_realised v hvr tT']
+    · exact fwm_realised_box_mono _ rfl
+    · exact cbk_shifted_neg_inv_realised v hvr tT'
   · rw [hNr]
     have hpair := cbk_factorise_pair_ge1 i₀ hK1 hp hp1 tT tT'
     rw [← hvdef, ← hrK, ← hgdef] at hpair

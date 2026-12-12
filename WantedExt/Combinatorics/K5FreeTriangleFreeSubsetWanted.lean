@@ -24,7 +24,8 @@ open Filter SimpleGraph
 
 namespace MathlibExt.Combinatorics.K5FreeTriangleFreeSubsetWanted
 
-/-! Source record `EP-533`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-533`), CC BY 4.0. -/
 
 open scoped Classical in
 /-- **EP-533: linear triangle-free sets in dense $K_5$-free graphs.** The conjecture states that

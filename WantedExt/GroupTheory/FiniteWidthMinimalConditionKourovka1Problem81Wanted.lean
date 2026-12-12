@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.FiniteWidthMinimalConditionKourovka1Problem81Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.81 (L. N.
-Shevrin). UnsolvedMath record UM-00700070 (`KOU-1.81`), dataset ulamai/UnsolvedMath v1.8.0.
+Shevrin). UnsolvedMath record UM-00700070 (`KOU-1.81`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finite width is the defining property for some `m : ℕ`. The minimal condition is `WellFoundedLT
 (Subgroup G)`. Part (c) is formalized as its "in particular" question, the one the Archive answers.

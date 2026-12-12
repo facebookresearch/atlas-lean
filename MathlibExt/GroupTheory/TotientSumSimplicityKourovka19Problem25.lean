@@ -25,7 +25,7 @@ is Euler's totient function. Suppose that `G` is simple. Is `H` necessarily simp
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.25 (B. Curtin, G. R. Pourgholi).
-UnsolvedMath record UM-00701573 (`KOU-19.25`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701573 (`KOU-19.25`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Groups are finite types (`Fintype`), element order is `orderOf`, and simplicity is
 `IsSimpleGroup` (nontrivial with only trivial normal subgroups).
@@ -501,10 +501,11 @@ private theorem sum_h : ∑ h : GroupH, Nat.totient (orderOf h) = 23984 := by
   decide +kernel
 
 /--
-**Order and totient sum do not determine simplicity (Kourovka 19.25).** There are finite groups
-$G$ and $H$ of the same order with $\sum_{g \in G} \varphi(|g|) = \sum_{h \in H} \varphi(|h|)$,
-where $|g|$ is the order of $g$ and $\varphi$ is Euler's totient function, such that $G$ is
-simple and $H$ is not simple. So the Curtin–Pourgholi question has a negative answer.
+**Negation of the Curtin–Pourgholi question on totient sums and simplicity, as a statement.** There
+are finite groups $G$ and $H$ of the same order with
+$\sum_{g \in G} \varphi(|g|) = \sum_{h \in H} \varphi(|h|)$, where $|g|$ is the order of $g$ and
+$\varphi$ is Euler's totient function, such that $G$ is simple and $H$ is not simple. So the
+Curtin–Pourgholi question has a negative answer.
 
 Van Doorn, Judin, Monticone and Morrison (Theorem 4.1) take for $G$ the projective special
 unitary group $\mathrm{PSU}(3, 3)$, which is simple of order $6048$, and

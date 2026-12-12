@@ -11,7 +11,7 @@ Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/1138.lean` (Formal Conjectures), for the definitions and
 statement of Vardi's asymptotic.
-Copyright The Formal Conjectures Authors.
+Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors
 -/
@@ -159,9 +159,12 @@ the primes $p_n < x$. It is not true that for every real $C > 1$,
 $\pi(\lfloor y + C\,d(x) \rfloor) - \pi(\lfloor y \rfloor)$ is asymptotically equivalent to
 $C\,d(x) / \log y$ as $x \to \infty$ over pairs $(x, y)$ with $x/2 < y < x$.
 
-erdosproblems.com/1138 states: "This was disproved by Sunder, Kumrawat, Cheri, and GPT 5.5". The
-proof below uses the argument of H. Sunder, S. Kumrawat and K. Cheri, An Elementary Obstruction to a
-Uniform Prime-Gap Asymptotic (April 2026, unrefereed).
+erdosproblems.com/1138 states: "This was disproved by Sunder, Kumrawat, Cheri, and GPT 5.5".
+
+As of 7 December 2026, the Lean statement `vardiAsymptotic_refuted` is proved in this library
+(Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The problem is solved in the form of this Lean statement only.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1138, https://www.erdosproblems.com/1138 (status
 record: teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml,
@@ -172,6 +175,8 @@ papers/Erdos_1138.pdf,
 https://github.com/sourish-kumrawat/sourish-kumrawat.github.io/blob/adcbf7ea4e6f57b84001c372a7f8093c95fe7b10/papers/Erdos_1138.pdf.
 -/
 theorem vardiAsymptotic_refuted : ¬ vardiAsymptotic := by
+  -- This proof uses the argument of H. Sunder, S. Kumrawat and K. Cheri, An Elementary Obstruction
+  -- to a Uniform Prime-Gap Asymptotic (April 2026, unrefereed), cited in the docstring.
   intro h
   obtain ⟨X, hX⟩ := window_estimate h (C := 2) (by norm_num)
   obtain ⟨Y, hY⟩ := window_estimate h (C := 3 / 2) (by norm_num)

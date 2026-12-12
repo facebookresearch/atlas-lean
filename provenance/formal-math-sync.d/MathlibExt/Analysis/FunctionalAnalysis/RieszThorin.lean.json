@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/RieszThorin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "caad8ceca9fafb952ea0ae466460f8e9fd0c1fc5a440b12eff0d6ba705e2e453", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 408628a61 (Analysis/FunctionalAnalysis: retire theorems Mathlib already proves (pilot for #1083)) Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9ee6dd695716f51111fe2a723cde69d0e8b7294e3dfeeb3f3f603123556b53a4"}
-  ]
-}
