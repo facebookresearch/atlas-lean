@@ -18,7 +18,7 @@ After exchanging tensor factors, `F ⊗[K] E` is finite-dimensional over `F`, he
 Its prime localizations form a finite product isomorphic to the whole algebra, not merely its
 reduction. Each localization is a quotient of the tensor algebra and so is finite-dimensional.
 
-Sources: The Stacks Project, Lemmas 10.53.2 and 10.53.6 (Tags 00J5 and 00JB).
+Sources: The Stacks Project, Lemmas 10.53.2 and 10.53.6 (Tags 00J6 and 00JB).
 -/
 
 set_option autoImplicit false
