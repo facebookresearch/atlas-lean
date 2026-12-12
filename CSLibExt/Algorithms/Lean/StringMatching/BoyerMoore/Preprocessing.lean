@@ -602,6 +602,17 @@ private lemma shiftCandidate_bounds {m : Nat} (suffix : Vector Nat m)
     (∀ t : Fin m, k.val < t.val → d ≤ t.val → p[t.val - d] = p[t.val]) ∧
     (d ≤ k.val → p[k.val - d] ≠ p[k.val])
 
+/-- Let $s_j$ be the length of the longest common suffix of $p_0 \cdots p_j$ and $p$, where
+$j = m - 1 - d$. If $t < m$, $d \le t$ and $m - 1 - t < s_j$, then $p_{t - d} = p_t$. -/
+private lemma reverseZ_match {σ m : Nat} (p : Vector (Fin σ) m) (d : Nat) (j : Fin m)
+    (hj : j.val = m - 1 - d) (t : Fin m) (hdt : d ≤ t.val)
+    (hu : m - 1 - t.val < (computeZ p.reverse).ret.reverse[j.val]) :
+    p[t.val - d] = p[t.val] := by
+  have hh := (reverseZ_isSuffix p j).2.1 (m - 1 - t.val) hu
+  have ha : j.val - (m - 1 - t.val) = t.val - d := by have := t.isLt; omega
+  have hb : m - 1 - (m - 1 - t.val) = t.val := by have := t.isLt; omega
+  simpa only [ha, hb] using hh
+
 private lemma shiftCandidate_strong {σ m : Nat} (p : Vector (Fin σ) m) (k : Fin m)
     (d : Nat) (hd : ShiftCandidate (computeZ p.reverse).ret.reverse (m - 1) k d) :
     Strong p k d := by
@@ -613,30 +624,17 @@ private lemma shiftCandidate_strong {σ m : Nat} (p : Vector (Fin σ) m) (k : Fi
       · have := t.isLt
         omega
       · let j : Fin m := ⟨m - 1 - d, by have := k.isLt; omega⟩
-        have hj := reverseZ_isSuffix p j
-        dsimp only at hj
         have hu : m - 1 - t.val < (computeZ p.reverse).ret.reverse[j.val] := by
           dsimp only [j]
           rw [hs]
           have := t.isLt
           omega
-        have hh := hj.2.1 (m - 1 - t.val) hu
-        have ha : j.val - (m - 1 - t.val) = t.val - d := by
-          dsimp only [j]
-          have := t.isLt
-          omega
-        have hb : m - 1 - (m - 1 - t.val) = t.val := by have := t.isLt; omega
-        simpa only [ha, hb] using hh
-    · have hs' := reverseZ_isSuffix p ⟨j, by omega⟩
-      dsimp only at hs'
-      have hu : m - 1 - t.val < (computeZ p.reverse).ret.reverse[j] := by
+        exact reverseZ_match p d j rfl t hdt hu
+    · have hu : m - 1 - t.val < (computeZ p.reverse).ret.reverse[j] := by
         rw [hs]
         have := t.isLt
         omega
-      have hh := hs'.2.1 (m - 1 - t.val) hu
-      have ha : j - (m - 1 - t.val) = t.val - d := by have := t.isLt; omega
-      have hb : m - 1 - (m - 1 - t.val) = t.val := by have := t.isLt; omega
-      simpa only [ha, hb] using hh
+      exact reverseZ_match p d ⟨j, by omega⟩ (by dsimp only; omega) t hdt hu
   · intro hdk
     rcases hd with hf | ⟨j, hj, _, hs, he⟩
     · rcases hf with he | ⟨_, _, hkd, _⟩
@@ -691,11 +689,7 @@ private lemma strong_shiftCandidate {σ m : Nat} (p : Vector (Fin σ) m) (k : Fi
     have he : (computeZ p.reverse).ret.reverse[j.val] = m - 1 - k.val := by
       by_contra hne
       have hu : m - 1 - k.val < (computeZ p.reverse).ret.reverse[j.val] := by omega
-      have hh := (reverseZ_isSuffix p j).2.1 (m - 1 - k.val) hu
-      have ha : j.val - (m - 1 - k.val) = k.val - d := by dsimp only [j]; omega
-      have hb : m - 1 - (m - 1 - k.val) = k.val := by omega
-      apply hd.2.2 hdk
-      simpa only [ha, hb] using hh
+      exact hd.2.2 hdk (reverseZ_match p d j rfl k hdk hu)
     right
     refine ⟨j.val, ?_, ?_, he, ?_⟩
     · dsimp only [j]
