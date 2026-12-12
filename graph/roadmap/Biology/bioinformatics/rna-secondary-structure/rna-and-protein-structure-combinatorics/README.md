@@ -13,7 +13,6 @@ Enumeration, shapes and design of RNA secondary and topological structures, RNAâ
 - [Plane tree model of RNA branching](plane-tree-model-of-rna-branching/README.md)
 - [RNA m-diagrams and edge-coloured trees](rna-m-diagrams-and-edge-coloured-trees/README.md)
 - [RNA-RNA interaction structures of fixed genus](rna-rna-interaction-structures-of-fixed-genus/README.md)
-- [Saturated regular simple stacks](saturated-regular-simple-stacks/README.md)
 - [Shapes of topological RNA structures](shapes-of-topological-rna-structures/README.md)
 - [Topological RNA structures of fixed genus](topological-rna-structures-of-fixed-genus/README.md)
 - [Valid plane trees for RNA folding](valid-plane-trees-for-rna-folding/README.md)
