@@ -42,10 +42,8 @@ essential supremum of $\|f\|$ is infinite, then its extended $L^p$ norms eventua
 any prescribed finite bound as the finite exponent tends to infinity. The measure need not be
 finite or σ-finite.
 
-Source: derived here. The unit-interval limit is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.4, p. 155,
-https://bass.math.uconn.edu/. The hint on p. 441 uses a positive-measure superlevel set;
-the argument allowing infinite superlevel mass is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.4, p. 155, hint p. 441. -/
 theorem tendsto_eLpNorm_top_of_infinite_essSup {X E : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] {μ : Measure X} {f : X → E} (hf : AEStronglyMeasurable f μ)
     (hInf : eLpNorm f ∞ μ = ∞) : Tendsto (fun p : ℝ≥0 ↦ eLpNorm f p μ) atTop (𝓝 ∞) := by
@@ -82,10 +80,8 @@ additive group. Its extended $L^p$ norms tend to its extended $L^\infty$ norm as
 exponent tends to infinity. In particular the norms tend to infinity if $f$ is not essentially
 bounded; no finite moment is required.
 
-Source: derived here in this generality. The result on the Borel unit interval with Lebesgue
-measure is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.4, p. 155, https://bass.math.uconn.edu/. The hint on p. 441
-uses a superlevel-set lower bound and an essential-supremum upper bound. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.4, p. 155, hint p. 441. -/
 theorem tendsto_eLpNorm_highExponent_finiteMeasure {X E : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] {μ : Measure X} [IsFiniteMeasure μ] {f : X → E}
     (hf : AEStronglyMeasurable f μ) :
