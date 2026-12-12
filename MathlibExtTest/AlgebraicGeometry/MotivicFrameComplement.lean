@@ -31,7 +31,7 @@ example (T : SmoothScheme k) (t : T ⟶ G.complement) :
 example (r : G.complement ⟶ A.complement d)
     (hr : r ≫ A.complementInclusion d = G.complementInclusion ≫ frameMap A G φ
       (nativeFrameOver A G φ)) : r = (native_frame_complement k P A X M d G φ).map := by
-  letI := A.open_immersion d
+  let := A.open_immersion d
   apply Over.OverMorphism.ext
   apply (cancel_mono (A.complementInclusion d).left).mp
   exact congrArg (fun u : G.complement ⟶ A.affine d ↦ u.left)
