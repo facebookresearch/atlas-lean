@@ -158,7 +158,8 @@ Section 4 (the positive semiflow). -/
 def IsForwardSolution (P : Params) (x : ℝ → Fin 2 → ℝ) : Prop :=
   x 0 ∈ quadrant ∧ ∀ t, 0 ≤ t → HasDerivWithinAt x (P.field (x t)) (Ici 0) t
 
-/-- The box `[0, N♯ + ε] × [0, W♯ + ε]`; for `ε = 0` it is the source's absorbing set `X`.
+/-- The box `[0, N♯ + ε] × [0, W♯ + ε]`; for `ε = 0` it is the set `X` of (4), which the source
+calls absorbing.
 
 Source: D. Vicencio, O. Vasilieva and P. Gajardo, "Monotonicity properties arising in a simple
 model of Wolbachia invasion for wild mosquito populations", *Mathematical Biosciences and
@@ -303,13 +304,16 @@ $E$ (`basin`).
 
 Item 1 corrects the source, which calls $[0, N_\sharp] \times [0, W_\sharp]$ itself absorbing (text
 after Proposition 1); from $W(0) = 0$, $N(0) = 2N_\sharp$ one has $N(t) > N_\sharp$ for all $t$. The
-source takes the semiflow of item 0 for granted (Section 4) and does not prove item 0. Proposition
-2 calls $E_0$ a source (nodal repeller), and its proof shows only that every neighbourhood of $E_0$
-contains states whose solutions converge to $E_N$ or $E_W$; the repeller property stated here is
-hypothesis (H2) of the proof of Proposition 5. Strong order preservation is taken in the sense of
-Smith (1995), Chapter 1, with a time $t_0$; the source's displayed definition asks the ordering for
-all $t > 0$. The curve of item 6 is the source's identification of $S$ with the stable manifold of
-$E_c$ (Section 5).
+invariance of $\mathbb R^2_+$ in item 0 is Proposition 1 (Section 3.1, "Well-posedness of the
+model"); the source takes the existence and uniqueness of solutions for granted and does not prove
+them. Proposition 2 calls $E_0$ a source (nodal repeller), and its proof shows only that every
+neighbourhood of $E_0$ contains states whose solutions converge to $E_N$ or $E_W$; the repeller
+property stated here is hypothesis (H2) of the proof of Proposition 5. Strong order preservation is
+taken in the sense of Smith (1995), Chapter 1, with a time $t_0$; the source's displayed definition
+asks the ordering for all $t > 0$. The curve of item 6 is the source's identification of $S$ with
+the stable manifold of $E_c$ (Section 5). Item 6 says "other than $E_0$" because $E_0 \in S$, which
+corrects the source's summary of Smith's theorem, where $S$ consists of interior points converging
+to $E_c$.
 
 Sources: D. Vicencio, O. Vasilieva and P. Gajardo, "Monotonicity properties arising in a simple
 model of Wolbachia invasion for wild mosquito populations", *Mathematical Biosciences and
