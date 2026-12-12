@@ -8,7 +8,7 @@ A tile is a finite subset of $\mathbb{Z}^n$, identified with the union of its cl
 
 This improves the bound of [four polyhypercubes](tiling-z4-with-4-polyhypercubes-is-undecidable.md). The source proves it by lifting the three-dimensional tile set of its four-polycube theorem to four dimensions, reading the fourth coordinate as time, which reduces the number of tiles by one.
 
-Translational tiling is decidable in dimension $1$ and for a single tile in the plane. Whether it is undecidable for a single tile in some fixed dimension was open when the source appeared; with the dimension part of the input it is undecidable whether a single finite tile tiles a given periodic subset of $\mathbb{Z}^d$ ([translational monotiling of periodic subsets](translational-monotiling-of-periodic-subsets-of.md)).
+Translational tiling is decidable in dimension $1$ and for a single tile in the plane. Whether it is undecidable for a single tile in some fixed dimension was open when the source appeared; Greenfeld and Tao had shown that, with the dimension $d \ge 3$ part of the input, it is undecidable whether a single finite tile tiles a given periodic subset of $\mathbb{Z}^d$ ([translational monotiling of periodic subsets](translational-monotiling-of-periodic-subsets-of.md)).
 
 ## Depends on
 
@@ -18,7 +18,11 @@ Translational tiling is decidable in dimension $1$ and for a single tile in the 
 
 ## Proof depends on
 
-- [Translational tiling of three-dimensional space with four polycubes is undecidable](tiling-z3-with-4-polycubes-is-undecidable.md)
+- [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
+
+## Expansion
+
+The source reduces Wang's domino problem directly. Sections 3.1 and 3.2 lift the three-dimensional construction of Section 2 to four dimensions, reading the fourth coordinate as time: new four-dimensional building blocks give three polyhypercubes in place of four polycubes. Section 3.3 then shows that those three tiles tile $\mathbb{Z}^4$ if and only if the Wang tiles tile the plane, reusing the arguments of Section 2 for the linkers and the encoders. A good expansion gives the lifted construction a page and that equivalence a page; both rest on the three-dimensional construction and need the figures of the published version. The presence and numbering of the three-dimensional theorem in the published version are unchecked here, though the published abstract confirms the four-dimensional one, and the authors have a later unrefereed preprint on three polycubes in three dimensions.
 
 ## Sources
 

@@ -18,6 +18,10 @@ This improves the bound of [five polycubes](tiling-z3-with-5-polycubes-is-undeci
 
 - [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
 
+## Expansion
+
+From a set of Wang tiles with at least two tiles the source builds four polycubes — an encoder, two linkers and a filler — out of $10 \times 10 \times 10$ building blocks whose bumps and dents are given in the figures of Sections 2.1 and 2.2. Section 2.3 then shows the equivalence: the four polycubes tile $\mathbb{Z}^3$ if and only if the Wang tiles tile the plane, through the facts that the linkers must be used and form a lattice (Facts 1 and 2) and that the encoders placed in its gaps read off a valid Wang tiling. A good expansion gives the construction a page of its own and that equivalence a page, which needs the figures of the published version.
+
 ## Sources
 
 - C. Yang and Z. Zhang, "Undecidability of translational tiling with three tiles", *Mathematics of Computation*, published online 2026, doi:[10.1090/mcom/4290](https://doi.org/10.1090/mcom/4290); read in arXiv:2412.10646v1 ([arXiv](https://arxiv.org/abs/2412.10646v1)), whose numbering is used and whose published numbering and text were not checked: Theorem 2, stated in Section 1 and proved in Section 2.
