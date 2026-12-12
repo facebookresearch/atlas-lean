@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.ComputerScience.DualRegevEncryption
+import CSLibExt.Crypto.PublicKey.Lattice.HalfModulusBitDecoding
 import Batteries.Tactic.Lint
+import Mathlib.Tactic.NormNum
 
 /-!
 # Dual-Regev scheme tests
@@ -32,7 +34,9 @@ example : ∃ S : PKEScheme Bool (Matrix (Fin 1) (Fin 1) (ZMod 4) × (Fin 1 → 
     (PMF.pure (fun _ => -1, 1)) (by
       intro z hz
       obtain rfl := (PMF.mem_support_pure_iff _ _).mp hz
-      exact ⟨fun _ => by decide, by decide⟩)
+      exact ⟨fun _ => (by decide : |(-1 : ℤ)| ≤ 1), by decide⟩)
+  have hround := (Cslib.Crypto.PublicKey.Lattice.half_modulus_bit_decoding
+    (ι := Fin 1) (w := 2) (by decide)).1
   refine ⟨S, ?_, ?_, ?_, ?_⟩
   · intro kp hkp
     rw [hgen, PMF.mem_support_bind_iff] at hkp
@@ -41,8 +45,11 @@ example : ∃ S : PKEScheme Bool (Matrix (Fin 1) (Fin 1) (ZMod 4) × (Fin 1 → 
     rfl
   · rw [henc]
     simp only [PMF.pure_map, Matrix.zero_mulVec, zero_dotProduct, zero_add, PMF.bind_const]
-  · exact (hdec _ _).trans (by decide)
-  · exact (hdec _ _).trans (by decide)
+    norm_num [Bool.toNat]
+  · simp only [hdec, hround, Bool.toNat_true, Nat.cast_one, dotProduct, Fin.sum_univ_one, one_mul]
+    decide
+  · simp only [hdec, hround, Bool.toNat_true, Nat.cast_one, dotProduct, Fin.sum_univ_one, one_mul]
+    decide
 
 #print axioms Cslib.Crypto.PublicKey.DualRegev.exists_scheme
 #lint only unusedArguments in CSLibExt.ComputerScience.DualRegevEncryption
