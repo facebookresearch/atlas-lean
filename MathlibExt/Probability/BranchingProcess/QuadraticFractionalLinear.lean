@@ -15,10 +15,10 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # The quadratic endpoint of the fractional-linear extinction bound
 
-For a law supported on `{0, 1, 2}`, write `a = P(0)` and `b = P(2)`. The two fixed points of
-its generating function are `1` and `a / b`. The gap above the matching fractional-linear pgf
-factors as a square times `1 - x`. This supplies the `P(3) = 0` case of the four-point criterion
-without evaluating the cubic threshold at its singular endpoint.
+For a law supported on `{0, 1, 2}`, write `a = P(0)` and `b = P(2)`. If `0 < a < b`, the two
+fixed points of its generating function are `1` and `a / b`. The gap above the matching
+fractional-linear pgf factors as a square times `1 - x`. This supplies the `P(3) = 0` case of the
+four-point criterion without evaluating the cubic threshold at its singular endpoint.
 -/
 
 public section
