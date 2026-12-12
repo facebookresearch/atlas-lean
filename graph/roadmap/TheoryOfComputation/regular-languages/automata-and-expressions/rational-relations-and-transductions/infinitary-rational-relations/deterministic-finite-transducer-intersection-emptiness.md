@@ -14,8 +14,9 @@ The problem remains undecidable for transducers in this normal form. Each transd
 
 ## Proof depends on
 
-None.
+- [The Post correspondence problem is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Sources
 
 - C. Löding and C. Spinrath, *Decision Problems for Subclasses of Rational Relations over Finite and Infinite Words*, DMTCS 21(3), 2019, Article 4, [doi:10.23638/DMTCS-21-3-4](https://doi.org/10.23638/DMTCS-21-3-4), [arXiv:1803.06140v5](https://arxiv.org/abs/1803.06140v5), Section 2.1, Proposition 1, and the normal form in the proof of Theorem 2, p. 8. The source attributes Proposition 1 to M. O. Rabin and D. Scott, "Finite automata and their decision problems", *IBM Journal of Research and Development* 3(2):114–125, 1959, and to J. Berstel, *Transductions and Context-Free Languages*, Teubner, 1979.
+- J. Berstel, *Transductions and Context-Free Languages*, Teubner, 1979; electronic edition of Chapters I–IV, 2007, <http://www-igm.univ-mlv.fr/~berstel/LivreTransductions/LivreTransductions.pdf>: Chapter III, Section 8, Theorem III.8.4(i) and its proof, which reduces Post's correspondence problem to the emptiness of $U^+ \cap V^+$ for the relations $U = \{(ab^i, u_i)\}$ and $V = \{(ab^i, v_i)\}$ of a correspondence instance.
