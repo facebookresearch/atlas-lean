@@ -258,21 +258,21 @@ class SourceDiagnosticsTests(DiagnosticFixture):
 
     def test_excluded_directories_are_pruned_and_explicit_roots_rejected(self) -> None:
         self.write("a.lean", "def Foo := 0\n")
-        for excluded in (".lake", ".git", "v1", "dependencies"):
+        for excluded in (".lake", ".git", "autoform", "dependencies"):
             # Empty forbidden directories: the test never traverses .lake.
             (self.root / excluded).mkdir()
         for script in SCANNERS:
             result = self.run_scan(script, self.root, report=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Scanned files: 1", result.stdout)
-            for excluded in (".lake", ".git", "v1", "dependencies"):
+            for excluded in (".lake", ".git", "autoform", "dependencies"):
                 result = self.run_scan(script, self.root / excluded, report=True)
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
                 self.assertIn("excluded", result.stderr)
 
     def test_walk_never_enters_excluded_or_symlink_directories(self) -> None:
         source = self.write("real/a.lean", "def Foo := 0\n")
-        for excluded in (".lake", ".git", "v1", "dependencies"):
+        for excluded in (".lake", ".git", "autoform", "dependencies"):
             (self.root / excluded).mkdir()
         (self.root / "linked").symlink_to(self.root / "real", target_is_directory=True)
         scandir = os.scandir
@@ -282,7 +282,7 @@ class SourceDiagnosticsTests(DiagnosticFixture):
             directory: Path,
         ) -> AbstractContextManager[Iterator[os.DirEntry[str]]]:
             self.assertNotIn(
-                directory.name, {".lake", ".git", "v1", "dependencies", "linked"}
+                directory.name, {".lake", ".git", "autoform", "dependencies", "linked"}
             )
             entered.append(directory)
             return scandir(directory)

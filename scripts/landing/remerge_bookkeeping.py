@@ -138,7 +138,7 @@ FILTER_KEYS = ("process", "smudge", "clean")
 # Files that tell Git how to check the tree out, at any depth for attributes: a head that changes one is refused, as one
 # that changes code this script runs (see git_settings).
 GIT_SETTINGS_ROOT = (".lfsconfig", ".gitmodules")
-GRAPH_CHECK_EXCLUDES = ("v1", "autoform")  # what CI's `check the graph` leaves out of its checkout
+GRAPH_CHECK_EXCLUDES = ("autoform",)  # what CI's `check the graph` leaves out of its checkout
 
 
 class Refusal(Exception):
@@ -1074,8 +1074,7 @@ def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
     autoform = autoform_command(sandbox.env()["PATH"])
     no_autoform = "" if autoform else "Autoform is not installed here (docs/infra/website.md installs it)"
     # CI checks the graph on a checkout without autoform/, whose Lean files are AutoformBot's test fixtures and probe
-    # templates, and without the archived v1/, whose declarations would otherwise read as second definitions; they are
-    # moved aside for this check alone.
+    # templates; it is moved aside for this check alone.
     aside = worktree.parent / "aside"
     aside.mkdir(exist_ok=True)
     moved = [name for name in GRAPH_CHECK_EXCLUDES if (worktree / name).is_dir()]
