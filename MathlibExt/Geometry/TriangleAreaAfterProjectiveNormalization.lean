@@ -48,10 +48,10 @@ namespace WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted
 open EuclideanGeometry
 open scoped EuclideanGeometry EuclideanSpace
 
-/-- The determinant of the homogeneous matrix `M` is the product of the weights
-times the determinant of the normalized matrix with last row `(1, 1, 1)`. Each column
-is scaled by applying `Matrix.det_mul_column` to the transposed normalized matrix
-and using `Matrix.det_transpose`. -/
+/-- For positive weights `w₁, w₂, w₃`, the determinant of the homogeneous matrix `M` is the
+product of the weights times the determinant of the normalized matrix with last row
+`(1, 1, 1)`. Each column is scaled by applying `Matrix.det_mul_column` to the transposed
+normalized matrix and using `Matrix.det_transpose`. -/
 private theorem det_homogeneous_eq_weights_mul_det_normalized
     (x1 y1 w1 x2 y2 w2 x3 y3 w3 : ℝ)
     (hw1 : 0 < w1) (hw2 : 0 < w2) (hw3 : 0 < w3) :
@@ -76,9 +76,9 @@ private theorem det_homogeneous_eq_weights_mul_det_normalized
     Matrix.head_cons, Matrix.tail_cons] using
     Matrix.det_mul_column ![w1, w2, w3] N.transpose
 
-/-- The unsigned area of the normalized triangle `p_j = (x_j / w_j, y_j / w_j)` is
-`|det M| / (2 * w₁ * w₂ * w₃)`. The area formula with last row `(1, 1, 1)` and the
-determinant scaling above give this after taking absolute values. -/
+/-- For positive weights `w₁, w₂, w₃`, the unsigned area of the normalized triangle
+`p_j = (x_j / w_j, y_j / w_j)` is `|det M| / (2 * w₁ * w₂ * w₃)`. The area formula with last
+row `(1, 1, 1)` and the determinant scaling above give this after taking absolute values. -/
 private theorem abs_orientedTriangleArea_eq
     (x1 y1 w1 x2 y2 w2 x3 y3 w3 : ℝ)
     (hw1 : 0 < w1) (hw2 : 0 < w2) (hw3 : 0 < w3) :
@@ -96,7 +96,7 @@ private theorem abs_orientedTriangleArea_eq
     hw3, abs_mul, abs_of_pos hW, abs_div, abs_of_pos (show (0 : ℝ) < 2 by positivity)]
   field_simp
 
-/-- Lower bound for the unsigned area: if every weight is at most `K` and
+/-- Lower bound for the unsigned area: if the weights are positive and at most `K`, and
 `τ ≤ |det M|`, then `τ / (2 * K^3)` is at most the area. After rewriting with
 the area formula, cross-multiplication reduces this to
 `τ ≤ |det M|` and `w₁ * w₂ * w₃ ≤ K^3`. -/
