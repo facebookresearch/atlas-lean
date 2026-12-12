@@ -18,28 +18,28 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# The search domain of Procedure Ω
+# AIC search over nested feature sets
 
 Jansen et al. (2022), doi:10.1371/journal.pcbi.1010112, search configurations of a fixed finite
-set of screened, signed cytokine edges. We separate their nesting argument and finite search
-from numerical parameter estimation. The input to the search is the attained deviance, not a
-local optimizer. The results concern AIC values, not uniqueness, or recovery of a causal network.
+set of screened, signed cytokine edges. Here the features may have any type. The input to the
+search is the attained deviance of each configuration, not a local optimizer. The results concern
+AIC values, not uniqueness of the minimizing configuration.
 
-The fixed-size pass below prunes whole removal blocks before forming replacement sets. It restarts
-from any strict improvement; the mathematical choice models arbitrary enumeration and tie order.
+The fixed-size pass prunes removal blocks before forming replacement sets. When a surviving
+strict improvement exists, `restart` uses `Classical.choose` on that existence proof. The
+optimality theorems concern this selector; they do not quantify over other selection rules.
 Redundant cached bounds on supersets (step 6) need not be used. Figure 4 initializes at positive
 sizes and visits the proper positive sizes. The last comparison with the empty model is separate.
 -/
 
 @[expose] public section
 
-namespace CytokineNetwork
+namespace NestedModel
 
-open NestedModel
 open scoped NNReal
 
-/-- Suppose `logL w η` is the finite log-likelihood for nonnegative weights on the screened,
-fixed-sign edges, with nuisance parameters `η` common to all configurations. If for each `S`,
+/-- Suppose `logL w η` is the finite log-likelihood for nonnegative feature weights, with nuisance
+parameters `η` common to all configurations. If for each `S`,
 `D S` is the attained least value of `-2 * logL w η` with all weights outside `S` zero, then
 `D` is antitone. Weights inside `S` may be zero; nesting concerns the free parameters, not the
 exact support at an optimum.
@@ -53,9 +53,9 @@ theorem antitone_of_fitted_logLikelihood {E : Type*} {H : Type*} (logL : (E → 
   obtain ⟨w, η, hw, hr⟩ := (hfit S).1
   exact (hfit T).2 ⟨w, η, fun e he => hw e (fun h => he (hST h)), hr⟩
 
-/-- For finite edge universe `O`, initial model `I`, incumbent `B` and deviance `D`, form the
+/-- For finite feature universe `O`, initial model `I`, incumbent `B` and deviance `D`, form the
 union of the exchange blocks whose removal set `T ⊆ I` is not essential. Each block replaces
-`T` with exactly `T.card` edges from outside `I` but within `O`.
+`T` with exactly `T.card` features from outside `I` but within `O`.
 
 Sources: Jansen et al. (2022), Remark 3, Definition 4 and Procedure Ω, steps 2–5,
 doi:10.1371/journal.pcbi.1010112. -/
@@ -90,8 +90,9 @@ private theorem mem_exchangePool_of_improves {E : Type*} [DecidableEq E]
 
 /-- With fuel `k`, candidate set `todo`, initial model `I`, incumbent `B`, deviance `D` and
 universe `O`, stop at `B` if fuel is zero or if no candidate in the surviving exchange pool
-strictly improves on `B`. Otherwise erase one such candidate from `todo` and restart with it as
-both initial model and incumbent, using one less unit of fuel.
+strictly improves on `B`. Otherwise `Classical.choose` selects a witness of that existence
+statement. Erase that witness from `todo` and restart with it as initial model and incumbent,
+using one less unit of fuel.
 
 Sources: Jansen et al. (2022), Procedure Ω, steps 7–13, doi:10.1371/journal.pcbi.1010112;
 finite fuel and erasure of accepted models are used here to implement the restart. -/
@@ -138,9 +139,9 @@ private theorem restart_spec {E : Type*} [DecidableEq E]
       exact h ⟨W, hW, mem_exchangePool_of_improves hD (ht W hW).1 (ht W hW).2 himp, himp⟩
 
 /-- At initial configuration `I` and incumbent `B`, a size-`I.card` pass on finite `O` removes
-essential exchange blocks and restarts at any remaining strict AIC improvement, returning the
-incumbent if none exists. The fuel is the number of subsets of `O` of that size; previously
-accepted configurations are removed. The choice between improvements is unspecified.
+essential exchange blocks. If a strict AIC improvement remains, it restarts at the witness
+selected by `Classical.choose`; otherwise it returns the incumbent. The fuel is the number of
+subsets of `O` of that size, and previously accepted configurations are removed.
 
 Sources: Jansen et al. (2022), Procedure Ω, steps 1–13, doi:10.1371/journal.pcbi.1010112. -/
 noncomputable def omegaPass {E : Type*} [DecidableEq E]
@@ -148,7 +149,7 @@ noncomputable def omegaPass {E : Type*} [DecidableEq E]
   let todo := O.powersetCard I.card
   restart D O todo.card todo I B
 
-/-- For antitone deviance `D`, any finite edge universe `O`, initial configuration `I` and
+/-- For antitone deviance `D`, any finite feature universe `O`, initial configuration `I` and
 incumbent `B`, the pass returns `B` or a size-`I.card` subset of `O`. Its AIC is no greater than
 that of `B` and of every size-`I.card` subset of `O`, including when strict updates retain a tie.
 
@@ -189,7 +190,7 @@ private theorem pass_bounds {E : Type*} [DecidableEq E]
   · obtain ⟨hsub, hc⟩ := Finset.mem_powersetCard.mp hmem
     exact ⟨Finset.card_pos.mp (hc.symm ▸ hI.1.card_pos), hsub⟩
 
-/-- Search from the cheapest of the full network `O` and a list of ranked-edge initial models.
+/-- Search from the cheapest of the full model `O` and a list of initial feature sets.
 First run Procedure Ω at the incumbent's own size, then from each initial model in list order.
 Figure 4 uses one top-weight initial model per proper positive size in increasing order. This
 definition allows arbitrary initial lists; `selectNonempty_spec` gives the coverage conditions.
@@ -201,9 +202,9 @@ noncomputable def selectNonempty {E : Type*} [DecidableEq E] (D : Finset E → �
   initials.foldl (fun z I => omegaPass D O I z) (omegaPass D O B B)
 
 /-- With antitone deviance, nonempty finite `O`, nonempty initial subsets of `O`, and at least
-one such initial model of every size `0 < n < O.card`, the returned network is a nonempty subset
+one such initial model of every size `0 < n < O.card`, the returned model is a nonempty subset
 of `O` and its AIC is minimal among all nonempty subsets. Neither the order of the initials nor
-tie-breaking among top-weight edges affects this score guarantee.
+the choice of initials among tied top-weight features affects this score guarantee.
 
 Sources: Jansen et al. (2022), Method, Fig. 4 and Procedure Ω, doi:10.1371/journal.pcbi.1010112;
 positive-size search domain made explicit here. -/
@@ -241,7 +242,7 @@ theorem selectNonempty_spec {E : Type*} [DecidableEq E]
   · obtain ⟨I, hI, hsize⟩ := hc W.card hn.card_pos (lt_of_le_of_ne (Finset.card_le_card hW) he)
     exact hall I hI W (Finset.mem_powersetCard.mpr ⟨hW, hsize.symm⟩)
 
-/-- For a nonempty finite edge universe compare the output of the positive-size search with the
+/-- For a nonempty finite feature universe compare the output of the positive-size search with the
 empty model, replacing it only on strict improvement; for the empty universe return `∅`.
 
 Sources: Derived here from the positive-size search of Jansen et al. (2022), Fig. 4 and Eq. (4),
@@ -250,7 +251,7 @@ noncomputable def selectAll {E : Type*} [DecidableEq E]
     (D : Finset E → ℝ) (O : Finset E) (initials : List (Finset E)) :
     Finset E := if O = ∅ then ∅ else minOn (aic D) (selectNonempty D O initials) ∅
 
-/-- Given antitone deviance, a finite edge universe `O` (possibly empty), nonempty initial
+/-- Given antitone deviance, a finite feature universe `O` (possibly empty), nonempty initial
 subsets of `O`, and coverage of each size `0 < n < O.card` by an initial model of that size,
 the repaired result is a subset of `O` of minimum AIC over **all** subsets, ties included.
 
@@ -371,4 +372,4 @@ theorem twoFeature_empty_model_omission :
 
 end TwoFeatures
 
-end CytokineNetwork
+end NestedModel

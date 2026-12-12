@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SystemsBiology.ExactAICNetworkPruning
+import MathlibExt.Probability.Statistics.PrunedAICSearch
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Tactic.NormNum
 
-open CytokineNetwork NestedModel
+open NestedModel
 
 -- There are no positive sizes to search when the edge universe is empty.
 example : selectAll (fun _ : Finset Bool => 7) ∅ [] = ∅ := by simp [selectAll]
