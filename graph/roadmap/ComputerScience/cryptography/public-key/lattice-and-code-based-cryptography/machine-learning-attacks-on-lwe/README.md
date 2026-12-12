@@ -18,6 +18,7 @@ Definitions of transformer-based and statistical secret-recovery procedures for 
 - [Direct secret recovery from a trained LWE model](direct-secret-recovery.md)
 - [Distinguisher-based secret recovery for sparse LWE secrets](distinguisher-based-secret-recovery.md)
 - [Reduced LWE pairs from lattice reduction of the sample matrix](reduced-lwe-samples.md)
+- [A surjective homomorphism of finite abelian groups preserves the uniform distribution](uniform-image-of-a-surjective-homomorphism.md)
 - [Residual test for LWE secret candidates](residual-test-for-lwe-secret-candidates.md)
 - [The NoMod fraction of an LWE training set](nomod-fraction.md)
 - [Transformer secret-recovery attack on LWE with sparse binary secrets](machine-learning-secret-recovery-attack.md)
