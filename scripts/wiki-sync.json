@@ -20692,6 +20692,7 @@
 "Chemistry.ParticleBalances.mass_conservation_and_particle_count_monotonicity": "7268d085903f4ebc",
 "Chemistry.PlugFlow.batch_in_residence_time": "650b794d921e91d1",
 "Chemistry.PlugFlow.first_order_conversion_comparison": "a718ba96b8170152",
+"Chemistry.PlugFlow.first_order_conversion_ordering_and_order_neg_one_reversal": "06e9d6e8b20fd291",
 "Chemistry.ProcessBalances.processedAmount_and_idleEnergy": "bb2e47044cabd473",
 "Chemistry.ProcessBalances.two_unit_recycle_observability": "a0efe463faba23bc",
 "Chemistry.QuantitativeNMR.abEnergyAlphaAlpha": "c3c4bfc5b35c8b3b",
