@@ -226,8 +226,9 @@ theorem invasionFitness_model3_one : invasionFitness model3 ![1, 0, 0] 1 = -1 :=
   simp [invasionFitness, model3, Fin.sum_univ_three]
 
 /-- The trait `2`, absent at the start of the first phase, never arises: the exponent of its only
-in-neighbour `1` is `1/3` for all `t ≥ 0`, below `1 / α = 2/3` (a backward extrapolation to
-negative times is excluded by `0 ≤ t`). -/
+in-neighbour `1` is `1/3` for all `t ≥ 0`, below `1 / α = 2/3`. Extrapolated backwards, the
+formula `1/3 - t` would reach `2/3` at `t = -1/3`, and `ofReal (-1/3) = 0 ≥ σ`: the condition
+`0 ≤ t` of `IsArrivalTimes` excludes this spurious arrival at time `0`. -/
 theorem arrival_model3_two {τ : Fin 3 → ℝ≥0∞}
     (h : IsArrivalTimes model3 (3 / 2) ![1, 1 / 3, 0] ![1, 0, 0] 0 τ) : τ 2 = ⊤ := by
   have h1 : τ 1 = 0 := by
