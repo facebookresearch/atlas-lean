@@ -219,7 +219,7 @@ private theorem bernProb_card_lt_le {κ : Type*} [Fintype κ] [DecidableEq κ] {
     bernProb (2 * p) {d : κ → Bool |
         ((univ.filter (fun i => d i = true)).card : ℝ) < p * Fintype.card κ} ≤
       Real.exp (-(p * Fintype.card κ) / 4) := by
-  have hq : IsProbVec (fun _ : κ => 2 * p) := isProbVec_const (by linarith) (by linarith)
+  have hq : IsCoinVec (fun _ : κ => 2 * p) := isCoinVec_const (by linarith) (by linarith)
   set f : (κ → Bool) → ℝ := fun d => ∏ i, (if d i then Real.exp (-1) else 1) with hf_def
   have hf : ∀ d, f d = Real.exp (-((univ.filter (fun i => d i = true)).card : ℝ)) := by
     intro d
@@ -304,7 +304,7 @@ private theorem smallBall_le_of_forall_le_abs {A : ℝ} (hA0 : 0 ≤ A)
     by_cases hd : d ∈ S₀
     · rw [Set.indicator_of_mem hd]
       have h1 : bernExp (1 / 2) (fun e => S.indicator 1 (fun i => d i && e i)) ≤ 1 := by
-        refine (wExp_mono (isProbVec_const (by norm_num) (by norm_num)) (g := fun _ => 1)
+        refine (wExp_mono (isCoinVec_const (by norm_num) (by norm_num)) (g := fun _ => 1)
           (fun e => ?_)).trans (wExp_const _ _).le
         by_cases he : (fun i => d i && e i) ∈ S
         · simp [Set.indicator_of_mem he]
@@ -345,12 +345,12 @@ private theorem smallBall_le_of_forall_le_abs {A : ℝ} (hA0 : 0 ≤ A)
             hA _ hk _ r hr (fun i => hy _) c t ht
         _ ≤ B / Real.sqrt (p * N) :=
             div_le_div_of_nonneg_left hB0 hspN (Real.sqrt_le_sqrt hT)
-  have hq : IsProbVec (fun _ : κ => 2 * p) := isProbVec_const (by linarith) (by linarith)
+  have hq : IsCoinVec (fun _ : κ => 2 * p) := isCoinVec_const (by linarith) (by linarith)
   have hmain : smallBall p y c t ≤ bernProb (2 * p) S₀ + B / Real.sqrt (p * N) := by
     calc smallBall p y c t = bernExp p (S.indicator 1) := wProb_eq_wExp _ _
       _ = bernExp (2 * p)
             (fun d => bernExp (1 / 2) (fun e => S.indicator 1 (fun i => d i && e i))) :=
-          bernExp_eq_and (by linarith) _
+          bernExp_eq_and p _
       _ ≤ bernExp (2 * p) (fun d => S₀.indicator 1 d + B / Real.sqrt (p * N)) := wExp_mono hq hinner
       _ = bernProb (2 * p) S₀ + B / Real.sqrt (p * N) :=
           (wExp_add _ _ _).trans (by rw [wExp_const, ← wProb_eq_wExp])

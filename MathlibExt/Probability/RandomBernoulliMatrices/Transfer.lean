@@ -16,7 +16,7 @@ import Mathlib.Topology.UniformSpace.Uniformizable
 /-!
 # From independent two-point random variables to the finite model
 
-If `X i` (`i : ι`, finite and nonempty) are independent and each has law
+If `X i` (`i : ι`, finite) are independent and each has law
 `bernoulliMeasure x y p` with `x ≠ y`, then for **every** set `S ⊆ ι → ℝ`, measurable or not,
 `P.real {ω | X · ω ∈ S}` is the weighted count `bernProb p {v | (if v i then x else y) ∈ S}`.
 The proof splits `S` into its finitely many points of `{x, y}^ι` (each a finite intersection
@@ -36,21 +36,11 @@ open MeasureTheory ProbabilityTheory
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- A random variable with a probability law lives on a probability space. -/
-theorem isProbabilityMeasure_of_hasLaw {X : Ω → ℝ} {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    (h : HasLaw X μ P) : IsProbabilityMeasure P :=
-  h.isProbabilityMeasure
-
-/-- The two-point law `bernoulliMeasure x y p` is a probability measure. -/
-theorem isProbabilityMeasure_bernoulliMeasure (x y : ℝ) (p : unitInterval) :
-    IsProbabilityMeasure (bernoulliMeasure x y p) :=
-  inferInstance
-
 /-- **Transfer to the finite model.** If the random variables `X i` (`i : ι`) are independent
 and each has the two-point law `bernoulliMeasure x y p` with `x ≠ y`, then for every set `S`,
 measurable or not, the probability that `(X i ω)ᵢ ∈ S` is the `bernProb p`-probability of the
 Boolean vectors `v` whose point `(if v i then x else y)ᵢ` lies in `S`. -/
-theorem measureReal_eq_bernProb {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+theorem measureReal_eq_bernProb {ι : Type*} [Fintype ι] [DecidableEq ι]
     {X : ι → Ω → ℝ} {x y : ℝ} (hxy : x ≠ y) {p : unitInterval}
     (hindep : iIndepFun X P) (hlaw : ∀ i, HasLaw (X i) (bernoulliMeasure x y p) P)
     (S : Set (ι → ℝ)) :
@@ -119,13 +109,12 @@ theorem measureReal_eq_bernProb {ι : Type*} [Fintype ι] [DecidableEq ι] [None
 /-- **Transfer to the finite model** for a random `m × n` matrix: if the entries of `B` are
 independent and each has law `bernoulliMeasure 1 0 p`, then for every set `S` of matrices,
 measurable or not, `P(B ∈ S)` is the `bernProb p`-probability that `boolMat b ∈ S`. -/
-theorem measureReal_matrix_eq_bernProb {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+theorem measureReal_matrix_eq_bernProb {m n : ℕ}
     {B : Ω → Matrix (Fin m) (Fin n) ℝ} {p : unitInterval}
     (hindep : iIndepFun (fun x : Fin m × Fin n ↦ (B · x.1 x.2)) P)
     (hlaw : ∀ i j, HasLaw (B · i j) (bernoulliMeasure 1 0 p) P)
     (S : Set (Matrix (Fin m) (Fin n) ℝ)) :
     P.real {ω | B ω ∈ S} = bernProb (p : ℝ) {b | boolMat b ∈ S} := by
-  have : Nonempty (Fin m × Fin n) := ⟨(⟨0, hm⟩, ⟨0, hn⟩)⟩
   exact measureReal_eq_bernProb (X := fun x : Fin m × Fin n ↦ (B · x.1 x.2)) one_ne_zero hindep
     (fun x => hlaw x.1 x.2) {f | Matrix.of (fun i j => f (i, j)) ∈ S}
 

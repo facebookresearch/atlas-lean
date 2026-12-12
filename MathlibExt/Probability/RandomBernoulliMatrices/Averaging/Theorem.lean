@@ -198,7 +198,10 @@ open Classical in
 There is `L > 0` such that for every `M ≥ 1`, for `n` large enough and a suitable `η ∈ (0, 1]`:
 if `1 ≤ N ≤ (1 - p + ε)⁻ⁿ`, `A` is `(N, n, K, δ)`-admissible and `f` is a probability mass
 function on `ℤ` whose `log₂` is `η`-Lipschitz, then `‖f_{A,p,n}‖∞ ≤ L / (N √n)` for all but a
-proportion `exp (-M n)` of the points of `A`. -/
+proportion `exp (-M n)` of the points of `A`.
+
+The hypothesis `K ≥ 1` is the paper's; the proof does not use it, because `K` enters only
+through the admissibility of `A`. -/
 theorem card_averaged_large_le {δ p ε K : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) (hp₀ : 0 < p)
     (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε) (hε₁ : ε < p) (_hK : 1 ≤ K) :
     ∃ L : ℝ, 0 < L ∧ ∀ M : ℝ, 1 ≤ M → ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧
@@ -468,7 +471,7 @@ theorem card_averaged_large_le {δ p ε K : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ 
     _ ≤ Real.exp (-(M * n)) * #T := by gcongr
 
 /-- The kernel `t ↦ 2^(-|t|/√n) / m₀` of the proof of Corollary 4.3 of the paper. -/
-noncomputable def expKernel (n : ℕ) (t : ℤ) : ℝ :=
+private noncomputable def expKernel (n : ℕ) (t : ℤ) : ℝ :=
   (2 : ℝ) ^ (-(|(t : ℝ)| / Real.sqrt n)) / ∑' s : ℤ, (2 : ℝ) ^ (-(|(s : ℝ)| / Real.sqrt n))
 
 /-- The numerator of `expKernel` is a geometric sequence in `|t|` with ratio `2^(-1/√n)`. -/
@@ -524,7 +527,7 @@ private theorem div_four_le_one_sub_two_rpow {x : ℝ} (hx₀ : 0 ≤ x) (hx₁ 
   linarith
 
 /-- `expKernel n` is a probability mass function for `n ≥ 1`. -/
-theorem expKernel_isProbMass {n : ℕ} (hn : 1 ≤ n) : IsProbMass (expKernel n) := by
+private theorem expKernel_isProbMass {n : ℕ} (hn : 1 ≤ n) : IsProbMass (expKernel n) := by
   have h := hasSum_two_rpow_abs hn
   have hS : 0 < ∑' s : ℤ, (2 : ℝ) ^ (-(|(s : ℝ)| / Real.sqrt n)) :=
     h.summable.tsum_pos (fun _ => Real.rpow_nonneg (by norm_num) _) 0 (by simp)
@@ -534,7 +537,8 @@ theorem expKernel_isProbMass {n : ℕ} (hn : 1 ≤ n) : IsProbMass (expKernel n)
   rw [tsum_div_const, div_self hS.ne']
 
 /-- `log₂ (expKernel n)` is `1/√n`-Lipschitz. -/
-theorem expKernel_isLogLipschitz (n : ℕ) : IsLogLipschitz (1 / Real.sqrt n) (expKernel n) := by
+private theorem expKernel_isLogLipschitz (n : ℕ) :
+    IsLogLipschitz (1 / Real.sqrt n) (expKernel n) := by
   intro t
   have hS : 0 ≤ ∑' s : ℤ, (2 : ℝ) ^ (-(|(s : ℝ)| / Real.sqrt n)) :=
     tsum_nonneg fun _ => Real.rpow_nonneg (by norm_num) _
@@ -561,7 +565,7 @@ theorem expKernel_isLogLipschitz (n : ℕ) : IsLogLipschitz (1 / Real.sqrt n) (e
     simpa using abs_add_le (t : ℝ) 1
 
 /-- `expKernel n ≥ c / √n` on `[-√n - 1, √n + 1]`, for a universal `c > 0`. -/
-theorem expKernel_ge : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 1 ≤ n → ∀ t : ℤ,
+private theorem expKernel_ge : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 1 ≤ n → ∀ t : ℤ,
     |(t : ℝ)| ≤ Real.sqrt n + 1 → c / Real.sqrt n ≤ expKernel n t := by
   refine ⟨1 / 32, by norm_num, fun n hn t ht => ?_⟩
   have hsqrt : 0 < Real.sqrt n := Real.sqrt_pos.mpr (by exact_mod_cast hn)
@@ -601,17 +605,17 @@ theorem expKernel_ge : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 1 ≤ n → ∀ t : �
     _ ≤ _ := hnum
 
 /-- From the Lévy concentration of `∑ b i x i` to a large value of the averaged function. -/
-theorem exists_averaged_ge_of_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) {n : ℕ}
-    {f : ℤ → ℝ} {c : ℝ} (_hc : 0 ≤ c) (hf₀ : ∀ t, 0 ≤ f t)
+private theorem exists_averaged_ge_of_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) {n : ℕ}
+    {f : ℤ → ℝ} {c : ℝ} (hf₀ : ∀ t, 0 ≤ f t)
     (hf : ∀ t : ℤ, |(t : ℝ)| ≤ Real.sqrt n + 1 → c / Real.sqrt n ≤ f t) (x : Fin n → ℤ) :
     ∃ t : ℤ, c / Real.sqrt n * levyConc p (fun i => (x i : ℝ)) (Real.sqrt n) ≤
       averaged p f (extZ x) n t := by
   -- The sign of `c` plays no role: the Bernoulli weights are nonnegative.
-  obtain ⟨c₀, hc₀⟩ := exists_smallBall_eq_levyConc hp₀ hp₁ (fun i => (x i : ℝ)) (Real.sqrt n)
+  obtain ⟨c₀, hc₀⟩ := exists_smallBall_eq_levyConc p (fun i => (x i : ℝ)) (Real.sqrt n)
   refine ⟨-round c₀, ?_⟩
   rw [← hc₀, averaged_eq_sum, smallBall, bernProb, wProb, Finset.mul_sum]
   refine Finset.sum_le_sum fun v _ => ?_
-  have hw := wWeight_nonneg (isProbVec_const (ι := Fin n) hp₀ hp₁) v
+  have hw := wWeight_nonneg (isCoinVec_const (ι := Fin n) hp₀ hp₁) v
   have hext : ∀ j : Fin n, extZ x j = x j := fun j => by simp [extZ, j.isLt]
   by_cases hv : v ∈ {v : Fin n → Bool | |bsum (fun i => (x i : ℝ)) v - c₀| ≤ Real.sqrt n}
   · rw [Set.indicator_of_mem hv, mul_comm]
@@ -682,7 +686,7 @@ theorem card_levyConc_ge_le {δ ε p K : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤
   simp only [mem_filter] at hx ⊢
   obtain ⟨hxA, hlev⟩ := hx
   refine ⟨hxA, ?_⟩
-  obtain ⟨t, ht⟩ := exists_averaged_ge_of_levyConc hp₀.le (by linarith) hc.le
+  obtain ⟨t, ht⟩ := exists_averaged_ge_of_levyConc hp₀.le (by linarith)
     (expKernel_isProbMass hn1).nonneg (hker n hn1) x
   refine ⟨t, lt_of_lt_of_le ?_ ht⟩
   have h2 : c / Real.sqrt n * (2 * L / c / N) ≤

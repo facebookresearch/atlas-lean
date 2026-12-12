@@ -230,7 +230,10 @@ private lemma rpow_single_bound {εt b₀ q₁ : ℝ} (hεt : 0 < εt) (hb₀ : 
 /-- **Proposition 3.6 of the paper.** For `0 < ε ≤ 1` and `0 < p ≤ 1/2` there are `m₀`, `γ > 0`
 and `δ, ν ∈ (0, 1)` (with `δ ≤ 1/2`) such that for `m ≥ m₀` and every shift `s`, the probability
 that `‖(B + s J) x‖ ≤ γ √(m + 1)` for some `(δ, ν)`-compressible unit vector `x`, where `B` is an
-`m × (m + 1)` Bernoulli(`p`) matrix, is at most `(1 - p + ε)^(m + 1)`. -/
+`m × (m + 1)` Bernoulli(`p`) matrix, is at most `(1 - p + ε)^(m + 1)`.
+
+The hypothesis `ε ≤ 1` is the paper's; the proof does not use it, because the bound is trivial
+once `1 - p + ε ≥ 1`. -/
 theorem bernProb_comp_small_image_le {ε p : ℝ} (hε₀ : 0 < ε) (_hε₁ : ε ≤ 1) (hp₀ : 0 < p)
     (hp₁ : p ≤ 1 / 2) :
     ∃ m₀ : ℕ, ∃ γ : ℝ, 0 < γ ∧ ∃ δ ν : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ 0 < ν ∧ ν < 1 ∧
@@ -242,7 +245,7 @@ theorem bernProb_comp_small_image_le {ε p : ℝ} (hε₀ : 0 < ε) (_hε₁ : �
   by_cases ha1 : 1 ≤ 1 - p + ε
   · refine ⟨0, 1, one_pos, 1 / 2, 1 / 2, by norm_num, le_rfl, by norm_num, by norm_num, ?_⟩
     intro m _ s
-    exact (wProb_le_one (isProbVec_const hp₀.le (by linarith)) _).trans (one_le_pow₀ ha1)
+    exact (wProb_le_one (isCoinVec_const hp₀.le (by linarith)) _).trans (one_le_pow₀ ha1)
   replace ha1 := not_le.mp ha1
   obtain ⟨γ₀, hγ₀, h35⟩ := bernProb_shifted_image_small_le hp₀ hp₁ (show 0 < ε / 4 by positivity)
   obtain ⟨L, hL, hop⟩ := bernProb_opNorm_le hp₀ hp₁
@@ -285,7 +288,7 @@ theorem bernProb_comp_small_image_le {ε p : ℝ} (hε₀ : 0 < ε) (_hε₁ : �
   have hm1 : 1 ≤ m := le_trans (le_max_left _ _) hm
   have hmm₁ : m₁ ≤ m := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hm
   have hmm₂ : m₂ ≤ m := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hm
-  have hpv := isProbVec_const (ι := Fin m × Fin (m + 1)) hp₀.le (by linarith : p ≤ 1)
+  have hpv := isCoinVec_const (ι := Fin m × Fin (m + 1)) hp₀.le (by linarith : p ≤ 1)
   have hm1r : (1 : ℝ) ≤ m := by exact_mod_cast hm1
   have hsqm : 0 < Real.sqrt m := Real.sqrt_pos.mpr (by linarith)
   have hsqn : Real.sqrt ((m : ℝ) + 1) ≤ Real.sqrt 2 * Real.sqrt m := by

@@ -53,7 +53,7 @@ small-ball probabilities at scales `ε ≥ √n` are at most `C (1 + C) (L θ / 
 concentration at scale `√n` is at least `c L θ`, and whose coordinate sum is within `C √n` of
 that of `(√n / θ) x`. Here `C` and `c` are the constants of the randomized rounding lemma
 (Lemma 5.2 of the paper), passed as the hypothesis `hround`. -/
-theorem exists_round_threshold {n : ℕ} {p Cr cr L s θ : ℝ}
+private theorem exists_round_threshold {n : ℕ} {p Cr cr L s θ : ℝ}
     (hround : ∀ (y : Fin n → ℝ) (L' a : ℝ), 0 < L' →
         (∀ t, Real.sqrt n ≤ t → smallBall p y a t ≤ L' * t) →
         ∃ y' : Fin n → ℤ, (∀ i, |y i - y' i| ≤ 1) ∧
@@ -121,7 +121,7 @@ theorem exists_round_threshold {n : ℕ} {p Cr cr L s θ : ℝ}
 `C √n`, an integer vector `y'` within `1` in `ℓ∞` (and within `C' √n` in coordinate sum) of a
 multiple of a vector `X` killed by `boolMat w + s J` is mapped to a vector of length at most
 `(C + C') n`. -/
-theorem norm_shifted_int_le {m n : ℕ} {s p Cop Cr c : ℝ} (w : Fin m × Fin n → Bool)
+private theorem norm_shifted_int_le {m n : ℕ} {s p Cop Cr c : ℝ} (w : Fin m × Fin n → Bool)
     (hgood : ∀ x : EuclideanSpace ℝ (Fin n),
       ‖(boolMat w - constMat p).toEuclideanLin x‖ ≤ Cop * Real.sqrt n * ‖x‖)
     (hsp : |s + p| ≤ 1) (hmn : m ≤ n) (hCop : 0 ≤ Cop)
@@ -165,7 +165,7 @@ theorem norm_shifted_int_le {m n : ℕ} {s p Cop Cr c : ℝ} (w : Fin m × Fin n
 
 /-- The union over a family of permutations of the permuted copies of a finite set of integer
 vectors has at most `#perms * #D` elements. -/
-theorem card_biUnion_image_comp_le {n : ℕ} (perms : Finset (Equiv.Perm (Fin n)))
+private theorem card_biUnion_image_comp_le {n : ℕ} (perms : Finset (Equiv.Perm (Fin n)))
     (D : Finset (Fin n → ℤ)) :
     #(perms.biUnion fun σ => D.image fun u => u ∘ σ.symm) ≤ #perms * #D := by
   calc #(perms.biUnion fun σ => D.image fun u => u ∘ σ.symm)
@@ -176,8 +176,8 @@ theorem card_biUnion_image_comp_le {n : ℕ} (perms : Finset (Equiv.Perm (Fin n)
 /-- The final estimate of the net argument: with `exp M ≥ 4 C_Π K_A B L`, `N T ≤ 1` and
 `1 / T ≤ √n 2ⁿ / K`, the union bound `C_Πⁿ e^{-M n} (K_A N)ⁿ (B L T)^m` over the net is at most
 `2⁻ⁿ √n / K`, where `n = m + 1`. -/
-theorem net_sum_le {m : ℕ} {Cπ KA B L M T N K : ℝ} (hCπ : 0 < Cπ) (hKA : 1 ≤ KA) (hB : 1 ≤ B)
-    (hL : 1 ≤ L) (hT : 0 < T) (hN : 0 ≤ N) (hK : 0 < K) (hNT : N * T ≤ 1)
+private theorem net_sum_le {m : ℕ} {Cπ KA B L M T N K : ℝ} (hCπ : 0 < Cπ) (hKA : 1 ≤ KA)
+    (hB : 1 ≤ B) (hL : 1 ≤ L) (hT : 0 < T) (hN : 0 ≤ N) (hK : 0 < K) (hNT : N * T ≤ 1)
     (hTK : 1 / T ≤ Real.sqrt (m + 1 : ℕ) * 2 ^ (m + 1) / K)
     (hM : 4 * Cπ * KA * B * L ≤ Real.exp M) :
     Cπ ^ (m + 1) * (Real.exp (-(M * (m + 1 : ℕ))) * (KA * N) ^ (m + 1)) * (B * L * T) ^ m ≤
@@ -220,7 +220,7 @@ theorem net_sum_le {m : ℕ} {Cπ KA B L M T N K : ℝ} (hCπ : 0 < Cπ) (hKA : 
 `r = (1 - p + ε/2) / (1 - p + ε)`, then `T > 0`, `ν / T ≥ 4`, and `N = ⌊ν / T⌋₊ - 1` satisfies
 `N ≥ 1`, `N T ≤ 1`, `N ≥ ν / (2T)` and `N (1 - p + ε/2)ⁿ ≤ 1` (the hypothesis of Corollary 4.3
 with `ε / 2`); moreover `1 / T ≤ √n 2ⁿ / K`. -/
-theorem level_bounds {m : ℕ} {p ε ν K T : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε)
+private theorem level_bounds {m : ℕ} {p ε ν K T : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε)
     (hν₀ : 0 < ν) (hν₁ : ν ≤ 1) (hK : 0 < K)
     (hT₁ : (1 - p + ε) ^ (m + 1) * K / Real.sqrt ((m + 1 : ℕ) : ℝ) ≤ T)
     (hT₂ : T ≤ K / Real.sqrt ((m + 1 : ℕ) : ℝ))
@@ -306,7 +306,7 @@ such that
   `(2 (C_op + C + 1) √n)² m`.
 
 The hypotheses `hround` and `hperm` are Lemma 5.2 and Corollary 5.4 of the paper for this `n`. -/
-theorem exists_int_point_of_level {m N : ℕ} {p s δ ν L T Cr cr Cop Lc : ℝ}
+private theorem exists_int_point_of_level {m N : ℕ} {p s δ ν L T Cr cr Cop Lc : ℝ}
     {perms : Finset (Equiv.Perm (Fin (m + 1)))} {w : Fin m × Fin (m + 1) → Bool}
     {X : EuclideanSpace ℝ (Fin (m + 1))}
     (hround : ∀ (y : Fin (m + 1) → ℝ) (L' a : ℝ), 0 < L' →
@@ -376,8 +376,12 @@ theorem exists_int_point_of_level {m N : ℕ} {p s δ ν L T Cr cr Cop Lc : ℝ}
           push_cast
           ring
 
-/-- **The net argument** of the proof of Theorem A: each dyadic threshold level has
-probability at most `2⁻ⁿ (1 + √n / K)`. Uses `exists_int_rounding` (Lemma 5.2),
+/-- **The net argument** of the proof of Theorem A. Let `p ∈ (0, 1/2]`, `ε ∈ (0, p / 2]`,
+`δ ∈ (0, 1/2]`, `ν ∈ (0, 1]` and `K > 0`. For every `L₁` there are `L ≥ max L₁ 1` and `m₀` such
+that for `m ≥ m₀`, `n = m + 1`, `s ∈ [-1, 0]` and `(1 - p + ε)ⁿ K / √n ≤ T ≤ K / √n`, the
+probability that the unit normal `Y` to the first `m` columns of `B + s J` is
+`(δ, ν)`-incompressible with threshold `𝒯_p(Y, L) ∈ (T / 2, T]` is at most `2⁻ⁿ (1 + √n / K)`.
+Uses `exists_int_rounding` (Lemma 5.2),
 `exists_perm_family_mem_latticeBox` (Corollary 5.4), `latticeBox_isAdmissible` (Lemma 5.5),
 `card_levyConc_ge_le` (Corollary 4.3, with `ε / 2`), `tensorization_one` and
 `bernProb_opNorm_le`. -/
@@ -537,7 +541,7 @@ theorem bernProb_threshold_level_le {p ε δ ν K : ℝ} (hp₀ : 0 < p) (hp₁ 
       threshold p (fun i => normalExcept (shiftedMat s b) (Fin.last m) i) L ≤ T} ≤
         bernProb p G := by
     rw [← bernProb_firstCols p m G]
-    refine wProb_mono (isProbVec_const hp₀.le hp1) fun b hb => ?_
+    refine wProb_mono (isCoinVec_const hp₀.le hp1) fun b hb => ?_
     obtain ⟨h1, h2, h3⟩ := hb
     exact ⟨_, h1, h2, h3, shifted_firstCols_normalExcept s b⟩
   have hGsub : G ⊆ Goodᶜ ∪ ⋃ u ∈ Net, TE u := by
@@ -556,7 +560,7 @@ theorem bernProb_threshold_level_le {p ε δ ν K : ℝ} (hp₀ : 0 < p) (hp₁ 
     ext i
     simp
   have hGle : bernProb p G ≤ (1 / 2) ^ (m + 1) + #Net * (B * L * T) ^ m := by
-    have hqv := isProbVec_const (ι := Fin m × Fin (m + 1)) hp₀.le hp1
+    have hqv := isCoinVec_const (ι := Fin m × Fin (m + 1)) hp₀.le hp1
     calc bernProb p G ≤ bernProb p (Goodᶜ ∪ ⋃ u ∈ Net, TE u) := wProb_mono hqv hGsub
       _ ≤ bernProb p Goodᶜ + bernProb p (⋃ u ∈ Net, TE u) := wProb_union_le hqv _ _
       _ ≤ (1 / 2) ^ (m + 1) + ∑ u ∈ Net, bernProb p (TE u) :=

@@ -161,16 +161,6 @@ theorem IsProbMass.le_one {f : ℤ → ℝ} (hf : IsProbMass f) (t : ℤ) : f t 
   rw [← hf.tsum_eq_one]
   exact hf.summable.le_tsum t fun j _ => hf.nonneg j
 
-/-- Averaging does not increase pointwise upper bounds. -/
-theorem averaged_le_of_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) {f : ℤ → ℝ} {F : ℝ}
-    (hf : ∀ t, f t ≤ F) (x : ℕ → ℤ) (k : ℕ) (t : ℤ) : averaged p f x k t ≤ F := by
-  induction k generalizing t with
-  | zero => exact hf t
-  | succ k ih =>
-    simp only [averaged]
-    nlinarith [mul_le_mul_of_nonneg_left (ih t) (sub_nonneg.2 hp₁),
-      mul_le_mul_of_nonneg_left (ih (t + x k)) hp₀]
-
 /-- A nonnegative summable function on `ℤ` is square-summable. -/
 theorem IsProbMass.summable_sq {f : ℤ → ℝ} (hf : IsProbMass f) : Summable fun t => f t ^ 2 := by
   refine Summable.of_nonneg_of_le (fun t => sq_nonneg _) (fun t => ?_) hf.summable

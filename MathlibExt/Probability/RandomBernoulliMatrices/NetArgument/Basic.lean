@@ -42,7 +42,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 omit [DecidableEq ι] in
 /-- Permuting the coefficients does not change the random sum in distribution: the sum with
 coefficients `x ∘ σ` at `v` is the sum with coefficients `x` at `v ∘ σ⁻¹`. -/
-theorem bsum_comp_perm (x : ι → ℝ) (σ : Equiv.Perm ι) (v : ι → Bool) :
+private theorem bsum_comp_perm (x : ι → ℝ) (σ : Equiv.Perm ι) (v : ι → Bool) :
     bsum (x ∘ σ) v = bsum x (v ∘ σ.symm) := by
   unfold bsum
   rw [← Equiv.sum_comp σ (fun i => if (v ∘ σ.symm) i then x i else 0)]
@@ -94,7 +94,7 @@ theorem mul_threshold_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) 
 /-- Moving the center of a small ball by at most `d` costs `d` in the radius. -/
 theorem smallBall_le_smallBall_add {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ)
     {c c' t d : ℝ} (h : |c - c'| ≤ d) : smallBall p x c' t ≤ smallBall p x c (t + d) := by
-  refine wProb_mono (isProbVec_const hp₀ hp₁) fun v hv => ?_
+  refine wProb_mono (isCoinVec_const hp₀ hp₁) fun v hv => ?_
   simp only [Set.mem_ofPred_eq] at hv ⊢
   calc |bsum x v - c| = |(bsum x v - c') + (c' - c)| := by ring_nf
     _ ≤ |bsum x v - c'| + |c' - c| := abs_add_le _ _
@@ -109,7 +109,7 @@ variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
 omit [Fintype α] in
 /-- Coordinate `a` of the image of `u` under `boolMat w + constMat s` is the Bernoulli sum of
 row `a` with coefficients `u`, shifted by `s ∑ u`. -/
-theorem shifted_toEuclideanLin_apply (w : α × β → Bool) (s : ℝ) (u : β → ℝ) (a : α) :
+private theorem shifted_toEuclideanLin_apply (w : α × β → Bool) (s : ℝ) (u : β → ℝ) (a : α) :
     (boolMat w + constMat s).toEuclideanLin (WithLp.toLp 2 u) a =
       bsum u (fun j => w (a, j)) + s * ∑ j, u j := by
   simp only [Matrix.toLpLin_toLp, Matrix.toLin'_apply, Matrix.add_mulVec]

@@ -142,7 +142,7 @@ theorem exists_net {n : ℕ} (V : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
 
 /-- **Hoeffding's lemma for the centered two-point law**: for `p ∈ [0, 1]` and real `s`,
 `p e^{s(1-p)} + (1-p) e^{-sp} ≤ e^{s²/8}`. -/
-theorem two_point_mgf_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (s : ℝ) :
+private theorem two_point_mgf_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (s : ℝ) :
     p * exp (s * (1 - p)) + (1 - p) * exp (s * (0 - p)) ≤ exp (s ^ 2 / 8) := by
   set μ : Measure ℝ := ENNReal.ofReal p • Measure.dirac (1 - p) +
     ENNReal.ofReal (1 - p) • Measure.dirac (-p)
@@ -183,7 +183,7 @@ theorem two_point_mgf_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (s : ℝ)
 
 /-- **Hoeffding's inequality** for a weighted sum of centered Bernoulli(`p`) variables with
 `∑ cᵢ² ≤ 1`: the sum exceeds `t > 0` with probability at most `e^{-2t²}`. -/
-theorem bernProb_sum_ge_le {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ} (hp₀ : 0 ≤ p)
+private theorem bernProb_sum_ge_le {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ} (hp₀ : 0 ≤ p)
     (hp₁ : p ≤ 1) (c : ι → ℝ) (hc : ∑ i, c i ^ 2 ≤ 1) {t : ℝ} (ht : 0 < t) :
     bernProb p {v : ι → Bool | t ≤ ∑ i, c i * ((if v i then 1 else 0) - p)} ≤
       exp (-(2 * t ^ 2)) := by
@@ -193,7 +193,7 @@ theorem bernProb_sum_ge_le {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ} 
       {v | exp (l * t) ≤ exp (l * ∑ i, c i * ((if v i then 1 else 0) - p))} := by
     ext v; simp only [Set.mem_ofPred_eq, exp_le_exp, mul_le_mul_iff_right₀ hl0]
   rw [hset]
-  refine (wProb_le_wExp_div (isProbVec_const hp₀ hp₁) (fun v => (exp_pos _).le)
+  refine (wProb_le_wExp_div (isCoinVec_const hp₀ hp₁) (fun v => (exp_pos _).le)
     (exp_pos _)).trans ?_
   set g : ι → Bool → ℝ := fun i b => exp (l * (c i * ((if b then 1 else 0) - p))) with hg
   have hprod : (fun v : ι → Bool => exp (l * ∑ i, c i * ((if v i then 1 else 0) - p))) =
@@ -280,7 +280,7 @@ theorem norm_apply_le_of_nets {E F : Type*} [NormedAddCommGroup E] [InnerProduct
     _ ≤ 16 / 9 * t * ‖x‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
 
 /-- The bilinear form of the centered Bernoulli matrix as a sum over entries. -/
-theorem inner_toEuclideanLin_shifted {m n : ℕ} (p : ℝ) (b : Fin m × Fin n → Bool)
+private theorem inner_toEuclideanLin_shifted {m n : ℕ} (p : ℝ) (b : Fin m × Fin n → Bool)
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
     inner ℝ y ((boolMat b - constMat p).toEuclideanLin x) =
       ∑ ij : Fin m × Fin n, (y ij.1 * x ij.2) * ((if b ij then 1 else 0) - p) := by
@@ -293,7 +293,8 @@ theorem inner_toEuclideanLin_shifted {m n : ℕ} (p : ℝ) (b : Fin m × Fin n �
   ring
 
 /-- `∑ᵢⱼ (yᵢ xⱼ)² = ‖y‖² ‖x‖²`. -/
-theorem sum_sq_mul_eq {m n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
+private theorem sum_sq_mul_eq {m n : ℕ} (x : EuclideanSpace ℝ (Fin n))
+    (y : EuclideanSpace ℝ (Fin m)) :
     ∑ ij : Fin m × Fin n, (y ij.1 * x ij.2) ^ 2 = ‖y‖ ^ 2 * ‖x‖ ^ 2 := by
   simp [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, Finset.sum_mul_sum, mul_pow]
 
@@ -309,7 +310,10 @@ theorem exists_quarter_net_sphere (n : ℕ) :
   convert hcard using 2
   norm_num
 
-/-- **Lemma 3.4 of the paper** (operator norm of the centered Bernoulli matrix). -/
+/-- **Lemma 3.4 of the paper** (operator norm of the centered Bernoulli matrix). For
+`p ∈ (0, 1/2]` there is `C > 0` such that for `m ≤ n` with `n ≥ 1`, with probability at least
+`1 - 2⁻ⁿ` the `m × n` matrix `B - p J`, `B` with i.i.d. Bernoulli(`p`) entries, has operator norm
+at most `C √n`. -/
 theorem bernProb_opNorm_le {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ m n : ℕ, m ≤ n → 1 ≤ n →
       1 - (1 / 2) ^ n ≤ bernProb p {b : Fin m × Fin n → Bool |
@@ -317,7 +321,7 @@ theorem bernProb_opNorm_le {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) :
           ‖(boolMat b - constMat p).toEuclideanLin x‖ ≤ C * Real.sqrt n * ‖x‖} := by
   refine ⟨4, by norm_num, fun m n hmn hn => ?_⟩
   have hp1 : p ≤ 1 := by linarith
-  have hq := isProbVec_const (ι := Fin m × Fin n) hp₀.le hp1
+  have hq := isCoinVec_const (ι := Fin m × Fin n) hp₀.le hp1
   obtain ⟨Nx, hNx1, hNxc, hNx⟩ := exists_quarter_net_sphere n
   obtain ⟨Ny, hNy1, hNyc, hNy⟩ := exists_quarter_net_sphere m
   set t := 2 * Real.sqrt n

@@ -38,12 +38,12 @@ namespace MathlibExt.Probability.RandomBernoulliMatrices
 
 open Finset Matrix
 
-/-- Coordinatewise probabilities in `[0, 1]`. -/
-def IsProbVec {ι : Type*} (q : ι → ℝ) : Prop := ∀ i, 0 ≤ q i ∧ q i ≤ 1
+/-- `IsCoinVec q`: every coordinate `q i` lies in `[0, 1]`, so `q i` is the bias of a coin. -/
+def IsCoinVec {ι : Type*} (q : ι → ℝ) : Prop := ∀ i, 0 ≤ q i ∧ q i ≤ 1
 
-/-- A constant vector with value in `[0, 1]` is a probability vector. -/
-theorem isProbVec_const {ι : Type*} {p : ℝ} (h₀ : 0 ≤ p) (h₁ : p ≤ 1) :
-    IsProbVec (fun _ : ι => p) :=
+/-- A constant vector with value in `[0, 1]` satisfies `IsCoinVec`. -/
+theorem isCoinVec_const {ι : Type*} {p : ℝ} (h₀ : 0 ≤ p) (h₁ : p ≤ 1) :
+    IsCoinVec (fun _ : ι => p) :=
   fun _ => ⟨h₀, h₁⟩
 
 section Weights
@@ -71,8 +71,8 @@ noncomputable abbrev bernProb (p : ℝ) (S : Set (ι → Bool)) : ℝ :=
   wProb (fun _ : ι => p) S
 
 omit [DecidableEq ι] [DecidableEq κ] in
-/-- Product weights of a probability vector are nonnegative. -/
-theorem wWeight_nonneg {q : ι → ℝ} (hq : IsProbVec q) (v : ι → Bool) : 0 ≤ wWeight q v :=
+/-- If every `q i` lies in `[0, 1]`, the product weights `wWeight q v` are nonnegative. -/
+theorem wWeight_nonneg {q : ι → ℝ} (hq : IsCoinVec q) (v : ι → Bool) : 0 ≤ wWeight q v :=
   Finset.prod_nonneg fun i _ => by
     by_cases h : v i <;> simp [h, (hq i).1, (hq i).2]
 
@@ -94,22 +94,22 @@ theorem wProb_univ (q : ι → ℝ) : wProb q Set.univ = 1 := by
   simp [wProb, sum_wWeight]
 
 /-- Probabilities are nonnegative. -/
-theorem wProb_nonneg {q : ι → ℝ} (hq : IsProbVec q) (S : Set (ι → Bool)) : 0 ≤ wProb q S := by
+theorem wProb_nonneg {q : ι → ℝ} (hq : IsCoinVec q) (S : Set (ι → Bool)) : 0 ≤ wProb q S := by
   exact Finset.sum_nonneg fun v _ => Set.indicator_nonneg (fun v _ => wWeight_nonneg hq v) v
 
 /-- Probability is monotone under inclusion. -/
-theorem wProb_mono {q : ι → ℝ} (hq : IsProbVec q) {S T : Set (ι → Bool)} (h : S ⊆ T) :
+theorem wProb_mono {q : ι → ℝ} (hq : IsCoinVec q) {S T : Set (ι → Bool)} (h : S ⊆ T) :
     wProb q S ≤ wProb q T := by
   exact Finset.sum_le_sum fun v _ =>
     Set.indicator_le_indicator_of_subset h (fun v => wWeight_nonneg hq v) v
 
 /-- Probabilities are at most one. -/
-theorem wProb_le_one {q : ι → ℝ} (hq : IsProbVec q) (S : Set (ι → Bool)) : wProb q S ≤ 1 := by
+theorem wProb_le_one {q : ι → ℝ} (hq : IsCoinVec q) (S : Set (ι → Bool)) : wProb q S ≤ 1 := by
   rw [← wProb_univ q]
   exact wProb_mono hq (Set.subset_univ S)
 
 /-- Union bound for two events. -/
-theorem wProb_union_le {q : ι → ℝ} (hq : IsProbVec q) (S T : Set (ι → Bool)) :
+theorem wProb_union_le {q : ι → ℝ} (hq : IsCoinVec q) (S T : Set (ι → Bool)) :
     wProb q (S ∪ T) ≤ wProb q S + wProb q T := by
   unfold wProb
   rw [← Finset.sum_add_distrib]
@@ -118,7 +118,7 @@ theorem wProb_union_le {q : ι → ℝ} (hq : IsProbVec q) (S T : Set (ι → Bo
   by_cases hS : v ∈ S <;> by_cases hT : v ∈ T <;> simp [hS, hT, h0]
 
 /-- Union bound over a finite family. -/
-theorem wProb_biUnion_le {α : Type*} {q : ι → ℝ} (hq : IsProbVec q) (s : Finset α)
+theorem wProb_biUnion_le {α : Type*} {q : ι → ℝ} (hq : IsCoinVec q) (s : Finset α)
     (S : α → Set (ι → Bool)) : wProb q (⋃ a ∈ s, S a) ≤ ∑ a ∈ s, wProb q (S a) := by
   classical
   induction s using Finset.induction_on with
@@ -137,7 +137,7 @@ theorem wProb_compl {q : ι → ℝ} (S : Set (ι → Bool)) : wProb q Sᶜ = 1 
   linarith
 
 /-- Expectation is monotone. -/
-theorem wExp_mono {q : ι → ℝ} (hq : IsProbVec q) {f g : (ι → Bool) → ℝ} (h : ∀ v, f v ≤ g v) :
+theorem wExp_mono {q : ι → ℝ} (hq : IsCoinVec q) {f g : (ι → Bool) → ℝ} (h : ∀ v, f v ≤ g v) :
     wExp q f ≤ wExp q g := by
   exact Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (h v) (wWeight_nonneg hq v)
 
@@ -156,8 +156,8 @@ theorem wExp_const_mul (q : ι → ℝ) (c : ℝ) (f : (ι → Bool) → ℝ) :
 theorem wExp_const (q : ι → ℝ) (c : ℝ) : wExp q (fun _ => c) = c := by
   simp [wExp, ← Finset.sum_mul, sum_wWeight]
 
-/-- Markov's inequality. -/
-theorem wProb_le_wExp_div {q : ι → ℝ} (hq : IsProbVec q) {f : (ι → Bool) → ℝ}
+/-- **Markov's inequality**: for `f ≥ 0` and `a > 0`, `wProb q {f ≥ a} ≤ wExp q f / a`. -/
+theorem wProb_le_wExp_div {q : ι → ℝ} (hq : IsCoinVec q) {f : (ι → Bool) → ℝ}
     (hf : ∀ v, 0 ≤ f v) {a : ℝ} (ha : 0 < a) :
     wProb q {v | a ≤ f v} ≤ wExp q f / a := by
   rw [le_div_iff₀ ha, wProb_eq_wExp, mul_comm, ← wExp_const_mul]
@@ -175,7 +175,8 @@ theorem wExp_prod (q : ι → ℝ) (g : ι → Bool → ℝ) :
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [wWeight, Finset.prod_mul_distrib]
 
-/-- Fubini on a disjoint union of index sets. -/
+/-- Fubini on a disjoint union of index sets: the expectation over `ι ⊕ κ` is the iterated
+expectation over `ι` and then `κ`. -/
 theorem wExp_sumElim (q : ι → ℝ) (r : κ → ℝ) (f : (ι ⊕ κ → Bool) → ℝ) :
     wExp (Sum.elim q r) f = wExp q (fun u => wExp r (fun w => f (Sum.elim u w))) := by
   unfold wExp
@@ -184,7 +185,8 @@ theorem wExp_sumElim (q : ι → ℝ) (r : κ → ℝ) (f : (ι ⊕ κ → Bool)
   simp [Equiv.sumArrowEquivProdArrow, wWeight, Fintype.prod_sum_type, mul_assoc]
   rfl
 
-/-- Reindexing the coordinates along an equivalence. -/
+/-- Reindexing along an equivalence `σ : κ ≃ ι`: the `wWeight q`-expectation of `f (v ∘ σ)` is
+the `wWeight (q ∘ σ)`-expectation of `f`. -/
 theorem wExp_comp_equiv (q : ι → ℝ) (σ : κ ≃ ι) (f : (κ → Bool) → ℝ) :
     wExp q (fun v => f (v ∘ σ)) = wExp (q ∘ σ) f := by
   unfold wExp
@@ -198,7 +200,8 @@ theorem wExp_comp_equiv (q : ι → ℝ) (σ : κ ≃ ι) (f : (κ → Bool) →
   unfold wWeight
   exact Fintype.prod_equiv σ _ _ fun k => by simp [Equiv.arrowCongr_apply]
 
-/-- Marginals: a function of the coordinates in the image of an embedding. -/
+/-- Marginals: for an embedding `e : κ ↪ ι`, the `wWeight q`-expectation of `f (v ∘ e)` is the
+`wWeight (q ∘ e)`-expectation of `f`. -/
 theorem wExp_comp_embedding (q : ι → ℝ) (e : κ ↪ ι) (f : (κ → Bool) → ℝ) :
     wExp q (fun v => f (v ∘ e)) = wExp (q ∘ e) f := by
   classical
@@ -222,7 +225,8 @@ theorem wProb_comp_embedding (q : ι → ℝ) (e : κ ↪ ι) (S : Set (κ → B
   rw [wProb_eq_wExp, wProb_eq_wExp, ← wExp_comp_embedding]
   rfl
 
-/-- Independent rows: on `α × β`, functions of distinct rows are independent. -/
+/-- Independent rows: on `α × β`, the expectation of a product of functions of the rows is the
+product of their expectations. -/
 theorem bernExp_prod_rows {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     (p : ℝ) (g : α → (β → Bool) → ℝ) :
     bernExp p (fun v : α × β → Bool => ∏ a, g a (fun b => v (a, b))) =
@@ -256,9 +260,8 @@ theorem bernProb_rows {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
   simp only [wProb_eq_wExp, h]
   exact this
 
--- The identity holds for every `p`; `hp` only makes `2 * p` a probability.
 /-- Bernoulli(`p`) as the product of a Bernoulli(`2p`) selector and a fair coin. -/
-theorem bernExp_eq_and {p : ℝ} (_hp : 2 * p ≤ 1) (f : (ι → Bool) → ℝ) :
+theorem bernExp_eq_and (p : ℝ) (f : (ι → Bool) → ℝ) :
     bernExp p f =
       bernExp (2 * p) (fun d => bernExp (1 / 2) (fun e => f (fun i => d i && e i))) := by
   classical
@@ -311,7 +314,7 @@ theorem bernExp_eq_and {p : ℝ} (_hp : 2 * p ≤ 1) (f : (ι → Bool) → ℝ)
           mul_assoc]
 
 /-- A point of `S` contributes its own weight to `wProb q S`. -/
-theorem wWeight_le_wProb {q : ι → ℝ} (hq : IsProbVec q) {S : Set (ι → Bool)} {v : ι → Bool}
+theorem wWeight_le_wProb {q : ι → ℝ} (hq : IsCoinVec q) {S : Set (ι → Bool)} {v : ι → Bool}
     (hv : v ∈ S) : wWeight q v ≤ wProb q S := by
   unfold wProb
   rw [← Set.indicator_of_mem hv (wWeight q)]
@@ -348,17 +351,17 @@ noncomputable def levyConc (p : ℝ) (x : ι → ℝ) (t : ℝ) : ℝ :=
 /-- Small-ball probabilities are nonnegative. -/
 theorem smallBall_nonneg {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) (c t : ℝ) :
     0 ≤ smallBall p x c t :=
-  wProb_nonneg (isProbVec_const hp₀ hp₁) _
+  wProb_nonneg (isCoinVec_const hp₀ hp₁) _
 
 /-- Small-ball probabilities are at most one. -/
 theorem smallBall_le_one {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) (c t : ℝ) :
     smallBall p x c t ≤ 1 :=
-  wProb_le_one (isProbVec_const hp₀ hp₁) _
+  wProb_le_one (isCoinVec_const hp₀ hp₁) _
 
 /-- Small-ball probabilities are monotone in the radius. -/
 theorem smallBall_mono {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) (c : ℝ) {t t' : ℝ}
     (h : t ≤ t') : smallBall p x c t ≤ smallBall p x c t' :=
-  wProb_mono (isProbVec_const hp₀ hp₁) fun _ hv => le_trans hv h
+  wProb_mono (isCoinVec_const hp₀ hp₁) fun _ hv => le_trans hv h
 
 /-- Each small-ball probability is bounded by the Lévy concentration function. -/
 theorem smallBall_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) (c t : ℝ) :
@@ -392,7 +395,7 @@ theorem levyConc_mono {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → 
 theorem levyConc_le_levyConc_subtype {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ)
     (s : Finset ι) (t : ℝ) : levyConc p x t ≤ levyConc p (fun i : s => x i) t := by
   classical
-  have hq := isProbVec_const (ι := {i // i ∉ s}) hp₀ hp₁
+  have hq := isCoinVec_const (ι := {i // i ∉ s}) hp₀ hp₁
   refine levyConc_le_of_forall fun c => ?_
   set σ : {i // i ∈ s} ⊕ {i // i ∉ s} ≃ ι := Equiv.sumCompl (fun i => i ∈ s) with hσ
   set xs : s → ℝ := fun i => x i
@@ -451,9 +454,8 @@ theorem levyConc_smul {p : ℝ} (x : ι → ℝ) {c : ℝ} (hc : c ≠ 0) (t : �
   have hs : Function.Surjective (fun a : ℝ => a / c) := fun b => ⟨b * c, by field_simp⟩
   exact congrArg sSup (hs.range_comp (fun a => smallBall p x a t))
 
--- The supremum is attained for every `p`; the hypotheses fix the intended range.
 /-- The supremum in `levyConc` is attained: the small-ball set takes finitely many values. -/
-theorem exists_smallBall_eq_levyConc {p : ℝ} (_hp₀ : 0 ≤ p) (_hp₁ : p ≤ 1) (x : ι → ℝ) (t : ℝ) :
+theorem exists_smallBall_eq_levyConc (p : ℝ) (x : ι → ℝ) (t : ℝ) :
     ∃ c, smallBall p x c t = levyConc p x t := by
   have hfin : (Set.range fun c => smallBall p x c t).Finite := by
     refine (Set.finite_range (fun S : Set (ι → Bool) => wProb (fun _ => p) S)).subset ?_
@@ -462,11 +464,10 @@ theorem exists_smallBall_eq_levyConc {p : ℝ} (_hp₀ : 0 ≤ p) (_hp₁ : p �
   obtain ⟨c, hc⟩ := (Set.range_nonempty _).csSup_mem hfin
   exact ⟨c, hc⟩
 
--- The covering holds for every `t`; for `t < 0` both sides vanish.
 /-- A ball of radius `2t` is covered by two balls of radius `t`. -/
-theorem smallBall_two_mul_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) (c : ℝ)
-    {t : ℝ} (_ht : 0 ≤ t) : smallBall p x c (2 * t) ≤ 2 * levyConc p x t := by
-  have hq := isProbVec_const (ι := ι) hp₀ hp₁
+theorem smallBall_two_mul_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) (c t : ℝ) :
+    smallBall p x c (2 * t) ≤ 2 * levyConc p x t := by
+  have hq := isCoinVec_const (ι := ι) hp₀ hp₁
   have hsub : {v | |bsum x v - c| ≤ 2 * t} ⊆
       {v | |bsum x v - (c - t)| ≤ t} ∪ {v | |bsum x v - (c + t)| ≤ t} := by
     intro v hv
@@ -489,7 +490,7 @@ theorem one_sub_pow_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x
   have hmem : (fun _ => false) ∈ {v : ι → Bool | |bsum x v - 0| ≤ t} := by simp [bsum, ht]
   calc (1 - p) ^ Fintype.card ι = wWeight (fun _ => p) (fun _ : ι => false) := by
         simp [wWeight, Finset.prod_const, Finset.card_univ]
-    _ ≤ smallBall p x 0 t := wWeight_le_wProb (isProbVec_const hp₀ hp₁) hmem
+    _ ≤ smallBall p x 0 t := wWeight_le_wProb (isCoinVec_const hp₀ hp₁) hmem
 
 /-- **Threshold** `𝒯_p(x, L)` (Section 5 of the paper): the supremum of all `t ∈ (0, 1]` with
 `levyConc p x t > L * t`. -/
@@ -509,22 +510,7 @@ theorem threshold_nonneg (p : ℝ) (x : ι → ℝ) (L : ℝ) : 0 ≤ threshold 
 theorem threshold_le_one (p : ℝ) (x : ι → ℝ) (L : ℝ) : threshold p x L ≤ 1 := by
   exact Real.sSup_le (fun _ ht => ht.1.2) zero_le_one
 
-/-- For `p < 1` and `L > 0` the threshold is positive. -/
-theorem threshold_pos {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p < 1) (x : ι → ℝ) {L : ℝ} (hL : 0 < L) :
-    0 < threshold p x L := by
-  set a := (1 - p) ^ Fintype.card ι with ha
-  have ha0 : 0 < a := pow_pos (by linarith) _
-  set t := min 1 (a / (2 * L)) with htdef
-  have ht0 : 0 < t := lt_min one_pos (by positivity)
-  have hmem : t ∈ {t : ℝ | t ∈ Set.Ioc 0 1 ∧ L * t < levyConc p x t} := by
-    refine ⟨⟨ht0, min_le_left _ _⟩, ?_⟩
-    calc L * t ≤ L * (a / (2 * L)) := mul_le_mul_of_nonneg_left (min_le_right _ _) hL.le
-      _ = a / 2 := by field_simp
-      _ < a := by linarith
-      _ ≤ levyConc p x t := one_sub_pow_le_levyConc hp₀ hp₁.le x ht0.le
-  exact ht0.trans_le (le_csSup (threshold_bddAbove p x L) hmem)
-
-/-- The defining property of the threshold, in the form the net argument uses. -/
+/-- For `p ∈ [0, 1]`, `L ≥ 1` and `t > 0`, `levyConc p x t ≤ L * max t (threshold p x L)`. -/
 theorem levyConc_le_mul_max_threshold {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ)
     {L : ℝ} (hL : 1 ≤ L) {t : ℝ} (ht : 0 < t) :
     levyConc p x t ≤ L * max t (threshold p x L) := by
@@ -565,27 +551,6 @@ theorem threshold_le_of_forall {p : ℝ} {x : ι → ℝ} {L T : ℝ} (hT : 0 �
   push Not at hc
   exact absurd (h t hc ht1) (not_le.mpr hlt)
 
-/-- The point mass at zero gives the lower bound `(1 - p) ^ card ι / L` on the threshold. -/
-theorem threshold_ge {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) {L : ℝ} (hL : 1 ≤ L) :
-    (1 - p) ^ Fintype.card ι / L ≤ threshold p x L := by
-  set a := (1 - p) ^ Fintype.card ι with ha
-  have hL0 : 0 < L := by linarith
-  have ha1 : a ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
-  have hT0 := threshold_nonneg p x L
-  by_contra hc
-  push Not at hc
-  set t := (threshold p x L + a / L) / 2 with htdef
-  have htT : threshold p x L < t := by linarith
-  have hta : t < a / L := by linarith
-  have hmem : t ∈ {t : ℝ | t ∈ Set.Ioc 0 1 ∧ L * t < levyConc p x t} := by
-    refine ⟨⟨by linarith, ?_⟩, ?_⟩
-    · have : a / L ≤ 1 := div_le_one_of_le₀ (ha1.trans hL) hL0.le
-      linarith
-    · calc L * t < L * (a / L) := mul_lt_mul_of_pos_left hta hL0
-        _ = a := mul_div_cancel₀ _ hL0.ne'
-        _ ≤ levyConc p x t := one_sub_pow_le_levyConc hp₀ hp₁ x (by linarith)
-  exact absurd (le_csSup (threshold_bddAbove p x L) hmem) (not_le.mpr htT)
-
 end Sums
 
 section Vectors
@@ -604,7 +569,7 @@ def constMat {α β : Type*} (s : ℝ) : Matrix α β ℝ :=
 def colVec {α β : Type*} (M : Matrix α β ℝ) (j : β) : EuclideanSpace ℝ α :=
   WithLp.toLp 2 fun i => M i j
 
-/-- `x` is a unit vector of the event `‖M x‖ ≤ r`. -/
+/-- Some vector of `S` is mapped by `M` to a vector of norm at most `r`. -/
 def HasSmallImage {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] (M : Matrix α β ℝ)
     (S : Set (EuclideanSpace ℝ β)) (r : ℝ) : Prop :=
   ∃ x ∈ S, ‖M.toEuclideanLin x‖ ≤ r
@@ -697,13 +662,6 @@ theorem unitNormal_spec_of_finrank_lt {S : Set (EuclideanSpace ℝ (Fin n))}
         mul_zero]
   rw [unitNormal, dite_eq_left hex]
   exact hex.choose_spec
-
-/-- Fewer than `n` vectors in `ℝ^n` have a unit normal. -/
-theorem unitNormal_spec {k : ℕ} (hk : k < n) (v : Fin k → EuclideanSpace ℝ (Fin n)) :
-    ‖unitNormal (Set.range v)‖ = 1 ∧ ∀ j, inner ℝ (v j) (unitNormal (Set.range v)) = 0 := by
-  have h := unitNormal_spec_of_finrank_lt (S := Set.range v)
-    ((finrank_range_le_card v).trans_lt (by simpa using hk))
-  exact ⟨h.1, fun j => h.2 _ ⟨j, rfl⟩⟩
 
 /-- The unit normal to all columns of `M` except column `k`. -/
 noncomputable def normalExcept (M : Matrix (Fin n) (Fin n) ℝ) (k : Fin n) :

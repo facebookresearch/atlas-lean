@@ -123,14 +123,15 @@ private theorem indicator_comp_eq {α β : Type*} {A : Set α} {B : Set β} {g :
   · rw [Set.indicator_of_mem ((h w).mpr hw), Set.indicator_of_mem hw]; rfl
   · rw [Set.indicator_of_notMem (mt (h w).mp hw), Set.indicator_of_notMem hw]
 
-/-- The compressible part of the event only involves the first `m` rows. -/
-theorem bernProb_comp_part_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) (s δ ν : ℝ)
+/-- For `r ≤ r'`, the probability that `B + s J` maps some `(δ, ν)`-compressible vector to norm
+at most `r` is at most the probability that its first `m` rows do so with `r'`. -/
+private theorem bernProb_comp_part_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) (s δ ν : ℝ)
     {r r' : ℝ} (hr : r ≤ r') :
     bernProb p {b : Fin (m + 1) × Fin (m + 1) → Bool |
         HasSmallImage (shiftedMat s b) (Comp (m + 1) δ ν) r} ≤
       bernProb p {a : Fin m × Fin (m + 1) → Bool |
         HasSmallImage (boolMat a + constMat s) (Comp (m + 1) δ ν) r'} := by
-  have hq : IsProbVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isProbVec_const hp₀ hp₁
+  have hq : IsCoinVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isCoinVec_const hp₀ hp₁
   let e : Fin m × Fin (m + 1) ↪ Fin (m + 1) × Fin (m + 1) :=
     Function.Embedding.prodMap Fin.castSuccEmb (Function.Embedding.refl _)
   calc _ ≤ bernProb p {b : Fin (m + 1) × Fin (m + 1) → Bool | b ∘ e ∈
@@ -140,15 +141,16 @@ theorem bernProb_comp_part_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m :
         exact (norm_firstRows_le s b x).trans (hxr.trans hr)
     _ = _ := wProb_comp_embedding _ e _
 
-/-- A compressible normal to the first `m` columns is a compressible vector killed by the
-transposed `m × (m + 1)` block. -/
-theorem bernProb_normal_comp_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) (s δ ν : ℝ)
+/-- For `r ≥ 0`, the probability that the unit normal to the first `m` columns of `B + s J` is
+`(δ, ν)`-compressible is at most the probability that an `m × (m + 1)` Bernoulli matrix plus
+`s J` maps some `(δ, ν)`-compressible vector to norm at most `r`. -/
+private theorem bernProb_normal_comp_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) (s δ ν : ℝ)
     {r : ℝ} (hr : 0 ≤ r) :
     bernProb p {b : Fin (m + 1) × Fin (m + 1) → Bool |
         normalExcept (shiftedMat s b) (Fin.last m) ∈ Comp (m + 1) δ ν} ≤
       bernProb p {a : Fin m × Fin (m + 1) → Bool |
         HasSmallImage (boolMat a + constMat s) (Comp (m + 1) δ ν) r} := by
-  have hq : IsProbVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isProbVec_const hp₀ hp₁
+  have hq : IsCoinVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isCoinVec_const hp₀ hp₁
   let e : Fin m × Fin (m + 1) ↪ Fin (m + 1) × Fin (m + 1) :=
     (Function.Embedding.prodMap Fin.castSuccEmb (Function.Embedding.refl _)).trans
       (Equiv.prodComm _ _).toEmbedding
@@ -165,9 +167,11 @@ theorem bernProb_normal_comp_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m
         simpa [e, shiftedMat, boolMat, constMat] using h
     _ = _ := wProb_comp_embedding _ e _
 
-/-- Conditioning on the first `m` columns: the last column is independent of the normal `Y`,
-and `⟪col_last, Y⟫ = ∑ b i Y i + s ∑ Y i`. -/
-theorem bernProb_inner_last_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) (s : ℝ)
+/-- For `L ≥ 1`, `τ > 0` and a set `E` of vectors whose thresholds `𝒯_p(y, L)` are at most `U`,
+the probability that the unit normal `Y` to the first `m` columns lies in `E` and has inner
+product at most `τ` in absolute value with the last column is at most `L max τ U` times the
+probability that `Y ∈ E`. -/
+private theorem bernProb_inner_last_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) (s : ℝ)
     (E : Set (EuclideanSpace ℝ (Fin (m + 1)))) {L τ U : ℝ} (hL : 1 ≤ L) (hτ : 0 < τ)
     (hU : ∀ y ∈ E, threshold p (fun i => y i) L ≤ U) :
     bernProb p {b : Fin (m + 1) × Fin (m + 1) → Bool |
@@ -188,7 +192,7 @@ theorem bernProb_inner_last_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m 
       (Sum.elim u w ∘ e.symm) (i, Fin.last m) = w i := by
     intro u w i
     simp [e, lastColEquiv_symm_last]
-  have hqr : IsProbVec (fun _ : Fin (m + 1) × Fin m => p) := isProbVec_const hp₀ hp₁
+  have hqr : IsCoinVec (fun _ : Fin (m + 1) × Fin m => p) := isCoinVec_const hp₀ hp₁
   refine wExp_mono hqr fun u => ?_
   set w₀ : Fin (m + 1) → Bool := fun _ => false
   set y := Y (Sum.elim u w₀ ∘ e.symm) with hy
@@ -319,7 +323,7 @@ private theorem eventually_error_le {p ε δ L K : ℝ} (hp₁ : p ≤ 1 / 2) (h
 
 /-- **Theorem A on the finite model**, in the paper's form: `ε ≤ p / 2` and the bound
 `(1 - p + 2ε)^n + C t`. -/
-theorem theoremA_core {p ε : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε)
+private theorem theoremA_core {p ε : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε)
     (hε₁ : ε ≤ p / 2) :
     ∃ N : ℕ, 0 < N ∧ ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, N ≤ n → ∀ s : ℝ, -1 ≤ s → s ≤ 0 →
       ∀ t : ℝ, 0 < t →
@@ -347,7 +351,7 @@ theorem theoremA_core {p ε : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε₀
   have hm₀ : m₀ ≤ m := by omega
   have hm₁ : m₁ ≤ m := by omega
   have hn₃' : n₃ ≤ m + 1 := by omega
-  have hq : IsProbVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isProbVec_const hp₀.le hp1
+  have hq : IsCoinVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isCoinVec_const hp₀.le hp1
   have hCt : 0 ≤ max (1 / γ) (L / (δ * ν)) * t := by positivity
   -- Large `t`: the bound exceeds one.
   by_cases htγ : γ * (m + 1) < t
@@ -395,7 +399,7 @@ theorem theoremA_core {p ε : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε₀
       HasSmallImage (shiftedMat s b) (Comp (m + 1) δ ν) (t / Real.sqrt (m + 1))} ≤
         (1 - p + ε) ^ (m + 1) :=
     (bernProb_comp_part_le hp₀.le hp1 m s δ ν hr).trans (hcomp m hm₀ s)
-  have h3 := bernProb_incomp_small_image_le hp₀.le hp1 m hδ₀ hν₀ s ht.le
+  have h3 := bernProb_incomp_small_image_le hp₀.le hp1 m hδ₀ hν₀ s t
   -- Step 2: the normal `Y`.
   have h4 : bernProb p {b | Y b ∈ Comp (m + 1) δ ν} ≤ (1 - p + ε) ^ (m + 1) :=
     (bernProb_normal_comp_le hp₀.le hp1 m s δ ν (by positivity)).trans (hcomp m hm₀ s)

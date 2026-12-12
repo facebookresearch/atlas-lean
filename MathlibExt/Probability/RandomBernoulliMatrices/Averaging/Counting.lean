@@ -50,7 +50,7 @@ open Classical in
 /-- Double counting at one coordinate: if `S ⊆ Fintype.piFinset A` is stable under changing
 coordinate `m` within `A m`, and for every `x` at most a `q`-fraction of the values `a ∈ A m`
 make `P (Function.update x m a)` hold, then at most a `q`-fraction of `S` satisfies `P`. -/
-theorem card_filter_le_of_update_mem (A : Fin n → Finset ℤ) (S : Finset (Fin n → ℤ))
+private theorem card_filter_le_of_update_mem (A : Fin n → Finset ℤ) (S : Finset (Fin n → ℤ))
     (hS : S ⊆ Fintype.piFinset A) (m : Fin n)
     (hinv : ∀ x ∈ S, ∀ a ∈ A m, Function.update x m a ∈ S)
     (P : (Fin n → ℤ) → Prop) {q : ℝ}
@@ -167,33 +167,5 @@ theorem card_filter_many_le (A : Fin n → Finset ℤ) (E : Fin n → (Fin n →
         exact card_filter_forall_le A E hE J hq fun i hi => h i (hJI hi)
     _ = (I.card.choose r : ℝ) * q ^ r * #(Fintype.piFinset A) := by
         rw [sum_const, card_powersetCard, nsmul_eq_mul]; ring
-
-open Classical in
-/-- Splitting a product set into a prefix block and a suffix block. -/
-theorem card_filter_append {a b : ℕ} (A : Fin (a + b) → Finset ℤ)
-    (E : (Fin (a + b) → ℤ) → Prop) :
-    #{x ∈ Fintype.piFinset A | E x} =
-      ∑ y ∈ Fintype.piFinset (fun i => A (Fin.castAdd b i)),
-        #{z ∈ Fintype.piFinset (fun j => A (Fin.natAdd a j)) | E (Fin.append y z)} := by
-  have hbij : #{x ∈ Fintype.piFinset A | E x} =
-      #{yz ∈ Fintype.piFinset (fun i => A (Fin.castAdd b i)) ×ˢ
-        Fintype.piFinset (fun j => A (Fin.natAdd a j)) | E (Fin.append yz.1 yz.2)} := by
-    refine card_nbij' (fun x => (fun i => x (Fin.castAdd b i), fun j => x (Fin.natAdd a j)))
-      (fun yz => Fin.append yz.1 yz.2) ?_ ?_ ?_ ?_
-    · intro x hx
-      simp only [coe_filter, mem_product, Set.mem_ofPred_eq, Fintype.mem_piFinset] at hx ⊢
-      exact ⟨⟨fun i => hx.1 _, fun j => hx.1 _⟩, by rw [Fin.append_castAdd_natAdd]; exact hx.2⟩
-    · rintro ⟨y, z⟩ hyz
-      simp only [coe_filter, mem_product, Set.mem_ofPred_eq, Fintype.mem_piFinset] at hyz ⊢
-      refine ⟨fun i => ?_, hyz.2⟩
-      refine Fin.addCases (fun i => ?_) (fun j => ?_) i
-      · simpa using hyz.1.1 i
-      · simpa using hyz.1.2 j
-    · intro x _
-      simp [Fin.append_castAdd_natAdd]
-    · rintro ⟨y, z⟩ _
-      simp
-  rw [hbij, card_filter, sum_product]
-  exact sum_congr rfl fun y _ => (card_filter _ _).symm
 
 end MathlibExt.Probability.RandomBernoulliMatrices

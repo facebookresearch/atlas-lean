@@ -500,8 +500,7 @@ private theorem latticeRadius_spec {n : ℕ} {δ T : ℝ} (hδ0 : 0 < δ) (hδ1 
 
 /-- **Lemma 5.5 of the paper** (admissibility of `𝒜(n, δ, ν, T)`). For `δ ∈ (0, 1/2]` and
 `ν ∈ (0, 1]` there are `n₀` and `K ≥ 1` such that for all `n ≥ n₀` and `0 < T ≤ ν / 2` the box
-`latticeBox n δ ν T` is `(⌊ν / T⌋ - 1, n, K, δ)`-admissible. The constant is
-`K = 120 / (√δ ν)`; the product bound uses `∏_{k ≤ δ n} (2 δ n / k) ≤ e^{2 δ n}`. -/
+`latticeBox n δ ν T` is `(⌊ν / T⌋ - 1, n, K, δ)`-admissible. -/
 theorem latticeBox_isAdmissible {δ ν : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1 / 2) (hν₀ : 0 < ν)
     (hν₁ : ν ≤ 1) :
     ∃ n₀ : ℕ, ∃ K : ℝ, 1 ≤ K ∧ ∀ n : ℕ, n₀ ≤ n → ∀ T : ℝ, 0 < T → T ≤ ν / 2 →

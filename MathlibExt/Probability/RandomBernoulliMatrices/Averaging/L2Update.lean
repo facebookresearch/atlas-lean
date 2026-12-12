@@ -40,7 +40,7 @@ open Finset
 
 /-- **Lemma 4.8 of the paper.** If `|f t - g t| ≥ κ ≥ 0` at `k` or more points `t`, then
 `‖p f + (1 - p) g‖₂² ≤ p ‖f‖₂² + (1 - p) ‖g‖₂² - p (1 - p) κ² k`. -/
-theorem tsum_sq_convex_le {f g : ℤ → ℝ} (hf : Summable fun t => f t ^ 2)
+private theorem tsum_sq_convex_le {f g : ℤ → ℝ} (hf : Summable fun t => f t ^ 2)
     (hg : Summable fun t => g t ^ 2) {p κ : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) (hκ : 0 ≤ κ) {k : ℕ}
     (hk : ∃ s : Finset ℤ, k ≤ #s ∧ ∀ t ∈ s, κ ≤ |f t - g t|) :
     ∑' t, (p * f t + (1 - p) * g t) ^ 2 ≤
@@ -188,7 +188,7 @@ open Classical in
 not be disjoint), where `δ k / 2 ≤ |I₃| ≤ δ k`, `|I₂| ≤ δ k` and `f` exceeds its values on `I₃` by
 at least `κ` on `I₁`. Then among `l ≥ k` consecutive shifts `y`, at most `64 δ l` are such that
 `|f t - g (t + y)| ≥ κ / 2` holds for fewer than `δ k / 4` points `t ∈ I`. -/
-theorem card_shift_close_le {f g : ℤ → ℝ} {δ κ : ℝ} (hδ : 0 < δ) (a : ℤ) (k : ℕ)
+private theorem card_shift_close_le {f g : ℤ → ℝ} {δ κ : ℝ} (hδ : 0 < δ) (a : ℤ) (k : ℕ)
     (I₁ I₂ I₃ : Finset ℤ) (hcover : I₁ ∪ I₂ ∪ I₃ = Ico a (a + k))
     (hI₃ : δ * k / 2 ≤ #I₃ ∧ (#I₃ : ℝ) ≤ δ * k) (hI₂ : (#I₂ : ℝ) ≤ δ * k)
     (hgap : ∀ t₁ ∈ I₁, ∀ t₃ ∈ I₃, κ + f t₃ ≤ f t₁) (j : ℤ) (l : ℕ) (hl : k ≤ l) :

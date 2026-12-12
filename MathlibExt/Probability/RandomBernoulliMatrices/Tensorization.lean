@@ -47,7 +47,7 @@ private theorem wExp_finsetSum {ι κ : Type*} [Fintype ι] [DecidableEq ι] (q 
 /-- A nonnegative function has nonnegative Bernoulli expectation. -/
 private theorem bernExp_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ} (hp₀ : 0 ≤ p)
     (hp₁ : p ≤ 1) {f : (ι → Bool) → ℝ} (hf : ∀ v, 0 ≤ f v) : 0 ≤ bernExp p f :=
-  Finset.sum_nonneg fun v _ => mul_nonneg (wWeight_nonneg (isProbVec_const hp₀ hp₁) v) (hf v)
+  Finset.sum_nonneg fun v _ => mul_nonneg (wWeight_nonneg (isCoinVec_const hp₀ hp₁) v) (hf v)
 
 /-- `exp (-x) ≤ x⁻¹` at `x = 4 ^ j`, in the form `(1 / 4) ^ j`. -/
 private theorem exp_neg_four_pow_le (j : ℕ) : Real.exp (-(4 : ℝ) ^ j) ≤ (1 / 4 : ℝ) ^ j := by
@@ -64,7 +64,7 @@ private theorem bernExp_exp_neg_sq_le {β : Type*} [Fintype β] [DecidableEq β]
     (h : ∀ ε, ε₀ ≤ ε → bernProb p {w | |f w| ≤ ε} ≤ K * ε) {ε : ℝ} (hε : ε₀ ≤ ε) :
     bernExp p (fun w => Real.exp (-(f w) ^ 2 / ε ^ 2)) ≤ 5 * K * ε := by
   have hε0 : 0 < ε := hε₀.trans_le hε
-  have hq : IsProbVec (fun _ : β => p) := isProbVec_const hp₀ hp₁
+  have hq : IsCoinVec (fun _ : β => p) := isCoinVec_const hp₀ hp₁
   set I : ℝ → (β → Bool) → ℝ := fun c => ({w | |f w| ≤ c} : Set (β → Bool)).indicator 1
     with hI
   set M : ℝ := ∑ w, |f w|
@@ -188,7 +188,7 @@ theorem tensorization_one :
   refine ⟨5 * Real.exp 1, by positivity, ?_⟩
   intro α β _ _ _ _ p hp₀ hp₁ g K ε₀ hK hε₀ h ε hε
   have hε0 : 0 < ε := hε₀.trans_le hε
-  have hq : IsProbVec (fun _ : α × β => p) := isProbVec_const hp₀ hp₁
+  have hq : IsCoinVec (fun _ : α × β => p) := isCoinVec_const hp₀ hp₁
   set N : ℕ := Fintype.card α
   have hpt : ∀ w : α × β → Bool,
       ({w : α × β → Bool | ∑ a, (g a (fun b => w (a, b))) ^ 2 ≤ ε ^ 2 * N} : Set _).indicator
@@ -235,7 +235,7 @@ theorem tensorization_two {α β : Type*} [Fintype α] [DecidableEq α] [Fintype
       (Real.exp 1 / ε) ^ (ε * Fintype.card α) *
         τ ^ ((Fintype.card α : ℝ) - ε * Fintype.card α) := by
   classical
-  have hq : IsProbVec (fun _ : α × β => p) := isProbVec_const hp₀ hp₁
+  have hq : IsCoinVec (fun _ : α × β => p) := isCoinVec_const hp₀ hp₁
   set N : ℕ := Fintype.card α with hN
   set x : ℝ := ε * N with hx
   have hNx : 0 ≤ (N : ℝ) - x := by
@@ -290,7 +290,7 @@ theorem tensorization_two {α β : Type*} [Fintype α] [DecidableEq α] [Fintype
     have hTN : T.card ≤ N := Finset.card_le_univ T
     have hprod : bernProb p (E T) = ∏ a, bernProb p (S T a) := bernProb_rows p (S T)
     have hle : ∏ a, bernProb p (S T a) ≤ ∏ a, (if a ∈ Tᶜ then τ else 1) := by
-      refine Finset.prod_le_prod₀ (fun a _ => wProb_nonneg (isProbVec_const hp₀ hp₁) _)
+      refine Finset.prod_le_prod₀ (fun a _ => wProb_nonneg (isCoinVec_const hp₀ hp₁) _)
         fun a _ => ?_
       by_cases ha : a ∈ T
       · simp only [S, ha, ite_true, Finset.mem_compl, not_true_eq_false, ite_false]
@@ -378,7 +378,7 @@ theorem bernProb_shifted_image_small_le {p ε' : ℝ} (hp₀ : 0 < p) (hp₁ : p
   have hτ : 0 ≤ 1 - p + ε' := by linarith
   have := tensorization_two hp₀.le (by linarith) g hr hτ hg hε₀ hε₁ (β := Fin n)
   rw [Fintype.card_fin] at this
-  exact (wProb_mono (isProbVec_const hp₀.le (by linarith)) hsub).trans
+  exact (wProb_mono (isCoinVec_const hp₀.le (by linarith)) hsub).trans
     (by rw [Fintype.card_fin]; exact this)
 
 end MathlibExt.Probability.RandomBernoulliMatrices

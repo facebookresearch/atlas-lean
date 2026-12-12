@@ -185,7 +185,7 @@ open Classical in
 every window of length `N` contains at most `μ N` points where `f ≥ H`, then after any number
 of averaging steps every such window contains at most `μ N / (√2 - 1)` points where the average
 is at least `√2 H`. -/
-theorem card_averaged_ge_le {f : ℤ → ℝ} {N m : ℕ} {p H μ : ℝ}
+private theorem card_averaged_ge_le {f : ℤ → ℝ} {N m : ℕ} {p H μ : ℝ}
     (hp₀ : 0 < p) (hp₁ : p < 1) (hH : 0 < H) (hfH : ∀ t, f t ≤ 2 * H)
     (hspikes : ∀ a : ℤ, (#{t ∈ Ico a (a + N) | H ≤ f t} : ℝ) ≤ μ * N) (x : ℕ → ℤ) (a : ℤ) :
     (#{t ∈ Ico a (a + N) | Real.sqrt 2 * H ≤ averaged p f x m t} : ℝ) ≤
@@ -877,12 +877,13 @@ private lemma tsum_sq_lt_drops {g : ℤ → ℝ} (hg : IsProbMass g) {n N m r : 
   linarith
 
 open Classical in
-/-- **Proposition 4.10 of the paper** (refinement). Let `g` be a probability mass function on
-`ℤ` such that `log₂ g` is `η`-Lipschitz, every window of length `N` carries mass at most
-`R / √n`, and `g ≤ L / (N √n)`. Then `⌊ε n⌋` random averaging steps lower the `ℓ∞`-norm below
-`(p / √2 + 1 - p) L / (N √n)`, except on a fraction `exp (-M n)` of the product set. The
-coordinates of `X` are uniform on finite disjoint unions of integer intervals of cardinality at
-least `N`; `n₀` and `η` do not depend on `L ∈ [16 R, L₀]`. -/
+/-- **Proposition 4.10 of the paper** (refinement). Let `p ∈ (0, 1/2]`, `ε ∈ (0, 1)`, `R ≥ 1`,
+`L₀ ≥ 16 R` and `M ≥ 1`. There are `n₀` and `η ∈ (0, 1)` such that the following holds for
+`L ∈ [16 R, L₀]`, `n ≥ n₀` and `1 ≤ N ≤ 2ⁿ`. Let `g` be a probability mass function on `ℤ` such
+that `log₂ g` is `η`-Lipschitz, every window of length `N` carries mass at most `R / √n`, and
+`g ≤ L / (N √n)`, and let the coordinates of `X` range over finite disjoint unions of integer
+intervals of cardinality at least `N`. Then `⌊ε n⌋` averaging steps along `X` keep the `ℓ∞`-norm
+at most `(p / √2 + 1 - p) L / (N √n)`, except on a fraction `exp (-M n)` of the product set. -/
 theorem card_refinement_le {p ε R L₀ M : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε₀ : 0 < ε)
     (hε₁ : ε < 1) (hR : 1 ≤ R) (hL₀ : 16 * R ≤ L₀) (hM : 1 ≤ M) :
     ∃ n₀ : ℕ, ∃ η : ℝ, 0 < η ∧ η < 1 ∧ ∀ (L : ℝ) (n N : ℕ) (g : ℤ → ℝ)

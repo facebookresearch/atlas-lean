@@ -83,9 +83,13 @@ private theorem inner_toEuclideanLin_normalExcept {n : ℕ} (M : Matrix (Fin n) 
     rw [real_inner_smul_left, (normalExcept_spec M k).2 j hj, mul_zero]
   · simp
 
-/-- **Invertibility via distance** (formula (3.2) of the paper). -/
+/-- **Invertibility via distance** (formula (3.2) of the paper). For `δ, ν > 0`, every shift `s`
+and every `t`, with `n = m + 1`, the probability that `‖(B + s J) x‖ ≤ t / √n` for some
+`(δ, ν)`-incompressible unit vector `x` is at most `1 / δ` times the probability that the last
+column of `B + s J` has inner product at most `t / ν` in absolute value with the unit normal to
+the other columns. -/
 theorem bernProb_incomp_small_image_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) {δ ν : ℝ}
-    (hδ : 0 < δ) (hν : 0 < ν) (s : ℝ) {t : ℝ} (_ht : 0 ≤ t) :
+    (hδ : 0 < δ) (hν : 0 < ν) (s t : ℝ) :
     bernProb p {b : Fin (m + 1) × Fin (m + 1) → Bool |
         HasSmallImage (shiftedMat s b) (Incomp (m + 1) δ ν) (t / Real.sqrt (m + 1))} ≤
       1 / δ * bernProb p {b | |inner ℝ (colVec (shiftedMat s b) (Fin.last m))
@@ -95,7 +99,7 @@ theorem bernProb_incomp_small_image_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p �
   set E : Fin (m + 1) → Set (Fin (m + 1) × Fin (m + 1) → Bool) := fun k =>
     {b | |inner ℝ (colVec (shiftedMat s b) k) (normalExcept (shiftedMat s b) k)| ≤ t / ν}
     with hE
-  have hq : IsProbVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isProbVec_const hp₀ hp₁
+  have hq : IsCoinVec (fun _ : Fin (m + 1) × Fin (m + 1) => p) := isCoinVec_const hp₀ hp₁
   -- Exchangeability of the columns: every `E k` has the probability of `E (Fin.last m)`.
   have hexch : ∀ k, bernProb p (E k) = bernProb p (E (Fin.last m)) := by
     intro k

@@ -7,15 +7,26 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Portions of this file (the statements and docstrings of `σ_min`, `rademacherMeasure`,
-`theorem_A`, `corollary_1` and `corollary_2`) are adapted from:
+Portions of this file are adapted from:
 
-`AnnalsChallenge/AnnalsOfMathematics/2020-191-2-RandomBernoulliMatrices.lean`
-(https://github.com/ImperialCollegeLondon/AnnalsChallenge, v1.0.0, e32eb14), via
-leanprover/lean-eval at commit 38361be884302c7edce1908c4aef8296eb2cb27e, module
-`LeanEval.LinearAlgebra.RandomBernoulliMatrices`, problem `annals_random_bernoulli_matrices`.
+`LeanEval/LinearAlgebra/RandomBernoulliMatrices.lean` (leanprover/lean-eval, revision
+38361be884302c7edce1908c4aef8296eb2cb27e, problem `annals_random_bernoulli_matrices`, manifest
+`manifests/problems/annals_random_bernoulli_matrices.toml`, rev 1, submitter David Ledvinka),
+based on `AnnalsChallenge/AnnalsOfMathematics/2020-191-2-RandomBernoulliMatrices.lean`
+(https://github.com/ImperialCollegeLondon/AnnalsChallenge, v1.0.0, e32eb14).
+Copyright 2026 Lean FRO, LLC.
+Authors: David Ledvinka (problem submitter)
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Changes made: the wanted statements are proved.
+
+The adapted portions are the statements and docstrings of `σ_min`, `rademacherMeasure`,
+`theorem_A`, `corollary_1` and `corollary_2`. Changes made: the statements are proved. ATLAS moved
+these declarations here from `WantedExt/Probability/RandomBernoulliMatricesWanted.lean` with the
+same names and statements.
+
+Unless required by applicable law or agreed to in writing, software distributed under the
+License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+either express or implied. See the License for the specific language governing permissions
+and limitations under the License. lean-eval ships no `NOTICE` file.
 -/
 
 module
@@ -68,9 +79,9 @@ noncomputable def rademacherMeasure : Measure ℝ :=
 
 section Helpers
 
-/-- A small `σ_min` gives a unit vector with a short image. -/
-theorem exists_unit_of_σ_min_le {n : ℕ} (hn : 0 < n) (M : Matrix (Fin n) (Fin n) ℝ) {r r' : ℝ}
-    (h : σ_min M ≤ r) (hr : r < r') :
+/-- For `0 < n`, if `σ_min M ≤ r < r'`, then some unit vector `x` has `‖M x‖ ≤ r'`. -/
+private theorem exists_unit_of_σ_min_le {n : ℕ} (hn : 0 < n) (M : Matrix (Fin n) (Fin n) ℝ)
+    {r r' : ℝ} (h : σ_min M ≤ r) (hr : r < r') :
     MathlibExt.Probability.RandomBernoulliMatrices.HasSmallImage M
       (MathlibExt.Probability.RandomBernoulliMatrices.unitSphere n) r' := by
   have : Nonempty {x : EuclideanSpace ℝ (Fin n) // ‖x‖ = 1} :=
@@ -78,9 +89,9 @@ theorem exists_unit_of_σ_min_le {n : ℕ} (hn : 0 < n) (M : Matrix (Fin n) (Fin
   obtain ⟨x, hx⟩ := exists_lt_of_ciInf_lt (lt_of_le_of_lt h hr)
   exact ⟨x.1, x.2, hx.le⟩
 
-/-- A singular square matrix has `σ_min = 0`. -/
-theorem σ_min_le_of_det_eq_zero {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (h : M.det = 0) {r : ℝ}
-    (hr : 0 ≤ r) : σ_min M ≤ r := by
+/-- A singular square matrix `M` has `σ_min M ≤ r` for every `r ≥ 0`. -/
+private theorem σ_min_le_of_det_eq_zero {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (h : M.det = 0)
+    {r : ℝ} (hr : 0 ≤ r) : σ_min M ≤ r := by
   obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
   set w : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 v with hw
   have hw0 : w ≠ 0 := fun h0 => hv0 (by simpa [hw] using congrArg WithLp.ofLp h0)
@@ -96,8 +107,9 @@ theorem σ_min_le_of_det_eq_zero {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (h :
     _ = 0 := by rw [map_smul, hMw, smul_zero, norm_zero]
     _ ≤ r := hr
 
-/-- Building the `o(1)` function from matching exponential bounds. -/
-theorem exists_isLittleO_of_bounds {q : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (hq : ∀ n, 0 ≤ q n)
+/-- If `0 < a`, `q n ≥ 0` for all `n`, `a ^ n ≤ q n` eventually, and for every `ε > 0`
+eventually `q n ≤ (a + ε) ^ n`, then `q n = (a + o n) ^ n` for all `n > 0` with `o = o(1)`. -/
+private theorem exists_isLittleO_of_bounds {q : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (hq : ∀ n, 0 ≤ q n)
     (hlow : ∀ᶠ n in atTop, a ^ n ≤ q n) (hup : ∀ ε > 0, ∀ᶠ n in atTop, q n ≤ (a + ε) ^ n) :
     ∃ o : ℕ → ℝ, o =o[atTop] (1 : ℕ → ℝ) ∧ ∀ n > 0, q n = (a + o n) ^ n := by
   refine ⟨fun n => q n ^ ((n : ℝ)⁻¹) - a, ?_, fun n hn => ?_⟩
@@ -120,14 +132,16 @@ theorem exists_isLittleO_of_bounds {q : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (hq 
     exact (Real.rpow_inv_natCast_pow (hq n) hn.ne').symm
 
 open MathlibExt.Probability.RandomBernoulliMatrices in
-/-- Lower bound of Corollary 1: the first column vanishes with probability `(1 - p)^n`. -/
-theorem pow_le_measureReal_det_eq_zero {p : I} {n : ℕ} (hn : 0 < n) {Ω : Type*}
+/-- Lower bound of Corollary 1: for `0 < n` and a random `n × n` matrix with independent
+Bernoulli(`p`) entries, `P(det B = 0) ≥ (1 - p)^n`, the probability that the first column
+vanishes. -/
+private theorem pow_le_measureReal_det_eq_zero {p : I} {n : ℕ} (hn : 0 < n) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} {B : Ω → Matrix (Fin n) (Fin n) ℝ}
     (hindep : iIndepFun (fun x : Fin n × Fin n ↦ (B · x.1 x.2)) P)
     (hlaw : ∀ i j, HasLaw (B · i j) (bernoulliMeasure 1 0 p) P) :
     (1 - (p : ℝ)) ^ n ≤ P.real {ω | (B ω).det = 0} := by
-  have hq : IsProbVec (fun _ : Fin n × Fin n => (p : ℝ)) := isProbVec_const p.2.1 p.2.2
-  have htr := measureReal_matrix_eq_bernProb hn hn hindep hlaw {A | A.det = 0}
+  have hq : IsCoinVec (fun _ : Fin n × Fin n => (p : ℝ)) := isCoinVec_const p.2.1 p.2.2
+  have htr := measureReal_matrix_eq_bernProb hindep hlaw {A | A.det = 0}
   let e : Fin n ↪ Fin n × Fin n := ⟨fun i => (i, ⟨0, hn⟩), fun a b h => (Prod.ext_iff.1 h).1⟩
   have hcol := wProb_comp_embedding (fun _ : Fin n × Fin n => (p : ℝ)) e
     {u : Fin n → Bool | ∀ i, u i = false}
@@ -150,16 +164,16 @@ theorem pow_le_measureReal_det_eq_zero {p : I} {n : ℕ} (hn : 0 < n) {Ω : Type
     _ = P.real {ω | (B ω).det = 0} := htr.symm
 
 open MathlibExt.Probability.RandomBernoulliMatrices in
-/-- Lower bound of Corollary 2: the first two rows agree with probability `2⁻ⁿ`. -/
-theorem half_pow_le_measureReal_det_eq_zero {n : ℕ} (hn : 2 ≤ n) {Ω : Type*}
+/-- Lower bound of Corollary 2: for `2 ≤ n` and a random `n × n` matrix with independent
+Rademacher entries, `P(det M = 0) ≥ (1/2)^n`, the probability that the first two rows agree. -/
+private theorem half_pow_le_measureReal_det_eq_zero {n : ℕ} (hn : 2 ≤ n) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} {M : Ω → Matrix (Fin n) (Fin n) ℝ}
     (hindep : iIndepFun (fun x : Fin n × Fin n ↦ (M · x.1 x.2)) P)
     (hlaw : ∀ i j, HasLaw (M · i j) rademacherMeasure P) :
     (1 / 2 : ℝ) ^ n ≤ P.real {ω | (M ω).det = 0} := by
   have hn0 : 0 < n := by omega
-  have : Nonempty (Fin n × Fin n) := ⟨(⟨0, hn0⟩, ⟨0, hn0⟩)⟩
-  have hq : IsProbVec (fun _ : Fin n × Fin n => (1 / 2 : ℝ)) :=
-    isProbVec_const (by norm_num) (by norm_num)
+  have hq : IsCoinVec (fun _ : Fin n × Fin n => (1 / 2 : ℝ)) :=
+    isCoinVec_const (by norm_num) (by norm_num)
   have htr := measureReal_eq_bernProb (X := fun x : Fin n × Fin n => (M · x.1 x.2))
     (x := 1) (y := -1) (by norm_num) (p := ⟨1 / 2, by norm_num⟩) hindep
     (fun x => hlaw x.1 x.2) {f | (Matrix.of fun i j => f (i, j)).det = 0}
@@ -193,8 +207,10 @@ theorem half_pow_le_measureReal_det_eq_zero {n : ℕ} (hn : 2 ≤ n) {Ω : Type*
         simp [h1]
     _ = P.real {ω | (M ω).det = 0} := htr.symm
 
-/-- The upper bound shared by both corollaries: Theorem A at `t → 0`. -/
-theorem measureReal_det_eq_zero_le {p : I} {n : ℕ} (hn : 0 < n) {ε C s : ℝ}
+/-- The upper bound shared by both corollaries: if `C > 0` and
+`P(σ_min (B + s J) ≤ t / √n) ≤ (1 - p + ε)^n + C t` for every `t > 0`, then
+`P(det (B + s J) = 0) ≤ (1 - p + ε)^n`. -/
+private theorem measureReal_det_eq_zero_le {p : I} {n : ℕ} (hn : 0 < n) {ε C s : ℝ}
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {B : Ω → Matrix (Fin n) (Fin n) ℝ}
     (hA : ∀ t : ℝ, 0 < t →
@@ -239,12 +255,12 @@ theorem theorem_A {p : I} {ε : ℝ} (hp₀ : 0 < p) (hp₁ : (p : ℝ) ≤ 1 / 
   refine ⟨N, hN, 2 * C, by positivity, fun n hn Ω _ P B hind hlaw s hs t ht => ?_⟩
   have hn0 : 0 < n := lt_of_lt_of_le hN hn
   have htr := MathlibExt.Probability.RandomBernoulliMatrices.measureReal_matrix_eq_bernProb
-    hn0 hn0 hind hlaw {M | σ_min (M + of (fun _ _ ↦ s)) ≤ t / √n}
+    hind hlaw {M | σ_min (M + of (fun _ _ ↦ s)) ≤ t / √n}
   simp only [Set.mem_ofPred_eq] at htr
   rw [htr]
-  have hq : MathlibExt.Probability.RandomBernoulliMatrices.IsProbVec
+  have hq : MathlibExt.Probability.RandomBernoulliMatrices.IsCoinVec
       (fun _ : Fin n × Fin n => (p : ℝ)) :=
-    MathlibExt.Probability.RandomBernoulliMatrices.isProbVec_const hp0.le
+    MathlibExt.Probability.RandomBernoulliMatrices.isCoinVec_const hp0.le
       (by linarith)
   have hsqrt : 0 < √(n : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hn0)
   calc MathlibExt.Probability.RandomBernoulliMatrices.bernProb (p : ℝ)
@@ -291,11 +307,7 @@ theorem corollary_1 {p : I} (hp₀ : 0 < p) (hp₁ : (p : ℝ) ≤ 1 / 2)
     obtain ⟨N, hN, C, hC, hA⟩ := theorem_A hp₀ hp₁ hε
     filter_upwards [eventually_ge_atTop N] with n hn
     have hn0 : 0 < n := lt_of_lt_of_le hN hn
-    have := MathlibExt.Probability.RandomBernoulliMatrices.isProbabilityMeasure_bernoulliMeasure
-      1 0 p
-    have : IsProbabilityMeasure (P n) :=
-      MathlibExt.Probability.RandomBernoulliMatrices.isProbabilityMeasure_of_hasLaw
-        (B_bernoulli n ⟨0, hn0⟩ ⟨0, hn0⟩)
+    have : IsProbabilityMeasure (P n) := (B_bernoulli n ⟨0, hn0⟩ ⟨0, hn0⟩).isProbabilityMeasure
     have h := measureReal_det_eq_zero_le hn0 (s := 0)
       (fun t ht => hA n hn (Ω n) (mΩ n) (P n) (B n) (B_indep n) (B_bernoulli n) 0
         ⟨by norm_num, le_rfl⟩ t ht) hC
@@ -348,11 +360,7 @@ theorem corollary_2 {Ω : ℕ → Type*} (mΩ : ∀ n, MeasurableSpace (Ω n)) {
       rw [show (1 / 2 : ℝ) * 1 + 1 / 2 = 1 by norm_num,
         show (1 / 2 : ℝ) * -1 + 1 / 2 = 0 by norm_num] at h
       exact h
-    have := MathlibExt.Probability.RandomBernoulliMatrices.isProbabilityMeasure_bernoulliMeasure
-      1 0 q
-    have : IsProbabilityMeasure (P n) :=
-      MathlibExt.Probability.RandomBernoulliMatrices.isProbabilityMeasure_of_hasLaw
-        (hBlaw ⟨0, hn0⟩ ⟨0, hn0⟩)
+    have : IsProbabilityMeasure (P n) := (hBlaw ⟨0, hn0⟩ ⟨0, hn0⟩).isProbabilityMeasure
     have h := measureReal_det_eq_zero_le hn0 (s := -(1 / 2))
       (fun t ht => hA n hn (Ω n) (mΩ n) (P n) B hBind hBlaw (-(1 / 2))
         ⟨by norm_num, by norm_num⟩ t ht) hC

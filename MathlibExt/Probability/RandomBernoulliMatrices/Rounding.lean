@@ -78,7 +78,7 @@ private theorem sum_wWeight_mul_indicator (r : ι → ℝ) (S : Set (ι → Bool
 
 /-- Fubini for a pair of independent Boolean vectors, with a pointwise bound on the inner
 probability. -/
-private theorem wExp_wProb_le {q r : ι → ℝ} (hr : IsProbVec r)
+private theorem wExp_wProb_le {q r : ι → ℝ} (hr : IsCoinVec r)
     (P : (ι → Bool) → (ι → Bool) → Prop) (h : (ι → Bool) → ℝ)
     (hh : ∀ v, wProb q {u | P u v} ≤ h v) :
     wExp q (fun u => wProb r {v | P u v}) ≤ ∑ v, wWeight r v * h v := by
@@ -128,7 +128,7 @@ private theorem sub_roundAt (y : Fin n → ℝ) (u : Fin n → Bool) (i : Fin n)
   rw [← Int.self_sub_floor]
   split_ifs <;> push_cast <;> ring
 
-private theorem isProbVec_fract (y : Fin n → ℝ) : IsProbVec (fun i => Int.fract (y i)) :=
+private theorem isCoinVec_fract (y : Fin n → ℝ) : IsCoinVec (fun i => Int.fract (y i)) :=
   fun _ => ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩
 
 /-- The rounding error of a Bernoulli sum has second moment at most `n / 4`. -/
@@ -186,7 +186,7 @@ private theorem wExp_sq_bsum_err_le (y : Fin n → ℝ) (v : Fin n → Bool) :
 private theorem wProb_err_ge_le (y : Fin n → ℝ) (v : Fin n → Bool) {w : ℝ} (hw : 0 < w) :
     wProb (fun i => Int.fract (y i))
       {u | w ≤ |bsum (fun i => y i - (roundAt y u i : ℝ)) v|} ≤ n / (4 * w ^ 2) := by
-  have hq := isProbVec_fract y
+  have hq := isCoinVec_fract y
   calc _ ≤ wProb (fun i => Int.fract (y i))
         {u | w ^ 2 ≤ (bsum (fun i => y i - (roundAt y u i : ℝ)) v) ^ 2} := by
         apply wProb_mono hq
@@ -254,7 +254,7 @@ private theorem wExp_far_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (y : Fin n
     (abs_sub _ _).trans (by have := abs_bsum_le y v; linarith)
   set J := ⌊R / T⌋₊ with hJ
   set S : ℕ → Set (Fin n → Bool) := fun j => {v | |bsum y v - a| ≤ 2 ^ (j + 1) * T} with hS
-  have hbound := wExp_wProb_le (q := fun i => Int.fract (y i)) (isProbVec_const hp0 hp1)
+  have hbound := wExp_wProb_le (q := fun i => Int.fract (y i)) (isCoinVec_const hp0 hp1)
     (fun u v => |bsum (fun i => (roundAt y u i : ℝ)) v - a| ≤ T ∧ 2 * T < |bsum y v - a|)
     (fun v => ∑ j ∈ Finset.Ico 1 (J + 1), (S j).indicator (fun _ => (n : ℝ) / (2 ^ j * T) ^ 2) v)
     ?_
@@ -290,7 +290,7 @@ private theorem wExp_far_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (y : Fin n
             {u | |bsum (fun i => (roundAt y u i : ℝ)) v - a| ≤ T ∧ 2 * T < |bsum y v - a|}
           ≤ wProb (fun i => Int.fract (y i))
             {u | |bsum y v - a| / 2 ≤ |bsum (fun i => y i - (roundAt y u i : ℝ)) v|} := by
-            apply wProb_mono (isProbVec_fract y)
+            apply wProb_mono (isCoinVec_fract y)
             intro u hu
             have e := bsum_sub_bsum y (fun i => (roundAt y u i : ℝ)) v
             have h3 := abs_sub_abs_le_abs_sub (bsum y v - a)
@@ -327,7 +327,7 @@ private theorem wExp_near_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (y : Fin 
       1 / 36 * bernProb p {v | |bsum y v - b| ≤ Real.sqrt n} := by
   have hs : 0 < Real.sqrt n := Real.sqrt_pos.2 (by exact_mod_cast hn)
   have hs2 : Real.sqrt n ^ 2 = n := Real.sq_sqrt (Nat.cast_nonneg n)
-  refine (wExp_wProb_le (isProbVec_const hp0 hp1) _
+  refine (wExp_wProb_le (isCoinVec_const hp0 hp1) _
     (fun v => {v | |bsum y v - b| ≤ Real.sqrt n}.indicator (fun _ => (1 / 36 : ℝ)) v)
     ?_).trans_eq (sum_wWeight_mul_indicator _ _ _)
   intro v
@@ -335,7 +335,7 @@ private theorem wExp_near_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (y : Fin 
   · rw [Set.indicator_of_mem (show v ∈ {v | |bsum y v - b| ≤ Real.sqrt n} from hv)]
     calc _ ≤ wProb (fun i => Int.fract (y i))
           {u | 3 * Real.sqrt n ≤ |bsum (fun i => y i - (roundAt y u i : ℝ)) v|} := by
-          apply wProb_mono (isProbVec_fract y)
+          apply wProb_mono (isCoinVec_fract y)
           intro u hu
           have e := bsum_sub_bsum y (fun i => (roundAt y u i : ℝ)) v
           have h3 := abs_sub_abs_le_abs_sub (bsum (fun i => (roundAt y u i : ℝ)) v - b)
@@ -377,7 +377,7 @@ theorem exists_int_rounding :
   intro n p hp hp2 y L a hL hy
   have hp0 : 0 ≤ p := hp.le
   have hp1 : p ≤ 1 := by linarith
-  have hμ : IsProbVec (fun _ : Fin n => p) := isProbVec_const hp0 hp1
+  have hμ : IsCoinVec (fun _ : Fin n => p) := isCoinVec_const hp0 hp1
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · -- With no coordinates every vector is the empty vector.
     have e : (fun i : Fin 0 => (((fun _ => (0 : ℤ)) i : ℤ) : ℝ)) = y := Subsingleton.elim _ _
@@ -390,9 +390,9 @@ theorem exists_int_rounding :
   set s := Real.sqrt n with hs_def
   have hs : 0 < s := Real.sqrt_pos.2 (by exact_mod_cast hn)
   have hs2 : s ^ 2 = n := Real.sq_sqrt (Nat.cast_nonneg n)
-  have hq := isProbVec_fract y
+  have hq := isCoinVec_fract y
   set ν : Fin n → ℝ := fun i => Int.fract (y i) with hν
-  obtain ⟨b, hb⟩ := exists_smallBall_eq_levyConc hp0 hp1 y s
+  obtain ⟨b, hb⟩ := exists_smallBall_eq_levyConc p y s
   set Q := levyConc p y s with hQ
   have hQ0 : 0 < Q :=
     lt_of_lt_of_le (pow_pos (by linarith) _) (one_sub_pow_le_levyConc hp0 hp1 y hs.le)
@@ -543,11 +543,10 @@ theorem exists_int_rounding :
         {v | |bsum y v - b| ≤ s ∧ 4 * s < |bsum (fun i => (roundAt y u i : ℝ)) v - b|} := by
       rw [← hb]
       exact (wProb_mono hμ hincl).trans (wProb_union_le hμ _ _)
-    have h2 := smallBall_two_mul_le hp0 hp1 (fun i => (roundAt y u i : ℝ)) b
-      (by positivity : (0 : ℝ) ≤ 2 * s)
+    have h2 := smallBall_two_mul_le hp0 hp1 (fun i => (roundAt y u i : ℝ)) b (2 * s)
     have h3 : levyConc p (fun i => (roundAt y u i : ℝ)) (2 * s) ≤
         2 * levyConc p (fun i => (roundAt y u i : ℝ)) s :=
-      levyConc_le_of_forall fun c => smallBall_two_mul_le hp0 hp1 _ c hs.le
+      levyConc_le_of_forall fun c => smallBall_two_mul_le hp0 hp1 _ c s
     linarith
   · have e : bsum (fun i => y i - (roundAt y u i : ℝ)) (fun _ => true) =
         ∑ i, y i - ∑ i, (roundAt y u i : ℝ) := by

@@ -18,14 +18,13 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # First delocalization estimates and the rough decay
 
-* `sum_Ico_averaged_le`, `sum_Ico_averaged_le_long`: Lemma 4.4 of the paper (deterministic
-  bounds on the mass of `f_{A,p,ℓ}` on integer intervals), from
-  `levyConc_le_of_large_coords`.
-  The statements assume `δ₀ ≤ 1`, as in the paper: for larger `δ₀` the bound fails.
-* `exists_many_nondecay`: Lemma 4.6 of the paper.
+* `sum_Ico_averaged_le`: Lemma 4.4 of the paper, first part (a deterministic bound on the mass
+  of `f_{A,p,ℓ}` on integer intervals), from `levyConc_le_of_large_coords`.
+  The statement assumes `δ₀ ≤ 1`, as in the paper: for larger `δ₀` the bound fails.
 * `card_rough_decay_le`: Proposition 4.5 of the paper (`L` may depend on `M`), by a union
   bound over the starting point and the path of a descendant sequence and sequential counting
-  (`card_filter_many_le`) of the non-decaying steps.
+  (`card_filter_many_le`) of the non-decaying steps; Lemma 4.6 of the paper (many
+  non-decaying steps) is a private step of its proof.
 
 ## References
 
@@ -41,7 +40,7 @@ open Finset
 
 /-- The mass of `averaged p f x ℓ` on a finite set within distance `T` of a point is at most
 the Lévy concentration function of `∑_{j < ℓ} b_j x_j` at scale `T`. -/
-theorem sum_averaged_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) {f : ℤ → ℝ}
+private theorem sum_averaged_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) {f : ℤ → ℝ}
     (hf : IsProbMass f) (x : ℕ → ℤ) (ℓ : ℕ) (S : Finset ℤ) (c T : ℝ)
     (hS : ∀ t ∈ S, |(t : ℝ) - c| ≤ T) :
     ∑ t ∈ S, averaged p f x ℓ t ≤ levyConc p (fun j : Fin ℓ => (x j : ℝ)) T := by
@@ -50,7 +49,7 @@ theorem sum_averaged_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) {
   set U : Finset ℤ := (S ×ˢ (univ : Finset (Fin ℓ → Bool))).image fun q => q.1 + σ q.2
   set Λ := levyConc p (fun j : Fin ℓ => (x j : ℝ)) T
   set w := wWeight (fun _ : Fin ℓ => p)
-  have hw : ∀ v, 0 ≤ w v := wWeight_nonneg (isProbVec_const hp₀ hp₁)
+  have hw : ∀ v, 0 ≤ w v := wWeight_nonneg (isCoinVec_const hp₀ hp₁)
   have h₁ : ∀ v : Fin ℓ → Bool,
       ∑ t ∈ S, f (t + σ v) = ∑ u ∈ U, if u - σ v ∈ S then f u else 0 := by
     intro v
@@ -98,7 +97,7 @@ theorem sum_averaged_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) {
 
 /-- **Lemma 4.4 of the paper** for a finite set: the mass of `averaged p f (extZ x) ℓ` on a
 set within distance `T ≥ N` of a point is at most `C T / (N √(δ₀ n p))`. -/
-theorem exists_sum_averaged_le :
+private theorem exists_sum_averaged_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (p δ₀ δ K : ℝ) (n N ℓ : ℕ) (A : Fin n → Finset ℤ) (f : ℤ → ℝ)
       (x : Fin n → ℤ), 0 < p → p ≤ 1 / 2 → δ₀ ≤ δ → δ₀ ≤ 1 → 1 ≤ δ₀ * n → δ₀ * n < ℓ →
       1 ≤ N → IsAdmissible N n K δ A → IsProbMass f → x ∈ Fintype.piFinset A →
@@ -173,40 +172,17 @@ theorem sum_Ico_averaged_le :
       constructor <;> linarith
   rwa [mul_comm C, mul_div_mul_left _ _ hN0] at key
 
-/-- **Lemma 4.4 of the paper**, second part: under the same assumptions, the mass on an
-integer interval of length `k ≥ N` is at most `C k / (√(δ₀ n p) N)`. -/
-theorem sum_Ico_averaged_le_long :
-    ∃ C : ℝ, 0 < C ∧ ∀ (p δ₀ δ K : ℝ) (n N ℓ : ℕ) (A : Fin n → Finset ℤ) (f : ℤ → ℝ)
-      (x : Fin n → ℤ), 0 < p → p ≤ 1 / 2 → 0 < δ₀ → δ₀ ≤ δ → δ₀ ≤ 1 → 1 ≤ δ₀ * n →
-      δ₀ * n < ℓ → 1 ≤ N → IsAdmissible N n K δ A → IsProbMass f → x ∈ Fintype.piFinset A →
-      ∀ (a : ℤ) (k : ℕ), N ≤ k →
-        ∑ t ∈ Ico a (a + k), averaged p f (extZ x) ℓ t ≤
-          C * k / (Real.sqrt (δ₀ * n * p) * N) := by
-  obtain ⟨C, hC, h⟩ := exists_sum_averaged_le
-  refine ⟨C, hC, ?_⟩
-  intro p δ₀ δ K n N ℓ A f x hp₀ hp₁ _ hδ₀δ hδ₀1 hδ₀n hδ₀ℓ hN hA hf hx a k hk
-  have hk' : (N : ℝ) ≤ k := by exact_mod_cast hk
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have key := h p δ₀ δ K n N ℓ A f x hp₀ hp₁ hδ₀δ hδ₀1 hδ₀n hδ₀ℓ hN hA hf hx (Ico a (a + k))
-    (a + k / 2) k hk' fun t ht => by
-      rw [mem_Ico] at ht
-      have h₁ : (a : ℝ) ≤ t := by exact_mod_cast ht.1
-      have h₂ : (t : ℝ) < a + k := by exact_mod_cast ht.2
-      rw [abs_le]
-      constructor <;> linarith
-  rwa [mul_comm (N : ℝ)] at key
-
 /-- The point `t` decays at (`0`-based) step `k` at level `θ`. -/
-def DecaysAt (p : ℝ) (f : ℤ → ℝ) (x : ℕ → ℤ) (θ : ℝ) (k : ℕ) (t : ℤ) : Prop :=
+private def DecaysAt (p : ℝ) (f : ℤ → ℝ) (x : ℕ → ℤ) (θ : ℝ) (k : ℕ) (t : ℤ) : Prop :=
   averaged p f x k (t + x k) ≤ θ ∧ averaged p f x k (t - x k) ≤ θ
 
 /-- The descendant sequence `t_k = t - ∑_{j<k} v_j x_j` of the paper. -/
-def descendant (x : ℕ → ℤ) (v : ℕ → Bool) (t : ℤ) : ℕ → ℤ
+private def descendant (x : ℕ → ℤ) (v : ℕ → Bool) (t : ℤ) : ℕ → ℤ
   | 0 => t
   | k + 1 => descendant x v t k - if v k then x k else 0
 
 /-- The non-decay count threshold of Lemma 4.6 of the paper. -/
-noncomputable def nondecayBound (p ε : ℝ) (n : ℕ) : ℝ :=
+private noncomputable def nondecayBound (p ε : ℝ) (n : ℕ) : ℝ :=
   -(n * Real.log ((1 - p + ε) / (1 - p + ε / 2))) / (2 * Real.log (1 - p + ε / 2))
 
 /-- One averaging step, unfolded. -/
@@ -215,7 +191,7 @@ private theorem averaged_succ (p : ℝ) (f : ℤ → ℝ) (x : ℕ → ℤ) (k :
   rfl
 
 /-- `descendant x v t k` only depends on `x j` and `v j` for `j < k`. -/
-theorem descendant_congr {x y : ℕ → ℤ} {v w : ℕ → Bool} (t : ℤ) {k : ℕ}
+private theorem descendant_congr {x y : ℕ → ℤ} {v w : ℕ → Bool} (t : ℤ) {k : ℕ}
     (hx : ∀ j < k, x j = y j) (hv : ∀ j < k, v j = w j) :
     descendant x v t k = descendant y w t k := by
   induction k with
@@ -226,7 +202,7 @@ theorem descendant_congr {x y : ℕ → ℤ} {v w : ℕ → Bool} (t : ℤ) {k :
       hv k (by omega)]
 
 /-- Closed form of the descendant sequence. -/
-theorem descendant_eq (x : ℕ → ℤ) (v : ℕ → Bool) (t : ℤ) (k : ℕ) :
+private theorem descendant_eq (x : ℕ → ℤ) (v : ℕ → Bool) (t : ℤ) (k : ℕ) :
     descendant x v t k = t - ∑ j ∈ range k, if v j then x j else 0 := by
   induction k with
   | zero => simp [descendant]
@@ -234,7 +210,7 @@ theorem descendant_eq (x : ℕ → ℤ) (v : ℕ → Bool) (t : ℤ) (k : ℕ) :
 
 /-- Backward construction of Lemma 4.6 of the paper: every point `t` is the `m`-th element of a
 descendant sequence along which the averaged functions do not decrease. -/
-theorem exists_descendant_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (f : ℤ → ℝ) (x : ℕ → ℤ)
+private theorem exists_descendant_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (f : ℤ → ℝ) (x : ℕ → ℤ)
     (m : ℕ) (t : ℤ) : ∃ (v : ℕ → Bool) (t₀ : ℤ), descendant x v t₀ m = t ∧
       ∀ k < m, averaged p f x (k + 1) (descendant x v t₀ (k + 1)) ≤
         averaged p f x k (descendant x v t₀ k) := by
@@ -292,7 +268,7 @@ sequence ending at `t` fails to decay at more than `nondecayBound p ε n` steps.
 When `v k` is `true` the paper's two weights swap, and a decaying step only gives the factor
 `p + (1 - p) ε / (2 p)`; this is still at most `1 - p + ε / 2` because `p ≤ 1 / 2` and
 `ε < 2 p`. -/
-theorem exists_many_nondecay_of_lt {p ε L F : ℝ} {n ℓ N : ℕ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2)
+private theorem exists_many_nondecay_of_lt {p ε L F : ℝ} {n ℓ N : ℕ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2)
     (hε₀ : 0 < ε) (hε₁ : ε < p) (hℓ : (n : ℝ) / 2 ≤ ℓ)
     {f : ℤ → ℝ} (hf : IsProbMass f) (hF : ∀ t, f t ≤ F) (x : ℕ → ℤ) (t : ℤ)
     (ht : max (L / (N * Real.sqrt n)) ((1 - p + ε) ^ ℓ * F) < averaged p f x ℓ t) :
@@ -377,22 +353,6 @@ theorem exists_many_nondecay_of_lt {p ε L F : ℝ} {n ℓ N : ℕ} (hp₀ : 0 <
   nlinarith [mul_le_mul_of_nonneg_right (show (n : ℝ) ≤ 2 * ℓ by linarith)
     (sub_nonneg.mpr hlαρ.le)]
 
-open Classical in
-/-- **Lemma 4.6 of the paper** (deterministic, for a fixed realization `x`): if
-`averaged p f x ℓ` exceeds both `L / (N √n)` and `(1 - p + ε) ^ ℓ F` somewhere, then some
-descendant sequence fails to decay at more than `nondecayBound p ε n` steps. -/
-theorem exists_many_nondecay {p ε L F : ℝ} {n ℓ N : ℕ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2)
-    (hε₀ : 0 < ε) (hε₁ : ε < p) (_hL : 0 < L) (_hN : 1 ≤ N) (hℓ : (n : ℝ) / 2 ≤ ℓ)
-    {f : ℤ → ℝ} (hf : IsProbMass f) (hF : ∀ t, f t ≤ F) (x : ℕ → ℤ)
-    (hbig : ∃ t, max (L / (N * Real.sqrt n)) ((1 - p + ε) ^ ℓ * F) < averaged p f x ℓ t) :
-    ∃ (v : ℕ → Bool) (t₀ : ℤ), nondecayBound p ε n ≤
-      #{k ∈ range ℓ | ¬ DecaysAt p f x (ε * L / (2 * p) / (N * Real.sqrt n)) k
-        (descendant x v t₀ k)} := by
-  obtain ⟨t, ht⟩ := hbig
-  obtain ⟨v, t₀, -, h⟩ :=
-    exists_many_nondecay_of_lt (L := L) (N := N) hp₀ hp₁ hε₀ hε₁ hℓ hf hF x t ht
-  exact ⟨v, t₀, h⟩
-
 /-- Admissible sets are origin-symmetric, so their elements have absolute value below `n N`. -/
 private theorem isAdmissible_abs_lt_mul {N n : ℕ} {K δ : ℝ} {A : Fin n → Finset ℤ}
     (hA : IsAdmissible N n K δ A) {i : Fin n} {z : ℤ} (hz : z ∈ A i) : |z| < n * N := by
@@ -426,7 +386,7 @@ private theorem exists_lt_abs_sub_le {p τ : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p �
     (f := fun w : Fin ℓ → Bool => wWeight (fun _ => p) w * τ)
     (g := fun w => wWeight (fun _ => p) w * f (t + ∑ j : Fin ℓ, if w j then extZ y j else 0))
     (by rw [← sum_mul, sum_wWeight, one_mul]; exact ht)
-  refine ⟨_, lt_of_mul_lt_mul_left hw (wWeight_nonneg (isProbVec_const hp₀ hp₁) w), ?_⟩
+  refine ⟨_, lt_of_mul_lt_mul_left hw (wWeight_nonneg (isCoinVec_const hp₀ hp₁) w), ?_⟩
   have hite : ∀ (b : Bool) (j : ℕ), |(if b then extZ y j else 0)| ≤ n * N := by
     intro b j
     split_ifs
@@ -524,9 +484,11 @@ private theorem dependsOnPrefix_nondecayEvent {n : ℕ} (p : ℝ) (f : ℤ → �
     descendant_congr t₀ (fun k hk' => hk k hk'.le) (fun _ _ => rfl), hk i le_rfl]
 
 open Classical in
-/-- **Proposition 4.5 of the paper** (rough decay; `L` depends on `M`): for `x` uniform on an
-admissible set, `averaged p f (extZ x) ℓ` exceeds `max (L / (N √n)) ((1 - p + ε) ^ ℓ F)`
-somewhere with probability at most `exp (-M n)`. -/
+/-- **Proposition 4.5 of the paper** (rough decay; `L` depends on `M`). Let `M > 0`,
+`p ∈ (0, 1/2]`, `δ ∈ (0, 1]` and `ε ∈ (0, p)`. There are `L > 0` and `n₀` such that for
+`n ≥ n₀`, `n / 2 ≤ ℓ ≤ n`, `1 ≤ N ≤ 2ⁿ`, a `(N, n, K, δ)`-admissible `A` and a probability mass
+function `f ≤ F` on `ℤ`, the proportion of `x ∈ A` for which `averaged p f (extZ x) ℓ` exceeds
+`max (L / (N √n)) ((1 - p + ε) ^ ℓ F)` somewhere is at most `exp (-M n)`. -/
 theorem card_rough_decay_le {M p δ ε : ℝ} (hM : 0 < M) (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2)
     (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) (hε₀ : 0 < ε) (hε₁ : ε < p) :
     ∃ L : ℝ, 0 < L ∧ ∃ n₀ : ℕ, ∀ (n ℓ N : ℕ) (K F : ℝ) (A : Fin n → Finset ℤ) (f : ℤ → ℝ),
