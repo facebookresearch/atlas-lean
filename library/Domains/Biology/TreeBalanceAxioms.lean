@@ -7,13 +7,31 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.W.Basic
 public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Order.Filter.Extr
 public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
 
-/-! # Balance and imbalance index axioms for rooted tree shapes -/
+/-!
+# Balance and imbalance index axioms for rooted tree shapes
+
+The balance and imbalance predicates for nonnegative statistics of rooted tree shapes: caterpillars
+are the extremal trees at every leaf count and fully balanced binary trees the opposite extremes
+at every power-of-two leaf count.
+
+## Main definitions
+
+- `WantedExt.Biology.TreeBalanceAxiomsWanted.balanceAndImbalanceIndices` : the balance and
+  imbalance predicates.
+
+The declarations keep the full names under which they were stated with the wanted definition, so
+their pages stay linked.
+
+## References
+
+- M. Fischer, L. Herbst, S. Kersting, L. Kühn and K. Wicke, *Tree Balance Indices: A
+  Comprehensive Survey* (2023), Section 3.1.
+-/
 
 @[expose] public section
 
@@ -119,7 +137,7 @@ Source: M. Fischer, L. Herbst, S. Kersting, L. Kühn and K. Wicke,
 "Tree Balance Indices: A Comprehensive Survey", Springer (2023),
 https://doi.org/10.1007/978-3-031-39800-1; arXiv:2109.12281,
 Section 3.1, Definitions 2 and 3. -/
-public def_wanted balanceAndImbalanceIndices (binaryOnly : Bool) :
+public def balanceAndImbalanceIndices (binaryOnly : Bool) :
     {indices : (ShapeStatistic binaryOnly → Prop) × (ShapeStatistic binaryOnly → Prop) //
       ∀ t : ShapeStatistic binaryOnly,
         (indices.1 t ↔
@@ -133,6 +151,17 @@ public def_wanted balanceAndImbalanceIndices (binaryOnly : Bool) :
             UniqueMaxOn t (withLeaves binaryOnly n) (caterpillar binaryOnly n)) ∧
           (∀ h : ℕ,
             UniqueMinOn t (binaryWithLeaves binaryOnly (2 ^ h))
-              (fullyBalanced binaryOnly h)))}
+              (fullyBalanced binaryOnly h)))} :=
+  ⟨(fun t =>
+      (∀ n : ℕ, 1 ≤ n →
+        UniqueMinOn t (withLeaves binaryOnly n) (caterpillar binaryOnly n)) ∧
+      (∀ h : ℕ,
+        UniqueMaxOn t (binaryWithLeaves binaryOnly (2 ^ h)) (fullyBalanced binaryOnly h)),
+    fun t =>
+      (∀ n : ℕ, 1 ≤ n →
+        UniqueMaxOn t (withLeaves binaryOnly n) (caterpillar binaryOnly n)) ∧
+      (∀ h : ℕ,
+        UniqueMinOn t (binaryWithLeaves binaryOnly (2 ^ h)) (fullyBalanced binaryOnly h))),
+    fun _ => ⟨Iff.rfl, Iff.rfl⟩⟩
 
 end WantedExt.Biology.TreeBalanceAxiomsWanted
