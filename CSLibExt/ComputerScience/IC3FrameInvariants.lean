@@ -17,11 +17,16 @@ public import Mathlib.Basic.Finite.Defs
 
 `Cslib.LTS.ic3FramesInv` specifies the frame invariants. `Cslib.LTS.ic3Strengthen`,
 `Cslib.LTS.ic3Propagate`, and `Cslib.LTS.ic3NewFrame` specify the three frame rules.
+`Cslib.LTS.ic3FramesInv_iff`, `Cslib.LTS.ic3Strengthen_iff`, `Cslib.LTS.ic3Propagate_iff`,
+and `Cslib.LTS.ic3NewFrame_iff` unfold those predicates for importers.
 
 ## Main results
 
 `Cslib.LTS.ic3_frameInvariants_preservation_convergence` gives the two initial
 counterexample checks, preservation by all three rules, and safety at convergence.
+The `Cslib.LTS.ic3FramesInv_iff`, `Cslib.LTS.ic3Strengthen_iff`,
+`Cslib.LTS.ic3Propagate_iff`, and `Cslib.LTS.ic3NewFrame_iff` lemmas expose the
+predicate bodies.
 
 Source: A. R. Bradley, *SAT-based model checking without unrolling*, VMCAI 2011, LNCS 6538,
 Springer, 2011, §4 and §6 (Listing 1.1, assertion A), for finite propositional transition
@@ -64,6 +69,46 @@ def ic3NewFrame {State Label : Type*} (lts : Cslib.LTS State Label)
   (∀ s a t, s ∈ F k → lts.Tr s a t → t ∈ safe) ∧
   F' (k + 1) = safe ∧
   (∀ (j : ℕ), j ≤ k → F' j = F j)
+
+public theorem ic3FramesInv_iff {State Label : Type*} (lts : Cslib.LTS State Label)
+    (initial safe : Set State) (k : ℕ) (F : ℕ → Set State) :
+    lts.ic3FramesInv initial safe k F ↔
+      (F 0 = initial ∧
+      (∀ (i : ℕ), i < k → F i ⊆ F (i + 1)) ∧
+      (∀ (i : ℕ), i < k → F i ⊆ safe) ∧
+      (∀ (i : ℕ), i < k → ∀ s a t, s ∈ F i → lts.Tr s a t → t ∈ F (i + 1))) :=
+  Iff.rfl
+
+public theorem ic3Strengthen_iff {State Label : Type*} (lts : Cslib.LTS State Label)
+    (initial safe : Set State) (k : ℕ) (F F' : ℕ → Set State) :
+    lts.ic3Strengthen initial safe k F F' ↔
+      ∃ (i : ℕ) (c : Set State),
+        1 ≤ i ∧ i ≤ k ∧
+        (∃ s a t, s ∈ F i ∧ lts.Tr s a t ∧ t ∉ safe ∧ s ∉ c) ∧
+        initial ⊆ c ∧
+        (∀ s a t, s ∈ (F (i - 1) ∩ c) → lts.Tr s a t → t ∈ c) ∧
+        (∀ (j : ℕ), 1 ≤ j → j ≤ i → F' j = F j ∩ c) ∧
+        (∀ (j : ℕ), ¬(1 ≤ j ∧ j ≤ i) → F' j = F j) :=
+  Iff.rfl
+
+public theorem ic3Propagate_iff {State Label : Type*} (lts : Cslib.LTS State Label)
+    (k : ℕ) (F F' : ℕ → Set State) :
+    lts.ic3Propagate k F F' ↔
+      ∃ (i : ℕ) (c : Set State),
+        i < k ∧ F i ⊆ c ∧
+        (∀ s a t, s ∈ F i → lts.Tr s a t → t ∈ c) ∧
+        F' (i + 1) = F (i + 1) ∩ c ∧
+        (∀ (j : ℕ), j ≠ i + 1 → F' j = F j) :=
+  Iff.rfl
+
+public theorem ic3NewFrame_iff {State Label : Type*} (lts : Cslib.LTS State Label)
+    (safe : Set State) (k : ℕ) (F F' : ℕ → Set State) :
+    lts.ic3NewFrame safe k F F' ↔
+      (F k ⊆ safe ∧
+      (∀ s a t, s ∈ F k → lts.Tr s a t → t ∈ safe) ∧
+      F' (k + 1) = safe ∧
+      (∀ (j : ℕ), j ≤ k → F' j = F j)) :=
+  Iff.rfl
 
 private theorem ic3FramesInv_mono {State : Type*} (k : ℕ) (F : ℕ → Set State)
     (hchain : ∀ (i : ℕ), i < k → F i ⊆ F (i + 1)) {a b : ℕ} (hab : a ≤ b)
