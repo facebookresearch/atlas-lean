@@ -1,8 +1,10 @@
 # Online arborally satisfying algorithms
 
-An *online arborally satisfying algorithm* processes the rows of $P(X)$ in increasing time order and, after seeing $(x_t, t)$ but not later accesses, adds a finite set of points in row $t$ so that the union of all rows added so far, together with $P(X)$ restricted to times $\le t$, is arborally satisfied. Its cost on $X$ is the total number of points in the output.
+An *online arborally satisfying algorithm* processes the rows of $P(X)$ in increasing time order and, after seeing $(x_t, t)$ but not later accesses, adds a finite set of points in row $t$ on keys in $\{1, \dots, n\}$ so that the union of all rows added so far, together with $P(X)$ restricted to times $\le t$, is arborally satisfied, where points use one-based keys and times. Its cost on $X$ is the total number of points in the output.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Arborally satisfied point sets](arborally-satisfied-set.md)
 
