@@ -8,7 +8,7 @@ Following the source, a *region* is a subset of $\mathbb Z^2$, viewed as a union
 
 The rectangle is not part of the input: for a fixed rectangle the question is a finite search, and for a fixed tileset, tileability of a given $[n\times m]$ rectangle can be decided in time $O(\log n+\log m)$ (Lam, Miller and Pak, as recalled in the source).
 
-The unbounded reduction is [the computable reduction from PCP to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md). For the fixed bound, the source combines white-bordered Wang instances with the [nineteen-polyomino bordered simulation](nineteen-polyominoes-simulate-white-bordered-wang-tilings.md).
+The unbounded reduction is [the computable reduction from PCP to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md). For the fixed bound, first cut each generalized Wang tile produced by the PCP reduction into unit Wang squares, assigning fresh colors to its internal edges; this preserves white-bordered rectangular tilings because the exterior white edges remain unchanged. The source then applies the [nineteen-polyomino bordered simulation](nineteen-polyominoes-simulate-white-bordered-wang-tilings.md) to those Wang squares.
 
 ## Depends on
 

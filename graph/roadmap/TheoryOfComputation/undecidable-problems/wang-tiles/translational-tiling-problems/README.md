@@ -20,7 +20,7 @@ Tiling a region by translated copies of finitely many tiles is undecidable alrea
 - [Translational tiling of four-dimensional space with three tiles is undecidable](translational-tiling-of-four-dimensional-space-w.md)
 - [Translational tiling of ℤ³ by six polycubes is undecidable](translational-tiling-of-z3-by-six-polycubes.md)
 - [Generalized Wang tiles](generalized-wang-tiles.md)
-- [Tileability by rectangles, polyominoes and Wang tiles is linearly equivalent](tileability-by-rectangles-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
+- [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-rectangles-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
 - [Post correspondence reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
 - [PCP reduces to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md)
 - [Eleven polyominoes simulate Wang tilings](eleven-polyominoes-simulate-wang-tilings.md)
