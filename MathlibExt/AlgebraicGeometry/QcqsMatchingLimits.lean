@@ -71,8 +71,9 @@ private noncomputable instance matchingFinCategory (n : ℕ) : FinCategory (Matc
       StructuredArrow.hom_ext _ _ ((lowerDegree n).ι.map_injective (congrArg Quiver.Hom.op h))
     exact Fintype.ofFinite _
 
-/-- The actual lower-degree relative matching limits exist for every degree of a qcqs simplicial over-object. -/
-@[instance_reducible] public def native_qcqs_matching_limits {X : QcqsScheme}
+/-- The actual lower-degree relative matching limits exist for every degree of a qcqs
+simplicial over-object. -/
+public theorem native_qcqs_matching_limits {X : QcqsScheme}
     (H : SimplicialObject (Over X)) : ∀ n : ℕ, HasLimit (matchingDiagram H n) := by
   intro n
   have : HasTerminal (Over X) := Over.over_hasTerminal X
