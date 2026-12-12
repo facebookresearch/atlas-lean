@@ -25,3 +25,9 @@ example {Ω ι : Type*} {m : MeasurableSpace Ω} [Fintype ι] [DecidableEq ι]
     abel
   simpa only [Matrix.transpose_neg, Matrix.transpose_add, Matrix.transpose_one, Matrix.one_mul,
     Matrix.mul_one, h, neg_zero] using (Matrix.PosSemidef.zero : (0 : Matrix ι ι ℝ).PosSemidef)
+
+-- Turning off the restoring drift while retaining unit noise fails the certificate.
+example : ¬ (-(0 + 0 + (1 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ * 1 * 1)).PosSemidef := by
+  intro h
+  have h00 := h.diag_nonneg (i := (0 : Fin 1))
+  norm_num at h00

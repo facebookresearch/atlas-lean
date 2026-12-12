@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
@@ -159,8 +160,12 @@ theorem polytopic_stableInProbabilityAtZero {κ Ω : Type*} {m : MeasurableSpace
   have hg (t : ℝ) : HasDerivAt g (g' t) t := by
     have hline : HasDerivAt (fun s : ℝ => s • x) x t := by
       simpa using (hasDerivAt_id t).smul_const x
-    exact (ℓ.hasFDerivAt.comp_hasDerivAt t ((hb _).hasFDerivAt.comp_hasDerivAt t hline)).add
-      (k.hasFDerivAt.comp_hasDerivAt t ((hσ _).hasFDerivAt.comp_hasDerivAt t hline))
+    have h₁ : HasDerivAt (fun s : ℝ => b (s • x)) (fderiv ℝ b (t • x) x) t :=
+      HasFDerivAt.comp_hasDerivAt t (hb (t • x)).hasFDerivAt hline
+    have h₂ : HasDerivAt (fun s : ℝ => σ (s • x)) (fderiv ℝ σ (t • x) x) t :=
+      HasFDerivAt.comp_hasDerivAt t (hσ (t • x)).hasFDerivAt hline
+    exact (HasFDerivAt.comp_hasDerivAt t ℓ.hasFDerivAt h₁).add
+      (HasFDerivAt.comp_hasDerivAt t k.hasFDerivAt h₂)
   obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope g g' zero_lt_one
     (continuous_iff_continuousAt.mpr (fun t => (hg t).continuousAt)).continuousOn (fun t _ => hg t)
   have hc' : g' c = ℓ (b x) + k (σ x) := by simpa [g, hb0, hσ0] using hc

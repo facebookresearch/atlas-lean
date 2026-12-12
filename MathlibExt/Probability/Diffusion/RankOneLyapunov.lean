@@ -41,9 +41,10 @@ noncomputable def rankOneDiffusionGenerator (b σ : E → E) (V : E → ℝ) (x 
   fderiv ℝ V x (b x) + (1 / 2) * fderiv ℝ (fderiv ℝ V) x (σ x) (σ x)
 
 /-- A strongly adapted solution in law from `x` of the **stopped martingale problem** for the
-single-noise generator with drift `b` and diffusion vector `σ`: paths are almost surely continuous,
-the initial value is almost surely `x`, and for every `C²` real observable `f` and every sphere of radius
-`r > ‖x‖` about zero, `f(X(t∧τ)) − ∫₀^{t∧τ} Lf(X(s)) ds` is a martingale for `F, μ`.
+single-noise generator with drift `b` and diffusion vector `σ`: paths are almost surely
+continuous, the initial value is almost surely `x`, and for every `C²` real observable `f`
+and every sphere of radius `r > ‖x‖` about zero, `f(X(t∧τ)) − ∫₀^{t∧τ} Lf(X(s)) ds` is a
+martingale for `F, μ`.
 Here `τ` is the first time the continuous path reaches that sphere, infinite if it never does.
 The time integrand is required to be integrable on `[0,t∧τ]` almost surely for each `t`;
 `Lf = Df[b] + D²f[σ,σ]/2`. No uniqueness or existence assertion is part of the definition.
