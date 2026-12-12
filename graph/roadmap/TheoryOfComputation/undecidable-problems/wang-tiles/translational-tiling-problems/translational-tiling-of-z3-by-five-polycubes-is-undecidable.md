@@ -6,7 +6,7 @@ No algorithm decides whether a given set of exactly five polycubes tiles all of 
 
 The five shapes are part of the input; the theorem does not say that one fixed set of five polycubes has an undecidable tiling problem. Only integer translations are allowed, with no rotations or reflections, and a tiling covers every cell of $\mathbb Z^3$ exactly once. The source formulates its decision problem for lattice tiles and integer translates in $\mathbb Z^n$; it does not establish the corresponding result for arbitrary real translations of geometric polycubes in $\mathbb R^3$, so this page does not repeat the retired node's claimed equivalence of those two problems. The source achieves the bound five and improves its earlier bound six; it does not claim that five is the least possible number.
 
-In the reduction, a Wang tile set with one or two tiles is padded to three by adding tiles whose four edge colors are globally fresh and pairwise distinct; no added tile can match a neighbor along any edge, so it cannot occur in a valid tiling, and the padding preserves tileability.
+In the reduction, a Wang tile set with fewer than three tiles is padded to three by adding tiles whose four edge colors are globally fresh and pairwise distinct; no added tile can match a neighbor along any edge, so it cannot occur in a valid tiling, and the padding preserves tileability.
 
 ## Depends on
 
