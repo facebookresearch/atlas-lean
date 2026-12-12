@@ -4,11 +4,13 @@ Let $X_1,\ldots,X_n$ be the first $n$ terms of an i.i.d. sequence uniform on a s
 
 $$B_1=\binom{n}{k}\left(\binom{n}{k}-\binom{n-k}{k}\right)d^{2-2k},\qquad B_2=\binom{n}{k}\sum_{j=1}^{k-1}\binom{k}{j}\binom{n-k}{k-j} d^{1-2k+j}.$$
 
-For $Z\sim\operatorname{Poisson}(\lambda)$, the total variation distance, in the convention $d_{\rm TV}(P,Q)=\sup_A|P(A)-Q(A)|$, satisfies
+For $Z\sim\operatorname{Poisson}(\lambda)$, write $\|\mathcal L(W)-\mathcal L(Z)\|$ for the source's total variation norm, equal to twice the total variation distance $d_{\rm TV}(P,Q)=\sup_A|P(A)-Q(A)|$. Then
 
-$$d_{\rm TV}(\mathcal L(W),\mathcal L(Z))\le (B_1+B_2)\frac{1-e^{-\lambda}}{\lambda}.$$
+$$\|\mathcal L(W)-\mathcal L(Z)\|\le 2(B_1+B_2)\frac{1-e^{-\lambda}}{\lambda}.$$
 
-In particular the same upper bound holds for $|\Pr(W=0)-e^{-\lambda}|$.
+The source separately gives the single-event estimate, which is not doubled:
+
+$$|\Pr(W=0)-e^{-\lambda}|\le (B_1+B_2)\frac{1-e^{-\lambda}}{\lambda}.$$
 
 ## Depends on
 
@@ -22,11 +24,11 @@ In particular the same upper bound holds for $|\Pr(W=0)-e^{-\lambda}|$.
 
 ## Proof sketch
 
-For each $k$-set $S$ let $I_S$ indicate coincidence on $S$, and take its neighbourhood to be the $k$-sets meeting $S$. The indicators outside this neighbourhood together depend only on sample indices outside $S$, so $b_3=0$. Each $I_S$ has mean $d^{1-k}$. The number of $k$-sets meeting $S$ is $\binom{n}{k}-\binom{n-k}{k}$; this gives $b_1=B_1$, with the diagonal included. For $S\ne T$ with $|S\cap T|=j>0$, both coincidences occur exactly when all $2k-j$ samples in $S\cup T$ agree. There are $\binom{k}{j}\binom{n-k}{k-j}$ such $T$ for each $S$, so $b_2=B_2$ by the ordered-pair convention. Apply the scalar Chen–Stein bound and divide its norm by two. The zero-event error is one event in the supremum defining total variation.
+For each $k$-set $S$ let $I_S$ indicate coincidence on $S$, and take its neighbourhood to be the $k$-sets meeting $S$. The indicators outside this neighbourhood together depend only on sample indices outside $S$, so $b_3=0$. Each $I_S$ has mean $d^{1-k}$. The number of $k$-sets meeting $S$ is $\binom{n}{k}-\binom{n-k}{k}$; this gives $b_1=B_1$, with the diagonal included. For $S\ne T$ with $|S\cap T|=j>0$, both coincidences occur exactly when all $2k-j$ samples in $S\cup T$ agree. There are $\binom{k}{j}\binom{n-k}{k-j}$ such $T$ for each $S$, so $b_2=B_2$ by the ordered-pair convention. Apply the scalar Chen–Stein bound (Theorem 1) in the source's norm. The zero-event error is one event in the supremum defining total variation, so it is not doubled.
 
 ## Expansion
 
-Formalize the $k$-set indicators, count their overlapping neighbours, and apply the scalar approximation with vanishing outside-neighbourhood dependence.
+Formalize the $k$-set indicators, count their overlapping neighbours, and apply the scalar approximation with vanishing outside-neighbourhood dependence. In the event-supremum convention the norm bound reads $d_{\rm TV}(\mathcal L(W),\mathcal L(Z))\le (B_1+B_2)(1-e^{-\lambda})/\lambda$, half of the norm bound above.
 
 ## Sources
 
