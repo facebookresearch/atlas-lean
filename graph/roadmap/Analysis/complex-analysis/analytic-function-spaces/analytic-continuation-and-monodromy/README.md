@@ -12,3 +12,4 @@ The pages here define function elements, direct continuation, continuation along
 - [Analytic continuation along homotopic curves](continuation-along-homotopic-curves.md)
 - [Monodromy theorem for generalized analytic functions](monodromy-for-generalized-analytic-functions.md)
 - [Global extension of a continuable function element](global-extension-of-a-function-element.md)
+- [A holomorphic function smooth up to the boundary without continuation at zero](a-holomorphic-function-smooth-up-to-the-boundary-without-continuation-at-zero.md)
