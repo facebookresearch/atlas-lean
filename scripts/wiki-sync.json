@@ -136160,6 +136160,7 @@
 "MathlibExt.Probability.DyadicCellLocalization.continuous_chart": "85dfde6bbb065cdb",
 "MathlibExt.Probability.DyadicCellLocalization.cubePrior": "86037a360f389011",
 "MathlibExt.Probability.DyadicCellLocalization.cubePrior_eq_cond": "46ef0723ed7e4153",
+"MathlibExt.Probability.DyadicCellLocalization.dyadicCellLocalization_specification": "d2653eff40372af7",
 "MathlibExt.Probability.DyadicCellLocalization.experimentLaw": "a2143291d2a3ca75",
 "MathlibExt.Probability.DyadicCellLocalization.finalLevel": "135cee83108b7241",
 "MathlibExt.Probability.DyadicCellLocalization.heavyThreshold": "63ff8bc6633028e1",

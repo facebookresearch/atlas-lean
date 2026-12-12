@@ -29860,6 +29860,7 @@
   "WantedExt/Probability/CriticalSitePercolationExplorationWanted": {"to": "Probability/percolation", "title": "Conformal invariance of critical planar percolation"},
   "WantedExt/Probability/DirectedConfigurationMeeting": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
   "WantedExt/Probability/DiscreteGaussianFreeFieldWanted": {"to": "Probability/random-fields", "title": "Discrete and continuum Gaussian free field", "folder": "gaussian-free-field"},
+  "WantedExt/Probability/DyadicCellLocalizationWanted": {"to": "Probability/high-dimensional-probability", "title": "Noiseless Gaussian regression"},
   "WantedExt/Probability/EllipsoidGaussianSurfaceAreaAIMConvexGeometryProblem30Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian surface area of ellipsoids"},
   "WantedExt/Probability/EntropyPowerSupermodularityAIMConvexGeometryProblem25Wanted": {"to": "Probability/high-dimensional-probability", "title": "Supermodularity of entropy power"},
   "WantedExt/Probability/EstimableLinearFunctionWanted": {"to": "Probability/statistical-estimation", "title": "Identifiability and gauge freedom"},
