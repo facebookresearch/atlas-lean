@@ -102,22 +102,19 @@ theorem sum_mul_profileScore_nonneg [Fintype A] {p q : A → ℝ} (hp : ∀ a, 0
   calc (0 : ℝ) = ∑ a, (p a - q a) := by rw [Finset.sum_sub_distrib, hp1, hq1, sub_self]
     _ ≤ _ := Finset.sum_le_sum fun a _ => h a
 
+/-- Swapping the profile and background negates the profile score:
+`profileScore q p a = -profileScore p q a`. -/
+private theorem profileScore_swap (p q : A → ℝ) (a : A) :
+    profileScore q p a = -profileScore p q a := by
+  rw [profileScore, profileScore, ← log_inv, inv_div]
+
 /-- If `p` and `q` are probability vectors and `p` is positive, the expected score under the
 background, `∑ q a log (p a / q a)`, is nonpositive. -/
 theorem sum_mul_profileScore_nonpos [Fintype A] {p q : A → ℝ} (hp : ∀ a, 0 < p a)
     (hq : ∀ a, 0 ≤ q a) (hp1 : ∑ a, p a = 1) (hq1 : ∑ a, q a = 1) :
     ∑ a, q a * profileScore p q a ≤ 0 := by
-  have h : ∀ a, q a * profileScore p q a ≤ p a - q a := by
-    intro a
-    rcases (hq a).eq_or_lt with h0 | hpos
-    · rw [← h0]
-      linarith [hp a]
-    · have hlog := log_le_sub_one_of_pos (div_pos (hp a) hpos)
-      calc q a * profileScore p q a ≤ q a * (p a / q a - 1) :=
-            mul_le_mul_of_nonneg_left hlog hpos.le
-        _ = p a - q a := by field_simp
-  calc ∑ a, q a * profileScore p q a ≤ ∑ a, (p a - q a) := Finset.sum_le_sum fun a _ => h a
-    _ = 0 := by rw [Finset.sum_sub_distrib, hp1, hq1, sub_self]
+  have h := sum_mul_profileScore_nonneg (p := q) (q := p) hq hp hq1 hp1
+  simpa [profileScore_swap q p] using h
 
 /-- The PSIC score difference of a substitution from the wild-type residue `wt` to the mutant
 residue `mt`: `profileScore p q wt - profileScore p q mt`. -/
