@@ -1,6 +1,6 @@
 # The fixed polynomials of a scalar dilation
 
-Let $a$ be a nonzero element of the finite field $\mathbb F_q$, and let $k$ be its multiplicative order. Define
+Let $a\in\mathbb F_q$ be different from $0$ and $1$, and let $k$ be its multiplicative order. Define
 
 $$P_a(X)=\prod_{i=0}^{k-1}(X-a^i)=X^k-1.$$
 
@@ -31,4 +31,4 @@ Formalize the orbit product and the induction on polynomial degree in Reis, §3.
 
 ## Sources
 
-- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094, §3.1, Theorem 3.1, p. 1092.
+- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094, §3.1, Theorem 3.1, p. 1092; read as [arXiv:1608.03915v2](https://arxiv.org/abs/1608.03915v2), §3.1 (beginning on p. 5), Theorem 3, p. 6.
