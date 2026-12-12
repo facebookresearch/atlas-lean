@@ -25,20 +25,18 @@ $$x_0^\ast = \frac{(f_0Q - f_1Q')(f_0Q - f_2)}{\varphi}, \quad x_1^\ast = \frac{
 
 with $\varphi = (f_0Q - f_1Q')(f_0Q - f_2) + f_0(1-Q)(f_0Q - f_2) + f_1(1-Q')f_0(1-Q)$, admissible when these are positive.
 
-If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Four crossings are transcritical exchanges of stability, with stability taken on the affine plane $x_0 + x_1 + x_2 = 1$, where coordinates may be signed. At each such crossing the two branches named meet with distinct slopes; along the plane the linearization at the meeting point has eigenvalues $0$ and one negative value; no other equilibrium lies nearby; and the branch stable before the crossing becomes unstable after it while the other becomes asymptotically stable:
+If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Transitions between these regimes as $f_0Q$ and $f_1Q'$ vary are transcritical exchanges of stability; with $Q' = 1$ the model reduces to the two-variable quasispecies model.
 
-| Crossing | Side condition | Branches | Stable before the crossing |
-| --- | --- | --- | --- |
-| $f_1Q'$ crosses $f_2$ | $f_0Q < f_2 < f_1$ | vertex and face | the vertex |
-| $f_0Q$ crosses $f_2$ | $f_1Q' < f_2 < f_0$ | vertex and interior | the vertex |
-| $f_0Q$ crosses $f_1Q'$ | $f_2 < f_1Q' < f_0$ | face and interior | the face |
-| $f_1Q'$ crosses $f_0Q$ | $f_2 < f_0Q < f_1$ | interior and face | the interior |
-
-With $Q' = 1$ the model reduces to the two-variable quasispecies model on the invariant face $x_2 = 0$, for initial states with $x_2(0) = 0$.
+*Formalization note.* The declaration makes the closing claims precise. It states four transcritical exchanges, each at a simple crossing with one fidelity varying and the other fixed: $f_1Q'$ crossing $f_2$ (when $f_0Q \lt f_2 \lt f_1$), $f_0Q$ crossing $f_2$ (when $f_1Q' \lt f_2 \lt f_0$), $f_0Q$ crossing $f_1Q'$ (when $f_2 \lt f_1Q' \lt f_0$) and $f_1Q'$ crossing $f_0Q$ (when $f_2 \lt f_0Q \lt f_1$), with stability taken on the plane $x_0 + x_1 + x_2 = 1$, where coordinates may be signed. For $Q' = 1$ it states the reduction on the invariant face $x_2 = 0$, for solutions starting there. It also states that forward solutions exist and stay in the simplex, and that the mean fitness at the second equilibrium is $\Phi = f_1Q'$.
 
 ## Expansion
 
 On $\{x_0 = x_1 = 0\}$ the only point of the simplex is $(0,0,1)$; at it, $\Phi = f_2$, and the Jacobian is triangular, so its eigenvalues are the invasion rates $f_0Q - f_2$ and $f_1Q' - f_2$ of the two precursor populations, plus $-f_2$ transverse to the simplex. The malignant population therefore takes over when neither precursor can sustain itself against the loss of offspring to mutation, which is the quasispecies error-threshold mechanism applied twice. With $x_0 = 0$ the remaining two equations are linear in $x_1$ after using $\Phi = f_1x_1 + f_2x_2$ and $x_1 + x_2 = 1$, giving the second equilibrium; with all populations present the $x_0$-equation forces $\Phi = f_0Q$ and the rest is a linear system. Along parameter paths crossing $f_1Q' = f_2$ or $f_0Q = f_1Q'$ the corresponding eigenvalue changes sign while two equilibria meet, so stability is exchanged.
+
+Statement prerequisites:
+
+- [Master-sequence vector field of the single-peak quasispecies](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-field.md)
+- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
 
 ## Sources
 
