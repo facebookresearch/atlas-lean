@@ -73,7 +73,7 @@ def IsSDESolution {Ω : Type*} [mΩ : MeasurableSpace Ω] {n : ℕ} (P : Measure
     ∃ τ : ℕ → Ω → ℝ≥0,
       (∀ k, IsStoppingTime F fun ω => (τ k ω : WithTop ℝ≥0)) ∧
       (∀ᵐ ω ∂P, (Monotone fun k => τ k ω) ∧
-        Tendsto (fun k => (τ k ω : WithTop ℝ≥0)) atTop atTop) ∧
+        Tendsto (fun k => τ k ω) atTop atTop) ∧
       ∀ k T i,
         IsItoApproximable P F (stoppedDiffusion σ X (τ k) i) T ∧
           ∀ᵐ ω ∂P,
