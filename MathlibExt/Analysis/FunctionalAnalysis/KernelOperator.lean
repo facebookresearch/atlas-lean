@@ -144,27 +144,27 @@ theorem kernelValue_continuous (k : KernelType) (f : KernelSpace) :
   intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (continuous_kernelIntegrand_uncurry k f) 0 1
 
+/-- **Bound for an integral against a clamped extension.** Let $f \in C([0, 1], \mathbb{R})$,
+let $\tilde f$ be its clamped extension, and let $g : \mathbb{R} \to \mathbb{R}$ and
+$B \in \mathbb{R}$ satisfy $|g(t)| \le B$ for every $t \in \mathbb{R}$. Then
+$\left|\int_0^1 g(t)\, \tilde f(t)\, dt\right| \le B \, \|f\|_\infty$. -/
+private theorem norm_integral_mul_kernelExtend_le {g : ℝ → ℝ} {B : ℝ} (f : KernelSpace)
+    (hB : ∀ t, ‖g t‖ ≤ B) : ‖∫ t in (0 : ℝ)..1, g t * kernelExtend f t‖ ≤ B * ‖f‖ := by
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
+  calc ‖∫ t in (0 : ℝ)..1, g t * kernelExtend f t‖
+      ≤ B * ‖f‖ * |1 - 0| :=
+        intervalIntegral.norm_integral_le_of_norm_le_const fun t _ => by
+          rw [norm_mul]
+          exact mul_le_mul (hB t) (norm_kernelExtend_le f t) (norm_nonneg _) hB0
+    _ = B * ‖f‖ := by simp
+
 /-- **Pointwise bound for a kernel integral.** Let $k$ be a continuous kernel on
 $[0, 1] \times [0, 1]$ and let $f \in C([0, 1], \mathbb{R})$. For every $x \in [0, 1]$, the integral
 $\int_0^1 k(x, t) \, f(t) \, dt$ has absolute value at most $\|k\|_\infty \, \|f\|_\infty$. -/
 theorem norm_kernelValue_le (k : KernelType) (f : KernelSpace)
-    (x : Set.Icc (0 : ℝ) 1) : ‖kernelValue k f x‖ ≤ ‖k‖ * ‖f‖ := by
-  have hknorm : ∀ t, ‖k (x, Set.projIcc 0 1 zero_le_one t)‖ ≤ ‖k‖ :=
-    fun t => k.norm_coe_le_norm _
-  have hfnorm : ∀ t, ‖kernelExtend f t‖ ≤ ‖f‖ := norm_kernelExtend_le f
-  calc ‖kernelValue k f x‖
-      ≤ ∫ t in (0 : ℝ)..1, ‖kernelIntegrand k f x t‖ :=
-        intervalIntegral.norm_integral_le_integral_norm zero_le_one
-    _ ≤ ∫ _t in (0 : ℝ)..1, ‖k‖ * ‖f‖ := by
-        apply intervalIntegral.integral_mono_on zero_le_one
-        · exact (kernelIntegrand_continuous k f x).norm.intervalIntegrable _ _
-        · exact continuous_const.intervalIntegrable _ _
-        · intro t _
-          rw [kernelIntegrand, norm_mul]
-          exact mul_le_mul (hknorm t) (hfnorm t) (norm_nonneg _) (norm_nonneg _)
-    _ = ‖k‖ * ‖f‖ := by
-        rw [intervalIntegral.integral_const]
-        simp
+    (x : Set.Icc (0 : ℝ) 1) : ‖kernelValue k f x‖ ≤ ‖k‖ * ‖f‖ :=
+  norm_integral_mul_kernelExtend_le f fun t =>
+    k.norm_coe_le_norm (x, Set.projIcc 0 1 zero_le_one t)
 
 /-- **The integral operator with continuous kernel, as a linear map.** For a continuous kernel $k$
 on $[0, 1] \times [0, 1]$, this is the $\mathbb{R}$-linear map $K$ from the space of bounded
@@ -243,7 +243,6 @@ theorem norm_kernelOperator_apply_sub_le (k : KernelType) (f : KernelSpace)
     {x x' : Set.Icc (0 : ℝ) 1} {δ : ℝ}
     (h : ∀ y : Set.Icc (0 : ℝ) 1, ‖k (x, y) - k (x', y)‖ ≤ δ) :
     ‖kernelOperator k f x - kernelOperator k f x'‖ ≤ δ * ‖f‖ := by
-  have hδ : 0 ≤ δ := le_trans (norm_nonneg _) (h ⟨0, le_refl 0, zero_le_one⟩)
   have hsub : kernelOperator k f x - kernelOperator k f x'
       = ∫ t in (0 : ℝ)..1,
           (k (x, Set.projIcc 0 1 zero_le_one t) -
@@ -256,34 +255,7 @@ theorem norm_kernelOperator_apply_sub_le (k : KernelType) (f : KernelSpace)
     funext t
     simp [kernelIntegrand, sub_mul]
   rw [hsub]
-  calc ‖∫ t in (0 : ℝ)..1,
-        (k (x, Set.projIcc 0 1 zero_le_one t) -
-          k (x', Set.projIcc 0 1 zero_le_one t)) * kernelExtend f t‖
-      ≤ ∫ t in (0 : ℝ)..1,
-          ‖(k (x, Set.projIcc 0 1 zero_le_one t) -
-            k (x', Set.projIcc 0 1 zero_le_one t)) * kernelExtend f t‖ :=
-        intervalIntegral.norm_integral_le_integral_norm zero_le_one
-    _ = ∫ t in (0 : ℝ)..1,
-        ‖k (x, Set.projIcc 0 1 zero_le_one t) -
-          k (x', Set.projIcc 0 1 zero_le_one t)‖ * ‖kernelExtend f t‖ := by
-        congr 1
-        funext t
-        rw [norm_mul]
-    _ ≤ ∫ _t in (0 : ℝ)..1, δ * ‖f‖ := by
-        have hcont_kdiff : Continuous (fun t =>
-            k (x, Set.projIcc 0 1 zero_le_one t) -
-              k (x', Set.projIcc 0 1 zero_le_one t)) :=
-          (k.continuous.comp (continuous_const.prodMk continuous_projIcc)).sub
-            (k.continuous.comp (continuous_const.prodMk continuous_projIcc))
-        apply intervalIntegral.integral_mono_on zero_le_one
-        · exact (hcont_kdiff.norm.mul
-            (kernelExtend_continuous f).norm).intervalIntegrable (μ := MeasureTheory.volume) _ _
-        · exact continuous_const.intervalIntegrable _ _
-        · intro t _
-          exact mul_le_mul (h _) (norm_kernelExtend_le f t) (norm_nonneg _) hδ
-    _ = δ * ‖f‖ := by
-        rw [intervalIntegral.integral_const]
-        simp
+  exact norm_integral_mul_kernelExtend_le f fun t => h (Set.projIcc 0 1 zero_le_one t)
 
 /-- **Integral operators with continuous kernels are compact.** For every continuous kernel $k$ on
 $[0, 1] \times [0, 1]$, the integral operator $K$ on the space of bounded continuous real functions
