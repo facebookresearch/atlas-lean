@@ -16,7 +16,7 @@ has finite even order: the least positive integer $m$ with $R^m=\mathrm{id}$ und
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md), for the two polynomial coordinates of a plane map.
 - [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for composition and a two-sided polynomial inverse.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb C$, for the triangular coordinate $p(y)$.
-- [General linear groups](../../../../GroupTheory/linear-groups/general-linear-groups/README.md), for the invertible linear part of an affine plane map.
+- [Linear groups, their centers and finite orders](../../../../GroupTheory/linear-groups/general-linear-groups/centers-and-orders/README.md), for the description of $\mathrm{GL}_2(\mathbb C)$ as the group of invertible complex $2\times2$ matrices.
 - [Conjugation homomorphism from a group to its automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), applied within $G$ to the exclusions and the reversor equation.
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), here for a reversor under composition.
 
@@ -24,6 +24,7 @@ has finite even order: the least positive integer $m$ with $R^m=\mathrm{id}$ und
 
 - [Amalgamated free product (pushout of groups)](../../../../GroupTheory/free-groups/free-products/amalgamated-free-product.md), for the group construction in Jung’s decomposition of $G$ recalled by Gómez–Meiss in §2.1. The factors are the affine and elementary subgroups, amalgamated over their intersection.
 - [The integer powers of a group element that equal the identity are the multiples of its order](../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md), to read the order of the square of the reversor from its diagonal entries in the normalized calculation.
+- Gómez–Meiss, Lemma 10 and the proof of Theorem 11 (pp. 985–986): normalizing the reversor by a power of $g$ preserves its square, and no odd power of a reversor is the identity, since $g\ne g^{-1}$ (§§2.1–2.2); hence the order is twice the order of the normalized square.
 
 ## Expansion
 
