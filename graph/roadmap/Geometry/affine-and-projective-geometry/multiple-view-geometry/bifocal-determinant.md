@@ -8,7 +8,11 @@ $$
 
 Here each camera block has size $3\times4$, so the determinant is of size $6\times6$.
 
-Source: The two-view constraint as stated in S. Agarwal, A. Pryhuber and R. R. Thomas, [*Ideals of the Multiview Variety*, §2, equation (2), p. 3, and the discussion of the bifocal ideal on p. 4](https://arxiv.org/pdf/1812.09470v2#page=4), *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
+Sources:
+
+- The two-view constraint as stated in S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, §2, equation (2), p. 3, and the discussion of the bifocal ideal on p. 4, *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
+- As stated in J. Kileel and K. Kohn, [*Snapshot of Algebraic Vision*, §3.1, eq. (3.2) and Example 3.1, p. 8](https://arxiv.org/pdf/2210.11443v2#page=8): the two-camera determinant gives the fundamental-matrix equation.
+- S. Agarwal, T. Duff, M. Lieblich and R. R. Thomas, [*An Atlas for the Pinhole Camera*, §4, Example 4.2, p. 20](https://arxiv.org/pdf/2206.13468v1#page=20), for the single specialized bifocal generator when the centres are distinct.
 
 ## Depends on
 
