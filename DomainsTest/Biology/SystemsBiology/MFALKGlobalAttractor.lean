@@ -31,7 +31,7 @@ example : boundaryRates.field ![1, 1 / 2] = 0 := by
     MFALK.Rates.inflow, MFALK.Rates.outflow, MFALK.Rates.supply, MFALK.Rates.loss, MFALK.Rates.hop]
 
 example (v : ℝ) : boundaryRates.output ![1, v] = 2 * v - 1 := by
-  simp [Rates.output, boundaryRates, Fin.last, Matrix.cons_val_zero, Matrix.cons_val_one]
-  <;> ring
+  simp [Rates.output, boundaryRates, Fin.last, Matrix.cons_val_one]
+  ring
 
 end MFALK
