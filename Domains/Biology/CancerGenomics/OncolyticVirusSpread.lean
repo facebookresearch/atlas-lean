@@ -38,26 +38,34 @@ speeds:
 * `fieldU`, `fieldI`: the vector field; `jacobian`: its Jacobian, with `hasDerivAt_fieldU_u`,
   `hasDerivAt_fieldU_i`, `hasDerivAt_fieldI_u` and `hasDerivAt_fieldI_i` pinning every entry to
   the actual partial derivative.
-* `isEquilibrium_origin`, `isEquilibrium_capacity`, `isEquilibrium_interior`: the three equilibria,
-  with `interiorI_pos_iff` (the coexistence state is positive iff `β > q`).
+* `isEquilibrium_origin`, `isEquilibrium_capacity`, `isEquilibrium_interior`: each of the three
+  candidate states is an equilibrium (this does not show the list is exhaustive or distinct; at
+  `β = q` the coexistence candidate coincides with `(K, 0)`), with `interiorI_pos_iff` (the
+  coexistence candidate is positive iff `β > q`).
 * `trace_jacobian_interior` and `det_jacobian_interior`: trace `−pq/β` and determinant
-  `pq(β − q)/β` at the coexistence state, and `re_neg_of_charEq` with
-  `interior_eigen_re_neg`: for `β > q` every eigenvalue there has negative real part.
+  `pq(β − q)/β` at the coexistence state; `re_neg_of_charEq` and `interior_eigen_re_neg`: for
+  `β > q` every characteristic root there has negative real part (linearized stability; the
+  nonlinear flow is not treated).
 * `exists_pos_root_iff`: the linear dispersion relation `D λ² − c λ + r = 0` has a positive root
-  iff `c ≥ 2 √(D r)`, the speed rule behind the three linear spreading speeds.
-* `sharpFront`: the explicit sharp travelling front of the degenerate pressure equation at speed
-  `√(D p / 2)`, with `sharpFront_ode` verifying its travelling-wave equation off the front.
+  iff `c ≥ 2 √(D r)`. This is a criterion for positive exponential solutions of the linearized
+  equation, not a nonlinear wave-existence or speed-selection result.
+* `sharpFront`: an explicit sharp travelling front of the degenerate scalar equation at speed
+  `√(D p / 2)`, with `sharpFront_ode` verifying the travelling-wave equation on its smooth branch
+  behind the edge. The degenerate speed is not a consequence of `exists_pos_root_iff`.
 
-That `√(D p / 2)` is the minimal speed of the degenerate equation, the convergence of compactly
-supported data to sharp fronts, and the travelling-wave behaviour of the full spatial systems are
-not formalized here; the minimal Fisher–KPP speed `2 √(D r)` itself is in
-`MathlibExt.Biology.Dynamics.FisherKPP`.
+That `√(D p / 2)` is the minimal speed of the degenerate equation, the evolution of compactly
+supported initial data into sharp fronts, a weak formulation of the front across its edge, and the
+travelling-wave behaviour of the full spatial systems are not formalized here. The scalar
+Fisher–KPP threshold is proved in the modules `Domains.Biology.Dynamics.FisherKPPClassification`
+(`two_mul_sqrt_le_of_isFront`) and `Domains.Biology.Dynamics.FisherKPPExistence`
+(`exists_isFront_two_mul_sqrt`).
 
 ## References
 
 * D. Morselli, M. E. Delitala and F. Frascoli, "Agent-based and continuum models for spatial
-  dynamics of infection by oncolytic viruses", Bull. Math. Biol. 85 (2023), article 92, Section 3,
-  Eqs. (8)–(11).
+  dynamics of infection by oncolytic viruses", Bull. Math. Biol. 85 (2023), article 92, Section 3:
+  Eq. (8) the scalar Fisher–KPP equation, Eq. (9) the degenerate scalar equation, Eq. (10) the
+  homogeneous system and Eq. (11) the coexistence state.
 -/
 
 open Real
@@ -69,20 +77,20 @@ variable (p q β K : ℝ)
 /-- The uninfected-cell component `p u (1 − (u + i)/K) − (β/K) u i` of the vector field.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, "Agent-based and continuum models for spatial
-dynamics of infection by oncolytic viruses", Bull. Math. Biol. 85 (2023), article 92, Section 3
-(the spatially homogeneous system). -/
+dynamics of infection by oncolytic viruses", Bull. Math. Biol. 85 (2023), article 92, Section 3,
+Eq. (10) (the spatially homogeneous system). -/
 noncomputable def fieldU (u i : ℝ) : ℝ := p * u * (1 - (u + i) / K) - β / K * u * i
 
 /-- The infected-cell component `(β/K) u i − q i` of the vector field.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the spatially homogeneous system). -/
+Section 3, Eq. (10) (the spatially homogeneous system). -/
 noncomputable def fieldI (u i : ℝ) : ℝ := β / K * u * i - q * i
 
 /-- The Jacobian of the vector field at `(u, i)`, rows `(∂u̇/∂u, ∂u̇/∂i)` and `(∂i̇/∂u, ∂i̇/∂i)`.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the linear stability analysis of the equilibria). -/
+Section 3, Eq. (10) and the linear stability analysis that follows it. -/
 noncomputable def jacobian (u i : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![p * (1 - (u + i) / K) - p * u / K - β * i / K, -((p + β) * u / K);
      β * i / K, β * u / K - q]
@@ -90,13 +98,13 @@ noncomputable def jacobian (u i : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 /-- The coexistence state `(qK/β, pK(β − q)/(β(β + p)))`.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the coexistence equilibrium). -/
+Section 3, Eq. (11) (the coexistence equilibrium). -/
 noncomputable def interiorU : ℝ := q * K / β
 
 /-- The infected coordinate of the coexistence state.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the coexistence equilibrium). -/
+Section 3, Eq. (11) (the coexistence equilibrium). -/
 noncomputable def interiorI : ℝ := p * K * (β - q) / (β * (β + p))
 
 /-! ### The Jacobian entries are the partial derivatives -/
@@ -158,14 +166,14 @@ theorem hasDerivAt_fieldI_i (u i : ℝ) :
 /-- The origin is an equilibrium.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the equilibria). -/
+Section 3, Eqs. (10)–(11) (the equilibria). -/
 theorem isEquilibrium_origin : fieldU p β K 0 0 = 0 ∧ fieldI q β K 0 0 = 0 := by
   constructor <;> simp [fieldU, fieldI]
 
 /-- The tumour at carrying capacity `(K, 0)` is an equilibrium.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the equilibria). -/
+Section 3, Eqs. (10)–(11) (the equilibria). -/
 theorem isEquilibrium_capacity (hK : K ≠ 0) : fieldU p β K K 0 = 0 ∧ fieldI q β K K 0 = 0 := by
   constructor
   · simp [fieldU, div_self hK]
@@ -174,7 +182,7 @@ theorem isEquilibrium_capacity (hK : K ≠ 0) : fieldU p β K K 0 = 0 ∧ fieldI
 /-- The coexistence state `(qK/β, pK(β − q)/(β(β + p)))` is an equilibrium.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the coexistence equilibrium). -/
+Section 3, Eq. (11) (the coexistence equilibrium). -/
 theorem isEquilibrium_interior (hβ : β ≠ 0) (hβp : β + p ≠ 0) (hK : K ≠ 0) :
     fieldU p β K (interiorU q β K) (interiorI p q β K) = 0 ∧
       fieldI q β K (interiorU q β K) (interiorI p q β K) = 0 := by
@@ -277,12 +285,13 @@ theorem re_neg_of_charEq {t d : ℝ} (ht : t < 0) (hd : 0 < d) {z : ℂ}
   rw [hy] at hre
   nlinarith
 
-/-- **The coexistence state is stable for `β > q`.** With `p, q, β, K > 0` and `β > q`, every
-complex root of the characteristic equation `z² − (tr J) z + det J = 0` of the Jacobian at the
-coexistence state has negative real part.
+/-- **The coexistence state is linearly stable for `β > q`.** With `p, q, β, K > 0` and `β > q`,
+every complex root of the characteristic equation `z² − (tr J) z + det J = 0` of the Jacobian at
+the coexistence state has negative real part. This is a statement about the linearization; the
+nonlinear flow is not treated.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (stability of the coexistence equilibrium for `β > q`). -/
+Section 3, after Eq. (11) (stability of the coexistence equilibrium for `β > q`). -/
 theorem interior_eigen_re_neg (hp : 0 < p) (hq : 0 < q) (hβ : 0 < β) (hK : 0 < K)
     (hqβ : q < β) {z : ℂ}
     (hz : z ^ 2 - ((jacobian p q β K (interiorU q β K) (interiorI p q β K)).trace : ℂ) * z
@@ -308,7 +317,7 @@ Derived here: the source reads the speeds `2 √(D_u p)` and `2 √(D_i (β û/K
 relation.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the linear spreading speeds). -/
+Section 3, after Eq. (8) (the linear spreading speeds). -/
 theorem exists_pos_root_iff {D r c : ℝ} (hD : 0 < D) (hr : 0 < r) :
     (∃ l : ℝ, 0 < l ∧ D * l ^ 2 - c * l + r = 0) ↔ 2 * √(D * r) ≤ c := by
   constructor
@@ -351,29 +360,38 @@ theorem infectedRate_capacity (hK : K ≠ 0) : β * K / K - q = β - q := by
 
 /-! ### The sharp front of the degenerate equation -/
 
-/-- The decay rate `√(p / (2 D))` of the sharp front behind its edge.
+/-- The decay rate `√(p / (2 D))` of the explicit sharp front behind its edge.
+
+Derived here: the source reports the minimal speed and the sharpness of the front but does not
+display this profile or its rate.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the degenerate equation and its sharp travelling fronts). -/
+Section 3, Eq. (9) (the degenerate scalar equation). -/
 noncomputable def sharpRate (D : ℝ) : ℝ := √(p / (2 * D))
 
 /-- The speed `√(D p / 2)` of the sharp front.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the minimal speed `√(D p / 2)` of the degenerate equation). -/
+Section 3, after Eq. (9) (the reported minimal speed `√(D p / 2)`, citing Aronson and Newman). -/
 noncomputable def sharpSpeed (D : ℝ) : ℝ := √(D * p / 2)
 
 /-- The smooth branch `K (1 − exp(a ξ))`, `a = √(p / (2 D))`, of the sharp front behind its edge,
 in the travelling coordinate `ξ = x − c t`.
 
+Derived here: the source does not display this profile.
+
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the sharp travelling fronts of the degenerate equation). -/
+Section 3, Eq. (9) (the degenerate scalar equation). -/
 noncomputable def sharpProfile (D ξ : ℝ) : ℝ := K * (1 - exp (sharpRate p D * ξ))
 
-/-- The sharp front: `sharpProfile` for `ξ ≤ 0` and `0` ahead of the edge.
+/-- The sharp front: `sharpProfile` for `ξ ≤ 0` and `0` ahead of the edge. It vanishes on the
+forward half-line and tends to `K` as `ξ → −∞`; it is not differentiable at the edge (left slope
+`−K a`, right slope `0`), and a weak formulation across the edge is not formalized.
+
+Derived here: the source reports that fronts are sharp but does not display this profile.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (compactly supported sharp fronts of the degenerate equation). -/
+Section 3, Eq. (9) and the sharpness of its fronts reported after it. -/
 noncomputable def sharpFront (D ξ : ℝ) : ℝ := if ξ ≤ 0 then sharpProfile p K D ξ else 0
 
 /-- The sharp front vanishes ahead of its edge and at the edge, and is positive behind it.
@@ -414,11 +432,14 @@ derivative `F' ξ = −K² a² (exp(a ξ) − 2 exp(2 a ξ))`, and these satisfy
 `(D/K) F' + c U' + p U (1 − U/K) = 0` of `∂ₜu = (D/K) ∂ₓ(u ∂ₓu) + p u (1 − u/K)` at speed
 `c = √(D p / 2)`.
 
-Derived here: the source states the minimal speed and the sharp-front shape; the explicit profile
-and this verification are derived.
+The derivatives are those of the smooth branch: the piecewise front satisfies the equation
+classically behind the edge and is identically zero ahead of it.
+
+Derived here: the source reports the minimal speed and the sharpness of the front; the explicit
+profile and this verification are derived.
 
 Source: D. Morselli, M. E. Delitala and F. Frascoli, Bull. Math. Biol. 85 (2023), article 92,
-Section 3 (the degenerate equation, its minimal speed `√(D p / 2)` and sharp fronts). -/
+Section 3, Eq. (9) and the minimal speed `√(D p / 2)` reported after it. -/
 theorem sharpFront_ode {D : ℝ} (hp : 0 < p) (hK : 0 < K) (hD : 0 < D) (ξ : ℝ) :
     let a := sharpRate p D
     HasDerivAt (sharpProfile p K D) (-(K * a * exp (a * ξ))) ξ ∧

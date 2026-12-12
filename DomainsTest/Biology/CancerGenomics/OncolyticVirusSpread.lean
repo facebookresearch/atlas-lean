@@ -61,11 +61,27 @@ example : ¬ ∃ l : ℝ, 0 < l ∧ 1 * l ^ 2 - 1 * l + 1 = 0 := fun h => by
   rw [mul_one, Real.sqrt_one] at this
   norm_num at this
 
--- The sharp front at `p = 2`, `D = 1`, `K = 1`: decay rate `√(2/2) = 1` and speed `√(2/2) = 1`.
-example : sharpRate 2 1 = 1 ∧ sharpSpeed 2 1 = 1 := by
-  unfold sharpRate sharpSpeed; norm_num
+-- The sharp front of the scalar degenerate equation at `p = 2`, `D = 4`, `K = 1`: decay rate
+-- `√(2/8) = 1/2` and speed `√(4 · 2/2) = 2`, so the two are distinguished.
+private theorem rate24 : sharpRate 2 4 = 1 / 2 := by
+  unfold sharpRate
+  rw [show (2 : ℝ) / (2 * 4) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+
+example : sharpSpeed 2 4 = 2 := by
+  unfold sharpSpeed
+  rw [show (4 : ℝ) * 2 / 2 = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+
+-- A nonzero profile value behind the edge, `1 − exp(−1/2)` at `ξ = −1`, and the edge value `0`.
+example : sharpFront 2 1 4 (-1) = 1 - Real.exp (-(1 / 2)) := by
+  unfold sharpFront sharpProfile
+  rw [rate24]
+  norm_num
+
+example : sharpFront 2 1 4 0 = 0 := by
+  unfold sharpFront sharpProfile
+  simp
 
 -- The front vanishes ahead of the edge and is positive behind it.
-example : sharpFront 2 1 1 1 = 0 ∧ 0 < sharpFront 2 1 1 (-1) :=
-  ⟨(sharpFront_support 2 1 two_pos one_pos one_pos 1).1 zero_le_one,
-    (sharpFront_support 2 1 two_pos one_pos one_pos (-1)).2 (by norm_num)⟩
+example : sharpFront 2 1 4 1 = 0 ∧ 0 < sharpFront 2 1 4 (-1) :=
+  ⟨(sharpFront_support 2 1 two_pos one_pos (by norm_num) 1).1 zero_le_one,
+    (sharpFront_support 2 1 two_pos one_pos (by norm_num) (-1)).2 (by norm_num)⟩
