@@ -14,8 +14,8 @@ public import MathlibExt.GameTheory.Matching.HousingMarket
 # Improvements for an agent in a housing market
 
 In a Shapley–Scarf housing market, a profile of preferences is an improvement for an agent $i$
-when it changes only the other agents' preferences, and only by moving $i$'s house up past houses
-they find acceptable, keeping their ranking of the other houses.
+when it keeps $i$'s preference and, for every other agent $j$, keeps $j$'s ranking of the houses
+other than $i$'s and never moves $i$'s house below a house acceptable to $j$ that it was above.
 
 ## Main definitions
 
@@ -40,7 +40,7 @@ agent, and an improvement keeps the other houses' acceptability.
 
 * P. Biró, F. Klijn, X. Klimentova and A. Viana, *Shapley–Scarf housing markets: respecting
   improvement, integer programming, and kidney exchange*, arXiv:2102.00167v1 (January 2021), the
-  version read, with its numbering: Section 2 (p. 6, acceptability) and Section 3 (p. 12, the
+  version read, with its numbering: Section 2 (p. 6, acceptability) and Section 3 (p. 13, the
   definition of an improvement). Published in Mathematics of Operations Research 49 (2024),
   1938–1972 (not read).
 -/
@@ -67,14 +67,14 @@ to $\succ$ if:
 3. for every agent $j \ne i$ and all houses $k, l \ne e(i)$, $k \succ_j l$ if and only if
    $k \mathrel{\tilde\succ_j} l$.
 
-Source: introduced here, for the definition of an improvement in Section 3 (p. 12) of
+Source: introduced here, for the definition of an improvement in Section 3 (p. 13) of
 P. Biró, F. Klijn, X. Klimentova and A. Viana, *Shapley–Scarf housing markets: respecting
 improvement, integer programming, and kidney exchange*, arXiv:2102.00167v1 (January 2021, the
 version read; published in Mathematics of Operations Research 49 (2024), 1938–1972, not read),
-which is stated there for weak preferences, with its third clause for the pairs of houses
-acceptable to $j$; here preferences are strict total orders on all houses, so the indifference
-part of its second clause is vacuous, and the third clause is required for all pairs of houses
-other than $e(i)$. -/
+which is stated there for at least two agents with weak preferences, with its third clause for
+the pairs of houses acceptable to $j$; here preferences are strict total orders on all houses, so
+the indifference part of its second clause is vacuous, and the third clause is required for all
+pairs of houses other than $e(i)$. -/
 def IsImprovementFor (pref' : A → Order.StrictTotalOrder H) (i : A) : Prop :=
   pref' i = M.pref i ∧
     (∀ j, j ≠ i → ∀ k, (k = M.endowment j ∨ (M.pref j).lt k (M.endowment j)) →

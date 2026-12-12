@@ -22,6 +22,7 @@ In main's three-agent market, agent `i` owns house `i`, and the preferences from
 * Agent `0` swapping houses `0` and `2`, `1, 2, 0`, is not an improvement for agent `1`: it
   changes agent `0`'s ranking of two houses other than house `1`.
 * Changing agent `1`'s own preference is never an improvement for agent `1`.
+* Under the first improvement, `acceptable_iff` carries house `0`'s acceptability to agent `2` over.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.HousingImprovement
@@ -53,7 +54,7 @@ instance (i : Fin 3) : DecidableRel (swapped i).lt := by
   infer_instance
 
 -- Agent `2` ranking house `1` first is an improvement for agent `1`.
-example : threeAgentMarket.IsImprovementFor raised 1 :=
+theorem raised_isImprovementFor : threeAgentMarket.IsImprovementFor raised 1 :=
   ⟨rfl, by decide, by decide⟩
 
 -- Agent `2` ranking house `1` last is not an improvement for agent `1`: house `1` falls below
@@ -79,9 +80,10 @@ example (T : MathlibExt.Order.StrictTotalOrder (Fin 3)) (hT : T ≠ threeAgentMa
 example (i : Fin 3) : threeAgentMarket.IsImprovementFor threeAgentMarket.pref i :=
   threeAgentMarket.isImprovementFor_self i
 
--- Under the improvement, house `0` stays acceptable to agent `2`, and so does house `2`.
-example : (0 = threeAgentMarket.endowment 2 ∨ (raised 2).lt 0 (threeAgentMarket.endowment 2)) ∧
-    (2 = threeAgentMarket.endowment 2 ∨ (raised 2).lt 2 (threeAgentMarket.endowment 2)) := by
-  decide
+-- By `acceptable_iff`, house `0`, which agent `2` ranks first, stays acceptable to agent `2` under
+-- the improvement.
+example : 0 = threeAgentMarket.endowment 2 ∨ (raised 2).lt 0 (threeAgentMarket.endowment 2) :=
+  (raised_isImprovementFor.acceptable_iff (j := 2) (by decide) (k := 0) (by decide)).2
+    (Or.inr (by decide))
 
 end MathlibExtTest.GameTheory.Matching.HousingImprovement
