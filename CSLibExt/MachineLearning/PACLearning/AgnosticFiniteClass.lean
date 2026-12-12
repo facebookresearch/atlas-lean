@@ -20,6 +20,15 @@ namespace Cslib.MachineLearning.PACLearning
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
 
+/-- If `F j p` is `1` when `h j p.1 ≠ p.2` and `0` otherwise, for every index `j` and every
+labeled point `p` (the 0-1 loss of `h j`), then each `F j` is the indicator function of the
+error set `{p | h j p.1 ≠ p.2}`. -/
+private lemma loss_eq_indicator {α : Type*} {M : ℕ} {h : Fin M → (α → Bool)}
+    {F : Fin M → (α × Bool) → ℝ} (hF : ∀ j p, F j p = if h j p.1 ≠ p.2 then (1 : ℝ) else 0)
+    (j : Fin M) : F j = {p : α × Bool | h j p.1 ≠ p.2}.indicator 1 := by
+  funext p
+  exact (hF j p).trans (Set.indicator_apply {q : α × Bool | h j q.1 ≠ q.2} 1 p).symm
+
 /-- Agnostic finite-class excess-risk bound. The empirical-0-1-risk minimizer over a finite
 nonempty hypothesis class exceeds the best class error by more than `2ε` only on a bad set
 of product mass at most `2|C|exp(-2mε²)`. -/
@@ -37,21 +46,14 @@ theorem agnosticFiniteClass_excessRisk
       2 * (M : ℝ) * Real.exp (-2 * (m : ℝ) * ε ^ 2) := by
   have hf : ∀ j, Measurable (F j) := by
     intro j
-    have hEq : F j = {p : α × Bool | h j p.1 ≠ p.2}.indicator 1 := by
-      funext p
-      rw [hF]
-      simp only [Set.indicator, Set.mem_ofPred_eq]
-      by_cases hp : h j p.1 ≠ p.2 <;> simp [hp]
-    rw [hEq]
+    rw [loss_eq_indicator hF j]
     exact measurable_const.indicator (herr j)
   have hbd : ∀ j, ∀ᵐ z ∂D, F j z ∈ Set.Icc (0 : ℝ) 1 := by
     intro j
-    apply Filter.Eventually.of_forall
-    intro z
-    rw [hF]
-    by_cases hz : h j z.1 ≠ z.2
-    · simp [hz]
-    · simp [hz]
+    rw [loss_eq_indicator hF j]
+    exact Filter.Eventually.of_forall fun z =>
+      ⟨Set.indicator_apply_nonneg (fun _ => zero_le_one),
+        Set.indicator_apply_le' (fun _ => le_rfl) (fun _ => zero_le_one)⟩
   have hSub : {S : Fin m → α × Bool |
         (⨅ j, ∫ z, F j z ∂D) + 2 * ε < ∫ z, F (ermIdx F S) z ∂D} ⊆
       {S : Fin m → α × Bool | ∃ j : Fin M,
@@ -119,26 +121,18 @@ theorem agnosticFiniteClass_isPACLearner
       {S : Fin m → α × Bool |
         (⨅ j, ∫ z, F j z ∂D) + 2 * ε < ∫ z, F (ermIdx F S) z ∂D} ≤ δ :=
     le_trans hExcess hδ
-  have hFEq : ∀ j, F j = {p : α × Bool | h j p.1 ≠ p.2}.indicator 1 := by
-    intro j
-    funext p
-    rw [hF]
-    simp only [Set.indicator, Set.mem_ofPred_eq]
-    by_cases hp : h j p.1 ≠ p.2 <;> simp [hp]
   have hErrEq : ∀ j, error D (h j) = ENNReal.ofReal (∫ z, F j z ∂D) := by
     intro j
     unfold error
-    rw [hFEq j, integral_indicator_one (herr j), measureReal_def]
+    rw [loss_eq_indicator hF j, integral_indicator_one (herr j), measureReal_def]
     rw [ENNReal.ofReal_toReal (measure_ne_top _ _)]
   have hOptEq : optimalError D (Set.range h) = ⨅ j, error D (h j) := by
     unfold optimalError
     rw [iInf_range]
   have hIntNonneg : ∀ j, (0 : ℝ) ≤ ∫ z, F j z ∂D := by
     intro j
-    apply integral_nonneg
-    intro p
-    rw [hF]
-    by_cases hp : h j p.1 ≠ p.2 <;> simp [hp]
+    rw [loss_eq_indicator hF j, integral_indicator_one (herr j)]
+    exact measureReal_nonneg
   have hInfNonneg : (0 : ℝ) ≤ ⨅ j, ∫ z, F j z ∂D := by
     have hneM : Nonempty (Fin M) := Fin.pos_iff_nonempty.mp (NeZero.pos M)
     exact @le_ciInf _ _ _ hneM _ _ (fun j => hIntNonneg j)

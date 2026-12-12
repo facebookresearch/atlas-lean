@@ -1,0 +1,67 @@
+# Vertical Decomposition Walls
+
+## Boundary of a workspace
+
+- [Edges](edges.md)
+- [Boundary](boundary.md)
+- [Length cyclic Edges Aux](length-cyclic-edges-aux.md)
+- [Map length cyclic Edges](map-length-cyclic-edges.md)
+- [Length edges](length-edges.md)
+- [Mem cyclic Edges Aux endpoints](mem-cyclic-edges-aux-endpoints.md)
+- [Mem cyclic Edges endpoints](mem-cyclic-edges-endpoints.md)
+- [Map fst cyclic Edges Aux](map-fst-cyclic-edges-aux.md)
+- [Map fst cyclic Edges](map-fst-cyclic-edges.md)
+- [Map snd cyclic Edges Aux](map-snd-cyclic-edges-aux.md)
+- [Mem edges of mem hole](mem-edges-of-mem-hole.md)
+- [Boundary eq](boundary-eq.md)
+- [Subset hole Union of mem](subset-hole-union-of-mem.md)
+- [Disjoint hole Union free Space](disjoint-hole-union-free-space.md)
+- [Frontier hole Union subset](frontier-hole-union-subset.md)
+
+## General-position consequences
+
+- [Length filter incident edges le](length-filter-incident-edges-le.md)
+- [Edge x ne of gp](edge-x-ne-of-gp.md)
+
+## Maximal vertical free extensions (index-free specification)
+
+- [Is Up Ext](is-up-ext.md)
+- [Is Down Ext](is-down-ext.md)
+- [Up Free](up-free.md)
+- [Down Free](down-free.md)
+- [Up Top](up-top.md)
+- [Down Bot](down-bot.md)
+- [Free ycoord bound](free-ycoord-bound.md)
+- [Free ycoord lower](free-ycoord-lower.md)
+- [Up Set bdd Above](up-set-bdd-above.md)
+- [Down Set bdd Below](down-set-bdd-below.md)
+- [Up Set nonempty](up-set-nonempty.md)
+- [Down Set nonempty](down-set-nonempty.md)
+- [Up Ext](up-ext.md)
+- [Down Ext](down-ext.md)
+- [Is Up Ext up Ext](is-up-ext-up-ext.md)
+- [Is Down Ext down Ext](is-down-ext-down-ext.md)
+- [Up Free iff](up-free-iff.md)
+- [Down Free iff](down-free-iff.md)
+- [Unique](unique.md)
+- [Unique](unique-2.md)
+- [Is Up Ext iff maximal](is-up-ext-iff-maximal.md)
+- [Is Down Ext iff maximal](is-down-ext-iff-maximal.md)
+- [Top mem boundary](top-mem-boundary.md)
+- [Bot mem boundary](bot-mem-boundary.md)
+- [Top mem open Segment](top-mem-open-segment.md)
+- [Bot mem open Segment](bot-mem-open-segment.md)
+
+## The wall set and its list
+
+- [Wall Set](wall-set.md)
+- [Vertex Walls](vertex-walls.md)
+- [Wall List](wall-list.md)
+- [Mem vertex Walls](mem-vertex-walls.md)
+- [Vertex Walls mem x](vertex-walls-mem-x.md)
+- [Mem wall List iff](mem-wall-list-iff.md)
+- [Length wall List le](length-wall-list-le.md)
+- [Wall List nodup](wall-list-nodup.md)
+- [Wall Set carrier subset](wall-set-carrier-subset.md)
+- [Wall Set endpoints not mem](wall-set-endpoints-not-mem.md)
+- [Wall Set disjoint](wall-set-disjoint.md)
