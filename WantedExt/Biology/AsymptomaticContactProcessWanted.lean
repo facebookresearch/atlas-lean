@@ -15,9 +15,11 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.MeasureTheory.Measure.DiracProba
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
-# Extinction of the asymptomatic contact process
+# Extinction and phase diagram of the asymptomatic contact process
 -/
 
 @[expose] public section
@@ -99,5 +101,105 @@ theorem_wanted exists_pos_forall_tendsto_infectedDensity (d : ℕ) (hd : 0 < d)
         (μ : ℝ → ProbabilityMeasure (Configuration d))
         (hprocess : IsAsymptomaticContactProcess d lambda1 lambda2 γ ξ₀ μ),
         ∀ x : Fin d → ℤ, Tendsto (fun t => infectedDensity d (μ t) x) atTop (𝓝 0)
+
+/-! ## Phase diagram across infection and progression rates -/
+
+/-- The number of sites of the box `[-n, n]^d` of `ℤ^d`. -/
+noncomputable def boxCard (d n : ℕ) : ℕ :=
+  (Fintype.piFinset (fun _ : Fin d => Finset.Icc (-(n : ℤ)) n) : Finset (Fin d → ℤ)).card
+
+/-- The number of infected sites (state `1` or `2`) of a configuration within the box
+`[-n, n]^d`. -/
+noncomputable def boxInfectedCount (d : ℕ) (ξ : Configuration d) (n : ℕ) : ℕ := by
+  classical
+  exact ((Fintype.piFinset (fun _ : Fin d => Finset.Icc (-(n : ℤ)) n)).filter
+    (fun x => ξ x ≠ 0)).card
+
+/-- The infected-site density of a configuration within the box `[-n, n]^d`. -/
+noncomputable def boxDensity (d : ℕ) (ξ : Configuration d) (n : ℕ) : ℝ :=
+  (boxInfectedCount d ξ n : ℝ) / (boxCard d n : ℝ)
+
+/-- **Positive density of infected sites.** The box densities of a configuration do not tend to
+`0` as the box grows: their `liminf` is positive. -/
+def PositiveDensity (d : ℕ) (ξ₀ : Configuration d) : Prop :=
+  0 < liminf (fun n => boxDensity d ξ₀ n) atTop
+
+/-- **Local extinction from a fixed initial configuration.** Along every process of the given
+rates started at `ξ₀`, the infected-site density at every site tends to `0`. -/
+def DiesOutLocallyFrom (d : ℕ) (lambda1 : ℝ≥0) (lambda2 : ℝ≥0∞) (γ : ℝ≥0)
+    (ξ₀ : Configuration d) : Prop :=
+  ∀ μ : ℝ → ProbabilityMeasure (Configuration d),
+    IsAsymptomaticContactProcess d lambda1 lambda2 γ ξ₀ μ →
+    ∀ x, Tendsto (fun t => infectedDensity d (μ t) x) atTop (𝓝 0)
+
+/-- **Local survival from a fixed initial configuration.** Some process of the given rates
+started at `ξ₀` has infected-site density at the origin not tending to `0`, that is, bounded
+away from `0` along times tending to infinity. -/
+def SurvivesLocallyFrom (d : ℕ) (lambda1 : ℝ≥0) (lambda2 : ℝ≥0∞) (γ : ℝ≥0)
+    (ξ₀ : Configuration d) : Prop :=
+  ∃ μ : ℝ → ProbabilityMeasure (Configuration d),
+    IsAsymptomaticContactProcess d lambda1 lambda2 γ ξ₀ μ ∧
+    0 < limsup (fun t => infectedDensity d (μ t) 0) atTop
+
+/-- **Local extinction**, starting from every initial configuration of positive density. -/
+def DiesOutLocally (d : ℕ) (lambda1 : ℝ≥0) (lambda2 : ℝ≥0∞) (γ : ℝ≥0) : Prop :=
+  ∀ ξ₀, PositiveDensity d ξ₀ → DiesOutLocallyFrom d lambda1 lambda2 γ ξ₀
+
+/-- **Local survival**, starting from every initial configuration of positive density. -/
+def SurvivesLocally (d : ℕ) (lambda1 : ℝ≥0) (lambda2 : ℝ≥0∞) (γ : ℝ≥0) : Prop :=
+  ∀ ξ₀, PositiveDensity d ξ₀ → SurvivesLocallyFrom d lambda1 lambda2 γ ξ₀
+
+/-- The configuration with a single asymptomatic site at the origin and every other site
+healthy. -/
+noncomputable def singleSite (d : ℕ) : Configuration d :=
+  Function.update (0 : Configuration d) 0 1
+
+/-- **Global survival with positive probability.** Along some process of the given rates started
+at `ξ₀`, the probability of not being everywhere healthy stays bounded away from `0` as
+`t → ∞`. -/
+def SurvivesGloballyWithPosProb (d : ℕ) (lambda1 : ℝ≥0) (lambda2 : ℝ≥0∞) (γ : ℝ≥0)
+    (ξ₀ : Configuration d) : Prop :=
+  ∃ μ : ℝ → ProbabilityMeasure (Configuration d),
+    IsAsymptomaticContactProcess d lambda1 lambda2 γ ξ₀ μ ∧
+    0 < liminf (fun t => (μ t).toMeasure.real {ξ : Configuration d | ξ ≠ 0}) atTop
+
+/-- **Critical infection rate of the basic contact process.** `βc` is the critical rate of the
+basic (two-state) contact process on `ℤ^d`, realized here as the asymptomatic contact process
+with no symptomatic progression (`γ = 0`) and no symptomatic infection (`lambda2 = 0`): state `2`
+is then never reached, and infection spreads only at rate `β`, the basic contact process's own
+rate. At or below `βc` the process dies out locally from every initial configuration of positive
+density; above it, it survives locally from every such configuration. -/
+def IsCriticalRate (d : ℕ) (βc : ℝ≥0) : Prop :=
+  0 < βc ∧
+  (∀ β : ℝ≥0, β ≤ βc → DiesOutLocally d β 0 0) ∧
+  (∀ β : ℝ≥0, βc < β → SurvivesLocally d β 0 0)
+
+open Classical in
+/-- **Phase diagram of the contact process with an asymptomatic state.** Let `βc` be the critical
+infection rate of the basic contact process on `ℤ^d`. Starting from any configuration of positive
+density of infected sites (states `1` and `2`):
+1. If `β1 < βc < β2`, the infection survives locally for every sufficiently large progression
+   rate `γ`, and dies out locally for every sufficiently small `γ > 0`.
+2. If `β2 < βc < β1`, the infection survives locally for every sufficiently small `γ > 0`, and
+   dies out locally for every sufficiently large `γ`.
+3. If `β1 = 0` and `γ < 1 / (4d - 1)`, the infection dies out locally for every `β2 ≥ 0`, however
+   large.
+4. If `d > 1` and `β2 = 0`, then starting instead from a single asymptomatic site, the infection
+   survives globally with positive probability for every sufficiently large `β1`.
+
+Source: Lamia Belhadji, Nicolas Lanchier and Max Mercer, "The contact process with an
+asymptomatic state", Stochastic Processes and their Applications 176 (2024), 104417,
+https://doi.org/10.1016/j.spa.2024.104417; arXiv:2308.00731, Theorems 1-4. -/
+theorem_wanted phase_diagram {d : ℕ} (hd : 0 < d) {βc : ℝ≥0} (hβc : IsCriticalRate d βc) :
+    (∀ β1 β2 : ℝ≥0, β1 < βc → βc < β2 →
+      (∀ᶠ γ in atTop, SurvivesLocally d β1 (β2 : ℝ≥0∞) γ) ∧
+      (∀ᶠ γ in 𝓝[>] (0 : ℝ≥0), DiesOutLocally d β1 (β2 : ℝ≥0∞) γ)) ∧
+    (∀ β1 β2 : ℝ≥0, β2 < βc → βc < β1 →
+      (∀ᶠ γ in 𝓝[>] (0 : ℝ≥0), SurvivesLocally d β1 (β2 : ℝ≥0∞) γ) ∧
+      (∀ᶠ γ in atTop, DiesOutLocally d β1 (β2 : ℝ≥0∞) γ)) ∧
+    (∀ γ : ℝ≥0, (γ : ℝ) < 1 / (4 * (d : ℝ) - 1) →
+      ∀ β2 : ℝ≥0, DiesOutLocally d 0 (β2 : ℝ≥0∞) γ) ∧
+    (1 < d → ∀ γ : ℝ≥0, ∀ᶠ β1 in atTop,
+      SurvivesGloballyWithPosProb d β1 (0 : ℝ≥0∞) γ (singleSite d))
 
 end WantedExt.Biology.AsymptomaticContactProcessWanted
