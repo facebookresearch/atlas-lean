@@ -29049,6 +29049,7 @@
   "WantedExt/GraphTheory/RegularSubgraphCubicErdosProblem715Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Regular subgraphs"},
   "WantedExt/GraphTheory/RegularSubgraphEdgeThresholdErdosProblem182Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Regular subgraphs"},
   "WantedExt/GraphTheory/ReversibleAcyclicOrientationGirthErdosProblem1006Wanted": {"to": "GraphTheory/directed-graphs", "title": "Acyclic orientations"},
+  "WantedExt/GraphTheory/SL2RandomWalkNonconcentrationWanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Bourgain–Gamburd spectral expansion in $\\mathrm{SL}_2(\\mathbb{F}_p)$", "folder": "bourgain-gamburd-spectral-expansion"},
   "WantedExt/GraphTheory/SaturatedPlanarSubgraphErdosProblem1019Wanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Planar subgraphs of dense graphs"},
   "WantedExt/GraphTheory/SmallMinDegreeSubgraphErdosProblem814Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Regular subgraphs"},
   "WantedExt/GraphTheory/SmallNonplanarSubgraphErdosProblem1018Wanted": {"to": "GraphTheory/planar-graphs-and-minors", "title": "Planar subgraphs of dense graphs"},
