@@ -31,6 +31,8 @@ product.
 ## Main results
 
 * `MetaMathlibExt.OesterleFundamentalIdentity.exists_closingErrorTerms_le_of_fundamental`.
+* `MetaMathlibExt.OesterleFundamentalIdentity.exists_closingErrorTerms_le_of_fundamental_of_pos`:
+  the same for `M > 0`.
 -/
 
 @[expose] public section
@@ -107,6 +109,38 @@ theorem exists_closingErrorTerms_le_of_fundamental (M : ℝ) {ε : ℝ} (hε : 0
         mul_le_mul_of_nonneg_left (log_le_self (by linarith)) hli
     _ ≤ |(log d)⁻¹ * ∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹| := le_abs_self _
     _ ≤ ε := h5.trans hεε
+
+/-- **Uniform estimates for the closing constants, for `M > 0`.** Let `M > 0`. For a fundamental
+discriminant `-d` with `d > 4`, let `h = h(-d)` be its Gauss class number, let
+`U = (√d/2)^{1/m}` with `m = oesterleM h` be Oesterlé's parameter (`oesterleU d h`), let
+`V = (d/4)^{1/h}`, and let `P` be a finite set of primes with at most `log₂ h + 1` elements. Then,
+as `λ → +∞`, uniformly in `d`, `h` and `P` subject to `d ≥ e^{λh}`, the quantities
+
+$$\frac hU,\quad \frac h{\sqrt U}\Bigl(\Bigl|\log\frac{dM}U\Bigr| + 3\Bigr)^4,\quad
+  \frac h{\sqrt d},\quad V^{-1/4}\log V,\quad (1 + U^{-1/2})^{2\log_2 h} - 1,$$
+
+$$(\log d)^{-1}\log\prod_{p \in P}(1 - p^{-1/4})^{-2}\quad\text{and}\quad
+  (\log d)^{-1}\sum_{p \in P}\frac{p^{-1/2}\log p}{1 - p^{-1}}$$
+
+tend to `0`: for every `ε > 0` there is `λ₀` such that each of them has absolute value at most
+`ε` whenever `λ ≥ λ₀` and `d ≥ e^{λh}`. This is
+`MetaMathlibExt.OesterleFundamentalIdentity.exists_closingErrorTerms_le_of_fundamental`, which
+holds for every real `M`, applied to `M > 0`. -/
+theorem exists_closingErrorTerms_le_of_fundamental_of_pos {M : ℝ} (_hM : 0 < M) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ lam₀ : ℝ, ∀ lam : ℝ, lam₀ ≤ lam → ∀ (d : ℕ) (P : Finset ℕ),
+      ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-(d : ℤ)) →
+      4 < d → (∀ p ∈ P, p.Prime) →
+      let h : ℕ := gaussClassNumber (-(d : ℤ))
+      let U : ℝ := oesterleU d h
+      let V : ℝ := ((d : ℝ) / 4) ^ (1 / (h : ℝ))
+      (P.card : ℝ) ≤ logb 2 h + 1 → exp (lam * h) ≤ d →
+      |h / U| ≤ ε ∧ |h / √U * (|log (d * M / U)| + 3) ^ 4| ≤ ε ∧ |h / √(d : ℝ)| ≤ ε ∧
+      |V ^ (-(1 / 4) : ℝ) * log V| ≤ ε ∧
+      |(1 + U ^ (-(1 / 2) : ℝ)) ^ (2 * logb 2 (h : ℝ)) - 1| ≤ ε ∧
+      |(log d)⁻¹ * log (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹)| ≤ ε ∧
+      |(log d)⁻¹ * ∑ p ∈ P, (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹)| ≤ ε :=
+  exists_closingErrorTerms_le_of_fundamental M hε
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt
