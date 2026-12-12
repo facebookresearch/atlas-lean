@@ -1,28 +1,78 @@
 # Ensemble optimal control of drug dosing in a multi-clone tumour model
 
-**Setting.** A tumour consists of $n$ subpopulations $X = (X_1,\dots,X_n)$ with total $N = \sum_i X_i$, logistic growth rates $r_i > 0$, common carrying capacity $K$, turnover rates $d_i^T \ge 0$, drug sensitivities $d_i^I \ge 0$, and spontaneous and drug-induced switching matrices $A, A^I$ (nonnegative off-diagonal, columns summing to zero, so switching conserves cells). Under a dose $D(t) \in [0,D_{\max}]$,
+This overview links the components of the mathematical model and the separate
+results about its averaged cost. It describes an ensemble of model trajectories,
+not a clinical dosing protocol.
 
-$$\dot X_i = r_i\Big(1 - \frac{N}{K}\Big)\Big(1 - \frac{2 d_i^I}{D_{\max}} D\Big) X_i - d_i^T X_i + \sum_j \Big(A_{ij} + \frac{A^I_{ij}}{D_{\max}} D\Big) X_j, \qquad X_i(0) = f_i N_0,$$
+## Model and objective
 
-which is control-affine, $\dot X^\theta = F_0^\theta(X^\theta) + F_1^\theta(X^\theta)\,D$, in the uncertain parameter vector $\theta = (r, K, d^I, d^T, A, A^I, f, N_0)$ ranging over a compact set $\Theta$ on which $f_i \ge 0$, $\sum_i f_i = 1$, $K \in [K_{\min}, K_{\max}]$ with $K_{\min} > 0$, and $0 \le N_0 \le K$. Parameter uncertainty is described by a probability measure $\mu$ on $\Theta$, and the **averaged ensemble cost** for a $C^2$ penalty $\ell \ge 0$ on tumour size is
+- The [multi-clone parameters](../../params-4.md), [admissibility conditions](../../is-admissible-4.md),
+  [continuous parameter family](../../is-continuous-family.md), and [switching matrices](../../is-switching-matrix.md)
+  specify the uncertain model. The [total burden](../../total-2.md) is the sum
+  of the clone sizes. The [initial state](../../initial-state.md) and
+  [state set](../../state-set.md) specify the data and the nonnegative,
+  carrying-capacity-bounded region.
+- The [drift](../../drift-2.md) and [dose coefficient](../../control-field.md)
+  give the [control-affine vector field](../../field-2.md); the
+  [component formula](../../field-apply.md) spells out each clone equation.
+  The [total-size equation](../../total-field.md) records how the switching
+  terms cancel.
+- The [admissible doses](../../admissible-doses.md),
+  [Carathéodory solution condition](../../is-solution.md), and [trajectory](../../trajectory.md)
+  specify the controlled trajectories. The [ensemble cost](../../ensemble-cost.md)
+  averages the integrated burden penalty over the parameter measure.
 
-$$\mathcal{J}(D) = \int_\Theta \int_0^T \ell\big(N_D^\theta(t)\big)\,dt\,d\mu(\theta), \qquad D \in \mathcal{U} = \{D \in L^2(0,T) : 0 \le D \le D_{\max}\}.$$
+## Results
 
-**Theorem.**
-1. (Invariance.) For every $\theta$, the set $\{X \ge 0,\ \sum_i X_i \le K\}$ is forward invariant.
-2. (Existence and $\Gamma$-convergence.) $\mathcal{J}$ has a minimiser on $\mathcal{U}$. If $\mu_k \rightharpoonup^\ast \mu$ (for example, empirical measures of parameter samples) and $D_k^\star$ minimises the corresponding $\mathcal{J}_k$, then $\min_{\mathcal{U}} \mathcal{J} = \lim_k \mathcal{J}_k(D_k^\star)$ and every weak $L^2$ limit point of $(D_k^\star)$ minimises $\mathcal{J}$.
-3. (Gradient.) $\mathcal{J}$ is Gateaux differentiable with
+- **Invariance:** [a solution stays in the state set](../../maps-to-state-set.md),
+  with [the initial state admissible](../../initial-state-mem-state-set.md)
+  and [the selected trajectory in the state set](../../trajectory-mem-state-set.md)
+  under the hypotheses stated on those pages.
+- **Existence and stability:** [existence of an ensemble-optimal dose](../../exists-is-min-on-ensemble-cost.md)
+  and [convergence of optimal values and weak limit minimisers](../../tendsto-ensemble-cost-of-tendsto.md)
+  under weak convergence of the parameter measures. The latter uses
+  [weak square-integrable convergence of doses](../../weak-l2-tendsto.md).
+- **Derivative and projection:** the [adjoint right-hand side](../../adjoint-rhs-2.md),
+  [backward adjoint condition](../../is-adjoint-2.md), and [switching function](../../switching-function.md)
+  enter the [ensemble derivative statement](../../has-deriv-at-ensemble-cost.md).
+  The [projected step identity](../../proj-doses-sub-ae-eq.md) uses the
+  [scalar box projection](../../clip.md), [scalar tangent projection](../../tangent-proj.md),
+  their pointwise lifts [to doses](../../proj-doses.md) and
+  [to directions](../../proj-tangent.md), and the [pointwise sign cone](../../sign-cone.md).
+  The nearest-point results are separate: [dose projection](../../e-lp-norm-sub-proj-doses-le.md)
+  and [sign-cone projection](../../e-lp-norm-sub-proj-tangent-le.md).
+- **Bang-bang condition:** see the [ensemble pointwise minimum statement](../../ae-minimum-of-is-min-on-ensemble-cost.md)
+  and the [proved implication from the directional derivative](../../ae-minimum-of-is-min-on.md).
+  The [scalar linear minimization result](../../bang-bang-of-minimum.md) gives
+  the two endpoint choices. These use **minimization** with the switching
+  function defined by the displayed cost gradient; arXiv v3 Remark 4,
+  Eq. (2.10), prints the opposite optimization sign.
 
-$$\nabla_D \mathcal{J}(t) = \int_\Theta g_D^\theta(t)\, F_1^\theta\big(X_D^\theta(t)\big)\,d\mu(\theta),$$
+## Remarks
 
-where the covector $g_D^\theta$ solves the backward adjoint equation $\dot g = -\ell'(N)\,\mathbf{1}^\top - g\,(\partial_x F_0^\theta + D\,\partial_x F_1^\theta)$, $g(T) = 0$; moreover, for every step size $\eta > 0$, projecting $D - \eta\nabla\mathcal{J}$ onto $\mathcal{U}$ gives the same result as projecting $D + \eta v$, where $v$ is the projection of $-\nabla\mathcal{J}$ onto the tangent cone of $\mathcal{U}$ at $D$ (Proposition 2.8).
-4. (Bang-bang structure.) An optimal dose minimises $\psi(t)\,v$ over $v \in [0,D_{\max}]$: $D^\star = 0$ where $\psi(t) > 0$ and $D^\star = D_{\max}$ where $\psi(t) < 0$, with switching function $\psi(t) = \int_\Theta g^\theta_{D^\star}(t)\,F_1^\theta(X^\theta_{D^\star}(t))\,d\mu(\theta)$; on a positive-measure set where $\psi = 0$ the control is singular. (The source's Remark 4 states the two cases the other way round; the form here is the one its Proposition 2.5 gives for a minimiser, since $\psi = \nabla\mathcal{J}$.)
+The source's claims beyond the statements linked above:
 
-## Expansion
+> “the sequence of functionals $(J_k)_{k\ge 1}$ is $\Gamma$-convergent to the functional $J$ with respect to the $L^2$-weak topology”
+>
+> — arXiv v3, §2, proof of Theorem 2.2, p. 9. The linked convergence statement concerns optimal values and weak limit points of minimisers.
 
-Because the drug acts affinely and the admissible doses form a weakly compact convex set in $L^2$, lower semicontinuity of $\mathcal{J}$ along weakly converging doses follows from uniform-in-$\theta$ continuity of the control-to-trajectory map, which gives existence; the same uniform estimates make $\mathcal{J}_k \to \mathcal{J}$ continuously, the hypothesis behind $\Gamma$-convergence, so optimising against a finite sample of plausible patients approximates the problem for the full parameter distribution. The cost depends only on the observable total burden $N$, not on the unobservable clone sizes. The switching function averages the single-patient Pontryagin switching functions over $\mu$, so the ensemble optimum is a compromise schedule rather than the optimum for any one parameter value; numerically it reproduces and improves on threshold-based adaptive therapy by delaying treatment until sensitive cells suppress resistant ones through competition.
+> “In the case we approximate $\mu$ with a discrete measure $\mu_k$ with finite support, Theorem 2.2 ensures that any minimizer of $J_k$ is a good competitor as well for the original objective functional $J$.”
+>
+> — arXiv v3, §2, Remark 3, p. 9.
+
+> “If the set $\{t\in[0,T]:\psi(t)=0\}$ has positive Lebesgue measure, the control $D^\star$ is said to be a singular arc.”
+>
+> — arXiv v3, §2, Remark 4, p. 10.
+
+> “On the one hand, the linear penalization led to outcomes substantially identical to MTD. On the other hand, the hyperbolic cost introduced in eq. (3.11) showed promising results.”
+>
+> — arXiv v3, §3.3, “Ensemble optimal control: conclusions”, p. 26. MTD means maximum tolerated dose.
+
+> “However, when $\ell$ has a hyperbolic profile, the computed policy suggests a delayed starting of the therapy, and on average it outperforms MTD and AT in terms of ‘time to progression’ (see Tables 4 and 6).”
+>
+> — arXiv v3, Introduction, p. 5, referring to Tables 4 and 6. AT means adaptive therapy. This is a comparison in the paper's simulations, not a clinical recommendation or a general guarantee.
 
 ## Sources
 
-- Alessandro Scagliotti, Federico Scagliotti, Laura Deborah Locati, Federico Sottotetti, "Ensemble Optimal Control for Managing Drug Resistance in Cancer Therapies", Bulletin of Mathematical Biology 88 (2026), 92, <https://doi.org/10.1007/s11538-026-01661-z>. Published version of arXiv:2503.08927, cited next; locators there refer to the arXiv version.
-- Alessandro Scagliotti, Federico Scagliotti, Laura Deborah Locati, Federico Sottotetti, "Ensemble optimal control for managing drug resistance in cancer therapies", arXiv:2503.08927 (2025), Section 2, Lemma 2.1, Theorem 2.2, Remark 4, Lemma 2.4, Proposition 2.5, Corollary 2.6, Lemma 2.7 and Proposition 2.8, <https://doi.org/10.48550/arXiv.2503.08927>.
+- A. Scagliotti, F. Scagliotti, L. D. Locati, and F. Sottotetti, “Ensemble Optimal Control for Managing Drug Resistance in Cancer Therapies”, *Bulletin of Mathematical Biology* 88 (2026), 92, <https://doi.org/10.1007/s11538-026-01661-z>.
+- The authors' [arXiv:2503.08927v3](https://arxiv.org/abs/2503.08927v3): §2, Eqs. (2.1)–(2.8), Lemma 2.1, Theorem 2.2, Remarks 3–4, Proposition 2.5, Corollary 2.6, Lemma 2.7, and Proposition 2.8; §3.3 for the simulation discussion.
