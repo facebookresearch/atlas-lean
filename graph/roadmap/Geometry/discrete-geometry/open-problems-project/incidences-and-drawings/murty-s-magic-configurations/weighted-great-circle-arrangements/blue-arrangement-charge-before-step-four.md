@@ -19,7 +19,7 @@ Starting with charge $k-3$ on a $k$-sided blue face and on a vertex on $k$ blue 
 
 ## Informally uses
 
-- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md), which supplies the one-neighbour hypothesis in the classification proof (Claim 3 in the authors' version).
+- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangle-has-at-most-one-bad-neighbour.md), which supplies the one-neighbour hypothesis in the classification proof (Claim 3 in the authors' version).
 
 ## Sources
 
