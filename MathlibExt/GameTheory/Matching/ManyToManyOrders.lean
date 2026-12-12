@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.Matching.ManyToMany
+public import Mathlib.Order.RelClasses
 
 /-!
 # Blair's order and the preference order on many-to-many pre-matchings
@@ -38,13 +39,20 @@ the better or the worse of its two sets, and that Blair's order refines the pref
 * Preferences are those of `Market`, strict total orders on the finite sets of partners, and a
   pre-matching (`PreMatching`) gives each agent a finite set of partners.
 * The relation behind Blair's order is the helper `BlairWeakPref P A D`, `A = D` or
-  `A = choice P (A ∪ D)`, with the strict version `BlairStrictPref`. The weak preference `R(a)` is
-  the helper `WeakPref P A D`, `A = D` or `P.lt A D`, and `betterOf` and `worseOf` pick the better
-  or the worse of two sets.
+  `A = choice P (A ∪ D)`, with the strict version `BlairStrictPref`.
+* A strict preference `P` over sets is a linear order `prefOrder P`, Mathlib's `linearOrderOfSTO`,
+  in which `A < D` when `P` prefers `A` to `D`. It is used as a local instance, since `Finset` has
+  its own order, as `SlotSpecificPriorities.linearOrderOf` does. The weak preference `R(a)` is its
+  `≤`, the helper `WeakPref` (`A = D` or `P.lt A D`, `weakPref_iff`), and the better and the worse
+  of two sets are its `min` and `max`, the helpers `betterOf` and `worseOf`; their properties are
+  Mathlib's lemmas about `≤`, `min` and `max`.
 * The order `≤_{B,W}`, Blair's order with the roles of firms and workers exchanged, is the helper
   `Market.BlairLEW`; `Market.blairLEW_iff` shows that it is the reverse of `≤_B`.
-* Public helpers: `WeakPref`, `BlairWeakPref`, `BlairStrictPref`, `betterOf`, `worseOf`,
-  `Market.BlairLEW`, `Market.prefJoin` and `Market.prefMeet`, with their lemmas.
+* Blair's relation is reflexive and antisymmetric, but it need not be transitive without
+  substitutable preferences (the tests give an example), so nothing here calls `≤_B` a partial
+  order.
+* Public helpers: `prefOrder`, `WeakPref`, `betterOf`, `worseOf`, `BlairWeakPref`,
+  `BlairStrictPref`, `Market.BlairLEW`, `Market.prefJoin` and `Market.prefMeet`, with their lemmas.
 
 ## References
 
@@ -70,101 +78,35 @@ section Relations
 
 variable {α : Type*}
 
--- Helper: the weak preference `R(a)`: `A R D` when `A = D` or `A` is preferred to `D`.
+-- Helper: the linear order of a strict preference `P` over sets, in which `A < D` when `P`
+-- prefers `A` to `D`: Mathlib's `linearOrderOfSTO`, used as a local instance.
+@[nolint docBlame]
+noncomputable abbrev prefOrder (P : StrictTotalOrder (Finset α)) : LinearOrder (Finset α) :=
+  haveI := Classical.decRel P.lt
+  linearOrderOfSTO P.lt
+
+-- Helper: the weak preference `R(a)`, the `≤` of `prefOrder P`: `A R D` when `A = D` or `A` is
+-- preferred to `D`.
 @[nolint docBlame]
 def WeakPref (P : StrictTotalOrder (Finset α)) (A D : Finset α) : Prop :=
-  A = D ∨ P.lt A D
+  @LE.le (Finset α) (prefOrder P).toLE A D
 
--- Helper: of two sets, the one weakly preferred, `A` if `A R D` and `D` otherwise.
+-- Helper: of two sets, the one weakly preferred, the `min` of `prefOrder P`: `A` if `A R D` and `D`
+-- otherwise.
 @[nolint docBlame]
-noncomputable def betterOf (P : StrictTotalOrder (Finset α)) (A D : Finset α) : Finset α := by
-  classical exact if WeakPref P A D then A else D
+noncomputable def betterOf (P : StrictTotalOrder (Finset α)) (A D : Finset α) : Finset α :=
+  @min (Finset α) (prefOrder P).toMin A D
 
--- Helper: of two sets, the other one, `D` if `A R D` and `A` otherwise.
+-- Helper: of two sets, the other one, the `max` of `prefOrder P`: `D` if `A R D` and `A` otherwise.
 @[nolint docBlame]
-noncomputable def worseOf (P : StrictTotalOrder (Finset α)) (A D : Finset α) : Finset α := by
-  classical exact if WeakPref P A D then D else A
+noncomputable def worseOf (P : StrictTotalOrder (Finset α)) (A D : Finset α) : Finset α :=
+  @max (Finset α) (prefOrder P).toMax A D
 
-variable {P : StrictTotalOrder (Finset α)} {A B C D : Finset α}
+variable {P : StrictTotalOrder (Finset α)} {A D : Finset α}
 
-theorem WeakPref.refl (P : StrictTotalOrder (Finset α)) (A : Finset α) : WeakPref P A A :=
-  Or.inl rfl
-
-theorem WeakPref.trans (h₁ : WeakPref P A B) (h₂ : WeakPref P B C) : WeakPref P A C := by
-  rcases h₁ with rfl | h₁
-  · exact h₂
-  · rcases h₂ with rfl | h₂
-    · exact Or.inr h₁
-    · exact Or.inr (P.trans h₁ h₂)
-
-theorem WeakPref.antisymm (h₁ : WeakPref P A B) (h₂ : WeakPref P B A) : A = B := by
-  rcases h₁ with h₁ | h₁
-  · exact h₁
-  · rcases h₂ with h₂ | h₂
-    · exact h₂.symm
-    · exact absurd (P.trans h₁ h₂) (P.irrefl A)
-
-theorem WeakPref.total (P : StrictTotalOrder (Finset α)) (A D : Finset α) :
-    WeakPref P A D ∨ WeakPref P D A := by
-  by_cases h : A = D
-  · exact Or.inl (Or.inl h)
-  · rcases P.total h with h' | h'
-    · exact Or.inl (Or.inr h')
-    · exact Or.inr (Or.inr h')
-
--- Not weakly preferring `A` to `D` means weakly preferring `D` to `A`.
-theorem WeakPref.of_not (h : ¬ WeakPref P A D) : WeakPref P D A :=
-  (WeakPref.total P A D).resolve_left h
-
-theorem betterOf_eq_or (P : StrictTotalOrder (Finset α)) (A D : Finset α) :
-    betterOf P A D = A ∨ betterOf P A D = D := by
-  unfold betterOf
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-theorem worseOf_eq_or (P : StrictTotalOrder (Finset α)) (A D : Finset α) :
-    worseOf P A D = A ∨ worseOf P A D = D := by
-  unfold worseOf
-  split_ifs
-  · exact Or.inr rfl
-  · exact Or.inl rfl
-
-theorem weakPref_betterOf_left : WeakPref P (betterOf P A D) A := by
-  unfold betterOf
-  split_ifs with h
-  · exact WeakPref.refl P A
-  · exact WeakPref.of_not h
-
-theorem weakPref_betterOf_right : WeakPref P (betterOf P A D) D := by
-  unfold betterOf
-  split_ifs with h
-  · exact h
-  · exact WeakPref.refl P D
-
-theorem weakPref_betterOf (hA : WeakPref P C A) (hD : WeakPref P C D) :
-    WeakPref P C (betterOf P A D) := by
-  rcases betterOf_eq_or P A D with h | h <;> rw [h]
-  · exact hA
-  · exact hD
-
-theorem weakPref_worseOf_left : WeakPref P A (worseOf P A D) := by
-  unfold worseOf
-  split_ifs with h
-  · exact h
-  · exact WeakPref.refl P A
-
-theorem weakPref_worseOf_right : WeakPref P D (worseOf P A D) := by
-  unfold worseOf
-  split_ifs with h
-  · exact WeakPref.refl P D
-  · exact WeakPref.of_not h
-
-theorem worseOf_weakPref (hA : WeakPref P A C) (hD : WeakPref P D C) :
-    WeakPref P (worseOf P A D) C := by
-  rcases worseOf_eq_or P A D with h | h <;> rw [h]
-  · exact hA
-  · exact hD
+-- The weak preference is equality or strict preference.
+theorem weakPref_iff : WeakPref P A D ↔ A = D ∨ P.lt A D :=
+  Iff.rfl
 
 variable [DecidableEq α]
 
@@ -212,8 +154,8 @@ theorem BlairStrictPref.lt (h : BlairStrictPref P A D) : P.lt A D := by
 -- Blair's relation implies the weak preference.
 theorem BlairWeakPref.weakPref (h : BlairWeakPref P A D) : WeakPref P A D := by
   rcases blairWeakPref_iff.mp h with h | h
-  · exact Or.inl h
-  · exact Or.inr h.lt
+  · exact weakPref_iff.mpr (Or.inl h)
+  · exact weakPref_iff.mpr (Or.inr h.lt)
 
 end Relations
 
@@ -235,8 +177,8 @@ has $\nu'(w) \succeq^B_w \nu(w)$.
 Source: introduced here, for the order $\le^B_F$ on pre-matchings of F. Echenique and J. Oviedo,
 *A theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
 (the published version, open access, the version read), Section 9.2, Definition 9.2
-(pp. 250–251), with the relation $R^B$ of Section 4.4 (p. 243), which are stated there for the
-subsets of a finite set of partners. -/
+(pp. 250–251), with the relation $R^B$ of Section 4.4 (p. 243), which are stated there for finite
+sets of workers and firms. -/
 def BlairLE [DecidableEq W] [DecidableEq F] (ν' ν : PreMatching W F) : Prop :=
   (∀ f, BlairWeakPref (m.prefF f) (ν.workers f) (ν'.workers f)) ∧
     ∀ w, BlairWeakPref (m.prefW w) (ν'.firms w) (ν.firms w)
@@ -266,8 +208,8 @@ Source: introduced here, for the pre-matchings of F. Echenique and J. Oviedo, *A
 stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (the
 published version, open access, the version read), where a matching $\mu$ is individually
 rational if and only if $\mu(a) = \mathrm{Ch}(\mu(a), P(a))$ for every agent $a$ (Section 3.2,
-p. 240), for the subsets of a finite set of partners; the source has no name for the condition on
-pre-matchings. -/
+p. 240), which is stated there for finite sets of workers and firms; the source has no name for the
+condition on pre-matchings. -/
 def IsChoiceClosed (ν : PreMatching W F) : Prop :=
   (∀ f, choice (m.prefF f) (ν.workers f) = ν.workers f) ∧
     ∀ w, choice (m.prefW w) (ν.firms w) = ν.firms w
@@ -284,7 +226,7 @@ $\nu(f) \mathrel{R(f)} \nu'(f)$ and every worker has $\nu'(w) \mathrel{R(w)} \nu
 Source: introduced here, for the order $\le_F$ on pre-matchings of F. Echenique and J. Oviedo,
 *A theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
 (the published version, open access, the version read), Section 9.2, Definition 9.3 (p. 251),
-which is stated there for the subsets of a finite set of partners. -/
+which is stated there for finite sets of workers and firms. -/
 def PrefLE (ν' ν : PreMatching W F) : Prop :=
   (∀ f, WeakPref (m.prefF f) (ν.workers f) (ν'.workers f)) ∧
     ∀ w, WeakPref (m.prefW w) (ν'.firms w) (ν.firms w)
@@ -314,7 +256,7 @@ every worker $w$.
 Source: introduced here, for the set $V'$ of pre-matchings of F. Echenique and J. Oviedo, *A
 theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
 (the published version, open access, the version read), Section 14, before Lemma 14.3 (p. 268),
-which is stated there for the subsets of a finite set of partners. -/
+which is stated there for finite sets of workers and firms. -/
 def IsAcceptable (ν : PreMatching W F) : Prop :=
   (∀ f, WeakPref (m.prefF f) (ν.workers f) ∅) ∧ ∀ w, WeakPref (m.prefW w) (ν.firms w) ∅
 
@@ -341,9 +283,9 @@ Then:
 
 Source: derived here, for Remark 9.5 of F. Echenique and J. Oviedo, *A theory of stability in
 many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (the published version,
-open access, the version read), Section 9.2 (p. 251), which states, for the subsets of a finite
-set of partners, that the pre-matchings ordered by $\le_F$ form a lattice with these operations,
-by Remark 9.1 on products of lattices. -/
+open access, the version read), Section 9.2 (p. 251), which states, for finite sets of workers and
+firms, that the pre-matchings ordered by $\le_F$ form a lattice with these operations, by
+Remark 9.1 on products of lattices. -/
 theorem prefLE_lattice :
     ((∀ ν, m.PrefLE ν ν) ∧ (∀ ν₁ ν₂ ν₃, m.PrefLE ν₁ ν₂ → m.PrefLE ν₂ ν₃ → m.PrefLE ν₁ ν₃) ∧
       ∀ ν ν', m.PrefLE ν ν' → m.PrefLE ν' ν → ν = ν') ∧
@@ -351,19 +293,35 @@ theorem prefLE_lattice :
       ∀ ρ, m.PrefLE ν ρ → m.PrefLE ν' ρ → m.PrefLE (m.prefJoin ν ν') ρ) ∧
     ∀ ν ν', m.PrefLE (m.prefMeet ν ν') ν ∧ m.PrefLE (m.prefMeet ν ν') ν' ∧
       ∀ ρ, m.PrefLE ρ ν → m.PrefLE ρ ν' → m.PrefLE ρ (m.prefMeet ν ν') := by
-  refine ⟨⟨fun ν => ⟨fun f => WeakPref.refl _ _, fun w => WeakPref.refl _ _⟩,
-    fun ν₁ ν₂ ν₃ h₁ h₂ => ⟨fun f => (h₂.1 f).trans (h₁.1 f), fun w => (h₁.2 w).trans (h₂.2 w)⟩,
-    fun ν ν' h h' => ?_⟩, fun ν ν' => ⟨⟨fun f => weakPref_betterOf_left,
-      fun w => weakPref_worseOf_left⟩, ⟨fun f => weakPref_betterOf_right,
-      fun w => weakPref_worseOf_right⟩, fun ρ h h' => ⟨fun f => weakPref_betterOf (h.1 f) (h'.1 f),
-      fun w => worseOf_weakPref (h.2 w) (h'.2 w)⟩⟩, fun ν ν' => ⟨⟨fun f => weakPref_worseOf_left,
-      fun w => weakPref_betterOf_left⟩, ⟨fun f => weakPref_worseOf_right,
-      fun w => weakPref_betterOf_right⟩, fun ρ h h' => ⟨fun f => worseOf_weakPref (h.1 f) (h'.1 f),
-      fun w => weakPref_betterOf (h.2 w) (h'.2 w)⟩⟩⟩
-  obtain ⟨wν, fν⟩ := ν
-  obtain ⟨wν', fν'⟩ := ν'
-  simp only [PreMatching.mk.injEq]
-  exact ⟨funext fun f => (h'.1 f).antisymm (h.1 f), funext fun w => (h.2 w).antisymm (h'.2 w)⟩
+  refine ⟨⟨fun ν => ⟨fun f => ?_, fun w => ?_⟩, fun ν₁ ν₂ ν₃ h₁ h₂ => ⟨fun f => ?_, fun w => ?_⟩,
+    fun ν ν' h h' => ?_⟩, fun ν ν' => ⟨⟨fun f => ?_, fun w => ?_⟩, ⟨fun f => ?_, fun w => ?_⟩,
+    fun ρ h h' => ⟨fun f => ?_, fun w => ?_⟩⟩, fun ν ν' => ⟨⟨fun f => ?_, fun w => ?_⟩,
+    ⟨fun f => ?_, fun w => ?_⟩, fun ρ h h' => ⟨fun f => ?_, fun w => ?_⟩⟩⟩
+  -- the preference order: reflexive, transitive and antisymmetric
+  · exact @le_refl _ (prefOrder (m.prefF f)).toPreorder _
+  · exact @le_refl _ (prefOrder (m.prefW w)).toPreorder _
+  · exact @le_trans _ (prefOrder (m.prefF f)).toPreorder _ _ _ (h₂.1 f) (h₁.1 f)
+  · exact @le_trans _ (prefOrder (m.prefW w)).toPreorder _ _ _ (h₁.2 w) (h₂.2 w)
+  · obtain ⟨wν, fν⟩ := ν
+    obtain ⟨wν', fν'⟩ := ν'
+    simp only [PreMatching.mk.injEq]
+    exact ⟨funext fun f => @le_antisymm _ (prefOrder (m.prefF f)).toPartialOrder _ _ (h'.1 f)
+      (h.1 f), funext fun w => @le_antisymm _ (prefOrder (m.prefW w)).toPartialOrder _ _ (h.2 w)
+      (h'.2 w)⟩
+  -- the join: each firm's better set and each worker's worse set
+  · exact @min_le_left _ (prefOrder (m.prefF f)) _ _
+  · exact @le_max_left _ (prefOrder (m.prefW w)) _ _
+  · exact @min_le_right _ (prefOrder (m.prefF f)) _ _
+  · exact @le_max_right _ (prefOrder (m.prefW w)) _ _
+  · exact @le_min _ (prefOrder (m.prefF f)) _ _ _ (h.1 f) (h'.1 f)
+  · exact @max_le _ (prefOrder (m.prefW w)) _ _ _ (h.2 w) (h'.2 w)
+  -- the meet: each firm's worse set and each worker's better set
+  · exact @le_max_left _ (prefOrder (m.prefF f)) _ _
+  · exact @min_le_left _ (prefOrder (m.prefW w)) _ _
+  · exact @le_max_right _ (prefOrder (m.prefF f)) _ _
+  · exact @min_le_right _ (prefOrder (m.prefW w)) _ _
+  · exact @max_le _ (prefOrder (m.prefF f)) _ _ _ (h.1 f) (h'.1 f)
+  · exact @le_min _ (prefOrder (m.prefW w)) _ _ _ (h.2 w) (h'.2 w)
 
 /-- **Blair's order refines the preference order.** Let $W$ be a set of workers and $F$ a set of
 firms, where each agent $a$ has a strict preference $P(a)$ over the finite sets of its possible
@@ -378,8 +336,8 @@ worker has $\nu'(w) \mathrel{R(w)} \nu(w)$.
 
 Source: derived here, for Remark 9.4 of F. Echenique and J. Oviedo, *A theory of stability in
 many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (the published version,
-open access, the version read), Section 9.2 (p. 251), which states it, for the subsets of a
-finite set of partners, as Blair's order being coarser than the preference order. -/
+open access, the version read), Section 9.2 (p. 251), which states it, for finite sets of workers
+and firms, as Blair's order being coarser than the preference order. -/
 theorem prefLE_of_blairLE [DecidableEq W] [DecidableEq F] {ν' ν : PreMatching W F}
     (h : m.BlairLE ν' ν) : m.PrefLE ν' ν :=
   ⟨fun f => (h.1 f).weakPref, fun w => (h.2 w).weakPref⟩
