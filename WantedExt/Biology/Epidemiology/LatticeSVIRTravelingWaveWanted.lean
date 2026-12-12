@@ -19,13 +19,13 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 
 Zhang and Liu study a discrete diffusive susceptible-vaccinated-infectious-removed epidemic model
 with bilinear incidence. When its basic reproduction number is greater than one, traveling waves
-connect the disease-free equilibrium to the endemic equilibrium at every speed at or above a
+connect the disease-free equilibrium to the endemic equilibrium at every speed strictly above a
 critical speed.
 
 Source: R. Zhang and S. Liu, "Wave propagation for a discrete diffusive vaccination epidemic model
 with bilinear incidence", *Journal of Applied Analysis & Computation* 13(2) (2023), 715–733,
 https://doi.org/10.11948/20220040. Preprint: arXiv:2203.08369v1, Sections 2–5, especially Lemma 2.1,
-Theorem 5.1 and Remark 5.1, https://doi.org/10.48550/arXiv.2203.08369.
+Theorem 5.1, https://doi.org/10.48550/arXiv.2203.08369.
 -/
 
 @[expose] public section
@@ -115,21 +115,21 @@ def Params.IsTravelingWave (P : Params) (c : ℝ) (E : State)
 
 /-- **Traveling waves of the lattice SVIR model with bilinear incidence.** For positive biological
 parameters with `R₀ > 1`, there is a critical speed `c∗ > 0` characterized by a positive double
-root `r∗` of the characteristic function. For every `c ≥ c∗`, including the critical speed, the
-lattice system has a traveling wave from the disease-free equilibrium to a positive endemic
-equilibrium. Its susceptible and vaccinated profiles stay strictly below their disease-free values,
-and its infectious profile is positive, bounded, and uniformly persistent at `+∞`.
+root `r∗` of the characteristic function. For every `c > c∗`, the lattice system has a traveling
+wave from the disease-free equilibrium to a positive endemic equilibrium. Its susceptible and
+vaccinated profiles stay strictly below their disease-free values, and its infectious profile is
+positive, bounded, and uniformly persistent at `+∞`.
 
 Source: R. Zhang and S. Liu, "Wave propagation for a discrete diffusive vaccination epidemic model
 with bilinear incidence", *Journal of Applied Analysis & Computation* 13(2) (2023), 715–733,
-https://doi.org/10.11948/20220040; arXiv:2203.08369v1, Lemma 2.1, Theorem 5.1 and Remark 5.1,
+https://doi.org/10.11948/20220040; arXiv:2203.08369v1, Lemma 2.1, Theorem 5.1,
 https://doi.org/10.48550/arXiv.2203.08369. -/
 public theorem_wanted exists_travelingWave (P : Params) (hP : P.Admissible)
     (hR₀ : 1 < P.reproductionNumber) :
     ∃ cStar rStar : ℝ, 0 < cStar ∧ 0 < rStar ∧
       P.characteristic rStar cStar = 0 ∧
       HasDerivAt (fun r => P.characteristic r cStar) 0 rStar ∧
-      ∀ c : ℝ, cStar ≤ c →
+      ∀ c : ℝ, cStar < c →
         ∃ (E : State) (S V I S' V' I' : ℝ → ℝ),
           P.IsEndemicEquilibrium E ∧ P.IsTravelingWave c E S V I S' V' I'
 
