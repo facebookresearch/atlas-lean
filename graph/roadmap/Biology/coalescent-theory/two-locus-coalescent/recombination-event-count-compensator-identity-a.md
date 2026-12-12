@@ -6,7 +6,7 @@ In the reduced [coalescent with recombination](coalescent-with-recombination-anc
 
 $$\mathbb{E}[R] = \mathbb{E} \int_0^{\tau_{\mathrm{red}}} \frac{1}{2} \sum_i \rho_i\, k_i(t)\, dt,$$
 
-by the [expected transition counts of a finite Markov chain up to a hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/expected-transition-counts-of-a-finite-ctmc-up-t.md).
+by the [expected transition counts of a finite Markov chain up to a hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-prehit-transition-counts-from-occupation.md).
 
 2. **Two loci.** For two loci with recombination rate $\rho$, two samples, started from the linked state,
 
@@ -17,7 +17,7 @@ computed with [the two-locus rate matrix](two-locus-rate.md).
 ## Depends on
 
 - [Coalescent with recombination: ancestral-material state space and generator](coalescent-with-recombination-ancestral-material.md)
-- [Expected transition counts of a finite Markov chain up to a hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/expected-transition-counts-of-a-finite-ctmc-up-t.md)
+- [Expected transition counts of a finite Markov chain up to a hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-prehit-transition-counts-from-occupation.md)
 - [Rate matrix of the two-locus coalescent](two-locus-rate.md)
 
 ## Proof depends on

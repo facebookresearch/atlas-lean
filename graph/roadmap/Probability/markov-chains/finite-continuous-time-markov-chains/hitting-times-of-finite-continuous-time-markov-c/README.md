@@ -17,7 +17,8 @@
 - [Backward equations for the mean hitting time](ctmc-hitting-time-backward.md)
 - [Backward equations for the product moment of two hitting times](ctmc-hitting-time-mul-backward.md)
 
-- [Expected transition counts of a finite Markov chain up to a hitting time](expected-transition-counts-of-a-finite-ctmc-up-t.md)
+- [Expected occupation time from pre-hit visit counts](ctmc-prehit-occupation-from-visit-counts.md)
+- [Expected transition counts up to a first hit in a finite CTMC](ctmc-prehit-transition-counts-from-occupation.md)
 
 - [Hitting times of closed sets by continuous adapted processes are stopping times](hitting-times-of-closed-sets-by-continuous-adapt.md)
 - [Hitting times of open sets under a right-continuous filtration](usual-conditions-and-continuous-time-hitting-tim.md)
