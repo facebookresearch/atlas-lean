@@ -8,13 +8,11 @@ $$(a_1, \dots, a_k, a_{k+1}, \dots, a_n) \cdot \bar{r}_k = (-a_k, \dots, -a_1, a
 
 The set $S_{\mathrm{bp}} = \{\bar{r}_1, \dots, \bar{r}_n\}$ generates $B_n$. The *burnt pancake graph* $BP_n$ is the $n$-regular undirected Cayley graph $\mathrm{Cay}(B_n, S_{\mathrm{bp}})$, and the *$n$-th burnt pancake number* is $g(n) := \mathrm{diam}(BP_n)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
