@@ -52,16 +52,19 @@ lemma transitive_read (x : X) (y : Y) (a g : G) (ha) :
   change (chart (G := G) y).hom.hom ((decode (ofRep a ha)).hom (i.inv.hom (g • x))) = _
   rw [e, move_read]; rfl
 
-/-- **The equivariant automorphism group of a marked transitive set.** If $x$ belongs to a
-transitive left $G$-set $X$ and $H$ is its stabilizer, then $N_G(H)/H$ is isomorphic to the
-group of all equivariant automorphisms of $X$, with ordinary composition as multiplication.
-The coset of $n$ gives the map $gx\mapsto (gn^{-1})x$.
+/-- **The equivariant automorphism group of a transitive set.** Choose a point $x$ of a
+transitive left $G$-set $X$ and let $H$ be its stabilizer. Then $N_G(H)/H$ is isomorphic to
+the group of all equivariant automorphisms of $X$, not just those fixing $x$. The point
+selects the coordinates; the automorphism for the coset of $n$ sends $gx$ to $(gn^{-1})x$.
 
 Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised online edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
-Chapter 3, §4, first lemma, printed p. 24. The inverse convention for composition is made
-explicit here. -/
-@[no_expose] def transitiveAut (x : X) : Weyl (stabilizer G x) ≃* Aut (Action.ofMulAction G X) :=
+Chapter 3, §4, first lemma, printed p. 24, for the abstract group isomorphism. May's formula
+uses right multiplication by $n$. With ordinary function composition these translations
+reverse multiplication, so the isomorphism here uses $n^{-1}$ instead. -/
+@[no_expose] def transitiveAut (x : X) :
+    (N (stabilizer G x) ⧸ (stabilizer G x).subgroupOf (N (stabilizer G x))) ≃*
+      Aut (Action.ofMulAction G X) :=
   (weylEquiv _).trans (Aut.autMulEquivOfIso (chart x))
 
 lemma transitiveAut_read (x : X) (n : N (stabilizer G x)) (g : G) :

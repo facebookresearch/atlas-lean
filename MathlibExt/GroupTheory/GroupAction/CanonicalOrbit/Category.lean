@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.GroupAction.CanonicalOrbit.Markers
 public import Mathlib.CategoryTheory.IsoCat
+public import Mathlib.CategoryTheory.InducedCategory
 
 /-!
 # The canonical orbit category in transporter coordinates
@@ -70,23 +71,15 @@ instance markerCategory : Category (MarkerObject G) where
   comp_id f := decode.injective (by rw [decode_comp, decode_id, Category.comp_id])
   assoc f g h := decode.injective (by simp only [decode_comp, Category.assoc])
 
-structure OrbitObject (G : Type u) [Group G] where
-  subgroup : Subgroup G
-
-instance orbitCategory : Category (OrbitObject G) where
-  Hom A B := orbit A.subgroup ⟶ orbit B.subgroup
-  id _ := 𝟙 _
-  comp f g := f ≫ g
-  id_comp := Category.id_comp
-  comp_id := Category.comp_id
-  assoc := Category.assoc
+abbrev OrbitObject (G : Type u) [Group G] :=
+  InducedCategory (Action (Type u) G) (orbit (G := G))
 
 variable (G) in
 def realization : MarkerObject G ⥤ OrbitObject G where
-  obj A := ⟨A.subgroup⟩
-  map := decode
-  map_id _ := decode_id
-  map_comp := decode_comp
+  obj A := A.subgroup
+  map a := InducedCategory.homMk (decode a)
+  map_id _ := InducedCategory.hom_ext decode_id
+  map_comp a b := InducedCategory.hom_ext (decode_comp a b)
 
 /-- **The transporter category is isomorphic to the category of canonical orbits.** The
 objects on both sides are indexed by the subgroups of $G$. Transporter cosets give exactly
@@ -97,11 +90,11 @@ Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised online edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 Chapter 3, §4, third lemma, printed p. 24. -/
 theorem realization_isIso : (realization G).IsIso := by
-  refine { faithful := ⟨fun e => decode.injective e⟩,
-           full := ⟨fun a => ⟨decode.symm a, decode.apply_symm_apply a⟩⟩,
+  refine { faithful := ⟨fun e => decode.injective (congrArg InducedCategory.Hom.hom e)⟩,
+           full := ⟨fun a => ⟨decode.symm a.hom,
+             InducedCategory.hom_ext (decode.apply_symm_apply _)⟩⟩,
            bijective_obj := ?_ }
-  exact ⟨fun x y h => by cases x; cases y; simpa [realization] using h,
-    fun x => ⟨⟨x.subgroup⟩, rfl⟩⟩
+  exact ⟨fun x y h => by cases x; cases y; congr, fun H => ⟨⟨H⟩, rfl⟩⟩
 
 attribute [instance] realization_isIso
 

@@ -67,32 +67,28 @@ theorem bijective_rep (a : G) (ha) :
 
 variable (H)
 abbrev N := Subgroup.normalizer (H : Set G)
-abbrev Weyl := N H ⧸ H.subgroupOf (N H)
 
-private def rightInv (a : N H) : orbit H ⟶ orbit H :=
-  decode (ofRep (a.val⁻¹) fun h hh => by
-    simpa using (Subgroup.mem_normalizer_iff.mp a.property h).mp hh)
+private def normalIso (a : N H) : orbit H ≅ orbit H :=
+  let e : Equiv.Perm (G ⧸ H) := MulAction.toPerm ((N H).equivOp a⁻¹)
+  Action.mkIso e.toIso (fun g => ConcreteCategory.hom_ext _ _ (fun x => by
+    induction x using QuotientGroup.induction_on with | H x =>
+      exact congrArg (QuotientGroup.mk : G → G ⧸ H) (mul_assoc g x a.val⁻¹)))
+
+private abbrev rightInv (a : N H) := (normalIso H a).hom
 
 private lemma rightInv_mk (a : N H) (x : G) : (rightInv H a).hom (x : G ⧸ H) =
-    ((x * a.val⁻¹ : G) : G ⧸ H) := move_read ..
-
-private lemma rightInv_mul (a b : N H) : rightInv H b ≫ rightInv H a = rightInv H (a * b) := by
-  apply bundled_ext
-  change (rightInv H a).hom ((rightInv H b).hom ((1 : G) : G ⧸ H)) = _
-  rw [rightInv_mk, rightInv_mk, rightInv_mk]
-  simp only [one_mul, Subgroup.coe_mul, mul_inv_rev]; rfl
-
-private lemma rightInv_one : rightInv H 1 = 𝟙 _ := by
-  apply bundled_ext; change (rightInv H 1).hom ((1 : G) : G ⧸ H) = root H
-  rw [rightInv_mk]
-  simp only [OneMemClass.coe_one, inv_one, mul_one, root]; rfl
+    ((x * a.val⁻¹ : G) : G ⧸ H) := rfl
 
 private def autHom : N H →* Aut (orbit H) where
-  toFun a := .of { hom := rightInv H a, inv := rightInv H a⁻¹
-                   hom_inv_id := by rw [rightInv_mul, inv_mul_cancel, rightInv_one]
-                   inv_hom_id := by rw [rightInv_mul, mul_inv_cancel, rightInv_one] }
-  map_one' := by apply Aut.ext; apply Iso.ext; exact rightInv_one H
-  map_mul' a b := by apply Aut.ext; apply Iso.ext; exact (rightInv_mul H a b).symm
+  toFun a := .of (normalIso H a)
+  map_one' := by
+    apply Aut.ext; apply Iso.ext; apply bundled_ext
+    change (((1 : G) * (1 : G)⁻¹ : G) : G ⧸ H) = root H
+    simp [root]
+  map_mul' a b := by
+    apply Aut.ext; apply Iso.ext; apply bundled_ext
+    change ((1 * (a.val * b.val)⁻¹ : G) : G ⧸ H) = (((1 * b.val⁻¹) * a.val⁻¹ : G) : G ⧸ H)
+    simp
 
 private lemma autKer : (autHom H).ker = H.subgroupOf (N H) := by
   ext a; change autHom H a = 1 ↔ a.val ∈ H
@@ -117,9 +113,7 @@ private lemma autOnto : Function.Surjective (autHom H) := by
     intro x y h
     change (decode (ofRep a ha)).hom x = (decode (ofRep a ha)).hom y at h
     rw [e] at h
-    have q (z : G ⧸ H) : f.asIso.inv.hom (f.asIso.hom.hom z) = z :=
-      ConcreteCategory.congr_hom (congrArg Action.Hom.hom f.asIso.hom_inv_id) z
-    exact (q x).symm.trans ((congrArg f.asIso.inv.hom h).trans (q y))
+    exact ((CategoryTheory.forget (Action (Type u) G)).mapIso f.asIso).toEquiv.injective h
   have b := bijective_rep (H := H) (K := H) a ha
   let t : N H := ⟨a⁻¹, Subgroup.mem_normalizer_iff.mpr (by simpa using b.2.mp ⟨inj, b.1⟩)⟩
   refine ⟨t, Aut.ext (Iso.ext (bundled_ext ?_))⟩
@@ -134,9 +128,10 @@ convention the normalizing element $a$ acts on cosets by $xH\mapsto xa^{-1}H$.
 
 Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised online edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
-Chapter 3, §4, first lemma, printed p. 24, for the automorphism group. The inverse convention
-for composition is made explicit here. -/
-@[no_expose] def weylEquiv : Weyl H ≃* Aut (orbit H) :=
+Chapter 3, §4, first lemma, printed p. 24, for the abstract group isomorphism. May writes
+right multiplication by $n$. These translations reverse the order of ordinary function
+composition, so the isomorphism here uses right multiplication by $n^{-1}$. -/
+@[no_expose] def weylEquiv : (N H ⧸ H.subgroupOf (N H)) ≃* Aut (orbit H) :=
   (QuotientGroup.quotientMulEquivOfEq (autKer H).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective (autHom H) (autOnto H))
 

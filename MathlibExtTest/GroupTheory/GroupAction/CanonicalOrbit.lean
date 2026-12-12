@@ -28,7 +28,7 @@ example (a b : G) (ha hb) : ofRep (H := H) (K := K) a ha = ofRep b hb ↔ a⁻¹
 
 example (a b : G) (ha hb) :
     ((realization G).map (X := ⟨H⟩) (Y := ⟨L⟩)
-      (compose (ofRep (K := K) a ha) (ofRep b hb))).hom (root H) = ((a * b : G) : G ⧸ L) := by
+      (compose (ofRep (K := K) a ha) (ofRep b hb))).hom.hom (root H) = ((a * b : G) : G ⧸ L) := by
   change (decode _).hom ((1 : G) : G ⧸ H) = _
   rw [decode_mk, one_smul, compose_rep]
 

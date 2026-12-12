@@ -41,16 +41,17 @@ lemma hom_ext {f k : (G ⧸ H) →[G] Y} (e : f (root H) = k (root H)) :
     exact (read_mk f g).trans ((congrArg (g • ·) e).trans (read_mk k g).symm)
 
 abbrev Marks (H : Subgroup G) (Y : Type u) [MulAction G Y] :=
-  {y : Y // H ≤ MulAction.stabilizer G y}
+  ↥(MulAction.fixedPoints H Y)
 
 def induced (y : Marks H Y) : (G ⧸ H) →[G] Y where
-  toFun := MulAction.ofQuotientStabilizer G y.val ∘ Subgroup.quotientMapOfLE y.property
+  toFun := MulAction.ofQuotientStabilizer G y.val ∘
+    Subgroup.quotientMapOfLE (fun _ hg => y.property ⟨_, hg⟩)
   map_smul' g x := by
     induction x using QuotientGroup.induction_on with | H a =>
       change (g * a) • y.val = g • a • y.val; exact mul_smul ..
 
 def value (f : (G ⧸ H) →[G] Y) : Marks H Y :=
-  ⟨f (root H), fun g hg => by
+  ⟨f (root H), fun ⟨g, hg⟩ => by
     change g • (f (root H) : Y) = f (root H)
     rw [← f.map_smul]; apply congrArg f
     change g ∈ MulAction.stabilizer G ((1 : G) : G ⧸ H)
@@ -92,7 +93,7 @@ theorem admissible (a : G) : H ≤ MulAction.stabilizer G (a : G ⧸ K) ↔
     symm; exact QuotientGroup.eq.mpr (by simpa [mul_assoc] using e h hh)
 
 def ofRep (a : G) (ha : ∀ h ∈ H, a⁻¹ * h * a ∈ K) : Arrow H K :=
-  ⟨(a : G ⧸ K), (admissible a).mpr ha⟩
+  ⟨(a : G ⧸ K), fun g => (admissible a).mpr ha g.property⟩
 
 lemma ofRep_eq {a b : G} (ha hb) : ofRep (H := H) (K := K) a ha = ofRep b hb ↔ a⁻¹ * b ∈ K :=
   Subtype.ext_iff.trans QuotientGroup.eq
@@ -102,6 +103,6 @@ lemma build_rep (a g : G) (ha) : (markEquiv.symm (ofRep (H := H) (K := K) a ha))
 
 lemma exists_rep (x : Arrow H K) : ∃ a : G, ∃ ha, ofRep a ha = x := by
   obtain ⟨x, hx⟩ := x; induction x using QuotientGroup.induction_on with | H a =>
-    exact ⟨a, (admissible a).mp hx, rfl⟩
+    exact ⟨a, (admissible a).mp (fun _ hg => hx ⟨_, hg⟩), rfl⟩
 
 end CanonicalOrbit
