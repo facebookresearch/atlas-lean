@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Quot
+public import MathlibExt.Combinatorics.SimpleGraph.DegreeOneVertices
 public import MathlibExt.Combinatorics.SimpleGraph.BlockGraph
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.Cyclomatic
 
@@ -103,8 +104,7 @@ unrooted phylogenetic network these are the taxa.
 
 Source: [M. Fischer and A. Francis, *How tree-based is my network? Proximity measures for
 unrooted phylogenetic networks* (Section 2, p. 3)][fischer2020treebasedProximity]. -/
-def leaves (G : SimpleGraph V) : Set V :=
-  {v | (G.neighborSet v).ncard = 1}
+abbrev leaves (G : SimpleGraph V) : Set V := G.degreeOneVertices
 
 /-- $G$ is an **unrooted phylogenetic network** on its leaf set: a connected simple graph on $V$ in
 which every vertex that is not a leaf (a vertex with exactly one neighbour) has at least three
