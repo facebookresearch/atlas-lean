@@ -8,7 +8,9 @@ $$
 
 Here the derivative of $w$ is taken with respect to the complex variable $z$. Analyticity of $f$ means complex differentiability in each of its coordinates.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
