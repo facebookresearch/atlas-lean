@@ -11,6 +11,7 @@ Continuous extensions and optimization algorithms for submodular set functions: 
 - [Moving one element forward in a total order](order-swap-subroutine.md)
 - [A base with no augmenting path certifies a minimiser](augmenting-path-optimality-certificate.md)
 - [The distance-label iteration terminates in polynomially many steps](schrijver-iteration-bound.md)
+- [Scaling and exchange-capacity routes to submodular minimization](iff-scaling-and-cunningham-framework.md)
 - [Multilinear extension of a submodular function](multilinear-extension-of-submodular-function.md)
 - [Monotonicity and directional concavity of the multilinear extension](multilinear-extension-monotonicity-and-directional-concavity.md)
 - [Continuous greedy algorithm for monotone submodular maximization](continuous-greedy-algorithm-guarantee.md)

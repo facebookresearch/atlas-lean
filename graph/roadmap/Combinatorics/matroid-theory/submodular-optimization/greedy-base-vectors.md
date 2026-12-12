@@ -4,11 +4,15 @@ Throughout, $V$ is a finite set, $f$ a submodular set function on $V$, so $f(Y) 
 
 For every total order $\prec$ the greedy vector $b^\prec$ lies in $B_f$, and $b^\prec(U) = f(U)$ for every lower ideal $U$ of $\prec$.
 
-The proof needs no geometry: $b^\prec(U) \le f(U)$ follows by induction on $|U|$. For $U \ne \emptyset$ let $v$ be the $\prec$-largest element of $U$; submodularity applied to $U$ and $v_\prec$ gives $f(U) \ge f(U \setminus \{v\}) + f(v_\prec \cup \{v\}) - f(v_\prec)$, and the induction hypothesis turns the right-hand side into $b^\prec(U \setminus \{v\}) + b^\prec(v) = b^\prec(U)$.
+The proof needs no geometry: $b^\prec(U) \le f(U)$ follows by induction on $|U|$. For $U \ne \emptyset$ let $v$ be the $\prec$-largest element of $U$; submodularity applied to $U$ and $v_\prec$ gives $f(U) \ge f(U \setminus \{v\}) + f(v_\prec \cup \{v\}) - f(v_\prec)$, and the induction hypothesis bounds the right-hand side below by $b^\prec(U \setminus \{v\}) + b^\prec(v) = b^\prec(U)$.
 
 ## Depends on
 
 - [Polymatroids and submodular base polyhedra](../matroid-polytopes-and-polymatroids/polymatroid-and-base-polyhedron.md), for the base polyhedron of a submodular function.
+
+## Informally uses
+
+- [Edmonds' polymatroid greedy theorem](../matroid-polytopes-and-polymatroids/edmonds-polymatroid-greedy-theorem.md), whose first item is the same greedy construction seen from the polymatroid side.
 
 ## Proof depends on
 
