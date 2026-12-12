@@ -6,14 +6,6 @@ $$
 \Pr(V=v)=\frac{d_v}{\sum_{w\in W}d_w}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Scott L. Feld, [“Why Your Friends Have More Friends Than You Do”](https://doi.org/10.1086/229693), *American Journal of Sociology* 96(6) (1991), 1464–1477, p. 1470, “Variance Affects the Mean Number of Friends of Friends,” especially footnote 4 (each vertex occurs once per incident friendship).
