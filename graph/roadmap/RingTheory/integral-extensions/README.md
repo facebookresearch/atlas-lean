@@ -11,6 +11,7 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Integral closure and reductions of ideals](integral-closure-and-reductions-of-ideals/README.md)
 - [Primes of the generic fibre of an integral extension](minimal-primes-tensor-product-fraction-r.md)
 - [Span descent after adjoining a transcendental constant](mem-span-of-adjoin-simple-constants-tran.md)
+- [Strongly transcendental elements](strongly-transcendental-elements/README.md)
 - [Polynomials with nonzero residue avoid height-one primes](aeval-not-mem-of-height-eq-one-of-map-re.md)
 - [Integral closure and integrally closed rings](integral-closure-and-integrally-closed-rings/README.md)
 - [Krull–Cohen–Seidenberg theory](krull-cohen-seidenberg-theory/README.md)
