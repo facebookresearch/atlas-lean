@@ -8,9 +8,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.SystemsBiology.ConvenienceEnzymeCost
+import Mathlib.Data.List.Sublists
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-/-! # An oriented reversible rate and an inactive-coordinate check -/
+/-! # Tests of reversible rates, orientations and denominator signatures -/
 
 open MetabolicNetwork.SpecificFlux Real
 
@@ -54,3 +56,82 @@ example : StrictConvexOn ℝ {y | Compatible (fun _ : Unit => reversible.rateAtL
   · intro x _ y _ hxy
     refine ⟨(), by norm_num, 0, 0, by norm_num, ?_⟩
     simpa [reversible] using hxy
+
+namespace MechanismTests
+
+private abbrev Form (I : Type) := (I → ℝ) →ₗ[ℝ] ℝ
+
+private def ofTerms {I : Type} (s p : List (Option I)) (first : Form I) (rest : List (Form I)) :
+    ConvenienceRate (I → ℝ) where
+  scale := 1
+  equilibrium := 1
+  substrate := reactantExponent s
+  product := reactantExponent p
+  extraTerms := rest.length
+  term i := (⟨1, by norm_num⟩, (first :: rest)[i.val]'i.isLt)
+
+private theorem occurs {I : Type} {s p : List (Option I)} {first L : Form I} {rest : List (Form I)}
+    (h : L ∈ first :: rest) : ∃ i, ((ofTerms s p first rest).term i).2 = L := by
+  obtain ⟨n, hn, he⟩ := List.getElem_of_mem h
+  exact ⟨⟨n, hn⟩, he⟩
+
+-- A denominator with every substrate and product subproduct includes, in particular, the
+-- ordered prefix/suffix terms. The extra reversed sublists simply repeat positive terms.
+private def subproductLaw {I : Type} (s p : List (Option I)) : ConvenienceRate (I → ℝ) :=
+  ofTerms s p 0 ((s.sublists ++ p.sublists ++ p.reverse.sublists).map reactantExponent)
+
+private theorem subproduct_mem {I : Type} {s p w : List (Option I)}
+    (h : w.Sublist s ∨ w.Sublist p ∨ w.Sublist p.reverse) :
+    ∃ i, ((subproductLaw s p).term i).2 = reactantExponent w := by
+  apply occurs
+  apply List.mem_cons_of_mem
+  apply List.mem_map_of_mem
+  simpa only [List.mem_append, List.mem_sublists, or_assoc] using h
+
+example {I : Type} (s p : List (Option I)) :
+    (subproductLaw s p).HasFamilyTerms .ordered s p ∧
+    (subproductLaw s p).HasFamilyTerms .thorellChance s p ∧
+    (subproductLaw s p).HasFamilyTerms .rapidEquilibriumRandom s p := by
+  have pref (n : ℕ) := subproduct_mem (s := s) (p := p) (Or.inl (List.take_sublist n s))
+  have suff (n : ℕ) := subproduct_mem (s := s) (p := p) (Or.inr (Or.inr (List.take_sublist n _)))
+  have hk : 0 < (subproductLaw s p).equilibrium := by norm_num [subproductLaw, ofTerms]
+  exact ⟨⟨rfl, rfl, hk, pref, suff⟩, ⟨rfl, rfl, hk, pref, suff⟩,
+    ⟨rfl, rfl, hk, fun _ h => subproduct_mem (Or.inl h),
+      fun _ h => subproduct_mem (Or.inr (Or.inl h))⟩⟩
+
+example {I : Type} (a b : Option I) :
+    (ofTerms [a] [b] 0 [reactantCoordinate a, reactantCoordinate b]).HasFamilyTerms
+      .michaelisMenten [a] [b] := by
+  exact ⟨rfl, rfl, by norm_num [ofTerms], a, b, rfl, rfl,
+    occurs (by simp), occurs (by simp), occurs (by simp)⟩
+
+-- Bi-bi ping-pong has no constant denominator term. All four concentrations vary independently.
+private abbrev subs : List (Option (Fin 4)) := [some 0, some 1]
+private abbrev prods : List (Option (Fin 4)) := [some 2, some 3]
+private def subOmit (i : Fin 4) := reactantExponent subs - reactantCoordinate (some i)
+private def prodOmit (i : Fin 4) := reactantExponent prods - reactantCoordinate (some i)
+private def ping : ConvenienceRate (Fin 4 → ℝ) :=
+  ofTerms subs prods (subOmit 0) [subOmit 1, prodOmit 2, prodOmit 3]
+
+private theorem ping_signature : ping.HasFamilyTerms .pingPong subs prods := by
+  refine ⟨rfl, rfl, by norm_num [ping, ofTerms], by decide, rfl, ?_, ?_⟩
+  · intro a ha
+    simp only [subs, List.mem_cons, List.mem_singleton] at ha
+    rcases ha with rfl | rfl
+    · exact occurs (L := subOmit 0) (by simp)
+    · exact occurs (L := subOmit 1) (by simp)
+  · intro a ha
+    simp only [prods, List.mem_cons, List.mem_singleton] at ha
+    rcases ha with rfl | rfl
+    · exact occurs (L := prodOmit 2) (by simp)
+    · exact occurs (L := prodOmit 3) (by simp)
+
+example : StrictConvexOn ℝ {y | Compatible (fun _ : Unit => ping.rateAtLog y) (fun _ => -1)}
+    (fun y => enzymeCost (fun _ : Unit => ping.rateAtLog y) (fun _ => -1)) := by
+  apply strictConvexOn_enzymeCost_reversibleFamilies (fun _ : Unit => ping) (fun _ => -1)
+    (fun _ => .pingPong) (fun _ => subs) (fun _ => prods) (fun _ _ => ping_signature)
+  intro i
+  refine ⟨(), by norm_num, ?_⟩
+  fin_cases i <;> simp [subs, prods]
+
+end MechanismTests
