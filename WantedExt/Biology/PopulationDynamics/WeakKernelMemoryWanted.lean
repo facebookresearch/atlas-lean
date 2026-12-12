@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import MathlibExt.Analysis.PDE.NeumannCylinder
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
 @[expose] public section
@@ -18,129 +17,185 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 # The weak-kernel memory model is a Keller-Segel system
 
 Wang and Salmaniw study movement driven by a remembered density: on a smooth
-bounded domain the population `u` obeys
+bounded domain `Ω` the population `u` obeys
 `∂ₜu = d₁ Δu + d₂ ∇·(u ∇v) + f(u)` with Neumann conditions, where the
-perceived density `v` is the space-time convolution of `u` with the Neumann
-heat kernel of diffusivity `d₃` and the weak temporal kernel
-`G_w(t) = τ⁻¹ e^{-t/τ}`. Their Lemma A.1 is the linear chain trick for a
-space-time kernel: differentiating `v` in time turns the convolution into the
-equation `∂ₜv = d₃ Δv + τ⁻¹ (u - v)`, so the memory model is the
-Keller-Segel-type system
+perceived density `v` is the space-time convolution of the past of `u` with
+the Neumann heat kernel of diffusivity `d₃` and the weak temporal kernel
+`G_w(t) = τ⁻¹ e^{-t/τ}`. Their Lemma A.1, quoted from Shi, Shi and Wang, is
+the linear chain trick for a space-time kernel: differentiating `v` in time
+turns the convolution into `∂ₜv = d₃ Δv + τ⁻¹ (u - v)`, so the memory model
+is the Keller-Segel-type system
 
 `∂ₜu = d₁ Δu + d₂ ∇·(u ∇v) + f(u)`, `∂ₜv = d₃ Δv + τ⁻¹ (u - v)`,
 
-with the initial datum for `v` read off the history, and conversely a
-solution of the system on all of `ℝ` gives a solution of the memory model
-whose history is its own past.
+and conversely a solution of the system on all of `ℝ` gives a solution of the
+memory model whose history is its own past, steady states and periodic
+solutions corresponding.
 
-The domain, its Neumann boundary conditions and the heat kernel are not in
-the repository: `MathlibExt.Analysis.PDE.HeatKernel` has the fundamental
-solution on a whole inner product space, not the Neumann kernel of a bounded
-domain, and nothing carries Neumann boundary data. The Neumann heat semigroup
-is therefore *characterized* here rather than constructed, by exactly the
-three facts the source's differentiation uses: `IsHeatSemigroup d₃ Δ S` says
-that `S 0` is the identity, that `t ↦ S t h` solves the heat equation
-`∂ₜ = d₃ Δ` for every datum `h`, and that `S` has the semigroup property.
-`isHeatSemigroup_const` shows the bundle is satisfiable — on the zero
-Laplacian the constant semigroup satisfies it, and the statements below then
-say the classical linear chain trick — so none of them is vacuous.
+The repository's `MathlibExt.Analysis.PDE.NeumannCylinder` carries the
+Neumann data this needs: `IsSmoothBoundedDomain`, the weak Neumann Laplacian
+`HasNeumannLaplacian` on a space-time cylinder and the weak time derivative
+with an initial value `HasWeakTimeDerivInitial`. The Neumann heat propagator
+itself is not in the repository, and is characterized here by the properties
+that determine it — linearity, the semigroup law, `L^∞` contractivity, strong
+continuity at `0⁺` on continuous data, and solving the Neumann heat equation
+in the weak sense of that module with the given datum. `IsNeumannHeatPropagator`
+collects them, and `exists_neumannHeatPropagator` is the classical existence
+statement for a smooth bounded domain, so the statements below are not about
+an empty class of data.
 
-The movement equation for `u` is the same on both sides of the equivalence
-and is untouched by the source's lemma, so it does not appear here: what the
-lemma says is exactly that the convolution and the second equation of the
-system describe the same `v`.
+`SolvesPerceivedEquation` is the second equation of the system, in the weak
+Neumann form on every time window, and `IsPerceivedDensity` is the page's
+convolution. The movement equation for `u` is the same on both sides of the
+equivalence and is untouched by the lemma, so it does not appear.
 
 Sources: Hao Wang and Yurij Salmaniw, "Open problems in PDE models for
 knowledge-based animal movement via nonlocal perception and cognitive
 mapping", Journal of Mathematical Biology 86 (2023), article 71,
-https://doi.org/10.1007/s00285-023-01905-9: Section 2.3.2 with Equations
-(2.26) to (2.28) and Appendix A, Lemma A.1.
+https://doi.org/10.1007/s00285-023-01905-9, Section 2.3.2 with Equations
+(2.26) to (2.28) and Appendix A, Lemma A.1; the lemma is quoted from
+Junping Shi, Chuncheng Shi and Hao Wang, "Spatial movement with distributed
+memory", Journal of Mathematical Biology 82 (2021), article 33, Lemma 2.1,
+https://doi.org/10.1007/s00285-021-01588-0.
 -/
 
 namespace WantedExt.Biology.PopulationDynamics.WeakKernelMemoryWanted
 
-open Filter Topology
+open Filter Topology MeasureTheory Set
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
+open MathlibExt.Analysis.PDE.NeumannCylinder
 
-variable {X : Type*}
+variable {n : ℕ}
 
-/-- The Neumann heat semigroup of diffusivity `d₃` for the Laplacian `Δ`, as
-the data the source's computation uses: `S t h` is the solution at time `t`
-of the heat equation with datum `h`, it starts at `h`, and it composes. -/
-structure IsHeatSemigroup (d₃ : ℝ) (Δ : (X → ℝ) → X → ℝ)
-    (S : ℝ → (X → ℝ) → X → ℝ) : Prop where
+/-- The **Neumann heat propagator** of diffusivity `d₃` on `Ω`, characterized
+by the properties that determine it: `S 0` is the identity, `S t` is linear
+and `L^∞`-contractive, `S` has the semigroup law, `S t h` tends to `h` as
+`t → 0⁺` at every interior point for continuous data, and for every datum the
+space-time function `(x, t) ↦ S t h x` has a weak Neumann Laplacian on every
+cylinder and a weak time derivative `d₃` times it, with initial value `h`. -/
+structure IsNeumannHeatPropagator (Ω : Set (E n)) (d₃ : ℝ)
+    (S : ℝ → (E n → ℝ) → E n → ℝ) : Prop where
+  /-- The propagator starts at the datum. -/
   start : ∀ h, S 0 h = h
-  heat : ∀ h, ∀ t > (0 : ℝ), ∀ x,
-    HasDerivAt (fun s => S s h x) (d₃ * Δ (S t h) x) t
-  semigroup : ∀ h, ∀ t ≥ (0 : ℝ), ∀ s ≥ (0 : ℝ), S (t + s) h = S t (S s h)
+  /-- Each `S t` is linear in the datum. -/
+  linear : ∀ (a b : ℝ) (h k : E n → ℝ) (t : ℝ),
+    S t (fun x => a * h x + b * k x) = fun x => a * S t h x + b * S t k x
+  /-- Each `S t` is a contraction for the supremum norm on `Ω`. -/
+  contractive : ∀ (h : E n → ℝ) (M : ℝ), (∀ y ∈ Ω, |h y| ≤ M) →
+    ∀ t ≥ (0 : ℝ), ∀ x ∈ Ω, |S t h x| ≤ M
+  /-- The semigroup law. -/
+  semigroup : ∀ (h : E n → ℝ), ∀ t ≥ (0 : ℝ), ∀ s ≥ (0 : ℝ), S (t + s) h = S t (S s h)
+  /-- Strong continuity at `0⁺` on data continuous up to the boundary. -/
+  continuous_zero : ∀ h : E n → ℝ, ContinuousOn h (closure Ω) → ∀ x ∈ Ω,
+    Tendsto (fun t => S t h x) (𝓝[>] (0 : ℝ)) (𝓝 (h x))
+  /-- `(x, t) ↦ S t h x` solves the Neumann heat equation with datum `h`, in
+  the weak sense of `NeumannCylinder`. -/
+  heat : ∀ h : E n → ℝ, MemLp h 2 (volume.restrict Ω) → ∀ T > (0 : ℝ),
+    ∃ (DS : Fin n → E n × ℝ → ℝ) (L : E n × ℝ → ℝ),
+      HasNeumannLaplacian Ω T (fun z => S z.2 h z.1) DS L ∧
+        HasWeakTimeDerivInitial Ω T (fun z => S z.2 h z.1) (fun z => d₃ * L z) h
 
-/-- The hypotheses of `IsHeatSemigroup` are satisfiable: with the zero
-Laplacian the constant semigroup `S t h = h` satisfies all three, so the
-statements below are about a nonempty class of data. -/
-theorem isHeatSemigroup_const (d₃ : ℝ) :
-    IsHeatSemigroup (X := X) d₃ (fun _ _ => 0) (fun _ h => h) where
-  start := fun _ => rfl
-  heat := fun h t _ x => by simpa using hasDerivAt_const t (h x)
-  semigroup := fun _ _ _ _ _ => rfl
+/-- **The Neumann heat propagator exists** on a smooth bounded domain, for
+every positive diffusivity: the classical construction of the Neumann heat
+semigroup, which the repository does not carry. It is stated here so that the
+hypotheses below are known to be satisfiable.
 
-/-- The perceived density of the weak-kernel memory model: the convolution of
-the past of `u` with the Neumann heat kernel of diffusivity `d₃` and the weak
-temporal kernel `τ⁻¹ e^{-t/τ}`, written through the heat semigroup `S`. -/
-def IsPerceivedDensity (τ : ℝ) (S : ℝ → (X → ℝ) → X → ℝ) (u v : ℝ → X → ℝ) :
-    Prop :=
-  ∀ t x, v t x =
-    ∫ s in Set.Iic t, τ⁻¹ * Real.exp (-(t - s) / τ) * S (t - s) (u s) x
+Source: classical; used without proof by H. Wang and Y. Salmaniw, "Open
+problems in PDE models for knowledge-based animal movement via nonlocal
+perception and cognitive mapping", J. Math. Biol. 86 (2023), article 71,
+Section 2.3.2, where `G(d₃, x, y, t)` is the Neumann heat kernel of `Ω`. -/
+theorem_wanted exists_neumannHeatPropagator (Ω : Set (E n))
+    (hΩ : IsSmoothBoundedDomain Ω) (d₃ : ℝ) (hd : 0 < d₃) :
+    ∃ S : ℝ → (E n → ℝ) → E n → ℝ, IsNeumannHeatPropagator Ω d₃ S
 
-/-- The second equation of the Keller-Segel-type system,
-`∂ₜv = d₃ Δv + τ⁻¹ (u - v)`. -/
-def IsKellerSegelMemory (d₃ τ : ℝ) (Δ : (X → ℝ) → X → ℝ) (u v : ℝ → X → ℝ) :
-    Prop :=
-  ∀ t x, HasDerivAt (fun s => v s x) (d₃ * Δ (v t) x + τ⁻¹ * (u t x - v t x)) t
+/-- The **perceived density** of the weak-kernel memory model: the
+convolution of the past of `u` with the Neumann heat kernel and the weak
+temporal kernel `τ⁻¹ e^{-t/τ}`, written through the propagator `S`. -/
+def IsPerceivedDensity (Ω : Set (E n)) (τ : ℝ) (S : ℝ → (E n → ℝ) → E n → ℝ)
+    (u v : E n × ℝ → ℝ) : Prop :=
+  ∀ t : ℝ, ∀ x ∈ Ω,
+    v (x, t) = ∫ s in Iic t, τ⁻¹ * Real.exp (-(t - s) / τ) * S (t - s) (fun y => u (y, s)) x
+
+/-- The **second equation of the Keller-Segel-type system**,
+`∂ₜv = d₃ Δv + τ⁻¹ (u - v)` with Neumann boundary conditions, in the weak
+form of `NeumannCylinder` on every time window `(a, a + T)`, the initial
+value of the window being `v(·, a)`. -/
+def SolvesPerceivedEquation (Ω : Set (E n)) (d₃ τ : ℝ) (u v : E n × ℝ → ℝ) : Prop :=
+  ∀ (a : ℝ), ∀ T > (0 : ℝ),
+    ∃ (Dv : Fin n → E n × ℝ → ℝ) (L : E n × ℝ → ℝ),
+      HasNeumannLaplacian Ω T (fun z => v (z.1, z.2 + a)) Dv L ∧
+        HasWeakTimeDerivInitial Ω T (fun z => v (z.1, z.2 + a))
+          (fun z => d₃ * L z + τ⁻¹ * (u (z.1, z.2 + a) - v (z.1, z.2 + a)))
+          (fun x => v (x, a))
+
+/-- The regularity the source's computation needs of the density: continuous
+and bounded on the closed cylinder `Ω̄ × ℝ`, and square-integrable on `Ω` at
+every time. -/
+def IsAdmissibleDensity (Ω : Set (E n)) (u : E n × ℝ → ℝ) : Prop :=
+  ContinuousOn u (closure Ω ×ˢ (univ : Set ℝ)) ∧
+    (∃ M : ℝ, ∀ x ∈ Ω, ∀ t : ℝ, |u (x, t)| ≤ M) ∧
+    ∀ t : ℝ, MemLp (fun x => u (x, t)) 2 (volume.restrict Ω)
 
 /-- **The memory model is the Keller-Segel system** (Wang and Salmaniw,
-Lemma A.1). If the perceived density `v` is the space-time convolution of the
-past of `u` with the Neumann heat kernel and the weak temporal kernel, then
-`v` solves `∂ₜv = d₃ Δv + τ⁻¹ (u - v)`, so `(u, v)` solves the
-Keller-Segel-type system whenever `u` solves the movement equation.
+Lemma A.1, after Shi, Shi and Wang, Lemma 2.1). If the perceived density `v`
+is the space-time convolution of the past of an admissible `u`, then `v`
+solves `∂ₜv = d₃ Δv + τ⁻¹ (u - v)` with Neumann conditions, so `(u, v)`
+solves the Keller-Segel-type system for the movement equation, which is the
+same on both sides. The source derives the equation for `t > 0`; here it is
+stated on every time window, which is what the convolution over the whole
+past gives.
 
 Source: H. Wang and Y. Salmaniw, "Open problems in PDE models for
 knowledge-based animal movement via nonlocal perception and cognitive
 mapping", J. Math. Biol. 86 (2023), article 71, Appendix A, Lemma A.1, with
-Equations (2.26) to (2.28) of Section 2.3.2. -/
-theorem_wanted isKellerSegelMemory_of_isPerceivedDensity (d₃ τ : ℝ)
-    (hd : 0 < d₃) (hτ : 0 < τ) (Δ : (X → ℝ) → X → ℝ)
-    (S : ℝ → (X → ℝ) → X → ℝ) (hS : IsHeatSemigroup d₃ Δ S) (u v : ℝ → X → ℝ)
-    (hv : IsPerceivedDensity τ S u v) :
-    IsKellerSegelMemory d₃ τ Δ u v
+Equations (2.26) to (2.28) of Section 2.3.2; the lemma is quoted from J. Shi,
+C. Shi and H. Wang, "Spatial movement with distributed memory", J. Math.
+Biol. 82 (2021), article 33, Lemma 2.1. -/
+theorem_wanted solvesPerceivedEquation_of_isPerceivedDensity (Ω : Set (E n))
+    (hΩ : IsSmoothBoundedDomain Ω) (d₃ τ : ℝ) (hd : 0 < d₃) (hτ : 0 < τ)
+    (S : ℝ → (E n → ℝ) → E n → ℝ) (hS : IsNeumannHeatPropagator Ω d₃ S)
+    (u v : E n × ℝ → ℝ) (hu : IsAdmissibleDensity Ω u)
+    (hv : IsPerceivedDensity Ω τ S u v) :
+    SolvesPerceivedEquation Ω d₃ τ u v
 
-/-- **The Keller-Segel system is the memory model** (Wang and Salmaniw, Lemma
-A.1). Conversely, a pair `(u, v)` solving the second equation of the
-Keller-Segel-type system for every time, with `v` vanishing in the distant
-past, has `v` equal to the space-time convolution of the past of `u`, so `u`
-solves the memory model with its own past as history.
+/-- **The Keller-Segel system is the memory model** (Wang and Salmaniw,
+Lemma A.1, after Shi, Shi and Wang, Lemma 2.1). Conversely, a bounded pair
+`(u, v)` solving the second equation of the system at every time has `v`
+equal to the space-time convolution of the past of `u`, so `u` solves the
+memory model with its own past as history; the movement equation is the same
+on both sides. Boundedness, rather than decay at `-∞`, is assumed, so that
+the steady states and the periodic solutions of the source are included.
 
 Source: H. Wang and Y. Salmaniw, "Open problems in PDE models for
 knowledge-based animal movement via nonlocal perception and cognitive
 mapping", J. Math. Biol. 86 (2023), article 71, Appendix A, Lemma A.1, with
-Equations (2.26) to (2.28) of Section 2.3.2. -/
-theorem_wanted isPerceivedDensity_of_isKellerSegelMemory (d₃ τ : ℝ)
-    (hd : 0 < d₃) (hτ : 0 < τ) (Δ : (X → ℝ) → X → ℝ)
-    (S : ℝ → (X → ℝ) → X → ℝ) (hS : IsHeatSemigroup d₃ Δ S) (u v : ℝ → X → ℝ)
-    (hv : IsKellerSegelMemory d₃ τ Δ u v)
-    (hpast : ∀ x, Tendsto (fun t => v t x) atBot (𝓝 0)) :
-    IsPerceivedDensity τ S u v
+Equations (2.26) to (2.28) of Section 2.3.2; the lemma is quoted from J. Shi,
+C. Shi and H. Wang, "Spatial movement with distributed memory", J. Math.
+Biol. 82 (2021), article 33, Lemma 2.1. -/
+theorem_wanted isPerceivedDensity_of_solvesPerceivedEquation (Ω : Set (E n))
+    (hΩ : IsSmoothBoundedDomain Ω) (d₃ τ : ℝ) (hd : 0 < d₃) (hτ : 0 < τ)
+    (S : ℝ → (E n → ℝ) → E n → ℝ) (hS : IsNeumannHeatPropagator Ω d₃ S)
+    (u v : E n × ℝ → ℝ) (hu : IsAdmissibleDensity Ω u)
+    (hvreg : IsAdmissibleDensity Ω v)
+    (hv : SolvesPerceivedEquation Ω d₃ τ u v) :
+    IsPerceivedDensity Ω τ S u v
 
 /-- **Steady states correspond** (Wang and Salmaniw, Lemma A.1). A pair that
 does not change in time solves the second equation of the Keller-Segel-type
-system exactly when `v` is the perceived density of the constant past of `u`,
-which for a steady state is `d₃ Δv + τ⁻¹ (u - v) = 0`.
+system exactly when `v₀` is the perceived density of the constant past of
+`u₀`, which is the resolvent identity
+`v₀ = ∫₀^∞ τ⁻¹ e^{-r/τ} S(r) u₀ dr`.
 
 Source: H. Wang and Y. Salmaniw, "Open problems in PDE models for
 knowledge-based animal movement via nonlocal perception and cognitive
-mapping", J. Math. Biol. 86 (2023), article 71, Appendix A, Lemma A.1. -/
-theorem_wanted steadyState_iff (d₃ τ : ℝ) (hd : 0 < d₃) (hτ : 0 < τ)
-    (Δ : (X → ℝ) → X → ℝ) (S : ℝ → (X → ℝ) → X → ℝ)
-    (hS : IsHeatSemigroup d₃ Δ S) (u₀ v₀ : X → ℝ) :
-    IsKellerSegelMemory d₃ τ Δ (fun _ => u₀) (fun _ => v₀) ↔
-      ∀ x, d₃ * Δ v₀ x + τ⁻¹ * (u₀ x - v₀ x) = 0
+mapping", J. Math. Biol. 86 (2023), article 71, Appendix A, Lemma A.1 (the
+correspondence of steady states and periodic solutions). -/
+theorem_wanted steadyState_iff (Ω : Set (E n)) (hΩ : IsSmoothBoundedDomain Ω)
+    (d₃ τ : ℝ) (hd : 0 < d₃) (hτ : 0 < τ) (S : ℝ → (E n → ℝ) → E n → ℝ)
+    (hS : IsNeumannHeatPropagator Ω d₃ S) (u₀ v₀ : E n → ℝ)
+    (hu : IsAdmissibleDensity Ω fun z => u₀ z.1)
+    (hv : IsAdmissibleDensity Ω fun z => v₀ z.1) :
+    SolvesPerceivedEquation Ω d₃ τ (fun z => u₀ z.1) (fun z => v₀ z.1) ↔
+      ∀ x ∈ Ω, v₀ x = ∫ r in Ioi (0 : ℝ), τ⁻¹ * Real.exp (-r / τ) * S r u₀ x
 
 end WantedExt.Biology.PopulationDynamics.WeakKernelMemoryWanted
