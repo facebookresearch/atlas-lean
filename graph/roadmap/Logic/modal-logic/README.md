@@ -21,7 +21,7 @@ Logics of necessity and possibility interpreted on Kripke models, their axiomati
 - [Standard translation of modal logic](standard-translation-of-modal-logic/README.md)
 
 - [Intuitionistic modal logics CK and IK](intuitionistic-modal-logic/README.md)
-- [ALC as multimodal K_m](alc-as-multimodal-k-m.md)
+- [ALC and multimodal K](alc-and-multimodal-k/README.md)
 - [Description logics](description-logics/README.md)
 
 - [Finite action models](finite-action-models/README.md)
