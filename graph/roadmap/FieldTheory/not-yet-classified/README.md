@@ -15,3 +15,4 @@ Topics added since this subject's fields were last revised.
 - [Hilbert's Theorem 90 for Galois extensions, in cocycle form](is-mul-coboundary-of-is-mul-cocycle-of-i.md)
 - [Hilbert90 Involution](exists-eq-inv-mul-of-mul-apply-eq-one.md)
 - [Semilinear Descent](exists-basis-base-change-forall-apply-eq.md)
+- [Splitting subspaces of finite field extensions](splitting-subspaces-of-finite-field-extensions/README.md)
