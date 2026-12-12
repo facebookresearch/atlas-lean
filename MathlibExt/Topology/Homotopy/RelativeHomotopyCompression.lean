@@ -21,7 +21,7 @@ fixes the whole boundary of the disk, not just its basepoint.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §4.1, p. 343.
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.1, p. 343.
   Page numbers here are those of that edition.
 -/
 

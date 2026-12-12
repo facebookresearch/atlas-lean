@@ -4,5 +4,6 @@ It is not the case that there are real constants $D$ and $c > 0$ such that for e
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #803, https://www.erdosproblems.com/803.
-- N. Alon, Problems and results in extremal combinatorics. II, Discrete Math. 308 (2008), 4460–4472, Section 2, Proposition 2.1.
+- T. F. Bloom, Erdős Problems, Problem #803, https://www.erdosproblems.com/803. This is the prescribed-order formulation. The proof here uses equal-sized layers and does not need a balance condition at the prescribed order.
+- N. Alon, Problems and results in extremal combinatorics. II, Discrete Math. 308 (2008), 4460–4472, Section 2, Proposition 2.1. See the [proof, pp. 2–4](https://web.math.princeton.edu/~nalon/PDFS/extremalII1.pdf#page=2): Alon states the Erdős–Simonovits question in the prescribed-order form, with base-two logarithms, and disproves it by a simultaneous bound for balanced subgraphs, not by the fixed-order unrestricted bound proved here.
+- P. Erdős and M. Simonovits, *Some extremal problems in graph theory*, [Open Problems, p. 389](https://static.renyi.hu/~miki/1970-22ErdSimCube.pdf#page=13), ask for some balanced subgraph of growing order, not for a subgraph of each prescribed order.
