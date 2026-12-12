@@ -106,8 +106,8 @@ theorem fiber_eq_singleton_iff_of_closed_euclidean {r : ℕ} {P Y Ω : Type*} [M
     (hlsc : LowerSemicontinuous fun p => klDiv (law (φ p)) (law (φ p₀)))
     (hsep : ∀ p, law (φ p) = law (φ p₀) → φ p = φ p₀) :
     φ ⁻¹' {φ p₀} = {p₀} ↔ ∀ δ > 0, 0 < sloppinessDenominator (law ∘ φ) p₀ δ := by
-  letI : ProperSpace s := ProperSpace.of_isClosed hs
-  letI : ProperSpace P := hanti.properSpace hlip.continuous e.surjective
+  let : ProperSpace s := ProperSpace.of_isClosed hs
+  let : ProperSpace P := hanti.properSpace hlip.continuous e.surjective
   exact fiber_eq_singleton_iff_pos_denominator φ law p₀ (fun δ _ => isCompact_sphere _ δ) hlsc hsep
 
 /-- **Squared-mean Gaussian counterexample.** On the real line with its Euclidean metric and
@@ -126,14 +126,18 @@ theorem squaredMeanGaussian_counterexample :
   dsimp only
   have hformula (p : ℝ) : klDiv (gaussianReal (p ^ 2) 1) (gaussianReal ((1 : ℝ) ^ 2) 1) =
       ENNReal.ofReal ((p ^ 2 - 1) ^ 2 / 2) := by
-    simpa using MathlibExt.InformationTheory.ScalarGaussianKL.klDiv_gaussianReal_same_variance
-      (p ^ 2) (1 ^ 2) 1 zero_lt_one
+    rw [MathlibExt.InformationTheory.ScalarGaussianKL.klDiv_gaussianReal_same_variance
+      (p ^ 2) ((1 : ℝ) ^ 2) (1 : ℝ≥0) zero_lt_one]
+    simp only [one_pow, NNReal.coe_one, mul_one]
   refine ⟨rfl, hformula, ?_, le_antisymm ?_ bot_le⟩
-  · simp_rw [hformula]
-    exact ENNReal.continuous_ofReal.comp (by fun_prop)
+  · simp only [hformula]
+    exact ENNReal.continuous_ofReal.comp
+      (((continuous_id.pow 2).sub continuous_const).pow 2 |>.div_const 2)
   · have hmem : (-1 : ℝ) ∈ sphere (1 : ℝ) 2 := by norm_num [mem_sphere, Real.dist_eq]
-    refine (sInf_le ⟨-1, hmem, rfl⟩).trans ?_
-    change klDiv (gaussianReal ((-1 : ℝ) ^ 2) 1) (gaussianReal ((1 : ℝ) ^ 2) 1) ≤ 0
+    have hle : sloppinessDenominator (fun p : ℝ => gaussianReal (p ^ 2) 1) 1 2 ≤
+        klDiv (gaussianReal ((-1 : ℝ) ^ 2) 1) (gaussianReal ((1 : ℝ) ^ 2) 1) :=
+      sInf_le ⟨-1, hmem, rfl⟩
+    apply hle.trans_eq
     rw [hformula]
     norm_num
 
