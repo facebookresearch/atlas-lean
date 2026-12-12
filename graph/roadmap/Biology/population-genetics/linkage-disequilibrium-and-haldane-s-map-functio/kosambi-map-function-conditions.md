@@ -6,10 +6,6 @@ $$r_K(0) = 0, \qquad r_K'(d) \ge 0 \ \text{for every real } d, \qquad r_K'(0) = 
 
 $$r_K''(d) \le 0 \ \text{for every } d \ge 0, \qquad \lim_{d \to \infty} r_K(d) = \tfrac12.$$
 
-## Depends on
-
-- [Kosambi's map function](kosambi.md)
-
 ## Remarks
 
 These are Zhao and Speed's condition (A), (A1)–(A5), for a function defined on $[0, \infty)$ (p. 1371). Writing
