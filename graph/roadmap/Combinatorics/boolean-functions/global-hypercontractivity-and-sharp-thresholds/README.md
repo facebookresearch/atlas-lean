@@ -1,6 +1,6 @@
 # Global Hypercontractivity and Sharp Thresholds
 
-- [Global functions on the p-biased cube](pbiased-global-function.md)
+- [Measure globalness on the p-biased cube](pbiased-global-function.md)
 - [Ordinary hypercontractivity degrades as p tends to zero](failure-of-hypercontractivity-small-p.md)
 - [Globalness is equivalent to small generalized influences](global-vs-generalized-influence.md)
 - [Keevash–Lifshitz–Long–Minzer: hypercontractivity for global functions](kllm-global-hypercontractivity.md)
