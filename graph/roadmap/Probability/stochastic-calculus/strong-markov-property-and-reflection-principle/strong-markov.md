@@ -13,5 +13,5 @@ Brownian motion and is independent of the $\sigma$-algebra $\mathcal F_T$ of eve
 
 ## Sources
 
-- J.-F. Le Gall, *Intégration, Probabilités et Processus Aléatoires*, lecture notes, École normale supérieure, Théorème 14.5.1.
-- J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Graduate Texts in Mathematics 274, Springer, 2016, Chapter 2, section "The strong Markov property of Brownian motion".
+- J.-F. Le Gall, *Intégration, Probabilités et Processus Aléatoires*, lecture notes, École normale supérieure, Théorème 14.5.1, pp. 230–231, <https://www.imo.universite-paris-saclay.fr/~jean-francois.le-gall/IPPA2.pdf>.
+- J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Graduate Texts in Mathematics 274, Springer, 2016, Chapter 2, section "The strong Markov property of Brownian motion" (not read; unverified).
