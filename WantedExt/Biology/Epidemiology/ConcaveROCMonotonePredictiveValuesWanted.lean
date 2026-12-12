@@ -50,9 +50,11 @@ a null event and is undefined, so the predictive-value claims are restricted to 
 
 The source's continuity assumption on `X` is read as `NoAtoms`, and its risk function as the
 version `R` of the conditional probability that the hypothesis `hR` defines. The source assumes
-`Se > 0` and `Sp > 0` throughout; the statement does not assume them. The equivalences with
-independence, and the strict forms of the monotonicity claims, are the page's reading of the
-source's theorems; the source does not state them in this form.
+`Se > 0` and `Sp > 0` throughout; the statement does not assume them. For a general test, the
+source states that the result is independent of disease if and only if `Se - (1 - Sp) = 0`, and
+that `PPV = p` and `NPV = 1 - p` in that case; the converse directions for `PPV` and `NPV`, and
+the strict forms of the monotonicity claims, are the page's reading, and the source does not
+state them.
 
 Source: H. Wang, B. Wang, X. Zhang and C. Feng, "Relations among sensitivity, specificity and
 predictive values of medical tests based on biomarkers", General Psychiatry 34 (2021), e100453,
