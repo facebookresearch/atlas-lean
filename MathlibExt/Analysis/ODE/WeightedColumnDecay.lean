@@ -54,7 +54,8 @@ private theorem sup_signed_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (w x : 
       (Finset.mem_univ s))
 
 /-- **Weighted ℓ¹ estimate for a cooperative linear equation.** Let the index set be finite,
-let all weights `wᵢ` be positive, and on `[a,b]` let `zᵢ` have derivative `∑ⱼ Aᵢⱼ(t) zⱼ(t)`.
+let `a ≤ b`, and let all weights `wᵢ` be positive. At every `t ∈ [a,b]`, including both
+endpoints, assume each real-time coordinate `zᵢ` has the two-sided derivative `∑ⱼ Aᵢⱼ(t) zⱼ(t)`.
 If throughout the interval the off-diagonal coefficients are nonnegative and every weighted
 column sum satisfies `∑ᵢ wᵢ Aᵢⱼ(t) ≤ k wⱼ`, then the final weighted ℓ¹ norm is bounded by its
 initial value times `exp(k(b−a))`. No regularity of the coefficients beyond these hypotheses
