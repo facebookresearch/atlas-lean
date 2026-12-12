@@ -13,12 +13,11 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.MeasureTheory.Measure.DiracProba
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 
 /-!
 # Phase transitions of chase-escape SIR dynamics on the complete graph
@@ -28,8 +27,8 @@ public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 
 namespace WantedExt.Biology.ChaseEscapeCompleteGraphWanted
 
-open Filter MeasureTheory ProbabilityTheory Topology
-open scoped Asymptotics BoundedContinuousFunction ENNReal NNReal
+open Filter Finset Matrix MeasureTheory ProbabilityTheory Topology
+open scoped Asymptotics BoundedContinuousFunction ENNReal
 
 /-- Configurations of the complete graph `K_{N+2}` on `N + 2` vertices, with states
 `0` susceptible, `1` infected and `2` recovered. -/
@@ -37,53 +36,50 @@ abbrev Configuration (N : ℕ) := Fin (N + 2) → Fin 3
 
 /-- The number of vertices of `K_{N+2}` in state `i` in the configuration `ξ`. -/
 def stateCount (N : ℕ) (i : Fin 3) (ξ : Configuration N) : ℕ :=
-  (Finset.univ.filter fun v => ξ v = i).card
+  (univ.filter fun v => ξ v = i).card
 
-/-- The generator of the chase-escape process of infection rate `lam` on `K_{N+2}`, stopped
-once no susceptible or no infected vertex remains. A susceptible vertex becomes infected at
-`lam` times the number of its infected neighbours, an infected vertex becomes recovered at the
-number of its recovered neighbours, and every rate vanishes at an absorbing configuration. -/
-noncomputable def generator (N : ℕ) (lam : ℝ) (f : Configuration N → ℝ)
-    (ξ : Configuration N) : ℝ :=
+/-- The total rate of a single transition `ξ → η` of the chase-escape process of infection
+rate `lam` on `K_{N+2}`, stopped once no susceptible or no infected vertex remains: a
+susceptible vertex `v` turns infected at `lam` times the number of its infected neighbours,
+an infected vertex `v` turns recovered at the number of its recovered neighbours, the
+neighbours of `v` being all the other vertices, and every rate out of an absorbing
+configuration is `0`. -/
+noncomputable def jumpRate (N : ℕ) (lam : ℝ) (ξ η : Configuration N) : ℝ :=
   if stateCount N 0 ξ = 0 ∨ stateCount N 1 ξ = 0 then 0
   else ∑ v : Fin (N + 2),
-    if ξ v = 0 then
-      lam * ((Finset.univ.filter fun u => u ≠ v ∧ ξ u = 1).card : ℝ) *
-        (f (Function.update ξ v 1) - f ξ)
-    else if ξ v = 1 then
-      ((Finset.univ.filter fun u => u ≠ v ∧ ξ u = 2).card : ℝ) *
-        (f (Function.update ξ v 2) - f ξ)
-    else 0
+    ((if ξ v = 0 ∧ η = Function.update ξ v 1 then
+        lam * ((univ.filter fun u => u ≠ v ∧ ξ u = 1).card : ℝ) else 0) +
+      (if ξ v = 1 ∧ η = Function.update ξ v 2 then
+        ((univ.filter fun u => u ≠ v ∧ ξ u = 2).card : ℝ) else 0))
+
+/-- The rate matrix of the stopped chase-escape process of infection rate `lam` on `K_{N+2}`:
+off the diagonal the single-transition rates, and on the diagonal minus the total rate out of
+the configuration. It is a rate matrix (`IsRateMatrix`) whenever `lam ≥ 0`. -/
+noncomputable def rateMatrix (N : ℕ) (lam : ℝ) :
+    Matrix (Configuration N) (Configuration N) ℝ :=
+  fun ξ η => if η = ξ then -∑ ζ ∈ univ.erase ξ, jumpRate N lam ξ ζ else jumpRate N lam ξ η
 
 /-- The initial configuration of `K_{N+2}`: the vertex `0` is infected, the vertex `1` is
 recovered, and the remaining `N` vertices are susceptible. -/
 def initialConfiguration (N : ℕ) : Configuration N :=
   fun v => if v = 0 then 1 else if v = 1 then 2 else 0
 
-/-- `IsChaseEscapeLaw N lam μ` says that `μ t` is the law at time `t` of the chase-escape
-process of infection rate `lam` on `K_{N+2}`, stopped once no susceptible or no infected
-vertex remains, started from `initialConfiguration N`: it starts at that configuration and
-its Kolmogorov forward equations hold at every nonnegative time, for every observable. -/
-def IsChaseEscapeLaw (N : ℕ) (lam : ℝ) (μ : ℝ → ProbabilityMeasure (Configuration N)) : Prop :=
-  μ 0 = diracProba (initialConfiguration N) ∧
-    ∀ (f : Configuration N → ℝ) (t : ℝ), 0 ≤ t →
-      HasDerivWithinAt (fun s => ∫ ξ, f ξ ∂(μ s).toMeasure)
-        (∫ ξ, generator N lam f ξ ∂(μ t).toMeasure) (Set.Ici 0) t
-
 /-- `IsFinalLaw N lam ν` says that `ν` is the law of the configuration of `K_{N+2}` at
-absorption: the limit in distribution, as the time tends to infinity, of the one-time laws of
-a stopped chase-escape process of infection rate `lam` started from `initialConfiguration N`. -/
+absorption: for every configuration `ξ`, the probability of being at `ξ` at time `t`, for the
+continuous-time Markov chain with generator `rateMatrix N lam` started from
+`initialConfiguration N`, tends to `ν {ξ}` as `t` tends to infinity. -/
 def IsFinalLaw (N : ℕ) (lam : ℝ) (ν : ProbabilityMeasure (Configuration N)) : Prop :=
-  ∃ μ : ℝ → ProbabilityMeasure (Configuration N),
-    IsChaseEscapeLaw N lam μ ∧ Tendsto μ atTop (𝓝 ν)
+  ∀ ξ : Configuration N,
+    Tendsto (fun t => ctmcTransition (rateMatrix N lam) t (initialConfiguration N) ξ) atTop
+      (𝓝 (ν.toMeasure.real {ξ}))
 
 /-- The law of `E ^ a`, for `E` an exponential variable of parameter `1`. -/
 noncomputable def expPowLaw (a : ℝ) : Measure ℝ := (expMeasure 1).map fun x => x ^ a
 
-/-- The law of an exponential variable whose parameter is an independent variable of law
+/-- The law of an exponential variable whose rate is an independent variable of law
 `expPowLaw (1 / lam)`, that is, the mixture of the laws `expMeasure θ` over `θ` distributed
 as `expPowLaw (1 / lam)`. -/
-noncomputable def expRandomParamLaw (lam : ℝ) : Measure ℝ :=
+noncomputable def expRandomRateLaw (lam : ℝ) : Measure ℝ :=
   (expPowLaw (1 / lam)).bind expMeasure
 
 /-- The measure `(1/2) δ₁ + (1 + x)⁻² 1_[0,1](x) dx` on `ℝ`: an atom of mass `1/2` at `1`
@@ -115,7 +111,7 @@ and `stateCount N 2` of susceptible, infected and recovered vertices at absorpti
   converges in distribution to `recoveredCriticalLaw` and `I⁽ᴺ⁾ / N` converges in
   distribution to `infectedCriticalLaw`;
 * for `lam > 1`, `S⁽ᴺ⁾` tends to `0` in probability and both `R⁽ᴺ⁾ / N ^ (1 / lam)` and
-  `(N - I⁽ᴺ⁾) / N ^ (1 / lam)` converge in distribution to `expRandomParamLaw lam`;
+  `(N - I⁽ᴺ⁾) / N ^ (1 / lam)` converge in distribution to `expRandomRateLaw lam`;
 * the mean final numbers have two further transitions inside `0 < lam < 1`: `𝔼[I⁽ᴺ⁾]` tends
   to `0` for `lam < 1/2`, tends to `1` for `lam = 1/2` and is equivalent to
   `Γ(1 + 1/lam) N ^ (2 - 1/lam) / 2` for `1/2 < lam < 1`, while `N - 𝔼[R⁽ᴺ⁾]` is equivalent
@@ -131,9 +127,10 @@ quantity exceeds a positive `ε`.
 Source: Igor Kortchemski, "A predator-prey SIR type dynamics on large complete graphs with
 three phase transitions", Stochastic Processes and their Applications 125(3) (2015),
 886-917, https://doi.org/10.1016/j.spa.2014.10.005; arXiv:1312.5678, Theorems 1-4 of the
-Introduction and Theorems 5-7 of Section 4.1. The limit law of `I⁽ᴺ⁾ / N` at `lam = 1`
-carries the atom of mass `1/2` at `0` that the source's display (5) leaves out, since the
-infection dies out with limiting probability `1/2` and then `I⁽ᴺ⁾ = 0`. -/
+Introduction and Theorem 6 (i) and Theorem 7 (i)-(ii) of Section 4.1. The limit law of
+`I⁽ᴺ⁾ / N` at `lam = 1` carries the atom of mass `1/2` at `0` that the source's display (5)
+leaves out, since the infection dies out with limiting probability `1/2` and then
+`I⁽ᴺ⁾ = 0`. -/
 theorem_wanted phase_transitions (lam : ℝ) (hlam : 0 < lam)
     (ν : ∀ N : ℕ, ProbabilityMeasure (Configuration N))
     (hν : ∀ N : ℕ, IsFinalLaw N lam (ν N)) :
@@ -169,11 +166,11 @@ theorem_wanted phase_transitions (lam : ℝ) (hlam : 0 < lam)
             atTop (𝓝 0)) ∧
         (∀ g : ℝ →ᵇ ℝ, Tendsto
           (fun N => ∫ ξ, g ((stateCount N 2 ξ : ℝ) / (N : ℝ) ^ (1 / lam)) ∂(ν N).toMeasure)
-          atTop (𝓝 (∫ x, g x ∂expRandomParamLaw lam))) ∧
+          atTop (𝓝 (∫ x, g x ∂expRandomRateLaw lam))) ∧
         ∀ g : ℝ →ᵇ ℝ, Tendsto
           (fun N => ∫ ξ, g (((N : ℝ) - stateCount N 1 ξ) / (N : ℝ) ^ (1 / lam))
             ∂(ν N).toMeasure)
-          atTop (𝓝 (∫ x, g x ∂expRandomParamLaw lam))) ∧
+          atTop (𝓝 (∫ x, g x ∂expRandomRateLaw lam))) ∧
     ((lam < 1 / 2 →
         Tendsto (fun N => ∫ ξ, (stateCount N 1 ξ : ℝ) ∂(ν N).toMeasure) atTop (𝓝 0)) ∧
       (lam = 1 / 2 →
