@@ -8,14 +8,14 @@ A cyclic group family is a uniform polynomial-time setup, together with polynomi
 - for each $d \in D$, a finite commutative group $G_d$, an order $q_d \ge 1$ and a generator $g_d \in G_d$;
 - a bitstring encoding of the pairs $(d, x)$ with $x \in G_d$, the *input encoding*, fixed before the algorithms below.
 
-*Candidate algorithms* consist of:
+[*Candidate algorithms*](group-family-algorithms.md) consist of:
 
 - an element encoding $\mathrm{enc}_d : G_d \to \{0,1\}^*$;
 - a sampler that maps the security parameter in unary, $1^n$, and a string of random bits to a description, with a polynomial $\rho$ giving the number $\rho(n)$ of random bits;
 - maps $d \mapsto \mathrm{gen}(d)$, a bit string, and $d \mapsto \mathrm{ord}(d)$, a natural number;
 - multiplication $\mathrm{mul}(d, s, t)$, inversion $\mathrm{inv}(d, s)$ and an equality test $\mathrm{eq}(d, s, t)$ on bit strings.
 
-The *setup* at $n$ runs the sampler on $1^n$ and $\rho(n)$ uniformly random bits. A description $d$ is *possible at $n$* when setup at $n$ outputs it with positive probability.
+The [*setup*](setup.md) at $n$ runs the sampler on $1^n$ and $\rho(n)$ uniformly random bits. A description $d$ is *possible at $n$* when setup at $n$ outputs it with positive probability.
 
 **Definition.** The candidate algorithms form a *cyclic group family* when the following hold.
 
@@ -29,9 +29,13 @@ The *setup* at $n$ runs the sampler on $1^n$ and $\rho(n)$ uniformly random bits
    - $\mathrm{mul}(d, \mathrm{enc}_d(x), \mathrm{enc}_d(y)) = \mathrm{enc}_d(xy)$ and $\mathrm{inv}(d, \mathrm{enc}_d(x)) = \mathrm{enc}_d(x^{-1})$ for all $x, y \in G_d$;
    - $\mathrm{eq}(d, \mathrm{enc}_d(x), \mathrm{enc}_d(y))$ is true exactly when $x = y$.
 
-A cyclic group family is *prime-order* when, in addition, $q_d$ is prime for every $n$ and every description $d$ possible at $n$.
+A cyclic group family is *prime-order* when, in addition, it [has prime order](has-prime-order.md): $q_d$ is prime for every $n$ and every description $d$ possible at $n$.
 
-A cyclic group family is *decodable* when, in addition, there is a polynomial-time computable recognizer $r$ such that, for every $n$, every description $d$ possible at $n$ and every bit string $s$, $r(d, s)$ is true exactly when $s = \mathrm{enc}_d(x)$ for some $x \in G_d$.
+A cyclic group family is *decodable* when, in addition, it [has a decodable encoding](has-decodable-encoding.md): there is a polynomial-time computable recognizer $r$ such that, for every $n$, every description $d$ possible at $n$ and every bit string $s$, $r(d, s)$ is true exactly when $s = \mathrm{enc}_d(x)$ for some $x \in G_d$.
+
+## Related topics
+
+- Experiments relative to the setup law: the [discrete-logarithm](dlog-game.md), [CDH](cdh-game.md), [real DDH](ddh-real.md) and [random DDH](ddh-rand.md) experiments averaged over the setup.
 
 ## Sources
 
