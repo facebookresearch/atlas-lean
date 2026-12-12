@@ -137,50 +137,45 @@ private theorem euler5 (p : ℕ) [Fact p.Prime] :
   have h := legendreSym.eq_pow p ((5 : ℕ) : ℤ)
   simpa [Int.cast_natCast] using h
 
+/-- For a prime `p > 5`, `5 ^ (p / 2)` in `ZMod p` equals the Legendre symbol
+`legendreSym 5 (p % 5)`, by Euler's criterion and quadratic reciprocity. -/
+private theorem pow5_eq_legendreSym_mod_five (p : ℕ) (hp : p.Prime) (hp5 : 5 < p) :
+    (5 : ZMod p) ^ (p / 2) = ((legendreSym 5 ((p % 5 : ℕ) : ℤ) : ℤ) : ZMod p) := by
+  have : Fact p.Prime := ⟨hp⟩
+  rw [← euler5 p, legendre5_flip p hp5, legendreSym.mod 5 ((p : ℕ) : ℤ)]
+  push_cast
+  rfl
+
 private theorem pow5_eq_one (p : ℕ) (hp : p.Prime) (hp5 : 5 < p)
     (hcase : p % 5 = 1 ∨ p % 5 = 4) : (5 : ZMod p) ^ (p / 2) = 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hflip := legendre5_flip p hp5
-  have heuler := euler5 p
-  have hne : ((p : ℕ) : ZMod 5) ≠ 0 := by
-    intro hz
-    rw [ZMod.natCast_eq_zero_iff] at hz
-    have hdvd : 5 ∣ p := hz
-    have heq := (Nat.prime_dvd_prime_iff_eq Nat.prime_five hp).mp hdvd
-    omega
-  have hcast : ((p : ℕ) : ZMod 5) = ((p % 5 : ℕ) : ZMod 5) :=
-    (ZMod.natCast_eq_natCast_iff p (p % 5) 5).mpr (Nat.mod_modEq p 5).symm
-  have hsq : IsSquare ((p : ℕ) : ZMod 5) := by
+  have hne : ((p % 5 : ℕ) : ZMod 5) ≠ 0 := by
+    rcases hcase with h | h <;> rw [h] <;> decide
+  have hsq : IsSquare ((p % 5 : ℕ) : ZMod 5) := by
     rcases hcase with h1 | h4
-    · rw [hcast, h1, Nat.cast_one]
+    · rw [h1, Nat.cast_one]
       exact ⟨1, by simp⟩
-    · rw [hcast, h4]
+    · rw [h4]
       exact ⟨(2 : ZMod 5), by decide⟩
-  have hval : legendreSym 5 ((p : ℕ) : ℤ) = 1 := (legendreSym.eq_one_iff' 5 hne).mpr hsq
-  rw [hflip, hval] at heuler
-  simpa using heuler.symm
+  have hval : legendreSym 5 ((p % 5 : ℕ) : ℤ) = 1 := (legendreSym.eq_one_iff' 5 hne).mpr hsq
+  rw [pow5_eq_legendreSym_mod_five p hp hp5, hval]
+  simp
 
 private theorem pow5_eq_neg_one (p : ℕ) (hp : p.Prime) (hp5 : 5 < p)
     (hcase : p % 5 = 2 ∨ p % 5 = 3) : (5 : ZMod p) ^ (p / 2) = -1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hflip := legendre5_flip p hp5
-  have heuler := euler5 p
-  have hcast : ((p : ℕ) : ZMod 5) = ((p % 5 : ℕ) : ZMod 5) :=
-    (ZMod.natCast_eq_natCast_iff p (p % 5) 5).mpr (Nat.mod_modEq p 5).symm
-  have hnsq : ¬ IsSquare ((p : ℕ) : ZMod 5) := by
+  have hnsq : ¬ IsSquare ((p % 5 : ℕ) : ZMod 5) := by
     rcases hcase with h2 | h3
-    · rw [hcast, h2]
+    · rw [h2]
       intro hsq
       obtain ⟨r, hr⟩ := hsq
       fin_cases r <;> revert hr <;> decide
-    · rw [hcast, h3]
+    · rw [h3]
       intro hsq
       obtain ⟨r, hr⟩ := hsq
       fin_cases r <;> revert hr <;> decide
-  have hval : legendreSym 5 ((p : ℕ) : ℤ) = -1 :=
+  have hval : legendreSym 5 ((p % 5 : ℕ) : ℤ) = -1 :=
     (legendreSym.eq_neg_one_iff' 5).mpr hnsq
-  rw [hflip, hval] at heuler
-  simpa using heuler.symm
+  rw [pow5_eq_legendreSym_mod_five p hp hp5, hval]
+  simp
 
 /-- **Sum of the first $p$ Fibonacci numbers modulo a prime $p$.** Let $p > 5$ be a prime, let
 $F_i$ denote the $i$-th Fibonacci number, with $F_1 = F_2 = 1$, and let
@@ -205,39 +200,29 @@ public theorem sum_fib_mod_prime_eq_and_not_dvd
   have hfib1 : 1 ≤ Nat.fib (p + 2) := by
     have hpos : 0 < Nat.fib (p + 2) := Nat.fib_pos.mpr (by omega)
     omega
-  have hadd : ((Nat.fib (p + 2) : ℕ) : ZMod p) =
-      ((Nat.fib p : ℕ) : ZMod p) + ((Nat.fib (p + 1) : ℕ) : ZMod p) := by
+  have hfib2 : 2 * ((Nat.fib (p + 2) : ℕ) : ZMod p) = 3 * (5 : ZMod p) ^ (p / 2) + 1 := by
     rw [Nat.fib_add_two, Nat.cast_add]
+    linear_combination 2 * hkey.1 + hkey.2
   have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod p hp5
   have h1 : (p % 5 = 1 ∨ p % 5 = 4) → (∑ i ∈ Finset.Icc 1 p, Nat.fib i) % p = 1 := by
     intro hcase
     have he : (5 : ZMod p) ^ (p / 2) = 1 := pow5_eq_one p hp hp5 hcase
-    have hF : ((Nat.fib (p + 2) : ℕ) : ZMod p) = 2 := by
-      apply mul_left_cancel₀ h2ne
-      rw [hadd]
-      linear_combination 2 * hkey.1 + hkey.2 + 3 * he
+    have hF : ((Nat.fib (p + 2) : ℕ) : ZMod p) = 2 :=
+      mul_left_cancel₀ h2ne (by linear_combination hfib2 + 3 * he)
     have hS1 : ((∑ i ∈ Finset.Icc 1 p, Nat.fib i : ℕ) : ZMod p) = 1 := by
       rw [hsum, Nat.cast_sub hfib1, hF]
       ring
-    have hmod : (∑ i ∈ Finset.Icc 1 p, Nat.fib i) ≡ 1 [MOD p] :=
-      (ZMod.natCast_eq_natCast_iff _ _ _).mp (by simpa using hS1)
-    calc (∑ i ∈ Finset.Icc 1 p, Nat.fib i) % p = 1 % p := hmod
-      _ = 1 := Nat.mod_eq_of_lt (by omega)
+    rw [← ZMod.val_natCast, hS1, ZMod.val_one_eq_one_mod, Nat.mod_eq_of_lt (by omega)]
   have h2 : (p % 5 = 2 ∨ p % 5 = 3) → (∑ i ∈ Finset.Icc 1 p, Nat.fib i) % p = p - 2 := by
     intro hcase
     have he : (5 : ZMod p) ^ (p / 2) = -1 := pow5_eq_neg_one p hp hp5 hcase
-    have hF : ((Nat.fib (p + 2) : ℕ) : ZMod p) = -1 := by
-      apply mul_left_cancel₀ h2ne
-      rw [hadd]
-      linear_combination 2 * hkey.1 + hkey.2 + 3 * he
+    have hF : ((Nat.fib (p + 2) : ℕ) : ZMod p) = -1 :=
+      mul_left_cancel₀ h2ne (by linear_combination hfib2 + 3 * he)
     have hS2 : ((∑ i ∈ Finset.Icc 1 p, Nat.fib i : ℕ) : ZMod p) = ((p - 2 : ℕ) : ZMod p) := by
       rw [hsum, Nat.cast_sub hfib1, hF, Nat.cast_sub (show 2 ≤ p by omega),
         ZMod.natCast_self]
       ring
-    have hmod : (∑ i ∈ Finset.Icc 1 p, Nat.fib i) ≡ (p - 2) [MOD p] :=
-      (ZMod.natCast_eq_natCast_iff _ _ _).mp hS2
-    calc (∑ i ∈ Finset.Icc 1 p, Nat.fib i) % p = (p - 2) % p := hmod
-      _ = p - 2 := Nat.mod_eq_of_lt (by omega)
+    rw [← ZMod.val_natCast, hS2, ZMod.val_cast_of_lt (by omega)]
   have h3 : ¬ p ∣ (∑ i ∈ Finset.Icc 1 p, Nat.fib i) := by
     intro hdvd
     have hmod0 : (∑ i ∈ Finset.Icc 1 p, Nat.fib i) % p = 0 :=
