@@ -4,7 +4,6 @@ Finitary and non-finitary infinite oriented matroids, infinite signed-circuit an
 
 - [Finitary infinite oriented matroids](finitary-infinite-oriented-matroids.md)
 - [Infinite oriented matroids via orthogonal dual pairs](infinite-signed-circuit-and-covector-axioms.md)
-- [Finitary matroids with finitary duals are the direct sums of finite matroids](finitary-duals-are-direct-sums-of-finite-matroids.md)
 - [A matroid with no finite circuit and no finite cocircuit](no-finite-circuit-or-cocircuit.md)
 - [A matroid with an infinite circuit–cocircuit intersection](wild-matroid-infinite-circuit-cocircuit-intersection.md)
 - [Finite circuit elimination does not axiomatise infinite matroids](finite-circuit-elimination-is-too-weak.md)

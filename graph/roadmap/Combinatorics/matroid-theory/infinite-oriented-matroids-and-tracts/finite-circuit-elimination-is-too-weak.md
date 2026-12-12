@@ -1,23 +1,32 @@
 # Finite circuit elimination does not axiomatise infinite matroids
 
-**Theorem.** Let $\mathcal{C}$ be the set of elementary algebraic cycles of the Bean graph. Then $\mathcal{C}$ satisfies the axioms (C1), (C2), (CM) and the finite circuit elimination axiom, but not the infinite elimination axiom (C3), and $\mathcal{C}$ is not the set of circuits of a matroid.
+**Setting.** Let $E$ be a set and $\mathcal{C} \subseteq 2^E$. Write $\mathcal{I}$ for the sets containing no member of $\mathcal{C}$. The source's circuit axioms are:
 
-So on an infinite ground set the infinite elimination axiom cannot be weakened to its finite, pairwise form: the weaker system admits a set system that is not a matroid.
+- **(C1)** $\emptyset \notin \mathcal{C}$.
+- **(C2)** No member of $\mathcal{C}$ is a subset of another.
+- **(C3)** Whenever $X \subseteq C \in \mathcal{C}$ and $(C_x \mid x \in X)$ is a family in $\mathcal{C}$ with $x \in C_y \iff x = y$ for all $x, y \in X$, then for every $z \in C \setminus \bigcup_{x \in X} C_x$ there is a $C' \in \mathcal{C}$ with $z \in C' \subseteq (C \cup \bigcup_{x \in X} C_x) \setminus X$.
+- **(CM)** $\mathcal{I}$ satisfies **(M)**: whenever $I \subseteq X \subseteq E$ with $I \in \mathcal{I}$, the set $\{I' \in \mathcal{I} \mid I \subseteq I' \subseteq X\}$ has a maximal element.
 
-The source records the same separation in each of the other axiomatisations: every dependent set contains a circuit, the independent sets satisfy (I0), (I1), (I2) and (IM) but neither (I3) nor its variant, the bases satisfy (B0), (B1) and (BM) but not (B2) or its variant, the closure operator satisfies (CL1), (CL2), (CL4) and (CLM) but not (CL3), and the relative rank function satisfies (R1), (R2), (R4) and (RM) but not (R3).
+*Finite circuit elimination* is (C3) restricted to $|X| = 1$, the usual elimination axiom of finite matroid theory.
+
+The *Bean graph* is the graph formed by two disjoint rays $R$ and $S$, with starting vertices $u \in R$ and $v \in S$, together with every edge from $v$ to a vertex of $R$; a *ray* is a one-way infinite path. The *elementary algebraic cycles* of a graph are the edge sets of its finite cycles and of its double rays, a *double ray* being a two-way infinite path.
+
+**Theorem.** Let $\mathcal{C}$ be the set of elementary algebraic cycles of the Bean graph. Then $\mathcal{C}$ satisfies (C1), (C2), (CM) and finite circuit elimination, but not (C3), and $\mathcal{C}$ is not the set of circuits of a matroid.
+
+So on an infinite ground set the elimination axiom cannot be weakened to its finite, pairwise form: the weaker system admits a set system that is no matroid. The source proves the matching failure in each of its other axiomatisations as well, each time of exactly one axiom.
 
 ## Depends on
 
-- [Finitary infinite oriented matroids](finitary-infinite-oriented-matroids.md)
+- [Matroids given by rank functions](../representability-of-matroids/matroids-given-by-rank-functions.md)
 
 ## Proof depends on
 
-None.
+- That a graph's elementary algebraic cycles are the circuits of a matroid exactly when the graph has no subdivision of the Bean graph (the source's Theorem 4.3). It has no page here.
 
 ## Expansion
 
-The source proves the six parts by direct case analysis on the Bean graph, pointing at the specific family of circuits whose infinite elimination fails. Pages for the axiom systems it compares — circuits, independent sets, bases, closure and relative rank — would let each part be stated separately rather than as one list.
+The source proves the six parts of its example by direct analysis of the Bean graph, exhibiting the family of circuits whose infinite elimination fails. The parts beyond the circuit axioms are stated there in terms of its independence, basis, closure and relative-rank axiomatisations, which have no pages here; pages for those axiom systems, and for Theorem 4.3, would let each part be stated separately rather than summarised.
 
 ## Sources
 
-- H. Bruhn, R. Diestel, M. Kriesell, R. Pendavingh and P. Wollan, "Axioms for infinite matroids", *Advances in Mathematics* 239 (2013), 18–46, doi:[10.1016/j.aim.2013.01.011](https://doi.org/10.1016/j.aim.2013.01.011); read in [arXiv:1003.3919v3](https://arxiv.org/abs/1003.3919v3), whose numbering is used, the published text not having been checked: Section 6, Example 6.6 with its proof, parts (i) to (vi).
+- H. Bruhn, R. Diestel, M. Kriesell, R. Pendavingh and P. Wollan, "Axioms for infinite matroids", *Advances in Mathematics* 239 (2013), 18–46, doi:[10.1016/j.aim.2013.01.011](https://doi.org/10.1016/j.aim.2013.01.011); read in [arXiv:1003.3919v3](https://arxiv.org/abs/1003.3919v3), whose numbering is used, the published text not having been checked: Section 1.4 for (C1) to (CM) and Section 1 for (M), Section 2.4 for the elementary algebraic cycles, and Section 6 for the formal Bean graph and Example 6.6 with its proof.
