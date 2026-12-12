@@ -5,7 +5,7 @@ College admissions in which students may claim several overlapping affirmative a
 - [College admission with multidimensional privileges](college-admission-with-multidimensional-privileges.md)
 - [No choice rule is both fair and legalistic when weakly disadvantaged minorities fails](no-choice-rule-is-fair-and-legalistic-when-weakly-disadvantaged-minorities-fails.md)
 - [Multidimensional privileges choice functions](multidimensional-privileges-choice-functions.md)
-- [Multidimensional privileges choice functions are privilege monotonic and fair](multidimensional-privileges-choice-functions-are-privilege-monotonic-and-fair.md)
+- [Multidimensional privileges choice functions are privilege monotonic and fair towards students with no chosen contract](multidimensional-privileges-choice-functions-are-privilege-monotonic-and-fair.md)
 
 ## Related topics
 
