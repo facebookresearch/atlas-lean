@@ -54,10 +54,8 @@ private theorem integrable (u : ℝ) :
 /-- **The Fourier transform of $e^{-|x|}$.** For every real $u$,
 $\int_{\mathbb R}e^{iux}e^{-|x|}\,dx=\dfrac{2}{1+u^2}$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 24.4(1), p. 366, with the convention (16.1), p. 161,
-https://bass.math.uconn.edu/; the exercise asks for a constant times $1/(1+u^2)$. The value $2$ of
-the constant and the proof are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+24.4(1), p. 366, and (16.1), p. 161. -/
 theorem integral_exp_mul_exp_neg_abs (u : ℝ) :
     ∫ x : ℝ, Complex.exp (u * x * I) * Real.exp (-|x|) = 2 / (1 + u ^ 2) := by
   rw [← intervalIntegral.integral_Iic_add_Ioi (integrableOn_Iic u) (integrableOn_Ioi u)]
@@ -88,9 +86,8 @@ theorem integral_exp_mul_exp_neg_abs (u : ℝ) :
 $P(x,y)=\dfrac1\pi\dfrac{y}{x^2+y^2}$. Then $\int_{\mathbb R}e^{iux}P(x,y)\,dx=e^{-|u|y}$ for every
 real $u$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 24.4(2), p. 366, with the Poisson kernel (24.4), p. 354, in dimension one and the
-convention (16.1), p. 161, https://bass.math.uconn.edu/. The proof is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+24.4(2), p. 366, (24.4), p. 354, and (16.1), p. 161. -/
 theorem integral_exp_mul_poissonKernel {y : ℝ} (hy : 0 < y) (u : ℝ) :
     ∫ x : ℝ, Complex.exp (u * x * I) * ((y / (π * (x ^ 2 + y ^ 2)) : ℝ) : ℂ) =
       Real.exp (-|u| * y) := by
@@ -135,7 +132,7 @@ theorem integral_exp_mul_poissonKernel {y : ℝ} (hy : 0 < y) (u : ℝ) :
     rw [he, hs, mul_div_cancel_right₀ _ ha.ne'] at H
     change (a : ℂ)⁻¹ * 𝓕 (𝓕 f) (w * a) = (a : ℂ)⁻¹ * 𝓕 P w at H
     exact (mul_left_cancel₀ (inv_ne_zero (by exact_mod_cast ha.ne')) H).symm
-  -- Bass's integral is `𝓕 P` at `-u / (2π)`
+  -- The integral in the statement is `𝓕 P` at `-u / (2π)`
   have hLHS : ∫ x : ℝ, Complex.exp (u * x * I) * ((y / (π * (x ^ 2 + y ^ 2)) : ℝ) : ℂ) =
       𝓕 P (-u / (2 * π)) := by
     rw [fourier_real_eq_integral_exp_smul]
