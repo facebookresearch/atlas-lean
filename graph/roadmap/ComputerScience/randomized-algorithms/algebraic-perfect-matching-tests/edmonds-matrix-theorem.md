@@ -6,10 +6,6 @@ $\det E_G \ne 0$ as a polynomial if and only if $G$ has a perfect matching. Cons
 
 In the Leibniz expansion, each permutation $\sigma$ contributes the monomial $\prod_i x_{i\sigma(i)}$ exactly when $\sigma$ is a perfect matching, and distinct permutations give distinct monomials, so no cancellation occurs. The probability bound is the Schwartz-Zippel lemma for a nonzero polynomial of degree at most $n$.
 
-## Depends on
-
-- [The Edmonds matrix of a bipartite graph](edmonds-matrix.md)
-
 ## Sources
 
 - J. Edmonds, "Systems of Distinct Representatives and Linear Algebra", Journal of Research of the National Bureau of Standards, Section B 71B(4), 1967.
