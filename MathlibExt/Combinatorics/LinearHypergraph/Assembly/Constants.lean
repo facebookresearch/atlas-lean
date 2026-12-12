@@ -298,14 +298,16 @@ $r_1 \ge 3$, $0 < \xi$, $0 < \beta$; for Type A: $0 < \sigma < 1/2$, $2\rho_1 \l
 $20\varepsilon_1 \le \rho_1$, $200\sqrt{\varepsilon_1} \le 1$, $28\sqrt{\gamma_1} \le
 \varepsilon_1$ and $12(\xi + \sqrt{14\sqrt{\gamma_1}}) \le \rho_1$; for Type B:
 $3\rho_2 \le \varepsilon_2$, $0 < \delta$, $28\delta \le \rho_2$, $8\delta < 1$,
-$\delta \le \varepsilon_2$, $\gamma_1 \le \delta$, $\beta \le \delta$ and $1 \le \delta r_0$. -/
+$\delta \le \varepsilon_2$, $\gamma_1 \le \delta$, $\beta \le \delta$, $1 \le \delta r_0$ and
+$\delta \le \gamma_2$; and $4(\xi + \sqrt{14\sqrt{\gamma_1}}) \le \sqrt{\varepsilon_1}$. -/
 def Good : Prop :=
   K.TypeGood K.typeA1 ∧ K.TypeGood K.typeA2 ∧ K.TypeGood K.typeB ∧ 3 ≤ K.r₁ ∧ 0 < K.ξ ∧
     0 < K.β ∧ 0 < K.σ ∧ K.σ < 1 / 2 ∧ 2 * K.ρ₁ ≤ K.σ ∧ 20 * K.ε₁ ≤ K.ρ₁ ∧
     200 * Real.sqrt K.ε₁ ≤ 1 ∧ 28 * Real.sqrt K.γ₁ ≤ K.ε₁ ∧
     12 * (K.ξ + Real.sqrt (14 * Real.sqrt K.γ₁)) ≤ K.ρ₁ ∧
     3 * K.ρ₂ ≤ K.ε₂ ∧ 0 < K.δ ∧ 28 * K.δ ≤ K.ρ₂ ∧ 8 * K.δ < 1 ∧ K.δ ≤ K.ε₂ ∧ K.γ₁ ≤ K.δ ∧
-    K.β ≤ K.δ ∧ 1 ≤ K.δ * K.r₀
+    K.β ≤ K.δ ∧ 1 ≤ K.δ * K.r₀ ∧ K.δ ≤ K.γ₂ ∧
+    4 * (K.ξ + Real.sqrt (14 * Real.sqrt K.γ₁)) ≤ Real.sqrt K.ε₁
 
 /-- **The smallest scale.** $\mu = \beta \xi \delta \sqrt{\gamma_1} \sqrt{\gamma_2}
 \varepsilon_1 \varepsilon_2 \rho_1 \rho_2$; "$n$ large" means $10^6 \le \mu n$. -/
@@ -411,8 +413,9 @@ theorem exists_consts (h45 : Thm45Statement) (h61 : Thm61Statement) (h82 : Lemma
   have P83A1 := h83' ha83ρ₁ hb83ε₁
   have P83A2 := h83' ha83ρ₁' hb83ε₁
   -- γ₁
+  have hsε₁ : 0 < Real.sqrt ε₁ := Real.sqrt_pos.2 hε₁0
   obtain ⟨γ₁, h61γ₁, P82A1γ, P82A2γ, P711A1γ, P711A2γ, P83A1γ, P83A2γ, hγ₁0, hγ₁1, hγ₁2,
-      hγ₁3, hγ₁4⟩ := (h61σ.and
+      hγ₁3, hγ₁4, hγ₁5⟩ := (h61σ.and
     (((tendsto_const_mul_nhdsGT two_pos).eventually P82A1).and
     (((tendsto_const_mul_nhdsGT two_pos).eventually P82A2).and
     (((tendsto_const_mul_nhdsGT h3).eventually P711A1).and
@@ -423,8 +426,10 @@ theorem exists_consts (h45 : Thm45Statement) (h61 : Thm61Statement) (h82 : Lemma
     ((eventually_sqrt_lt_nhdsGT (by positivity : (0 : ℝ) < ε₁ / 100)).and
     ((eventually_sqrt_lt_nhdsGT (by positivity : (0 : ℝ) < ρ₁ * ε₁ / 400)).and
     ((eventually_lt_nhdsGT hδ0).and
+    (((tendsto_const_mul_sqrt_nhdsGT (by norm_num : (0 : ℝ) < 14)).eventually
+      (eventually_sqrt_lt_nhdsGT (by positivity : (0 : ℝ) < ρ₁ / 24))).and
     ((tendsto_const_mul_sqrt_nhdsGT (by norm_num : (0 : ℝ) < 14)).eventually
-      (eventually_sqrt_lt_nhdsGT (by positivity : (0 : ℝ) < ρ₁ / 24)))))))))))))).exists
+      (eventually_sqrt_lt_nhdsGT (by positivity : (0 : ℝ) < Real.sqrt ε₁ / 8))))))))))))))).exists
   -- β: split Theorem 6.1's (r₁, β) and Lemma 8.2's (r, ξ, β) filters
   obtain ⟨ar61, har61, aβ61, haβ61, h61q⟩ := eventually_prod_iff.1 h61γ₁
   obtain ⟨ar82A1, har82A1, bξβ82A1, hbξβ82A1, h82A1'⟩ := eventually_prod_iff.1 P82A1γ
@@ -453,13 +458,14 @@ theorem exists_consts (h45 : Thm45Statement) (h61 : Thm61Statement) (h82 : Lemma
     (har83A2.and (har83B.and (har106A.and (har106B.and (eventually_ge_atTop 3)))))))))).exists
   -- ξ
   obtain ⟨ξ, P711A1ξ, P711A2ξ, P711Bξ, haξ82A1ξ, haξ82A2ξ, haξ82Bξ, haξ83A1ξ, haξ83A2ξ,
-      haξ83Bξ, haξ106Aξ, haξ106Bξ, h104ξ, hξ0, hξ1, hξ2, hξ3, hξ4⟩ :=
+      haξ83Bξ, haξ106Aξ, haξ106Bξ, h104ξ, hξ0, hξ1, hξ2, hξ3, hξ4, hξ5⟩ :=
     (P711A1γ.and (P711A2γ.and (P711Bγ.and (haξ82A1.and (haξ82A2.and (haξ82B.and (haξ83A1.and
     (haξ83A2.and (haξ83B.and (haξ106A.and (haξ106B.and (h104ε₁.and (eventually_pos_nhdsGT.and
     ((eventually_lt_nhdsGT (by positivity : (0 : ℝ) < γ₁ / 4)).and
     ((eventually_lt_nhdsGT (by positivity : (0 : ℝ) < γ₂ / 4)).and
     ((eventually_lt_nhdsGT (by positivity : (0 : ℝ) < ρ₁ * ε₁ / 32)).and
-    (eventually_lt_nhdsGT (by positivity : (0 : ℝ) < ρ₂ * ε₂ / 32)))))))))))))))))).exists
+    ((eventually_lt_nhdsGT (by positivity : (0 : ℝ) < ρ₂ * ε₂ / 32)).and
+    (eventually_lt_nhdsGT (by positivity : (0 : ℝ) < Real.sqrt ε₁ / 8))))))))))))))))))).exists
   -- r₀
   have h61r₀ := h61q har61r haβ61β
   obtain ⟨r₀, h61r₀', hr₀1, hr₀2, hr₀3, hr₀4⟩ := (h61r₀.and
@@ -491,7 +497,7 @@ theorem exists_consts (h45 : Thm45Statement) (h61 : Thm61Statement) (h82 : Lemma
       by linarith, by linarith, by linarith, hr₀β, hr₀B⟩,
       hr₁3, hξ0, hβ0, hσ0, hσ1, by linarith, by linarith, by linarith, by linarith,
       by linarith, by linarith, hδ0, by linarith, by linarith, by linarith, by linarith,
-      by linarith, hr₀δ⟩
+      by linarith, hr₀δ, by linarith, by linarith⟩
   · have hμ : 0 < Consts.μ ⟨ε₂, ρ₂, γ₂, δ, σ, ρ₁, ε₁, γ₁, β, ξ, r₁, r₀⟩ := by
       have := Real.sqrt_pos.2 hγ₁0
       have := Real.sqrt_pos.2 hγ₂0

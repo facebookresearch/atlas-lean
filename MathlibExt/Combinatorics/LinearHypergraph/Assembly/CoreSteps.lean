@@ -167,7 +167,8 @@ are single edges when difficult, with at most one difficult huge colour; let $R_
 \varepsilon) n + \xi n$ off $U$; let `s'` be the output of Lemma 10.6 and $S \subseteq U$ satisfy
 (11.4). Then $H$ is $n$-edge-colourable, or there are colours $I$ and matchings $M_c$,
 $c \in I$, such that, with $H_{\mathrm{final}} = H \setminus \bigcup_{c \in I} M_c$ and
-$k = n - |I|$: every edge of $H_{\mathrm{final}}$ is in $R_{\mathrm{res}}$ or is a medium or
+$k = n - |I|$: the medium and large edges of each $M_c$ have colour $c$; every edge of
+$H_{\mathrm{final}}$ is in $R_{\mathrm{res}}$ or is a medium or
 large edge with colour outside $I$ (F3); $d_{H_{\mathrm{final}}}(w) \le k$ for all $w$, and
 $\le k - 1$ unless $d_H(w) = n - 1$ (UC1–UC3), and for all $w$ if $S \cap V^{(n-1)}(H) =
 \emptyset$ or $|U| \le (1 - 10\varepsilon) n$ (UC4); at most $|I|$ vertices have degree $k$
@@ -211,6 +212,7 @@ theorem exists_final (K : Consts) (t : TypeParams) (ht : K.TypeGood t) (hr₁ : 
     EdgeColorable H (Fintype.card V) ∨
       ∃ (I : Finset (Fin (Fintype.card V))) (M : Fin (Fintype.card V) → Finset (Finset V)),
         (∀ c ∈ I, IsMatchingFam id (M c)) ∧
+        (∀ c ∈ I, ∀ e ∈ M c, e ∈ largerEdges H K.r₁ → φ e = c) ∧
         (∀ e ∈ H \ I.biUnion M, e ∈ Rres ∨ (e ∈ largerEdges H K.r₁ ∧ φ e ∉ I)) ∧
         (∀ w, degree (H \ I.biUnion M) w + I.card ≤ Fintype.card V) ∧
         (∀ w, degree H w ≠ Fintype.card V - 1 →
@@ -1025,8 +1027,13 @@ theorem exists_final (K : Consts) (t : TypeParams) (ht : K.TypeGood t) (hr₁ : 
     have : (degree (H \ (Cd ∪ (Chm ∪ Cm ∪ Cb)).biUnion M) w : ℝ) + 1 +
         (Cd ∪ (Chm ∪ Cm ∪ Cb)).card ≤ Fintype.card V := by linarith
     exact_mod_cast this
-  refine ⟨Cd ∪ (Chm ∪ Cm ∪ Cb), M, hmI, hF3, fun w => ?_, fun w hw => ?_, fun hcond w => ?_,
+  refine ⟨Cd ∪ (Chm ∪ Cm ∪ Cb), M, hmI, fun c hc e he heHL => ?_, hF3, fun w => ?_,
+    fun w hw => ?_, fun hcond w => ?_,
     ?_, hT2, fun himg c hc => ?_, hF1, fun w => ?_⟩
+  · by_contra h
+    have h1 := hsmallI c hc e he (fun h' => h (mem_colorClass.1 h').2)
+    have h2 := (Finset.mem_filter.1 heHL).2
+    omega
   · by_cases hwU : w ∈ U
     · by_cases hd : degree H w = Fintype.card V - 1
       · exact Hb w hd
