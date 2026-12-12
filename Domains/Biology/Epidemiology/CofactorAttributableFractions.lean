@@ -26,8 +26,8 @@ multiplied by both cofactors. The population attributable fraction of a set of c
 the incidence with the counterfactual incidence in which those cofactors are set to one.
 
 Since every cofactor is at least one, removing a cofactor removes nonnegative incidence. The
-excess of the sum of the two single attributable fractions over the joint one is the share of
-incidence from acts in which both cofactors operate.
+excess of the sum of the two single attributable fractions over the joint one is the incidence
+counted by both single-cofactor counterfactual comparisons, normalized by the total incidence.
 
 ## References
 
@@ -50,6 +50,8 @@ baseline per-act transmission probabilities $\beta_\tau$, susceptibility cofacto
 infectivity cofactors $c_\tau$, the incidence is
 $\Lambda = \sum_\tau n_\tau \beta_\tau a_\tau c_\tau$.
 
+This act-type form is derived here; the source computes incidence from a compartmental model.
+
 Source: L. J. Abu-Raddad, A. S. Magaret, C. Celum, A. Wald, I. M. Longini, S. G. Self and
 L. Corey, *Genital herpes has played a more important role than any other sexually transmitted
 infection in driving HIV prevalence in Africa*, PLoS ONE 3 (2008), e2230, Methods. -/
@@ -61,6 +63,9 @@ transmission probabilities $\beta$, susceptibility cofactors $a$ and infectivity
 $\mathrm{PAF}_{\mathrm{Sus}} = 1 - \Lambda_{\neg a} / \Lambda$, where $\Lambda$ is the
 incidence and $\Lambda_{\neg a}$ the incidence with every $a_\tau$ replaced by $1$.
 
+Division is Lean's total division, so when $\Lambda = 0$ the value is $1$. This is an
+algebraic convention; the attributable fraction is meaningful only when $\Lambda > 0$.
+
 Source: L. J. Abu-Raddad, A. S. Magaret, C. Celum, A. Wald, I. M. Longini, S. G. Self and
 L. Corey, *Genital herpes has played a more important role than any other sexually transmitted
 infection in driving HIV prevalence in Africa*, PLoS ONE 3 (2008), e2230, Methods. -/
@@ -71,6 +76,9 @@ noncomputable def pafSus (n β a c : ι → ℝ) : ℝ :=
 probabilities $\beta$, susceptibility cofactors $a$ and infectivity cofactors $c$,
 $\mathrm{PAF}_{\mathrm{Inf}} = 1 - \Lambda_{\neg c} / \Lambda$, where $\Lambda$ is the
 incidence and $\Lambda_{\neg c}$ the incidence with every $c_\tau$ replaced by $1$.
+
+Division is Lean's total division, so when $\Lambda = 0$ the value is $1$. This is an
+algebraic convention; the attributable fraction is meaningful only when $\Lambda > 0$.
 
 Source: L. J. Abu-Raddad, A. S. Magaret, C. Celum, A. Wald, I. M. Longini, S. G. Self and
 L. Corey, *Genital herpes has played a more important role than any other sexually transmitted
@@ -84,6 +92,9 @@ $\mathrm{PAF}_{\mathrm{Sus+Inf}} = 1 - \Lambda_{\neg ac} / \Lambda$, where $\Lam
 incidence and $\Lambda_{\neg ac}$ the incidence with every $a_\tau$ and every $c_\tau$ replaced
 by $1$.
 
+Division is Lean's total division, so when $\Lambda = 0$ the value is $1$. This is an
+algebraic convention; the attributable fraction is meaningful only when $\Lambda > 0$.
+
 Source: L. J. Abu-Raddad, A. S. Magaret, C. Celum, A. Wald, I. M. Longini, S. G. Self and
 L. Corey, *Genital herpes has played a more important role than any other sexually transmitted
 infection in driving HIV prevalence in Africa*, PLoS ONE 3 (2008), e2230, Methods. -/
@@ -94,6 +105,8 @@ noncomputable def pafSusInf (n β a c : ι → ℝ) : ℝ :=
 during a fraction $f$ of the acts of an otherwise homogeneous group, the average per-act risk
 relative to the risk without the cofactor is $f a + (1 - f)$.
 
+Derived here.
+
 Source: L. J. Abu-Raddad, A. S. Magaret, C. Celum, A. Wald, I. M. Longini, S. G. Self and
 L. Corey, *Genital herpes has played a more important role than any other sexually transmitted
 infection in driving HIV prevalence in Africa*, PLoS ONE 3 (2008), e2230, Methods. -/
@@ -103,7 +116,7 @@ noncomputable def averageRelativeRisk (f a : ℝ) : ℝ :=
 end
 
 /-- The incidence lost to removing either cofactor, net of what removing both loses, is the
-incidence from acts in which both cofactors operate. -/
+incidence counted by both single-cofactor counterfactual comparisons. -/
 private theorem incidence_inclusion_exclusion (n β a c : ι → ℝ) :
     incidence n β a c - incidence n β 1 c - incidence n β a 1 + incidence n β 1 1 =
       ∑ τ, n τ * β τ * (a τ - 1) * (c τ - 1) := by
@@ -130,8 +143,11 @@ of both. Then:
    cofactor $a$ acting during a fraction $f$ of the acts equals $1 + f(a - 1)$, is at most $a$,
    and is less than $a$ when $f < 1$.
 
-The source's further remark, that these fractions count only direct effects at the given time,
-is not formalized.
+The source defines the three fractions as direct effects at a fixed time and notes the upper
+bound in item 1, since infections attributable to both cofactors are counted in both single
+fractions. The finite act-type weighting, the lower bound, the identity and equality criterion
+in item 2, and item 3 are derived here. The source's further remark, that these fractions count
+only direct effects at the given time, is not formalized.
 
 Source: L. J. Abu-Raddad, A. S. Magaret, C. Celum, A. Wald, I. M. Longini, S. G. Self and
 L. Corey, *Genital herpes has played a more important role than any other sexually transmitted

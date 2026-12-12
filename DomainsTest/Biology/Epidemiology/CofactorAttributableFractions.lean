@@ -34,7 +34,8 @@ example :
   simp only [pafSus, pafInf, pafSusInf, incidence, Fin.sum_univ_two, Pi.one_apply]
   norm_num
 
--- With an act type carrying both cofactors, the gap is that type's share of the incidence.
+-- With an act type carrying both cofactors, the gap is the incidence counted by both
+-- single-cofactor comparisons, normalized by the total incidence.
 example :
     pafSus (fun _ : Fin 2 => (1 : ℝ)) (fun _ => 1) ![2, 1] ![3, 1] +
         pafInf (fun _ : Fin 2 => (1 : ℝ)) (fun _ => 1) ![2, 1] ![3, 1] -
@@ -50,3 +51,7 @@ example :
 -- Half the acts under a threefold cofactor double the average risk.
 example : averageRelativeRisk (1 / 2) 3 = 2 := by
   norm_num [averageRelativeRisk]
+
+-- At zero incidence the fractions take the totalized value `1`, an algebraic convention.
+example : pafSus (fun _ : Fin 2 => (0 : ℝ)) (fun _ => 1) ![2, 1] ![1, 3] = 1 := by
+  simp [pafSus, incidence]
