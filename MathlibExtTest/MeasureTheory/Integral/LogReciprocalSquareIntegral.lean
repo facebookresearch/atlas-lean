@@ -30,7 +30,7 @@ example : (∫ x in Ioo (0 : ℝ) 1, -log x / (1 - x)) = π ^ 2 / 6 := by
   simp only [zero_add, one_pow, one_mul, rpow_zero, Nat.cast_add, Nat.cast_one] at h h'
   exact h.unique h'
 
--- For a positive exponent the textbook interval integral is genuine, not a default zero.
+-- For a positive exponent the interval integral is genuine, not a default zero.
 example : IntervalIntegrable (fun x : ℝ ↦ x * -log x / (1 - x)) volume 0 1 ∧
     (∫ x in (0 : ℝ)..1, x * -log x / (1 - x)) = ∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ 2 := by
   simpa [add_comm, add_left_comm, add_assoc, ← one_add_one_eq_two] using

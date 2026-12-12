@@ -56,11 +56,8 @@ private lemma log_moment {q : ℝ} (hq : 0 ≤ q) :
 For $p\ge0$ and $0\le r\le1$, the series with terms $r^n/(p+n+1)^2$ for $n\ge0$
 converges to the integral over $(0,1)$ of $(-\log x)x^p/(1-rx)$.
 
-Source: derived here. The case $p>0$, $r=1$ is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.19, p. 66,
-https://bass.math.uconn.edu/. The hint on p. 426 expands the geometric factor, interchanges
-nonnegative sums with integrals by monotone convergence, and evaluates the logarithmic moments
-by integration by parts. The parameter $r$ and the endpoint $p=0$ are added here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.19, p. 66, hint p. 426. -/
 theorem hasSum_weighted_reciprocal_sq_log_integral {p r : ℝ} (hp : 0 ≤ p) (hr : r ∈ Icc 0 1) :
     HasSum (fun n : ℕ ↦ r ^ n / (p + n + 1) ^ 2)
       (∫ x in Ioo (0 : ℝ) 1, x ^ p * -log x / (1 - r * x)) := by
@@ -98,10 +95,8 @@ theorem hasSum_weighted_reciprocal_sq_log_integral {p r : ℝ} (hp : 0 ≤ p) (h
 For each real $p>0$, the function $x\mapsto -x^p\log(x)/(1-x)$ is Lebesgue integrable
 on the unit interval, and its integral from zero to one equals $\sum_{k=1}^\infty (p+k)^{-2}$.
 
-Source: the identity is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §7.5, Exercise 7.19, p. 66, https://bass.math.uconn.edu/. The hint
-on p. 426 uses the geometric expansion and monotone convergence, and obtains each moment by
-parts. Integrability is made explicit here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.19, p. 66, hint p. 426. -/
 theorem integral_log_div_one_sub_eq_tsum_shifted_squares {p : ℝ} (hp : 0 < p) :
     IntervalIntegrable (fun x : ℝ ↦ x ^ p * -log x / (1 - x)) volume 0 1 ∧
       (∫ x in (0 : ℝ)..1, x ^ p * -log x / (1 - x)) = ∑' n : ℕ, 1 / (p + n + 1) ^ 2 := by
