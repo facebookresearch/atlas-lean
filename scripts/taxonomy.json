@@ -2352,6 +2352,7 @@
   "WantedExt/EarthScience/SurveyObservationWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "Domains/Economics/FamilyFirms": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/Economics/FenchelYoungWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
+  "WantedExt/Economics/FlexibleMoralHazardWanted": {"to": "Economics/information-economics-and-contracts", "title": "Moral hazard"},
   "WantedExt/Economics/PositiveHomogeneousUnbiasedEstimatorWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities"},
   "WantedExt/Economics/RelativeShiftDilationTruncationWanted": {"to": "Economics/inventory-transport-and-spatial-models", "title": "Agglomeration and firm selection in cities"},
   "WantedExt/Economics/StoleZwiebelWageWanted": {"to": "Economics/labor-and-distribution", "title": "Bargained wages with decreasing returns to labor"},
