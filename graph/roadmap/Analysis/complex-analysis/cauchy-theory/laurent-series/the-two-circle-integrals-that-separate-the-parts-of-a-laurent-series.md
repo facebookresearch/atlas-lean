@@ -1,6 +1,6 @@
 # Two circle integrals separate the parts of a Laurent series
 
-Let $f$ be holomorphic on $r<|z-p|<R$, where $0\le r<R\le\infty$, and write $c_n$ for its Laurent coefficients about $p$. Choose radii $r<s_1<s_2<R$. For $z$ strictly between these circles, put
+Let $f$ be holomorphic on $r<|z-p|<R$, where $0\le r<R\le\infty$. Choose radii $r<s_1<s_2<R$, and for each integer $n$ put $c_n=\frac{1}{2\pi i}\oint_{|\zeta-p|=s}\frac{f(\zeta)}{(\zeta-p)^{n+1}}\,d\zeta$, with $s=s_2$ when $n\ge0$ and $s=s_1$ when $n<0$. For $z$ strictly between these circles, put
 
 $$I_s(z)=\frac{1}{2\pi i}\oint_{|\zeta-p|=s}\frac{f(\zeta)}{\zeta-z}\,d\zeta,$$
 
