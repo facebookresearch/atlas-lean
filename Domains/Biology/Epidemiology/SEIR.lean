@@ -338,6 +338,25 @@ private theorem strictMonoOn_Ici_of_hasDerivAt {f f' : ℝ → ℝ}
       rw [(hf t (le_of_lt ht)).deriv]
       exact hf' t ht
 
+/-- **Integrating factor.** If `x' = g - c x` at every `t ≥ 0`, then `x(t) e^{c t}` has
+derivative `g(t) e^{c t}` at every `t ≥ 0`. -/
+private theorem hasDerivAt_mul_exp {x g : ℝ → ℝ} {c : ℝ}
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (g t - c * x t) t) :
+    ∀ t, 0 ≤ t → HasDerivAt (fun s => x s * exp (c * s)) (g t * exp (c * t)) t := fun t ht => by
+  convert (hx t ht).mul ((hasDerivAt_id' t).const_mul c).exp using 1
+  ring
+
+/-- If `x' = g - c x` at every `t ≥ 0` and `g(t) ≥ 0` for every `t > 0`, then
+`x(t) ≥ x(0) e^{-c t}` for `t ≥ 0`. -/
+private theorem mul_exp_neg_le_of_hasDerivAt {x g : ℝ → ℝ} {c : ℝ}
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (g t - c * x t) t) (hg : ∀ t, 0 < t → 0 ≤ g t) {t : ℝ}
+    (ht : 0 ≤ t) : x 0 * exp (-(c * t)) ≤ x t := by
+  have := SIR.monotoneOn_Ici_of_hasDerivAt (hasDerivAt_mul_exp hx)
+    (fun s hs => mul_nonneg (hg s hs) (exp_pos _).le) self_mem_Ici ht ht
+  simp only [mul_zero, exp_zero, mul_one] at this
+  rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _)]
+  exact this
+
 /-! ### Formulas along an arbitrary solution -/
 
 namespace IsSolution
@@ -379,48 +398,30 @@ theorem nonneg (h : IsSolution β σ γ N S E I R) (hβ : 0 ≤ β) (hσ : 0 ≤
 `E(t) ≥ E(0) e^{-σ t}` for `t ≥ 0`: `E(t) e^{σ t}` is nondecreasing. -/
 theorem exposed_ge (h : IsSolution β σ γ N S E I R) (hβ : 0 ≤ β) (hσ : 0 ≤ σ) (hγ : 0 ≤ γ)
     (hN : 0 ≤ N) (hS : 0 ≤ S 0) (hE : 0 ≤ E 0) (hI : 0 ≤ I 0) (hR : 0 ≤ R 0) {t : ℝ}
-    (ht : 0 ≤ t) : E 0 * exp (-(σ * t)) ≤ E t := by
-  have hm := SIR.monotoneOn_Ici_of_hasDerivAt (f := fun s => E s * exp (σ * s))
-    (fun s hs => (h.hasDerivAt_exposed s hs).mul ((hasDerivAt_id' s).const_mul σ).exp)
-    fun s hs => by
+    (ht : 0 ≤ t) : E 0 * exp (-(σ * t)) ≤ E t :=
+  mul_exp_neg_le_of_hasDerivAt (g := fun s => β * S s * I s / N) h.hasDerivAt_exposed
+    (fun s hs => by
       obtain ⟨hSs, -, hIs, -⟩ := h.nonneg hβ hσ hγ hN hS hE hI hR hs.le
-      have : 0 ≤ β * S s * I s / N * exp (σ * s) := by positivity
-      linarith [show (β * S s * I s / N - σ * E s) * exp (σ * s) + E s * (exp (σ * s) * (σ * 1))
-        = β * S s * I s / N * exp (σ * s) by ring]
-  have := hm self_mem_Ici ht ht
-  simp only [mul_zero, exp_zero, mul_one] at this
-  rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _)]
-  exact this
+      positivity) ht
 
 /-- **Infectives are removed no faster than at rate `γ`.** Under the hypotheses of `nonneg`,
 `I(t) ≥ I(0) e^{-γ t}` for `t ≥ 0`: `I(t) e^{γ t}` is nondecreasing. -/
 theorem infected_ge (h : IsSolution β σ γ N S E I R) (hβ : 0 ≤ β) (hσ : 0 ≤ σ) (hγ : 0 ≤ γ)
     (hN : 0 ≤ N) (hS : 0 ≤ S 0) (hE : 0 ≤ E 0) (hI : 0 ≤ I 0) (hR : 0 ≤ R 0) {t : ℝ}
-    (ht : 0 ≤ t) : I 0 * exp (-(γ * t)) ≤ I t := by
-  have hm := SIR.monotoneOn_Ici_of_hasDerivAt (f := fun s => I s * exp (γ * s))
-    (fun s hs => (h.hasDerivAt_infected s hs).mul ((hasDerivAt_id' s).const_mul γ).exp)
-    fun s hs => by
-      obtain ⟨-, hEs, -, -⟩ := h.nonneg hβ hσ hγ hN hS hE hI hR hs.le
-      have : 0 ≤ σ * E s * exp (γ * s) := by positivity
-      linarith [show (σ * E s - γ * I s) * exp (γ * s) + I s * (exp (γ * s) * (γ * 1))
-        = σ * E s * exp (γ * s) by ring]
-  have := hm self_mem_Ici ht ht
-  simp only [mul_zero, exp_zero, mul_one] at this
-  rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _)]
-  exact this
+    (ht : 0 ≤ t) : I 0 * exp (-(γ * t)) ≤ I t :=
+  mul_exp_neg_le_of_hasDerivAt (g := fun s => σ * E s) h.hasDerivAt_infected (fun s hs => by
+    obtain ⟨-, hEs, -, -⟩ := h.nonneg hβ hσ hγ hN hS hE hI hR hs.le
+    positivity) ht
 
 /-- **A latent seed makes the infectious class positive at once.** Under the hypotheses of
 `nonneg`, if `σ > 0` and `E(0) > 0` then `I(t) > 0` for every `t > 0`, even when `I(0) = 0`. -/
 theorem infected_pos_of_exposed_pos (h : IsSolution β σ γ N S E I R) (hβ : 0 ≤ β) (hσ : 0 < σ)
     (hγ : 0 ≤ γ) (hN : 0 ≤ N) (hS : 0 ≤ S 0) (hE : 0 < E 0) (hI : 0 ≤ I 0) (hR : 0 ≤ R 0)
     {t : ℝ} (ht : 0 < t) : 0 < I t := by
-  have hm := strictMonoOn_Ici_of_hasDerivAt (f := fun s => I s * exp (γ * s))
-    (fun s hs => (h.hasDerivAt_infected s hs).mul ((hasDerivAt_id' s).const_mul γ).exp)
-    fun s hs => by
+  have hm := strictMonoOn_Ici_of_hasDerivAt
+    (hasDerivAt_mul_exp (g := fun s => σ * E s) h.hasDerivAt_infected) fun s hs => by
       have hEs := (h.exposed_ge hβ hσ.le hγ hN hS hE.le hI hR hs.le).trans_lt' (by positivity)
-      have : 0 < σ * E s * exp (γ * s) := by positivity
-      linarith [show (σ * E s - γ * I s) * exp (γ * s) + I s * (exp (γ * s) * (γ * 1))
-        = σ * E s * exp (γ * s) by ring]
+      positivity
   have := hm self_mem_Ici ht.le ht
   simp only [mul_zero, exp_zero, mul_one] at this
   exact pos_of_mul_pos_left (hI.trans_lt this) (exp_pos _).le
@@ -431,15 +432,12 @@ even when `E(0) = 0`. -/
 theorem exposed_pos_of_infected_pos (h : IsSolution β σ γ N S E I R) (hβ : 0 < β) (hσ : 0 ≤ σ)
     (hγ : 0 ≤ γ) (hN : 0 < N) (hS : 0 < S 0) (hE : 0 ≤ E 0) (hI : 0 < I 0) (hR : 0 ≤ R 0)
     {t : ℝ} (ht : 0 < t) : 0 < E t := by
-  have hm := strictMonoOn_Ici_of_hasDerivAt (f := fun s => E s * exp (σ * s))
-    (fun s hs => (h.hasDerivAt_exposed s hs).mul ((hasDerivAt_id' s).const_mul σ).exp)
-    fun s hs => by
+  have hm := strictMonoOn_Ici_of_hasDerivAt
+    (hasDerivAt_mul_exp (g := fun s => β * S s * I s / N) h.hasDerivAt_exposed) fun s hs => by
       have hIs := (h.infected_ge hβ.le hσ hγ hN.le hS.le hE hI.le hR hs.le).trans_lt'
         (by positivity)
       have hSs := (h.susceptible_pos_iff hs.le).2 hS
-      have : 0 < β * S s * I s / N * exp (σ * s) := by positivity
-      linarith [show (β * S s * I s / N - σ * E s) * exp (σ * s) + E s * (exp (σ * s) * (σ * 1))
-        = β * S s * I s / N * exp (σ * s) by ring]
+      positivity
   have := hm self_mem_Ici ht.le ht
   simp only [mul_zero, exp_zero, mul_one] at this
   exact pos_of_mul_pos_left (hE.trans_lt this) (exp_pos _).le

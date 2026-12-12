@@ -121,6 +121,16 @@ theorem transpose_center_mul_center (X : Matrix (Fin n) (Fin p) ℝ) :
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
+/-- With at most one sample the centered matrix vanishes (the single sample is its own
+mean). -/
+theorem center_eq_zero_of_le_one (X : Matrix (Fin n) (Fin p) ℝ) (hn : n ≤ 1) : center X = 0 := by
+  interval_cases n
+  · ext i
+    exact i.elim0
+  · ext i j
+    fin_cases i
+    simp [center, colMean]
+
 /-- **Bridge, unnormalized.** `(n - 1) S = Xᵀ X - n x̄ x̄ᵀ` for every `n` (for `n = 1` both
 sides vanish, since the single sample equals its mean). -/
 theorem sub_one_smul_sampleCov (X : Matrix (Fin n) (Fin p) ℝ) :
@@ -128,12 +138,7 @@ theorem sub_one_smul_sampleCov (X : Matrix (Fin n) (Fin p) ℝ) :
   rw [← transpose_center_mul_center, sampleCov, smul_smul]
   rcases eq_or_ne ((n : ℝ) - 1) 0 with h | h
   · have hn : n = 1 := by exact_mod_cast sub_eq_zero.mp h
-    subst hn
-    have hc : center X = 0 := by
-      ext i j
-      fin_cases i
-      simp [center, colMean]
-    simp [hc]
+    simp [center_eq_zero_of_le_one X hn.le]
   · rw [mul_inv_cancel₀ h, one_smul]
 
 /-- **Bridge.** `S = (n - 1)⁻¹ (Xᵀ X - n x̄ x̄ᵀ)` (for every `n`, with PCA's junk value
@@ -240,16 +245,6 @@ theorem rank_center_le (X : Matrix (Fin n) (Fin p) ℝ) : (center X).rank ≤ n 
     rw [Module.finrank_fin_fun] at hrn
     unfold Matrix.rank
     omega
-
-/-- With at most one sample the centered matrix vanishes (the single sample is its own
-mean). -/
-theorem center_eq_zero_of_le_one (X : Matrix (Fin n) (Fin p) ℝ) (hn : n ≤ 1) : center X = 0 := by
-  interval_cases n
-  · ext i
-    exact i.elim0
-  · ext i j
-    fin_cases i
-    simp [center, colMean]
 
 /-- With at most one sample the sample covariance is `0`. -/
 theorem sampleCov_eq_zero_of_le_one (X : Matrix (Fin n) (Fin p) ℝ) (hn : n ≤ 1) :
@@ -488,7 +483,7 @@ theorem rank_sampleCov_vecMulVec_le (u : Fin n → ℝ) (v : Fin p → ℝ) :
 /-- The noiseless covariance of a confounded design has rank at most one. -/
 theorem rank_sampleCov_batchModel_confounded_noiseless_le (μ : Fin p → ℝ) (b : Fin n → ℝ)
     (β δ : Fin p → ℝ) : (sampleCov (batchModel 0 μ b b β δ)).rank ≤ 1 := by
-  rw [sampleCov_batchModel_baseline 0 μ 0, batchModel_confounded]
-  simpa [batchModel, vecMulVec_zero'] using rank_sampleCov_vecMulVec_le b (β + δ)
+  rw [sampleCov_batchModel_confounded_noiseless, ← sampleCov_vecMulVec b (β + δ)]
+  exact rank_sampleCov_vecMulVec_le b (β + δ)
 
 end MathlibExt.Biology.Omics.CovarianceBridge

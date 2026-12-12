@@ -239,6 +239,13 @@ theorem score_eq_zero_iff_rateRoot {a b : ℝ} [Nonempty ι] (ha : 0 < a) (hb : 
       linarith [rateScore_pos_of_counts_eq_zero ha hc0 hs fun i => Nat.le_zero.1 (hc i)]
     exact (rateRoot_spec ha hs hk).2
 
+/-- For a shape `a > 0`, positive size factors and a finite, nonempty sample,
+`b ↦ rateScoreLog a b s k` is strictly decreasing on `b > 0`. -/
+private lemma rateScoreLog_strictAntiOn {a : ℝ} [Nonempty ι] (ha : 0 < a) {s : ι → ℝ}
+    (hs : ∀ i, 0 < s i) (k : ι → ℕ) :
+    StrictAntiOn (fun b => rateScoreLog a b s k) (Set.Ioi 0) :=
+  fun _ hx _ _ hxy => rateScoreLog_strictAnti ha hx hxy hs k
+
 /-- **The rate root increases with the shape.** For positive size factors and some positive count,
 `b̂(a) < b̂(a')` whenever `0 < a < a'`. -/
 theorem rateRoot_strictMonoOn [Nonempty ι] {s : ι → ℝ} (hs : ∀ i, 0 < s i) {k : ι → ℕ}
@@ -258,10 +265,8 @@ theorem rateRoot_strictMonoOn [Nonempty ι] {s : ι → ℝ} (hs : ∀ i, 0 < s 
     have hsi := hs i
     have : b / (b + s i) < 1 := (div_lt_one (by linarith)).2 (by linarith)
     nlinarith
-  by_contra hc
-  rcases (not_lt.1 hc).lt_or_eq with h | h
-  · linarith [rateScoreLog_strictAnti ha' hb' h hs k]
-  · rw [h] at h0'; linarith
+  refine ((rateScoreLog_strictAntiOn ha' hs k).lt_iff_gt hb' hb).1 ?_
+  linarith
 
 /-- **A lower bound on the rate root.** For positive size factors and a nonempty sample, at a
 positive root `b` of the rate score equation the fitted prior mean `a / b` is at most `∑ᵢ kᵢ / sᵢ`:
@@ -297,19 +302,12 @@ private lemma continuousAt_of_strictAnti_root {F : ℝ → ℝ → ℝ} {r : ℝ
     have hpos : 0 < F a₀ c := by
       have := hanti₀ (Set.mem_Ioi.2 hc0) (Set.mem_Ioi.2 h₀.1) hcr; linarith [h₀.2]
     filter_upwards [(hF c hc0).eventually (lt_mem_nhds hpos), hanti, hr] with a hFa ha hra
-    by_contra hle
-    have hle : r a ≤ c := (not_lt.1 hle).trans (le_max_left _ _)
-    rcases hle.lt_or_eq with hlt | heq
-    · have := ha (Set.mem_Ioi.2 hra.1) (Set.mem_Ioi.2 hc0) hlt; linarith [hra.2]
-    · have := hra.2; rw [heq] at this; linarith
+    exact (le_max_left _ _).trans_lt ((ha.lt_iff_gt hra.1 hc0).1 (by rw [hra.2]; exact hFa))
   · have hu0 : 0 < u := lt_trans h₀.1 hu
     have hneg : F a₀ u < 0 := by
       have := hanti₀ (Set.mem_Ioi.2 h₀.1) (Set.mem_Ioi.2 hu0) hu; linarith [h₀.2]
     filter_upwards [(hF u hu0).eventually (gt_mem_nhds hneg), hanti, hr] with a hFa ha hra
-    by_contra hle
-    rcases (not_lt.1 hle).lt_or_eq with hlt | heq
-    · have := ha (Set.mem_Ioi.2 hu0) (Set.mem_Ioi.2 hra.1) hlt; linarith [hra.2]
-    · have := hra.2; rw [← heq] at this; linarith
+    exact (ha.lt_iff_gt hu0 hra.1).1 (by rw [hra.2]; exact hFa)
 
 /-- **Continuity of the rate root.** With positive size factors and some positive count,
 `a ↦ b̂(a)` is continuous on `a > 0` (implicit-function argument from the strict monotonicity of
@@ -323,8 +321,7 @@ theorem continuousOn_rateRoot [Nonempty ι] {s : ι → ℝ} (hs : ∀ i, 0 < s 
     simp only [rateScoreLog]
     fun_prop
   · filter_upwards [Ioi_mem_nhds (show (0 : ℝ) < a₀ from ha₀)] with a ha
-    intro x hx y _ hxy
-    exact rateScoreLog_strictAnti (show (0 : ℝ) < a from ha) hx hxy hs k
+    exact rateScoreLog_strictAntiOn (show (0 : ℝ) < a from ha) hs k
   · filter_upwards [Ioi_mem_nhds (show (0 : ℝ) < a₀ from ha₀)] with a ha
     obtain ⟨hb, hr⟩ := rateRoot_spec (show (0 : ℝ) < a from ha) hs hk
     exact ⟨hb, rateScoreLog_eq_zero hb hs hr⟩
@@ -721,6 +718,11 @@ private lemma measurable_shapeTerm (a b : ℝ) :
     (measurable_const.add (measurable_fst.div_const b)).log
   exact h1.sub h2
 
+/-- For `b > 0` and `s ≥ 0`, the rate weight `b / (b + s)` lies in `[0, 1]`. -/
+private lemma rateWeight_mem_Icc {b s : ℝ} (hb : 0 < b) (hs : 0 ≤ s) :
+    b / (b + s) ∈ Set.Icc 0 1 :=
+  unitInterval.div_mem hb.le (add_nonneg hb.le hs) (by linarith)
+
 private lemma integrable_rateTerm {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) {S₀ : Ω → ℝ} {K : Ω → ℕ}
     (hS : Measurable S₀) (hK : Measurable K) (hpos : ∀ ω, 0 < S₀ ω)
     (hint : Integrable (fun ω => (K ω : ℝ)) μ) :
@@ -728,8 +730,7 @@ private lemma integrable_rateTerm {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) {S₀ 
   refine ((integrable_const a).add hint).mono'
     ((measurable_rateTerm a b).comp (hS.prodMk hK)).aestronglyMeasurable
     (ae_of_all _ fun ω => ?_)
-  have h1 : 0 ≤ b / (b + S₀ ω) := div_nonneg hb.le (by linarith [hpos ω])
-  have h2 : b / (b + S₀ ω) ≤ 1 := (div_le_one (by linarith [hpos ω])).2 (by linarith [hpos ω])
+  obtain ⟨h1, h2⟩ := rateWeight_mem_Icc hb (hpos ω).le
   have hK0 : (0 : ℝ) ≤ K ω := (K ω).cast_nonneg
   simp only [Pi.add_apply]
   rw [Real.norm_of_nonneg (by positivity)]
@@ -836,19 +837,18 @@ theorem popRateScoreLog_eq_zero_of_condMean {a₀ b₀ : ℝ} (hb₀ : 0 < b₀)
   set g : ℝ → ℝ := fun x => b₀ / (b₀ + |x|) with hg
   have hgm : Measurable g := measurable_const.div (measurable_const.add continuous_abs.measurable)
   have hg1 : ∀ x, |g x| ≤ 1 := fun x => by
-    have := abs_nonneg x
-    rw [abs_of_nonneg (by positivity)]
-    exact (div_le_one (by positivity)).2 (by linarith)
+    obtain ⟨h0, h1⟩ := rateWeight_mem_Icc hb₀ (abs_nonneg x)
+    rwa [abs_of_nonneg h0]
   have hgS : ∀ ω, g (S₀ ω) = b₀ / (b₀ + S₀ ω) := fun ω => by
     change b₀ / (b₀ + |S₀ ω|) = _; rw [abs_of_pos (hpos ω)]
   have hc := hcond g hgm hg1
   simp only [hgS] at hc
   have hmS : Measurable fun ω => b₀ / (b₀ + S₀ ω) := measurable_const.div (measurable_const.add hS)
+  have hG := fun ω => rateWeight_mem_Icc hb₀ (hpos ω).le
   have iG : Integrable (fun ω => b₀ / (b₀ + S₀ ω)) μ := by
     refine (integrable_const (1 : ℝ)).mono' hmS.aestronglyMeasurable (ae_of_all _ fun ω => ?_)
-    have := hpos ω
-    rw [Real.norm_of_nonneg (by positivity)]
-    exact (div_le_one (by positivity)).2 (by linarith)
+    rw [Real.norm_of_nonneg (hG ω).1]
+    exact (hG ω).2
   have iSG : Integrable (fun ω => S₀ ω * (b₀ / (b₀ + S₀ ω))) μ := by
     refine (integrable_const b₀).mono' (hS.mul hmS).aestronglyMeasurable
       (ae_of_all _ fun ω => ?_)
@@ -858,10 +858,9 @@ theorem popRateScoreLog_eq_zero_of_condMean {a₀ b₀ : ℝ} (hb₀ : 0 < b₀)
   have iKG : Integrable (fun ω => (K ω : ℝ) * (b₀ / (b₀ + S₀ ω))) μ := by
     refine hint.mono' ((measurable_from_nat.comp hK).mul hmS).aestronglyMeasurable
       (ae_of_all _ fun ω => ?_)
-    have := hpos ω
     have hK0 : (0 : ℝ) ≤ K ω := (K ω).cast_nonneg
-    rw [Real.norm_of_nonneg (by positivity)]
-    exact mul_le_of_le_one_right hK0 ((div_le_one (by positivity)).2 (by linarith))
+    rw [Real.norm_of_nonneg (mul_nonneg hK0 (hG ω).1)]
+    exact mul_le_of_le_one_right hK0 (hG ω).2
   have hsplit : μ[fun ω => (a₀ + K ω) * (b₀ / (b₀ + S₀ ω))] =
       a₀ * μ[fun ω => b₀ / (b₀ + S₀ ω)] + μ[fun ω => (K ω : ℝ) * (b₀ / (b₀ + S₀ ω))] := by
     rw [← integral_const_mul, ← integral_add (iG.const_mul a₀) iKG]
@@ -891,21 +890,16 @@ private lemma rateRoot_lt_of_rateScoreLog_neg {a c : ℝ} [Nonempty ι] (ha : 0 
     linarith
   refine ⟨hk, ?_⟩
   obtain ⟨hb, hr⟩ := rateRoot_spec ha hs hk
-  have h0 := rateScoreLog_eq_zero hb hs hr
-  by_contra hle
-  rcases (not_lt.1 hle).lt_or_eq with hlt | heq
-  · linarith [rateScoreLog_strictAnti ha hc hlt hs k]
-  · rw [← heq] at h0; linarith
+  refine ((rateScoreLog_strictAntiOn ha hs k).lt_iff_gt hc hb).1 ?_
+  rwa [rateScoreLog_eq_zero hb hs hr]
 
 private lemma lt_rateRoot_of_rateScoreLog_pos {a c : ℝ} [Nonempty ι] (ha : 0 < a)
     {s : ι → ℝ} (hs : ∀ i, 0 < s i) {k : ι → ℕ} (hk : ∃ i, 0 < k i)
     (h : 0 < rateScoreLog a c s k) : c < rateRoot a s k := by
   obtain ⟨hb, hr⟩ := rateRoot_spec ha hs hk
-  have h0 := rateScoreLog_eq_zero hb hs hr
-  by_contra hle
-  rcases (not_lt.1 hle).lt_or_eq with hlt | heq
-  · linarith [rateScoreLog_strictAnti ha hb hlt hs k]
-  · rw [heq] at h0; linarith
+  refine lt_of_not_ge fun hle => h.not_ge ?_
+  have := ((rateScoreLog_strictAntiOn ha hs k).le_iff_ge (hb.trans_le hle) hb).2 hle
+  rwa [rateScoreLog_eq_zero hb hs hr] at this
 
 private lemma nonempty_fin_of_inv_mul_ne {n : ℕ} {x : ℝ} (h : (n : ℝ)⁻¹ * x ≠ 0) :
     Nonempty (Fin n) := by
@@ -985,18 +979,11 @@ private lemma abs_popRateScoreLog_sub_le {a a' b : ℝ} (ha : 0 ≤ a) (ha' : 0 
     {S₀ : Ω → ℝ} {K : Ω → ℕ} (hS : Measurable S₀) (hK : Measurable K) (hpos : ∀ ω, 0 < S₀ ω)
     (hint : Integrable (fun ω => (K ω : ℝ)) μ) :
     |popRateScoreLog μ S₀ K a b - popRateScoreLog μ S₀ K a' b| ≤ |a - a'| := by
-  have hmS : Measurable fun ω => b / (b + S₀ ω) := measurable_const.div (measurable_const.add hS)
-  have iG : Integrable (fun ω => b / (b + S₀ ω)) μ := by
-    refine (integrable_const (1 : ℝ)).mono' hmS.aestronglyMeasurable (ae_of_all _ fun ω => ?_)
-    have := hpos ω
-    rw [Real.norm_of_nonneg (by positivity)]
-    exact (div_le_one (by positivity)).2 (by linarith)
-  have hG0 : 0 ≤ μ[fun ω => b / (b + S₀ ω)] :=
-    integral_nonneg fun ω => by have := hpos ω; positivity
+  have hG := fun ω => rateWeight_mem_Icc hb (hpos ω).le
+  have hG0 : 0 ≤ μ[fun ω => b / (b + S₀ ω)] := integral_nonneg fun ω => (hG ω).1
   have hG1 : μ[fun ω => b / (b + S₀ ω)] ≤ 1 := by
-    have h := integral_mono iG (integrable_const (1 : ℝ)) fun ω => by
-      have := hpos ω
-      exact (div_le_one (by linarith : 0 < b + S₀ ω)).2 (by linarith)
+    have h := integral_mono_of_nonneg (ae_of_all μ fun ω => (hG ω).1) (integrable_const (1 : ℝ))
+      (ae_of_all _ fun ω => (hG ω).2)
     simpa using h
   have e : popRateScoreLog μ S₀ K a b - popRateScoreLog μ S₀ K a' b =
       (a - a') * (1 - μ[fun ω => b / (b + S₀ ω)]) := by

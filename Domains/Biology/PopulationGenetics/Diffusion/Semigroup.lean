@@ -303,6 +303,13 @@ private theorem wfStep_X_pow_fin (M N : ℕ) (hM : M ≠ 0) (n : Fin (N + 1)) :
   simp only [Finset.mem_range, not_lt] at hk
   simp [wfLineageProb, Nat.stirlingSecond_eq_zero_of_lt (by omega : (n : ℕ) < k)]
 
+/-- A polynomial `∑_{k ≤ N} c_k X^k`, as a continuous function on `[0, 1]`, is
+`∑_{k ≤ N} c_k • x^k`. -/
+private theorem toContinuousMapOn_sum_C_mul_X_pow {N : ℕ} (c : Fin (N + 1) → ℝ) :
+    (∑ k : Fin (N + 1), C (c k) * X ^ (k : ℕ)).toContinuousMapOn I =
+      ∑ k : Fin (N + 1), c k • (X ^ (k : ℕ) : ℝ[X]).toContinuousMapOn I := by
+  simp only [← smul_eq_C_mul, ← toContinuousMapOnAlgHom_apply, map_sum, map_smul]
+
 /-- **Moment duality, `m` generations.** For `M ≥ 1` and `n ≤ N`, `m` generations of the
 Wright–Fisher chain map `x ^ n` to `∑_k ((wfLineageMatrix N M)^m) n k · x^k`: the `n`-th moment
 of the frequency after `m` generations is the generating function of the number of ancestors,
@@ -319,20 +326,10 @@ theorem wfStep_pow_X_pow (M m N : ℕ) (hM : M ≠ 0) (n : Fin (N + 1)) :
       simp [Matrix.one_apply_ne' hk]
     · simp
   | succ m ih =>
-    have h_embed (c : Fin (N + 1) → ℝ) :
-        (∑ k : Fin (N + 1), C (c k) * X ^ (k : ℕ)).toContinuousMapOn I =
-          ∑ k : Fin (N + 1), c k • (X ^ (k : ℕ) : ℝ[X]).toContinuousMapOn I := by
-      change Polynomial.toContinuousMapOnAlgHom I
-          (∑ k : Fin (N + 1), C (c k) * X ^ (k : ℕ)) = _
-      rw [map_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [← Polynomial.smul_eq_C_mul, map_smul]
-      rfl
     rw [pow_succ, mul_apply_eq_comp, wfStep_X_pow_fin M N hM n]
-    rw [h_embed, h_embed, map_sum]
-    simp only [map_smul, ih, h_embed, Finset.smul_sum, smul_smul, pow_succ',
-      Matrix.mul_apply, Finset.sum_smul]
+    rw [toContinuousMapOn_sum_C_mul_X_pow, toContinuousMapOn_sum_C_mul_X_pow, map_sum]
+    simp only [map_smul, ih, toContinuousMapOn_sum_C_mul_X_pow, Finset.smul_sum, smul_smul,
+      pow_succ', Matrix.mul_apply, Finset.sum_smul]
     exact Finset.sum_comm
 
 /-! ### The dual semigroup on polynomials -/
@@ -425,15 +422,7 @@ private theorem toContinuousMapOn_polySemigroup_X_pow (t : ℝ) (n : ℕ) :
     (polySemigroup t (X ^ n)).toContinuousMapOn I = ∑ k : Fin (n + 1),
       NormedSpace.exp (t • blockCountingGenerator n) (Fin.last n) k •
         (X ^ (k : ℕ) : ℝ[X]).toContinuousMapOn I := by
-  rw [polySemigroup_X_pow, dualMomentPoly]
-  change Polynomial.toContinuousMapOnAlgHom I
-      (∑ k : Fin (n + 1),
-        C (NormedSpace.exp (t • blockCountingGenerator n) (Fin.last n) k) * X ^ (k : ℕ)) = _
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [← Polynomial.smul_eq_C_mul, map_smul]
-  rfl
+  rw [polySemigroup_X_pow, dualMomentPoly, toContinuousMapOn_sum_C_mul_X_pow]
 
 /-- **Convergence on polynomials.** For `t ≥ 0` and every polynomial `p`, `⌊tM⌋` generations
 of the Wright–Fisher chain with `M` gene copies applied to `p` converge uniformly on `[0, 1]` to
@@ -443,17 +432,11 @@ theorem tendsto_wfStep_pow_floor_toContinuousMapOn (p : ℝ[X]) {t : ℝ} (ht : 
       (𝓝 ((polySemigroup t p).toContinuousMapOn I)) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-    have hadd (r s : ℝ[X]) : (r + s).toContinuousMapOn I =
-        r.toContinuousMapOn I + s.toContinuousMapOn I := by
-      simpa only [Polynomial.toContinuousMapOnAlgHom_apply] using
-        map_add (Polynomial.toContinuousMapOnAlgHom I) r s
-    simpa only [hadd, map_add] using hp.add hq
+    simpa only [← toContinuousMapOnAlgHom_apply, map_add] using hp.add hq
   | monomial n a =>
-    have hsmul (q : ℝ[X]) : (a • q).toContinuousMapOn I = a • q.toContinuousMapOn I := by
-      simpa only [Polynomial.toContinuousMapOnAlgHom_apply] using
-        map_smul (Polynomial.toContinuousMapOnAlgHom I) a q
     rw [← C_mul_X_pow_eq_monomial, C_mul', map_smul]
-    simp only [hsmul]
+    simp only [← toContinuousMapOnAlgHom_apply, map_smul (toContinuousMapOnAlgHom I)]
+    simp only [toContinuousMapOnAlgHom_apply]
     rw [toContinuousMapOn_polySemigroup_X_pow]
     have hP := tendsto_wfLineageMatrix_pow_floor n ht
     have h : ∀ᶠ M : ℕ in atTop, a • ∑ k : Fin (n + 1),
@@ -463,20 +446,7 @@ theorem tendsto_wfStep_pow_floor_toContinuousMapOn (p : ℝ[X]) {t : ℝ} (ht : 
       filter_upwards [eventually_ne_atTop 0] with M hM
       have := wfStep_pow_X_pow M ⌊t * M⌋₊ n hM (Fin.last n)
       rw [Fin.val_last] at this
-      have h_embed :
-          (∑ k : Fin (n + 1), C ((wfLineageMatrix n M ^ ⌊t * M⌋₊) (Fin.last n) k) *
-            X ^ (k : ℕ)).toContinuousMapOn I =
-            ∑ k : Fin (n + 1), (wfLineageMatrix n M ^ ⌊t * M⌋₊) (Fin.last n) k •
-              (X ^ (k : ℕ) : ℝ[X]).toContinuousMapOn I := by
-        change Polynomial.toContinuousMapOnAlgHom I
-            (∑ k : Fin (n + 1), C ((wfLineageMatrix n M ^ ⌊t * M⌋₊) (Fin.last n) k) *
-              X ^ (k : ℕ)) = _
-        rw [map_sum]
-        apply Finset.sum_congr rfl
-        intro k hk
-        rw [← Polynomial.smul_eq_C_mul, map_smul]
-        rfl
-      rw [map_smul, this, h_embed]
+      rw [map_smul, this, toContinuousMapOn_sum_C_mul_X_pow]
     refine Tendsto.congr' h ?_
     exact (tendsto_finsetSum _ fun k _ =>
       (tendsto_pi_nhds.1 (tendsto_pi_nhds.1 hP (Fin.last n)) k).smul_const _).const_smul a
@@ -623,18 +593,11 @@ private theorem continuous_toContinuousMapOn_polySemigroup (p : ℝ[X]) :
     Continuous fun t => (polySemigroup t p).toContinuousMapOn I := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-    have hadd (r s : ℝ[X]) : (r + s).toContinuousMapOn I =
-        r.toContinuousMapOn I + s.toContinuousMapOn I := by
-      simpa only [Polynomial.toContinuousMapOnAlgHom_apply] using
-        map_add (Polynomial.toContinuousMapOnAlgHom I) r s
-    simp only [map_add, hadd]
+    simp only [← toContinuousMapOnAlgHom_apply, map_add]
     exact hp.add hq
   | monomial n a =>
-    have hsmul (q : ℝ[X]) : (a • q).toContinuousMapOn I = a • q.toContinuousMapOn I := by
-      simpa only [Polynomial.toContinuousMapOnAlgHom_apply] using
-        map_smul (Polynomial.toContinuousMapOnAlgHom I) a q
-    simp only [← C_mul_X_pow_eq_monomial, C_mul', map_smul, hsmul,
-      toContinuousMapOn_polySemigroup_X_pow]
+    simp only [← C_mul_X_pow_eq_monomial, C_mul', ← toContinuousMapOnAlgHom_apply, map_smul]
+    simp only [toContinuousMapOnAlgHom_apply, toContinuousMapOn_polySemigroup_X_pow]
     refine Continuous.const_smul ?_ a
     exact (continuous_finsetSum _ fun k _ =>
       (continuous_iff_continuousAt.2 fun t =>
@@ -709,20 +672,13 @@ private theorem tendsto_polySemigroup_sub_div (p : ℝ[X]) :
       (𝓝[>] 0) (𝓝 ((polyGenerator p).toContinuousMapOn I)) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-    have hadd (r s : ℝ[X]) : (r + s).toContinuousMapOn I =
-        r.toContinuousMapOn I + s.toContinuousMapOn I := by
-      simpa only [Polynomial.toContinuousMapOnAlgHom_apply] using
-        map_add (Polynomial.toContinuousMapOnAlgHom I) r s
     rw [polyGenerator_add]
-    simp only [map_add, hadd]
+    simp only [← toContinuousMapOnAlgHom_apply, map_add] at hp hq ⊢
     refine (hp.add hq).congr fun t => ?_
     rw [← smul_add]
     congr 1
     abel
   | monomial n a =>
-    have hsmul (q : ℝ[X]) : (a • q).toContinuousMapOn I = a • q.toContinuousMapOn I := by
-      simpa only [Polynomial.toContinuousMapOnAlgHom_apply] using
-        map_smul (Polynomial.toContinuousMapOnAlgHom I) a q
     have hslope : ∀ k : Fin (n + 1), Tendsto (fun t : ℝ => t⁻¹ *
         (NormedSpace.exp (t • blockCountingGenerator n) (Fin.last n) k -
           (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (Fin.last n) k))
@@ -735,7 +691,8 @@ private theorem tendsto_polySemigroup_sub_div (p : ℝ[X]) :
       rw [polySemigroup_zero, LinearMap.id_apply, zero_smul, NormedSpace.exp_zero] at h
       exact h
     rw [← C_mul_X_pow_eq_monomial, C_mul', polyGenerator_smul]
-    simp only [map_smul, hsmul]
+    simp only [← toContinuousMapOnAlgHom_apply, map_smul]
+    simp only [toContinuousMapOnAlgHom_apply]
     rw [toContinuousMapOn_polyGenerator_X_pow]
     refine Tendsto.congr (fun t => ?_) ((tendsto_finsetSum _ fun k _ =>
       (hslope k).smul_const ((X ^ (k : ℕ) : ℝ[X]).toContinuousMapOn I)).const_smul a)
