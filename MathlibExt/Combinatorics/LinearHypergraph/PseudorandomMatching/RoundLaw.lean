@@ -55,8 +55,14 @@ noncomputable def coinProb (H : Finset (Finset V)) (p D : ℝ) : Coin H → I
 
 /-- **Law of a round.** The product law of the coins of a round, `randomSubsetLaw` of
 `coinProb H p D`. -/
-noncomputable def roundLaw [Fintype V] (H : Finset (Finset V)) (p D : ℝ) : Measure (Coin H → Bool) :=
+noncomputable def roundLaw [Fintype V] (H : Finset (Finset V)) (p D : ℝ) :
+    Measure (Coin H → Bool) :=
   randomSubsetLaw (coinProb H p D)
+
+instance [Fintype V] (H : Finset (Finset V)) (p D : ℝ) :
+    IsProbabilityMeasure (roundLaw H p D) := by
+  unfold roundLaw
+  infer_instance
 
 /-- **Selected edges of an outcome.** The edges of `H` whose coin is `true`. -/
 def selOf (H : Finset (Finset V)) (ω : Coin H → Bool) : Finset (Finset V) :=
@@ -76,18 +82,21 @@ variable {H : Finset (Finset V)}
 
 theorem coinProb_inl {p D : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (f : {e // e ∈ H}) :
     (coinProb H p D (Sum.inl f) : ℝ) = p := by
-  show ((Set.projIcc 0 1 zero_le_one p : I) : ℝ) = p
+  change ((Set.projIcc 0 1 zero_le_one p : I) : ℝ) = p
   rw [Set.projIcc_of_mem _ hp]
 
 theorem coinProb_inr {p D : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) {v : V}
     (hv : (degree H v : ℝ) ≤ D) : (coinProb H p D (Sum.inr v) : ℝ) = eqProb p (D - degree H v) := by
-  show ((Set.projIcc 0 1 zero_le_one (eqProb p (D - degree H v)) : I) : ℝ) = _
+  change ((Set.projIcc 0 1 zero_le_one (eqProb p (D - degree H v)) : I) : ℝ) = _
   rw [Set.projIcc_of_mem _ (eqProb_mem_Icc hp.1 hp.2 (by linarith))]
 
 theorem mem_selOf {ω : Coin H → Bool} {f : Finset V} :
     f ∈ selOf H ω ↔ ∃ h : f ∈ H, ω (Sum.inl ⟨f, h⟩) = true := by
   rw [selOf, mem_filter]
   exact ⟨fun h => h.2, fun h => ⟨h.1, h⟩⟩
+
+theorem selOf_subset (ω : Coin H → Bool) : selOf H ω ⊆ H :=
+  filter_subset _ _
 
 omit [DecidableEq V] in
 theorem mem_firedOf [Fintype V] {ω : Coin H → Bool} {v : V} :

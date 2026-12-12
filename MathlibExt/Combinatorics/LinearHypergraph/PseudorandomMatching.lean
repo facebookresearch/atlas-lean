@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Coins
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Expectation
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Round
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundLaw
 
@@ -32,4 +33,6 @@ spans two rounds.
   equalising-coin probability.
 * `PseudorandomMatching.RoundLaw`: the law of the coins of a round, and the exact probabilities
   that an edge survives the round or joins its matching.
+* `PseudorandomMatching.Expectation`: the expected weight of the round matching, the expected
+  surviving weight and the expected degrees after a round.
 -/
