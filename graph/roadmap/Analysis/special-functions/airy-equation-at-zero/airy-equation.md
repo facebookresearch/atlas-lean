@@ -6,7 +6,9 @@ $$
 y''(x)=x\,y(x).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the two derivatives are taken in the real variable $x$.
 
