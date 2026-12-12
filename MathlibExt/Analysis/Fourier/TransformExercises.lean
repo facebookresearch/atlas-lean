@@ -59,10 +59,8 @@ $f:\mathbb R^n\to\mathbb R$ be integrable with $f(x)>0$ for every $x$, and let
 $\hat f(y)=\int e^{i\langle y,x\rangle}f(x)\,dx$. Then $|\hat f(y)|<\hat f(0)=\int f$ for every
 $y\ne0$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 16.3, p. 170, with the convention (16.1), p. 161, https://bass.math.uconn.edu/; the
-hint on p. 446 rotates $\hat f(y)$ onto the positive axis and compares the real part with
-$\int f$. The almost-everywhere strictness argument and the Lean proof are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+16.3, p. 170, (16.1), p. 161, hint p. 446. -/
 theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ x, 0 < f x)
     {y : E} (hy : y ≠ 0) : ‖∫ x : E, exp (inner ℝ y x * I) * f x‖ < ∫ x, f x := by
   set F : ℂ := ∫ x : E, exp (inner ℝ y x * I) * f x with hF
