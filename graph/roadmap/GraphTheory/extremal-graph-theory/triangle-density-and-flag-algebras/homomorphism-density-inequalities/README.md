@@ -21,3 +21,9 @@ The kernel case uses ratios of even necklace densities to keep the sign test val
 - [A penalty polynomial for the reciprocal parabola region](reciprocal-parabola-penalty.md)
 - [Encoding a reciprocal-grid sign test by kernel densities](reciprocal-grid-kernel-density-encoding.md)
 - [Undecidability of linear kernel homomorphism density inequalities](linear-kernel-density-undecidability.md)
+
+## Sums-of-squares certificates for kernels
+
+[Blekherman, Raymond and Wei, Corollary 1.4 and its proof](https://doi.org/10.1017/fms.2024.19) (pp. 3, 12) give, for each of the two classes of all kernels and kernels bounded in absolute value by $1$, a quantum graph $f$ whose density is nonnegative throughout the class but has no certificate $gf=h$ with $g$ a nonzero sum of squares of labeled quantum graphs and $h$ also a sum of such squares. The nonzero condition matters: the printed formulation leaves it implicit, but $g=h=0$ would otherwise satisfy the identity for every $f$.
+
+The same paper gives a negative answer to Lovász's Problem 21 (stated there as Problem 1.2, p. 3): there is a quantum graph $f$ with $t(f,W)\ge 0$ for every kernel $W$ for which no sums of squares $g,h$ of labeled quantum graphs satisfy $f+gf=h$.

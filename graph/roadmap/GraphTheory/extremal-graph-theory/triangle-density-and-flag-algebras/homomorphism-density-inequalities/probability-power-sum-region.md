@@ -6,10 +6,6 @@ Let $(a_i)_{i\ge 1}$ be a sequence of nonnegative real numbers with $\sum_i a_i=
 
 For finite lists of a fixed length, minimize an arbitrary linear combination of the second and third elementary symmetric polynomials over the probability simplex. Among the minimizers choose one of largest squared norm. With the sum of two positive entries held fixed, the objective is affine in their product. If its coefficient is nonnegative, merging the entries gives no larger objective and strictly increases the squared norm. If its coefficient is negative, the objective is minimized by equalizing them. Thus all positive entries of the chosen minimizer are equal. Newton's identities give an affine change from the second and third elementary symmetric polynomials to the second and third power sums, since the first sum is $1$. The finite moment pairs therefore lie in the convex hull of the uniform ones. For a probability sequence, normalize longer and longer nonzero finite truncations by their sums and pass to the limit in the closed region $R$.
 
-## Depends on
-
-- [The region bounded by reciprocal parabola secants](reciprocal-parabola-region.md)
-
 ## Proof depends on
 
 - [The region bounded by reciprocal parabola secants](reciprocal-parabola-region.md), for closedness.

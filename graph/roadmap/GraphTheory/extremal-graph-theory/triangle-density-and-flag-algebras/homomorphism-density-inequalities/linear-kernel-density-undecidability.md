@@ -16,11 +16,12 @@ Apply the reciprocal-grid undecidability result to the polynomial obtained by su
 
 ## Remarks
 
-The graphon case extends the same decision problem as the [finite-graph theorem of Hatami and Norine](linear-graph-density-undecidability.md). Products of densities are densities of disjoint unions, so rational polynomial inequalities and rational linear inequalities give equivalent decision problems. The paper also uses undecidability to discuss sums-of-squares certificates in Problem 1.2 and Corollary 1.4. For a certificate written $gf=h$, the zero multiplier must be excluded: $g=h=0$ would certify every $f$.
+The graphon case extends the same decision problem as the [finite-graph theorem of Hatami and Norine](linear-graph-density-undecidability.md). Products of densities are densities of disjoint unions, so rational polynomial inequalities and rational linear inequalities give equivalent decision problems. See also the [sums-of-squares certificate consequences](README.md#sums-of-squares-certificates-for-kernels).
 
 ## Depends on
 
 - [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Graphon](../../../random-graphs/finitely-forcible-graphons/is-graphon.md), for the graphon specialization.
 - [Homomorphism density in a graphon](../../../random-graphs/graph-limits/graphon-hom-density.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

@@ -20,10 +20,6 @@ At a reciprocal tuple take $y_q=x_q^2$. The penalty vanishes and the product is 
 
 Minimize the resulting expression over the product of the chosen closed intervals. If a coordinate $x_q$ is interior, the partial derivative there is zero. The derivative of the first term in that coordinate has absolute value at most $7d\|p\|_1 x_q^5\le M/(12r^5)$. Thus $|L'(x_q)-2x_q|\le 1/(12r^5)$, so $x_q$ is within $1/(24r^5)$ of the interval midpoint. The gap $L(x_q)-x_q^2$ is the product of the two distances to the endpoints; it is greater than $1/(18r^4)$ at such a point. That penalty alone is larger than the possible negative contribution, whose magnitude is at most $M/(100r^6)$. Hence a negative minimum must be at endpoints in every coordinate, where $\bar p$ and $p$ have the same sign.
 
-## Depends on
-
-- [The region bounded by reciprocal parabola secants](reciprocal-parabola-region.md)
-
 ## Proof depends on
 
 - [The region bounded by reciprocal parabola secants](reciprocal-parabola-region.md), for the lower boundary and the bound $y\ge x^2$.
