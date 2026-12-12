@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Mite and virus extinction thresholds in a honeybee–Varroa–virus model
@@ -30,17 +30,20 @@ thresholds for colony collapse, mite extinction, healthy-mite extinction and col
 * `Params.massThreshold` (`N*`), `Params.beeUpperThreshold` (`N̄_h^*`),
   `Params.beeLowerThreshold` (`N̲_h^*`), `Params.beeCriticalThreshold` (`N̄_h^c`) and
   `Params.healthyBeeThreshold` (`S_h^c`): the thresholds of the source, defined with real square
-  roots; a statement that uses one assumes that its square root is real.
+  roots; each statement that uses one assumes the inequalities of the source that make its
+  square root real.
 
 ## Main statements
 
-* `orthant_isInvariant`, `eventually_total_le`: the nonnegative orthant is invariant and, for
-  large times, the weighted total population is at most `N*`.
-* `tendsto_zero_of_collapse`: for `r / (2 √K̂) < d_h`, every solution tends to `0`.
+* `stateSpace_isInvariant`, `eventually_total_le`: the state space is invariant and, for large
+  times, the weighted total population is at most `N*`.
+* `tendsto_zero_of_collapse`, `isLocallyAsymptoticallyStableOn_zero`: for `r / (2 √K̂) < d_h`,
+  every solution tends to `0`, and the extinction equilibrium is always locally stable.
 * `tendsto_mites_zero`, `mfField_iff`: for `N* < d_m / α` the mites go extinct, and the dynamics
   on the mite-free set are those of the two-dimensional system.
 * `tendsto_healthyMites_zero`: healthy-mite extinction and honeybee persistence.
-* `tendsto_diseaseMiteFree`, `allee_tendsto_upper`, `allee_tendsto_zero`: colony survival.
+* `tendsto_diseaseMiteFree`, `dmfField_iff`, `allee_tendsto_upper`, `allee_tendsto_zero`: colony
+  survival.
 
 ## References
 
@@ -174,48 +177,67 @@ noncomputable def virusReproductionNumber : ℝ := P.βh / (P.dh + P.μh)
 
 end Params
 
-/-- The state space `ℝ⁴₊`: all four coordinates are nonnegative. -/
-def orthant : Set (Fin 4 → ℝ) := {x | ∀ i, 0 ≤ x i}
+/-- The state space `X` of the source: all four coordinates are nonnegative, there are bees
+(`S_h + I_h > 0`) and there are mites (`S_m + I_m > 0`). -/
+def stateSpace : Set (Fin 4 → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ 0 < x 0 + x 1 ∧ 0 < x 2 + x 3}
 
-/-- **Invariance of the orthant.** For admissible parameters with `r / d > 2 √K̂`
-(`d = min {d_h, d_m}`), every forward solution of the full model that starts in the nonnegative
-orthant stays in it.
+/-- **Local asymptotic stability relative to a set** `A`: for every `ε > 0` there is `r > 0`
+such that every forward solution that starts in `A` within `r` of `xs` stays within `ε` of it, and
+every forward solution that starts in `A` close enough to `xs` converges to it. -/
+def IsLocallyAsymptoticallyStableOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → E) (A : Set E) (xs : E) : Prop :=
+  (∀ ε > 0, ∃ r > 0, ∀ x : ℝ → E, IsForwardSolution f x → x 0 ∈ A → ‖x 0 - xs‖ < r →
+    ∀ t, 0 ≤ t → ‖x t - xs‖ < ε) ∧
+  ∃ r > 0, ∀ x : ℝ → E, IsForwardSolution f x → x 0 ∈ A → ‖x 0 - xs‖ < r →
+    Tendsto x atTop (𝓝 xs)
+
+/-- **Invariance of the state space.** For admissible parameters with `r / d > 2 √K̂`
+(`d = min {d_h, d_m}`), every forward solution of the full model that starts in the state space
+`X` stays in it.
 
 Source: Kang et al., arXiv:1505.03742v2, Theorem 3.1. -/
-theorem_wanted orthant_isInvariant (P : Params) (hP : P.Valid)
+theorem_wanted stateSpace_isInvariant (P : Params) (hP : P.Valid)
     (h : 2 * Real.sqrt P.K < P.r / P.dMin) :
-    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
-      ∀ t, 0 ≤ t → x t ∈ orthant
+    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ stateSpace →
+      ∀ t, 0 ≤ t → x t ∈ stateSpace
 
 /-- **Bound on the total population.** For admissible parameters with `r / d > 2 √K̂`, every
-forward solution of the full model that starts in the orthant is eventually below `N* + ε` for
+forward solution of the full model that starts in the state space is eventually below `N* + ε` for
 every `ε > 0` in the weighted total population `c (S_h + I_h) + (S_m + I_m)`: the system is
 attracted to the compact set where this total is at most `N*`.
 
 Source: Kang et al., arXiv:1505.03742v2, Theorem 3.1. -/
 theorem_wanted eventually_total_le (P : Params) (hP : P.Valid)
     (h : 2 * Real.sqrt P.K < P.r / P.dMin) :
-    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
+    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ stateSpace →
       ∀ ε > 0, ∀ᶠ t in atTop,
         P.c * (x t 0 + x t 1) + (x t 2 + x t 3) ≤ P.massThreshold + ε
 
 /-- **Colony collapse.** For admissible parameters with `r / (2 √K̂) < d_h`, every forward
-solution of the full model that starts in the orthant tends to `0`.
+solution of the full model that starts in the state space tends to `0`.
 
 Source: Kang et al., arXiv:1505.03742v2, Theorem 3.1, last item. -/
 theorem_wanted tendsto_zero_of_collapse (P : Params) (hP : P.Valid)
     (h : P.r / (2 * Real.sqrt P.K) < P.dh) :
-    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
+    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ stateSpace →
       Tendsto x atTop (𝓝 0)
 
-/-- **Mite extinction.** For admissible parameters with `r / d ≥ 2 √K̂` (so that `N*` is real) and
-`N* < d_m / α`, the mite population `S_m + I_m` of every forward solution of the full model that
-starts in the orthant tends to `0`: the system is attracted to the mite-free set.
+/-- **Local stability of the extinction equilibrium.** For admissible parameters, the extinction
+equilibrium `(0, 0, 0, 0)` is locally asymptotically stable relative to the state space `X`.
 
-Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, first item. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.1, last item. -/
+theorem_wanted isLocallyAsymptoticallyStableOn_zero (P : Params) (hP : P.Valid) :
+    IsLocallyAsymptoticallyStableOn P.field stateSpace 0
+
+/-- **Mite extinction.** For admissible parameters with `r / d > 2 √K̂` and `N* < d_m / α`, the
+mite population `S_m + I_m` of every forward solution of the full model that starts in the state
+space tends to `0`: the system is attracted to the mite-free set.
+
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, first item, which uses the bound `N*` of
+Theorem 3.1; the source does not prove the case `r / d = 2 √K̂`. -/
 theorem_wanted tendsto_mites_zero (P : Params) (hP : P.Valid)
-    (hN : 4 * P.K ≤ (P.r / P.dMin) ^ 2) (h : P.massThreshold < P.dm / P.α) :
-    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
+    (hN : 2 * Real.sqrt P.K < P.r / P.dMin) (h : P.massThreshold < P.dm / P.α) :
+    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ stateSpace →
       Tendsto (fun t => x t 2 + x t 3) atTop (𝓝 0)
 
 /-- **Dynamics on the mite-free set.** On the mite-free set the full model is the
@@ -229,35 +251,46 @@ theorem_wanted mfField_iff (P : Params) :
         IsForwardSolution P.mfField (fun t => ![x t 0, x t 1]))
 
 /-- **Healthy-mite extinction with honeybee persistence.** For admissible parameters with
-`ρ > 0`, `r / (2 √K̂) > d_h`, `N̄_h^* < d_m / (α c)`, and the square roots in `N*`, `N̲_h^*` and
-`S_h^c` real, every forward solution of the full model that starts in the orthant with
-`S_h(0) > S_h^c` has a healthy-mite population `S_m` that tends to `0`, while the total
-honeybee population `S_h + I_h` stays above a positive constant for all large times.
+`ρ > 0`, `r / (2 √K̂) > d_h`, `N̄_h^* < d_m / (α c)`, `r / (2 √K̂) > (d_h + μ_h + α N*) / ρ` and
+`r / (2 √K̂) > D'` (the denominator of `S_h^c`, `Params.healthyBeeRate`), every forward solution of
+the full model that starts in the state space with `S_h(0) > S_h^c` has a healthy-mite population
+`S_m` that tends to `0`, while the total honeybee population `S_h + I_h` stays above a positive
+constant for all large times. The last two inequalities make `N*`, `N̲_h^*` and `S_h^c` real;
+Theorem 3.2 does not print them, and its proof takes the persistence of the bees from the
+persistence statement of Theorem 3.1, which assumes them.
 
-Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, second item. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, second item, and Theorem 3.1, second and
+third items. -/
 theorem_wanted tendsto_healthyMites_zero (P : Params) (hP : P.Valid) (hρ : 0 < P.ρ)
-    (hr : P.dh < P.r / (2 * Real.sqrt P.K)) (hN : 4 * P.K ≤ (P.r / P.dMin) ^ 2)
-    (hL : 4 * P.K / P.ρ ^ 2 ≤
-      (P.r / (P.dh + P.μh + P.α * P.massThreshold)) ^ 2)
-    (hS : 4 * P.K ≤ (P.r / P.healthyBeeRate) ^ 2)
+    (hr : P.dh < P.r / (2 * Real.sqrt P.K))
+    (hL : (P.dh + P.μh + P.α * P.massThreshold) / P.ρ < P.r / (2 * Real.sqrt P.K))
+    (hS : P.healthyBeeRate < P.r / (2 * Real.sqrt P.K))
     (h : P.beeUpperThreshold < P.dm / (P.α * P.c)) :
-    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
+    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ stateSpace →
       P.healthyBeeThreshold < x 0 0 →
         Tendsto (fun t => x t 2) atTop (𝓝 0) ∧
           ∃ δ > 0, ∀ᶠ t in atTop, δ ≤ x t 0 + x t 1
 
 /-- **Colony survival: convergence to the disease- and mite-free set.** For admissible parameters
-with `r / (2 √K̂) > d_h`, `r / d ≥ 2 √K̂`, `N* < d_m / α` and `ℛ₀^V < 1`, the virus-free mites,
-infected bees and infected mites of every forward solution of the full model that starts in the
-orthant tend to `0`: the system converges to the disease- and mite-free set, where it is the
-one-dimensional system `Params.allee`.
+with `r / (2 √K̂) > d_h`, `N* < d_m / α` and `ℛ₀^V < 1`, the virus-free mites, infected bees and
+infected mites of every forward solution of the full model that starts in the state space tend
+to `0`: the system converges to the disease- and mite-free set.
 
 Source: Kang et al., arXiv:1505.03742v2, Theorem 3.6. -/
 theorem_wanted tendsto_diseaseMiteFree (P : Params) (hP : P.Valid)
-    (hr : P.dh < P.r / (2 * Real.sqrt P.K)) (hN : 4 * P.K ≤ (P.r / P.dMin) ^ 2)
+    (hr : P.dh < P.r / (2 * Real.sqrt P.K))
     (h : P.massThreshold < P.dm / P.α) (hV : P.virusReproductionNumber < 1) :
-    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
+    ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ stateSpace →
       Tendsto (fun t => x t 2 + x t 1 + x t 3) atTop (𝓝 0)
+
+/-- **Dynamics on the disease- and mite-free set.** On the disease- and mite-free set the full
+model is the one-dimensional system (11): a curve `x` with `I_h = S_m = I_m = 0` solves the full
+model for `t ≥ 0` if and only if `S_h` solves `s' = r s² / (K̂ + s²) - d_h s` for `t ≥ 0`.
+
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.6, Eq. (11). -/
+theorem_wanted dmfField_iff (P : Params) :
+    ∀ x : ℝ → Fin 4 → ℝ, (∀ t, x t 1 = 0 ∧ x t 2 = 0 ∧ x t 3 = 0) →
+      (IsForwardSolution P.field x ↔ IsForwardSolution P.allee (fun t => x t 0))
 
 /-- **Allee dichotomy above the threshold.** For admissible parameters with
 `r / (2 √K̂) > d_h`, every solution `s` of `s' = r s² / (K̂ + s²) - d_h s` on `t ≥ 0` with
