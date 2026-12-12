@@ -21303,6 +21303,7 @@
 "Chemistry.Transport.serialTransitLaw_moments": "d7bc66680cf250ec",
 "Chemistry.Transport.serialTransitLaw_outside_le": "d75b4e20e29a56da",
 "Chemistry.Transport.stirredTankStepResponse": "330f249ccf66fac8",
+"Chemistry.Transport.tanksInSeries_residenceTime_isGamma": "c0e392ae3759330f",
 "Chemistry.Uncertainty.abs_roundSigFig_sub_le": "11ca90119162d383",
 "Chemistry.Uncertainty.exists_roundSigFig_add_ne": "94fd5db96db67d21",
 "Chemistry.Uncertainty.fderiv_powerLaw_single": "a73fe178bef0b92d",
