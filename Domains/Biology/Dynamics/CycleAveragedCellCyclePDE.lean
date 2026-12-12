@@ -30,9 +30,10 @@ and the elementary results about them.
 
 Locators, read in the open-access full text: the transport model and its mitosis boundary
 condition in §2 with the piecewise-constant speed (5) and the initial data (6); the phase
-proportions (15) and (16); the cycle length `η₁`, the population (31), the growth rate (33) and its average (34);
-the ODE (35) with its data (36), the growth identity (37), the steady proportion (39) and the growth rate (40); and the matching relations
-(41), (42) and (49) with Theorem 1.
+proportions (15) and (16); the cycle length `η₁`, the population (31), the growth rate (33) and
+its average (34); the ODE (35) with its data (36), the growth identity (37), the steady
+proportion (39) and the growth rate (40); and the matching relations (41), (42) and (49) with
+Theorem 1.
 
 The source's own solutions (11) to (14) are piecewise constant and jump along characteristics;
 `IsCellCycleSolution` below is the classical formulation, which asks for a continuously
@@ -101,8 +102,9 @@ theorem cycleAveragedRate_eq (v₁ u : ℝ) (hv₁ : 0 < v₁) (hu : 0 < u) :
   field_simp
 
 /-- The comparison two-compartment ODE model of the source's (35), `G₁' = -k₁ G₁ + 2 k₂ G₂` and
-`G₂' = k₁ G₁ - k₂ G₂`, with transition rates `k₁, k₂ > 0` and nonnegative initial compartments,
-not both zero, as the source assumes. -/
+`G₂' = k₁ G₁ - k₂ G₂`, with transition rates `k₁, k₂ > 0` and the nonnegative initial
+compartments of (36). That they are not both zero is added here, since the phase proportion
+is undefined for the zero solution. -/
 structure IsTwoCompartmentSolution (G₁ G₂ : ℝ → ℝ) (k₁ k₂ : ℝ) : Prop where
   first_pos : 0 < k₁
   second_pos : 0 < k₂
