@@ -33,7 +33,7 @@ P_{t, \mathcal{S}} = \sum_{(i, \mathbf{j}) \in \mathcal{S}} a_{i, \mathbf{j}}(n)
 {\prod_{q} \bigl(u_q n + \mathbf{v}_q \cdot \mathbf{k} + w_q - I_{\mathrm{den}, q} u_q - \mathbf{J}_{\mathrm{den}, q} \cdot \mathbf{v}_q\bigr)^{\overline{(I_{\mathrm{den}, q} - i) u_q + (\mathbf{J}_{\mathrm{den}, q} - \mathbf{j}) \cdot \mathbf{v}_q}}},
 $$
 
-where $\tilde{i} = \max_{(i, \mathbf{j}) \in \mathcal{S}} i$ and $\tilde{j}_s = \max_{(i, \mathbf{j}) \in \mathcal{S}} j_s$, and the exponents are rising factorials.
+where $\tilde{i} = \max_{(i, \mathbf{j}) \in \mathcal{S}} i$ and $\tilde{j}_s = \max_{(i, \mathbf{j}) \in \mathcal{S}} j_s$, the $\tilde{x}_s$ are the $x_s$ with the parameters $\boldsymbol{\lambda}$ evaluated at the point the source fixes for them, and the exponents are rising factorials.
 
 ## Remarks
 

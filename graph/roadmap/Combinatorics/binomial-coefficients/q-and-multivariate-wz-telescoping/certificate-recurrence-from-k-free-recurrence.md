@@ -10,7 +10,9 @@ $$
 
 with $S_0$, its **principal part**, nontrivial and free of $\mathbf{k}$; it is nontrivial when $S_0$ is.
 
-**Theorem (Wegschaider, Theorem 3.2).** Let $F(n, \mathbf{k})$ be annihilated by a recurrence operator $P \in R[n]\langle N, \mathbf{K}\rangle$ that is free of $\mathbf{k}$. Then $F$ is also annihilated by a nontrivial certificate recurrence operator in $n$ with delta parts in $\mathbf{k}$, and one can be constructed from $P$ by dividing successively by $K_1 - 1, \dots, K_r - 1$.
+**Theorem (Wegschaider, Theorem 3.2).** Let $F(n, \mathbf{k})$ be annihilated by a nonzero recurrence operator $P \in R[n]\langle N, \mathbf{K}\rangle$ that is free of $\mathbf{k}$. Then $F$ is also annihilated by a nontrivial certificate recurrence operator in $n$ with delta parts in $\mathbf{k}$, and one can be constructed from $P$ by dividing successively by $K_1 - 1, \dots, K_r - 1$.
+
+The operator must be nonzero: the zero operator annihilates everything, and a nontrivial certificate recurrence would then give a nontrivial polynomial recurrence for every sum, which is false already for $\sum_k [k = 0]\, 2^{n^2}$. The source's proof assumes it, starting the induction below from a nontrivial $R_1 = P$.
 
 The construction is an induction on $l$ producing operators
 
@@ -32,8 +34,7 @@ Algorithmically each division is a sequence of additions, since $\sum_{j=0}^{J} 
 
 ## Depends on
 
-- [Structure sets and the associated polynomial of a multivariate proper hypergeometric term](structure-sets-and-the-associated-polynomial.md)
-- [Sister Celine's theorem on k-free recurrences for proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md)
+None.
 
 ## Proof depends on
 

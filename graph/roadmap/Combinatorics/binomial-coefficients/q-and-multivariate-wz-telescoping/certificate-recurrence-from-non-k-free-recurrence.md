@@ -35,15 +35,13 @@ $$
 + \sum_{i} \Bigl(\sum_j a_{i, j}(n, k - j)\Bigr) N^i
 $$
 
-makes explicit. So the conditions of the theorem are conditions on the unknowns $a_{i, \mathbf{j}}$ alone: requiring each $\sum_{\mathbf{j}} a_{i, \mathbf{j}}(n, \mathbf{k} - \mathbf{j})$ to be free of $\mathbf{k}$ is a system of homogeneous linear equations over $K(n)$, obtained by equating to zero the coefficients of the nonconstant monomials in $\mathbf{k}$, and the nontriviality is the requirement that the solution not make every principal coefficient vanish. This is why the search for a certificate recurrence is a nullspace computation over $K(n)$ on a structure set, and the certificates $S_l$ are obtained from the solution by the divisions, so that any nontrivial solution yields an identity that can be verified as a rational-function identity.
+makes explicit. So the conditions of the theorem are conditions on the unknowns $a_{i, \mathbf{j}}$ alone: requiring each $\sum_{\mathbf{j}} a_{i, \mathbf{j}}(n, \mathbf{k} - \mathbf{j})$ to be free of $\mathbf{k}$ is a system of homogeneous linear equations over $\mathbb{F}(n)$, where $\mathbb{F}$ is the base field, obtained by equating to zero the coefficients of the nonconstant monomials in $\mathbf{k}$, and the nontriviality is the requirement that the solution not make every principal coefficient vanish. This is why the search for a certificate recurrence is a nullspace computation over $\mathbb{F}(n)$ on a structure set, and the certificates $S_l$ are obtained from the solution by the divisions, so that any nontrivial solution yields an identity that can be verified as a rational-function identity.
 
 **What this does not give.** The theorem is a sufficient condition on an operator, not an existence statement: the source records that for its two generalizations of Sister Celine's technique there is no existence theory, that the criterion available for $\mathbf{k}$-free recurrences, counting the equations against the unknowns, fails here, because a solution of the linear system need not have a nontrivial principal part, and so that there is no guarantee that a simpler certificate recurrence will be found. Termination of the search over growing structure sets is guaranteed only through the $\mathbf{k}$-free route, by [certificate recurrences from $\mathbf{k}$-free recurrences](certificate-recurrence-from-k-free-recurrence.md) and the [Wilf–Zeilberger fundamental theorem](multivariate-wz-fundamental-theorem.md); the source reports that its implementations solved dozens of examples beyond the reach of Sister Celine's technique.
 
 ## Depends on
 
-- [Structure sets and the associated polynomial of a multivariate proper hypergeometric term](structure-sets-and-the-associated-polynomial.md)
 - [Certificate recurrences from k-free recurrences](certificate-recurrence-from-k-free-recurrence.md)
-- [Proper hypergeometric terms](../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md)
 
 ## Proof depends on
 
