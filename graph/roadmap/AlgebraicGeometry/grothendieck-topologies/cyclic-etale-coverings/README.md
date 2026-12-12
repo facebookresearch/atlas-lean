@@ -14,4 +14,5 @@ coverings that are not connected, and through the Kummer sequence, as in Grothen
 - [The first étale cohomology of the multiplicative group is the Picard group](etale-cohomology-of-the-multiplicative-group.md)
 - [Global units of a complete connected variety over a separably closed field](global-units-of-a-complete-variety.md)
 - [Purity for Kummer coverings of a nonsingular variety](purity-for-kummer-coverings.md)
+- [A Kummer extension is unramified at a prime divisor where the valuation is divisible by n](kummer-extension-unramified-at-prime-divisors.md)
 - [Finite étale coverings of a normal scheme and its function field](etale-coverings-of-a-normal-scheme.md)

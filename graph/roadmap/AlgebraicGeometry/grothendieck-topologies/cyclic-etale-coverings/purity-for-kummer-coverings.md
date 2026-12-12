@@ -37,6 +37,8 @@ $\mathcal{O}_{V, Z}$ has valuation $\operatorname{ord}_Z(g)/n$.
 
 ## Related topics
 
+- [A Kummer extension is unramified at a prime divisor where the valuation is divisible by n](kummer-extension-unramified-at-prime-divisors.md), the step of Milne's proof at one prime divisor
+- [Purity of ramification locus](../etale-site-and-fundamental-group/etale-fundamental-group/purity-of-ramification-locus.md), the pointwise form of the purity theorem
 - [Local universal property of a normalized Kummer cover](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/exists-unique-lift-from-normalization-ku.md)
 
 ## Sources
