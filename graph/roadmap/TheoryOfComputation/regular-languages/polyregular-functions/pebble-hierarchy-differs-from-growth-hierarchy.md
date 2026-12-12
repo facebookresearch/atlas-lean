@@ -13,12 +13,12 @@ This result corrects an earlier published claim (Lhote, LICS 2020, Theorem 10) t
 ## Depends on
 
 - [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
-- [Growth rate of a polyregular function equals its MSO interpretation dimension](growth-rate-equals-mso-interpretation-dimension.md)
+- [Growth rate of a polyregular function equals its MSO interpretation dimension](polyregular-growth-rate-equals-interpretation-dimension.md)
 
 ## Proof depends on
 
 - [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
-- [Growth rate of a polyregular function equals its MSO interpretation dimension](growth-rate-equals-mso-interpretation-dimension.md)
+- [Growth rate of a polyregular function equals its MSO interpretation dimension](polyregular-growth-rate-equals-interpretation-dimension.md)
 
 ## Expansion
 
