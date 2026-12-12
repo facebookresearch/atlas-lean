@@ -1,0 +1,6 @@
+# Termwise calculus for real Fourier series
+
+These pages cover differentiation of a continuous periodic function’s trigonometric series and the linear term contributed by its mean when the series is integrated.
+
+- [Termwise differentiation of a real Fourier series](termwise-differentiation.md)
+- [Termwise integration of a real Fourier series](termwise-integration.md)
