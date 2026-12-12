@@ -12,11 +12,13 @@ $$
 
 Written as formulas, as in the source, the union is a disjunction and $P\cap B$ is $B\land P$. Choice takes a **union** of possible outputs, not the conjunction of backward proof obligations: for example, over integer stores and from any nonempty $P$, `(x := 1) ∪ (x := 2)` reaches stores with $x=1$ and stores with $x=2$, although the two images are disjoint. A false test discards its path; there is no separate assertion-failure outcome in this relational model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Final-state strongest postcondition](final-image.md)
 
-## Proof depends on
+Proof prerequisites:
 
 In the image of a composition, the witness to the composed relation supplies the intermediate store. A witness for a union belongs to one of the two branches, and a test leaves its store unchanged.
 
