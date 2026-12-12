@@ -24,3 +24,5 @@ Source: S. Basu and S. Ghosh, [*Equivariant maps related to the topological Tver
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §2.5, Proposition 2.6, p. 4, for the parametrization of complex irreducibles by the root of unity acting on a generator.
 
 Source: J. W. Robbin, [*Real, Complex, and Quarternionic Representations*](https://people.math.wisc.edu/~jwrobbin/angelic/RCH-G.pdf), 10 March 2006, §2, Definition 4 and Corollaries 6 and 8, pp. 4–5, for the types corresponding to real forms and distinct dual pairs.
+
+The full classification combines Basu and Ghosh, §3.1, opening display and its explanation, pp. 7–8, with Robbin, §2, Definition 4 and Corollary 8, pp. 4–5, and Teleman, §2.5, Proposition 2.6, p. 4; no single source states it.
