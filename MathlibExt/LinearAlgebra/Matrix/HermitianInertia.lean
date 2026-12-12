@@ -130,11 +130,15 @@ the largest dimensions of complex subspaces on which $x^*Ax$ is positive or nega
 every nonzero $x$ are the counts, with multiplicity, of its positive or negative eigenvalues,
 respectively.
 
-Nakatsukasa and Noferini, *Inertia laws and localization of real eigenvalues for generalized
-indefinite eigenvalue problems*, §1, proof of Theorem 1, identify the positive eigenvalue count
-with the maximal dimension of a positive subspace. The negative count is derived here by applying
-this to $-A$. Here both counts follow from the diagonal case using unitary diagonalization (Axler,
-*Linear Algebra Done Right*, 4th ed., §7B, Theorem 7.31, p. 246).
+Source: Y. Nakatsukasa and V. Noferini, *Inertia laws and localization of real eigenvalues for
+generalized indefinite eigenvalue problems*,
+[arXiv:1711.00495v1](https://arxiv.org/pdf/1711.00495v1),
+§1, proof of Theorem 1, identify the positive eigenvalue count with the maximal dimension of a
+positive subspace. The negative count is proved here.
+
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed.,
+[§7B, 7.31, p. 246](https://linear.axler.net/LADR4e.pdf#page=260), for unitary diagonalization
+of normal operators on nonzero finite-dimensional complex inner product spaces.
 
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
 -/
@@ -150,10 +154,11 @@ theorem IsHermitian.isGreatest_positiveSubspaceDims (hA : A.IsHermitian) :
 invertible, the counts of positive, negative and zero eigenvalues agree for $P^* A P$ and $A$,
 with multiplicity in each count.
 
-Source: Nakatsukasa and Noferini, *Inertia laws and localization of real eigenvalues for
-generalized indefinite eigenvalue problems*, §1, equation (1) and Theorem 1, forward direction.
-Here the positive and negative counts follow from the extremal dimensions, and the zero count
-follows from rank invariance. The proof includes the empty matrix.
+Source: Y. Nakatsukasa and V. Noferini, *Inertia laws and localization of real eigenvalues for
+generalized indefinite eigenvalue problems*,
+[arXiv:1711.00495v1](https://arxiv.org/pdf/1711.00495v1),
+§1, equation (1) and the forward direction of Theorem 1, give invariance of the three inertia
+counts under congruence. The empty-matrix case is included here.
 
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 7, §3.
 -/
