@@ -26524,6 +26524,7 @@
   "WantedExt/Biology/MoranQuasispeciesWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models", "folder": "stochastic-evolutionary-and-interacting-population-models"},
   "WantedExt/Biology/MoranTunnelingRateWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Fitness landscapes"},
   "WantedExt/Biology/MorrisLecarAveragingWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Single-neuron dynamics and excitability"},
+  "WantedExt/Biology/MosquitoInfectionStaticsWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/MultiCommunityGiantComponentWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic and network epidemic models"},
   "WantedExt/Biology/MultiContextExpressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions"},
