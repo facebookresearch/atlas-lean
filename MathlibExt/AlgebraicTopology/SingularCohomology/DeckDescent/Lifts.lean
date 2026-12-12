@@ -72,8 +72,8 @@ lemma project_surjective (n : ℕ) : Function.Surjective (project p (n := n)) :=
   refine ⟨e.symm t, (X.toSSetObjEquiv _).injective ?_⟩; ext y
   change p (e (e.symm t) y) = ev s y; rw [e.apply_symm_apply]; exact congrFun ht y
 
-/-- **Two lifted singular simplices differ by a unique deck translation.** In a quotient
-covering by a group, two singular simplices with the same projection are related by exactly
+/-- **Two lifts of a singular simplex differ by a unique element of the acting group.**
+In a quotient covering by a group, two singular simplices with the same projection are related by
 one element of the acting group. Conversely, translating a simplex leaves its projection
 unchanged. The group may be infinite.
 
