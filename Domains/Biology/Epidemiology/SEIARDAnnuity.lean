@@ -29,12 +29,15 @@ the annuity identity and the level premium formula.
 
 ## Main results
 
-* `annuity_identity_and_level_premium`: for trajectories solving the six SEIARD equations
-  with equal recovery and disease death rates in the infected compartments, no initially
-  removed policyholders and positive force of interest, both discounted occupancies are
-  integrable, the annuity identity holds, and when the premium annuity is positive the level
-  premium is given in terms of the benefit annuity, the force of interest and the removal
-  rate, and balances present values. The proof applies the fundamental theorem of calculus
+* `annuity_identity_and_level_premium`: for population-fraction trajectories (every
+  compartment nonnegative and the six summing to 1 for `t ≥ 0`) solving the six SEIARD
+  equations, with nonnegative rates, `p ∈ [0, 1]`, positive total population `N` and
+  positive living population `NL t` for `t ≥ 0`, equal recovery and disease death rates
+  in the infected compartments, no initially removed policyholders and positive force of
+  interest, both discounted occupancies are integrable, the annuity identity holds, and
+  when the premium annuity is positive the level premium is given in terms of the benefit
+  annuity, the force of interest and the removal rate, and balances present values. The
+  proof applies the fundamental theorem of calculus
   on `(0, ∞)` to `exp(-interest*t)*(r t + d t)`. Its derivative is `-interest` times the
   discounted removed occupancy plus `(γI+δI)` times the discounted infected occupancy. It
   is `0` at `t = 0` because no policyholder is initially removed, and it vanishes at
