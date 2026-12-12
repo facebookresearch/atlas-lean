@@ -2,13 +2,13 @@
 
 The weak rank principle WRank says that for $m>n$, with $m$ arbitrarily larger than $n$, an $m\times m$ matrix $A$ over a field $\mathbb F$ of rank greater than $n$ is not a product $XY$ of an $m\times n$ and an $n\times m$ matrix over $\mathbb F$. It is an algebraic strengthening of the weak pigeonhole principle.
 
-Fix a field $\mathbb F$ (the *expressed field*), integers $m>n$, and an arbitrary matrix $A\in\mathbb F^{m\times m}$. The *rank principle* $\mathrm{Rank}^m_n(A)$ (the negation of WRank) is the system of $m^2$ degree-2 polynomial equations
+Fix a commutative ring $R$, natural numbers $m$ and $n$, and an arbitrary matrix $A\in R^{m\times m}$ (the source fixes a field $\mathbb F$, the *expressed field*, and positive integers $m>n$). The *rank principle* $\mathrm{Rank}^m_n(A)$ (the negation of WRank) is the system of the $m^2$ polynomial equations
 
 $$
-\sum_{k=1}^{n}x_{i,k}\,y_{k,j}=A_{i,j}\qquad(i,j\in[m])
+A_{i,j}-\sum_{k=1}^{n}x_{i,k}\,y_{k,j}=0\qquad(i,j\in[m])
 $$
 
-in the $2mn$ variables of $X=(x_{i,k})\in\mathbb F^{m\times n}$ and $Y=(y_{k,j})\in\mathbb F^{n\times m}$; it says $XY=A$. By linear algebra it is unsatisfiable over $\mathbb F$ when the rank of $A$ over $\mathbb F$ exceeds $n$, and WRank is the statement of this unsatisfiability. "Weak" refers to the regime where $m$ is arbitrarily larger than $n$, as for the weak pigeonhole principle, and lower bounds are expressed in terms of $n$ independently of $m$. The *algebraic encoding* is $\mathrm{Rank}^m_n(A)$ itself.
+in the $2mn$ variables of $X=(x_{i,k})\in R^{m\times n}$ and $Y=(y_{k,j})\in R^{n\times m}$; it says $XY=A$. Each equation has degree at most $2$. When $R$ is a field $\mathbb F$, linear algebra shows that it has no solution over $\mathbb F$ when the rank of $A$ over $\mathbb F$ exceeds $n$ ([no common zero below the rank](../../the-weak-rank-principle/no-common-zero-of-lt-rank.md)), and WRank is the statement of this unsatisfiability. "Weak" refers to the regime where $m$ is arbitrarily larger than $n$, as for the weak pigeonhole principle, and lower bounds are expressed in terms of $n$ independently of $m$. The *algebraic encoding* is $\mathrm{Rank}^m_n(A)$ itself.
 
 The two CNF encodings take $\mathbb F=\mathbb F_2$ and $A\in\{0,1\}^{m\times m}$, so all variables are Boolean and each equation states the parity of the satisfied monomials $x_{i,k}y_{k,j}$; the field of the proof system refuting them is a separate parameter.
 
@@ -18,14 +18,6 @@ The two CNF encodings take $\mathbb F=\mathbb F_2$ and $A\in\{0,1\}^{m\times m}$
 ## Expansion
 
 Read the matrix product as the map $g(X,Y)=XY$ from $\mathbb F_2^{2mn}$ to $\mathbb F_2^{m^2}$. The equations of $\mathrm{Rank}^m_n(A)$ assert that $A$ has a preimage under $g$, so their unsatisfiability asserts that $A$ is outside the range of $g$; lower bounds for every $A$ therefore make WRank a *proof complexity generator*, which stretches its input when $m>2n$. WRank subsumes the weak pigeonhole principle and systems of linear equations, which is why it admits lower bounds where those fail. For the strong rank principle ($m=n+1$, and up to $m\le n^2$) size lower bounds for polynomial calculus resolution follow from the pigeonhole principle, but for arbitrary $m$ only degree lower bounds were known; for resolution, weak pigeonhole lower bounds with any number of pigeons are known ([Raz-Razborov](../../resolution-separations-and-supercritical-tradeoffs/weak-php-resolution.md)). The best known upper bound for WRank is a polynomial-size NC$^2$-Frege proof: in strong enough systems WRank follows from the case $A=I$, which follows from the inversion principle, which has [polynomial-size NC$^2$-Frege proofs](nc2-frege-determinant-and-inversion.md).
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
