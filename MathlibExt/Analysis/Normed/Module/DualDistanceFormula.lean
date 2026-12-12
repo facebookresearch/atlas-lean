@@ -100,6 +100,22 @@ theorem exists_annihilating_apply_eq_infDist (S : Submodule 𝕜 E) (x : E) :
       _ = 1 := one_mul 1
   · rw [ContinuousLinearMap.comp_apply, hg_val, norm_mkQL_apply]
 
+/-- **Bound for a functional vanishing on a subspace.** Let $E$ be a normed space over
+$\mathbb{K}$, where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, let $S$ be a linear subspace of
+$E$, and let $f \colon E \to \mathbb{K}$ be a continuous linear functional that vanishes on $S$.
+Then $|f(x)| \le \|f\| \, d(x, S)$ for every $x \in E$, since $f$ factors through $E/S$. -/
+private lemma norm_apply_le_opNorm_mul_infDist (S : Submodule 𝕜 E) (f : E →L[𝕜] 𝕜)
+    (hf : ∀ s ∈ S, f s = 0) (x : E) : ‖f x‖ ≤ ‖f‖ * Metric.infDist x (S : Set E) := by
+  let g := f.toLinearMap.toAddMonoidHom.mkNormedAddGroupHom ‖f‖ f.le_opNorm
+  calc ‖f x‖ = ‖QuotientAddGroup.lift S.toAddSubgroup g.toAddMonoidHom hf
+        (x : E ⧸ S.toAddSubgroup)‖ := rfl
+    _ ≤ ‖g‖ * ‖(x : E ⧸ S.toAddSubgroup)‖ := QuotientAddGroup.norm_lift_apply_le g hf _
+    _ ≤ ‖f‖ * Metric.infDist x (S : Set E) := by
+        rw [QuotientAddGroup.norm_mk]
+        exact mul_le_mul_of_nonneg_right
+          (AddMonoidHom.mkNormedAddGroupHom_norm_le _ (norm_nonneg f) f.le_opNorm)
+          Metric.infDist_nonneg
+
 /-- **Norm-one annihilating functional at positive distance.** Let $E$ be a normed space over
 $\mathbb{K}$, where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, let $S$ be a linear subspace of
 $E$, and let $x \in E$ have positive distance $d(x, S) = \inf_{s \in S} \|x - s\| > 0$ from $S$.
@@ -115,35 +131,11 @@ theorem exists_annihilating_norm_one (S : Submodule 𝕜 E) {x : E}
       f x = (Metric.infDist x (S : Set E) : 𝕜) := by
   obtain ⟨f, hfvan, hf_norm, hf_val⟩ := exists_annihilating_apply_eq_infDist S x
   refine ⟨f, hfvan, le_antisymm hf_norm ?_, hf_val⟩
-  by_contra hlt
-  rw [not_le] at hlt
-  have hfpos : 0 < ‖f‖ := by
-    by_contra h0
-    rw [not_lt] at h0
-    have hfz : f = 0 := norm_le_zero_iff.mp h0
-    have h2 := congrArg (fun z : 𝕜 => ‖z‖) hf_val
-    rw [hfz] at h2
-    simp only [zero_apply, norm_zero] at h2
-    rw [RCLike.norm_ofReal, abs_of_nonneg Metric.infDist_nonneg] at h2
-    exact (ne_of_gt hx) h2.symm
-  have hdiv : Metric.infDist x (S : Set E) < Metric.infDist x (S : Set E) / ‖f‖ := by
-    rw [lt_div_iff₀ hfpos]
-    calc Metric.infDist x (S : Set E) * ‖f‖ < Metric.infDist x (S : Set E) * 1 :=
-          mul_lt_mul_of_pos_left hlt hx
-      _ = Metric.infDist x (S : Set E) := mul_one _
-  obtain ⟨s, hs, hdist⟩ := (Metric.infDist_lt_iff ⟨0, zero_mem S⟩).mp hdiv
-  have hle : Metric.infDist x (S : Set E) ≤ ‖f‖ * dist x s := by
-    have h1 : f x = f (x - s) := by rw [map_sub, hfvan s hs, sub_zero]
+  have hle : Metric.infDist x (S : Set E) ≤ ‖f‖ * Metric.infDist x (S : Set E) :=
     calc Metric.infDist x (S : Set E) = ‖f x‖ := by
           rw [hf_val, RCLike.norm_ofReal, abs_of_nonneg Metric.infDist_nonneg]
-      _ = ‖f (x - s)‖ := by rw [h1]
-      _ ≤ ‖f‖ * ‖x - s‖ := f.le_opNorm (x - s)
-      _ = ‖f‖ * dist x s := by rw [dist_eq_norm]
-  have hlt2 : ‖f‖ * dist x s < Metric.infDist x (S : Set E) := by
-    calc ‖f‖ * dist x s < ‖f‖ * (Metric.infDist x (S : Set E) / ‖f‖) :=
-          mul_lt_mul_of_pos_left hdist hfpos
-      _ = Metric.infDist x (S : Set E) := mul_div_cancel₀ _ (ne_of_gt hfpos)
-  exact absurd (lt_of_le_of_lt hle hlt2) (lt_irrefl _)
+      _ ≤ ‖f‖ * Metric.infDist x (S : Set E) := norm_apply_le_opNorm_mul_infDist S f hfvan x
+  exact one_le_of_le_mul_right₀ hx hle
 
 /-- **Norm-one annihilating functional outside a closed subspace.** Let $E$ be a normed space
 over $\mathbb{K}$, where $\mathbb{K}$ is $\mathbb{R}$ or $\mathbb{C}$, let $S$ be a closed linear
@@ -173,11 +165,11 @@ theorem infDist_eq_sSup_norm_apply (S : Submodule 𝕜 E) (x : E) :
     intro r hr
     obtain ⟨f, hf_norm, hfvan, hfr⟩ := hr
     rw [← hfr]
-    refine (Metric.le_infDist ⟨0, zero_mem S⟩).mpr fun s hs => ?_
-    calc ‖f x‖ = ‖f (x - s)‖ := by rw [map_sub, hfvan s hs, sub_zero]
-      _ ≤ ‖f‖ * ‖x - s‖ := f.le_opNorm (x - s)
-      _ ≤ 1 * ‖x - s‖ := mul_le_mul_of_nonneg_right hf_norm (norm_nonneg _)
-      _ = dist x s := by rw [one_mul, dist_eq_norm]
+    calc ‖f x‖ ≤ ‖f‖ * Metric.infDist x (S : Set E) :=
+          norm_apply_le_opNorm_mul_infDist S f hfvan x
+      _ ≤ 1 * Metric.infDist x (S : Set E) :=
+          mul_le_mul_of_nonneg_right hf_norm Metric.infDist_nonneg
+      _ = Metric.infDist x (S : Set E) := one_mul _
   have hmem : Metric.infDist x (S : Set E) ∈
       { r : ℝ | ∃ f : E →L[𝕜] 𝕜, ‖f‖ ≤ 1 ∧ (∀ s ∈ S, f s = 0) ∧ ‖f x‖ = r } := by
     obtain ⟨f, hfvan, hf_norm, hf_val⟩ := exists_annihilating_apply_eq_infDist S x
