@@ -197,35 +197,44 @@ Let `G` be a finite biconnected graph, without loops or parallel edges, `V₀` a
 and `D`, `D'` two plane drawings of `G` with every vertex of `V₀` on the frontier. Then for any four
 distinct `a, b, c, d` in `V₀`, the vertices `a` and `c` separate `b` from `d` along the frontier of
 `D` exactly when they do along the frontier of `D'`. The source's proof notes that the frontier of a
-plane drawing of a biconnected graph is a cycle (Diestel, Proposition 4.2.6), whose circular order
-through `V₀` the source compares; the separations of four vertices are those of that circular order.
+plane drawing of a biconnected graph is a cycle (R. Diestel, *Graph Theory*, 5th edition, Graduate
+Texts in Mathematics 173, Springer, 2017, Proposition 4.2.6), whose circular order through `V₀` the
+source compares; the separations of four vertices are those of that circular order.
+
+The hypothesis `V₀ ⊆ V(G)` is the source's, and the conclusion does not need it: when one of
+`a, b, c, d` is not a vertex of `G`, the two sides of the equivalence are both true or both false.
 
 Source: John A. Rhodes, Hector Baños, Jingcheng Xu and Cécile Ané, "Identifying circular orders
 for blobs in phylogenetic networks", Advances in Applied Mathematics 163 (2025), 102804,
 https://doi.org/10.1016/j.aam.2024.102804; numbering of arXiv:2402.11693v2, Definitions 6–8 and
 Theorem 4.1. -/
 theorem_wanted frontierSeparates_iff_of_isBiconnected [Finite α] [Finite β] (G : Graph α β)
-    [G.Simple] (hG : IsBiconnected G) (V₀ : Set α) (hV₀ : V₀ ⊆ V(G)) (D D' : PlaneDrawing α β)
+    [G.Simple] (hG : IsBiconnected G) (V₀ : Set α) (_hV₀ : V₀ ⊆ V(G)) (D D' : PlaneDrawing α β)
     (hD : D.IsOuterLabeledFor G V₀) (hD' : D'.IsOuterLabeledFor G V₀) {a b c d : α}
     (ha : a ∈ V₀) (hb : b ∈ V₀) (hc : c ∈ V₀) (hd : d ∈ V₀) (habcd : [a, b, c, d].Nodup) :
     D.FrontierSeparates G a c b d ↔ D'.FrontierSeparates G a c b d
 
 /-- **An outer-labeled planar blob has a unique circular order of its articulation nodes.** Let `N`
-be a finite multigraph without loops with leaf set `L`, such as the undirected multigraph of a
-rooted or semidirected phylogenetic network, and `B` a blob of `N`, a maximal biconnected subgraph.
-Then all plane drawings of `B` with its articulation nodes on the frontier induce the same circular
-order of the articulation nodes: for any four distinct articulation nodes `a, b, c, d` and any two
-such drawings `D` and `D'`, the nodes `a` and `c` separate `b` from `d` along the frontier of `D`
-exactly when they do along the frontier of `D'`. The source states this for the blobs of
-phylogenetic networks; it is stated here for the blobs of any such multigraph, in which several
-edges may join two nodes, as in the networks of `RootedBinaryNetwork`.
+be a finite multigraph, `L` a set of its vertices, and `B` a blob of `N`, a maximal biconnected
+subgraph, whose articulation nodes are its vertices in `L` and its vertices at an edge of `N`
+outside `B`. Then all plane drawings of `B` with its articulation nodes on the frontier induce the
+same circular order of the articulation nodes: for any four distinct articulation nodes `a, b, c, d`
+and any two such drawings `D` and `D'`, the nodes `a` and `c` separate `b` from `d` along the
+frontier of `D` exactly when they do along the frontier of `D'`.
+
+The source states this for the blobs of phylogenetic networks, with `L` the set of their leaves.
+Here `N` is any finite multigraph, such as the undirected multigraph of a rooted or semidirected
+network, and `L` any set of its vertices. Several edges may join two nodes of `N`, as in the
+networks of `RootedBinaryNetwork`. The source does not prove this for blobs with parallel edges; its
+Theorem 4.1 is for graphs. A loop of `N` at a node of `B` lies in `B`, which then has no plane
+drawing, so `N` may have loops.
 
 Source: John A. Rhodes, Hector Baños, Jingcheng Xu and Cécile Ané, "Identifying circular orders
 for blobs in phylogenetic networks", Advances in Applied Mathematics 163 (2025), 102804,
 https://doi.org/10.1016/j.aam.2024.102804; numbering of arXiv:2402.11693v2, Section 2.2 and
 Corollary 4.2. -/
-theorem_wanted blob_frontierSeparates_iff [Finite α] [Finite β] (N : Graph α β) [N.Loopless]
-    (L : Set α) (B : Graph α β) (hB : IsBiconnectedBlob N B) (D D' : PlaneDrawing α β)
+theorem_wanted blob_frontierSeparates_iff [Finite α] [Finite β] (N : Graph α β) (L : Set α)
+    (B : Graph α β) (hB : IsBiconnectedBlob N B) (D D' : PlaneDrawing α β)
     (hD : D.IsOuterLabeledFor B (articulationNodes N B L))
     (hD' : D'.IsOuterLabeledFor B (articulationNodes N B L)) {a b c d : α}
     (ha : a ∈ articulationNodes N B L) (hb : b ∈ articulationNodes N B L)
