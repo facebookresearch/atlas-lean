@@ -39,6 +39,7 @@ public import MathlibExt.Combinatorics.Enumerative.SeparatedRCyclePermEGF
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRCyclePermEGFCycleCountEq
 public import MathlibExt.Combinatorics.Enumerative.SeparatedLongCycleCount
 public import MathlibExt.Combinatorics.Enumerative.ExcludeShortCycles
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianSumRCyclePermCycleCountEq
 
 namespace MetaMathlibExt
 
@@ -193,30 +194,6 @@ public theorem_wanted rCycleStirlingEulerian_succ (r n m : ℕ) (hr : 2 ≤ r) (
     rCycleStirlingEulerian r (n + 1) m =
       n.choose (r - 1) * ∑ k ∈ Finset.Icc 1 m,
         circularEulerian r k * rCycleStirlingEulerian r (n - (r - 1)) (m - k)
-
-/-- **Excedance and cycle polynomial of permutations with k cycles, all of length r.** Let $R$ be
-a commutative ring, let $x, q \in R$, let $r \ge 2$ and let $n, k \ge 0$. For a permutation
-$\pi$ write $e(\pi)$ for its number of excedances (the $i$ with $\pi(i) > i$) and $c(\pi)$ for
-its number of cycles, fixed points included, and let $A_{r-1}(x) = \sum_{\sigma} x^{e(\sigma)}$,
-summed over the permutations $\sigma$ of $\{1, \dots, r - 1\}$. Summing over the permutations
-$\pi$ of $\{1, \dots, n\}$ that have exactly $k$ cycles, all of length exactly $r$,
-$$\sum_{\pi} x^{e(\pi)} q^{c(\pi)} = \frac{(rk)!}{(r!)^k\, k!}\, x^k q^k A_{r-1}(x)^k$$
-if $n = kr$, and the sum is $0$ otherwise.
-
-The quotient $(rk)!/((r!)^k k!)$ is an exact natural-number division.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 24 (`jis-2025-25.5.7-cor-24`). -/
-public theorem_wanted sum_rCyclePerm_cycleCount_eq {R : Type*} [CommRing R] (x q : R)
-    (r n k : ℕ) (hr : 2 ≤ r) :
-    ∑ σ ∈ Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin n) => IsRCyclePerm r n σ ∧ cycleQuotientCount σ = k),
-      x ^ excedanceCount n σ * q ^ cycleQuotientCount σ =
-    if n = k * r then
-      (((r * k).factorial / (r.factorial ^ k * k.factorial) : ℕ) : R) * x ^ k * q ^ k *
-        (∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ) ^ k
-    else 0
 
 /-- **Logarithm of the generating function of permutations with long cycles.** Let $R$ be a
 commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 0$ an integer, and work with formal power
