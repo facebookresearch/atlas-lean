@@ -5,7 +5,7 @@ In [FGLSS scaled-down $\mathrm{PCP}$ for $\mathrm{NP}$ and Clique inapproximabil
 ## Depends on
 
 - [Promise class PCP(r, q)](../../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
-- [The sum-check protocol](../the-sum-check-protocol.md)
+- [The sum-check protocol](../sum-check-protocol.md)
 - [Scaled-down low-degree embedding of a 3-SAT witness](scaled-down-low-degree-embedding.md)
 
 ## Proof depends on
