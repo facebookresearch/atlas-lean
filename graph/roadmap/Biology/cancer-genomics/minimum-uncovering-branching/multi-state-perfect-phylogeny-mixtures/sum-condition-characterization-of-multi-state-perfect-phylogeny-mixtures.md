@@ -1,6 +1,6 @@
 # Multi-state sum condition for perfect phylogeny mixtures
 
-Let $C$ be a finite, possibly empty set of characters, let the state set be $\{0,\dots,k-1\}$ with $k\ge 1$, and let $S$ be an arbitrary, possibly infinite set of samples. A real-valued tensor $F=[f_{p,(c,i)}]$ satisfies
+Let $C$ be a finite, possibly empty set of characters, let the state set be $\{0,\dots,k-1\}$ with $k\ge 1$, and let $S$ be an arbitrary, possibly empty or infinite set of samples. A real-valued tensor $F=[f_{p,(c,i)}]$ satisfies
 
 $$
 \sum_{i=0}^{k-1} f_{p,(c,i)}=1
@@ -8,7 +8,9 @@ $$
 
 for every sample $p\in S$ and character $c\in C$; no coordinatewise nonnegativity hypothesis on $F$ is required.
 
-Let $T$ be a complete perfect phylogeny tree: a rooted tree whose non-root vertices are the character–state pairs $(c,i)$ with $i\ne 0$, each appearing once. If $C$ is empty, $T$ consists only of its root. For a non-root vertex $v(c,i)$, let $D_{(c,i)}$ be the states of character $c$ descending from $(c,i)$ and set
+Let $T$ be a complete perfect phylogeny tree: a rooted tree whose non-root vertices are the character–state pairs $(c,i)$ with $i\ne 0$, each appearing once. At the root every character has state $0$. At a vertex $v(d,j)$, character $d$ has state $j$ and every other character has its state at the parent of $v(d,j)$. If $C$ is empty or $k=1$, $T$ consists only of its root.
+
+For every character $c$ and state $i$, including $i=0$, let $T_{(c,i)}$ be the set of vertices at which character $c$ has state $i$. For a non-root vertex $v(c,i)$, let $D_{(c,i)}$ be the set of states $j$ of character $c$ whose vertex $v(c,j)$ lies in the subtree rooted at $v(c,i)$; in particular, $i\in D_{(c,i)}$. Set
 
 $$
 f^+_p(v(c,i))=\sum_{l\in D_{(c,i)}} f_{p,(c,l)}.
@@ -16,7 +18,7 @@ $$
 
 For the root $v(*,0)$, set $f^+_p(v(*,0))=1$. Write $\delta(v)$ for the children of a vertex $v$.
 
-The tree $T$ *generates* $F$ when there is a nonnegative usage matrix $U$, with every row summing to one, such that
+The tree $T$ *generates* $F$ when there is a nonnegative usage matrix $U=[u_{p,v}]$, indexed by samples $p$ and vertices $v$ of $T$, with every row summing to one, such that
 
 $$
 f_{p,(c,i)}=\sum_{v\in T_{(c,i)}}u_{p,v}
@@ -36,10 +38,10 @@ Equivalently, $f^+_p(v)-\sum_{w\in\delta(v)}f^+_p(w)\ge 0$ at every vertex, incl
 
 The source's claims beyond the statement above.
 
-- “Then $U=[u_{p,(c,i)}]$ is the unique matrix whose entries satisfy $f_{p,(c,i)}=\sum_{(d,j)\in T_{(c,i)}}u_{p,(d,j)}$.” (Section 3.2, Lemma 1.) This is formalized on [Lemma 1, uniqueness](../eq-usage-of-generated-by.md).
-- “A complete perfect phylogeny tree $T$ generates $F$ if and only if $T$ is a threaded spanning tree of the multi-state ancestry graph $G_F$ such that (MSSC) holds.” (Section 3.2, Theorem 2.) The [formalized ancestry-graph characterization](../generates-iff-threaded.md) fixes every edge label to the descendant set determined by $T$; freely chosen labels do not give the converse.
-- “PPMDP is NP-complete even if $k=2$ and $m=2$.” (Section 3.2, Theorem 3.) Its two formalized parts are [membership in NP](../two-state-two-sample-dec-mem-np.md) and [SUBSET SUM hardness](../subset-sum-dec-poly-many-one-red-two-sta.md).
-- “A complete perfect phylogeny tree $T$ generates $F$ and is consistent with state trees $S$ if and only if $T$ is a threaded spanning tree of the cladistic ancestry graph $G_{(F,S)}$ such that (MSSC) holds.” (Section 3.3, Proposition 2.) This is the [formalized cladistic characterization](../generates-and-consistent-with-iff.md).
+- “Then $U=[u_{p,(c,i)}]$ is the unique matrix whose entries satisfy $f_{p,(c,i)}=\sum_{(d,j)\in T_{(c,i)}}u_{p,(d,j)}$.” (Section 3.2, Lemma 1.) [Lemma 1, uniqueness](../eq-usage-of-generated-by.md) states the uniqueness when there is at least one character.
+- “A complete perfect phylogeny tree $T$ generates $F$ if and only if $T$ is a threaded spanning tree of the multi-state ancestry graph $G_F$ such that (MSSC) holds.” (Section 3.2, Theorem 2.) [Theorem 2 (ancestry-graph characterization)](../generates-iff-threaded.md) states this with every edge label fixed to the descendant set determined by $T$ and notes that freely chosen labels do not give the converse.
+- “PPMDP is NP-complete even if $k=2$ and $m=2$.” (Section 3.2, Theorem 3.) Its two parts are [membership in NP](../two-state-two-sample-dec-mem-np.md) and [a polynomial-time reduction from SUBSET SUM](../subset-sum-dec-poly-many-one-red-two-sta.md).
+- “A complete perfect phylogeny tree $T$ generates $F$ and is consistent with state trees $S$ if and only if $T$ is a threaded spanning tree of the cladistic ancestry graph $G_{(F,S)}$ such that (MSSC) holds.” (Section 3.3, Proposition 2.) [Proposition 2 (cladistic case)](../generates-and-consistent-with-iff.md) states this characterization.
 
 ## Sources
 
