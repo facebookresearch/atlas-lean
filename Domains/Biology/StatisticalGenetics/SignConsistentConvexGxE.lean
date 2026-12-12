@@ -19,9 +19,10 @@ import Mathlib.Tactic.Ring
 # Scale-induced gene–environment interactions
 
 Use the product of two centered predictor laws and one common additive residual law.
-In this orthogonal design the coefficients are population projections, not finite-sample
-estimates. Subtracting a response depending on just one predictor leaves the interaction
-moment unchanged. The remaining integrand is a rectangular second difference.
+In this orthogonal design the coefficients are population moment ratios, equal to least-squares
+projection coefficients when the response is square-integrable. Subtracting a response depending
+on just one predictor leaves the interaction moment unchanged. The remaining integrand is a
+rectangular second difference.
 -/
 
 @[expose] public section
