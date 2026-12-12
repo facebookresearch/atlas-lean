@@ -52,9 +52,10 @@ satisfy `0 = ζ_0 < ζ_1 < ⋯ < ζ_r < ζ_{r+1} = 1` and `0 = q_0 ≤ q_1 ≤ �
 
 Source: D. Ruelle, "A mathematical reformulation of Derrida's REM and GREM", Comm. Math. Phys.
 108 (1987), §2, and D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer (2013), §2.3,
-as the page states them; these locators are not checked here. The same parameters, indexed one
-lower, are (9) and (10) of D. Panchenko, "The Sherrington–Kirkpatrick model: an overview",
-J. Stat. Phys. 149 (2012), numbering as in arXiv:1211.1094v1. -/
+as the page states them; these locators are not checked here. In D. Panchenko, "The
+Sherrington–Kirkpatrick model: an overview", J. Stat. Phys. 149 (2012), numbering as in
+arXiv:1211.1094v1, (9) is the same `ζ` indexed one lower; (10) uses the same `q` indices, with
+`q_r = 1` and strict inequalities, while the page's `q_{r+1} = 1` is unused. -/
 def IsCascadeParameters (r : ℕ) (ζ q : ℕ → ℝ) : Prop :=
   ζ 0 = 0 ∧ ζ (r + 1) = 1 ∧ (∀ p ≤ r, ζ p < ζ (p + 1)) ∧
     q 0 = 0 ∧ q (r + 1) = 1 ∧ ∀ p ≤ r, q p ≤ q (p + 1)
@@ -150,6 +151,30 @@ Source: D. Panchenko, "The Sherrington–Kirkpatrick model: an overview", J. Sta
 def overlap {r : ℕ} (q : ℕ → ℝ) (α β : Fin r → ℕ) : ℝ :=
   q (meet α β)
 
+/-- **Existence of the tree of Poisson point processes of a Ruelle probability cascade.** Let
+$r \ge 1$ and $\zeta_1, \dots, \zeta_r > 0$. On some probability space there are independent
+Poisson point processes $\Pi_u$ on $(0, \infty)$, one for each non-leaf vertex
+$u \in \mathbb{N}^{p-1}$ ($1 \le p \le r$) of the tree of depth $r$, with intensity measure
+$\zeta_p x^{-1-\zeta_p}\,dx$, whose points are enumerated in decreasing order
+$u_1 > u_2 > \dots > 0$ (`IsRuelleCascade`).
+
+Each intensity measure is σ-finite, with infinite mass near $0$ and mass $\varepsilon^{-\zeta_p}$
+on $[\varepsilon, \infty)$, so each process has infinitely many points, finitely many above every
+$\varepsilon > 0$, and its points can be listed in decreasing order. Indices are `0`-based in
+Lean, as in `IsRuelleCascade`.
+
+Source: G. Last and M. Penrose, *Lectures on the Poisson Process*, IMS Textbooks, Cambridge
+University Press (2017), Theorem 3.6 (existence) and Corollary 3.7 (a Poisson process
+$\sum_{n \le \kappa} \delta_{X_n}$ given by random points), with Theorem B.2 for the infinite
+product of probability spaces carrying the independent processes; the generation of each process
+and the decreasing enumeration are described after (25) and in (26) of D. Panchenko, "The
+Sherrington–Kirkpatrick model: an overview", J. Stat. Phys. 149 (2012), numbering as in
+arXiv:1211.1094v1. -/
+public theorem_wanted exists_isRuelleCascade (r : ℕ) (ζ : ℕ → ℝ) (hr : 1 ≤ r)
+    (hζ : ∀ p, 1 ≤ p → p ≤ r → 0 < ζ p) :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (u : List ℕ → ℕ → Ω → ℝ),
+      IsRuelleCascade r ζ P u
+
 /-- **Ruelle probability cascades.** A Ruelle probability cascade of depth $r$ assigns random
 hierarchical probability weights $(v_\alpha)_{\alpha \in \mathbb{N}^r}$ to the leaves of an
 infinite $r$-level tree using independent Poisson–Dirichlet point processes, forming the
@@ -165,12 +190,11 @@ $w_\alpha = \prod_{p=1}^r u_{(\alpha_1, \dots, \alpha_{p-1}), \alpha_p}$ (`pathW
 $v_\alpha = w_\alpha / \sum_\beta w_\beta$ (`cascadeWeight`), and for two leaves let
 $\alpha \wedge \beta$ be the depth of their deepest common ancestor (`meet`).
 
-1. Such a tree of independent Poisson point processes exists.
-2. Because $0 < \zeta_1 < \dots < \zeta_r < 1$, the denominator $\sum_\beta w_\beta$ is almost
+1. Because $0 < \zeta_1 < \dots < \zeta_r < 1$, the denominator $\sum_\beta w_\beta$ is almost
    surely finite and strictly positive, so $(v_\alpha)$ is a random probability distribution on
    $\mathbb{N}^r$: almost surely the $w_\beta$ are summable with positive sum, and the
    $v_\alpha$ are positive with sum $1$.
-3. Drawing independent replicas $\alpha^1, \alpha^2, \dots$ from $(v_\alpha)$ produces the
+2. Drawing independent replicas $\alpha^1, \alpha^2, \dots$ from $(v_\alpha)$ produces the
    ultrametric overlap array $Q_{\ell, \ell'} = q_{\alpha^\ell \wedge \alpha^{\ell'}}$ (`overlap`):
    its diagonal entries are $Q_{\ell,\ell} = q_r$; its marginal distribution is
    $\mathbb{P}(\alpha^1 \wedge \alpha^2 < p) = \zeta_p$ for $1 \le p \le r$, where $\mathbb{P}$
@@ -179,7 +203,7 @@ $\alpha \wedge \beta$ be the depth of their deepest common ancestor (`meet`).
    $Q_{1,2} \ge \min(Q_{1,3}, Q_{2,3})$ deterministically, for every three leaves.
 
 Indices are `0`-based in Lean: the children of a vertex are numbered from `0`, and a leaf is a
-function `Fin r → ℕ`. Existence (1) is stated so that the definition is not vacuous.
+function `Fin r → ℕ`. That such a tree of processes exists is `exists_isRuelleCascade`.
 
 Source: D. Ruelle, "A mathematical reformulation of Derrida's REM and GREM", Communications in
 Mathematical Physics 108 (1987), 225–239, §2; D. Panchenko, *The Sherrington–Kirkpatrick Model*,
@@ -191,9 +215,6 @@ the construction and the finiteness of the denominator, (29)–(32) for the over
 ultrametricity, and the paragraph after (32) with (8) and (19) for the distribution of the
 overlap of two replicas. -/
 public theorem_wanted ruelleProbabilityCascade :
-    (∀ (r : ℕ) (ζ q : ℕ → ℝ), 1 ≤ r → IsCascadeParameters r ζ q →
-      ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (u : List ℕ → ℕ → Ω → ℝ),
-        IsRuelleCascade r ζ P u) ∧
     (∀ (r : ℕ) (ζ q : ℕ → ℝ), 1 ≤ r → IsCascadeParameters r ζ q →
       ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (u : List ℕ → ℕ → Ω → ℝ),
         IsRuelleCascade r ζ P u →
