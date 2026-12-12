@@ -16,6 +16,7 @@ The map $x \mapsto x^{\mathsf T}A$ is a universal hash family keyed by $A$; by t
 
 - [Regev’s subset-sum encryption scheme](../../hardness-assumptions/regev-bit-encryption/scheme.md)
 - [Decision learning-with-errors assumption](../../hardness-assumptions/learning-with-errors.md)
+- [Multi-challenge left-or-right CPA experiment](../../../symmetric-key/symmetric-encryption-security-notions/lr-cpa-exp.md): one hidden bit is shared across all $Q$ adaptive queries; here the adversary also receives the public matrix $A$.
 - [CPA security of public-key encryption families](../../../security-games/asymptotic-security/pub-cpasecure.md)
 
 ## Proof depends on
