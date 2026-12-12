@@ -56,7 +56,8 @@ is not proved here.
   applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Sections I and II.
 * E. Farhi, J. Goldstone, S. Gutmann and M. Sipser, *Quantum computation by adiabatic
   evolution*, MIT-CTP-2936 (2000); J. Roland and N. J. Cerf, *Quantum search by local adiabatic
-  evolution*, Phys. Rev. A 65 (2002), 042308, Section II.
+  evolution*, Phys. Rev. A 65 (2002), 042308 (read in arXiv:quant-ph/0107015), section
+  "Adiabatic theorem", equations (2), (3) and (11).
 -/
 
 namespace MetaMathlibExt.QuantumAdiabaticEvolution
@@ -72,24 +73,33 @@ finite-dimensional complex Hilbert space: the infimum of the real eigenvalues of
 Hermitian `A` on a nonzero space this is an eigenvalue, below every other one
 (`hasEigenvalue_groundEnergy`, `groundEnergy_le`).
 
-Source: S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with
-applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Section II. -/
+Source: J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65
+(2002), 042308 (read in arXiv:quant-ph/0107015), section "Adiabatic theorem", equations (2) and
+(3), for the instantaneous eigenvalues `E₀ ≤ E₁ ≤ ⋯` and the minimum gap `min (E₁ - E₀)`; S. Jansen,
+M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with applications to quantum
+computation*, J. Math. Phys. 48 (2007), 102111, Section I, for the ground state of `H(s)`. -/
 public def groundEnergy (A : E →L[ℂ] E) : ℝ :=
   sInf {μ : ℝ | HasEigenvalue (A : E →ₗ[ℂ] E) (μ : ℂ)}
 
 /-- **Ground space.** The ground-state eigenspace `ker(A - E₀ I)` of an operator `A`, with `E₀`
 its ground-state energy (`groundEnergy`).
 
-Source: S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with
-applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Section II. -/
+Source: J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65
+(2002), 042308 (read in arXiv:quant-ph/0107015), section "Adiabatic theorem", equations (2) and
+(3), for the instantaneous eigenvalues `E₀ ≤ E₁ ≤ ⋯` and the minimum gap `min (E₁ - E₀)`; S. Jansen,
+M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with applications to quantum
+computation*, J. Math. Phys. 48 (2007), 102111, Section I, for the ground state of `H(s)`. -/
 public def groundSpace (A : E →L[ℂ] E) : Submodule ℂ E :=
   eigenspace (A : E →ₗ[ℂ] E) (groundEnergy A : ℂ)
 
 /-- **Ground-state projector.** The orthogonal projector `P₀` onto the ground space
 `ker(A - E₀ I)` of an operator `A` (`groundSpace`).
 
-Source: S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with
-applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Section II. -/
+Source: J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65
+(2002), 042308 (read in arXiv:quant-ph/0107015), section "Adiabatic theorem", equations (2) and
+(3), for the instantaneous eigenvalues `E₀ ≤ E₁ ≤ ⋯` and the minimum gap `min (E₁ - E₀)`; S. Jansen,
+M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with applications to quantum
+computation*, J. Math. Phys. 48 (2007), 102111, Section I, for the ground state of `H(s)`. -/
 public def groundProjection (A : E →L[ℂ] E) : E →L[ℂ] E :=
   (groundSpace A).starProjection
 
@@ -99,8 +109,11 @@ finite dimension `E₀` is isolated in the spectrum as soon as `A` has another e
 then `Δ > 0` (`spectralGap_pos`); without a second eigenvalue the infimum of the empty set is `0`
 and the value carries no meaning.
 
-Source: S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with
-applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Section II. -/
+Source: J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65
+(2002), 042308 (read in arXiv:quant-ph/0107015), section "Adiabatic theorem", equations (2) and
+(3), for the instantaneous eigenvalues `E₀ ≤ E₁ ≤ ⋯` and the minimum gap `min (E₁ - E₀)`; S. Jansen,
+M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with applications to quantum
+computation*, J. Math. Phys. 48 (2007), 102111, Section I, for the ground state of `H(s)`. -/
 public def spectralGap (A : E →L[ℂ] E) : ℝ :=
   sInf ({μ : ℝ | HasEigenvalue (A : E →ₗ[ℂ] E) (μ : ℂ)} \ {groundEnergy A}) - groundEnergy A
 
@@ -108,8 +121,11 @@ public def spectralGap (A : E →L[ℂ] E) : ℝ :=
 infimum over `s ∈ [0, 1]` of the instantaneous spectral gaps `Δ(s)` of `H(s)` (`spectralGap`).
 It is a minimum when `s ↦ Δ(s)` is continuous on `[0, 1]`.
 
-Source: S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with
-applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Section II. -/
+Source: J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65
+(2002), 042308 (read in arXiv:quant-ph/0107015), section "Adiabatic theorem", equations (2) and
+(3), for the instantaneous eigenvalues `E₀ ≤ E₁ ≤ ⋯` and the minimum gap `min (E₁ - E₀)`; S. Jansen,
+M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with applications to quantum
+computation*, J. Math. Phys. 48 (2007), 102111, Section I, for the ground state of `H(s)`. -/
 public def minSpectralGap (H : ℝ → E →L[ℂ] E) : ℝ :=
   ⨅ s : Icc (0 : ℝ) 1, spectralGap (H s)
 
@@ -129,8 +145,9 @@ public structure IsHermitianC2Path (H : ℝ → E →L[ℂ] E) : Prop where
 Hamiltonian `H₀` to a problem Hamiltonian `H₁`.
 
 Source: J. Roland and N. J. Cerf, *Quantum search by local adiabatic evolution*, Phys. Rev. A 65
-(2002), 042308, Section II, restating E. Farhi, J. Goldstone, S. Gutmann and M. Sipser,
-*Quantum computation by adiabatic evolution*, MIT-CTP-2936 (2000). -/
+(2002), 042308 (read in arXiv:quant-ph/0107015), section "Adiabatic theorem", equation (11),
+restating E. Farhi, J. Goldstone, S. Gutmann and M. Sipser, *Quantum computation by adiabatic
+evolution*, MIT-CTP-2936 (2000). -/
 public def linearInterpolation (H₀ H₁ : E →L[ℂ] E) (s : ℝ) : E →L[ℂ] E :=
   ((1 - s : ℝ) : ℂ) • H₀ + ((s : ℝ) : ℂ) • H₁
 
