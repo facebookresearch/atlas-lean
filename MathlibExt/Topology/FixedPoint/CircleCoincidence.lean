@@ -27,8 +27,9 @@ original coincidence set need not be empty, but representatives without coincide
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
   online edition, §1.1, Theorem 1.7, pp. 29–30, for winding by lift endpoints. §2.2, degree
-  property (g), pp. 134–135, gives a fixed-point obstruction, also posed in §2.C, Exercise 2,
-  p. 184. These are background, not a source for the coincidence-class classification below.
+  property (g), pp. 134–135, gives a fixed-point obstruction; its Lefschetz deduction is posed as
+  an exercise in §2.C, Exercise 2, p. 184. These are background, not a source for the
+  coincidence-class classification below.
 -/
 
 noncomputable section
@@ -303,9 +304,9 @@ least $|d-e|$ distinct points at which $f$ and $g$ agree. The coincidence set ne
 In particular a circle map of degree $d\ne1$ has at least $|d-1|$ fixed points.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author’s online edition, §2.2, degree property (g), pp. 134–135, and §2.C, Exercise 2, p. 184,
-for the sphere fixed-point existence obstruction, also posed there as an exercise. The
-quantitative circle bound for two maps is derived here. -/
+author’s online edition, §2.2, degree property (g), pp. 134–135, for the sphere fixed-point
+existence obstruction; its Lefschetz deduction is posed as an exercise in §2.C, Exercise 2,
+p. 184. The quantitative circle bound for two maps is derived here. -/
 public def witnesses (hd : degree f ≠ degree g) : Fin (degree f - degree g).natAbs ↪ Coin f g := by
   haveI : NeZero (degree f - degree g).natAbs := ⟨Int.natAbs_ne_zero.mpr (sub_ne_zero.mpr hd)⟩
   let e := (ZMod.finEquiv (degree f - degree g).natAbs).toEquiv.trans
@@ -436,7 +437,8 @@ $|d-1|$ distinct fixed points, with no finiteness or isolation hypothesis on its
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §2.2, degree property (g), printed pp. 134–135, for the existence
-obstruction; see also §2.C, Exercise 2, p. 184. The quantitative circle bound is derived here. -/
+obstruction; its Lefschetz deduction is posed as an exercise in §2.C, Exercise 2, p. 184.
+The quantitative circle bound is derived here. -/
 public def fixedPointWitnesses (hd : degree f ≠ 1) :
     Fin (degree f - 1).natAbs ↪ Function.fixedPoints f := by
   have h : ContinuousMap.id UnitAddCircle = affine 1 0 := by
