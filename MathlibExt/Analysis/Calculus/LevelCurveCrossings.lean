@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Topology.Instances.Sign
 import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import Mathlib.Tactic.LinearCombination
@@ -45,15 +46,10 @@ private theorem expand (L : (ℝ × ℝ) →L[ℝ] ℝ) (v : ℝ × ℝ) :
 private theorem same_sign {s : Set ℝ} (hs : IsPreconnected s) {h : ℝ → ℝ}
     (hc : ContinuousOn h s) (hn : ∀ t ∈ s, h t ≠ 0) {x y : ℝ} (hx : x ∈ s) (hy : y ∈ s) :
     0 < h x * h y := by
-  have disjoint {u v : ℝ} (hu : u ∈ s) (hv : v ∈ s) (hu' : h u < 0) (hv' : 0 < h v) : False := by
-    obtain ⟨t, ht, he⟩ := hs.intermediate_value hu hv hc (show (0 : ℝ) ∈ Icc (h u) (h v) from
-      ⟨hu'.le, hv'.le⟩)
-    exact hn t ht he
-  rcases lt_or_gt_of_ne (hn x hx) with h₁ | h₁ <;> rcases lt_or_gt_of_ne (hn y hy) with h₂ | h₂
-  · exact mul_pos_of_neg_of_neg h₁ h₂
-  · exact (disjoint hx hy h₁ h₂).elim
-  · exact (disjoint hy hx h₂ h₁).elim
-  · exact mul_pos h₁ h₂
+  have he := hs.sign_eq_of_continuousOn hc hn hx hy
+  rcases lt_or_gt_of_ne (hn x hx) with hneg | hpos
+  · exact mul_pos_of_neg_of_neg hneg (sign_eq_neg_one_iff.mp (he.symm.trans (sign_neg hneg)))
+  · exact mul_pos hpos (sign_eq_one_iff.mp (he.symm.trans (sign_pos hpos)))
 
 /-- If `a < b` are zeros of a function continuous on `(a,b)` with no intervening zero, and the
 function has nonzero derivatives `A,B` at the respective endpoints, then `A * B < 0`.

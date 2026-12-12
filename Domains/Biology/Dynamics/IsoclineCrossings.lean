@@ -270,7 +270,7 @@ the figure-eight example, evaluated at `(x + r cos(2πt), 25 + r sin(2πt))` for
 For nonzero `r` this traces a positively oriented circle of radius `|r|` in the domain; for
 `r = 0` it evaluates the field on a constant path.
 
-Sources: local-index definition in Mian et al., arXiv:2509.06062, Appendix B.1;
+Sources: Mian et al., arXiv:2509.06062v2, Appendix A.1, “Definition of the Index”;
 the contour for the present example is derived here. -/
 def velocityLoop (x r : ℝ) :
     Path (Complex.mk ((x + r) * f (x + r, 25)) 0) (Complex.mk ((x + r) * f (x + r, 25)) 0) :=
@@ -316,7 +316,7 @@ its velocity direction winds `−1` times. Thus both local Poincaré indices are
 winding-number sense, not just as signs of the linearization.
 
 Sources: direct winding calculation for the example constructed here, using the index
-definition in Mian et al., arXiv:2509.06062, Appendix B.1. -/
+definition in Mian et al., arXiv:2509.06062v2, Appendix A.1, “Definition of the Index”. -/
 theorem poincare_index_eq_neg_one {x r : ℝ} (hx : x = 9 ∨ x = 2) (hr : 0 < r) (hr' : r < 1) :
     ∃ hn : ∀ t, velocityLoop x r t ≠ 0, Complex.directionWinding (velocityLoop x r) hn = -1 := by
   let m : I := ⟨1 / 2, by constructor <;> norm_num⟩
