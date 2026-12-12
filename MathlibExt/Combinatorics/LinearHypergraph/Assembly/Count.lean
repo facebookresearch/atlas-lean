@@ -40,6 +40,7 @@ open Finset
 variable {V : Type*} [Fintype V] [DecidableEq V] {H : Finset (Finset V)}
   {α : Type*} [DecidableEq α]
 
+omit [DecidableEq α] in
 /-- **(11.18).** Let $M_c \subseteq H$, $c \in I$, be pairwise edge-disjoint matchings with
 $V(M_c) \subseteq \mathrm{cov}(c)$, such that at every vertex $w$ at most $n - 3 - d_H(w)$
 colours $c$ have $w \in \mathrm{cov}(c) \setminus V(M_c)$. Then
@@ -52,6 +53,7 @@ theorem degree_sdiff_add_card_le (I : Finset α) (M : α → Finset (Finset V)) 
       Fintype.card V - 3 - degree H w) (w : V) :
     degree (H \ I.biUnion M) w + I.card ≤
       degree H w + (I.filter fun c => w ∉ cov c).card + (Fintype.card V - 3 - degree H w) := by
+  classical
   have h1 := degree_sdiff_biUnion_add_card I M hsub hm hd w
   have h2 := Finset.card_filter_add_card_filter_not (s := I)
     (p := fun c => w ∈ covered id (M c))

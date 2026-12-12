@@ -59,6 +59,7 @@ theorem IsMatchingFam.degree_eq {M : Finset (Finset V)} (hM : IsMatchingFam id M
   · refine Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun e he hw => h ?_)
     exact mem_covered.2 ⟨e, he, hw⟩
 
+omit [DecidableEq κ] in
 /-- **Degrees after removing edge-disjoint matchings.** If $M_c \subseteq H$, $c \in I$, are
 pairwise edge-disjoint matchings, then
 $d_{H \setminus \bigcup_{c \in I} M_c}(w) + |\{c \in I : w \in V(M_c)\}| = d_H(w)$. -/
@@ -102,7 +103,7 @@ theorem edgeColorable_of_colourMatchings [Fintype V] (H : Finset (Finset V))
     exact h.choose_spec
   have hout : ∀ e, ¬ (∃ c ∈ I, e ∈ M c) → col e = χ e := by
     intro e h
-    simp only [col, dif_neg h]
+    simp only [col, h, ↓reduceDIte]
   have hrest : ∀ e ∈ H, ¬ (∃ c ∈ I, e ∈ M c) → e ∈ H \ I.biUnion M := by
     intro e he h
     refine Finset.mem_sdiff.2 ⟨he, fun h' => h ?_⟩
@@ -158,6 +159,7 @@ def NearlyPerfectCoverageOn (E : ι → Finset V) (I : Finset κ) (M : κ → Fi
   (∀ u ∈ U, (I.filter fun c => u ∉ covered E (M c)).card ≤ 1) ∧
     ∀ c ∈ I, (U \ covered E (M c)).card ≤ 1 ∧ U \ covered E (M c) ⊆ S
 
+omit [DecidableEq κ] in
 theorem PerfectCoverageOn.nearlyPerfectCoverageOn {E : ι → Finset V} {I : Finset κ}
     {M : κ → Finset ι} {U : Finset V} (h : PerfectCoverageOn E I M U) (S : Finset V) :
     NearlyPerfectCoverageOn E I M U S := by

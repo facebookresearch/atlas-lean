@@ -155,7 +155,7 @@ theorem core_arith {ρ ε γ g ξ β r₁ r₀ n D D' : ℝ} (hρ1 : ρ ≤ 1 / 
     by rw [hsq]; linarith, by rw [hsq]; linarith, by linarith, by linarith, by linarith,
     by linarith⟩
 
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 4000000 in
 -- one long construction (Steps 3-9)
 /-- **Steps 3–9 of the proof of Theorem 1.1.** Let $H$ be a linear hypergraph on $n$ vertices
 with edges of size at least two, $\varphi$ a proper colouring of $H_{\mathrm{med}} \cup
