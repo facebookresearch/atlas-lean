@@ -26,8 +26,8 @@ This file states the local-stability, Hopf and Bogdanov–Takens results for the
 constant-autoinducer reduction of Harris, Rivera-Estay, Aguirre and Breña-Medina's
 quorum-sensing model. The state is the density of motile and static bacteria. The Hopf
 statement uses the source's equilibrium parametrization and explicit first-Lyapunov numerator.
-The Bogdanov–Takens statement records both its algebraic criteria and local equivalence to the
-standard two-parameter normal form.
+The Bogdanov–Takens statement records both its algebraic criteria and local topological,
+time-orientation-preserving orbital equivalence to the standard two-parameter normal form.
 
 The source's numerical Shilnikov bifurcations in the full three-component model are out of
 scope.
@@ -269,34 +269,56 @@ def unfoldingMap (U V : ℝ) (w : Fin 4 → ℝ) : Fin 4 → ℝ :=
 def btNormalField (σ : ℝ) (μ z : State) : State :=
   ![z 1, μ 0 + μ 1 * z 0 + z 0 ^ 2 + σ * z 0 * z 1]
 
-/-- Local smooth orbital equivalence of a two-parameter family to the Bogdanov–Takens normal
-form. The map `h μ` changes state coordinates, `ρ` reparametrizes `(b, K)`, and the positive
-factor `τ` rescales time without reversing its orientation. -/
+/-- An orientation-preserving homeomorphic change of time between two time sets. -/
+def OrientedTimeChange (I J : Set ℝ) (θ θInv : ℝ → ℝ) : Prop :=
+  ContinuousOn θ I ∧ ContinuousOn θInv J ∧ StrictMonoOn θ I ∧
+    (∀ t ∈ I, θ t ∈ J ∧ θInv (θ t) = t) ∧
+    ∀ s ∈ J, θInv s ∈ I ∧ θ (θInv s) = s
+
+/-- The homeomorphism `h` sends every local orbit of `F` in `N` to a local orbit of `G`, up to
+an orientation-preserving change of time. -/
+def MapsLocalOrbits (F G : State → State) (N : Set State) (h : State → State) : Prop :=
+  ∀ (I : Set ℝ) (γ : ℝ → State), IsIntegralCurveOn γ (fun _ => F) I →
+    (∀ t ∈ I, γ t ∈ N) →
+      ∃ (J : Set ℝ) (η : ℝ → State) (θ θInv : ℝ → ℝ),
+        OrientedTimeChange I J θ θInv ∧ IsIntegralCurveOn η (fun _ => G) J ∧
+          ∀ t ∈ I, η (θ t) = h (γ t)
+
+/-- The translate by `x₀` of the image of a local coordinate map. -/
+def translatedImage (x₀ : State) (h : State → State) (N : Set State) : Set State :=
+  {y | ∃ z ∈ N, y = x₀ + h z}
+
+/-- Local topological orbital equivalence of a two-parameter family to the Bogdanov–Takens
+normal form. The local homeomorphism `h μ` changes state coordinates, `ρ` reparametrizes
+`(b, K)`, and each orbit is reparametrized by an increasing homeomorphism of time. Only the
+critical coordinate map is required to send the normal-form origin to the selected equilibrium;
+for nearby parameters the equilibrium moves. -/
 def BogdanovTakensNormalForm (p : Params) (x₀ : State) : Prop :=
   ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
     ∃ Nx Nμ : Set State, IsOpen Nx ∧ IsOpen Nμ ∧ 0 ∈ Nx ∧ 0 ∈ Nμ ∧
     ∃ h hInv : State → State → State, ∃ ρ ρInv : State → State,
-      ∃ τ : State → State → ℝ,
-        ρ 0 = ![p.b, p.K] ∧
-        (∀ μ ∈ Nμ, 0 < ρ μ 0 ∧ 0 < ρ μ 1) ∧
-        (∀ μ ∈ Nμ, h μ 0 = 0 ∧
-          (∀ z ∈ Nx, hInv μ (h μ z) = z) ∧
-          ∀ y, hInv μ y ∈ Nx → h μ (hInv μ y) = y) ∧
-        (∀ μ ∈ Nμ, ρInv (ρ μ) = μ) ∧
-        (∀ q, ρInv q ∈ Nμ → ρ (ρInv q) = q) ∧
-        (∀ μ ∈ Nμ, ∀ z ∈ Nx,
-          ContDiffAt ℝ ∞ (fun q : State × State => h q.1 q.2) (μ, z) ∧
-          ContDiffAt ℝ ∞ (fun q : State × State => hInv q.1 q.2) (μ, h μ z) ∧
-          ContDiffAt ℝ ∞ ρ μ ∧ ContDiffAt ℝ ∞ ρInv (ρ μ) ∧
-          ContDiffAt ℝ ∞ (fun q : State × State => τ q.1 q.2) (μ, z) ∧
-          x₀ + h μ z ∈ physical ∧ 0 < τ μ z ∧
-          fderiv ℝ (h μ) z (btNormalField σ μ z) =
-            τ μ z • field { p with b := ρ μ 0, K := ρ μ 1 } (x₀ + h μ z))
+      ρ 0 = ![p.b, p.K] ∧ h 0 0 = 0 ∧
+      (∀ μ ∈ Nμ, 0 < ρ μ 0 ∧ 0 < ρ μ 1) ∧
+      (∀ μ ∈ Nμ,
+        (∀ z ∈ Nx, hInv μ (h μ z) = z) ∧
+        ∀ y, hInv μ y ∈ Nx → h μ (hInv μ y) = y) ∧
+      (∀ μ ∈ Nμ, ρInv (ρ μ) = μ) ∧
+      (∀ q, ρInv q ∈ Nμ → ρ (ρInv q) = q) ∧
+      (∀ μ ∈ Nμ, ∀ z ∈ Nx,
+        ContinuousAt (fun q : State × State => h q.1 q.2) (μ, z) ∧
+        ContinuousAt (fun q : State × State => hInv q.1 q.2) (μ, h μ z) ∧
+        ContinuousAt ρ μ ∧ ContinuousAt ρInv (ρ μ) ∧ x₀ + h μ z ∈ physical) ∧
+      ∀ μ ∈ Nμ,
+        let q : Params := { p with b := ρ μ 0, K := ρ μ 1 }
+        MapsLocalOrbits (btNormalField σ μ) (field q) Nx (fun z => x₀ + h μ z) ∧
+          MapsLocalOrbits (field q) (btNormalField σ μ)
+            (translatedImage x₀ (h μ) Nx) (fun y => hInv μ (y - x₀))
 
 /-- **Bogdanov–Takens bifurcation.** Every `(U, V) ∈ Ω_BT` selects positive parameters for
 which `(U, V)` is an equilibrium with a nonzero nilpotent Jacobian and regular two-parameter
 unfolding. If the two quadratic normal-form numerators are nonzero, the family is locally
-smoothly and orbitally equivalent to a codimension-two Bogdanov–Takens normal form.
+topologically and orbitally equivalent, with time orientation preserved, to a codimension-two
+Bogdanov–Takens normal form.
 
 Source: Harris et al., Section 4.3, Lemmas 4–6 and Theorem 7. -/
 public theorem_wanted bogdanov_takens {U V : ℝ} (hΩ : InOmegaBT U V)
