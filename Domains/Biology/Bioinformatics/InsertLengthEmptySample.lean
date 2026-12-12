@@ -28,9 +28,9 @@ open Domains.Biology.ComputationalBiology.InsertLengthIndelDetection
 
 namespace Domains.Biology.Bioinformatics.InsertLength
 
-/-- On a zero-count event of nonzero mass under a finite measure, the conditional law of the
-mean insert length is the point mass at zero. This uses the definition of `meanLength` on an
-empty sample, not a Gaussian sampling law.
+/-- For a measurable count `K` under a finite measure with `P(K = 0) ≠ 0`, the conditional law
+of the mean insert length given `K = 0` is the point mass at zero. This uses the definition of
+`meanLength` on an empty sample, not a Gaussian sampling law.
 
 Sources: Wendl and Wilson, *Statistical aspects of discerning indel-type structural variation
 via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Theorem 1, Eqs. (2)–(3), and Methods,
@@ -48,9 +48,8 @@ theorem hasLaw_meanLength_zeroSpanners {Ω : Type*} [MeasurableSpace Ω] {P : Me
   change K ω = 0 at hω
   simp [meanLength, hω]
 
-/-- The conditional probability of the literal one-sided event `meanLength ≤ b` given no
-spanning inserts is never one half, for any real cutoff `b` and any positive-mass zero-count
-event under a finite measure. It is one if `0 ≤ b`, and zero otherwise.
+/-- For a measurable count `K` under a finite measure with `P(K = 0) ≠ 0`, and every real
+cutoff `b`, the conditional probability of `meanLength ≤ b` given `K = 0` is not one half.
 
 Sources: Wendl and Wilson (2009), Theorem 1, Eq. (3), and Theorem 4, Eq. (8). This refutation of
 interpreting the zero-index value of Eq. (3) as a literal interval probability is derived here. -/
@@ -72,11 +71,7 @@ private theorem poisson_interval_split {Ω : Type*} [MeasurableSpace Ω] {P : Me
       ∑' n : ℕ, (poissonMeasure r).real {n + 1} * f (n + 1) := by
   let w := fun k : ℕ => (poissonMeasure r).real {k}
   let q := fun k : ℕ => (P[|K ⁻¹' {k}]).real (meanLength K L ⁻¹' B)
-  have hm : Measurable (meanLength K L) := by
-    have hL := h.measurable_L
-    have hg : Measurable fun p : ℕ × Ω => (∑ i ∈ Finset.range p.1, L i p.2) / (p.1 : ℝ) :=
-      measurable_from_prod_countable_right fun n => by dsimp; fun_prop
-    exact hg.comp (h.measurable_K.prodMk measurable_id)
+  have hm := measurable_meanLength h.measurable_K h.measurable_L
   have hw : Summable w := by simpa only [w, poissonMeasure_real_singleton] using
       (hasSum_one_poissonMeasure r).summable
   have hsum : Summable fun k => w k * q k := Summable.of_nonneg_of_le

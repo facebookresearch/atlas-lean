@@ -80,7 +80,9 @@ example : lengths.real {ω | 1 ≤ meanLength (fun _ => 0) (fun i x => x i) ω} 
     lengths.real {ω | 0 ≤ meanLength (fun _ => 0) (fun i x => x i) ω} = 1 := by
   norm_num [meanLength]
 
+#lint only unusedArguments in Domains.Biology.ComputationalBiology.InsertLengthIndelDetection
 #lint only unusedArguments in Domains.Biology.Bioinformatics.InsertLengthEmptySample
+#print axioms measurable_meanLength
 #print axioms hasLaw_meanLength_zeroSpanners
 #print axioms zeroSpanners_oneTailed_ne_half
 #print axioms prob_meanLength_le_corrected
