@@ -17,5 +17,7 @@
 - [Is Pullback Via](is-pullback-via.md)
 - [Is Pullback](is-pullback.md)
 - [Hecke Neighbour](hecke-neighbour.md)
+- [Complex abelian surfaces with quaternionic multiplication by a maximal order](complex-qm-abelian-surfaces-by-a-maximal-order.md)
+- [Principal *-polarizations of abelian surfaces with an action of a maximal quaternion order](principal-star-polarization-of-a-false-elliptic-curve.md)
 - [Canonical Polarization Data](canonical-polarization-data/README.md)
 - [QMFormal Module](qmformal-module/README.md)
