@@ -9,7 +9,7 @@ Suppose there is a constant $c$ and a family of functions $G_m : \{0,1\}^{c \log
 
 ## Proof depends on
 
-- [Logspace-uniform Boolean circuits characterize P](../../complexity-classes/time-and-space-complexity-classes/logspace-uniform-circuit-characterization/logspace-uniform-circuits-characterize-p.md) (polynomial-time computations have polynomial-size circuits)
+- [Logspace-uniform Boolean circuits characterize textbook polynomial time](../../complexity-classes/time-and-space-complexity-classes/logspace-uniform-circuit-characterization/logspace-uniform-circuits-characterize-p.md) (the textbook computation-to-circuit step; applying it to the verifier in the definition of BPP also needs a polynomial-time machine-model comparison)
 
 ## Sources
 

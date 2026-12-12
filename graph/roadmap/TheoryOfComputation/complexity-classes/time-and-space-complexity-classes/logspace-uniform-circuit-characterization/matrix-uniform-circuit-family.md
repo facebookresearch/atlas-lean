@@ -3,8 +3,9 @@
 Let $(C_n)_{n\ge 0}$ be a family of single-output Boolean circuits with $n$
 numbered inputs for $C_n$. Write $m_n$ for the number of vertices of $C_n$.
 The family is *logspace-uniform* in the adjacency-matrix representation
-when $m_n$ is bounded by a polynomial in $n$ and the following are
-log-space computable functions of the unary length word $1^n$ and the
+when $m_n$ is bounded by a polynomial in $n$ and the following queries
+can be answered in logarithmic work space in Arora and Barak's multitape
+model. Their inputs are the read-only unary length word $1^n$ and the
 indicated binary indices:
 
 - $\mathrm{SIZE}(n)$ returns $m_n$ in binary.
@@ -18,12 +19,15 @@ $O(\log(n+2))$, since they contain the unary word and only a fixed number
 of logarithmic-length indices. Equivalently one can ask for the length of
 the description and for any one bit at a valid index. Uniformity does not
 require storing the whole matrix within that space bound, and the bound
-is not measured against the length of a binary numeral for $n$.
+is not measured against the length of a binary numeral for $n$. Here the
+queries specify a labelled directed graph. The separate definition of
+[log-space uniform circuit families](../uniform-circuit-family.md) uses a
+transducer whose output decodes to an ordered list of gate records.
 
 ## Depends on
 
 - [Boolean circuits in the adjacency-matrix representation](matrix-encoded-boolean-circuit.md)
-- [Log-space computable functions](../log-space-computable.md)
+- [Polynomial time in the textbook multitape model](textbook-multitape-polynomial-time.md)
 
 ## Sources
 
