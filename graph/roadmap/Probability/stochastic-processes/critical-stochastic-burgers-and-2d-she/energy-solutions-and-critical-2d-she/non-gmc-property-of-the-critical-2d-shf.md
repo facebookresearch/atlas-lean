@@ -17,11 +17,11 @@ moreover (Theorem 1.5, Eq. (1.14)–(1.15)), there exists a constant $\eta = \et
 
 ## Depends on
 
-- [Caravenna–Sun–Zygouras Critical 2D Stochastic Heat Flow](critical-2d-stochastic-heat-flow.md)
+- [Caravenna–Sun–Zygouras Critical 2D Stochastic Heat Flow](critical-2d-stochastic-heat-flow-limit.md)
 
 ## Proof depends on
 
-- [Caravenna–Sun–Zygouras Critical 2D Stochastic Heat Flow](critical-2d-stochastic-heat-flow.md)
+- [Caravenna–Sun–Zygouras Critical 2D Stochastic Heat Flow](critical-2d-stochastic-heat-flow-limit.md)
 
 ## Sources
 
