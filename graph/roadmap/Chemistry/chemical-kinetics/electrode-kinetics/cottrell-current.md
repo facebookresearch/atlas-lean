@@ -30,7 +30,8 @@ Graduate electrochemistry. Chronoamperometry (and the related potentiostatic int
 
 - [The error-function profile of a potential step](potential-step-error-function-profile.md)
 - [Erfc Profile xderiv value](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-xderiv-value.md)
-- [Derivative of the complementary error function](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/has-deriv-at-erfc.md)
+- [Derivative of the complementary error function](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-deriv.md)
+- [Has Deriv At erfc](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/has-deriv-at-erfc.md)
 - [The Gaussian integral equals √π](../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/gaussian-moment-zero.md)
 
 ## Proof outline

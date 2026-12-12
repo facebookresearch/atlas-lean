@@ -15,16 +15,19 @@ The data are incompatible at the corner $(0,0)$ when $c_1\ne c_0$, so no continu
 ## Depends on
 
 - [Error function](../../../Biology/mathematical-neuroscience/siegert-mean-first-passage-formula/erf.md)
-- [Constant-surface-concentration diffusion profile](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile.md)
 
 ## Proof depends on
 
+- [Constant-surface-concentration diffusion profile](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile.md)
 - [The error-function profile solves the diffusion equation](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-pde.md)
 - [The half-line profile starts from an empty medium](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-initial.md)
 - [The complementary-error-function profile holds the surface concentration](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-surface.md)
 - [Erfc Profile xderiv value](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-xderiv-value.md)
 - [Erfc Profile xxderiv value](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-xxderiv-value.md)
 - [Time derivative of the erfc profile](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-tderiv-value.md)
+- [The complementary error function at zero](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-zero.md)
+- [The complementary error function is nonnegative on \[0, ∞)](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-nonneg.md)
+- [The complementary error function is strictly decreasing](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-strict-anti.md)
 
 ## Proof outline
 
@@ -36,7 +39,7 @@ so every assertion transfers from that profile, the added constant $c_0$ changin
 
 ## Remarks
 
-Uniqueness is not claimed: that this profile is the only bounded solution with these pointwise data would need a uniqueness theorem for the heat equation on the half-line with Dirichlet data discontinuous at the corner, which the graph does not have. The existing whole-line results assume continuous initial data, and the odd reflection of $c-c_1$ has a jump at $x=0$ when $c_1\ne c_0$.
+Uniqueness is not claimed: that this profile is the only bounded solution with these pointwise data needs a uniqueness theorem for the heat equation on the half-line with Dirichlet data discontinuous at the corner. The odd reflection of $c-c_1$ has a jump at $x=0$ when $c_1\ne c_0$, so the energy argument for continuous data does not apply.
 
 ## Sources
 
