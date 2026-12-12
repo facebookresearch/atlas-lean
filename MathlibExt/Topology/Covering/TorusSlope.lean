@@ -44,13 +44,10 @@ The same formula is used here when either winding number is zero. -/
 
 private lemma continuous_curve (m n : ℕ) : Continuous (curve m n) := by unfold curve; fun_prop
 
-private lemma bezout {m n : ℕ} (h : m.Coprime n) :
-    (m : ℤ) * m.gcdA n + (n : ℤ) * m.gcdB n = 1 := by
-  rw [← Nat.gcd_eq_gcd_ab, h.gcd_eq_one]; rfl
-
 /-- **Straightening a primitive slope by a torus homeomorphism.**
 
-For coprime $m,n$, take Bézout coefficients $a,b$ with $ma+nb=1$. The coordinates
+For coprime $m,n$, use the extended Euclidean algorithm’s Bézout coefficients $a,b$,
+so $ma+nb=1$. The coordinates
 $(x,y)\mapsto(ax+by,my-nx)$ give a homeomorphism of the torus. Its inverse sends $(u,v)$
 to $(mu-bv,nu+av)$, so it keeps track of both the parameter and the transverse circle.
 
@@ -66,19 +63,19 @@ parametrization. The complementary coordinates are derived here. -/
     apply Prod.ext
     · change (m : ℤ) • (m.gcdA n • x + m.gcdB n • y) - m.gcdB n • ((m : ℤ) • y - (n : ℤ) • x) = x
       calc _ = ((m : ℤ) * m.gcdA n + (n : ℤ) * m.gcdB n) • x := by module
-           _ = x := by rw [bezout h, one_smul]
+           _ = x := by simp only [← Nat.gcd_eq_gcd_ab, h.gcd_eq_one, Nat.cast_one, one_smul]
     · change (n : ℤ) • (m.gcdA n • x + m.gcdB n • y) + m.gcdA n • ((m : ℤ) • y - (n : ℤ) • x) = y
       calc _ = ((m : ℤ) * m.gcdA n + (n : ℤ) * m.gcdB n) • y := by module
-           _ = y := by rw [bezout h, one_smul]
+           _ = y := by simp only [← Nat.gcd_eq_gcd_ab, h.gcd_eq_one, Nat.cast_one, one_smul]
   right_inv := by
     rintro ⟨u, v⟩
     apply Prod.ext
     · change m.gcdA n • ((m : ℤ) • u - m.gcdB n • v) + m.gcdB n • ((n : ℤ) • u + m.gcdA n • v) = u
       calc _ = ((m : ℤ) * m.gcdA n + (n : ℤ) * m.gcdB n) • u := by module
-           _ = u := by rw [bezout h, one_smul]
+           _ = u := by simp only [← Nat.gcd_eq_gcd_ab, h.gcd_eq_one, Nat.cast_one, one_smul]
     · change (m : ℤ) • ((n : ℤ) • u + m.gcdA n • v) - (n : ℤ) • ((m : ℤ) • u - m.gcdB n • v) = v
       calc _ = ((m : ℤ) * m.gcdA n + (n : ℤ) * m.gcdB n) • v := by module
-           _ = v := by rw [bezout h, one_smul]
+           _ = v := by simp only [← Nat.gcd_eq_gcd_ab, h.gcd_eq_one, Nat.cast_one, one_smul]
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
 
@@ -197,8 +194,8 @@ At the marked parameter $x$ of a slope whose winding numbers have positive great
 divisor $d$, sheet $i$ is the translate of $x$ by the point $i/d$ of the circle.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-the author's online edition, §1.2, Example 1.24, printed p. 47, for the number of sheets.
-This choice of labels is derived here. -/
+the author's online edition, §1.2, Example 1.24, printed p. 47, for the fiber count with both
+exponents positive. The axis cases and the residue labels are derived here. -/
 public theorem sheetEquiv_apply {m n : ℕ} (h : 0 < m.gcd n) (x : UnitAddCircle)
     (i : ZMod (m.gcd n)) : (sheetEquiv h x i).val = x + @ZMod.toAddCircle _ ⟨h.ne'⟩ i := by
   exact Eq.refl _
@@ -228,8 +225,7 @@ public theorem isClosedEmbedding_iff {m n : ℕ} (h : 0 < m.gcd n) :
   refine ⟨fun hf ↦ ?_, fun hc ↦ (continuous_curve m n).isClosedEmbedding (inj hc)⟩
   have : Unique {y : UnitAddCircle // curve m n y = curve m n 0} :=
     ⟨⟨⟨0, rfl⟩⟩, fun y ↦ Subtype.ext (hf.injective y.property)⟩
-  have he : {y : UnitAddCircle // curve m n y = curve m n 0} ≃ Unit := Equiv.ofUnique _ _
-  exact (card_fiber h 0).symm.trans ((Nat.card_congr he).trans (by simp))
+  exact (card_fiber h 0).symm.trans Nat.card_unique
 
 /-- **The power-pair map of the complex unit circle is a primitive slope embedding.**
 
