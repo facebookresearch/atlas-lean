@@ -2,7 +2,7 @@
 
 Neural codes realized by convex or contractible open sets, local obstructions in their simplicial complexes, and the undecidability of recognizing good-cover codes.
 
-- [Neural codes and their realizations](neural-codes-and-their-realizations.md)
+- [Neural codes](neural-codes-and-their-realizations.md)
 - [Sparse neural codes](sparse-neural-codes.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-codes.md)
 - [Locally good neural codes](locally-good-codes.md)
