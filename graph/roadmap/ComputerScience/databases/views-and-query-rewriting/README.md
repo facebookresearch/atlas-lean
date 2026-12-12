@@ -10,7 +10,7 @@
 - [Complete rewriting over unary and binary views defined by unions of conjunctive queries is Π2p-complete](complete-rewriting-over-ucq-views-is-pi2p-complete.md)
 - [Bag determinacy of Boolean unions of conjunctive queries is undecidable](bag-determinacy-of-boolean-ucqs-is-undecidable.md)
 - [Determinacy of a query by views](determinacy-of-a-query-by-views.md)
-- [Determinacy of finite regular path queries is undecidable](determinacy-of-finite-regular-path-queries.md)
+- [Finite path query determinacy](finite-path-query-determinacy/README.md)
 - [Determinacy of regular path queries is undecidable](determinacy-of-regular-path-queries-is-undecidable.md)
 - [Finite determinacy of conjunctive queries is undecidable](finite-determinacy-of-cqs-is-undecidable.md)
 - [Unrestricted determinacy of conjunctive queries is undecidable](unrestricted-cq-determinacy-is-undecidable.md)
