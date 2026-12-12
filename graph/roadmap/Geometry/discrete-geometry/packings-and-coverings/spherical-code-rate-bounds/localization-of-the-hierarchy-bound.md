@@ -11,6 +11,7 @@ This is the statement that, for every $0<s<1$ and every level $r$, the [asymptot
 
 - [Spherical code rate bounded by the interlacing hierarchy, as a statement](spherical-code-rate-bounded-by-the-hierarchy.md)
 - Sidelnikov's spherical-slice inequality, which the source cites for the cap reduction and which this graph has no page for.
+- The endpoint $t=0$, which $\mathcal T$ admits but the hierarchy bound does not cover: $R(0)=0$, since unit vectors with pairwise non-positive inner products number at most $2n$ in dimension $n$, and $L_r(0)\ge0$. The source simply sets $\kappa_r(0)=0$ in (12).
 
 ## Expansion
 
