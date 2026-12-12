@@ -18076,6 +18076,7 @@
   "MathlibExt/Combinatorics/MaximumNimGrundyPPositions": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
   "MathlibExt/Combinatorics/MaximumNimIterates": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
   "MathlibExt/Combinatorics/MaximumNimJosephus": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
+  "MathlibExt/Combinatorics/MaximumNimJosephusIteration": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
   "MathlibExt/Combinatorics/MaximumNimJosephusLogBounds": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
   "MathlibExt/Combinatorics/MaximumNimJosephusZero": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
   "MathlibExt/Combinatorics/MaximumNimLogBounds": {"to": "GameTheory/combinatorial-games", "title": "Maximum Nim"},
