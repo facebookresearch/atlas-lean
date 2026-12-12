@@ -2,7 +2,7 @@
 
 Epidemic models in which voluntary isolation and vaccination respond to a memory-weighted history of infections. Behaviour leaves the basic reproduction number unchanged but can create multiple endemic equilibria and delay-induced Hopf bifurcations producing recurrent epidemic waves.
 
-- [Threshold dynamics of an SVQI model with memory-driven isolation and vaccination](threshold-dynamics-of-an-svqi-model-with-memory-driven-isolation-and-vaccination.md)
+- [Threshold for endemic equilibria of an SVQI model with memory-driven isolation and vaccination](threshold-dynamics-of-an-svqi-model-with-memory-driven-isolation-and-vaccination.md)
 - [Parameters of the SVQI model with memory-driven isolation and vaccination](params.md)
 - [Standing assumptions on the SVQI parameters](admissible.md)
 - [Memory of the infection history](memory.md)
@@ -24,7 +24,6 @@ Epidemic models in which voluntary isolation and vaccination respond to a memory
 - [Endemic equilibria are the positive roots of the cubic](is-equilibrium-endemic-state-iff.md)
 - [No endemic equilibrium below the threshold](one-lt-reproduction-number-of-is-endemic.md)
 - [An endemic equilibrium exists above the threshold](exists-is-endemic-equilibrium-of-one-lt.md)
-- [Threshold for endemic equilibria](exists-is-endemic-equilibrium-iff.md)
 - [Endemic equilibria as images of roots](set-of-is-endemic-equilibrium.md)
 - [At most three endemic equilibria](encard-set-of-is-endemic-equilibrium-le.md)
 - [Unique endemic equilibrium when isolation is perfect](exists-unique-is-endemic-equilibrium-of.md)
