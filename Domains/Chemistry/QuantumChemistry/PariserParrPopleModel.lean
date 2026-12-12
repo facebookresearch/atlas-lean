@@ -7,12 +7,24 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Basic.Real.Basic
 
-/-! # Pariser–Parr–Pople closed-shell self-consistent-field model -/
+/-!
+# Pariser–Parr–Pople closed-shell self-consistent-field model
+
+The overlap matrix is the identity (zero differential overlap). The core matrix has the
+diagonal `U r - ∑_{s ≠ r} Z s * γ r s` and the off-diagonal resonance integrals `β r s`. The
+Fock construction adds `∑_t P t t * γ r t - P r r * γ r r / 2` on the diagonal and subtracts
+`P r s * γ r s / 2` off it. The self-consistency relation is the conjunction that the
+declaration's type spells out. Each entry is defined by cases on `r = s`, so the clauses hold
+by unfolding.
+-/
+
+@[expose] public section
+
+noncomputable section
 
 namespace WantedExt.Chemistry
 
@@ -41,7 +53,8 @@ Using the Pariser–Parr–Pople Semiempirical Quantum Chemistry Method*, J. Phy
 M. D. Fabian, N. Glaser and G. C. Solomon, *The PPP model – a minimum viable parametrisation
 of conjugated chemistry for modern computing applications*, Digital Discovery 5 (2026),
 482–496, §3.1.3, Eq. (4), https://doi.org/10.1039/d5dd00445d. -/
-public def_wanted pariserParrPopleModel (n m : ℕ) (hm : m ≤ n)
+@[nolint unusedArguments]
+def pariserParrPopleModel (n m : ℕ) (hm : m ≤ n)
     (U Z : Fin n → ℝ) (γ β : Matrix (Fin n) (Fin n) ℝ)
     (hγ : γ.IsSymm) (hβ : ∀ r s : Fin n, r ≠ s → β r s = β s r) :
     { model : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ ×
@@ -63,6 +76,22 @@ public def_wanted pariserParrPopleModel (n m : ℕ) (hm : m ≤ n)
           occupied.card = m ∧
           (∀ r s : Fin n, P r s = 2 * ∑ i ∈ occupied, C r i * C s i) ∧
           (∀ i ∈ occupied, ∀ j : Fin n, j ∉ occupied → ε i ≤ ε j) ∧
-          F P * C = C * Matrix.diagonal ε) }
+          F P * C = C * Matrix.diagonal ε) } :=
+  let H : Matrix (Fin n) (Fin n) ℝ := fun r s =>
+    if r = s then U r - ∑ t ∈ Finset.univ.erase r, Z t * γ r t else β r s
+  let F : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ := fun P r s =>
+    if r = s then H r r + (∑ t : Fin n, P t t * γ r t) - (1 / 2 : ℝ) * P r r * γ r r
+    else H r s - (1 / 2 : ℝ) * P r s * γ r s
+  let scf : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ →
+      (Fin n → ℝ) → Finset (Fin n) → Prop := fun P C ε occupied =>
+    P.IsSymm ∧
+    C ∈ Matrix.orthogonalGroup (Fin n) ℝ ∧
+    occupied.card = m ∧
+    (∀ r s : Fin n, P r s = 2 * ∑ i ∈ occupied, C r i * C s i) ∧
+    (∀ i ∈ occupied, ∀ j : Fin n, j ∉ occupied → ε i ≤ ε j) ∧
+    F P * C = C * Matrix.diagonal ε
+  ⟨(1, H, F, scf), rfl, fun r => by simp [H], fun r s hrs => by simp [H, hrs],
+    fun P _ => ⟨fun r => by simp [F], fun r s hrs => by simp [F, hrs]⟩,
+    fun _ _ _ _ => Iff.rfl⟩
 
 end WantedExt.Chemistry
