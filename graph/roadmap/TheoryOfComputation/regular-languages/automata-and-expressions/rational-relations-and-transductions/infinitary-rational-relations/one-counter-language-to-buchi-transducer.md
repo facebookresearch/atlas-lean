@@ -20,7 +20,7 @@ Thus the simulation matches the original acceptance test on the coded slice $h(\
 
 ## Proof sketch
 
-Finkel's STACS 2006 construction gives a two-tape Büchi automaton that simulates $\mathcal C_z$ on pairs $(h(x),\alpha)$, without any constraint on its behavior off that slice (recalled as Lemma 4.2 in the 2009 paper). The complement of the coded slice is also an infinitary rational relation (Lemma 4.3). Taking the union gives exactly the displayed relation: the padding outside the slice does not change acceptance on it. The same construction is effective on codes and yields the injective index map stated in Lemma 4.5.
+The STACS 2006 paper constructs a two-tape Büchi automaton that simulates $\mathcal C_z$ on pairs $(h(x),\alpha)$, without any constraint on its behavior off that slice (Lemma 7). It also shows that the complement of the coded slice is an infinitary rational relation (Lemma 8). The union, used in the proof of Theorem 9, adds every pair outside the slice without changing acceptance on it. The 2009 paper states the effective, injective map on automaton indices (Lemma 4.5).
 
 ## Depends on
 
@@ -38,5 +38,5 @@ The two constructions that this coding combines are distinct proof prerequisites
 
 ## Sources
 
-- Olivier Finkel, “Highly Undecidable Problems For Infinite Computations,” *RAIRO – Theoretical Informatics and Applications* 43(2), 339–364 (2009), [doi:10.1051/ita/2009001](https://doi.org/10.1051/ita/2009001); [arXiv:0901.0373v1](https://arxiv.org/abs/0901.0373v1), Lemma 4.5 for the index map, following the results recalled in Lemmas 4.2–4.3 and Proposition 4.4.
-- Olivier Finkel, “On the Accepting Power of 2-Tape Büchi Automata,” *STACS 2006*, Lecture Notes in Computer Science 3884, 301–312 (2006), [doi:10.1007/11672142_24](https://doi.org/10.1007/11672142_24). This is reference [18] of the 2009 paper and the source of the two constructions and their effective, injective combination.
+- Olivier Finkel, “Highly Undecidable Problems For Infinite Computations,” *RAIRO – Theoretical Informatics and Applications* 43(2), 339–364 (2009), [doi:10.1051/ita/2009001](https://doi.org/10.1051/ita/2009001); [arXiv:0901.0373v1](https://arxiv.org/abs/0901.0373v1), Lemma 4.5 for the effective, injective index map, following the results recalled in Lemmas 4.2–4.3 and Proposition 4.4.
+- Olivier Finkel, “On the Accepting Power of 2-Tape Büchi Automata,” *STACS 2006*, Lecture Notes in Computer Science 3884, 301–312 (2006), [doi:10.1007/11672142_24](https://doi.org/10.1007/11672142_24); [arXiv:0712.0165v1](https://arxiv.org/abs/0712.0165v1), Lemmas 7–8 for the two constructions and the proof of Theorem 9 for their union. This is reference [18] of the 2009 paper.
