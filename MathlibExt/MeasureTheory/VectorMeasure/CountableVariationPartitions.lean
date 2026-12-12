@@ -41,7 +41,7 @@ theorem tsum_eNorm_le_variation_iUnion (v : VectorMeasure X V) (A : ℕ → Set 
   rw [measure_iUnion hd hm]
   exact tsum_le_tsum (fun n ↦ v.eNorm_measure_le_variation (A n))
 
-/-- **Absolute summability on a disjoint sequence whose union has finite variation.** Let
+/-- **Absolute summability on a disjoint measurable sequence whose union has finite variation.** Let
 $v$ be a measure valued in a normed abelian group. For pairwise disjoint measurable $A_n$
 whose union has finite variation, the series $\sum_n\|v(A_n)\|$ converges in $\mathbb R$.
 
@@ -105,8 +105,8 @@ Empty cells are allowed, and neither finiteness of the variation nor completenes
 target group is assumed.
 
 Source: proved here for countable partitions and measures valued in normed abelian groups.
-Compare Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §12.4, Exercise 12.7,
-p. 109, which asks for the finite-partition formula for signed measures.
+See also Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §12.4, Exercise 12.7,
+p. 109.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem variation_eq_iSup_tsum_partition (v : VectorMeasure X V) {E : Set X}
     (hE : MeasurableSet E) :

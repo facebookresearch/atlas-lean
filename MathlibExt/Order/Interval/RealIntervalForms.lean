@@ -15,8 +15,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Nondegenerate real intervals
 
-The requirement of two distinct points in the interval classification is essential. The
-countable representations below likewise have strictly ordered endpoints for every member.
+A singleton contains every point between any two of its elements, but it is not one of the
+nine nondegenerate interval forms. In the countable representations below, the endpoints of
+each interval are strictly ordered.
 -/
 
 public section
