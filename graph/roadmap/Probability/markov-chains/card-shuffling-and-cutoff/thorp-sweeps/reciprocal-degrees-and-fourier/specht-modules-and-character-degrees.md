@@ -15,8 +15,8 @@ The modules $S^\lambda$ are irreducible, pairwise nonisomorphic, and exhaust the
 - [Dominance order on partitions](../../../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/dominates.md)
 - [James' submodule theorem](james-submodule-theorem.md), for the irreducibility of each $S^\lambda$.
 - [Dominance criterion for homomorphisms into permutation modules](dominance-criterion-for-specht-homomorphisms.md), for their pairwise non-isomorphism.
-- [Complex irreducibles counted by conjugacy classes](complex-irreducibles-counted-by-conjugacy-classes.md), for the exhaustion.
-- [The standard polytabloid basis of a Specht module](standard-polytabloid-basis.md), for the basis and hence the degree.
+- [The number of irreducible characters equals the number of conjugacy classes](../../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md) and [the conjugacy classes of a symmetric group are its cycle types](../../../../../NumberTheory/zeta-l-functions/multiple-zeta-values/q-analogues-of-multiple-zeta-values/part-01/exists-conj-classes-perm-equiv-partition.md), for the exhaustion.
+- [The standard polytabloid basis of a Specht module](standard-polytabloid-basis.md), for the basis and hence the degree, whose count is [the number of standard Young tableaux](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count.md).
 
 ## Sources
 

@@ -3,7 +3,6 @@
 - [Complex Specht modules and their character degrees](specht-modules-and-character-degrees.md)
 - [James' submodule theorem](james-submodule-theorem.md)
 - [Dominance criterion for homomorphisms into permutation modules](dominance-criterion-for-specht-homomorphisms.md)
-- [Complex irreducibles counted by conjugacy classes](complex-irreducibles-counted-by-conjugacy-classes.md)
 - [The standard polytabloid basis of a Specht module](standard-polytabloid-basis.md)
 - [Inverse-power sum of symmetric-group character degrees](symmetric-group-inverse-character-degrees.md)
 - [Uniform bound on reciprocal Specht degree sums](uniform-reciprocal-specht-degree-bound.md)
