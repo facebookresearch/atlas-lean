@@ -12,5 +12,7 @@
 - [Supersingular isogeny graphs are Ramanujan and random walks mix rapidly](isogeny-graph-ramanujan.md)
 - [The supersingular isogeny path and endomorphism ring problems](isogeny-path-and-endring-problems.md)
 - [Equivalence of the isogeny path and endomorphism ring problems](path-endring-equivalence.md)
-- [The Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md)
+- [The reverse edge of a supersingular isogeny](cgl-reverse-edge-kernel.md)
+- [Endpoint of a digit-labelled supersingular isogeny walk](cgl-digit-walk-endpoint.md)
+- [A bit selects the next 2-isogeny from two roots](cgl-binary-step.md)
 - [Collisions and preimages of the endpoint walk give isogenies between supersingular curves](cgl-endpoint-collisions-and-preimages-give-isogenies.md)
