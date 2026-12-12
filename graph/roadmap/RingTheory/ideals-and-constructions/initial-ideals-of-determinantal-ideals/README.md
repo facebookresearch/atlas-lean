@@ -1,5 +1,6 @@
 # Initial ideals of determinantal ideals
 
+- [Parity binomial edge ideals](parity-binomial-edge-ideals/README.md)
 - [Row-graded matrix of linear forms](conca-matrix.md)
 - [Ideal of 2-minors of a matrix](two-minors-ideal.md)
 - [Initial ideal for a monomial order](initial-ideal.md)
