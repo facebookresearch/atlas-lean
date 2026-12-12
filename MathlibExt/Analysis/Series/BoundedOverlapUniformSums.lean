@@ -77,7 +77,7 @@ theorem hasSumUniformly_iff_terms_of_bounded_overlap {ι X E : Type*} [NormedAdd
 /-- **Pointwise finite overlap alone does not turn uniformly vanishing terms into a uniform sum.**
 There is a family $f_n:\mathbb N\to\mathbb R$ of nonnegative terms tending uniformly to zero.
 At every argument only finitely many terms are nonzero and their sum is one, yet the series
-is not uniformly summable. Row $x$ has $x+1$ equal entries at indices $x$ through $2x$.
+is not uniformly summable.
 
 Source: proved here. Compare the disjoint-support example in Jiří Lebl, *Basic Analysis II*,
 v6.3, §11.2, Exercise 11.2.8, p. 152, https://www.jirka.org/ra/. The unbounded-overlap
