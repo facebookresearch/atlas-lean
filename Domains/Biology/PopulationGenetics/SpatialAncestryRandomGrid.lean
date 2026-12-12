@@ -13,6 +13,7 @@ public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -58,7 +59,9 @@ private abbrev shade (b : Bool) : ℝ := if b then 3/4 else 1/4
 private abbrev cell (u z : ℝ × ℝ) : ℤ × ℤ := (⌊u.1 + z.1⌋, ⌊u.2 + z.2⌋)
 
 private instance : IsProbabilityMeasure U := ⟨by simp [U, Real.volume_Ico]⟩
-private instance : IsProbabilityMeasure gridLaw := by change IsProbabilityMeasure ((U.prod U).prod colors); infer_instance
+private instance : IsProbabilityMeasure gridLaw := by
+  change IsProbabilityMeasure ((U.prod U).prod colors)
+  infer_instance
 
 private lemma measurable_grid (z : ℝ × ℝ) : Measurable (gridFrequency z) := by
   have hc : Measurable fun w : (ℝ × ℝ) × ((ℤ × ℤ) → Bool) ↦ cell w.1 z := by
@@ -68,8 +71,10 @@ private lemma measurable_grid (z : ℝ × ℝ) : Measurable (gridFrequency z) :=
   apply Measurable.ite _ measurable_const measurable_const
   change MeasurableSet {w : (ℝ × ℝ) × ((ℤ × ℤ) → Bool) | w.2 (cell w.1 z) = true}
   rw [hs]
-  exact MeasurableSet.iUnion fun k ↦ (hc (measurableSet_singleton k)).inter
-    (((measurable_pi_apply k).comp measurable_snd) (measurableSet_singleton true))
+  apply MeasurableSet.iUnion
+  intro k
+  apply (hc (measurableSet_singleton k)).inter
+  exact ((measurable_pi_apply k).comp measurable_snd) (s := {true}) (measurableSet_singleton true)
 
 private lemma shade_mean (k : ℤ × ℤ) : (∫ w, shade (w k) ∂colors) = 1/2 := by
   have h := integral_map_of_stronglyMeasurable (μ := colors) (measurable_pi_apply k)
@@ -82,16 +87,16 @@ private lemma shade_cov (i j : ℤ × ℤ) :
     (∫ w, (shade (w i) - 1/2) * (shade (w j) - 1/2) ∂colors) = if i = j then 1/16 else 0 := by
   by_cases hij : i = j
   · subst j
-    simp only [if_true]
+    simp only [ite_true]
     calc _ = ∫ _w, (1 / 16 : ℝ) ∂colors := by
-                apply integral_congr_ae; exact ae_of_all _ fun w ↦ by cases w i <;> norm_num [shade]
+                apply integral_congr_ae; exact ae_of_all _ fun w ↦ by cases h : w i <;> norm_num [shade, h]
          _ = _ := by simp
   · let f (b : Bool) := shade b - 1/2
     have hf := measurable_of_countable f
     have h := (iIndepFun_infinitePi (P := fun _ : ℤ × ℤ ↦ coin) (X := fun _ ↦ f)
       (fun _ ↦ hf)).indepFun hij
     rw [h.integral_fun_mul_eq_mul_integral ((hf.comp (measurable_pi_apply i)).aestronglyMeasurable)
-      ((hf.comp (measurable_pi_apply j)).aestronglyMeasurable), if_neg hij]
+      ((hf.comp (measurable_pi_apply j)).aestronglyMeasurable), ite_eq_right_iff.mpr (fun h ↦ (hij h).elim)]
     have hm (k : ℤ × ℤ) : (∫ w, f (w k) ∂colors) = 0 := by
       have hh := integral_map_of_stronglyMeasurable (μ := colors) (measurable_pi_apply k)
         hf.stronglyMeasurable
@@ -118,10 +123,11 @@ private lemma sameCell_mean (a b : ℝ) :
     intervalIntegral.integral_of_le zero_le_one, ← integral_Ico_eq_integral_Ioc]
   have he : EqOn f ((Ico (-d) (1-d)).indicator (fun _ ↦ (1:ℝ))) (Ico 0 1) := by
     intro u hu
-    simp only [f, Int.floor_eq_zero_iff.mpr hu, eq_comm (0:ℤ), Int.floor_eq_zero_iff,
-      indicator_apply, mem_Ico]
-    congr 1
-    constructor <;> rintro ⟨h₁,h₂⟩ <;> constructor <;> linarith
+    have hiff : ⌊u⌋ = ⌊u+d⌋ ↔ u ∈ Ico (-d) (1-d) := by
+      rw [Int.floor_eq_zero_iff.mpr hu, eq_comm, Int.floor_eq_zero_iff]
+      change 0 ≤ u+d ∧ u+d < 1 ↔ -d ≤ u ∧ u < 1-d
+      constructor <;> rintro ⟨h₁,h₂⟩ <;> constructor <;> linarith
+    simp only [f, hiff, indicator_apply]
   rw [setIntegral_congr_fun measurableSet_Ico he, integral_indicator measurableSet_Ico,
     Measure.restrict_restrict measurableSet_Ico, setIntegral_const, smul_eq_mul, mul_one,
     Ico_inter_Ico, Real.volume_real_Ico]
@@ -200,16 +206,16 @@ theorem stationaryGridNotQuadratic (a : ℝ) :
   have htδ : t < δ := (min_le_left ..).trans_lt ((min_le_left ..).trans_lt (by linarith))
   have ht1 : t ≤ 1 := (min_le_left ..).trans ((min_le_right ..).trans (by norm_num))
   have hsmall : t*(32*(C+|a|+1)) ≤ 1 := (le_div_iff₀ (by positivity)).mp (min_le_right ..)
-  have H := hd (x := t) (by simpa [Real.dist_eq, abs_of_pos ht] using htδ)
+  have H := hd (y := t) (by simpa [Real.dist_eq, abs_of_pos ht] using htδ)
   rw [stationaryGridLoss (by rwa [abs_of_pos ht]), Real.norm_eq_abs, abs_of_pos ht,
     Real.norm_eq_abs, abs_of_nonneg (by positivity)] at H
   have HH := (le_abs_self _).trans H
-  have hcube : C*t^3 ≤ C*t^2 := by nlinarith [mul_nonneg (mul_nonneg hC.le (sq_nonneg t))
-    (sub_nonneg.mpr ht1)]
+  have hcube : C*t^3 ≤ C*t^2 := by
+    nlinarith only [mul_nonneg (mul_nonneg hC.le (sq_nonneg t)) (sub_nonneg.mpr ht1)]
   have hq : 1/16 ≤ (C+|a|)*t := by
     apply (le_of_mul_le_mul_right_of_pos (a := (1:ℝ)/16) (b := (C+|a|)*t) ht)
     nlinarith [mul_le_mul_of_nonneg_right (le_abs_self a) (sq_nonneg t)]
-  linarith
+  nlinarith only [hq, hsmall, ht]
 
 end
 
