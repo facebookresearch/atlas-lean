@@ -33,13 +33,21 @@ open MetaMathlibExt
 
 namespace WantedExt.Biology.Epidemiology.CaputoSISRiccatiWanted
 
-/-- **The Caputo fractional SIS model reduces to a fractional Riccati equation.** Let
-`0 < α < 1`, let the contact, infected-death and recovery rates `β`, `e`, `γ` be positive, and
-let the population size `N` be positive. Suppose continuous functions `S` and `I` on `[0, ∞)`
-start at `S(0) = N - I₀`, `I(0) = I₀` and satisfy, for every `t > 0`,
+/-- **The Caputo fractional SIS model reduces to a fractional Riccati equation.** The source takes
+`0 < α < 1`, positive contact, infected-death and recovery rates `β`, `e`, `γ`, and positive
+population size `N`. The reduction itself uses only `N ≠ 0` and holds for all real `α`, `β`, `e`
+and `γ` whenever the derivative hypotheses below hold; in particular, `α = 1` is the ordinary
+ODE case. Suppose continuous functions `S` and `I` on `[0, ∞)` start at
+`S(0) = N - I₀`, `I(0) = I₀` and satisfy, for every `t > 0`,
 
 `D^α S = -(β / N) S I + (e + γ) I`,
 `D^α I = (β / N) S I - (e + γ) I`.
+
+Here `D^α` is the Caputo derivative with lower terminal `0` in the sense of
+`HasCaputoDerivAt`: when `0 < α < 1`, `f` is differentiable on `(0, t)`,
+`ξ ↦ (t - ξ) ^ (-α) * f'(ξ)` is integrable on `[0, t]`, and
+`D^α f(t) = Γ(1 - α)⁻¹ ∫₀ᵗ (t - ξ) ^ (-α) f'(ξ) dξ`; when `α = 1`, it is the ordinary
+derivative.
 
 Then `S(t) + I(t) = N` for every `t ≥ 0`, and for every `t > 0` the infected class satisfies
 
@@ -47,8 +55,8 @@ Then `S(t) + I(t) = N` for every `t ≥ 0`, and for every `t > 0` the infected c
 
 Source: Hassouna, Ouhadan and El Kinani (2018), equations (14)–(17),
 https://doi.org/10.1016/j.chaos.2018.10.023. -/
-theorem_wanted caputoSIS_reduces_to_riccati {α β e γ N I₀ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
-    (hβ : 0 < β) (he : 0 < e) (hγ : 0 < γ) (hN : 0 < N) {S I : ℝ → ℝ}
+theorem_wanted caputoSIS_reduces_to_riccati {α β e γ N I₀ : ℝ} (_hα0 : 0 < α)
+    (_hα1 : α < 1) (_hβ : 0 < β) (_he : 0 < e) (_hγ : 0 < γ) (hN : 0 < N) {S I : ℝ → ℝ}
     (hScont : ContinuousOn S (Set.Ici 0)) (hIcont : ContinuousOn I (Set.Ici 0))
     (hS0 : S 0 = N - I₀) (hI0 : I 0 = I₀)
     (hS : ∀ t, 0 < t →
