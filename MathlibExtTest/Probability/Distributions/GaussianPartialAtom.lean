@@ -20,6 +20,5 @@ open scoped ENNReal NNReal
 
 example : ¬ IsGaussian ((2 : ℝ≥0∞)⁻¹ • Measure.dirac (0 : ℝ) +
     (2 : ℝ≥0∞)⁻¹ • gaussianReal 0 (1 / 4)) := by
-  letI := nullSingletonClass_gaussianReal (μ := 0) (v := 1 / 4) (by norm_num)
-  apply not_isGaussian_of_partial_atom (x := 0) <;>
-    norm_num [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  let _ := nullSingletonClass_gaussianReal (μ := 0) (v := 1 / 4) (by norm_num)
+  apply not_isGaussian_of_partial_atom (x := 0) <;> norm_num [smul_eq_mul]

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -61,6 +61,6 @@ theorem tilted_ratio_expansion (q w a b : ℝ) (h : 1 - w * a ≠ 0) :
     q * (1 - w * b) / (1 - w * a) = q + w * q * (a - b) +
       w ^ 2 * q * a * (a - b) / (1 - w * a) := by
   field_simp [h]
-  <;> ring
+  ring
 
 end FiniteJump

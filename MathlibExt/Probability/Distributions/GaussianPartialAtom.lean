@@ -38,9 +38,9 @@ theorem not_isGaussian_of_partial_atom {μ : Measure ℝ} {x : ℝ}
   · subst v
     by_cases hm : m = x
     · subst m
-      simpa [gaussianReal_zero_var] using hlt
-    · simpa [gaussianReal_zero_var, Measure.dirac_apply', hm] using hpos
-  · letI := nullSingletonClass_gaussianReal (μ := m) hv
-    simpa using hpos
+      simp [gaussianReal_zero_var] at hlt
+    · simp [gaussianReal_zero_var, Measure.dirac_apply', hm] at hpos
+  · let _ := nullSingletonClass_gaussianReal (μ := m) hv
+    simp at hpos
 
 end ProbabilityTheory
