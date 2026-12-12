@@ -25,18 +25,17 @@ variable {α : Type*} {Q : Type}
 /-- **Mirrored image of a language.** For a language $L$ over an alphabet $\Sigma$, form
 $uu^R$ for each root $u\in L$, with $u^R$ denoting reversal. No finiteness is required here.
 
-Source: Root-language formulation of Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercises 6.1(7), p. 249, and 10.1(7), p. 373.
-Both predicates test the root. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Defined here: restrict the roots before
+adjoining their reversals. -/
 def mirrorImage (L : Language α) : Language α := {w | ∃ u ∈ L, w = u ++ u.reverse}
 
 /-- **Testing a known mirror word.** Over any alphabet, $uu^R$ belongs to the mirrored image
 of a language $L$ exactly when the root $u$ belongs to $L$; $u^R$ denotes reversal.
 
-Source: Root test for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercises 6.1(7), p. 249, and 10.1(7), p. 373. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here. Equality of two doubled mirror
+words forces equal root lengths and then equal first halves. -/
 theorem mem_mirrorImage_self_iff (L : Language α) (u : List α) :
     u ++ u.reverse ∈ mirrorImage L ↔ u ∈ L := by
   constructor
@@ -51,9 +50,9 @@ finite state type $Q$ and finite input alphabet $\Sigma$, use $Q$ as nonterminal
 at the initial state. For each state $q$ and letter $a$ use $q\to a\,\delta(q,a)\,a$;
 add $q\to\varepsilon$ precisely at accepting states. Here $\delta$ is the transition of $M$.
 
-Source: Construction chosen here for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercise 10.1(7), p. 373, restricted to regular root predicates. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Defined here by wrapping a transition letter
+around the nonterminal for its successor state. -/
 noncomputable abbrev mirrorGrammar [Fintype α] [Fintype Q] (M : DFA α Q) :
     ContextFreeGrammar α := by
   classical
@@ -100,9 +99,9 @@ private theorem mirror_complete [Fintype α] [Fintype Q] (M : DFA α Q) (u : Lis
 on a finite alphabet with finitely many states, its mirror grammar generates exactly $uu^R$
 for roots $u$ accepted by $M$, where $u^R$ is $u$ written backwards.
 
-Source: Grammar chosen here for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercise 10.1(7), p. 373, for regular root predicates. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here for the finite-automaton grammar
+defined above. -/
 theorem mirrorGrammar_language [Fintype α] [Fintype Q] (M : DFA α Q) :
     (mirrorGrammar M).language = mirrorImage M.accepts := by
   refine le_antisymm (language_le_of_valuation (mirror_sound M)) ?_
@@ -112,9 +111,9 @@ theorem mirrorGrammar_language [Fintype α] [Fintype Q] (M : DFA α Q) :
 /-- **Regular roots have context-free mirrored images.** For a finite alphabet and a regular
 language $L$, the words $uu^R$ with $u\in L$ form a context-free language; $R$ denotes reversal.
 
-Source: Regular-root conclusion for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercises 6.1(7), p. 249, and 10.1(7), p. 373. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here by constructing a grammar from a
+finite automaton for the root language. -/
 theorem mirrorImage_isContextFree_of_isRegular [Finite α] {L : Language α} (h : L.IsRegular) :
     (mirrorImage L).IsContextFree := by
   let _ := Fintype.ofFinite α
@@ -134,9 +133,12 @@ private theorem rev_sandwich (i j k : ℕ) : (sandwich i j k).reverse = sandwich
 /-- **Even binary palindromes need not be regular.** Mirroring the universal binary root
 language produces all words $uu^R$ over $\{0,1\}$, a nonregular language.
 
-Source: Counterexample for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercise 6.1(7), p. 249, taking both predicates to accept every root. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Jeff Erickson, *Models of Computation*,
+Spring 2018, compilation of 28 December 2018, Lecture 3, Lemma 3.7, p. 15,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lemma proves
+nonregularity of even palindromes using the symbols zero and one. Here the same binary language is
+written as the mirror image of all roots. -/
 theorem mirrorImage_univ_not_isRegular : ¬ (mirrorImage (⊤ : Language Bool)).IsRegular := by
   let L := mirrorImage (⊤ : Language Bool)
   let pre (n : ℕ) := List.replicate n false ++ [true]
@@ -160,9 +162,9 @@ theorem mirrorImage_univ_not_isRegular : ¬ (mirrorImage (⊤ : Language Bool)).
 /-- **Mirroring equal binary blocks doubles the middle block.** For roots $0^n1^n$, the
 mirrored image consists precisely of $0^n1^{2n}0^n$, including the empty word for $n=0$.
 
-Source: Witness language chosen here for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercise 10.1(7), p. 373, with context-free root predicates. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here by computing the reversal and
+concatenation of the two blocks. -/
 theorem mirrorImage_eqPowLang_binary : mirrorImage (eqPowLang false true) =
     {w | ∃ n, w = List.replicate n false ++ List.replicate (2 * n) true ++
       List.replicate n false} := by
@@ -235,9 +237,9 @@ private theorem equal_parameters {i j k n} (he : sandwich i (2 * j) k = sandwich
 language $L=\{0^n1^n:n\ge0\}$. Although $L$ is context-free, the language of $uu^R$ for
 $u\in L$ is not context-free. Here the second half reverses the first.
 
-Source: Counterexample for context-free roots in Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercise 10.1(7), p. 373; it does not give a counterexample with regular roots. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here using the equal-block root
+language and its non-context-free mirrored image. -/
 theorem mirrorImage_eqPowLang_not_isContextFree : (eqPowLang false true).IsContextFree ∧
     ¬ (mirrorImage (eqPowLang false true)).IsContextFree := by
   refine ⟨eqPowLang_isContextFree .., fun h => anbncnLang_not_isContextFree ?_⟩
@@ -266,11 +268,9 @@ contain $uu^R$ exactly for roots $u\in F\cap G$, where $u^R$ is the reversal of 
 Regular $F,G$ always give context-free $H$, but can give nonregular $H$. Context-free $F,G$
 can give $H$ outside the context-free class.
 
-Source: Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
-6 December 2023, Exercise 6.1(7), p. 249, and Exercise 10.1(7), p. 373. The latter names
-context-free inputs but asks for regular inputs in its counterexample clause; only the former
-hypothesis permits the non-context-free output. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here by applying the regular-root
+grammar to the intersection and by exhibiting counterexamples for the stated root classes. -/
 theorem mirrorImage_two_root_tests :
     (∀ F G : Language Bool, F.IsRegular → G.IsRegular → (mirrorImage (F ⊓ G)).IsContextFree) ∧
     (∃ F G : Language Bool, F.IsRegular ∧ G.IsRegular ∧ ¬ (mirrorImage (F ⊓ G)).IsRegular) ∧
