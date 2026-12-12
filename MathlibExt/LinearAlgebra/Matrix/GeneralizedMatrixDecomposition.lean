@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.Matrix.Order
 public import MathlibExt.Analysis.InnerProductSpace.EckartYoungFrobenius
+public import MathlibExt.LinearAlgebra.Matrix.DoubleCentering
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
@@ -69,7 +70,9 @@ theorem weightedFrobSq_eq_frobSq_sqrt (hH : H.PosSemidef) (hR : R.PosSemidef)
       rw [h2, mul_assoc _ (CFC.sqrt H), h1, weightedFrobSq]
     _ = _ := by rw [trace_mul_comm]; simp only [Matrix.mul_assoc]
 
-private theorem weightedFrobSq_nonneg (hH : H.PosSemidef) (hR : R.PosSemidef)
+/-- The weighted squared Frobenius criterion is nonnegative when both kernels are positive
+semidefinite. -/
+theorem weightedFrobSq_nonneg (hH : H.PosSemidef) (hR : R.PosSemidef)
     (X : Matrix (Fin n) (Fin p) ℝ) : 0 ≤ weightedFrobSq H R X := by
   rw [weightedFrobSq_eq_frobSq_sqrt hH hR, frobSq_eq_norm_sq]
   exact sq_nonneg _
@@ -116,6 +119,13 @@ private theorem gram_diagonal (hU : Uᵀ * H * U = 1) (hV : Vᵀ * R * V = 1) :
     _ = (Uᵀ * H * U) * diagonal S * (Vᵀ * R * V) := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hU, hV, Matrix.one_mul, Matrix.mul_one]
 
+/-- The weighted squared norm of `U diag(S) Vᵀ` is `∑ₖ Sₖ²` when the columns of `U` and
+`V` are orthonormal in the two kernel metrics. No sign condition on `S` is needed. -/
+theorem weightedFrobSq_reconstruction (hU : Uᵀ * H * U = 1) (hV : Vᵀ * R * V = 1) :
+    weightedFrobSq H R (U * diagonal S * Vᵀ) = ∑ k, S k ^ 2 := by
+  rw [weightedFrobSq, cross_trace, gram_diagonal hU hV]
+  simp [pow_two]
+
 private theorem weightedFrobSq_sub_expansion (hH : H.IsHermitian) (hR : R.IsHermitian)
     (hU : Uᵀ * H * U = 1) (hV : Vᵀ * R * V = 1) (X : Matrix (Fin n) (Fin p) ℝ) :
     weightedFrobSq H R (X - U * diagonal S * Vᵀ) = weightedFrobSq H R X -
@@ -127,6 +137,16 @@ private theorem weightedFrobSq_sub_expansion (hH : H.IsHermitian) (hR : R.IsHerm
   change weightedFrobSq H R (X - Y) = _
   simp only [weightedFrobSq, transpose_sub, Matrix.sub_mul, Matrix.mul_sub, trace_sub]
   rw [cross_swap hH hR X Y, hYY, cross_trace X]
+  ring
+
+private theorem residual_eq_sub_component_energy_aux (hH : H.IsHermitian) (hR : R.IsHermitian)
+    (hf : IsGMDFeasible H R U S V) (hd : X * R * V = U * diagonal S) :
+    weightedFrobSq H R (X - U * diagonal S * Vᵀ) = weightedFrobSq H R X - ∑ k, S k ^ 2 := by
+  have hdiag : Uᵀ * H * X * R * V = diagonal S := calc
+    _ = (Uᵀ * H) * (X * R * V) := by simp only [Matrix.mul_assoc]
+    _ = _ := by rw [hd, ← Matrix.mul_assoc, hf.1, Matrix.one_mul]
+  rw [weightedFrobSq_sub_expansion hH hR hf.1 hf.2.1, hdiag]
+  simp only [diagonal_apply_eq, ← sq]
   ring
 
 private theorem eigen_equation_of_duality (hL : X * R * V = U * diagonal S)
@@ -225,6 +245,19 @@ private theorem block_facts (A : Matrix (Fin n) (Fin p) ℝ) (hq : q ≤ A.rank)
     _ = E * ((Qᵀ * Q) * D) := by rw [hR, Matrix.mul_assoc Qᵀ]
     _ = 1 := by rw [right_gram, Matrix.one_mul, hED]
 
+/-- If `q ≤ rank A`, there are `q` leading left and right singular vectors of `A`, with
+orthonormal columns, the two singular-vector equations, and values `σ₀(A), …, σ_{q-1}(A)`. -/
+theorem exists_leading_triplets (A : Matrix (Fin n) (Fin p) ℝ) (hq : q ≤ A.rank) :
+    ∃ (P : Matrix (Fin n) (Fin q) ℝ) (Q : Matrix (Fin p) (Fin q) ℝ)
+        (s : Fin q → ℝ),
+      Pᵀ * P = 1 ∧ Qᵀ * Q = 1 ∧ A * Q = P * diagonal s ∧
+        Aᵀ * P = Q * diagonal s ∧ ∀ k, s k = singularSeq A k := by
+  let P := leftBlock A hq
+  let Q := rightBlock A hq
+  let s := fun k : Fin q ↦ singularSeq A k
+  obtain ⟨hAQ, hAtP, hP⟩ := block_facts A hq
+  exact ⟨P, Q, s, hP, right_gram A hq, hAQ, hAtP, fun _ ↦ rfl⟩
+
 /-- For `A = √H X √R` and `q ≤ rank A`, the `k`-th left GMD column is
 `Uₖ = X √R vₖ / σₖ` for `k < q`, where `vₖ` is the chosen unit right singular vector of `A`
 and `σₖ` its positive singular value. No kernel inverse is used. -/
@@ -283,6 +316,107 @@ theorem rank_whiten_of_posDef (hH : H.PosDef) (hR : R.PosDef) (X : Matrix (Fin n
     rw [det_mul, hz, zero_mul] at he
     exact hb.det_pos.ne he
   rw [whiten, rank_mul_eq_left_of_isUnit_det _ _ (h hR), rank_mul_eq_right_of_isUnit_det _ _ (h hH)]
+
+/-- Let `H,R` be positive definite, `A = √H X √R`, and `q ≤ rank A`. Any leading `q`
+singular triplets `P,Q,s` of `A`, after lifting by the inverse square roots, form a GMD
+solution. Their reconstruction has weighted energy `∑ₖ sₖ²`, and the residual-energy
+identity holds. -/
+theorem leading_triplets_solution (hH : H.PosDef) (hR : R.PosDef)
+    (hq : q ≤ (whiten H R X).rank) {P : Matrix (Fin n) (Fin q) ℝ}
+    {Q : Matrix (Fin p) (Fin q) ℝ} {s : Fin q → ℝ}
+    (hP : Pᵀ * P = 1) (hQ : Qᵀ * Q = 1)
+    (hAQ : whiten H R X * Q = P * diagonal s)
+    (hs : ∀ k, s k = singularSeq (whiten H R X) k) :
+    let U := (CFC.sqrt H)⁻¹ * P
+    let V := (CFC.sqrt R)⁻¹ * Q
+    IsGMDSolution H R X U s V ∧
+      weightedFrobSq H R (U * diagonal s * Vᵀ) = ∑ k, s k ^ 2 ∧
+      weightedFrobSq H R X =
+        weightedFrobSq H R (X - U * diagonal s * Vᵀ) + ∑ k, s k ^ 2 := by
+  let A := whiten H R X
+  let U := (CFC.sqrt H)⁻¹ * P
+  let V := (CFC.sqrt R)⁻¹ * Q
+  let D := diagonal s
+  have unitH : IsUnit (CFC.sqrt H).det :=
+    (isUnit_iff_isUnit_det _).mp ((CFC.isUnit_sqrt_iff _ hH.posSemidef.nonneg).mpr hH.isUnit)
+  have unitR : IsUnit (CFC.sqrt R).det :=
+    (isUnit_iff_isUnit_det _).mp ((CFC.isUnit_sqrt_iff _ hR.posSemidef.nonneg).mpr hR.isUnit)
+  have hU : CFC.sqrt H * U = P := by
+    simp only [U, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ unitH, Matrix.one_mul]
+  have hV : CFC.sqrt R * V = Q := by
+    simp only [V, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ unitR, Matrix.one_mul]
+  have hfeasible : IsGMDFeasible H R U s V := by
+    refine ⟨?_, ?_, fun k ↦ hs k ▸ (toEuclideanLin A).singularValues_nonneg k⟩
+    · rw [weighted_gram hH.posSemidef, hU, hP]
+    · rw [weighted_gram hR.posSemidef, hV, hQ]
+  have hleft : X * R * V = U * D := by
+    have h := hAQ
+    change A * Q = P * D at h
+    rw [← hV, ← hU] at h
+    have h' : CFC.sqrt H * (X * R * V) = CFC.sqrt H * (U * D) := by
+      simp only [A, whiten, Matrix.mul_assoc] at h
+      rw [← Matrix.mul_assoc (CFC.sqrt R) (CFC.sqrt R) V,
+        CFC.sqrt_mul_sqrt_self R hR.posSemidef.nonneg] at h
+      simpa only [Matrix.mul_assoc] using h
+    have h'' := congrArg ((CFC.sqrt H)⁻¹ * ·) h'
+    simpa only [← Matrix.mul_assoc,
+      Matrix.nonsing_inv_mul_cancel_left _ _ unitH] using h''
+  have hwhiten : whiten H R (U * D * Vᵀ) = P * D * Qᵀ := by
+    calc
+      _ = (CFC.sqrt H * U) * D * (CFC.sqrt R * V)ᵀ := by
+        simp only [whiten, transpose_mul, sqrt_transpose, Matrix.mul_assoc]
+      _ = _ := by rw [hU, hV]
+  have hPQ : IsGMDFeasible 1 1 P s Q := by
+    refine ⟨by simpa using hP, by simpa using hQ,
+      fun k ↦ hs k ▸ (toEuclideanLin A).singularValues_nonneg k⟩
+  have hPQres : weightedFrobSq 1 1 (A - P * D * Qᵀ) =
+      weightedFrobSq 1 1 A - ∑ k, s k ^ 2 := by
+    simpa only [D] using residual_eq_sub_component_energy_aux isHermitian_one isHermitian_one hPQ
+      (by simpa [A, D] using hAQ)
+  have hfull : weightedFrobSq 1 1 A =
+      ∑ j ∈ Finset.range p, singularSeq A j ^ 2 := by
+    rw [weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one]
+    simp only [CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one]
+    rw [frobSq_eq_norm_sq]
+    simpa [truncSVD, singularSeq] using frobenius_sub_truncSVD_sq A 0
+  have hqA : q ≤ A.rank := by simpa only [A] using hq
+  have hqp : q ≤ p := hqA.trans (by simpa using A.rank_le_card_width)
+  have hsA (k : Fin q) : s k = singularSeq A k := by simpa only [A] using hs k
+  have htail : weightedFrobSq 1 1 (A - P * D * Qᵀ) = singularTailSq A q := by
+    calc
+      _ = weightedFrobSq 1 1 A - ∑ k, s k ^ 2 := hPQres
+      _ = (∑ j ∈ Finset.range p, singularSeq A j ^ 2) -
+          ∑ k : Fin q, singularSeq A k ^ 2 := by
+        rw [hfull]
+        simp_rw [hsA]
+      _ = (∑ j ∈ Finset.range p, singularSeq A j ^ 2) -
+          ∑ j ∈ Finset.range q, singularSeq A j ^ 2 := by
+        rw [Fin.sum_univ_eq_sum_range (fun j ↦ singularSeq A j ^ 2) q]
+      _ = ((∑ j ∈ Finset.range q, singularSeq A j ^ 2) +
+          ∑ j ∈ Finset.Ico q p, singularSeq A j ^ 2) -
+          ∑ j ∈ Finset.range q, singularSeq A j ^ 2 := by
+        rw [Finset.sum_range_add_sum_Ico _ hqp]
+      _ = ∑ j ∈ Finset.Ico q p, singularSeq A j ^ 2 := by ring
+      _ = singularTailSq A q := (singularTailSq_eq_sum_Ico A q).symm
+  have htailFrob : frobSq (A - P * D * Qᵀ) = singularTailSq A q := by
+    simpa [weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one, CFC.sqrt_one]
+      using htail
+  have hfrob (M : Matrix (Fin n) (Fin p) ℝ) :
+      weightedFrobSq H R (X - M) = frobSq (A - whiten H R M) := by
+    rw [weightedFrobSq_eq_frobSq_sqrt hH.posSemidef hR.posSemidef,
+      Matrix.mul_sub, Matrix.sub_mul]
+    rfl
+  have hoptimal (M : Matrix (Fin n) (Fin p) ℝ) (hM : M.rank ≤ q) :
+      weightedFrobSq H R (X - U * D * Vᵀ) ≤ weightedFrobSq H R (X - M) := by
+    rw [hfrob, hfrob, hwhiten, htailFrob]
+    exact singularTailSq_le_frobSq_sub A (whiten H R M)
+      ((rank_mul_le_left _ _).trans ((rank_mul_le_right _ M).trans hM))
+  have hsolution : IsGMDSolution H R X U s V :=
+    ⟨hfeasible, fun U' S' V' _ ↦ hoptimal _
+      ((rank_mul_le_left _ _).trans (by simpa using (U' * diagonal S').rank_le_card_width))⟩
+  refine ⟨hsolution, weightedFrobSq_reconstruction hfeasible.1 hfeasible.2.1, ?_⟩
+  have hres := residual_eq_sub_component_energy_aux hH.isHermitian hR.isHermitian hfeasible hleft
+  linarith
 
 private theorem canonical_feasible (hH : H.PosSemidef) (hR : R.PosSemidef)
     (hq : q ≤ (whiten H R X).rank) :
@@ -421,13 +555,8 @@ noncomputable def biplotVarCoords (V : Matrix (Fin p) (Fin q) ℝ) (j : Fin p) :
 `w(X − U D Vᵀ) = w(X) − ∑ᵢ Sᵢ²`. -/
 theorem residual_eq_sub_component_energy (hH : H.IsHermitian) (hR : R.IsHermitian)
     (hf : IsGMDFeasible H R U S V) (hd : X * R * V = U * diagonal S) :
-    weightedFrobSq H R (X - U * diagonal S * Vᵀ) = weightedFrobSq H R X - ∑ k, S k ^ 2 := by
-  have hdiag : Uᵀ * H * X * R * V = diagonal S := calc
-    _ = (Uᵀ * H) * (X * R * V) := by simp only [Matrix.mul_assoc]
-    _ = _ := by rw [hd, ← Matrix.mul_assoc, hf.1, Matrix.one_mul]
-  rw [weightedFrobSq_sub_expansion hH hR hf.1 hf.2.1, hdiag]
-  simp only [diagonal_apply_eq, ← sq]
-  ring
+    weightedFrobSq H R (X - U * diagonal S * Vᵀ) = weightedFrobSq H R X - ∑ k, S k ^ 2 :=
+  residual_eq_sub_component_energy_aux hH hR hf hd
 
 /-- For real values `S₀,…,S_{q−1}`, a prefix `k ≤ q`, and total energy `t`, the explained
 fraction is `(∑_{i<k} Sᵢ²) / t`. It is zero at `t = 0` by totalized division; interpretation
@@ -462,7 +591,9 @@ private theorem full_energy_eq_sum (hH : H.PosSemidef) (hf : IsGMDFeasible H 1 U
   rw [he, hxy, ← he, weightedFrobSq, cross_trace Y, gram_diagonal hf.1 hf.2.1]
   simp [pow_two]
 
-private theorem sum_variable_energies (hV : Vᵀ * V = 1) (S : Fin q → ℝ) :
+/-- If the columns of `V` are orthonormal, the sum of the squared component values is the
+sum over variables of their squared loading contributions. -/
+theorem sum_variable_energies (hV : Vᵀ * V = 1) (S : Fin q → ℝ) :
     (∑ k, S k ^ 2) = ∑ j, ∑ k, V j k ^ 2 * S k ^ 2 := by
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -771,6 +902,341 @@ theorem IsGMDSolution.duality (hs : IsGMDSolution H R X U S V) (hH : H.PosDef) (
   simp only [nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr hR.det_pos.ne')] at rightEq
   exact ⟨leftEq, rightEq, eigen_equation_of_duality leftEq rightEq⟩
 
+private theorem IsGMDSolution.ordered_values_identity
+    {A : Matrix (Fin n) (Fin p) ℝ} (hs : IsGMDSolution 1 1 A U S V) (hS : Antitone S) :
+    ∀ k, S k = singularSeq A k := by
+  classical
+  let T := toEuclideanLin A
+  let N := T.adjoint.comp T
+  let v (k : Fin q) : EuclideanSpace ℝ (Fin p) := WithLp.toLp 2 (V.col k)
+  have hqp : q ≤ p := by
+    have h := frame_rank_le hs.1.2.1
+    simpa only [rank_one, Fintype.card_fin] using h
+  have hV : Vᵀ * V = 1 := by simpa using hs.1.2.1
+  have hv : Orthonormal ℝ v := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    change inner ℝ (v i) (v j) = _
+    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    change (Vᵀ * V) j i = _
+    simp only [hV, Matrix.one_apply, eq_comm]
+  obtain ⟨hAV, hVD, _⟩ := hs.duality PosDef.one PosDef.one
+  have hAV' : A * V = U * diagonal S := by simpa using hAV
+  have hAtU : Aᵀ * U = V * diagonal S := by simpa using hVD.symm
+  have hnormal : Aᵀ * A * V = V * diagonal (fun k ↦ S k ^ 2) := by
+    calc
+      _ = Aᵀ * (A * V) := by simp only [Matrix.mul_assoc]
+      _ = Aᵀ * (U * diagonal S) := by rw [hAV']
+      _ = (Aᵀ * U) * diagonal S := by simp only [Matrix.mul_assoc]
+      _ = (V * diagonal S) * diagonal S := by rw [hAtU]
+      _ = V * diagonal (fun k ↦ S k ^ 2) := by
+        rw [Matrix.mul_assoc, diagonal_mul_diagonal]
+        simp only [pow_two]
+  have heigen (k : Fin q) : N (v k) = (S k ^ 2) • v k := by
+    change T.adjoint (T (v k)) = (S k ^ 2) • v k
+    rw [← toEuclideanLin_conjTranspose_eq_adjoint,
+      conjTranspose_eq_transpose_of_trivial]
+    simp only [T, v, toLpLin_apply]
+    ext i
+    change (Aᵀ *ᵥ (A *ᵥ V.col k)) i = S k ^ 2 * V i k
+    rw [mulVec_mulVec]
+    have h := congrArg (fun M : Matrix (Fin p) (Fin q) ℝ ↦ M i k) hnormal
+    rw [mul_diagonal, Matrix.mul_apply] at h
+    change (∑ x, (Aᵀ * A) i x * V x k) = S k ^ 2 * V i k
+    exact h.trans (mul_comm _ _)
+  have hN : N.IsSymmetric := by
+    simpa only [N] using T.isSymmetric_adjoint_comp_self
+  have hn : Module.finrank ℝ (EuclideanSpace ℝ (Fin p)) = p :=
+    finrank_euclideanSpace_fin
+  let e : Fin p → ℝ := hN.eigenvalues hn
+  have he (i : Fin p) : e i = singularSeq A i ^ 2 := by
+    simpa only [e, T, singularSeq, N] using (T.sq_singularValues_fin hn i).symm
+  have hcount (μ : ℝ) :
+      (Finset.univ.filter fun k : Fin q ↦ S k ^ 2 = μ).card ≤
+        (Finset.univ.filter fun i : Fin p ↦ e i = μ).card := by
+    let I := Finset.univ.filter fun k : Fin q ↦ S k ^ 2 = μ
+    let w : I → Module.End.eigenspace N μ := fun k ↦ ⟨v k,
+      Module.End.mem_eigenspace_iff.mpr (by
+      rw [heigen]
+      exact congrArg (· • v k) (Finset.mem_filter.mp k.property).2)⟩
+    have hw : LinearIndependent ℝ w := by
+      apply LinearIndependent.of_comp (Module.End.eigenspace N μ).subtype
+      change LinearIndependent ℝ (fun k : I ↦ v k)
+      exact (hv.comp (fun k : I ↦ k.val) Subtype.val_injective).linearIndependent
+    have hc := hw.fintype_card_le_finrank
+    rw [Fintype.card_coe] at hc
+    change I.card ≤ (Finset.univ.filter fun i : Fin p ↦
+      hN.eigenvalues hn i = μ).card
+    have hcard : (Finset.univ.filter fun i : Fin p ↦ hN.eigenvalues hn i = μ).card =
+        Module.finrank ℝ (Module.End.eigenspace N μ) := by
+      simpa using hN.card_filter_eigenvalues_eq hn μ
+    rw [hcard]
+    exact hc
+  have hsub : (List.ofFn fun k : Fin q ↦ S k ^ 2).Subperm
+      (List.ofFn fun i : Fin p ↦ e i) := by
+    rw [List.subperm_iff_count]
+    intro μ
+    simpa [List.count_eq_countP] using hcount μ
+  have hSsq : Antitone (fun k : Fin q ↦ S k ^ 2) := by
+    intro i j hij
+    exact (sq_le_sq₀ (hs.1.2.2 j) (hs.1.2.2 i)).mpr (hS hij)
+  have hesq : Antitone e := by
+    intro i j hij
+    rw [he, he]
+    exact (sq_le_sq₀ (T.singularValues_nonneg j) (T.singularValues_nonneg i)).mpr
+      (T.singularValues_antitone hij)
+  have hsrt := hSsq.sortedGE_ofFn
+  have hesrt := hesq.sortedGE_ofFn
+  have hsl : (List.ofFn fun k : Fin q ↦ S k ^ 2).Sublist
+      (List.ofFn fun i : Fin p ↦ e i) :=
+    List.sublist_of_subperm_of_sortedGE hsub hsrt hesrt
+  obtain ⟨f, hf⟩ := List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp hsl
+  have flower : ∀ (k : ℕ) (hk : k < (List.ofFn fun j : Fin q ↦ S j ^ 2).length),
+      k ≤ (f ⟨k, hk⟩).val := by
+    intro k hk
+    induction k with
+    | zero => exact Nat.zero_le _
+    | succ k ih =>
+      have hk' : k < (List.ofFn fun j : Fin q ↦ S j ^ 2).length :=
+        Nat.lt_of_succ_lt hk
+      have hlt : f ⟨k, hk'⟩ < f ⟨k + 1, hk⟩ := f.strictMono (by simp)
+      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih hk') hlt)
+  have hsqle (k : Fin q) : S k ^ 2 ≤ singularSeq A k ^ 2 := by
+    let i : Fin (List.ofFn fun j : Fin q ↦ S j ^ 2).length := ⟨k.val, by simp⟩
+    let j : Fin (List.ofFn fun l : Fin p ↦ e l).length := ⟨k.val, by
+      simpa only [List.length_ofFn] using k.isLt.trans_le hqp⟩
+    calc
+      S k ^ 2 = (List.ofFn fun l : Fin q ↦ S l ^ 2).get i := by simp [i]
+      _ = (List.ofFn fun l : Fin p ↦ e l).get (f i) := hf i
+      _ ≤ (List.ofFn fun l : Fin p ↦ e l).get j :=
+        hesrt.antitone_get (Fin.mk_le_mk.mpr (flower k.val (by simp)))
+      _ = e (k.castLE hqp) := by
+        simp only [List.get_ofFn]
+        exact congrArg e (Fin.ext rfl)
+      _ = singularSeq A k ^ 2 := he (k.castLE hqp)
+  have hres : frobSq (A - U * diagonal S * Vᵀ) = singularTailSq A q := by
+    apply le_antisymm
+    · calc
+        _ ≤ frobSq (A - truncSVD A q) := by
+          simpa only [whiten, CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one] using
+            transformed_best_fit PosSemidef.one PosSemidef.one hs
+              (truncSVD A q) (rank_truncSVD_le A q)
+        _ = singularTailSq A q := by
+          rw [frobSq_eq_norm_sq, frobenius_sub_truncSVD_sq,
+            ← singularTailSq_eq_sum_Ico]
+    · exact singularTailSq_le_frobSq_sub A (U * diagonal S * Vᵀ)
+        (reconstruction_rank_le U S V)
+  have henergy : frobSq (A - U * diagonal S * Vᵀ) = frobSq A - ∑ k, S k ^ 2 := by
+    simpa only [weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one,
+      CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one] using
+        residual_eq_sub_component_energy isHermitian_one isHermitian_one hs.1 hAV
+  have hfull : frobSq A = ∑ j ∈ Finset.range p, singularSeq A j ^ 2 := by
+    rw [frobSq_eq_norm_sq]
+    simpa [truncSVD, singularSeq] using frobenius_sub_truncSVD_sq A 0
+  have hsum : (∑ k, S k ^ 2) = ∑ k : Fin q, singularSeq A k ^ 2 := by
+    rw [hres, singularTailSq_eq_sum_Ico, hfull] at henergy
+    change (∑ j ∈ Finset.Ico q p, singularSeq A j ^ 2) =
+      (∑ j ∈ Finset.range p, singularSeq A j ^ 2) - ∑ k, S k ^ 2 at henergy
+    rw [Fin.sum_univ_eq_sum_range (fun j ↦ singularSeq A j ^ 2) q]
+    have hsplit := Finset.sum_range_add_sum_Ico (fun j ↦ singularSeq A j ^ 2) hqp
+    linarith
+  intro k
+  have hzero : ∑ j : Fin q, (singularSeq A j ^ 2 - S j ^ 2) = 0 := by
+    rw [Finset.sum_sub_distrib, hsum]
+    exact sub_self _
+  have hterm : singularSeq A k ^ 2 - S k ^ 2 = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg
+      (fun j _ ↦ sub_nonneg.mpr (hsqle j))).mp hzero k (Finset.mem_univ k)
+  have hsing : 0 ≤ singularSeq A k := T.singularValues_nonneg k
+  nlinarith [hs.1.2.2 k]
+
+private theorem IsGMDSolution.prefix_two_identity
+    {A : Matrix (Fin n) (Fin p) ℝ} (hs : IsGMDSolution 1 1 A U S V) (hS : Antitone S)
+    (htwo : 2 ≤ q) :
+    IsGMDSolution 1 1 A (U.submatrix id (Fin.castLE htwo))
+      (fun k : Fin 2 ↦ S (Fin.castLE htwo k)) (V.submatrix id (Fin.castLE htwo)) := by
+  let U₂ := U.submatrix id (Fin.castLE htwo)
+  let V₂ := V.submatrix id (Fin.castLE htwo)
+  let S₂ := fun k : Fin 2 ↦ S (Fin.castLE htwo k)
+  change IsGMDSolution 1 1 A U₂ S₂ V₂
+  have hU₂ : U₂ᵀ * U₂ = 1 := by
+    ext i j
+    have h := congrArg (fun M : Matrix (Fin q) (Fin q) ℝ ↦
+      M (Fin.castLE htwo i) (Fin.castLE htwo j)) (by simpa using hs.1.1)
+    simpa only [U₂, Matrix.mul_apply, transpose_apply, submatrix_apply, id_eq,
+      Matrix.one_apply, Fin.castLE_inj] using h
+  have hV₂ : V₂ᵀ * V₂ = 1 := by
+    ext i j
+    have h := congrArg (fun M : Matrix (Fin q) (Fin q) ℝ ↦
+      M (Fin.castLE htwo i) (Fin.castLE htwo j)) (by simpa using hs.1.2.1)
+    simpa only [V₂, Matrix.mul_apply, transpose_apply, submatrix_apply, id_eq,
+      Matrix.one_apply, Fin.castLE_inj] using h
+  have hf₂ : IsGMDFeasible 1 1 U₂ S₂ V₂ :=
+    ⟨by simpa using hU₂, by simpa using hV₂, fun k ↦ hs.1.2.2 (Fin.castLE htwo k)⟩
+  have hvals := hs.ordered_values_identity hS
+  have hleft : A * V₂ = U₂ * diagonal S₂ := by
+    have hAV : A * V = U * diagonal S := by
+      simpa using (hs.duality PosDef.one PosDef.one).1
+    ext i k
+    have h := congrArg (fun M : Matrix (Fin n) (Fin q) ℝ ↦
+      M i (Fin.castLE htwo k)) hAV
+    rw [mul_diagonal] at h ⊢
+    simpa only [V₂, U₂, S₂, Matrix.mul_apply, submatrix_apply, id_eq] using h
+  have hfull : weightedFrobSq 1 1 A =
+      ∑ j ∈ Finset.range p, singularSeq A j ^ 2 := by
+    rw [weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one]
+    simp only [CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one]
+    rw [frobSq_eq_norm_sq]
+    simpa [truncSVD, singularSeq] using frobenius_sub_truncSVD_sq A 0
+  have h2p : 2 ≤ p := htwo.trans (by
+    have h := frame_rank_le hs.1.2.1
+    simpa only [rank_one, Fintype.card_fin] using h)
+  have hres : weightedFrobSq 1 1 (A - U₂ * diagonal S₂ * V₂ᵀ) =
+      singularTailSq A 2 := by
+    calc
+      _ = weightedFrobSq 1 1 A - ∑ k, S₂ k ^ 2 :=
+        residual_eq_sub_component_energy isHermitian_one isHermitian_one hf₂
+          (by simpa using hleft)
+      _ = (∑ j ∈ Finset.range p, singularSeq A j ^ 2) -
+          ∑ j ∈ Finset.range 2, singularSeq A j ^ 2 := by
+        rw [hfull, ← Fin.sum_univ_eq_sum_range (fun j ↦ singularSeq A j ^ 2) 2]
+        congr 1
+        apply Finset.sum_congr rfl
+        intro k _
+        exact congrArg (· ^ 2) (hvals (Fin.castLE htwo k))
+      _ = ((∑ j ∈ Finset.range 2, singularSeq A j ^ 2) +
+          ∑ j ∈ Finset.Ico 2 p, singularSeq A j ^ 2) -
+          ∑ j ∈ Finset.range 2, singularSeq A j ^ 2 := by
+        rw [Finset.sum_range_add_sum_Ico _ h2p]
+      _ = ∑ j ∈ Finset.Ico 2 p, singularSeq A j ^ 2 := by ring
+      _ = singularTailSq A 2 := (singularTailSq_eq_sum_Ico A 2).symm
+  apply solution_of_rank_optimal hf₂
+  intro M hM
+  rw [hres, weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one]
+  simp only [CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one]
+  exact singularTailSq_le_frobSq_sub A M hM
+
+/-- For a positive semidefinite sample kernel and identity variable kernel, the nonincreasing
+values of every GMD minimizer are the singular values of `√H X`, including repeated values and
+zeros beyond its rank. -/
+theorem IsGMDSolution.ordered_values (hs : IsGMDSolution H 1 X U S V)
+    (hH : H.PosSemidef) (hS : Antitone S) :
+    ∀ k, S k = singularSeq (whiten H 1 X) k := by
+  let A := whiten H 1 X
+  let L := CFC.sqrt H * U
+  have hL : Lᵀ * L = 1 := (weighted_gram hH).symm.trans hs.1.1
+  have hV : Vᵀ * V = 1 := by simpa using hs.1.2.1
+  have hf : IsGMDFeasible 1 1 L S V :=
+    ⟨by simpa using hL, by simpa using hV, hs.1.2.2⟩
+  have ht : IsGMDSolution 1 1 A L S V := solution_of_rank_optimal hf (by
+    intro M hM
+    simpa only [weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one,
+      A, L, whiten, CFC.sqrt_one, Matrix.mul_one, Matrix.one_mul,
+      transpose_mul, sqrt_transpose, Matrix.mul_assoc] using
+        transformed_best_fit hH PosSemidef.one hs M hM)
+  exact ht.ordered_values_identity hS
+
+/-- For a positive semidefinite sample kernel and identity variable kernel, the first two columns
+of every GMD minimizer with nonincreasing values are themselves a two-component GMD minimizer. -/
+theorem IsGMDSolution.prefix_two (hs : IsGMDSolution H 1 X U S V)
+    (hH : H.PosSemidef) (hS : Antitone S) (htwo : 2 ≤ q) :
+    IsGMDSolution H 1 X (U.submatrix id (Fin.castLE htwo))
+      (fun k : Fin 2 ↦ S (Fin.castLE htwo k)) (V.submatrix id (Fin.castLE htwo)) := by
+  let A := whiten H 1 X
+  let L := CFC.sqrt H * U
+  let U₂ := U.submatrix id (Fin.castLE htwo)
+  let V₂ := V.submatrix id (Fin.castLE htwo)
+  let S₂ := fun k : Fin 2 ↦ S (Fin.castLE htwo k)
+  let L₂ := L.submatrix id (Fin.castLE htwo)
+  change IsGMDSolution H 1 X U₂ S₂ V₂
+  have hL : Lᵀ * L = 1 := (weighted_gram hH).symm.trans hs.1.1
+  have hV : Vᵀ * V = 1 := by simpa using hs.1.2.1
+  have hf : IsGMDFeasible 1 1 L S V :=
+    ⟨by simpa using hL, by simpa using hV, hs.1.2.2⟩
+  have ht : IsGMDSolution 1 1 A L S V := solution_of_rank_optimal hf (by
+    intro M hM
+    simpa only [weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one,
+      A, L, whiten, CFC.sqrt_one, Matrix.mul_one, Matrix.one_mul,
+      transpose_mul, sqrt_transpose, Matrix.mul_assoc] using
+        transformed_best_fit hH PosSemidef.one hs M hM)
+  have ht₂ : IsGMDSolution 1 1 A L₂ S₂ V₂ := by
+    simpa only [L₂, S₂, V₂] using ht.prefix_two_identity hS htwo
+  have hL₂ : L₂ = CFC.sqrt H * U₂ := by
+    ext i k
+    simp only [L₂, L, U₂, submatrix_apply, id_eq, Matrix.mul_apply]
+  have hf₂ : IsGMDFeasible H 1 U₂ S₂ V₂ := by
+    refine ⟨?_, ?_, ht₂.1.2.2⟩
+    · rw [weighted_gram hH, ← hL₂]
+      simpa using ht₂.1.1
+    · simpa using ht₂.1.2.1
+  refine ⟨hf₂, fun U' S' V' hf' ↦ ?_⟩
+  let L' := CFC.sqrt H * U'
+  have hfL' : IsGMDFeasible 1 1 L' S' V' := by
+    refine ⟨?_, ?_, hf'.2.2⟩
+    · simpa only [L', Matrix.mul_one] using (weighted_gram hH).symm.trans hf'.1
+    · simpa using hf'.2.1
+  have hopt := ht₂.2 L' S' V' hfL'
+  rw [weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one,
+    weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one] at hopt
+  simp only [CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one] at hopt
+  rw [weightedFrobSq_eq_frobSq_sqrt hH PosSemidef.one,
+    weightedFrobSq_eq_frobSq_sqrt hH PosSemidef.one]
+  simp only [CFC.sqrt_one, Matrix.mul_one, Matrix.mul_sub]
+  simpa only [A, whiten, CFC.sqrt_one, Matrix.mul_one, hL₂, L', Matrix.mul_assoc] using hopt
+
+/-- For a positive semidefinite sample kernel and identity variable kernel, the weighted energy
+captured by the first two columns of an ordered GMD minimizer is the sum of the squares of their
+two values. -/
+theorem IsGMDSolution.prefix_two_energy (hs : IsGMDSolution H 1 X U S V)
+    (hH : H.PosSemidef) (hS : Antitone S) (htwo : 2 ≤ q) :
+    let U₂ := U.submatrix id (Fin.castLE htwo)
+    let V₂ := V.submatrix id (Fin.castLE htwo)
+    let S₂ := fun k : Fin 2 ↦ S (Fin.castLE htwo k)
+    weightedFrobSq H 1 X =
+      weightedFrobSq H 1 (X - U₂ * diagonal S₂ * V₂ᵀ) + ∑ k, S₂ k ^ 2 := by
+  let A := whiten H 1 X
+  let U₂ := U.submatrix id (Fin.castLE htwo)
+  let V₂ := V.submatrix id (Fin.castLE htwo)
+  let S₂ := fun k : Fin 2 ↦ S (Fin.castLE htwo k)
+  let Y := U₂ * diagonal S₂ * V₂ᵀ
+  change weightedFrobSq H 1 X = weightedFrobSq H 1 (X - Y) + ∑ k, S₂ k ^ 2
+  have hs₂ : IsGMDSolution H 1 X U₂ S₂ V₂ := hs.prefix_two hH hS htwo
+  have h2H : 2 ≤ H.rank := htwo.trans (frame_rank_le hs.1.1)
+  have h2p : 2 ≤ p := htwo.trans (by
+    have h := frame_rank_le hs.1.2.1
+    simpa only [rank_one, Fintype.card_fin] using h)
+  have h2R : 2 ≤ (1 : Matrix (Fin p) (Fin p) ℝ).rank := by
+    simpa only [rank_one, Fintype.card_fin] using h2p
+  obtain ⟨U', S', V', hs', _, _, htail', _⟩ :=
+    exists_gmd_of_le_rank hH PosSemidef.one h2H h2R X
+  have hle := hs₂.2 U' S' V' hs'.1
+  have hge := hs'.2 U₂ S₂ V₂ hs₂.1
+  have htail : weightedFrobSq H 1 (X - Y) = singularTailSq A 2 := by
+    apply le_antisymm
+    · exact hle.trans_eq htail'
+    · rw [← htail']
+      exact hge
+  have hfull : weightedFrobSq H 1 X =
+      ∑ j ∈ Finset.range p, singularSeq A j ^ 2 := by
+    rw [weightedFrobSq_eq_frobSq_sqrt hH PosSemidef.one]
+    simp only [CFC.sqrt_one, Matrix.mul_one]
+    rw [show CFC.sqrt H * X = A by simp only [A, whiten, CFC.sqrt_one, Matrix.mul_one]]
+    rw [frobSq_eq_norm_sq]
+    simpa [truncSVD, singularSeq] using frobenius_sub_truncSVD_sq A 0
+  have hvals : ∀ k, S k = singularSeq A k := by
+    simpa only [A] using hs.ordered_values hH hS
+  rw [htail, hfull, singularTailSq_eq_sum_Ico]
+  change (∑ j ∈ Finset.range p, singularSeq A j ^ 2) =
+    (∑ j ∈ Finset.Ico 2 p, singularSeq A j ^ 2) + ∑ k, S₂ k ^ 2
+  have hsplit := Finset.sum_range_add_sum_Ico (fun j ↦ singularSeq A j ^ 2) h2p
+  have hprefix : (∑ k, S₂ k ^ 2) = ∑ j ∈ Finset.range 2, singularSeq A j ^ 2 := by
+    rw [← Fin.sum_univ_eq_sum_range (fun j ↦ singularSeq A j ^ 2) 2]
+    apply Finset.sum_congr rfl
+    intro k _
+    exact congrArg (· ^ 2) (hvals (Fin.castLE htwo k))
+  rw [hprefix, add_comm]
+  exact hsplit.symm
+
 variable {U₀ : Matrix (Fin n) (Fin q) ℝ} {V₀ : Matrix (Fin p) (Fin q) ℝ}
 variable {d : Fin q → ℝ}
 
@@ -939,3 +1405,348 @@ theorem IsGMDSolution.exists_signed_permutation (hs : IsGMDSolution H R X U S V)
   exact ⟨hsign, hv, funext (signed_column hU hsign hoff), funext (signed_column hV hsign hoff)⟩
 
 end Matrix.GeneralizedMatrixDecomposition
+
+namespace WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+
+open Matrix Matrix.GeneralizedMatrixDecomposition
+open scoped MatrixOrder
+
+variable {n p q : ℕ}
+
+/-- The matrix `U diag(s) Vᵀ` of factors `U`, `V` and diagonal entries `s`. -/
+@[expose]
+noncomputable def reconstruction (U : Matrix (Fin n) (Fin q) ℝ)
+    (V : Matrix (Fin p) (Fin q) ℝ) (s : Fin q → ℝ) : Matrix (Fin n) (Fin p) ℝ :=
+  U * diagonal s * Vᵀ
+
+/-- `(U₀, V₀, s)` are leading singular triplets of `A`: `U₀ᵀ U₀ = I`, `V₀ᵀ V₀ = I`,
+`A V₀ = U₀ diag(s)`, `Aᵀ U₀ = V₀ diag(s)`, and `s m` is the `m`-th singular value of `A`, indexed
+from zero. -/
+@[expose]
+noncomputable def LeadingTriplets (A : Matrix (Fin n) (Fin p) ℝ)
+    (U₀ : Matrix (Fin n) (Fin q) ℝ) (V₀ : Matrix (Fin p) (Fin q) ℝ)
+    (s : Fin q → ℝ) : Prop :=
+  U₀ᵀ * U₀ = 1 ∧ V₀ᵀ * V₀ = 1 ∧
+    A * V₀ = U₀ * diagonal s ∧ Aᵀ * U₀ = V₀ * diagonal s ∧
+    ∀ m, s m = (Matrix.toEuclideanLin A).singularValues m.val
+
+/-- The positive singular values of `A` are pairwise distinct: two indices with the same positive
+singular value are equal. -/
+@[expose]
+noncomputable def DistinctPositiveSingularValues (A : Matrix (Fin n) (Fin p) ℝ) : Prop :=
+  ∀ a b : ℕ, 0 < (Matrix.toEuclideanLin A).singularValues a →
+    0 < (Matrix.toEuclideanLin A).singularValues b →
+    (Matrix.toEuclideanLin A).singularValues a =
+      (Matrix.toEuclideanLin A).singularValues b → a = b
+
+/-- Factor triples `(U, V, s)` and `(U', V', s')` are equivalent when one permutation `π` of the
+components and signs `ε m = ±1` give `U' i m = ε m * U i (π m)`, `V' j m = ε m * V j (π m)` and
+`s' m = s (π m)`. -/
+@[expose]
+def EquivalentComponents (U : Matrix (Fin n) (Fin q) ℝ)
+    (V : Matrix (Fin p) (Fin q) ℝ) (s : Fin q → ℝ)
+    (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
+    (s' : Fin q → ℝ) : Prop :=
+  ∃ (π : Equiv.Perm (Fin q)) (ε : Fin q → ℝ),
+    (∀ m, ε m = 1 ∨ ε m = -1) ∧
+    (∀ i m, U' i m = ε m * U i (π m)) ∧
+    (∀ j m, V' j m = ε m * V j (π m)) ∧
+    ∀ m, s' m = s (π m)
+
+/-- The biplot projection onto components `a` and `b`: `x ↦ (∑ⱼ xⱼ V j a, ∑ⱼ xⱼ V j b)`, used for
+both observed and new samples. -/
+@[expose]
+noncomputable def biplotProjection (V : Matrix (Fin p) (Fin q) ℝ)
+    (a b : Fin q) (x : Fin p → ℝ) : ℝ × ℝ :=
+  (∑ j, x j * V j a, ∑ j, x j * V j b)
+
+/-- The centering matrix `J = I_n − (1/n) 𝟙𝟙ᵀ` on sample indices. -/
+@[expose]
+noncomputable def centeringMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  1 - Matrix.of (fun _ _ => (n : ℝ)⁻¹)
+
+/-- The sample similarity kernel `−½ J D J` of squared dissimilarities `D`, with `J` the centering
+matrix. -/
+@[expose]
+noncomputable def distanceKernel (D : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
+  (- (1 / 2 : ℝ)) • (centeringMatrix n * D * centeringMatrix n)
+
+/-- The squared Euclidean distances between rows of `X`: entry `(i, k)` is `∑ⱼ (X i j − X k j)²`. -/
+@[expose]
+noncomputable def squaredRowDistances (X : Matrix (Fin n) (Fin p) ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of (fun i k => ∑ j, (X i j - X k j) ^ 2)
+
+end WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+
+namespace Matrix.GeneralizedMatrixDecomposition
+
+open EckartYoungFrobenius
+open WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+open scoped MatrixOrder
+
+variable {n p q : ℕ}
+variable {H : Matrix (Fin n) (Fin n) ℝ} {R : Matrix (Fin p) (Fin p) ℝ}
+variable {X : Matrix (Fin n) (Fin p) ℝ}
+
+/-- If `H,R` are positive definite, `q ≤ rank X`, and the positive singular values of
+`√H X √R` are distinct, then lifted leading singular triplets give the same factors as every
+other GMD minimizer, up to permutation and common signs. -/
+theorem leading_triplets_equivalent (hH : H.PosDef) (hR : R.PosDef)
+    (hqX : q ≤ X.rank) {P : Matrix (Fin n) (Fin q) ℝ}
+    {Q : Matrix (Fin p) (Fin q) ℝ} {s : Fin q → ℝ}
+    (ht : LeadingTriplets (whiten H R X) P Q s)
+    (hdist : DistinctPositiveSingularValues (whiten H R X)) :
+    let U := (CFC.sqrt H)⁻¹ * P
+    let V := (CFC.sqrt R)⁻¹ * Q
+    ∀ (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
+      (s' : Fin q → ℝ), IsGMDSolution H R X U' s' V' →
+      EquivalentComponents U V s U' V' s' := by
+  let A := whiten H R X
+  let U := (CFC.sqrt H)⁻¹ * P
+  let V := (CFC.sqrt R)⁻¹ * Q
+  change ∀ (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
+    (s' : Fin q → ℝ), IsGMDSolution H R X U' s' V' →
+      EquivalentComponents U V s U' V' s'
+  have hqA : q ≤ A.rank := by
+    change q ≤ (whiten H R X).rank
+    rw [rank_whiten_of_posDef hH hR]
+    exact hqX
+  have hsol : IsGMDSolution H R X U s V :=
+    (leading_triplets_solution hH hR hqA ht.1 ht.2.1 ht.2.2.1 ht.2.2.2.2).1
+  have hpos (j : Fin A.rank) : 0 < singularSeq A j := component_pos le_rfl j
+  have hdist' : Function.Injective (fun j : Fin A.rank ↦ singularSeq A j) := by
+    intro a b hab
+    apply Fin.ext
+    exact hdist a.val b.val (hpos a) (hpos b) hab
+  obtain ⟨π₀, ε₀, h₀⟩ := hsol.exists_signed_permutation hH hR hqX hdist'
+  have hπ₀ (j : Fin q) : π₀ j = j := by
+    apply Fin.castLE_injective hqA
+    apply hdist'
+    calc
+      singularSeq A (Fin.castLE hqA (π₀ j)) = s (π₀ j) := by
+        symm
+        change s (π₀ j) = singularSeq A (π₀ j).val
+        exact ht.2.2.2.2 (π₀ j)
+      _ = singularSeq A j := (h₀ j).2.1
+      _ = singularSeq A (Fin.castLE hqA j) := rfl
+  intro U' V' s' hsol'
+  obtain ⟨π₁, ε₁, h₁⟩ := hsol'.exists_signed_permutation hH hR hqX hdist'
+  refine ⟨π₁.symm, fun k ↦ ε₁ (π₁.symm k) * ε₀ (π₁.symm k), ?_, ?_, ?_, ?_⟩
+  · intro k
+    rcases (h₁ (π₁.symm k)).1 with h₁e | h₁e <;>
+      rcases (h₀ (π₁.symm k)).1 with h₀e | h₀e <;> simp [h₁e, h₀e]
+  · intro i k
+    let j := π₁.symm k
+    have hk : π₁ j = k := π₁.apply_symm_apply k
+    have hu₀ := congrFun (h₀ j).2.2.1 i
+    rw [hπ₀ j] at hu₀
+    have hu₁ := congrFun (h₁ j).2.2.1 i
+    rw [hk] at hu₁
+    change U' i k = (ε₁ j * ε₀ j) * U i j
+    rcases (h₁ j).1 with h₁e | h₁e <;> rcases (h₀ j).1 with h₀e | h₀e <;>
+      simp_all
+  · intro i k
+    let j := π₁.symm k
+    have hk : π₁ j = k := π₁.apply_symm_apply k
+    have hv₀ := congrFun (h₀ j).2.2.2 i
+    rw [hπ₀ j] at hv₀
+    have hv₁ := congrFun (h₁ j).2.2.2 i
+    rw [hk] at hv₁
+    change V' i k = (ε₁ j * ε₀ j) * V i j
+    rcases (h₁ j).1 with h₁e | h₁e <;> rcases (h₀ j).1 with h₀e | h₀e <;>
+      simp_all
+  · intro k
+    let j := π₁.symm k
+    have hk : π₁ j = k := π₁.apply_symm_apply k
+    calc
+      s' k = s' (π₁ j) := by rw [hk]
+      _ = singularSeq A j := (h₁ j).2.1
+      _ = s j := (ht.2.2.2.2 j).symm
+
+end Matrix.GeneralizedMatrixDecomposition
+
+namespace WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+
+open Matrix Matrix.GeneralizedMatrixDecomposition
+open scoped MatrixOrder
+
+/-- Generalized matrix decomposition of a column-centered real matrix of rank `K`.
+For positive definite sample and variable kernels, the leading `q ≤ K` singular triplets
+of `H^{1/2} X R^{1/2}` give a global constrained minimizer after multiplication by
+`H^{-1/2}` and `R^{-1/2}`. Distinct positive singular values make every minimizer equivalent
+under component permutations and common signs. Identity kernels give truncated SVD.
+For positive semidefinite `H` and `R = I`, every GMD solution with nonincreasing values
+has a two-component GMD solution given by its first two columns when `2 ≤ q`.
+These columns define the sample, variable, and new-sample biplot, with explained variability
+measured by the decrease in weighted squared loss. Total-energy and variable-share identities
+hold for every exact reconstruction with `Uᵀ H U = I` and `Vᵀ V = I`.
+Statistical fractions require positive total energy. Semidefinite kernels alone carry
+no assertion of feasibility or existence. Double-centered squared Euclidean row distances
+recover the sample Gram matrix.
+
+Sources: Y. Wang, T. W. Randolph, A. Shojaie, J. Ma, "The generalized matrix decomposition
+biplot and its application to microbiome data", mSystems 4:e00504-19 (2019), Materials
+and Methods, Equation 3 and Proposition 1, and Discussion,
+https://doi.org/10.1128/mSystems.00504-19;
+G. I. Allen, L. Grosenick, J. Taylor, "A generalized least-square matrix decomposition",
+Journal of the American Statistical Association 109(505) (2014), 145–159,
+Section 2.2, problem (4), and Section 2.3, Theorem 1 and Corollary 4,
+https://doi.org/10.1080/01621459.2013.852978. -/
+theorem generalizedMatrixDecomposition_biplot
+    (n p K q : ℕ) (X : Matrix (Fin n) (Fin p) ℝ)
+    (H : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin p) (Fin p) ℝ)
+    (hcenter : ∀ j, ∑ i, X i j = 0) (hrank : X.rank = K) (hq : q ≤ K)
+    (hH : H.PosSemidef) (hR : R.PosSemidef) :
+    distanceKernel (squaredRowDistances X) = X * Xᵀ ∧
+    (∀ A : Matrix (Fin n) (Fin p) ℝ, 0 ≤ weightedFrobSq H R A) ∧
+    (H.PosDef → R.PosDef →
+      let A := CFC.sqrt H * X * CFC.sqrt R
+      (∃ (U₀ : Matrix (Fin n) (Fin q) ℝ) (V₀ : Matrix (Fin p) (Fin q) ℝ)
+          (s : Fin q → ℝ), LeadingTriplets A U₀ V₀ s) ∧
+      ∀ (U₀ : Matrix (Fin n) (Fin q) ℝ) (V₀ : Matrix (Fin p) (Fin q) ℝ)
+        (s : Fin q → ℝ), LeadingTriplets A U₀ V₀ s →
+        let U := (CFC.sqrt H)⁻¹ * U₀
+        let V := (CFC.sqrt R)⁻¹ * V₀
+        IsGMDSolution H R X U s V ∧
+        weightedFrobSq H R (reconstruction U V s) = ∑ m, s m ^ 2 ∧
+        weightedFrobSq H R X =
+          weightedFrobSq H R (X - reconstruction U V s) + ∑ m, s m ^ 2 ∧
+        (DistinctPositiveSingularValues A →
+          ∀ (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
+            (s' : Fin q → ℝ), IsGMDSolution H R X U' s' V' →
+            EquivalentComponents U V s U' V' s') ∧
+        (H = 1 → R = 1 → IsGMDSolution 1 1 X U₀ s V₀)) ∧
+    (∀ (U : Matrix (Fin n) (Fin q) ℝ) (V : Matrix (Fin p) (Fin q) ℝ)
+        (s : Fin q → ℝ), IsGMDSolution H 1 X U s V → Antitone s →
+      (∑ m, s m ^ 2) = ∑ j, ∑ m, V j m ^ 2 * s m ^ 2 ∧
+      ∀ htwo : 2 ≤ q,
+        let a := Fin.castLE htwo (0 : Fin 2)
+        let b := Fin.castLE htwo (1 : Fin 2)
+        let U₂ := U.submatrix id (Fin.castLE htwo)
+        let V₂ := V.submatrix id (Fin.castLE htwo)
+        let s₂ := fun m : Fin 2 => s (Fin.castLE htwo m)
+        (∀ i, biplotProjection V a b (X i) = ((X * V) i a, (X * V) i b)) ∧
+        (∀ j, biplotProjection V a b (Pi.single j 1) = (V j a, V j b)) ∧
+        (∀ x : Fin p → ℝ, biplotProjection V a b x =
+          (∑ j, x j * V j a, ∑ j, x j * V j b)) ∧
+        IsGMDSolution H 1 X U₂ s₂ V₂ ∧
+        (0 < weightedFrobSq H 1 X →
+          (weightedFrobSq H 1 X -
+              weightedFrobSq H 1 (X - reconstruction U₂ V₂ s₂)) /
+              weightedFrobSq H 1 X =
+            (s a ^ 2 + s b ^ 2) / (X * Xᵀ * H).trace ∧
+          0 ≤ (s a ^ 2 + s b ^ 2) / (X * Xᵀ * H).trace ∧
+          (s a ^ 2 + s b ^ 2) / (X * Xᵀ * H).trace ≤ 1)) ∧
+    (∀ (U : Matrix (Fin n) (Fin q) ℝ) (V : Matrix (Fin p) (Fin q) ℝ)
+        (s : Fin q → ℝ), X = reconstruction U V s →
+      Uᵀ * H * U = 1 → Vᵀ * V = 1 →
+      weightedFrobSq H 1 X = ∑ m, s m ^ 2 ∧
+      weightedFrobSq H 1 X = ∑ j, ∑ m, V j m ^ 2 * s m ^ 2 ∧
+      (0 < weightedFrobSq H 1 X →
+        (∀ j, 0 ≤ (∑ m, V j m ^ 2 * s m ^ 2) / weightedFrobSq H 1 X) ∧
+        (∑ j, (∑ m, V j m ^ 2 * s m ^ 2) / weightedFrobSq H 1 X) = 1)) := by
+  have hcenterMatrix : centeringMatrix n = Matrix.centering (Fin n) := by
+    ext i j
+    simp [centeringMatrix, Matrix.centering, Matrix.one_apply]
+  have hdist : distanceKernel (squaredRowDistances X) = X * Xᵀ := by
+    rw [distanceKernel, hcenterMatrix]
+    exact Matrix.double_center_sqEuclideanDist_of_centered hcenter
+  refine ⟨hdist, fun A ↦ weightedFrobSq_nonneg hH hR A, ?_, ?_, ?_⟩
+  · intro hHp hRp
+    let A := CFC.sqrt H * X * CFC.sqrt R
+    change (∃ (P : Matrix (Fin n) (Fin q) ℝ) (Q : Matrix (Fin p) (Fin q) ℝ)
+      (s : Fin q → ℝ), LeadingTriplets A P Q s) ∧ _
+    have hqX : q ≤ X.rank := hrank.ge.trans' hq
+    have hqA : q ≤ A.rank := by
+      change q ≤ (whiten H R X).rank
+      rw [rank_whiten_of_posDef hHp hRp]
+      exact hqX
+    constructor
+    · obtain ⟨P, Q, s, hP, hQ, hAQ, hAtP, hs⟩ := exists_leading_triplets A hqA
+      exact ⟨P, Q, s, hP, hQ, hAQ, hAtP, hs⟩
+    · intro P Q s ht
+      let U := (CFC.sqrt H)⁻¹ * P
+      let V := (CFC.sqrt R)⁻¹ * Q
+      change IsGMDSolution H R X U s V ∧
+        weightedFrobSq H R (reconstruction U V s) = ∑ m, s m ^ 2 ∧
+        weightedFrobSq H R X =
+          weightedFrobSq H R (X - reconstruction U V s) + ∑ m, s m ^ 2 ∧
+        (DistinctPositiveSingularValues A →
+          ∀ (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
+            (s' : Fin q → ℝ), IsGMDSolution H R X U' s' V' →
+            EquivalentComponents U V s U' V' s') ∧
+        (H = 1 → R = 1 → IsGMDSolution 1 1 X P s Q)
+      have hm := leading_triplets_solution hHp hRp hqA ht.1 ht.2.1 ht.2.2.1 ht.2.2.2.2
+      refine ⟨hm.1, by simpa only [reconstruction] using hm.2.1,
+        by simpa only [reconstruction] using hm.2.2, ?_, ?_⟩
+      · exact fun hd ↦ leading_triplets_equivalent hHp hRp hqX ht hd
+      · intro hHi hRi
+        subst H
+        subst R
+        have hqI : q ≤ (whiten 1 1 X).rank := by
+          simpa [whiten, CFC.sqrt_one] using hqX
+        have hi := leading_triplets_solution PosDef.one PosDef.one hqI
+          ht.1 ht.2.1 ht.2.2.1 ht.2.2.2.2
+        simpa [whiten, CFC.sqrt_one] using hi.1
+  · intro U V s hs hanti
+    refine ⟨sum_variable_energies (by simpa using hs.1.2.1) s, ?_⟩
+    intro htwo
+    let a := Fin.castLE htwo (0 : Fin 2)
+    let b := Fin.castLE htwo (1 : Fin 2)
+    let U₂ := U.submatrix id (Fin.castLE htwo)
+    let V₂ := V.submatrix id (Fin.castLE htwo)
+    let s₂ := fun m : Fin 2 ↦ s (Fin.castLE htwo m)
+    change (∀ i, biplotProjection V a b (X i) = ((X * V) i a, (X * V) i b)) ∧
+      (∀ j, biplotProjection V a b (Pi.single j 1) = (V j a, V j b)) ∧
+      (∀ x : Fin p → ℝ, biplotProjection V a b x =
+        (∑ j, x j * V j a, ∑ j, x j * V j b)) ∧
+      IsGMDSolution H 1 X U₂ s₂ V₂ ∧ _
+    refine ⟨fun _ ↦ rfl, ?_, fun _ ↦ rfl,
+      by simpa only [U₂, V₂, s₂] using hs.prefix_two hH hanti htwo, ?_⟩
+    · intro j
+      simp only [biplotProjection, Prod.mk.injEq]
+      constructor
+      · calc
+          _ = (Pi.single j 1 : Fin p → ℝ) j * V j a :=
+            Fintype.sum_eq_single j fun x hx ↦ by simp [hx]
+          _ = V j a := by simp
+      · calc
+          _ = (Pi.single j 1 : Fin p → ℝ) j * V j b :=
+            Fintype.sum_eq_single j fun x hx ↦ by simp [hx]
+          _ = V j b := by simp
+    · intro ht
+      have he := hs.prefix_two_energy hH hanti htwo
+      have he' : weightedFrobSq H 1 X =
+          weightedFrobSq H 1 (X - reconstruction U₂ V₂ s₂) + ∑ k, s₂ k ^ 2 := by
+        simpa only [U₂, V₂, s₂, reconstruction] using he
+      have hsum : (∑ k, s₂ k ^ 2) = s a ^ 2 + s b ^ 2 := by
+        rw [Fin.sum_univ_two]
+      have hden : (X * Xᵀ * H).trace = weightedFrobSq H 1 X := by
+        simp [weightedFrobSq]
+      have hresnonneg := weightedFrobSq_nonneg hH PosSemidef.one
+        (X - reconstruction U₂ V₂ s₂)
+      refine ⟨?_, ?_, ?_⟩
+      · rw [hden, ← hsum]
+        congr 1
+        linarith
+      · rw [hden, ← hsum]
+        exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) ht.le
+      · rw [hden, ← hsum]
+        apply (div_le_one ht).mpr
+        linarith
+  · intro U V s hX hU hV
+    subst X
+    have henergy : weightedFrobSq H 1 (reconstruction U V s) = ∑ m, s m ^ 2 := by
+      simpa only [reconstruction] using weightedFrobSq_reconstruction (R := 1) (S := s) hU
+        (by simpa using hV)
+    have hvariables : (∑ m, s m ^ 2) = ∑ j, ∑ m, V j m ^ 2 * s m ^ 2 :=
+      sum_variable_energies hV s
+    refine ⟨henergy, henergy.trans hvariables, fun ht ↦ ⟨?_, ?_⟩⟩
+    · intro j
+      exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (sq_nonneg _) (sq_nonneg _)) ht.le
+    · simp only [← Finset.sum_div]
+      rw [← hvariables, ← henergy, div_self ht.ne']
+
+end WantedExt.Biology.GeneralizedMatrixDecompositionWanted
