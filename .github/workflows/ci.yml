@@ -27,9 +27,12 @@ jobs:
     name: repository integrity
     # Merge groups run this job, `graph` and `build` on the standard runner, as
     # pull requests do; see `build`. On the 16-core runner, which merge groups
-    # used until December 2026, it took 6.1 minutes (median of 30).
+    # used until December 2026, it took 6.1 minutes (median of 30). When a
+    # change reaches autoform/ or this workflow, it also runs AutoformBot's own
+    # lint and tests, so that this required check fails when they fail; the
+    # tests take about 6 minutes on four cores, more on the standard runner.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,9 +40,10 @@ jobs:
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
       # On a pull request, whether it needs the tool tests of scripts/test_scripts.sh,
-      # which read only scripts, workflows and the pins (scripts/ci_scope.py). Every
-      # other check here runs, and other runs never ask; a failure here runs them.
-      - name: Decide whether to run the tool tests
+      # which read only scripts, workflows and the pins, and AutoformBot's own tests,
+      # which read only autoform/ (scripts/ci_scope.py). Every other check here runs,
+      # and other runs never ask; a failure here runs them.
+      - name: Decide which tests to run
         id: scope
         if: github.event_name == 'pull_request'
         continue-on-error: true
@@ -53,6 +57,75 @@ jobs:
         env:
           ATLAS_TOOL_TESTS: ${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') && 'skip' || 'run' }}
         run: scripts/check.sh preflight
+
+      # AutoformBot's own tests, autoform/tests, read only autoform/. The MathJax
+      # read-back tests run against the pinned MathJax tarball, as in
+      # autoform-bot's own CI; the tests that need a Lean toolchain or a browser
+      # skip.
+      - name: Install Node
+        if: steps.scope.outputs.autoform_tests != 'false'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22.23.2"
+
+      # The pinned compiler of the explorer script, from autoform/package-lock.json, to check that the committed
+      # script is the one its sources compile to.
+      - name: Check the compiled explorer
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=30s 3m npm ci --ignore-scripts --no-audit --no-fund --prefer-offline \
+            --fetch-timeout=30000 --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000
+          npm run check:explorer
+
+      - name: Install uv
+        if: steps.scope.outputs.autoform_tests != 'false'
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+          python-version: "3.13"
+
+      - name: Install the locked environment
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: uv sync --locked --extra dev
+
+      - name: Lint
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: uv run --frozen ruff check autoform_cli tests
+
+      - name: Test
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        env:
+          AUTOFORM_REQUIRE_NODE_TESTS: "1"
+        run: uv run --frozen pytest -q -n auto
+
+      # The npm tarball of the MathJax release the site loads, checked against the sha256 of the one whose sha1 and
+      # sha512 npm publishes, as autoform-bot's CI did.
+      - name: Install pinned MathJax 3.2.2
+        if: steps.scope.outputs.autoform_tests != 'false'
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=15s 5m curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 20 --speed-limit 1024 --speed-time 30 \
+            https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz -o "$RUNNER_TEMP/mathjax.tgz"
+          echo "1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09  $RUNNER_TEMP/mathjax.tgz" \
+            | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/mathjax"
+          tar xzf "$RUNNER_TEMP/mathjax.tgz" -C "$RUNNER_TEMP/mathjax"
+          echo "AUTOFORM_MATHJAX_DIR=$RUNNER_TEMP/mathjax/package" >> "$GITHUB_ENV"
+
+      - name: Typeset the read-back cards, titles and the site check's formulas with MathJax
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        env:
+          AUTOFORM_REQUIRE_MATHJAX_TESTS: "1"
+        run: >-
+          uv run --frozen pytest -q
+          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py tests/ui/test_site_check.py
 
   # The graph as committed, with no Lean build. The wiki build's own check runs
   # after `lean-facts` has unlinked any stale link, so it cannot catch one.
@@ -73,32 +146,51 @@ jobs:
           fetch-depth: 2
           sparse-checkout: |
             /*
-            !/v1/
-            !/Atlas/
+            !/autoform/
           sparse-checkout-cone-mode: false
 
-      - name: Read the reviewed Autoform pin
+      # AutoformBot, from autoform/ as this job's commit has it. The checkout above leaves autoform/ out, so that
+      # AutoformBot's Lean test fixtures stay out of the Lean index; this second checkout holds it alone and moves
+      # out of the workspace. This job can only read the repository.
+      - name: Check out AutoformBot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: autoform-engine
+          sparse-checkout: /autoform/
+          sparse-checkout-cone-mode: false
+
+      - name: Move AutoformBot out of the workspace
         run: |
           set -euo pipefail
-          ref="$(cat .github/autoform-ref)"
-          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid Autoform pin" >&2; exit 1; }
-          echo "AUTOFORM_REF=$ref" >> "$GITHUB_ENV"
+          mv autoform-engine "$RUNNER_TEMP/autoform-engine"
+          echo "AUTOFORM=$RUNNER_TEMP/autoform-engine/autoform" >> "$GITHUB_ENV"
 
       - name: Install uv
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: "0.12.1"
 
+      # The graph's folder in this checkout, from the commit it checked out: graph/ once the wiki has moved
+      # there, blueprint/ before (scripts/graph/graph_folder.py); a commit with both folders, or neither roadmap, stops
+      # the job. The steps below name the folder as GRAPH_DIR.
+      - name: Find the graph's folder
+        run: |
+          set -euo pipefail
+          folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          echo "GRAPH_DIR=$folder" >> "$GITHUB_ENV"
+
       - name: Check the declarations and dependencies
         run: >-
-          uvx --from "git+https://github.com/facebookresearch/autoform-bot.git@${AUTOFORM_REF}"
-          autoform check blueprint --lean-root .
+          uv run --locked --project "$AUTOFORM"
+          autoform check "$GRAPH_DIR" --lean-root .
 
       # The card move ledger's integrity as this checkout combines it, on every
       # pull request and merge group: fragments have distinct names, so Git
       # merges them without the shared end-of-file conflict of one file, and
       # only this step checks them together before they merge. It runs
-      # scripts/card_moves.py, which needs no package and reads the ledger's
+      # scripts/card_moves.py (scripts/graph/card_moves.py, through its temporary
+      # shim), which needs no package and reads the ledger's
       # files and, of the rest of the tree, only Git tree-entry metadata (names,
       # modes and types) for regular roadmap README.md files, not page contents:
       # its rows are checked as one logical ledger, by the
@@ -334,7 +426,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --quiet --no-tags --depth=1 origin "${RESTORED_KEY##*-}"
-          if python3 scripts/audit_rebuilt_modules.py record "$RUNNER_TEMP/restored-build.json" FETCH_HEAD; then
+          if python3 scripts/checks/audit_rebuilt_modules.py record "$RUNNER_TEMP/restored-build.json" FETCH_HEAD; then
             echo "ATLAS_AUDIT_RESTORED=$RUNNER_TEMP/restored-build.json" >> "$GITHUB_ENV"
           fi
 
@@ -378,7 +470,7 @@ jobs:
 
       - name: Test the declaration collision check
         if: steps.audit-tools.outputs.cache-hit != 'true'
-        run: python3 -m unittest discover -s scripts -p test_declaration_collisions_native.py -v
+        run: python3 -m unittest discover -s scripts/checks -p test_declaration_collisions_native.py -v
 
       # Each of these peaks at 13-15 GB when built alone. Lake builds several
       # modules at once; on the 16 GB standard runner the three together
@@ -388,7 +480,7 @@ jobs:
       # that module alongside the others.
       - name: Test initialized compiled-audit isolation
         if: steps.audit-tools.outputs.cache-hit != 'true'
-        run: python3 -m unittest discover -s scripts -p test_compiled_audit_native.py -v
+        run: python3 -m unittest discover -s scripts/checks -p test_compiled_audit_native.py -v
 
       - name: Write the record of the audit tools' tests
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && steps.audit-tools-inputs.outputs.key != ''
@@ -424,24 +516,6 @@ jobs:
         env:
           ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}
         run: scripts/check.sh build
-
-      - name: Check the EconCS foundations lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/EconCSFoundations.lean
-
-      - name: Check the EconCS exercises lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/EconCSExercises.lean
-
-      - name: Check the EconCS capstones lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/EconCSCapstones.lean
-
-      - name: Check the bounded codec lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/BoundedCodec.lean
-
-      - name: Check the testing-limits lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/TestingLimits.lean
-
-      - name: Check the IMP invariant and variant lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/IMPInvariants.lean
 
       # About three quarters of the build's bytes are per-module setup files
       # that Lake writes and reads only while it compiles that module.

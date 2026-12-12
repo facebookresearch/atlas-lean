@@ -445,7 +445,7 @@ class GuardTests(unittest.TestCase):
                 pr_config["pin_policy"]["replacements"].append(
                     {"pattern": "[", "replacement": "x"})
             if config_add_ledger:
-                pr_config["migration_ledgers"] = ["blueprint/migrations/AlgebraNotes.json"]
+                pr_config["migration_ledgers"] = ["graph/migrations/AlgebraNotes.json"]
             if config_tamper == "remove_dep" or remove_dep:
                 pr_config["deps"] = [
                     d for d in pr_config["deps"] if d["name"] != "cslib"]
@@ -655,11 +655,11 @@ class GuardTests(unittest.TestCase):
             changed = Path(tmp) / "changed.txt"
             if unrelated:
                 changed_lines = {
-                    "clean": ["blueprint/roadmap/Example/page.md"],
+                    "clean": ["graph/roadmap/Example/page.md"],
                     "readme_break": ["README.md"],
-                    "readme_break_unlisted": ["blueprint/roadmap/Example/page.md"],
-                    "readme_missing_unlisted": ["blueprint/roadmap/Example/page.md"],
-                    "readme_missing_everywhere": ["blueprint/roadmap/Example/page.md"],
+                    "readme_break_unlisted": ["graph/roadmap/Example/page.md"],
+                    "readme_missing_unlisted": ["graph/roadmap/Example/page.md"],
+                    "readme_missing_everywhere": ["graph/roadmap/Example/page.md"],
                     "policy_break": [real_config["pin_policy"]["path"]],
                     "config": ["scripts/bump/pinned_deps.json"],
                 }[unrelated]
@@ -711,7 +711,7 @@ class GuardTests(unittest.TestCase):
                     # The config as main held it before 618041f2: it still
                     # names migration ledgers, a key this guard rejects.
                     old = json.loads(base_config_text)
-                    old["migration_ledgers"] = ["blueprint/migrations/AlgebraNotes.json"]
+                    old["migration_ledgers"] = ["graph/migrations/AlgebraNotes.json"]
                     old_text = json.dumps(old, indent=2, sort_keys=True)
                     pr_cfg.write_text(old_text)
                     mb_cfg.write_text(old_text)

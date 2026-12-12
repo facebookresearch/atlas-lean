@@ -24,7 +24,7 @@ open scoped Manifold ContDiff
 namespace WantedExt.Physics
 
 /-- A differential form expressed in an extended chart of a manifold without boundary. -/
-public noncomputable def legendreFormInChart
+@[expose] public noncomputable def legendreFormInChart
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {k : ℕ}
@@ -35,7 +35,7 @@ public noncomputable def legendreFormInChart
       (NormedSpace.fromTangentSpace y).symm.toContinuousLinearMap)
 
 /-- Smoothness of a differential form in the charts of a manifold without boundary. -/
-public def legendreSmoothForm
+@[expose] public def legendreSmoothForm
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {k : ℕ}
@@ -44,7 +44,7 @@ public def legendreSmoothForm
 
 /-- Exterior differentiation on a manifold without boundary, transported from a chart back to
 its tangent space. The boundaryless model gives open chart targets for ambient differentiation. -/
-public noncomputable def legendreExteriorDerivative
+@[expose] public noncomputable def legendreExteriorDerivative
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {k : ℕ}
