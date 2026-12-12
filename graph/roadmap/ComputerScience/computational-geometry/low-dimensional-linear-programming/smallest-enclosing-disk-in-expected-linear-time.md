@@ -9,12 +9,7 @@ The minimum enclosing disk of $n \ge 1$ points in $\mathbb{R}^2$, in any positio
 ## Proof depends on
 
 - [A point outside the current disk lies on the new boundary](a-point-outside-the-current-disk-lies-on-the-new-boundary.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- Proof prerequisite: the support lemma, as a page of its own: for finite sets $Q, R \subseteq \mathbb{R}^2$ with $|R| \le 2$ and $Q \cup R \ne \emptyset$, if the smallest disk containing $Q$ with $R$ on its boundary exists, it is also the smallest one for some $Q' \subseteq Q$ with $|Q'| \le 3 - |R|$. The existing structure page assumes that no four points lie on a circle and has no prescribed boundary points.
+- [A constrained smallest disk is determined by at most three points](a-constrained-smallest-disk-is-determined-by-few-points.md)
 
 ## Sources
 
