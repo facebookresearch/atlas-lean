@@ -38,7 +38,8 @@ https://davidtong.org/teaching/quantum-mechanics/. -/
 private theorem scale_pos {m ħ a : ℝ} (hm : 0 < m) (hh : 0 < ħ) (ha : 0 < a) :
     0 < ħ ^ 2 / (2 * m * a ^ 2) := by positivity
 
-/-- Above the well bottom, converting the energy to phase and back returns the energy.
+/-- For positive `m`, `ħ`, and `a`, converting an energy `E ≥ -V` to phase and back
+returns `E`, including at the well bottom `E = -V`.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1,
 https://davidtong.org/teaching/quantum-mechanics/. -/
@@ -54,7 +55,8 @@ private theorem depth_energy {m ħ a V : ℝ} (hm : 0 < m) (hh : 0 < ħ) (ha : 0
   simpa [finiteSquareWellPhase, finiteSquareWellDepthPhase] using
     energyAtPhase_phase (E := 0) hm hh ha (by simpa using hv.le : 0 ≤ 0 + V)
 
-/-- On nonnegative phases the energy is strictly increasing.
+/-- For positive `m`, `ħ`, and `a` and any fixed `V`, the energy is strictly increasing
+as a function of the phase on `0 ≤ z`.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1,
 https://davidtong.org/teaching/quantum-mechanics/. -/
@@ -63,8 +65,8 @@ public theorem energyAtPhase_strictMonoOn {m ħ a : ℝ} (V : ℝ) (hm : 0 < m) 
   intro z hz y hy h
   exact sub_lt_sub_right (mul_lt_mul_of_pos_left ((sq_lt_sq₀ hz hy).mpr h) (scale_pos hm hh ha)) V
 
-/-- The open phase interval maps to the open energy band, and converting back returns
-the original phase.
+/-- For positive `m`, `ħ`, `a`, and `V`, a phase strictly between zero and the depth phase
+maps to an energy in `(-V, 0)`, and converting that energy back returns the original phase.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1,
 https://davidtong.org/teaching/quantum-mechanics/. -/
@@ -82,8 +84,8 @@ public theorem phase_energyAtPhase {m ħ a V z : ℝ} (hm : 0 < m) (hh : 0 < ħ)
   change 0 ≤ a * √(2 * m * (energyAtPhase m ħ a V z + V)) / ħ
   positivity
 
-/-- Conversely, the phase of an energy strictly between the bottom and the exterior
-threshold is positive and strictly below the depth phase.
+/-- For positive `m`, `ħ`, `a`, and `V`, an energy `-V < E < 0` has phase strictly
+between zero and the depth phase.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1,
 https://davidtong.org/teaching/quantum-mechanics/. -/
