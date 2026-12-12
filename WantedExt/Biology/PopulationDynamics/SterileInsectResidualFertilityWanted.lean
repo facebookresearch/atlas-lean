@@ -314,9 +314,10 @@ releases, if `0 < τ Λ_per ≤ (1 - e^{-μ_S τ})/μ_S · Λ_crit` the impulsiv
 
 With `Λ_U` existentially quantified, the first part says that extinction attracts every
 solution once the release rate is large enough. The source's `Λ_U` is the critical rate of its
-auxiliary autonomous system (U), which is not written out here; of the periodic critical rate itself the source writes only that it exists
-and that `(1 - e^{-μ_S τ})/(τ μ_S) Λ_crit ≤ Λ_per^crit ≤ (e^{μ_S τ} - 1)/(τ μ_S) Λ_crit`, a
-deduction it does not prove.
+auxiliary autonomous system (U), which is not written out here; of the periodic critical rate
+itself the source writes only that it exists and that
+`(1 - e^{-μ_S τ})/(τ μ_S) Λ_crit ≤ Λ_per^crit ≤ (e^{μ_S τ} - 1)/(τ μ_S) Λ_crit`, a deduction
+it does not prove.
 
 Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Proposition 2.2, Proposition 2.3 and
 Theorem 2.4. -/
