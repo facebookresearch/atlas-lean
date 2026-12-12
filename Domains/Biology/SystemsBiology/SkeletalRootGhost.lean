@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Hausdorff
 import Mathlib.MeasureTheory.Constructions.Pi
 
 /-! # Barycentric ghost curves for root skeletons -/
@@ -69,5 +70,51 @@ theorem ae_mem_ghost_image {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [N
   apply (MeasureTheory.ae_map_iff hG.aemeasurable (hfin.image G).measurableSet).2
   filter_upwards [MeasureTheory.ae_all_iff.mpr hs] with z hz
   exact ⟨z, fun i _ ↦ hz i, rfl⟩
+
+open MeasureTheory
+
+/-- If a Borel measure on real depth and a second-countable metric horizontal space has depth
+marginal absolutely continuous with respect to Lebesgue measure, then it is absolutely
+continuous with respect to one-dimensional Hausdorff measure on the product. No premise about
+branches is needed: the depth projection is 1-Lipschitz, so a Hausdorff-null set projects to a
+Lebesgue-null set of depths.
+
+Sources: absolute-continuity clause of Kim, Pass and Schneider, Definition 3.3,
+https://doi.org/10.2140/paa.2020.2.581; this sufficient condition is derived here. -/
+theorem absolutelyContinuous_hausdorff_of_depth {X : Type*} [MetricSpace X]
+    [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] (μ : Measure (ℝ × X))
+    (h : μ.fst ≪ volume) : μ ≪ μH[1] := by
+  intro s hs
+  let A := Prod.fst '' s
+  have hA : (volume : Measure ℝ) A = 0 := by
+    have hl : LipschitzWith 1 (Prod.fst : ℝ × X → ℝ) := LipschitzWith.prod_fst
+    have hi := hl.hausdorffMeasure_image_le (by norm_num : (0 : ℝ) ≤ 1) s
+    simpa [hs, A] using hi
+  let B := toMeasurable μ.fst A
+  have hB : MeasurableSet B := measurableSet_toMeasurable _ _
+  have hB0 : μ.fst B = 0 := (measure_toMeasurable A).trans (h hA)
+  have hpre : μ (Prod.fst ⁻¹' B) = 0 := by
+    rwa [Measure.fst, Measure.map_apply measurable_fst hB] at hB0
+  exact measure_mono_null (fun z hz ↦ subset_toMeasurable _ _ ⟨z, hz, rfl⟩) hpre
+
+/-- Consider two horizontal tuples with positive weights and the same weighted barycentric
+position `b`. Suppose that swapping any single coordinate between them cannot increase the
+sum of squared norms of their two barycentric positions. Then the tuples coincide. This is
+the two-point exchange implication, not an assumption that the barycentric map is injective.
+
+Sources: Kim, Pass and Schneider, proof of Lemma 3.9 (injectivity on optimal support),
+https://doi.org/10.2140/paa.2020.2.581; the algebraic exchange implication is derived here. -/
+theorem eq_of_ghost_collision_of_no_improving_swap {ι E : Type*} [Fintype ι]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] (w : ι → ℝ) (hw : ∀ i, 0 < w i)
+    (x y : ι → E) (hcollision : (∑ i, w i • x i) = ∑ i, w i • y i)
+    (hswap : ∀ i, ‖(∑ j, w j • x j) + w i • (y i - x i)‖ ^ 2 +
+        ‖(∑ j, w j • y j) - w i • (y i - x i)‖ ^ 2 ≤
+        ‖∑ j, w j • x j‖ ^ 2 + ‖∑ j, w j • y j‖ ^ 2) : x = y := by
+  funext i
+  have h := hswap i
+  rw [← hcollision, norm_add_sq_real, norm_sub_sq_real] at h
+  have hz : ‖w i • (y i - x i)‖ = 0 := by nlinarith [sq_nonneg ‖w i • (y i - x i)‖]
+  rw [norm_eq_zero, smul_eq_zero] at hz
+  exact (sub_eq_zero.mp (hz.resolve_left (hw i).ne')).symm
 
 end RootSystemMeasure

@@ -148,8 +148,10 @@ theorem unitRectangle_layerwiseEnergy_eq_top (μ : AtomlessDepthLaw ℝ) :
   rw [← QuadraticTransport.unitSlab_energy_eq_top (μ.1.map Prod.fst)]
   apply tsum_le_tsum
   intro n
-  unfold layerwiseCost unitRectangle
-  rw [ProbabilityMeasure.map_fst_prod]
+  have hdepth (a : ℝ) : (unitRectangle a).1.map Prod.fst = QuadraticTransport.unitSlab a :=
+    ProbabilityMeasure.map_fst_prod _ _
+  change _ * transportCost 2 _ _ ≤ _ * layerwiseCost μ (unitRectangle ((n : ℝ) + 1))
+  rw [layerwiseCost, hdepth]
   exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le) zero_le
 
 /-- For finitely many input probability laws of atomless real depth on a nonempty standard
