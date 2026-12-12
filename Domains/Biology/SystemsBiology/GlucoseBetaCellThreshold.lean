@@ -15,7 +15,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Glucose threshold for the three-phase β-cell cycle
 
-The cell-cycle equations admit a complete classification at fixed glucose: away from the
+At fixed glucose the cell-cycle equations have a complete classification: away from the
 threshold only the zero cell population is stationary, and at the threshold the stationary
 populations form a line. The blood and storage balances below are necessary component equations
 for a full steady state; on their own they assert neither existence nor stability of that state.
