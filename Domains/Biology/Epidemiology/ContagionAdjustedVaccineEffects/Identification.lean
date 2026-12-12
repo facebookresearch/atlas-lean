@@ -119,9 +119,9 @@ theorem controlledRisk_after (P : Partnership Ω C) (μ : Measure Ω) [IsProbabi
   rw [he, measureReal_union' (disjoint_compl_right.mono_right inter_subset_left) hA,
     ← hm, hmass, hcomp, mul_comm]
 
-/-- Where the observed partner time is positive, consistency makes the observed infection time
-agree with the natural potential time in the observed assignment. The agreement is
-almost everywhere on the study measure.
+/-- Where the realized partner outside time is positive, consistency makes the observed
+infection time agree with the natural potential time in the observed assignment. The agreement
+is almost everywhere on the study measure.
 
 Source: Cai, Loh and Crawford, [arXiv:1912.04151v2, Eqs. (1)–(2) and Assumption 4](https://arxiv.org/abs/1912.04151v2). -/
 theorem observedTime_eq_natural_of_consistency (P : Partnership Ω C) (μ : Measure Ω)

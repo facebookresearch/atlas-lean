@@ -111,9 +111,10 @@ noncomputable def naturalTime (P : Partnership Ω C) (i b : Bool) (x : Assignmen
 
 variable [MeasurableSpace Ω]
 
-/-- The probability of infection strictly before `t`, i.e. the mean of the source's indicator
-`1{T < t}` when the input measure is a probability law. `Measure.real` uses Mathlib's convention
-for infinite mass; all probability applications here use finite measures.
+/-- The set mass of infection strictly before `t`. For a probability law and a measurable
+event `{T < t}` (in particular when `T` is measurable), this is the mean of the source's
+indicator `1{T < t}`. `Measure.real` uses Mathlib's convention for infinite mass; all
+probability applications here use finite measures.
 
 Source: Cai, Loh and Crawford, [arXiv:1912.04151v2, §2](https://arxiv.org/abs/1912.04151v2). -/
 noncomputable def risk (μ : Measure Ω) (T : Ω → ℝ≥0∞) (t : ℝ≥0∞) : ℝ :=
