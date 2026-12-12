@@ -20,6 +20,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.ContinuousTuranGrid
+public import MathlibExt.Combinatorics.StackedPatternVolume
 public import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Convex.Segment
@@ -369,21 +370,6 @@ public theorem_wanted opxD_permutation_stack_isTheta {P : Finset (ℝ × ℝ)} (
         =Θ[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (5 / 2 : ℝ)) ∧
       (fun n : ℕ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ j : ℕ, 1 ≤ j ∧ j ≤ 3 ∧ v 2 = j})
         =Θ[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (8 / 3 : ℝ))
-
-/-- **Upper bound for continuous Turán numbers of stacked patterns.** Let $d \ge 2$ and $t \ge 2$
-be natural numbers and let $c > 0$. For $P \subseteq \mathbb{R}^d$ let
-$Q_{P,t,c} = \{(x, ic) : x \in P,\ i \in \{1, \dots, t\}\} \subseteq \mathbb{R}^{d+1}$. Then there
-is a real constant $K$, depending only on $d$, $t$ and $c$, such that for every
-$P \subseteq \mathbb{R}^d$ and every real $n > 0$,
-$\mathrm{opx}(n, Q_{P,t,c}, d + 1) \le
-K \left(\mathrm{opx}(n, P, d)^{1/t} \, n^{d + 1 - d/t} + n^d\right)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 5.16
-(`integers-2024-A1-thm-5-16`); `Q_{P,t,c}` as defined before it. -/
-public theorem_wanted opxD_stack_le (d t : ℕ) (hd : 2 ≤ d) (ht : 2 ≤ t) {c : ℝ} (hc : 0 < c) :
-    ∃ K : ℝ, ∀ (P : Set (Fin d → ℝ)) (n : ℝ), 0 < n →
-      opxD (d + 1) n {v | Fin.init v ∈ P ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v (Fin.last d) = i * c} ≤
-        K * (opxD d n P ^ (1 / t : ℝ) * n ^ ((d : ℝ) + 1 - d / t) + n ^ d)
 
 /-- **Two-layer stacks of patterns with linear continuous Turán number.** Let
 $P \subseteq \mathbb{R}^2$ have at least two points, and suppose that
