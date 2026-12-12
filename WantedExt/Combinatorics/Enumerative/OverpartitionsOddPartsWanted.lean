@@ -37,7 +37,8 @@ sums over the `k` whose shifted argument is nonnegative. The paper's `p̄(m)` (o
 `(Nat.Partition.distincts m).card` and `(Nat.Partition.oddDistincts m).card`. Statements of
 Theorems 1-2, 6, 8-14 and Corollaries 1, 3-5 were checked against the arXiv version
 (arXiv:2403.05866v1, numbered Theorems 1.1-1.2 and 3.1-3.9, Corollaries 3.1-3.5).
-Theorem 2 is proved in `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
+Theorems 1 and 2 are proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
 Theorem 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionOddSquareRecurrence`, and
 Corollary 4 is proved in
@@ -77,20 +78,6 @@ public theorem distinctEvenParts_distinctOddParts_partsNotTwoModFour_bipartition
     distinctEvenPartsCount 0 = 1 ∧ distinctOddPartsCount 0 = 1 ∧
       partsNotTwoModFourCount 0 = 1 ∧ distinctPartsBipartitionCount 0 = 1 := by
   decide
-
-/-- **Merca's triangular recurrence for partitions with distinct even parts.** Let
-$\operatorname{ped}(m)$ be the number of partitions of $m$ in which no even part is repeated. For
-every $n \ge 0$, the sum $\sum_{j \ge 0} (-1)^{\lceil j/2 \rceil} \operatorname{ped}(n - j(j+1)/2)$
-over the $j$ with $j(j+1)/2 \le n$ equals $1$ if $n = k(k+1)$ for some integer $k \ge 0$, and $0$
-otherwise.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 1, quoting M. Merca (via da Silva and Sakai)
-(`integers-2026-A60-thm-1`). -/
-public theorem_wanted distinctEvenParts_triangular_recurrence (n : ℕ) :
-    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
-      = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0
 
 /-- **Overpartitions of odd numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
 overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
