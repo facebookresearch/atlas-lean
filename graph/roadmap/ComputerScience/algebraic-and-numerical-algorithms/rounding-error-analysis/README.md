@@ -42,7 +42,8 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 ## Forward and backward error
 
 - [Forward error bounded by condition times backward error](forward-error-bounded-by-condition-times-backward-error.md)
-- [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning-interface.md)
+- [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning.md)
+- [Mixed forward–backward error](mixed-forward-backward-error.md)
 
 ## Compensated summation and iterative refinement
 
