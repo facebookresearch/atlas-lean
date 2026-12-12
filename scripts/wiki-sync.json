@@ -211586,6 +211586,7 @@
 "ringKrullDim_le_of_integral": "11402c794b200bd4",
 "ringKrullDim_le_of_isStandardSmoothOfRelativeDimension": "9af11e350fd88ebe",
 "roundSphereMetric": "49b53d52d560ed09",
+"saddle_node_bifurcation": "0ee87bfc8d8df70c",
 "sampleOf": "c34256d1cae95b10",
 "schnirelmannDensity_add_lower_bound": "dfd74d3aa002f990",
 "segmentAverageFDeriv": "407f8d8f3b250523",
