@@ -358,7 +358,8 @@ private theorem urysohn_step (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompa
       funext x
       rw [norm_smul, gauge_smul_of_nonneg (inv_nonneg.2 hc0.le), smul_eq_mul,
         Real.norm_of_nonneg (inv_nonneg.2 hc0.le)]
-      have he : -(c ^ 2)⁻¹ * ‖x‖ ^ 2 = -(c⁻¹ * ‖x‖) ^ 2 := by ring
+      have he : -(c ^ 2)⁻¹ * ‖x‖ ^ 2 = -(c⁻¹ * ‖x‖) ^ 2 := by
+        rw [mul_pow, inv_pow, neg_mul]
       rw [he]
       have hc2 : c ^ 2 * c⁻¹ * c⁻¹ = 1 := by field_simp
       calc ‖x‖ * gauge (innerPolar K) x * rexp (-(c⁻¹ * ‖x‖) ^ 2)
