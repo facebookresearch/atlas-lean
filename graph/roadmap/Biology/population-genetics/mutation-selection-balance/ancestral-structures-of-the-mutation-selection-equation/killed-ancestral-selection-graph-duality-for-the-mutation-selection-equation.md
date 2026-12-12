@@ -33,10 +33,10 @@ The transition at $u = s$ for unidirectional mutation is the error threshold, se
 
 The source's claims beyond the statement above.
 
-- From the identity $E[\bar y^{R_r} \mid R_0 = n] = \bar y^n$ the source concludes that "$(\bar y^{R_r})_{r \ge 0}$ is a martingale" (arXiv:1710.04573v2, Section 4, Corollary 4, p. 9).
-- It writes the equilibrium as an absorption probability, "$\bar y = P(\lim_{r\to\infty} R_r = 0 \mid R_0 = 1)$" (Corollary 6, Eq. (4.6), p. 9).
-- In case 3 it states that "conditional on non-absorption of R in 0, $R_r \to \infty$ with probability 1" (Lemma 5 (iii), p. 9).
-- The source notes, after Definition 1, that the states $0$ and $\Delta$ of $R$ are absorbing and all other states are transient (Section 4). The switch from transient to null and positive recurrent at $u = s$, for $\nu_0 = 0$, is that of the line-counting process of the pruned lookdown ASG (Section 5, Proposition 11), another process.
+- From the identity $E[\bar y^{R_r} \mid R_0 = n] = \bar y^n$ the source concludes that "$(\bar y^{R_r})_{r \ge 0}$ is a martingale" (arXiv:1710.04573v2, Section 4, Corollary 4, p. 10).
+- It writes the equilibrium as an absorption probability, "$\bar y = P(\lim_{r\to\infty} R_r = 0 \mid R_0 = 1)$" (Corollary 6, Eq. (4.6), p. 10).
+- In case 3 it states that "conditional on non-absorption of R in 0, $R_r \to \infty$ with probability 1" (Lemma 5 (iii), p. 10).
+- "The states 0 and $\Delta$ are absorbing; all other states are transient." (Section 4, after Eq. (4.1), p. 8). The switch from transient to null and positive recurrent at $u = s$, for $\nu_0 = 0$, is that of the line-counting process of the pruned lookdown ASG (Section 5, Proposition 11), another process; see [the representative ancestral type via the pruned lookdown ASG](representative-ancestral-type-via-the-pruned-lookdown-asg.md).
 
 ## Expansion
 
