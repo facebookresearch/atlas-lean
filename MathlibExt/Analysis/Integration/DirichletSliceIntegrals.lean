@@ -119,9 +119,10 @@ private theorem section_integral (y : ℝ) :
   · simp only [heightSwitch, indicator_of_notMem hy]; exact hasIntegral_zero
 
 /-- **The horizontal iterated integral exists and the two vertical envelopes give opposite values.**
-Let $f(x,y)=x$ at rational heights and $f(x,y)=0$ otherwise on $[-1,1]\times[0,1]$. Every
-horizontal tagged Riemann integral is zero and their tagged integral in $y$ is zero. Taking
-the upper vertical Darboux integral first gives a function of $x$ with tagged integral $1/2$;
+Let $f(x,y)=x$ at rational heights and $f(x,y)=0$ otherwise. For every real $y$, the tagged
+integral in $x$ on $[-1,1]$ is zero, so its tagged integral over $0\le y\le1$ is zero. Taking
+the upper vertical Darboux integral over $[0,1]$ first gives a function of $x$ with tagged
+integral $1/2$ on $[-1,1]$;
 taking the lower vertical Darboux integral first gives one with tagged integral $-1/2$.
 
 Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
@@ -136,11 +137,8 @@ theorem iterated_values :
       BoxAdditiveMap.volume (1 / 2) ∧
     HasIntegral X IntegrationParams.Riemann (fun z => lowerDarbouxIntegral (heightSwitch (z 0)) 0 1)
       BoxAdditiveMap.volume (-(1 / 2)) := by
-  refine ⟨section_integral, ?_, ?_, ?_⟩
-  · simp only [fun y => (section_integral y).integral_eq]; exact hasIntegral_zero
-  · have h := tagged_interval (f := fun x => max x 0) (continuous_id.max continuous_const)
-      (show (-1 : ℝ) < 1 by norm_num)
-    have hc : Continuous (fun x : ℝ => max x 0) := continuous_id.max continuous_const
+  have hc : Continuous (fun x : ℝ => max x 0) := continuous_id.max continuous_const
+  have hpos : (∫ x in (-1:ℝ)..1, max x 0) = 1/2 := by
     have hl : (∫ x in (-1 : ℝ)..0, max x 0) = ∫ _ in (-1 : ℝ)..0, (0 : ℝ) := by
       apply intervalIntegral.integral_congr; rw [uIcc_of_le (by norm_num)]
       exact fun x hx => max_eq_right hx.2
@@ -148,33 +146,29 @@ theorem iterated_values :
       apply intervalIntegral.integral_congr; rw [uIcc_of_le zero_le_one]
       exact fun x hx => max_eq_left hx.1
     rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable (-1) 0)
-      (hc.intervalIntegrable 0 1), hl, hr, integral_id] at h
-    simpa [fun x => (vertical_darboux x zero_lt_one).2.1] using h
-  · have hc : Continuous (fun x : ℝ => min x 0) := continuous_id.min continuous_const
-    have h := tagged_interval hc (show (-1 : ℝ) < 1 by norm_num)
-    have hl : (∫ x in (-1 : ℝ)..0, min x 0) = ∫ x in (-1 : ℝ)..0, x := by
-      apply intervalIntegral.integral_congr; rw [uIcc_of_le (by norm_num)]
-      exact fun x hx => min_eq_left hx.2
-    have hr : (∫ x in (0 : ℝ)..1, min x 0) = ∫ _ in (0 : ℝ)..1, (0 : ℝ) := by
-      apply intervalIntegral.integral_congr; rw [uIcc_of_le zero_le_one]
-      exact fun x hx => min_eq_right hx.1
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable (-1) 0)
-      (hc.intervalIntegrable 0 1), hl, hr, integral_id] at h
-    simpa [fun x => (vertical_darboux x zero_lt_one).1, div_eq_mul_inv] using h
-
-private theorem constant_on_dense {f : ℝ → ℝ} {y v : ℝ} (hf : ContinuousAt f y) {s : Set ℝ}
-    (hs : Dense s) (he : ∀ z ∈ s, f z = v) : f y = v := by
-  have hx := (hf.continuousWithinAt (s := s)).mem_closure_image (hs y)
-  have hsub : closure (f '' s) ⊆ {v} := closure_minimal (image_subset_iff.mpr he) isClosed_singleton
-  exact hsub hx
+      (hc.intervalIntegrable 0 1), hl, hr, integral_id]
+    norm_num
+  have hcmin : Continuous (fun x : ℝ => min x 0) := continuous_id.min continuous_const
+  have hneg : (∫ x in (-1:ℝ)..1, min x 0) = -(1/2) := by
+    have hsum := intervalIntegral.integral_add
+      (hcmin.intervalIntegrable (μ := volume) (-1:ℝ) 1)
+      (hc.intervalIntegrable (-1) 1)
+    simp only [min_add_max, add_zero, integral_id] at hsum
+    linarith only [hsum, hpos]
+  refine ⟨section_integral, ?_, ?_, ?_⟩
+  · simp only [fun y => (section_integral y).integral_eq]; exact hasIntegral_zero
+  · simpa only [fun x => (vertical_darboux x zero_lt_one).2.1, sub_zero, mul_one, hpos] using
+      tagged_interval hc (show (-1 : ℝ) < 1 by norm_num)
+  · simpa only [fun x => (vertical_darboux x zero_lt_one).1, sub_zero, mul_one, hneg] using
+      tagged_interval hcmin (show (-1 : ℝ) < 1 by norm_num)
 
 private theorem discontinuous_height {x : ℝ} (hx : x ≠ 0) (y : ℝ) :
     ¬ContinuousAt (heightSwitch x) y := by
   intro hf
-  have hr : heightSwitch x y = x := constant_on_dense hf Rat.denseRange_cast
-    (fun _ h => indicator_of_mem h _)
-  have hi : heightSwitch x y = 0 := constant_on_dense hf dense_irrational
-    (fun _ h => indicator_of_notMem h _)
+  have hr : heightSwitch x y = x := hf.continuousWithinAt.eq_const_of_mem_closure
+    (Rat.denseRange_cast y) (fun _ h => indicator_of_mem h _)
+  have hi : heightSwitch x y = 0 := hf.continuousWithinAt.eq_const_of_mem_closure
+    (dense_irrational y) (fun _ h => indicator_of_notMem h _)
   exact hx (hr.symm.trans hi)
 
 local notation "R" => (Box.mk (ι := Fin 2) ![-1, 0] 1
