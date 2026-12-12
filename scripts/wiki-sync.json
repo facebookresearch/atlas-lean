@@ -2407,6 +2407,8 @@
 "AlgebraicTopology.linearChainComplex": "31d39d3fffbb387b",
 "AlgebraicTopology.linearChainComplexHomotopyEquiv": "bf1374ebd5735694",
 "AlgebraicTopology.linearSubdivisionHomotopy": "1ee4356445360fda",
+"AlgebraicTopology.nonempty_manifoldLocalHomology_linearEquiv": "ad9d8b3858a07ce4",
+"AlgebraicTopology.nonempty_manifoldLocalHomology_linearEquiv_of_secondCountable": "0a1017e4dde20b2a",
 "AlgebraicTopology.pathConnectedSpace_sphere": "4d694eb9d3da2497",
 "AlgebraicTopology.pointHomologyClass": "690e5e24363d96d5",
 "AlgebraicTopology.pointHomologyClass_naturality": "d917d9de8c2e089c",
