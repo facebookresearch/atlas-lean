@@ -27,13 +27,11 @@ open Function Set Metric Topology unitInterval
 
 namespace PuncturedTorus
 
-abbrev Torus (ι : Type*) := ι → UnitAddCircle
+@[expose] def center (ι : Type*) : UnitAddTorus ι := fun _ ↦ ((1 / 2 : ℝ) : UnitAddCircle)
 
-@[expose] def center (ι : Type*) : Torus ι := fun _ ↦ ((1 / 2 : ℝ) : UnitAddCircle)
+abbrev Punctured (ι : Type*) := ↥({center ι}ᶜ : Set (UnitAddTorus ι))
 
-abbrev Punctured (ι : Type*) := ↥({center ι}ᶜ : Set (Torus ι))
-
-@[expose] def spine (ι : Type*) : Set (Torus ι) := {z | ∃ i, z i = 0}
+@[expose] def spine (ι : Type*) : Set (UnitAddTorus ι) := {z | ∃ i, z i = 0}
 
 variable {ι : Type*}
 private lemma half_ne : ((1 / 2 : ℝ) : UnitAddCircle) ≠ 0 := by
@@ -41,7 +39,7 @@ private lemma half_ne : ((1 / 2 : ℝ) : UnitAddCircle) ≠ 0 := by
   have h := (AddCircle.coe_eq_zero_iff_of_mem_Ico (by norm_num : (1 / 2 : ℝ) ∈ Ico 0 1)).mp e
   norm_num at h
 
-private lemma spine_ne {z : Torus ι} (h : z ∈ spine ι) : z ≠ center ι := by
+private lemma spine_ne {z : UnitAddTorus ι} (h : z ∈ spine ι) : z ≠ center ι := by
   obtain ⟨i, hi⟩ := h; rintro rfl; exact half_ne hi
 
 def inclusion : C(spine ι, Punctured ι) :=
@@ -55,7 +53,7 @@ abbrev Cube (ι : Type*) [Fintype ι] := ↥(closedBall (0 : ι → ℝ) 1)
 
 private def turn (s : ℝ) : UnitAddCircle := (((s + 1) / 2 : ℝ) : UnitAddCircle)
 
-def project (x : Cube ι) : Torus ι := fun i ↦ turn (x.val i)
+def project (x : Cube ι) : UnitAddTorus ι := fun i ↦ turn (x.val i)
 
 private lemma coord (x : Cube ι) (i : ι) : |x.val i| ≤ 1 := by
   exact (norm_le_pi_norm x.val i).trans (mem_closedBall_zero_iff.mp x.property)
@@ -124,7 +122,7 @@ private lemma continuous_project : Continuous (project (ι := ι)) := by
   apply (AddCircle.continuous_mk' (1 : ℝ)).comp
   exact (((continuous_apply i).comp continuous_subtype_val).add continuous_const).div_const 2
 
-private abbrev Lift (ι : Type*) [Fintype ι] := ↥(project ⁻¹' ({center ι}ᶜ : Set (Torus ι)))
+private abbrev Lift (ι : Type*) [Fintype ι] := ↥(project ⁻¹' ({center ι}ᶜ : Set (UnitAddTorus ι)))
 
 private def toP (x : Lift ι) : Punctured ι := ⟨project x.val, x.property⟩
 private lemma pos (x : Lift ι) : 0 < ‖x.val.val‖ :=
@@ -179,7 +177,7 @@ private lemma descend : Continuous (fun p : I × Punctured ι ↦ model p.1 (cho
   let q := Prod.map (id : I → I) (project (ι := ι))
   have compact : CompactSpace (Cube ι) := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   have hq : IsQuotientMap q := IsQuotientMap.prodMap_right_of_compact_to_t2 continuous_project onto
-  let U : Set (I × Torus ι) := Prod.snd ⁻¹' {center ι}ᶜ
+  let U : Set (I × UnitAddTorus ι) := Prod.snd ⁻¹' {center ι}ᶜ
   have ou : IsOpen U := isOpen_compl_singleton.preimage continuous_snd
   let f (p : U) : Punctured ι := model p.val.1 (chooseLift ⟨p.val.2, p.property⟩)
   have cf : Continuous f := by
@@ -292,7 +290,7 @@ Source: Derived here from the radial construction for the problem posed as an ex
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Chapter 0, Exercise 1, p. 18. -/
 theorem extension_iff {Y : Type*} [TopologicalSpace Y] [T2Space Y] (f : C(spine ι, Y)) :
-    (∃ g : C(Torus ι, Y), ∀ z : Punctured ι, g z.val = f (retract z)) ↔
+    (∃ g : C(UnitAddTorus ι, Y), ∀ z : Punctured ι, g z.val = f (retract z)) ↔
       ∃ y : Y, ∀ a : spine ι, f a = y := by
   constructor
   · rintro ⟨g, hg⟩; refine ⟨g (center ι), fun a ↦ ?_⟩
