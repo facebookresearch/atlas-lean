@@ -92,8 +92,8 @@ open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
 model `infectionMatrix`, `removalMatrix`. At a temperature `T` at which every draw satisfies
 the hypotheses of `R0_temperature_formula` (`N, r > 0`, `μ, PDR > 0`, `a, b, c, EFD, MDR ≥ 0`
 and `pEA ∈ [0, 1]`), the posterior probability that `R₀(T) > 0` is the posterior probability
-that `a, b, c, EFD, pEA, MDR` are all positive at `T`. (Positivity of `R₀` itself needs neither
-`PDR > 0` nor `pEA ≤ 1`; they are assumed because they are hypotheses of the cited theorem.)
+that `a, b, c, EFD, pEA, MDR` are all positive at `T`. The hypotheses `PDR > 0` and `pEA ≤ 1`
+are those of `R0_temperature_formula`, which the proof applies.
 
 Source: derived here from `R0_temperature_formula`. -/
 theorem posteriorPositiveProb_traits (P : Measure Ω)
