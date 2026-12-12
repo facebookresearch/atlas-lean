@@ -66,9 +66,8 @@ private lemma component_interval {W : Set ℝ} {x : ℝ} (hW : IsOpen W) (hx : x
 $K\subseteq U\subseteq\mathbb R$, $K$ is compact, and $U$ is open, there is a finite union
 $G$ of disjoint bounded open intervals with $K\subseteq G\subseteq U$.
 
-Source: proved here by compactness. For the decomposition of open sets on the line into disjoint
-open intervals, see Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, Proposition
-1.5, p. 5.
+Source: proved here by compactness. See also R. F. Bass, *Real Analysis for Graduate Students*,
+v5.0, Proposition 1.5, p. 5.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_finiteDisjointOpenIntervalUnion_between {K U : Set ℝ} (hk : IsCompact K)
     (ho : IsOpen U) (hKU : K ⊆ U) : ∃ G, IsFiniteDisjointOpenIntervalUnion G ∧ K ⊆ G ∧ G ⊆ U := by
@@ -106,11 +105,8 @@ positive tolerance $\varepsilon$ admits a finite union $G$ of disjoint bounded o
 for which $A\setminus G$ and $G\setminus A$ have outer measures summing to less than
 $\varepsilon$. The error parameter may also be $+\infty$.
 
-Source: the finite-interval criterion with symmetric-difference error is posed in the University
-of Alaska Fairbanks Math 641
-[*Measure Theory Notes*](https://www.cs.uaf.edu/~maxwell/AY2011/math641/Measure.pdf),
-1 December 2011, Exercise 16. The exercise allows bounded open intervals. The form with
-disjoint intervals and the sum of the two outer measures is proved here.
+Source: proved here. See also University of Alaska Fairbanks Math 641, *Measure Theory Notes*,
+1 December 2011, Exercise 16.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem nullMeasurableSet_iff_finiteDisjointOpenIntervalUnion {A : Set ℝ} (hf : volume A ≠ ∞) :
     NullMeasurableSet A volume ↔ ∀ ε : ℝ≥0∞, ε ≠ 0 → ∃ G, IsFiniteDisjointOpenIntervalUnion G ∧
