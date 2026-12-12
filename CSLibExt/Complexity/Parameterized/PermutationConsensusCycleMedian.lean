@@ -65,10 +65,11 @@ The two hypotheses of `sat_to_blockMedianThree_of_cycleMedian` are not proved, s
 ## References
 
 * L. Cunha, I. Sau and U. Souza, *On the complexity of the median and closest permutation
-  problems*, arXiv:2311.17224 v1, Section 2 (the reality and desire diagram and Christie's
-  formula) and Theorem 2 with its proof in Appendix C; published as *On the parameterized
-  complexity of the median and closest problems under some permutation metrics*, Algorithms
-  for Molecular Biology (2024), doi:10.1186/s13015-024-00269-z, Theorem 2.1 and Theorem 4.1.
+  problems*, arXiv:2311.17224 v1, Appendix B (the reality and desire diagram, and Christie's
+  formula as Theorem 8) and Theorem 2 with its proof in Appendix C; published as *On the
+  parameterized complexity of the median and closest problems under some permutation metrics*,
+  Algorithms for Molecular Biology (2024), doi:10.1186/s13015-024-00269-z, Theorem 2.1 and
+  Theorem 4.1.
 * D. A. Christie, *Sorting permutations by block-interchanges*, Information Processing Letters
   60 (1996), 165–169.
 -/
@@ -85,8 +86,8 @@ open Equiv Equiv.Perm MetaMathlibExt.BitstringEncoding
 numbers that sends `a` to the predecessor, in the cyclic word `0 :: y`, of the successor of `a`
 in the cyclic word `0 :: x`. It fixes every number outside these words.
 
-Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, Section 2, the reality and desire
-diagram. -/
+Source: derived here, from the reality and desire diagram of L. Cunha, I. Sau and U. Souza,
+arXiv:2311.17224 v1, Appendix B (Section 2.1 of the published version). -/
 def realityDesireStep (x y : List ℕ) : Perm ℕ := (0 :: y).formPerm⁻¹ * (0 :: x).formPerm
 
 /-- **Cycles of the reality and desire diagram.** Let `x` and `y` be permutations of `1, …, n`
@@ -96,11 +97,12 @@ desire diagram `G(x, y)` has the vertices `+0, -1, +1, …, -n, +n, -(n + 1)`, a
 edge of each kind, so `G(x, y)` splits into alternating cycles. From `+a`, the reality edge and
 then the desire edge lead to `+b`, where `b` is the predecessor in `y` of the successor of `a`
 in `x` (`realityDesireStep`, reading `n + 1` as `0`). So the cycles of `G(x, y)` are the orbits
-of that map on `0, …, n`, and `realityDesireCycles x y` counts them by their least elements:
+of that map `f` on `0, …, n`, and `realityDesireCycles x y` counts them by their least elements:
 the `a ≤ n` with `a ≤ fᵏ(a)` for every `k ≤ n`.
 
-Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, Section 2, the reality and desire
-diagram `G(π, σ)` and its number of cycles `c(G(π, σ))`. -/
+Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, Appendix B, the reality and desire
+diagram `G(π, σ)` and its number of cycles `c(G(π, σ))` (Section 2.1 of the published version);
+the count by the orbits of `f` is derived here. -/
 def realityDesireCycles (x y : List ℕ) : ℕ :=
   ((Finset.range (x.length + 1)).filter fun a =>
     ∀ k < x.length + 1, a ≤ (realityDesireStep x y ^ k) a).card
@@ -273,10 +275,10 @@ of `1, …, n` in one-line form. Then `x` is within `d` block interchanges of `y
 `n + 1 - c(G(x, y)) ≤ 2 * d`, where `c(G(x, y))` is the number of cycles of their reality and
 desire diagram (`realityDesireCycles`).
 
-Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, Section 2 (Christie's formula
-`d_BI(π) = ((n + 1) - c(G(π))) / 2`, Theorem 2.1 of the published version, from D. A.
+Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, Appendix B, Theorem 8 (Christie's
+formula `d_BI(π) = ((n + 1) - c(G(π))) / 2`, Theorem 2.1 of the published version, from D. A.
 Christie, *Sorting permutations by block-interchanges*, Information Processing Letters 60
-(1996)), here for two arbitrary permutations. -/
+(1996)), for two arbitrary permutations as in the proof of Theorem 2 (Appendix C). -/
 theorem within_blockInterchange_iff_realityDesireCycles {n : ℕ} {x y : List ℕ}
     (hx : x.Perm (List.range' 1 n)) (hy : y.Perm (List.range' 1 n)) (d : ℕ) :
     within (.moves .blockInterchange) x y d = true ↔ n + 1 - realityDesireCycles x y ≤ 2 * d := by
@@ -287,11 +289,10 @@ theorem within_blockInterchange_iff_realityDesireCycles {n : ℕ} {x y : List �
 open ClosestSearch in
 /-- **The cycle deficiency is even.** Let `x` and `y` be permutations of `1, …, n` in one-line
 form. Then `n + 1 - c(G(x, y))` is even, where `c(G(x, y))` is the number of cycles of their
-reality and desire diagram (`realityDesireCycles`), so that, by Christie's formula, the
-block-interchange distance from `x` to `y` is `(n + 1 - c(G(x, y))) / 2`.
+reality and desire diagram (`realityDesireCycles`).
 
 Source: derived here, from the definition of the reality and desire diagram in L. Cunha, I. Sau
-and U. Souza, arXiv:2311.17224 v1, Section 2. -/
+and U. Souza, arXiv:2311.17224 v1, Appendix B. -/
 theorem even_sub_realityDesireCycles {n : ℕ} {x y : List ℕ}
     (hx : x.Perm (List.range' 1 n)) (hy : y.Perm (List.range' 1 n)) :
     Even (n + 1 - realityDesireCycles x y) := by
@@ -332,12 +333,14 @@ private lemma fits_median_iff {n : ℕ} {s : List ℕ} (hs : s.Perm (List.range'
 
 /-- **Block-interchange median as a cycle median.** For a list of rows and a budget `t`,
 BLOCK-INTERCHANGE MEDIAN (with no restriction on the number of rows) accepts `(rows, t)` if and
-only if the rows are permutations of one `1, …, n` (`wellFormed`) and some permutation `σ` of
-`1, …, n` has `∑ (n + 1 - c(G(σ, x))) ≤ 2 * t`, summed over the rows `x` with repetitions, where
-`c(G(σ, x))` is the number of cycles of the reality and desire diagram (`realityDesireCycles`).
+only if the list of rows is nonempty, every row is a permutation of `1, …, n`, where `n` is the
+length of the first row (`wellFormed`), and some permutation `σ` of `1, …, n` has
+`∑ (n + 1 - c(G(σ, x))) ≤ 2 * t`, summed over the rows `x` with repetitions, where `c(G(σ, x))`
+is the number of cycles of the reality and desire diagram (`realityDesireCycles`).
 
 Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, proof of Theorem 2 (Appendix C),
-the step from the cycle median to block-interchange median through Christie's formula. -/
+the step from the cycle median to block-interchange median through Christie's formula, there for
+three rows; for any number of rows it is derived here. -/
 theorem accepts_blockInterchange_median_iff (rows : List (List ℕ)) (t : ℕ) :
     accepts (.moves .blockInterchange) .median none (rows, t) = true ↔
       wellFormed rows = true ∧ ∃ s : List ℕ, s.Perm (List.range' 1 (rows.headD []).length) ∧
@@ -349,11 +352,12 @@ theorem accepts_blockInterchange_median_iff (rows : List (List ℕ)) (t : ℕ) :
   · rintro ⟨hw, s, hs, h⟩
     exact ⟨hw, s, hs, (fits_median_iff hs rows (wellFormed_perm hw) t).mpr h⟩
 
-/-- **Cycle median on three rows.** The language of binary instance codes `(rows, k)` with three
-rows that are permutations of one `1, …, n` (`wellFormed`), for which some permutation `σ` of
-`1, …, n` has `c(G(σ, π¹)) + c(G(σ, π²)) + c(G(σ, π³)) ≥ k`, where `c(G(σ, π))` is the number of
-cycles of the reality and desire diagram (`realityDesireCycles`). The median `σ` is an unsigned
-permutation. Failed decoding and ill-formed instances are rejected.
+/-- **Cycle median on three rows.** The language of binary instance codes `(rows, k)`, for a
+natural number `k` and three rows `π¹, π², π³` that are permutations of one `1, …, n`
+(`wellFormed`), for which some permutation `σ` of `1, …, n` has
+`c(G(σ, π¹)) + c(G(σ, π²)) + c(G(σ, π³)) ≥ k`, where `c(G(σ, π))` is the number of cycles of the
+reality and desire diagram (`realityDesireCycles`). The median `σ` is an unsigned permutation.
+Failed decoding and ill-formed instances are rejected.
 
 Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, proof of Theorem 2 (Appendix C),
 the problem CM, whose NP-hardness the source attributes to A. Caprara, *The reversal median
@@ -366,11 +370,11 @@ def cycleMedianThreeLanguage : MetaMathlibExt.ComplexityTheory.DecisionProblem :
       (List.range' 1 (rows.headD []).length).permutations.any fun s =>
         decide (k ≤ (rows.map (realityDesireCycles s)).sum)
 
-/-- **Threshold map from the cycle median to block-interchange median.** A word decoding to
-`(rows, k)` with `k ≤ r (n + 1)`, for `r` rows of length `n` (the length of the first row), maps
-to the code of `(rows, (r (n + 1) - k) / 2)`. A word decoding to a larger `k` maps to the code
-of the instance with no rows and budget zero, which every language of this family rejects. A
-word that does not decode is left unchanged.
+/-- **Threshold map from the cycle median to block-interchange median.** Let `r` be the number
+of rows and `n` the length of the first row. A word decoding to `(rows, k)` with
+`k ≤ r (n + 1)` maps to the code of `(rows, ⌊(r (n + 1) - k) / 2⌋)`. A word decoding to a larger
+`k` maps to the code of the instance with no rows and budget zero. A word that does not decode is
+left unchanged.
 
 Source: derived here, for the reduction `CM ≤p BIM` in the proof of Theorem 2 (Appendix C) of
 L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1. -/
@@ -404,8 +408,7 @@ private lemma even_sum_sub {n : ℕ} {s : List ℕ} (hs : s.Perm (List.range' 1 
 
 /-- **The threshold map preserves answers.** For every binary word `w`, the three-row cycle
 median language accepts `w` exactly when the three-row BLOCK-INTERCHANGE MEDIAN language accepts
-its image under `cycleMedianToBlockMedian`. This uses Christie's formula; the map is not shown
-here to run in polynomial time.
+its image under `cycleMedianToBlockMedian`.
 
 Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, proof of Theorem 2 (Appendix C):
 `CM ≤p BIM` because `d_BI(σ, πⁱ) = (n + 1 - c(G(σ, πⁱ))) / 2`. -/
@@ -457,7 +460,7 @@ theorem cycleMedianThreeLanguage_eq (w : List Bool) :
 reduces in polynomial time to the cycle median on three rows (`cycleMedianThreeLanguage`), and
 the threshold map `cycleMedianToBlockMedian` runs in polynomial time, then SAT reduces in
 polynomial time to BLOCK-INTERCHANGE MEDIAN on three rows, the statement of
-`sat_to_blockMedianThree`. Neither hypothesis is proved here.
+`sat_to_blockMedianThree`.
 
 Source: L. Cunha, I. Sau and U. Souza, arXiv:2311.17224 v1, Theorem 2 and its proof in Appendix
 C, the step `CM ≤p BIM`. -/

@@ -22,8 +22,10 @@ example : realityDesireCycles [1, 2] [1, 2] = 3 := by decide
 example : realityDesireCycles [2, 1] [1, 2] = 1 := by decide
 example : realityDesireCycles [3, 1, 2] [1, 2, 3] = 2 := by decide
 
--- Reality edges come from the first word and desire edges from the second.
-example : realityDesireCycles [1, 2, 3] [3, 1, 2] = 2 := by decide
+-- A pair with neither word the identity: the cycle count and the move search agree.
+example : realityDesireCycles [3, 1, 4, 2] [2, 4, 1, 3] = 1 := by decide
+example : within (.moves .blockInterchange) [3, 1, 4, 2] [2, 4, 1, 3] 1 = false := by decide
+example : within (.moves .blockInterchange) [3, 1, 4, 2] [2, 4, 1, 3] 2 = true := by decide
 
 -- Christie's formula agrees with the move search on a small pair, in both directions.
 example : within (.moves .blockInterchange) [3, 1, 2] [1, 2, 3] 1 = true :=
@@ -52,6 +54,7 @@ example : within (.moves .blockInterchange) [2, 1, 4, 3] [1, 2, 3, 4] 2 = true :
 
 -- Both agree with the move search itself.
 example : within (.moves .blockInterchange) [2, 1, 4, 3] [1, 2, 3, 4] 1 = false := by decide
+example : within (.moves .blockInterchange) [2, 1, 4, 3] [1, 2, 3, 4] 2 = true := by decide
 example : within (.moves .blockInterchange) [3, 2, 1] [1, 2, 3] 1 = true := by decide
 
 -- The median characterization on two rows: the center `[1, 2]` costs `0 + 2 = 2 ≤ 2 * 1`.
@@ -66,6 +69,14 @@ example : accepts (.moves .blockInterchange) .median none ([[1, 2], [1, 3]], 5) 
 example : cycleMedianToBlockMedian (bitEncode (([[1, 2], [1, 2], [2, 1]], 7) : Instance)) =
     bitEncode (([[1, 2], [1, 2], [2, 1]], 1) : Instance) := by
   simp [cycleMedianToBlockMedian]
+
+-- A word that does not decode is left unchanged, and both languages reject it.
+example : cycleMedianToBlockMedian [true] = [true] := by decide
+example : cycleMedianThreeLanguage [true] = false := by decide
+
+-- Wrong arity: two rows are rejected, whatever the threshold.
+example : cycleMedianThreeLanguage (bitEncode (([[1, 2], [2, 1]], 0) : Instance)) = false := by
+  simp [cycleMedianThreeLanguage]
 
 -- A threshold above `3 (n + 1)` goes to the empty instance.
 example : cycleMedianToBlockMedian (bitEncode (([[1, 2], [1, 2], [2, 1]], 10) : Instance)) =
