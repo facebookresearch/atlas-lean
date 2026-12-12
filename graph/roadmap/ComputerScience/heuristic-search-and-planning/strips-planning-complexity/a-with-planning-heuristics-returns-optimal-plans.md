@@ -32,12 +32,13 @@ A good expansion adds a page for each pending prerequisite below and links it un
 - [Delete relaxation](delete-relaxation.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The maximum heuristic h_max](h-max-heuristic.md)
-- [LM-cut heuristic](lm-cut-heuristic.md)
+- [The LM-cut heuristic](the-lm-cut-heuristic.md)
 
 ## Proof depends on
 
 - [h_max is admissible](h-max-is-admissible.md)
 - [Max and additive costs, reachability and consistency](max-and-additive-costs-reachability-and-consistency.md)
+- [LM-cut lies between h_max and h+](lm-cut-lies-between-h-max-and-h-plus.md)
 - [A* graph search: consistency, monotone f and reopening](../a-search-algorithm/a-graph-search-consistency-monotone-f-and-reopening.md)
 - [A* tree search is optimal under an admissible heuristic](../a-search-algorithm/a-tree-search-is-optimal-under-an-admissible-heuristic.md)
 
