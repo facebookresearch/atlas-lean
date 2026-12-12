@@ -2,13 +2,15 @@
 
 Let $F$ be Thompson's group and let $[F,F]$ denote its commutator subgroup. The quotient $F/[F,F]$ is isomorphic to the additive group $\mathbb Z\oplus\mathbb Z$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Thompson's group $F$ by its standard presentation](thompson-f.md)
 - [Abelianization of a group](../../../../GroupTheory/commutators-and-engel-conditions/abelianization.md)
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Relators of Thompson's group $F$](thompson-relators.md)
 
