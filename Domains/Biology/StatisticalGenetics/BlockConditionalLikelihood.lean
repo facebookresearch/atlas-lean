@@ -1,0 +1,245 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Domains.Biology.StatisticalGenetics.LDScore
+public import Mathlib.Probability.Kernel.CondDistrib
+public import Mathlib.Probability.CondVar
+public import Mathlib.Probability.Distributions.Bernoulli
+public import Mathlib.Probability.Independence.Basic
+import Mathlib.MeasureTheory.Integral.Pi
+import MathlibExt.Probability.CovarianceLinearMap
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
+/-!
+# Conditional moments for a block of marginal association effects
+
+For the block design `X`, block effects `β` and remainder `R = X₋ᵦ β₋ᵦ + ε`, the
+phenotype is `X β + R`. The repaired moment calculation uses the covariance across
+*individuals* of `R` given `(X, β)`, not just the variance of each individual.
+The four-sign example separates these conditions even for exactly orthogonal LD blocks.
+No Gaussian approximation is asserted.
+-/
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory Matrix
+open MathlibExt.Biology.StatisticalGenetics.LDScore
+
+namespace Domains.Biology.StatisticalGenetics.BlockConditionalLikelihood
+
+variable {n p : ℕ}
+
+/-- For a real block design `X` with `n` rows and phenotype vector `y`, the marginal
+association scores are `Xᵀ y / n` (zero when `n = 0` by totalized division).
+
+Sources: Hu et al., “Leveraging functional annotations in genetic risk prediction for human
+complex diseases” (2017), Methods, “Calculation of posterior effect sizes”,
+https://doi.org/10.1371/journal.pcbi.1005589. -/
+noncomputable def blockScore (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) : Fin p → ℝ :=
+  ((n : ℝ)⁻¹ • Xᵀ) *ᵥ y
+
+private theorem score_split (X : Matrix (Fin n) (Fin p) ℝ) (β : Fin p → ℝ) (r : Fin n → ℝ) :
+    blockScore X (X *ᵥ β + r) = (ldCorr X : Matrix _ _ _) *ᵥ β + blockScore X r := by
+  have h : ((n : ℝ)⁻¹ • Xᵀ) * X = ldCorr X := by
+    ext i j
+    simp [Matrix.smul_mul, Matrix.mul_apply, ldCorr, div_eq_inv_mul]
+  rw [blockScore, Matrix.mulVec_add, Matrix.mulVec_mulVec, h, blockScore]
+
+private theorem fiber_moments (X : Matrix (Fin n) (Fin p) ℝ) (H : ℝ)
+    (Q : Measure (Fin n → ℝ)) [IsProbabilityMeasure Q]
+    (hL : ∀ k, MemLp (fun r : Fin n → ℝ => r k) 2 Q)
+    (h0 : ∀ k, (∫ r, r k ∂Q) = 0)
+    (hC : ∀ k l, cov[fun r => r k, fun r => r l; Q] = if k = l then 1 - H else 0) :
+    (∀ i, (∫ r, blockScore X r i ∂Q) = 0) ∧
+    ∀ i j, (∫ r, blockScore X r i * blockScore X r j ∂Q) = (1 - H) / n * ldCorr X i j := by
+  let A : Matrix (Fin p) (Fin n) ℝ := (n : ℝ)⁻¹ • Xᵀ
+  have hmean (i : Fin p) : (∫ r, blockScore X r i ∂Q) = 0 := by
+    change (∫ r, ∑ k, A i k * r k ∂Q) = 0
+    rw [integral_finsetSum _ (fun k _ => ((hL k).integrable (by norm_num)).const_mul _)]
+    simp [integral_const_mul, h0]
+  refine ⟨hmean, fun i j => ?_⟩
+  have hc := EarthScience.covariance_linear_map (J := A) (X := id) hL i j
+  change cov[fun r => blockScore X r i, fun r => blockScore X r j; Q] = _ at hc
+  rw [covariance] at hc
+  simp only [hmean, sub_zero] at hc
+  rw [hc]
+  simp only [id_eq, hC, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [A, Matrix.smul_apply, smul_eq_mul, Matrix.transpose_apply, ldCorr, div_eq_mul_inv,
+    Finset.sum_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun _ _ => by ring
+
+private theorem descend {Ω : Type*} {m₀ m₁ m₂ : MeasurableSpace Ω} {P : Measure[m₀] Ω}
+    [IsProbabilityMeasure P] {f u : Ω → ℝ} (h₁ : m₁ ≤ m₂) (h₂ : m₂ ≤ m₀)
+    (hu : StronglyMeasurable[m₁] u) (h : P[f | m₂] =ᵐ[P] u) : P[f | m₁] =ᵐ[P] u := by
+  have hui : Integrable u P := integrable_condExp.congr h
+  exact (condExp_condExp_of_le h₁ h₂).symm.trans ((condExp_congr_ae h).trans
+    (Filter.EventuallyEq.of_eq (condExp_of_stronglyMeasurable (h₁.trans h₂) hu hui)))
+
+/-- Let `P` be a probability measure, `Z = (X, β)` a measurable random real `n × p` block
+matrix and block-effect vector, and `R` the almost-everywhere measurable residual vector
+(outside-block genetic signal plus environmental noise). Write `D = XᵀX/n`, `Y = Xβ + R`,
+`S = XᵀY/n` and `u = Dβ`. Suppose that, almost surely, the conditional law of `R` given
+`Z` has square-integrable coordinates, zero means and covariance `(1 − H) I`, where `H`
+is the block heritability parameter. Assume each score and each product of the residual
+scores `XᵀR/n` is integrable under `P`. Then given **only `(D, β)`**, the conditional means
+of `S` are `u` and the conditional centered cross moments are `(1 − H)D/n`, entry by entry
+almost surely. No definiteness of `D` is needed; for `n = 0` the scores and `D` are zero.
+
+Sources: Hu et al. (2017), Methods, “Calculation of posterior effect sizes”,
+https://doi.org/10.1371/journal.pcbi.1005589. The sufficient conditional residual moment
+hypotheses and the passage from the design to its Gram matrix are explicit in this derivation. -/
+theorem block_conditional_moments {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (Z : Ω → (Fin n → Fin p → ℝ) × (Fin p → ℝ)) (hZ : Measurable Z)
+    (R : Ω → Fin n → ℝ) (hR : AEMeasurable R P) (H : ℝ)
+    (hQ : ∀ᵐ ω ∂P, let Q := condDistrib R Z P (Z ω)
+      (∀ k, MemLp (fun r : Fin n → ℝ => r k) 2 Q) ∧ (∀ k, (∫ r, r k ∂Q) = 0) ∧
+      ∀ k l, cov[fun r => r k, fun r => r l; Q] = if k = l then 1 - H else 0)
+    (hS : ∀ i, Integrable (fun ω => blockScore (Z ω).1 ((Z ω).1 *ᵥ (Z ω).2 + R ω) i) P)
+    (hRR : ∀ i j, Integrable (fun ω => blockScore (Z ω).1 (R ω) i *
+      blockScore (Z ω).1 (R ω) j) P) :
+    let D := fun ω => ldCorr (Z ω).1
+    let m := MeasurableSpace.comap (fun ω => (D ω, (Z ω).2)) inferInstance
+    let S := fun ω => blockScore (Z ω).1 ((Z ω).1 *ᵥ (Z ω).2 + R ω)
+    let u := fun ω => (D ω : Matrix _ _ _) *ᵥ (Z ω).2
+    (∀ i, P[fun ω => S ω i | m] =ᵐ[P] fun ω => u ω i) ∧
+      ∀ i j, P[fun ω => (S ω i - u ω i) * (S ω j - u ω j) | m] =ᵐ[P]
+        fun ω => (1 - H) / n * D ω i j := by
+  classical
+  let T := (Fin n → Fin p → ℝ) × (Fin p → ℝ)
+  let U := (Fin p → Fin p → ℝ) × (Fin p → ℝ)
+  let g : T → U := fun z => (ldCorr z.1, z.2)
+  let V := g ∘ Z
+  let mZ := MeasurableSpace.comap Z inferInstance
+  let m := MeasurableSpace.comap V inferInstance
+  have hg : Measurable g := by dsimp [g, ldCorr]; fun_prop
+  have hm : m ≤ mZ := (hg.comp (Measurable.of_comap_le (le_refl mZ))).comap_le
+  have hV : Measurable[m] V := Measurable.of_comap_le le_rfl
+  let S : T × (Fin n → ℝ) → Fin p → ℝ := fun w => blockScore w.1.1 (w.1.1 *ᵥ w.1.2 + w.2)
+  let E : T × (Fin n → ℝ) → Fin p → ℝ := fun w => blockScore w.1.1 w.2
+  have hSm (i : Fin p) : Measurable (fun w => S w i) := by
+    dsimp [S, blockScore, Matrix.mulVec, dotProduct]; fun_prop
+  have hEm (i : Fin p) : Measurable (fun w => E w i) := by
+    dsimp [E, blockScore, Matrix.mulVec, dotProduct]; fun_prop
+  have hf := hQ.mono fun ω h => fiber_moments (Z ω).1 H _ h.1 h.2.1 h.2.2
+  constructor
+  · intro i
+    have hu : Measurable (fun v : U => ((v.1 : Matrix _ _ _) *ᵥ v.2) i) := by
+      dsimp [Matrix.mulVec, dotProduct]; fun_prop
+    apply descend hm hZ.comap_le (hu.comp hV).stronglyMeasurable
+    apply (condExp_prod_ae_eq_integral_condDistrib hZ hR (hSm i).stronglyMeasurable (hS i)).trans
+    filter_upwards [hf, hQ] with ω h q
+    simp only [S, score_split, Pi.add_apply]
+    rw [integral_add (integrable_const _) ?_, integral_const, probReal_univ, one_smul, h.1, add_zero]
+    exact integrable_finsetSum _ fun k _ => ((q.1 k).integrable (by norm_num)).const_mul _
+  · intro i j
+    have hv : Measurable (fun v : U => (1 - H) / n * v.1 i j) := by fun_prop
+    apply descend hm hZ.comap_le (hv.comp hV).stronglyMeasurable
+    have hs := condExp_prod_ae_eq_integral_condDistrib hZ hR
+      ((hEm i).mul (hEm j)).stronglyMeasurable (hRR i j)
+    simp only [score_split, Pi.add_apply, add_sub_cancel_left]
+    exact hs.trans (hf.mono fun ω h => h.2 i j)
+
+namespace OrthogonalBlocks
+
+private def sign (b : Bool) : ℝ := if b then 1 else -1
+
+private noncomputable abbrev coin := bernoulliMeasure true false (⟨1 / 2, by constructor <;> norm_num⟩)
+
+/-- The law of four independent fair bits, the product of four equal-weight Bernoulli measures.
+
+Sources: The finite counterexample to the block variance in Hu et al. (2017), Methods,
+“Calculation of posterior effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589,
+is derived here. -/
+noncomputable def law : Measure (Fin 4 → Bool) := Measure.pi fun _ => coin
+
+/-- For four bits `w`, convert bits zero and one to signs `s,t` (true gives `+1`) and take
+columns `s(1,1,−1,−1)` and `t(1,−1,1,−1)`. Each column forms its own one-marker block.
+
+Sources: Counterexample derived here for Hu et al. (2017), Methods, “Calculation of posterior
+effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589. -/
+def design (w : Fin 4 → Bool) : Matrix (Fin 4) (Fin 2) ℝ :=
+  !![sign (w 0), sign (w 1); sign (w 0), -sign (w 1);
+    -sign (w 0), sign (w 1); -sign (w 0), -sign (w 1)]
+
+/-- For four bits `w`, the marker effects are `3u/5, 4v/5`, with signs `u,v` from bits two
+and three respectively (true gives `+1`). Environmental noise is identically zero.
+
+Sources: Counterexample derived here for Hu et al. (2017), Methods, “Calculation of posterior
+effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589. -/
+noncomputable def effects (w : Fin 4 → Bool) : Fin 2 → ℝ :=
+  ![3 / 5 * sign (w 2), 4 / 5 * sign (w 3)]
+
+private theorem geometry (w : Fin 4 → Bool) :
+    let X := design w
+    let Y := X *ᵥ effects w
+    IsStandardized X ∧ ldCorr X 0 1 = 0 ∧ (∑ k, Y k) = 0 ∧ (∑ k, Y k ^ 2) = 4 ∧
+      blockScore X Y 0 = effects w 0 := by
+  dsimp only
+  have sq (i : Fin 4) : sign (w i) ^ 2 = 1 := by cases h : w i <;> norm_num [sign, h]
+  have calc_all : ∀ j : Fin 2, (∑ i, design w i j) = 0 ∧ (∑ i, design w i j ^ 2) = 4 := by
+    intro j
+    fin_cases j <;> simp [design, Fin.sum_univ_succ, sq] <;> ring
+  refine ⟨calc_all, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [design, effects, blockScore, Matrix.mulVec, dotProduct, ldCorr, Fin.sum_univ_succ] <;>
+    ring_nf <;> simp [sq] <;> ring
+
+/-- **Four individuals, two uncorrelated markers.** Under the product law of four fair bits, the
+bits determining the two design columns and the two effects are independent, and both effects
+are centered. At every outcome, the design and the phenotype `Y = Xβ` are standardized
+(zero column sums and sums of squares four), the columns are orthogonal, and the first
+marginal score equals the first effect. Its conditional variance given that effect and its
+sample LD is identically zero. The first effect has variance `9/25`; at every outcome the
+proposed `(1 − Var(β₁)) D₁₁ / 4` is instead `4/25`.
+
+Sources: Hu et al. (2017), Methods, “Heritability partition” and “Calculation of posterior
+effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589, p. 9, block variance display.
+The counterexample to inferring that display from the stated assumptions is derived here. -/
+theorem conditional_variance_counterexample :
+    let β := fun w => effects w 0
+    let D := fun w => ldCorr (design w) 0 0
+    let Y := fun w => design w *ᵥ effects w
+    let S := fun w => blockScore (design w) (Y w) 0
+    let m := MeasurableSpace.comap (fun w => (β w, D w)) inferInstance
+    iIndepFun (fun (i : Fin 4) (w : Fin 4 → Bool) => w i) law ∧
+    (∀ k, (∫ w, effects w k ∂law) = 0) ∧
+    (∀ w, IsStandardized (design w) ∧ ldCorr (design w) 0 1 = 0 ∧
+      (∑ k, Y w k) = 0 ∧ (∑ k, Y w k ^ 2) = 4 ∧ S w = β w) ∧
+    Var[S; law | m] = 0 ∧ Var[β; law] = 9 / 25 ∧
+    ∀ w, (1 - Var[β; law]) / 4 * D w = 4 / 25 := by
+  letI : IsProbabilityMeasure law := by unfold law; infer_instance
+  dsimp only
+  have hmean (c : ℝ) (i : Fin 4) : (∫ w, c * sign (w i) ∂law) = 0 := by
+    unfold law
+    rw [integral_comp_eval (f := fun b => c * sign b) (measurable_of_finite _).aestronglyMeasurable]
+    simp [coin, integral_bernoulliMeasure, sign, smul_eq_mul]
+    ring
+  have hm (j : Fin 2) : (∫ w, effects w j ∂law) = 0 := by
+    fin_cases j <;> apply hmean
+  have hv : Var[fun w => effects w 0; law] = 9 / 25 := by
+    rw [variance_eq_integral (measurable_of_finite _).aemeasurable, hm]
+    have hsq (w : Fin 4 → Bool) : (effects w 0 - 0) ^ 2 = 9 / 25 := by
+      cases h : w 2 <;> norm_num [effects, sign, h]
+    simp [hsq]
+  refine ⟨iIndepFun_pi (X := fun _ => id) (fun _ => measurable_id.aemeasurable), hm,
+    geometry, ?_, hv, fun w => ?_⟩
+  · let B := fun w => (effects w 0, ldCorr (design w) 0 0)
+    let m := MeasurableSpace.comap B inferInstance
+    have hb : Measurable[m] B := Measurable.of_comap_le le_rfl
+    have hs : (fun w => blockScore (design w) (design w *ᵥ effects w) 0) = fun w => effects w 0 :=
+      funext fun w => (geometry w).2.2.2.2
+    rw [hs, condVar, condExp_of_stronglyMeasurable (measurable_of_finite B).comap_le
+      (measurable_fst.comp hb).stronglyMeasurable Integrable.of_finite]
+    simp
+  · rw [hv, (geometry w).1.ldCorr_self (by decide)]
+    norm_num
+
+end OrthogonalBlocks
+end Domains.Biology.StatisticalGenetics.BlockConditionalLikelihood
