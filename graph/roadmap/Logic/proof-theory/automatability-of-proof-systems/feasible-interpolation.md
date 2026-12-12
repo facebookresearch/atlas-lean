@@ -8,14 +8,12 @@ A propositional proof system $S$, refuting formulas of its own language, **admit
 
 Bonet, Pitassi and Raz (§1, pp. 1939–1940) require the existence of a polynomial-size circuit for an interpolation function. Their definition does not require an algorithm that takes the refutation as input and produces the circuit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - Finite Boolean circuits on the shared variables, with size measured by a fixed finite gate basis.
 - [Cook–Reckhow propositional proof systems](../../propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
