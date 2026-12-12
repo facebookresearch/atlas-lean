@@ -58,8 +58,9 @@ those two clauses are left to a later pull request that adds them; nothing here 
 them.
 
 Source: Piotr Biler and Lorenzo Brandolese, "On the parabolic-elliptic limit of the doubly
-parabolic Keller-Segel system modelling chemotaxis", arXiv:0804.1000 (2008), Theorems 2.1, 3.1,
-4.1 and 4.2, https://doi.org/10.48550/arXiv.0804.1000.
+parabolic Keller-Segel system modelling chemotaxis", Studia Mathematica 193 (2009), no. 3,
+241-261; preprint arXiv:0804.1000 (2008), Theorems 2.1, 3.1, 4.1 and 4.2, whose numbering the
+statements below follow, https://doi.org/10.48550/arXiv.0804.1000.
 -/
 
 @[expose] public section
@@ -149,7 +150,8 @@ none of them depending on the datum or on `τ`, such that the following four cla
 The `L¹` bounds are those of the source: uniform in time, for each solution separately, and
 the source states no bound uniform in `τ`.
 
-Source: Biler and Brandolese (2008), Theorems 2.1, 3.1, 4.1 and 4.2. -/
+Source: Biler and Brandolese, Studia Mathematica 193 (2009), no. 3, 241-261 (preprint
+arXiv:0804.1000), Theorems 2.1, 3.1, 4.1 and 4.2. -/
 theorem_wanted mild_solutions_and_parabolicElliptic_limit :
     ∃ ε β ε' β' ε'' ε₁ β₁ : ℝ,
       0 < ε ∧ 0 < β ∧ 0 < ε' ∧ 0 < β' ∧ 0 < ε'' ∧ 0 < ε₁ ∧ 0 < β₁ ∧
