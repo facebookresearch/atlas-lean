@@ -57,7 +57,9 @@ def normalizeKey (H : List UInt8 → List UInt8) (B : ℕ) (K : List UInt8) : Li
   let k := if B < K.length then H K else K
   k ++ List.replicate (B - k.length) 0
 
-/-- HMAC with the inner pad `0x36` and outer pad `0x5c`, each repeated `B` times. -/
+/-- HMAC with the inner pad `0x36` and outer pad `0x5c`, each repeated `B` times. The prepared key
+`normalizeKey H B K` has `B` bytes when a hashed key fits in a block, that is when the digest has
+at most `B` bytes (`length_normalizeKey`). -/
 def tag (H : List UInt8 → List UInt8) (B : ℕ) (K m : List UInt8) : List UInt8 :=
   let k := normalizeKey H B K
   H (List.zipWith UInt8.xor k (List.replicate B 0x5c) ++
@@ -69,11 +71,11 @@ def counter4 (i : ℕ) : List UInt8 :=
 
 /-- The mask generation function MGF1: the first `ℓ` bytes of
 `H (z ++ counter4 0) ++ H (z ++ counter4 1) ++ ...`, where `d` is the digest size of `H`
-(the `⌈ℓ / d⌉` first blocks are computed). -/
+(the `⌈ℓ / d⌉` first blocks are computed). RFC 8017 requires `ℓ ≤ 2^32 * d`; beyond that bound
+`counter4` wraps around modulo `2^32`. -/
 def mgf1 (H : List UInt8 → List UInt8) (d : ℕ) (z : List UInt8) (ℓ : ℕ) : List UInt8 :=
   ((List.range ((ℓ + d - 1) / d)).flatMap fun i => H (z ++ counter4 i)).take ℓ
 
-set_option linter.unusedVariables false in
 /-- **HMAC and its related mask generation function MGF1.** For an iterated hash with
 block size `B` bytes and digest size `d` bytes, HMAC hashes keys longer than `B`, zero-pads
 the resulting key to `B` bytes, and computes
@@ -91,7 +93,7 @@ Sources: H. Krawczyk, M. Bellare and R. Canetti, RFC 2104 (1997), Section 2;
 D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023).
 The MGF1 counter convention and length bound are specified in RFC 8017 (2016),
 Appendix B.2.1. -/
-noncomputable def hmacAndMGF1 (B d : ℕ) (hd : 0 < d) (hdB : d ≤ B)
+noncomputable def hmacAndMGF1 (B d : ℕ) (_hd : 0 < d) (_hdB : d ≤ B)
     (compress : List.Vector UInt8 d × List.Vector UInt8 B → List.Vector UInt8 d)
     (iv : List.Vector UInt8 d) (lenBlock : ℕ → List.Vector UInt8 B)
     (toBlocks : List UInt8 → List (List.Vector UInt8 B)) (gen : PMF (List UInt8)) :
@@ -111,6 +113,7 @@ noncomputable def hmacAndMGF1 (B d : ℕ) (hd : 0 < d) (hdB : d ≤ B)
 
 /-! ### Lengths and correctness -/
 
+/-- The counter of MGF1 has four bytes. -/
 @[simp]
 theorem length_counter4 (i : ℕ) : (counter4 i).length = 4 := by
   simp [counter4]
