@@ -256,7 +256,8 @@ noncomputable def gibbsEnergy (q : PredictivePosterior m n k)
 
 /-- **Relative precision of policies and outcomes.**
 `β = E_Q[log Q(π | s_τ, A)] / E_Q[log P(o_τ | s_τ, A)]`, both expectations taken under the full
-predictive approximate posterior `Q(o_τ, s_τ, A, π)`.
+predictive approximate posterior `Q(o_τ, s_τ, A, π)`. When the denominator is `0`, `β` is `0`
+(`x / 0 = 0`); the source leaves `β` undefined there.
 
 Source: L. Da Costa, T. Parr, N. Sajid, S. Veselic, V. Neacsu and K. Friston,
 "Active inference on discrete state-spaces: a synthesis", Journal of Mathematical Psychology
@@ -271,7 +272,8 @@ likelihood matrices.
 
 1. For every policy, the expected free energy `G(π)` is the risk plus the ambiguity, the expected
    entropy `E_{Q(s_τ, A | π)} H[P(o_τ | s_τ, A)]` of outcomes given the final state and matrix.
-2. The relative precision `β = E_Q[log Q(π | s_τ, A)] / E_Q[log P(o_τ | s_τ, A)]` is nonnegative.
+2. The relative precision `β = E_Q[log Q(π | s_τ, A)] / E_Q[log P(o_τ | s_τ, A)]` is nonnegative
+   (it is `0` when the denominator is `0`, where the source leaves it undefined).
 3. (Steady state.) If `E_Q[log P(o_τ | s_τ, A)] ≠ 0` and `D_KL[Q(s_τ, A) ‖ P(s_τ, A)]` is finite,
    then the expected surprisal of policies equals the expected Gibbs energy,
    `E_Q[-log Q(π)] = E_Q[G(π; β)]`, if and only if `Q(s_τ, A) = P(s_τ, A)`.
@@ -279,9 +281,7 @@ likelihood matrices.
    alone, `G(π; 0) = D_KL[Q(s_τ, A | π) ‖ P(s_τ, A)]` (KL control).
 
 The source divides by `E_Q[log P(o_τ | s_τ, A)]` to define `β`, so the steady-state clause
-assumes that it is nonzero. Divergences enter `G` as real numbers (`toReal`). The source's further
-assertion that every softmax posterior `Q(π) = σ(-G(π; β))` with `β ≥ 0` describes a system that
-reaches a steady state is not part of this statement.
+assumes that it is nonzero. Divergences enter `G` as real numbers (`toReal`).
 
 Source: L. Da Costa, T. Parr, N. Sajid, S. Veselic, V. Neacsu and K. Friston,
 "Active inference on discrete state-spaces: a synthesis", Journal of Mathematical Psychology
