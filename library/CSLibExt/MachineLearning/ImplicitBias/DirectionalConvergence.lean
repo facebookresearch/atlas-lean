@@ -1775,10 +1775,11 @@ private theorem tendsto_one_add_log_div :
 
 /-- **Implicit bias of gradient descent on separable data.** Let `φ` be a loss in the class
 `IsSmoothTailLoss φ φ' β c a μp μm up um` (positive, increasing, tending to `0` at `-∞`,
-`β`-smooth, with a derivative that has a tight exponential tail), `z` separable data, and `L` a
-bound with `(1/n) ∑ i, ⟪v, z i⟫ ^ 2 ≤ L ‖v‖ ^ 2` for all `v`. For gradient descent
+`β`-smooth, with a derivative bounded below by a positive constant on each `[S, ∞)` and with a
+tight exponential tail), `z` separable data, and `L` a bound with
+`(1/n) ∑ i, ⟪v, z i⟫ ^ 2 ≤ L ‖v‖ ^ 2` for all `v`. For gradient descent
 `w (t + 1) = w t - η ∇ (genLoss φ z) (w t)` from any `w₀` with a step `η > 0` such that
-`η β L < 2`, and `u₀` the max-margin direction: `w t ≠ 0` from some step on, and
+`η β L < 2`, and `u₀` the max-margin direction: `w t ≠ 0` from some step on, `‖w t‖ → ∞`, and
 `w t / ‖w t‖ → u₀`.
 
 Soudry et al. (2018), Theorem 3, for the per-sample vectors `z i = -y i • x i`, in the variable
@@ -1790,6 +1791,7 @@ theorem eventually_ne_zero_and_tendsto_normalize_gdGenFrom [FiniteDimensional �
     (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2) (w₀ : V) {η : ℝ} (hη : 0 < η)
     (hηβ : η * β * L < 2) {u₀ : V} (hu₀ : IsMaxMarginDir z u₀) :
     (∃ T : ℕ, ∀ t : ℕ, T ≤ t → gdGenFrom φ' z η w₀ t ≠ 0) ∧
+      Tendsto (fun t => ‖gdGenFrom φ' z η w₀ t‖) atTop atTop ∧
       Tendsto (fun t => ‖gdGenFrom φ' z η w₀ t‖⁻¹ • gdGenFrom φ' z η w₀ t) atTop (𝓝 u₀) := by
   obtain ⟨D, hD⟩ := exists_norm_smul_gdGenFrom_sub_le_log_log z h hsep hL w₀ hη hηβ hu₀
   obtain ⟨_, ha, _, _, _, _, _, _⟩ := h.tail
@@ -1830,13 +1832,23 @@ theorem eventually_ne_zero_and_tendsto_normalize_gdGenFrom [FiniteDimensional �
   have hevx : ∀ᶠ t in atTop, 3 ≤ t ∧ (1 / 2 : ℝ) < ‖x t‖ :=
     hev3.and (hxn.eventually (lt_mem_nhds (by norm_num)))
   obtain ⟨T, hT⟩ := eventually_atTop.mp hevx
-  refine ⟨⟨T, fun t ht hw0 => ?_⟩, ?_⟩
+  refine ⟨⟨T, fun t ht hw0 => ?_⟩, ?_, ?_⟩
   · obtain ⟨_, h2⟩ := hT t ht
     have : x t = 0 := by
       change (k / Real.log (t : ℝ)) • gdGenFrom φ' z η w₀ t = 0
       rw [hw0, smul_zero]
     rw [this, norm_zero] at h2
     norm_num at h2
+  · -- `‖w t‖ = (log t / k) ‖x t‖`, with `log t / k → ∞` and `‖x t‖ → 1`
+    have hprod := (hlogt.atTop_div_const hk0).atTop_mul_pos one_pos hxn
+    refine hprod.congr' ?_
+    filter_upwards [hev3] with t ht
+    have h3 : (3 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
+    have hl0 : 0 < Real.log (t : ℝ) := by linarith [one_lt_log_of_three_le h3]
+    change Real.log (t : ℝ) / k * ‖(k / Real.log (t : ℝ)) • gdGenFrom φ' z η w₀ t‖
+      = ‖gdGenFrom φ' z η w₀ t‖
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hk0 hl0)]
+    field_simp
   · have hlim := (hxn.inv₀ one_ne_zero).smul hxu
     rw [inv_one, one_smul] at hlim
     refine hlim.congr' ?_

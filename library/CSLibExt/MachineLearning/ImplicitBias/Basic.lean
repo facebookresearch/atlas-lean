@@ -223,19 +223,39 @@ private theorem wsum_single (z : Fin n → V) (i : Fin n) : wsum z (Pi.single i 
   · intro h
     exact absurd (Finset.mem_univ i) h
 
-set_option linter.deprecated false in
 /-- The point of smallest norm among the convex combinations of the `-z i`: weights `l` and
 the point `p = -∑ l i • z i` with `‖p‖² ≤ -⟪p, z i⟫` for every `i`. -/
 theorem exists_min_norm_comb [NeZero n] (z : Fin n → V) :
     ∃ (l : Fin n → ℝ) (p : V), (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1 ∧ p = -∑ i, l i • z i ∧
       ∀ i, ‖p‖ ^ 2 ≤ -inner ℝ p (z i) := by
-  have hK : IsCompact (wsum z '' stdSimplex ℝ (Fin n)) :=
-    (isCompact_stdSimplex ℝ (Fin n)).image (continuous_wsum z)
-  have hC : Convex ℝ (wsum z '' stdSimplex ℝ (Fin n)) :=
-    (convex_stdSimplex ℝ (Fin n)).is_linear_image (isLinearMap_wsum z)
-  have hmem : ∀ i : Fin n, -z i ∈ wsum z '' stdSimplex ℝ (Fin n) := fun i =>
-    ⟨Pi.single i 1, single_mem_stdSimplex ℝ i, wsum_single z i⟩
-  have hne : (wsum z '' stdSimplex ℝ (Fin n)).Nonempty :=
+  set S : Set (Fin n → ℝ) := {l | (∀ i, 0 ≤ l i) ∧ ∑ i, l i = 1} with hS
+  have hSc : IsCompact S := by
+    refine Metric.isCompact_of_isClosed_isBounded ?_
+      ((Metric.isBounded_Icc (0 : Fin n → ℝ) 1).subset fun l hl => ⟨hl.1, fun i => ?_⟩)
+    · have e : S = (⋂ i : Fin n, {l : Fin n → ℝ | (0 : ℝ) ≤ l i}) ∩
+          {l : Fin n → ℝ | ∑ i, l i = 1} := by
+        ext l
+        simp [hS]
+      rw [e]
+      exact (isClosed_iInter fun i : Fin n =>
+          isClosed_le continuous_const (continuous_apply (A := fun _ : Fin n => ℝ) i)).inter
+        (isClosed_eq (continuous_finsetSum _ fun i _ =>
+          continuous_apply (A := fun _ : Fin n => ℝ) i) continuous_const)
+    · change l i ≤ 1
+      rw [← hl.2]
+      exact Finset.single_le_sum (fun j _ => hl.1 j) (Finset.mem_univ i)
+  have hSv : Convex ℝ S := by
+    intro x hx y hy a b ha hb hab
+    refine ⟨fun i => ?_, ?_⟩
+    · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      exact add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i))
+    · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
+        ← Finset.mul_sum, hx.2, hy.2, mul_one, hab]
+  have hK : IsCompact (wsum z '' S) := hSc.image (continuous_wsum z)
+  have hC : Convex ℝ (wsum z '' S) := hSv.is_linear_image (isLinearMap_wsum z)
+  have hmem : ∀ i : Fin n, -z i ∈ wsum z '' S := fun i =>
+    ⟨Pi.single i 1, ⟨fun j => by by_cases h : j = i <;> simp [h], by simp⟩, wsum_single z i⟩
+  have hne : (wsum z '' S).Nonempty :=
     ⟨_, hmem ⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩⟩
   obtain ⟨p, hp, hmin⟩ := exists_norm_eq_iInf_of_complete_convex hne hK.isComplete hC 0
   have hproj := (norm_eq_iInf_iff_real_inner_le_zero hC hp).mp hmin
