@@ -22,21 +22,21 @@ volume, this file proves that
 
 `τ ↦ log ∫_K exp (-Σᵢ aᵢ e^{τ hᵢ} ⟪bᵢ, x⟫²) dx`
 
-is concave on `ℝ` (`MathlibExt.ConvexBody.concaveOn_log_integral_exp_neg_diagQuad`). With
+is concave on `ℝ` (`MathlibExt.ConvexGeometry.concaveOn_log_integral_exp_neg_diagQuad`). With
 `aᵢ = π / s²` this is the logarithm of `sⁿ` times the Gaussian measure `γ_s` of the image of `K`
 under the diagonal map `bᵢ ↦ e^{τ hᵢ / 2} bᵢ`, divided by the determinant `e^{τ Σ hᵢ / 2}`, so the
 statement is the Gaussian (B) theorem of Cordero-Erausquin, Fradelizi and Maurey along every line
 of diagonal matrices.
 
 The second derivative of the logarithm is nonpositive by the variance inequality
-`MathlibExt.ConvexBody.variance_le_of_parallelogram`. As a consequence
-(`MathlibExt.ConvexBody.integral_exp_neg_diagQuad_le_of_deriv_zero`), if the derivative vanishes
+`MathlibExt.ConvexGeometry.variance_le_of_parallelogram`. As a consequence
+(`MathlibExt.ConvexGeometry.integral_exp_neg_diagQuad_le_of_deriv_zero`), if the derivative vanishes
 at `τ = 0`, the integral at every `τ ≥ 0` is at most its value at `0`.
 
 ## Main definitions
 
-* `MathlibExt.ConvexBody.diagQuad b c x = Σᵢ cᵢ ⟪bᵢ, x⟫²`, the quadratic form that is diagonal in
-  the orthonormal basis `b` with coefficients `c`.
+* `MathlibExt.ConvexGeometry.diagQuad b c x = Σᵢ cᵢ ⟪bᵢ, x⟫²`, the quadratic form that is diagonal
+  in the orthonormal basis `b` with coefficients `c`.
 
 ## References
 
@@ -49,7 +49,7 @@ at `τ = 0`, the integral at every `τ ≥ 0` is at most its value at `0`.
 open MeasureTheory Real Set Filter Topology
 open scoped RealInnerProductSpace
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -60,6 +60,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type
 noncomputable def diagQuad (b : OrthonormalBasis ι ℝ E) (c : ι → ℝ) (x : E) : ℝ :=
   ∑ i, c i * ⟪b i, x⟫ ^ 2
 
+/-- A diagonal quadratic form is continuous. -/
 @[fun_prop]
 theorem continuous_diagQuad (b : OrthonormalBasis ι ℝ E) (c : ι → ℝ) :
     Continuous (diagQuad b c) := by
@@ -88,7 +89,7 @@ theorem convexOn_diagQuad (b : OrthonormalBasis ι ℝ E) {c : ι → ℝ} (hc :
   nlinarith [mul_nonneg (hc i) (mul_nonneg (mul_nonneg hα hβ) (sq_nonneg (⟪b i, x⟫ - ⟪b i, y⟫)))]
 
 /-- The squared coordinate of `x` in an orthonormal basis is at most `‖x‖²`. -/
-theorem inner_sq_le_norm_sq (b : OrthonormalBasis ι ℝ E) (i : ι) (x : E) :
+private theorem inner_sq_le_norm_sq (b : OrthonormalBasis ι ℝ E) (i : ι) (x : E) :
     ⟪b i, x⟫ ^ 2 ≤ ‖x‖ ^ 2 := by
   have h := abs_real_inner_le_norm (b i) x
   rw [b.orthonormal.1 i, one_mul] at h
@@ -290,9 +291,14 @@ theorem hasDerivAt_integral_diagQuad_mul_exp_neg {K : Set E} (hcomp : IsCompact 
   · exact ContinuousOn.integrableOn_compact hcomp continuous_const.continuousOn
   · exact ae_of_all _ fun x τ _ => hderiv x τ
 
-/-- The logarithmic derivative `τ ↦ -(∫_K Q_τ e^{-q_τ}) / ∫_K e^{-q_τ}` of the integral of the
-diagonal Gaussian weight over a compact, convex, origin-symmetric set of positive volume is
-antitone, and it is the derivative of `τ ↦ log ∫_K e^{-q_τ}`. -/
+/-- **The logarithmic derivative of the diagonal Gaussian integral.** Let `K` be a compact,
+convex, origin-symmetric set of positive volume, `b` an orthonormal basis, `a` nonnegative weights
+and `h` real exponents. Write `q_τ = diagQuad b (aᵢ e^{τ hᵢ})` and
+`Q_τ = diagQuad b (hᵢ aᵢ e^{τ hᵢ})`, and let `D τ = -(∫_K Q_τ e^{-q_τ}) / ∫_K e^{-q_τ}`. Then
+
+* `0 < ∫_K e^{-q_τ}` for every `τ`;
+* `D τ` is the derivative of `τ ↦ log ∫_K e^{-q_τ}` at every `τ`;
+* `D` is antitone. -/
 theorem antitone_logDeriv_integral_exp_neg_diagQuad {K : Set E} (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hpos : volume K ≠ 0)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (h : ι → ℝ) :
@@ -444,4 +450,4 @@ theorem integral_exp_neg_diagQuad_le_of_deriv_zero {K : Set E} (hconv : Convex �
   rw [h0'] at hpos0
   exact (log_le_log_iff (hgpos τ) hpos0).1 hle
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

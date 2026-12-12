@@ -24,14 +24,14 @@ public import MathlibExt.MeasureTheory.Integral.PrekopaLeindler
 Let `S` be a compact, convex, origin-symmetric set in a finite-dimensional real inner product
 space and let `q` be a convex even function. This file proves:
 
-* `MathlibExt.ConvexBody.prekopa_leindler_of_innerProductSpace`: the Prékopa–Leindler
+* `MathlibExt.ConvexGeometry.prekopa_leindler_of_innerProductSpace`: the Prékopa–Leindler
   inequality on a finite-dimensional real inner product space;
-* `MathlibExt.ConvexBody.setIntegral_exp_neg_add_le`: translating the weight `exp (-q)` does
+* `MathlibExt.ConvexGeometry.setIntegral_exp_neg_add_le`: translating the weight `exp (-q)` does
   not increase its integral over `S` (an Anderson-type inequality);
-* `MathlibExt.ConvexBody.setIntegral_sq_mul_exp_neg_le`: if `q (w + t • z) = q w + t ℓ(w) + t² σ`
-  for all `w` and `t`, then `∫_S ℓ² exp (-q) ≤ 2 σ ∫_S exp (-q)`. For a Gaussian weight this
-  says that the restriction of a Gaussian measure to a symmetric convex set has covariance at
-  most that of the Gaussian.
+* `MathlibExt.ConvexGeometry.setIntegral_sq_mul_exp_neg_le`: if
+  `q (w + t • z) = q w + t ℓ(w) + t² σ` for all `w` and `t`, then
+  `∫_S ℓ² exp (-q) ≤ 2 σ ∫_S exp (-q)`. For a Gaussian weight this says that the restriction of a
+  Gaussian measure to a symmetric convex set has covariance at most that of the Gaussian.
 
 ## References
 
@@ -45,12 +45,12 @@ space and let `q` be a convex even function. This file proves:
 open MeasureTheory Real Set Filter Topology
 open scoped ENNReal
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
 /-- For every real `u`, `2 + u² ≤ exp u + exp (-u)`, that is, `cosh u ≥ 1 + u² / 2`. -/
-theorem two_add_sq_le_exp_add_exp_neg (u : ℝ) : 2 + u ^ 2 ≤ exp u + exp (-u) := by
+private theorem two_add_sq_le_exp_add_exp_neg (u : ℝ) : 2 + u ^ 2 ≤ exp u + exp (-u) := by
   have hc : exp u + exp (-u) = 2 * cosh u := by rw [cosh_eq]; ring
   have h2 : cosh u = 1 + 2 * sinh (u / 2) ^ 2 := by
     have := cosh_two_mul (u / 2)
@@ -66,7 +66,7 @@ theorem two_add_sq_le_exp_add_exp_neg (u : ℝ) : 2 + u ^ 2 ≤ exp u + exp (-u)
   nlinarith
 
 /-- For every real `x`, `exp x - 1 ≤ x * exp x`. -/
-theorem exp_sub_one_le_mul_exp (x : ℝ) : exp x - 1 ≤ x * exp x := by
+private theorem exp_sub_one_le_mul_exp (x : ℝ) : exp x - 1 ≤ x * exp x := by
   have h := add_one_le_exp (-x)
   have h2 : exp (-x) * exp x = 1 := by rw [← exp_add]; simp
   nlinarith [exp_pos x]
@@ -230,4 +230,4 @@ theorem setIntegral_sq_mul_exp_neg_le {S : Set E} (hS : Convex ℝ S) (hSc : IsC
   have := ge_of_tendsto' hlim (fun k => key _ (by positivity))
   simpa using this
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

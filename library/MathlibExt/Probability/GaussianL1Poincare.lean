@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.EMetricSpace.Lipschitz
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.Analysis.Calculus.Rademacher
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -239,21 +240,14 @@ private lemma integral_comp_rot (θ : ℝ) (G : E × E → ℝ) :
       (continuous_rot θ)).measurableEmbedding
   exact (measurePreserving_rot θ).integral_comp he G
 
-private lemma integrable_gauss {b : ℝ} (hb : 0 < b) :
-    Integrable (fun x : E ↦ rexp (-b * ‖x‖ ^ 2)) := by
-  by_contra h
-  have h1 := GaussianFourier.integral_rexp_neg_mul_sq_norm (V := E) hb
-  rw [integral_undef h] at h1
-  exact (rpow_pos_of_pos (div_pos pi_pos hb) _).ne h1
+private lemma integrable_gd : Integrable (gd : E → ℝ) :=
+  GeometryOfNumbers.integrable_exp_neg_mul_sq_norm pi_pos
 
-private lemma integrable_gd : Integrable (gd : E → ℝ) := integrable_gauss pi_pos
-
-private lemma integral_gd : ∫ x : E, gd x = 1 := by
-  simp only [gd]
-  rw [GaussianFourier.integral_rexp_neg_mul_sq_norm pi_pos, div_self pi_ne_zero, one_rpow]
+private lemma integral_gd : ∫ x : E, gd x = 1 :=
+  GeometryOfNumbers.integral_exp_neg_pi_mul_sq_norm
 
 private lemma integrable_norm_mul_gd : Integrable (fun x : E ↦ ‖x‖ * gd x) := by
-  refine (integrable_gauss (half_pos pi_pos)).mono'
+  refine (GeometryOfNumbers.integrable_exp_neg_mul_sq_norm (half_pos pi_pos)).mono'
     (continuous_norm.mul continuous_gd).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
   rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (gd_pos x).le)]
   exact norm_mul_gd_le x

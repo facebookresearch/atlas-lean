@@ -20,7 +20,7 @@ the parallelogram law (a positive semidefinite quadratic form), and `Q`, `R` con
 Write `ρ = exp (-q)`, `Z = ∫_K ρ`. Assume that for every `u` there is a vector `z` with
 `q (w + t • z) = q w + 2 t (Q ((u + w) / 2) - Q ((u - w) / 2)) + t² R u` for all `w` and `t`, and
 that `R` satisfies the parallelogram law. Then
-(`MathlibExt.ConvexBody.variance_le_of_parallelogram`)
+(`MathlibExt.ConvexGeometry.variance_le_of_parallelogram`)
 
 `Z ∫_K Q² ρ - (∫_K Q ρ)² ≤ Z ∫_K R ρ`.
 
@@ -29,7 +29,8 @@ the second-order condition behind the Gaussian (B) theorem of Cordero-Erausquin,
 Maurey. The proof doubles the variables: `2 (Z ∫ Q² ρ - (∫ Q ρ)²) = ∫∫_{K×K} (Q x - Q y)² ρ ρ`,
 substitutes `u = x + y`, `w = x - y`, and bounds the inner integral in `w`, which is the second
 moment of a linear function under a log-concave even weight on the symmetric convex set
-`{w | (u + w) / 2 ∈ K, (u - w) / 2 ∈ K}`, by `MathlibExt.ConvexBody.setIntegral_sq_mul_exp_neg_le`.
+`{w | (u + w) / 2 ∈ K, (u - w) / 2 ∈ K}`, by
+`MathlibExt.ConvexGeometry.setIntegral_sq_mul_exp_neg_le`.
 
 ## References
 
@@ -42,7 +43,7 @@ moment of a linear function under a log-concave even weight on the symmetric con
 open MeasureTheory Real Set
 open scoped ENNReal
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -54,20 +55,20 @@ include hq
 
 omit [Module ℝ F] in
 /-- A function satisfying the parallelogram law vanishes at `0`. -/
-theorem map_zero_of_parallelogram : q 0 = 0 := by
+private theorem map_zero_of_parallelogram : q 0 = 0 := by
   have := hq 0 0
   rw [add_zero, sub_zero] at this
   linarith
 
 omit [Module ℝ F] in
 /-- A function satisfying the parallelogram law is even. -/
-theorem map_neg_of_parallelogram (x : F) : q (-x) = q x := by
+private theorem map_neg_of_parallelogram (x : F) : q (-x) = q x := by
   have := hq 0 x
   rw [zero_add, zero_sub, map_zero_of_parallelogram hq] at this
   linarith
 
 /-- A function satisfying the parallelogram law is `2`-homogeneous at `1 / 2`. -/
-theorem map_half_smul_of_parallelogram (x : F) : q ((1 / 2 : ℝ) • x) = q x / 4 := by
+private theorem map_half_smul_of_parallelogram (x : F) : q ((1 / 2 : ℝ) • x) = q x / 4 := by
   have := hq ((1 / 2 : ℝ) • x) ((1 / 2 : ℝ) • x)
   rw [sub_self, map_zero_of_parallelogram hq, ← add_smul,
     show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, one_smul] at this
@@ -75,7 +76,7 @@ theorem map_half_smul_of_parallelogram (x : F) : q ((1 / 2 : ℝ) • x) = q x /
 
 /-- For a function satisfying the parallelogram law,
 `q ((u + w) / 2) + q ((u - w) / 2) = (q u + q w) / 2`. -/
-theorem half_add_half_sub_of_parallelogram (u w : F) :
+private theorem half_add_half_sub_of_parallelogram (u w : F) :
     q ((1 / 2 : ℝ) • (u + w)) + q ((1 / 2 : ℝ) • (u - w)) = (q u + q w) / 2 := by
   rw [smul_add, smul_sub, hq, map_half_smul_of_parallelogram hq,
     map_half_smul_of_parallelogram hq]
@@ -87,7 +88,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- For a compact convex set `K` and a vector `u`, the set
 `{w | (u + w) / 2 ∈ K ∧ (u - w) / 2 ∈ K}` is convex, compact and origin-symmetric. -/
-theorem fiber_props {K : Set E} (hconv : Convex ℝ K) (hcomp : IsCompact K) (u : E) :
+private theorem fiber_props {K : Set E} (hconv : Convex ℝ K) (hcomp : IsCompact K) (u : E) :
     Convex ℝ {w : E | (1 / 2 : ℝ) • (u + w) ∈ K ∧ (1 / 2 : ℝ) • (u - w) ∈ K} ∧
       IsCompact {w : E | (1 / 2 : ℝ) • (u + w) ∈ K ∧ (1 / 2 : ℝ) • (u - w) ∈ K} ∧
       ∀ w ∈ {w : E | (1 / 2 : ℝ) • (u + w) ∈ K ∧ (1 / 2 : ℝ) • (u - w) ∈ K},
@@ -321,4 +322,4 @@ theorem variance_le_of_parallelogram {K : Set E} (hconv : Convex ℝ K) (hcomp :
     linarith
   linarith
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

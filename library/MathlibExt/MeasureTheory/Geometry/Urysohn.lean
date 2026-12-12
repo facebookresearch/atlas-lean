@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import MathlibExt.MeasureTheory.Geometry.BrunnMinkowski
 import Mathlib.Analysis.Convex.Measure
@@ -50,11 +51,12 @@ We also prove the elementary Stirling-type bound `Γ(x + 1) > (x / e)^x`.
 open MeasureTheory Metric Module Real Set Filter Topology
 open scoped RealInnerProductSpace Pointwise
 
-open MathlibExt.GeometryOfNumbers (innerPolar)
-
-namespace MathlibExt.ConvexBody
+open MathlibExt.GeometryOfNumbers (innerPolar convex_innerPolar ball_subset_innerPolar
+  innerPolar_mem_nhds_zero integrable_exp_neg_mul_sq_norm)
 
 set_option autoImplicit false
+
+namespace Real
 
 /-- **A Stirling-type lower bound.** For `x > 0`, `(x / e) ^ x < Γ(x + 1)`. -/
 theorem rpow_div_exp_one_lt_Gamma_add_one {x : ℝ} (hx : 0 < x) :
@@ -86,34 +88,11 @@ theorem rpow_div_exp_one_lt_Gamma_add_one {x : ℝ} (hx : 0 < x) :
   rw [heq, hG, hsplit]
   linarith
 
+end Real
+
+namespace MathlibExt.ConvexGeometry
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-/-- If `K ⊆ closedBall 0 R` with `R > 0`, the open ball of radius `R⁻¹` lies in the polar body. -/
-theorem ball_subset_innerPolar {K : Set E} {R : ℝ} (hR : 0 < R) (hK : K ⊆ closedBall 0 R) :
-    ball (0 : E) R⁻¹ ⊆ innerPolar K := by
-  intro z hz
-  change ∀ y ∈ K, ⟪y, z⟫ ≤ 1
-  intro y hy
-  have hy' : ‖y‖ ≤ R := by simpa using hK hy
-  have hz' : ‖z‖ < R⁻¹ := by simpa using hz
-  calc ⟪y, z⟫ ≤ ‖y‖ * ‖z‖ := real_inner_le_norm y z
-    _ ≤ R * R⁻¹ := mul_le_mul hy' hz'.le (norm_nonneg _) hR.le
-    _ = 1 := mul_inv_cancel₀ hR.ne'
-
-/-- The polar body of a bounded set is a neighbourhood of `0`. -/
-theorem innerPolar_mem_nhds_zero {K : Set E} {R : ℝ} (hR : 0 < R) (hK : K ⊆ closedBall 0 R) :
-    innerPolar K ∈ 𝓝 (0 : E) :=
-  mem_of_superset (ball_mem_nhds 0 (inv_pos.2 hR)) (ball_subset_innerPolar hR hK)
-
-/-- The polar body of any set is convex. -/
-theorem convex_innerPolar (K : Set E) : Convex ℝ (innerPolar K) := by
-  intro x hx y hy a b ha hb hab
-  change ∀ z ∈ K, ⟪z, a • x + b • y⟫ ≤ 1
-  intro z hz
-  have h1 : ⟪z, x⟫ ≤ 1 := hx z hz
-  have h2 : ⟪z, y⟫ ≤ 1 := hy z hz
-  rw [inner_add_right, real_inner_smul_right, real_inner_smul_right]
-  nlinarith
 
 /-- The gauge of the polar body dominates the support function: `⟪y, x⟫ ≤ gauge K° x` for
 `y ∈ K`, provided the polar body is a neighbourhood of `0`. -/
@@ -135,13 +114,6 @@ theorem gauge_innerPolar_le {K : Set E} {R : ℝ} (hR : 0 < R) (hK : K ⊆ close
   rwa [inv_mul_le_iff₀ hR] at this
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-
-/-- The Gaussian `x ↦ exp (-b ‖x‖²)` is integrable for `b > 0`. -/
-theorem integrable_exp_neg_mul_sq_norm {b : ℝ} (hb : 0 < b) :
-    Integrable (fun x : E => rexp (-b * ‖x‖ ^ 2)) :=
-  Integrable.of_integral_ne_zero (by
-    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hb]
-    exact (rpow_pos_of_pos (div_pos pi_pos hb) _).ne')
 
 /-- The function `x ↦ ‖x‖² exp (-b ‖x‖²)` is integrable for `b > 0`. -/
 theorem integrable_sq_norm_mul_exp_neg_mul_sq_norm {b : ℝ} (hb : 0 < b) :
@@ -386,8 +358,7 @@ private theorem urysohn_step (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompa
 set with `0` in its interior in an `n`-dimensional real inner product space (`n ≥ 1`), and let
 `h_K = gauge K°` be its support function. Then
 `(n / 2) π^{n/2} (vol K / vol B)^{1/n} ≤ ∫ ‖x‖ h_K(x) e^{-‖x‖²} dx`, where `B` is the closed unit
-ball. Integrating in polar coordinates, this says that the mean width of `K` is at least the mean
-width of the ball of the same volume; equality holds for `K = B`. -/
+ball. -/
 theorem urysohn_first_moment (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hn : 0 < finrank ℝ E) :
     (finrank ℝ E : ℝ) / 2 * √π ^ finrank ℝ E *
@@ -635,4 +606,4 @@ theorem urysohn_gaussian (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K
   rw [div_le_iff₀ (by positivity)]
   nlinarith [mul_le_mul_of_nonneg_left hcs2 (by positivity : (0 : ℝ) ≤ 4 * β ^ 2)]
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

@@ -30,7 +30,7 @@ By the change of variables formula, `sⁿ γ_s(A K) = ∫_K exp (-π ‖A x‖²
 `A* A` in an orthonormal basis `b` with eigenvalues `μᵢ > 0`, `Π μᵢ = det (A* A) = 1`, so that
 `‖A x‖² = Σᵢ μᵢ ⟪bᵢ, x⟫²`. The function
 `g τ = ∫_K exp (-(π / s²) Σᵢ e^{τ log μᵢ} ⟪bᵢ, x⟫²) dx` is log-concave by the Gaussian (B) theorem
-(`MathlibExt.ConvexBody.concaveOn_log_integral_exp_neg_diagQuad`); its derivative at `0` is
+(`MathlibExt.ConvexGeometry.concaveOn_log_integral_exp_neg_diagQuad`); its derivative at `0` is
 `-(π / s²) Σᵢ log μᵢ ∫_K e^{-π ‖x‖² / s²} ⟪x, bᵢ⟫² dx = -(π / s²) α Σᵢ log μᵢ = 0` by isotropy.
 Hence `g 1 ≤ g 0`, which is the claim.
 
@@ -53,7 +53,7 @@ namespace MathlibExt.GeometryOfNumbers
 
 set_option autoImplicit false
 
-open MathlibExt.ConvexBody
+open MathlibExt.ConvexGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
