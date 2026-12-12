@@ -71,6 +71,7 @@ Additional source notices
   - `MathlibExt/Combinatorics/SimpleGraph/FreeMapNoIsolated.lean`
   - `MathlibExt/Combinatorics/SimpleGraph/MulticolorTriangleRamsey.lean`
   - `MathlibExt/Combinatorics/SimpleGraph/PairLayer.lean`
+  - `MathlibExt/Combinatorics/SimpleGraph/RecursivePaletteRamsey.lean`
   - `MathlibExt/Geometry/Convex/CenteredSimplex.lean`
   - `MathlibExt/Geometry/Convex/LatticeCenteredBody.lean`
   - `MathlibExt/Geometry/Spherical/CohnElkiesAdmissible.lean`
