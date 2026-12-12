@@ -220,6 +220,7 @@ private lemma component_cut {V : Type*} [Fintype V] (G : SimpleGraph V)
       rcases Sym2.eq_iff.mp heq with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;>
         rw [ha, hb] <;> simp [hxu, hxv]
 
+-- The frozen statement carries a [DecidableEq V] binder that this proof does not use.
 set_option linter.unusedDecidableInType false in
 /-- In a finite connected undirected graph, a cut is determined up to complementation by
 its crossing spanning-tree edges, and every nontrivial cut crosses at least one tree edge.
