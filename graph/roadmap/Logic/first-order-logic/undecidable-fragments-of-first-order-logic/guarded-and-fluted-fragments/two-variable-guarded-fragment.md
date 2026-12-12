@@ -1,25 +1,32 @@
 # Two-variable guarded fragment
 
-The two-variable guarded fragment $\mathrm{GF}^2$ consists of the first-order formulas in two variables $x, y$ in which every quantifier is relativized by an atom, its guard, that contains all free variables of the quantified formula. Extensions declare some binary symbols to denote transitive relations, equivalence relations or linear orders.
+Fix a relational signature of unary and binary predicate symbols, with equality and without constants or function symbols. The **two-variable guarded fragment** $\mathrm{GF}^2$ is the least class of formulas generated as follows. Only the variable names $x,y$ occur, free or bound; either name may be reused in a nested scope.
 
-**Formulas.** $\mathrm{GF}^2$ is the two-variable [guarded fragment](guarded-fragment.md), the set of $\mathrm{GF}$ formulas in the variables $x, y$, taken here over a relational signature of unary and binary relation symbols with equality; it is the intersection of [two-variable logic](../two-variable-logic-and-its-extensions/two-variable-logic-and-its-counting-extension.md) $\mathrm{FO}^2$ with the guarded fragment.
+- Every atomic formula is in $\mathrm{GF}^2$.
+- The class is closed under the Boolean connectives $\neg,\lor,\land,\to$.
+- Let $\varphi$ be in $\mathrm{GF}^2$, let $G$ be an atom containing every free variable of $\varphi$, and choose $u\in\{x,y\}$ occurring in $G$. Then both of the following are in $\mathrm{GF}^2$:
 
-**Distinguished relations.** An extension of $\mathrm{GF}^2$ may declare some binary symbols *special* and require each to be interpreted as a transitive relation, an [equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md) or a linear order, as the extension prescribes. A formula is (finitely) satisfiable if it has a (finite) model in which every special symbol has its required interpretation. Unless stated otherwise, special symbols may occur anywhere in a formula. In the variants *with special guards*, they may occur only as guards.
+    $$
+    \forall u\,(G\to\varphi), \qquad \exists u\,(G\land\varphi).
+    $$
+
+The guard condition concerns the free variables of $\varphi$ **before** binding $u$. In each new formula the quantifier binds $u$ in both $G$ and $\varphi$. An equality atom can serve as a guard. This is the singleton-quantifier presentation of the [guarded fragment](guarded-fragment.md) with two variable names, without counting quantifiers.
 
 ## Depends on
 
 - [Guarded fragment of first-order logic](guarded-fragment.md)
-- [Two-variable logic and its counting extension](../two-variable-logic-and-its-extensions/two-variable-logic-and-its-counting-extension.md)
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
+- [Two-variable logic and its counting extension](../two-variable-logic-and-its-extensions/two-variable-logic-and-its-counting-extension.md), for the two-variable language without its counting extension.
 
 ## Proof depends on
 
-None.
+None. This is a definition.
 
-## Expansion
+## Extensions used in related theorems
 
-$\mathrm{GF}^2$ has the finite model property and its satisfiability problem is ExpTime-complete (Grädel), while $\mathrm{FO}^2$ is NExpTime-complete. Transitivity cannot be expressed in $\mathrm{FO}^2$, so the special symbols add expressive power, and with them the finite model property can fail. Whether satisfiability stays decidable depends on how many special symbols there are and of which kind. With special guards, the fragment with any number of transitive guards is 2ExpTime-complete and the fragment with equivalence guards is NExpTime-complete.
+An extension may designate some binary symbols as **special** and prescribe a class of interpretations for each, for example transitive relations or equivalence relations. A sentence is satisfiable in that extension if it has a model in which every special symbol has its prescribed interpretation. Finite satisfiability requires such a model with a finite domain.
+
+This semantic requirement does not by itself limit where the symbols may occur in a formula. In a variant **with special guards**, the distinguished symbols may occur only in guard positions. For instances of these conventions, see the pages on [two transitive relations](gf2-with-two-transitive-relations-is.md) and [three linear orders](gf2-with-three-linear-orders-is-undecidable.md). The latter prescribes linear orders as the interpretations of its three distinguished symbols.
 
 ## Sources
 
-- E. Kieroński and L. Tendera, "Finite satisfiability of the two-variable guarded fragment with transitive guards and related variants", *ACM Transactions on Computational Logic* 19(2), Article 8, 2018, doi:[10.1145/3174805](https://doi.org/10.1145/3174805). Numbering of the version read, arXiv:1611.03267v3: Section 1 and Section 2 (the definition of $\mathrm{GF}^2$ and of special guards).
+- E. Kieroński and L. Tendera, “Finite satisfiability of the two-variable guarded fragment with transitive guards and related variants,” *ACM Transactions on Computational Logic* 19(2), Article 8, 2018, [doi:10.1145/3174805](https://doi.org/10.1145/3174805). See [the authors’ version](https://arxiv.org/abs/1611.03267v3), §2, p. 5, for the singleton-quantifier formation rules, §2.1 for special structures, satisfiability and special guards, and §1, Table I and its discussion for linear-order variants.
