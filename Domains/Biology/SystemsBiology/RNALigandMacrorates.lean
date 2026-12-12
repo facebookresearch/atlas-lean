@@ -10,13 +10,16 @@ module
 public import MathlibExt.Probability.MarkovChain.EquilibriumCoarseRate
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Basic.NNReal.Defs
 
 /-! # Macrorates of a ligand-coupled RNA folding landscape
 
 The microstates are the disjoint union of all free conformations and the pocket-bearing
 conformations tagged as bound. In particular a conformation without a binding pocket has
 no bound counterpart. A macrostate is any finite set, not necessarily a gradient basin.
+
+Sources: F. Kühnl, P. F. Stadler and S. Will, *Tractable RNA–ligand interaction kinetics*
+(2017), Methods and Lemmas 1–3. https://doi.org/10.1186/s12859-017-1823-5
 -/
 
 @[expose] public section
@@ -120,9 +123,7 @@ graph and prefactor, and the bound energies differ from the free energies by a c
 Sources: Kühnl, Stadler and Will (2017), Lemma 1, microrates. -/
 theorem dimer_microRate (x y : {x // M.pocket x}) :
     M.microRate (.inr x) (.inr y) = M.microRate (.inl x.val) (.inl y.val) := by
-  rcases le_total (M.energy x) (M.energy y) with h | h
-  · simp [microRate, stateEnergy, max_eq_right h, max_eq_right (add_le_add_right h M.binding.val)]
-  · simp [microRate, stateEnergy, max_eq_left h, max_eq_left (add_le_add_right h M.binding.val)]
+  simp [microRate, stateEnergy, max_add_add_right]
 
 private theorem free_conditionalWeight (s : Finset X) (x : X) :
     conditionalWeight M.weight (s.map Embedding.inl) (.inl x) =
@@ -183,7 +184,7 @@ theorem dissociation_microRate [DecidableEq X] (x : {v // M.pocket v}) (y : X) :
   by_cases h : x.val = y
   · subst y
     have he : M.energy x + M.binding.val ≤ M.energy x := le_of_lt (by simpa using M.binding.prop)
-    simp [microRate, stateEnergy, max_eq_right he, sub_add_eq_sub_sub]
+    simp [microRate, stateEnergy, max_eq_right he]
   · simp [microRate, h]
 
 /-- For a finite free macrostate `s` and finite set `t` of pocket conformations, the
@@ -199,6 +200,8 @@ theorem association_coarseRate [DecidableEq X] (s : Finset X) (t : Finset {x // 
         (fun x y => if x = y then (M.association : ℝ) else 0) s (t.map (Embedding.subtype _)) := by
       simp only [coarseRate, Finset.sum_map, Embedding.inl_apply, Embedding.inr_apply,
         Embedding.subtype_apply, M.free_conditionalWeight, M.association_microRate]
+      refine Finset.sum_congr rfl fun x _ => congrArg (_ * ·) (Finset.sum_congr rfl fun y _ => ?_)
+      by_cases h : x = y.val <;> simp [h]
     _ = _ := coarseRate_diagonal _ _ _ _
 
 /-- For finite free `s` and finite pocket `t`, the macrorate from bound `t` to `s` is
@@ -218,7 +221,11 @@ theorem dissociation_coarseRate [DecidableEq X] (s : Finset X) (t : Finset {x //
       simp only [coarseRate, Finset.sum_map, Embedding.inl_apply, Embedding.inr_apply,
         Embedding.subtype_apply, M.dimer_conditionalWeight, M.free_conditionalWeight,
         M.dissociation_microRate]
-    _ = _ := by rw [coarseRate_diagonal, Finset.inter_comm]; exact mul_right_comm _ _ _
+      refine Finset.sum_congr rfl fun x _ => congrArg (_ * ·) (Finset.sum_congr rfl fun y _ => ?_)
+      by_cases h : x.val = y <;> simp [h]
+    _ = _ := by
+      rw [coarseRate_diagonal, Finset.inter_comm]
+      exact mul_right_comm _ _ _
 
 end Landscape
 
