@@ -4,9 +4,9 @@
 
 $$E(P,p)=-rP-\pi(p)\,(1-P),$$
 
-where $r$ is the relative risk of vaccination versus infection and $\pi$ is an [infection-risk function](is-risk-function.md) with herd-immunity threshold $p^\ast$: $\pi:\mathbb R\to\mathbb R$ is non-increasing on $[0,1]$, $\pi(0)=1$, $\pi(p)=0$ for $p\in[p^\ast,1]$, and $p^\ast\le1$. Here $\pi$ is also infinitely differentiable. If a fraction $\epsilon$ of the population plays $P$ and the rest plays $Q$, the uptake is $\epsilon P+(1-\epsilon)Q$. The [adaptive dynamics](adaptive-field.md) $\dot P=f(P)$ is driven by the derivative of $P\mapsto E(P,\epsilon P+(1-\epsilon)Q)$ at $P=Q$, which is
+where $r$ is the relative risk of vaccination versus infection and $\pi$ is an [infection-risk function](is-risk-function.md) with herd-immunity threshold $p^\ast$: $\pi:\mathbb R\to\mathbb R$ is non-increasing on $[0,1]$, $\pi(0)=1$, $\pi(p)=0$ for $p\in[p^\ast,1]$, and $p^\ast\le1$. Here $\pi$ is also infinitely differentiable. If a fraction $\epsilon$ of the population plays $P$ and the rest plays $Q$, the uptake is $\epsilon P+(1-\epsilon)Q$. The [adaptive dynamics](adaptive-field.md) is $\dot Q=f(Q)$, where $f(Q)$ is the derivative of $P\mapsto E(P,\epsilon P+(1-\epsilon)Q)$ at $P=Q$; since $\pi$ is differentiable,
 
-$$f(P)=\pi(P)-r-\epsilon\,\pi'(P)\,(1-P).$$
+$$f(Q)=\pi(Q)-r-\epsilon\,\pi'(Q)\,(1-Q).$$
 
 An *equilibrium* is a zero of $f$ in $[0,1]$. It is *stable* when $f'(P)<0$ and *unstable* when $f'(P)>0$. Unless stated otherwise, $0<r<1$ and $0\le\epsilon\le1$.
 
@@ -41,7 +41,7 @@ An *equilibrium* is a zero of $f$ in $[0,1]$. It is *stable* when $f'(P)<0$ and 
 The source's claims beyond the statement above:
 
 - Of the convex case: "If $\pi$ is convex then it has a unique stable (Nash) equilibrium, which is decreasing as a function of the relative risk $r$, but increasing as a function of the proportion $\epsilon$. In addition, it belongs to the interval $\bigl[\pi^{-1}(r),\ \min\bigl\{p^\ast, \pi'^{-1}\bigl(\frac{1-r}{\epsilon}\bigr)\bigr\}\bigr]$" (Theorem 3.1 (ii)).
-- On bounds: "no general claims (independent of $r$ and $\epsilon$) can be made about the upper or lower bounds of the equilibrium $P_0$, since as $r \to 0$, $P_0 \to p^\ast$ and $P_0 \to 0$ as $r \to 1$" (Remark 3.2).
+- On bounds: "no general claims (independent of $r$ and $\epsilon$) can be made about the upper or lower bounds of the equilibrium $P_0$, since as $r \to 0$, $P_0 \to p^\ast$ and $P_0 \to 0$ as $r \to 1$" (Remark 3.2). For $\epsilon > 0$ the equilibria instead stay above $P_1 > 0$ and tend to it as $r \to 1$ (item 2); the source's Section 4.1 gives the equilibria at $r = 1$ as the solutions of $\pi(P) - 1 = \epsilon\pi'(P)(1-P)$.
 - On Nash equilibria: "When an equilibrium is unique, it is stable and therefore Nash; deviating from it would result in a loss to the individual" (paragraph after Lemma 3.4).
 - On bifurcations in $r$: "The only type of bifurcations that happens is saddle-node, i.e. appearance of a degenerate equilibrium and its subsequent change into a stable-unstable-pair or a merge of a stable-unstable pair into a degenerate equilibrium and its disappearance" (Observation 4.1).
 - On bifurcations in $\epsilon$: "Varying $\epsilon$ results in saddle-node bifurcations of (3.1)" (Lemma 4.4).
@@ -54,6 +54,7 @@ The source's claims beyond the statement above:
     - the paragraph after Lemma 3.4, for an equilibrium being Nash when deviating from it is a loss;
     - Lemma 3.4 for item 3;
     - Observation 4.1, Lemma 4.2, Observation 4.3 and Lemma 4.4 for item 4;
-    - Remark 3.2 for the limits and the absence of bounds independent of $r$ and $\epsilon$, with $\pi>0$ on $[0,p^\ast)$ in place of the source's $0<\pi<1$ on $[0,1]$.
+    - Remark 3.2 for the limits and the absence of bounds independent of $r$ and $\epsilon$, where the limit as $r\to1$ is given as $0$, and with $\pi>0$ on $[0,p^\ast)$ in place of the source's $0<\pi<1$ on $[0,1]$;
+    - Section 4.1 for the equilibria at $r=1$, which solve $\pi(P)-1=\epsilon\pi'(P)(1-P)$.
 
   Published version: Journal of Dynamics and Games 16(0) (2026), 15–32, <https://doi.org/10.3934/jdg.2025037>. Standard, and not stated in the cited source: the exponential decay estimate (Lyapunov's indirect method); the conditions $f'(P_c)\ne0$, $f''(P_c)\ne0$ and $\pi'(P_c)\ne0$ for persistence and saddle-node bifurcation; and the persistence of the number of equilibria when all are hyperbolic. Not stated in the cited source either: the comparison $E(P_0,P_0)<E(0,P_0)$, and the points with $\pi'(P)=0$ in the diagram in $\epsilon$.
