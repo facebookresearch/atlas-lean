@@ -57,8 +57,9 @@ def Balanced (k d : I → J → ℝ) (a : I → ℝ) (b : J → ℝ) (y : ℝ) :
 
 /-- The symbolic reduced cut graph of `Aᵢ + Bⱼ ⇌ Y` is strongly connected if every `Aᵢ`
 reaches every other by edges `i → h`, `i ≠ h`, on which `i` has a positive association
-rate with some core species and `h` has a positive release rate from `Y`. On the positive
-core these are precisely the positive off-diagonal transfer rates after solving for `Y`.
+rate with some core species and `h` has a positive release rate from `Y`. With nonnegative
+rates and nonzero total release, these are precisely the edges with positive off-diagonal
+transfer rates on the positive core after solving for `Y`.
 Sources: Feliu–Wiuf, arXiv:1107.3531, Lemma 3.9 and equation (3.7), specialized here. -/
 def StrongCut (k d : I → J → ℝ) : Prop := ∀ i h,
   Relation.ReflTransGen (fun i h => i ≠ h ∧ (∃ j, 0 < k i j) ∧ ∃ j, 0 < d h j) i h
@@ -342,8 +343,9 @@ private theorem dissociationField (a c b y : ℝ) :
 network `Y → A₀+B, Y → A₁+B`, the full vector field is zero precisely at `Y = 0`:
 the eliminated cut equations are identically zero, although both cut substrates are
 linked to `Y`. The two displayed distinct steady states have the same positive core `B=1`
-and lie in the same stoichiometric class, so no choice of linear conservation-law totals
-distinguishes them. Both have cut total `A₀+A₁+Y=1` and core-pool total `B+Y=1`.
+and lie in the same stoichiometric class, so no total from the orthogonal complement of the
+stoichiometric subspace distinguishes them. Both have cut total `A₀+A₁+Y=1` and core-pool
+total `B+Y=1`.
 Sources: derived here using Feliu–Wiuf, arXiv:1107.3531, §2.1, Definition 2.6, and the
 component distinction following Lemma 3.9 and in Theorem 3.20. -/
 theorem positiveCoreNoninjectivity :
