@@ -7,10 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import WantedExt.Biology.Epidemiology.VirusCTLSaturatedStabilityWanted
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # The hypercube virus–CTL network and its nested reduction
@@ -21,27 +24,27 @@ means escape from the CTL response to epitope `j`. The `2^n` variants sit on the
 the responses in its susceptible set `Λ i`, the positions where it carries a `0`. The
 dynamics are those of the general virus–CTL network of
 `WantedExt.Biology.Epidemiology.VirusCTLSaturatedStabilityWanted` with the killing rates
-`a i j = a j · [j ∈ Λ i]`.
+`a i j = a j · [j ∈ Λ i]`; that specialization (`hypercubeParams`) lives in the wanted module,
+which may import the parent network.
 
-This module fixes that specialization and the quantities of the page's theorem: the uniform
+This module fixes the combinatorics of the page's theorem: the binary variants, the uniform
 cost of an escape mutation, the immunodominance thresholds `s`, the nested indexing of the
 `n + 1` variants on the escape path, and the thresholds `Q k`.
 
 ## Main definitions
 
 * `Variant n`: the binary strings, and `susceptible v`, `escapeCount v`, `hammingDist`.
-* `hypercubeParams`: the parameters of the general model for a hypercube network.
 * `IsUniformCost`, `IsStrictHierarchy`: the page's two standing hypotheses.
 * `nestedVariant`, `threshold`: the escape path `Λ i = {i, …, n}` and the thresholds `Q k`.
 * `IsSubcubeCycle`, `alternatingSum`: the cycle hypothesis of the page's first clause.
 
 ## Main results
 
-* `susceptible_zero`: the wild type is susceptible to every response.
+* `susceptible_wildType`: the wild type is susceptible to every response.
 * `escapeCount_le`: a variant has at most `n` escape mutations.
-* `threshold_zero`, `threshold_monotone`: `Q 0 = 1`, and the thresholds increase when the
+* `threshold_zero`, `threshold_strictMono`: `Q 0 = 1`, and the thresholds increase when the
   hierarchy is strict and the reproduction numbers positive.
-* `nestedVariant_susceptible`: the escape path has `Λ i = {i, …, n}`.
+* `nestedVariant_susceptible`: the escape path has `Λ i = {i, …, n - 1}` (0-based).
 
 The page's two theorems are stated in
 `WantedExt.Biology.Epidemiology.HypercubeVirusCTLNestedWanted`.
@@ -55,8 +58,6 @@ The page's two theorems are stated in
 -/
 
 open Finset Set
-
-open WantedExt.Biology.Epidemiology.VirusCTLSaturatedStabilityWanted (State Params)
 
 @[expose] public section
 
@@ -83,20 +84,6 @@ def hammingDist {n : ℕ} (u v : Variant n) : ℕ :=
 
 /-- **The wild type**, which has escaped nothing. -/
 def wildType (n : ℕ) : Variant n := fun _ => false
-
-/-- **The parameters of a hypercube network**: the general model's killing rates specialize
-to `a i j = a j` when variant `i` is susceptible at epitope `j`, and `0` otherwise.
-
-Source: C. J. Browne and H. L. Smith, *J. Math. Biol.* 77 (2018), 1833–1870, Section 5
-(numbering as in arXiv:1705.01188v2); the page records this as the general network with
-`a i j = a j · [j ∈ Λ i]`. -/
-noncomputable def hypercubeParams {m n : ℕ} (variant : Fin m → Variant n) (R : Fin m → ℝ)
-    (a : Fin n → ℝ) (γ : Fin m → ℝ) (σ ρ : Fin n → ℝ) : Params m n where
-  R := R
-  a := fun i j => if j ∈ susceptible (variant i) then a j else 0
-  γ := γ
-  σ := σ
-  ρ := ρ
 
 /-- **The immunodominance threshold** `s j = ρ j / a j`, the reciprocal of the
 immunodominance `a j / ρ j`.

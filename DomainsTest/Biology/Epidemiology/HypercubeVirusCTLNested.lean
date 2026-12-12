@@ -8,6 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.HypercubeVirusCTLNested
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
 
 /-! Tests for the hypercube virus–CTL network: the susceptible sets and escape counts of
 small variants, the nested escape path, and the thresholds of a uniform-cost model. -/
@@ -59,5 +62,20 @@ theorem threshold_values :
 theorem threshold_strictMono_values :
     StrictMono (threshold (fun k => (k : ℝ)) (fun _ => 2)) :=
   threshold_strictMono (fun k => by push_cast; linarith) (fun _ => by norm_num)
+
+/-- With thresholds `s k = k` and the **non-constant** reproduction numbers `R k = k + 1`,
+the recursion gives `Q 0 = 1`, `Q 1 = 1 + 1·2 = 3`, `Q 2 = 3 + 1·3 = 6`. -/
+theorem threshold_values_nonconstant :
+    threshold (fun k => (k : ℝ)) (fun k => (k : ℝ) + 1) 0 = 1 ∧
+      threshold (fun k => (k : ℝ)) (fun k => (k : ℝ) + 1) 1 = 3 ∧
+      threshold (fun k => (k : ℝ)) (fun k => (k : ℝ) + 1) 2 = 6 := by
+  refine ⟨rfl, ?_, ?_⟩
+  · rw [threshold_succ]; norm_num
+  · rw [threshold_succ, threshold_succ]; norm_num
+
+/-- They increase too, since `R` is positive. -/
+theorem threshold_strictMono_nonconstant :
+    StrictMono (threshold (fun k => (k : ℝ)) (fun k => (k : ℝ) + 1)) :=
+  threshold_strictMono (fun k => by push_cast; linarith) (fun k => by positivity)
 
 end DomainsTest.Biology.Epidemiology.HypercubeVirusCTLNested

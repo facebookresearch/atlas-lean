@@ -9,23 +9,28 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.HypercubeVirusCTLNested
+public import WantedExt.Biology.Epidemiology.VirusCTLSaturatedStabilityWanted
 
 /-!
 # The hypercube virus–CTL network: cycles and the nested reduction
 
-The page's two theorems for the model of
-`Domains.Biology.Epidemiology.HypercubeVirusCTLNested`: variants forming a cycle that spans
-a subcube cannot all be positive at an equilibrium when their alternating sum of
-reproduction numbers is nonzero, and under uniform escape costs with a strict
-immunodominance hierarchy the surviving repertoire is the nested chain along the escape
-path.
+The page's two theorems for the hypercube specialization of the virus–CTL network of
+`WantedExt.Biology.Epidemiology.VirusCTLSaturatedStabilityWanted`, with the combinatorics of
+`Domains.Biology.Epidemiology.HypercubeVirusCTLNested`: variants forming a cycle that spans a
+subcube cannot all be positive at an equilibrium when their alternating sum of reproduction
+numbers is nonzero, and under uniform escape costs with a strict immunodominance hierarchy the
+surviving repertoire is the nested chain along the escape path.
 
 The first statement is the page's **correction** of the source: the source states the cycle
-result for every simple `2^j`-cycle, but its proof treats the cycle as an embedded `Q_j`,
-and the page exhibits an `8`-cycle of `Q_4` — `0000, 0100, 0110, 1110, 1111, 1011, 1001,
-1000` — that admits an equilibrium with all eight variants positive although its alternating
-sum is `2`. The statement below is therefore restricted to cycles spanning a subcube, which
-is what the proof gives.
+result for every simple `2^j`-cycle, but its proof treats the cycle as an embedded `Q_j`, and
+the page exhibits an `8`-cycle of `Q_4` — `0000, 0100, 0110, 1110, 1111, 1011, 1001, 1000` —
+that admits an equilibrium with all eight variants positive although its alternating sum is
+`2`. The statement below is therefore restricted to cycles spanning a subcube.
+
+## Main definitions
+
+* `hypercubeParams`: the general model's parameters specialized to a hypercube network, with
+  `a i j = a j · [j ∈ Λ i]`.
 
 ## References
 
@@ -34,7 +39,8 @@ is what the proof gives.
   <https://doi.org/10.1007/s00285-018-1224-z>; numbering as in arXiv:1705.01188v2, Section 5.
 -/
 
-open Finset Set
+open Filter Finset Set
+open scoped Topology
 
 open WantedExt.Biology.Epidemiology.VirusCTLSaturatedStabilityWanted
 open WantedExt.Biology.Epidemiology.VirusCTLSaturatedStabilityWanted.Params
@@ -43,6 +49,20 @@ open Domains.Biology.Epidemiology.HypercubeVirusCTLNested
 @[expose] public section
 
 namespace WantedExt.Biology.Epidemiology.HypercubeVirusCTLNestedWanted
+
+/-- **The parameters of a hypercube network**: the general model's killing rates specialize to
+`a i j = a j` when variant `i` is susceptible at epitope `j`, and `0` otherwise.
+
+Source: C. J. Browne and H. L. Smith, *J. Math. Biol.* 77 (2018), 1833–1870, Section 5
+(numbering as in arXiv:1705.01188v2); the page records this as the general network with
+`a i j = a j · [j ∈ Λ i]`. -/
+noncomputable def hypercubeParams {m n : ℕ} (variant : Fin m → Variant n) (R : Fin m → ℝ)
+    (a : Fin n → ℝ) (γ : Fin m → ℝ) (σ ρ : Fin n → ℝ) : Params m n where
+  R := R
+  a := fun i j => if j ∈ susceptible (variant i) then a j else 0
+  γ := γ
+  σ := σ
+  ρ := ρ
 
 /-- **No equilibrium carries a whole subcube cycle.** If the variants indexed around a cycle
 spanning a subcube have a nonzero alternating sum of reproduction numbers, no equilibrium of
@@ -59,8 +79,7 @@ network", *Journal of Mathematical Biology* 77 (2018), 1833–1870,
 https://doi.org/10.1007/s00285-018-1224-z, Section 5 (numbering as in arXiv:1705.01188v2),
 as corrected by the page. -/
 theorem_wanted not_positive_of_subcubeCycle {m n d : ℕ} {variant : Fin m → Variant n}
-    (hvar : Function.Injective variant) {R : Fin m → ℝ} {a : Fin n → ℝ} {γ : Fin m → ℝ}
-    {σ ρ : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+    {R : Fin m → ℝ} {a : Fin n → ℝ} {γ : Fin m → ℝ} {σ ρ : Fin n → ℝ}
     (hP : (hypercubeParams variant R a γ σ ρ).Admissible)
     {free : Finset (Fin n)} {base : Variant n} {c : Fin (2 ^ d) → Variant n}
     (hc : IsSubcubeCycle d free base c) {idx : Fin (2 ^ d) → Fin m}
@@ -71,11 +90,13 @@ theorem_wanted not_positive_of_subcubeCycle {m n d : ℕ} {variant : Fin m → V
     ¬ ∀ k, 0 < e.2.1 (idx k)
 
 /-- **Uniform costs give a nested network.** With a uniform escape cost and a strict
-immunodominance hierarchy, index the escape path so that variant `i` has escaped the `i`
-most dominant responses. Let `k` be the largest index whose reproduction number exceeds its
-threshold. Then the first `k` variants and the first `k` responses persist uniformly, the
-next variant persists exactly when its reproduction number exceeds the `k`-th threshold, and
-every other population vanishes — in particular every variant off the escape path.
+immunodominance hierarchy, index the escape path so that `path i` is the variant that has
+escaped the `i` most dominant responses, and set `Rpath (i + 1) = R (path i)` (so the page's
+`y_i`, `R_i` are `path (i - 1)`, `Rpath i`). Let `k` be the largest index in `[1, n]` whose
+reproduction number exceeds its threshold, or `0`. Then the variants `path i` and the
+responses `j` with `i, j < k` persist, the next variant `path k` persists exactly when its
+reproduction number exceeds the `k`-th threshold, and every other variant and every response
+`j ≥ k` vanishes — in particular every variant off the escape path.
 
 Source: C. J. Browne and H. L. Smith, "Dynamics of virus and immune response in multi-epitope
 network", *Journal of Mathematical Biology* 77 (2018), 1833–1870,
@@ -90,19 +111,20 @@ theorem_wanted tendsto_zero_of_uniformCost {m n : ℕ} (hn : 0 < n) {variant : F
     {path : ℕ → Fin m} (hpath : ∀ i ≤ n, variant (path i) = nestedVariant n i)
     {s Rpath : ℕ → ℝ}
     (hs : ∀ i : Fin n, s (i + 1) = immunodominanceThreshold a ρ i) (hs0 : s 0 = 0)
-    (hRpath : ∀ i ≤ n, Rpath i = R (path i))
-    {k : ℕ} (hk : k ≤ n) (hkgt : threshold s Rpath k < Rpath k)
+    (hRpath : ∀ i, i ≤ n → Rpath (i + 1) = R (path i))
+    {k : ℕ} (hk : k ≤ n)
+    (hkcond : k = 0 ∨ threshold s Rpath k < Rpath k)
     (hkmax : ∀ l, k < l → l ≤ n → Rpath l ≤ threshold s Rpath l)
     {x : ℝ → State m n} (hx : IsSolution (hypercubeParams variant R a γ σ ρ) x)
     (hpos : ∀ t, Positive (x t)) :
-    (∃ ε > 0, ∀ i < k, ∀ j : Fin n, (j : ℕ) < k →
-        ε ≤ Filter.liminf (fun t => (x t).2.1 (path (i + 1))) Filter.atTop ∧
-        ε ≤ Filter.liminf (fun t => (x t).2.2 j) Filter.atTop) ∧
-      ((threshold s Rpath k < Rpath (k + 1) ∧ k + 1 ≤ n) →
-        ∃ ε > 0, ε ≤ Filter.liminf (fun t => (x t).2.1 (path (k + 1))) Filter.atTop) ∧
-      (∀ i : Fin m, (∀ l ≤ k, i ≠ path (l + 1)) → i ≠ path (k + 1) →
-        Filter.Tendsto (fun t => (x t).2.1 i) Filter.atTop (nhds 0)) ∧
-      ∀ j : Fin n, k ≤ (j : ℕ) →
-        Filter.Tendsto (fun t => (x t).2.2 j) Filter.atTop (nhds 0)
+    (∃ ε > 0, (∀ i, i < k → ε ≤ liminf (fun t => (x t).2.1 (path i)) atTop) ∧
+        ∀ j : Fin n, (j : ℕ) < k → ε ≤ liminf (fun t => (x t).2.2 j) atTop) ∧
+      ((threshold s Rpath k < Rpath (k + 1) ∧ k < n) →
+        ∃ ε > 0, ε ≤ liminf (fun t => (x t).2.1 (path k)) atTop) ∧
+      (Rpath (k + 1) ≤ threshold s Rpath k →
+        Tendsto (fun t => (x t).2.1 (path k)) atTop (𝓝 0)) ∧
+      (∀ i : Fin m, (∀ l ≤ k, i ≠ path l) →
+        Tendsto (fun t => (x t).2.1 i) atTop (𝓝 0)) ∧
+      ∀ j : Fin n, k ≤ (j : ℕ) → Tendsto (fun t => (x t).2.2 j) atTop (𝓝 0)
 
 end WantedExt.Biology.Epidemiology.HypercubeVirusCTLNestedWanted
