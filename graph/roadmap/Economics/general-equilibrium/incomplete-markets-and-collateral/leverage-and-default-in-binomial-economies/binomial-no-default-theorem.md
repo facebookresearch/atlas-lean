@@ -10,7 +10,7 @@ $$w^h = y^h (d_U, d_D) - \sum_j \varphi^h_j \bigl(\min\{j, d_U\}, \min\{j, d_D\}
 
 be the net payoff of investor $h$'s portfolio.
 
-1. *Payoff cone and state prices.* By [state prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md), parts 1–4, $w^h_U \ge w^h_D \ge 0$, and there are unique $a, b$ with $p = a d_U + b d_D$ and $\pi_{j^*} = (a + b) j^*$ such that every equilibrium portfolio costs $a w^h_U + b w^h_D$.
+1. *Payoff cone and state prices.* By [state prices of a binomial collateral equilibrium](payoff-cone-of-collateralized-portfolios.md), parts 1–4, $w^h_U \ge w^h_D \ge 0$, and there are unique $a, b$ with $p = a d_U + b d_D$ and $\pi_{j^*} = (a + b) j^*$ such that every equilibrium portfolio costs $a w^h_U + b w^h_D$.
 2. *Construction.* Put $\bar y^h = (w^h_U - w^h_D)/(d_U - d_D) \ge 0$ and $\bar\varphi^h_{j^*} = \bar y^h - w^h_D / j^* \le \bar y^h$, with $\bar\varphi^h_j = 0$ for $j \ne j^*$. The new portfolio satisfies the collateral constraint, pays $\bar y^h d_D - \bar\varphi^h_{j^*} j^* = w^h_D$ and $\bar y^h d_U - \bar\varphi^h_{j^*} j^* = w^h_U$, and by step 1 costs what the old one did. So $c^h$ stays affordable, and since utility depends only on consumption, it remains optimal. Summing over investors and using $\sum_h \varphi^h_j = 0$ gives
 
     $$\sum_h (\bar y^h - y^h)(d_U, d_D) - \sum_h \bar\varphi^h_{j^*} (j^*, j^*) = 0.$$
@@ -25,7 +25,9 @@ Default may occur in equilibrium, but it is irrelevant: equilibrium allocations 
 
 ## Proof depends on
 
-- [State prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md)
+- [Payoff cone of collateralized portfolios](payoff-cone-of-collateralized-portfolios.md)
+- [State pricing of binomial collateral equilibria](state-pricing-of-binomial-collateral-equilibria.md)
+- [Positivity of binomial collateral state prices](positivity-of-binomial-collateral-state-prices.md)
 
 ## Sources
 
