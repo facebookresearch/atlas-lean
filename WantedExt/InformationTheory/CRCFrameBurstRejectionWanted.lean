@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.InformationTheory.FixedLengthCRCFramesWanted
+public import CSLibExt.Coding.BufferedCRCFrames
 public import CSLibExt.Coding.SerialCRCBurstDetection
 
 @[expose] public section
