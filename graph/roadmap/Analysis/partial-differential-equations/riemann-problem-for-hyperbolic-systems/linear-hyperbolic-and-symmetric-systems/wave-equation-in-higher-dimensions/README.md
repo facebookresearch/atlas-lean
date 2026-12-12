@@ -8,6 +8,7 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 - [Euler–Poisson–Darboux equation for spherical means of waves](euler-poisson-darboux-equation.md)
 - [Wave propagators as spherical means in three dimensions](wave-propagators-as-spherical-means-in-three-dimensions.md)
 - [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
+- [Spatial regularity of the three-dimensional Kirchhoff evolution](kirchhoff-spatial-regularity.md)
 - [Poisson’s formula for the two-dimensional wave equation](poisson-formula-by-descent.md)
 - [Spherical mean formulas for wave propagators in odd dimensions](wave-propagators-in-odd-dimensions.md)
 - [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
