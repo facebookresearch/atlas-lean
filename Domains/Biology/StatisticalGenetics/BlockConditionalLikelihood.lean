@@ -50,7 +50,7 @@ private theorem score_split (X : Matrix (Fin n) (Fin p) ℝ) (β : Fin p → ℝ
     blockScore X (X *ᵥ β + r) = (ldCorr X : Matrix _ _ _) *ᵥ β + blockScore X r := by
   have h : ((n : ℝ)⁻¹ • Xᵀ) * X = ldCorr X := by
     ext i j
-    simp [Matrix.smul_mul, Matrix.mul_apply, ldCorr, div_eq_inv_mul]
+    simp [Matrix.mul_apply, ldCorr, div_eq_inv_mul, Finset.mul_sum, mul_assoc]
   rw [blockScore, Matrix.mulVec_add, Matrix.mulVec_mulVec, h, blockScore]
 
 private theorem fiber_moments (X : Matrix (Fin n) (Fin p) ℝ) (H : ℝ)
@@ -71,7 +71,7 @@ private theorem fiber_moments (X : Matrix (Fin n) (Fin p) ℝ) (H : ℝ)
   rw [covariance] at hc
   simp only [hmean, sub_zero] at hc
   rw [hc]
-  simp only [id_eq, hC, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [id_eq, hC, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   simp only [A, Matrix.smul_apply, smul_eq_mul, Matrix.transpose_apply, ldCorr, div_eq_mul_inv,
     Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => by ring
@@ -82,6 +82,8 @@ private theorem descend {Ω : Type*} {m₀ m₁ m₂ : MeasurableSpace Ω} {P : 
   have hui : Integrable u P := integrable_condExp.congr h
   exact (condExp_condExp_of_le h₁ h₂).symm.trans ((condExp_congr_ae h).trans
     (Filter.EventuallyEq.of_eq (condExp_of_stronglyMeasurable (h₁.trans h₂) hu hui)))
+
+local notation "BlockData" n:max p:max => ((Fin n → Fin p → ℝ) × (Fin p → ℝ))
 
 /-- Let `P` be a probability measure, `Z = (X, β)` a measurable random real `n × p` block
 matrix and block-effect vector, and `R` the almost-everywhere measurable residual vector
@@ -102,45 +104,56 @@ theorem block_conditional_moments {Ω : Type*} [MeasurableSpace Ω] (P : Measure
     (hQ : ∀ᵐ ω ∂P, let Q := condDistrib R Z P (Z ω)
       (∀ k, MemLp (fun r : Fin n → ℝ => r k) 2 Q) ∧ (∀ k, (∫ r, r k ∂Q) = 0) ∧
       ∀ k l, cov[fun r => r k, fun r => r l; Q] = if k = l then 1 - H else 0)
-    (hS : ∀ i, Integrable (fun ω => blockScore (Z ω).1 ((Z ω).1 *ᵥ (Z ω).2 + R ω) i) P)
-    (hRR : ∀ i j, Integrable (fun ω => blockScore (Z ω).1 (R ω) i *
-      blockScore (Z ω).1 (R ω) j) P) :
-    let D := fun ω => ldCorr (Z ω).1
+    (hS : ∀ i, Integrable (fun ω => blockScore (Matrix.of (Z ω).1)
+      (Matrix.of (Z ω).1 *ᵥ (Z ω).2 + R ω) i) P)
+    (hRR : ∀ i j, Integrable (fun ω => blockScore (Matrix.of (Z ω).1) (R ω) i *
+      blockScore (Matrix.of (Z ω).1) (R ω) j) P) :
+    let D := fun ω => ldCorr (Matrix.of (Z ω).1)
     let m := MeasurableSpace.comap (fun ω => (D ω, (Z ω).2)) inferInstance
-    let S := fun ω => blockScore (Z ω).1 ((Z ω).1 *ᵥ (Z ω).2 + R ω)
+    let S := fun ω => blockScore (Matrix.of (Z ω).1)
+      (Matrix.of (Z ω).1 *ᵥ (Z ω).2 + R ω)
     let u := fun ω => (D ω : Matrix _ _ _) *ᵥ (Z ω).2
     (∀ i, P[fun ω => S ω i | m] =ᵐ[P] fun ω => u ω i) ∧
       ∀ i j, P[fun ω => (S ω i - u ω i) * (S ω j - u ω j) | m] =ᵐ[P]
         fun ω => (1 - H) / n * D ω i j := by
   classical
-  let T := (Fin n → Fin p → ℝ) × (Fin p → ℝ)
-  let U := (Fin p → Fin p → ℝ) × (Fin p → ℝ)
-  let g : T → U := fun z => (ldCorr z.1, z.2)
+  let g : BlockData n p → BlockData p p := fun z => (ldCorr (Matrix.of z.1), z.2)
   let V := g ∘ Z
   let mZ := MeasurableSpace.comap Z inferInstance
   let m := MeasurableSpace.comap V inferInstance
-  have hg : Measurable g := by dsimp [g, ldCorr]; fun_prop
+  have hg : Measurable g := by
+    change Measurable (fun z : BlockData n p =>
+      ((fun i j => (∑ k, z.1 k i * z.1 k j) / (n : ℝ)), z.2))
+    fun_prop
   have hm : m ≤ mZ := (hg.comp (Measurable.of_comap_le (le_refl mZ))).comap_le
   have hV : Measurable[m] V := Measurable.of_comap_le le_rfl
-  let S : T × (Fin n → ℝ) → Fin p → ℝ := fun w => blockScore w.1.1 (w.1.1 *ᵥ w.1.2 + w.2)
-  let E : T × (Fin n → ℝ) → Fin p → ℝ := fun w => blockScore w.1.1 w.2
+  let S : BlockData n p × (Fin n → ℝ) → Fin p → ℝ := fun w =>
+    blockScore (Matrix.of w.1.1) (Matrix.of w.1.1 *ᵥ w.1.2 + w.2)
+  let E : BlockData n p × (Fin n → ℝ) → Fin p → ℝ := fun w =>
+    blockScore (Matrix.of w.1.1) w.2
   have hSm (i : Fin p) : Measurable (fun w => S w i) := by
-    dsimp [S, blockScore, Matrix.mulVec, dotProduct]; fun_prop
+    change Measurable (fun w : BlockData n p × (Fin n → ℝ) =>
+      ∑ k, (n : ℝ)⁻¹ * w.1.1 k i * ((∑ j, w.1.1 k j * w.1.2 j) + w.2 k))
+    fun_prop
   have hEm (i : Fin p) : Measurable (fun w => E w i) := by
-    dsimp [E, blockScore, Matrix.mulVec, dotProduct]; fun_prop
-  have hf := hQ.mono fun ω h => fiber_moments (Z ω).1 H _ h.1 h.2.1 h.2.2
+    change Measurable (fun w : BlockData n p × (Fin n → ℝ) =>
+      ∑ k, (n : ℝ)⁻¹ * w.1.1 k i * w.2 k)
+    fun_prop
+  have hf := hQ.mono fun ω h => fiber_moments (Matrix.of (Z ω).1) H _ h.1 h.2.1 h.2.2
   constructor
   · intro i
-    have hu : Measurable (fun v : U => ((v.1 : Matrix _ _ _) *ᵥ v.2) i) := by
-      dsimp [Matrix.mulVec, dotProduct]; fun_prop
+    have hu : Measurable (fun v : BlockData p p => ((v.1 : Matrix _ _ _) *ᵥ v.2) i) := by
+      change Measurable (fun v : BlockData p p => ∑ j, v.1 i j * v.2 j)
+      fun_prop
     apply descend hm hZ.comap_le (hu.comp hV).stronglyMeasurable
     apply (condExp_prod_ae_eq_integral_condDistrib hZ hR (hSm i).stronglyMeasurable (hS i)).trans
     filter_upwards [hf, hQ] with ω h q
     simp only [S, score_split, Pi.add_apply]
-    rw [integral_add (integrable_const _) ?_, integral_const, probReal_univ, one_smul, h.1, add_zero]
+    rw [integral_add (integrable_const _) ?_, integral_const, probReal_univ, one_smul, h.1,
+      add_zero]
     exact integrable_finsetSum _ fun k _ => ((q.1 k).integrable (by norm_num)).const_mul _
   · intro i j
-    have hv : Measurable (fun v : U => (1 - H) / n * v.1 i j) := by fun_prop
+    have hv : Measurable (fun v : BlockData p p => (1 - H) / n * v.1 i j) := by fun_prop
     apply descend hm hZ.comap_le (hv.comp hV).stronglyMeasurable
     have hs := condExp_prod_ae_eq_integral_condDistrib hZ hR
       ((hEm i).mul (hEm j)).stronglyMeasurable (hRR i j)
@@ -149,9 +162,9 @@ theorem block_conditional_moments {Ω : Type*} [MeasurableSpace Ω] (P : Measure
 
 namespace OrthogonalBlocks
 
-private def sign (b : Bool) : ℝ := if b then 1 else -1
+local notation "sgn" => (fun b : Bool => if b then (1 : ℝ) else -1)
 
-private noncomputable abbrev coin := bernoulliMeasure true false (⟨1 / 2, by constructor <;> norm_num⟩)
+local notation "coin" => bernoulliMeasure true false (⟨1 / 2, by constructor <;> norm_num⟩)
 
 /-- The law of four independent fair bits, the product of four equal-weight Bernoulli measures.
 
@@ -165,9 +178,9 @@ columns `s(1,1,−1,−1)` and `t(1,−1,1,−1)`. Each column forms its own one
 
 Sources: Counterexample derived here for Hu et al. (2017), Methods, “Calculation of posterior
 effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589. -/
-def design (w : Fin 4 → Bool) : Matrix (Fin 4) (Fin 2) ℝ :=
-  !![sign (w 0), sign (w 1); sign (w 0), -sign (w 1);
-    -sign (w 0), sign (w 1); -sign (w 0), -sign (w 1)]
+def desgn (w : Fin 4 → Bool) : Matrix (Fin 4) (Fin 2) ℝ :=
+  !![sgn (w 0), sgn (w 1); sgn (w 0), -sgn (w 1);
+    -sgn (w 0), sgn (w 1); -sgn (w 0), -sgn (w 1)]
 
 /-- For four bits `w`, the marker effects are `3u/5, 4v/5`, with signs `u,v` from bits two
 and three respectively (true gives `+1`). Environmental noise is identically zero.
@@ -175,7 +188,7 @@ and three respectively (true gives `+1`). Environmental noise is identically zer
 Sources: Counterexample derived here for Hu et al. (2017), Methods, “Calculation of posterior
 effect sizes”, https://doi.org/10.1371/journal.pcbi.1005589. -/
 noncomputable def effects (w : Fin 4 → Bool) : Fin 2 → ℝ :=
-  ![3 / 5 * sign (w 2), 4 / 5 * sign (w 3)]
+  ![3 / 5 * sgn (w 2), 4 / 5 * sgn (w 3)]
 
 private theorem geometry (w : Fin 4 → Bool) :
     let X := design w
@@ -183,7 +196,7 @@ private theorem geometry (w : Fin 4 → Bool) :
     IsStandardized X ∧ ldCorr X 0 1 = 0 ∧ (∑ k, Y k) = 0 ∧ (∑ k, Y k ^ 2) = 4 ∧
       blockScore X Y 0 = effects w 0 := by
   dsimp only
-  have sq (i : Fin 4) : sign (w i) ^ 2 = 1 := by cases h : w i <;> norm_num [sign, h]
+  have sq (i : Fin 4) : sgn (w i) ^ 2 = 1 := by cases h : w i <;> norm_num [h]
   have calc_all : ∀ j : Fin 2, (∑ i, design w i j) = 0 ∧ (∑ i, design w i j ^ 2) = 4 := by
     intro j
     fin_cases j <;> simp [design, Fin.sum_univ_succ, sq] <;> ring
@@ -214,19 +227,20 @@ theorem conditional_variance_counterexample :
       (∑ k, Y w k) = 0 ∧ (∑ k, Y w k ^ 2) = 4 ∧ S w = β w) ∧
     Var[S; law | m] = 0 ∧ Var[β; law] = 9 / 25 ∧
     ∀ w, (1 - Var[β; law]) / 4 * D w = 4 / 25 := by
-  letI : IsProbabilityMeasure law := by unfold law; infer_instance
+  let : IsProbabilityMeasure law := by unfold law; infer_instance
   dsimp only
-  have hmean (c : ℝ) (i : Fin 4) : (∫ w, c * sign (w i) ∂law) = 0 := by
+  have hmean (c : ℝ) (i : Fin 4) : (∫ w, c * sgn (w i) ∂law) = 0 := by
     unfold law
-    rw [integral_comp_eval (f := fun b => c * sign b) (measurable_of_finite _).aestronglyMeasurable]
-    simp [coin, integral_bernoulliMeasure, sign, smul_eq_mul]
+    rw [integral_comp_eval (X := fun _ : Fin 4 => Bool) (f := fun b => c * sgn b)
+      (measurable_of_finite _).aestronglyMeasurable]
+    simp [integral_bernoulliMeasure, smul_eq_mul]
     ring
   have hm (j : Fin 2) : (∫ w, effects w j ∂law) = 0 := by
     fin_cases j <;> apply hmean
   have hv : Var[fun w => effects w 0; law] = 9 / 25 := by
     rw [variance_eq_integral (measurable_of_finite _).aemeasurable, hm]
     have hsq (w : Fin 4 → Bool) : (effects w 0 - 0) ^ 2 = 9 / 25 := by
-      cases h : w 2 <;> norm_num [effects, sign, h]
+      cases h : w 2 <;> norm_num [effects, h]
     simp [hsq]
   refine ⟨iIndepFun_pi (X := fun _ => id) (fun _ => measurable_id.aemeasurable), hm,
     geometry, ?_, hv, fun w => ?_⟩
