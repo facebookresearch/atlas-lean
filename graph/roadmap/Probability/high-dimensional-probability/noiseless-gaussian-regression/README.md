@@ -8,7 +8,7 @@
 - [Conditional row information under deterministic message refinement](conditional-row-information-refinement.md)
 - [Gaussian row replacement at the critical block width](critical-row-replacement.md)
 - [Posterior replica identities and Gaussian streaming information bounds](equal-label-replicas-and-memory-bound.md)
-- [Fiber information drift across a Gaussian block](fiber-block-information-drift.md)
+- [Information through a Gaussian block](information-through-a-gaussian-block/README.md)
 - [Finite-entropy dyadic regularization with expected depth and attempts](finite-entropy-dyadic-regularization.md)
 - [A stopped output is witnessed by a fixed-budget prefix](stopped-output-prefix-witness.md)
 - [Local spherical mass of a terminal accuracy cap](terminal-accuracy-cap-mass.md)
