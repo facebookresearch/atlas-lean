@@ -20,6 +20,8 @@ Setting: the Kerr metric with $0 \le a < M$, $\chi = a/M$, and the marginally st
 
 The source's claims beyond the statement above. The extremal values are limits of Boyer–Lindquist coordinate radii only. As $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and the horizon radius $r_+$ both tend to $M$, while the proper radial distance between the marginally stable and marginally bound orbits becomes infinite; the orbit does not approach the horizon physically (Bardeen, Press and Teukolsky, p. 352, the discussion of their Fig. 2).
 
+The binding energy $1 - \tilde E$ at $r_{\mathrm{ms}}$ is $1 - \sqrt{8/9} \approx 5.7\%$ at $\chi = 0$ and tends to $1 - 1/\sqrt 3 \approx 42\%$ (prograde) and $1 - \sqrt{25/27} \approx 3.8\%$ (retrograde) as $\chi \to 1^-$.
+
 ## Sources
 
 - J. M. Bardeen, W. H. Press and S. A. Teukolsky, "Rotating black holes: locally nonrotating frames, energy extraction, and scalar synchrotron radiation", The Astrophysical Journal 178 (1972), 347–369, §II: the sentence after Eq. (2.21), p. 351 (the values $6M$, $M$ and $9M$); the discussion of Figs. 1–2, p. 352; and the first line of Eq. (2.23), p. 353 (the energy at $r_{\mathrm{ms}}$ as $a \to M$). https://doi.org/10.1086/151796 (scan: [NASA ADS](https://articles.adsabs.harvard.edu/pdf/1972ApJ...178..347B))
