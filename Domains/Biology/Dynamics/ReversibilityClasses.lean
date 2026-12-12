@@ -64,6 +64,9 @@ structure ReversibilityClasses {m n : ℕ} (S : Matrix (Fin m) (Fin n) ℝ)
     i ∉ frev ∪ prev ∧ ∃ v ∈ fluxCone S Irr, v i ≠ 0
   mem_blk_iff : ∀ i, i ∈ blk ↔ IsBlocked S Irr i
 
+attribute [nolint docBlame] ReversibilityClasses.frev ReversibilityClasses.prev
+  ReversibilityClasses.irev ReversibilityClasses.blk
+
 /-- The reversibility classes of the metabolic network `(S, Irr)`, whose steady-state flux cone
 is `fluxCone S Irr`. Reversible reactions are the complement of `Irr`. A reversible reaction is
 fully reversible when a feasible flux is nonzero there and zero at every irreversible reaction;
