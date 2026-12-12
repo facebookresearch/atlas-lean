@@ -12,6 +12,9 @@ public import Domains.Biology.StatisticalGenetics.MendelianRandomization
 public import MathlibExt.LinearAlgebra.Matrix.KyFanTrace
 public import MathlibExt.Probability.Statistics.CompressedPrecision
 public import MathlibExt.Probability.Statistics.CovarianceMatrix
+public import MathlibExt.Probability.Statistics.GeneralizedLeastSquares
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.Matrix.RowCol
 
 /-!
 # Principal-component IVW for correlated instruments
@@ -65,7 +68,12 @@ theorem weightedCorrelation_diag (x s : Fin J → ℝ) (ρ : Matrix (Fin J) (Fin
     (hj : ρ j j = 1) : weightedCorrelation x s ρ j j = ivwWeight x s j := by
   simp only [weightedCorrelation, of_apply, hj, mul_one, ivwWeight, ← sq, div_pow]
 
-private theorem weightedHermitian (x s : Fin J → ℝ) {ρ : Matrix (Fin J) (Fin J) ℝ}
+/-- Weighting a symmetric real variant correlation matrix on both sides by `xᵢ/sᵢ` produces
+a Hermitian matrix. No sign or rank assumption is needed for symmetry.
+
+Sources:
+Derived from Burgess et al. (2017), §3.3, DOI 10.1002/gepi.22077. -/
+theorem weightedHermitian (x s : Fin J → ℝ) {ρ : Matrix (Fin J) (Fin J) ℝ}
     (hr : ρ.IsSymm) : (weightedCorrelation x s ρ).IsHermitian := by
   apply isHermitian_iff_isSymm.mpr
   exact IsSymm.ext fun i j => by simp [weightedCorrelation, hr.apply i j, mul_comm]
@@ -104,6 +112,38 @@ Sources:
 Burgess et al. (2017), §1.2, equation (2), DOI 10.1002/gepi.22077. -/
 noncomputable def correlatedIVW (x y : Fin J → ℝ) (V : Matrix (Fin J) (Fin J) ℝ) : ℝ :=
   (x ⬝ᵥ (V⁻¹ *ᵥ y)) / (x ⬝ᵥ (V⁻¹ *ᵥ x))
+
+open MathlibExt.Probability.Statistics.GeneralizedLeastSquares in
+/-- The scalar correlated-IVW ratio is the single coordinate of the GLS fit with one column
+`x`, response `y`, and covariance `V`. The identity holds also at singular covariance or zero
+information, since both formulas use totalized inverses.
+
+Sources:
+Burgess et al. (2017), §1.2, equation (2), DOI 10.1002/gepi.22077. -/
+theorem correlatedIVW_eq_gls (x y : Fin J → ℝ) (V : Matrix (Fin J) (Fin J) ℝ) :
+    correlatedIVW x y V = (glsMatrix (replicateCol Unit x) V *ᵥ y) () := by
+  simp only [correlatedIVW, glsMatrix, transpose_replicateCol, Matrix.mul_assoc,
+    ← replicateCol_mulVec, replicateRow_mul_replicateCol, inv_subsingleton, of_apply,
+    Ring.inverse_eq_inv, ← mulVec_mulVec, mulVec_diagonal, replicateRow_mulVec_eq_const,
+    Function.const_apply, div_eq_inv_mul]
+
+/-- With uncorrelated variants and positive outcome standard errors, the correlated-IVW slope
+reduces to the ordinary IVW estimator. Zero exposure information gives zero on both sides.
+
+Sources:
+Burgess et al. (2017), §1.2, equations (1) and (2), DOI 10.1002/gepi.22077. -/
+theorem correlatedIVW_uncorrelated (x y s : Fin J → ℝ) (hs : ∀ i, 0 < s i) :
+    correlatedIVW x y (outcomeCov s 1) = ivw x y s := by
+  have hi : (outcomeCov s 1)⁻¹ = diagonal (fun i => (s i ^ 2)⁻¹) := by
+    apply inv_eq_right_inv
+    ext i j
+    rw [mul_diagonal]
+    by_cases hij : i = j
+    · subst j
+      simp [outcomeCov, ← sq, (hs i).ne']
+    · simp [outcomeCov, Matrix.one_apply_ne hij, hij]
+  simp only [correlatedIVW, hi, ivw, ivwWeight, dotProduct, mulVec_diagonal, div_eq_mul_inv]
+  congr 1 <;> apply Finset.sum_congr rfl <;> intro i _ <;> ring
 
 /-- For `k ≤ J`, symmetric variant correlations `ρ`, fixed exposure slopes `x`, outcome slopes
 `y` and outcome standard errors `s`, PCA-IVW is `(xᵀ P y)/(xᵀ P x)`, where
@@ -148,16 +188,21 @@ theorem pcIVW_full (y : Fin J → ℝ) : pcIVW x y s hr (le_refl J) = correlated
 variable {S : Type*} [MeasurableSpace S] {μ : Measure S} [IsProbabilityMeasure μ]
 
 /-- On a probability space, fix `x,s`, symmetric `ρ` and `k ≤ J`. If the outcome associations
-are integrable with means `θ xⱼ` (the valid fixed-design linear IV model), and the retained
-information `d = xᵀ P x` is nonzero, the mean of the PCA-IVW estimate is `θ`. This is not an
-unconditional unbiasedness claim for noisy or outcome-selected exposure associations.
+are `θ xⱼ + εⱼ` with integrable mean-zero errors, and the retained information `d = xᵀ P x` is
+nonzero, the mean of the PCA-IVW estimate is `θ`. This is not an unconditional unbiasedness
+claim for noisy or outcome-selected exposure associations.
 
 Sources:
-derived here for the fixed-design model of Burgess et al. (2017), §3.3, equation (3),
+Derived here for the fixed-design model of Burgess et al. (2017), §3.3, equation (3),
 DOI 10.1002/gepi.22077. -/
-theorem integral_pcIVW (θ : ℝ) (Y : Fin J → S → ℝ) (hY : ∀ i, Integrable (Y i) μ)
-    (hm : ∀ i, ∫ ω, Y i ω ∂μ = θ * x i) (hd : x ⬝ᵥ (Pₖ *ᵥ x) ≠ 0) :
-    ∫ ω, pcIVW x (fun i => Y i ω) s hr hk ∂μ = θ := by
+theorem integral_pcIVW (θ : ℝ) (ε : Fin J → S → ℝ) (hε : ∀ i, Integrable (ε i) μ)
+    (hzero : ∀ i, ∫ ω, ε i ω ∂μ = 0) (hd : x ⬝ᵥ (Pₖ *ᵥ x) ≠ 0) :
+    ∫ ω, pcIVW x (fun i => θ * x i + ε i ω) s hr hk ∂μ = θ := by
+  let Y (i : Fin J) (ω : S) := θ * x i + ε i ω
+  have hY (i) : Integrable (Y i) μ := (integrable_const _).add (hε i)
+  have hm (i) : ∫ ω, Y i ω ∂μ = θ * x i := by
+    simp only [Y, integral_add (integrable_const _) (hε i), integral_const, hzero,
+      add_zero, probReal_univ, one_smul]
   let a := x ᵥ* Pₖ
   let d := x ⬝ᵥ (Pₖ *ᵥ x)
   have hdx : a ⬝ᵥ x = d := (dotProduct_mulVec x Pₖ x).symm
