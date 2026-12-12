@@ -18,4 +18,4 @@ The source's claims beyond the statement above. The problem as posed asks: "What
 
 ## Sources
 
-- [The Open Problems Project, problem 6](https://topp.openproblem.net/p6), source file `Problems/P.000006` at revision [e82a6ed](https://github.com/edemaine/topp/tree/e82a6ed90c6e5ee6f6b8b3ad16b356f570864d4d/Problems): Statement, Status/Conjectures, and Partial and Related Results.
+- [The Open Problems Project, problem 6](https://topp.openproblem.net/p6), source file `Problems/P.000006` at revision [e82a6ed](https://github.com/edemaine/topp/tree/e82a6ed90c6e5ee6f6b8b3ad16b356f570864d4d/Problems): Statement, Status/Conjectures, and Partial and Related Results; its citations there are P. K. Agarwal, A. Efrat and M. Sharir, "Vertical decomposition of shallow levels in 3-dimensional arrangements and its applications", *SIAM J. Comput.* 29 (2000), for $O(n^{2+\epsilon})$, and Varadarajan and Agarwal, *SODA* 1999, for the approximation.
