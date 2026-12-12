@@ -26,17 +26,18 @@ contributes the identity on the events of that cell, each running for time $d$, 
 corresponding starter or terminator with duration $0$. The *language* $\mathcal{L}(A)$ of an HDTA $A$ is the set of observable contents of
 its accepting paths; equivalently, it can be presented by interval delay words.
 
-**Timed automata as HDTAs.** For a timed automaton $A$ over finite timed words (in the source, with location invariants and accepting locations), the HDTA $H(A)$ has one cell for each location and one
-for each transition, uses an extra clock forcing transitions to take zero time, and satisfies $\mathcal{L}(H(A)) = \{i_1(w) : w \in \mathcal{L}(A)\}$,
-where $i_1$ maps a delay word to the interval delay word it induces.
-
 ## Depends on
 
-- [Timed automata over finite timed words](../decision-problems-for-timed-languages/timed-automata-over-finite-timed-words.md)
+- [Clock valuation](../clock-valuation.md)
+- [Clock constraint](../clock-constraint.md)
 
 ## Proof depends on
 
 None.
+
+## Related results
+
+The [translation of a timed automaton](translation-of-a-timed-automaton-to-an-hdta.md) uses a fresh clock to make each action instantaneous. Its [language theorem](language-of-the-hdta-translation.md) identifies the accepted interval delay words.
 
 ## Sources
 
