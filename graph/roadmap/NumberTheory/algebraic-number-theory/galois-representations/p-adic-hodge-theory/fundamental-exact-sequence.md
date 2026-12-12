@@ -46,7 +46,7 @@ is exact: every $y \in B_{\mathrm{cris}}$ is $\varphi(x) - x$ for some $x \in B_
 - Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   bundles seven properties of $B_{\mathrm{cris}}$ as `GlobalTheory.Published.FontaineBcris`. This page supplies four of
   them: the injectivity of $\varphi$ (`PhiInj`), $B_e \cap B_{\mathrm{dR}}^+ = \mathbb{Q}_p$ (`Fund`),
   $B_e + B_{\mathrm{dR}}^+ = B_{\mathrm{dR}}$ (`FundOnto`) and the surjectivity of $\varphi - 1$ from
