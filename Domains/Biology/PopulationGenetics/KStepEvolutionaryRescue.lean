@@ -15,17 +15,20 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import MathlibExt.Probability.BinomialPoissonLimit
 
 /-!
-# Probability of k-step evolutionary rescue
+# Mark probabilities at the recursive rates of k-step evolutionary rescue
 
-Osmond, Otto and Martin distinguish establishment of the first mutant from rescue by a
-lineage which would otherwise go extinct. A mutant's growth rate is drawn from the conditional
-density `f(m' | m)`; the recursion works for any such density, including the Fisher geometric
-model density specified in Eq. (1). We model the paper's diffusion approximation, not an exact
-survival law for its original discrete-generation Poisson offspring process.
+Osmond, Otto and Martin distinguish direct establishment of the first mutant from rescue through
+its descendants. `stepRate` implements their first-mutant recursion, taking the conditional growth
+density as input (Eq. (1) gives their Fisher geometric model choice). Its positive index is the
+number of mutations in the paper's recursion, not elapsed time.
 
-Equations (2)–(7) use a single copy as the unit of initial mass and unit infinitesimal variance
-per copy. The positive indices of `stepRate` count mutations, not generations. Independent
-founders are represented by a finite product probability measure.
+The probability theorems ask a different question: if a doomed Feller diffusion is marked at a
+prescribed per-copy rate, what is the probability that at least one of `N` independent founders
+ever gets a mark? Each founder starts with one copy and has unit infinitesimal variance per copy.
+`probability_kStep_rescue` supplies `stepRate` as the mark intensity; it does not construct a
+mutation genealogy or identify its successful paths with those marks. `probability_rescue` uses
+the sum of the positive-index rates only under a separate finite-sum hypothesis. Normalization of
+the conditional density and the bound on each individual rate do not ensure summability.
 
 ## References
 
@@ -129,10 +132,11 @@ private theorem integral_mutantLaw (D : MutationModel) (m : ℝ) (g : ℝ → �
   rw [MutationModel.mutantLaw, integral_withDensity_eq_integral_smul hd]
   rfl
 
-/-- Rate for exactly `k` mutations from a parent of growth `m`, with index zero set to zero.
-For one step it is `U` times the expected establishment probability of the first mutant. For
-`k+2` steps, average over this same mutant: it must fail to establish, then its doomed lineage
-must be marked at the `(k+1)`-step rate. The expectation uses the model's conditional growth law.
+/-- The paper's recursively specified intensity `Λₖ(m)` for a parent of growth `m`, with
+index zero set to zero. For one step take `U` times the mean establishment probability under the
+model's mutant growth law. For `k+2` steps take `U` times the mean of the establishment-failure
+probability multiplied by the mark probability at rate `Λₖ₊₁`. This defines an intensity for
+each index, not a random count of paths in a mutation genealogy.
 Sources: Osmond, Otto and Martin (2020), Eqs. (5)–(7),
 https://doi.org/10.1534/genetics.119.302890. -/
 noncomputable def MutationModel.stepRate (D : MutationModel) : ℕ → ℝ → ℝ
@@ -141,8 +145,8 @@ noncomputable def MutationModel.stepRate (D : MutationModel) : ℕ → ℝ → �
   | k + 2, m => D.U * ∫ y, (1 - establishment y) * lineageRescue y (D.stepRate (k + 1) y)
       ∂D.mutantLaw m
 
-/-- From any parent `m`, one-step rescue has rate `U ∫₀ᴹ f(y | m) p_est(y) dy`, with the
-integral over `0 < y ≤ M` (empty if `M ≤ 0`). Only positive-growth mutants can establish.
+/-- For any parent `m`, the first recursively specified intensity is `U ∫₀ᴹ f(y | m) p_est(y) dy`.
+The integral is over `0 < y ≤ M` (empty if `M ≤ 0`) because `p_est` vanishes at nonpositive growth.
 Sources: Osmond, Otto and Martin (2020), Eq. (5), https://doi.org/10.1534/genetics.119.302890. -/
 theorem MutationModel.stepRate_one (D : MutationModel) (m : ℝ) :
     D.stepRate 1 m = D.U * ∫ y in Ioc 0 D.maximum, (D.density m y : ℝ) * establishment y := by
@@ -159,9 +163,9 @@ theorem MutationModel.stepRate_one (D : MutationModel) (m : ℝ) :
   rw [setIntegral_indicator measurableSet_Ioi, hs]
 
 /-- For every `k ≥ 2` (written `j+2`), every parent `m` and normalized conditional mutant
-density `f` supported up to `M`, the `k`-step rate is the integral of `U f(y | m)` times the
-failure of direct establishment and the probability of rescue of the doomed first-mutant lineage
-at the `(k-1)`-step rate. The case `j = 0` gives the two-step rate.
+density `f` supported up to `M`, the recursive intensity `Λₖ(m)` is the integral of `U f(y | m)`
+times the failure probability of direct establishment and the single-lineage mark probability
+at intensity `Λₖ₋₁(y)`. The case `j = 0` gives the two-step integral.
 Sources: Osmond, Otto and Martin (2020), Eqs. (6)–(7),
 https://doi.org/10.1534/genetics.119.302890. -/
 theorem MutationModel.stepRate_add_two (D : MutationModel) (j : ℕ) (m : ℝ) :
@@ -234,11 +238,13 @@ private theorem founder_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     measureReal_def, Measure.pi_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     ENNReal.toReal_pow, heq]
 
-/-- For negative wild-type growth `m₀` and `N` independent founders, use only the rate of
-paths of exactly `j+1` mutations to mark the doomed variance-one diffusion started from one
-copy. Under its weak forward equation, measurability, decreasing unmarked events, and
-almost-sure extinction, the probability of such a rescue is `1 - (1 - p(m₀,Λⱼ₊₁(m₀)))^N`.
-This counts a rescue by that route, not the event that it is the first route to succeed.
+/-- For a mutation model `D`, negative wild-type growth `m₀`, and `j ≥ 0`, prescribe
+`Λ = D.stepRate (j+1) m₀` as the per-copy marking intensity. Suppose a single founder on a
+probability space satisfies the doomed marked diffusion's weak forward equation at that intensity,
+with initial mass one, drift `m₀`, measurable mass, decreasing measurable no-mark events from
+the whole space, and almost-sure extinction. Among `N` independent such founders (also `N = 0`),
+the probability of at least one mark is `1 - (1 - p(m₀,Λ))^N`. The hypothesis supplies the
+mark intensity; the conclusion does not identify a mark with a descendant carrying `j+1` mutations.
 Sources: Osmond, Otto and Martin (2020), Eqs. (2)–(7) and Fig. 3. -/
 theorem MutationModel.probability_kStep_rescue {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (D : MutationModel) {m₀ : ℝ} (hm : m₀ < 0) (j N : ℕ)
@@ -249,12 +255,14 @@ theorem MutationModel.probability_kStep_rescue {Ω : Type*} [MeasurableSpace Ω]
   simpa only [Real.coe_toNNReal _ ((D.stepRate_spec (j + 1)).2 m₀).1] using
     founder_probability hm h N
 
-/-- Suppose the wild type has negative growth `m₀`. Let the sum of its positive-index rates
-under a mutation model be the finite nonnegative `L`. On a probability space let one founder's
-mass and unmarked events satisfy the doomed marked diffusion conditions: initial mass one,
-per-copy decline `-m₀`, mark intensity `L`, and almost-sure extinction absent rescue. For `N`
-independent such founders (including `N = 0`), the probability that not all remain unmarked is
-`1 - (1 - p₀)^N`, with `p₀ = p(m₀,∑ᵢ Λᵢ(m₀))` and `i` starting at one.
+/-- For a mutation model and negative wild-type growth `m₀`, **assume** `HasSum` of the
+positive-index rates `Λ₁(m₀), Λ₂(m₀), …` to a finite `L ≥ 0`. This is an extra hypothesis:
+`MutationModel` alone does not guarantee convergence. Suppose a single founder on a probability
+space satisfies the doomed marked diffusion's weak forward equation at per-copy intensity `L`,
+with initial mass one, drift `m₀`, measurable mass, decreasing measurable no-mark events from
+the whole space, and almost-sure extinction. Among `N` independent such founders (also `N = 0`),
+the probability of at least one mark is `1 - (1 - p(m₀,∑ᵢ Λᵢ(m₀)))^N`, with `i` starting at one.
+No conclusion is asserted for divergent rates, or about a union of genealogical path events.
 Sources: Osmond, Otto and Martin (2020), Eqs. (2), (3), (5)–(7),
 https://doi.org/10.1534/genetics.119.302890. -/
 theorem MutationModel.probability_rescue {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
