@@ -143,6 +143,12 @@ private lemma skipIndex_ne (j a : ℕ) : skipIndex j a ≠ j := by
   simp only [skipIndex]
   split <;> omega
 
+/-- `skipIndex j` is injective on all of `ℕ`. -/
+private lemma skipIndex_injective (j : ℕ) : Function.Injective (skipIndex j) := by
+  intro a b heq
+  simp only [skipIndex] at heq
+  split at heq <;> split at heq <;> omega
+
 private lemma skipIndex_strictMonoOn (n j : ℕ) :
     ∀ a ∈ Set.Icc 1 (n - 1), ∀ b ∈ Set.Icc 1 (n - 1), a < b →
       skipIndex j a < skipIndex j b := by
@@ -180,9 +186,7 @@ private lemma deletePerm_bijOn (n j : ℕ) (σ : ℕ → ℕ)
     have heqv : σ (skipIndex j a) = σ (skipIndex j b) := by
       simp only [deletePerm, eraseValue] at heq
       split at heq <;> split at heq <;> omega
-    have heqs := hσ.injOn hsa hsb heqv
-    simp only [skipIndex] at heqs
-    split at heqs <;> split at heqs <;> omega
+    exact skipIndex_injective j (hσ.injOn hsa hsb heqv)
   · intro y hy
     have hjv := hσ.mapsTo hj
     simp only [Set.mem_Icc] at hj hy hjv
@@ -197,18 +201,8 @@ private lemma deletePerm_bijOn (n j : ℕ) (σ : ℕ → ℕ)
       subst p
       simp only [x] at hsp
       split at hsp <;> omega
-    let a := if p < j then p else p - 1
-    have ha : a ∈ Set.Icc 1 (n - 1) := by
-      simp only [Set.mem_Icc, a]
-      split <;> omega
-    refine ⟨a, ha, ?_⟩
-    have hskip : skipIndex j a = p := by
-      by_cases hp_lt : p < j
-      · simp [a, skipIndex, hp_lt]
-      · have hjp : j < p := by omega
-        have hnlt : ¬ p - 1 < j := by omega
-        simp [a, skipIndex, hp_lt, hnlt]
-        omega
+    refine ⟨unskipIndex j p, unskip_mem n j p hj hp hpj, ?_⟩
+    have hskip : skipIndex j (unskipIndex j p) = p := skip_unskip j p hpj (by omega)
     simp only [deletePerm, hskip, hsp, x, eraseValue]
     by_cases hylt : y < σ j
     · simp [hylt]
@@ -262,6 +256,36 @@ private lemma delete_descent_iff_skip (n j a : ℕ) (σ : ℕ → ℕ)
       have hnasj : ¬ a + 1 < j := by omega
       simp [skipIndex, hnaj, hnasj]
 
+/-- If `p ∈ [1, n - 1]` is not a descent of `f`, and for every `a ∈ [1, n - 2]` the index `a` is
+a descent of `g` exactly when `skipIndex p a` is a descent of `f`, then `g` on `[1, n - 1]` and
+`f` on `[1, n]` have the same number of descents. -/
+private lemma descents_card_eq_of_skip (n p : ℕ) (f g : ℕ → ℕ) (hp : p ∈ Set.Icc 1 (n - 1))
+    (hskip : p ∉ descents f n)
+    (hiff : ∀ a ∈ Finset.Icc 1 ((n - 1) - 1),
+      (g (a + 1) < g a ↔ f (skipIndex p a + 1) < f (skipIndex p a))) :
+    (descents g (n - 1)).card = (descents f n).card := by
+  classical
+  apply Finset.card_bij (fun a _ => skipIndex p a)
+  · intro a ha
+    have ha' := Finset.mem_filter.mp ha
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_Icc.mpr (skipIndex_mem (n - 1) p a hp (Finset.mem_Icc.mp ha'.1)),
+        (hiff a ha'.1).mp ha'.2⟩
+  · intro a _ b _ heq
+    exact skipIndex_injective p heq
+  · intro b hb
+    have hb' := Finset.mem_filter.mp hb
+    have hbb := Finset.mem_Icc.mp hb'.1
+    have hbp : b ≠ p := by
+      rintro rfl
+      exact hskip hb
+    have ha : unskipIndex p b ∈ Finset.Icc 1 ((n - 1) - 1) :=
+      Finset.mem_Icc.mpr (unskip_mem (n - 1) p b hp hbb hbp)
+    have hsa : skipIndex p (unskipIndex p b) = b := skip_unskip p b hbp hbb.1
+    refine ⟨unskipIndex p b, Finset.mem_filter.mpr ⟨ha, (hiff _ ha).mpr ?_⟩, hsa⟩
+    rw [hsa]
+    exact hb'.2
+
 private lemma delete_card_eq_of_left_bridge (n j : ℕ) (σ : ℕ → ℕ)
     (hσ : Set.BijOn σ (Set.Icc 1 n) (Set.Icc 1 n)) (hj : j ∈ Set.Icc 1 n)
     (hjlt : j < n)
@@ -269,50 +293,8 @@ private lemma delete_card_eq_of_left_bridge (n j : ℕ) (σ : ℕ → ℕ)
     (hbridge : 1 < j → j < n →
       (σ (j + 1) < σ (j - 1) ↔ σ j < σ (j - 1))) :
     (descents (deletePerm σ j) (n - 1)).card = (descents σ n).card := by
-  classical
-  apply Finset.card_bij (fun a _ => skipIndex j a)
-  · intro a ha
-    have ha' := Finset.mem_filter.mp ha
-    have hab := Finset.mem_Icc.mp ha'.1
-    apply Finset.mem_filter.mpr
-    constructor
-    · apply Finset.mem_Icc.mpr
-      simp only [Set.mem_Icc] at hj
-      simp only [skipIndex]
-      split <;> omega
-    · exact (delete_descent_iff_skip n j a σ hσ hj ha'.1 hbridge).mp ha'.2
-  · intro a ha b hb heq
-    have ha' := Finset.mem_filter.mp ha
-    have hb' := Finset.mem_filter.mp hb
-    have hab := Finset.mem_Icc.mp ha'.1
-    have hbb := Finset.mem_Icc.mp hb'.1
-    simp only [skipIndex] at heq
-    split at heq <;> split at heq <;> omega
-  · intro b hb
-    have hb' := Finset.mem_filter.mp hb
-    have hbb := Finset.mem_Icc.mp hb'.1
-    have hbj : b ≠ j := by
-      intro h
-      subst b
-      exact hskip hb
-    let a := if b < j then b else b - 1
-    have ha_bounds : a ∈ Finset.Icc 1 ((n - 1) - 1) := by
-      apply Finset.mem_Icc.mpr
-      simp only [Set.mem_Icc] at hj
-      simp only [a]
-      split <;> omega
-    have hsa : skipIndex j a = b := by
-      by_cases hbjlt : b < j
-      · simp [a, skipIndex, hbjlt]
-      · have hjb : j < b := by omega
-        have hnlt : ¬ b - 1 < j := by omega
-        simp [a, skipIndex, hbjlt, hnlt]
-        omega
-    have hdel : deletePerm σ j (a + 1) < deletePerm σ j a :=
-      (delete_descent_iff_skip n j a σ hσ hj ha_bounds hbridge).mpr (by
-        rw [hsa]
-        exact hb'.2)
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha_bounds, hdel⟩, hsa⟩
+  exact descents_card_eq_of_skip n j σ (deletePerm σ j) ⟨hj.1, by omega⟩ hskip
+    (fun a ha => delete_descent_iff_skip n j a σ hσ hj ha hbridge)
 
 private lemma delete_descent_iff_skipPrev (n j a : ℕ) (σ : ℕ → ℕ)
     (hσ : Set.BijOn σ (Set.Icc 1 n) (Set.Icc 1 n)) (hj : j ∈ Set.Icc 1 n)
@@ -354,56 +336,9 @@ private lemma delete_card_eq_of_right_bridge (n j : ℕ) (σ : ℕ → ℕ)
     (hbridge : j < n →
       (σ (j + 1) < σ (j - 1) ↔ σ (j + 1) < σ j)) :
     (descents (deletePerm σ j) (n - 1)).card = (descents σ n).card := by
-  classical
-  let q := j - 1
-  have hqpos : 0 < q := by simp only [q]; omega
-  have hqlt : q < n := by
-    simp only [Set.mem_Icc] at hj
-    simp only [q]
-    omega
-  apply Finset.card_bij (fun a _ => skipIndex q a)
-  · intro a ha
-    have ha' := Finset.mem_filter.mp ha
-    have hab := Finset.mem_Icc.mp ha'.1
-    apply Finset.mem_filter.mpr
-    constructor
-    · apply Finset.mem_Icc.mpr
-      simp only [skipIndex]
-      split <;> omega
-    · simpa only [q] using
-        (delete_descent_iff_skipPrev n j a σ hσ hj hjone ha'.1 hbridge).mp ha'.2
-  · intro a ha b hb heq
-    have ha' := Finset.mem_filter.mp ha
-    have hb' := Finset.mem_filter.mp hb
-    have hab := Finset.mem_Icc.mp ha'.1
-    have hbb := Finset.mem_Icc.mp hb'.1
-    simp only [skipIndex] at heq
-    split at heq <;> split at heq <;> omega
-  · intro b hb
-    have hb' := Finset.mem_filter.mp hb
-    have hbb := Finset.mem_Icc.mp hb'.1
-    have hbq : b ≠ q := by
-      intro h
-      subst b
-      exact hskip hb
-    let a := if b < q then b else b - 1
-    have ha_bounds : a ∈ Finset.Icc 1 ((n - 1) - 1) := by
-      apply Finset.mem_Icc.mpr
-      simp only [a]
-      split <;> omega
-    have hsa : skipIndex q a = b := by
-      by_cases hbq_lt : b < q
-      · simp [a, skipIndex, hbq_lt]
-      · have hqb : q < b := by omega
-        have hnlt : ¬ b - 1 < q := by omega
-        simp [a, skipIndex, hbq_lt, hnlt]
-        omega
-    have hdel : deletePerm σ j (a + 1) < deletePerm σ j a :=
-      (delete_descent_iff_skipPrev n j a σ hσ hj hjone ha_bounds hbridge).mpr (by
-        simpa only [q] using (show σ (skipIndex q a + 1) < σ (skipIndex q a) by
-          rw [hsa]
-          exact hb'.2))
-    exact ⟨a, Finset.mem_filter.mpr ⟨ha_bounds, hdel⟩, hsa⟩
+  exact descents_card_eq_of_skip n (j - 1) σ (deletePerm σ j)
+    ⟨by omega, Nat.sub_le_sub_right hj.2 1⟩ hskip
+    (fun a ha => delete_descent_iff_skipPrev n j a σ hσ hj hjone ha hbridge)
 
 private lemma delete_card_lt_of_diamonds (n j : ℕ) (σ : ℕ → ℕ)
     (hσ : Set.BijOn σ (Set.Icc 1 n) (Set.Icc 1 n)) (hj : j ∈ Set.Icc 1 n)
@@ -468,14 +403,7 @@ private lemma delete_card_lt_of_diamonds (n j : ℕ) (σ : ℕ → ℕ)
           have hna : ¬ a < j := by omega
           have hnas : ¬ a + 1 < j := by omega
           simpa [skipIndex, hna, hnas] using hcmp
-  have hinj : Set.InjOn (skipIndex j) (↑S : Set ℕ) := by
-    intro a ha b hb heq
-    have ha' := Finset.mem_filter.mp ha
-    have hb' := Finset.mem_filter.mp hb
-    have hab := Finset.mem_Icc.mp ha'.1
-    have hbb := Finset.mem_Icc.mp hb'.1
-    simp only [skipIndex] at heq
-    split at heq <;> split at heq <;> omega
+  have hinj : Set.InjOn (skipIndex j) (↑S : Set ℕ) := (skipIndex_injective j).injOn
   have hsubset : S.image (skipIndex j) ⊆ T := by
     intro b hb
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
@@ -492,11 +420,8 @@ private lemma delete_card_lt_of_diamonds (n j : ℕ) (σ : ℕ → ℕ)
       · refine ⟨j, ?_, ?_⟩
         · exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hj.1, by omega⟩, hdes⟩
         · intro him
-          obtain ⟨a, ha, heq⟩ := Finset.mem_image.mp him
-          have ha' := Finset.mem_filter.mp ha
-          have hab := Finset.mem_Icc.mp ha'.1
-          simp only [skipIndex] at heq
-          split at heq <;> omega
+          obtain ⟨a, -, heq⟩ := Finset.mem_image.mp him
+          exact skipIndex_ne j a heq
       · have hasc : σ j < σ (j + 1) := by omega
         have hd := hdiamond j (Finset.mem_Icc.mpr ⟨hj.1, by omega⟩) hasc
         have hjone : 1 < j := by omega
