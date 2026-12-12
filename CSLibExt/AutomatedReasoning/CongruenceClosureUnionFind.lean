@@ -756,8 +756,8 @@ University, 2023, Section 4.1
 An Algorithmic Point of View, 2nd ed., Springer, 2016. Fredrikson
 (<https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf>) describes the subterm merges and
 iteration to stability. Nieuwenhuis and Oliveras (<https://www.cs.upc.edu/~oliveras/IC.pdf>)
-define the least congruence in §2, p. 560, and relate entailment to currying in §3.1.1,
-Proposition 4, p. 561. The explicit sweep count, stability of the resulting union-find relation
+define the least congruence in §2 and relate entailment to currying in §3.1.1,
+Proposition 4. The explicit sweep count, stability of the resulting union-find relation
 and both subterm equivalences for this implementation are proved here. -/
 public theorem congruenceClosure_unionFind_correct (E : Finset (GTerm × GTerm)) :
     (∀ a b : ℕ,
