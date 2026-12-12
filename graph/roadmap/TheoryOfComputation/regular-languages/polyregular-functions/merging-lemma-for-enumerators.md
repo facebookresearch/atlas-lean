@@ -1,6 +1,6 @@
 # Merging lemma for enumerators
 
-A definable enumerator is programmable as soon as its restrictions to the pieces of a first-order partition of the tuples are.
+A definable enumerator is programmable as soon as its restrictions to the pieces of a finite first-order cover of the tuples are.
 
 For a first-order formula $\psi$ with $k$ free variables and a [$k$-enumerator](k-enumerator.md) $f$, write $f|\psi$ for the $k$-enumerator whose output list is the output list of $f$ with the tuples that do not satisfy $\psi$ removed.
 

@@ -1,6 +1,6 @@
 # String-to-string MSO interpretations are closed under composition
 
-The composite of two string-to-string MSO interpretations is a string-to-string MSO interpretation, although the substitution argument that works for first-order interpretations fails for MSO.
+The composite of two string-to-string MSO interpretations is a string-to-string MSO interpretation.
 
 **Corollary (Bojańczyk, Kiefer, Lhote).** If $f \colon \Sigma^* \to \Gamma^*$ and $g \colon \Gamma^* \to \Delta^*$ are [string-to-string MSO interpretations](string-to-string-mso-interpretation.md), then so is $g \circ f$.
 

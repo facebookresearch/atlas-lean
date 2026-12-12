@@ -6,7 +6,7 @@ A string-to-string function $f \colon \Sigma^* \to \Gamma^*$ is *polyregular* if
 
 ## Remarks
 
-The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 3, after Definition 5): "The class of polyregular functions has other characterisations, including the string-to-string pebble transducers introduced by Milo, Suciu and Vianu [17], as well as a higher-order functional programming language [3, Section 4]. The main result of this paper, Theorem 7 in the next section, adds a logical characterisation, namely string-to-string mso interpretations."
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 3, after Definition 5): "The class of polyregular functions has other characterisations, including the string-to-string pebble transducers introduced by Milo, Suciu and Vianu [17], as well as a higher-order functional programming language [3, Section 4]." The logical characterisation by [string-to-string MSO interpretations](polyregular-functions-are-string-to-string-mso-interpretations.md) is the content of that page.
 
 ## Depends on
 

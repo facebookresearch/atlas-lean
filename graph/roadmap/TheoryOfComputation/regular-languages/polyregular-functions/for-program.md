@@ -12,7 +12,11 @@ A *for-program* over an input alphabet $\Sigma$ and an output alphabet $\Gamma$ 
 
 A for-program is *first-order definable* when the only update allowed for a Boolean variable is `P := true`, that is, a Boolean variable can only change from its initial value false to true.
 
-For example, the following for-program writes the concatenation of all reversed prefixes of its input over $\{a, b\}$, so it maps $abbb$ to $a\,ba\,bba\,bbba$.
+**Variants.** A for-program can also take an input word together with distinguished positions, represented by free position variables, and produce a Boolean value taken from a distinguished Boolean variable instead of an output word.
+
+## Remarks
+
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 3, Figure 1) explain for-programs on three programs. Figure 1a, for the function of Example 3 of the source:
 
     for x in first..last
       for y in last..first
@@ -21,7 +25,7 @@ For example, the following for-program writes the concatenation of all reversed 
         if y≤x and b(y) then
           output b
 
-In the next program, the Boolean variable `P` is declared in the loop over `x`, is reinitialised to false on each of its iterations, and is flipped by the inner loop once for each position `y ≥ x`. The program outputs exactly those letters of the input that are at even distance from the last position.
+which writes the concatenation of all reversed prefixes of its input over $\{a, b\}$, so that it maps $abbb$ to $a\,ba\,bba\,bbba$. Figure 1b, in which the Boolean variable `P` is declared in the loop over `x`, is reinitialised to false on each of its iterations and is flipped by the inner loop once for each position `y ≥ x`:
 
     for x in first..last
       var P : Bool
@@ -33,7 +37,7 @@ In the next program, the Boolean variable `P` is declared in the loop over `x`, 
       if P and b(x) then
         output b
 
-**Variants.** A for-program can also take an input word together with distinguished positions, represented by free position variables, and produce a Boolean value taken from a distinguished Boolean variable instead of an output word. For example, with free variables `x1` and `x2`, the following first-order definable program sets `P` to true exactly when the input has an `a` between the positions `x1` and `x2`.
+which outputs exactly those letters of the input that are at even distance from the last position. Figure 1c, a first-order definable program with the free variables `x1` and `x2` that sets `P` to true exactly when the input has an `a` between the positions `x1` and `x2`:
 
     for y in first..last
       if x1≤y and y≤x2 and a(y)

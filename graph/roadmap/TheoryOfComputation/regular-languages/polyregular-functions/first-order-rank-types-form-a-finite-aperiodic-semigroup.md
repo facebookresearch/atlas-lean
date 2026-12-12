@@ -1,8 +1,8 @@
 # First-order rank types of strings form a finite aperiodic semigroup
 
-For each rank, the first-order type of a nonempty word depends compositionally on its factors and takes finitely many values forming an aperiodic semigroup.
+For each rank, the first-order types of nonempty words are finitely many and form an aperiodic semigroup under concatenation.
 
-For $r \in \{0, 1, \dots\}$ and a finite alphabet $\Sigma$, let $h_r$ map a string $w \in \Sigma^+$ to the rank $r$ type of the [ordered model](string-to-string-mso-interpretation.md) of $w$, that is, the set of first-order sentences of quantifier rank at most $r$ that $w$ satisfies. By compositionality of first-order logic on strings, the image of $h_r$, the set of rank $r$ types of strings, is a finite [aperiodic](../syntactic-monoids/varieties-and-algebraic-characterizations/aperiodic-finite-monoids.md) semigroup, and $h_r$ is a semigroup homomorphism from $\Sigma^+$ to it.
+For $r \in \{0, 1, \dots\}$ and a finite alphabet $\Sigma$, let $h_r$ map a string $w \in \Sigma^+$ to the rank $r$ type of the [ordered model](string-to-string-mso-interpretation.md) of $w$, that is, the set of first-order sentences of quantifier rank at most $r$ that $w$ satisfies. The image of $h_r$, the set of rank $r$ types of strings, is a finite [aperiodic](../syntactic-monoids/varieties-and-algebraic-characterizations/aperiodic-finite-monoids.md) semigroup whose product of two types is the type of the concatenation of strings of those types, and $h_r$ is a semigroup homomorphism from $\Sigma^+$ to it.
 
 ## Depends on
 
