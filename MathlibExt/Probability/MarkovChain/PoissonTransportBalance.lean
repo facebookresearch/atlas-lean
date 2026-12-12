@@ -84,8 +84,9 @@ let `b` be the immigration rates, `d` the per-particle death rates, and `T i j` 
 transfer rates. If each nonnegative intensity `c j` balances its total incoming and outgoing
 flux, the product of the Poisson laws of these intensities satisfies global balance at every
 count state. The three terms on the left are immigration, transfer, and removal into that state;
-the right is its mass times its total exit rate. In a stochastic model the rates are nonnegative;
-the algebraic identity also holds for real coefficients. Zero intensities are allowed.
+the right is its mass times the total exit rate (including the same cancelling self-transfers
+`T i i` as on the left). In a stochastic model the rates are nonnegative; the algebraic
+identity also holds for real coefficients. Zero intensities are allowed.
 
 Sources: Filatova, Popović and Grima (2021), constitutive limit following Eq. (9), citing
 Jahnke and Huisinga, *Journal of Mathematical Biology* 54 (2007), 1–26,
@@ -300,8 +301,10 @@ private theorem min_balance {b d : I → ℝ} {T : I → I → ℝ} (hb : 0 ≤ 
   rw [hin.tsum_eq, hout.tsum_eq] at hlt
   exact (lt_irrefl t) hlt
 
-private theorem of_zero_and_bumps {D : Counts I → Prop} (hz : D 0)
+omit [Fintype I] in
+private theorem of_zero_and_bumps [Finite I] {D : Counts I → Prop} (hz : D 0)
     (hnext : ∀ x, D x → ∀ j, D (bump j x)) (x : Counts I) : D x := by
+  let := Fintype.ofFinite I
   suffices aux : ∀ n y, (∑ i, y i) = n → D y from aux _ x rfl
   intro n
   induction n using Nat.strong_induction_on with
@@ -359,8 +362,7 @@ private theorem zero_of_drainage {b d : I → ℝ} {T : I → I → ℝ} (hb : 0
     (mul_eq_zero.mp he).resolve_left (by positivity)
   induction hij using Relation.ReflTransGen.head_induction_on with
   | refl => exact empty j ((mul_eq_zero.mp (both y hy j).2).resolve_left hdj.ne')
-  | head edge _ ih =>
-    rename_i a m
+  | @head a m edge _ ih =>
     have hz := (both (bump m y) ih m).1
     rw [pred_bump] at hz
     have hh := single_le_sum (s := univ) (fun t _ => mul_nonneg (ht t m) (hdep y t)) (mem_univ a)
@@ -372,11 +374,15 @@ private theorem zero_of_drainage {b d : I → ℝ} {T : I → I → ℝ} (hb : 0
 private theorem singleton_total {A : Type*} [Countable A] [MeasurableSpace A]
     [MeasurableSingletonClass A] (Q : Measure A) [IsProbabilityMeasure Q] :
     HasSum (fun x => Q.real {x}) 1 := by
-  have h : ∑' x : A, Q {x} = 1 := by
-    rw [← measure_iUnion (fun i j hij => Set.disjoint_singleton.mpr hij) (fun x => measurableSet_singleton x)]
-    simp
+  have hU : (⋃ x : A, ({x} : Set A)) = Set.univ := by ext y; simp
+  have h : (∑' x : A, Q {x}) = 1 := calc
+    _ = Q (⋃ x : A, {x}) := (measure_iUnion (fun i j hij => Set.disjoint_singleton.mpr hij)
+      (fun x : A => measurableSet_singleton x)).symm
+    _ = 1 := by rw [hU, measure_univ]
   have ht : (∑' x : A, Q {x}) ≠ ⊤ := by rw [h]; exact ENNReal.one_ne_top
-  simpa only [h, ENNReal.toReal_one, measureReal_def] using ENNReal.hasSum_toReal ht
+  have hh := ENNReal.hasSum_toReal ht
+  rw [← ENNReal.tsum_toReal_eq (fun x : A => measure_ne_top Q {x}), h, ENNReal.toReal_one] at hh
+  exact hh
 
 private theorem measure_ext_singletons {A : Type*} [Countable A] [MeasurableSpace A]
     [MeasurableSingletonClass A] {Q P : Measure A} [IsFiniteMeasure Q] [IsFiniteMeasure P]
@@ -387,7 +393,8 @@ private theorem measure_ext_singletons {A : Type*} [Countable A] [MeasurableSpac
     fun _ _ hab => Set.disjoint_singleton.mpr (fun e => hab (Subtype.ext e))
   calc Q s = ∑' x : s, Q {x.val} := by
          rw [← measure_iUnion disj (fun x => measurableSet_singleton x.val), hs]
-       _ = ∑' x : s, P {x.val} := tsum_congr fun x => measureReal_eq_measureReal_iff.mp (h x.val)
+       _ = ∑' x : s, P {x.val} := tsum_congr fun x =>
+         (measureReal_eq_measureReal_iff (measure_ne_top Q _) (measure_ne_top P _)).mp (h x.val)
        _ = P s := by rw [← measure_iUnion disj (fun x => measurableSet_singleton x.val), hs]
 
 /-- **Uniqueness of the stationary Poisson product in a draining transport network.** On a
@@ -416,10 +423,10 @@ theorem eq_poisson_pi_of_transport_balance (c : I → ℝ≥0) (b d : I → ℝ)
   have sp : HasSum p 1 := singleton_total P
   have sq : HasSum q 1 := singleton_total Q
   have hpos : 0 < p 0 := by
-    simp only [p, P, measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod,
-      ← measureReal_def, Pi.zero_apply, poissonMeasure_real_singleton, pow_zero, mul_one,
-      Nat.factorial_zero, Nat.cast_one, div_one]
-    exact prod_pos fun i _ => Real.exp_pos _
+    have mass : p 0 = ∏ i, (poissonMeasure (c i)).real {0} := by
+      simp [p, P, measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
+    rw [mass]
+    exact prod_pos fun i _ => by simp [poissonMeasure_real_singleton]
   have hm (j : I) : Summable (fun x => (x j : ℝ) * p x) := by
     have h := (hasSum_arrive j sp).summable.mul_left (c j : ℝ)
     apply h.congr
@@ -429,7 +436,8 @@ theorem eq_poisson_pi_of_transport_balance (c : I → ℝ≥0) (b d : I → ℝ)
     · have e := poisson_product_succ c (lower j x) j
       change (((lower j x j + 1 : ℕ) : ℝ) * p (bump j (lower j x))) = c j * p (lower j x) at e
       rw [bump_lower j x hz] at e
-      simpa [arrivalPredecessor, hz, lower, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hz)] using e.symm
+      simpa [arrivalPredecessor, hz, lower, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hz)]
+        using e.symm
   let u (x : Counts I) := p 0 * q x
   let v (x : Counts I) := q 0 * p x
   let m (x : Counts I) := min (u x) (v x)
@@ -444,7 +452,8 @@ theorem eq_poisson_pi_of_transport_balance (c : I → ℝ≥0) (b d : I → ℝ)
     (fun x => sub_nonneg.mpr (min_le_left ..)) (bal_sub hu hm') (by simp [m, he])
   have hv0 := zero_of_drainage hb hd ht path (w := fun x => v x - m x)
     (fun x => sub_nonneg.mpr (min_le_right ..)) (bal_sub hv hm') (by simp [m, he])
-  have same (x : Counts I) : u x = v x := (sub_eq_zero.mp (hu0 x)).trans (sub_eq_zero.mp (hv0 x)).symm
+  have same (x : Counts I) : u x = v x :=
+    (sub_eq_zero.mp (hu0 x)).trans (sub_eq_zero.mp (hv0 x)).symm
   have sumU : HasSum u (p 0) := by simpa only [mul_one] using sq.mul_left (p 0)
   have sumV : HasSum v (q 0) := by simpa only [mul_one] using sp.mul_left (q 0)
   have roots : p 0 = q 0 := (sumU.congr_fun (fun x => (same x).symm)).unique sumV
