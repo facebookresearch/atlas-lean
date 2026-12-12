@@ -1,33 +1,28 @@
 # Polynomial-size circuit descriptions as polynomial advice
 
-Let $(C_n)_{n\ge 0}$ be a family of single-output Boolean circuits, with $n$
-inputs to $C_n$ and with their sizes bounded by a polynomial in $n$. Suppose
-$C_n(x)=1$ exactly when the decision problem $L$ accepts $x$, for all bitstrings
-$x$ of length $n$. Then $L$ is in the polynomial-advice class $\mathsf{P/poly}$
-based on the canonical multi-stack polynomial-time model. No uniformity of
-$(C_n)$ is required.
+Let $(C_n)_{n\ge 0}$ be a family of single-output Boolean circuits with $n$
+inputs to $C_n$ and with the number of vertices bounded by a polynomial in
+$n$. Suppose $C_n(x)=1$ exactly when $x\in L$, for every bitstring $x$ of
+length $n$. There are advice words $a_n$ of length polynomial in $n$ and a
+single deterministic textbook multitape Turing machine that, on the pair
+$(x,a_{|x|})$, decides whether $x\in L$ in time polynomial in $|x|$. No
+uniformity of $(C_n)$ or computability of the advice sequence is required.
 
 ## Proof sketch
 
-For length $n$, take the explicit description of $C_n$ as the advice word.
-Its size field, labels, and adjacency matrix together have polynomial
-length, since the number of vertices is polynomial. On a pair $(x,a)$,
-decode its canonical pair framing, check that $a$ describes a circuit on
-$|x|$ inputs, and evaluate that circuit on $x$; reject invalid advice.
-Parsing the framing takes polynomial time in the encoded pair length, as
-does the explicit circuit evaluator. The time-bounded machine comparison
-with this pair encoding makes the evaluator a canonical polynomial-time
-function on pairs. On the prescribed advice it agrees with $L$.
+For length $n$, use the explicit adjacency-matrix description of $C_n$ as
+$a_n$. Its size field, labels, and matrix together have polynomial length.
+The machine evaluates that circuit on $x$ in time polynomial in the combined
+length of the word and the description, hence in $n$ on the prescribed advice.
 
 ## Depends on
 
-- [Polynomial time with polynomial advice](../ppoly.md)
 - [Boolean circuits in the adjacency-matrix representation](matrix-encoded-boolean-circuit.md)
+- [Polynomial time in the textbook multitape model](textbook-multitape-polynomial-time.md)
 
 ## Proof depends on
 
 - [Polynomial-time evaluation of a matrix-described circuit](matrix-circuit-evaluation-in-polynomial-time.md)
-- [Polynomial-time agreement of the textbook and multi-stack models](textbook-and-multi-stack-polynomial-time.md)
 
 ## Sources
 

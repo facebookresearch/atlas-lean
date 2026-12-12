@@ -1,11 +1,10 @@
 # Logspace-uniform Boolean circuits
 
-A language of finite bitstrings belongs to polynomial time precisely when
-its length-$n$ membership function is computed, for every $n$, by a
-polynomial-size Boolean circuit with $n$ inputs and one output, and a
-single logarithmic-work-space procedure on $1^n$ can answer queries about
-the circuit's size, vertex labels, and wires. The polynomial-time class
-here uses the canonical finite multi-stack model and bitstring encodings.
+A language of finite bitstrings is decidable in polynomial time in Arora and
+Barak's multitape Turing-machine model precisely when its length-$n$
+membership function is computed, for every $n$, by a polynomial-size Boolean
+circuit with $n$ inputs and one output, and a single logarithmic-work-space
+procedure on $1^n$ can answer queries about its size, vertex labels, and wires.
 
 ## Idea
 
@@ -18,12 +17,10 @@ logarithmic space; the snapshot construction already gives such an order.
 
 ## Statements
 
-- [Logspace-uniform Boolean circuits characterize P](logspace-uniform-circuits-characterize-p.md)
+- [Logspace-uniform Boolean circuits characterize textbook polynomial time](logspace-uniform-circuits-characterize-p.md)
 - [Boolean circuits in the adjacency-matrix representation](matrix-encoded-boolean-circuit.md)
 - [Adjacency-matrix logspace uniformity](matrix-uniform-circuit-family.md)
-- [Logspace conversion between matrix queries and serial gate lists](matrix-and-serial-circuit-uniformity.md)
 - [Polynomial time in the textbook multitape model](textbook-multitape-polynomial-time.md)
-- [Polynomial-time agreement of the textbook and multi-stack models](textbook-and-multi-stack-polynomial-time.md)
 - [A logarithmic-space head schedule for quadratic oblivious simulation](logspace-head-schedule.md)
 - [Logspace-uniform circuits from machine snapshots](logspace-uniform-snapshot-circuits.md)
 - [Polynomial-time evaluation of a matrix-described circuit](matrix-circuit-evaluation-in-polynomial-time.md)
