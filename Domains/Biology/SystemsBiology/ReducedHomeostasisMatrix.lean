@@ -120,12 +120,13 @@ theorem equilibriumMap_eq_iff (k k₀ : ρ → ℝ) (x x₀ : Fin (n + 1) → �
 
 /-- A positive, locally unique smooth branch `g` through `x` at input `t₀` for rates `k(t)`
     and totals `M(t)`: nearby its values are positive full mass-action equilibria with the stated
-    totals, and locally every equilibrium with those totals lies on its graph.
+    totals. It is smooth on a single open neighborhood of `t₀`, and locally every equilibrium
+    with those totals lies on its graph.
 
 Sources: Jin and Rempala (2026), (39)–(40), (43)–(44), https://doi.org/10.1007/s00285-026-02352-y. -/
 def IsEquilibriumBranch (k : ℝ → ρ → ℝ) (M : ℝ → C.rows → ℝ) (t₀ : ℝ)
     (x : Fin (n + 1) → ℝ) (g : ℝ → Fin (n + 1) → ℝ) : Prop :=
-  g t₀ = x ∧ ContDiffAt ℝ ∞ g t₀ ∧
+  g t₀ = x ∧ (∃ U : Set ℝ, IsOpen U ∧ t₀ ∈ U ∧ ContDiffOn ℝ ∞ g U) ∧
     (∀ᶠ t in 𝓝 t₀, (∀ j, 0 < g t j) ∧ N.massActionField (k t) (g t) = 0 ∧
       ∀ i, C.law i ⬝ᵥ g t = M t i) ∧
     ∀ᶠ z in 𝓝 (t₀, x), (N.massActionField (k z.1) z.2 = 0 ∧ ∀ i, C.law i ⬝ᵥ z.2 = M z.1 i) ↔
@@ -133,14 +134,14 @@ def IsEquilibriumBranch (k : ℝ → ρ → ℝ) (M : ℝ → C.rows → ℝ) (t
 
 private theorem exists_branch {k : ℝ → ρ → ℝ} {M : ℝ → C.rows → ℝ} {t₀ : ℝ}
     {x : Fin (n + 1) → ℝ} (hx : ∀ j, 0 < x j) (heq : N.massActionField (k t₀) x = 0)
-    (hM : ∀ i, C.law i ⬝ᵥ x = M t₀ i) (hk : ∀ r, ContDiffAt ℝ ∞ (fun t => k t r) t₀)
-    (hT : ∀ i, ContDiffAt ℝ ∞ (fun t => M t i) t₀) (p : Fin (n + 1)) {b : ℝ} (hb : b ≠ 0)
+    (hM : ∀ i, C.law i ⬝ᵥ x = M t₀ i) (hk : ∀ r, ContDiffAt ℝ ω (fun t => k t r) t₀)
+    (hT : ∀ i, ContDiffAt ℝ ω (fun t => M t i) t₀) (p : Fin (n + 1)) {b : ℝ} (hb : b ≠ 0)
     (ht : HasDerivAt (fun t => C.equilibriumMap (k t) x - C.target (M t)) (Pi.single p b) t₀)
     (hJ : (C.reducedJacobian (k t₀) x).det ≠ 0) :
     ∃ g, C.IsEquilibriumBranch k M t₀ x g ∧ (deriv (fun t => g t (Fin.last n)) t₀ = 0 ↔
       (C.reducedHomeostasisMatrix (k t₀) x p).det = 0) := by
   let F (z : ℝ × (Fin (n + 1) → ℝ)) := C.equilibriumMap (k z.1) z.2 - C.target (M z.1)
-  have hF : ContDiffAt ℝ ∞ F (t₀, x) := by
+  have hF : ContDiffAt ℝ ω F (t₀, x) := by
     apply contDiffAt_pi.mpr
     intro i
     by_cases hi : i ∈ C.rows
@@ -148,7 +149,7 @@ private theorem exists_branch {k : ℝ → ρ → ℝ} {M : ℝ → C.rows → �
       apply ContDiffAt.sub
       · fun_prop
       · exact (hT ⟨i, hi⟩).comp (t₀, x) contDiffAt_fst
-    · have hkc (r : ρ) : ContDiffAt ℝ ∞ (fun z : ℝ × (Fin (n + 1) → ℝ) => k z.1 r) (t₀, x) :=
+    · have hkc (r : ρ) : ContDiffAt ℝ ω (fun z : ℝ × (Fin (n + 1) → ℝ) => k z.1 r) (t₀, x) :=
         (hk r).comp (t₀, x) contDiffAt_fst
       simp only [F, equilibriumMap, target, Pi.sub_apply, dite_eq_right hi, sub_zero,
         RealExponentNetwork.massActionField, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
@@ -157,14 +158,16 @@ private theorem exists_branch {k : ℝ → ρ → ℝ} {M : ℝ → C.rows → �
       C.reducedJacobian (k t₀) x := by
     simp [F, reducedJacobian, fderiv_sub_const]
   have hzero : F (t₀, x) = 0 := sub_eq_zero.mpr ((C.map_eq_target_iff ..).mpr ⟨heq, hM⟩)
-  obtain ⟨g, hg, hs, hu, hl, hd⟩ := hF.exists_implicit_deriv_eq_zero_iff_minor p hb ht
+  obtain ⟨g, hg, hs, hu, hl, hd⟩ := hF.exists_implicit_deriv_eq_zero_iff_minor (by simp) p hb ht
     (by rw [hstate]; exact hJ)
+  obtain ⟨W, hW, hsW⟩ := hs.contDiffOn (m := ∞) le_top (fun _ => rfl)
+  obtain ⟨U, hUW, hU, htU⟩ := mem_nhds_iff.mp hW
   have hpos : ∀ᶠ t in 𝓝 t₀, ∀ j, 0 < g t j := by
     apply Filter.eventually_all.mpr
     intro j
     exact continuousAt_const.eventually_lt ((continuous_apply j).continuousAt.comp hs.continuousAt)
       (by simpa [hg] using hx j)
-  refine ⟨g, ⟨hg, hs, ?_, ?_⟩, ?_⟩
+  refine ⟨g, ⟨hg, ⟨U, hU, htU, hsW.mono hUW⟩, ?_, ?_⟩, ?_⟩
   · filter_upwards [hl, hpos] with t h hp
     exact ⟨hp, (C.map_eq_target_iff ..).mp (sub_eq_zero.mp (h.trans hzero))⟩
   · filter_upwards [hu] with z hz
@@ -176,7 +179,9 @@ private theorem exists_branch {k : ℝ → ρ → ℝ} {M : ℝ → C.rows → �
     Jacobian. Suppose reaction `r` changes only retained species `p`, by `c ≠ 0`. Vary only
     `k r`, keeping all totals fixed at their values at `x`. There is a positive locally unique
     smooth equilibrium branch through `x`; its last species has zero derivative at `k r` if and
-    only if the reduced homeostasis matrix for `p` is singular.
+    only if the reduced homeostasis matrix for `p` is singular. The version with arbitrary real
+    rate coefficients, real exponents on positive states, and possibly no conservation rows is
+    derived here.
 
 Sources: Jin and Rempala (2026), Definitions 4.2, 4.6 and Theorem 4.7,
 https://doi.org/10.1007/s00285-026-02352-y (Theorem 4.5 in arXiv:2407.11248). -/
@@ -231,6 +236,8 @@ theorem rate_homeostasis_iff [DecidableEq ρ] (k : ρ → ℝ) (x : Fin (n + 1) 
     nonsingular. Vary only the total belonging to conservation row `i`. The positive locally
     unique smooth equilibrium branch through `x` has zero last-coordinate derivative at the
     original total `uᵢ · x` exactly when the minor deleting row `i` and the last column is singular.
+    The version for arbitrary real rate coefficients and real exponents on positive states is
+    derived here. A total input requires a selected row `i`; there is none if `C.rows` is empty.
 
 Sources: Jin and Rempala (2026), Definition 4.11 and Theorem 4.13,
 https://doi.org/10.1007/s00285-026-02352-y (Theorem 4.9 in arXiv:2407.11248). -/
@@ -263,6 +270,8 @@ theorem total_robustness_iff (k : ρ → ℝ) (x : Fin (n + 1) → ℝ) (hx : �
     network, if `x` is positive, is an equilibrium, and has nonsingular reduced Jacobian, choose
     the locally unique positive equilibrium branch for each conserved total separately. All output
     derivatives vanish if and only if all the corresponding reduced homeostasis minors are singular.
+    The version for arbitrary real rate coefficients and real exponents on positive states is
+    derived here, including the vacuous equivalence when there are no conservation rows.
 
 Sources: Jin and Rempala (2026), Theorem 4.13, https://doi.org/10.1007/s00285-026-02352-y. -/
 theorem complete_total_robustness_iff (k : ρ → ℝ) (x : Fin (n + 1) → ℝ) (hx : ∀ j, 0 < x j)

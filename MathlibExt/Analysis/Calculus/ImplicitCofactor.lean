@@ -25,9 +25,10 @@ The two indices need not agree: deleting the input *row* and output *column* is 
 open Matrix Filter
 open scoped Topology ContDiff
 
-/-- Suppose `F(t,x)` is smooth at `(t₀,x₀)`, its partial Jacobian `A` in `x` is nonsingular,
-    and its derivative in `t` there is supported in row `p` with nonzero value `b`.
-    Then the level set through `(t₀,x₀)` is locally the graph of a smooth function `g`.
+/-- Suppose `F(t,x)` is `Cᵐ` at `(t₀,x₀)` for `m ≠ 0`, its partial Jacobian `A` in `x` is
+    nonsingular, and its derivative in `t` there is supported in row `p` with nonzero value `b`.
+    The level set through `(t₀,x₀)` is locally the graph of a function `g` that is `Cᵐ` at `t₀`
+    (`ContDiffAt`; for `m = ∞` this does not assert smoothness on one common neighborhood).
     For every output coordinate `j`, its derivative vanishes at `t₀` exactly when the minor
     deleting row `p` and column `j` has determinant zero. Indices are zero-based.
 
@@ -36,10 +37,11 @@ J. Math. Biol. 92, 35 (2026), proofs of Theorems 4.7 and 4.13,
 https://doi.org/10.1007/s00285-026-02352-y. The smooth level-set form is derived here. -/
 theorem ContDiffAt.exists_implicit_deriv_eq_zero_iff_minor {n : ℕ}
     {F : ℝ × (Fin (n + 1) → ℝ) → (Fin (n + 1) → ℝ)} {t₀ : ℝ} {x₀ : Fin (n + 1) → ℝ}
-    (hF : ContDiffAt ℝ ∞ F (t₀, x₀)) (p : Fin (n + 1)) {b : ℝ} (hb : b ≠ 0)
+    {m : ℕ∞ω} (hF : ContDiffAt ℝ m F (t₀, x₀)) (hm : m ≠ 0) (p : Fin (n + 1)) {b : ℝ}
+    (hb : b ≠ 0)
     (ht : HasDerivAt (fun t => F (t, x₀)) (Pi.single p b) t₀)
     (hA : (fderiv ℝ (fun x => F (t₀, x)) x₀).toLinearMap.toMatrix'.det ≠ 0) :
-    ∃ g : ℝ → Fin (n + 1) → ℝ, g t₀ = x₀ ∧ ContDiffAt ℝ ∞ g t₀ ∧
+    ∃ g : ℝ → Fin (n + 1) → ℝ, g t₀ = x₀ ∧ ContDiffAt ℝ m g t₀ ∧
       (∀ᶠ z in 𝓝 (t₀, x₀), F z = F (t₀, x₀) ↔ g z.1 = z.2) ∧
       (∀ᶠ t in 𝓝 t₀, F (t, g t) = F (t₀, x₀)) ∧ ∀ j,
         deriv (fun t => g t j) t₀ = 0 ↔
@@ -48,7 +50,7 @@ theorem ContDiffAt.exists_implicit_deriv_eq_zero_iff_minor {n : ℕ}
   let L := fderiv ℝ F (t₀, x₀)
   let S := fderiv ℝ (fun x => F (t₀, x)) x₀
   let A := S.toLinearMap.toMatrix'
-  have hL : HasFDerivAt F L (t₀, x₀) := (hF.differentiableAt (by simp)).hasFDerivAt
+  have hL : HasFDerivAt F L (t₀, x₀) := (hF.differentiableAt hm).hasFDerivAt
   have hS : S = L ∘L .inr ℝ ℝ (Fin (n + 1) → ℝ) :=
     (hL.comp x₀ (hasFDerivAt_prodMk_right t₀ x₀)).fderiv
   have hunit : IsUnit A := A.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hA)
@@ -58,13 +60,13 @@ theorem ContDiffAt.exists_implicit_deriv_eq_zero_iff_minor {n : ℕ}
   have hinv : (L ∘L .inr ℝ ℝ (Fin (n + 1) → ℝ)).IsInvertible := by
     rw [← hS]
     exact ⟨(LinearEquiv.ofBijective S.toLinearMap hbij).toContinuousLinearEquiv, rfl⟩
-  let g := hF.implicitFunction (by simp) hinv
-  have hbase : g t₀ = x₀ := hF.implicitFunction_apply_self (by simp) hinv
-  have hg : ContDiffAt ℝ ∞ g t₀ := hF.contDiffAt_implicitFunction (by simp) hinv
+  let g := hF.implicitFunction hm hinv
+  have hbase : g t₀ = x₀ := hF.implicitFunction_apply_self hm hinv
+  have hg : ContDiffAt ℝ m g t₀ := hF.contDiffAt_implicitFunction hm hinv
   have hlevel : ∀ᶠ t in 𝓝 t₀, F (t, g t) = F (t₀, x₀) :=
-    hF.eventually_apply_implicitFunction (by simp) hinv
-  refine ⟨g, hbase, hg, hF.eventually_apply_eq_iff_implicitFunction (by simp) hinv, hlevel, ?_⟩
-  have dg := (hg.differentiableAt (by simp)).hasDerivAt
+    hF.eventually_apply_implicitFunction hm hinv
+  refine ⟨g, hbase, hg, hF.eventually_apply_eq_iff_implicitFunction hm hinv, hlevel, ?_⟩
+  have dg := (hg.differentiableAt hm).hasDerivAt
   have htotal : L (1, deriv g t₀) = 0 := by
     have hc := hL.comp_hasDerivAt_of_eq t₀ ((hasDerivAt_id t₀).prodMk dg) (by simp [hbase])
     exact hc.unique ((hasDerivAt_const t₀ (F (t₀, x₀))).congr_of_eventuallyEq hlevel)
