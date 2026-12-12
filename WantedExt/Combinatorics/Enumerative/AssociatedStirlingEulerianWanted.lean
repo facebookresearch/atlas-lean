@@ -26,35 +26,13 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMi
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRAssociatedStirlingEulerianRecurrence
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Polynomial
-
-/-- **Recurrence for the $r$-associated Stirling Eulerian numbers.** For natural numbers $r$, $n$,
-$m$ let $A^r_{n,m}$ be the number of permutations $\sigma$ of $\{0, \dots, n-1\}$ with exactly
-$m$ excedances (points $i$ with $\sigma(i) > i$) all of whose cycles (fixed points counted as
-cycles of length one) have length greater than $r$, and for natural numbers $a$, $b$ let
-$C_{a,b}$ be the circular Eulerian number, the number of permutations of $\{0, \dots, a-1\}$,
-$a \ge 1$, that consist of a single cycle through all points and have exactly $b$ excedances
-($C_{0,b} = 0$). If $m \le n$ and $n \ge r + 1$, then
-$$A^r_{n,m} = m A^r_{n-1,m} + (n-m) A^r_{n-1,m-1} +
-\binom{n-1}{r} \sum_{s=0}^{m} C_{r+1,s} A^r_{n-r-1,m-s},$$
-where the term $(n-m) A^r_{n-1,m-1}$ is read as $0$ when $m = 0$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 30 (`jis-2025-25.5.7-thm-30`). -/
-public theorem_wanted rAssociatedStirlingEulerian_recurrence (r n m : ℕ)
-    (hm : m ≤ n) (hn : r + 1 ≤ n) :
-    rAssociatedStirlingEulerian r n m =
-      m * rAssociatedStirlingEulerian r (n - 1) m +
-        (if m = 0 then 0 else (n - m) * rAssociatedStirlingEulerian r (n - 1) (m - 1)) +
-        (n - 1).choose r *
-          ∑ s ∈ Finset.range (m + 1),
-            circularEulerian (r + 1) s * rAssociatedStirlingEulerian r (n - r - 1) (m - s)
 
 /-- **Derangements weighted by excedances and cycle weight $-2$.** Let $n \ge 1$. For a
 permutation $\sigma$ let $e(\sigma)$ be its number of excedances (indices $i$ with
