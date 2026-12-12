@@ -445,6 +445,32 @@ private theorem sin_eq_of_log_eq {a b : ℝ} (ha : 0 < a) (ha' : a < π) (hb : 0
     (mem_Ioi.2 (by linarith : (0 : ℝ) < 2 * sin b)) h
   linarith
 
+/-- Let `p` be a global maximum or minimum of `angleSum` on the simplex, and let `f : ℝ → ℝ × ℝ`
+satisfy `f 0 = p`, `f t ∈ angleSimplex` for all `t` near `0`, and
+`angleSum (f t) = Л(x + t) + Л(y - t) + C` for all `t`. If `0 < x < π` and `0 < y < π`, then
+`sin x = sin y`. -/
+private theorem sin_eq_of_angleSum_slice {f : ℝ → ℝ × ℝ} {p : ℝ × ℝ} {x y C : ℝ}
+    (hx : 0 < x) (hx' : x < π) (hy : 0 < y) (hy' : y < π) (hf : f 0 = p)
+    (hnb : ∀ᶠ t in 𝓝 (0 : ℝ), f t ∈ angleSimplex)
+    (hslice : ∀ t, angleSum (f t) = lobachevsky (x + t) + lobachevsky (y - t) + C)
+    (hext : (∀ q ∈ angleSimplex, angleSum q ≤ angleSum p) ∨
+      (∀ q ∈ angleSimplex, angleSum p ≤ angleSum q)) :
+    sin x = sin y := by
+  subst hf
+  have hOn : IsExtrOn angleSum angleSimplex (f 0) := Or.symm hext
+  have hextr : IsLocalExtr (fun t ↦ angleSum (f t)) 0 :=
+    IsExtrFilter.comp_of_tendsto (g := f) (b := (0 : ℝ)) hOn (Filter.tendsto_principal.2 hnb)
+  have d1 : HasDerivAt (fun t ↦ lobachevsky (x + t)) (-log |2 * sin x|) 0 :=
+    HasDerivAt.comp_const_add x 0
+      (by simpa using hasDerivAt_lobachevsky (sin_pos_of_pos_of_lt_pi hx hx').ne')
+  have d2 : HasDerivAt (fun t ↦ lobachevsky (y - t)) (-(-log |2 * sin y|)) 0 :=
+    HasDerivAt.comp_const_sub y 0
+      (by simpa using hasDerivAt_lobachevsky (sin_pos_of_pos_of_lt_pi hy hy').ne')
+  have hd : HasDerivAt (fun t ↦ angleSum (f t)) (-log |2 * sin x| - -log |2 * sin y|) 0 := by
+    rw [funext hslice]
+    convert (d1.add d2).add_const C using 1
+  exact sin_eq_of_log_eq hx hx' hy hy' (by linarith [hextr.hasDerivAt_eq_zero hd])
+
 /-- At an interior global minimum or maximum of `angleSum` on the simplex (all three angles
 positive), the three angles have equal sines. -/
 private theorem critical_sin_eq {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -453,64 +479,24 @@ private theorem critical_sin_eq {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 
       (∀ q ∈ angleSimplex, angleSum (a, b) ≤ angleSum q)) :
     sin a = sin b ∧ sin b = sin c := by
   have hpi := pi_pos
-  have hsa : sin a ≠ 0 := (sin_pos_of_pos_of_lt_pi ha (by linarith)).ne'
-  have hsb : sin b ≠ 0 := (sin_pos_of_pos_of_lt_pi hb (by linarith)).ne'
-  have hsc : sin c ≠ 0 := (sin_pos_of_pos_of_lt_pi hc (by linarith)).ne'
   -- along `(a + t, b - t)`, with `c` fixed
-  have g1ext : IsLocalExtr (fun t ↦ angleSum (a + t, b - t)) 0 := by
-    have hnb : ∀ᶠ t in 𝓝 (0 : ℝ), (a + t, b - t) ∈ angleSimplex := by
-      filter_upwards [lt_mem_nhds (by linarith : -a < 0), gt_mem_nhds hb] with t ht1 ht2
+  have e1 : sin a = sin b := by
+    refine sin_eq_of_angleSum_slice (f := fun t ↦ (a + t, b - t)) (C := lobachevsky c)
+      ha (by linarith) hb (by linarith) (by simp) ?_ (fun t ↦ ?_) hext
+    · filter_upwards [lt_mem_nhds (by linarith : -a < 0), gt_mem_nhds hb] with t ht1 ht2
       exact ⟨by simp; linarith, by simp; linarith, by simp; linarith⟩
-    rcases hext with hmax | hmin
-    · right
-      filter_upwards [hnb] with t ht
-      simpa using hmax _ ht
-    · left
-      filter_upwards [hnb] with t ht
-      simpa using hmin _ ht
-  have g1d : HasDerivAt (fun t ↦ angleSum (a + t, b - t))
-      (-log |2 * sin a| - -log |2 * sin b|) 0 := by
-    have d1 : HasDerivAt (fun t ↦ lobachevsky (a + t)) (-log |2 * sin a|) 0 :=
-      HasDerivAt.comp_const_add a 0 (by simpa using hasDerivAt_lobachevsky hsa)
-    have d2 : HasDerivAt (fun t ↦ lobachevsky (b - t)) (-(-log |2 * sin b|)) 0 :=
-      HasDerivAt.comp_const_sub b 0 (by simpa using hasDerivAt_lobachevsky hsb)
-    have key : (fun t ↦ angleSum (a + t, b - t)) =
-        fun t ↦ lobachevsky (a + t) + lobachevsky (b - t) + lobachevsky c := by
-      funext t
-      simp only [angleSum]
+    · simp only [angleSum]
       rw [show π - (a + t) - (b - t) = c by linarith]
-    rw [key]
-    convert (d1.add d2).add_const (lobachevsky c) using 1
   -- along `(a, b + t)`, with `a` fixed
-  have g2ext : IsLocalExtr (fun t ↦ angleSum (a, b + t)) 0 := by
-    have hnb : ∀ᶠ t in 𝓝 (0 : ℝ), (a, b + t) ∈ angleSimplex := by
-      filter_upwards [lt_mem_nhds (by linarith : -b < 0), gt_mem_nhds hc] with t ht1 ht2
+  have e2 : sin b = sin c := by
+    refine sin_eq_of_angleSum_slice (f := fun t ↦ (a, b + t)) (C := lobachevsky a)
+      hb (by linarith) hc (by linarith) (by simp) ?_ (fun t ↦ ?_) hext
+    · filter_upwards [lt_mem_nhds (by linarith : -b < 0), gt_mem_nhds hc] with t ht1 ht2
       exact ⟨by simp; linarith, by simp; linarith, by simp; linarith⟩
-    rcases hext with hmax | hmin
-    · right
-      filter_upwards [hnb] with t ht
-      simpa using hmax _ ht
-    · left
-      filter_upwards [hnb] with t ht
-      simpa using hmin _ ht
-  have g2d : HasDerivAt (fun t ↦ angleSum (a, b + t))
-      (-log |2 * sin b| - -log |2 * sin c|) 0 := by
-    have d1 : HasDerivAt (fun t ↦ lobachevsky (b + t)) (-log |2 * sin b|) 0 :=
-      HasDerivAt.comp_const_add b 0 (by simpa using hasDerivAt_lobachevsky hsb)
-    have d2 : HasDerivAt (fun t ↦ lobachevsky (c - t)) (-(-log |2 * sin c|)) 0 :=
-      HasDerivAt.comp_const_sub c 0 (by simpa using hasDerivAt_lobachevsky hsc)
-    have key : (fun t ↦ angleSum (a, b + t)) =
-        fun t ↦ lobachevsky a + (lobachevsky (b + t) + lobachevsky (c - t)) := by
-      funext t
-      simp only [angleSum]
+    · simp only [angleSum]
       rw [show π - a - (b + t) = c - t by linarith]
       ring
-    rw [key]
-    convert (d1.add d2).const_add (lobachevsky a) using 1
-  have e1 := g1ext.hasDerivAt_eq_zero g1d
-  have e2 := g2ext.hasDerivAt_eq_zero g2d
-  exact ⟨sin_eq_of_log_eq ha (by linarith) hb (by linarith) (by linarith),
-    sin_eq_of_log_eq hb (by linarith) hc (by linarith) (by linarith)⟩
+  exact ⟨e1, e2⟩
 
 /-- An interior global minimum or maximum of `angleSum` on the simplex (all three angles positive)
 is the equilateral point. -/

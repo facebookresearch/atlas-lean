@@ -263,50 +263,30 @@ private lemma arcsinSeries_deriv_majorant (r : ℝ) (_hr0 : 0 < r) (_hr1 : r < 1
           exact pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
       _ = (r ^ 2) ^ n := by ring
 
+/-- **Termwise differentiation of a series on $(-r, r)$.** Let $0 < r < 1$ and $y \in (-r, r)$.
+Let $f_n, g_n : \mathbb{R} \to \mathbb{R}$ be such that, for every $z \in (-r, r)$, $f_n$ has
+derivative $g_n(z)$ at $z$ and $|g_n(z)| \le (r^2)^n$, and suppose $\sum_n f_n(0)$ converges.
+Then $x \mapsto \sum_n f_n(x)$ has derivative $\sum_n g_n(y)$ at $y$. -/
+private lemma hasDerivAt_tsum_Ioo_geometric {f g : ℕ → ℝ → ℝ} {r y : ℝ} (hr0 : 0 < r)
+    (hr1 : r < 1) (hy : y ∈ Set.Ioo (-r) r)
+    (hf : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r, HasDerivAt (f n) (g n z) z)
+    (hg : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r, ‖g n z‖ ≤ (r ^ 2) ^ n)
+    (h0 : Summable (fun n : ℕ => f n 0)) :
+    HasDerivAt (fun x => ∑' n : ℕ, f n x) (∑' n : ℕ, g n y) y := by
+  have hu : Summable (fun n : ℕ => (r ^ 2) ^ n) :=
+    summable_geometric_of_lt_one (by positivity) (by nlinarith)
+  have hy0 : (0 : ℝ) ∈ Set.Ioo (-r) r := by simp [Set.mem_Ioo, hr0]
+  exact hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo isPreconnected_Ioo hf hg hy0 h0 hy
+
 private lemma arcsinSeries_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     (hy : y ∈ Set.Ioo (-r) r) :
     HasDerivAt arcsinSeries (∑' n : ℕ, centralBinomialCoeff n * y ^ (2 * n)) y := by
-  have hu : Summable (fun n : ℕ => (r ^ 2) ^ n) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
-  have hopen : IsOpen (Set.Ioo (-r : ℝ) r) := isOpen_Ioo
-  have hpre : IsPreconnected (Set.Ioo (-r : ℝ) r) := isPreconnected_Ioo
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      HasDerivAt (fun s : ℝ => centralBinomialCoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ))
-        (centralBinomialCoeff n * z ^ (2 * n)) z :=
-    fun n z _ => arcsinSeries_term_hasDerivAt n z
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      ‖centralBinomialCoeff n * z ^ (2 * n)‖ ≤ (r ^ 2) ^ n :=
-    fun n z hz => arcsinSeries_deriv_majorant r hr0 hr1 n z hz
-  have hy0 : (0 : ℝ) ∈ Set.Ioo (-r : ℝ) r := by simp [Set.mem_Ioo, hr0]
   have hsum0 : Summable (fun n : ℕ =>
       centralBinomialCoeff n * (0 : ℝ) ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) := by
-    apply Summable.of_norm
-    have hle : ∀ n : ℕ,
-        ‖centralBinomialCoeff n * (0 : ℝ) ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤
-          (1 : ℝ) / (((n : ℝ) + 1) ^ 2) := by
-      intro n
-      by_cases hn : n = 0
-      · subst hn
-        simp [centralBinomialCoeff]
-      · have hz : (0 : ℝ) ^ (2 * n + 1) = 0 := zero_pow (by omega)
-        rw [hz]
-        simp only [mul_zero, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
-          zero_div, norm_zero, one_div, inv_nonneg, ge_iff_le]
-        positivity
-    have haux : Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2)) := by
-      have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-        (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
-      have hshift : Summable (fun n : ℕ => (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) ^ 2)) :=
-        (summable_nat_add_iff 1).mpr h
-      have hcongr : (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2)) =
-          (fun n : ℕ => (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) ^ 2)) := by
-        funext k
-        rw [Nat.cast_add, Nat.cast_one]
-      rwa [hcongr]
-    exact Summable.of_nonneg_of_le (fun k => norm_nonneg _) hle haux
-  exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre hderiv hbound hy0 hsum0 hy
+    simp
+  exact hasDerivAt_tsum_Ioo_geometric hr0 hr1 hy
+    (fun n z _ => arcsinSeries_term_hasDerivAt n z)
+    (fun n z hz => arcsinSeries_deriv_majorant r hr0 hr1 n z hz) hsum0
 
 private lemma mem_Ioo_norm_lt_one (y : ℝ) (hy : y ∈ Set.Ioo (-1 : ℝ) 1) :
     ‖y‖ < 1 := by
@@ -324,21 +304,15 @@ private lemma arcsinSeries_zero : arcsinSeries 0 = 0 := by
     simp
   rw [hzero, tsum_zero]
 
+/-- For a real $y$ with $|y| < 1$ there is a radius $0 < r < 1$ with $y \in (-r, r)$. -/
+private lemma exists_radius_of_norm_lt_one {y : ℝ} (hy : ‖y‖ < 1) :
+    ∃ r : ℝ, 0 < r ∧ r < 1 ∧ y ∈ Set.Ioo (-r) r := by
+  obtain ⟨r, hyr, hr1⟩ := exists_between hy
+  exact ⟨r, (norm_nonneg y).trans_lt hyr, hr1, abs_lt.mp hyr⟩
+
 private lemma arcsinSeries_hasDerivAt_sqrt {y : ℝ} (hy : ‖y‖ < 1) :
     HasDerivAt arcsinSeries (1 / √(1 - y ^ 2)) y := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have habs : |y| < (‖y‖ + 1) / 2 := by
-    rw [← Real.norm_eq_abs]
-    linarith [hy]
-  rw [abs_lt] at habs
-  have hymem : y ∈ Set.Ioo (-((‖y‖ + 1) / 2)) ((‖y‖ + 1) / 2) := by
-    rw [Set.mem_Ioo]
-    constructor <;> linarith [habs.1, habs.2]
+  obtain ⟨r, hr0, hr1, hymem⟩ := exists_radius_of_norm_lt_one hy
   have hder := arcsinSeries_hasDerivAt_of_mem hr0 hr1 hymem
   have hsum := centralBinomial_even_hasSum hy
   rw [hsum.tsum_eq] at hder
@@ -462,62 +436,21 @@ private lemma arcsinIntegralSeries_deriv_majorant
     (r : ℝ) (_hr0 : 0 < r) (_hr1 : r < 1) (n : ℕ) (y : ℝ)
     (hy : y ∈ Set.Ioo (-r) r) :
     ‖centralBinomialCoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ (r ^ 2) ^ n := by
-  have hyr : ‖y‖ < r := by
-    rw [Real.norm_eq_abs]
-    rw [Set.mem_Ioo] at hy
-    rw [abs_lt]
-    constructor <;> linarith [hy.1, hy.2]
-  have hc : ‖centralBinomialCoeff n‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (centralBinomialCoeff_nonneg n)]
-    exact centralBinomialCoeff_le_one n
-  have hd : ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    exact one_div_odd_le_one n
-  have hpow_le : ‖y‖ ^ (2 * n) ≤ r ^ (2 * n) :=
-    pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
-  have h1 : ‖centralBinomialCoeff n‖ * ‖y‖ ^ (2 * n) ≤ 1 * r ^ (2 * n) :=
-    mul_le_mul hc hpow_le (by positivity) (by norm_num)
-  have h2 : (‖centralBinomialCoeff n‖ * ‖y‖ ^ (2 * n)) * ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤
-      (1 * r ^ (2 * n)) * 1 :=
-    mul_le_mul h1 hd (by positivity) (by positivity)
-  have heq : ‖centralBinomialCoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖
-      = (‖centralBinomialCoeff n‖ * ‖y‖ ^ (2 * n)) * ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ := by
-    rw [div_eq_mul_one_div]
-    simp [norm_mul, norm_pow, mul_assoc]
-  rw [heq]
-  calc (‖centralBinomialCoeff n‖ * ‖y‖ ^ (2 * n)) * ‖1 / ((2 * n + 1 : ℕ) : ℝ)‖
-        ≤ (1 * r ^ (2 * n)) * 1 := h2
-      _ = (r ^ 2) ^ n := by ring
+  calc ‖centralBinomialCoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖
+        = ‖centralBinomialCoeff n * y ^ (2 * n)‖ * (1 / ((2 * n + 1 : ℕ) : ℝ)) := by
+          rw [norm_div, Real.norm_natCast, div_eq_mul_one_div]
+      _ ≤ ‖centralBinomialCoeff n * y ^ (2 * n)‖ :=
+          mul_le_of_le_one_right (norm_nonneg _) (one_div_odd_le_one n)
+      _ ≤ (r ^ 2) ^ n := arcsinSeries_deriv_majorant r _hr0 _hr1 n y hy
 
 private lemma arcsinIntegralSeries_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     (hy : y ∈ Set.Ioo (-r) r) :
     HasDerivAt arcsinIntegralSeries
       (∑' n : ℕ, centralBinomialCoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) y := by
-  have hu : Summable (fun n : ℕ => (r ^ 2) ^ n) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
-  have hopen : IsOpen (Set.Ioo (-r : ℝ) r) := isOpen_Ioo
-  have hpre : IsPreconnected (Set.Ioo (-r : ℝ) r) := isPreconnected_Ioo
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      HasDerivAt (fun s : ℝ => centralBinomialCoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2)
-        (centralBinomialCoeff n * z ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) z :=
-    fun n z _ => arcsinIntegralSeries_term_hasDerivAt n z
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      ‖centralBinomialCoeff n * z ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ (r ^ 2) ^ n :=
-    fun n z hz => arcsinIntegralSeries_deriv_majorant r hr0 hr1 n z hz
-  have hy0 : (0 : ℝ) ∈ Set.Ioo (-r : ℝ) r := by simp [Set.mem_Ioo, hr0]
-  have hsum0 : Summable (fun n : ℕ => centralBinomialCoeff n * (0 : ℝ) ^ (2 * n + 1) /
-      ((2 * n + 1 : ℕ) : ℝ) ^ 2) := by
-    apply Summable.of_norm
-    have hle : ∀ n : ℕ,
-        ‖centralBinomialCoeff n * (0 : ℝ) ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2‖ ≤
-          (1 : ℝ) / (((n : ℝ) + 1) ^ 2) := by
-      intro n
-      have h0 : ‖(0 : ℝ)‖ ≤ 1 := by simp
-      exact norm_arcsinIntegralSeries_term_le 0 h0 n
-    exact Summable.of_nonneg_of_le (fun k => norm_nonneg _) hle summable_one_div_nat_add_one_sq
-  exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre hderiv hbound hy0 hsum0 hy
+  have hsum0 := summable_arcsinIntegralSeries_term 0 (by simp)
+  exact hasDerivAt_tsum_Ioo_geometric hr0 hr1 hy
+    (fun n z _ => arcsinIntegralSeries_term_hasDerivAt n z)
+    (fun n z hz => arcsinIntegralSeries_deriv_majorant r hr0 hr1 n z hz) hsum0
 
 private lemma norm_lt_one_mem_Ioo (y : ℝ) (hy : ‖y‖ < 1) : y ∈ Set.Ioo (-1 : ℝ) 1 := by
   rw [Real.norm_eq_abs, abs_lt] at hy
@@ -529,50 +462,14 @@ central binomial coefficient. For every real number $y$ with $|y| < 1$, the seri
 $\sum_{n=0}^{\infty} \frac{c_n\, y^{2n+1}}{2n+1}$ converges absolutely. -/
 theorem summable_arcsinSeries_term {y : ℝ} (hy : ‖y‖ < 1) :
     Summable (fun n : ℕ => centralBinomialCoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have hr : ‖y‖ < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hu : Summable (fun n : ℕ => ((((‖y‖ + 1) / 2) ^ 2) ^ n)) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
-  apply Summable.of_norm
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) hu
-  have hyr : ‖y‖ < (‖y‖ + 1) / 2 := hr
-  have hc : ‖centralBinomialCoeff n‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (centralBinomialCoeff_nonneg n)]
-    exact centralBinomialCoeff_le_one n
-  have hd : ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    exact one_div_odd_le_one n
-  have hpow : ‖y‖ ^ (2 * n + 1) ≤ ((‖y‖ + 1) / 2) ^ (2 * n + 1) :=
-    pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
-  have hpow2 : ((‖y‖ + 1) / 2) ^ (2 * n + 1) ≤ ((‖y‖ + 1) / 2) ^ (2 * n) := by
-    have hrr : ((‖y‖ + 1) / 2) ^ (2 * n) * ((‖y‖ + 1) / 2) ≤
-        ((‖y‖ + 1) / 2) ^ (2 * n) * 1 :=
-      mul_le_mul_of_nonneg_left (le_of_lt hr1) (by positivity)
-    rwa [← pow_succ, mul_one] at hrr
-  calc ‖centralBinomialCoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)‖
-        = (‖centralBinomialCoeff n‖ * ‖y‖ ^ (2 * n + 1)) * ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ := by
-          rw [div_eq_mul_one_div]
-          simp [norm_mul, norm_pow, mul_assoc]
-      _ ≤ (1 * ((‖y‖ + 1) / 2) ^ (2 * n + 1)) * 1 := by
-          have h1 : ‖centralBinomialCoeff n‖ * ‖y‖ ^ (2 * n + 1) ≤
-              1 * ((‖y‖ + 1) / 2) ^ (2 * n + 1) :=
-            mul_le_mul hc hpow (by positivity) (by norm_num)
-          exact mul_le_mul h1 hd (by positivity) (by positivity)
-      _ ≤ ((((‖y‖ + 1) / 2) ^ 2) ^ n) := by
-          calc (1 * ((‖y‖ + 1) / 2) ^ (2 * n + 1)) * 1
-                = ((‖y‖ + 1) / 2) ^ (2 * n + 1) := by ring
-            _ ≤ ((‖y‖ + 1) / 2) ^ (2 * n) := hpow2
-            _ = ((((‖y‖ + 1) / 2) ^ 2) ^ n) := by
-              exact pow_mul _ 2 n
+  obtain ⟨r, hr0, hr1, hymem⟩ := exists_radius_of_norm_lt_one hy
+  have hu : Summable (fun n : ℕ => (r ^ 2) ^ n) :=
+    summable_geometric_of_lt_one (by positivity) (by nlinarith)
+  have hderiv : Summable (fun n : ℕ =>
+      centralBinomialCoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) :=
+    Summable.of_norm_bounded hu (fun n => arcsinIntegralSeries_deriv_majorant r hr0 hr1 n y hymem)
+  convert hderiv.mul_right y using 2 with n
+  ring
 
 /-- **Derivative of the integrated arcsine series.** Let
 $F(t) = \sum_{n \ge 0} \binom{2n}{n} 4^{-n}\, t^{2n+1}/(2n+1)^2$ be the integrated arcsine
@@ -580,20 +477,7 @@ series. For every real $y$ with $|y| < 1$ and $y \neq 0$, $F$ is differentiable 
 $F'(y) = \arcsin(y)/y$. -/
 theorem hasDerivAt_arcsinIntegralSeries {y : ℝ} (hy : ‖y‖ < 1) (hy0 : y ≠ 0) :
     HasDerivAt arcsinIntegralSeries (Real.arcsin y / y) y := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have habs : |y| < (‖y‖ + 1) / 2 := by
-    rw [← Real.norm_eq_abs]
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  rw [abs_lt] at habs
-  have hymem : y ∈ Set.Ioo (-((‖y‖ + 1) / 2)) ((‖y‖ + 1) / 2) := by
-    rw [Set.mem_Ioo]
-    constructor <;> linarith [habs.1, habs.2]
+  obtain ⟨r, hr0, hr1, hymem⟩ := exists_radius_of_norm_lt_one hy
   have hF := arcsinIntegralSeries_hasDerivAt_of_mem hr0 hr1 hymem
   have hGsum := summable_arcsinSeries_term hy
   have hterm :
