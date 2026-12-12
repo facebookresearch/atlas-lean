@@ -90,17 +90,16 @@ variable [TopologicalSpace X]
 
 -- Uniqueness of path lifting transports a deck intertwining relation from the initial
 -- time to the final time. The two tracks have identical projections for the entire path.
-private lemma commute_endpoint [PreconnectedSpace E] [Nonempty E] (hp : IsCoveringMap p)
+private lemma commute_endpoint (hp : IsCoveringMap p)
     {u : C(X, X)} {U : C(E, E)} {k : deck p} (H : u.Homotopy (.id X))
     (K : U.Homotopy (ContinuousMap.ofClass (k : E ≃ₜ E)))
     (hK : ∀ t z, p (K (t, z)) = H (t, p z)) (a b : deck p) (h : ∀ z, b • U z = U (a • z)) :
     b * k = k * a := by
-  let z := Classical.arbitrary E
-  apply hp.deck_eq_of_smul_eq (e := z)
+  apply Subtype.ext; apply Homeomorph.ext; intro z
+  change (b * k) • z = (k * a) • z
   have eq : (fun t : I => b • K (t, z)) = fun t : I => K (t, a • z) := by
-    refine hp.eq_of_comp_eq ((b : E ≃ₜ E).continuous.comp (K.continuous.comp
-      (continuous_id.prodMk continuous_const))) (K.continuous.comp
-      (continuous_id.prodMk continuous_const)) ?_ 0 ?_
+    refine hp.eq_of_comp_eq ((b : E ≃ₜ E).continuous.comp (K.evalAt z).continuous)
+      (K.evalAt (a • z)).continuous ?_ 0 ?_
     · funext t; change p (b • K (t, z)) = p (K (t, a • z))
       rw [deck.proj_smul b _, hK, hK, deck.proj_smul a z]
     · rw [K.apply_zero, K.apply_zero, h]

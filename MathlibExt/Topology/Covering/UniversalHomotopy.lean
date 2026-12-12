@@ -67,7 +67,7 @@ theorem exists_deck_homotopy [SimplyConnectedSpace E] [LocallyPathConnectedSpace
     (U : C(E, E)) (hU : ∀ z, p (U z) = u (p z)) :
     ∃ d : deck p, ∃ K : U.Homotopy (ContinuousMap.ofClass (d : E ≃ₜ E)),
       ∀ t z, p (K (t, z)) = H (t, p z) := by
-  let A : C(I × E, X) := H.toContinuousMap.comp ((ContinuousMap.id I).prodMap ⟨p, hp.continuous⟩)
+  let A := (H.compContinuousMap ⟨p, hp.continuous⟩).toContinuousMap
   have h₀ (z : E) : A (0, z) = p (U z) := (H.apply_zero (p z)).trans (hU z).symm
   let L := hp.liftHomotopy A U h₀
   have proj (t : I) (z : E) : p (L (t, z)) = H (t, p z) :=
@@ -162,8 +162,9 @@ the total spaces of any simply connected coverings are homotopy equivalent.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§1.3, Exercise 8, p. 79, for path-connected locally path-connected bases. The slightly
-weaker connectivity hypotheses are derived here. -/
+§1.3, Exercise 8, p. 79, for path-connected locally path-connected bases. In the
+formulation above both bases are still path-connected; this is not an extension to
+disconnected bases. -/
 theorem nonempty_homotopyEquiv_of_simplyConnected_covers [SimplyConnectedSpace E]
     [SimplyConnectedSpace D] [PreconnectedSpace Y]
     [LocallyPathConnectedSpace X] [LocallyPathConnectedSpace Y]
