@@ -22,7 +22,7 @@ In particular, the integral of $f$ along a closed piecewise $C^1$ path as above 
 
 ## Expansion
 
-Attach invariance of the exterior winding numbers under a continuous free loop homotopy (Lebl, Proposition 4.5.6, p. 111) and the equality of holomorphic integrals for two general homologous cycles (Corollary 4.2.5, p. 98).
+Attach the winding number of a continuous closed path and its agreement with the contour-integral winding number for closed piecewise $C^1$ paths (Lebl, Lemma 4.5.3, p. 110, and Definition 4.5.4, p. 111), invariance of the exterior winding numbers under a continuous free loop homotopy (Proposition 4.5.6, pp. 111–112), and the equality of holomorphic integrals over two homologous cycles (Corollary 4.2.5, p. 98).
 
 ## Related topics
 
