@@ -9,6 +9,11 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import MathlibExt.Analysis.Calculus.QuadraticExpansionAtMaximum
+public import Mathlib.Probability.Distributions.Binomial
+public import Mathlib.Probability.Moments.Variance
+import MathlibExt.Probability.Statistics.CovarianceMatrix
 public import MathlibExt.Probability.HoeffdingBounded
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
@@ -216,7 +221,7 @@ private lemma propagate {n p : ℕ} [NeZero n] (x : Fin p → Fin n → Fin 3)
   constructor
   · intro i j hij
     have h := hA i j
-    simp only [hij, if_false, add_zero] at h
+    simp only [hij, ite_false, add_zero] at h
     rw [forms.1, abs_le]
     have ri := abs_le.mp (hr i); have rj := abs_le.mp (hr j)
     have ci := abs_le.mp (hc i); have cj := abs_le.mp (hc j)
@@ -298,6 +303,130 @@ theorem covarianceConcentration {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
   rw [probReal_univ] at hp₁
   change _ ≤ P.real good
   linarith
+
+/-- For a covariance function `η` on the plane which is `C³` near zero and has a local maximum
+there, let the linear map `J` factor minus half its Hessian, meaning that
+`‖Jh‖² = -D²η(0)[h,h]/2` for every displacement `h`. Then the difference between the covariance
+loss `η(0)-η(h)` and `‖Jh‖²` is `O(‖h‖³)` as `h` tends to zero. This does not require `J` to be
+invertible or assert that such a transformation alone recovers ancestry coordinates.
+
+Sources:
+- Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720, Supplementary
+  Information, equations (16)–(17); the local smoothness hypothesis is made explicit here. -/
+theorem smoothLocalDistance {η : EuclideanSpace ℝ (Fin 2) → ℝ} (hc : ContDiffAt ℝ 3 η 0)
+    (hm : IsLocalMax η 0) (J : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2))
+    (hJ : ∀ h, ‖J h‖^2 = -(iteratedFDeriv ℝ 2 η 0 (fun _ ↦ h))/2) :
+    (fun h ↦ η 0 - η h - ‖J h‖ ^ 2) =O[nhds 0] fun h ↦ ‖h‖ ^ 3 := by
+  simpa only [hJ, neg_div, sub_neg_eq_add, sub_zero] using
+    MathlibExt.Analysis.Calculus.quadraticLossAtMax hc hm
+
+/-- Conditional diploid genotype law for an allele frequency `q ∈ [0,1]`: `Binomial(2,q)`
+recorded in `Fin 3`. The natural-number cast is injective on its support `{0,1,2}`.
+
+Sources:
+- Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720,
+  Supplementary Information, probabilistic model preceding equation (8). -/
+abbrev diploidLaw (q : unitInterval) : Measure (Fin 3) := Bin(Fin 3, 2, q)
+
+private instance diploidProbability (q : unitInterval) : IsProbabilityMeasure (diploidLaw q) :=
+  (Measure.isProbabilityMeasure_map_iff (measurable_of_countable (Nat.cast : ℕ → Fin 3)).aemeasurable).2
+    inferInstance
+
+private lemma diploidIntegral (q : unitInterval) (f : Fin 3 → ℝ) :
+    (∫ x, f x ∂diploidLaw q) = (1-q:ℝ)^2 * f 0 + 2*q*(1-q)*f 1 + (q:ℝ)^2*f 2 := by
+  rw [diploidLaw, integral_map_of_stronglyMeasurable (measurable_of_countable _)
+    (measurable_of_countable f).stronglyMeasurable, integral_binomial]
+  norm_num [show Finset.Iic 2 = ({0,1,2} : Finset ℕ) by decide, Nat.choose, smul_eq_mul] <;> ring
+
+private lemma single_integral {n : ℕ} (q : Fin n → unitInterval) (i : Fin n) (f : Fin 3 → ℝ) :
+    (∫ x, f (x i) ∂Measure.pi (fun j ↦ diploidLaw (q j))) = ∫ a, f a ∂diploidLaw (q i) := by
+  have h := integral_map_of_stronglyMeasurable (μ := Measure.pi (fun j ↦ diploidLaw (q j)))
+    (measurable_pi_apply i) (measurable_of_countable f).stronglyMeasurable
+  rw [(measurePreserving_eval (μ := fun j ↦ diploidLaw (q j)) i).map_eq] at h
+  exact h.symm
+
+private lemma diploid_pair {n : ℕ} (q : Fin n → unitInterval) (i j : Fin n) :
+    (∫ x, halfDose (x i) * halfDose (x j) ∂Measure.pi (fun k ↦ diploidLaw (q k))) =
+      if i = j then ((q i : ℝ)^2 + q i)/2 else (q i : ℝ)*q j := by
+  by_cases h : i = j
+  · subst j; simp only [ite_true]; rw [single_integral q i (fun x ↦ halfDose x * halfDose x),
+      diploidIntegral]; norm_num [halfDose] <;> ring
+  · have hm := (measurable_of_countable halfDose)
+    have hi := (iIndepFun_pi (μ := fun k ↦ diploidLaw (q k)) (X := fun _ ↦ halfDose)
+      (fun _ ↦ hm.aemeasurable)).indepFun h
+    simp only [h, ite_false]; rw [hi.integral_fun_mul_eq_mul_integral
+      ((hm.comp (measurable_pi_apply i)).aestronglyMeasurable)
+      ((hm.comp (measurable_pi_apply j)).aestronglyMeasurable), single_integral, single_integral,
+      diploidIntegral, diploidIntegral]; norm_num [halfDose] <;> ring
+
+/-- **Concentration under conditionally independent binomial sampling.** Let `n,p > 0` and
+fix locations in the plane. At each locus the measurable `[0,1]`-valued allele-frequency field
+has spatially constant mean `μₗ` and common stationary covariance `η(z-z')`. The measurable
+genotype columns are independent; their marginal laws are the mixtures, over the latent field,
+of the products of `Binomial(2,qₗ(zᵢ))` across individuals. This mixture law is expressed by
+integration against every real test function on the finite genotype-column space. Then, with
+probability at least `1-(n+1)⁻²`, the distinct-pair and zero-lag covariance estimates have
+absolute error at most `5√(2 log(n+1)/p) + 16√(κ/n) + 8/n` simultaneously, where
+`κ = (∑ᵢⱼ η(zᵢ-zⱼ))/n`. There is no smoothness or invertibility assumption.
+
+Sources:
+- Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720, Supplementary
+  Information, Theorem 1, equations (10)–(15). The proof using raw moments is derived here. -/
+theorem diploidCovarianceConcentration {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
+    (P : Measure Ω) (L : Measure S) [IsProbabilityMeasure P] [IsProbabilityMeasure L]
+    {n p : ℕ} (hn : 0 < n) (hp : 0 < p) (z : Fin n → ℝ × ℝ) (η : ℝ × ℝ → ℝ) (μ : Fin p → ℝ)
+    (q : Fin p → ℝ × ℝ → S → unitInterval) (hq : ∀ l a, Measurable (q l a))
+    (hmean : ∀ l a, (∫ u, (q l a u : ℝ) ∂L) = μ l)
+    (hcov : ∀ l a c, cov[fun u ↦ (q l a u : ℝ), fun u ↦ (q l c u : ℝ); L] = η (a-c))
+    (X : Fin p → Ω → Fin n → Fin 3) (hm : ∀ l, Measurable (X l)) (hi : iIndepFun X P)
+    (hlaw : ∀ l (f : (Fin n → Fin 3) → ℝ), (∫ w, f (X l w) ∂P) =
+      ∫ u, ∫ x, f x ∂Measure.pi (fun i ↦ diploidLaw (q l (z i) u)) ∂L) :
+    let κ := (∑ i, ∑ j, η (z i - z j)) / n
+    let r := 5 * Real.sqrt (2 * Real.log (n + 1) / p) + 16 * Real.sqrt (κ / n) + 8 / n
+    1 - 1 / ((n : ℝ) + 1) ^ 2 ≤ P.real {w |
+      (∀ i j, i ≠ j → |pairEstimate (fun l ↦ X l w) i j - η (z i - z j)| ≤ r) ∧
+      |originEstimate (fun l ↦ X l w) - η 0| ≤ r} := by
+  let l₀ : Fin p := ⟨0,hp⟩
+  let Q (l : Fin p) (a : ℝ × ℝ) (u : S) : ℝ := q l a u
+  have hme l a : Measurable (Q l a) := measurable_subtype_coe.comp (hq l a)
+  have hmem l a : MemLp (Q l a) 2 L := memLp_of_bounded
+    (ae_of_all _ fun u ↦ (q l a u).property) (hme l a).aestronglyMeasurable 2
+  have hraw l a c : (∫ u, Q l a u * Q l c u ∂L) = μ l ^ 2 + η (a-c) := by
+    have h := hcov l a c
+    rw [covariance_eq_sub (hmem l a) (hmem l c), hmean, hmean] at h
+    change (∫ u, Q l a u * Q l c u ∂L) - _ = _ at h
+    linarith [sq (μ l)]
+  have hsq l a : (∫ u, (Q l a u)^2 ∂L) = μ l ^ 2 + η 0 := by
+    simpa only [sq, sub_self] using hraw l a a
+  have hvar : Var[Q l₀ 0; L] = η 0 := by
+    rw [← covariance_self (hme l₀ 0).aemeasurable]; simpa only [Q, sub_self] using hcov l₀ 0 0
+  have hv := variance_le_sq_of_bounded (μ := L) (X := Q l₀ 0)
+    (ae_of_all _ fun u ↦ (q l₀ 0 u).property) (hme l₀ 0).aemeasurable
+  rw [hvar] at hv
+  have hv₀ : 0 ≤ η 0 := hvar ▸ variance_nonneg _ _
+  let b l := (μ l - (μ l ^ 2 + η 0)) / 2
+  apply covarianceConcentration P hn hp z η μ b X hm hi
+  · simpa only [Q, hcov] using posSemidef_covariance_matrix (fun i ↦ hmem l₀ (z i))
+  · linarith
+  · intro l
+    have h₁ : 0 ≤ μ l := (hmean l 0) ▸ integral_nonneg (fun u ↦ (q l 0 u).property.1)
+    have h₂ : μ l ≤ 1 := by
+      rw [← hmean l 0]; exact (integral_mono ((hmem l 0).integrable one_le_two)
+        (integrable_const (1:ℝ)) (fun u ↦ (q l 0 u).property.2)).trans_eq (by simp)
+    dsimp [b]; rw [abs_le]; constructor <;> nlinarith [sq_nonneg (μ l), mul_nonneg h₁ (sub_nonneg.mpr h₂)]
+  · intro l i j
+    rw [hlaw l (fun x ↦ halfDose (x i) * halfDose (x j))]; simp_rw [diploid_pair]
+    by_cases h : i = j
+    · subst j; simp only [ite_true, sub_self, integral_div]
+      rw [integral_add ((hmem l (z i)).integrable_sq) ((hmem l (z i)).integrable one_le_two),
+        hsq, hmean]; dsimp [b]; ring
+    · simp only [h, ite_false, add_zero]; exact hraw l (z i) (z j)
+  · intro l i
+    rw [hlaw l (fun x ↦ factorialDose (x i))]
+    have hf (u : S) : (∫ x, factorialDose (x i) ∂Measure.pi
+        (fun j ↦ diploidLaw (q l (z j) u))) = (Q l (z i) u)^2 := by
+      rw [single_integral _ i factorialDose, diploidIntegral]; norm_num [factorialDose, Q]
+    simp_rw [hf]; exact hsq l (z i)
 
 end
 
