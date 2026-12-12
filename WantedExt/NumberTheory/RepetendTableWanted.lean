@@ -20,6 +20,7 @@ public import Mathlib.Data.Nat.Factorization.Defs
 public import MathlibExt.NumberTheory.RepetendTable
 public import MathlibExt.NumberTheory.RepetendTable.BaseShift
 public import MathlibExt.NumberTheory.RepetendTable.DigitDifference
+public import MathlibExt.NumberTheory.RepetendTable.HalfPeriod
 public import MathlibExt.NumberTheory.RepetendTable.TwoRowColumns
 public import MathlibExt.NumberTheory.RepetendTable.InverseColumns
 public import MathlibExt.NumberTheory.RepetendTable.InversePairs
@@ -56,6 +57,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.repetend_digit_sub_eq` is proved in
 `MathlibExt.NumberTheory.RepetendTable.DigitDifference`.
+
+`MetaMathlibExt.pow_add_half_mod_eq_and_digit_add` is proved in
+`MathlibExt.NumberTheory.RepetendTable.HalfPeriod`.
 
 `MetaMathlibExt.repetend_digit_diff_of_columns_eq` is proved in
 `MathlibExt.NumberTheory.RepetendTable.TwoRowColumns`.
@@ -166,21 +170,6 @@ public theorem_wanted pow_mod_relations_of_orderOf_eq_six_mul (p i j B : ℕ) (h
     let Q := p ^ j
     B ^ (2 * Q) % n = B ^ Q % n - 1 ∧ B ^ (4 * Q) % n = B ^ (5 * Q) % n - 1 ∧
       B ^ Q % n + B ^ (5 * Q) % n = n + 1 ∧ B ^ (3 * Q) % n = n - 1 ∧ Q ^ 2 ≡ Q [MOD 6 * Q]
-
-/-- **Half-period symmetry of the repetend of $1/n$.** Let $n$ be a natural number whose unit
-group $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic, let $L > 0$ be even, and let $b < n$ be a
-natural number whose multiplicative order modulo $n$ is $L$. For natural numbers $m$ write
-$b_m = b^m \bmod n$ and $r_m = \lfloor b^{m+1}/n \rfloor \bmod b$, the $m$-th base-$b$ digit of
-$1/n$. Then for every natural number $j$ we have $b_{j+L/2} = n - b_j$ and
-$r_j + r_{j+L/2} = r_{L/2}$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 29 (`integers-2025-A26-lem-29`). -/
-public theorem_wanted pow_add_half_mod_eq_and_digit_add (n L b j : ℕ) [IsCyclic (ZMod n)ˣ]
-    (hL : Even L) (hL0 : 0 < L) (hbn : b < n) (hb : orderOf (b : ZMod n) = L) :
-    b ^ (j + L / 2) % n = n - b ^ j % n ∧
-      b ^ (j + 1) / n % b + b ^ (j + L / 2 + 1) / n % b = b ^ (L / 2 + 1) / n % b
-
 
 /-- **Moduli with exactly two small bases of order six.** Let $n$ be a natural number. If exactly
 two integers $b$ with $1 \le b < n$ and $\gcd(b, n) = 1$ have multiplicative order $6$ modulo $n$,
