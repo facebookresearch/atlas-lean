@@ -30,6 +30,6 @@ example : deriv (fun z : ℝ ↦ ∫ y : ℝ, exp (-(y ^ 2) + sin (z + y))) 0 =
     ∫ y : ℝ, exp (-(y ^ 2) + sin y) * cos y := by
   simpa using (hasDerivAt_gaussian_exp_sin 0).deriv
 
--- The source function is differentiable on the entire line, not only at the evaluation point.
+-- The function is differentiable on the entire line, not only at the evaluation point.
 example : Differentiable ℝ (fun z : ℝ ↦ ∫ y : ℝ, exp (-(y ^ 2) + sin (z + y))) :=
   fun x ↦ (hasDerivAt_gaussian_exp_sin x).differentiableAt
