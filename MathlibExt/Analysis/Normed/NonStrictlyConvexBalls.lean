@@ -71,8 +71,8 @@ private theorem mem_A_not_B {z : ℝ} (hz : z ∈ Icc (0 : ℝ) (1 / 2)) : z ∉
 there are $x\ne y$ in $L^1$ with $\|x\|=\|y\|=1$ and some $0<\lambda<1$ such that
 $\|\lambda x+(1-\lambda)y\|$ is not less than one.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.9(2), p. 194, https://bass.math.uconn.edu/. The example is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+18.9(2), p. 194. -/
 theorem not_strictlyConvex_unitBall_L1 :
     ¬ ∀ x y : Lp ℝ 1 μ, ‖x‖ = 1 → ‖y‖ = 1 → x ≠ y →
       ∀ t ∈ Ioo (0 : ℝ) 1, ‖t • x + (1 - t) • y‖ < 1 := by
@@ -107,8 +107,8 @@ theorem not_strictlyConvex_unitBall_L1 :
 $[0,1]$ there are $x\ne y$ in $L^\infty$ with $\|x\|=\|y\|=1$ and some $0<\lambda<1$ such that
 $\|\lambda x+(1-\lambda)y\|$ is not less than one.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.9(2), p. 194, https://bass.math.uconn.edu/. The example is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+18.9(2), p. 194. -/
 theorem not_strictlyConvex_unitBall_Linfty :
     ¬ ∀ x y : Lp ℝ ⊤ μ, ‖x‖ = 1 → ‖y‖ = 1 → x ≠ y →
       ∀ t ∈ Ioo (0 : ℝ) 1, ‖t • x + (1 - t) • y‖ < 1 := by
@@ -146,8 +146,8 @@ theorem not_strictlyConvex_unitBall_Linfty :
 maximum of $|f|$, there are $x\ne y$ with $\|x\|=\|y\|=1$ and some
 $0<\lambda<1$ such that $\|\lambda x+(1-\lambda)y\|$ is not less than one.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.9(2), p. 194, https://bass.math.uconn.edu/. The example is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+18.9(2), p. 194. -/
 theorem not_strictlyConvex_unitBall_continuousMap :
     ¬ ∀ x y : C(Icc (0 : ℝ) 1, ℝ), ‖x‖ = 1 → ‖y‖ = 1 → x ≠ y →
       ∀ t ∈ Ioo (0 : ℝ) 1, ‖t • x + (1 - t) • y‖ < 1 := by
