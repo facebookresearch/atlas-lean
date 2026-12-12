@@ -259,9 +259,11 @@ their nonzero residual product, `r = R·C/(‖R‖√N)`, and let the trait vect
 `Aγ + b C + σ Z`, where `Z` consists of independent standard normals and `σ > 0` is known.
 The squared Wald contrast `(R·Y/(σ‖R‖))²` has the one-degree noncentral chi-square law of the
 square of a unit-variance normal with mean `√(N(b/σ)² r²)`. At the central critical value for
-`α / choose(m,2)`, its rejection probability is one minus this law's CDF. Use causal, ancestry
-or tag-SNP columns and the corresponding number `m` of markers for the three scans. If the
-true main-effect mean is not in the fitted nuisance span, this version does not apply.
+`α / choose(m,2)`, its upper-tail probability is one minus this law's CDF. For `m ≥ 2` markers
+and family level `0 < α < 1`, this is the pairwise Bonferroni power; for `m < 2` there are no
+pairs and Lean's division convention gives level zero. Use causal, ancestry or tag-SNP columns
+and the corresponding marker count for each scan. This formulation requires the true main-effect
+mean to lie in the fitted nuisance span.
 
 Sources: Aschard et al. (2015), Methods, “A single major causal SNP per segment”, equations
 (3)–(8) and the pairwise comparison following (8); the known-noise formulation is derived here. -/
@@ -348,13 +350,14 @@ theorem interactionWald_null {N k : ℕ} {A : Matrix (Fin N) (Fin k) ℝ}
     ⟨div_pos hα.1 (by linarith), (div_lt_one (by linarith)).2 (hα.2.trans_le hp)⟩
   exact ⟨h, measure_chiSquareCriticalValue_lt_of_hasLaw h one_pos ha⟩
 
-/-- **A finite-sample counterexample to the chi-square null with estimated variance.**
-With one residual degree of freedom the squared Student contrast has `F(1,1)` law. This law
-is not `χ²₁`: the ratio of two independent identically distributed chi-squares has median `1`,
-whereas the unique median of `χ²₁` is less than `0.455`.
+/-- **The `F(1,1)` and `χ²₁` laws are distinct.** The ratio of two independent `χ²₁` variables
+has median `1`, whereas the unique median of `χ²₁` is less than `0.455`.
 
-Sources: Aschard et al. (2015), Methods, text before equation (5); the distinction between
-known and estimated noise, and the median counterexample, are derived here. -/
+Sources: Aschard et al. (2015), Methods, text before equation (5) (null-law comparison).
+The measure inequality is derived here. The regression interpretation comes from
+`MathlibExt.Probability.Statistics.LinearModel.hasLaw_tStatistic_sq`: in a full-rank Gaussian
+linear model with one residual degree of freedom, a nonzero Studentized contrast squared has
+`F(1,1)` law under its null. -/
 theorem oneResidualDf_null_ne_chiSquare : snedecorFMeasure 1 1 ≠ chiSquareMeasure 1 := by
   let μ := chiSquareMeasure 1
   have : IsProbabilityMeasure μ := isProbabilityMeasure_chiSquareMeasure one_pos
