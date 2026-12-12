@@ -27,13 +27,13 @@ open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 open WantedExt.Biology.SingleClassHBDWanted
 open scoped ENNReal BigOperators
 
-/-- Retention rate for a nested state: the layer rate `R_c` for HBD class `c`
-(`s.val < L`), and `R_L` for the all-non-HBD state `K` (`s.val = L`). -/
+/-- Retention rate for a nested state: the layer rate $R_c$ for HBD class `c`
+(`s.val < L`), and $R_L$ for the all-non-HBD state `K` (`s.val = L`). -/
 noncomputable def stateRate (L : ℕ) (R : Fin (L + 1) → ℝ) (s : Fin (L + 1)) : ℝ :=
-  if h : s.val < L then R ⟨s.val + 1, by omega⟩ else R (Fin.last L)
+  if h : s.val < L then R ⟨s.val + 1, Nat.succ_lt_succ h⟩ else R (Fin.last L)
 
-/-- First-change-in-layer probability `χ_c = e^{-R_{c-1} d} - e^{-R_c d}`: the
-probability that the first coancestry change (going back in time) falls in layer `c`.
+/-- First-change-in-layer probability $\chi_c = e^{-R_c d} - e^{-R_{c+1} d}$ (layers indexed from
+$0$): the probability that the first coancestry change (going back in time) falls in layer `c`.
 Distances are in Morgans. -/
 noncomputable def chiFirst (L : ℕ) (R : Fin (L + 1) → ℝ) (d : ℝ) (c : Fin L) : ℝ :=
   Real.exp (-(R c.castSucc) * d) - Real.exp (-(R c.succ) * d)

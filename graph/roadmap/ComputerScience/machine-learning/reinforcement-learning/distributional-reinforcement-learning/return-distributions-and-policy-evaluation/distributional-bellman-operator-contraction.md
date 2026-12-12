@@ -2,7 +2,7 @@
 
 When rewards have finite $p$-th moments, the distributional Bellman operator of every policy maps return-distribution functions with finite $p$-th moments to such functions. Then it shrinks their maximal $p$-Wasserstein distance by the factor $\gamma$.
 
-Let $1 \le p < \infty$, $\gamma \in [0,1)$, kernel notation as on the [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) page, $\pi$ a stochastic policy and $\mathcal{T}^\pi$ the [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md). Assume $M_p < \infty$. Then $\mathcal{T}^\pi$ maps $\mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ into itself, and for all $\eta, \mu \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, with $\bar d_p$ the [maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md),
+Let $1 \le p < \infty$, $\gamma \in [0,1)$, let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, and with [reward moment](../reward-moment.md) $M_p$, $\pi$ a stochastic policy and $\mathcal{T}^\pi$ the [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md). Assume $M_p < \infty$. Then $\mathcal{T}^\pi$ maps $\mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ into itself, and for all $\eta, \mu \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, with $\bar d_p$ the [maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md),
 
 $$\bar d_p(\mathcal{T}^\pi \eta, \mathcal{T}^\pi \mu) \le \gamma \, \bar d_p(\eta, \mu)$$
 
@@ -12,7 +12,9 @@ so $\mathcal{T}^\pi$ is a $\gamma$-contraction of the metric space $(\mathscr{P}
 
 - [Distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md)
 - [Maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md)
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on

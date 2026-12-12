@@ -1,13 +1,13 @@
-# The sum of the squared theta norms at the points `e(a, b)` on `𝔉_g`
+# The sum of the squared theta norms at the points $e(a, b)$ on $\mathfrak F_g$
 
-For `τ ∈ 𝔉_g` and
-every natural number `r`, the sum over the two index functions `a, b : Fin g → Fin r` satisfies
-`∑_{a, b} ‖θ‖²(τ, e(a, b)) ≤ r^{2g} c_D(g) (det Im τ)^{1/2}`, with `e(a, b) = (1/r)(τa + b)`
-(`Siegel.torsionPoint`) and the constant `c_D(g)` of the unconditional bound
-(`Siegel.davidThetaConst`). Each of the `r^{2g}` terms is bounded by
-`Siegel.thetaNorm_sq_le_pow_mul_det_rpow`. For `r = 0` and `g ≥ 1` the sum is empty. For `r > 0`
-the points `e(a, b)` represent the classes of the `r`-torsion `Z_r(τ)`, each exactly once, so the
-sum is Pazuki's sum over `Z_r(τ)`; that identification is not proved here.
+For
+$\tau \in \mathfrak F_g$ and every natural number $r$, the sum over the two index functions
+`a, b : Fin g → Fin r` satisfies $\sum_{a, b} \|\theta\|^2(\tau, e(a, b)) \le r^{2g} c_D(g) (\det
+\operatorname{Im} \tau)^{1/2}$, with $e(a, b) = (1/r)(\tau a + b)$ (`Siegel.torsionPoint`) and the
+constant $c_D(g)$ of the unconditional bound (`Siegel.davidThetaConst`). Each of the $r^{2g}$ terms
+is bounded by `Siegel.thetaNorm_sq_le_pow_mul_det_rpow`. For $r = 0$ and $g \ge 1$ the sum is empty.
+For $r > 0$ the points $e(a, b)$ represent the classes of the $r$-torsion $Z_r(\tau)$, each exactly
+once, so the sum is Pazuki's sum over $Z_r(\tau)$; that identification is not proved here.
 
 ## Sources
 

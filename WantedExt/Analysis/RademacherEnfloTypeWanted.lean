@@ -113,8 +113,18 @@ open Function MeasureTheory ProbabilityTheory Measure NNReal
 
 open scoped ENNReal
 
+-- The negative of a sign is a sign.
+theorem neg_mem_signs (x : ({-1, 1} : Set ℤ)) :
+    Neg.neg (α := ℤ) (x : ℤ) ∈ ({-1, 1} : Set ℤ) := by
+  rcases x.2 with h | h
+  · rw [h]
+    exact Or.inr (neg_neg (1 : ℤ))
+  · have h' : (x : ℤ) = 1 := h
+    rw [h']
+    exact Or.inl rfl
+
 instance : Neg ({-1, 1} : Set ℤ) where
-  neg x := ⟨Neg.neg (α := ℤ) (x : ℤ), by grind⟩
+  neg x := ⟨Neg.neg (α := ℤ) (x : ℤ), neg_mem_signs x⟩
 
 /-- **Rademacher distribution.** The Rademacher distribution is the measure on $\{-1, 1\}$,
 viewed as a subset of $\mathbb{Z}$, that gives mass $1/2$ to each of $1$ and $-1$. -/
