@@ -10,7 +10,6 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendPartitions
-public import MathlibExt.Combinatorics.Enumerative.Partition.PondInternalCongruence
 public import Mathlib.Data.Nat.ModEq
 public import MathlibExt.Combinatorics.Enumerative.Partition.PendInternalCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
