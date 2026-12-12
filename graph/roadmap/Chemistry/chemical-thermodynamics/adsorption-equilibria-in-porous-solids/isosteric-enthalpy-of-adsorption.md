@@ -26,20 +26,6 @@ adsorbed phase; that identification is not derived here.
 
 Graduate level. Isosteric enthalpies are the standard reported binding-strength metric for H2 and CO2 in metal–organic frameworks, including the open-metal-site frameworks studied by Dincă and Long. In practice both loadings are taken inside the measured range of the two isotherms.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-
-## Expansion
-
-The two-point form is the secant of $\ln p$ against $1/T$ at constant $n$; by the mean value theorem it equals the
-slope at some intermediate temperature. Because of the two Clausius–Clapeyron approximations the value can differ from
-directly measured (calorimetric) values, especially at higher loadings.
-
 ## Sources
 
 - A. Nuhnen and C. Janiak, "A practical guide to calculate the isosteric heat/enthalpy of adsorption via adsorption isotherms in metal–organic frameworks, MOFs", *Dalton Transactions* 49, 10295–10307 (2020), [doi.org](https://doi.org/10.1039/d0dt01784a), Eqn (1) and the stated approximations (i) and (ii).
