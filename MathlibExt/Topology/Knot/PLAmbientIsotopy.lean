@@ -309,7 +309,7 @@ private theorem polylineImage_rotate_subset (vertices : List R3) (n : ℕ) :
   let j : Fin vertices.length :=
     ⟨(i.val + n) % vertices.length, Nat.mod_lt _ hn⟩
   have hfirst : (vertices.rotate n).get i = vertices.get j := by
-    simpa [j] using List.get_rotate vertices n i
+    simp [j]
   have hnextIndex :
       ⟨((nextIndex (vertices.rotate n) i).val + n) % vertices.length,
         Nat.mod_lt _ hn⟩ = nextIndex vertices j := by

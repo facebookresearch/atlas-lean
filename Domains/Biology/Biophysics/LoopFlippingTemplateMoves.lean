@@ -344,12 +344,15 @@ theorem hookAffine_zone (x₀ x₁ : ℝ) {z : ℝ} (hz : z = 3 ∨ z = -3) :
   all_goals intro u hu
   all_goals rcases hu with ⟨hu₀, hu₁⟩
   all_goals ext i
-  all_goals fin_cases i <;>
-    norm_num [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
-      hookDisplacement, hookBeta, hookSigma, clamp, BraidClosure.mkR3,
-      AffineMap.lineMap_apply_module, PiLp.toLp_apply, PiLp.add_apply,
-      PiLp.smul_apply, smul_eq_mul, min_def, max_def] <;>
-    split_ifs <;> (try simp only [not_le] at *) <;> ring_nf at * <;> linarith
+  all_goals fin_cases i
+  all_goals norm_num [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
+    hookDisplacement, hookBeta, hookSigma, clamp, BraidClosure.mkR3,
+    AffineMap.lineMap_apply_module, PiLp.toLp_apply, PiLp.add_apply,
+    PiLp.smul_apply, smul_eq_mul, min_def, max_def]
+  all_goals split_ifs
+  all_goals simp only [not_le] at *
+  all_goals ring_nf at *
+  all_goals linarith
 
 /-- Above height three the final shear is a constant translation on either deep leg, hence affine. -/
 theorem hookAffine_leg (x : ℝ) {z : ℝ} (hz : z = 3 ∨ z = -3) :
@@ -358,12 +361,15 @@ theorem hookAffine_leg (x : ℝ) {z : ℝ} (hz : z = 3 ∨ z = -3) :
   all_goals intro u hu
   all_goals rcases hu with ⟨hu₀, hu₁⟩
   all_goals ext i
-  all_goals fin_cases i <;>
-    norm_num [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
-      hookDisplacement, hookBeta, hookSigma, clamp, BraidClosure.mkR3,
-      AffineMap.lineMap_apply_module, PiLp.toLp_apply, PiLp.add_apply,
-      PiLp.smul_apply, smul_eq_mul, min_def, max_def] <;>
-    split_ifs <;> (try simp only [not_le] at *) <;> ring_nf at * <;> linarith
+  all_goals fin_cases i
+  all_goals norm_num [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
+    hookDisplacement, hookBeta, hookSigma, clamp, BraidClosure.mkR3,
+    AffineMap.lineMap_apply_module, PiLp.toLp_apply, PiLp.add_apply,
+    PiLp.smul_apply, smul_eq_mul, min_def, max_def]
+  all_goals split_ifs
+  all_goals simp only [not_le] at *
+  all_goals ring_nf at *
+  all_goals linarith
 
 /-- The height cutoff has reached one above the flip zone. -/
 theorem hookBeta_eq_one {y : ℝ} (h : 3 ≤ y) : hookBeta y = 1 := by
@@ -412,8 +418,8 @@ theorem hookAffine_of_sigma_affine {p q : R3} (hp : 3 ≤ p 1) (hq : 3 ≤ q 1)
     simp only [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     nlinarith [hu.1, hu.2]
   have hβ : hookBeta ((1 - u) * p 1 + u * q 1) = 1 := by
-    convert hookBeta_eq_one hy using 1 <;>
-      simp [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    convert hookBeta_eq_one hy using 1
+    simp [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   have hσ' : hookSigma ((1 - u) * p 2 + u * q 2) =
       (1 - u) * hookSigma (p 2) + u * hookSigma (q 2) := by
     convert hσ u hu using 1 <;>

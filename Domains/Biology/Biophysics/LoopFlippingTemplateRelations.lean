@@ -125,11 +125,10 @@ theorem reflectDepth_leftCap : leftCap.map reflectDepth = rightCap.reverse := by
 private theorem decide_mod_two_one_eq_not_zero (n : ℕ) :
     decide (n % 2 = 1) = !(decide (n % 2 = 0)) := by
   by_cases hzero : n % 2 = 0
-  · have hone : n % 2 ≠ 1 := by omega
-    simp [hzero, hone]
+  · simp [hzero]
   · have hlt := Nat.mod_lt n (by decide : 0 < 2)
     have hone : n % 2 = 1 := by omega
-    simp [hzero, hone]
+    simp [hone]
 
 private theorem decide_mod_two_zero_eq_not_one (n : ℕ) :
     decide (n % 2 = 0) = !(decide (n % 2 = 1)) := by
@@ -158,7 +157,7 @@ theorem reflectDepth_orientedCap (l : Loop) :
     simp only [Loop.reflect] at hreflect
     cases h : capForward ⟨.R, a⟩ <;>
       simp [orientedCap, h, hreflect, loopCap, Loop.reflect,
-        List.map_reverse, reflectDepth_rightCap, reflectDepth_leftCap]
+        List.map_reverse, reflectDepth_rightCap]
   · have hreflect := capForward_reflect ⟨.L, a⟩
     simp only [Loop.reflect] at hreflect
     cases h : capForward ⟨.L, a⟩ <;>
@@ -237,7 +236,7 @@ theorem reflectDepth_lineMap (p q : R3) (u : ℝ) :
   ext i
   fin_cases i <;>
     simp [reflectDepth, AffineMap.lineMap_apply_module, PiLp.toLp_apply,
-      PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
+      PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; ring
 
 /-- Reflection commutes with every polygonal parametrization in the uniform family. -/
 theorem reflectDepth_closedTemplate_plCurve (c : Configuration) {t : ℝ}
@@ -366,7 +365,7 @@ theorem exchangeTurn_apply (c : Configuration) (p : R3) :
   change verticalRotationMap 0 1 (depthScaleMap (exchangeLog c) 1 p) = _
   rw [verticalRotationMap_one]
   ext i
-  fin_cases i <;> simp [halfTurn, BraidClosure.mkR3, PiLp.toLp_apply] <;> ring
+  fin_cases i <;> simp [halfTurn, BraidClosure.mkR3, PiLp.toLp_apply]
 
 @[simp] theorem one_le_rightLane (opposite : Bool) : 1 ≤ rightLane opposite := by
   cases opposite <;> norm_num [rightLane]
@@ -383,20 +382,17 @@ theorem rightColumn_x_lower {l : Loop} {p : R3} (hp : p ∈ rightColumn l) : 1 �
     rcases hq with hq | ⟨k, hk, hq⟩
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
       rcases hq with rfl | rfl
-      · simpa [strandBottom, BraidClosure.mkR3, PiLp.toLp_apply] using one_le_rightLane opposite
-      · simpa [strandRamp, BraidClosure.mkR3, PiLp.toLp_apply] using one_le_rightLane opposite
+      · simp [strandBottom, BraidClosure.mkR3, PiLp.toLp_apply]
+      · simp [strandRamp, BraidClosure.mkR3, PiLp.toLp_apply]
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
       rcases hq with rfl | rfl <;>
-        simpa [cellCross, cellSwap, BraidClosure.mkR3, PiLp.toLp_apply] using
-          one_le_strandLane opposite (k + 1)
+        simp [cellCross, cellSwap, BraidClosure.mkR3, PiLp.toLp_apply]
   have strand {opposite : Bool} {q : R3} (hq : q ∈ columnStrand l opposite) : 1 ≤ q 0 := by
     simp only [columnStrand, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with hq | rfl | rfl
     · exact core hq
-    · simpa [zoneTop, BraidClosure.mkR3, PiLp.toLp_apply] using
-        one_le_strandLane opposite (topStep l)
-    · simpa [legTop, BraidClosure.mkR3, PiLp.toLp_apply] using
-        one_le_strandLane opposite (topStep l)
+    · simp [zoneTop, BraidClosure.mkR3, PiLp.toLp_apply]
+    · simp [legTop, BraidClosure.mkR3, PiLp.toLp_apply]
   have rightCapX {q : R3} (hq : q ∈ rightCap) : 1 ≤ q 0 := by
     simp only [rightCap, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -497,7 +493,7 @@ theorem exchangeTurn_rightColumn (c : Configuration) (l : Loop)
     halfTurn (scaleDepth 3 (halfTurn (scaleDepth (1 / 3) p))) = p := by
   ext i
   fin_cases i <;>
-    simp [halfTurn, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply] <;> ring
+    simp [halfTurn, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply]
 
 /-- The Figure S23 endpoint sends a shallow left column to the reverse of its deep right column. -/
 theorem exchangeTurn_leftColumn (c : Configuration) (l : Loop)
@@ -565,8 +561,7 @@ theorem exchangeTurn_redFrame (c : Configuration) :
       exact exchangeTurn_apply_of_lower c p (redFrame_below hp)
     _ = (blackFrame c.exchange).reverse := by
       simp [redFrame, blackFrame, Configuration.exchange, halfTurn,
-        lowerFrameY, upperFrameY, frameSize, max_comm, BraidClosure.mkR3,
-        PiLp.toLp_apply]
+        lowerFrameY, upperFrameY, frameSize, max_comm, BraidClosure.mkR3]
 
 /-- Figure S23 swaps the lower black and red half-frames and reverses their traversal. -/
 theorem exchangeTurn_blackFrame (c : Configuration) :
@@ -578,8 +573,7 @@ theorem exchangeTurn_blackFrame (c : Configuration) :
       exact exchangeTurn_apply_of_lower c p (blackFrame_below hp)
     _ = (redFrame c.exchange).reverse := by
       simp [redFrame, blackFrame, Configuration.exchange, halfTurn,
-        lowerFrameY, upperFrameY, frameSize, max_comm, BraidClosure.mkR3,
-        PiLp.toLp_apply]
+        lowerFrameY, upperFrameY, frameSize, max_comm, BraidClosure.mkR3]
 
 /-- Figure S23 reverses the traversal of the blue zero-depth frame. -/
 theorem exchangeTurn_blueFrame (c : Configuration) :
@@ -623,8 +617,8 @@ theorem exchangeTurn_closedTemplateVertices (c : Configuration) :
   rw [exchangeTurn_redFrame, exchangeTurn_leftColumn c c.red hred,
     hconnect.1, hconnect.2, exchangeTurn_rightColumn c c.green hgreen,
     exchangeTurn_blackFrame, exchangeTurn_blueFrame]
-  rw [List.rotate_eq_drop_append_take (by simp [closedTemplateVertices, blueFrame])]
-  simp [closedTemplateVertices, List.reverse_append, blueFrame, Configuration.exchange]
+  rw [List.rotate_eq_drop_append_take (by simp [blueFrame])]
+  simp [List.reverse_append, blueFrame, Configuration.exchange]
 
 /-- Edgewise affinity of the Figure S23 endpoint homeomorphism. -/
 def ExchangeAffine (c : Configuration) (p q : R3) : Prop :=
