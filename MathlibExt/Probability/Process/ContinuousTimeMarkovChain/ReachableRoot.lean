@@ -10,7 +10,7 @@ module
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
 public import Mathlib.Logic.Relation
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Matrix.Bilinear
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import Mathlib.Tactic.Linarith
 
 /-! # A stationary row vector is determined by its value at a globally reachable vertex -/
@@ -33,8 +33,8 @@ private theorem abs_invariant (hQ : IsRateMatrix Q) {u : V → ℝ} (hu : u ᵥ*
   have hn (j : V) : 0 ≤ (v ᵥ* Q) j := by
     have h := Finset.abs_sum_le_sum_abs (fun i => u i * P i j) univ
     change |(u ᵥ* P) j| ≤ _ at h
-    simp only [huP, Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg hc,
-      abs_of_nonneg (hP _ _)] at h
+    have habs (i : V) : |P i j| = P i j := abs_of_nonneg (hP i j)
+    simp only [huP, Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg hc, habs] at h
     have he : (v ᵥ* P) j = (v ᵥ* Q) j + c * v j := by
       simp [P, vecMul_add, vecMul_smul]
     change c * v j ≤ (v ᵥ* P) j at h

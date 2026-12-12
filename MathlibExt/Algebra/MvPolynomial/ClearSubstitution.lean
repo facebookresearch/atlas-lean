@@ -37,7 +37,7 @@ theorem exists_fraction_after_substitution {K σ τ : Type*} [Field K]
     obtain ⟨hb, h₁⟩ := hab x hx
     obtain ⟨he, h₂⟩ := hce x hx
     simp only [eval_mul, eval_add, h₁, h₂]
-    exact ⟨mul_ne_zero hb he, by field_simp; ring⟩
+    exact ⟨mul_ne_zero hb he, by field_simp⟩
   | mul_X p i hp =>
     obtain ⟨a, b, hab⟩ := hp
     refine ⟨a * n i, b * d i, fun x hx => ?_⟩

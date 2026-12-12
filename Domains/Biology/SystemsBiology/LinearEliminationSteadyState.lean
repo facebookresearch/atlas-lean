@@ -167,8 +167,10 @@ private theorem root_facts (B : Component C V) (h : B.HasRootedTree) {y : C → 
   · have walk (n : ℕ) (i : V) (hi : t^[n] i = B.root) :
         Relation.ReflTransGen (fun a b => a ≠ b ∧ 0 < B.generator y a b) i B.root := by
       induction n generalizing i with
-      | zero => simpa using (hi ▸ Relation.ReflTransGen.refl (a := i) :
-            Relation.ReflTransGen (fun a b => a ≠ b ∧ 0 < B.generator y a b) i B.root)
+      | zero =>
+        change i = B.root at hi
+        rw [hi]
+        exact .refl
       | succ n ih =>
         by_cases hr : i = B.root
         · subst i; exact Relation.ReflTransGen.refl
@@ -283,8 +285,11 @@ theorem connectedComponentElimination {C I E : Type*} {V : I → Type*}
     have hu := fun s : Sigma V => ((hb s.1).2.2 _).1 (hbal s.1) s.2
     exact ⟨fun e => (residual hu e).1 (hP e), hu⟩
   · rintro ⟨hP, hu⟩
-    exact ⟨fun s => hu s ▸ div_nonneg ((hb s.1).2.1 s.2) (hb s.1).1.le,
-      fun b => ((hb b).2.2 _).2 (fun j => hu ⟨b,j⟩), fun e => (residual hu e).2 (hP e)⟩
+    refine ⟨?_, fun b => ((hb b).2.2 _).2 (fun j => hu ⟨b,j⟩),
+      fun e => (residual hu e).2 (hP e)⟩
+    intro s
+    rw [hu s]
+    exact div_nonneg ((hb s.1).2.1 s.2) (hb s.1).1.le
 
 open MathlibExt.Biology.Dynamics.ComplexBalanced
 
