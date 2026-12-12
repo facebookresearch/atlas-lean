@@ -122,20 +122,20 @@ theorem objective_eq_quadratic (hS : IsUnit ((cisDesign X S)ᵀ * cisDesign X S)
 multiplier and nonnegative adaptive weights give a convex stage-two objective.
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, paragraph following (8). -/
-theorem convexOn_objective {lam : ℝ} (hλ : 0 ≤ lam) {ω : {j : Fin p // j ≠ k} → ℝ}
+theorem convexOn_objective {lam : ℝ} (hlam : 0 ≤ lam) {ω : {j : Fin p // j ≠ k} → ℝ}
     (hω : ∀ j, 0 ≤ ω j) : ConvexOn ℝ Set.univ (objective X Y k S τ lam ω) :=
-  WeightedLasso.convexOn_loss _ _ (fun j => mul_nonneg hλ (hω j))
+  WeightedLasso.convexOn_loss _ _ (fun j => mul_nonneg hlam (hω j))
 
 /-- For finite paired data, any target, cis set and tunings, positive multiplier and weights,
 and injective multiplication by the residualized fitted regulator matrix, there is exactly one
 two-stage estimate. Convexity alone does not ensure unique regulatory coefficients.
 
 Sources: derived here from Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (8). -/
-theorem existsUnique_estimate {lam : ℝ} (hλ : 0 < lam) {ω : {j : Fin p // j ≠ k} → ℝ}
+theorem existsUnique_estimate {lam : ℝ} (hlam : 0 < lam) {ω : {j : Fin p // j ≠ k} → ℝ}
     (hω : ∀ j, 0 < ω j)
     (hinj : Function.Injective (residualMatrix (cisDesign X S) * fittedRegulators X Y k τ).mulVec) :
     ∃! γ, γ ∈ estimates X Y k S τ lam ω := by
-  have hc (j) : 0 < (lam • ω) j := mul_pos hλ (hω j)
+  have hc (j) : 0 < (lam • ω) j := mul_pos hlam (hω j)
   obtain ⟨γ, hγ⟩ := WeightedLasso.exists_minimizer
     (residualMatrix (cisDesign X S) * fittedRegulators X Y k τ)
     (residualMatrix (cisDesign X S) *ᵥ (fun i => Y i k)) hc
@@ -207,6 +207,7 @@ theorem estimates_zero_eq_singleton (ω : {j : Fin p // j ≠ k} → ℝ)
   ext γ
   change IsMinOn (WeightedLasso.loss A v ((0 : ℝ) • ω)) Set.univ γ ↔
     ∀ z, rss A v γ ≤ rss A v z
-  simp [isMinOn_iff, WeightedLasso.loss, rss_eq_sum]
+  simp [isMinOn_iff, WeightedLasso.loss, rss_eq_sum,
+    div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 2)]
 
 end GeneRegulatoryNetwork.TwoStage
