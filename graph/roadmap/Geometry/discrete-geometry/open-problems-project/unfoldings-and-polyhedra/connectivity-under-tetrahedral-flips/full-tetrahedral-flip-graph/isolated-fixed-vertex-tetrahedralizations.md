@@ -1,25 +1,26 @@
 # Isolated tetrahedralizations in a nontrivial fixed-vertex flip graph
 
-**Question as posed (TOPP 28).** Let $A\subset\mathbb R^3$ be a finite set with three-dimensional convex hull and no four points coplanar. Consider the [geometric flip graph](fixed-vertex-tetrahedral-flip-connectivity.md) of tetrahedralizations of $\operatorname{conv}(A)$ using exactly $A$, with edges given by geometric 2-to-3 and 3-to-2 flips. Can this graph have more than one node and contain a node with no neighbor?
+**Question as posed (TOPP 28).** Is there a finite set $A\subset\mathbb R^3$ in general position, no four of its points coplanar, with three-dimensional convex hull, whose [fixed-vertex flip graph](fixed-vertex-flip-graph.md) $G(A)$ has at least two nodes and a node with no neighbor?
 
-As recorded in The Open Problems Project, Problem 28 ("It is not even known whether the flip graph might contain an isolated node."), which lists the problem as open (entry last revised 22 December 2008; read 9 December 2026).
+The nodes of $G(A)$ are the tetrahedralizations of $A$ that use every point, and its edges are the geometric 2-to-3 and 3-to-2 flips; the coordinates and every point of $A$ stay fixed. The condition on the number of nodes matters: a tetrahedralization that is the only node has no neighbor, but does not show that $G(A)$ can be disconnected. An example must therefore supply a second tetrahedralization of the same set, and show that no flip, in either direction, leaves the proposed isolated node.
 
-The condition on the number of nodes matters: a tetrahedralization that is the only node would have no neighbor, but it would not witness a disconnected graph. A witness here must supply a second tetrahedralization of the same point set, as well as show that no allowed flip leaves the proposed isolated node. Showing that certain flips are geometrically invalid, or that there is no flip in a particular direction, does not by itself exclude all flips in the undirected graph.
+The Open Problems Project lists Problem 28 as open and writes “It is not even known whether the flip graph might contain an isolated node.” (Partial and Related Results; entry last revised 22 December 2008; read 12 December 2026).
 
 ## Depends on
 
 - [General position of affine points](../../../../part-01/convex-and-general-position-of-point-sets/is-general-position.md), for the no-four-coplanar hypothesis.
-- [Connectivity of the fixed-vertex tetrahedral flip graph](fixed-vertex-tetrahedral-flip-connectivity.md), for the graph, not a claim of connectivity.
-- [Five-point circuits and fixed-vertex tetrahedral flips](five-point-circuits-for-tetrahedral-flips.md), to distinguish a geometrically supported move from an abstract change of incidences.
+- [Tetrahedralizations of a point set using every point](tetrahedralizations-using-every-point.md), for the nodes.
+- [The fixed-vertex flip graph of a point set in space](fixed-vertex-flip-graph.md), for the graph.
 
 ## Proof depends on
 
 The isolated-node question does not assume an answer.
 
-## Expansion
+## Remarks
 
-Keep the coordinates, convex hull, and full vertex set fixed when testing a proposed isolated node. A lack of moves in an abstract tetrahedral complex does not give a geometric example without a realization satisfying these conditions.
+Dougherty, Faber and Murphy treat the topological analogue: they “present a 16-vertex tetrahedralization of S3 (the 3-sphere) for which no topological bistellar flip other than a 1-to-4 flip (i.e., a vertex insertion) is possible”, and “show that this topologically unflippable complex and others with its properties cannot be geometrically realized in ℝ3” (Abstract). A tetrahedral complex with no flips gives an example here only through a realization by a point set with these properties, with the coordinates and every point fixed.
 
 ## Sources
 
-- [The Open Problems Project, problem 28](https://topp.openproblem.net/p28), the question about isolated nodes in the geometric three-dimensional graph.
+- [The Open Problems Project, problem 28](https://topp.openproblem.net/p28), Statement, Status, Partial and Related Results, and Entry Revision History.
+- R. Dougherty, V. Faber and M. Murphy, “Unflippable tetrahedral complexes”, *Discrete & Computational Geometry* 32(3) (2004), 309–315, doi:[10.1007/s00454-004-1097-3](https://doi.org/10.1007/s00454-004-1097-3), Abstract.

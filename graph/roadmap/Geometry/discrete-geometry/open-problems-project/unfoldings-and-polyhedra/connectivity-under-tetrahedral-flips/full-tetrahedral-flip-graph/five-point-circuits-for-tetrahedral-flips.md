@@ -11,7 +11,7 @@ When the sides of the partition have sizes $2$ and $3$, either complete family c
 ## Depends on
 
 - [General position of affine points](../../../../part-01/convex-and-general-position-of-point-sets/is-general-position.md), for the no-four-coplanar hypothesis.
-- A geometric tetrahedralization is a simplicial subdivision of the convex hull; the maximal simplices are nondegenerate tetrahedra, and simplices meet only in common faces.
+- [Tetrahedralizations of a point set using every point](tetrahedralizations-using-every-point.md).
 
 ## Proof depends on
 
