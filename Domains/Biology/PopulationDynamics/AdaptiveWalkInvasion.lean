@@ -25,8 +25,15 @@ mutation system, on the time scale `ln (1/μ)`, jumps between Lotka–Volterra e
 types. The next resident is chosen by an invasion time computed from the `μ`-exponents `ρ_y` of the
 type sizes and the invasion fitnesses `f_y` against the current residents.
 
-This module formalizes that recursion over a finite type space with a distance `d` (the Hamming
-distance on the hypercube in the source):
+This module formalizes the one-step arithmetic of that recursion at a finite invasion, over a finite
+type space with a distance `d` (the Hamming distance on the hypercube in the source). It does not
+model the iterated process or the choice of the invader: `invasionStep` assumes some type has
+positive fitness (otherwise the source sets the next invasion time to infinity), the minimum is
+valid with ties although the source needs a unique minimizer to continue, and `d` is an arbitrary
+input — no symmetry or triangle law is used, and only the zero-exponent lemma needs `d z z = 0`.
+The same definitions cover finite directed path costs where those are finite; unreachable pairs are
+not modeled. The locators below are those of the preprint arXiv:1810.13188v1; the numbering of the
+journal version was not verified.
 
 * `invasionFitness`: `f_y = r y − ∑_{x ∈ residents} α y x ξ̄ x`.
 * `invasionStep`: the step `Δ = min_{y : f_y > 0} ρ_y / f_y`.
@@ -55,7 +62,7 @@ resident set `residents` at its Lotka–Volterra equilibrium `ξ̄`, with growth
 competition kernel `α`.
 
 Source: A. Kraut and A. Bovier, "From adaptive dynamics to adaptive walks", J. Math. Biol. 79 (2019)
-1699–1747, arXiv:1810.13188 §2 (the invasion fitness). -/
+1699–1747, arXiv:1810.13188v1 §3.1, Definition 3.4 (the invasion fitness). -/
 noncomputable def invasionFitness (r : V → ℝ) (α : V → V → ℝ) (residents : Finset V) (ξ : V → ℝ)
     (y : V) : ℝ :=
   r y - ∑ x ∈ residents, α y x * ξ x
@@ -63,16 +70,17 @@ noncomputable def invasionFitness (r : V → ℝ) (α : V → V → ℝ) (reside
 /-- The invasion step `Δ = min_{y : f y > 0} ρ y / f y` over the types with positive invasion
 fitness, given the exponents `ρ` and the fitnesses `f`.
 
-Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188 §2 (the
-invasion times `T_i − T_{i−1}`). -/
+Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188v1 §3.2,
+Eqs. (3.15)–(3.17) (the invader chosen by the argmin and the increment of `T_i`). -/
 noncomputable def invasionStep (ρ f : V → ℝ) (hne : (univ.filter fun y => 0 < f y).Nonempty) : ℝ :=
   (univ.filter fun y => 0 < f y).inf' hne fun y => ρ y / f y
 
 /-- The exponent update `ρ'_y = min_z (ρ z + d z y − Δ f z)` after an invasion step `Δ`, with
 type distance `d`.
 
-Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188 §2 (the
-recursion for the exponents `ρ^i_y`). -/
+Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188v1 §3.2,
+Eq. (3.18) (the recursion for the exponents `ρ^i_y`); with `Δ = 0` and `f = 0` the same expression
+is the initial envelope of Eq. (3.14). -/
 noncomputable def exponentStep [Nonempty V] (d : V → V → ℕ) (ρ f : V → ℝ) (Δ : ℝ) (y : V) : ℝ :=
   univ.inf' univ_nonempty fun z => ρ z + d z y - Δ * f z
 
@@ -86,7 +94,9 @@ theorem invasionStep_mul_le {ρ f : V → ℝ} (hne : (univ.filter fun y => 0 < 
   calc invasionStep ρ f hne * f y ≤ ρ y / f y * f y := mul_le_mul_of_nonneg_right h hy.le
     _ = ρ y := div_mul_cancel₀ _ hy.ne'
 
-/-- The invasion step is nonnegative when the exponents are. -/
+/-- The invasion step is nonnegative when the exponents are.
+
+Derived here: a minimum of nonnegative ratios `ρ y / f y` with `f y > 0`. -/
 theorem invasionStep_nonneg {ρ f : V → ℝ} (hρ : ∀ y, 0 ≤ ρ y)
     (hne : (univ.filter fun y => 0 < f y).Nonempty) : 0 ≤ invasionStep ρ f hne := by
   rw [invasionStep, le_inf'_iff]
@@ -98,11 +108,12 @@ theorem invasionStep_nonneg {ρ f : V → ℝ} (hρ : ∀ y, 0 ≤ ρ y)
 `Δ` is nonnegative and `Δ f z ≤ ρ z` for every type with positive fitness, then every updated
 exponent is nonnegative.
 
-Derived here. For types with `f z ≤ 0` the term `ρ z + d z y − Δ f z` is at least `ρ z`; for types
-with `f z > 0` the hypothesis gives `Δ f z ≤ ρ z`.
+Derived here from the recurrence, not from any statement about sizes. For types with `f z ≤ 0` the
+term `ρ z + d z y − Δ f z` is at least `ρ z`; for types with `f z > 0` the hypothesis gives
+`Δ f z ≤ ρ z`.
 
-Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188 §2 (the
-exponents `ρ^i_y` are exponents of nonnegative sizes). -/
+Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188v1 §3.2,
+Eqs. (3.17)–(3.18) (the recurrence for the exponents). -/
 theorem exponentStep_nonneg [Nonempty V] (d : V → V → ℕ) {ρ f : V → ℝ} {Δ : ℝ}
     (hρ : ∀ z, 0 ≤ ρ z) (hΔ : 0 ≤ Δ) (hle : ∀ z, 0 < f z → Δ * f z ≤ ρ z) (y : V) :
     0 ≤ exponentStep d ρ f Δ y := by
@@ -117,10 +128,11 @@ theorem exponentStep_nonneg [Nonempty V] (d : V → V → ℕ) {ρ f : V → ℝ
 minimizer `y*`, the distance from a type to itself is `0` and the updated exponents are
 nonnegative, then the updated exponent of `y*` is exactly `0`.
 
-Derived here from `exponentStep_nonneg`.
+Derived here from `exponentStep_nonneg`. This is arithmetic about the exponent recurrence only; it
+does not model sizes, and does not by itself say the type becomes macroscopic.
 
-Source: A. Kraut and A. Bovier, J. Math. Biology 79 (2019) 1699–1747, arXiv:1810.13188 §2 (the
-first type whose exponent reaches `0` becomes macroscopic). -/
+Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188v1 §3.2,
+Eqs. (3.17)–(3.18) (the exponent of the chosen invader is reset by the recurrence). -/
 theorem exponentStep_invader [Nonempty V] (d : V → V → ℕ) (hd : ∀ z, d z z = 0)
     {ρ f : V → ℝ} {Δ : ℝ} (hρ : ∀ z, 0 ≤ ρ z) (hΔ : 0 ≤ Δ)
     (hle : ∀ z, 0 < f z → Δ * f z ≤ ρ z) {y : V} (hy : Δ * f y = ρ y) :
