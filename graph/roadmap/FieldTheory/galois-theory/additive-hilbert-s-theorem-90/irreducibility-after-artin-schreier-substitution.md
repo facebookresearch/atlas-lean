@@ -31,4 +31,4 @@ Formalize Reis, §2.1, Lemma 2.10, p. 1090. The trace inputs are transitivity to
 
 ## Sources
 
-- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), §2.1, Lemma 2.10, p. 1090. Reis recalls the criterion from R. Lidl and H. Niederreiter, *Introduction to Finite Fields and Their Applications* (1986), Theorem 3.82 (reference [4] in Reis).
+- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), §2.1, Lemma 2.10, p. 1090; read as [arXiv:1608.03915v2](https://arxiv.org/abs/1608.03915v2), §2, Lemma 3, p. 4. Reis recalls the criterion from R. Lidl and H. Niederreiter, *Introduction to Finite Fields and Their Applications* (1986), Theorem 3.82 (reference [4] in Reis).
