@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/MonochromaticSquareSumErdosProblem439.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cdf501a7ec6243e2cf81a66fe39e4cde3c60c92768280fe2cf63a9e72accf087", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979); prove the square case moved from the upstream source at WantedExt/Combinatorics/MonochromaticSquareSumErdosProblem439Wanted.lean. Use the existing cyclic Fourier convolution identity to count pairs without wraparound.", "upstream_sha256": "e83ab942ad06d7d1fc782cb1dd44c61448807cd2b6e13f953377d12d26831244"}
-  ]
-}
