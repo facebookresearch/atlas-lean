@@ -24,7 +24,7 @@ and maximum-cost approximation predicates, with their defining equivalences
 
 ## Main definitions
 
-* `MetricFacilityLocationWanted.Mechanism`: a randomized mechanism, with Borel lotteries.
+* `MetricFacilityLocationWanted.Mechanism`: a probability measure for each reported profile.
 * `MetricFacilityLocationWanted.agentCost`: an agent's expected distance to the facility.
 * `MetricFacilityLocationWanted.IsStrongGroupStrategyproof`: no coalition gains weakly for all
   members and strictly for some.
@@ -38,9 +38,11 @@ and maximum-cost approximation predicates, with their defining equivalences
 
 ## Implementation notes
 
-* The declarations keep the full names, statements and docstrings they had in the wanted module
+* The declarations keep the full names and statements they had in the wanted module
   `WantedExt/GameTheory/MetricFacilityLocationWanted.lean`, so that their pages stay linked;
-  hence the namespace `MetricFacilityLocationWanted`.
+  hence the namespace `MetricFacilityLocationWanted`. The four others keep their docstrings.
+  `facilityLocationModel` names the binders its predicates do not use with a leading `_`, and its
+  docstring says so.
 * `MathlibExt.GameTheory.MetricFacilityLocation` restricts lotteries to probability mass
   functions; its `socialCost` and `maxCost` are reused here.
 
