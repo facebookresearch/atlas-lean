@@ -12,7 +12,7 @@ $$
 V_z=\theta_S[L(M_z)]\cup\bigl(\Gamma^\omega\setminus\theta_S[\Sigma^\omega]\bigr).
 $$
 
-There is a total computable injection $H:\mathbb N\to\mathbb N$ such that the real-time Büchi one-counter automaton $\mathcal C_{H(z)}$ over $\Omega$ accepts exactly
+There is a total computable injection $H:\mathbb N\to\mathbb N$ such that for every $z\in\mathbb N$, the real-time Büchi one-counter automaton $\mathcal C_{H(z)}$ over $\Omega$ accepts exactly
 
 $$
 \phi_K\!\left[h_K[V_z]\cup\bigl(\Delta^\omega\setminus h_K[\Gamma^\omega]\bigr)\right]
