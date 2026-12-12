@@ -1,6 +1,6 @@
 # The discharging transfers conserve the total charge
 
-Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Suppose $G$ has $m>1.3984(n-1)$ edges. Fix a parity embedding of $G$ in the real projective plane. Exclude the case where $G$ has $12$ vertices and $14$ edges. Give each face charge equal to its size and apply, in order, the first transfer ($1/6$ from a face of size at least $8$ to a $6$-face across each separating edge), the $1/24$ transfer between large faces and the final $1/288$ transfer. Each transfer moves charge from one face to another, so the sum of the face charges is the same before and after each transfer. In particular the sum of the final face charges equals the sum $\sum_F d(F)$ of the initial charges.
+Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices that admits a topological thrackle drawing. Suppose $G$ has $m>1.3984(n-1)$ edges. Fix a parity embedding of $G$ in the real projective plane. Exclude the case where $G$ has $12$ vertices and $14$ edges. Give each face charge equal to its size and apply, in order, the first transfer ($1/6$ from a face of size at least $8$ to a $6$-face across each separating edge), the $1/24$ transfer between large faces and the final $1/288$ transfer. The sum of the face charges is the same before and after each transfer. In particular the sum of the final face charges equals the sum $\sum_F d(F)$ of the initial charges.
 
 ## Depends on
 
@@ -16,12 +16,6 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 ## Proof depends on
 
 This follows from the three transfer rules: each rule subtracts from one face the charge it adds to another.
-
-## Remarks
-
-**The source's claims beyond the statement above.**
-
-Fulek and Pach (2018), §3, proof of Lemma 2, p. 163: "Since the total charge $\sum_F d(F) = 2e$ has not changed during the procedure ...".
 
 ## Sources
 

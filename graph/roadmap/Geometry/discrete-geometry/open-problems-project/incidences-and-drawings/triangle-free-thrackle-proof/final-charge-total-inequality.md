@@ -13,13 +13,10 @@ $$
 - [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
-- [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
-- [The 1/24 transfer between large faces](second-face-charge.md).
-- [The final 1/288 face-charge transfer](third-face-charge.md).
 
 ## Proof depends on
 
-- [The face sizes of an embedding sum to twice the number of edges](face-sizes-sum-to-twice-the-edge-count.md).
+- [The face sizes of the parity embedding sum to twice the number of edges](face-sizes-sum-to-twice-the-edge-count.md).
 - [The discharging transfers conserve the total charge](thrackle-discharging-conserves-total-charge.md).
 - [Every face has final charge at least $7+1/48$](final-face-charge-lower-bound.md).
 

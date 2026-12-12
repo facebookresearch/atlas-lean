@@ -12,7 +12,7 @@ Fulek and Pach’s Lemma 2 in [*Thrackles: An Improved Upper Bound*](https://doi
 - [The 1/24 transfer between large faces](second-face-charge.md)
 - [The charge retained by a donor in the 1/24 step](second-charge-donor-bound.md)
 - [The final 1/288 face-charge transfer](third-face-charge.md)
-- [The face sizes of an embedding sum to twice the number of edges](face-sizes-sum-to-twice-the-edge-count.md)
+- [The face sizes of the parity embedding sum to twice the number of edges](face-sizes-sum-to-twice-the-edge-count.md)
 - [The discharging transfers conserve the total charge](thrackle-discharging-conserves-total-charge.md)
 - [Every face has final charge at least $7+1/48$](final-face-charge-lower-bound.md)
 - [The total final charge gives $2m\ge(7+1/48)f$](final-charge-total-inequality.md)

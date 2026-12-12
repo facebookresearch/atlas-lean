@@ -23,7 +23,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 
 ## Expansion
 
-Split the final step by face size. A $6$-face gains $1/288$ across each bad edge, a case the source does not compute, while an $8^+$-face loses $1/288$ across each of its bad edges. Record how the source reaches the bound $7+1/24-6\cdot\frac1{288}$ for the $8^+$-faces, and its separate statement that every $9^+$-face has charge at least $d(F)-d(F)/6\ge 7+1/2$ before the final step.
+Split the final step by face size. A $6$-face gains $1/288$ across each bad edge, a case the source does not compute, while an $8^+$-face loses $1/288$ across each of its bad edges. Record how the source reaches the bound $7+1/24-6\cdot\frac1{288}$ for the $8$-faces, which have at most six bad edges. For a $9^+$-face the source states only that its charge is at least $d(F)-d(F)/6\ge 7+1/2$ before the final step and, as for the $6$-faces, does not compute that step.
 
 ## Sources
 
