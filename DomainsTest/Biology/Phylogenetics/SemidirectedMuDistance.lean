@@ -144,7 +144,8 @@ example : parallelArcs.edgeRepresentation.count {((fun _ => 1), Diagram.Tag.hybr
         ext u v; simp [Diagram.oriented, parallelArcs]
       rw [hm, Subsingleton.elim (fun a b : Fin 2 => Classical.propDecidable (a = b))
         (instDecidableEqFin 2)]
-      fin_cases i <;> decide
+      fin_cases i
+      decide
   have hl (a : Sym2 (Fin 2)) : parallelArcs.linkContribution a = 0 :=
     Sym2.inductionOn a fun _ _ => by simp [Diagram.linkContribution, Diagram.linkTerm, parallelArcs]
   have hr (T : Finset (Fin 2)) : (parallelArcs.rootTerm T).count H = 0 := by
