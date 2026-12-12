@@ -1,6 +1,6 @@
 # A matroid with no finite circuit and no finite cocircuit
 
-**Setting.** A *matroid* on a ground set $E$ is as in [matroids given by rank functions](../representability-of-matroids/matroids-given-by-rank-functions.md), the ground set being allowed to be infinite. A *circuit* is a minimal dependent set, and a *cocircuit* is a circuit of the dual matroid. In a graph, a *ray* is a one-way infinite path and a *double ray* a two-way infinite path; the *elementary algebraic cycles* of a graph are the edge sets of its finite cycles and of its double rays. Write $T_\infty$ for the tree in which every vertex has countably infinitely many neighbours.
+**Setting.** A *matroid* on a ground set $E$ is as in [matroids given by rank functions](../representability-of-matroids/matroids-given-by-rank-functions.md), the ground set being allowed to be infinite. A *circuit* is a minimal dependent set, and a *cocircuit* is a circuit of the dual matroid, the dual having the same ground set and the complements of the original's bases as its bases (the source's Theorem 3.1). In a graph, a *ray* is a one-way infinite path and a *double ray* a two-way infinite path; the *elementary algebraic cycles* of a graph are the edge sets of its finite cycles and of its double rays. Write $T_\infty$ for the tree in which every vertex has countably infinitely many neighbours.
 
 **Theorem.** The elementary algebraic cycles of $T_\infty$ are the circuits of a matroid on its edge set, and that matroid has no finite circuit and no finite cocircuit.
 

@@ -7,7 +7,7 @@
 - **(C3)** Whenever $X \subseteq C \in \mathcal{C}$ and $(C_x \mid x \in X)$ is a family in $\mathcal{C}$ with $x \in C_y \iff x = y$ for all $x, y \in X$, then for every $z \in C \setminus \bigcup_{x \in X} C_x$ there is a $C' \in \mathcal{C}$ with $z \in C' \subseteq (C \cup \bigcup_{x \in X} C_x) \setminus X$.
 - **(CM)** $\mathcal{I}$ satisfies **(M)**: whenever $I \subseteq X \subseteq E$ with $I \in \mathcal{I}$, the set $\{I' \in \mathcal{I} \mid I \subseteq I' \subseteq X\}$ has a maximal element.
 
-*Finite circuit elimination* is (C3) restricted to $|X| = 1$, the usual elimination axiom of finite matroid theory.
+*Finite circuit elimination* is (C3) restricted to $|X| = 1$, the usual (strong) circuit elimination axiom of finite matroid theory. A *circuit* of a matroid is a minimal dependent set.
 
 The *Bean graph* is the graph formed by two disjoint rays $R$ and $S$, with starting vertices $u \in R$ and $v \in S$, together with every edge from $v$ to a vertex of $R$; a *ray* is a one-way infinite path. The *elementary algebraic cycles* of a graph are the edge sets of its finite cycles and of its double rays, a *double ray* being a two-way infinite path.
 
@@ -21,12 +21,12 @@ So on an infinite ground set the elimination axiom cannot be weakened to its fin
 
 ## Proof depends on
 
-- That a graph's elementary algebraic cycles are the circuits of a matroid exactly when the graph has no subdivision of the Bean graph (the source's Theorem 4.3). It has no page here.
+- That a set of circuits satisfying the circuit axioms has its independent sets satisfying the independence axioms, and conversely (the source's Theorem 4.3), which is what turns the failure of (C3) into the failure to be a matroid. It has no page here.
 
 ## Expansion
 
-The source proves the six parts of its example by direct analysis of the Bean graph, exhibiting the family of circuits whose infinite elimination fails. The parts beyond the circuit axioms are stated there in terms of its independence, basis, closure and relative-rank axiomatisations, which have no pages here; pages for those axiom systems, and for Theorem 4.3, would let each part be stated separately rather than summarised.
+The source proves the six parts of its example by direct analysis of the Bean graph, exhibiting the family of circuits whose infinite elimination fails; that this leaves no matroid follows from the failure of (C3) through its Theorem 4.3(i). The parts beyond the circuit axioms are stated there in terms of its independence, basis, closure and relative-rank axiomatisations, which have no pages here; pages for those axiom systems, and for Theorem 4.3, would let each part be stated separately rather than summarised. The criterion identifying which graphs' elementary algebraic cycles form a matroid is its Theorem 2.5, credited to Higgs.
 
 ## Sources
 
-- H. Bruhn, R. Diestel, M. Kriesell, R. Pendavingh and P. Wollan, "Axioms for infinite matroids", *Advances in Mathematics* 239 (2013), 18–46, doi:[10.1016/j.aim.2013.01.011](https://doi.org/10.1016/j.aim.2013.01.011); read in [arXiv:1003.3919v3](https://arxiv.org/abs/1003.3919v3), whose numbering is used, the published text not having been checked: Section 1.4 for (C1) to (CM) and Section 1 for (M), Section 2.4 for the elementary algebraic cycles, and Section 6 for the formal Bean graph and Example 6.6 with its proof.
+- H. Bruhn, R. Diestel, M. Kriesell, R. Pendavingh and P. Wollan, "Axioms for infinite matroids", *Advances in Mathematics* 239 (2013), 18–46, doi:[10.1016/j.aim.2013.01.011](https://doi.org/10.1016/j.aim.2013.01.011); read in [arXiv:1003.3919v3](https://arxiv.org/abs/1003.3919v3), whose numbering is used, the published text not having been checked: Section 1.4 for (C1) to (CM) and Section 1 for (M), Section 2.4 for the elementary algebraic cycles, Section 4 for Theorem 4.3, and Section 6 for the formal Bean graph and Example 6.6 with its proof.

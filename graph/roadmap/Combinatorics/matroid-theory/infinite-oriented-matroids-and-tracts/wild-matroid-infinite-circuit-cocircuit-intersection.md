@@ -1,6 +1,6 @@
 # A matroid with an infinite circuit–cocircuit intersection
 
-**Setting.** Matroids are as in [matroids given by rank functions](../representability-of-matroids/matroids-given-by-rank-functions.md), on a possibly infinite ground set; a *circuit* is a minimal dependent set and a *cocircuit* a circuit of the dual. A matroid is *wild* when some circuit meets some cocircuit in an infinite set, and *tame* otherwise.
+**Setting.** Matroids are as in [matroids given by rank functions](../representability-of-matroids/matroids-given-by-rank-functions.md), on a possibly infinite ground set; a *circuit* is a minimal dependent set and a *cocircuit* a circuit of the dual. The *dual* of a matroid has the same ground set, and its bases are the complements of the bases of the original (the source's Theorem 3.1). A matroid is *wild* when some circuit meets some cocircuit in an infinite set, and *tame* otherwise.
 
 **Theorem.** There is a wild matroid: one with a circuit $C$ and a cocircuit $D$ such that $C \cap D$ is infinite.
 
@@ -19,7 +19,7 @@ One of the source's witnesses (Section 4) is the union of a matroid with itself.
 
 ## Expansion
 
-The source builds its witness as the union of a matroid with itself, which is a matroid by the union theorem it cites, and then exhibits a circuit and a cocircuit of that union meeting in an infinite set, through its Lemmas 4.2, 4.4 and 4.5. A page for the union theorem and a page for that construction would carry the proof. The source's Section 3 gives a second witness, which is also a thin sums matroid whose dual is not one.
+The source builds its witness as the union of a matroid with itself, which is a matroid by the union theorem it cites, and then exhibits a circuit and a cocircuit of that union meeting in an infinite set, through its Lemmas 4.2, 4.4 and 4.5. A page for the union theorem and a page for that construction would carry the proof. The source's Section 3 gives a second witness; its Section 5 shows that one of its matroids is a thin sums matroid whose dual is not one.
 
 ## Sources
 
