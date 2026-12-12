@@ -141,3 +141,20 @@ example : ∃ h : diamond.Binary, diamond.HasTerminal 5 ∧ diamond.TreeSibling 
       exact ⟨.inl 1, 3, e ▸ (diamond_port 1 5).2 (by decide), a ▸ (diamond_port 1 3).2 (by decide)⟩
     · exact nomatch h
   exact ⟨bin, ht, sib, diamond.stable_of_binary_compressed_treeSibling bin hc sib⟩
+
+-- Incidences of the two three-parent reticulations in the four-taxon diagram.
+example : ∀ u : Fin 11, (8 ∈ fourTaxonTwins.dag.next u ↔ u = 3 ∨ u = 5 ∨ u = 6) ∧
+    (9 ∈ fourTaxonTwins.dag.next u ↔ u = 2 ∨ u = 5 ∨ u = 6) := by decide
+
+-- The three distinct reticulation pairs distinguish all three non-root parents.
+example : threePairNetwork.dag.next 2 = {6, 7} ∧ threePairNetwork.dag.next 3 = {5, 6} ∧
+    threePairNetwork.dag.next 4 = {5, 7} := by decide
+
+-- Trace the actual two arcs of the non-compressed stack down to leaf c.
+example : ∃ a b, serialHybridNetwork.Adj (.inr a) (.inr b) ∧
+    serialHybridNetwork.Adj (.inr b) (.inl 6) := by
+  let N := serialHybridNetwork
+  have ht : N.HasTerminal 6 := Or.inl ⟨⟨rfl⟩⟩
+  refine ⟨.inr ⟨6, ⟨rfl⟩⟩, .inl ⟨6, ht⟩, ?_, rfl⟩
+  change (.inr (.inl ⟨6, ht⟩) : N.Vertex) = N.portVertex ⟨6, none⟩
+  simp [Network.portVertex, ht]

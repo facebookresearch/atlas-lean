@@ -24,14 +24,10 @@ reticulation here. All other reticulations with this endpoint feed another retic
 are stored in `stack t`. This also represents non-compressed networks, with arbitrarily many
 levels of reticulation above a tree vertex.
 
-For semi-resolved inputs, the vertices of the folded skeleton are the distinct pendant shapes. Its
-outgoing arcs of a shape are its children, with multiplicity, and a multiply entered shape has one
-terminal reticulation above it. Equivalently, subdivide incoming arcs before identifying equal
-pendant trees: a subdivision vertex with only one remaining incoming arc is suppressed, while a
-multiply entered one survives. The construction allows parallel arcs in the fold-up. For the
-identification of tree vertices with equivalence classes of pendant trees in the sound case,
-see also Huber and Scholz, *Phylogenetic networks that are their own fold-ups*, Lemma 3.1,
-https://arxiv.org/abs/1804.01841.
+For semi-resolved inputs, fold-up identifies equal pendant shapes, retains child multiplicities
+and puts terminal reticulations above multiply entered shapes; this allows parallel arcs.
+For the sound case see also Huber and Scholz, *Phylogenetic networks that are their own fold-ups*,
+Lemma 3.1, https://arxiv.org/abs/1804.01841.
 
 References: K. T. Huber, V. Moulton, M. Steel and T. Wu, *Folding and unfolding phylogenetic
 trees and networks* (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5.
@@ -469,20 +465,31 @@ theorem stable_iff_compressed_irreducible {V X : Type*} (N : Network V X) (h : N
     · intro _ t h
       exact ((hc t).false h).elim
 
+private theorem port_membership {V X : Type*} (N : Network V X) (u t : V)
+    (route z : Option (N.stack t)) (const : ∀ i, N.entry u t i = route) :
+    N.Adj (.inl u) (N.portVertex ⟨t, z⟩) ↔ t ∈ N.dag.next u ∧ route = z := by
+  classical
+  rw [N.adj_port_iff]
+  constructor
+  · rintro ⟨i, h⟩
+    exact ⟨Multiset.count_pos.mp (Nat.zero_lt_of_lt i.isLt), (const i).symm.trans h⟩
+  · rintro ⟨h, rfl⟩
+    exact ⟨⟨0, Multiset.count_pos.mpr h⟩, const _⟩
+
+private theorem final_membership {V X : Type*} (N : Network V X) (hc : N.Compressed)
+    (u t : V) : N.Adj (.inl u) (N.portVertex ⟨t, none⟩) ↔ t ∈ N.dag.next u := by
+  have const (i) : N.entry u t i = none := by
+    cases N.entry u t i with
+    | none => rfl
+    | some h => exact ((hc t).false h).elim
+  simpa only [and_true] using port_membership N u t none none const
+
 private theorem sameChildren_compressed {V X : Type*} (N : Network V X)
     (hc : N.Compressed) (v w : V) : N.SameChildren v w ↔
     ∀ t, t ∈ N.dag.next v ↔ t ∈ N.dag.next w := by
   classical
-  have port (u t : V) (i : Fin (multiplicity N.dag u t)) : N.entry u t i = none := by
-    cases e : N.entry u t i with
-    | none => rfl
-    | some h => exact ((hc t).false h).elim
-  have hit (u t : V) : (∃ i, N.entry u t i = none) ↔ t ∈ N.dag.next u := by
-    constructor
-    · rintro ⟨i, _⟩
-      exact Multiset.count_pos.mp (Nat.zero_lt_of_lt i.isLt)
-    · intro h
-      exact ⟨⟨0, Multiset.count_pos.mpr h⟩, port ..⟩
+  have hit (u t : V) : (∃ i, N.entry u t i = none) ↔ t ∈ N.dag.next u :=
+    (N.adj_port_iff u t none).symm.trans (final_membership N hc u t)
   constructor
   · exact fun h t => (hit v t).symm.trans ((h t none).trans (hit w t))
   · rintro h t (_ | k)
@@ -557,24 +564,7 @@ there are no other arcs or reticulations.
 Sources: Derived here to test Huber et al. (2016), Theorem 1(iii),
 https://doi.org/10.1007/s00285-016-0993-5. -/
 def twoLeafTree : Network (Fin 3) (Fin 2) :=
-  Network.flat {
-    label := ![none, some 0, some 1]
-    next := ![{1, 2}, 0, 0]
-    wf := by
-      apply Subrelation.wf _ (measure (fun i : Fin 3 => 3 - i.val)).wf
-      intro a b
-      exact (by decide : ∀ a b : Fin 3, a ∈ (![{1, 2}, 0, 0] b : Multiset (Fin 3)) →
-        3 - a.val < 3 - b.val) a b } 0
-
-private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X)
-    (pred : ∀ v, v ≠ N.root → ∃ u : Fin n, u.val < v.val ∧ v ∈ N.dag.next u) : N.Rooted := by
-  intro v
-  induction v using (measure (fun v : Fin n => v.val)).wf.induction with
-  | h v ih =>
-    by_cases e : v = N.root
-    · subst v; exact .refl
-    obtain ⟨u, hu, he⟩ := pred v e
-    exact (ih u hu).tail he
+  Network.flat (Branching.ofForwardRows ![none, some 0, some 1] ![{1, 2}, 0, 0] (by decide)) 0
 
 private theorem simple_of_rows {V X : Type*} (N : Network V X) (nd : ∀ u, (N.dag.next u).Nodup) :
     N.Simple := by
@@ -700,7 +690,7 @@ theorem twoLeafTree_requires_nonleaf : ∃ h : twoLeafTree.SemiResolved, twoLeaf
     (1 : Fin 3) ≠ 2 ∧ (1 : Fin 3) ≠ twoLeafTree.root ∧ (2 : Fin 3) ≠ twoLeafTree.root ∧
     twoLeafTree.dag.label 1 = some 0 ∧ twoLeafTree.dag.label 2 = some 1 ∧
     twoLeafTree.dag.next 1 = 0 ∧ twoLeafTree.dag.next 2 = 0 ∧ twoLeafTree.SameChildren 1 2 := by
-  have hr := rooted_of_numbering twoLeafTree (by decide)
+  have hr := twoLeafTree.dag.reachable_of_numbering twoLeafTree.root (by decide)
   have hc : twoLeafTree.Compressed := fun _ => ⟨PEmpty.elim⟩
   have ok : twoLeafTree.IsPhylogenetic :=
     Network.flat_phylogenetic twoLeafTree.dag 0 hr (by decide) (by decide) (by decide) (by decide)
@@ -802,25 +792,6 @@ theorem stable_of_binary_compressed_treeChild {V X : Type*} (N : Network V X) (h
 
 end Network
 
-private theorem port_membership {V X : Type*} (N : Network V X) (u t : V)
-    (route z : Option (N.stack t)) (const : ∀ i, N.entry u t i = route) :
-    N.Adj (.inl u) (N.portVertex ⟨t, z⟩) ↔ t ∈ N.dag.next u ∧ route = z := by
-  classical
-  rw [N.adj_port_iff]
-  constructor
-  · rintro ⟨i, h⟩
-    exact ⟨Multiset.count_pos.mp (Nat.zero_lt_of_lt i.isLt), (const i).symm.trans h⟩
-  · rintro ⟨h, rfl⟩
-    exact ⟨⟨0, Multiset.count_pos.mpr h⟩, const _⟩
-
-private theorem final_membership {V X : Type*} (N : Network V X) (hc : N.Compressed)
-    (u t : V) : N.Adj (.inl u) (N.portVertex ⟨t, none⟩) ↔ t ∈ N.dag.next u := by
-  have const (i) : N.entry u t i = none := by
-    cases N.entry u t i with
-    | none => rfl
-    | some h => exact ((hc t).false h).elim
-  simpa only [and_true] using port_membership N u t none none const
-
 private theorem adj_retic {V X : Type*} (N : Network V X) (hc : N.Compressed)
     (u t : V) (ht : N.HasTerminal t) : N.Adj (.inl u) (.inr (.inl ⟨t, ht⟩)) ↔ t ∈ N.dag.next u := by
   simpa [Network.portVertex, ht] using final_membership N hc u t
@@ -876,7 +847,7 @@ theorem fourTaxonTwins_treeSibling_not_stable : ∃ h : fourTaxonTwins.SemiResol
     fourTaxonTwins.Compressed ∧ fourTaxonTwins.TreeSibling ∧ ¬fourTaxonTwins.Stable h ∧
     ¬fourTaxonTwins.Binary := by
   let N := fourTaxonTwins
-  have hr := rooted_of_numbering N (by decide)
+  have hr := N.dag.reachable_of_numbering N.root (by decide)
   have hp : N.IsPhylogenetic := Network.flat_phylogenetic N.dag 0 hr (by decide) (by decide)
     (by decide) (by decide) (by unfold ExistsUnique; decide) (by decide)
   have h : N.SemiResolved := ⟨hp, by unfold Network.HasSemiResolvedDegrees; decide⟩
@@ -913,7 +884,7 @@ theorem threePairNetwork_stable_not_treeSibling : ∃ h : threePairNetwork.Binar
     threePairNetwork.Compressed ∧ threePairNetwork.Stable h.toSemiResolved ∧
     ¬threePairNetwork.TreeSibling := by
   let N := threePairNetwork
-  have hr := rooted_of_numbering N (by decide)
+  have hr := N.dag.reachable_of_numbering N.root (by decide)
   have hp : N.IsPhylogenetic := Network.flat_phylogenetic N.dag 0 hr (by decide) (by decide)
     (by decide) (by decide) (by unfold ExistsUnique; decide) (by decide)
   have hs : N.SemiResolved := ⟨hp, by unfold Network.HasSemiResolvedDegrees; decide⟩
@@ -951,7 +922,7 @@ private def firstSlot {V X : Type*} (N : Network V X) (u t : V) (h : t ∈ N.dag
 
 private theorem serial_resolved : serialHybridNetwork.SemiResolved := by
   let N := serialHybridNetwork
-  have hr := rooted_of_numbering N (by decide)
+  have hr := N.dag.reachable_of_numbering N.root (by decide)
   have sx : N.IsXNetwork := by
     refine ⟨inferInstance, hr, by decide, by decide, by decide, by decide,
       by unfold ExistsUnique; decide, inferInstance, ?_, ?_, ?_, ?_⟩
@@ -995,7 +966,7 @@ theorem serialHybridNetwork_treeSibling_not_stable : ∃ h : serialHybridNetwork
     rcases p with u | k
     · change N.Adj (.inl u) (N.portVertex ⟨6, some ⟨rfl⟩⟩) ↔ _
       rw [port_membership N u 6 (route u) _ (entry u), dest]
-      by_cases e : u = 0 <;> simp [route, e] <;> tauto
+      by_cases e : u = 0 <;> simp [route, e]
     · rcases cover k with rfl | rfl
       · simp [Network.Adj, low, high]
       · change (.inr high : N.Vertex) = N.portVertex ⟨6, none⟩ ↔ _
@@ -1003,7 +974,7 @@ theorem serialHybridNetwork_treeSibling_not_stable : ∃ h : serialHybridNetwork
   have below (p : N.Vertex) : N.Adj p (.inr low) ↔ p = .inl 0 ∨ p = .inr high := by
     rcases p with u | k
     · rw [← port, port_membership N u 6 (route u) _ (entry u), dest]
-      by_cases e : u = 0 <;> simp [route, e] <;> tauto
+      by_cases e : u = 0 <;> simp [route, e]
     · rcases cover k with rfl | rfl
       · simp [Network.Adj, low, high]
       · change (.inr low : N.Vertex) = N.portVertex ⟨6, none⟩ ↔ _

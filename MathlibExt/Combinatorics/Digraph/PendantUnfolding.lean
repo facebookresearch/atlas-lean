@@ -383,4 +383,18 @@ def Branching.ofForwardRows {n : ℕ} {L : Type*} (label : Fin n → L)
     change n - q.val < n - p.val
     omega
 
+/-- On a finite numbered multigraph every vertex is reachable from `r` if every other vertex
+has a parent of strictly smaller index. Paths of length zero are allowed.
+Sources: Finite DAG induction, derived here for the rooted networks of Huber et al. (2016), §2,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Branching.reachable_of_numbering {n : ℕ} {L : Type*} (G : Branching (Fin n) L) (r : Fin n)
+    (pred : ∀ v, v ≠ r → ∃ u : Fin n, u.val < v.val ∧ v ∈ G.next u) (v : Fin n) :
+    Relation.ReflTransGen (fun a b => b ∈ G.next a) r v := by
+  induction v using (measure (fun i : Fin n => i.val)).wf.induction with
+  | h v ih =>
+    by_cases e : v = r
+    · subst v; exact .refl
+    obtain ⟨u, hu, he⟩ := pred v e
+    exact (ih u hu).tail he
+
 end DAGUnfolding
