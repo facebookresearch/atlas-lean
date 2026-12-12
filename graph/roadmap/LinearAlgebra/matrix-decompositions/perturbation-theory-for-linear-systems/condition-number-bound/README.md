@@ -23,3 +23,7 @@ How much can the solution of $Ax = b$ change when the data change? The answer is
 - [Rounding error analysis](../../../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/README.md): backward error bounds for floating-point dot products, matrix products and LU factorization, which this theory turns into forward error bounds.
 - [Bauer–Fike theorem](../../../../Analysis/operator-theory/eigenvalue-inequalities/bauer-fike-theorem/README.md): perturbation theory for eigenvalues.
 - [Singular value decomposition of a complex matrix](../../singular-value-decomposition/singular-value-decomposition-theorem/complex-singular-value-decomposition.md): in the 2-norm $\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$.
+
+## An application to operator resolvents
+
+- [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md)
