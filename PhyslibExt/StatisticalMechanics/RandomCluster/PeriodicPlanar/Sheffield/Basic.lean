@@ -559,13 +559,9 @@ lemma PeriodicPlaneEmbedding.rectLeftBoundary_coord_lt
     {x : E.RectVertex a b c d} (hx : E.rectLeftBoundary a b c d x) :
     E.vertexCoord x.1 0 < a + B := by
   obtain ⟨y, hxy, hy⟩ := hx
-  have hd := hB hxy (1 : unitInterval) (0 : Fin 2)
-  have heq : E.coordinates (E.edgeArc hxy (1 : unitInterval) - E.vertex x.1) 0 =
-      E.vertexCoord y 0 - E.vertexCoord x.1 0 := by
-    rw [Path.target]
-    simp [PeriodicPlaneEmbedding.vertexCoord, map_sub]
-  rw [heq] at hd
-  have hd' := abs_le.mp hd
+  have hd := E.vertex_sub_le_edgeArc_coord hB hxy 1 0
+  rw [Path.target] at hd
+  change E.vertexCoord x.1 0 - B ≤ E.vertexCoord y 0 at hd
   linarith
 
 omit [Countable V] in
@@ -576,13 +572,9 @@ lemma PeriodicPlaneEmbedding.rectRightBoundary_coord_gt
     {x : E.RectVertex a b c d} (hx : E.rectRightBoundary a b c d x) :
     b - B < E.vertexCoord x.1 0 := by
   obtain ⟨y, hxy, hy⟩ := hx
-  have hd := hB hxy (1 : unitInterval) (0 : Fin 2)
-  have heq : E.coordinates (E.edgeArc hxy (1 : unitInterval) - E.vertex x.1) 0 =
-      E.vertexCoord y 0 - E.vertexCoord x.1 0 := by
-    rw [Path.target]
-    simp [PeriodicPlaneEmbedding.vertexCoord, map_sub]
-  rw [heq] at hd
-  have hd' := abs_le.mp hd
+  have hd := E.edgeArc_coord_le_vertex_add hB hxy 1 0
+  rw [Path.target] at hd
+  change E.vertexCoord y 0 ≤ E.vertexCoord x.1 0 + B at hd
   linarith
 
 omit [Countable V] in
@@ -593,13 +585,9 @@ lemma PeriodicPlaneEmbedding.rectBottomBoundary_coord_lt
     {x : E.RectVertex a b c d} (hx : E.rectBottomBoundary a b c d x) :
     E.vertexCoord x.1 1 < c + B := by
   obtain ⟨y, hxy, hy⟩ := hx
-  have hd := hB hxy (1 : unitInterval) (1 : Fin 2)
-  have heq : E.coordinates (E.edgeArc hxy (1 : unitInterval) - E.vertex x.1) 1 =
-      E.vertexCoord y 1 - E.vertexCoord x.1 1 := by
-    rw [Path.target]
-    simp [PeriodicPlaneEmbedding.vertexCoord, map_sub]
-  rw [heq] at hd
-  have hd' := abs_le.mp hd
+  have hd := E.vertex_sub_le_edgeArc_coord hB hxy 1 1
+  rw [Path.target] at hd
+  change E.vertexCoord x.1 1 - B ≤ E.vertexCoord y 1 at hd
   linarith
 
 omit [Countable V] in
@@ -610,13 +598,9 @@ lemma PeriodicPlaneEmbedding.rectTopBoundary_coord_gt
     {x : E.RectVertex a b c d} (hx : E.rectTopBoundary a b c d x) :
     d - B < E.vertexCoord x.1 1 := by
   obtain ⟨y, hxy, hy⟩ := hx
-  have hd := hB hxy (1 : unitInterval) (1 : Fin 2)
-  have heq : E.coordinates (E.edgeArc hxy (1 : unitInterval) - E.vertex x.1) 1 =
-      E.vertexCoord y 1 - E.vertexCoord x.1 1 := by
-    rw [Path.target]
-    simp [PeriodicPlaneEmbedding.vertexCoord, map_sub]
-  rw [heq] at hd
-  have hd' := abs_le.mp hd
+  have hd := E.edgeArc_coord_le_vertex_add hB hxy 1 1
+  rw [Path.target] at hd
+  change E.vertexCoord y 1 ≤ E.vertexCoord x.1 1 + B at hd
   linarith
 
 /-! ### B.2. Horizontal and vertical crossings -/
@@ -713,6 +697,28 @@ lemma PeriodicPlaneEmbedding.finiteHorizontalCrossing_openWalk_of_wide
   exact ⟨x, y, hx, hy, p, SimpleGraph.Walk.not_nil_of_ne hxy⟩
 
 omit [Countable V] in
+/-- If every edge arc stays within coordinate distance `B` of its first endpoint, `x` and `y` are
+embedded in the rectangle `[a, b] × [c, d]`, `xl` and `xr` are neighbours of `x` and `y`, and the
+path `gamma` from `x` to `y` lies in the `B`-enlarged rectangle, then so does the path from `xl` to
+`xr` obtained by adding the edge arcs `xl — x` and `y — xr` at the ends of `gamma`. -/
+private lemma PeriodicPlaneEmbedding.range_extend_subset_expanded_planeRect
+    (E : PeriodicPlaneEmbedding P) {B : ℝ}
+    (hB : ∀ {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
+      |E.coordinates (E.edgeArc hxy t - E.vertex x) i| ≤ B)
+    {a b c d : ℝ} {x y xl xr : V} (hxl : P.graph.Adj x xl) (hxr : P.graph.Adj y xr)
+    (hx : E.vertex x ∈ E.planeRect a b c d) (hy : E.vertex y ∈ E.planeRect a b c d)
+    {gamma : Path (E.vertex x) (E.vertex y)}
+    (hgamma : Set.range gamma ⊆ E.planeRect (a - B) (b + B) (c - B) (d + B)) :
+    Set.range ((E.edgeArc hxl).symm.trans (gamma.trans (E.edgeArc hxr))) ⊆
+      E.planeRect (a - B) (b + B) (c - B) (d + B) := by
+  intro q hq
+  simp only [Path.trans_range, Path.symm_range, Set.mem_union] at hq
+  rcases hq with ⟨t, rfl⟩ | hq | ⟨t, rfl⟩
+  · exact E.edgeArc_mem_expanded_planeRect hB hxl hx t
+  · exact hgamma hq
+  · exact E.edgeArc_mem_expanded_planeRect hB hxr hy t
+
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.finiteHorizontalCrossing_extendedPath
     (E : PeriodicPlaneEmbedding P) {B : ℝ}
     (hB0 : 0 ≤ B)
@@ -729,16 +735,8 @@ lemma PeriodicPlaneEmbedding.finiteHorizontalCrossing_extendedPath
   obtain ⟨xl, hxl, hxlcoord⟩ := hx
   obtain ⟨xr, hxr, hxrcoord⟩ := hy
   let gamma' := (E.edgeArc hxl).symm.trans (gamma.trans (E.edgeArc hxr))
-  refine ⟨xl, xr, gamma', hxlcoord, hxrcoord, ?_⟩
-  intro q hq
-  simp only [gamma', Path.trans_range, Set.mem_union] at hq
-  rcases hq with hq | hq | hq
-  · rw [Path.symm_range] at hq
-    obtain ⟨t, rfl⟩ := hq
-    exact E.edgeArc_mem_expanded_planeRect hB hxl (by exact x.2) t
-  · exact hgamma hq
-  · obtain ⟨t, rfl⟩ := hq
-    exact E.edgeArc_mem_expanded_planeRect hB hxr (by exact y.2) t
+  exact ⟨xl, xr, gamma', hxlcoord, hxrcoord,
+    E.range_extend_subset_expanded_planeRect hB hxl hxr x.2 y.2 hgamma⟩
 
 /-- The event, for configurations on the rectangle graph, that an open path joins the bottom
 boundary to the top boundary. -/
@@ -841,16 +839,8 @@ lemma PeriodicPlaneEmbedding.finiteVerticalCrossing_extendedPath
   obtain ⟨xb, hxb, hxbcoord⟩ := hx
   obtain ⟨xt, hxt, hxtcoord⟩ := hy
   let gamma' := (E.edgeArc hxb).symm.trans (gamma.trans (E.edgeArc hxt))
-  refine ⟨xb, xt, gamma', hxbcoord, hxtcoord, ?_⟩
-  intro q hq
-  simp only [gamma', Path.trans_range, Set.mem_union] at hq
-  rcases hq with hq | hq | hq
-  · rw [Path.symm_range] at hq
-    obtain ⟨t, rfl⟩ := hq
-    exact E.edgeArc_mem_expanded_planeRect hB hxb (by exact x.2) t
-  · exact hgamma hq
-  · obtain ⟨t, rfl⟩ := hq
-    exact E.edgeArc_mem_expanded_planeRect hB hxt (by exact y.2) t
+  exact ⟨xb, xt, gamma', hxbcoord, hxtcoord,
+    E.range_extend_subset_expanded_planeRect hB hxb hxt x.2 y.2 hgamma⟩
 
 /-! ## C. Translations of configurations -/
 
@@ -1782,6 +1772,28 @@ lemma no_openRectWalkArc_crossing
   · intro u v huv
     exact D.dualEmbedding.openRectWalk_edge_open q huv
 
+omit [Countable V] in
+/-- If every edge arc stays within coordinate distance `B` of its first endpoint, `xl` and `xr` are
+neighbours of `x` and `y`, and `gamma` is a path from `x` to `y`, then a point `q` of the path
+obtained by adding the edge arcs `xl — x` and `y — xr` at the ends of `gamma`, whose `i`-th
+coordinate lies strictly between `vertexCoord x i + B` and `vertexCoord y i - B`, lies on
+`gamma`. -/
+private lemma _root_.StatMech.FK.PeriodicPlanar.PeriodicPlaneEmbedding.mem_range_of_mem_range_extend
+    (E : PeriodicPlaneEmbedding P) {B : ℝ}
+    (hB : ∀ {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
+      |E.coordinates (E.edgeArc hxy t - E.vertex x) i| ≤ B)
+    {x y xl xr : V} (hxl : P.graph.Adj x xl) (hxr : P.graph.Adj y xr)
+    {gamma : Path (E.vertex x) (E.vertex y)} {q : ℂ}
+    (hq : q ∈ Set.range ((E.edgeArc hxl).symm.trans (gamma.trans (E.edgeArc hxr))))
+    {i : Fin 2} (hlo : E.vertexCoord x i + B < E.coordinates q i)
+    (hhi : E.coordinates q i < E.vertexCoord y i - B) :
+    q ∈ Set.range gamma := by
+  simp only [Path.trans_range, Path.symm_range, Set.mem_union] at hq
+  rcases hq with ⟨t, rfl⟩ | hq | ⟨t, rfl⟩
+  · linarith [E.edgeArc_coord_le_vertex_add hB hxl t i]
+  · exact hq
+  · linarith [E.vertex_sub_le_edgeArc_coord hB hxr t i]
+
 /-- **Planar duality of crossings**: a primal horizontal crossing of `[a, b] × [c + 4B, d - 4B]` and
 a dual vertical crossing of `[a + 4B, b - 4B] × [c, d]` cannot both occur. See also
 `PeriodicPlanarDualPair.matchedVerticalHorizontalCrossingEvents_disjoint`, the rotated
@@ -1858,36 +1870,14 @@ lemma matchedCrossingEvents_disjoint
     linarith
   have hgammaRect : Set.range gamma ⊆
       D.primalEmbedding.planeRect
-        (a - B) (b + B) ((c + 4 * B) - B) ((d - 4 * B) + B) := by
-    intro z hz
-    dsimp only [gamma] at hz
-    rw [Path.trans_range] at hz
-    rcases hz with hleft | hrest
-    · rw [Path.symm_range] at hleft
-      obtain ⟨t, rfl⟩ := hleft
-      exact D.primalEmbedding.edgeArc_mem_expanded_planeRect hBp hxl xp.2 t
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | hright
-      · exact D.primalEmbedding.openRectWalkArc_range_subset
-          hBpos.le hBp p hcore
-      · obtain ⟨t, rfl⟩ := hright
-        exact D.primalEmbedding.edgeArc_mem_expanded_planeRect hBp hxr yp.2 t
+        (a - B) (b + B) ((c + 4 * B) - B) ((d - 4 * B) + B) :=
+    D.primalEmbedding.range_extend_subset_expanded_planeRect hBp hxl hxr xp.2 yp.2
+      (D.primalEmbedding.openRectWalkArc_range_subset hBpos.le hBp p)
   have hetaRectDual : Set.range eta ⊆
       D.dualEmbedding.planeRect
-        ((a + 4 * B) - B) ((b - 4 * B) + B) (c - B) (d + B) := by
-    intro z hz
-    dsimp only [eta] at hz
-    rw [Path.trans_range] at hz
-    rcases hz with hbottom | hrest
-    · rw [Path.symm_range] at hbottom
-      obtain ⟨t, rfl⟩ := hbottom
-      exact D.dualEmbedding.edgeArc_mem_expanded_planeRect hBd hxb xd.2 t
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | htop
-      · exact D.dualEmbedding.openRectWalkArc_range_subset
-          hBpos.le hBd q hcore
-      · obtain ⟨t, rfl⟩ := htop
-        exact D.dualEmbedding.edgeArc_mem_expanded_planeRect hBd hxt yd.2 t
+        ((a + 4 * B) - B) ((b - 4 * B) + B) (c - B) (d + B) :=
+    D.dualEmbedding.range_extend_subset_expanded_planeRect hBd hxb hxt xd.2 yd.2
+      (D.dualEmbedding.openRectWalkArc_range_subset hBpos.le hBd q)
   let gammaC := gamma.map D.primalEmbedding.coordinates.continuous
   let etaC := eta.map D.primalEmbedding.coordinates.continuous
   have hgammaY : ∀ t : unitInterval,
@@ -1949,45 +1939,17 @@ lemma matchedCrossingEvents_disjoint
     c - B ≤ D.primalEmbedding.coordinates (eta s) 1 ∧
     D.primalEmbedding.coordinates (eta s) 1 ≤ d + B at hsRect
   have htCore : gamma t ∈ Set.range gamma0 := by
-    have ht : gamma t ∈ Set.range gamma := ⟨t, rfl⟩
-    dsimp only [gamma] at ht
-    rw [Path.trans_range] at ht
-    rcases ht with hleft | hrest
-    · rw [Path.symm_range] at hleft
-      obtain ⟨r, hr⟩ := hleft
-      have hu := D.primalEmbedding.edgeArc_coord_le_vertex_add hBp hxl r 0
-      rw [hr] at hu
-      rw [hcross] at hu
+    apply D.primalEmbedding.mem_range_of_mem_range_extend hBp hxl hxr ⟨t, rfl⟩ (i := 0)
+    · rw [hcross]
       linarith
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | hright
-      · exact hcore
-      · obtain ⟨r, hr⟩ := hright
-        have hu := D.primalEmbedding.vertex_sub_le_edgeArc_coord hBp hxr r 0
-        rw [hr] at hu
-        rw [hcross] at hu
-        linarith
+    · rw [hcross]
+      linarith
   have hsCore : eta s ∈ Set.range eta0 := by
-    have hs : eta s ∈ Set.range eta := ⟨s, rfl⟩
-    dsimp only [eta] at hs
-    rw [Path.trans_range] at hs
-    rcases hs with hbottom | hrest
-    · rw [Path.symm_range] at hbottom
-      obtain ⟨r, hr⟩ := hbottom
-      have hu := D.dualEmbedding.edgeArc_coord_le_vertex_add hBd hxb r 1
-      rw [hr] at hu
-      rw [← D.coordinates_eq] at hu
-      rw [← hcross] at hu
+    apply D.dualEmbedding.mem_range_of_mem_range_extend hBd hxb hxt ⟨s, rfl⟩ (i := 1)
+    · rw [← D.coordinates_eq, ← hcross]
       linarith
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | htop
-      · exact hcore
-      · obtain ⟨r, hr⟩ := htop
-        have hu := D.dualEmbedding.vertex_sub_le_edgeArc_coord hBd hxt r 1
-        rw [hr] at hu
-        rw [← D.coordinates_eq] at hu
-        rw [← hcross] at hu
-        linarith
+    · rw [← D.coordinates_eq, ← hcross]
+      linarith
   have hdisj := D.no_openRectWalkArc_crossing omega p q hpNotNil hqNotNil
   exact Set.disjoint_left.mp hdisj htCore (hcross.symm ▸ hsCore)
 
