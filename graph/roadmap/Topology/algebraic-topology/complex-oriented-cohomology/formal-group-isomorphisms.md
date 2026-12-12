@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. D. C. Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, Definition A2.1.5: "It is an isomorphism if it is invertible, i.e., if $f'(0)$ (the coefficient of $x$) is a unit in $R$, and a strict isomorphism if $f'(0) = 1$."
+The source's claims beyond the statement above. D. C. Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, Appendix 2, Definition A2.1.5, also calls a homomorphism of formal group laws an isomorphism when it is invertible, that is, when its linear coefficient is a unit, and a strict isomorphism when its linear coefficient is $1$.
 
 ## Sources
 
