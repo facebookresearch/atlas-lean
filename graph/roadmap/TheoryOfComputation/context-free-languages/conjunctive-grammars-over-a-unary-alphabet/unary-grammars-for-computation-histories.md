@@ -8,7 +8,7 @@ Fix $k \ge 2$ and the alphabet $\Sigma_k = \{0, 1, \dots, k-1\}$ of $k$-ary digi
 
 ## Remarks
 
-The source's claims beyond the statement above. "Define the language INVALC(T) as (Σk∗ \ 0Σk∗) \ VALC(T). These elaborations do not affect Proposition 1, so that Theorem 3 can be used to obtain the following result:" (Section 5, before Lemma 8). The source gives no further argument that trellis automaton languages are closed under the Boolean operations this uses.
+The source's claims beyond the statement above. "Define the language INVALC(T) as (Σk∗ \ 0Σk∗) \ VALC(T). These elaborations do not affect Proposition 1, so that Theorem 3 can be used to obtain the following result:" (Section 5, before Lemma 8). "The family of linear conjunctive languages is known to be closed under all Boolean operations." (Section 2, before Lemma 1; with Theorem 1, which makes linear conjunctive grammars and trellis automata effectively interchangeable).
 
 ## Depends on
 
