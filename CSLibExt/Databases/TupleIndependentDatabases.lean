@@ -29,9 +29,9 @@ whose database has the property (`TupleIndependentDB.queryProb`); it lies in `[0
 ## References
 
 * N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic structures*,
-  Proceedings of the 26th ACM Symposium on Principles of Database Systems (PODS), 2007,
-  pp. 293–302, Section 1, equations (1) and (2) (p. 293).
--/
+  Proceedings of the 26th ACM Symposium on Principles of Database Systems (PODS), 2007, pp. 293–302,
+  Section 1, equations (1) and (2); read in arXiv:cs/0612102v2 (13 January 2007); Section 1 and
+  equations (1)–(2) as numbered there. -/
 
 @[expose] public section
 
@@ -43,9 +43,10 @@ open Cslib.Databases.ConjunctiveQueries
 `r`. The database of a finite set `B` of facts gives each relation name `r` the finite set of
 tuples `t` with `(r, t) ∈ B`.
 
-Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic
-structures*, PODS 2007, Section 1 (p. 293), where a substructure `B` of `A` keeps a subset
-`R_i^B ⊆ R_i^A` of the tuples of each relation. -/
+Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic structures*,
+PODS 2007, Section 1, where a substructure `B` of `A` keeps a subset `R_i^B ⊆ R_i^A` of the tuples
+of each relation; read in arXiv:cs/0612102v2 (13 January 2007); Section 1 and equations (1)–(2) as
+numbered there. -/
 def database (B : Finset (ℕ × List ℕ)) : DB :=
   fun r => (B.filter fun f => f.1 = r).image Prod.snd
 
@@ -55,9 +56,9 @@ tuple `t` of the relation named `r`, together with a map `prob` that gives each 
 role. The domain of the structure is left implicit: the possible worlds keep it and choose only
 which facts to keep, and the conjunctive queries of `ConjunctiveQueries` read only the facts.
 
-Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic
-structures*, PODS 2007, Section 1 (p. 293), the tuple-independent probabilistic structure
-`(A, p)`. -/
+Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic structures*,
+PODS 2007, Section 1, the tuple-independent probabilistic structure `(A, p)`; read in
+arXiv:cs/0612102v2 (13 January 2007); Section 1 and equations (1)–(2) as numbered there. -/
 structure TupleIndependentDB where
   /-- The facts of the database. -/
   facts : Finset (ℕ × List ℕ)
@@ -78,8 +79,9 @@ possible worlds of `(A, p)` are the subsets `B ⊆ A`, each fact of `A` being pr
 independently with its probability; on them these values form a probability distribution
 (`worldProb_nonneg`, `sum_worldProb`).
 
-Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic
-structures*, PODS 2007, Section 1, equation (1) (p. 293). -/
+Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic structures*,
+PODS 2007, Section 1, equation (1); read in arXiv:cs/0612102v2 (13 January 2007); Section 1 and
+equations (1)–(2) as numbered there. -/
 def worldProb (B : Finset (ℕ × List ℕ)) : ℚ :=
   (∏ t ∈ B, D.prob t) * ∏ t ∈ D.facts \ B, (1 - D.prob t)
 
@@ -89,18 +91,21 @@ open Classical in
 `p(q) = ∑_{B ⊆ A, B ⊨ q} p(B)`: the sum of `p(B) = ∏_{t ∈ B} p(t) · ∏_{t ∈ A \ B} (1 - p(t))`
 over the sets `B ⊆ A` of facts whose database (`database B`) has the property `q`. For a
 Boolean conjunctive query `Q`, `q E` is the existence of an assignment that satisfies the body of
-`Q` in `E` (`ConjunctiveQueries.Satisfies`).
+`Q` in `E` (`ConjunctiveQueries.Satisfies`). The source defines (2) for conjunctive properties;
+any property of the facts is allowed here.
 
-Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic
-structures*, PODS 2007, Section 1, equations (1) and (2) (p. 293). -/
+Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic structures*,
+PODS 2007, Section 1, equations (1) and (2); read in arXiv:cs/0612102v2 (13 January 2007); Section 1
+and equations (1)–(2) as numbered there. -/
 noncomputable def queryProb (q : DB → Prop) : ℚ :=
   ∑ B ∈ D.facts.powerset.filter (fun B => q (database B)), D.worldProb B
 
 /-- **World probabilities are nonnegative.** For a tuple-independent probabilistic database
 `(A, p)` and a world `B ⊆ A`, `0 ≤ p(B)`.
 
-Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic
-structures*, PODS 2007, Section 1, equation (1) (p. 293). -/
+Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic structures*,
+PODS 2007, Section 1, equation (1); read in arXiv:cs/0612102v2 (13 January 2007); Section 1 and
+equations (1)–(2) as numbered there. -/
 theorem worldProb_nonneg {B : Finset (ℕ × List ℕ)} (hB : B ⊆ D.facts) : 0 ≤ D.worldProb B :=
   mul_nonneg (Finset.prod_nonneg fun t ht => D.prob_nonneg t (hB ht))
     (Finset.prod_nonneg fun t ht => sub_nonneg.mpr (D.prob_le_one t (Finset.mem_sdiff.mp ht).1))
@@ -108,8 +113,9 @@ theorem worldProb_nonneg {B : Finset (ℕ × List ℕ)} (hB : B ⊆ D.facts) : 0
 /-- **World probabilities sum to one.** For a tuple-independent probabilistic database
 `(A, p)`, `∑_{B ⊆ A} p(B) = 1`.
 
-Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic
-structures*, PODS 2007, Section 1, equation (1) (p. 293). -/
+Source: N. Dalvi and D. Suciu, *The dichotomy of conjunctive queries on probabilistic structures*,
+PODS 2007, Section 1, equation (1); read in arXiv:cs/0612102v2 (13 January 2007); Section 1 and
+equations (1)–(2) as numbered there. -/
 theorem sum_worldProb : ∑ B ∈ D.facts.powerset, D.worldProb B = 1 := by
   unfold worldProb
   rw [← Finset.prod_add (fun t => D.prob t) (fun t => 1 - D.prob t) D.facts]
@@ -119,7 +125,8 @@ theorem sum_worldProb : ∑ B ∈ D.facts.powerset, D.worldProb B = 1 := by
 `(A, p)` and a Boolean query `q`, `0 ≤ p(q) ≤ 1`.
 
 Derived here from equations (1) and (2) of N. Dalvi and D. Suciu, *The dichotomy of conjunctive
-queries on probabilistic structures*, PODS 2007, Section 1 (p. 293). -/
+queries on probabilistic structures*, PODS 2007, Section 1; read in arXiv:cs/0612102v2 (13 January
+2007); Section 1 and equations (1)–(2) as numbered there. -/
 theorem queryProb_mem_Icc (q : DB → Prop) : D.queryProb q ∈ Set.Icc (0 : ℚ) 1 := by
   classical
   unfold queryProb
