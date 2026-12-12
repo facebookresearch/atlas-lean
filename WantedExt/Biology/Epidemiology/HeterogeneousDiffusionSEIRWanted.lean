@@ -29,10 +29,11 @@ open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder)
 
 namespace WantedExt.Biology.Epidemiology.HeterogeneousDiffusionSEIRWanted
 
-/-- Existence and stability, §2, theorem following the weak state equations: for bounded
-nonnegative initial profiles, there is a nonnegative, essentially bounded weak solution with
-an energy and essential-supremum norm bound. The constant is uniform over all variable
-coefficients with the indicated structural bounds. -/
+/-- Colli, Gilardi and Marinoschi, Theorem 2.2 and estimate (2.18): for bounded nonnegative
+initial profiles there exists a nonnegative, essentially bounded weak solution whose sum of
+energy and essential-supremum norms is at most a positive constant. This constant is uniform
+over the variable coefficients at fixed domain, time, structural bounds, constant rates,
+and initial profiles. -/
 theorem_wanted exists_bounded_weak_solution {d : ℕ} (D : Region d) (hD : D.Admissible)
     (b : Bounds) (hb : b.Admissible) (r : Rates) (hr : r.Admissible)
     (initial : Compartment → Point d → ℝ) (hinit : AdmissibleInitial D initial) :
@@ -40,8 +41,9 @@ theorem_wanted exists_bounded_weak_solution {d : ℕ} (D : Region d) (hD : D.Adm
       β.Admissible D b → AdmissibleDiffusivity κ D b →
       ∃ u g, IsWeakSolution D r β κ initial u g ∧ energyNorm D u + supremumNorm D u ≤ C
 
-/-- Uniqueness, §2, equal-diffusion case: the state is unique when all four diffusivities
-coincide almost everywhere with a function of total density alone. -/
+/-- Colli, Gilardi and Marinoschi, Theorem 2.3, under (2.19): there exists a bounded,
+nonnegative energy-class weak solution, unique as a continuous `L²` path within that class,
+when all four diffusivities coincide almost everywhere with a function of total density alone. -/
 theorem_wanted unique_state_common_diffusivity {d : ℕ} (D : Region d) (hD : D.Admissible)
     (b : Bounds) (hb : b.Admissible) (r : Rates) (hr : r.Admissible)
     (initial : Compartment → Point d → ℝ) (hinit : AdmissibleInitial D initial)
@@ -51,10 +53,15 @@ theorem_wanted unique_state_common_diffusivity {d : ℕ} (D : Region d) (hD : D.
     ∃ u g, IsWeakSolution D r β κ initial u g ∧
       ∀ v gv, IsWeakSolution D r β κ initial v gv → SameState D u v
 
-/-- Continuous dependence, §2, density-independent diffusion case: the state is unique with
-transmission coefficients Lipschitz in total density, and the difference in energy norm is
-bounded by the essential-supremum difference of the diffusivities. The constant is uniform
-at fixed data, coefficient bounds, and density Lipschitz constant. -/
+/-- Colli, Gilardi and Marinoschi, Theorem 2.4, (2.20)–(2.21) and (2.28). When both
+transmission coefficients are Lipschitz in total density, for each density-independent
+diffusivity there exists a bounded, nonnegative energy-class weak solution, unique in that
+class as a continuous `L²` path. For two diffusivities with the same other
+coefficients and data, the energy norm of the difference of the states is at most
+`C ∑_c ‖κ₁,c - κ₂,c‖_{L∞(Q)}`. This energy norm sums, over compartments, the `L²(0,T;H¹)`
+norm, the supremum over time of the spatial `L²` norm, and the `L²(0,T;(H¹)′)` norm of the
+time derivative, with no `L∞(Q)` term. The positive `C` is uniform at fixed domain, time,
+initial data, constant rates, structural bounds, and density Lipschitz constant. -/
 theorem_wanted unique_state_and_continuous_mobility {d : ℕ} (D : Region d) (hD : D.Admissible)
     (b : Bounds) (hb : b.Admissible) (r : Rates) (hr : r.Admissible)
     (initial : Compartment → Point d → ℝ) (hinit : AdmissibleInitial D initial)
@@ -71,11 +78,12 @@ theorem_wanted unique_state_and_continuous_mobility {d : ℕ} (D : Region d) (hD
         energyNorm D (fun c t x => u₁ c t x - u₂ c t x) ≤
           (C : ℝ≥0∞) * ∑ c, eLpNorm (κ₁ c - κ₂ c) ⊤ (volume.restrict D.box)
 
-/-- Optimal control, §4, existence and final necessary-condition theorems. On the finite
-product of the allowed diffusion intervals, the quadratic cost attains its minimum.
-Each minimizing control admits the backward adjoint with zero terminal data, and its
-coefficient in compartment `c` and cell `j` is the projection onto the allowed interval of
-`1 / α` times the mean of the state/adjoint gradient pairing on that cell's cylinder. -/
+/-- Colli, Gilardi and Marinoschi, Theorems 4.1 and 4.3. For density-independent diffusion,
+transmission coefficients Lipschitz in density with Carathéodory density derivatives, and the
+finite product of allowed diffusion intervals, the quadratic cost attains its minimum. Every
+minimizer admits the backward adjoint (4.35)–(4.39) with zero terminal trace. Its coefficient in
+compartment `c` and cell `j` is the projection onto the allowed interval of `1 / α` times
+`∫_{Q_j} ∇u_c · ∇p_c / (|Ω_j| T)`, as in (4.42)–(4.46), where `p` is the adjoint. -/
 theorem_wanted exists_optimal_mobility_and_adjoint {d m : ℕ}
     (D : Region d) (hD : D.Admissible) (b : Bounds) (hb : b.Admissible)
     (r : Rates) (hr : r.Admissible) (initial : Compartment → Point d → ℝ)

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.PDE.CylinderSobolev
+public import MathlibExt.Analysis.PDE.NeumannCylinder
 
 /-!
 # Weak SEIR equations with heterogeneous diffusion
@@ -57,13 +58,11 @@ structure Region (d : ℕ) where
 def Region.box {d : ℕ} (D : Region d) : Set (TimePoint d) := cylinder D.finalTime D.space
 
 /-- The source's smooth bounded connected domain in dimension one, two or three and `T > 0`.
-Smoothness is expressed by local defining functions with nonzero derivative at the boundary. -/
+The existing domain predicate uses a smooth global defining function with nonzero boundary
+normal derivative. -/
 def Region.Admissible {d : ℕ} (D : Region d) : Prop :=
-  1 ≤ d ∧ d ≤ 3 ∧ 0 < D.finalTime ∧ IsOpen D.space ∧ Bornology.IsBounded D.space ∧
-    IsConnected D.space ∧
-    ∀ x ∈ frontier D.space, ∃ (U : Set (Point d)) (g : Point d → ℝ),
-      IsOpen U ∧ x ∈ U ∧ ContDiffOn ℝ ∞ g U ∧ fderiv ℝ g x ≠ 0 ∧
-        D.space ∩ U = {y ∈ U | g y < 0}
+  1 ≤ d ∧ d ≤ 3 ∧ 0 < D.finalTime ∧
+    MathlibExt.Analysis.PDE.NeumannCylinder.IsSmoothBoundedDomain D.space
 
 /-- Measurable at fixed density and continuous in density for almost every space-time point. -/
 def IsCaratheodory {d : ℕ} (D : Region d) (f : TimePoint d → ℝ → ℝ) : Prop :=
@@ -137,7 +136,9 @@ def AdmissibleDiffusivity {d : ℕ} (κ : Diffusivity d) (D : Region d) (b : Bou
   (∀ c, IsCaratheodory D (κ c)) ∧
     ∀ᵐ q ∂volume.restrict D.box, ∀ c n, κ c q n ∈ Icc b.diffusionMin b.diffusionMax
 
-/-- The four components of the reaction term on the left of the state equations. -/
+/-- The four reaction terms on the left of (2.12)–(2.15). For `u = (s,e,i,r)`, set
+`n = s+e+i+r`, `F = s (βᵢ(n)i + βₑ(n)e)`, and write `γ` for immunity loss. In order the
+components are `F - γr`, `-F + (σ+φₑ)e`, `φᵣi - σe`, and `-φᵣi - φₑe + γr`. -/
 def reaction {d : ℕ} (r : Rates) (β : Reactions d) (q : TimePoint d)
     (u : Compartment → ℝ) (c : Compartment) : ℝ :=
   let n := ∑ j, u j
@@ -147,7 +148,12 @@ def reaction {d : ℕ} (r : Rates) (β : Reactions d) (q : TimePoint d)
   else if c = 2 then r.recoverInfectious * u 2 - r.incubation * u 1
   else -r.recoverInfectious * u 2 - r.recoverExposed * u 1 + β.immunityLoss q.1 * u 3
 
-/-- The linearized reaction in a state direction, using the supplied density derivatives. -/
+/-- The derivative of the reaction in direction `w = (δs,δe,δi,δr)`, with `δn = ∑_j w_j`.
+For `k` exposed or infectious, the derivative of `s β_k(n) u_k` is
+`β′_k(n) δn s u_k + β_k(n) (δs u_k + s δu_k)`. The two derivatives replace `F` in
+`reaction`; the linear immunity, progression and recovery terms are evaluated at `w`.
+The exposed coefficient corresponding to `B₂` uses `-B₁ + σ + φₑ`, as in (4.26),
+rather than `-A₂ + σ + φₑ` printed in (4.15). -/
 def reactionLinearized {d : ℕ} (r : Rates) (β : Reactions d)
     (bi' be' : TimePoint d → ℝ → ℝ) (q : TimePoint d)
     (u w : Compartment → ℝ) (c : Compartment) : ℝ :=
@@ -187,8 +193,12 @@ def AdmissibleInitial {d : ℕ} (D : Region d) (initial : Compartment → Point 
   ∀ c, MemLp (initial c) ⊤ (volume.restrict D.space) ∧
     ∀ᵐ x ∂volume.restrict D.space, 0 ≤ initial c x
 
-/-- Weak SEIR solution with homogeneous Neumann flux and the specified initial trace. The
-smooth tests are compactly supported in time but need not vanish at the spatial boundary. -/
+/-- Weak solution of (2.9)–(2.17) with homogeneous Neumann flux. Each component is in
+`L²(0,T;H¹(Ω)) ∩ C([0,T];L²(Ω))` with time derivative in `L²(0,T;(H¹(Ω))′)`, is
+essentially bounded and nonnegative almost everywhere, and has initial trace `initial c`.
+Writing `n = ∑_j u_j` and `R = reaction`, the identity is
+`∫_Q (-u_c ∂ₜψ + κ_c(t,x,n) ∇u_c · ∇ψ + R_c ψ) = 0`. The smooth tests are compactly
+supported in `(0,T) × ℝᵈ` and need not vanish at the spatial boundary. -/
 def IsWeakSolution {d : ℕ} (D : Region d) (r : Rates) (β : Reactions d) (κ : Diffusivity d)
     (initial : Compartment → Point d → ℝ) (u : State d) (g : Gradients d) : Prop :=
   IsEnergyState D u g ∧ ∀ c,
@@ -236,15 +246,18 @@ def ControlCells.mobility {d m : ℕ} (C : ControlCells d m) (a : Compartment �
     Mobility d :=
   fun c q => ∑ j, (C.cell j).indicator (fun _ => a c j) q.2
 
-/-- Quadratic objective tracking exposed and infectious populations on the target cylinder
-and penalizing all four mobility coefficients on the full cylinder. -/
+/-- Objective (1.11): `1/2 ∫_{Q_C} (e² + i²) + α/2 ∫_Q ∑_c κ_c²`, tracking the
+exposed and infectious fields on `Q_C = (0,T) × target` and penalizing mobility on `Q`. -/
 def objective {d : ℕ} (D : Region d) (target : Set (Point d)) (α : ℝ)
     (κ : Mobility d) (u : State d) : ℝ :=
   (∫ q in cylinder D.finalTime target, u 1 q.1 q.2 ^ 2 + u 2 q.1 q.2 ^ 2) / 2 +
     α / 2 * ∫ q in D.box, ∑ c, κ c q ^ 2
 
-/-- Backward variational adjoint with terminal trace zero. The reaction term is the transpose
-of the linearized reaction and the right-hand side tracks compartments 1 and 2 on the target. -/
+/-- Backward adjoint (4.35)–(4.39) in the energy class, with terminal trace zero. Write `J`
+for the derivative of the reaction at `u` and `p` for the adjoint. For each compartment `c`
+and each smooth test supported in `(0,T) × ℝᵈ`, the identity is
+`∫_Q (p_c ∂ₜψ + κ_c ∇p_c · ∇ψ + (Jᵀp)_c ψ) = ∫_{Q_C} u_c ψ` for exposed and infectious
+components. For the other components the right-hand side is zero. -/
 def IsAdjoint {d : ℕ} (D : Region d) (r : Rates) (β : Reactions d)
     (bi' be' : TimePoint d → ℝ → ℝ) (κ : Mobility d) (target : Set (Point d))
     (u adj : State d) (g : Gradients d) : Prop :=
