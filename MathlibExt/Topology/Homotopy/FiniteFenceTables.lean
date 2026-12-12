@@ -96,9 +96,9 @@ variable [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
   [DecidableLE X] [DecidableLE Y]
 
 /-- **A decision test for marked homotopy of finite preorder tables.**
-Use breadth-first search in the comparison graph on just the monotone tables satisfying the
-prescribed values. This gives a Boolean answer using the finite preorders and the marked
-values, without enumerating functions of a real time parameter.
+Equip the finite source and target preorders with their lower-set topologies. Breadth-first
+search in the comparison graph of monotone tables satisfying the marked values decides
+relative homotopy without enumerating functions of a real time parameter.
 
 Source: J. A. Barmak and E. G. Minian,
 [*Strong homotopy types, nerves and collapses*](https://arxiv.org/pdf/0907.2954v1),
@@ -119,8 +119,9 @@ theorem checkRel_eq_true (f g : Table A b) :
   rw [checkRel, decide_eq_true_eq, mem_reachableFinset, table_homotopicRel_iff]
 
 /-- **A simple comparison path is shorter than the number of admissible tables.**
-A relative homotopy exists precisely when the comparison graph has a walk without repeated
-vertices between the endpoint tables. Its number of edges is strictly less than the number
+For finite preorders with their lower-set topologies, a relative homotopy exists exactly
+when the comparison graph has a path between the endpoint tables. It can be chosen without
+repeated vertices and with strictly fewer edges than the number
 of monotone tables with the prescribed values, including when the two endpoints coincide.
 This counts graph edges, without inserting repetitions to prescribe the first direction.
 
