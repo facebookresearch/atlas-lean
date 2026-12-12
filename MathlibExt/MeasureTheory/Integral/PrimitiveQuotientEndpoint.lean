@@ -32,9 +32,8 @@ namespace Real
 Let $f:\mathbb R\to\mathbb R$ tend to a finite limit $c$ at $+\infty$. If $x\mapsto f(x)/x$
 is Lebesgue integrable on $[a,\infty)$ for some real $a$, then $c=0$.
 
-Source: derived here by comparison with the reciprocal. The endpoint counterexample is posed
-as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §15.5,
-Exercise 15.18, p. 157, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.18, p. 157. -/
 theorem limit_eq_zero_of_integrableOn_div_id {f : ℝ → ℝ} {a c : ℝ} (hf : Tendsto f atTop (𝓝 c))
     (hi : IntegrableOn (fun x ↦ f x / x) (Ici a)) : c = 0 := by
   by_contra hc
@@ -56,9 +55,8 @@ bounded, Lebesgue integrable derivative there, yet $x\mapsto f(x)/x$ is not inte
 that half-line. The witness is globally measurable and has a two-sided derivative at $1$, so its
 restriction has the required right derivative there.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.18, p. 157, https://bass.math.uconn.edu/. The hint on p. 443
-uses a logarithmic derivative profile. The alternative witness $1-1/x$ is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.18, p. 157, hint p. 443. -/
 theorem exists_integrable_derivative_not_integrable_div_id :
     ∃ f d : ℝ → ℝ, Measurable f ∧ f 1 = 0 ∧ (∀ x ∈ Ici (1 : ℝ), HasDerivAt f (d x) x) ∧
       ContinuousOn d (Ici 1) ∧ (∃ M : ℝ, ∀ x ∈ Ici (1 : ℝ), |d x| ≤ M) ∧
