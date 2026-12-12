@@ -10,7 +10,7 @@ No continuity or boundedness of $f$ is assumed.
 
 ## Expansion
 
-Localize the proof route of the [global statement](hartogs-separate-analyticity.md) on this page's folder (Baire category, [Osgood's lemma for functions bounded on open sets](differentiable-at-uncurry-of-separately-2.md), Hartogs' lemma on sub-mean-value functions) to an arbitrary open set.
+Localize the proof route of the [global statement](hartogs-separate-analyticity.md) on this page's folder (Baire category, [Osgood's lemma for functions bounded on open sets](differentiable-at-uncurry-of-separately-2.md), Hartogs' lemma on sub-mean-value functions) to an arbitrary open set. Teschl's remark cited below is where this statement was read; it gives no proof, and the source that settles it is a question for the breakdown.
 
 ## Sources
 
