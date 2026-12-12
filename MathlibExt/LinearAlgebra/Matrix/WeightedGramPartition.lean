@@ -31,11 +31,10 @@ of the principal blocks: the block for label $a$ retains exactly the indices ass
 in the matrix $B_a$. Sum over assignments, weighting each by the product of its index weights.
 An empty block has characteristic polynomial one.
 
-Source: M. Ravichandran and N. Srivastava, *Asymptotically Optimal Multi-Paving*,
-Int. Math. Res. Not. IMRN 2021, no. 14, 10908–10940 (https://doi.org/10.1093/imrn/rnz111),
-read in [arXiv:1706.03737v2](https://arxiv.org/pdf/1706.03737v2), Definitions 4–5, p. 3
-(uniform assignments), and the remark after Lemma 24, pp. 16–17 (independent nonuniform laws).
-The finite sum over a commutative ring with unrestricted weights is defined here. -/
+The finite sum is defined here over a commutative ring, with no restriction on the weights.
+
+See also M. Ravichandran and N. Srivastava, *Asymptotically Optimal Multi-Paving*,
+International Mathematics Research Notices 2021, no. 14, 10908–10940. -/
 @[expose] public noncomputable def weightedPartitionCharpoly {R ι κ : Type*} [CommRing R]
     [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (p : ι → κ → R) (B : κ → Matrix ι ι R) : R[X] :=
@@ -141,11 +140,12 @@ let the real weights $p_{ja}$ sum to one. The mixed characteristic polynomial of
 $\sum_a p_{ja}u_{ja}u_{ja}^*$ equals $X^{qd-m}$ times the weighted partition polynomial of the
 Gram matrices $F_a^* F_a$. The exponent is determined by the dimensions, not by the ranks.
 
-Source: M. Ravichandran and N. Srivastava, *Asymptotically Optimal Multi-Paving*,
-Int. Math. Res. Not. IMRN 2021, no. 14, 10908–10940 (https://doi.org/10.1093/imrn/rnz111),
-read in [arXiv:1706.03737v2](https://arxiv.org/pdf/1706.03737v2), Lemma 24, p. 16 (uniform
-labels and square Gram factors), and the following remark, pp. 16–17 (independent nonuniform
-labels). The rectangular exponent and extension to signed normalized weights are derived here. -/
+Proved here by expanding the label choices and comparing the characteristic polynomials of the
+selected column matrix times its adjoint and its adjoint times the matrix. The argument applies
+to signed normalized weights and gives the stated exponent for rectangular factors.
+
+See also M. Ravichandran and N. Srivastava, *Asymptotically Optimal Multi-Paving*,
+International Mathematics Research Notices 2021, no. 14, 10908–10940. -/
 public theorem mixedCharacteristicPolynomial_weighted_gram_partition {m q d : ℕ}
     (hd : m ≤ q * d) (F : Fin q → Matrix (Fin d) (Fin m) ℂ) (p : Fin m → Fin q → ℝ)
     (hsum : ∀ j, ∑ a, p j a = 1) :
