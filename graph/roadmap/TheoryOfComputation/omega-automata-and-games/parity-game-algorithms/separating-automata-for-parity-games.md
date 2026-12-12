@@ -1,20 +1,17 @@
 # Separating automata for parity games
 
-A *parity graph* is a finite directed graph whose edges carry priorities in $\{1, \dots, d\}$; it *satisfies parity* from a vertex
-if every infinite path from there satisfies the parity condition, that is, the largest priority occurring infinitely often is
-even, equivalently if every cycle reachable from it has an even largest priority. An automaton $A$ reading infinite words
-over $\{1, \dots, d\}$ is *$(n, d)$-separating* if
+A *parity graph* is a directed graph whose edges carry priorities in $\{1, \dots, d\}$; no vertex is required to have a successor. It *satisfies parity* from a vertex $v$
+if the sequence of priorities read along every infinite path from $v$ satisfies the parity condition, that is, the largest priority occurring infinitely often is
+even; this holds vacuously when no infinite path starts at $v$. An automaton $A$ reading infinite words
+over $\{1, \dots, d\}$, with any notion of acceptance, is *$(n, d)$-separating* if
 
-- for every parity graph $G$ with $n$ vertices and priorities in $\{1, \dots, d\}$ and every vertex $v$ from which $G$ satisfies
+- for every parity graph $G$ on the $n$ vertices $\{1, \dots, n\}$ with priorities in $\{1, \dots, d\}$ and every vertex $v$ from which $G$ satisfies
   parity, $A$ accepts the sequence of priorities of every infinite path from $v$, and
 - every word accepted by $A$ satisfies the parity condition.
 
-A *safety automaton* is a finite automaton on infinite words with a set of rejecting states, which accepts a word when some
-infinite run never visits a rejecting state.
+## Remarks
 
-## Depends on
-
-- [Parity winning condition of a player](../parity-games/wins.md)
+In a finite parity graph, satisfying parity from $v$ is equivalent to every nonempty closed walk reachable from $v$ having an even largest priority ([Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)). A *safety automaton* is a finite automaton on infinite words with a set of rejecting states, which accepts a word when some infinite run never visits a rejecting state, its initial state included ([Accepts iff](accepts-iff.md)).
 
 ## Sources
 
