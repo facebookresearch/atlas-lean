@@ -82,19 +82,22 @@ noncomputable def alternatingEM {n m K : ℕ} (A : Fin n × Fin m → ℕ)
     (S : Finset (Fin n × Fin m)) (path : ℕ → Parameters n m K) : Prop :=
   ∀ t, regressionEM A S (decide (t % 2 = 0)) (path t) (path (t + 1))
 
-/-- **ZIPFA model and alternating EM fitting.** Let `A` be an `n × m` array of counts whose row
-totals are positive, and let `P` be ZIPFA parameters, with scores `U`, loadings `V`, shape `τ`,
-factor dimension `K` and library sizes `Nᵢ` equal to the row totals divided by `libraryMedian A`,
-the median of the row totals, which averages the two middle totals for an even number of rows. Then
-that median is positive, `K` is below both array dimensions, `τ` is positive and every `Nᵢ` is
-positive. In each cell the log-rate is `∑ₖ Uᵢₖ Vⱼₖ`, the rate `λᵢⱼ` is its exponential, the Poisson
-mean `μᵢⱼ` has `log μᵢⱼ = log Nᵢ + ∑ₖ Uᵢₖ Vⱼₖ`, and the log-odds of a structural zero is `-τ` times
-the log-rate, so the structural-zero probability is `pᵢⱼ = 1 / (1 + λᵢⱼ ^ τ)`. The cell law is the
-mixture of a point mass at zero with probability `pᵢⱼ` and the Poisson law with mean `μᵢⱼ`, and a
-zero is observed with probability `pᵢⱼ + (1 - pᵢⱼ) e ^ (-μᵢⱼ)`. The map `x ↦ 1 / (1 + (e ^ x) ^ τ)`
-is strictly decreasing. The count law is the product of the cell laws, its mass at `A` is
-`∏ᵢⱼ (pᵢⱼ [Aᵢⱼ = 0] + (1 - pᵢⱼ) μᵢⱼ ^ Aᵢⱼ e ^ (-μᵢⱼ) / Aᵢⱼ!)`, with `[Aᵢⱼ = 0]` equal to `1` if
-`Aᵢⱼ = 0` and `0` otherwise, and it equals the masked likelihood over all cells.
+/-- **ZIPFA model and alternating EM fitting.** Let `A` be an `n × m` array of read counts
+(sample `i`, taxon `j`) whose row totals `∑ⱼ A(i, j)` are all positive, and let `P` be ZIPFA
+parameters with `K` factors: sample scores `U` (`n × K`), taxon loadings `V` (`m × K`), a shape
+`τ` and library sizes `Nᵢ`, which are the row totals divided by `libraryMedian A`, the median
+of the row totals (the average of the two middle totals for an even number of rows). Then that
+median is positive, `K` is below both `n` and `m`, `τ` is positive and every `Nᵢ` is positive.
+In each cell `(i, j)` the log-rate is `∑ₖ Uᵢₖ Vⱼₖ`, the rate `λᵢⱼ` is its exponential and the
+mean is `μᵢⱼ = Nᵢ λᵢⱼ`, so the log-mean is `log Nᵢ` plus the log-rate; the log-odds of a
+structural zero is `-τ` times the log-rate, so the structural-zero probability is
+`pᵢⱼ = 1 / (1 + λᵢⱼ ^ τ)`; the cell law is the mixture of a point mass at zero with weight `pᵢⱼ`
+and the Poisson law of mean `μᵢⱼ` with weight `1 - pᵢⱼ`, and a zero is observed with
+probability `pᵢⱼ + (1 - pᵢⱼ) e ^ (-μᵢⱼ)`. The map `x ↦ 1 / (1 + (e ^ x) ^ τ)` is strictly
+decreasing. The count law is the product of the cell laws; its mass at `A` is
+`∏ᵢⱼ (pᵢⱼ [A(i, j) = 0] + (1 - pᵢⱼ) μᵢⱼ ^ A(i, j) e ^ (-μᵢⱼ) / A(i, j)!)`, where
+`[A(i, j) = 0]` is `1` if `A(i, j) = 0` and `0` otherwise, and it equals the masked likelihood
+over all cells.
 
 For every cell set `S` and fixed block, parameters with the same library sizes and fixed block
 that maximize the block EM objective `emQ` give a generalized EM step. Along every alternating fit

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.PolyaAeppliFellerWanted
+public import Domains.Biology.PopulationGenetics.Coalescent.PolyaAeppliFeller
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
 public import MathlibExt.Probability.BranchingProcess.FellerGenealogy
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic

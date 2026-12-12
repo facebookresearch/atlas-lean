@@ -35,7 +35,7 @@ statements are unchanged. Source: M. Morse, The Calculus of Variations in the La
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.MorseTheoryShared
+public import MathlibExt.Geometry.MorseTheorySharedDefs
 public import Mathlib
 
 @[expose] public section

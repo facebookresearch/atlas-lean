@@ -149,9 +149,9 @@ noncomputable def Drivers.branchLength {Ω : Type*} [MeasurableSpace Ω] {P : Me
     (D : Drivers n P) (g : Geometry) (i m : ℕ) (ω : Ω) : ℝ≥0∞ :=
   if 0 < m ∧ m < n then occupation (D.paths g ω) (run g n i m) else 0
 
-/-- Sum over the starting labels of consecutive runs of size `m` (cyclic runs on the
-circle). On the continuous coalescing paths from the ordered grid this counts all proper
-size-`m` blocks. A nonconsecutive block on an exceptional input does not enter the sum. -/
+/-- The sum, over the starting labels `i < n`, of `D.branchLength g i m ω`: the time for which the
+run of `m` labels starting at `i` (cyclic on the circle) is exactly one block, and zero unless
+`0 < m < n`. A nonconsecutive block on an exceptional input does not enter the sum. -/
 noncomputable def Drivers.totalLength {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {n : ℕ}
     (D : Drivers n P) (g : Geometry) (m : ℕ) (ω : Ω) : ℝ≥0∞ :=
   ∑ i ∈ Finset.range n, D.branchLength g i m ω
