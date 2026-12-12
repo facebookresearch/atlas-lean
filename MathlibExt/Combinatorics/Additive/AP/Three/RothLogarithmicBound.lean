@@ -17,10 +17,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# From a stretched-exponential Roth bound to logarithmic bounds
+# Reductions for the Roth number
 
-The analytical reduction uses the fact that $x^s\exp(-cx^b)$ tends to zero for positive
-$b$ and $c$. The extremal bound supplying the premise is separate.
+Two reductions for `rothNumberNat`, the largest size of a subset of `{0, …, n-1}` with no
+nontrivial three-term arithmetic progression.
+
+* A quantitative lower bound on the number of ordered three-term progressions in every nonempty
+  subset of an interval gives a stretched-exponential upper bound on the Roth number.
+* Such a stretched-exponential bound gives an inverse logarithmic power bound for every exponent.
+
+The progression count that starts the chain is not proved here: it is the quantitative core of
+the Kelley–Meka argument and stays a hypothesis of the first reduction.
 -/
 
 namespace AdditiveCombinatorics

@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -55,7 +55,13 @@ below the stated multiple of its weight.
 This is the averaging in the proof of Lemma 10 of T. F. Bloom and O. Sisask, *The Kelley–Meka
 bounds for sets free of three-term arithmetic progressions*,
 [arXiv:2302.07211v3](https://arxiv.org/abs/2302.07211v3), §2.2, stated for arbitrary finite
-weights rather than for the densities of sampled slices. -/
+weights rather than for the densities of sampled slices.
+
+The source's Cauchy–Schwarz step gives the threshold with the denominator
+`2 * √((∑ u) * (∑ v))`, which is the smaller denominator unless `∑ u = ∑ v`. That form follows
+from this one: applying it to the rescaled weights `fun i => c * u i` and `fun i => v i / c`
+with `c = √((∑ v) / (∑ u))` changes neither `u i * v i` nor the cost clause, and minimises
+`∑ (u + v)` at `2 * √((∑ u) * (∑ v))`. -/
 public theorem exists_large_product_and_small_cost {ι : Type*} (S : Finset ι) (u v f : ι → ℝ)
     (hu : ∀ i ∈ S, 0 ≤ u i) (hv : ∀ i ∈ S, 0 ≤ v i) (hf : ∀ i ∈ S, 0 ≤ f i)
     (hW : 0 < ∑ i ∈ S, u i * v i) :
