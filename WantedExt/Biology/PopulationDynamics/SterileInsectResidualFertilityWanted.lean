@@ -132,12 +132,12 @@ noncomputable def RS (p : Params) : ℝ :=
 or twice with wild males, on `[0, ∞)`. -/
 structure IsWildSolution (p : Params) (L P MW FW FWW : ℝ → ℝ) : Prop where
   hL : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt L
-    ((p.bW * FW t + p.bWW * FWW t) * (1 - L t / p.K) - (p.νL + p.μL) * L t) (Ici t) t
-  hP : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt P (p.νL * L t - (p.νP + p.μP) * P t) (Ici t) t
-  hMW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt MW ((1 - p.r) * p.νP * P t - p.μM * MW t) (Ici t) t
+    ((p.bW * FW t + p.bWW * FWW t) * (1 - L t / p.K) - (p.νL + p.μL) * L t) (Ici 0) t
+  hP : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt P (p.νL * L t - (p.νP + p.μP) * P t) (Ici 0) t
+  hMW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt MW ((1 - p.r) * p.νP * P t - p.μM * MW t) (Ici 0) t
   hFW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FW
-    (p.r * p.νP * P t - (p.δ + p.μF) * FW t) (Ici t) t
-  hFWW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FWW (p.δ * FW t - p.μFWW * FWW t) (Ici t) t
+    (p.r * p.νP * P t - (p.δ + p.μF) * FW t) (Ici 0) t
+  hFWW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FWW (p.δ * FW t - p.μFWW * FWW t) (Ici 0) t
 
 /-- The nine equations shared by the continuous and the impulsive model: the wild and mated
 classes, given the sterile males `MS`. The shares of wild and sterile matings are
@@ -147,39 +147,39 @@ structure IsPopulationSolution (p : Params)
     (L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ) : Prop where
   hL : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt L
     ((p.bW * FW t + p.bWW * FWW t + p.bSW * FSW t + p.bWS * FWS t +
-        p.ε * (p.bS * FS t + p.bSS * FSS t)) * (1 - L t / p.K) - (p.νL + p.μL) * L t) (Ici t) t
-  hP : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt P (p.νL * L t - (p.νP + p.μP) * P t) (Ici t) t
-  hMW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt MW ((1 - p.r) * p.νP * P t - p.μM * MW t) (Ici t) t
+        p.ε * (p.bS * FS t + p.bSS * FSS t)) * (1 - L t / p.K) - (p.νL + p.μL) * L t) (Ici 0) t
+  hP : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt P (p.νL * L t - (p.νP + p.μP) * P t) (Ici 0) t
+  hMW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt MW ((1 - p.r) * p.νP * P t - p.μM * MW t) (Ici 0) t
   hFW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FW
-    (p.r * p.νP * (MW t / (MW t + p.γ₁ * MS t)) * P t - (p.δ + p.μF) * FW t) (Ici t) t
+    (p.r * p.νP * (MW t / (MW t + p.γ₁ * MS t)) * P t - (p.δ + p.μF) * FW t) (Ici 0) t
   hFS : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FS
-    (p.r * p.νP * (p.γ₁ * MS t / (MW t + p.γ₁ * MS t)) * P t - (p.δS + p.μFS) * FS t) (Ici t) t
+    (p.r * p.νP * (p.γ₁ * MS t / (MW t + p.γ₁ * MS t)) * P t - (p.δS + p.μFS) * FS t) (Ici 0) t
   hFWW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FWW
-    (p.δ * (MW t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWW * FWW t) (Ici t) t
+    (p.δ * (MW t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWW * FWW t) (Ici 0) t
   hFWS : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FWS
-    (p.δ * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWS * FWS t) (Ici t) t
+    (p.δ * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWS * FWS t) (Ici 0) t
   hFSW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FSW
-    (p.δS * (MW t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSW * FSW t) (Ici t) t
+    (p.δS * (MW t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSW * FSW t) (Ici 0) t
   hFSS : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FSS
-    (p.δS * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSS * FSS t) (Ici t) t
+    (p.δS * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSS * FSS t) (Ici 0) t
 
-/-- A solution of the full model with continuous releases, system (2): the nine equations
-together with sterile males released at the constant rate `Λ`. -/
-structure IsSolution (p : Params) (lam : ℝ)
-    (L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ) : Prop where
-  population : IsPopulationSolution p L P MW FW FS FWW FWS FSW FSS MS
-  hMS : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt MS (lam - p.μS * MS t) (Ici t) t
+/-- A solution of the full model with continuous releases, system (2): the nine equations with
+the sterile males at their stationary level `M_S* = Λ/μ_S`. -/
+def IsSolution (p : Params) (lam : ℝ) (L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ) : Prop :=
+  IsPopulationSolution p L P MW FW FS FWW FWS FSW FSS (fun _ => lam / p.μS)
 
-/-- A solution of the impulsive model, system (13): the nine equations, with the sterile males
-decaying between releases and jumping by `τ Λ_per` at every multiple of `τ`. -/
+/-- The level of sterile males under periodic releases of `τ Λ_per` every `τ` days, in its
+periodic regime: it decays from `τ Λ_per / (1 - e^{-μ_S τ})` just after a release. -/
+noncomputable def msPer (p : Params) (τ lamPer t : ℝ) : ℝ :=
+  τ * lamPer / (1 - Real.exp (-(p.μS * τ))) *
+    Real.exp (-(p.μS * (t - ⌊t / τ⌋ * τ)))
+
+/-- A solution of the impulsive model, system (13), in its periodic regime: the nine equations
+with the sterile males at the level `msPer`, every component continuous on `[0, ∞)`. -/
 structure IsImpulsiveSolution (p : Params) (τ lamPer : ℝ)
-    (L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ) : Prop where
-  population : IsPopulationSolution p L P MW FW FS FWW FWS FSW FSS MS
-  decay : ∀ k : ℕ, ∀ t ∈ Ioo ((k : ℝ) * τ) (((k : ℝ) + 1) * τ),
-    HasDerivAt MS (-(p.μS * MS t)) t
-  start : MS 0 = τ * lamPer
-  jump : ∀ k : ℕ, 0 < k → ∃ a : ℝ, Tendsto MS (𝓝[<] ((k : ℝ) * τ)) (𝓝 a) ∧
-    MS ((k : ℝ) * τ) = τ * lamPer + a
+    (L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ) : Prop where
+  population : IsPopulationSolution p L P MW FW FS FWW FWS FSW FSS (msPer p τ lamPer)
+  continuous : ∀ X ∈ [L, P, MW, FW, FS, FWW, FWS, FSW, FSS], ContinuousOn X (Ici 0)
 
 /-- The sum of the nine compartments, the distance to the extinction state on the nonnegative
 orthant. -/
@@ -188,49 +188,60 @@ noncomputable def size (L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ) (t : ℝ) : 
 
 /-- The states of the full model are nonnegative, and the larvae stay under the carrying
 capacity: the invariant set `E₉` of the source. -/
-def InRegion (p : Params) (L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ) : Prop :=
+def InRegion (p : Params) (L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ) : Prop :=
   ∀ t ∈ Ici (0 : ℝ), 0 ≤ L t ∧ L t ≤ p.K ∧ 0 ≤ P t ∧ 0 ≤ MW t ∧ 0 ≤ FW t ∧ 0 ≤ FS t ∧
-    0 ≤ FWW t ∧ 0 ≤ FWS t ∧ 0 ≤ FSW t ∧ 0 ≤ FSS t ∧ 0 ≤ MS t
+    0 ≤ FWW t ∧ 0 ≤ FWS t ∧ 0 ≤ FSW t ∧ 0 ≤ FSS t
 
 /-- Extinction is stable for the model with release rate `Λ`: solutions that start close to the
 extinction state stay close to it. -/
 def ExtinctionStable (p : Params) (lam : ℝ) : Prop :=
-  ∀ η > 0, ∃ d > 0, ∀ L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ,
-    IsSolution p lam L P MW FW FS FWW FWS FSW FSS MS →
-    InRegion p L P MW FW FS FWW FWS FSW FSS MS →
+  ∀ η > 0, ∃ d > 0, ∀ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
+    IsSolution p lam L P MW FW FS FWW FWS FSW FSS →
+    InRegion p L P MW FW FS FWW FWS FSW FSS →
     size L P MW FW FS FWW FWS FSW FSS 0 < d →
       ∀ t ∈ Ici (0 : ℝ), size L P MW FW FS FWW FWS FSW FSS t < η
 
 /-- Extinction is locally asymptotically stable: stable, and solutions that start close enough
 to it converge to it. -/
 def ExtinctionLAS (p : Params) (lam : ℝ) : Prop :=
-  ExtinctionStable p lam ∧ ∃ d > 0, ∀ L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ,
-    IsSolution p lam L P MW FW FS FWW FWS FSW FSS MS →
-    InRegion p L P MW FW FS FWW FWS FSW FSS MS →
+  ExtinctionStable p lam ∧ ∃ d > 0, ∀ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
+    IsSolution p lam L P MW FW FS FWW FWS FSW FSS →
+    InRegion p L P MW FW FS FWW FWS FSW FSS →
     size L P MW FW FS FWW FWS FSW FSS 0 < d →
       Tendsto (size L P MW FW FS FWW FWS FSW FSS) atTop (𝓝 0)
 
 /-- Extinction is globally asymptotically stable on the invariant region. -/
 def ExtinctionGAS (p : Params) (lam : ℝ) : Prop :=
-  ExtinctionStable p lam ∧ ∀ L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ,
-    IsSolution p lam L P MW FW FS FWW FWS FSW FSS MS →
-    InRegion p L P MW FW FS FWW FWS FSW FSS MS →
+  ExtinctionStable p lam ∧ ∀ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
+    IsSolution p lam L P MW FW FS FWW FWS FSW FSS →
+    InRegion p L P MW FW FS FWW FWS FSW FSS →
       Tendsto (size L P MW FW FS FWW FWS FSW FSS) atTop (𝓝 0)
 
-/-- A positive steady state of the model with release rate `Λ`: a constant solution with every
-wild and mated class positive. -/
+/-- A positive steady state of the model with release rate `Λ`: a constant solution inside the
+invariant region whose wild part does not vanish. This is the source's `E* > 0`: with no
+re-mating some mated classes are empty at every steady state, so positivity is asked of the
+state as a whole, not of each coordinate. -/
 def HasPositiveSteadyState (p : Params) (lam : ℝ) : Prop :=
-  ∃ L P MW FW FS FWW FWS FSW FSS MS : ℝ,
-    0 < L ∧ 0 < P ∧ 0 < MW ∧ 0 < FW ∧ 0 < FS ∧ 0 < FWW ∧ 0 < FWS ∧ 0 < FSW ∧ 0 < FSS ∧
-      0 < MS ∧ IsSolution p lam (fun _ => L) (fun _ => P) (fun _ => MW) (fun _ => FW)
-        (fun _ => FS) (fun _ => FWW) (fun _ => FWS) (fun _ => FSW) (fun _ => FSS) (fun _ => MS)
+  ∃ L P MW FW FS FWW FWS FSW FSS : ℝ,
+    IsSolution p lam (fun _ => L) (fun _ => P) (fun _ => MW) (fun _ => FW) (fun _ => FS)
+      (fun _ => FWW) (fun _ => FWS) (fun _ => FSW) (fun _ => FSS) ∧
+    InRegion p (fun _ => L) (fun _ => P) (fun _ => MW) (fun _ => FW) (fun _ => FS)
+      (fun _ => FWW) (fun _ => FWS) (fun _ => FSW) (fun _ => FSS) ∧
+    (0 < L ∨ 0 < P ∨ 0 < FW ∨ 0 < FS)
+
+/-- `Λ_crit` is the critical release rate of Proposition 1.10: no positive steady state above
+it, one below it. -/
+def IsCriticalRate (p : Params) (lamCrit : ℝ) : Prop :=
+  0 < lamCrit ∧ (∀ lam > lamCrit, ¬ HasPositiveSteadyState p lam) ∧
+    ∀ lam ∈ Ioo (0 : ℝ) lamCrit, HasPositiveSteadyState p lam
 
 /-- **The wild population without releases** (Theorem 1.3 of the source, quoted there from
-Dumont and Oliva 2024). For the wild model, if `R_W ≤ 1` the extinction state is globally
-asymptotically stable on the region where the larvae stay under the carrying capacity, and if
-`R_W > 1` the positive equilibrium with `L* = (1 - 1/R_W) K` exists, with the stages and mated
-classes the source gives, and is globally asymptotically stable away from the states with no
-larvae, pupae or females.
+Dumont and Oliva 2024). For the wild model, system (3), if `R_W ≤ 1` every nonnegative solution with
+larvae under the carrying capacity converges to the extinction state, and if `R_W > 1` the
+positive equilibrium with `L* = (1 - 1/R_W) K` exists, with the stages and mated classes the
+source gives, and every such solution that is not degenerate converges to it. What is stated
+here is the convergence, not the stability half of global asymptotic stability. The source
+states this for system (3), citing Dumont and Oliva (2024).
 
 Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Theorem 1.3 and Eq. (6). -/
 theorem_wanted wild_population_threshold (p : Params) (hp : p.Valid) :
@@ -255,8 +266,8 @@ theorem_wanted wild_population_threshold (p : Params) (hp : p.Valid) :
 
 /-- **The residual fertility threshold** (Lemma 1.4 of the source). With wild offspring number
 above one, extinction under continuous releases is locally asymptotically stable for every
-positive release rate exactly when the residual fertility is below `1/R_S`, and it is unstable
-when `ε R_S > 1`: below the threshold the releases create a strong Allee effect, above it local
+positive release rate when the residual fertility is below `1/R_S`, and unstable when
+`ε R_S > 1`: below the threshold the releases create a strong Allee effect, above it local
 elimination is impossible however many sterile males are released.
 
 Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Lemma 1.4. -/
@@ -266,9 +277,9 @@ theorem_wanted residual_fertility_threshold (p : Params) (hp : p.Valid) (hW : 1 
 
 /-- **The steady states under continuous releases** (Proposition 1.10 of the source). With
 `R_W > 1`: if `ε R_S > 1` a positive steady state exists whatever the release rate; if
-`ε R_S = 1` there is a threshold rate beyond which none exists and below which exactly one
-does; and if `ε R_S < 1` there is a critical rate `Λ_crit` with no positive steady state above
-it, one at it, and two below it.
+`ε R_S = 1` there is a rate above which none exists and below which one does; and if
+`ε R_S < 1` there is a critical rate in the sense of `IsCriticalRate`, with a positive steady
+state at the rate itself.
 
 Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Proposition 1.10. -/
 theorem_wanted steady_states_under_continuous_releases (p : Params) (hp : p.Valid)
@@ -276,43 +287,44 @@ theorem_wanted steady_states_under_continuous_releases (p : Params) (hp : p.Vali
     (1 < p.ε * RS p → ∀ lam > 0, HasPositiveSteadyState p lam) ∧
       (p.ε * RS p = 1 → ∃ lamStar > 0, (∀ lam ≥ lamStar, ¬ HasPositiveSteadyState p lam) ∧
         ∀ lam ∈ Ico (0 : ℝ) lamStar, HasPositiveSteadyState p lam) ∧
-      (p.ε * RS p < 1 → ∃ lamCrit > 0,
-        (∀ lam > lamCrit, ¬ HasPositiveSteadyState p lam) ∧
-          HasPositiveSteadyState p lamCrit ∧
-          ∀ lam ∈ Ioo (0 : ℝ) lamCrit, HasPositiveSteadyState p lam)
+      (p.ε * RS p < 1 → ∃ lamCrit, IsCriticalRate p lamCrit ∧
+        HasPositiveSteadyState p lamCrit)
 
 /-- **Elimination above the critical release rate** (Theorem 1.13 of the source). With
-`R_W > 1`, `ε R_S < 1` and a release rate above the critical rate of Proposition 1.10,
-extinction is globally asymptotically stable: the wild population is eliminated from any
-initial state of the invariant region.
+`R_W > 1` and `ε R_S < 1`, extinction is globally asymptotically stable at every release rate
+that admits no positive steady state, which by Proposition 1.10 is every rate above the
+critical one.
 
 Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Theorem 1.13, with Proposition 1.10. -/
 theorem_wanted elimination_above_critical_release_rate (p : Params) (hp : p.Valid)
     (hW : 1 < RW p) (hε : p.ε * RS p < 1) :
-    ∃ lamCrit > 0, (∀ lam > lamCrit, ¬ HasPositiveSteadyState p lam) ∧
-      ∀ lam > lamCrit, ExtinctionGAS p lam
+    ∀ lam > 0, ¬ HasPositiveSteadyState p lam → ExtinctionGAS p lam
 
 /-- **Periodic releases** (Propositions 2.2 and 2.3 and Theorem 2.4 of the source). For
-releases of `τ Λ_per` sterile males every `τ` days with `ε R_S < 1`, there is a constant
-`Λ^{U,crit}` such that extinction is globally asymptotically stable for the impulsive system
-once `Λ_per > (e^{μ_S τ} - 1)/(τ μ_S) · Λ^{U,crit}`, while if `0 < τ Λ_per ≤ (1 - e^{-μ_S τ})/μ_S
-· Λ_crit` the impulsive system has a positive `τ`-periodic solution.
+releases of `τ Λ_per` sterile males every `τ` days, with `R_W > 1` and `ε R_S < 1`, write
+`Λ_crit` for the critical rate of continuous releases. There is a periodic critical rate
+`Λ_per^crit` between `(1 - e^{-μ_S τ})/(τ μ_S) Λ_crit` and `(e^{μ_S τ} - 1)/(τ μ_S) Λ_crit`
+above which extinction is globally attracting for the impulsive system, while if
+`0 < τ Λ_per ≤ (1 - e^{-μ_S τ})/μ_S · Λ_crit` the impulsive system has a positive
+`τ`-periodic solution.
 
-Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Proposition 2.2, Proposition 2.3 and
-Theorem 2.4. -/
+Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Proposition 2.2 with the bounds derived after
+it, Proposition 2.3 and Theorem 2.4. -/
 theorem_wanted periodic_releases (p : Params) (hp : p.Valid) (hW : 1 < RW p)
-    (hε : p.ε * RS p < 1) (τ : ℝ) (hτ : 0 < τ) :
-    ∃ lamUCrit > 0, ∃ lamCrit > 0,
-      (∀ lamPer > (Real.exp (p.μS * τ) - 1) / (τ * p.μS) * lamUCrit,
-        ∀ L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ,
-          IsImpulsiveSolution p τ lamPer L P MW FW FS FWW FWS FSW FSS MS →
-          InRegion p L P MW FW FS FWW FWS FSW FSS MS →
-            Tendsto (size L P MW FW FS FWW FWS FSW FSS) atTop (𝓝 0)) ∧
+    (hε : p.ε * RS p < 1) (τ : ℝ) (hτ : 0 < τ)
+    (lamCrit : ℝ) (hcrit : IsCriticalRate p lamCrit) :
+    ∃ lamPerCrit : ℝ,
+      (1 - Real.exp (-(p.μS * τ))) / (τ * p.μS) * lamCrit ≤ lamPerCrit ∧
+      lamPerCrit ≤ (Real.exp (p.μS * τ) - 1) / (τ * p.μS) * lamCrit ∧
+      (∀ lamPer > lamPerCrit, ∀ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
+        IsImpulsiveSolution p τ lamPer L P MW FW FS FWW FWS FSW FSS →
+        InRegion p L P MW FW FS FWW FWS FSW FSS →
+          Tendsto (size L P MW FW FS FWW FWS FSW FSS) atTop (𝓝 0)) ∧
       ∀ lamPer, 0 < τ * lamPer → τ * lamPer ≤ (1 - Real.exp (-(p.μS * τ))) / p.μS * lamCrit →
-        ∃ L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ,
-          IsImpulsiveSolution p τ lamPer L P MW FW FS FWW FWS FSW FSS MS ∧
-          InRegion p L P MW FW FS FWW FWS FSW FSS MS ∧
-          (∀ t ∈ Ici (0 : ℝ), size L P MW FW FS FWW FWS FSW FSS t > 0) ∧
+        ∃ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
+          IsImpulsiveSolution p τ lamPer L P MW FW FS FWW FWS FSW FSS ∧
+          InRegion p L P MW FW FS FWW FWS FSW FSS ∧
+          (∀ t ∈ Ici (0 : ℝ), 0 < size L P MW FW FS FWW FWS FSW FSS t) ∧
           ∀ t ∈ Ici (0 : ℝ), L (t + τ) = L t ∧ P (t + τ) = P t ∧ MW (t + τ) = MW t ∧
             FW (t + τ) = FW t ∧ FS (t + τ) = FS t ∧ FWW (t + τ) = FWW t ∧
             FWS (t + τ) = FWS t ∧ FSW (t + τ) = FSW t ∧ FSS (t + τ) = FSS t
