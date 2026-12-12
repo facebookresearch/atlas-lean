@@ -1,6 +1,6 @@
 # When the translates of one function span a dense subspace of $L^2$
 
-Let $n\ge1$ and let $f\in L^2(\mathbb R^n;\mathbb C)$ with Lebesgue measure. Write $T_af(x)=f(x-a)$ and let $\widehat f$ be its unitary Fourier transform. Then
+Let $n\ge1$ and let $f\in L^2(\mathbb R^n;\mathbb C)$ with Lebesgue measure. Write $T_af(x)=f(x-a)$ and let $\widehat f$ be its unitary Fourier transform in the cycles-per-unit convention (kernel $e^{-2\pi i x\cdot\xi}$ on integrable functions). Then
 
 $$\overline{\operatorname{span}_{\mathbb C}\{T_af:a\in\mathbb R^n\}}^{\,L^2}=L^2(\mathbb R^n;\mathbb C)
 \quad\Longleftrightarrow\quad \widehat f(\xi)\ne0\text{ for almost every }\xi.$$
@@ -10,7 +10,7 @@ The span uses finite linear combinations and the closure is in norm. The criteri
 ## Depends on
 
 - [Translation, modulation, and time-frequency shift operators](time-frequency-shift-operators.md): use spatial translations only, with all real translation parameters.
-- [$L^2$ Fourier transforms as limits of integrals over balls](l2-fourier-transforms-as-limits-of-integrals-over-balls.md): the forward and inverse transforms are defined on all of $L^2$, without assuming $f$ integrable.
+- [$L^2$ Fourier transforms as limits of integrals over balls](l2-fourier-transforms-as-limits-of-integrals-over-balls.md): the linked forward transform $\mathcal F_2$ uses angular frequency; in this page’s convention $\widehat f(\xi)=(2\pi)^{n/2}(\mathcal F_2 f)(2\pi\xi)$ almost everywhere. This dilation preserves null sets.
 
 ## Proof depends on
 
@@ -28,4 +28,4 @@ The span uses finite linear combinations and the closure is in norm. The criteri
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=206), AMS Graduate Studies in Mathematics 157 (2014), §7.1, Problem 7.7 (Wiener), p. 194. The equivalence is posed as an exercise; its hint points to Lemma 7.2, (7.5), p. 188, and the orthogonal-complement criterion. Theorem 7.5, p. 190, gives the unitary transform; Lemma 7.7, p. 191, proves injectivity on integrable functions. The argument above verifies the equivalence.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=206), AMS Graduate Studies in Mathematics 157 (2014), §7.1, Problem 7.7 (Wiener), p. 194. The equivalence is posed as an exercise in Problem 7.7; its hint points to Lemma 7.2, (7.5), p. 188, and the orthogonal-complement criterion. Theorem 7.5, p. 190, gives the unitary transform; Lemma 7.7, p. 191, proves injectivity on integrable functions. The argument above verifies the equivalence.
