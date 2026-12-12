@@ -25,10 +25,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
-public import WantedExt.Complexity.NPComplete.RootedDirectedPathGraphCompletionWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitRootedDirectedPathGraphsDefs
 
 @[expose] public section
 
@@ -56,7 +53,7 @@ Hamiltonian circuit is a polynomial certificate (a yes-instance has `n ≤ |E|`)
 directed path graphs are recognized in polynomial time (Gavril).
 
 The instance, the graph and the question are those of HAMILTONIAN CIRCUIT
-(`HamiltonianCycleUndirectedWanted`), reused unchanged as in
+(`HamiltonianCycleUndirectedDefs`), reused unchanged as in
 `HamiltonianCircuitDirectedPathGraphsWanted`: a vertex count `n` and an edge list on `Fin n`,
 the parent's well-formedness (`0 < n` and a simple edge list), and the question
 `HamiltonianCycleUndirected.HamiltonianCycleUndirectedFeasible` (`3 ≤ n` and Mathlib's
@@ -77,22 +74,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (`0 < n`, simple
-edge list) whose graph is a rooted directed path graph. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ IsRootedDirectedPathGraph (Graph i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT for rooted directed path graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitRootedDirectedPathGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
-
-/-- **HAMILTONIAN CIRCUIT for rooted directed path graphs is NP-complete.** Source: Panda and
-Pradhan (2008); Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022). -/
+/-- **HAMILTONIAN CIRCUIT for rooted directed path graphs is NP-complete.** Claimed by Panda and
+Pradhan (2008); Bergougnoux and Jaffke (IPEC 2025, §2.1) give a counterexample to that
+reduction, so this statement currently has no accepted proof. See also Johnson (1985), Table 1;
+de Figueiredo, de Melo, Sasaki and Silva (2022). -/
 public theorem_wanted hamiltonianCircuitRootedDirectedPathGraphs_npComplete :
     hamiltonianCircuitRootedDirectedPathGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,

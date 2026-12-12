@@ -204,8 +204,10 @@ lemma nonempty_equiv_iff_character_eq {G V W : Type*} [Group G] [Fintype G] [Add
   exact one_ne_zero h1
 
 open scoped Classical in
-/-- Schur's lemma as a count: an irreducible `τ` contains an irreducible `σ` once if they are
-isomorphic and zero times otherwise. -/
+/-- **Multiplicity of one irreducible representation in another.** Schur's lemma as a count: let `G`
+be a finite group and let `σ` and `τ` be irreducible representations of `G` on finite-dimensional
+complex vector spaces. The multiplicity of `σ` in `τ` (the dimension of the space of `G`-equivariant
+linear maps from `σ` to `τ`) is `1` if `σ` and `τ` are isomorphic and `0` otherwise. -/
 lemma irrepMultiplicity_of_isIrreducible {G V W : Type*} [Group G] [Fintype G] [AddCommGroup V]
     [Module ℂ V] [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
     (σ : Representation ℂ G W) (τ : Representation ℂ G V) [IsIrreducible σ] [IsIrreducible τ] :
