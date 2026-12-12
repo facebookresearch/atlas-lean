@@ -22,9 +22,9 @@ totality of both.
 ## Remarks
 
 The source's claims beyond the statement above. "Indeed, nearly all of the lenses we define are very well behaved (if
-their lens arguments are), the only exceptions being map, flatten, merge, and conditionals" (Section 4, p. 12).
-"Another point to note about map is that it does not obey the PutPut law." (Section 5, p. 22). "One final point about
-flatten is that it does not obey PutPut." (Section 9, p. 48).
+their lens arguments are), the only exceptions being map, flatten, merge, and conditionals" (Section 4, p. 12 of the authors' final version).
+"Another point to note about map is that it does not obey the PutPut law." (Section 5, p. 22 there). "One final point about
+flatten is that it does not obey PutPut." (Section 9, p. 48 there).
 
 ## Depends on
 
@@ -39,5 +39,5 @@ flatten is that it does not obey PutPut." (Section 9, p. 48).
 
 ## Sources
 
-- J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, <https://doi.org/10.1145/1232420.1232424>; authors' final version, <https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf>, Section 4, Lemma 4.3 (well-behavedness) and Lemma 4.4 (totality) (p. 13), and Lemma 3.20 (p. 11).
-- J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", full version with Appendix A, authors' copy of 1 March 2006, <https://www.cis.upenn.edu/~bcpierce/papers/lenses-full.pdf>, the proofs of Lemmas 4.3 and 4.4 in Appendix A (pp. 66–67).
+- J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, <https://doi.org/10.1145/1232420.1232424>; authors' final version, <https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf>, Section 4, Lemma 4.3 (well-behavedness) and Lemma 4.4 (totality) (p. 13 of the authors' final version), and Lemma 3.20 (p. 11 there).
+- J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", full version with Appendix A, authors' copy of 1 March 2006, <https://www.cis.upenn.edu/~bcpierce/papers/lenses-full.pdf>, the proofs of Lemmas 4.3 and 4.4 in Appendix A (pp. 66–67), which check the laws, the type conditions and totality but not conventions 1–4 for the composite.
