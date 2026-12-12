@@ -24,26 +24,36 @@ $$
 
 and let $Y$ be the martingale limit of $e^{-\lambda t}Z(t)$.
 
-**Theorem.** For almost every surviving realization $\omega$:
+**Theorem.** For almost every surviving realization $\omega$, all of the following limits hold.
 
-1. $e^{-\lambda t}Z(t)\to Y$ as $t\to\infty$;
-2. for every $j\ge1$,
-   $$
-   e^{-\lambda t}S_j(t)\longrightarrow \nu Yc_j,
-   \qquad
-   c_j=\int_0^\infty e^{-\lambda s}p_j(s)\,ds;
-   $$
-3. for every $j\ge1$,
-   $$
-   \frac{S_j(\tau_N)}{N}\longrightarrow\nu c_j
-   \qquad\text{as }N\to\infty;
-   $$
-4. writing
-   $$
-   c_M=\int_0^\infty e^{-\lambda s}\bigl(1-p_0(s)\bigr)\,ds,
-   $$
-   one has $e^{-\lambda t}M(t)\to\nu Yc_M$ as $t\to\infty$;
-5. $M(\tau_N)/N\to\nu c_M$ as $N\to\infty$.
+**1. Population growth.** As $t\to\infty$,
+$e^{-\lambda t}Z(t)\to Y$.
+
+**2. Fixed-time spectrum.** For every $j\ge1$,
+
+$$
+e^{-\lambda t}S_j(t)\longrightarrow \nu Yc_j,
+\qquad
+c_j=\int_0^\infty e^{-\lambda s}p_j(s)\,ds.
+$$
+
+**3. Fixed-size spectrum.** For every $j\ge1$,
+
+$$
+\frac{S_j(\tau_N)}{N}\longrightarrow\nu c_j
+\qquad\text{as }N\to\infty.
+$$
+
+**4. Fixed-time burden.** Writing
+
+$$
+c_M=\int_0^\infty e^{-\lambda s}\bigl(1-p_0(s)\bigr)\,ds,
+$$
+
+one has $e^{-\lambda t}M(t)\to\nu Yc_M$ as $t\to\infty$.
+
+**5. Fixed-size burden.** As $N\to\infty$,
+$M(\tau_N)/N\to\nu c_M$.
 
 ## Remarks
 
