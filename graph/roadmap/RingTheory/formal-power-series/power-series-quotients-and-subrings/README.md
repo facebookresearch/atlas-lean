@@ -2,6 +2,7 @@
 
 Quotients of power-series rings and their base change, two-variable initial forms and branches, coordinates on towers, formal group law maps, symmetric series, fixed and descended subrings, and integrality of coefficients.
 
+- [Renaming and forgetting formal series variables](renaming-and-forgetting-formal-series-variables/README.md)
 - [Blockwise symmetric formal power series](blockwise-symmetric-formal-power-series/README.md)
 - [Homomorphisms and isomorphisms of formal group laws](homomorphisms-and-isomorphisms-of-formal-group-l/README.md)
 - [Initial forms of two-variable power series](initial-forms-of-two-variable-power-series/README.md)
