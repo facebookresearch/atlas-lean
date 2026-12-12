@@ -32,10 +32,14 @@ is the identity, and its real conserved quantities are the functions constant on
 they form a real algebra whose dimension is the number of cycles. A law that is not injective
 has a state with no predecessor and two distinct states with a common successor.
 
+## Main definitions
+
+- `Function.conservedQuantities`: the subalgebra of functions `Q` with `Q ∘ F = Q`.
+
 ## Main results
 
-- `Function.conservedQuantities`: the subalgebra of real functions `Q` with `Q ∘ F = Q`.
-- `Function.reversible_laws_finite_state_space`: the four statements above.
+- `Function.reversible_laws_finite_state_space`: the four statements above, for real-valued
+  conserved quantities.
 
 ## References
 
@@ -55,21 +59,22 @@ open Set
 
 variable {S : Type*}
 
-/-- The real conserved quantities of a law `F : S → S`: the functions `Q : S → ℝ` with
-`Q ∘ F = Q`, as a subalgebra of the real algebra of all functions `S → ℝ`. -/
-@[expose] def conservedQuantities (F : S → S) : Subalgebra ℝ (S → ℝ) where
+/-- The conserved quantities of a law `F : S → S` with values in an `R`-algebra `A`: the
+functions `Q : S → A` with `Q ∘ F = Q`, as an `R`-subalgebra of all functions `S → A`. -/
+@[expose] def conservedQuantities (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
+    (F : S → S) : Subalgebra R (S → A) where
   carrier := {Q | Q ∘ F = Q}
-  mul_mem' {Q R} (hQ : Q ∘ F = Q) (hR : R ∘ F = R) := funext fun s => by
+  mul_mem' {P Q} (hP : P ∘ F = P) (hQ : Q ∘ F = Q) := funext fun s => by
     simp only [comp_apply, Pi.mul_apply]
-    rw [show Q (F s) = Q s from congrFun hQ s, show R (F s) = R s from congrFun hR s]
-  add_mem' {Q R} (hQ : Q ∘ F = Q) (hR : R ∘ F = R) := funext fun s => by
+    rw [show P (F s) = P s from congrFun hP s, show Q (F s) = Q s from congrFun hQ s]
+  add_mem' {P Q} (hP : P ∘ F = P) (hQ : Q ∘ F = Q) := funext fun s => by
     simp only [comp_apply, Pi.add_apply]
-    rw [show Q (F s) = Q s from congrFun hQ s, show R (F s) = R s from congrFun hR s]
+    rw [show P (F s) = P s from congrFun hP s, show Q (F s) = Q s from congrFun hQ s]
   algebraMap_mem' _ := rfl
 
 @[simp]
-theorem mem_conservedQuantities {F : S → S} {Q : S → ℝ} :
-    Q ∈ conservedQuantities F ↔ Q ∘ F = Q :=
+theorem mem_conservedQuantities {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
+    {F : S → S} {Q : S → A} : Q ∈ conservedQuantities R A F ↔ Q ∘ F = Q :=
   Iff.rfl
 
 /- For a periodic state, the states on its trajectory are those reached in fewer steps than
@@ -122,13 +127,13 @@ state `s`.
    identity of `S`, so every trajectory is periodic.
 3. Let `F` be a bijection. Then `Q` is conserved if and only if it is constant on each orbit:
    `Q t = Q s` whenever `t ∈ C(s)`. The conserved functions form the real subalgebra
-   `conservedQuantities F` of `S → ℝ`, whose dimension over `ℝ` is the number of distinct
+   `conservedQuantities ℝ ℝ F` of `S → ℝ`, whose dimension over `ℝ` is the number of distinct
    orbits, that is, of cycles.
 4. If `F` is not injective, then some state has no predecessor, and two distinct states have a
    common successor.
 
-The hypothesis `_hS` that `S` is nonempty is the source's; the proof does not use it, since every
-clause also holds for the empty set of states.
+The hypothesis `_hS` that `S` is nonempty is kept from the statement of the planned page; the
+proof does not use it, since every clause also holds for the empty set of states.
 
 Source: Y. Vorobets, MATH 433 Applied Algebra, Texas A&M University, Spring 2023, Lecture 17
 (every permutation of a finite set is a product of disjoint cycles, used in (2)) and Lecture 18
@@ -153,7 +158,7 @@ theorem reversible_laws_finite_state_space [Fintype S] (_hS : Nonempty S) (F : S
       F^[Finset.univ.lcm fun s => (range fun k : ℕ => F^[k] s).ncard] = id) ∧
     (Bijective F →
       (∀ Q : S → ℝ, Q ∘ F = Q ↔ ∀ s, ∀ t ∈ range fun k : ℕ => F^[k] s, Q t = Q s) ∧
-      Module.finrank ℝ (conservedQuantities F) =
+      Module.finrank ℝ (conservedQuantities ℝ ℝ F) =
         (range fun s => range fun k : ℕ => F^[k] s).ncard) ∧
     (¬Injective F → (∃ t, ∀ s, F s ≠ t) ∧ ∃ s₁ s₂, s₁ ≠ s₂ ∧ F s₁ = F s₂) := by
   classical
@@ -201,15 +206,15 @@ theorem reversible_laws_finite_state_space [Fintype S] (_hS : Nonempty S) (F : S
       exact Finset.dvd_lcm (Finset.mem_univ s)
     exact (isPeriodicPt_iff_minimalPeriod_dvd.mpr hdvd).eq
   · -- A conserved quantity is a function of the orbit.
-    set O : S → Set S := fun s => range fun k : ℕ => F^[k] s with hOdef
+    set O : S → Set S := fun s => range fun k : ℕ => F^[k] s
     have hO (s : S) : O (F s) = O s := range_iterate_eq_of_mem F (hper hF s) ⟨1, rfl⟩
-    have hval (Q : conservedQuantities F) (s t : S) (h : O s = O t) :
+    have hval (Q : conservedQuantities ℝ ℝ F) (s t : S) (h : O s = O t) :
         (Q : S → ℝ) s = (Q : S → ℝ) t := by
       have hs : s ∈ O t := h ▸ ⟨0, rfl⟩
       exact (hconst hF (Q : S → ℝ)).mp Q.2 t s hs
     let rep : range O → S := fun c => Classical.choose c.2
     have hrep (c : range O) : O (rep c) = c := Classical.choose_spec c.2
-    let e : conservedQuantities F ≃ₗ[ℝ] (range O → ℝ) :=
+    let e : conservedQuantities ℝ ℝ F ≃ₗ[ℝ] (range O → ℝ) :=
       { toFun := fun Q c => (Q : S → ℝ) (rep c)
         map_add' := fun _ _ => rfl
         map_smul' := fun _ _ => rfl

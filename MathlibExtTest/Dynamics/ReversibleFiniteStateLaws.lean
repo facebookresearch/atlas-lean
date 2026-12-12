@@ -10,10 +10,11 @@ module
 
 import MathlibExt.Dynamics.ReversibleFiniteStateLaws
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+import Mathlib.Dynamics.PeriodicPts.Defs
 import Mathlib.Data.Fintype.Card
 
-/-! Concrete laws for the reversible-law theorem: one cycle of length two, the identity law
-with every state fixed, and a law that merges two states. -/
+/-! Concrete laws for the reversible-law theorem: one cycle of length two, cycles of lengths
+two and three, the identity law with every state fixed, and a law that merges two states. -/
 
 namespace ReversibleFiniteStateLawsTest
 
@@ -35,7 +36,7 @@ private theorem range_flip (s : Bool) : (range fun k : ℕ => flip^[k] s) = univ
 -- constants are conserved, a one-dimensional algebra.
 private theorem flip_one_cycle :
     (∀ s, (range fun k : ℕ => flip^[k] s).ncard = 2) ∧ flip^[2] = id ∧
-      Module.finrank ℝ (conservedQuantities flip) = 1 := by
+      Module.finrank ℝ (conservedQuantities ℝ ℝ flip) = 1 := by
   obtain ⟨-, h2, h3, -⟩ := reversible_laws_finite_state_space ⟨true⟩ flip
   obtain ⟨-, -, -, -, hL⟩ := h2 flip_bijective
   have hcard (s : Bool) : (range fun k : ℕ => flip^[k] s).ncard = 2 := by
@@ -52,8 +53,8 @@ private theorem flip_one_cycle :
 -- The identity law fixes every state, so every function is conserved and the number of cycles
 -- is the number of states.
 private theorem id_all_fixed :
-    conservedQuantities (id : Fin 3 → Fin 3) = ⊤ ∧
-      Module.finrank ℝ (conservedQuantities (id : Fin 3 → Fin 3)) = 3 := by
+    conservedQuantities ℝ ℝ (id : Fin 3 → Fin 3) = ⊤ ∧
+      Module.finrank ℝ (conservedQuantities ℝ ℝ (id : Fin 3 → Fin 3)) = 3 := by
   obtain ⟨-, -, h3, -⟩ := reversible_laws_finite_state_space ⟨0⟩ (id : Fin 3 → Fin 3)
   refine ⟨eq_top_iff.mpr fun Q _ => mem_conservedQuantities.mpr rfl, ?_⟩
   rw [(h3 bijective_id).2]
@@ -62,6 +63,44 @@ private theorem id_all_fixed :
   simp only [hfix]
   rw [← image_univ, (singleton_injective.injOn).ncard_image, ncard_univ, Nat.card_eq_fintype_card,
     Fintype.card_fin]
+
+-- A state that returns after `p > 0` steps visits only its first `p` iterates.
+private theorem range_iterate_of_periodic {α : Type*} [DecidableEq α] (f : α → α) (x : α)
+    {p : ℕ} (hp : 0 < p) (h : f^[p] x = x) :
+    (range fun k : ℕ => f^[k] x) = ↑((Finset.range p).image fun k => f^[k] x) := by
+  ext y
+  simp only [mem_range, Finset.coe_image, Finset.coe_range, mem_image, mem_Iio]
+  constructor
+  · rintro ⟨k, rfl⟩
+    exact ⟨k % p, Nat.mod_lt _ hp, IsPeriodicPt.iterate_mod_apply h k⟩
+  · rintro ⟨k, -, rfl⟩
+    exact ⟨k, rfl⟩
+
+private def twoThree : Fin 5 → Fin 5 := ![1, 0, 3, 4, 2]
+
+-- Cycles of lengths two and three: the common power is their least common multiple six,
+-- although neither cycle length alone returns every state.
+private theorem twoThree_lcm :
+    (∀ s, (range fun k : ℕ => twoThree^[k] s).ncard = if s.val < 2 then 2 else 3) ∧
+      twoThree^[6] = id ∧ twoThree^[2] ≠ id ∧ twoThree^[3] ≠ id := by
+  have hb : Bijective twoThree := by decide
+  obtain ⟨-, h2, -, -⟩ := reversible_laws_finite_state_space ⟨0⟩ twoThree
+  obtain ⟨-, -, -, -, hL⟩ := h2 hb
+  have hcard (s : Fin 5) :
+      (range fun k : ℕ => twoThree^[k] s).ncard = if s.val < 2 then 2 else 3 := by
+    by_cases hs : s.val < 2
+    · have hp : twoThree^[2] s = s := by revert s; decide
+      have hc : ((Finset.range 2).image fun k => twoThree^[k] s).card = 2 := by revert s; decide
+      rw [range_iterate_of_periodic twoThree s (by decide) hp, ncard_coe_finset, hc]
+      simp only [hs, ↓reduceIte]
+    · have hp : twoThree^[3] s = s := by revert s; decide
+      have hc : ((Finset.range 3).image fun k => twoThree^[k] s).card = 3 := by revert s; decide
+      rw [range_iterate_of_periodic twoThree s (by decide) hp, ncard_coe_finset, hc]
+      simp only [hs, ↓reduceIte]
+  have hlcm : (Finset.univ.lcm fun s => (range fun k : ℕ => twoThree^[k] s).ncard) = 6 := by
+    simp only [hcard]
+    decide
+  exact ⟨hcard, hlcm ▸ hL, by decide, by decide⟩
 
 private def collapse : Bool → Bool := fun _ => false
 
