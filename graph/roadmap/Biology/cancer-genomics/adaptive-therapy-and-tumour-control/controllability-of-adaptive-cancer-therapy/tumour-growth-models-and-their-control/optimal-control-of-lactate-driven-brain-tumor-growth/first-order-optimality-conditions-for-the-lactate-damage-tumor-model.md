@@ -25,7 +25,7 @@ $$-\int_Q \varphi^*\Big(1 - \frac{\varphi^*}{N}\Big)(\chi_1 - \chi_1^*)\, q + \i
 
 ## Depends on
 
-- [Existence of optimal chemotherapy and lactate-targeting controls](existence-of-optimal-controls-for-the-lactate-damage-tumor-model.md)
+- [Existence of optimal chemotherapy and lactate-targeting controls](../../exists-optimal-control.md)
 
 ## Remarks
 
