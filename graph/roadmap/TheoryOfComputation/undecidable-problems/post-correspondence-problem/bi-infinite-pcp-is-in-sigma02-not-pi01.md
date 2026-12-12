@@ -15,16 +15,15 @@ $$
 and the finite lists of morphism images, the set of codes of instances with a solution to
 $\mathbb Z\mathrm{PCP}$ belongs to $\Sigma^0_2\setminus\Pi^0_1$.
 
-Uniformly in the code of $(S,n,m,h,g)$, existence of a solution at the fixed shift $S$ is a
-$\Pi^0_1$ property. An unrestricted instance is positive exactly when there exists an integer
-$S$ for which that uniformly coded fixed-shift instance is positive, giving the $\Sigma^0_2$ upper
-bound. On the other hand, the halting problem many-one reduces to $\mathbb Z\mathrm{PCP}$, so
-$\Sigma^0_1$-hardness and closure under computable precomposition exclude membership in
-$\Pi^0_1$.
+## Expansion
 
-The source states the morphism problem without spelling out the output origin or the case where
-erasing images fail to concatenate to a bi-infinite word. The fixed boundary and
-bi-infinite-image requirement above make its literal equality at all positions unambiguous.
+The intended upper bound existentially quantifies the shift over the uniform fixed-shift
+$\Pi^0_1$ predicate, but the cited fixed-shift argument does not cover erasing morphisms. To make
+this claim ready, either cite a source that proves the upper bound for arbitrary, possibly erasing
+morphisms under the fixed-origin and bi-infinite-image conventions above, or restrict the problem to
+nonerasing morphisms. Under a nonerasing restriction, a source must also show that the 2017 halting
+reduction produces only nonerasing instances before its hardness result can exclude membership in
+$\Pi^0_1$.
 
 ## Depends on
 

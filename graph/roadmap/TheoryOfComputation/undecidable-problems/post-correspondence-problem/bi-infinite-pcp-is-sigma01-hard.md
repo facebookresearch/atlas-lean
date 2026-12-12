@@ -38,7 +38,7 @@ $\Sigma^0_1$ predicate to halting gives the stated hardness.
 - Vesa Halava, Tero Harju and Esa Sahla, "A new proof for undecidability of the bi-infinite Post
   correspondence problem", *Fundamenta Informaticae* 154(1–4) (2017), 167–176,
   doi:[10.3233/FI-2017-1558](https://doi.org/10.3233/FI-2017-1558). This is the reduction source;
-  no open-access copy was located for this edit.
+  it was not read.
 - Olivier Finkel, Vesa Halava, Tero Harju and Esa Sahla, "On bi-infinite and conjugate post
   correspondence problems", *RAIRO - Theoretical Informatics and Applications* 57 (2023),
   article 7, doi:[10.1051/ita/2023008](https://doi.org/10.1051/ita/2023008): the proof of

@@ -19,16 +19,18 @@ $$
 alphabets and finite lists of morphism images, the set of codes of tuples $(S,n,m,h,g)$ whose
 fixed-shift instance has a solution belongs to $\Pi^0_1$.
 
-The source folds a candidate bi-infinite sequence into an $\omega$-word over
-$A_n\times A_n$ and, uniformly from the fixed shift and the morphism data, constructs a
-deterministic Turing machine with $1'$ acceptance whose accepted $\omega$-words are exactly the
-solution codes. This is an effective $\Pi^0_1$ set of $\omega$-words, and the source invokes that
-nonemptiness of such a set is a $\Pi^0_1$ property.
+## Expansion
 
-The source states Problem 5.1 for arbitrary morphisms and does not spell out the output origin or
-the case where erasing images fail to concatenate to a bi-infinite word. The fixed boundary and
-bi-infinite-image requirement above make its literal equality “for all positions $i\in\mathbb Z$”
-unambiguous.
+The published proof folds a candidate bi-infinite sequence into an $\omega$-word over
+$A_n\times A_n$ and sketches a uniform deterministic Turing machine with $1'$ acceptance. It does
+not address letters whose images are empty. The claim needs either a source proving the uniform
+$\Pi^0_1$ upper bound for arbitrary, possibly erasing morphisms under the fixed-origin and
+bi-infinite-image conventions above, or a restriction to nonerasing morphisms supported by a source.
+The unrestricted hierarchy page that depends on this result must use the same resolved convention.
+
+Problem 5.1 asks for equality “for all $i\in\mathbb Z$”; the earlier Problem 1.2 describes equality
+“for all positions $i\in\mathbb Z$”. Neither passage spells out the output origin or what an erasing
+morphism must do to define a bi-infinite image.
 
 ## Depends on
 
