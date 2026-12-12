@@ -167,8 +167,8 @@ $0\le i\le k$, either both or neither of $x,y$ are multiples of $2^i d$.
 A nonzero residue modulo $d$ needs no further information. In residue zero the distinguishing
 quantity is the largest $i\le k$ with $2^i d\mid x$; it equals $k$ at $x=0$.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(j), p.
-21 (PDF p. 56),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 1(j), p. 21 of Lecture 3 (PDF p. 56),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for a DFA for binary multiples of seven. The suffix equivalence for modulus
 $2^k d$ with $d$ odd, allowing padding and assigning zero to the empty word, is proved here. -/
@@ -237,8 +237,8 @@ $k$ a natural number. Among complete DFAs on the binary digits recognizing divis
 $2^k d$, the least number of states is $d+k$, counting the start state. Inputs are read most
 significant digit first, with arbitrary leading zeroes, and the empty input denotes zero.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 1(j), p.
-21 (PDF p. 56),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 1(j), p. 21 of Lecture 3 (PDF p. 56),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for recognition of binary multiples of seven, not for the smallest machine.
 The exact $d+k$ state minimum for modulus $2^k d$ with $d$ odd and the stated numeral
