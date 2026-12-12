@@ -49,7 +49,6 @@ theorem population_identity_and_bounds {Ω : Type*} [MeasurableSpace Ω]
     (hD : MeasurableSet D) (hA : MeasurableSet A) (ha : P A ≠ 0) :
     let π := estimate (P.real D) ((P[|D]).real A) (P.real A)
     π = (P[|A]).real D ∧ π ∈ Set.Icc (0 : ℝ) 1 := by
-  haveI : IsProbabilityMeasure (P[|A]) := cond_isProbabilityMeasure ha
   have h := congrArg ENNReal.toReal (cond_eq_inv_mul_cond_mul hA hD P)
   simp only [ENNReal.toReal_mul, ENNReal.toReal_inv] at h
   dsimp only
@@ -60,7 +59,9 @@ theorem population_identity_and_bounds {Ω : Type*} [MeasurableSpace Ω]
   refine ⟨heq, ?_⟩
   rw [heq]
   refine ⟨ENNReal.toReal_nonneg, ?_⟩
-  simpa using (measureReal_mono (μ := P[|A]) (Set.subset_univ D))
+  rw [Measure.real, cond_apply hA, ENNReal.toReal_mul, ENNReal.toReal_inv, ← div_eq_inv_mul]
+  exact (div_le_one (ENNReal.toReal_pos ha (measure_ne_top P A))).2
+    (measureReal_mono Set.inter_subset_left)
 
 /-- Substituting observed counts `xD, xC, xA` and sample sizes `nD, nC, nA` gives
 `(xD * xC * nA) / (xA * nD * nC)`. This algebraic equality also holds at zero counts
@@ -136,6 +137,7 @@ theorem adjustedLimits_bounds (n : Fin 3 → ℕ) (x : (i : Fin 3) → Fin (n i 
   dsimp only [adjustedLimits]
   refine ⟨lt_min zero_lt_one (Real.exp_pos _), min_le_min_left 1 (Real.exp_le_exp.mpr ?_),
     min_le_left ..⟩
-  exact sub_le_add_of_nonneg_right (mul_nonneg hz (Real.sqrt_nonneg _))
+  exact (sub_le_self _ (mul_nonneg hz (Real.sqrt_nonneg _))).trans
+    (le_add_of_nonneg_right (mul_nonneg hz (Real.sqrt_nonneg _)))
 
 end StatisticalGenetics.Penetrance

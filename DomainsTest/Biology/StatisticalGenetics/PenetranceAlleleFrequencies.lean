@@ -28,6 +28,14 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
   simp only [MeasureTheory.Measure.real, ProbabilityTheory.cond_apply_self ha
     (MeasureTheory.measure_ne_top P A), ENNReal.toReal_one]
 
+-- The graph's unadjusted interval and the paper's implemented interval are different objects.
+example : logInterval (fun _ ↦ 1) (fun _ ↦ 5) 2 = {1} := by
+  simp [logInterval, estimate]
+
+-- The half-count adjustment still gives finite, nonzero limits when no carriers were observed.
+example : 0 < (adjustedLimits (fun _ ↦ 10) (fun _ ↦ 0) 2).1 :=
+  (adjustedLimits_bounds _ _ (by norm_num)).1
+
 -- A zero-width interval identifies precisely the center on the original scale.
 example {π : ℝ} (hπ : 0 < π) (m : ℝ) :
     π ∈ Set.Icc (Real.exp (m - 0)) (Real.exp (m + 0)) ↔ m = Real.log π := by
