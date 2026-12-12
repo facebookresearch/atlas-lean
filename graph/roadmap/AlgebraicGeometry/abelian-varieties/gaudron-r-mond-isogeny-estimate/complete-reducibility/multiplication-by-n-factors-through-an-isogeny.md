@@ -7,14 +7,15 @@ and $A[n] = \operatorname{Ker}(n_A)$.
 
 1. If $\operatorname{Ker}(\alpha) \subset A[n]$, then $n_A$ factors through $\alpha$: there is a
    homomorphism $\beta \colon B \to A$ with $\beta \circ \alpha = n_A$.
-2. For $n = \deg(\alpha)$, $\operatorname{Ker}(\alpha) \subset A[n]$, and $n_A = \beta \circ \alpha$
-   with $\beta \colon B \to A$ an isogeny.
+2. For $n = \deg(\alpha)$, so that $\operatorname{Ker}(\alpha) \subset A[n]$ by
+   [The kernel of an isogeny is killed by its degree](kernel-of-an-isogeny-is-killed-by-its-degree.md),
+   $n_A = \beta \circ \alpha$ with $\beta \colon B \to A$ an isogeny.
 
 ## Remarks
 
 The source's claims beyond the statement above. J. S. Milne, *Abelian Varieties*, course notes,
 version 2.00 (2008), Chapter I, Remark 8.6, p. 36, also states that the degrees of $\alpha$ and
-$\beta$ multiply to $n^{2g}$.
+$\beta$ multiply to $n^{2g}$, where $g = \dim A$.
 
 ## Depends on
 
@@ -30,6 +31,9 @@ $\beta$ multiply to $n^{2g}$.
 
 - [An isogeny is the quotient by its kernel](isogeny-is-the-quotient-by-its-kernel.md), for
   $\beta$ in 1
+- [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md)
+  (its item 1; J. S. Milne, *Abelian Varieties*, course notes, Chapter I, Corollary 1.2, p. 9),
+  for $\beta$ being a homomorphism, as $\beta(0) = 0$
 - [The kernel of an isogeny is killed by its degree](kernel-of-an-isogeny-is-killed-by-its-degree.md),
   for the inclusion in 2
 - [Multiplication by n is finite, flat and surjective](../../isogenies-over-a-field/multiplication-by-n-is-finite-flat-and-surjective.md),
