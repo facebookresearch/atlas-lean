@@ -248,6 +248,56 @@ instance {n : ℕ} (p : n.Partition) (m s : ℕ) (h : ℤ) :
     Decidable (IsFixedColumnHook p m s h) := by
   unfold IsFixedColumnHook; infer_instance
 
+open Finset in
+/-- **A row length read off a sorted decomposition of the parts.** Let $\lambda$ be a partition
+of $n$ and $a$ a natural number, and suppose that the multiset of parts of $\lambda$ is the union
+of the entries of a list $u$, the number $a$, the entries of a list $v$ and a multiset $c$, where
+every entry of $u$ is at least $a$ and every entry of $v$ and of $c$ is at most $a$. Then the row
+length $\lambda_{|u| + 1}$, with $|u|$ the length of $u$, equals $a$. -/
+theorem partitionRowLen_eq_of_parts_eq {n a : ℕ} (p : n.Partition) (u v : List ℕ)
+    (c : Multiset ℕ) (hp : p.parts = ↑(u ++ a :: v) + c) (hu : ∀ x ∈ u, a ≤ x)
+    (hv : ∀ x ∈ v, x ≤ a) (hc : ∀ x ∈ c, x ≤ a) :
+    partitionRowLen p (u.length + 1) = a := by
+  have han : a ≤ n := Nat.Partition.le_of_mem_parts (p := p) (by simp [hp])
+  have cols : ((Icc 1 n).filter (fun j => u.length + 1 ≤ partitionColLen p j)) = Icc 1 a := by
+    ext j
+    simp only [mem_filter, mem_Icc]
+    unfold partitionColLen
+    rw [hp, Multiset.filter_add, Multiset.filter_coe, Multiset.card_add, Multiset.coe_card,
+      List.filter_append, List.length_append]
+    by_cases hj : j ≤ a
+    · have e : u.filter (fun b => decide (j ≤ b)) = u :=
+        List.filter_eq_self.mpr fun b hb => decide_eq_true (hj.trans (hu b hb))
+      simp [e, hj, hj.trans han]
+      omega
+    · have e : v.filter (fun b => decide (j ≤ b)) = [] :=
+        List.filter_eq_nil_iff.mpr fun b hb h => hj ((of_decide_eq_true h).trans (hv b hb))
+      have ec : c.filter (j ≤ ·) = 0 := Multiset.filter_eq_nil.mpr
+        (fun x hx h => hj (h.trans (hc x hx)))
+      simp [hj, e, ec, List.length_filter_le]
+  rw [partitionRowLen, cols, Nat.card_Icc]
+  omega
+
+open Finset in
+/-- **A row that reaches column $m$ lies within column $m$.** Let $\lambda$ be a partition of $n$
+and let $m \ge 1$ and $r$ be natural numbers with $m \le \lambda_r$. Then $r \le \lambda'_m$. -/
+theorem le_partitionColLen_of_le_partitionRowLen {n m r : ℕ} (p : n.Partition) (hm : 1 ≤ m)
+    (h : m ≤ partitionRowLen p r) : r ≤ partitionColLen p m := by
+  by_contra! hlt
+  have hs : ((Icc 1 n).filter (fun j => r ≤ partitionColLen p j)) ⊆ Icc 1 (m - 1) := by
+    intro j hj
+    obtain ⟨hj, hcol⟩ := mem_filter.mp hj
+    refine mem_Icc.mpr ⟨(mem_Icc.mp hj).1, ?_⟩
+    by_contra! hmj
+    have hmono : partitionColLen p j ≤ partitionColLen p m :=
+      Multiset.card_le_card (Multiset.monotone_filter_right _
+        (fun _ h => (by omega : m ≤ j).trans h))
+    omega
+  have hc := card_le_card hs
+  rw [Nat.card_Icc] at hc
+  change partitionRowLen p r ≤ _ at hc
+  omega
+
 end
 
 namespace FixedColumnHookBijection
