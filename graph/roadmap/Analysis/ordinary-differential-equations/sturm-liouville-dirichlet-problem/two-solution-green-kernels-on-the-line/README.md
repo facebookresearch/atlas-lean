@@ -3,4 +3,5 @@
 - [Left branch of the Green kernel](kernel-of-le.md)
 - [Right branch of the Green kernel](kernel-of-lt.md)
 - [Diagonal value of a two-solution Green kernel](kernel-self.md)
+- [What the diagonal of a Dirichlet Green kernel determines](what-the-diagonal-of-a-dirichlet-green-kernel-detects.md)
 - [Derivative jump of the Green kernel at the diagonal](deriv-within-kernel-jump.md)
