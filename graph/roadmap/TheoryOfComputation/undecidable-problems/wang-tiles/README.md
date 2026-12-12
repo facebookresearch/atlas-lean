@@ -23,6 +23,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 - [Domino problem on groups](domino-problem-on-groups/README.md)
 - [The domino problem for slightly more than nm allowed n×m patterns is undecidable](the-domino-problem-for-slightly-more-than-nm-all.md)
 - [From k Wang bars to Wang tiles of color deficiency k − 1](transfer-from-wang-bars-to-wang-tiles.md)
+- [Twenty-nine Wang bars with four colors on their vertical sides](twenty-nine-wang-bars-with-four-vertical-colors.md)
 - [The domino problem is undecidable for Wang tile sets of color deficiency 25](domino-problem-at-color-deficiency-25.md)
 - [The domino problem on sets of tilings](domino-problem-on-sets-of-tilings/README.md)
 - [The infinite ribbon problem is undecidable](the-infinite-ribbon-problem-is-undecidable.md)
