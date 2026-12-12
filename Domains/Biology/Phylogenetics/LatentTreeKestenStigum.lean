@@ -464,7 +464,8 @@ theorem supercritical_log_ratio {r : ℝ} (hr : 1 < r) (hr₂ : r < 2) :
   exact (hlog.div_const 2).congr fun h => (hratio h).symm
 
 /-- If the empirical product mean `x` is within `m(1−exp(−ε))` of a positive population
-mean `m` (this strict radius condition forces `ε>0`), then `x>0` and `-log x` differs from `-log m` by less than `ε`.
+mean `m` (the radius condition forces `ε>0`), then `x>0` and the negative logarithms differ
+by less than `ε`.
 
 Sources: Mossel, Roch and Sly, proof of Proposition 1 (arXiv:1109.4668); the explicit
 relative-error radius is derived here. -/
