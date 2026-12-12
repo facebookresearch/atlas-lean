@@ -24,23 +24,31 @@ and maximum-cost approximation predicates, with their defining equivalences
 
 ## Main definitions
 
+* `MetricFacilityLocationWanted.Mechanism`: a randomized mechanism, with Borel lotteries.
+* `MetricFacilityLocationWanted.agentCost`: an agent's expected distance to the facility.
+* `MetricFacilityLocationWanted.IsStrongGroupStrategyproof`: no coalition gains weakly for all
+  members and strictly for some.
 * `MetricFacilityLocationWanted.facilityLocationModel`: the four predicates.
+
+## Main statements
+
+* `MetricFacilityLocationWanted.isGroupStrategyproof_of_isStrongGroupStrategyproof`: on
+  deterministic real-line mechanisms, the stronger coalitional condition implies the all-strict
+  one of `FacilityLocation`.
 
 ## Implementation notes
 
 * The declarations keep the full names, statements and docstrings they had in the wanted module
   `WantedExt/GameTheory/MetricFacilityLocationWanted.lean`, so that their pages stay linked;
   hence the namespace `MetricFacilityLocationWanted`.
-* `facilityLocationModel` keeps the wanted statement's binders `[Nonempty ι]`, `[Nonempty G]` and
-  `[BorelSpace G]`, which its four predicates do not use, so it carries
-  `@[nolint unusedArguments]`.
 * `MathlibExt.GameTheory.MetricFacilityLocation` restricts lotteries to probability mass
   functions; its `socialCost` and `maxCost` are reused here.
 
 ## References
 
 * N. Alon, M. Feldman, A. D. Procaccia and M. Tennenholtz, *Strategyproof Approximation
-  Mechanisms for Location on Networks*, arXiv:0907.2049 (2009), Section 2.
+  Mechanisms for Location on Networks*, arXiv:0907.2049v1 (2009), Section 2 (pp. 4–5), the
+  version read.
 -/
 
 @[expose] public section
@@ -88,31 +96,34 @@ public theorem isGroupStrategyproof_of_isStrongGroupStrategyproof {ι : Type*}
   obtain ⟨i, hi⟩ := hne
   exact h x x' S hagree ⟨fun j hj => (hlt j hj).le, i, hi, hlt i hi⟩
 
-/-- **Facility-location mechanisms on a pseudometric space.** The wanted data consist of
+/-- **Facility-location mechanisms on a pseudometric space.** The data consist of
 the strategyproofness, group strategyproofness, social-cost approximation, and maximum-cost
 approximation predicates, with their defining equivalences.
 
 A mechanism maps finitely many agents' reports to an arbitrary Borel probability measure.
 An agent's cost is expected distance from their true location. Strategyproofness forbids
 profitable unilateral misreports; group strategyproofness forbids coalitional deviations
-with weak gains for all members and a strict gain for some member. A factor-`β` approximation
-bounds expected social or maximum cost by `β` times the infimum over facility locations,
+with weak gains for all members and a strict gain for some member. A factor-$\beta$ approximation
+bounds expected social or maximum cost by $\beta$ times the infimum over facility locations,
 at every profile. The maximum is taken before expectation.
 
-The electorate and location space are nonempty; the measurable structure is Borel.
-Nonnegative extended costs allow infinite expectations, and using an infimum does not
-assume an optimal location is attained. The stronger coalitional convention refines
-`FacilityLocation.IsGroupStrategyproof` on deterministic real-line mechanisms, as proved
-above. No incentive or approximation guarantee for an arbitrary mechanism is asserted.
+The electorate and location space are nonempty; the measurable structure is Borel. The four
+predicates do not depend on these assumptions, which belong to the model. Nonnegative extended costs
+allow infinite expectations, and using an infimum does not assume an optimal location is attained.
+The stronger coalitional convention refines the all-strict coalitional condition on deterministic
+real-line mechanisms. No incentive or approximation guarantee for an arbitrary mechanism is
+asserted.
 
-Sources: Ariel D. Procaccia and Moshe Tennenholtz, *Approximate Mechanism Design without
-Money*, ACM Transactions on Economics and Computation (2013); Noga Alon, Michal Feldman,
-Ariel D. Procaccia and Moshe Tennenholtz, *Strategyproof Approximation of the Minimax on
-Networks*, Mathematics of Operations Research (2010); James Schummer and Rakesh V. Vohra,
-*Mechanism Design without Money*, Algorithmic Game Theory (2007). -/
-@[nolint unusedArguments]
-public def facilityLocationModel (ι G : Type*) [Fintype ι] [Nonempty ι]
-    [DecidableEq ι] [PseudoMetricSpace G] [Nonempty G] [MeasurableSpace G] [BorelSpace G] :
+Sources: Ariel D. Procaccia and Moshe Tennenholtz, *Approximate Mechanism Design without Money*, ACM
+Transactions on Economics and Computation (2013) (not read); Noga Alon, Michal Feldman, Ariel D.
+Procaccia and Moshe Tennenholtz, *Strategyproof Approximation of the Minimax on Networks*,
+Mathematics of Operations Research (2010) (not read; Section 2 of their arXiv preprint 0907.2049,
+*Strategyproof Approximation Mechanisms for Location on Networks*, is the version read); James
+Schummer and Rakesh V. Vohra, *Mechanism Design without Money*, Algorithmic Game Theory (2007) (not
+read). -/
+public def facilityLocationModel (ι G : Type*) [Fintype ι] [_hι : Nonempty ι]
+    [DecidableEq ι] [PseudoMetricSpace G] [_hG : Nonempty G] [MeasurableSpace G]
+    [_hB : BorelSpace G] :
     { strategyproof : Mechanism ι G → Prop //
       ∀ f, strategyproof f ↔
         ∀ (x : ι → G) (i : ι) (r : G),
