@@ -10,6 +10,10 @@ the sumset $A + A$ and product set $A \cdot A$ in $\mathbb{F}_p$ satisfy
 
 $$\max(|A + A|, |A \cdot A|) \ge c |A|^{1 + \varepsilon}.$$
 
+Because $\mathbb{F}_p$ has no nontrivial proper subfields, the subfield obstruction that occurs in composite fields $\mathbb{F}_{p^2}$ is absent. The proof argues by contradiction: assuming $|A + A|, |A \cdot A| \le |A|^{1 + \varepsilon}$ yields an approximate subring $A'$ of $\mathbb{F}_p$ via the Balog–Szemerédi–Gowers and Plünnecke–Ruzsa inequalities; examining the ratio set $(A' - A')/(A' - A')$ either covers all of $\mathbb{F}_p$ (forcing $|A'|$ near $p$ via Cauchy–Davenport) or produces a large additive/multiplicative coincidence contradicting $|A| \le p^{1-\delta}$.
+
+*Formalization note.* The Lean states only the sum-product bound for prime $p$; it does not state the proof route described above or the comparison with the subfield obstruction in $\mathbb{F}_{p^2}$.
+
 ## Expansion
 
 Proof prerequisites:
@@ -19,7 +23,7 @@ Proof prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. The prime-field hypothesis cannot be dropped: in $\mathbb{F}_{p^2}$ the prime subfield $F = \mathbb{F}_p$ has $|F + F| = |F \cdot F| = |F|$ (Bourgain, Katz and Tao, §1).
+The prime-field hypothesis cannot be dropped: in $\mathbb{F}_{p^2}$ the prime subfield $F = \mathbb{F}_p$ has $|F + F| = |F \cdot F| = |F|$ (Bourgain, Katz and Tao, §1).
 
 ## Sources
 
