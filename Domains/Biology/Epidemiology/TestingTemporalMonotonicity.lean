@@ -12,7 +12,6 @@ import MathlibExt.Probability.Statistics.ProbabilityRaising
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.MeasureTheory.Measure.Real
-import Domains.Biology.Epidemiology.SelectiveTestingInfectionBounds
 
 /-!
 # Testing and temporal monotonicity bounds on infection rates
@@ -101,20 +100,10 @@ private lemma measureReal_tested_inter {Ω : Type*} [MeasurableSpace Ω]
   rw [e₁, e₂, hspec] at h
   exact h.symm
 
-private theorem tested_upper_of_positiveResults_local
-    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    {C T R : Set Ω} (hC : MeasurableSet C) (hT : MeasurableSet T)
-    (hR : MeasurableSet R) (hRT : R ⊆ T) (L₁₀ U₁₀ : ℝ)
-    (hspec : μ[|R].real C = 1) (h₁₀ : μ[|T ∩ Rᶜ].real C ∈ Icc L₁₀ U₁₀) :
-    μ[|T].real C ≤ μ[|T].real R + U₁₀ * μ[|T].real Rᶜ := by
-  have h := Domains.Biology.Epidemiology.SelectiveTestingInfectionBounds.infectionRate_bounds
-    μ hC hT hR hRT (μ[|Tᶜ].real C) (μ[|Tᶜ].real C) L₁₀ U₁₀
-  exact ((h.2 hspec ⟨le_rfl, le_rfl⟩ h₁₀).2.2.1).1.2
-
 -- Per-date testing-monotonicity bounds: the positivity identity, the complement identity,
 -- the two forms of the untested upper bound, the tested interval, the untested interval and
 -- the population bounds.
-private theorem perDate_bounds {Ω D : Type*} [MeasurableSpace Ω] [LinearOrder D]
+private theorem perDate_bounds {Ω D : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (C T R : D → Set Ω)
     (L₁₀ U₁₀ : D → ℝ) (d : D)
     (hC : MeasurableSet (C d)) (hT : MeasurableSet (T d))
@@ -221,19 +210,12 @@ private theorem perDate_bounds {Ω D : Type*} [MeasurableSpace Ω] [LinearOrder 
           rw [keyL, eCT]
           linarith [hm10.1]
         exact le_of_mul_le_mul_right hmul hpos
-      · by_cases hmR : μ.real (R d) = 0
-        · have hmul : μ[|T d].real (C d) * μ.real (T d) ≤
-              (μ[|T d].real (R d) + U₁₀ d * (1 - μ[|T d].real (R d))) *
-                μ.real (T d) := by
-            rw [keyU, eCT]
-            linarith [hm10.2]
-          exact le_of_mul_le_mul_right hmul hpos
-        · have hpositive : μ[|R d].real (C d) = 1 := by
-            rw [ProbabilityRaising.condReal_apply hR, inter_comm, hRC, div_self hmR]
-          have hupper := tested_upper_of_positiveResults_local μ hC hT hR hRT
-            (L₁₀ d) (U₁₀ d) hpositive h₁₀
-          rw [hclaim2 hpos] at hupper
-          exact hupper
+      · have hmul : μ[|T d].real (C d) * μ.real (T d) ≤
+            (μ[|T d].real (R d) + U₁₀ d * (1 - μ[|T d].real (R d))) *
+              μ.real (T d) := by
+          rw [keyU, eCT]
+          linarith [hm10.2]
+        exact le_of_mul_le_mul_right hmul hpos
   have hclaim5 : μ[|(T d)ᶜ].real (C d) ∈ Icc 0
       (μ[|T d].real (R d) + U₁₀ d * (1 - μ[|T d].real (R d))) :=
     ⟨measureReal_nonneg, htesting.trans hclaim4.2⟩
