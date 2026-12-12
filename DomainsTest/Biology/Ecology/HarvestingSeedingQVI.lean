@@ -80,53 +80,68 @@ example : truncatedNoise fixture (fun _ (_ : Unit) => both) 0 1 0 1 () = 0 ∧
     truncatedNoise fixture (fun _ (_ : Unit) => ![2, 1]) 0 1 1 1 () = -1 := by
   norm_num [truncatedNoise, fixture, both, Matrix.smul_apply, min_def, max_def]
 
-private noncomputable def initialAtom : StieltjesFunction ℝ where
-  toFun s := if s < 0 then 0 else 1
+private noncomputable def unitAtom (τ : ℝ) : StieltjesFunction ℝ where
+  toFun s := if s < τ then 0 else 1
   mono' := by
     intro a b hab
-    by_cases h : b < 0
+    by_cases h : b < τ
     · simp [h, hab.trans_lt h]
-    · by_cases ha : a < 0 <;> norm_num [ha, h]
+    · by_cases ha : a < τ <;> norm_num [ha, h]
   right_continuous' := by
     intro s
-    by_cases hs : s < 0
-    · have hlt : ∀ᶠ t in 𝓝 s, t < 0 := Iio_mem_nhds hs
-      have he : (fun t : ℝ => if t < 0 then (0 : ℝ) else 1) =ᶠ[𝓝 s] fun _ => 0 :=
+    by_cases hs : s < τ
+    · have hlt : ∀ᶠ t in 𝓝 s, t < τ := Iio_mem_nhds hs
+      have he : (fun t : ℝ => if t < τ then (0 : ℝ) else 1) =ᶠ[𝓝 s] fun _ => 0 :=
         hlt.mono fun t ht => ite_eq_left ht
       exact (continuousAt_const.congr he.symm).continuousWithinAt
     · apply (continuousWithinAt_congr_of_mem (f := fun _ : ℝ => (1 : ℝ))
         (fun t ht => ite_eq_right (not_lt.mpr ((le_of_not_gt hs).trans ht))) (le_rfl : s ≤ s)).2
       exact continuousWithinAt_const
 
-example : controlJump (fun (_ : Unit) (_ : Species 1) => initialAtom) 0 () 0 = 1 := by
-  unfold controlJump
-  rw [StieltjesFunction.measure_singleton]
-  have hh : Tendsto (fun t : ℝ => (initialAtom t : ℝ)) (𝓝[<] (0 : ℝ)) (𝓝 (0 : ℝ)) := by
-    have hlt : ∀ᶠ t in 𝓝[<] (0 : ℝ), t < 0 := self_mem_nhdsWithin
-    have he : (fun t : ℝ => (initialAtom t : ℝ)) =ᶠ[𝓝[<] (0 : ℝ)] fun _ => 0 :=
-      hlt.mono fun t ht => by
-        change (if t < 0 then (0 : ℝ) else 1) = 0
-        exact ite_eq_left ht
-    exact tendsto_const_nhds.congr' he.symm
-  rw [leftLim_eq_of_tendsto hh]
-  norm_num [initialAtom]
-
-private theorem initialAtom_dirac : initialAtom.measure = Measure.dirac (0 : ℝ) := by
+private theorem unitAtom_dirac (τ : ℝ) : (unitAtom τ).measure = Measure.dirac τ := by
   apply Measure.ext_of_Ioc
   intro a b hab
   rw [StieltjesFunction.measure_Ioc, Measure.dirac_apply' _ measurableSet_Ioc]
-  by_cases ha : a < 0
-  · by_cases hb : b < 0
-    · simp [initialAtom, mem_Ioc, ha, hb, not_le_of_gt hb]
-    · simp [initialAtom, mem_Ioc, ha, hb, le_of_not_gt hb]
-  · have hb : ¬ b < 0 := not_lt_of_ge ((le_of_not_gt ha).trans hab.le)
-    simp [initialAtom, mem_Ioc, ha, hb]
+  by_cases ha : a < τ
+  · by_cases hb : b < τ
+    · simp [unitAtom, mem_Ioc, ha, hb, not_le_of_gt hb]
+    · simp [unitAtom, mem_Ioc, ha, hb, le_of_not_gt hb]
+  · have hb : ¬ b < τ := not_lt_of_ge ((le_of_not_gt ha).trans hab.le)
+    simp [unitAtom, mem_Ioc, ha, hb]
+
+example : controlJump (fun (_ : Unit) (_ : Species 1) => unitAtom 0) 0 () 0 = 1 := by
+  simp [controlJump, unitAtom_dirac]
 
 example : gross (Measure.dirac ()) fixture fixture.harvestPrice ![1, 0]
-    (fun _ (_ : Unit) => ![0, 2]) (fun _ _ => initialAtom) = 3 := by
-  simp only [gross, initialAtom_dirac, sumTwo]
+    (fun _ (_ : Unit) => ![0, 2]) (fun _ _ => unitAtom 0) = 3 := by
+  simp only [gross, unitAtom_dirac, sumTwo]
   have h0 : (0 : ℝ) ∈ Ici 0 := le_rfl
   norm_num [setLIntegral_dirac, h0, preStock, fixture]
+
+private noncomputable def stockStep : Process 1 Unit :=
+  fun t _ => if t < 1 then ![1, 0] else ![0, 2]
+
+private theorem stockStep_pre : preStock (![1, 0] : Stock 1) stockStep 1 () = ![1, 0] := by
+  have he : (fun r : ℝ => stockStep r.toNNReal ()) =ᶠ[𝓝[<] (1 : ℝ)]
+      fun _ => (![1, 0] : Stock 1) := by
+    have hlt : ∀ᶠ r in 𝓝[<] (1 : ℝ), r < 1 := self_mem_nhdsWithin
+    filter_upwards [hlt] with r hr
+    have hr' : r.toNNReal < (1 : ℝ≥0) := by
+      change max r 0 < (1 : ℝ)
+      exact max_lt hr zero_lt_one
+    simp [stockStep, hr']
+  have hleft := leftLim_eq_of_tendsto (tendsto_const_nhds.congr' he.symm)
+  simpa [preStock] using hleft
+
+-- A unit harvest of species zero at time 1 is priced at (1,0), not at (0,2).
+-- This tests only the payoff functional, not the controlled stock equation.
+example : gross (Measure.dirac ()) fixture fixture.harvestPrice ![1, 0]
+    stockStep (fun _ i => if i = 0 then unitAtom 1 else StieltjesFunction.const ℝ 0) =
+      ENNReal.ofReal (2 * Real.exp (-1)) := by
+  simp only [gross, sumTwo]
+  have h1 : (1 : ℝ) ∈ Ici 0 := zero_le_one
+  norm_num [unitAtom_dirac, StieltjesFunction.measure_const, setLIntegral_dirac,
+    h1, stockStep_pre, fixture, mul_comm]
 
 private theorem denomBoth : rowDenom fixture (1 / 2) both = 11 / 2 := by
   rw [rowDenom, covBoth]

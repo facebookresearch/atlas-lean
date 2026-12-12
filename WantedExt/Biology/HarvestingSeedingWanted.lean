@@ -31,8 +31,16 @@ namespace WantedExt.Biology.HarvestingSeedingWanted
 open Domains.Biology.Ecology.SingularHarvesting
 
 /-- The value comparison uses the transfer prices at the starting stock, not
-at the destination. The initial jump must be handled without repricing a
-continuation policy's own intervention at time zero.
+at the destination. Adding the transfer to the continuation's time-zero control,
+as in the printed proof of Proposition A.3, can reprice its initial trade.
+
+A proof can instead transfer, wait a short time with no control, and restart a
+fixed continuation using future Brownian increments. On a bounded event where
+the waiting stock is close to the destination, combine the reset with the
+continuation's initial trade in one jump. The reset tends to zero, and its
+pre-jump stock tends to the destination, so continuity controls the pricing
+error. The restart and these estimates, including preservation of the defined
+gross-payoff domain, are part of the wanted argument.
 
 Source: Hening et al., <https://arxiv.org/abs/1810.05609v1>, Proposition 2.4(a), Eq. (2.6). -/
 theorem_wanted transfer_value_comparison {d : ℕ} {Ω : Type*} {ms : MeasurableSpace Ω}
@@ -42,7 +50,9 @@ theorem_wanted transfer_value_comparison {d : ℕ} {Ω : Type*} {ms : Measurable
     value m P F W y + (transferReward m x y : EReal) ≤ value m P F W x
 
 /-- Finiteness at zero implies finiteness on the orthant and global Lipschitz
-continuity, using the two directions of the immediate transfer comparison.
+continuity, using the two directions of the transfer comparison. This relies
+on a restart that accounts for the continuation's initial trade rather than
+merging it into the original transfer.
 
 Source: Hening et al., <https://arxiv.org/abs/1810.05609v1>, Proposition 2.4(b), Appendix A.3. -/
 theorem_wanted finite_at_origin_lipschitz {d : ℕ} {Ω : Type*} {ms : MeasurableSpace Ω}
@@ -64,7 +74,9 @@ theorem_wanted value_affine_upper_bound {d : ℕ} {Ω : Type*} {ms : MeasurableS
     ∃ M > 0, ∀ x ∈ orthant d, value m P F W x ≤ (affineBarrier m M x : EReal)
 
 /-- The lower-contact half of the viscosity result follows from the ability to
-wait and to make individual interventions. The upper-contact proof in A.7 also
+wait and to make individual interventions. The waiting comparison uses an
+admissible restart with future Brownian increments and the post-wait price,
+not the literal time-zero splice in A.3. The upper-contact proof in A.7 also
 uses the unsupported mixed-jump estimate, so it is not asserted here for the
 unrestricted mixed-jump objective.
 
@@ -92,7 +104,8 @@ def IsVerificationBarrier {d : ℕ} (m : Model d) (Φ : Stock d → ℝ) : Prop 
 
 /-- The verification upper bound with the actual jump obstacle in place of the
 unsupported inequality for mixed jumps. The remaining stochastic step is the
-localized Itô calculation and the passage to the infinite horizon.
+localized Itô calculation and the passage to the infinite horizon; neither uses
+the time-zero splice of the transfer comparison.
 
 Derived here by repairing the jump estimate used in the proof of Theorem A.2(a).
 

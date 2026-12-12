@@ -230,9 +230,10 @@ noncomputable def gridValue {d N : ℕ} (m : Model d) (h : ℝ) (q : GridPoint d
     let C := gridGross m h P X a false
     (R < ∞ ∨ C < ∞) ∧ v = (R : EReal) - (C : EReal)}
 
-/-- The fixed-cap convergence target of the grid method, stated for initial
-mesh states converging to a stock in the box. This is a target, not a claim that
-the printed scheme establishes it for unrestricted mixed jumps.
+/-- For a positive cap `U`, the fixed-cap convergence target along positive meshes
+and initial mesh states converging to a stock in the box. For `U ≤ 0` this
+predicate is not intended to describe a grid approximation. This is a target,
+not a claim that the printed scheme establishes it for unrestricted mixed jumps.
 
 Derived here using the mesh sequence `hₙ = U/(n+1)` to pin the upper boundary.
 
