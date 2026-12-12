@@ -1,6 +1,6 @@
 # Pollard rho walks for discrete logarithms
 
-Let $G$ be a group, let $g\in G$ have odd prime order $r$, and let $h\in\langle g\rangle$. Fix a positive integer $n_S$, a selection function
+Let $G$ be a group, let $g\in G$ have prime order $r$, and let $h\in\langle g\rangle$. Fix a positive integer $n_S$, a selection function
 
 $$
 S:\langle g\rangle\longrightarrow\{0,\ldots,n_S-1\},
@@ -42,4 +42,4 @@ None.
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, Definition 14.2.1 and equation (14.4), printed pp. 288–289.
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, read December 12, 2026, Definition 14.2.1 and equation (14.4), printed pp. 288–289.

@@ -9,4 +9,4 @@
 - [Pollard rho walks for discrete logarithms](pollard-rho-discrete-logarithm-walk.md)
 - [Floyd detects a Pollard-rho discrete-logarithm collision](floyd-collision-detection-for-pollard-rho-discrete-logarithms.md)
 - [Recovering a discrete logarithm from a Pollard-rho collision](pollard-rho-discrete-logarithm-collision-recovery.md)
-- [Heuristic square-root running time of Pollard rho for discrete logarithms](pollard-rho-discrete-logarithm-heuristic-running-time.md)
+- [Conditional square-root running time of Pollard rho for discrete logarithms](pollard-rho-discrete-logarithm-heuristic-running-time.md)

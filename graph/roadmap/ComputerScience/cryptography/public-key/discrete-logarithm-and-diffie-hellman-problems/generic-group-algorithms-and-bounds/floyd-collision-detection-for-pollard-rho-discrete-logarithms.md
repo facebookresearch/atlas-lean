@@ -17,10 +17,6 @@ satisfies $x_{2i}=x_i$. Floyd's method therefore detects a collision by advancin
 ## Depends on
 
 - [Pollard rho walks for discrete logarithms](pollard-rho-discrete-logarithm-walk.md)
-- [Orbit](../orbit.md)
-- [First Repeat](../first-repeat.md)
-- [Cycle Start](../cycle-start.md)
-- [Meeting Index](../meeting-index.md)
 
 ## Proof depends on
 
@@ -28,4 +24,4 @@ None.
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, Section 14.2.2, Lemma 14.2.3 and Algorithm 16, printed pp. 289–290.
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, read December 12, 2026, Section 14.2.2, Lemma 14.2.3 and Algorithm 16, printed pp. 289–290, with the three-group-operation count in the proof following Heuristic 14.2.10, printed p. 292.

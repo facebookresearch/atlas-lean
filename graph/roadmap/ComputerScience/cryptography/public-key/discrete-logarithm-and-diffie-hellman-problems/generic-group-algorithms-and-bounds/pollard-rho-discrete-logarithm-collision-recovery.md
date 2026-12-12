@@ -25,4 +25,4 @@ None.
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, Section 14.2, equation (14.1) and the displayed recovery formula, printed p. 287; Algorithm 16, lines 8–11, printed p. 290.
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, read December 12, 2026, Section 14.2, equation (14.1) and the displayed recovery formula, printed p. 287; Algorithm 16, lines 8–11, printed p. 290.
