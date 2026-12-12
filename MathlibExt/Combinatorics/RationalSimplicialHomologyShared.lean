@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Data.Finset.Lattice.Fold
+public import MathlibExt.Combinatorics.FinsetSign
 
 /-!
 # Rational reduced homology of finite abstract simplicial complexes
@@ -106,5 +107,119 @@ $F \subseteq \mathbb{N}$ is a facet of $K$ when $F \in K$ and $F$ is maximal und
 $K$: every $G \in K$ with $F \subseteq G$ equals $F$. -/
 def IsFacet (K : Finset (Finset ℕ)) (F : Finset ℕ) : Prop :=
   F ∈ K ∧ ∀ G ∈ K, F ⊆ G → G = F
+
+/-! ### Signs and the boundary of a boundary -/
+
+/-- **Interval-closed families.** A family $T$ of finite subsets of $\mathbb{N}$ is closed under
+intervals when every finite set $\tau$ with $\rho \subseteq \tau \subseteq \sigma$ for some
+$\rho, \sigma \in T$ belongs to $T$. -/
+def IsIntervalClosedFamily (T : Finset (Finset ℕ)) : Prop :=
+  ∀ ρ ∈ T, ∀ σ ∈ T, ∀ τ, ρ ⊆ τ → τ ⊆ σ → τ ∈ T
+
+/-- A simplicial complex is closed under intervals. -/
+theorem IsSimplicialComplex.isIntervalClosedFamily {K : Finset (Finset ℕ)}
+    (hK : IsSimplicialComplex K) : IsIntervalClosedFamily K :=
+  fun _ _ σ hσ τ _ hτ => hK σ hσ τ hτ
+
+/-- **Boundary coefficient.** For finite sets $\tau, \sigma \subseteq \mathbb{N}$, the boundary
+coefficient of $\tau$ in $\sigma$ is
+$\sum_{v \in \sigma} [\sigma \setminus \{v\} = \tau]\,(-1)^{\#\{w \in \sigma \mid w < v\}}$: it is
+$(-1)^i$ when $\tau$ is $\sigma$ with its $i$-th smallest element removed, and $0$ otherwise. -/
+def boundaryCoeff (τ σ : Finset ℕ) : ℚ :=
+  ∑ v ∈ σ, if σ.erase v = τ then (-1) ^ (σ.filter (· < v)).card else 0
+
+/-- The entries of a boundary matrix are boundary coefficients. -/
+theorem boundaryMatrix_apply (K : Finset (Finset ℕ)) (k : ℕ) (τ σ) :
+    boundaryMatrix K k τ σ = boundaryCoeff τ.1 σ.1 :=
+  rfl
+
+/-- The boundary coefficient of $\rho$ in $\tau$ vanishes unless $\rho \subseteq \tau$. -/
+theorem boundaryCoeff_eq_zero_of_not_subset {ρ τ : Finset ℕ} (h : ¬ ρ ⊆ τ) :
+    boundaryCoeff ρ τ = 0 := by
+  refine Finset.sum_eq_zero fun u _ => ?_
+  rw [ite_eq_right_iff]
+  rintro rfl
+  exact absurd (Finset.erase_subset u τ) h
+
+/-- **The boundary of a boundary vanishes.** For a family $T$ of finite subsets of $\mathbb{N}$
+that is closed under intervals and $k \in \mathbb{N}$, the product $\partial_k \partial_{k+1}$ of
+consecutive rational boundary matrices of $T$ is zero. -/
+theorem boundaryMatrix_mul_boundaryMatrix_eq_zero {T : Finset (Finset ℕ)}
+    (hT : IsIntervalClosedFamily T) (k : ℕ) :
+    boundaryMatrix T k * boundaryMatrix T (k + 1) = 0 := by
+  classical
+  ext ρ σ
+  rw [Matrix.mul_apply, Matrix.zero_apply]
+  change ∑ τ : facesOfCard T (k + 1), boundaryCoeff ρ.1 τ.1 * boundaryCoeff τ.1 σ.1 = 0
+  rw [Finset.sum_coe_sort (facesOfCard T (k + 1))
+    (fun τ => boundaryCoeff ρ.1 τ * boundaryCoeff τ σ.1)]
+  have hρ := Finset.mem_filter.mp ρ.2
+  have hσ := Finset.mem_filter.mp σ.2
+  have hstep : ∑ τ ∈ facesOfCard T (k + 1), boundaryCoeff ρ.1 τ * boundaryCoeff τ σ.1 =
+      ∑ w ∈ σ.1, (-1 : ℚ) ^ (σ.1.filter (· < w)).card * boundaryCoeff ρ.1 (σ.1.erase w) := by
+    simp only [boundaryCoeff, Finset.mul_sum, mul_ite, mul_zero]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun w hw => ?_
+    rw [Finset.sum_ite_eq]
+    split_ifs with hmem
+    · rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun u _ => by split_ifs <;> ring
+    · by_cases hsub : ρ.1 ⊆ σ.1.erase w
+      · exfalso
+        refine hmem (Finset.mem_filter.mpr ⟨hT _ hρ.1 _ hσ.1 _ hsub (Finset.erase_subset w _), ?_⟩)
+        rw [Finset.card_erase_of_mem hw, hσ.2]
+        rfl
+      · have := boundaryCoeff_eq_zero_of_not_subset hsub
+        unfold boundaryCoeff at this
+        symm
+        trans (-1 : ℚ) ^ (σ.1.filter (· < w)).card * ∑ v ∈ σ.1.erase w,
+          (if (σ.1.erase w).erase v = ρ.1 then
+            (-1 : ℚ) ^ ((σ.1.erase w).filter (· < v)).card else 0)
+        · rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun u _ => by split_ifs <;> ring
+        · rw [this, mul_zero]
+  rw [hstep]
+  have key := Finset.sum_sum_neg_one_pow_smul_eq_zero (R := ℚ) σ.1
+    (fun S => if S = ρ.1 then (1 : ℚ) else 0)
+  rw [← key]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  simp only [boundaryCoeff, Finset.mul_sum, smul_eq_mul]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  split_ifs <;> ring
+
+/-! ### Signs of faces relative to a set -/
+
+/-- **Sign of a face relative to a set.** For finite sets $F, G \subseteq \mathbb{N}$, the sign
+of $G$ relative to $F$ is $(-1)^m$, where $m$ is the number of pairs $(w, h)$ with $w \in F$,
+$h \in G \setminus F$ and $w < h$. -/
+def linkSign (F G : Finset ℕ) : ℚ := (-1) ^ ∑ h ∈ G \ F, (F.filter (· < h)).card
+
+/-- The sign of a face relative to a set is nonzero. -/
+theorem linkSign_ne_zero (F G : Finset ℕ) : linkSign F G ≠ 0 :=
+  pow_ne_zero _ (by norm_num)
+
+/-- The sign of a face relative to a set squares to $1$. -/
+theorem linkSign_mul_self (F G : Finset ℕ) : linkSign F G * linkSign F G = 1 := by
+  unfold linkSign
+  rw [← pow_add, ← two_mul, pow_mul]
+  norm_num
+
+/-- For $v \notin \tau \cup F$, the sign of $\tau \cup \{v\}$ relative to $F$ is the sign of
+$\tau$ relative to $F$ times $(-1)^{\#\{w \in F \mid w < v\}}$. -/
+theorem linkSign_insert {F τ : Finset ℕ} {v : ℕ} (hv : v ∉ τ ∪ F) :
+    linkSign F (insert v τ) = linkSign F τ * (-1) ^ (F.filter (· < v)).card := by
+  unfold linkSign
+  rw [Finset.insert_sdiff_of_notMem _ (fun h => hv (Finset.mem_union_right _ h)),
+    Finset.sum_insert, pow_add, mul_comm]
+  simp only [Finset.mem_sdiff]
+  exact fun h => hv (Finset.mem_union_left _ h.1)
+
+/-- For $v \in G$ with $v \notin F$, the sign of $G$ relative to $F$ is the sign of
+$G \setminus \{v\}$ relative to $F$ times $(-1)^{\#\{w \in F \mid w < v\}}$. -/
+theorem linkSign_eq_linkSign_erase_mul {F G : Finset ℕ} {v : ℕ} (hv : v ∈ G) (hvF : v ∉ F) :
+    linkSign F G = linkSign F (G.erase v) * (-1) ^ (F.filter (· < v)).card := by
+  conv_lhs => rw [← Finset.insert_erase hv]
+  exact linkSign_insert fun h => (Finset.mem_union.1 h).elim (Finset.notMem_erase v G) hvF
+
 
 end MathlibExt.Combinatorics.RationalSimplicialHomologyShared
