@@ -117,7 +117,7 @@ theorem trendContrast_eq_scaled_mean_difference {ι : Type*} [Fintype ι] (r s w
     trendContrast r s w = (∑ i, r i) * (∑ i, s i) *
       ∑ i, w i * (r i / (∑ j, r j) - s i / (∑ j, s j)) := by
   rw [trendContrast, Finset.mul_sum Finset.univ _ ((∑ i, r i) * ∑ i, s i)]
-  exact Finset.sum_congr rfl fun i _ ↦ by field_simp; ring
+  exact Finset.sum_congr rfl fun i _ ↦ by field_simp
 
 /-- The signed trend statistic of two real rows `r,s` on a finite column set equals `√(R+S)`
 times the pooled score–row-indicator correlation. The joint cells have masses `rᵢ,sᵢ`; the
