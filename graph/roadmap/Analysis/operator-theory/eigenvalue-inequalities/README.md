@@ -10,3 +10,4 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Peierls and Klein inequalities](peierls-and-klein-inequalities/README.md)
 - [Weyl's eigenvalue inequalities](weyl-s-eigenvalue-inequalities/README.md)
 - [Eckart–Young theorem in operator norm](eckart-young-best-rank-approx-operator-n.md)
+- [A real integrable line potential with negative integral has a bound state](a-negative-integral-binds-a-state-on-the-line.md)

@@ -1,0 +1,24 @@
+# A real integrable line potential with negative integral has a bound state
+
+Let $V\in L^1(\mathbb R;\mathbb R)$ and let $H$ on $L^2(\mathbb R)$ be the self-adjoint operator of the lower-bounded form
+
+$$h[u]=\int_{\mathbb R}|u'|^2\,dx+\int_{\mathbb R}V|u|^2\,dx,\qquad u\in H^1(\mathbb R).$$
+
+If $\int_{\mathbb R}V(x)\,dx<0$, then $H$ has a negative eigenvalue below its essential spectrum. The potential need not have one sign.
+
+## Depends on
+
+- [Sobolev class `W^{k,p}(U)`](../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): the form domain uses the square-integrable weak first derivative.
+- [Representation of a densely defined closed nonnegative form](../spectral-theory/closed-nonnegative-form-representation.md): shift the lower-bounded form by a sufficiently large constant times the squared norm to use the nonnegative representation.
+
+## Proof depends on
+
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): the interval primitive description of $H^1$ gives locally absolutely continuous representatives. Integrate $(|u|^2)^\prime=2\operatorname{Re}(\bar u u^\prime)$ from a sequence tending to $-\infty$ on which $u$ tends to zero (available since $u\in L^2$). Thus $\|u\|_\infty^2\le2\|u\|_2\|u^\prime\|_2$. In particular $|\int V|u|^2|\le\tfrac12\|u^\prime\|_2^2+2\|V\|_1^2\|u\|_2^2$; the shifted form norm is equivalent to the complete $H^1$ norm.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): choose a real smooth compactly supported $\phi$ equal to one near zero and set $u_R(x)=\phi(x/R)$. The kinetic term is $R^{-1}\|\phi^\prime\|_2^2$, and the potential term tends to $\int V$ by domination by $\|\phi\|_\infty^2|V|$. Thus some nonzero trial vector has strictly negative energy.
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md): if every projection $P(({-\infty},-\delta])$ for $\delta>0$ were zero, the form would be nonnegative by spectral integration. Fix one such nonzero projection. Since the operator is bounded below, its range has bounded spectral support and lies in the operator domain; every unit vector $v$ in it satisfies $h[v]\le-\delta$. The form estimate above gives uniform bounds there for $\|v^\prime\|_2$ and $\|v\|_\infty$.
+- [Fourier coefficients along an orthonormal sequence tend to $0$](../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-at-top-zero.md): an infinite-dimensional projection range would contain an orthonormal sequence, which is weakly null. Its restrictions to any bounded interval are weakly null as well: extend the test vector by zero.
+- [Rellich–Kondrachov compactness theorem on bounded C¹ domains](../../function-spaces/sobolev-spaces-and-variational-foundations/rellich-kondrachov-compactness-on-domains.md): on every bounded interval, the $H^1$ bound makes that sequence precompact in the uniform norm (one-dimensional $p=2>1$). Every uniform subsequential limit must vanish by weak convergence, so the entire sequence tends uniformly to zero there. Thus $\int V|v_j|^2\to0$: outside a large interval use the uniform sup bound and the $L^1$ tail of $V$. This contradicts $h[v_j]\le-\delta$ because the kinetic term is nonnegative. Every such projection therefore has finite rank. The nonzero one supplies a negative eigenvalue; applying finite rank also with cutoff $-\delta/2$ shows it is isolated and has finite multiplicity. No negative point belongs to the essential spectrum.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=267), AMS Graduate Studies in Mathematics 157 (2014), §9.7. The existence of a bound state under the negative-integral hypothesis is posed as an exercise in the second sentence of Problem 9.18, p. 255, with the expanding-cutoff hint. Lemma 9.35, pp. 251–252, identifies the essential spectrum under the vanishing unit-cell-mass condition, which holds for integrable potentials. The compactness argument above independently proves the discreteness below zero needed here.
