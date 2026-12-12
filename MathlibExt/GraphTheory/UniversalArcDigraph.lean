@@ -25,7 +25,7 @@ factor and then the other gives one directed step. Translations and permutations
 of reduced words match finite arcs. For universality we connect their tails via common successors.
 
 Source: M. DeVos, B. Mohar and R. Šámal, *Highly arc-transitive digraphs – structure and
-counterexamples*, [arXiv:1110.2945v2, Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4).
+counterexamples*, [arXiv:1110.2945v2, Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4); that the construction has no 2-cycles is proved here.
 -/
 
 @[expose] public section
@@ -594,7 +594,7 @@ $s$-arcs are in the same automorphism orbit for every $s\ge0$.
 Source: DeVos, Mohar and Šámal, *Highly arc-transitive digraphs – structure and counterexamples*,
 [arXiv:1110.2945v2, Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4), for the
 whole family of composite degrees. Their biregular-tree construction is expressed here in
-free-product coordinates. -/
+free-product coordinates; its absence of 2-cycles is proved here. -/
 theorem exists_of_factors (m n : ℕ) (hm : 2 ≤ m) (hn : 2 ≤ n) :
     ∃ (V : Type) (D : Digraph V), Infinite V ∧ (∀ x y, D.Adj x y → ¬ D.Adj y x) ∧
       (∀ x, {y | D.Adj x y}.Finite ∧ {y | D.Adj y x}.Finite ∧
@@ -632,7 +632,7 @@ Sources:
   for the question of Cameron, Praeger and Wormald.
 - DeVos, Mohar and Šámal, *Highly arc-transitive digraphs – structure and counterexamples*,
   [Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4),
-  for its affirmative answer. -/
+  for its affirmative answer; the absence of 2-cycles required here is proved here. -/
 public theorem universalHighlyArcTransitiveExists_holds : universalHighlyArcTransitiveExists := by
   obtain ⟨V, D, inf, asymm, degrees, hat, univ⟩ :=
     MathlibExt.Combinatorics.BiregularEdgeDigraph.exists_of_factors 2 2 le_rfl le_rfl
