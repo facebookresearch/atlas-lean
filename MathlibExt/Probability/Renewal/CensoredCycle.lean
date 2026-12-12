@@ -7,11 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Probability.Distributions.Geometric
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -62,7 +63,7 @@ private theorem mark_square {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} 
   linarith
 
 private theorem integrated_tail {Ω : Type*} [MeasurableSpace Ω] {ν : Measure ℕ} {μ : Measure Ω}
-    [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] {F : ℕ × Ω → ℝ}
+    [SFinite μ] {F : ℕ × Ω → ℝ}
     (hF : Integrable F (ν.prod μ)) (k : ℕ) :
     (∫ z in {z : ℕ × Ω | k < z.1}, F z ∂ν.prod μ) =
       ∫ n in Set.Ioi k, ∫ ω, F (n, ω) ∂μ ∂ν := by
@@ -162,5 +163,34 @@ theorem censored_transport {Ω : Type*} [MeasurableSpace Ω] {ν : Measure ℕ} 
       ring
     · congr 1
       ring
+
+/-- For a geometric count `N` of returns with per-cycle termination probability `0 < p < 1`,
+`N` has finite mean, every survival event `N > k` has positive probability, and the mean number
+of cycles including the terminal cycle is `E[N+1] = 1/p`.
+
+Sources:
+- Klobusicky, Fricks and Kramer, [Proposition 1, (69)](https://arxiv.org/abs/2007.02169). -/
+theorem geometric_cycle_count (p : unitInterval) (hp : 0 < (p : ℝ)) (hp' : (p : ℝ) < 1) :
+    Integrable (fun n : ℕ ↦ (n : ℝ)) (geometricMeasure p) ∧
+      (∀ k : ℕ, 0 < (geometricMeasure p).real (Set.Ioi k)) ∧
+      (∫ n : ℕ, (n : ℝ) + 1 ∂geometricMeasure p) = 1 / p := by
+  have h₀ : p ≠ 0 := fun e ↦ hp.ne' (congrArg Subtype.val e)
+  have h₁ : p ≠ 1 := fun e ↦ hp'.ne (congrArg Subtype.val e)
+  have hnorm : ‖1 - (p : ℝ)‖ < 1 := by rw [Real.norm_eq_abs, abs_of_pos (sub_pos.mpr hp')]; linarith
+  have series := (hasSum_coe_mul_geometric_of_norm_lt_one hnorm).mul_right (p : ℝ)
+  have hint : Integrable (fun n : ℕ ↦ (n : ℝ)) (geometricMeasure p) := by
+    apply (integrable_geometricMeasure_iff h₀).2
+    refine series.summable.congr fun n ↦ ?_
+    rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg n)]; ring
+  refine ⟨hint, fun k ↦ lt_of_lt_of_le (geometricMeasure_real_singleton_pos h₀ h₁ (k + 1))
+    (measureReal_mono (Set.singleton_subset_iff.mpr (Nat.lt_succ_self k))), ?_⟩
+  have hsum : (∫ n : ℕ, (n : ℝ) ∂geometricMeasure p) = (1 - p) / (1 - (1 - p)) ^ 2 * p := by
+    rw [integral_geometricMeasure h₀]
+    convert series.tsum_eq using 1
+    congr 1; funext n; change _ * _ = _; ring
+  rw [integral_add hint (integrable_const (1 : ℝ)), hsum, integral_const]
+  simp only [probReal_univ, one_smul, sub_sub_cancel]
+  field_simp [hp.ne']
+  ring
 
 end ProbabilityTheory.StoppedCycle

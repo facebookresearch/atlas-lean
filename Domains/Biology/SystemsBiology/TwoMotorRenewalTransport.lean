@@ -128,7 +128,7 @@ private theorem jump_memLp (p q₁ q₂ : unitInterval) (s₁ s₂ : ℝ≥0) :
 /-- In the equal-stiffness, equal-return-probability case, let the baseline duration `T` and
 pre-reattachment displacement `M` have a common law in returning and terminal cycles. Both are
 square-integrable under a probability measure `μ`, with `0 < E[T]`. The independent jump is
-centered Gaussian of variance `1/4` on return and zero otherwise; `q ∈ [0,1]` is the return
+centered Gaussian of variance `1/4` on return and zero otherwise; `0 < q < 1` is the return
 probability in either branch and `p ∈ [0,1]` the first-detachment probability. The unconditional
 and returning cycle ratios `E[M + jump]/E[T]` coincide. Their residual variances per twice the
 mean duration differ in absolute value by at most `1/(8 E[T])`. Identical motors have `p = 1/2`.
@@ -137,7 +137,7 @@ Sources:
 - Klobusicky, Fricks and Kramer, [Corollary 1 and §5.3.3](https://arxiv.org/abs/2007.02169). -/
 theorem identical_motor_transport {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (T M : Ω → ℝ) (ht : MemLp T 2 μ) (hm : MemLp M 2 μ)
-    (hpos : 0 < μ[T]) (p q : unitInterval) :
+    (hpos : 0 < μ[T]) (p q : unitInterval) (hq : 0 < (q : ℝ)) (hq' : (q : ℝ) < 1) :
     let J := reattachmentJumpLaw p q q (1 / 4) (1 / 4)
     let A := gaussianReal 0 (1 / 4)
     let v := fun L : Measure ℝ ↦
@@ -175,8 +175,8 @@ theorem identical_motor_transport {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
       (2 * μ[T]) - (s + (1/4 : ℝ≥0)) / (2 * μ[T]) = -((1 - (q : ℝ)) / (8 * μ[T])) := by
     push_cast
     ring
-  rw [eqn, abs_neg, abs_of_nonneg (div_nonneg (sub_nonneg.mpr q.2.2) scale.le)]
-  exact div_le_div_of_nonneg_right (by linarith [q.2.1]) scale.le
+  rw [eqn, abs_neg, abs_of_nonneg (div_nonneg (sub_nonneg.mpr hq'.le) scale.le)]
+  exact div_le_div_of_nonneg_right (sub_le_self 1 hq.le) scale.le
 
 /-- With probability `0 < p < 1` the first motor detaches first. In branches one and two the
 return probabilities `q₁,q₂` are positive and at most one, mean durations `t₁,t₂` are positive,

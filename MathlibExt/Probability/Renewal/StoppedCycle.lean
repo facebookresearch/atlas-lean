@@ -125,7 +125,7 @@ Sources:
 - Klobusicky, Fricks and Kramer, [§5.2, (72)–(75)](https://arxiv.org/abs/2007.02169), applied
   there to duration, displacement, and squared centered displacement of independent runs. -/
 theorem ae_tendsto_sum_ratio {Ω A : Type*} [MeasurableSpace Ω] [MeasurableSpace A]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (X : ℕ → Ω → A)
+    {μ : Measure Ω} (X : ℕ → Ω → A)
     (hI : ∀ i j, i ≠ j → IndepFun (X i) (X j) μ) (hD : ∀ i, IdentDistrib (X i) (X 0) μ μ)
     {f g : A → ℝ} (hf : Measurable f) (hg : Measurable g)
     (hi : Integrable (f ∘ X 0) μ) (hj : Integrable (g ∘ X 0) μ) (hne : μ[g ∘ X 0] ≠ 0) :
@@ -149,7 +149,7 @@ Sources:
 - Klobusicky, Fricks and Kramer, [§5.2, (74)–(75)](https://arxiv.org/abs/2007.02169),
   the inner (number-of-runs) limit. -/
 theorem ae_censored_sample_ratios {Ω A : Type*} [MeasurableSpace Ω] [MeasurableSpace A]
-    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure A} (X : ℕ → Ω → A)
+    {P : Measure Ω} {Q : Measure A} (X : ℕ → Ω → A)
     (hI : ∀ i j, i ≠ j → IndepFun (X i) (X j) P) (hX : ∀ i, HasLaw (X i) Q P)
     {N : A → ℕ} (hN : Measurable N) {f g : A → ℝ} (hf : Measurable f) (hg : Measurable g)
     (hi : Integrable f Q) (hj : Integrable g Q)

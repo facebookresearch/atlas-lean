@@ -24,6 +24,13 @@ example : Var[id; reattachmentJumpLaw half quarter threeQuarters (1/8) (1/2)] = 
   rw [(reattachmentJump_moments ..).2]
   norm_num [half, quarter, threeQuarters]
 
+-- Unequal exit rates give a nonzero between-branch contribution to the time variance.
+example : (∫ z, z.1 + z.2 ∂residenceLaw half 2 4 2) = 7/8 ∧
+    Var[fun z ↦ z.1 + z.2; residenceLaw half 2 4 2] = 27/64 := by
+  have h := cycle_time_moments half (d := 2) (r₁ := 4) (r₂ := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+  convert h using 2 <;> norm_num [half]
+
 -- Censoring changes the two equally likely branches to weights one quarter and three quarters.
 example : (1 / 2 * (1 : ℝ) + 1 / 2 * 3) / (1 / 2 + 1 / 2) = 2 ∧
     (1 / 2 * (1 / 4 : ℝ) * 1 + 1 / 2 * (3 / 4) * 3) /
