@@ -1,0 +1,36 @@
+# Horton–Rogers–Lapwood Porous Convection Threshold
+
+The conductive state of a horizontal saturated porous layer heated from below is stable to all infinitesimal disturbances exactly when the Rayleigh–Darcy number is at most $4\pi^2$, and the first unstable mode has dimensionless wavenumber $\pi$.
+
+Consider a saturated porous layer $0<z<D$ of infinite horizontal extent under the Darcy–Boussinesq equations. The parameters are the permeability $K>0$, the fluid viscosity $\mu$, the reference density $\rho_0$, the thermal expansion coefficient $\beta_T>0$, gravity $g$ acting in the $-z$ direction, and the effective thermal diffusivity $\kappa_m>0$, defined as the medium conductivity divided by the fluid heat capacity per unit volume. Both boundaries are impermeable and isothermal, at temperature $T_0+\Delta T$ on $z=0$ and $T_0$ on $z=D$, with $\Delta T>0$. Define
+
+$$\mathrm{Ra}_D=\frac{\rho_0g\beta_T\Delta T\,K\,D}{\mu\,\kappa_m}.$$
+
+Scale lengths by $D$, the temperature perturbation by $\Delta T$, velocity by $\kappa_m/D$ and time so that the heat-capacity ratio is $1$. Normal-mode perturbations of the conductive state proportional to $\sin(j\pi z)e^{i(kx+ly)+\sigma t}$, with $j\in\mathbb{Z}_{>0}$ and horizontal wavenumber $a=\sqrt{k^2+l^2}>0$, then have real growth rates
+
+$$\sigma=\frac{\mathrm{Ra}_D\,a^2}{j^2\pi^2+a^2}-\left(j^2\pi^2+a^2\right).$$
+
+Consequently the following hold.
+
+- The principle of exchange of stabilities holds.
+- The neutral curve is $\mathrm{Ra}_D=(j^2\pi^2+a^2)^2/a^2$.
+- The conductive state is linearly stable if and only if $\mathrm{Ra}_D\leq4\pi^2$.
+- At the critical value $\mathrm{Ra}_D=4\pi^2$ the marginal mode is $j=1$, $a=\pi$.
+
+Moreover, the energy method gives global nonlinear stability in the $L^2$ norm for $\mathrm{Ra}_D<4\pi^2$, so the linear and nonlinear thresholds coincide.
+
+## Depends on
+
+- [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Boussinesq nondimensionalization and the Rayleigh number](../../../solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/boussinesq-nondimensionalization-and-the-rayleigh-number.md)
+
+## Proof depends on
+
+- [Boussinesq nondimensionalization and the Rayleigh number](../../../solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/boussinesq-nondimensionalization-and-the-rayleigh-number.md)
+
+## Sources
+
+- C. W. Horton and F. T. Rogers, Convection currents in a porous medium, Journal of Applied Physics 16 (1945).
+- E. R. Lapwood, Convection of a fluid in a porous medium, Proceedings of the Cambridge Philosophical Society 44 (1948).
+- D. A. Nield and A. Bejan, Convection in Porous Media, 5th ed., Springer (2017).
+- B. Straughan, The Energy Method, Stability, and Nonlinear Convection, 2nd ed., Springer (2004).

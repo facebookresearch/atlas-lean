@@ -1,0 +1,45 @@
+# McKenzie Compaction Length and Magma Solitary Waves
+
+In McKenzie's two-phase theory of melt migration, the compaction length sets the scale of dispersion, and the one-dimensional magma equation has a one-parameter family of solitary porosity waves whose speed increases with amplitude.
+
+Let melt of viscosity $\mu$ percolate through a matrix with shear viscosity $\eta$ and bulk viscosity $\zeta$. The permeability is $k_{\phi}=k_0(\phi/\phi_0)^n$ with exponent $n>1$, and the background porosity is $\phi_0\ll1$. Let $\Delta\rho$ be the melt–matrix density contrast. The compaction length and the percolation speed are
+
+$$\delta_c=\sqrt{\frac{k_0\left(\zeta+\frac{4}{3}\eta\right)}{\mu}},\qquad w_0=\frac{k_0\Delta\rho\,g}{\mu\phi_0}.$$
+
+Scale porosity by $\phi_0$, the vertical coordinate $z$ (pointing upward) by $\delta_c$, and time by $\delta_c/w_0$. Take matrix viscosities independent of porosity. In the small-porosity limit, the one-dimensional porosity $\phi(z,t)>0$ then obeys
+
+$$\partial_t\phi+\partial_z\left(\phi^n\right)-\partial_z\left(\phi^n\,\partial_z\partial_t\phi\right)=0.$$
+
+The theorem has three parts.
+
+1. **Dispersion.** Small perturbations $\phi=1+\epsilon e^{i(\kappa z-\omega t)}$ obey, to first order in $\epsilon$,
+
+$$\omega=\frac{n\kappa}{1+\kappa^2}.$$
+
+Waves much longer than $\delta_c$ travel kinematically at speed $n$, while shorter waves are slowed. The compaction length is therefore the dispersive length scale.
+
+2. **Solitary waves.** For every amplitude $A>1$ there is a unique speed $c>n$ such that
+
+$$\int_1^A\frac{c(s-1)-(s^n-1)}{s^n}\,ds=0,$$
+
+and a traveling wave $\phi=f(z-ct)$ that is unique up to translation, even about its maximum $f=A$, and satisfies $1<f\leq{A}$ and $f\to1$ exponentially as $|z-ct|\to\infty$. With $\xi=z-ct$, it satisfies
+
+$$\frac{1}{2}\left(f'\right)^2=\int_1^f\frac{c(s-1)-(s^n-1)}{c\,s^n}\,ds.$$
+
+3. **Explicit case $n=3$.** The speed is $c=2A+1$. With the peak at $\xi=0$, the profile is given implicitly for $1<f\leq{A}$ by
+
+$$|\xi|=\sqrt{A+\tfrac{1}{2}}\left[2\sqrt{A-f}+\frac{1}{\sqrt{A-1}}\ln\frac{\sqrt{A-1}+\sqrt{A-f}}{\sqrt{A-1}-\sqrt{A-f}}\right].$$
+
+## Depends on
+
+- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+
+## Proof depends on
+
+- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+
+## Sources
+
+- D. McKenzie, The generation and compaction of partially molten rock, Journal of Petrology 25 (1984).
+- D. R. Scott and D. J. Stevenson, Magma solitons, Geophysical Research Letters 11 (1984).
+- V. Barcilon and F. M. Richter, Nonlinear waves in compacting media, Journal of Fluid Mechanics 164 (1986).
