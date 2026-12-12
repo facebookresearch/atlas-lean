@@ -19,11 +19,13 @@ Thus the copies must cover all of four-dimensional lattice space exactly, withou
 - [Correctness of the four-polyhypercube Wang simulation](four-polyhypercube-wang-simulation-is-correct.md)
 - [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
 
+## Expansion
+
+To apply the simulation to an arbitrary finite Wang tile set $W$ in the undecidability reduction, first pad $W$ to at least three tiles. If $|W|<3$, adjoin $3-|W|$ dummy tiles, giving every edge of every dummy tile a fresh color used on no other edge, including the other edges of that tile. No dummy tile can occur in a valid tiling, because none of its edge colors occurs on an opposite edge of any tile. The padded set therefore tiles $\mathbb{Z}^2$ exactly when $W$ does and has at least three tiles, so the simulation correctness theorem applies.
+
 ## Remarks
 
-The source's claims beyond the statement above. Its introduction recalls that translational tiling is decidable in dimension one for every fixed number of tiles and for a single tile in dimension two, and its Section 4 presents $k\leq3$ as the next case rather than claiming that four is sharp. A later result proves that [tiling $\mathbb{Z}^4$ by three polyhypercubes is already undecidable](translational-tiling-of-four-dimensional-space-w.md).
-
-The retired node's wording treated tiling $\mathbb{R}^4$ and tiling $\mathbb{Z}^4$ as equivalent without restricting the translation vectors. Problem 1 of the cited source defines the discrete problem for finite subsets of $\mathbb{Z}^n$ and integer translations, so this page makes that lattice restriction explicit rather than inheriting the broader claim.
+The source's claims beyond the statement above. Section 4 says, "The next step is to show the undecidability of tiling $\mathbb{Z}^n$ with a set of $k(\leq 3)$ tiles for some fixed dimension $n$." Thus it does not claim that four is sharp. A later result proves that [tiling $\mathbb{Z}^4$ by three polyhypercubes is already undecidable](translational-tiling-of-four-dimensional-space-w.md).
 
 ## Sources
 
