@@ -17,6 +17,7 @@ import MathlibExt.Topology.Covering.DeckTransformations
 import MathlibExt.Topology.Covering.BasedIsomorphism
 import MathlibExt.Topology.Covering.IntermediateFactor
 import MathlibExt.Topology.Covering.Lemmas
+import MathlibExt.Topology.Covering.NumberOfSheets
 import MathlibExt.Topology.Covering.LiftingCriterion
 import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
 
@@ -173,8 +174,9 @@ simply connected base.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The explicit quotient of
-the based universal-cover model is constructed here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The proof of Proposition
+1.36, pp. 66–67, constructs a quotient of based path classes for a subgroup. The deck-commutator
+orbit presentation is the specialization here. -/
 public abbrev Space (x : X) :=
   orbitRel.Quotient (commutator (deck (UniversalCover.proj (x₀ := x)))) (UniversalCover x)
 
@@ -185,8 +187,9 @@ not change their endpoint in the base. The endpoint therefore defines a map on t
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The endpoint map on the
-explicit model is derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The proof of Proposition
+1.36, pp. 66–67, gives the endpoint projection on the quotient of based path classes. Here it is
+represented on deck-commutator orbits. -/
 public def projection (x : X) : Space x → X := Quotient.lift (uni x) (by
   intro a b h
   obtain ⟨k, hk⟩ := h
@@ -200,8 +203,9 @@ based comparisons.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The mark is chosen here to
-fix the deck and sheet coordinates. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The proof of Proposition
+1.36, pp. 66–67, uses the constant-path class to mark the subgroup cover. Here the mark is its
+deck-commutator orbit. -/
 public def mark (x : X) : Space x := ⟦UniversalCover.basepoint x⟧
 
 /-- **The marked point of the commutator-orbit model lies over the base point.**
@@ -211,8 +215,9 @@ normalization does not depend on any representative of that orbit.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The representative-level
-normalization is derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. See the proof of
+Proposition 1.36, pp. 66–67, for the endpoint projection and constant-path mark. This formula
+evaluates them in the commutator-orbit model. -/
 public theorem projection_mark (x : X) : projection x (mark x) = x := by rfl
 
 variable [PathConnectedSpace X] [LocallyPathConnectedSpace X] [SemilocallySimplyConnectedSpace X]
@@ -229,8 +234,9 @@ original space.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The covering property of
-the orbit model is established here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The proof of Proposition
+1.36, pp. 66–67, constructs the covering for a subgroup. The residual quotient action on
+deck-commutator orbits is used here. -/
 public theorem covering (x : X) : IsCoveringMap (projection x) := orbitPlain (reg x) _
 
 private abbrev e (x : X) : (projection x) ⁻¹' {x} := ⟨mark x, projection_mark x⟩
@@ -245,8 +251,9 @@ commutator subgroup of $\pi_1(X,x)$, as a subgroup with this fixed base point.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The equality for the
-explicit orbit construction is derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. Proposition 1.36 and its
+proof, pp. 66–67, identify the image subgroup of the based path-class construction. Here that
+calculation is made for the explicit deck-commutator orbit model. -/
 public theorem marked_range (x : X) :
     (mapOfEq ⟨projection x, (covering x).continuous⟩ (x := mark x) (projection_mark x)).range =
       commutator (FundamentalGroup X x) := by
@@ -279,13 +286,13 @@ opposite.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The marked isomorphism and
-its multiplication convention are derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. Proposition 1.39(b) and its
+proof, p. 71, identify the deck group with the quotient by the image subgroup in the normal case.
+The commutator specialization and explicit forward convention with the ordinary deck group are
+given here. -/
 public def deckEquiv (x : X) :
-    Group.Abelianization (FundamentalGroup X x) ≃* deck (projection x) where
-  toEquiv := (oppDeck x).toEquiv.trans MulOpposite.opEquiv.symm
-  map_mul' a b := congrArg MulOpposite.unop ((congrArg (oppDeck x) (mul_comm a b)).trans
-    ((oppDeck x).map_mul b a))
+    Group.Abelianization (FundamentalGroup X x) ≃* deck (projection x) :=
+  MulEquiv.unop (MulOpposite.opMulEquiv.symm.trans (oppDeck x))
 
 /-- **An abelianized loop acts on the marked sheet by forward transport.**
 
@@ -295,8 +302,9 @@ distinguished point to the endpoint of the lift of that loop from the point.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The sign and action on the
-marked sheet are fixed here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. Proposition 1.39(b) and its
+proof, p. 71, specify a deck transformation by a lifted endpoint in the book’s loop convention.
+Here the commutator-cover normalization uses forward transport and the ordinary deck group. -/
 public theorem deckEquiv_smul (x : X) (γ : FundamentalGroup X x) :
     deckEquiv x (Group.Abelianization.of γ) • mark x =
       ((covering x).monodromy γ.asHom ⟨mark x, projection_mark x⟩).val := by
@@ -370,8 +378,9 @@ model, preserving marks, exactly when its image subgroup is the commutator subgr
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The marked subgroup
-criterion is derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. Proposition 1.37, p. 67,
+states the based isomorphism criterion for equal covering subgroups. Its commutator-subgroup case
+is applied to this orbit model. -/
 public theorem model_iff {x : X} (hq : IsCoveringMap q) (b : q ⁻¹' {x}) :
     (∃ h : F ≃ₜ Space x, h b = mark x ∧ projection x ∘ h = q) ↔
       (mapOfEq ⟨q, hq.continuous⟩ b.property).range = commutator (FundamentalGroup X x) := by
@@ -432,11 +441,21 @@ points.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The explicit fiber
-parameterization is derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The proof of Proposition
+1.32, p. 61, gives the coset-to-fiber bijection by lift endpoints. Identifying these sheet labels
+with the abelianization is the specialization here. -/
 public def sheetEquiv (x : X) :
     projection x ⁻¹' {x} ≃ Group.Abelianization (FundamentalGroup X x) :=
-  ((abelian x).1.fiberEquivGroup (e x)).trans (deckEquiv x).symm.toEquiv
+  ((covering x).quotientRangeEquivFiber (e x)).symm.trans
+    (Subgroup.quotientEquivOfEq (marked_range x))
+
+private lemma label_from_mark (x : X) (γ : FundamentalGroup X x) :
+    sheetEquiv x ((covering x).monodromy γ.asHom (e x)) = Group.Abelianization.of γ := by
+  rw [← (covering x).quotientRangeEquivFiber_mk (e x) γ]
+  change Subgroup.quotientEquivOfEq (marked_range x)
+    (((covering x).quotientRangeEquivFiber (e x)).symm
+      (((covering x).quotientRangeEquivFiber (e x)) (QuotientGroup.mk γ))) = _
+  rw [Equiv.symm_apply_apply]; rfl
 
 /-- **The distinguished sheet has the identity abelianization label.**
 
@@ -446,11 +465,13 @@ group.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The label of the
-distinguished representative is derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. See the proof of
+Proposition 1.32, p. 61, for the endpoint bijection. The identity coset gives the mark in these
+abelianization coordinates. -/
 public theorem sheetEquiv_mark (x : X) : sheetEquiv x ⟨mark x, projection_mark x⟩ = 1 := by
-  change (deckEquiv x).symm (((abelian x).1.fiberEquivGroup (e x)) (e x)) = 1
-  rw [IsQuotientCoveringMap.fiberEquivGroup_self, map_one]
+  have h := label_from_mark x 1
+  rw [map_one, FundamentalGroup.one_def, IsCoveringMap.monodromy_refl] at h
+  exact h
 
 /-- **Loop transport multiplies every sheet label by the loop's abelianization.**
 
@@ -460,23 +481,19 @@ class $g$ gives the sheet labeled $a[g]$ in the abelianized fundamental group.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The forward-transport
-formula from an arbitrary sheet is derived here. -/
+§1.3, Exercise 18, printed p. 80, for the universal abelian covering. The proof of Proposition
+1.32, p. 61, identifies sheets by endpoints of lifted cosets. The displayed multiplication law is
+its specialization in abelianization coordinates with forward transport. -/
 public theorem sheetEquiv_monodromy (x : X) (γ : FundamentalGroup X x) (a : projection x ⁻¹' {x}) :
     sheetEquiv x ((covering x).monodromy γ.asHom a) =
       sheetEquiv x a * Group.Abelianization.of γ := by
-  let d := (abelian x).1.fiberEquivGroup (e x) a
-  have hd : d • mark x = a.val := (abelian x).1.fiberEquivGroup_smul_self (e x)
-  have hh := (covering x).monodromy_deck_smul d γ.asHom (e x)
-  have ha : (⟨d • mark x, (deck.proj_smul d _).trans (projection_mark x)⟩ : projection x ⁻¹' {x}) =
-      a := Subtype.ext hd
-  rw [ha] at hh
-  apply (deckEquiv x).injective
-  change deckEquiv x ((deckEquiv x).symm _) = deckEquiv x ((deckEquiv x).symm d * _)
-  rw [MulEquiv.apply_symm_apply, map_mul, MulEquiv.apply_symm_apply]
-  apply ((abelian x).1.fiberEquivGroup_eq_iff ..).mpr
-  change ((covering x).monodromy γ.asHom a).val = (d * deckEquiv x (Group.Abelianization.of γ)) • _
-  rw [mul_smul, deckEquiv_smul]; exact hh
+  obtain ⟨c, rfl⟩ := ((covering x).quotientRangeEquivFiber (e x)).surjective a
+  induction c using QuotientGroup.induction_on with | _ g => ?_
+  rw [IsCoveringMap.quotientRangeEquivFiber_mk, label_from_mark]
+  have hc : (covering x).monodromy (γ * g).asHom (e x) =
+      (covering x).monodromy γ.asHom ((covering x).monodromy g.asHom (e x)) :=
+    congrArg (fun z : Equiv.Perm _ ↦ z (e x)) ((covering x).monodromyPerm x |>.map_mul γ g)
+  rw [← hc, label_from_mark, map_mul, mul_comm]
 
 private def gridGroup {ι : Type*} (x : X) (w : FundamentalGroup X x ≃* FreeGroup ι) :
     Group.Abelianization (FundamentalGroup X x) ≃* Multiplicative (ι →₀ ℤ) :=
@@ -519,9 +536,7 @@ public theorem grid_step {ι : Type*} (x : X) (w : FundamentalGroup X x ≃* Fre
   rw [sheetEquiv_monodromy, map_mul]; apply congrArg (fun v ↦ grid x w a + v)
   change FreeAbelianGroup.toFinsupp (Additive.ofMul (w.abelianizationCongr
     (Group.Abelianization.of t))) = _
-  change FreeAbelianGroup.toFinsupp (Additive.ofMul (Group.Abelianization.map w.toMonoidHom
-    (Group.Abelianization.of t))) = _
-  simp only [Group.Abelianization.map_of, MulEquiv.coe_toMonoidHom, t, w.apply_symm_apply]
+  rw [Group.abelianizationCongr_of, w.apply_symm_apply]
   exact FreeAbelianGroup.toFinsupp_of i
 
 end AbelianCover
