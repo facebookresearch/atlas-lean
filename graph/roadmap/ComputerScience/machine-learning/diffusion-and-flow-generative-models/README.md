@@ -9,3 +9,4 @@ Linear algebra of diffusion and flow-based generative models: for Gaussian data,
 - [Score matching and multivariate Tweedie theory](score-matching-and-tweedie/README.md)
 - [Flow matching and probability-flow ODEs](flow-matching-and-probability-flow-ode/README.md)
 - [Convergence theory of score-based diffusion models](diffusion-convergence-theory/README.md)
+- [Generalization and equilibrium in generative adversarial nets](gan-generalization-and-equilibrium.md)

@@ -20,3 +20,4 @@ Sample-complexity bounds for PAC learning governed by combinatorial dimensions o
 - [Homogeneous Halfspace Class](homogeneous-halfspace-class.md)
 - [Growth Function weighted Vote le](growth-function-weighted-vote-le.md)
 - [Vc Dim weighted Vote le](vc-dim-weighted-vote-le.md)
+- [Scale-sensitive dimensions](scale-sensitive-dimensions/README.md)

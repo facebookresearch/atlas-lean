@@ -20,3 +20,7 @@ Robustness of learned predictors to input perturbations and to shifts between th
 - [Event probability within a score bin as a mixture over sites](calibration-under-site-mixtures.md): when does pooled agreement persist?
 - [Target prediction loss from source covariate weights](target-loss-from-covariate-weights.md): which changes of population can weighting correct?
 - [Certified neural-network verification](certified-neural-network-verification/README.md)
+- [VC classes are adversarially robustly learnable, but only improperly](vc-classes-adversarially-robust-improperly.md)
+- [Domain adaptation bounds via the discrepancy distance](domain-adaptation-discrepancy-distance.md)
+- [Adversarially robust generalization requires more data](robust-generalization-requires-more-data.md)
+- [Baxter model of inductive bias learning](model-of-inductive-bias-learning.md)

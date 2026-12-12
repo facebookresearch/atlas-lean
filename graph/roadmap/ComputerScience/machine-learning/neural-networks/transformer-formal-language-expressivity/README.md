@@ -8,6 +8,7 @@ Formal-language and circuit-complexity characterizations of fixed-depth transfor
 - [Unique-hard-attention transformers lie in non-uniform $\mathsf{AC}^0$](unique-hard-attention-in-ac0.md)
 - [Masked unique-hard-attention transformers characterize $\mathsf{FO}\[<\]$](unique-hard-attention-and-first-order-logic.md)
 - [Expressive power of log-precision transformers with chain of thought](chain-of-thought-serial-expressivity.md)
+- [Inductive biases and variable creation in self-attention](self-attention-sparse-variable-creation.md)
 
 ## Related topics
 

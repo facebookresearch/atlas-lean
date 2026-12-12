@@ -19,6 +19,8 @@
 ## The RKHS view
 
 - [Kernel ridge regression = GBLUP = RR-BLUP](kernel-ridge-fit-eq-mul-vec-ridge-estima.md)
+- [Sharp analysis of low-rank kernel matrix approximations](nystrom-low-rank-kernel-sharp-analysis.md)
+- [Optimal rates for regularized least-squares (kernel ridge regression)](optimal-rates-regularized-least-squares.md)
 
 ## Related topics
 
