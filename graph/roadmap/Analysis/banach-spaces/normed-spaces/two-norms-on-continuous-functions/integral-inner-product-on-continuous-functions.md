@@ -1,13 +1,11 @@
 # Integral inner product on continuous functions
 
-Let $I=[a,b]$ with $a,b\in\mathbb{R}$ and $a<b$, and let $C(I)$ be the space of complex-valued continuous functions on $I$. The inner product space $L^2_{\mathrm{cont}}(I)$ has $C(I)$ as its vector space, with its usual pointwise operations, with inner product and associated norm
+Let $I=[a,b]$ with $a<b$, and let $C(I)$ be the space of complex-valued continuous functions on $I$. The inner product space $L^2_{\mathrm{cont}}(I)$ has $C(I)$ as its vector space, with inner product and associated norm
 
 $$
 \langle f,g\rangle=\int_a^b\overline{f(t)}\,g(t)\,dt,\qquad
 \|f\|_2=\left(\int_a^b |f(t)|^2\,dt\right)^{1/2}.
 $$
-
-The inner product is positive definite and conjugate-linear in the first argument. Its associated norm is $\|f\|_2=\sqrt{\operatorname{Re}\langle f,f\rangle}$. Integrals use Lebesgue measure, with functions extended constantly beyond the interval endpoints.
 
 ## Expansion
 
