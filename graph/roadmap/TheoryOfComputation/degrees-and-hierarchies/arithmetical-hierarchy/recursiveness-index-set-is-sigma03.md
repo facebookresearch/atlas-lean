@@ -12,6 +12,7 @@ where the relation $W_e \cup W_{e'} = \mathbb N$ of $(e, e')$ is $\Pi^0_2$ and t
 
 ## Depends on
 
+- [The arithmetical class $\Pi_n$](is-pi.md)
 - [The arithmetical class $\Sigma_n$](is-sigma.md)
 
 ## Proof depends on

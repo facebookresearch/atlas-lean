@@ -10,6 +10,10 @@ The source's claims beyond the statement above. Miller proves the implication fr
 
 - [The class Δₙ of the arithmetical hierarchy](is-delta.md)
 
+## Proof depends on
+
+- [Σ₁ is the class of recursively enumerable predicates](sigma-one-eq-re.md)
+
 ## Sources
 
 - Arnold W. Miller, *Lecture Notes in Computability Theory*, lecture notes for Math 773, University of Wisconsin–Madison, version of December 3, 2008; read in the [open-access copy](https://people.math.wisc.edu/~awmille1/old/m773-07/cmpthy.pdf): Section 7, Definitions 7.1 and 7.4 and Proposition 7.5, (1) $\Leftrightarrow$ (2) $\Leftrightarrow$ (3).
