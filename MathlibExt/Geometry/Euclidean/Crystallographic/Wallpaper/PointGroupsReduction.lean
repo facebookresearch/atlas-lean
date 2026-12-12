@@ -33,7 +33,7 @@ open Matrix
 namespace MathlibExt.Geometry.Wallpaper
 
 /-- The congruence `Mᵀ F M` of a symmetric `2 × 2` matrix, entry by entry. -/
-theorem transpose_mul_mul_fin_two (a b c p q r s : ℤ) :
+private theorem transpose_mul_mul_fin_two (a b c p q r s : ℤ) :
     (!![p, r; q, s])ᵀ * !![a, b; b, c] * !![p, r; q, s] =
       !![a * p * p + 2 * b * p * q + c * q * q, a * p * r + b * (p * s + q * r) + c * q * s;
         a * p * r + b * (p * s + q * r) + c * q * s, a * r * r + 2 * b * r * s + c * s * s] := by
@@ -45,7 +45,7 @@ private def shearGL (k : ℤ) : GL (Fin 2) ℤ :=
   ⟨!![1, k; 0, 1], !![1, -k; 0, 1], by simp [Matrix.one_fin_two], by simp [Matrix.one_fin_two]⟩
 
 /-- Congruence by an element of `GL₂(ℤ)` preserves positive definiteness. -/
-theorem posDef_transpose_mul_mul_units {F : Matrix (Fin 2) (Fin 2) ℤ} (hF : F.PosDef)
+private theorem posDef_transpose_mul_mul_units {F : Matrix (Fin 2) (Fin 2) ℤ} (hF : F.PosDef)
     (M : GL (Fin 2) ℤ) : ((M : Matrix (Fin 2) (Fin 2) ℤ)ᵀ * F * M).PosDef := by
   have hinj : Function.Injective (M : Matrix (Fin 2) (Fin 2) ℤ).mulVec := fun x y h => by
     have := congrArg (((M⁻¹ : GL (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ ·) h
@@ -57,13 +57,6 @@ theorem posDef_transpose_mul_mul_units {F : Matrix (Fin 2) (Fin 2) ℤ} (hF : F.
 `a ≤ c`. -/
 def IsReducedForm (F : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
   F 1 0 = F 0 1 ∧ 0 < F 0 0 ∧ 0 ≤ -2 * F 0 1 ∧ -2 * F 0 1 ≤ F 0 0 ∧ F 0 0 ≤ F 1 1
-
-/-- A positive definite integer `2 × 2` matrix is symmetric. -/
-theorem eq_fin_two_of_posDef {F : Matrix (Fin 2) (Fin 2) ℤ} (hF : F.PosDef) :
-    F = !![F 0 0, F 0 1; F 0 1, F 1 1] := by
-  have h := hF.1.apply 0 1
-  simp only [star_trivial] at h
-  conv_lhs => rw [eta_fin_two F, h]
 
 /-- Congruence by a product is congruence by each factor in turn. -/
 private theorem transpose_mul_mul_units_mul (M N : GL (Fin 2) ℤ) (F : Matrix (Fin 2) (Fin 2) ℤ) :
@@ -82,7 +75,10 @@ private theorem exists_isReducedForm_aux (n : ℕ) :
   | _ n ih =>
   intro F hF hn
   have ha : 0 < F 0 0 := hF.diag_pos
-  have hFe := eq_fin_two_of_posDef hF
+  have hFe : F = !![F 0 0, F 0 1; F 0 1, F 1 1] := by
+    have h := hF.1.apply 0 1
+    simp only [star_trivial] at h
+    conv_lhs => rw [eta_fin_two F, h]
   set a := F 0 0
   set b := F 0 1
   set c := F 1 1
@@ -144,7 +140,7 @@ theorem exists_isReducedForm (F : Matrix (Fin 2) (Fin 2) ℤ) (hF : F.PosDef) :
 
 /-- The columns `(p, q)` and `(r, s)` of a unimodular integer matrix preserving a reduced form
 `!![a, b; b, c]` have entries in `{-1, 0, 1}`. -/
-theorem entries_bound_of_reduced {a b c p q r s : ℤ} (ha : 0 < a) (hb1 : 0 ≤ -2 * b)
+private theorem entries_bound_of_reduced {a b c p q r s : ℤ} (ha : 0 < a) (hb1 : 0 ≤ -2 * b)
     (hb2 : -2 * b ≤ a) (hac : a ≤ c) (hdet : p * s - r * q = 1 ∨ p * s - r * q = -1)
     (E1 : a * p * p + 2 * b * p * q + c * q * q = a)
     (E3 : a * r * r + 2 * b * r * s + c * s * s = c) :
@@ -179,7 +175,7 @@ theorem entries_bound_of_reduced {a b c p q r s : ℤ} (ha : 0 < a) (hb1 : 0 ≤
 /-- A unimodular integer matrix preserving a reduced form `!![a, b; b, c]` lies in the hexagonal
 holohedry when `2 b = -a` and in the square holohedry otherwise. The proof runs through the `81`
 matrices with entries in `{-1, 0, 1}`. -/
-theorem mem_elements_of_reduced {a b c p q r s : ℤ} (ha : 0 < a) (hb1 : 0 ≤ -2 * b)
+private theorem mem_elements_of_reduced {a b c p q r s : ℤ} (ha : 0 < a) (hb1 : 0 ≤ -2 * b)
     (hb2 : -2 * b ≤ a) (hac : a ≤ c) (hdet : p * s - r * q = 1 ∨ p * s - r * q = -1)
     (E1 : a * p * p + 2 * b * p * q + c * q * q = a)
     (E2 : a * p * r + b * (p * s + q * r) + c * q * s = b)
@@ -203,8 +199,7 @@ theorem mem_elements_of_isReducedForm {F : Matrix (Fin 2) (Fin 2) ℤ} (hF : IsR
   obtain ⟨hs, ha, hb1, hb2, hac⟩ := hF
   have hFe : F = !![F 0 0, F 0 1; F 0 1, F 1 1] := by conv_lhs => rw [eta_fin_two F, hs]
   have hAe := eta_fin_two (A : Matrix (Fin 2) (Fin 2) ℤ)
-  have hdet : (A : Matrix (Fin 2) (Fin 2) ℤ).det = 1 ∨ (A : Matrix (Fin 2) (Fin 2) ℤ).det = -1 :=
-    Int.isUnit_iff.mp (Matrix.isUnits_det_units A)
+  have hdet := det_eq_one_or_eq_neg_one A
   rw [hAe, det_fin_two_of] at hdet
   rw [hFe, hAe, transpose_mul_mul_fin_two] at hA
   have E1 := congrFun₂ hA 0 0

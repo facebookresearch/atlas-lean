@@ -52,15 +52,28 @@ def sw : GL (Fin 2) ℤ := ⟨!![0, 1; 1, 0], !![0, 1; 1, 0], by decide, by deci
 /-- The reflection `[[0, -1], [-1, 0]]`. -/
 def nsw : GL (Fin 2) ℤ := ⟨!![0, -1; -1, 0], !![0, -1; -1, 0], by decide, by decide⟩
 
-/-! The matrices of the generators. -/
-
+/-- The matrix of `r2`. -/
 @[simp] theorem val_r2 : (r2 : Matrix (Fin 2) (Fin 2) ℤ) = !![-1, 0; 0, -1] := rfl
+
+/-- The matrix of `r3`. -/
 @[simp] theorem val_r3 : (r3 : Matrix (Fin 2) (Fin 2) ℤ) = !![0, -1; 1, -1] := rfl
+
+/-- The matrix of `r4`. -/
 @[simp] theorem val_r4 : (r4 : Matrix (Fin 2) (Fin 2) ℤ) = !![0, -1; 1, 0] := rfl
+
+/-- The matrix of `r6`. -/
 @[simp] theorem val_r6 : (r6 : Matrix (Fin 2) (Fin 2) ℤ) = !![1, -1; 1, 0] := rfl
+
+/-- The matrix of `mx`. -/
 @[simp] theorem val_mx : (mx : Matrix (Fin 2) (Fin 2) ℤ) = !![1, 0; 0, -1] := rfl
+
+/-- The matrix of `nmx`. -/
 @[simp] theorem val_nmx : (nmx : Matrix (Fin 2) (Fin 2) ℤ) = !![-1, 0; 0, 1] := rfl
+
+/-- The matrix of `sw`. -/
 @[simp] theorem val_sw : (sw : Matrix (Fin 2) (Fin 2) ℤ) = !![0, 1; 1, 0] := rfl
+
+/-- The matrix of `nsw`. -/
 @[simp] theorem val_nsw : (nsw : Matrix (Fin 2) (Fin 2) ℤ) = !![0, -1; -1, 0] := rfl
 
 /-! Relations between the generators. -/

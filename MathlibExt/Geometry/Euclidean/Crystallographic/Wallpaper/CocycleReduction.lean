@@ -138,10 +138,8 @@ theorem affConj_affOfInt (ht : IsCocycle P t) (M : GL (Fin 2) ℤ)
 theorem WallpaperType.intModel_eq_of_glide_eq {w : WallpaperType} (hw : w.glide = (0, 0)) :
     w.intModel = cocycleGroup w.pointGroupClass.subgroup 0 isCocycle_zero := by
   refine cocycleGroup_congr _ _ fun A _ ↦ ?_
-  have h : halfVec 0 0 = 0 := by
-    ext i
-    fin_cases i <;> simp [halfVec]
-  simp only [WallpaperType.cocycle, hw, h, glideCocycle, ite_self, Pi.zero_apply, sub_zero]
+  simp only [WallpaperType.cocycle, hw, halfVec_zero, glideCocycle, ite_self, Pi.zero_apply,
+    sub_zero]
   exact zero_mem _
 
 /-- An integral group with point group `Q` is the group of a cocycle on `Q`. -/
@@ -168,21 +166,21 @@ theorem affConj_of_rotation (ht : IsCocycle P t) {R : GL (Fin 2) ℤ}
 
 namespace GL2
 
-/-- A translation `s` with `v + s - `-1` s = 0`. -/
+/-- A translation `s` with `v + s - r2 s = 0`. -/
 theorem exists_sub_r2 (v : E 2) : ∃ s : E 2, v + s - intLinear r2 s = 0 :=
   ⟨WithLp.toLp 2 ![-v 0 / 2, -v 1 / 2], by ext i; fin_cases i <;> simp [Fin.sum_univ_two] <;> ring⟩
 
-/-- A translation `s` with `v + s - `r3` s = 0`. -/
+/-- A translation `s` with `v + s - r3 s = 0`. -/
 theorem exists_sub_r3 (v : E 2) : ∃ s : E 2, v + s - intLinear r3 s = 0 :=
   ⟨WithLp.toLp 2 ![-(2 * v 0 - v 1) / 3, -(v 0 + v 1) / 3], by
     ext i; fin_cases i <;> simp [Fin.sum_univ_two] <;> ring⟩
 
-/-- A translation `s` with `v + s - `r4` s = 0`. -/
+/-- A translation `s` with `v + s - r4 s = 0`. -/
 theorem exists_sub_r4 (v : E 2) : ∃ s : E 2, v + s - intLinear r4 s = 0 :=
   ⟨WithLp.toLp 2 ![-(v 0 - v 1) / 2, -(v 0 + v 1) / 2], by
     ext i; fin_cases i <;> simp [Fin.sum_univ_two] <;> ring⟩
 
-/-- A translation `s` with `v + s - `r6` s = 0`. -/
+/-- A translation `s` with `v + s - r6 s = 0`. -/
 theorem exists_sub_r6 (v : E 2) : ∃ s : E 2, v + s - intLinear r6 s = 0 :=
   ⟨WithLp.toLp 2 ![v 1 - v 0, -v 0], by ext i; fin_cases i <;> simp [Fin.sum_univ_two]⟩
 

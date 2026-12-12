@@ -111,13 +111,13 @@ theorem exists_affConj_isIntegralGroup {G : Subgroup (EuclideanIsom 2)}
       AffineEquiv.constVAdd ℝ (E 2) v ∈ conjBy φ (toAff G) ↔ v ∈ intLattice := by
     have hc : φ⁻¹ * AffineEquiv.constVAdd ℝ (E 2) v * φ =
         AffineEquiv.constVAdd ℝ (E 2) (T.symm v) := by
-      rw [inv_mul_constVAdd_mul]
+      rw [AffineEquiv.inv_mul_constVAdd_mul]
       rfl
     rw [mem_conjBy, hc, hw, ← hT, LinearEquiv.apply_symm_apply]
   -- Linear parts of the conjugate group preserve `ℤ²`.
   have hlin (g : AffineGroup 2) (hg : g ∈ conjBy φ (toAff G)) (v : E 2) (hv : v ∈ intLattice) :
       g.linear v ∈ intLattice := by
-    rw [← htrans, ← mul_constVAdd_mul_inv]
+    rw [← htrans, ← AffineEquiv.mul_constVAdd_mul_inv]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg ((htrans v).2 hv)) (Subgroup.inv_mem _ hg)
   refine ⟨fun g hg ↦ exists_eq_intLinear g.linear (hlin g hg) fun v hv ↦ ?_, htrans, ?_⟩
   · have h := hlin g⁻¹ (Subgroup.inv_mem _ hg) v hv

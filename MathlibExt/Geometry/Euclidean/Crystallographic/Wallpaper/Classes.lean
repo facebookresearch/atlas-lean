@@ -60,6 +60,7 @@ def subgroupOfList (L : List (Matrix (Fin 2) (Fin 2) ℤ)) (h1 : 1 ∈ L)
     rw [h]
     exact hb
 
+/-- Membership in `subgroupOfList`. -/
 theorem mem_subgroupOfList {L : List (Matrix (Fin 2) (Fin 2) ℤ)} {h1 : 1 ∈ L}
     {hmul : ∀ a ∈ L, ∀ b ∈ L, a * b ∈ L} {hinv : ∀ a ∈ L, ∃ b ∈ L, a * b = 1}
     {A : GL (Fin 2) ℤ} :
@@ -98,13 +99,16 @@ def elements : PointGroupClass → List (Matrix (Fin 2) (Fin 2) ℤ)
       !![-1, 1; -1, 0], !![0, 1; -1, 1], !![0, 1; 1, 0], !![1, 0; 1, -1], !![-1, 1; 0, 1],
       !![0, -1; -1, 0], !![-1, 0; -1, 1], !![1, -1; 0, -1]]
 
+/-- Each class representative contains `1`. -/
 theorem one_mem_elements (c : PointGroupClass) : 1 ∈ c.elements := by
   cases c <;> decide +kernel
 
+/-- Each class representative is closed under products. -/
 theorem mul_mem_elements (c : PointGroupClass) :
     ∀ a ∈ c.elements, ∀ b ∈ c.elements, a * b ∈ c.elements := by
   cases c <;> decide +kernel
 
+/-- Each class representative is closed under inverses. -/
 theorem exists_mul_eq_one (c : PointGroupClass) :
     ∀ a ∈ c.elements, ∃ b ∈ c.elements, a * b = 1 := by
   cases c <;> decide +kernel
@@ -113,10 +117,12 @@ theorem exists_mul_eq_one (c : PointGroupClass) :
 def subgroup (c : PointGroupClass) : Subgroup (GL (Fin 2) ℤ) :=
   subgroupOfList c.elements (one_mem_elements c) (mul_mem_elements c) (exists_mul_eq_one c)
 
+/-- Membership in a class representative is membership in its list of matrices. -/
 theorem mem_subgroup {c : PointGroupClass} {A : GL (Fin 2) ℤ} :
     A ∈ c.subgroup ↔ (A : Matrix (Fin 2) (Fin 2) ℤ) ∈ c.elements :=
   Iff.rfl
 
+/-- Each class representative is finite. -/
 theorem finite_subgroup (c : PointGroupClass) : (c.subgroup : Set (GL (Fin 2) ℤ)).Finite := by
   refine (c.elements.finite_toSet.preimage ?_)
   exact fun A _ B _ h ↦ Units.ext h
@@ -133,19 +139,54 @@ noncomputable def halfVec (a b : ℤ) : E 2 :=
 noncomputable def glideCocycle (v : E 2) (A : GL (Fin 2) ℤ) : E 2 :=
   if (A : Matrix (Fin 2) (Fin 2) ℤ).det = -1 then v else 0
 
+/-- The first coordinate of `halfVec a b`. -/
 theorem halfVec_apply_zero (a b : ℤ) : halfVec a b 0 = (a : ℝ) / 2 :=
   rfl
 
+/-- The second coordinate of `halfVec a b`. -/
 theorem halfVec_apply_one (a b : ℤ) : halfVec a b 1 = (b : ℝ) / 2 :=
   rfl
 
+/-- `halfVec` is additive. -/
 theorem halfVec_add (a b c d : ℤ) : halfVec a b + halfVec c d = halfVec (a + c) (b + d) := by
   refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
     simp only [PiLp.add_apply, halfVec_apply_zero, halfVec_apply_one, Int.cast_add] <;> ring
 
+/-- `halfVec` commutes with subtraction. -/
 theorem halfVec_sub (a b c d : ℤ) : halfVec a b - halfVec c d = halfVec (a - c) (b - d) := by
   refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
     simp only [PiLp.sub_apply, halfVec_apply_zero, halfVec_apply_one, Int.cast_sub] <;> ring
+
+/-- `halfVec 0 0` is the zero vector. -/
+theorem halfVec_zero : halfVec 0 0 = 0 := by
+  refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;> simp [halfVec_apply_zero, halfVec_apply_one]
+
+/-- `halfVec a b` vanishes exactly when `a` and `b` do. -/
+theorem halfVec_eq_zero_iff {a b : ℤ} : halfVec a b = 0 ↔ a = 0 ∧ b = 0 := by
+  constructor
+  · intro h
+    have h0 := congrArg (· 0) h
+    have h1 := congrArg (· 1) h
+    exact ⟨by simpa [halfVec_apply_zero] using h0, by simpa [halfVec_apply_one] using h1⟩
+  · rintro ⟨rfl, rfl⟩
+    exact halfVec_zero
+
+/-- `halfVec` is injective. -/
+theorem halfVec_inj {a b c d : ℤ} : halfVec a b = halfVec c d ↔ a = c ∧ b = d := by
+  rw [← sub_eq_zero, halfVec_sub, halfVec_eq_zero_iff, sub_eq_zero, sub_eq_zero]
+
+/-- Every integer vector is `halfVec (2 a) (2 b)`. -/
+theorem eq_halfVec_of_mem {v : E 2} (hv : v ∈ intLattice) :
+    ∃ a b : ℤ, v = halfVec (2 * a) (2 * b) := by
+  obtain ⟨a, ha⟩ := hv 0
+  obtain ⟨b, hb⟩ := hv 1
+  refine ⟨a, b, PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩)⟩
+  · rw [halfVec_apply_zero, ha]
+    push_cast
+    ring
+  · rw [halfVec_apply_one, hb]
+    push_cast
+    ring
 
 /-- `halfVec a b` is an integer vector when `a` and `b` are even. -/
 theorem halfVec_mem_intLattice {a b : ℤ} (ha : Even a) (hb : Even b) :
@@ -172,10 +213,12 @@ theorem det_eq_one_or_eq_neg_one (A : GL (Fin 2) ℤ) :
     (A : Matrix (Fin 2) (Fin 2) ℤ).det = 1 ∨ (A : Matrix (Fin 2) (Fin 2) ℤ).det = -1 :=
   Int.isUnit_iff.1 (Matrix.isUnits_det_units A)
 
+/-- A glide cocycle vanishes on matrices of determinant `1`. -/
 theorem glideCocycle_of_det_eq_one {v : E 2} {A : GL (Fin 2) ℤ}
     (hA : (A : Matrix (Fin 2) (Fin 2) ℤ).det = 1) : glideCocycle v A = 0 := by
   simp [glideCocycle, hA]
 
+/-- A glide cocycle takes its value `v` on matrices of determinant `-1`. -/
 theorem glideCocycle_of_det_eq_neg_one {v : E 2} {A : GL (Fin 2) ℤ}
     (hA : (A : Matrix (Fin 2) (Fin 2) ℤ).det = -1) : glideCocycle v A = v := by
   simp [glideCocycle, hA]
@@ -229,10 +272,12 @@ inductive WallpaperType
 
 namespace WallpaperType
 
+/-- The seventeen wallpaper types form a finite type. -/
 instance : Fintype WallpaperType where
   elems := {p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m, p4g, p3, p3m1, p31m, p6, p6m}
   complete w := by cases w <;> simp
 
+/-- There are seventeen wallpaper types. -/
 theorem card_eq : Fintype.card WallpaperType = 17 :=
   rfl
 
@@ -266,6 +311,8 @@ def glide : WallpaperType → ℤ × ℤ
   | p4g => (1, 1)
   | _ => (0, 0)
 
+/-- The glide vector of each wallpaper type satisfies the parity criterion of
+`isCocycle_glideCocycle` on its point group. -/
 theorem glide_parity : ∀ w : WallpaperType, ∀ A ∈ w.pointGroupClass.elements,
     Even (A 0 0 * w.glide.1 + A 0 1 * w.glide.2 + A.det * w.glide.1) ∧
       Even (A 1 0 * w.glide.1 + A 1 1 * w.glide.2 + A.det * w.glide.2) := by
@@ -277,6 +324,7 @@ theorem glide_parity : ∀ w : WallpaperType, ∀ A ∈ w.pointGroupClass.elemen
 noncomputable def cocycle (w : WallpaperType) : GL (Fin 2) ℤ → E 2 :=
   glideCocycle (halfVec w.glide.1 w.glide.2)
 
+/-- The cocycle of a wallpaper type is a cocycle on its point group. -/
 theorem isCocycle (w : WallpaperType) : IsCocycle w.pointGroupClass.subgroup w.cocycle :=
   isCocycle_glideCocycle _ _ _ (glide_parity w)
 
@@ -285,9 +333,11 @@ group, `t` its cocycle and `n ∈ ℤ²`. -/
 noncomputable def intModel (w : WallpaperType) : Subgroup (AffineGroup 2) :=
   cocycleGroup w.pointGroupClass.subgroup w.cocycle w.isCocycle
 
+/-- The integral model of a wallpaper group is an integral group. -/
 theorem isIntegralGroup_intModel (w : WallpaperType) : IsIntegralGroup w.intModel :=
   isIntegralGroup_cocycleGroup _ w.pointGroupClass.finite_subgroup
 
+/-- The point group of the integral model of a wallpaper group is its class representative. -/
 theorem pointGroup_intModel (w : WallpaperType) :
     pointGroup w.intModel = w.pointGroupClass.subgroup :=
   pointGroup_cocycleGroup _
