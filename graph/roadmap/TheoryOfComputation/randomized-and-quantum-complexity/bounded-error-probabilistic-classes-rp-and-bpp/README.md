@@ -6,4 +6,4 @@
 - [Error reduction for BPP](error-reduction-for-bpp.md)
 - [Pseudodeterministic Algorithms and Constructions](pseudodeterministic-algorithms/README.md)
 - [BPP is closed under complement](bpp-closed-under-complement.md)
-- [P is contained in BPP](p-subset-bpp.md)
+- [P is contained in BPP](p-is-contained-in-bpp.md)
