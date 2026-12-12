@@ -18,6 +18,6 @@ Still to attach: simple coroots and opposite root vectors with the indicated nor
 
 ## Sources
 
-- R. P. Rohr, [*Principal Basis in Cartan Subalgebra*](https://www.heldermann-verlag.de/jlt/jlt20/rohla2e.pdf), Journal of Lie Theory 20 (2010), §1, p. 673; §3, (6) and the accompanying normalization discussion, pp. 677–678 (the three generators).
+- R. P. Rohr, [*Principal Basis in Cartan Subalgebra*](https://www.heldermann-verlag.de/jlt/jlt20/rohla2e.pdf), Journal of Lie Theory 20 (2010), §1, p. 673 (PDF p. 1), and §3, (6), pp. 677–678 (PDF pp. 5–6), for the three generators with $B(e_i,f_i)=1$. The bracket normalization used above is given by Kirillov below.
 - A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §6.6, Lemma 6.42(2), (6.5), p. 99 (normalizing opposite root vectors so their bracket is the coroot).
 - M. Abu-Hamed and S. Gelaki, *Frobenius-Schur indicators for semisimple Lie algebras*, §3, Proposition 3.4 and adjacent paragraphs, p. 4.
