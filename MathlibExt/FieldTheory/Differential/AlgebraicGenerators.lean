@@ -99,9 +99,9 @@ theorem derivation_ext_of_etale_coordinates {k ι A M : Type*} [CommRing k] [Com
     apply Derivation.liftKaehlerDifferential_unique
     apply Derivation.ext
     intro r
-    change d.liftKaehlerDifferential (KaehlerDifferential.map k k R A
-      (KaehlerDifferential.D k R r)) = e.liftKaehlerDifferential _
-    simpa only [KaehlerDifferential.map_D, Derivation.liftKaehlerDifferential_comp_D] using
+    simpa only [Derivation.coe_comp, Function.comp_apply, LinearMap.comp_apply,
+      LinearMap.restrictScalars_apply, KaehlerDifferential.map_D,
+      Derivation.liftKaehlerDifferential_comp_D] using
       (show d (algebraMap R A r) = e (algebraMap R A r) from DFunLike.congr_fun hr r)
   exact Derivation.ext fun a => by
     simpa using LinearMap.congr_fun hl (KaehlerDifferential.D k A a)
