@@ -143,30 +143,30 @@ structure IsWildSolution (p : Params) (L P MW FW FWW : ℝ → ℝ) : Prop where
 classes, given the sterile males `MS`. The shares of wild and sterile matings are
 `M_W/(M_W + γ M_S)` and `γ M_S/(M_W + γ M_S)`, with `γ₁` at the first mating and `γ₂` at the
 second. -/
-structure IsPopulationSolution (p : Params)
+structure IsPopulationSolution (p : Params) (dset : ℝ → Set ℝ)
     (L P MW FW FS FWW FWS FSW FSS MS : ℝ → ℝ) : Prop where
   hL : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt L
     ((p.bW * FW t + p.bWW * FWW t + p.bSW * FSW t + p.bWS * FWS t +
-        p.ε * (p.bS * FS t + p.bSS * FSS t)) * (1 - L t / p.K) - (p.νL + p.μL) * L t) (Ici 0) t
-  hP : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt P (p.νL * L t - (p.νP + p.μP) * P t) (Ici 0) t
-  hMW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt MW ((1 - p.r) * p.νP * P t - p.μM * MW t) (Ici 0) t
+        p.ε * (p.bS * FS t + p.bSS * FSS t)) * (1 - L t / p.K) - (p.νL + p.μL) * L t) (dset t) t
+  hP : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt P (p.νL * L t - (p.νP + p.μP) * P t) (dset t) t
+  hMW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt MW ((1 - p.r) * p.νP * P t - p.μM * MW t) (dset t) t
   hFW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FW
-    (p.r * p.νP * (MW t / (MW t + p.γ₁ * MS t)) * P t - (p.δ + p.μF) * FW t) (Ici 0) t
+    (p.r * p.νP * (MW t / (MW t + p.γ₁ * MS t)) * P t - (p.δ + p.μF) * FW t) (dset t) t
   hFS : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FS
-    (p.r * p.νP * (p.γ₁ * MS t / (MW t + p.γ₁ * MS t)) * P t - (p.δS + p.μFS) * FS t) (Ici 0) t
+    (p.r * p.νP * (p.γ₁ * MS t / (MW t + p.γ₁ * MS t)) * P t - (p.δS + p.μFS) * FS t) (dset t) t
   hFWW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FWW
-    (p.δ * (MW t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWW * FWW t) (Ici 0) t
+    (p.δ * (MW t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWW * FWW t) (dset t) t
   hFWS : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FWS
-    (p.δ * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWS * FWS t) (Ici 0) t
+    (p.δ * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FW t - p.μFWS * FWS t) (dset t) t
   hFSW : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FSW
-    (p.δS * (MW t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSW * FSW t) (Ici 0) t
+    (p.δS * (MW t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSW * FSW t) (dset t) t
   hFSS : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt FSS
-    (p.δS * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSS * FSS t) (Ici 0) t
+    (p.δS * (p.γ₂ * MS t / (MW t + p.γ₂ * MS t)) * FS t - p.μFSS * FSS t) (dset t) t
 
 /-- A solution of the full model with continuous releases, system (2): the nine equations with
 the sterile males at their stationary level `M_S* = Λ/μ_S`. -/
 def IsSolution (p : Params) (lam : ℝ) (L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ) : Prop :=
-  IsPopulationSolution p L P MW FW FS FWW FWS FSW FSS (fun _ => lam / p.μS)
+  IsPopulationSolution p (fun _ => Ici 0) L P MW FW FS FWW FWS FSW FSS (fun _ => lam / p.μS)
 
 /-- The level of sterile males under periodic releases of `τ Λ_per` every `τ` days, in its
 periodic regime: it decays from `τ Λ_per / (1 - e^{-μ_S τ})` just after a release. -/
@@ -175,10 +175,13 @@ noncomputable def msPer (p : Params) (τ lamPer t : ℝ) : ℝ :=
     Real.exp (-(p.μS * (t - ⌊t / τ⌋ * τ)))
 
 /-- A solution of the impulsive model, system (13), in its periodic regime: the nine equations
-with the sterile males at the level `msPer`, every component continuous on `[0, ∞)`. -/
+with the sterile males at the level `msPer`, with right derivatives — the level is
+right-continuous and jumps at the release times — and every component continuous on
+`[0, ∞)`. -/
 structure IsImpulsiveSolution (p : Params) (τ lamPer : ℝ)
     (L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ) : Prop where
-  population : IsPopulationSolution p L P MW FW FS FWW FWS FSW FSS (msPer p τ lamPer)
+  population : IsPopulationSolution p (fun t => Ici t) L P MW FW FS FWW FWS FSW FSS
+    (msPer p τ lamPer)
   continuous : ∀ X ∈ [L, P, MW, FW, FS, FWW, FWS, FSW, FSS], ContinuousOn X (Ici 0)
 
 /-- The sum of the nine compartments, the distance to the extinction state on the nonnegative
@@ -301,32 +304,34 @@ theorem_wanted elimination_above_critical_release_rate (p : Params) (hp : p.Vali
     ∀ lam > 0, ¬ HasPositiveSteadyState p lam → ExtinctionGAS p lam
 
 /-- **Periodic releases** (Propositions 2.2 and 2.3 and Theorem 2.4 of the source). For
-releases of `τ Λ_per` sterile males every `τ` days, with `R_W > 1` and `ε R_S < 1`, write
-`Λ_crit` for the critical rate of continuous releases. There is a periodic critical rate
-`Λ_per^crit` between `(1 - e^{-μ_S τ})/(τ μ_S) Λ_crit` and `(e^{μ_S τ} - 1)/(τ μ_S) Λ_crit`
-above which extinction is globally attracting for the impulsive system, while if
-`0 < τ Λ_per ≤ (1 - e^{-μ_S τ})/μ_S · Λ_crit` the impulsive system has a positive
+releases of `τ Λ_per` sterile males every `τ` days, with `R_W > 1` and `ε R_S < 1`: there is a
+rate `Λ_U` above which, after the correction `(e^{μ_S τ} - 1)/(τ μ_S)`, extinction attracts
+every solution of the impulsive system; and with `Λ_crit` the critical rate of continuous
+releases, if `0 < τ Λ_per ≤ (1 - e^{-μ_S τ})/μ_S · Λ_crit` the impulsive system has a positive
 `τ`-periodic solution.
 
-Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Proposition 2.2 with the bounds derived after
-it, Proposition 2.3 and Theorem 2.4. -/
+The source's `Λ_U` is the critical rate of its auxiliary autonomous system (U), which is not
+written out here; of the periodic critical rate itself the source writes only that it exists
+and that `(1 - e^{-μ_S τ})/(τ μ_S) Λ_crit ≤ Λ_per^crit ≤ (e^{μ_S τ} - 1)/(τ μ_S) Λ_crit`, a
+deduction it does not prove.
+
+Source: Dumont, Bull. Math. Biol. 87 (2025) 151, Proposition 2.2, Proposition 2.3 and
+Theorem 2.4. -/
 theorem_wanted periodic_releases (p : Params) (hp : p.Valid) (hW : 1 < RW p)
     (hε : p.ε * RS p < 1) (τ : ℝ) (hτ : 0 < τ)
     (lamCrit : ℝ) (hcrit : IsCriticalRate p lamCrit) :
-    ∃ lamPerCrit : ℝ,
-      (1 - Real.exp (-(p.μS * τ))) / (τ * p.μS) * lamCrit ≤ lamPerCrit ∧
-      lamPerCrit ≤ (Real.exp (p.μS * τ) - 1) / (τ * p.μS) * lamCrit ∧
-      (∀ lamPer > lamPerCrit, ∀ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
+    (∃ lamU > 0, ∀ lamPer > (Real.exp (p.μS * τ) - 1) / (τ * p.μS) * lamU,
+      ∀ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
         IsImpulsiveSolution p τ lamPer L P MW FW FS FWW FWS FSW FSS →
         InRegion p L P MW FW FS FWW FWS FSW FSS →
           Tendsto (size L P MW FW FS FWW FWS FSW FSS) atTop (𝓝 0)) ∧
-      ∀ lamPer, 0 < τ * lamPer → τ * lamPer ≤ (1 - Real.exp (-(p.μS * τ))) / p.μS * lamCrit →
-        ∃ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
-          IsImpulsiveSolution p τ lamPer L P MW FW FS FWW FWS FSW FSS ∧
-          InRegion p L P MW FW FS FWW FWS FSW FSS ∧
-          (∀ t ∈ Ici (0 : ℝ), 0 < size L P MW FW FS FWW FWS FSW FSS t) ∧
-          ∀ t ∈ Ici (0 : ℝ), L (t + τ) = L t ∧ P (t + τ) = P t ∧ MW (t + τ) = MW t ∧
-            FW (t + τ) = FW t ∧ FS (t + τ) = FS t ∧ FWW (t + τ) = FWW t ∧
-            FWS (t + τ) = FWS t ∧ FSW (t + τ) = FSW t ∧ FSS (t + τ) = FSS t
+    ∀ lamPer, 0 < τ * lamPer → τ * lamPer ≤ (1 - Real.exp (-(p.μS * τ))) / p.μS * lamCrit →
+      ∃ L P MW FW FS FWW FWS FSW FSS : ℝ → ℝ,
+        IsImpulsiveSolution p τ lamPer L P MW FW FS FWW FWS FSW FSS ∧
+        InRegion p L P MW FW FS FWW FWS FSW FSS ∧
+        (∀ t ∈ Ici (0 : ℝ), 0 < size L P MW FW FS FWW FWS FSW FSS t) ∧
+        ∀ t ∈ Ici (0 : ℝ), L (t + τ) = L t ∧ P (t + τ) = P t ∧ MW (t + τ) = MW t ∧
+          FW (t + τ) = FW t ∧ FS (t + τ) = FS t ∧ FWW (t + τ) = FWW t ∧
+          FWS (t + τ) = FWS t ∧ FSW (t + τ) = FSW t ∧ FSS (t + τ) = FSS t
 
 end WantedExt.Biology.PopulationDynamics.SterileInsectResidualFertilityWanted
