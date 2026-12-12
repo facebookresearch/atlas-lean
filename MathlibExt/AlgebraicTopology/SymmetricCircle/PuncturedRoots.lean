@@ -61,13 +61,15 @@ private lemma tuple_val {A : Type*} {n : ℕ} (a : Fin n → A) :
   change (↑(List.Vector.toList (List.Vector.ofFn a)) : Multiset A) = _
   rw [List.Vector.toList_ofFn]; simp
 
-private def factors (s : Multiset ℂ) : ℂ[X] := (s.map fun z => X + C z).prod
+private def factors (s : Multiset ℂ) : ℂ[X] := ofMultiset (s.map Neg.neg)
 private def coeffs {n : ℕ} (a : Fin n → ℂ) : Fin n → ℂ :=
   fun i => (∏ j, (X + C (a j))).coeff i
 
 private lemma factors_tuple {n : ℕ} (a : Fin n → ℂ) :
     factors (tuple a).val = ∏ j, (X + C (a j)) := by
-  rw [tuple_val, factors, Multiset.map_map]; rfl
+  have h (s : Multiset ℂ) : factors s = (s.map fun z => X + C z).prod := by
+    simp [factors, ofMultiset_apply, Multiset.map_map]
+  rw [h, tuple_val, Multiset.map_map]; rfl
 
 private lemma cont_coeffs (n : ℕ) : Continuous (coeffs (n := n)) := by
   apply continuous_pi; intro i
@@ -86,10 +88,8 @@ private lemma deg_make {n : ℕ} (c : Fin n → ℂ) : (make c).natDegree = n :=
 private lemma make_coeff {n : ℕ} (c : Fin n → ℂ) (i : Fin n) : (make c).coeff i = c i := by
   simp [make, coeff_X_pow, Nat.ne_of_lt i.isLt, i.isLt]
 
-private lemma neg_roots (s : Multiset ℂ) : (factors s).roots = s.map Neg.neg := by
-  have e : factors s = ((s.map Neg.neg).map (fun z : ℂ => X - C z)).prod := by
-    simp [factors, Multiset.map_map]
-  rw [e, roots_multiset_prod_X_sub_C]
+private lemma neg_roots (s : Multiset ℂ) : (factors s).roots = s.map Neg.neg :=
+  roots_ofMultiset _
 
 private lemma make_coeffs {n : ℕ} (a : Fin n → ℂ) : make (coeffs a) = factors (tuple a).val := by
   let q := factors (tuple a).val
@@ -116,7 +116,7 @@ private lemma surj_coeffs (n : ℕ) : Surjective (coeffs (n := n)) := by
   obtain ⟨a, ha⟩ := tuple_surj ℂ n s
   have eq : factors (tuple a).val = q := by
     rw [ha]; change factors (q.roots.map Neg.neg) = q
-    simpa [factors, Multiset.map_map, Function.comp_def, sub_eq_add_neg] using
+    simpa [factors, ofMultiset_apply, Multiset.map_map, Function.comp_def, sub_eq_add_neg] using
       (splits.eq_prod_roots_of_monic (monic_make c)).symm
   refine ⟨a, funext fun i => ?_⟩
   exact (congrArg (fun p : ℂ[X] => p.coeff i) ((factors_tuple a).symm.trans eq)).trans
@@ -231,12 +231,9 @@ repetitions give repeated factors, not fewer entries.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §4.K, following Example 4K.4, pp. 481–482. -/
-def polynomialCoordinates (n : ℕ) : Punctured (n + 1) ≃ₜ Coeff n := by
-  let e := Equiv.ofBijective table ⟨table_inj n, (quotient_unordered_table n).surjective⟩
-  exact ⟨e, (quotient_unordered_table n).continuous,
-    (quotient_unordered_table n).continuous_iff.mpr (by
-      change Continuous (e.symm ∘ e)
-      simpa using (continuous_id : Continuous (id : Punctured (n + 1) → _)))⟩
+def polynomialCoordinates (n : ℕ) : Punctured (n + 1) ≃ₜ Coeff n :=
+  (isHomeomorph_iff_isQuotientMap_injective.mpr
+    ⟨quotient_unordered_table n, table_inj n⟩).homeomorph _
 
 theorem coordinates_coeff {n : ℕ} (s : Punctured (n + 1)) (i : Fin (n + 1)) :
     (polynomialCoordinates n s).val i = (polynomial s).coeff i := by rfl
