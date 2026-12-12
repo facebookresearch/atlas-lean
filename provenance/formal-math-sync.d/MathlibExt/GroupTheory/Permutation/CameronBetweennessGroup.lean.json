@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/Permutation/CameronBetweennessGroup.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b0b0b24ba6d7f01428d88a888c691ffee4ae71998c299b9ce5330b24af610cf7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "33cc8489727499a66ea0ed3197f0f07a9d6863d62019b6890e7d44f6d2fcbb84"}
-  ]
-}

@@ -11,7 +11,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Cslib.Computability.Circuit.Boolean.Basic
 public import CSLibExt.Crypto.SymmetricKey.GGM
-public import WantedExt.TheoryOfComputation.RangeAvoidanceWanted
+public import CSLibExt.Computability.Circuit.CircuitClass
+public import Mathlib.Data.List.OfFn
 public import Mathlib.Computability.StateTransition
 public import Mathlib.Data.Nat.Log
 
@@ -26,8 +27,10 @@ open Cslib.Circuits
 /-- The two ordered halves of a length-doubling circuit's output. -/
 def generator {n : ℕ} (C : Circuit Boolean.signature n (2 * n))
     (x : Fin n → Bool) : (Fin n → Bool) × (Fin n → Bool) :=
-  (fun q => C.eval Boolean.interpretation x ⟨q.val, by omega⟩,
-   fun q => C.eval Boolean.interpretation x ⟨n + q.val, by omega⟩)
+  (fun q => C.eval Boolean.interpretation x
+      ⟨q.val, Nat.lt_of_lt_of_le q.isLt (Nat.le_mul_of_pos_left n Nat.two_pos)⟩,
+   fun q => C.eval Boolean.interpretation x
+      ⟨n + q.val, Nat.lt_of_lt_of_eq (Nat.add_lt_add_left q.isLt n) (Nat.two_mul n).symm⟩)
 
 /-- The label of vertex `(i, j)` of the GGM tree of `C` with root label `x`: starting from `x`,
 read the `i` low bits of `j` from the most significant one down, and on each bit replace the
@@ -65,6 +68,12 @@ inductive EvalState where
   | copy (level q : ℕ) (memory buffer : ℕ → Bool)
   | halt (memory : ℕ → Bool)
 
+theorem ite_add_lt_two_mul {n q : ℕ} (b : Bool) (hq : q < n) :
+    (if b then n else 0) + q < 2 * n :=
+  Bool.casesOn (motive := fun b : Bool => (if b = true then n else 0) + q < 2 * n) b
+    ((Nat.zero_add q).symm ▸ Nat.lt_of_lt_of_le hq (Nat.le_mul_of_pos_left n Nat.two_pos))
+    (Nat.lt_of_lt_of_eq (Nat.add_lt_add_left hq n) (Nat.two_mul n).symm)
+
 /-- A fixed interpreter for all circuits, seeds and vertex addresses. Circuit gate records
 (`program.lines`), output-wire records and the seed are read-only random-access arrays.
 Each transition performs a bounded number of word operations: a gate has at most two
@@ -89,7 +98,7 @@ def evalStep {n : ℕ} (C : Circuit Boolean.signature n (2 * n))
   | .copy level q memory buffer =>
       if hq : q < n then
         let offset := if j.testBit (i - 1 - level) then n else 0
-        let wire := C.outputs ⟨offset + q, by dsimp [offset]; split <;> omega⟩
+        let wire := C.outputs ⟨offset + q, ite_add_lt_two_mul (j.testBit (i - 1 - level)) hq⟩
         let value := Wire.elim (fun r => memory r.val)
           (fun r => memory (n + r.val)) wire
         some (.copy level (q + 1) memory (Function.update buffer q value))

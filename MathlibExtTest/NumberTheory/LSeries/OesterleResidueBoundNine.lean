@@ -24,3 +24,5 @@ example : mellinInv 2 (fun s => (s / (s - 1)) ^ 2 * ((s - 1 / 2) ^ 3)⁻¹) (1 :
   norm_num
 
 #check @mellinInv_div_sub_one_sq_mul_inv_sub_half_pow_three
+
+#check @MetaMathlibExt.mellinInv_div_sub_one_sq_mul_inv_sub_half_pow_three_le

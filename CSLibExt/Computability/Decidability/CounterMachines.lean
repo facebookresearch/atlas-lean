@@ -22,8 +22,7 @@ of recursive functions", *Journal of the ACM* 10 (1963), 217–255) have a finit
 list of instructions over registers holding natural numbers: increment,
 saturating decrement, and jump-if-zero. They are one of the standard models
 in the Church–Turing equivalence; the equivalence with Turing machines is
-registered as a wanted theorem in
-`WantedExt/TheoryOfComputation/CounterMachineEquivalence.lean`.
+proved in `CSLibExt/TheoryOfComputation/CounterMachineEquivalence.lean`.
 
 ## Relation to upstream URM
 

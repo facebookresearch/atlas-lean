@@ -10,6 +10,7 @@ module
 
 public import Cslib.Computability.Automata.NA.Basic
 public import Cslib.Foundations.Semantics.LTS.Total
+public import CSLibExt.Computability.Automata.MeanPayoffMode
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Order.LiminfLimsup
 public import MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator
@@ -84,20 +85,6 @@ theorem Automaton.run_unique (A : Automaton q a) (h : A.toNA.toLTS.Deterministic
 The edge exists by the run condition, so the optional lookup does not use its default. -/
 def Automaton.Run.weights {A : Automaton q a} {w : Nat → Fin a} (r : A.Run w) (i : Nat) : ℝ :=
   ((A.weight (r.val i) (w i) (r.val (i + 1))).getD 0 : ℚ)
-
-/-- Select either the limit inferior (`limInfAvg`) or the limit superior (`limSupAvg`)
-of the nonempty prefix means. -/
-inductive Mode where
-  | limInfAvg
-  | limSupAvg
-  deriving DecidableEq
-
-/-- The limit inferior or superior, in `EReal`, of `n ↦ cesaroMean v n` at infinity.
-Index `n` averages the first `n+1` weights. -/
-noncomputable def Mode.eval (mode : Mode) (v : Nat → ℝ) : EReal :=
-  match mode with
-  | .limInfAvg => Filter.liminf (fun n => ((cesaroMean v n : ℝ) : EReal)) Filter.atTop
-  | .limSupAvg => Filter.limsup (fun n => ((cesaroMean v n : ℝ) : EReal)) Filter.atTop
 
 /-- The sum of `|A.weight s l t|` over every table position `(s,l,t)`, with missing entries
 contributing zero. The sum is zero when the alphabet is empty. -/
