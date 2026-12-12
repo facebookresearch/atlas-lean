@@ -65,7 +65,7 @@ with homogeneous Neumann conditions, initial data `φ₀`, `σ₀`, and the loga
 * G. Gilardi, A. Signori and J. Sprekels, *Nutrient control for a viscous Cahn–Hilliard–Keller–Segel
   model with logistic source describing tumor growth*, Discrete Contin. Dyn. Syst. Ser. S 16
   (2023), no. 12, 3552–3572, <https://doi.org/10.3934/dcdss.2023123>. Equation and theorem
-  numbers refer to the preprint, arXiv:2309.09052v1 (2023): Section 1 (the system (1.6)–(1.10)),
+  numbers refer to the preprint, arXiv:2309.09052v1 (2023): Section 1 (the system (1.2)–(1.6)),
   Section 2 ((2.1)–(2.23), Theorems 2.1 and 2.2) and Section 4 (the space `𝒴` (4.1), `U_R` (4.2),
   the linearized system (4.6)–(4.9) with the coefficients (4.5), Lemma 4.2, Theorem 4.3, the
   condition (4.19), and the adjoint problem (4.22)–(4.26) with the coefficients (4.20) and the data
@@ -98,7 +98,7 @@ noncomputable def logPotential (c₀ r : ℝ) : ℝ :=
 `(φ, σ)`), the constant `c₀` of the potential, and the initial data `φ₀`, `σ₀`. Their conditions are
 `Model.Assumptions`.
 
-Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), (1.6)–(1.10) and
+Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), (1.2)–(1.6) and
 (2.2)–(2.7). -/
 structure Model where
   /-- The domain `Ω ⊆ ℝ²`. -/

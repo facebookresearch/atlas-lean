@@ -18,9 +18,10 @@ Gilardi, Signori and Sprekels' theorems on the model of
 `Domains.Biology.CancerGenomics.ViscousCHKSNutrientControl`: the state system is well posed in the
 class (2.8)–(2.10), with a stability estimate and a separation property `|φ| ≤ 1 - δ₀` uniform in
 the control (Theorem 2.1), and its solutions depend Lipschitz continuously on the control
-(Theorem 2.2); the control problem has an optimal control (Theorem 4.1); the control-to-state map
-is Fréchet differentiable on `U_R` into `𝒴`, with derivative given by the linearized system
-(Lemma 4.2 and Theorem 4.3); the adjoint problem has a unique solution (Theorem 4.4); and every
+(Theorem 2.2); the linearized system is bounded from `L²(Q)` into `𝒴`, uniformly on `U_R`, and the
+control-to-state map is Fréchet differentiable on `U_R` into `𝒴`, with derivative given by the
+linearized system (Lemma 4.2 and Theorem 4.3); the control problem has an optimal control
+(Theorem 4.1); the adjoint problem has a unique solution (Theorem 4.4); and every
 optimal control satisfies the variational inequality (4.49), and is the `L²(Q)` projection of
 `-r/α₅` onto `U_ad` when `α₅ > 0` (Theorem 4.5).
 
@@ -61,24 +62,31 @@ Then:
    (2.17) of `S₁ - S₂` are at most `K₂ ‖u₁ - u₂‖_{L²(Q)}` (`ContDepBound`).
 
 The constants are chosen before the controls, so they depend only on the model and `K`. Moreover,
-for all cost data with `α₁, …, α₅ ≥ 0`, `φ_Q, σ_Q ∈ L²(Q)`, `φ_Ω, σ_Ω ∈ L²(Ω)`
+for every box `u_min ≤ u_max` in `L^∞(Q)` (`ControlBox.Assumptions`), with admissible set
+`U_ad = {u ∈ L^∞(Q) : u_min ≤ u ≤ u_max}` and `U_R` (`Model.controlBall`, the controls with
+`‖u‖_∞ < R = max(‖u_min‖_∞, ‖u_max‖_∞) + 1`):
+
+3. (Lemma 4.2) There is `C`, depending only on the model and the box (through `R`), such that for
+   every `u ∈ U_R` with solution `S`, every `h ∈ L^∞(Q)` and every solution `L(h)` of the
+   linearized system (4.6)–(4.9), with the coefficients (4.5) (`Model.IsLinearizedSolution`),
+   `‖L(h)‖_𝒴 ≤ C ‖h‖_{L²(Q)}` (`YBound`).
+4. (Lemma 4.2 and Theorem 4.3) For every `u ∈ U_R` with solution `S`: for every `h ∈ L^∞(Q)` the
+   linearized system has a solution `L(h) ∈ 𝒴`, unique almost everywhere in `Q`; and for every
+   `ε > 0` there is `δ > 0` such that for every `h ∈ L^∞(Q)` with `‖h‖_{L^∞(Q)} < δ`, every
+   solution `Ŝ` for `u + h` and every solution `L(h)`, `‖Ŝ - S - L(h)‖_𝒴 ≤ ε ‖h‖_{L^∞(Q)}`
+   (`YBound` on the differences of the witnesses, `fieldSub`). With 3 and
+   `‖h‖_{L²(Q)} ≤ |Q|^{1/2} ‖h‖_{L^∞(Q)}`, the control-to-state map is Fréchet differentiable at
+   `u` from `L^∞(Q)` into `𝒴`, its derivative mapping `h` to the solution of the linearized
+   system.
+
+For all cost data with `α₁, …, α₅ ≥ 0`, `φ_Q, σ_Q ∈ L²(Q)`, `φ_Ω, σ_Ω ∈ L²(Ω)`
 (`CostData.Assumptions`), cost
 `J = α₁/2 ∫_Q (φ - φ_Q)² + α₂/2 ∫_Ω (φ(T) - φ_Ω)² + α₃/2 ∫_Q (σ - σ_Q)² + α₄/2 ∫_Ω (σ(T) - σ_Ω)²
   + α₅/2 ∫_Q u²`
-(`Model.cost`), and every box `u_min ≤ u_max` in `L^∞(Q)` (`ControlBox.Assumptions`) with
-admissible set `U_ad = {u ∈ L^∞(Q) : u_min ≤ u ≤ u_max}`:
+(`Model.cost`), and every box as above:
 
-3. (Theorem 4.1) Some `u* ∈ U_ad` with a solution `S*` is optimal (`Model.IsOptimal`).
-4. (Lemma 4.2 and Theorem 4.3) For every `u ∈ U_R` (`Model.controlBall`, with
-   `R = max(‖u_min‖_∞, ‖u_max‖_∞) + 1`) with solution `S`: for every `h ∈ L^∞(Q)` the linearized
-   system (4.6)–(4.9), with the coefficients (4.5) (`Model.IsLinearizedSolution`), has a solution
-   `L(h) ∈ 𝒴`, unique almost everywhere in `Q`; there is `C` with `‖L(h)‖_𝒴 ≤ C ‖h‖_{L^∞(Q)}`
-   for all such `h` and `L(h)`; and for every `ε > 0` there is `δ > 0` such that for every
-   `h ∈ L^∞(Q)` with `‖h‖_{L^∞(Q)} < δ`, every solution `Ŝ` for `u + h` and every solution
-   `L(h)`, `‖Ŝ - S - L(h)‖_𝒴 ≤ ε ‖h‖_{L^∞(Q)}` (`YBound` on the differences of the witnesses,
-   `fieldSub`). That is, the control-to-state map is Fréchet differentiable at `u` from `L^∞(Q)`
-   into `𝒴`, its derivative mapping `h` to the solution of the linearized system.
-5. (Theorems 4.4 and 4.5) For every optimal `u* ∈ U_ad` with solution `S*`, the adjoint problem
+5. (Theorem 4.1) Some `u* ∈ U_ad` with a solution `S*` is optimal (`Model.IsOptimal`).
+6. (Theorems 4.4 and 4.5) For every optimal `u* ∈ U_ad` with solution `S*`, the adjoint problem
    (4.22)–(4.26), with the coefficients (4.20) and the data (4.21) (`Model.IsAdjointSolution`),
    has a solution `(p, q, r)`, unique almost everywhere in `Q`; and for every such solution,
    `∫_Q (r + α₅ u*)(u - u*) ≥ 0` for every `u ∈ U_ad`, and, if `α₅ > 0`, `u*` is the `L²(Q)`
@@ -90,10 +98,10 @@ its cost (2.18) and condition (4.19) (`Model.IsAdjointSolution`). The source doe
 pointwise formula for `u*`; it states the projection.
 
 Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), Theorems 2.1 and 2.2
-((2.8)–(2.17)), Theorem 4.1 ((2.23)), Lemma 4.2 and Theorem 4.3 (the space `𝒴` (4.1), `U_R` (4.2)
-and the linearized system (4.6)–(4.9) with the coefficients (4.5)), Theorems 4.4 and 4.5 (the
-adjoint problem (4.22)–(4.26) with the coefficients (4.20) and the data (4.21), and (4.49));
-published in Discrete Contin. Dyn. Syst. Ser. S 16 (2023), 3552–3572. -/
+((2.8)–(2.17)), Lemma 4.2 and Theorem 4.3 (the space `𝒴` (4.1), `U_R` (4.2), the linearized
+system (4.6)–(4.9) with the coefficients (4.5), and (4.10)), Theorem 4.1 ((2.23)), Theorems 4.4
+and 4.5 (the adjoint problem (4.22)–(4.26) with the coefficients (4.20) and the data (4.21), and
+(4.49)); published in Discrete Contin. Dyn. Syst. Ser. S 16 (2023), 3552–3572. -/
 public theorem_wanted wellPosed_and_optimalNutrientControl (M : Model) (hM : M.Assumptions) :
     (∀ K : ℝ, 0 < K → ∃ K₁ : ℝ, ∃ δ₀ ∈ Ioo (0 : ℝ) 1, ∀ u : ℝ × E 2 → ℝ,
       MemLp u ⊤ (volume.restrict M.Q) → eLpNorm u ⊤ (volume.restrict M.Q) ≤ ENNReal.ofReal K →
@@ -109,24 +117,26 @@ public theorem_wanted wellPosed_and_optimalNutrientControl (M : Model) (hM : M.A
       ∀ S₁ S₂, M.IsSolution u₁ S₁ → M.IsSolution u₂ S₂ →
         ContDepBound M.Ω M.T
           (ENNReal.ofReal K₂ * eLpNorm (u₁ - u₂) 2 (volume.restrict M.Q)) S₁ S₂) ∧
-    ∀ c : CostData, c.Assumptions M → ∀ B : ControlBox, B.Assumptions M →
-      (∃ u ∈ M.admissibleControls B, ∃ S, M.IsSolution u S ∧ M.IsOptimal c B u S) ∧
-      (∀ u ∈ M.controlBall B, ∀ S, M.IsSolution u S →
+    (∀ B : ControlBox, B.Assumptions M →
+      (∃ C : ℝ, ∀ u ∈ M.controlBall B, ∀ S, M.IsSolution u S →
+        ∀ h : ℝ × E 2 → ℝ, MemLp h ⊤ (volume.restrict M.Q) →
+          ∀ L, M.IsLinearizedSolution S h L →
+            YBound M.Ω M.T (ENNReal.ofReal C * eLpNorm h 2 (volume.restrict M.Q)) L.φ L.μ L.σ) ∧
+      ∀ u ∈ M.controlBall B, ∀ S, M.IsSolution u S →
         (∀ h : ℝ × E 2 → ℝ, MemLp h ⊤ (volume.restrict M.Q) →
           (∃ L, M.IsLinearizedSolution S h L) ∧
           ∀ L L', M.IsLinearizedSolution S h L → M.IsLinearizedSolution S h L' →
             L.φ.val =ᵐ[volume.restrict M.Q] L'.φ.val ∧
               L.μ.val =ᵐ[volume.restrict M.Q] L'.μ.val ∧
               L.σ.val =ᵐ[volume.restrict M.Q] L'.σ.val) ∧
-        (∃ C : ℝ, ∀ h : ℝ × E 2 → ℝ, MemLp h ⊤ (volume.restrict M.Q) →
-          ∀ L, M.IsLinearizedSolution S h L →
-            YBound M.Ω M.T (ENNReal.ofReal C * eLpNorm h ⊤ (volume.restrict M.Q)) L.φ L.μ L.σ) ∧
         ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ h : ℝ × E 2 → ℝ, MemLp h ⊤ (volume.restrict M.Q) →
           eLpNorm h ⊤ (volume.restrict M.Q) < ENNReal.ofReal δ →
           ∀ Sh, M.IsSolution (u + h) Sh → ∀ L, M.IsLinearizedSolution S h L →
             YBound M.Ω M.T (ENNReal.ofReal ε * eLpNorm h ⊤ (volume.restrict M.Q))
               (fieldSub (fieldSub Sh.φ S.φ) L.φ) (fieldSub (fieldSub Sh.μ S.μ) L.μ)
               (fieldSub (fieldSub Sh.σ S.σ) L.σ)) ∧
+    ∀ c : CostData, c.Assumptions M → ∀ B : ControlBox, B.Assumptions M →
+      (∃ u ∈ M.admissibleControls B, ∃ S, M.IsSolution u S ∧ M.IsOptimal c B u S) ∧
       ∀ u ∈ M.admissibleControls B, ∀ S, M.IsSolution u S → M.IsOptimal c B u S →
         (∃ A, M.IsAdjointSolution c S A) ∧
         (∀ A A', M.IsAdjointSolution c S A → M.IsAdjointSolution c S A' →
