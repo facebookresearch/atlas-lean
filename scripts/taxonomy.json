@@ -33215,6 +33215,7 @@
   "WantedExt/Biology/VirusHealthyTakeoverWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Chemistry/ColdPointDominanceHeatingDoseWanted": {"to": "Chemistry/chemical-kinetics", "title": "Thermal inactivation kinetics"},
   "WantedExt/Chemistry/DecadicAbsorbanceWanted": {"to": "Chemistry/analytical-chemistry", "title": "Decadic absorbance"},
+  "WantedExt/Chemistry/DeliverableAdsorptionCapacityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Adsorption equilibria in porous solids"},
   "WantedExt/Chemistry/DirectExchangesActivityVectorWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "WantedExt/Chemistry/FoodCompositionSpecificationWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Food science: measuring and processing a food mixture", "folder": "food-composition-and-processing"},
   "WantedExt/Chemistry/LaminarPipeExitAgeWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},

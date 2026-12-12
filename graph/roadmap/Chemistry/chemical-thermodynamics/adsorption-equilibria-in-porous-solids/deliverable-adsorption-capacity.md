@@ -17,14 +17,6 @@ For a nondecreasing isotherm $k \ge 0$; gas adsorbed below $p_{\min}$ is unusabl
 
 Graduate level. Deliverable capacity, not total uptake, is the figure of merit for vehicular H2 and natural-gas storage in metal–organic frameworks.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Total versus excess uptake must be fixed consistently in both terms.
