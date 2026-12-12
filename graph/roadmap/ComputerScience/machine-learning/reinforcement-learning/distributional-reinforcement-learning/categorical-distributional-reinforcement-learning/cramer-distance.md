@@ -1,30 +1,16 @@
 # Cramér distance
 
-The Cramér distance between two laws on the real line is the $L^2$ distance between their cumulative distribution functions. Its maximum over state–action pairs is the metric in which projected categorical operators contract.
+The Cramér distance between two laws on the real line is the $L^2$ distance between their cumulative distribution functions.
 
-Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions. For a Borel probability measure $\nu$ on $\mathbb{R}$ let $F_\nu(t) = \nu((-\infty, t])$ be its cumulative distribution function (Mathlib's `ProbabilityTheory.cdf`). The Cramér distance is
+For Borel probability measures $\nu_1, \nu_2$ on $\mathbb{R}$ let $F_{\nu_i}(t) = \nu_i((-\infty, t])$ be their cumulative distribution functions (Mathlib's `ProbabilityTheory.cdf`). The Cramér distance is the $L^2$ norm of $F_{\nu_1} - F_{\nu_2}$ for Lebesgue measure,
 
 $$\ell_2(\nu_1, \nu_2) = \Bigl( \int_{\mathbb{R}} \bigl(F_{\nu_1}(t) - F_{\nu_2}(t)\bigr)^2 \, dt \Bigr)^{1/2} \in [0, \infty],$$
 
-and for [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md) the supremum Cramér metric is
+where the integral is that of a nonnegative function, taken in $[0, \infty]$, so the distance is $\infty$ when the integral is.
 
-$$\bar \ell_2(\eta, \mu) = \max_{(x,a) \in \mathcal{X} \times \mathcal{A}} \ell_2\bigl(\eta^{(x,a)}, \mu^{(x,a)}\bigr).$$
+## Remarks
 
-$\ell_2$ is an extended metric on Borel probability measures on $\mathbb{R}$, and $\bar \ell_2$ one on $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$.
-
-## Depends on
-
-- [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-**Metric.** Symmetry is clear, and the triangle inequality is Minkowski's inequality in $L^2(\mathbb{R})$ applied to differences of distribution functions. If $\ell_2(\nu_1, \nu_2) = 0$ then $F_{\nu_1} = F_{\nu_2}$ almost everywhere, hence everywhere by right continuity, and a distribution function determines its Borel probability measure.
-
-**Finiteness (derived here, not in the source, and not part of the statement).** Since $|F_{\nu_1} - F_{\nu_2}| \le 1$, $\ell_2^2 \le \int |F_{\nu_1} - F_{\nu_2}|$. On $(-\infty, 0)$ this is at most $\int_{-\infty}^0 (F_{\nu_1} + F_{\nu_2})$, and on $[0, \infty)$ at most $\int_0^\infty ((1 - F_{\nu_1}) + (1 - F_{\nu_2}))$; together these equal the sum of the first absolute moments. If both laws live in $[c, d]$, the integrand vanishes outside $[c, d)$ and is at most $1$. So $\ell_2$ and $\bar \ell_2$ are finite on laws with finite first moments, where $\ell_2^2(\nu_1, \nu_2) \le \int |t| \, \nu_1(dt) + \int |t| \, \nu_2(dt)$, and on laws supported in a common interval $[c, d]$, where $\ell_2^2 \le d - c$. A difference of two distribution functions can be square integrable, though not every pair is at finite distance; a single $F_\nu$ never is, since it tends to $1$. Rowland and coauthors define $\ell_2$ on all of $\mathscr{P}(\mathbb{R})$ without remarking that it can be infinite.
+The source's claims beyond the statement above. Rowland and coauthors call it "a much more natural metric, the Cramér distance [Székely, 2002]" (Section 4.1, p. 5) and define: "Further, the supremum-Cramér metric $\ell_2$ is defined between two distribution functions $\eta, \mu \in \mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ by $\ell_2(\eta, \mu) = \sup_{(x,a) \in \mathcal{X} \times \mathcal{A}} \ell_2(\eta^{(x,a)}, \mu^{(x,a)})$" (Definition 3, p. 5).
 
 ## Sources
 
