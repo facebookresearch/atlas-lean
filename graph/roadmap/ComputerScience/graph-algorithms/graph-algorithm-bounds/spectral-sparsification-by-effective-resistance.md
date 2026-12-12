@@ -16,7 +16,7 @@ Equivalently, with probability at least $1/2$, $H$ is an $\varepsilon$-[spectral
 
 The proof forms the projection
 
-$$\Pi=W^{1/2}BL_G^+B^{\mathsf T}W^{1/2}.$$
+$$\Pi=W^{1/2}B^{\mathsf T}L_G^+BW^{1/2}.$$
 
 Its diagonal entries are $w_eR_e$, and [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md) normalizes their sum to $n-1$. Sampling edges becomes sampling independent rank-one positive semidefinite matrices whose expectation is $\Pi$. Concentration on the image of $\Pi$, equivalently the subspace orthogonal to the all-ones vector, controls the sampled quadratic form. Spielman and Srivastava use their Lemma 5, attributed there to Rudelson and Vershynin; the linked Matrix Chernoff inequality supplies the same concentration step for the independent positive semidefinite sum.
 
