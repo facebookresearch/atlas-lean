@@ -39,6 +39,8 @@ Kimura two- and three-parameter, strand symmetric and general Markov models.
 * `TripartitionClass`: the class `𝒯(r, n, k)` of Definition 2.4.
 * `RankProperty`, `ExtendedRankProperty`, `IsStandard`, `NoShuffling`: Definitions 6.1, 6.2, 6.5 and
   6.7.
+* `GenericallyInvertible`: the transition matrices of a model are generically invertible (a
+  hypothesis of the identifiability theorem).
 * `jcModel`, `k2pModel`, `k3pModel`, `ssmModel`, `gmmModel`: the five nucleotide models.
 
 ## Modelling choices
@@ -338,6 +340,13 @@ def IsStandard (μ : MarkovModel κ) : Prop :=
       fun v =>
         (∀ c c', c ≠ c' → LinearIndependent ℝ ![fun x => v (0, x, c), fun x => v (0, x, c')]) ∧
           ∀ c c', LinearIndependent ℝ ![fun x => v (0, x, c), fun x => v (1, x, c')]
+
+/-- The transition matrices of the model are **generically invertible**: the determinant of a
+transition matrix of the model is nonzero outside a Zariski-closed set that contains no nonempty
+relatively open subset of the set of transition matrices of the model. -/
+def GenericallyInvertible (μ : MarkovModel κ) : Prop :=
+  GenericIn {v : Fin κ × Fin κ → ℝ | (fun x y => v (x, y)) ∈ μ.transition}
+    fun v => (Matrix.of fun x y => v (x, y)).det ≠ 0
 
 /-- **The No Shuffling Property** (Definition 6.7): for `r` trees on `n ≥ 3` leaves, generic
 distributions `P_i` and generic weights `π`, if `κ` (not necessarily distinct) columns of
