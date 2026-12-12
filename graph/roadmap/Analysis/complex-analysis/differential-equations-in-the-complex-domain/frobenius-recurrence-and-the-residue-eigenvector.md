@@ -6,7 +6,9 @@ $$
 (\alpha+j)v_j=\sum_{k=0}^{j}A_kv_{j-k}.
 $$
 
-In particular $A_0v_0=\alpha v_0$: the exponent is an eigenvalue of the residue, and the leading coefficient is a corresponding eigenvector.
+In particular $A_0v_0=\alpha v_0$, the case $j=0$: the exponent is an eigenvalue of the residue, and the leading coefficient is a corresponding eigenvector.
+
+In the pinned Mathlib, `tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm` is the Cauchy product of two absolutely convergent series in a complete normed ring, here square matrices with the vector series as columns; it gives the coefficients of $zA(z)$ times the vector series.
 
 ## Depends on
 
@@ -20,10 +22,6 @@ In particular $A_0v_0=\alpha v_0$: the exponent is an eigenvalue of the residue,
 
 - [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
 
-## Expansion
-
-Attach the coefficient formula for the matrix–vector power-series product used in (4.101), p. 135.
-
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.4, (4.97), p. 134, and (4.100)–(4.103), p. 135.
+- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012, read in the [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf) (page numbers from that version): §4.4, (4.97), p. 134, and (4.100)–(4.103), p. 135.
