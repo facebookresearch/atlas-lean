@@ -14,7 +14,7 @@ public import Mathlib.Computability.Halting
 
 /-! Tests for the shared complexity-class definitions: executable circuit
 evaluation and depth, the capped oracle evaluator, the capped interactive-proof
-game, and the parity / majority decision problems, plus the quantum-circuit
+game, and the parity, majority and `MOD_m` decision problems, plus the quantum-circuit
 API (`RatEnc`, `qBit`, `setBits`, `basisState`, `tensorProd`, `zeroState`,
 `sqNorm`, `acceptProb`, gate application) and the bounded-fan-in invariant
 `IsFanInLeTwo` of the `NC` definition. `AC0` is non-uniform: every language
@@ -194,6 +194,51 @@ example : majorityDec [true, true, false] = true := rfl
 
 /-- One of two bits `true`: no strict majority. -/
 example : majorityDec [true, false] = false := rfl
+
+/-! ### The languages `MOD_m` (`modDec`) -/
+
+/-- Three of four bits `true`: divisible by three, so `MOD₃` rejects. -/
+example : modDec 3 [true, true, false, true] = false := rfl
+
+/-- Two of three bits `true`: not divisible by three, so `MOD₃` accepts. -/
+example : modDec 3 [true, false, true] = true := rfl
+
+/-- No `true` bit: `0` is divisible by every modulus, so `MOD₃` rejects. -/
+example : modDec 3 [false, false] = false := rfl
+
+/-- `MOD₀` accepts exactly the bitstrings with a true entry. -/
+example : modDec 0 [false, false] = false ∧ modDec 0 [false, true] = true := ⟨rfl, rfl⟩
+
+/-- `MOD₁` accepts no bitstring. -/
+example : modDec 1 [true] = false ∧ modDec 1 [true, true] = false := ⟨rfl, rfl⟩
+
+/-- `MOD₂` is parity, also on a concrete input. -/
+example : modDec 2 [true, true, true] = parityDec [true, true, true] := by
+  rw [modDec_two]
+
+/-- A mod gate is true when its count is divisible by its modulus, so this circuit puts a NOT
+after the modulus-three gate to compute `MOD₃` on three bits; it has depth two. -/
+private def modThreeOfThree : List (ACGate 3) :=
+  [.var 0, .var 1, .var 2, .modGate 3 [0, 1, 2], .notGate 3]
+
+example : WellFormedCircuit modThreeOfThree := by
+  unfold WellFormedCircuit
+  decide
+
+example : ModOnly 3 modThreeOfThree := by
+  unfold ModOnly modThreeOfThree
+  simp
+
+example : circuitDepth modThreeOfThree = 2 := rfl
+
+example : ∀ x : Fin 3 → Bool,
+    (circuitEval modThreeOfThree x).getLast? = some (modDec 3 (List.ofFn x)) := by
+  decide
+
+/-- Without the NOT gate, the circuit computes the negation of `MOD₃` instead. -/
+example : ∀ x : Fin 3 → Bool,
+    (circuitEval (modThreeOfThree.take 4) x).getLast? = some (!modDec 3 (List.ofFn x)) := by
+  decide
 
 /-! ### Bounded fan-in (`IsFanInLeTwo`) -/
 
