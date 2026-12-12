@@ -43,7 +43,7 @@ instance instIsMarkovKernelPath {ι S : Type*} [MeasurableSpace S] (K : ι → K
   induction path with
   | nil => change IsMarkovKernel Kernel.id; infer_instance
   | cons i tail ih =>
-    letI := ih
+    let _ := ih
     change IsMarkovKernel (pathKernel K tail ∘ₖ K i)
     infer_instance
 

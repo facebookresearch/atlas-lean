@@ -10,8 +10,7 @@ module
 
 public import MathlibExt.Probability.Kernel.PathMoments
 public import Mathlib.Topology.UnitInterval
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -90,7 +89,7 @@ private theorem freqLp (μ : Measure I) [IsFiniteMeasure μ] : MemLp freq 2 μ :
 private theorem integral_het (μ : Measure I) [IsProbabilityMeasure μ] :
     (∫ x, het x ∂μ) = (∫ x, freq x ∂μ) - (∫ x, freq x ∂μ) ^ 2 - variance freq μ := by
   have h := freqLp μ
-  rw [show het = (fun x : I ↦ freq x - freq x ^ 2) from funext fun x ↦ by dsimp; ring,
+  rw [show het = (fun x : I ↦ freq x - freq x ^ 2) from funext fun x ↦ by ring,
     integral_sub (h.integrable one_le_two) h.integrable_sq, variance_eq_sub h]
   simp only [Pi.pow_apply]
   ring
@@ -124,7 +123,8 @@ common ancestor, average `x*y` first over `J` and then over the ancestral freque
 This is the joint reference mass of independent Bernoulli draws given the two frequencies
 when `J` is a probability kernel.
 
-Sources: Mary-Huard and Balding (2023), Eq. (2), S1 proof of (12), doi:10.1371/journal.pgen.1010054. -/
+Sources: Mary-Huard and Balding (2023), Eq. (2) and S1, proof of (12),
+doi:10.1371/journal.pgen.1010054. -/
 noncomputable def jointReference (trunk : List DriftBranch) (J : Kernel I (I × I)) (p : I) : ℝ :=
   ∫ m, ∫ z, freq z.1 * freq z.2 ∂J m ∂law trunk p
 
@@ -225,8 +225,10 @@ theorem nonshared_fst (s l r : List DriftBranch) (J : Kernel I (I × I)) [IsMark
     have happ (t : List DriftBranch) : survival (s ++ t) = survival s * survival t := by
       simp [survival, List.prod_append]
     rw [happ, happ]
-    field_simp [hs, hp]
-    <;> ring
+    apply congrArg (fun x : ℝ ↦ 1 - x)
+    apply (div_eq_div_iff (mul_ne_zero (by norm_num)
+      (mul_ne_zero (by norm_num) (mul_ne_zero hs hp))) (by norm_num)).2
+    ring
   refine ⟨hneq, hhud, fun m h ↦ ?_⟩
   rw [hhud, withinCorrelation_eq l m h, withinCorrelation_eq r m h]
   ring
@@ -287,12 +289,13 @@ theorem parent_only_counterexample :
     let wright := (avg (fun w ↦ f 3 w * f 4 w) - p ^ 2) / (p * (1 - p))
     let hudson := 1 - (mismatch 3 3 + mismatch 4 4) / (2 * mismatch 3 4)
     (∀ v w, 0 ≤ f v w ∧ f v w ≤ 1) ∧ (∀ e, 0 ≤ θ e ∧ θ e ≤ 1) ∧
-    (∀ e w, let a := f (parent e) w
-            cond (parent e) w (f e.succ) = a ∧
-            cond (parent e) w (fun i ↦ (f e.succ i - a) ^ 2) = θ e * a * (1 - a)) ∧
-    (∀ i j : Fin 5, i < j → ∀ w, let m := if j = 4 ∧ i ≠ 0 then 1 else i
-                                   cond m w (fun k ↦ f i k * f j k) =
-                                     cond m w (f i) * cond m w (f j)) ∧
+    (∀ e w,
+      let a := f (parent e) w
+      cond (parent e) w (f e.succ) = a ∧
+        cond (parent e) w (fun i ↦ (f e.succ i - a) ^ 2) = θ e * a * (1 - a)) ∧
+    (∀ i j : Fin 5, i < j → ∀ w,
+      let m := if j = 4 ∧ i ≠ 0 then 1 else i
+      cond m w (fun k ↦ f i k * f j k) = cond m w (f i) * cond m w (f j)) ∧
     p = 1/2 ∧ avg (f 4) = p ∧ mismatch 3 4 = 7/16 ∧
     wright = 1/8 ∧ θ 0 = 1/4 ∧ wright ≠ θ 0 ∧
     hudson = 5/14 ∧ 1 - ((1 - θ 1) * (1 - θ 2) + (1 - θ 3)) / 2 = 1/4 ∧
