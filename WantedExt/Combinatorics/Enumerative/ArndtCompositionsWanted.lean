@@ -40,6 +40,7 @@ public import Mathlib.RingTheory.MvPowerSeries.PiTopology
 public import Mathlib.RingTheory.MvPowerSeries.Substitution
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
+public import MathlibExt.Combinatorics.Enumerative.PalindromicArndtSeries
 public import MathlibExt.Combinatorics.Enumerative.ArndtRestrictedPairs
 public import MathlibExt.Combinatorics.Enumerative.ArndtSmallPartCounts
 public import MathlibExt.Combinatorics.Enumerative.ArndtSumProd
@@ -81,27 +82,6 @@ public theorem_wanted arndtGF_le_mul (ℓ : ℕ) :
 
 /-! ### Palindromic Arndt compositions (Section 3) -/
 
-/-- The last index $k - 1$ of a tuple with $k > 0$ parts lies in `Fin k`, that is, $k - 1 < k$. -/
-theorem downUpCompositionCount_last_lt {k : ℕ} (h : 0 < k) : k - 1 < k :=
-  Nat.sub_lt h Nat.one_pos
-
-/-- **Down/up compositions.** A down/up (descending wiggly) composition of $n$ with $k$ parts is a
-sequence $(\sigma_1, \dots, \sigma_k)$ of positive integers with sum $n$ such that
-$\sigma_1 > \sigma_2 < \sigma_3 > \sigma_4 < \cdots$, that is, $\sigma_i > \sigma_{i+1}$ for odd
-$i$ and $\sigma_i < \sigma_{i+1}$ for even $i$. For $n, k, j \ge 0$, $w(n, k, j)$ is the number of
-down/up compositions of $n$ with $k$ parts whose last part $\sigma_k$ equals $j$, where the empty
-composition ($k = 0$) is taken to have last part $0$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 3 (the set `W`, OEIS A025049). -/
-def downUpCompositionCount (n k j : ℕ) : ℕ :=
-  ((Finset.Nat.antidiagonalTuple k n).filter fun c =>
-    (∀ i, 0 < c i) ∧
-      (∀ i i' : Fin k, (i' : ℕ) = i + 1 →
-        ((i : ℕ) % 2 = 0 → c i' < c i) ∧ ((i : ℕ) % 2 = 1 → c i < c i')) ∧
-      (if h : 0 < k then c ⟨k - 1, downUpCompositionCount_last_lt h⟩ else 0) = j).card
-
 /-- **Down/up compositions of 5 with two parts.** Among the down/up compositions of $5$ with two
 parts (pairs $(\sigma_1, \sigma_2)$ of positive integers with $\sigma_1 + \sigma_2 = 5$ and
 $\sigma_1 > \sigma_2$), exactly one has last part $1$, exactly one has last part $2$, and none has
@@ -129,17 +109,6 @@ Sequences 28 (2025), Article 25.3.6, Section 3 (the set `W`). -/
 theorem downUpCompositionCount_six_three : downUpCompositionCount 6 3 3 = 1 ∧
     downUpCompositionCount 6 3 2 = 1 ∧ downUpCompositionCount 6 3 1 = 0 := by
   decide
-
-/-- **Generating function of down/up compositions with an even number of parts.** $F(x, y, z)$ is
-the formal power series in $\mathbb{Q}[[x, y, z]]$ whose coefficient of $x^n y^k z^j$ is the
-number of down/up compositions of $n$ with $k$ parts and last part $j$ when $k$ is even, and $0$
-when $k$ is odd. The empty composition, with last part $0$, contributes the constant term $1$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 3.1 (definition of `F`). -/
-noncomputable def downUpEvenGF : MvPowerSeries (Fin 3) ℚ := fun e =>
-  if e 1 % 2 = 0 then (downUpCompositionCount (e 0) (e 1) (e 2) : ℚ) else 0
 
 /-- **Generating function of down/up compositions with an odd number of parts.** $G(x, y, z)$ is
 the formal power series in $\mathbb{Q}[[x, y, z]]$ whose coefficient of $x^n y^k z^j$ is the
@@ -218,28 +187,6 @@ public theorem_wanted downUpOddGF_eq :
           ![MvPowerSeries.X 0, MvPowerSeries.X 1, MvPowerSeries.X 0 * MvPowerSeries.X 2]
           downUpEvenGF
 
-/-- The middle index $\lfloor k/2 \rfloor$ of a tuple with $k > 0$ parts lies in `Fin k`, that is,
-$\lfloor k/2 \rfloor < k$. -/
-theorem palindromicArndtCount_middle_lt {k : ℕ} (h : 0 < k) : k / 2 < k :=
-  Nat.div_lt_self h Nat.one_lt_two
-
-/-- **Palindromic Arndt compositions.** An Arndt composition of $n$ with $k$ parts is a sequence
-$(\sigma_1, \dots, \sigma_k)$ of positive integers with sum $n$ such that
-$\sigma_{2i-1} > \sigma_{2i}$ whenever $2i \le k$; it is palindromic when
-$\sigma_i = \sigma_{k+1-i}$ for all $i$. For $n, k, m \ge 0$, $p(n, k, m)$ is the number of
-palindromic Arndt compositions of $n$ with $k \ge 1$ parts whose middle summand
-$\sigma_{\lfloor k/2 \rfloor + 1}$ equals $m$; in particular $p(n, 0, m) = 0$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 3 (the set `PA`). -/
-def palindromicArndtCount (n k m : ℕ) : ℕ :=
-  ((Finset.Nat.antidiagonalTuple k n).filter fun c =>
-    (∀ i, 0 < c i) ∧
-      (∀ i j : Fin k, (i : ℕ) % 2 = 0 → (j : ℕ) = i + 1 → c j < c i) ∧
-      (∀ i j : Fin k, (i : ℕ) + j + 1 = k → c i = c j) ∧
-      (if h : 0 < k then c ⟨k / 2, palindromicArndtCount_middle_lt h⟩ = m else False)).card
-
 /-- **Palindromic Arndt compositions of 5.** There is exactly one palindromic Arndt composition of
 $5$ with one part and middle summand $5$, exactly one with three parts and middle summand $1$,
 and none with three parts and middle summand $2$.
@@ -253,50 +200,6 @@ Sequences 28 (2025), Article 25.3.6, Section 3.2 (series expansion of `PA(x, y, 
 theorem palindromicArndtCount_five : palindromicArndtCount 5 1 5 = 1 ∧
     palindromicArndtCount 5 3 1 = 1 ∧ palindromicArndtCount 5 3 2 = 0 := by
   decide
-
-/-- **Palindromic Arndt generating function.** A palindromic Arndt composition of $n$ with
-$k \ge 1$ parts is a tuple $(\sigma_1, \dots, \sigma_k)$ of positive integers with sum $n$ such
-that $\sigma_{2i-1} > \sigma_{2i}$ whenever $2i \le k$, and $\sigma_i = \sigma_{k+1-i}$ for all
-$i$; its middle summand is $\sigma_{\lfloor k/2 \rfloor + 1}$. The generating function
-$PA(x, y, z)$ is the formal power series in $x, y, z$ with rational coefficients whose coefficient
-of $x^n y^k z^m$ is the number of palindromic Arndt compositions of $n$ with $k$ parts and middle
-summand $m$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Section 3.2 (definition of `PA`). -/
-noncomputable def palindromicArndtGF : MvPowerSeries (Fin 3) ℚ := fun e =>
-  (palindromicArndtCount (e 0) (e 1) (e 2) : ℚ)
-
-/-- **Generating function of palindromic Arndt compositions.** Let $PA(x, y, z)$ be the
-generating function of nonempty palindromic Arndt compositions by weight ($x$), number of parts
-($y$) and middle summand ($z$), and let $F(x, y, z)$ be the generating function of down/up
-compositions $\sigma_1 > \sigma_2 < \sigma_3 > \cdots$ with an even number of parts by weight
-($x$), number of parts ($y$) and last part ($z$). Then, as formal power series over $\mathbb{Q}$,
-$$
-PA(x, y, z) = \frac{xyz}{1 - xz} F(x^2, y^2, xz) +
-\frac{x^3 y^3 z}{(1 - x^2)(1 - xz)} F(x^2, y^2, x^2) -
-\frac{x^3 y^3 z}{(1 - xz)(1 - x^3 z)} F(x^2, y^2, x^3 z).
-$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 14 (`jis-2025-25.3.6-thm-14`). -/
-public theorem_wanted palindromicArndtGF_eq :
-    palindromicArndtGF =
-      MvPowerSeries.X 0 * MvPowerSeries.X 1 * MvPowerSeries.X 2 *
-          (1 - MvPowerSeries.X 0 * MvPowerSeries.X 2)⁻¹ *
-          MvPowerSeries.subst ![MvPowerSeries.X 0 ^ 2, MvPowerSeries.X 1 ^ 2,
-            MvPowerSeries.X 0 * MvPowerSeries.X 2] downUpEvenGF +
-        MvPowerSeries.X 0 ^ 3 * MvPowerSeries.X 1 ^ 3 * MvPowerSeries.X 2 *
-          ((1 - MvPowerSeries.X 0 ^ 2) * (1 - MvPowerSeries.X 0 * MvPowerSeries.X 2))⁻¹ *
-          MvPowerSeries.subst ![MvPowerSeries.X 0 ^ 2, MvPowerSeries.X 1 ^ 2,
-            MvPowerSeries.X 0 ^ 2] downUpEvenGF -
-        MvPowerSeries.X 0 ^ 3 * MvPowerSeries.X 1 ^ 3 * MvPowerSeries.X 2 *
-          ((1 - MvPowerSeries.X 0 * MvPowerSeries.X 2) *
-            (1 - MvPowerSeries.X 0 ^ 3 * MvPowerSeries.X 2))⁻¹ *
-          MvPowerSeries.subst ![MvPowerSeries.X 0 ^ 2, MvPowerSeries.X 1 ^ 2,
-            MvPowerSeries.X 0 ^ 3 * MvPowerSeries.X 2] downUpEvenGF
 
 /-! ### Colored Arndt compositions (Section 4) -/
 
