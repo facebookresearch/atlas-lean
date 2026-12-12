@@ -57,4 +57,4 @@ item 2 as in [the maps φₓ and φ extend isometrically](orthogonal-components-
   <https://doi.org/10.24033/bsmf.2623>: §5.1 and Proposition 5.1, p. 38, with its proof, pp. 38–39;
   §2.3.1–§2.3.2, pp. 27–28 (the isomorphisms $j$, $i_x$ and the maps $\varphi_x$, $\varphi$); the
   numbering agrees with arXiv:0907.1458v2, <https://arxiv.org/pdf/0907.1458v2>, where §5.1,
-  Proposition 5.1 and its proof are on pp. 16–17.
+  Proposition 5.1 and its proof are on pp. 16–17. (not read; unverified)

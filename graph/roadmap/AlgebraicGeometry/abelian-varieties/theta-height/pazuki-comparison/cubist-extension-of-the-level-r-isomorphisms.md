@@ -57,7 +57,7 @@ Chapitre II:
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>, read in arXiv:0907.1458v2,
   <https://arxiv.org/pdf/0907.1458v2>: §5.1, p. 16 (the model, $j$ and the points $x$), and the
-  proof of Proposition 5.1, p. 16 (items 1 and 2).
+  proof of Proposition 5.1, p. 16 (items 1 and 2). (not read; unverified)
 - L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985),
   <https://www.numdam.org/item/AST_1985__129__1_0/>: Chapitre II, §1.0 and Théorème 1.1 (i),
   p. 40; Proposition 2.1, p. 48.
