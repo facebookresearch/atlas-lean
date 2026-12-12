@@ -1,8 +1,8 @@
 # Numbered linear graphs are decided by a distributed automaton
 
-The family of numbered linear graphs is itself recognised by a distributed automaton in the strongest of the classes.
+The family of numbered linear graphs is itself recognised by a distributed automaton in the class $\mathtt{DA\$f}$.
 
-**Lemma.** One can effectively construct a $\mathtt{DA\$f}$-[distributed automaton](dist-auto.md) that decides [$\mathrm{NLG}$](numbered-linear-graphs.md), the family of numbered linear graphs: it accepts the graphs of that family and rejects every other labelled graph.
+**Lemma.** One can effectively construct a $\mathtt{DA\$f}$-[distributed automaton](dist-auto.md) that decides [$\mathrm{NLG}$](numbered-linear-graphs.md), the family of numbered linear graphs: it accepts the graphs of that family and rejects every other $\mathbb{Z}_3$-labelled graph.
 
 The automaton's agents hold their numbering together with a guess whether the graph has an origin node; an error state propagates through the graph when the numbering is faulty or a node has degree greater than two, and the guess is what tells a numbered path from a correctly numbered cycle, since only an origin node can be the first to guess that an origin exists.
 

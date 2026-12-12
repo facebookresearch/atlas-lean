@@ -51,6 +51,8 @@ automata whose state diagram has no cycles except self-loops, while it is decida
 - [Classes of distributed automata with the same expressive power](same-power.md)
 - [The seven classes of distributed automata](seven-class-set.md)
 - [Distributed automata with schedulers collapse into seven classes of distinct expressive power](dist-auto-seven-classes.md)
+- [Distributed automata relative to a class of graphs](relative-distributed-automata.md)
+- [Turing machines with a right-unbounded tape](turing-machines-with-a-right-unbounded-tape.md)
 - [Numbered linear graphs](numbered-linear-graphs.md)
 - [Numbered linear graphs are decided by a distributed automaton](deciding-numbered-linear-graphs.md)
 - [A distributed automaton that simulates a machine on a numbered linear graph](simulating-a-machine-head-on-numbered-linear-graphs.md)

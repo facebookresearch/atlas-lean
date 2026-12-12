@@ -6,7 +6,7 @@ Whether a distributed automaton in the Esparza–Reiter framework accepts some l
 
 These are six of the [seven classes of distinct expressive power](dist-auto-seven-classes.md); for the remaining class $\mathtt{daf}$ the emptiness problem is trivially decidable.
 
-The reduction puts the pieces together: the automaton for the intersection of a family-recognising automaton and a machine-simulating one is nonempty exactly when the machine halts. Since the automata are closed under intersection, the safety problem — whether an automaton accepts some graph of a given recognisable class of dangerous graphs — is undecidable for these classes too.
+The reduction puts the pieces together: the automaton for the intersection of a family-recognising automaton and a machine-simulating one is nonempty exactly when the machine halts.
 
 ## Depends on
 
@@ -14,6 +14,7 @@ The reduction puts the pieces together: the automaton for the intersection of a 
 - [Membership in a class of distributed automata](in-class.md)
 - [Accepted Language](accepted-language.md)
 - [Distributed automata with schedulers collapse into seven classes of distinct expressive power](dist-auto-seven-classes.md)
+- [Turing machines with a right-unbounded tape](turing-machines-with-a-right-unbounded-tape.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
@@ -23,9 +24,13 @@ The reduction puts the pieces together: the automaton for the intersection of a 
 - [A distributed automaton that simulates a machine on a numbered linear graph](simulating-a-machine-head-on-numbered-linear-graphs.md)
 - [The halting problem is undecidable for multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
+## Remarks
+
+The source's claims beyond the statement above. "Since distributed automata are closed under intersection (Lemma 3), this means that the safety problem – given an automaton and a class $\mathcal{D}$ of “dangerous” graphs, does the automaton accept some graph of $\mathcal{D}$? – is undecidable whenever $\mathcal{D}$ is recognized by some automaton." (arXiv:2504.07339v1, Section 5).
+
 ## Expansion
 
-The two lemmas above give the classes with $xy = \mathtt{DA}$, and the source lifts them in two steps. For $xy = \mathtt{dA}$, where an agent counts its neighbours but cannot detect their existence, Section 3.3 replaces numbered linear graphs by *numbered quasi-linear graphs* (its Definition 6) and the family-recognising automaton by the one of its Lemma 7, the head simulation of Lemma 5 carrying over; for $xy = \mathtt{Da}$ and for halting acceptance, Section 4 does the same with its own family and automaton. A good expansion gives those two families and their automata a page each, and states the step from the hierarchy of expressive power and Proposition 1 by which the constructions for the classes $xy\$f$ yield the classes $xyf$ and $xyF$.
+The two lemmas above give the classes with $xy = \mathtt{DA}$, and the source lifts them in two steps. For $xy = \mathtt{dA}$, where an agent counts its neighbours but cannot detect their existence, Section 3.3 replaces numbered linear graphs by *numbered quasi-linear graphs* (its Definition 6) and the family-recognising automaton by the one of its Lemma 7, the head simulation of Lemma 5 carrying over; for $xy = \mathtt{Da}$ and for halting acceptance, Section 4 does the same with its own family and automaton. A good expansion gives those two families and their automata a page each, and states the step from the hierarchy of expressive power and Proposition 1 by which the constructions for the classes $xy\$f$ yield the classes $xyf$ and $xyF$; the lift to the $xyF$ classes needs the effective construction of Appendix A.2.3.
 
 The reduction starts from halting on the blank tape, while the halting page linked above states halting of codes on inputs; the standard step between them — send a code and an input to a machine that writes the input on the blank tape and then runs the code — also deserves its own page.
 
