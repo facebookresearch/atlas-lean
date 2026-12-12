@@ -113,7 +113,7 @@ theorem normalizedConvolutionOperator_comp_eulerian
       (Equiv.Perm.eulerianLambda n a) *
     TensorPower.coefficientRationalPermutationAction (M := M) (V := Q) n
       (Equiv.Perm.eulerianElement n i) = _
-  rw [← map_mul, Equiv.Perm.eulerianLambda_mul_eulerianElement n i h a,
+  rw [← map_mul, Equiv.Perm.eulerianLambda_mul_eulerianElement n i a,
     TensorPower.coefficientRationalPermutationAction_smul]
   rfl
 
