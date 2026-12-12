@@ -591,7 +591,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Limit theorems at the recurrence of a resistant tumour
 
-- [Clone number and Simpson index at tumour recurrence](clone-number-simpson-at-recurrence.md)
 
 ## Almost sure and small-mutation limits of sequential mutant populations
 
