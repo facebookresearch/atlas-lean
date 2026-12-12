@@ -8,7 +8,7 @@
 
 $$P(M = j \mid s) = \frac{\exp\big(\beta_{j0} + \beta_j^{\top}(s - s_{\mathrm{obs}})\big)}{\sum_{l = 1}^{J} \exp\big(\beta_{l0} + \beta_l^{\top}(s - s_{\mathrm{obs}})\big)}, \qquad \beta_{10} = 0,\ \beta_1 = 0,$$
 
-to the retained simulations by weighted maximum likelihood, with Epanechnikov weights $K_\delta(t) = \big(1 - (t/\delta)^2\big)\,\mathbf{1}\{t \le \delta\}$ applied to $t = \|s^{(r)} - s_{\mathrm{obs}}\|$, the weights of the local-linear regression adjustment of parameters. The posterior probability of scenario $j$ is estimated by the fitted model at $s = s_{\mathrm{obs}}$:
+to the retained simulations by weighted maximum likelihood, with Epanechnikov weights $K_\delta(t) = \big(1 - (t/\delta)^2\big)\,\mathbf{1}\{t \le \delta\}$ applied to $t = \|s^{(r)} - s_{\mathrm{obs}}\|$, proportional to the weights used for local-linear adjustment of parameters. The posterior probability of scenario $j$ is estimated by the fitted model at $s = s_{\mathrm{obs}}$:
 
 $$\widehat{P}_{\mathrm{log}}(M = j \mid s_{\mathrm{obs}}) = \frac{e^{\hat\beta_{j0}}}{\sum_{l} e^{\hat\beta_{l0}}},$$
 
@@ -16,7 +16,11 @@ with confidence intervals from the asymptotic normal law of the maximum-likeliho
 
 ## Depends on
 
-- [Local-linear regression adjustment in approximate Bayesian computation](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/rejection-sampling/abc-local-linear-regression-adjustment-beaumont.md)
+- [Epanechnikov weights for simulated summaries](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/rejection-sampling/local-linear-abc/epanechnikov-weights.md)
+
+## Proof depends on
+
+None for the definitions of the estimators.
 
 ## Expansion
 
