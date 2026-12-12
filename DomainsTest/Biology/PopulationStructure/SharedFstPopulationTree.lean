@@ -1,0 +1,32 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.PopulationStructure.SharedFstPopulationTree
+
+@[expose] public section
+
+open MeasureTheory ProbabilityTheory PopulationTree
+open scoped unitInterval
+
+-- With no drift the survival is one and a pair of root draws from p = 1/2 mismatches half the time.
+example : withinMismatch [] (⟨1/2, by constructor <;> norm_num⟩ : I) = 1/2 := by
+  rw [withinMismatch, (path_moments [] _).2.1]
+  norm_num [survival]
+
+-- The normalized formula is not needed to use the unnormalized moment at a monomorphic root.
+example (path : List DriftBranch) : withinMismatch path (0 : I) = 0 := by
+  rw [withinMismatch, (path_moments path _).2.1]
+  simp
+
+-- Swapping private branches leaves the non-shared product expression invariant.
+example (l r : List DriftBranch) : 1 - (survival l + survival r) / 2 =
+    1 - (survival r + survival l) / 2 := by rw [add_comm (survival l)]
+
+#check parent_only_counterexample
