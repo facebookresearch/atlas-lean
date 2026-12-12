@@ -10,3 +10,4 @@ Unilateral, bilateral and weighted shifts and their spectra, indices and numeric
 - [Rolewicz backward shifts](rolewicz-backward-shifts/README.md)
 - [Toeplitz operators](toeplitz-operators/README.md)
 - [Weighted shifts](weighted-shifts/README.md)
+- [Shift powers and adjoint convergence](shift-powers-and-adjoint-convergence/README.md)
