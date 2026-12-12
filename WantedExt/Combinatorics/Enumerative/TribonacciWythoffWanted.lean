@@ -78,20 +78,6 @@ public theorem isTribonacciRepr_nine : IsTribonacciRepr [0, 1, 0, 1] 9 := by
 
 -- The letter at a given Tribonacci representation is determined in `TribonacciWordDigits`.
 
-/-- **Tribonacci differences do not keep one strict sign for three steps.** Let $T_n$ be the
-Tribonacci numbers ($T_0 = T_1 = 0$, $T_2 = 1$, $T_{n+3} = T_{n+2} + T_{n+1} + T_n$) and let
-$\alpha$ be a real number with $\alpha^3 = \alpha^2 + \alpha + 1$. Then for every $n \ge 0$ the
-three numbers $T_{k+1} - \alpha T_k$ for $k = n, n + 1, n + 2$ are neither all positive nor all
-negative.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 3 (`jis-2025-25.5.4-prop-3`). -/
-public theorem_wanted tribonacci_succ_sub_mul_sign_changes (α : ℝ)
-    (hα : α ^ 3 = α ^ 2 + α + 1) (n : ℕ) :
-    ¬ (∀ i < 3, 0 < (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i)) ∧
-      ¬ (∀ i < 3, (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i) < 0)
-
 /-- **Fibternary multiples.** Every positive integer $n$ has a positive multiple $m$ that is
 Fibternary: the base-$3$ digits of $m$ are all $0$ or $1$, and no two consecutive digits
 of $m$ are both $1$.
