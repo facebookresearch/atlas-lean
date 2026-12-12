@@ -6,10 +6,11 @@ $$\int_v^h \bar\varphi(t) f(t)\,dt \ \ge\ \int_v^h \varphi(t) f(t)\,dt \qquad (v
 
 with equality at $v = 0$, and which is locally constant relative to $[0, h]$ at every $v \in [0, h]$ where this inequality is strict: there is $\varepsilon > 0$ with $\bar\varphi(t) = \bar\varphi(v)$ for all $t \in [0, h]$ with $|t - v| < \varepsilon$.
 
-## Remarks
+## Related topics
 
-The source's claims beyond the statement above. For a prior on finitely many values $v_1 < \cdots < v_m$, the revenue curve through the points $(0, 0)$ and $(q_j, v_j q_j)$, where $q_j$ is the probability of a value at least $v_j$, and the ironed virtual value of $v_j$ as the slope of the least concave majorant of the revenue curve between $q_{j+1}$ and $q_j$: see [Revenue Curve](revenue-curve.md) and [Ironed Slope](ironed-slope.md).
+- [Revenue Curve](revenue-curve.md): for a prior on finitely many values, the piecewise-linear revenue curve on the tail quantiles.
+- [Ironed Slope](ironed-slope.md): for such a prior, the ironed virtual value of a listed value as the slope of the least concave majorant of the revenue curve between adjacent tail quantiles.
 
 ## Sources
 
-- R. B. Myerson, "Optimal auction design", *Mathematics of Operations Research* 6(1) (1981), 58–73: Section 6, (6.1)–(6.5), with zero revision effects. Myerson works with a lower quantile and the convex hull $G_i$ of the cumulative integral $H_i$; reversing the quantile and negating the cumulative integral gives the tail formulation above.
+- R. B. Myerson, "Optimal auction design", *Mathematics of Operations Research* 6(1) (1981), 58–73: Section 6, (6.1)–(6.5), with zero revision effects and $a_i = 0$. Myerson works with a lower quantile and the convex hull $G_i$ of the cumulative integral $H_i$; reversing the quantile and negating the cumulative integral gives the tail formulation above.
