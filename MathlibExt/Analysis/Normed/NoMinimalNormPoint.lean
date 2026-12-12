@@ -101,7 +101,8 @@ private theorem one_lt_norm {f : C(Icc (0 : ℝ) 1, ℝ)} (hf : L f = 1) : 1 < �
         ⟨1 / 2, ⟨by norm_num, le_rfl⟩, by linarith⟩
     linarith
 
-/-- The clipped ramp equal to `1` left of `1/2 - ε`, `-1` right of `1/2 + ε`, linear between. -/
+/-- For $0<\varepsilon$, the ramp equals $1$ on $x\le 1/2-\varepsilon$ and $-1$ on
+$x\ge 1/2+\varepsilon$, with linear interpolation in between. -/
 private noncomputable def ramp (ε : ℝ) (x : ℝ) : ℝ := max (-1) (min 1 ((1 / 2 - x) / ε))
 
 private theorem continuous_ramp (ε : ℝ) : Continuous (ramp ε) := by

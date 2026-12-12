@@ -33,8 +33,8 @@ and upper corners of the corresponding factor. The box represents the product of
 on the left and closed on the right, with both endpoints included in its closed counterpart.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.2, Theorem 10.2.2
-and the description of the coordinate split, p. 104. Lebl uses finite-dimensional closed
-rectangles which may have zero side length; the disjoint-index, half-open construction for
+and the description of the coordinate split, p. 104. Definition 10.1.1, p. 91, allows closed
+rectangles with zero side length; the disjoint-index, half-open construction for
 nondegenerate sides is used here. -/
 def Box.blockProd (R : Box ι) (S : Box κ) : Box (ι ⊕ κ) where
   lower := Sum.elim R.lower S.lower
@@ -56,8 +56,8 @@ private theorem slice_eq (hf : ContinuousOn f.uncurry (Box.Icc R ×ˢ Box.Icc S)
     IntegrationParams.Riemann).integral_eq
 
 /-- **Continuity of a Riemann box integral in the other coordinates.**
-Let $R,S$ be boxes in finite real coordinate spaces, all side lengths positive, and let $f$ be
-real-valued and continuous on $\bar R\times\bar S$. Then $x\mapsto\int_S f(x,y)\,dy$ is
+Let $R,S$ be boxes in finite real coordinate spaces with positive side lengths, and let
+$\bar R,\bar S$ denote their closures. Let $f$ be real-valued and continuous on $\bar R\times\bar S$. Then $x\mapsto\int_S f(x,y)\,dy$ is
 continuous on $\bar R$. The integral is a tagged Riemann box integral with tags in closed cells,
 Lebesgue volume weights and uniformly shrinking mesh.
 
@@ -96,9 +96,10 @@ private theorem outer_eq_iterated (hf : ContinuousOn f.uncurry (Box.Icc R ×ˢ B
   exact fun x hx => slice_eq hf (Box.coe_subset_Icc hx)
 
 /-- **Fubini’s formula for a continuous function on a product of boxes.**
-Let $R$ and $S$ have finitely many real coordinates and no degenerate sides. If $f$ is real-valued
-and continuous on $\bar R\times\bar S$, the tagged Riemann integral over the product box equals
-both iterated tagged Riemann integrals: first integrate over $S$ and then $R$, or over $R$ and then
+Let $R,S$ be boxes with finitely many real coordinates and positive side lengths, and let
+$\bar R,\bar S$ be their closures. The product box pairs a point of $R$ with a point of $S$ in
+two disjoint coordinate blocks. If $f$ is real-valued and continuous on $\bar R\times\bar S$,
+the tagged Riemann integral over the product box equals both iterated tagged Riemann integrals: first integrate over $S$ and then $R$, or over $R$ and then
 $S$. The product input is split into its two coordinate blocks. All integrals use Lebesgue volume
 weights, closed-cell tags, and uniformly shrinking mesh.
 

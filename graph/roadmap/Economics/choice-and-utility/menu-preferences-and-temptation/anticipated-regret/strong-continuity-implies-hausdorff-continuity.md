@@ -20,4 +20,4 @@ Proof (Sarver 2008, Appendix C.1): the lemma follows from the additive EU repres
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.1 (pp. 291–292): Axiom 10 (continuity in the Hausdorff metric topology) and Lemma 10 with its one-line proof and footnote 25.
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.1 (pp. 291–292): Axiom 10 (continuity in the Hausdorff metric topology) and Lemma 10 with its one-line proof and footnote 25. (not read; unverified)

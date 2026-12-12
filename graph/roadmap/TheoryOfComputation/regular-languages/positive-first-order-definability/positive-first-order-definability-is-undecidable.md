@@ -22,4 +22,4 @@ The proof reduces the mortality problem for Turing machines, undecidable by Hoop
 
 ## Sources
 
-- Denis Kuperberg, "Positive First-order Logic on Words and Graphs", *Logical Methods in Computer Science* 19(3), 2023, paper 7, doi:[10.46298/lmcs-19(3:7)2023](https://doi.org/10.46298/lmcs-19(3:7)2023); numbering of arXiv:2201.11619v5 ([arXiv](https://arxiv.org/abs/2201.11619v5)): Section 2.1 (powerset alphabets, ordered by inclusion), Theorem 6.1 and its proof in Section 6.
+- Denis Kuperberg, "Positive First-order Logic on Words and Graphs", *Logical Methods in Computer Science* 19(3), 2023, paper 7, doi:[10.46298/lmcs-19(3:7)2023](https://doi.org/10.46298/lmcs-19(3:7)2023); numbering of arXiv:2201.11619v5 ([arXiv](https://arxiv.org/abs/2201.11619v5)): Section 2.1 (powerset alphabets, ordered by inclusion), Theorem 6.1 and its proof in Section 6. (not read; unverified)

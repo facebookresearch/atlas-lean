@@ -30,7 +30,8 @@ and $r=D-a^2$. The continued fraction of $\sqrt D$ has least period two exactly 
 $r\mid 2a$. In that case its two repeating digits are $2a/r$ and $2a$, in that order.
 
 Source: A. S. Nimbran and P. Levrie, [*Patterns in Continued Fractions of Square Roots*](https://cs.uwaterloo.ca/journals/JIS/VOL26/Nimbran/nimbran14.pdf#page=8),
-§3.1.1, equation (9), p. 8; the two listed families are combined by using the remainder $r$. -/
+§3.1.1, equation (9), p. 8. The combination of the two families by the remainder $r$ is derived
+here. -/
 public theorem sqrt_minimalPeriod_eq_two_iff {D : ℤ} (hD : 0 < D) (hns : ¬IsSquare D) :
     let z := √(D : ℝ)
     let a := ⌊z⌋

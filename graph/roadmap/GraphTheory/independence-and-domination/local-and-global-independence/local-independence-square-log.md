@@ -4,4 +4,5 @@ The statement that for every real $\varepsilon > 0$ and all sufficiently large $
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #804, https://www.erdosproblems.com/804.
+- T. F. Bloom, Erdős Problems, Problem #804, https://www.erdosproblems.com/804. This is the first question of Erdős and Hajnal.
+- N. Alon and B. Sudakov, [§1, pp. 1–2](https://web.math.princeton.edu/~nalon/PDFS/erdoshajnal4.pdf#page=1), for the square-logarithmic formulation and natural logarithms. They suppress integer rounding; the statement here specifies the floor and ceiling.

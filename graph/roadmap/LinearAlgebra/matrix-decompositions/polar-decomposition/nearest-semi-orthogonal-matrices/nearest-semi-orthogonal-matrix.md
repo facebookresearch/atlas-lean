@@ -36,4 +36,4 @@ decomposition $G = U_r \Sigma_r V_r^{\mathsf{T}}$ ($P(0) = 0$). Then:
 ## Sources
 
 - J. Bernstein and L. Newhouse, "Old Optimizer, New Norm: An Anthology", arXiv:2409.20325 (version 2), Proposition 4, equation (17) (uniqueness if and only if full rank), and its proof in Appendix B, equations (44)–(47) (the bound and the sign change).
-- N. J. Higham, Functions of Matrices: Theory and Computation, SIAM (2008), Chapter 8, Theorems 8.3–8.4 (the best-approximation property of the polar factor).
+- N. J. Higham, Functions of Matrices: Theory and Computation, SIAM (2008), Chapter 8, Theorems 8.3–8.4.

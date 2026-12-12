@@ -29,7 +29,7 @@ the overlap relations shows that no further relations lie in the kernel.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §1.2,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §1.2,
   Theorem 1.20, p. 43, and the two-set case following Example 1.22, p. 44.
   Page numbers here are those of that edition.
 -/

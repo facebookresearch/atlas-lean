@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Example 1.24, pp. 48–49, paragraph passing to the quotient by the common power.
+- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Example 1.24, p. 48, paragraph passing to the quotient by the common power.

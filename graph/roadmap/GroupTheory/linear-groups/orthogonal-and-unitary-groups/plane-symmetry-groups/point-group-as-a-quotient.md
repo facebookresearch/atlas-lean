@@ -27,4 +27,4 @@ A source giving the proof for arbitrary subgroups of the plane Euclidean group r
 
 ## Sources
 
-Source: Thomas W. Judson, [*Abstract Algebra: Theory and Applications*](https://judsonbooks.org/aata-files/aata-20260811.pdf), edition dated 4 August 2026, §12.2.1, p. 158, paragraph preceding Theorem 12.2.9, and §12.4, Exercise 8, p. 161, for arbitrary subgroups of the plane Euclidean group; §11.2, Theorem 11.2.1, p. 141, for the first isomorphism theorem.
+Source: Thomas W. Judson, [*Abstract Algebra: Theory and Applications*](https://judsonbooks.org/aata-files/aata-20260811.pdf), edition dated 4 August 2026. The paragraph before Theorem 12.2.9 (§12.2.1, p. 158) states the quotient description for a wallpaper group. The case of an arbitrary subgroup of the plane Euclidean group is posed as an exercise in §12.4, Exercise 8, p. 161. For the first isomorphism theorem, see §11.2, Theorem 11.2.1, p. 141.
