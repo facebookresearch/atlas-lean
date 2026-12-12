@@ -1,0 +1,34 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.StatisticalGenetics.PenetranceAlleleFrequencies
+import Mathlib.Tactic.NormNum
+
+open StatisticalGenetics.Penetrance
+
+-- The three samples in supplemental §4.6's worked example, without the half-count adjustment.
+example : estimate (97 / 52660) (10 / 20000) (3 / 600000) = 485 / 2633 := by
+  norm_num [estimate]
+
+-- Independent empirical proportions need not be coherent population event probabilities.
+example : 1 < estimate (1 / 2) (3 / 4) (1 / 8) := by norm_num [estimate]
+
+-- A boundary in the population model: all the carriers, and only the carriers, are cases.
+example {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
+    [MeasureTheory.IsProbabilityMeasure P] {A : Set Ω} (hm : MeasurableSet A) (ha : P A ≠ 0) :
+    estimate (P.real A) ((ProbabilityTheory.cond P A).real A) (P.real A) = 1 := by
+  rw [(population_identity_and_bounds P hm hm ha).1]
+  simp only [MeasureTheory.Measure.real, ProbabilityTheory.cond_apply_self ha
+    (MeasureTheory.measure_ne_top P A), ENNReal.toReal_one]
+
+-- A zero-width interval identifies precisely the center on the original scale.
+example {π : ℝ} (hπ : 0 < π) (m : ℝ) :
+    π ∈ Set.Icc (Real.exp (m - 0)) (Real.exp (m + 0)) ↔ m = Real.log π := by
+  rw [mem_exp_interval_iff hπ, abs_nonpos_iff, sub_eq_zero]
