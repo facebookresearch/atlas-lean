@@ -15,15 +15,24 @@ public import CSLibExt.Bioinformatics.Assembly.CompressedDeBruijnFMIndexConstruc
 # FM-index construction of a compressed de Bruijn graph
 
 Beller and Ohlebusch construct the implicit compressed de Bruijn graph directly from the wavelet
-tree of the Burrows--Wheeler transform. Algorithms 1--2 enumerate at most `2n` backward-extension
-intervals and take `O(n log σ)` time. Algorithm 3 adds the explicit occurrence-ordered adjacency
-lists in `O(N log σ)` time for `N` compressed-graph edges, with `N ≤ n`. The implicit graph and the
-FM-index then support exact pattern search (Algorithm 4) and backward graph traversal.
+tree of the Burrows--Wheeler transform. Algorithm 1 builds `B_r` and `B_l` with rank support;
+Algorithm 2 enumerates at most `2n` backward-extension intervals. Together they take
+`O(n log σ)` time. Algorithm 3 adds the explicit occurrence-ordered adjacency lists in
+`O(N log σ)` time for `N` compressed-graph edges, with `N ≤ n`. The implicit graph, both bit
+vectors and the FM-index then support exact pattern search (Algorithm 4) and backward traversal.
 
 `CSLibExt.Bioinformatics.Assembly.CompressedDeBruijnFMIndexConstruction` supplies the exact output
-specifications and a closed FM-index query language. The algorithm programs never receive the raw
-BWT; its evaluator derives both each result and its cost from the primitive queries actually
-executed.
+specifications and a deterministic first-order word-RAM/FM-index machine. Its finite programs are
+chosen before the alphabet or text. Every arithmetic, branch, memory and output action is an
+executed instruction; FM-index primitives carry their wavelet-tree cost. Results, Algorithm 2's
+generated intervals, executed Ψ operations and total cost are derived from concrete runs.
+
+This statement formalizes the paper's single-sequence case `S = t$` (`d = 1`); distinct separator
+occurrences and the multiple walks of the full pan-genome construction are outside its scope. The
+stop record inherits `nodeRecord`'s documented final-`k`-mer `suffixLb` convention. The bound
+`1 ≤ k ≤ |S|` is the necessary valid-order precondition for the graph definitions. The first
+`k`-mer is a start boundary, following Algorithm 2's `S[0] := $` convention and Lemma 1's start-node
+exemption.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms for Molecular Biology 11 (2016), 20,
@@ -43,52 +52,33 @@ open Cslib.Bioinformatics.Assembly.CompressedDeBruijnFMIndexConstruction
 open Cslib.Bioinformatics.Assembly.CompressedDeBruijnIndex
 open Cslib.Bioinformatics.Indexing
 
+universe u
+
 /-- **Compressed de Bruijn graph construction and search from an FM-index** (Beller--Ohlebusch,
-Algorithms 1--4). For every finite linearly ordered alphabet, there are implementations and a
-uniform positive constant `C` with the following properties. For every text `t` and order `k ≥ 1`,
-write `S = t$`, let `L = bwt t` be its Burrows--Wheeler transform, and let `σ` include the unique
-sentinel.
+Algorithms 1--4), specialized to one input sequence. There is one finite tuple of uniform programs
+and one positive constant `C` that works for every finite linearly ordered alphabet. For every text
+`t` and valid order `1 ≤ k ≤ |t$|`, the programs satisfy the following properties.
 
-1. Algorithms 1--2 construct from the wavelet-tree/FM-index representation of `L` exactly one
-   suffix-array record `(len, lb, size, suffixLb)` for every compressed de Bruijn node of `S`. They
-   generate at most `2 |S|` backward-extension intervals and use at most
-   `C |S| log₂(max 2 σ)` indexed operations.
-2. Algorithm 3 constructs the exact explicit graph: its occurrence lists are increasing, its
-   occurrence-ordered adjacency lists induce a walk spelling `S`, and every compressed node occurs
-   exactly once. If `N` is the number of adjacency-list entries, then `N ≤ |S|` and the additional
-   construction uses at most `C max(1,N) log₂(max 2 σ)` indexed operations.
-3. Algorithm 4 returns `none` exactly when a pattern `P` of length at least `k` is absent from
-   `S`; otherwise it returns a valid compressed-graph path whose labels contain `P`. Its
-   evaluator-derived cost is at most `C (|P| + 2ℓ) log₂(max 2 σ)`, where `ℓ` is the number of `Ψ`
-   pairs used by the search.
-4. From every implicit node, the FM-index returns exactly its duplicate-free predecessor list, so
-   the implicit representation supports backward graph traversal.
+1. Algorithm 1 constructs exact `B_r` and `B_l` vectors with constant-time rank tables.
+   Algorithm 2 constructs one suffix-array record `(len, lb, size, suffixLb)` for every
+   source compressed node, in the identifiers computed by those ranks. Algorithm 2 generates at
+   most `2 |t$|` intervals, and the two runs together cost at most `C |t$| log₂(max 2 σ)`.
+2. Algorithm 3 emits the exact explicit graph without storing node-label copies. Replaying its node,
+   position, successor and visit events gives occurrence lists, occurrence-ordered adjacency lists
+   and a walk spelling `t$`. If `N` is the number of adjacency-list entries, then `N ≤ |t$|` and the
+   run costs at most `C max(1,N) log₂(max 2 σ)`.
+3. Algorithm 4 returns `none` exactly when a pattern `P` of length at least `k` is absent; otherwise
+   it returns a valid compressed-graph path containing `P`. Its executed Ψ count is even and at most
+   twice the longest node length, and its total cost is at most
+   `C (|P| + #Ψ) log₂(max 2 σ)`.
+4. Using the same records, `B_r`, `B_l` and rank tables, a terminating output-sensitive run returns
+   exactly the duplicate-free predecessors of every implicit node.
 
-The small-input `max 1 N` and `max 2 σ` normalizations do not change the source's asymptotic
-`O(N log σ)` and `O(n log σ)` bounds. -/
-public theorem_wanted compressedDeBruijn_from_fmIndex
-    {α : Type*} [Fintype α] [LinearOrder α] :
-    ∃ A : FMCompressedDeBruijnAlgorithms α, ∃ C : ℕ, 0 < C ∧
-      ∀ (t : List α) (k : ℕ), 1 ≤ k →
-        let S := BWT.withSentinel t
-        let L := BWT.bwt t
-        let implicit := FMIndexProgram.run L (A.constructImplicit k)
-        IsImplicitRepresentation k S implicit.ret.records ∧
-          implicit.ret.rightMaxBits = rightMaxBits k S ∧
-          implicit.ret.records.length ≤ S.length ∧
-          implicit.ret.generatedIntervals ≤ 2 * S.length ∧
-          implicit.time ≤ C * S.length * alphabetLog α ∧
-          let explicit := FMIndexProgram.run L
-            (A.constructExplicit k implicit.ret.records)
-          IsExplicitRepresentation k S explicit.ret ∧
-            explicitEdgeCount explicit.ret ≤ S.length ∧
-            explicit.time ≤ C * max 1 (explicitEdgeCount explicit.ret) * alphabetLog α ∧
-            (∀ P : List α, k ≤ P.length →
-              let found := FMIndexProgram.run L (A.search k implicit.ret.records P)
-              IsPatternSearchResult k S implicit.ret.records (P.map (↑)) found.ret.path ∧
-                found.time ≤ C * (P.length + 2 * found.ret.psiPairs) * alphabetLog α) ∧
-            ∀ id, ValidRecordId implicit.ret.records id →
-              let previous := FMIndexProgram.run L (A.predecessors k implicit.ret.records id)
-              IsPredecessorResult k S implicit.ret.records id previous.ret
+All costs count actual bounded-word machine transitions. The programs have no arbitrary Lean
+function, oracle transition, self-reported count or free pure-computation constructor. -/
+public theorem_wanted compressedDeBruijn_from_fmIndex :
+    ∃ A : FMCompressedDeBruijnPrograms, ∃ C : ℕ, 0 < C ∧
+      ∀ (α : Type u) [Fintype α] [LinearOrder α],
+        ImplementsFMCompressedDeBruijn A C α
 
 end WantedExt.Biology.ComputationalBiology.CompressedDeBruijnFMIndexConstructionWanted
