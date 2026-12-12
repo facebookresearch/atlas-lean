@@ -1,11 +1,11 @@
 # Mutual exclusion for n processes needs n registers
 
-Every protocol that solves [the mutual exclusion problem](the-mutual-exclusion-problem.md), with mutual exclusion and deadlock freedom, for $n \ge 2$ processes in [the asynchronous shared-memory model](../shared-memory-objects/the-asynchronous-shared-memory-model.md) whose base objects are read/write registers uses at least $n$ registers. The proof is a covering argument.
+Every protocol that solves [the mutual exclusion problem](the-mutual-exclusion-problem.md), with mutual exclusion and deadlock freedom, for $n \ge 2$ processes in [the asynchronous shared-memory model](../shared-memory-objects/asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md) whose base objects are read/write registers uses at least $n$ registers. The proof is a covering argument.
 
 ## Depends on
 
 - [The mutual exclusion problem](the-mutual-exclusion-problem.md)
-- [The asynchronous shared-memory model](../shared-memory-objects/the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../shared-memory-objects/asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 
 ## Sources
 

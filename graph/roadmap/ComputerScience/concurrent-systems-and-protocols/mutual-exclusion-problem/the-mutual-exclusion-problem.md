@@ -1,6 +1,6 @@
 # The mutual exclusion problem
 
-In [the asynchronous shared-memory model](../shared-memory-objects/the-asynchronous-shared-memory-model.md), the states of each process are partitioned into four regions: *remainder*, *trying*, *critical* and *exit*. From the remainder region a process moves only into the trying or critical region, and from the trying region it stays in the trying region until it enters the critical region; from the critical region it moves only into the exit or remainder region, and from the exit region it stays there until it reaches the remainder region. A mutual exclusion protocol consists of the steps processes take in their trying and exit regions. It satisfies
+In [the asynchronous shared-memory model](../shared-memory-objects/asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md), the states of each process are partitioned into four regions: *remainder*, *trying*, *critical* and *exit*. From the remainder region a process moves only into the trying or critical region, and from the trying region it stays in the trying region until it enters the critical region; from the critical region it moves only into the exit or remainder region, and from the exit region it stays there until it reaches the remainder region. A mutual exclusion protocol consists of the steps processes take in their trying and exit regions. It satisfies
 
 - *mutual exclusion* if no reachable configuration has two processes in their critical regions;
 - *deadlock freedom* and *starvation freedom* in the sense of the [progress conditions](../shared-memory-objects/progress-conditions-for-concurrent.md) for mutual exclusion, which are required only over fair executions without crashes in which every process that enters its critical region eventually leaves it.
@@ -9,8 +9,12 @@ It *solves the mutual exclusion problem* if it satisfies mutual exclusion and de
 
 ## Depends on
 
-- [The asynchronous shared-memory model](../shared-memory-objects/the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../shared-memory-objects/asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](../shared-memory-objects/progress-conditions-for-concurrent.md)
+- [Shared-memory configurations](../shared-memory-objects/asynchronous-shared-memory-executions/configuration.md)
+- [Shared-memory transition rules](../shared-memory-objects/asynchronous-shared-memory-executions/step.md)
+- [Fair finite shared-memory executions](../shared-memory-objects/asynchronous-shared-memory-executions/fair-finite-executions.md)
+- [Fair infinite shared-memory executions](../shared-memory-objects/asynchronous-shared-memory-executions/fair.md)
 
 ## Sources
 
