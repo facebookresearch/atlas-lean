@@ -123,7 +123,8 @@ Source: E. Dummit, *Advanced Linear Algebra*, Math 4571 (Spring 2020), lecture 2
 The kernel extension on p. 18 gives the count at least $j$ (the subtraction printed there is
 reversed); p. 19 states the exact-size formula.
 
-For nilpotent $T$ with $a=0$ and $j=1$, S. Axler, *Linear Algebra Done Right*, 4th ed., Springer
+For nilpotent $T$ on a nonzero finite-dimensional real or complex vector space, in the case
+$a=0$ and $j=1$, S. Axler, *Linear Algebra Done Right*, 4th ed., Springer
 (2024), §8C, exercise 13, p. 325 (doi:10.1007/978-3-031-41026-0,
 [linear.axler.net/LADR4e.pdf](https://linear.axler.net/LADR4e.pdf)), asks the reader to prove that
 the chain ends, here the vectors $b_{i,0}$, form a basis of $\ker T$, and notes that the number of
