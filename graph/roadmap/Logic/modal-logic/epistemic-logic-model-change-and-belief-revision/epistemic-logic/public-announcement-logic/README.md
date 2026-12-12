@@ -23,3 +23,4 @@
 - [Announcement Semantics](announcement-semantics.md)
 - [Quantified public announcement logics with common knowledge](quantified-announcement-logics-with-common.md)
 - [Satisfiability of quantified announcement logics with common knowledge](qpalc-satisfiability/README.md)
+- [Validities of arbitrary announcement logic](arbitrary-announcement-validities/README.md)
