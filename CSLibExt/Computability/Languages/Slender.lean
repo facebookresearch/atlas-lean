@@ -14,14 +14,20 @@ public import Mathlib.Data.Set.Card
 # Slender languages
 
 Slenderness bounds the number of distinct words of each length uniformly. Letter-boundedness
-instead restricts the order of the letters to a prescribed sequence of unary blocks. We use
-extended cardinality so that a length fiber over an infinite alphabet cannot be mistaken for an
-empty fiber.
+instead restricts the order of the letters to a prescribed sequence of unary blocks; requiring the
+letters of the blocks to be distinct gives the languages that Kutrib and Malcher call bounded. We
+use extended cardinality so that a length fiber over an infinite alphabet cannot be mistaken for
+an empty fiber.
 
 ## References
 
 * O. H. Ibarra, I. McQuillan, and B. Ravikumar, [On counting functions and slenderness of
   languages][imr], Section 2, for the counting function, slenderness, and letter-boundedness.
+* Martin Kutrib and Andreas Malcher, "Bounded Languages Meet Cellular Automata with Sparse
+  Communication", in *Proceedings of the Eleventh International Workshop on Descriptional
+  Complexity of Formal Systems (DCFS 2009)*, Electronic Proceedings in Theoretical Computer
+  Science 3, 2009, pp. 163–172, doi:10.4204/EPTCS.3.15; read in arXiv:0907.5128v1, the
+  definitions of Section 2 (bounded languages), for letter-boundedness with distinct letters.
 
 [imr]: https://arxiv.org/abs/1903.03504v1
 -/
@@ -58,6 +64,27 @@ def letterBlockLanguage (letters : List α) : Language α :=
 
 /-- `L` is letter-bounded if it is contained in some finite product of singleton-letter stars. -/
 def IsLetterBounded (L : Language α) : Prop := ∃ letters : List α, L ≤ letterBlockLanguage letters
+
+/-- **Letter-bounded language with distinct letters.** A language $L$ over $\alpha$ is
+letter-bounded with distinct letters if $L \subseteq a_1^* a_2^* \cdots a_k^*$ for some distinct
+letters $a_1, \dots, a_k$ of $\alpha$, that is, $L$ is contained in
+`letterBlockLanguage [a₁, …, aₖ]` for a list without repetitions (for $k = 0$ the product is
+$\{\varepsilon\}$). Kutrib and Malcher call such a language bounded.
+
+Source: Martin Kutrib and Andreas Malcher, "Bounded Languages Meet Cellular Automata with Sparse
+Communication", in *Proceedings of the Eleventh International Workshop on Descriptional
+Complexity of Formal Systems (DCFS 2009)*, Electronic Proceedings in Theoretical Computer Science
+3, 2009, pp. 163–172, doi:10.4204/EPTCS.3.15; read in arXiv:0907.5128v1, the definitions of
+Section 2 (bounded languages). -/
+def IsDistinctLetterBounded (L : Language α) : Prop :=
+  ∃ letters : List α, letters.Nodup ∧ L ≤ letterBlockLanguage letters
+
+/-- **Letter-bounded with distinct letters implies letter-bounded.** A language contained in
+$a_1^* \cdots a_k^*$ for distinct letters $a_1, \dots, a_k$ is letter-bounded. -/
+theorem IsDistinctLetterBounded.isLetterBounded {L : Language α}
+    (h : IsDistinctLetterBounded L) : IsLetterBounded L :=
+  let ⟨letters, _, hL⟩ := h
+  ⟨letters, hL⟩
 
 /-- A word belongs to a length fiber exactly when it is in the language and has that length. -/
 theorem mem_lengthFiber {L : Language α} {n : ℕ} {w : List α} :

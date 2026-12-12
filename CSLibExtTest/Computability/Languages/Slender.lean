@@ -125,4 +125,78 @@ example : IsLetterBounded (letterBlockLanguage [false, true]) ∧
     ¬ IsSlender (letterBlockLanguage [false, true]) :=
   ⟨⟨[false, true], le_rfl⟩, not_isSlender_two_blocks (by decide)⟩
 
+/-- A one-letter word is in the star of its letter. -/
+private theorem singleton_mem_kstar (x : Bool) : [x] ∈ ({[x]} : Language Bool)∗ :=
+  Language.mem_kstar.mpr
+    ⟨[[x]], rfl, fun _ hw => Set.mem_singleton_iff.mpr (List.mem_singleton.mp hw)⟩
+
+/-- Every letter of a word of `letterBlockLanguage l` is in `l`. -/
+private theorem mem_of_mem_letterBlockLanguage {α : Type*} {l w : List α}
+    (hw : w ∈ letterBlockLanguage l) {x : α} (hx : x ∈ w) : x ∈ l := by
+  induction l generalizing w with
+  | nil =>
+    simp only [letterBlockLanguage, List.map_nil, List.prod_nil] at hw
+    rw [Language.mem_one] at hw
+    simp [hw] at hx
+  | cons c l ih =>
+    simp only [letterBlockLanguage, List.map_cons, List.prod_cons] at hw
+    obtain ⟨u, hu, v, hv, rfl⟩ := Language.mem_mul.mp hw
+    rcases List.mem_append.mp hx with hx | hx
+    · obtain ⟨S, rfl, hS⟩ := Language.mem_kstar.mp hu
+      obtain ⟨y, hy, hxy⟩ := List.mem_flatten.mp hx
+      rw [hS y hy] at hxy
+      simp_all
+    · exact List.mem_cons_of_mem c (ih hv hx)
+
+-- `false true true` lies in `false* true*`, whose two letters are distinct.
+example : IsDistinctLetterBounded ({[false, true, true]} : Language Bool) := by
+  refine ⟨[false, true], by decide, ?_⟩
+  rintro w rfl
+  change [false] ++ [true, true] ∈ ({[false]} : Language Bool)∗ * (({[true]} : Language Bool)∗ * 1)
+  rw [mul_one]
+  refine Language.append_mem_mul (singleton_mem_kstar false)
+    (Language.mem_kstar.mpr ⟨[[true], [true]], rfl, ?_⟩)
+  intro w hw
+  exact Set.mem_singleton_iff.mpr (by simpa using hw)
+
+-- `false true false` lies in `false* true* false*`, so `{false true false}` is letter-bounded ...
+example : IsLetterBounded ({[false, true, false]} : Language Bool) := by
+  refine ⟨[false, true, false], ?_⟩
+  rintro w rfl
+  change [false] ++ ([true] ++ ([false] ++ [])) ∈ ({[false]} : Language Bool)∗ *
+    (({[true]} : Language Bool)∗ * (({[false]} : Language Bool)∗ * 1))
+  exact Language.append_mem_mul (singleton_mem_kstar false)
+    (Language.append_mem_mul (singleton_mem_kstar true)
+      (Language.append_mem_mul (singleton_mem_kstar false) Language.nil_mem_one))
+
+-- ... but not with distinct letters: then the occurrences of each letter form one block.
+example : ¬ IsDistinctLetterBounded ({[false, true, false]} : Language Bool) := by
+  rintro ⟨l, hl, hsub⟩
+  have hw : [false, true, false] ∈ letterBlockLanguage l := hsub rfl
+  clear hsub
+  induction l with
+  | nil => simp [letterBlockLanguage] at hw
+  | cons c l ih =>
+    obtain ⟨hc, hl⟩ := List.nodup_cons.mp hl
+    change [false, true, false] ∈ ({[c]} : Language Bool)∗ * letterBlockLanguage l at hw
+    obtain ⟨u, hu, v, hv, huv⟩ := Language.mem_mul.mp hw
+    rcases u with _ | ⟨x, _ | ⟨y, u⟩⟩
+    · -- `u` is empty and `v = false true false`.
+      rw [List.nil_append] at huv
+      exact ih hl (huv ▸ hv)
+    · -- `u = false`, so `c = false`, and `v = true false` has the letter `false`, which `l` lacks.
+      simp only [List.singleton_append, List.cons.injEq] at huv
+      obtain ⟨rfl, rfl⟩ := huv
+      exact hc (blockLetter hu (List.mem_singleton_self false) ▸
+        mem_of_mem_letterBlockLanguage hv (by simp))
+    · -- `u` starts with `false true`, so `false = c = true`.
+      simp only [List.cons_append, List.cons.injEq] at huv
+      obtain ⟨rfl, rfl, -⟩ := huv
+      exact Bool.noConfusion
+        ((blockLetter hu (by simp : false ∈ _)).trans (blockLetter hu (by simp : true ∈ _)).symm)
+
+-- Letter-boundedness with distinct letters implies letter-boundedness.
+example (L : Language Bool) (h : IsDistinctLetterBounded L) : IsLetterBounded L :=
+  h.isLetterBounded
+
 end Cslib.Language
