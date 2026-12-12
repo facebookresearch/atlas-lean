@@ -13,7 +13,7 @@ The order $Q$ on $L$ is part of the data. It is the ordered extension of the **m
 - [Subfield](../../subfield.md), for the inclusion $K\subseteq L$.
 - [Maximal proper preorderings of a field](../maximal-preorderings.md), for the orders on the fields.
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for the hypothesis that the order on $L$ restricts to the one on $K$.
-- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the assumption that every element of $L$ is algebraic over $K$.
+- [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../../RingTheory/integral-extensions/integral-extension.md), specialized to fields: every element of $L$ satisfies a monic polynomial over $K$, equivalently a nonzero polynomial over $K$.
 
 ## Proof depends on
 

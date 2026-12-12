@@ -12,6 +12,10 @@ Algebraic means that each element of $R$ satisfies a nonzero polynomial over $K$
 - [Maximal proper preorderings of a field](../maximal-preorderings.md), for the nonnegative cone of a field order.
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for restriction of an order to the prescribed order.
 
+## Proof depends on
+
+None beyond the statement prerequisites; this is a definition.
+
 ## Expansion
 
 Supply the real-closed field predicate and its canonical square-cone order in the setting of Definition 1.7.1.
