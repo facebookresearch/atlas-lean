@@ -1,0 +1,28 @@
+# Concurrent limit-average game model
+
+Concurrent games with deterministic transitions and rational state rewards, their plays and limit-average payoffs, randomized and pure history-dependent strategies, the measure a strategy profile induces on plays, expected payoffs, Nash equilibria, and the decision problems NE and PureNE.
+
+- [Concurrent Game](concurrent-game.md)
+- [Is Legal](is-legal.md)
+- [Is Controlled](is-controlled.md)
+- [Is Turn Based](is-turn-based.md)
+- [Is Play](is-play.md)
+- [Limit Average Payoff](limit-average-payoff.md)
+- [Is Terminal](is-terminal.md)
+- [Is Terminal Reward](is-terminal-reward.md)
+- [History](history.md)
+- [Strategy](strategy-2.md)
+- [Is Pure Strategy](is-pure-strategy.md)
+- [Step Space](step-space.md)
+- [Past State](past-state.md)
+- [Past Act](past-act.md)
+- [Hist Of](hist-of.md)
+- [Step Weight](step-weight.md)
+- [Step Kernel](step-kernel.md)
+- [Induced Measure](induced-measure.md)
+- [Traj States](traj-states.md)
+- [Expected Payoff](expected-payoff-2.md)
+- [Is Nash Equilibrium](is-nash-equilibrium.md)
+- [Threshold To EReal](threshold-to-ereal.md)
+- [Has NEBetween](has-nebetween.md)
+- [Has Pure NEBetween](has-pure-nebetween.md)

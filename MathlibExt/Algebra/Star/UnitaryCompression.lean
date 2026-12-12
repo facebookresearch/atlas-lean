@@ -32,6 +32,32 @@ namespace IsStarProjection
 
 variable {D : Type*} [Ring D] [StarRing D] {p u : D}
 
+/-- In a unital star ring, let `p` be a star projection and put
+`F(x) = p * x + (1 - p)`. If `u` commutes with `p`, then
+`F(u) * F(v) = F(u * v)` for every `v`. -/
+theorem mul_add_one_sub_mul_add_one_sub (hp : IsStarProjection p) (hu : Commute p u)
+    {v : D} :
+    (p * u + (1 - p)) * (p * v + (1 - p)) = p * (u * v) + (1 - p) := by
+  have hcorner : (p * u) * (p * v) = p * (u * v) := by
+    calc
+      (p * u) * (p * v) = p * (u * p) * v := by simp only [mul_assoc]
+      _ = p * (p * u) * v := by rw [← hu.eq]
+      _ = (p * p) * u * v := by simp only [mul_assoc]
+      _ = p * (u * v) := by rw [hp.isIdempotentElem.eq, mul_assoc]
+  have hcross₁ : (p * u) * (1 - p) = 0 := by
+    calc
+      (p * u) * (1 - p) = u * (p * (1 - p)) := by rw [hu.eq, mul_assoc]
+      _ = 0 := by rw [hp.mul_one_sub_self, mul_zero]
+  have hcross₂ : (1 - p) * (p * v) = 0 := by
+    rw [← mul_assoc, hp.one_sub_mul_self, zero_mul]
+  calc
+    (p * u + (1 - p)) * (p * v + (1 - p)) =
+        (p * u) * (p * v) + (p * u) * (1 - p) +
+          (1 - p) * (p * v) + (1 - p) * (1 - p) := by noncomm_ring
+    _ = p * (u * v) + (1 - p) := by
+      rw [hcorner, hcross₁, hcross₂, hp.one_sub.isIdempotentElem.eq]
+      simp
+
 /-- Let `D` be a unital star ring, `p` a star projection and `u` a unitary commuting with `p`. The
 element `p*u + (1-p)`, acting by `u` on the projection corner and by the identity on its complement,
 is unitary.

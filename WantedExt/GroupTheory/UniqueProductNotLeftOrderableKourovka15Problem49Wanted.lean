@@ -18,6 +18,7 @@ is not left-orderable?
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.GroupTheory.LeftOrderable
 public import Mathlib.Algebra.Group.UniqueProds.Basic
 
 @[expose] public section
@@ -27,17 +28,13 @@ namespace MathlibExt.GroupTheory.UniqueProductNotLeftOrderableKourovka15Problem4
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.49 (P.
-Linnell). UnsolvedMath record UM-00701137 (`KOU-15.49`), dataset ulamai/UnsolvedMath v1.8.0.
+Linnell). UnsolvedMath record UM-00701137 (`KOU-15.49`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The unique product property is Mathlib's `UniqueProds`: for finite nonempty `A, B` some `a₀ ∈ A`,
 `b₀ ∈ B` form the only pair with product `a₀ b₀`. Left-orderable means a linear order invariant
 under left multiplication.
 -/
-
-/-- **Left-orderable groups.** A group $G$ is left-orderable if it admits a linear order $\le$ such
-that $a \le b$ implies $ca \le cb$ for all $a, b, c \in G$. -/
-def IsLeftOrderable (G : Type*) [Group G] : Prop :=
-  ∃ r : LinearOrder G, letI := r; ∀ a b c : G, a ≤ b → c * a ≤ c * b
 
 /-- **Kourovka Problem 15.49 (unique product groups and left orders).** The statement, asked by
 P. Linnell, that there exists a group $G$ with unique products that is not left-orderable. Here $G$
