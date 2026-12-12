@@ -57,7 +57,10 @@ cylinder of volume `σct` in time `t`; in its paragraph on the Maxwell–Boltzma
 author reports, as a claim he has not checked himself, that the mean relative speed is `√2 c̄`
 with `c̄ = √(8kT/(πm))`, which gives `τ = 1/(√2 σ c̄ n)` and `λ = 1/(√2 σ n)`. The source does not
 prove the exponential law of the free distance, its conditioning on an empty starting ball, or the
-value of the mean relative speed. -/
+value of the mean relative speed.
+
+Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I,
+New Millennium Edition, Basic Books (2010), Sections 43-1 and 43-2. -/
 public theorem_wanted hardSphere_meanFreePath (n d : ℝ) (hn : 0 < n) (hd : 0 < d) :
     (∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
       (X : Ω → Set (EuclideanSpace ℝ (Fin 3))),
