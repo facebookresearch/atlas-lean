@@ -14,5 +14,5 @@ division is already given, not that $A$ is complete.
 
 ## Sources
 
-- N. Sankaran, [*Rings of formal power series*](https://doi.org/10.4153/CMB-1971-036-x), Canadian Mathematical Bulletin 14 (1971), §2, p. 209, the monomial choice in the several-variable preparation argument, with the opposite sign convention for the monomial. The source does not give this conditional statement over arbitrary local rings.
-- Pinned formal statement: [PowerSeries.IsWeierstrassDivision.isWeierstrassFactorization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L748 "PowerSeries.IsWeierstrassDivision.isWeierstrassFactorization").
+- N. Sankaran, [*Rings of formal power series*](https://doi.org/10.4153/CMB-1971-036-x), Canadian Mathematical Bulletin 14 (1971), §2, p. 209.
+- The result from a given division, without a completeness hypothesis is [proved here](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L748 "PowerSeries.IsWeierstrassDivision.isWeierstrassFactorization").
