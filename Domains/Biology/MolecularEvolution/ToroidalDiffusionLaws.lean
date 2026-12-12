@@ -116,7 +116,9 @@ def HasTransitions {Ω : Type} {m : MeasurableSpace Ω} (P : Measure Ω)
       fun ω => (K t (X s ω) B).toReal
 
 /-- A continuous Euclidean diffusion from a deterministic starting point
-satisfies the martingale problem for compactly supported `C²` tests.
+satisfies the martingale problem for compactly supported `C²` tests. This basic
+predicate only assumes measurability of the drift; the reversible uniqueness
+class below separately requires continuity of its competing drifts.
 
 Derived here as a weak, law-level version of Eq. (3), which is determined by
 `V = σ σᵀ` rather than the choice of a matrix square root.
@@ -176,14 +178,19 @@ def WeakLimit (L : ℝ≥0 → Measure (Torus ι)) (atTime : Filter ℝ≥0)
 
 /-- An ergodic, time-reversible diffusion with prescribed covariance and
 stationary probability law, represented by Markov transition kernels of a
-continuous wrapped lift. Its transitions converge to the invariant law.
+continuous wrapped lift with a continuous periodic drift. Its transitions
+converge to the invariant law.
+
+Derived here: drift continuity makes the stationary almost-everywhere current
+identity usable for an all-start uniqueness statement when the density is positive.
 
 Source: García-Portugués et al., <https://arxiv.org/abs/1804.00285v2>, Proposition 1
 and Corollary 1(ii).
 -/
 def ReversibleErgodicDiffusion (V : Point ι → Matrix ι ι ℝ) (ν : Measure (Torus ι))
     (K : ℝ≥0 → Kernel (Torus ι) (Torus ι)) : Prop :=
-  (∃ b, RealizesWrappedDiffusion b V K) ∧ IsProbabilityMeasure ν ∧ IsStationary K ν ∧
+  (∃ b, Continuous b ∧ RealizesWrappedDiffusion b V K) ∧
+    IsProbabilityMeasure ν ∧ IsStationary K ν ∧
     DetailedBalance K ν ∧ ∀ θ, WeakLimit (fun t => K t θ) atTop ν
 
 end Domains.Biology.MolecularEvolution.ToroidalDiffusions

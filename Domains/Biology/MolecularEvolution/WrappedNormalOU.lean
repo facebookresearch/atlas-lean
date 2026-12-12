@@ -17,9 +17,10 @@ import Mathlib.Tactic.Positivity
 
 /-! # Wrapped Gaussian density, periodic drift, and the WOU mixture
 
-`wrappedOUTransition` is the two-time conditional density of a wrapped *Euclidean*
-OU process with the stationary initial winding law. It is not a Markov semigroup
-for the wrapped-normal Langevin diffusion, in general.
+`wrappedOUTransition` is the formula for the two-time conditional density of a
+wrapped *Euclidean* OU process with the stationary initial winding law. Its
+identification with that conditional law remains a wanted theorem. It is not a
+Markov semigroup for the wrapped-normal Langevin diffusion, in general.
 
 Source: García-Portugués et al., <https://arxiv.org/abs/1804.00285v2>, §2,
 Eqs. (7), (8), (12) and Corollary 1.
@@ -159,7 +160,7 @@ theorem rate_mul_stationaryCov (p : OUParameters ι) :
   rw [stationaryCov, Matrix.mul_smul, ← Matrix.mul_assoc,
     Matrix.mul_nonsing_inv _ p.rate_unit, one_mul]
 
-/-- The stationary precision multiplied by half the noise matrix yields the OU rate.
+/-- Half the noise matrix times the stationary precision yields the OU rate.
 
 Derived here from `A C = Σ/2` by right multiplication by the stationary precision.
 

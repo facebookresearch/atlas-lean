@@ -46,10 +46,13 @@ theorem_wanted wrapped_normal_density_and_moments (C : Matrix ι ι ℝ) (hC : C
       (volume.withDensity fun x => ENNReal.ofReal (gaussianDensity C (x - μ)))
 
 /-- The periodic Langevin lift produces the unique ergodic time-reversible
-transition family with the given toroidal density and diffusion tensor.
-We use the nondegenerate regime of the diffusion metric; for example, zero
-covariance does not give the claimed ergodicity. The drift is the corrected
-Lebesgue-density form, equivalent to the corrected Riemannian form.
+transition family with the given toroidal density and positive-definite diffusion
+tensor among continuous-periodic-drift lifts. We use Proposition 1 with the
+corrected Lebesgue-density drift, equivalent to the corrected Riemannian form.
+
+Derived here: for uniqueness from every initial angle, the continuous competing
+drift lets the stationary current identity extend from almost everywhere to all
+points. No all-start claim is made for merely measurable competing drifts.
 
 Source: García-Portugués et al., <https://arxiv.org/abs/1804.00285v2>, Proposition 1
 and the diffusion metric in Eq. (5).
@@ -64,7 +67,8 @@ theorem_wanted reversible_langevin_wrapping_unique (f : Point ι → ℝ)
 
 /-- The log-score drift of the wrapped normal is exactly Eq. (8), and the
 resulting periodic lift gives the toroidal OU analogue with stationary wrapped
-normal law and constant diffusion tensor `Σ`.
+normal law and constant positive-definite diffusion tensor `Σ`. Uniqueness
+is among continuous-periodic-drift lifts as in the corrected Proposition 1.
 
 Source: García-Portugués et al., <https://arxiv.org/abs/1804.00285v2>, §2.1,
 Eqs. (6)–(8) and Proposition 1.

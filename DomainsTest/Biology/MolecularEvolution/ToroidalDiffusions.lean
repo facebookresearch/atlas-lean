@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.MolecularEvolution.ToroidalDiffusionLaws
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -87,6 +88,45 @@ example : windingWeight (1 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ => Real.pi) (fun
 
 example (p : OUParameters (Fin 1)) (θ : Torus (Fin 1)) : wouLaw p 0 θ = Measure.dirac θ := by
   simp [wouLaw]
+
+private noncomputable def scalarOU : OUParameters (Fin 1) where
+  mean := 0
+  rate := 1
+  noise := (2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)
+  rate_unit := by simp
+  noise_posDef := Matrix.PosDef.one.smul (by norm_num : (0 : ℝ) < 2)
+  cov_posDef := by
+    have h : (1 / 2 : ℝ) •
+        ((1 : Matrix (Fin 1) (Fin 1) ℝ)⁻¹ * (2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) = 1 := by
+      norm_num [smul_smul]
+    rw [h]
+    exact Matrix.PosDef.one
+
+private theorem scalarOU_attenuation (t : ℝ) : attenuation scalarOU t 0 0 = Real.exp (-t) := by
+  have hdiag : -(t • scalarOU.rate) = Matrix.diagonal (fun _ : Fin 1 => -t) := by
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [scalarOU, Matrix.smul_apply]
+  rw [attenuation, hdiag, Matrix.exp_diagonal, Matrix.diagonal_apply_eq]
+  have h := NormedSpace.map_exp (Pi.evalRingHom (fun _ : Fin 1 => ℝ) 0)
+    (continuous_apply 0) (fun _ : Fin 1 => -t)
+  simpa only [Pi.evalRingHom_apply, ← Real.exp_eq_exp_ℝ] using h
+
+example : stationaryCov scalarOU 0 0 = 1 ∧ attenuation scalarOU 1 0 0 = Real.exp (-1) := by
+  exact ⟨by norm_num [stationaryCov, scalarOU, Matrix.smul_apply], scalarOU_attenuation 1⟩
+
+-- This uses neither `attenuation` nor `transitionCov` in the reference integrand.
+example : transitionCov scalarOU 1 0 0 = ∫ s in (0 : ℝ)..1, 2 * Real.exp (-2 * s) := by
+  unfold transitionCov
+  apply intervalIntegral.integral_congr
+  intro s _
+  change (attenuation scalarOU s * scalarOU.noise * (attenuation scalarOU s)ᵀ) 0 0 =
+    2 * Real.exp (-2 * s)
+  rw [show -2 * s = -s + -s by ring, Real.exp_add]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one, scalarOU_attenuation]
+  norm_num [scalarOU, Matrix.smul_apply]
+  ring
 
 example (p : OUParameters (Fin 1)) : wrappedOUTransition p 1 p.mean p.mean =
     ∑' m : Fin 1 → ℤ,
