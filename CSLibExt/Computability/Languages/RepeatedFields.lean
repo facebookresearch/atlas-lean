@@ -22,8 +22,8 @@ variable {α : Type*}
 /-- **Reading delimited fields.** Split a tagged word at its delimiters, starting with a
 reversed partial field in the accumulator. Keep the final field even when it is empty.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(v), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3 (Spring 2018),
+Exercise 3(v), p. 23 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The question concerns repeated binary fields separated by a distinct symbol, including empty
 fields. This accumulator-based parser is defined here. -/
@@ -36,8 +36,8 @@ def scanDelimitedFields (acc : List α) : List (Option α) → List (List α)
 with `some`. A record belongs to this language when two different field positions hold the
 same word. Empty fields count, including at either end of a record.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(v), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3 (Spring 2018),
+Exercise 3(v), p. 23 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks about nonregularity with binary field contents and a distinct separator. The
 tagged language for an arbitrary content alphabet is defined here. -/
@@ -81,8 +81,8 @@ private theorem prefix_detect (xs : List (List α)) (hx : xs.Nodup) (y : List α
 recognizes records that have a repeated field. For any catalogue of $n$ distinct possible
 field words, at least $2^n$ states are necessary.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 3(v), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3 (Spring 2018),
+Exercise 3(v), p. 23 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for binary nonregularity by repeated fields. The exponential catalogue bound
 for arbitrary content alphabets is proved here. -/
@@ -109,9 +109,11 @@ theorem card_le_of_recognizes_repeatedFields {Q : Type*} [Fintype Q] (D : DFA (O
 letter suffices for nonregularity: field lengths alone allow arbitrarily many different fields.
 The delimiter is distinct from every content letter.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 3(v), p. 23,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, which asks about
-the binary alphabet; the result for every nonempty content alphabet is proved here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3 (Spring 2018),
+Exercise 3(v), p. 23 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+The binary case is posed as an exercise; the result for every nonempty content alphabet is
+proved here. -/
 theorem not_isRegular_repeatedFields [Nonempty α] : ¬ (repeatedFields α).IsRegular := by
   rintro ⟨Q, _, D, hD⟩
   let n := Fintype.card Q
