@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Order.Minimal
 public import MathlibExt.Order.FixedPoints.Finset
+import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # RAF sets and the maxRAF algorithm
@@ -53,7 +54,11 @@ namespace CatalyticReactionSystem
 
 variable {M R : Type*} [DecidableEq M] (Q : CatalyticReactionSystem M R)
 
-private def foodStep (S : Finset R) (W : Finset M) : Finset M :=
+/-- Given finite reaction and molecule sets `S` and `W`, a food-closure round takes the food
+and all products of reactions in `S` whose reactants are contained in `W`, ignoring catalysts.
+
+Sources: derived from Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
+def foodStep (S : Finset R) (W : Finset M) : Finset M :=
   Q.food ∪ (S.filter fun r => Q.reactants r ⊆ W).biUnion Q.products
 
 private theorem mem_foodStep {S : Finset R} {W : Finset M} {x : M} :
@@ -87,9 +92,9 @@ theorem isLeast_foodClosure (S : Finset R) :
       (Q.foodClosure S) := by
   have hfix : Q.foodStep S (Q.foodClosure S) = Q.foodClosure S :=
     Finset.lfpFin_fixed (Q.foodStep_mono S)
-  refine ⟨⟨fun x hx => hfix ▸ Q.mem_foodStep.mpr (Or.inl hx), ?_⟩, ?_⟩
+  refine ⟨⟨fun x hx => hfix.le (Q.mem_foodStep.mpr (Or.inl hx)), ?_⟩, ?_⟩
   · intro r hr hρ x hx
-    exact hfix ▸ Q.mem_foodStep.mpr (Or.inr ⟨r, hr, hρ, hx⟩)
+    exact hfix.le (Q.mem_foodStep.mpr (Or.inr ⟨r, hr, hρ, hx⟩))
   · intro W hW
     apply Finset.lfpFin_le (Q.foodStep_mono S)
     intro x hx
@@ -164,7 +169,7 @@ theorem isRAF_iff_prune_eq (S : Finset R) : Q.IsRAF S ↔ S.Nonempty ∧ Q.prune
     exact ⟨hS, le_antisymm (Finset.filter_subset _ _) fun r hr =>
       Q.mem_prune.mpr ⟨hr, hF r hr, hC r hr⟩⟩
   · rintro ⟨hS, hfix⟩
-    have hmem (r : R) (hr : r ∈ S) := Q.mem_prune.mp (hfix.symm ▸ hr)
+    have hmem (r : R) (hr : r ∈ S) := Q.mem_prune.mp (hfix.ge hr)
     exact ⟨hS, fun r hr => (hmem r hr).2.1, fun r hr => (hmem r hr).2.2⟩
 
 /-- With finitely many molecule types, if finite reaction sets `S` and `T` are both RAFs in the
@@ -179,9 +184,10 @@ theorem isRAF_union [DecidableEq R] {S T : Finset R} (hS : Q.IsRAF S) (hT : Q.Is
   apply (Q.isRAF_iff_prune_eq _).mpr
   refine ⟨hne.mono Finset.subset_union_left, le_antisymm (Finset.filter_subset _ _) ?_⟩
   apply Finset.union_subset
-  · exact hs ▸ Q.prune_mono (show S ⊆ S ∪ T from Finset.subset_union_left)
-  · exact ht ▸ Q.prune_mono (show T ⊆ S ∪ T from Finset.subset_union_right)
+  · exact hs.ge.trans (Q.prune_mono Finset.subset_union_left)
+  · exact ht.ge.trans (Q.prune_mono Finset.subset_union_right)
 
+section
 variable [Fintype R]
 
 /-- For finite molecule and reaction types, `maxRAF` is the result of `|R|` successive pruning
@@ -245,14 +251,17 @@ theorem isGreatest_maxRAF (h : ∃ S, Q.IsRAF S) : IsGreatest {S | Q.IsRAF S} Q.
   obtain ⟨S, hS⟩ := h
   exact ⟨Q.isRAF_maxRAF_of_nonempty (hS.1.mono (Q.subset_maxRAF hS)), fun _ => Q.subset_maxRAF⟩
 
+end
+
 /-- For finite molecule and reaction types, if the system contains a RAF, it has exactly one
 inclusion-maximal RAF.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7. -/
-theorem existsUnique_maximal_isRAF (h : ∃ S, Q.IsRAF S) : ∃! S, Maximal Q.IsRAF S := by
+theorem existsUnique_maximal_isRAF [Finite R] (h : ∃ S, Q.IsRAF S) : ∃! S, Maximal Q.IsRAF S := by
+  letI := Fintype.ofFinite R
   obtain ⟨hm, hgreat⟩ := Q.isGreatest_maxRAF h
   refine ⟨Q.maxRAF, ⟨hm, fun _ hS _ => hgreat hS⟩, ?_⟩
   intro S hS
-  exact le_antisymm (hgreat hS.prop) (hS.le_of_le hm (hgreat hS.prop))
+  exact le_antisymm (hgreat hS.1) (hS.2 hm (hgreat hS.1))
 
 end CatalyticReactionSystem
