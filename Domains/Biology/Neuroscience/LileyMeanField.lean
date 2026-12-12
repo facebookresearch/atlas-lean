@@ -47,12 +47,16 @@ with the sigmoids `f_X(u) = F_X / (1 + exp (-√2 (u - μ_X) / σ_X))`.
 ## Main definitions
 
 * `Params`, `Params.IsValid`, `Params.f`: the parameters, their positivity and signs, and the firing
-  rates. * `State`, `State.edist`: the phase space `L²×L²×L²×H¹_per×L²` of the weak solutions (and
-  the strong one) with its distance. * `Solution`, `IsWeakSolution`, `IsStrongSolution`,
-  `Solution.state`, `Solution.shift`: the solution notions. * `inputCone`, `synapticCone`,
-  `waveRegion`, `bioRegion`: the sets `D_g`, `D_i`, `D_w⁰` and `D_Bio` of the source. *
-  `weakPhaseSet`, `strongPhaseSet`: the sets `D_w` and `D_s` of initial data whose solutions keep `i
-  ≥ 0` and `w ≥ 0`. * `IsAbsorbingSet`, `IsEquilibrium`, `IsCompactGlobalAttractor`.
+  rates.
+* `State`, `State.edist`: the phase space `L²×L²×L²×H¹_per×L²` of the weak solutions (and the
+  strong one) with its distance.
+* `Solution`, `IsWeakSolution`, `IsStrongSolution`, `Solution.state`, `Solution.shift`: the
+  solution notions.
+* `inputCone`, `synapticCone`, `waveRegion`, `bioRegion`: the sets `D_g`, `D_i`, `D_w⁰` and `D_Bio`
+  of the source.
+* `weakPhaseSet`, `strongPhaseSet`: the sets `D_w` and `D_s` of initial data whose solutions keep
+  `i ≥ 0` and `w ≥ 0`.
+* `IsAbsorbingSet`, `IsEquilibrium`, `IsCompactGlobalAttractor`.
 
 ## References
 
@@ -380,10 +384,7 @@ def synapticCone (p : Params) (i di : Pop → Pop → E 2 → ℝ) : Prop :=
 almost everywhere and `W(y) + ∂_y W(y) · (y - x) ≥ 0` for almost every `x ∈ Ω`, almost every
 `y ∈ B(x, t)` and every `t > 0`, where `W` is the periodic extension of `w₀` to the plane and
 `∂_y W` its weak gradient. The source states the region for `t ∈ (0, T]` for a fixed horizon `T`;
-the condition for every `t > 0` is the page's reading, the region for every horizon. For every
-`t > 0` it holds only if `∇ W = 0` almost everywhere (letting `y` run over the periodic translates
-of a point shows that each partial derivative vanishes), that is, only for constant `w₀`
-(derived here).
+the condition for every `t > 0` is the page's reading, the region for every horizon.
 
 Source: Shirani–Haddad–de la Llave (2017), (5.15). -/
 def waveRegion (p : Params) (w w' : Pop → E 2 → ℝ) : Prop :=

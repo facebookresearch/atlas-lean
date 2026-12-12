@@ -24,7 +24,7 @@ parameters `per = 1`, `ν = 500`, `τ = F = σ = 1`, `μ = 0`, `V_EX = 1`, `V_IX
 * `θ = 0.01` satisfies the hypotheses `AbsorbingHyp` of the absorbing sets;
 * the zero state has norm `0`;
 * the states with `v = 0`, `i = 0`, `∂ₜ i = 0`, `∂ₜ w = 0` and a constant `w ≥ 0` are in the wave
-  region `D_w⁰` and in `D_Bio`; for the wave region, constants are the only elements.
+  region `D_w⁰` and in `D_Bio`.
 -/
 
 open MeasureTheory Set
@@ -77,7 +77,7 @@ example : params.AbsorbingHyp 0.01 :=
 example : State.zero.enorm 1 = 0 :=
   State.enorm_zero 1
 
-/-- A nonzero constant has weak first derivatives `0` on the whole plane. -/
+/-- A constant has weak first derivatives `0` on the whole plane. -/
 theorem isWeakDerivOn_const_single (c : ℝ) (j : Fin 2) :
     IsWeakDerivOn (univ : Set (E 2)) (Pi.single j 1) (fun _ => c) fun _ => 0 := by
   refine ⟨continuous_const.locallyIntegrable.locallyIntegrableOn _,
