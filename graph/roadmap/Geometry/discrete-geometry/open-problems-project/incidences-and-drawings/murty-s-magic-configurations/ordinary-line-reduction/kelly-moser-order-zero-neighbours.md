@@ -9,7 +9,7 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 
 ## Proof depends on
 
-- [Separation step in the order-zero argument](kelly-moser-order-zero-separation-step.md)
+- [Lines through a point of a separated quadruple meet both segments](kelly-moser-order-zero-separation-step.md)
 
 ## Sources
 
