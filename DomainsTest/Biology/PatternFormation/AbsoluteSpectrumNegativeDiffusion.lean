@@ -55,6 +55,26 @@ theorem weighted_P :
   refine P.exists_weight_of_minimalSpeed_lt admissible_P ?_
   rw [minimalSpeed_P]; norm_num [P]
 
+/-- **The corrected interval:** with `c = 5`, `c* = 4`, the interval is `(1/4, 1)`, and
+`ν = 1/2` inside it makes both weighted edges negative — whereas `ν = 6/5`, admitted by the
+source's misprinted upper endpoint, leaves the leading edge at `0.76 > 0`. -/
+theorem interval_P : P.weightedEdge (1 / 2) < 0 := by
+  refine P.weightedEdge_neg_of_mem_interval admissible_P (by rw [minimalSpeed_P]; norm_num [P])
+    ?_ ?_
+  · rw [minimalSpeed_P]
+    have : Real.sqrt ((5 : ℝ) ^ 2 - 4 ^ 2) = 3 := by
+      rw [show (5 : ℝ) ^ 2 - 4 ^ 2 = (3 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    simp only [P]; rw [this]; norm_num
+  · rw [minimalSpeed_P]
+    have : Real.sqrt ((5 : ℝ) ^ 2 - 4 ^ 2) = 3 := by
+      rw [show (5 : ℝ) ^ 2 - 4 ^ 2 = (3 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    simp only [P]; rw [this]; norm_num
+
+/-- The misprinted endpoint's weight `ν = 6/5` indeed fails: the leading edge is positive. -/
+theorem misprint_witness : 0 < P.weightedRightEdge true (6 / 5) := by
+  show (0:ℝ) < P.Di * (6 / 5) ^ 2 - P.c * (6 / 5) + P.lam
+  norm_num [P]
+
 /-- At the minimal speed the best weight leaves the leading edge exactly at `0`. -/
 theorem marginal_P :
     (∀ ν : ℝ, 0 ≤ ({ Di := 4, Dg := 1 / 2, lam := 1, c := 4 } : Params).weightedRightEdge

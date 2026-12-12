@@ -52,7 +52,8 @@ and proved in terms of the matrices `A_±(Λ)` and the dispersion curves they de
 * `eigenvalue_isRoot`: `μ` solves the characteristic equation `μ² + cμ − D_±(Λ − R'_±) = 0`.
 * `absSpectrum_eq`: the equal-real-part set is the closed half-line.
 * `absolutelyUnstable_of_lt_minimalSpeed`, `exists_weight_of_minimalSpeed_lt`,
-  `marginal_at_minimalSpeed`: the page's items 3–5 as dispersion-curve inequalities.
+  `weightedEdge_neg_of_mem_interval`, `marginal_at_minimalSpeed`: the page's items 3–5 as
+  dispersion-curve inequalities, the middle two giving the corrected interval of (37).
 
 ## References
 
@@ -302,6 +303,49 @@ theorem exists_weight_of_minimalSpeed_lt (hP : P.Admissible) (hc : P.minimalSpee
     have hden : (0 : ℝ) < 4 * P.Di ^ 2 := by positivity
     have hdivneg := div_neg_of_neg_of_pos hnum hden
     linarith [hP.lam_pos]
+  rw [weightedEdge, max_lt_iff]; exact ⟨hplus, hminus⟩
+
+
+/-- **The corrected weight interval of (37)**: for `c > c*`, **every** weight `ν` strictly
+between `(c − √(c² − (c*)²))/(2 D_i)` and `(c + √(c² − (c*)²))/(2 D_i)` makes both weighted
+dispersion edges negative.
+
+These are the roots of the leading quadratic `K₊^ν = D_i ν² − c ν + λ`; the source's equation
+(37) misprints the upper endpoint, and the page inherits it (issue #45141). The weight
+`ν = c/(2 D_i)` of `exists_weight_of_minimalSpeed_lt` is the midpoint.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, "Travelling wave solutions in
+a negative nonlinear diffusion–reaction model", *Journal of Mathematical Biology* 81 (2020),
+1495–1522, https://doi.org/10.1007/s00285-020-01547-1, Section 3, equation (37) corrected. -/
+theorem weightedEdge_neg_of_mem_interval (hP : P.Admissible) (hc : P.minimalSpeed < P.c)
+    {ν : ℝ}
+    (hlo : (P.c - Real.sqrt (P.c ^ 2 - P.minimalSpeed ^ 2)) / (2 * P.Di) < ν)
+    (hhi : ν < (P.c + Real.sqrt (P.c ^ 2 - P.minimalSpeed ^ 2)) / (2 * P.Di)) :
+    P.weightedEdge ν < 0 := by
+  have hDi : 0 < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
+  have hDg : 0 < P.Dg := hP.Dg_pos
+  have hm : 0 ≤ P.minimalSpeed := by rw [minimalSpeed]; positivity
+  have hmsq : P.minimalSpeed ^ 2 = 4 * (P.lam * P.Di) := by
+    rw [minimalSpeed, mul_pow, Real.sq_sqrt (mul_nonneg hP.lam_pos.le hDi.le)]; ring
+  have hdisc : 0 ≤ P.c ^ 2 - P.minimalSpeed ^ 2 := by nlinarith [hc, hm]
+  have hs : Real.sqrt (P.c ^ 2 - P.minimalSpeed ^ 2) ^ 2 = P.c ^ 2 - P.minimalSpeed ^ 2 :=
+    Real.sq_sqrt hdisc
+  set s := Real.sqrt (P.c ^ 2 - P.minimalSpeed ^ 2) with hsdef
+  have hlo' : P.c - s < 2 * P.Di * ν := by
+    rw [div_lt_iff₀ (by positivity)] at hlo; linarith
+  have hhi' : 2 * P.Di * ν < P.c + s := by
+    rw [lt_div_iff₀ (by positivity)] at hhi; linarith
+  -- 4 D_i K₊ = (2 D_i ν − c)² − s², negative strictly between the roots
+  have hplus : P.weightedRightEdge true ν < 0 := by
+    have hexp : P.weightedRightEdge true ν = P.Di * ν ^ 2 - P.c * ν + P.lam := rfl
+    rw [hexp]
+    nlinarith [hlo', hhi', hs, hmsq, hDi]
+  have hminus : P.weightedRightEdge false ν < 0 := by
+    have hexp : P.weightedRightEdge false ν = P.Dg * ν ^ 2 - P.c * ν - P.lam := rfl
+    have hexp2 : P.weightedRightEdge true ν = P.Di * ν ^ 2 - P.c * ν + P.lam := rfl
+    rw [hexp]
+    rw [hexp2] at hplus
+    nlinarith [hplus, hP.lam_pos, hP.Di_gt, hDg, sq_nonneg ν]
   rw [weightedEdge, max_lt_iff]; exact ⟨hplus, hminus⟩
 
 /-- **Marginal stability at the minimal speed** (item 5). At `c = c*` the leading right edge
