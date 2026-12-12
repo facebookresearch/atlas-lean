@@ -70,14 +70,6 @@ def_wanted powerCycleDescent (k H : Type) [Field k] [Group H] [Fintype H]
     (z : CoefficientCycles X (A.affine i) R) (E : ExternalSystem P) :
     CycleDescent P U r Q D G R A i V z E
 
-/-- Construct the native associated bundle pulled to the original X times U/G base. -/
-def_wanted powerBundlePullback (k H : Type) [Field k] [Group H] [Fintype H]
-    [C : ConstantGroupGeometry (k := k) (H := H)] (P : SmoothProductSystem k)
-    (U : FreeQuotient (k := k) (H := H)) (n : ℕ) (r : H →* Equiv.Perm (Fin n))
-    (X : SmoothScheme k) (A : StandardSchemes P) (i : ℕ)
-    (V : VectorQuotient P U r A i) (hV : V.IsNormalized P U r) :
-    PullbackPowerBundle P U r A i V (X := X)
-
 /-- Lift the original descended diagonal cycle to that same actual relative bundle. -/
 def_wanted relativePowerCycle (k H : Type) [Field k] [Group H] [Fintype H]
     [C : ConstantGroupGeometry (k := k) (H := H)] (P : SmoothProductSystem k)
