@@ -17,7 +17,9 @@ import Mathlib.Order.Interval.Set.Infinite
 /-! Tests for the distortion of a voting rule: the Borda rule elects the candidates of maximal
 Borda score; the cardinal profile of the source's Proposition 1 derives the expected ranking
 profile and gives a rule that always elects the first of two candidates distortion at least
-`3/2`; and the family of rules electing the second of two candidates has unbounded distortion. -/
+`3/2`; the family of rules electing the second of two candidates has unbounded distortion; and the
+lower bounds (Propositions 1 and 2, Corollary 1) apply to a constant rule, to the rule with all
+scores `0`, and to the Borda and veto rules. -/
 
 open MathlibExt.GameTheory.SocialChoice MathlibExt.GameTheory.SocialChoice.ArrowWanted
 open MathlibExt.GameTheory.SocialChoice.Distortion MathlibExt.GameTheory.Matching.StableMechanism
@@ -117,5 +119,36 @@ example : HasUnboundedDistortion electOne := by
   refine ⟨2, fun k => (Set.Ici_infinite 1).mono fun n hn => ?_⟩
   rw [Set.mem_ofPred_eq, distortion_electOne hn]
   exact ENNReal.coe_lt_top
+
+/-! ### Lower bounds -/
+
+/-- Proposition 1 applies to the rule that always elects candidate `0`: its distortion with three
+voters and two candidates is greater than `1`. -/
+example : 1 < distortion fun _ : Profile (Fin 2) (Fin 3) => ({0} : Finset (Fin 2)) :=
+  (one_lt_distortion_two_candidates_three_voters fun _ => 0).1
+
+/-- Part 2 of Proposition 1 at the profile `prop1P`, whose ballots rank as required: there is a
+cardinal profile with equal utility sums from which only `prop1P` is derived, at which candidate
+`0`, the one this rule elects, has smaller total utility than candidate `1`. -/
+example : ∃ u : CardinalProfile (Fin 2) (Fin 3), (∃ K, 1 ≤ K ∧ ∀ i, ∑ j, u i j = K) ∧
+    (∀ P, IsDerived u P ↔ P = prop1P) ∧ totalUtility u 0 < totalUtility u 1 := by
+  obtain ⟨u, hK, hder, hlt⟩ := (one_lt_distortion_two_candidates_three_voters fun _ => 0).2 prop1P
+    Nat.zero_lt_one Nat.zero_lt_one Nat.zero_lt_one
+  exact ⟨u, hK, hder, hlt 1 (by decide)⟩
+
+/-- Proposition 2 applies to the rule with all scores `0`, under which every candidate wins: with
+three candidates and two voters its distortion is `∞`. -/
+example : distortion (scoringRule (fun _ => 0) : Profile (Fin 3) (Fin 2) → Finset (Fin 3)) = ⊤ :=
+  (hasUnboundedDistortion_scoringRule (fun _ => 0) le_rfl (by simp)).2.1 2 two_pos (by norm_num)
+
+/-- By Corollary 1, the distortion of the Borda rule with four candidates exceeds `100` for
+infinitely many numbers of voters. -/
+example : {n | (100 : ℝ≥0∞) <
+    distortion (bordaRule : Profile (Fin 4) (Fin n) → Finset (Fin 4))}.Infinite :=
+  mod_cast (hasUnboundedDistortion_bordaRule_vetoRule.1 4 (by norm_num) 100).1
+
+/-- By Corollary 1, the veto rule has unbounded distortion. -/
+example : HasUnboundedDistortion fun _ _ => vetoRule :=
+  hasUnboundedDistortion_bordaRule_vetoRule.2.2
 
 end MathlibExtTest.GameTheory.SocialChoice.Distortion
