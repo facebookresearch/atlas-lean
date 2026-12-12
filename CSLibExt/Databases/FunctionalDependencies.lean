@@ -46,7 +46,6 @@ superkey).
   a candidate key.
 
 Saturated sets: a set `X` is saturated for `F` when `attrClosure F X = X`.
-* `mem_attrClosure_iff_entails`: `a ∈ attrClosure F X` exactly when `F` entails `X → {a}`.
 * `attrClosure_univ` and `attrClosure_inter_eq`: the set of all attributes is saturated, and the
   intersection of two saturated sets is saturated.
 * `exists_fds_fixedPoints_iff`: a family of attribute sets is the family of saturated sets of some
@@ -494,14 +493,6 @@ theorem exists_isCandidateKey_subset {F : Finset (FD A)} {K : Finset A} (hK : Is
   exact ⟨_, hRsub, isCandidateKey_iff.mpr ⟨hR, fun a ha => hRmin a (by simp) ha⟩⟩
 
 /-! ### Saturated sets -/
-
-/-- **The attribute closure consists of the entailed attributes.** Let $F$ be a finite set of
-functional dependencies over a finite set $A$ of attributes and $X \subseteq A$. An attribute $a$
-lies in the attribute closure $X^+$ of $X$ under $F$, computed by the closure algorithm, if and
-only if $F$ entails $X \to \{a\}$. -/
-theorem mem_attrClosure_iff_entails {F : Finset (FD A)} {X : Finset A} {a : A} :
-    a ∈ attrClosure F X ↔ Entails F ⟨X, {a}⟩ := by
-  rw [mem_attrClosure, derives_iff_entails]
 
 /-- **The attribute closure is monotone.** Let $F$ be a finite set of functional dependencies over
 a finite set of attributes. If $X \subseteq Y$, then $X^+ \subseteq Y^+$, where $X^+$ and $Y^+$

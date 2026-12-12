@@ -72,7 +72,7 @@ example : IsCandidateKey F (findKey F (List.finRange 4)) :=
 
 example : attrClosure F {0, 2, 3} = {0, 2, 3} := by decide
 
-example : Entails F ⟨{2}, {0}⟩ := mem_attrClosure_iff_entails.mp (by decide)
+example : Entails F ⟨{2}, {0}⟩ := derives_iff_entails.mp (mem_attrClosure.mp (by decide))
 
 example : attrClosure F Finset.univ = Finset.univ := attrClosure_univ F
 
