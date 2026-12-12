@@ -22,6 +22,10 @@ Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic proposition
 
 ## Box-only theorems
 
+- [The sequent calculus LCK](lck-sequent-calculus.md)
+- [Subformula property of LCK](lck-subformula-property.md)
+- [LCK is sound and complete for CK](lck-soundness-and-completeness.md)
+- [Diamond-free LCK steps hold in the box-only system](diamond-free-lck-steps-in-box-only-ck.md)
 - [Conservativity of CK over the box-only system](ck-box-fragment.md)
 - [Conservativity over the box-only system](box-fragment-conservativity.md)
 
