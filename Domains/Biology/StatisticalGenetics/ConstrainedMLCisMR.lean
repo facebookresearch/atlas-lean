@@ -33,8 +33,8 @@ open scoped BigOperators Topology
 
 namespace StatisticalGenetics.CisMR
 
-local notation "E" m => EuclideanSpace ℝ (Fin m)
-local notation "M" m => Matrix (Fin m) (Fin m) ℝ
+local notation "E" m:arg => EuclideanSpace ℝ (Fin m)
+local notation "M" m:arg => Matrix (Fin m) (Fin m) ℝ
 
 /-- A conditional cis-MR parameter consists of a real causal slope, a vector of `m` exposure
 coefficients, and a vector of `m` direct outcome coefficients.
@@ -90,9 +90,10 @@ def bic (n k : ℕ) (S T : M m) (z : E m × E m) (F : Set (Parameter m)) : ℝ :
 
 private lemma dev_nonneg {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (z) (p : Parameter m) :
     0 ≤ deviance S T z p := by
-  apply add_nonneg <;> first | simpa using hS.inv.posSemidef.dotProduct_mulVec_nonneg
-    (ofLp z.1 - p.exposure) | simpa using hT.inv.posSemidef.dotProduct_mulVec_nonneg
-    (ofLp z.2 - p.outcome)
+  unfold deviance
+  apply add_nonneg
+  · simpa using hS.inv.posSemidef.dotProduct_mulVec_nonneg (ofLp z.1 - p.exposure)
+  · simpa using hT.inv.posSemidef.dotProduct_mulVec_nonneg (ofLp z.2 - p.outcome)
 
 /-- For positive definite known covariances, any feasible class `F`, sample size and penalty
 count, its profiled BIC is Borel measurable in the pair of observed summaries, even when the
@@ -111,17 +112,19 @@ theorem measurable_bic {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : ℕ)
   simp only [dotProduct, mulVec, Pi.sub_apply]
   fun_prop
 
-private lemma bic_le {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k) (z)
+private lemma bic_le {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : ℕ) (z)
     {F : Set (Parameter m)} {p : Parameter m} (hp : p ∈ F) :
     bic n k S T z F ≤ deviance S T z p + k * Real.log n := by
-  refine add_le_add_right (ciInf_le ?_ (⟨p, hp⟩ : F)) _
+  unfold bic
+  refine add_le_add_right (ciInf_le (f := fun q : F ↦ deviance S T z q.val) ?_ ⟨p, hp⟩) _
   exact ⟨0, Set.forall_mem_range.mpr fun q ↦ dev_nonneg hS hT z q.1⟩
 
-private lemma le_bic {S T : M m} {n k} {z} {F : Set (Parameter m)} (hne : F.Nonempty)
+private lemma le_bic {S T : M m} {n k : ℕ} {z} {F : Set (Parameter m)} (hne : F.Nonempty)
     {c : ℝ} (hc : ∀ p ∈ F, c ≤ deviance S T z p) :
     c + k * Real.log n ≤ bic n k S T z F := by
-  letI : Nonempty F := hne.to_subtype
-  exact add_le_add_right (le_ciInf fun q ↦ hc q.1 q.2) _
+  let _ : Nonempty F := hne.to_subtype
+  unfold bic
+  exact add_le_add_right (le_ciInf fun q : F ↦ hc q.1 q.2) _
 
 private lemma dev_integrable (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : T.PosDef) :
     Integrable (fun z ↦ deviance S T z q) (sampleLaw p S T) :=
@@ -182,7 +185,7 @@ theorem five_plurality : fiveTruth.invalid = {2,3,4} ∧
   by_contra hout
   have h := ht i hout
   rw [hs] at hi
-  fin_cases i <;> norm_num [Parameter.outcome, fiveTruth] at hi h
+  fin_cases i <;> first | norm_num at hi; done | norm_num [Parameter.outcome, fiveTruth] at h
 
 /-- At every positive integer sample size, the two-invalid competitor has invalid set `{0,1}`
 and its entire outcome mean agrees with the five-variant truth.
@@ -196,7 +199,8 @@ theorem five_alternative_fit {n : ℕ} (hn : 0 < n) :
   · ext i; fin_cases i <;> norm_num [Parameter.invalid, fiveAlternative, fiveTruth, hne]
   · funext i
     simp only [Parameter.outcome, fiveAlternative]
-    field_simp [show (n : ℝ) ≠ 0 by positivity] <;> ring
+    field_simp [show (n : ℝ) ≠ 0 by positivity]
+    ring
 
 /-- For positive `n` the five-variant covariance is positive definite, with every entry between
 `1/n` and `2/n`, inclusive.
@@ -207,8 +211,8 @@ theorem five_covariance_bounds {n : ℕ} (hn : 0 < n) : (fiveCovariance n).PosDe
   · exact (Matrix.PosDef.one.add_posSemidef (posSemidef_vecMulVec_self_star _)).smul (by positivity)
   · intro i j
     have h : 0 ≤ (n : ℝ)⁻¹ := by positivity
-    by_cases hij : i = j <;> simp [fiveCovariance, Matrix.one_apply, vecMulVec, hij, div_eq_mul_inv]
-      <;> linarith
+    by_cases hij : i = j <;> constructor <;>
+      simp [fiveCovariance, Matrix.one_apply, vecMulVec, hij, div_eq_mul_inv] <;> linarith
 
 private lemma five_covariance_inv {n : ℕ} (hn : 0 < n) : (fiveCovariance n)⁻¹ =
     (n : ℝ) • (1 - Matrix.of (fun _ _ : Fin 5 ↦ (1/6 : ℝ))) := by
@@ -217,7 +221,7 @@ private lemma five_covariance_inv {n : ℕ} (hn : 0 < n) : (fiveCovariance n)⁻
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (by positivity), one_smul]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_succ, vecMulVec]
+    norm_num [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_five, vecMulVec]
 
 /-- Under the independent Gaussian laws at the five-variant truth, for every positive sample size
 `n`, the expected deviance of the slope-`n` two-invalid competitor is `10 + 3/(200n)`.
@@ -229,7 +233,7 @@ theorem five_expected_deviance {n : ℕ} (hn : 0 < n) :
   rw [expected_deviance _ _ hp hp]
   simp only [deviance, (five_alternative_fit hn).2, Parameter.means, ofLp_toLp, sub_self,
     mulVec_zero, dotProduct_zero, add_zero, five_covariance_inv hn]
-  norm_num [fiveAlternative, fiveTruth, dotProduct, mulVec, Fin.sum_univ_succ, Matrix.one_apply]
+  norm_num [fiveAlternative, fiveTruth, dotProduct, mulVec, Fin.sum_univ_five, Matrix.one_apply]
   <;> field_simp [show (n : ℝ) ≠ 0 by positivity] <;> ring
 
 private lemma prob_le_tail {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -237,13 +241,14 @@ private lemma prob_le_tail {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [I
     (hs : ∀ z ∈ s, t ≤ D z) : P.real s ≤ (∫ z, D z ∂P) / t := by
   apply (le_div_iff₀ ht).mpr
   calc
-    P.real s * t ≤ P.real {z | t ≤ D z} * t := by gcongr; exact measureReal_mono hs
+    P.real s * t ≤ P.real {z | t ≤ D z} * t :=
+      mul_le_mul_of_nonneg_right (measureReal_mono (fun z hz ↦ hs z hz)) ht.le
     _ ≤ _ := by
       rw [mul_comm]
       exact mul_meas_ge_le_integral_of_nonneg (ae_of_all _ hn) hi t
 
 private lemma const_div_log (c : ℝ) : Tendsto (fun n : ℕ ↦ c / Real.log n) atTop (𝓝 0) := by
-  simpa only [div_eq_mul_inv, mul_zero] using
+  simpa only [div_eq_mul_inv, mul_zero, Pi.inv_apply, Function.comp_apply] using
     (tendsto_const_nhds (x := c)).mul
       ((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).inv_tendsto_atTop)
 
@@ -304,7 +309,8 @@ Sources: Lin and Pan (2024), Eqs. (13)–(14), separated by exact support. -/
 def supportBIC (n : ℕ) (S T : M m) (z : E m × E m) (A : Finset (Fin m)) : ℝ :=
   bic n A.card S T z {q | q.invalid = A}
 
-private lemma support_nonempty (A : Finset (Fin m)) : {q : Parameter m | q.invalid = A}.Nonempty := by
+private lemma support_nonempty (A : Finset (Fin m)) :
+    {q : Parameter m | q.invalid = A}.Nonempty := by
   classical
   refine ⟨⟨0, 0, fun i ↦ if i ∈ A then 1 else 0⟩, ?_⟩
   change Finset.univ.filter _ = A
@@ -356,7 +362,7 @@ theorem support_selection_of_uniform_separation (p : Parameter m) (S T : ℕ →
   obtain ⟨δ, hδ, hsep⟩ := hsep
   let c : ℝ := 2 * p.invalid.card + 4
   have hlim : Tendsto (fun n : ℕ ↦ c * (Real.log n / (n : ℝ))) atTop (𝓝 0) := by
-    simpa only [mul_zero] using (tendsto_const_nhds (x := c)).mul
+    simpa only [mul_zero, Function.comp_apply, id_eq] using (tendsto_const_nhds (x := c)).mul
       (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_natCast_atTop_atTop)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (h := fun _ : ℕ ↦ (1 : ℝ))
     (g := fun n : ℕ ↦ 1 - 2 * (m : ℝ) / Real.log n) _ tendsto_const_nhds _ _
