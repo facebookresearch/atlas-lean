@@ -59,9 +59,9 @@ theorem mixture {E F : Type*} [MeasurableSpace E] [MeasurableSpace F] (μ : Meas
     simpa only [Real.norm_eq_abs, abs_sq, (h _).second_eq, Kernel.const_apply] using hb
   have hL := (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2 hs
   refine ⟨hL, ?_, ?_⟩
-  · rw [ProbabilityTheory.integral_comp (hL.integrable one_le_two)]
+  · rw [ProbabilityTheory.Kernel.integral_comp (hL.integrable one_le_two)]
     simpa only [Kernel.const_apply, (h _).mean_eq] using hm
-  · rw [ProbabilityTheory.integral_comp hs]
+  · rw [ProbabilityTheory.Kernel.integral_comp hs]
     simpa only [Kernel.const_apply, (h _).second_eq] using hw
 
 /-- Push a law forward by a measurable map `g`. If the pullback of a measurable real observable
@@ -90,23 +90,23 @@ theorem convolution {E : Type*} [AddMonoid E] [MeasurableSpace E] [DiscreteMeasu
   have hf : Measurable f := measurable_of_countable _
   have hfst := measurePreserving_fst (μ := μ) (ν := ν)
   have hsnd := measurePreserving_snd (μ := μ) (ν := ν)
-  have hX : MemLp X 2 (μ.prod ν) := hfst.memLp_comp_iff hf.aestronglyMeasurable |>.2 h.mem
-  have hY : MemLp Y 2 (μ.prod ν) := hsnd.memLp_comp_iff hf.aestronglyMeasurable |>.2 k.mem
+  have hX : MemLp X 2 (μ.prod ν) := h.mem.comp_measurePreserving hfst
+  have hY : MemLp Y 2 (μ.prod ν) := k.mem.comp_measurePreserving hsnd
   have he : (μ.prod ν)[X + Y] = a + b := by
     rw [integral_add' (hX.integrable one_le_two) (hY.integrable one_le_two)]
-    exact congrArg₂ (· + ·) ((hfst.integral_comp hf.aestronglyMeasurable).trans h.mean_eq)
-      ((hsnd.integral_comp hf.aestronglyMeasurable).trans k.mean_eq)
+    exact congrArg₂ (· + ·) ((hfst.hasLaw.integral_comp hf.aestronglyMeasurable).trans h.mean_eq)
+      ((hsnd.hasLaw.integral_comp hf.aestronglyMeasurable).trans k.mean_eq)
   have hv := (indepFun_prod (μ := μ) (ν := ν) hf hf).variance_add hX hY
   have hVX : Var[X; μ.prod ν] = v := by
     rw [variance_eq_sub hX]
     change (∫ z : E × E, (f z.1) ^ 2 ∂μ.prod ν) - (∫ z : E × E, f z.1 ∂μ.prod ν) ^ 2 = _
-    rw [hfst.integral_comp (hf.pow_const 2).aestronglyMeasurable,
-      hfst.integral_comp hf.aestronglyMeasurable, h.second_eq, h.mean_eq, add_sub_cancel_right]
+    rw [hfst.hasLaw.integral_comp (hf.pow_const 2).aestronglyMeasurable,
+      hfst.hasLaw.integral_comp hf.aestronglyMeasurable, h.second_eq, h.mean_eq, add_sub_cancel_right]
   have hVY : Var[Y; μ.prod ν] = w := by
     rw [variance_eq_sub hY]
     change (∫ z : E × E, (f z.2) ^ 2 ∂μ.prod ν) - (∫ z : E × E, f z.2 ∂μ.prod ν) ^ 2 = _
-    rw [hsnd.integral_comp (hf.pow_const 2).aestronglyMeasurable,
-      hsnd.integral_comp hf.aestronglyMeasurable, k.second_eq, k.mean_eq, add_sub_cancel_right]
+    rw [hsnd.hasLaw.integral_comp (hf.pow_const 2).aestronglyMeasurable,
+      hsnd.hasLaw.integral_comp hf.aestronglyMeasurable, k.second_eq, k.mean_eq, add_sub_cancel_right]
   have hz : HasCountMoments (μ.prod ν) (X + Y) (a + b) (v + w) := by
     refine ⟨hX.add hY, he, ?_⟩
     change Var[X + Y; μ.prod ν] = Var[X; μ.prod ν] + Var[Y; μ.prod ν] at hv
@@ -148,7 +148,7 @@ theorem HasCountMoments.countSum {E : Type*} [AddMonoid E] [MeasurableSpace E]
   induction n with
   | zero =>
     simp only [countSumLaw, Nat.cast_zero, zero_mul]
-    exact ⟨memLp_dirac_iff.2 (by simp), by simp, by simp⟩
+    exact ⟨memLp_dirac (by simp), by simp, by simp⟩
   | succ n ih =>
     rw [countSumLaw, Nat.cast_succ, add_mul, add_mul, one_mul, one_mul]
     exact ih.convolution f h
