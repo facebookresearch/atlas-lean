@@ -245,6 +245,46 @@ theorem elimination (B : Component C V) (ht : B.HasRootedTree) {y : C → ℝ}
       refine ⟨by rw [he, smul_vecMul, hw, smul_zero], ?_⟩
       simp [he, ← Finset.mul_sum, hs.ne']
 
+private theorem tree_coeff (B : Component C V) (j : V) (m : C →₀ ℕ) :
+    0 ≤ (B.tree j).coeff m := by
+  classical
+  have hp (f : V → MvPolynomial C ℝ) (hf : ∀ i n, 0 ≤ (f i).coeff n) (s : Finset V) :
+      ∀ n, 0 ≤ (∏ i ∈ s, f i).coeff n := by
+    induction s using Finset.induction_on with
+    | empty =>
+      intro n
+      rw [prod_empty, coeff_one]
+      split <;> norm_num
+    | insert i s hi ih =>
+      intro n
+      rw [prod_insert hi, coeff_mul]
+      exact sum_nonneg fun a _ => mul_nonneg (hf i a.1) (ih a.2)
+  rw [tree, coeff_sum]
+  exact sum_nonneg fun t _ => hp (fun i => B.weight i (t i)) (fun i => B.coeff_nonneg i (t i)) _ m
+
+/-- For a finite component having a labelled spanning tree to its root, its denominator is a
+nonzero polynomial with nonnegative coefficients. Every numerator also has nonnegative
+coefficients (it may be the zero polynomial). Thus each tree ratio is zero or S-positive, as
+a statement about coefficients and not merely about pointwise values.
+
+Sources: Feliu and Wiuf (2012), §2 (S-positivity), §8, Propositions 8.9 and 8.11. -/
+theorem treeRatio_coefficients (B : Component C V) (h : B.HasRootedTree) :
+    (B.denominator ≠ 0 ∧ ∀ m, 0 ≤ B.denominator.coeff m) ∧
+      ∀ j m, 0 ≤ (B.numerator j).coeff m := by
+  have hp := (B.elimination h (y := fun _ => 1) (fun _ => zero_lt_one)).1
+  have hd : B.denominator ≠ 0 := fun he => by simpa [he] using hp
+  refine ⟨⟨hd, ?_⟩, ?_⟩
+  · intro m
+    cases ht : B.cutTotal with
+    | none => simpa [denominator, ht] using B.tree_coeff B.root m
+    | some t =>
+      simp only [denominator, ht, coeff_sum]
+      exact sum_nonneg fun j _ => B.tree_coeff j m
+  · intro j m
+    cases ht : B.cutTotal with
+    | none => simpa [numerator, ht] using B.tree_coeff j m
+    | some t => simpa [numerator, ht] using mul_nonneg t.2 (B.tree_coeff j m)
+
 end Component
 
 /-- **Connected-component linear elimination at steady state.** In component coordinates `(y,u)`
