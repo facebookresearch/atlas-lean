@@ -21,6 +21,7 @@ are divisible by $(X+1)^k$. Thus the count for a prescribed support depends on i
 - [One monic multiple of minimum weight for each support](minimum-weight.md), for the nonsingularity argument for the coefficient system (3) in degree $n<p$.
 - In the proof of Theorem 4 (v2, p. 5), first allow coefficients at the permitted lower positions to be zero. For a set of $v$ such positions the linear system has no solutions if $v<k$, and has $q^{v-k}$ solutions if $v\ge k$.
 - [Möbius inversion formula](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/moebius-inversion-iff.md), on the subsets of $J$, to pass from support contained in a set to support equal to it (v2, pp. 5–6).
+- [Möbius function of the poset of finite subsets](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-finset-of-subset.md), for $\mu(S,J)=(-1)^{|J|-|S|}$ when $S\subseteq J$; this gives the sign in $M_w$.
 - [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md), to group subsets of equal size in the inversion and to count the supports in Corollary 5.
 
 ## Expansion
