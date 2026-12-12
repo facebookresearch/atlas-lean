@@ -23,7 +23,8 @@ import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 ## References
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  author's online edition, §3.2, Theorem 3.19, pp. 220–221,
+  author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+  §3.2, Theorem 3.19, pp. 220–221,
   and §4.2, Examples 4.53–4.54, pp. 381–383 (complex frames). Page numbers are printed pages.
 -/
 
@@ -104,7 +105,8 @@ from zero to one gives injective maps along the pencil whose inverse image of $B
 exactly $A$. Neither the restrictions to $A$ nor their images inside $B$ must coincide.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for the coordinate projective
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for the coordinate projective
 subspaces whose intersection is a point. The simultaneous path on the ambient and quotient
 spaces is derived here. -/
 theorem exists_parameter_comap (f g : E →ₗ[ℂ] F) (hf : Injective f) (hg : Injective g)
@@ -157,7 +159,8 @@ two linear injections remains injective induces a homotopy of their projective m
 value at each time is induced by the linear map at that same parameter.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, proof of Theorem 3.19, p. 221, for passing a homogeneous
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, proof of Theorem 3.19, p. 221, for passing a homogeneous
 coordinate deformation to projective space. The construction for paths of injective linear
 maps with finite-dimensional source is derived here. -/
 def projectivePath (f g : E →ₗ[ℂ] F) (hf : Injective f) (hg : Injective g)
@@ -183,7 +186,8 @@ finite-dimensional normed space to a fixed normed target are homotopic. At every
 map is induced by an injection in their complex linear pencil.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for the coordinate projective
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for the coordinate projective
 inclusions in the ring calculation. The homotopy for arbitrary linear injections and its
 pencil constraint are derived here. -/
 theorem projective_homotopy (f g : E →ₗ[ℂ] F) (hf : Injective f) (hg : Injective g) :
@@ -198,7 +202,8 @@ If two complex linear injections send a given source line to the same target lin
 injective member of their affine pencil sends that source line to the same target line.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for the homogeneous-coordinate
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for the homogeneous-coordinate
 model in the projective calculation. The pointwise pencil criterion is derived here. -/
 lemma projective_pencil_eq (f g : E →ₗ[ℂ] F) (hf : Injective f) (hg : Injective g)
     (z : ℂ) (hz : Injective (AffineMap.lineMap f g z)) (x : ℙ ℂ E)
@@ -220,7 +225,8 @@ the same at both ends keeps that image throughout. The two maps need not agree o
 nonzero vector on that line.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for coordinate subspaces in the
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for coordinate subspaces in the
 projective-space calculation. Stationarity on the projective coincidence set is derived here. -/
 theorem homotopicRel_coincidence (f g : E →ₗ[ℂ] F) (hf : Injective f) (hg : Injective g) :
     (projectiveMap f hf).HomotopicRel (projectiveMap g hg)
