@@ -9,7 +9,7 @@ For the two pairs of traces at $y=0$, the coefficients at $k\ne0$ are:
 - $u=f,\ u_y=g$: $A=F$ and $B=G+sF$.
 - $u_{yy}=f,\ \partial_y\Delta u=g$: $A=F/s^2+G/s^3$ and $B=G/(2s^2)$.
 
-In the first case $A,B\in L^1(\mathbb R)$ for all the stated data. In the second case they both belong to $L^1$ exactly when $F(0)=F'(0)=0$ and $G(0)=G'(0)=G''(0)=0$. Whenever these integrability conditions hold, the displayed integral gives a classical solution with the specified traces. This criterion is for ordinary integrable coefficient functions; it is not an obstruction in a class allowing distributions supported at frequency zero.
+In the first case $A,B\in L^1(\mathbb R)$ for all the stated data. In the second case they both belong to $L^1$ exactly when $F(0)=F'(0)=0$ and $G(0)=G'(0)=G''(0)=0$. Whenever these integrability conditions hold, the displayed integral gives a classical solution with the specified traces. This is a criterion for the two coefficients to be ordinary integrable functions; no assertion is made here about distributional solvability when the criterion fails.
 
 ## Depends on
 
