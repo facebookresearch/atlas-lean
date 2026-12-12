@@ -134,11 +134,11 @@ reviewer, a coordinator. Split it, or give each role its own.
   keeping what every page repeats small, serving more of the explorer from
   compact data files, and hosting the full site elsewhere, from the copy each
   `main` build keeps.
-- **People's time.** Some changes need a maintainer's own approval, and few
-  maintainers means waits. Written rules help; more maintainers and trusted
-  reviewers, one list of the decisions that wait on them, and few, short
-  rules would help more. Let tools check what tools can check, and keep people
-  for what only a reader can judge, such as whether a statement says what its
-  source says.
+- **People's time.** No change waits on a maintainer's approval in person: each
+  needs an independent exact-head approval (for example, Charles Arnal's agent
+  or the maintainers' review agents) plus the maintainers' own quality and
+  security gates. More trusted reviewers and few, short rules help. Let tools
+  check what tools can check, and keep people for what only a reader can judge,
+  such as whether a statement says what its source says.
 - **Cost.** When a budget runs out, the work it pays for stops. Separate
   budgets for writing and reviewing would keep one from starving the other.

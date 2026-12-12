@@ -19,15 +19,15 @@ Here $\mathbf 1_{C_j}$ is the trivial character; its induction is the permutatio
 
 ## Expansion
 
-Proof inputs to attach: the description of the integral span of the cyclic permutation characters and the group-order bound on its Artin exponent (Boltje, §3, (3.5), p. 54, (3.15) and Theorem (3.17)(a), p. 57).
+Proof inputs to attach: Boltje’s description of the integral span of the cyclic permutation characters and the group-order bound on its Artin exponent.
 
 ## Sources
 
 Source: T.-Y. Lam, *Induction theorems for Grothendieck groups and Whitehead groups of finite groups*, Ann. Sci. École Norm. Sup. (4) 1 (1968), Chapter 2, Theorem 1, formula (*), p. 104.
 
-Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §4.3, Example 4.3.4, p. 56, for the permutation representation on the left cosets; §4.7, Exercise 18(c), pp. 71–72, for the distinction between general complex characters and characters of rational modules.
+Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §4.3, Example 4.3.4, p. 56, for the permutation representation on the left cosets. Rational cyclic induction for complex characters is posed as an exercise in §4.7, Exercise 18(c), pp. 71–72; the accompanying hint notes that for characters of rational modules the inducing characters may be taken to be trivial.
 
-Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, (3.4)–(3.5), p. 54; (3.15) and Theorem (3.17)(a), pp. 57–58. These identify the exponent for the rational-representation ring and show that it divides the group order.
+Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, (3.4)–(3.5), p. 54; (3.15) and Theorem (3.17)(a), p. 57, with its proof on pp. 57–58. These identify the exponent for the rational-representation ring and show that it divides the group order.
 
 Source: Kay Yang, [*Rational Valued Characters*](https://www.math.toronto.edu/murnaghan/courses/mat445/kayyang.pdf) (PDF SHA-256 `0e2533b24adc73c3635b7428433e9ceb058a00a5cdacb4144f52a454f5fbc6cc`), §II, cyclic-subgroup representatives before Theorem 3, p. 2, and Corollary 4, p. 4, for the group-order multiple with integral coefficients, in the more general rational-valued character setting.
 
