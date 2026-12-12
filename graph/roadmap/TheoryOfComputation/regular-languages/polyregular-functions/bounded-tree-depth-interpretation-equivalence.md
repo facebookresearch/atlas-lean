@@ -2,7 +2,7 @@
 
 Whether two first-order interpretations that send graphs of tree-depth at most $k$ to graphs of tree-depth at most $\ell$ produce isomorphic graphs on every such input is decidable.
 
-Graphs are undirected and without parallel edges, viewed as structures whose universe is the set of vertices, with one binary relation for the edges, and tree-depth is bounded [by vertex removal](tree-depth-by-vertex-removal.md).
+Graphs are undirected and without parallel edges, viewed as structures whose universe is the set of vertices, with one binary relation for the edges, and tree-depth means tree-depth in the source's sense, bounded [by vertex removal](tree-depth-by-vertex-removal.md).
 
 **Theorem (Bojańczyk and Klin).** There is an algorithm that, given integers $k, \ell \ge 1$ and two [first-order interpretations](first-order-interpretation-with-components.md) $f$ and $g$ over the vocabulary of graphs, each of which sends every graph of tree-depth at most $k$ to a graph of tree-depth at most $\ell$, decides whether $f(G)$ and $g(G)$ are isomorphic for every graph $G$ of tree-depth at most $k$.
 
