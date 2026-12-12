@@ -8,12 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Tactic.FieldSimp
 
-/-! # Photopeak energy resolution of a gamma spectrometer -/
+/-!
+# Photopeak energy resolution of a gamma spectrometer
+
+`WantedExt.Physics.photopeak_energy_resolution` reports the peak energy together with the
+fractional and percentage energy resolution of an isolated full-energy peak, and records that
+the fractional resolution does not depend on the energy unit.
+
+## References
+
+D. L. Bailey, J. L. Humm, A. Todd-Pokropek and A. van Aswegen (eds.),
+*Nuclear Medicine Physics: A Handbook for Teachers and Students*, IAEA (2014), §10.3.2.
+https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1617web-1294055.pdf
+-/
 
 namespace WantedExt.Physics
 
@@ -35,7 +47,7 @@ Source: D. L. Bailey, J. L. Humm, A. Todd-Pokropek and A. van Aswegen (eds.),
 *Nuclear Medicine Physics: A Handbook for Teachers and Students*, IAEA (2014),
 §10.3.2, "Energy resolution," and Fig. 10.4.
 https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1617web-1294055.pdf -/
-public def_wanted photopeak_energy_resolution (spectrum background : ℝ → ℝ)
+public noncomputable def photopeak_energy_resolution (spectrum background : ℝ → ℝ)
     (window : Set ℝ) {E₀ Elo Ehi : ℝ} (hE₀ : 0 < E₀)
     (hcrossings : Elo < E₀ ∧ E₀ < Ehi)
     (hheight : 0 < spectrum E₀ - background E₀)
@@ -49,6 +61,11 @@ public def_wanted photopeak_energy_resolution (spectrum background : ℝ → ℝ
       report.2.1 = (Ehi - Elo) / E₀ ∧
       report.2.2 = 100 * report.2.1 ∧
       ∀ scale : ℝ, 0 < scale →
-        report.2.1 = (scale * Ehi - scale * Elo) / (scale * E₀)}
+        report.2.1 = (scale * Ehi - scale * Elo) / (scale * E₀)} :=
+  ⟨(E₀, (Ehi - Elo) / E₀, 100 * ((Ehi - Elo) / E₀)), rfl, rfl, rfl, fun scale hscale => by
+    have hs : scale ≠ 0 := hscale.ne'
+    have hE : E₀ ≠ 0 := hE₀.ne'
+    dsimp only
+    field_simp⟩
 
 end WantedExt.Physics
