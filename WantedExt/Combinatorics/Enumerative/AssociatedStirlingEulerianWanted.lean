@@ -26,6 +26,7 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMi
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointsPermEGFIterateDerivative
 
 namespace MetaMathlibExt
 
@@ -833,27 +834,6 @@ public theorem_wanted rAssociatedPermEGF_firstPoints_q_iterate_derivative {R : T
             ∑ σ : Equiv.Perm (Fin n), x ^ excedanceCount n σ) * PowerSeries.X ^ n) ^ s *
         PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
 
-/-- **Derivative formula for permutations whose first $s$ points lie in distinct cycles.** Let
-$R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $s \in \mathbb{N}$. For a permutation
-$\sigma$ of $\{0, \dots, n-1\}$ let $e(\sigma)$ be the number of $i$ with $\sigma(i) > i$. Let
-$A(x,u) = \sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} \in R[[u]]$, the inner sum
-over all permutations $\sigma$ of $\{0, \dots, n-1\}$, and let $A_{[s]}(x,u)$ be the same series
-with the inner sum restricted to the $\sigma$ in which no two distinct points less than $s$ lie
-in the same cycle. Then the $s$-th derivative in $u$ is
-$$\frac{d^s}{du^s} A_{[s]}(x,u) = \bigl(A(x,u) \exp((x-1)u)\bigr)^s A(x,u),$$
-where $\exp(F) = \sum_{m \ge 0} F^m/m!$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 45 (`jis-2025-25.5.7-cor-45`). -/
-public theorem_wanted permEGF_firstPoints_iterate_derivative {R : Type*} [CommRing R]
-    [Algebra ℚ R] (x : R) (s : ℕ) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF (FirstPointsInDistinctCycles s) x 1) =
-      (permExcedanceCycleEGF (fun _ _ => True) x 1 *
-          PowerSeries.subst (PowerSeries.C (x - 1) * PowerSeries.X) (PowerSeries.exp R)) ^ s *
-        permExcedanceCycleEGF (fun _ _ => True) x 1
-
 /-- **Derivative formula for permutations with $k$ cycles whose first $s$ points lie in distinct
 cycles.** Let $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $s \le k$ natural numbers.
 For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let $e(\sigma)$ be the number of $i$ with
@@ -1006,30 +986,6 @@ public theorem_wanted derangement_firstPoints_excedance_cycle_sum_neg_succ (n s 
         ∑ l ∈ Finset.range (n + 1), (n.choose l : ℤ[X]) * (X - X ^ l) *
           ∑ i ∈ (Finset.Nat.antidiagonalTuple s (n - l)).filter (fun i => ∀ j, 1 ≤ i j),
             (Nat.multinomial Finset.univ i : ℤ[X]) * ∏ j, (X ^ i j - 1)
-
-/-- **Excedance generating function of s-fixed-points permutations.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra, $x \in R$ and $s$ a natural number. Call a permutation $\sigma$ of
-$\{0, \dots, n-1\}$ an $s$-fixed-points permutation if every fixed point of $\sigma$ is less than
-$s$ and any two points less than $s$ in the same cycle of $\sigma$ are equal. Write $e(\sigma)$
-for the number of $i$ with $\sigma(i) > i$, let $A(x,u) = \sum_{n \ge 0} \sum_{\sigma}
-x^{e(\sigma)} u^n/n!$ over all permutations $\sigma$ of $\{0, \dots, n-1\}$, and let $F(x,u)$ be
-the same series restricted to the $s$-fixed-points permutations. Then, as formal power series in
-$u$ over $R$,
-$$\frac{d^s}{du^s} F(x,u) = \left(A(x,u) \exp((x-1)u)\right)^s A(x,u) \exp(-u).$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 57 (`jis-2025-25.5.7-thm-57`). -/
-public theorem_wanted fixedPointsPermEGF_iterate_derivative {R : Type*} [CommRing R]
-    [Algebra ℚ R] (x : R) (s : ℕ) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF
-          (fun n σ => (∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧ FirstPointsInDistinctCycles s n σ)
-          x 1) =
-      (permExcedanceCycleEGF (fun _ _ => True) x 1 *
-          PowerSeries.subst (PowerSeries.C (x - 1) * PowerSeries.X) (PowerSeries.exp R)) ^ s *
-        permExcedanceCycleEGF (fun _ _ => True) x 1 *
-        PowerSeries.subst (-PowerSeries.X) (PowerSeries.exp R)
 
 /-- **Excedance generating function of s-fixed-points permutations with k cycles.** Let $R$ be a
 commutative $\mathbb{Q}$-algebra, $x \in R$, and $s \le k$ natural numbers. Call a permutation
