@@ -46,7 +46,6 @@
 - [Specifications of pure type systems](spec.md)
 - [Contexts of pure type systems](ctx.md)
 - [The type of a variable in a context](lookup.md)
-- [Typing in a pure type system](typing-2.md)
 - [The sorts of the λ-cube](cube-sort.md)
 - [The calculus of constructions](lambda-c.md)
 - [The simply typed λ-calculus](lambda-arrow.md)

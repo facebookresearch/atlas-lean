@@ -12,6 +12,7 @@ In the calculus of constructions $\lambda C$, written as a [pure type system](..
 ## Depends on
 
 - [Pure type systems and the calculus of constructions](../advanced-type-systems/pure-type-systems-and-the-calculus-of.md)
+- [The calculus of constructions](lambda-c.md)
 
 ## Background
 
