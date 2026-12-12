@@ -22,30 +22,41 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
-taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.NumberTheory.ReverseMinkowski` — annals_reverse_minkowski (manifest `manifests/problems/annals_reverse_minkowski.toml`, rev 1, submitter Katerina Hristova, status active) —
-distributed under the Apache License, Version 2.0. lean-eval ships no
-`NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
-into a Batteries `theorem_wanted` (data/instance holes into
-`def_wanted`), replaced `EvalTools.Markers` with
-`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.NumberTheory.ReverseMinkowskiWanted` namespace. Mathematical
-statements are unchanged. Source: O. Regev, N. Stephens-Davidowitz, `A reverse Minkowski theorem`, Annals of Math, 199 (1) 2024. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean
+the statements `ρ`, `B`, `determinant` and `theorem_1_2` are taken from leanprover/lean-eval at
+commit 38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.NumberTheory.ReverseMinkowski` —
+annals_reverse_minkowski (manifest `manifests/problems/annals_reverse_minkowski.toml`, rev 1,
+submitter Katerina Hristova, status active) — distributed under the Apache License, Version 2.0.
+lean-eval ships no `NOTICE` file. Changes made: placed the declarations in the
+`MathlibExt.NumberTheory.ReverseMinkowskiWanted` namespace, turned the evaluation problem into a
+theorem and proved it. Mathematical statements are unchanged. Source: O. Regev,
+N. Stephens-Davidowitz, `A reverse Minkowski theorem`, Annals of Math, 199 (1) 2024. Statement
+taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import MathlibExt.NumberTheory.ReverseMinkowski.StableCase
+import MathlibExt.NumberTheory.ReverseMinkowski.LatticeDet
+import MathlibExt.NumberTheory.ReverseMinkowski.Sublattice
+import MathlibExt.Analysis.Convex.EllEllStar
+
+/-!
+# A reverse Minkowski theorem
+
+We prove the main result of O. Regev, N. Stephens-Davidowitz, `A reverse Minkowski theorem`,
+Annals of Math, 199 (1) 2024: if every sublattice of a full-rank lattice `ℒ ⊆ ℝⁿ` has
+determinant at least `1`, then `ρ_{1/t}(ℒ) ≤ 3/2` for `t = 10 (log n + 2)`.
+
+The proof is assembled in `MathlibExt.GeometryOfNumbers.latticeMass_le_three_halves` from the
+`ℓℓ*` estimate `MathlibExt.ConvexBody.exists_ellNorm_mul_ellNorm_innerPolar_le`; this file states
+the result for `ℝⁿ = EuclideanSpace ℝ (Fin n)` with the explicit basis-matrix determinant.
+-/
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.ReverseMinkowskiWanted
-/-!
-# Main Statement from A reverse Minkowski theorem
-
-We formalise the statement of the main result from O. Regev, N. Stephens-Davidowitz,
-`A reverse Minkowski theorem`, Annals of Math, 199 (1) 2024.
--/
 
 set_option autoImplicit false
 
@@ -80,6 +91,11 @@ $\det(\mathcal{L}) = \sqrt{\det(B^{T} B)}$. -/
 noncomputable def determinant (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] : ℝ :=
   √ ((B ℒ).transpose * B ℒ).det
 
+/-- The `ℓℓ*` estimate holds in every finite-dimensional real inner product space. -/
+private theorem ellEllStarEstimate : GeometryOfNumbers.EllEllStarEstimate :=
+  fun _ _ _ _ _ _ K hconv hcomp hsymm h0 hn ↦
+    MathlibExt.ConvexBody.exists_ellNorm_mul_ellNorm_innerPolar_le K hconv hcomp hsymm h0 hn
+
 /--
 **Reverse Minkowski theorem.** Let $\mathcal{L} \subseteq \mathbb{R}^n$ be a full-rank lattice, that
 is, a discrete subgroup of $\mathbb{R}^n$ that spans $\mathbb{R}^n$, such that every subgroup
@@ -91,10 +107,19 @@ $\|y\|$ is the Euclidean norm.
 
 Source: O. Regev, N. Stephens-Davidowitz, `A reverse Minkowski theorem`, Annals of Math, 199 (1) 2024. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean Via leanprover/lean-eval@38361be, problem `annals_reverse_minkowski`.
 -/
-public theorem_wanted theorem_1_2 (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] (hℒ : IsZLattice ℝ ℒ)
+public theorem theorem_1_2 (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] (hℒ : IsZLattice ℝ ℒ)
     (h : ∀ ℒ' (_hℒℒ' : ℒ' ≤ ℒ) [DiscreteTopology ℒ'], determinant ℒ' ≥ 1) :
     let t : ℝ := 10 * (log n + 2)
-    ρ (1 / t) ℒ ≤ 3 / 2
+    ρ (1 / t) ℒ ≤ 3 / 2 := by
+  intro t
+  have h' : ∀ L' : Submodule ℤ ℝⁿ, L' ≤ ℒ → 1 ≤ GeometryOfNumbers.latticeDet L' := by
+    intro L' hle
+    have := GeometryOfNumbers.discreteTopology_of_le hle
+    have hd := h L' hle
+    rwa [show determinant L' = GeometryOfNumbers.latticeDet L' from
+      GeometryOfNumbers.sqrt_det_transpose_mul_eq_latticeDet L'] at hd
+  exact GeometryOfNumbers.latticeMass_le_three_halves ellEllStarEstimate n ℝⁿ
+    (finrank_euclideanSpace_fin) ℒ h'
 
 end ReverseMinkowski
 
