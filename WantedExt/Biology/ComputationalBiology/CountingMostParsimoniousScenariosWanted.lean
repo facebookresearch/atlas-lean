@@ -18,7 +18,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
 /-!
-# Complexity of counting most parsimonious scenarios
+# Counting most parsimonious scenarios
 
 For a multiset of equal-length binary strings, an optimal median minimizes the sum of its Hamming
 distances to the strings.  The factorially weighted partition function sums, over optimal medians,
@@ -435,11 +435,12 @@ def HasFPRAS (F : List Bool → ℚ) : Prop :=
               2 * 2 ^ (p.eval (x.length + prec.length))
 
 open Classical in
-/-- The algorithmic sampling consequence of an efficiently simulable rapidly mixing chain on
-optimal medians with stationary mass proportional to their weight products.  After a polynomial
-number of simulated steps, `sample` outputs an optimal median and its law is within total variation
-`1/4` of the weighted stationary distribution. -/
-def HasRapidlyMixingMedianChain (f : ℕ → WeightCode) : Prop :=
+/-- An **approximate weighted-median sampler**. A single polynomial-time randomized algorithm
+outputs an optimal median, and its law is within total variation `1/4` of the distribution on
+optimal medians proportional to their weight products. An efficiently simulable rapidly mixing
+Markov chain with that stationary distribution provides such a sampler by running for a
+polynomial number of steps. -/
+def HasApproximateWeightedMedianSampler (f : ℕ → WeightCode) : Prop :=
   ∃ p : Polynomial ℕ, ∃ sample : List Bool × List Bool → List Bool,
     IsPolyTime sample ∧
       ∀ (x : List Bool) (i : StarInstance), bitDecode x = some i → i.WellFormed →
@@ -458,50 +459,81 @@ def HasRapidlyMixingMedianChain (f : ℕ → WeightCode) : Prop :=
 
 /-- **Counting most parsimonious scenarios on star trees is `#P`-complete.** This is the
 factorially weighted optimal-median partition function, equivalently the exact substitution
-scenario count. -/
+scenario count.
+
+Source: Miklós and Smith (2019), Lemma 2.13 and Theorem 4.4. -/
 public theorem_wanted star_scenario_count_sharpP_complete :
     SharpPComplete starScenarioCountFun
 
-/-- **Counting most parsimonious scenarios on arbitrary rooted binary trees is `#P`-complete.** -/
+/-- **Counting most parsimonious scenarios on arbitrary rooted binary trees is `#P`-complete.**
+
+Source: Miklós and Smith (2019), Definition 8.2 and Theorem 9.1. -/
 public theorem_wanted binary_tree_scenario_count_sharpP_complete :
     SharpPComplete binaryTreeScenarioCountFun
 
 /-- **Counting valid most parsimonious SCJ scenarios is `#P`-complete**, already on star trees and
-also on arbitrary rooted binary trees.  Instances without conflicting adjacencies specialize to
-the substitution counts above. -/
+also on arbitrary rooted binary trees. Instances without conflicting adjacencies specialize to
+the substitution counts above, giving hardness. The source defines exact SCJ scenarios but does
+not prove their membership in `#P`; this statement also records the standard membership argument,
+which guesses a most parsimonious labeling and valid mutation orderings and verifies them in
+polynomial time.
+
+Source: Miklós and Smith (2019), Definitions 2.11–2.12, Lemma 2.13, Theorem 4.4 and Theorem 9.1. -/
 public theorem_wanted scj_scenario_counts_sharpP_complete :
     SharpPComplete scjStarScenarioCountFun ∧ SharpPComplete scjBinaryTreeScenarioCountFun
 
 /-- **General strictly log-convex weights.** If the ratio is eventually strictly on either side of
 one, counting optimal medians of product at most a threshold is `#P`-complete, and deciding whether
-such a median exists is NP-complete. -/
+such a median exists is NP-complete. Polynomial-time computability is measured in the distance
+argument written in unary, as it is inside the binary-string instance; in particular this includes
+`f(n) = n!`. Weights and thresholds are rational here so that they have exact finite encodings,
+whereas the source states nonnegative real weights and real thresholds.
+
+Source: Miklós and Smith (2019), Theorems 6.5 and 6.12 and Corollaries 6.11 and 6.13. -/
 public theorem_wanted log_convex_threshold_complexity (f : ℕ → WeightCode)
-    (hpoly : IsPolyTime f) (hconvex : StrictlyLogConvex f)
+    (hpoly : IsPolyTime (fun s : List Bool => f s.length))
+    (hconvex : StrictlyLogConvex f)
     (hratio : RatioEventuallyGreater f ∨ RatioEventuallyLess f) :
     SharpPComplete (atMostThresholdCount f) ∧ NPComplete (atMostThresholdDec f)
 
 /-- **General strictly log-concave weights.** If the ratio is eventually different from one,
-counting optimal medians of product at least a threshold is `#P`-complete.  The NP-complete
+counting optimal medians of product at least a threshold is `#P`-complete. The NP-complete
 decision problem asks whether some optimal median has product at least the threshold, equivalently
-whether the maximum product is at least it. -/
+whether the maximum product is at least it. Corollary 6.15 prints a minimum here; the maximum form
+follows from Corollaries 6.11 and 6.13 applied to `1 / f`, just as Corollary 6.14 applies the two
+preceding theorems to `1 / f`. Polynomial time is measured in the unary distance argument. Weights
+and thresholds are rational here for exact finite encoding, whereas the source allows nonnegative
+real weights and real thresholds.
+
+Source: Miklós and Smith (2019), Corollaries 6.11 and 6.13–6.15. -/
 public theorem_wanted log_concave_threshold_complexity (f : ℕ → WeightCode)
-    (hpoly : IsPolyTime f) (hconcave : StrictlyLogConcave f) (hratio : RatioEventuallyNeOne f) :
+    (hpoly : IsPolyTime (fun s : List Bool => f s.length))
+    (hconcave : StrictlyLogConcave f) (hratio : RatioEventuallyNeOne f) :
     SharpPComplete (atLeastThresholdCount f) ∧ NPComplete (atLeastThresholdDec f)
 
 /-- **No FPRAS unless RP equals NP.** For strictly log-concave weights whose ratio is eventually
 bounded away from one, an FPRAS for the weighted optimal-median partition function implies
-`RP = NP`. -/
+`RP = NP`. Polynomial time is measured in the unary distance argument, and rational weights are
+used here for exact finite encoding.
+
+Source: Miklós and Smith (2019), Theorems 7.6–7.7. -/
 public theorem_wanted fpras_implies_rp_eq_np (f : ℕ → WeightCode)
-    (hpoly : IsPolyTime f) (hconcave : StrictlyLogConcave f)
+    (hpoly : IsPolyTime (fun s : List Bool => f s.length))
+    (hconcave : StrictlyLogConcave f)
     (hgap : RatioEventuallySeparated f) :
     HasFPRAS (weightedPartitionFun f) → RP = NP
 
-/-- **No rapidly mixing weighted-median chain unless RP equals NP.** Under the same hypotheses, an
-efficiently simulable rapidly mixing chain with stationary distribution proportional to the median
-weight products implies `RP = NP`. -/
-public theorem_wanted rapidly_mixing_chain_implies_rp_eq_np (f : ℕ → WeightCode)
-    (hpoly : IsPolyTime f) (hconcave : StrictlyLogConcave f)
-    (hgap : RatioEventuallySeparated f) :
-    HasRapidlyMixingMedianChain f → RP = NP
+/-- **An approximate weighted-median sampler would imply `RP = NP`.** The hypothesis is a
+polynomial-time sampler within total variation `1/4` of the weighted optimal-median distribution.
+This is the algorithmic consequence needed from the source's efficiently simulable rapidly mixing
+Markov chain, and any such chain provides this sampler after polynomially many steps. Polynomial
+time is measured in the unary distance argument, and rational weights are used here for exact
+finite encoding.
+
+Source: Miklós and Smith (2019), Theorems 7.4–7.5. -/
+public theorem_wanted approximate_weighted_median_sampler_implies_rp_eq_np
+    (f : ℕ → WeightCode) (hpoly : IsPolyTime (fun s : List Bool => f s.length))
+    (hconcave : StrictlyLogConcave f) (hgap : RatioEventuallySeparated f) :
+    HasApproximateWeightedMedianSampler f → RP = NP
 
 end WantedExt.Biology.ComputationalBiology.CountingMostParsimoniousScenarios
