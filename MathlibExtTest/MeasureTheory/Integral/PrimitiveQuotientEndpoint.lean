@@ -24,7 +24,7 @@ example (c : ℝ) (h : Tendsto (fun _ : ℝ ↦ (0 : ℝ)) atTop (𝓝 c)) : c =
   apply Real.limit_eq_zero_of_integrableOn_div_id (a := -1) h
   simp
 
--- The exercise refutes even a criterion stated in terms of Lean's actual derivative.
+-- The counterexample refutes even a criterion stated in terms of Lean's actual derivative.
 example : ∃ f : ℝ → ℝ, f 1 = 0 ∧ IntegrableOn (deriv f) (Ici 1) ∧
     ¬IntegrableOn (fun x ↦ f x / x) (Ici 1) := by
   obtain ⟨f, d, _, h1, hd, _, _, hi, hq⟩ := Real.exists_integrable_derivative_not_integrable_div_id
