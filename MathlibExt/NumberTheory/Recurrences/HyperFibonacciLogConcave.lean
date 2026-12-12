@@ -10,6 +10,9 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import MathlibExt.NumberTheory.Recurrences.GeneralizedHyperFibonacci
+public import MathlibExt.LinearAlgebra.Matrix.PositiveMinors
+import MathlibExt.LinearAlgebra.Matrix.HyperFibonacciToeplitz
+import MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Polynomial.Basis
 import Mathlib.Algebra.Polynomial.Monic
@@ -404,7 +407,7 @@ public theorem hyperPFibonacci_hyperPLucas_eventually_logConcave (p : ℤ) (hp :
 namespace generalizedHyperFibonacci_hankel_det
 
 open hyperPFibonacci_hyperPLucas_eventually_logConcave
-open Polynomial Matrix Finset
+open Polynomial _root_.Matrix Finset
 
 /-- The moment functional sends `X ^ k` to the `k`th entry of a sequence. -/
 private noncomputable def moment (u : ℕ → ℤ) : ℤ[X] →ₗ[ℤ] ℤ :=
@@ -840,5 +843,105 @@ public theorem generalizedHyperFibonacci_hankel_det (p a b : ℤ) (r n : ℕ) :
       rw [hsign, show n + 1 + (r + 3) / 2 = (n + (r + 3) / 2) + 1 by omega, pow_succ]
       ring
 
+-- Reversing the columns of the full Toeplitz matrix gives the shifted Hankel matrix.
+private lemma full_toeplitz_det (p a b : ℤ) (r s : ℕ) (hs : r + 1 ≤ s) :
+    (Matrix.of fun i j : Fin (r + 2) => generalizedHyperFibonacci p a b r (s + i - j)).det =
+      (-1) ^ s * p ^ ((s - 1) * r) * b ^ r * (a ^ 2 + p * a * b - b ^ 2) := by
+  let n := s - (r + 1)
+  let H : Matrix (Fin (r + 2)) (Fin (r + 2)) ℤ := Matrix.of fun i j =>
+    generalizedHyperFibonacci p a b r (n + i + j)
+  have he : (Matrix.of fun i j : Fin (r + 2) => generalizedHyperFibonacci p a b r (s + i - j)) =
+      H.submatrix id Fin.revPerm := by
+    ext i j; change generalizedHyperFibonacci p a b r _ = generalizedHyperFibonacci p a b r _
+    congr 1; change s + i.val - j.val = n + i.val + j.rev.val; rw [Fin.val_rev]; dsimp [n]; omega
+  have hH := generalizedHyperFibonacci_hankel_det p a b r n
+  rw [he, Matrix.det_permute']
+  change (↑(Equiv.Perm.sign (Fin.revPerm : Equiv.Perm (Fin (r + 2)))) : ℤ) * H.det = _
+  rw [generalizedHyperFibonacci_hankel_det.sign_rev_hankel, show H.det = _ from hH]
+  have hex : n * r + r ^ 2 = (s - 1) * r := by
+    rw [sq, ← add_mul, show n + r = s - 1 by dsimp [n]; omega]
+  have hsign : (-1 : ℤ) ^ (r + (r + 3) / 2) * (-1) ^ (n + 1 + (r + 3) / 2) = (-1) ^ s := by
+    rw [← pow_add, show r + (r + 3) / 2 + (n + 1 + (r + 3) / 2) = s + 2 * ((r + 3) / 2) by
+      dsimp [n]; omega, pow_add, pow_mul, neg_one_sq, one_pow, mul_one]
+  rw [hex]; linear_combination p ^ ((s - 1) * r) * b ^ r * (a ^ 2 + p * a * b - b ^ 2) * hsign
+
+/-- **Eventual total positivity of hyper-Fibonacci Toeplitz matrices.** Let $p, a, b$ be integers
+with $p \ge 1$, $a \ge 0$ and $b > 0$, put $\Delta = a^2 + pab - b^2$, let $W^{(r)}_{p,n}$
+denote the generalized hyper-Fibonacci numbers, and let $r \ge 1$ be a natural number. For a
+natural number $s$ write $T_s$ for the real $(r+2) \times (r+2)$ Toeplitz matrix with entry
+$W^{(r)}_{p,s+i-j}$ in row $i$ and column $j$ ($0 \le i, j \le r+1$). If $\Delta > 0$, there is a
+natural number $N$ such that $T_{2n}$ has positive minors (is totally positive) for every
+$n \ge N$; if $\Delta < 0$, there is a natural number $N$ such that $T_{2n+1}$ has positive
+minors for every $n \ge N$.
+
+Source: The eventual total positivity in the stated parity is proved here. See also A. Taane,
+I.-E. Djellas and M. Mekkaoui, *Total Positivity of Toeplitz Matrices Involving Generalized
+Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5. -/
+public theorem generalizedHyperFibonacci_toeplitz_hasPositiveMinors (p a b : ℤ)
+    (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r : ℕ) (hr : 1 ≤ r) :
+    (0 < a ^ 2 + p * a * b - b ^ 2 → ∃ N : ℕ, ∀ n ≥ N,
+      Matrix.HasPositiveMinors (Matrix.of fun i j : Fin (r + 2) =>
+        (generalizedHyperFibonacci p a b r (2 * n + i - j) : ℝ))) ∧
+    (a ^ 2 + p * a * b - b ^ 2 < 0 → ∃ N : ℕ, ∀ n ≥ N,
+      Matrix.HasPositiveMinors (Matrix.of fun i j : Fin (r + 2) =>
+        (generalizedHyperFibonacci p a b r (2 * n + 1 + i - j) : ℝ))) := by
+  classical
+  let W := generalizedHyperFibonacci p a b r
+  let T (s : ℕ) : Matrix (Fin (r + 2)) (Fin (r + 2)) ℝ := Matrix.of fun i j => (W (s + i - j) : ℝ)
+  -- Take a single threshold for the finitely many lower orders.
+  have hbnd (k : Fin (r + 2)) : ∃ N : ℕ, ∀ n ≥ N,
+      0 < (Matrix.of fun i j : Fin k.val => W (n + i - j)).det := by
+    by_cases hk : 0 < k.val
+    · exact generalizedHyperFibonacci_toeplitz_det_eventually_pos_of_le p a b hp ha hb
+        r k hr hk (by omega)
+    · obtain hzero : k.val = 0 := by omega
+      simp [hzero]
+  choose N hN using hbnd
+  let K := Finset.univ.sup N + (r + 2)
+  have hinit (s : ℕ) (hs : K ≤ s) (hdet : 0 < (T s).det) : Matrix.HasPositiveMinors (T s) := by
+    apply (hasPositiveMinors_iff_initial_minors_pos (T s)).2
+    intro k i₀ j₀ hi hj _
+    by_cases hk : k = r + 2
+    · subst k
+      have hi₀ : i₀ = 0 := by omega
+      have hj₀ : j₀ = 0 := by omega
+      subst i₀; subst j₀
+      convert hdet using 2
+      ext i j; simp [Matrix.submatrix_apply]
+    · have hk' : k < r + 2 := by omega
+      let l : Fin (r + 2) := ⟨k, hk'⟩
+      have hNl : N l ≤ Finset.univ.sup N := Finset.le_sup (Finset.mem_univ l)
+      have hshift : N l ≤ s + i₀ - j₀ := by dsimp [K] at hs; omega
+      let D : Matrix (Fin k) (Fin k) ℤ := Matrix.of fun i j => W (s + i₀ - j₀ + i - j)
+      have hD : 0 < D.det := hN l _ hshift
+      have hR : (0 : ℝ) < (D.map (Int.castRingHom ℝ)).det := by
+        have he := (Int.castRingHom ℝ).map_det D
+        change (D.det : ℝ) = (D.map (Int.castRingHom ℝ)).det at he
+        rw [← he]; exact_mod_cast hD
+      convert hR using 2
+      ext i j
+      change (W (s + (i₀ + i.val) - (j₀ + j.val)) : ℝ) = (W (s + i₀ - j₀ + i.val - j.val) : ℝ)
+      have he : s + (i₀ + i.val) - (j₀ + j.val) = s + i₀ - j₀ + i.val - j.val := by
+        dsimp [K] at hs; omega
+      rw [he]
+  have transfer (s : ℕ) (hs : r + 1 ≤ s)
+      (hsg : 0 < (-1 : ℤ) ^ s * (a ^ 2 + p * a * b - b ^ 2)) : 0 < (T s).det := by
+    let D := Matrix.of fun i j : Fin (r + 2) => W (s + i - j)
+    have hd : 0 < D.det := by
+      rw [show D.det = _ from full_toeplitz_det p a b r s hs]
+      have h := mul_pos (mul_pos (pow_pos (by omega : 0 < p) ((s - 1) * r)) (pow_pos hb r)) hsg
+      convert h using 1
+      ring
+    change (0 : ℝ) < (D.map (Int.castRingHom ℝ)).det
+    have he := (Int.castRingHom ℝ).map_det D
+    change (D.det : ℝ) = (D.map (Int.castRingHom ℝ)).det at he
+    rw [← he]; exact_mod_cast hd
+  constructor
+  · intro hpos; refine ⟨K, fun n hn => hinit (2 * n) (by omega) ?_⟩
+    apply transfer _ (by dsimp [K] at hn; omega)
+    simpa [pow_mul] using hpos
+  · intro hneg; refine ⟨K, fun n hn => hinit (2 * n + 1) (by omega) ?_⟩
+    apply transfer _ (by dsimp [K] at hn; omega)
+    simpa [pow_succ, pow_mul] using hneg
 
 end MetaMathlibExt
