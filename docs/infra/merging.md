@@ -4,23 +4,26 @@
 
 Maintainers merge approved pull requests in batches. Each batch takes every
 pull request that is ready when it starts, with no cap, so batches run one
-after another, each two to three hours from start to push. On 12 December
-2026, seven batches landed 277 pull requests, from 1 to 99 each. Do not push
-to `main` yourself, and do not rely on GitHub's merge queue or auto-merge.
+after another, each currently two to three hours from start to push. In the
+seven batches pushed on 12 December 2026 before 21:00 UTC, 277 pull requests
+landed, from 1 to 99 per batch. Do not push to `main` yourself, and do not
+rely on GitHub's merge queue or auto-merge.
 
 A pull request joins a batch when:
 
 - it comes from an onboarded contributor, targets `main` and is not a draft;
 - it has a GitHub approval at its exact current head from someone other than
   its author that counts under [Who may approve](#who-may-approve), and whose
-  review covers every statement page the pull request touches;
+  review covers every statement page the pull request touches, other than
+  pages held out of its landing;
 - each file whose code owner must be a maintainer (workflows, files that the
   required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
   has that code owner's approval;
 - no change request stands at its head, from a person or a review agent;
 - each
   [held page](../graph/maintaining.md#splits-held-pages-and-withheld-declarations)
-  it touches keeps its hold, or a reviewed exemption covers it;
+  it touches keeps its hold, and changes only with a maintainer's sign-off for
+  that page;
 - it has not merged before, unless its new approved head descends from the
   head that merged.
 
@@ -49,9 +52,11 @@ workflows' results help, but the gate is the checks on the combined batch.
    combined tree.
 4. **Drop.** A row that fails a check, or whose pull request gets a new head
    after the freeze, leaves the batch with whatever depends on it; the other
-   rows are replayed without it and go on. The batch is never rebuilt from
-   scratch. A dropped pull request joins the next batch once it meets the
-   conditions again; if it needs its author, a review or a comment says what.
+   rows are replayed without it and go on. The batch is rebuilt as a whole
+   only when `main` moves under it (its rows are then replayed on the new
+   `main`) or when a failure cannot be traced to particular rows. A dropped
+   pull request joins the next batch once it meets the conditions again; if
+   it needs its author, a review or a comment says what.
 5. **Push.** A maintainer's publishing step moves `main` to the batch
    ([The push](#the-push)).
 
@@ -77,7 +82,8 @@ Before a batch is pushed, the maintainers' tools check the combined tree:
   example, `MathlibExt` imports neither CSLib nor Physlib);
 - the graph and page checks: pages match the generator, link rows name
   existing declarations, the maths renders, placements and the taxonomy hold,
-  no page is duplicated, and no held page gets linked;
+  no page is duplicated, and a held page changes only with a maintainer's
+  sign-off and keeps its hold;
 - `scripts/test_scripts.sh` and the preflight checks;
 - AutoformBot's own lint and tests, when the batch changes `autoform/`;
 - that the merge history lists exactly the batch's pull requests, and that
@@ -95,7 +101,7 @@ fast-forward: `main` moves only if nobody pushed in between. If `main` has
 moved, each row is replayed on the new `main` with the same changes, and only
 what the new `main` brings is checked again before the push. GitHub then
 marks each pull request merged, since its head is in `main`. A squashed pull
-request is closed by hand, with a note naming the commit that landed it.
+request is closed with a note naming the commit that landed it.
 
 While a pull request waits:
 
@@ -113,11 +119,11 @@ reviewed it; if `main` has moved by then, it lands as a merge onto the current
 ## Changes to `.github/`
 
 The batches cannot change workflow files. A pull request that touches
-`.github/` merges on GitHub instead: a code owner other than its author
-approves its exact head, the [required checks](checks.md#required-checks)
-pass, and a maintainer merges it. Tell the maintainers first, so that their
-next batch lands around it; the batch under way is then replayed on the new
-`main`.
+`.github/` outside the issue templates merges on GitHub instead: a code owner
+other than its author approves its exact head, the
+[required checks](checks.md#required-checks) pass, and a maintainer merges
+it. Tell the maintainers first, so that their next batch lands around it; the
+batch under way is then replayed on the new `main`.
 
 ## Who may approve
 
