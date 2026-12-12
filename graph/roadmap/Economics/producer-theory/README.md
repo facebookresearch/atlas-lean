@@ -10,3 +10,5 @@ The competitive firm: production sets and profit maximization, the profit and co
 - [Product exhaustion theorem](product-exhaustion-theorem/README.md)
 - [Profit function](profit-function/README.md)
 - [Profit-maximizing production plan](is-profit-max.md)
+- [Production–Cost Duality](production-cost-duality/README.md)
+- [Nonsubstitution Theorem](nonsubstitution-theorem/README.md)
