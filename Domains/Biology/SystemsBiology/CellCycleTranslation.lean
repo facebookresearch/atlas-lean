@@ -189,7 +189,8 @@ private theorem exponential_split {g : ℝ} (hg : 0 < g) (t : ℝ≥0) (y : ℝ)
   erw [intervalIntegral.integral_of_le (show (0:ℝ) ≤ t from t.2)]
   have hq : (expMeasure g).real (Ioi (t:ℝ)) = exp (-(g*t)) := by
     rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
-      cdf_expMeasure_eq hg, ite_eq_left t.2, sub_sub_cancel]
+      cdf_expMeasure_eq hg]
+    simp
   rw [hq]
   congr 1
   change (∫ r in Ioc (0:ℝ) t, f r ∂volume.withDensity (exponentialPDF g)) = _
@@ -199,6 +200,7 @@ private theorem exponential_split {g : ℝ} (hg : 0 < g) (t : ℝ≥0) (y : ℝ)
     measurableSet_Ioc]
   apply setIntegral_congr_fun measurableSet_Ioc
   intro r hr
+  change (exponentialPDF g r).toReal • f r = _
   rw [exponentialPDF_of_nonneg hr.1.le, ENNReal.toReal_ofReal (by positivity), smul_eq_mul]
 
 private noncomputable def packetMean (g k a b t : ℝ) : ℝ :=
@@ -272,7 +274,7 @@ private theorem transcript_stats (c : SystemsBiology.ReplicatingCellCycle) (k t 
 
 private theorem cont_primitive {f : ℝ → ℝ} (hf : Continuous f) :
     Continuous (fun t => ∫ r in 0..t, f r) :=
-  continuous_iff_continuousAt.2 fun t => (hf.integral_hasStrictDerivAt 0 t).continuousAt
+  continuous_iff_continuousAt.2 fun t => (hf.integral_hasStrictDerivAt 0 t).hasDerivAt.continuousAt
 
 private theorem cont_packetMean (g k a b : ℝ) : Continuous (packetMean g k a b) := by
   unfold packetMean
@@ -285,14 +287,15 @@ private theorem cont_packetRaw (g k a b : ℝ) : Continuous (packetRaw g k a b) 
 
 private noncomputable def ageAvg (t : ℝ≥0) (f : ℝ → ℝ) : ℝ := ∫ u : I, f (t * (u:ℝ))
 
-private theorem scale_ageAvg (t : ℝ≥0) {f : ℝ → ℝ} (hf : Continuous f) :
+private theorem scale_ageAvg (t : ℝ≥0) (f : ℝ → ℝ) :
     (t:ℝ) * ageAvg t f = ∫ r in 0..(t:ℝ), f r := by
   rcases eq_or_ne t 0 with rfl | ht
   · simp
   have ht' : (t:ℝ) ≠ 0 := by exact_mod_cast ht
   have hA : ageAvg t f = ∫ r in (0:ℝ)..1, f (t*r) := by
     rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc]
-    exact unitInterval.measurePreserving_coe.integral_comp unitInterval.measurableEmbedding_coe _
+    exact unitInterval.measurePreserving_coe.integral_comp unitInterval.measurableEmbedding_coe
+      (fun r : ℝ => f ((t:ℝ)*r))
   rw [hA, intervalIntegral.integral_comp_mul_left f ht']
   simp [smul_eq_mul, ht']
 
@@ -329,7 +332,7 @@ private theorem compound_stats (μ : Measure (ℕ × ℕ)) [IsProbabilityMeasure
     ((integrable_natCast_poissonMeasure r).mul_const v)
     (show (∫ n, (n:ℝ)*v ∂poissonMeasure r) = r*v by
       rw [integral_mul_const, integral_natCast_poissonMeasure])
-  convert hh using 1 <;> ring
+  convert hh using 1; ring
 
 private abbrev M₁ : ℕ × ℕ → ℝ := fun z => (z.1 : ℝ)
 private abbrev P₁ : ℕ × ℕ → ℝ := fun z => (z.2 : ℝ)
@@ -351,10 +354,10 @@ private theorem joint_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ
   let w := (N:ℝ)*ageAvg t R
   have Ai : u = c.transcription*(∫ r in 0..(t:ℝ), A r) := by
     change (c.transcription:ℝ)*(t:ℝ)*_ = _
-    rw [mul_assoc, scale_ageAvg t (cont_packetMean _ _ _ _)]
+    rw [mul_assoc, scale_ageAvg t A]
   have Ri : w = c.transcription*(∫ r in 0..(t:ℝ), R r) := by
     change (c.transcription:ℝ)*(t:ℝ)*_ = _
-    rw [mul_assoc, scale_ageAvg t (cont_packetRaw _ _ _ _)]
+    rw [mul_assoc, scale_ageAvg t R]
   let f := projection a b
   have hi : HasCountMoments (packetSumKernel (c.immigrantMarkLaw k t) ∘ₘ poissonMeasure N) f u w := by
     simpa only [sub_add_cancel] using compound_stats _ N f (immigrant_stats c k t a b)
@@ -364,7 +367,8 @@ private theorem joint_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ
     have hd : HasCountMoments (Measure.dirac (0,z.2)) f (b*P₁ z) 0 := by
       refine ⟨memLp_dirac (by simp), ?_, ?_⟩ <;> simp [f, projection, P₁]
     have hh := hd.convolution f (((transcript_stats c k t a b).countSum f z.1).convolution f hi)
-    simpa only [zero_add] using hh
+    simp only [zero_add] at hh
+    exact hh
   let G := projection (A t) b
   have hG : MemLp G 2 B := (hM.const_mul (A t)).add (hP.const_mul b)
   have hE : B[G] = A t*x + b*y := by
@@ -386,6 +390,81 @@ private theorem joint_stats (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ
   have hh := HasCountMoments.totalVariance B (c.translationKernel k t) (measurable_of_countable _)
     hc hm hv hEV
   rw [Ai, Ri] at hh
-  simpa only [add_assoc] using hh
+  simp only [add_assoc] at hh ⊢
+  exact hh
+
+private noncomputable def surv (g t : ℝ) := exp (-(g*t))
+private noncomputable def d₁ (g t : ℝ) := (1-surv g t)/g
+private noncomputable def d₂ (g t : ℝ) := (d₁ g t - t*surv g t)/g
+private noncomputable def d₃ (g t : ℝ) := (2*d₂ g t - t^2*surv g t)/g
+private noncomputable def i₁ (g t : ℝ) := (t-d₁ g t)/g
+private noncomputable def i₂ (g t : ℝ) := (i₁ g t-d₂ g t)/g
+
+private theorem dsurv (g t : ℝ) : HasDerivAt (surv g) (-g*surv g t) t := by
+  convert (((hasDerivAt_id t).const_mul g).neg.exp) using 1 <;> simp [surv] <;> ring
+
+private theorem dd₁ {g : ℝ} (hg : g ≠ 0) (t : ℝ) : HasDerivAt (d₁ g) (surv g t) t := by
+  refine (((dsurv g t).const_sub 1).div_const g).congr_deriv ?_; field_simp
+
+private theorem dd₂ {g : ℝ} (hg : g ≠ 0) (t : ℝ) : HasDerivAt (d₂ g) (t*surv g t) t := by
+  refine (((dd₁ hg t).sub ((hasDerivAt_id t).mul (dsurv g t))).div_const g).congr_deriv ?_
+  simp only [id_eq]; field_simp; ring
+
+private theorem dd₃ {g : ℝ} (hg : g ≠ 0) (t : ℝ) : HasDerivAt (d₃ g) (t^2*surv g t) t := by
+  refine ((((dd₂ hg t).const_mul 2).sub (((hasDerivAt_id t).pow 2).mul (dsurv g t))).div_const g
+    ).congr_deriv ?_
+  simp only [id_eq, Pi.pow_apply]; norm_num; field_simp; ring
+
+private theorem di₁ {g : ℝ} (hg : g ≠ 0) (t : ℝ) : HasDerivAt (i₁ g) (d₁ g t) t := by
+  refine (((hasDerivAt_id t).sub (dd₁ hg t)).div_const g).congr_deriv rfl
+
+private theorem di₂ {g : ℝ} (hg : g ≠ 0) (t : ℝ) : HasDerivAt (i₂ g) (d₂ g t) t := by
+  exact (((di₁ hg t).sub (dd₂ hg t)).div_const g).congr_deriv rfl
+
+private theorem primitive {F f : ℝ → ℝ} (h : ∀ r, HasDerivAt F (f r) r) (hc : Continuous f)
+    (h0 : F 0 = 0) (t : ℝ) : (∫ r in 0..t, f r) = F t := by
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => h r) (hc.intervalIntegrable _ _),
+    h0, sub_zero]
+
+private noncomputable def Smean (g k a b t : ℝ) := a*surv g t + b*k*d₁ g t
+private noncomputable def Sraw (g k a b t : ℝ) := a^2*surv g t + 2*a*b*k*(t*surv g t) +
+  b^2*(k*d₁ g t + 2*k^2*d₂ g t)
+private noncomputable def Imean (g k a b t : ℝ) := a*d₁ g t + b*k*i₁ g t
+private noncomputable def Iraw (g k a b t : ℝ) := a^2*d₁ g t + 2*a*b*k*d₂ g t +
+  b^2*(k*i₁ g t + 2*k^2*i₂ g t)
+
+private theorem packet_mean_eq {g : ℝ} (hg : g ≠ 0) (k a b t : ℝ) :
+    packetMean g k a b t = Smean g k a b t := by
+  have h := primitive (F := fun r => (g*b*k)*d₂ g r)
+    (f := fun r => g*exp (-(g*r))*(b*(k*r))) (fun r => by
+      refine ((dd₂ hg r).const_mul _).congr_deriv ?_; dsimp [surv]; ring)
+    (by fun_prop) (by simp [d₂,d₁,surv]) t
+  rw [packetMean, h, Smean, d₂]
+  change surv g t * _ + _ * ((d₁ g t-t*surv g t)/g) = _
+  field_simp; ring
+
+private theorem packet_raw_eq {g : ℝ} (hg : g ≠ 0) (k a b t : ℝ) :
+    packetRaw g k a b t = Sraw g k a b t := by
+  have h := primitive (F := fun r => (g*b^2*k)*d₂ g r + (g*b^2*k^2)*d₃ g r)
+    (f := fun r => g*exp (-(g*r))*(b^2*(k*r)+(b*(k*r))^2)) (fun r => by
+      refine (((dd₂ hg r).const_mul _).add ((dd₃ hg r).const_mul _)).congr_deriv ?_
+      dsimp [surv]; ring) (by fun_prop) (by simp [d₃,d₂,d₁,surv]) t
+  rw [packetRaw, h, Sraw, d₃, d₂]
+  dsimp only [surv]; field_simp; ring
+
+private theorem integral_packet_mean {g : ℝ} (hg : g ≠ 0) (k a b t : ℝ) :
+    (∫ r in 0..t, packetMean g k a b r) = Imean g k a b t := by
+  apply primitive _ (cont_packetMean _ _ _ _) (by simp [Imean, i₁, d₁, surv])
+  intro r
+  rw [packet_mean_eq hg, Smean]
+  exact ((dd₁ hg r).const_mul a).add ((di₁ hg r).const_mul _)
+
+private theorem integral_packet_raw {g : ℝ} (hg : g ≠ 0) (k a b t : ℝ) :
+    (∫ r in 0..t, packetRaw g k a b r) = Iraw g k a b t := by
+  apply primitive _ (cont_packetRaw _ _ _ _) (by simp [Iraw, i₂, i₁, d₂, d₁, surv])
+  intro r
+  rw [packet_raw_eq hg, Sraw]
+  exact (((dd₁ hg r).const_mul (a^2)).add ((dd₂ hg r).const_mul _)).add
+    ((((di₁ hg r).const_mul k).add ((di₂ hg r).const_mul _)).const_mul (b^2))
 
 end SystemsBiology.ReplicatingCellCycle
