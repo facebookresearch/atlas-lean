@@ -87179,6 +87179,7 @@
 "InformationTheory.IsGeneralRepresentation": "0d0d08984779a62e",
 "InformationTheory.IsGeneralRepresentation.exists_recovery": "a4aa1980073c4c2b",
 "InformationTheory.IsGeneralRepresentation.marginal_eq": "6e95411718b7bd6c",
+"InformationTheory.KernelChannel.capacity_eq_row_radius": "16b7adee4f90bb80",
 "InformationTheory.MACCode": "ed028a1fa61d25a7",
 "InformationTheory.MACCode.averageError": "5d8f53e5948d75f7",
 "InformationTheory.MACCode.averageError_eq_one_sub": "cdf124ca7d1cf9da",
