@@ -130,6 +130,11 @@ example : mykkeltveitPosition (wordComplement (![1, 1] : Fin 2 → Fin 2)) = 0 �
     mykkeltveitPosition (![1, 1] : Fin 2 → Fin 2) = 0 :=
   mykkeltveitPosition_wordComplement_eq_zero_iff (by norm_num) _
 
+/-- At `w = 1`, complement does not in general negate the modified embedding. -/
+example : mykkeltveitPosition (wordComplement (![0] : Fin 1 → Fin 2)) ≠
+    -mykkeltveitPosition (![0] : Fin 1 → Fin 2) := by
+  simp [mykkeltveitPosition, unitRoot, wordComplement, Complex.exp_two_pi_mul_I]
+
 example (x : Fin 0 → Fin 0) :
     mykkeltveitPosition (wordComplement x) = -mykkeltveitPosition x := by simp
 
