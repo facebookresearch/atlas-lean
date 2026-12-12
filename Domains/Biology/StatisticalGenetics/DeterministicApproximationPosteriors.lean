@@ -127,7 +127,7 @@ theorem dapOne_pip_error {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → 
     |truncatedEventMass w S E 0 - (∑ g ∈ E, w g) / ∑ g, w g| ≤ (∑ g ∈ Sᶜ, w g) / ∑ g, w g := by
   intro S E w
   have ha := retained_pos η hL (S := S) (by simp [S])
-  have hb : 0 ≤ (∑ g ∈ Sᶜ, w g) / ∑ g, w g :=
+  have hb : 0 ≤ (∑ g ∈ Sᶜ, modelWeight η L g) / ∑ g, modelWeight η L g :=
     div_nonneg (sum_nonneg fun g _ => weight_nonneg η L g)
       (sum_nonneg fun g _ => weight_nonneg η L g)
   simpa only [zero_div, max_eq_left hb] using
@@ -189,7 +189,11 @@ https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 noncomputable def conditionalScreen {p : ℕ} (L : Finset (Fin p) → ℝ≥0) (g : Finset (Fin p))
     (i : Fin p) : ℝ := if i ∈ g then 0 else (L (insert i g) : ℝ) / ∑ j ∈ gᶜ, (L (insert j g) : ℝ)
 
-private def candidates {p : ℕ} (s : ℕ) (pool : Finset (Fin p)) : Finset (Finset (Fin p)) :=
+/-- For a finite SNP locus and a priority pool, the stratum examined at size `s` is the set of
+ all `s`-subsets of the locus for `s ≤ 1`, and all `s`-subsets of the pool otherwise.
+Sources: Wen, Lee, Luca and Pique-Regi (2016), “Adaptive DAP Algorithm”,
+https://doi.org/10.1016/j.ajhg.2016.03.029. -/
+def candidates {p : ℕ} (s : ℕ) (pool : Finset (Fin p)) : Finset (Finset (Fin p)) :=
   (if s ≤ 1 then univ else pool).powersetCard s
 
 /-- Starting with the empty pool, at stage `s+1` take a maximum-weight explored size-`s` model
@@ -223,7 +227,8 @@ noncomputable def exploredStratum {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fi
 Sources: Wen, Lee, Luca and Pique-Regi (2016), “Adaptive DAP Algorithm”,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 theorem exploredStratum_of_le_one {p s : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
-    (threshold : ℝ) (hs : s ≤ 1) : exploredStratum η L threshold s = (univ : Finset (Fin p)).powersetCard s := by
+    (threshold : ℝ) (hs : s ≤ 1) :
+    exploredStratum η L threshold s = (univ : Finset (Fin p)).powersetCard s := by
   simp [exploredStratum, candidates, hs]
 
 open Classical in
@@ -288,16 +293,21 @@ theorem adaptive_error {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → �
         max ((∑ g ∈ Sᶜ, w g) / ∑ g, w g) (r / ((∑ g ∈ S, w g) + r)) := by
   let a := adaptiveSearch η L threshold κ
   let w := modelWeight η L
-  change ((∑ g ∈ a.1, w g) + a.2) - _ = _ ∧ _
-  have hn : ∅ ∈ a.1 := by simp [a, adaptiveSearch, exploredStratum, candidates]
+  have hn : ∅ ∈ a.1 := by
+    dsimp only [a, adaptiveSearch]
+    apply mem_filter.mpr
+    exact ⟨mem_univ _, Nat.zero_le _, by simp [exploredStratum, candidates]⟩
   have hr : 0 ≤ a.2 := by
+    dsimp only [a, adaptiveSearch]
     apply sum_nonneg
     intro n _
     apply predicted_nonneg
     · exact div_nonneg (sum_nonneg fun i _ => (Real.exp_pos (η i)).le) (Nat.cast_nonneg p)
     · exact sum_nonneg fun g _ => weight_nonneg η L g
   constructor
-  · linarith only [sum_add_sum_compl a.1 w]
+  · change ((∑ g ∈ a.1, w g) + a.2) - (∑ g, w g) = a.2 - ∑ g ∈ a.1ᶜ, w g
+    rw [← sum_add_sum_compl a.1 w]
+    ring
   · exact abs_truncatedEventMass_sub_le (weight_nonneg η L) a.1 E (retained_pos η hL hn) hr
 
 /-- If no configurations are omitted by the adaptive search at a finite locus, its correction
@@ -311,7 +321,8 @@ theorem adaptive_exact_of_full {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p
     (E : Finset (Finset (Fin p))) :
     (adaptiveSearch η L threshold κ).2 = 0 ∧
       truncatedEventMass (modelWeight η L) (adaptiveSearch η L threshold κ).1 E
-        (adaptiveSearch η L threshold κ).2 = (∑ g ∈ E, modelWeight η L g) / ∑ g, modelWeight η L g := by
+        (adaptiveSearch η L threshold κ).2 =
+        (∑ g ∈ E, modelWeight η L g) / ∑ g, modelWeight η L g := by
   have hmem : (univ : Finset (Fin p)) ∈ (adaptiveSearch η L threshold κ).1 := by
     rw [hfull]
     exact mem_univ _
