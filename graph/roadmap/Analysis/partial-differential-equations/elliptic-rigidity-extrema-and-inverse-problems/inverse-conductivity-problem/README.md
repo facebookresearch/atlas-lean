@@ -15,7 +15,11 @@ Calderón's inverse conductivity problem (electrical impedance tomography): weak
 
 ## Complex geometrical optics and global uniqueness
 
-- [Weighted $L^2_\delta$ spaces and the conjugated Faddeev Laplacian](weighted-l2-spaces-and-faddeev-operator.md)
+- [Weighted $L^2_\delta$ spaces](weighted-l-2-delta-spaces.md)
+- [Conjugated Laplacian for a null frequency](conjugated-laplacian-for-a-null-frequency.md)
+- [Characteristic set of the conjugated Laplacian](characteristic-set-of-the-conjugated-laplacian.md)
+- [Inverse Faddeev symbol is locally integrable](inverse-faddeev-symbol-is-locally-integrable.md)
+- [Faddeev inverse operator](faddeev-inverse-operator.md)
 - [Sylvester–Uhlmann weighted $L^2$ resolvent estimate](sylvester-uhlmann-weighted-resolvent-estimate.md)
 - [Existence and asymptotics of Sylvester–Uhlmann CGO solutions](complex-geometrical-optics-solutions.md)
 - [Sylvester–Uhlmann uniqueness for the Schrödinger potential in $d \ge 3$](sylvester-uhlmann-schrodinger-uniqueness.md)
