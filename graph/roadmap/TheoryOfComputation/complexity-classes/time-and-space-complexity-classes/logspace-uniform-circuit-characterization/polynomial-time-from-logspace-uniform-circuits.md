@@ -7,15 +7,15 @@ $L\in\mathsf P_{\mathrm{AB}}$ in the textbook model.
 
 ## Proof sketch
 
-On input $x$, compute $n=|x|$ and supply $1^n$ to the description queries.
-A halting deterministic logarithmic-space query has only polynomially many
-readable configurations: the finite state, the bounded read-only input head,
-and the work tape contents and head positions. A repeated readable
-configuration before halt would preclude halting. Output already emitted
-is not available to the query as memory. Alternatively, use the description
-bit and end-of-description tests, which only have to decide predicates.
-The number of label and matrix entries is polynomial, so enumerate them to
-write an explicit description in polynomial time and then evaluate it on $x$.
+On input $x$, compute $n=|x|$. For $j=1,2,\ldots$, run the position-in-range
+and bit decision tests on $(1^n,j)$. Stop at the first out-of-range
+position. Each test is a language decision in logarithmic space, hence in
+polynomial time by the textbook time-versus-space bound. The description
+has polynomial length, so there are polynomially many tests, each on an
+input of length polynomial in $n$. The deciding machine records their
+Boolean answers on its own tapes, producing the explicit description in
+polynomial time. It then evaluates the circuit on $x$. The query deciders
+need not emit a whole description on an uncharged output tape.
 
 ## Depends on
 
@@ -31,5 +31,7 @@ write an explicit description in polynomial time and then evaluate it on $x$.
 - S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
   Cambridge University Press, 2009, [Chapter 6](https://doi.org/10.1017/CBO9780511804090.009),
   p. 112, the paragraph after Definition 6.14 and the converse of Theorem 6.15;
+  [Chapter 4](https://doi.org/10.1017/CBO9780511804090.007), Theorem 4.2
+  (time versus space) and Definition 4.16 (bit and length tests);
   [web draft of 2007-01-08](https://theory.cs.princeton.edu/complexity/book.pdf),
-  Theorem 4.3 (time versus space), Definition 4.14, and Theorem 6.7.
+  Theorem 4.3, Definition 4.14, and Theorem 6.7.
