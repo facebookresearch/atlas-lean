@@ -1,6 +1,6 @@
 # Asymptotic normality of Gaussian-divisible eigenvectors
 
-Let $H_0$ be a symmetric generalized Wigner matrix and let $U$ be an independent standard GOE matrix. The matrix flow is the source's matrix Brownian motion $H_t=H_0+N^{-1/2}B_t$, where the $B_{ij}$ with $i<j$ and the $B_{ii}/\sqrt2$ are independent standard Brownian motions; the time scales below are read in that normalization. The source gives two regimes.
+Let $H_0$ be a symmetric generalized Wigner matrix and let $U$ be an independent standard GOE matrix, normalized so that its limiting spectral measure is supported on $(-2,2)$, that is with off-diagonal variance $1/N$. The matrix flow is the source's matrix Brownian motion $H_t=H_0+N^{-1/2}B_t$, where the $B_{ij}$ with $i<j$ and the $B_{ii}/\sqrt2$ are independent standard Brownian motions; the time scales below are read in that normalization. The source gives two regimes.
 
 **At $t=N^{-1/4+\delta}$, for an arbitrarily small $\delta>0$.** Let $H_t$ solve the matrix Brownian motion of the source from $H_0$, and let $(\mathbf u_1(t),\dots,\mathbf u_N(t))$ be an eigenbasis of $H_t$. For every polynomial $P$ in $m$ variables and every $\varepsilon>0$, for large enough $N$,
 
@@ -8,7 +8,7 @@ $$\sup_{I\subset[\![1,N]\!],\,|I|=m,\,|\mathbf q|=1}\bigl|\mathbb E\,P\bigl((N\l
 
 the $\mathscr N_j$ being independent standard Gaussians. By the rescaling of the source's §5.2 this transfers to the Ornstein–Uhlenbeck form $H_t=e^{-t/2}H_0+(1-e^{-t})^{1/2}U$.
 
-**At $t=N^{-1+\varepsilon}$, for an arbitrarily small $\varepsilon>0$.** Here the initial matrix is a deterministic sequence $M_N$ and the eigenbasis is that of $M_N+\sqrt t\,W$ with $W$ a standard GOE matrix, the expectation being over $W$; the letter $G$ is kept for the Green function. Write $G(z)$ for the Green function along the flow, $m$ for the Stieltjes transform of the semicircle law and $\eta=\Im z$, and let $A_1(\mathbf q,\omega,\xi,N)$ be the event that
+**At $t=N^{-1+\varepsilon}$, for an arbitrarily small $\varepsilon>0$.** Here the initial matrix is a deterministic sequence $M_N$ and the eigenbasis is that of $M_N+\sqrt t\,W$ with $W$ a standard GOE matrix in the same normalization, off-diagonal variance $1/N$, the expectation being over $W$; the letter $G$ is kept for the Green function. Write $G(z)$ for the Green function along the flow, $m$ for the Stieltjes transform of the semicircle law and $\eta=\Im z$, and let $A_1(\mathbf q,\omega,\xi,N)$ be the event that
 
 $$|\langle\mathbf q,G(z)\mathbf q\rangle-m(z)|<N^{\xi}\Bigl(\sqrt{\tfrac{\Im m(z)}{N\eta}}+\tfrac1{N\eta}\Bigr),\qquad\Bigl|\tfrac1N\operatorname{Tr}G(z)-m(z)\Bigr|<\tfrac{N^{\xi}}{N\eta}$$
 
