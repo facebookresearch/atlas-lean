@@ -28,3 +28,4 @@
 - [Authorization](to-scheme-authorized-iff.md)
 - [Reconstruction by any recombination vector](reconstruct-of-coefficients.md)
 - [Comparing joint share laws](share-law-equivalent-iff.md)
+- [Rabin–Ben-Or theorem: statistically secure multiparty computation with honest majority (t < n/2)](rabin-ben-or-honest-majority-mpc.md)

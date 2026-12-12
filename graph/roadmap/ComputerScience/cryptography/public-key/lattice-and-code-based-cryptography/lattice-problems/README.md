@@ -22,3 +22,5 @@
 - [Error From Coins](error-from-coins.md)
 
 - [Residue From Coins](residue-from-coins.md)
+- [Aharonov–Regev theorem: GapSVP with approximation factor √n lies in NP ∩ coNP](aharonov-regev-gapsvp-np-conp.md)
+- [Khot and Micciancio theorem: hardness of approximating the Shortest Vector Problem (SVP)](khot-micciancio-svp-hardness.md)

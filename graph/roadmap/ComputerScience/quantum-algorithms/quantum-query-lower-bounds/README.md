@@ -53,3 +53,5 @@
 - [Upper bound from uncontrolled phase queries](query-complexity-le-of-uncontrolled-phas.md)
 - [Lower bound from controlled phase queries](le-query-complexity-of-controlled-phase.md)
 - [Upper bound for value queries](value-query-complexity-le.md)
+- [Reichardt's theorem: tight characterization of quantum query complexity via span programs and the negative-weight adversary](reichardt-span-program-adversary.md)
+- [Aaronson–Shi theorem: Ω(n^{1/3}) quantum query lower bound for Collision and Ω(n^{2/3}) for Element Distinctness](aaronson-shi-collision-lower-bound.md)

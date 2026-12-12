@@ -10,3 +10,4 @@
 - [Elementary bounds on the binary code number](code-number-bounds.md)
 - [Asymptotic rate over positive lengths](binary-rate-eq-limsup-succ.md)
 - [Classical comparison rate in base-two logarithms](classical-rate-eq-logb.md)
+- [Tsfasman–Vlăduţ–Zink theorem: explicit algebraic-geometry codes beating the Gilbert–Varshamov bound](tsfasman-vladut-zink-ag-codes.md)

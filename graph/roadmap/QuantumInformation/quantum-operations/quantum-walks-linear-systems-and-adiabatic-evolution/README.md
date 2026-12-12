@@ -17,6 +17,8 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Adiabatic search with the linear schedule succeeds in time of order N](adiabatic-search-schedules.md)
 - [Adiabatic search with a gap-adapted schedule succeeds in time of order the square root of N](adiabatic-search-with-a-gap-adapted-schedule.md)
 - [Roland–Cerf local adiabatic search time](roland-cerf-local-adiabatic-search.md)
+- [Aharonov–van Dam–Kempe–Landau–Lloyd–Regev theorem: adiabatic quantum computation equals the circuit model](adiabatic-quantum-computation-equivalence.md)
+- [Ambainis's theorem: O(n^{2/3}) quantum walk algorithm for Element Distinctness](ambainis-quantum-walk-element-distinctness.md)
 
 ## Related topics
 
