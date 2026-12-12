@@ -184,6 +184,19 @@ def twistedH₂ : (chains true).homology 2 ≃ₗ[ℤ] ℤ × ZMod 2 :=
 lemma twistedH₂_square (b c : ℤ) : twistedH₂ (squareClass (b, c)) = (b, (c : ZMod 2)) :=
   compare_apply ..
 
+lemma twistedH₂_cycle (x : Triple) (hx : (chains true).d 2 1 x = 0) :
+    twistedH₂ ((chains true).homologyπ 2
+      ((chains true).moduleCatCyclesMk x 1 (ChainComplex.next_nat_succ 1) hx)) =
+        (x 1, (x 2 : ZMod 2)) := by
+  have h := congrFun (show boundary true 1 x = 0 by rwa [← chains_d]) 1
+  rw [boundary₂] at h
+  have hz : x 0 = 0 := by change 2 * x 0 = 0 at h; omega
+  rw [← twistedH₂_square]; congr 1
+  rw [squareClass, HomologicalComplex.moduleCatHomologyClass_apply]
+  congr 1; apply (chains true).moduleCat_iCycles_injective 2
+  rw [iCycles_moduleCatCyclesMk, iCycles_moduleCatCyclesMk, cycle_eq]
+  ext i; fin_cases i <;> first | rfl | exact hz
+
 /-- **The twisted volume has no integral top homology class.** The only integral volume
 chain with zero boundary in the marked complex of the Klein bottle times a circle is zero.
 Consequently its degree-three homology vanishes.
@@ -201,8 +214,8 @@ theorem twistedH₃ : IsZero ((chains true).homology 3) := by
   exact ⟨0, (map_zero _).trans hv⟩
 
 theorem above_three (t : Bool) (n : ℕ) : IsZero ((chains t).homology (n + 4)) := by
-  apply ((chains t).exactAt_iff_isZero_homology _).mp
-  apply (ShortComplex.moduleCat_exact_iff _).mpr
-  intro x _; refine ⟨0, ?_⟩; apply funext; intro i; exact Fin.elim0 i
+  apply HomologicalComplex.ExactAt.isZero_homology
+  exact HomologicalComplex.ExactAt.of_isZero (ModuleCat.isZero_iff_subsingleton.mpr
+    (inferInstanceAs (Subsingleton (Fin 0 → ℤ))))
 
 end CubeFacePairing
