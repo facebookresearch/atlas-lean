@@ -26,7 +26,7 @@ mean, and the existence of a Borel invariant measure.
   populations: A stochastic model, sustainability, and invariant measure", *Mathematics and
   Computers in Simulation* 227 (2025), 103–120,
   <https://doi.org/10.1016/j.matcom.2024.07.031>; preprint arXiv:2306.08752 (2023),
-  <https://doi.org/10.48550/arXiv.2306.08752>, Sections 2–5.
+  <https://doi.org/10.48550/arXiv.2306.08752>, Sections 2–4.
 -/
 
 open Filter MeasureTheory ProbabilityTheory Set

@@ -49,8 +49,10 @@ predators.
   `a₂/h`.
 * `gamma_lt_alpha`: the removal rate of infected predators exceeds their recovery rate.
 
-The thresholds for decline, sustainability and the invariant measure are stated in
-`WantedExt.Biology.Ecology.StochasticPredatorPreyDiseaseWanted`.
+The thresholds for decline and sustainability are stated in
+`WantedExt.Biology.Ecology.StochasticPredatorPreyDiseaseWanted`. The source's Borel invariant
+measure (its Theorem 5.1) is not stated: on the closed octant it is satisfied by the Dirac
+mass at the origin (issue #43380).
 
 ## References
 
@@ -58,8 +60,8 @@ The thresholds for decline, sustainability and the invariant measure are stated 
   populations: A stochastic model, sustainability, and invariant measure", *Mathematics and
   Computers in Simulation* 227 (2025), 103–120,
   <https://doi.org/10.1016/j.matcom.2024.07.031>; preprint arXiv:2306.08752 (2023),
-  <https://doi.org/10.48550/arXiv.2306.08752>, Sections 2–5 (global solutions and moments,
-  decline of the species, sustainability, and the Borel invariant measure).
+  <https://doi.org/10.48550/arXiv.2306.08752>, Sections 2–4 (global solutions and moments,
+  decline of the species, and sustainability).
 -/
 
 open Filter MeasureTheory ProbabilityTheory Set
