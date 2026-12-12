@@ -12,7 +12,7 @@ public import MathlibExt.FieldTheory.Differential.AlgebraicGenerators
 import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-public import Mathlib.RingTheory.AlgebraicIndependent.Defs
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 import Mathlib.Algebra.MvPolynomial.Rename
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
@@ -139,3 +139,54 @@ theorem exists_embedding_of_observable_jets {k W Ω I A : Type*} [Field k] [Char
     (PerfectField.separable_of_irreducible (minpoly.irreducible hw))
 
 end Differential
+
+namespace ObservableSpecialization
+
+open MvPolynomial IntermediateField
+
+/-- **State transfer at a full-rank specialization.** Let `k` be a characteristic-zero field,
+`B` a commutative `k`-algebra of regular model expressions, `old` an injective evaluation in an
+algebraically closed `k`-field `Ω`, and `sp` a specialization of the same expressions in a
+`k`-state field `W`. Let `jet` list observations and their derivatives in `B`. In the generic
+realization every polynomial in these observations must be algebraic over the polynomial algebra
+on the selected `n` jets. In the specialized realization those `n` jets must be algebraically
+independent, and the transcendence degree of `W/k` must be at most `n`. Finally the listed
+successors must compute the given derivations on both realizations. Then exactly the same
+polynomial relations over the constant field `k` hold, and a state-field embedding matches all jets
+and intertwines all the derivations. Taking `Ω` to be the algebraic closure of an original state
+field makes the state coordinates algebraic there. This is a criterion for a given regular
+specialization, not a claim that any specialization keeps the rank. Each `k`-derivation annihilates
+`k`: this is not automatically a comparison over a differential input field with `u′ ≠ 0`.
+
+Sources: derived here from the jet-field argument of Ovchinnikov, Pillay, Pogudin and Scanlon,
+*Identifiable specializations for ODE models*, arXiv:2308.16273v3, §III.A, steps 3–4, with a
+transcendence-basis condition instead of the arbitrary-ranking maximum-order sum. -/
+theorem state_transfer_of_full_jet_rank {k B W Ω I A : Type*} [Field k] [CharZero k]
+    [CommRing B] [Algebra k B] [Field W] [Algebra k W] [Field Ω] [Algebra k Ω] [IsAlgClosed Ω]
+    (old : B →ₐ[k] Ω) (hinj : Function.Injective old) (sp : B →ₐ[k] W)
+    (jet : I → B) {n : ℕ} (idx : Fin n → I) (succJet : A → I → I)
+    (d : A → Derivation k W W) (e : A → Derivation k Ω Ω)
+    (hspan : let _ : Algebra (MvPolynomial (Fin n) k) Ω :=
+                  (aeval ((old ∘ jet) ∘ idx)).toRingHom.toAlgebra
+             ∀ p : MvPolynomial I k, IsAlgebraic (MvPolynomial (Fin n) k) (aeval (old ∘ jet) p))
+    (hind : AlgebraicIndependent k ((sp ∘ jet) ∘ idx)) (hdim : Algebra.trdeg k W ≤ n)
+    (hd : ∀ a i, d a (sp (jet i)) = sp (jet (succJet a i)))
+    (he : ∀ a i, e a (old (jet i)) = old (jet (succJet a i))) :
+    (∀ p : MvPolynomial I k, aeval (old ∘ jet) p = 0 ↔ aeval (sp ∘ jet) p = 0) ∧
+      ∃ f : W →ₐ[k] Ω, (∀ i, f (sp (jet i)) = old (jet i)) ∧ ∀ a w, f (d a w) = e a (f w) := by
+  have forward (p : MvPolynomial I k) (hp : aeval (old ∘ jet) p = 0) : aeval (sp ∘ jet) p = 0 := by
+    have h : aeval jet p = 0 :=
+      hinj (((comp_aeval_apply jet old p).trans hp).trans (map_zero old).symm)
+    exact (comp_aeval_apply jet sp p).symm.trans (h ▸ map_zero sp)
+  have hrel := Differential.relations_iff_of_spanning_jets (old ∘ jet) (sp ∘ jet) idx
+    forward hspan hind
+  have hbase := hind.isTranscendenceBasis_of_lift_trdeg_le_of_finite (by simpa using hdim)
+  have hle : Algebra.adjoin k (Set.range ((sp ∘ jet) ∘ idx)) ≤
+      (IntermediateField.adjoin k (Set.range (sp ∘ jet))).toSubalgebra :=
+    Algebra.adjoin_le (by rintro _ ⟨i, rfl⟩; exact IntermediateField.subset_adjoin _ _ ⟨idx i, rfl⟩)
+  have hobs : Algebra.IsAlgebraic (IntermediateField.adjoin k (Set.range (sp ∘ jet))) W :=
+    ⟨fun w => (hbase.isAlgebraic.isAlgebraic w).tower_top_of_subalgebra_le hle⟩
+  exact ⟨hrel, Differential.exists_embedding_of_observable_jets (sp ∘ jet) (old ∘ jet)
+    succJet d e (fun p => (hrel p).symm) hobs hd he⟩
+
+end ObservableSpecialization

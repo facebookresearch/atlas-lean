@@ -11,6 +11,9 @@ module
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
 public import Mathlib.FieldTheory.Perfect
 public import Mathlib.RingTheory.Derivation.MapCoeffs
+public import Mathlib.RingTheory.Localization.FractionRing
+import Mathlib.Algebra.MvPolynomial.Derivation
+import Mathlib.RingTheory.Etale.Kaehler
 
 /-!
 # Derivations on algebraic functions of generators
@@ -52,3 +55,29 @@ theorem eq_on_separable_over_adjoin {k L : Type*} [Field k] [Field L] [Algebra k
   exact sub_eq_zero.mp ((smul_eq_zero.mp he.symm).resolve_left (hz.aeval_derivative_ne_zero hp))
 
 end Derivation
+
+namespace MvPolynomial
+
+/-- For a field `k`, let `F` be a fraction field of `k[Xᵢ | i : ι]`, with the compatible
+`k`-algebra structure. Any prescribed family of velocities `vᵢ ∈ F` is realized by a
+`k`-derivation of `F` on the coordinate functions. This includes rational velocities and
+arbitrary (also empty) index types.
+
+Sources: the universal property of polynomial derivations (`MvPolynomial.mkDerivation`) and
+étale base change for Kähler differentials (`KaehlerDifferential.isBaseChange_of_formallyEtale`);
+the fraction-field coordinate statement is derived here. -/
+theorem exists_derivation_on_fraction_coordinates {k ι F : Type*} [Field k] [Field F]
+    [Algebra k F] [Algebra (MvPolynomial ι k) F] [IsScalarTower k (MvPolynomial ι k) F]
+    [IsFractionRing (MvPolynomial ι k) F] (v : ι → F) :
+    ∃ d : Derivation k F F, ∀ i, d (algebraMap (MvPolynomial ι k) F (X i)) = v i := by
+  let R := MvPolynomial ι k
+  have : Algebra.FormallyEtale R F := Algebra.FormallyEtale.of_isLocalization (nonZeroDivisors R)
+  let d : Derivation k R F := mkDerivation k v
+  let h := KaehlerDifferential.isBaseChange_of_formallyEtale k R F
+  let g := h.lift d.liftKaehlerDifferential
+  refine ⟨g.compDer (KaehlerDifferential.D k F), fun i => ?_⟩
+  change g (KaehlerDifferential.D k F (algebraMap R F (X i))) = v i
+  rw [← KaehlerDifferential.map_D k k R F]
+  exact (h.lift_eq _ _).trans ((d.liftKaehlerDifferential_comp_D _).trans (mkDerivation_X k v i))
+
+end MvPolynomial

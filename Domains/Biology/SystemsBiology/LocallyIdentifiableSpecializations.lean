@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.FieldTheory.Differential.ObservableEmbedding
-public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import MathlibExt.FieldTheory.Differential.AlgebraicGenerators
+public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
+import Mathlib.Algebra.MvPolynomial.Equiv
+import Mathlib.Order.Prod.Lex.Basic
 public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
@@ -174,54 +176,65 @@ theorem orderSum_counterexample {L : Type*} [Field L] [CharZero L] {b c : L}
     have hbc : b = c := by linear_combination heq
     exact hb (hbc.symm ▸ hc)
 
+
+/-- The generic state and parameter field is the fraction field `ℚ(b,x,s,h)` of a polynomial
+ring in four independent variables, in that order.
+
+Sources: rational function field construction for the example derived here from the state
+transformation in Ovchinnikov, Pillay, Pogudin and Scanlon, arXiv:2308.16273v3, Theorem 1. -/
+abbrev StateField := FractionRing (MvPolynomial (Fin 4) ℚ)
+
+/-- Coordinate `i` in `ℚ(b,x,s,h)` is the fraction with numerator `Xᵢ` and denominator one;
+indices `0,1,2,3` denote `b,x,s,h` respectively.
+
+Sources: generic-state construction for the counterexample derived here to the order test in
+Ovchinnikov, Pillay, Pogudin and Scanlon, arXiv:2308.16273v3, §II.A.3 and Theorem 1. -/
+noncomputable def coordinate (i : Fin 4) : StateField :=
+  algebraMap (MvPolynomial (Fin 4) ℚ) StateField (X i)
+
+/-- In `ℚ(b,x,s,h)` any input values `u,v` give an actual nonzero rational time derivation
+with `Db=0`, `Dx=s`, `Ds=0`, `Dh=u+bv`. The assertion concerns instantaneous velocities; in
+the identity-state application the input values are chosen from the constant subfield `ℚ(b)`.
+
+Sources: generic realization of the three-state counterexample derived here to the order test
+in Ovchinnikov, Pillay, Pogudin and Scanlon, arXiv:2308.16273v3, Theorem 1. -/
+theorem exists_generic_time_derivation (u v : StateField) :
+    ∃ D : Derivation ℚ StateField StateField, D ≠ 0 ∧ D (coordinate 0) = 0 ∧
+      D (coordinate 1) = coordinate 2 ∧ D (coordinate 2) = 0 ∧
+      D (coordinate 3) = u + coordinate 0 * v := by
+  let R := MvPolynomial (Fin 4) ℚ
+  have : IsScalarTower ℚ R StateField := IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
+  let vel : Fin 4 → StateField := ![0, coordinate 2, 0, u + coordinate 0 * v]
+  obtain ⟨D, hD⟩ := exists_derivation_on_fraction_coordinates (k := ℚ) vel
+  have hs : coordinate 2 ≠ 0 := (map_ne_zero_iff (algebraMap R StateField)
+    (IsFractionRing.injective R StateField)).mpr (X_ne_zero _)
+  refine ⟨D, fun h => hs ?_, hD 0, hD 1, hD 2, hD 3⟩
+  exact (hD 1).symm.trans (h ▸ rfl)
+
+/-- The four coordinates `b,x,s,h` are algebraically independent over `ℚ`. On this same generic
+state field the identity specialization admits the hidden coordinate `w=h`, whereas no parameter
+`c` algebraic over `ℚ` admits an algebraic hidden-state transformation.
+
+Sources: nonvacuity and obstruction for the example derived here to the arbitrary-ranking
+order test in Ovchinnikov, Pillay, Pogudin and Scanlon, arXiv:2308.16273v3, Theorem 1. -/
+theorem generic_identity_and_obstruction : AlgebraicIndependent ℚ coordinate ∧
+    HasHiddenState (coordinate 0) (coordinate 0) (coordinate 1) (coordinate 2) (coordinate 3) ∧
+    ∀ c : StateField, IsAlgebraic ℚ c →
+      ¬HasHiddenState (coordinate 0) c (coordinate 1) (coordinate 2) (coordinate 3) := by
+  let R := MvPolynomial (Fin 4) ℚ
+  have : IsScalarTower ℚ R StateField := IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
+  have hi : AlgebraicIndependent ℚ coordinate := by
+    have he : aeval coordinate = IsScalarTower.toAlgHom ℚ R StateField :=
+      MvPolynomial.algHom_ext (fun i => aeval_X coordinate i)
+    rw [algebraicIndependent_iff_injective_aeval, he]
+    exact IsFractionRing.injective R StateField
+  refine ⟨hi, ⟨coordinate 3, ?_, fun u v => ?_⟩, fun c hc => ?_⟩
+  · let S := IntermediateField.adjoin ℚ ({coordinate 0, coordinate 1, coordinate 2, coordinate 3} :
+        Set StateField)
+    let w : S := ⟨coordinate 3, IntermediateField.subset_adjoin _ _ (by simp)⟩
+    exact isAlgebraic_algebraMap w
+  · obtain ⟨D, _, hb, hx, hs, hh⟩ := exists_generic_time_derivation u v
+    exact ⟨D, hb, hx, hs, hh, hh⟩
+  · exact (orderSum_counterexample (hi.transcendental 0) hc _ _ _).2.2
+
 end HiddenInputSystem
-
-namespace ObservableSpecialization
-
-open MvPolynomial IntermediateField
-
-/-- **State transfer at a full-rank specialization.** Let `k` be a characteristic-zero field,
-`B` a commutative `k`-algebra of regular model expressions, `old` an injective evaluation in an
-algebraically closed `k`-field `Ω`, and `sp` a specialization of the same expressions in a
-`k`-state field `W`. Let `jet` list observations and their derivatives in `B`. In the generic
-realization every polynomial in these observations must be algebraic over the polynomial algebra
-on the selected `n` jets. In the specialized realization those `n` jets must be algebraically
-independent, and the transcendence degree of `W/k` must be at most `n`. Finally the listed
-successors must compute the given derivations on both realizations. Then exactly the same
-polynomial IO relations hold, and one embedding of the specialized state field matches all jets
-and intertwines all the derivations. Taking `Ω` to be the algebraic closure of an original state
-field makes the state coordinates algebraic there. This is a criterion for a given regular
-specialization, not a claim that any specialization keeps the rank.
-
-Sources: derived here from the jet-field argument of Ovchinnikov, Pillay, Pogudin and Scanlon,
-*Identifiable specializations for ODE models*, arXiv:2308.16273v3, §III.A, steps 3–4, with a
-transcendence-basis condition instead of the arbitrary-ranking maximum-order sum. -/
-theorem state_transfer_of_full_jet_rank {k B W Ω I A : Type*} [Field k] [CharZero k]
-    [CommRing B] [Algebra k B] [Field W] [Algebra k W] [Field Ω] [Algebra k Ω] [IsAlgClosed Ω]
-    (old : B →ₐ[k] Ω) (hinj : Function.Injective old) (sp : B →ₐ[k] W)
-    (jet : I → B) {n : ℕ} (idx : Fin n → I) (succJet : A → I → I)
-    (d : A → Derivation k W W) (e : A → Derivation k Ω Ω)
-    (hspan : let _ : Algebra (MvPolynomial (Fin n) k) Ω :=
-                  (aeval ((old ∘ jet) ∘ idx)).toRingHom.toAlgebra
-             ∀ p : MvPolynomial I k, IsAlgebraic (MvPolynomial (Fin n) k) (aeval (old ∘ jet) p))
-    (hind : AlgebraicIndependent k ((sp ∘ jet) ∘ idx)) (hdim : Algebra.trdeg k W ≤ n)
-    (hd : ∀ a i, d a (sp (jet i)) = sp (jet (succJet a i)))
-    (he : ∀ a i, e a (old (jet i)) = old (jet (succJet a i))) :
-    (∀ p : MvPolynomial I k, aeval (old ∘ jet) p = 0 ↔ aeval (sp ∘ jet) p = 0) ∧
-      ∃ f : W →ₐ[k] Ω, (∀ i, f (sp (jet i)) = old (jet i)) ∧ ∀ a w, f (d a w) = e a (f w) := by
-  have forward (p : MvPolynomial I k) (hp : aeval (old ∘ jet) p = 0) : aeval (sp ∘ jet) p = 0 := by
-    have h : aeval jet p = 0 :=
-      hinj (((comp_aeval_apply jet old p).trans hp).trans (map_zero old).symm)
-    exact (comp_aeval_apply jet sp p).symm.trans (h ▸ map_zero sp)
-  have hrel := Differential.relations_iff_of_spanning_jets (old ∘ jet) (sp ∘ jet) idx
-    forward hspan hind
-  have hbase := hind.isTranscendenceBasis_of_lift_trdeg_le_of_finite (by simpa using hdim)
-  have hle : Algebra.adjoin k (Set.range ((sp ∘ jet) ∘ idx)) ≤
-      (IntermediateField.adjoin k (Set.range (sp ∘ jet))).toSubalgebra :=
-    Algebra.adjoin_le (by rintro _ ⟨i, rfl⟩; exact IntermediateField.subset_adjoin _ _ ⟨idx i, rfl⟩)
-  have hobs : Algebra.IsAlgebraic (IntermediateField.adjoin k (Set.range (sp ∘ jet))) W :=
-    ⟨fun w => (hbase.isAlgebraic.isAlgebraic w).tower_top_of_subalgebra_le hle⟩
-  exact ⟨hrel, Differential.exists_embedding_of_observable_jets (sp ∘ jet) (old ∘ jet)
-    succJet d e (fun p => (hrel p).symm) hobs hd he⟩
-
-end ObservableSpecialization
