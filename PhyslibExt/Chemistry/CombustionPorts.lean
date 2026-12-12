@@ -341,17 +341,10 @@ lemma enthalpyResidual_eq_sensible_sub_heatRelease {ι : Type*} [Fintype ι] (H 
     enthalpyResidual H n₀ (n₀ + ξ • ν) Tin T =
       ∑ j, (n₀ + ξ • ν) j * (H j T - H j Tin) - heatRelease H ν ξ Tin := by
   unfold enthalpyResidual heatRelease
-  simp only [reactionEnthalpy_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  have hterm : ∀ j, (n₀ j + ξ * ν j) * (H j T - H j Tin)
-      = (n₀ j + ξ * ν j) * H j T - (n₀ j + ξ * ν j) * H j Tin := fun j => mul_sub _ _ _
-  simp only [hterm, Finset.sum_sub_distrib]
-  have hB : (∑ j, (n₀ j + ξ * ν j) * H j Tin)
-      = (∑ j, n₀ j * H j Tin) + ξ * (∑ j, ν j * H j Tin) := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  rw [hB]
+  rw [reactionEnthalpy_apply]
+  change (n₀ + ξ • ν) ⬝ᵥ (fun j => H j T) - n₀ ⬝ᵥ (fun j => H j Tin) =
+    (n₀ + ξ • ν) ⬝ᵥ ((fun j => H j T) - fun j => H j Tin) - -(ξ * ν ⬝ᵥ fun j => H j Tin)
+  simp only [dotProduct_sub, add_dotProduct, smul_dotProduct, smul_eq_mul]
   ring
 
 /-- At the inlet temperature the residual is minus the heat release, `R(Tin) = -Q`: negative for
@@ -371,22 +364,15 @@ lemma enthalpyResidual_shift_of_isBalanced {κ ι : Type*} [Fintype κ] [Fintype
     (h : IsBalanced A ν) :
     enthalpyResidual (fun i T' => H i T' + ∑ b, A b i * e b) n₀ (n₀ + ξ • ν) Tin T =
       enthalpyResidual H n₀ (n₀ + ξ • ν) Tin T := by
-  have hνshift : (∑ i, ν i * (∑ b, A b i * e b)) = 0 := by
+  let shift : ι → ℝ := fun j => ∑ b, A b j * e b
+  have hνshift : ν ⬝ᵥ shift = 0 := by
     have hbal := reactionEnthalpy_shift_of_isBalanced A (fun _ => (0 : ℝ)) e ν h
     simp only [reactionEnthalpy_apply] at hbal
-    simpa using hbal
+    simpa [dotProduct, shift] using hbal
   unfold enthalpyResidual
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  have hexp : ∀ (a b c : ℝ), a * (b + c) = a * b + a * c := fun a b c => mul_add _ _ _
-  simp only [hexp, Finset.sum_add_distrib]
-  have hB : (∑ j, (n₀ j + ξ * ν j) * (∑ b, A b j * e b))
-      = (∑ j, n₀ j * (∑ b, A b j * e b)) + ξ * (∑ j, ν j * (∑ b, A b j * e b)) := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  rw [hνshift, mul_zero, add_zero] at hB
-  rw [hB]
+  change (n₀ + ξ • ν) ⬝ᵥ ((fun j => H j T) + shift) - n₀ ⬝ᵥ ((fun j => H j Tin) + shift) =
+    (n₀ + ξ • ν) ⬝ᵥ (fun j => H j T) - n₀ ⬝ᵥ (fun j => H j Tin)
+  simp only [dotProduct_add, add_dotProduct, smul_dotProduct, hνshift, smul_eq_mul]
   ring
 
 /-- Constant heat capacities: if `H j T = H j Tin + c j * (T - Tin)` for every species, the
