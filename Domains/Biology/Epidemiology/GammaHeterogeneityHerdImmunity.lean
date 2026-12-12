@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.Gamma
+public import MathlibExt.Probability.Distributions.GammaMomentMatching
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -55,18 +56,19 @@ the homogeneous value `1 - 1 / R₀` when `R₀ > 1` and decreasing in `ν`.
 ## Implementation notes
 
 A trait-structured compartment is written as its ratio to `q`: `s x t = S(x, t) / q(x)`, so that
-`S(x, t) dx = s x t dq(x)` and `S = ∫ s x t dq`; `s x 0 = 1` is the start in which every
-individual is susceptible. The source seeds the epidemic with a vanishing initial infection; here
-the trait-resolved susceptible profile at time `0` is `q` itself, which is what that limit keeps,
-and the infected compartments are arbitrary. The force of infection `λ` is a continuous function
-on `ℝ`; only its values for `t ≥ 0` are read. Solutions are required for `t ≥ 0`, with
-two-sided derivatives.
+`S(x, t) dx = s x t dq(x)` and `S = ∫ s x t dq`. The source starts from
+`S(x, 0) = (1 - ε) q(x)`, `E(x, 0) = ε q(x)` with a small `ε > 0`, and from its Eq. (19) on
+writes `S(x, t) = q(x) e^{-x k_t}`, which drops the factor `1 - ε`; `s x 0 = 1` encodes that
+Eq. (19) and Appendix A (with `ε > 0` the identity would read `S̄ = (1 - ε)^{-ν²} S^{1 + ν²}`).
+The infected compartments are not restricted at time `0`. The force of infection `λ` is a
+continuous function on `ℝ`; only its values for `t ≥ 0` are read. Solutions are required for
+`t ≥ 0`, with two-sided derivatives.
 
 ## References
 
 * A. Montalbán, R. M. Corder and M. G. M. Gomes, *Herd immunity under individual variation and
-  reinfection*, Journal of Mathematical Biology 85 (2022), Eqs. (1)–(12), Sections 2–4 and
-  Appendix A, <https://doi.org/10.1007/s00285-022-01771-x>.
+  reinfection*, Journal of Mathematical Biology 85 (2022), Eqs. (1)–(12) and (19)–(27),
+  Sections 1–4 and Appendix A, <https://doi.org/10.1007/s00285-022-01771-x>.
 -/
 
 @[expose] public section
@@ -76,13 +78,19 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.GammaHeterogeneityHerdImmunity
 
-/-- **Gamma trait law with mean `1` and coefficient of variation `ν`.** The gamma law of shape
-`1 / ν²` and rate `1 / ν²`. For `ν ≠ 0` it is a probability law on `[0, ∞)` of mean `1` and
-variance `ν²` (`herd_immunity_threshold_gamma`).
+/-- **Gamma trait law with mean `1` and coefficient of variation `ν`.** The gamma law fitted to
+mean `1` and variance `ν²` (`ProbabilityTheory.gammaMeasureOfMoments 1 (ν ^ 2)`), of shape and
+rate `1 / ν²`. For `ν > 0` it is a probability law of mean `1` and variance `ν²`
+(`herd_immunity_threshold_gamma`).
 
-Source: Montalbán, Corder and Gomes (2022), Section 2 and Appendix A. -/
+Source: Montalbán, Corder and Gomes (2022), Section 1, Eq. (5) (the trait law `q` of mean `1` and
+coefficient of variation `ν`), and Appendix A (the gamma case). -/
 noncomputable def traitLaw (ν : ℝ) : Measure ℝ :=
-  gammaMeasure (ν ^ 2)⁻¹ (ν ^ 2)⁻¹
+  gammaMeasureOfMoments 1 (ν ^ 2)
+
+-- `traitLaw ν` is the gamma law of shape and rate `1 / ν²`.
+private lemma traitLaw_eq (ν : ℝ) : traitLaw ν = gammaMeasure (ν ^ 2)⁻¹ (ν ^ 2)⁻¹ := by
+  simp [traitLaw, gammaMeasureOfMoments]
 
 /-- **Susceptible fraction after a cumulative force of infection `Λ`.** `∫ e^{-Λ x} dq(x)` for
 the trait law `q = traitLaw ν`: the total `S = ∫ S(x) dx` of the susceptibles
@@ -116,7 +124,7 @@ private lemma integral_pow_mul_exp {ν Λ : ℝ} (hν : ν ≠ 0) (hu : 0 < 1 + 
   have ha : 0 < (ν ^ 2)⁻¹ := inv_pos.2 hν2
   have hab : (ν ^ 2)⁻¹ + Λ = (ν ^ 2)⁻¹ * (1 + ν ^ 2 * Λ) := by
     field_simp
-  rw [traitLaw, integral_pow_mul_exp_neg_mul_gammaMeasure ha ha (by rw [hab]; positivity) k, hab,
+  rw [traitLaw_eq, integral_pow_mul_exp_neg_mul_gammaMeasure ha ha (by rw [hab]; positivity) k, hab,
     mul_rpow ha.le hu.le, rpow_add ha, rpow_natCast, rpow_neg hu.le]
   have h1 : ((ν ^ 2)⁻¹) ^ ((ν ^ 2)⁻¹) ≠ 0 := (rpow_pos_of_pos ha _).ne'
   have h2 : (1 + ν ^ 2 * Λ) ^ ((ν ^ 2)⁻¹ + k) ≠ 0 := (rpow_pos_of_pos hu _).ne'
@@ -130,7 +138,8 @@ of mean `1` and coefficient of variation `ν` (`traitLaw ν`), the susceptible f
 `(1 + ν² Λ)^{-1/ν² - 1} = S^{1 + ν²}`, and `S̄̄ = ∫ x² e^{-Λ x} dq` is
 `(1 + ν²) (1 + ν² Λ)^{-1/ν² - 2} = (1 + ν²) S^{1 + 2 ν²}`.
 
-Source: Montalbán, Corder and Gomes (2022), Appendix A. -/
+Source: Montalbán, Corder and Gomes (2022), Appendix A, Eqs. (A.1)–(A.2), and Section 4.2,
+Eqs. (20)–(21). -/
 theorem susceptible_moments {ν Λ : ℝ} (hν : ν ≠ 0) (hu : 0 < 1 + ν ^ 2 * Λ) :
     susceptible ν Λ = (1 + ν ^ 2 * Λ) ^ (-(ν ^ 2)⁻¹) ∧
     susceptibleMean ν Λ = (1 + ν ^ 2 * Λ) ^ (-((ν ^ 2)⁻¹ + 1)) ∧
@@ -163,37 +172,25 @@ theorem susceptible_moments {ν Λ : ℝ} (hν : ν ≠ 0) (hu : 0 < 1 + ν ^ 2 
     congr 2
     field_simp
 
--- Mean `1` and variance `ν²` of the trait law.
+-- Mean `1` and variance `ν²` of the trait law, from the moment-matched gamma law.
 private lemma traitLaw_moments {ν : ℝ} (hν : ν ≠ 0) :
     IsProbabilityMeasure (traitLaw ν) ∧ ∫ x, x ∂traitLaw ν = 1 ∧
       ∫ x, (x - 1) ^ 2 ∂traitLaw ν = ν ^ 2 := by
-  have ha : 0 < (ν ^ 2)⁻¹ := inv_pos.2 (by positivity)
-  have hP : IsProbabilityMeasure (traitLaw ν) := isProbabilityMeasure_gammaMeasure ha ha
-  have hu : (0 : ℝ) < 1 + ν ^ 2 * 0 := by simp
-  obtain ⟨-, h1, h2, -, -⟩ := susceptible_moments hν hu
-  simp only [susceptibleMean, susceptibleSecondMoment, zero_mul, neg_zero, exp_zero, mul_one,
-    mul_zero, add_zero, one_rpow] at h1 h2
-  have hint : ∀ k : ℕ, Integrable (fun x : ℝ => x ^ k) (traitLaw ν) := by
-    intro k
-    have h := integrable_pow_mul_exp_neg_mul_gammaMeasure (c := 0) ha ha (by simpa using ha) k
-    unfold traitLaw
-    simpa using h
+  have hv : 0 < ν ^ 2 := by positivity
+  have hP : IsProbabilityMeasure (traitLaw ν) :=
+    isProbabilityMeasure_gammaMeasureOfMoments one_pos hv
+  have h1 : ∫ x, x ∂traitLaw ν = 1 := integral_id_gammaMeasureOfMoments one_pos hv
   refine ⟨hP, h1, ?_⟩
-  have hsq : (fun x : ℝ => (x - 1) ^ 2) = fun x => (x ^ 2 - 2 * x) + 1 := by
-    funext x
-    ring
-  have hx : Integrable (fun x : ℝ => x) (traitLaw ν) := by simpa using hint 1
-  rw [hsq, integral_add _ (integrable_const _), integral_sub (hint 2) (hx.const_mul 2),
-    integral_const_mul, h1, h2]
-  · simp
-    ring
-  · exact (hint 2).sub (hx.const_mul 2)
+  have hvar := variance_id_gammaMeasureOfMoments one_pos hv
+  rw [variance_eq_integral measurable_id.aemeasurable] at hvar
+  rw [← traitLaw] at hvar
+  simpa [h1] using hvar
 
 /-- **Susceptibles of one trait under a force of infection.** Let `λ` be continuous and let `s`
 solve `s'(t) = -λ(t) x s(t)` for `t ≥ 0` with `s(0) = 1`. Then `s(t) = e^{-x Λ(t)}` for `t ≥ 0`,
 where `Λ(t) = ∫₀ᵗ λ`.
 
-Source: Montalbán, Corder and Gomes (2022), Appendix A. -/
+Source: Montalbán, Corder and Gomes (2022), Section 4.1, Eq. (19). -/
 theorem ratio_eq_exp {lam s : ℝ → ℝ} {x : ℝ} (hlam : Continuous lam) (h0 : s 0 = 1)
     (hs : ∀ t, 0 ≤ t → HasDerivAt s (-(lam t * x * s t)) t) {t : ℝ} (ht : 0 ≤ t) :
     s t = exp (-((∫ u in (0 : ℝ)..t, lam u) * x)) := by
@@ -234,10 +231,12 @@ individual susceptible at time `0`). Write `Λ(t) = ∫₀ᵗ λ`, `S(t) = ∫ s
 * **Comparison.** For `R₀ > 1`, both `1 - R₀^{-1/(1 + ν²)}` and `1 - R₀^{-1/(1 + 2 ν²)}` are
   below the homogeneous value `1 - 1 / R₀`, and both are strictly decreasing in `ν > 0`.
 
-Source: Montalbán, Corder and Gomes (2022), Eqs. (1)–(12), Sections 2–4 and Appendix A. The
-source seeds the epidemic with a vanishing initial infection; here every individual is
-susceptible at time `0` (`s x 0 = 1`). The derivative `Ṡ = -λ S̄` is derived here from the
-closed forms. -/
+Source: Montalbán, Corder and Gomes (2022): Eq. (5) and Appendix A (the trait law), Eq. (19)
+(the trait solution), Eqs. (20)–(21) (the moment identities), Eq. (22) (`Ṡ = -λ S̄` in the
+susceptibility model), Eqs. (14)–(18) (`R₀` and `R_eff`), and Eqs. (7), (12), (26) and (27)
+(the thresholds). The source starts from `S(x, 0) = (1 - ε) q(x)` and drops the factor `1 - ε`
+from its Eq. (19) on; `s x 0 = 1` encodes that Eq. (19). The comparison with `1 - 1 / R₀` and the
+decrease in `ν`, which the source shows in its Fig. 1, are proved here. -/
 theorem herd_immunity_threshold_gamma {ν : ℝ} (hν : 0 < ν) {lam : ℝ → ℝ} (hlam : Continuous lam)
     (hlam0 : ∀ t, 0 ≤ t → 0 ≤ lam t) {s : ℝ → ℝ → ℝ} (h0 : ∀ x, s x 0 = 1)
     (hs : ∀ x t, 0 ≤ t → HasDerivAt (fun τ => s x τ) (-(lam t * x * s x t)) t) :
@@ -334,12 +333,12 @@ theorem herd_immunity_threshold_gamma {ν : ℝ} (hν : 0 < ν) {lam : ℝ → �
     refine ⟨below _ hν2, below _ (by positivity), ?_, ?_⟩
     · intro a ha b hb hab
       have := key (a ^ 2) (b ^ 2) (pow_pos ha 2) (pow_lt_pow_left₀ hab (le_of_lt ha) two_ne_zero)
-      simp only
+      dsimp only
       linarith
     · intro a ha b hb hab
       have := key (2 * a ^ 2) (2 * b ^ 2) (mul_pos two_pos (pow_pos ha 2))
         (by have := pow_lt_pow_left₀ hab (le_of_lt ha) two_ne_zero; linarith)
-      simp only
+      dsimp only
       linarith
 
 /-- **The susceptibility model closes exactly.** Let `ν > 0`, `β ≥ 0`, `q = traitLaw ν`, and let
@@ -348,14 +347,16 @@ theorem herd_immunity_threshold_gamma {ν : ℝ} (hν : 0 < ν) {lam : ℝ → �
 susceptibility:
 `∂ₜ s = -λ x s`, `∂ₜ e = λ x s - δ e`, `∂ₜ i = δ e - γ i`, `∂ₜ r = γ i`, with
 `λ(t) = β I(t)`, `I(t) = ∫ i x t dq`, and `s x 0 = 1`. Suppose the force of infection `λ` is
-continuous, and that for `t ≥ 0` the compartments `e`, `i`, `r` are measurable in `x` and
-bounded by a constant `C`, with `i ≥ 0`. Then for every `t > 0` the totals `S = ∫ s dq`,
+continuous, and that for `t ≥ 0` the compartments `e`, `i`, `r` are measurable in `x` and, for
+traits `x ≥ 0`, bounded by a constant `C`, with `i ≥ 0`. Then for every `t > 0` the totals
+`S = ∫ s dq`,
 `E = ∫ e dq`, `I` and `R = ∫ r dq` solve the closed SEIR system
 `Ṡ = -β I S^{1 + ν²}`, `Ė = β I S^{1 + ν²} - δ E`, `İ = δ E - γ I`, `Ṙ = γ I`.
 
-Source: Montalbán, Corder and Gomes (2022), Section 2 and Appendix A. The measurability, the
-bound and the continuity of `λ` are hypotheses of this formalization, under which the trait
-equations can be integrated term by term. -/
+Source: Montalbán, Corder and Gomes (2022), Eqs. (1)–(4) and (8)–(11), derived in Section 4.2 as
+Eqs. (22)–(25) from Eq. (20). The measurability, the bound and the continuity of `λ` are
+hypotheses of this formalization, under which the trait equations can be integrated term by
+term. -/
 theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 0 ≤ β) {lam : ℝ → ℝ}
     (hlam : Continuous lam) {s e i r : ℝ → ℝ → ℝ}
     (hlamI : ∀ t, 0 ≤ t → lam t = β * ∫ x, i x t ∂traitLaw ν) (h0 : ∀ x, s x 0 = 1)
@@ -366,7 +367,7 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
     (hmeas : ∀ t, 0 ≤ t → AEStronglyMeasurable (fun x => e x t) (traitLaw ν) ∧
       AEStronglyMeasurable (fun x => i x t) (traitLaw ν) ∧
       AEStronglyMeasurable (fun x => r x t) (traitLaw ν))
-    (hbdd : ∀ x t, 0 ≤ t → |e x t| ≤ C ∧ 0 ≤ i x t ∧ i x t ≤ C ∧ |r x t| ≤ C)
+    (hbdd : ∀ x, 0 ≤ x → ∀ t, 0 ≤ t → |e x t| ≤ C ∧ 0 ≤ i x t ∧ i x t ≤ C ∧ |r x t| ≤ C)
     {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun τ => ∫ x, s x τ ∂traitLaw ν)
       (-(β * (∫ x, i x t ∂traitLaw ν) * (∫ x, s x t ∂traitLaw ν) ^ (1 + ν ^ 2))) t ∧
@@ -378,26 +379,32 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
     HasDerivAt (fun τ => ∫ x, r x τ ∂traitLaw ν) (γ * ∫ x, i x t ∂traitLaw ν) t := by
   have : IsProbabilityMeasure (traitLaw ν) := (traitLaw_moments hν.ne').1
   have ha : 0 < (ν ^ 2)⁻¹ := inv_pos.2 (by positivity)
+  have hx0 : ∀ᵐ x ∂traitLaw ν, 0 ≤ x := by
+    rw [traitLaw_eq]
+    exact ae_nonneg_gammaMeasure _ _
   have hlam0 : ∀ τ, 0 ≤ τ → 0 ≤ lam τ := fun τ hτ => by
     rw [hlamI τ hτ]
-    exact mul_nonneg hβ (integral_nonneg fun x => (hbdd x τ hτ).2.1)
+    refine mul_nonneg hβ (integral_nonneg_of_ae ?_)
+    filter_upwards [hx0] with x hx
+    exact (hbdd x hx τ hτ).2.1
   obtain ⟨-, hmom, hderS, -, -⟩ := herd_immunity_threshold_gamma hν hlam hlam0 h0 hs
   set Λ : ℝ → ℝ := fun τ => ∫ u in (0 : ℝ)..τ, lam u with hΛdef
   have hΛnn : ∀ τ, 0 ≤ τ → 0 ≤ Λ τ := fun τ hτ =>
     intervalIntegral.integral_nonneg hτ fun u hu => hlam0 u hu.1
   -- Integrability of the compartments at nonnegative times.
-  have hint : ∀ (f : ℝ → ℝ → ℝ) τ, 0 ≤ τ → AEStronglyMeasurable (fun x => f x τ) (traitLaw ν) →
-      (∀ x, |f x τ| ≤ C) → Integrable (fun x => f x τ) (traitLaw ν) :=
-    fun f τ _ hm hb => Integrable.of_bound hm C (ae_of_all _ fun x => by
-      simpa [Real.norm_eq_abs] using hb x)
+  have hint : ∀ (f : ℝ → ℝ → ℝ) τ, AEStronglyMeasurable (fun x => f x τ) (traitLaw ν) →
+      (∀ x, 0 ≤ x → |f x τ| ≤ C) → Integrable (fun x => f x τ) (traitLaw ν) :=
+    fun f τ hm hb => Integrable.of_bound hm C (by
+      filter_upwards [hx0] with x hx
+      simpa [Real.norm_eq_abs] using hb x hx)
   have heI : ∀ τ, 0 ≤ τ → Integrable (fun x => e x τ) (traitLaw ν) := fun τ hτ =>
-    hint e τ hτ (hmeas τ hτ).1 fun x => (hbdd x τ hτ).1
+    hint e τ (hmeas τ hτ).1 fun x hx => (hbdd x hx τ hτ).1
   have hiI : ∀ τ, 0 ≤ τ → Integrable (fun x => i x τ) (traitLaw ν) := fun τ hτ =>
-    hint i τ hτ (hmeas τ hτ).2.1 fun x => by
-      rw [abs_of_nonneg (hbdd x τ hτ).2.1]
-      exact (hbdd x τ hτ).2.2.1
+    hint i τ (hmeas τ hτ).2.1 fun x hx => by
+      rw [abs_of_nonneg (hbdd x hx τ hτ).2.1]
+      exact (hbdd x hx τ hτ).2.2.1
   have hrI : ∀ τ, 0 ≤ τ → Integrable (fun x => r x τ) (traitLaw ν) := fun τ hτ =>
-    hint r τ hτ (hmeas τ hτ).2.2 fun x => (hbdd x τ hτ).2.2.2
+    hint r τ (hmeas τ hτ).2.2 fun x hx => (hbdd x hx τ hτ).2.2.2
   -- A neighbourhood of `t` in `(0, ∞)` on which `|λ| ≤ L`.
   set U : Set ℝ := Ioo (t / 2) (t + 1) with hUdef
   have hU : U ∈ 𝓝 t := Ioo_mem_nhds (by linarith) (by linarith)
@@ -406,10 +413,9 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
     linarith
   obtain ⟨L, hL⟩ := (isCompact_Icc (a := t / 2) (b := t + 1)).exists_bound_of_continuousOn
     hlam.continuousOn
-  have hx0 : ∀ᵐ x ∂traitLaw ν, 0 ≤ x := ae_nonneg_gammaMeasure _ _
   have heventually : ∀ᶠ τ in 𝓝 t, 0 ≤ τ := Filter.mem_of_superset hU hUpos
   have hxI : Integrable (fun x : ℝ => |x|) (traitLaw ν) :=
-    (integrable_id_gammaMeasure ha ha).norm
+    by rw [traitLaw_eq]; exact (integrable_id_gammaMeasure ha ha).norm
   refine ⟨?_, ?_, ?_, ?_⟩
   · have h := hderS t ht
     rw [(hmom t ht.le).2.2.1, hlamI t ht.le] at h
@@ -417,9 +423,6 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
   · -- The exposed total.
     have hsx : ∀ τ, 0 ≤ τ → ∀ x, s x τ = exp (-(Λ τ * x)) := fun τ hτ => (hmom τ hτ).1
     have hF' : AEStronglyMeasurable (fun x => lam t * x * s x t - δ * e x t) (traitLaw ν) := by
-      have : (fun x => lam t * x * s x t) = fun x => lam t * x * exp (-(Λ t * x)) := by
-        funext x
-        rw [hsx t ht.le x]
       rw [show (fun x => lam t * x * s x t - δ * e x t) =
         fun x => lam t * x * exp (-(Λ t * x)) - δ * e x t from by
           funext x
@@ -442,7 +445,7 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
         mul_le_mul (mul_le_mul_of_nonneg_right hLτ (abs_nonneg x)) hs1.2 hs1.1
           (mul_nonneg hL0 (abs_nonneg x))
       have h2 : |δ| * |e x τ| ≤ |δ| * C :=
-        mul_le_mul_of_nonneg_left (hbdd x τ hτ0).1 (abs_nonneg δ)
+        mul_le_mul_of_nonneg_left (hbdd x hx τ hτ0).1 (abs_nonneg δ)
       rw [Real.norm_eq_abs]
       calc |lam τ * x * s x τ - δ * e x τ| ≤ |lam τ * x * s x τ| + |δ * e x τ| := abs_sub _ _
         _ = |lam τ| * |x| * s x τ + |δ| * |e x τ| := by
@@ -456,6 +459,7 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
     have hxs : Integrable (fun x => x * s x t) (traitLaw ν) := by
       have h1 := integrable_pow_mul_exp_neg_mul_gammaMeasure (a := (ν ^ 2)⁻¹) (b := (ν ^ 2)⁻¹)
         (c := Λ t) ha ha (by have := hΛnn t ht.le; linarith) 1
+      rw [← traitLaw_eq] at h1
       refine (integrable_congr (ae_of_all _ fun x => ?_)).1 h1
       simp [hsx t ht.le x]
     convert h.2 using 1
@@ -466,9 +470,9 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
   · -- The infectious total.
     have hbound : ∀ᵐ x ∂traitLaw ν, ∀ τ ∈ U,
         ‖δ * e x τ - γ * i x τ‖ ≤ |δ| * C + |γ| * C := by
-      refine ae_of_all _ fun x τ hτ => ?_
+      filter_upwards [hx0] with x hx τ hτ
       have hτ0 := hUpos τ hτ
-      obtain ⟨he1, hi0, hi1, -⟩ := hbdd x τ hτ0
+      obtain ⟨he1, hi0, hi1, -⟩ := hbdd x hx τ hτ0
       rw [Real.norm_eq_abs]
       calc |δ * e x τ - γ * i x τ| ≤ |δ * e x τ| + |γ * i x τ| := abs_sub _ _
         _ = |δ| * |e x τ| + |γ| * |i x τ| := by rw [abs_mul, abs_mul]
@@ -486,8 +490,8 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
       integral_const_mul]
   · -- The removed total.
     have hbound : ∀ᵐ x ∂traitLaw ν, ∀ τ ∈ U, ‖γ * i x τ‖ ≤ |γ| * C := by
-      refine ae_of_all _ fun x τ hτ => ?_
-      obtain ⟨-, hi0, hi1, -⟩ := hbdd x τ (hUpos τ hτ)
+      filter_upwards [hx0] with x hx τ hτ
+      obtain ⟨-, hi0, hi1, -⟩ := hbdd x hx τ (hUpos τ hτ)
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hi0]
       gcongr
     have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := fun τ x => r x τ)

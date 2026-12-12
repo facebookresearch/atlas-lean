@@ -11,15 +11,18 @@ module
 import Domains.Biology.Epidemiology.GammaHeterogeneityHerdImmunity
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.MeasureTheory.Function.StronglyMeasurable.Basic
 import Mathlib.Tactic.NormNum
 
 /-! Tests of the herd immunity threshold under a gamma trait law: the moments at `Λ = 0` (the
 trait law has total mass `1` and mean `1`), the closed forms for `ν = 1` (an exponential trait
 law, `S = 1 / (1 + Λ)`, `S̄ = S²`), the thresholds `1 - R₀^{-1/2} = 1/2` and
 `1 - R₀^{-1/3}` for `ν = 1` and `R₀ = 4` against the homogeneous `3/4`, and the main theorem
-applied to the constant force of infection `λ = 1`, whose trait solution is `e^{-x t}`. -/
+applied to the constant force of infection `λ = 1`, whose trait solution is `e^{-x t}`; and the
+closed susceptibility model on an epidemic with `β = 1`, `δ = γ = 0`, one infective per trait
+(`i = 1`), `s = e^{-x t}` and `e = 1 - e^{-x t}`, where `Ṡ = -S^{1 + ν²}`. -/
 
-open MeasureTheory Real Set
+open MeasureTheory ProbabilityTheory Real Set
 open Domains.Biology.Epidemiology.GammaHeterogeneityHerdImmunity
 
 namespace DomainsTest.Biology.Epidemiology.GammaHeterogeneityHerdImmunity
@@ -69,5 +72,29 @@ example (ν : ℝ) (hν : 0 < ν) (t : ℝ) (ht : 0 ≤ t) :
     (fun _ _ => zero_le_one) (s := fun x t => exp (-(t * x))) (fun x => by simp)
     (fun x t _ => hasDerivAt_trait x t)).2.1 t ht
   exact h.2.2.1
+
+-- A nontrivial instance of the closed susceptibility model: `β = 1`, `δ = γ = 0`, `i = 1`,
+-- `r = 0`, `s = e^{-x t}`, `e = 1 - e^{-x t}`; the force of infection is `λ = 1`.
+example (ν : ℝ) (hν : 0 < ν) (t : ℝ) (ht : 0 < t) :
+    HasDerivAt (fun τ => ∫ x, exp (-(τ * x)) ∂traitLaw ν)
+      (-(1 * (∫ _x, (1 : ℝ) ∂traitLaw ν) * (∫ x, exp (-(t * x)) ∂traitLaw ν) ^ (1 + ν ^ 2))) t := by
+  have hP : IsProbabilityMeasure (traitLaw ν) :=
+    isProbabilityMeasure_gammaMeasureOfMoments one_pos (by positivity)
+  refine (susceptibility_model_closed (δ := 0) (γ := 0) (C := 1) hν zero_le_one
+    (lam := fun _ => 1) continuous_const (s := fun x t => exp (-(t * x)))
+    (e := fun x t => 1 - exp (-(t * x))) (i := fun _ _ => 1) (r := fun _ _ => 0)
+    (fun t _ => by simp) (fun x => by simp) (fun x t _ => hasDerivAt_trait x t)
+    (fun x t _ => ?_) (fun x t _ => by simpa using hasDerivAt_const t (1 : ℝ))
+    (fun x t _ => by simpa using hasDerivAt_const t (0 : ℝ))
+    (fun t _ => ⟨(by fun_prop : Continuous fun x : ℝ => 1 - exp (-(t * x))).aestronglyMeasurable,
+      aestronglyMeasurable_const, aestronglyMeasurable_const⟩)
+    (fun x hx t ht => ⟨?_, zero_le_one, le_rfl, by simp⟩) ht).1
+  · have := (hasDerivAt_trait x t).const_sub 1
+    convert this using 1
+    ring
+  · have h1 : 0 < exp (-(t * x)) := exp_pos _
+    have h2 : exp (-(t * x)) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
+    rw [abs_of_nonneg (by linarith)]
+    linarith
 
 end DomainsTest.Biology.Epidemiology.GammaHeterogeneityHerdImmunity
