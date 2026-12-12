@@ -83,6 +83,29 @@ theorem ker_outputJet (R : Type*) [CommRing R] :
     change aeval (outputJet R) (relation R (b, n)) = 0
     cases b <;> cases n <;> simp [relation, outputJet]
 
+/-- For the block ranking with all second-output jets above all first-output jets, a polynomial
+reduced with respect to `y₁''` and `y₂-y₁'` contains only `y₁,y₁'`: the leaders are linear with
+unit initials. Over any commutative ring, no nonzero polynomial in those two jets is a relation.
+The quantifier on `p.vars` is the explicit reduction condition, including zero and constants.
+
+Sources: characteristic-set reduction as in Ovchinnikov, Pogudin and Thompson, *Parameter
+identifiability and input-output equations*, arXiv:2007.14787, §5.1; this case is derived here. -/
+theorem no_reduced_relation {R : Type*} [CommRing R] (p : MvPolynomial (Bool × ℕ) R)
+    (hred : ∀ i ∈ p.vars, i.1 = false ∧ i.2 < 2) : aeval (outputJet R) p = 0 ↔ p = 0 := by
+  refine ⟨fun hp => ?_, fun hp => hp ▸ map_zero _⟩
+  let g : MvPolynomial Bool R →ₐ[R] MvPolynomial (Bool × ℕ) R :=
+    aeval (fun i : Bool => X (false, if i then 1 else 0))
+  let f := g.comp (aeval (outputJet R))
+  have he : f p = (AlgHom.id R _) p := by
+    apply hom_congr_vars (f₁ := f.toRingHom) (f₂ := (AlgHom.id R _).toRingHom) _ _ rfl
+    · ext c
+      simp [f, g]
+    · rintro ⟨b,n⟩ hi _
+      obtain ⟨rfl, hn⟩ := hred _ hi
+      obtain rfl | rfl : n = 0 ∨ n = 1 := by omega
+      all_goals simp [f, g, outputJet]
+  exact he.symm.trans (show g (aeval (outputJet R) p) = 0 by rw [hp, map_zero])
+
 /-- In any differential ring, if `Dx = s` and `Ds = 0`, the iterated derivatives of outputs
 `x,s` agree at every order with `outputJet` evaluated at the state coordinates `x,s`.
 

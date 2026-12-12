@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.FieldTheory.Differential.ObservableEmbedding
+import Mathlib.Algebra.MvPolynomial.Variables
 
 open IntermediateField MvPolynomial
 

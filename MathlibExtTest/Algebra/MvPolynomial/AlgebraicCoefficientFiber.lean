@@ -17,7 +17,7 @@ open MvPolynomial
 example {E : Type*} [Field E] [CharZero E] {t : E} (ht : t ≠ 0) :
     ∃ z : AlgebraicClosure ℚ, z ≠ 0 ∧ ∀ p : MvPolynomial Unit ℚ,
       aeval (fun _ => t) p = 0 → aeval (fun _ => z) p = 0 := by
-  obtain ⟨a, ha, _, _, he⟩ := exists_algebraic_point_preserving_ratios
+  obtain ⟨a, ha, _, _, he⟩ := exists_algebraic_point_preserving_ratios (k := ℚ)
     (fun _ : Unit => t) (ι := Empty) Empty.elim Empty.elim Empty.elim (X ())
     (by simpa using ht) (fun i => i.elim) (fun i => i.elim)
   exact ⟨a (), by simpa using ha, fun p hp => by simpa using he p hp⟩

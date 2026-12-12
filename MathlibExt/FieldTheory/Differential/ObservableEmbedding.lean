@@ -12,6 +12,8 @@ public import MathlibExt.FieldTheory.Differential.AlgebraicGenerators
 import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.RingTheory.AlgebraicIndependent.Defs
+import Mathlib.Algebra.MvPolynomial.Rename
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-!
@@ -28,6 +30,40 @@ namespace Differential
 
 open MvPolynomial IntermediateField
 open scoped IntermediateField.algebraAdjoinAdjoin
+
+private theorem aeval_substituted_relation {k L I T : Type*} [Field k] [Field L] [Algebra k L]
+    (j : I → L) (idx : T → I) (p : MvPolynomial I k) (q : Polynomial (MvPolynomial T k)) :
+    aeval j (q.eval₂ (rename idx).toRingHom p) =
+      q.eval₂ (aeval (j ∘ idx)).toRingHom (aeval j p) := by
+  induction q using Polynomial.induction_on' with
+  | add _ _ ha hb => simp [ha, hb]
+  | monomial n r => simp [Polynomial.eval₂_monomial, aeval_rename]
+
+/-- Let `j` and `y` be families in field extensions `L` and `W` of `k`. Assume every polynomial
+relation over `k` on `j` also holds on `y`. Suppose every polynomial expression in `j` is
+algebraic over the polynomial algebra on a chosen subfamily of `j` (acting by evaluation),
+and that the corresponding
+subfamily of `y` is algebraically independent over `k`. Then *no new* polynomial relation
+appears on `y`. The families and the chosen subfamily need not be finite.
+
+Sources: rank-preservation argument in Ovchinnikov, Pillay, Pogudin and Scanlon, *Identifiable
+specializations for ODE models*, arXiv:2308.16273v3, §III.A, step 3; this relation criterion
+is derived here from an annihilating polynomial with nonzero constant coefficient. -/
+theorem relations_iff_of_spanning_jets {k L W I T : Type*} [Field k] [Field L] [Field W]
+    [Algebra k L] [Algebra k W] (j : I → L) (y : I → W) (idx : T → I)
+    (hforward : ∀ p : MvPolynomial I k, aeval j p = 0 → aeval y p = 0)
+    (hspan : let _ : Algebra (MvPolynomial T k) L := (aeval (j ∘ idx)).toRingHom.toAlgebra
+             ∀ p : MvPolynomial I k, IsAlgebraic (MvPolynomial T k) (aeval j p))
+    (hind : AlgebraicIndependent k (y ∘ idx)) (p : MvPolynomial I k) :
+    aeval j p = 0 ↔ aeval y p = 0 := by
+  refine ⟨hforward p, fun hp => ?_⟩
+  let : Algebra (MvPolynomial T k) L := (aeval (j ∘ idx)).toRingHom.toAlgebra
+  by_contra hn
+  obtain ⟨q, hq, he⟩ := (hspan p).exists_coeff_ne_zero_and_aeval_eq_zero
+    (mem_nonZeroDivisors_of_ne_zero hn)
+  have hz := hforward _ ((aeval_substituted_relation j idx p q).trans he)
+  rw [aeval_substituted_relation, hp, Polynomial.eval₂_eq_eval_map] at hz
+  exact hq (hind.eq_zero_of_aeval_eq_zero _ (by simpa using hz))
 
 private theorem lift_observations {k W Ω I : Type*} [Field k] [Field W] [Field Ω]
     [Algebra k W] [Algebra k Ω] (j : I → W) (a : I → Ω)
