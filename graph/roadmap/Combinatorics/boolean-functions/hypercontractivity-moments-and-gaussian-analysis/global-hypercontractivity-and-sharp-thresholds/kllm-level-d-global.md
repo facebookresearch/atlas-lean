@@ -12,7 +12,7 @@ Apply global hypercontractivity in $L^q$ to the low-degree projection $g = 1_{\m
 
 ## Depends on
 
-- [Global functions on the p-biased cube](pbiased-global-function.md)
+- [Measure globalness on the p-biased cube](pbiased-global-function.md)
 
 ## Proof depends on
 
