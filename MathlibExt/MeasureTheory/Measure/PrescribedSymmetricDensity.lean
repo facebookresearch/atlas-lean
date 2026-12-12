@@ -123,12 +123,8 @@ For each $0\le α\le 1$, there exists a symmetric Borel subset $E$ of $[-1,1]$ f
 fraction of $[-r,r]$ occupied by $E$ differs from $α$ by at most $2r$ whenever $0<r\le1$.
 Consequently that fraction tends to $α$ as $r$ tends to zero from above.
 
-Source: the existence question for $0<α<1$ is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §14.6, Exercise 14.12, p. 139,
-<https://draft-r-bass-scholar.media.uconn.edu/wp-content/uploads/sites/3926/2024/12/real-analysis-for-graduate-students_version-50_accessible.pdf>.
-The hint on p. 440 fills a fixed fraction of each cell of a subdivided dyadic shell and reflects
-the resulting set. Here consecutive reciprocal integers form the cells instead; exact mass at
-their endpoints gives the stated error bound, including the endpoint densities. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §14.6,
+Exercise 14.12, p. 139, hint p. 440. -/
 theorem exists_symmetric_borel_set_prescribed_density {α : ℝ} (hα : α ∈ Icc (0 : ℝ) 1) :
     ∃ E : Set ℝ, MeasurableSet E ∧ E ⊆ Icc (-1) 1 ∧ -E = E ∧
       (∀ r ∈ Ioc (0 : ℝ) 1, |volume.real (E ∩ Icc (-r) r) / (2 * r) - α| ≤ 2 * r) ∧
