@@ -10,3 +10,4 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Whole-space maximum principle under a one-sided Gaussian bound](whole-space-maximum-principle-under-gaussian-growth.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](uniqueness-under-gaussian-growth.md)
 - [Tychonoff’s nonuniqueness example for the heat equation](tychonoff-nonuniqueness-for-the-heat-equation.md)
+- [No self-similar backward heat flow has the sign function as its initial trace](no-backward-heat-similarity-profile-for-the-sign-datum.md)
