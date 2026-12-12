@@ -19,7 +19,8 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 ## Applications over fields
 
 - [The value set of a first-kind Dickson polynomial at parameter one](image-at-parameter-one.md)
-- [When a first-kind Dickson polynomial permutes a finite field](permutation-criterion.md)
+- [When a first-kind Dickson polynomial at parameter one permutes a finite field](permutation-criterion.md)
+- [Permutation by a second-kind Dickson polynomial at parameter zero](second-kind-zero-permutation.md)
 - [Frobenius powers from multiplying a Dickson index](frobenius-multiples-of-the-index.md)
 - [Paired Chebyshev factorizations from Dickson rescaling](paired-chebyshev-factorizations.md)
 
