@@ -118,7 +118,8 @@ the uncontracted, double-counted finite sum is derived here. -/
 theorem count_mul_pow_eq_skeleton_sum (normalOnly : Bool) (k n : ℕ) :
     Nat.card (LabelledNetworks normalOnly k n) * 2 ^ k =
       ∑ t : LabelledArborescences n,
-        Nat.card {g : LabelledNetworks normalOnly k n // g.val.1 = t.val.1 ∧ t.val.2 ≤ g.val.2} := by
+        Nat.card {g : LabelledNetworks normalOnly k n //
+          g.val.1 = t.val.1 ∧ t.val.2 ≤ g.val.2} := by
   classical
   have eqc := Nat.card_congr (exchange normalOnly k n)
   rw [Nat.card_sigma, Nat.card_sigma] at eqc
