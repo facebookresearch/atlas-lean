@@ -21,6 +21,10 @@ The schema `R(A, B, C, D)` (attributes `0, 1, 2, 3`) with `F = {AB → C, C → 
   not; the closure witness for `A` satisfies `F` and violates `A → B`.
 * The candidate keys are `AB`, `BC` and `BD`; `ABC` is a superkey but not a candidate key;
   `findKey` returns `BD`.
+* Saturated sets: `ACD` (that is, `C⁺`), `AD` and `ABCD` are saturated, and so is the
+  intersection of `ACD` and `AD`; `A ∈ C⁺`, so `F` entails `C → A`. Over two attributes, the
+  family `{∅, {0}, {1}, {0, 1}}` is the family of saturated sets of some set of dependencies, and
+  `{{0}, {1}, {0, 1}}` is not, since it lacks `{0} ∩ {1} = ∅`.
 -/
 
 @[expose] public section
@@ -65,5 +69,27 @@ example : findKey F (List.finRange 4) = {1, 3} := by decide
 
 example : IsCandidateKey F (findKey F (List.finRange 4)) :=
   findKey_isCandidateKey F (List.mem_finRange)
+
+example : attrClosure F {0, 2, 3} = {0, 2, 3} := by decide
+
+example : Entails F ⟨{2}, {0}⟩ := mem_attrClosure_iff_entails.mp (by decide)
+
+example : attrClosure F Finset.univ = Finset.univ := attrClosure_univ F
+
+example : attrClosure F ({0, 2, 3} ∩ {0, 3}) = {0, 2, 3} ∩ {0, 3} :=
+  attrClosure_inter_eq (by decide) (by decide)
+
+/-- `{∅, {0}, {1}, {0, 1}}` contains all attributes and is closed under intersection. -/
+example : ∃ H : Finset (FD (Fin 2)), {X | attrClosure H X = X} =
+    ↑({∅, {0}, {1}, Finset.univ} : Finset (Finset (Fin 2))) :=
+  (exists_fds_fixedPoints_iff _).mpr ⟨by simp, by simp only [Finset.coe_insert,
+    Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]; decide⟩
+
+/-- `{{0}, {1}, {0, 1}}` is not closed under intersection. -/
+example : ¬ ∃ H : Finset (FD (Fin 2)), {X | attrClosure H X = X} =
+    ↑({{0}, {1}, Finset.univ} : Finset (Finset (Fin 2))) := fun h => by
+  have := ((exists_fds_fixedPoints_iff _).mp h).2 {0} (by simp) {1} (by simp)
+  revert this
+  decide
 
 end Cslib.Databases.FunctionalDependenciesTests
