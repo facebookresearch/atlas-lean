@@ -25,7 +25,7 @@ Differentiating the first equation turns it into the first-order system
 `M S' = -(1 - α) (F(S, I) I)' - α F(S, I) I`, `I' = F(S, I) I`, along which
 `P(S, I) = M S + α I + (1 - α) (β - γ - β I / (S + I)) I` is conserved. Solving `P(S, I) = P`
 for `S` gives `S = g(I)`, with `g` explicit, and leaves the scalar equation
-`I' = (β - γ - β I / (g(I) + I)) I`, whose nonzero equilibrium is the endemic level
+`I' = (β - γ - β I / (g(I) + I)) I`, whose equilibria are `0` and the endemic level
 `E = (β - γ) P / (α (β - γ) + M γ)`.
 
 This file defines the model, its solutions (absolutely continuous, with the equations holding
@@ -91,10 +91,10 @@ Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, system (12)
 def netRate (β γ S I : ℝ) : ℝ :=
   β * S / (S + I) - γ
 
-/-- **Conserved quantity** of the first-order system,
-`P(S, I) = M S + α I + (1 - α) (β - γ - β I / (S + I)) I`; its value `P(S₀, I₀)` at the initial
-data is the source's `P_α(S₀, I₀)`. With Lean's convention `x / 0 = 0` the quotient is `0` when
-`S + I = 0`.
+/-- **The quantity `P(S, I) = M S + α I + (1 - α) (β - γ - β I / (S + I)) I`**, which the source
+shows to be constant along solutions of the first-order system; its value `P(S₀, I₀)` at the
+initial data is the source's `P_α(S₀, I₀)`. With Lean's convention `x / 0 = 0` the quotient is `0`
+when `S + I = 0`.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Theorem 2 and equation (19). -/
 def conservedQuantity (M α β γ S I : ℝ) : ℝ :=
@@ -103,7 +103,7 @@ def conservedQuantity (M α β γ S I : ℝ) : ℝ :=
 /-- **Susceptibles as a function of the infected**,
 `g(x) = (-B x + P / 2 + √((B x - P / 2)² - C x² + M P x)) / M` with
 `B = (α + M + (1 - α) (β - γ)) / 2` and `C = M (α - (1 - α) γ)`, where `P` stands for the value of
-the conserved quantity. Lean's `√` is `0` on negative numbers, and with `x / 0 = 0` the value is
+the quantity `P(S, I)`. Lean's `√` is `0` on negative numbers, and with `x / 0 = 0` the value is
 `0` when `M = 0`.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Theorem 2 (the function
@@ -113,16 +113,19 @@ def susceptibleOfInfected (M α β γ P x : ℝ) : ℝ :=
   let C := M * (α - (1 - α) * γ)
   (-(B * x) + P / 2 + √((B * x - P / 2) ^ 2 - C * x ^ 2 + M * P * x)) / M
 
-/-- **Reduced vector field** `f(x) = (β - γ - β x / (g(x) + x)) x`, where `g` is
-`susceptibleOfInfected M α β γ P`: the right-hand side of the scalar equation for the infected
-class. With Lean's convention `x / 0 = 0` the quotient is `0` when `g(x) + x = 0`.
+/-- **Reduced vector field** `f(x) = (β - γ - β x / (g(x) + x)) x`, the right-hand side of the
+scalar equation for the infected class, where
+`g(x) = (-B x + P / 2 + √((B x - P / 2)² - C x² + M P x)) / M` with
+`B = (α + M + (1 - α) (β - γ)) / 2` and `C = M (α - (1 - α) γ)` is the susceptibles as a function of
+the infected, for the value `P` of the quantity `P(S, I)`. With Lean's conventions `√y = 0` for
+`y < 0` and `x / 0 = 0`, the quotient is `0` when `g(x) + x = 0`.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, equation (17). -/
 def reducedField (M α β γ P x : ℝ) : ℝ :=
   (β - γ - β * x / (susceptibleOfInfected M α β γ P x + x)) * x
 
-/-- **Endemic level** `E = (β - γ) P / (α (β - γ) + M γ)`, for the value `P` of the conserved
-quantity; it is `0` when `α (β - γ) + M γ = 0`, by Lean's convention `x / 0 = 0`.
+/-- **Endemic level** `E = (β - γ) P / (α (β - γ) + M γ)`, for the value `P` of the quantity
+`P(S, I)`; it is `0` when `α (β - γ) + M γ = 0`, by Lean's convention `x / 0 = 0`.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Proposition 1 (`E_α`, with
 `P = P_α(S₀, I₀)`). -/
@@ -132,9 +135,10 @@ def endemicLevel (M α β γ P : ℝ) : ℝ :=
 /-- **Solution of the Caputo–Fabrizio system.** `(S, I)` solves, for `t ≥ 0`,
 `ᶜᶠDᵅ S(t) = -F(S(t), I(t)) I(t)`, `I' = F(S, I) I`, `S(0) = S₀`, `I(0) = I₀`, where `ᶜᶠDᵅ` is the
 Caputo–Fabrizio derivative of order `α` with lower terminal `0` and scaling factor `M`, and
-`F(S, I) = β S / (S + I) - γ`. Here `S` and `I` are absolutely continuous on `[0, T]` for every
-`T ≥ 0`, the fractional equation holds at every `t ≥ 0`, and the equation for `I` holds at almost
-every `t ≥ 0`, with a two-sided derivative.
+`F(S, I) = β S / (S + I) - γ` (`-γ` where `S + I = 0`, by Lean's convention `x / 0 = 0`). Here
+`S` and `I` are absolutely continuous on `[0, T]` for every `T ≥ 0`, the fractional equation holds
+at every `t ≥ 0`, and the equation for `I` holds at almost every `t ≥ 0`, with a two-sided
+derivative.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, system (12). -/
 structure IsCaputoFabrizioSolution (M α β γ S₀ I₀ : ℝ) (S I : ℝ → ℝ) : Prop where
@@ -157,7 +161,8 @@ structure IsCaputoFabrizioSolution (M α β γ S₀ I₀ : ℝ) (S I : ℝ → �
 
 /-- **Solution of the first-order system.** `(S, I)` solves, for `t ≥ 0`,
 `M S' = -(1 - α) (F(S, I) I)' - α F(S, I) I`, `I' = F(S, I) I`, `S(0) = S₀`, `I(0) = I₀`, where
-`F(S, I) = β S / (S + I) - γ`. Here `S`, `I` and the product `F(S, I) I`, which the system
+`F(S, I) = β S / (S + I) - γ` (`-γ` where `S + I = 0`, by Lean's convention `x / 0 = 0`). Here
+`S`, `I` and the product `F(S, I) I`, which the system
 differentiates, are absolutely continuous on `[0, T]` for every `T ≥ 0`, and both equations hold
 at almost every `t ≥ 0`, with two-sided derivatives.
 
@@ -186,8 +191,9 @@ structure IsFirstOrderSolution (M α β γ S₀ I₀ : ℝ) (S I : ℝ → ℝ) 
 
 /-- **Solution of the scalar equation.** `I` solves `I' = f(I)`, `I(0) = I₀`, for `t ≥ 0`, where
 `f(x) = (β - γ - β x / (g(x) + x)) x` is the reduced vector field for the value `P` of the
-conserved quantity: `I` is absolutely continuous on `[0, T]` for every `T ≥ 0` and the equation
-holds at almost every `t ≥ 0`, with a two-sided derivative.
+quantity `P(S, I)`, with the quotient `0` where `g(x) + x = 0` by Lean's convention `x / 0 = 0`:
+`I` is absolutely continuous on `[0, T]` for every `T ≥ 0` and the equation holds at almost every
+`t ≥ 0`, with a two-sided derivative.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, equation (17). -/
 structure IsReducedSolution (M α β γ P I₀ : ℝ) (I : ℝ → ℝ) : Prop where
@@ -202,18 +208,22 @@ namespace Assumptions
 
 variable {M α β γ S₀ I₀ : ℝ}
 
-/-- Under the standing assumptions the order is positive. -/
+/-- Under the standing assumptions (`α < 1`, `β > 0`, `γ > 0`, `S₀ ≥ 0`, `I₀ ≥ 0`, `S₀ + I₀ > 0`,
+`γ < α / (1 - α)` and `α ≤ M`), the order is positive: `α > 0`. -/
 theorem order_pos (h : Assumptions M α β γ S₀ I₀) : 0 < α := by
   have h1 : 0 < 1 - α := by linarith [h.order_lt_one]
   have h2 := h.recovery_lt
   rw [lt_div_iff₀ h1] at h2
   nlinarith [mul_pos h.recovery_pos h1]
 
-/-- Under the standing assumptions the scaling factor is positive. -/
+/-- Under the standing assumptions (`α < 1`, `β > 0`, `γ > 0`, `S₀ ≥ 0`, `I₀ ≥ 0`, `S₀ + I₀ > 0`,
+`γ < α / (1 - α)` and `α ≤ M`), the scaling factor is positive: `M > 0`. -/
 theorem scaling_pos (h : Assumptions M α β γ S₀ I₀) : 0 < M :=
   h.order_pos.trans_le h.order_le_scaling
 
-/-- Under the standing assumptions the conserved quantity is positive at the initial data. -/
+/-- Under the standing assumptions (`α < 1`, `β > 0`, `γ > 0`, `S₀ ≥ 0`, `I₀ ≥ 0`, `S₀ + I₀ > 0`,
+`γ < α / (1 - α)` and `α ≤ M`), the quantity `P(S, I)` is positive at the initial data:
+`M S₀ + α I₀ + (1 - α) (β - γ - β I₀ / (S₀ + I₀)) I₀ > 0`. -/
 theorem conservedQuantity_pos (h : Assumptions M α β γ S₀ I₀) :
     0 < conservedQuantity M α β γ S₀ I₀ := by
   have hN := h.total_pos
@@ -237,8 +247,10 @@ theorem conservedQuantity_pos (h : Assumptions M α β γ S₀ I₀) :
     have hI : 0 < I₀ := by linarith
     nlinarith [mul_pos hc hI]
 
-/-- **Positivity of the endemic level.** If `β / γ > 1`, then
-`E = (β - γ) P_α / (α (β - γ) + M γ) > 0`, with `P_α = P(S₀, I₀)`.
+/-- **Positivity of the endemic level.** Under the standing assumptions (`α < 1`, `β > 0`, `γ > 0`,
+`S₀ ≥ 0`, `I₀ ≥ 0`, `S₀ + I₀ > 0`, `γ < α / (1 - α)` and `α ≤ M`), if `β / γ > 1`, then
+`E = (β - γ) P_α / (α (β - γ) + M γ) > 0`, where
+`P_α = M S₀ + α I₀ + (1 - α) (β - γ - β I₀ / (S₀ + I₀)) I₀`.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Proposition 1. -/
 theorem endemicLevel_pos (h : Assumptions M α β γ S₀ I₀) (hR : 1 < β / γ) :
@@ -265,9 +277,9 @@ theorem div_mul_endemicLevel {M α β γ : ℝ} (P : ℝ) (hβγ : β ≠ γ) :
   · simp [hD]
   · field_simp
 
-/-- **The case `α = 1`.** With `α = 1` and the scaling factor `M(1) = 1`, the conserved quantity
-at the initial data is `N = S₀ + I₀` and, if `N ≥ 0`, the function `g` is `g(x) = N - x` for
-every real `x`: the relation `S = g(I)` is the classical `S = N - I`.
+/-- **The case `α = 1`.** With `α = 1` and the scaling factor `M(1) = 1`, the function `g` built
+from the value `P(S₀, I₀)` of the quantity `P(S, I)` is `g(x) = N - x` for every real `x`, where
+`N = S₀ + I₀ ≥ 0`; so `S = g(I)` reads `S = N - I`.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, proof of Theorem 2. -/
 theorem susceptibleOfInfected_one (β γ : ℝ) {S₀ I₀ : ℝ} (hN : 0 ≤ S₀ + I₀) (x : ℝ) :
