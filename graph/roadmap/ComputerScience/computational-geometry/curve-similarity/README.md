@@ -11,7 +11,7 @@ The discrete and continuous Fréchet distance between polygonal curves: definiti
 - [Fréchet distance between two segments](frechet-distance-between-two-segments.md)
 - [Deciding whether the Fréchet distance is at most δ](deciding-whether-the-frechet-distance-is-at-most-delta.md)
 - [Computing the Fréchet distance of polygonal curves](computing-the-frechet-distance-of-polygonal-curves.md)
-- [No strongly subquadratic Fréchet algorithm under the strong exponential time hypothesis](no-strongly-subquadratic-frechet-algorithm-under-the-strong-exponential.md)
+- [Fréchet distance under the CNF-SAT hypothesis](frechet-sat-lower-bound/README.md)
 - [Curve Reparameterization](curve-reparameterization.md)
 - [Id](id.md)
 - [Id apply](id-apply.md)
