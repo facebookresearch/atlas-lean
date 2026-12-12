@@ -12,11 +12,17 @@ public import Domains.Biology.Dynamics.ToricSteadyStates
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import MathlibExt.LinearAlgebra.Matrix.IndependentLeftKernelRows
 public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Basis.Basic
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Type 1 complex-linear invariants
@@ -24,6 +30,10 @@ import Mathlib.Tactic.Positivity
 A steady state's vector of complex monomials lies in the kernel of the complex-to-species rate
 map. A type 1 invariant annihilates the projection of that entire kernel onto the chosen complexes,
 not just those vectors in it that arise from steady states.
+
+The PFK-2 application distinguishes a linear invariant from a proposed concentration bound.
+At the fixed rates `k₁₈ = 2` and `kᵢ = 1` for all other reactions, the invariant still holds,
+but `pfk_exists_positive_steadyState_with_f6p` realizes every F6P concentration at least three.
 -/
 
 @[expose] public section
@@ -225,5 +235,46 @@ theorem pfk_four_term_invariant (k : ℕ → ℝ) {w : Fin 14 → ℝ} (hw : (pf
   have h₄ := congrFun hw (3 : Fin 8)
   norm_num [pfkRateMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] at h₂ h₃ h₄
   linear_combination -h₂ - h₃ - h₄
+
+private noncomputable def pfkState (s p : ℝ) : Fin 8 → ℝ :=
+  ![p, s, 2 * s * (p + 5), s * p * (p + 4), (4 * p + 10) * s + 6 * p + 20,
+    p * ((2 * p + 6) * s + 3 * p + 10), 6 * p + 20, p * (3 * p + 10)]
+
+private noncomputable def pfkResidual (s p : ℝ) : ℝ :=
+  (10 - p ^ 2) * s - 2 * p * (3 * p + 10)
+
+-- In the proposed family the eight species balances reduce to one scalar equation.
+private theorem pfk_balances (s p : ℝ) :
+    (pfkRateMatrix (fun i => if i = 18 then 2 else 1)).mulVec (pfkMonomials (pfkState s p)) =
+      ![pfkResidual s p, -pfkResidual s p, 0, 0, 0, 0, 0, 0] := by
+  funext i
+  fin_cases i <;>
+    norm_num [pfkRateMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, pfkMonomials,
+      pfkState, pfkResidual] <;> ring
+
+/-- In the PFK-2/FBPase-2 network of Figure 4, fix the eighteenth rate to 2 and all other
+reaction rates to 1. For every real `s ≥ 3`, there is a steady state of the full eight-species
+mass-action system with all concentrations strictly positive and F6P concentration (`x 1`)
+equal to `s`. In particular, no upper bound depending only on these rates can hold for F6P.
+
+Sources: Karp, Pérez Millán, Dasgupta, Dickenstein and Gunawardena, “Complex-linear invariants
+of biochemical networks”, arXiv:1207.3453v1, Figure 4 and Supplement §5.3 (p. 29) for the
+model. The counterexample to the bound stated after Corollary 2 (p. 15) is derived here. -/
+theorem pfk_exists_positive_steadyState_with_f6p {s : ℝ} (hs : 3 ≤ s) :
+    ∃ x : Fin 8 → ℝ, (∀ i, 0 < x i) ∧ x 1 = s ∧
+      (pfkRateMatrix (fun i => if i = 18 then 2 else 1)).mulVec (pfkMonomials x) = 0 := by
+  have h₁ : 0 ≤ pfkResidual s 1 := by unfold pfkResidual; linarith
+  have h₄ : pfkResidual s 4 ≤ 0 := by unfold pfkResidual; linarith
+  have hc : Continuous (pfkResidual s) := by unfold pfkResidual; fun_prop
+  obtain ⟨p, hp, he⟩ := intermediate_value_Icc' (by norm_num : (1 : ℝ) ≤ 4) hc.continuousOn
+    (show (0 : ℝ) ∈ Set.Icc (pfkResidual s 4) (pfkResidual s 1) from ⟨h₄, h₁⟩)
+  have hp' : 0 < p := lt_of_lt_of_le zero_lt_one hp.1
+  have hs' : 0 < s := by linarith
+  refine ⟨pfkState s p, ?_, rfl, ?_⟩
+  · intro i
+    fin_cases i <;> dsimp [pfkState] <;> positivity
+  · rw [pfk_balances, he, neg_zero]
+    funext i
+    fin_cases i <;> rfl
 
 end Domains.Biology.SystemsBiology.ComplexLinearInvariants
