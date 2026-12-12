@@ -14,6 +14,8 @@ Let $\Sigma$ be a finite alphabet, $\mathcal G$ a class of string relations over
 
 - [Guessing disjuncts of the assertions on the last assigned variable preserves path feasibility](guessing-disjuncts-of-the-assertions-on-the-last-assigned-variable.md)
 - [Eliminating the last assignment by a pre-image preserves path feasibility](eliminating-the-last-assignment-by-a-pre-image.md)
+- [Path feasibility of a symbolic execution without assignments](path-feasibility-of-a-symbolic-execution-without-assignments.md)
+- [The product automaton recognises the intersection](the-product-automaton-recognises-the-intersection.md)
 - [Emptiness of NFAs is decidable](../encoded-finite-automata/tm2-decidable-language-eq-zero.md)
 
 ## Remarks
@@ -22,4 +24,4 @@ The source's claims beyond the statement above. Remark 3.7 (Section 3): "Theorem
 
 ## Sources
 
-- T. Chen, M. Hague, A. W. Lin, P. Rümmer and Z. Wu, "Decision procedures for path feasibility of string-manipulating programs with complex operations", Proceedings of the ACM on Programming Languages 3 (POPL), Article 49, 2019, doi:[10.1145/3290362](https://doi.org/10.1145/3290362); full version arXiv:1811.03167v1, <https://arxiv.org/abs/1811.03167v1>: Section 2 (the product $A_1 \times A_2$ of finite automata, with $L(A_1 \times A_2) = L(A_1) \cap L(A_2)$), Section 3 (the conditions RegMonDec and RegInvRel, Theorem 3.5 with its proof, Example 3.6 and Remark 3.7), and the paragraph after Theorem 5.9.
+- T. Chen, M. Hague, A. W. Lin, P. Rümmer and Z. Wu, "Decision procedures for path feasibility of string-manipulating programs with complex operations", Proceedings of the ACM on Programming Languages 3 (POPL), Article 49, 2019, doi:[10.1145/3290362](https://doi.org/10.1145/3290362); full version arXiv:1811.03167v1, <https://arxiv.org/abs/1811.03167v1>: Section 3 (the conditions RegMonDec and RegInvRel, Theorem 3.5 with its proof, Example 3.6 and Remark 3.7), and the paragraph after Theorem 5.9.
