@@ -10,7 +10,7 @@ and assuming independence across the $m$ variants, $\prod_\mu (1 - L_\mu(v))$ is
 
 $$c_v = \frac{1}{m}\Bigl(-\log \prod_{\mu \in M}\bigl(1 - L_\mu(v)\bigr)\Bigr) \ \ge\ 0,$$
 
-with the conventions $\log 0 = 0$ and $c_v = 0$ when $m = 0$, so that $c_v$ is the source's finite score exactly when $m \ge 1$ and $L_\mu(v) < 1$ for every variant $\mu$.
+with the conventions $\log 0 = 0$ and $c_v = 0$ when $m = 0$, so that $c_v$ is the source's reliability score $\omega_v$ (Eq. (5)) exactly when $m \ge 1$ and $L_\mu(v) < 1$ for every variant $\mu$.
 
 **Theorem (vertex-cover formulation).** Let $I$ be a family of patterns and let $V \setminus I$ be the set of the other patterns. Then:
 
@@ -21,8 +21,6 @@ with the conventions $\log 0 = 0$ and $c_v = 0$ when $m = 0$, so that $c_v$ is t
 
 $$\min \sum_{i \in V} c_i x_i \quad \text{subject to}\quad x_i + x_j \ge 1 \ \ \forall (i, j) \in E, \qquad x_i \in \{0, 1\}.$$
 
-The source's reliability score is $\omega_v = m\,c_v$ (it also normalizes by $m$ in practice); scaling all weights by a positive factor changes none of the optimal families.
-
 Related pages: [Compatible clusters are nested or disjoint](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-nested-or-disjoint.md); [Perfect phylogeny and the four-gamete condition](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md).
 
 ## Expansion
@@ -31,7 +29,7 @@ A set $X$ is a vertex cover exactly when no edge has both ends outside $X$, i.e.
 
 ## Remarks
 
-The source's claims beyond the statement above. On the probabilities $p_{\mu,s}$: "we extract posterior probabilities for the presence and absence of a variant in a sample from a Bayesian binomial likelihood model of error-prone sequencing." (Methods, "Bayesian inference model".) On hardness: "In the Supplementary Information we prove that finding these mutation patterns is equivalent to solving the Minimum Vertex Cover problem; one of Karp's original 21 NP-complete problems" and "We prove that an approximation algorithm that would guarantee that its solution is at most 36.06% worse than the optimal solution cannot exist unless the complexity class P=NP (Supplementary Methods, Theorem 1)." (Methods, "Identifying evolutionarily compatible mutation patterns".) On the tree: "In quadratic time of the input size we construct a unique phylogeny" from the compatible patterns once each variant is assigned to its most likely compatible pattern. (Methods, "Inferring evolutionary trees".)
+The source's claims beyond the statement above. On the probabilities $p_{\mu,s}$: "we extract posterior probabilities for the presence and absence of a variant in a sample from a Bayesian binomial likelihood model of error-prone sequencing." (Methods, "Bayesian inference model".) On hardness: "In the Supplementary Information we prove that finding these mutation patterns is equivalent to solving the Minimum Vertex Cover problem; one of Karp's original 21 NP-complete problems" and "We prove that an approximation algorithm that would guarantee that its solution is at most 36.06% worse than the optimal solution cannot exist unless the complexity class P=NP (Supplementary Methods, Theorem 1)." (Methods, "Identifying evolutionarily compatible mutation patterns".) On the tree: "In quadratic time ($O(n \cdot m)$) of the input size we construct a unique phylogeny where $n$ is the number of samples and $m$ is the total number of distinct variants", once the variants are assigned to their most likely evolutionarily compatible patterns. (Methods, "Inferring evolutionary trees".)
 
 ## Sources
 
