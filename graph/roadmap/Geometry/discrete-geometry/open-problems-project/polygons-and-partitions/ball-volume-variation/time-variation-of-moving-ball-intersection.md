@@ -13,9 +13,14 @@ where $W_{ij}^{+}$ is evaluated for the cells at time $t$ and the measure is Euc
 - [Euclidean volume](../../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), in the ambient space and in the wall hyperplanes.
 - [Truncated walls of power cells](truncated-walls-of-power-cells.md), for the farthest-point walls.
 
+## Proof depends on
+
+- [Outward normals at the walls of truncated power cells](outward-normals-at-power-cell-walls.md), for the sign of the wall terms through the farthest-point outward normal.
+- The boundary-flux formula for the derivative of the volume of the intersection of the moving balls, as in Csikós's argument for unions.
+
 ## Expansion
 
-Separate the boundary-flux argument for the common intersection from the conversion to the wall sum with the farthest-point outward-normal sign in property (iv). Settle the wall convention at ties where a nonempty farthest-point cell has empty interior.
+A good expansion adds a page for the boundary-flux formula for an intersection of moving balls from a source that states it, and settles the wall convention at times when a nonempty farthest-point cell has empty interior, where the source's unrestricted statement of the formula cannot be used.
 
 ## Sources
 
