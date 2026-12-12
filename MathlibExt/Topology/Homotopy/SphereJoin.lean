@@ -183,10 +183,11 @@ local notation "L₂(" E "," F ")" => WithLp 2 (E × F)
 
 variable (E F) [Nontrivial E] [Nontrivial F] [ProperSpace E] [ProperSpace F]
 
-/-- **The join of two unit spheres is the unit sphere of their Euclidean sum.**
-In finite-dimensional nonzero real normed spaces, send the join segment at time
+/-- **The join of two unit spheres is the unit sphere of their square-sum.**
+For two nonzero proper real normed spaces, send the join segment at time
 $t$ from $x$ to $y$ to $(\sqrt{1-t}\,x,\sqrt t\,y)$. This is a homeomorphism
-onto the sphere for the square-sum norm. At time zero only $x$ remains, and at
+onto the sphere for the square-sum norm; neither norm need come from an inner product.
+At time zero only $x$ remains, and at
 one only $y$ remains. The target sphere is not taken in the product maximum norm.
 
 Source: The standard sphere case is posed as an exercise in A. Hatcher,
@@ -205,8 +206,9 @@ theorem orthogonal_segment (t : unitInterval) (x : S(E)) (y : S(F)) :
     (orthogonal E F (segment t x y)).val =
       WithLp.toLp 2 (Real.sqrt (1 - t.val) • x.val, Real.sqrt t.val • y.val) := by rfl
 
-/-- **Squared radius recovers the join parameter.** On the unit sphere of the
-square-sum space, the squared norm of the second component is exactly the time
+/-- **Squared radius recovers the join parameter.** For two nonzero proper real
+normed spaces, on the unit sphere of their square-sum the squared norm of the
+second component is exactly the time
 in the join. This holds at both collapsed ends as well as in the interior.
 
 Source: Derived here for the sphere join posed as an exercise in A. Hatcher,
@@ -222,9 +224,10 @@ private def sliceMap (t : unitInterval) : C(U E × U F,
     (cylinder.continuous.comp (continuous_const.prodMk continuous_id)).subtype_mk _⟩
 
 /-- **Every interior latitude of a sphere join is a product of the two spheres.**
-Fix a time $0<t<1$. In the square-sum sphere, the locus where the squared norm
-of the second component is $t$ is homeomorphic to the product of the two unit
-spheres. For two plane factors and $t=1/2$ this is the Clifford torus in the
+For two nonzero proper real normed spaces, fix a time $0<t<1$. In their square-sum
+sphere, the locus where the squared norm of the second component is $t$ is homeomorphic
+to the product of the two unit spheres. For two Euclidean planes at $t=1/2$, this
+is the round Clifford torus in the
 three-sphere, with both coordinate radii $1/\sqrt2$.
 
 Source: Derived here from the sphere-join problem posed as an exercise in A. Hatcher,
@@ -310,11 +313,13 @@ private lemma cap_right (r : ℝ) (hr : r < 1) (z : Band E F r) :
   change (‖z.val.val.fst‖ * ‖z.val.val.fst‖⁻¹) • _ = _
   rw [mul_inv_cancel₀ (norm_ne_zero_iff.mpr (first_ne hr z)), one_smul]; rfl
 
-/-- **Cutting off the far end of a sphere join leaves a sphere times a ball.**
-Inside the square-sum unit sphere, keep the points whose second component has
-norm at most $r$, where $0\le r<1$. This closed region is homeomorphic to the
-first unit sphere times the closed radius-$r$ ball in the second space. The
-chart retains that second vector, rather than just its norm or direction.
+/-- **A cap in a square-sum sphere is a sphere times a closed ball.**
+For $r<1$, the region where the second vector has norm at most $r$ is homeomorphic
+to the first unit sphere times the closed radius-$r$ ball in the second space; the
+chart retains the actual second vector. Both sides are empty for $r<0$. This describes
+a region of the join when the sphere-join identification applies. In contrast, if the
+second space is zero and the first has a unit vector, the literal join is empty while
+the radius-zero cap is nonempty.
 
 Source: Derived here from the sphere join posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -361,7 +366,8 @@ the two original circles remain as separate coordinate circles at the ends.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Chapter 0, Exercise 18, p. 19 (join defined on p. 9). -/
+edition, Chapter 0, Exercise 18, p. 19 (join defined on p. 9). The identification of the
+end circles with the two coordinate circles is derived here. -/
 def spheres (m n : ℕ) :
     Space (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)
       (sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) ≃ₜ
