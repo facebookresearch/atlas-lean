@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.AccessModel
+import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.PointSets
 
 /-! # Fixtures for the single-pointer binary search tree access model -/
 
@@ -154,5 +154,56 @@ example : ¬ Online peeking := by
   have h := online [3] [] [3]
   change ([[]] : List (List Primitive)) = [[.left, .parent]] at h
   cases h
+
+-- Visiting a child and returning to the root t times costs 1+2t; for every t>0 the
+-- geometric trace still contains just the same two points. The gap is unbounded in one row.
+private def laps : ℕ → List Primitive
+  | 0 => []
+  | t + 1 => .left :: .parent :: laps t
+
+private def lapVisits : ℕ → List (Fin 4)
+  | 0 => [3]
+  | t + 1 => 3 :: 1 :: lapVisits t
+
+private theorem lapWalk (t : ℕ) : Walk (laps t) root root (lapVisits t) := by
+  induction t with
+  | zero => exact .nil _
+  | succ t ih => exact .cons .left (.cons .parentOfLeft ih)
+
+example (t : ℕ) :
+    Serves original [3] [laps (t + 1)] original (2 * t + 3) ∧
+    TouchTrace original [3] [laps (t + 1)] original [{1, 3}] ∧
+    touchedSet ([{1, 3}] : List (Finset (Fin 4))) = {(2, 1), (4, 1)} := by
+  have len (j : ℕ) : (laps j).length = 2 * j := by
+    induction j with
+    | zero => rfl
+    | succ j ih => simp [laps, ih]; omega
+  have distinct (j : ℕ) : (lapVisits (j + 1)).toFinset = {1, 3} := by
+    induction j with
+    | zero => decide
+    | succ j ih =>
+      change (3 :: 1 :: lapVisits (j + 1)).toFinset = _
+      simp [ih]
+  have visited : (3 : Fin 4) ∈ lapVisits (t + 1) := List.mem_cons_self ..
+  refine ⟨⟨original, 0, ⟨root, root, _, rfl, rfl, lapWalk _, visited, rfl⟩, ⟨rfl, rfl⟩, ?_⟩,
+    ⟨original, root, root, _, rfl, rfl, lapWalk _, visited, rfl, (distinct _).symm, rfl⟩, ?_⟩
+  · rw [len]; omega
+  · decide +kernel
+
+-- A rotation keeps the cursor on the promoted key. The repeated request is a different
+-- point on the second row, but repeating the key during the rotation adds no point.
+example : TouchTrace original [1, 1] [[.left, .rotate, .right], []] rotated [{3, 1}, {1}] ∧
+    pointSet ([1, 1] : List (Fin 4)) = {(2, 1), (2, 2)} ∧
+    touchedSet ([{3, 1}, {1}] : List (Finset (Fin 4))) = {(4, 1), (2, 1), (2, 2)} := by
+  refine ⟨⟨rotated, root, demoted, [3, 1, 1, 3], rfl, rfl,
+    .cons .left (.cons .rotateLeftChild (.cons .right (.nil _))), by simp, rfl, by decide,
+    rotated, promoted, promoted, [1], rfl, rfl, .nil _, by simp, rfl, by decide, rfl⟩, ?_, ?_⟩
+  all_goals decide +kernel
+
+example : ∃ touches, TouchTrace original [] [] original touches ∧
+    (touchedSet touches).card = 0 := by
+  obtain ⟨ts, tr, _, hu⟩ := exists_touchedSet_cost_bounds
+    (show Serves original [] [] original 0 from ⟨rfl, rfl⟩)
+  exact ⟨ts, tr, Nat.eq_zero_of_le_zero hu⟩
 
 end Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
