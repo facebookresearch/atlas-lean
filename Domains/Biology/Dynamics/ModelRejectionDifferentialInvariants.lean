@@ -40,9 +40,11 @@ visibly unsolvable.
 * `taylor_multiplicative_noise`: for the multiplicative noise `x' = (1 + ε Z) ∘ x` the entry
   `φ(x')` has the first-order expansion `φ(x) + ε ∑ₖ (∂ₖ φ)(x) xₖ Zₖ + O(ε²)` (the derivative in `ε`
   at `0`, derived here).
+* `pvalue_bound_of_tail`: the `p`-value bound for `τ = σ_{n+1}([A', b'])` under the null from the
+  augmented-matrix test, the union bound and the Gaussian tail bound (derived here).
 * `IsHadamardNoise`: the noise model `A' - A = ε C ∘ Z` with independent standard Gaussian
-  entries `Z_{ij}`, which the source assumes (see below); the Gaussian tail bound for `C ∘ Z`, the
-  additivity formula and the resulting `p`-value bound are in `WantedExt`.
+  entries `Z_{ij}`, which the source assumes (see below); the Gaussian tail bound for `C ∘ Z` and
+  the additivity formula are in `WantedExt`.
 
 ## Modelling choices
 
@@ -226,6 +228,7 @@ theorem singularValue_augment_eq_zero_of_le (hmn : m ≤ n) (A : Matrix (Fin m) 
 section Noise
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -257,6 +260,106 @@ def IsHadamardNoiseVec (P : Measure Ω) (ε : ℝ) (c : Fin m → ℝ) (Z : Ω �
 squared Euclidean norm of a row or a column), which governs the tail of `C ∘ Z`. -/
 noncomputable def noiseScale (C : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   max (⨆ i, ∑ j, C i j ^ 2) (⨆ j, ∑ i, C i j ^ 2)
+
+/-- The operator norm of a one-column matrix is the Euclidean norm of the column. -/
+theorem norm_col_eq (v : Fin m → ℝ) :
+    ‖(Matrix.of fun j (_ : Fin 1) => v j : Matrix (Fin m) (Fin 1) ℝ)‖ =
+      ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin m))‖ := by
+  rw [Matrix.l2_opNorm_def]
+  change ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
+    (Matrix.of fun j (_ : Fin 1) => v j : Matrix (Fin m) (Fin 1) ℝ))‖ = _
+  have key : ∀ z : EuclideanSpace ℝ (Fin 1),
+      (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
+        (Matrix.of fun j (_ : Fin 1) => v j : Matrix (Fin m) (Fin 1) ℝ))) z =
+        z 0 • (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin m)) := by
+    intro z
+    ext j
+    simp [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, mul_comm]
+  have hz : ∀ z : EuclideanSpace ℝ (Fin 1), ‖z‖ = |z 0| := by
+    intro z
+    rw [EuclideanSpace.norm_eq]
+    simp [Real.sqrt_sq_eq_abs]
+  apply le_antisymm
+  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun z => ?_
+    rw [key, norm_smul, hz, Real.norm_eq_abs, mul_comm]
+  · have h := ContinuousLinearMap.le_opNorm (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
+        (Matrix.of fun j (_ : Fin 1) => v j : Matrix (Fin m) (Fin 1) ℝ)))
+      (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))
+    rw [key, hz] at h
+    simpa using h
+
+/-- **A computable `p`-value bound for the rejection statistic** (derived here from the Gaussian
+tail bound). Under the null hypothesis `b ∈ range A` and the noise `A' - A = ε C ∘ Z`,
+`b' - b = ε c ∘ Z_b` (`ε > 0`), suppose that `C ∘ Z` and the one-column matrix `c ∘ Z_b` satisfy
+the Gaussian tail bound of the source, `P (‖C ∘ Z‖ ≥ t) ≤ (m + n) exp (−t² / (2σ²))` and its
+analogue for the column (`gaussian_hadamard_tail` in `WantedExt` for independent standard Gaussian
+`Z`, `Z_b`).
+Then the statistic `τ = σ_{n+1}([A', b'])` satisfies, for every `x ≥ 0`,
+`P (τ ≥ x) ≤ (m + n) exp (−x² / (8 ε² σ²(C))) + (m + 1) exp (−x² / (8 ε² σ²(c)))`.
+The proof is the augmented-matrix test, the union bound over the events `‖A' - A‖ ≥ x / 2` and
+`‖b' - b‖ ≥ x / 2`, and the two tail bounds; the source obtains sharper explicit bounds by
+convolving the two noise terms.
+
+Source: Harrington, Ho and Meshkat (2019), Section 4.3 (the form of the bound is derived here). -/
+theorem pvalue_bound_of_tail
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (hnull : ∃ κ : Fin n → ℝ, A *ᵥ κ = b)
+    (P : Measure Ω) {ε : ℝ} (hε : 0 < ε)
+    (C : Matrix (Fin m) (Fin n) ℝ) (Z A' : Ω → Matrix (Fin m) (Fin n) ℝ)
+    (hA : ∀ ω, A' ω - A = ε • (C ⊙ Z ω))
+    (c : Fin m → ℝ) (Zb b' : Ω → Fin m → ℝ) (hb : ∀ ω j, b' ω j - b j = ε * (c j * Zb ω j))
+    (htailA : ∀ t : ℝ, 0 ≤ t → P {ω | t ≤ ‖C ⊙ Z ω‖} ≤
+      ENNReal.ofReal ((m + n) * Real.exp (-(t ^ 2) / (2 * noiseScale C))))
+    (htailb : ∀ t : ℝ, 0 ≤ t →
+      P {ω | t ≤ ‖(Matrix.of fun j (_ : Fin 1) => c j * Zb ω j : Matrix (Fin m) (Fin 1) ℝ)‖} ≤
+        ENNReal.ofReal ((m + 1) * Real.exp (-(t ^ 2) /
+          (2 * noiseScale (Matrix.of fun j (_ : Fin 1) => c j : Matrix (Fin m) (Fin 1) ℝ)))))
+    {x : ℝ} (hx : 0 ≤ x) :
+    P {ω | x ≤ (Matrix.toEuclideanLin (augment (A' ω) (b' ω))).singularValues n} ≤
+      ENNReal.ofReal ((m + n) * Real.exp (-(x ^ 2) / (8 * ε ^ 2 * noiseScale C)) +
+        (m + 1) * Real.exp (-(x ^ 2) / (8 * ε ^ 2 *
+          noiseScale (Matrix.of fun j (_ : Fin 1) => c j : Matrix (Fin m) (Fin 1) ℝ)))) := by
+  set t : ℝ := x / (2 * ε) with ht
+  have ht0 : 0 ≤ t := by positivity
+  have hscale : ∀ s : ℝ, -(t ^ 2) / (2 * s) = -(x ^ 2) / (8 * ε ^ 2 * s) := by
+    intro s
+    by_cases hs : s = 0
+    · simp [hs]
+    · rw [ht]; field_simp; ring
+  -- the pointwise inclusion
+  have hsub : {ω | x ≤ (Matrix.toEuclideanLin (augment (A' ω) (b' ω))).singularValues n} ⊆
+      {ω | t ≤ ‖C ⊙ Z ω‖} ∪
+        {ω | t ≤ ‖(Matrix.of fun j (_ : Fin 1) => c j * Zb ω j : Matrix (Fin m) (Fin 1) ℝ)‖} := by
+    intro ω hω
+    simp only [Set.mem_ofPred_eq] at hω
+    have h := augmented_test A (A' ω) (WithLp.toLp 2 b) (WithLp.toLp 2 (b' ω)) hnull
+    have h2 := hω.trans (h.1.trans h.2)
+    have hA' : ‖A' ω - A‖ = ε * ‖C ⊙ Z ω‖ := by
+      rw [hA ω, norm_smul, Real.norm_eq_abs, abs_of_pos hε]
+    have hb' : ‖(WithLp.toLp 2 (b' ω) : EuclideanSpace ℝ (Fin m)) - WithLp.toLp 2 b‖ =
+        ε * ‖(Matrix.of fun j (_ : Fin 1) => c j * Zb ω j : Matrix (Fin m) (Fin 1) ℝ)‖ := by
+      rw [norm_col_eq]
+      have : (WithLp.toLp 2 (b' ω) : EuclideanSpace ℝ (Fin m)) - WithLp.toLp 2 b =
+          ε • (WithLp.toLp 2 (fun j => c j * Zb ω j) : EuclideanSpace ℝ (Fin m)) := by
+        ext j; simpa using hb ω j
+      rw [this, norm_smul, Real.norm_eq_abs, abs_of_pos hε]
+    rw [hA', hb'] at h2
+    by_contra hcon
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at hcon
+    have h3 : ε * ‖C ⊙ Z ω‖ < x / 2 := by
+      have := mul_lt_mul_of_pos_left hcon.1 hε
+      rw [ht] at this; field_simp at this ⊢; linarith
+    have h4 : ε * ‖(Matrix.of fun j (_ : Fin 1) => c j * Zb ω j :
+      Matrix (Fin m) (Fin 1) ℝ)‖ < x / 2 := by
+      have := mul_lt_mul_of_pos_left hcon.2 hε
+      rw [ht] at this; field_simp at this ⊢; linarith
+    linarith
+  calc _ ≤ P ({ω | t ≤ ‖C ⊙ Z ω‖} ∪
+        {ω | t ≤ ‖(Matrix.of fun j (_ : Fin 1) => c j * Zb ω j : Matrix (Fin m) (Fin 1) ℝ)‖}) :=
+        measure_mono hsub
+    _ ≤ _ := measure_union_le _ _
+    _ ≤ _ := add_le_add (htailA t ht0) (htailb t ht0)
+    _ = _ := by
+        rw [hscale, hscale, ← ENNReal.ofReal_add (by positivity) (by positivity)]
 
 end Noise
 

@@ -12,17 +12,17 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.ModelRejectionDifferentialInvariants
 
 /-!
-# The Gaussian tail bound and the `p`-value bound of the parameter-free model rejection test
+# The Gaussian tail bound of the parameter-free model rejection test
 
 For the noise model `IsHadamardNoise` of
 `Domains.Biology.Dynamics.ModelRejectionDifferentialInvariants`:
 
 * `gaussian_hadamard_tail`: the tail bound `P (‖C ∘ Z‖ ≥ x) ≤ (m + n) exp (−x² / (2σ²))` for the
-  Hadamard product of a fixed matrix with a standard Gaussian matrix (Theorem 4.1);
+  Hadamard product of a fixed matrix with a standard Gaussian matrix (Theorem 4.1); the hypotheses
+  `htailA` and `htailb` of `pvalue_bound_of_tail` are its instances for `C` and for a one-column
+  matrix;
 * `gaussian_linear_combination_law`: the additivity formula `∑ₖ aₖ Zₖ = ‖a‖ Z` for independent
-  standard Gaussians, used to derive the noise model from multiplicative measurement noise;
-* `rejection_pvalue_bound`: the computable `p`-value bound for `τ = σ_{n+1}([A', b'])` under the
-  null hypothesis, from the augmented-matrix test and the tail bound.
+  standard Gaussians, with which the source motivates its noise model.
 
 ## References
 
@@ -66,27 +66,5 @@ theorem_wanted gaussian_linear_combination_law {K : ℕ} {Ω : Type*} [Measurabl
     (hindep : iIndepFun (fun k ω => Z ω k) P) (a : Fin K → ℝ) :
     HasLaw (fun ω => ∑ k, a k * Z ω k)
       (gaussianReal 0 ⟨∑ k, a k ^ 2, Finset.sum_nonneg fun k _ => sq_nonneg (a k)⟩) P
-
-/-- **A computable `p`-value bound for the rejection statistic.** Under the null hypothesis
-`b ∈ range A` and the Gaussian noise models `A' - A = ε C ∘ Z` and `b' - b = ε c ∘ Z_b`
-(`ε > 0`), the statistic `τ = σ_{n+1}([A', b'])` satisfies, for every `x ≥ 0`,
-`P (τ ≥ x) ≤ (m + n) exp (−x² / (8 ε² σ²(C))) + (m + 1) exp (−x² / (8 ε² ∑ⱼ cⱼ²))`.
-
-This is derived here from the augmented-matrix test (`augmented_test`: `τ ≤ ‖A' - A‖ + ‖b' - b‖`),
-the union bound over the events `‖A' - A‖ ≥ x / 2` and `‖b' - b‖ ≥ x / 2`, and the Gaussian tail
-bound (`gaussian_hadamard_tail`, for `b` the case of one column); the source obtains sharper
-explicit Gaussian-integral bounds `P₁(x) + P₂(x)` by convolving the two noise terms.
-
-Source: Harrington, Ho and Meshkat (2019), Section 4 (the form of the bound is derived here). -/
-theorem_wanted rejection_pvalue_bound {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (hnull : ∃ κ : Fin n → ℝ, A *ᵥ κ = b)
-    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {ε : ℝ} (hε : 0 < ε)
-    (C : Matrix (Fin m) (Fin n) ℝ) (Z : Ω → Matrix (Fin m) (Fin n) ℝ)
-    (A' : Ω → Matrix (Fin m) (Fin n) ℝ) (hA : IsHadamardNoise P ε C Z A A')
-    (c : Fin m → ℝ) (Zb : Ω → Fin m → ℝ) (b' : Ω → Fin m → ℝ)
-    (hb : IsHadamardNoiseVec P ε c Zb b b') {x : ℝ} (hx : 0 ≤ x) :
-    P {ω | x ≤ (Matrix.toEuclideanLin (augment (A' ω) (b' ω))).singularValues n} ≤
-      ENNReal.ofReal ((m + n) * Real.exp (-(x ^ 2) / (8 * ε ^ 2 * noiseScale C)) +
-        (m + 1) * Real.exp (-(x ^ 2) / (8 * ε ^ 2 * ∑ j, c j ^ 2)))
 
 end WantedExt.Biology.Dynamics.ModelRejectionDifferentialInvariantsWanted
