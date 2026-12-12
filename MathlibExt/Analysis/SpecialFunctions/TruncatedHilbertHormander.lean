@@ -21,7 +21,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 Let $H_{\varepsilon N}(x)=\frac1{\pi x}$ for $\varepsilon<|x|<N$ and $0$ otherwise. For
 $|x|\ge2|y|$ we have $\frac{|x|}2\le|x-y|\le\frac{3|x|}2$, so:
 * if $x$ and $x-y$ both lie in the shell, $|H_{\varepsilon N}(x-y)-H_{\varepsilon N}(x)|=
-  \frac{|y|}{\pi|x||x-y|}\le\frac{2|y|}{\pi x^2}$;
+  \frac{|y|}{\pi|x||x-y|}\le\frac{2|y|}{\pi x^2}$, the bound Bass gives for the untruncated
+  kernel on p. 360;
 * if exactly one of them does, the difference is at most $\frac2{\pi|x|}$ and $|x|$ lies in
   $[\frac{2\varepsilon}3,2\varepsilon]$ or in $[\frac{2N}3,2N]$.
 The first bound integrates to at most $2$ over $|x|\ge2|y|$, and each shell term to
@@ -88,8 +89,10 @@ integral there is at most $8$.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
 5.0, Exercise 24.8, p. 367, https://bass.math.uconn.edu/, for $\varepsilon\in(0,1)$ and
-$N\in(8,\infty)$, with Hörmander's condition as defined on p. 360. The explicit constant $8$,
-the removal of the restrictions on $\varepsilon$ and $N$, and the proof are derived here. -/
+$N\in(8,\infty)$, with Hörmander's condition as defined on p. 360. When $x$ and $x-y$ both lie
+in the shell, the bound $\frac{2|y|}{\pi|x|^2}$ is the one Bass gives on p. 360 for the kernel
+$\frac1{\pi x}$. The estimates where $x$ or $x-y$ crosses a cutoff, the explicit constant $8$,
+the integrability and the broader parameter range are derived here. -/
 theorem hormander_truncatedHilbertKernel {ε N : ℝ} (hε : 0 < ε) (hN : 0 < N) (y : ℝ) :
     IntegrableOn (fun x ↦ |truncatedHilbertKernel ε N (x - y) - truncatedHilbertKernel ε N x|)
         {x : ℝ | 2 * |y| ≤ |x|} ∧
