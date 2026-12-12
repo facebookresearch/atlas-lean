@@ -43,9 +43,7 @@ private theorem integrable_cont {f : I → ℝ} (h : Continuous f) : Integrable 
   h.integrable_of_hasCompactSupport (.of_compactSpace _)
 
 private theorem mass_cont (k : KernelType) : Continuous (mass k) := by
-  let l : KernelType := .ofNormedAddCommGroup (fun z => |k z|) k.continuous.abs ‖k‖ (fun z => by
-    simpa only [Real.norm_eq_abs, abs_abs] using k.norm_coe_le_norm z)
-  apply (kernelOperator l 1).continuous.congr
+  apply (kernelOperator k.normComp 1).continuous.congr
   intro x; rw [eval_row]; exact integral_congr_ae (ae_of_all _ fun t => by
     change |k (x, t)| * 1 = _; rw [mul_one])
 
