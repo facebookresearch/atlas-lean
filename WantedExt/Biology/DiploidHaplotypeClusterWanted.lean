@@ -84,7 +84,7 @@ ordered pairs of edges. Under Hardy–Weinberg equilibrium its initial probabili
 induced haploid HMM `inducedHMM G H`. A state `(e₁, e₂)` emits an observed genotype (an unordered
 pair of possibly missing alleles) with probability `1` if the genotype is `Consistent` with the
 alleles of `e₁` and `e₂`, and `0` otherwise. Alleles carry their marker index, so an allele of
-another marker in the genotype matches neither edge.
+the genotype matches an edge only if their marker indices agree.
 
 Source: S. R. Browning and B. L. Browning, "Rapid and Accurate Haplotype Phasing and Missing-Data
 Inference for Whole-Genome Association Studies By Use of Localized Haplotype Clustering",
@@ -162,8 +162,8 @@ https://doi.org/10.1086/521987 (PMC2265661), Methods section "Sampling from an H
 forward variables, backward sampling "from the diploid HMM conditional on the observed data",
 the sampled path as an ordered haplotype pair consistent with the genotypes, and the Viterbi
 algorithm for the most likely pair). The source does not prove the finiteness and nonemptiness of
-the edges, the layers and completeness in item 2, item 3, or the normalization of each sampling
-step. -/
+the edges, the layers and completeness in item 2, item 3, the case `L = 0` of item 4, or the
+normalization of each sampling step. -/
 public theorem_wanted diploidHMM_backwardSampling
     (t : ℕ) (A : Fin (t + 1) → Type*) (V : Type*) [Quiver V]
     (H : Multiset ((i : Fin (t + 1)) → A i)) (G : ClusterGraph (t + 1) A V)
