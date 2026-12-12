@@ -17,7 +17,7 @@ In the model of Lieberman, Hauert and Nowak (2005), $N$ individuals occupy the v
 
 ## Related topics
 
-- [Minimum fixation probability of the Moran process on graphs](minimum-fixation-probability-on-graphs.md)
+- [Minimum fixation probability of the Moran process on graphs](minimum-fixation-probability-of-the-moran-process.md)
 
 ## Sources
 
