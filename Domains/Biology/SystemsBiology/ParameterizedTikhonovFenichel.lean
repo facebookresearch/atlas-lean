@@ -207,6 +207,32 @@ theorem parameterizedReductionFormula (h : RegularAt Φ P μ v) :
     obtain ⟨hi, he⟩ := inverse_comp_annihilator_of_coprod hk L hL hLP
     exact ⟨hi, he.symm⟩
 
+/-- **Reduced equation from a left annihilator.** Let the finite-dimensional real spaces have
+`dim E = dim S + dim F`. At `v = γ(t)`, suppose `Φ,P,μ` are smooth at their respective points,
+`μ ∘ Φ` is locally zero, `DΦ(v)` and `P(x)` are injective and `Dμ(x)` is surjective at `x = Φ(v)`,
+and `J = D(P μ)(x)` has complementary kernel and image. Given any surjection `L : E → S` with
+`L J = 0`, a parameter curve with velocity `u` lifts at `t` to the ambient velocity `Q(x) h₁(x)`
+if and only if `u = (L DΦ(v))⁻¹ L h₁(x)`. The annihilator need not be smooth.
+
+Sources: Feliu, Kruff and Walcher, *Tikhonov–Fenichel Reduction for Parameterized Critical
+Manifolds*, Theorem 1(b,d), equations (8)–(10), doi:10.1007/s00332-020-09610-3. -/
+theorem hasDerivAt_projected_iff {γ : ℝ → S} {t : ℝ} {u : S} (hγ : HasDerivAt γ u t)
+    (h : RegularAt Φ P μ (γ t)) (L : E →L[ℝ] S) (hL : Surjective L)
+    (hLJ : L ∘L fderiv ℝ (fun x => P x (μ x)) (Φ (γ t)) = 0) (h₁ : E → E) :
+    HasDerivAt (Φ ∘ γ) (slowProjection P μ (Φ (γ t)) (h₁ (Φ (γ t)))) t ↔
+      u = (L ∘L fderiv ℝ Φ (γ t)).inverse (L (h₁ (Φ (γ t)))) := by
+  obtain ⟨_, _, _, _, hQR, _, _, _, hform⟩ := parameterizedReductionFormula h
+  have hR := (hform L hL hLJ).2
+  have hc := (h.2.1.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt t hγ
+  have hf := DFunLike.congr_fun hQR (h₁ (Φ (γ t)))
+  rw [hR] at hf
+  change fderiv ℝ Φ (γ t) ((L ∘L fderiv ℝ Φ (γ t)).inverse (L (h₁ (Φ (γ t))))) = _ at hf
+  constructor
+  · intro ha
+    exact h.2.2.2.2.2.1 ((hc.unique ha).trans hf.symm)
+  · intro hu
+    rwa [hu, hf] at hc
+
 /-- **Local solutions in parameter coordinates.** Let the finite-dimensional real parameter, fast
 and state spaces satisfy `dim E = dim S + dim F`. Near `v`, assume `Φ, P, μ` are smooth at the
 respective points, `μ ∘ Φ` vanishes locally, `DΦ` and `P` are injective, `Dμ` is onto, and the

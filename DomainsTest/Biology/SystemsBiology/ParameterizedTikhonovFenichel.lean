@@ -12,11 +12,14 @@ import Domains.Biology.SystemsBiology.ParameterizedTikhonovFenichel
 
 /-! # Tests of the parameterized reduction on a tilted fast fiber -/
 
+@[expose] public section
+
 open ContinuousLinearMap TikhonovFenichel
 open scoped Topology ContDiff
 
 private noncomputable def chart : ℝ →L[ℝ] ℝ × ℝ := inl ℝ ℝ ℝ
-private noncomputable def fast : ℝ →L[ℝ] ℝ × ℝ := (ContinuousLinearMap.id ℝ ℝ).prod (-(ContinuousLinearMap.id ℝ ℝ))
+private noncomputable def fast : ℝ →L[ℝ] ℝ × ℝ :=
+  (ContinuousLinearMap.id ℝ ℝ).prod (-(ContinuousLinearMap.id ℝ ℝ))
 private noncomputable def constraint : ℝ × ℝ →L[ℝ] ℝ := snd ℝ ℝ ℝ
 
 -- The fast Jacobian has negative eigenvalue -1, not an orthogonal fast fiber.

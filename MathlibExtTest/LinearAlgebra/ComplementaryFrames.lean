@@ -13,9 +13,12 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-! # A non-orthogonal coordinate frame -/
 
+@[expose] public section
+
 open ContinuousLinearMap
 
-private noncomputable def diagonal : ℝ →L[ℝ] ℝ × ℝ := (ContinuousLinearMap.id ℝ ℝ).prod (ContinuousLinearMap.id ℝ ℝ)
+private noncomputable def diagonal : ℝ →L[ℝ] ℝ × ℝ :=
+  (ContinuousLinearMap.id ℝ ℝ).prod (ContinuousLinearMap.id ℝ ℝ)
 
 private noncomputable def horizontal : ℝ →L[ℝ] ℝ × ℝ := inl ℝ ℝ ℝ
 
