@@ -29,6 +29,27 @@ example : mixed.IsRAF {false} :=
   (mixed.isRAF_iff_prune_eq _).2 ⟨by decide, by decide⟩
 example : ¬ mixed.IsRAF ∅ := fun h => Finset.not_nonempty_empty h.1
 
+-- Each singleton has a food catalyst. They are distinct irreducible RAFs with the same maxRAF.
+private def independent : CatalyticReactionSystem Bool Bool where
+  food := {false}
+  reactants _ := {false}
+  products r := {r}
+  catalysts _ := {false}
+
+private theorem independent_singleton (r : Bool) : independent.IsIrreducibleRAF {r} := by
+  have h : independent.IsRAF {r} := (independent.isRAF_iff_prune_eq _).2
+    ⟨Finset.singleton_nonempty _, by cases r <;> decide⟩
+  refine ⟨h, ?_⟩
+  intro T hT hsub
+  obtain ⟨x, hx⟩ := hT.1
+  have heq : x = r := Finset.mem_singleton.mp (hsub hx)
+  exact Finset.singleton_subset_iff.mpr (heq ▸ hx)
+
+example : independent.IsRAF ({false} ∪ {true}) :=
+  independent.isRAF_union (independent_singleton false).1 (independent_singleton true).1
+
+example : independent.maxRAF = Finset.univ := by decide
+
 -- Initially both reactants are present. Only the second reaction can make the first one's
 -- catalyst, and the second reaction has no catalyst of its own. Two rounds are necessary.
 private def cascade : CatalyticReactionSystem Bool Bool where
