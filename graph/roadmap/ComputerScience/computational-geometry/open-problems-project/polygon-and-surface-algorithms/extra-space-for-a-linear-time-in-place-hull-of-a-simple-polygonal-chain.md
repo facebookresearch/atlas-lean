@@ -19,8 +19,9 @@ The source's claims beyond the statement above. The problem as posed reads: "How
 the convex hull of a simple polygonal chain or simple polygon in linear time?" (Statement), and its status is "Solved"
 (Status/Conjectures). Brönnimann and Chan "present a simple self-contained solution that uses $O(\log n)$ space, and
 indicate how to improve it to $O(1)$ space with the same techniques used for stable partition", and add that "If the
-polygonal line is closed, then the problem admits a very simple solution which does not call for stable partitioning at
-all" (Abstract).
+points inside the convex hull can be discarded, then there is a truly simple solution that uses a single call to stable
+partition" and that "If the polygonal line is closed, then the problem admits a very simple solution which does not call for
+stable partitioning at all" (Abstract).
 
 ## Sources
 

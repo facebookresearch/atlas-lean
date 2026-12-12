@@ -1,8 +1,8 @@
 # In-place convex hull of a simple polygonal chain
 
 Let $A[1..n]$ be an array holding the $n$ vertices of a simple polygonal chain, open or closed (a [simple polygon](../../polygons-and-triangulations/simple-polygons.md)),
-in order along the chain. An *in-place* convex-hull algorithm for $A$ may rearrange the points within $A$, which it may
-overwrite, and outputs a number $h$ such that $A[1], \dots, A[h]$ are the vertices of the
+in order along the chain. An *in-place* convex-hull algorithm for $A$ rearranges the points within $A$, so that the resulting
+array is a permutation of the input, and outputs a number $h$ such that $A[1], \dots, A[h]$ are the vertices of the
 [convex hull](../../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md) of the points, in order along its
 boundary. Its *extra space* is the storage it uses beyond the array $A$; the array itself is not charged.
 
