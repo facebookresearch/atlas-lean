@@ -14,4 +14,6 @@ Let $\mathfrak h$ be a Cartan subalgebra of a finite-dimensional complex semisim
 
 ## Sources
 
-Source: Dietrich Burde, [*Lie algebras and representation theory*](https://homepage.univie.ac.at/Dietrich.Burde/papers/burde_70_lie_algebra_course.pdf) (2021 lecture notes, PDF SHA-256 `ce08b4ce95ce531ed057a4eec4d2a99bed2a9b5676755c621be87eb5f93282df`), §3.3, Remark 3.3.3, p. 100, and the PBW basis in Proposition 3.3.2(1) and proof, p. 99.
+Source: Dietrich Burde, *Lie algebras and representation theory* (2021 lecture notes), §3.3, Remark 3.3.3, p. 100, and Proposition 3.3.2(1) and proof, p. 99.
+
+Source: Alexander Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §8.2, Theorem 8.14(1) and its proof, p. 135, with §5.2, Corollary 5.14, p. 75. The theorem identifies the map on vectors; its PBW proof identifies the induced module with $U(\mathfrak n_-)\otimes\mathbb C_\lambda$ as a left $U(\mathfrak n_-)$-module.
