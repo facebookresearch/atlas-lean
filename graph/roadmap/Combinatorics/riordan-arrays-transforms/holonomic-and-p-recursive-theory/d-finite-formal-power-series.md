@@ -8,7 +8,7 @@ $$
 p_r(x)\, y^{(r)}(x) + p_{r - 1}(x)\, y^{(r - 1)}(x) + \cdots + p_0(x)\, y(x) = 0
 $$
 
-in $K[[x]]$. Equivalently, the $K(x)$-vector subspace of $K((x))$ spanned by all formal derivatives $\{y^{(m)} : m \in \mathbb{N}\}$ is finite-dimensional, and its dimension is the minimal order of a nonzero annihilating linear differential operator in $K[x]\langle D_x \rangle$.
+in $K[[x]]$, and **D-finite** if it is D-finite of order at most $r$ for some $r \in \mathbb{N}$. Equivalently, $y$ is D-finite if and only if the $K(x)$-vector subspace of $K((x))$ spanned by all formal derivatives $\{y^{(m)} : m \in \mathbb{N}\}$ is finite-dimensional; its dimension is then the least $r$ for which $y$ is D-finite of order at most $r$.
 
 ## Depends on
 

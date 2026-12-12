@@ -464,5 +464,110 @@ class Citations(unittest.TestCase):
         self.assertEqual(wiki.split_docstring(f"A group.\n\nSource: {citation}"), ("A group.", [citation]))
 
 
+# A docstring's Sources as a bulleted list, one item wrapped (as in #27007's upper bound).
+BULLETED = """**Upper Bound holds.** For $n \\ge 1$, $H(n) = O(n^{3/2})$.
+
+Sources:
+- P. Erdős, "On combinatorial problems concerning a theorem of Ramsey and van der Waerden",
+  Matematikai Lapok 14 (1963), 29–37: Theorem II, p. 31.
+- T. F. Bloom, Erdős Problem #1028, <https://www.erdosproblems.com/1028>, accessed 2026-12-06.
+- Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`."""
+
+
+class BulletedSources(unittest.TestCase):
+    def test_each_item_is_a_citation_of_its_own(self) -> None:
+        parts = wiki.docstring_parts(BULLETED)
+        self.assertEqual(parts.citations, [
+            'P. Erdős, "On combinatorial problems concerning a theorem of Ramsey and van der Waerden", Matematikai '
+            "Lapok 14 (1963), 29–37: Theorem II, p. 31.",
+            "T. F. Bloom, Erdős Problem #1028, <https://www.erdosproblems.com/1028>, accessed 2026-12-06.",
+            "Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`."])
+        self.assertEqual(parts.statement, "**Upper Bound holds.** For $n \\ge 1$, $H(n) = O(n^{3/2})$.")
+
+    def test_the_joined_form_is_kept_for_the_digest(self) -> None:
+        # Earlier runs joined the whole list into one citation; the docstring digest still reads that form.
+        joined = wiki.docstring_parts(BULLETED).joined_citations
+        self.assertEqual(len(joined), 1)
+        self.assertTrue(joined[0].startswith('- P. Erdős, "On combinatorial') and " - T. F. Bloom, " in joined[0])
+
+    def test_the_page_lists_one_source_per_item(self) -> None:
+        parts = wiki.docstring_parts(BULLETED)
+        target = wiki.Target(
+            book="MathlibExt", idx=0, title="Upper Bound holds", slug="upper-bound-holds", location="Combinatorics",
+            description=parts.statement, declaration="theorem", lean=None, statement=True, proof=False, names=[],
+            citations=parts.citations, path=wiki.ROADMAP / "Combinatorics/upper-bound-holds.md")
+        sources = wiki.render_target(target, None).split("## Sources\n\n", 1)[1]
+        self.assertEqual([line[:20] for line in sources.splitlines()],
+                         ["- P. Erdős, \"On comb", "- T. F. Bloom, Erdős", "- Formal Conjectures"])
+        self.assertNotIn("- - ", sources)
+
+    def test_a_sources_paragraph_that_is_no_list_stays_one_citation(self) -> None:
+        for doc in ("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.",
+                    "A group.\n\nSources: see\n- Book A\n- Book B"):
+            with self.subTest(doc=doc):
+                parts = wiki.docstring_parts(doc)
+                self.assertEqual(len(parts.citations), 1)
+                self.assertEqual(parts.citations, parts.joined_citations)
+
+
+class SourceClaims(unittest.TestCase):
+    DOC = ("**Lower bound.** Every colouring has imbalance at least $c\\,n^{3/2}$.\n\n"
+           'Source claims: Erdős and Spencer proved that "this is best possible up to the constant" (p. 31).\n\n'
+           "Source: P. Erdős, Matematikai Lapok 14 (1963).")
+
+    def target(self, doc: str) -> wiki.Target:
+        parts = wiki.docstring_parts(doc)
+        return wiki.Target(
+            book="MathlibExt", idx=0, title="Lower bound", slug="lower-bound", location="Combinatorics",
+            description=wiki.safe_math_markdown(wiki.page_body(parts.statement)), declaration="theorem", lean=None,
+            statement=True, proof=False, names=[], citations=parts.citations,
+            remarks=[wiki.remark_text(claim) for claim in parts.remarks],
+            path=wiki.ROADMAP / "Combinatorics/lower-bound.md")
+
+    def test_the_marked_paragraph_leaves_the_statement(self) -> None:
+        parts = wiki.docstring_parts(self.DOC)
+        self.assertEqual(parts.statement, "**Lower bound.** Every colouring has imbalance at least $c\\,n^{3/2}$.")
+        self.assertEqual(parts.remarks,
+                         ['Erdős and Spencer proved that "this is best possible up to the constant" (p. 31).'])
+        self.assertEqual(parts.citations, ["P. Erdős, Matematikai Lapok 14 (1963)."])
+
+    def test_remarks_follow_the_statement_with_the_opener_and_precede_its_dependencies(self) -> None:
+        page = wiki.render_target(self.target(self.DOC), None)
+        body = page.split("# Lower bound\n\n", 1)[1]
+        self.assertTrue(body.startswith(
+            "**Lower bound.** Every colouring has imbalance at least $c\\,n^{3/2}$.\n\n## Remarks\n\n"
+            "The source's claims beyond the statement above. Erdős and Spencer proved that \"this is best possible "
+            "up to the constant\" (p. 31).\n\n## Depends on\n"), body)
+        self.assertLess(body.index("## Depends on"), body.index("## Sources"))
+
+    def test_several_marked_paragraphs_are_one_section(self) -> None:
+        doc = "A statement.\n\nSource claims: First claim.\n\nSource claims: Second claim."
+        page = wiki.render_target(self.target(doc), None)
+        self.assertEqual(page.count("## Remarks"), 1)
+        self.assertIn("## Remarks\n\nThe source's claims beyond the statement above. First claim.\n\n"
+                      "Second claim.\n\n## Depends on", page)
+
+    def test_a_remark_opens_no_section_of_its_own(self) -> None:
+        page = wiki.render_target(self.target("A statement.\n\nSource claims: A claim.\n## Proof\nmore."), None)
+        self.assertNotIn("\n## Proof", page)
+        self.assertIn("\\## Proof", page)
+
+    def test_the_marker_counts_only_where_it_opens_a_paragraph(self) -> None:
+        for doc in ("A statement. Source claims: not a marker here.", "A statement.\n\nThe Source claims: x."):
+            with self.subTest(doc=doc):
+                parts = wiki.docstring_parts(doc)
+                self.assertEqual(parts.remarks, [])
+                self.assertEqual(parts.statement, doc)
+
+    def test_a_docstring_without_the_marker_renders_as_before(self) -> None:
+        # The statement and citations are those of the earlier split, and the page has no Remarks section.
+        for doc in ("A group.", "A group.\n\nSource: `Mathlib.GroupTheory.Sylow`.", "A.\n\nB.\n\nSources: Book."):
+            with self.subTest(doc=doc):
+                parts = wiki.docstring_parts(doc)
+                self.assertEqual((parts.statement, parts.citations), wiki.split_docstring(doc))
+                self.assertEqual(parts.remarks, [])
+                self.assertNotIn("## Remarks", wiki.render_target(self.target(doc), None))
+
+
 if __name__ == "__main__":
     unittest.main()
