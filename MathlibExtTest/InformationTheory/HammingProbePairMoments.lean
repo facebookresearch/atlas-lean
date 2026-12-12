@@ -16,7 +16,7 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
 §5.1, Definition 5.2, p. 133, defines relative Hamming distance as a fraction of coordinates.
 In §3.5.4, the proof of Proposition 3.28, p. 69, expands a variance into pair terms.
-The unnormalized probe distances and their low-weight reconstruction are local to this file.
+The unnormalized probe distances and their low-weight reconstruction are local to `MathlibExt.InformationTheory.HammingProbePairMoments`, which this file imports.
 <https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 
 open MathlibExt.InformationTheory.HammingProbePairMoments
