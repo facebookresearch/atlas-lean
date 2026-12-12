@@ -2,15 +2,15 @@
 
 A coefficient need not be unique for a particular comparison to be estimable. The certificate is a vector of weights on the observed rows, not an inverse of the design matrix.
 
-Let `$X$` be a fixed real `$n$`-by-`$p$` matrix and let `$Y$` be an integrable random response vector with `$\mathbb E_\beta Y=X\beta$` for every `$\beta\in\mathbb R^p$`. For a specified `$c\in\mathbb R^p$`, the linear function `$c^{\mathsf T}\beta$` is **estimable** if one fixed `$w\in\mathbb R^n$` gives `$\mathbb E_\beta(w^{\mathsf T}Y)=c^{\mathsf T}\beta$` for every `$\beta$`.
+Let $X$ be a fixed real $n$-by-$p$ matrix and let $Y$ be an integrable random response vector with $\mathbb E_\beta Y=X\beta$ for every $\beta\in\mathbb R^p$. For a specified $c\in\mathbb R^p$, the linear function $c^{\mathsf T}\beta$ is **estimable** if one fixed $w\in\mathbb R^n$ gives $\mathbb E_\beta(w^{\mathsf T}Y)=c^{\mathsf T}\beta$ for every $\beta$.
 
-**Theorem (row-space criterion).** The function `$c^{\mathsf T}\beta$` is estimable if and only if
+**Theorem (row-space criterion).** The function $c^{\mathsf T}\beta$ is estimable if and only if
 
 $$
 X^{\mathsf T}w=c\quad\text{for some }w\in\mathbb R^n.
 $$
 
-In other words, `$c$` belongs to the row space of `$X$`. Equivalently, any two coefficient vectors that give the same mean vector give the same value of `$c^{\mathsf T}\beta$`.
+In other words, $c$ belongs to the row space of $X$. Equivalently, any two coefficient vectors that give the same mean vector give the same value of $c^{\mathsf T}\beta$.
 
 ## Expansion
 
