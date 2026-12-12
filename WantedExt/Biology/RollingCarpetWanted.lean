@@ -102,7 +102,6 @@ public theorem_wanted exists_criticalReleaseRate {g : ℝ → ℝ → ℝ} {α �
         ∃ limitRate : ℝ, 0 < limitRate ∧ Tendsto (threshold c) atTop (𝓝 limitRate)) ∧
       (∀ L : ℝ, 0 < L → Tendsto (fun c => threshold c L) atBot atTop)
 
-
 /-- The bistable growth term of the killing-strategy problem (P₁) of Almeida, Leculier and
 Vauchelet: `g` is `C¹` on `[0, 1]`, vanishes at `0`, `α` and `1`, is negative on `(0, α)` and
 positive on `(α, 1)`, with `∂g(0) < 0`, `∂g(1) < 0`, `∂g(α) > 0` and `∫₀¹ g > 0`, so the natural
@@ -125,9 +124,9 @@ structure IsBistableReaction (g : ℝ → ℝ) (α : ℝ) : Prop where
 def IsBalancePoint (g : ℝ → ℝ) (α β : ℝ) : Prop :=
   β ∈ Set.Ioo α 1 ∧ ∫ u in (0 : ℝ)..β, g u = 0
 
-/-- A solution of the moving-frame problem (P₁) of Almeida, Leculier and Vauchelet with speed
-`c ≤ 0`, killing interval `(0, L)` and killing rate `μ`: a profile `u` with derivative `u'`, of
-class `C²` off `{0, L}`, with `0 ≤ u ≤ 1`, `-c u' - u'' = g(u)` outside `[0, L]`,
+/-- A solution of the moving-frame problem (P₁) of Almeida, Leculier and Vauchelet with speed `c`,
+killing interval `(0, L)` and killing rate `μ`: a profile `u` with derivative `u'`, twice
+differentiable off `{0, L}`, with `0 ≤ u ≤ 1`, `-c u' - u'' = g(u)` outside `[0, L]`,
 `-c u' - u'' = -μ u` inside it, `u(-∞) = 1` and `u(+∞) = 0`. -/
 def IsKillingCarpetWave (g : ℝ → ℝ) (μ c L : ℝ) (u u' : ℝ → ℝ) : Prop :=
   (∀ x, HasDerivAt u (u' x) x) ∧
