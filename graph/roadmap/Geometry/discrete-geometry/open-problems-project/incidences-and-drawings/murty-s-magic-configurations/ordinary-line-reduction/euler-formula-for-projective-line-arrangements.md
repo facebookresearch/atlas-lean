@@ -9,7 +9,7 @@ Let $\mathcal L$ be a finite set of at least two distinct lines in the real proj
 ## Proof depends on
 
 - [Spherical great-circle arrangements](../weighted-great-circle-arrangements/great-circle-arrangements.md)
-- [Euler's formula for graphs drawn on the sphere](../weighted-great-circle-arrangements/euler-formula-for-sphere-graphs.md)
+- [Euler's formula for graphs drawn on the sphere](../weighted-great-circle-arrangements/euler-formula-for-spherical-multigraphs.md)
 
 ## Expansion
 
