@@ -1,0 +1,17 @@
+# A short Theta path for an incoming Yao–Yao edge from the third or fifth cone
+
+Let $P$ be a finite set of distinct points in the plane and let $m\ge2$. Let $\alpha=\pi/(3m)$ and use the $6m$ cones of angle $\alpha$ of the [Yao graph](../directed-yao-graph.md) $Y_{6m}(P)$ and its [pruned graph](../incoming-pruning-in-a-yao-yao-graph.md) $YY_{6m}(P)$, with the same positive horizontal start ray as $\Theta_6(P)$ and cones that include their clockwise bounding ray. For distinct $a,b\in P$, $C_Y(a,b)$ is the cone of angle $\alpha$ with apex $a$ that contains $b$. Let $a,a',b'\in P$ be distinct, with the arc $a\to b'$ of $Y_{6m}(P)$ in $C_{\Theta1}(a)$, and the arc $a'\to b'$ of $YY_{6m}(P)$ with $a'\in C_Y(b',a)$, and with $a'\in C_{\Theta3}(a)\cup C_{\Theta5}(a)$. Then there is a path in $\Theta_6(P)$ from $a$ to $a'$ of length less than $\dfrac{4}{\sqrt3}\,|a'b'|\sin\alpha$.
+
+## Depends on
+
+- [The six-cone Theta graph](../six-cone-theta-graph.md)
+- [Directed Yao graphs on planar points](../directed-yao-graph.md)
+- [Incoming-edge pruning in a Yao–Yao graph](../incoming-pruning-in-a-yao-yao-graph.md), for the arc $a'\to b'$ kept by $b'$.
+
+## Proof depends on
+
+- [The six-cone Theta graph is a 2-spanner](../six-cone-theta-stretch-factor.md), for a path from $a$ to $a'$ of length at most $2|aa'|$.
+
+## Sources
+
+- M. Bauer and M. Damian, *An Infinite Class of Sparse-Yao Spanners*, SODA 2013, pp. 184–196 ([author version, arXiv:1206.3628v1](https://arxiv.org/abs/1206.3628v1), the version read), §2, Lemma 4, and §4, “Proof of Lemma 4”. The source writes $k$ for $m$ and proves the case $a'\in C_{\Theta3}(a)$, with the case $a'\in C_{\Theta5}(a)$ symmetric. It calls the bound not necessarily tight.

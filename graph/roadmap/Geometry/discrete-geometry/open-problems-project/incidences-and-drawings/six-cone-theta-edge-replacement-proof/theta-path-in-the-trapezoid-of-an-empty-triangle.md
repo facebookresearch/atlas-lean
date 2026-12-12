@@ -1,0 +1,15 @@
+# A short Theta path through the trapezoid of an empty triangle
+
+Let $P$ be a finite set of distinct points in the plane, and let $a,b\in P$ be distinct. Let $x$ and $z$ be the vertices of the triangle $T(a,b)$ other than $a$, and let $y$ be the point of the segment $az$ such that $by$ is parallel to $ax$. If the triangle $byz$ contains no point of $P$, then there is a path in the [six-cone Theta graph](../six-cone-theta-graph.md) $\Theta_6(P)$ from $a$ to $b$ of length at most $|ax|+|ay|$, each of whose edges has length at most $|ax|$. The statement holds for either choice of which of the two other vertices of $T(a,b)$ is called $x$.
+
+## Depends on
+
+- [The six-cone Theta graph](../six-cone-theta-graph.md), with its triangles $T(a,b)$.
+
+## Proof depends on
+
+The proof is by induction on the distance between the two points, with the closest pair as the base case, and splits by the position of the Theta neighbour of $a$ in the cone of $b$ relative to the trapezoid $axby$ of the triangle.
+
+## Sources
+
+- M. Bauer and M. Damian, *An Infinite Class of Sparse-Yao Spanners*, SODA 2013, pp. 184–196 ([author version, arXiv:1206.3628v1](https://arxiv.org/abs/1206.3628v1), the version read), §2, Lemma 2, and §4, “Proof of Lemma 2”. The source states the second claim for a shortest path in $\Theta_6(P)$ from $a$ to $b$; its proof constructs a path with both properties, which is the path the later lemmas use. The source says that $byz$ is empty of points of $P$ and does not say whether its boundary is included.
