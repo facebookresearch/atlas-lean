@@ -131,13 +131,14 @@ theorem hasDerivAt_sq_mul_invGammaPDFReal {a b x : ℝ} (hb : 0 < b) (hx : 0 ≤
     ring
 
 /-- On the positive half-line `f` is a stationary probability density with mean `m` for affine
-current `(k x - c) f + d (x² f)'` if it is everywhere nonnegative, has mass one and first moment
-`m` on `(0,∞)`, and `x² f` has a derivative making the current zero at every `x ≥ 0`.
-The derivative at zero is taken for the supplied real-line extension of `f`.
+current `(k x - c) f + d (x² f)'` if it is everywhere nonnegative, has mass one, `x f(x)` is
+integrable on `(0,∞)` with integral `m`, and `x² f` has a derivative making the current zero at
+every `x ≥ 0`. The derivative at zero is taken for the supplied real-line extension of `f`.
 
 Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, (1), (2), (24), (26), (31). -/
 def IsAffineNoFluxEquilibrium (f : ℝ → ℝ) (m k c d : ℝ) : Prop :=
   (∀ x, 0 ≤ f x) ∧ (∫ x in Ioi 0, f x) = 1 ∧ (∫ x in Ioi 0, x * f x) = m ∧
+    IntegrableOn (fun x => x * f x) (Ioi 0) ∧
     ∀ x, 0 ≤ x → ∃ D, HasDerivAt (fun y => y ^ 2 * f y) D x ∧ (k * x - c) * f x + d * D = 0
 
 /-- For `a > 1`, `b > 0`, and any real multiplier `d`, the inverse-gamma density of shape `a`
@@ -148,13 +149,15 @@ theorem isAffineNoFluxEquilibrium_invGammaPDFReal {a b : ℝ} (ha : 1 < a) (hb :
     IsAffineNoFluxEquilibrium (invGammaPDFReal a b) (b / (a - 1)) (d * (a - 1)) (d * b) d := by
   have ha' := zero_lt_one.trans ha
   have := isProbabilityMeasure_invGammaMeasure ha' hb
-  refine ⟨fun x => ?_, ?_, ?_, fun x hx => ?_⟩
+  have hm : (∫ x in Ioi 0, x * invGammaPDFReal a b x) = b / (a - 1) := by
+    simpa only [id_eq, mul_comm] using ((integral_invGammaMeasure_eq_integral_pdf ha' hb
+      (h := fun x => x) measurable_id).symm.trans (integral_id_invGammaMeasure ha hb))
+  have hint := Integrable.of_integral_ne_zero (hm.trans_ne (div_pos hb (sub_pos.mpr ha)).ne')
+  refine ⟨fun x => ?_, ?_, hm, hint, fun x hx => ?_⟩
   · unfold invGammaPDFReal
     split_ifs <;> positivity
   · simpa using (integral_invGammaMeasure_eq_integral_pdf ha' hb
       (h := fun _ => 1) measurable_const).symm
-  · simpa only [id_eq, mul_comm] using ((integral_invGammaMeasure_eq_integral_pdf ha' hb
-      (h := fun x => x) measurable_id).symm.trans (integral_id_invGammaMeasure ha hb))
   · exact ⟨_, hasDerivAt_sq_mul_invGammaPDFReal hb hx, by ring⟩
 
 /-- If `f` and `g` are stationary unit-mass profiles with the same affine current coefficients
@@ -169,8 +172,8 @@ theorem IsAffineNoFluxEquilibrium.eqOn {f g : ℝ → ℝ} {m n k c d : ℝ}
   let F := fun x : ℝ => x ^ 2 * f x
   let G := fun x : ℝ => x ^ 2 * g x
   have hratio (x : ℝ) (hx : 0 < x) : HasDerivAt (fun y => F y / G y) 0 x := by
-    obtain ⟨u, hu, hflux⟩ := hf.2.2.2 x hx.le
-    obtain ⟨v, hv, hflux'⟩ := hg.2.2.2 x hx.le
+    obtain ⟨u, hu, hflux⟩ := hf.2.2.2.2 x hx.le
+    obtain ⟨v, hv, hflux'⟩ := hg.2.2.2.2 x hx.le
     have hcross : d * (u * g x - f x * v) = 0 := by
       linear_combination g x * hflux - f x * hflux'
     have hz := (mul_eq_zero.mp hcross).resolve_left hd
