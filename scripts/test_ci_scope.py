@@ -97,6 +97,7 @@ LEAN = [
 TOOL_TESTS = [
     "scripts/metrics test_llm_metrics_tau_ceti.py",
     "scripts/metrics test_llm_metrics_statement_quality.py",
+    "scripts/metrics test_llm_metrics_readiness.py",
     "scripts/checks test_audit_parallel.py",
     "scripts/landing test_remerge_bookkeeping.py",
     "scripts/checks test_public_references.py",
