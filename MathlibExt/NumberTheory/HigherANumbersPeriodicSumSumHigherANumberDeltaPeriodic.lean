@@ -17,9 +17,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Eventual periodicity of the rounding-indicator sums
 
-`MetaMathlibExt.sum_higherANumberDelta_periodic` proves eventual periodicity of the correction
-term `MetaMathlibExt.deltaZeroSumCorrection` and expresses sums of the rounding indicator
-`MetaMathlibExt.higherANumberDelta` as exponential and linear terms plus a periodic remainder.
+`MetaMathlibExt.sum_higherANumberDelta_periodic` takes a prime `p`, a divisor `d` of `p - 1`
+and a positive rational `x` whose prime-to-`p` denominator part equals `tauDen p d`. It proves
+that `MetaMathlibExt.deltaZeroSumCorrection p d x⁻¹` repeats with period `basePPeriod p x⁻¹`
+from `basePDelay p x⁻¹ + 1` on, and that for `n ≥ basePDelay p x⁻¹` the sum of the rounding
+indicator `MetaMathlibExt.higherANumberDelta` up to `⌊p ^ n / x⌋` is an exponential term plus a
+linear term plus a remainder that repeats with period `basePPeriod p x⁻¹` from `basePDelay p x⁻¹`
+on.
 
 ## Main results
 
