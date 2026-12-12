@@ -87,4 +87,21 @@ example : ¬ IND.Derives ∅ crossCol := by
   obtain rfl := ht
   exact (by decide : (0 : ℕ) ≠ 1) (hcol 0)
 
+-- The inclusion conjunct of `finitelyImplies_iff_implies_fd_ind` turns the finite consequence
+-- into an unrestricted one over `ℕ`.
+example : Dependency.Implies ℕ (Dependency.inclusion '' premises)
+    (.inclusion (copyCols 0 2)) := by
+  refine ((finitelyImplies_iff_implies_fd_ind schema ℕ ⟨Equiv.refl _⟩).2 _ _ ?_).1 ?_
+  · rintro _ ⟨d, -, rfl⟩
+    exact ⟨d, rfl⟩
+  · intro I _ h
+    exact chain.sound I fun f hf => h _ ⟨f, hf, rfl⟩
+
+-- The purity hypothesis cannot be dropped: the mixed set `{A → B, R[A] ⊆ R[B]}` of Theorem
+-- 9.2.2 finitely implies `R[B] ⊆ R[A]` over `ℕ` but does not imply it without restriction.
+example : ¬ (Dependency.FinitelyImplies ℕ FiniteImplication.deps
+      (.inclusion FiniteImplication.indBA) ↔
+    Dependency.Implies ℕ FiniteImplication.deps (.inclusion FiniteImplication.indBA)) :=
+  fun h => FiniteImplication.not_implies_indBA (h.1 (FiniteImplication.finitelyImplies_indBA ℕ))
+
 end Cslib.Databases.InclusionDependencyCompletenessTests
