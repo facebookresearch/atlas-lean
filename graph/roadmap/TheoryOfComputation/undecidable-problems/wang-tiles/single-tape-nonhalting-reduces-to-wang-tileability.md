@@ -28,13 +28,6 @@ A complete expansion gives separate planned pages for:
 - both directions of $T_w$ tiles the plane if and only if $M$ does not halt on $w$, including the finite-square compactness step;
 - a multi-stack machine computing the code map $w \mapsto T_w$ for the encodings fixed above.
 
-## Remarks
-
-Durand, Romashchenko and Shen write that, to reduce a halting instance to the domino problem, one adds to the program
-embedded in their variable-zoom construction "the parallel computation of $M$ on the empty tape; if it terminates,
-this destroys the tiling." Linz's blank-tape transformation supplies the program that first writes $w$ and then
-simulates the given machine $M$.
-
 ## Sources
 
 - B. Durand, A. Romashchenko and A. Shen, "Fixed-point tile sets and their applications", *Journal of Computer and
