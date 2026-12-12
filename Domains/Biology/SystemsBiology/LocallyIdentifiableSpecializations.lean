@@ -11,6 +11,7 @@ module
 public import MathlibExt.FieldTheory.Differential.AlgebraicGenerators
 public import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.Algebra.MvPolynomial.Derivation
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
 public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Order.Prod.Lex.Basic
@@ -358,5 +359,107 @@ theorem ker_realized_output_jets (D : StateDerivation)
     simpa only [AlgHom.comp_apply, aeval_X] using hjet b n
   rw [← factor, ← ker_outputJet]
   exact RingHom.ker_comp_of_injective _ hinj
+
+
+private theorem compare_input_coefficients {K E : Type*} [Field K] [Field E] [Algebra K E]
+    {i : Bool → E} (hi : AlgebraicIndependent K i) {a m b c : K}
+    (h : algebraMap K E a + (i false + algebraMap K E b * i true) * algebraMap K E m =
+      i false + algebraMap K E c * i true) : m = 1 ∧ b = c := by
+  have hp : (C a + C m * X false + C (b * m) * X true : MvPolynomial Bool K) =
+      X false + C c * X true := by
+    apply hi
+    simp only [map_add, map_mul, aeval_C, aeval_X]
+    linear_combination h
+  have hm := congrArg (fun p : MvPolynomial Bool K => p.coeff (Finsupp.single false 1)) hp
+  have hbm := congrArg (fun p : MvPolynomial Bool K => p.coeff (Finsupp.single true 1)) hp
+  have hd : (Finsupp.single false 1 : Bool →₀ ℕ) ≠ Finsupp.single true 1 := by decide
+  have hm' : m = 1 := by simpa [coeff_X, hd, Ne.symm hd] using hm
+  refine ⟨hm', ?_⟩
+  simpa [coeff_X, hd, Ne.symm hd, hm'] using hbm
+
+private theorem chain_on_etale_states {A E : Type*} [Field A] [CharZero A] [Field E] [CharZero E]
+    [Algebra A E] [Algebra (MvPolynomial (Fin 4) ℚ) A] [Algebra (MvPolynomial (Fin 4) ℚ) E]
+    [IsScalarTower ℚ (MvPolynomial (Fin 4) ℚ) A] [IsScalarTower ℚ (MvPolynomial (Fin 4) ℚ) E]
+    [IsScalarTower (MvPolynomial (Fin 4) ℚ) A E] [IsScalarTower ℚ A E]
+    [Algebra.FormallyEtale (MvPolynomial (Fin 4) ℚ) A]
+    (input : Bool → E) (D : Derivation ℚ E E)
+    (vel : let z := fun i : Fin 4 => algebraMap (MvPolynomial (Fin 4) ℚ) A (X i)
+           ∀ i : Fin 4, D (algebraMap A E (z i)) =
+             (![0, algebraMap A E (z 2), 0, input false + algebraMap A E (z 0) * input true] i)) :
+    let z := fun i : Fin 4 => algebraMap (MvPolynomial (Fin 4) ℚ) A (X i)
+    ∃ dx dh : Derivation ℚ A A,
+      (∀ i, dx (z i) = if i = 1 then 1 else 0) ∧ (∀ i, dh (z i) = if i = 3 then 1 else 0) ∧
+      ∀ w : A, D (algebraMap A E w) = algebraMap A E (z 2 * dx w) +
+        (input false + algebraMap A E (z 0) * input true) * algebraMap A E (dh w) := by
+  let z := fun i : Fin 4 => algebraMap (MvPolynomial (Fin 4) ℚ) A (X i)
+  obtain ⟨dx, hx⟩ := exists_derivation_of_etale_coordinates (k := ℚ)
+    (fun i : Fin 4 => if i = 1 then (1 : A) else 0)
+  obtain ⟨dh, hh⟩ := exists_derivation_of_etale_coordinates (k := ℚ)
+    (fun i : Fin 4 => if i = 3 then (1 : A) else 0)
+  let U := input false + algebraMap A E (z 0) * input true
+  let deriv : Derivation ℚ A E := algebraMap A E (z 2) • (Algebra.linearMap A E).compDer dx +
+    U • (Algebra.linearMap A E).compDer dh
+  have hD : D.compAlgebraMap A = deriv := by
+    apply MvPolynomial.derivation_ext_of_etale_coordinates (ι := Fin 4)
+    intro i
+    change D (algebraMap A E (z i)) = algebraMap A E (z 2) * algebraMap A E (dx (z i)) +
+      U * algebraMap A E (dh (z i))
+    rw [vel i, hx i, hh i]
+    fin_cases i <;> simp [U, z]
+  refine ⟨dx, dh, hx, hh, fun w => ?_⟩
+  have heq := DFunLike.congr_fun hD w
+  change D (algebraMap A E w) = algebraMap A E (z 2) * algebraMap A E (dx w) +
+    U * algebraMap A E (dh w) at heq
+  simpa only [map_mul] using heq
+
+/-- **Direct obstruction with free inputs.** In any characteristic-zero extension `E` of
+`F = ℚ(b,x,s,h)`, let `u,v` be algebraically independent over `F`. Suppose a single rational
+time derivation `D` of `E` satisfies `Db=0`, `Dx=s`, `Ds=0`, and `Dh=u+bv`. If both the
+input-free candidate state `w` and the replacement parameter `c` are algebraic over `F` and
+`Dw=u+cv`, then `b=c` in `E`. There is no hypothesis on `Du` or `Dv`, nor on the existence of
+specializations to constant inputs. The two coordinate partial derivatives extend to the
+relative algebraic closure of `F`; comparing the `u` and `v` coefficients in the chain rule
+forces `∂ₕw=1` and `b∂ₕw=c`, respectively.
+
+Sources: direct free-input calculation derived here for the state-transformation clause of
+Ovchinnikov, Pillay, Pogudin and Scanlon, *Identifiable specializations for ODE models*,
+arXiv:2308.16273v3, Theorem 1 and §III.A, step 4. -/
+theorem free_input_parameter_eq {E : Type*} [Field E] [CharZero E] [Algebra StateField E]
+    (input : Bool → E) (hind : AlgebraicIndependent StateField input) (D : Derivation ℚ E E)
+    {w c : E} (hw : IsAlgebraic StateField w) (hc : IsAlgebraic StateField c)
+    (hb : D (algebraMap StateField E (coordinate 0)) = 0)
+    (hx : D (algebraMap StateField E (coordinate 1)) = algebraMap StateField E (coordinate 2))
+    (hs : D (algebraMap StateField E (coordinate 2)) = 0)
+    (hh : D (algebraMap StateField E (coordinate 3)) =
+      input false + algebraMap StateField E (coordinate 0) * input true)
+    (hw' : D w = input false + c * input true) : algebraMap StateField E (coordinate 0) = c := by
+  let R := MvPolynomial (Fin 4) ℚ
+  let A := algebraicClosure StateField E
+  let : Algebra R A := ((algebraMap StateField A).comp (algebraMap R StateField)).toAlgebra
+  let : Algebra R E := ((algebraMap StateField E).comp (algebraMap R StateField)).toAlgebra
+  have : IsScalarTower R StateField A := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R A E := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower ℚ R A := IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
+  have : IsScalarTower ℚ R E := IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
+  have : IsScalarTower ℚ A E := IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
+  have : Algebra.FormallyEtale R StateField := Algebra.FormallyEtale.of_isLocalization
+    (nonZeroDivisors R)
+  have : Algebra.FormallyEtale StateField A := Algebra.FormallyEtale.of_isSeparable StateField A
+  have : Algebra.FormallyEtale R A := Algebra.FormallyEtale.comp R StateField A
+  let w' : A := ⟨w, mem_algebraicClosure_iff.mpr hw⟩
+  let c' : A := ⟨c, mem_algebraicClosure_iff.mpr hc⟩
+  obtain ⟨dx, dh, _, _, hchain⟩ := chain_on_etale_states (A := A) input D (by
+    intro i
+    fin_cases i
+    · exact hb
+    · exact hx
+    · exact hs
+    · exact hh)
+  let b' := algebraMap StateField A (coordinate 0)
+  have he : algebraMap A E (algebraMap StateField A (coordinate 2) * dx w') +
+      (input false + algebraMap A E b' * input true) * algebraMap A E (dh w') =
+        input false + algebraMap A E c' * input true := (hchain w').symm.trans hw'
+  have hbc : b' = c' := (compare_input_coefficients hind.algebraicClosure he).2
+  exact congrArg Subtype.val hbc
 
 end HiddenInputSystem

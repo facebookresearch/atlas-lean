@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.Derivation.MapCoeffs
 public import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Algebra.MvPolynomial.Derivation
 import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Etale.Field
 
 /-!
 # Derivations on algebraic functions of generators
@@ -58,6 +59,53 @@ end Derivation
 
 namespace MvPolynomial
 
+/-- If `A` is formally étale over the polynomial algebra `k[Xᵢ]`, where `k` and `A` are
+commutative rings and the `k`-actions are compatible, every family of velocities in `A` extends
+to a `k`-derivation of `A` on the images of the variables. This applies in particular to
+separable algebraic extensions of a polynomial fraction field.
+
+Sources: the universal polynomial derivation `MvPolynomial.mkDerivation` and formally étale
+base change for Kähler differentials in Mathlib; the coordinate statement is derived here. -/
+theorem exists_derivation_of_etale_coordinates {k ι A : Type*} [CommRing k] [CommRing A]
+    [Algebra k A] [Algebra (MvPolynomial ι k) A] [IsScalarTower k (MvPolynomial ι k) A]
+    [Algebra.FormallyEtale (MvPolynomial ι k) A] (v : ι → A) :
+    ∃ d : Derivation k A A, ∀ i, d (algebraMap (MvPolynomial ι k) A (X i)) = v i := by
+  let R := MvPolynomial ι k
+  let d : Derivation k R A := mkDerivation k v
+  let h := KaehlerDifferential.isBaseChange_of_formallyEtale k R A
+  let g := h.lift d.liftKaehlerDifferential
+  refine ⟨g.compDer (KaehlerDifferential.D k A), fun i => ?_⟩
+  change g (KaehlerDifferential.D k A (algebraMap R A (X i))) = v i
+  rw [← KaehlerDifferential.map_D k k R A]
+  exact (h.lift_eq _ _).trans ((d.liftKaehlerDifferential_comp_D _).trans (mkDerivation_X k v i))
+
+/-- Let `k` and `A` be commutative rings, `A` a formally étale `k[Xᵢ]`-algebra compatibly
+over `k`, and `M` an additive group with compatible scalar actions over all three rings. Two
+`k`-derivations from `A` to `M` agreeing at the images of all `Xᵢ` coincide everywhere.
+
+Sources: universal property of Kähler differentials and their formally étale base change in
+Mathlib (`KaehlerDifferential.isBaseChange_of_formallyEtale`); derived here. -/
+theorem derivation_ext_of_etale_coordinates {k ι A M : Type*} [CommRing k] [CommRing A]
+    [Algebra k A] [Algebra (MvPolynomial ι k) A] [IsScalarTower k (MvPolynomial ι k) A]
+    [Algebra.FormallyEtale (MvPolynomial ι k) A] [AddCommGroup M] [Module k M] [Module A M]
+    [Module (MvPolynomial ι k) M] [IsScalarTower (MvPolynomial ι k) A M]
+    [IsScalarTower k (MvPolynomial ι k) M] [IsScalarTower k A M] (d e : Derivation k A M)
+    (hcoord : ∀ i, d (algebraMap (MvPolynomial ι k) A (X i)) =
+      e (algebraMap (MvPolynomial ι k) A (X i))) : d = e := by
+  let R := MvPolynomial ι k
+  have hr : d.compAlgebraMap R = e.compAlgebraMap R := derivation_ext hcoord
+  have hl : d.liftKaehlerDifferential = e.liftKaehlerDifferential := by
+    apply (KaehlerDifferential.isBaseChange_of_formallyEtale k R A).algHom_ext'
+    apply Derivation.liftKaehlerDifferential_unique
+    apply Derivation.ext
+    intro r
+    change d.liftKaehlerDifferential (KaehlerDifferential.map k k R A
+      (KaehlerDifferential.D k R r)) = e.liftKaehlerDifferential _
+    simpa only [KaehlerDifferential.map_D, Derivation.liftKaehlerDifferential_comp_D] using
+      (show d (algebraMap R A r) = e (algebraMap R A r) from DFunLike.congr_fun hr r)
+  exact Derivation.ext fun a => by
+    simpa using LinearMap.congr_fun hl (KaehlerDifferential.D k A a)
+
 /-- For a field `k`, let `F` be a fraction field of `k[Xᵢ | i : ι]`, with the compatible
 `k`-algebra structure. Any prescribed family of velocities `vᵢ ∈ F` is realized by a
 `k`-derivation of `F` on the coordinate functions. This includes rational velocities and
@@ -70,14 +118,8 @@ theorem exists_derivation_on_fraction_coordinates {k ι F : Type*} [Field k] [Fi
     [Algebra k F] [Algebra (MvPolynomial ι k) F] [IsScalarTower k (MvPolynomial ι k) F]
     [IsFractionRing (MvPolynomial ι k) F] (v : ι → F) :
     ∃ d : Derivation k F F, ∀ i, d (algebraMap (MvPolynomial ι k) F (X i)) = v i := by
-  let R := MvPolynomial ι k
-  have : Algebra.FormallyEtale R F := Algebra.FormallyEtale.of_isLocalization (nonZeroDivisors R)
-  let d : Derivation k R F := mkDerivation k v
-  let h := KaehlerDifferential.isBaseChange_of_formallyEtale k R F
-  let g := h.lift d.liftKaehlerDifferential
-  refine ⟨g.compDer (KaehlerDifferential.D k F), fun i => ?_⟩
-  change g (KaehlerDifferential.D k F (algebraMap R F (X i))) = v i
-  rw [← KaehlerDifferential.map_D k k R F]
-  exact (h.lift_eq _ _).trans ((d.liftKaehlerDifferential_comp_D _).trans (mkDerivation_X k v i))
+  have : Algebra.FormallyEtale (MvPolynomial ι k) F :=
+    Algebra.FormallyEtale.of_isLocalization (nonZeroDivisors (MvPolynomial ι k))
+  exact exists_derivation_of_etale_coordinates v
 
 end MvPolynomial
