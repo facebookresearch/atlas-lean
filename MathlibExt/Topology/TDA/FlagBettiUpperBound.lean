@@ -22,8 +22,10 @@ balanced bipartite equality, this computes the maximum on every positive number 
 ## References
 
 * J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
-  *TAaCGH Suite for Detecting Cancer—Specific Copy Number Changes Using Topological Signatures*,
-  https://doi.org/10.3390/e24070896, *Entropy* 24 (2022), 896, §3, Proposition 3, p. 9.
+  *Entropy* 24 (2022), 896, Proposition 3, p. 9.
+* Mathlib, `Mathlib.Combinatorics.SimpleGraph.Extremal.Turan`,
+  `SimpleGraph.CliqueFree.card_edgeFinset_le` and `SimpleGraph.turanNumber_two`, for Mantel’s bound.
+  The extremal flag Betti inequality is proved here.
 -/
 
 open SimpleGraph Finset
@@ -101,8 +103,12 @@ For every finite simple graph on $n\ge1$ vertices, the first rational Betti numb
 clique complex is at most $\lfloor n/2\rfloor\lceil n/2\rceil-(n-1)$. The graph need not be
 connected or triangle-free.
 
-Source: J. Aslam et al., [*TAaCGH Suite*](https://doi.org/10.3390/e24070896), *Entropy* 24
-(2022), 896, §3, Proposition 3, p. 9, for the upper-bound direction of the extremal formula. -/
+Source: Mathlib, `Mathlib.Combinatorics.SimpleGraph.Extremal.Turan`,
+`SimpleGraph.CliqueFree.card_edgeFinset_le` and `SimpleGraph.turanNumber_two`, for Mantel’s bound.
+The component correction and the flag Betti bound are proved here.
+
+Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+*Entropy* 24 (2022), 896, Proposition 3, p. 9. -/
 public theorem flagBettiOne_le_flagPairBound (n : ℕ) (hn : 0 < n) (G : SimpleGraph (Fin n)) :
     flagBettiOne G ≤ flagPairBound n := by
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩

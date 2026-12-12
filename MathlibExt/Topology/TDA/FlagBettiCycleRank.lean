@@ -29,8 +29,7 @@ the original first Betti number.
 ## References
 
 * J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
-  *TAaCGH Suite for Detecting Cancer—Specific Copy Number Changes Using Topological Signatures*,
-  https://doi.org/10.3390/e24070896, *Entropy* 24 (2022), 896, Proposition 3, p. 9.
+  *Entropy* 24 (2022), 896, Proposition 3, p. 9.
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1, pp. 104–106
   and Propositions 2.6–2.7, p. 109, and §2.2, Theorem 2.44, p. 146. Page numbers here are those
@@ -249,9 +248,12 @@ $n$ vertices into parts of sizes $\lfloor n/2\rfloor$ and $\lceil n/2\rceil$ and
 pair in opposite parts, with no edges inside either part. The first rational Betti number of
 the resulting clique complex is $\lfloor n/2\rfloor\lceil n/2\rceil-(n-1)$.
 
-Source: J. Aslam et al., [*TAaCGH Suite*](https://doi.org/10.3390/e24070896), *Entropy* 24
-(2022), 896, Proposition 3 and its proof, p. 9, for the attaining balanced bipartite graph and
-its Betti number. This equality does not assert the upper bound for arbitrary graphs. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author’s online edition, §2.1, printed pp. 104–106, for the simplicial chain groups and boundary.
+The specialization to the balanced bipartite graph and the equality above are proved here.
+
+Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+*Entropy* 24 (2022), 896, Proposition 3, p. 9. -/
 public theorem flagBettiOne_balancedFlagGraph (n : ℕ) (hn : 0 < n) :
     flagBettiOne (balancedFlagGraph n) = flagPairBound n := by
   rw [flagBettiOne_of_cliqueFree_three _ (triangle_free n), edge_count, component hn]
@@ -279,10 +281,12 @@ Every finite simple graph $G$ has a triangle-free subgraph $H$ on the same verte
 first rational flag Betti number is at least that of $G$. The number of edges removed can be
 taken to equal the rational rank of the matrix of triangle boundaries of $G$.
 
-Source: J. Aslam et al., [*TAaCGH Suite*](https://doi.org/10.3390/e24070896), *Entropy* 24
-(2022), 896, proof of Proposition 3, p. 9, for the reduction to a triangle-free graph without
-losing first homology dimension. The exact count of removed edges in terms of rank is the
-additional assertion here, not a count of the triangles themselves. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author’s online edition, §2.1, printed pp. 104–106, for the simplicial chain groups and boundary.
+The spanning-subgraph reduction and the exact row-rank deletion count are proved here.
+
+Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+*Entropy* 24 (2022), 896, Proposition 3, p. 9. -/
 public theorem exists_cliqueFree_three_flagBettiOne_ge (G : SimpleGraph (Fin n)) :
     ∃ H : SimpleGraph (Fin n), H ≤ G ∧ H.CliqueFree 3 ∧ flagBettiOne G ≤ flagBettiOne H ∧
       Nat.card H.edgeSet + (boundaryMatrix (flagFaces G) 2).rank = Nat.card G.edgeSet := by
