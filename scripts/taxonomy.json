@@ -33169,6 +33169,7 @@
   "WantedExt/Biology/LDAKWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LargeCycleKimuraIdentifiabilityWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/LoeweShamCombinationWanted": {"to": "Biology/pharmacokinetics", "title": "Drug combination reference models"},
+  "WantedExt/Biology/LogLinearMicrobiomeAssociationWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "WantedExt/Biology/MeanRevertingTreatmentWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Stochastic optimal treatment in the SIR model"},
   "WantedExt/Biology/MenstrualCycleInhibinDelayWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/MinimalPhenotypePerturbationWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Minimal perturbation of asynchronous Boolean networks", "folder": "minimal-perturbation-of-asynchronous-boolean-networks"},
