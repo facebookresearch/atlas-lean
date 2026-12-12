@@ -18,7 +18,7 @@ Pair each sample with its online value and flip a fair coin for which member of 
 
 ## Proof depends on
 
-- [Samuel-Cahn's median-threshold prophet inequality and optimality of 1/2](samuel-cahn-median-prophet-inequality.md)
+- [Median threshold when the total excess is large](samuel-cahn-median-prophet-inequality.md)
 
 ## Sources
 
