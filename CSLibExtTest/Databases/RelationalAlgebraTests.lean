@@ -26,6 +26,9 @@ Attributes are `0, 1, 2 : Fin 3` (think `A`, `B`, `C`) and values are natural nu
 * The rewrites `Expr.select_comm`, `Expr.select_union`, `Expr.select_diff`,
   `Expr.project_union`, `Expr.select_project`, `Expr.select_join_right` on a three-relation
   schema.
+* Genericity: swapping the values `2` and `3`, which the query `π_A(σ_{B = 5}(R))` does not
+  mention, commutes with evaluating it; swapping `2` and `5` does not, so the hypothesis on the
+  constants of the query is needed.
 -/
 
 @[expose] public section
@@ -172,5 +175,19 @@ example : Expr.Equiv sch3 (.select (.eqConst 3 7) (.join (.rel 1) (.rel 2)))
     (.join (.rel 1) (.select (.eqConst 3 7) (.rel 2)) : Expr (Fin 3) (Fin 4) ℕ) := by
   -- Expr.select_join_right
   exact Expr.select_join_right (S := {1, 2}) (S' := {2, 3}) (by decide) (by decide) _ (by decide)
+
+/-- The query `π_A(σ_{B = 5}(R))` on the database whose only relation is `R`. -/
+def genQ : Expr (Fin 1) (Fin 3) ℕ := .project {0} (.select (.eqConst 1 5) (.rel 0))
+
+/-- Swapping the values `2` and `3`, which `genQ` does not mention, commutes with `genQ`. -/
+example : genQ.eval (fun _ => R.image (Tuple.mapVal (Equiv.swap 2 3))) =
+    (genQ.eval (fun _ => R)).image (Tuple.mapVal (Equiv.swap 2 3)) :=
+  Expr.eval_mapVal _ _ genQ (by decide)
+
+/-- Swapping `2` and `5` moves the constant `5`: on `R` the query has no answer, but on the
+renamed `R` it has the answer `A = 1`, so renaming does not commute with the query. -/
+example : genQ.eval (fun _ => R.image (Tuple.mapVal (Equiv.swap 2 5))) ≠
+    (genQ.eval (fun _ => R)).image (Tuple.mapVal (Equiv.swap 2 5)) := by
+  decide
 
 end Cslib.Databases.RelationalAlgebraTests

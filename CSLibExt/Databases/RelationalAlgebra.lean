@@ -46,6 +46,9 @@ The standard algebraic equivalences used by query optimizers:
 * `Expr.select_comm`, `Expr.select_union`, `Expr.select_diff`, `Expr.project_union`,
   `Expr.select_project`, `Expr.select_join_right`: commutation and distribution laws as query
   rewrites.
+* `Expr.eval_mapVal` (**genericity**): renaming the values of a database along a permutation that
+  fixes the constants of a query renames the value of the query in the same way
+  (`Tuple.mapVal`, `Cond.consts`, `Expr.consts`, `Cond.eval_mapVal`).
 
 `Expr` is the syntax of relational algebra queries over named base relations, with its
 evaluation `Expr.eval` on a database and its schema inference `Expr.schema`; `Expr.eval_isOver`
@@ -788,5 +791,159 @@ theorem select_join_right {sch : N → Finset A} {e e' : Expr N A D} {S S' : Fin
   exact Databases.select_join_right _ _ (eval_isOver hdb e' he') hc
 
 end Expr
+
+/-! ### Genericity of relational algebra queries -/
+
+/-- **Renaming values.** For a permutation $\rho$ of the values and a tuple $t$, the tuple
+$\rho(t)$ has value $\rho(t(a))$ at each attribute $a$ where $t$ is defined, and is undefined
+elsewhere. -/
+def Tuple.mapVal (ρ : D ≃ D) (t : Tuple A D) : Tuple A D := fun a => (t a).map ρ
+
+omit [DecidableEq D] [Fintype A] [DecidableEq A] in
+/-- Renaming values along a permutation is injective on tuples. -/
+theorem Tuple.mapVal_injective (ρ : D ≃ D) : Function.Injective (Tuple.mapVal (A := A) ρ) := by
+  intro t u h
+  funext a
+  exact Option.map_injective ρ.injective (congrFun h a)
+
+omit [DecidableEq D] [Fintype A] [DecidableEq A] in
+/-- Two tuples are compatible exactly when their renamings along a permutation of the values
+are compatible. -/
+theorem Tuple.compatible_mapVal (ρ : D ≃ D) {t u : Tuple A D} :
+    Compatible (t.mapVal ρ) (u.mapVal ρ) ↔ Compatible t u := by
+  simp only [Compatible, Tuple.mapVal, Option.map_eq_none_iff,
+    (Option.map_injective ρ.injective).eq_iff]
+
+omit [DecidableEq D] [Fintype A] [DecidableEq A] in
+/-- Renaming values commutes with merging two tuples. -/
+theorem Tuple.mapVal_merge (ρ : D ≃ D) (t u : Tuple A D) :
+    merge (t.mapVal ρ) (u.mapVal ρ) = (merge t u).mapVal ρ := by
+  funext a
+  change ((t a).map ρ).or ((u a).map ρ) = ((t a).or (u a)).map ρ
+  cases t a <;> rfl
+
+omit [DecidableEq D] [Fintype A] in
+/-- Renaming values commutes with restricting a tuple to a set of attributes. -/
+theorem Tuple.mapVal_restrict (ρ : D ≃ D) (T : Finset A) (t : Tuple A D) :
+    (t.mapVal ρ).restrict T = (t.restrict T).mapVal ρ := by
+  funext a
+  simp only [Tuple.restrict_apply, Tuple.mapVal]
+  exact (apply_ite (Option.map ρ) (a ∈ T) (t a) none).symm
+
+/-- **Constants of a selection condition.** The constants $c$ occurring in the atoms $a = c$ of a
+selection condition. -/
+def Cond.consts : Cond A D → Finset D
+  | .tt => ∅
+  | .eqConst _ c => {c}
+  | .eqAttr _ _ => ∅
+  | .not c => c.consts
+  | .and c c' => c.consts ∪ c'.consts
+
+omit [Fintype A] [DecidableEq A] in
+/-- A selection condition takes the same truth value on a tuple and on its renaming along a
+permutation of the values that fixes the constants of the condition. -/
+theorem Cond.eval_mapVal (ρ : D ≃ D) (t : Tuple A D) :
+    ∀ c : Cond A D, (∀ d ∈ c.consts, ρ d = d) → c.eval (t.mapVal ρ) = c.eval t
+  | .tt, _ => rfl
+  | .eqConst a c, h => by
+    have hc : ρ c = c := h c (Finset.mem_singleton_self c)
+    change ((t a).map ρ == some c) = (t a == some c)
+    rcases t a with _ | v
+    · rfl
+    · change (some (ρ v) == some c) = (some v == some c)
+      rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, Option.some_inj, Option.some_inj]
+      constructor
+      · intro hv
+        rw [← hc] at hv
+        exact ρ.injective hv
+      · intro hv
+        rw [hv, hc]
+  | .eqAttr a b, _ => by
+    change ((t a).map ρ == (t b).map ρ) = (t a == t b)
+    rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]
+    exact (Option.map_injective ρ.injective).eq_iff
+  | .not c, h => by
+    change (!c.eval (t.mapVal ρ)) = !c.eval t
+    rw [Cond.eval_mapVal ρ t c h]
+  | .and c c', h => by
+    change (c.eval (t.mapVal ρ) && c'.eval (t.mapVal ρ)) = (c.eval t && c'.eval t)
+    rw [Cond.eval_mapVal ρ t c (fun d hd => h d (Finset.mem_union_left _ hd)),
+      Cond.eval_mapVal ρ t c' (fun d hd => h d (Finset.mem_union_right _ hd))]
+
+/-- **Constants of a query.** The constants occurring in the selection conditions of a
+relational algebra query. -/
+def Expr.consts {N : Type*} : Expr N A D → Finset D
+  | .rel _ => ∅
+  | .select c e => c.consts ∪ e.consts
+  | .project _ e => e.consts
+  | .join e e' => e.consts ∪ e'.consts
+  | .union e e' => e.consts ∪ e'.consts
+  | .diff e e' => e.consts ∪ e'.consts
+  | .rename _ e => e.consts
+
+/-- **Relational algebra queries are generic.** Let $\rho$ be a permutation of the values that
+fixes every constant of a query $e$, and rename the values of every tuple of a database
+$\mathrm{db}$ along $\rho$. Then the value of $e$ on the renamed database is the renaming of the
+value of $e$ on $\mathrm{db}$: $e(\rho(\mathrm{db})) = \rho(e(\mathrm{db}))$. Compare Abiteboul,
+Hull and Vianu, *Foundations of Databases*, Definition 16.1.3, pp. 419–420; the statement for
+this algebra is derived here. -/
+theorem Expr.eval_mapVal {N : Type*} (ρ : D ≃ D) (db : N → Finset (Tuple A D)) :
+    ∀ e : Expr N A D, (∀ d ∈ e.consts, ρ d = d) →
+      e.eval (fun n => (db n).image (Tuple.mapVal ρ)) = (e.eval db).image (Tuple.mapVal ρ)
+  | .rel _, _ => rfl
+  | .select c e, h => by
+    have hc : ∀ d ∈ c.consts, ρ d = d := fun d hd => h d (Finset.mem_union_left _ hd)
+    simp only [Expr.eval]
+    rw [Expr.eval_mapVal ρ db e (fun d hd => h d (Finset.mem_union_right _ hd))]
+    ext t
+    simp only [Databases.select, Finset.mem_filter, Finset.mem_image]
+    constructor
+    · rintro ⟨⟨u, hu, rfl⟩, hcu⟩
+      exact ⟨u, ⟨hu, by rwa [Cond.eval_mapVal ρ u c hc] at hcu⟩, rfl⟩
+    · rintro ⟨u, ⟨hu, hcu⟩, rfl⟩
+      exact ⟨⟨u, hu, rfl⟩, by rwa [Cond.eval_mapVal ρ u c hc]⟩
+  | .project T e, h => by
+    simp only [Expr.eval]
+    rw [Expr.eval_mapVal ρ db e h]
+    ext t
+    simp only [Databases.project, Finset.mem_image]
+    constructor
+    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+      exact ⟨u.restrict T, ⟨u, hu, rfl⟩, (Tuple.mapVal_restrict ρ T u).symm⟩
+    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+      exact ⟨u.mapVal ρ, ⟨u, hu, rfl⟩, Tuple.mapVal_restrict ρ T u⟩
+  | .join e e', h => by
+    simp only [Expr.eval]
+    rw [Expr.eval_mapVal ρ db e (fun d hd => h d (Finset.mem_union_left _ hd)),
+      Expr.eval_mapVal ρ db e' (fun d hd => h d (Finset.mem_union_right _ hd))]
+    ext t
+    simp only [Databases.mem_join, Finset.mem_image]
+    constructor
+    · rintro ⟨_, ⟨u, hu, rfl⟩, _, ⟨v, hv, rfl⟩, hc, rfl⟩
+      exact ⟨merge u v, ⟨u, hu, v, hv, (Tuple.compatible_mapVal ρ).1 hc, rfl⟩,
+        (Tuple.mapVal_merge ρ u v).symm⟩
+    · rintro ⟨_, ⟨u, hu, v, hv, hc, rfl⟩, rfl⟩
+      exact ⟨u.mapVal ρ, ⟨u, hu, rfl⟩, v.mapVal ρ, ⟨v, hv, rfl⟩,
+        (Tuple.compatible_mapVal ρ).2 hc, Tuple.mapVal_merge ρ u v⟩
+  | .union e e', h => by
+    simp only [Expr.eval]
+    rw [Expr.eval_mapVal ρ db e (fun d hd => h d (Finset.mem_union_left _ hd)),
+      Expr.eval_mapVal ρ db e' (fun d hd => h d (Finset.mem_union_right _ hd)),
+      Finset.image_union]
+  | .diff e e', h => by
+    simp only [Expr.eval]
+    rw [Expr.eval_mapVal ρ db e (fun d hd => h d (Finset.mem_union_left _ hd)),
+      Expr.eval_mapVal ρ db e' (fun d hd => h d (Finset.mem_union_right _ hd)),
+      Finset.image_sdiff _ _ (Tuple.mapVal_injective ρ)]
+  | .rename f e, h => by
+    simp only [Expr.eval]
+    rw [Expr.eval_mapVal ρ db e h]
+    ext t
+    simp only [Databases.rename, Finset.mem_image]
+    constructor
+    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+      exact ⟨u ∘ f.symm, ⟨u, hu, rfl⟩, rfl⟩
+    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
+      exact ⟨Tuple.mapVal ρ u, ⟨u, hu, rfl⟩, rfl⟩
 
 end Cslib.Databases
