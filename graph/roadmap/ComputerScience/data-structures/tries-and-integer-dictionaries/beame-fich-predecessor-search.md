@@ -1,6 +1,6 @@
 # Beame–Fich theorem: tight cell-probe bounds for static predecessor search
 
-Static predecessor search over a universe of $w$-bit integers has an exact, tight cell-probe complexity strictly intermediate between $\log \log U$ (van Emde Boas) and $\log n / \log \log n$ (fusion trees).
+Static predecessor search over a universe of $w$-bit integers has a cell-probe complexity intermediate between $\log \log U$ (van Emde Boas) and $\log n / \log w$ (fusion trees).
 
 **Theorem (Beame and Fich, 1999/2002).** Consider the static predecessor problem: store a set $S \subseteq \{0, 1, \dots, 2^w - 1\}$ of $n$ keys so that for any query $x \in \{0, 1, \dots, 2^w - 1\}$ one returns $\max\{y \in S : y \le x\}$. Let $w = \log_2 U$ be the word size in bits.
 
