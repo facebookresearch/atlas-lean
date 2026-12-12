@@ -90,52 +90,64 @@ open scoped Real ModularForm MatrixGroups Manifold
 
 noncomputable section
 
-/-- The holomorphic quasimodular form of weight `16` and depth `2`
-`F₂₄ = 49 E₂² E₄³ - 25 E₂² E₆² - 48 E₂ E₄² E₆ - 25 E₄⁴ + 49 E₄ E₆²`, which is `F = -Δ² φ` in
-[Lee, (5)] (the negative of the numerator of `φ` in [CKMRV, (2.1)]). -/
+/-- The holomorphic quasimodular form of weight $16$ and depth $2$ on $\mathbb{H}$
+
+$$F_{24} = 49 E_2^2 E_4^3 - 25 E_2^2 E_6^2 - 48 E_2 E_4^2 E_6 - 25 E_4^4 + 49 E_4 E_6^2,$$
+
+where $E_2$, $E_4$, $E_6$ are the normalized Eisenstein series. It is $F = -\Delta^2 \varphi$ in
+[Lee, (5)] (the negative of the numerator of $\varphi$ in [CKMRV, (2.1)]). -/
 @[expose] public def F₂₄ (z : ℍ) : ℂ :=
   49 * E2 z ^ 2 * E₄ z ^ 3 - 25 * E2 z ^ 2 * E₆ z ^ 2 - 48 * E2 z * E₄ z ^ 2 * E₆ z -
     25 * E₄ z ^ 4 + 49 * E₄ z * E₆ z ^ 2
 
-/-- The weakly holomorphic quasimodular form of weight `-8` and depth `2` [CKMRV, (2.1)]:
-`φ = ((25 E₄⁴ - 49 E₆² E₄) + 48 E₆ E₄² E₂ + (-49 E₄³ + 25 E₆²) E₂²) / Δ²`. -/
+/-- The weakly holomorphic quasimodular form of weight $-8$ and depth $2$ on $\mathbb{H}$
+[CKMRV, (2.1)]: $\varphi = N / \Delta^2$, where
+
+$$N = (25 E_4^4 - 49 E_6^2 E_4) + 48 E_6 E_4^2 E_2 + (-49 E_4^3 + 25 E_6^2) E_2^2,$$
+
+$E_2$, $E_4$, $E_6$ are the normalized Eisenstein series and $\Delta$ is the modular
+discriminant. -/
 @[expose] public def φ₂₄ (z : ℍ) : ℂ :=
   ((25 * E₄ z ^ 4 - 49 * E₆ z ^ 2 * E₄ z) + 48 * E₆ z * E₄ z ^ 2 * E2 z +
       (-49 * E₄ z ^ 3 + 25 * E₆ z ^ 2) * E2 z ^ 2) / Δ z ^ 2
 
-/-- The function `φ₁ = -(6i/π) · 48 E₆ E₄² / Δ² - (12i/π) · E₂ (-49 E₄³ + 25 E₆²) / Δ²` of the
+/-- The function $\varphi_1 = -\frac{6i}{\pi} \cdot \frac{48 E_6 E_4^2}{\Delta^2} - \frac{12 i}{\pi}
+\cdot \frac{E_2 P}{\Delta^2}$ on $\mathbb{H}$, where $P = -49 E_4^3 + 25 E_6^2$, of the
 quasimodularity relation [CKMRV, (2.2)]. -/
 @[expose] public def φ₂₄₁ (z : ℍ) : ℂ :=
   -(6 * I / π) * (48 * E₆ z * E₄ z ^ 2) / Δ z ^ 2 -
     (12 * I / π) * (E2 z * (-49 * E₄ z ^ 3 + 25 * E₆ z ^ 2)) / Δ z ^ 2
 
-/-- The function `φ₂ = -36 (-49 E₄³ + 25 E₆²) / (π² Δ²)` of the quasimodularity relation
-[CKMRV, (2.2)]. -/
+/-- The function $\varphi_2 = -\dfrac{36\,(-49 E_4^3 + 25 E_6^2)}{\pi^2 \Delta^2}$ on
+$\mathbb{H}$ of the quasimodularity relation [CKMRV, (2.2)]. -/
 @[expose] public def φ₂₄₂ (z : ℍ) : ℂ :=
   -(36 * (-49 * E₄ z ^ 3 + 25 * E₆ z ^ 2)) / (π ^ 2 * Δ z ^ 2)
 
-/-- The extension of `φ₂₄` to `ℂ` by `0` outside the upper half-plane. -/
+/-- The extension of `φ₂₄` to a function $\mathbb{C} \to \mathbb{C}$: it is $\varphi(z)$ for
+$\operatorname{Im} z > 0$ and $0$ for $\operatorname{Im} z \le 0$. -/
 @[expose] public def φ₂₄'' (z : ℂ) : ℂ := if hz : 0 < z.im then φ₂₄ ⟨z, hz⟩ else 0
 
-/-- The extension of `φ₂₄₁` to `ℂ` by `0` outside the upper half-plane. -/
+/-- The extension of `φ₂₄₁` to a function $\mathbb{C} \to \mathbb{C}$: it is $\varphi_1(z)$ for
+$\operatorname{Im} z > 0$ and $0$ for $\operatorname{Im} z \le 0$. -/
 @[expose] public def φ₂₄₁'' (z : ℂ) : ℂ := if hz : 0 < z.im then φ₂₄₁ ⟨z, hz⟩ else 0
 
-/-- The extension of `φ₂₄₂` to `ℂ` by `0` outside the upper half-plane. -/
+/-- The extension of `φ₂₄₂` to a function $\mathbb{C} \to \mathbb{C}$: it is $\varphi_2(z)$ for
+$\operatorname{Im} z > 0$ and $0$ for $\operatorname{Im} z \le 0$. -/
 @[expose] public def φ₂₄₂'' (z : ℂ) : ℂ := if hz : 0 < z.im then φ₂₄₂ ⟨z, hz⟩ else 0
 
-/-- `φ₂₄''` agrees with `φ₂₄` on the upper half-plane. -/
+/-- For $z \in \mathbb{H}$, the extension `φ₂₄''` takes the value $\varphi(z)$ at $z$. -/
 @[simp] public lemma φ₂₄''_coe (z : ℍ) : φ₂₄'' (z : ℂ) = φ₂₄ z := by
   simp [φ₂₄'', UpperHalfPlane.im_pos z]
 
-/-- `φ₂₄₁''` agrees with `φ₂₄₁` on the upper half-plane. -/
+/-- For $z \in \mathbb{H}$, the extension `φ₂₄₁''` takes the value $\varphi_1(z)$ at $z$. -/
 @[simp] public lemma φ₂₄₁''_coe (z : ℍ) : φ₂₄₁'' (z : ℂ) = φ₂₄₁ z := by
   simp [φ₂₄₁'', UpperHalfPlane.im_pos z]
 
-/-- `φ₂₄₂''` agrees with `φ₂₄₂` on the upper half-plane. -/
+/-- For $z \in \mathbb{H}$, the extension `φ₂₄₂''` takes the value $\varphi_2(z)$ at $z$. -/
 @[simp] public lemma φ₂₄₂''_coe (z : ℍ) : φ₂₄₂'' (z : ℂ) = φ₂₄₂ z := by
   simp [φ₂₄₂'', UpperHalfPlane.im_pos z]
 
-/-- `φ₂₄ = -F₂₄ / Δ²` on the upper half-plane ([Lee, (5)]). -/
+/-- For $z \in \mathbb{H}$, $\varphi(z) = -F_{24}(z) / \Delta(z)^2$ ([Lee, (5)]). -/
 public theorem φ₂₄_eq_neg_F₂₄_div (z : ℍ) : φ₂₄ z = -F₂₄ z / Δ z ^ 2 := by
   unfold φ₂₄ F₂₄
   ring
@@ -152,15 +164,15 @@ private theorem F₂₄_eq_neg_Delta_sq_mul_φ₂₄ (z : ℍ) : F₂₄ z = -(�
 private theorem F₂₄_periodic (z : ℍ) : F₂₄ ((1 : ℝ) +ᵥ z) = F₂₄ z := by
   simp only [F₂₄, E₂_periodic, E₄_periodic, E₆_periodic]
 
-/-- `φ₂₄` is `1`-periodic. -/
+/-- $\varphi$ is $1$-periodic: $\varphi(z + 1) = \varphi(z)$ for $z \in \mathbb{H}$. -/
 public theorem φ₂₄_periodic (z : ℍ) : φ₂₄ ((1 : ℝ) +ᵥ z) = φ₂₄ z := by
   simp only [φ₂₄, E₂_periodic, E₄_periodic, E₆_periodic, Δ_periodic]
 
-/-- `φ₂₄₁` is `1`-periodic. -/
+/-- $\varphi_1$ is $1$-periodic: $\varphi_1(z + 1) = \varphi_1(z)$ for $z \in \mathbb{H}$. -/
 public theorem φ₂₄₁_periodic (z : ℍ) : φ₂₄₁ ((1 : ℝ) +ᵥ z) = φ₂₄₁ z := by
   simp only [φ₂₄₁, E₂_periodic, E₄_periodic, E₆_periodic, Δ_periodic]
 
-/-- `φ₂₄₂` is `1`-periodic. -/
+/-- $\varphi_2$ is $1$-periodic: $\varphi_2(z + 1) = \varphi_2(z)$ for $z \in \mathbb{H}$. -/
 public theorem φ₂₄₂_periodic (z : ℍ) : φ₂₄₂ ((1 : ℝ) +ᵥ z) = φ₂₄₂ z := by
   simp only [φ₂₄₂, E₄_periodic, E₆_periodic, Δ_periodic]
 
@@ -189,8 +201,8 @@ private lemma E₂_S_transform' (z : ℍ) :
     ring
   rw [E₂_S_transform, ← hc, div_div]
 
-/-- The quasimodularity relation of `φ` [CKMRV, (2.2)]:
-`z⁸ φ(-1/z) = φ(z) + φ₁(z)/z + φ₂(z)/z²`. -/
+/-- The quasimodularity relation of $\varphi$ [CKMRV, (2.2)]: for $z \in \mathbb{H}$,
+$z^8 \varphi(-1/z) = \varphi(z) + \varphi_1(z)/z + \varphi_2(z)/z^2$. -/
 public theorem φ₂₄_S_transform (z : ℍ) :
     (z : ℂ) ^ 8 * φ₂₄ (ModularGroup.S • z) =
       φ₂₄ z + φ₂₄₁ z / z + φ₂₄₂ z / (z : ℂ) ^ 2 := by
@@ -210,8 +222,11 @@ private theorem φ₂₄_slash_S (z : ℍ) :
   rw [ModularForm.SL_slash_apply, ModularGroup.denom_S, neg_neg, zpow_ofNat,
     mul_comm (φ₂₄ (ModularGroup.S • z)), φ₂₄_S_transform]
 
-/-- The quasimodularity relation for `F₂₄ = -Δ² φ` (weight `16`):
-`F₂₄(-1/z) = z¹⁶ F₂₄(z) - z¹⁵ Δ(z)² φ₁(z) - z¹⁴ Δ(z)² φ₂(z)`. -/
+/-- The quasimodularity relation for $F_{24} = -\Delta^2 \varphi$ (weight $16$): for
+$z \in \mathbb{H}$,
+
+$$F_{24}(-1/z) = z^{16}F_{24}(z) - z^{15}\Delta(z)^2\varphi_1(z) - z^{14}\Delta(z)^2\varphi_2(z).$$
+-/
 public theorem F₂₄_S_transform (z : ℍ) :
     F₂₄ (ModularGroup.S • z) =
       (z : ℂ) ^ 16 * F₂₄ z - (z : ℂ) ^ 15 * Δ z ^ 2 * φ₂₄₁ z -
@@ -226,8 +241,9 @@ public theorem F₂₄_S_transform (z : ℍ) :
       field_simp
       ring
 
-/-- The quasimodularity relation on the imaginary axis [CKMRV, (2.8)]: for `t > 0`,
-`t¹⁰ φ(i/t) = t² φ(it) - i t φ₁(it) - φ₂(it)`. -/
+/-- The quasimodularity relation on the imaginary axis [CKMRV, (2.8)]: for $t > 0$,
+$t^{10} \varphi(i/t) = t^2 \varphi(it) - i t\, \varphi_1(it) - \varphi_2(it)$, written with the
+extensions `φ₂₄''`, `φ₂₄₁''`, `φ₂₄₂''`. -/
 public theorem φ₂₄''_I_div {t : ℝ} (ht : 0 < t) :
     (t : ℂ) ^ 10 * φ₂₄'' (I / t) =
       (t : ℂ) ^ 2 * φ₂₄'' (I * t) - I * t * φ₂₄₁'' (I * t) - φ₂₄₂'' (I * t) := by
@@ -263,7 +279,7 @@ public theorem φ₂₄''_I_div {t : ℝ} (ht : 0 < t) :
 
 /-! ### Holomorphy -/
 
-/-- `F₂₄` is holomorphic on the upper half-plane. -/
+/-- $F_{24}$ is holomorphic on the upper half-plane $\mathbb{H}$. -/
 public theorem F₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F₂₄ := by
   have h2 : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) E2 := E2_mdifferentiable
   have h4 : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (E₄ : ℍ → ℂ) := E₄.holo'
@@ -276,7 +292,7 @@ public theorem F₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F�
   rw [hF]
   fun_prop
 
-/-- `φ₂₄` is holomorphic on the upper half-plane. -/
+/-- $\varphi$ is holomorphic on the upper half-plane $\mathbb{H}$. -/
 public theorem φ₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ₂₄ := by
   have hφ : φ₂₄ = (-F₂₄) / (Δ : ℍ → ℂ) ^ 2 := by
     funext z
@@ -288,7 +304,7 @@ public theorem φ₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ
 
 /-! ### Realness on the imaginary axis -/
 
-/-- `F₂₄` is real on the imaginary axis. -/
+/-- $F_{24}(it)$ is real for every $t > 0$. -/
 public theorem F₂₄_imag_axis_real : ResToImagAxis.Real F₂₄ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -297,7 +313,7 @@ public theorem F₂₄_imag_axis_real : ResToImagAxis.Real F₂₄ := by
     E₂_imag_axis_real.conj_apply ht, E₄_imag_axis_real.conj_apply ht,
     E₆_imag_axis_real.conj_apply ht]
 
-/-- `φ₂₄` is real on the imaginary axis. -/
+/-- $\varphi(it)$ is real for every $t > 0$. -/
 public theorem φ₂₄_imag_axis_real : ResToImagAxis.Real φ₂₄ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -306,7 +322,7 @@ public theorem φ₂₄_imag_axis_real : ResToImagAxis.Real φ₂₄ := by
     E₂_imag_axis_real.conj_apply ht, E₄_imag_axis_real.conj_apply ht,
     E₆_imag_axis_real.conj_apply ht, Delta_imag_axis_real.conj_apply ht]
 
-/-- `φ₂₄₂` is real on the imaginary axis. -/
+/-- $\varphi_2(it)$ is real for every $t > 0$. -/
 public theorem φ₂₄₂_imag_axis_real : ResToImagAxis.Real φ₂₄₂ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -315,7 +331,8 @@ public theorem φ₂₄₂_imag_axis_real : ResToImagAxis.Real φ₂₄₂ := by
     Complex.conj_ofReal, E₄_imag_axis_real.conj_apply ht, E₆_imag_axis_real.conj_apply ht,
     Delta_imag_axis_real.conj_apply ht]
 
-/-- `i φ₂₄₁` is real on the imaginary axis (so `φ₂₄₁` is purely imaginary there). -/
+/-- $i\,\varphi_1(it)$ is real for every $t > 0$ (so $\varphi_1$ is purely imaginary on the
+imaginary axis). -/
 public theorem I_mul_φ₂₄₁_imag_axis_real : ResToImagAxis.Real (fun z => I * φ₂₄₁ z) := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -333,7 +350,7 @@ private theorem im_φ₂₄''_I_mul {t : ℝ} (ht : 0 < t) : (φ₂₄'' (I * t)
   rw [← φ₂₄''_coe] at h
   exact h
 
-/-- `φ₂₄''(i/t)` is real for `t > 0`. -/
+/-- For $t > 0$, the extension `φ₂₄''` is real at $i/t$: $\operatorname{Im} \varphi(i/t) = 0$. -/
 public theorem im_φ₂₄''_I_div {t : ℝ} (ht : 0 < t) : (φ₂₄'' (I / t)).im = 0 := by
   have h := im_φ₂₄''_I_mul (one_div_pos.mpr ht)
   rwa [Complex.ofReal_div, Complex.ofReal_one, mul_one_div] at h

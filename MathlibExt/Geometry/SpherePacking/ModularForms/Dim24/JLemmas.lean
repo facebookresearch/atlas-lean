@@ -74,13 +74,16 @@ open scoped Real ArithmeticFunction.sigma
 
 noncomputable section
 
-/-- Lee's quasimodular form `J₁ = (5 E₂² + 4 E₄) / 36 - E₂ / 4` [Lee, (73)]. -/
+/-- Lee's quasimodular form $J_1$ [Lee, (73)]: for $z \in \mathbb{H}$,
+$J_1(z) = \big(5 E_2(z)^2 + 4 E_4(z)\big)/36 - E_2(z)/4$. -/
 @[expose] public def leeJ₁ (z : ℍ) : ℂ := (5 * E2 z ^ 2 + 4 * E₄ z) / 36 - E2 z / 4
 
-/-- Lee's quasimodular form `J₂ = E₂ - E₆` [Lee, (74)]. -/
+/-- Lee's quasimodular form $J_2$ [Lee, (74)]: for $z \in \mathbb{H}$,
+$J_2(z) = E_2(z) - E_6(z)$. -/
 @[expose] public def leeJ₂ (z : ℍ) : ℂ := E2 z - E₆ z
 
-/-- Lee's quasimodular form `J₃ = E₂ E₄ - (9/10) E₄ - (1/10) E₆` [Lee, (77)]. -/
+/-- Lee's quasimodular form $J_3$ [Lee, (77)]: for $z \in \mathbb{H}$,
+$J_3(z) = E_2(z) E_4(z) - \tfrac{9}{10} E_4(z) - \tfrac{1}{10} E_6(z)$. -/
 @[expose] public def leeJ₃ (z : ℍ) : ℂ := E2 z * E₄ z - 9 / 10 * E₄ z - 1 / 10 * E₆ z
 
 /-! ### Divisor sums -/
@@ -176,8 +179,11 @@ private lemma cexp_I_mul (n : ℕ) (t : ℝ) :
   rw [I_sq]
   ring
 
-/-- On the imaginary axis, a `q`-series `∑ aₙ qⁿ` whose coefficients are real numbers `rₙ` is the
-real series `∑ rₙ e^{-2πnt}`. -/
+/-- Let $a : \mathbb{N} \to \mathbb{C}$ be polynomially bounded ($\lvert a_n\rvert \le C (n+1)^k$
+for some $C$ and $k$ and all $n$), with $a_n = r_n$ for real numbers $r_n$, and let $t > 0$. Then
+the real series $\sum_{n \ge 0} r_n e^{-2\pi n t}$ converges to
+$\operatorname{Re} \sum_{n \ge 0} a_n e^{2\pi i n (it)}$, the real part of the $q$-series of $a$
+at $it$. -/
 public theorem hasSum_qSeries_resToImagAxis_re {a : ℕ → ℂ} {r : ℕ → ℝ} (ha : IsPolyBounded a)
     (har : ∀ n, a n = r n) {t : ℝ} (ht : 0 < t) :
     HasSum (fun n => r n * Real.exp (-2 * π * n * t)) ((qSeries a).resToImagAxis t).re := by
@@ -220,7 +226,8 @@ private lemma j₁Re_nonneg (n : ℕ) : 0 ≤ j₁Re n := by
     nlinarith [mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ 20 * n),
       mul_nonneg (sq_nonneg (n : ℝ)) (by linarith : (0 : ℝ) ≤ 2 * n - 1)]
 
-/-- [Lee, Lemma 6.9, (73)] `J₁` is positive on the imaginary axis. -/
+/-- [Lee, Lemma 6.9, (73)] $J_1(it)$ is real and positive for every $t > 0$, where
+$J_1 = (5 E_2^2 + 4 E_4)/36 - E_2/4$. -/
 public theorem leeJ₁_pos : ResToImagAxis.Pos leeJ₁ := by
   have h : leeJ₁ = qSeries (fun n => (1 / 4 : ℂ) * e₄Coeff n + (-1 / 4 : ℂ) * e₂Coeff n +
       (-40 : ℂ) * nSigmaCoeff 1 n) := by
@@ -240,7 +247,8 @@ public theorem leeJ₁_pos : ResToImagAxis.Pos leeJ₁ := by
     push_cast
     ring
 
-/-- [Lee, Lemma 6.9, (74)] `J₂ = E₂ - E₆` is positive on the imaginary axis. -/
+/-- [Lee, Lemma 6.9, (74)] $J_2(it) = E_2(it) - E_6(it)$ is real and positive for every
+$t > 0$. -/
 public theorem leeJ₂_pos : ResToImagAxis.Pos leeJ₂ := by
   have h : leeJ₂ = qSeries (fun n => (1 : ℂ) * e₂Coeff n + (-1 : ℂ) * e₆Coeff n +
       (0 : ℂ) * nSigmaCoeff 1 n) := by
@@ -351,8 +359,8 @@ private lemma j₃_coeff_eq (n : ℕ) : (720 : ℂ) * nSigmaCoeff 3 n + (9 / 10 
     push_cast
     ring
 
-/-- [Lee, proof of (77)] `J₃(it) > 0` for `t ≥ 1`: `J₃(it) ≥ e^{-2π(t-1)} J₃(i)` termwise in the
-`q`-expansion, and `J₃(i) = (3/π - 9/10) E₄(i) > 0` since `π < 10/3`. -/
+/-- [Lee, proof of (77)] For $t \ge 1$, $\operatorname{Re} J_3(it) > 0$, where
+$J_3 = E_2 E_4 - \tfrac{9}{10} E_4 - \tfrac{1}{10} E_6$. -/
 public theorem leeJ₃_pos {t : ℝ} (ht : 1 ≤ t) : 0 < (leeJ₃.resToImagAxis t).re := by
   have ht0 : 0 < t := lt_of_lt_of_le one_pos ht
   have hpoly := isPolyBounded_j₃

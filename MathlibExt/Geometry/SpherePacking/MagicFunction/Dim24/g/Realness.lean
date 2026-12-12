@@ -51,10 +51,11 @@ local notation "ℝ²⁴" => EuclideanSpace ℝ (Fin 24)
 
 noncomputable section
 
-/-- [CKMRV, §4] The magic function takes the value `1` at the origin. -/
+/-- [CKMRV, §4] The magic function takes the value $1$ at the origin: $f_{24}(0) = 1$. -/
 public theorem f₂₄_zero : f₂₄ 0 = 1 := f₂₄_zero_of a₂₄_zero
 
-/-- [CKMRV, §4] The Fourier transform of the magic function takes the value `1` at the origin. -/
+/-- [CKMRV, §4] The Fourier transform of the magic function takes the value $1$ at the origin:
+$(\mathcal{F} f_{24})(0) = 1$. -/
 public theorem fourier_f₂₄_zero : 𝓕 f₂₄ 0 = 1 := fourier_f₂₄_zero_of a₂₄_zero
 
 /-- The coefficient `-(πi/113218560)` of `a₂₄` in `f₂₄` is a real multiple of `i`. -/
@@ -73,7 +74,8 @@ private lemma im_ofReal_mul_I_mul {r : ℝ} {w : ℂ} (hw : w.re = 0) : ((r : �
 private lemma ofReal_re_eq_of_im_eq_zero {z : ℂ} (hz : z.im = 0) : ((z.re : ℝ) : ℂ) = z :=
   Complex.ext (by simp) (by simp [hz])
 
-/-- [CKMRV, §4] The magic function `f₂₄` is real-valued. -/
+/-- [CKMRV, §4] The magic function $f_{24}$ (`f₂₄`) is real-valued: for every
+$x \in \mathbb{R}^{24}$, $f_{24}(x) = \operatorname{Re} f_{24}(x)$. -/
 public theorem f₂₄_real (x : ℝ²⁴) : ((f₂₄ x).re : ℂ) = f₂₄ x := by
   by_cases hx : x = 0
   · subst hx
@@ -85,7 +87,9 @@ public theorem f₂₄_real (x : ℝ²⁴) : ((f₂₄ x).re : ℂ) = f₂₄ x 
   rw [coeff_a₂₄_eq, coeff_b₂₄_eq, Complex.add_im, im_ofReal_mul_I_mul (a₂₄'_re_eq_zero hu),
     im_ofReal_mul_I_mul (b₂₄'_re_eq_zero hu), add_zero]
 
-/-- [CKMRV, §4] The Fourier transform `𝓕 f₂₄` of the magic function is real-valued. -/
+/-- [CKMRV, §4] The Fourier transform $\mathcal{F} f_{24}$ of the magic function is real-valued:
+for every $x \in \mathbb{R}^{24}$,
+$(\mathcal{F} f_{24})(x) = \operatorname{Re} (\mathcal{F} f_{24})(x)$. -/
 public theorem fourier_f₂₄_real (x : ℝ²⁴) : ((𝓕 f₂₄ x).re : ℂ) = 𝓕 f₂₄ x := by
   by_cases hx : x = 0
   · subst hx

@@ -72,10 +72,14 @@ noncomputable section
 open scoped FourierTransform RealInnerProductSpace Topology Real Interval
 open Set Complex Real MeasureTheory Filter MathlibExt.Geometry.SpherePacking
 
-/-- The integrand for the primed real integrals `J₁'` and `J₂'`. -/
+/-- For real $r$, the function $\Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$ of $z \in \mathbb{C}$,
+with $\psi_T$ extended by $0$ outside $\mathbb{H}$ (`ψT₂₄'`): the integrand of the contour pieces
+`RealIntegrals.J₁'`, …, `RealIntegrals.J₄'`. -/
 @[expose] public def Ψ₁' (r : ℝ) (z : ℂ) : ℂ := ψT₂₄' z * cexp ((π : ℂ) * I * (r : ℂ) * z)
 
-/-- The Fourier-side integrand: `Ψ₁'` after Gaussian Fourier transform and `z ↦ -1 / z`. -/
+/-- For real $r$, the Fourier-side integrand
+$\Phi(r, z) = \psi_T(z)\,(i/z)^{12}\,e^{\pi i r (-1/z)}$ of $z \in \mathbb{C}$, with $\psi_T$
+extended by $0$ outside $\mathbb{H}$ (`ψT₂₄'`). -/
 @[expose] public def Ψ₁_fourier (r : ℝ) (z : ℂ) : ℂ :=
   ψT₂₄' z * (((I : ℂ) / z) ^ (12 : ℕ)) * cexp ((π : ℂ) * I * (r : ℂ) * (-1 / z))
 
@@ -101,8 +105,10 @@ private lemma ψT₂₄'_mobiusInv_eq_div (z : ℂ) (hz : 0 < z.im) :
     _ = (-ψT₂₄ zH) / (zH : ℂ) ^ (10 : ℕ) := hdiv
     _ = -(ψT₂₄' z) / z ^ (10 : ℕ) := by simp [ψT₂₄', hz, zH, div_eq_mul_inv]
 
-/-- Express `Ψ₁_fourier` as the pullback of `Ψ₁'` under Mobius inversion, including the Jacobian
-factor `-deriv mobiusInv`. -/
+/-- For real $r$ and $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$,
+$\Phi(r, z) = -m'(z)\,\Psi_1'(r, m(z))$, where $m(z) = -z^{-1}$ is `mobiusInv`,
+$\Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$ is `Ψ₁'` and
+$\Phi(r, z) = \psi_T(z)\,(i/z)^{12}\,e^{\pi i r (-1/z)}$ is `Ψ₁_fourier`. -/
 public lemma Ψ₁_fourier_eq_neg_deriv_mul (r : ℝ) (z : ℂ) (hz : 0 < z.im) :
     Ψ₁_fourier r z = -(deriv mobiusInv z) * Ψ₁' r (mobiusInv z) := by
   have hz0 : z ≠ 0 := fun hz0 => (ne_of_gt hz) (by simp [hz0])
@@ -134,21 +140,27 @@ open Filter
 open scoped Interval
 open MathlibExt.Geometry.SpherePacking.Contour (curveIntegral_segment_eq_intervalIntegral)
 
-/-- Rewrite the segment integral on `1 → 1 + I` as an interval integral in the parameter `t`. -/
+/-- For $f : \mathbb{C} \to \mathbb{C}$, the curve integral of $f(z)\,dz$ along the segment from $1$
+to $1 + i$ equals $\int_0^1 i\,f(z_3'(t))\,dt$, where $z_3'(t) = 1 + it$ on $[0, 1]$ (`z₃'`). -/
 public lemma curveIntegral_segment_z₃ (f : ℂ → ℂ) :
     (∫ᶜ z in Path.segment (1 : ℂ) ((1 : ℂ) + Complex.I), scalarOneForm f z) =
       ∫ t in (0 : ℝ)..1, (Complex.I : ℂ) * f (z₃' t) := by
   simpa using curveIntegral_segment_eq_intervalIntegral (1 : ℂ) ((1 : ℂ) + Complex.I) f z₃'
     lineMap_z₃_eq_z₃'
 
-/-- Rewrite the segment integral on `1 + I → I` as an interval integral in the parameter `t`. -/
+/-- For $f : \mathbb{C} \to \mathbb{C}$, the curve integral of $f(z)\,dz$ along the segment from
+$1 + i$ to $i$ equals $\int_0^1 -f(z_4'(t))\,dt$, where $z_4'(t) = 1 - t + i$ on $[0, 1]$
+(`z₄'`). -/
 public lemma curveIntegral_segment_z₄ (f : ℂ → ℂ) :
     (∫ᶜ z in Path.segment ((1 : ℂ) + Complex.I) Complex.I, scalarOneForm f z) =
       ∫ t in (0 : ℝ)..1, (-1 : ℂ) * f (z₄' t) := by
   simpa using curveIntegral_segment_eq_intervalIntegral ((1 : ℂ) + Complex.I) Complex.I f z₄'
     lineMap_z₄_eq_z₄'
 
-/-- Combine the segment formulas for `J₃'` and `J₄'` into a single identity. -/
+/-- For real $r$, the contour pieces satisfy
+$J_3'(r) + J_4'(r) = \int_{[1, 1 + i]} \Psi_1'(r, z)\,dz + \int_{[1 + i, i]} \Psi_1'(r, z)\,dz$,
+curve integrals along the two segments, where $\Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$ is `Ψ₁'`
+and $J_3'$, $J_4'$ are `RealIntegrals.J₃'`, `RealIntegrals.J₄'`. -/
 public lemma J₃'_add_J₄'_eq_curveIntegral_segments (r : ℝ) :
     Dim24.b.RealIntegrals.J₃' r + Dim24.b.RealIntegrals.J₄' r =
       (∫ᶜ z in Path.segment (1 : ℂ) ((1 : ℂ) + Complex.I),
@@ -160,7 +172,9 @@ public lemma J₃'_add_J₄'_eq_curveIntegral_segments (r : ℝ) :
       (curveIntegral_segment_z₃ (f := Ψ₁' r)).symm
       (curveIntegral_segment_z₄ (f := Ψ₁' r)).symm
 
-/-- Rewrite `J₁'` as a set integral over `Ioc (0, 1)`. -/
+/-- For real $r$, the contour piece `RealIntegrals.J₁'` satisfies
+$J_1'(r) = \int_{(0, 1]} i\,\psi_T(z_1'(t))\,e^{\pi i r z_1'(t)}\,dt$, a Lebesgue integral over
+$(0, 1]$, where $z_1'(t) = -1 + it$ on $[0, 1]$ (`z₁'`). -/
 public lemma J₁'_eq_Ioc (r : ℝ) :
     Dim24.b.RealIntegrals.J₁' r =
       ∫ t in Ioc (0 : ℝ) 1,
@@ -185,7 +199,9 @@ private lemma continuousOn_ψT₂₄'_z₁line :
         Dim24.b.continuous_ψS₂₄)
       (fun t ht => by simpa using ψT₂₄'_z₁line_eq (t := t) ht)
 
-/-- Rewrite `J₂'` as a set integral over `Ioc (0, 1)`. -/
+/-- For real $r$, the contour piece `RealIntegrals.J₂'` satisfies
+$J_2'(r) = \int_{(0, 1]} \psi_T(z_2'(t))\,e^{\pi i r z_2'(t)}\,dt$, a Lebesgue integral over
+$(0, 1]$, where $z_2'(t) = -1 + t + i$ on $[0, 1]$ (`z₂'`). -/
 public lemma J₂'_eq_Ioc (r : ℝ) :
     Dim24.b.RealIntegrals.J₂' r =
       ∫ t in Ioc (0 : ℝ) 1,
@@ -225,7 +241,8 @@ open MathlibExt.RadialSchwartz
   MathlibExt.Geometry.SpherePacking.Contour
 open scoped FourierTransform RealInnerProductSpace Topology Real Interval
 
-/-- Rewrite `J₁'` using the explicit line parametrisation `z₁line`. -/
+/-- For real $r$, the contour piece `RealIntegrals.J₁'` satisfies
+$J_1'(r) = \int_{(0, 1]} i\,\psi_T(-1 + it)\,e^{\pi i r (-1 + it)}\,dt$ (the line `z₁line`). -/
 public lemma J₁'_eq_integral_z₁line (r : ℝ) :
     Dim24.b.RealIntegrals.J₁' r =
       ∫ t in Ioc (0 : ℝ) 1,
@@ -238,7 +255,10 @@ public lemma J₁'_eq_integral_z₁line (r : ℝ) :
         congrArg (fun z : ℂ => (Complex.I : ℂ) * ψT₂₄' z * cexp ((π : ℂ) * I * (r : ℂ) * z))
           (z₁'_eq_of_mem (t := t) (mem_Icc_of_Ioc ht))
 
-/-- The `(x,t)`-kernel used in the `J₁` Fourier-transform calculation. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel $K_w(x, t) = e^{-2\pi i \langle x, w\rangle}\,k(x, t)$
+on $\mathbb{R}^{24} \times \mathbb{R}$, where
+$k(x, t) = i\,\psi_T(-1 + it)\,e^{\pi i \lVert x\rVert^2 (-1 + it)}$ and $\psi_T$ is extended by
+$0$ outside $\mathbb{H}$, used for the Fourier transform of $J_1$. -/
 @[expose] public def permJ1Kernel (w : EuclideanSpace ℝ (Fin 24)) :
     EuclideanSpace ℝ (Fin 24) × ℝ → ℂ :=
   fun p =>
@@ -246,7 +266,9 @@ public lemma J₁'_eq_integral_z₁line (r : ℝ) :
       ((Complex.I : ℂ) * ψT₂₄' (z₁line p.2) *
         cexp ((π : ℂ) * I * ((‖p.1‖ ^ 2 : ℝ) : ℂ) * (z₁line p.2)))
 
-/-- Move the Fourier phase inside the `t`-integral, rewriting `J₁'` using `permJ1Kernel`. -/
+/-- For $w, x \in \mathbb{R}^{24}$,
+$e^{-2\pi i \langle x, w\rangle}\,J_1'(\lVert x\rVert^2) = \int_{(0, 1]} K_w(x, t)\,dt$, where
+$J_1'$ is the contour piece `RealIntegrals.J₁'` and $K_w$ is `permJ1Kernel w`. -/
 public lemma phase_mul_J₁'_eq_integral_permJ1Kernel (w x : EuclideanSpace ℝ (Fin 24)) :
     cexp (↑(-2 * Real.pi * ⟪x, w⟫) * Complex.I) *
         Dim24.b.RealIntegrals.J₁' (‖x‖ ^ (2 : ℕ)) =
@@ -312,7 +334,8 @@ lemma integrable_permJ1Kernel_slice (w : EuclideanSpace ℝ (Fin 24))
       (c := (1 : ℝ)) (by fun_prop)
       (.of_forall fun x ↦ (Complex.norm_exp_ofReal_mul_I (-2 * (π * ⟪x, w⟫))).le)
 
-/-- Almost-everywhere integrability of the `x`-slices of `permJ1Kernel` over `μIoc01`. -/
+/-- For $w \in \mathbb{R}^{24}$ and almost every $t \in (0, 1]$, the function
+$x \mapsto K_w(x, t)$ is integrable on $\mathbb{R}^{24}$, where $K_w$ is `permJ1Kernel w`. -/
 public lemma ae_integrable_permJ1Kernel_slice (w : EuclideanSpace ℝ (Fin 24)) :
     (∀ᵐ t : ℝ ∂μIoc01,
       Integrable (fun x : EuclideanSpace ℝ (Fin 24) ↦ permJ1Kernel w (x, t))
@@ -320,7 +343,9 @@ public lemma ae_integrable_permJ1Kernel_slice (w : EuclideanSpace ℝ (Fin 24)) 
   (ae_restrict_iff' measurableSet_Ioc).2 <| .of_forall fun t ht => by
     simpa using integrable_permJ1Kernel_slice (w := w) (t := t) ht
 
-/-- Integrability of `t ↦ ∫ ‖permJ1Kernel w (x,t)‖ dx` over `μIoc01`. -/
+/-- For $w \in \mathbb{R}^{24}$, the function
+$t \mapsto \int_{\mathbb{R}^{24}} \lvert K_w(x, t)\rvert\,dx$ is integrable on $(0, 1]$, where
+$K_w$ is `permJ1Kernel w`. -/
 public lemma integrable_integral_norm_permJ1Kernel (w : EuclideanSpace ℝ (Fin 24)) :
     Integrable (fun t : ℝ ↦ ∫ x : EuclideanSpace ℝ (Fin 24), ‖permJ1Kernel w (x, t)‖) μIoc01 := by
   rcases Dim24.b.exists_bound_norm_ψS₂₄_resToImagAxis_exp_Ici_one with
@@ -369,7 +394,8 @@ private lemma differentiableOn_ψT₂₄_ofComplex :
       UpperHalfPlane.upperHalfPlaneSet :=
   (UpperHalfPlane.mdifferentiable_iff (f := ψT₂₄)).1 ψT₂₄_mdifferentiable
 
-/-- Holomorphicity of `Ψ₁' r` on the upper half-plane. -/
+/-- For real $r$, the function $z \mapsto \Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$ (`Ψ₁'`) is
+holomorphic on the upper half-plane $\{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public lemma differentiableOn_Ψ₁'_upper (r : ℝ) :
     DifferentiableOn ℂ (Ψ₁' r) UpperHalfPlane.upperHalfPlaneSet :=
   (differentiableOn_ψT₂₄_ofComplex.congr fun z hz => by
@@ -381,7 +407,10 @@ public lemma differentiableOn_Ψ₁'_upper (r : ℝ) :
 open UpperHalfPlane Complex ModularGroup MatrixGroups ModularForm SlashAction Matrix
 open scoped Real ModularForm MatrixGroups
 
-/-- `Ψ₁' r` tends to `0` at the cusp `1` when restricted to `closure wedgeSet`. -/
+/-- For real $r$, $\Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$ (`Ψ₁'`, with $\psi_T$ extended by $0$
+outside $\mathbb{H}$) tends to $0$ as $z \to 1$ within the closure of the wedge $W$ of points
+$z \in \mathbb{C}$ with $\operatorname{Im} z > 0$ and
+$\lvert\operatorname{Re} z - 1\rvert < \operatorname{Im} z$ (`wedgeSet`). -/
 public lemma tendsto_Ψ₁'_one_within_closure_wedgeSet (r : ℝ) :
     Tendsto (Ψ₁' r) (𝓝[closure wedgeSet] (1 : ℂ)) (𝓝 0) := by
   let g : Matrix.SpecialLinearGroup (Fin 2) ℤ :=
@@ -519,8 +548,11 @@ lemma integrable_permJ2Kernel (w : EuclideanSpace ℝ (Fin 24)) :
           simpa [Real.norm_eq_abs, abs_of_nonneg
             (MeasureTheory.integral_nonneg fun x => norm_nonneg _ : (0 : ℝ) ≤ _)] using ht)⟩
 
-/-- Fourier transform of `J₂` as a curve integral of `Ψ₁_fourier` along the segment
-`Path.segment (-1 + I) I`. -/
+/-- For $w \in \mathbb{R}^{24}$, the Fourier transform
+$\mathcal{F} J_2(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} J_2(x)\,dx$ of the
+Schwartz function $J_2$ (`SchwartzIntegrals.J₂`) is the curve integral
+$\int \Phi(\lVert w\rVert^2, z)\,dz$ along the segment from $-1 + i$ to $i$, where
+$\Phi(r, z) = \psi_T(z)\,(i/z)^{12}\,e^{\pi i r (-1/z)}$ is `Ψ₁_fourier`. -/
 public lemma fourier_J₂_eq_curveIntegral (w : EuclideanSpace ℝ (Fin 24)) :
     (𝓕 (J₂ : EuclideanSpace ℝ (Fin 24) → ℂ)) w =
       (∫ᶜ z in Path.segment ((-1 : ℂ) + I) I,
@@ -612,8 +644,11 @@ lemma integral_permJ1Kernel_x (w : EuclideanSpace ℝ (Fin 24))
     _ = (Complex.I : ℂ) * Ψ₁_fourier (‖w‖ ^ 2) (z₁line t) := by
           simp [c, Ψ₁_fourier, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Fourier transform of `J₁` as a curve integral of `Ψ₁_fourier` along the segment
-`Path.segment (-1) (-1 + I)`. -/
+/-- For $w \in \mathbb{R}^{24}$, the Fourier transform
+$\mathcal{F} J_1(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} J_1(x)\,dx$ of the
+Schwartz function $J_1$ (`SchwartzIntegrals.J₁`) is the curve integral
+$\int \Phi(\lVert w\rVert^2, z)\,dz$ along the segment from $-1$ to $-1 + i$, where
+$\Phi(r, z) = \psi_T(z)\,(i/z)^{12}\,e^{\pi i r (-1/z)}$ is `Ψ₁_fourier`. -/
 public lemma fourier_J₁_eq_curveIntegral (w : EuclideanSpace ℝ (Fin 24)) :
     𝓕 (J₁ : EuclideanSpace ℝ (Fin 24) → ℂ) w =
       (∫ᶜ z in Path.segment (-1 : ℂ) ((-1 : ℂ) + I),
@@ -659,19 +694,23 @@ open Set Complex Real MeasureTheory MathlibExt.Geometry.SpherePacking.MagicFunct
 
 open MathlibExt.Geometry.SpherePacking MathlibExt.RadialSchwartz
 
-/-- Unfold `J₃` as the radial profile `J₃'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^{24}$, $J_3(x) = J_3'(\lVert x\rVert^2)$, where $J_3$ is the Schwartz
+function `SchwartzIntegrals.J₃` and $J_3'$ is the contour piece `RealIntegrals.J₃'`. -/
 public lemma J₃_apply (x : EuclideanSpace ℝ (Fin 24)) :
     (J₃ : EuclideanSpace ℝ (Fin 24) → ℂ) x = Dim24.b.RealIntegrals.J₃' (‖x‖ ^ 2) := by
   simp [J₃]
-/-- Unfold `J₄` as the radial profile `J₄'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^{24}$, $J_4(x) = J_4'(\lVert x\rVert^2)$, where $J_4$ is the Schwartz
+function `SchwartzIntegrals.J₄` and $J_4'$ is the contour piece `RealIntegrals.J₄'`. -/
 public lemma J₄_apply (x : EuclideanSpace ℝ (Fin 24)) :
     (J₄ : EuclideanSpace ℝ (Fin 24) → ℂ) x = Dim24.b.RealIntegrals.J₄' (‖x‖ ^ 2) := by
   simp [J₄]
-/-- Unfold `J₅` as the radial profile `J₅'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^{24}$, $J_5(x) = J_5'(\lVert x\rVert^2)$, where $J_5$ is the Schwartz
+function `SchwartzIntegrals.J₅` and $J_5'$ is the contour piece `RealIntegrals.J₅'`. -/
 public lemma J₅_apply (x : EuclideanSpace ℝ (Fin 24)) :
     (J₅ : EuclideanSpace ℝ (Fin 24) → ℂ) x = Dim24.b.RealIntegrals.J₅' (‖x‖ ^ 2) := by
   simp [J₅]
-/-- Unfold `J₆` as the radial profile `J₆'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^{24}$, $J_6(x) = J_6'(\lVert x\rVert^2)$, where $J_6$ is the Schwartz
+function `SchwartzIntegrals.J₆` and $J_6'$ is the contour piece `RealIntegrals.J₆'`. -/
 public lemma J₆_apply (x : EuclideanSpace ℝ (Fin 24)) :
     (J₆ : EuclideanSpace ℝ (Fin 24) → ℂ) x = Dim24.b.RealIntegrals.J₆' (‖x‖ ^ 2) := by
   simp [J₆]
@@ -683,7 +722,9 @@ open MathlibExt.Geometry.SpherePacking.Integration.InvChangeOfVariables
 def f : ℝ → ℝ := fun t ↦ 1 / t
 def f' : ℝ → ℝ := fun t ↦ -1 / t ^ 2
 
-/-- The integrand appearing after the `t ↦ 1 / t` substitution in `J₅'`. -/
+/-- For real $r$ and $s$, $g(r, s) = -i\,\psi_S(is)\,s^{-12}\,e^{-\pi r/s}$, with $\psi_S$ extended
+by $0$ outside $\mathbb{H}$ (`ψS₂₄'`), so that $g(r, s) = 0$ for $s \le 0$: the integrand of $J_5'$
+after the substitution $t \mapsto 1/t$. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦ -I
   * ψS₂₄' ((Complex.I : ℂ) * (s : ℂ))
   * (s ^ (-12 : ℤ))
@@ -729,7 +770,9 @@ lemma Reconciling_Change_of_Variables (r : ℝ) :
         _ = (-I : ℂ) * ψS₂₄.resToImagAxis (1 / t) * (t : ℂ) ^ (10 : ℕ) * cexp (-π * r * t) := by
             rw [hscalC]]
 
-/-- Change-of-variables formula expressing `J₅'` as an integral over `Ici (1 : ℝ)`. -/
+/-- For real $r$, the contour piece `RealIntegrals.J₅'` satisfies
+$J_5'(r) = -2 \int_1^\infty g(r, s)\,ds$, where
+$g(r, s) = -i\,\psi_S(is)\,s^{-12}\,e^{-\pi r/s}$ is `J5Change.g`. -/
 public theorem Complete_Change_of_Variables (r : ℝ) :
     Dim24.b.RealIntegrals.J₅' r = (-2 : ℂ) * ∫ s in Ici (1 : ℝ), (g r s) := by
   rw [Reconciling_Change_of_Variables (r := r)]
@@ -745,7 +788,10 @@ open MeasureTheory Set Complex Real
 open Filter
 open scoped Interval ModularForm
 
-/-- `Ψ₁' r` is `DiffContOnCl` on `wedgeSet`. -/
+/-- For real $r$, the function $z \mapsto \Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$ (`Ψ₁'`) is
+real-differentiable on the wedge $W$ of points $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$ and
+$\lvert\operatorname{Re} z - 1\rvert < \operatorname{Im} z$ (`wedgeSet`) and continuous on its
+closure. -/
 public lemma diffContOnCl_Ψ₁'_wedgeSet (r : ℝ) :
     DiffContOnCl ℝ (Ψ₁' r) wedgeSet := by
   have hℝ : DifferentiableOn ℝ (Ψ₁' r) wedgeSet := fun z hz => by
@@ -762,12 +808,17 @@ public lemma diffContOnCl_Ψ₁'_wedgeSet (r : ℝ) :
       (UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds
         (mem_upperHalfPlane_of_mem_closure_wedgeSet_ne_one hzcl h1))).continuousWithinAt
 
-/-- The scalar one-form `scalarOneForm (Ψ₁' r)` is `DiffContOnCl` on `wedgeSet`. -/
+/-- For real $r$, the one-form $\omega = \Psi_1'(r, z)\,dz$, that is $z \mapsto (v \mapsto
+v\,\Psi_1'(r, z))$ (`scalarOneForm`), with $\Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$, is
+real-differentiable on the wedge `wedgeSet` and continuous on its closure. -/
 public lemma diffContOnCl_ω_wedgeSet (r : ℝ) :
     DiffContOnCl ℝ (scalarOneForm (Ψ₁' r)) wedgeSet :=
   MagicFunction.diffContOnCl_scalarOneForm (s := wedgeSet) (diffContOnCl_Ψ₁'_wedgeSet (r := r))
 
-/-- Symmetry of the within-derivative of the scalar one-form on `wedgeSet`, i.e. `dω = 0`. -/
+/-- For real $r$, the one-form $\omega = \Psi_1'(r, z)\,dz$ (`scalarOneForm (Ψ₁' r)`) is closed on
+the wedge $W$ (`wedgeSet`): for every $x \in W$ and all $u$, $v$ in the tangent cone of $W$ at $x$,
+$D\omega(x)(u)(v) = D\omega(x)(v)(u)$, where $D\omega(x)$ is the derivative of $\omega$ within $W$
+at $x$. -/
 public lemma fderivWithin_ω_wedgeSet_symm (r : ℝ) :
     ∀ x ∈ wedgeSet, ∀ u ∈ tangentConeAt ℝ wedgeSet x, ∀ v ∈ tangentConeAt ℝ wedgeSet x,
       fderivWithin ℝ (scalarOneForm (Ψ₁' r)) wedgeSet x u v =
@@ -780,8 +831,11 @@ public lemma fderivWithin_ω_wedgeSet_symm (r : ℝ) :
         (UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds
           (wedgeSet_subset_upperHalfPlaneSet hx))))
 
-/-- Sum of the two `Ψ₁_fourier` curve integrals on the left boundary equals minus the corresponding
-sum of `Ψ₁'` curve integrals on the right boundary. -/
+/-- For real $r$, $L(\Phi(r, \cdot)) = -R(\Psi_1'(r, \cdot))$, where, with curve integrals along
+segments, $L(f) = \int_{[-1, -1 + i]} f(z)\,dz + \int_{[-1 + i, i]} f(z)\,dz$ and
+$R(f) = \int_{[1, 1 + i]} f(z)\,dz + \int_{[1 + i, i]} f(z)\,dz$; here
+$\Psi_1'(r, z) = \psi_T(z)\,e^{\pi i r z}$ is `Ψ₁'` and
+$\Phi(r, z) = \psi_T(z)\,(i/z)^{12}\,e^{\pi i r (-1/z)}$ is `Ψ₁_fourier`. -/
 public lemma perm_J12_contour (r : ℝ) :
     (∫ᶜ z in Path.segment (-1 : ℂ) ((-1 : ℂ) + I),
           scalarOneForm (Ψ₁_fourier r) z) +
@@ -816,8 +870,9 @@ theorem perm_J₁_J₂ :
       simpa [J₃_apply, J₄_apply, add_assoc, add_left_comm, add_comm] using
         (J₃'_add_J₄'_eq_curveIntegral_segments (r := ‖w‖ ^ (2 : ℕ))).symm)
 
-/-- Rewrite `J₆'` as an integral over `Ici (1 : ℝ)`, using
-`z₆' s = (Complex.I : ℂ) * (s : ℂ)`. -/
+/-- For real $r$, the contour piece `RealIntegrals.J₆'` satisfies
+$J_6'(r) = -2 \int_{[1, \infty)} i\,\psi_S(is)\,e^{-\pi r s}\,ds$ (a Lebesgue integral, $0$ when
+the integrand is not integrable). -/
 public lemma J₆'_eq (r : ℝ) :
     Dim24.b.RealIntegrals.J₆' r =
       (-2 : ℂ) * ∫ s in Ici (1 : ℝ),
@@ -861,7 +916,10 @@ lemma continuousOn_J₅_g :
         fun_prop (disch := exact hp2))).congr fun p _ => ?_
   simp [J5Change.g, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
 
-/-- The `(x,s)`-kernel used in the `J₅`/`J₆` Fourier permutation argument. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel
+$K_w(x, s) = e^{-2\pi i \langle x, w\rangle}\,g(\lVert x\rVert^2, s)$ on
+$\mathbb{R}^{24} \times \mathbb{R}$, where $g(r, s) = -i\,\psi_S(is)\,s^{-12}\,e^{-\pi r/s}$ is
+`J5Change.g`, used for the Fourier transform of $J_5$. -/
 @[expose] public def kernel (w : ℝ²⁴) : ℝ²⁴ × ℝ → ℂ := fun p =>
   cexp (↑(-2 * (π * ⟪p.1, w⟫)) * I) * J5Change.g (‖p.1‖ ^ 2) p.2
 
@@ -940,7 +998,8 @@ private lemma integral_kernel_norm_le (w : ℝ²⁴) {s : ℝ} (hs : s ∈ Ici (
     _ = ‖ψS₂₄.resToImagAxis s‖ :=
         congrArg norm (by simp [ψS₂₄', Function.resToImagAxis, hs0, mul_comm])
 
-/-- Integrability of `kernel w` for the product measure `volume × μIciOne`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel $K_w$ (`PermJ5.kernel w`) is integrable on
+$\mathbb{R}^{24} \times [1, \infty)$ for the product of Lebesgue measures. -/
 public lemma integrable_kernel (w : ℝ²⁴) :
     Integrable (kernel w) ((volume : Measure ℝ²⁴).prod μIciOne) := by
   refine (MeasureTheory.integrable_prod_iff' (μ := (volume : Measure ℝ²⁴)) (ν := μIciOne)
@@ -1013,7 +1072,10 @@ private lemma fourier_J₅_inner_eq (w : EuclideanSpace ℝ (Fin 24)) :
   have hs0 : 0 < s := lt_of_lt_of_le (by norm_num) hs
   simpa [f] using integral_permJ5Kernel_x_eq w s hs0
 
-/-- Fourier permutation identity: `𝓕 J₅ = -J₆`. -/
+/-- The Fourier transform on $\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(\xi) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, \xi\rangle} f(x)\,dx$, sends
+$J_5$ to $-J_6$, where $J_5$ and $J_6$ are the Schwartz functions `SchwartzIntegrals.J₅` and
+`SchwartzIntegrals.J₆`. -/
 public theorem perm_J₅ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) J₅ = -J₆ := by
   ext w
   simp only [FourierTransform.fourierCLE_apply, neg_apply]
@@ -1034,7 +1096,10 @@ public theorem perm_J₅ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴
       exact integral_congr_ae <| .of_forall fun _ ↦ by ring]
   simp [mul_assoc]
 
-/-- Fourier permutation identity: `𝓕 J₆ = -J₅`. -/
+/-- The Fourier transform on $\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(\xi) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, \xi\rangle} f(x)\,dx$, sends
+$J_6$ to $-J_5$, where $J_5$ and $J_6$ are the Schwartz functions `SchwartzIntegrals.J₅` and
+`SchwartzIntegrals.J₆`. -/
 public theorem perm_J₆ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) J₆ = -J₅ := by
   have h := congrArg (FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ)) perm_J₅
   rw [SchwartzMap.fourierCLE_fourierCLE_of_even J₅ (fun x => by
@@ -1063,21 +1128,26 @@ open MathlibExt.Geometry.SpherePacking.Dim24.b.SchwartzIntegrals
 
 local notation "ℝ²⁴" => EuclideanSpace ℝ (Fin 24)
 
-/-- [CKMRV, Lemma 3.1]: the Schwartz function `b₂₄` is a radial eigenfunction of the Fourier
-transform on `ℝ²⁴` with eigenvalue `-1`. -/
+/-- [CKMRV, Lemma 3.1]: the radial Schwartz function $b$ (`b₂₄`) on $\mathbb{R}^{24}$ is an
+eigenfunction of the Fourier transform on $\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(\xi) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, \xi\rangle} f(x)\,dx$, with
+eigenvalue $-1$: $\mathcal{F} b = -b$. -/
 public theorem eig_b₂₄ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) b₂₄ = -b₂₄ := by
   rw [show b₂₄ = J₁ + J₂ + J₃ + J₄ + J₅ + J₆ from rfl,
     show J₁ + J₂ + J₃ + J₄ + J₅ + J₆ = (J₁ + J₂) + (J₃ + J₄) + J₅ + J₆ by ac_rfl,
     map_add, map_add, map_add, perm_J₁_J₂, perm_J₅, perm_J₃_J₄, perm_J₆]
   abel
 
-/-- [CKMRV, Lemma 3.1]: the Fourier transform of the function `b₂₄` on `ℝ²⁴` is `-b₂₄`. -/
+/-- [CKMRV, Lemma 3.1]: the Fourier transform
+$\mathcal{F} b(\xi) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, \xi\rangle} b(x)\,dx$ of the
+function $b$ (`b₂₄`) on $\mathbb{R}^{24}$ is $-b$. -/
 public theorem fourier_b₂₄ : 𝓕 (b₂₄ : ℝ²⁴ → ℂ) = -(b₂₄ : ℝ²⁴ → ℂ) := by
   have h := congrArg (fun f : SchwartzMap ℝ²⁴ ℂ => (f : ℝ²⁴ → ℂ)) eig_b₂₄
   simpa [FourierTransform.fourierCLE_apply, SchwartzMap.fourier_coe] using h
 
-/-- The Fourier transform of `b₂₄` vanishes at the origin, since `𝓕 b₂₄ = -b₂₄` and
-`b₂₄ 0 = 0`. -/
+/-- The Fourier transform
+$\mathcal{F} b(\xi) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, \xi\rangle} b(x)\,dx$ of the
+function $b$ (`b₂₄`) vanishes at the origin: $\mathcal{F} b(0) = 0$. -/
 public theorem fourier_b₂₄_zero : 𝓕 (b₂₄ : ℝ²⁴ → ℂ) 0 = 0 := by
   rw [fourier_b₂₄, Pi.neg_apply, b₂₄_zero, neg_zero]
 

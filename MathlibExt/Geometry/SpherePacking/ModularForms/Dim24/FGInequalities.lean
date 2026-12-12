@@ -83,18 +83,24 @@ open scoped Real ModularForm Manifold Derivative
 
 noncomputable section
 
-/-- The real function `t ↦ F₂₄(it)`. -/
+/-- The real function $t \mapsto \operatorname{Re} F_{24}(it)$, where $F_{24}$ is the
+quasimodular form `F₂₄`; for $t \le 0$ its value is $0$. -/
 @[expose] public def F₂₄Real (t : ℝ) : ℝ := (F₂₄.resToImagAxis t).re
 
-/-- The real function `t ↦ G₂₄(it)`. -/
+/-- The real function $t \mapsto \operatorname{Re} G_{24}(it)$, where
+$G_{24} = H_2^5 (2 H_2^2 + 7 H_2 H_4 + 7 H_4^2)$ is the modular form `G₂₄`; for $t \le 0$ its
+value is $0$. -/
 @[expose] public def G₂₄Real (t : ℝ) : ℝ := (G₂₄.resToImagAxis t).re
 
-/-- The quotient `t ↦ F₂₄(it) / G₂₄(it)`. -/
+/-- The quotient $t \mapsto$ `F₂₄Real t / G₂₄Real t`, that is,
+$\operatorname{Re} F_{24}(it) / \operatorname{Re} G_{24}(it)$ for $t > 0$ and $0$ for $t \le 0$
+(with the convention $x/0 = 0$). -/
 @[expose] public def F₂₄divG₂₄Real (t : ℝ) : ℝ := F₂₄Real t / G₂₄Real t
 
 /-! ### Positivity of `F₂₄`, `G₂₄` and `L₁,₀` -/
 
-/-- [Lee, Cor. 6.2] `F₂₄` is positive on the imaginary axis. -/
+/-- [Lee, Cor. 6.2] $F_{24}(it)$ is real and positive for every $t > 0$, where
+$F_{24} = 49 E_2^2 E_4^3 - 25 E_2^2 E_6^2 - 48 E_2 E_4^2 E_6 - 25 E_4^4 + 49 E_4 E_6^2$. -/
 public theorem F₂₄_pos : ResToImagAxis.Pos F₂₄ := by
   have hS : ResToImagAxis.Pos (serreDerivative ((14 : ℤ) : ℂ) F₂₄) := by
     have h : serreDerivative ((14 : ℤ) : ℂ) F₂₄ = (6706022400 : ℝ) • (X₆₁ * X₁₂₁) := by
@@ -107,7 +113,8 @@ public theorem F₂₄_pos : ResToImagAxis.Pos F₂₄ := by
     exact (X₆₁_pos.mul X₁₂₁_pos).smul (by norm_num)
   exact antiSerreDerPos F₂₄_mdifferentiable hS F₂₄_eventuallyPos
 
-/-- `G₂₄` is positive on the imaginary axis (`H₂` and `H₄` are). -/
+/-- $G_{24}(it)$ is real and positive for every $t > 0$, where
+$G_{24} = H_2^5 (2 H_2^2 + 7 H_2 H_4 + 7 H_4^2)$. -/
 public theorem G₂₄_pos : ResToImagAxis.Pos G₂₄ := by
   have h2 := H₂_imag_axis_pos
   have h4 := H₄_imag_axis_pos
@@ -122,7 +129,8 @@ public theorem G₂₄_pos : ResToImagAxis.Pos G₂₄ := by
     ((((h2.mul h2).smul (by norm_num)).add ((h2.mul h4).smul (by norm_num))).add
       ((h4.mul h4).smul (by norm_num)))
 
-/-- [Lee, Prop. 6.5] `L₁,₀` is positive on the imaginary axis. -/
+/-- [Lee, Prop. 6.5] $L_{1,0}(it)$ is real and positive for every $t > 0$, where
+$L_{1,0} = (DF_{24})\,G_{24} - F_{24}\,(DG_{24})$ and $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem L₁₀₂₄_pos : ResToImagAxis.Pos L₁₀₂₄ := by
   have hS : ResToImagAxis.Pos (serreDerivative ((30 : ℤ) : ℂ) L₁₀₂₄) := by
     have h : serreDerivative ((30 : ℤ) : ℂ) L₁₀₂₄ = (5486745600 : ℝ) • (Δ * X₈₂ * G₂₄) := by
@@ -166,7 +174,8 @@ private lemma deriv_F₂₄divG₂₄Real_neg {t : ℝ} (ht : 0 < t) : deriv F�
   rw [hnum]
   exact div_neg_of_neg_of_pos (by nlinarith [Real.pi_pos]) (pow_pos hGpos 2)
 
-/-- `t ↦ F₂₄(it) / G₂₄(it)` is strictly decreasing on `(0, ∞)` [Lee, proof of (60)]. -/
+/-- The function $t \mapsto \operatorname{Re} F_{24}(it) / \operatorname{Re} G_{24}(it)$ is
+strictly decreasing on $(0, \infty)$ [Lee, proof of (60)]. -/
 public theorem F₂₄divG₂₄_strictAntiOn : StrictAntiOn F₂₄divG₂₄Real (Set.Ioi 0) := by
   refine strictAntiOn_of_deriv_neg (convex_Ioi 0)
     (fun t ht => (hasDerivAt_F₂₄divG₂₄Real ht).continuousAt.continuousWithinAt) ?_
@@ -262,7 +271,8 @@ private lemma tendsto_F₂₄_div_G₂₄_inv :
   · filter_upwards [eventually_gt_atTop 0] with t ht
     exact (F₂₄_div_G₂₄_inv ht).symm
 
-/-- [Lee, Prop. 6.4] `F₂₄(it) / G₂₄(it) → 432/π²` as `t → 0⁺`. -/
+/-- [Lee, Prop. 6.4] $\operatorname{Re} F_{24}(it) / \operatorname{Re} G_{24}(it) \to 432/\pi^2$
+as $t \to 0^+$. -/
 public theorem F₂₄divG₂₄_rightLimitAt_zero :
     Tendsto F₂₄divG₂₄Real (𝓝[>] 0) (𝓝 (432 * π ^ (-2 : ℤ))) := by
   have hQc : Tendsto (fun t : ℝ => F₂₄.resToImagAxis t / G₂₄.resToImagAxis t) (𝓝[>] 0)
@@ -287,7 +297,8 @@ public theorem F₂₄divG₂₄_rightLimitAt_zero :
 
 /-! ### The inequalities -/
 
-/-- [Lee, (59)], [CKMRV, (4.1)] `F₂₄(it) + (432/π²) G₂₄(it) > 0` for `t > 0`. -/
+/-- [Lee, (59)], [CKMRV, (4.1)] For $t > 0$,
+$\operatorname{Re} F_{24}(it) + \frac{432}{\pi^2} \operatorname{Re} G_{24}(it) > 0$. -/
 public theorem FG₂₄_inequality_1 {t : ℝ} (ht : 0 < t) :
     F₂₄Real t + 432 * π ^ (-2 : ℤ) * G₂₄Real t > 0 := by
   have hcoef : 0 < (432 : ℝ) * π ^ (-2 : ℤ) := mul_pos (by norm_num) (zpow_pos Real.pi_pos _)
@@ -301,7 +312,8 @@ private lemma F₂₄divG₂₄Real_le {t : ℝ} (ht : 0 < t) : F₂₄divG₂�
   filter_upwards [self_mem_nhdsWithin, hul] with u hu0 hut
   exact F₂₄divG₂₄_strictAntiOn.antitoneOn hu0 ht hut
 
-/-- [Lee, (60)], [CKMRV, (4.4)] `F₂₄(it) - (432/π²) G₂₄(it) < 0` for `t > 0`. -/
+/-- [Lee, (60)], [CKMRV, (4.4)] For $t > 0$,
+$\operatorname{Re} F_{24}(it) - \frac{432}{\pi^2} \operatorname{Re} G_{24}(it) < 0$. -/
 public theorem FG₂₄_inequality_2 {t : ℝ} (ht : 0 < t) :
     F₂₄Real t - 432 * π ^ (-2 : ℤ) * G₂₄Real t < 0 := by
   have hGpos : 0 < G₂₄Real t := G₂₄_pos.2 t ht

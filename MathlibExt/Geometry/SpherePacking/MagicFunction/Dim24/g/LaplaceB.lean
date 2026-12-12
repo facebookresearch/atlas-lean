@@ -57,25 +57,29 @@ noncomputable section
 
 /-! ### Holomorphy of the extended kernels -/
 
-/-- `ψI₂₄'` is holomorphic on the upper half-plane. -/
+/-- The extension `ψI₂₄'` of $\psi_I$ by $0$ outside $\mathbb{H}$ is complex differentiable at
+every point of the upper half-plane $\{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public theorem ψI₂₄'_holo : DifferentiableOn ℂ ψI₂₄' UpperHalfPlane.upperHalfPlaneSet :=
   (UpperHalfPlane.mdifferentiable_iff.mp ψI₂₄_mdifferentiable).congr fun z hz => by
     have hz' : 0 < z.im := hz
     simp [ψI₂₄', hz', UpperHalfPlane.ofComplex_apply_of_im_pos hz']
 
-/-- `ψS₂₄'` is holomorphic on the upper half-plane. -/
+/-- The extension `ψS₂₄'` of $\psi_S$ by $0$ outside $\mathbb{H}$ is complex differentiable at
+every point of the upper half-plane $\{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public theorem ψS₂₄'_holo : DifferentiableOn ℂ ψS₂₄' UpperHalfPlane.upperHalfPlaneSet :=
   (UpperHalfPlane.mdifferentiable_iff.mp ψS₂₄_mdifferentiable).congr fun z hz => by
     have hz' : 0 < z.im := hz
     simp [ψS₂₄', hz', UpperHalfPlane.ofComplex_apply_of_im_pos hz']
 
-/-- `ψT₂₄'` is holomorphic on the upper half-plane. -/
+/-- The extension `ψT₂₄'` of $\psi_T$ by $0$ outside $\mathbb{H}$ is complex differentiable at
+every point of the upper half-plane $\{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public theorem ψT₂₄'_holo : DifferentiableOn ℂ ψT₂₄' UpperHalfPlane.upperHalfPlaneSet :=
   (UpperHalfPlane.mdifferentiable_iff.mp ψT₂₄_mdifferentiable).congr fun z hz => by
     have hz' : 0 < z.im := hz
     simp [ψT₂₄', hz', UpperHalfPlane.ofComplex_apply_of_im_pos hz']
 
-/-- `t ↦ ψ_I(it)` is continuous on `(0, ∞)`. -/
+/-- The function $t \mapsto \psi_I(it)$ is continuous on $(0, \infty)$, where $\psi_I$
+(`ψI₂₄'`) is extended by $0$ outside $\mathbb{H}$. -/
 public lemma continuousOn_ψI₂₄'_I_mul : ContinuousOn (fun t : ℝ => ψI₂₄' (I * t)) (Ioi 0) :=
   ψI₂₄'_holo.continuousOn.comp (by fun_prop) fun t ht => by
     change 0 < (I * (t : ℂ)).im
@@ -112,7 +116,9 @@ private lemma ψI₂₄'_eq_add (z : ℂ) (hz : 0 < z.im) : ψI₂₄' z = ψS�
 
 /-! ### The Laplace integrand -/
 
-/-- The Laplace integral of [CKMRV, (3.5)] converges for `u > 4`. -/
+/-- The Laplace integral of [CKMRV, (3.5)] converges for $u > 4$: the function
+$t \mapsto \psi_I(it)\, e^{-\pi u t}$ is integrable on $(0, \infty)$, where $\psi_I$ (`ψI₂₄'`)
+is extended by $0$ outside $\mathbb{H}$. -/
 public lemma bLaplaceIntegrand₂₄_integrableOn {u : ℝ} (hu : 4 < u) :
     IntegrableOn (fun t : ℝ => ψI₂₄' (I * t) * (Real.exp (-π * u * t) : ℂ)) (Ioi 0) := by
   obtain ⟨C₀, hC₀⟩ := exists_bound_psiI_I_mul_small
@@ -401,8 +407,13 @@ private lemma hsum₂₄ {u : ℝ} (hu : 4 < u) :
   simp only [smul_eq_mul]
   linear_combination I * hL + I * hR - 2 * I * hC
 
-/-- **Laplace representation of `b₂₄'`** [CKMRV, (3.5)]: for `u > 4`,
-`b₂₄'(u) = -4i sin²(πu/2) ∫₀^∞ ψ_I(it) e^{-πut} dt`. -/
+/-- **Laplace representation of `b₂₄'`** [CKMRV, (3.5)]: for real $u > 4$, the radial profile
+$b'_{24}$ (`b₂₄'`) satisfies
+
+$$b'_{24}(u) = -4 i \sin^2\!\left(\frac{\pi u}{2}\right)
+\int_0^\infty \psi_I(it)\, e^{-\pi u t}\, dt,$$
+
+where $\psi_I$ (`ψI₂₄'`) is the form of [CKMRV, (3.1)] extended by $0$ outside $\mathbb{H}$. -/
 public theorem b₂₄Radial_eq_laplace : ∀ u : ℝ, 4 < u →
     b₂₄' u = -4 * I * (Real.sin (π * u / 2)) ^ 2 *
       ∫ t in Set.Ioi (0 : ℝ), ψI₂₄' (I * t) * Real.exp (-π * u * t) := by

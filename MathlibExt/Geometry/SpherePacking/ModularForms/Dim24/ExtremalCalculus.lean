@@ -57,14 +57,18 @@ open scoped Real ModularForm Manifold Derivative
 
 noncomputable section
 
-/-- If `w ↦ F (ofComplex w)` has complex derivative `2πi v` at `z`, then `D F z = v`. -/
+/-- Let $F : \mathbb{H} \to \mathbb{C}$, $z \in \mathbb{H}$ and $v \in \mathbb{C}$. If the function
+$w \mapsto F(w)$, extended from $\mathbb{H}$ to $\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has
+complex derivative $2\pi i\,v$ at $z$, then $(DF)(z) = v$, where
+$D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem D_eq_of_hasDerivAt {F : ℍ → ℂ} {z : ℍ} {v : ℂ}
     (h : HasDerivAt (fun w : ℂ => F (ofComplex w)) (2 * π * I * v) (z : ℂ)) : D F z = v := by
   change (2 * π * I)⁻¹ * deriv (fun w : ℂ => F (ofComplex w)) (z : ℂ) = v
   rw [h.deriv, inv_mul_cancel_left₀ two_pi_I_ne_zero]
 
-/-- For holomorphic `F`, the function `w ↦ F (ofComplex w)` has complex derivative
-`2πi D F z` at `z`. -/
+/-- For holomorphic $F : \mathbb{H} \to \mathbb{C}$ and $z \in \mathbb{H}$, the function
+$w \mapsto F(w)$, extended from $\mathbb{H}$ to $\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has
+complex derivative $2\pi i\,(DF)(z)$ at $z$, where $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem hasDerivAt_ofComplex {F : ℍ → ℂ} (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F) (z : ℍ) :
     HasDerivAt (fun w : ℂ => F (ofComplex w)) (2 * π * I * D F z) (z : ℂ) := by
   have h := (UpperHalfPlane.mdifferentiableAt_iff.mp (hF z)).hasDerivAt
@@ -74,27 +78,33 @@ public theorem hasDerivAt_ofComplex {F : ℍ → ℂ} (hF : MDifferentiable 𝓘
   rw [hD]
   exact h
 
-/-- A variant of `hasDerivAt_ofComplex` with the value of `D F z` supplied. -/
+/-- A variant of `hasDerivAt_ofComplex` with the value of $(DF)(z)$ supplied: if
+$F : \mathbb{H} \to \mathbb{C}$ is holomorphic, $z \in \mathbb{H}$ and $(DF)(z) = v$, where
+$D = \frac{1}{2\pi i}\frac{d}{dz}$, then $w \mapsto F(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative $2\pi i\,v$ at $z$. -/
 public theorem hasDerivAt_ofComplex_of_D_eq {F : ℍ → ℂ} (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F)
     {z : ℍ} {v : ℂ} (hv : D F z = v) :
     HasDerivAt (fun w : ℂ => F (ofComplex w)) (2 * π * I * v) (z : ℂ) :=
   hv ▸ hasDerivAt_ofComplex hF z
 
-/-- Ramanujan's equation for `E₂` at a point: `D E₂ = (E₂² - E₄) / 12`. -/
+/-- Ramanujan's equation for $E_2$ at a point: for $z \in \mathbb{H}$,
+$(DE_2)(z) = (E_2(z)^2 - E_4(z))/12$, where $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem _root_.MathlibExt.Quasimodular.D_E₂_apply
     (z : ℍ) : D E2 z = (E2 z ^ 2 - E₄ z) / 12 := by
   rw [normalizedDerivOfComplex_E₂]
   simp only [Pi.smul_apply, Pi.sub_apply, Pi.pow_apply, smul_eq_mul]
   ring
 
-/-- Ramanujan's equation for `E₄` at a point: `D E₄ = (E₂ E₄ - E₆) / 3`. -/
+/-- Ramanujan's equation for $E_4$ at a point: for $z \in \mathbb{H}$,
+$(DE_4)(z) = (E_2(z) E_4(z) - E_6(z))/3$, where $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem _root_.MathlibExt.Quasimodular.D_E₄_apply
     (z : ℍ) : D (E₄ : ℍ → ℂ) z = (E2 z * E₄ z - E₆ z) / 3 := by
   rw [normalizedDerivOfComplex_E₄]
   simp only [Pi.smul_apply, Pi.sub_apply, Pi.mul_apply, smul_eq_mul]
   ring
 
-/-- Ramanujan's equation for `E₆` at a point: `D E₆ = (E₂ E₆ - E₄²) / 2`. -/
+/-- Ramanujan's equation for $E_6$ at a point: for $z \in \mathbb{H}$,
+$(DE_6)(z) = (E_2(z) E_6(z) - E_4(z)^2)/2$, where $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem _root_.MathlibExt.Quasimodular.D_E₆_apply
     (z : ℍ) : D (E₆ : ℍ → ℂ) z = (E2 z * E₆ z - E₄ z ^ 2) / 2 := by
   rw [normalizedDerivOfComplex_E₆]
@@ -113,34 +123,48 @@ private theorem D_H₄_apply (z : ℍ) : D H₄ z = (E2 z * H₄ z - 2 * H₂ z 
   simp only [serreDerivative_apply, Pi.smul_apply, Pi.mul_apply, Pi.add_apply, smul_eq_mul] at h
   linear_combination h
 
-/-- The derivative of `w ↦ E₂ (ofComplex w)`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto E_2(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative
+$2\pi i\,(E_2(z)^2 - E_4(z))/12$ at $z$. -/
 public theorem hasDerivAt_E₂ (z : ℍ) :
     HasDerivAt (fun w : ℂ => E2 (ofComplex w)) (2 * π * I * ((E2 z ^ 2 - E₄ z) / 12)) z :=
   hasDerivAt_ofComplex_of_D_eq E2_mdifferentiable (D_E₂_apply z)
 
-/-- The derivative of `w ↦ E₄ (ofComplex w)`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto E_4(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative
+$2\pi i\,(E_2(z) E_4(z) - E_6(z))/3$ at $z$. -/
 public theorem hasDerivAt_E₄ (z : ℍ) :
     HasDerivAt (fun w : ℂ => E₄ (ofComplex w)) (2 * π * I * ((E2 z * E₄ z - E₆ z) / 3)) z :=
   hasDerivAt_ofComplex_of_D_eq E₄.holo' (D_E₄_apply z)
 
-/-- The derivative of `w ↦ E₆ (ofComplex w)`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto E_6(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative
+$2\pi i\,(E_2(z) E_6(z) - E_4(z)^2)/2$ at $z$. -/
 public theorem hasDerivAt_E₆ (z : ℍ) :
     HasDerivAt (fun w : ℂ => E₆ (ofComplex w)) (2 * π * I * ((E2 z * E₆ z - E₄ z ^ 2) / 2)) z :=
   hasDerivAt_ofComplex_of_D_eq E₆.holo' (D_E₆_apply z)
 
-/-- The derivative of `w ↦ H₂ (ofComplex w)`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto H_2(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative
+$2\pi i\,(E_2(z) H_2(z) + H_2(z)^2 + 2 H_2(z) H_4(z))/6$ at $z$, where $H_2 = \Theta_2^4$ and
+$H_4 = \Theta_4^4$. -/
 public theorem hasDerivAt_H₂ (z : ℍ) :
     HasDerivAt (fun w : ℂ => H₂ (ofComplex w))
       (2 * π * I * ((E2 z * H₂ z + H₂ z ^ 2 + 2 * H₂ z * H₄ z) / 6)) z :=
   hasDerivAt_ofComplex_of_D_eq mdifferentiable_H₂ (D_H₂_apply z)
 
-/-- The derivative of `w ↦ H₄ (ofComplex w)`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto H_4(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative
+$2\pi i\,(E_2(z) H_4(z) - 2 H_2(z) H_4(z) - H_4(z)^2)/6$ at $z$, where $H_2 = \Theta_2^4$ and
+$H_4 = \Theta_4^4$. -/
 public theorem hasDerivAt_H₄ (z : ℍ) :
     HasDerivAt (fun w : ℂ => H₄ (ofComplex w))
       (2 * π * I * ((E2 z * H₄ z - 2 * H₂ z * H₄ z - H₄ z ^ 2) / 6)) z :=
   hasDerivAt_ofComplex_of_D_eq mdifferentiable_H₄ (D_H₄_apply z)
 
-/-- The derivative of `w ↦ Δ (ofComplex w)`, from `D Δ = E₂ Δ`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto \Delta(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative $2\pi i\,E_2(z)\,\Delta(z)$
+at $z$. -/
 public theorem hasDerivAt_Δ (z : ℍ) :
     HasDerivAt (fun w : ℂ => Δ (ofComplex w)) (2 * π * I * (E2 z * Δ z)) z :=
   hasDerivAt_ofComplex_of_D_eq Δ_mdifferentiable (congrFun
@@ -159,8 +183,9 @@ private lemma pos_of_strictAntiOn_of_tendsto_zero {g : ℝ → ℝ}
       (by simp only [Set.mem_Ioi]; linarith) hs
   exact hle.trans_lt (hg ht (by simp only [Set.mem_Ioi]; linarith) (by linarith))
 
-/-- [Lee, Prop. 3.2] Let `F` be holomorphic on `ℍ` and real on the imaginary axis, with
-`F(it) → 0` as `t → ∞`. If `D F` is positive on the imaginary axis, then so is `F`. -/
+/-- [Lee, Prop. 3.2] Let $F : \mathbb{H} \to \mathbb{C}$ be holomorphic, with $F(it)$ real for every
+$t > 0$ and $F(it) \to 0$ as $t \to \infty$. If $(DF)(it)$ is real and positive for every $t > 0$,
+where $D = \frac{1}{2\pi i}\frac{d}{dz}$, then $F(it)$ is real and positive for every $t > 0$. -/
 public theorem _root_.MathlibExt.ImaginaryAxis.resToImagAxis_pos_of_D_pos
     {F : ℍ → ℂ} (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F)
     (hreal : ResToImagAxis.Real F) (hlim : Tendsto F.resToImagAxis atTop (𝓝 0))

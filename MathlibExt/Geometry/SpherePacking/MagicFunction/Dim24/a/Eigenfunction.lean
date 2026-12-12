@@ -121,7 +121,12 @@ lemma integrable_integral_norm_permI2Kernel (w : ℝ²⁴) :
   rw [Real.norm_of_nonneg (MeasureTheory.integral_nonneg fun _ => norm_nonneg _)]
   linarith [integral_norm_permI2Kernel_bound (w := w) (t := t) ht]
 
-/-- Integrability of `permI2Kernel` on the product measure `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^{24}$, the function `permI2Kernel w`, that is
+$(x, t) \mapsto e^{-2\pi i \langle x, w\rangle}\,\Phi_1'(\lVert x\rVert^2, -1 + t + i)$, is
+integrable for the product of Lebesgue measure on $\mathbb{R}^{24}$ and Lebesgue measure on
+$\mathbb{R}$ restricted to $(0, 1]$ (`μIoc01`). Here
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`), where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma integrable_perm_I₂_kernel (w : ℝ²⁴) :
     Integrable (permI2Kernel w) ((volume : Measure ℝ²⁴).prod μIoc01) :=
   (MeasureTheory.integrable_prod_iff' (μ := (volume : Measure ℝ²⁴)) (ν := μIoc01)
@@ -173,7 +178,13 @@ private lemma fourier_eq_curveIntegral_segment_of
         (curveIntegral_segment_scalarOneForm_eq_intervalIntegral (Φ_fourier (‖w‖ ^ 2))
           zline a b hzline).symm
 
-/-- The Fourier transform of `I₁` as a curve integral of `Φ₁_fourier` along `-1 → -1 + i`. -/
+/-- For $w \in \mathbb{R}^{24}$, the Fourier transform
+$\mathcal{F} I_1(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} I_1(x)\,dx$ of the
+function $I_1(x) = I_1'(\lVert x\rVert^2)$ (`I₁`, with $I_1'$ the contour piece `I₂₄₁'`) equals the
+curve integral of $\Phi_1^{\mathcal{F}}(\lVert w\rVert^2, z)\,dz$ along the segment from $-1$ to
+$-1 + i$. Here
+$\Phi_1^{\mathcal{F}}(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,(i/z)^{12}\,e^{-\pi i r/z}$
+(`Φ₁_fourier`), where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma fourier_I₁_eq_curveIntegral (w : ℝ²⁴) :
     (𝓕 (I₁ : ℝ²⁴ → ℂ)) w =
       (∫ᶜ z in Path.segment (-1 : ℂ) ((-1 : ℂ) + I), scalarOneForm (Φ₁_fourier (‖w‖ ^ 2)) z) := by
@@ -193,7 +204,13 @@ public lemma fourier_I₁_eq_curveIntegral (w : ℝ²⁴) :
     rw [show ((-1 : ℂ) + I) - (-1 : ℂ) = I from by ring, mul_comm]
     simpa using integral_permI1Kernel_x (w := w) (t := t) ht
 
-/-- The Fourier transform of `I₂` as a curve integral of `Φ₁_fourier` along `-1 + i → i`. -/
+/-- For $w \in \mathbb{R}^{24}$, the Fourier transform
+$\mathcal{F} I_2(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} I_2(x)\,dx$ of the
+function $I_2(x) = I_2'(\lVert x\rVert^2)$ (`I₂`, with $I_2'$ the contour piece `I₂₄₂'`) equals the
+curve integral of $\Phi_1^{\mathcal{F}}(\lVert w\rVert^2, z)\,dz$ along the segment from $-1 + i$
+to $i$. Here
+$\Phi_1^{\mathcal{F}}(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,(i/z)^{12}\,e^{-\pi i r/z}$
+(`Φ₁_fourier`), where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma fourier_I₂_eq_curveIntegral (w : ℝ²⁴) :
     (𝓕 (I₂ : ℝ²⁴ → ℂ)) w =
       (∫ᶜ z in Path.segment ((-1 : ℂ) + I) I, scalarOneForm (Φ₁_fourier (‖w‖ ^ 2)) z) := by
@@ -236,7 +253,10 @@ private def negInvSubOne (τ : UpperHalfPlane) : UpperHalfPlane :=
     rw [neg_div, one_div, ← inv_neg]
     exact UpperHalfPlane.im_inv_neg_coe_pos ⟨(τ : ℂ) - 1, by simpa using τ.im_pos⟩⟩
 
-/-- `Φ₃' r` tends to `0` as `z → 1` within `closure wedgeSet`. -/
+/-- For $r \in \mathbb{R}$, $\Phi_3'(r, z) = \varphi(-1/(z-1))\,(z-1)^{10}\,e^{\pi i r z}$ (`Φ₃'`)
+tends to $0$ as $z \to 1$ within the closure of the wedge $W$ (`wedgeSet`) of the $z \in \mathbb{C}$
+with $\operatorname{Im} z > 0$ and $\lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z$.
+Here $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma tendsto_Φ₃'_one_within_closure_wedgeSet (r : ℝ) :
     Tendsto (Φ₃' r) (𝓝[closure wedgeSet] (1 : ℂ)) (𝓝 0) :=
   MathlibExt.Geometry.SpherePacking.Contour.tendsto_Ψ₁'_one_within_closure_wedgeSet_of
@@ -252,7 +272,12 @@ public lemma tendsto_Φ₃'_one_within_closure_wedgeSet (r : ℝ) :
     mem_upperHalfPlane_of_mem_closure_wedgeSet_ne_one
     (fun {z} hz => by simpa using closure_wedgeSet_subset_abs_re_sub_one_le_im (a := z) hz) r
 
-/-- The `1`-form built from `Φ₃'` is differentiable on `wedgeSet` with continuous extension. -/
+/-- For $r \in \mathbb{R}$, the one-form $\omega = \Phi_3'(r, z)\,dz$ (`scalarOneForm (Φ₃' r)`) is
+real-differentiable on the wedge $W$ (`wedgeSet`) of the $z \in \mathbb{C}$ with
+$\operatorname{Im} z > 0$ and $\lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z$, and
+continuous on its closure.
+Here $\Phi_3'(r, z) = \varphi(-1/(z-1))\,(z-1)^{10}\,e^{\pi i r z}$ (`Φ₃'`), where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma diffContOnCl_ω_wedgeSet (r : ℝ) :
     DiffContOnCl ℝ (scalarOneForm (Φ₃' r)) wedgeSet :=
   MagicFunction.diffContOnCl_scalarOneForm (s := wedgeSet) <| by
@@ -267,8 +292,13 @@ public lemma diffContOnCl_ω_wedgeSet (r : ℝ) :
       exact ((Φ₃'_contDiffOn (r := r)).continuousOn.continuousAt
         (UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds hzU)).continuousWithinAt
 
-/-- Symmetry of the derivative of `scalarOneForm (Φ₃' r)` on `wedgeSet`, the hypothesis of the
-Poincaré lemma. -/
+/-- For $r \in \mathbb{R}$, the one-form $\omega = \Phi_3'(r, z)\,dz$ (`scalarOneForm (Φ₃' r)`) is
+closed on the wedge $W$ (`wedgeSet`) of the $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$ and
+$\lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z$: for every $x \in W$ and all $u$, $v$
+in the tangent cone of $W$ at $x$, $D\omega(x)(u)(v) = D\omega(x)(v)(u)$, where $D\omega(x)$ is the
+real derivative of $\omega$ within $W$ at $x$. Here
+$\Phi_3'(r, z) = \varphi(-1/(z-1))\,(z-1)^{10}\,e^{\pi i r z}$ (`Φ₃'`), where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma fderivWithin_ω_wedgeSet_symm (r : ℝ) :
     ∀ x ∈ wedgeSet, ∀ u ∈ tangentConeAt ℝ wedgeSet x, ∀ v ∈ tangentConeAt ℝ wedgeSet x,
       fderivWithin ℝ (scalarOneForm (Φ₃' r)) wedgeSet x u v =
@@ -291,7 +321,10 @@ private lemma perm_I12_contour (r : ℝ) :
       ⟨diffContOnCl_ω_wedgeSet (r := r), fderivWithin_ω_wedgeSet_symm (r := r)⟩)
     (r := r)
 
-/-- The Fourier transform maps `I₁ + I₂` to `I₃ + I₄` [CKMRV, proof of Lemma 2.1]. -/
+/-- The Fourier transform on the Schwartz space $\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} f(x)\,dx$, maps
+$I_1 + I_2$ to $I_3 + I_4$ [CKMRV, proof of Lemma 2.1]. Here $I_j(x) = I_j'(\lVert x\rVert^2)$
+(`I₁`, …, `I₄`) for the contour pieces $I_j'$ (`I₂₄₁'`, …, `I₂₄₄'`). -/
 public theorem perm_I₁_I₂ :
     FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) (I₁ + I₂ : SchwartzMap ℝ²⁴ ℂ) =
       (I₃ + I₄ : SchwartzMap ℝ²⁴ ℂ) := by
@@ -302,14 +335,20 @@ public theorem perm_I₁_I₂ :
     I₂₄₃'_add_I₂₄₄'_eq_curveIntegral_segments (r := ‖w‖ ^ 2)]
   simpa using perm_I12_contour (r := ‖w‖ ^ 2)
 
-/-- The Fourier transform maps `I₃ + I₄` to `I₁ + I₂`. -/
+/-- The Fourier transform on the Schwartz space $\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} f(x)\,dx$, maps
+$I_3 + I_4$ to $I_1 + I_2$. Here $I_j(x) = I_j'(\lVert x\rVert^2)$ (`I₁`, …, `I₄`) for the contour
+pieces $I_j'$ (`I₂₄₁'`, …, `I₂₄₄'`). -/
 public theorem perm_I₃_I₄ :
     FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) (I₃ + I₄ : SchwartzMap ℝ²⁴ ℂ) =
       (I₁ + I₂ : SchwartzMap ℝ²⁴ ℂ) := by
   rw [← perm_I₁_I₂]
   simpa using fourierCLE_fourierCLE_of_even (I₁ + I₂) fun _ => by simp [I₁, I₂]
 
-/-- The Fourier transform maps `I₆` to `I₅`. -/
+/-- The Fourier transform on the Schwartz space $\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} f(x)\,dx$, maps $I_6$ to
+$I_5$. Here $I_j(x) = I_j'(\lVert x\rVert^2)$ (`I₅`, `I₆`) for the contour pieces $I_j'$ (`I₂₄₅'`,
+`I₂₄₆'`). -/
 public theorem perm_I₆ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) I₆ = I₅ := by
   simpa [← perm_I₅] using fourierCLE_fourierCLE_of_even I₅ fun _ => by
     simp [I₅, RadialSchwartz.schwartzMap_multidimensional_of_schwartzMap_real, compCLM_apply]
@@ -319,8 +358,12 @@ end
 end a.Fourier
 
 open a.SchwartzIntegrals a.Fourier in
-/-- The `+1` eigenfunction of the 24-dimensional magic function is invariant under the Fourier
-transform on `ℝ²⁴`: `𝓕 a₂₄ = a₂₄` [CKMRV, Lemma 2.1]. -/
+/-- The $+1$ eigenfunction $a$ of the 24-dimensional magic function (`a₂₄`), the Schwartz function
+on $\mathbb{R}^{24}$ with $a(x) = a'(\lVert x\rVert^2)$ for the radial profile
+$a' = I_1' + \dots + I_6'$ (`a₂₄'`), is fixed by the Fourier transform on
+$\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} f(x)\,dx$: that is,
+$\mathcal{F} a = a$ [CKMRV, Lemma 2.1]. -/
 public theorem eig_a₂₄ :
     FourierTransform.fourierCLE ℂ (SchwartzMap (EuclideanSpace ℝ (Fin 24)) ℂ) a₂₄ = a₂₄ := by
   rw [a₂₄_eq_sum,

@@ -67,7 +67,10 @@ open SchwartzMap (fourierCLE_fourierCLE_of_even)
 
 local notation "ℝ²⁴" => EuclideanSpace ℝ (Fin 24)
 
-/-- `I₂₄₁'` as a curve integral of `Φ₁'` along the segment `-1 → -1 + i`. -/
+/-- For $r \in \mathbb{R}$, the contour piece $I_1'(r)$ (`I₂₄₁'`) equals the curve integral of
+$\Phi_1'(r, z)\,dz$ along the segment from $-1$ to $-1 + i$, where
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`) and $\varphi$ is the kernel
+`φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma I₂₄₁'_eq_curveIntegral_segment (r : ℝ) :
     I₂₄₁' r = (∫ᶜ z in Path.segment (-1 : ℂ) (-1 + Complex.I), scalarOneForm (Φ₁' r) z) := by
   rw [show (∫ᶜ z in Path.segment (-1 : ℂ) (-1 + Complex.I), scalarOneForm (Φ₁' r) z) =
@@ -78,7 +81,10 @@ public lemma I₂₄₁'_eq_curveIntegral_segment (r : ℝ) :
       ← z₁'_eq_z₁line t (by rwa [Set.uIcc_of_le zero_le_one] at ht)]
     simp [a.RealIntegrands.Φ₁_def, scalarOneForm_apply]
 
-/-- `I₂₄₂'` as a curve integral of `Φ₁'` along the segment `-1 + i → i`. -/
+/-- For $r \in \mathbb{R}$, the contour piece $I_2'(r)$ (`I₂₄₂'`) equals the curve integral of
+$\Phi_1'(r, z)\,dz$ along the segment from $-1 + i$ to $i$, where
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`) and $\varphi$ is the kernel
+`φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma I₂₄₂'_eq_curveIntegral_segment (r : ℝ) :
     I₂₄₂' r = (∫ᶜ z in Path.segment ((-1 : ℂ) + Complex.I) Complex.I, scalarOneForm (Φ₁' r) z) := by
   rw [show (∫ᶜ z in Path.segment ((-1 : ℂ) + Complex.I) Complex.I, scalarOneForm (Φ₁' r) z) =
@@ -90,7 +96,10 @@ public lemma I₂₄₂'_eq_curveIntegral_segment (r : ℝ) :
       lineMap_z₂line t, ← z₂'_eq_z₂line t (by rwa [Set.uIcc_of_le zero_le_one] at ht)]
     simp [a.RealIntegrands.Φ₂_def, scalarOneForm_apply, Φ₂']
 
-/-- `I₂₄₃' + I₂₄₄'` as the curve integral of `Φ₃'` along `1 → 1 + i → i`. -/
+/-- For $r \in \mathbb{R}$, the sum $I_3'(r) + I_4'(r)$ of the contour pieces `I₂₄₃'` and `I₂₄₄'`
+equals the sum of the curve integrals of $\Phi_3'(r, z)\,dz$ along the segments from $1$ to $1 + i$
+and from $1 + i$ to $i$, where $\Phi_3'(r, z) = \varphi(-1/(z-1))\,(z-1)^{10}\,e^{\pi i r z}$
+(`Φ₃'`) and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma I₂₄₃'_add_I₂₄₄'_eq_curveIntegral_segments (r : ℝ) :
     I₂₄₃' r + I₂₄₄' r =
       (∫ᶜ z in Path.segment (1 : ℂ) ((1 : ℂ) + Complex.I), scalarOneForm (Φ₃' r) z) +
@@ -112,14 +121,26 @@ public lemma I₂₄₃'_add_I₂₄₄'_eq_curveIntegral_segments (r : ℝ) :
       lineMap_z₄_eq_z₄' t (by rwa [Set.uIcc_of_le zero_le_one] at ht)]
     simp [a.RealIntegrands.Φ₄_def, scalarOneForm_apply, Φ₄']
 
-/-- The Fourier-side integrand of `I₁` and `I₂`: the Gaussian `e^{πi‖x‖²z}` of `Φ₁'` replaced by
-its Fourier transform `(i/z)¹² e^{πi‖w‖²(-1/z)}` on `ℝ²⁴`. -/
+/-- The Fourier-side integrand of $I_1$ and $I_2$: for $r \in \mathbb{R}$ and $z \in \mathbb{C}$,
+
+$$\Phi_1^{\mathcal{F}}(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,(i/z)^{12}\,e^{-\pi i r/z},$$
+
+where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`) and division by
+$0$ gives $0$. It is the integrand
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`) with the Gaussian
+$x \mapsto e^{\pi i \lVert x\rVert^2 z}$ on $\mathbb{R}^{24}$ replaced by its Fourier transform
+$w \mapsto (i/z)^{12} e^{-\pi i \lVert w\rVert^2/z}$ (for $\operatorname{Im} z > 0$), at
+$r = \lVert w\rVert^2$. -/
 @[expose] public def Φ₁_fourier (r : ℝ) (z : ℂ) : ℂ :=
   φ₂₄'' (-1 / (z + 1)) * (z + 1) ^ 10 * (((Complex.I : ℂ) / z) ^ (12 : ℕ)) *
     cexp ((Real.pi : ℂ) * Complex.I * (r : ℂ) * (-1 / z))
 
-/-- The modular identity behind the permutation of the contour pieces: `Φ₁_fourier r z` is the
-pull-back of `Φ₃' r` by `z ↦ -1/z`. It uses only the periodicity of `φ`. -/
+/-- For $r \in \mathbb{R}$ and $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$,
+$\Phi_1^{\mathcal{F}}(r, z) = m'(z)\,\Phi_3'(r, m(z))$, where $m(z) = -1/z$
+(`SpherePacking.mobiusInv`): the integrand `Φ₁_fourier` is the pull-back of
+$\Phi_3'(r, z) = \varphi(-1/(z-1))\,(z-1)^{10}\,e^{\pi i r z}$ (`Φ₃'`) under $z \mapsto -1/z$. Here
+$\Phi_1^{\mathcal{F}}(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,(i/z)^{12}\,e^{-\pi i r/z}$ and
+$\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma Φ₁_fourier_eq_deriv_mobiusInv_mul_Φ₃' (r : ℝ) (z : ℂ) (hz : 0 < z.im) :
     Φ₁_fourier r z = (deriv SpherePacking.mobiusInv z) * Φ₃' r (SpherePacking.mobiusInv z) := by
   have hz0 : z ≠ 0 := fun h => absurd (show z.im = 0 by simp [h]) hz.ne'
@@ -140,11 +161,25 @@ public lemma Φ₁_fourier_eq_deriv_mobiusInv_mul_Φ₃' (r : ℝ) (z : ℂ) (hz
   simpa [SpherePacking.mobiusInv, SpherePacking.deriv_mobiusInv (z := z), div_eq_mul_inv, mul_assoc,
     mul_left_comm, mul_comm] using h₁
 
-/-- The kernel used to rewrite `𝓕 I₁` as an integral over `x` and the segment parameter `t`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel of the Fourier transform of `I₁` at $w$ in the
+variables $x \in \mathbb{R}^{24}$ and the segment parameter $t$: the function on
+$\mathbb{R}^{24} \times \mathbb{R}$
+
+$$(x, t) \mapsto e^{-2\pi i \langle x, w\rangle}\, i\, \Phi_1'(\lVert x\rVert^2, -1 + i t),$$
+
+where $\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`) and $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def permI1Kernel (w : ℝ²⁴) : ℝ²⁴ × ℝ → ℂ := fun p =>
   cexp (↑(-2 * (π * ⟪p.1, w⟫)) * I) * ((I : ℂ) * Φ₁' (‖p.1‖ ^ 2) (z₁line p.2))
 
-/-- The kernel used to rewrite `𝓕 I₂` as an integral over `x` and the segment parameter `t`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel of the Fourier transform of `I₂` at $w$ in the
+variables $x \in \mathbb{R}^{24}$ and the segment parameter $t$: the function on
+$\mathbb{R}^{24} \times \mathbb{R}$
+
+$$(x, t) \mapsto e^{-2\pi i \langle x, w\rangle}\, \Phi_1'(\lVert x\rVert^2, -1 + t + i),$$
+
+where $\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`) and $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def permI2Kernel (w : ℝ²⁴) : ℝ²⁴ × ℝ → ℂ := fun p =>
   cexp (↑(-2 * (π * ⟪p.1, w⟫)) * I) * Φ₁' (‖p.1‖ ^ 2) (z₂line p.2)
 
@@ -179,7 +214,12 @@ private lemma aestronglyMeasurable_of_continuousOn_univ_prod_Ioc01 {f : ℝ²⁴
     simpa using prod_muIoc01_eq_restrict (μ := (volume : Measure ℝ²⁴))
   simpa [hμ] using hcont.aestronglyMeasurable (MeasurableSet.univ.prod measurableSet_Ioc)
 
-/-- Measurability of `permI1Kernel` with respect to `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel `permI1Kernel w`,
+$(x, t) \mapsto e^{-2\pi i \langle x, w\rangle}\, i\, \Phi_1'(\lVert x\rVert^2, -1 + i t)$, is
+almost everywhere strongly measurable for the product of Lebesgue measure on $\mathbb{R}^{24}$ and
+Lebesgue measure on $\mathbb{R}$ restricted to $(0, 1]$ (`μIoc01`). Here
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`), where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma permI1Kernel_measurable (w : ℝ²⁴) :
     AEStronglyMeasurable (permI1Kernel w) ((volume : Measure ℝ²⁴).prod μIoc01) := by
   refine aestronglyMeasurable_of_continuousOn_univ_prod_Ioc01 fun p hp => ?_
@@ -189,7 +229,12 @@ public lemma permI1Kernel_measurable (w : ℝ²⁴) :
   exact (hphase.mul (continuousAt_const.mul
     (continuousAt_Φ₁'_comp continuous_z₁line hpos))).continuousWithinAt
 
-/-- Measurability of `permI2Kernel` with respect to `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel `permI2Kernel w`,
+$(x, t) \mapsto e^{-2\pi i \langle x, w\rangle}\, \Phi_1'(\lVert x\rVert^2, -1 + t + i)$, is almost
+everywhere strongly measurable for the product of Lebesgue measure on $\mathbb{R}^{24}$ and Lebesgue
+measure on $\mathbb{R}$ restricted to $(0, 1]$ (`μIoc01`). Here
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`), where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma permI2Kernel_measurable (w : ℝ²⁴) :
     AEStronglyMeasurable (permI2Kernel w) ((volume : Measure ℝ²⁴).prod μIoc01) := by
   refine aestronglyMeasurable_of_continuousOn_univ_prod_Ioc01 fun p _ => ?_
@@ -197,7 +242,11 @@ public lemma permI2Kernel_measurable (w : ℝ²⁴) :
     fun_prop
   exact (hphase.mul (continuousAt_Φ₁'_comp continuous_z₂line (by simp))).continuousWithinAt
 
-/-- For almost every `t ∈ Ioc 0 1`, the slice `x ↦ permI2Kernel w (x, t)` is integrable. -/
+/-- For $w \in \mathbb{R}^{24}$ and almost every $t \in (0, 1]$, the slice
+$x \mapsto e^{-2\pi i \langle x, w\rangle}\, \Phi_1'(\lVert x\rVert^2, -1 + t + i)$ of
+`permI2Kernel w` is Lebesgue integrable on $\mathbb{R}^{24}$. Here
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`), where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma ae_integrable_permI2Kernel_slice (w : ℝ²⁴) :
     (∀ᵐ t : ℝ ∂μIoc01, Integrable (fun x : ℝ²⁴ ↦ permI2Kernel w (x, t)) (volume : Measure ℝ²⁴)) :=
   (ae_restrict_iff' measurableSet_Ioc).2 <| .of_forall fun t _ => by
@@ -268,7 +317,12 @@ lemma integrable_integral_norm_permI1Kernel (w : ℝ²⁴) :
     (integral_norm_permI1Kernel_bound (w := w) (t := t) ht).trans
       (mul_le_mul_of_nonneg_right hφ_bound (by positivity))
 
-/-- Integrability of `permI1Kernel` on the product measure `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel `permI1Kernel w`,
+$(x, t) \mapsto e^{-2\pi i \langle x, w\rangle}\, i\, \Phi_1'(\lVert x\rVert^2, -1 + i t)$, is
+integrable for the product of Lebesgue measure on $\mathbb{R}^{24}$ and Lebesgue measure on
+$\mathbb{R}$ restricted to $(0, 1]$ (`μIoc01`). Here
+$\Phi_1'(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,e^{\pi i r z}$ (`Φ₁'`), where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma integrable_perm_I₁_kernel (w : ℝ²⁴) :
     Integrable (permI1Kernel w) ((volume : Measure ℝ²⁴).prod μIoc01) :=
   (integrable_prod_iff' (μ := (volume : Measure ℝ²⁴)) (ν := μIoc01) (permI1Kernel_measurable w)).2
@@ -285,7 +339,12 @@ public lemma integrable_perm_I₁_kernel (w : ℝ²⁴) :
         (.of_forall fun x ↦ (Complex.norm_exp_ofReal_mul_I (-2 * (π * ⟪x, w⟫))).le),
       integrable_integral_norm_permI1Kernel w⟩
 
-/-- The `x`-integral of `permI1Kernel` is `Φ₁_fourier` evaluated at `z₁line t`. -/
+/-- For $w \in \mathbb{R}^{24}$ and $t \in (0, 1]$, the integral over $x \in \mathbb{R}^{24}$ of
+`permI1Kernel w (x, t)`
+$= e^{-2\pi i \langle x, w\rangle}\, i\, \Phi_1'(\lVert x\rVert^2, -1 + i t)$ equals
+$i\,\Phi_1^{\mathcal{F}}(\lVert w\rVert^2, -1 + i t)$, where
+$\Phi_1^{\mathcal{F}}(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,(i/z)^{12}\,e^{-\pi i r/z}$
+(`Φ₁_fourier`) and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma integral_permI1Kernel_x (w : ℝ²⁴) (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     (∫ x : ℝ²⁴, permI1Kernel w (x, t)) = (I : ℂ) * Φ₁_fourier (‖w‖ ^ 2) (z₁line t) := by
   let c : ℂ := (I : ℂ) * (φ₂₄'' (-1 / (z₁line t + 1)) * (z₁line t + 1) ^ 10)
@@ -304,7 +363,11 @@ public lemma integral_permI1Kernel_x (w : ℝ²⁴) (t : ℝ) (ht : t ∈ Ioc (0
     _ = (I : ℂ) * Φ₁_fourier (‖w‖ ^ 2) (z₁line t) := by
       simp only [c, Φ₁_fourier]; ring
 
-/-- The `x`-integral of `permI2Kernel` is `Φ₁_fourier` evaluated at `z₂line t`. -/
+/-- For $w \in \mathbb{R}^{24}$ and every real $t$, the integral over $x \in \mathbb{R}^{24}$ of
+`permI2Kernel w (x, t)` $= e^{-2\pi i \langle x, w\rangle}\, \Phi_1'(\lVert x\rVert^2, -1 + t + i)$
+equals $\Phi_1^{\mathcal{F}}(\lVert w\rVert^2, -1 + t + i)$, where
+$\Phi_1^{\mathcal{F}}(r, z) = \varphi(-1/(z+1))\,(z+1)^{10}\,(i/z)^{12}\,e^{-\pi i r/z}$
+(`Φ₁_fourier`) and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma integral_permI2Kernel_x (w : ℝ²⁴) (t : ℝ) :
     (∫ x : ℝ²⁴, permI2Kernel w (x, t)) = Φ₁_fourier (‖w‖ ^ 2) (z₂line t) := by
   have hz : 0 < (z₂line t).im := by simp

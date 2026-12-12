@@ -85,7 +85,8 @@ private lemma tendsto_sin_div : Tendsto (fun u : ℝ => Real.sin (π * u / 2) / 
   simp only [Function.comp_apply]
   field_simp
 
-/-- `a₂₄ 0 = 113218560 i / π` [CKMRV, p. 7]. -/
+/-- The value of the $+1$ Fourier eigenfunction $a_{24}$ (`a₂₄`) at the origin:
+$a_{24}(0) = 113218560\, i/\pi$ [CKMRV, p. 7]. -/
 public theorem a₂₄_zero : a₂₄ 0 = 113218560 * I / π := by
   rw [a₂₄_apply, norm_zero, sq, mul_zero]
   have hπ : (π : ℂ) ≠ 0 := mod_cast Real.pi_ne_zero
@@ -154,7 +155,9 @@ public theorem a₂₄_zero : a₂₄ 0 = 113218560 * I / π := by
     field_simp
   exact tendsto_nhds_unique tendsto_a₂₄'_zero (hg.congr' (hev.mono fun _ h => h.symm))
 
-/-- `𝓕 a₂₄ 0 = 113218560 i / π`, since `𝓕 a₂₄ = a₂₄` [CKMRV, Lemma 2.1]. -/
+/-- For the $+1$ Fourier eigenfunction $a_{24}$ (`a₂₄`) of [CKMRV, Lemma 2.1], the Fourier
+transform of $a_{24}$ takes the value $(\mathcal{F} a_{24})(0) = 113218560\, i/\pi$ at the
+origin. -/
 public theorem fourier_a₂₄_zero : 𝓕 (a₂₄ : ℝ²⁴ → ℂ) 0 = 113218560 * I / π := by
   have h := congrArg (fun f : SchwartzMap ℝ²⁴ ℂ => (f : ℝ²⁴ → ℂ)) eig_a₂₄
   have h' : 𝓕 (a₂₄ : ℝ²⁴ → ℂ) = (a₂₄ : ℝ²⁴ → ℂ) := by
@@ -191,7 +194,9 @@ private lemma im_setIntegral_eq_zero {f : ℝ → ℂ} (hf : ∀ t ∈ Ioi (0 : 
   exact (congrArg Complex.im (integral_ofReal (𝕜 := ℂ) (μ := volume.restrict (Ioi (0 : ℝ)))
     (f := fun t => (f t).re))).trans (Complex.ofReal_im _)
 
-/-- `a₂₄'` is purely imaginary on `(0, ∞)` [CKMRV, p. 7]. -/
+/-- The radial profile $a'_{24}$ (`a₂₄'`) of $a_{24}$, with $a_{24}(x) = a'_{24}(\lVert x\rVert^2)$,
+is purely imaginary on $(0, \infty)$: $\operatorname{Re} a'_{24}(u) = 0$ for every $u > 0$
+[CKMRV, p. 7]. -/
 public theorem a₂₄'_re_eq_zero {u : ℝ} (hu : 0 < u) : (a₂₄' u).re = 0 := by
   have key : ∀ v : ℝ, 0 < v → v ∉ ({2, 4} : Set ℝ) → (a₂₄Profile v).re = 0 := by
     intro v hv hvS
@@ -215,7 +220,9 @@ public theorem a₂₄'_re_eq_zero {u : ℝ} (hu : 0 < u) : (a₂₄' u).re = 0 
 private lemma b₂₄Radial_apply_of_nonneg {u : ℝ} (hu : 0 ≤ u) : b₂₄Radial u = b₂₄' u := by
   simp [b₂₄Radial, b₂₄', hu, add_assoc]
 
-/-- `b₂₄'` is purely imaginary on `(0, ∞)` [CKMRV, p. 10]. -/
+/-- The radial profile $b'_{24}$ (`b₂₄'`) of $b_{24}$, with $b_{24}(x) = b'_{24}(\lVert x\rVert^2)$,
+is purely imaginary on $(0, \infty)$: $\operatorname{Re} b'_{24}(u) = 0$ for every $u > 0$
+[CKMRV, p. 10]. -/
 public theorem b₂₄'_re_eq_zero {u : ℝ} (hu : 0 < u) : (b₂₄' u).re = 0 := by
   have key : ∀ v : ℝ, 0 < v → v ∉ ({2, 4} : Set ℝ) → (b₂₄Radial v).re = 0 := by
     intro v hv hvS

@@ -62,24 +62,25 @@ noncomputable section
 
 /-! ### Exponential factors -/
 
-/-- `e^{cπt} e^{-πut} = e^{-π(u-c)t}`. -/
+/-- For real $c$, $u$ and $t$, $e^{c\pi t}\, e^{-\pi u t} = e^{-\pi (u - c) t}$. -/
 public lemma exp_mul_exp_neg_pi_mul (c u t : ℝ) :
     Real.exp (c * π * t) * Real.exp (-π * u * t) = Real.exp (-(π * (u - c)) * t) := by
   rw [← Real.exp_add]; congr 1; ring
 
-/-- `‖e^{πiuz}‖ = e^{-πu im z}`. -/
+/-- For real $u$ and complex $z$, $\lvert e^{\pi i u z}\rvert = e^{-\pi u \operatorname{Im} z}$. -/
 public lemma norm_cexp_pi_I_ofReal_mul (u : ℝ) (z : ℂ) :
     ‖cexp ((π : ℂ) * I * (u : ℂ) * z)‖ = Real.exp (-π * u * z.im) := by
   rw [Complex.norm_exp]; congr 1; simp [Complex.mul_re, Complex.mul_im]
 
-/-- On the imaginary axis, `e^{πiu(it)} = e^{-πut}`. -/
+/-- On the imaginary axis: for real $u$ and $t$, $e^{\pi i u (t i)} = e^{-\pi u t}$. -/
 public lemma cexp_pi_I_mul_I_mul (u t : ℝ) :
     cexp ((π : ℂ) * I * (u : ℂ) * ((t : ℂ) * I)) = (Real.exp (-π * u * t) : ℂ) := by
   rw [Complex.ofReal_exp]; congr 1; push_cast; linear_combination (π : ℂ) * u * t * I_sq
 
-/-- **Integrability of a Laplace integrand.** If `f` is continuous on `(0, ∞)`, bounded by `M`
-on `(0, 1]` and by `C e^{ct}` on `[1, ∞)`, then `f(t) e^{-πut}` is integrable on `(0, ∞)` for
-`u ≥ 0` with `c < πu`. -/
+/-- **Integrability of a Laplace integrand.** Let $f : \mathbb{R} \to \mathbb{C}$ be continuous on
+$(0, \infty)$ with $\lvert f(t)\rvert \le M$ for $t \in (0, 1]$ and
+$\lvert f(t)\rvert \le C e^{ct}$ for $t \ge 1$, and let $u \ge 0$ with $c < \pi u$. Then
+$t \mapsto f(t)\, e^{-\pi u t}$ is integrable on $(0, \infty)$. -/
 public lemma integrableOn_Ioi_mul_exp_of_bounds {f : ℝ → ℂ} {u M C c : ℝ}
     (hcont : ContinuousOn f (Ioi 0)) (hsmall : ∀ t ∈ Ioc (0 : ℝ) 1, ‖f t‖ ≤ M)
     (hlarge : ∀ t : ℝ, 1 ≤ t → ‖f t‖ ≤ C * Real.exp (c * t)) (hu : 0 ≤ u) (hcu : c < π * u) :
@@ -111,7 +112,9 @@ public lemma integrableOn_Ioi_mul_exp_of_bounds {f : ℝ → ℂ} {u M C c : ℝ
 
 /-! ### The Laplace integrand -/
 
-/-- The Laplace integrand `t ↦ t¹⁰ φ(i/t) e^{-πut}` of [CKMRV, (2.7)]. -/
+/-- The Laplace integrand of [CKMRV, (2.7)]: for real $u$ and $t$, the value
+$t^{10} \varphi(i/t)\, e^{-\pi u t}$, where $\varphi$ (`φ₂₄''`) is the kernel of [CKMRV, (2.1)]
+extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def aLaplaceIntegrand₂₄ (u t : ℝ) : ℂ :=
   ((t : ℂ) ^ 10 * φ₂₄'' (I / t)) * (Real.exp (-π * u * t) : ℂ)
 
@@ -119,7 +122,8 @@ public lemma integrableOn_Ioi_mul_exp_of_bounds {f : ℝ → ℂ} {u M C c : ℝ
 private lemma im_I_div_ofReal (t : ℝ) : (I / (t : ℂ)).im = t⁻¹ := by
   simp [Complex.div_im, Complex.normSq]
 
-/-- `t ↦ φ₂₄''(i/t)` is continuous on `(0, ∞)`. -/
+/-- The function $t \mapsto \varphi(i/t)$ is continuous on $(0, \infty)$, where $\varphi$
+(`φ₂₄''`) is extended by $0$ outside $\mathbb{H}$. -/
 public lemma continuousOn_φ₂₄''_I_div : ContinuousOn (fun t : ℝ => φ₂₄'' (I / t)) (Ioi 0) :=
   φ₂₄''_holo.continuousOn.comp
     (continuousOn_const.div Complex.continuous_ofReal.continuousOn fun _ ht => mod_cast ht.ne')
@@ -127,7 +131,9 @@ public lemma continuousOn_φ₂₄''_I_div : ContinuousOn (fun t : ℝ => φ₂�
       change 0 < (I / (t : ℂ)).im
       rw [im_I_div_ofReal]; exact inv_pos.2 ht
 
-/-- A decay bound `‖φ₂₄'' z‖ ≤ C₀ e^{-2π im z}` gives `‖φ₂₄''(i/t)‖ ≤ C₀` for `0 < t ≤ 1`. -/
+/-- Let $C_0 \ge 0$ with $\lvert \varphi(z)\rvert \le C_0 e^{-2\pi \operatorname{Im} z}$ for every
+$z \in \mathbb{C}$ with $\operatorname{Im} z > 1/2$, where $\varphi$ is `φ₂₄''`. Then
+$\lvert \varphi(i/t)\rvert \le C_0$ for $0 < t \le 1$. -/
 public lemma norm_φ₂₄''_I_div_le_of_le_one {C₀ : ℝ} (hC₀ : 0 ≤ C₀)
     (h : ∀ z : ℂ, 1 / 2 < z.im → ‖φ₂₄'' z‖ ≤ C₀ * Real.exp (-2 * π * z.im)) {t : ℝ}
     (ht0 : 0 < t) (ht1 : t ≤ 1) : ‖φ₂₄'' (I / t)‖ ≤ C₀ := by
@@ -138,8 +144,9 @@ public lemma norm_φ₂₄''_I_div_le_of_le_one {C₀ : ℝ} (hC₀ : 0 ≤ C₀
   have := mul_pos Real.pi_pos (inv_pos.2 ht0)
   nlinarith
 
-/-- The Laplace integral of [CKMRV, (2.7)] converges for `u > 4`: the integrand is bounded near
-`0` and `t¹⁰ φ(i/t) = O(e^{4πt})` [CKMRV, (2.3)]. -/
+/-- The Laplace integral of [CKMRV, (2.7)] converges for $u > 4$: the function
+$t \mapsto t^{10} \varphi(i/t)\, e^{-\pi u t}$ is integrable on $(0, \infty)$, where $\varphi$
+(`φ₂₄''`) is extended by $0$ outside $\mathbb{H}$. -/
 public lemma aLaplaceIntegrand₂₄_integrableOn {u : ℝ} (hu : 4 < u) :
     IntegrableOn (fun t : ℝ => ((t : ℂ) ^ 10 * φ₂₄'' (I / t)) * (Real.exp (-π * u * t) : ℂ))
       (Ioi 0) := by
@@ -158,18 +165,23 @@ public lemma aLaplaceIntegrand₂₄_integrableOn {u : ℝ} (hu : 4 < u) :
 
 /-! ### The contour integrands on the imaginary axis -/
 
-/-- Shifting `Φ₁'` by `-1` gives `Φ₅'` on the imaginary axis, up to the phase `e^{-πiu}`. -/
+/-- For real $u$ and $t$, the contour integrands `Φ₁' u` and `Φ₅' u` satisfy
+$\Phi_1'(u)(-1 + t i) = e^{-\pi i u}\, \Phi_5'(u)(t i)$. -/
 public lemma Φ₁'_shift_left₂₄ (u t : ℝ) :
     Φ₁' u ((-1 : ℂ) + (t : ℂ) * I) = cexp (-(((π * u : ℝ) : ℂ) * I)) * Φ₅' u ((t : ℂ) * I) := by
   simp [Φ₁', Φ₅', mul_add, div_eq_mul_inv, Complex.exp_add, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Shifting `Φ₃'` by `+1` gives `Φ₅'` on the imaginary axis, up to the phase `e^{πiu}`. -/
+/-- For real $u$ and $t$, the contour integrands `Φ₃' u` and `Φ₅' u` satisfy
+$\Phi_3'(u)(1 + t i) = e^{\pi i u}\, \Phi_5'(u)(t i)$. -/
 public lemma Φ₃'_shift_right₂₄ (u t : ℝ) :
     Φ₃' u ((1 : ℂ) + (t : ℂ) * I) = cexp (((π * u : ℝ) : ℂ) * I) * Φ₅' u ((t : ℂ) * I) := by
   simp [Φ₃', Φ₅', mul_add, add_assoc, mul_assoc, mul_left_comm, mul_comm, sub_eq_add_neg,
     div_eq_mul_inv, Complex.exp_add]
 
-/-- On the imaginary axis, `Φ₅'(it) = -t¹⁰ φ(i/t) e^{-πut}`. -/
+/-- On the imaginary axis: for real $u$ and $t$,
+$\Phi_5'(u)(t i) = -t^{10} \varphi(i/t)\, e^{-\pi u t}$, the negative of `aLaplaceIntegrand₂₄ u t`,
+where $\Phi_5'(u)(z) = \varphi(-1/z)\, z^{10} e^{\pi i u z}$ is `Φ₅' u` and $\varphi$ (`φ₂₄''`) is
+extended by $0$ outside $\mathbb{H}$. -/
 public lemma Φ₅'_imag_axis₂₄ (u t : ℝ) :
     Φ₅' u ((t : ℂ) * I) = -aLaplaceIntegrand₂₄ u t := by
   have harg : (-1 : ℂ) / ((t : ℂ) * I) = I / (t : ℂ) := by simp [div_eq_mul_inv]
@@ -180,8 +192,10 @@ public lemma Φ₅'_imag_axis₂₄ (u t : ℝ) :
 
 /-! ### The quasimodularity relation in the form `φ(-1/w) w¹⁰` -/
 
-/-- [CKMRV, (2.2)] multiplied by `w²`: `φ(-1/w) w¹⁰ = w² φ(w) + w φ₁(w) + φ₂(w)` for
-`im w > 0`. -/
+/-- The quasimodularity relation [CKMRV, (2.2)] in the form: for $w \in \mathbb{C}$ with
+$\operatorname{Im} w > 0$,
+$\varphi(-1/w)\, w^{10} = w^2 \varphi(w) + w\, \varphi_1(w) + \varphi_2(w)$, where $\varphi$,
+$\varphi_1$, $\varphi_2$ are `φ₂₄''`, `φ₂₄₁''`, `φ₂₄₂''`. -/
 public lemma φ₂₄''_neg_inv_mul_pow_ten {w : ℂ} (hw : 0 < w.im) :
     φ₂₄'' (-1 / w) * w ^ 10 = w ^ 2 * φ₂₄'' w + w * φ₂₄₁'' w + φ₂₄₂'' w := by
   let wH : ℍ := ⟨w, hw⟩
@@ -227,7 +241,9 @@ private lemma φ₂₄''_second_difference {w : ℂ} (hw : 0 < w.im) :
     ← φ₂₄''_add_one (w - 1) hm, ← φ₂₄₁''_add_one (w - 1) hm, ← φ₂₄₂''_add_one (w - 1) hm, hm1]
   ring
 
-/-- The second difference identity on the imaginary axis, in terms of the contour integrands. -/
+/-- The second difference identity of [CKMRV, p. 5] on the imaginary axis: for real $u$ and
+$t > 0$, the contour integrands `Φ₂' u`, `Φ₄' u`, `Φ₅' u`, `Φ₆' u` satisfy
+$\Phi_2'(u)(ti) - 2\, \Phi_5'(u)(ti) + \Phi_4'(u)(ti) = 2\, \Phi_6'(u)(ti)$. -/
 public lemma Φ_finite_difference_imag_axis₂₄ {u t : ℝ} (ht : 0 < t) :
     Φ₂' u ((t : ℂ) * I) - 2 * Φ₅' u ((t : ℂ) * I) + Φ₄' u ((t : ℂ) * I) =
       2 * Φ₆' u ((t : ℂ) * I) := by
@@ -238,8 +254,10 @@ public lemma Φ_finite_difference_imag_axis₂₄ {u t : ℝ} (ht : 0 < t) :
 
 /-! ### Growth on the strip and integrability along vertical rays -/
 
-/-- `‖φ(-1/w) w¹⁰‖ ≤ K t² e^{4πt}` for `w` with `|re w| ≤ 1` and `t = im w ≥ 1`, from (2.2) and
-the growth of `φ`, `φ₁`, `φ₂` [CKMRV, (2.1)-(2.4)]. -/
+/-- [CKMRV, (2.1)-(2.4)] There is $K \ge 0$ such that
+$\lvert \varphi(-1/w)\, w^{10}\rvert \le K\, t^2 e^{4\pi t}$ for every $w \in \mathbb{C}$ with
+$t = \operatorname{Im} w \ge 1$ and $\lvert \operatorname{Re} w\rvert \le 1$, where $\varphi$ is
+`φ₂₄''`. -/
 public lemma exists_bound_norm_φ₂₄''_neg_inv_mul_pow_ten :
     ∃ K, 0 ≤ K ∧ ∀ w : ℂ, 1 ≤ w.im → |w.re| ≤ 1 →
       ‖φ₂₄'' (-1 / w) * w ^ 10‖ ≤ K * (w.im ^ 2 * Real.exp (4 * π * w.im)) := by
@@ -296,8 +314,13 @@ public lemma exists_bound_norm_φ₂₄''_neg_inv_mul_pow_ten :
         gcongr
     _ ≤ (4 * A + 2 * B + D) * (t ^ 2 * E) := by nlinarith
 
-/-- The envelope `‖φ(-1/w) w¹⁰ e^{πiuz}‖ ≤ K t² e^{-π(u-4)t}` for `im w = im z = t ≥ 1` and
-`|re w| ≤ 1`. -/
+/-- Let $K, u, t$ be real with $t \ge 1$, and suppose
+$\lvert \varphi(-1/w)\, w^{10}\rvert \le K (\operatorname{Im} w)^2 e^{4\pi \operatorname{Im} w}$
+for every $w$ with $\operatorname{Im} w \ge 1$ and $\lvert \operatorname{Re} w\rvert \le 1$, where
+$\varphi$ is `φ₂₄''`. Then for $w, z \in \mathbb{C}$ with
+$\operatorname{Im} w = \operatorname{Im} z = t$
+and $\lvert \operatorname{Re} w\rvert \le 1$,
+$\lvert \varphi(-1/w)\, w^{10} e^{\pi i u z}\rvert \le K\, t^2 e^{-\pi (u - 4) t}$. -/
 public lemma norm_strip_le₂₄ {K u t : ℝ}
     (hK : ∀ w : ℂ, 1 ≤ w.im → |w.re| ≤ 1 →
       ‖φ₂₄'' (-1 / w) * w ^ 10‖ ≤ K * (w.im ^ 2 * Real.exp (4 * π * w.im)))
@@ -335,13 +358,15 @@ private lemma integrableOn_Φ₆'_imag_axis₂₄ {u : ℝ} (hu : 0 < u) :
     _ = C₀ * Real.exp (-(π * (u + 2)) * t) := by
           rw [mul_assoc, ← Real.exp_add]; congr 2; ring
 
-/-- Integrability of `Φ₅'` along the imaginary axis `t > 1`, for `u > 4`. -/
+/-- For $u > 4$, the function $t \mapsto \Phi_5'(u)(ti)$ is integrable on $(1, \infty)$, where
+$\Phi_5'(u)(z) = \varphi(-1/z)\, z^{10} e^{\pi i u z}$ is `Φ₅' u`. -/
 public lemma integrableOn_Φ₅'_imag_axis₂₄ {u : ℝ} (hu : 4 < u) :
     IntegrableOn (fun t : ℝ => Φ₅' u ((t : ℂ) * I)) (Ioi 1) :=
   ((aLaplaceIntegrand₂₄_integrableOn hu).mono_set (Ioi_subset_Ioi zero_le_one)).neg.congr_fun
     (fun t _ => by simp [Φ₅'_imag_axis₂₄, aLaplaceIntegrand₂₄]) measurableSet_Ioi
 
-/-- Integrability of `Φ₂'` along the imaginary axis `t > 1`, for `u > 4`. -/
+/-- For $u > 4$, the function $t \mapsto \Phi_2'(u)(ti)$ is integrable on $(1, \infty)$, where
+$\Phi_2'(u)(z) = \varphi(-1/(z+1))\, (z+1)^{10} e^{\pi i u z}$ is `Φ₂' u`. -/
 public lemma integrableOn_Φ₂'_imag_axis₂₄ {u : ℝ} (hu : 4 < u) :
     IntegrableOn (fun t : ℝ => Φ₂' u ((t : ℂ) * I)) (Ioi 1) := by
   obtain ⟨K, hK0, hK⟩ := exists_bound_norm_φ₂₄''_neg_inv_mul_pow_ten
@@ -357,8 +382,8 @@ public lemma integrableOn_Φ₂'_imag_axis₂₄ {u : ℝ} (hu : 4 < u) :
     (by simp) (by simp) (by simp) ht.le
   simpa [Φ₂', Φ₁', mul_assoc] using h
 
-/-- Integrability of `Φ₄'` along the imaginary axis `t > 1`, for `u > 4`, from the second
-difference identity. -/
+/-- For $u > 4$, the function $t \mapsto \Phi_4'(u)(ti)$ is integrable on $(1, \infty)$, where
+$\Phi_4'(u)(z) = \varphi(-1/(z-1))\, (z-1)^{10} e^{\pi i u z}$ is `Φ₄' u`. -/
 public lemma integrableOn_Φ₄'_imag_axis₂₄ {u : ℝ} (hu : 4 < u) :
     IntegrableOn (fun t : ℝ => Φ₄' u ((t : ℂ) * I)) (Ioi 1) := by
   have hcomb : IntegrableOn (fun t : ℝ => (2 : ℂ) * Φ₆' u ((t : ℂ) * I) - Φ₂' u ((t : ℂ) * I) +

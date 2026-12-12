@@ -55,11 +55,16 @@ open SpherePacking.Integration.InvChangeOfVariables
 
 noncomputable section
 
-/-- The integrand on `Ici 1` obtained from `I₂₄₅'` after the inversion `t ↦ 1/t`. -/
+/-- The integrand on $[1, \infty)$ obtained from the contour piece `I₂₄₅'` by the substitution
+$t = 1/s$: for real $r$ and $s$,
+$g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi r/s}$, where $\varphi$ is the kernel `φ₂₄` extended by
+$0$ outside $\mathbb{H}$ (`φ₂₄''`) and division by $0$ gives $0$. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦
   -I * φ₂₄'' (I * s) * (s ^ (-12 : ℤ)) * cexp (-π * r / s)
 
-/-- Rewrite `I₂₄₅' r` as an integral of `g r` over `Ici 1` (up to the factor `-2`). -/
+/-- For $r \in \mathbb{R}$, the contour piece $I_5'(r)$ (`I₂₄₅'`) equals
+$-2 \int_1^\infty g(r, s)\,ds$, where $g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi r/s}$ (`I₅.g`)
+and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public theorem Complete_Change_of_Variables (r : ℝ) :
     I₂₄₅' r = -2 * ∫ s in Ici (1 : ℝ), g r s := by
   have hRecon : I₂₄₅' r = -2 * ∫ t in Ioc 0 1, |(-1 / t ^ 2)| • (g r (1 / t)) := by
@@ -87,7 +92,9 @@ open MeasureTheory Set Complex Real MathlibExt.RadialSchwartz
 
 local notation "ℝ²⁴" => EuclideanSpace ℝ (Fin 24)
 
-/-- Continuity of the integrand `I₅.g` on the domain `univ ×ˢ Ici 1`. -/
+/-- The function $(x, s) \mapsto g(\lVert x\rVert^2, s)$ is continuous on
+$\mathbb{R}^{24} \times [1, \infty)$, where $g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi r/s}$
+(`I₅.g`) and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$. -/
 public lemma continuousOn_I₅_g :
     ContinuousOn (fun p : ℝ²⁴ × ℝ ↦ I₅.g (‖p.1‖ ^ 2) p.2) (univ ×ˢ Ici (1 : ℝ)) := by
   have hφ' : ContinuousOn (fun p : ℝ²⁴ × ℝ ↦ φ₂₄'' (I * (p.2 : ℂ))) (univ ×ˢ Ici (1 : ℝ)) :=
@@ -102,15 +109,26 @@ public lemma continuousOn_I₅_g :
           fun_prop (disch := exact hp2))).congr fun p _ ↦ ?_
   simp [I₅.g, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
 
-/-- The phase factor `v ↦ exp(-2π i ⟪v, w⟫)` of the Fourier transform on `ℝ²⁴`. -/
+/-- For $w \in \mathbb{R}^{24}$, the phase factor $v \mapsto e^{-2\pi i \langle v, w\rangle}$ on
+$\mathbb{R}^{24}$ of the Fourier transform at $w$. -/
 @[expose] public def phase (w : ℝ²⁴) : ℝ²⁴ → ℂ :=
   fun v ↦ cexp ((↑(-2 * (π * ⟪v, w⟫)) : ℂ) * I)
 
-/-- The product kernel used to rewrite the Fourier transform of `I₅` as an iterated integral. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel of the Fourier transform of `I₅` at $w$ in the
+variables $x \in \mathbb{R}^{24}$ and $s$: the function on $\mathbb{R}^{24} \times \mathbb{R}$
+
+$$(x, s) \mapsto e^{-2\pi i \langle x, w\rangle}\, g(\lVert x\rVert^2, s),$$
+
+where $g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi r/s}$ (`I₅.g`) and $\varphi$ is the kernel `φ₂₄`
+extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def permI5Kernel (w : ℝ²⁴) : ℝ²⁴ × ℝ → ℂ :=
   fun p ↦ phase w p.1 * I₅.g (‖p.1‖ ^ 2) p.2
 
-/-- Measurability of `permI5Kernel` w.r.t. `volume × (volume.restrict (Ici 1))`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel `permI5Kernel w`,
+$(x, s) \mapsto e^{-2\pi i \langle x, w\rangle}\, g(\lVert x\rVert^2, s)$ with
+$g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi r/s}$ (`I₅.g`), is almost everywhere strongly
+measurable for the product of Lebesgue measure on $\mathbb{R}^{24}$ and Lebesgue measure on
+$\mathbb{R}$ restricted to $[1, \infty)$. -/
 public lemma aestronglyMeasurable_perm_I₅_kernel (w : ℝ²⁴) :
     AEStronglyMeasurable (permI5Kernel w)
       ((volume : Measure ℝ²⁴).prod ((volume : Measure ℝ).restrict (Ici (1 : ℝ)))) := by
@@ -174,7 +192,12 @@ lemma integrable_integral_norm_permI5Kernel (w : ℝ²⁴) :
     mul_le_mul_of_nonneg_right (a.Schwartz.I1Decay.norm_φ₂₄''_I_mul_le (s := s) hs)
       (pow_nonneg (le_trans (by norm_num) hs) 12)]
 
-/-- Integrability of `permI5Kernel` on the product measure `volume × μIciOne`. -/
+/-- For $w \in \mathbb{R}^{24}$, the kernel `permI5Kernel w`,
+$(x, s) \mapsto e^{-2\pi i \langle x, w\rangle}\, g(\lVert x\rVert^2, s)$ with
+$g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi r/s}$ (`I₅.g`), is integrable for the product of
+Lebesgue measure on $\mathbb{R}^{24}$ and Lebesgue measure on $\mathbb{R}$ restricted to
+$[1, \infty)$ (`μIciOne`). Here $\varphi$ is the kernel `φ₂₄` extended by $0$ outside
+$\mathbb{H}$. -/
 public lemma integrable_perm_I₅_kernel (w : ℝ²⁴) :
     Integrable (permI5Kernel w) ((volume : Measure ℝ²⁴).prod μIciOne) :=
   (MeasureTheory.integrable_prod_iff' (ν := μIciOne)
@@ -212,7 +235,10 @@ private lemma integral_permI5Kernel_x_eq (w : ℝ²⁴) (s : ℝ) (hs0 : 0 < s) 
     ← mul_assoc, mul_assoc (-I * φ₂₄'' (I * ↑s)) _ _,
     zpow_neg_twelve_mul_pow_twelve (s := s) hs0.ne', mul_one]
 
-/-- The Fourier transform of `I₅` is `I₆` [CKMRV, proof of Lemma 2.1]. -/
+/-- The Fourier transform on the Schwartz space $\mathcal{S}(\mathbb{R}^{24}, \mathbb{C})$,
+$\mathcal{F} f(w) = \int_{\mathbb{R}^{24}} e^{-2\pi i \langle x, w\rangle} f(x)\,dx$, maps $I_5$ to
+$I_6$ [CKMRV, proof of Lemma 2.1]. Here $I_j(x) = I_j'(\lVert x\rVert^2)$ (`I₅`, `I₆`) for the
+contour pieces $I_j'$ (`I₂₄₅'`, `I₂₄₆'`). -/
 public theorem perm_I₅ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) I₅ = I₆ := by
   ext w
   simp only [FourierTransform.fourierCLE_apply, I₆_apply]

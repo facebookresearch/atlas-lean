@@ -87,7 +87,9 @@ noncomputable section
 
 /-! ### `∂₁₂ G₂₄` -/
 
-/-- `∂₁₂ G₂₄ = D G₂₄ - E₂ G₂₄`, written as `∂₁₄ G₂₄ + E₂ G₂₄ / 6` (see `serreD12G₂₄_eq`). -/
+/-- The function on $\mathbb{H}$ given by $z \mapsto s(z) + E_2(z)\,G_{24}(z)/6$, where
+$s = \tfrac73 H_2^5 (H_2^3 + 4 H_2^2 H_4 + 6 H_2 H_4^2 + 4 H_4^3)$ is `serreDG₂₄` and
+$G_{24} = H_2^5 (2 H_2^2 + 7 H_2 H_4 + 7 H_4^2)$ is `G₂₄`. -/
 @[expose] public def serreD12G₂₄ (z : ℍ) : ℂ := serreDG₂₄ z + E2 z * G₂₄ z / 6
 
 /-- `∂₁₂ G₂₄ = D G₂₄ - E₂ G₂₄`. -/
@@ -118,8 +120,12 @@ private theorem serreD12G₂₄_imag_axis_real : ResToImagAxis.Real serreD12G₂
   rw [h]
   exact serreDG₂₄_imag_axis_real.add (E₂_imag_axis_real.mul G₂₄_imag_axis_real).smul
 
-/-- `∂₁₈ ∂₁₂ G₂₄ = ((37 E₄ - E₂²)/24) G₂₄`, i.e.
-`D (∂₁₂ G₂₄) = (3/2) E₂ ∂₁₂ G₂₄ + ((37 E₄ - E₂²)/24) G₂₄` (from [Lee, (65)]). -/
+/-- For $z \in \mathbb{H}$, with $g = s + E_2 G_{24}/6$ the function `serreD12G₂₄` (where $s$ is
+`serreDG₂₄`),
+$(Dg)(z) = \tfrac32 E_2(z)\,g(z) + \frac{37 E_4(z) - E_2(z)^2}{24}\,G_{24}(z)$, where
+$D = \frac{1}{2\pi i}\frac{d}{dz}$; equivalently,
+$(\partial_{18} g)(z) = \frac{37 E_4(z) - E_2(z)^2}{24}\,G_{24}(z)$ for the Serre derivative
+$\partial_k F = DF - \tfrac{k}{12} E_2 F$. -/
 public theorem D_serreD12G₂₄ (z : ℍ) :
     D serreD12G₂₄ z = 3 / 2 * E2 z * serreD12G₂₄ z + (37 * E₄ z - E2 z ^ 2) / 24 * G₂₄ z := by
   have hS : D serreDG₂₄ z = 14 / 9 * E₄ z * G₂₄ z + 16 * 12⁻¹ * E2 z * serreDG₂₄ z := by
@@ -231,14 +237,26 @@ private lemma L₁₀₂₄_re_eq {τ : ℝ} (hτ : 0 < τ) :
 
 /-! ### The function `L̃` -/
 
-/-- Lee's function `L̃₁,₀(τ) = L₁,₀(iτ) - 725760 Δ(iτ) ((∂₁₂ G₂₄)(iτ) u(τ) - G₂₄(iτ) v(τ))`
-[Lee, proof of Prop. 6.8]. -/
+/-- Lee's function $\tilde L_{1,0}$ [Lee, proof of Prop. 6.8]: for real $\tau$,
+
+$$\tilde L_{1,0}(\tau) = \operatorname{Re} L_{1,0}(i\tau) -
+725760\,\operatorname{Re}\Delta(i\tau)\,\big(\operatorname{Re} g(i\tau)\,u(\tau) -
+\operatorname{Re} G_{24}(i\tau)\,v(\tau)\big),$$
+
+where $L_{1,0} = (DF_{24})\,G_{24} - F_{24}\,(DG_{24})$, $g = s + E_2 G_{24}/6$ is
+`serreD12G₂₄` (with $s$ the function `serreDG₂₄`), $u$ and $v$ are `leeU` and `leeV`, and
+every value at $i\tau$ is $0$ when $\tau \le 0$. -/
 @[expose] public def leeLTilde (τ : ℝ) : ℝ :=
   (L₁₀₂₄.resToImagAxis τ).re -
     725760 * ΔReal τ * ((serreD12G₂₄.resToImagAxis τ).re * leeU τ - G₂₄Real τ * leeV τ)
 
-/-- [Lee, (69), (70)] `L̃` is differentiable and its Serre derivative of weight `30`,
-`-(2π)⁻¹ L̃' - (30/12) E₂ L̃`, equals `725760 Δ G₂₄ h`. -/
+/-- [Lee, (69), (70)] For $\tau > 0$, Lee's function $\tilde L = \tilde L_{1,0}$ (`leeLTilde`) is
+differentiable at $\tau$, and
+
+$$-\frac{1}{2\pi}\,\tilde L'(\tau) - \frac{30}{12}\,\operatorname{Re} E_2(i\tau)\,\tilde L(\tau) =
+725760\,\operatorname{Re}\Delta(i\tau)\,\operatorname{Re} G_{24}(i\tau)\,h(\tau),$$
+
+where $h$ is `leeH`. -/
 public theorem leeLTilde_serre {τ : ℝ} (hτ : 0 < τ) :
     HasDerivAt leeLTilde (deriv leeLTilde τ) τ ∧
       -(2 * π)⁻¹ * deriv leeLTilde τ - 30 / 12 * (E2.resToImagAxis τ).re * leeLTilde τ =
@@ -268,7 +286,8 @@ private lemma leeLTilde_endpoint_pos : 0 < leeLTilde (3 * π / 10) := by
     mul_pos hΔ (mul_pos hG hv)
   nlinarith
 
-/-- `L̃ > 0` on `(0, 3π/10]`, by the local anti-Serre lemma [Lee, proof of Prop. 6.8]. -/
+/-- [Lee, proof of Prop. 6.8] For $0 < \tau \le 3\pi/10$, Lee's function
+$\tilde L_{1,0}$ (`leeLTilde`) satisfies $\tilde L_{1,0}(\tau) > 0$. -/
 public theorem leeLTilde_pos {τ : ℝ} (hτ : 0 < τ) (hτ0 : τ ≤ 3 * π / 10) :
     0 < leeLTilde τ := by
   refine pos_of_serre_pos_Ioc (f' := deriv leeLTilde) (d := ΔReal)
@@ -281,12 +300,19 @@ public theorem leeLTilde_pos {τ : ℝ} (hτ : 0 < τ) (hτ0 : τ ≤ 3 * π / 1
 
 /-! ### The function `g` -/
 
-/-- Lee's function `g(τ) = 432/π² - F₂₄(iτ)/G₂₄(iτ) - 725760 (Δ(iτ)/G₂₄(iτ)) u(τ)`
-[Lee, (68), Prop. 6.8]. -/
+/-- Lee's function $g$ [Lee, (68), Prop. 6.8]: for real $\tau$,
+
+$$g(\tau) = \frac{432}{\pi^2} -
+\frac{\operatorname{Re} F_{24}(i\tau)}{\operatorname{Re} G_{24}(i\tau)} -
+725760\,\frac{\operatorname{Re}\Delta(i\tau)}{\operatorname{Re} G_{24}(i\tau)}\,u(\tau),$$
+
+where $u$ is `leeU`, every value at $i\tau$ is $0$ when $\tau \le 0$, and $x/0 = 0$. -/
 @[expose] public def leeG (τ : ℝ) : ℝ :=
   432 * π ^ (-2 : ℤ) - F₂₄divG₂₄Real τ - 725760 * (ΔReal τ / G₂₄Real τ) * leeU τ
 
-/-- [Lee, proof of Prop. 6.8] `g' = 2π L̃ / G₂₄²`. -/
+/-- [Lee, proof of Prop. 6.8] For $\tau > 0$, Lee's function $g$ (`leeG`) has derivative
+$2\pi\,\tilde L_{1,0}(\tau) / \big(\operatorname{Re} G_{24}(i\tau)\big)^2$ at $\tau$, where
+$\tilde L_{1,0}$ is `leeLTilde`. -/
 public theorem hasDerivAt_leeG {τ : ℝ} (hτ : 0 < τ) :
     HasDerivAt leeG (2 * π * leeLTilde τ / G₂₄Real τ ^ 2) τ := by
   have hG : G₂₄Real τ ≠ 0 := (G₂₄_pos.2 τ hτ).ne'
@@ -392,7 +418,7 @@ private lemma tendsto_Δ_div_G_mul_u :
   rw [hΔe, hGe, hue]
   field_simp
 
-/-- [Lee, Prop. 6.8] `g(τ) → 0` as `τ → 0⁺`. -/
+/-- [Lee, Prop. 6.8] Lee's function $g$ (`leeG`) satisfies $g(\tau) \to 0$ as $\tau \to 0^+$. -/
 public theorem tendsto_leeG_zero : Tendsto leeG (𝓝[>] 0) (𝓝 0) := by
   have h := ((tendsto_const_nhds (x := 432 * π ^ (-2 : ℤ))).sub
     F₂₄divG₂₄_rightLimitAt_zero).sub (tendsto_Δ_div_G_mul_u.const_mul 725760)
@@ -401,7 +427,8 @@ public theorem tendsto_leeG_zero : Tendsto leeG (𝓝[>] 0) (𝓝 0) := by
   unfold leeG
   ring
 
-/-- [Lee, Prop. 6.8] `g > 0` on `(0, 3π/10]`: `g' = 2π L̃/G² > 0` there and `g(0⁺) = 0`. -/
+/-- [Lee, Prop. 6.8] For $0 < \tau \le 3\pi/10$, Lee's function $g$ (`leeG`) satisfies
+$g(\tau) > 0$. -/
 public theorem leeG_pos {τ : ℝ} (hτ : 0 < τ) (hτ0 : τ ≤ 3 * π / 10) : 0 < leeG τ := by
   have hmono : StrictMonoOn leeG (Ioc 0 (3 * π / 10)) := by
     refine strictMonoOn_of_deriv_pos (convex_Ioc 0 _)
@@ -421,10 +448,12 @@ public theorem leeG_pos {τ : ℝ} (hτ : 0 < τ) (hτ0 : τ ≤ 3 * π / 10) : 
 
 /-! ### The inequality -/
 
-/-- [Lee, (61)], [CKMRV, (4.5), Lemma A.3] For `t ≥ 1`,
-`(725760/π) e^{2πt} (t - 10/(3π)) < t¹⁰ (-F₂₄(i/t) + (432/π²) G₂₄(i/t)) / Δ(i/t)²`. In the
-normalization of [CKMRV, §4], dividing by `28304640/π` gives
-`B(t) > (1/39) t e^{2πt} - (10/(117π)) e^{2πt}`. -/
+/-- [Lee, (61)], [CKMRV, (4.5), Lemma A.3] For $t \ge 1$,
+
+$$\frac{725760}{\pi}\,e^{2\pi t}\left(t - \frac{10}{3\pi}\right) <
+\frac{t^{10}\left(-\operatorname{Re} F_{24}(i/t) +
+\frac{432}{\pi^2}\operatorname{Re} G_{24}(i/t)\right)}{\big(\operatorname{Re}\Delta(i/t)\big)^2}.$$
+-/
 public theorem B₂₄_gt_main {t : ℝ} (ht : 1 ≤ t) :
     725760 / π * Real.exp (2 * π * t) * (t - 10 / (3 * π)) <
       t ^ 10 * (-(F₂₄Real (1 / t)) + 432 * π ^ (-2 : ℤ) * G₂₄Real (1 / t)) /

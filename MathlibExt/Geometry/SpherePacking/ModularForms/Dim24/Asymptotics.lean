@@ -95,8 +95,11 @@ private theorem cexp_mul_resToImagAxis_pos (c : ℝ) :
       cexp_mul_I_mul, Complex.ofReal_re]
     exact Real.exp_pos _
 
-/-- If `F` is real on the imaginary axis, `e` is positive there, and `F / e → c > 0` at `i∞`,
-then `F` is eventually positive on the imaginary axis. -/
+/-- Let $F, e : \mathbb{H} \to \mathbb{C}$ be such that $F(it)$ is real for every $t > 0$ and
+$e(it)$ is real and positive for every $t > 0$, and let $c > 0$ be real. If
+$F(z) / e(z) \to c$ as $\operatorname{Im} z \to \infty$, then $F$ is eventually positive on the
+imaginary axis: $F(it)$ is real for every $t > 0$, and there is $t_0 > 0$ with
+$\operatorname{Re} F(it) > 0$ for all $t \ge t_0$. -/
 public theorem eventuallyPos_of_tendsto_div {F e : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (he : ResToImagAxis.Pos e) {c : ℝ} (hc : 0 < c)
     (h : Tendsto (fun z => F z / e z) atImInfty (𝓝 (c : ℂ))) :
@@ -123,8 +126,9 @@ public theorem eventuallyPos_of_tendsto_div {F e : ℍ → ℂ} (hF : ResToImagA
   rw [hsplit, Complex.mul_re, heim, zero_mul, sub_zero]
   exact mul_pos herepos hq
 
-/-- If `F / exp(απiz)` has a limit at `i∞` for some `α > 0`, then `tᵏ F(it) → 0` as
-`t → ∞`. -/
+/-- Let $F : \mathbb{H} \to \mathbb{C}$, real $\alpha > 0$ and $L \in \mathbb{C}$. If
+$F(z) / e^{\alpha \pi i z} \to L$ as $\operatorname{Im} z \to \infty$, then for every
+$k \in \mathbb{N}$, $t^k F(it) \to 0$ as $t \to \infty$. -/
 public theorem tendsto_pow_mul_resToImagAxis {F : ℍ → ℂ} {α : ℝ} (hα : 0 < α) {L : ℂ}
     (h : Tendsto (fun z => F z / cexp (α * π * I * z)) atImInfty (𝓝 L)) (k : ℕ) :
     Tendsto (fun t : ℝ => (t : ℂ) ^ k * F.resToImagAxis t) atTop (𝓝 0) := by
@@ -152,8 +156,9 @@ public theorem tendsto_pow_mul_resToImagAxis {F : ℍ → ℂ} {α : ℝ} (hα :
   push_cast
   field_simp
 
-/-- If `F / qᵐ` has a limit at `i∞` for some `m > 0`, where `q = exp(2πiz)`, then
-`tᵏ F(it) → 0` as `t → ∞`. -/
+/-- Let $F : \mathbb{H} \to \mathbb{C}$, a positive integer $m$ and $L \in \mathbb{C}$. If
+$F(z) / q^m \to L$ as $\operatorname{Im} z \to \infty$, where $q = e^{2\pi i z}$, then for every
+$k \in \mathbb{N}$, $t^k F(it) \to 0$ as $t \to \infty$. -/
 public theorem tendsto_pow_mul_resToImagAxis_of_q {F : ℍ → ℂ} {m : ℕ} (hm : 0 < m) {L : ℂ}
     (h : Tendsto (fun z => F z / cexp (2 * π * I * z) ^ m) atImInfty (𝓝 L)) (k : ℕ) :
     Tendsto (fun t : ℝ => (t : ℂ) ^ k * F.resToImagAxis t) atTop (𝓝 0) := by
@@ -253,12 +258,14 @@ private theorem tendsto_X₄₂_div :
     Tendsto (fun z => X₄₂ z / cexp (2 * π * I * z)) atImInfty (𝓝 1) :=
   X₄₂_eq_qSeries ▸ tendsto_nSigma_div 1
 
-/-- `X₆,₁ / q → 1` at `i∞`. -/
+/-- The extremal form $X_{6,1} = (E_2 E_4 - E_6)/720$ (`X₆₁`) satisfies
+$X_{6,1}(z) / e^{2\pi i z} \to 1$ as $\operatorname{Im} z \to \infty$. -/
 public theorem tendsto_X₆₁_div :
     Tendsto (fun z => X₆₁ z / cexp (2 * π * I * z)) atImInfty (𝓝 1) :=
   X₆₁_eq_qSeries ▸ tendsto_nSigma_div 3
 
-/-- `X₈,₁ / q → 1` at `i∞`. -/
+/-- The extremal form $X_{8,1} = (E_4^2 - E_2 E_6)/1008$ (`X₈₁`) satisfies
+$X_{8,1}(z) / e^{2\pi i z} \to 1$ as $\operatorname{Im} z \to \infty$. -/
 public theorem tendsto_X₈₁_div :
     Tendsto (fun z => X₈₁ z / cexp (2 * π * I * z)) atImInfty (𝓝 1) :=
   X₈₁_eq_qSeries ▸ tendsto_nSigma_div 5
@@ -307,8 +314,10 @@ private theorem F₂₄_eq_extremal (z : ℍ) :
   unfold F₂₄ X₄₂ X₁₂₁ X₈₂ X₈₁
   ring
 
-/-- [Lee, proof of Cor. 6.2] The leading term of `F₂₄ = 3657830400 q³ + ⋯`:
-`F₂₄ / q³ → 3657830400` at `i∞`, where `q = exp(2πiz)`. -/
+/-- [Lee, proof of Cor. 6.2] The leading term of $F_{24}$ at $i\infty$: with
+$q = e^{2\pi i z}$, $F_{24}(z) / q^3 \to 3657830400$ as $\operatorname{Im} z \to \infty$, where
+$F_{24} = 49 E_2^2 E_4^3 - 25 E_2^2 E_6^2 - 48 E_2 E_4^2 E_6 - 25 E_4^4 + 49 E_4 E_6^2$
+(`F₂₄`). -/
 public theorem tendsto_F₂₄_div :
     Tendsto (fun z => F₂₄ z / cexp (2 * π * I * z) ^ 3) atImInfty (𝓝 3657830400) := by
   have h := ((tendsto_X₄₂_div.const_mul 8047226880).mul tendsto_X₁₂₁_div).sub
@@ -330,8 +339,9 @@ private theorem tendsto_H₂_div : Tendsto (fun z => H₂ z / cexp (π * I * z))
     ring
   rw [H₂, Θ₂_as_jacobiTheta₂, mul_pow, hE, mul_div_cancel_left₀ _ (Complex.exp_ne_zero _)]
 
-/-- [Lee, proof of Prop. 6.5] The leading term of `G₂₄ = 7340032 q^{5/2} + ⋯`:
-`G₂₄ / q^{5/2} → 7340032` at `i∞`, where `q^{1/2} = exp(πiz)`. -/
+/-- [Lee, proof of Prop. 6.5] The leading term of $G_{24}$ at $i\infty$:
+$G_{24}(z) / (e^{\pi i z})^5 \to 7340032$ as $\operatorname{Im} z \to \infty$, where
+$G_{24} = H_2^5 (2 H_2^2 + 7 H_2 H_4 + 7 H_4^2)$ (`G₂₄`). -/
 public theorem tendsto_G₂₄_div :
     Tendsto (fun z => G₂₄ z / cexp (π * I * z) ^ 5) atImInfty (𝓝 7340032) := by
   have h2 := H₂_tendsto_atImInfty
@@ -356,9 +366,10 @@ private lemma tendsto_serreDG₂₄_div :
   · unfold serreDG₂₄
     field_simp [Complex.exp_ne_zero]
 
-/-- [Lee, proof of Prop. 6.5] The leading term of `L₁,₀ = 13424296093286400 q^{11/2} + ⋯`:
-`L₁,₀ / (q³ q^{5/2}) → 13424296093286400` at `i∞`, where `q = exp(2πiz)` and
-`q^{1/2} = exp(πiz)`. -/
+/-- [Lee, proof of Prop. 6.5] The leading term of $L_{1,0}$ at $i\infty$:
+$L_{1,0}(z) / \big((e^{2\pi i z})^3 (e^{\pi i z})^5\big) \to 13424296093286400$ as
+$\operatorname{Im} z \to \infty$, where $L_{1,0} = (D F_{24})\,G_{24} - F_{24}\,(D G_{24})$
+(`L₁₀₂₄`) and $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem tendsto_L₁₀₂₄_div :
     Tendsto (fun z => L₁₀₂₄ z / (cexp (2 * π * I * z) ^ 3 * cexp (π * I * z) ^ 5)) atImInfty
       (𝓝 13424296093286400) := by
@@ -385,7 +396,8 @@ private lemma q_mul_eq (z : ℍ) :
   push_cast
   ring
 
-/-- `F₂₄` is eventually positive on the imaginary axis. -/
+/-- $F_{24}$ (`F₂₄`) is eventually positive on the imaginary axis: $F_{24}(it)$ is real for every
+$t > 0$, and there is $t_0 > 0$ with $\operatorname{Re} F_{24}(it) > 0$ for all $t \ge t_0$. -/
 public theorem F₂₄_eventuallyPos : ResToImagAxis.EventuallyPos F₂₄ := by
   refine eventuallyPos_of_tendsto_div F₂₄_imag_axis_real (cexp_mul_resToImagAxis_pos 6)
     (c := 3657830400) (by norm_num) ?_
@@ -393,7 +405,9 @@ public theorem F₂₄_eventuallyPos : ResToImagAxis.EventuallyPos F₂₄ := by
   simp only [q_cube_eq] at h
   exact_mod_cast h
 
-/-- The explicit Serre derivative `∂₁₄ G₂₄` is real on the imaginary axis. -/
+/-- The function $\tfrac73 H_2^5 (H_2^3 + 4 H_2^2 H_4 + 6 H_2 H_4^2 + 4 H_4^3)$ (`serreDG₂₄`;
+`serre_D_G₂₄` states that it equals the Serre derivative $\partial_{14} G_{24}$) takes a real
+value at $it$ for every $t > 0$. -/
 public theorem serreDG₂₄_imag_axis_real : ResToImagAxis.Real serreDG₂₄ := by
   intro t ht
   have h2 := H₂_imag_axis_real t ht
@@ -404,7 +418,8 @@ public theorem serreDG₂₄_imag_axis_real : ResToImagAxis.Real serreDG₂₄ :
   rw [← Complex.conj_eq_iff_im]
   simp only [serreDG₂₄, map_add, map_mul, map_pow, map_div₀, map_ofNat, h2', h4']
 
-/-- `L₁,₀` is real on the imaginary axis. -/
+/-- The function $L_{1,0} = (D F_{24})\,G_{24} - F_{24}\,(D G_{24})$ (`L₁₀₂₄`), where
+$D = \frac{1}{2\pi i}\frac{d}{dz}$, takes a real value at $it$ for every $t > 0$. -/
 public theorem L₁₀₂₄_imag_axis_real : ResToImagAxis.Real L₁₀₂₄ := by
   intro t ht
   have hX6 := X₆₁_pos.1 t ht
@@ -420,7 +435,10 @@ public theorem L₁₀₂₄_imag_axis_real : ResToImagAxis.Real L₁₀₂₄ :
     Complex.im_ofNat]
   ring
 
-/-- `L₁,₀` is eventually positive on the imaginary axis. -/
+/-- The function $L_{1,0} = (D F_{24})\,G_{24} - F_{24}\,(D G_{24})$ (`L₁₀₂₄`), where
+$D = \frac{1}{2\pi i}\frac{d}{dz}$, is eventually positive on the imaginary axis: $L_{1,0}(it)$ is
+real for every $t > 0$, and there is $t_0 > 0$ with $\operatorname{Re} L_{1,0}(it) > 0$ for all
+$t \ge t_0$. -/
 public theorem L₁₀₂₄_eventuallyPos : ResToImagAxis.EventuallyPos L₁₀₂₄ := by
   refine eventuallyPos_of_tendsto_div L₁₀₂₄_imag_axis_real (cexp_mul_resToImagAxis_pos 11)
     (c := 13424296093286400) (by norm_num) ?_

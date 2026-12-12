@@ -79,13 +79,13 @@ private lemma ofReal_integral_A₂₄ {u : ℝ} (hu : 4 < u) :
   rw [Complex.ofReal_mul, ofReal_A₂₄ ht]
   ring
 
-/-- The coefficient `-(πi/113218560)` of `a₂₄` in `f₂₄` times the factor `4i` of the Laplace
-representation [CKMRV, (2.7)] is `π/28304640`. -/
+/-- The coefficient $-\frac{\pi i}{113218560}$ of $a_{24}$ in $f_{24}$ times the factor $4i$ of
+the Laplace representation [CKMRV, (2.7)] is $\frac{\pi}{28304640}$. -/
 public lemma coeff_a₂₄_mul_four_I : (-((π : ℂ) * I) / 113218560) * (4 * I) = π / 28304640 := by
   linear_combination (-(π : ℂ) / 28304640) * I_sq
 
-/-- The coefficient `-i/(262080π)` of `b₂₄` in `f₂₄` times the factor `-4i` of the Laplace
-representation [CKMRV, (3.5)] is `-(π/28304640) (432/π²)`. -/
+/-- The coefficient $-\frac{i}{262080\,\pi}$ of $b_{24}$ in $f_{24}$ times the factor $-4i$ of
+the Laplace representation [CKMRV, (3.5)] is $-\frac{\pi}{28304640} \cdot \frac{432}{\pi^2}$. -/
 public lemma coeff_b₂₄_mul_neg_four_I :
     (-I / (262080 * (π : ℂ))) * (-4 * I) = -((π : ℂ) / 28304640 * (432 / (π : ℂ) ^ 2)) := by
   have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr pi_ne_zero
@@ -107,9 +107,12 @@ private lemma f₂₄_radial_eq_integral_A₂₄ {u : ℝ} (hu : 4 < u) :
     ((Real.sin (π * u / 2) : ℂ) ^ 2 *
         ∫ t in Ioi (0 : ℝ), ψI₂₄' (I * t) * Real.exp (-π * u * t)) * coeff_b₂₄_mul_neg_four_I
 
-/-- [CKMRV, §4, p. 11] For `‖x‖² > 4`,
-`f₂₄ x = (π/28304640) sin²(π‖x‖²/2) ∫₀^∞ A₂₄(t) e^{-π‖x‖²t} dt`, where our `A₂₄` is
-`28304640 / π` times the kernel `A` of [CKMRV, §4]. -/
+/-- [CKMRV, §4, p. 11] For $x \in \mathbb{R}^{24}$ with $\lVert x\rVert^2 > 4$,
+
+$$f_{24}(x) = \frac{\pi}{28304640} \sin^2\!\left(\frac{\pi \lVert x\rVert^2}{2}\right)
+\int_0^\infty A_{24}(t)\, e^{-\pi \lVert x\rVert^2 t}\, dt,$$
+
+where $A_{24}$ (`A₂₄`) is $28304640/\pi$ times the kernel $A$ of [CKMRV, §4]. -/
 public theorem f₂₄_apply_eq_integral_A₂₄ {x : ℝ²⁴} (hx : 4 < ‖x‖ ^ 2) :
     f₂₄ x = ((π / 28304640 * Real.sin (π * ‖x‖ ^ 2 / 2) ^ 2 *
       ∫ t in Ioi (0 : ℝ), A₂₄ t * Real.exp (-π * ‖x‖ ^ 2 * t) : ℝ) : ℂ) := by
@@ -123,8 +126,9 @@ private lemma re_f₂₄_nonpos_of_lt {x : ℝ²⁴} (hx : 4 < ‖x‖ ^ 2) : (f
     (setIntegral_nonpos measurableSet_Ioi fun t ht =>
       mul_nonpos_of_nonpos_of_nonneg (A₂₄_neg ht).le (Real.exp_pos _).le)
 
-/-- [CKMRV, §4] The magic function satisfies the first Cohn–Elkies sign condition:
-`(f₂₄ x).re ≤ 0` whenever `‖x‖² ≥ 4`, that is `‖x‖ ≥ 2`. -/
+/-- [CKMRV, §4] The magic function satisfies the first Cohn–Elkies sign condition: for
+$x \in \mathbb{R}^{24}$ with $\lVert x\rVert^2 \ge 4$, that is $\lVert x\rVert \ge 2$,
+$\operatorname{Re} f_{24}(x) \le 0$. -/
 public theorem re_f₂₄_nonpos {x : ℝ²⁴} (hx : 4 ≤ ‖x‖ ^ 2) : (f₂₄ x).re ≤ 0 := by
   have hcont : Continuous fun v : ℝ => (f₂₄ (v • x)).re :=
     Complex.continuous_re.comp ((SchwartzMap.continuous f₂₄).comp

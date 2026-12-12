@@ -48,8 +48,10 @@ noncomputable section
 
 variable {α : Type*} {s : Set α} {w f g : α → ℂ} {P Q : ℂ[X]} {N : ℕ}
 
-/-- `ApproxOn s w f P N` states that `f = P(w) + O(‖w‖ ^ N)` uniformly on `s`: there is a constant
-`C` with `‖f x - P(w x)‖ ≤ C ‖w x‖ ^ N` for all `x ∈ s`. -/
+/-- For a set $s$ in a type $\alpha$, functions $w, f : \alpha \to \mathbb{C}$, a complex polynomial
+$P$ and $N \in \mathbb{N}$, `ApproxOn s w f P N` states that $f = P(w) + O(\lvert w\rvert^N)$
+uniformly on $s$: there is a real $C$ with
+$\lvert f(x) - P(w(x))\rvert \le C \lvert w(x)\rvert^N$ for all $x \in s$. -/
 @[expose] public def ApproxOn (s : Set α) (w : α → ℂ) (f : α → ℂ) (P : ℂ[X]) (N : ℕ) : Prop :=
   ∃ C, ∀ x ∈ s, ‖f x - P.eval (w x)‖ ≤ C * ‖w x‖ ^ N
 
@@ -68,23 +70,28 @@ private lemma mul_pow_le_abs {C a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) : C * a
 
 namespace ApproxOn
 
-/-- A function equal to `P(w)` on `s` is approximated by `P` to every order. -/
+/-- If $f(x) = P(w(x))$ for every $x \in s$, then $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$
+for every $N \in \mathbb{N}$. -/
 public theorem of_eq (h : ∀ x ∈ s, f x = P.eval (w x)) : ApproxOn s w f P N :=
   ⟨0, fun x hx => by simp [h x hx]⟩
 
-/-- Replace the function by one agreeing with it on `s`. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$ and $f(x) = g(x)$ for every $x \in s$,
+then $g = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$. -/
 public theorem congr (h : ApproxOn s w f P N) (hfg : ∀ x ∈ s, f x = g x) :
     ApproxOn s w g P N := by
   obtain ⟨C, hC⟩ := h
   exact ⟨C, fun x hx => by rw [← hfg x hx]; exact hC x hx⟩
 
-/-- Replace the polynomial by one with the same values. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$ and the complex polynomials $P$ and $Q$
+satisfy $P(x) = Q(x)$ for every $x \in \mathbb{C}$, then $f = Q(w) + O(\lvert w\rvert^N)$ uniformly
+on $s$. -/
 public theorem congr_poly (h : ApproxOn s w f P N) (hPQ : ∀ x : ℂ, P.eval x = Q.eval x) :
     ApproxOn s w f Q N := by
   obtain ⟨C, hC⟩ := h
   exact ⟨C, fun x hx => by rw [← hPQ]; exact hC x hx⟩
 
-/-- Sums of approximations. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ and $g = Q(w) + O(\lvert w\rvert^N)$ uniformly on $s$, then
+$f + g = (P + Q)(w) + O(\lvert w\rvert^N)$ uniformly on $s$. -/
 public theorem add (hf : ApproxOn s w f P N) (hg : ApproxOn s w g Q N) :
     ApproxOn s w (fun x => f x + g x) (P + Q) N := by
   obtain ⟨C, hC⟩ := hf
@@ -95,7 +102,8 @@ public theorem add (hf : ApproxOn s w f P N) (hg : ApproxOn s w g Q N) :
       = ‖(f x - P.eval (w x)) + (g x - Q.eval (w x))‖ := by congr 1; ring
     _ ≤ _ := (norm_add_le _ _).trans (add_le_add (hC x hx) (hD x hx))
 
-/-- Differences of approximations. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ and $g = Q(w) + O(\lvert w\rvert^N)$ uniformly on $s$, then
+$f - g = (P - Q)(w) + O(\lvert w\rvert^N)$ uniformly on $s$. -/
 public theorem sub (hf : ApproxOn s w f P N) (hg : ApproxOn s w g Q N) :
     ApproxOn s w (fun x => f x - g x) (P - Q) N := by
   obtain ⟨C, hC⟩ := hf
@@ -106,7 +114,8 @@ public theorem sub (hf : ApproxOn s w f P N) (hg : ApproxOn s w g Q N) :
       = ‖(f x - P.eval (w x)) - (g x - Q.eval (w x))‖ := by congr 1; ring
     _ ≤ _ := (norm_sub_le _ _).trans (add_le_add (hC x hx) (hD x hx))
 
-/-- Constant multiples of approximations. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$ and $c \in \mathbb{C}$, then
+$c f = (c P)(w) + O(\lvert w\rvert^N)$ uniformly on $s$. -/
 public theorem const_mul (c : ℂ) (hf : ApproxOn s w f P N) :
     ApproxOn s w (fun x => c * f x) (C c * P) N := by
   obtain ⟨D, hD⟩ := hf
@@ -114,7 +123,9 @@ public theorem const_mul (c : ℂ) (hf : ApproxOn s w f P N) :
   rw [eval_mul, eval_C, ← mul_sub, norm_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hD x hx) (norm_nonneg c)
 
-/-- An approximated function is bounded on `s` when `‖w‖ ≤ 1` there. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$ and $\lvert w(x)\rvert \le 1$ for every
+$x \in s$, then $f$ is bounded on $s$: there is a real $M$ with $\lvert f(x)\rvert \le M$ for all
+$x \in s$. -/
 public theorem bounded (hf : ApproxOn s w f P N) (hw : ∀ x ∈ s, ‖w x‖ ≤ 1) :
     ∃ M, ∀ x ∈ s, ‖f x‖ ≤ M := by
   obtain ⟨C, hC⟩ := hf
@@ -125,7 +136,9 @@ public theorem bounded (hf : ApproxOn s w f P N) (hw : ∀ x ∈ s, ‖w x‖ �
         ((hC x hx).trans (mul_pow_le_abs (by positivity)
           (pow_le_one₀ (norm_nonneg _) (hw x hx))))
 
-/-- Products of approximations, when `‖w‖ ≤ 1` on `s`. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ and $g = Q(w) + O(\lvert w\rvert^N)$ uniformly on $s$, and
+$\lvert w(x)\rvert \le 1$ for every $x \in s$, then $f g = (P Q)(w) + O(\lvert w\rvert^N)$
+uniformly on $s$. -/
 public theorem mul (hf : ApproxOn s w f P N) (hg : ApproxOn s w g Q N)
     (hw : ∀ x ∈ s, ‖w x‖ ≤ 1) : ApproxOn s w (fun x => f x * g x) (P * Q) N := by
   obtain ⟨M, hM⟩ := hg.bounded hw
@@ -150,15 +163,19 @@ public theorem mul (hf : ApproxOn s w f P N) (hg : ApproxOn s w g Q N)
         · exact hD x hx
     _ = (C * M + B * D) * ‖w x‖ ^ N := by ring
 
-/-- Powers of approximations, when `‖w‖ ≤ 1` on `s`. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$ and $\lvert w(x)\rvert \le 1$ for every
+$x \in s$, then $f^k = P^k(w) + O(\lvert w\rvert^N)$ uniformly on $s$ for every
+$k \in \mathbb{N}$. -/
 public theorem pow (hf : ApproxOn s w f P N) (hw : ∀ x ∈ s, ‖w x‖ ≤ 1) (k : ℕ) :
     ApproxOn s w (fun x => f x ^ k) (P ^ k) N := by
   induction k with
   | zero => exact of_eq fun x _ => by simp
   | succ k ih => simpa [pow_succ] using ih.mul hf hw
 
-/-- Replace the polynomial `P` by a polynomial `Q` agreeing with it modulo `X ^ N`, when
-`‖w‖ ≤ 1` on `s`. -/
+/-- Truncation: let $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$, with
+$\lvert w(x)\rvert \le 1$ for every $x \in s$, and let $Q$, $S$ be complex polynomials with
+$P(x) = Q(x) + x^N S(x)$ for every $x \in \mathbb{C}$. Then $f = Q(w) + O(\lvert w\rvert^N)$
+uniformly on $s$. -/
 public theorem trunc (hf : ApproxOn s w f P N) (hw : ∀ x ∈ s, ‖w x‖ ≤ 1) (S : ℂ[X])
     (hPQ : ∀ x : ℂ, P.eval x = Q.eval x + x ^ N * S.eval x) : ApproxOn s w f Q N := by
   obtain ⟨C, hC⟩ := hf
@@ -173,7 +190,8 @@ public theorem trunc (hf : ApproxOn s w f P N) (hw : ∀ x ∈ s, ‖w x‖ ≤ 
     _ ≤ C * ‖w x‖ ^ N + ‖w x‖ ^ N * B := by gcongr; exact hC x hx
     _ = (C + B) * ‖w x‖ ^ N := by ring
 
-/-- Lower the order of an approximation, when `‖w‖ ≤ 1` on `s`. -/
+/-- If $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$, $\lvert w(x)\rvert \le 1$ for every
+$x \in s$ and $M \le N$, then $f = P(w) + O(\lvert w\rvert^M)$ uniformly on $s$. -/
 public theorem mono {M : ℕ} (hf : ApproxOn s w f P N) (hw : ∀ x ∈ s, ‖w x‖ ≤ 1)
     (hMN : M ≤ N) : ApproxOn s w f P M := by
   obtain ⟨C, hC⟩ := hf
@@ -184,7 +202,9 @@ public theorem mono {M : ℕ} (hf : ApproxOn s w f P N) (hw : ∀ x ∈ s, ‖w 
         mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (norm_nonneg _) (hw x hx) hMN)
           (abs_nonneg C)
 
-/-- An approximation by `0` is a bound on the function. -/
+/-- If $f = O(\lvert w\rvert^N)$ uniformly on $s$, that is, $f$ is approximated by the zero
+polynomial, then there is a real $C$ with $\lvert f(x)\rvert \le C \lvert w(x)\rvert^N$ for all
+$x \in s$. -/
 public theorem norm_le (hf : ApproxOn s w f 0 N) : ∃ C, ∀ x ∈ s, ‖f x‖ ≤ C * ‖w x‖ ^ N := by
   obtain ⟨C, hC⟩ := hf
   exact ⟨C, fun x hx => by simpa using hC x hx⟩
@@ -201,7 +221,8 @@ private theorem zero_mul_zero {a b : ℕ} (hf : ApproxOn s w f 0 a) (hg : Approx
         mul_le_mul (hC x hx) (hD x hx) (norm_nonneg _) ((norm_nonneg _).trans (hC x hx))
     _ = C * D * (‖w x‖ ^ a * ‖w x‖ ^ b) := by ring
 
-/-- Powers of a function approximated by `0`: if `f = O(‖w‖ ^ a)` then `f ^ k = O(‖w‖ ^ (k a))`. -/
+/-- If $f = O(\lvert w\rvert^a)$ uniformly on $s$ (approximation by the zero polynomial), then
+$f^k = O(\lvert w\rvert^{k a})$ uniformly on $s$ for every $k \in \mathbb{N}$. -/
 public theorem zero_pow {a : ℕ} (hf : ApproxOn s w f 0 a) (k : ℕ) :
     ApproxOn s w (fun x => f x ^ k) 0 (k * a) := by
   induction k with
@@ -211,8 +232,9 @@ public theorem zero_pow {a : ℕ} (hf : ApproxOn s w f 0 a) (k : ℕ) :
     rw [← Nat.succ_mul] at h
     exact h.congr fun x _ => by ring
 
-/-- The product of a function approximated by `0` and a function bounded on `s` is approximated
-by `0`. -/
+/-- If $f = O(\lvert w\rvert^N)$ uniformly on $s$ (approximation by the zero polynomial) and
+$\lvert g(x)\rvert \le M$ for every $x \in s$, for a real $M$, then $f g = O(\lvert w\rvert^N)$
+uniformly on $s$. -/
 public theorem zero_mul_bounded (hf : ApproxOn s w f 0 N) {M : ℝ}
     (hg : ∀ x ∈ s, ‖g x‖ ≤ M) : ApproxOn s w (fun x => f x * g x) 0 N := by
   obtain ⟨C, hC⟩ := hf.norm_le
@@ -222,8 +244,8 @@ public theorem zero_mul_bounded (hf : ApproxOn s w f 0 N) {M : ℝ}
         mul_le_mul (hC x hx) (hg x hx) (norm_nonneg _) ((norm_nonneg _).trans (hC x hx))
     _ = C * M * ‖w x‖ ^ N := by ring
 
-/-- Dividing by the nome: if `f = w P(w) + O(‖w‖ ^ (N + 1))` and `w ≠ 0` on `s`, then
-`f / w = P(w) + O(‖w‖ ^ N)`. -/
+/-- Division by $w$: if $f = w P(w) + O(\lvert w\rvert^{N+1})$ uniformly on $s$ and
+$w(x) \ne 0$ for every $x \in s$, then $f / w = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$. -/
 public theorem div_self (hf : ApproxOn s w f (X * P) (N + 1)) (hw0 : ∀ x ∈ s, w x ≠ 0) :
     ApproxOn s w (fun x => f x / w x) P N := by
   obtain ⟨C, hC⟩ := hf
@@ -239,7 +261,8 @@ public theorem div_self (hf : ApproxOn s w f (X * P) (N + 1)) (hw0 : ∀ x ∈ s
   calc ‖f x - w x * P.eval (w x)‖ ≤ C * ‖w x‖ ^ (N + 1) := h
     _ = C * ‖w x‖ ^ N * ‖w x‖ := by ring
 
-/-- Substituting `w = v ^ 2` doubles the order. -/
+/-- Substitution $w = v^2$: if $f = P(w) + O(\lvert w\rvert^N)$ uniformly on $s$ and
+$w(x) = v(x)^2$ for every $x \in s$, then $f = P(v^2) + O(\lvert v\rvert^{2N})$ uniformly on $s$. -/
 public theorem comp_sq {v : α → ℂ} (hf : ApproxOn s w f P N) (hv : ∀ x ∈ s, w x = v x ^ 2) :
     ApproxOn s v f (P.comp (X ^ 2)) (2 * N) := by
   obtain ⟨C, hC⟩ := hf
@@ -248,9 +271,11 @@ public theorem comp_sq {v : α → ℂ} (hf : ApproxOn s w f P N) (hv : ∀ x �
   rw [hv x hx, norm_pow, ← pow_mul] at h
   simpa [eval_comp] using h
 
-/-- The truncation of a power series in `w` whose coefficients grow at most polynomially:
-if `f x = ∑ aₙ (w x)ⁿ` on `s`, `‖aₙ‖ ≤ K (n + 1) ^ k` and `‖w‖ ≤ ρ < 1` on `s`, then
-`f = ∑_{n < N} aₙ wⁿ + O(‖w‖ ^ N)` uniformly on `s`. -/
+/-- Truncation of a power series in $w$ with polynomially growing coefficients: let
+$a : \mathbb{N} \to \mathbb{C}$, $k \in \mathbb{N}$ and real $K$, $\rho$ with $0 < \rho < 1$, such
+that $\lvert a_n\rvert \le K (n + 1)^k$ for every $n$, and for every $x \in s$,
+$\lvert w(x)\rvert \le \rho$ and $\sum_{n \ge 0} a_n w(x)^n$ converges to $f(x)$. Then for every
+$N \in \mathbb{N}$, $f = \sum_{n < N} a_n w^n + O(\lvert w\rvert^N)$ uniformly on $s$. -/
 public theorem of_hasSum {a : ℕ → ℂ} {k : ℕ} {K ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
     (hwρ : ∀ x ∈ s, ‖w x‖ ≤ ρ) (ha : ∀ n, ‖a n‖ ≤ K * ((n : ℝ) + 1) ^ k)
     (hf : ∀ x ∈ s, HasSum (fun n => a n * w x ^ n) (f x)) (N : ℕ) :

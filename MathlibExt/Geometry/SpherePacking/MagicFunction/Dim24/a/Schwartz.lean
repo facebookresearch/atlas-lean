@@ -61,12 +61,16 @@ dimension-free declarations of the 8-dimensional port. -/
 open MathlibExt.Geometry.SpherePacking.MagicFunction.a.Schwartz.SmoothI24Common
   (coeff arg coeff_norm_le continuous_coeff)
 
-/-- The integrand `t ↦ prefactor * (φ₂₄''(arg t) * (z t + shift)^10)`. -/
+/-- For $z : \mathbb{R} \to \mathbb{C}$ and $s, c \in \mathbb{C}$ (`shift` and `prefactor`), the
+function $t \mapsto c\,\varphi(-1/(z(t) + s))\,(z(t) + s)^{10}$, where $\varphi$ is `φ₂₄''`, the
+kernel of [CKMRV, (2.1)] extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def hf (z : ℝ → ℂ) (shift prefactor : ℂ) : ℝ → ℂ :=
     fun t : ℝ => prefactor * (φ₂₄'' (arg z shift t) * (z t + shift) ^ (10 : ℕ))
 
-/-- Continuity of `hf` on `Ioo 0 1` given the continuity of `z`, non-vanishing of
-`z + shift`, and the geometric fact that `arg` lands in the upper half-plane. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ be continuous and $s, c \in \mathbb{C}$. If, for every
+$t \in (0, 1)$, $z(t) + s \ne 0$ and $\operatorname{Im}(-1/(z(t) + s)) > 0$, then `hf z s c`,
+$t \mapsto c\,\varphi(-1/(z(t) + s))\,(z(t) + s)^{10}$ with $\varphi$ = `φ₂₄''`, is continuous on
+$(0, 1)$. -/
 public lemma continuousOn_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
     (hz : Continuous z)
     (hden : ∀ t, t ∈ Ioo (0 : ℝ) 1 → z t + shift ≠ 0)
@@ -78,7 +82,11 @@ public lemma continuousOn_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
     ((φ₂₄''_holo.continuousOn.comp harg harg_im_pos).fun_mul
       ((hz.fun_add continuous_const).fun_pow 10).continuousOn)
 
-/-- Uniform bound on `hf` over `Ioo 0 1` given `‖z t‖ ≤ 2` and `Im(arg t) > 1/2`. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ and $s, c \in \mathbb{C}$ with $\lvert z(t)\rvert \le 2$ for
+every real $t$ and $\lvert s\rvert \le 1$. If $\operatorname{Im}(-1/(z(t) + s)) > 1/2$ for every
+$t \in (0, 1)$, then there is $M$ with $\lvert h(t)\rvert \le M$ for every $t \in (0, 1)$, where
+$h$ is `hf z s c`, $t \mapsto c\,\varphi(-1/(z(t) + s))\,(z(t) + s)^{10}$ with
+$\varphi$ = `φ₂₄''`. -/
 public lemma exists_bound_norm_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
     (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2) (hshift : ‖shift‖ ≤ 1)
     (harg_im_half : ∀ t, t ∈ Ioo (0 : ℝ) 1 → (1 / 2 : ℝ) < (arg z shift t).im) :
@@ -94,8 +102,12 @@ public lemma exists_bound_norm_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
       = ‖prefactor‖ * (‖φ₂₄'' (arg z shift t)‖ * ‖(z t + shift) ^ (10 : ℕ)‖) := by simp [hf]
     _ ≤ ‖prefactor‖ * (C₀ * rexp (-π) * ((3 : ℝ) ^ (10 : ℕ))) := by gcongr
 
-/-- Smoothness of the integral `f` expressed via `DifferentiationUnderIntegral.g`
-with kernel `coeff z` and integrand `hf z shift prefactor`. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ be continuous with $\lvert z(t)\rvert \le 2$ for every real
+$t$, and let $s, c \in \mathbb{C}$ with $\lvert s\rvert \le 1$. Suppose that for every
+$t \in (0, 1)$, $z(t) + s \ne 0$ and $\operatorname{Im}(-1/(z(t) + s)) > 1/2$. If
+$f : \mathbb{R} \to \mathbb{C}$ satisfies $f(x) = \int_{(0, 1)} h(t)\,e^{\pi i x z(t)}\,dt$ for
+every real $x$, where $h$ is `hf z s c`, $t \mapsto c\,\varphi(-1/(z(t) + s))\,(z(t) + s)^{10}$
+with $\varphi$ = `φ₂₄''`, then $f$ is infinitely differentiable on $\mathbb{R}$. -/
 public theorem contDiff_of_eq_integral_g_Ioo {z : ℝ → ℂ} {shift prefactor : ℂ} {f : ℝ → ℂ}
     (hfEq :
       ∀ x : ℝ, f x = ∫ t in Ioo (0 : ℝ) 1,
@@ -214,10 +226,12 @@ namespace a.SchwartzProperties
 
 open a.ComplexIntegrands a.RealIntegrands
 
-/-- `I₂₄₁'` is smooth. -/
+/-- The contour piece `I₂₄₁'` of [CKMRV, (2.6)] is an infinitely differentiable function
+$\mathbb{R} \to \mathbb{C}$. -/
 public theorem I₂₄₁'_smooth' : ContDiff ℝ ∞ I₂₄₁' := a.Schwartz.I1Smooth.I₂₄₁'_contDiff
 
-/-- `I₂₄₂'` is smooth. -/
+/-- The contour piece `I₂₄₂'` of [CKMRV, (2.6)] is an infinitely differentiable function
+$\mathbb{R} \to \mathbb{C}$. -/
 public theorem I₂₄₂'_smooth' : ContDiff ℝ ∞ I₂₄₂' := a.Schwartz.I2Smooth.I₂₄₂'_contDiff
 
 /-- `I₂₄₃' x = e^{2πix} I₂₄₁' x`. -/
@@ -229,11 +243,13 @@ private lemma I₂₄₃'_eq_exp_mul_I₂₄₁' :
     rw [show cexp (↑π * I * ↑x) = cexp (2 * ↑π * I * ↑x) * cexp (-↑π * I * ↑x) by
       rw [← Complex.exp_add]; ring_nf]; ring
 
-/-- `I₂₄₃'` is smooth. -/
+/-- The contour piece `I₂₄₃'` of [CKMRV, (2.6)] is an infinitely differentiable function
+$\mathbb{R} \to \mathbb{C}$. -/
 public theorem I₂₄₃'_smooth' : ContDiff ℝ ∞ I₂₄₃' :=
   I₂₄₃'_eq_exp_mul_I₂₄₁' ▸ (contDiff_const.mul ofRealCLM.contDiff).cexp.mul I₂₄₁'_smooth'
 
-/-- `I₂₄₄'` is smooth. -/
+/-- The contour piece `I₂₄₄'` of [CKMRV, (2.6)] is an infinitely differentiable function
+$\mathbb{R} \to \mathbb{C}$. -/
 public theorem I₂₄₄'_smooth' : ContDiff ℝ ∞ I₂₄₄' := a.Schwartz.I4Smooth.I₂₄₄'_contDiff
 
 /-- `I₂₄₅' x = -2 e^{πix} I₂₄₁' x`. -/
@@ -249,7 +265,8 @@ private lemma I₂₄₅'_eq_mul_exp_mul_I₂₄₁' :
   linear_combination (2 * ∫ t in (0 : ℝ)..1, f t) *
     (by simp [← Complex.exp_add] : cexp (π * I * x) * cexp (-π * I * x) = 1)
 
-/-- `I₂₄₅'` is smooth. -/
+/-- The contour piece `I₂₄₅'` of [CKMRV, (2.6)] is an infinitely differentiable function
+$\mathbb{R} \to \mathbb{C}$. -/
 public theorem I₂₄₅'_smooth' : ContDiff ℝ ∞ I₂₄₅' := I₂₄₅'_eq_mul_exp_mul_I₂₄₁' ▸
   (contDiff_const.mul (contDiff_const.mul ofRealCLM.contDiff).cexp).mul I₂₄₁'_smooth'
 
@@ -296,22 +313,29 @@ end a.Schwartz.I6Smooth
 
 namespace a.SchwartzProperties
 
-/-- The cutoff profile `r ↦ cutoffC r * I₂₄₆' r` is smooth. -/
+/-- The function $r \mapsto \chi(r)\,I(r)$ is infinitely differentiable on $\mathbb{R}$, where
+$I$ is the contour piece `I₂₄₆'` of [CKMRV, (2.6)] and $\chi$ is the smooth cutoff
+`RadialSchwartz.cutoffC`, with $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$ for $r \ge 0$. -/
 public theorem I₂₄₆'_smooth' : ContDiff ℝ ∞ (fun r : ℝ ↦ RadialSchwartz.cutoffC r * I₂₄₆' r) :=
   a.Schwartz.I6Smooth.cutoffC_mul_I₂₄₆'_contDiff
 
-/-- Decay of `I₂₄₁'` on `[0, ∞)`: for all `k n`, `‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₁' x‖` is
-bounded for `x ≥ 0`. -/
+/-- Decay of the contour piece $I$ = `I₂₄₁'` on $[0, \infty)$: for all $k, n \in \mathbb{N}$
+there is $C$ such that $\lvert x\rvert^k\,\lVert D^n I(x)\rVert \le C$ for every real $x \ge 0$,
+where $D^n I$ is the $n$-th iterated Fréchet derivative of $I$. -/
 public theorem I₂₄₁'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₁' x‖ ≤ C :=
   a.Schwartz.I1Decay.decay'
 
-/-- Decay of `I₂₄₂'` on `[0, ∞)`. -/
+/-- Decay of the contour piece $I$ = `I₂₄₂'` on $[0, \infty)$: for all $k, n \in \mathbb{N}$
+there is $C$ such that $\lvert x\rvert^k\,\lVert D^n I(x)\rVert \le C$ for every real $x \ge 0$,
+where $D^n I$ is the $n$-th iterated Fréchet derivative of $I$. -/
 public theorem I₂₄₂'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₂' x‖ ≤ C :=
   a.IntegralEstimates.I₂.decay'
 
-/-- Decay of `I₂₄₃'` on `[0, ∞)`. -/
+/-- Decay of the contour piece $I$ = `I₂₄₃'` on $[0, \infty)$: for all $k, n \in \mathbb{N}$
+there is $C$ such that $\lvert x\rvert^k\,\lVert D^n I(x)\rVert \le C$ for every real $x \ge 0$,
+where $D^n I$ is the $n$-th iterated Fréchet derivative of $I$. -/
 public theorem I₂₄₃'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₃' x‖ ≤ C := fun k n ↦ by
   let g3 : ℝ → ℂ := fun x ↦ cexp ((x : ℂ) * ((2 * π : ℂ) * I))
@@ -324,12 +348,16 @@ public theorem I₂₄₃'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤
   exact ⟨C, fun x hx => by
     simpa [I₂₄₃'_eq_exp_mul_I₂₄₁', g3, mul_comm, mul_left_comm] using hC x hx⟩
 
-/-- Decay of `I₂₄₄'` on `[0, ∞)`. -/
+/-- Decay of the contour piece $I$ = `I₂₄₄'` on $[0, \infty)$: for all $k, n \in \mathbb{N}$
+there is $C$ such that $\lvert x\rvert^k\,\lVert D^n I(x)\rVert \le C$ for every real $x \ge 0$,
+where $D^n I$ is the $n$-th iterated Fréchet derivative of $I$. -/
 public theorem I₂₄₄'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₄' x‖ ≤ C :=
   a.IntegralEstimates.I₄.decay'
 
-/-- Decay of `I₂₄₅'` on `[0, ∞)`. -/
+/-- Decay of the contour piece $I$ = `I₂₄₅'` on $[0, \infty)$: for all $k, n \in \mathbb{N}$
+there is $C$ such that $\lvert x\rvert^k\,\lVert D^n I(x)\rVert \le C$ for every real $x \ge 0$,
+where $D^n I$ is the $n$-th iterated Fréchet derivative of $I$. -/
 public theorem I₂₄₅'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₅' x‖ ≤ C := fun k n ↦ by
   let g5 : ℝ → ℂ := fun x ↦ cexp ((x : ℂ) * ((π : ℂ) * I))
@@ -348,7 +376,9 @@ public theorem I₂₄₅'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤
   exact ⟨C, fun x hx => by
     simpa [I₂₄₅'_eq_mul_exp_mul_I₂₄₁', f5, g5, mul_comm, mul_left_comm] using hC x hx⟩
 
-/-- Decay of `I₂₄₆'` on `[0, ∞)`. -/
+/-- Decay of the contour piece $I$ = `I₂₄₆'` on $[0, \infty)$: for all $k, n \in \mathbb{N}$
+there is $C$ such that $\lvert x\rvert^k\,\lVert D^n I(x)\rVert \le C$ for every real $x \ge 0$,
+where $D^n I$ is the $n$-th iterated Fréchet derivative of $I$. -/
 public theorem I₂₄₆'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₆' x‖ ≤ C :=
   a.IntegralEstimates.I₆.decay'
@@ -360,19 +390,30 @@ namespace a.SchwartzIntegrals
 open RadialSchwartz (fCut fCutSchwartz fCut_apply_of_nonneg)
 open a.SchwartzProperties
 
-/-- The Schwartz function on `ℝ` obtained from `I₂₄₁'` by the smooth cutoff `fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I(r)$ on $\mathbb{R}$, built with `fCutSchwartz`,
+where $I$ is the contour piece `I₂₄₁'` and $\chi$ is the smooth cutoff `cutoffC`, with
+$\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$ for $r \ge 0$. -/
 @[expose] public def I₁' : 𝓢(ℝ, ℂ) := fCutSchwartz (f := I₂₄₁') I₂₄₁'_smooth' I₂₄₁'_decay'
-/-- The Schwartz function on `ℝ` obtained from `I₂₄₂'` by the smooth cutoff `fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I(r)$ on $\mathbb{R}$, built with `fCutSchwartz`,
+where $I$ is the contour piece `I₂₄₂'` and $\chi$ is the smooth cutoff `cutoffC`, with
+$\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$ for $r \ge 0$. -/
 @[expose] public def I₂' : 𝓢(ℝ, ℂ) := fCutSchwartz (f := I₂₄₂') I₂₄₂'_smooth' I₂₄₂'_decay'
-/-- The Schwartz function on `ℝ` obtained from `I₂₄₃'` by the smooth cutoff `fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I(r)$ on $\mathbb{R}$, built with `fCutSchwartz`,
+where $I$ is the contour piece `I₂₄₃'` and $\chi$ is the smooth cutoff `cutoffC`, with
+$\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$ for $r \ge 0$. -/
 @[expose] public def I₃' : 𝓢(ℝ, ℂ) := fCutSchwartz (f := I₂₄₃') I₂₄₃'_smooth' I₂₄₃'_decay'
-/-- The Schwartz function on `ℝ` obtained from `I₂₄₄'` by the smooth cutoff `fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I(r)$ on $\mathbb{R}$, built with `fCutSchwartz`,
+where $I$ is the contour piece `I₂₄₄'` and $\chi$ is the smooth cutoff `cutoffC`, with
+$\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$ for $r \ge 0$. -/
 @[expose] public def I₄' : 𝓢(ℝ, ℂ) := fCutSchwartz (f := I₂₄₄') I₂₄₄'_smooth' I₂₄₄'_decay'
-/-- The Schwartz function on `ℝ` obtained from `I₂₄₅'` by the smooth cutoff `fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I(r)$ on $\mathbb{R}$, built with `fCutSchwartz`,
+where $I$ is the contour piece `I₂₄₅'` and $\chi$ is the smooth cutoff `cutoffC`, with
+$\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$ for $r \ge 0$. -/
 @[expose] public def I₅' : 𝓢(ℝ, ℂ) := fCutSchwartz (f := I₂₄₅') I₂₄₅'_smooth' I₂₄₅'_decay'
 
-/-- The Schwartz function on `ℝ` obtained from `I₂₄₆'` by the smooth cutoff (whose smoothness
-is only proved on `(-2, ∞)` before the cutoff). -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I(r)$ on $\mathbb{R}$, where $I$ is the contour
+piece `I₂₄₆'` and $\chi$ is the smooth cutoff `cutoffC`, with $\chi(r) = 0$ for $r \le -1/2$
+and $\chi(r) = 1$ for $r \ge 0$. -/
 @[expose] public def I₆' : 𝓢(ℝ, ℂ) where
   toFun := RadialSchwartz.fCut I₂₄₆'
   smooth' := by simpa [RadialSchwartz.fCut.eq_unfold] using I₂₄₆'_smooth'
@@ -381,58 +422,71 @@ is only proved on `(-2, ∞)` before the cutoff). -/
       RadialSchwartz.cutoffC_mul_decay_of_nonneg_of_contDiff
       (f := I₂₄₆') (hg_smooth := I₂₄₆'_smooth') I₂₄₆'_decay'
 
-/-- The radial Schwartz function `x ↦ f (‖x‖ ^ 2)` on `ℝ²⁴` built from `f : 𝓢(ℝ, ℂ)`. -/
+/-- For a Schwartz function $f$ on $\mathbb{R}$, the radial Schwartz function
+$x \mapsto f(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$ (`EuclideanSpace ℝ (Fin 24)`). -/
 public abbrev liftSchwartz (f : 𝓢(ℝ, ℂ)) : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   RadialSchwartz.schwartzMap_multidimensional_of_schwartzMap_real (EuclideanSpace ℝ (Fin 24)) f
 
-/-- The Schwartz function `x ↦ I₂₄₁' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The Schwartz function $x \mapsto I(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, the lift of `I₁'`,
+where $I$ is the contour piece `I₂₄₁'` (see `I₁_apply`). -/
 @[expose] public def I₁ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) := liftSchwartz I₁'
-/-- The Schwartz function `x ↦ I₂₄₂' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The Schwartz function $x \mapsto I(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, the lift of `I₂'`,
+where $I$ is the contour piece `I₂₄₂'` (see `I₂_apply`). -/
 @[expose] public def I₂ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) := liftSchwartz I₂'
-/-- The Schwartz function `x ↦ I₂₄₃' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The Schwartz function $x \mapsto I(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, the lift of `I₃'`,
+where $I$ is the contour piece `I₂₄₃'` (see `I₃_apply`). -/
 @[expose] public def I₃ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) := liftSchwartz I₃'
-/-- The Schwartz function `x ↦ I₂₄₄' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The Schwartz function $x \mapsto I(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, the lift of `I₄'`,
+where $I$ is the contour piece `I₂₄₄'` (see `I₄_apply`). -/
 @[expose] public def I₄ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) := liftSchwartz I₄'
-/-- The Schwartz function `x ↦ I₂₄₅' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The Schwartz function $x \mapsto I(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, the lift of `I₅'`,
+where $I$ is the contour piece `I₂₄₅'` (see `I₅_apply`). -/
 @[expose] public def I₅ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) := liftSchwartz I₅'
-/-- The Schwartz function `x ↦ I₂₄₆' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The Schwartz function $x \mapsto I(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, the lift of `I₆'`,
+where $I$ is the contour piece `I₂₄₆'` (see `I₆_apply`). -/
 @[expose] public def I₆ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) := liftSchwartz I₆'
 
-/-- For `r ≥ 0`, the Schwartz function `I₁'` agrees with `I₂₄₁'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `I₁'` takes the value `I₂₄₁' r` at $r$. -/
 @[simp] public lemma I₁'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₁' : ℝ → ℂ) r = I₂₄₁' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₂'` agrees with `I₂₄₂'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `I₂'` takes the value `I₂₄₂' r` at $r$. -/
 @[simp] public lemma I₂'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₂' : ℝ → ℂ) r = I₂₄₂' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₃'` agrees with `I₂₄₃'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `I₃'` takes the value `I₂₄₃' r` at $r$. -/
 @[simp] public lemma I₃'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₃' : ℝ → ℂ) r = I₂₄₃' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₄'` agrees with `I₂₄₄'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `I₄'` takes the value `I₂₄₄' r` at $r$. -/
 @[simp] public lemma I₄'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₄' : ℝ → ℂ) r = I₂₄₄' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₅'` agrees with `I₂₄₅'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `I₅'` takes the value `I₂₄₅' r` at $r$. -/
 @[simp] public lemma I₅'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₅' : ℝ → ℂ) r = I₂₄₅' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₆'` agrees with `I₂₄₆'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `I₆'` takes the value `I₂₄₆' r` at $r$. -/
 @[simp] public lemma I₆'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₆' : ℝ → ℂ) r = I₂₄₆' r := fCut_apply_of_nonneg _ hr
 
-/-- `I₁ x = I₂₄₁' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^{24}$, the Schwartz function `I₁` takes at $x$ the value
+$I(\lVert x\rVert^2)$, where $I$ is the contour piece `I₂₄₁'`. -/
 public lemma I₁_apply (x : EuclideanSpace ℝ (Fin 24)) : I₁ x = I₂₄₁' (‖x‖ ^ 2) := by
   simp [I₁, sq_nonneg ‖x‖]
-/-- `I₂ x = I₂₄₂' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^{24}$, the Schwartz function `I₂` takes at $x$ the value
+$I(\lVert x\rVert^2)$, where $I$ is the contour piece `I₂₄₂'`. -/
 public lemma I₂_apply (x : EuclideanSpace ℝ (Fin 24)) : I₂ x = I₂₄₂' (‖x‖ ^ 2) := by
   simp [I₂, sq_nonneg ‖x‖]
-/-- `I₃ x = I₂₄₃' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^{24}$, the Schwartz function `I₃` takes at $x$ the value
+$I(\lVert x\rVert^2)$, where $I$ is the contour piece `I₂₄₃'`. -/
 public lemma I₃_apply (x : EuclideanSpace ℝ (Fin 24)) : I₃ x = I₂₄₃' (‖x‖ ^ 2) := by
   simp [I₃, sq_nonneg ‖x‖]
-/-- `I₄ x = I₂₄₄' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^{24}$, the Schwartz function `I₄` takes at $x$ the value
+$I(\lVert x\rVert^2)$, where $I$ is the contour piece `I₂₄₄'`. -/
 public lemma I₄_apply (x : EuclideanSpace ℝ (Fin 24)) : I₄ x = I₂₄₄' (‖x‖ ^ 2) := by
   simp [I₄, sq_nonneg ‖x‖]
-/-- `I₅ x = I₂₄₅' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^{24}$, the Schwartz function `I₅` takes at $x$ the value
+$I(\lVert x\rVert^2)$, where $I$ is the contour piece `I₂₄₅'`. -/
 public lemma I₅_apply (x : EuclideanSpace ℝ (Fin 24)) : I₅ x = I₂₄₅' (‖x‖ ^ 2) := by
   simp [I₅, sq_nonneg ‖x‖]
-/-- `I₆ x = I₂₄₆' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^{24}$, the Schwartz function `I₆` takes at $x$ the value
+$I(\lVert x\rVert^2)$, where $I$ is the contour piece `I₂₄₆'`. -/
 public lemma I₆_apply (x : EuclideanSpace ℝ (Fin 24)) : I₆ x = I₂₄₆' (‖x‖ ^ 2) := by
   simp [I₆, sq_nonneg ‖x‖]
 
@@ -440,24 +494,28 @@ end a.SchwartzIntegrals
 
 open a.SchwartzIntegrals
 
-/-- A Schwartz function on `ℝ` agreeing with the radial profile `a₂₄'` on `[0, ∞)`: the sum of
-the six pieces `I₂₄ⱼ'`, each multiplied by a smooth cutoff vanishing on `(-∞, -1]`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,a(r)$ on $\mathbb{R}$, the sum
+`I₁' + I₂' + I₃' + I₄' + I₅' + I₆'`, where $a$ is the radial profile `a₂₄'` and $\chi$ is the
+smooth cutoff `cutoffC`, with $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$ for $r \ge 0$; it
+agrees with `a₂₄'` on $[0, \infty)$. -/
 @[expose] public def a₂₄Profile : 𝓢(ℝ, ℂ) := I₁' + I₂' + I₃' + I₄' + I₅' + I₆'
 
-/-- The `+1` Fourier eigenfunction `a` of the 24-dimensional magic function [CKMRV, (2.6)] as a
-Schwartz function on `ℝ²⁴`: `a₂₄ x = a₂₄' (‖x‖ ^ 2)` (see `a₂₄_apply`). -/
+/-- The $+1$ Fourier eigenfunction $a$ of the 24-dimensional magic function [CKMRV, (2.6)] as a
+Schwartz function on $\mathbb{R}^{24}$: $x \mapsto P(\lVert x\rVert^2)$ with $P$ = `a₂₄Profile`,
+so that its value at $x$ is `a₂₄'` at $\lVert x\rVert^2$ (see `a₂₄_apply`). -/
 @[expose] public def a₂₄ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) := liftSchwartz a₂₄Profile
 
-/-- For `r ≥ 0`, `a₂₄Profile r = a₂₄' r`. -/
+/-- For real $r \ge 0$, the Schwartz function `a₂₄Profile` takes the value `a₂₄' r` at $r$. -/
 public lemma a₂₄Profile_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) : a₂₄Profile r = a₂₄' r := by
   simp [a₂₄Profile, a₂₄', hr]
 
-/-- The eigenfunction `a₂₄` is the radial function with profile `a₂₄'`:
-`a₂₄ x = a₂₄' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^{24}$, the eigenfunction `a₂₄` takes at $x$ the value
+$a(\lVert x\rVert^2)$, where $a$ is the radial profile `a₂₄'`. -/
 public theorem a₂₄_apply (x : EuclideanSpace ℝ (Fin 24)) : a₂₄ x = a₂₄' (‖x‖ ^ 2) := by
   simp [a₂₄, a₂₄Profile_apply_of_nonneg _ (sq_nonneg ‖x‖)]
 
-/-- `a₂₄` is the sum of the six Schwartz pieces `I₁`, ..., `I₆`. -/
+/-- The Schwartz function `a₂₄` on $\mathbb{R}^{24}$ is the sum of the six Schwartz functions
+`I₁`, `I₂`, `I₃`, `I₄`, `I₅` and `I₆`. -/
 public theorem a₂₄_eq_sum : a₂₄ = I₁ + I₂ + I₃ + I₄ + I₅ + I₆ := rfl
 
 end

@@ -47,23 +47,24 @@ open scoped Real
 
 noncomputable section
 
-/-- The nome `r = q^{1/2} = e^{πiz}`. -/
+/-- The nome $r = q^{1/2} = e^{\pi i z}$, as a function of $z \in \mathbb{H}$. -/
 @[expose] public def nomeR (z : ℍ) : ℂ := cexp (π * I * z)
 
-/-- `q = r²`. -/
+/-- For $z \in \mathbb{H}$, the nomes $q = e^{2\pi i z}$ and $r = e^{\pi i z}$ satisfy $q = r^2$. -/
 public lemma nomeQ_eq_nomeR_sq (z : ℍ) : nomeQ z = nomeR z ^ 2 := by
   rw [nomeQ, nomeR, ← Complex.exp_nat_mul]
   congr 1
   push_cast
   ring
 
-/-- `‖r‖ = e^{-π Im z}`. -/
+/-- For $z \in \mathbb{H}$, the nome $r = e^{\pi i z}$ has norm
+$\lvert r\rvert = e^{-\pi \operatorname{Im} z}$. -/
 public lemma norm_nomeR (z : ℍ) : ‖nomeR z‖ = Real.exp (-π * z.im) := by
   rw [nomeR, Complex.norm_exp]
   congr 1
   simp [Complex.mul_re, Complex.mul_im]
 
-/-- `r ≠ 0`. -/
+/-- For $z \in \mathbb{H}$, the nome $r = e^{\pi i z}$ is nonzero. -/
 public lemma nomeR_ne_zero (z : ℍ) : nomeR z ≠ 0 := Complex.exp_ne_zero _
 
 /-- `‖r‖ ≤ e^{-π/2}` on `Im z > 1/2`. -/
@@ -181,9 +182,11 @@ private theorem approxOn_Δ_div_nomeQ_r :
   ((approxOn_Δ_div_nomeQ.comp_sq fun z _ => nomeQ_eq_nomeR_sq z).mono hw
     (by norm_num)).congr_poly fun x => by simp; ring
 
-/-- The numerator of `ψ_I` [CKMRV, (3.1)]: with `Δ₁ = Δ/q`,
-`7 H₄⁵ H₂² + 7 H₄⁶ H₂ + 2 H₄⁷ - Δ₁² (2 - 464 q + 172128 q²) = O(r⁵)` uniformly on
-`Im z > 1/2`. -/
+/-- The numerator of $\psi_I$ [CKMRV, (3.1)]: with $q = e^{2\pi i z}$, $r = e^{\pi i z}$ and
+$\Delta_1 = \Delta / q$, there is a real $C$ with
+$\big\lvert 7 H_4^5 H_2^2 + 7 H_4^6 H_2 + 2 H_4^7 - \Delta_1^2 (2 - 464 q + 172128 q^2)\big\rvert
+\le C \lvert r\rvert^5$, all functions evaluated at $z$, for every $z \in \mathbb{H}$ with
+$\operatorname{Im} z > 1/2$. -/
 public theorem approxOn_num_ψI₂₄ :
     ApproxOn cuspRegion nomeR
       (fun z => (7 * H₄ z ^ 5 * H₂ z ^ 2 + 7 * H₄ z ^ 6 * H₂ z + 2 * H₄ z ^ 7) -
@@ -226,8 +229,9 @@ public theorem approxOn_num_ψI₂₄ :
 private lemma approxOn_H₂_zero : ApproxOn cuspRegion nomeR H₂ 0 1 :=
   (approxOn_H₂.mono hw (by norm_num)).trunc hw (16 + 64 * X ^ 2) fun x => by simp; ring
 
-/-- The numerator of `ψ_S` [CKMRV, (3.2)]: `7 H₂⁵ H₄² + 7 H₂⁶ H₄ + 2 H₂⁷ = O(r⁵)` uniformly on
-`Im z > 1/2`. -/
+/-- The numerator of $\psi_S$ [CKMRV, (3.2)]: with $r = e^{\pi i z}$, there is a real $C$ with
+$\lvert 7 H_2(z)^5 H_4(z)^2 + 7 H_2(z)^6 H_4(z) + 2 H_2(z)^7\rvert \le C \lvert r\rvert^5$ for every
+$z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$. -/
 public theorem approxOn_num_ψS₂₄ :
     ApproxOn cuspRegion nomeR
       (fun z => 7 * H₂ z ^ 5 * H₄ z ^ 2 + 7 * H₂ z ^ 6 * H₄ z + 2 * H₂ z ^ 7) 0 5 := by

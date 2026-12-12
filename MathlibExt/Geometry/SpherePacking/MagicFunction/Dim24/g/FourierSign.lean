@@ -315,10 +315,16 @@ private lemma fourier_f₂₄_radial_eq {u : ℝ} (hu : 0 < u) (hu2 : u ≠ 2) (
         (ψI₂₄' (I * t) - 2 * Real.exp (4 * π * t) + 464 * Real.exp (2 * π * t) - 172128) *
           Real.exp (-π * u * t))) * coeff_b₂₄_mul_neg_four_I
 
-/-- [CKMRV, pp. 12–13] For `u = ‖x‖² > 0` with `u ≠ 2, 4`,
-`𝓕 f₂₄ x = (π/28304640) sin²(πu/2) (∫₀¹ B₂₄(t) e^{-πut} dt + ∫₁^∞ (B₂₄ - m₂₄)(t) e^{-πut} dt
-+ 241920 ((10 - 3π)(2 - u) + 3) / (π³ (u - 2)²) e^{-π(u-2)})`. Our `B₂₄` and `m₂₄` are
-`28304640 / π` times the kernel `B` of [CKMRV, (4.3)] and its main term. -/
+/-- [CKMRV, pp. 12–13] For $x \in \mathbb{R}^{24}$ with $u = \lVert x\rVert^2 > 0$, $u \ne 2$ and
+$u \ne 4$,
+
+$$(\mathcal{F} f_{24})(x) = \frac{\pi}{28304640} \sin^2\!\left(\frac{\pi u}{2}\right)
+\left(\int_0^1 B_{24}(t)\, e^{-\pi u t}\, dt
++ \int_1^\infty \big(B_{24}(t) - m_{24}(t)\big) e^{-\pi u t}\, dt
++ \frac{241920\,\big((10 - 3\pi)(2 - u) + 3\big)}{\pi^3 (u - 2)^2}\, e^{-\pi(u-2)}\right).$$
+
+Here $B_{24}$ (`B₂₄`) and $m_{24}$ (`m₂₄`) are $28304640/\pi$ times the kernel $B$ of
+[CKMRV, (4.3)] and its main term. -/
 public theorem fourier_f₂₄_apply_eq {x : ℝ²⁴} (hx : 0 < ‖x‖ ^ 2) (hx2 : ‖x‖ ^ 2 ≠ 2)
     (hx4 : ‖x‖ ^ 2 ≠ 4) :
     𝓕 f₂₄ x = ((π / 28304640 * Real.sin (π * ‖x‖ ^ 2 / 2) ^ 2 *
@@ -369,7 +375,7 @@ private lemma re_fourier_f₂₄_nonneg_of {x : ℝ²⁴} (hx : 0 < ‖x‖ ^ 2)
   exact mul_nonneg (by positivity) (bracket_nonneg hx hx2)
 
 /-- [CKMRV, §4] The magic function satisfies the second Cohn–Elkies sign condition:
-`0 ≤ (𝓕 f₂₄ x).re` for every `x ∈ ℝ²⁴`. -/
+$\operatorname{Re} (\mathcal{F} f_{24})(x) \ge 0$ for every $x \in \mathbb{R}^{24}$. -/
 public theorem re_fourier_f₂₄_nonneg (x : ℝ²⁴) : 0 ≤ (𝓕 f₂₄ x).re := by
   by_cases hx : x = 0
   · subst hx

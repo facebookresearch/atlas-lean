@@ -62,13 +62,17 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction.g.CohnElkies.IntegralReps
 
 noncomputable section
 
-/-- The Laplace transform `∫₀^∞ (2e^{4πt} - 464e^{2πt} + 172128) e^{-πut} dt
-= 2/(π(u-4)) - 464/(π(u-2)) + 172128/(πu)` of the growing part of `ψ_I(it)` [CKMRV, p. 10],
-as a rational function of `u`. -/
+/-- The rational function of [CKMRV, p. 10], of a complex variable $u$:
+
+$$\tilde\psi_I(u) = \frac{2}{\pi (u-4)} - \frac{464}{\pi (u-2)} + \frac{172128}{\pi u},$$
+
+with Lean's convention $x/0 = 0$ at $u \in \{0, 2, 4\}$. -/
 @[expose] public def ψITilde₂₄ (u : ℂ) : ℂ :=
   2 / (π * (u - 4)) - 464 / (π * (u - 2)) + 172128 / (π * u)
 
-/-- The remainder `ψ_I(it) - 2e^{4πt} + 464e^{2πt} - 172128` [CKMRV, p. 10]. -/
+/-- The remainder of [CKMRV, p. 10]: for real $t$,
+$\psi_I(it) - 2e^{4\pi t} + 464 e^{2\pi t} - 172128$, where $\psi_I$ (`ψI₂₄`) is extended by $0$
+outside $\mathbb{H}$. -/
 @[expose] public def bAnotherBase₂₄ (t : ℝ) : ℂ :=
   ψI₂₄' (I * t) - 2 * Real.exp (4 * π * t) + 464 * Real.exp (2 * π * t) - 172128
 
@@ -78,8 +82,10 @@ private lemma continuousOn_bAnotherBase₂₄ : ContinuousOn bAnotherBase₂₄ 
   have := continuousOn_ψI₂₄'_I_mul
   fun_prop
 
-/-- The remainder integrand is integrable on `(0, ∞)` for `u ≥ 0`: it is bounded near `0`
-[CKMRV, (3.4)] and `O(e^{-πt})` at `∞`. -/
+/-- For real $u \ge 0$, the function
+$t \mapsto \big(\psi_I(it) - 2e^{4\pi t} + 464 e^{2\pi t} - 172128\big) e^{-\pi u t}$ is integrable
+on $(0, \infty)$, where $\psi_I$ (`ψI₂₄`) is extended by $0$ outside $\mathbb{H}$
+[CKMRV, p. 10]. -/
 public lemma bAnotherIntegrand₂₄_integrableOn {u : ℝ} (hu : 0 ≤ u) :
     IntegrableOn (fun t : ℝ => bAnotherBase₂₄ t * (Real.exp (-π * u * t) : ℂ)) (Ioi 0) := by
   obtain ⟨C₀, hC₀⟩ := exists_bound_psiI_I_mul_small
@@ -213,10 +219,15 @@ private lemma ψITilde₂₄_analyticOnNhd :
     (hc _ _ (analyticOnNhd_id.sub analyticOnNhd_const) fun u hu => (hne u hu).2.1)).add
     (hc _ _ analyticOnNhd_id fun u hu => (hne u hu).1)
 
-/-- **"Another integral" representation of `b₂₄'`** [CKMRV, p. 10]: for `u > 0` with
-`u ∉ {2, 4}`,
-`b₂₄'(u) = -4i sin²(πu/2) (2/(π(u-4)) - 464/(π(u-2)) + 172128/(πu)
-  + ∫₀^∞ (ψ_I(it) - 2e^{4πt} + 464e^{2πt} - 172128) e^{-πut} dt)`. -/
+/-- **"Another integral" representation of `b₂₄'`** [CKMRV, p. 10]: for real $u > 0$ with
+$u \ne 2$ and $u \ne 4$, the radial profile $b'_{24}$ (`b₂₄'`) satisfies
+
+$$b'_{24}(u) = -4 i \sin^2\!\left(\frac{\pi u}{2}\right)
+\left(\frac{2}{\pi(u-4)} - \frac{464}{\pi(u-2)} + \frac{172128}{\pi u}
++ \int_0^\infty \big(\psi_I(it) - 2e^{4\pi t} + 464 e^{2\pi t} - 172128\big)
+e^{-\pi u t}\, dt\right),$$
+
+where $\psi_I$ (`ψI₂₄`) is extended by $0$ outside $\mathbb{H}$. -/
 public theorem b₂₄Radial_eq_another_integral {u : ℝ} (hu : 0 < u) (hu2 : u ≠ 2) (hu4 : u ≠ 4) :
     b₂₄' u = -4 * I * (Real.sin (π * u / 2)) ^ 2 *
       (ψITilde₂₄ u + ∫ t in Set.Ioi (0 : ℝ),

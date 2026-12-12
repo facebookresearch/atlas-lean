@@ -85,43 +85,61 @@ open scoped ModularForm MatrixGroups Manifold
 
 noncomputable section
 
-/-- The weakly holomorphic modular form of weight `-10` for `Γ(2)` of [CKMRV, (3.1)]:
-`ψ_I = (7 H₄⁵ H₂² + 7 H₄⁶ H₂ + 2 H₄⁷) / Δ²`, that is
-`(7 Θ₀₁²⁰ Θ₁₀⁸ + 7 Θ₀₁²⁴ Θ₁₀⁴ + 2 Θ₀₁²⁸) / Δ²`. -/
+/-- The weakly holomorphic modular form of weight $-10$ for $\Gamma(2)$ of [CKMRV, (3.1)]: the
+function on $\mathbb{H}$
+
+$$\psi_I = \frac{7 H_4^5 H_2^2 + 7 H_4^6 H_2 + 2 H_4^7}{\Delta^2},$$
+
+that is, $7 \Theta_{01}^{20} \Theta_{10}^8 + 7 \Theta_{01}^{24} \Theta_{10}^4 + 2 \Theta_{01}^{28}$
+divided by $\Delta^2$, where $H_2 = \Theta_{10}^4$ and $H_4 = \Theta_{01}^4$ are fourth powers of
+the Jacobi theta constants $\Theta_{10}(z) = \sum_{n \in \mathbb{Z}} e^{\pi i (n + 1/2)^2 z}$ and
+$\Theta_{01}(z) = \sum_{n \in \mathbb{Z}} (-1)^n e^{\pi i n^2 z}$ (`H₂`, `H₄`), and $\Delta$ is
+the modular discriminant. -/
 @[expose] public def ψI₂₄ (z : ℍ) : ℂ :=
   (7 * H₄ z ^ 5 * H₂ z ^ 2 + 7 * H₄ z ^ 6 * H₂ z + 2 * H₄ z ^ 7) / Δ z ^ 2
 
-/-- The function `ψ_S = ψ_I ∣₋₁₀ S` of [CKMRV, (3.2)], given by its explicit formula
-`ψ_S = -(7 H₂⁵ H₄² + 7 H₂⁶ H₄ + 2 H₂⁷) / Δ²`
-(see `ψI₂₄_slash_S` for the slash relation). -/
+/-- The function $\psi_S = \psi_I \mid_{-10} S$ on $\mathbb{H}$ of [CKMRV, (3.2)], defined by its
+explicit formula
+
+$$\psi_S = -\frac{7 H_2^5 H_4^2 + 7 H_2^6 H_4 + 2 H_2^7}{\Delta^2}$$
+
+(the slash relation is `ψI₂₄_slash_S`). -/
 @[expose] public def ψS₂₄ (z : ℍ) : ℂ :=
   -(7 * H₂ z ^ 5 * H₄ z ^ 2 + 7 * H₂ z ^ 6 * H₄ z + 2 * H₂ z ^ 7) / Δ z ^ 2
 
-/-- The function `ψ_T = ψ_I ∣₋₁₀ T` of [CKMRV, (3.2)], given by its explicit formula
-`ψ_T = (7 H₃⁵ H₂² - 7 H₃⁶ H₂ + 2 H₃⁷) / Δ²`
-(see `ψI₂₄_slash_T` for the slash relation). -/
+/-- The function $\psi_T = \psi_I \mid_{-10} T$ on $\mathbb{H}$ of [CKMRV, (3.2)], defined by its
+explicit formula
+
+$$\psi_T = \frac{7 H_3^5 H_2^2 - 7 H_3^6 H_2 + 2 H_3^7}{\Delta^2},$$
+
+where $H_3 = \Theta_{00}^4$ with $\Theta_{00}(z) = \sum_{n \in \mathbb{Z}} e^{\pi i n^2 z}$ (`H₃`)
+(the slash relation is `ψI₂₄_slash_T`). -/
 @[expose] public def ψT₂₄ (z : ℍ) : ℂ :=
   (7 * H₃ z ^ 5 * H₂ z ^ 2 - 7 * H₃ z ^ 6 * H₂ z + 2 * H₃ z ^ 7) / Δ z ^ 2
 
-/-- The holomorphic modular form `G₂₄ = H₂⁵ (2 H₂² + 7 H₂ H₄ + 7 H₄²)` of weight `14` for `Γ(2)`,
-which is `-Δ² ψ_S` (see `G₂₄_eq_neg_Delta_sq_mul_ψS₂₄`); it is `G` in [Lee, §6]. -/
+/-- The holomorphic modular form $G_{24} = H_2^5 (2 H_2^2 + 7 H_2 H_4 + 7 H_4^2)$ of weight $14$
+for $\Gamma(2)$, which equals $-\Delta^2 \psi_S$ (`G₂₄_eq_neg_Delta_sq_mul_ψS₂₄`); it is $G$ in
+[Lee, §6]. -/
 @[expose] public def G₂₄ (z : ℍ) : ℂ :=
   H₂ z ^ 5 * (2 * H₂ z ^ 2 + 7 * H₂ z * H₄ z + 7 * H₄ z ^ 2)
 
-/-- The extension of `ψI₂₄` to `ℂ` by `0` outside the upper half-plane. -/
+/-- The extension of `ψI₂₄` to a function $\mathbb{C} \to \mathbb{C}$: it is $\psi_I(z)$ for
+$\operatorname{Im} z > 0$ and $0$ for $\operatorname{Im} z \le 0$. -/
 @[expose] public def ψI₂₄' (z : ℂ) : ℂ := if hz : 0 < z.im then ψI₂₄ ⟨z, hz⟩ else 0
 
-/-- The extension of `ψS₂₄` to `ℂ` by `0` outside the upper half-plane. -/
+/-- The extension of `ψS₂₄` to a function $\mathbb{C} \to \mathbb{C}$: it is $\psi_S(z)$ for
+$\operatorname{Im} z > 0$ and $0$ for $\operatorname{Im} z \le 0$. -/
 @[expose] public def ψS₂₄' (z : ℂ) : ℂ := if hz : 0 < z.im then ψS₂₄ ⟨z, hz⟩ else 0
 
-/-- The extension of `ψT₂₄` to `ℂ` by `0` outside the upper half-plane. -/
+/-- The extension of `ψT₂₄` to a function $\mathbb{C} \to \mathbb{C}$: it is $\psi_T(z)$ for
+$\operatorname{Im} z > 0$ and $0$ for $\operatorname{Im} z \le 0$. -/
 @[expose] public def ψT₂₄' (z : ℂ) : ℂ := if hz : 0 < z.im then ψT₂₄ ⟨z, hz⟩ else 0
 
-/-- `ψI₂₄'` agrees with `ψI₂₄` on the upper half-plane. -/
+/-- For $z \in \mathbb{H}$, the extension `ψI₂₄'` takes the value $\psi_I(z)$ at $z$. -/
 @[simp] public lemma ψI₂₄'_coe (z : ℍ) : ψI₂₄' (z : ℂ) = ψI₂₄ z := by
   simp [ψI₂₄', UpperHalfPlane.im_pos z]
 
-/-- `ψS₂₄'` agrees with `ψS₂₄` on the upper half-plane. -/
+/-- For $z \in \mathbb{H}$, the extension `ψS₂₄'` takes the value $\psi_S(z)$ at $z$. -/
 @[simp] public lemma ψS₂₄'_coe (z : ℍ) : ψS₂₄' (z : ℂ) = ψS₂₄ z := by
   simp [ψS₂₄', UpperHalfPlane.im_pos z]
 
@@ -129,14 +147,14 @@ which is `-Δ² ψ_S` (see `G₂₄_eq_neg_Delta_sq_mul_ψS₂₄`); it is `G` i
 @[simp] private lemma ψT₂₄'_coe (z : ℍ) : ψT₂₄' (z : ℂ) = ψT₂₄ z := by
   simp [ψT₂₄', UpperHalfPlane.im_pos z]
 
-/-- `G₂₄ = -Δ² ψ_S` on the upper half-plane. -/
+/-- For $z \in \mathbb{H}$, $G_{24}(z) = -\Delta(z)^2 \psi_S(z)$. -/
 public theorem G₂₄_eq_neg_Delta_sq_mul_ψS₂₄ (z : ℍ) : G₂₄ z = -(Δ z ^ 2 * ψS₂₄ z) := by
   have hΔ : Δ z ≠ 0 := ModularForm.discriminant_ne_zero z
   unfold G₂₄ ψS₂₄
   field_simp
   ring
 
-/-- `ψ_S = -G₂₄ / Δ²` on the upper half-plane. -/
+/-- For $z \in \mathbb{H}$, $\psi_S(z) = -G_{24}(z) / \Delta(z)^2$. -/
 public theorem ψS₂₄_eq_neg_G₂₄_div (z : ℍ) : ψS₂₄ z = -G₂₄ z / Δ z ^ 2 := by
   unfold G₂₄ ψS₂₄
   ring
@@ -144,7 +162,7 @@ public theorem ψS₂₄_eq_neg_G₂₄_div (z : ℍ) : ψS₂₄ z = -G₂₄ z
 /-- The Jacobi identity at a point: `H₃ = H₂ + H₄`. -/
 private lemma H₃_eq (z : ℍ) : H₃ z = H₂ z + H₄ z := (congrFun jacobi_identity z).symm
 
-/-- `ψ_I = ψ_S + ψ_T`, a consequence of the Jacobi identity `H₃ = H₂ + H₄`. -/
+/-- $\psi_I = \psi_S + \psi_T$ on $\mathbb{H}$. -/
 public theorem ψI₂₄_eq_add : ψI₂₄ = ψS₂₄ + ψT₂₄ := by
   ext z
   simp only [Pi.add_apply, ψI₂₄, ψS₂₄, ψT₂₄, H₃_eq]
@@ -152,7 +170,8 @@ public theorem ψI₂₄_eq_add : ψI₂₄ = ψS₂₄ + ψT₂₄ := by
 
 /-! ### Slash relations -/
 
-/-- The weight `-10` slash action of `S`: `(f ∣[-10] S)(z) = f(-1/z) z¹⁰`. -/
+/-- For $f : \mathbb{H} \to \mathbb{C}$ and $z \in \mathbb{H}$, the weight $-10$ slash action of
+$S$ is $(f \mid_{-10} S)(z) = f(-1/z)\, z^{10}$. -/
 public lemma slash_neg_ten_S_apply (f : ℍ → ℂ) (z : ℍ) :
     (f ∣[(-10 : ℤ)] S) z = f (S • z) * (z : ℂ) ^ 10 := by
   rw [ModularForm.SL_slash_apply, ModularGroup.denom_S, neg_neg, zpow_ofNat]
@@ -177,7 +196,8 @@ private lemma H₃_T_vadd (z : ℍ) : H₃ ((1 : ℝ) +ᵥ z) = H₄ z := by
 private lemma H₄_T_vadd (z : ℍ) : H₄ ((1 : ℝ) +ᵥ z) = H₃ z := by
   simpa [modular_slash_T_apply] using congrFun H₄_T_action z
 
-/-- `ψ_I ∣₋₁₀ S = ψ_S` [CKMRV, (3.2)]. -/
+/-- The weight $-10$ slash action of $S$ sends $\psi_I$ to $\psi_S$: $\psi_I \mid_{-10} S = \psi_S$
+[CKMRV, (3.2)]. -/
 public theorem ψI₂₄_slash_S : ψI₂₄ ∣[(-10 : ℤ)] S = ψS₂₄ := by
   ext z
   have hz : (z : ℂ) ≠ 0 := ne_zero z
@@ -187,7 +207,8 @@ public theorem ψI₂₄_slash_S : ψI₂₄ ∣[(-10 : ℤ)] S = ψS₂₄ := b
   field_simp
   ring
 
-/-- `ψ_S ∣₋₁₀ S = ψ_I`. -/
+/-- The weight $-10$ slash action of $S$ sends $\psi_S$ to $\psi_I$:
+$\psi_S \mid_{-10} S = \psi_I$. -/
 public theorem ψS₂₄_slash_S : ψS₂₄ ∣[(-10 : ℤ)] S = ψI₂₄ := by
   ext z
   have hz : (z : ℂ) ≠ 0 := ne_zero z
@@ -197,7 +218,8 @@ public theorem ψS₂₄_slash_S : ψS₂₄ ∣[(-10 : ℤ)] S = ψI₂₄ := b
   field_simp
   ring
 
-/-- `ψ_T ∣₋₁₀ S = -ψ_T`. -/
+/-- The weight $-10$ slash action of $S$ sends $\psi_T$ to $-\psi_T$:
+$\psi_T \mid_{-10} S = -\psi_T$. -/
 public theorem ψT₂₄_slash_S : ψT₂₄ ∣[(-10 : ℤ)] S = -ψT₂₄ := by
   ext z
   have hz : (z : ℂ) ≠ 0 := ne_zero z
@@ -207,28 +229,32 @@ public theorem ψT₂₄_slash_S : ψT₂₄ ∣[(-10 : ℤ)] S = -ψT₂₄ := 
   field_simp
   ring
 
-/-- `ψ_I ∣₋₁₀ T = ψ_T` [CKMRV, (3.2)]. -/
+/-- The weight $-10$ slash action of $T$ sends $\psi_I$ to $\psi_T$: $\psi_I \mid_{-10} T = \psi_T$
+[CKMRV, (3.2)]. -/
 public theorem ψI₂₄_slash_T : ψI₂₄ ∣[(-10 : ℤ)] T = ψT₂₄ := by
   ext z
   rw [modular_slash_T_apply]
   simp only [ψI₂₄, ψT₂₄, H₂_T_vadd, H₄_T_vadd, Δ_periodic]
   ring
 
-/-- `ψ_T ∣₋₁₀ T = ψ_I`. -/
+/-- The weight $-10$ slash action of $T$ sends $\psi_T$ to $\psi_I$:
+$\psi_T \mid_{-10} T = \psi_I$. -/
 public theorem ψT₂₄_slash_T : ψT₂₄ ∣[(-10 : ℤ)] T = ψI₂₄ := by
   ext z
   rw [modular_slash_T_apply]
   simp only [ψI₂₄, ψT₂₄, H₂_T_vadd, H₃_T_vadd, Δ_periodic]
   ring
 
-/-- `ψ_S ∣₋₁₀ T = -ψ_S`. -/
+/-- The weight $-10$ slash action of $T$ sends $\psi_S$ to $-\psi_S$:
+$\psi_S \mid_{-10} T = -\psi_S$. -/
 public theorem ψS₂₄_slash_T : ψS₂₄ ∣[(-10 : ℤ)] T = -ψS₂₄ := by
   ext z
   rw [modular_slash_T_apply, Pi.neg_apply]
   simp only [ψS₂₄, H₂_T_vadd, H₄_T_vadd, Δ_periodic, H₃_eq]
   ring
 
-/-- On the imaginary axis, `ψ_I(it) = -t¹⁰ ψ_S(i/t)` for `t > 0`. -/
+/-- For $t > 0$, $\psi_I(it) = -t^{10}\, \psi_S(i/t)$, written with the extensions `ψI₂₄'` and
+`ψS₂₄'`. -/
 public theorem ψI₂₄'_I_mul {t : ℝ} (ht : 0 < t) :
     ψI₂₄' (I * t) = -(t : ℂ) ^ 10 * ψS₂₄' (I / t) := by
   set z : ℍ := ⟨I * t, by simp [ht]⟩
@@ -253,7 +279,7 @@ public theorem ψI₂₄'_I_mul {t : ℝ} (ht : 0 < t) :
 private lemma Δ_sq_ne_zero (z : ℍ) : ((Δ : ℍ → ℂ) ^ 2) z ≠ 0
     := pow_ne_zero 2 (ModularForm.discriminant_ne_zero z)
 
-/-- `G₂₄` is holomorphic on the upper half-plane. -/
+/-- $G_{24}$ is holomorphic on the upper half-plane $\mathbb{H}$. -/
 public theorem G₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G₂₄ := by
   have h2 := mdifferentiable_H₂
   have h4 := mdifferentiable_H₄
@@ -263,7 +289,7 @@ public theorem G₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G�
   rw [hG]
   fun_prop
 
-/-- `ψ_I` is holomorphic on the upper half-plane. -/
+/-- $\psi_I$ is holomorphic on the upper half-plane $\mathbb{H}$. -/
 public theorem ψI₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ψI₂₄ := by
   have h2 := mdifferentiable_H₂
   have h4 := mdifferentiable_H₄
@@ -273,7 +299,7 @@ public theorem ψI₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) �
   rw [hψ]
   exact MDifferentiable.div (by fun_prop) (Δ_mdifferentiable.pow 2) Δ_sq_ne_zero
 
-/-- `ψ_S` is holomorphic on the upper half-plane. -/
+/-- $\psi_S$ is holomorphic on the upper half-plane $\mathbb{H}$. -/
 public theorem ψS₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ψS₂₄ := by
   have hψ : ψS₂₄ = (-G₂₄) / (Δ : ℍ → ℂ) ^ 2 := by
     funext z
@@ -282,7 +308,7 @@ public theorem ψS₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) �
   rw [hψ]
   exact G₂₄_mdifferentiable.neg.div (Δ_mdifferentiable.pow 2) Δ_sq_ne_zero
 
-/-- `ψ_T` is holomorphic on the upper half-plane. -/
+/-- $\psi_T$ is holomorphic on the upper half-plane $\mathbb{H}$. -/
 public theorem ψT₂₄_mdifferentiable : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ψT₂₄ := by
   have h2 := mdifferentiable_H₂
   have h3 := mdifferentiable_H₃
@@ -299,7 +325,7 @@ private lemma H₃_imag_axis_real : ResToImagAxis.Real H₃ := by
   rw [← jacobi_identity]
   exact H₂_imag_axis_real.add H₄_imag_axis_real
 
-/-- `ψ_I` is real on the imaginary axis. -/
+/-- $\psi_I(it)$ is real for every $t > 0$. -/
 public theorem ψI₂₄_imag_axis_real : ResToImagAxis.Real ψI₂₄ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -308,7 +334,7 @@ public theorem ψI₂₄_imag_axis_real : ResToImagAxis.Real ψI₂₄ := by
     H₂_imag_axis_real.conj_apply ht, H₄_imag_axis_real.conj_apply ht,
     Delta_imag_axis_real.conj_apply ht]
 
-/-- `ψ_S` is real on the imaginary axis. -/
+/-- $\psi_S(it)$ is real for every $t > 0$. -/
 public theorem ψS₂₄_imag_axis_real : ResToImagAxis.Real ψS₂₄ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -317,7 +343,7 @@ public theorem ψS₂₄_imag_axis_real : ResToImagAxis.Real ψS₂₄ := by
     H₂_imag_axis_real.conj_apply ht, H₄_imag_axis_real.conj_apply ht,
     Delta_imag_axis_real.conj_apply ht]
 
-/-- `ψ_T` is real on the imaginary axis. -/
+/-- $\psi_T(it)$ is real for every $t > 0$. -/
 public theorem ψT₂₄_imag_axis_real : ResToImagAxis.Real ψT₂₄ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -326,7 +352,7 @@ public theorem ψT₂₄_imag_axis_real : ResToImagAxis.Real ψT₂₄ := by
     H₂_imag_axis_real.conj_apply ht, H₃_imag_axis_real.conj_apply ht,
     Delta_imag_axis_real.conj_apply ht]
 
-/-- `G₂₄` is real on the imaginary axis. -/
+/-- $G_{24}(it)$ is real for every $t > 0$. -/
 public theorem G₂₄_imag_axis_real : ResToImagAxis.Real G₂₄ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -334,7 +360,7 @@ public theorem G₂₄_imag_axis_real : ResToImagAxis.Real G₂₄ := by
   simp only [G₂₄, map_add, map_mul, map_pow, map_ofNat,
     H₂_imag_axis_real.conj_apply ht, H₄_imag_axis_real.conj_apply ht]
 
-/-- `ψI₂₄'(it)` is real for `t > 0`. -/
+/-- For $t > 0$, the extension `ψI₂₄'` is real at $it$: $\operatorname{Im} \psi_I(it) = 0$. -/
 public theorem im_ψI₂₄'_I_mul {t : ℝ} (ht : 0 < t) : (ψI₂₄' (I * t)).im = 0 := by
   have h := ψI₂₄_imag_axis_real t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte] at h

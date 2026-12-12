@@ -86,11 +86,14 @@ open scoped Real ModularForm Manifold Derivative ArithmeticFunction.sigma Matrix
 
 noncomputable section
 
-/-- The `q`-series `∑ₙ aₙ qⁿ` with `q = exp(2πiz)`, as a function on `ℍ`. -/
+/-- For $a : \mathbb{N} \to \mathbb{C}$, the $q$-series
+$z \mapsto \sum_{n \ge 0} a_n e^{2\pi i n z}$ on $\mathbb{H}$ (with Lean's convention that the sum
+of a non-summable family is $0$). -/
 @[expose] public def qSeries (a : ℕ → ℂ) (z : ℍ) : ℂ :=
   ∑' n : ℕ, a n * cexp (2 * π * I * n * z)
 
-/-- The coefficients `a` are bounded by a polynomial: `‖aₙ‖ ≤ C (n + 1)ᵏ` for all `n`. -/
+/-- A sequence $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded: there are a real $C$ and
+$k \in \mathbb{N}$ with $\lvert a_n\rvert \le C (n + 1)^k$ for every $n \in \mathbb{N}$. -/
 @[expose] public def IsPolyBounded (a : ℕ → ℂ) : Prop :=
   ∃ (C : ℝ) (k : ℕ), ∀ n, ‖a n‖ ≤ C * ((n : ℝ) + 1) ^ k
 
@@ -126,7 +129,8 @@ private lemma const_nonneg {a : ℕ → ℂ} {C : ℝ} {k : ℕ}
   have := (norm_nonneg _).trans (h 0)
   simpa using this
 
-/-- Shifting polynomially bounded coefficients keeps them polynomially bounded. -/
+/-- If $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded, then so is
+$n \mapsto a_{n+1}$. -/
 public theorem IsPolyBounded.shift {a : ℕ → ℂ} (ha : IsPolyBounded a) :
     IsPolyBounded (fun n => a (n + 1)) := by
   obtain ⟨C, k, h⟩ := ha
@@ -140,7 +144,7 @@ public theorem IsPolyBounded.shift {a : ℕ → ℂ} (ha : IsPolyBounded a) :
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h1 k) hC
     _ = C * 2 ^ k * ((n : ℝ) + 1) ^ k := by rw [mul_pow]; ring
 
-/-- Multiplying polynomially bounded coefficients by `n` keeps them polynomially bounded. -/
+/-- If $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded, then so is $n \mapsto n\,a_n$. -/
 public theorem IsPolyBounded.nat_mul {a : ℕ → ℂ} (ha : IsPolyBounded a) :
     IsPolyBounded (fun n => (n : ℂ) * a n) := by
   obtain ⟨C, k, h⟩ := ha
@@ -152,7 +156,8 @@ public theorem IsPolyBounded.nat_mul {a : ℕ → ℂ} (ha : IsPolyBounded a) :
         mul_le_mul hn (h n) (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
-/-- Scaling polynomially bounded coefficients keeps them polynomially bounded. -/
+/-- If $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded and $c \in \mathbb{C}$, then
+$n \mapsto c\,a_n$ is polynomially bounded. -/
 public theorem IsPolyBounded.const_mul {a : ℕ → ℂ} (c : ℂ) (ha : IsPolyBounded a) :
     IsPolyBounded (fun n => c * a n) := by
   obtain ⟨C, k, h⟩ := ha
@@ -181,7 +186,8 @@ private theorem isPolyBounded_sigma (k : ℕ) : IsPolyBounded (fun n => (σ k n 
     exact_mod_cast ArithmeticFunction.sigma_le_pow_succ k n
   exact h.trans (pow_le_pow_left₀ (Nat.cast_nonneg n) (by linarith) _)
 
-/-- A `q`-series with polynomially bounded coefficients converges absolutely on `ℍ`. -/
+/-- If $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded, then for every $z \in \mathbb{H}$
+the family $n \mapsto a_n e^{2\pi i n z}$ is summable. -/
 public theorem IsPolyBounded.summable {a : ℕ → ℂ} (ha : IsPolyBounded a) (z : ℍ) :
     Summable (fun n : ℕ => a n * cexp (2 * π * I * n * z)) := by
   obtain ⟨C, k, h⟩ := ha
@@ -195,8 +201,8 @@ public theorem IsPolyBounded.summable {a : ℕ → ℂ} (ha : IsPolyBounded a) (
         mul_le_mul_of_nonneg_right (h n) (pow_nonneg hr0 n)
     _ = _ := by ring
 
-/-- A `q`-series with polynomially bounded coefficients tends to its constant coefficient at
-`i∞`. -/
+/-- If $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded, then
+$\sum_{n \ge 0} a_n e^{2\pi i n z} \to a_0$ as $\operatorname{Im} z \to \infty$. -/
 public theorem IsPolyBounded.tendsto_qSeries {a : ℕ → ℂ} (ha : IsPolyBounded a) :
     Tendsto (qSeries a) atImInfty (𝓝 (a 0)) := by
   obtain ⟨C, k, h⟩ := ha
@@ -214,7 +220,9 @@ public theorem IsPolyBounded.tendsto_qSeries {a : ℕ → ℂ} (ha : IsPolyBound
   refine (tendsto_tsum_mul_cexp_atImInfty a hs).congr (fun z => ?_)
   exact tsum_congr fun n => by ring_nf
 
-/-- Splitting off the constant term: `∑ aₙ qⁿ = a₀ + q ∑ aₙ₊₁ qⁿ`. -/
+/-- Splitting off the constant term: if $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded,
+then for $z \in \mathbb{H}$ and $q = e^{2\pi i z}$,
+$\sum_{n \ge 0} a_n q^n = a_0 + q \sum_{n \ge 0} a_{n+1} q^n$. -/
 public theorem IsPolyBounded.qSeries_eq_add {a : ℕ → ℂ} (ha : IsPolyBounded a) (z : ℍ) :
     qSeries a z = a 0 + cexp (2 * π * I * z) * qSeries (fun n => a (n + 1)) z := by
   unfold qSeries
@@ -227,14 +235,18 @@ public theorem IsPolyBounded.qSeries_eq_add {a : ℕ → ℂ} (ha : IsPolyBounde
     push_cast
     ring
 
-/-- `qSeries` is linear in a constant factor. -/
+/-- For $c \in \mathbb{C}$, $a : \mathbb{N} \to \mathbb{C}$ and $z \in \mathbb{H}$,
+$\sum_{n \ge 0} c\,a_n e^{2\pi i n z} = c \sum_{n \ge 0} a_n e^{2\pi i n z}$, with no summability
+hypothesis (a non-summable sum is $0$ on both sides). -/
 public theorem qSeries_const_mul (c : ℂ) (a : ℕ → ℂ) (z : ℍ) :
     qSeries (fun n => c * a n) z = c * qSeries a z := by
   unfold qSeries
   rw [← tsum_mul_left]
   exact tsum_congr fun n => by ring
 
-/-- Termwise differentiation: `D (∑ aₙ qⁿ) = ∑ n aₙ qⁿ`. -/
+/-- Termwise differentiation: if $a : \mathbb{N} \to \mathbb{C}$ is polynomially bounded, then for
+$z \in \mathbb{H}$, $D\big(w \mapsto \sum_{n \ge 0} a_n e^{2\pi i n w}\big)(z) =
+\sum_{n \ge 0} n\,a_n e^{2\pi i n z}$, where $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem IsPolyBounded.D_qSeries {a : ℕ → ℂ} (ha : IsPolyBounded a) (z : ℍ) :
     D (qSeries a) z = qSeries (fun n => (n : ℂ) * a n) z := by
   obtain ⟨C, k, h⟩ := ha
@@ -260,8 +272,9 @@ public theorem IsPolyBounded.D_qSeries {a : ℕ → ℂ} (ha : IsPolyBounded a) 
           (mul_nonneg (mul_nonneg hC (by positivity)) (by positivity))
     _ = _ := by ring
 
-/-- On the imaginary axis, a `q`-series with nonnegative real coefficients, not all zero, is
-real and positive. -/
+/-- Let $a : \mathbb{N} \to \mathbb{C}$ be polynomially bounded, with every $a_n$ a nonnegative
+real number and $\operatorname{Re} a_m > 0$ for some $m$. Then for every $t > 0$ the value of
+$\sum_{n \ge 0} a_n e^{2\pi i n z}$ at $z = it$ is real and positive. -/
 public theorem IsPolyBounded.qSeries_pos {a : ℕ → ℂ} (ha : IsPolyBounded a)
     (hreal : ∀ n, (a n).im = 0) (hnonneg : ∀ n, 0 ≤ (a n).re) {m : ℕ} (hm : 0 < (a m).re) :
     ResToImagAxis.Pos (qSeries a) := by
@@ -298,35 +311,40 @@ public theorem IsPolyBounded.qSeries_pos {a : ℕ → ℂ} (ha : IsPolyBounded a
 
 /-! ### The `q`-expansions of `E₂`, `E₄`, `E₆` -/
 
-/-- The `q`-coefficients of `E₂`: `1` at `n = 0`, else `-24 σ₁(n)`. -/
+/-- The $q$-coefficients of $E_2$: $a_0 = 1$ and $a_n = -24\,\sigma_1(n)$ for $n \ge 1$. -/
 @[expose] public def e₂Coeff (n : ℕ) : ℂ := if n = 0 then 1 else -24 * σ 1 n
 
-/-- The `q`-coefficients of `E₄`: `1` at `n = 0`, else `240 σ₃(n)`. -/
+/-- The $q$-coefficients of $E_4$: $a_0 = 1$ and $a_n = 240\,\sigma_3(n)$ for $n \ge 1$. -/
 @[expose] public def e₄Coeff (n : ℕ) : ℂ := if n = 0 then 1 else 240 * σ 3 n
 
-/-- The `q`-coefficients of `E₆`: `1` at `n = 0`, else `-504 σ₅(n)`. -/
+/-- The $q$-coefficients of $E_6$: $a_0 = 1$ and $a_n = -504\,\sigma_5(n)$ for $n \ge 1$. -/
 @[expose] public def e₆Coeff (n : ℕ) : ℂ := if n = 0 then 1 else -504 * σ 5 n
 
-/-- The coefficients `n σₖ(n)`. -/
+/-- For $k \in \mathbb{N}$, the coefficients $n \mapsto n\,\sigma_k(n)$, $n \in \mathbb{N}$. -/
 @[expose] public def nSigmaCoeff (k n : ℕ) : ℂ := n * σ k n
 
-/-- The coefficients of `E₂` are polynomially bounded. -/
+/-- The $q$-coefficients `e₂Coeff` of $E_2$ ($1$, then $-24\,\sigma_1(n)$) are polynomially
+bounded. -/
 public theorem isPolyBounded_e₂Coeff : IsPolyBounded e₂Coeff :=
   ((isPolyBounded_sigma 1).const_mul (-24)).update_zero 1
 
-/-- The coefficients of `E₄` are polynomially bounded. -/
+/-- The $q$-coefficients `e₄Coeff` of $E_4$ ($1$, then $240\,\sigma_3(n)$) are polynomially
+bounded. -/
 public theorem isPolyBounded_e₄Coeff : IsPolyBounded e₄Coeff :=
   ((isPolyBounded_sigma 3).const_mul 240).update_zero 1
 
-/-- The coefficients of `E₆` are polynomially bounded. -/
+/-- The $q$-coefficients `e₆Coeff` of $E_6$ ($1$, then $-504\,\sigma_5(n)$) are polynomially
+bounded. -/
 public theorem isPolyBounded_e₆Coeff : IsPolyBounded e₆Coeff :=
   ((isPolyBounded_sigma 5).const_mul (-504)).update_zero 1
 
-/-- The coefficients `n σₖ(n)` are polynomially bounded. -/
+/-- For every $k \in \mathbb{N}$, the coefficients $n\,\sigma_k(n)$ are polynomially bounded. -/
 public theorem isPolyBounded_nSigmaCoeff (k : ℕ) : IsPolyBounded (nSigmaCoeff k) :=
   (isPolyBounded_sigma k).nat_mul
 
-/-- The Lambert series of `E₂` as a `q`-series: `E₂ = 1 - 24 ∑ σ₁(n) qⁿ`. -/
+/-- The $q$-expansion of $E_2$: for $z \in \mathbb{H}$,
+$E_2(z) = 1 - 24 \sum_{n \ge 1} \sigma_1(n)\, e^{2\pi i n z}$, the $q$-series with coefficients
+`e₂Coeff`. -/
 public theorem E₂_eq_qSeries (z : ℍ) : E2 z = qSeries e₂Coeff z := by
   simpa [qSeries, e₂Coeff] using E₂_eq_qexp z
 
@@ -353,21 +371,26 @@ private lemma hasSum_qExpansion_level_one {k : ℤ} (f : ModularForm 𝒮ℒ k) 
   rw [hfun] at hsum
   exact hsum
 
-/-- The `q`-expansion `E₄ = 1 + 240 ∑ σ₃(n) qⁿ`. -/
+/-- The $q$-expansion of $E_4$: for $z \in \mathbb{H}$,
+$E_4(z) = 1 + 240 \sum_{n \ge 1} \sigma_3(n)\, e^{2\pi i n z}$, the $q$-series with coefficients
+`e₄Coeff`. -/
 public theorem E₄_eq_qSeries (z : ℍ) : E₄ z = qSeries e₄Coeff z := by
   refine (hasSum_qExpansion_level_one E₄ z).tsum_eq.symm.trans (tsum_congr fun n => ?_)
   have hc : (qExpansion (1 : ℝ) E₄).coeff n = e₄Coeff n := by
     simpa [e₄Coeff] using congr_fun E4_q_exp n
   rw [hc]
 
-/-- The `q`-expansion `E₆ = 1 - 504 ∑ σ₅(n) qⁿ`. -/
+/-- The $q$-expansion of $E_6$: for $z \in \mathbb{H}$,
+$E_6(z) = 1 - 504 \sum_{n \ge 1} \sigma_5(n)\, e^{2\pi i n z}$, the $q$-series with coefficients
+`e₆Coeff`. -/
 public theorem E₆_eq_qSeries (z : ℍ) : E₆ z = qSeries e₆Coeff z := by
   refine (hasSum_qExpansion_level_one E₆ z).tsum_eq.symm.trans (tsum_congr fun n => ?_)
   have hc : (qExpansion (1 : ℝ) E₆).coeff n = e₆Coeff n := by
     simpa [e₆Coeff] using congr_fun E6_q_exp n
   rw [hc]
 
-/-- `∑ n σₖ(n) qⁿ` is real and positive on the imaginary axis. -/
+/-- For every $k \in \mathbb{N}$ and $t > 0$, the $q$-series
+$\sum_{n \ge 1} n\,\sigma_k(n)\, e^{2\pi i n z}$ takes a real and positive value at $z = it$. -/
 public theorem qSeries_nSigmaCoeff_pos (k : ℕ) : ResToImagAxis.Pos (qSeries (nSigmaCoeff k)) :=
   (isPolyBounded_nSigmaCoeff k).qSeries_pos (m := 1)
     (fun n => by simp [nSigmaCoeff, ← Nat.cast_mul])

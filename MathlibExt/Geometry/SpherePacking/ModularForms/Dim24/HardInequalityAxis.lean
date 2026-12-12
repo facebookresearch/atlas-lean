@@ -82,12 +82,12 @@ open scoped Real
 
 noncomputable section
 
-/-- The real function `t ↦ Δ(it)`. -/
+/-- The real function $t \mapsto \operatorname{Re} \Delta(it)$; for $t \le 0$ its value is $0$. -/
 @[expose] public def _root_.MathlibExt.Discriminant.ΔReal (t : ℝ) : ℝ := (Δ.resToImagAxis t).re
 
 /-! ### The `S`-transformations on the imaginary axis -/
 
-/-- `Δ(i/t) = t¹² Δ(it)`. -/
+/-- For $t > 0$, $\operatorname{Re} \Delta(i/t) = t^{12} \operatorname{Re} \Delta(it)$. -/
 public theorem _root_.MathlibExt.Discriminant.ΔReal_inv
     {t : ℝ} (ht : 0 < t) : ΔReal t⁻¹ = t ^ 12 * ΔReal t := by
   have h := Δ_S_transform (axisPt t ht)
@@ -131,8 +131,7 @@ private theorem E₆_re_inv {t : ℝ} (ht : 0 < t) :
 
 /-! ### `Δ(it) < e^{-2πt}` -/
 
-/-- [Lee, Lemma 6.7, (67)] `Δ(it) < e^{-2πt}` for `t > 0`, from the product formula
-`Δ(it) = e^{-2πt} ∏ (1 - e^{-2πnt})²⁴`. -/
+/-- [Lee, Lemma 6.7, (67)] For $t > 0$, $\operatorname{Re} \Delta(it) < e^{-2\pi t}$. -/
 public theorem _root_.MathlibExt.Discriminant.Delta_imag_axis_lt_exp
     {t : ℝ} (ht : 0 < t) : ΔReal t < Real.exp (-2 * π * t) := by
   have hlt1 : ∀ n : ℕ, Real.exp (-(2 * π * ((n + 1) : ℝ) * t)) < 1 := fun n =>
@@ -169,16 +168,23 @@ public theorem _root_.MathlibExt.Discriminant.Delta_imag_axis_lt_exp
 
 /-! ### The functions `u`, `v`, `D v` -/
 
-/-- Lee's function `u(τ) = 1/(π τ³) - 10/(3 π² τ²)` [Lee, (68)]. -/
+/-- Lee's function $u(\tau) = \frac{1}{\pi \tau^3} - \frac{10}{3 \pi^2 \tau^2}$ [Lee, (68)], for
+real $\tau$ (with the convention $0^{-1} = 0$, so $u(0) = 0$). -/
 @[expose] public def leeU (τ : ℝ) : ℝ := (π * τ ^ 3)⁻¹ - 10 / 3 * (π ^ 2 * τ ^ 2)⁻¹
 
-/-- `v = D u = -(2π)⁻¹ u'`, i.e. `v(τ) = 3/(2 π² τ⁴) - 10/(3 π³ τ³)`. -/
+/-- The function $v(\tau) = \frac{3}{2 \pi^2 \tau^4} - \frac{10}{3 \pi^3 \tau^3}$ for real $\tau$
+(with the convention $0^{-1} = 0$, so $v(0) = 0$); `hasDerivAt_leeU` states that
+$u' = -2\pi v$ on $(0, \infty)$, where $u$ is `leeU`. -/
 @[expose] public def leeV (τ : ℝ) : ℝ := 3 / 2 * (π ^ 2 * τ ^ 4)⁻¹ - 10 / 3 * (π ^ 3 * τ ^ 3)⁻¹
 
-/-- `D v = -(2π)⁻¹ v'`, i.e. `(D v)(τ) = 3/(π³ τ⁵) - 5/(π⁴ τ⁴)`. -/
+/-- The function $(Dv)(\tau) = \frac{3}{\pi^3 \tau^5} - \frac{5}{\pi^4 \tau^4}$ for real $\tau$
+(with the convention $0^{-1} = 0$, so its value at $0$ is $0$); `hasDerivAt_leeV` states that
+$v' = -2\pi\,(Dv)$ on $(0, \infty)$, where $v$ is `leeV`. -/
 @[expose] public def leeDV (τ : ℝ) : ℝ := 3 * (π ^ 3 * τ ^ 5)⁻¹ - 5 * (π ^ 4 * τ ^ 4)⁻¹
 
-/-- `u' = -2π v`. -/
+/-- For $\tau > 0$, Lee's function $u(\tau) = \frac{1}{\pi \tau^3} - \frac{10}{3 \pi^2 \tau^2}$ has
+derivative $-2\pi\,v(\tau)$ at $\tau$, where
+$v(\tau) = \frac{3}{2 \pi^2 \tau^4} - \frac{10}{3 \pi^3 \tau^3}$. -/
 public theorem hasDerivAt_leeU {τ : ℝ} (hτ : 0 < τ) :
     HasDerivAt leeU (-2 * π * leeV τ) τ := by
   have hπ := Real.pi_pos
@@ -190,7 +196,10 @@ public theorem hasDerivAt_leeU {τ : ℝ} (hτ : 0 < τ) :
   field_simp
   ring
 
-/-- `v' = -2π D v`. -/
+/-- For $\tau > 0$, the function
+$v(\tau) = \frac{3}{2 \pi^2 \tau^4} - \frac{10}{3 \pi^3 \tau^3}$ has derivative
+$-2\pi\,(Dv)(\tau)$ at $\tau$, where
+$(Dv)(\tau) = \frac{3}{\pi^3 \tau^5} - \frac{5}{\pi^4 \tau^4}$. -/
 public theorem hasDerivAt_leeV {τ : ℝ} (hτ : 0 < τ) :
     HasDerivAt leeV (-2 * π * leeDV τ) τ := by
   have hπ := Real.pi_pos
@@ -202,14 +211,16 @@ public theorem hasDerivAt_leeV {τ : ℝ} (hτ : 0 < τ) :
   field_simp
   ring
 
-/-- `u(3π/10) = 0`. -/
+/-- Lee's function $u(\tau) = \frac{1}{\pi \tau^3} - \frac{10}{3 \pi^2 \tau^2}$ vanishes at
+$\tau = 3\pi/10$. -/
 public theorem leeU_endpoint : leeU (3 * π / 10) = 0 := by
   have hπ := Real.pi_pos
   unfold leeU
   field_simp
   ring
 
-/-- `v(3π/10) = 5000/(81 π⁶) > 0`. -/
+/-- The function $v(\tau) = \frac{3}{2 \pi^2 \tau^4} - \frac{10}{3 \pi^3 \tau^3}$ is positive at
+$\tau = 3\pi/10$. -/
 public theorem leeV_endpoint_pos : 0 < leeV (3 * π / 10) := by
   have hπ := Real.pi_pos
   have h : leeV (3 * π / 10) = 5000 / (81 * π ^ 6) := by
@@ -219,7 +230,8 @@ public theorem leeV_endpoint_pos : 0 < leeV (3 * π / 10) := by
   rw [h]
   positivity
 
-/-- `u(1/t) = (t²/π) (t - 10/(3π))`. -/
+/-- For $t > 0$, Lee's function $u(\tau) = \frac{1}{\pi \tau^3} - \frac{10}{3 \pi^2 \tau^2}$
+satisfies $u(1/t) = \frac{t^2}{\pi}\left(t - \frac{10}{3\pi}\right)$. -/
 public theorem leeU_inv {t : ℝ} (ht : 0 < t) : leeU t⁻¹ = t ^ 2 / π * (t - 10 / (3 * π)) := by
   have hπ := Real.pi_pos
   unfold leeU
@@ -227,24 +239,35 @@ public theorem leeU_inv {t : ℝ} (ht : 0 < t) : leeU t⁻¹ = t ^ 2 / π * (t -
 
 /-! ### The function `h` and the `S`-identity -/
 
-/-- Lee's function `R(t)` of the values `e₂ = E₂(it)`, `e₄ = E₄(it)`, `e₆ = E₆(it)`:
-`R = (7 e₂ e₄ - e₆)/4 - (37 e₄ - e₂²)/24 - (πt)⁻¹ J₁` with `J₁ = (5 e₂² + 4 e₄)/36 - e₂/4`
-[Lee, (71), (72)]. -/
+/-- Lee's function $R$ [Lee, (71), (72)], as a function of real numbers $e_2, e_4, e_6, t$
+(standing for $E_2(it)$, $E_4(it)$, $E_6(it)$ and $t$):
+
+$$R(e_2, e_4, e_6, t) = \frac{7 e_2 e_4 - e_6}{4} - \frac{37 e_4 - e_2^2}{24} -
+\frac{1}{\pi t}\left(\frac{5 e_2^2 + 4 e_4}{36} - \frac{e_2}{4}\right),$$
+
+with the convention $0^{-1} = 0$ at $t = 0$. -/
 @[expose] public def leeR (e₂ e₄ e₆ t : ℝ) : ℝ :=
   (7 * e₂ * e₄ - e₆) / 4 - (37 * e₄ - e₂ ^ 2) / 24 -
     (π * t)⁻¹ * ((5 * e₂ ^ 2 + 4 * e₄) / 36 - e₂ / 4)
 
-/-- Lee's function `h` of [Lee, (70)] as a function of the values `e₂ = E₂(iτ)`, `e₄ = E₄(iτ)`,
-`e₆ = E₆(iτ)` and of `τ`:
-`(5 e₄² + 2 e₂ e₆ - 7 e₂² e₄)/48 - ((37 e₄ - e₂²)/24) u(τ) - (e₂/2) v(τ) + (D v)(τ)`. -/
+/-- Lee's function $h$ of [Lee, (70)] as a function of real numbers $e_2, e_4, e_6, \tau$
+(standing for $E_2(i\tau)$, $E_4(i\tau)$, $E_6(i\tau)$ and $\tau$):
+
+$$H(e_2, e_4, e_6, \tau) = \frac{5 e_4^2 + 2 e_2 e_6 - 7 e_2^2 e_4}{48} -
+\frac{37 e_4 - e_2^2}{24}\,u(\tau) - \frac{e_2}{2}\,v(\tau) + (Dv)(\tau),$$
+
+where $u$, $v$ and $Dv$ are `leeU`, `leeV` and `leeDV`. -/
 @[expose] public def leeHPoly (e₂ e₄ e₆ τ : ℝ) : ℝ :=
   (5 * e₄ ^ 2 + 2 * e₂ * e₆ - 7 * e₂ ^ 2 * e₄) / 48 - (37 * e₄ - e₂ ^ 2) / 24 * leeU τ -
     e₂ / 2 * leeV τ + leeDV τ
 
-/-- [Lee, (71)] The `S`-identity, as a polynomial identity in the values `e₂, e₄, e₆` of
-`E₂, E₄, E₆` at `it` and in `(πt)⁻¹`: substituting the values `-t² e₂ + 6t/π`, `t⁴ e₄`, `-t⁶ e₆`
-of `E₂, E₄, E₆` at `i/t`,
-`h(1/t) = t⁸ ((5 e₄² + 2 e₂ e₆ - 7 e₂² e₄)/48 + (πt)⁻¹ R(t))`. -/
+/-- [Lee, (71)] The $S$-identity for Lee's function $H$ (`leeHPoly`) and $R$ (`leeR`): for real
+$e_2, e_4, e_6$ and $t > 0$,
+
+$$H\!\left(-t^2 e_2 + \frac{6t}{\pi},\ t^4 e_4,\ -t^6 e_6,\ \frac1t\right) =
+t^8 \left(\frac{5 e_4^2 + 2 e_2 e_6 - 7 e_2^2 e_4}{48} +
+\frac{1}{\pi t}\,R(e_2, e_4, e_6, t)\right).$$
+-/
 public theorem leeHPoly_S (e₂ e₄ e₆ : ℝ) {t : ℝ} (ht : 0 < t) :
     leeHPoly (-t ^ 2 * e₂ + 6 * t / π) (t ^ 4 * e₄) (-(t ^ 6 * e₆)) t⁻¹ =
       t ^ 8 * ((5 * e₄ ^ 2 + 2 * e₂ * e₆ - 7 * e₂ ^ 2 * e₄) / 48 +
@@ -254,15 +277,19 @@ public theorem leeHPoly_S (e₂ e₄ e₆ : ℝ) {t : ℝ} (ht : 0 < t) :
   field_simp
   ring
 
-/-- Lee's function `h(τ)` of [Lee, (70)]:
-`h(τ) = 7560 X₈,₂(iτ) - ((37 E₄ - E₂²)/24)(iτ) u(τ) - (1/2) E₂(iτ) v(τ) + (D v)(τ)`, with
-`7560 X₈,₂` written out as `(5 E₄² + 2 E₂ E₆ - 7 E₂² E₄)/48`. -/
+/-- Lee's function $h$ of [Lee, (70)]: for real $\tau$,
+$h(\tau) = H(e_2, e_4, e_6, \tau)$ with $e_k = \operatorname{Re} E_k(i\tau)$ (all $0$ when
+$\tau \le 0$), where $H$ is `leeHPoly`; that is,
+
+$$h(\tau) = \frac{5 e_4^2 + 2 e_2 e_6 - 7 e_2^2 e_4}{48} -
+\frac{37 e_4 - e_2^2}{24}\,u(\tau) - \frac{e_2}{2}\,v(\tau) + (Dv)(\tau).$$
+-/
 @[expose] public def leeH (τ : ℝ) : ℝ :=
   leeHPoly (E2.resToImagAxis τ).re ((E₄ : ℍ → ℂ).resToImagAxis τ).re
     ((E₆ : ℍ → ℂ).resToImagAxis τ).re τ
 
-/-- `X₈,₂ = (5 E₄² + 2 E₂ E₆ - 7 E₂² E₄)/362880` on the imaginary axis, in terms of the real
-values of `E₂`, `E₄`, `E₆`. -/
+/-- For $t > 0$, with $e_k = \operatorname{Re} E_k(it)$,
+$\operatorname{Re} X_{8,2}(it) = \big(5 e_4^2 + 2 e_2 e_6 - 7 e_2^2 e_4\big)/362880$. -/
 public theorem X₈₂_re_eq {t : ℝ} (ht : 0 < t) :
     (X₈₂.resToImagAxis t).re = (5 * ((E₄ : ℍ → ℂ).resToImagAxis t).re ^ 2 +
       2 * (E2.resToImagAxis t).re * ((E₆ : ℍ → ℂ).resToImagAxis t).re -
@@ -336,7 +363,8 @@ private theorem leeR_pos {t : ℝ} (ht : 10 / (3 * π) ≤ t) :
   unfold leeR
   nlinarith [mul_nonneg (sub_nonneg.2 hs) hJ1.le]
 
-/-- [Lee, proof of Prop. 6.8] `h > 0` on `(0, 3π/10]`. -/
+/-- [Lee, proof of Prop. 6.8] Lee's function $h$ (`leeH`) is positive on $(0, 3\pi/10]$: for
+$0 < \tau \le 3\pi/10$, $h(\tau) > 0$. -/
 public theorem leeH_pos {τ : ℝ} (hτ : 0 < τ) (hτ0 : τ ≤ 3 * π / 10) : 0 < leeH τ := by
   have hπ := Real.pi_pos
   set t := τ⁻¹ with ht_def

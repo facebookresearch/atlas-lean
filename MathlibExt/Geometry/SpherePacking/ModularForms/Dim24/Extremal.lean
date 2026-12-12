@@ -66,25 +66,27 @@ open scoped Real ModularForm Manifold Derivative
 
 noncomputable section
 
-/-- The extremal quasimodular form of weight `4` and depth `2`,
-`X₄,₂ = (E₄ - E₂²) / 288 = -D E₂ / 24` [Lee, Lemma 4.1]. -/
+/-- The extremal quasimodular form $X_{4,2}$ of weight $4$ and depth $2$ [Lee, Lemma 4.1]: for
+$z \in \mathbb{H}$, $X_{4,2}(z) = (E_4(z) - E_2(z)^2)/288$. -/
 @[expose] public def X₄₂ (z : ℍ) : ℂ := (E₄ z - E2 z ^ 2) / 288
 
-/-- The extremal quasimodular form of weight `6` and depth `1`,
-`X₆,₁ = (E₂ E₄ - E₆) / 720 = D E₄ / 240` [Lee, Lemma 4.1]. -/
+/-- The extremal quasimodular form $X_{6,1}$ of weight $6$ and depth $1$ [Lee, Lemma 4.1]: for
+$z \in \mathbb{H}$, $X_{6,1}(z) = (E_2(z) E_4(z) - E_6(z))/720$. -/
 @[expose] public def X₆₁ (z : ℍ) : ℂ := (E2 z * E₄ z - E₆ z) / 720
 
-/-- The extremal quasimodular form of weight `8` and depth `1`,
-`X₈,₁ = (E₄² - E₂ E₆) / 1008 = -D E₆ / 504` [Lee, Lemma 4.1]. -/
+/-- The extremal quasimodular form $X_{8,1}$ of weight $8$ and depth $1$ [Lee, Lemma 4.1]: for
+$z \in \mathbb{H}$, $X_{8,1}(z) = (E_4(z)^2 - E_2(z) E_6(z))/1008$. -/
 @[expose] public def X₈₁ (z : ℍ) : ℂ := (E₄ z ^ 2 - E2 z * E₆ z) / 1008
 
-/-- The extremal quasimodular form of weight `8` and depth `2`,
-`X₈,₂ = (5 E₄² + 2 E₂ E₆ - 7 E₂² E₄) / 362880` [Lee, Prop. 4.6]. -/
+/-- The extremal quasimodular form $X_{8,2}$ of weight $8$ and depth $2$ [Lee, Prop. 4.6]: for
+$z \in \mathbb{H}$,
+$X_{8,2}(z) = \big(5 E_4(z)^2 + 2 E_2(z) E_6(z) - 7 E_2(z)^2 E_4(z)\big)/362880$. -/
 @[expose] public def X₈₂ (z : ℍ) : ℂ :=
   (5 * E₄ z ^ 2 + 2 * E2 z * E₆ z - 7 * E2 z ^ 2 * E₄ z) / 362880
 
-/-- The extremal quasimodular form of weight `12` and depth `1`,
-`X₁₂,₁ = E₄³ / 798336 + E₆² / 570240 - E₂ E₄ E₆ / 332640` [Lee, Thm. 4.3]. -/
+/-- The extremal quasimodular form $X_{12,1}$ of weight $12$ and depth $1$ [Lee, Thm. 4.3]: for
+$z \in \mathbb{H}$,
+$X_{12,1}(z) = E_4(z)^3/798336 + E_6(z)^2/570240 - E_2(z) E_4(z) E_6(z)/332640$. -/
 @[expose] public def X₁₂₁ (z : ℍ) : ℂ :=
   E₄ z ^ 3 / 798336 + E₆ z ^ 2 / 570240 - E2 z * E₄ z * E₆ z / 332640
 
@@ -173,7 +175,8 @@ private theorem D_X₈₁ (z : ℍ) :
     pow_one] at h
   exact D_eq_of_hasDerivAt (F := X₈₁) (h.congr_deriv (by ring))
 
-/-- [Lee, (46)] `D X₈,₂ = 2 X₄,₂ X₆,₁`. -/
+/-- [Lee, (46)] For $z \in \mathbb{H}$, $(DX_{8,2})(z) = 2\,X_{4,2}(z)\,X_{6,1}(z)$, where
+$D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem D_X₈₂ (z : ℍ) : D X₈₂ z = 2 * X₄₂ z * X₆₁ z := by
   have h := (((((hasDerivAt_E₄ z).pow 2).const_mul 5).add
     (((hasDerivAt_E₂ z).const_mul 2).mul (hasDerivAt_E₆ z))).sub
@@ -182,7 +185,8 @@ public theorem D_X₈₂ (z : ℍ) : D X₈₂ z = 2 * X₄₂ z * X₆₁ z := 
     pow_one] at h
   exact D_eq_of_hasDerivAt (F := X₈₂) (h.congr_deriv (by unfold X₄₂ X₆₁; ring))
 
-/-- [Lee, (38)] with `w = 12`: `D X₁₂,₁ = 2 X₆,₁ X₈,₁`. -/
+/-- [Lee, (38)] with $w = 12$: for $z \in \mathbb{H}$, $(DX_{12,1})(z) = 2\,X_{6,1}(z)\,X_{8,1}(z)$,
+where $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public theorem D_X₁₂₁ (z : ℍ) : D X₁₂₁ z = 2 * X₆₁ z * X₈₁ z := by
   have h := ((((hasDerivAt_E₄ z).pow 3).div_const 798336).add
     (((hasDerivAt_E₆ z).pow 2).div_const 570240)).sub
@@ -191,32 +195,38 @@ public theorem D_X₁₂₁ (z : ℍ) : D X₁₂₁ z = 2 * X₆₁ z * X₈₁
     pow_one] at h
   exact D_eq_of_hasDerivAt (F := X₁₂₁) (h.congr_deriv (by unfold X₆₁ X₈₁; ring))
 
-/-- The derivative of `w ↦ X₆,₁ (ofComplex w)`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto X_{6,1}(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative
+$2\pi i\,\big(E_4(z)^2 - 2 E_2(z) E_6(z) + E_2(z)^2 E_4(z)\big)/1728$ at $z$. -/
 public theorem hasDerivAt_X₆₁ (z : ℍ) :
     HasDerivAt (fun w : ℂ => X₆₁ (ofComplex w))
       (2 * π * I * ((E₄ z ^ 2 - 2 * E2 z * E₆ z + E2 z ^ 2 * E₄ z) / 1728)) z :=
   hasDerivAt_ofComplex_of_D_eq X₆₁_mdifferentiable (D_X₆₁ z)
 
-/-- The derivative of `w ↦ X₁₂,₁ (ofComplex w)`. -/
+/-- For $z \in \mathbb{H}$, the function $w \mapsto X_{12,1}(w)$, extended from $\mathbb{H}$ to
+$\mathbb{C}$ by `UpperHalfPlane.ofComplex`, has complex derivative
+$2\pi i \cdot 2\,X_{6,1}(z)\,X_{8,1}(z)$ at $z$. -/
 public theorem hasDerivAt_X₁₂₁ (z : ℍ) :
     HasDerivAt (fun w : ℂ => X₁₂₁ (ofComplex w)) (2 * π * I * (2 * X₆₁ z * X₈₁ z)) z :=
   hasDerivAt_ofComplex_of_D_eq X₁₂₁_mdifferentiable (D_X₁₂₁ z)
 
 /-! ### Algebraic relations -/
 
-/-- `X₈,₂ = (E₄ X₄,₂ - E₂ X₆,₁) / 252`. -/
+/-- For $z \in \mathbb{H}$, $X_{8,2}(z) = \big(E_4(z)\,X_{4,2}(z) - E_2(z)\,X_{6,1}(z)\big)/252$. -/
 public theorem X₈₂_eq (z : ℍ) : X₈₂ z = (E₄ z * X₄₂ z - E2 z * X₆₁ z) / 252 := by
   unfold X₈₂ X₄₂ X₆₁
   ring
 
-/-- `X₁₂,₁ = (E₄ X₈,₁ - E₆ X₆,₁) / 792`. -/
+/-- For $z \in \mathbb{H}$,
+$X_{12,1}(z) = \big(E_4(z)\,X_{8,1}(z) - E_6(z)\,X_{6,1}(z)\big)/792$. -/
 public theorem X₁₂₁_eq (z : ℍ) : X₁₂₁ z = (E₄ z * X₈₁ z - E₆ z * X₆₁ z) / 792 := by
   unfold X₁₂₁ X₈₁ X₆₁
   ring
 
 /-! ### `q`-expansions -/
 
-/-- `X₄,₂ = ∑ n σ₁(n) qⁿ`. -/
+/-- The $q$-expansion of $X_{4,2}$: for $z \in \mathbb{H}$,
+$X_{4,2}(z) = \sum_{n \ge 0} n\,\sigma_1(n)\,e^{2\pi i n z}$ (the term $n = 0$ is $0$). -/
 public theorem X₄₂_eq_qSeries : X₄₂ = qSeries (nSigmaCoeff 1) := by
   funext z
   have hE : E2 = qSeries e₂Coeff := funext E₂_eq_qSeries
@@ -231,7 +241,8 @@ public theorem X₄₂_eq_qSeries : X₄₂ = qSeries (nSigmaCoeff 1) := by
   rw [hc, qSeries_const_mul, ← hD, X₄₂]
   ring
 
-/-- `X₆,₁ = ∑ n σ₃(n) qⁿ`. -/
+/-- The $q$-expansion of $X_{6,1}$: for $z \in \mathbb{H}$,
+$X_{6,1}(z) = \sum_{n \ge 0} n\,\sigma_3(n)\,e^{2\pi i n z}$ (the term $n = 0$ is $0$). -/
 public theorem X₆₁_eq_qSeries : X₆₁ = qSeries (nSigmaCoeff 3) := by
   funext z
   have hE : (E₄ : ℍ → ℂ) = qSeries e₄Coeff := funext E₄_eq_qSeries
@@ -246,7 +257,8 @@ public theorem X₆₁_eq_qSeries : X₆₁ = qSeries (nSigmaCoeff 3) := by
   rw [hc, qSeries_const_mul, ← hD, X₆₁]
   ring
 
-/-- `X₈,₁ = ∑ n σ₅(n) qⁿ`. -/
+/-- The $q$-expansion of $X_{8,1}$: for $z \in \mathbb{H}$,
+$X_{8,1}(z) = \sum_{n \ge 0} n\,\sigma_5(n)\,e^{2\pi i n z}$ (the term $n = 0$ is $0$). -/
 public theorem X₈₁_eq_qSeries : X₈₁ = qSeries (nSigmaCoeff 5) := by
   funext z
   have hE : (E₆ : ℍ → ℂ) = qSeries e₆Coeff := funext E₆_eq_qSeries
@@ -263,19 +275,19 @@ public theorem X₈₁_eq_qSeries : X₈₁ = qSeries (nSigmaCoeff 5) := by
 
 /-! ### Positivity on the imaginary axis -/
 
-/-- `X₄,₂` is positive on the imaginary axis. -/
+/-- $X_{4,2}(it)$ is real and positive for every $t > 0$. -/
 public theorem X₄₂_pos : ResToImagAxis.Pos X₄₂ :=
   X₄₂_eq_qSeries ▸ qSeries_nSigmaCoeff_pos 1
 
-/-- `X₆,₁` is positive on the imaginary axis. -/
+/-- $X_{6,1}(it)$ is real and positive for every $t > 0$. -/
 public theorem X₆₁_pos : ResToImagAxis.Pos X₆₁ :=
   X₆₁_eq_qSeries ▸ qSeries_nSigmaCoeff_pos 3
 
-/-- `X₈,₁` is positive on the imaginary axis. -/
+/-- $X_{8,1}(it)$ is real and positive for every $t > 0$. -/
 public theorem X₈₁_pos : ResToImagAxis.Pos X₈₁ :=
   X₈₁_eq_qSeries ▸ qSeries_nSigmaCoeff_pos 5
 
-/-- `X₈,₂` is real on the imaginary axis. -/
+/-- $X_{8,2}(it)$ is real for every $t > 0$. -/
 public theorem X₈₂_imag_axis_real : ResToImagAxis.Real X₈₂ := by
   intro t ht
   simp only [Function.resToImagAxis, ht, ↓reduceDIte]
@@ -316,8 +328,7 @@ private theorem tendsto_X₁₂₁_atImInfty : Tendsto X₁₂₁ atImInfty (�
   norm_num at h
   exact h
 
-/-- `X₈,₂` is positive on the imaginary axis, by the antiderivative lemma [Lee, Prop. 3.2]
-applied to `D X₈,₂ = 2 X₄,₂ X₆,₁`. -/
+/-- $X_{8,2}(it)$ is real and positive for every $t > 0$ (Lee's argument via [Lee, Prop. 3.2]). -/
 public theorem X₈₂_pos : ResToImagAxis.Pos X₈₂ := by
   have hD : D X₈₂ = (2 : ℝ) • (X₄₂ * X₆₁) := by
     funext z
@@ -330,8 +341,7 @@ public theorem X₈₂_pos : ResToImagAxis.Pos X₈₂ := by
   rw [hD]
   exact (X₄₂_pos.mul X₆₁_pos).smul (by norm_num)
 
-/-- `X₁₂,₁` is positive on the imaginary axis, by the antiderivative lemma [Lee, Prop. 3.2]
-applied to `D X₁₂,₁ = 2 X₆,₁ X₈,₁`. -/
+/-- $X_{12,1}(it)$ is real and positive for every $t > 0$ (Lee's argument via [Lee, Prop. 3.2]). -/
 public theorem X₁₂₁_pos : ResToImagAxis.Pos X₁₂₁ := by
   have hD : D X₁₂₁ = (2 : ℝ) • (X₆₁ * X₈₁) := by
     funext z

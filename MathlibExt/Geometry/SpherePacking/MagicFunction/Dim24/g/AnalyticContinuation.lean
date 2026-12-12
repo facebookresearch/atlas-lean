@@ -62,7 +62,9 @@ open Complex Filter Topology Real
 
 noncomputable section
 
-/-- The right half-plane `{u : ℂ | 0 < re u}` with the points of `S ⊆ ℝ` removed. -/
+/-- For a set $S \subseteq \mathbb{R}$, the right half-plane
+$\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$
+with the points of $S$, viewed in $\mathbb{C}$, removed. -/
 @[expose] public def rightHalfPlaneMinus (S : Set ℝ) : Set ℂ :=
   rightHalfPlane \ ((↑) '' S)
 
@@ -73,7 +75,8 @@ private lemma ofReal_mem_rightHalfPlaneMinus {S : Set ℝ} {u : ℝ} (hu : 0 < u
   rintro ⟨s, hs, hsu⟩
   exact huS (by simpa [Complex.ofReal_inj.1 hsu] using hs)
 
-/-- `rightHalfPlaneMinus S` is a subset of the right half-plane. -/
+/-- For every $S \subseteq \mathbb{R}$, `rightHalfPlaneMinus S` is a subset of the right half-plane
+$\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$. -/
 public lemma rightHalfPlaneMinus_subset (S : Set ℝ) : rightHalfPlaneMinus S ⊆ rightHalfPlane :=
   Set.sdiff_subset
 
@@ -97,7 +100,9 @@ private noncomputable def rightHalfPlaneHomeomorph₂₄ : ℂ ≃ₜ {u : ℂ /
     ((Real.expOrderIso.toHomeomorph).prodCongr (Homeomorph.refl ℝ))).trans
     rightHalfPlaneProdHomeomorph₂₄
 
-/-- The right half-plane with countably many real points removed is preconnected. -/
+/-- For a countable set $S \subseteq \mathbb{R}$, the right half-plane
+$\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$ with the points of $S$ removed
+(`rightHalfPlaneMinus S`) is preconnected. -/
 public lemma rightHalfPlaneMinus_isPreconnected {S : Set ℝ} (hS : S.Countable) :
     IsPreconnected (rightHalfPlaneMinus S) := by
   let h := rightHalfPlaneHomeomorph₂₄
@@ -119,10 +124,15 @@ public lemma rightHalfPlaneMinus_isPreconnected {S : Set ℝ} (hS : S.Countable)
   rw [← himage]
   exact hconn.isPreconnected.image g (continuous_subtype_val.comp h.continuous).continuousOn
 
-/-- **Analytic continuation from a ray.** Let `value : ℝ → ℂ` agree on `(0, ∞) \ S` with the
-restriction of a function analytic on `rightHalfPlaneMinus S`, for a finite set `S ⊆ ℝ`, and let
-`rhsC` be analytic there with restriction `rhsR` on `(0, ∞) \ S`. If `value r = rhsR r` for every
-`r > c` outside `S`, then `value u = rhsR u` for every `u > 0` outside `S`. -/
+/-- **Analytic continuation from a ray.** Let $c \in \mathbb{R}$, let $S \subseteq \mathbb{R}$ be
+finite, and let $U$ be the right half-plane $\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$
+with the points of $S$ removed. Let $v, g : \mathbb{R} \to \mathbb{C}$ and
+$G : \mathbb{C} \to \mathbb{C}$
+(`value`, `rhsR`, `rhsC`). Suppose some $f : \mathbb{C} \to \mathbb{C}$ analytic at every point of
+$U$ satisfies $f(u) = v(u)$ for all real $u > 0$ with $u \notin S$; that $G$ is analytic at every
+point of $U$ with $G(u) = g(u)$ for all real $u > 0$ with $u \notin S$; and that $v(r) = g(r)$ for
+all real $r > c$ with $r \notin S$. Then $v(u) = g(u)$ for every real $u > 0$ with
+$u \notin S$. -/
 public theorem analytic_continuation_of_gt (c : ℝ) (S : Set ℝ) (hS : S.Finite)
     {value : ℝ → ℂ} {rhsC : ℂ → ℂ} {rhsR : ℝ → ℂ}
     (h_extension : ∃ f : ℂ → ℂ, AnalyticOnNhd ℂ f (rightHalfPlaneMinus S) ∧
@@ -158,8 +168,10 @@ public theorem analytic_continuation_of_gt (c : ℝ) (S : Set ℝ) (hS : S.Finit
   exact (hf_ofReal u hu huS).symm.trans
     ((hEqOn (ofReal_mem_rightHalfPlaneMinus hu huS)).trans (h_rhs_ofReal u hu huS))
 
-/-- If `inner` is analytic on a set `s`, then so is `u ↦ c * sin(πu/2)² * inner u` for any
-constant `c`. -/
+/-- For $c \in \mathbb{C}$, a set $s \subseteq \mathbb{C}$ and a function
+$F : \mathbb{C} \to \mathbb{C}$
+analytic at every point of $s$, the function $u \mapsto c \sin^2(\pi u/2)\, F(u)$ is analytic at
+every point of $s$. -/
 public lemma analyticOnNhd_const_mul_sinSq_mul (c : ℂ) {s : Set ℂ} {inner : ℂ → ℂ}
     (hinner : AnalyticOnNhd ℂ inner s) :
     AnalyticOnNhd ℂ (fun u : ℂ => c * (Complex.sin ((π : ℂ) * u / 2)) ^ (2 : ℕ) * inner u) s := by

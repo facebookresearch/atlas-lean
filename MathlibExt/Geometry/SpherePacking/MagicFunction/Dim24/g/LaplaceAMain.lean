@@ -256,7 +256,7 @@ private lemma I₂₄₁'_add_I₂₄₃'_add_I₂₄₅'_eq_imag_axis (u : ℝ)
           (∫ t in (0 : ℝ)..1, I * Φ₅' u (z₅' t)) = I * V0)]
   ring
 
-/-- `e^{iπu} + e^{-iπu} - 2 = -4 sin²(πu/2)`. -/
+/-- For real $u$, $e^{i\pi u} + e^{-i\pi u} - 2 = -4 \sin^2(\pi u/2)$. -/
 public lemma exp_add_exp_sub_two_eq_neg_four_sin_sq₂₄ (u : ℝ) :
     cexp (((π * u : ℝ) : ℂ) * I) + cexp (-(((π * u : ℝ) : ℂ) * I)) - 2 =
       -((4 * (Real.sin (π * u / 2)) ^ 2 : ℝ) : ℂ) := by
@@ -264,8 +264,14 @@ public lemma exp_add_exp_sub_two_eq_neg_four_sin_sq₂₄ (u : ℝ) :
   have hhalf := Real.two_sub_two_cos_eq_four_sin_sq_half (π * u)
   rw [← hhalf, ← htrig]; ring
 
-/-- **Laplace representation of `a₂₄'`** [CKMRV, (2.7)]: for `u > 4`,
-`a₂₄'(u) = 4i sin²(πu/2) ∫₀^∞ t¹⁰ φ(i/t) e^{-πut} dt`. -/
+/-- **Laplace representation of `a₂₄'`** [CKMRV, (2.7)]: for real $u > 4$, the radial profile
+$a'_{24}$ (`a₂₄'`) satisfies
+
+$$a'_{24}(u) = 4 i \sin^2\!\left(\frac{\pi u}{2}\right)
+\int_0^\infty t^{10} \varphi(i/t)\, e^{-\pi u t}\, dt,$$
+
+where $\varphi$ (`φ₂₄''`) is the kernel of [CKMRV, (2.1)] extended by $0$ outside
+$\mathbb{H}$. -/
 public theorem a₂₄Radial_eq_laplace : ∀ u : ℝ, 4 < u →
     a₂₄' u = 4 * I * (Real.sin (π * u / 2)) ^ 2 *
       ∫ t in Set.Ioi (0 : ℝ), ((t : ℂ) ^ 10 * φ₂₄'' (I / t)) * Real.exp (-π * u * t) := by

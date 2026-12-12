@@ -70,9 +70,12 @@ private lemma hasDerivAt_mul_rpow_neg {f d : ℝ → ℝ} {f' e a x : ℝ} (hf :
   ring
 
 /-- [Lee, Prop. 3.5 and Remark 3.7, in the form used in the proof of Prop. 6.8] A local
-anti-Serre derivative lemma. Let `d > 0` on `(a, b]` with `d' = -2π e d`, and let `f` be
-differentiable on `(a, b]`. If the Serre derivative `-(2π)⁻¹ f' - (k/12) e f` of weight `k` is
-positive on `(a, b)` and `f(b) > 0`, then `f > 0` on `(a, b]`. -/
+anti-Serre derivative lemma. Let $a, b, k \in \mathbb{R}$ and
+$f, f', d, e : \mathbb{R} \to \mathbb{R}$. Suppose that for every $x \in (a, b]$ we have
+$d(x) > 0$, $d$ has derivative
+$-2\pi\,e(x)\,d(x)$ at $x$, and $f$ has derivative $f'(x)$ at $x$. If
+$-\frac{1}{2\pi} f'(x) - \frac{k}{12}\,e(x)\,f(x) > 0$ for every $x \in (a, b)$ and $f(b) > 0$, then
+$f(x) > 0$ for every $x \in (a, b]$. -/
 public theorem _root_.MathlibExt.SerreDerivative.pos_of_serre_pos_Ioc {f f' d e : ℝ → ℝ} {a b k : ℝ}
     (hd : ∀ x ∈ Ioc a b, 0 < d x)
     (hdd : ∀ x ∈ Ioc a b, HasDerivAt d (-2 * π * (e x * d x)) x)

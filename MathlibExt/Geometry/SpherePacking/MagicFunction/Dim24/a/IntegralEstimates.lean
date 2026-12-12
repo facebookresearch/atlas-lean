@@ -27,7 +27,7 @@ public import MathlibExt.Geometry.SpherePacking.MagicFunction.Dim8.a.IntegralEst
 
 Bounds and Schwartz-type decay estimates for the scalar integrals `I₂₄₁'`, `I₂₄₂'`, `I₂₄₄'` and
 `I₂₄₆'`, and the inversion change of variables `t ↦ 1/t` for `I₂₄₁'` and `I₂₄₃'`. These are the
-estimates of [CKMRV, Lemma 2.1]: the only input about the kernel is the decay
+estimates of [CKMRV, Lemma 2.1]: the main input about the kernel is the decay
 `φ(z) = O(e^{-2π Im z})` for `Im z > 1/2` [CKMRV, (2.1)], and the polynomial weights `(z ± 1)¹⁰`
 are bounded on the segments. The generic real-analysis lemmas are those of the 8-dimensional
 construction.
@@ -71,8 +71,11 @@ private lemma norm_neg_ofReal_add_I_pow_ten_le {t : ℝ} (ht : t ∈ Ioo (0 : �
   calc (t ^ 2 + 1) ^ 5 ≤ 2 ^ 5 := pow_le_pow_left₀ (by positivity) h2 5
     _ = 32 := by norm_num
 
-/-- Uniform `‖g r t‖ ≤ C₀ * exp(-π) * 2 * exp(-π * r)` bound on `Ioo (0, 1)`, from a bound of
-`‖g r t‖` by `‖φ₂₄'' (mob t)‖ * 32 * exp(-π * r)` with `Im (mob t) > 1/2`. -/
+/-- Let $g : \mathbb{R} \to \mathbb{R} \to \mathbb{C}$ and $m : \mathbb{R} \to \mathbb{C}$. If
+$\lvert g(r, t)\rvert \le 32\,\lvert \varphi(m(t))\rvert\,e^{-\pi r}$ for all real $r$ and
+$t \in (0, 1)$, and $\operatorname{Im} m(t) > 1/2$ for all $t \in (0, 1)$, then there is $C_0 > 0$
+with $\lvert g(r, t)\rvert \le 2 C_0\,e^{-\pi}\,e^{-\pi r}$ for all real $r$ and $t \in (0, 1)$.
+Here $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma g_norm_bound_uniform_of {g : ℝ → ℝ → ℂ} {mob : ℝ → ℂ}
     (haux : ∀ r : ℝ, ∀ t ∈ Ioo (0 : ℝ) 1, ‖g r t‖ ≤ ‖φ₂₄'' (mob t)‖ * 32 * rexp (-π * r))
     (hmob_im : ∀ t ∈ Ioo (0 : ℝ) 1, (1 / 2 : ℝ) < (mob t).im) :
@@ -86,7 +89,7 @@ public lemma g_norm_bound_uniform_of {g : ℝ → ℝ → ℂ} {mob : ℝ → �
         gcongr
     _ = 16 * C₀ * rexp (-π) * 2 * rexp (-π * r) := by ring
 
-/-- `‖exp(c i)‖ = 1` for real `c`, in the forms `exp(-π i r)`, `exp(π i r t)` used below. -/
+/-- For real $a$, $\lvert e^{\pi i a}\rvert = 1$. -/
 public lemma norm_cexp_pi_I_mul (a : ℝ) : ‖cexp (π * I * a)‖ = 1 := by
   rw [Complex.norm_exp]; simp
 
@@ -112,7 +115,11 @@ namespace a.IntegralEstimates.I₂
 
 open a.RealIntegrands a.ComplexIntegrands I24Common
 
-/-- The integrand on `Ioo (0, 1)` whose set integral is `I₂₄₂'`. -/
+/-- The integrand on $(0, 1)$ whose integral is the contour piece `I₂₄₂'`: for real $r$ and $t$,
+
+$$g(r, t) = \varphi(-1/(t + i))\,(t + i)^{10}\,e^{-\pi i r}\,e^{\pi i r t}\,e^{-\pi r},$$
+
+where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 @[expose] public noncomputable def g (r t : ℝ) : ℂ :=
   φ₂₄'' (-1 / (t + I)) * (t + I) ^ 10 * cexp (-π * I * r) * cexp (π * I * r * t) * cexp (-π * r)
 
@@ -120,7 +127,10 @@ open a.RealIntegrands a.ComplexIntegrands I24Common
 private lemma I₂₄₂'_eq_integral_g_Ioo (r : ℝ) : I₂₄₂' r = ∫ t in Ioo (0 : ℝ) 1, g r t := by
   simp [I₂₄₂'_eq, intervalIntegral.integral_of_le zero_le_one, g, integral_Ioc_eq_integral_Ioo]
 
-/-- A uniform-in-`r` bound on the integrand `g r t` on `Ioo (0, 1)`. -/
+/-- There is $C_0 > 0$ with $\lvert g(r, t)\rvert \le 2 C_0\,e^{-\pi}\,e^{-\pi r}$ for all real
+$r$ and $t \in (0, 1)$, where
+$g(r, t) = \varphi(-1/(t + i))\,(t + i)^{10}\,e^{-\pi i r}\,e^{\pi i r t}\,e^{-\pi r}$ (`I₂.g`)
+and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma g_norm_bound_uniform :
     ∃ C₀ > 0, ∀ r : ℝ, ∀ t ∈ Ioo (0 : ℝ) 1, ‖g r t‖ ≤ C₀ * rexp (-π) * 2 * rexp (-π * r) :=
   g_norm_bound_uniform_of (fun r t ht => by
@@ -130,7 +140,9 @@ public lemma g_norm_bound_uniform :
     exact norm_ofReal_add_I_pow_ten_le ht)
     MagicFunction.a.IntegralEstimates.I₂.im_parametrisation_lower
 
-/-- Schwartz-style decay estimate for `I₂₄₂'`. -/
+/-- Schwartz-type decay of the contour piece $I_2'$ (`I₂₄₂'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $x^k\,\lVert D^n I_2'(x)\rVert \le C$ for every real
+$x \ge 0$, where $D^n$ is the $n$-th iterated (Fréchet) derivative. -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₂' x‖ ≤ C :=
   decay_of_iteratedDeriv_eq_integral_pow_mul
@@ -163,7 +175,11 @@ namespace a.IntegralEstimates.I₄
 
 open a.RealIntegrands a.ComplexIntegrands I24Common
 
-/-- The integrand on `Ioo (0, 1)` whose set integral is `I₂₄₄'`. -/
+/-- The integrand on $(0, 1)$ whose integral is the contour piece `I₂₄₄'`: for real $r$ and $t$,
+
+$$g(r, t) = -\varphi(-1/(-t + i))\,(-t + i)^{10}\,e^{\pi i r}\,e^{-\pi i r t}\,e^{-\pi r},$$
+
+where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 @[expose] public noncomputable def g : ℝ → ℝ → ℂ := fun r t ↦
   -1 * φ₂₄'' (-1 / (-t + I)) * (-t + I) ^ 10 * cexp (π * I * r) * cexp (-π * I * r * t) *
     cexp (-π * r)
@@ -172,7 +188,10 @@ open a.RealIntegrands a.ComplexIntegrands I24Common
 private lemma I₂₄₄'_eq_integral_g_Ioo (r : ℝ) : I₂₄₄' r = ∫ t in Ioo (0 : ℝ) 1, g r t := by
   simp [I₂₄₄'_eq, intervalIntegral.integral_of_le zero_le_one, g, integral_Ioc_eq_integral_Ioo]
 
-/-- A uniform-in-`r` bound on the integrand `g r t` on `Ioo (0, 1)`. -/
+/-- There is $C_0 > 0$ with $\lvert g(r, t)\rvert \le 2 C_0\,e^{-\pi}\,e^{-\pi r}$ for all real
+$r$ and $t \in (0, 1)$, where
+$g(r, t) = -\varphi(-1/(-t + i))\,(-t + i)^{10}\,e^{\pi i r}\,e^{-\pi i r t}\,e^{-\pi r}$
+(`I₄.g`) and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma g_norm_bound_uniform :
     ∃ C₀ > 0, ∀ r : ℝ, ∀ t ∈ Ioo (0 : ℝ) 1, ‖g r t‖ ≤ C₀ * rexp (-π) * 2 * rexp (-π * r) :=
   g_norm_bound_uniform_of (fun r t ht => by
@@ -182,7 +201,9 @@ public lemma g_norm_bound_uniform :
     exact norm_neg_ofReal_add_I_pow_ten_le ht)
     MagicFunction.a.IntegralEstimates.I₄.im_parametrisation_lower
 
-/-- Schwartz-style decay estimate for `I₂₄₄'`. -/
+/-- Schwartz-type decay of the contour piece $I_4'$ (`I₂₄₄'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $x^k\,\lVert D^n I_4'(x)\rVert \le C$ for every real
+$x \ge 0$, where $D^n$ is the $n$-th iterated (Fréchet) derivative. -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₄' x‖ ≤ C :=
   decay_of_iteratedDeriv_eq_integral_pow_mul
@@ -220,12 +241,18 @@ namespace a.IntegralEstimates.I₃
 
 noncomputable section
 
-/-- The integrand on `Ici 1` obtained from `I₂₄₃'` after the inversion `t ↦ 1/t`. -/
+/-- The integrand on $[1, \infty)$ obtained from the contour piece `I₂₄₃'` by the substitution
+$t = 1/s$: for real $r$ and $s$, $g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{\pi i r}\,e^{-\pi r/s}$,
+where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`) and division by
+$0$ gives $0$. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦ -I
   * φ₂₄'' (I * s) * (s ^ (-12 : ℤ)) * cexp (π * I * r) * cexp (-π * r / s)
 
-/-- The algebraic identity behind the inversion `t ↦ 1/t` in the integrands of `I₂₄₁'`, `I₂₄₃'`
-and `I₂₄₅'`: `-i φ(-1/(it)) t¹⁰ c e^{-πrt} = t⁻² (-i φ(i/t) (1/t)⁻¹² c e^{-πr/(1/t)})`. -/
+/-- The identity for the substitution $t = 1/s$ in the integrands of the contour pieces `I₂₄₁'`,
+`I₂₄₃'` and `I₂₄₅'`: for real $t > 0$, real $r$ and $c \in \mathbb{C}$, the product
+$-i\,\varphi(-1/(i t))\,t^{10}\,c\,e^{-\pi r t}$ equals $\lvert -1/t^2 \rvert$ times
+$-i\,\varphi(i \cdot (1/t))\,(1/t)^{-12}\,c\,e^{-\pi r/(1/t)}$, where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma inv_integrand_eq_integrand {t : ℝ} (ht₀ : 0 < t) (r : ℝ) (phase : ℂ) :
     (-I : ℂ) * φ₂₄'' (-1 / (I * t)) * t ^ 10 * phase * cexp (-π * r * t) =
       |(-1 / t ^ 2)| •
@@ -243,7 +270,9 @@ public lemma inv_integrand_eq_integrand {t : ℝ} (ht₀ : 0 < t) (r : ℝ) (pha
   push_cast
   field_simp
 
-/-- Pointwise bound on `‖g r s‖` on `Ici 1` in terms of `‖φ₂₄'' (I * s)‖`. -/
+/-- For real $r$ and $s \ge 1$, $\lvert g(r, s)\rvert \le \lvert \varphi(i s)\rvert\,e^{-\pi r/s}$,
+where $g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{\pi i r}\,e^{-\pi r/s}$ (`I₃.g`) and $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma norm_g_le (r : ℝ) :
     ∀ x ∈ Ici 1, ‖g r x‖ ≤ ‖φ₂₄'' (I * ↑x)‖ * rexp (-π * r / x) := fun s hs => by
   have hs1 : (1 : ℝ) ≤ s := hs
@@ -268,7 +297,10 @@ namespace a.IntegralEstimates.I₁
 
 noncomputable section
 
-/-- The integrand on `Ici 1` obtained from `I₂₄₁'` after the inversion `t ↦ 1/t`. -/
+/-- The integrand on $[1, \infty)$ obtained from the contour piece `I₂₄₁'` by the substitution
+$t = 1/s$: for real $r$ and $s$, $g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi i r}\,e^{-\pi r/s}$,
+where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`) and division by
+$0$ gives $0$. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦
   -I * φ₂₄'' (I * s) * (s ^ (-12 : ℤ)) * cexp (-π * I * r) * cexp (-π * r / s)
 
@@ -279,7 +311,9 @@ lemma Reconciling_Change_of_Variables (r : ℝ) :
   simpa [mul_assoc, mul_left_comm, mul_comm] using
     (I₃.inv_integrand_eq_integrand (t := t) ht.1 r (cexp (-π * I * r)))
 
-/-- Rewrite `I₂₄₁' r` as an integral of `g r` over `Ici 1`. -/
+/-- For $r \in \mathbb{R}$, the contour piece $I_1'(r)$ (`I₂₄₁'`) equals
+$\int_1^\infty g(r, s)\,ds$, where $g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi i r}\,e^{-\pi r/s}$
+(`I₁.g`) and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public theorem Complete_Change_of_Variables (r : ℝ) :
     I₂₄₁' r = ∫ s in Ici (1 : ℝ), (g r s) :=
   (Reconciling_Change_of_Variables (r := r)).trans <| by
@@ -300,18 +334,25 @@ open a.IntegralEstimates.I₁
 open MathlibExt.Geometry.SpherePacking.MagicFunction.a.Schwartz.I1Decay (integrable_exp_neg_two_pi
   exp_neg_pi_mul_div_le_exp_pi_abs xpow_integral_le_of_Cpow)
 
-/-- The integrand `coeff s ^ n * g r s` of the `n`-th derivative of `I₂₄₁'`, where
-`coeff s = -π (i + 1/s)`. -/
+/-- The integrand of the $n$-th derivative of the contour piece `I₂₄₁'`: for $n \in \mathbb{N}$ and
+real $r$, $s$, $g_n(r, s) = \bigl(-\pi (i + 1/s)\bigr)^n\,g(r, s)$, where
+$g(r, s) = -i\,\varphi(i s)\,s^{-12}\,e^{-\pi i r}\,e^{-\pi r/s}$ (`I₁.g`), $\varphi$ is the kernel
+`φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`) and division by $0$ gives $0$. -/
 @[expose] public def gN (n : ℕ) (r s : ℝ) : ℂ :=
   (MagicFunction.a.Schwartz.I1Decay.coeff s) ^ n * g r s
 
-/-- A positive constant `Cφ` with `‖φ₂₄'' z‖ ≤ Cφ e^{-2π Im z}` for `Im z > 1/2`. -/
+/-- A constant $C_\varphi$, chosen by `exists_pos_norm_φ₂₄''_le`, with $C_\varphi > 0$ and
+$\lvert \varphi(z)\rvert \le C_\varphi\,e^{-2\pi \operatorname{Im} z}$ for every $z \in \mathbb{C}$
+with $\operatorname{Im} z > 1/2$, where $\varphi$ is the kernel `φ₂₄` extended by $0$ outside
+$\mathbb{H}$ (`φ₂₄''`). -/
 public noncomputable def Cφ : ℝ := exists_pos_norm_φ₂₄''_le.choose
 
-/-- `Cφ` is positive. -/
+/-- The constant $C_\varphi$ (`Cφ`) is positive. -/
 public lemma Cφ_pos : 0 < Cφ := exists_pos_norm_φ₂₄''_le.choose_spec.1
 
-/-- Bound `‖φ₂₄'' (I * s)‖ ≤ Cφ e^{-2πs}` for `s ≥ 1`. -/
+/-- For real $s \ge 1$, $\lvert \varphi(i s)\rvert \le C_\varphi\,e^{-2\pi s}$, where $C_\varphi$ is
+the constant `Cφ` and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$
+(`φ₂₄''`). -/
 public lemma norm_φ₂₄''_I_mul_le (s : ℝ) (hs : 1 ≤ s) :
     ‖φ₂₄'' (I * (s : ℂ))‖ ≤ Cφ * rexp (-2 * π * s) := by
   have h := exists_pos_norm_φ₂₄''_le.choose_spec.2 (I * s) (by simp; linarith)
@@ -340,7 +381,8 @@ lemma gN_norm_bound (n : ℕ) (r s : ℝ) (hs : s ∈ Ici (1 : ℝ)) :
       (MagicFunction.a.Schwartz.I1Decay.coeff_norm_le (s := s) hs) n)
       (g_norm_bound (r := r) (s := s) hs) (norm_nonneg _) (by positivity)
 
-/-- Continuity of `s ↦ φ₂₄'' (I * s)` on `Ici 1`. -/
+/-- The function $s \mapsto \varphi(i s)$ is continuous on $[1, \infty)$, where $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma φ₂₄''_I_mul_continuousOn :
     ContinuousOn (fun s : ℝ ↦ φ₂₄'' (I * (s : ℂ))) (Ici (1 : ℝ)) :=
   (continuousOn_const.mul
@@ -349,13 +391,16 @@ public lemma φ₂₄''_I_mul_continuousOn :
       (Ici (1 : ℝ))).congr fun s hs => by
     simp [a.ComplexIntegrands.Φ₆', z₆'_eq_of_mem hs, ← mul_assoc, mul_comm]
 
-/-- Continuity of `s ↦ (s : ℂ) ^ (-12 : ℤ)` on `Ici 1`. -/
+/-- The function $s \mapsto s^{-12}$, with values in $\mathbb{C}$, is continuous on
+$[1, \infty)$. -/
 public lemma zpow_neg_twelve_continuousOn :
     ContinuousOn (fun s : ℝ ↦ (s : ℂ) ^ (-12 : ℤ)) (Ici (1 : ℝ)) :=
   Complex.continuous_ofReal.continuousOn.zpow₀ (-12 : ℤ) fun s hs =>
     Or.inl (by exact_mod_cast (lt_of_lt_of_le (by norm_num) hs).ne')
 
-/-- The integrand `gN n r` is a.e. strongly measurable for `μIciOne`. -/
+/-- For $n \in \mathbb{N}$ and real $r$, the function $s \mapsto g_n(r, s)$ (`gN n r`, with
+$g_n(r, s) = (-\pi (i + 1/s))^n\,g(r, s)$ for the integrand `I₁.g`) is almost everywhere strongly
+measurable for Lebesgue measure restricted to $[1, \infty)$ (`μIciOne`). -/
 public lemma gN_measurable (n : ℕ) (r : ℝ) : AEStronglyMeasurable (gN n r) μIciOne := by
   have hinv : ContinuousOn (fun s : ℝ ↦ (s : ℂ)⁻¹) (Ici (1 : ℝ)) :=
     Complex.continuous_ofReal.continuousOn.inv₀ fun s hs => by
@@ -374,7 +419,9 @@ public lemma gN_measurable (n : ℕ) (r : ℝ) : AEStronglyMeasurable (gN n r) �
     ((by simpa [gN, Pi.mul_def, Pi.pow_def] using (hcoeff.pow n).mul hg :
       ContinuousOn (fun s : ℝ ↦ gN n r s) (Ici (1 : ℝ))).aestronglyMeasurable measurableSet_Ici)
 
-/-- The integrand `gN n r` is integrable for `μIciOne`. -/
+/-- For $n \in \mathbb{N}$ and real $r$, the function $s \mapsto g_n(r, s)$ (`gN n r`, with
+$g_n(r, s) = (-\pi (i + 1/s))^n\,g(r, s)$ for the integrand `I₁.g`) is integrable on $[1, \infty)$
+for Lebesgue measure. -/
 public lemma integrable_gN (n : ℕ) (r : ℝ) : Integrable (gN n r) μIciOne := by
   refine (integrable_exp_neg_two_pi.const_mul ((2 * π) ^ n * (Cφ * rexp (π * |r|)))).mono'
     (gN_measurable (n := n) (r := r)) ?_
@@ -386,7 +433,9 @@ public lemma integrable_gN (n : ℕ) (r : ℝ) : Integrable (gN n r) μIciOne :=
     mul_nonneg (by positivity) (mul_nonneg Cφ_pos.le (Real.exp_pos _).le))
   grind only
 
-/-- The derivative in `r` of `∫ gN n r ∂μIciOne` is `∫ gN (n + 1) r ∂μIciOne`. -/
+/-- For $n \in \mathbb{N}$ and real $r_0$, the function $r \mapsto \int_1^\infty g_n(r, s)\,ds$ has
+derivative $\int_1^\infty g_{n+1}(r_0, s)\,ds$ at $r_0$, where
+$g_n(r, s) = (-\pi (i + 1/s))^n\,g(r, s)$ (`gN`) for the integrand `I₁.g`. -/
 public lemma hasDerivAt_integral_gN (n : ℕ) (r₀ : ℝ) :
     HasDerivAt (fun r : ℝ ↦ ∫ s, gN n r s ∂μIciOne) (∫ s, gN (n + 1) r₀ s ∂μIciOne) r₀ := by
   let R : ℝ := |r₀| + 1
@@ -448,7 +497,9 @@ lemma norm_iteratedDeriv_le (n : ℕ) (x : ℝ) :
             (r := x) (C₀ := Cφ)).const_mul ((2 * π) ^ n)))
         measurableSet_Ici fun s hs => gN_norm_bound (n := n) (r := x) (s := s) hs
 
-/-- Schwartz-style decay estimate for `I₂₄₁'`. -/
+/-- Schwartz-type decay of the contour piece $I_1'$ (`I₂₄₁'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $x^k\,\lVert D^n I_1'(x)\rVert \le C$ for every real
+$x \ge 0$, where $D^n$ is the $n$-th iterated (Fréchet) derivative. -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₁' x‖ ≤ C := fun k n => by
   obtain ⟨Cpow, hCpow⟩ :=
@@ -484,23 +535,34 @@ open SpherePacking.Integration (μIciOne)
 open MathlibExt.Geometry.SpherePacking.MagicFunction.a.IntegralEstimates.I₆
   (integrableOn_B_const)
 
-/-- The integrand on `Ici 1` whose set integral is `I₂₄₆'`. -/
+/-- The integrand on $[1, \infty)$ of the contour piece `I₂₄₆'`: for real $r$ and $t$,
+$g(r, t) = i\,\varphi(i t)\,e^{-\pi r t}$, where $\varphi$ is the kernel `φ₂₄` extended by $0$
+outside $\mathbb{H}$ (`φ₂₄''`). -/
 @[expose] public noncomputable def g : ℝ → ℝ → ℂ := fun r t ↦
   I * φ₂₄'' (I * t) * cexp (-π * r * t)
 
-/-- Rewrite `I₂₄₆' r` as a set integral of `g r` over `Ici 1` (up to the factor `2`). -/
+/-- For $r \in \mathbb{R}$, the contour piece $I_6'(r)$ (`I₂₄₆'`) equals
+$2 \int_{[1, \infty)} g(r, t)\,dt$ (a Lebesgue integral, $0$ when the integrand is not
+integrable), where $g(r, t) = i\,\varphi(i t)\,e^{-\pi r t}$ (`I₆.g`) and $\varphi$ is the kernel
+`φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma I₂₄₆'_eq_integral_g (r : ℝ) : I₂₄₆' r = 2 * ∫ t in Ici (1 : ℝ), g r t := by
   simp [I₂₄₆'_eq, g]
 
-/-- The integrand `coeff t ^ n * g r t` of the `n`-th derivative of `I₂₄₆'`, with
-`coeff t = -π t`. -/
+/-- The integrand of the $n$-th derivative of the contour piece `I₂₄₆'`: for $n \in \mathbb{N}$ and
+real $r$, $t$, $g_n(r, t) = (-\pi t)^n\,g(r, t)$, where $g(r, t) = i\,\varphi(i t)\,e^{-\pi r t}$
+(`I₆.g`) and $\varphi$ is the kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 @[expose] public noncomputable def gN (n : ℕ) (r t : ℝ) : ℂ :=
   (MagicFunction.a.IntegralEstimates.I₆.coeff t) ^ n * g r t
 
-/-- The function `t ↦ φ₂₄'' (I * t)` feeding the shared integrand `SmoothIntegralIciOne.gN`. -/
+/-- The function $t \mapsto \varphi(i t)$ on $\mathbb{R}$, where $\varphi$ is the kernel `φ₂₄`
+extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`); it is the input of the shared integrand
+`SpherePacking.Integration.SmoothIntegralIciOne.gN`. -/
 public noncomputable abbrev hφ : ℝ → ℂ := fun t : ℝ ↦ φ₂₄'' (I * t)
 
-/-- `gN` agrees with the shared integrand `SmoothIntegralIciOne.gN` for `hφ`. -/
+/-- For $n \in \mathbb{N}$ and real $r$, $t$, the integrand
+$g_n(r, t) = (-\pi t)^n\,i\,\varphi(i t)\, e^{-\pi r t}$ (`I₆.gN`) equals the shared integrand
+`SpherePacking.Integration.SmoothIntegralIciOne.gN` for the function $t \mapsto \varphi(i t)$
+(`hφ`), namely $(-\pi t)^n\,i\,\varphi(i t)\,e^{r \cdot (-\pi t)}$. -/
 public lemma gN_eq_sharedGN (n : ℕ) (r t : ℝ) :
     gN n r t = SpherePacking.Integration.SmoothIntegralIciOne.gN (hf := hφ) n r t := by
   simp [gN, MagicFunction.a.IntegralEstimates.I₆.coeff,
@@ -514,7 +576,9 @@ lemma coeff_norm_pow_of_nonneg (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   simp [MagicFunction.a.IntegralEstimates.I₆.coeff, abs_of_nonneg Real.pi_pos.le,
     abs_of_nonneg ht]
 
-/-- The integrand `gN n r` is a.e. strongly measurable on `Ici 1`. -/
+/-- For $n \in \mathbb{N}$ and real $r$, the function $t \mapsto g_n(r, t)$ (`gN n r`, with
+$g_n(r, t) = (-\pi t)^n\,i\,\varphi(i t)\,e^{-\pi r t}$) is almost everywhere strongly measurable
+for Lebesgue measure restricted to $[1, \infty)$ (`μIciOne`). -/
 public lemma aestronglyMeasurable_gN (n : ℕ) (r : ℝ) :
     AEStronglyMeasurable (gN n r) μIciOne := by
   simpa [gN.eq_unfold, μIciOne, Pi.mul_def, Pi.pow_def] using ContinuousOn.aestronglyMeasurable
@@ -526,7 +590,9 @@ public lemma aestronglyMeasurable_gN (n : ℕ) (r : ℝ) :
           ring_nf; simp [I_sq]]; ac_rfl))
     measurableSet_Ici
 
-/-- A uniform-in-`r` bound on the integrand `g r t` on `Ici 1`. -/
+/-- There is $C_0 > 0$ with $\lvert g(r, t)\rvert \le C_0\,e^{-2\pi t}\,e^{-\pi r t}$ for all real
+$r$ and $t \ge 1$, where $g(r, t) = i\,\varphi(i t)\,e^{-\pi r t}$ (`I₆.g`) and $\varphi$ is the
+kernel `φ₂₄` extended by $0$ outside $\mathbb{H}$ (`φ₂₄''`). -/
 public lemma g_norm_bound_uniform :
     ∃ C₀ > 0, ∀ r : ℝ, ∀ t ∈ Ici (1 : ℝ),
       ‖g r t‖ ≤ C₀ * rexp (-2 * π * t) * rexp (-π * r * t) := by
@@ -537,7 +603,9 @@ public lemma g_norm_bound_uniform :
   gcongr
   simpa using hC₀ (I * t) (by simp; linarith)
 
-/-- For `r > -2`, the integrand `gN n r` is integrable on `Ici 1`. -/
+/-- For $n \in \mathbb{N}$ and real $r > -2$, the function $t \mapsto g_n(r, t)$ (`gN n r`, with
+$g_n(r, t) = (-\pi t)^n\,i\,\varphi(i t)\,e^{-\pi r t}$) is integrable on $[1, \infty)$ for
+Lebesgue measure. -/
 public lemma integrable_gN (n : ℕ) (r : ℝ) (hr : -2 < r) : Integrable (gN n r) μIciOne := by
   obtain ⟨C₀, -, hC₀⟩ := g_norm_bound_uniform
   let bound : ℝ → ℝ := fun t ↦ (π ^ n) * (t ^ n * rexp (-(π * (r + 2)) * t)) * C₀
@@ -662,7 +730,9 @@ lemma iteratedDeriv_bound (n : ℕ) :
       rw [MeasureTheory.integral_mul_const (μ := volume.restrict (Ici (1 : ℝ)))]
     _ ≤ (2 * (A + 1)) * rexp (-π * r) := by nlinarith [hA_nonneg, Real.exp_pos (-π * r)]
 
-/-- Schwartz-style decay estimate for `I₂₄₆'`. -/
+/-- Schwartz-type decay of the contour piece $I_6'$ (`I₂₄₆'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $x^k\,\lVert D^n I_6'(x)\rVert \le C$ for every real
+$x \ge 0$, where $D^n$ is the $n$-th iterated (Fréchet) derivative. -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂₄₆' x‖ ≤ C := fun k n ↦ by
   simpa using decay_of_bounding_uniform_norm_iteratedDeriv

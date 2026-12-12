@@ -49,7 +49,8 @@ open Complex Real
 
 noncomputable section
 
-/-- The norm of `q = e^{2πiz}` is `e^{-2π Im z}`. -/
+/-- For $z \in \mathbb{H}$, the nome $q = e^{2\pi i z}$ has norm
+$\lvert e^{2\pi i z}\rvert = e^{-2\pi \operatorname{Im} z}$. -/
 public lemma norm_cexp_two_pi_I_mul (z : ℍ) :
     ‖cexp (2 * π * I * z)‖ = rexp (-2 * π * z.im) := by
   rw [Complex.norm_exp]
@@ -91,8 +92,10 @@ private lemma tprod_one_sub_rexp_pow_pos {r : ℝ} (hr : 0 < r) :
     (summable_log_one_sub_rexp_pow hr)]
   exact Real.exp_pos _
 
-/-- On `Im z > 1/2` the quotient `Δ(z)/e^{2πiz} = ∏_{n ≥ 1} (1 - e^{2πinz})²⁴` is bounded below
-in norm by a positive constant (namely `∏_{n ≥ 1} (1 - e^{-πn})²⁴`). -/
+/-- The modular discriminant $\Delta$ divided by $e^{2\pi i z}$ is bounded away from $0$ on the
+region $\operatorname{Im} z > 1/2$: there is a real $c > 0$ with
+$c \le \lvert \Delta(z) / e^{2\pi i z}\rvert$ for every $z \in \mathbb{H}$ with
+$\operatorname{Im} z > 1/2$. -/
 public theorem exists_lower_bound_norm_Δ_div_cexp :
     ∃ c > 0, ∀ z : ℍ, 1 / 2 < z.im → c ≤ ‖Δ z / cexp (2 * π * I * z)‖ := by
   refine ⟨∏' n : ℕ+, (1 - rexp (-π * n)) ^ 24, tprod_one_sub_rexp_pow_pos Real.pi_pos,
@@ -132,8 +135,12 @@ private theorem exists_lower_bound_norm_Δ :
   rw [norm_div, le_div_iff₀ hq0, hq] at h1
   exact h1
 
-/-- Division by `Δ²` near the cusp [CKMRV, proof of Lemma 2.1]: if
-`‖f z‖ ≤ C e^{-2πn Im z}` for `Im z > 1/2`, then `‖f z / Δ(z)²‖ ≤ C' e^{-2π(n - 2) Im z}` there. -/
+/-- Division by $\Delta^2$ near the cusp [CKMRV, proof of Lemma 2.1]: let
+$f : \mathbb{H} \to \mathbb{C}$ and real $C$, $n$ satisfy
+$\lvert f(z)\rvert \le C e^{-2\pi n \operatorname{Im} z}$ for every
+$z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$. Then there is a real $C'$ with
+$\lvert f(z) / \Delta(z)^2\rvert \le C' e^{-2\pi (n - 2) \operatorname{Im} z}$ for every such $z$,
+where $\Delta$ is the modular discriminant. -/
 public theorem norm_div_Δ_sq_le {f : ℍ → ℂ} {C n : ℝ}
     (hf : ∀ z : ℍ, 1 / 2 < z.im → ‖f z‖ ≤ C * rexp (-2 * π * n * z.im)) :
     ∃ C', ∀ z : ℍ, 1 / 2 < z.im → ‖f z / Δ z ^ 2‖ ≤ C' * rexp (-2 * π * (n - 2) * z.im) := by

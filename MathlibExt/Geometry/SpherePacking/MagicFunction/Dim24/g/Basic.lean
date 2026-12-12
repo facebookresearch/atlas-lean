@@ -84,13 +84,19 @@ noncomputable section
 
 /-! ### The magic function -/
 
-/-- The magic function of [CKMRV, §4] on `ℝ²⁴`:
-`f₂₄ = -(πi/113218560) a₂₄ - (i/(262080π)) b₂₄`. -/
+/-- The magic function of [CKMRV, §4], the Schwartz function on $\mathbb{R}^{24}$
+
+$$f_{24} = -\frac{\pi i}{113218560}\, a_{24} - \frac{i}{262080\,\pi}\, b_{24},$$
+
+where $a_{24}$ (`a₂₄`) and $b_{24}$ (`b₂₄`) are the radial Fourier eigenfunctions of
+eigenvalues $1$ and $-1$ of [CKMRV, (2.6), Lemma 3.1]. -/
 @[expose] public def f₂₄ : 𝓢(ℝ²⁴, ℂ) :=
   (-((π : ℂ) * I) / 113218560) • a₂₄ + (-I / (262080 * (π : ℂ))) • b₂₄
 
-/-- The Fourier transform of the magic function: since `𝓕 a₂₄ = a₂₄` and `𝓕 b₂₄ = -b₂₄`,
-`𝓕 f₂₄ = -(πi/113218560) a₂₄ + (i/(262080π)) b₂₄` [CKMRV, §4]. -/
+/-- The Fourier transform of the magic function $f_{24}$ (`f₂₄`) [CKMRV, §4]:
+
+$$\mathcal{F} f_{24} = -\frac{\pi i}{113218560}\, a_{24} + \frac{i}{262080\,\pi}\, b_{24}.$$
+-/
 public theorem fourier_f₂₄ :
     𝓕 f₂₄ = (-((π : ℂ) * I) / 113218560) • a₂₄ - (-I / (262080 * (π : ℂ))) • b₂₄ := by
   rw [show 𝓕 f₂₄ = FourierTransform.fourierCLE ℂ (SchwartzMap ℝ²⁴ ℂ) f₂₄ from by simp]
@@ -102,15 +108,15 @@ private lemma coeff_mul_a₂₄_zero :
   rw [div_mul_div_comm, div_eq_one_iff_eq (mul_ne_zero (by norm_num) hπ)]
   linear_combination (-113218560 * (π : ℂ)) * I_sq
 
-/-- Normalisation of the magic function at the origin: if `a₂₄ 0 = 113218560 i / π`
-[CKMRV, §2], then `f₂₄ 0 = 1` (using `b₂₄ 0 = 0`) [CKMRV, §4]. -/
+/-- Normalisation of the magic function at the origin: if $a_{24}(0) = 113218560\, i/\pi$
+[CKMRV, §2], then $f_{24}(0) = 1$ [CKMRV, §4]. -/
 public theorem f₂₄_zero_of (ha : a₂₄ 0 = 113218560 * I / π) : f₂₄ 0 = 1 := by
   simp only [f₂₄, add_apply, smul_apply, smul_eq_mul, ha, b₂₄_zero,
     mul_zero, add_zero]
   exact coeff_mul_a₂₄_zero
 
 /-- Normalisation of the Fourier transform of the magic function at the origin: if
-`a₂₄ 0 = 113218560 i / π` [CKMRV, §2], then `𝓕 f₂₄ 0 = 1` (using `b₂₄ 0 = 0`) [CKMRV, §4]. -/
+$a_{24}(0) = 113218560\, i/\pi$ [CKMRV, §2], then $(\mathcal{F} f_{24})(0) = 1$ [CKMRV, §4]. -/
 public theorem fourier_f₂₄_zero_of (ha : a₂₄ 0 = 113218560 * I / π) : 𝓕 f₂₄ 0 = 1 := by
   rw [fourier_f₂₄]
   simp only [sub_apply, smul_apply, smul_eq_mul, ha, b₂₄_zero,
@@ -119,20 +125,32 @@ public theorem fourier_f₂₄_zero_of (ha : a₂₄ 0 = 113218560 * I / π) : �
 
 /-! ### The Laplace kernels -/
 
-/-- The kernel of the Laplace representation of `f₂₄`:
-`A₂₄ t = t¹⁰ φ(i/t) - (432/π²) ψ_I(it)` (real parts). It is `28304640 / π` times the kernel
-`A` of [CKMRV, §4]; we only use it for `t > 0`. -/
+/-- The kernel of the Laplace representation of $f_{24}$: for real $t$,
+
+$$A_{24}(t) = t^{10} \operatorname{Re} \varphi(i/t)
+- \frac{432}{\pi^2} \operatorname{Re} \psi_I(it),$$
+
+where $\varphi$ (`φ₂₄`) and $\psi_I$ (`ψI₂₄`) are the forms of [CKMRV, (2.1), (3.1)], each
+extended by $0$ outside $\mathbb{H}$ (so $A_{24}(t) = 0$ for $t \le 0$). For $t > 0$ it is
+$28304640/\pi$ times the kernel $A$ of [CKMRV, §4]. -/
 @[expose] public def A₂₄ (t : ℝ) : ℝ :=
   t ^ 10 * (φ₂₄'' (I / t)).re - 432 / π ^ 2 * (ψI₂₄' (I * t)).re
 
-/-- The kernel of the Laplace representation of `𝓕 f₂₄`:
-`B₂₄ t = t¹⁰ φ(i/t) + (432/π²) ψ_I(it)` (real parts). It is `28304640 / π` times the kernel
-`B` of [CKMRV, (4.3)]; we only use it for `t > 0`. -/
+/-- The kernel of the Laplace representation of $\mathcal{F} f_{24}$: for real $t$,
+
+$$B_{24}(t) = t^{10} \operatorname{Re} \varphi(i/t)
++ \frac{432}{\pi^2} \operatorname{Re} \psi_I(it),$$
+
+where $\varphi$ (`φ₂₄`) and $\psi_I$ (`ψI₂₄`) are the forms of [CKMRV, (2.1), (3.1)], each
+extended by $0$ outside $\mathbb{H}$ (so $B_{24}(t) = 0$ for $t \le 0$). For $t > 0$ it is
+$28304640/\pi$ times the kernel $B$ of [CKMRV, (4.3)]. -/
 @[expose] public def B₂₄ (t : ℝ) : ℝ :=
   t ^ 10 * (φ₂₄'' (I / t)).re + 432 / π ^ 2 * (ψI₂₄' (I * t)).re
 
-/-- The main term of `B₂₄` at infinity, `m₂₄ t = (725760/π) e^{2πt} (t - 10/(3π))`; it is
-`28304640 / π` times `(1/39) t e^{2πt} - (10/(117π)) e^{2πt}` of [CKMRV, p. 13]. -/
+/-- The main term of $B_{24}$ at infinity: for real $t$,
+$m_{24}(t) = \frac{725760}{\pi} e^{2\pi t} \left(t - \frac{10}{3\pi}\right)$. It is
+$28304640/\pi$ times $\frac{1}{39} t e^{2\pi t} - \frac{10}{117\pi} e^{2\pi t}$ of
+[CKMRV, p. 13]. -/
 @[expose] public def m₂₄ (t : ℝ) : ℝ :=
   725760 / π * Real.exp (2 * π * t) * (t - 10 / (3 * π))
 
@@ -161,18 +179,26 @@ private lemma re_ψI₂₄'_I_mul {t : ℝ} (ht : 0 < t) :
       ((t ^ 10 * G₂₄Real (1 / t) / ΔReal (1 / t) ^ 2 : ℝ) : ℂ) by
     simp only [G₂₄Real, ΔReal]; push_cast; ring, ofReal_re]
 
-/-- [CKMRV, §4] For `t > 0`,
-`A₂₄ t = t¹⁰ (-F₂₄(i/t) - (432/π²) G₂₄(i/t)) / Δ(i/t)²`, using `φ = -F₂₄/Δ²`,
-`ψ_I(it) = -t¹⁰ ψ_S(i/t)` and `G₂₄ = -Δ² ψ_S`. -/
+/-- [CKMRV, §4] For $t > 0$,
+
+$$A_{24}(t) = \frac{t^{10} \left(-F_{24}(i/t) - \frac{432}{\pi^2} G_{24}(i/t)\right)}
+{\Delta(i/t)^2},$$
+
+where $F_{24} = -\Delta^2 \varphi$ (`F₂₄`) and $G_{24} = -\Delta^2 \psi_S$ (`G₂₄`), and
+$F_{24}$, $G_{24}$, $\Delta$ stand for the real parts of their values on the imaginary axis. -/
 public theorem A₂₄_eq_FG_div_Delta {t : ℝ} (ht : 0 < t) :
     A₂₄ t = t ^ 10 * (-(F₂₄Real (1 / t)) - 432 * π ^ (-2 : ℤ) * G₂₄Real (1 / t)) /
       ΔReal (1 / t) ^ 2 := by
   rw [A₂₄, re_φ₂₄''_I_div ht, re_ψI₂₄'_I_mul ht, zpow_neg, zpow_two]
   ring
 
-/-- [CKMRV, §4] For `t > 0`,
-`B₂₄ t = t¹⁰ (-F₂₄(i/t) + (432/π²) G₂₄(i/t)) / Δ(i/t)²`, using `φ = -F₂₄/Δ²`,
-`ψ_I(it) = -t¹⁰ ψ_S(i/t)` and `G₂₄ = -Δ² ψ_S`. -/
+/-- [CKMRV, §4] For $t > 0$,
+
+$$B_{24}(t) = \frac{t^{10} \left(-F_{24}(i/t) + \frac{432}{\pi^2} G_{24}(i/t)\right)}
+{\Delta(i/t)^2},$$
+
+where $F_{24} = -\Delta^2 \varphi$ (`F₂₄`) and $G_{24} = -\Delta^2 \psi_S$ (`G₂₄`), and
+$F_{24}$, $G_{24}$, $\Delta$ stand for the real parts of their values on the imaginary axis. -/
 public theorem B₂₄_eq_FG_div_Delta {t : ℝ} (ht : 0 < t) :
     B₂₄ t = t ^ 10 * (-(F₂₄Real (1 / t)) + 432 * π ^ (-2 : ℤ) * G₂₄Real (1 / t)) /
       ΔReal (1 / t) ^ 2 := by
@@ -181,22 +207,23 @@ public theorem B₂₄_eq_FG_div_Delta {t : ℝ} (ht : 0 < t) :
 
 private lemma ΔReal_pos {s : ℝ} (hs : 0 < s) : 0 < ΔReal s := Delta_imag_axis_pos.2 s hs
 
-/-- [CKMRV, (4.1)] The kernel `A₂₄` is negative on `t > 0`, by `F₂₄ + (432/π²) G₂₄ > 0`. -/
+/-- [CKMRV, (4.1)] The kernel $A_{24}$ (`A₂₄`) is negative: $A_{24}(t) < 0$ for every $t > 0$. -/
 public theorem A₂₄_neg {t : ℝ} (ht : 0 < t) : A₂₄ t < 0 := by
   have hs : 0 < 1 / t := one_div_pos.2 ht
   rw [A₂₄_eq_FG_div_Delta ht]
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (pow_pos ht 10)
     (by linarith [FG₂₄_inequality_1 hs])) (pow_pos (ΔReal_pos hs) 2)
 
-/-- [CKMRV, (4.4)] The kernel `B₂₄` is positive on `t > 0`, by `F₂₄ - (432/π²) G₂₄ < 0`. -/
+/-- [CKMRV, (4.4)] The kernel $B_{24}$ (`B₂₄`) is positive: $B_{24}(t) > 0$ for every $t > 0$. -/
 public theorem B₂₄_pos {t : ℝ} (ht : 0 < t) : 0 < B₂₄ t := by
   have hs : 0 < 1 / t := one_div_pos.2 ht
   rw [B₂₄_eq_FG_div_Delta ht]
   exact div_pos (mul_pos (pow_pos ht 10) (by linarith [FG₂₄_inequality_2 hs]))
     (pow_pos (ΔReal_pos hs) 2)
 
-/-- [CKMRV, (4.5), Lemma A.3] For `t ≥ 1`, `m₂₄ t < B₂₄ t`, that is
-`B(t) > (1/39) t e^{2πt} - (10/(117π)) e^{2πt}` in the normalisation of [CKMRV, §4]. -/
+/-- [CKMRV, (4.5), Lemma A.3] For $t \ge 1$, $m_{24}(t) < B_{24}(t)$, that is
+$B(t) > \frac{1}{39} t e^{2\pi t} - \frac{10}{117\pi} e^{2\pi t}$ in the normalisation of
+[CKMRV, §4]. -/
 public theorem m₂₄_lt_B₂₄ {t : ℝ} (ht : 1 ≤ t) : m₂₄ t < B₂₄ t := by
   rw [B₂₄_eq_FG_div_Delta (by linarith)]
   exact B₂₄_gt_main ht
@@ -228,9 +255,13 @@ private lemma hasDerivAt_affine_mul_exp {c : ℝ} (hc : c ≠ 0) (α β t : ℝ)
     ((hasDerivAt_id' t).const_mul c).neg.exp
   exact (h1.mul h2).congr_deriv (by field_simp; ring)
 
-/-- [CKMRV, p. 13] For `u > 2`, the Laplace transform of `m₂₄` on `(1, ∞)` is
-`∫_{t > 1} m₂₄ t e^{-πut} dt = 241920 ((10 - 3π)(2 - u) + 3) / (π³ (u - 2)²) · e^{-π(u-2)}`,
-that is `28304640 / π` times `((10 - 3π)(2 - u) + 3) / (117 π² (u - 2)²) · e^{-π(u-2)}`. -/
+/-- [CKMRV, p. 13] For $u > 2$, the Laplace transform of $m_{24}$ (`m₂₄`) on $(1, \infty)$ is
+
+$$\int_1^\infty m_{24}(t)\, e^{-\pi u t}\, dt
+= \frac{241920\,\big((10 - 3\pi)(2 - u) + 3\big)}{\pi^3 (u - 2)^2}\, e^{-\pi (u - 2)},$$
+
+that is $28304640/\pi$ times
+$\frac{(10 - 3\pi)(2 - u) + 3}{117 \pi^2 (u - 2)^2}\, e^{-\pi(u-2)}$. -/
 public theorem integral_m₂₄_Ioi {u : ℝ} (hu : 2 < u) :
     ∫ t in Set.Ioi (1 : ℝ), m₂₄ t * Real.exp (-π * u * t) =
       241920 * ((10 - 3 * π) * (2 - u) + 3) / (π ^ 3 * (u - 2) ^ 2) *

@@ -284,8 +284,10 @@ private theorem norm_φ₂₄₂_le :
 
 /-! ### The kernels `ψ` -/
 
-/-- Exponential decay of `ψ_S` at the cusp [CKMRV, (3.2)]: `‖ψ_S(z)‖ ≤ C e^{-π Im z}` for
-`Im z > 1/2`. -/
+/-- Exponential decay of $\psi_S$ at the cusp [CKMRV, (3.2)]: for
+$\psi_S = -(7 H_2^5 H_4^2 + 7 H_2^6 H_4 + 2 H_2^7)/\Delta^2$ (`ψS₂₄`), there is a real $C$ with
+$\lvert \psi_S(z)\rvert \le C e^{-\pi \operatorname{Im} z}$ for every $z \in \mathbb{H}$ with
+$\operatorname{Im} z > 1/2$. -/
 public theorem norm_ψS₂₄_le :
     ∃ C, ∀ z : ℍ, 1 / 2 < z.im → ‖ψS₂₄ z‖ ≤ C * Real.exp (-π * z.im) := by
   obtain ⟨C, hC⟩ := exists_bound_div_Δ_sq approxOn_num_ψS₂₄
@@ -419,15 +421,20 @@ private theorem exists_bound_φ₂₄₂''_I_mul_sub :
   rw [show φ₂₄₂'' (I * t) = φ₂₄₂ (axisPt t h0) from φ₂₄₂''_coe (axisPt t h0), hm]
   exact h
 
-/-- The main term `p(t)` of [CKMRV, (2.9)]:
-`p(t) = -(864/π²) e^{4πt} + (725760/π) t e^{2πt} - (2218752/π²) e^{2πt} + (113218560/π) t
-- 223140096/π²`. -/
+/-- The main term $p$ of [CKMRV, (2.9)]: the real function
+$p(t) = -\frac{864}{\pi^2} e^{4\pi t} + \frac{725760}{\pi}\, t\, e^{2\pi t} -
+\frac{2218752}{\pi^2} e^{2\pi t} + \frac{113218560}{\pi}\, t - \frac{223140096}{\pi^2}$
+of real $t$. -/
 @[expose] public def p₂₄ (t : ℝ) : ℝ :=
   -(864 / π ^ 2) * Real.exp (4 * π * t) + 725760 / π * t * Real.exp (2 * π * t) -
     2218752 / π ^ 2 * Real.exp (2 * π * t) + 113218560 / π * t - 223140096 / π ^ 2
 
-/-- [CKMRV, (2.9)]: `t¹⁰ φ(i/t) = p(t) + O(t² e^{-2πt})`; precisely, there is `C` with
-`‖t¹⁰ φ(i/t) - p(t)‖ ≤ C t² e^{-2πt}` for all `t ≥ 1`. -/
+/-- [CKMRV, (2.9)]: $t^{10} \varphi(i/t) = p(t) + O(t^2 e^{-2\pi t})$; precisely, there is a real
+$C$ with $\lvert t^{10} \varphi(i/t) - p(t)\rvert \le C t^2 e^{-2\pi t}$ for every real $t \ge 1$.
+Here $p$ is `p₂₄` and $\varphi$ is the kernel
+$\varphi = \big(25 E_4^4 - 49 E_6^2 E_4 + 48 E_6 E_4^2 E_2 + (-49 E_4^3 + 25 E_6^2) E_2^2\big)
+/ \Delta^2$ (`φ₂₄`), evaluated through its extension `φ₂₄''` to $\mathbb{C}$ by $0$ off
+$\mathbb{H}$ (note $i/t \in \mathbb{H}$). -/
 public theorem exists_bound_t10_phi_sub_p :
     ∃ C, ∀ t : ℝ, 1 ≤ t →
       ‖(t : ℂ) ^ 10 * φ₂₄'' (I / t) - p₂₄ t‖ ≤ C * t ^ 2 * Real.exp (-2 * π * t) := by
@@ -478,8 +485,10 @@ public theorem exists_bound_t10_phi_sub_p :
         · exact hB₂.trans (le_mul_of_one_le_left hc₂ h1t2)
     _ = (|C₀| + |C₁| + |C₂|) * t ^ 2 * e := by ring
 
-/-- [CKMRV, (2.3)]: `φ(i/t) = O(t⁻¹⁰ e^{4πt})` as `t → ∞`; precisely, there is `C` with
-`‖t¹⁰ φ(i/t)‖ ≤ C e^{4πt}` for all `t ≥ 1`. -/
+/-- [CKMRV, (2.3)]: $\varphi(i/t) = O(t^{-10} e^{4\pi t})$ as $t \to \infty$; precisely, there is a
+real $C$ with $\lvert t^{10} \varphi(i/t)\rvert \le C e^{4\pi t}$ for every real $t \ge 1$, where
+$\varphi$ is the kernel `φ₂₄`, evaluated through its extension `φ₂₄''` to $\mathbb{C}$ by $0$ off
+$\mathbb{H}$. -/
 public theorem exists_bound_t10_phi_I_div :
     ∃ C, ∀ t : ℝ, 1 ≤ t → ‖(t : ℂ) ^ 10 * φ₂₄'' (I / t)‖ ≤ C * Real.exp (4 * π * t) := by
   obtain ⟨C, hC⟩ := exists_bound_t10_phi_sub_p
@@ -543,7 +552,9 @@ private theorem exists_bound_phi_I_div_small :
   convert h using 3
   ring
 
-/-- `ψ_S(it) = O(e^{-πt})` for `t > 1/2` [CKMRV, (3.2)]. -/
+/-- [CKMRV, (3.2)]: there is a real $C$ with $\lvert \psi_S(it)\rvert \le C e^{-\pi t}$ for every
+real $t > 1/2$, where $\psi_S = -(7 H_2^5 H_4^2 + 7 H_2^6 H_4 + 2 H_2^7)/\Delta^2$ (`ψS₂₄`),
+evaluated through its extension `ψS₂₄'` to $\mathbb{C}$ by $0$ off $\mathbb{H}$. -/
 public theorem exists_bound_psiS_I_mul :
     ∃ C, ∀ t : ℝ, 1 / 2 < t → ‖ψS₂₄' (I * t)‖ ≤ C * Real.exp (-π * t) := by
   obtain ⟨C, hC⟩ := norm_ψS₂₄_le
@@ -552,8 +563,11 @@ public theorem exists_bound_psiS_I_mul :
   have h := hC (axisPt t h0) (by rw [im_axisPt]; exact ht)
   rwa [im_axisPt, ← ψS₂₄'_coe] at h
 
-/-- [CKMRV, p. 10]: `ψ_I(it) = 2 e^{4πt} - 464 e^{2πt} + 172128 + O(e^{-πt})`; precisely, there is
-`C` with `‖ψ_I(it) - (2 e^{4πt} - 464 e^{2πt} + 172128)‖ ≤ C e^{-πt}` for all `t ≥ 1`. -/
+/-- [CKMRV, p. 10]: $\psi_I(it) = 2 e^{4\pi t} - 464 e^{2\pi t} + 172128 + O(e^{-\pi t})$;
+precisely, there is a real $C$ with
+$\lvert \psi_I(it) - (2 e^{4\pi t} - 464 e^{2\pi t} + 172128)\rvert \le C e^{-\pi t}$ for every
+real $t \ge 1$, where $\psi_I = (7 H_4^5 H_2^2 + 7 H_4^6 H_2 + 2 H_4^7)/\Delta^2$ (`ψI₂₄`),
+evaluated through its extension `ψI₂₄'` to $\mathbb{C}$ by $0$ off $\mathbb{H}$. -/
 public theorem exists_bound_psiI_sub_main :
     ∃ C, ∀ t : ℝ, 1 ≤ t →
       ‖ψI₂₄' (I * t) - (2 * Real.exp (4 * π * t) - 464 * Real.exp (2 * π * t) + 172128)‖ ≤
@@ -572,8 +586,10 @@ public theorem exists_bound_psiI_sub_main :
   rw [show ψI₂₄' (I * t) = ψI₂₄ (axisPt t h0) from ψI₂₄'_coe (axisPt t h0), hm]
   exact h
 
-/-- [CKMRV, (3.3)]: `ψ_I(it) = O(e^{4πt})` as `t → ∞`; precisely, there is `C` with
-`‖ψ_I(it)‖ ≤ C e^{4πt}` for all `t > 1/2`. -/
+/-- [CKMRV, (3.3)]: $\psi_I(it) = O(e^{4\pi t})$ as $t \to \infty$; precisely, there is a real $C$
+with $\lvert \psi_I(it)\rvert \le C e^{4\pi t}$ for every real $t > 1/2$, where
+$\psi_I = (7 H_4^5 H_2^2 + 7 H_4^6 H_2 + 2 H_4^7)/\Delta^2$ (`ψI₂₄`), evaluated through its
+extension `ψI₂₄'` to $\mathbb{C}$ by $0$ off $\mathbb{H}$. -/
 public theorem exists_bound_psiI_I_mul :
     ∃ C, ∀ t : ℝ, 1 / 2 < t → ‖ψI₂₄' (I * t)‖ ≤ C * Real.exp (4 * π * t) := by
   obtain ⟨C, hC⟩ := norm_ψI₂₄_le
@@ -582,8 +598,10 @@ public theorem exists_bound_psiI_I_mul :
   have h := hC (axisPt t h0) (by rw [im_axisPt]; exact ht)
   rwa [im_axisPt, ← ψI₂₄'_coe] at h
 
-/-- [CKMRV, (3.4)]: `ψ_I(it) = O(t¹⁰ e^{-π/t})` as `t → 0`; precisely, there is `C` with
-`‖ψ_I(it)‖ ≤ C t¹⁰ e^{-π/t}` for all `0 < t < 2`. -/
+/-- [CKMRV, (3.4)]: $\psi_I(it) = O(t^{10} e^{-\pi/t})$ as $t \to 0$; precisely, there is a real
+$C$ with $\lvert \psi_I(it)\rvert \le C t^{10} e^{-\pi/t}$ for every real $t$ with $0 < t < 2$,
+where $\psi_I = (7 H_4^5 H_2^2 + 7 H_4^6 H_2 + 2 H_4^7)/\Delta^2$ (`ψI₂₄`), evaluated through its
+extension `ψI₂₄'` to $\mathbb{C}$ by $0$ off $\mathbb{H}$. -/
 public theorem exists_bound_psiI_I_mul_small :
     ∃ C, ∀ t : ℝ, 0 < t → t < 2 → ‖ψI₂₄' (I * t)‖ ≤ C * t ^ 10 * Real.exp (-π / t) := by
   obtain ⟨C, hC⟩ := exists_bound_psiS_I_mul
@@ -605,19 +623,29 @@ private lemma extend_bound {F : ℍ → ℂ} {G : ℂ → ℂ}
   rw [hG z h0]
   exact hF ⟨z, h0⟩ hz
 
-/-- `‖φ₂₄''(z)‖ ≤ C e^{-2π Im z}` for `z ∈ ℂ` with `Im z > 1/2` (see `norm_φ₂₄_le`). -/
+/-- Let `φ₂₄''` be the extension to $\mathbb{C}$, by $0$ off $\mathbb{H}$, of the kernel
+$\varphi$ (`φ₂₄`) of [CKMRV, (2.1)]. There is a real $C$ with
+$\lvert \varphi(z)\rvert \le C e^{-2\pi \operatorname{Im} z}$ for every $z \in \mathbb{C}$ with
+$\operatorname{Im} z > 1/2$. -/
 public theorem norm_φ₂₄''_le :
     ∃ C, ∀ z : ℂ, 1 / 2 < z.im → ‖φ₂₄'' z‖ ≤ C * Real.exp (-2 * π * z.im) := by
   obtain ⟨C, hC⟩ := norm_φ₂₄_le
   exact ⟨C, extend_bound (fun z hz => by simp [φ₂₄'', hz]) hC⟩
 
-/-- `‖φ₂₄₁''(z)‖ ≤ C e^{2π Im z}` for `z ∈ ℂ` with `Im z > 1/2` (see `norm_φ₂₄₁_le`). -/
+/-- Let `φ₂₄₁''` be the extension to $\mathbb{C}$, by $0$ off $\mathbb{H}$, of
+$\varphi_1 = -\frac{6i}{\pi} \cdot \frac{48 E_6 E_4^2}{\Delta^2} -
+\frac{12i}{\pi} \cdot \frac{E_2 (-49 E_4^3 + 25 E_6^2)}{\Delta^2}$ (`φ₂₄₁`). There is a real $C$
+with $\lvert \varphi_1(z)\rvert \le C e^{2\pi \operatorname{Im} z}$ for every $z \in \mathbb{C}$
+with $\operatorname{Im} z > 1/2$. -/
 public theorem norm_φ₂₄₁''_le :
     ∃ C, ∀ z : ℂ, 1 / 2 < z.im → ‖φ₂₄₁'' z‖ ≤ C * Real.exp (2 * π * z.im) := by
   obtain ⟨C, hC⟩ := norm_φ₂₄₁_le
   exact ⟨C, extend_bound (fun z hz => by simp [φ₂₄₁'', hz]) hC⟩
 
-/-- `‖φ₂₄₂''(z)‖ ≤ C e^{4π Im z}` for `z ∈ ℂ` with `Im z > 1/2` (see `norm_φ₂₄₂_le`). -/
+/-- Let `φ₂₄₂''` be the extension to $\mathbb{C}$, by $0$ off $\mathbb{H}$, of
+$\varphi_2 = -36 (-49 E_4^3 + 25 E_6^2)/(\pi^2 \Delta^2)$ (`φ₂₄₂`). There is a real $C$ with
+$\lvert \varphi_2(z)\rvert \le C e^{4\pi \operatorname{Im} z}$ for every $z \in \mathbb{C}$ with
+$\operatorname{Im} z > 1/2$. -/
 public theorem norm_φ₂₄₂''_le :
     ∃ C, ∀ z : ℂ, 1 / 2 < z.im → ‖φ₂₄₂'' z‖ ≤ C * Real.exp (4 * π * z.im) := by
   obtain ⟨C, hC⟩ := norm_φ₂₄₂_le
@@ -635,7 +663,10 @@ private theorem norm_ψI₂₄'_le :
   obtain ⟨C, hC⟩ := norm_ψI₂₄_le
   exact ⟨C, extend_bound (fun z hz => by simp [ψI₂₄', hz]) hC⟩
 
-/-- `‖ψT₂₄'(z)‖ ≤ C e^{4π Im z}` for `z ∈ ℂ` with `Im z > 1/2` (see `norm_ψT₂₄_le`). -/
+/-- Let `ψT₂₄'` be the extension to $\mathbb{C}$, by $0$ off $\mathbb{H}$, of
+$\psi_T = (7 H_3^5 H_2^2 - 7 H_3^6 H_2 + 2 H_3^7)/\Delta^2$ (`ψT₂₄`). There is a real $C$ with
+$\lvert \psi_T(z)\rvert \le C e^{4\pi \operatorname{Im} z}$ for every $z \in \mathbb{C}$ with
+$\operatorname{Im} z > 1/2$. -/
 public theorem norm_ψT₂₄'_le :
     ∃ C, ∀ z : ℂ, 1 / 2 < z.im → ‖ψT₂₄' z‖ ≤ C * Real.exp (4 * π * z.im) := by
   obtain ⟨C, hC⟩ := norm_ψT₂₄_le

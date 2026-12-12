@@ -56,18 +56,20 @@ open SchwartzMap MeasureTheory Real Metric
 
 local notation "ℝ²⁴" => EuclideanSpace ℝ (Fin 24)
 
-/-- The scaled magic function `x ↦ f₂₄ (2 • x)`, the Cohn–Elkies function for `ℝ²⁴` with
-separation `1`. -/
+/-- The scaled magic function $x \mapsto f_{24}(2x)$, a Schwartz function on $\mathbb{R}^{24}$,
+where $f_{24}$ is the magic function `f₂₄` of [CKMRV, §4]: the Cohn–Elkies function for
+$\mathbb{R}^{24}$ with separation $1$. -/
 @[expose] public noncomputable def scaledMagic₂₄ : 𝓢(ℝ²⁴, ℂ) :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
     (LinearEquiv.smulOfNeZero (K := ℝ) (M := ℝ²⁴) 2 two_ne_zero).toContinuousLinearEquiv f₂₄
 
-/-- `scaledMagic₂₄ x = f₂₄ (2 • x)`. -/
+/-- For $x \in \mathbb{R}^{24}$, `scaledMagic₂₄` takes the value $f_{24}(2x)$ at $x$. -/
 public theorem scaledMagic₂₄_apply (x : ℝ²⁴) : scaledMagic₂₄ x = f₂₄ ((2 : ℝ) • x) := by
   simp [scaledMagic₂₄]
 
-/-- The Fourier transform of the scaled magic function:
-`𝓕 scaledMagic₂₄ x = 2⁻²⁴ • 𝓕 f₂₄ (2⁻¹ • x)`. -/
+/-- The Fourier transform of the scaled magic function: for $x \in \mathbb{R}^{24}$, the Fourier
+transform $\mathcal{F}$ (with $\mathcal{F}g(\xi) = \int g(y)\, e^{-2\pi i \langle y, \xi \rangle}\,
+dy$) of `scaledMagic₂₄` is $2^{-24}\, \mathcal{F}f_{24}(x/2)$ at $x$. -/
 public theorem fourier_scaledMagic₂₄_apply (x : ℝ²⁴) :
     𝓕 scaledMagic₂₄ x = ((2 : ℝ) ^ 24)⁻¹ • 𝓕 f₂₄ ((2⁻¹ : ℝ) • x) := by
   rw [scaledMagic₂₄, MathlibExt.Fourier.fourier_comp_smulOfNeZero_apply,
@@ -94,8 +96,9 @@ private noncomputable def scaledMagic₂₄Admissible : PackingBounds.FullAdmiss
     rw [norm_smul, Real.norm_of_nonneg zero_le_two, mul_pow]
     nlinarith [mul_le_mul hx hx zero_le_one (norm_nonneg x)]
 
-/-- **Optimal sphere packing in dimension 24** [CKMRV, Theorem 1.1]: the optimal density `Δ 24`
-of packings of open unit balls in `ℝ²⁴` is `π¹²/12!`. -/
+/-- **Optimal sphere packing in dimension 24** [CKMRV, Theorem 1.1]: the optimal density
+$\Delta(24)$, the supremum of the densities of all packings of open unit balls in
+$\mathbb{R}^{24}$, is $\pi^{12}/12!$. -/
 public theorem optimalDensity_twentyFour :
     MathlibExt.Geometry.KeplerPackingComparison.Δ 24 =
       Real.pi ^ 12 / (Nat.factorial 12 : ℝ) := by

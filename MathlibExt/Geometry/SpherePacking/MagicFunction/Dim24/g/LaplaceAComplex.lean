@@ -58,8 +58,11 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction.g.CohnElkies.IntegralReps
 
 noncomputable section
 
-/-- If `g` is continuous and bounded on `[1, ∞)`, then `u ↦ ∫_{t ≥ 1} g(t) e^{u(-πt)} dt` is
-holomorphic on the right half-plane. -/
+/-- Let $g : \mathbb{R} \to \mathbb{C}$ be continuous on $[1, \infty)$ with
+$\lvert g(t)\rvert \le M$ for all $t \ge 1$. Then
+$u \mapsto \int_{[1, \infty)} g(t)\, e^{u (-\pi t)}\, dt$ is complex
+differentiable at every point of the right half-plane
+$\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$. -/
 public lemma differentiableOn_integral_Ici_one_mul_exp {g : ℝ → ℂ} {M : ℝ}
     (hg_cont : ContinuousOn g (Ici (1 : ℝ))) (hg_bound : ∀ t : ℝ, 1 ≤ t → ‖g t‖ ≤ M) :
     DifferentiableOn ℂ (fun u => ∫ t in Ici (1 : ℝ), g t * cexp (u * (-(π : ℂ) * (t : ℂ))))
@@ -142,41 +145,54 @@ public lemma differentiableOn_integral_Ici_one_mul_exp {g : ℝ → ℂ} {M : �
 
 /-! ### The complexified pieces -/
 
-/-- The piece `I₂₄₁'` with a complex parameter `u`. -/
+/-- The piece `I₂₄₁'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 (-i)\, \varphi(-1/(it))\, t^{10} e^{-\pi i u} e^{-\pi u t}\, dt$, where $\varphi$
+(`φ₂₄''`) is extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def I₂₄₁'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, -I * φ₂₄'' (-1 / (I * t)) * (t : ℂ) ^ 10 * cexp (-π * I * u) *
     cexp (-π * u * t)
 
-/-- The piece `I₂₄₂'` with a complex parameter `u`. -/
+/-- The piece `I₂₄₂'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 \varphi(-1/(t+i))\, (t+i)^{10} e^{-\pi i u} e^{\pi i u t} e^{-\pi u}\, dt$, where
+$\varphi$ (`φ₂₄''`) is extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def I₂₄₂'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, φ₂₄'' (-1 / (t + I)) * ((t : ℂ) + I) ^ 10 * cexp (-π * I * u) *
     cexp (π * I * u * t) * cexp (-π * u)
 
-/-- The piece `I₂₄₃'` with a complex parameter `u`. -/
+/-- The piece `I₂₄₃'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 (-i)\, \varphi(-1/(it))\, t^{10} e^{\pi i u} e^{-\pi u t}\, dt$, where $\varphi$
+(`φ₂₄''`) is extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def I₂₄₃'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, -I * φ₂₄'' (-1 / (I * t)) * (t : ℂ) ^ 10 * cexp (π * I * u) *
     cexp (-π * u * t)
 
-/-- The piece `I₂₄₄'` with a complex parameter `u`. -/
+/-- The piece `I₂₄₄'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 (-1)\, \varphi(-1/(i - t))\, (i - t)^{10} e^{\pi i u} e^{-\pi i u t} e^{-\pi u}\, dt$,
+where $\varphi$ (`φ₂₄''`) is extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def I₂₄₄'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, -1 * φ₂₄'' (-1 / (-t + I)) * (-(t : ℂ) + I) ^ 10 * cexp (π * I * u) *
     cexp (-π * I * u * t) * cexp (-π * u)
 
-/-- The piece `I₂₄₅'` with a complex parameter `u`. -/
+/-- The piece `I₂₄₅'` with a complex parameter: for $u \in \mathbb{C}$,
+$-2 \int_0^1 (-i)\, \varphi(-1/(it))\, t^{10} e^{-\pi u t}\, dt$, where $\varphi$ (`φ₂₄''`) is
+extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def I₂₄₅'C (u : ℂ) : ℂ :=
   -2 * ∫ t in (0 : ℝ)..1, -I * φ₂₄'' (-1 / (I * t)) * (t : ℂ) ^ 10 * cexp (-π * u * t)
 
-/-- The piece `I₂₄₆'` with a complex parameter `u`. -/
+/-- The piece `I₂₄₆'` with a complex parameter: for $u \in \mathbb{C}$,
+$2 \int_{[1, \infty)} i\, \varphi(it)\, e^{-\pi u t}\, dt$, where $\varphi$ (`φ₂₄''`) is extended
+by $0$ outside $\mathbb{H}$ (a non-integrable integrand gives the value $0$). -/
 @[expose] public def I₂₄₆'C (u : ℂ) : ℂ :=
   2 * ∫ t in Ici (1 : ℝ), I * φ₂₄'' (I * t) * cexp (-π * u * t)
 
-/-- The complex-parameter extension `aPrimeC₂₄ = I₂₄₁'C + ⋯ + I₂₄₆'C` of the radial profile
-`a₂₄'` of [CKMRV, (2.6)]; it is analytic on the right half-plane (`aPrimeC₂₄_analyticOnNhd`)
-and restricts to `a₂₄'` on `ℝ` (`aPrimeC₂₄_ofReal`). -/
+/-- The complex-parameter extension of the radial profile `a₂₄'` of [CKMRV, (2.6)]: for
+$u \in \mathbb{C}$, the sum `I₂₄₁'C u + ⋯ + I₂₄₆'C u` of the six complexified contour pieces. It
+is analytic on the right half-plane (`aPrimeC₂₄_analyticOnNhd`) and restricts to `a₂₄'` on real
+parameters (`aPrimeC₂₄_ofReal`). -/
 @[expose] public def aPrimeC₂₄ (u : ℂ) : ℂ :=
   I₂₄₁'C u + I₂₄₂'C u + I₂₄₃'C u + I₂₄₄'C u + I₂₄₅'C u + I₂₄₆'C u
 
-/-- On real parameters, `aPrimeC₂₄` is the radial profile `a₂₄'`. -/
+/-- For every real $u$, `aPrimeC₂₄` at $u$ equals the radial profile $a'_{24}(u)$ (`a₂₄'`). -/
 public lemma aPrimeC₂₄_ofReal (u : ℝ) : aPrimeC₂₄ (u : ℂ) = a₂₄' u := by
   simp [aPrimeC₂₄, a₂₄', I₂₄₁'C, I₂₄₂'C, I₂₄₃'C, I₂₄₄'C, I₂₄₅'C, I₂₄₆'C, I₂₄₁'_eq, I₂₄₂'_eq,
     I₂₄₃'_eq, I₂₄₄'_eq, I₂₄₅'_eq, I₂₄₆'_eq]
@@ -336,7 +352,8 @@ private lemma I₂₄₆'C_differentiableOn : DifferentiableOn ℂ I₂₄₆'C 
   rw [h]
   exact (differentiableOn_integral_Ici_one_mul_exp hcont hbound).const_mul 2
 
-/-- `aPrimeC₂₄` is analytic on the right half-plane. -/
+/-- `aPrimeC₂₄` is analytic at every point of the right half-plane
+$\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$. -/
 public lemma aPrimeC₂₄_analyticOnNhd : AnalyticOnNhd ℂ aPrimeC₂₄ rightHalfPlane :=
   ((((((I₂₄₁'C_differentiable.fun_add I₂₄₂'C_differentiable).fun_add
     I₂₄₃'C_differentiable).fun_add I₂₄₄'C_differentiable).fun_add

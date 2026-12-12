@@ -58,17 +58,18 @@ open scoped Real ArithmeticFunction.sigma MatrixGroups
 
 noncomputable section
 
-/-- The region `Im z > 1/2` of the upper half-plane. -/
+/-- The region $\{z \in \mathbb{H} : \operatorname{Im} z > 1/2\}$ of the upper half-plane. -/
 @[expose] public def cuspRegion : Set ℍ := {z | 1 / 2 < z.im}
 
-/-- The nome `q = e^{2πiz}`. -/
+/-- The nome $q = e^{2\pi i z}$, as a function of $z \in \mathbb{H}$. -/
 @[expose] public def nomeQ (z : ℍ) : ℂ := cexp (2 * π * I * z)
 
-/-- `‖q‖ = e^{-2π Im z}`. -/
+/-- For $z \in \mathbb{H}$, the nome $q = e^{2\pi i z}$ has norm
+$\lvert q\rvert = e^{-2\pi \operatorname{Im} z}$. -/
 public lemma norm_nomeQ (z : ℍ) : ‖nomeQ z‖ = Real.exp (-2 * π * z.im) :=
   norm_cexp_two_pi_I_mul z
 
-/-- `q ≠ 0`. -/
+/-- For $z \in \mathbb{H}$, the nome $q = e^{2\pi i z}$ is nonzero. -/
 public lemma nomeQ_ne_zero (z : ℍ) : nomeQ z ≠ 0 := Complex.exp_ne_zero _
 
 /-- `‖q‖ ≤ e^{-π}` on `Im z > 1/2`. -/
@@ -77,7 +78,8 @@ private lemma norm_nomeQ_le (z : ℍ) (hz : z ∈ cuspRegion) : ‖nomeQ z‖ �
   have : (1 : ℝ) / 2 < z.im := hz
   nlinarith [Real.pi_pos]
 
-/-- `‖q‖ ≤ 1` on `Im z > 1/2`. -/
+/-- For $z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$, the nome $q = e^{2\pi i z}$ satisfies
+$\lvert q\rvert \le 1$. -/
 public lemma norm_nomeQ_le_one (z : ℍ) (hz : z ∈ cuspRegion) : ‖nomeQ z‖ ≤ 1 :=
   (norm_nomeQ_le z hz).trans (Real.exp_le_one_iff.mpr (by linarith [Real.pi_pos]))
 
@@ -182,7 +184,11 @@ private theorem approxOn_Δ :
   · simp
     ring
 
-/-- `Δ/q = 1 - 24 q + 252 q² + O(q³)` uniformly on `Im z > 1/2`. -/
+/-- With $q = e^{2\pi i z}$ and $\Delta$ the modular discriminant,
+$\Delta / q = 1 - 24 q + 252 q^2 + O(\lvert q\rvert^3)$ uniformly on
+$\operatorname{Im} z > 1/2$: there is a real $C$ with
+$\lvert \Delta(z)/q - (1 - 24 q + 252 q^2)\rvert \le C \lvert q\rvert^3$ for every
+$z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$. -/
 public theorem approxOn_Δ_div_nomeQ :
     ApproxOn cuspRegion nomeQ (fun z => Δ z / nomeQ z) (1 - 24 * X + 252 * X ^ 2) 3 := by
   refine ApproxOn.div_self ?_ fun z _ => nomeQ_ne_zero z
@@ -199,8 +205,11 @@ private lemma approxOn_E₆' :
     ApproxOn cuspRegion nomeQ (fun z => E₆ z) (1 - 504 * X - 16632 * X ^ 2) 3 :=
   (approxOn_E₆.mono hw (by norm_num)).trunc hw (-122976) fun x => by simp; ring
 
-/-- `F₂₄ = O(q³)` uniformly on `Im z > 1/2`: the `q`-expansion of `F₂₄ = -Δ² φ` starts at `q³`
-[CKMRV, (2.1)]. -/
+/-- The $q$-expansion of $F_{24} = -\Delta^2 \varphi$ starts at $q^3$ [CKMRV, (2.1)]: with
+$q = e^{2\pi i z}$ and
+$F_{24} = 49 E_2^2 E_4^3 - 25 E_2^2 E_6^2 - 48 E_2 E_4^2 E_6 - 25 E_4^4 + 49 E_4 E_6^2$ (`F₂₄`),
+there is a real $C$ with $\lvert F_{24}(z)\rvert \le C \lvert q\rvert^3$ for every
+$z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$. -/
 public theorem approxOn_F₂₄ : ApproxOn cuspRegion nomeQ F₂₄ 0 3 := by
   have h2 := approxOn_E₂'
   have h4 := approxOn_E₄'
@@ -218,8 +227,10 @@ public theorem approxOn_F₂₄ : ApproxOn cuspRegion nomeQ F₂₄ 0 3 := by
   · simp
     ring
 
-/-- The numerator of `φ₂` [CKMRV, (2.2)]: with `Δ₁ = Δ/q`,
-`49 E₄³ - 25 E₆² - Δ₁² (24 + 61632 q + 6198336 q²) = O(q³)` uniformly on `Im z > 1/2`. -/
+/-- The numerator of $\varphi_2$ [CKMRV, (2.2)]: with $q = e^{2\pi i z}$ and
+$\Delta_1 = \Delta / q$, there is a real $C$ with
+$\big\lvert 49 E_4(z)^3 - 25 E_6(z)^2 - \Delta_1(z)^2 (24 + 61632 q + 6198336 q^2)\big\rvert
+\le C \lvert q\rvert^3$ for every $z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$. -/
 public theorem approxOn_num_φ₂₄₂ :
     ApproxOn cuspRegion nomeQ
       (fun z => (49 * E₄ z ^ 3 - 25 * E₆ z ^ 2) -
@@ -235,9 +246,11 @@ public theorem approxOn_num_φ₂₄₂ :
   · simp
     ring
 
-/-- The numerator of `φ₁` [CKMRV, (2.2)]: with `Δ₁ = Δ/q`,
-`-288 E₆ E₄² + 12 E₂ (49 E₄³ - 25 E₆²) - Δ₁² (725760 q + 113218560 q²) = O(q³)` uniformly on
-`Im z > 1/2`. -/
+/-- The numerator of $\varphi_1$ [CKMRV, (2.2)]: with $q = e^{2\pi i z}$ and
+$\Delta_1 = \Delta / q$, there is a real $C$ with
+$\big\lvert -288 E_6 E_4^2 + 12 E_2 (49 E_4^3 - 25 E_6^2) - \Delta_1^2 (725760 q + 113218560 q^2)
+\big\rvert \le C \lvert q\rvert^3$, all functions evaluated at $z$, for every $z \in \mathbb{H}$
+with $\operatorname{Im} z > 1/2$. -/
 public theorem approxOn_num_φ₂₄₁ :
     ApproxOn cuspRegion nomeQ
       (fun z => (-288 * E₆ z * E₄ z ^ 2 + 12 * E2 z * (49 * E₄ z ^ 3 - 25 * E₆ z ^ 2)) -

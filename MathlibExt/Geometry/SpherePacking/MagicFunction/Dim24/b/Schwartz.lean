@@ -134,7 +134,9 @@ private lemma J₆'_eq_G0 (x : ℝ) : RealIntegrals.J₆' x = G 0 x := by
   simpa [G, F, gN, SmoothIntegralIciOne.gN, g, RealIntegrals.J₆', mul_assoc, mul_left_comm,
     mul_comm] using congrArg (fun J : ℂ => (-2 : ℂ) * J) hint
 
-/-- Smoothness of `RealIntegrals.J₆'` on the open half-line `Ioi (-1)`. -/
+/-- The contour piece `RealIntegrals.J₆'`,
+$J_6'(u) = -2 \int_1^\infty i\,\psi_S(it)\,e^{-\pi u t}\,dt$, is smooth ($C^\infty$) on the open
+half-line $(-1, \infty)$. -/
 public theorem contDiffOn_J₆'_Ioi_neg1 :
     ContDiffOn ℝ ∞ RealIntegrals.J₆' (Ioi (-1 : ℝ)) :=
   (by exact contDiffOn_const.mul (by simpa using
@@ -202,7 +204,9 @@ private lemma decay_J₆'_G_norm_bound (n : ℕ) {x : ℝ} (hx : 0 ≤ x) {Cψ :
           mul_le_mul_of_nonneg_left hFn (by positivity : (0 : ℝ) ≤ 2)
     _ = 2 * (∫ t, bound t ∂μIciOne) * Real.exp (-Real.pi * x) := by ring
 
-/-- Schwartz-type decay bounds for `RealIntegrals.J₆'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz decay of the contour piece $J_6'$ (`RealIntegrals.J₆'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $\lvert x\rvert^k \lVert D^n J_6'(x)\rVert \le C$ for every
+real $x \ge 0$, where $D^n$ is the $n$-th iterated derivative. -/
 public theorem decay_J₆' : ∀ (k n : ℕ),
     ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n RealIntegrals.J₆' x‖ ≤ C := fun k n => by
   obtain ⟨B, hB⟩ :=
@@ -365,8 +369,8 @@ lemma continuousOn_ψI₂₄'_z₅' : ContinuousOn (fun t : ℝ => ψI₂₄' (z
     Dim24.b.continuous_ψI₂₄ (z := fun t : Ioo (0 : ℝ) 1 => z₅' (t : ℝ))
     (continuous_z₅'.comp continuous_subtype_val) him (fun t => by simp [ψI₂₄', him t])
 
-/-- Modular rewrite for `ψI₂₄' (z₅' t)` in terms of `ψS₂₄.resToImagAxis (1 / t)`:
-`ψ_I(it) = ψ_S(i/t) (it)¹⁰`. -/
+/-- For $0 < t \le 1$, $\psi_I(it) = \psi_S(i/t)\,(it)^{10}$, where $it$ is the point `z₅' t`
+of the segment from $0$ to $i$. -/
 public lemma ψI₂₄'_z₅'_eq (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     ψI₂₄' (z₅' t) = ψS₂₄.resToImagAxis (1 / t) * ((Complex.I : ℂ) * (t : ℂ)) ^ (10 : ℕ) := by
   have ht0 : 0 < t := ht.1
@@ -409,13 +413,16 @@ private lemma hfEq_J₅' : J₅' = fun x : ℝ ↦ (-2 : ℂ) * SmoothJ15Common.
     intervalIntegral_eq_integral_uIoc, zero_le_one, uIoc_of_le, integral_Ioc_eq_integral_Ioo,
     mul_assoc, mul_left_comm, mul_comm]
 
-/-- Smoothness of `J₅'`. -/
+/-- The contour piece `RealIntegrals.J₅'`,
+$J_5'(u) = -2 \int_0^1 i\,\psi_I(it)\,e^{-\pi u t}\,dt$, is smooth ($C^\infty$) on $\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₅' : ContDiff ℝ (⊤ : ℕ∞) J₅' :=
   SmoothJ15Common.contDiff_of_eq_I0_smul (ψ := ψI₂₄') (z := z₅') (c := (-2 : ℂ))
     continuousOn_ψI₂₄'_z₅' continuous_z₅' exists_bound_norm_ψI₂₄'_z₅'
     (fun t => (norm_z₅'_le_one t).trans (by norm_num)) hfEq_J₅'
 
-/-- Schwartz-type decay bounds for `J₅'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz decay of the contour piece $J_5'$ (`RealIntegrals.J₅'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $\lvert x\rvert^k \lVert D^n J_5'(x)\rVert \le C$ for every
+real $x \ge 0$, where $D^n$ is the $n$-th iterated derivative. -/
 public theorem decay_J₅' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₅' x‖ ≤ C :=
   SmoothJ15Decay.decay_of_eq_I0_smul (ψ := ψI₂₄') (z := z₅') (c := (-2 : ℂ))
@@ -441,8 +448,8 @@ open Matrix ModularGroup ModularForm MathlibExt.Geometry.SpherePacking.Integrati
   MathlibExt.RadialSchwartz
 open MathlibExt.Geometry.SpherePacking.MagicFunction.b.Schwartz
 
-/-- Modular rewrite for `ψT₂₄' (z₁' t)`, used to control the integrand near `t = 0`:
-`ψ_T(-1 + it) = ψ_I(it) = ψ_S(i/t) (it)¹⁰`. -/
+/-- For $0 < t \le 1$, $\psi_T(-1 + it) = \psi_S(i/t)\,(it)^{10}$, where $-1 + it$ is the point
+`z₁' t` of the segment from $-1$ to $-1 + i$. -/
 public lemma ψT₂₄'_z₁'_eq (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     ψT₂₄' (z₁' t) = ψS₂₄.resToImagAxis (1 / t) * ((Complex.I : ℂ) * (t : ℂ)) ^ (10 : ℕ) :=
   (Dim24.b.PsiParamRelations.ψT₂₄'_z₁'_eq_ψI₂₄'_z₅' t (mem_Icc_of_Ioc ht)).trans
@@ -464,12 +471,16 @@ private lemma hfEq_J₁' : J₁' = fun x : ℝ ↦ (1 : ℂ) * SmoothJ15Common.I
     mul_assoc, mul_left_comm, mul_comm,
     intervalIntegral_eq_integral_uIoc, zero_le_one, uIoc_of_le, integral_Ioc_eq_integral_Ioo]
 
-/-- Smoothness of `J₁'` (the primed radial profile). -/
+/-- The contour piece `RealIntegrals.J₁'`,
+$J_1'(u) = \int_0^1 i\,\psi_T(-1 + it)\,e^{\pi i u (-1 + it)}\,dt$, is smooth ($C^\infty$) on
+$\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₁' : ContDiff ℝ (⊤ : ℕ∞) J₁' :=
   SmoothJ15Common.contDiff_of_eq_I0_smul (ψ := ψT₂₄') (z := z₁') (c := (1 : ℂ))
     continuousOn_ψT₂₄'_z₁' continuous_z₁' exists_bound_norm_ψT₂₄'_z₁' norm_z₁'_le_two hfEq_J₁'
 
-/-- Schwartz-type decay bounds for `J₁'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz decay of the contour piece $J_1'$ (`RealIntegrals.J₁'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $\lvert x\rvert^k \lVert D^n J_1'(x)\rVert \le C$ for every
+real $x \ge 0$, where $D^n$ is the $n$-th iterated derivative. -/
 public theorem decay_J₁' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₁' x‖ ≤ C :=
   SmoothJ15Decay.decay_of_eq_I0_smul (ψ := ψT₂₄') (z := z₁') (c := (1 : ℂ))
@@ -559,12 +570,16 @@ private lemma hfEq_J₂' (x : ℝ) :
     MathlibExt.Geometry.SpherePacking.Integration.DifferentiationUnderIntegral.gN,
     Integration.DifferentiationUnderIntegral.g, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Smoothness of `J₂'` (the primed radial profile used to define the Schwartz kernel `J₂`). -/
+/-- The contour piece `RealIntegrals.J₂'`,
+$J_2'(u) = \int_0^1 \psi_T(-1 + t + i)\,e^{\pi i u (-1 + t + i)}\,dt$, is smooth ($C^\infty$) on
+$\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₂' : ContDiff ℝ (⊤ : ℕ∞) J₂' :=
   SmoothJ24Common.contDiff_of_eq_I0_mul (z := z₂') (c := (1 : ℂ)) hfEq_J₂'
     continuous_z₂' (fun t => by simp) norm_z₂'_le_two
 
-/-- Schwartz-type decay bounds for `J₂'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz decay of the contour piece $J_2'$ (`RealIntegrals.J₂'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $\lvert x\rvert^k \lVert D^n J_2'(x)\rVert \le C$ for every
+real $x \ge 0$, where $D^n$ is the $n$-th iterated derivative. -/
 public theorem decay_J₂' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₂' x‖ ≤ C :=
   SmoothJ24Common.decay_of_eq_I0_of_coeff_re_mul (z := z₂') (c := (1 : ℂ)) hfEq_J₂'
@@ -588,12 +603,16 @@ private lemma hfEq_J₄' (x : ℝ) :
     MathlibExt.Geometry.SpherePacking.Integration.DifferentiationUnderIntegral.gN,
     Integration.DifferentiationUnderIntegral.g, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Smoothness of `J₄'` (the primed radial profile). -/
+/-- The contour piece `RealIntegrals.J₄'`,
+$J_4'(u) = -\int_0^1 \psi_T(1 - t + i)\,e^{\pi i u (1 - t + i)}\,dt$, is smooth ($C^\infty$) on
+$\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₄' : ContDiff ℝ (⊤ : ℕ∞) J₄' :=
   SmoothJ24Common.contDiff_of_eq_I0_mul (z := z₄') (c := (-1 : ℂ)) hfEq_J₄'
     continuous_z₄' (fun t => by simp) norm_z₄'_le_two
 
-/-- Schwartz-type decay bounds for `J₄'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz decay of the contour piece $J_4'$ (`RealIntegrals.J₄'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $\lvert x\rvert^k \lVert D^n J_4'(x)\rVert \le C$ for every
+real $x \ge 0$, where $D^n$ is the $n$-th iterated derivative. -/
 public theorem decay_J₄' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₄' x‖ ≤ C :=
   SmoothJ24Common.decay_of_eq_I0_of_coeff_re_mul (z := z₄') (c := (-1 : ℂ)) hfEq_J₄'
@@ -651,7 +670,9 @@ lemma J₃'_eq (x : ℝ) :
     J₃' x = ((-1 / 2 : ℂ) * J₅' x) * cexp (π * (Complex.I : ℂ) * x) := by simpa [hK] using hJ3
     _ = (-1 / 2 : ℂ) * cexp ((π : ℂ) * Complex.I * (x : ℂ)) * J₅' x := by ring_nf
 
-/-- Smoothness of `J₃'`. -/
+/-- The contour piece `RealIntegrals.J₃'`,
+$J_3'(u) = \int_0^1 i\,\psi_T(1 + it)\,e^{\pi i u (1 + it)}\,dt$, is smooth ($C^\infty$) on
+$\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₃' : ContDiff ℝ (⊤ : ℕ∞) J₃' := by
   have hExp : ContDiff ℝ (⊤ : ℕ∞) (fun x : ℝ ↦ cexp ((π : ℂ) * Complex.I * (x : ℂ))) :=
     ((contDiff_const.mul contDiff_const).mul ofRealCLM.contDiff).cexp
@@ -663,7 +684,9 @@ lemma J₃'_eq (x : ℝ) :
       simpa [mul_assoc, mul_left_comm, mul_comm] using (J₃'_eq (x := x)).symm
   simpa [hEq] using hmul
 
-/-- Schwartz-type decay bounds for `J₃'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz decay of the contour piece $J_3'$ (`RealIntegrals.J₃'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $\lvert x\rvert^k \lVert D^n J_3'(x)\rVert \le C$ for every
+real $x \ge 0$, where $D^n$ is the $n$-th iterated derivative. -/
 public theorem decay_J₃' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₃' x‖ ≤ C := fun k n => by
   let f : ℝ → ℂ := fun x ↦ (-1 / 2 : ℂ) • cexp ((x : ℂ) * ((Real.pi : ℂ) * Complex.I))
@@ -687,19 +710,29 @@ open scoped ContDiff Topology
 open MathlibExt.Geometry.SpherePacking.Dim24.b.RealIntegrals
 open Set Complex Real SchwartzMap MathlibExt.RadialSchwartz
 
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₁'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto c(r)\,J_1'(r)$ on $\mathbb{R}$, where $J_1'$ is the contour
+piece `RealIntegrals.J₁'` and $c$ is the smooth cutoff `cutoffC`, equal to $0$ for $r \le -1/2$
+and to $1$ for $r \ge 0$; so it agrees with $J_1'$ on $[0, \infty)$. -/
 public def J₁' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₁')
   Dim24.b.Schwartz.J1Smooth.contDiff_J₁' Dim24.b.Schwartz.J1Smooth.decay_J₁'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₂'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto c(r)\,J_2'(r)$ on $\mathbb{R}$, where $J_2'$ is the contour
+piece `RealIntegrals.J₂'` and $c$ is the smooth cutoff `cutoffC`, equal to $0$ for $r \le -1/2$
+and to $1$ for $r \ge 0$; so it agrees with $J_2'$ on $[0, \infty)$. -/
 public def J₂' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₂')
   Dim24.b.Schwartz.J2Smooth.contDiff_J₂' Dim24.b.Schwartz.J2Smooth.decay_J₂'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₃'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto c(r)\,J_3'(r)$ on $\mathbb{R}$, where $J_3'$ is the contour
+piece `RealIntegrals.J₃'` and $c$ is the smooth cutoff `cutoffC`, equal to $0$ for $r \le -1/2$
+and to $1$ for $r \ge 0$; so it agrees with $J_3'$ on $[0, \infty)$. -/
 public def J₃' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₃')
   Dim24.b.Schwartz.J3Smooth.contDiff_J₃' Dim24.b.Schwartz.J3Smooth.decay_J₃'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₄'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto c(r)\,J_4'(r)$ on $\mathbb{R}$, where $J_4'$ is the contour
+piece `RealIntegrals.J₄'` and $c$ is the smooth cutoff `cutoffC`, equal to $0$ for $r \le -1/2$
+and to $1$ for $r \ge 0$; so it agrees with $J_4'$ on $[0, \infty)$. -/
 public def J₄' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₄')
   Dim24.b.Schwartz.J4Smooth.contDiff_J₄' Dim24.b.Schwartz.J4Smooth.decay_J₄'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₅'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto c(r)\,J_5'(r)$ on $\mathbb{R}$, where $J_5'$ is the contour
+piece `RealIntegrals.J₅'` and $c$ is the smooth cutoff `cutoffC`, equal to $0$ for $r \le -1/2$
+and to $1$ for $r \ge 0$; so it agrees with $J_5'$ on $[0, \infty)$. -/
 public def J₅' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₅')
   Dim24.b.Schwartz.J5Smooth.contDiff_J₅' Dim24.b.Schwartz.J5Smooth.decay_J₅'
 
@@ -708,7 +741,9 @@ private theorem J₆'_smooth_aux :
   simpa using (MathlibExt.RadialSchwartz.contDiff_cutoffC_mul_of_contDiffOn_Ioi_neg1
     (f := RealIntegrals.J₆') Dim24.b.Schwartz.J6Smooth.contDiffOn_J₆'_Ioi_neg1)
 
-/-- 1-D Schwartz function from the primed radial integral `J₆'`. -/
+/-- The Schwartz function $r \mapsto c(r)\,J_6'(r)$ on $\mathbb{R}$, where $J_6'$ is the contour
+piece `RealIntegrals.J₆'` and $c$ is the smooth cutoff `cutoffC`, equal to $0$ for $r \le -1/2$
+and to $1$ for $r \ge 0$; so it agrees with $J_6'$ on $[0, \infty)$. -/
 public def J₆' : 𝓢(ℝ, ℂ) where
   toFun := MathlibExt.RadialSchwartz.fCut Dim24.b.RealIntegrals.J₆'
   smooth' := J₆'_smooth_aux
@@ -717,47 +752,53 @@ public def J₆' : 𝓢(ℝ, ℂ) where
       (f := Dim24.b.RealIntegrals.J₆') (hg_smooth := J₆'_smooth_aux)
       Dim24.b.Schwartz.J6Smooth.decay_J₆')
 
-/-- The Schwartz function `x ↦ J₁' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The radial Schwartz function $x \mapsto J_1'(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, where
+$J_1'$ is the Schwartz function `SchwartzIntegrals.J₁'` on $\mathbb{R}$. -/
 @[expose] public def J₁ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₁'
-/-- The Schwartz function `x ↦ J₂' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The radial Schwartz function $x \mapsto J_2'(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, where
+$J_2'$ is the Schwartz function `SchwartzIntegrals.J₂'` on $\mathbb{R}$. -/
 @[expose] public def J₂ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₂'
-/-- The Schwartz function `x ↦ J₃' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The radial Schwartz function $x \mapsto J_3'(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, where
+$J_3'$ is the Schwartz function `SchwartzIntegrals.J₃'` on $\mathbb{R}$. -/
 @[expose] public def J₃ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₃'
-/-- The Schwartz function `x ↦ J₄' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The radial Schwartz function $x \mapsto J_4'(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, where
+$J_4'$ is the Schwartz function `SchwartzIntegrals.J₄'` on $\mathbb{R}$. -/
 @[expose] public def J₄ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₄'
-/-- The Schwartz function `x ↦ J₅' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The radial Schwartz function $x \mapsto J_5'(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, where
+$J_5'$ is the Schwartz function `SchwartzIntegrals.J₅'` on $\mathbb{R}$. -/
 @[expose] public def J₅ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₅'
-/-- The Schwartz function `x ↦ J₆' (‖x‖ ^ 2)` on `ℝ²⁴`. -/
+/-- The radial Schwartz function $x \mapsto J_6'(\lVert x\rVert^2)$ on $\mathbb{R}^{24}$, where
+$J_6'$ is the Schwartz function `SchwartzIntegrals.J₆'` on $\mathbb{R}$. -/
 @[expose] public def J₆ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₆'
 
-/-- On `[0, ∞)` the Schwartz function `J₁'` equals the radial integral
-`RealIntegrals.J₁'`. -/
+/-- For $r \ge 0$, the Schwartz function `SchwartzIntegrals.J₁'` takes at $r$ the value $J_1'(r)$
+of the contour piece `RealIntegrals.J₁'`. -/
 @[simp] public lemma J₁'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₁' : ℝ → ℂ) r = RealIntegrals.J₁' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₂'` equals the radial integral
-`RealIntegrals.J₂'`. -/
+/-- For $r \ge 0$, the Schwartz function `SchwartzIntegrals.J₂'` takes at $r$ the value $J_2'(r)$
+of the contour piece `RealIntegrals.J₂'`. -/
 @[simp] public lemma J₂'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₂' : ℝ → ℂ) r = RealIntegrals.J₂' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₃'` equals the radial integral
-`RealIntegrals.J₃'`. -/
+/-- For $r \ge 0$, the Schwartz function `SchwartzIntegrals.J₃'` takes at $r$ the value $J_3'(r)$
+of the contour piece `RealIntegrals.J₃'`. -/
 @[simp] public lemma J₃'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₃' : ℝ → ℂ) r = RealIntegrals.J₃' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₄'` equals the radial integral
-`RealIntegrals.J₄'`. -/
+/-- For $r \ge 0$, the Schwartz function `SchwartzIntegrals.J₄'` takes at $r$ the value $J_4'(r)$
+of the contour piece `RealIntegrals.J₄'`. -/
 @[simp] public lemma J₄'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₄' : ℝ → ℂ) r = RealIntegrals.J₄' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₅'` equals the radial integral
-`RealIntegrals.J₅'`. -/
+/-- For $r \ge 0$, the Schwartz function `SchwartzIntegrals.J₅'` takes at $r$ the value $J_5'(r)$
+of the contour piece `RealIntegrals.J₅'`. -/
 @[simp] public lemma J₅'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₅' : ℝ → ℂ) r = RealIntegrals.J₅' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₆'` equals the radial integral
-`RealIntegrals.J₆'`. -/
+/-- For $r \ge 0$, the Schwartz function `SchwartzIntegrals.J₆'` takes at $r$ the value $J_6'(r)$
+of the contour piece `RealIntegrals.J₆'`. -/
 @[simp] public lemma J₆'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₆' : ℝ → ℂ) r = RealIntegrals.J₆' r := fCut_apply_of_nonneg _ hr
 
@@ -767,18 +808,21 @@ namespace MathlibExt.Geometry.SpherePacking.Dim24
 open SchwartzMap MathlibExt.RadialSchwartz
   MathlibExt.Geometry.SpherePacking.Dim24.b.SchwartzIntegrals
 
-/-- The radial profile of the `-1` eigenfunction `b` as a Schwartz function on `ℝ`: the sum of the
-Schwartz functions `J₁', …, J₆'`, which agrees with `b₂₄'` on `[0, ∞)`. -/
+/-- The radial profile of the $-1$ eigenfunction $b$ of [CKMRV, Lemma 3.1] as a Schwartz function
+on $\mathbb{R}$: the sum $J_1' + J_2' + J_3' + J_4' + J_5' + J_6'$ of the Schwartz functions
+`SchwartzIntegrals.J₁'`, …, `SchwartzIntegrals.J₆'`. -/
 @[expose] public def b₂₄Radial : 𝓢(ℝ, ℂ) :=
   J₁' + J₂' + J₃' + J₄' + J₅' + J₆'
 
-/-- The `-1` Fourier eigenfunction `b` of [CKMRV, Lemma 3.1] on `ℝ²⁴`, the Schwartz function
-`x ↦ b₂₄' (‖x‖²)` (see `b₂₄_apply`). -/
+/-- The $-1$ Fourier eigenfunction $b$ of [CKMRV, Lemma 3.1] on $\mathbb{R}^{24}$, as the radial
+Schwartz function $x \mapsto B(\lVert x\rVert^2)$, where $B$ is the Schwartz function `b₂₄Radial`
+on $\mathbb{R}$. -/
 @[expose] public def b₂₄ : 𝓢(EuclideanSpace ℝ (Fin 24), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real (EuclideanSpace ℝ (Fin 24)) b₂₄Radial
 
-/-- `b₂₄ x = b₂₄' (‖x‖²)`: the eigenfunction `b` is the radial function with profile `b₂₄'`, the
-sum of the six contour pieces `J₁', …, J₆'`. -/
+/-- For every $x \in \mathbb{R}^{24}$, $b(x) = b'(\lVert x\rVert^2)$, where $b$ is `b₂₄` and
+$b' = J_1' + J_2' + J_3' + J_4' + J_5' + J_6'$ is the radial profile `b₂₄'`, the sum of the six
+contour pieces `RealIntegrals.J₁'`, …, `RealIntegrals.J₆'`. -/
 public theorem b₂₄_apply (x : EuclideanSpace ℝ (Fin 24)) :
     b₂₄ x = b.RealIntegrals.b₂₄' (‖x‖ ^ 2) := by
   simp [b₂₄, b₂₄Radial, b.RealIntegrals.b₂₄', sq_nonneg ‖x‖, add_assoc]
@@ -982,8 +1026,7 @@ end MathlibExt.Geometry.SpherePacking.Dim24.b.SpecialValuesProof
 
 namespace MathlibExt.Geometry.SpherePacking.Dim24
 
-/-- The `-1` eigenfunction `b` vanishes at the origin [CKMRV, Section 3: `b(r) = -172128πi r² +
-O(r⁴)`]. -/
+/-- The $-1$ eigenfunction $b$ (`b₂₄`) vanishes at the origin: $b(0) = 0$ [CKMRV, Section 3]. -/
 public theorem b₂₄_zero : b₂₄ 0 = 0 := by
   rw [b₂₄_apply, norm_zero, zero_pow two_ne_zero]
   exact Dim24.b.SpecialValuesProof.b₂₄'_zero

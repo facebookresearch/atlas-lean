@@ -70,20 +70,21 @@ namespace MathlibExt.Geometry.SpherePacking.Dim24.b
 
 /-! ### Slash relations and continuity of the kernels -/
 
-/-- `ψ_S ∣₋₁₀ (S T S) = -ψ_T`, from `ψ_S ∣ S = ψ_I`, `ψ_I ∣ T = ψ_T` and `ψ_T ∣ S = -ψ_T`. -/
+/-- The weight $-10$ slash action of $STS$ sends $\psi_S$ to $-\psi_T$:
+$\psi_S \mid_{-10} (S T S) = -\psi_T$. -/
 public theorem ψS₂₄_slash_STS : ψS₂₄ ∣[(-10 : ℤ)] (S * T * S) = -ψT₂₄ := by
   rw [SlashAction.slash_mul, SlashAction.slash_mul, ψS₂₄_slash_S, ψI₂₄_slash_T, ψT₂₄_slash_S]
 
-/-- `ψ_I` is continuous on the upper half-plane. -/
+/-- $\psi_I$ is continuous on the upper half-plane $\mathbb{H}$. -/
 public theorem continuous_ψI₂₄ : Continuous ψI₂₄ := ψI₂₄_mdifferentiable.continuous
 
-/-- `ψ_S` is continuous on the upper half-plane. -/
+/-- $\psi_S$ is continuous on the upper half-plane $\mathbb{H}$. -/
 public theorem continuous_ψS₂₄ : Continuous ψS₂₄ := ψS₂₄_mdifferentiable.continuous
 
-/-- `ψ_T` is continuous on the upper half-plane. -/
+/-- $\psi_T$ is continuous on the upper half-plane $\mathbb{H}$. -/
 public theorem continuous_ψT₂₄ : Continuous ψT₂₄ := ψT₂₄_mdifferentiable.continuous
 
-/-- `ψ_S(z) → 0` as `Im z → ∞`. -/
+/-- $\psi_S(z) \to 0$ as $\operatorname{Im} z \to \infty$ in $\mathbb{H}$. -/
 public theorem tendsto_ψS₂₄_atImInfty : Tendsto ψS₂₄ atImInfty (𝓝 (0 : ℂ)) := by
   obtain ⟨C, hC⟩ := norm_ψS₂₄_le
   have him : Tendsto (fun z : ℍ => z.im) atImInfty atTop := tendsto_comap
@@ -94,7 +95,8 @@ public theorem tendsto_ψS₂₄_atImInfty : Tendsto ψS₂₄ atImInfty (𝓝 (
   filter_upwards [him.eventually_gt_atTop (1 / 2)] with z hz
   exact hC z hz
 
-/-- `ψ_S(it) = O(e^{-πt})` for `t ≥ 1`, on the imaginary axis (from `exists_bound_psiS_I_mul`). -/
+/-- There is a real constant $C$ with $\lvert \psi_S(it) \rvert \le C e^{-\pi t}$ for every
+$t \ge 1$. -/
 public theorem exists_bound_norm_ψS₂₄_resToImagAxis_exp_Ici_one :
     ∃ C : ℝ, ∀ t : ℝ, 1 ≤ t → ‖ψS₂₄.resToImagAxis t‖ ≤ C * Real.exp (-π * t) := by
   obtain ⟨C, hC⟩ := exists_bound_psiS_I_mul
@@ -103,7 +105,7 @@ public theorem exists_bound_norm_ψS₂₄_resToImagAxis_exp_Ici_one :
   have h := hC t (by linarith)
   simpa [Function.resToImagAxis, ht0, ψS₂₄', mul_comm] using h
 
-/-- `ψ_S(it)` is bounded for `t ≥ 1`. -/
+/-- There is a real constant $M$ with $\lvert \psi_S(it) \rvert \le M$ for every $t \ge 1$. -/
 public theorem exists_bound_norm_ψS₂₄_resToImagAxis_Ici_one :
     ∃ M : ℝ, ∀ t : ℝ, 1 ≤ t → ‖ψS₂₄.resToImagAxis t‖ ≤ M := by
   obtain ⟨C, hC⟩ := exists_bound_norm_ψS₂₄_resToImagAxis_exp_Ici_one
@@ -120,8 +122,9 @@ namespace MathlibExt.Geometry.SpherePacking.Dim24.b.PsiParamRelations
 
 open MathlibExt.Geometry.SpherePacking.MagicFunction.Parametrisations
 
-/-- On the paths, `ψ_T(z₁'(t)) = ψ_I(z₅'(t))` for `t ∈ [0, 1]`, since `z₁'(t) + 1 = z₅'(t)` and
-`ψ_T(z) = ψ_I(z + 1)` (the values at `t = 0` are both `0` by the extension convention). -/
+/-- For $t \in [0, 1]$, $\psi_T(z_1'(t)) = \psi_I(z_5'(t))$, where $z_1'(t) = -1 + it$ and
+$z_5'(t) = it$, written with the extensions `ψT₂₄'` and `ψI₂₄'` (by $0$ off $\mathbb{H}$; at
+$t = 0$ both sides are $0$). -/
 public lemma ψT₂₄'_z₁'_eq_ψI₂₄'_z₅' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     ψT₂₄' (z₁' t) = ψI₂₄' (z₅' t) := by
   by_cases ht0 : t = 0
@@ -136,8 +139,9 @@ public lemma ψT₂₄'_z₁'_eq_ψI₂₄'_z₅' (t : ℝ) (ht : t ∈ Icc (0 :
       rw [← ψI₂₄_slash_T, modular_slash_T_apply]
     simpa [ψT₂₄', ψI₂₄', hz1, hz5, heq] using h
 
-/-- On the paths, `ψ_T(z₃'(t)) = ψ_I(z₅'(t))` for `t ∈ [0, 1]`, since `z₃'(t) = z₅'(t) + 1` and
-`ψ_T(z + 1) = ψ_I(z)` (the values at `t = 0` are both `0` by the extension convention). -/
+/-- For $t \in [0, 1]$, $\psi_T(z_3'(t)) = \psi_I(z_5'(t))$, where $z_3'(t) = 1 + it$ and
+$z_5'(t) = it$, written with the extensions `ψT₂₄'` and `ψI₂₄'` (by $0$ off $\mathbb{H}$; at
+$t = 0$ both sides are $0$). -/
 public lemma ψT₂₄'_z₃'_eq_ψI₂₄'_z₅' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     ψT₂₄' (z₃' t) = ψI₂₄' (z₅' t) := by
   by_cases ht0 : t = 0
@@ -158,38 +162,65 @@ namespace MathlibExt.Geometry.SpherePacking.Dim24.b.RealIntegrals
 
 open MathlibExt.Geometry.SpherePacking.MagicFunction.Parametrisations
 
-/-- The contour piece `J₁'(u) = ∫₀¹ i ψ_T(z₁'(t)) e^{πiu z₁'(t)} dt`, the integral of
-`ψ_T(z) e^{πiuz}` over the segment `-1 → -1 + i` [CKMRV, proof of Lemma 3.1]. -/
+/-- For real $u$, the contour piece
+
+$$J_1'(u) = \int_0^1 i\, \psi_T(z_1'(t))\, e^{\pi i u z_1'(t)}\, dt, \qquad z_1'(t) = -1 + it,$$
+
+the integral of $\psi_T(z) e^{\pi i u z}$ over the segment from $-1$ to $-1 + i$ [CKMRV, proof of
+Lemma 3.1], with $\psi_T$ extended by $0$ off $\mathbb{H}$ (`ψT₂₄'`). -/
 @[expose] public def J₁' (u : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, I * ψT₂₄' (z₁' t) * cexp (π * I * u * (z₁' t))
 
-/-- The contour piece `J₂'(u) = ∫₀¹ ψ_T(z₂'(t)) e^{πiu z₂'(t)} dt`, the integral of
-`ψ_T(z) e^{πiuz}` over the segment `-1 + i → i` [CKMRV, proof of Lemma 3.1]. -/
+/-- For real $u$, the contour piece
+
+$$J_2'(u) = \int_0^1 \psi_T(z_2'(t))\, e^{\pi i u z_2'(t)}\, dt, \qquad z_2'(t) = -1 + t + i,$$
+
+the integral of $\psi_T(z) e^{\pi i u z}$ over the segment from $-1 + i$ to $i$ [CKMRV, proof of
+Lemma 3.1], with $\psi_T$ extended by $0$ off $\mathbb{H}$ (`ψT₂₄'`). -/
 @[expose] public def J₂' (u : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, ψT₂₄' (z₂' t) * cexp (π * I * u * (z₂' t))
 
-/-- The contour piece `J₃'(u) = ∫₀¹ i ψ_T(z₃'(t)) e^{πiu z₃'(t)} dt`, the integral of
-`ψ_T(z) e^{πiuz}` over the segment `1 → 1 + i` [CKMRV, proof of Lemma 3.1]. -/
+/-- For real $u$, the contour piece
+
+$$J_3'(u) = \int_0^1 i\, \psi_T(z_3'(t))\, e^{\pi i u z_3'(t)}\, dt, \qquad z_3'(t) = 1 + it,$$
+
+the integral of $\psi_T(z) e^{\pi i u z}$ over the segment from $1$ to $1 + i$ [CKMRV, proof of
+Lemma 3.1], with $\psi_T$ extended by $0$ off $\mathbb{H}$ (`ψT₂₄'`). -/
 @[expose] public def J₃' (u : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, I * ψT₂₄' (z₃' t) * cexp (π * I * u * (z₃' t))
 
-/-- The contour piece `J₄'(u) = ∫₀¹ -ψ_T(z₄'(t)) e^{πiu z₄'(t)} dt`, the integral of
-`ψ_T(z) e^{πiuz}` over the segment `1 + i → i` [CKMRV, proof of Lemma 3.1]. -/
+/-- For real $u$, the contour piece
+
+$$J_4'(u) = \int_0^1 -\psi_T(z_4'(t))\, e^{\pi i u z_4'(t)}\, dt, \qquad z_4'(t) = 1 - t + i,$$
+
+the integral of $\psi_T(z) e^{\pi i u z}$ over the segment from $1 + i$ to $i$ [CKMRV, proof of
+Lemma 3.1], with $\psi_T$ extended by $0$ off $\mathbb{H}$ (`ψT₂₄'`). -/
 @[expose] public def J₄' (u : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, -1 * ψT₂₄' (z₄' t) * cexp (π * I * u * (z₄' t))
 
-/-- The contour piece `J₅'(u) = -2 ∫₀¹ i ψ_I(z₅'(t)) e^{πiu z₅'(t)} dt`, which is `-2` times
-the integral of `ψ_I(z) e^{πiuz}` over the segment `0 → i` [CKMRV, proof of Lemma 3.1]. -/
+/-- For real $u$, the contour piece
+
+$$J_5'(u) = -2 \int_0^1 i\, \psi_I(z_5'(t))\, e^{\pi i u z_5'(t)}\, dt, \qquad z_5'(t) = it,$$
+
+which is $-2$ times the integral of $\psi_I(z) e^{\pi i u z}$ over the segment from $0$ to $i$
+[CKMRV, proof of Lemma 3.1], with $\psi_I$ extended by $0$ off $\mathbb{H}$ (`ψI₂₄'`). -/
 @[expose] public def J₅' (u : ℝ) : ℂ :=
   -2 * ∫ t in (0 : ℝ)..1, I * ψI₂₄' (z₅' t) * cexp (π * I * u * (z₅' t))
 
-/-- The contour piece `J₆'(u) = -2 ∫_{t ≥ 1} i ψ_S(z₆'(t)) e^{πiu z₆'(t)} dt`, which is `-2`
-times the integral of `ψ_S(z) e^{πiuz}` over the ray `i → i∞` [CKMRV, proof of Lemma 3.1]. -/
+/-- For real $u$, the contour piece
+
+$$J_6'(u) = -2 \int_1^\infty i\, \psi_S(z_6'(t))\, e^{\pi i u z_6'(t)}\, dt, \qquad z_6'(t) = it,$$
+
+which is $-2$ times the integral of $\psi_S(z) e^{\pi i u z}$ over the ray from $i$ to $i\infty$
+[CKMRV, proof of Lemma 3.1], with $\psi_S$ extended by $0$ off $\mathbb{H}$ (`ψS₂₄'`). The integral
+over $[1, \infty)$ is a Lebesgue (Bochner) integral, taken to be $0$ when the integrand is not
+integrable. -/
 @[expose] public def J₆' (u : ℝ) : ℂ :=
   -2 * ∫ t in Ici (1 : ℝ), I * ψS₂₄' (z₆' t) * cexp (π * I * u * (z₆' t))
 
-/-- The radial profile of the `-1` eigenfunction `b` of [CKMRV, proof of Lemma 3.1], as a function
-of `u = ‖x‖²`: `b₂₄' = J₁' + J₂' + J₃' + J₄' + J₅' + J₆'`. -/
+/-- The radial profile of the $-1$ Fourier eigenfunction $b$ of [CKMRV, proof of Lemma 3.1], as a
+function of $u = \lVert x \rVert^2$: for real $u$,
+$b_{24}'(u) = J_1'(u) + J_2'(u) + J_3'(u) + J_4'(u) + J_5'(u) + J_6'(u)$. -/
 @[expose] public def b₂₄' (u : ℝ) : ℂ := J₁' u + J₂' u + J₃' u + J₄' u + J₅' u + J₆' u
 
 end MathlibExt.Geometry.SpherePacking.Dim24.b.RealIntegrals

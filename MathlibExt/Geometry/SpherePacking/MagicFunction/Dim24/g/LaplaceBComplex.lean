@@ -58,37 +58,51 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction.g.CohnElkies.IntegralReps
 
 noncomputable section
 
-/-- The piece `J₁'` with a complex parameter `u`. -/
+/-- The piece `J₁'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 i\, \psi_T(z)\, e^{\pi i u z}\, dt$ with $z = -1 + it$, where $\psi_T$ (`ψT₂₄'`) is
+extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def J₁'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, I * ψT₂₄' (z₁' t) * cexp (π * I * u * (z₁' t))
 
-/-- The piece `J₂'` with a complex parameter `u`. -/
+/-- The piece `J₂'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 \psi_T(z)\, e^{\pi i u z}\, dt$ with $z = -1 + t + i$, where $\psi_T$ (`ψT₂₄'`) is
+extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def J₂'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, ψT₂₄' (z₂' t) * cexp (π * I * u * (z₂' t))
 
-/-- The piece `J₃'` with a complex parameter `u`. -/
+/-- The piece `J₃'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 i\, \psi_T(z)\, e^{\pi i u z}\, dt$ with $z = 1 + it$, where $\psi_T$ (`ψT₂₄'`) is
+extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def J₃'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, I * ψT₂₄' (z₃' t) * cexp (π * I * u * (z₃' t))
 
-/-- The piece `J₄'` with a complex parameter `u`. -/
+/-- The piece `J₄'` with a complex parameter: for $u \in \mathbb{C}$,
+$\int_0^1 (-1)\, \psi_T(z)\, e^{\pi i u z}\, dt$ with $z = 1 - t + i$, where $\psi_T$ (`ψT₂₄'`)
+is extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def J₄'C (u : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, -1 * ψT₂₄' (z₄' t) * cexp (π * I * u * (z₄' t))
 
-/-- The piece `J₅'` with a complex parameter `u`. -/
+/-- The piece `J₅'` with a complex parameter: for $u \in \mathbb{C}$,
+$-2 \int_0^1 i\, \psi_I(z)\, e^{\pi i u z}\, dt$ with $z = it$, where $\psi_I$ (`ψI₂₄'`) is
+extended by $0$ outside $\mathbb{H}$. -/
 @[expose] public def J₅'C (u : ℂ) : ℂ :=
   -2 * ∫ t in (0 : ℝ)..1, I * ψI₂₄' (z₅' t) * cexp (π * I * u * (z₅' t))
 
-/-- The piece `J₆'` with a complex parameter `u`. -/
+/-- The piece `J₆'` with a complex parameter: for $u \in \mathbb{C}$,
+$-2 \int_{[1, \infty)} i\, \psi_S(z)\, e^{\pi i u z}\, dt$ with $z = it$, where $\psi_S$
+(`ψS₂₄'`) is extended by $0$ outside $\mathbb{H}$ (a non-integrable integrand gives the
+value $0$). -/
 @[expose] public def J₆'C (u : ℂ) : ℂ :=
   -2 * ∫ t in Ici (1 : ℝ), I * ψS₂₄' (z₆' t) * cexp (π * I * u * (z₆' t))
 
-/-- The complex-parameter extension `bPrimeC₂₄ = J₁'C + ⋯ + J₆'C` of the radial profile `b₂₄'`
-of [CKMRV, proof of Lemma 3.1]; it is analytic on the right half-plane
-(`bPrimeC₂₄_analyticOnNhd`) and restricts to `b₂₄'` on `ℝ` (`bPrimeC₂₄_ofReal`). -/
+/-- The complex-parameter extension of the radial profile `b₂₄'` of [CKMRV, proof of Lemma 3.1]:
+for $u \in \mathbb{C}$, the sum `J₁'C u + ⋯ + J₆'C u` of the six complexified contour pieces. It
+is analytic on the right half-plane (`bPrimeC₂₄_analyticOnNhd`) and restricts to `b₂₄'` on real
+parameters (`bPrimeC₂₄_ofReal`). -/
 @[expose] public def bPrimeC₂₄ (u : ℂ) : ℂ :=
   J₁'C u + J₂'C u + J₃'C u + J₄'C u + J₅'C u + J₆'C u
 
-/-- On real parameters, `bPrimeC₂₄` is the radial profile `b₂₄'`. -/
+/-- For every real $u$, `bPrimeC₂₄` at $u$ equals the radial profile $b'_{24}(u)$ (`b₂₄'`). -/
 public lemma bPrimeC₂₄_ofReal (u : ℝ) : bPrimeC₂₄ (u : ℂ) = b₂₄' u := by
   simp [bPrimeC₂₄, b₂₄', J₁'C, J₂'C, J₃'C, J₄'C, J₅'C, J₆'C, J₁', J₂', J₃', J₄', J₅', J₆']
 
@@ -211,7 +225,8 @@ private lemma J₆'C_differentiableOn : DifferentiableOn ℂ J₆'C rightHalfPla
   rw [h]
   exact (differentiableOn_integral_Ici_one_mul_exp hcont hbound).const_mul (-2)
 
-/-- `bPrimeC₂₄` is analytic on the right half-plane. -/
+/-- `bPrimeC₂₄` is analytic at every point of the right half-plane
+$\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$. -/
 public lemma bPrimeC₂₄_analyticOnNhd : AnalyticOnNhd ℂ bPrimeC₂₄ rightHalfPlane :=
   ((((((J₁'C_differentiable.fun_add J₂'C_differentiable).fun_add
     J₃'C_differentiable).fun_add J₄'C_differentiable).fun_add
