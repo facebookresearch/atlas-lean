@@ -108,10 +108,10 @@ theorem unitSlab_energy_eq_top (η : ProbabilityMeasure ℝ) :
   calc
     ENNReal.ofReal (1 / 8) * b ≤ ENNReal.ofReal ((1 / (((n : ℝ) + 1) * (n + 2))) *
         (((n : ℝ) + 1) / 2) ^ 2) * b :=
-        mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hnum) (zero_le _)
+        mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hnum) zero_le
     _ = ENNReal.ofReal (1 / (((n : ℝ) + 1) * (n + 2))) *
         (ENNReal.ofReal ((((n : ℝ) + 1) / 2) ^ 2) * b) := by
       rw [ENNReal.ofReal_mul (by positivity), mul_assoc]
-    _ ≤ _ := mul_le_mul_of_nonneg_left hlow (zero_le _)
+    _ ≤ _ := mul_le_mul_of_nonneg_left hlow zero_le
 
 end QuadraticTransport

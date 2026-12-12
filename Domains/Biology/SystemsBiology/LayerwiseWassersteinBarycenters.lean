@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.AtomlessCdfTransform
 public import MathlibExt.MeasureTheory.OptimalTransport.InfiniteSlabEnergy
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
+import MathlibExt.Probability.CdfContinuityPoints
 
 /-! # Depth rescaling of root-system measures
 
@@ -149,7 +150,7 @@ theorem unitRectangle_layerwiseEnergy_eq_top (μ : AtomlessDepthLaw ℝ) :
   intro n
   unfold layerwiseCost unitRectangle
   rw [ProbabilityMeasure.map_fst_prod]
-  exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (zero_le _)) (zero_le _)
+  exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le) zero_le
 
 /-- For finitely many input probability laws of atomless real depth on a nonempty standard
 Borel pseudo-extended metric horizontal space, compare two candidates. Suppose the first has
@@ -178,5 +179,55 @@ theorem layerwiseCost_sum_le_of_components {X ι : Type*} [PseudoEMetricSpace X]
     lintegral_finsetSum Finset.univ (fun i _ ↦ measurable_const.mul (he i)),
     lintegral_const_mul' _ _ ENNReal.coe_ne_top] at h
   exact h
+
+/-- Given any atomless real probability depth law `η` and any horizontal Markov kernel `κ` on
+real ranks (with target a measurable space), some probability law has depth marginal `η` and
+rescaled joint law `dl ⊗ κ`, where `dl` is Lebesgue measure restricted to `[0,1]`.
+Thus an arbitrary measurable choice of horizontal probability layers is compatible with any
+atomless depth law, without requiring a strictly increasing depth cdf.
+
+Sources: Kim, Pass and Schneider, reconstruction following Proposition 2.5,
+https://doi.org/10.2140/paa.2020.2.581. -/
+theorem exists_law_of_depth_and_layers {X : Type*} [MeasurableSpace X]
+    (η : ProbabilityMeasure ℝ) [NullSingletonClass (η : Measure ℝ)]
+    (κ : Kernel ℝ X) [IsMarkovKernel κ] :
+    ∃ μ : AtomlessDepthLaw X, (μ.1 : Measure (ℝ × X)).fst = η ∧
+      depthRescale μ.1 = volume.restrict (Icc (0 : ℝ) 1) ⊗ₘ κ := by
+  let U : Measure ℝ := volume.restrict (Icc 0 1)
+  have : IsProbabilityMeasure U := ⟨by simp [U, Real.volume_Icc]⟩
+  let R : Measure (ℝ × X) := U ⊗ₘ κ
+  have hR : R.fst = U := Measure.fst_compProd _ _
+  let Q := cdfQuantile (η : Measure ℝ)
+  have hQ : Measurable Q := measurable_cdfQuantile _
+  let q : ℝ × X → ℝ × X := fun z ↦ (Q z.1, z.2)
+  have hfst : Measurable (Prod.fst : ℝ × X → ℝ) := measurable_fst
+  have hQ' : Measurable (fun z : ℝ × X ↦ Q z.1) := hQ.comp hfst
+  have hq : Measurable q := hQ'.prodMk measurable_snd
+  let μ : ProbabilityMeasure (ℝ × X) := ⟨R.map q, inferInstance⟩
+  have hμ : (μ : Measure (ℝ × X)).fst = η := by
+    calc
+      _ = R.map (fun z ↦ Q z.1) := Measure.fst_map_prodMk (μ := R) hQ' measurable_snd
+      _ = R.fst.map Q := (Measure.map_map hQ hfst).symm
+      _ = _ := by rw [hR]; exact map_cdfQuantile_restrict_Icc _
+  refine ⟨⟨μ, by rw [hμ]; infer_instance⟩, hμ, ?_⟩
+  unfold depthRescale
+  rw [hμ]
+  change (R.map q).map (fun z ↦ (cdf (η : Measure ℝ) z.1, z.2)) = R
+  have hc : Continuous (cdf (η : Measure ℝ)) := continuous_iff_continuousAt.mpr fun x ↦
+    (MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero
+      _ x).mpr (measure_singleton x)
+  have hF : Measurable (fun z : ℝ × X ↦ (cdf (η : Measure ℝ) z.1, z.2)) :=
+    (hc.measurable.comp hfst).prodMk measurable_snd
+  rw [Measure.map_map hF hq, ← Measure.map_id (μ := R)]
+  apply Measure.map_congr
+  have hmem : ∀ᵐ z ∂R, z.1 ∈ Ioo (0 : ℝ) 1 := by
+    apply ae_of_ae_map (p := fun l : ℝ ↦ l ∈ Ioo (0 : ℝ) 1) hfst.aemeasurable
+    change ∀ᵐ l ∂R.fst, l ∈ Ioo (0 : ℝ) 1
+    rw [hR]
+    change ∀ᵐ l ∂volume.restrict (Icc (0 : ℝ) 1), l ∈ Ioo (0 : ℝ) 1
+    rw [← Measure.restrict_congr_set (Ioo_ae_eq_Icc : Ioo (0 : ℝ) 1 =ᵐ[volume] Icc 0 1)]
+    exact ae_restrict_mem measurableSet_Ioo
+  filter_upwards [hmem] with z hz
+  exact Prod.ext (cdf_cdfQuantile_eq_of_continuous _ hc hz) rfl
 
 end RootSystemMeasure
