@@ -6,7 +6,9 @@ Let $L$ be the set of binary strings in which ones form a strict majority, and l
 
 Members have density above $1/2$, a margin of $\varepsilon/2$ above the threshold. A string $\varepsilon$-far from $L$ has at most $\lfloor |x|/2 \rfloor - \lfloor \varepsilon|x| \rfloor$ ones (otherwise changing at most $\varepsilon|x|$ zeros to ones reaches a strict majority), so its density is at most $1/2 - \varepsilon + 1/|x| \le 1/2 - 3\varepsilon/4$ when $|x| \ge 4/\varepsilon$, a margin of $\varepsilon/4$ below the threshold. Hoeffding's inequality separates the two cases with $O(1/\varepsilon^2)$ samples.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Local test on a proof string](../../../TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/local-test-on-a-proof-string.md)
 
