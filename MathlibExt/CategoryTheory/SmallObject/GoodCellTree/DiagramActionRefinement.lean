@@ -207,91 +207,59 @@ theorem action_root {d e : D} (g : d ⟶ e) :
       F.map g ≫ (unionObject theta L chi hUncountable K e).hom :=
   Under.w (actionUnder theta L chi hUncountable K g)
 
+/-- Two maps from the union coefficient `(unionObject d).right` to the same object are equal
+if they agree after every stage leg `(stageLeg d n).right`. -/
+private theorem right_ext_of_stage {d : D} {Y : C}
+    (a b : (unionObject theta L chi hUncountable K d).right ⟶ Y)
+    (hstage : ∀ n, (stageLeg theta L chi hUncountable K d n).right ≫ a =
+      (stageLeg theta L chi hUncountable K d n).right ≫ b) : a = b := by
+  have : IsConnected ℕ := IsFiltered.isConnected ℕ
+  exact (isColimitOfPreserves (Under.forget (F.obj d))
+    (originalColimit theta L chi K d)).hom_ext hstage
+
 /-- The forced stage units prove the whole original unit through the source colimit. -/
 theorem action_id (d : D) : action theta L chi hUncountable K (𝟙 d) =
     𝟙 (unionObject theta L chi hUncountable K d).right := by
-  let p : unionObject theta L chi hUncountable K d ⟶
-      unionObject theta L chi hUncountable K d :=
-    Under.homMk (action theta L chi hUncountable K (𝟙 d)) (by
-      simpa only [F.map_id, Category.id_comp] using action_root theta L chi hUncountable K (𝟙 d))
-  have hp : p = 𝟙 _ := (originalColimit theta L chi K d).hom_ext (fun n => by
-    apply Under.UnderMorphism.ext
-    change (stageLeg theta L chi hUncountable K d n).right ≫
-      action theta L chi hUncountable K (𝟙 d) =
-      (stageLeg theta L chi hUncountable K d n).right ≫ 𝟙 _
-    rw [action_fac, K.unit, inclusion_stageLeg, Category.comp_id])
-  exact congrArg Under.Hom.right hp
+  refine right_ext_of_stage theta L chi hUncountable K _ _ (fun n => ?_)
+  rw [action_fac, K.unit, inclusion_stageLeg, Category.comp_id]
 
 /-- Delayed stage composition proves actual whole composition on the same source colimit. -/
 theorem action_comp {d m e : D} (g : d ⟶ m) (h : m ⟶ e) :
     action theta L chi hUncountable K g ≫ action theta L chi hUncountable K h =
       action theta L chi hUncountable K (g ≫ h) := by
-  let p : unionObject theta L chi hUncountable K d ⟶
-      (Under.map (F.map (g ≫ h))).obj (unionObject theta L chi hUncountable K e) :=
-    Under.homMk (action theta L chi hUncountable K g ≫ action theta L chi hUncountable K h) (by
-      change (unionObject theta L chi hUncountable K d).hom ≫
-        (action theta L chi hUncountable K g ≫ action theta L chi hUncountable K h) =
-        F.map (g ≫ h) ≫ (unionObject theta L chi hUncountable K e).hom
-      rw [← Category.assoc, action_root, Category.assoc, action_root, F.map_comp]
-      exact (Category.assoc _ _ _).symm)
-  have hp : p = actionUnder theta L chi hUncountable K (g ≫ h) :=
-    (originalColimit theta L chi K d).hom_ext (fun n => by
-      apply Under.UnderMorphism.ext
-      change (stageLeg theta L chi hUncountable K d n).right ≫
-          (action theta L chi hUncountable K g ≫ action theta L chi hUncountable K h) =
-        (stageLeg theta L chi hUncountable K d n).right ≫
-          action theta L chi hUncountable K (g ≫ h)
-      calc
-        _ = (K.factors n).map g ≫
-            ((stageLeg theta L chi hUncountable K m (n + 1)).right ≫
-              action theta L chi hUncountable K h) := by
-          rw [← Category.assoc, action_fac, Category.assoc]
-        _ = (K.factors n).map g ≫ ((K.factors (n + 1)).map h ≫
-            (stageLeg theta L chi hUncountable K e (n + 2)).right) := by rw [action_fac]
-        _ = ((K.factors n).map (g ≫ h) ≫ ((L e).map (K.le (n + 1) e)).right) ≫
-            (stageLeg theta L chi hUncountable K e (n + 2)).right := by
-          rw [← Category.assoc, K.composition]
-        _ = (K.factors n).map (g ≫ h) ≫
-            (stageLeg theta L chi hUncountable K e (n + 1)).right := by
-          rw [Category.assoc, inclusion_stageLeg]
-        _ = _ := (action_fac theta L chi hUncountable K (g ≫ h) n).symm)
-  exact congrArg Under.Hom.right hp
+  refine right_ext_of_stage theta L chi hUncountable K _ _ (fun n => ?_)
+  calc
+    _ = (K.factors n).map g ≫
+        ((stageLeg theta L chi hUncountable K m (n + 1)).right ≫
+          action theta L chi hUncountable K h) :=
+      (reassoc_of% (action_fac theta L chi hUncountable K g n))
+        (action theta L chi hUncountable K h)
+    _ = (K.factors n).map g ≫ ((K.factors (n + 1)).map h ≫
+        (stageLeg theta L chi hUncountable K e (n + 2)).right) := by rw [action_fac]
+    _ = ((K.factors n).map (g ≫ h) ≫ ((L e).map (K.le (n + 1) e)).right) ≫
+        (stageLeg theta L chi hUncountable K e (n + 2)).right := by
+      rw [← Category.assoc, K.composition]
+    _ = (K.factors n).map (g ≫ h) ≫
+        (stageLeg theta L chi hUncountable K e (n + 1)).right := by
+      rw [Category.assoc, inclusion_stageLeg]
+    _ = _ := (action_fac theta L chi hUncountable K (g ≫ h) n).symm
 
 /-- Source hom_ext proves endpoint naturality without cancelling the endpoint map. -/
 theorem action_endpoint {d e : D} (g : d ⟶ e) :
     action theta L chi hUncountable K g ≫
         leg theta L e (unionSupport theta L chi hUncountable K e).1 =
       leg theta L d (unionSupport theta L chi hUncountable K d).1 ≫ G.map g := by
-  let target : Under (F.obj d) := Under.mk (F.map g ≫ f.app e)
-  let p : unionObject theta L chi hUncountable K d ⟶ target :=
-    Under.homMk (action theta L chi hUncountable K g ≫
-      leg theta L e (unionSupport theta L chi hUncountable K e).1) (by
-        change (unionObject theta L chi hUncountable K d).hom ≫
-          (action theta L chi hUncountable K g ≫
-            leg theta L e (unionSupport theta L chi hUncountable K e).1) =
-          F.map g ≫ f.app e
-        rw [← Category.assoc, action_root, Category.assoc, leg_root])
-  let q : unionObject theta L chi hUncountable K d ⟶ target :=
-    Under.homMk (leg theta L d (unionSupport theta L chi hUncountable K d).1 ≫ G.map g) (by
-      rw [← Category.assoc, leg_root]
-      exact (f.naturality g).symm)
-  have hp : p = q := (originalColimit theta L chi K d).hom_ext (fun n => by
-    apply Under.UnderMorphism.ext
-    change (stageLeg theta L chi hUncountable K d n).right ≫
-        (action theta L chi hUncountable K g ≫
-          leg theta L e (unionSupport theta L chi hUncountable K e).1) =
-      (stageLeg theta L chi hUncountable K d n).right ≫
-        (leg theta L d (unionSupport theta L chi hUncountable K d).1 ≫ G.map g)
-    calc
-      _ = (K.factors n).map g ≫
-          ((stageLeg theta L chi hUncountable K e (n + 1)).right ≫
-            leg theta L e (unionSupport theta L chi hUncountable K e).1) := by
-        rw [← Category.assoc, action_fac, Category.assoc]
-      _ = (K.factors n).map g ≫ leg theta L e (K.supports (n + 1) e).1 := by
-        rw [stageLeg_endpoint]
-      _ = leg theta L d (K.supports n d).1 ≫ G.map g := (K.factors n).endpoint g
-      _ = _ := by rw [← stageLeg_endpoint, Category.assoc])
-  exact congrArg Under.Hom.right hp
+  refine right_ext_of_stage theta L chi hUncountable K _ _ (fun n => ?_)
+  calc
+    _ = (K.factors n).map g ≫
+        ((stageLeg theta L chi hUncountable K e (n + 1)).right ≫
+          leg theta L e (unionSupport theta L chi hUncountable K e).1) :=
+      (reassoc_of% (action_fac theta L chi hUncountable K g n))
+        (leg theta L e (unionSupport theta L chi hUncountable K e).1)
+    _ = (K.factors n).map g ≫ leg theta L e (K.supports (n + 1) e).1 := by
+      rw [stageLeg_endpoint]
+    _ = leg theta L d (K.supports n d).1 ≫ G.map g := (K.factors n).endpoint g
+    _ = _ := by rw [← stageLeg_endpoint, Category.assoc]
 
 /-- The exact selected union objects and original descender maps form the whole functor. -/
 def toFunctor : D ⥤ C where
