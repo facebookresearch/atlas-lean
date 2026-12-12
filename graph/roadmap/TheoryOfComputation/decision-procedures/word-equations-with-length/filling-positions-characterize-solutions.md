@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-Necessity is immediate: neighbours denote the same position of the common solution word, while siblings denote the same offset in the value of one variable. Conversely, assign to every equivalence class containing a constant that constant, and assign an arbitrary letter of $\Sigma$ to every other class. Reading the classes along each variable occurrence gives the same word at every occurrence and makes the two sides equal. Thus the criterion is also an algorithm, polynomial in the total expanded length represented by the prescribed lengths.
+Necessity is immediate: neighbours denote the same position of the common solution word, while siblings denote the same offset in the value of one variable. Conversely, assign to every equivalence class containing a constant that constant, and assign an arbitrary letter of $\Sigma$ to every other class. Reading the classes along each variable occurrence gives the same word at every occurrence and makes the two sides equal. Thus the criterion is also an algorithm whose runtime is polynomial in the combined size of the encoded equation and prescribed-length tuple together with the total expanded length.
 
 A class containing no constant may instead be erased from an existing solution; this is the source's Remark 5 and is one reason its minimal solutions can map variables to the empty word.
 

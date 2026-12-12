@@ -30,15 +30,14 @@ The constants hidden by the $O(V_2^4)$ notation are absolute; the source gives n
 
 ## Proof depends on
 
-- [A square in a chain word makes a quadratic solution nonminimal](quadratic-chain-word-square-nonminimal.md)
 - [Doubly exponential bound on length-minimal solutions](../word-equation-algorithms/minimal-solutions/doubly-exponential-bound-on-length-minimal-solutions.md)
 
 ## Expansion
 
-Variables occurring once can first be replaced by their values in a minimal solution: Proposition 2 produces an equation of length less than $2|\alpha\beta|$ over the twice-occurring variables and a minimal solution of the same length. Variables mapped to the empty word can likewise be deleted before applying a bound stated for nonerasing length-minimal solutions. The chains framework then uses the general double-exponential bound together with the chain-word shortening lemma to make the bound depend on $V_2$, not on the total number of symbols in the equation.
+The discussion immediately preceding Proposition 16 says that its chain-length and minimal-solution estimates are derived from the known double-exponential upper bound for minimal solutions of general word equations. The proceedings version then states Proposition 16 without a separate proof. It does not identify Proposition 2 or the chain-square lemma as the steps that remove dependence on the equation length, so this page records no more detailed proof route.
 
-The MFCS 2019 proceedings version states the resulting estimate as Proposition 16 and explains the ingredients preceding it, but does not print a separate proof of that proposition. No sharper bound or uniform constant is asserted here.
+No sharper bound or uniform constant is asserted here.
 
 ## Sources
 
-- Joel D. Day, Florin Manea and Dirk Nowotka, "Upper Bounds on the Length of Minimal Solutions to Certain Quadratic Word Equations", 44th International Symposium on Mathematical Foundations of Computer Science (MFCS 2019), LIPIcs 138, Article 44, pp. 44:1–44:15, 2019, <https://doi.org/10.4230/LIPIcs.MFCS.2019.44>, Proposition 2 (removing once-occurring variables), Section 3, Lemma 11 (chain-word shortening), and Proposition 16 with the discussion immediately preceding it (chain and minimal-solution bounds in terms of $V_2$).
+- Joel D. Day, Florin Manea and Dirk Nowotka, "Upper Bounds on the Length of Minimal Solutions to Certain Quadratic Word Equations", 44th International Symposium on Mathematical Foundations of Computer Science (MFCS 2019), LIPIcs 138, Article 44, pp. 44:1–44:15, 2019, <https://doi.org/10.4230/LIPIcs.MFCS.2019.44>, Section 4, the discussion immediately preceding Proposition 16 (crediting the general upper bound on minimal-solution lengths), and Proposition 16 (the chain and minimal-solution bounds in terms of $V_2$).
