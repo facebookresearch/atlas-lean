@@ -31,6 +31,7 @@ sharing, Braess's paradox and no-regret dynamics.
 - [Matching markets](matching-markets/README.md)
 - [Social choice theory](social-choice/README.md)
 - [Aggregative games](aggregative-games/README.md)
+- [Equilibrium theory, refinements and dynamic games](equilibrium-and-dynamic-games/README.md)
 - [Not yet classified](not-yet-classified/README.md)
 
 ## Game Theory: Strategy, Information, and Incentives
