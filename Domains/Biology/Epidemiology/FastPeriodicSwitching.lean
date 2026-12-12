@@ -392,10 +392,11 @@ theorem periodMean_fpspModulation {X Y βp βm σ α : ℝ} (hX : 0 ≤ X) (hY :
 
 /-- **Linear averaging bound for the fast periodic switching policy.** Let `α ≥ 0`, `σ ≥ 0`,
 `N > 0` and `βm ≤ βp`. There is a function `α₂ : ℝ → ℝ`, strictly increasing and nonnegative on
-`[0, ∞)`, with the following property. For every `X ≥ 0`, `Y ≥ 0` with `X + Y > 0`, if
-`x₀ ∈ sirSimplex N`, `x` is the SIR solution driven by `fpspModulation X Y βp βm` from `x₀`, and
-`y` is the SIR solution from the same state with the constant mean modulation
-`X / (X + Y) * βp + (1 - X / (X + Y)) * βm`, then
+`[0, ∞)`, with the following property. For every `X ≥ 0`, `Y ≥ 0` with `X + Y > 0`, every
+`x₀ ∈ sirSimplex N`, every solution `x` of the system with drift `sirDrift α`, input field
+`sirTransmission σ N` and modulation `fpspModulation X Y βp βm` from `x₀`, and every solution `y`
+of the same system with the constant mean modulation
+`X / (X + Y) * βp + (1 - X / (X + Y)) * βm` from the same `x₀`, satisfy
 `‖x s - y s‖ ≤ α₂ t * (X + Y)` for every `t ≥ 0` and `s ∈ [0, t]`.
 
 Source: Bin et al., PLoS Comput. Biol. 17 (2021) e1008604, doi:10.1371/journal.pcbi.1008604,
