@@ -32,6 +32,8 @@ This page becomes ready once:
 
 - Boolean circuits with fan-in-two AND and OR gates and free negations, their size as the number of AND and OR gates, and probabilistic circuits that read random bits (statement prerequisite; not yet stated)
 
+The nearby pages [Circuit complexity of a Boolean function and truth tables](../../circuit-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md) and the [Boolean circuits](../../circuit-complexity/boolean-circuits/README.md) folder use a different size measure, which counts every gate, NOT gates included, so they do not supply this model.
+
 For a test $T$ with advantage more than $m\varepsilon$, which may be taken positive after negating $T$, the hybrids $H_i = X_1 \cdots X_i U_{i+1} \cdots U_m$ give an $i$ with $\Pr[T(H_i) = 1] - \Pr[T(H_{i-1}) = 1] > \varepsilon$. The predictor that completes $x_1 \cdots x_{i-1}$ with random bits $u_i, \dots, u_m$ and outputs $u_i$ if $T$ accepts and its complement otherwise then succeeds with probability more than $\frac12 + \varepsilon$. Fixing its random bits keeps that advantage, and what remains is $T$ with some inputs fixed and possibly a negated output, so its size is at most that of $T$.
 
 ## Sources

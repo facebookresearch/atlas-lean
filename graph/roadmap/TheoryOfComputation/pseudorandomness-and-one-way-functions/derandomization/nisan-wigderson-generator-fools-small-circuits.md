@@ -19,7 +19,7 @@ $$
 ## Depends on
 
 - [Nisan–Wigderson generator](nisan-wigderson-generator-construction.md)
-- [Combinatorial designs for the Nisan–Wigderson generator](combinatorial-designs-for-the-nisanwigderson.md)
+- [Combinatorial design](is-design.md)
 
 ## Proof depends on
 
@@ -30,6 +30,9 @@ $$
 This page becomes ready once:
 
 - Boolean circuits with fan-in-two AND and OR gates and free negations, their size as the number of AND and OR gates, and probabilistic circuits that read random bits (statement prerequisite; not yet stated)
+- Every function of $a$ bits is computed by a circuit of size at most $a \cdot 2^a$ in this model (proof prerequisite; not yet stated)
+
+The nearby pages [Circuit complexity of a Boolean function and truth tables](../../circuit-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md) and the [Boolean circuits](../../circuit-complexity/boolean-circuits/README.md) folder use a different size measure, which counts every gate, NOT gates included, so they do not supply this model.
 
 If a circuit of size at most $t$ distinguishes with advantage more than $\varepsilon$, then by [next-bit unpredictability](next-bit-unpredictability-implies-pseudorandomness.md) some probabilistic circuit $P$ of size at most $t$ predicts output bit $i$ from bits $1, \dots, i-1$ with probability more than $\frac12 + \frac{\varepsilon}{m}$. Fix the seed bits outside $S_i$ so that this probability is kept; each earlier output bit $f(z|_{S_j})$ then depends on at most $|S_i \cap S_j| \le a$ of the remaining bits $y = z|_{S_i}$, so it is computed by a circuit of size at most $a \cdot 2^a$. Feeding these $i - 1 < m$ circuits into $P$ gives a probabilistic circuit of size at most $t + m \cdot a \cdot 2^a = s$ that computes $f(y)$ with probability more than $\frac12 + \frac{\varepsilon}{m}$, contradicting the hardness of $f$.
 

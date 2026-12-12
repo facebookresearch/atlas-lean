@@ -8,7 +8,7 @@ $$
 \mathrm{NW}^f(z) = \bigl(f(z|_{S_1}), f(z|_{S_2}), \dots, f(z|_{S_m})\bigr).
 $$
 
-The generator is used with an $(\ell, n, a)$-design, a family of such sets with $|S_i \cap S_j| \le a$ for $i \ne j$ ([combinatorial designs for the Nisan–Wigderson generator](combinatorial-designs-for-the-nisanwigderson.md)).
+The generator is used with an $(\ell, n, a)$-design, a family of such sets with $|S_i \cap S_j| \le a$ for $i \ne j$ ([combinatorial design](is-design.md)).
 
 ## Depends on
 
