@@ -4,7 +4,7 @@ Let $K$ be a $p$-adic field in the sense of Brinon and Conrad, a field of charac
 
 ## Remarks
 
-The source's claims beyond the statement above. "By the Hasse–Arf theorem [44, Ch. 5, Thm. 1], the $y_m$'s all are integers" (Brinon–Conrad, Example 13.1.5, p. 200). Their Lemma 13.1.6, p. 201, "There exists $m_0 \geqslant 0$ such that $y_{m+1} = y_m + e$ for all $m \geqslant m_0$, where $e = e(K)$ is the absolute ramification degree of $K$", is clause 1 of [Ramification of totally ramified Z_p-extensions](ramification-of-totally-ramified-z-p-extensions.md), in Fontaine–Ouyang's indexing of the jumps.
+The source's claims beyond the statement above. Brinon and Conrad note that the $y_m$ are all integers, by the Hasse–Arf theorem (Example 13.1.5, p. 200). Their Lemma 13.1.6, p. 201, that there is $m_0 \ge 0$ with $y_{m+1} = y_m + e$ for all $m \ge m_0$, where $e$ is the absolute ramification index of $K$, is clause 1 of [Ramification of totally ramified Z_p-extensions](ramification-of-totally-ramified-z-p-extensions.md), in Fontaine–Ouyang's indexing of the jumps.
 
 ## Depends on
 
@@ -13,10 +13,8 @@ The source's claims beyond the statement above. "By the Hasse–Arf theorem [44,
 ## Sources
 
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Definitions 1.2.5 and 1.3.1, p. 7; §13.1, p. 199 ("This
-  implies that $K_\infty/K_{n_0}$ is $\mathbf{Z}_p$-extension that is totally ramified in the sense that all finite
-  subextensions are totally ramified over $K_{n_0}$"); Example 13.1.5, p. 200 ("Consider the upper numbering
-  filtration on $\Gamma = \mathrm{Gal}(K_\infty/K) \simeq \mathbf{Z}_p$. The nontrivial closed subgroups of $\Gamma$ are
-  $p^m\Gamma$ for $m \geqslant 0$"; "In general there is a monotonically increasing sequence $\{y_m\}_{m \geqslant -1}$
-  in $[-1, \infty)$ such that $y \in (y_{m-1}, y_m]$ precisely when $\Gamma^y = p^m\Gamma$"; "they are called the
-  “jumps” of the ramification filtration").
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Definitions 1.2.5 and 1.3.1, p. 7; §13.1, p. 199, where
+  $K_\infty/K_{n_0}$ is a $\mathbf{Z}_p$-extension all of whose finite subextensions are totally ramified over
+  $K_{n_0}$; Example 13.1.5, p. 200, which notes that the nontrivial closed subgroups of
+  $\Gamma = \mathrm{Gal}(K_\infty/K) \simeq \mathbf{Z}_p$ are the $p^m\Gamma$, $m \ge 0$, and defines the jumps
+  $y_{-1} \le y_0 \le \cdots$ in $[-1, \infty)$ by $\Gamma^y = p^m\Gamma$ exactly for $y \in (y_{m-1}, y_m]$.

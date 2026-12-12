@@ -15,15 +15,10 @@ Let $K$ be a $p$-adic field in the sense of Brinon and Conrad, a field of charac
 ## Sources
 
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: p. 200 ("we may and do arrange that $K_\infty/K$ is a totally
-  ramified $\mathbf{Z}_p$-extension. In particular, we have $\Gamma := \mathrm{Gal}(K_\infty/K) \simeq \mathbf{Z}_p$ and
-  $\mathrm{Gal}(K_n/K) \simeq \Gamma/p^n\Gamma \simeq \mathbf{Z}/p^n\mathbf{Z}$, so $K_n$ is the fixed field of $p^n\Gamma$ on
-  $K_\infty$ for all $n \geqslant 0$"); proof of Lemma 13.1.10, pp. 204–205 ("Thus, $\mathrm{Gal}(L_n/K)$ decomposes as a
-  direct product: $\mathrm{Gal}(L_n/K) \simeq \mathrm{Gal}(K_n/K) \times \mathrm{Gal}(L/K)$ (where the projection to each
-  factor is the natural quotient map, and so is compatible with upper numbering filtrations)"; "Choose $h \geqslant 0$
-  such that $\mathrm{Gal}(L/K)^y = \{1\}$ for all $y \geqslant h$; such an $h$ exists since $\mathrm{Gal}(L/K)$ is finite.
-  Hence, $\mathrm{Gal}(L_n/K)^y$ has trivial image in $\mathrm{Gal}(L/K)$, so the product decomposition for
-  $\mathrm{Gal}(L_n/K)$ implies that $\mathrm{Gal}(L_n/K)^y$ injects into $\mathrm{Gal}(K_n/K)$. But its image in
-  $\mathrm{Gal}(K_n/K)$ is $\mathrm{Gal}(K_n/K)^y$ due to quotient compatibility of the upper numbering, so we conclude
-  that the natural map $\mathrm{Gal}(L_n/K)^y \twoheadrightarrow \mathrm{Gal}(K_n/K)^y$ is an isomorphism for all
-  $y \geqslant h$").
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: p. 200, where $K_\infty/K$ is arranged to be a totally
+  ramified $\mathbf{Z}_p$-extension, with $\Gamma = \mathrm{Gal}(K_\infty/K) \simeq \mathbf{Z}_p$,
+  $\mathrm{Gal}(K_n/K) \simeq \mathbf{Z}/p^n\mathbf{Z}$ and $K_n$ the fixed field of $p^n\Gamma$; proof of
+  Lemma 13.1.10, pp. 204–205, which decomposes $\mathrm{Gal}(L_n/K)$ as $\mathrm{Gal}(K_n/K) \times \mathrm{Gal}(L/K)$
+  through the two quotient maps, chooses $h \ge 0$ with $\mathrm{Gal}(L/K)^y = 1$ for $y \ge h$, and concludes from
+  the product decomposition and the quotient compatibility of the upper numbering that
+  $\mathrm{Gal}(L_n/K)^y \to \mathrm{Gal}(K_n/K)^y$ is an isomorphism for all $y \ge h$.
