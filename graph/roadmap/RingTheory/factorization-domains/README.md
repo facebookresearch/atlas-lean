@@ -1,5 +1,9 @@
 # Factorization in integral domains
 
+To see what multiplicities record beyond the set of prime factors, start here:
+
+- [Unique factorization as a finite exponent vector](factorization-as-an-exponent-vector/README.md)
+
 Unique factorization domains and monoids, principal ideal domains, Euclidean and Bézout domains, multiplicities and radicals of elements, contents of polynomials and Gauss's lemma, and criteria for factoriality and irreducibility over integral domains. Divisibility and GCD monoids as such are under algebra; factorization of ideals in Dedekind domains is under Dedekind domains.
 
 - [Euclidean domains and principal ideals](euclidean-domains/README.md)
