@@ -4,5 +4,5 @@ Let $R$ be a semiring with identity and $A$ a ring with identity. Let $M$ be an 
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 1 September 2013, <https://web.mit.edu/18.705/www/13Ed.pdf>, Proposition (16.16)(2), forward direction and first proof, p. 98, for one commutative coefficient ring, so that both scalar structures are the same; the two-scalar result is not stated there.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 2013 edition, <https://web.mit.edu/18.705/www/13Ed.pdf>, Proposition (16.16)(2), forward direction and first proof, p. 98, for one commutative coefficient ring, so that both scalar structures are the same; the two-scalar result is not stated there.
 - The mathlib Community, *mathlib4*, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [isNoetherian_quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Noetherian/Basic.lean#L84 "isNoetherian_quotient").

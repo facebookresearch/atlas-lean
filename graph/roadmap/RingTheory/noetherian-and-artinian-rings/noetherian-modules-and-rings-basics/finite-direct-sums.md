@@ -8,5 +8,5 @@ For a finite index set, [DirectSum.linearEquivFunOnFintype](https://github.com/l
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 1 September 2013, <https://web.mit.edu/18.705/www/13Ed.pdf>, Corollary (16.17), p. 99, for finite direct sums over a commutative ring, in the direction from the summands to the sum.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, 2013 edition, <https://web.mit.edu/18.705/www/13Ed.pdf>, Corollary (16.17), p. 99, for finite direct sums over a commutative ring, in the direction from the summands to the sum.
 - The mathlib Community, *mathlib4*, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [isNoetherian_pi](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Noetherian/Basic.lean#L175 "isNoetherian_pi").
