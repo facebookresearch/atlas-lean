@@ -108,8 +108,8 @@ noncomputable def chemokineLevel (α γ ℓ u : ℝ) : ℝ := u * (α + γ * (1 
 noncomputable def coexistenceFunction (σ₀ σ₁ δ β α γ ℓ u : ℝ) : ℝ :=
   σ₀ + σ₁ * (chemokineLevel α γ ℓ u / (1 + chemokineLevel α γ ℓ u)) - (δ + β * u) * (1 - u)
 
-/-- **Linearization at the tumour-free equilibrium.** Let $\sigma_0, \sigma_1, \beta, \alpha,
-\gamma$ be real and $\delta, \ell$ nonzero reals, and let
+/-- **Tumour-free equilibrium and linearization of the chemotactic tumour–immune model.** Let
+$\sigma_0, \sigma_1, \beta, \alpha, \gamma$ be real and $\delta, \ell$ nonzero reals, and let
 
 $$R(u, v, w) = \Big(u(1 - u - v),\ \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v - \beta u v,\
   \alpha u + \gamma u v - \ell w\Big),$$
@@ -227,9 +227,9 @@ private theorem isRoot_modeMatrix_iff (d₁ d₂ d₃ ξ σ₀ σ₁ δ β α γ
   · rintro ((h | h) | h) <;> simp [← h]
   · rintro (h | h | h) <;> simp [h]
 
-/-- **Tumour-free threshold of the chemotactic tumour–immune model.** Let $d_1, d_2, d_3 \ge 0$,
-let $\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma$ be real, and let $\delta > 0$ and $\ell > 0$.
-For $\mu \in \mathbb R$ let
+/-- **Mode-wise tumour-free threshold of the chemotactic tumour–immune model.** Let
+$d_1, d_2, d_3 \ge 0$, let $\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma$ be real, and let
+$\delta > 0$ and $\ell > 0$. For $\mu \in \mathbb R$ let
 
 $$M(\mu) = \begin{pmatrix} 1 - \sigma_0/\delta - d_1\mu & 0 & 0 \\
   -\beta\sigma_0/\delta & -\delta - d_2\mu & \sigma_1 + \xi\sigma_0\mu/\delta \\
@@ -415,7 +415,7 @@ theorem coexistence_iff {σ₀ σ₁ δ β α γ ℓ : ℝ} (hℓ : ℓ ≠ 0) (
   · rintro ⟨hu, hu1, rfl, rfl, hw, hF⟩
     exact ⟨hu, by linarith, hw, reaction_coexistence_eq_zero hℓ hF⟩
 
-/-- **Existence of a coexistence equilibrium below the tumour-free threshold.** Let
+/-- **Existence of a coexistence equilibrium of the chemotactic tumour–immune model.** Let
 $\sigma_0, \sigma_1, \delta, \beta$ be real, $\alpha \ge 0$, $\gamma \ge 0$ and $\ell > 0$, and let
 
 $$R(u, v, w) = \Big(u(1 - u - v),\ \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v - \beta u v,\
