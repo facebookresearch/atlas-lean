@@ -22,6 +22,18 @@ factorial-weighted inversion count and read this count modulo the desired cardin
 We realize the group elements as permutations of pairs `(x, z)`. Reading a product from
 right to left, the counter `x j` records how many smaller letters have appeared. The letter
 `j` adds `j! * x j` to `z` and increments the counters for all larger letters.
+
+## Record carried over from the retired wanted module
+
+From `WantedExt/GroupTheory/PermutedProductsCountKourovka18Problem50Wanted.lean`:
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.50 (S. Kohl). UnsolvedMath record
+UM-00701479 (`KOU-18.50`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
+The product `g_{σ(1)} ⋯ g_{σ(n)}` is the product of `List.ofFn (g ∘ σ)`; groups are taken in `Type`.
+The resolution is an AI-generated solution confirmed by S. Kohl, with an independent account by van
+Doorn, Judin, Monticone and Morrison.
 -/
 
 @[expose] public section
@@ -154,7 +166,7 @@ private theorem exists_indices {n : ℕ} {l : List ℕ} (h : l.Perm (List.range 
   · intro i hi hi'
     simp [indices, f]
 
-/-- **Every number of distinct permuted products occurs (Kourovka 18.50).** For all natural
+/-- **Kourovka 18.50 on the numbers of distinct permuted products, as a statement.** For all natural
 numbers $n$ and $k$ with $1 \le k \le n!$ there are a group $G$ and pairwise distinct elements
 $g_1, \dots, g_n \in G$ such that the set
 $\lbrace g_{\sigma(1)} g_{\sigma(2)} \cdots g_{\sigma(n)} : \sigma \in S_n \rbrace$ of products
