@@ -2,6 +2,8 @@
 
 Restricted classes of word equations, their extensions by length, regular and counting constraints, and the exact complexity and decidability boundaries between them.
 
+Day, Ganesh, Grewal, Konefal and Manea ("A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, <https://doi.org/10.1007/s00224-023-10154-8>) assume throughout (Remark 1, p. 328) “that Σ is some fixed, finite alphabet which is “sufficiently large” in the sense that |Σ| > c for some constant c”, and state (Theorem 4, p. 349): “For T ∈ {WE + LEN, WE + REG}, the following strict inclusions hold: L(WE) ⊂ L(T) ⊂ L(WE + LEN + REG) ⊂ RE. Moreover, L(WE + REG) and L(WE + LEN) are incomparable.” Its proof says: “Theorem 3 establishes the strictness of the inclusion L(WE + LEN + REG) ⊂ RE.” The proof of Theorem 3 (p. 339) sets “Σ = {a, b, c, d, @, `$`}”.
+
 - [Word equations with length and regular constraints](length-and-regular-constraints.md)
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
 - [Commuting words are powers of a common word](commuting-words-are-powers-of-a-common-word.md)
@@ -25,7 +27,11 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Letter-counting constraints make word equations undecidable](letter-counting-constraints-undecidable.md)
 - [Word equations with counting inequations are decidable](counting-inequations-are-decidable.md)
 - [Word equations with visibly pushdown constraints are undecidable](visibly-pushdown-constraints-undecidable.md)
-- [Expressiveness of word equations with length and regular constraints](expressiveness-hierarchy-of-string-logics.md)
+- [Languages expressible by word equations with length and regular constraints](expressible-languages-of-word-equation-logics.md)
+- [A regular language not expressible by word equations with length constraints](regular-language-not-expressible-with-length-constraints.md)
+- [A language with a central letter not expressible by word equations with regular constraints](central-letter-language-not-expressible-with-regular-constraints.md)
+- [A recursively enumerable language not expressible by word equations with length and regular constraints](re-language-not-expressible-with-length-and-regular-constraints.md)
+- [Strict hierarchy of word equations with length and regular constraints](strict-hierarchy-of-word-equation-logics.md)
 - [Satisfiable ordinary](satisfiable-ordinary.md)
 - [Satisfiable regular](satisfiable-regular.md)
 - [Satisfiable length](satisfiable-length.md)
