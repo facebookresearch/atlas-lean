@@ -35,10 +35,6 @@ open _root_.CategoryTheory
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
 open OrdinarySchemeModuleFamilies
 
-/-- Assemble the complete native ordinary-to-DG module comparison with every action and homogeneous map fixed. -/
-def_wanted ordinary_constant_module_source (A : OrdinaryAlgebras) (N : ShuffleAlgebraFunctor ℤ)
-    (C : ConstantRingSource A N) : OrdinaryModuleSource A N C
-
 /-- Assemble the same native constant-ring module/action construction over all ordinary rings. -/
 def_wanted ordinary_tor_system (N : ShuffleAlgebraFunctor ℤ) : OrdinaryTorSystem N
 
