@@ -17,11 +17,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Noise in a gene driven by its ancestors
 
-We use the reduction to the ancestral trajectory in Wang and He, §5.2: condition on the
-upstream path, not merely its current state. Between its jumps the only count transitions
-are `n → n + 1` at the upstream synthesis rate and `n → n - 1` at rate `G n`.
-We propagate the forward equations on each holding interval and pass to the infinite past.
-Time zero is the time of observation; translating the upstream path changes this origin.
+Wang and He, §5.2, condition on the current upstream state `Y = i` and use stationary moment
+balance. Here we instead derive a pathwise result for a reduced model: condition on the whole
+upstream trajectory. Between its jumps the only count transitions are `n → n + 1` at the
+upstream synthesis rate and `n → n - 1` at rate `G n`. We propagate the forward equations on
+each holding interval and pass to the infinite past. Time zero is the observation time.
+
+The graph lemma identifies which rates depend only on the ancestors. It does not construct
+conditional count trajectories from a stationary joint network law. The cohort and limit
+theorems state their dynamical hypotheses explicitly.
 -/
 
 @[expose] public section
@@ -198,8 +202,9 @@ private lemma weighted_const {F : ℝ → ℝ≥0} {b c G : ℝ} {r : ℝ≥0} (
     (Continuous.intervalIntegrable (by fun_prop) _ _)]
   ring
 
-/-- Starting empty, the conditional count on any finite upstream history is Poisson with
-mean `exp(-G b) ∫ₐᵇ F(s) exp(G s) ds`. No Poisson assumption on the count law is needed.
+/-- Starting empty, with constant per-molecule degradation `G > 0`, the conditional count
+on any finite upstream history is Poisson with mean `exp(-G b) ∫ₐᵇ F(s) exp(G s) ds`.
+No Poisson assumption on the count law is needed.
 
 Sources: derived here for the ancestral immigration–death model of Wang and He (2023), §5.2,
 proof of Proposition 2 (https://doi.org/10.1007/s00285-023-01924-6). -/
@@ -261,9 +266,10 @@ theorem tendsto_poisson_of_upstreamEvolution {F : ℝ → ℝ≥0} {G : ℝ} {p 
   intro N
   simpa [mass, Function.comp_def] using ((hp N).poisson hG n).symm
 
-/-- `ρ` is the limiting count law under an upstream path law `P` if there are measurable
-conditional count masses from the empty state at `-N` satisfying the one-step forward equations
-along almost every upstream path, and their averages converge to `ρ{n}` for every `n`.
+/-- `ρ` is the limiting count law under an upstream path law `P` if `ρ` is a probability
+measure and there are measurable conditional count masses from the empty state at `-N` satisfying
+the one-step forward equations along almost every upstream path. Their averages must converge
+to `ρ{n}` for every `n`.
 The path indexes the external input, including any interior factors. Stationarity of the
 path law is not required by this definition.
 
@@ -272,7 +278,8 @@ preceding Eq. (4) (https://doi.org/10.1007/s00285-023-01924-6). The pullback for
 used here to allow arbitrary stationary upstream histories. -/
 def IsUpstreamCountLimit {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (F : Ω → ℝ → ℝ≥0) (G : ℝ) (ρ : Measure ℕ) : Prop :=
-  ∃ p : ℕ → Ω → ℕ → ℝ, (∀ N n, AEStronglyMeasurable (fun ω => p N ω n) P) ∧
+  IsProbabilityMeasure ρ ∧ ∃ p : ℕ → Ω → ℕ → ℝ,
+    (∀ N n, AEStronglyMeasurable (fun ω => p N ω n) P) ∧
     (∀ᵐ ω ∂P, ∀ N : ℕ, UpstreamEvolution (F ω) G (-N) 0 (p N ω)) ∧
     ∀ n, Tendsto (fun N => ∫ ω, p N ω n ∂P) atTop (𝓝 (ρ.real {n}))
 
@@ -330,7 +337,7 @@ theorem isUpstreamCountLimit_of_stationaryCohorts {Ω : Type*} [MeasurableSpace 
       · simpa [Function.comp_def] using (tendsto_immigrationDeathLaw hG 0 m 0).comp
           (tendsto_natCast_atTop_atTop (R := ℝ))
     simpa using H
-  refine ⟨p, hm, hp, fun n => ?_⟩
+  refine ⟨inferInstance, p, hm, hp, fun n => ?_⟩
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (g := fun N => 1 - (M N).real {z | z.1 = 0})
     (fun _ => norm_nonneg _) (fun N => ?_) ?_
@@ -349,8 +356,10 @@ theorem IsUpstreamCountLimit.mixedPoisson {Ω : Type*} [MeasurableSpace Ω] {P :
     (h : IsUpstreamCountLimit P F G ρ) (hG : 0 < G)
     (hi : ∀ᵐ ω ∂P, IntegrableOn (fun s => F ω s * exp (G * s)) (Iic 0))
     (hm : AEMeasurable (fun ω => pastIntensity (F ω) G) P) (n : ℕ) :
-    ρ.real {n} = poissonMixtureReal (P.map (fun ω => pastIntensity (F ω) G)) n := by
-  obtain ⟨p, hmeas, hp, hlim⟩ := h
+    ρ {n} = ENNReal.ofReal (poissonMixtureReal (P.map (fun ω => pastIntensity (F ω) G)) n) := by
+  obtain ⟨hρ, p, hmeas, hp, hlim⟩ := h
+  rw [← ofReal_measureReal (measure_ne_top ρ {n})]
+  apply congrArg ENNReal.ofReal
   rw [poissonMixtureReal, integral_map hm (by fun_prop)]
   apply tendsto_nhds_unique (hlim n)
   refine tendsto_integral_of_dominated_convergence (fun _ => 1) (fun N => hmeas N n)
@@ -375,7 +384,7 @@ Sources: Wang and He (2023), §5.2, Proposition 2, Eqs. (4)–(12)
 (https://doi.org/10.1007/s00285-023-01924-6). The equality criterion and decomposition
 through the entire upstream history are derived here. -/
 theorem IsUpstreamCountLimit.varianceToMean {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {F : Ω → ℝ → ℝ≥0} {G : ℝ} {ρ : Measure ℕ} [IsProbabilityMeasure ρ]
+    [IsProbabilityMeasure P] {F : Ω → ℝ → ℝ≥0} {G : ℝ} {ρ : Measure ℕ}
     (h : IsUpstreamCountLimit P F G ρ) (hG : 0 < G)
     (hi : ∀ᵐ ω ∂P, IntegrableOn (fun s => F ω s * exp (G * s)) (Iic 0))
     (hL : MemLp (fun ω => pastIntensity (F ω) G) 2 P) (hpos : 0 < ∫ n : ℕ, (n : ℝ) ∂ρ) :
@@ -393,7 +402,10 @@ theorem IsUpstreamCountLimit.varianceToMean {Ω : Type*} [MeasurableSpace Ω] {P
   have hν : MemLp id 2 ν := (memLp_map_measure_iff aestronglyMeasurable_id hm).2 hL
   have hn : ∀ᵐ r ∂ν, 0 ≤ r := (ae_map_iff hm measurableSet_Ici).2 <|
     ae_of_all _ (fun ω => integral_nonneg (fun s => mul_nonneg (F ω s).coe_nonneg (exp_pos _).le))
-  have hval n : ρ.real {n} = poissonMixtureReal ν n := h.mixedPoisson hG hi hm n
+  have : IsProbabilityMeasure ρ := h.1
+  have hval n : ρ.real {n} = poissonMixtureReal ν n := by
+    change (ρ {n}).toReal = poissonMixtureReal ν n
+    rw [h.mixedPoisson hG hi hm n, ENNReal.toReal_ofReal (poissonMixtureReal_nonneg hn n)]
   have hs := hasSum_sq_poissonMixtureReal hn hν.integrable_sq
   have hW2 : Integrable (fun n => W n ^ 2) ρ := by
     nth_rw 1 [← Measure.sum_smul_dirac ρ]

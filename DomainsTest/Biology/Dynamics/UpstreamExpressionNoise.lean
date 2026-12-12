@@ -21,7 +21,7 @@ open scoped Topology NNReal
 private theorem constantLimit (r : ℝ≥0) :
     IsUpstreamCountLimit (Measure.dirac ()) (fun _ _ => r) 1 (poissonMeasure r) := by
   let q := immigrationDeathLaw r 1 0
-  refine ⟨fun N _ => q N, fun _ _ => aestronglyMeasurable_const, ?_, ?_⟩
+  refine ⟨inferInstance, fun N _ => q N, fun _ _ => aestronglyMeasurable_const, ?_, ?_⟩
   · apply ae_of_all
     intro _ N
     have hq := isImmigrationDeathForward_immigrationDeathLaw (by norm_num : (1 : ℝ) ≠ 0) r 0
@@ -60,6 +60,14 @@ example : (∫ n : ℕ, (n : ℝ) ∂Measure.dirac 1) > 0 ∧
     Var[(Nat.cast : ℕ → ℝ); Measure.dirac 1] / (∫ n : ℕ, (n : ℝ) ∂Measure.dirac 1) < 1 := by
   obtain ⟨_, hm, hv⟩ := frozenCount_counterexample
   exact ⟨by linarith, by linarith⟩
+
+-- Taking the real mass of an infinite atom would give zero, but such a measure cannot be a law.
+open scoped ENNReal in
+example : ¬ IsUpstreamCountLimit (Measure.dirac ()) (fun _ _ => 0) 1
+    (Measure.dirac (0 : ℕ) + (⊤ : ℝ≥0∞) • Measure.dirac 1) := by
+  intro h
+  have ht := h.1.measure_univ
+  simp [add_apply, smul_apply] at ht
 
 #print axioms ancestralRates_autonomous
 #print axioms UpstreamEvolution.poisson
