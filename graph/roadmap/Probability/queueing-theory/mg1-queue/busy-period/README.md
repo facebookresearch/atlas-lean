@@ -16,7 +16,7 @@ Watch the first service. Each arrival during that service brings not just its ow
 
 ## Related result
 
-The [mean busy period](../mean-busy-period-of-the-mg1-queue.md) is $E[P]=E[B]/(1-\rho)$; it needs no second moment of the service time.
+The [mean busy period](../mean-duration-of-an-mg1-busy-period.md) is $E[P]=E[B]/(1-\rho)$; it needs no second moment of the service time.
 
 ## Sources
 
