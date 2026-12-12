@@ -10,4 +10,5 @@
 - [Surjections from a finite product of fields are coordinate restrictions up to isomorphism](exists-alg-equiv-restrict.md)
 - [A surjective image of a finite product of fields is isomorphic to a subproduct](exists-alg-equiv.md)
 - [Uniqueness of a finite product of fields up to permutation](exists-index-equiv-alg-equiv.md)
+- [Generating left ideals in a product of two semirings](generating-left-ideals-in-a-product-of-semirings/README.md)
 - [Product decompositions and idempotents](ring-product-iff-nontrivial-idempotent.md)
