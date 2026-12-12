@@ -23,7 +23,7 @@ Here a cycle is a finite sum of closed piecewise $C^1$ paths with integer coeffi
 
 ## Expansion
 
-Attach the existence of a biholomorphism to the disc for a proper plane domain under the exterior-index hypothesis of Definition 4.3.1, as used in Theorem 6.3.1 and Corollary 6.3.5, rather than assuming topological simple connectivity.
+Attach the Riemann mapping theorem in Lebl's homological sense: Theorem 6.3.1, p. 156, where "simply connected" is Definition 4.3.1, p. 99 (every cycle in $U$ has zero index about every point outside $U$). For a proper domain $U$ with that property it gives a biholomorphism $f:U\to\mathbb D$. Main's normalized Riemann mapping page assumes topological simple connectivity and cannot be used here. The remaining step is a proof of the theorem from these inputs.
 
 ## Related topics
 
