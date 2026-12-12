@@ -61,6 +61,18 @@ private theorem tendsto_zero_of_two_step {e : ℕ → ℝ} {r : ℝ} (hr : |r| <
   · have ho : 2 * (n / 2) + 1 = n := by omega
     simpa only [ho] using h₁ (n / 2) hN₁
 
+/-- If `|r * s| < 1`, `x (t + 1) = a + r * y t` and `y (t + 1) = b + s * x t` for all `t`, then
+`x t` tends to `(a + r * b) / (1 - r * s)` as `t → ∞`. -/
+private theorem tendsto_of_coupled_affine_step {x y : ℕ → ℝ} {a b r s : ℝ} (hrs : |r * s| < 1)
+    (step : ∀ t, x (t + 1) = a + r * y t ∧ y (t + 1) = b + s * x t) :
+    Tendsto x atTop (𝓝 ((a + r * b) / (1 - r * s))) := by
+  set C := (a + r * b) / (1 - r * s)
+  have hC : C * (1 - r * s) = a + r * b := div_mul_cancel₀ _ (sub_pos.mpr (abs_lt.mp hrs).2).ne'
+  have he := tendsto_zero_of_two_step (e := fun t => x t - C) hrs fun t => by
+    rw [(step (t + 1)).1, (step t).2]
+    linear_combination -hC
+  simpa only [sub_add_cancel, zero_add] using he.add_const C
+
 /-- **Cooperation rate between reactive strategies.** For each player `i`, let `pᵢ, qᵢ ∈ [0, 1]`
 be their probabilities of cooperation after the co-player cooperated or defected, respectively.
 Put `ρᵢ = pᵢ - qᵢ` and assume `|ρ₁ρ₂| < 1`. The players move simultaneously, independently
@@ -120,25 +132,10 @@ theorem tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one
       constructor
       · linear_combination q₁.val * hsum
       · linear_combination q₂.val * hsum
-    have fix₁ : C₁ = q₁.val + ρ₁ * C₂ := by
-      dsimp only [C₁, C₂]
-      field_simp [hden]
-      ring
-    have fix₂ : C₂ = q₂.val + ρ₂ * C₁ := by
-      have hden' : 1 - ρ₂ * ρ₁ ≠ 0 := by rwa [mul_comm ρ₂ ρ₁]
-      dsimp only [C₁, C₂]
-      field_simp [hden, hden']
-      ring
-    have conv₁ : Tendsto x₁ atTop (𝓝 C₁) := by
-      have h₁ := tendsto_zero_of_two_step (e := fun t => x₁ t - C₁) h fun t => by
-        rw [(step (t + 1)).1, (step t).2]
-        linear_combination -fix₁ - ρ₁ * fix₂
-      simpa only [sub_add_cancel, zero_add] using h₁.add_const C₁
+    have conv₁ : Tendsto x₁ atTop (𝓝 C₁) := tendsto_of_coupled_affine_step h step
     have conv₂ : Tendsto x₂ atTop (𝓝 C₂) := by
-      have h₂ := tendsto_zero_of_two_step (e := fun t => x₂ t - C₂) h fun t => by
-        rw [(step (t + 1)).2, (step t).1]
-        linear_combination -fix₂ - ρ₂ * fix₁
-      simpa only [sub_add_cancel, zero_add] using h₂.add_const C₂
+      have h' : |ρ₂ * ρ₁| < 1 := by rwa [mul_comm ρ₂ ρ₁]
+      simpa only [mul_comm ρ₂ ρ₁] using tendsto_of_coupled_affine_step h' fun t => (step t).symm
     refine ⟨conv₁, conv₂, ?_⟩
     have payoff (t : ℕ) : v t ⬝ᵥ ![b - c, -c, b, 0] = b * x₂ t - c * x₁ t := by
       simp [dotProduct, Fin.sum_univ_four, x₁, x₂]

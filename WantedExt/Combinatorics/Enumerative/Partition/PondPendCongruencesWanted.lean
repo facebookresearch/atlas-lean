@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendPartitions
 public import Mathlib.Data.Nat.ModEq
+public import MathlibExt.Combinatorics.Enumerative.Partition.PendInternalCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountInfiniteFamily
@@ -18,6 +19,8 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1SqDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1F4Dissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesOneDivF1F2Dissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF3CubeDivF1Sub
 
 /-!
 # Congruences for POND and PEND partitions
@@ -41,23 +44,7 @@ namespace MetaMathlibExt
 
 local notation "𝔣" => qEulerProduct
 
-/-- **Internal congruence modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be the number
-of POND partitions of $m$. For every natural number $n$,
-$\mathrm{pond}(27n + 17) \equiv \mathrm{pond}(3n + 2) \pmod{3}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 3 (`jis-2024-24.4.7-thm-3`). -/
-public theorem_wanted pondCount_internal_congruence (n : ℕ) :
-    pondCount (27 * n + 17) ≡ pondCount (3 * n + 2) [MOD 3]
-
-/-- **Internal congruence modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be the number
-of PEND partitions of $m$. For every natural number $n$,
-$\mathrm{pend}(27n + 10) \equiv \mathrm{pend}(3n + 1) \pmod{3}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 4 (`jis-2024-24.4.7-thm-4`). -/
-public theorem_wanted pendCount_internal_congruence (n : ℕ) :
-    pendCount (27 * n + 10) ≡ pendCount (3 * n + 1) [MOD 3]
+-- For the internal congruence used in this family, see `PendInternalCongruence`.
 
 /-- **Infinite family of congruences modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be
 the number of PEND partitions of $m$. For all natural numbers $\alpha \ge 1$ and $n$,
@@ -69,28 +56,6 @@ Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Pa
 Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 6 (`jis-2024-24.4.7-thm-6`). -/
 public theorem_wanted pendCount_infinite_family (α n : ℕ) (hα : 1 ≤ α) :
     pendCount (3 ^ (2 * α + 1) * n + (17 * 3 ^ (2 * α) - 1) / 8) ≡ 0 [MOD 3]
-
-/-- **3-dissection of $1 / (f_1 f_2)$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
-Euler products in $\mathbb{Z}[[q]]$. Then
-$f_3^6 f_6^6 f_9^3 f_{18}^3 = f_1 f_2 f_6^4 f_9^{12} + q f_1 f_2 f_3 f_6^3 f_9^9 f_{18}^3 +
-3 q^2 f_1 f_2 f_3^2 f_6^2 f_9^6 f_{18}^6 - 2 q^3 f_1 f_2 f_3^3 f_6 f_9^3 f_{18}^9 +
-4 q^4 f_1 f_2 f_3^4 f_{18}^{12}$.
-
-Since each $f_k$ with $k \ge 1$ has constant term $1$, dividing both sides by
-$f_1 f_2 f_3^6 f_6^6 f_9^3 f_{18}^3$ shows that this is equivalent to
-$1 / (f_1 f_2) = f_9^9 / (f_3^6 f_6^2 f_{18}^3) + q f_9^6 / (f_3^5 f_6^3) +
-3 q^2 f_9^3 f_{18}^3 / (f_3^4 f_6^4) - 2 q^3 f_{18}^6 / (f_3^3 f_6^5) +
-4 q^4 f_{18}^9 / (f_3^2 f_6^6 f_9^3)$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 9 (`jis-2024-24.4.7-lem-9`). -/
-public theorem_wanted one_div_f1_f2_dissection :
-    𝔣 3 ^ 6 * 𝔣 6 ^ 6 * 𝔣 9 ^ 3 * 𝔣 18 ^ 3 =
-      𝔣 1 * 𝔣 2 * 𝔣 6 ^ 4 * 𝔣 9 ^ 12
-      + X * 𝔣 1 * 𝔣 2 * 𝔣 3 * 𝔣 6 ^ 3 * 𝔣 9 ^ 9 * 𝔣 18 ^ 3
-      + 3 * X ^ 2 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 2 * 𝔣 6 ^ 2 * 𝔣 9 ^ 6 * 𝔣 18 ^ 6
-      - 2 * X ^ 3 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 3 * 𝔣 6 * 𝔣 9 ^ 3 * 𝔣 18 ^ 9
-      + 4 * X ^ 4 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 4 * 𝔣 18 ^ 12
 
 /-- **3-dissection of $f_4 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
 Euler products in $\mathbb{Z}[[q]]$. Then
@@ -109,34 +74,6 @@ public theorem_wanted f4_div_f1_dissection :
       𝔣 1 * 𝔣 3 * 𝔣 12 * 𝔣 18 ^ 6
       + X * 𝔣 1 * 𝔣 6 ^ 2 * 𝔣 9 ^ 3 * 𝔣 36 ^ 3
       + 2 * X ^ 2 * 𝔣 1 * 𝔣 3 * 𝔣 6 * 𝔣 18 ^ 3 * 𝔣 36 ^ 3
-
-/-- **2-dissection of $f_3^3 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
-Euler products in $\mathbb{Z}[[q]]$. Then
-$f_2^2 f_3^3 f_4 f_{12} - q f_1 f_2^2 f_{12}^4 = f_1 f_4^4 f_6^2$.
-
-Since each $f_k$ with $k \ge 1$ has constant term $1$, dividing both sides by
-$f_1 f_2^2 f_4 f_{12}$ shows that this is equivalent to
-$f_3^3 / f_1 - q f_{12}^3 / f_4 = f_4^3 f_6^2 / (f_2^2 f_{12})$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 15 (`jis-2024-24.4.7-lem-15`). -/
-public theorem_wanted f3_cube_div_f1_sub :
-    𝔣 2 ^ 2 * 𝔣 3 ^ 3 * 𝔣 4 * 𝔣 12
-      - X * 𝔣 1 * 𝔣 2 ^ 2 * 𝔣 12 ^ 4 =
-      𝔣 1 * 𝔣 4 ^ 4 * 𝔣 6 ^ 2
-
-/-- **Generating function for POND partitions.** Let $\mathrm{pond}(n)$ be the number of POND
-partitions of $n$, and let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series
-in $q$, $f_2^2 f_3 f_{12} \sum_{n \ge 0} \mathrm{pond}(n) q^n = f_4 f_6^2$. This is the identity
-$\sum_{n \ge 0} \mathrm{pond}(n) q^n = f_4 f_6^2 / (f_2^2 f_3 f_{12})$ with the denominator
-cleared.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 17
-(`jis-2024-24.4.7-thm-17`). -/
-public theorem_wanted pondCount_generatingFunction :
-    𝔣 2 ^ 2 * 𝔣 3 * 𝔣 12 * (PowerSeries.mk fun n => (pondCount n : ℤ)) =
-      𝔣 4 * 𝔣 6 ^ 2
 
 end
 
