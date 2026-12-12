@@ -109,3 +109,18 @@ example : Tendsto (fun m : ℕ ↦ pair.trajectory (fun _ _ : ℝ ↦ 0) 0
     have hk' : (k : ℝ) ≤ m := by exact_mod_cast Nat.le_of_lt_succ hk
     fin_cases i <;> simp [pair, h, Set.mem_Icc] <;>
       constructor <;> field_simp <;> linarith [Nat.cast_nonneg (α := ℝ) k]
+
+-- The bundled statement reads the zero-constant order bound as `K (X - x₀) hᵖ`: two half-steps
+-- for `y' = t` on `[0, 1]` give error at most `(1/2) · 1 · (1/2)`.
+example : ‖(1 : ℝ) ^ 2 / 2 - pair.trajectory (fun t _ : ℝ ↦ t) 0 (1 / 2) 0 2‖ ≤ 1 / 4 := by
+  have H := (lipschitz_increment_and_convergence pair_explicit (f := fun t _ : ℝ ↦ t)
+    (x₀ := 0) (X := 1) (L := 0) continuous_fst.continuousOn
+    (fun t _ ↦ LipschitzWith.const t)).2.2.2 (fun t ↦ t ^ 2 / 2) 1 (1 / 2) 1 (1 / 2) 2
+    (by norm_num) (by constructor <;> norm_num) (by norm_num)
+    (by
+      intro k hk i
+      have hk' : k = 0 ∨ k = 1 := by omega
+      rcases hk' with rfl | rfl <;> fin_cases i <;> norm_num [pair])
+    (by intro k _; rw [time_truncation _ (by norm_num)]; norm_num)
+  norm_num [incrementBound] at H
+  simpa using H
