@@ -14,7 +14,9 @@ The double cover of the rotation group identifies the binary lifts. Tensoring ea
 
 ## Sources
 
-Source: S. Boissière and A. Sarti, [*Contraction of excess fibres between the McKay correspondences in dimensions two and three*](https://aif.centre-mersenne.org/item/10.5802/aif.2315.pdf), *Annales de l’Institut Fourier* 57 (2007), §4, p. 1844, for the rotation double cover, its kernel and the binary groups as full inverse images.
+Source: W. Rossmann, [*McKay’s correspondence and characters of finite subgroups of $\mathrm{SU}(2)$*](https://arxiv.org/pdf/math/0307121v1), published in *Noncommutative Harmonic Analysis*, pp. 441–458; locators in arXiv:math/0307121v1, §2, pp. 2–3, for the rotation map with kernel $\{I,-I\}$ and the description by full inverse images apart from the odd cyclic groups.
+
+Source: S. Boissière and A. Sarti, *Contraction of excess fibres between the McKay correspondences in dimensions two and three*, Annales de l’Institut Fourier 57 (2007), §4, p. 1844.
 
 Source: B. P. Zimmermann, *On finite groups acting on spheres and finite subgroups of orthogonal groups*, arXiv:1108.2602v1, §3.2, pp. 5–6.
 
