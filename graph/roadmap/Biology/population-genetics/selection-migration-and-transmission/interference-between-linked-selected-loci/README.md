@@ -26,3 +26,4 @@
 - [Generator of the additive two-locus diffusion](hill-robertson-diffusion-generator.md)
 - [Parameter scaling of the additive two-locus diffusion](hill-robertson-diffusion-scaling.md)
 - [Haplotype support can only shrink at zero recombination](persistent-absence-at-zero-recombination.md)
+- [Speed of adaptation outside Schweinsberg's condition](fitness-wave-speed-beyond-schweinsberg-condition.md)

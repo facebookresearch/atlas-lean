@@ -17,3 +17,5 @@ Consistency and sequence-length guarantees for reconstructing trees from sequenc
 - [The discretized CFN branch model](cfn-delta-branch-model.md)
 - [Recursive majority recovers the CFN root with a depth-uniform advantage](cfn-recursive-majority-root-recovery.md)
 - [Accuracy of the CFN estimator for short leaf distances](cfn-short-leaf-distance-accuracy.md)
+- [Euclidean safety radius of neighbor joining for six or more taxa](l2-safety-radius-of-neighbor-joining.md)
+- [Rapid convergence of Bayesian phylogenetic Markov chain Monte Carlo on single-tree data](bayesian-phylogenetic-mcmc-single-tree-mixing.md)
