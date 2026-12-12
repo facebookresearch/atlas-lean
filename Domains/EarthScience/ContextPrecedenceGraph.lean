@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 
 /-! # Context precedence graphs from archaeological observation records -/
@@ -40,7 +39,7 @@ E. C. Harris, *Principles of Archaeological Stratigraphy*, 2nd edition, Chapter 
 “The laws of archaeological stratigraphy,” and Chapter 7 on interfaces,
 https://www.sciencedirect.com/book/monograph/9780123266514/principles-of-archaeological-stratigraphy.
 -/
-public def_wanted context_precedence_graph
+@[expose] public def context_precedence_graph
     (V : Type*) [Finite V] (R Evidence : Type*)
     (rows : R → V × V × Evidence)
     (hDistinct : ∀ r : R, (rows r).1 ≠ (rows r).2.1) :
@@ -51,6 +50,8 @@ public def_wanted context_precedence_graph
       retained = rows ∧
         (∀ u v : V, G.Adj u v ↔
           ∃ r : R, (retained r).2.1 = u ∧ (retained r).1 = v) ∧
-        (consistent ↔ G.IsAcyclic) }
+        (consistent ↔ G.IsAcyclic) } :=
+  let G : Digraph V := { Adj := fun u v => ∃ r : R, (rows r).2.1 = u ∧ (rows r).1 = v }
+  ⟨(rows, G, G.IsAcyclic), rfl, fun _ _ => Iff.rfl, Iff.rfl⟩
 
 end WantedExt.EarthScience
