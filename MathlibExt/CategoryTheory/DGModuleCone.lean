@@ -271,6 +271,33 @@ def coneProjection {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) :
     ⟨fun x => ((CochainComplex.mappingCone.fst (moduleComponent f x)).val : DGHom k 1 _ _),
       (DGFunctor.mem_natTransSubmodule).2 (fst_isNatural f)⟩
 
+set_option maxHeartbeats 1000000 in
+-- The fields name the action of the assembled cone module, as in `inr_naturality`.
+/-- The cone of a map of DG modules, as a cone model: its values are the pointwise mapping
+cones, its action is the diagonal one, and its inclusion and projection are the pointwise
+`mappingCone.inr` and `mappingCone.fst`. -/
+def coneModelOfMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) : ModuleConeModel f where
+  module := coneModule f
+  valueIso _ := Iso.refl _
+  action_eq x y p r a := by
+    simp only [Iso.refl_hom, HomologicalComplex.id_f, Category.comp_id]
+    exact coneModule_dgMap_v f x y p r (r + p) rfl a
+  inclusion := coneInclusion f
+  inclusion_eq x r := by
+    simp only [Iso.refl_hom, HomologicalComplex.id_f, Category.comp_id]
+    rw [moduleComponent_f, coneInclusion, DGNatTrans.dgApp_ofDGApp]
+    rfl
+  projection := coneProjection f
+  projection_closed := by
+    refine DGFunctor.dgHom_ext k fun x ↦ ?_
+    rw [DGFunctor.dgApp_dgDifferential, coneProjection,
+      DGFunctor.dgApp_dgHomEquiv_symm_apply, map_zero]
+    rw [dgDifferential_linearHomComplex]
+    exact (CochainComplex.mappingCone.fst (moduleComponent f x)).2
+  projection_eq x r := by
+    simp only [Iso.refl_hom, HomologicalComplex.id_f, Category.id_comp]
+    rw [coneProjection, DGFunctor.dgApp_dgHomEquiv_symm_apply]
+
 end MathlibExt.CategoryTheory.DGModuleConeShiftModels
 
 end
