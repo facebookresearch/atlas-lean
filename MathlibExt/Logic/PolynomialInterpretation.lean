@@ -138,8 +138,8 @@ Source: U. Waldmann, _Automated Reasoning_, winter semester 2019/20, §4.5,
 pp. 116–117, https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf :
 the positive-integer carrier, closure and monotonicity requirements, extension
 to terms, and pointwise strict comparison on all positive assignments. -/
-noncomputable def semantics {L : FirstOrder.Language.{u, v}}
-    (I : PolynomialInterpretation L) : Semantics.{u, v, w} I where
+public noncomputable def semantics {L : FirstOrder.Language.{u, v}}
+  (I : PolynomialInterpretation L) : Semantics I where
   funEval f a := ⟨MvPolynomial.eval (fun i => (a i).val) (I.poly f),
     one_le_eval_of_ne_zero (poly_ne_zero I f) _ fun i => (a i).pos⟩
   termPoly := termPolyOf I
