@@ -92,15 +92,9 @@ private instance product_homotopyInvariant [E.IsHomotopyInvariant] :
 
 private def pre (X Y : TopCat.{w}) (A : Set Y) : Set (X × Y) := {p | p.2 ∈ A}
 
-private def splitSub {Y : TopCat.{w}} (A : Set Y) : X × ↥A ≃ₜ ↥(pre X Y A) where
-  toFun p := ⟨(p.1, p.2.val), p.2.property⟩
-  invFun p := (p.val.1, ⟨p.val.2, p.property⟩)
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun :=
-    (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)).subtype_mk _
-  continuous_invFun := (continuous_fst.comp continuous_subtype_val).prodMk
-    ((continuous_snd.comp continuous_subtype_val).subtype_mk _)
+private def splitSub {Y : TopCat.{w}} (A : Set Y) : X × ↥A ≃ₜ ↥(pre X Y A) :=
+  ((Homeomorph.Set.univ X).symm.prodCongr (Homeomorph.refl A)).trans <|
+    (Homeomorph.Set.prod Set.univ A).symm.trans (Homeomorph.setCongr Set.univ_prod)
 
 private def excSrc (Y : TopCat.{w}) (A B : Set Y) :
     (pairs X).obj (excisionSource Y A B) ≅ excisionSource (X ⊗ Y) (pre X Y A) (pre X Y B) :=
@@ -114,8 +108,7 @@ private def excTgt (Y : TopCat.{w}) (A : Set Y) :
 private instance product_excisive [E.IsExcisive] : (productTheory X E).IsExcisive where
   isIso_map_excision n Y A B h := by
     have hint (L : Set Y) : pre X Y (interior L) ⊆ interior (pre X Y L) :=
-      ((isOpen_interior (s := L)).preimage (continuous_snd : Continuous (Prod.snd : X × Y → Y)))
-        |>.subset_interior_iff.mpr (fun z hz ↦ interior_subset (s := L) (a := z.2) hz)
+      preimage_interior_subset_interior_preimage continuous_snd
     have h' : (Set.univ : Set (X × Y)) ⊆ interior (pre X Y A) ∪ interior (pre X Y B) :=
       fun z _ ↦ (h (Set.mem_univ z.2)).imp (fun hx ↦ hint A hx) (fun hx ↦ hint B hx)
     let m := excisionHom (X ⊗ Y) (pre X Y A) (pre X Y B)
@@ -234,8 +227,8 @@ private lemma step_comm {E F : HomologyTheoryData.{w} C} [E.IsExact]
 
 private lemma castSquare {E F : HomologyTheoryData.{w} C} (φ : E ⟶ F) {k j : ℤ} (h : k = j) :
     CommSq (cmap φ k) (eqToHom (congrArg E.coefficientObject h))
-      (eqToHom (congrArg F.coefficientObject h)) (cmap φ j) := by
-  subst j; exact ⟨(Category.comp_id _).trans (Category.id_comp _).symm⟩
+      (eqToHom (congrArg F.coefficientObject h)) (cmap φ j) :=
+  ⟨eqToHom_naturality (fun i ↦ cmap φ i) h⟩
 
 private lemma shiftSquare {E F : HomologyTheoryData.{w} C} [E.IsExact]
     [E.IsHomotopyInvariant] [E.IsExcisive]
@@ -407,10 +400,7 @@ private lemma below (R : AddCommGrpCat.{w}) {k n : ℕ} (hn : n < k) :
   let U := (NH R n).obj X
   let V := (ZH R ((n : ℤ) - k)).obj X
   have hz : IsZero V := isZero_singularHomologyIntFunctor_of_neg AddCommGrpCat R _ (by omega) X
-  have : IsIso (biprod.fst : U ⊞ V ⟶ U) := ⟨⟨biprod.inl, by
-    apply biprod.hom_ext
-    · simp
-    · exact hz.eq_of_tgt _ _, biprod.inl_fst⟩⟩
+  have : IsIso (biprod.fst : U ⊞ V ⟶ U) := (isoBiprodZero (X := U) hz).isIso_inv
   rw [← singular_fst X R k n]; infer_instance
 
 /-- **The first sphere-product coordinate is projection.**
