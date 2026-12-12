@@ -2325,6 +2325,7 @@
   "WantedExt/ComputerScience/CyclicGroupFamiliesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Discrete-Logarithm and Diffie–Hellman Problems"},
   "WantedExt/ComputerScience/DeconfinedBalancingWanted": {"to": "ComputerScience/process-calculi/session-types", "title": "Balanced type configurations of deconfined global types"},
   "WantedExt/ComputerScience/DelaunayTriangulationWanted": {"to": "ComputerScience/computational-geometry", "title": "Delaunay triangulations"},
+  "WantedExt/ComputerScience/DeletionStabilityWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "WantedExt/ComputerScience/DifferentialCharacteristicWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Neural differential cryptanalysis"},
   "WantedExt/ComputerScience/DijkstraScholtenWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Two-phase commit"},
   "WantedExt/ComputerScience/DistortionWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},

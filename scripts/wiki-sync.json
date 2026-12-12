@@ -6422,6 +6422,7 @@
 "CSLibExt.MachineLearning.FiniteSampleExpressivity.exists_reluNet_eq": "b19ce8991e620c3c",
 "CSLibExt.MachineLearning.FiniteSampleExpressivity.reluNet": "50adc812bbed54ff",
 "CSLibExt.MachineLearning.GeneralizationBounds.IsDeletionStable": "3c600b503d069d1b",
+"CSLibExt.MachineLearning.GeneralizationBounds.IsDeletionStable.abs_loss_sub_replacement_le": "e3c6ef5111da1290",
 "CSLibExt.MachineLearning.GeneralizationBounds.IsDeletionStable.highProbability_generalization": "0d371da11d3e41c8",
 "CSLibExt.MachineLearning.GeneralizationBounds.IsDeletionStable.isUniformlyStable": "83808bf9ccbb3922",
 "CSLibExt.MachineLearning.GeneralizationBounds.IsDeletionStable.one_sub_le_measureReal_risk_le_div": "6ba188bcc1260fa4",
