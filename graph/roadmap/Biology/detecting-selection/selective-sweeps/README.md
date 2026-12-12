@@ -59,7 +59,6 @@
 - [Sum of pairwise LD over the pairs of a set of sites](pair-sum.md)
 - [Same-side LD of a split](within-sum.md)
 - [Straddling LD of a split](across-sum.md)
-- [Kim–Nielsen ω statistic of a split](omega.md)
 - [Maximal ω over the admissible splits](omega-max.md)
 - [The left side has ℓ sites](card-left-sites.md)
 - [The right side has S − ℓ sites](card-right-sites.md)
