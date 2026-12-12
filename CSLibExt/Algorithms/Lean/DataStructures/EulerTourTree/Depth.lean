@@ -26,7 +26,8 @@ by forgetting the depths, and `Tree.depthTour_length_add_one` shows that a
 tree with `n` vertices has a depth-annotated tour with `2 * n - 1` entries.
 
 The reduction of lowest common ancestors to range-minimum queries over this
-sequence is not formalized here.
+sequence is `Tree.lowest_common_ancestor_of_depth_minimum`, in
+`CSLibExt.Algorithms.Lean.DataStructures.LowestCommonAncestor`.
 -/
 
 @[expose] public section
