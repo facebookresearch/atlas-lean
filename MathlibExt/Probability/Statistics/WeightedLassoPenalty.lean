@@ -55,4 +55,23 @@ theorem convexOn_penalty {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : ∀ j,
       rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
       ring
 
+/-- If `|g j| < c * w j` at every coordinate of a finite real vector and `v` is nonzero,
+then its pairing with `g` is strictly below `c` times its weighted absolute-value penalty.
+No separate sign assumptions on `w` and `c` are needed.
+
+Sources: derived here for the zero-block score condition of Shojaie and Michailidis,
+doi:10.1093/bioinformatics/btq377, Appendix A. -/
+theorem sum_mul_lt_scaled_penalty {ι : Type*} [Fintype ι] {w g v : ι → ℝ} {c : ℝ}
+    (hg : ∀ j, |g j| < c * w j) (hv : v ≠ 0) :
+    ∑ j, v j * g j < c * penalty w v := by
+  obtain ⟨k, hk⟩ : ∃ k, v k ≠ 0 := by
+    by_contra! h
+    exact hv (funext h)
+  simp only [penalty, Finset.mul_sum, ← mul_assoc]
+  have hpair (j : ι) : v j * g j ≤ |g j| * |v j| := by
+    simpa only [abs_mul, mul_comm |v j|] using le_abs_self (v j * g j)
+  exact Finset.sum_lt_sum
+    (fun j _ => (hpair j).trans (mul_le_mul_of_nonneg_right (hg j).le (abs_nonneg _)))
+    ⟨k, Finset.mem_univ _, (hpair k).trans_lt (mul_lt_mul_of_pos_right (hg k) (abs_pos.mpr hk))⟩
+
 end WeightedLasso

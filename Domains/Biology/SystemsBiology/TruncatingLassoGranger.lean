@@ -19,10 +19,12 @@ Lag index `t : Fin d` denotes lag `t.val + 1`. In the coefficient matrix `A t`, 
 observation of gene `j` to the terminal observation of gene `i`. The weight of a lag counts
 edges across the whole preceding matrix, not just the row being fitted.
 
-`IsEstimate` describes limits of the ordered sweeps of Algorithm 1, not global minimizers of
-(7). `convexOn_blockObjective` concerns the frozen subproblem only. A finite multiplier is a
-penalty, not a constraint setting a coefficient to zero. The data are realized observations:
-no distributional or independence assumption is needed to evaluate the estimate.
+`IsAdmissibleLimit` describes limits of ordered sweeps of Algorithm 1. `IsEstimate` additionally
+requires a fixed point of a sweep at the limit, not a global minimizer of (7). Thresholding is
+discontinuous: convergence alone need not give this fixed-point property. `convexOn_blockObjective`
+concerns the frozen subproblem only. The strict score bound in `IsSweep.lag_eq_zero_of_score_lt`
+forces an entire updated lag to vanish; a finite multiplier alone does not. The data are realized
+observations, with no distributional assumption needed for these deterministic statements.
 
 Source: A. Shojaie and G. Michailidis, “Discovering graphical Granger causality using the
 truncating lasso penalty”, Bioinformatics 26 (2010), i517–i523, doi:10.1093/bioinformatics/btq377.
@@ -112,6 +114,33 @@ noncomputable def truncationOrder (extra : ℕ) (β : ℝ) (A : Fin d → Matrix
   let hits := (Finset.univ.filter (SparsePredecessor extra β A)).image Fin.val
   (insert d hits).min' (Finset.insert_nonempty _ _)
 
+open scoped Classical in
+/-- The fitted order is the largest physical lag (`t.val + 1`) with a nonzero fitted matrix.
+It is zero if all matrices vanish or there are no modeled lags; it measures support, not a
+threshold crossing.
+
+Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §2.3 and Appendix A
+(order of the fitted VAR). -/
+noncomputable def fittedOrder (A : Fin d → Matrix (Fin p) (Fin p) ℝ) : ℕ :=
+  Finset.univ.sup fun t => if A t = 0 then 0 else t.val + 1
+
+/-- For any family of fitted lag matrices and any natural cutoff `k`, its fitted order is at
+most `k` exactly when every matrix at a physical lag greater than `k` vanishes.
+
+Sources: derived here from Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §2.3. -/
+theorem fittedOrder_le_iff (A : Fin d → Matrix (Fin p) (Fin p) ℝ) (k : ℕ) :
+    fittedOrder A ≤ k ↔ ∀ t : Fin d, k < t.val + 1 → A t = 0 := by
+  classical
+  simp only [fittedOrder, Finset.sup_le_iff, Finset.mem_univ, true_implies]
+  constructor
+  · intro h t ht
+    by_contra hn
+    exact ht.not_ge (by simpa [hn] using h t)
+  · intro h t
+    by_cases hz : A t = 0
+    · simp [hz]
+    · simpa [hz] using le_of_not_gt (fun ht => hz (h t ht))
+
 /-- For `M ≠ 1`, the lag multiplier equals `M` if and only if the physical lag exceeds one and
 its preceding matrix falls strictly below the edge-count threshold. No sign or range assumption
 on the rate `β` is needed for the equivalence.
@@ -180,6 +209,14 @@ theorem objective_nonneg (D : Panel n p d) (i : Fin p) {lam M : ℝ} (β : ℝ)
   · exact mul_nonneg hlam (Finset.sum_nonneg fun t _ => mul_nonneg (lagFactor_nonneg _ β hM A t)
       (WeightedLasso.penalty_nonneg (hw t) _))
 
+/-- At lag `t` the partial response is the terminal response of `i` minus the predictions of
+all modeled lags other than `t`, using their current coefficients in `A`.
+
+Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, Algorithm 1, step 1.2. -/
+noncomputable def partialResponse (D : Panel n p d) (i : Fin p)
+    (A : Fin d → Matrix (Fin p) (Fin p) ℝ) (t : Fin d) : Fin n → ℝ :=
+  D.response i - ∑ s ∈ Finset.univ.erase t, (D.design s).mulVec (A s i)
+
 /-- For a given state `A`, lag `t` and target `i`, freeze the multiplier at `A` and subtract
 all other lags' current predictions from the response. The block loss at `v` is the residual
 sum of squares divided by `n`, plus `lam * Ψ * ∑ j, w j * |v j|`, for real weights and tuning.
@@ -187,8 +224,8 @@ sum of squares divided by `n`, plus `lam * Ψ * ∑ j, w j * |v j|`, for real we
 Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §2.5, Algorithm 1. -/
 noncomputable def blockObjective (D : Panel n p d) (i : Fin p) (lam β M : ℝ)
     (w : Fin p → ℝ) (A : Fin d → Matrix (Fin p) (Fin p) ℝ) (t : Fin d) (v : Fin p → ℝ) : ℝ :=
-  let r := D.response i - ∑ s ∈ Finset.univ.erase t, (D.design s).mulVec (A s i)
-  (n : ℝ)⁻¹ * rss (D.design t) r v + (lam * lagFactor D.extra β M A t) * WeightedLasso.penalty w v
+  (n : ℝ)⁻¹ * rss (D.design t) (partialResponse D i A t) v +
+    (lam * lagFactor D.extra β M A t) * WeightedLasso.penalty w v
 
 /-- At a fixed state and lag the target's block objective is convex on the entire coefficient
 space provided `lam`, `M` and all coordinate weights are nonnegative. This is not convexity of
@@ -202,6 +239,39 @@ theorem convexOn_blockObjective (D : Panel n p d) (i : Fin p) {lam M : ℝ} (β 
   (ConvexOn.smul (inv_nonneg.mpr (Nat.cast_nonneg n)) (convexOn_rss (D.design t) _)).add
     (ConvexOn.smul (mul_nonneg hlam (lagFactor_nonneg _ β hM A t))
       (WeightedLasso.convexOn_penalty hw))
+
+open Matrix in
+/-- At a lag with a sparse predecessor, let `r` be the partial response for target `i` and
+`X` its lag design. If `|(2/n)(Xᵀr)ⱼ| < lam * M * wⱼ` for every coordinate, then the zero row
+has strictly smaller frozen block objective than every nonzero row. No rank condition is needed.
+
+Sources: derived here from Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377,
+Algorithm 1 and the weighted lasso score comparison in Appendix A. -/
+theorem blockObjective_zero_lt_of_score_lt (D : Panel n p d) (i : Fin p) (lam β M : ℝ)
+    (w : Fin p → ℝ) (A : Fin d → Matrix (Fin p) (Fin p) ℝ) (t : Fin d)
+    (htr : SparsePredecessor D.extra β A t)
+    (hscore : ∀ j, |2 * (n : ℝ)⁻¹ * ((D.design t).transpose.mulVec (partialResponse D i A t)) j| <
+      lam * M * w j) {v : Fin p → ℝ} (hv : v ≠ 0) :
+    blockObjective D i lam β M w A t 0 < blockObjective D i lam β M w A t v := by
+  let X := D.design t
+  let r := partialResponse D i A t
+  let c := (n : ℝ)⁻¹
+  let g := X.transpose.mulVec r
+  have hpair := WeightedLasso.sum_mul_lt_scaled_penalty (g := fun j => 2 * c * g j) hscore hv
+  have hsum : (∑ j, v j * (2 * c * g j)) = (2 * c) * dotProduct v g := by
+    simp only [dotProduct, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  rw [hsum] at hpair
+  have hquad : 0 ≤ c * dotProduct (X.mulVec v) (X.mulVec v) :=
+    mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg n)) (Finset.sum_nonneg fun _ _ => mul_self_nonneg _)
+  have expand := rss_add X r 0 v
+  simp only [zero_add, mulVec_zero, sub_zero] at expand
+  have hf : lagFactor D.extra β M A t = M := if_pos htr
+  have hzero : WeightedLasso.penalty w 0 = 0 := by simp [WeightedLasso.penalty]
+  change c * rss X r 0 + (lam * _) * _ < c * rss X r v + (lam * _) * _
+  rw [hf, hzero, mul_zero, add_zero, expand]
+  change c * rss X r 0 < c * (rss X r 0 - 2 * dotProduct v g + _) + _
+  linarith only [hpair, hquad]
 
 /-- For a real pilot coefficient `a ≠ 0`, its finite adaptive weight is `max(1, 1/|a|)`.
 At `a = 0` this real formula evaluates to one by totalized inversion; the adaptive fit
@@ -222,6 +292,41 @@ def IsSweep (D : Panel n p d) (lam β M : ℝ) (w : Fin d → Fin p → Fin p �
   ∀ t i, B t i ∈ allowed t i ∧ IsMinOn (blockObjective D i lam β M (w t i)
     (fun s => if s < t then B s else A s) t) (allowed t i) (B t i)
 
+/-- A lag update in an ordered sweep is identically zero if zero is feasible for each target,
+the updated predecessor triggers truncation, and every normalized absolute column score against
+its current partial response is strictly below `lam * M * w`. Scores and the trigger are
+evaluated at the mixed state: new earlier lags and old later lags. Thus this is a finite,
+data-dependent sufficient bound on the multiplier, not a universal claim about large `M`.
+
+Sources: derived here from Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377,
+Algorithm 1 and Appendix A. -/
+theorem IsSweep.lag_eq_zero_of_score_lt {D : Panel n p d} {lam β M : ℝ}
+    {w : Fin d → Fin p → Fin p → ℝ} {allowed : Fin d → Fin p → Set (Fin p → ℝ)}
+    {A B : Fin d → Matrix (Fin p) (Fin p) ℝ} (hs : IsSweep D lam β M w allowed A B)
+    (t : Fin d) (hzero : ∀ i, 0 ∈ allowed t i) :
+    let C := fun s => if s < t then B s else A s
+    SparsePredecessor D.extra β C t →
+      (∀ i j, |2 * (n : ℝ)⁻¹ * ((D.design t).transpose.mulVec (partialResponse D i C t)) j| <
+        lam * M * w t i j) → B t = 0 := by
+  intro C htr hscore
+  funext i j
+  have hz : B t i = 0 := by
+    by_contra hv
+    exact ((hs t i).2 (hzero i)).not_gt
+      (blockObjective_zero_lt_of_score_lt D i lam β M (w t i) C t htr (hscore i) hv)
+  exact congrFun hz j
+
+/-- A family is stationary for the block algorithm on the specified feasible rows when an
+ordered sweep can leave it unchanged: every row is feasible and minimizes its own frozen
+weighted lasso block with weights recomputed at this very family. This fixed-point condition
+alone asserts neither reachability from a particular starting point nor global optimality.
+
+Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, Algorithm 1; block
+stationarity here means a fixed point of its update relation. -/
+def IsStationaryEstimate (D : Panel n p d) (lam β M : ℝ) (w : Fin d → Fin p → Fin p → ℝ)
+    (allowed : Fin d → Fin p → Set (Fin p → ℝ)) (fit : Fin d → Matrix (Fin p) (Fin p) ℝ) : Prop :=
+  IsSweep D lam β M w allowed fit fit
+
 /-- An admissible weighted fit is a coefficientwise limit of ordered sweeps beginning at `start`.
 The tuning is positive, `0 ≤ β < 1`, `M > 1`, and the finite coordinate weights are nonnegative.
 Every updated row must minimize its frozen subproblem over `allowed`. This relation does not
@@ -238,8 +343,9 @@ def IsAdmissibleLimit (D : Panel n p d) (lam β M : ℝ) (w : Fin d → Fin p �
       ∀ t i j, Filter.Tendsto (fun k => run k t i j) Filter.atTop (nhds (fit t i j))
 
 /-- The truncating lasso estimator from `start` with finite nonnegative weights is any
-coefficientwise limit of repeated complete ordered lag sweeps from that initial family. Each
-sweep fits each target's row on the whole coefficient space by normalized least squares with
+coefficientwise limit of repeated complete ordered lag sweeps from that initial family that is
+also fixed by a sweep evaluated at the limit. Each sweep fits each target's row by least squares
+on the whole coefficient space with
 penalty `lam * Ψ * ∑ j, w j * |v j|`, recalculating `Ψ` from the preceding matrix of all targets.
 Here `lam > 0`, `0 ≤ β < 1` and `M > 1`; all-one coordinate weights give the plain version.
 It is not defined as a joint global minimizer.
@@ -247,21 +353,24 @@ It is not defined as a joint global minimizer.
 Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §2.3 (7), §2.5 Algorithm 1. -/
 def IsEstimate (D : Panel n p d) (lam β M : ℝ) (w : Fin d → Fin p → Fin p → ℝ)
     (start fit : Fin d → Matrix (Fin p) (Fin p) ℝ) : Prop :=
-  IsAdmissibleLimit D lam β M w (fun _ _ => Set.univ) start fit
+  IsAdmissibleLimit D lam β M w (fun _ _ => Set.univ) start fit ∧
+    IsStationaryEstimate D lam β M w (fun _ _ => Set.univ) fit
 
 /-- The adaptive truncating estimate uses a pilot minimizing the untruncated, unit-weight
 criterion for every target at a positive pilot tuning. It is a sweep limit from `start` at
-positive final tuning, `0 ≤ β < 1` and `M > 1`, with finite weights `max(1,1/|pilot|)` on
-nonzero pilot coordinates and those with zero pilot constrained to stay zero.
+positive final tuning, `0 ≤ β < 1` and `M > 1`, fixed by a sweep on the pilot support.
+The finite weights are `max(1,1/|pilot|)` on nonzero pilot coordinates and coordinates with
+zero pilot are constrained to stay zero.
 
 Sources: Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §§2.1–2.3 and Algorithm 1;
 zero pilot coordinates implement the infinite reciprocal weight as a support constraint. -/
 def IsAdaptiveEstimate (D : Panel n p d) (pilotLam lam β M : ℝ)
     (pilot start fit : Fin d → Matrix (Fin p) (Fin p) ℝ) : Prop :=
+  let w := fun t i j => adaptiveWeight (pilot t i j)
+  let support := fun t i => {v : Fin p → ℝ | ∀ j, pilot t i j = 0 → v j = 0}
   0 < pilotLam ∧ (∀ i, IsMinOn (rowCriterion D i pilotLam (fun _ => 1) (fun _ _ => 1))
     Set.univ (fun t => pilot t i)) ∧
-    IsAdmissibleLimit D lam β M (fun t i j => adaptiveWeight (pilot t i j))
-      (fun t i => {v | ∀ j, pilot t i j = 0 → v j = 0}) start fit
+    IsAdmissibleLimit D lam β M w support start fit ∧ IsStationaryEstimate D lam β M w support fit
 
 /-- At zero false-negative rate, replacing one multiplier greater than one by any other gives
 the very same adaptive estimate relation, for the same panel, pilot tuning, final tuning,
@@ -277,22 +386,19 @@ theorem isAdaptiveEstimate_zero_rate_iff (D : Panel n p d) (pilotLam lam : ℝ) 
       blockObjective D i lam 0 M w A t = blockObjective D i lam 0 M' w A t := by
     funext v
     simp only [blockObjective, lagFactor_zero]
-  simp only [IsAdaptiveEstimate, IsAdmissibleLimit, IsSweep, block, hM, hM']
+  simp only [IsAdaptiveEstimate, IsAdmissibleLimit, IsStationaryEstimate, IsSweep, block, hM, hM']
 
 /-- Every coordinate that vanishes in the initial ordinary lasso pilot vanishes in any adaptive
-truncating estimate reached by the sweeps, even if its starting iterate had a nonzero entry.
-The hypotheses are the adaptive fit conditions (positive pilot and final tuning, a unit-weight
-pilot minimizer per target, `0 ≤ β < 1`, `M > 1`, and a convergent run of admissible sweeps).
+truncating estimate, even if its starting iterate had a nonzero entry. The adaptive fit uses
+positive pilot and final tuning, a unit-weight pilot minimizer per target, `0 ≤ β < 1`, `M > 1`,
+and a convergent sequence of admissible sweeps whose limit is itself fixed by a sweep.
 
 Sources: derived here from Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, §2.1
 and Algorithm 1, using the infinite-weight convention at a zero pilot coordinate. -/
 theorem IsAdaptiveEstimate.zero_of_pilot_zero {D : Panel n p d} {pilotLam lam β M : ℝ}
     {pilot start fit : Fin d → Matrix (Fin p) (Fin p) ℝ}
     (hfit : IsAdaptiveEstimate D pilotLam lam β M pilot start fit) (t : Fin d) (i j : Fin p)
-    (hzero : pilot t i j = 0) : fit t i j = 0 := by
-  obtain ⟨_, _, _, _, _, _, run, _, hs, hlim⟩ := hfit
-  apply tendsto_nhds_unique_of_forall ((hlim t i j).comp (Filter.tendsto_add_atTop_nat 1))
-    (tendsto_const_nhds (x := (0 : ℝ)))
-  exact fun k => (hs k t i).1 j hzero
+    (hzero : pilot t i j = 0) : fit t i j = 0 :=
+  (hfit.2.2.2 t i).1 j hzero
 
 end TruncatingGranger

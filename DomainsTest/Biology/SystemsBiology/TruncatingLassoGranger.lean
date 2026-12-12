@@ -9,6 +9,8 @@ module
 
 import Domains.Biology.SystemsBiology.TruncatingLassoGranger
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Boundary and scale tests for the truncating lasso -/
@@ -51,7 +53,7 @@ example : lagFactor 0 (1 / 2) 100 twoEdges 1 = 1 := by
 example : blockObjective panel 0 1 (1 / 2) 100 (fun _ => 1) emptyState 1 (fun _ => 150) <
     blockObjective panel 0 1 (1 / 2) 100 (fun _ => 1) emptyState 1 (fun _ => 0) := by
   have hd : panel.data 0 0 0 = 1 := rfl
-  norm_num [blockObjective, panel, Panel.response, Panel.design,
+  norm_num [blockObjective, partialResponse, panel, Panel.response, Panel.design,
     Cslib.MachineLearning.LeastSquares.rss, emptyState, Matrix.mulVec, dotProduct,
     WeightedLasso.penalty, Fin.sum_univ_one, lagFactor, SparsePredecessor, edgeCount, Fin.last, hd]
 
@@ -69,22 +71,138 @@ example : IsEstimate shortPanel 2 (1 / 2) 7 (fun _ _ _ => 1) (fun _ _ _ => 0)
     (fun _ _ _ => 2) := by
   let run : ℕ → Fin 1 → Matrix (Fin 1) (Fin 1) ℝ :=
     fun k _ _ _ => if k = 0 then 0 else 2
-  refine ⟨by norm_num, ⟨by norm_num, by norm_num⟩, by norm_num, fun _ _ _ => zero_le_one,
-    run, by rfl, ?_, ?_⟩
-  · intro k t i
+  have sweeps (k : ℕ) : IsSweep shortPanel 2 (1 / 2) 7 (fun _ _ _ => 1)
+      (fun _ _ => Set.univ) (run k) (run (k + 1)) := by
+    intro t i
     obtain rfl : t = 0 := Subsingleton.elim _ _
     refine ⟨Set.mem_univ _, fun v _ => ?_⟩
     have h := Cslib.MachineLearning.LeastSquares.softThreshold_le (t := 1) (by norm_num) 3 (v 0)
     norm_num [Cslib.MachineLearning.LeastSquares.softThreshold] at h
-    norm_num [blockObjective, run, shortPanel, Panel.response, Panel.design,
+    norm_num [blockObjective, partialResponse, run, shortPanel, Panel.response, Panel.design,
       Cslib.MachineLearning.LeastSquares.rss, WeightedLasso.penalty, Matrix.mulVec, dotProduct,
       Fin.sum_univ_one, Fin.last, lagFactor, SparsePredecessor, sq] at h ⊢
     have hd : shortPanel.data 0 0 0 = 1 := rfl
     norm_num [hd]
     exact h
-  · intro t i j
-    apply Filter.Tendsto.congr' _ tendsto_const_nhds
-    filter_upwards [Filter.eventually_ge_atTop 1] with k hk
-    simp [run, Nat.ne_of_gt hk]
+  refine ⟨⟨by norm_num, ⟨by norm_num, by norm_num⟩, by norm_num, fun _ _ _ => zero_le_one,
+    run, rfl, sweeps, ?_⟩, sweeps 1⟩
+  intro t i j
+  apply Filter.Tendsto.congr' _ tendsto_const_nhds
+  filter_upwards [Filter.eventually_ge_atTop 1] with k hk
+  simp [run, Nat.ne_of_gt hk]
+
+/-! ## A legal run whose limit is not stationary
+
+The two predictor columns are `(1, 0)` and `(1, 1)`; the response is `(3, 2)`.
+For unit weights, λ = 1, β = 1/2, M = 10, let `u = (1/2)^k`. Sweep `k` sends
+`(2u, 2-u)` to `(u, 2-u/2)`. At the limit `(0, 2)` the multiplier jumps to 10.
+-/
+
+private def jumpPanel : Panel 2 1 2 where
+  sample_pos := by decide
+  extra := 0
+  data := fun time k _ => if time = 0 then 1 else if time = 1 then (if k = 0 then 1 else 0)
+    else if k = 0 then 3 else 2
+
+private def state (a b : ℝ) : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ :=
+  fun t _ _ => if t = 0 then a else b
+
+private abbrev DataState := Fin 2 → Matrix (Fin 1) (Fin 1) ℝ
+
+private noncomputable def loss (S : DataState) (t : Fin 2) (v : Fin 1 → ℝ) : ℝ :=
+  blockObjective jumpPanel 0 1 (1 / 2) 10 (fun _ => 1) S t v
+
+private lemma firstLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 0 v =
+    (1 / 2) * ((3 - S 1 0 0 - v 0) ^ 2 + (2 - S 1 0 0) ^ 2) + |v 0| := by
+  have he : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
+  norm_num [loss, blockObjective, partialResponse, he, Panel.response, Panel.design,
+    Cslib.MachineLearning.LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct,
+    WeightedLasso.penalty, Fin.sum_univ_two, Fin.sum_univ_one, lagFactor, SparsePredecessor,
+    jumpPanel, Fin.last]
+
+private lemma secondLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 1 v =
+    (1 / 2) * ((3 - S 0 0 0 - v 0) ^ 2 + (2 - v 0) ^ 2) +
+      (if S 0 0 0 = 0 then 10 else 1) * |v 0| := by
+  have he : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
+  have hc : edgeCount (S 0) = if S 0 0 0 = 0 then 0 else 1 := by
+    unfold edgeCount
+    rw [Finset.card_filter, Fintype.sum_prod_type, Fin.sum_univ_one, Fin.sum_univ_one]
+    by_cases h : S 0 0 0 = 0 <;> simp [h]
+  by_cases h : S 0 0 0 = 0 <;>
+    norm_num [loss, blockObjective, partialResponse, he, Panel.response, Panel.design,
+      Cslib.MachineLearning.LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct,
+      WeightedLasso.penalty, Fin.sum_univ_two, Fin.sum_univ_one, lagFactor, SparsePredecessor,
+      jumpPanel, Fin.last, hc, h]
+
+private abbrev sweep := IsSweep jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
+
+private lemma step (u : ℝ) (hu : 0 < u) (hle : u ≤ 1) :
+    sweep (state (2 * u) (2 - u)) (state u (2 - u / 2)) := by
+  intro t i
+  obtain rfl : i = 0 := Subsingleton.elim _ _
+  refine ⟨Set.mem_univ _, fun v _ => ?_⟩
+  fin_cases t
+  · change loss _ 0 _ ≤ loss _ 0 _
+    rw [firstLoss, firstLoss]
+    simp [state, abs_of_pos hu]
+    nlinarith only [sq_nonneg (v 0 - u), le_abs_self (v 0)]
+  · change loss _ 1 _ ≤ loss _ 1 _
+    rw [secondLoss, secondLoss]
+    have hb : 0 < 2 - u / 2 := by linarith
+    simp [state, hu.ne', abs_of_pos hb]
+    nlinarith only [sq_nonneg (v 0 - (2 - u / 2)), le_abs_self (v 0)]
+
+private lemma limitStep : sweep (state 0 2) (state 0 0) := by
+  intro t i
+  obtain rfl : i = 0 := Subsingleton.elim _ _
+  refine ⟨Set.mem_univ _, fun v _ => ?_⟩
+  fin_cases t
+  · change loss _ 0 _ ≤ loss _ 0 _
+    rw [firstLoss, firstLoss]
+    norm_num [state]
+    nlinarith only [sq_nonneg (v 0), le_abs_self (v 0)]
+  · change loss _ 1 _ ≤ loss _ 1 _
+    rw [secondLoss, secondLoss]
+    norm_num [state]
+    nlinarith only [sq_nonneg (v 0), le_abs_self (v 0), abs_nonneg (v 0)]
+
+-- The very same state is a reachable limit, admits a subsequent sweep to zero, and is not
+-- block-stationary: at the limit the second row strictly prefers zero to its current value 2.
+example : IsAdmissibleLimit jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
+      (state 2 1) (state 0 2) ∧ sweep (state 0 2) (state 0 0) ∧
+    ¬ IsStationaryEstimate jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
+      (state 0 2) := by
+  refine ⟨?_, limitStep, ?_⟩
+  · let u (k : ℕ) := (1 / 2 : ℝ) ^ k
+    let run (k : ℕ) := state (2 * u k) (2 - u k)
+    refine ⟨by norm_num, ⟨by norm_num, by norm_num⟩, by norm_num, fun _ _ _ => zero_le_one,
+      run, by norm_num [run, u], ?_, ?_⟩
+    · intro k
+      have h := step (u k) (by dsimp [u]; positivity) (pow_le_one₀ (by norm_num) (by norm_num))
+      have hu : u (k + 1) = u k / 2 := by simp [u, pow_succ, div_eq_mul_inv]
+      simpa only [run, hu, show 2 * (u k / 2) = u k by ring] using h
+    · intro t i j
+      have ht : Filter.Tendsto u Filter.atTop (nhds 0) :=
+        tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+      by_cases h : t = 0
+      · simpa [run, state, h] using ht.const_mul 2
+      · simpa [run, state, h] using (tendsto_const_nhds (x := (2 : ℝ))).sub ht
+  · intro h
+    have bad := (h 1 0).2 (Set.mem_univ (0 : Fin 1 → ℝ))
+    change loss _ 1 _ ≤ loss _ 1 _ at bad
+    rw [secondLoss, secondLoss] at bad
+    norm_num [state] at bad
+
+-- At the limiting coefficients the weight cutoff is one, but the last nonzero fitted lag is two.
+example : truncationOrder 0 (1 / 2) (state 0 2) = 1 ∧ fittedOrder (state 0 2) = 2 := by
+  have h0 : ¬ SparsePredecessor 0 (1 / 2) (state 0 2) 0 := by simp [SparsePredecessor]
+  have h1 : SparsePredecessor 0 (1 / 2) (state 0 2) 1 := by
+    norm_num [SparsePredecessor, edgeCount, state]
+  have hn : state 0 2 1 ≠ 0 := fun h => by
+    have := congrFun (congrFun h 0) 0
+    norm_num [state] at this
+  have hz : state 0 2 0 = 0 := rfl
+  norm_num [truncationOrder, fittedOrder, Finset.univ_fin2, Finset.filter_insert,
+    Finset.filter_singleton, h0, h1, hz, hn]
 
 end TruncatingGrangerTest
