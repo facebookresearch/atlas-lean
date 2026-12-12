@@ -12,7 +12,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. "A subset $K \subseteq \mathbb N^k$ is a slice if for any $\mathbf u, \mathbf u + \mathbf v, \mathbf u + \mathbf w \in K$ with $\mathbf u, \mathbf v, \mathbf w \in \mathbb N^k$, we also have $\mathbf u + \mathbf v + \mathbf w \in K$" (Ciobanu and Zetzsche, Section 2, "Slices and slice closures"). "For a matrix $A \in \mathbb Z^{n \times k}$ and a vector $\mathbf b \in \mathbb N^n$, the solution set $\{\mathbf x \in \mathbb N^k \mid A\mathbf x = \mathbf b\}$ is a slice" (Example 6(i) there).
+The source's claims beyond the statement above. "For a matrix $A \in \mathbb Z^{n \times k}$ and a vector $\mathbf b \in \mathbb N^n$, the solution set $\{\mathbf x \in \mathbb N^k \mid A\mathbf x = \mathbf b\}$ is a slice" (Example 6(i) there).
 
 ## Sources
 
