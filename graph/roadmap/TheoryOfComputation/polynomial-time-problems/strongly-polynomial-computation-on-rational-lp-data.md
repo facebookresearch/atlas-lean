@@ -7,6 +7,8 @@ An algorithm on these inputs is **strongly polynomial in the Turing model** if t
 1. Its only numerical operations are addition, subtraction, multiplication, division by a nonzero number, and comparisons ($\ge$). Their total number is at most $P(K)$, independently of the bit lengths of the coefficients.
 2. The binary encoding length of every number produced during the computation is at most $Q(L)$. In the representation used by Dadush and coauthors, the bound is on the numerator–denominator pair actually stored; arithmetic does not automatically reduce it to lowest terms.
 
+For stored pairs $(p,q)$ and $(r,s)$ with $q,s>0$, their sum and difference are stored as $(ps+rq,qs)$ and $(ps-rq,qs)$, their product as $(pr,qs)$, and their quotient (when $r\ne0$) as $(ps,qr)$ with both signs reversed if $r<0$; comparisons use the represented values $p/q$ and $r/s$.
+
 ## Depends on
 
 None.
