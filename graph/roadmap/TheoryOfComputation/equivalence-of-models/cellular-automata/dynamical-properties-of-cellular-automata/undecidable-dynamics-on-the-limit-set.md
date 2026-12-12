@@ -24,6 +24,11 @@ Each of these properties of a cellular automaton depends only on its limit set a
 - [Every nonempty unique subshift attractor property of limit set dynamics is undecidable](unique-subshift-attractor-properties.md)
 - [A cellular automaton closing on its limit set has a mixing shift of finite type as limit set](closing-limit-set-dynamics-give-a-mixing-sft.md)
 
+## Expansion
+
+A good expansion links pages for the results the source's proof of Corollary 3.7 uses besides Theorems 3.4, 3.5 and 3.6, which the graph does not state: that no limit set of an unstable cellular automaton is a shift of finite type, which the source attributes to Hurd in Section 1.2 and which carries the closing case from Theorem 3.6 to stability; that a cellular automaton transitive on its limit set has that limit set as its unique attractor, which the source states in Section 1.2; and that expansive and positively expansive endomorphisms of subshifts are closing, which the source states in Section 1.1. An expansion should also record that each of the six properties holds of some cellular automaton, as Theorems 3.4 and 3.5 ask of the properties they treat.
+
 ## Sources
 
 - P. Di Lena and L. Margara, "Undecidable Properties of Limit Set Dynamics of Cellular Automata", in *26th International Symposium on Theoretical Aspects of Computer Science (STACS 2009)*, Leibniz International Proceedings in Informatics 3, Schloss Dagstuhl–Leibniz-Zentrum für Informatik, 2009, pp. 337–348, doi:[10.4230/LIPIcs.STACS.2009.1819](https://doi.org/10.4230/LIPIcs.STACS.2009.1819); read as arXiv:0902.1441v1, whose numbering is used here: Corollary 3.7 with its proof, Theorems 3.4, 3.5 and 3.6, and Section 1.1 for transitivity, the closing conditions and expansivity.
+- L. P. Hurd, "Recursive cellular automata invariant sets", *Complex Systems* 4, no. 2:119–129, 1990, as the first source's bibliography gives it: the limit sets of unstable cellular automata, named in the expansion above.
