@@ -1,11 +1,11 @@
 # Costly cognition and hold-up in contract design
 
-A buyer and a seller contract on a good. A common-knowledge design $A$ costs the seller $c$ to produce; with probability $1 - \rho$ it is appropriate and gives the buyer utility $v > c$. With probability $\rho \in (0, 1)$ an initially undescribed design $A'$ gives utility $v$ while $A$ gives only $v - \Delta$, with $\Delta > 0$; converting a delivered $A$ into $A'$ costs the seller an adjustment cost $a \in [0, \Delta)$, while specifying $A'$ at the contracting stage costs only $c$. Assume $v - c - \rho a > 0$. Renegotiation and the ex ante contract follow the generalized Nash bargaining solution with bargaining powers $\beta$ (buyer) and $\sigma$ (seller), $\beta + \sigma = 1$, the same ex ante and ex post; announcing $A'$ fully reveals that $A'$ is appropriate.
+A buyer and a seller contract on a good. A common-knowledge design $A$ costs the seller $c$ to produce; with probability $1 - \rho$ it is appropriate and gives the buyer utility $v > c$. With probability $\rho \in (0, 1)$ an initially undescribed design $A'$ gives utility $v$ while $A$ gives only $v - \Delta$, with $\Delta > 0$; converting a delivered $A$ into $A'$ costs the seller an adjustment cost $a \in [0, \Delta)$, while specifying $A'$ at the contracting stage costs only $c$. Assume $v - c - \rho a > 0$. Renegotiation and the ex ante contract follow the generalized Nash bargaining solution with bargaining powers $\beta$ (buyer) and $\sigma$ (seller), $\beta + \sigma = 1$ and $\sigma > 0$ (the seller has positive bargaining power; for $\sigma = 0$ the theorem fails), the same ex ante and ex post; announcing $A'$ fully reveals that $A'$ is appropriate.
 
-Only the buyer can think ahead (one-sided cognition): before contracting he chooses an unobserved intensity $b \in [0, 1]$ at cost $T_B(b)$ and, if $A'$ is the appropriate design, learns $A'$ with probability $b$ (and nothing otherwise). Here $T_B$ is smooth, increasing and convex with $T_B(0) = 0$, $T_B'(0) = 0$ and $T_B(1) = +\infty$, and
+Only the buyer can think ahead (one-sided cognition): before contracting he chooses an unobserved intensity $b \in [0, 1)$ at cost $T_B(b)$ and, if $A'$ is the appropriate design, learns $A'$ with probability $b$ (and nothing otherwise). Here $T_B$ is smooth, increasing and convex on $[0, 1)$ with $T_B(0) = 0$, $T_B'(0) = 0$ and $T_B(b) \to +\infty$ as $b \to 1$, and
 
 $$
-T_B''(b) > \frac{\rho^2 (1 - \rho)\, \sigma \Delta}{(1 - \rho b)^2} \quad \text{for all } b \in [0, 1].
+T_B''(b) > \frac{\rho^2 (1 - \rho)\, \sigma \Delta}{(1 - \rho b)^2} \quad \text{for all } b \in [0, 1).
 $$
 
 Write $\hat\rho(b) = \rho(1 - b)/(1 - \rho b)$ for the posterior probability that $A$ is not appropriate after intensity $b$ and no discovery, $h = \sigma(\Delta - a)$ for the hold-up, and $\hat b$ for the socially efficient intensity, $T_B'(\hat b) = \rho a$.
