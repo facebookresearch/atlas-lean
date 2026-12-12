@@ -199,9 +199,9 @@ lemma fvMeasure_real_eq (η : ConfigSpace (Site d)) (n : ℕ)
       rw [smul_apply, smul_eq_mul, Measure.dirac_apply' _ hA]
       rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (fvProb_nonneg η n B β h τ)]
       congr 1
-      by_cases hmem : glue η τ ∈ A
-      · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem]; simp
-      · rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem hmem]; simp
+      simpa only [ENNReal.toReal_one, Pi.one_def] using
+        congrFun (Set.comp_indicator_const (s := A) (1 : ℝ≥0∞)
+          ENNReal.toReal ENNReal.toReal_zero) (glue η τ)
     · intro τ _
       rw [smul_apply, smul_eq_mul]
       exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top (Measure.dirac (glue η τ)) A)
@@ -218,19 +218,8 @@ lemma fvMeasure_dominated (n : ℕ) (B : Finset (Sym2 (Site d))) (β h : ℝ)
   rw [fvMeasure_real_eq η n B β h hA, fvMeasure_real_eq η' n B β h hA]
   set A₁ : Set (ConfigSpace {x // x ∈ box d n}) := (fun τ => glue η τ) ⁻¹' A with hA1
   set A₂ : Set (ConfigSpace {x // x ∈ box d n}) := (fun τ => glue η' τ) ⁻¹' A with hA2
-  have hreη : ∀ τ : {x // x ∈ box d n} → Bool,
-      Set.indicator A (fun _ => (1 : ℝ)) (glue η τ) = Set.indicator A₁ (fun _ => (1 : ℝ)) τ := by
-    intro τ
-    by_cases hmem : glue η τ ∈ A
-    · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (show τ ∈ A₁ from hmem)]
-    · rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem (show τ ∉ A₁ from hmem)]
-  have hreη' : ∀ τ : {x // x ∈ box d n} → Bool,
-      Set.indicator A (fun _ => (1 : ℝ)) (glue η' τ) = Set.indicator A₂ (fun _ => (1 : ℝ)) τ := by
-    intro τ
-    by_cases hmem : glue η' τ ∈ A
-    · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (show τ ∈ A₂ from hmem)]
-    · rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem (show τ ∉ A₂ from hmem)]
-  simp_rw [hreη, hreη']
+  simp_rw [← Set.indicator_comp_right (fun τ => glue η τ),
+    ← Set.indicator_comp_right (fun τ => glue η' τ)]
   have hA1inc : IsIncreasing A₁ := fun τ τ' hτ hmem => hAinc (glue_mono_interior η τ τ' hτ) hmem
   have hsub : A₁ ⊆ A₂ := fun τ hmem => hAinc (glue_mono_boundary η η' hle τ) hmem
   calc ∑ τ, fvProb η n B β h τ * Set.indicator A₁ (fun _ => (1 : ℝ)) τ
@@ -241,12 +230,7 @@ lemma fvMeasure_dominated (n : ℕ) (B : Finset (Sym2 (Site d))) (β h : ℝ)
     _ ≤ ∑ τ, Set.indicator A₂ (fun _ => (1 : ℝ)) τ * fvProb η' n B β h τ := by
         apply Finset.sum_le_sum; intro τ _
         apply mul_le_mul_of_nonneg_right _ (fvProb_nonneg η' n B β h τ)
-        by_cases h1 : τ ∈ A₁
-        · rw [Set.indicator_of_mem h1, Set.indicator_of_mem (hsub h1)]
-        · rw [Set.indicator_of_notMem h1]
-          by_cases h2 : τ ∈ A₂
-          · rw [Set.indicator_of_mem h2]; norm_num
-          · rw [Set.indicator_of_notMem h2]
+        exact Set.indicator_le_indicator_of_subset hsub (fun _ => zero_le_one) τ
     _ = ∑ τ, fvProb η' n B β h τ * Set.indicator A₂ (fun _ => (1 : ℝ)) τ := by
         apply Finset.sum_congr rfl; intro τ _; ring
 

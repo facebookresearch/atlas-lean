@@ -86,29 +86,28 @@ namespace RandomCurrent
 
 variable {ι V : Type*} [DecidableEq ι] [DecidableEq V] [Fintype V] [Fintype ι]
 
+omit [DecidableEq ι] [Fintype ι] in
+/-- If `f` maps the sub-currents `K ⊆ m` with sources `A` bijectively onto those with sources `B`,
+and `φ (f K) = φ K` for every `K ⊆ m`, then the sums of `φ` over the two families agree. -/
+private lemma sum_filter_sources_eq_of_bijOn (ends : ι → Sym2 V) (m : Finset ι)
+    (f : Finset ι → Finset ι) (A B : Finset V)
+    (hbij : Set.BijOn f {K | K ⊆ m ∧ sources ends K = A} {K | K ⊆ m ∧ sources ends K = B})
+    (φ : Finset ι → ℝ) (hφ : ∀ K, K ⊆ m → φ (f K) = φ K) :
+    ∑ K ∈ m.powerset.filter (fun K => sources ends K = B), φ K
+      = ∑ K ∈ m.powerset.filter (fun K => sources ends K = A), φ K := by
+  have hcoe : ∀ C, (↑(m.powerset.filter (fun K => sources ends K = C)) : Set (Finset ι))
+      = {K | K ⊆ m ∧ sources ends K = C} := fun C => by ext K; simp
+  rw [← hcoe A, ← hcoe B] at hbij
+  refine (Finset.sum_nbij f (fun K hK => hbij.1 hK) hbij.2.1 hbij.2.2 (fun K hK => ?_)).symm
+  exact (hφ K (mem_powerset.1 (mem_filter.1 hK).1)).symm
+
 lemma asd_switching_weighted_edgecopy (ends : ι → Sym2 V) (m P : Finset ι)
     (hP : P ⊆ m) (A : Finset V) (φ : Finset ι → ℝ)
     (hφ : ∀ K, K ⊆ m → φ (K ∆ P) = φ K) :
     ∑ K ∈ m.powerset.filter (fun K => sources ends K = A ∆ sources ends P), φ K
       = ∑ K ∈ m.powerset.filter (fun K => sources ends K = A), φ K := by
-  have hbij := sources_shift_bijOn ends m P hP A
-  have himg : (m.powerset.filter (fun K => sources ends K = A ∆ sources ends P))
-      = (m.powerset.filter (fun K => sources ends K = A)).image (fun K => K ∆ P) := by
-    ext K
-    simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_image]
-    constructor
-    · intro ⟨hKm, hKsrc⟩
-      obtain ⟨L, hL, hLK⟩ := hbij.2.2 ⟨hKm, hKsrc⟩
-      exact ⟨L, ⟨hL.1, hL.2⟩, hLK⟩
-    · rintro ⟨L, ⟨hLm, hLsrc⟩, rfl⟩
-      have := hbij.1 ⟨hLm, hLsrc⟩
-      exact ⟨this.1, this.2⟩
-  rw [himg, Finset.sum_image]
-  · exact Finset.sum_congr rfl (fun K hK => by
-      simp only [Finset.mem_filter, Finset.mem_powerset] at hK; exact hφ K hK.1)
-  · intro K₁ hK₁ K₂ hK₂ h
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset] at hK₁ hK₂
-    exact hbij.2.1 ⟨hK₁.1, hK₁.2⟩ ⟨hK₂.1, hK₂.2⟩ h
+  exact sum_filter_sources_eq_of_bijOn ends m (fun K => K ∆ P) A (A ∆ sources ends P)
+    (sources_shift_bijOn ends m P hP A) φ hφ
 
 lemma asd_switching_weighted_indicator (ends : ι → Sym2 V) (m : Finset ι)
     (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V) (hm : sources ends m = A)
@@ -267,25 +266,8 @@ lemma asd_switching_weighted₂_edgecopy (ends : ι → Sym2 V) (m P Q : Finset 
     ∑ K ∈ m.powerset.filter
         (fun K => sources ends K = A ∆ sources ends P ∆ sources ends Q), φ K
       = ∑ K ∈ m.powerset.filter (fun K => sources ends K = A), φ K := by
-  have hbij := sources_shift₂_bijOn ends m P Q hP hQ A
-  have himg : (m.powerset.filter
-        (fun K => sources ends K = A ∆ sources ends P ∆ sources ends Q))
-      = (m.powerset.filter (fun K => sources ends K = A)).image (fun K => (K ∆ P) ∆ Q) := by
-    ext K
-    simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_image]
-    constructor
-    · intro ⟨hKm, hKsrc⟩
-      obtain ⟨L, hL, hLK⟩ := hbij.2.2 ⟨hKm, hKsrc⟩
-      exact ⟨L, ⟨hL.1, hL.2⟩, hLK⟩
-    · rintro ⟨L, ⟨hLm, hLsrc⟩, rfl⟩
-      have := hbij.1 ⟨hLm, hLsrc⟩
-      exact ⟨this.1, this.2⟩
-  rw [himg, Finset.sum_image]
-  · exact Finset.sum_congr rfl (fun K hK => by
-      simp only [Finset.mem_filter, Finset.mem_powerset] at hK; exact hφ K hK.1)
-  · intro K₁ hK₁ K₂ hK₂ h
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset] at hK₁ hK₂
-    exact hbij.2.1 ⟨hK₁.1, hK₁.2⟩ ⟨hK₂.1, hK₂.2⟩ h
+  exact sum_filter_sources_eq_of_bijOn ends m (fun K => (K ∆ P) ∆ Q) A
+    (A ∆ sources ends P ∆ sources ends Q) (sources_shift₂_bijOn ends m P Q hP hQ A) φ hφ
 
 /-! ## C. Weighted currents -/
 

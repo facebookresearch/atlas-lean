@@ -438,27 +438,33 @@ lemma leeYangNormalizedEdgeFactor_update_anchor (beta : ℝ)
   | _ u v =>
       simp [leeYangNormalizedEdgeFactor, leeYangHalf, leeYangAnchor]
 
+/-- A product `∏ i ∈ s, F i t` is affine in `t` when the factor `F i0`, `i0 ∈ s`, is affine in
+`t` and every other factor `F i`, `i ∈ s`, `i ≠ i0`, does not depend on `t`. -/
+private lemma prod_affine_of_affine_factor {ι : Type*} [DecidableEq ι] {s : Finset ι}
+    {i0 : ι} (hi0 : i0 ∈ s) (F : ι → ℂ → ℂ)
+    (hconst : ∀ i ∈ s.erase i0, ∀ u, F i u = F i 0)
+    (haff : ∀ t, F i0 t = F i0 0 + t * (F i0 1 - F i0 0)) (t : ℂ) :
+    ∏ i ∈ s, F i t = ∏ i ∈ s, F i 0 + t * (∏ i ∈ s, F i 1 - ∏ i ∈ s, F i 0) := by
+  have hfactor (u : ℂ) : ∏ i ∈ s, F i u = F i0 u * ∏ i ∈ s.erase i0, F i 0 := by
+    rw [← Finset.mul_prod_erase s (fun i ↦ F i u) hi0]
+    congr 1
+    exact Finset.prod_congr rfl fun i hi ↦ hconst i hi u
+  rw [hfactor t, hfactor 0, hfactor 1, haff t]
+  ring
+
 lemma leeYangAnchorProduct_affine (w : V) (z : LeeYangVar G → ℂ) (t : ℂ) :
     leeYangAnchorProduct G (Function.update z (leeYangAnchor G w) t) =
       leeYangAnchorProduct G (Function.update z (leeYangAnchor G w) 0) +
         t * (leeYangAnchorProduct G (Function.update z (leeYangAnchor G w) 1) -
           leeYangAnchorProduct G (Function.update z (leeYangAnchor G w) 0)) := by
-  let R : ℂ := ∏ v ∈ (Finset.univ.erase w), (1 + z (leeYangAnchor G v))
-  have hfactor (u : ℂ) :
-      leeYangAnchorProduct G (Function.update z (leeYangAnchor G w) u) =
-        (1 + u) * R := by
-    unfold leeYangAnchorProduct
-    rw [← Finset.mul_prod_erase Finset.univ
-      (fun v ↦ 1 + Function.update z (leeYangAnchor G w) u (leeYangAnchor G v))
-      (Finset.mem_univ w)]
-    congr 1
-    · simp [leeYangAnchor]
-    · apply Finset.prod_congr rfl
-      intro v hv
-      have hvw : v ≠ w := (Finset.mem_erase.mp hv).1
-      simp [leeYangAnchor, hvw]
-  rw [hfactor t, hfactor 0, hfactor 1]
-  ring
+  unfold leeYangAnchorProduct
+  refine prod_affine_of_affine_factor (Finset.mem_univ w)
+    (fun v u ↦ 1 + Function.update z (leeYangAnchor G w) u (leeYangAnchor G v)) ?_ ?_ t
+  · intro v hv u
+    have hvw : v ≠ w := (Finset.mem_erase.mp hv).1
+    simp [leeYangAnchor, hvw]
+  · intro u
+    simp [leeYangAnchor]
 
 lemma leeYangAnchorProduct_update_half (w : V) (e : ↑G.edgeFinset)
     (z : LeeYangVar G → ℂ) (t : ℂ) :
@@ -484,23 +490,14 @@ lemma leeYangEdgeProduct_affine (beta : ℝ) (w : V) (e : ↑G.edgeFinset)
       leeYangEdgeProduct G beta (Function.update z (leeYangHalf G w e) 0) +
         t * (leeYangEdgeProduct G beta (Function.update z (leeYangHalf G w e) 1) -
           leeYangEdgeProduct G beta (Function.update z (leeYangHalf G w e) 0)) := by
-  let R : ℂ := ∏ f ∈ (Finset.univ.erase e), leeYangNormalizedEdgeFactor G beta f z
-  have hfactor (u : ℂ) :
-      leeYangEdgeProduct G beta (Function.update z (leeYangHalf G w e) u) =
-        leeYangNormalizedEdgeFactor G beta e
-          (Function.update z (leeYangHalf G w e) u) * R := by
-    unfold leeYangEdgeProduct
-    rw [← Finset.mul_prod_erase Finset.univ
-      (fun f ↦ leeYangNormalizedEdgeFactor G beta f
-        (Function.update z (leeYangHalf G w e) u)) (Finset.mem_univ e)]
-    congr 1
-    apply Finset.prod_congr rfl
-    intro f hf
-    have hfe : e ≠ f := Ne.symm (Finset.mem_erase.mp hf).1
-    rw [leeYangNormalizedEdgeFactor_update_other G beta hfe w z u]
-  rw [hfactor t, hfactor 0, hfactor 1,
-    leeYangNormalizedEdgeFactor_affine G beta e w z t]
-  ring
+  unfold leeYangEdgeProduct
+  refine prod_affine_of_affine_factor (Finset.mem_univ e)
+    (fun f u ↦ leeYangNormalizedEdgeFactor G beta f (Function.update z (leeYangHalf G w e) u))
+    ?_ (leeYangNormalizedEdgeFactor_affine G beta e w z) t
+  intro f hf u
+  have hfe : e ≠ f := Ne.symm (Finset.mem_erase.mp hf).1
+  rw [leeYangNormalizedEdgeFactor_update_other G beta hfe w z u,
+    leeYangNormalizedEdgeFactor_update_other G beta hfe w z 0]
 
 lemma leeYangHalfEdgeProduct_multiAffine (beta : ℝ) :
     IsMultiAffine (leeYangHalfEdgeProduct G beta) := by
@@ -829,28 +826,26 @@ lemma asanoContract_const_mul {I : Type*} [DecidableEq I]
   simp only [asanoContract]
   ring
 
-lemma leeYangContractList_zero (L : List (V × ↑G.edgeFinset)) :
-    leeYangContractList G L (fun _ ↦ 0) = fun _ ↦ 0 := by
+/-- Contracting along a list of incidences is a `ℂ`-linear map on functions of the variables. -/
+private lemma leeYangContractList_isLinearMap (L : List (V × ↑G.edgeFinset)) :
+    IsLinearMap ℂ (leeYangContractList G L) := by
   induction L with
-  | nil => rfl
+  | nil => exact LinearMap.id.isLinear
   | cons x L ih =>
-      simp only [leeYangContractList, List.foldl_cons]
-      rw [show asanoContract (fun _ : LeeYangVar G → ℂ ↦ 0)
-          (leeYangAnchor G x.1) (leeYangHalf G x.1 x.2) = (fun _ ↦ 0) by
-        funext z
-        simp [asanoContract]]
-      exact ih
+      have hasano : IsLinearMap ℂ fun p : (LeeYangVar G → ℂ) → ℂ ↦
+          asanoContract p (leeYangAnchor G x.1) (leeYangHalf G x.1 x.2) :=
+        ⟨fun p q ↦ asanoContract_add p q _ _, fun c p ↦ asanoContract_const_mul c p _ _⟩
+      exact ((ih.mk' _).comp (hasano.mk' _)).isLinear
+
+lemma leeYangContractList_zero (L : List (V × ↑G.edgeFinset)) :
+    leeYangContractList G L (fun _ ↦ 0) = fun _ ↦ 0 :=
+  (leeYangContractList_isLinearMap G L).map_zero
 
 lemma leeYangContractList_const_mul (L : List (V × ↑G.edgeFinset))
     (c : ℂ) (p : (LeeYangVar G → ℂ) → ℂ) :
     leeYangContractList G L (fun z ↦ c * p z) =
-      fun z ↦ c * leeYangContractList G L p z := by
-  induction L generalizing p with
-  | nil => rfl
-  | cons x L ih =>
-      simp only [leeYangContractList, List.foldl_cons]
-      rw [asanoContract_const_mul]
-      exact ih _
+      fun z ↦ c * leeYangContractList G L p z :=
+  (leeYangContractList_isLinearMap G L).map_smul c p
 
 /-- Remove from a set of variables the half-edge variables of the listed incidences. -/
 def leeYangEraseHalves (L : List (V × ↑G.edgeFinset))
@@ -924,18 +919,8 @@ lemma leeYangContractList_sum {A : Type*} [Fintype A]
     (L : List (V × ↑G.edgeFinset)) (p : A → (LeeYangVar G → ℂ) → ℂ) :
     leeYangContractList G L (fun z ↦ ∑ a : A, p a z) =
       fun z ↦ ∑ a : A, leeYangContractList G L (p a) z := by
-  classical
-  induction L generalizing p with
-  | nil => rfl
-  | cons x L ih =>
-      simp only [leeYangContractList, List.foldl_cons]
-      rw [show asanoContract (fun z ↦ ∑ a : A, p a z)
-          (leeYangAnchor G x.1) (leeYangHalf G x.1 x.2) =
-          (fun z ↦ ∑ a : A, asanoContract (p a)
-            (leeYangAnchor G x.1) (leeYangHalf G x.1 x.2) z) by
-        simpa using asanoContract_sum
-          (Finset.univ : Finset A) p (leeYangAnchor G x.1) (leeYangHalf G x.1 x.2)]
-      exact ih _
+  rw [← Finset.sum_fn, ← Finset.sum_fn]
+  exact map_sum ((leeYangContractList_isLinearMap G L).mk' _) p Finset.univ
 
 /-- The edge choices induced by a spin configuration: each edge copies the spins of its
 endpoints. -/
