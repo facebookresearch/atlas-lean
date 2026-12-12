@@ -72,7 +72,7 @@ A solution in a set `K` is a path `x` with `x(t) ∈ K` and `x'(t) = f_ε(x(t))`
 3. **Edge reproduction number.** For every `ε > 0`, in the coordinates `([SI], [II]/2, [IR])`
    (infected, with `[IR] = n[I] - [SI] - [II]`) and `([S], [SS])` (uninfected), the derivative of
    the vector field at the disease-free state `(1, 0, n, 0, 0)` is block lower triangular with
-   infected block `F - V`, where `F` has the single nonzero entry `β(n - 1)` in its first row and
+   infected block `F - V`, where `F` is zero except for the entry `β(n - 1)` in its first row and
    column and `V = [[γ + β, 0, -ε], [-β, 2γ, 0], [0, -2γ, γ + ε]]`; `F` is entrywise nonnegative,
    `V` is a nonsingular M-matrix, and the spectral radius of the next-generation matrix `F V⁻¹`
    is `ρ(F V⁻¹) = β(n - 1)(γ + ε) / (γ(γ + β + ε))`.
@@ -84,11 +84,11 @@ A solution in a set `K` is a path `x` with `x(t) ∈ K` and `x'(t) = f_ε(x(t))`
    `|[I]* - ε n((n - 2)β - γ)/(γ((n² - n - 1)β - γ))| ≤ Cε²`. The constants `ε₀` and `C` depend
    on `n`, `β` and `γ` only.
 
-The source states part 1 on `Ω` for every `ε ≥ 0` (Lemma 2); for `ε > 0` that is false (see the
-module documentation), and `Ω'` adds the missing constraint `[RR] ≥ 0`. Part 2 is the source's
-Eq. (9) with Remark 1, part 3 its Proposition 1 with Eq. (12), and part 4 its Proposition 4 with
-Eq. (31) and the instability remark after Remark 7, where the source writes the bounds as
-`+ O(ε)` and `+ O(ε²)` as `ε → 0`. -/
+Part 1 is the source's Lemma 2, stated there on `Ω` for every `ε ≥ 0`; here the region is `Ω`
+only for `ε = 0`, and for `ε ≥ 0` it carries the added constraint `[RR] ≥ 0`. Part 2 is the
+source's Eq. (9) with Remark 1, part 3 its Proposition 1 with Eq. (12), and part 4 its
+Proposition 4 with Eq. (31) and the instability remark after Remark 7, where the source writes
+the bounds as `+ O(ε)` and `+ O(ε²)` as `ε → 0`. -/
 theorem_wanted pairwiseSIRS_edgeReproductionNumber (n : ℕ) (hn : 2 < n) (β γ : ℝ)
     (hβ : 0 ≤ β) (hγ : 0 < γ) :
     ((∀ ε : ℝ, 0 ≤ ε → IsWellPosedOn (field n β γ ε) (stateSpace n)) ∧

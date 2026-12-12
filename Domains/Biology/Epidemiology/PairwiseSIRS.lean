@@ -105,9 +105,9 @@ def dfe (n : ℕ) : Fin 5 → ℝ :=
   ![1, 0, n, 0, 0]
 
 /-- **The transmission matrix** of the next-generation matrix of the pairwise SIRS equations, on
-the infected variables `([SI], [II]/2, [IR])`: its only nonzero entry is `β(n - 1)`, in the
-first row and column (Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi 2021, proof of Proposition 1,
-matrix `M`). -/
+the infected variables `([SI], [II]/2, [IR])`: the entry in the first row and column is
+`β(n - 1)` and every other entry is `0` (Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi 2021, proof of
+Proposition 1, matrix `M`). -/
 def ngmF (n : ℕ) (β : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![β * (n - 1), 0, 0; 0, 0, 0; 0, 0, 0]
 
