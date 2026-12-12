@@ -89,8 +89,10 @@ noncomputable def pathWeight {V : Type*} (W : V → V → ℝ) (n : ℕ) (v : Fi
 def IsEdgeReversal {V E : Type*} (src tgt : E → V) (rev : E → E) : Prop :=
   (∀ e, src (rev e) = tgt e) ∧ (∀ e, tgt (rev e) = src e) ∧ ∀ e, rev (rev e) = e
 
-/-- The edge rates `rate` sum to `W`: for `i ≠ j`, `W i j` is the sum of `rate e` over
-edges `e` from `i` to `j`. -/
+/-- For a finite edge type `E` and vertices with decidable equality, `rate` sums to `W` if for
+all `i ≠ j`, `W i j` is the sum of `rate e` over the edges `e` from `i` to `j`.
+
+Sources: Feliu and Wiuf (2012), §8, parallel edge labels after (8.4), doi:10.1137/110847305. -/
 def IsSummedRates {V E : Type*} [Fintype E] [DecidableEq V]
     (src tgt : E → V) (rate : E → ℝ) (W : V → V → ℝ) : Prop :=
   ∀ i j, i ≠ j → W i j = ∑ e ∈ Finset.univ.filter (fun e => src e = i ∧ tgt e = j), rate e
