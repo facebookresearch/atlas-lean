@@ -52,13 +52,14 @@ instance (p : I) (a : ℝ≥0) (μ : Measure ℕ) [IsProbabilityMeasure μ] :
 Sources: derived here from Poisson thinning and addition; Cloez et al., §4.1, Proposition 4.1,
 https://doi.org/10.1051/proc/201760225. -/
 theorem thinPoissonImmigration_poissonMeasure (p : I) (a r : ℝ≥0) :
-    thinPoissonImmigration p a (poissonMeasure r) = poissonMeasure (unitInterval.toNNReal p * r + a) := by
+    thinPoissonImmigration p a (poissonMeasure r) =
+      poissonMeasure (unitInterval.toNNReal p * r + a) := by
   rw [thinPoissonImmigration, binomialThinning_poissonMeasure, poissonMeasure_conv_poissonMeasure]
 
 private theorem binomial_pgf (n : ℕ) (p : I) (u : ℝ) :
     (∫ k, (1 - u) ^ k ∂binomial n p) = (1 - (p : ℝ) * u) ^ n := by
   rw [integral_binomial, show 1 - (p : ℝ) * u = (p : ℝ) * (1 - u) + (1 - p) by ring, add_pow]
-  rw [Finset.range_succ_eq_Iic]
+  rw [Nat.range_succ_eq_Iic]
   apply Finset.sum_congr rfl
   intro i _
   simp only [smul_eq_mul, mul_pow]
@@ -102,7 +103,7 @@ theorem pgf_thinPoissonImmigration (p : I) (a : ℝ≥0) (μ : Measure ℕ) [IsP
   rw [← poisson_pgf, ← ht, thinPoissonImmigration, pgf, Measure.conv]
   simp only [id_eq]
   rw [integral_map (measurable_of_countable _).aemeasurable hm.aestronglyMeasurable]
-  simp only [id_eq, pow_add]
+  simp only [pow_add]
   exact integral_prod_mul _ _
 
 private theorem mul_mem {x y : ℝ} (hx : x ∈ Icc 0 1) (hy : y ∈ Icc 0 1) : x * y ∈ Icc 0 1 :=
@@ -131,7 +132,8 @@ private theorem measure_eq_of_pgf (μ ν : Measure ℕ) [IsProbabilityMeasure μ
       simpa only [id_eq, smul_eq_mul] using hh)
   apply Measure.ext_of_singleton
   intro n
-  simpa only [ofReal_measureReal] using congrArg ENNReal.ofReal (he n)
+  rw [← ofReal_measureReal (measure_ne_top μ {n}), ← ofReal_measureReal (measure_ne_top ν {n}),
+    he n]
 
 /-- For a probability law `μ`, two successive thinning and immigration steps with retention
 probabilities `p,q ∈ [0,1]` and independent Poisson immigrant means `a,b ≥ 0` equal one such
@@ -177,8 +179,9 @@ theorem thinPoissonImmigration_fixed_iff (p : I) (a r : ℝ≥0) (μ : Measure �
     · intro u hu
       apply ae_of_all
       intro n
-      simpa only [Real.norm_eq_abs, abs_pow] using
-        (pow_le_one₀ (n := n) (abs_nonneg (1-u)) (abs_one_sub_le hu))
+      change ‖((1-u)^n : ℝ)‖ ≤ (1 : ℝ)
+      rw [Real.norm_eq_abs, abs_pow]
+      exact pow_le_one₀ (abs_nonneg (1-u)) (abs_one_sub_le hu)
     · exact integrable_const _
     · exact ae_of_all _ fun n => by fun_prop
   apply measure_eq_of_pgf

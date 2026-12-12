@@ -217,5 +217,82 @@ theorem equilibrium_mrna (c : ReplicatingCellCycle) :
     rw [he, integral_natCast_poissonMeasure, Real.toNNReal_of_nonneg hn]
     exact ⟨hn, rfl, rfl⟩
 
+private theorem mean_before (c : ReplicatingCellCycle) {t : ℝ} (ht : 0 ≤ t)
+    (htR : t < c.replication) : c.mrnaMean t.toNNReal =
+      c.transcription / (c.degradation : ℝ) +
+        (c.mrnaMean 0 - c.transcription / (c.degradation : ℝ)) * exp (-(t*c.degradation)) := by
+  have ht' : t.toNNReal < c.replication := by
+    change (t.toNNReal : ℝ) < (c.replication : ℝ)
+    rwa [Real.coe_toNNReal t ht]
+  have he : exp (-((t + c.division - c.replication) * c.degradation)) =
+      exp (-(((c.division : ℝ) - c.replication)*c.degradation)) * exp (-(t*c.degradation)) := by
+    rw [← exp_add]; congr 1; ring
+  simp only [mrnaMean, if_neg ht'.not_ge, if_neg c.replication_pos.not_ge, NNReal.coe_zero,
+    zero_add, Real.coe_toNNReal _ ht, he, add_zero]
+  ring
+
+private theorem same_increment {f g f' : ℝ → ℝ} {s : ℝ} (hs : 0 ≤ s)
+    (hf : ∀ t ∈ Icc 0 s, HasDerivWithinAt f (f' t) (Icc 0 s) t)
+    (hg : ∀ t ∈ Icc 0 s, HasDerivWithinAt g (f' t) (Icc 0 s) t) :
+    f s - f 0 = g s - g 0 := by
+  have hh (t : ℝ) (ht : t ∈ Icc 0 s) :
+      HasDerivWithinAt (fun t => f t-g t) 0 (Icc 0 s) t := by
+    simpa only [sub_self] using (hf t ht).sub (hg t ht)
+  have h := norm_image_sub_le_of_norm_deriv_le_segment' hh
+    (fun t _ => (norm_zero : ‖(0:ℝ)‖ = 0).le) s (right_mem_Icc.mpr hs)
+  simp only [zero_mul, norm_le_zero_iff, sub_eq_zero] at h
+  linarith
+
+private theorem protein_balances {k g b x₀ s : ℝ} (hg : 0 < g) (hs : 0 ≤ s)
+    (p C V : ℝ → ℝ) :
+    let q := fun t : ℝ => exp (-(t*g))
+    let x := fun t : ℝ => b + (x₀-b)*q t
+    let d := fun t : ℝ => (1-q t)/g
+    (∀ t ∈ Icc 0 s, HasDerivWithinAt p (k*x t) (Icc 0 s) t) →
+    (∀ t ∈ Icc 0 s, HasDerivWithinAt C (k*x t-g*C t) (Icc 0 s) t) →
+    (∀ t ∈ Icc 0 s, HasDerivWithinAt V (k*x t+2*k*C t) (Icc 0 s) t) →
+    p s = p 0 + k*(b*s+(x₀-b)*d s) ∧
+    V s = V 0 + k*(b*s+(x₀-b)*d s) + 2*k*(C 0*d s +
+      k*(b*(s-d s)/g + (x₀-b)*(d s-s*q s)/g)) := by
+  intro q x d hp hC hV
+  have hq (t : ℝ) : HasDerivAt q (-g*q t) t := by
+    convert (((hasDerivAt_id t).mul_const g).neg.exp) using 1 <;> simp [q] <;> ring
+  have hd (t : ℝ) : HasDerivAt d (q t) t := by
+    refine (((hq t).const_sub 1).div_const g).congr_deriv ?_
+    field_simp
+  let A (t : ℝ) := k * (b*t + (x₀-b)*d t)
+  have hA (t : ℝ) : HasDerivAt A (k*x t) t := by
+    refine ((((hasDerivAt_id t).const_mul b).add ((hd t).const_mul (x₀-b))).const_mul k).congr_deriv ?_
+    simp [x]
+  let B (t : ℝ) := C 0*q t + k*(b*d t + (x₀-b)*(t*q t))
+  have hB (t : ℝ) : HasDerivAt B (k*x t - g*B t) t := by
+    refine (((hq t).const_mul (C 0)).add ((((hd t).const_mul b).add
+      (((hasDerivAt_id t).mul (hq t)).const_mul (x₀-b))).const_mul k)).congr_deriv ?_
+    simp only [x, B, d, id_eq]
+    field_simp <;> ring
+  have heq (t : ℝ) (ht : t ∈ Icc 0 s) : C t = B t := by
+    have hder (u : ℝ) (hu : u ∈ Icc 0 t) :
+        HasDerivWithinAt (fun v => (C v-B v)/q v) 0 (Icc 0 t) u := by
+      have hsub : Icc (0:ℝ) t ⊆ Icc 0 s := Icc_subset_Icc_right ht.2
+      refine ((((hC u (hsub hu)).mono hsub).sub (hB u).hasDerivWithinAt).div
+        (hq u).hasDerivWithinAt (exp_ne_zero _)).congr_deriv ?_
+      ring
+    have hh := same_increment (g := fun _ => (0:ℝ)) ht.1 hder
+      (fun u _ => (hasDerivAt_const u (0:ℝ)).hasDerivWithinAt)
+    simp [B, q, d] at hh
+    exact hh
+  let H (t : ℝ) := A t + 2*k*(C 0*d t + k*(b*(t-d t)/g + (x₀-b)*(d t-t*q t)/g))
+  have hH (t : ℝ) : HasDerivAt H (k*x t+2*k*B t) t := by
+    refine ((hA t).add ((((hd t).const_mul (C 0)).add
+      ((((((hasDerivAt_id t).sub (hd t)).const_mul b).div_const g).add
+        ((((hd t).sub ((hasDerivAt_id t).mul (hq t))).const_mul (x₀-b)).div_const g)).const_mul k)
+      ).const_mul (2*k))).congr_deriv ?_
+    simp only [B, d, id_eq]
+    field_simp <;> ring
+  have hm := same_increment hs hp (fun t _ => (hA t).hasDerivWithinAt)
+  have hv := same_increment hs hV (fun t ht => by rw [heq t ht]; exact (hH t).hasDerivWithinAt)
+  simp [A, H, d, q] at hm hv ⊢
+  exact ⟨by linarith, by linarith⟩
+
 end ReplicatingCellCycle
 end SystemsBiology
