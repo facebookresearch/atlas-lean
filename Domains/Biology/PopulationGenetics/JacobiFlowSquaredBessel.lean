@@ -59,9 +59,10 @@ real `d,e,v`.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, (1.1) and proof of Proposition 5.10. -/
 theorem drift_complement (d e v : ℝ) : drift e d (1 - v) = -drift d e v := by unfold drift; ring
 
-/-- The inverse clock at `t` selects the unique `x` on the positive-mass component of zero
-with clock value `t`, by taking the infimum of those `x`. Only values in the clock image
-are used; the real infimum of the empty set is zero.
+/-- The inverse clock at `t` is the infimum of all `x` with clock value `t` and strictly
+positive mass between zero and `x`. If `f` is continuous on that positive-mass component
+and `t` is in its clock image, this set consists of a unique `x`. The real infimum of the
+empty set is zero.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definitions 3.1 and 3.3. -/
 noncomputable def inverseClock (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   sInf {x | (∀ y ∈ uIcc 0 x, 0 < f y) ∧ MassCoordinates.clock f 0 x = t}

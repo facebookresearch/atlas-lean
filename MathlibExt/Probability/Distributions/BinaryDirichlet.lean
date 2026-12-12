@@ -102,7 +102,7 @@ theorem dirichletMeasure_fin_two_eq_map_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < 
     F (simplexCompletion (fun _ : Fin 1 ↦ x)) = betaPDF a b x * F ![x, 1 - x]
   rw [hD x, hC x]
 
-/-- For positive gamma shapes `a,b`, common rate `r`, total `z>0` and fraction `0<u<1`,
+/-- For positive gamma shapes `a,b`, common positive rate `r`, total `z>0` and fraction `0<u<1`,
 the product density at the masses `zu` and `z(1-u)`, multiplied by the absolute Jacobian `z`,
 factors as the density of `Beta(a,b)` at `u` times that of `Gamma(a+b,r)` at `z`.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, proof of Proposition 5.10 (gamma ratio);

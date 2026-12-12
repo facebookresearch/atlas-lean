@@ -56,21 +56,37 @@ theorem_wanted squaredBessel_disintegration {Ω : Type*} [MeasurableSpace Ω]
       ∀ s ≥ 0, ∀ v ∈ Icc 0 1, ∀ X : ℝ → Ω → ℝ, Compatible P s M X →
         IsLine P true killed d e s v M X → ∀ᵐ ω ∂P, ∀ t ≥ s, X t ω = Y ω s t v
 
-/-- A single two-sided standard Brownian motion on a probability space supplies, for each
-pair of real dimensions and each admissible zero-boundary convention (dimension below two for
-a killed flow, positive for a non-killed one), a Jacobi flow with one common projected noise.
-On every translated positive half-axis their increments satisfy the flow equations. The whole
-observed flow is almost surely a measurable function of that same Brownian path.
-Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, introduction, Definition 4.2 and Theorem 4.6. -/
+/-- Fix a two-sided standard Brownian motion on a probability space. For a non-killed
+dimension `d>0`, use the forward local-time flow of `|B|-μL` with `μ=2/d`; for a killed
+dimension `d<2`, use its backward local-time flow with `μ=2/(2-d)`. In each direction
+one white noise, measurable from `B`, drives these specified squared Bessel lines. For every
+real `e` and `b>0`, take the strong total mass of dimension `d+e` from `b`, absorbed at zero,
+with that same noise. Follow each line until it meets the total, follow the total thereafter,
+and normalize by its mass and inverse clock. On `0 ≤ s ≤ t` this very ratio is a Jacobi
+`(d,e)` flow driven by the projected noise. At `e=0` it agrees pathwise at every unit label
+with the corresponding half of the stopped local-time construction of Remark 4.8.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, (1.2), (2.1)–(2.5), Definition 4.4,
+Theorem 4.6 (4.7), (4.11)–(4.12), Corollary 4.7 and Remark 4.8. -/
 theorem_wanted jacobiFlows_from_one_brownian {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ)
     (hB : StatMech.SLE.IsStandardBrownianMotion (fun t ω ↦ B ω t) P) :
-    ∀ (d e : ℝ) (k : Bool), (if k then d < 2 else 0 < d) →
-    ∃ (M : ℝ → ℝ → Ω → ℝ) (Y : Ω → ℝ → ℝ → ℝ → ℝ),
-      (∀ r : ℝ, let N := fun t a ω ↦ M (r + t) a ω - M r a ω
-        IsDriver P true N ∧ IsFlow P true k d e N (fun ω s t ↦ Y ω (r + s) (r + t))) ∧
-      ∃ F : (ℝ → ℝ) → {p : ℝ × ℝ × ℝ // p.1 ≤ p.2.1 ∧ p.2.2 ∈ Icc 0 1} → ℝ,
-        Measurable F ∧ ∀ᵐ ω ∂P, ∀ p, Y ω p.1.1 p.1.2.1 p.1.2.2 = F (B ω) p
+    ∀ (d : ℝ) (k : Bool), (if k then d < 2 else 0 < d) →
+    let μ : ℝ := if k then 2 / (2 - d) else 2 / d
+    let dir : ℝ := if k then -1 else 1
+    let L := fun ω ↦ occupationLocalTime (perturbedPath μ (B ω) (signedZeroTime (B ω)))
+    let S := fun ω r x a ↦ L ω (sInf {u | a < L ω u (dir * r)}) (dir * x)
+    ∃ W : ℝ → ℝ → Ω → ℝ, IsDriver P false W ∧ IsFlow P false k d 0 W S ∧
+      (∃ G : (ℝ → ℝ) → (ℝ≥0 × ℝ≥0) → ℝ, Measurable G ∧
+        ∀ᵐ ω ∂P, ∀ p : ℝ≥0 × ℝ≥0, W p.1 p.2 ω = G (B ω) p) ∧
+      ∀ (e b : ℝ), 0 < b → ∃ (f : Ω → ℝ → ℝ) (M : ℝ → ℝ → Ω → ℝ),
+        let g := fun ω (x : ℝ) ↦ f ω (max x 0)
+        let Y := fun ω ↦ MassCoordinates.transform (followTotal (S ω) (g ω))
+          (g ω) (inverseClock (g ω))
+        IsLine P false true (d + e) 0 0 b W (fun t ω ↦ f ω t) ∧
+          StrongFrom P false 0 W (fun t ω ↦ f ω t) ∧ IsProjectedDriver P W M g ∧
+          IsDriver P true M ∧ IsFlow P true k d e M Y ∧
+          (e = 0 → ∀ᵐ ω ∂P, ∀ s ≥ 0, ∀ t ≥ s, ∀ v ∈ Icc 0 1,
+            Y ω s t v = fromBrownian μ b (B ω) (dir * s) (dir * t) v)
 
 /-- For `μ>0` and a two-sided standard Brownian motion on a probability space, read the
 local times `L` of the perturbed path at inverse local times. On each translated half-axis these
