@@ -72,15 +72,82 @@ theorem allSusceptible_eq_update : allSusceptible 1 = Function.update (allInfect
   simp
 
 /-- For one agent, the generator infects at rate `α`. -/
-example (α θ : ℝ) :
+theorem generator_one_susceptible_infected (α θ : ℝ) :
     generator α (fun _ : Fin 1 => θ) (allSusceptible 1) (allInfected 1) = α := by
   simp [generator, flipRate, infectedFraction, infectedCount, allSusceptible,
     allInfected_eq_update]
 
 /-- For one agent, the generator recovers at rate `1`. -/
-example (α θ : ℝ) :
+theorem generator_one_infected_susceptible (α θ : ℝ) :
     generator α (fun _ : Fin 1 => θ) (allInfected 1) (allSusceptible 1) = 1 := by
   simp [generator, flipRate, allInfected, allSusceptible_eq_update]
+
+theorem generator_one_susceptible_susceptible (α θ : ℝ) :
+    generator α (fun _ : Fin 1 => θ) (allSusceptible 1) (allSusceptible 1) = -α := by
+  simp [generator, flipRate, infectedFraction, infectedCount, allSusceptible]
+
+theorem generator_one_infected_infected (α θ : ℝ) :
+    generator α (fun _ : Fin 1 => θ) (allInfected 1) (allInfected 1) = -1 := by
+  simp [generator, flipRate, allInfected]
+
+/-- For one agent, the stationary distribution is `(1, α) / (1 + α)`. -/
+example {α : ℝ} (hα : 0 < α) (θ : ℝ) :
+    let π : Config 1 → ℝ := fun s => if s 0 = true then α / (1 + α) else 1 / (1 + α)
+    (∀ s, 0 ≤ π s) ∧ ∑ s, π s = 1 ∧ π ᵥ* generator α (fun _ : Fin 1 => θ) = 0 := by
+  intro π
+  have hα1 : (1 + α) ≠ 0 := by positivity
+  have hsum : ∀ f : Config 1 → ℝ, ∑ s, f s = f (allSusceptible 1) + f (allInfected 1) := by
+    intro f
+    have e0 : (Equiv.funUnique (Fin 1) Bool).symm false = allSusceptible 1 := by
+      funext i
+      fin_cases i
+      rfl
+    have e1 : (Equiv.funUnique (Fin 1) Bool).symm true = allInfected 1 := by
+      funext i
+      fin_cases i
+      rfl
+    rw [← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp, Fintype.sum_bool, e0, e1, add_comm]
+  refine ⟨fun s => by simp only [π]; split_ifs <;> positivity, ?_, ?_⟩
+  · rw [hsum]
+    simp [π, allSusceptible, allInfected]
+    field_simp
+  · funext s'
+    simp only [Matrix.vecMul, dotProduct, hsum]
+    rcases Bool.eq_false_or_eq_true (s' 0) with h | h
+    · have hs' : s' = allInfected 1 := by
+        funext i
+        fin_cases i
+        simpa [allInfected] using h
+      subst hs'
+      simp [π, allInfected, generator_one_susceptible_infected,
+        generator_one_infected_infected]
+      field_simp
+      ring
+    · have hs' : s' = allSusceptible 1 := by
+        funext i
+        fin_cases i
+        simpa [allSusceptible] using h
+      subst hs'
+      simp [π, allSusceptible, allInfected, generator_one_susceptible_susceptible,
+        generator_one_infected_susceptible]
+      field_simp
+      ring
+
+/-- The agent-wise equilibrium `w_m = (α + θ_m x) / (1 + α + θ_m x)` of the quenched system for an
+equilibrium occupancy `x`. -/
+example {M : ℕ} {α : ℝ} (hα : 0 < α) {θ : Fin M → ℝ} (hθ : ∀ m, 0 ≤ θ m) {x : ℝ}
+    (hx : IsQuenchedEquilibrium α θ x) (m : Fin M) :
+    quenchedField α θ (fun k => (α + θ k * x) / (1 + α + θ k * x)) m = 0 := by
+  have hx0 : 0 ≤ x := hx.1.1
+  have hpos : ∀ k, 0 < 1 + α + θ k * x := fun k => by
+    have := mul_nonneg (hθ k) hx0
+    linarith
+  have hmean : (∑ k, (α + θ k * x) / (1 + α + θ k * x)) / M = x := hx.2.symm
+  unfold quenchedField
+  rw [hmean]
+  have := hpos m
+  field_simp
+  ring
 
 /-- The occupancy of the quenched model with `θ = 0` and one agent is `α / (1 + α)`. -/
 example {α : ℝ} (hα : 0 < α) :
