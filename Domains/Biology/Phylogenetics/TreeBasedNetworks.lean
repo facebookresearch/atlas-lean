@@ -228,7 +228,9 @@ variable {X V : Type*} [Finite V] (N : RootedBinaryPhyloNetwork X V)
 
 /-- The **deviation** `δ(N)` of `N` from being tree-based (Hayamizu, Problem 2 and
 Corollary 5.4): the least number of leaves that can be attached to arcs of `N` so that the resulting
-network is tree-based, as a network on `X` together with the new leaves. -/
+network is tree-based, as a network on `X` together with the new leaves. Hayamizu (Section 5.2)
+shows that such a number of leaves exists: attaching one leaf to an arc of each W-fence of the
+decomposition into maximal zig-zag trails makes the network tree-based. -/
 noncomputable def deviation : ℕ :=
   sInf {k : ℕ | ∃ (Y : Type) (_ : Finite Y) (V' : Type) (_ : Finite V')
     (N' : RootedBinaryPhyloNetwork (X ⊕ Y) V'),

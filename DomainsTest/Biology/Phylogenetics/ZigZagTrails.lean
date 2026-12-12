@@ -22,8 +22,11 @@ their maximal zig-zag trails, and the families of Hayamizu's equation (1) for sm
   `1 → 4`, `2 → 3`, `2 → 6`, `3 → 5`;
 * its maximal zig-zag trails are the M-fence `2 < 0 > 1` of the two arcs leaving the root, the
   M-fence `4 < 1 > 3 < 2 > 6` of four arcs, and the N-fence of the single arc `3 → 5`;
+* the numbers `α(Z)` of the two M-fences are `1` and `2`;
 * the family of an M-fence with `6` arcs has the three sets `⟨1(01)^2 1⟩`, `⟨1(01)(10)1⟩` and
-  `⟨1(10)^2 1⟩` of Hayamizu's Figure 5.
+  `⟨1(10)^2 1⟩` of Hayamizu's Figure 5;
+* dropping the arc `2 → 3` leaves a spanning tree that subdivides a rooted binary phylogenetic
+  tree on the leaves `4`, `5`, `6`, so the network is tree-based.
 -/
 
 open Domains.Biology.Phylogenetics.TreeBasedNetworks
@@ -168,7 +171,7 @@ example : N₀.IsNFence {a | a ∈ l₃} := by
 
 /-- The two arcs leaving the root are an M-fence `2 < 0 > 1`: not a crown, an even number of arcs,
 and the first two arcs share their tail. -/
-example : N₀.IsMFence {a | a ∈ l₁} := by
+theorem isMFence₁ : N₀.IsMFence {a | a ∈ l₁} := by
   have hn : ({a | a ∈ l₁} : Set N₀.Arc).ncard = 2 := by
     rw [N₀.ncard_eq_length (by decide)]
     rfl
@@ -206,7 +209,7 @@ theorem not_isCrown₂ : ¬ N₀.IsCrown {a | a ∈ l₂} := by
     hl.2.1 hl.2.2 hab
 
 /-- The four arcs `4 < 1 > 3 < 2 > 6` are an M-fence. -/
-example : N₀.IsMFence {a | a ∈ l₂} := by
+theorem isMFence₂ : N₀.IsMFence {a | a ∈ l₂} := by
   exact ⟨N₀.isMaximalZigZagTrail_of_closed ⟨l₂, isOrderedTrail₂, rfl⟩ closed₂, not_isCrown₂,
     by rw [ncard₂]; decide, l₂, arc 1 4, arc 1 3, [arc 2 3, arc 2 6], isOrderedTrail₂, rfl, rfl,
     rfl⟩
@@ -315,25 +318,28 @@ def inner₀ (e : {p : Fin 5 × Fin 5 // GB.Adj p.1 p.2}) : List (Fin 7) :=
 def keptArcs : List N₀.Arc :=
   [arc 0 1, arc 0 2, arc 1 3, arc 1 4, arc 2 6, arc 3 5]
 
+/-- The pairs of the kept arcs. -/
+def keptPairs : Finset (Fin 7 × Fin 7) :=
+  {(0, 1), (0, 2), (1, 3), (1, 4), (2, 6), (3, 5)}
+
+theorem adj_keptArcs (x y : Fin 7) :
+    (N₀.arcSubgraph {a | a ∈ keptArcs}).Adj x y ↔ (x, y) ∈ keptPairs := by
+  constructor
+  · rintro ⟨a, ha, rfl, rfl⟩
+    revert a
+    decide
+  · intro h
+    have hG : G.Adj x y := by
+      revert h
+      revert x y
+      decide
+    have hback : ∀ a : N₀.Arc, (a.tail, a.head) ∈ keptPairs → a ∈ keptArcs := by
+      decide
+    exact ⟨⟨x, y, hG⟩, hback ⟨x, y, hG⟩ h, rfl, rfl⟩
+
 theorem isSubdivisionVia₀ :
     IsSubdivisionVia GB (N₀.arcSubgraph {a | a ∈ keptArcs}) ι₀ := by
-  have hadj : ∀ x y : Fin 7, (N₀.arcSubgraph {a | a ∈ keptArcs}).Adj x y ↔
-      (x, y) ∈ ({(0, 1), (0, 2), (1, 3), (1, 4), (2, 6), (3, 5)} : Finset (Fin 7 × Fin 7)) := by
-    intro x y
-    constructor
-    · rintro ⟨a, ha, rfl, rfl⟩
-      revert a
-      decide
-    · intro h
-      have hG : G.Adj x y := by
-        revert h
-        revert x y
-        decide
-      have hback : ∀ a : N₀.Arc, (a.tail, a.head) ∈
-          ({(0, 1), (0, 2), (1, 3), (1, 4), (2, 6), (3, 5)} : Finset (Fin 7 × Fin 7)) →
-          a ∈ keptArcs := by
-        decide
-      exact ⟨⟨x, y, hG⟩, hback ⟨x, y, hG⟩ h, rfl, rfl⟩
+  have hadj := adj_keptArcs
   refine ⟨by decide, inner₀, by decide, ?_, by decide, ?_, ?_⟩
   · simp only [Set.mem_range]
     decide
@@ -344,6 +350,24 @@ theorem isSubdivisionVia₀ :
     revert x y
     decide
 
+/-- The number `α(Z)` of the four-arc M-fence is `4 / 2 = 2`. -/
+example : N₀.trailCount {a | a ∈ l₂} = 2 := by
+  have hN : ¬ N₀.IsNFence {a | a ∈ l₂} := fun h =>
+    (Nat.not_even_iff_odd.2 h.2.2) (by rw [ncard₂]; decide)
+  simp only [RootedBinaryPhyloNetwork.trailCount, not_isCrown₂, hN, isMFence₂, ↓reduceIte, ncard₂]
+
+/-- The number `α(Z)` of the two-arc M-fence is `2 / 2 = 1`. -/
+example : N₀.trailCount {a | a ∈ l₁} = 1 := by
+  have hn : ({a | a ∈ l₁} : Set N₀.Arc).ncard = 2 := by
+    rw [N₀.ncard_eq_length (by decide)]
+    rfl
+  have hC : ¬ N₀.IsCrown {a | a ∈ l₁} := fun h => by
+    have := h.four_le_ncard
+    omega
+  have hN : ¬ N₀.IsNFence {a | a ∈ l₁} := fun h =>
+    (Nat.not_even_iff_odd.2 h.2.2) (by rw [hn]; decide)
+  simp only [RootedBinaryPhyloNetwork.trailCount, hC, hN, isMFence₁, ↓reduceIte, hn]
+
 /-- The base tree's leaves are matched with the example network's: `ι₀ (B₀.leaf x) = N₀.leaf x`. -/
 theorem leaf_matches : ∀ x, ι₀ (B₀.leaf x) = N₀.leaf x := by decide
 
@@ -353,5 +377,48 @@ example : ∃ (W : Type) (_ : Finite W) (B : RootedBinaryPhyloNetwork (Fin 3) W)
     B.IsPhyloTree ∧ IsSubdivisionVia B.graph (N₀.arcSubgraph {a | a ∈ keptArcs}) ι ∧
       ∀ x, ι (B.leaf x) = N₀.leaf x :=
   ⟨Fin 5, inferInstance, B₀, ι₀, isPhyloTree_B₀, isSubdivisionVia₀, leaf_matches⟩
+
+/-! ### The spanning subgraph with the kept arcs is a subdivision tree -/
+
+/-- The underlying undirected graph of the spanning subgraph with the kept arcs. -/
+def T₀ : SimpleGraph (Fin 7) :=
+  SimpleGraph.fromRel fun u v => (u, v) ∈ keptPairs
+
+instance : DecidableRel T₀.Adj := fun u v =>
+  inferInstanceAs (Decidable (u ≠ v ∧ ((u, v) ∈ keptPairs ∨ (v, u) ∈ keptPairs)))
+
+theorem fromRel_arcSubgraph :
+    SimpleGraph.fromRel (N₀.arcSubgraph {a | a ∈ keptArcs}).Adj = T₀ := by
+  ext x y
+  simp only [SimpleGraph.fromRel_adj, adj_keptArcs, T₀]
+
+theorem isTree_T₀ : T₀.IsTree := by
+  rw [SimpleGraph.isTree_iff_connected_and_card]
+  refine ⟨(SimpleGraph.connected_iff_exists_forall_reachable T₀).2 ⟨0, fun w => ?_⟩, ?_⟩
+  · have h01 : T₀.Adj 0 1 := by decide
+    have h02 : T₀.Adj 0 2 := by decide
+    have h13 : T₀.Adj 1 3 := by decide
+    have h14 : T₀.Adj 1 4 := by decide
+    have h26 : T₀.Adj 2 6 := by decide
+    have h35 : T₀.Adj 3 5 := by decide
+    fin_cases w
+    · exact SimpleGraph.Reachable.refl _
+    · exact h01.reachable
+    · exact h02.reachable
+    · exact h01.reachable.trans h13.reachable
+    · exact h01.reachable.trans h14.reachable
+    · exact (h01.reachable.trans h13.reachable).trans h35.reachable
+    · exact h02.reachable.trans h26.reachable
+  · rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
+    decide
+
+/-- The spanning subgraph with the kept arcs is a subdivision tree of the example network. -/
+theorem isSubdivisionTree₀ : N₀.IsSubdivisionTree {a | a ∈ keptArcs} :=
+  ⟨by rw [fromRel_arcSubgraph]; exact isTree_T₀, Fin 5, inferInstance, B₀, ι₀, isPhyloTree_B₀,
+    isSubdivisionVia₀, leaf_matches⟩
+
+/-- The example network is tree-based. -/
+example : N₀.IsTreeBased :=
+  ⟨_, isSubdivisionTree₀⟩
 
 end DomainsTest.Biology.Phylogenetics.ZigZagTrails

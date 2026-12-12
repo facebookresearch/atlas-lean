@@ -28,9 +28,9 @@ one of four types (Hayamizu, Section 4.1):
 * an **N-fence** (`RootedBinaryPhyloNetwork.IsNFence`): not a crown and `m` odd,
   `v₀ > v₁ < ⋯ > v_m`;
 * an **M-fence** (`RootedBinaryPhyloNetwork.IsMFence`): not a crown, `m` even, and the first two
-  arcs share their tail (so both endpoints are heads), `v₀ < v₁ > ⋯ < v_{m-1} > v_m`;
+  arcs share their tail, `v₀ < v₁ > ⋯ < v_{m-1} > v_m` with both endpoints heads of arcs;
 * a **W-fence** (`RootedBinaryPhyloNetwork.IsWFence`): not a crown, `m` even, and the first two arcs
-  share their head (so both endpoints are tails), `v₀ > v₁ < ⋯ > v_{m-1} < v_m`.
+  share their head, `v₀ > v₁ < ⋯ > v_{m-1} < v_m` with both endpoints tails of arcs.
 
 The structure theorem (`RootedBinaryPhyloNetwork.existsUnique_isTrailDecomposition`) says that the
 arcs of `N` are partitioned in exactly one way into maximal zig-zag trails
@@ -57,8 +57,9 @@ the resulting sets of arcs.
   trails (Hayamizu, Theorem 4.2);
 * `RootedBinaryPhyloNetwork.IsMaximalZigZagTrail.isCrown_or_isNFence_or_isMFence_or_isWFence`:
   every maximal zig-zag trail is of one of the four types;
-* `RootedBinaryPhyloNetwork.not_isMFence_and_isWFence`: no trail is both an M-fence and a W-fence,
-  so every maximal zig-zag trail is of exactly one of the four types;
+* `RootedBinaryPhyloNetwork.not_isMFence_and_isWFence` and
+  `RootedBinaryPhyloNetwork.IsMaximalZigZagTrail.exactly_one_type`: no trail is both an M-fence
+  and a W-fence, and every maximal zig-zag trail is of exactly one of the four types;
 * `RootedBinaryPhyloNetwork.isMaximalZigZagTrail_of_closed`: a zig-zag trail that contains every
   arc sharing an end with one of its arcs is maximal;
 * `card_crownPatterns`, `card_nFencePatterns`, `card_mFencePatterns`: the families of equation (1)
@@ -398,16 +399,16 @@ def IsNFence (Z : Set N.Arc) : Prop :=
   N.IsMaximalZigZagTrail Z ∧ ¬ N.IsCrown Z ∧ Odd Z.ncard
 
 /-- A fence with an even number `m ≥ 2` of arcs is an **M-fence** when, listed as `a₁, …, a_m`, its
-first two arcs share their tail, `v₀ < v₁ > ⋯ < v_{m-1} > v_m`: both endpoints `v₀` and `v_m` are
-heads of arcs (Hayamizu, Section 4.1). The last two arcs then share their tail as well. -/
+first two arcs share their tail, as in the pattern `v₀ < v₁ > v₂ < ⋯ > v_{m-1} < ⋯` of the paper's
+M-fence, whose endpoints are heads of arcs (Hayamizu, Section 4.1). -/
 def IsMFence (Z : Set N.Arc) : Prop :=
   N.IsMaximalZigZagTrail Z ∧ ¬ N.IsCrown Z ∧ Even Z.ncard ∧
     ∃ (l : List N.Arc) (a b : N.Arc) (t : List N.Arc),
       N.IsOrderedTrail l ∧ {x | x ∈ l} = Z ∧ l = a :: b :: t ∧ a.tail = b.tail
 
 /-- A fence with an even number `m ≥ 2` of arcs is a **W-fence** when, listed as `a₁, …, a_m`, its
-first two arcs share their head, `v₀ > v₁ < ⋯ > v_{m-1} < v_m`: both endpoints `v₀` and `v_m` are
-tails of arcs (Hayamizu, Section 4.1). The last two arcs then share their head as well. -/
+first two arcs share their head, as in the pattern `v₀ > v₁ < v₂ > ⋯` of the paper's W-fence,
+whose endpoints are tails of arcs (Hayamizu, Section 4.1). -/
 def IsWFence (Z : Set N.Arc) : Prop :=
   N.IsMaximalZigZagTrail Z ∧ ¬ N.IsCrown Z ∧ Even Z.ncard ∧
     ∃ (l : List N.Arc) (a b : N.Arc) (t : List N.Arc),
@@ -589,6 +590,18 @@ theorem not_isMFence_and_isWFence (Z : Set N.Arc) : ¬ (N.IsMFence Z ∧ N.IsWFe
   obtain ⟨d, hd, hda, hdt⟩ := hM.exists_tail_partner a ha
   exact hno d hd hda hdt
 
+/-- **A maximal zig-zag trail is of exactly one of the four types** (Hayamizu, Section 4.1): it is
+a crown, an N-fence, an M-fence or a W-fence, and no two of these hold. -/
+theorem IsMaximalZigZagTrail.exactly_one_type {N : RootedBinaryPhyloNetwork X V} {Z : Set N.Arc}
+    (hZ : N.IsMaximalZigZagTrail Z) :
+    (N.IsCrown Z ∨ N.IsNFence Z ∨ N.IsMFence Z ∨ N.IsWFence Z) ∧
+      ¬ (N.IsCrown Z ∧ N.IsNFence Z) ∧ ¬ (N.IsCrown Z ∧ N.IsMFence Z) ∧
+      ¬ (N.IsCrown Z ∧ N.IsWFence Z) ∧ ¬ (N.IsNFence Z ∧ N.IsMFence Z) ∧
+      ¬ (N.IsNFence Z ∧ N.IsWFence Z) ∧ ¬ (N.IsMFence Z ∧ N.IsWFence Z) :=
+  ⟨hZ.isCrown_or_isNFence_or_isMFence_or_isWFence, fun h => h.2.2.1 h.1, fun h => h.2.2.1 h.1,
+    fun h => h.2.2.1 h.1, fun h => (Nat.not_even_iff_odd.2 h.1.2.2) h.2.2.2.1,
+    fun h => (Nat.not_even_iff_odd.2 h.1.2.2) h.2.2.2.1, N.not_isMFence_and_isWFence Z⟩
+
 end RootedBinaryPhyloNetwork
 
 /-! ### The families of subsets of arcs of Hayamizu's equation (1) -/
@@ -700,9 +713,9 @@ theorem ncard_arcSets_mFencePatterns {l : List N.Arc} (hl : l.Nodup) :
 /-- The family `S(Z)` of **subsets of arcs of a maximal zig-zag trail `Z`** of Hayamizu's
 equation (1): for `Z` listed as `a₁, …, a_m`, the sets of arcs `{a_{j+1} | j ∈ P}` for the position
 sets `P` of the words of the family, `crownPatterns m` if `Z` is a crown, `nFencePatterns m` if it
-is an N-fence and `mFencePatterns m` if it is an M-fence. It is empty for a W-fence, which has no
-admissible subset, and for a set that is not a maximal zig-zag trail. The members do not depend on
-the direction of the listing. -/
+is an N-fence and `mFencePatterns m` if it is an M-fence, for every listing of `Z` (the paper notes
+that its sequence representation does not depend on the direction of the listing). It is empty
+for a W-fence, and for a set that is not a maximal zig-zag trail. -/
 def subdivisionFamily (Z : Set N.Arc) : Set (Set N.Arc) :=
   {S | ∃ (l : List N.Arc) (P : Finset (Fin l.length)), N.IsOrderedTrail l ∧ {a | a ∈ l} = Z ∧
     ((N.IsCrown Z ∧ P ∈ crownPatterns l.length) ∨ (N.IsNFence Z ∧ P ∈ nFencePatterns l.length) ∨
