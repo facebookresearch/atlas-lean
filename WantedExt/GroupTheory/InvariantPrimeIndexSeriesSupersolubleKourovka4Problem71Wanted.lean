@@ -19,7 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.GroupTheory.Index
-public import WantedExt.GroupTheory.AbnormalSupersolubleFactorizationKourovka19Problem100Wanted
+public import MathlibExt.GroupTheory.SupersolubleCyclicSeries
 
 @[expose] public section
 

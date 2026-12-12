@@ -6,6 +6,8 @@ Every pull request head must pass these five checks:
 
 - `repository integrity`: quick tests of the repository's layout, its scripts
   and tools, and the copyright header of every Lean file (about five minutes).
+  When a change reaches `autoform/`, it also runs AutoformBot's own lint and
+  tests.
 - `build`: compiles every Lean library, which checks every proof, then checks
   that no proof leaves a `sorry` or uses `native_decide`, that every result
   rests only on the three axioms Lean and Mathlib accept, and that all modules
@@ -40,12 +42,14 @@ These report but never block:
 A check skips what a pull request cannot affect, and a skipped required check
 counts as passed. `scripts/ci_scope.py` decides:
 
-- `build` is skipped when every changed path is graph data (`blueprint/` and
-  the graph's data files under `scripts/`) or documentation (Markdown outside
-  `scripts/` and `.github/`, and `.agents/` and `.claude/`).
+- `build` is skipped when every changed path is graph data (`graph/` and
+  the graph's data files under `scripts/`), documentation (Markdown outside
+  `scripts/`, `.github/` and `autoform/`, and `.agents/` and `.claude/`) or
+  AutoformBot's tree (`autoform/`).
 - `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`
-  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation, or
-  a Lean file of the libraries.
+  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation,
+  `autoform/`, or a Lean file of the libraries, and AutoformBot's tests when no
+  changed path is in `autoform/` or is `.github/workflows/ci.yml`.
 - Pushes to `main` run every check and every test.
 
 Resolve a merge conflict before you expect a pull request's checks. A pull
@@ -68,20 +72,18 @@ The checks are GitHub Actions workflows in
 | Save `main`'s build for later pull requests | `build-cache.yml` |
 | Open a pull request for a new Lean release, every Monday | `bump-pinned-release.yml` |
 | Compile a bump ahead of time, by hand | `bump-cache.yml` |
-| Publish AutoformBot's search index, by hand | `autoform-index.yml` |
 
-`auto-merge.yml` and `merge-queue-retry.yml` serve GitHub's merge queue, which
-is not used today.
+`auto-merge.yml` serves GitHub's merge queue, which is not used today.
 
 Required workflows run on every pull request and merge group, with no branch
 or path filters, on `pull_request`, never `pull_request_target`, and each
-required check comes from exactly one job; `scripts/test_merge_queue_checks.py`
+required check comes from exactly one job; `scripts/landing/test_merge_queue_checks.py`
 checks this.
 
 ## Safety
 
-- A workflow that publishes (the website, the search index, a bump pull
-  request) does it in a step that runs none of the code it builds; most
-  workflows can only read the repository.
+- A workflow that publishes (the website, a bump pull request) does it in a
+  step that runs none of the code it builds; most workflows can only read the
+  repository.
 - Every outside action is pinned to one exact version; the workflow lint
   checks it.

@@ -20,7 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.Order.CompletePartialOrder
 public import MathlibExt.Combinatorics.Digraph.TransitiveSubtournament
-public import WantedExt.GraphTheory.TournamentStrongConnectivityShared
+public import MathlibExt.GraphTheory.TournamentStrongConnectivityShared
 
 @[expose] public section
 
