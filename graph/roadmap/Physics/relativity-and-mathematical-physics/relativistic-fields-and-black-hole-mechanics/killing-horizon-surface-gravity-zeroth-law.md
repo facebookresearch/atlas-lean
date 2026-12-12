@@ -25,6 +25,16 @@ Rescaling $\chi$ by a constant $c \neq 0$ multiplies $\kappa$ by $c$.
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
 - [Focusing of null geodesic congruences](../black-holes-and-singularities/null-congruence-focusing.md)
 
+## Proof sketch
+
+For part 3. By part 1, $\kappa$ is constant along each null generator. The Killing equation and $\nabla_a\nabla_b\chi_c = R_{cba}{}^{d}\chi_d$ give, on $N$,
+
+$$
+\chi_{\lbrack a}\nabla_{b\rbrack}\kappa = -\chi_{\lbrack a}R_{b\rbrack c}\chi^c .
+$$
+
+The null generators of $N$ have vanishing expansion and shear, so the Raychaudhuri equation gives $R_{ab}\chi^a\chi^b=0$, hence $T_{ab}\chi^a\chi^b=0$ on $N$. By the dominant energy condition $-T^a{}_b\chi^b$ is causal or zero. It is orthogonal to the null vector $\chi$, so it is proportional to $\chi$, and by Einstein's equation $R_{ab}\chi^b$ is proportional to $\chi_a$ on $N$. The right-hand side of the identity therefore vanishes, and so do all derivatives of $\kappa$ tangent to $N$. Thus $\kappa$ is locally constant, hence constant on connected $N$.
+
 ## Sources
 
 - R. M. Wald, "The thermodynamics of black holes", *Living Reviews in Relativity* 4 (2001), 6 ([arXiv:gr-qc/9912119v2](https://arxiv.org/abs/gr-qc/9912119v2)), §2, equations (3)–(4).
