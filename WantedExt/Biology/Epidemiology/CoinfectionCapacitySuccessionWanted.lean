@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import MathlibExt.Analysis.Calculus.Jacobian
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 
 /-!
@@ -17,11 +17,12 @@ public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 
 Andersson, Ghersheen, Kozlov, Tkachev and Wennergren study susceptible hosts `S`, hosts infected
 only by strain 1 or 2 (`I₁`, `I₂`), and coinfected hosts `I₁₂`. Carrying capacity `K` controls the
-Ricker-type density dependence in continuous time. The theorem below states the source's two
-complete branches of locally stable nonnegative equilibria as `K` increases.
+Ricker-type density dependence in continuous time. The theorem below states the locally stable
+branch members established by the source's Corollaries 3 and 6 as `K` increases; it does not claim
+that no other stable equilibrium exists.
 
 The source defines local stability spectrally: every characteristic root of the Jacobian has
-negative real part. Here this is `Matrix.IsHurwitz`. At the threshold values the two displayed
+negative real part. Here this is `Matrix.IsHurwitz`. At the threshold values the displayed
 branches coincide, but no strict Hurwitz conclusion is made there. In Theorem 1 the final bound is
 printed once as `K > K₃`; Corollary 6 and all formulas give `K > K₂`, as stated below and on the
 Atlas page.
@@ -42,16 +43,27 @@ namespace WantedExt.Biology.Epidemiology.CoinfectionCapacitySuccessionWanted
 /-- Fixed parameters of the density-dependent two-strain coinfection model. Carrying capacity is
 kept separate because the theorem varies it while holding these parameters fixed. -/
 structure Params where
+  /-- Intrinsic rate of natural increase of the susceptible hosts. -/
   r : ℝ
+  /-- Transmission rate of strain 1. -/
   α₁ : ℝ
+  /-- Transmission rate of strain 2. -/
   α₂ : ℝ
+  /-- Simultaneous transmission rate of both strains from coinfected hosts. -/
   α₃ : ℝ
+  /-- Total recovery-plus-death removal rate from the strain-1 infected class. -/
   μ₁ : ℝ
+  /-- Total recovery-plus-death removal rate from the strain-2 infected class. -/
   μ₂ : ℝ
+  /-- Total recovery-plus-death removal rate from the coinfected class. -/
   μ₃ : ℝ
+  /-- Rate at which strain-1 infected hosts acquire strain 2 and become coinfected. -/
   γ₁ : ℝ
+  /-- Rate at which strain-2 infected hosts acquire strain 1 and become coinfected. -/
   γ₂ : ℝ
+  /-- Rate at which strain-1 infected hosts acquire infection from coinfected hosts. -/
   η₁ : ℝ
+  /-- Rate at which strain-2 infected hosts acquire infection from coinfected hosts. -/
   η₂ : ℝ
 
 /-- Transmission rates `(α₁, α₂, α₃)` of primary strain 1, primary strain 2 and coinfection. -/
@@ -67,11 +79,12 @@ noncomputable def Params.sigma (p : Params) (i : Fin 3) : ℝ :=
 /-- Nondegeneracy determinant `Δα = η₁ α₂ - η₂ α₁`. -/
 noncomputable def Params.deltaAlpha (p : Params) : ℝ := p.η₁ * p.α₂ - p.η₂ * p.α₁
 
-/-- Positive rates, ordered critical densities `σ₁ < σ₂ < σ₃`, and `Δα ≠ 0`, the standing
+/-- Positive growth, transmission, removal and superinfection rates; nonnegative direct
+coinfection rates; ordered critical densities `σ₁ < σ₂ < σ₃`; and `Δα ≠ 0`, the standing
 assumptions of the source. -/
 def Params.Admissible (p : Params) : Prop :=
   0 < p.r ∧ (∀ i, 0 < p.transmission i) ∧ (∀ i, 0 < p.removal i) ∧
-    0 < p.γ₁ ∧ 0 < p.γ₂ ∧ 0 < p.η₁ ∧ 0 < p.η₂ ∧
+    0 ≤ p.γ₁ ∧ 0 ≤ p.γ₂ ∧ 0 < p.η₁ ∧ 0 < p.η₂ ∧
     p.sigma 0 < p.sigma 1 ∧ p.sigma 1 < p.sigma 2 ∧ p.deltaAlpha ≠ 0
 
 /-- The state `(S, I₁, I₂, I₁₂)`. -/
@@ -88,7 +101,7 @@ noncomputable def Params.field (p : Params) (K : ℝ) (x : State) : State :=
 /-- The Jacobian matrix of the four-compartment field. -/
 noncomputable def Params.jacobian (p : Params) (K : ℝ) (x : State) :
     Matrix (Fin 4) (Fin 4) ℝ :=
-  LinearMap.toMatrix' (fderiv ℝ (p.field K) x).toLinearMap
+  MetaMathlibExt.jacobianMatrix (p.field K) x
 
 /-- A nonnegative equilibrium with a Hurwitz Jacobian, exactly the source's “locally stable
 nonnegative equilibrium point”. -/
@@ -108,7 +121,7 @@ noncomputable def Params.singleField (p : Params) (K : ℝ) (i : Fin 3)
 /-- The Jacobian of the single-infected-class reduction. -/
 noncomputable def Params.singleJacobian (p : Params) (K : ℝ) (i : Fin 3)
     (x : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  LinearMap.toMatrix' (fderiv ℝ (p.singleField K i) x).toLinearMap
+  MetaMathlibExt.jacobianMatrix (p.singleField K i) x
 
 /-- All nonnegative Hurwitz equilibria of the single-infected-class reduction. -/
 def Params.singleStableEquilibria (p : Params) (K : ℝ) (i : Fin 3) : Set (Fin 2 → ℝ) :=
@@ -146,10 +159,11 @@ noncomputable def Params.K1 (p : Params) : ℝ :=
 /-- Second branch threshold `K₂ = (σ₃ / σ₁) K₁`. -/
 noncomputable def Params.K2 (p : Params) : ℝ := p.sigma 2 / p.sigma 0 * p.K1
 
-/-- The disease-free equilibrium `G₀₀₀`. -/
+/-- The disease-free equilibrium `G₀₀₀ = (K, 0, 0, 0)`. -/
 def G000 (K : ℝ) : State := ![K, 0, 0, 0]
 
-/-- The strain-1-only equilibrium `G₁₀₀`. -/
+/-- The strain-1-only equilibrium
+`G₁₀₀ = (σ₁, (r / α₁)(1 - σ₁ / K), 0, 0)`. -/
 noncomputable def Params.G100 (p : Params) (K : ℝ) : State :=
   ![p.sigma 0, p.r / p.α₁ * (1 - p.sigma 0 / K), 0, 0]
 
@@ -160,40 +174,44 @@ noncomputable def Params.G101 (p : Params) (K : ℝ) : State :=
     0,
     p.μ₁ / p.η₁ * (K / p.K1 - 1)]
 
-/-- The coinfection-only equilibrium `G₀₀₁`. -/
+/-- The coinfection-only equilibrium
+`G₀₀₁ = (σ₃, 0, 0, (r / α₃)(1 - σ₃ / K))`. Equation (31) prints `r / α₂`; the
+field equation and Proposition 6 give `r / α₃`, used here. -/
 noncomputable def Params.G001 (p : Params) (K : ℝ) : State :=
   ![p.sigma 2, 0, 0, p.r / p.α₃ * (1 - p.sigma 2 / K)]
 
 /-- **Equilibrium succession with carrying capacity.** For admissible fixed rates:
 
-* in every single-infected-class reduction, `K/σᵢ` is the threshold: below it the disease-free
-  state is the unique nonnegative Hurwitz equilibrium, and above it the displayed endemic state is;
-* if `0 < η₁* < max 1 η₂*`, the full model has exactly one nonnegative Hurwitz equilibrium away
-  from the branch thresholds;
-* for `η₁* < 1`, it changes from `G₀₀₀` to `G₁₀₀` at `K = σ₁`;
-* for `1 < η₁* < η₂*`, it changes successively from `G₀₀₀` to `G₁₀₀`, `G₁₀₁`, and `G₀₀₁` at
-  `σ₁`, `K₁`, and `K₂`. Thus the strain-2-only equilibrium is never the locally stable one in
-  either regime.
+* in each primary single-infected-class reduction (`i = 0, 1`), the reproduction number
+  `K / σᵢ` is the threshold: below one the disease-free state is the unique nonnegative Hurwitz
+  equilibrium, and above one the displayed endemic state is;
+* if `0 < η₁* < max 1 η₂*`, the source identifies stable members of two equilibrium branches; it
+  does not exclude additional stable equilibria;
+* for `η₁* < 1`, `G₀₀₀` is stable below `σ₁` and `G₁₀₀` above it, and they coincide at `σ₁`;
+* for `1 < η₁* < η₂*`, `G₁₀₀`, `G₁₀₁`, and `G₀₀₁` are stable on the successive open intervals
+  cut out by `σ₁`, `K₁`, and `K₂`, with the displayed equilibria coinciding at each threshold.
 
-Source: Andersson et al. (2021), Proposition 1, Theorem 1 and Corollaries 3 and 6. -/
+Source: Andersson et al. (2021), Proposition 1 and Corollaries 3 and 6. -/
 theorem_wanted equilibrium_succession (p : Params) (hp : p.Admissible) :
-    (∀ i : Fin 3, ∀ K > 0,
-      (K < p.sigma i → p.singleStableEquilibria K i = {singleDiseaseFree K}) ∧
-      (p.sigma i < K → p.singleStableEquilibria K i = {p.singleEndemic K i})) ∧
+    (∀ i : Fin 3, i ≠ 2 → ∀ K > 0,
+      (p.singleReproductionNumber K i < 1 →
+        p.singleStableEquilibria K i = {singleDiseaseFree K}) ∧
+      (1 < p.singleReproductionNumber K i →
+        p.singleStableEquilibria K i = {p.singleEndemic K i})) ∧
     (0 < p.eta1Star → p.eta1Star < max 1 p.eta2Star →
       (p.eta1Star < 1 →
         G000 (p.sigma 0) = p.G100 (p.sigma 0) ∧
         ∀ K > 0,
-          (K < p.sigma 0 → p.stableEquilibria K = {G000 K}) ∧
-          (p.sigma 0 < K → p.stableEquilibria K = {p.G100 K})) ∧
+          (K < p.sigma 0 → G000 K ∈ p.stableEquilibria K) ∧
+          (p.sigma 0 < K → p.G100 K ∈ p.stableEquilibria K)) ∧
       (1 < p.eta1Star ∧ p.eta1Star < p.eta2Star →
         p.sigma 0 < p.K1 ∧ p.K1 < p.K2 ∧
         G000 (p.sigma 0) = p.G100 (p.sigma 0) ∧
         p.G100 p.K1 = p.G101 p.K1 ∧ p.G101 p.K2 = p.G001 p.K2 ∧
         ∀ K > 0,
-          (K < p.sigma 0 → p.stableEquilibria K = {G000 K}) ∧
-          (p.sigma 0 < K → K < p.K1 → p.stableEquilibria K = {p.G100 K}) ∧
-          (p.K1 < K → K < p.K2 → p.stableEquilibria K = {p.G101 K}) ∧
-          (p.K2 < K → p.stableEquilibria K = {p.G001 K})))
+          (K < p.sigma 0 → G000 K ∈ p.stableEquilibria K) ∧
+          (p.sigma 0 < K → K < p.K1 → p.G100 K ∈ p.stableEquilibria K) ∧
+          (p.K1 < K → K < p.K2 → p.G101 K ∈ p.stableEquilibria K) ∧
+          (p.K2 < K → p.G001 K ∈ p.stableEquilibria K)))
 
 end WantedExt.Biology.Epidemiology.CoinfectionCapacitySuccessionWanted
