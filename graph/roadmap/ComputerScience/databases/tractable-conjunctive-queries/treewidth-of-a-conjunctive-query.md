@@ -6,7 +6,9 @@ in the head tuple $\bar x$, with an edge between two distinct such variables whe
 $\bar u_i$. The treewidth $\mathrm{tw}(q)$ of $q$ is the treewidth of $G_q$, and for $k \ge 1$, $\mathrm{TW}(k)$ is
 the class of conjunctive queries of treewidth at most $k$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
