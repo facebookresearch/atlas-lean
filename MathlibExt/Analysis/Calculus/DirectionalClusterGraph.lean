@@ -36,7 +36,7 @@ Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8
 noncomputable def quotient (p : ℝ × ℝ) : ℝ := p.2 * (p.1 ^ 2 + p.2 ^ 2) / p.1
 
 /-- **Exact quadratic line restrictions and zero directional derivatives.**
-For the axis-extended function $F(x,y)=y(x^2+y^2)/x$, every vector $v$ satisfies
+Let $F(x,y)=y(x^2+y^2)/x$ for $x\ne0$ and $F(0,y)=0$. Every vector $v$ satisfies
 $F(tv)=t^2 F(v)$ for all real $t$. The directional derivative at zero exists and is zero
 in every direction, including the zero vector.
 
