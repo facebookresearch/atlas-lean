@@ -6,6 +6,7 @@ Arithmetic of polynomials in one indeterminate: coefficients and monomials, degr
 - [A polynomial annihilating a matrix family for all positive parameters annihilates its constant term](aeval-eq-zero-of-forall-pos-aeval-sum-po.md)
 - [Composition of rational functions preserves coprimality and a nonzero Wronskian](is-coprime-and-wronskian-ne-zero-comp-of.md)
 - [No pair of polynomial-ring identifications swaps a variable and its power](false-of-apply-eq-x-pow-of-apply-eq-x.md)
+- [Eventually nonnegative polynomial powers](eventually-nonnegative-polynomial-powers/README.md)
 - [Polynomials in one variable over a semiring](polynomial-ring.md)
 - [Polynomial Wronskians](polynomial-wronskians/README.md)
 - [Hasse derivatives and Taylor expansion](hasse-derivatives-and-taylor-expansion/README.md)
