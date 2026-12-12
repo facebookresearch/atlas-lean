@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.Colimit.RationalSubgroupTower
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.Nat.Factorial.BigOperators
 public import Mathlib.RingTheory.Localization.AsSubring
+import MathlibExt.GroupTheory.ScottishBook62
 import Mathlib.Tactic.FieldSimp
 
 /-!
@@ -27,6 +28,8 @@ open CategoryTheory Limits AddSubgroup
 open scoped nonZeroDivisors
 
 namespace IntegerDegreeTower
+
+open MathlibExt.GroupTheory.ScottishBook62Wanted
 
 variable (d : ℕ → ℕ)
 
@@ -62,7 +65,7 @@ factorial examples. The reduced-denominator test for a variable sequence is deri
 theorem mem_fractions (hd : ∀ n, 0 < d n) (q : ℚ) :
     q ∈ fractions d ↔ ∃ n, q.den ∣ denominator d n := by
   rw [fractions, AddSubgroup.mem_iSup_of_directed (lattices_mono d hd).directed_le]
-  exact exists_congr fun n => mem_inverseLattice q _ (den_pos d hd n)
+  exact exists_congr fun n => mem_zmultiples_inv_natCast_iff (den_pos d hd n).ne'
 
 private lemma unit_mem (n : ℕ) : (denominator d n : ℚ)⁻¹ ∈ fractions d :=
   (le_iSup (fun j => zmultiples (denominator d j : ℚ)⁻¹) n) (mem_zmultiples _)
@@ -77,7 +80,7 @@ def fractionTower (hd : ∀ n, 0 < d n) : Coordinates (fractions d) where
     field_simp
   covers x := by
     obtain ⟨n, hn⟩ := (mem_fractions d hd x).mp x.property
-    obtain ⟨z, hz⟩ := (mem_inverseLattice x _ (den_pos d hd n)).mpr hn
+    obtain ⟨z, hz⟩ := (mem_zmultiples_inv_natCast_iff (den_pos d hd n).ne' (x := x.val)).mpr hn
     exact ⟨n, z, Subtype.ext hz⟩
   kill n h := by
     have hf := den_pos d hd n
@@ -158,7 +161,7 @@ lemma powerIso_read (n : ℕ) (z : ℤ) :
 
 lemma mem_away_iff (q : ℚ) : q ∈ away p ↔ ∃ n : ℕ, q.den ∣ p ^ n := by
   rw [away_mem]; apply exists_congr; intro n
-  rw [← mem_inverseLattice q (p ^ n) (pow_pos (NeZero.pos p) n)]
+  rw [← mem_zmultiples_inv_natCast_iff (pow_ne_zero n (NeZero.ne p)) (x := q)]
   change (∃ z : ℤ, q = _) ↔ ∃ z : ℤ, z • _ = q
   simp only [zsmul_eq_mul, Nat.cast_pow]; exact exists_congr fun _ => eq_comm
 
@@ -172,10 +175,12 @@ private lemma factorial_gen (n : ℕ) : (n.factorial : ℚ)⁻¹ ∈ (⊤ : AddS
 /-- **The increasing degree tower gives all rational numbers.** Use the successive maps
 multiplying by $1,2,3,\ldots$. The colimit is the additive group of $\mathbb Q$, and a
 stage-$n$ integer $z$ represents $z/n!$. A rational with reduced denominator $b$ is already
-represented at stage $b$ since $b$ divides $b!$.
+represented at stage $b$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.F, Example 3F.1, printed p. 311. The indexing starts at zero. -/
+author's online edition, §3.F, Example 3F.1, printed p. 311, for the colimit with
+successive degrees $1,2,3,\ldots$. The zero-based stage formula and denominator bound are
+derived here. -/
 def factorialTower : Coordinates ⊤ where
   degree n := n + 1
   generator n := ⟨_, factorial_gen n⟩
@@ -183,7 +188,8 @@ def factorialTower : Coordinates ⊤ where
     apply Subtype.ext; change (((n : ℤ) + 1 : ℤ) : ℚ) * ((n + 1).factorial : ℚ)⁻¹ = _
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one]; push_cast; field_simp
   covers x := by
-    obtain ⟨z, hz⟩ := (mem_inverseLattice x _ (Nat.factorial_pos x.val.den)).mpr
+    obtain ⟨z, hz⟩ :=
+      (mem_zmultiples_inv_natCast_iff (Nat.factorial_ne_zero x.val.den) (x := x.val)).mpr
       (Nat.dvd_factorial x.val.den_pos le_rfl)
     exact ⟨x.val.den, z, Subtype.ext hz⟩
   kill n h := by

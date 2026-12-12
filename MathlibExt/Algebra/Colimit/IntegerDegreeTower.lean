@@ -126,7 +126,7 @@ private lemma kills (d : ℕ → ℤ) (s : Cocone (diagram d)) :
   rw [difference_single, map_sub, sumTo_single, sumTo_single, compatible, sub_self]
 
 /-- **The signed presentation represents the integer degree tower.** The quotient of the
-free group on the stages by the image of the relation map is the colimit of the successive
+free abelian group on the stages by the image of the relation map is the colimit of the successive
 multiplications. Its structure map sends $z$ at stage $n$ to the class of $ze_n$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),

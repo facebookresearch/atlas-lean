@@ -13,8 +13,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Rat.Lemmas
 import Mathlib.Algebra.Order.Ring.Rat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+import MathlibExt.GroupTheory.ScottishBook62
 
 /-!
 # Degree towers for additive subgroups of the rationals
@@ -29,6 +28,8 @@ public noncomputable section
 open CategoryTheory Limits AddSubgroup
 
 namespace IntegerDegreeTower
+
+open MathlibExt.GroupTheory.ScottishBook62Wanted
 
 structure Coordinates (H : AddSubgroup ℚ) where
   degree : ℕ → ℤ
@@ -126,34 +127,12 @@ private def gen (H : AddSubgroup ℚ) (n : ℕ) := (chooseGen H n).choose
 private lemma gen_spec (H : AddSubgroup ℚ) (n : ℕ) :
     0 ≤ gen H n ∧ zmultiples (gen H n) = lattice H n := (chooseGen H n).choose_spec
 
-lemma lattice_mono (H : AddSubgroup ℚ) : Monotone (lattice H) := by
-  apply monotone_nat_of_le_succ; intro n
-  apply inf_le_inf_left; apply zmultiples_le.mpr
-  refine ⟨(n + 1 : ℕ), ?_⟩
-  change ((n + 1 : ℕ) : ℚ) * ((n + 1).factorial : ℚ)⁻¹ = _
-  rw [Nat.factorial_succ, Nat.cast_mul]
-  push_cast; field_simp
-
-lemma mem_inverseLattice (q : ℚ) (b : ℕ) (hb : 0 < b) :
-    q ∈ zmultiples (b : ℚ)⁻¹ ↔ q.den ∣ b := by
-  constructor
-  · rintro ⟨z, hz⟩
-    change (z : ℚ) * (b : ℚ)⁻¹ = q at hz
-    have e : q = Rat.divInt z (b : ℤ) := by
-      rw [Rat.divInt_eq_div, Int.cast_natCast, div_eq_mul_inv, hz]
-    have hd := Rat.den_dvd z (b : ℤ); rw [← e] at hd; exact_mod_cast hd
-  · rintro ⟨k, hk⟩
-    refine ⟨q.num * k, ?_⟩
-    change (((q.num * k : ℤ) : ℚ) * (b : ℚ)⁻¹) = q
-    refine Eq.trans ?_ (Rat.num_div_den q)
-    rw [Int.cast_mul, Int.cast_natCast, hk, Nat.cast_mul]
-    have hd : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
-    have hk' : k ≠ 0 := by rintro rfl; simp_all
-    have h₂ : (k : ℚ) ≠ 0 := by exact_mod_cast hk'
-    field_simp
+lemma lattice_mono (H : AddSubgroup ℚ) : Monotone (lattice H) :=
+  fun _ _ h => inf_le_inf_left H (monotone_zmultiples_inv_factorial h)
 
 private lemma mem_stage (q : ℚ) : q ∈ zmultiples (q.den.factorial : ℚ)⁻¹ :=
-  (mem_inverseLattice _ _ (Nat.factorial_pos _)).mpr (Nat.dvd_factorial q.den_pos le_rfl)
+  (mem_zmultiples_inv_natCast_iff (Nat.factorial_ne_zero _)).mpr
+    (Nat.dvd_factorial q.den_pos le_rfl)
 
 private lemma gen_mem (H : AddSubgroup ℚ) (n : ℕ) : gen H n ∈ lattice H n :=
   (gen_spec H n).2 ▸ mem_zmultiples _
@@ -213,18 +192,17 @@ theorem subgroup_stage_iff (H : AddSubgroup ℚ) (n : ℕ) (q : ℚ) :
     exact (congrArg Subtype.val ((subgroupTower H).iso_stage n z)).congr_left
   change q ∈ zmultiples ((subgroupTower H).generator n : ℚ) ↔ _
   rw [subgroupTower_lattice]; change (_ ∧ _) ↔ _
-  exact and_congr_right fun _ => mem_inverseLattice q _ (Nat.factorial_pos n)
+  exact and_congr_right fun _ => mem_zmultiples_inv_natCast_iff (Nat.factorial_ne_zero n)
 
 private lemma gen_pos (H : AddSubgroup ℚ) (hH : H ≠ ⊥) (n : ℕ) : 0 < gen H n := by
   apply lt_of_le_of_ne (gen_spec H n).1; intro hz
   obtain ⟨q, hq⟩ := ne_bot_iff_exists_ne_zero.mp hH
   let a := q.val.num
   have ha : (a : ℚ) = q.val.den • (q : ℚ) := by
-    have he := Rat.num_div_den q.val
-    rw [div_eq_iff (by exact_mod_cast q.val.den_ne_zero)] at he
-    simpa only [nsmul_eq_mul, mul_comm] using he
+    simpa only [nsmul_eq_mul, mul_comm] using (Rat.mul_den_eq_num q.val).symm
   have hm : (a : ℚ) ∈ H := ha ▸ H.nsmul_mem q.property _
-  have hin : (a : ℚ) ∈ lattice H n := ⟨hm, (mem_inverseLattice _ _ (Nat.factorial_pos _)).mpr
+  have hin : (a : ℚ) ∈ lattice H n := ⟨hm,
+    (mem_zmultiples_inv_natCast_iff (Nat.factorial_ne_zero _)).mpr
     (by simp [a])⟩
   rw [← (gen_spec H n).2, ← hz, zmultiples_zero_eq_bot] at hin
   have h0 : (a : ℚ) = 0 := hin
