@@ -4,7 +4,7 @@
 
 $$L_n = \min\bigl(\{C_{n,1}\} \cup \{C_{n,j} : 2 \le j < n,\ C_{n,j} < L_j\}\bigr),$$
 
-so $L_2 = C_{2,1}$. $L_n$ is the provisional external branch length of individual $n$, and the sequence $(L_n)_{n \ge 2}$ is not Markov.
+so $L_2 = C_{2,1}$. $L_n$ is the provisional external branch length of individual $n$.
 
 *Records.* Let $A_1$ be the least $n \ge 2$ at which $L_n$ is largest among $(L_m)_{m \ge 2}$, and recursively let $A_{i+1}$ be the least $n > A_i$ at which $L_n$ is largest among $(L_m)_{m > A_i}$; if a set of lengths has no largest element, its first index is taken instead. Let
 
@@ -33,11 +33,11 @@ $$\mathbb P(R' = r',\ A' \ge a + y) = \mathbb P(R' = r')\ \frac{a + r'}{a + r' +
 
 ## Remarks
 
-The source's claims beyond the statement above. It builds the coalescent from the lengths by the recursive construction, where "$\mathbb P(L_{n+1} \ge t \mid \Pi^n) = \exp\bigl(-\int_0^t |\Pi^n(s)|\,ds\bigr)$ for all $t \ge 0$" (Eq. (2.1), §2): individual $n+1$ attaches at rate $|\Pi^n(t)|$, the current number of blocks, to a uniformly chosen block, and "the resulting process has the same law as $\Pi_\infty$" (Definition 1, §2); the statement above uses the equivalent clock description of the lengths and asserts neither equivalence. Its Theorem 2 (§3) adds a scaling limit: "If $\xi_0 \sim \mathrm{Exp}(1)$, then $W^{(n)} \Longrightarrow W$ which is a stationary Markov chain with $\xi_i \sim \mathrm{Exp}(1)$ for any $i \ge 1$" and with the density (3.7) of $(\xi_1, \eta_1)$, where $W^{(n)} = \bigl(R_{n+1+i}^2 / A_{n+1+i},\ A_{n+i}/A_{n+1+i}\bigr)_{i \ge 1}$, $\xi_i = (\xi_{i-1} + X_i)\,\eta_i$ with $X_i \sim \mathrm{Exp}(1)$ and $\eta_i \sim \mathrm{Unif}(0,1)$ independent, and $\Longrightarrow$ is convergence of finite-dimensional distributions; the density of $(\xi_1,\eta_1)$ is $\frac{s}{t^2}e^{-s/t}$ on $s \ge 0$, $0 < t < 1$. The source also notes that the maximum is almost surely finite "as Kingman's coalescent comes down from infinity", which is why the records are well defined almost surely.
+The source's claims beyond the statement above. It builds the coalescent from the lengths by the recursive construction, where "$\mathbb P(L_{n+1} \ge t \mid \Pi^n) = \exp\bigl(-\int_0^t |\Pi^n(s)|\,ds\bigr)$ for all $t \ge 0$" (Eq. (2.1), §2): individual $n+1$ attaches at rate $|\Pi^n(t)|$, the current number of blocks, to a uniformly chosen block, and "the resulting process has the same law as $\Pi_\infty$" (Definition 1, §2); the statement above uses the equivalent clock description of the lengths and asserts neither equivalence. Its Theorem 2 (§3) adds a scaling limit: "If $\xi_0 \sim \mathrm{Exp}(1)$, then $W^{(n)} \Longrightarrow W$ which is a stationary Markov chain with $\xi_i \sim \mathrm{Exp}(1)$ for any $i \ge 1$" and with the density (3.7) of $(\xi_1, \eta_1)$, where $W^{(n)} = \bigl(R_{n+1+i}^2 / A_{n+1+i},\ A_{n+i}/A_{n+1+i}\bigr)_{i \ge 1}$, $\xi_i = (\xi_{i-1} + X_i)\,\eta_i$ with $X_i \sim \mathrm{Exp}(1)$ and $\eta_i \sim \mathrm{Unif}(0,1)$ independent, and $\Longrightarrow$ is convergence of finite-dimensional distributions; the density of $(\xi_1,\eta_1)$ is $\frac{s}{t^2}e^{-s/t}$ on $s \ge 0$, $0 < t < 1$. The source also says that "$(L_n)$ is not a Markov chain, since to determine the law of $L_n$, we need to know not only $L_{n-1}$, but all $L_i$ for $2 \le i \le n-1$" (§2, after Definition 1), though $(R, A)$ is one. The source also notes that the maximum is almost surely finite "as Kingman's coalescent comes down from infinity", which is why the records are well defined almost surely.
 
 ## Expansion
 
-The proof uses Aldous's construction of Kingman's coalescent from a sequence of i.i.d. points in which the attachment of individual $n+1$ is encoded by the relative order of fresh uniform variables, so record-type statistics of $(L_n)$ reduce to exchangeable combinatorics. Summing the law of $A_1$ gives $\mathbb P(A_1 \ge n) = 2/n$, so the index of the longest provisional external branch has a heavy tail. The scaling limit shows records arrive geometrically, with $A_{i}/A_{i+1}$ asymptotically uniform.
+The proof uses Aldous's construction of Kingman's coalescent from a sequence of i.i.d. points in which the attachment of individual $n+1$ is encoded by the relative order of fresh uniform variables, so record-type statistics of $(L_n)$ reduce to exchangeable combinatorics. Summing the law of $A_1$ gives $\mathbb P(A_1 \ge n) = 2/n$, so the index of the longest provisional external branch has a heavy tail.
 
 ## Sources
 
