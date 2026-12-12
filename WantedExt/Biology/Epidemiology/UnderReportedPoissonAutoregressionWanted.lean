@@ -44,8 +44,7 @@ $\tilde\tau=\pi/(\pi+(1-\pi)(1-\phi^2))$. Then:
 0. The true counts have mean $\mu=\nu/(1-\phi)$ and variance $\sigma^2=\mu/(1-\phi^2)$; the
    reported counts have mean $\tilde\mu=\pi\mu$, variance
    $\tilde\sigma^2=\pi^2\sigma^2+\pi(1-\pi)\mu$ and lag-one autocorrelation
-   $\operatorname{Cov}(Y_0,Y_1)/\operatorname{Var}Y_0=\tilde\tau\phi$ (stationarity makes these the
-   same at every time).
+   $\operatorname{Cov}(Y_0,Y_1)/\operatorname{Var}Y_0=\tilde\tau\phi$.
 
 As $T\to\infty$:
 
@@ -55,8 +54,10 @@ As $T\to\infty$:
    exceeds $\nu$ if and only if $\phi^2+\pi\phi>1$, that is, $\phi>(\sqrt{\pi^2+4}-\pi)/2$.
 3. The derivative in $\pi$ of the limit of $\hat\nu$, taken at the reporting probability $\pi$,
    is negative if and only if
-   $$(1-\phi)\Bigl(\frac{\pi}{1-\phi^2}\Bigr)^2+(2-2\pi-2\phi+\phi\pi)\frac{\pi}{1-\phi^2}
-   +(1-\pi)^2<0;$$
+
+    $$(1-\phi)\Bigl(\frac{\pi}{1-\phi^2}\Bigr)^2+(2-2\pi-2\phi+\phi\pi)\frac{\pi}{1-\phi^2}
+    +(1-\pi)^2<0;$$
+
    as the reporting probability tends to $1$ the derivative tends to $(1-\phi-\phi^2)\nu$,
    which is negative exactly when $\phi>(\sqrt5-1)/2$; and when $\phi<(\sqrt5-1)/2$, for every
    reporting probability in $(0,1)$ the limit of $\hat\nu$ is below $\nu$ and its derivative in

@@ -18,6 +18,7 @@ set_option autoImplicit false
 namespace Domains.Biology.Epidemiology.UnderReportedPoissonAutoregression.Tests
 
 open MeasureTheory ProbabilityTheory Finset
+open MathlibExt.Probability.Statistics.SampleCorrelation (sampleMean)
 open scoped NNReal unitInterval
 
 /-! ### The estimators on short series -/
@@ -91,10 +92,11 @@ example : nuLimitDeriv 1 (1 / 2) 4 = 1 := by
 example : derivSignPoly (9 / 10) (9 / 10) < 0 := by
   norm_num [derivSignPoly]
 
-/-! ### The model predicate is satisfiable
+/-! ### A degenerate instance of the model predicate
 
-With `ν = φ = 0` the true counts are identically zero, which is a stationary Poisson
-autoregression, and so are their thinnings. -/
+With `ν = φ = 0`, outside the parameters the wanted statement assumes, the true counts are
+identically zero, which is a stationary Poisson autoregression, and so are their thinnings. This
+checks that the predicate's conditions fit together; it is not a witness for `ν > 0`. -/
 
 example (π : I) :
     IsThinnedPoissonAutoregression (Measure.dirac ()) (fun _ _ => 0) (fun _ _ => 0) 0 0 π where

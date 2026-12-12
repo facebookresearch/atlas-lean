@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.Statistics.SampleCorrelation
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -64,6 +65,7 @@ threshold, and its Proposition 2 states the derivative condition with the inequa
 namespace Domains.Biology.Epidemiology.UnderReportedPoissonAutoregression
 
 open MeasureTheory ProbabilityTheory Finset Filter
+open MathlibExt.Probability.Statistics.SampleCorrelation (sampleMean)
 open scoped NNReal unitInterval Topology
 
 /-! ### The binomially thinned Poisson autoregression -/
@@ -103,13 +105,8 @@ structure IsThinnedPoissonAutoregression {Ω : Type*} [MeasurableSpace Ω] (P : 
 
 /-! ### The naive estimators -/
 
-/-- **Sample mean.** The mean $\bar y=T^{-1}\sum_{t<T}y_t$ of the first $T$ observations
-$y_0,\dots,y_{T-1}$; it is $0$ for $T=0$. -/
-noncomputable def sampleMean (y : ℕ → ℝ) (T : ℕ) : ℝ :=
-  (∑ t ∈ range T, y t) / T
-
 /-- **Sample lag-one autocorrelation.** For the first $T$ observations $y_0,\dots,y_{T-1}$ with
-sample mean $\bar y$,
+sample mean $\bar y=T^{-1}\sum_{t<T}y_t$ (`sampleMean`, $0$ for $T=0$),
 
 $$r_1=\frac{\sum_{t=0}^{T-2}(y_t-\bar y)(y_{t+1}-\bar y)}{\sum_{t=0}^{T-1}(y_t-\bar y)^2},$$
 
@@ -158,9 +155,13 @@ noncomputable def nuLimitDeriv (π φ ν : ℝ) : ℝ :=
 /-- **Sign polynomial of the derivative.** For $\pi$ and $\phi$,
 
 $$(1-\phi)\Bigl(\frac{\pi}{1-\phi^2}\Bigr)^2+(2-2\pi-2\phi+\phi\pi)\frac{\pi}{1-\phi^2}
-+(1-\pi)^2,$$
++(1-\pi)^2.$$
 
-whose sign is that of the derivative in $\pi$ of `nuLimit` (`deriv_nuLimit_neg_iff`). -/
+For $\pi\ge0$, $0\le\phi<1$ and $\nu>0$, the derivative in $\pi$ of `nuLimit` is negative exactly
+when this polynomial is (`deriv_nuLimit_neg_iff`).
+
+Source: Slater and Bebeziqi, JRSS A (2026), Proposition 2, where the condition appears with the
+inequality reversed. -/
 noncomputable def derivSignPoly (π φ : ℝ) : ℝ :=
   (1 - φ) * (π / (1 - φ ^ 2)) ^ 2 + (2 - 2 * π - 2 * φ + φ * π) * (π / (1 - φ ^ 2)) +
     (1 - π) ^ 2
@@ -278,8 +279,8 @@ theorem one_lt_sq_add_mul_iff {π φ : ℝ} (hπ : 0 ≤ π) (hφ : 0 < φ) :
     have : 0 < (φ - (s - π) / 2) * (φ + (s - π) / 2 + π) := mul_pos (by linarith) hpos
     linarith
 
-/-- **Derivative of the endemic-rate limit.** For $\pi\ge0$ and $0\le\phi<1$, the map
-$\pi\mapsto(1-\tilde\tau\phi)\pi\nu/(1-\phi)$ has derivative `nuLimitDeriv π φ ν` at $\pi$. -/
+/-- **Derivative of the endemic-rate limit.** Derived here: for $\pi\ge0$ and $0\le\phi<1$, the
+map $\pi\mapsto(1-\tilde\tau\phi)\pi\nu/(1-\phi)$ has derivative `nuLimitDeriv π φ ν` at $\pi$. -/
 theorem hasDerivAt_nuLimit {π φ ν : ℝ} (hπ : 0 ≤ π) (hφ₀ : 0 ≤ φ) (hφ₁ : φ < 1) :
     HasDerivAt (fun p => nuLimit p φ ν) (nuLimitDeriv π φ ν) π := by
   have h1 : (1 - φ) ≠ 0 := by linarith
@@ -302,7 +303,8 @@ theorem hasDerivAt_nuLimit {π φ ν : ℝ} (hπ : 0 ≤ π) (hφ₀ : 0 ≤ φ)
   field_simp
   ring
 
-/-- **Derivative of the endemic-rate limit, as a value.** For $\pi\ge0$ and $0\le\phi<1$, the
+/-- **Derivative of the endemic-rate limit, as a value.** Derived here: for $\pi\ge0$ and
+$0\le\phi<1$, the
 derivative in $\pi$ of $(1-\tilde\tau\phi)\pi\nu/(1-\phi)$ equals `nuLimitDeriv π φ ν`. -/
 theorem deriv_nuLimit {π φ ν : ℝ} (hπ : 0 ≤ π) (hφ₀ : 0 ≤ φ) (hφ₁ : φ < 1) :
     deriv (fun p => nuLimit p φ ν) π = nuLimitDeriv π φ ν :=
