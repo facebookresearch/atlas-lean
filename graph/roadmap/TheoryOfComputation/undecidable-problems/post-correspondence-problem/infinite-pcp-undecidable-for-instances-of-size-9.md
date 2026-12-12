@@ -6,10 +6,13 @@ No algorithm decides, for two morphisms on a nine-letter domain alphabet, whethe
 restricted to instances $(h, g)$ with $h, g : A^* \to B^*$ and $|A| = 9$ is undecidable.
 
 The size of the domain alphabet is fixed at $9$; in the instances built by the proof the target alphabet $B$ has
-four letters. The corollary combines the
-[undecidable termination problem of a three-rule semi-Thue system](../string-rewriting-systems/three-rule-semi-thue-undecidable-termination.md)
-with the transfer at
-[size $n + 6$](omega-pcp-is-undecidable-for-instances-of-size-n.md), for $n = 3$.
+four letters. The source obtains the corollary from its Theorem 1, which gives a
+[three-rule semi-Thue system with an undecidable termination problem](../string-rewriting-systems/three-rule-semi-thue-undecidable-termination.md),
+and its Lemma 2, the [transfer at size $n + 6$](omega-pcp-is-undecidable-for-instances-of-size-n.md), for
+$n = 3$. The transfer is stated here for systems whose rules have
+[nonempty sides](../string-rewriting-systems/nonempty-rules.md), and no source read here records whether the
+rules of that three-rule system are of that form, so the two pages linked under `## Proof depends on` carry the
+corollary only for a three-rule system with nonempty sides; the corollary itself is the refereed source's result.
 
 The problem is undecidable in general (Ruohonen), was known to be undecidable for size $105$ (Blondel and
 Canterini), and is decidable for binary instances, $|A| = 2$. The source states that the cases $3 \le |A| \le 8$
