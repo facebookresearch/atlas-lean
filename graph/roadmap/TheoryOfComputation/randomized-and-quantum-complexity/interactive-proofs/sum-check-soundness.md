@@ -26,4 +26,3 @@ where the probability is over the verifier's independent uniform challenges in $
 ## Sources
 
 - Justin Thaler, *Proofs, Arguments, and Zero-Knowledge*, manuscript dated July 18, 2023, Section 4.1, Proposition 4.1 and its two soundness proofs, pp. 36–37.
-- Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Section 8.5.2, pp. 159–160, equations (8)–(10).

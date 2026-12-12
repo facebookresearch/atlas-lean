@@ -19,4 +19,3 @@ In the sum-check protocol for this claim, the honest prover sends the prescribed
 ## Sources
 
 - Justin Thaler, *Proofs, Arguments, and Zero-Knowledge*, manuscript dated July 18, 2023, Section 4.1, Proposition 4.1 and its completeness proof, p. 36.
-- Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Section 8.5.2, pp. 159–160.
