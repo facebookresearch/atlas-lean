@@ -58,7 +58,7 @@ theorem symmDiffDistance_triangle (s t u : Multiset α) :
  real distance given by casting the natural-valued symmetric-difference cardinality.
 Sources: Maxfield, Xu and Ané, *A Dissimilarity Measure for Semidirected Networks*, Theorem 2
  (multiset part). -/
-noncomputable def symmDiffMetric : MetricSpace (Multiset α) where
+@[instance_reducible] noncomputable def symmDiffMetric : MetricSpace (Multiset α) where
   dist s t := (symmDiffDistance s t : ℝ)
   dist_self s := by simp
   dist_comm s t := by rw [symmDiffDistance_comm]

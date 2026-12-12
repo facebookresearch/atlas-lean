@@ -34,8 +34,6 @@ arXiv:2405.16035v2.
 
 noncomputable section
 
-open scoped Classical
-
 namespace Phylogenetics.EdgeMu
 
 /-- A mixed multigraph on `V` with `l` designated leaves: directed arc multiplicities,
@@ -58,6 +56,7 @@ namespace Diagram
 
 variable {l : ℕ} {V W X : Type*} [Fintype V] [Fintype W] [Fintype X]
 
+open Classical in
 /-- Direct all undirected links marked `true` from `u` to `v`, adding one to the existing
  multiplicity there. The marks give a full orientation when exactly one direction per link is true.
 Sources: Maxfield, Xu and Ané, Definitions 1–2. -/
@@ -93,9 +92,13 @@ def StronglyTreeChild (N : Diagram l V) : Prop :=
   N.IsLNetwork ∧ ∀ s, N.IsRooting s → ∀ u, (∃ v, 0 < N.oriented s u v) →
     ∃ v, 0 < N.oriented s u v ∧ (∑ w, N.oriented s w v) ≤ 1
 
-private def forced (N : Diagram l V) (u v : V) : Prop :=
+/-- An ordered pair is forced forward if all hybrid-preserving rootings mark it forward; this
+ predicate is used only on adjacent endpoints of an undirected link.
+Sources: Maxfield, Xu and Ané, Proposition 7 and Definition 8. -/
+def forced (N : Diagram l V) (u v : V) : Prop :=
   ∀ s, N.IsRooting s → s u v = true
 
+open Classical in
 /-- On a finite leaf-labelled network, completion preserves all directed arcs and directs each
  undirected edge that has the same orientation in every rooted partner. The remaining links are
  precisely the reversible ones. The formula is total on diagrams even without a rooted partner.
@@ -135,32 +138,60 @@ Sources: Maxfield, Xu and Ané, Definition 13. -/
   | root
   deriving DecidableEq
 
-private def vectors (N : Diagram l V) (tag : Tag) (p : (V → V → Bool) → V → Prop) :
+open Classical in
+/-- On a finite diagram, collect the tagged vectors of every rooted-partner vertex satisfying
+ the selection predicate. Each coordinate counts paths to its labelled leaf.
+Sources: Maxfield, Xu and Ané, Definitions 10–13; finite-set formulation used here. -/
+def vectors (N : Diagram l V) (tag : Tag) (p : (V → V → Bool) → V → Prop) :
     Finset ((Fin l → ℕ) × Tag) :=
   (Finset.univ.filter fun q : (V → V → Bool) × V => N.IsRooting q.1 ∧ p q.1 q.2).image
     fun q => (fun i => (N.oriented q.1).shortWalkCount q.2 (N.leaf i), tag)
 
-private def directedEntry (N : Diagram l V) (v : V) :=
+/-- The directed-edge entry at a child in a completed finite network collects its rooted-partner
+ vectors with the hybrid tag if its completed indegree exceeds one, and the tree tag otherwise.
+Sources: Maxfield, Xu and Ané, Definitions 10 and 13. -/
+def directedEntry (N : Diagram l V) (v : V) :=
   N.vectors (if 1 < ∑ w, N.arcs w v then Tag.hybrid else Tag.tree) (fun _ z => z = v)
 
-private def direction (N : Diagram l V) (u v : V) :=
+/-- For an undirected root-component edge on a finite network, collect the tree-tagged vectors
+ of its second endpoint in precisely those rooted partners marking the edge forward.
+Sources: Maxfield, Xu and Ané, Proposition 16 and Definition 11. -/
+def direction (N : Diagram l V) (u v : V) :=
   N.vectors Tag.tree (fun s z => s u v = true ∧ z = v)
 
-private def linkTerm (N : Diagram l V) (u v : V) : Multiset (Finset ((Fin l → ℕ) × Tag)) :=
+open Classical in
+/-- For adjacent endpoints of an undirected link, one multiset occurrence of the union of the
+ two directional vector sets; for nonadjacent endpoints the contribution is empty.
+Sources: Maxfield, Xu and Ané, Definition 13. -/
+def linkTerm (N : Diagram l V) (u v : V) : Multiset (Finset ((Fin l → ℕ) × Tag)) :=
   if N.links.Adj u v then {N.direction u v ∪ N.direction v u} else 0
 
-private def linkContribution (N : Diagram l V) : Sym2 V → Multiset (Finset ((Fin l → ℕ) × Tag)) :=
+/-- One bidirectional entry for each unordered pair that is an undirected edge of the finite
+ diagram, and an empty multiset for all other unordered pairs.
+Sources: Maxfield, Xu and Ané, Definition 13. -/
+def linkContribution (N : Diagram l V) : Sym2 V → Multiset (Finset ((Fin l → ℕ) × Tag)) :=
   Sym2.lift ⟨N.linkTerm, fun u v => by
     simp only [linkTerm, N.links.adj_comm u v, Finset.union_comm (N.direction u v)]⟩
 
-private def RootComponent (N : Diagram l V) (T : Finset V) : Prop :=
+/-- A finite vertex set is a root component when it is the full undirected component of some
+ vertex and no directed edge enters any vertex of the set.
+Sources: Maxfield, Xu and Ané, Definition 6 and Proposition 5. -/
+def RootComponent (N : Diagram l V) (T : Finset V) : Prop :=
   (∃ u, ∀ v, v ∈ T ↔ Relation.ReflTransGen N.links.Adj u v) ∧ ∀ v ∈ T, ∀ w, N.arcs w v = 0
 
-private def rootTerm (N : Diagram l V) (T : Finset V) : Multiset (Finset ((Fin l → ℕ) × Tag)) :=
+open Classical in
+/-- Each root component of a finite diagram contributes the set of root-tagged path vectors of
+ its rooted-partner sources; other vertex subsets contribute the empty multiset.
+Sources: Maxfield, Xu and Ané, Lemma 18 and Definitions 12–13. -/
+def rootTerm (N : Diagram l V) (T : Finset V) : Multiset (Finset ((Fin l → ℕ) × Tag)) :=
   if N.RootComponent T then {N.vectors Tag.root (fun s z => z ∈ T ∧ ∀ w, N.oriented s w z = 0)}
   else 0
 
-private def entries (N : Diagram l V) : Multiset (Finset ((Fin l → ℕ) × Tag)) :=
+open Classical in
+/-- On a complete finite network, sum directed entries with arc multiplicity, the bidirectional
+ entries once per undirected edge, and the root entries once per root component.
+Sources: Maxfield, Xu and Ané, Definition 13. -/
+def entries (N : Diagram l V) : Multiset (Finset ((Fin l → ℕ) × Tag)) :=
   (∑ u, ∑ v, Multiset.replicate (N.arcs u v) (N.directedEntry v)) +
     (∑ a : Sym2 V, N.linkContribution a) + ∑ T : Finset V, N.rootTerm T
 
@@ -201,6 +232,7 @@ theorem edgeDistance_triangle (N : Diagram l V) (M : Diagram l W) (P : Diagram l
 
 private def rename (e : V ≃ W) (s : V → V → Bool) (x y : W) := s (e.symm x) (e.symm y)
 
+omit [Fintype V] [Fintype W] in
 private theorem oriented_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) (s : V → V → Bool) (u v : V) :
     N.oriented s u v = M.oriented (rename e s) (e u) (e v) := by
@@ -217,9 +249,11 @@ private theorem rooting_map {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     obtain ⟨u, rfl⟩ := e.surjective x
     obtain ⟨v, rfl⟩ := e.surjective y
     have hd : s u v = true := by simpa only [rename, Equiv.symm_apply_apply] using hdir
-    have hsum := Fintype.sum_equiv e _ _ (fun w => oriented_congr h s w v)
+    have hsum := Fintype.sum_equiv e (fun w => N.oriented s w v)
+    (fun w => M.oriented (rename e s) w (e v)) (fun w => oriented_congr h s w v)
     exact hsum ▸ hs.2 u v ((h.2.1 u v).mpr hxy) hd
 
+omit [Fintype V] [Fintype W] in
 private theorem relabels_symm {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) : M.Relabels N e.symm := by
   refine ⟨fun x y => ?_, fun x y => ?_, fun i => ?_⟩
@@ -231,12 +265,13 @@ private theorem vectors_subset {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) (tag : Tag) {p : (V → V → Bool) → V → Prop}
     {q : (W → W → Bool) → W → Prop} (hp : ∀ s v, p s v → q (rename e s) (e v)) :
     N.vectors tag p ⊆ M.vectors tag q := by
+  classical
   intro a ha
   obtain ⟨⟨s, v⟩, hsv, rfl⟩ := Finset.mem_image.mp ha
   obtain ⟨hs, hv⟩ := (Finset.mem_filter.mp hsv).2
   refine Finset.mem_image.mpr ⟨(rename e s, e v), Finset.mem_filter.mpr
     ⟨Finset.mem_univ _, rooting_map h hs, hp s v hv⟩, ?_⟩
-  apply Prod.ext _ rfl
+  refine Prod.ext ?_ rfl
   funext i
   simpa only [h.2.2] using
     (Matrix.shortWalkCount_congr e (oriented_congr h s) v (N.leaf i)).symm
@@ -249,15 +284,18 @@ private theorem vectors_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
   apply vectors_subset (relabels_symm h)
   intro t w hw
   apply (hp (rename e.symm t) (e.symm w)).mpr
-  simpa [rename] using hw
+  have hcancel : rename e (rename e.symm t) = t := by funext a b; simp [rename]
+  simpa only [hcancel, Equiv.apply_symm_apply] using hw
 
+omit [Fintype V] [Fintype W] in
 private theorem reach_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) (u v : V) : Relation.ReflTransGen N.links.Adj u v ↔
       Relation.ReflTransGen M.links.Adj (e u) (e v) := by
   refine ⟨Relation.ReflTransGen.lift e (fun a b => (h.2.1 a b).mp) u v, fun p => ?_⟩
-  simpa using Relation.ReflTransGen.lift e.symm (fun a b => ((relabels_symm h).2.1 a b).mp)
+  simpa [Function.onFun] using Relation.ReflTransGen.lift e.symm (fun a b => ((relabels_symm h).2.1 a b).mp)
     (e u) (e v) p
 
+omit [Fintype V] [Fintype W] in
 private theorem component_map {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) {T : Finset V} (hT : N.RootComponent T) :
     M.RootComponent (e.finsetCongr T) := by
@@ -280,6 +318,7 @@ private def pairEquiv (e : V ≃ W) : Sym2 V ≃ Sym2 W where
 
 private theorem entries_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) : N.entries = M.entries := by
+  classical
   unfold entries
   congr 1
   · congr 1
@@ -287,7 +326,8 @@ private theorem entries_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
       rw [h.1]
       congr 1
       unfold directedEntry
-      rw [Fintype.sum_equiv e _ _ (fun w => h.1 w v)]
+      rw [Fintype.sum_equiv e (fun w => N.arcs w v) (fun w => M.arcs w (e v))
+        (fun w => h.1 w v)]
       exact vectors_congr h _ fun _ z => e.injective.eq_iff.symm
     · refine Fintype.sum_equiv (pairEquiv e) _ _ fun a => ?_
       refine Sym2.inductionOn a fun u v => ?_
@@ -342,7 +382,10 @@ Sources: Maxfield, Xu and Ané, Definitions 4–5, 8 and Theorem 2. -/
 abbrev CompleteTreeChild (l : ℕ) :=
   {P : (n : ℕ) × Diagram l (Fin n) // P.2.StronglyTreeChild ∧ P.2.completion = P.2}
 
-private def isoSetoid (l : ℕ) : Setoid (CompleteTreeChild l) where
+/-- Two numbered complete strongly tree-child networks on the same leaf labels are equivalent
+ exactly when a vertex bijection is a labelled isomorphism of their completions.
+Sources: Maxfield, Xu and Ané, Definitions 8–9 and Theorem 2. -/
+@[instance_reducible] def isoSetoid (l : ℕ) : Setoid (CompleteTreeChild l) where
   r P Q := P.val.2.PhyloIso Q.val.2
   iseqv := {
     refl := fun _ => ⟨Equiv.refl _, (fun _ _ => rfl), (fun _ _ => Iff.rfl), fun _ => rfl⟩
@@ -358,15 +401,18 @@ private def isoSetoid (l : ℕ) : Setoid (CompleteTreeChild l) where
 Sources: Maxfield, Xu and Ané, Definition 9 and Theorem 2. -/
 def TreeChildClass (l : ℕ) := Quotient (isoSetoid l)
 
-private def classRepresentation : TreeChildClass l → Multiset (Finset ((Fin l → ℕ) × Tag)) :=
-  Quotient.lift (fun P : CompleteTreeChild l => P.val.2.edgeRepresentation)
+/-- The edge representation on isomorphism classes of complete strongly tree-child networks
+ with a fixed label list is the multiset computed on any representative.
+Sources: Maxfield, Xu and Ané, Definitions 9 and 13, Theorem 1 (invariance direction). -/
+def classRepresentation : TreeChildClass l → Multiset (Finset ((Fin l → ℕ) × Tag)) :=
+  Quotient.lift (s := isoSetoid l) (fun P : CompleteTreeChild l => P.val.2.edgeRepresentation)
     (fun _ _ h => edgeRepresentation_eq_of_phyloIso h)
 
 /-- Given reconstruction from equal edge representations for complete strongly tree-child
  presentations on `l` common labels, the pullback of the multiset symmetric-difference metric
  is a metric on their phylogenetic isomorphism classes, not on vertex-numbered presentations.
 Sources: Maxfield, Xu and Ané, Theorem 2, deduced from Theorem 1. -/
-def treeChildMetric (reconstruct : ∀ P Q : CompleteTreeChild l,
+@[instance_reducible] def treeChildMetric (reconstruct : ∀ P Q : CompleteTreeChild l,
     P.val.2.edgeRepresentation = Q.val.2.edgeRepresentation → P.val.2.PhyloIso Q.val.2) :
     MetricSpace (TreeChildClass l) :=
   MetricSpace.induced classRepresentation (by
