@@ -37,7 +37,7 @@ $$
 ## Depends on
 
 - [Scalar Auxiliary Variable (SAV) reformulation of gradient flows](scalar-auxiliary-variable-sav-reformulation.md)
-- [Theta-method for ordinary differential equations](../../euler-method/theta-method.md)
+- [Theta-method for ordinary differential equations](../../euler-method/is-theta-method-run.md)
 
 ## Proof depends on
 
