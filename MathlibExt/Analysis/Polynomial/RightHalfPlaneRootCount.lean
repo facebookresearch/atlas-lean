@@ -78,7 +78,8 @@ half-disc), then their counts of open-right-half-plane roots, with multiplicitie
 Sources: Rouché's theorem for bounded open sets; Schittler, Jouini, Allgöwer and Waldherr,
 arXiv:1312.7250v2, Section 4. The polynomial criterion is derived here. -/
 theorem rightHalfPlaneRootCount_eq_of_roucheBound {p q : ℂ[X]} (hp : p ≠ 0) (hq : q ≠ 0)
-    (h : HasRightHalfPlaneRoucheBound p q) : p.rightHalfPlaneRootCount = q.rightHalfPlaneRootCount := by
+    (h : HasRightHalfPlaneRoucheBound p q) :
+    p.rightHalfPlaneRootCount = q.rightHalfPlaneRootCount := by
   obtain ⟨d, hd, R, hpR, hqR, hbd⟩ := h
   have hd0 : d ≠ 0 := fun he => hd 0 (by simp) (by simp [he])
   have hpd := mul_ne_zero hp hd0
