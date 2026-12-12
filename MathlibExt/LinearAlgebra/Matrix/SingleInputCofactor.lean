@@ -29,9 +29,13 @@ theorem det_mul_apply_of_mulVec_eq_single {R : Type*} [CommRing R] {n : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) R} {v : Fin (n + 1) → R}
     {i : Fin (n + 1)} (o : Fin (n + 1)) {s : R} (h : A *ᵥ v = Pi.single i s) :
     A.det * v o = ((-1) ^ (i.val + o.val) * (A.submatrix i.succAbove o.succAbove).det) * s := by
-  have e := congrArg (fun w => (A.adjugate *ᵥ w) o) h
-  simpa only [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec, Pi.smul_apply, smul_eq_mul,
-    mulVec, dotProduct_single, adjugate_fin_succ_eq_det_submatrix] using e
+  calc
+    _ = (A.adjugate *ᵥ (A *ᵥ v)) o := by
+      simp only [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec, Pi.smul_apply, smul_eq_mul]
+    _ = _ := by
+      rw [h]
+      change A.adjugate o ⬝ᵥ Pi.single i s = _
+      rw [dotProduct_single, adjugate_fin_succ_eq_det_submatrix]
 
 /-- Given omitted row `i`, omitted column `o` of a square matrix of size `n + 1`, and a
 permutation `σ` of its `n` remaining column slots onto row slots, the completed permutation

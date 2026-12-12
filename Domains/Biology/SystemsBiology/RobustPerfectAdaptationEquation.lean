@@ -134,7 +134,13 @@ theorem outputSensitivity (b : EquilibriumBranch i U) (o : Fin (n + 1)) {s : ℝ
   apply (eq_div_iff hreg).2
   simpa only [mul_comm] using b.det_mul_outputDeriv o hs
 
-private theorem minor_zero_of_constant (b : EquilibriumBranch i U) (o : Fin (n + 1))
+/-- If the selected output of a differentiable single-input equilibrium branch is constant
+on its open stimulus range, then its input-row/output-column minor vanishes at every stimulus
+in that range where the input gain is nonzero. The Jacobian need not be invertible.
+
+Sources: Araujo and Liotta, doi:10.1038/s41467-018-04151-6, Methods, (1); the version
+without nonsingularity is derived here from the division-free cofactor identity. -/
+theorem minor_zero_of_constant (b : EquilibriumBranch i U) (o : Fin (n + 1))
     {s : ℝ} (hs : s ∈ U) (hg : b.inputGain s ≠ 0) {c : ℝ} (hc : ∀ t ∈ U, b.state t o = c) :
     ((b.jacobian s).submatrix i.succAbove o.succAbove).det = 0 := by
   have he : (fun t => b.state t o) =ᶠ[𝓝 s] fun _ => c := (b.isOpen.mem_nhds hs).mono hc
@@ -189,7 +195,7 @@ theorem rpa_equation {P : Type*} (b : P → EquilibriumBranch i U) (o : Fin (n +
   let J := (b p).jacobian s
   have hzero : (0 : ℂ) ∉ spectrum ℂ (J.map (algebraMap ℝ ℂ)) := fun h =>
     (lt_irrefl (0 : ℝ)) (hstable p s hs 0 h)
-  have hu := (Matrix.isUnit_iff_isUnit_det _).mp ((spectrum.zero_notMem_iff.mp hzero))
+  have hu := (Matrix.isUnit_iff_isUnit_det _).mp ((spectrum.zero_notMem_iff ℂ).mp hzero)
   intro hd
   change J.det = 0 at hd
   rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, hd, map_zero] at hu
