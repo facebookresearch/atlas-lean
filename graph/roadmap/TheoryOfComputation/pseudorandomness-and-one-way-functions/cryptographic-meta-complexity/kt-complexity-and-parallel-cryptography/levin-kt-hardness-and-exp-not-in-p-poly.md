@@ -25,7 +25,7 @@ Thus the average-case complexity of the single problem $\mathrm{Kt}$ characteriz
 
 ## Proof depends on
 
-- [Nisan–Wigderson generator](../../derandomization/nisanwigderson-generator.md)
+- [The Nisan–Wigderson generator fools small circuits](../../derandomization/nisan-wigderson-generator-fools-small-circuits.md)
 
 ## Sources
 
