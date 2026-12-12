@@ -40,3 +40,26 @@ example : selectAll (fun S : Finset Bool => if true ∈ S then 0 else 5) {true} 
   have h := hbest {true} (by decide)
   rw [hempty] at h
   norm_num [aic, D] at h
+
+-- The fixed-size pass must exchange its starting predictor: neither the full incumbent
+-- nor the initial singleton is the minimizing configuration.
+example : omegaPass (fun S : Finset Bool => if true ∈ S then 0 else 5)
+    {false, true} {false} {false, true} = {true} := by
+  let D := fun S : Finset Bool => if true ∈ S then (0 : ℝ) else 5
+  let O : Finset Bool := {false, true}
+  have hD : Antitone D := by
+    intro S T hST
+    by_cases h : true ∈ S
+    · simp [D, h, hST h]
+    · by_cases ht : true ∈ T <;> norm_num [D, h, ht]
+  obtain ⟨hz, _, hbest⟩ := omegaPass_spec hD O {false} O
+  have hb := hbest {true} (by decide)
+  have hcases : ∀ W : Finset Bool, W = O ∨ W ∈ O.powersetCard ({false} : Finset Bool).card →
+      W = O ∨ W = {false} ∨ W = {true} := by decide
+  change omegaPass D O {false} O = {true}
+  rcases hcases _ hz with he | he | he
+  · rw [he] at hb
+    norm_num [aic, O, D] at hb
+  · rw [he] at hb
+    norm_num [aic, D] at hb
+  · exact he

@@ -233,7 +233,11 @@ theorem selectNonempty_spec {E : Type*} [DecidableEq E]
   refine ⟨hz, fun W hW hn => ?_⟩
   by_cases he : W.card = O.card
   · have heq := Finset.eq_of_subset_of_card_le hW he.ge
-    simpa only [heq] using hzp.trans (hpb.trans hbO)
+    rw [heq]
+    calc
+      _ ≤ aic D (omegaPass D O B B) := hzp
+      _ ≤ aic D B := hpb
+      _ ≤ aic D O := hbO
   · obtain ⟨I, hI, hsize⟩ := hc W.card hn.card_pos (lt_of_le_of_ne (Finset.card_le_card hW) he)
     exact hall I hI W (Finset.mem_powersetCard.mpr ⟨hW, hsize.symm⟩)
 
