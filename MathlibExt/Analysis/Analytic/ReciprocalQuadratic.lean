@@ -18,7 +18,8 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # A real analytic reciprocal with finite Taylor radius
 
 The imaginary part of a geometric series gives an explicit expansion of the reciprocal of
-$1+x^2$ about any real center. At the origin the even coefficients alternate in sign.
+$1+x^2$ about any real center. At the origin this expansion has coefficient $(-1)^k$ in degree
+$2k$ and zero in odd degrees.
 -/
 
 public section
@@ -79,8 +80,7 @@ It represents $x\mapsto 1/(1+x^2)$ about $a$ throughout $|x-a|<\sqrt{1+a^2}$.
 
 Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3,
 §11.3, Exercise 11.3.2(a), p. 161, https://www.jirka.org/ra/. The exercise asks for an expansion
-at every real center; these coefficients and the stated interval of convergence are derived
-here. -/
+at every real center; the coefficient formula and the lower bound on the radius are derived here. -/
 theorem hasFPowerSeriesOnBall_inv_one_add_sq (a : ℝ) :
     HasFPowerSeriesOnBall (fun x : ℝ ↦ (1 + x ^ 2)⁻¹)
       (ofScalars ℝ fun n ↦ (((-1 : ℂ) ^ n) * ((a : ℂ) - Complex.I)⁻¹ ^ (n + 1)).im)
