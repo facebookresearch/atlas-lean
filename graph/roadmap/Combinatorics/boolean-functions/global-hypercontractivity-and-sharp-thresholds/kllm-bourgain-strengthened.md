@@ -10,11 +10,12 @@ This is Keevash, Lifshitz, Long and Minzer's Theorem 1.4. Bourgain's theorem, as
 
 ## Proof sketch
 
-Keevash, Lifshitz, Long and Minzer prove that every Boolean $f$ with $p\, I[f] \le K\mu_p(f)(1 - \mu_p(f))$ has a set $S$ of $O(K)$ coordinates with generalized influence $I_S(f) \ge e^{-O(K)}$ (their Theorem 5.7): if all generalized influences of small sets were tiny, global hypercontractivity applied to the derivatives of $f$ would make the low-degree Fourier weight $\|f^{\le r}\|_2^2 - \mu_p(f)^2$ small, while $p\, I[f] \le K\mu_p(f)(1-\mu_p(f))$ makes the weight above level $r$ small, contradicting $\|f\|_2^2 - \mu_p(f)^2 = \mu_p(f)(1 - \mu_p(f))$. For monotone $f$, if $\mu_p(f_{J \to 1}) \le \mu_p(f) + \delta$ for every $J$ with $|J| \le r$, then $I_S(f) \le 8^{r}\delta$ for every nonempty $S$ with $|S| \le r$ (their Lemma 4.3); applied with $\delta$ below the influence bound, this turns a large generalized influence into a boost of the measure.
+Keevash, Lifshitz, Long and Minzer prove that every Boolean $f$ with $p\, I[f] \le K\mu_p(f)(1 - \mu_p(f))$ has a set $S$ of $O(K)$ coordinates with [generalized influence $I_S(f)$](generalized-influence.md) $\ge e^{-O(K)}$ (their Theorem 5.7): if all generalized influences of small sets were tiny, global hypercontractivity applied to the derivatives of $f$ would make the low-degree Fourier weight $\|f^{\le r}\|_2^2 - \mu_p(f)^2$ small, while $p\, I[f] \le K\mu_p(f)(1-\mu_p(f))$ makes the weight above level $r$ small, contradicting $\|f\|_2^2 - \mu_p(f)^2 = \mu_p(f)(1 - \mu_p(f))$. For monotone $f$, if $\mu_p(f_{J \to 1}) \le \mu_p(f) + \delta$ for every $J$ with $|J| \le r$, then $I_S(f) \le 8^{r}\delta$ for every nonempty $S$ with $|S| \le r$ (their Lemma 4.3); applied with $\delta$ below the influence bound, this turns a large generalized influence into a boost of the measure.
 
 ## Depends on
 
-- [Global functions on the p-biased cube](pbiased-global-function.md)
+- [Measure globalness on the p-biased cube](pbiased-global-function.md)
+- [Generalized influence on the p-biased cube](generalized-influence.md)
 
 ## Proof depends on
 

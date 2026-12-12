@@ -8,7 +8,7 @@ By the Margulis-Russo formula, a coarse threshold means bounded total influence 
 
 ## Depends on
 
-- [Global functions on the p-biased cube](pbiased-global-function.md)
+- [Measure globalness on the p-biased cube](pbiased-global-function.md)
 
 ## Proof depends on
 
