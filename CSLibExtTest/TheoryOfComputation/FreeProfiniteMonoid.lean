@@ -111,4 +111,32 @@ example : ∃ (_ps : PseudoMetricSpace (FreeMonoid Bool))
     · exact hfalse
     · exact htrue
 
+open Cslib Cslib.FreeProfiniteMonoid
+open scoped Cslib.ProfiniteWord
+
+-- Distinct words stay distinct in the completion, including words with the same letters in
+-- different orders. This needs a genuine metric, not merely a pseudometric.
+example : ofWord (FreeMonoid.of true * FreeMonoid.of false) ≠
+    ofWord (FreeMonoid.of false * FreeMonoid.of true) := by
+  intro h
+  have hw := isometry_ofWord.injective h
+  simpa using congrArg FreeMonoid.toList hw
+
+-- Even the alphabet with no letters gives a compact monoid with a unit.
+example : CompactSpace (Cslib.FreeProfiniteMonoid Empty) := inferInstance
+
+example : ofWord (1 : FreeMonoid Empty) = 1 := map_one _
+
+-- Extension evaluates an ordered product in a genuinely noncommutative finite target.
+example : let f : Bool → Function.End Bool := fun a ↦ if a then Bool.not else fun _ ↦ false
+    extend (FreeMonoid.lift f) (ofWord (FreeMonoid.of true * FreeMonoid.of false)) true = true ∧
+    extend (FreeMonoid.lift f) (ofWord (FreeMonoid.of false * FreeMonoid.of true)) true = false := by
+  dsimp only
+  rw [extend_ofWord, extend_ofWord, map_mul, map_mul]
+  exact ⟨rfl, rfl⟩
+
+-- Restricting the canonical extension recovers the entire assignment on letters.
+example (f : Bool → Function.End Bool) :
+    (fun a ↦ lift f (ofWord (FreeMonoid.of a))) = f := lift.symm_apply_apply f
+
 end CSLibExtTest.TheoryOfComputation.FreeProfiniteMonoid
