@@ -9,4 +9,3 @@ A real quadratic form can be brought to a sum of squares $\pm x_1^2 \pm \dots$ b
 ## Statements
 
 - [Sylvester's law of inertia](sylvester-law-of-inertia.md)
-- [Inertia of the principal part of a second-order plane equation](inertia-of-the-principal-part-of-a-plane-equation.md)
