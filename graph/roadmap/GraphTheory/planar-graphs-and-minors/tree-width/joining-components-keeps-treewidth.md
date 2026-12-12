@@ -16,6 +16,12 @@ component of $G$ contains at least two vertices" (Section 8, p. 82:14).
 
 - [Tree-width at most $k$](has-treewidth-at-most.md)
 
+## Proof depends on
+
+- [Tree-width does not increase under taking minors](has-treewidth-at-most-2.md)
+- [A graph with an edge has tree-width at least one](not-has-treewidth-at-most-zero-of-adj.md)
+- [Tree-decomposition](tree-decomposition.md)
+
 ## Sources
 
 - T. Seppelt, "An Algorithmic Meta Theorem for Homomorphism Indistinguishability", 49th International Symposium on Mathematical Foundations of Computer Science (MFCS 2024), LIPIcs 306 (2024), 82:1–82:19, Section 8, p. 82:14, <https://doi.org/10.4230/LIPIcs.MFCS.2024.82>.
