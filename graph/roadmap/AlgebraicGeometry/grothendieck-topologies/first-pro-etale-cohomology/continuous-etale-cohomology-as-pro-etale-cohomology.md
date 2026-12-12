@@ -21,7 +21,7 @@ cohomology, which they take from Jannsen.
 
 - [Cohomology](../l-adic-cohomology/pro-etale-cohomology-functoriality/cohomology.md), for the
   cohomology $H^i(X_{\text{proét}}, -)$ of a sheaf of modules on the small pro-étale site
-- [Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md), for
+- [The derived limit of an inverse system of abelian groups is computed by the product complex](derived-limit-computed-by-the-product-complex.md), for
   the derived limit $R\varprojlim_n R\Gamma(X_{\mathrm{et}}, F_n)$ in $D(\mathrm{Ab})$
 - [Cohomology of an abelian sheaf](../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/cohomology-of-an-abelian-sheaf/statement.md),
   for $H^0(X_{\mathrm{et}}, -)$ and the derived global sections $R\Gamma(X_{\mathrm{et}}, F_n)$

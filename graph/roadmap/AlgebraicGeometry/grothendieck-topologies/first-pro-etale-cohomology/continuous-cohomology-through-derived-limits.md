@@ -28,7 +28,7 @@ injective objects.
 
 ## Depends on
 
-- [Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md), for $R\varprojlim$ on inverse systems of abelian groups
+- [The derived limit of an inverse system of abelian groups is computed by the product complex](derived-limit-computed-by-the-product-complex.md), for $R\varprojlim$ on inverse systems of abelian groups
 - [Cohomology of an abelian sheaf](../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/cohomology-of-an-abelian-sheaf/statement.md),
   for the derived global sections of an abelian sheaf
 
