@@ -31,8 +31,9 @@ open scoped Topology ENNReal
 
 namespace Domains.Biology.Phylogenetics.BigBang
 
-/-- A finite rooted tree with positive lengths on its arcs; `length` off those arcs is ignored.
-The directed-tree condition is the existing `Digraph.IsRootedTree` predicate.
+/-- A rooted digraph with positive lengths on its arcs; `length` off those arcs is ignored.
+The directed-tree condition is the existing `Digraph.IsRootedTree` predicate. The leaf laws and
+geometric results below restrict to finite vertex types.
 
 Source: Ho and Dinh, [arXiv:2111.07445v1, §2](https://arxiv.org/abs/2111.07445v1).
 
@@ -229,13 +230,15 @@ Source: Ho and Dinh, [arXiv:2111.07445v1, §2](https://arxiv.org/abs/2111.07445v
 def BoundedHeight (T : ∀ n, Tree (V n)) : Prop :=
   ∃ H : ℝ, ∀ n, ∀ i : (T n).Leaf, (T n).depth i.val ≤ H
 
-/-- The existence of a sequence of measurable estimators, independent of the unknown
-parameter, whose errors converge to zero in probability for every parameter. The observation
-space may change with the tree. Discrete metric loss gives consistency for discrete states.
+/-- The existence of a sequence of measurable estimators, independent of the unknown parameter,
+for which the real set mass of an error of at least `ε` tends to zero for every parameter and
+`ε > 0`. The observation space may change with the tree. For probability laws and measurable
+error events, this is convergence in probability to the target.
 
 Source: Ho and Dinh, [arXiv:2111.07445v1, §3, Theorems 2–5](https://arxiv.org/abs/2111.07445v1).
 
-The varying-space formulation in terms of the leaf laws expresses pointwise consistency. -/
+The varying-space formulation expresses pointwise consistency in that probability setting.
+For general measures the definition uses Mathlib's totalized `Measure.real` of the error set. -/
 def ConsistentlyEstimable {A B : Type*} {Y : ℕ → Type*} [MetricSpace B]
     [MeasurableSpace B] [∀ n, MeasurableSpace (Y n)]
     (law : ∀ n, A → Measure (Y n)) (target : A → B) : Prop :=
@@ -243,9 +246,10 @@ def ConsistentlyEstimable {A B : Type*} {Y : ℕ → Type*} [MetricSpace B]
     ∀ a ε, 0 < ε → Tendsto (fun n => (law n a).real {y | ε ≤ dist (est n y) (target a)})
       atTop (𝓝 0)
 
-/-- The existence of measurable classifiers, independent of the unknown parameter, whose
-probability of reporting the wrong state tends to zero for every parameter. This is the
-convergence-in-probability definition for discrete states, with varying observation spaces.
+/-- The existence of measurable classifiers, independent of the unknown parameter, for which
+the real set mass of a wrong classification tends to zero for every parameter. For probability
+laws and measurable error events, this is consistency for discrete states in varying observation
+spaces. For general measures it uses Mathlib's totalized `Measure.real` of the error set.
 
 Source: Ho and Dinh, [arXiv:2111.07445v1, Lemma 2 and Theorems 4–5](https://arxiv.org/abs/2111.07445v1). -/
 def ConsistentlyClassifies {A B : Type*} {Y : ℕ → Type*} [MeasurableSpace B]

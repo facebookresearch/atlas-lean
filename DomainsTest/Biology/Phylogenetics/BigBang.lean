@@ -105,3 +105,63 @@ example : starTree.truncatedLeafCount 2 = 2 := by
     norm_num [starDepth.2.1, starDepth.2.2]
   rw [Tree.truncatedLeafCount, hLeaves, hArcs]
   decide
+
+private def forkParent (j : Fin 4) : Fin 4 := if j = 1 then 0 else 1
+
+private def forkGraph : Digraph (Fin 4) := ⟨fun i j => j ≠ 0 ∧ i = forkParent j⟩
+
+private def forkTree : Domains.Biology.Phylogenetics.BigBang.Tree (Fin 4) where
+  graph := forkGraph
+  root := 0
+  length := fun _ j => if j = 1 then 2 else if j = 2 then 3 else 5
+  isRootedTree := Digraph.isRootedTree_iff.mpr ⟨
+    fun _ h => h.1 rfl,
+    fun j hj => ⟨forkParent j, ⟨hj, rfl⟩, fun _ h => h.2⟩,
+    fun j => by
+      have stem : forkGraph.Adj 0 1 := ⟨by decide, rfl⟩
+      by_cases h₀ : j = 0
+      · subst j
+        exact Relation.ReflTransGen.refl
+      · by_cases h₁ : j = 1
+        · subst j
+          exact Relation.ReflTransGen.single stem
+        · apply (Relation.ReflTransGen.single stem).tail
+          exact ⟨h₀, by simp [forkParent, h₁]⟩⟩
+  length_pos := by intro i j _; split_ifs <;> norm_num
+
+private theorem fork_adj (i j : Fin 4) :
+    forkTree.graph.Adj i j ↔ j ≠ 0 ∧ i = forkParent j := Iff.rfl
+
+private theorem fork_length (i j : Fin 4) :
+    forkTree.length i j = if j = 1 then 2 else if j = 2 then 3 else 5 := rfl
+
+private theorem fork_ancestor (a b : Fin 4) :
+    Relation.ReflTransGen forkTree.graph.Adj a b ↔
+      a = b ∨ (a = 0 ∧ b ≠ 0) ∨ (a = 1 ∧ b ≠ 0 ∧ b ≠ 1) := by
+  constructor
+  · intro h
+    induction h with
+    | refl => exact Or.inl rfl
+    | @tail u v _ huv ih =>
+      obtain ⟨hv₀, hp⟩ := (fork_adj u v).mp huv
+      rcases ih with rfl | ⟨ha, _⟩ | ⟨ha, hu₀, hu₁⟩
+      · by_cases hv₁ : v = 1
+        · exact Or.inr (Or.inl ⟨by simpa [forkParent, hv₁] using hp, hv₀⟩)
+        · exact Or.inr (Or.inr ⟨by simpa [forkParent, hv₁] using hp, hv₀, hv₁⟩)
+      · exact Or.inr (Or.inl ⟨ha, hv₀⟩)
+      · by_cases hv₁ : v = 1
+        · exact (hu₀ (by simpa [forkParent, hv₁] using hp)).elim
+        · exact (hu₁ (by simpa [forkParent, hv₁] using hp)).elim
+  · rintro (rfl | ⟨rfl, hb₀⟩ | ⟨rfl, hb₀, hb₁⟩)
+    · exact Relation.ReflTransGen.refl
+    · have stem : forkTree.graph.Adj 0 1 := ⟨by decide, rfl⟩
+      by_cases hb₁ : b = 1
+      · subst b
+        exact Relation.ReflTransGen.single stem
+      · exact (Relation.ReflTransGen.single stem).tail ⟨hb₀, by simp [forkParent, hb₁]⟩
+    · exact Relation.ReflTransGen.single ⟨hb₀, by simp [forkParent, hb₁]⟩
+
+-- Distinct leaves 2 and 3 share the stem of length 2, not either terminal edge (3 or 5).
+example : forkTree.sharedDepth 2 3 = 2 := by
+  norm_num [Tree.sharedDepth, fork_adj, fork_length, fork_ancestor, forkParent,
+    Fintype.sum_prod_type, Fin.sum_univ_four]
