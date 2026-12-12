@@ -20,7 +20,8 @@ namespace Finset
 /-- For a finite set `s` with decidable equality and scores in a linear order, take the
 first `k` members in a list ordered by nondecreasing score. Ties use the arbitrary enumeration
 of `s`; when fewer than `k` members exist, take all of them.
-Sources: Fixed-size nearest-neighbor selection in O'Connell et al., Online Methods and
+Sources:
+Fixed-size nearest-neighbor selection in O'Connell et al., Online Methods and
 Supplementary Algorithm 1, https://doi.org/10.1038/ng.3583; general ordered-score form here. -/
 noncomputable def lowestScores {α β : Type*} [DecidableEq α] [LinearOrder β]
     (s : Finset α) (f : α → β) (k : ℕ) : Finset α :=
@@ -29,7 +30,8 @@ noncomputable def lowestScores {α β : Type*} [DecidableEq α] [LinearOrder β]
 /-- Given a finite set with decidable equality, linearly ordered scores and a natural quota,
 the selected set is a subset of the input, has cardinality the minimum of quota and input
 size, and each selected element scores at most every omitted input element.
-Sources: Derived here for the fixed-size selection in O'Connell et al., Online Methods and
+Sources:
+Derived here for the fixed-size selection in O'Connell et al., Online Methods and
 Supplementary Algorithm 1, https://doi.org/10.1038/ng.3583. -/
 theorem lowestScores_spec {α β : Type*} [DecidableEq α] [LinearOrder β] (s : Finset α)
     (f : α → β) (k : ℕ) :

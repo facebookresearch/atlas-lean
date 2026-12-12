@@ -25,5 +25,4 @@ example : ({1, 2} : Finset ℕ).lowestScores id 1 = {1} := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at hm
   rcases hm with rfl | rfl
   · rfl
-  · have := hr 2 (by simp) 1 (by simp) (by simp)
-    exact False.elim (by omega : False)
+  · exact False.elim ((by decide : ¬ (2 : ℕ) ≤ 1) (hr 2 (by simp) 1 (by simp) (by simp)))

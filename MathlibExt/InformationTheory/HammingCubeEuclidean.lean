@@ -19,7 +19,8 @@ namespace HammingCube
 
 /-- For a finite coordinate type `ι`, map a Boolean word to the real Euclidean vector
 whose coordinates are zero for `false` and one for `true`.
-Sources: O'Connell et al., *Haplotype estimation for biobank-scale data sets*, Online Methods,
+Sources:
+O'Connell et al., *Haplotype estimation for biobank-scale data sets*, Online Methods,
 “Divisive K-Means clustering to partition the data”, https://doi.org/10.1038/ng.3583. -/
 noncomputable def vertex {ι : Type*} [Fintype ι] (x : ι → Bool) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i => if x i then 1 else 0
@@ -27,7 +28,8 @@ noncomputable def vertex {ι : Type*} [Fintype ι] (x : ι → Bool) : Euclidean
 /-- For any two Boolean words on the same finite coordinate type, the squared Euclidean
 norm of the difference of their zero-one vectors is the number of differing coordinates.
 This also holds for an empty coordinate type.
-Sources: Derived here from zero-one coding; O'Connell et al., Online Methods,
+Sources:
+Derived here from zero-one coding; O'Connell et al., Online Methods,
 “Divisive K-Means clustering to partition the data”, https://doi.org/10.1038/ng.3583. -/
 theorem norm_vertex_sub_sq {ι : Type*} [Fintype ι] (x y : ι → Bool) :
     ‖vertex x - vertex y‖ ^ 2 = (hammingDist x y : ℝ) := by
