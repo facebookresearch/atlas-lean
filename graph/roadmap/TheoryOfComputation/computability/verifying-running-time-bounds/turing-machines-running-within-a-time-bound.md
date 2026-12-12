@@ -30,12 +30,18 @@ runs in constant time; this is why the threshold $T(n) \ge n + 1$ appears in the
 
 ## Depends on
 
-- [Time-bounded multi-tape machine](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
-- [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
+None.
 
 ## Proof depends on
 
 None.
+
+## Related models
+
+- [Time-bounded multi-tape machine](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
+- [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
+
+These pages formalize related notions in different machine models. They are not prerequisites for the source definitions above, and no identification is claimed between their machine encodings, input-head conventions, decider models or exact transition counts.
 
 ## Sources
 
