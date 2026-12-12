@@ -1,25 +1,25 @@
 # Minors of balanced three-variable equations share one factor
 
-For two balanced equations in three unknowns, the three minors of their polynomial encodings are one polynomial times $(X_1-1,X_2-1,X_3-1)$.
+For two balanced equations in three unknowns, the three minors of their polynomial data are one polynomial times $(X_1-1,X_2-1,X_3-1)$.
 
-Let $E_1,E_2$ be balanced equations in the unknowns $\{x_1,x_2,x_3\}$. For $1 \le k,\ell \le 3$, put
+Let $E_1,E_2$ be balanced equations in $\{x_1,x_2,x_3\}$. For $1\le k,\ell\le3$, put
 
 $$
 t_{k\ell}=S_{E_1,x_k}S_{E_2,x_\ell}-S_{E_2,x_k}S_{E_1,x_\ell}.
 $$
 
-Then there is a polynomial $t \in \mathbb{Z}[X_1,X_2,X_3]$ such that
+There is $t\in\mathbb{Z}[X_1,X_2,X_3]$ such that
 
 $$
 (t_{23},t_{31},t_{12})=t(X_1-1,X_2-1,X_3-1).
 $$
 
-In particular, if one of the three minors is nonzero, then all three are nonzero.
+In particular, if one of these minors is nonzero, then all three are nonzero.
 
 ## Depends on
 
 - [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
-- [Polynomial encoding of word equations](polynomial-encoding-of-word-equations.md)
+- [Polynomial data of a word equation](word-equation-polynomial-data.md)
 
 ## Proof depends on
 

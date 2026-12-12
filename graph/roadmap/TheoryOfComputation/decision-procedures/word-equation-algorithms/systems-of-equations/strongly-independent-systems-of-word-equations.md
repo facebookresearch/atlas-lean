@@ -1,15 +1,15 @@
 # Strongly independent systems of word equations
 
-A system of word equations in $n$ unknowns is strongly independent when every proper subsystem admits a rank-$(n-1)$ solution that the whole system does not admit.
+A system of word equations in $n$ unknowns is strongly independent when every proper subsystem admits a linear-rank-$(n-1)$ solution that the whole system does not admit.
 
-More precisely, a system $T$ over $\Xi = \{x_1, \dots, x_n\}$ is strongly independent if, for every equation $E \in T$, there is a morphism $h : \Xi^* \to \Sigma^*$ of rank $n-1$ that solves every equation in $T \setminus \{E\}$ but does not solve $E$. Equivalently, every proper subsystem has a rank-$(n-1)$ solution that is not a solution of $T$.
+More precisely, a system $T$ over $\Xi=\{x_1,\dots,x_n\}$ is strongly independent if, for every equation $E\in T$, there is a morphism $h:\Xi^*\to\Sigma^*$ of linear rank $n-1$ that solves every equation in $T\setminus\{E\}$ but does not solve $E$. Equivalently, every proper subsystem has a rank-$(n-1)$ solution that is not a solution of $T$.
 
-Every strongly independent system is independent. The converse need not hold because the witnesses for independence need not have rank $n-1$.
+Every strongly independent system is independent.
 
 ## Depends on
 
 - [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
-- [Rank and defect of solutions of word equations](rank-and-defect-of-word-equation-solutions.md)
+- [Linear rank of a word morphism](linear-rank-of-word-morphisms.md)
 
 ## Proof depends on
 

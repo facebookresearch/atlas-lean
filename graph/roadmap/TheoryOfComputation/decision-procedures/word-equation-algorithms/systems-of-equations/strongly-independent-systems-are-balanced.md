@@ -1,24 +1,29 @@
 # Strongly independent systems with a rank-n-minus-one solution are balanced
 
-Every equation in a strongly independent system with at least two equations and a common solution of rank $n-1$ is balanced.
+Every equation in a strongly independent system with at least two equations and a common linear-rank-$(n-1)$ solution is balanced.
 
-Let $T$ be a strongly independent system in $n$ unknowns, let $|T| \ge 2$, and suppose that $T$ has a solution of rank $n-1$. Then every equation $E=(u,v)$ in $T$ satisfies $|u|_x=|v|_x$ for every unknown $x$.
+Let $T$ be strongly independent in $n$ unknowns, let $|T|\ge2$, and suppose $T$ has a common solution $h$ of rank $n-1$. Then every $E=(u,v)\in T$ satisfies $|u|_x=|v|_x$ for every unknown $x$.
 
-Indeed, if $E_i$ were unbalanced, Saarela's theorem says that every rank-$(n-1)$ solution of $E_i$ would solve any equation $E_j$ for which the pair $E_i,E_j$ has a common rank-$(n-1)$ solution. This contradicts the strong-independence witness for deleting $E_j$, which solves $E_i$ but not $E_j$.
+If some $E_i=(u_i,v_i)$ were unbalanced, the nonzero vector
 
-The hypothesis $|T| \ge 2$ is necessary: a one-equation independent system can be unbalanced and still have a nonperiodic solution.
+$$
+\delta=(|u_i|_{x_1}-|v_i|_{x_1},\dots,|u_i|_{x_n}-|v_i|_{x_n})
+$$
+
+would be normal to $\Gamma_g$ for every solution $g$ of $E_i$. Hence every rank-$(n-1)$ solution of $E_i$ has $\Gamma_g=\delta^\perp$. A strong-independence witness $h'$ for deleting another equation $E_j$ solves $E_i$ but not $E_j$ and has rank $n-1$, so $\Gamma_{h'}=\delta^\perp=\Gamma_h$. This contradicts the linear nonequivalence of a common solution and a solution distinguishing $E_i$ from $E_j$.
 
 ## Depends on
 
 - [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
-- [Rank and defect of solutions of word equations](rank-and-defect-of-word-equation-solutions.md)
+- [Linear rank of a word morphism](linear-rank-of-word-morphisms.md)
 - [Strongly independent systems of word equations](strongly-independent-systems-of-word-equations.md)
 
 ## Proof depends on
 
-None.
+- [Distinguishing rank-n-minus-one solutions are linearly nonequivalent](distinguishing-solutions-are-linearly-nonequivalent.md)
+- [Polynomial solution identity for a word equation](word-equation-polynomial-solution-identity.md)
+- [Rank-n-minus-one solutions divide polynomial minors](rank-n-minus-one-solutions-divide-polynomial-minors.md)
 
 ## Sources
 
-- Aleksi Saarela, "Systems of word equations, polynomials and linear algebra: A new approach", *European Journal of Combinatorics* 47 (2015), 1–14, https://doi.org/10.1016/j.ejc.2015.01.005; read as arXiv:1401.7498v1, https://arxiv.org/abs/1401.7498v1, Theorem 6.1 and the discussion immediately before Corollary 6.2
-- Štěpán Holub, Jan Žemlička, "Algebraic properties of word equations", *Journal of Algebra* 434 (2015), 283–301, https://doi.org/10.1016/j.jalgebra.2015.03.021; read as arXiv:1403.1951v2, https://arxiv.org/abs/1403.1951v2, discussion after Theorem 21
+- Štěpán Holub, Jan Žemlička, "Algebraic properties of word equations", *Journal of Algebra* 434 (2015), 283–301, https://doi.org/10.1016/j.jalgebra.2015.03.021; read as arXiv:1403.1951v2, https://arxiv.org/abs/1403.1951v2, discussion after Theorem 21, with Lemmas 12 and 20

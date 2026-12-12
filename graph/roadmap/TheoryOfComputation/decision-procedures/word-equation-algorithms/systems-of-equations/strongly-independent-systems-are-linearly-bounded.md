@@ -1,36 +1,43 @@
 # Strongly independent systems are linearly bounded
 
-The size of a strongly independent system is linearly bounded by the lengths of two of its equations, with a sharper bound when the system has a common solution of rank $n-1$.
+The size of a strongly independent system is linearly bounded by two of its equations, with sharper bounds when the system has a common linear-rank-$(n-1)$ solution.
 
-Let $T = \{E_1, \dots, E_m\}$ be a strongly independent system in $n$ unknowns, with $m \ge 2$. Then
-
-1. $m \le |E_1| + |E_2| + 2$, and
-2. for some $1 \le k < \ell \le n$, $m \le 2(|E_1|_{x_k} + |E_1|_{x_\ell}) + 2$.
-
-If $T$ has a solution of rank $n-1$, the two bounds improve respectively to
+Let $T=\{E_1,\dots,E_m\}$ be a strongly independent system in $n$ unknowns, with $m\ge2$, and write $E_i=(u_i,v_i)$, $|E_i|=|u_iv_i|$ and $|E_i|_x=|u_iv_i|_x$. For $k<\ell$, put
 
 $$
-m \le |E_1| + |E_2| + 1
+t_{k\ell}^{E_1,E_2}=S_{E_1,x_k}S_{E_2,x_\ell}-S_{E_2,x_k}S_{E_1,x_\ell}.
 $$
 
-and
+Then
+
+1. $m\le|E_1|+|E_2|+2$;
+2. for every $k<\ell$ with $t_{k\ell}^{E_1,E_2}\ne0$,
+   $m\le2(|E_1|_{x_k}+|E_1|_{x_\ell})+2$.
+
+At least one such nonzero minor exists. If $T$ has a common solution of rank $n-1$, the bounds improve to
 
 $$
-m \le 2(|E_1|_{x_k} + |E_1|_{x_\ell}) + 1
+m\le|E_1|+|E_2|+1
 $$
 
-for some $k < \ell$.
+and, for every $k<\ell$ with $t_{k\ell}^{E_1,E_2}\ne0$,
 
-For $m \ge 3$, witnesses for deleting $E_3,\dots,E_m$ give $m-2$ pairwise linearly nonequivalent common rank-$(n-1)$ solutions of $E_1$ and $E_2$. A common rank-$(n-1)$ solution of the whole system supplies one additional equivalence class.
+$$
+m\le2(|E_1|_{x_k}+|E_1|_{x_\ell})+1.
+$$
+
+For $m\ge3$, witnesses for deleting $E_3,\dots,E_m$ give $m-2$ pairwise linearly nonequivalent common rank-$(n-1)$ solutions of $E_1,E_2$. A common rank-$(n-1)$ solution of the whole system gives one additional class.
 
 ## Depends on
 
-- [Rank and defect of solutions of word equations](rank-and-defect-of-word-equation-solutions.md)
+- [Linear rank of a word morphism](linear-rank-of-word-morphisms.md)
+- [Polynomial data of a word equation](word-equation-polynomial-data.md)
 - [Strongly independent systems of word equations](strongly-independent-systems-of-word-equations.md)
 
 ## Proof depends on
 
 - [Common rank-n-minus-one solutions of strongly independent equations are bounded](common-rank-n-minus-one-solutions-are-bounded.md)
+- [Distinguishing rank-n-minus-one solutions are linearly nonequivalent](distinguishing-solutions-are-linearly-nonequivalent.md)
 
 ## Sources
 
