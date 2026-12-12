@@ -93,7 +93,7 @@ private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : 
       hab.le h₀ (hW n) hf
     rw [he]
     exact mul_nonneg (h₀.trans (hW n ⟨le_rfl, hab.le⟩ ⟨hab.le, le_rfl⟩ hab.le)) (hF c hc)
-  refine le_of_tendsto_of_tendsto' (l := atTop (α := ℕ)) tendsto_const_nhds ?_ hpos
+  refine le_of_tendsto_of_tendsto' (b := atTop (α := ℕ)) tendsto_const_nhds ?_ hpos
   apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence
     (fun s => ‖w s * f s‖)
   · apply Eventually.of_forall
