@@ -4,10 +4,6 @@
 
 ## Expansion
 
-Statement prerequisites:
-
-- [The zig-zag expander family consists of expanders](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-zigzag-family.md)
-
 Proof prerequisites:
 
 - [Chernoff bound for expander walks](../../../GraphTheory/graph-families-and-operations/expander-graphs/chernoff-bound-expander-walk.md)

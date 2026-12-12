@@ -20,13 +20,9 @@ namespace WantedExt.TheoryOfComputation
 open Finset
 open MathlibExt.Combinatorics
 
-/-- The uniformly seeded walk on a supplied rotation map. For a seed
-`ω : Fin (r + b * t) → Bool`, the walk `v : Fin (t + 1) → (Fin r → Bool)` is defined by
-`v 0 = fun i : Fin r => ω ⟨i.val, _⟩` (the first `r` bits choose the start vertex),
-edge labels `ℓ j = fun i : Fin b => ω ⟨r + b * j.val + i.val, _⟩` for `j : Fin t`
-(each later block of `b` bits chooses an edge label), and the rotation-map walk
-`v j = ((List.ofFn ℓ).take j.val).foldl (fun v l => (G.rot (v, l)).1) (v 0)`,
-i.e. `v 0 = start` and `v (j + 1) = (G.rot (v j, ℓ j)).1`. -/
+/-- Given an `r + b t`-bit seed, start at the vertex encoded by its first `r` bits. The vertex at
+index `j`, for `0 ≤ j ≤ t`, is reached by following the first `j` successive `b`-bit edge labels
+of the supplied rotation map. -/
 def expanderCoinWalk {r b : ℕ}
     (G : RotationMap (Fin r → Bool) (Fin b → Bool)) (t : ℕ)
     (ω : Fin (r + b * t) → Bool) : Fin (t + 1) → (Fin r → Bool) :=
