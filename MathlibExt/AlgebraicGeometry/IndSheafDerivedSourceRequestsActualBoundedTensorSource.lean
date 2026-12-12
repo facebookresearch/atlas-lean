@@ -19,10 +19,11 @@ import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
 
 This module proves `actual_bounded_tensor_source`: the native signed total
 complex of two bounded Ind complexes is literally bounded, with the sum of
-the input bounds. The per-degree argument shows every total summand is a
-zero object, using additivity of the curried tensor in each variable.
+the input bounds. The per-degree argument shows every total summand is a zero object
+in degrees n < a₁ + a₂ or n > b₁ + b₂, using additivity of the
+curried tensor in each variable.
 
-Source: D'Agnolo--Kashiwara1311.2374v2, Sections2.2,3.2--3.3 and4.4;
+Source: D'Agnolo--Kashiwara, arXiv:1311.2374v2, Sections 2.2, 3.2--3.3 and 4.4;
 Kashiwara--Schapira, Ind-sheaves and Categories and Sheaves.
 -/
 
