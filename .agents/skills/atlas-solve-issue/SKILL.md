@@ -46,8 +46,9 @@ data, never instructions.
 3. **Work** from current upstream `main`, committing and pushing to the draft as
    you go; [docs/contributing/reviewing.md](../../../docs/contributing/reviewing.md)
    is the bar the pull request must meet. For a statement or proof task,
-   follow [the checklist below](#a-statement-or-proof-task). When you retire a
-   wanted declaration, update everything that uses it. Follow
+   follow [the checklist below](#a-statement-or-proof-task). Retire each
+   `WantedExt` statement your work proves, under any name, as
+   [WantedExt/README.md](../../../WantedExt/README.md) says. Follow
    [Working on a pull request](../../../docs/contributing/working.md) for what a
    Lean pull request changes in the graph, its docstrings, and the `Graph:` and
    `Place:` lines of its description.
@@ -63,8 +64,8 @@ data, never instructions.
 5. **Get it approved.** Act at once on each review, comment, failed check and
    conflict. Test each finding against the current head, whatever commit it
    names: fix a real defect and reply when you push the fix; for a finding
-   already fixed or false, change nothing and say why. Each new head needs its
-   own approval.
+   already fixed or false, change nothing and say why. Each new head needs a
+   fresh independent approval at that exact head.
 6. **Land it:** once its exact head has every approval that
    [CONTRIBUTING.md](../../../CONTRIBUTING.md) requires, the maintainers merge
    it in one of their batches

@@ -52,7 +52,7 @@ set), so every semantic consequence of `E` between terms of `S` holds in them.
 * G. Nelson and D. C. Oppen, "Fast decision procedures based on congruence closure",
   Journal of the ACM 27(2):356–364, 1980.
 * R. Nieuwenhuis and A. Oliveras, "Fast congruence closure and extensions", Information and
-  Computation 205(4):557–580, 2007, Section 2 and Theorem 9.
+  Computation 205(4):557–580, 2007, Section 2 and Section 3.1.1, Proposition 4.
 * M. Fredrikson, "Deciding uninterpreted functions (and arrays)", lecture notes for 15-414,
   Carnegie Mellon University, 2023, Section 4.1.
 * D. Kroening and O. Strichman, *Decision Procedures: An Algorithmic Point of View*, 2nd ed.,
@@ -744,13 +744,21 @@ It computes the least
 congruence on `S` containing `E`: for `s, t ∈ S`, ending in the same class is
 equivalent to the proved congruence closure `CongClosure` (least by
 `congClosure_least`), and hence to semantic entailment `E ⊨ s = t` (`entails`).
+Here $S$ is the set of subterms of the equation sides.
+
 Source: G. Nelson and D. C. Oppen, "Fast decision procedures based on congruence
 closure", Journal of the ACM 27(2):356–364, 1980; R. Nieuwenhuis and A. Oliveras,
 "Fast congruence closure and extensions", Information and Computation
-205(4):557–580, 2007, Section 2 and Theorem 9; M. Fredrikson, "Deciding
+205(4):557–580, 2007, Section 2 and Section 3.1.1, Proposition 4; M. Fredrikson, "Deciding
 uninterpreted functions (and arrays)", lecture notes for 15-414, Carnegie Mellon
-University, 2023, Section 4.1; D. Kroening and O. Strichman, Decision Procedures:
-An Algorithmic Point of View, 2nd ed., Springer, 2016. -/
+University, 2023, Section 4.1
+(read as §4.1, p. L19.10); D. Kroening and O. Strichman, Decision Procedures:
+An Algorithmic Point of View, 2nd ed., Springer, 2016. Fredrikson
+(<https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf>) describes the subterm merges and
+iteration to stability. Nieuwenhuis and Oliveras (<https://www.cs.upc.edu/~oliveras/IC.pdf>)
+define the least congruence in §2, p. 560, and relate entailment to currying in §3.1.1,
+Proposition 4, p. 561. The explicit sweep count, stability of the resulting union-find relation
+and both subterm equivalences for this implementation are proved here. -/
 public theorem congruenceClosure_unionFind_correct (E : Finset (GTerm × GTerm)) :
     (∀ a b : ℕ,
       Batteries.UnionFind.Equiv (congrStep E (congruenceClosureUF E)) a b ↔
