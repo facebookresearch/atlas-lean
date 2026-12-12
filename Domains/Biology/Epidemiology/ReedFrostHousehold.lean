@@ -30,6 +30,8 @@ still susceptible, each susceptible escapes generation `i + 1` independently wit
 
 ## Main definitions
 
+* `generationsLaw q g m s`: the law of the next `g` Reed–Frost generation sizes, starting from `m`
+  infectives and `s` susceptibles with pairwise escape probability `q`.
 * `householdChain q n`: the law of the chain `(m₁, …, mₙ)` of generation sizes, as a list, in a
   household of `n ≥ 1` members with escape probability `q`, from one index case: `m₁ = 1`,
   `s₁ = n - 1`, and given `mᵢ` and `sᵢ`, `mᵢ₊₁` has Mathlib's binomial law `Bin(sᵢ, 1 - q ^ mᵢ)`,
@@ -100,23 +102,25 @@ def escapeProb (ρ : ℝ≥0) : I :=
 @[simp] theorem coe_escapeProb (ρ : ℝ≥0) : (escapeProb ρ : ℝ) = Real.exp (-(ρ : ℝ)) := rfl
 
 /-- **Reed–Frost chain-binomial epidemic.** The law of the next `g` generation sizes from
-`m` infectives and `s` susceptibles, with pairwise escape probability `q ∈ [0, 1]`. Time advances
-in discrete generations, each representing one serial interval; an infective is infectious for one
-generation, and each infective makes adequate contact with each susceptible independently with
-probability `1 - q`. Thus a susceptible
-escapes a generation of `m` infectives with probability `q ^ m`, and the next generation size has
-law `Bin(s, 1 - q ^ m)`. After a next generation of size `j`, the state becomes `j` infectives and
-`s - j` susceptibles. Consequently `generationsLaw q g m s` is the law of the list
-`[I₁, …, I_g]`; once a generation is empty, every later one is empty.
+`m` infectives and `s` susceptibles, with pairwise escape probability `q ∈ [0, 1]`. Writing
+`I₀ = m` and `S₀ = s`, time advances in discrete generations, each representing one serial
+interval, and
+`I_{k+1} | (I_k, S_k) ~ Bin(S_k, 1 - q ^ I_k)`, `S_{k+1} = S_k - I_{k+1}`. An infective is
+infectious for one generation and makes adequate contact with each susceptible independently with
+probability `1 - q`; thus a susceptible escapes `I_k` infectives with probability `q ^ I_k`.
+Consequently `generationsLaw q g m s` is the law of `[I₁, …, I_g]`. For `g = 0` it is the point
+mass at the empty list. Once a generation is empty, every later one is empty, since `q ^ 0 = 1`
+even when `q = 0`.
 
-The Atlas page states `p = 1 - q ∈ (0, 1)`; this definition also includes the endpoint escape
-probabilities. The formulation used here was read in C. I. Siettos and L. Russo, *Mathematical
-modeling of infectious disease dynamics*, Virulence 4 (2013), 295–306, Introduction,
-<https://doi.org/10.4161/viru.24041>, which identifies the Reed–Frost chain-binomial model as a
-discrete-time Markov chain, and in C. Fraser, *Estimating individual and household reproduction
-numbers in an emerging epidemic*, PLoS ONE 2 (2007), e758, Methods, Eqs. (24)–(25). The original
-model is credited to H. Abbey, *An examination of the Reed–Frost theory of epidemics*, Human
-Biology 24 (1952), 201–233. -/
+The source takes `p ∈ (0, 1)`; here `q` ranges over `[0, 1]`, so `p = 0` (no transmission) and
+`p = 1` are included. The formulation used here was read in C. I. Siettos and L. Russo,
+*Mathematical modeling of infectious disease dynamics*, Virulence 4 (2013), 295–306,
+Introduction, <https://doi.org/10.4161/viru.24041>, and in C. Fraser, *Estimating individual and
+household reproduction numbers in an emerging epidemic*, PLoS ONE 2 (2007), e758, Methods,
+Eqs. (24)–(25), for one index case (with success probability `1 - q ^ m`; see the module notes on
+Eq. (25)). The model goes back to L. J. Reed and W. H. Frost (Frost's 1928 lectures, as recounted
+by Siettos and Russo); H. Abbey, *An examination of the Reed–Frost theory of epidemics*, Human
+Biology 24 (1952), 201–233, examines it. Abbey was not consulted for this documentation. -/
 def generationsLaw (q : I) : ℕ → ℕ → ℕ → PMF (List ℕ)
   | 0, _, _ => PMF.pure []
   | g + 1, m, s => (binomial s (σ (q ^ m))).toPMF.bind fun j =>
@@ -164,16 +168,20 @@ theorem generationsLaw_succ_cons (q : I) (g m s j : ℕ) (l : List ℕ) :
   · intro b hb
     simp [Ne.symm hb]
 
-/-- **Probability of a finite Reed–Frost chain.** The probability of the next `g` generation
-sizes `m (i₀ + 1), …, m (i₀ + g)`, starting from `m i₀` infectives and `s i₀`
-susceptibles, is the product of the successive binomial masses, provided
-`s (i + 1) = s i - m (i + 1)`. No extra bound `m (i + 1) ≤ s i` is needed: if it fails, the
-corresponding binomial mass and both sides are zero.
+/-- **Probability of a finite Reed–Frost chain.** For `q ∈ [0, 1]`, the real value of the
+probability mass that `generationsLaw q g (m i₀) (s i₀)` assigns to
+`[m (i₀ + 1), …, m (i₀ + g)]` equals
+`∏ i ∈ Ico i₀ (i₀ + g), ((s i).choose (m (i + 1)) : ℝ) *`
+`(1 - (q : ℝ) ^ m i) ^ m (i + 1) * ((q : ℝ) ^ m i) ^ (s i - m (i + 1))`, where
+natural-number subtraction is truncated. This holds provided
+`s (i + 1) = s i - m (i + 1)` for every `i₀ ≤ i < i₀ + g`. For `g = 0`, the law is the point
+mass at the empty list and the product is empty. No extra bound `m (i + 1) ≤ s i` is needed: if it
+fails, the corresponding binomial mass and both sides are zero.
 
-Source: the Reed–Frost chain of H. Abbey, *An examination of the Reed–Frost theory of epidemics*,
-Human Biology 24 (1952), 201–233; the successive-binomial formulation was read in C. Fraser,
-*Estimating individual and household reproduction numbers in an emerging epidemic*, PLoS ONE 2
-(2007), e758, Methods, Eqs. (24)–(25). -/
+Source: C. Fraser, *Estimating individual and household reproduction numbers in an emerging
+epidemic*, PLoS ONE 2 (2007), e758, Methods, Eqs. (24)–(25), for one index case (with success
+probability `1 - q ^ m`; see the module notes on Eq. (25)). The theorem allows an arbitrary
+starting index and initial number of infectives. -/
 theorem generationsLaw_ofFn (q : I) (m s : ℕ → ℕ) (g i₀ : ℕ)
     (hs : ∀ i, i₀ ≤ i → i < i₀ + g → s (i + 1) = s i - m (i + 1)) :
     (generationsLaw q g (m i₀) (s i₀) (List.ofFn fun j : Fin g => m (i₀ + 1 + j))).toReal =
