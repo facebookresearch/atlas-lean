@@ -15,7 +15,6 @@ public import Mathlib.Analysis.Convex.Intrinsic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
-public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
@@ -28,17 +27,20 @@ covariate functions to those estimated target moments. The resulting estimator i
 inverse-treatment-probability contrast in the trial.
 
 The finite-sample declarations below record the exact convex-hull feasibility condition, including
-the relative-boundary case in which some optimal weights vanish. The asymptotic statement records
-Assumptions 1–6 and Theorem 1 of the source. In particular, Assumption 4 is represented by both the
-`O(m⁻¹)` coordinatewise variance bound and a root-`m` multivariate Gaussian limit for the
-design-weighted feature mean. The trial and observational sample sizes both tend to infinity, and
-the finite exponential-tilting representation is assumed to exist with probability tending to one.
+the relative-boundary case in which some optimal weights vanish. Those geometric clauses are not
+proved by the source. The asymptotic statement records Assumptions 1–6 and Theorem 1, with the
+regularity conditions invoked by the source's proof made explicit. Assumption 4 is adapted to the
+normalized design-weighted feature mean used by the page: that mean converges in probability,
+and its root-`m` centered vector has a fixed multivariate Gaussian limit. The source instead
+standardizes an unnormalized Horvitz–Thompson mean by its design variance.
 
 ## Reference
 
 D. Lee, S. Yang, L. Dong, X. Wang, D. Zeng and J. Cai, "Improving trial generalizability
 using observational studies", *Biometrics* 79 (2023), 1213–1225,
 <https://doi.org/10.1111/biom.13609>, Sections 2–3, equations (1)–(6), Assumptions 1–6 and Theorem 1.
+The preprint and supplementary proofs are available as
+<https://arxiv.org/abs/2003.01242v2>.
 -/
 
 @[expose] public section
@@ -206,8 +208,9 @@ positive and the chosen weights have the finite exponential-tilting representati
 equation of (4)–(5). If the target lies on the relative boundary, the unique minimizer has a zero
 weight and no finite exponential multiplier represents it.
 
-Source: Lee et al. (2023), equations (2)–(5); the convex-hull and relative-boundary clauses spell
-out the exact feasibility cases of that finite entropy program. -/
+Source: Lee et al. (2023), equations (2)–(5). The source does not prove the convex-hull
+feasibility equivalence, uniqueness, positivity in the relative interior, or zero-weight behavior on
+the relative boundary; those clauses are consequences of the finite entropy program stated here. -/
 public theorem_wanted calibrationWeights_geometry {n r : ℕ} (G : Fin n → Covariate r)
     (target : Covariate r) :
     let hull := convexHull ℝ (Set.range G)
@@ -264,6 +267,35 @@ def meanCalibrationFeature {Ω : Type*} [MeasurableSpace Ω] {p r : ℕ} (μ : M
     (X : Ω → Covariate p) (g : Covariate p → Covariate r) : Covariate r :=
   ∫ ω, g (X ω) ∂μ
 
+/-- The population score corresponding to the sample exponential-calibration equation. -/
+def populationCalibrationScore {Ω : Type*} [MeasurableSpace Ω] {p r : ℕ}
+    (μ : Measure Ω) (X : Ω → Covariate p) (δ : Ω → Bool)
+    (g : Covariate p → Covariate r) (lam : Covariate r) : Covariate r :=
+  ∫ ω, if δ ω then
+      Real.exp (dotProduct lam (g (X ω))) •
+        (g (X ω) - meanCalibrationFeature μ X g)
+    else 0 ∂μ
+
+/-- The regularity conditions for the unbiased calibration M-estimator that the source's proof of
+Theorem 1 invokes but the theorem itself does not state. A population multiplier solves the
+calibration score; an integrable envelope controls that score in a neighborhood of the multiplier;
+and the exponentially tilted inverse-treatment-probability contrast is integrable there. -/
+def CalibrationMEstimatorRegular {Ω : Type*} [MeasurableSpace Ω] {p r : ℕ}
+    (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → Covariate p) (δ A : Ω → Bool)
+    (Y : Ω → ℝ) (g : Covariate p → Covariate r)
+    (htrial : μ (indicatorEvent δ) ≠ 0) : Prop :=
+  ∃ lamStar : Covariate r,
+    populationCalibrationScore μ X δ g lamStar = 0 ∧
+      (∃ ε : ℝ, 0 < ε ∧ ∀ lam, dist lam lamStar < ε →
+        Integrable (fun ω => if δ ω then
+          Real.exp (dotProduct lam (g (X ω))) * (1 + ‖g (X ω)‖)
+        else 0) μ) ∧
+      Integrable (fun ω => if δ ω then
+        Real.exp (dotProduct lamStar (g (X ω))) *
+          |treatmentIPWContrast (A ω) (Y ω)
+            (trialTreatmentPropensity μ δ A X htrial (X ω))|
+      else 0) μ
+
 /-- The root-`m` scaled error of the observational design-weighted feature mean, regarded as a
 Euclidean vector for its multivariate Gaussian limit. -/
 def CalibrationSamples.designMeanScaledError {Ω S : Type*} [MeasurableSpace Ω]
@@ -281,24 +313,29 @@ def CalibrationSamples.interiorFeasibleEvent {Ω S : Type*} {n m : ℕ → ℕ}
   {s | D.targetFeatureMean X g k s ∈
     intrinsicInterior ℝ (convexHull ℝ (Set.range (D.trialFeature X g k s)))}
 
-/-- Assumption 4 for the observational design-weighted feature mean: every coordinate variance is
-`O(m⁻¹)`, and its root-`m` centered vector has a multivariate Gaussian limit. -/
+/-- Regularity of the normalized observational design-weighted feature mean used by the
+consistency theorem. It converges in probability to the target feature mean, and its root-`m`
+centered vector has a fixed multivariate Gaussian limit. This adapts Assumption 4 to the normalized
+mean used on the planned page. The source instead imposes a design-variance bound and a
+variance-standardized limit on an unnormalized Horvitz–Thompson mean. -/
 def DesignMeanRegular {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     {n m : ℕ → ℕ} (D : CalibrationSamples Ω S n m) {p r : ℕ} (P : Measure S)
     [IsProbabilityMeasure P] (μ : Measure Ω) (X : Ω → Covariate p)
     (g : Covariate p → Covariate r) : Prop :=
-  (∃ C : ℝ, 0 ≤ C ∧ ∀ a, ∀ᶠ k in atTop,
-    variance (fun s => D.targetFeatureMean X g k s a) P ≤ C / (m k : ℝ)) ∧
-  ∃ Sigma : Matrix (Fin r) (Fin r) ℝ, Sigma.PosSemidef ∧
-    TendstoInDistribution (D.designMeanScaledError μ X g) atTop id (fun _ => P)
-      (multivariateGaussian 0 Sigma)
+  TendstoInMeasure P (fun k => D.targetFeatureMean X g k) atTop
+      (fun _ => meanCalibrationFeature μ X g) ∧
+    ∃ Sigma : Matrix (Fin r) (Fin r) ℝ, Sigma.PosSemidef ∧
+      TendstoInDistribution (D.designMeanScaledError μ X g) atTop id (fun _ => P)
+        (multivariateGaussian 0 Sigma)
 
-/-- Sampling regularity for Theorem 1. Trial units are independent draws from the target law
-conditional on trial participation, and the trial and observational samples are independent of one
-another; trial and observational sample sizes diverge; design weights are positive; Assumption 4
-holds; and the relative-interior feasibility event has probability tending to one. The estimator is
-explicitly assumed almost-everywhere measurable, rather than silently treating the noncomputable
-entropy minimizer as measurable. -/
+/-- Sampling and estimation regularity for consistency. Trial units are independent draws from
+the target law conditional on trial participation, and the trial and observational samples are
+independent of one another. Both sample sizes diverge, calibration features are measurable and
+integrable, design weights are positive, the adapted Assumption-4 condition holds, and the
+relative-interior feasibility event has probability tending to one. The source's proof invokes the
+M-estimation conditions below, although Theorem 1 does not state them. The estimator is explicitly
+assumed almost-everywhere measurable rather than silently treating the noncomputable entropy
+minimizer as measurable. -/
 structure CalibrationSamplingAssumptions {Ω S : Type*} [MeasurableSpace Ω]
     [MeasurableSpace S] {p r : ℕ} {μ : Measure Ω} [IsProbabilityMeasure μ]
     (P : Measure S) [IsProbabilityMeasure P] (X : Ω → Covariate p) (δ A : Ω → Bool)
@@ -312,6 +349,10 @@ structure CalibrationSamplingAssumptions {Ω S : Type*} [MeasurableSpace Ω]
   trial_size_tends_to_infinity : Tendsto n atTop atTop
   /-- Observational sample size tends to infinity. -/
   observational_size_tends_to_infinity : Tendsto m atTop atTop
+  /-- The calibration map is measurable. -/
+  measurable_calibration : Measurable g
+  /-- Calibration features have a genuine target-population mean. -/
+  integrable_calibration : Integrable (fun ω => g (X ω)) μ
   /-- Trial units are independent within every row of the triangular array. -/
   trial_independent : ∀ k, iIndepFun (D.trialUnit k) P
   /-- Every trial unit has the target-population law conditional on trial participation. -/
@@ -322,7 +363,10 @@ structure CalibrationSamplingAssumptions {Ω S : Type*} [MeasurableSpace Ω]
       (fun s => (fun j => D.observationalUnit k j s, fun j => D.designWeight k j s)) P
   /-- Observational design weights are strictly positive. -/
   positive_design_weight : ∀ k i s, 0 < D.designWeight k i s
-  /-- Assumption 4: variance order and root-`m` asymptotic normality of the design-weighted mean. -/
+  /-- The calibration M-estimator satisfies the local envelope and tilted-outcome conditions used
+  by the source's proof. -/
+  m_estimation_regular : CalibrationMEstimatorRegular μ X δ A Y g htrial
+  /-- Adapted Assumption 4: consistency and a root-`m` Gaussian limit of the normalized mean. -/
   design_mean_regular : DesignMeanRegular D P μ X g
   /-- The relative-interior feasibility event is measurable. -/
   measurable_interior_event : ∀ k, MeasurableSet (D.interiorFeasibleEvent X g k)
@@ -335,21 +379,23 @@ structure CalibrationSamplingAssumptions {Ω S : Type*} [MeasurableSpace Ω]
 /-- **Identification and double-robust consistency of calibration weighting.** Let `μ` be the
 target-population law, `δ` trial participation, `A` randomized treatment, `Y₀,Y₁` potential
 outcomes, `Y` the observed outcome and `X` the covariates. Under Assumptions 1–3, the target ATE
-`E[Y₁-Y₀]` equals the target-covariate average of the trial CATE. For independent trial draws and
-an observational design-weighted feature mean satisfying Assumption 4, with both sample sizes
-tending to infinity and a finite calibration multiplier existing with probability tending to one,
-the equation-(6) calibration-weighting estimator is consistent in probability for the target ATE
-if either the CATE is linear in the calibration features (Assumption 5) or the trial sampling score
-is log-linear in them (Assumption 6).
+`E[Y₁-Y₀]` equals the target-covariate average of the trial CATE. Under the sampling and estimation
+regularity stated above, the equation-(6) calibration-weighting estimator is consistent in
+probability for the target ATE if either the CATE is linear in the calibration features (Assumption
+5) or the trial sampling score is log-linear in them (Assumption 6).
 
-The Assumption-4 predicate states both regularity clauses from the source: coordinate variances are
-`O(m⁻¹)` and the root-`m` vector is asymptotically multivariate normal. The known treatment
-propensity used by the estimator is the exact conditional trial propensity. No asymptotic
-normality of the calibration-weighting estimator itself is claimed; Theorem 1 concludes only
-consistency. Measurability and integrability hypotheses make the source's conditional probabilities
-and expectations genuine.
+The formal sampling model uses fixed-size i.i.d. trial rows and an abstract observational sample;
+the source instead begins with `N` i.i.d. target units and a random trial size. The
+interior-with-probability-tending-to-one hypothesis comes from the planned page, not the source. The
+normalized-mean version of Assumption 4 is the adaptation documented by `DesignMeanRegular`. The
+source's Theorem 1 does not state the calibration M-estimation conditions formalized here, although
+its proof invokes “regularity conditions for unbiased M-estimators.” Integrability of `g ∘ X` keeps
+the target feature mean genuine, and the local score and tilted-outcome envelopes exclude unstable
+calibration multipliers. No asymptotic normality of the calibration-weighting estimator itself is
+claimed; Theorem 1 concludes only consistency.
 
-Source: Lee et al. (2023), Sections 2.1–3, equations (1)–(6), Assumptions 1–6 and Theorem 1. -/
+Source: Lee et al. (2023), Sections 2.1–3, equations (1)–(6), Assumptions 1–6 and Theorem 1;
+the supplementary proof in arXiv:2003.01242v2. -/
 public theorem_wanted calibrationWeighting_identification_and_consistency
     {Ω S : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace S]
     {p r : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ]
