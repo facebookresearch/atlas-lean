@@ -29,7 +29,8 @@ open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder)
 
 namespace WantedExt.Biology.Epidemiology.HeterogeneousDiffusionSEIRWanted
 
-/-- Colli, Gilardi and Marinoschi, Theorem 2.2 and estimate (2.18): for bounded nonnegative
+/-- Colli, Gilardi and Marinoschi, arXiv:2308.08251v2.
+Theorem 2.2 and estimate (2.18): for bounded nonnegative
 initial profiles there exists a nonnegative, essentially bounded weak solution whose sum of
 energy and essential-supremum norms is at most a positive constant. This constant is uniform
 over the variable coefficients at fixed domain, time, structural bounds, constant rates,
@@ -41,7 +42,8 @@ theorem_wanted exists_bounded_weak_solution {d : ℕ} (D : Region d) (hD : D.Adm
       β.Admissible D b → AdmissibleDiffusivity κ D b →
       ∃ u g, IsWeakSolution D r β κ initial u g ∧ energyNorm D u + supremumNorm D u ≤ C
 
-/-- Colli, Gilardi and Marinoschi, Theorem 2.3, under (2.19): there exists a bounded,
+/-- Colli, Gilardi and Marinoschi, arXiv:2308.08251v2.
+Theorem 2.3, under (2.19): there exists a bounded,
 nonnegative energy-class weak solution, unique as a continuous `L²` path within that class,
 when all four diffusivities coincide almost everywhere with a function of total density alone. -/
 theorem_wanted unique_state_common_diffusivity {d : ℕ} (D : Region d) (hD : D.Admissible)
@@ -53,7 +55,8 @@ theorem_wanted unique_state_common_diffusivity {d : ℕ} (D : Region d) (hD : D.
     ∃ u g, IsWeakSolution D r β κ initial u g ∧
       ∀ v gv, IsWeakSolution D r β κ initial v gv → SameState D u v
 
-/-- Colli, Gilardi and Marinoschi, Theorem 2.4, (2.20)–(2.21) and (2.28). When both
+/-- Colli, Gilardi and Marinoschi, arXiv:2308.08251v2.
+Theorem 2.4, (2.20)–(2.21) and (2.28). When both
 transmission coefficients are Lipschitz in total density, for each density-independent
 diffusivity there exists a bounded, nonnegative energy-class weak solution, unique in that
 class as a continuous `L²` path. For two diffusivities with the same other
@@ -78,7 +81,8 @@ theorem_wanted unique_state_and_continuous_mobility {d : ℕ} (D : Region d) (hD
         energyNorm D (fun c t x => u₁ c t x - u₂ c t x) ≤
           (C : ℝ≥0∞) * ∑ c, eLpNorm (κ₁ c - κ₂ c) ⊤ (volume.restrict D.box)
 
-/-- Colli, Gilardi and Marinoschi, Theorems 4.1 and 4.3. For density-independent diffusion,
+/-- Colli, Gilardi and Marinoschi, arXiv:2308.08251v2.
+Theorems 4.1 and 4.3. For density-independent diffusion,
 transmission coefficients Lipschitz in density with Carathéodory density derivatives, and the
 finite product of allowed diffusion intervals, the quadratic cost attains its minimum. Every
 minimizer admits the backward adjoint (4.35)–(4.39) with zero terminal trace. Its coefficient in

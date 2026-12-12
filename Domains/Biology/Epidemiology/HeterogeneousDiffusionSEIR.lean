@@ -57,9 +57,9 @@ structure Region (d : ℕ) where
 /-- The space-time cylinder `(0, T) × Ω`. -/
 def Region.box {d : ℕ} (D : Region d) : Set (TimePoint d) := cylinder D.finalTime D.space
 
-/-- The source's smooth bounded connected domain in dimension one, two or three and `T > 0`.
-The existing domain predicate uses a smooth global defining function with nonzero boundary
-normal derivative. -/
+/-- The source's smooth bounded domain in dimension one, two or three and `T > 0`.
+The spatial domain `Ω` is nonempty, connected and bounded; it is `{ρ < 0}` for a smooth
+function `ρ` whose derivative is nonzero on `{ρ = 0}`. -/
 def Region.Admissible {d : ℕ} (D : Region d) : Prop :=
   1 ≤ d ∧ d ≤ 3 ∧ 0 < D.finalTime ∧
     MathlibExt.Analysis.PDE.NeumannCylinder.IsSmoothBoundedDomain D.space
@@ -136,9 +136,10 @@ def AdmissibleDiffusivity {d : ℕ} (κ : Diffusivity d) (D : Region d) (b : Bou
   (∀ c, IsCaratheodory D (κ c)) ∧
     ∀ᵐ q ∂volume.restrict D.box, ∀ c n, κ c q n ∈ Icc b.diffusionMin b.diffusionMax
 
-/-- The four reaction terms on the left of (2.12)–(2.15). For `u = (s,e,i,r)`, set
-`n = s+e+i+r`, `F = s (βᵢ(n)i + βₑ(n)e)`, and write `γ` for immunity loss. In order the
-components are `F - γr`, `-F + (σ+φₑ)e`, `φᵣi - σe`, and `-φᵣi - φₑe + γr`. -/
+/-- The four reaction terms on the left of arXiv:2308.08251v2, (2.12)–(2.15). For
+`u = (s,e,i,r)`, set `n = s+e+i+r`, `F = s (βᵢ(n)i + βₑ(n)e)`, and write `γ` for immunity
+loss, `σ` for incubation, and `φₑ, φᵣ` for recovery from the exposed and infectious classes.
+The terms are `F - γr`, `-F + (σ+φₑ)e`, `φᵣi - σe`, and `-φᵣi - φₑe + γr`. -/
 def reaction {d : ℕ} (r : Rates) (β : Reactions d) (q : TimePoint d)
     (u : Compartment → ℝ) (c : Compartment) : ℝ :=
   let n := ∑ j, u j
@@ -148,11 +149,11 @@ def reaction {d : ℕ} (r : Rates) (β : Reactions d) (q : TimePoint d)
   else if c = 2 then r.recoverInfectious * u 2 - r.incubation * u 1
   else -r.recoverInfectious * u 2 - r.recoverExposed * u 1 + β.immunityLoss q.1 * u 3
 
-/-- The derivative of the reaction in direction `w = (δs,δe,δi,δr)`, with `δn = ∑_j w_j`.
-For `k` exposed or infectious, the derivative of `s β_k(n) u_k` is
-`β′_k(n) δn s u_k + β_k(n) (δs u_k + s δu_k)`. The two derivatives replace `F` in
-`reaction`; the linear immunity, progression and recovery terms are evaluated at `w`.
-The exposed coefficient corresponding to `B₂` uses `-B₁ + σ + φₑ`, as in (4.26),
+/-- The linearized reaction in direction `w = (δs,δe,δi,δr)`, with `δn = ∑_j w_j` and
+supplied density derivatives `β′ᵢ = bi'`, `β′ₑ = be'`. For `k` exposed or infectious, the
+linearization of `s β_k(n) u_k` is `β′_k(n) δn s u_k + β_k(n) (δs u_k + s δu_k)`.
+These two expressions replace `F` in `reaction`; the linear terms are evaluated at `w`.
+In arXiv:2308.08251v2 the exposed coefficient `B₂` uses `-B₁ + σ + φₑ`, as in (4.26),
 rather than `-A₂ + σ + φₑ` printed in (4.15). -/
 def reactionLinearized {d : ℕ} (r : Rates) (β : Reactions d)
     (bi' be' : TimePoint d → ℝ → ℝ) (q : TimePoint d)
@@ -193,7 +194,8 @@ def AdmissibleInitial {d : ℕ} (D : Region d) (initial : Compartment → Point 
   ∀ c, MemLp (initial c) ⊤ (volume.restrict D.space) ∧
     ∀ᵐ x ∂volume.restrict D.space, 0 ≤ initial c x
 
-/-- Weak solution of (2.9)–(2.17) with homogeneous Neumann flux. Each component is in
+/-- Weak solution with homogeneous Neumann flux, arXiv:2308.08251v2, (2.9)–(2.17).
+Each component is in
 `L²(0,T;H¹(Ω)) ∩ C([0,T];L²(Ω))` with time derivative in `L²(0,T;(H¹(Ω))′)`, is
 essentially bounded and nonnegative almost everywhere, and has initial trace `initial c`.
 Writing `n = ∑_j u_j` and `R = reaction`, the identity is
@@ -246,16 +248,18 @@ def ControlCells.mobility {d m : ℕ} (C : ControlCells d m) (a : Compartment �
     Mobility d :=
   fun c q => ∑ j, (C.cell j).indicator (fun _ => a c j) q.2
 
-/-- Objective (1.11): `1/2 ∫_{Q_C} (e² + i²) + α/2 ∫_Q ∑_c κ_c²`, tracking the
+/-- Objective of arXiv:2308.08251v2, (1.11):
+`1/2 ∫_{Q_C} (e² + i²) + α/2 ∫_Q ∑_c κ_c²`, tracking the
 exposed and infectious fields on `Q_C = (0,T) × target` and penalizing mobility on `Q`. -/
 def objective {d : ℕ} (D : Region d) (target : Set (Point d)) (α : ℝ)
     (κ : Mobility d) (u : State d) : ℝ :=
   (∫ q in cylinder D.finalTime target, u 1 q.1 q.2 ^ 2 + u 2 q.1 q.2 ^ 2) / 2 +
     α / 2 * ∫ q in D.box, ∑ c, κ c q ^ 2
 
-/-- Backward adjoint (4.35)–(4.39) in the energy class, with terminal trace zero. Write `J`
-for the derivative of the reaction at `u` and `p` for the adjoint. For each compartment `c`
-and each smooth test supported in `(0,T) × ℝᵈ`, the identity is
+/-- Backward adjoint of arXiv:2308.08251v2, (4.35)–(4.39), in the energy class with terminal
+trace zero. Write `J` for the linearized reaction at `u` using the supplied density
+derivatives, and `p` for the adjoint. For each compartment `c` and each smooth test compactly
+supported in `(0,T) × ℝᵈ`, the identity is
 `∫_Q (p_c ∂ₜψ + κ_c ∇p_c · ∇ψ + (Jᵀp)_c ψ) = ∫_{Q_C} u_c ψ` for exposed and infectious
 components. For the other components the right-hand side is zero. -/
 def IsAdjoint {d : ℕ} (D : Region d) (r : Rates) (β : Reactions d)
