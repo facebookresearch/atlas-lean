@@ -10,13 +10,15 @@ $$
 
 where $a_j, \Delta a_j$ denote the $j$-th columns of $A, \Delta A$. Moreover, if the orthogonal factor $\hat{Q} \in \mathbb{R}^{m \times m}$ is explicitly accumulated by applying the computed Householder reflectors to $I_m$, then $\|\hat{Q} - \tilde{Q}\|_F \le \sqrt{m}\, \tilde{\gamma}_{mn}$, so $\|\hat{Q}^T \hat{Q} - I_m\|_F = O(m^{3/2} n u)$ independently of the condition number of $A$. Unlike Gaussian elimination without pivoting, Householder QR needs no growth factor.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The constant $\gamma_n$ of rounding error analysis](../gamma.md)
 - [QR factorization by Householder reflections](../../../../LinearAlgebra/matrix-decompositions/qr-factorization/qr-factorization-by-householder-reflections.md)
 - [Is Householder Run](../../../../LinearAlgebra/matrix-decompositions/is-householder-run.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The constant $\gamma_n$ of rounding error analysis](../gamma.md)
 - [Is Householder Run](../../../../LinearAlgebra/matrix-decompositions/is-householder-run.md)
