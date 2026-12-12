@@ -7,6 +7,7 @@
 - [Language composition and the temporal logic with a language base](language-composition-and-language-bases.md)
 - [The language base of EF](language-base-of-ef.md)
 - [Wreath product of forest algebras](wreath-product-of-forest-algebras.md)
+- [The direct product of forest algebras embeds in their wreath product](direct-product-of-forest-algebras.md)
 - [Wreath products realize sequential composition](wreath-products-realize-sequential-composition.md)
 - [Temporal logics and iterated wreath products](temporal-logics-and-iterated-wreath-products.md)
 - [The forest algebra $U_1$](u1-forest-algebra.md)

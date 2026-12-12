@@ -21,6 +21,7 @@ Here division is being a quotient of a subalgebra.
 - [Forest algebra](forest-algebra.md)
 - [The forest algebra $U_1$](u1-forest-algebra.md)
 - [Wreath product of forest algebras](wreath-product-of-forest-algebras.md)
+- [The direct product of forest algebras embeds in their wreath product](direct-product-of-forest-algebras.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
 
 ## Sources
