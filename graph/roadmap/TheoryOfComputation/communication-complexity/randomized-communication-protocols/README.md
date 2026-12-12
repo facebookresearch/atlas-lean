@@ -44,6 +44,7 @@ approximating the largest multiplicity of a data stream needs linear memory.
 - [Distributional communication complexity](dist-complexity.md)
 - [Distributional complexity is at most randomized complexity](dist-complexity-le-rand-complexity.md)
 - [Yao's minimax principle for communication complexity](rand-complexity-eq-i-sup-dist-complexity.md)
+- [Yao's corruption bound](yao-s-corruption-bound.md)
 - [Error probability of a private-coin protocol](private-error-prob.md)
 - [Newman's theorem](newman-private-coins.md)
 - [Set intersection function](disj-fn.md)
