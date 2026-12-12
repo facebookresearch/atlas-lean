@@ -18,7 +18,8 @@ import Mathlib.Tactic.NormNum
 Synthetic parameters `P q` of order `1` (recruitment `6`, symptomatic probability `1 / 2`, traced
 fraction `q`, every other parameter `1`) are admissible for `q ∈ [0, 1]`, a non-vacuity witness
 for `Parameters.IsAdmissible`. For them `R₀ = (1 - q) · 5 / 2`, the spectral radius of `F V⁻¹` at
-`q = 0`; the constant disease-free state is a solution, a non-vacuity witness for `IsSolution`;
+`q = 0`; the constant disease-free state is a solution, both at order `1` and at the fractional
+order `1 / 2`, a non-vacuity witness for `IsSolution`;
 tracing `7 / 10` of contacts, more than `1 - 2 / 5`, brings `R₀` below `1`; and without
 quarantine the endemic equilibrium is `(12 / 5, 3 / 5, 9 / 10, 0, 0, 3 / 10, 9 / 5)`, which
 `endemic_equilibrium` shows is the only one.
@@ -72,6 +73,22 @@ example : IsSolution (P 0) (fun _ => dfe (P 0)) := by
   rw [hf]
   simp only [P, ite_true]
   exact hasDerivAt_const _ _
+
+/-- The parameters `P 0` with the fractional order `1 / 2`. -/
+noncomputable def Phalf : Parameters := { P 0 with α := 1 / 2 }
+
+/-- `Phalf` is admissible. -/
+theorem Phalf_isAdmissible : Phalf.IsAdmissible := by
+  constructor <;> norm_num [Phalf, P]
+
+/-- Non-vacuity of `IsSolution` at a fractional order: at order `1 / 2` the constant disease-free
+state solves the model, its Caputo derivative being `0`. -/
+example : IsSolution Phalf (fun _ => dfe Phalf) := by
+  have hf := ((field_eq_zero_and_iff_eq_dfe Phalf_isAdmissible _).2 rfl).1
+  have h1 : Phalf.α ≠ 1 := by norm_num [Phalf]
+  refine ⟨continuousOn_const, fun t ht i => ⟨ht, ?_⟩⟩
+  rw [hf, ite_eq_right h1]
+  refine ⟨by norm_num [Phalf], by norm_num [Phalf], differentiableOn_const _, by simp, by simp⟩
 
 /-- Tracing `7 / 10` of contacts, more than `1 - 1 / R₀|_{q = 0} = 3 / 5`, brings `R₀` below
 `1`. -/

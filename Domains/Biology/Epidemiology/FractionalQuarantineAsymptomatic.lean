@@ -50,8 +50,8 @@ next-generation matrix `F V⁻¹` is
   `R₀ = ψ (ρ^α / η + θ^α (1 - ρ^α) / ξ)`,   `ψ = β^α c^α (1 - q) Λ / μ^α`
 
 (`nextGenerationMatrix_R0`). Quarantine enters only through the factor `1 - q`
-(`R0_eq_one_sub_q_mul`), so `R₀` decreases linearly in the traced fraction (`strictAnti_R0`), and
-`R₀ < 1` iff `q > 1 - 1 / R₀|_{q = 0}` (`R0_lt_one_iff`).
+(`R0_eq_one_sub_q_mul`), so `R₀` is linear in the traced fraction and strictly decreasing in it
+(`strictAnti_R0`), and `R₀ < 1` iff `q > 1 - 1 / R₀|_{q = 0}` (`R0_lt_one_iff`).
 
 For the sub-model with `q = 0` (so `S_q = E_q = 0`) and `0 < ρ < 1`, a positive endemic equilibrium
 exists iff `R₀ > 1`, it is unique, and
@@ -75,7 +75,7 @@ and the local asymptotic stability of `E₀` when `R₀ < 1` are recorded in
 ## Main results
 
 * `field_eq_zero_and_iff_eq_dfe`: `E₀` is the disease-free equilibrium.
-* `nextGenerationMatrix_R0`: `ρ(F V⁻¹) = R₀`.
+* `nextGenerationMatrix_R0`: the spectral radius of `F V⁻¹` is `R₀`.
 * `R0_eq_one_sub_q_mul`, `strictAnti_R0`, `R0_lt_one_iff`: the dependence of `R₀` on `q`.
 * `endemic_equilibrium`: existence iff `R₀ > 1`, uniqueness and formulas of the endemic
   equilibrium without quarantine.
@@ -85,7 +85,8 @@ and the local asymptotic stability of `E₀` when `R₀ < 1` are recorded in
 * A. Babaei, M. Ahmadi, H. Jafari and A. Liya, *A mathematical model to examine the effect of
   quarantine on the spread of coronavirus*, Chaos, Solitons and Fractals 142 (2021) 110418,
   <https://doi.org/10.1016/j.chaos.2020.110418>: the model (3), the matrices `F` and `V` with the
-  reproduction number (5), the sub-model (10), equations (16)–(22) and Theorem 3.
+  reproduction number (5), the sub-model (10) and its equilibrium system (11), Theorem 3, (22)
+  and the formulas for `S*` and `A*` that follow it in the proof of Theorem 3.
 * P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold endemic
   equilibria for compartmental models of disease transmission*, Math. Biosci. 180 (2002) 29–48.
 -/
@@ -155,8 +156,9 @@ structure Parameters where
 the traced fraction satisfies `q ∈ [0, 1]`, the probabilities `β` and `ρ` lie in `(0, 1]`, and all
 other parameters are positive.
 
-Source: Babaei et al., Chaos, Solitons and Fractals 142 (2021) 110418, Section 2, which takes the
-order in `(0, 1]`, `q` a fraction, `β` and `ρ` probabilities and the parameters positive. -/
+Source: Babaei et al., Chaos, Solitons and Fractals 142 (2021) 110418: Section 2 takes `β` and `ρ`
+as probabilities and uses Lemma 1 for `0 < α ≤ 1`, and Fig. 1 takes `0 ≤ q ≤ 1`; the rates are
+taken positive, as on the page. -/
 structure Parameters.IsAdmissible (p : Parameters) : Prop where
   α_pos : 0 < p.α
   α_le_one : p.α ≤ 1
@@ -314,7 +316,7 @@ compartments `S`, `I`, `A`, `H` and `R` are positive. With `q = 0` these are the
 equilibria of the source's sub-model (10).
 
 Source: Babaei et al., Chaos, Solitons and Fractals 142 (2021) 110418, Section 3, the sub-model
-(10) and its equilibrium equations (16)–(20). -/
+(10) and its equilibrium system (11). -/
 def IsEndemicEquilibrium (p : Parameters) (x : Fin 7 → ℝ) : Prop :=
   field p x = 0 ∧ x 3 = 0 ∧ x 4 = 0 ∧ 0 < x 0 ∧ 0 < x 1 ∧ 0 < x 2 ∧ 0 < x 5 ∧ 0 < x 6
 
@@ -468,7 +470,8 @@ private theorem newInfectionMatrix_eq_vecMulVec (p : Parameters) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [newInfectionMatrix, Matrix.vecMulVec] <;> ring
 
--- For an outer product `F = u vᵀ` with `(vᵀ V⁻¹) u ≥ 0`, `ρ(F V⁻¹) = (vᵀ V⁻¹) u`.
+-- For an outer product `F = u vᵀ` with `(vᵀ V⁻¹) u ≥ 0`, the spectral radius of `F V⁻¹` is
+-- `(vᵀ V⁻¹) u`.
 private theorem R0_vecMulVec {ι : Type*} [Fintype ι] [DecidableEq ι] (u v : ι → ℝ)
     (V : Matrix ι ι ℝ) (h : 0 ≤ (v ᵥ* V⁻¹) ⬝ᵥ u) :
     NextGenerationMatrix.R0 (Matrix.vecMulVec u v) V = (v ᵥ* V⁻¹) ⬝ᵥ u := by
@@ -553,8 +556,9 @@ theorem R0_q_zero_pos (hp : p.IsAdmissible) : 0 < ({ p with q := 0 } : Parameter
   rw [h]
   positivity
 
-/-- **`R₀` decreases linearly in the traced fraction.** For admissible parameters, the
-reproduction number `q ↦ R₀` of the parameters with traced fraction `q` is strictly decreasing.
+/-- **`R₀` is strictly decreasing in the traced fraction.** For admissible parameters, the
+reproduction number `q ↦ R₀` of the parameters with traced fraction `q` is strictly decreasing;
+it is linear in `q` by `R0_eq_one_sub_q_mul`.
 
 Source: Babaei et al., Chaos, Solitons and Fractals 142 (2021) 110418, (5). -/
 theorem strictAnti_R0 (hp : p.IsAdmissible) :
@@ -675,9 +679,9 @@ private theorem IsEndemicEquilibrium.eq_all (hp : p.IsAdmissible) (hq : p.q = 0)
 (`IsEndemicEquilibrium`) exists iff `R₀ > 1`; it is unique; and it has
 `S* = Λ / (μ^α R₀)`, `I* = Λ ρ^α / η (1 - 1 / R₀)` and `A* = Λ (1 - ρ^α) / ξ (1 - 1 / R₀)`.
 
-Source: Babaei et al., Chaos, Solitons and Fractals 142 (2021) 110418, Section 3, Theorem 3 and
-(21)–(22), with `0 < ρ < 1`: for `ρ = 1` the formulas give `A* = 0`, and for `ρ = 0` they give
-`I* = 0`. -/
+Source: Babaei et al., Chaos, Solitons and Fractals 142 (2021) 110418, Section 3, Theorem 3, (22)
+and the formulas for `S*` and `A*` that follow it in its proof, with `0 < ρ < 1`: for `ρ = 1`
+the formulas give `A* = 0`, and for `ρ = 0` they give `I* = 0`. -/
 theorem endemic_equilibrium (hp : p.IsAdmissible) (hq : p.q = 0) (hρ : p.ρ < 1) :
     ((∃ x, IsEndemicEquilibrium p x) ↔ 1 < p.R0) ∧
       (∀ x y, IsEndemicEquilibrium p x → IsEndemicEquilibrium p y → x = y) ∧
