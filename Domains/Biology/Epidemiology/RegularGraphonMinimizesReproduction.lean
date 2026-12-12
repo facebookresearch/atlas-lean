@@ -241,7 +241,7 @@ private theorem swap_joint_integrable {Ω : Type*} [MeasurableSpace Ω] {μ : Me
 
 /-- The inner product with `K φ` as a scaled double integral. -/
 private theorem inner_K_eq_double {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (W : Ω → Ω → ℝ) (β θ γ : ℝ) (_hW : IsGraphon W)
+    [IsProbabilityMeasure μ] (W : Ω → Ω → ℝ) (β θ γ : ℝ)
     (K : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ)
     (hK : ∀ φ : Lp ℝ 2 μ,
       ((K φ : Lp ℝ 2 μ) : Ω → ℝ) =ᵐ[μ] fun x =>
@@ -285,8 +285,8 @@ private theorem inner_symm_K {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
         (β * θ / γ) * ∫ y, W x y * φ y ∂μ)
     (ψ φ : Lp ℝ 2 μ) : inner ℝ (K ψ) φ = inner ℝ ψ (K φ) := by
   obtain ⟨hWm, hWs, hWb⟩ := hW
-  rw [real_inner_comm, inner_K_eq_double W β θ γ ⟨hWm, hWs, hWb⟩ K hK φ ψ,
-    inner_K_eq_double W β θ γ ⟨hWm, hWs, hWb⟩ K hK ψ φ]
+  rw [real_inner_comm, inner_K_eq_double W β θ γ K hK φ ψ,
+    inner_K_eq_double W β θ γ K hK ψ φ]
   congr 1
   have hswap : (∫ x, ∫ y, W x y *
         ((((φ : Lp ℝ 2 μ) : Ω → ℝ) x) * (((ψ : Lp ℝ 2 μ) : Ω → ℝ) y)) ∂μ ∂μ)
@@ -342,14 +342,14 @@ private theorem inner_le_norm_right {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
 
 /-- The inner product of the constant-one orbit start with its image. -/
 private theorem inner_e_Ke {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (W : Ω → Ω → ℝ) (β θ γ : ℝ) (hW : IsGraphon W)
+    [IsProbabilityMeasure μ] (W : Ω → Ω → ℝ) (β θ γ : ℝ)
     (K : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ)
     (hK : ∀ φ : Lp ℝ 2 μ,
       ((K φ : Lp ℝ 2 μ) : Ω → ℝ) =ᵐ[μ] fun x =>
         (β * θ / γ) * ∫ y, W x y * φ y ∂μ)
     (e : Lp ℝ 2 μ) (he : ((e : Lp ℝ 2 μ) : Ω → ℝ) =ᵐ[μ] fun _ => 1) :
     inner ℝ e (K e) = (β * θ / γ) * meanDegree μ W := by
-  rw [inner_K_eq_double W β θ γ hW K hK e e]
+  rw [inner_K_eq_double W β θ γ K hK e e]
   congr 1
   have hinner : ∀ x : Ω, (∫ y, W x y *
       ((((e : Lp ℝ 2 μ) : Ω → ℝ) x) * (((e : Lp ℝ 2 μ) : Ω → ℝ) y)) ∂μ)
@@ -399,7 +399,7 @@ private theorem gelfandRadius_lower_of_mean_ge {Ω : Type*} [MeasurableSpace Ω]
   have hcM : 0 ≤ (β * θ / γ) * meanDegree μ W := by positivity
   have hbase : (β * θ / γ) * meanDegree μ W ≤ ‖K constOneLp‖ := by
     have hCS := inner_le_norm_right constOneLp (K constOneLp) norm_constOneLp
-    rw [inner_e_Ke W β θ γ hW K hK constOneLp coe_constOneLp] at hCS
+    rw [inner_e_Ke W β θ γ K hK constOneLp coe_constOneLp] at hCS
     exact hCS
   have hdoub : ∀ m : ℕ,
       (‖(K ^ m) constOneLp‖) ^ 2 ≤ ‖(K ^ (2 * m)) constOneLp‖ := by
@@ -668,7 +668,7 @@ private theorem inner_K_le_of_const {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
       simp only []
       rw [mul_pow, Real.sq_sqrt (hWnn q.1 q.2)]
     rw [e1, prod_W_mul_sq_snd W p hW hdeg φ, norm_sq_eq_integral φ]
-  rw [inner_K_eq_double W β θ γ hW K hK ψ φ]
+  rw [inner_K_eq_double W β θ γ K hK ψ φ]
   have hle : (∫ x, ∫ y, W x y *
       ((((ψ : Lp ℝ 2 μ) : Ω → ℝ) x) * (((φ : Lp ℝ 2 μ) : Ω → ℝ) y)) ∂μ ∂μ)
       ≤ Real.sqrt ((p * ‖ψ‖ ^ 2) * (p * ‖φ‖ ^ 2)) := by
