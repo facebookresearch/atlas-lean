@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Domains.Biology.Dynamics.PlanarStability
 public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Topology.Algebra.Order.Field
 public import Mathlib.Topology.ContinuousOn
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
 
 /-!
 # The Hopf spectrum of a linearly coordinated two-component reaction–diffusion oscillator
@@ -30,8 +30,9 @@ of the quadratics `λ² + c₁(kᵢ) λ + c₀(kᵢ) = 0`, `c₁ = -tr M(kᵢ)`,
 
 ## Main results
 
-* `Params.spectrum`: the eigenvalues of `L` in terms of the modes `kSq i = kᵢ²` (the roots of the
-  quadratics); `Params.c1_eq_neg_trace`, `Params.c0_eq_det`.
+* `Params.spectrum`: the eigenvalues of `L` in terms of the modes `kSq i = kᵢ²`, the union of the
+  eigenvalues of the matrices `M(kᵢ)`; `Params.mem_spectrum_iff` (they are the roots of the
+  quadratics), `Params.c1_eq_neg_trace`, `Params.c0_eq_det`.
 * `Params.IsHopfPair`: the spectral condition of the Hopf bifurcation: a unique pair of purely
   imaginary eigenvalues `± i ω`, `ω > 0`, all other eigenvalues in the open left half-plane.
 * `Params.hopf_spectrum` (Theorems 2, 3 and 4 of the source): under `IsHopfPair`, `c₀(kᵢ) > 0` for
@@ -41,14 +42,18 @@ of the quadratics `λ² + c₁(kᵢ) λ + c₀(kᵢ) = 0`, `c₁ = -tr M(kᵢ)`,
   mode `k₀` are exactly `μ ± i ω`, with `μ = ½ (a₁₁ + a₂₂ - k₀² (d₁ + d₂))` and
   `ξ = f₁₁ + ½ (a₁₁ - a₂₂ + k₀² (d₂ - d₁))`; `eventually_omegaSq_pos` gives `ω² > 0` near the
   critical parameter when the data depend continuously on `ε`.
-* `hopf_critical_values` (Theorem 1 of the source): the parameter values at which the Hopf trace
+* `Params.hopf_critical_set` (Theorem 1 of the source): the parameter values at which the Hopf trace
   condition `c₁(k₀) = 0` holds are the same with and without the coordinator if and only if
-  `f₁₁ + f₂₂ = 0`.
+  `f₁₁ + f₂₂ = 0`; `Params.hopf_critical_values` is the pairwise form for the Hopf points of the
+  two systems, which needs the uniqueness of the zero of `c₁(k₀)` (derived here).
 
 ## Modelling choices
 
-* The eigenvalues of `L` are taken to be the roots of the quadratics of the modes `kSq i` (the
-  reduction by projection onto the Laplacian eigenfunctions of the source, Methods, equation (12)).
+* The eigenvalues of `L` are taken to be the eigenvalues of the matrices `M(kᵢ)` of the modes
+  `kSq i` (the reduction by projection onto the Laplacian eigenfunctions of the source, Methods,
+  equation (12)), for any sequence of modes with `kSq 0 < kSq 1 < ⋯`. If `d₁ d₂ = 0`, the operator
+  `L` also has essential spectrum (for `d₁ = 0`, at `a₁₁ + f₁₁`), so `IsHopfPair`, a statement about
+  eigenvalues, is Proposition 2 as the source states it and not the full spectral condition.
 * The Hopf bifurcation enters through its spectral condition only (`IsHopfPair`, the hypothesis of
   the Hopf bifurcation theorem); the transversality condition, the existence of the bifurcating
   periodic solution and its amplitude (the first Lyapunov coefficient of the Poincaré normal form)
@@ -68,7 +73,7 @@ of the quadratics `λ² + c₁(kᵢ) λ + c₀(kᵢ) = 0`, `c₁ = -tr M(kᵢ)`,
 
 namespace Domains.Biology.Dynamics.CoordinatedOscillatorHopf
 
-open Complex Filter Topology
+open Complex Filter Topology MathlibExt.Biology.Dynamics.PlanarStability
 
 /-- The data of the linearized system at one value of the bifurcation parameter: the diffusion
 coefficients `d₁, d₂ ≥ 0`, not both zero, the matrix `A = (aᵢⱼ)` and the coordinator
@@ -118,10 +123,26 @@ theorem c0_eq_det (k2 : ℝ) : p.c0 k2 = (p.modeMatrix k2).det := by
   simp [c0, modeMatrix, Matrix.det_fin_two]
   ring
 
-/-- The eigenvalues of `L`: the roots of the quadratics `λ² + c₁(kᵢ) λ + c₀(kᵢ) = 0` of the modes
-`kSq i = kᵢ²`. -/
-def spectrum (kSq : ℕ → ℝ) : Set ℂ :=
-  {l | ∃ i, l ^ 2 + (p.c1 (kSq i) : ℂ) * l + (p.c0 (kSq i) : ℂ) = 0}
+/-- The eigenvalues of `L`: the eigenvalues of the matrices `M(kᵢ)` of the modes `kSq i = kᵢ²`. -/
+noncomputable def spectrum (kSq : ℕ → ℝ) : Set ℂ :=
+  ⋃ i, _root_.spectrum ℂ ((p.modeMatrix (kSq i)).map (algebraMap ℝ ℂ))
+
+/-- The eigenvalues of `L` are the roots of the quadratics `λ² + c₁(kᵢ) λ + c₀(kᵢ) = 0`. -/
+theorem mem_spectrum_iff (kSq : ℕ → ℝ) (l : ℂ) :
+    l ∈ p.spectrum kSq ↔ ∃ i, l ^ 2 + (p.c1 (kSq i) : ℂ) * l + (p.c0 (kSq i) : ℂ) = 0 := by
+  simp only [spectrum, Set.mem_iUnion]
+  refine exists_congr fun i => ?_
+  rw [mem_spectrum_iff_isCharRoot, IsCharRoot, ← c0_eq_det,
+    show (p.modeMatrix (kSq i)).trace = -p.c1 (kSq i) by rw [c1_eq_neg_trace]; ring]
+  push_cast
+  constructor <;> intro h <;> linear_combination h
+
+/-- The roots `λ² + c₁ λ + c₀ = 0` as characteristic roots of trace `-c₁` and determinant `c₀`. -/
+theorem isCharRoot_iff (c1 c0 : ℝ) (l : ℂ) :
+    IsCharRoot (-c1) c0 l ↔ l ^ 2 + (c1 : ℂ) * l + (c0 : ℂ) = 0 := by
+  unfold IsCharRoot
+  push_cast
+  constructor <;> intro h <;> linear_combination h
 
 /-- The spectral condition of the **Hopf bifurcation**: the eigenvalues `i ω` and `-i ω` with
 `ω > 0` are the only eigenvalues on the imaginary axis, and all other eigenvalues lie in the open
@@ -130,73 +151,52 @@ def IsHopfPair (kSq : ℕ → ℝ) (ω : ℝ) : Prop :=
   0 < ω ∧ (ω : ℂ) * I ∈ p.spectrum kSq ∧ -((ω : ℂ) * I) ∈ p.spectrum kSq ∧
     ∀ l ∈ p.spectrum kSq, l ≠ (ω : ℂ) * I → l ≠ -((ω : ℂ) * I) → l.re < 0
 
-/-- A real quadratic `λ² + c₁ λ + c₀` with `c₁ < 0` has a root with positive real part (the roots
-add up to `-c₁ > 0`). -/
-theorem exists_root_re_pos (c1 c0 : ℝ) (h : c1 < 0) :
-    ∃ l : ℂ, l ^ 2 + (c1 : ℂ) * l + (c0 : ℂ) = 0 ∧ 0 < l.re := by
-  obtain ⟨s, hs⟩ := IsAlgClosed.isSquare ((c1 : ℂ) ^ 2 - 4 * (c0 : ℂ))
-  have hpl : ((-(c1 : ℂ) + s) / 2) ^ 2 + (c1 : ℂ) * ((-(c1 : ℂ) + s) / 2) + (c0 : ℂ) = 0 := by
-    linear_combination (-1 / 4 : ℂ) * hs
-  have hmi : ((-(c1 : ℂ) - s) / 2) ^ 2 + (c1 : ℂ) * ((-(c1 : ℂ) - s) / 2) + (c0 : ℂ) = 0 := by
-    linear_combination (-1 / 4 : ℂ) * hs
-  have hsum : ((-(c1 : ℂ) + s) / 2).re + ((-(c1 : ℂ) - s) / 2).re = -c1 := by
-    simp
-    ring
-  by_cases hp : 0 < ((-(c1 : ℂ) + s) / 2).re
-  · exact ⟨_, hpl, hp⟩
-  · exact ⟨_, hmi, by linarith⟩
-
-/-- A real quadratic `λ² + c₁ λ + c₀` with `c₀ ≤ 0` has a nonnegative real root. -/
-theorem exists_root_nonneg (c1 c0 : ℝ) (h : c0 ≤ 0) :
-    ∃ r : ℝ, 0 ≤ r ∧ (r : ℂ) ^ 2 + (c1 : ℂ) * (r : ℂ) + (c0 : ℂ) = 0 := by
-  have hΔ : c1 ^ 2 ≤ c1 ^ 2 - 4 * c0 := by linarith
-  have hs : c1 ≤ Real.sqrt (c1 ^ 2 - 4 * c0) :=
-    (le_abs_self c1).trans (Real.abs_le_sqrt hΔ)
-  refine ⟨(-c1 + Real.sqrt (c1 ^ 2 - 4 * c0)) / 2, by linarith, ?_⟩
-  have h2 : Real.sqrt (c1 ^ 2 - 4 * c0) ^ 2 = c1 ^ 2 - 4 * c0 :=
-    Real.sq_sqrt (by nlinarith [sq_nonneg c1])
-  have : ((-c1 + Real.sqrt (c1 ^ 2 - 4 * c0)) / 2) ^ 2 +
-      c1 * ((-c1 + Real.sqrt (c1 ^ 2 - 4 * c0)) / 2) + c0 = 0 := by
-    nlinarith [h2]
-  exact_mod_cast this
-
 /-- **The Hopf spectrum** (Theorems 2, 3 and 4 of the source): if the eigenvalues of `L` on the
 imaginary axis are exactly the pair `± i ω` and all others lie in the open left half-plane, then
 `c₀(kᵢ) > 0` for all modes, the pair comes from the lowest mode `k₀` (`c₁(k₀) = 0`: the critical
-value of the bifurcation parameter is determined by `c₁(k₀) = 0`) and `c₀(k₀) = ω²`. -/
+value of the bifurcation parameter is determined by `c₁(k₀) = 0`) and `c₀(k₀) = ω²`, so `± i ω`
+are the roots of `λ² + ω²`, the quadratic of the mode `k₀`. -/
 theorem hopf_spectrum {kSq : ℕ → ℝ} (hk : StrictMono kSq) {ω : ℝ} (h : p.IsHopfPair kSq ω) :
     (∀ i, 0 < p.c0 (kSq i)) ∧ p.c1 (kSq 0) = 0 ∧ p.c0 (kSq 0) = ω ^ 2 := by
   obtain ⟨hω, hp, hm, hrest⟩ := h
-  have hne1 : ∀ r : ℝ, (r : ℂ) ≠ (ω : ℂ) * I := fun r hr =>
-    hω.ne' (by simpa using (congrArg Complex.im hr).symm)
-  have hne2 : ∀ r : ℝ, (r : ℂ) ≠ -((ω : ℂ) * I) := fun r hr =>
-    hω.ne' (by simpa using congrArg Complex.im hr)
+  -- a root with nonnegative real part is `± i ω`, so its mode has `c₀ = ω²`
+  have hpair : ∀ (i : ℕ) (l : ℂ), IsCharRoot (-p.c1 (kSq i)) (p.c0 (kSq i)) l → 0 ≤ l.re →
+      l = (ω : ℂ) * I ∨ l = -((ω : ℂ) * I) := by
+    intro i l hl hre
+    by_contra hc
+    obtain ⟨hc1, hc2⟩ := not_or.1 hc
+    have := hrest l ((p.mem_spectrum_iff kSq l).2 ⟨i, (isCharRoot_iff _ _ _).1 hl⟩) hc1 hc2
+    linarith
+  have hroot : ∀ (i : ℕ) (l : ℂ), IsCharRoot (-p.c1 (kSq i)) (p.c0 (kSq i)) l → l.re = 0 →
+      p.c0 (kSq i) = l.im ^ 2 ∧ p.c1 (kSq i) * l.im = 0 := by
+    intro i l hl hre
+    have h1 := hl.re_im
+    rw [hre] at h1
+    constructor <;> nlinarith [h1.1, h1.2]
   refine ⟨fun i => ?_, ?_⟩
   · by_contra hc
-    obtain ⟨r, hr0, hr⟩ := exists_root_nonneg (p.c1 (kSq i)) (p.c0 (kSq i)) (not_lt.1 hc)
-    have := hrest (r : ℂ) ⟨i, hr⟩ (hne1 r) (hne2 r)
-    simp at this
-    linarith
+    obtain ⟨z, hz, -, -, hz3⟩ := exists_isCharRoot (-p.c1 (kSq i)) (p.c0 (kSq i))
+    have hz0 := hz3 (not_lt.1 hc)
+    rcases hpair i z hz hz0 with rfl | rfl
+    · have := (hroot i _ hz (by simp)).1
+      simp at this
+      nlinarith [sq_pos_of_pos hω]
+    · have := (hroot i _ hz (by simp)).1
+      simp at this
+      nlinarith [sq_pos_of_pos hω]
   -- the pair comes from some mode `i₀`
-  obtain ⟨i₀, hi₀⟩ := hp
+  obtain ⟨i₀, hi₀⟩ := (p.mem_spectrum_iff kSq _).1 hp
   have hre : p.c0 (kSq i₀) = ω ^ 2 ∧ p.c1 (kSq i₀) = 0 := by
-    have h1 := congrArg Complex.re hi₀
-    have h2 := congrArg Complex.im hi₀
-    simp [pow_two] at h1 h2
-    refine ⟨by linarith, ?_⟩
-    exact h2.resolve_right hω.ne'
+    have him : ((ω : ℂ) * I).im = ω := by simp
+    have := hroot i₀ ((ω : ℂ) * I) ((isCharRoot_iff _ _ _).2 hi₀) (by simp)
+    rw [him] at this
+    exact ⟨this.1, (mul_eq_zero.1 this.2).resolve_right hω.ne'⟩
   -- the lowest mode has `c₁ ≥ 0`
   have hc0 : 0 ≤ p.c1 (kSq 0) := by
     by_contra hc
-    obtain ⟨l, hl, hlre⟩ := exists_root_re_pos (p.c1 (kSq 0)) (p.c0 (kSq 0)) (not_le.1 hc)
-    have hlt := hrest l ⟨0, hl⟩
-    by_cases h1 : l = (ω : ℂ) * I
-    · rw [h1] at hlre
-      simp at hlre
-    · by_cases h2 : l = -((ω : ℂ) * I)
-      · rw [h2] at hlre
-        simp at hlre
-      · linarith [hlt h1 h2]
+    obtain ⟨z, hz, hz2, -, -⟩ := exists_isCharRoot (-p.c1 (kSq 0)) (p.c0 (kSq 0))
+    have hzre : 0 < z.re := by linarith
+    rcases hpair 0 z hz hzre.le with rfl | rfl <;> simp at hzre
   have hmono : p.c1 (kSq 0) ≤ p.c1 (kSq i₀) := by
     have := hk.monotone (Nat.zero_le i₀)
     simp only [c1]
@@ -287,11 +287,29 @@ theorem trace_eq_zero_of_same_critical_value {kSq : ℕ → ℝ} (hk : StrictMon
   have := (P ε).c1_withCoordinator g11 g12 g21 g22 (kSq 0)
   linarith [e₀.2.1, e₁.2.1]
 
-/-- **The Hopf critical value is the same with and without the coordinator if and only if the
-coordinator is traceless** (Theorem 1 of the source): if the original system (`F = 0`) undergoes
-the Hopf bifurcation at `ε₀` and the system with the coordinator `G` at `ε₁`, and the value of the
-parameter at which `c₁(k₀) = 0` is unique (`hunique`, which the source and the page use implicitly
-in speaking of "the critical value"), then `ε₀ = ε₁` if and only if `g₁₁ + g₂₂ = 0`. -/
+/-- **The Hopf critical values are the same with and without the coordinator if and only if the
+coordinator is traceless** (Theorem 1 of the source, "the Hopf bifurcation always occurs at the
+same system parameters if and only if `f₁₁ + f₂₂ = 0`"): if the original system (`F = 0`) satisfies
+the Hopf condition at some `ε₀`, the parameter values at which `c₁(k₀) = 0` are the same for the
+original system and for the system with the coordinator `G` if and only if `g₁₁ + g₂₂ = 0`. -/
+theorem hopf_critical_set {kSq : ℕ → ℝ} (hk : StrictMono kSq) (P : ℝ → Params)
+    (g11 g12 g21 g22 : ℝ) {ε₀ ω₀ : ℝ} (h₀ : ((P ε₀).withCoordinator 0 0 0 0).IsHopfPair kSq ω₀) :
+    (∀ ε, ((P ε).withCoordinator g11 g12 g21 g22).c1 (kSq 0) = 0 ↔
+      ((P ε).withCoordinator 0 0 0 0).c1 (kSq 0) = 0) ↔ g11 + g22 = 0 := by
+  have e₀ := ((P ε₀).withCoordinator 0 0 0 0).hopf_spectrum hk h₀
+  constructor
+  · intro h
+    have h1 := (h ε₀).2 e₀.2.1
+    have := (P ε₀).c1_withCoordinator g11 g12 g21 g22 (kSq 0)
+    linarith
+  · intro ht ε
+    rw [(P ε).c1_withCoordinator g11 g12 g21 g22 (kSq 0)]
+    constructor <;> intro h <;> linarith
+
+/-- **The pairwise form of Theorem 1** (derived here): if the original system (`F = 0`) satisfies
+the Hopf condition at `ε₀` and the system with the coordinator `G` at `ε₁`, and the value of the
+parameter at which `c₁(k₀) = 0` is unique (`hunique`: without it the two systems can be critical at
+different zeros of `c₁(k₀)`), then `ε₀ = ε₁` if and only if `g₁₁ + g₂₂ = 0`. -/
 theorem hopf_critical_values {kSq : ℕ → ℝ} (hk : StrictMono kSq) (P : ℝ → Params)
     (g11 g12 g21 g22 : ℝ)
     (hunique : ∀ ε ε' : ℝ, ((P ε).withCoordinator 0 0 0 0).c1 (kSq 0) = 0 →
@@ -323,7 +341,8 @@ theorem continuousAt_omegaSq {P : ℝ → Params} {ε : ℝ} (h : ContinuousAtDa
   fun_prop
 
 /-- **The eigenvalues near the critical value** (equation (13) of the source): for a family of
-systems with continuous data and a traceless coordinator, if the system at `ε₀` satisfies the Hopf
+systems with continuous data (`ContinuousAtData`, which makes the source's "for `ε` sufficiently
+close to `ε*`" explicit) and a traceless coordinator, if the system at `ε₀` satisfies the Hopf
 condition, then for `ε` near `ε₀` the roots of the quadratic of the lowest mode are exactly
 `μ(ε) ± i ω(ε)` with `ω(ε) = √(-(a₁₂ + f₁₂)(a₂₁ + f₂₁) - ξ²) > 0`. -/
 theorem eventually_eigenvalues_iff {kSq : ℕ → ℝ} (hk : StrictMono kSq) (P : ℝ → Params) {ε₀ ω : ℝ}

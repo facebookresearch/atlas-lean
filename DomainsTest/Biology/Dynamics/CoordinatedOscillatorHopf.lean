@@ -68,14 +68,16 @@ private lemma isHopfPair_sys {s : ℝ} (hs : s ^ 2 < 1) :
   have hsq : ((Real.sqrt (1 - s ^ 2) : ℝ) : ℂ) ^ 2 = ((1 - s ^ 2 : ℝ) : ℂ) := by
     rw [← Complex.ofReal_pow, Real.sq_sqrt hpos.le]
   push_cast at hsq
-  refine ⟨hω, ⟨0, ?_⟩, ⟨0, ?_⟩, fun l ⟨i, hi⟩ h1 h2 => ?_⟩
+  refine ⟨hω, (Params.mem_spectrum_iff _ _ _).2 ⟨0, ?_⟩, (Params.mem_spectrum_iff _ _ _).2 ⟨0, ?_⟩,
+    fun l hl h1 h2 => ?_⟩
   · simp only [sys_c1, sys_c0, neumann]
     push_cast
     linear_combination ((Real.sqrt (1 - s ^ 2) : ℝ) : ℂ) ^ 2 * Complex.I_sq - hsq
   · simp only [sys_c1, sys_c0, neumann]
     push_cast
     linear_combination ((Real.sqrt (1 - s ^ 2) : ℝ) : ℂ) ^ 2 * Complex.I_sq - hsq
-  · simp only [sys_c1, sys_c0, neumann] at hi
+  · obtain ⟨i, hi⟩ := (Params.mem_spectrum_iff _ _ _).1 hl
+    simp only [sys_c1, sys_c0, neumann] at hi
     push_cast at hi
     have key : (l + ((i : ℂ) ^ 2 - ((Real.sqrt (1 - s ^ 2) : ℝ) : ℂ) * I)) *
         (l + ((i : ℂ) ^ 2 + ((Real.sqrt (1 - s ^ 2) : ℝ) : ℂ) * I)) = 0 := by
@@ -104,7 +106,7 @@ private lemma isHopfPair_congr {p q : Params} (h1 : ∀ k, p.c1 k = q.c1 k)
     (h0 : ∀ k, p.c0 k = q.c0 k) {ω : ℝ} : p.IsHopfPair neumann ω → q.IsHopfPair neumann ω := by
   have hs : p.spectrum neumann = q.spectrum neumann := by
     ext l
-    simp only [Params.spectrum, Set.mem_ofPred_eq, h1, h0]
+    simp only [Params.mem_spectrum_iff, h1, h0]
   intro h
   rw [Params.IsHopfPair, ← hs]
   exact h
@@ -164,6 +166,30 @@ example : (0 : ℝ) = 0 ↔ (1 / 2 : ℝ) + (-1 / 2) = 0 := by
       (fun k => by simp [Params.c1, Params.withCoordinator, sys])
       (fun k => by simp [Params.c0, Params.withCoordinator, sys]) isHopfPair_coord)
   exact h
+
+/-- The set form of Theorem 1: for the family `a₁₁ = ε`, the zeros of `c₁(k₀)` are the same with
+and without the coordinator `diag (1/2, -1/2)`, because it is traceless
+(`hopf_critical_set`); with the non-traceless coordinator `diag (1, 0)` they differ. -/
+example : (∀ ε : ℝ, (({ sys 0 with a11 := ε } : Params).withCoordinator (1 / 2) 0 0
+        (-1 / 2)).c1 (neumann 0) = 0 ↔
+      (({ sys 0 with a11 := ε } : Params).withCoordinator 0 0 0 0).c1 (neumann 0) = 0) ↔
+    (1 / 2 : ℝ) + (-1 / 2) = 0 :=
+  Params.hopf_critical_set neumann_strictMono (fun ε => { sys 0 with a11 := ε }) (1 / 2) 0 0
+    (-1 / 2) (ε₀ := 0) (ω₀ := Real.sqrt (1 - (0 : ℝ) ^ 2))
+    (isHopfPair_congr (p := sys 0) (fun k => by simp [Params.c1, Params.withCoordinator, sys])
+      (fun k => by simp [Params.c0, Params.withCoordinator, sys])
+      (isHopfPair_sys (s := 0) (by norm_num)))
+
+example : ¬ (∀ ε : ℝ, (({ sys 0 with a11 := ε } : Params).withCoordinator 1 0 0 0).c1
+        (neumann 0) = 0 ↔
+      (({ sys 0 with a11 := ε } : Params).withCoordinator 0 0 0 0).c1 (neumann 0) = 0) := by
+  intro h
+  have h2 := (Params.hopf_critical_set neumann_strictMono (fun ε => { sys 0 with a11 := ε }) 1 0 0 0
+    (ε₀ := 0) (ω₀ := Real.sqrt (1 - (0 : ℝ) ^ 2))
+    (isHopfPair_congr (p := sys 0) (fun k => by simp [Params.c1, Params.withCoordinator, sys])
+      (fun k => by simp [Params.c0, Params.withCoordinator, sys])
+      (isHopfPair_sys (s := 0) (by norm_num)))).1 h
+  norm_num at h2
 
 /-- Near `ε = 0` the eigenvalues of the lowest mode of the coordinated family `a₁₁ = ε` are
 `μ(ε) ± i ω(ε)` with `ω(ε)² > 0` (`eventually_eigenvalues_iff`; the hypotheses are satisfiable). -/
