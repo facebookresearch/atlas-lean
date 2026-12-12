@@ -12,3 +12,4 @@ Riemann zeta and xi, Dirichlet characters and L-functions, Dedekind and Artin L-
 - [Tate's local functional equation](tate-local-functional-equation.md)
 - [Quadratic twists with nonvanishing central value](nonvanishing-of-quadratic-twists-at-the-central-point.md)
 - [Root number and parity](root-number-and-parity/README.md)
+- [Special values of L-functions and period conjectures](special-values-of-l-functions/README.md)
