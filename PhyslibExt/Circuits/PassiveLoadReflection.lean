@@ -123,21 +123,25 @@ theorem one_sub_norm_sq_reflectionCoefficient (ZL : ℂ) (Z0 : ℝ)
     sub_mul, one_mul, div_mul_cancel₀ _ (ne_of_gt hD2)]
   exact hsq
 
+/-- For `Z0 > 0` and `ZL + Z0 ≠ 0`, `1 - |Gamma| ^ 2 = c * Re ZL` with the positive
+factor `c = 4 * Z0 / |ZL + Z0| ^ 2`. -/
+private lemma one_sub_norm_sq_reflectionCoefficient_eq_pos_mul (ZL : ℂ) (Z0 : ℝ)
+    (hZ0 : 0 < Z0) (hsum : ZL + (Z0 : ℂ) ≠ 0) :
+    0 < 4 * Z0 / ‖ZL + (Z0 : ℂ)‖ ^ 2 ∧
+      1 - ‖reflectionCoefficient ZL Z0‖ ^ 2 = 4 * Z0 / ‖ZL + (Z0 : ℂ)‖ ^ 2 * ZL.re := by
+  have hD2 : (0:ℝ) < ‖ZL + (Z0 : ℂ)‖ ^ 2 := sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hsum)
+  refine ⟨div_pos (by linarith) hD2, ?_⟩
+  rw [one_sub_norm_sq_reflectionCoefficient ZL Z0 hsum,
+    mul_div_right_comm (4 * Z0) ZL.re (‖ZL + (Z0 : ℂ)‖ ^ 2)]
+
 /-- For real `Z0 > 0` and `ZL + Z0 != 0`,
 `‖(ZL - Z0) / (ZL + Z0)‖ <= 1` if and only if `Re ZL >= 0`. -/
 theorem norm_reflection_le_one_iff (ZL : ℂ) (Z0 : ℝ) (hZ0 : 0 < Z0)
     (hsum : ZL + (Z0 : ℂ) ≠ 0) :
     ‖(ZL - (Z0 : ℂ)) / (ZL + (Z0 : ℂ))‖ ≤ 1 ↔ 0 ≤ ZL.re := by
   change ‖reflectionCoefficient ZL Z0‖ ≤ 1 ↔ 0 ≤ ZL.re
-  have hD : ‖ZL + (Z0 : ℂ)‖ ≠ 0 := norm_ne_zero_iff.mpr hsum
-  have hD2 : (0:ℝ) < ‖ZL + (Z0 : ℂ)‖ ^ 2 := sq_pos_of_ne_zero hD
-  have h4Z0 : (0:ℝ) < 4 * Z0 := by linarith
-  have hid := one_sub_norm_sq_reflectionCoefficient ZL Z0 hsum
-  have hnn : (0:ℝ) ≤ ‖reflectionCoefficient ZL Z0‖ := norm_nonneg _
-  have hsq1 : ‖reflectionCoefficient ZL Z0‖ ≤ 1
-      ↔ ‖reflectionCoefficient ZL Z0‖^2 ≤ 1 := (sq_le_one_iff₀ hnn).symm
-  rw [hsq1, ← sub_nonneg, hid, le_div_iff₀ hD2, zero_mul,
-    mul_nonneg_iff_of_pos_left h4Z0]
+  obtain ⟨hc, hid⟩ := one_sub_norm_sq_reflectionCoefficient_eq_pos_mul ZL Z0 hZ0 hsum
+  rw [← sq_le_one_iff₀ (norm_nonneg _), ← sub_nonneg, hid, mul_nonneg_iff_of_pos_left hc]
 
 /-- The passivity criterion stated with `reflectionCoefficient`, for `Z0 > 0` and
 `ZL + Z0 ≠ 0`. -/
@@ -150,57 +154,23 @@ theorem norm_reflectionCoefficient_le_one_iff (ZL : ℂ) (Z0 : ℝ) (hZ0 : 0 < Z
 lemma norm_reflectionCoefficient_lt_one_iff (ZL : ℂ) (Z0 : ℝ) (hZ0 : 0 < Z0)
     (hsum : ZL + (Z0 : ℂ) ≠ 0) :
     ‖reflectionCoefficient ZL Z0‖ < 1 ↔ 0 < ZL.re := by
-  have hD : ‖ZL + (Z0 : ℂ)‖ ≠ 0 := norm_ne_zero_iff.mpr hsum
-  have hD2 : (0:ℝ) < ‖ZL + (Z0 : ℂ)‖ ^ 2 := sq_pos_of_ne_zero hD
-  have h4Z0 : (0:ℝ) < 4 * Z0 := by linarith
-  have hid := one_sub_norm_sq_reflectionCoefficient ZL Z0 hsum
-  have hnn : (0:ℝ) ≤ ‖reflectionCoefficient ZL Z0‖ := norm_nonneg _
-  have hsq1 : ‖reflectionCoefficient ZL Z0‖ < 1
-      ↔ ‖reflectionCoefficient ZL Z0‖^2 < 1 := (sq_lt_one_iff₀ hnn).symm
-  rw [hsq1, ← sub_pos, hid, lt_div_iff₀ hD2, zero_mul,
-    mul_pos_iff_of_pos_left h4Z0]
+  obtain ⟨hc, hid⟩ := one_sub_norm_sq_reflectionCoefficient_eq_pos_mul ZL Z0 hZ0 hsum
+  rw [← sq_lt_one_iff₀ (norm_nonneg _), ← sub_pos, hid, mul_pos_iff_of_pos_left hc]
 
 /-- Lossless boundary: for `Z0 > 0` and `ZL + Z0 ≠ 0`, `|Gamma| = 1` if and only if
 `Re ZL = 0`. -/
 lemma norm_reflectionCoefficient_eq_one_iff (ZL : ℂ) (Z0 : ℝ) (hZ0 : 0 < Z0)
     (hsum : ZL + (Z0 : ℂ) ≠ 0) :
     ‖reflectionCoefficient ZL Z0‖ = 1 ↔ ZL.re = 0 := by
-  have hnn : (0:ℝ) ≤ ‖reflectionCoefficient ZL Z0‖ := norm_nonneg _
-  have hsq1 : ‖reflectionCoefficient ZL Z0‖ ^ 2 = 1
-      ↔ ‖reflectionCoefficient ZL Z0‖ = 1 := by
-    rw [sq_eq_one_iff]
-    constructor
-    · rintro (h | h)
-      · exact h
-      · linarith
-    · intro h
-      exact Or.inl h
-  have hid := one_sub_norm_sq_reflectionCoefficient ZL Z0 hsum
-  have hD2 : (0:ℝ) < ‖ZL + (Z0 : ℂ)‖ ^ 2 :=
-    sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hsum)
-  have h4Z0 : (0:ℝ) < 4 * Z0 := by linarith
-  have hsub : (1:ℝ) - ‖reflectionCoefficient ZL Z0‖^2 = 0
-      ↔ ‖reflectionCoefficient ZL Z0‖^2 = 1 := by
-    constructor <;> intro h <;> linarith
-  rw [← hsq1, ← hsub, hid, div_eq_zero_iff, mul_eq_zero]
-  simp [ne_of_gt hD2, ne_of_gt h4Z0]
+  obtain ⟨hc, hid⟩ := one_sub_norm_sq_reflectionCoefficient_eq_pos_mul ZL Z0 hZ0 hsum
+  rw [← pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero, eq_comm, ← sub_eq_zero, hid,
+    mul_eq_zero, or_iff_right hc.ne']
 
 /-- Active loads: for `Z0 > 0` and `ZL + Z0 ≠ 0`, `|Gamma| > 1` if and only if `Re ZL < 0`. -/
 lemma one_lt_norm_reflectionCoefficient_iff (ZL : ℂ) (Z0 : ℝ) (hZ0 : 0 < Z0)
     (hsum : ZL + (Z0 : ℂ) ≠ 0) :
     1 < ‖reflectionCoefficient ZL Z0‖ ↔ ZL.re < 0 := by
-  have hle := norm_reflectionCoefficient_le_one_iff ZL Z0 hZ0 hsum
-  constructor
-  · intro hlt
-    by_contra hcon
-    have hnn : (0:ℝ) ≤ ZL.re := not_lt.mp hcon
-    have := hle.mpr hnn
-    linarith
-  · intro hlt
-    by_contra hcon
-    have hle' : ‖reflectionCoefficient ZL Z0‖ ≤ 1 := not_lt.mp hcon
-    have := hle.mp hle'
-    linarith
+  rw [← not_le, norm_reflectionCoefficient_le_one_iff ZL Z0 hZ0 hsum, not_le]
 
 /-! ## B. Wave reflection and load power -/
 
@@ -349,24 +319,19 @@ lemma reflectionCoefficient_ofReal (R Z0 : ℝ) :
   simp only [reflectionCoefficient, resistiveReflection, Complex.ofReal_div, Complex.ofReal_sub,
     Complex.ofReal_add]
 
+/-- The complex coefficient of a real load `R` has norm `|Gamma_R|`. -/
+private lemma norm_reflectionCoefficient_ofReal (R Z0 : ℝ) :
+    ‖reflectionCoefficient (R : ℂ) Z0‖ = |resistiveReflection R Z0| := by
+  rw [reflectionCoefficient_ofReal, Complex.norm_real, Real.norm_eq_abs]
+
 /-- Resistive criterion: for `Z0 > 0` and `R + Z0 ≠ 0`, `|Gamma_R| <= 1` if and only if
 `R >= 0`. -/
 theorem abs_resistiveReflection_le_one_iff (R Z0 : ℝ) (hZ0 : 0 < Z0)
     (hsum : R + Z0 ≠ 0) :
     |resistiveReflection R Z0| ≤ 1 ↔ 0 ≤ R := by
-  have hpos : 0 < |R + Z0| := abs_pos.mpr hsum
-  have h4Z0 : (0:ℝ) < 4 * Z0 := by linarith
-  unfold resistiveReflection
-  rw [abs_div, div_le_one hpos, abs_le_iff_mul_self_le]
-  constructor
-  · intro h
-    have hsub : (R + Z0) * (R + Z0) - (R - Z0) * (R - Z0) = 4 * R * Z0 := by ring
-    have h4' : (0:ℝ) ≤ (4 * Z0) * R := by linarith
-    exact (mul_nonneg_iff_of_pos_left h4Z0).mp h4'
-  · intro hR
-    have hsub : (R + Z0) * (R + Z0) - (R - Z0) * (R - Z0) = 4 * R * Z0 := by ring
-    have hnn : (0:ℝ) ≤ 4 * R * Z0 := by positivity
-    linarith
+  have hsumC : (R : ℂ) + (Z0 : ℂ) ≠ 0 := by exact_mod_cast hsum
+  rw [← norm_reflectionCoefficient_ofReal,
+    norm_reflectionCoefficient_le_one_iff (R : ℂ) Z0 hZ0 hsumC, Complex.ofReal_re]
 
 /-- Instantaneous real reflection at a resistive load: for `Z0 > 0` and `R + Z0 ≠ 0`, if at
 every time the load voltage is `vplus t + vminus t`, the load current is
@@ -411,11 +376,10 @@ lemma reflectionCoefficient_short (Z0 : ℝ) (hZ0 : 0 < Z0) :
 lemma abs_resistiveReflection_lt_one_of_pos (R Z0 : ℝ) (hZ0 : 0 < Z0)
     (hR : 0 < R) :
     |resistiveReflection R Z0| < 1 := by
-  have hsum : R + Z0 ≠ 0 := ne_of_gt (add_pos hR hZ0)
-  have hpos : 0 < |R + Z0| := abs_pos.mpr hsum
-  unfold resistiveReflection
-  rw [abs_div, div_lt_one hpos, abs_of_pos (add_pos hR hZ0), abs_lt]
-  constructor <;> linarith
+  have hsumC : (R : ℂ) + (Z0 : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt (add_pos hR hZ0)
+  rw [← norm_reflectionCoefficient_ofReal,
+    norm_reflectionCoefficient_lt_one_iff (R : ℂ) Z0 hZ0 hsumC, Complex.ofReal_re]
+  exact hR
 
 /-- For `Z0 > 0`, a pure reactance `ZL = i * X` gives `|Gamma| = 1`; the denominator is
 automatically nonzero. -/
