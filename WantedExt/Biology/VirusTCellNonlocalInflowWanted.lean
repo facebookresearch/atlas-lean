@@ -193,6 +193,14 @@ def IsWeakSolution (T : ℝ) (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point 
     IntegrableOn u₀ p.Ω ∧ IntegrableOn v₀ p.Ω ∧
     ∀ φ : ℝ × Point d → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
       tsupport φ ⊆ Set.Iio T ×ˢ (Set.univ : Set (Point d)) →
+      IntegrableOn (fun q : ℝ × Point d => -(u q.1 q.2 * fderiv ℝ φ q (1, 0)) -
+        (u q.1 q.2 * p.growth (u q.1 q.2) - p.γ * u q.1 q.2 * v q.1 q.2) * φ q +
+        p.α * pairing (gu q.1 q.2) (gradOf (fun z' => φ (q.1, z')) q.2))
+        (Set.Ioo 0 T ×ˢ p.Ω) ∧
+      IntegrableOn (fun q : ℝ × Point d => -(v q.1 q.2 * fderiv ℝ φ q (1, 0)) -
+        (p.inflow (u q.1) q.2 - p.η * (1 - u q.1 q.2) * v q.1 q.2) * φ q +
+        p.β * pairing (gv q.1 q.2) (gradOf (fun z' => φ (q.1, z')) q.2))
+        (Set.Ioo 0 T ×ˢ p.Ω) ∧
       ((∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(u t z * fderiv ℝ φ (t, z) (1, 0)) -
         (u t z * p.growth (u t z) - p.γ * u t z * v t z) * φ (t, z) +
         p.α * pairing (gu t z) (gradOf (fun z' => φ (t, z')) z))) =
@@ -221,22 +229,23 @@ theorem_wanted Params.bounds_of_weakSolution {d : ℕ} (p : Params d) (T : ℝ) 
     ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T), ∀ᵐ z ∂volume.restrict p.Ω,
       u t z ∈ Set.Icc (0 : ℝ) 1 ∧ 0 ≤ v t z
 
-/-- **A virus above its capacity falls below it in finite time.** For a weak solution whose
-initial virus density is nonnegative and bounded and whose initial T-cell density is
-nonnegative, there is a time after which the virus is at most its capacity at almost every point
-of the domain.
+/-- **A virus above its capacity falls below it in finite time.** For a solution on every time
+interval whose initial virus density is nonnegative and bounded and whose initial T-cell density
+is nonnegative, there is a time after which the virus is at most its capacity at almost every
+later time and almost every point of the domain. The time comes from the dynamics, so the
+statement is for a solution defined on every interval.
 
 Source: Cordula Reisch and Dirk Langemann, "Longterm existence of solutions of a reaction
 diffusion system with non-local terms modeling an immune response — an interpretation-orientated
 proof", arXiv:2008.01435, published as Partial Differential Equations in Applied Mathematics 6
 (2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.1,
 Corollary 9. -/
-theorem_wanted Params.eventually_le_one {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
+theorem_wanted Params.eventually_le_one {d : ℕ} (p : Params d)
     (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hsol : ∀ T : ℝ, 0 < T → p.IsWeakSolution T u₀ v₀ u v gu gv)
     (hu₀ : ∃ M, ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) M)
     (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z) :
-    ∃ t₁ ∈ Set.Ico (0 : ℝ) T, ∀ᵐ t ∂volume.restrict (Set.Ioo t₁ T),
+    ∃ t₁ : ℝ, 0 ≤ t₁ ∧ ∀ᵐ t ∂volume.restrict (Set.Ioi t₁),
       ∀ᵐ z ∂volume.restrict p.Ω, u t z ≤ 1
 
 /-- **The totals stay in the trapezoid.** For a weak solution whose initial totals satisfy
@@ -259,41 +268,42 @@ theorem_wanted Params.totals_mem_trapezoid {d : ℕ} (p : Params d) (T : ℝ) (h
     ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T),
       (p.totalVirus (u t), p.totalCells (v t)) ∈ p.trapezoid
 
-/-- **The immune response stays bounded in the mean square.** For such a weak solution the `L²`
-norm of the T-cell density over the domain is bounded, uniformly in time.
+/-- **The immune response stays bounded in the mean square.** For such a solution on every time
+interval the `L²` norm of the T-cell density over the domain is bounded by one constant,
+uniformly in time.
 
 Source: Cordula Reisch and Dirk Langemann, "Longterm existence of solutions of a reaction
 diffusion system with non-local terms modeling an immune response — an interpretation-orientated
 proof", arXiv:2008.01435, published as Partial Differential Equations in Applied Mathematics 6
 (2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.2,
 Theorem 16. -/
-theorem_wanted Params.exists_l2_bound {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
+theorem_wanted Params.exists_l2_bound {d : ℕ} (p : Params d)
     (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hsol : ∀ T : ℝ, 0 < T → p.IsWeakSolution T u₀ v₀ u v gu gv)
     (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
     (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z)
     (hstart : (p.totalVirus u₀, p.totalCells v₀) ∈ p.trapezoid) :
-    ∃ C : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T), ∫ z in p.Ω, v t z ^ 2 ≤ C
+    ∃ C : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioi (0 : ℝ)), ∫ z in p.Ω, v t z ^ 2 ≤ C
 
-/-- **The immune response stays bounded pointwise.** For such a weak solution, whose initial
-T-cell density is also essentially bounded, the T-cell density is bounded by a finite `v_max` at
-almost every time and almost every point, so the solution exists for all time: the hypotheses of
-the local existence theorem, that `u` and `v` stay bounded, are met on every bounded time
-interval.
+/-- **The immune response stays bounded pointwise.** For such a solution on every time interval,
+whose initial T-cell density is also essentially bounded, the T-cell density is bounded by one
+finite `v_max` at almost every time and almost every point. With the bound on the virus this is
+what the source's local existence theorem needs of a solution to continue, so nothing blows
+up.
 
 Source: Cordula Reisch and Dirk Langemann, "Longterm existence of solutions of a reaction
 diffusion system with non-local terms modeling an immune response — an interpretation-orientated
 proof", arXiv:2008.01435, published as Partial Differential Equations in Applied Mathematics 6
 (2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.3, Lemma 22 and
 Theorem 23, which bound the solution by the maximum of the initial data plus a constant. -/
-theorem_wanted Params.exists_linfty_bound {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
+theorem_wanted Params.exists_linfty_bound {d : ℕ} (p : Params d)
     (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hsol : ∀ T : ℝ, 0 < T → p.IsWeakSolution T u₀ v₀ u v gu gv)
     (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
     (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z)
     (hv₀bdd : ∃ C : ℝ, ∀ᵐ z ∂volume.restrict p.Ω, v₀ z ≤ C)
     (hstart : (p.totalVirus u₀, p.totalCells v₀) ∈ p.trapezoid) :
-    ∃ vmax : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T), ∀ᵐ z ∂volume.restrict p.Ω,
+    ∃ vmax : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioi (0 : ℝ)), ∀ᵐ z ∂volume.restrict p.Ω,
       v t z ≤ vmax
 
 end WantedExt.Biology.VirusTCellNonlocalInflowWanted
