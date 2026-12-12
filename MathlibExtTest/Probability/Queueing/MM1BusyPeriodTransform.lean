@@ -50,3 +50,19 @@ example : root 1 2 1 = 2 / (2 + (1 + 1 - 1 * root 1 2 1)) :=
 example (s : ℝ) (hs : 0 ≤ s) : lst (Measure.dirac (3 : ℝ)) s ∈ Icc (0 : ℝ) 1 :=
   lst_mem_Icc ((ae_dirac_iff (measurableSet_le measurable_const measurable_id)).mpr
     (by norm_num)) hs
+
+-- Selection through the busy equation: with `λ = 1`, `μ = 2`, `s = 0`, any `x ∈ [0, 1]` with
+-- `x = 2 / (2 + (0 + 1 − x))` is the transform root, which is `1`.
+example {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (he : x = 2 / (2 + (0 + 1 - 1 * x))) : x = 1 := by
+  have hq := (busy_equation_iff_quadratic one_pos two_pos le_rfl hx).mp he
+  have hr := eq_root_of_quadratic one_pos (by norm_num) le_rfl hx hq
+  have h0 : root 1 2 0 = 1 := by
+    unfold root
+    have : √((0 + 1 + 2 : ℝ) ^ 2 - 4 * 1 * 2) = 1 := by norm_num
+    rw [this]; norm_num
+  rw [hr, h0]
+
+-- Without `λ < μ` boundedness does not select: with `λ = 2`, `μ = 1`, `s = 0`, both `1/2` and `1`
+-- lie in `[0, 1]` and solve `x = 1 / (1 + (0 + 2 − 2x))`.
+example : (1 / 2 : ℝ) = 1 / (1 + (0 + 2 - 2 * (1 / 2))) ∧ (1 : ℝ) = 1 / (1 + (0 + 2 - 2 * 1)) := by
+  norm_num
