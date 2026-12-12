@@ -22288,7 +22288,7 @@
   "MathlibExt/NumberTheory/ModularForms/ModularPolynomial/DiagonalLeadingTerm": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular functions"},
   "MathlibExt/NumberTheory/ModularForms/ModularPolynomial/JExpansion": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Fourier expansions of modular forms"},
   "MathlibExt/NumberTheory/ModularForms/ModularPolynomial/RealLUnique": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "The modular polynomial"},
-  "MathlibExt/NumberTheory/ModularForms/ModularPolynomialReps": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Degree of a singular modulus"},
+  "MathlibExt/NumberTheory/ModularForms/ModularPolynomialReps": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Coset representatives for the modular polynomial"},
   "MathlibExt/NumberTheory/ModularForms/NebentypusHeckeEigenvalueIntegral": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Fourier expansions of modular forms"},
   "MathlibExt/NumberTheory/ModularForms/NebentypusIntegralLattice": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Fourier expansions of modular forms"},
   "MathlibExt/NumberTheory/ModularForms/NebentypusParity": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular forms and the slash action"},
