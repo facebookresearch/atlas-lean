@@ -7,4 +7,6 @@ For nonnegative values this is the geometric mean of the agents' bundle values.
 
 ## Sources
 
-- W. Li and J. Vondrák, *A constant-factor approximation algorithm for Nash Social Welfare with submodular valuations*, arXiv:2103.10536v2, §2. The definition for all monotone bundle valuations is given here.
+- W. Li and J. Vondrák, *A constant-factor approximation algorithm for Nash Social Welfare with
+  submodular valuations*, arXiv:2103.10536v2, §2 (bundle objective).
+  The definition for all monotone bundle valuations is given here.
