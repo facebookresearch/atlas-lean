@@ -21,7 +21,8 @@ import MathlibExt.AlgebraicTopology.SingularHomology.EilenbergSteenrod
 ## References
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  author's online edition, §2.1, Proposition 2.19, p. 118;
+  author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+  §2.1, Proposition 2.19, p. 118;
   §3.1, p. 201; §3.2, Theorem 3.19, pp. 220–221; §4.2, Examples 4.53–4.54, pp. 381–383.
   Page numbers here are those of that edition.
 -/
@@ -45,7 +46,8 @@ fixed complex normed target induce equal pullbacks on projective-space singular 
 in every nonnegative degree and for every abelian coefficient group.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for the coordinate inclusions in
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for the coordinate inclusions in
 the projective ring calculation, and §3.1, p. 201, for homotopy invariance. Independence
 of the choice of injection, with these coefficient and dimension ranges, is derived here. -/
 theorem projective_pullback_eq (G : AddCommGrpCat.{u}) (k : ℕ) :
@@ -122,7 +124,8 @@ subspace $B$, their projective maps are homotopic as maps of pairs with marked s
 and $\mathbb P(B)$. The restrictions to $A$ need not agree at the endpoints.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for the use of coordinate
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for the use of coordinate
 projective subspaces, and §2.1, Proposition 2.19, p. 118, for homotopies of pairs.
 The existence of this pair homotopy for arbitrary linear inclusions is derived here. -/
 def projectivePairHomotopy :
@@ -137,7 +140,8 @@ pullbacks from projective cohomology relative to $\mathbb P(B)$ to projective co
 relative to $A$ agree in all nonnegative degrees, with arbitrary abelian coefficients.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.1, p. 201, for homotopy invariance of cohomology, and §3.2,
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.1, p. 201, for homotopy invariance of cohomology, and §3.2,
 Theorem 3.19, pp. 220–221, for projective coordinate subspaces. The relative comparison
 for arbitrary projective linear inclusions satisfying the specified condition is derived here. -/
 theorem projective_relative_pullback_eq (G : AddCommGrpCat.{u}) (k : ℕ) :
@@ -163,7 +167,8 @@ are defined relative to the respective complements. In particular the statement 
 a single marked line, even when its two vector representatives differ by a scalar.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for restriction on cohomology
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for restriction on cohomology
 relative to complements of projective coordinate subspaces and of their intersection point.
 Equality for arbitrary supports of projective coincidence is derived here. -/
 theorem supported_pullback_eq (h : EqOn (projectiveMap f hf) (projectiveMap g hg) A)
@@ -192,7 +197,8 @@ mean cohomology relative to the complements, in degree $k\ge0$ with any abelian 
 group. The images of $U$ inside $B$ need not agree.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.2, Theorem 3.19, pp. 220–221, for maps of pairs defined using
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
+§3.2, Theorem 3.19, pp. 220–221, for maps of pairs defined using
 complements of projective coordinate subspaces. The comparison under the equal inverse-image
 condition and for all abelian coefficient groups is derived here. -/
 theorem linearSupport_pullback_eq (U : Submodule ℂ E) (B : Submodule ℂ F)
