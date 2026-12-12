@@ -8,6 +8,6 @@ $P \sigma(h) P^{-1}$ is $r(h)$ for every $h \in H$.
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.6, p. 526 (states, "par un argument standard", that the identity
+  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.6, p. 526 (states, by appeal to a standard argument, that the identity
   representation of the group $G_\ell$ there, of order prime to $\ell$, into $\mathrm{GL}_2(\mathbb{F}_\ell)$ is the reduction of a
   representation into $\mathrm{GL}_2$ over the ring of the valuation $\lambda$); the source does not state this conjugation statement.
