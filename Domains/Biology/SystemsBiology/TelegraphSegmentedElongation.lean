@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Tactic.FieldSimp
@@ -121,15 +121,15 @@ private theorem feed_profile {L : ℕ} (hL : 0 < L) (i : ℕ) (hi : i ≤ L) :
   cases i with
   | zero =>
     simp [gain, profile, loss, Nat.succ_le_of_lt hL]
-    field_simp [hk, hp] <;> ring
+    field_simp [hk, hp]
   | succ i =>
     by_cases h : i + 2 ≤ L
     · simp [gain, profile, loss, hi, h, pow_succ]
-      field_simp [hk, hp] <;> ring
+      field_simp [hk, hp]
     · have e : L = i + 1 := by omega
       subst L
       simp [gain, profile, loss, pow_succ]
-      field_simp [hk, hp, hm] <;> ring
+      field_simp [hk, hp, hm]
 
 /-- **Solution of the stationary mean equations.** For a nonempty chain (`0 < L`), let
 `m` satisfy activation/inactivation balance at zero and input equals loss at each of the
@@ -145,7 +145,7 @@ theorem eq_profile_of_balance {L : ℕ} (hL : 0 < L) (m : ℕ → ℝ)
   induction i with
   | zero =>
     intro _
-    simp only [profile, if_pos rfl]
+    simp only [profile]
     apply (eq_div_iff (add_pos_of_pos_of_nonneg P.su_pos P.sb_nonneg).ne').2
     linarith only [hzero]
   | succ i ih =>
@@ -179,7 +179,7 @@ theorem sum_segment_profile (L : ℕ) :
           · simp [A, μ, hd, P.k_pos.ne']
           · have hμ : μ < 1 := (div_lt_one (add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg)).2
                 (lt_add_of_pos_right _ (lt_of_le_of_ne P.d_nonneg (Ne.symm hd)))
-            rw [geom_sum_of_lt_one hμ L]
+            rw [geom_sum_eq hμ.ne L, ← neg_div_neg_eq (μ ^ L - 1) (μ - 1), neg_sub, neg_sub]
 
 /-- **Vanishing-detachment limit.** With fixed activation, switching, initiation and forward
 rates and a fixed number `L` of segments, the finite sum of segment means tends to
@@ -194,6 +194,161 @@ theorem tendsto_segment_sum (L : ℕ) :
     (P.su / (P.su + P.sb)) * (P.r / P.k) * (P.k / (P.k + d)) ^ (i + 1)) 0 := by
     fun_prop (disch := simp [P.k_pos.ne'])
   simpa [P.k_pos.ne', mul_comm] using hc.tendsto
+
+/-- **Propagation of promoter noise.** On the grid of pairs of coordinates, set `w 0 0 = 1`.
+On an axis each downstream step multiplies by the downstream loss divided by the sum of the
+two losses. In the interior, take the weighted average of the two predecessor values, using
+the respective loss rates as weights. For `i,j > 0` inside the chain, `w i j` includes the
+factor `α` outside the paper's `fᵢⱼ`. This finite recurrence has no singularity at `2α = 1`.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 2 and Appendix B, Eqs. (B.24), (B.28). -/
+noncomputable def weight (L : ℕ) : ℕ → ℕ → ℝ
+  | 0, 0 => 1
+  | i + 1, 0 => P.loss L (i + 1) * P.weight L i 0 / (P.loss L (i + 1) + P.loss L 0)
+  | 0, j + 1 => P.loss L (j + 1) * P.weight L 0 j / (P.loss L 0 + P.loss L (j + 1))
+  | i + 1, j + 1 =>
+      (P.loss L (i + 1) * P.weight L i (j + 1) + P.loss L (j + 1) * P.weight L (i + 1) j) /
+        (P.loss L (i + 1) + P.loss L (j + 1))
+termination_by i j => i + j
+
+private noncomputable def shot (m : ℕ → ℝ) (i j : ℕ) : ℝ :=
+  if i = j ∧ i ≠ 0 then m i else 0
+
+private noncomputable def extra (L i j : ℕ) : ℝ :=
+  P.profile L i * P.profile L j * (P.sb / P.su) * P.weight L i j
+
+/-- **Exact covariance profile.** For `m` the stationary concentration profile, the entry for
+coordinates `i,j` is `mᵢ mⱼ (sb/su) wᵢⱼ` plus `mᵢ` if the coordinates coincide at a
+nonpromoter species. The promoter itself has no Poisson diagonal term. The physical indices
+are zero through `L+1`, with `L ≥ 1`.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4a–f) and Appendix B. -/
+noncomputable def covProfile (L i j : ℕ) : ℝ :=
+  shot (P.profile L) i j + P.extra L i j
+
+/-- **Jump-noise entries at the stationary profile.** On the diagonal the promoter contributes
+the sum of the two switching intensities; for every other coordinate, add its inward and
+outward fluxes. A transfer between neighboring nonpromoter species contributes its negative
+flux to both off-diagonal entries. Initiation does not remove the promoter, so contributes
+no off-diagonal entry. The physical indices are zero through `L+1`, with `L ≥ 1`.
+
+Sources: Filatova, Popović and Grima (2021), §2.1 and §2.2, Eqs. (1), (5), (7). -/
+noncomputable def jumpNoise (L i j : ℕ) : ℝ :=
+  let m := P.profile L
+  (if i = j then
+    if i = 0 then P.sb * m 0 + P.su * (1 - m 0)
+    else P.gain i * m (i - 1) + P.loss L i * m i
+  else 0) - P.gain i * shot m (i - 1) j - P.gain j * shot m i (j - 1)
+
+private theorem extra_balance {L : ℕ} (hL : 0 < L) (i j : ℕ) (hi : i ≤ L + 1)
+    (hj : j ≤ L + 1) :
+    (P.loss L i + P.loss L j) * P.extra L i j =
+      P.gain i * P.extra L (i - 1) j + P.gain j * P.extra L i (j - 1) +
+        (if i = 0 ∧ j = 0 then P.sb * P.profile L 0 + P.su * (1 - P.profile L 0) else 0) := by
+  have hn (a b : ℕ) := (add_pos (P.loss_pos L a) (P.loss_pos L b)).ne'
+  have hz : P.gain 0 = 0 := rfl
+  have cancel (a b t v : ℝ) (h : a + b ≠ 0) : (a + b) * (t * (v / (a + b))) = t * v := by
+    field_simp
+  cases i with
+  | zero =>
+    cases j with
+    | zero =>
+      have hs := (add_pos_of_pos_of_nonneg P.su_pos P.sb_nonneg).ne'
+      simp [extra, weight, gain, profile, loss]
+      field_simp [hs, P.su_pos.ne'] <;> ring
+    | succ j =>
+      have f := P.feed_profile hL j (by omega)
+      simp [extra, hz, weight, cancel _ _ _ _ (hn 0 (j + 1))]
+      linear_combination (P.profile L 0 * (P.sb / P.su) * P.weight L 0 j) * -f
+  | succ i =>
+    have f := P.feed_profile hL i (by omega)
+    cases j with
+    | zero =>
+      simp [extra, hz, weight, cancel _ _ _ _ (hn (i + 1) 0)]
+      linear_combination (P.profile L 0 * (P.sb / P.su) * P.weight L i 0) * -f
+    | succ j =>
+      have g := P.feed_profile hL j (by omega)
+      simp only [extra, Nat.succ_ne_zero, false_and, ite_false, add_zero, Nat.succ_sub_one]
+      rw [weight, cancel _ _ _ _ (hn (i + 1) (j + 1))]
+      linear_combination (P.profile L (j + 1) * (P.sb / P.su) * P.weight L i (j + 1)) * -f +
+        (P.profile L (i + 1) * (P.sb / P.su) * P.weight L (i + 1) j) * -g
+
+private theorem cov_balance {L : ℕ} (hL : 0 < L) (i j : ℕ) (hi : i ≤ L + 1)
+    (hj : j ≤ L + 1) :
+    (P.loss L i + P.loss L j) * P.covProfile L i j =
+      P.gain i * P.covProfile L (i - 1) j + P.gain j * P.covProfile L i (j - 1) +
+        P.jumpNoise L i j := by
+  have e := P.extra_balance hL i j hi hj
+  unfold covProfile jumpNoise
+  dsimp only
+  by_cases h : i = j
+  · subst j
+    cases i with
+    | zero => simpa [shot, gain] using e
+    | succ i =>
+      have f := P.feed_profile hL i (by omega)
+      simp only [shot, if_pos rfl, Nat.succ_ne_zero, not_false_eq_true, and_self,
+        if_true, if_false, false_and, add_zero, Nat.succ_sub_one] at e ⊢
+      linear_combination e - f
+  · have h' : ¬(i = 0 ∧ j = 0) := fun k => h (k.1.trans k.2.symm)
+    simp only [shot, h, false_and, if_false, zero_add, h', add_zero] at e ⊢
+    linear_combination e
+
+/-- **Unique solution of the entrywise Lyapunov equation.** With `L ≥ 1` segments, an array
+`C` satisfies `J C + C Jᵀ + D = 0` on the physical square if and only if every entry there is
+the covariance profile. Here `J` has diagonal `-loss i` and subdiagonal `gain i`, and `D`
+is the jump-noise array. No symmetry assumption on the candidate is needed. A predecessor
+at zero is read using natural subtraction and has coefficient zero.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4)–(7), Appendix B. -/
+theorem balance_iff_covProfile {L : ℕ} (hL : 0 < L) (C : ℕ → ℕ → ℝ) :
+    (∀ i j, i ≤ L + 1 → j ≤ L + 1 → (P.loss L i + P.loss L j) * C i j =
+      P.gain i * C (i - 1) j + P.gain j * C i (j - 1) + P.jumpNoise L i j) ↔
+      ∀ i j, i ≤ L + 1 → j ≤ L + 1 → C i j = P.covProfile L i j := by
+  constructor
+  · intro h i j hi hj
+    suffices aux : ∀ s a b, a + b = s → a ≤ L + 1 → b ≤ L + 1 → C a b = P.covProfile L a b by
+      exact aux _ i j rfl hi hj
+    intro s
+    induction s using Nat.strong_induction_on with
+    | h s ih =>
+      intro a b hab ha hb
+      apply mul_left_cancel₀ (add_pos (P.loss_pos L a) (P.loss_pos L b)).ne'
+      rw [h a b ha hb, P.cov_balance hL a b ha hb]
+      congr 2
+      · by_cases hz : a = 0
+        · simp [hz, gain]
+        · rw [ih (a - 1 + b) (by omega) (a - 1) b rfl (by omega) hb]
+      · by_cases hz : b = 0
+        · simp [hz, gain]
+        · rw [ih (a + (b - 1)) (by omega) a (b - 1) rfl ha (by omega)]
+  · intro h i j hi hj
+    rw [h i j hi hj, h (i - 1) j (by omega) hj, h i (j - 1) hi (by omega)]
+    exact P.cov_balance hL i j hi hj
+
+/-- **Promoter correlations along the chain.** For `L ≥ 1` the covariance weight between the
+promoter and segment `i`, `1 ≤ i ≤ L`, is `α^i`, where `α = (k+d)/(k+d+su+sb)`. At the
+mature species the weight is `θ α^L`, where `θ = dm/(dm+su+sb)`. At the promoter it is one.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4a–c). -/
+theorem promoter_weights (L : ℕ) :
+    let α := (P.k + P.d) / ((P.su + P.sb) + (P.k + P.d))
+    let θ := P.dm / ((P.su + P.sb) + P.dm)
+    (∀ i ≤ L, P.weight L 0 i = α ^ i) ∧ P.weight L 0 (L + 1) = θ * α ^ L := by
+  dsimp only
+  have h (i : ℕ) : i ≤ L → P.weight L 0 i =
+      ((P.k + P.d) / ((P.su + P.sb) + (P.k + P.d))) ^ i := by
+    induction i with
+    | zero => simp [weight]
+    | succ i ih =>
+      intro hi
+      rw [weight, ih (by omega), pow_succ]
+      simp [loss, hi]
+      ring
+  refine ⟨h, ?_⟩
+  rw [weight, h L le_rfl]
+  simp [loss]
+  ring
 
 end Rates
 
