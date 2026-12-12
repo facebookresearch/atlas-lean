@@ -51,4 +51,4 @@ lower bound of the consequence.
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: §2.1, pp. 24–25 ($\mathfrak{S}_g$, $\mathfrak{F}_g$ and the
   norm $\lVert \theta \rVert$); Proposition 5.5, p. 41, with its proof, pp. 41–42; the numbering
-  agrees with arXiv:0907.1458v2.
+  agrees with arXiv:0907.1458v2. (not read; unverified)

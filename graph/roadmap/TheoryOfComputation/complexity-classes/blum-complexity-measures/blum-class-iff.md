@@ -9,3 +9,4 @@ defined and at most $t(n)$.
 ## Sources
 
 - M. Blum, "A machine-independent theory of the complexity of recursive functions", *Journal of the ACM* 14 (1967), 322–336, Definition 2.
+  The equivalence with the threshold formulation is proved here.

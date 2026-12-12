@@ -1292,15 +1292,32 @@ def module_topics(modules: list[str], taxonomy: bytes) -> list[tuple[str, str] |
 
 
 PLANNERS: dict[str, ModuleType] = {}
+# Where main's first-parent chain is read from to tell which versions of this file may be loaded (main_planner_blobs):
+# origin/main, else the run's --base; never the checkout's HEAD, which a pull request controls.
+MAIN_REF = "refs/remotes/origin/main"
 
 
-def planner(source: bytes) -> ModuleType:
-    """A version of this file, loaded once by its bytes; this module itself for its own bytes. Only versions from
-    commits of main, whose code was reviewed, and the checkout's own are loaded: a row's commit is read only once it is
-    found on main's first-parent chain."""
+class PlannerRefused(Exception):
+    """A version of this file that is not run: its bytes are no version main's first-parent chain had."""
+
+
+def own_planner(source: bytes) -> bool:
+    """Whether ``source`` is the running file's own bytes."""
+    return hashlib.sha256(Path(__file__).read_bytes()).digest() == hashlib.sha256(source).digest()
+
+
+def planner(source: bytes, trusted: Collection[str] = frozenset(), form: str = "sha1") -> ModuleType:
+    """A version of this file, loaded once by its bytes; this module itself for its own bytes. Any other version is run
+    only when its blob id (in the object format ``form``) is in ``trusted``, the blobs this file had on main's
+    first-parent chain, whose code was reviewed (main_planner_blobs): a pull request's copy, which a checkout or a head
+    holds, is never run, whatever its universe inputs; anything else is refused (PlannerRefused) before it runs."""
     key = hashlib.sha256(source).hexdigest()
+    own = own_planner(source)
+    if not own and blob_id(source, form) not in trusted:  # checked before the cache: a run's trust is its own
+        raise PlannerRefused(f"refused to run {PLANNER} with blob {blob_id(source, form)[:12]}: no commit of main's "
+                             "first-parent chain has that version, so its code was not reviewed")
     if key not in PLANNERS:
-        if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() == key:
+        if own:
             PLANNERS[key] = sys.modules[__name__]
         else:
             # Registered before it runs: its dataclasses look their module up by name.
@@ -1320,12 +1337,14 @@ def planner(source: bytes) -> ModuleType:
     return PLANNERS[key]
 
 
-def plan_index(source: bytes, taxonomy: bytes, modules: list[str], reserved: Collection[str]) -> dict[str, Owner]:
+def plan_index(source: bytes, taxonomy: bytes, modules: list[str], reserved: Collection[str],
+               trusted: Collection[str] = frozenset(), form: str = "sha1") -> dict[str, Owner]:
     """The index routes of the plan that the version ``source`` of this file makes of ``taxonomy`` and the modules
     ``modules``, one node each, joined to the taxonomy as the layer joins it, with the recorded routes ``reserved`` (a
-    version older than the record takes none, and had none to take); a plan that cannot be made is a ValueError."""
+    version older than the record takes none, and had none to take); a plan that cannot be made, a version that is
+    not run (planner, with ``trusted`` and ``form``) included, is a ValueError."""
     try:
-        version = planner(source)
+        version = planner(source, trusted, form)
         tree = json.loads(taxonomy)
         graph = SimpleNamespace(names=modules, module=modules, name_line=[0] * len(modules),
                                 topic=module_topics(modules, taxonomy))
@@ -1341,6 +1360,23 @@ def plan_index(source: bytes, taxonomy: bytes, modules: list[str], reserved: Col
 
 class Unavailable(Exception):
     """What a run cannot read: a commit, a tree, a blob or main's history. It proves nothing about a row."""
+
+
+def main_planner_blobs(repo: Path, tip: str) -> frozenset[str]:
+    """The blob ids this file had, at either of its paths, on the first-parent chain of ``tip`` in ``repo``, a merge
+    of that chain compared with its first parent: the versions planner may run. They are read from trees alone, so a
+    checkout without blobs fetches none. What cannot be read raises Unavailable."""
+    found = git_run(repo, "log", "--first-parent", "--diff-merges=first-parent", "--root", "--raw", "--no-abbrev",
+                    "--no-renames", "--format=", tip, "--", PLANNER, BEFORE_REGROUP[PLANNER])
+    if found.returncode:
+        raise Unavailable(f"main's first-parent chain from {tip[:12]} cannot be read: "
+                          f"{found.stderr.decode(errors='replace').strip()[:200]}")
+    blobs = set()
+    for line in found.stdout.decode().splitlines():
+        fields = line.split("\t", 1)[0].split()
+        if line.startswith(":") and len(fields) >= 4 and set(fields[3]) != {"0"}:
+            blobs.add(fields[3])
+    return frozenset(blobs)
 
 
 UNIVERSE_NAMES = ("the mathlib entry of lake-manifest.json", *UNIVERSE_FILES)
@@ -1660,6 +1696,7 @@ class MoveRecord:
         self.history: History | None = None
         self.plans: dict[tuple, dict[str, Owner] | str] = {}
         self.snapshots: dict[str, Snapshot] = {}
+        self.trusted: frozenset[str] | None = None
         self.universe: tuple | None = None
         self.universe_problem: str | None = None
         self.universe_inconsistent = False
@@ -1755,8 +1792,30 @@ class MoveRecord:
             return None
         return found.universe
 
+    def trusted_planners(self) -> frozenset[str]:
+        """The versions of this file, besides the running one, that may be run: the blobs it had on main's first-parent
+        chain from origin/main (MAIN_REF), else from the run's ``base``; never from the checkout's HEAD, which a pull
+        request controls. None, with a warning saying why, when no such chain can be read: then only the running
+        version is run, and a plan that needs another one cannot be made."""
+        if self.trusted is None:
+            self.trusted = frozenset()
+            tip = git_run(self.checkout, "rev-parse", "--verify", "--quiet", f"{MAIN_REF}^{{commit}}")
+            try:
+                if tip.returncode == 0:
+                    self.trusted = main_planner_blobs(self.checkout, tip.stdout.decode().strip())
+                elif self.base is not None and self.main.tip is not None and not self.main.chain_problem():
+                    self.trusted = main_planner_blobs(self.checkout, self.main.tip)
+                else:
+                    self.warnings.append(f"neither {MAIN_REF} nor a --base on main's chain can be read here: no "
+                                         f"version of {PLANNER} but the running one is run")
+            except Unavailable as error:
+                self.warnings.append(f"{error}: no version of {PLANNER} but the running one is run")
+        return self.trusted
+
     def plan(self, snapshot: Snapshot, reserved: Collection[str]) -> dict[str, Owner] | str:
-        """The index routes of ``snapshot``'s plan with the recorded routes ``reserved``, or why there is none."""
+        """The index routes of ``snapshot``'s plan with the recorded routes ``reserved``, or why there is none. A
+        version of this file other than the running one is run only if main's first-parent chain had it
+        (trusted_planners); any other, a pull request's included, gives no plan and is not run."""
         if snapshot.problem:
             return f"{snapshot.label[:12]}: {snapshot.problem}"
         if snapshot.planner is None or snapshot.taxonomy is None:
@@ -1764,8 +1823,10 @@ class MoveRecord:
         key = (hashlib.sha256(snapshot.planner).hexdigest(), hashlib.sha256(snapshot.taxonomy).hexdigest(),
                tuple(sorted(reserved)))
         if key not in self.plans:
+            trusted = frozenset() if own_planner(snapshot.planner) else self.trusted_planners()
             try:
-                self.plans[key] = plan_index(snapshot.planner, snapshot.taxonomy, self.modules, reserved)
+                self.plans[key] = plan_index(snapshot.planner, snapshot.taxonomy, self.modules, reserved, trusted,
+                                             object_format(self.checkout))
             except ValueError as error:
                 self.plans[key] = f"{snapshot.label[:12]}: {error}"
         return self.plans[key]

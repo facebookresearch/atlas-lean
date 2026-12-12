@@ -15,8 +15,9 @@ import Mathlib.Algebra.Module.Projective
 /-!
 # Full orthogonal polar factors of real operators
 
-The isometry taking $Px$ to $Tx$ on the range of the positive square root $P$ of $T^*T$
-extends to an orthogonal transformation of the whole space. This does not require $P$ to be
+Let $T$ be an endomorphism of a finite-dimensional real inner product space, and let $P$ be the
+positive square root of $T^*T$. The isometry taking $Px$ to $Tx$ on the range of $P$ extends
+to an orthogonal transformation of the whole space. This does not require $P$ to be
 invertible and does not select a canonical extension.
 -/
 

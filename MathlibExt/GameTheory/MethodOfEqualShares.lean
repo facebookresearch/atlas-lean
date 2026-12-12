@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Card
+public import MathlibExt.GameTheory.SocialChoice.ApprovalCommitteePriceable
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
@@ -245,16 +246,7 @@ public theorem exists_isMESOutput_and_priceable
     (∃ W : Finset C, IsMESOutput A k W) ∧
       ∀ W : Finset C, IsMESOutput A k W →
         W.card ≤ k ∧
-        (∃ (p : ℝ) (payment : V → C → ℝ),
-          0 < p ∧
-          (∀ (i : V) (c : C), 0 ≤ payment i c) ∧
-          (∀ i : V, ∑ c : C, payment i c ≤ 1) ∧
-          (∀ (i : V) (c : C), c ∉ A i → payment i c = 0) ∧
-          (∀ c : C, c ∈ W → ∑ i : V, payment i c = p) ∧
-          (∀ c : C, c ∉ W → ∑ i : V, payment i c = 0) ∧
-          (∀ c : C, c ∉ W →
-            ∑ i ∈ Finset.univ.filter (fun i : V => c ∈ A i),
-              (1 - ∑ c' : C, payment i c') ≤ p)) ∧
+        IsPriceable A W ∧
         ((∀ i, A i = ∅) → W = ∅)
     := by
   classical

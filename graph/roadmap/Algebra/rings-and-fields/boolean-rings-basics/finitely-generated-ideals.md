@@ -20,4 +20,4 @@ The finite induction in Altman–Kleiman (1.17)(3)–(5) uses the two-generator 
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Exercise (1.17)(5), p. 6, and solution p. 164; parts (3) and (4) give the finite induction.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, p. 6: the result is posed as an exercise in (1.17)(5) and proved in the published solution on p. 164, using parts (3) and (4).
