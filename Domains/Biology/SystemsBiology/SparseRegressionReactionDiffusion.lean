@@ -10,6 +10,7 @@ module
 public import CSLibExt.MachineLearning.Regression.LeastSquares
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
+import CSLibExt.MachineLearning.Regression.LeastSquaresMinimizers
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -73,7 +74,22 @@ theorem candidateLibrary_fisherKPP {ι : Type*} (u p q : ι → ℝ) (D r : ℝ)
       fun i => D * q i + r * u i * (1 - u i) := by
   funext i
   simp [candidateLibrary, mulVec]
-  <;> ring
+  ring
+
+/-- On any space–time grid and for any real surrogate, the sampled library equation at
+coefficients `(0,D,r,-r,0,0,0,0,0,0)` holds exactly when the normalized Fisher–KPP equation
+holds in its partial derivatives at each sampled point. Away from differentiability the same
+identity uses Lean's totalized derivatives on both sides.
+
+Sources: derived here from Nardini et al., Bull. Math. Biol. 82 (2020), 119, §2.3,
+eqs. (10)–(11), doi:10.1007/s11538-020-00794-z. -/
+theorem fitsSampledEquation_fisherKPP_iff {I J : Type*} (x : I → ℝ) (t : J → ℝ)
+    (u : ℝ → ℝ → ℝ) (D r : ℝ) :
+    FitsSampledEquation x t u ![0, D, r, -r, 0, 0, 0, 0, 0, 0] ↔
+      ∀ ij : I × J, deriv (u (x ij.1)) (t ij.2) =
+        D * deriv (deriv (fun z => u z (t ij.2))) (x ij.1) +
+        r * u (x ij.1) (t ij.2) * (1 - u (x ij.1) (t ij.2)) := by
+  simp only [FitsSampledEquation, candidateLibrary_fisherKPP]
 
 /-- For a real fitted density vector and its spatial derivatives at `m` samples, prune the
 nonzero terms of an estimated ten-vector `ξ` by deleting one column at a time. For column
@@ -106,7 +122,9 @@ theorem hasDerivAt_quadraticFlux (a b c : ℝ) {u : ℝ → ℝ} {x : ℝ}
         c * (2 * u x * deriv u x ^ 2 + u x ^ 2 * deriv (deriv u) x)) x := by
   have h := (((hasDerivAt_const x a).add (hu.hasDerivAt.const_mul b)).add
     ((hu.hasDerivAt.pow 2).const_mul c)).mul hd.hasDerivAt
-  convert h using 1 <;> ring
+  convert h using 1
+  simp only [Pi.add_apply, Pi.pow_apply]
+  ring
 
 /-- For real coefficients `A,B,C,E,F`, the transport polynomial in the value `u`, slope `p`
 and curvature `q` has the quadratic flux form for **all** real triples exactly when `B=C`
@@ -146,7 +164,7 @@ private theorem fisherKPPLibrary_fit {m : ℕ} {u q ut : Fin m → ℝ} {r D : �
   funext i
   rw [h i]
   simp [fisherKPPLibrary, mulVec]
-  <;> ring
+  ring
 
 /-- For exact sampled Fisher–KPP data `ut = Dq + ru(1-u)`, the residual sum of squares of
 the known-form two-column fit is zero at `(r,D)`, without any independence assumption.
@@ -170,15 +188,12 @@ theorem fisherKPP_minimizer_iff {m : ℕ} {u q ut : Fin m → ℝ} {r D : ℝ}
     (hind : LinearIndependent ℝ (fisherKPPLibrary u q).col) (w : Fin 2 → ℝ) :
     IsMinOn (rss (fisherKPPLibrary u q) ut) Set.univ w ↔ w = ![r, D] := by
   have hfit := fisherKPPLibrary_fit h
+  have hn := congrArg (fisherKPPLibrary u q).transpose.mulVec hfit
   constructor
   · intro hw
-    have hle := hw (Set.mem_univ ![r, D])
-    rw [fisherKPP_zero_residual h] at hle
-    have he := le_antisymm hle (dot_self_nonneg _)
-    have heq := sub_eq_zero.mp (dotProduct_self_eq_zero.mp he)
-    exact (mulVec_injective_iff.mpr hind) (heq.symm.trans hfit.symm)
+    apply mulVec_injective_iff.mpr hind
+    exact (mem_rssMinimizers_iff_fit_eq hn w).mp (fun z => hw (Set.mem_univ z))
   · rintro rfl z _
-    rw [fisherKPP_zero_residual h]
-    exact dot_self_nonneg _
+    exact rss_le_of_normal hn z
 
 end Biology.ReactionDiffusion

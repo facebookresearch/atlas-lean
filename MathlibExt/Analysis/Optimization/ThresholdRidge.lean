@@ -30,8 +30,8 @@ open MathlibExt.Analysis.FunctionalAnalysis.TikhonovRegularization
 
 namespace Matrix
 
-/-- For a finite real design matrix `X`, observations `y`, a finite set `s` of columns and
-real weight `lam`, the restricted ridge loss at coefficients `w` on `s` is
+/-- For a real design matrix `X` with finitely many rows, observations `y`, a finite column set
+`s` and real weight `lam`, the restricted ridge loss at coefficients `w` on `s` is
 `‖X[:, s] w - y‖₂² + lam * ‖w‖₂²`. An empty set of columns is allowed.
 
 Sources: S. H. Rudy et al., *Data-driven discovery of partial differential equations*,
@@ -54,8 +54,8 @@ theorem convexOn_restrictedRidgeLoss {m n : Type*} [Fintype m] [DecidableEq n]
   let A := (X.submatrix id ((↑) : s → n)).toEuclideanLin
   have hd := ((convexOn_univ_dist y).pow (fun x _ => dist_nonneg) 2).comp_linearMap A
   have hn := (convexOn_univ_norm (E := EuclideanSpace ℝ s)).pow (fun x _ => norm_nonneg x) 2
-  simpa [restrictedRidgeLoss, tikhonovFunctional, A, Function.comp_def, dist_eq_norm] using
-    hd.add (hn.smul hlam)
+  change ConvexOn ℝ Set.univ (fun w => ‖A w - y‖ ^ 2 + lam * ‖w‖ ^ 2)
+  simpa [Function.comp_def, dist_eq_norm, Pi.add_def] using hd.add (hn.smul hlam)
 
 /-- For positive weight `lam`, real observations `y` on a finite row set, and a finite set
 `s` of columns of the real matrix `X`, the unique minimizer of the restricted ridge loss.
@@ -100,7 +100,9 @@ private theorem fixed_iterate_of_card_le {n : Type*} (f : Finset n → Finset n)
     (h : ∀ s, f s ⊆ s) (k : ℕ) (s : Finset n) (hs : s.card ≤ k) :
     f (f^[k] s) = f^[k] s := by
   induction k generalizing s with
-  | zero => exact Finset.eq_of_subset_of_card_le (h s) (by omega)
+  | zero =>
+    change f s = s
+    exact Finset.eq_of_subset_of_card_le (h s) (by omega)
   | succ k ih =>
     rw [Function.iterate_succ_apply]
     by_cases he : f s = s

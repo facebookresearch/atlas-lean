@@ -19,6 +19,12 @@ example : candidateLibrary (fun _ : Unit => 2) (fun _ => 3) (fun _ => 5) () =
     ![3, 5, 2, 4, 6, 12, 10, 20, 9, 18] := by
   norm_num [candidateLibrary]
 
+-- The normalized carrying-capacity equilibrium fits at every grid point, for any two rates.
+example {I J : Type*} (x : I → ℝ) (t : J → ℝ) (D r : ℝ) :
+    FitsSampledEquation x t (fun _ _ => 1) ![0, D, r, -r, 0, 0, 0, 0, 0, 0] := by
+  rw [fitsSampledEquation_fisherKPP_iff]
+  simp
+
 -- Keeping the pair p² and uq with different nonzero coefficients does not give flux form.
 example : ¬ ∃ a b c : ℝ, ∀ u p q : ℝ,
     0*q + 1*p^2 + 2*u*q + 0*u*p^2 + 0*u^2*q =
