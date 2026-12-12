@@ -9,6 +9,7 @@ Let $S \subset \mathbb{R}^2$ be a finite set in general position (no three on a 
 ## Proof depends on
 
 - [Nerve theorem for good covers](../../../Topology/algebraic-topology/topological-data-analysis/persistence-stability-and-filtrations/nerve-theorem.md)
+- [Alexander duality](../../../Topology/algebraic-topology/orientation-duality/alexander-duality.md)
 
 ## Sources
 
