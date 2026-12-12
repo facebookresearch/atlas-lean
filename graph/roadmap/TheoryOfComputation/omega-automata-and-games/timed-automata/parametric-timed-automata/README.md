@@ -14,5 +14,5 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [Time-bounded EF-emptiness of parametric timed automata is undecidable](time-bounded-ef-emptiness-of-parametric-timed.md)
 - [Trace preservation for one-parameter timed automata is undecidable](trace-preservation-for-one-parameter-timed.md)
 - [Language emptiness of parametric timed automata with one integer parameter and three clocks is undecidable](language-emptiness-of-pta-with-one-integer.md)
-- [Language preservation for parametric event-recording automata is undecidable](language-preservation-for-parametric-event.md)
+- [Language preservation for parametric event-recording automata is undecidable](language-preservation-for-parametric-event-recording-automata-is-undecidable.md)
 - [TCTL emptiness is undecidable for bounded parametric timed automata with parameters only in upper-bound invariants](tctl-emptiness-is-undecidable-for-bounded-parame.md)
