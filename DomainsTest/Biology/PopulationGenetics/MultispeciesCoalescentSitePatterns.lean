@@ -18,7 +18,8 @@ ages and their normalization, the gene-tree probabilities and total mass of the 
 and Yang's parameter values, Theorem 3 in the page's notation for `S₁ = ((A, B), C)`, and isml
 on two count vectors. One of them is Zhu and Yang's extreme-divergence example
 `(4, 13, 12, 11, 50)`: no isml estimate exists for it, but `S₁` still beats each other tree at
-every parameter value.
+every parameter value. On the same counts the count rule picks `S₁`; it breaks ties in the order
+`S₁`, `S₂`, `S₃`.
 -/
 
 @[expose] public section
@@ -116,5 +117,22 @@ sequences agree, every isml estimate is `S₃ = ((C, A), B)`. -/
 example (S : RootedTriple) (p : Params) (h : IsIsmlEstimate
     (fun | .xxx => 40 | .xxy => 3 | .yxx => 5 | .xyx => 7 | .xyz => 1) S p) : S = .ca :=
   h.eq (by decide)
+
+section CountRule
+
+open WantedExt.Biology.IndependentSitesMajorityWanted
+
+/-- The count rule on Zhu and Yang's extreme-divergence counts picks `S₁ = ((A, B), C)`. -/
+example : countEstimate zyCounts = .ab := by decide
+
+/-- The count rule breaks a tie between `xxy` and `yxx` in favour of `S₁`. -/
+example : countEstimate (fun | .xxx => 0 | .xxy => 2 | .yxx => 2 | .xyx => 1 | .xyz => 0) = .ab :=
+  by decide
+
+/-- The count rule picks `S₃ = ((C, A), B)` when `xyx` is the most frequent cherry pattern. -/
+example : countEstimate (fun | .xxx => 40 | .xxy => 3 | .yxx => 5 | .xyx => 7 | .xyz => 1) = .ca :=
+  by decide
+
+end CountRule
 
 end MathlibExtTest.Biology.PopulationGenetics.MultispeciesCoalescent.SitePatterns
