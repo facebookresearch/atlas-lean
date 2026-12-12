@@ -1,0 +1,20 @@
+# Every argumentation framework has a preferred extension
+
+Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framework.md). Every admissible set of $\mathrm{AF}$ is contained in some preferred extension. Consequently, since $\emptyset$ is admissible, $\mathrm{AF}$ has at least one preferred extension, so the credulous semantics is always defined.
+
+## Proof
+
+Let $S$ be admissible and let $\mathcal P$ be the set of admissible sets containing $S$, ordered by inclusion. The union of a nonempty chain of members of $\mathcal P$ is a member of $\mathcal P$ and an upper bound of the chain, because [the admissible sets form a complete partial order](admissible-sets-form-a-complete-partial-order.md) in which nonempty chains are directed; $S$ bounds the empty chain. By [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md), $\mathcal P$ has a maximal element, and it is a maximal admissible set, that is, a preferred extension.
+
+## Depends on
+
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
+
+## Proof depends on
+
+- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [The admissible sets of an argumentation framework form a complete partial order](admissible-sets-form-a-complete-partial-order.md)
+
+## Sources
+
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2.1: Theorem 11(2) and Corollary 12 (every argumentation framework possesses at least one preferred extension).
