@@ -9,7 +9,7 @@ When both players of a Church synthesis game pick natural numbers and the specif
 The source's claims beyond the statement above.
 
 - Definition 1: “A one-sided deterministic register automaton, or simply one-sided register automaton $S = (\Sigma, Q, q_\iota, R, \delta, \alpha)$ is a deterministic register automaton that additionally has a finite alphabet $\Sigma$ of Eve labels.”
-- Theorem 2: “Let $S = (\Sigma, Q, q_\iota, R, \delta, \alpha)$ be a one-sided register automaton over $(\mathbb{N}, \le)$ or $(\mathbb{Q}, \le)$. 1. The problem of determining the winner of the Church synthesis game $G = (\mathbb{D}, \mathbb{D}, S)$ is decidable in time polynomial in $|Q|$ and exponential in $c$ and $|R|$. 2. $G_S$ is determined, i.e. either Eve or Adam has a winning strategy in $G_S$.”
+- Theorem 2: “Let $S = (\Sigma, Q, q_\iota, R, \delta, \alpha)$ be a one-sided register automaton over $(\mathbb{N}, \le)$ or $(\mathbb{Q}, \le)$. 1. The problem of determining the winner of the Church synthesis game $G = (\mathcal{D}, \mathcal{D}, S)$ is decidable in time polynomial in $|Q|$ and exponential in $c$ and $|R|$. 2. $G_S$ is determined, i.e. either Eve or Adam has a winning strategy in $G_S$.”
 
 ## Depends on
 
