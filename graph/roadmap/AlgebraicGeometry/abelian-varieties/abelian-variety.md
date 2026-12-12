@@ -1,15 +1,15 @@
 # Abelian variety
 
-Let $k$ be a field, and follow Milne's convention: a **variety** over $k$ is a geometrically reduced
-separated scheme of finite type over $k$, with the nonclosed points omitted from its underlying
-space; it need not be connected. A **group variety** over $k$ is a variety $V$ over $k$ together
-with morphisms $m \colon V \times_k V \to V$ (multiplication) and $\mathrm{inv} \colon V \to V$
-(inverse) and a point $e \in V(k)$ such that the structure that $m$ and $\mathrm{inv}$ define on
-$V(\bar k)$, for an algebraic closure $\bar k$ of $k$, is a group with identity element $e$. A
-variety $V$ over $k$ is **complete** when, for every variety $W$ over $k$, the projection
-$V \times_k W \to W$ is closed.
+Let $k$ be a field, with an algebraic closure $\bar k$. We use Milne's conventions: by a
+**variety** over $k$ we mean a separated, geometrically reduced $k$-scheme of finite type whose
+underlying space keeps only the closed points; varieties may be disconnected. A **group variety**
+over $k$ is a variety $V$ over $k$ equipped with a multiplication morphism
+$m \colon V \times_k V \to V$, an inverse morphism $\mathrm{inv} \colon V \to V$ and a rational point
+$e \in V(k)$ for which $V(\bar k)$, with the operations induced by $m$ and $\mathrm{inv}$, is a group
+whose neutral element is $e$. A variety $V$ over $k$ is **complete** if, for every variety $W$ over
+$k$, the second projection $V \times_k W \to W$ is a closed map.
 
-An **abelian variety** over $k$ is a complete connected group variety over $k$.
+An **abelian variety** over $k$ is a group variety over $k$ that is connected and complete.
 
 ## Depends on
 
