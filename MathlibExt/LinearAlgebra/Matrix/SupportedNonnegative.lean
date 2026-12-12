@@ -32,15 +32,20 @@ Sources: Derived from the matrix-unit expansion in Eqs. (18)–(19) of Al-Radhaw
 Sontag, *A computational framework for a Lyapunov-enabled analysis of biochemical reaction
 networks* (2020), https://doi.org/10.1371/journal.pcbi.1007681; generalized here. -/
 theorem forall_nonpos_of_nonneg_supported_iff {R I J : Type*} [Semiring R] [PartialOrder R]
-    [IsOrderedRing R] [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
+    [IsOrderedRing R] [Finite I] [Finite J] [DecidableEq I] [DecidableEq J]
     (P : I → J → Prop) (L : Matrix I J R →ₗ[R] R) :
     (∀ A : Matrix I J R, (∀ i j, 0 ≤ A i j) → (∀ i j, ¬ P i j → A i j = 0) → L A ≤ 0) ↔
       ∀ i j, P i j → L (single i j 1) ≤ 0 := by
+  letI := Fintype.ofFinite I
+  letI := Fintype.ofFinite J
   constructor
   · intro h i j hij
     apply h
     · intro k l
-      exact ite_nonneg zero_le_one le_rfl
+      rw [single_apply]
+      split
+      · exact zero_le_one
+      · exact le_rfl
     · intro k l hkl
       apply single_apply_of_ne
       rintro ⟨rfl, rfl⟩

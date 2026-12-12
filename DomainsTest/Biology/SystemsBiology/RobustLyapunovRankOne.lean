@@ -31,7 +31,7 @@ example (r : Bool → ℝ) : (∀ j i, 0 < reversible.src j i → rankOneVelocit
   constructor
   · intro h
     have he := congrFun h false
-    simpa [speciesCurrent, Matrix.mulVec_apply_eq_sum, reversible, add_comm, sub_eq_add_neg] using he
+    simpa [speciesCurrent, Matrix.mulVec_apply_eq_sum, reversible, ← sub_eq_neg_add, eq_comm] using he
   · intro h
     funext i
     cases i <;> simp [speciesCurrent, Matrix.mulVec_apply_eq_sum, reversible, h]

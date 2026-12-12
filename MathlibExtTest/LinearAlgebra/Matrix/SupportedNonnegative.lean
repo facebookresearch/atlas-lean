@@ -28,5 +28,8 @@ example : ∀ A : Matrix Unit (Fin 2) ℤ, (∀ i j, 0 ≤ A i j) →
 
 example : ¬ ∀ A : Matrix Unit (Fin 2) ℤ, (∀ i j, 0 ≤ A i j) → secondEntry A ≤ 0 := by
   intro h
-  have h₁ := h (Matrix.single () 1 1) (fun _ _ => ite_nonneg zero_le_one le_rfl)
+  have h₁ := h (Matrix.single () 1 1) (by
+    intro i j
+    rw [Matrix.single_apply]
+    split <;> simp)
   simp [secondEntry] at h₁
