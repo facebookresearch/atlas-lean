@@ -10,7 +10,9 @@ steps, with the output and reset requirements of the machine model. The same mac
 
 ## Depends on
 
-- [Binary CNF and machine conventions](binary-cnf-on-finite-stack-machines.md)
+- [CNF formulas with list clauses and width-k instances](cnf-formulas-with-list-clauses.md)
+- [Binary encoding of width-k CNF formulas](binary-encoding-of-width-k-cnf-formulas.md)
+- [Bit output of a finite-stack machine within a step bound](finite-stack-machine-bit-output-within-a-step-bound.md)
 
 ## Expansion
 

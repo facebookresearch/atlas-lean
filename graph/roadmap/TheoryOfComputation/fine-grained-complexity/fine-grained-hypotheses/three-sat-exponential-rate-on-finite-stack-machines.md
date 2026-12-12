@@ -4,7 +4,9 @@ For a fixed $\delta\ge0$, let $\delta$ be admissible if there are one determinis
 
 ## Depends on
 
-- [Binary CNF and machine conventions](binary-cnf-on-finite-stack-machines.md)
+- [CNF formulas with list clauses and width-k instances](cnf-formulas-with-list-clauses.md)
+- [Binary encoding of width-k CNF formulas](binary-encoding-of-width-k-cnf-formulas.md)
+- [Bit output of a finite-stack machine within a step bound](finite-stack-machine-bit-output-within-a-step-bound.md)
 
 ## Proof depends on
 
