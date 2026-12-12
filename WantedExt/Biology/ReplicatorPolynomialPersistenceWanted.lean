@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.PopulationDynamics.ReplicatorPolynomial
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Def
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -31,12 +32,6 @@ equilibrium.
 namespace WantedExt.Biology.ReplicatorPolynomialPersistenceWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
-
-/-- The replicator polynomial `fₙ(y) = ∑_{i=0}^n (n choose i) aᵢ yⁱ` for a
-coefficient vector `a : Fin (n + 1) → ℝ`, where `aᵢ` is the payoff difference
-between the two strategies when `i` of the `n` co-players use the first one. -/
-noncomputable def replicatorPoly (n : ℕ) (a : Fin (n + 1) → ℝ) (y : ℝ) : ℝ :=
-  ∑ i : Fin (n + 1), (n.choose (i : ℕ) : ℝ) * a i * y ^ (i : ℕ)
 
 /-- Persistence probability of the degree-`n` random replicator polynomial:
 the probability that `fₙ(y) > 0` for all `y > 0` when the coefficients are
