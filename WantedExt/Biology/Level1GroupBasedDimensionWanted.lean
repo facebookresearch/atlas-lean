@@ -116,9 +116,11 @@ def IsCycleVertexSet (s : Finset V) : Prop := by
 
 /-- `N` is a binary level-1 phylogenetic network without parallel edges. The reticulation indices
 enumerate exactly the vertices of indegree two and their two incoming edges; the semi-directed
-cycles are pairwise vertex-disjoint and indexed by their unique reticulation; root suppression
-reduces the edge count by one; and deleting one incoming edge per reticulation always gives a tree
-rooted with the original, shared edge orientation.
+cycles are pairwise vertex-disjoint, have at least three vertices, and are indexed by their unique
+reticulation; root suppression reduces the edge count by one; and deleting one incoming edge per
+reticulation always gives a tree rooted with the original, shared edge orientation. Requiring three
+vertices after root suppression excludes networks whose root lies on a three-cycle, since
+suppressing that root leaves a two-cycle.
 
 Source: Gross–Krone–Martin (2024), Definition 1, Section 2.1 and Lemma 3. -/
 def IsLevelOne : Prop :=
@@ -244,7 +246,9 @@ Here `N.semidirectedEdgeCount` is `m`, the number of edges after suppressing the
 contracting any other edge; `R` indexes the `c` pairwise vertex-disjoint cycles by their unique
 reticulations. Thus for an `n`-leaf level-1 network, `m = 2n - 3 + 3c`. The variety is the Zariski
 closure of the Fourier parameterization's image, and its affine dimension is the Krull dimension
-of its coordinate ring.
+of its coordinate ring. The encoded domain requires every cycle to have at least three vertices in
+the semi-directed network. It therefore excludes networks whose root lies on a three-cycle, since
+suppressing that root leaves a two-cycle.
 
 Source: Gross–Krone–Martin, *Bulletin of Mathematical Biology* 86(8) (2024), article 90,
 Theorems 1–2 and Remark 4, https://doi.org/10.1007/s11538-024-01314-z. -/
