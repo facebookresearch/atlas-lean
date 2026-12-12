@@ -1,6 +1,6 @@
 # Complex analysis
 
-Holomorphic and meromorphic functions of one and several complex variables: Cauchy theory, entire functions, conformal and univalent maps, zeros of polynomials, and Hilbert and Banach spaces of analytic functions.
+Holomorphic and meromorphic functions of one and several complex variables: Cauchy theory, entire functions, conformal and univalent maps, zeros of polynomials, Hilbert and Banach spaces of analytic functions, and the Riemann sphere with the multivalued logarithm.
 
 - [Complex integration, residues and singularities](cauchy-theory/README.md)
 - [Entire and meromorphic functions](entire-functions/README.md)
@@ -11,3 +11,4 @@ Holomorphic and meromorphic functions of one and several complex variables: Cauc
 - [Undecidable zero problems for exponential terms](undecidable-zero-problems-for-exponential-terms/README.md)
 - [Phragmen-Lindelof principle](phragmen-lindelof-principle/README.md)
 - [Differential equations in the complex domain](differential-equations-in-the-complex-domain/README.md)
+- [Riemann sphere and the multivalued logarithm](riemann-sphere-and-multivalued-logarithm/README.md)

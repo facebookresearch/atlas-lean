@@ -1,6 +1,6 @@
 # Distributions
 
-Test functions, Schwartz functions, tempered distributions and distributional derivatives: principal values, Plemelj limits, Dirac comb, partitions of unity.
+Test functions, Schwartz functions, tempered distributions and distributional derivatives: principal values, Plemelj limits, Dirac comb, partitions of unity, and Sato hyperfunctions with frequency splitting.
 
 - [Distributional derivatives](distributional-derivatives/README.md)
 - [Schwartz space](schwartz-space/README.md)
@@ -13,3 +13,4 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 - [Oscillatory integrals and distributional kernels](oscillatory-integrals-and-kernels/README.md)
 - [Wavefront sets and functorial microlocal calculus](wavefront-sets/README.md)
 - [Worked capstone: wavefront sets and multiplication on the real line](wavefront-sets-worked-capstone/README.md)
+- [Sato hyperfunctions and frequency splitting](sato-hyperfunctions-and-frequency-splitting/README.md)
