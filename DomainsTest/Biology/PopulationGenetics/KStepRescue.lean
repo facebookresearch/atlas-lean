@@ -18,8 +18,9 @@ import Domains.Biology.PopulationGenetics.KStepRescue
 * the parameters of the source's simulations (`n = 4`, `λ = 0.005`, `m_max = 0.5`,
   `U = 0.002`) satisfy `Params`, the rates of `k`-step rescue vanish without mutation, and the
   recursion unfolds as in Eqs. 5–7;
-* the Feller process of `IsFellerProcess` exists for the starting point `0` (the constant
-  process), so that the definition is satisfiable.
+* the constant process is a Feller process of `IsFellerProcess` started at `0`: this witness
+  covers only the starting point `0`, the construction of the diffusion started at `1` being out of
+  scope.
 -/
 
 open MeasureTheory ProbabilityTheory Set
@@ -62,6 +63,9 @@ def params : Params where
   lam_pos := by norm_num
   mmax_pos := by norm_num
   U_nonneg := by norm_num
+
+/-- With no rescue genotypes produced the population is not rescued. -/
+example (N₀ : ℕ) (m₀ : ℝ) : rescueProbability N₀ m₀ 0 = 0 := rescueProbability_zero_rate N₀ m₀
 
 /-- Without mutation, there is no `k`-step rescue. -/
 theorem stepRate_of_U_eq_zero (P : Params) (hU : P.U = 0) (k : ℕ) (m : ℝ) :

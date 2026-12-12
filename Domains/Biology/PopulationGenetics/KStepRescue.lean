@@ -37,6 +37,8 @@ satisfy a recursion.
 * `Params`: the parameters `n`, `λ`, `m_max` and `U`.
 * `stepRate P k m₀`: the rate `Λ_{k+1}(m₀)` of `(k + 1)`-step rescue (Eqs. 5–7).
 * `foundersRescueProb N₀ p₀`: the probability of rescue `1 - (1 - p₀)^{N₀}` (Eq. 2).
+* `rescueProbability N₀ m₀ L`: the probability of rescue `1 - (1 - p(m₀, L))^{N₀}` of the page,
+  with `L` the total rate `∑_{i ≥ 1} Λ_i(m₀)`.
 * `IsFellerProcess m x₀ P Z`: the Feller branching diffusion with growth rate `m` started at `x₀`,
   through its martingale problem.
 
@@ -58,9 +60,17 @@ satisfy a recursion.
   page's expression is not defined.
 * The recursion `stepRate` has the index shifted: `stepRate P 0` is the rate `Λ₁` of one-step
   rescue and `stepRate P k` the rate `Λ_{k+1}`; the integrals are Lebesgue integrals over the
-  growth rates, and the total rate `∑_{i ≥ 1} Λ_i(m₀)` of the page is not defined here: it enters
-  the statements as a number `L` with `HasSum (fun k => stepRate P k m₀) L` (no summability of the
-  series is asserted).
+  growth rates, and the total rate `∑_{i ≥ 1} Λ_i(m₀)` of the page is not defined as a `tsum` (a
+  divergent series would be `0`): `rescueProbability` takes a number `L`, to be used with
+  `HasSum (fun k => stepRate P k m₀) L`; no summability of the series is asserted.
+* The page's identification of the probability that the population is rescued with
+  `rescueProbability N₀ m₀ L` is the diffusion approximation of the source and is not stated as a
+  theorem; the page's Eqs. 1–7 are definitions here, and the theorem stated in `WantedExt` is the
+  exact diffusion statement behind Eqs. 3 and 4.
+* The noncentral `χ²` density is defined directly, since the repository has the central laws
+  only (`ProbabilityTheory.chiSquareMeasure`); the generator below is the one of
+  `MathlibExt.Probability.FellerBranchingDiffusion` (`b x f'' + r x f'`) with `b = 1/2` and
+  `r = m`.
 
 ## References
 
@@ -151,6 +161,15 @@ Source: Osmond, Otto and Martin (2020), Eq. 2. -/
 noncomputable def foundersRescueProb (N₀ : ℕ) (p₀ : ℝ) : ℝ :=
   1 - (1 - p₀) ^ N₀
 
+/-- The **probability of rescue** `1 - (1 - p(m₀, L))^{N₀}` of the page: `N₀` founders of growth
+rate `m₀`, each with the probability `p₀ = p(m₀, L)` of having rescuing descendants, where `L` is
+the total rate `∑_{i ≥ 1} Λ_i(m₀)` of production of rescue genotypes (to be used with
+`HasSum (fun k => stepRate P k m₀) L`).
+
+Source: Osmond, Otto and Martin (2020), Eqs. 2 and 3, and the text after Eq. 3. -/
+noncomputable def rescueProbability (N₀ : ℕ) (m₀ L : ℝ) : ℝ :=
+  foundersRescueProb N₀ (rescueProb m₀ L)
+
 /-! ### Elementary properties -/
 
 /-- For `m ≠ 0`, `p(m, Λ) = 1 - exp (|m| (1 - √(1 + 2Λ / m²)))` (derived here). -/
@@ -203,6 +222,10 @@ theorem one_sub_exp_neg_le_foundersRescueProb (N₀ : ℕ) {p₀ : ℝ} (h1 : p�
     calc (1 - p₀) ^ N₀ ≤ (Real.exp (-p₀)) ^ N₀ := pow_le_pow_left₀ (by linarith) h2 N₀
       _ = Real.exp (-(N₀ * p₀)) := by rw [← Real.exp_nat_mul]; ring_nf
   linarith
+
+/-- Without a source of rescue genotypes, the probability of rescue is `0`. -/
+theorem rescueProbability_zero_rate (N₀ : ℕ) (m₀ : ℝ) : rescueProbability N₀ m₀ 0 = 0 := by
+  simp [rescueProbability, foundersRescueProb, rescueProb_zero]
 
 /-! ### Feller's branching diffusion -/
 
