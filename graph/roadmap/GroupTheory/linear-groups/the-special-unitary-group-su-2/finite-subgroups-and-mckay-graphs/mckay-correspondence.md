@@ -30,5 +30,7 @@ Proof input to attach: the classification of connected simple graphs whose adjac
 ## Sources
 
 - A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Algebraic Combinatorics 6 (2023), §3.1, Theorem 3.3 and its table, pp. 522–523.
-- G. Benkart, [*Poincaré Series for Tensor Invariants and the McKay Correspondence*](https://arxiv.org/pdf/1407.3997v2), arXiv:1407.3997v2, §1, equation (1.3) and its preceding paragraph, p. 4 (the affine vertex and the group parameters).
+- G. Benkart, *Poincaré Series for Tensor Invariants and the McKay Correspondence*, arXiv:1407.3997v2, §1, (1.3) and preceding paragraph, p. 4.
 - R. Suter, [*Quantum affine Cartan matrices, Poincaré series of binary polyhedral groups, and reflection representations*](https://arxiv.org/pdf/math/0503542v1), arXiv:math/0503542v1, §2, Corollary 2.1 and the convention after (2.1), p. 2 (multiplicity two for the group of order two).
+- B. Kostant, [*The McKay correspondence, the Coxeter element and representation theory*](https://www.numdam.org/item/AST_1985__S131__209_0.pdf), *Astérisque*, hors série (1985), §2.1, pp. 214–215, and Theorem 2.5, p. 217, for the trivial representation at the affine vertex.
+- W. Crawley-Boevey, [*Lectures on Representations of Quivers*](https://www.math.uni-bielefeld.de/~wcrawley/quivlecs.pdf), §4, classification (2), p. 16, for the double edge of $\widetilde A_1$.
