@@ -29,7 +29,7 @@ of trigonometric polynomials (`dense_range_toL2`).
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -203,4 +203,4 @@ theorem gaussPair_le (S : E ≃L[ℝ] E) {d : ℝ} (hd : 1 ≤ d)
 
 end DualGauges
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

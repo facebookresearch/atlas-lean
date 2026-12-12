@@ -38,7 +38,7 @@ power series whose `k`-th coefficient is an inner product of `k`-fold tensors.
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -49,7 +49,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- An elementary inequality: if `X ≤ (λ a + λ⁻¹ b) / 2` for every `λ > 0`, then
 `X ≤ √a √b`. -/
-theorem le_sqrt_mul_sqrt_of_forall {X a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+theorem _root_.Real.le_sqrt_mul_sqrt_of_forall {X a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : ∀ l : ℝ, 0 < l → X ≤ (l * a + l⁻¹ * b) / 2) : X ≤ √a * √b := by
   have hsa := Real.sqrt_nonneg a
   have hsb := Real.sqrt_nonneg b
@@ -220,7 +220,7 @@ theorem norm_pair_le (ψ G : TrigPoly E) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     hasSum_le (fun k ↦ div_nonneg (coefT_self_nonneg ψ k) (Nat.cast_nonneg _)) hasSum_zero hψ
   have hG0 : 0 ≤ inner2 G G :=
     hasSum_le (fun k ↦ div_nonneg (coefT_self_nonneg G k) (Nat.cast_nonneg _)) hasSum_zero hG
-  refine le_sqrt_mul_sqrt_of_forall hψ0 hG0 fun l hl ↦ ?_
+  refine Real.le_sqrt_mul_sqrt_of_forall hψ0 hG0 fun l hl ↦ ?_
   have hg : HasSum (fun k : ℕ ↦ (l * coefT ψ ψ k + l⁻¹ * coefT G G k) / 2 / (k ! : ℝ))
       ((l * inner2 ψ ψ + l⁻¹ * inner2 G G) / 2) := by
     convert ((hψ.mul_left l).add (hG.mul_left l⁻¹)).div_const 2 using 1
@@ -239,4 +239,4 @@ theorem norm_pair_le (ψ G : TrigPoly E) {z : ℂ} (hz : ‖z‖ ≤ 1) :
 
 end TrigPoly
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

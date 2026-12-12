@@ -11,7 +11,8 @@ module
 public import Mathlib.Algebra.Order.Ring.Pow
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
-public import MathlibExt.Analysis.Convex.EllPosition.Euclidean
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import MathlibExt.Analysis.Convex.EllPosition.Pisier
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -24,6 +25,8 @@ import Mathlib.Tactic.Ring
 
 For a norm `N` on an `n`-dimensional real inner product space `E` (`n ≥ 2`) with a dual
 function `H` that norms it, there is a linear isomorphism `S` with `N x ≤ ‖S x‖ ≤ √n N x`.
+In dimension one, `DualGauges.exists_euclidean_of_finrank_eq_one` gives an `S` with
+`‖S x‖ = N x` whenever `N` vanishes only at `0`.
 
 The proof is F. John's: take a linear map `T₀` of maximal determinant among those mapping the
 Euclidean unit ball into the unit ball of `N`. If some `x` had `‖T₀⁻¹ x‖ > √n N x`, the
@@ -42,7 +45,7 @@ the unit ball of `N` (checked against the dual functionals), but would have dete
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -172,6 +175,48 @@ theorem exists_john_params (n : ℕ) (hn : 2 ≤ n) {q : ℝ} (hq0 : 0 < q) (hqn
 namespace DualGauges
 
 variable (D : DualGauges E)
+
+omit [FiniteDimensional ℝ E] in
+/-- `N 0 = 0`. -/
+theorem N_zero : D.N 0 = 0 := by
+  have := D.N_smul 0 0 le_rfl
+  rwa [zero_smul, zero_mul] at this
+
+omit [FiniteDimensional ℝ E] in
+/-- `N` is absolutely homogeneous: `N (c • x) = |c| * N x`. -/
+theorem N_smul_abs (c : ℝ) (x : E) : D.N (c • x) = |c| * D.N x := by
+  rcases le_or_gt 0 c with hc | hc
+  · rw [D.N_smul c x hc, abs_of_nonneg hc]
+  · rw [show c • x = (-c) • (-x) by rw [neg_smul_neg], D.N_smul _ _ (by linarith), D.N_neg,
+      abs_of_neg hc]
+
+/-- **The one-dimensional case.** If `finrank ℝ E = 1` and `N` vanishes only at `0`, there is a
+linear isomorphism `S` with `‖S x‖ = N x`, so that `N x ≤ ‖S x‖ ≤ N x`. -/
+theorem exists_euclidean_of_finrank_eq_one (h1 : finrank ℝ E = 1)
+    (hpos : ∀ x, D.N x = 0 → x = 0) :
+    ∃ S : E ≃L[ℝ] E, (∀ x, D.N x ≤ ‖S x‖) ∧ ∀ x, ‖S x‖ ≤ D.N x := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (by rw [h1]; exact one_pos)
+  obtain ⟨v, hv⟩ := exists_ne (0 : E)
+  obtain ⟨u, hu1⟩ : ∃ u : E, ‖u‖ = 1 := ⟨‖v‖⁻¹ • v, by
+    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hv)]⟩
+  have hu0 : u ≠ 0 := by
+    rw [← norm_ne_zero_iff, hu1]
+    exact one_ne_zero
+  have hspan : Submodule.span ℝ {u} = ⊤ :=
+    Submodule.eq_top_of_finrank_eq (by rw [finrank_span_singleton hu0, h1])
+  have hNu : 0 < D.N u := lt_of_le_of_ne (D.N_nonneg u) fun h ↦ hu0 (hpos u h.symm)
+  have key : ∀ x, ‖D.N u • x‖ = D.N x := by
+    intro x
+    have hx : x ∈ Submodule.span ℝ {u} := by
+      rw [hspan]
+      exact Submodule.mem_top
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hx
+    rw [norm_smul, norm_smul, hu1, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hNu,
+      D.N_smul_abs]
+    ring
+  let S : E ≃L[ℝ] E := (LinearEquiv.smulOfNeZero ℝ E (D.N u) hNu.ne').toContinuousLinearEquiv
+  have hS : ∀ x, S x = D.N u • x := fun x ↦ rfl
+  exact ⟨S, fun x ↦ by rw [hS, key], fun x ↦ by rw [hS, key]⟩
 
 /-- A linear map of maximal determinant mapping the Euclidean unit ball into the unit ball of
 `N` exists and has positive determinant. -/
@@ -323,4 +368,4 @@ theorem exists_euclidean_sqrt (hn : 2 ≤ finrank ℝ E) (hlow : ∃ c > 0, ∀ 
 
 end DualGauges
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

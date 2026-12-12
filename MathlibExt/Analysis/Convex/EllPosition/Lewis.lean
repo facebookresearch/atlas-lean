@@ -49,7 +49,7 @@ measure. This file proves:
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -65,7 +65,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- An elementary inequality: if `X ≤ (1 + λ) a + (1 + λ⁻¹) b` for every `λ > 0`, then
 `X ≤ (√a + √b)²`. -/
-theorem le_sq_sqrt_add_sqrt_of_forall {X a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+private theorem le_sq_sqrt_add_sqrt_of_forall {X a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : ∀ l : ℝ, 0 < l → X ≤ (1 + l) * a + (1 + l⁻¹) * b) :
     X ≤ (√a + √b) ^ 2 := by
   have hsa := Real.sqrt_nonneg a
@@ -101,7 +101,7 @@ theorem le_sq_sqrt_add_sqrt_of_forall {X a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b
 
 /-- **Minkowski's inequality in `L²`**, in the form used here: if `|h| ≤ |f| + |g|` pointwise
 and `f², g², h²` are integrable, then `√(∫ h²) ≤ √(∫ f²) + √(∫ g²)`. -/
-theorem sqrt_integral_sq_le_add {f g h : α → ℝ}
+theorem _root_.MeasureTheory.sqrt_integral_sq_le_add {f g h : α → ℝ}
     (hf : Integrable (fun x ↦ f x ^ 2) μ) (hg : Integrable (fun x ↦ g x ^ 2) μ)
     (hh : Integrable (fun x ↦ h x ^ 2) μ) (hle : ∀ᵐ x ∂μ, |h x| ≤ |f x| + |g x|) :
     √(∫ x, h x ^ 2 ∂μ) ≤ √(∫ x, f x ^ 2 ∂μ) + √(∫ x, g x ^ 2 ∂μ) := by
@@ -152,7 +152,7 @@ theorem integrable_gauge_comp_sq (A : E →L[ℝ] E) :
     ((hK.continuous_gauge.comp A.continuous).pow 2).aestronglyMeasurable
     (ae_of_all _ fun x ↦ ?_)
   have h1 : gauge K (A x) ≤ ‖A‖ / r * ‖x‖ := by
-    calc gauge K (A x) ≤ ‖A x‖ / r := IsSymmBody.gauge_le_norm_div hr hball _
+    calc gauge K (A x) ≤ ‖A x‖ / r := gauge_le_norm_div hr hball _
       _ ≤ ‖A‖ * ‖x‖ / r := by gcongr; exact A.le_opNorm x
       _ = ‖A‖ / r * ‖x‖ := by ring
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
@@ -197,7 +197,7 @@ theorem exists_ellGauss_le : ∃ C > 0, ∀ A : E →L[ℝ] E, ellGauss K A ≤ 
     refine integral_mono (hK.integrable_gauge_comp_sq A)
       (integrable_norm_sq_stdGaussian.const_mul _) fun x ↦ ?_
     have h1 : gauge K (A x) ≤ ‖A‖ / r * ‖x‖ := by
-      calc gauge K (A x) ≤ ‖A x‖ / r := IsSymmBody.gauge_le_norm_div hr hball _
+      calc gauge K (A x) ≤ ‖A x‖ / r := gauge_le_norm_div hr hball _
         _ ≤ ‖A‖ * ‖x‖ / r := by gcongr; exact A.le_opNorm x
         _ = ‖A‖ / r * ‖x‖ := by ring
     calc gauge K (A x) ^ 2 ≤ (‖A‖ / r * ‖x‖) ^ 2 :=
@@ -320,8 +320,8 @@ theorem hasDerivAt_det_one_add_smul (S : E →L[ℝ] E) :
 
 /-- A function vanishing at `0`, nonnegative to the right of `0` and differentiable at `0` has
 nonnegative derivative there. -/
-theorem nonneg_of_hasDerivAt_of_eventually_nonneg {g : ℝ → ℝ} {g' : ℝ} (hg : HasDerivAt g g' 0)
-    (h0 : g 0 = 0) (hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ g ε) : 0 ≤ g' := by
+private theorem nonneg_of_hasDerivAt_of_eventually_nonneg {g : ℝ → ℝ} {g' : ℝ}
+    (hg : HasDerivAt g g' 0) (h0 : g 0 = 0) (hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ g ε) : 0 ≤ g' := by
   have ht := (hasDerivAt_iff_tendsto_slope.1 hg).mono_left
     (nhdsWithin_mono 0 (show Set.Ioi (0 : ℝ) ⊆ {0}ᶜ from fun x hx ↦ ne_of_gt hx))
   refine ge_of_tendsto ht ?_
@@ -397,4 +397,4 @@ end IsSymmBody
 
 end EllGauss
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry
