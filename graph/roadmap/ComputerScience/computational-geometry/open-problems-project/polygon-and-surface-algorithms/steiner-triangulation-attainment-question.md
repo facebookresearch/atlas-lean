@@ -1,6 +1,6 @@
 # Is the minimum Steiner triangulation weight attained?
 
-For a finite, noncollinear point set $S$ in the Euclidean plane, consider all triangulations of its convex hull that include every point of $S$ as a vertex and may use any finite number of additional vertices. Let $w_*(S)$ be the infimum, over these triangulations, of the total Euclidean length of their edges.
+Let $S$ be a finite, noncollinear set of points in the Euclidean plane. For every finite planar set $V$ containing $S$, consider every straight-line triangulation with vertex set $V$. Such a triangulation covers $\operatorname{conv}(V)$. Let $w_*(S)$ be the infimum of the total Euclidean edge lengths over all these choices of $V$ and triangulation.
 
 The Open Problems Project asks whether, for every such $S$, some finite Steiner triangulation has weight exactly $w_*(S)$, or whether the infimum can be approached only in the limit. This is the attainment question as posed in the January 2006 revision of Problem 1.
 
