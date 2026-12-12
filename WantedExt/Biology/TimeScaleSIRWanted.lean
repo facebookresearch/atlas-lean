@@ -129,8 +129,7 @@ noncomputable def cylinder (h z : ℝ) : ℝ :=
   if h = 0 then z else Real.log (1 + h * z) / h
 
 /-- The time-scale exponential `e_p(t, s) = exp (∫_s^t ξ_{μ(τ)}(p(τ)) Δτ)`. Through `cylinder` it
-is the exponential function only for a positively regressive `p` (`1 + μ p > 0` on `T`), the only
-case used here.
+is the exponential function only for a positively regressive `p` (`1 + μ p > 0` on `T`).
 
 Source: Bohner and Peterson, Section 2.2. -/
 noncomputable def deltaExp (T : Set ℝ) (p : ℝ → ℝ) (t s : ℝ) : ℝ :=
@@ -150,11 +149,9 @@ noncomputable def oplus (T : Set ℝ) (p q : ℝ → ℝ) (t : ℝ) : ℝ :=
   p t + q t + graininess T t * p t * q t
 
 /-- The rate `f = (c - b) / (1 + b μ)` (with Lean's convention for division by zero, which does
-not arise for `b ≥ 0`). Along a solution, the ratio `x / y` of susceptible to infected
-individuals satisfies `(x / y)^Δ = f (x / y)`, so it grows at rate `f`, while `y / x` satisfies
-`(y / x)^Δ = -f (y / x)^σ`.
+not arise for `b ≥ 0`).
 
-Source: Lemos-Silva, Vaz and Torres, equation (8) and the proof of Theorem 6. -/
+Source: Lemos-Silva, Vaz and Torres, equation (8). -/
 noncomputable def ratioRate (T : Set ℝ) (b c : ℝ → ℝ) (t : ℝ) : ℝ :=
   (c t - b t) / (1 + b t * graininess T t)
 
