@@ -8,6 +8,10 @@
 - [An injective holomorphic map is biholomorphic onto its image](is-biholomorphic-on-image-of-inj-on.md)
 - [Extension of a disc automorphism to the closed disc](extension-of-a-disc-automorphism-to-the-closed-disc.md)
 
+## Explicit plane maps
+
+- [Two rational images of the open quarter-disc](two-rational-images-of-the-open-quarter-disc.md)
+
 ## MDifferentiable
 
 - [A left inverse of an injective holomorphic map is holomorphic on its range](range-mem-nhds-and-mdifferentiable-at-of.md)
