@@ -19,16 +19,17 @@ open WantedExt.AlgebraicGeometry.AdmissibleRelativeLambdaFamiliesWanted
 
 noncomputable section
 
+attribute [local instance] scalingParameterTheory
+
 variable [FrameTheory 1]
 
 -- The inverse point dictionary realizes any prescribed unit in the actual matrix entry.
-example (S : ComplexScheme) (u : Γ(S.left, ⊤)ˣ) : letI := scalingParameterTheory;
+example (S : ComplexScheme) (u : Γ(S.left, ⊤)ˣ) :
     ((ScalingParameterTheory.units S).symm u).left.appTop.hom (coordinate 1 0 0) = u.val := by
   rw [ScalingParameterTheory.coordinate, Equiv.apply_symm_apply]
 
 -- Scaling by a unit and then its inverse recovers the original parameter section.
 example (S : ComplexScheme) (u : Γ(S.left, ⊤)ˣ) (t : S ⟶ parameterLine) :
-    letI := scalingParameterTheory;
     (lift ((ScalingParameterTheory.units S).symm u⁻¹)
       (lift ((ScalingParameterTheory.units S).symm u) t ≫ γ[frameScheme 1,parameterLine]) ≫
         γ[frameScheme 1,parameterLine]).left.appTop.hom parameterCoordinate =
