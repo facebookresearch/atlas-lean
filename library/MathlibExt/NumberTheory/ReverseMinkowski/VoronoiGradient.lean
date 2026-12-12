@@ -19,6 +19,9 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.MeasureTheory.Group.FundamentalDomain
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Topology.MetricSpace.HausdorffDistance
+import MathlibExt.NumberTheory.ReverseMinkowski.DetFinite
+import MathlibExt.NumberTheory.ReverseMinkowski.LatticeMass
+import MathlibExt.NumberTheory.ReverseMinkowski.Voronoi
 
 /-!
 # The Gaussian mass of a Voronoi cell near a local minimum
@@ -70,32 +73,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 private lemma mem_voronoiCell {L : Submodule ℤ E} {x : E} :
     x ∈ voronoiCell L ↔ ∀ y ∈ L, ⟪x, y⟫ ≤ ‖y‖ ^ 2 / 2 := Iff.rfl
 
-private lemma mem_voronoiCell_iff_norm_le {L : Submodule ℤ E} {x : E} :
-    x ∈ voronoiCell L ↔ ∀ y ∈ L, ‖x‖ ≤ ‖x - y‖ := by
-  rw [mem_voronoiCell]
-  refine forall₂_congr fun y _ => ?_
-  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sub_sq_real]
-  constructor <;> intro h <;> linarith
-
-private lemma convex_voronoiCell (L : Submodule ℤ E) : Convex ℝ (voronoiCell L) := by
-  intro x hx z hz a b ha hb hab
-  rw [mem_voronoiCell] at hx hz ⊢
-  intro y hy
-  rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
-  have h1 := mul_le_mul_of_nonneg_left (hx y hy) ha
-  have h2 := mul_le_mul_of_nonneg_left (hz y hy) hb
-  have h3 : a * (‖y‖ ^ 2 / 2) + b * (‖y‖ ^ 2 / 2) = ‖y‖ ^ 2 / 2 := by
-    rw [← add_mul, hab, one_mul]
-  linarith
-
-private lemma isClosed_voronoiCell (L : Submodule ℤ E) : IsClosed (voronoiCell L) := by
-  have : voronoiCell L = ⋂ y ∈ (L : Set E), {x : E | ⟪x, y⟫ ≤ ‖y‖ ^ 2 / 2} := by
-    ext x
-    simp [mem_voronoiCell]
-  rw [this]
-  exact isClosed_biInter fun y _ =>
-    isClosed_le (continuous_id.inner continuous_const) continuous_const
-
 private lemma smul_mem_voronoiCell {L : Submodule ℤ E} {x : E} (hx : x ∈ voronoiCell L)
     {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : t • x ∈ voronoiCell L := by
   rw [mem_voronoiCell] at hx ⊢
@@ -105,20 +82,6 @@ private lemma smul_mem_voronoiCell {L : Submodule ℤ E} {x : E} (hx : x ∈ vor
   rcases le_total 0 ⟪x, y⟫ with h | h
   · nlinarith
   · nlinarith [sq_nonneg ‖y‖]
-
-private lemma closedBall_subset_voronoiCell {L : Submodule ℤ E} {r : ℝ}
-    (hr : ∀ y ∈ L, y ≠ 0 → r ≤ ‖y‖) : Metric.closedBall (0 : E) (r / 2) ⊆ voronoiCell L := by
-  intro x hx
-  rw [mem_closedBall_zero_iff] at hx
-  rw [mem_voronoiCell]
-  intro y hy
-  rcases eq_or_ne y 0 with rfl | hy0
-  · simp
-  · have h1 := real_inner_le_norm x y
-    have h2 := hr y hy hy0
-    have h3 : ‖x‖ * ‖y‖ ≤ r / 2 * ‖y‖ := mul_le_mul_of_nonneg_right hx (norm_nonneg _)
-    have h4 := mul_le_mul_of_nonneg_right h2 (norm_nonneg y)
-    nlinarith
 
 private lemma smul_voronoiCell_subset {L : Submodule ℤ E} {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     a • voronoiCell L ⊆ b • voronoiCell L := by
@@ -151,9 +114,6 @@ private lemma sub_smul_add_mem_voronoiCell {L : Submodule ℤ E} {ρ δ : ℝ}
 private lemma norm_apply_sub_le (A : E →L[ℝ] E) (x : E) :
     ‖A x - x‖ ≤ ‖A - ContinuousLinearMap.id ℝ E‖ * ‖x‖ := by
   simpa using (A - ContinuousLinearMap.id ℝ E).le_opNorm x
-
-omit [InnerProductSpace ℝ E] in
-private lemma gaussWeight_pos (s : ℝ) (x : E) : 0 < gaussWeight s x := Real.exp_pos _
 
 omit [InnerProductSpace ℝ E] in
 private lemma gaussWeight_le_one (s : ℝ) (x : E) : gaussWeight s x ≤ 1 := by
@@ -277,104 +237,13 @@ private lemma shearIntegrandDeriv_zero (s : ℝ) (u v x : E) :
 
 variable [FiniteDimensional ℝ E]
 
-private lemma finite_inter_closedBall (L : Submodule ℤ E) [DiscreteTopology L] (x : E)
-    (ρ : ℝ) : (Metric.closedBall x ρ ∩ (L : Set E)).Finite :=
-  Metric.finite_isBounded_inter_isClosed (SetLike.isDiscrete_iff_discreteTopology.mpr ‹_›)
-    Metric.isBounded_closedBall L.toAddSubgroup.isClosed_of_discreteTopology
-
-private lemma exists_pos_le_norm (L : Submodule ℤ E) [DiscreteTopology L] :
-    ∃ r > 0, ∀ y ∈ L, y ≠ 0 → r ≤ ‖y‖ := by
-  classical
-  have hmem : ∀ y : E, y ∈ (finite_inter_closedBall L 0 1).toFinset.filter (· ≠ 0) ↔
-      (‖y‖ ≤ 1 ∧ y ∈ L) ∧ y ≠ 0 := by
-    intro y
-    simp only [Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_inter_iff,
-      mem_closedBall_zero_iff, SetLike.mem_coe]
-  rcases ((finite_inter_closedBall L 0 1).toFinset.filter (· ≠ 0)).eq_empty_or_nonempty
-    with h | h
-  · refine ⟨1, one_pos, fun y hy hy0 => ?_⟩
-    by_contra hlt
-    have : y ∈ (finite_inter_closedBall L 0 1).toFinset.filter (· ≠ 0) :=
-      (hmem y).2 ⟨⟨(not_le.1 hlt).le, hy⟩, hy0⟩
-    simp [h] at this
-  · obtain ⟨y₀, hy₀, hmin⟩ := Finset.exists_min_image _ (fun y : E => ‖y‖) h
-    have hy₀' := (hmem y₀).1 hy₀
-    refine ⟨min 1 ‖y₀‖, lt_min one_pos (norm_pos_iff.2 hy₀'.2), fun y hy hy0 => ?_⟩
-    by_cases hle : ‖y‖ ≤ 1
-    · exact (min_le_right _ _).trans (hmin y ((hmem y).2 ⟨⟨hle, hy⟩, hy0⟩))
-    · exact (min_le_left _ _).trans (not_le.1 hle).le
-
-private lemma exists_sub_mem_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] (x : E) :
-    ∃ y ∈ L, x - y ∈ voronoiCell L := by
-  classical
-  have hfin := finite_inter_closedBall L x ‖x‖
-  have h0 : (0 : E) ∈ hfin.toFinset := by
-    rw [Set.Finite.mem_toFinset]
-    exact ⟨by simp [Metric.mem_closedBall], L.zero_mem⟩
-  obtain ⟨y, hy, hmin⟩ := hfin.toFinset.exists_min_image (fun y => ‖x - y‖) ⟨0, h0⟩
-  rw [Set.Finite.mem_toFinset] at hy
-  refine ⟨y, hy.2, mem_voronoiCell_iff_norm_le.2 fun z hz => ?_⟩
-  rw [sub_sub]
-  by_cases h : ‖x - (y + z)‖ ≤ ‖x‖
-  · refine hmin (y + z) ?_
-    rw [Set.Finite.mem_toFinset]
-    refine ⟨?_, L.add_mem hy.2 hz⟩
-    rw [Metric.mem_closedBall, dist_eq_norm, norm_sub_rev]
-    exact h
-  · have := hmin 0 h0
-    simp only [sub_zero] at this
-    exact this.trans (not_le.1 h).le
-
-private lemma exists_voronoiCell_subset_closedBall (L : Submodule ℤ E) [DiscreteTopology L]
-    [IsZLattice ℝ L] : ∃ R > 0, voronoiCell L ⊆ Metric.closedBall 0 R := by
-  classical
-  have := ZLattice.module_free ℝ L
-  have := ZLattice.module_finite ℝ L
-  let b := Module.Free.chooseBasis ℤ L
-  let B := b.ofZLatticeBasis ℝ L
-  obtain ⟨C, hC⟩ : ∃ C : ℝ, C = ‖B.equivFunL.toContinuousLinearMap‖ := ⟨_, rfl⟩
-  have hC0 : 0 ≤ C := hC ▸ norm_nonneg _
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = ∑ i, C * (‖(b i : E)‖ ^ 2 / 2) := ⟨_, rfl⟩
-  have hK0 : 0 ≤ K := hK ▸ Finset.sum_nonneg fun i _ => by positivity
-  refine ⟨K + 1, by positivity, fun x hx => ?_⟩
-  rw [mem_closedBall_zero_iff]
-  have hxb : ∀ i, |⟪x, (b i : E)⟫| ≤ ‖(b i : E)‖ ^ 2 / 2 := by
-    intro i
-    rw [abs_le]
-    have h1 := (mem_voronoiCell.1 hx) _ (b i).2
-    have h2 := (mem_voronoiCell.1 hx) _ (L.neg_mem (b i).2)
-    rw [inner_neg_right, norm_neg] at h2
-    constructor <;> linarith
-  have hc : ∀ i, |B.repr x i| ≤ C * ‖x‖ := by
-    intro i
-    have h1 := B.equivFunL.toContinuousLinearMap.le_opNorm x
-    have h2 := norm_le_pi_norm (B.equivFunL x) i
-    rw [← hC] at h1
-    refine le_trans ?_ h1
-    simpa [Real.norm_eq_abs] using h2
-  have hsum : ⟪x, x⟫ = ∑ i, B.repr x i * ⟪x, (b i : E)⟫ := by
-    calc ⟪x, x⟫ = ⟪x, ∑ i, B.repr x i • B i⟫ := by rw [B.sum_repr]
-      _ = _ := by simp [inner_sum, real_inner_smul_right, B]
-  have key : ‖x‖ ^ 2 ≤ ‖x‖ * K := by
-    calc ‖x‖ ^ 2 = ∑ i, B.repr x i * ⟪x, (b i : E)⟫ := by
-          rw [← hsum, real_inner_self_eq_norm_sq]
-      _ ≤ ∑ i, (C * ‖x‖) * (‖(b i : E)‖ ^ 2 / 2) := by
-          refine Finset.sum_le_sum fun i _ => ?_
-          calc _ ≤ |B.repr x i * ⟪x, (b i : E)⟫| := le_abs_self _
-            _ = |B.repr x i| * |⟪x, (b i : E)⟫| := abs_mul _ _
-            _ ≤ _ := mul_le_mul (hc i) (hxb i) (abs_nonneg _) (by positivity)
-      _ = ‖x‖ * K := by
-          rw [hK, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun i _ => by ring
-  nlinarith [norm_nonneg x]
-
 /-- Radii attached to a full-rank lattice: a bound `R` on its Voronoi cell, a lower bound `r` on
 its nonzero vectors, and the constant `ν = 20 R / r` of Claim 3.3. -/
 private lemma exists_voronoi_data (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     ∃ R r ν : ℝ, 0 < r ∧ r ≤ R ∧ voronoiCell L ⊆ Metric.closedBall 0 R ∧
       (∀ y ∈ L, y ≠ 0 → r ≤ ‖y‖) ∧ ν = 20 * R / r := by
-  obtain ⟨R, -, hR⟩ := exists_voronoiCell_subset_closedBall L
-  obtain ⟨r, hr, hmin⟩ := exists_pos_le_norm L
+  obtain ⟨R, hR⟩ := (isBounded_voronoiCell L).subset_closedBall 0
+  obtain ⟨r, hr, hmin⟩ := exists_norm_ge L
   exact ⟨max R r, r, _, hr, le_max_right _ _,
     hR.trans (Metric.closedBall_subset_closedBall (le_max_left _ _)), hmin, rfl⟩
 
@@ -589,54 +458,6 @@ theorem exists_voronoiCell_inclusions (L : Submodule ℤ E) [DiscreteTopology L]
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-private lemma volume_setOf_inner_eq (d : E) (hd : d ≠ 0) (c : ℝ) :
-    volume {x : E | ⟪x, d⟫ = c} = 0 := by
-  obtain ⟨p, hp⟩ : ∃ p : E, p = (c / ‖d‖ ^ 2) • d := ⟨_, rfl⟩
-  have hd2 : ‖d‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 hd)
-  have hK : (ℝ ∙ d)ᗮ ≠ ⊤ := by
-    intro h
-    have : d ∈ (ℝ ∙ d)ᗮ := h ▸ Submodule.mem_top
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at this
-    exact hd (inner_self_eq_zero.1 this)
-  have e1 : ∀ x : E, ⟪d, -p + x⟫ = ⟪x, d⟫ - c := by
-    intro x
-    rw [hp, inner_add_right, inner_neg_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
-      div_mul_cancel₀ c hd2, real_inner_comm d x]
-    ring
-  have hsub : {x : E | ⟪x, d⟫ = c} = (fun x => -p + x) ⁻¹' ((ℝ ∙ d)ᗮ : Set E) := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe,
-      Submodule.mem_orthogonal_singleton_iff_inner_right, e1, sub_eq_zero]
-  rw [hsub, measure_preimage_add]
-  exact Measure.addHaar_submodule volume _ hK
-
-/-- The Voronoi cell of a discrete `ℤ`-submodule is a fundamental domain of its translation
-action. -/
-private lemma isAddFundamentalDomain_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] :
-    IsAddFundamentalDomain L (voronoiCell L) volume where
-  nullMeasurableSet := (isClosed_voronoiCell L).measurableSet.nullMeasurableSet
-  ae_covers := Filter.Eventually.of_forall fun x => by
-    obtain ⟨y, hy, h⟩ := exists_sub_mem_voronoiCell L x
-    refine ⟨⟨-y, L.neg_mem hy⟩, ?_⟩
-    rw [sub_eq_neg_add] at h
-    exact h
-  aedisjoint := by
-    intro g h hgh
-    have hd : (g : E) - h ≠ 0 := sub_ne_zero.2 fun e => hgh (Subtype.ext e)
-    refine measure_mono_null ?_ (volume_setOf_inner_eq ((g : E) - h) hd
-      (‖(g : E) - h‖ ^ 2 / 2 + ⟪(h : E), (g : E) - h⟫))
-    rintro x ⟨hxg, hxh⟩
-    rw [Set.mem_vadd_set_iff_neg_vadd_mem] at hxg hxh
-    have hxg' : x - (g : E) ∈ voronoiCell L := by rw [sub_eq_neg_add]; exact hxg
-    have hxh' : x - (h : E) ∈ voronoiCell L := by rw [sub_eq_neg_add]; exact hxh
-    have h1 := (mem_voronoiCell.1 hxh') ((g : E) - h) (L.sub_mem g.2 h.2)
-    have h2 := (mem_voronoiCell.1 hxg') ((h : E) - g) (L.sub_mem h.2 g.2)
-    have hab := real_inner_comm (g : E) (h : E)
-    simp only [Set.mem_ofPred_eq]
-    simp only [inner_sub_left, inner_sub_right, norm_sub_sq_real, real_inner_self_eq_norm_sq]
-      at h1 h2 ⊢
-    linarith
-
 private lemma measurePreserving_of_abs_det (A : E →L[ℝ] E)
     (hA : |LinearMap.det (A : E →ₗ[ℝ] E)| = 1) : MeasurePreserving A volume volume := by
   refine ⟨A.continuous.measurable, ?_⟩
@@ -794,8 +615,7 @@ theorem gaussMass_voronoiCell_map_le (L : Submodule ℤ E) [DiscreteTopology L]
   have hc0 : 0 ≤ c := by rw [hc]; positivity
   have hg : ∀ X : Set E, gaussMass s X = ∫ x in X, c * gaussWeight s x := by
     intro X; rw [hc]; rfl
-  have hVc : IsCompact (voronoiCell L) := Metric.isCompact_of_isClosed_isBounded
-    (isClosed_voronoiCell L) (Metric.isBounded_closedBall.subset hR)
+  have hVc : IsCompact (voronoiCell L) := isCompact_voronoiCell L
   have hVfin : volume (voronoiCell L) ≠ ⊤ := hVc.measure_lt_top.ne
   have hps : 0 ≤ π / s ^ 2 := by positivity
   refine ⟨c * (π / s ^ 2) * (8 * R ^ 2) * (finrank ℝ E * 2 ^ finrank ℝ E * ν *
@@ -996,8 +816,7 @@ private lemma setIntegral_gaussWeight_inner_mul_inner_eq_zero (L : Submodule ℤ
     ∫ x in voronoiCell L, gaussWeight s x * (⟪x, u⟫ * ⟪x, v⟫) = 0 := by
   obtain ⟨R, r, ν, hr, hrR, hR, -, -⟩ := exists_voronoi_data L
   obtain ⟨C, m₀, hm₀, hest⟩ := gaussMass_voronoiCell_map_le L hs
-  have hVc : IsCompact (voronoiCell L) := Metric.isCompact_of_isClosed_isBounded
-    (isClosed_voronoiCell L) (Metric.isBounded_closedBall.subset hR)
+  have hVc : IsCompact (voronoiCell L) := isCompact_voronoiCell L
   have hVmeas : MeasurableSet (voronoiCell L) := (isClosed_voronoiCell L).measurableSet
   have hVfin : volume (voronoiCell L) ≠ ⊤ := hVc.measure_lt_top.ne
   obtain ⟨T, hTdef⟩ : ∃ T : E →L[ℝ] E, T = (innerSL ℝ v).smulRight u := ⟨_, rfl⟩
