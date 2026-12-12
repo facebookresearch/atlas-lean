@@ -30,7 +30,7 @@ attributes.
 
 ## Depends on
 
-- [Succinct rank and select](../../../../../../ComputerScience/data-structures/range-query-structures/advanced-data-structures/succinct-rank-and-select.md)
+- [Succinct rank and select](../../../../../../ComputerScience/data-structures/range-query-and-spatial-structures/advanced-data-structures/succinct-rank-and-select.md)
 
 ## Expansion
 

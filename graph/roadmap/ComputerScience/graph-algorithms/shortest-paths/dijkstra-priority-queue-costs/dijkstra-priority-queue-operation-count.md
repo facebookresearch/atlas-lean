@@ -5,7 +5,7 @@ Run Dijkstra's algorithm on a directed graph with $n$ vertices, $m$ arcs and non
 ## Depends on
 
 - [Dijkstra's finite distances are realized by walks](../dijkstra-s-algorithm/dijkstra-distance-realized.md)
-- [Decrease-key in an indexed minimum queue](../../../data-structures/heaps/indexed-minimum-priority-queue/decrease-key.md)
+- [Decrease-key in an indexed minimum queue](../../../data-structures/heaps-and-priority-queues/indexed-minimum-priority-queue/decrease-key.md)
 
 ## Sources
 

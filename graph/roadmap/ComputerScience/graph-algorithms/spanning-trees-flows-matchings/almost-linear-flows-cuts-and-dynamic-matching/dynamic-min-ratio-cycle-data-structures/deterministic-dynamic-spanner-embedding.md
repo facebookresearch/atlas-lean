@@ -17,7 +17,7 @@ The static core is a deterministic sparsifier: decompose the graph into $\phi$-e
 
 - [Sparsified core graphs with short low-congestion embeddings](sparsified-core-graph-embedding.md)
 - [Dynamic graph problems](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
-- [Amortized cost of an operation](../../../../data-structures/amortized-analysis/amortized-cost.md)
+- [Amortized cost of an operation](../../../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
 
 ## Proof depends on
 

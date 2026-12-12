@@ -1,6 +1,6 @@
 # Tries, suffix structures and integer dictionaries
 
-Prefix- and bit-indexed structures: tries, radix (Patricia) tries, suffix arrays and suffix trees, van Emde Boas trees, x-fast and y-fast tries.
+Tries, radix tries, suffix arrays and trees, van Emde Boas trees, x-fast/y-fast tries and fusion trees.
 
 - [Radix trie](radix-trie/README.md)
 - [Suffix array](suffix-array/README.md)

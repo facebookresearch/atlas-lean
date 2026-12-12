@@ -2,7 +2,7 @@
 
 A B-tree of minimum degree $t = \Theta(B)$ storing $N$ key-value entries in disk blocks of capacity $B$ achieves $O(\log_B N)$ point-query and $O(\log_B N + K/B)$ range-scan I/Os, while random single-entry in-place updates incur $\Theta(B)$ amortized byte-level write amplification (and $O(B \log_B N)$ worst-case on a full split cascade).
 
-Consider an ordered [B-tree](../../data-structures/search-trees/b-tree/is-btree.md) in the [external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) whose disk pages store at most $2t - 1 = \Theta(B)$ entries of fixed size $E$ bytes (with minimum degree $t \ge 2$ and block size $B = 2t - 1$), storing $N \ge B$ entries with internal memory $M \ge B$.
+Consider an ordered [B-tree](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md) in the [external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md) whose disk pages store at most $2t - 1 = \Theta(B)$ entries of fixed size $E$ bytes (with minimum degree $t \ge 2$ and block size $B = 2t - 1$), storing $N \ge B$ entries with internal memory $M \ge B$.
 
 **Theorem (B-Tree I/O Complexity, Write Amplification, and Space Bound).**
 
@@ -12,18 +12,18 @@ Consider an ordered [B-tree](../../data-structures/search-trees/b-tree/is-btree.
 
 ## Proof sketch
 
-Every non-root node of a B-tree of minimum degree $t \ge 2$ has at least $t - 1$ keys and $t$ children, so a tree of edge-height $h \ge 1$ holds at least $1 + 2(t^h - 1)$ keys, giving $h \le \log_t((N + 1)/2) = O(\log_B N)$ (matching [B-tree height](../../data-structures/search-trees/b-tree/tree-height.md) up to the $+1$ node-vs-edge convention). Descending from root to leaf reads $h + 1$ blocks, and scanning $K$ adjacent entries across linked leaves holding at least $t - 1$ entries each reads at most $\lceil K / (t - 1) \rceil + 2 = O(K / B + 1)$ leaf blocks. For random updates targeting uncached leaves, each update dirties and flushes at least one full $B$-entry page of $B \cdot E$ bytes for $E$ logical bytes ($\Theta(B)$ amortized byte write amplification, and at most $O(\log_B N)$ pages on a full root-to-leaf split cascade). There are at most $1 + (N - 1)/(t - 1)$ pages, since every non-root page holds at least $t - 1$ keys, so the $2t - 1$ slots per page give space amplification at most $\frac{2t - 1}{N}\bigl(1 + \frac{N - 1}{t - 1}\bigr) \le \frac{2t - 1}{t - 1} + \frac{2t - 1}{N}$.
+Every non-root node of a B-tree of minimum degree $t \ge 2$ has at least $t - 1$ keys and $t$ children, so a tree of edge-height $h \ge 1$ holds at least $1 + 2(t^h - 1)$ keys, giving $h \le \log_t((N + 1)/2) = O(\log_B N)$ (matching [B-tree height](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/tree-height.md) up to the $+1$ node-vs-edge convention). Descending from root to leaf reads $h + 1$ blocks, and scanning $K$ adjacent entries across linked leaves holding at least $t - 1$ entries each reads at most $\lceil K / (t - 1) \rceil + 2 = O(K / B + 1)$ leaf blocks. For random updates targeting uncached leaves, each update dirties and flushes at least one full $B$-entry page of $B \cdot E$ bytes for $E$ logical bytes ($\Theta(B)$ amortized byte write amplification, and at most $O(\log_B N)$ pages on a full root-to-leaf split cascade). There are at most $1 + (N - 1)/(t - 1)$ pages, since every non-root page holds at least $t - 1$ keys, so the $2t - 1$ slots per page give space amplification at most $\frac{2t - 1}{N}\bigl(1 + \frac{N - 1}{t - 1}\bigr) \le \frac{2t - 1}{t - 1} + \frac{2t - 1}{N}$.
 
 ## Depends on
 
-- [B-trees of a given minimum degree](../../data-structures/search-trees/b-tree/is-btree.md)
-- [Height of a B-tree along first children](../../data-structures/search-trees/b-tree/tree-height.md)
+- [B-trees of a given minimum degree](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md)
+- [Height of a B-tree along first children](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/tree-height.md)
 - [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Proof depends on
 
-- [B-trees of a given minimum degree](../../data-structures/search-trees/b-tree/is-btree.md)
-- [Height of a B-tree along first children](../../data-structures/search-trees/b-tree/tree-height.md)
+- [B-trees of a given minimum degree](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/is-btree.md)
+- [Height of a B-tree along first children](../../data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/tree-height.md)
 - [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
 
 ## Sources

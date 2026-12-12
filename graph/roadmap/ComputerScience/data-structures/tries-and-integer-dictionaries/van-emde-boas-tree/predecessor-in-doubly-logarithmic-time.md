@@ -22,7 +22,7 @@ Fix the universe $U = \{0, \dots, u - 1\}$ of $w$-bit integers, $u = 2^w$, and w
 ## Background
 
 - [Grouped y-fast trie](../y-fast-trie/grouped-yfast-trie.md)
-- [The cell-probe model](../../range-query-structures/advanced-data-structures/the-cell-probe-model.md)
+- [The cell-probe model](../../range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md)
 
 ## Sources
 
