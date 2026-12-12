@@ -12,6 +12,8 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 import Mathlib.RingTheory.PowerSeries.Log
 import Mathlib.GroupTheory.Perm.ViaEmbedding
+import MathlibExt.RingTheory.PowerSeries.ExponentialDifferentialEquation
+import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
 
 /-!
 # Excedance generating functions with a prescribed number of cycles
@@ -22,14 +24,16 @@ permutations with `k` cycles as `L ^ k / k!` for any exponential logarithm `L` o
 full series. Pointing at the cycle containing the largest point gives a differential
 equation relating the fixed-count series to the cycle series, whose unique solution is
 the divided power of the cycle series; the logarithm then identifies any exponential
-logarithm of the full series with the cycle series. The proof uses a private auxiliary
-series `cycleEGF`.
+logarithm of the full series with the cycle series. The same cycle-splitting bijection
+specialized to cycles of one fixed length proves `rCyclePermEGF_eq_exp`. The proof uses
+a private auxiliary series `cycleEGF`.
 
 ## References
 
 * Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
   Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-  (2025), Article 25.5.7, Corollary 43 (`jis-2025-25.5.7-cor-43`).
+  (2025), Article 25.5.7, Theorem 21 (`jis-2025-25.5.7-thm-21`) and Corollary 43
+  (`jis-2025-25.5.7-cor-43`).
 -/
 
 namespace MetaMathlibExt
@@ -517,24 +521,38 @@ private abbrev KCycPerm (n k : ℕ) :=
 private abbrev CircPerm (n : ℕ) :=
   {p : Equiv.Perm (Fin n) // 0 < n ∧ ∀ x y, p.SameCycle x y}
 
+private theorem sum_circPerm_weight_eq_cycWeightSum {R : Type*} [CommRing R]
+    (x : R) (n : ℕ) :
+    (∑ p : CircPerm n, x ^ excedanceCount n p.val) = cycWeightSum x n := by
+  rw [cycWeightSum]
+  exact (Finset.sum_subtype
+    (Finset.univ.filter
+      (fun σ : Equiv.Perm (Fin n) => 0 < n ∧ ∀ i j, σ.SameCycle i j))
+    (fun _ => by simp) (fun σ => x ^ excedanceCount n σ)).symm
+
 private abbrev CycleCase (n k : ℕ) :=
   Σ j : ↥(Finset.range (n + 1)),
     ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) ×
     (CircPerm (j.val + 1) × KCycPerm (n - j.val) k)
 
+private theorem joinChoice_left_card {n j : ℕ}
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j)) :
+    (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
+  rw [Finset.card_insert_of_notMem (by simp [Finset.mem_map, Fin.castSucc_ne_last]),
+    Finset.card_map, (Finset.mem_powersetCard.mp t.property).2]
+
+private theorem joinChoice_right_card {n j : ℕ}
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j)) :
+    (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
+  rw [Finset.card_compl, Fintype.card_fin, joinChoice_left_card t]
+  omega
+
 private noncomputable def joinChoice {n j : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j))) :
     Equiv.Perm (Fin (n + 1)) := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
+  have hleft := joinChoice_left_card t
+  have hright := joinChoice_right_card t
   exact spliceBlocks (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft hright p q
 
 private theorem joinChoice_orbit {n j : ℕ}
@@ -543,15 +561,8 @@ private theorem joinChoice_orbit {n j : ℕ}
     (hp : ∀ x y, p.SameCycle x y) :
     orbitFinset (joinChoice t p q) (Fin.last n) =
       insert (Fin.last n) (t.val.map Fin.castSuccEmb) := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
+  have hleft := joinChoice_left_card t
+  have hright := joinChoice_right_card t
   exact (spliceBlocks_orbit_eq_iff (insert (Fin.last n) (t.val.map Fin.castSuccEmb))
     hleft hright p q (Finset.mem_insert_self _ _)).mpr hp
 
@@ -560,15 +571,8 @@ private theorem joinChoice_cycles {n j k : ℕ}
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j)))
     (hp : ∀ x y, p.SameCycle x y) (hq : cycleQuotientCount q = k) :
     cycleQuotientCount (joinChoice t p q) = k + 1 := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
+  have hleft := joinChoice_left_card t
+  have hright := joinChoice_right_card t
   have hsplit : cycleQuotientCount (joinChoice t p q) =
       cycleQuotientCount p + cycleQuotientCount q :=
     cycleQuotientCount_splice (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft
@@ -580,15 +584,8 @@ private theorem joinChoice_excedances {n j : ℕ}
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j))) :
     excedanceCount (n + 1) (joinChoice t p q) =
       excedanceCount (j + 1) p + excedanceCount (n - j) q := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
+  have hleft := joinChoice_left_card t
+  have hright := joinChoice_right_card t
   exact spliceBlocks_excedances (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft
     hright p q
 
@@ -634,15 +631,8 @@ private theorem joinChoice_injective {n j : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p p' : Equiv.Perm (Fin (j + 1))) (q q' : Equiv.Perm (Fin (n - j)))
     (h : joinChoice t p q = joinChoice t p' q') : (p, q) = (p', q') := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
+  have hleft := joinChoice_left_card t
+  have hright := joinChoice_right_card t
   exact spliceBlocks_injective (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft
     hright h
 
@@ -732,15 +722,6 @@ private theorem pointing_identity {R : Type*} [CommRing R] [Algebra ℚ R] (x : 
     change x ^ excedanceCount (n + 1) (joinChoice t p.val q.val) =
       x ^ excedanceCount (j.val + 1) p.val * x ^ excedanceCount (n - j.val) q.val
     rw [joinChoice_excedances, pow_add]
-  have hC : ∀ m, (∑ p : CircPerm m, x ^ excedanceCount m p.val) =
-      cycWeightSum x m := by
-    intro m
-    rw [cycWeightSum]
-    exact (Finset.sum_subtype
-      (Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin m) => 0 < m ∧ ∀ i j, σ.SameCycle i j))
-      (fun _ => by simp)
-      (fun σ => x ^ excedanceCount m σ)).symm
   have hK : ∀ m, (∑ q : KCycPerm m k, x ^ excedanceCount m q.val) =
       kCycWeightSum x m k := by
     intro m
@@ -780,7 +761,7 @@ private theorem pointing_identity {R : Type*} [CommRing R] [Algebra ℚ R] (x : 
     _ = ∑ j : ↥(Finset.range (n + 1)),
         ∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val),
         (cycWeightSum x (j.val + 1) * kCycWeightSum x (n - j.val) k) := by
-        simp only [hC, hK]
+        simp only [sum_circPerm_weight_eq_cycWeightSum, hK]
     _ = ∑ j ∈ Finset.range (n + 1),
         (n.choose j : R) * (cycWeightSum x (j + 1) * kCycWeightSum x (n - j) k) := by
         have hcard : ∀ v (C : R),
@@ -844,6 +825,36 @@ private theorem constantCoeff_pow_cycleEGF_succ {R : Type*} [CommRing R]
     rw [map_pow, constantCoeff_cycleEGF, zero_pow (Nat.succ_ne_zero k)]
   rw [hC, smul_zero]
 
+private theorem factorial_choose_succ_identity (n j : ℕ) (hj : j ≤ n) :
+    ((n + 1).factorial : ℚ)⁻¹ * (n.choose j : ℚ) * (n + 1 : ℚ) =
+      ((j + 1).factorial : ℚ)⁻¹ * (j + 1 : ℚ) * ((n - j).factorial : ℚ)⁻¹ := by
+  have h1 : (((n + 1).factorial : ℕ) : ℚ) =
+      (n + 1 : ℚ) * (n.factorial : ℚ) := by
+    exact_mod_cast Nat.factorial_succ n
+  have h2 : (((j + 1).factorial : ℕ) : ℚ) =
+      (j + 1 : ℚ) * (j.factorial : ℚ) := by
+    exact_mod_cast Nat.factorial_succ j
+  have hchoose : (n.choose j : ℚ) * (j.factorial : ℚ) * ((n - j).factorial : ℚ) =
+      (n.factorial : ℚ) := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
+  have hnp1 : (n + 1 : ℚ) ≠ 0 := by positivity
+  have hjp1 : (j + 1 : ℚ) ≠ 0 := by positivity
+  have e1 : ((n + 1).factorial : ℚ)⁻¹ * (n + 1 : ℚ) =
+      (n.factorial : ℚ)⁻¹ := by
+    rw [h1, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hnp1, mul_one]
+  have e2 : ((j + 1).factorial : ℚ)⁻¹ * (j + 1 : ℚ) =
+      (j.factorial : ℚ)⁻¹ := by
+    rw [h2, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hjp1, mul_one]
+  have e3 : (n.choose j : ℚ) * (n.factorial : ℚ)⁻¹ =
+      (j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹ := by
+    field_simp
+    linear_combination hchoose
+  calc
+    _ = (n.choose j : ℚ) * (((n + 1).factorial : ℚ)⁻¹ * (n + 1 : ℚ)) := by ring
+    _ = (n.choose j : ℚ) * (n.factorial : ℚ)⁻¹ := by rw [e1]
+    _ = (j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹ := e3
+    _ = _ := by rw [← e2]
+
 private theorem derivative_kCyc {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
     (k : ℕ) :
     PowerSeries.derivative
@@ -856,46 +867,7 @@ private theorem derivative_kCyc {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
         (((j + 1).factorial : ℚ)⁻¹ * ((j + 1 : ℕ) : ℚ) *
         (((n - j).factorial : ℚ))⁻¹) := by
     intro j hj
-    have h1 : (((n + 1).factorial : ℕ) : ℚ) =
-        (((n + 1 : ℕ)) : ℚ) * (((n.factorial : ℕ)) : ℚ) := by
-      exact_mod_cast Nat.factorial_succ n
-    have h2 : (((j + 1).factorial : ℕ) : ℚ) =
-        (((j + 1 : ℕ)) : ℚ) * (((j.factorial : ℕ)) : ℚ) := by
-      exact_mod_cast Nat.factorial_succ j
-    have hchoose : ((n.choose j : ℕ) : ℚ) * (((j.factorial : ℕ)) : ℚ) *
-        (((n - j : ℕ).factorial : ℕ) : ℚ) = (((n.factorial : ℕ)) : ℚ) := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
-    have hn0 : (((n.factorial : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-    have hj0 : (((j.factorial : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
-    have hnj0 : (((n - j : ℕ).factorial : ℕ) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hnp1 : (((n + 1 : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
-    have hjp1 : (((j + 1 : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.succ_ne_zero j)
-    have e1 : ((((n + 1).factorial : ℕ)) : ℚ)⁻¹ * (((n + 1 : ℕ)) : ℚ) =
-        ((((n.factorial : ℕ))) : ℚ)⁻¹ := by
-      rw [h1, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hnp1, mul_one]
-    have e2 : ((((j + 1).factorial : ℕ)) : ℚ)⁻¹ * (((j + 1 : ℕ)) : ℚ) =
-        ((((j.factorial : ℕ))) : ℚ)⁻¹ := by
-      rw [h2, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hjp1, mul_one]
-    have e3 : ((n.choose j : ℕ) : ℚ) * ((((n.factorial : ℕ))) : ℚ)⁻¹ =
-        ((((j.factorial : ℕ))) : ℚ)⁻¹ * ((((n - j : ℕ).factorial : ℕ)) : ℚ)⁻¹ := by
-      field_simp
-      linear_combination hchoose
-    calc ((n + 1).factorial : ℚ)⁻¹ * ((n.choose j : ℕ) : ℚ) * (((n + 1 : ℕ)) : ℚ)
-          = ((n.choose j : ℕ) : ℚ) *
-            (((((n + 1).factorial : ℕ)) : ℚ)⁻¹ * (((n + 1 : ℕ)) : ℚ)) := by
-            ring
-        _ = ((n.choose j : ℕ) : ℚ) * ((((n.factorial : ℕ))) : ℚ)⁻¹ := by
-            rw [e1]
-        _ = ((((j.factorial : ℕ))) : ℚ)⁻¹ *
-            ((((n - j : ℕ).factorial : ℕ)) : ℚ)⁻¹ := e3
-        _ = ((((j + 1).factorial : ℕ)) : ℚ)⁻¹ * (((j + 1 : ℕ)) : ℚ) *
-            ((((n - j : ℕ).factorial : ℕ)) : ℚ)⁻¹ := by
-            rw [← e2]
+    simpa only [Nat.cast_add, Nat.cast_one] using factorial_choose_succ_identity n j hj
   rw [PowerSeries.coeff_derivative, PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
       (fun a b => PowerSeries.coeff a (PowerSeries.derivative (cycleEGF x)) *
@@ -1044,5 +1016,373 @@ public theorem permEGF_cycleCount_eq {R : Type*} [CommRing R] [Algebra ℚ R]
     exact e1.symm.trans e2
   rw [hLC]
   exact kCyc_eq_pow x k
+
+private theorem card_orbitFinset_eq_filter {α : Type*} [Fintype α] [DecidableEq α]
+    {p : Equiv.Perm α} {x : α} :
+    (orbitFinset p x).card = (Finset.univ.filter (p.SameCycle x)).card := by
+  apply congrArg Finset.card
+  ext y
+  rw [mem_orbitFinset]
+  simp
+
+/-- A permutation split at the cycle containing its largest point, without recording its
+number of cycles. -/
+private abbrev PermCycleCase (n : ℕ) :=
+  Σ j : ↥(Finset.range (n + 1)),
+    ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) ×
+      (CircPerm (j.val + 1) × Equiv.Perm (Fin (n - j.val)))
+
+private noncomputable def joinPermCycleCase {n : ℕ} (c : PermCycleCase n) :
+    Equiv.Perm (Fin (n + 1)) :=
+  joinChoice c.2.1 c.2.2.1.val c.2.2.2
+
+private theorem joinPermCycleCase_injective (n : ℕ) :
+    Function.Injective (joinPermCycleCase (n := n)) := by
+  rintro ⟨j, t, p, q⟩ ⟨j', t', p', q'⟩ h
+  have ht : t.val = t'.val :=
+    joinChoice_label_injective t t' p.val q p'.val q' p.property.2 p'.property.2 h
+  have hj : j = j' := Subtype.ext
+    ((Finset.mem_powersetCard.mp t.property).2.symm.trans
+      ((congrArg Finset.card ht).trans (Finset.mem_powersetCard.mp t'.property).2))
+  subst j'
+  have ht' : t = t' := Subtype.ext ht
+  subst t'
+  have hprod := joinChoice_injective t p.val p'.val q q' h
+  have hp : p = p' := Subtype.ext (congrArg Prod.fst hprod)
+  have hq : q = q' := congrArg Prod.snd hprod
+  subst p' q'
+  rfl
+
+private theorem joinPermCycleCase_surjective (n : ℕ) :
+    Function.Surjective (joinPermCycleCase (n := n)) := by
+  intro σ
+  have hpos : 0 < cycleQuotientCount σ := by
+    rw [cycleQuotientCount]
+    let _ : Nonempty (Quotient (Equiv.Perm.SameCycle.setoid σ)) :=
+      ⟨Quotient.mk _ (Fin.last n)⟩
+    exact Nat.card_pos
+  let k := cycleQuotientCount σ - 1
+  have hk : cycleQuotientCount σ = k + 1 := by
+    dsimp only [k]
+    omega
+  obtain ⟨c, hc⟩ := joinCase_surjective n k (⟨σ, hk⟩ : KCycPerm (n + 1) (k + 1))
+  obtain ⟨j, t, p, q⟩ := c
+  refine ⟨⟨j, t, p, q.val⟩, ?_⟩
+  exact congrArg Subtype.val hc
+
+private noncomputable def joinPermCycleEquiv (n : ℕ) :
+    PermCycleCase n ≃ Equiv.Perm (Fin (n + 1)) :=
+  Equiv.ofBijective joinPermCycleCase
+    ⟨joinPermCycleCase_injective n, joinPermCycleCase_surjective n⟩
+
+private theorem joinChoice_orbit_left {n j : ℕ}
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
+    (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j))) (u : Fin (j + 1)) :
+    (orbitFinset p u).map
+        ((insert (Fin.last n) (t.val.map Fin.castSuccEmb)).orderEmbOfFin
+          (joinChoice_left_card t)).toEmbedding =
+      orbitFinset (joinChoice t p q)
+        ((insert (Fin.last n) (t.val.map Fin.castSuccEmb)).orderEmbOfFin
+          (joinChoice_left_card t) u) := by
+  let s := insert (Fin.last n) (t.val.map Fin.castSuccEmb)
+  have ha : s.card = j + 1 := by simpa only [s] using joinChoice_left_card t
+  have hb : sᶜ.card = n - j := by simpa only [s] using joinChoice_right_card t
+  simpa only [joinChoice] using spliceBlocks_orbit_left s ha hb p q u
+
+private theorem joinChoice_orbit_right {n j : ℕ}
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
+    (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j))) (u : Fin (n - j)) :
+    (orbitFinset q u).map
+        ((insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.orderEmbOfFin
+          (joinChoice_right_card t)).toEmbedding =
+      orbitFinset (joinChoice t p q)
+        ((insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.orderEmbOfFin
+          (joinChoice_right_card t) u) := by
+  let s := insert (Fin.last n) (t.val.map Fin.castSuccEmb)
+  have ha : s.card = j + 1 := by simpa only [s] using joinChoice_left_card t
+  have hb : sᶜ.card = n - j := by simpa only [s] using joinChoice_right_card t
+  simpa only [joinChoice] using spliceBlocks_orbit_right s ha hb p q u
+
+private theorem isRCyclePerm_joinChoice_iff {n j r : ℕ}
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
+    (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j)))
+    (hp : ∀ x y, p.SameCycle x y) :
+    IsRCyclePerm r (n + 1) (joinChoice t p q) ↔
+      j + 1 = r ∧ IsRCyclePerm r (n - j) q := by
+  constructor
+  · intro h
+    have hj := h (Fin.last n)
+    rw [← card_orbitFinset_eq_filter] at hj
+    rw [joinChoice_orbit t p q hp] at hj
+    have hj' : j + 1 = r := by
+      rw [joinChoice_left_card t] at hj
+      exact hj
+    refine ⟨hj', fun u => ?_⟩
+    rw [← card_orbitFinset_eq_filter]
+    have hu := h
+        ((insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.orderEmbOfFin
+          (joinChoice_right_card t) u)
+    rw [← card_orbitFinset_eq_filter] at hu
+    rw [← joinChoice_orbit_right t p q u, Finset.card_map] at hu
+    exact hu
+  · rintro ⟨hj, hq⟩ u
+    suffices (orbitFinset (joinChoice t p q) u).card = r by
+      rw [card_orbitFinset_eq_filter] at this
+      exact this
+    let s := insert (Fin.last n) (t.val.map Fin.castSuccEmb)
+    have ha : s.card = j + 1 := by simpa only [s] using joinChoice_left_card t
+    have hb : sᶜ.card = n - j := by simpa only [s] using joinChoice_right_card t
+    by_cases hu : u ∈ s
+    · obtain ⟨v, rfl⟩ : u ∈ Set.range (s.orderEmbOfFin ha) := by simpa using hu
+      rw [← joinChoice_orbit_left t p q v, Finset.card_map]
+      have horbit : orbitFinset p v = Finset.univ :=
+        Finset.eq_univ_of_forall fun w => mem_orbitFinset.mpr (hp v w)
+      rw [horbit, Finset.card_univ, Fintype.card_fin, hj]
+    · obtain ⟨v, rfl⟩ : u ∈ Set.range (sᶜ.orderEmbOfFin hb) := by simpa using hu
+      rw [← joinChoice_orbit_right t p q v, Finset.card_map]
+      have hv := hq v
+      rw [← card_orbitFinset_eq_filter] at hv
+      exact hv
+
+private noncomputable def rCycleWeightSum {R : Type*} [CommRing R]
+    (x : R) (r n : ℕ) : R :=
+  ∑ σ ∈ Finset.univ.filter (IsRCyclePerm r n), x ^ excedanceCount n σ
+
+private theorem rCycleWeightSum_succ {R : Type*} [CommRing R] (x : R) (r n : ℕ)
+    (hr : 2 ≤ r) :
+    rCycleWeightSum x r (n + 1) =
+      if r - 1 ≤ n then
+        (n.choose (r - 1) : R) *
+          (cycWeightSum x r * rCycleWeightSum x r (n - (r - 1)))
+      else 0 := by
+  classical
+  have hR (m : ℕ) :
+      (∑ q : Equiv.Perm (Fin m),
+        if IsRCyclePerm r m q then x ^ excedanceCount m q else 0) =
+        rCycleWeightSum x r m := by
+    rw [rCycleWeightSum, ← Finset.sum_filter]
+  rw [rCycleWeightSum, Finset.sum_filter]
+  calc
+    (∑ σ : Equiv.Perm (Fin (n + 1)),
+        if IsRCyclePerm r (n + 1) σ then x ^ excedanceCount (n + 1) σ else 0) =
+        ∑ c : PermCycleCase n,
+          if IsRCyclePerm r (n + 1) (joinPermCycleCase c) then
+            x ^ excedanceCount (n + 1) (joinPermCycleCase c) else 0 :=
+      ((joinPermCycleEquiv n).sum_comp _).symm
+    _ = ∑ j : ↥(Finset.range (n + 1)),
+        ∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val),
+          ∑ p : CircPerm (j.val + 1),
+            ∑ q : Equiv.Perm (Fin (n - j.val)),
+              if j.val + 1 = r ∧ IsRCyclePerm r (n - j.val) q then
+                x ^ excedanceCount (j.val + 1) p.val *
+                  x ^ excedanceCount (n - j.val) q
+              else 0 := by
+      rw [Fintype.sum_sigma]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun t _ => ?_
+      rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      refine Finset.sum_congr rfl fun q _ => ?_
+      change (if IsRCyclePerm r (n + 1) (joinChoice t p.val q) then
+          x ^ excedanceCount (n + 1) (joinChoice t p.val q) else 0) = _
+      simp only [isRCyclePerm_joinChoice_iff t p.val q p.property.2]
+      rw [joinChoice_excedances, pow_add]
+    _ = ∑ j : ↥(Finset.range (n + 1)),
+        if j.val + 1 = r then
+          (n.choose j.val : R) *
+            (cycWeightSum x (j.val + 1) * rCycleWeightSum x r (n - j.val))
+        else 0 := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      by_cases hj : j.val + 1 = r
+      · rw [ite_eq_left hj]
+        simp only [hj, true_and]
+        have hinner :
+            (∑ p : CircPerm (j.val + 1),
+              ∑ q : Equiv.Perm (Fin (n - j.val)),
+                if IsRCyclePerm r (n - j.val) q then
+                  x ^ excedanceCount (j.val + 1) p.val *
+                    x ^ excedanceCount (n - j.val) q
+                else 0) =
+              cycWeightSum x (j.val + 1) * rCycleWeightSum x r (n - j.val) := by
+          calc
+            _ = ∑ p : CircPerm (j.val + 1),
+                x ^ excedanceCount (j.val + 1) p.val *
+                  (∑ q : Equiv.Perm (Fin (n - j.val)),
+                    if IsRCyclePerm r (n - j.val) q then
+                      x ^ excedanceCount (n - j.val) q else 0) := by
+              apply Finset.sum_congr rfl
+              intro p _
+              rw [Finset.mul_sum]
+              apply Finset.sum_congr rfl
+              intro q _
+              by_cases hq : IsRCyclePerm r (n - j.val) q <;> simp [hq]
+            _ = (∑ p : CircPerm (j.val + 1),
+                  x ^ excedanceCount (j.val + 1) p.val) *
+                (∑ q : Equiv.Perm (Fin (n - j.val)),
+                  if IsRCyclePerm r (n - j.val) q then
+                    x ^ excedanceCount (n - j.val) q else 0) := by
+              rw [Finset.sum_mul]
+            _ = _ := by rw [sum_circPerm_weight_eq_cycWeightSum, hR]
+        rw [show (∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val),
+            ∑ p : CircPerm (j.val + 1),
+              ∑ q : Equiv.Perm (Fin (n - j.val)),
+                if IsRCyclePerm r (n - j.val) q then
+                  x ^ excedanceCount (j.val + 1) p.val *
+                    x ^ excedanceCount (n - j.val) q else 0) =
+              ∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val),
+                (cycWeightSum x (j.val + 1) *
+                  rCycleWeightSum x r (n - j.val)) from
+            Finset.sum_congr rfl fun _ _ => hinner]
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe,
+          Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          hj]
+      · rw [ite_eq_right hj]
+        apply Finset.sum_eq_zero
+        intro t _
+        apply Finset.sum_eq_zero
+        intro p _
+        apply Finset.sum_eq_zero
+        intro q _
+        simp [hj]
+    _ = _ := by
+      rw [Finset.sum_coe_sort (Finset.range (n + 1))
+        (fun j => if j + 1 = r then
+          (n.choose j : R) * (cycWeightSum x (j + 1) * rCycleWeightSum x r (n - j))
+        else 0)]
+      by_cases hrn : r - 1 ≤ n
+      · rw [ite_eq_left hrn, Finset.sum_eq_single (r - 1)]
+        · have hr' : r - 1 + 1 = r := by omega
+          simp [hr']
+        · intro j hj hne
+          rw [ite_eq_right]
+          omega
+        · intro hnot
+          exact (hnot (Finset.mem_range.mpr (by omega))).elim
+      · rw [ite_eq_right hrn]
+        apply Finset.sum_eq_zero
+        intro j hj
+        rw [ite_eq_right]
+        intro heq
+        have hjn := Finset.mem_range.mp hj
+        omega
+
+private theorem coeff_rCyclePermEGF {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (r n : ℕ) :
+    PowerSeries.coeff n (permExcedanceCycleEGF (IsRCyclePerm r) x 1) =
+      ((n.factorial : ℚ)⁻¹) • rCycleWeightSum x r n := by
+  rw [coeff_permExcedanceCycleEGF]
+  simp only [rCycleWeightSum, one_pow, mul_one]
+
+private theorem circularRCycle_coefficient {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (r : ℕ) (hr : 2 ≤ r) :
+    (((r.factorial : ℚ)⁻¹) •
+      (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)) =
+      ((r.factorial : ℚ)⁻¹) • cycWeightSum x r := by
+  have h := congrArg (PowerSeries.coeff r) (circularRCyclePermEGF_eq x r hr)
+  rw [coeff_permExcedanceCycleEGF, PowerSeries.coeff_C_mul_X_pow] at h
+  simp only [one_pow, mul_one, ite_true] at h
+  have hf : Finset.univ.filter (fun σ : Equiv.Perm (Fin r) =>
+      ((0 < r ∧ ∀ i j, σ.SameCycle i j) ∧ True)) =
+      Finset.univ.filter (fun σ : Equiv.Perm (Fin r) =>
+        0 < r ∧ ∀ i j, σ.SameCycle i j) := by
+    ext σ
+    simp
+  rw [hf] at h
+  simpa only [cycWeightSum] using h.symm
+
+private theorem derivative_rCyclePermEGF {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (r : ℕ) (hr : 2 ≤ r) :
+    PowerSeries.derivative (permExcedanceCycleEGF (IsRCyclePerm r) x 1) =
+      PowerSeries.derivative
+          (permExcedanceCycleEGF
+            (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n = r) x 1) *
+        permExcedanceCycleEGF (IsRCyclePerm r) x 1 := by
+  let a : R := ((r.factorial : ℚ)⁻¹) •
+    (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)
+  rw [circularRCyclePermEGF_eq x r hr]
+  have ha : a = ((r.factorial : ℚ)⁻¹) • cycWeightSum x r := by
+    exact circularRCycle_coefficient x r hr
+  have hder : PowerSeries.derivative
+      (PowerSeries.C a * (PowerSeries.X : PowerSeries R) ^ r) =
+      PowerSeries.C a * PowerSeries.C (r : R) * PowerSeries.X ^ (r - 1) := by
+    rw [Derivation.leibniz, PowerSeries.derivative_C, PowerSeries.derivative_X_pow]
+    simp only [smul_eq_mul, mul_zero, add_zero]
+    ring
+  rw [show PowerSeries.C (((r.factorial : ℚ)⁻¹) •
+      (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)) *
+      PowerSeries.X ^ r = PowerSeries.C a * PowerSeries.X ^ r by rfl, hder]
+  have hform :
+      (PowerSeries.C a * PowerSeries.C (r : R) * PowerSeries.X ^ (r - 1)) *
+          permExcedanceCycleEGF (IsRCyclePerm r) x 1 =
+        PowerSeries.C (a * (r : R)) *
+          (PowerSeries.X ^ (r - 1) * permExcedanceCycleEGF (IsRCyclePerm r) x 1) := by
+    rw [← map_mul]
+    ring
+  rw [hform]
+  ext n
+  rw [PowerSeries.coeff_derivative, coeff_rCyclePermEGF,
+    rCycleWeightSum_succ x r n hr, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_X_pow_mul']
+  by_cases hn : r - 1 ≤ n
+  · rw [ite_eq_left hn, ite_eq_left hn, coeff_rCyclePermEGF, ha]
+    simp only [Algebra.smul_def]
+    have hr' : r - 1 + 1 = r := by omega
+    have hs := factorial_choose_succ_identity n (r - 1) hn
+    rw [hr'] at hs
+    have hrQ : ((r - 1 : ℕ) : ℚ) + 1 = (r : ℚ) := by
+      exact_mod_cast hr'
+    rw [hrQ] at hs
+    have hchoose : (n.choose (r - 1) : R) =
+        algebraMap ℚ R (n.choose (r - 1) : ℚ) := (map_natCast _ _).symm
+    have hn1 : ((n : R) + 1) = algebraMap ℚ R (n + 1 : ℚ) := by
+      rw [map_add, map_natCast, map_one]
+    have hrR : (r : R) = algebraMap ℚ R (r : ℚ) := (map_natCast _ _).symm
+    rw [hchoose, hn1, hrR]
+    have hsR := congrArg (algebraMap ℚ R) hs
+    simp only [map_mul] at hsR
+    linear_combination
+      (cycWeightSum x r * rCycleWeightSum x r (n - (r - 1))) * hsR
+  · rw [ite_eq_right hn, ite_eq_right hn]
+    simp
+
+/-- **Excedance generating function of permutations with all cycles of length $r$.** Let $R$ be
+a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$. For a permutation $\sigma$ of
+$\{0, \dots, n-1\}$ let $\operatorname{exc}(\sigma)$ be the number of points $i$ with
+$\sigma(i) > i$, and let $A_{r-1}(x) = \sum_{\sigma} x^{\operatorname{exc}(\sigma)}$, summed
+over all permutations of $\{0, \dots, r-2\}$. Let
+$A^{(r)}(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{\operatorname{exc}(\sigma)} u^n/n!$, the inner
+sum over the permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose cycles (fixed points
+counted as cycles of length one) have length exactly $r$. Then, as formal power series in $u$
+over $R$,
+$$A^{(r)}(x,u) = \exp\left(\frac{x A_{r-1}(x)\, u^r}{r!}\right).$$
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, Theorem 21 (`jis-2025-25.5.7-thm-21`). -/
+public theorem rCyclePermEGF_eq_exp {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (r : ℕ) (hr : 2 ≤ r) :
+    permExcedanceCycleEGF (IsRCyclePerm r) x 1 =
+      PowerSeries.subst
+        (PowerSeries.C (((r.factorial : ℚ)⁻¹) •
+          (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)) *
+          PowerSeries.X ^ r)
+        (PowerSeries.exp R) := by
+  let F := permExcedanceCycleEGF
+    (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n = r) x 1
+  rw [← circularRCyclePermEGF_eq x r hr]
+  have hF0 : PowerSeries.constantCoeff F = 0 := by
+    dsimp only [F]
+    rw [circularRCyclePermEGF_eq x r hr]
+    simp [show r ≠ 0 by omega]
+  have hA : PowerSeries.constantCoeff
+      (permExcedanceCycleEGF (IsRCyclePerm r) x 1) = 1 := by
+    have hp : IsRCyclePerm r 0 (1 : Equiv.Perm (Fin 0)) := fun i => Fin.elim0 i
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_permExcedanceCycleEGF]
+    simp [Finset.univ_unique, Finset.filter_singleton, hp, excedanceCount]
+  change permExcedanceCycleEGF (IsRCyclePerm r) x 1 =
+    PowerSeries.subst F (PowerSeries.exp R)
+  exact PowerSeries.eq_subst_exp_of_derivative (F := F) hF0 hA
+    (derivative_rCyclePermEGF x r hr)
 
 end MetaMathlibExt
