@@ -41,20 +41,15 @@ open Domains.Biology.Epidemiology.FinalSizeDistributedResistance
 
 namespace WantedExt.Biology.Epidemiology.FinalSizeDistributedResistanceWanted
 
-/-- **The derivative of the force response.** `F` is differentiable on the nonnegative
-half-line with derivative `forceResponseDeriv`, it increases there, and it tends to the
-basic reproduction number at infinity.
-
-The derivative identity is the Leibniz rule for a parametric integral whose variable appears
-in both the upper limit and the integrand; it is left wanted here for that reason.
+/-- **The force response increases to the reproduction number.** On the nonnegative
+half-line `F` is nondecreasing and tends to `R` at infinity; its derivative is
+`forceResponseDeriv`, proved in `Domains.Biology.Epidemiology.FinalSizeDistributedResistance`.
 
 Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6, Lemma 6.1 with
 (6.1)–(6.6) (numbering as in arXiv:2409.17278). -/
-theorem_wanted hasDerivWithinAt_forceResponse {R : ℝ} (hR : 0 < R) {ν : Measure ℝ} {σ : ℝ → ℝ}
-    (hσ : IsDistributedResistance ν σ) :
-    (∀ y ∈ Ici (0 : ℝ), HasDerivWithinAt (forceResponse R σ) (forceResponseDeriv R σ y)
-        (Ici 0) y) ∧
-      MonotoneOn (forceResponse R σ) (Ici 0) ∧
+theorem_wanted monotoneOn_tendsto_forceResponse {R : ℝ} (hR : 0 < R) {ν : Measure ℝ}
+    {σ : ℝ → ℝ} (hσ : IsDistributedResistance ν σ) :
+    MonotoneOn (forceResponse R σ) (Ici 0) ∧
       Tendsto (forceResponse R σ) atTop (𝓝 R)
 
 /-- **Small initial dose.** The excess of the final cumulative force of infection over the
