@@ -1,0 +1,25 @@
+# Linear bounds for independent systems of word equations
+
+Polynomial encodings, ranks and the intermediate results leading to linear bounds for independent systems on three unknowns with a nonperiodic solution.
+
+- [Polynomial data of a word equation](word-equation-polynomial-data.md)
+- [Polynomial solution identity for a word equation](word-equation-polynomial-solution-identity.md)
+- [Linear rank of a word morphism](linear-rank-of-word-morphisms.md)
+- [Principal solutions of word equations](principal-solutions-of-word-equations.md)
+- [Principal-solution factorization and the defect effect](principal-solution-factorization-and-defect.md)
+- [Erasing rank-n-minus-one solutions erase exactly one unknown](erasing-rank-n-minus-one-solutions.md)
+- [Strongly independent systems of word equations](strongly-independent-systems-of-word-equations.md)
+- [Independent pairs on three unknowns with a nonperiodic solution are balanced](independent-pairs-on-three-unknowns-are-balanced.md)
+- [Hyperplane-binomial divisibility and irreducibility](hyperplane-binomial-divisibility-and-irreducibility.md)
+- [Rank-n-minus-one solutions divide polynomial minors](rank-n-minus-one-solutions-divide-polynomial-minors.md)
+- [Products of binomial factors have many minimal monomials](products-of-binomial-factors-have-many-minimal-monomials.md)
+- [Strongly independent equations have at most one erasing class](strongly-independent-equations-have-at-most-one-erasing-class.md)
+- [Strongly independent equations have a nonzero polynomial minor](strongly-independent-equations-have-a-nonzero-minor.md)
+- [Polynomial minors have few minimal monomials](polynomial-minors-have-few-minimal-monomials.md)
+- [Common rank-n-minus-one solutions of strongly independent equations are bounded](common-rank-n-minus-one-solutions-are-bounded.md)
+- [Distinguishing rank-n-minus-one solutions are linearly nonequivalent](distinguishing-solutions-are-linearly-nonequivalent.md)
+- [Strongly independent systems are linearly bounded](strongly-independent-systems-are-linearly-bounded.md)
+- [Strongly independent systems with a rank-n-minus-one solution are balanced](strongly-independent-systems-are-balanced.md)
+- [Minors of balanced three-variable equations share one factor](minors-of-balanced-three-variable-equations.md)
+- [Independent systems on three unknowns are bounded by two equation lengths](independent-systems-on-three-unknowns-equation-length-bound.md)
+- [Independent systems on three unknowns are bounded by two unknown counts](independent-systems-on-three-unknowns-unknown-count-bound.md)
