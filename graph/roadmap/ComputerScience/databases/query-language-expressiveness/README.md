@@ -1,13 +1,20 @@
 # Query-language expressiveness
 
+[Praveen and Srivathsan](https://doi.org/10.4230/LIPIcs.ICALP.2016.117) ask whether the nesting depth of iterated bindings that a data language needs can be computed from an expression. For undecidability of universality (acceptance of every data word), they cite Neven, Schwentick and Vianu [17] and Kostylev, Reutter and Vrgoč [12] (p. 117:2). Their proposed reduction from Post correspondence adapts ideas from universality (p. 117:7). For the strictness witnesses, they use growing alphabets and variable sets and remark that constant numbers suffice (p. 117:5).
+
 - [Connectivity is not first-order definable on finite graphs](connectivity-is-not-first-order-definable-on-finite-graphs.md)
 - [Satisfiability of relational calculus queries is undecidable](satisfiability-of-relational-calculus-queries-is-undecidable.md)
 - [Query languages versus complexity classes (fixpoint and while queries)](query-languages-versus-complexity-classes.md)
 - [Zero-one law consequence: parity of the domain is not a relational-calculus query](zero-one-law-consequence-parity-of-the-domain-is-not-a-relat.md)
 - [Data, expression and combined complexity of query evaluation](data-expression-and-combined-complexity-of-query-evaluation.md)
 - [Document spanners](document-spanners/README.md)
-- [Equivalence to a lower nesting level of regular expressions with binding is undecidable](equivalence-to-a-lower-nesting-level-of-regular.md)
 - [Regular expressions with binding and nesting levels](regular-expressions-with-binding-and-levels.md)
+- [Automaton runs for regular expressions with binding](rewb-level-automata.md)
+- [Mismatches in the test words for iterated bindings](rewb-mismatch-words.md)
+- [Encoding a Post correspondence solution around a binding witness](rewb-pcp-encodings.md)
+- [The error language in the reduction from Post correspondence](rewb-pcp-error-language.md)
+- [The PCP error language when no solution exists](rewb-pcp-no-solution.md)
+- [The lower-level equivalence problem for regular expressions with binding](rewb-lower-level-equivalence.md)
 - [SHACL shape constraints](shacl-shape-constraints/README.md)
 - [SPARQL patterns](sparql-patterns/README.md)
 - [Denote congr](denote-congr.md)
