@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.CahnHilliardDarcySolute
-public import WantedExt.Geometry.UlamWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
@@ -30,7 +29,7 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 
 noncomputable def surfaceArea (n : ℕ) : ℝ :=
   (Domains.Biology.CancerGenomics.CahnHilliardDarcySolute.surfaceMeasure
-    (Metric.ball (0 : E n) 1)).real (MathlibExt.Geometry.UlamWanted.Ulam.S n)
+    (Metric.ball (0 : E n) 1)).real (Metric.sphere (0 : E n) 1)
 
 /-- **Free-space fundamental solution of the negative Laplacian.** Let $n \ge 1$ and write
 $s_{n-1}$ for the surface area of the unit sphere in $\mathbb{R}^n$. The radial function $\Phi$,
