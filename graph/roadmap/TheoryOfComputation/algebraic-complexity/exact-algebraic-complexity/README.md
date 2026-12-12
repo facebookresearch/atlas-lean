@@ -20,3 +20,5 @@
 - [The flat case: exact gate bound for the Hamiltonian cycle polynomial and the permanent](the-flat-case-exact-gate-bound.md)
 - [The Hamiltonian cycle polynomial is complete for grid sums](the-hamiltonian-cycle-polynomial-is-complete-for-grid-sums.md)
 - [The permanent is complete for grid sums](the-permanent-is-complete-for-grid-sums.md)
+- [Two fields of the same characteristic have homomorphisms to a common nonzero ring](two-fields-of-the-same-characteristic-have-a-common-nonzero-ring.md)
+- [Zariski's lemma, in the form of the Nullstellensatz](zariski-lemma-in-nullstellensatz-form.md)

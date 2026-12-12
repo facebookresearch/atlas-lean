@@ -14,4 +14,4 @@ The page is not ready because the notion of a price over $K$ is not stated on an
 
 ## Sources
 
-- Anthropic, [Paper: Theorem thm:alt, as `thm_alt`](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Paper/Alternative.lean#L920-L925): "One of the two cases occurs." The cases are [Paper: Definition def:cases](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Paper/Alternative.lean#L49-L59).
+- Anthropic, [Paper: Theorem thm:alt, as `thm_alt`](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Paper/Alternative.lean#L920-L925): "One of the two cases occurs." The cases are [Paper: Definition def:cases](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Paper/Alternative.lean#L48-L59).

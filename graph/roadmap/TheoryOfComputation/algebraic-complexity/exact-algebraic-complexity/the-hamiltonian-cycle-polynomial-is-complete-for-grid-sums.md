@@ -14,6 +14,12 @@ The statement holds in every commutative ring, with no assumption on the charact
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Anthropic, [Paper: Proposition prop:hc-grid, as `prop_hc_grid`](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Paper/HcGrid.lean#L16-L22): "In every commutative ring, the sum in the proposition on grids is HC_S of a matrix with entries 0, 1 and single values W_n, for every S ≥ 40|N|." The sum is that of the Lean statement, with `Hc.hcSum` the sum over permutations that are a cycle on all points of the product of the entries ([definition](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Nc/Hc/Segments.lean#L22-L24)).
+
+- Why the statement is settled: the Lean proof of `Solution.mainTheorem` ([Solution.lean](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Solution.lean)), checked by the repository's [comparator.json](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/comparator.json) with [PrintAxioms.lean](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/scripts/PrintAxioms.lean) and the [comparator-check.sh](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/.github/scripts/comparator-check.sh) script, which name only `mainTheorem`, `mainTheoremApprox`, `separation`, `separationClosure` and `permanent_over_real`. The statement is `prop_hc_grid`, used by `gridComplete_hc` ([HcGrid.lean L62-L67](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Paper/HcGrid.lean#L62-L67)), which is used by `flat_rate_hc` and `contracting_hc` ([Fields.lean L50-L61](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Paper/Fields.lean#L50-L61)), which are used by `thm_allfields`, which is used by `Solution.mainTheorem`. The repository's `paper.pdf` does not settle it: it is an unrefereed preprint whose proof, according to the [README](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/README.md), no human mathematician has checked; the Lean proof is what settles the statement.
