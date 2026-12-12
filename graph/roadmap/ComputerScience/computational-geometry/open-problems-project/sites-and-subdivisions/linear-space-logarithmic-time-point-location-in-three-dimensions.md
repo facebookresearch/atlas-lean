@@ -2,7 +2,7 @@
 
 Is there a data structure that, for every [three-dimensional subdivision](point-location-in-a-three-dimensional-subdivision.md) of size $n$, uses $O(n)$ space and answers every point-location query in $O(\log n)$ time?
 
-The space counts all the storage of the structure and the query time is worst case, and a query point on the boundary of a cell must be answered by the facet, edge or vertex containing it, as on the linked page.
+The space counts all the storage of the structure and the query time is worst case, and a query point on the boundary of a cell must be answered by the facet, edge or vertex containing it, as on the linked page. Like the source, the question fixes no model of computation.
 
 ## Depends on
 

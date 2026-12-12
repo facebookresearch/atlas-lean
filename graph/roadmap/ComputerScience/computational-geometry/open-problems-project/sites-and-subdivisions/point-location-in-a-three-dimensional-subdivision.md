@@ -1,6 +1,6 @@
 # Point location in a three-dimensional subdivision
 
-A *three-dimensional subdivision* is a partition of $\mathbb{R}^3$ into finitely many pairwise disjoint objects of four kinds: point vertices, line-segment edges, polygonal facets and polyhedral cells, each edge, facet and cell taken without its boundary; unbounded edges, facets and cells are allowed. Its *faces* are these objects of all four kinds, and its *size* $n$ is its number of faces.
+A *three-dimensional subdivision* is a partition of $\mathbb{R}^3$ into finitely many pairwise disjoint objects of four kinds: *vertices*, which are points; *edges*, which are open line segments, open rays or lines; *facets*, which are relatively open polygonal regions of planes, bounded or not; and *cells*, which are open polyhedral regions of $\mathbb{R}^3$, bounded or not. Its *faces* are these objects of all four kinds, and its *size* $n$ is its number of faces.
 
 A *point-location query* takes a point $q \in \mathbb{R}^3$ and returns the face of the subdivision containing $q$. Since the faces are pairwise disjoint and cover $\mathbb{R}^3$, exactly one face contains $q$; a query point on the boundary of a cell is answered by the facet, edge or vertex that contains it, not by a cell.
 
