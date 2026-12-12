@@ -14,7 +14,7 @@ Let the input be a regular word equation $E$ given by $\alpha = \beta$ over an a
 ## Proof depends on
 
 - [Nielsen transformations decide quadratic word equations](nielsen-transformations-solve-quadratic-equations.md)
-- [Nielsen graphs of regular equations have polynomial diameter](nielsen-graphs-of-regular-equations-diameter.md)
+- [Nielsen graphs of regular equations have $O(|E|^{12})$ diameter](nielsen-graphs-of-regular-equations-have-degree-twelve-diameter.md)
 - [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
 
 ## Expansion
