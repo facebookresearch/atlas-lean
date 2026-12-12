@@ -34,8 +34,8 @@ most $k$, and Neuen's Lemma 4.4. If $\mathrm{tw}(G) \le k$, the numbers of homom
 to $G_0$ and to $G_1$ differ (his Lemma 23, from Roberson's Corollary 3.7), so Dvořák's
 characterization separates them. A good expansion gives each of these results its own page, with
 the isomorphism of $G_U$ and $G_{U'}$ when $\sum_v U(v) = \sum_v U'(v)$ (Roberson's Lemma 3.2, as
-Seppelt cites it) and the vertex count $|V(G_U)| = \sum_v 2^{\deg(v) - 1}$ that Seppelt notes
-(p. 82:14).
+Seppelt cites it) and the vertex count $|V(G_U)| = \sum_v 2^{\deg(v) - 1}$ for $G$ with at least
+two vertices, which Seppelt notes (p. 82:14) and uses after deleting isolated vertices.
 
 ## Sources
 

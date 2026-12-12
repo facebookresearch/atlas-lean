@@ -46,6 +46,7 @@ graphs, and over simple graphs with $4$-bounded abelian color classes" (Section 
 ## Proof depends on
 
 - [TREEWIDTH ON CUBIC GRAPHS is NP-complete](../../np-completeness/graph-coloring-and-partitioning/treewidth/treewidth-cubic-np-complete.md)
+- [Joining the components of a graph by a path keeps its tree-width](../../../GraphTheory/planar-graphs-and-minors/tree-width/joining-components-keeps-treewidth.md)
 - [Even and odd CFI graphs are k-WL equivalent exactly when the treewidth exceeds k](cfi-graphs-wl-equivalence-treewidth.md)
 
 ## Sources
