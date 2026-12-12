@@ -1,12 +1,12 @@
 # Euler’s formula for 2-cell embeddings in the projective plane
 
-Let $G$ be a finite connected graph with $v$ vertices and $e$ edges, embedded in the real projective plane. The embedding is *2-cell* if every face is homeomorphic to an open disc. If the embedding is 2-cell and has $f$ faces, then
+Let $G$ be a finite connected simple graph with $v$ vertices and $e$ edges, embedded in the real projective plane. The embedding is *2-cell* if every face is homeomorphic to an open disc. If the embedding is 2-cell and has $f$ faces, then
 
 $$
 v-e+f=1.
 $$
 
-This is Euler’s formula $v-e+f=\chi(\Sigma)$ for a 2-cell embedding of a connected graph in a closed surface $\Sigma$, for the surface $N_1$, the sphere with one crosscap, which is the projective plane and has $\chi(N_1)=2-1=1$. Both hypotheses are needed: the graph must be connected and the embedding 2-cell.
+This is Euler’s formula $v-e+f=\chi(\Sigma)$ for a 2-cell embedding of a connected graph in a closed surface $\Sigma$, for the surface $N_1$, the sphere with one crosscap, which is the projective plane and has $\chi(N_1)=2-1=1$.
 
 ## Depends on
 
@@ -16,6 +16,14 @@ This is Euler’s formula $v-e+f=\chi(\Sigma)$ for a 2-cell embedding of a conne
 ## Proof depends on
 
 The sources state the formula without proof.
+
+## Expansion
+
+A good expansion proves the formula from the topology of the projective plane, each prerequisite from a settling source: either by the invariance of the Euler characteristic, with the Euler characteristic of the real projective plane, or by cutting along a one-sided cycle, since the complement of a one-sided simple closed curve in the real projective plane is an open disc, and then applying the formula for plane graphs.
+
+## Remarks
+
+The source's claims beyond the statement above. “Important note: For Euler’s formula to work, graph must be connected and embedding must be 2-cell. (There are more general versions that work if we relax these restrictions, but we need them for the basic formula above.)” (Ellingham, p. 8).
 
 ## Sources
 

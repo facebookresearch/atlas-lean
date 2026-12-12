@@ -20,7 +20,7 @@ $$
 
 ## Expansion
 
-The source states the inequality without separating the case of an embedding whose faces are not all discs, which the formula above does not cover.
+A good expansion adds a page for $v-e+f\ge1$ for any embedding of a connected graph in the projective plane, or a page showing that a parity embedding of a non-bipartite connected graph is 2-cell, each from a settling source. It then links that page here beside the 2-cell formula.
 
 ## Sources
 
