@@ -25,9 +25,10 @@ reading treats a recursive type and its unfolding as interchangeable, so no term
 is defined here.
 
 A `Tree` is a finite-branching, possibly infinite tree over the ranked labels `{⊥⁰, ⊤⁰, →²}` and
-`{tⁱ}` for `i : ℕ` (`loc.cit.`, Section 3.3): a partial map from finite paths (sequences of
-natural numbers) to labels, whose domain is non-empty and prefix-closed, and in which a node
-labeled with a symbol of rank `n` has exactly the children `0, …, n - 1`.
+the variable labels `{t⁰}` for each `t` a de Bruijn index (`loc.cit.`, Section 3.3): a partial map
+from finite paths (sequences of natural numbers) to labels, whose domain is non-empty and
+prefix-closed, and in which a node labeled with a symbol of rank `n` has exactly the children
+`0, …, n - 1`.
 -/
 
 @[expose] public section
