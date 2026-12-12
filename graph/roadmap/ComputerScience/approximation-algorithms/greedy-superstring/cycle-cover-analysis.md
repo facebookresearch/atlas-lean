@@ -5,7 +5,7 @@ Englert, Matsakis and Veselý analyze GREEDY by comparing a path and a cycle cov
 The proof breaks into two parts:
 
 1. For the cover built by MGREEDY, let $o$ be the sum of the overlaps of the last edges added to the respective cycles and $w$ the sum of the prefix lengths of all cover edges. MGREEDY scans edges in nonincreasing overlap order, permitting a cycle to close but never giving a vertex two incoming or two outgoing edges. Separate the small, large and extra-large cycles of Definition 4 to establish Theorem 3's estimate $o\le n+\beta w$, where $n$ is the optimal superstring length and $\beta=(\sqrt{67}-4)/3$.
-2. GREEDY scans the edges without allowing cycles. Isolate the innermost back edges rejected for closing a cycle and the paths they would close (the *culprit cycles*). Write $o_c$ and $w_c$ for their closing overlaps and prefix lengths, summed as above. Appendix A.1 uses two distinct ingredients: equation (12) compares the greedy output length with $2n+o_c-w_c$, and Blum et al.'s Lemma 15 recovers the culprit cycles by running the cycle-cover procedure on just their strings. This restriction is where the first part's estimate is needed.
+2. GREEDY scans the edges without allowing cycles. Isolate the innermost back edges rejected for closing a cycle and the paths they would close (the *culprit cycles*). Write $o_c$ and $w_c$ for their closing overlaps and prefix lengths, summed as above. Appendix A.1 uses two distinct ingredients: equation (12) compares the greedy output length with $2n+o_c-w_c$, and Blum et al.'s Lemma 15 recovers the culprit cycles by running MGREEDY on just their strings, retaining the original edge order, including ties. This restriction is where the first part's estimate is needed.
 
 ## Depends on
 

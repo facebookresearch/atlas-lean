@@ -14,11 +14,25 @@ A sound expansion has separate pages for:
    problem in the overlap graph.
 2. **Greedy merging,** as a separate algorithm; its approximation ratio is the research question of the related page.
 
+## Depends on
+
+- [Substring-free inputs](../../../ComputerScience/string-algorithms/shortest-common-superstring/shortest-superstring-greedy/substring-free.md), [common superstrings](../../../ComputerScience/string-algorithms/shortest-common-superstring/shortest-superstring-greedy/is-superstring.md) and their [minimum length](../../../ComputerScience/string-algorithms/shortest-common-superstring/shortest-superstring-greedy/opt-length.md).
+- [Directed proper overlap](../../../ComputerScience/string-algorithms/shortest-common-superstring/shortest-superstring-greedy/overlap.md) and [merge along that overlap](../../../ComputerScience/string-algorithms/shortest-common-superstring/shortest-superstring-greedy/merge-str.md). An ordering of the input strings gives a Hamiltonian path: it visits each string once, with an arc's weight given by the directed overlap length.
+- [Greedy executions](../../../ComputerScience/string-algorithms/shortest-common-superstring/shortest-superstring-greedy/greedy-reaches.md) for the separate greedy-merging clause.
+
+## Proof depends on
+
+- [Substring-free pairs overlap below full length](../../../ComputerScience/string-algorithms/shortest-common-superstring/string-overlap-and-merge/overlap-lt-of-substring-free.md): for distinct input words, a maximal suffix–prefix match is proper, as required by the overlap convention above.
+- For the path-to-string direction, projecting the strings along a fixed ordering gives a common superstring. Its length is the total input length minus the sum of the adjacent overlaps (Tarhio and Ukkonen, §2, construction before Lemma 2).
+- For the converse, order occurrences by their starting positions in a shortest common superstring. Each adjacent pair meets in its maximal overlap (Tarhio and Ukkonen, §2, Lemma 2).
+
 ## Related topics
 
 - [The exact worst-case length ratio of GREEDY](../../../ComputerScience/approximation-algorithms/greedy-superstring/exact-ratio-question.md)
 
 ## Sources
+
+- J. Tarhio and E. Ukkonen, [*A greedy approximation algorithm for constructing shortest common superstrings*](https://doi.org/10.1016/0304-3975(88)90167-3), Theoretical Computer Science 57 (1988), §2, path projection, Lemma 2 and Theorem 3; their auxiliary start and end vertices have zero-weight incident path arcs.
 
 - The Greedy Superstring Conjecture Is False — N. Chukhin et al., arXiv:2609.01365v2 (2026), Sec. 2.1 (overlaps and overlap merges) and Sec. 2.2 (permutations; shortest common superstring as a maximum-weight Hamiltonian path in the overlap graph, after Blum, Jiang, Li, Tromp and Yannakakis). <https://arxiv.org/abs/2609.01365v2>
 - An Eulerian path approach to DNA fragment assembly — P. A. Pevzner, H. Tang, M. S. Waterman, PNAS 2001 (PubMed Central PMC55524), Introduction (the overlap–layout formulation leads to the Hamiltonian path problem). <https://pmc.ncbi.nlm.nih.gov:443/articles/PMC55524/>
