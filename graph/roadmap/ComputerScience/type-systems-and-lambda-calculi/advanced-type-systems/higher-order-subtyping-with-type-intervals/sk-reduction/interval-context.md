@@ -25,7 +25,10 @@ $$
 
 ## Depends on
 
-- [The calculus F-omega with type intervals](../f-omega-with-type-intervals.md)
+- [Typing contexts](../syntax-and-declarative-system/ctx.md)
+- [Context bindings](../syntax-and-declarative-system/binding.md)
+- [Type expressions](../syntax-and-declarative-system/ty.md)
+- [Kinds](../syntax-and-declarative-system/kind.md)
 
 ## Proof depends on
 

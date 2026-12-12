@@ -10,7 +10,7 @@ The declarative subtyping problem for $F^\omega_{\cdot\cdot}$ is undecidable. Th
 ## Proof depends on
 
 - [Undecidability of SK convertibility](sk-convertibility-undecidable.md)
-- [Encoding closed SK terms as types](term-encoding.md)
+- Computability on syntax codes of the map $(s,t)\mapsto(\Gamma_{\rm SK},E(s),E(t),*)$, where $E$ is the [recursive encoding of closed SK terms as types](term-encoding.md).
 - [Subtyping of SK encodings characterizes convertibility](subtyping-iff-convertibility.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
