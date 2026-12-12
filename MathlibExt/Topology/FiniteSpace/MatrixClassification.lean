@@ -11,6 +11,7 @@ module
 public import MathlibExt.Topology.FiniteSpace.MatrixPresentation
 public import Mathlib.Topology.Category.FinTopCat
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Order.Setoid.Basic
 
 /-!
 # Classifying finite spaces by signed incidence matrices
@@ -39,21 +40,6 @@ private lemma sameLabel (P : Presentation X M) (x y : X) :
   rw [inseparable_iff_specializes_and, P.compares, P.compares,
     ← P.valid.le_iff, ← P.valid.le_iff, le_antisymm_iff]
 
-private def onLabels (P : Presentation X M) (Q : Presentation Y N) (f : X ≃ₜ Y) (i : ι) : κ :=
-  Q.label (f (surjInv P.onto i))
-
-private lemma onLabels_label (P : Presentation X M) (Q : Presentation Y N) (f : X ≃ₜ Y) (x : X) :
-    onLabels P Q f (P.label x) = Q.label (f x) :=
-  (Q.sameLabel ..).mpr (((P.sameLabel ..).mp (rightInverse_surjInv P.onto _)).map f.continuous)
-
-private def labelEquiv (P : Presentation X M) (Q : Presentation Y N) (f : X ≃ₜ Y) : ι ≃ κ where
-  toFun := onLabels P Q f
-  invFun := onLabels Q P f.symm
-  left_inv i := by
-    obtain ⟨x, rfl⟩ := P.onto i; rw [onLabels_label, onLabels_label, f.symm_apply_apply]
-  right_inv j := by
-    obtain ⟨y, rfl⟩ := Q.onto j; rw [onLabels_label, onLabels_label, f.apply_symm_apply]
-
 /-- **A homeomorphism simultaneously relabels the rows and columns.**
 A homeomorphism between two presented finite spaces induces a bijection of their labels
 which preserves every signed entry and takes the label of each point to the label of
@@ -65,8 +51,15 @@ Source: J. P. May,
 homeomorphism is recorded here. -/
 theorem relabel_of_homeomorph (P : Presentation X M) (Q : Presentation Y N) (f : X ≃ₜ Y) :
     ∃ e : ι ≃ κ, (∀ x, e (P.label x) = Q.label (f x)) ∧ ∀ i j, M i j = N (e i) (e j) := by
-  let e := labelEquiv P Q f
-  have hf (x : X) : e (P.label x) = Q.label (f x) := onLabels_label ..
+  let u := Setoid.quotientKerEquivOfSurjective P.label P.onto
+  let v := Setoid.quotientKerEquivOfSurjective Q.label Q.onto
+  let c := Quotient.congr (ra := Setoid.ker P.label) (rb := Setoid.ker Q.label) f.toEquiv
+    fun x y => (P.sameLabel x y).trans
+      (f.isInducing.inseparable_iff.symm.trans (Q.sameLabel ..).symm)
+  let e := u.symm.trans (c.trans v)
+  have hf (x : X) : e (P.label x) = Q.label (f x) := by
+    change v (c (u.symm (u ⟦x⟧))) = _
+    rw [u.symm_apply_apply]; rfl
   refine ⟨e, hf, P.valid.entries_eq Q.valid e ?_ ?_⟩
   · intro i; rw [P.weight, Q.weight]
     exact_mod_cast Nat.card_congr (f.toEquiv.subtypeEquiv (fun x => by

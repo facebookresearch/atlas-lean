@@ -81,9 +81,7 @@ def canonical (X : Type*) [TopologicalSpace X] [Finite X] : Presentation X (inci
   weight i := coverMatrix_diag _ i
   compares x y := by
     unfold incidence; rw [← le_iff_reach]; change x ⤳ y ↔ nhdsKer {x} ⊆ nhdsKer {y}
-    constructor
-    · intro h z hz; exact mem_nhdsKer_singleton.mpr ((mem_nhdsKer_singleton.mp hz).trans h)
-    · intro h; exact mem_nhdsKer_singleton.mp (h (mem_nhdsKer_singleton.mpr specializes_rfl))
+    exact specializes_iff_nhdsKer_subset
 
 @[simp] lemma canonical_label (x : X) [Finite X] : ((canonical X).label x).val = nhdsKer {x} := by
   rfl
@@ -151,14 +149,14 @@ instance [Finite ι] : Finite (Realization M) := by
   exact Finite.of_injective (fun z : Realization M => (⟨z.index, z.copy⟩ : Σ i, Fin (M i i).toNat))
     (by rintro ⟨a, b⟩ ⟨c, d⟩ e; cases e; rfl)
 
-/-- **Every admissible signed matrix is realized by a finite space.**
+/-- **Realizing an admissible signed matrix as a space.**
 Replace each label by as many points as its diagonal entry, giving the resulting set the
 topology pulled back from the lower sets in the reachability order. Projection to the
 labels presents this space by the original matrix. For finite index sets the space is finite.
 
 Source: J. P. May,
 [*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
-§2, proof of Theorem 2.12, p. 5. -/
+§2, proof of Theorem 2.12, p. 5, for finite matrices. Arbitrary label sets are allowed here. -/
 def Admissible.realize (h : Admissible M) : letI := h.topology
     Presentation (Realization M) M := by
   letI := h.order
