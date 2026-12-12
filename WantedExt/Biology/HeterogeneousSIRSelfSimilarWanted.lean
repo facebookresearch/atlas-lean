@@ -134,12 +134,12 @@ public theorem_wanted gaussian_self_similar_reduction
 
 /-- **Long-time behavior of the reduced heterogeneous SIR model.** Take the reduced model
 `IsSelfSimilarODE` with population size `N = 1`, constant drift rate `μ₀ ≥ 0` and constant
-diffusion coefficient `D ≥ 0`, baseline transmission `β₀ ≥ 0` (a transmission rate; the final
-susceptible fraction of the homogeneous SIR model with rate `β₀` is used below), heterogeneity
-coefficient `β₁ > 0` and removal rate `γ > 0`, with `λ > 0` on `[0, ∞)` (as in the reduction),
-initial values `S 0 > 0`, `I 0 > 0`, `R 0 = 0`, `S 0 + I 0 = 1`, and average transmission rate
-`β̄ = meanTransmission β₀ β₁ lam = β₀ + β₁ λ²`. The hypothesis `β̄ 0 ≥ β₀` is part of the source's
-setting and is implied by `β₁ > 0`, so it is named `_hmean0`. Then:
+diffusion coefficient `D ≥ 0`, baseline transmission `β₀ ≥ 0`, heterogeneity coefficient
+`β₁ > 0` and removal rate `γ > 0`, with `λ > 0` on `[0, ∞)` (as in the reduction), initial
+values `S 0 > 0`, `I 0 > 0`, `R 0 = 0`, `S 0 + I 0 = 1`, `β̄ 0 ≥ β₀`, and average transmission
+rate `β̄ = meanTransmission β₀ β₁ lam = β₀ + β₁ λ²`. The source's standing assumptions
+`β₀ ≥ 0`, `μ₀ ≥ 0`, `D ≥ 0` and `β̄ 0 ≥ β₀` (the last implied by `β₁ > 0`) are kept, though the
+statement holds without them, so they are named `_hβ₀`, `_hμ₀`, `_hD` and `_hmean0`. Then:
 
 1. `β̄ t ≥ β₀` for all `t ≥ 0`, and `(S, I, R) → (S∞, 0, R∞)` with `S∞ ∈ [0, 1)`, `R∞ ∈ (0, 1]` and
    `S∞ + R∞ = 1`.
@@ -149,20 +149,21 @@ setting and is implied by `β₁ > 0`, so it is named `_hmean0`. Then:
 4. If `μ₀ > 0` and `D = 0`, then `β̄` is nonincreasing on `[0, ∞)` and converges to `β₀`; if
    moreover `β̄ 0 * S 0 > γ`, then `I` has a unique maximum on `[0, ∞)`; and, for every solution
    `(S^a, I^a, R^a)` of the classical SIR system (`MathlibExt.Biology.Epidemiology.SIR.IsSolution`
-   with `N = 1`) with the same `γ`, initial values `S 0`, `I 0`, `R = 0` and transmission rate
+   with `N = 1`) with the same `γ`, initial values `S 0`, `I 0`, `R 0 = 0` and transmission rate
    `β̄ 0`, and every solution `(S^b, I^b, R^b)` with the same data and transmission rate `β₀`,
    whose susceptible components converge to `S∞^a` and `S∞^b` (the final susceptible fractions
    `S_∞^{SIR, β̄(0)}` and `S_∞^{SIR, β₀}`), one has `S∞^a ≤ S∞ ≤ S∞^b`.
 
 The limits in parts 2–4 are those `S∞`, `R∞` of part 1. Time derivatives are in the sense of
 `HasDerivAt` on `t ≥ 0`, as in `IsSelfSimilarODE`.
+The source states the unique maximum without proof.
 
 Source: H. Berestycki, B. Desjardins, J. S. Weitz and J.-M. Oury, "Epidemic modeling with
 heterogeneity and social diffusion", Journal of Mathematical Biology 86 (2023), article 60,
 section 5.1, Propositions 1–5, https://doi.org/10.1007/s00285-022-01861-w. -/
 public theorem_wanted reduced_heterogeneous_sir_long_time
     {β₀ β₁ γ μ₀ D : ℝ} {S lam I R : ℝ → ℝ}
-    (hβ₀ : 0 ≤ β₀) (hβ₁ : 0 < β₁) (hγ : 0 < γ) (hμ₀ : 0 ≤ μ₀) (hD : 0 ≤ D)
+    (_hβ₀ : 0 ≤ β₀) (hβ₁ : 0 < β₁) (hγ : 0 < γ) (_hμ₀ : 0 ≤ μ₀) (_hD : 0 ≤ D)
     (hlam : ∀ t, 0 ≤ t → 0 < lam t)
     (hS0 : 0 < S 0) (hI0 : 0 < I 0) (hR0 : R 0 = 0) (hSI : S 0 + I 0 = 1)
     (_hmean0 : β₀ ≤ meanTransmission β₀ β₁ lam 0)
