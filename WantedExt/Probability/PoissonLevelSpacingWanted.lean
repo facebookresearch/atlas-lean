@@ -9,15 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Topology.ContinuousMap.CompactlySupported
+public import MathlibExt.Probability.Process.PoissonProcessInterarrival
 
 /-!
 # Poisson level spacing for decoupled diagonal matrices (statement)
@@ -34,25 +35,26 @@ point process of intensity `1`, whose consecutive spacings are i.i.d. with densi
   the vague topology.
 * `IsUnitPoissonProcess`: a homogeneous Poisson point process on `ℝ` of intensity `1`.
 * `unfoldedProcess`: the locally unfolded eigenvalue point process `∑_k δ_{N ρ(E)(X_k - E)}`.
-* `pointAbove`, `spacingAbove`: the points of a counting measure to the right of `a`, in increasing
-  order, and the spacings between consecutive ones.
-* `poissonGapDensity`: the gap density `e^{-s}`.
+* `countFrom η a`: the counting process `t ↦ η((a, a + t])` of the points to the right of `a`,
+  whose interarrival times (`ProbabilityTheory.PoissonProcess.interarrival`) are the distances
+  between consecutive points; the spacing law is Mathlib's `expMeasure 1`, with density
+  `gammaPDFReal 1 1`.
 -/
 
 @[expose] public section
 
 namespace WantedExt.Probability.PoissonLevelSpacingWanted
 
-open MeasureTheory ProbabilityTheory Filter Topology
-open scoped ENNReal CompactlySupported
+open MeasureTheory ProbabilityTheory ProbabilityTheory.PoissonProcess Filter Topology
+open scoped ENNReal NNReal CompactlySupported
 
 /-- **Locally finite counting measure.** A measure `μ` on `ℝ` is a locally finite counting
 measure if its restriction to every bounded interval `[-T, T]` is a finite sum of Dirac masses,
 counted with multiplicity.
 
-Source: introduced here, for the space of locally finite counting measures on `ℝ` of
-M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Chapter 16, and P. J. Forrester,
-*Log-Gases and Random Matrices*, Princeton University Press (2010), Chapter 8. -/
+Source: introduced here, for the locally finite counting measures on `ℝ` of G. Last and
+M. Penrose, *Lectures on the Poisson Process*, IMS Textbooks, Cambridge University Press (2017),
+Chapter 2 and Definition 2.11. -/
 def IsLocallyFiniteCounting (μ : Measure ℝ) : Prop :=
   ∀ T : ℝ, ∃ a : Multiset ℝ, μ.restrict (Set.Icc (-T) T) = (a.map Measure.dirac).sum
 
@@ -60,9 +62,10 @@ def IsLocallyFiniteCounting (μ : Measure ℝ) : Prop :=
 compactly supported continuous functions `f : ℝ → ℝ`: a net of measures converges vaguely when
 all these integrals converge.
 
-Source: introduced here, for the vague topology on locally finite counting measures on `ℝ` of
-M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Chapter 16, and P. J. Forrester,
-*Log-Gases and Random Matrices*, Princeton University Press (2010), Chapter 8. -/
+Source: introduced here, for the vague topology on locally finite counting measures on `ℝ` in
+which the page states its convergence; the page cites M. L. Mehta, *Random Matrices*, 3rd ed.,
+Academic Press (2004), Chapter 16, and P. J. Forrester, *Log-Gases and Random Matrices*, Princeton
+University Press (2010), Chapter 8, whose locators are not checked here. -/
 @[instance_reducible]
 noncomputable def vagueTopology : TopologicalSpace (Measure ℝ) :=
   TopologicalSpace.induced (fun μ (f : ℝ →C_c ℝ) => ∫ x, f x ∂μ) inferInstance
@@ -73,9 +76,10 @@ for every bounded real function `F` on measures that is continuous on the locall
 measures for the vague topology, `𝔼 F(ξ N) → 𝔼 F(η)`: the laws of the `ξ N` converge weakly to
 the law of `η` in the vague topology on locally finite counting measures.
 
-Source: introduced here, for the weak convergence of point processes of M. L. Mehta, *Random
-Matrices*, 3rd ed., Academic Press (2004), Chapter 16, and P. J. Forrester, *Log-Gases and Random
-Matrices*, Princeton University Press (2010), Chapter 8. -/
+Source: introduced here, for the weak convergence of point processes that the page states; the
+page cites M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Chapter 16, and
+P. J. Forrester, *Log-Gases and Random Matrices*, Princeton University Press (2010), Chapter 8,
+whose locators are not checked here. -/
 def ConvergesInDistributionVague {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     (P : Measure Ω) (ξ : ℕ → Ω → Measure ℝ) (P' : Measure Ω') (η : Ω' → Measure ℝ) : Prop :=
   ∀ F : Measure ℝ → ℝ, (∃ C : ℝ, ∀ μ, |F μ| ≤ C) →
@@ -88,10 +92,10 @@ almost every `η ω` is a locally finite counting measure, the count `η(A)` of 
 measurable set `A` has the Poisson law of mean `|A|`, its Lebesgue measure, and the counts of
 pairwise disjoint bounded measurable sets are independent.
 
-Source: introduced here, for the homogeneous Poisson point process on `ℝ` of intensity `1` of
-M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Section 1.5 and Chapter 16, and
-P. J. Forrester, *Log-Gases and Random Matrices*, Princeton University Press (2010), Section 1.3
-and Chapter 8. -/
+Source: G. Last and M. Penrose, *Lectures on the Poisson Process*, IMS Textbooks, Cambridge
+University Press (2017), Definition 3.1 (Poisson processes) and Section 7.1 (homogeneous Poisson
+processes, of intensity measure a multiple of Lebesgue measure), for the intensity measure Lebesgue
+measure on `ℝ`; the counts are required on the bounded sets, the others being determined by them. -/
 def IsUnitPoissonProcess {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω')
     (η : Ω' → Measure ℝ) : Prop :=
   IsProbabilityMeasure P' ∧ AEMeasurable η P' ∧
@@ -109,36 +113,23 @@ diagonal matrix `diag(X_1, …, X_N)`, centred at `E` and scaled by `N ρ(E)`.
 
 Source: M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Section 1.5 and
 Chapter 16; P. J. Forrester, *Log-Gases and Random Matrices*, Princeton University Press (2010),
-Section 1.3 and Chapter 8. -/
+Section 1.3 and Chapter 8. These locators are the page's own and are not checked here. -/
 noncomputable def unfoldedProcess {Ω : Type*} (ρ : ℝ → ℝ) (E : ℝ) (X : ℕ → Ω → ℝ) (N : ℕ)
     (ω : Ω) : Measure ℝ :=
   ∑ k ∈ Finset.Icc 1 N, Measure.dirac ((N : ℝ) * ρ E * (X k ω - E))
 
-/-- **Points to the right of a reference point.** For a measure `μ` on `ℝ`, a real `a` and
-`k ≥ 1`, the `k`-th point of `μ` in `(a, ∞)`, counted with multiplicity and in increasing order:
-the least `t > a` with `μ((a, t]) ≥ k`. Lean convention: `sInf ∅ = 0`.
+/-- **Counting process to the right of a reference point.** For random measures `η` on `ℝ` and a
+real `a`, the counting process `t ↦ η((a, a + t])`, `t ≥ 0`, read as a natural number (`0` where the
+count is infinite). For a locally finite counting measure its hitting times are the distances from
+`a` to the points to its right, in increasing order, so its interarrival times
+(`ProbabilityTheory.PoissonProcess.interarrival`) after the first are the spacings between
+consecutive points to the right of `a`.
 
-Source: introduced here, for the consecutive points of a point process on `ℝ` of M. L. Mehta,
-*Random Matrices*, 3rd ed., Academic Press (2004), Section 1.5. -/
-noncomputable def pointAbove (μ : Measure ℝ) (a : ℝ) (k : ℕ) : ℝ :=
-  sInf {t : ℝ | a < t ∧ (k : ℝ≥0∞) ≤ μ (Set.Ioc a t)}
-
-/-- **Consecutive spacings to the right of a reference point.** For a measure `μ` on `ℝ`, a real
-`a` and `k : ℕ`, the spacing between the `(k + 1)`-th and `(k + 2)`-th points of `μ` in
-`(a, ∞)`.
-
-Source: introduced here, for the consecutive spacings of a point process on `ℝ` of
-M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Section 1.5. -/
-noncomputable def spacingAbove (μ : Measure ℝ) (a : ℝ) (k : ℕ) : ℝ :=
-  pointAbove μ a (k + 2) - pointAbove μ a (k + 1)
-
-/-- **Poisson gap density.** `p_Poi(s) = e^{-s}`.
-
-Source: M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Section 1.5;
-P. J. Forrester, *Log-Gases and Random Matrices*, Princeton University Press (2010),
-Section 1.3. -/
-noncomputable def poissonGapDensity (s : ℝ) : ℝ :=
-  Real.exp (-s)
+Source: introduced here, for the arrival times `T_n` of a point process on the half-line of
+G. Last and M. Penrose, *Lectures on the Poisson Process*, IMS Textbooks, Cambridge University
+Press (2017), Section 7.1, applied to the points to the right of `a`. -/
+noncomputable def countFrom {Ω' : Type*} (η : Ω' → Measure ℝ) (a : ℝ) : ℝ≥0 → Ω' → ℕ :=
+  fun t ω => ⌊(η ω (Set.Ioc a (a + t))).toReal⌋₊
 
 /-- **Exponential gap density for decoupled diagonal matrices (β = 0).** When all off-diagonal
 couplings vanish in an $N \times N$ diagonal matrix $H_0 = \operatorname{diag}(X_1, \dots, X_N)$
@@ -158,9 +149,12 @@ $\Xi_N^{(E)} := \sum_{k=1}^N \delta_{N \rho(E)(X_k - E)}$ (`unfoldedProcess`).
    weakly, in the vague topology on locally finite counting measures on $\mathbb{R}$, to every such
    process (`ConvergesInDistributionVague`).
 2. **Exponential consecutive spacing density:** for every such process $\Pi$ and every reference
-   point $a \in \mathbb{R}$, the spacings between consecutive points of $\Pi$ to the right of $a$
-   (`spacingAbove`) are i.i.d. $\operatorname{Exp}(1)$, with normalized gap density
-   $p_{\mathrm{Poi}}(s) = e^{-s}$ on $s \ge 0$ (`poissonGapDensity`), satisfying
+   point $a \in \mathbb{R}$, the spacings between consecutive points of $\Pi$ to the right of $a$,
+   the interarrival times after the first of the counting process $t \mapsto \Pi((a, a + t])$
+   (`countFrom`, `ProbabilityTheory.PoissonProcess.interarrival`), are i.i.d.
+   $\operatorname{Exp}(1)$ (`expMeasure 1`), with normalized gap density
+   $p_{\mathrm{Poi}}(s) = e^{-s}$ on $s \ge 0$, the exponential density `gammaPDFReal 1 1`,
+   satisfying
    $\int_0^\infty p_{\mathrm{Poi}}(s)\, ds = 1$, $\int_0^\infty s\, p_{\mathrm{Poi}}(s)\, ds = 1$,
    and $p_{\mathrm{Poi}}(0) = 1 > 0$.
 
@@ -177,7 +171,13 @@ not used.
 Source: M. L. Mehta, *Random Matrices*, 3rd ed., Pure and Applied Mathematics 142, Academic Press
 (2004), Chapter 1, Section 1.5 and Chapter 16; P. J. Forrester, *Log-Gases and Random Matrices*,
 London Mathematical Society Monographs 34, Princeton University Press (2010), Chapter 1,
-Section 1.3 and Chapter 8. -/
+Section 1.3 and Chapter 8. These locators are the page's own: neither book could be read, so they
+are not checked here.
+
+Source of the spacing clause: G. Last and M. Penrose, *Lectures on the Poisson Process*, IMS
+Textbooks, Cambridge University Press (2017), Theorem 7.2 (interval theorem), for the homogeneous
+Poisson process of rate $1$ on $[0, \infty)$ obtained from $\Pi$ by restricting it to
+$(a, \infty)$ (Theorem 5.2) and shifting by $-a$ (Theorem 5.1). -/
 public theorem_wanted decoupledDiagonal_poissonLevelSpacing :
     (∃ (Ω' : Type) (_ : MeasurableSpace Ω') (P' : Measure Ω') (η : Ω' → Measure ℝ),
       IsUnitPoissonProcess P' η) ∧
@@ -190,12 +190,11 @@ public theorem_wanted decoupledDiagonal_poissonLevelSpacing :
           ConvergesInDistributionVague P (unfoldedProcess ρ E X) P' η) ∧
     (∀ {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') (η : Ω' → Measure ℝ),
       IsUnitPoissonProcess P' η → ∀ a : ℝ,
-        iIndepFun (fun k ω => spacingAbove (η ω) a k) P' ∧
-        ∀ k, HasLaw (fun ω => spacingAbove (η ω) a k)
-          ((volume.restrict (Set.Ici 0)).withDensity
-            fun s => ENNReal.ofReal (poissonGapDensity s)) P') ∧
-    (∫ s in Set.Ici (0 : ℝ), poissonGapDensity s) = 1 ∧
-    (∫ s in Set.Ici (0 : ℝ), s * poissonGapDensity s) = 1 ∧
-    poissonGapDensity 0 = 1 ∧ 0 < poissonGapDensity 0
+        iIndepFun (fun k ω => interarrival (countFrom η a) (k + 1) ω) P' ∧
+        ∀ k, HasLaw (fun ω => interarrival (countFrom η a) (k + 1) ω) (expMeasure 1) P') ∧
+    (∀ s : ℝ, 0 ≤ s → gammaPDFReal 1 1 s = Real.exp (-s)) ∧
+    (∫ s in Set.Ici (0 : ℝ), gammaPDFReal 1 1 s) = 1 ∧
+    (∫ s in Set.Ici (0 : ℝ), s * gammaPDFReal 1 1 s) = 1 ∧
+    gammaPDFReal 1 1 0 = 1 ∧ 0 < gammaPDFReal 1 1 0
 
 end WantedExt.Probability.PoissonLevelSpacingWanted
