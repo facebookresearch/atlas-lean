@@ -272,7 +272,11 @@ theorem isAdaptiveEstimate_zero_rate_iff (D : Panel n p d) (pilotLam lam : ℝ) 
     (hM : 1 < M) (hM' : 1 < M') (pilot start fit : Fin d → Matrix (Fin p) (Fin p) ℝ) :
     IsAdaptiveEstimate D pilotLam lam 0 M pilot start fit ↔
       IsAdaptiveEstimate D pilotLam lam 0 M' pilot start fit := by
-  simp [IsAdaptiveEstimate, IsAdmissibleLimit, IsSweep, blockObjective, hM, hM']
+  have block (i : Fin p) (w : Fin p → ℝ) (A : Fin d → Matrix (Fin p) (Fin p) ℝ) (t : Fin d) :
+      blockObjective D i lam 0 M w A t = blockObjective D i lam 0 M' w A t := by
+    funext v
+    simp only [blockObjective, lagFactor_zero]
+  simp only [IsAdaptiveEstimate, IsAdmissibleLimit, IsSweep, block, hM, hM']
 
 /-- Every coordinate that vanishes in the initial ordinary lasso pilot vanishes in any adaptive
 truncating estimate reached by the sweeps, even if its starting iterate had a nonzero entry.

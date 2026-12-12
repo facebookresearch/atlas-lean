@@ -55,4 +55,29 @@ example : blockObjective panel 0 1 (1 / 2) 100 (fun _ => 1) emptyState 1 (fun _ 
 example : adaptiveWeight (-(1 / 4)) = 4 ∧ adaptiveWeight 5 = 1 := by
   norm_num [adaptiveWeight]
 
+private def shortPanel : Panel 1 1 1 where
+  sample_pos := by decide
+  extra := 0
+  data := fun time _ _ => if time.val = 0 then 1 else 3
+
+-- From zero, a one-lag sweep with y = 3, X = 1, λ = 2 reaches coefficient 2 and stays there.
+example : IsEstimate shortPanel 2 (1 / 2) 7 (fun _ _ _ => 1) (fun _ _ _ => 0)
+    (fun _ _ _ => 2) := by
+  let run : ℕ → Fin 1 → Matrix (Fin 1) (Fin 1) ℝ :=
+    fun k _ _ _ => if k = 0 then 0 else 2
+  refine ⟨by norm_num, ⟨by norm_num, by norm_num⟩, by norm_num, fun _ _ _ => zero_le_one,
+    run, by rfl, ?_, ?_⟩
+  · intro k t i
+    obtain rfl : t = 0 := Subsingleton.elim _ _
+    refine ⟨Set.mem_univ _, fun v _ => ?_⟩
+    have h := Cslib.MachineLearning.LeastSquares.softThreshold_le (t := 1) (by norm_num) 3 (v 0)
+    norm_num [Cslib.MachineLearning.LeastSquares.softThreshold] at h
+    simpa [blockObjective, run, shortPanel, Panel.response, Panel.design,
+      Cslib.MachineLearning.LeastSquares.rss, WeightedLasso.penalty, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_one, Fin.last, lagFactor, SparsePredecessor] using h
+  · intro t i j
+    apply Filter.Tendsto.congr' _ tendsto_const_nhds
+    filter_upwards [Filter.eventually_ge_atTop 1] with k hk
+    simp [run, Nat.ne_of_gt hk]
+
 end TruncatingGrangerTest
