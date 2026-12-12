@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.Geometry.SegmentIntersection
-public import WantedExt.ComputerScience.PlanarConvexHullWanted
+public import CSLibExt.Algorithms.Lean.Geometry.PlanarConvexHullShared
 public import Mathlib.Data.Nat.Log
 
 @[expose] public section
