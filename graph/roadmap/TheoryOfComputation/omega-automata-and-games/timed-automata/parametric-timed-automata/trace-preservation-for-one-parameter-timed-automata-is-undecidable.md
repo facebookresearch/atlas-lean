@@ -15,9 +15,11 @@ $v' \neq v$ with $\mathrm{Traces}(v'(\mathcal{A})) = \mathrm{Traces}(v(\mathcal{
 
 **Theorem.** The trace preservation problem for PTAs with one parameter is undecidable.
 
-Traces record the visited locations, so the reduction for languages, which uses extra locations, does not apply directly.
-The source also proves that it is undecidable whether some valuation gives an automaton without reachable zero-delay
-cycles.
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Theorem 3.9: “The existence of a parameter valuation v in a PTA A such that v(A) contains no reachable zero-delay cycle is undecidable.”
 
 ## Depends on
 
@@ -27,14 +29,6 @@ cycles.
 ## Proof depends on
 
 - [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed.md)
-
-## Expansion
-
-The source gives two proofs. The first transforms a (parametric) timed automaton without zero-delay cycles, in which every
-run starts with a positive delay and at most $k$ transitions occur in zero delay, into an equivalent automaton with a single
-location, using diagonal constraints and $k \times |L| + 2$ additional non-parametric clocks; on a one-location automaton
-traces carry the same information as untimed words, so the undecidability of language preservation transfers. The second
-proof avoids diagonal constraints and uses eight locations, with unboundedly many transitions and parametric clocks.
 
 ## Sources
 
