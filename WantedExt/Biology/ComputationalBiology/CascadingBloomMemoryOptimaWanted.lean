@@ -30,8 +30,8 @@ The functions are continuous memory estimates, not memory bounds proved from ran
   numerical values is derived here; the source does not state the constraint.
 
 No new claim about the probabilistic size estimates, finite cascades or integral numbers of
-hash functions is made. The source's optimization claim and its domain issue are recorded in
-the pull request rather than silently imposing the additional constraint on its formula.
+hash functions is made. The extra constraint is stated in `twoRatioCost_oneHash_minimum` only;
+`twoRatioCost` and `twoRatioCost_unrestricted_infimum` do not impose it.
 
 Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
 memory usage for de Brujin graphs", Algorithms for Molecular Biology 9 (2014), 2,
@@ -47,67 +47,73 @@ open Filter Set
 open scoped Topology
 open Cslib.Bioinformatics.Assembly.CascadingBloomFilter (fpBase)
 
-/-- The uniform-ratio infinite-cascade memory estimate with six non-node extensions per node:
-`r (1 + 6 c^r) / (1 - c^r)`, where `c = fpBase`. Its intended domain is `r > 0`.
-The existing `hasSum_filterBits_const` identifies this expression with the memory series.
+/-- The uniform-ratio infinite-cascade memory estimate, in bits per node, with six non-node
+extensions per node: `r (1 + 6 c^r) / (1 - c^r)`, where `c = fpBase = (1 / 2) ^ log 2`. Its
+intended domain is `r > 0`, where `hasSum_filterBits_const` identifies it with the memory series.
 
 Source: Salikhov, Sacomoto and Kucherov, Algorithms for Molecular Biology 9 (2014), 2,
-https://doi.org/10.1186/1748-7188-9-2, "Memory and time usage", equation (3). -/
+https://doi.org/10.1186/1748-7188-9-2, "Memory and time usage", equation (3), with `c` exact
+instead of rounded to 0.6185. -/
 noncomputable def uniformCost (r : ℝ) : ℝ :=
   (1 + 6 * fpBase ^ r) * r / (1 - fpBase ^ r)
 
-/-- The infinite-cascade estimate when the first filter has ratio `a` and every later filter
-has ratio `b`: `a + b (6 c^a + c^b) / (1 - c^b)`. The intended domain is `a, b > 0`.
-The existing `hasSum_filterBits_two` identifies this expression with the memory series.
+/-- The infinite-cascade memory estimate, in bits per node, with six non-node extensions per node,
+when the first filter has ratio `a` and every later filter has ratio `b`:
+`a + b (6 c^a + c^b) / (1 - c^b)`, where `c = fpBase = (1 / 2) ^ log 2`. Its intended domain is
+`a, b > 0`; for `b > 0`, `hasSum_filterBits_two` identifies it with the memory series.
 
 Source: Salikhov, Sacomoto and Kucherov, Algorithms for Molecular Biology 9 (2014), 2,
 https://doi.org/10.1186/1748-7188-9-2, "Using different values of r for different filters",
-equation (4), specialized to one ratio after the first filter. -/
+equation (4), specialized to one ratio after the first filter, with `c` exact. -/
 noncomputable def twoRatioCost (a b : ℝ) : ℝ :=
   a + b * (6 * fpBase ^ a + fpBase ^ b) / (1 - fpBase ^ b)
 
-/-- For a fixed later ratio `b > 0`, the first-ratio critical point of `twoRatioCost` is
-`log (6 (-log c) b / (1 - c^b)) / (-log c)`. The expression has a positive value on that domain.
-It is derived here from the source's objective; the source gives only a numerical optimum.
+/-- The first ratio `log (6 A b / (1 - c^b)) / A` attached to a later ratio `b`, where
+`c = fpBase = (1 / 2) ^ log 2` and `A = -log c = (log 2) ^ 2`. The wanted statements
+`twoRatioCost_unrestricted_infimum` and `twoRatioCost_oneHash_minimum` pair it with `b` as the
+two ratios of `twoRatioCost`.
 
-Source: Salikhov, Sacomoto and Kucherov, Algorithms for Molecular Biology 9 (2014), 2,
-https://doi.org/10.1186/1748-7188-9-2, equation (4). -/
+Source: introduced here for equation (4) of Salikhov, Sacomoto and Kucherov, Algorithms for
+Molecular Biology 9 (2014), 2, https://doi.org/10.1186/1748-7188-9-2; the source gives only a
+numerical optimum. -/
 noncomputable def bestFirstRatio (b : ℝ) : ℝ :=
   Real.log (6 * (-Real.log fpBase) * b / (1 - fpBase ^ b)) / (-Real.log fpBase)
 
-/-- The unattained lower limit `(log 6 + 2) / (-log c)` of the continuous two-ratio objective
-on the positive quadrant, about 7.89205 bits per node. This number is derived here; it is not
-the source's reported 7.93-bit minimum.
+/-- The number `(log 6 + 2) / A`, where `A = -log c = (log 2) ^ 2` and
+`c = fpBase = (1 / 2) ^ log 2`. The wanted statement `twoRatioCost_unrestricted_infimum` says
+that it is the unattained infimum of `twoRatioCost` over pairs of positive ratios.
 
-Source: Salikhov, Sacomoto and Kucherov, Algorithms for Molecular Biology 9 (2014), 2,
-https://doi.org/10.1186/1748-7188-9-2, equation (4), whose unrestricted limit is considered here. -/
+Source: introduced here for equation (4) of Salikhov, Sacomoto and Kucherov, Algorithms for
+Molecular Biology 9 (2014), 2, https://doi.org/10.1186/1748-7188-9-2; it is not the 7.93-bit
+minimum that the source reports. -/
 noncomputable def unrestrictedLimit : ℝ :=
   (Real.log 6 + 2) / (-Real.log fpBase)
 
-/-- **Uniform memory optimum.** There is a positive ratio `r` in `(5.46, 5.47)` whose memory
-estimate lies in `(8.45, 8.455)`. It globally minimizes `uniformCost` over every positive ratio,
-and equality of the cost at another positive ratio forces that ratio to be `r`.
-These intervals make the source's approximate 5.464 and 8.45 precise for the exact `fpBase`.
+/-- **Uniform memory optimum.** Let `C(r) = r (1 + 6 c^r) / (1 - c^r)` (`uniformCost`), where
+`c = fpBase = (1 / 2) ^ log 2`. There is a ratio `r` in `(5.46, 5.47)` with `C(r)` in
+`(8.45, 8.455)` such that `C(r) ≤ C(s)` for every `s > 0`, and every `s > 0` with `C(s) ≤ C(r)`
+equals `r`: `r` is the unique minimizer of `C` on the positive reals.
 
 Source: Salikhov, Sacomoto and Kucherov, Algorithms for Molecular Biology 9 (2014), 2,
-https://doi.org/10.1186/1748-7188-9-2, the minimum stated immediately after equation (3).
-The source uses the rounded base 0.6185; the exact-base numerical intervals are derived here. -/
+https://doi.org/10.1186/1748-7188-9-2, "Memory and time usage", the minimum stated after
+equation (3), at `r = 5.464` with 8.45 bits, for `c` rounded to 0.6185. The source does not
+prove this statement, its intervals for the exact `c`, or the uniqueness. -/
 theorem_wanted uniformCost_unique_minimum :
     ∃ r : ℝ, r ∈ Ioo 5.46 5.47 ∧ uniformCost r ∈ Ioo 8.45 8.455 ∧
       ∀ s : ℝ, 0 < s → uniformCost r ≤ uniformCost s ∧
         (uniformCost s ≤ uniformCost r → s = r)
 
-/-- **The unrestricted two-ratio objective has an infimum, not a minimum.** Every positive pair
-has cost strictly above `unrestrictedLimit`, and `bestFirstRatio b` is positive for every `b > 0`.
-Its cost tends to that lower limit as `b → 0` from above. No positive pair globally minimizes
-`twoRatioCost` on the positive quadrant. The limit lies in `(7.892, 7.893)`.
-
-The source does not prove this statement. It reports a 7.93-bit minimum without specifying a
-lower bound on ratios; this is the unrestricted continuous reading of its formula instead.
+/-- **The unrestricted two-ratio objective has an infimum, not a minimum.** Let
+`c = fpBase = (1 / 2) ^ log 2` and `A = -log c`. Write `C(a, b) = a + b (6 c^a + c^b) / (1 - c^b)`
+(`twoRatioCost`), `a(b) = log (6 A b / (1 - c^b)) / A` (`bestFirstRatio`) and
+`L = (log 6 + 2) / A` (`unrestrictedLimit`). Then `L` lies in `(7.892, 7.893)`, `L < C(a, b)`
+for all `a, b > 0`, `a(b) > 0` for every `b > 0`, `C(a(b), b)` tends to `L` as `b` tends to `0`
+from above, and no pair `a, b > 0` has `C(a, b) ≤ C(u, v)` for all `u, v > 0`.
 
 Source: Salikhov, Sacomoto and Kucherov, Algorithms for Molecular Biology 9 (2014), 2,
-https://doi.org/10.1186/1748-7188-9-2, equation (4); the infimum and non-attainment are
-derived here. -/
+https://doi.org/10.1186/1748-7188-9-2, equation (4), with one ratio after the first filter. The
+source does not prove this statement: it reports a minimum of 7.93 bits, at `r₁ = 4.41` and
+`rᵢ = 1.44` for `i > 1`, and states no lower bound on the ratios. -/
 theorem_wanted twoRatioCost_unrestricted_infimum :
     unrestrictedLimit ∈ Ioo 7.892 7.893 ∧
       (∀ a b : ℝ, 0 < a → 0 < b → unrestrictedLimit < twoRatioCost a b) ∧
@@ -117,19 +123,18 @@ theorem_wanted twoRatioCost_unrestricted_infimum :
       ¬ ∃ a b : ℝ, 0 < a ∧ 0 < b ∧
         ∀ u v : ℝ, 0 < u → 0 < v → twoRatioCost a b ≤ twoRatioCost u v
 
-/-- **At least one optimal hash per filter gives the reported two-ratio values.** Set
-`b = 1 / log 2` and `a = bestFirstRatio b`. Both ratios meet the extra constraint
-`r log 2 ≥ 1`, with `b ∈ (1.44, 1.45)` and `a ∈ (4.40, 4.42)`. The estimate is in
-`(7.93, 7.935)`. This pair is the unique global minimum among pairs satisfying that constraint.
-
-The source does not prove this constrained statement and does not state its extra constraint.
-It reports `r₁ ≈ 4.41`, later `rᵢ ≈ 1.44` and about 7.93 bits. Here the domain is explicit;
-this is a continuous relaxation, not a model imposing integral numbers of hash functions.
+/-- **At least one optimal hash per filter gives the reported two-ratio values.** Let
+`c = fpBase = (1 / 2) ^ log 2`, `A = -log c`, `C(u, v) = u + v (6 c^u + c^v) / (1 - c^v)`
+(`twoRatioCost`), `b = 1 / log 2` and `a = log (6 A b / (1 - c^b)) / A` (`bestFirstRatio b`).
+Then `b ≤ a`, so both ratios meet the constraint `r log 2 ≥ 1` that the optimal hash count
+`r log 2` is at least one; `b ∈ (1.44, 1.45)`, `a ∈ (4.40, 4.42)` and `C(a, b) ∈ (7.93, 7.935)`;
+and `C(a, b) ≤ C(u, v)` for all `u, v ≥ b`, where `C(u, v) ≤ C(a, b)` forces `(u, v) = (a, b)`.
+The hash counts `r log 2` are real numbers here, not integers.
 
 Source: Salikhov, Sacomoto and Kucherov, Algorithms for Molecular Biology 9 (2014), 2,
-https://doi.org/10.1186/1748-7188-9-2, the numerical values after equation (4) and
-"Preliminaries", which uses the optimal hash count `r log 2`; this interpretation is
-derived here. -/
+https://doi.org/10.1186/1748-7188-9-2, equation (4) and the values after it (`r₁ = 4.41`,
+`rᵢ = 1.44` for `i > 1`, 7.93 bits), and "Preliminaries", where `r log 2` is the optimal hash
+count. The source does not prove this statement and does not state the constraint. -/
 theorem_wanted twoRatioCost_oneHash_minimum :
     let b : ℝ := 1 / Real.log 2
     let a := bestFirstRatio b
