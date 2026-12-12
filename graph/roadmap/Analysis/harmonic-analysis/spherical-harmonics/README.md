@@ -1,5 +1,7 @@
 # Spherical harmonics on the round sphere
 
+- [Low-degree polar factors of spherical harmonics](low-degree-polar-factors-of-spherical-harmonics.md)
+
 On the unit circle the frequencies $k$ and $-k$ have the same Laplace eigenvalue. On the unit sphere $S^n\subset\mathbb R^{n+1}$, $n\ge1$, the analogue of this pair is a whole space: the restrictions of the harmonic homogeneous polynomials of degree $k$. Why do these particular polynomials account for *every* mode, rather than just provide examples of eigenfunctions?
 
 Write $Q(x)=\sum_{i=0}^n x_i^2$ and $\Delta=\sum_{i=0}^n\partial_i^2$. The variables are real; the coefficients and functions may be complex. Denote by $P_k$ the homogeneous polynomials of degree $k$, by $H_k$ the kernel of $\Delta$ in $P_k$, and by $Y_k$ the restrictions of $H_k$ to $S^n$. Use rotation-invariant **probability** measure $\sigma$ on the sphere and the pairing $\langle f,g\rangle=\int f\overline g\,d\sigma$. For $f$ smooth on the sphere, put $\widetilde f(x)=f(x/|x|)$ for $x\ne0$. The round Laplacian is $\Delta_S f=(\Delta\widetilde f)|_{S^n}$; the nonnegative operator is $-\Delta_S$.
