@@ -151,6 +151,29 @@ private theorem daughter_eq (c : ReplicatingCellCycle) (μ : Measure ℕ) [IsPro
   unfold binomialThinning
   simp
 
+/-- For any newborn count probability law `μ`, at `0 ≤ u ≤ 1` the daughter's generating
+function at `1-u` is the mother's birth generating function at `1-e^(-Dσ)u/2` times
+`exp(-(λ/(2σ))(2-e^(-Dσ)-e^(-(D-R)σ))u)`. The transcription rate `λ` is nonnegative,
+`σ > 0`, `0 < R < D`, and each predivision molecule is retained independently with probability
+one half. No newborn moment or equilibrium assumption is needed.
+
+Sources: derived here from the two transcription phases and binomial division in Cloez et al.,
+§4.1, Proposition 4.1, https://doi.org/10.1051/proc/201760225. -/
+theorem pgf_daughterLaw (c : ReplicatingCellCycle) (μ : Measure ℕ) [IsProbabilityMeasure μ]
+    {u : ℝ} (hu : u ∈ Icc 0 1) :
+    MathlibExt.Probability.pgf id (c.daughterLaw μ) (1 - u) =
+      MathlibExt.Probability.pgf id μ (1 - exp (-(c.division * c.degradation : ℝ)) * u / 2) *
+        exp (-(c.transcription / (2 * c.degradation : ℝ) *
+          (2 - exp (-(c.division * c.degradation : ℝ)) -
+            exp (-(((c.division : ℝ) - c.replication) * c.degradation))) * u)) := by
+  rw [daughter_eq, pgf_thinPoissonImmigration _ _ _ hu]
+  simp only [arrivals, recruits, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_div,
+    unitInterval.coe_toNNReal, unitInterval.coe_symm_eq]
+  change MathlibExt.Probability.pgf id μ (1 - 1 / 2 * exp _ * u) *
+    exp (-(1 / 2 * (_ * (1 - exp _) + _ * (1 - exp _)) * u)) = _
+  rw [NNReal.coe_sub c.replication_lt_division.le]
+  congr 2 <;> ring
+
 private noncomputable def newborn (c : ReplicatingCellCycle) : ℝ≥0 :=
   arrivals c c.division / (2 - (unitInterval.toNNReal (survival c c.division)))
 
@@ -339,8 +362,8 @@ noncomputable def translationGenerator (c : ReplicatingCellCycle) (k : ℝ≥0)
     k * (z.1 : ℝ) * (f (z.1, z.2 + 1) - f z)
 
 -- Coordinate counts, cast to the reals for taking moments of the joint law.
-local notation "Mᵣ" => (fun z : ℕ × ℕ => (Prod.fst z : ℝ))
-local notation "Pᵣ" => (fun z : ℕ × ℕ => (Prod.snd z : ℝ))
+local notation "Mᵣ" => (fun z : ℕ × ℕ => ((Prod.fst z : ℕ) : ℝ))
+local notation "Pᵣ" => (fun z : ℕ × ℕ => ((Prod.snd z : ℕ) : ℝ))
 
 /-- **Protein moments before replication.** Let `λ ≥ 0`, `σ > 0`, `0 < R < D`, and `0 ≤ s < R`.
 Let the joint count laws on `[0,s]` have finite protein second moments and mRNA marginals given
@@ -368,7 +391,7 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     let x₀ := c.mrnaMean 0
     let gain := (k : ℝ) * (b * s + (x₀ - b) * d)
     (J s)[Pᵣ] = (J 0)[Pᵣ] + gain ∧
-      Var[Pᵣ; J s] = Var[Pᵣ; J 0] + gain + 2 * (k : ℝ) * (cov[Mᵣ, Pᵣ; J 0]*d +
+      Var[Pᵣ; J s] = Var[Pᵣ; J 0] + gain + 2 * (k : ℝ) * (cov[Mᵣ, Pᵣ; J 0] * d +
         (k : ℝ) * (b * (s - d) / c.degradation + (x₀ - b) * (d - s * q) / c.degradation)) := by
   let b := (c.transcription : ℝ) / c.degradation
   let x (t : ℝ) := b + (c.mrnaMean 0 - b) * exp (-(t * c.degradation))
