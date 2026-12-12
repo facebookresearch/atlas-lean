@@ -33,3 +33,7 @@
 - [Herbrand quotients agree across a map with finite kernel and cokernel](herbrand-quotient-finite-kernel-cokernel.md)
 - [Herbrand quotients of lattices in a real representation of a cyclic group](herbrand-quotient-of-lattices.md)
 - [Tate cohomology groups of a finite group](tate-cohomology.md)
+- [Tate cohomology of ℤ in degrees zero and one](tate-cohomology-of-z-in-degrees-zero-and-one.md)
+- [H² of the integers and the characters of a finite group](h2-of-z-and-characters.md)
+- [Vanishing of Tate cohomology from degrees one and two](vanishing-from-the-first-two-degrees.md)
+- [Tate's theorem](tate-s-theorem.md)
