@@ -17,8 +17,8 @@ import Domains.Biology.Epidemiology.PosteriorThermalSuitabilityWindow
   for every `α ∈ (0, 1]`, all of `ℝ` for `α ≤ 0` and empty for `α > 1`; the interval theorems
   apply and the exposure counts the months with mean temperature in `[0, 1]`.
 * Two equally weighted draws, positive on the disjoint intervals `[0, 1]` and `[2, 3]`: the
-  posterior probability is `1/2` on both, `𝒯_{1/2}` contains `1` and `2` but not `3/2`, so it is not an interval, so
-  the posterior probability curve is not quasi-concave.
+  posterior probability is `1/2` on both, and `𝒯_{1/2}` contains `1` and `2` but not `3/2`, so
+  it is not an interval and the posterior probability curve is not quasi-concave.
 * Trait draws: with all traits positive the posterior probability of `R₀ > 0` is `1`; with
   `b = 0` it is `0`. -/
 

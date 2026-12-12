@@ -61,18 +61,27 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The posterior probability that the reproduction number at temperature `T` is positive:
 `P.real {ω | 0 < R T ω}`, where `P` is the posterior measure on draws `ω` and `R T ω` is the
-value at `T` of the curve `R₀(·)` of draw `ω`. The measure `P` is meant to be a probability
-measure; no measurability of the event is assumed, so for a non-measurable event this is
-the value of the outer measure.
-Source: Ryan et al. (2019), DOI: https://doi.org/10.1371/journal.pntd.0007213. -/
+value at `T` of the curve `R₀(·)` of draw `ω`. It is a probability when `P` is a probability
+measure. The definition takes any measure `P`: the value is then the mass of the event as a
+real number, with an infinite mass read as `0`. No measurability of the event is assumed, so
+for a non-measurable event this is the value of the outer measure.
+
+Source: Ryan, Carlson, Mordecai, Johnson, PLOS Negl. Trop. Dis. 13 (2019) e0007213, Methods,
+"The temperature dependent R0 Model", fourth paragraph (`Prob(R0 > 0)` at each temperature),
+https://doi.org/10.1371/journal.pntd.0007213. -/
 noncomputable def posteriorPositiveProb (P : Measure Ω) (R : ℝ → Ω → ℝ) (T : ℝ) : ℝ :=
   P.real {ω | 0 < R T ω}
 
 /-- The suitability set `𝒯_α = {T | Pr(R₀(T) > 0 | data) ≥ α}` of temperatures at which the
 posterior probability `posteriorPositiveProb P R T` of nonzero transmission potential is at
-least `α`. The definition is made for every real `α`; the source takes `α ∈ (0, 1)` (for a
-probability measure, `α ≤ 0` gives every temperature and `α > 1` gives none).
-Source: Ryan et al. (2019), DOI: https://doi.org/10.1371/journal.pntd.0007213. -/
+least `α`. The definition is made for every real `α` and every measure `P`; the source uses
+the level `α = 0.975`. For every measure, `α ≤ 0` gives every temperature, and for a
+probability measure, `α > 1` gives none (derived here).
+
+Source: Ryan, Carlson, Mordecai, Johnson, PLOS Negl. Trop. Dis. 13 (2019) e0007213, Methods,
+"The temperature dependent R0 Model", fourth paragraph (the cutoff `Prob(R0 > 0) = α`, with
+`α = 0.975`), and Fig 2 caption ("greater or equal to 97.5%"),
+https://doi.org/10.1371/journal.pntd.0007213. -/
 def suitabilitySet (P : Measure Ω) (R : ℝ → Ω → ℝ) (α : ℝ) : Set ℝ :=
   {T | α ≤ posteriorPositiveProb P R T}
 
@@ -83,7 +92,10 @@ open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
 model `infectionMatrix`, `removalMatrix`. At a temperature `T` at which every draw satisfies
 the hypotheses of `R0_temperature_formula` (`N, r > 0`, `μ, PDR > 0`, `a, b, c, EFD, MDR ≥ 0`
 and `pEA ∈ [0, 1]`), the posterior probability that `R₀(T) > 0` is the posterior probability
-that `a, b, c, EFD, pEA, MDR` are all positive at `T`. -/
+that `a, b, c, EFD, pEA, MDR` are all positive at `T`. (Positivity of `R₀` itself needs neither
+`PDR > 0` nor `pEA ≤ 1`; they are assumed because they are hypotheses of the cited theorem.)
+
+Source: derived here from `R0_temperature_formula`. -/
 theorem posteriorPositiveProb_traits (P : Measure Ω)
     (a b c μ PDR EFD pEA MDR : Ω → ℝ → ℝ) (N r : ℝ) (hN : 0 < N) (hr : 0 < r) (T : ℝ)
     (ha : ∀ ω, 0 ≤ a ω T) (hb : ∀ ω, 0 ≤ b ω T) (hc : ∀ ω, 0 ≤ c ω T)
@@ -103,18 +115,25 @@ theorem posteriorPositiveProb_traits (P : Measure Ω)
     (fun _ hT => hT ▸ hEFD ω) (fun _ hT => hT ▸ hpEA ω) (fun _ hT => hT ▸ hMDR ω)).2.2.2 T rfl
   exact h
 
-/-- For a probability measure, the posterior probability of positivity lies in `[0, 1]`. -/
+/-- For a probability measure, the posterior probability of positivity lies in `[0, 1]`.
+
+Source: derived here. -/
 theorem posteriorPositiveProb_mem_Icc (P : Measure Ω) [IsProbabilityMeasure P]
     (R : ℝ → Ω → ℝ) (T : ℝ) : posteriorPositiveProb P R T ∈ Icc (0 : ℝ) 1 :=
   ⟨measureReal_nonneg, measureReal_le_one⟩
 
-/-- The suitability sets are nested: `𝒯_{α'} ⊆ 𝒯_α` whenever `α ≤ α'`. -/
+/-- The suitability sets are nested: `𝒯_{α'} ⊆ 𝒯_α` whenever `α ≤ α'`.
+
+Source: derived here. -/
 theorem suitabilitySet_antitone (P : Measure Ω) (R : ℝ → Ω → ℝ) {α α' : ℝ}
     (h : α ≤ α') : suitabilitySet P R α' ⊆ suitabilitySet P R α :=
   fun _ hT => h.trans hT
 
 /-- If the posterior probability curve `T ↦ Pr(R₀(T) > 0)` is quasi-concave, every
-suitability set is an interval (a `Set.OrdConnected` subset of `ℝ`). -/
+suitability set is an interval (a `Set.OrdConnected` subset of `ℝ`, possibly empty, open or
+unbounded).
+
+Source: derived here. -/
 theorem ordConnected_suitabilitySet (P : Measure Ω) (R : ℝ → Ω → ℝ)
     (hq : QuasiconcaveOn ℝ univ (posteriorPositiveProb P R)) (α : ℝ) :
     (suitabilitySet P R α).OrdConnected := by
@@ -124,7 +143,10 @@ theorem ordConnected_suitabilitySet (P : Measure Ω) (R : ℝ → Ω → ℝ)
   exact h.ordConnected
 
 /-- If the posterior probability curve is unimodal with mode `m` (nondecreasing up to `m`,
-nonincreasing from `m`), every suitability set is an interval (`Set.OrdConnected`). -/
+nonincreasing from `m`), every suitability set is an interval (`Set.OrdConnected`, possibly
+empty, open or unbounded).
+
+Source: derived here. -/
 theorem ordConnected_suitabilitySet_of_unimodal (P : Measure Ω) (R : ℝ → Ω → ℝ) (m : ℝ)
     (hmono : MonotoneOn (posteriorPositiveProb P R) (Iic m))
     (hanti : AntitoneOn (posteriorPositiveProb P R) (Ici m)) (α : ℝ) :
@@ -137,26 +159,32 @@ theorem ordConnected_suitabilitySet_of_unimodal (P : Measure Ω) (R : ℝ → Ω
 
 /-- With a quasi-concave and upper semicontinuous posterior probability curve, a nonempty
 suitability set that is bounded below and above is the closed interval
-`[T_min(α), T_max(α)] = [sInf, sSup]` of its endpoints. -/
+`[T_min(α), T_max(α)] = [sInf, sSup]` of its endpoints.
+
+Source: derived here. -/
 theorem suitabilitySet_eq_Icc (P : Measure Ω) (R : ℝ → Ω → ℝ)
     (hq : QuasiconcaveOn ℝ univ (posteriorPositiveProb P R))
     (husc : UpperSemicontinuous (posteriorPositiveProb P R)) (α : ℝ)
     (hne : (suitabilitySet P R α).Nonempty) (hlo : BddBelow (suitabilitySet P R α))
     (hhi : BddAbove (suitabilitySet P R α)) :
     suitabilitySet P R α = Icc (sInf (suitabilitySet P R α)) (sSup (suitabilitySet P R α)) := by
-  have hclosed : IsClosed (suitabilitySet P R α) := husc.isClosed_preimage α
-  have hoc := ordConnected_suitabilitySet P R hq α
-  apply Subset.antisymm
-  · exact fun x hx => ⟨csInf_le hlo hx, le_csSup hhi hx⟩
-  · exact hoc.out (hclosed.csInf_mem hne hlo) (hclosed.csSup_mem hne hhi)
+  exact eq_Icc_csInf_csSup_of_connected_bdd_closed
+    ⟨hne, (ordConnected_suitabilitySet P R hq α).isPreconnected⟩ hlo hhi
+    (husc.isClosed_preimage α)
 
 open Classical in
 /-- The exposure of a location: the number of months `m : Fin 12` whose mean temperature
-`monthlyMean m` lies in the suitability set `S`. -/
+`monthlyMean m` lies in the suitability set `S`.
+
+Source: Ryan, Carlson, Mordecai, Johnson, PLOS Negl. Trop. Dis. 13 (2019) e0007213, Methods,
+"Current and future climates" (mean monthly temperatures), Fig 1 caption ("months of
+exposure") and Results, first paragraph, https://doi.org/10.1371/journal.pntd.0007213. -/
 noncomputable def exposure (S : Set ℝ) (monthlyMean : Fin 12 → ℝ) : ℕ :=
   (Finset.univ.filter fun m => monthlyMean m ∈ S).card
 
-/-- The exposure is an integer in `{0, 1, …, 12}`. -/
+/-- The exposure is an integer in `{0, 1, …, 12}`.
+
+Source: derived here. -/
 theorem exposure_le_twelve (S : Set ℝ) (monthlyMean : Fin 12 → ℝ) :
     exposure S monthlyMean ≤ 12 := by
   classical
@@ -164,7 +192,9 @@ theorem exposure_le_twelve (S : Set ℝ) (monthlyMean : Fin 12 → ℝ) :
   calc _ ≤ (Finset.univ : Finset (Fin 12)).card := Finset.card_filter_le _ _
     _ = 12 := by simp
 
-/-- Enlarging the set of suitable temperatures does not decrease the exposure. -/
+/-- Enlarging the set of suitable temperatures does not decrease the exposure.
+
+Source: derived here. -/
 theorem exposure_mono {S S' : Set ℝ} (h : S ⊆ S') (monthlyMean : Fin 12 → ℝ) :
     exposure S monthlyMean ≤ exposure S' monthlyMean := by
   classical
@@ -173,7 +203,9 @@ theorem exposure_mono {S S' : Set ℝ} (h : S ⊆ S') (monthlyMean : Fin 12 → 
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm ⊢
     exact h hm)
 
-/-- A higher posterior probability level `α'` gives an exposure no larger than level `α ≤ α'`. -/
+/-- A higher posterior probability level `α'` gives an exposure no larger than level `α ≤ α'`.
+
+Source: derived here. -/
 theorem exposure_suitabilitySet_antitone (P : Measure Ω) (R : ℝ → Ω → ℝ) {α α' : ℝ}
     (h : α ≤ α') (monthlyMean : Fin 12 → ℝ) :
     exposure (suitabilitySet P R α') monthlyMean ≤ exposure (suitabilitySet P R α) monthlyMean :=
