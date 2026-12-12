@@ -40,7 +40,8 @@ conditioning genotypes have positive mass, and the baseline case risk is positiv
 extends to arbitrary real rows by `a / 0 = 0`; observed case-control sampling fractions need
 not be population penetrances.
 
-Sources: Z. Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1). -/
+Sources:
+- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1). -/
 noncomputable def relativeRisk (r s : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   (r i / (r i + s i)) / (r 0 / (r 0 + s 0))
 
@@ -48,7 +49,8 @@ noncomputable def relativeRisk (r s : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
 `λ₂ ≤ λ₁ ≤ 1`, each with at least one strict step, for the two real relative risks of `Aa`
 and `aa` against `AA`. The first order designates `a`, the second `A`, as the risk allele.
 
-Sources: Z. Chen, *BMC Genomics* 15:358 (2014), Methods, paragraph after Eq. (1). -/
+Sources:
+- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, paragraph after Eq. (1). -/
 def OrderRestricted (l₁ l₂ : ℝ) : Prop :=
   (1 ≤ l₁ ∧ l₁ ≤ l₂ ∧ 1 < l₂) ∨ (l₁ ≤ 1 ∧ l₂ ≤ l₁ ∧ l₂ < 1)
 
@@ -56,7 +58,8 @@ def OrderRestricted (l₁ l₂ : ℝ) : Prop :=
 `λ₂ ≠ 1` and `λ₁ = (1 − x) + x λ₂` for some `0 ≤ x ≤ 1`. Thus the endpoints and midpoint
 represent recessive, dominant and additive inheritance (`x = 0, 1, 1/2`, respectively).
 
-Sources: Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, after Eq. (1). -/
+Sources:
+- Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, after Eq. (1). -/
 theorem orderRestricted_iff_interpolation (l₁ l₂ : ℝ) :
     OrderRestricted l₁ l₂ ↔ l₂ ≠ 1 ∧ ∃ x ∈ Set.Icc (0 : ℝ) 1, l₁ = (1 - x) + x * l₂ := by
   constructor
@@ -65,12 +68,12 @@ theorem orderRestricted_iff_interpolation (l₁ l₂ : ℝ) :
       refine ⟨h.ne', (l₁ - 1) / (l₂ - 1), ⟨div_nonneg (sub_nonneg.mpr h₁) hd.le,
         (div_le_one hd).2 (by linarith)⟩, ?_⟩
       field_simp
-      <;> ring
+      ring
     · have hd : 0 < 1 - l₂ := sub_pos.mpr h
       refine ⟨h.ne, (1 - l₁) / (1 - l₂), ⟨div_nonneg (sub_nonneg.mpr h₁) hd.le,
         (div_le_one hd).2 (by linarith)⟩, ?_⟩
       field_simp
-      <;> ring
+      ring
   · rintro ⟨hne, x, ⟨hx, hx'⟩, rfl⟩
     rcases lt_or_gt_of_ne hne with h | h
     · right
@@ -85,7 +88,8 @@ positive and positive baseline case fraction, unit relative risks in every genot
 equivalent to equal conditional genotype frequencies in cases and controls. In column zero
 the relative risk is already one under these hypotheses.
 
-Sources: Z. Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1) and null hypothesis. -/
+Sources:
+- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1) and null hypothesis. -/
 theorem unit_risks_iff_equal_frequencies {r s : Fin 3 → ℝ}
     (hR : 0 < ∑ i, r i) (hS : 0 < ∑ i, s i) (hn : ∀ i, 0 < r i + s i)
     (hb : 0 < r 0 / (r 0 + s 0)) :
@@ -114,21 +118,24 @@ and control rows, with totals `R,S,N=R+S`, it is `√N ∑ wᵢ(Srᵢ−Rsᵢ) /
 `V = N ∑ nᵢ wᵢ² − (∑ nᵢ wᵢ)²` and `n = r+s`. A zero denominator gives zero. As a test
 statistic its inputs are counts and its classical denominator is positive.
 
-Sources: Z. Chen, *BMC Genomics* 15:358 (2014), Methods, CATT display. -/
+Sources:
+- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, CATT display. -/
 noncomputable def genotypeZ (r s : Fin 3 → ℝ) (x : ℝ) : ℝ := trendZ r s ![0, x, 1]
 
 /-- **MAX3** for real case and control rows is the largest absolute signed trend statistic at
 heterozygote scores `0` (recessive), `1/2` (additive) and `1` (dominant), with homozygote
 scores fixed at `0,1`. A component with zero denominator is extended by zero.
 
-Sources: Z. Chen, *BMC Genomics* 15:358 (2014), Methods, MAX3 display; Freidlin et al. (2002). -/
+Sources:
+- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, MAX3 display; Freidlin et al. (2002). -/
 noncomputable def max3 (r s : Fin 3 → ℝ) : ℝ :=
   max |genotypeZ r s 0| (max |genotypeZ r s (1 / 2)| |genotypeZ r s 1|)
 
 /-- For any real case and control rows and threshold `c`, MAX3 is at most `c` exactly when
 all three absolute component statistics are at most `c`, including ties.
 
-Sources: Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, MAX3 display. -/
+Sources:
+- Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, MAX3 display. -/
 theorem max3_le_iff (r s : Fin 3 → ℝ) (c : ℝ) :
     max3 r s ≤ c ↔ |genotypeZ r s 0| ≤ c ∧ |genotypeZ r s (1 / 2)| ≤ c ∧
       |genotypeZ r s 1| ≤ c := by simp only [max3, max_le_iff]
@@ -136,18 +143,20 @@ theorem max3_le_iff (r s : Fin 3 → ℝ) (c : ℝ) :
 /-- For any real rows and real `x`, the trend numerator at `x` is `(1−x)U₀ + xU₁`, the
 interpolation of the recessive and dominant numerators (not of their standardized statistics).
 
-Sources: Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, CATT display. -/
+Sources:
+- Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, CATT display. -/
 theorem trendContrast_interpolate (r s : Fin 3 → ℝ) (x : ℝ) :
     trendContrast r s ![0, x, 1] = (1 - x) * trendContrast r s ![0, 0, 1] +
       x * trendContrast r s ![0, 1, 1] := by
   simp [trendContrast, Fin.sum_univ_three]
-  <;> ring
+  ring
 
 /-- For real masses `n` in the three genotype columns and any real heterozygote score `x`, the
 pooled score variance numerator is `n₀ n₁ x² + n₀ n₂ + n₁ n₂ (1−x)²`. For nonnegative counts
 of positive total `N`, dividing by `N²` gives the empirical variance.
 
-Sources: Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, CATT denominator. -/
+Sources:
+- Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, CATT denominator. -/
 theorem genotype_scoreProduct (n : Fin 3 → ℝ) (x : ℝ) :
     scoreProduct n ![0, x, 1] ![0, x, 1] =
       n 0 * n 1 * x ^ 2 + n 0 * n 2 + n 1 * n 2 * (1 - x) ^ 2 := by
@@ -156,7 +165,8 @@ theorem genotype_scoreProduct (n : Fin 3 → ℝ) (x : ℝ) :
 /-- For nonnegative real pooled counts the score correlation between the recessive and dominant
 codings is `√(n₀n₂) / √((n₀+n₁)(n₁+n₂))`. Both sides use zero for an undefined correlation.
 
-Sources: Z. Chen, *BMC Genomics* 15:358 (2014), Methods, MERT display for `ρ̂₀₁`. -/
+Sources:
+- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, MERT display for `ρ̂₀₁`. -/
 theorem endpoint_scoreCorrelation {n : Fin 3 → ℝ} (hn : ∀ i, 0 ≤ n i) :
     scoreCorrelation n ![0, 0, 1] ![0, 1, 1] =
       √(n 0 * n 2) / √((n 0 + n 1) * (n 1 + n 2)) := by
@@ -185,7 +195,8 @@ baseline case fraction, suppose the relative risks form one of the two strict al
 any heterozygote score `0 ≤ x ≤ 1`, the population contrast has the strict sign of `λ₂ − 1`.
 This concerns the population rows, not a sign restriction on a finite random observation.
 
-Sources: Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1) and CATT. -/
+Sources:
+- Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1) and CATT. -/
 theorem trendContrast_risk_direction {r s : Fin 3 → ℝ} (hn : ∀ i, 0 < r i + s i)
     (hb : 0 < r 0 / (r 0 + s 0)) (h : OrderRestricted (relativeRisk r s 1) (relativeRisk r s 2))
     {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
@@ -217,7 +228,8 @@ theorem trendContrast_risk_direction {r s : Fin 3 → ℝ} (hn : ∀ i, 0 < r i 
 component (`x = 1/2`) recovers the Cochran–Armitage statistic with scores `0,1,2`, also when
 some margin or the score variance vanishes (both conventions return zero).
 
-Sources: Chen, *BMC Genomics* 15:358 (2014), CATT display; Armitage, *Biometrics* 11 (1955). -/
+Sources:
+- Chen, *BMC Genomics* 15:358 (2014), CATT display; Armitage, *Biometrics* 11 (1955). -/
 theorem additive_genotypeZ_sq {r s : Fin 3 → ℝ} (hr : ∀ i, 0 ≤ r i) (hs : ∀ i, 0 ≤ s i) :
     genotypeZ r s (1 / 2) ^ 2 =
       MathlibExt.Biology.StatisticalGenetics.GenomicPrediction.ArmitageTrend.trendStat r s := by

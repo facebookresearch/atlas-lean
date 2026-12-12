@@ -29,7 +29,7 @@ example : trendZ ![0, 1, 0] ![0, 2, 0] ![3, -2, 6] = 0 := by
 
 -- Two independent single draws concentrated in opposite cells give contrast two.
 open Finset ProbabilityTheory in
-example : (∑ a ∈ piAntidiag univ 1, ∑ b ∈ piAntidiag univ 1,
+example : (∑ a ∈ piAntidiag univ (1 : ℕ), ∑ b ∈ piAntidiag univ (1 : ℕ),
     trendContrast (fun i ↦ (a i : ℝ)) (fun i ↦ (b i : ℝ)) ![0, 2] *
       multinomialReal 1 ![0, 1] a * multinomialReal 1 ![1, 0] b) = 2 := by
   rw [mean_trendContrast]
