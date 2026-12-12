@@ -30,11 +30,14 @@ open MathlibExt.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess (IsWr
 namespace TwoLevelSelection
 
 /-- For fixed group clock `wG>0` and continuous fitness `r≥-1`, let both positive population
-sizes tend to infinity. Positive individual clocks and costs satisfy `wI/n → ω>0`, `n s → σ≥0`.
-Start the càdlàg nested Moran processes from independent group compositions with common laws
-converging weakly to `ν₀`. Their full configuration martingale problems use the unaccelerated
-rates (3)–(4). Their measurable empirical paths converge weakly on every bounded time interval
-in the Skorokhod J1 topology to the Dirac law of the unique continuous solution of (5).
+sizes tend to infinity. Positive individual clocks and nonnegative costs, including exact
+neutrality `s k = 0`, satisfy `wI/n → ω>0` and `n s → σ≥0`. The configuration processes `X k`
+are strongly adapted to their filtrations and have càdlàg sample paths. Their initial group
+compositions are independent with a common law converging weakly to `ν₀`; their full
+configuration martingale problems use the unaccelerated rates (3)–(4). For each finite horizon,
+the map `E k T` assigning its empirical path to an outcome is a.e. measurable under `P k`.
+These empirical path laws converge weakly in the Skorokhod J1 topology on every such interval
+to the Dirac law of the unique continuous solution of (5).
 For any unit-clock Wright–Fisher martingale solution with selection `-σ/2` and initial law `ν₀`,
 the limit marginal is the time-`2ωt` diffusion tilted by the fitness accumulated on the original
 clock. Continuity of `r` is an explicit restriction: weak convergence need not preserve the
@@ -45,7 +48,7 @@ arXiv:1903.10161v3, (1.1)–(1.6), Theorem 1.1 and Proposition 1.2.1. -/
 theorem_wanted empiricalMeasures_converge_to_selectedLaw
     (m n : ℕ → ℕ+) (hm : Tendsto (fun k => (m k : ℕ)) atTop atTop)
     (hn : Tendsto (fun k => (n k : ℕ)) atTop atTop)
-    (wI s : ℕ → ℝ) (hwI : ∀ k, 0 < wI k) (hs : ∀ k, 0 < s k)
+    (wI s : ℕ → ℝ) (hwI : ∀ k, 0 < wI k) (hs : ∀ k, 0 ≤ s k)
     (ω : ℝ≥0) (hω : 0 < ω) (σ wG : ℝ) (hσ : 0 ≤ σ) (hwG : 0 < wG)
     (hclock : Tendsto (fun k => wI k / (n k : ℝ)) atTop (𝓝 (ω : ℝ)))
     (hcost : Tendsto (fun k => (n k : ℝ) * s k) atTop (𝓝 σ))

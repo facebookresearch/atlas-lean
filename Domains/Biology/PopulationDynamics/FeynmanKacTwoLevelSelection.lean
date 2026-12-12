@@ -128,7 +128,8 @@ theorem weight_split {Ω : Type*} (r : unitInterval → ℝ) (X : ℝ≥0 → Ω
 
 /-- If a group stays at composition `b` throughout the interval between `s` and `t`,
 and its fitness was integrable from zero to `s`, its weight at `t` is its weight at `s`
-times `exp((t-s) r(b))`. At a fixation endpoint `-r(b)` is the subsequent killing rate.
+times `exp((t-s) r(b))`. At a fixation endpoint with `r(b) ≤ 0`, the subsequent killing
+rate is `-r(b)`.
 
 Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.1.2; arXiv:1903.10161v3, (1.12). -/
 theorem weight_after_fixation {Ω : Type*} (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval)
@@ -229,23 +230,48 @@ theorem selectedLaw_eq_cond_survival {Ω : Type*} [MeasurableSpace Ω] (P : Meas
     Measure.map_map hX measurable_fst]
   rfl
 
-/-- If the unnormalized observable has derivative `l + v`, and its normalizing mass has
-derivative `b` on a set of times, then at every time there with nonzero mass the normalized
-derivative is `l/Z + v/Z - (N/Z)(b/Z)`. In the forward equation these three unnormalized
-terms are the generator, fitness-times-observable, and fitness integrals respectively.
+/-- Suppose the group path law is a probability, each time evaluation is measurable, and the
+fitness `r`, observable `F(x) = f(x)` and within-group generator `L(x) = L_WF f(x)` are
+measurable on `[0,1]`. Write `Wᵤ = exp(∫₀ᵘ r(Xᵥ) dv)`, `Nᵤ(g) = E[g(Xᵤ)Wᵤ]` and
+`Mᵤ = E[Wᵤ]`. At a nonnegative time `t` assume `Wₜ` is integrable and the right derivatives
+of `Nᵤ(F)` and `Mᵤ` at `t` are `Nₜ(L) + Nₜ(rF)` and `Nₜ(r)`, respectively. Then the
+selected-law mean of `F` has right derivative `μₜ(L) + μₜ(rF) - μₜ(F)μₜ(r)`.
+The two unnormalized evolution equations are hypotheses, not conclusions.
 
-Sources: A. Velleret, arXiv:1912.00921v2, (5) and Proposition 2.1.1; quotient step derived here. -/
-theorem normalized_forward_derivative {N Z : ℝ → ℝ} {l v b t : ℝ} {S : Set ℝ}
-    (hN : HasDerivWithinAt N (l + v) S t) (hZ : HasDerivWithinAt Z b S t) (hne : Z t ≠ 0) :
-    HasDerivWithinAt (fun u => N u / Z u)
-      (l / Z t + v / Z t - (N t / Z t) * (b / Z t)) S t := by
-  convert hN.fun_div hZ hne using 1
+Sources: A. Velleret, arXiv:1912.00921v2, (5) and Proposition 2.1.1; normalization derived here. -/
+theorem normalized_forward_derivative {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (ω σ : ℝ) (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval)
+    (f : ℝ → ℝ) (t : ℝ≥0) (hX : ∀ u, Measurable (X u)) (hr : Measurable r)
+    (hf : Measurable (fun x : unitInterval => f (x : ℝ)))
+    (hL : Measurable (fun x : unitInterval => withinGenerator ω σ f (x : ℝ)))
+    (hZ : Integrable (fun a => exp (pathPotential r X t a)) P) :
+    let W := fun u a => exp (pathPotential r X u a)
+    let F := fun x : unitInterval => f (x : ℝ)
+    let L := fun x : unitInterval => withinGenerator ω σ f (x : ℝ)
+    let N := fun (g : unitInterval → ℝ) u => ∫ a, g (X u a) * W u a ∂P
+    let M := fun u => ∫ a, W u a ∂P
+    HasDerivWithinAt (fun u : ℝ => N F u.toNNReal) (N L t + N (r * F) t) (Ici (t : ℝ)) t →
+    HasDerivWithinAt (fun u : ℝ => M u.toNNReal) (N r t) (Ici (t : ℝ)) t →
+    HasDerivWithinAt (fun u : ℝ => ∫ x, F x ∂selectedLaw P r X u.toNNReal)
+      ((∫ x, L x ∂selectedLaw P r X t) + (∫ x, (r * F) x ∂selectedLaw P r X t) -
+        (∫ x, F x ∂selectedLaw P r X t) * ∫ x, r x ∂selectedLaw P r X t) (Ici (t : ℝ)) t := by
+  intro W F L N M hN hM
+  have moment (g : unitInterval → ℝ) (hg : Measurable g) (u : ℝ≥0) :
+      (∫ x, g x ∂selectedLaw P r X u) = N g u / M u :=
+    integral_selectedLaw P r X u (hX u) g hg
+  have hpos : M t ≠ 0 := (integral_exp_pos hZ).ne'
+  have hquot := hN.fun_div hM (by simpa using hpos)
+  apply (hquot.congr (fun u _ => moment F hf u.toNNReal) (moment F hf _)).congr_deriv
+  rw [moment L hL, moment (r * F) (hr.mul hf), moment F hf, moment r hr]
+  simp only [Real.toNNReal_coe]
   field_simp
 
 /-- A finite composition measure on `[0,1]` is the sum of its two monomorphic atoms
 and its interior mass times its conditional law off the endpoints. This includes zero
-interior mass: the last summand then vanishes. For the selected law the coefficients are
-its probabilities of fixation at either endpoint and of remaining in the interior.
+interior mass: the last summand then vanishes. For a selected probability law these masses
+describe the current composition. When the underlying paths stay at each endpoint after first
+hitting it, the endpoint masses are the selected probabilities of fixation there by that time,
+and the interior mass is the selected probability of not yet having fixed.
 
 Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.1.2, decomposition of the marginal. -/
 theorem fixation_decomposition (μ : Measure unitInterval) [IsFiniteMeasure μ] :
@@ -264,16 +290,17 @@ theorem fixation_decomposition (μ : Measure unitInterval) [IsFiniteMeasure μ] 
     ← Measure.restrict_union hd (measurableSet_singleton _)]
   exact (Measure.restrict_add_restrict_compl hB).symm
 
-/-- If the initial mass of the all-defector groups is `p` and the two absorbing endpoints
-have death rates `ρ₀,ρ₁`, the surviving mass fraction at zero is its unnormalized exponential
-mass divided by the sum. This is a probability share for `0 ≤ p ≤ 1` and nonnegative time.
+/-- Suppose the initial law is supported on the two absorbing endpoints `{0,1}`, with mass
+`p` at zero and `1-p` at one (`0 ≤ p ≤ 1`). For nonnegative death rates `ρ₀,ρ₁` and time
+`t ≥ 0`, the surviving fraction at zero is `p exp(-ρ₀t)` divided by the sum of the two
+surviving masses. The formula below is defined algebraically for all real arguments.
 
 Sources: A. Velleret, arXiv:1912.00921v2, §2.2 and Proposition 2.2.2. -/
 def boundaryZeroShare (p ρ₀ ρ₁ t : ℝ) : ℝ :=
   p * exp (-ρ₀ * t) / (p * exp (-ρ₀ * t) + (1 - p) * exp (-ρ₁ * t))
 
-/-- When the two endpoint death rates are equal, every initial endpoint mixture keeps
-its mass fraction `p`; the algebra holds for all real `p,ρ,t`.
+/-- For an initial law supported on `{0,1}`, equal endpoint death rates leave the mass
+fraction `p` at zero unchanged. The algebra holds for all real `p,ρ,t`.
 
 Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.2.2, endpoint case. -/
 theorem boundaryZeroShare_same_rate (p ρ t : ℝ) : boundaryZeroShare p ρ ρ t = p := by
@@ -281,8 +308,9 @@ theorem boundaryZeroShare_same_rate (p ρ t : ℝ) : boundaryZeroShare p ρ ρ t
   rw [show p * exp (-ρ * t) + (1 - p) * exp (-ρ * t) = exp (-ρ * t) by ring]
   exact mul_div_cancel_right₀ _ (exp_ne_zero _)
 
-/-- If `0 ≤ p < 1`, the surviving fraction at zero is at most the initial odds times
-`exp(-(ρ₀-ρ₁)t)`. In particular this is an exponential decay bound when `ρ₁ < ρ₀`.
+/-- For initial mass `0 ≤ p < 1` at zero and the remaining mass at one, the boundary
+share at zero is at most the initial odds times `exp(-(ρ₀-ρ₁)t)`. The inequality holds for
+all real `ρ₀,ρ₁,t` and gives exponential decay as `t → ∞` when `ρ₁ < ρ₀`.
 
 Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.2.2, endpoint convergence. -/
 theorem boundaryZeroShare_le (p ρ₀ ρ₁ t : ℝ) (hp : 0 ≤ p) (h1 : p < 1) :
