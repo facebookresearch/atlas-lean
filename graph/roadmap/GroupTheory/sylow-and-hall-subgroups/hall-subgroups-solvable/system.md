@@ -9,5 +9,5 @@ Let $G$ be a finite group, and let $\pi(G)$ be the set of primes dividing its or
 
 ## Sources
 
-- D. J. Rosenbaum, [*Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1205.0642v6), arXiv:1205.0642v6 (extended version of the SODA 2013 paper), Appendix B.1, notation preceding Definition B.3 and Definition B.3, p. 30.
+- D. J. Rosenbaum, [*Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1205.0642v6), arXiv:1205.0642v6 (11 December 2013), Appendix B.1, notation preceding Definition B.3 and Definition B.3, p. 30.
 - K. Conrad, [*Subgroup series I*](https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf), §5, paragraph on Sylow complements between Theorems 5.24 and 5.25, pp. 21–22.
