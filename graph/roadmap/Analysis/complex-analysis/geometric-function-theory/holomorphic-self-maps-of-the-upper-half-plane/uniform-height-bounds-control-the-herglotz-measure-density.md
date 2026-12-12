@@ -10,10 +10,13 @@ $$\|x\mapsto\operatorname{Im}F(x+iy)\|_{L^p(\mathbb R,dx)}\le\pi C\qquad\text{fo
 
 Then $d\mu(x)=g(x)\,dx$ for a nonnegative density with $\|g\|_{L^p}\le C$. In particular the estimate controls the entire measure, not just the density of its absolutely continuous part.
 
+For $y>0$ set $P_y(s)=y/(\pi(s^2+y^2))$. Since $(t-x-iy)^{-1}=(t-x+iy)/((t-x)^2+y^2)$ and the subtracted term $t/(1+t^2)$ is real, the assumed representation gives
+
+$$\pi^{-1}\operatorname{Im}F(x+iy)=by/\pi+\int_{\mathbb R}P_y(x-t)\,d\mu(t).$$
+
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the norm is for ordinary Lebesgue measure on the real line, and is the essential supremum at the endpoint.
-- [Green's function and Poisson kernel of a half-space](../../../potential-theory/green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-half-space.md): the planar half-space kernel is $P_y(s)=y/(\pi(s^2+y^2))$. Taking imaginary parts of the given representation yields $\pi^{-1}\operatorname{Im}F(x+iy)=by/\pi+\int P_y(x-t)\,d\mu(t)$.
 
 ## Proof depends on
 
