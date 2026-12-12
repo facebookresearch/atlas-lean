@@ -1,4 +1,5 @@
 # Recursion running time
 
-Below four points, the brute-force cost. Otherwise the split
-traverses all $n$ points, both halves are solved recursively, and the two hulls are merged.
+On at most three points, the brute-force running time.
+Otherwise $n$ for the split, plus the recursion running times of the two halves, plus the merge
+running time of the two chains that `dcUpperHullRec` returns for them.

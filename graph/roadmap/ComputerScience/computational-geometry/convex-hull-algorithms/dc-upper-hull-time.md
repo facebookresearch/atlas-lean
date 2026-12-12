@@ -1,3 +1,4 @@
 # Total running time
 
-The initial sort by $x$-coordinate plus the recursion.
+The cost of sorting plus the recursion running time of the list
+sorted by $x$-coordinate.

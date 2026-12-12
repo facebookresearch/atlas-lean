@@ -20,7 +20,7 @@ Algorithms for the planar convex hull problem beyond the monotone chain scan, an
 - [Upper tangent](upper-tangent.md)
 - [Merging upper hulls](merge-upper-hulls.md)
 - [Divide-and-conquer recursion](dc-upper-hull-rec.md)
-- [Divide-and-conquer upper hull](dc-upper-hull.md)
+- [Divide-and-conquer upper-hull algorithm](dc-upper-hull.md)
 - [Cost of sorting](sort-time.md)
 - [Brute-force running time](brute-upper-hull-time.md)
 - [Merge running time](merge-upper-hulls-time.md)
