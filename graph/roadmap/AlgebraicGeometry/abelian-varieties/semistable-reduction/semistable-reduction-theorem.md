@@ -31,8 +31,7 @@ means semistable reduction at its valuation ring.
 valuation on $F$. Then there is a finite Galois extension $L$ of $F$ such that $X_L$ has semistable
 reduction at the extensions of $v$ to $L$.
 
-Silverberg and Zarhin print the conclusion as "$X$ has semistable reduction at the extensions of $v$
-to $L$", with $X$ over $L$, that is $X_L$.
+Silverberg and Zarhin state the conclusion for $X$ itself, regarded over $L$, which is $X_L$.
 
 Conrad states the theorem, for an abelian variety $A$ over $K$, with a finite separable extension
 $K'/K$ such that $A_{K'}$ has semistable
@@ -102,7 +101,7 @@ A good expansion states and links the following steps of Conrad's proof, which t
   definition of semi-abelian varieties and Theorem 3.1 (descent of the torus); §4, the definition of
   semistable reduction over a discrete valuation ring and over a semi-local Dedekind ring,
   Theorem 4.2 (semistable reduction after a finite separable extension, over the integral closure;
-  the integral closure "of $R$ in $K$" there is a misprint for $K'$), the remarks after it,
+  the integral closure written there as that of $R$ in $K$ is a misprint for $K'$), the remarks after it,
   Propositions 4.1 and 4.3, Theorem 4.4 and Corollary 4.5 with the discussion after it; §6,
   Proposition 6.5; §7, Theorems 7.12 and 7.13 and Proposition 7.14.
 - B. Conrad, "Néron models, Tamagawa factors, and Tate-Shafarevich groups", seminar notes taken by
