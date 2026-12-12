@@ -135,10 +135,11 @@ theorem massAction_eq_generator [Fintype C] [Fintype V] [Fintype R] (T : R → T
   apply sum_congr rfl
   intro r _
   have hprod : (∏ i : V, u i ^ (if i = (T r).src then 1 else 0 : ℕ)) = u (T r).src := by
-    simpa only [eq_comm, mem_univ, if_true] using Finset.prod_pow_boole univ u (T r).src
+    simpa only [eq_comm, mem_univ, ite_true] using Finset.prod_pow_boole univ u (T r).src
   simp only [network, Sum.elim_inr, Fintype.prod_sum_type, Sum.elim_inl, hprod]
+  rw [eq_comm j (T r).dst, eq_comm j (T r).src]
   by_cases hs : (T r).src = j <;> by_cases hd : (T r).dst = j <;>
-    simp [hs, hd, eq_comm, q] <;> ring
+    simp [hs, hd, q] <;> ring
 
 /-- In a finite reaction block, impose the mass-action equations for the real species, not for
 the auxiliary vertex. A cut fixes its nonnegative total, while in an open component the root
@@ -183,7 +184,7 @@ private noncomputable def fieldPoly {S R Z : Type*} [Fintype S] [Fintype R]
 private theorem eval_fieldPoly {S R Z : Type*} [Fintype S] [Fintype R]
     (N : ReactionNetwork S R) (k : R → ℝ) (p : S → Z) (i : S) (z : Z → ℝ) :
     eval z (fieldPoly N k p i) = N.massActionField k (z ∘ p) i := by
-  simp [fieldPoly, ReactionNetwork.massActionField, Function.comp_def]
+  simp [fieldPoly, ReactionNetwork.massActionField]
 
 /-- **Mass-action steady-state elimination (Feliu–Wiuf).** In a finite connected-component
 presentation, each non-core reaction transfers one vertex to one vertex of the *same* component
@@ -200,7 +201,8 @@ https://doi.org/10.1137/110847305. -/
 theorem massAction_componentElimination {C I R₀ E : Type*} {V R : I → Type*}
     [Fintype C] [Fintype I] [Fintype R₀] [∀ b, Fintype (V b)] [∀ b, DecidableEq (V b)]
     [∀ b, Fintype (R b)] (T : ∀ b, R b → Transfer C (V b)) (root : ∀ b, V b)
-    (total : I → Option NNReal) (ht : ∀ b, (Transfer.component (T b) (root b) (total b)).HasRootedTree)
+    (total : I → Option NNReal)
+    (ht : ∀ b, (Transfer.component (T b) (root b) (total b)).HasRootedTree)
     (N₀ : ReactionNetwork C R₀) (k₀ : R₀ → ℝ) (L : E → MvPolynomial (C ⊕ Sigma V) ℝ) :
     let B := fun b => Transfer.component (T b) (root b) (total b)
     ∃ reduced : C ⊕ E → MvPolynomial C ℝ, ∀ (y : C → ℝ) (u : Sigma V → ℝ) (_hy : ∀ c, 0 < y c),
@@ -228,7 +230,8 @@ theorem massAction_componentElimination {C I R₀ E : Type*} {V R : I → Type*}
     apply sum_congr rfl
     intro b _
     have he : Sum.elim y u ∘ embed b = Sum.elim y (fun j => u ⟨b,j⟩) := by
-      funext z; cases z <;> rfl
+      funext z
+      cases z <;> rfl
     rw [he]
   constructor
   · rintro ⟨hn, hb, hc, hl⟩
