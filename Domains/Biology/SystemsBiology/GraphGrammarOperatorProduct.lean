@@ -31,11 +31,23 @@ namespace GraphGrammarOperatorProduct
 
 open Matrix
 
-private def create : Matrix (Fin 2) (Fin 2) ℕ := !![0, 0; 1, 0]
+/-- The matrix creating a binary graph link has sole nonzero entry `1` from vacant to occupied;
+it annihilates the occupied state. Rows and columns are ordered as vacant, occupied.
 
-private def annihilate : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 0, 0]
+Sources: E. Mjolsness, doi:10.3389/fsysb.2022.898858, Eq. (19a). -/
+def create : Matrix (Fin 2) (Fin 2) ℕ := !![0, 0; 1, 0]
 
-private def linkFactor (l r : Bool) : Matrix (Fin 2) (Fin 2) ℕ :=
+/-- The matrix annihilating a binary graph link has sole nonzero entry `1` from occupied to
+vacant; it annihilates the vacant state. Rows and columns are ordered as vacant, occupied.
+
+Sources: E. Mjolsness, doi:10.3389/fsysb.2022.898858, Eq. (19a). -/
+def annihilate : Matrix (Fin 2) (Fin 2) ℕ := !![0, 1; 0, 0]
+
+/-- A binary graph link contributes the matrix `create ^ r.toNat * annihilate ^ l.toNat`,
+where `l` and `r` record presence in the input and output link sets of the rule.
+
+Sources: E. Mjolsness, doi:10.3389/fsysb.2022.898858, Eqs. (6) and (19a). -/
+def linkFactor (l r : Bool) : Matrix (Fin 2) (Fin 2) ℕ :=
   create ^ r.toNat * annihilate ^ l.toNat
 
 /-- For finite `V` of preserved rule vertices of one fixed label, let `L, R` be sets of input
@@ -137,5 +149,23 @@ theorem groundedEdgeMatrix_mul_apply {V : Type*} [Fintype V] [DecidableEq V]
   simp_rw [← Matrix.mul_apply, link_product]
   rw [Fintype.prod_ite_zero]
   simp only [Finset.disjoint_left, forall_and]
+
+/-- With fixed compatible vertex matches on finite `V`, unit rates and normalizations, and
+preserved vertices, suppose the first output is disjoint from links newly created by the
+second, the second input is disjoint from links removed by the first, and every common
+output/input link lies in the first input or second output. Then the product of grounded
+edge matrices equals the matrix with input `L₁ ∪ (L₂ ∖ R₁)` and output `R₂ ∪ (R₁ ∖ L₂)`
+on every host edge state. The non-clashing identity is derived here.
+
+Sources: E. Mjolsness, doi:10.3389/fsysb.2022.898858, Eqs. (6), (19a)–(19b), (31), (34). -/
+theorem groundedEdgeMatrix_mul_of_nonclashing {V : Type*} [Fintype V] [DecidableEq V]
+    (L₁ R₁ L₂ R₂ : Finset (V × V)) (hcreate : Disjoint R₁ (R₂ \ L₂))
+    (hconsume : Disjoint L₂ (L₁ \ R₁)) (htransient : R₁ ∩ L₂ ⊆ L₁ ∪ R₂) :
+    groundedEdgeMatrix L₂ R₂ * groundedEdgeMatrix L₁ R₁ =
+      groundedEdgeMatrix (L₁ ∪ (L₂ \ R₁)) (R₂ ∪ (R₁ \ L₂)) := by
+  ext t s
+  rw [groundedEdgeMatrix_mul_apply, if_pos]
+  refine ⟨hcreate, hconsume, fun e he => ?_⟩
+  exact False.elim ((Finset.mem_sdiff.mp he).2 (htransient (Finset.mem_sdiff.mp he).1))
 
 end GraphGrammarOperatorProduct
