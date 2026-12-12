@@ -43,10 +43,10 @@ The circular-orbit conventions are those of `PhyslibExt.Physics.bohr_circular_or
 Emission is modeled as the energy difference divided by `h`.
 
 Source: N. Bohr, "On the constitution of atoms and molecules", Philosophical Magazine,
-Series 6, 26 (1913), Part I, §3, pp. 12–14, https://doi.org/10.1080/14786441308634955,
-for large-index correspondence and the choice of the factor one half. The strict finite-index
-bounds and the explicit first-order remainder are algebraic refinements of the model;
-they are not attributed here to that passage.
+Series 6, 26 (1913), 1–25, Part I, Section 3, pp. 12–14,
+https://doi.org/10.1080/14786441308634955.
+The strict finite-index bounds and the explicit first-order remainder are algebraic refinements of
+the model; they are not attributed here to that passage.
 
 Source: `QuantumMechanics.HydrogenAtom.transitionFrequency_eq`,
 https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/Hydrogen/Rydberg.lean#L274,

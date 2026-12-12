@@ -1,4 +1,4 @@
-# The partial sum $D(\alpha, \beta)(0)$
+# The partial sum $D[\alpha, \beta](0)$
 
 Let $F$ be a field and let
 $\alpha, \beta \colon F[T] \to \mathbb{C}$. The partial sum of the Dirichlet convolution of

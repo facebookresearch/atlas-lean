@@ -230,21 +230,18 @@ private theorem poissonCDF_root_exists (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1
   rw [hu0, poissonCDF_zero_left] at hroot
   linarith
 
+/-- If `0 ≤ u` solves `F_k(u) = α`, then a nonnegative mean `x` satisfies
+`x ≤ u ↔ α ≤ F_k(x)`, since `F_k` is strictly decreasing on `[0, ∞)`. -/
+private theorem le_root_iff_le_poissonCDF {α u x : ℝ} {k : ℕ} (hu : 0 ≤ u) (hx : 0 ≤ x)
+    (hroot : poissonCDF u k = α) : x ≤ u ↔ α ≤ poissonCDF x k := by
+  rw [← hroot]
+  exact ((poissonCDF_strictAntiOn k).le_iff_ge hu hx).symm
+
 private theorem garwoodUpper_eq_root (α : ℝ) (k : ℕ) (u : ℝ) (hu : 0 ≤ u)
     (hroot : poissonCDF u k = α) : garwoodUpper α k = u := by
   have hs : {x : ℝ | 0 ≤ x ∧ α ≤ poissonCDF x k} = Set.Icc 0 u := by
     ext x
-    constructor
-    · intro hx
-      refine ⟨hx.1, ?_⟩
-      by_contra h
-      have hlt := poissonCDF_strictAntiOn k hu hx.1 (lt_of_not_ge h)
-      change poissonCDF x k < poissonCDF u k at hlt
-      rw [hroot] at hlt
-      exact (not_lt_of_ge hx.2) hlt
-    · intro hx
-      refine ⟨hx.1, ?_⟩
-      simpa only [hroot] using (poissonCDF_strictAntiOn k).antitoneOn hx.1 hu hx.2
+    exact and_congr_right fun hx => (le_root_iff_le_poissonCDF hu hx hroot).symm
   rw [garwoodUpper, hs, csSup_Icc hu]
 
 /-- The bound is positive for `0 < α < 1`. -/
@@ -264,18 +261,8 @@ theorem poissonCDF_garwoodUpper {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (k : 
 /-- A nonnegative mean lies below the bound iff it is not rejected: `x ≤ u_α(k) ↔ α ≤ F_k(x)`.
 -/
 theorem le_garwoodUpper_iff {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (k : ℕ) {x : ℝ}
-    (hx : 0 ≤ x) : x ≤ garwoodUpper α k ↔ α ≤ poissonCDF x k := by
-  have hu := (garwoodUpper_pos hα0 hα1 k).le
-  have hr := poissonCDF_garwoodUpper hα0 hα1 k
-  constructor
-  · intro h
-    simpa only [hr] using (poissonCDF_strictAntiOn k).antitoneOn hx hu h
-  · intro h
-    by_contra hle
-    have hlt := poissonCDF_strictAntiOn k hu hx (lt_of_not_ge hle)
-    change poissonCDF x k < poissonCDF (garwoodUpper α k) k at hlt
-    rw [hr] at hlt
-    exact (not_lt_of_ge h) hlt
+    (hx : 0 ≤ x) : x ≤ garwoodUpper α k ↔ α ≤ poissonCDF x k :=
+  le_root_iff_le_poissonCDF (garwoodUpper_pos hα0 hα1 k).le hx (poissonCDF_garwoodUpper hα0 hα1 k)
 
 /-- The bound is strictly increasing in the observed count. -/
 theorem garwoodUpper_strictMono {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
