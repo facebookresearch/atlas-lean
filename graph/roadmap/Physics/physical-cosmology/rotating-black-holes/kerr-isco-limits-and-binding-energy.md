@@ -18,7 +18,7 @@ Setting: the Kerr metric with $0 \le a < M$, $\chi = a/M$, and the marginally st
 
 ## Remarks
 
-The extremal values are limits of Boyer–Lindquist coordinate radii only. As $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and the horizon radius $r_+$ both tend to $M$, while the proper radial distance between the marginally stable and marginally bound orbits becomes infinite; the orbit does not approach the horizon physically (Bardeen, Press and Teukolsky, p. 352, the discussion of their Fig. 2).
+The source's claims beyond the statement above. The extremal values are limits of Boyer–Lindquist coordinate radii only. As $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and the horizon radius $r_+$ both tend to $M$, while the proper radial distance between the marginally stable and marginally bound orbits becomes infinite; the orbit does not approach the horizon physically (Bardeen, Press and Teukolsky, p. 352, the discussion of their Fig. 2).
 
 ## Sources
 
