@@ -143,74 +143,67 @@ private lemma merge_even_odd (S : ℕ → ℂ) (L : ℂ)
     rw [hk]
     exact hN2 k hk2
 
+/-- For `b ≠ 0`, the denominator `a + b * (2 * m + 1)` of the series term of index `2 * m`
+factors as `(2 * b) * ((a + b) / (2 * b) + m)`, and this product is nonzero when no denominator
+`a + b * (j + 1)` vanishes. -/
+private lemma denom_even (a b : ℂ) (hb : b ≠ 0)
+    (hdenom : ∀ j : ℕ, a + b * ((j + 1 : ℕ) : ℂ) ≠ 0) (m : ℕ) :
+    a + b * (((2 * m + 1 : ℕ)) : ℂ) = (2 * b) * ((a + b) / (2 * b) + (m : ℂ)) ∧
+      (2 * b) * ((a + b) / (2 * b) + (m : ℂ)) ≠ 0 := by
+  have hfac : a + b * (((2 * m + 1 : ℕ)) : ℂ) = (2 * b) * ((a + b) / (2 * b) + (m : ℂ)) := by
+    push_cast
+    field_simp
+    ring
+  exact ⟨hfac, hfac ▸ hdenom (2 * m)⟩
+
 /-- Even-indexed series terms in `(u, b)` coordinates. -/
 private lemma term_even (a b : ℂ) (hb : b ≠ 0)
     (hdenom : ∀ j : ℕ, a + b * ((j + 1 : ℕ) : ℂ) ≠ 0) (k : ℕ) :
     chapter8Entry8Term a b (2 * k) =
       (2 * b)⁻¹ * (((a + b) / (2 * b) + (k : ℂ)))⁻¹ := by
-  have h2b : (2 : ℂ) * b ≠ 0 := mul_ne_zero two_ne_zero hb
-  have hcast : (((2 * k + 1 : ℕ)) : ℂ) = 2 * (k : ℂ) + 1 := by push_cast; ring
-  have hden : a + b * (2 * (k : ℂ) + 1) ≠ 0 := by
-    rw [← hcast]; exact hdenom (2 * k)
-  have hu : a + b * (2 * (k : ℂ) + 1) = (2 * b) * ((a + b) / (2 * b) + (k : ℂ)) := by
-    field_simp
-    ring
   have hneg : (-1 : ℂ) ^ (2 * k) = 1 := by rw [pow_mul, neg_one_sq, one_pow]
   simp only [chapter8Entry8Term]
-  rw [hcast, hneg, hu, one_div, mul_inv]
+  rw [(denom_even a b hb hdenom k).1, hneg, one_div, mul_inv]
+
+/-- For `b ≠ 0`, the denominator `a + b * (2 * m + 2)` of the series term of index `2 * m + 1`
+factors as `(2 * b) * ((a + b) / (2 * b) + m + 1 / 2)`, and this product is nonzero when no
+denominator `a + b * (j + 1)` vanishes. -/
+private lemma denom_odd (a b : ℂ) (hb : b ≠ 0)
+    (hdenom : ∀ j : ℕ, a + b * ((j + 1 : ℕ) : ℂ) ≠ 0) (m : ℕ) :
+    a + b * (((2 * m + 1 + 1 : ℕ)) : ℂ) = (2 * b) * ((a + b) / (2 * b) + (m : ℂ) + 1 / 2) ∧
+      (2 * b) * ((a + b) / (2 * b) + (m : ℂ) + 1 / 2) ≠ 0 := by
+  have hfac : a + b * (((2 * m + 1 + 1 : ℕ)) : ℂ)
+      = (2 * b) * ((a + b) / (2 * b) + (m : ℂ) + 1 / 2) := by
+    push_cast
+    field_simp
+    ring
+  exact ⟨hfac, hfac ▸ hdenom (2 * m + 1)⟩
 
 /-- Odd-indexed series terms in `(u, b)` coordinates. -/
 private lemma term_odd (a b : ℂ) (hb : b ≠ 0)
     (hdenom : ∀ j : ℕ, a + b * ((j + 1 : ℕ) : ℂ) ≠ 0) (k : ℕ) :
     chapter8Entry8Term a b (2 * k + 1) =
       -((2 * b)⁻¹ * (((a + b) / (2 * b) + (k : ℂ) + 1 / 2))⁻¹) := by
-  have h2b : (2 : ℂ) * b ≠ 0 := mul_ne_zero two_ne_zero hb
-  have hcast : (((2 * k + 1 + 1 : ℕ)) : ℂ) = 2 * (k : ℂ) + 2 := by push_cast; ring
-  have hden : a + b * (2 * (k : ℂ) + 2) ≠ 0 := by
-    rw [← hcast]; exact hdenom (2 * k + 1)
-  have hdenom' : a + b * (2 * (k : ℂ) + 2) ≠ 0 := hden
-  have hu : a + b * (2 * (k : ℂ) + 2)
-      = (2 * b) * ((a + b) / (2 * b) + (k : ℂ) + 1 / 2) := by
-    field_simp
-    ring
   have hneg : (-1 : ℂ) ^ (2 * k + 1) = -1 := by
     rw [pow_add, pow_mul, neg_one_sq, one_pow, pow_one, one_mul]
   simp only [chapter8Entry8Term]
-  rw [hcast, hneg, neg_div, one_div, hu, mul_inv]
+  rw [hneg, neg_div, one_div, (denom_odd a b hb hdenom k).1, mul_inv]
 
 /-- The digamma recurrence side condition at `u = (a + b) / (2 * b)`. -/
 private lemma u_side (a b : ℂ) (hb : b ≠ 0)
     (hdenom : ∀ j : ℕ, a + b * ((j + 1 : ℕ) : ℂ) ≠ 0) :
     ∀ m : ℕ, (a + b) / (2 * b) ≠ -((m : ℕ) : ℂ) := by
   intro m hm
-  have h2b : (2 : ℂ) * b ≠ 0 := mul_ne_zero two_ne_zero hb
-  have hcast : (((2 * m + 1 : ℕ)) : ℂ) = 2 * (m : ℂ) + 1 := by push_cast; ring
-  have h0 := hdenom (2 * m)
-  rw [hcast] at h0
-  have heq : a + b * (2 * (m : ℂ) + 1)
-      = (2 * b) * (((a + b) / (2 * b)) + (m : ℂ)) := by
-    field_simp
-    ring
-  have hzz : ((-(m : ℂ)) + (m : ℂ)) = 0 := neg_add_cancel _
-  rw [hm, hzz, mul_zero] at heq
-  exact h0 heq
+  apply (denom_even a b hb hdenom m).2
+  rw [hm, neg_add_cancel, mul_zero]
 
 /-- The digamma recurrence side condition at `u + 1 / 2`. -/
 private lemma u2_side (a b : ℂ) (hb : b ≠ 0)
     (hdenom : ∀ j : ℕ, a + b * ((j + 1 : ℕ) : ℂ) ≠ 0) :
     ∀ m : ℕ, ((a + b) / (2 * b) + 1 / 2) ≠ -((m : ℕ) : ℂ) := by
   intro m hm
-  have h2b : (2 : ℂ) * b ≠ 0 := mul_ne_zero two_ne_zero hb
-  have hcast : (((2 * m + 1 + 1 : ℕ)) : ℂ) = 2 * (m : ℂ) + 2 := by push_cast; ring
-  have h0 := hdenom (2 * m + 1)
-  rw [hcast] at h0
-  have heq : a + b * (2 * (m : ℂ) + 2)
-      = (2 * b) * ((((a + b) / (2 * b) + 1 / 2)) + (m : ℂ)) := by
-    field_simp
-    ring
-  have hzz : ((-(m : ℂ)) + (m : ℂ)) = 0 := neg_add_cancel _
-  rw [hm, hzz, mul_zero] at heq
-  exact h0 heq
+  apply (denom_odd a b hb hdenom m).2
+  rw [add_right_comm ((a + b) / (2 * b)) (m : ℂ) (1 / 2), hm, neg_add_cancel, mul_zero]
 
 /-- `(a + 2 * b) / (2 * b)` is `u + 1 / 2` for `u = (a + b) / (2 * b)`. -/
 private lemma hv_eq (a b : ℂ) (hb : b ≠ 0) :
