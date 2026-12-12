@@ -79,8 +79,7 @@ theorem mapClusterPt_comp_cofinite_iff {X : Type*} [TopologicalSpace X] (p : α 
 /-- **Boolean limit tests characterize reindexings that preserve and reflect cofinite limits.**
 For $p:A\to B$, every Boolean-valued family on $B$ converges to true along the cofinite filter
 if and only if its reindexing does so, exactly when $p$ misses only finitely many indices of
-$B$ and every fiber of $p$ is finite. Under these conditions the image filter equals the full
-cofinite filter, so the same equivalence holds for every target space and proposed limit.
+$B$ and every fiber of $p$ is finite.
 
 Source: derived here. Jiří Lebl, *Basic Analysis I*, v6.3, §7.3, Exercise 7.3.5, p. 277,
 https://www.jirka.org/ra/, poses the forward preservation implication for injective reindexings.
