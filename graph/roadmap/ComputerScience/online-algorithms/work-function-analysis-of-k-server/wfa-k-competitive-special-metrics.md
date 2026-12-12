@@ -9,7 +9,7 @@ By the extended-cost argument it suffices to show $\sum_t \mathrm{ext}_t \le (k+
 ## Depends on
 
 - [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
-- [Work functions and the work function algorithm](../paging-and-k-server/work-functions-and-the-work-function-algorithm.md)
+- [Work functions of the k-server problem](../paging-and-k-server/work-functions-and-the-work-function-algorithm.md)
 - [The deterministic k-server conjecture](k-server-conjecture.md)
 
 ## Proof depends on

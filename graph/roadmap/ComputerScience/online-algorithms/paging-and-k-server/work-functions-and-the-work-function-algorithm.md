@@ -1,17 +1,15 @@
-# Work functions and the work function algorithm
+# Work functions of the k-server problem
 
-For the $k$-server problem on a metric space with requests $r_1, r_2, \dots$, the *work function* $w_t(X)$ is the minimum cost of serving $r_1, \dots, r_t$ starting from the initial configuration and ending in configuration $X$. The *work function algorithm* serves $r_t$ by moving from its current configuration $A_{t-1}$ to the configuration $A_t \ni r_t$ that minimizes $w_t(A_t) + d(A_{t-1}, A_t)$. Each $w_t$ is $1$-Lipschitz with respect to the matching distance between configurations, and the offline optimum after $t$ requests is $\min_X w_t(X)$. Koutsoupias and Papadimitriou proved that the work function algorithm is $(2k-1)$-competitive.
+Consider the [$k$-server problem](the-k-server-problem.md), $k \ge 1$, on a metric space with finitely many points, with initial configuration $C_0$ and requests $r_1, r_2, \dots$, and write $d$ for the matching distance between configurations. The *work function* after the requests $r_1, \dots, r_t$ is the function $w_t$ on configurations defined by $w_0(X) = d(C_0, X)$ and, for each $t \ge 1$ and configuration $X$,
 
-## Depends on
+$$w_t(X) = \min_{Y \ni r_t} \big( w_{t-1}(Y) + d(Y, X) \big),$$
 
-- [The k-server problem](the-k-server-problem.md)
+where the minimum is over the configurations $Y$ with a server at $r_t$. So $w_t(X)$ is the minimum cost of serving $r_1, \dots, r_t$ starting from $C_0$ and ending in the configuration $X$ (see [the step from a list to its extension](work-fn-append-singleton.md)). Each $w_t$ is $1$-Lipschitz for the matching distance, $|w_t(X) - w_t(Y)| \le d(X, Y)$ ([page](abs-work-fn-sub-le-match-dist.md)), and the offline optimum after $t$ requests is $\min_X w_t(X)$ ([page](opt-cost-eq-of-real-min-work-fn.md)).
 
-## Expansion
+## Remarks
 
-This page becomes ready once:
-
-- The statement must be checked against the cited sources, which have not been opened
+The source's claims beyond the statement above. On the work function algorithm: "The work function algorithm (WFA) selects $C_t \ni r_t$ so as to minimize $d(C_{t-1}, C_t) + w_t(C_t)$, with ties broken arbitrarily." (Section 2.) On its competitiveness, see [The work function algorithm is $(2k-1)$-competitive](../work-function-analysis-of-k-server/wfa-is-2k-minus-1-competitive.md); the source writes: "Significant progress was made by Koutsoupias and Papadimitriou [KP95], showing that a competitive ratio of $2k - 1$ is achievable on general metric spaces." (Section 1.) On the update rule: "For $w \in \mathcal W_M$ and $r \in M$, the updated work function $w \wedge r \in \mathcal W(r)$ is defined by $w \wedge r(C) = \min_{X \ni r} w(X) + d(X, C)$. It is easy to see that $w_t = w_{t-1} \wedge r_t$." (Section 2.)
 
 ## Sources
 
-- E. Koutsoupias and C. H. Papadimitriou, "On the k-server conjecture", *Journal of the ACM* 42(5):971–983, 1995
+- C. Coester and E. Koutsoupias, "Towards the k-server conjecture: A unifying potential, pushing the frontier to the circle", *Proceedings of the 53rd Annual ACM Symposium on Theory of Computing (STOC 2021)*, arXiv:2102.10474: Section 2, "The work function algorithm (WFA)" (the work function $w_t(C)$ as the minimal cost of serving the first $t$ requests and ending in $C$, written as the minimum of $\sum_{\tau \le t} d(C_{\tau-1}, C_\tau) + d(C_t, C)$ over configurations with $r_\tau \in C_\tau$), "Fundamentals about work functions" (every work function is $1$-Lipschitz, by the triangle inequality) and the update rule $w_t = w_{t-1} \wedge r_t$.
