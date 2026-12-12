@@ -15,7 +15,7 @@ Let $\Sigma$ be a finite alphabet, $\mathcal G$ a class of string relations over
 - [Guessing disjuncts of the assertions on the last assigned variable preserves path feasibility](guessing-disjuncts-of-the-assertions-on-the-last-assigned-variable.md)
 - [Eliminating the last assignment by a pre-image preserves path feasibility](eliminating-the-last-assignment-by-a-pre-image.md)
 - [Path feasibility of a symbolic execution without assignments](path-feasibility-of-a-symbolic-execution-without-assignments.md)
-- [The product automaton recognises the intersection](the-product-automaton-recognises-the-intersection.md)
+- [The product automaton recognises the intersection](../../regular-languages/automata-and-expressions/closure-properties-of-regular-languages/the-product-automaton-recognises-the-intersection.md)
 - [Emptiness of NFAs is decidable](../encoded-finite-automata/tm2-decidable-language-eq-zero.md)
 
 ## Remarks

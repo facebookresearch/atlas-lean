@@ -24,7 +24,6 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Guessing disjuncts of the assertions on the last assigned variable preserves path feasibility](guessing-disjuncts-of-the-assertions-on-the-last-assigned-variable.md)
 - [Eliminating the last assignment by a pre-image preserves path feasibility](eliminating-the-last-assignment-by-a-pre-image.md)
 - [Path feasibility of a symbolic execution without assignments](path-feasibility-of-a-symbolic-execution-without-assignments.md)
-- [The product automaton recognises the intersection](the-product-automaton-recognises-the-intersection.md)
 - [Two-way transducers keep path feasibility decidable](two-way-transducers-keep-path-feasibility-decidable.md)
 - [EXPSPACE fragments with replaceAll, reverse and transducers](expspace-fragments-with-replaceall-reverse-and-transducers.md)
 - [Prioritized streaming string transducers](prioritized-streaming-string-transducers.md)

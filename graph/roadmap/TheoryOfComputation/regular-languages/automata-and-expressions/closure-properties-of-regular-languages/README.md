@@ -26,3 +26,4 @@
 - [Detour labels](detour.md)
 - [Soundness of the paths of the substitution ε-NFA](exists-of-is-path-2.md)
 - [Regular languages are closed under substitution over a finite alphabet](substitution.md)
+- [The product automaton recognises the intersection](the-product-automaton-recognises-the-intersection.md)

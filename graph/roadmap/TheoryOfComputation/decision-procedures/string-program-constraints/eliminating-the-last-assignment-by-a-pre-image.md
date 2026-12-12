@@ -19,7 +19,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Example 5.2 (Section 5.1): "Let $- \in \Sigma$ and $f : \Sigma^* \to 2^{\Sigma^*}$ be the nondeterministic function mentioned in the introduction (see Figure 1) that nondeterministically outputs a substring delimited by -. Moreover, let $a, b$ be two distinct letters from $\Sigma \setminus \{-\}$, $L_1 = a(\Sigma \setminus \{-\})^*$, and $L_2 = (\Sigma \setminus \{-\})^* b$. Then $\mathrm{Pre}_{R_f}(L_1) \cap \mathrm{Pre}_{R_f}(L_2) = \dots$, which is different from $\mathrm{Pre}_{R_f}(L_1 \cap L_2) = \dots$. For instance, $a\text{-}b \in \mathrm{Pre}_{R_f}(L_1) \cap \mathrm{Pre}_{R_f}(L_2)$, but $a\text{-}b \notin \mathrm{Pre}_{R_f}(L_1 \cap L_2)$."
+The source's claims beyond the statement above. Example 5.2 (Section 5.1): "Let $- \in \Sigma$ and $f : \Sigma^* \to 2^{\Sigma^*}$ be the nondeterministic function mentioned in the introduction (see Figure 1) that nondeterministically outputs a substring delimited by -. Moreover, let $a, b$ be two distinct letters from $\Sigma \setminus \{-\}$, $L_1 = a(\Sigma \setminus \{-\})^*$, and $L_2 = (\Sigma \setminus \{-\})^* b$. Then $\mathrm{Pre}_{R_f}(L_1) \cap \mathrm{Pre}_{R_f}(L_2) =$ […], which is different from $\mathrm{Pre}_{R_f}(L_1 \cap L_2) =$ […]. For instance, $a\text{-}b \in \mathrm{Pre}_{R_f}(L_1) \cap \mathrm{Pre}_{R_f}(L_2)$, but $a\text{-}b \notin \mathrm{Pre}_{R_f}(L_1 \cap L_2)$."
 
 ## Sources
 
