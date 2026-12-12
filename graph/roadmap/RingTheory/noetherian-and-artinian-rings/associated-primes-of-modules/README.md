@@ -18,3 +18,7 @@
 - [Associated primes extend under localization](associated-primes-extend-under-localization.md)
 - [Contracting a localized associated prime with finitely generated contraction](associated-primes-contract-under-finite-generation.md)
 - [Associated primes after localization over a Noetherian ring](associated-primes-localization-noetherian.md)
+
+## Graph cover ideals
+
+- [Associated primes of the square of a graph cover ideal](squares-of-graph-cover-ideals/README.md)
