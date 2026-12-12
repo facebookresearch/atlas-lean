@@ -159,9 +159,10 @@ theorem gia_scaled_variance {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hq1 : q < 1) 
   field_simp [hp.ne', hq.ne', (sub_pos.mpr hq1).ne']
   ring
 
-/-- Equation (11) is a continuous interpolation of the rescaled point-mass expression
-for `x > 0`. This definition does not assert that the interpolation is a normalized
-probability density at finite parameters or that the count law is continuous.
+/-- For `p > 0`, `0 < q < 1`, and `x > 0`, equation (11) gives a continuous interpolation
+of the rescaled point-mass expression. This definition does not assert that the
+interpolation is a normalized probability density at finite parameters or that the
+count law is continuous.
 
 Source: Parigini and Greulich, [eLife 9:e56532, equation (11) and Appendix 1, equation (23)](https://doi.org/10.7554/eLife.56532). -/
 noncomputable def giaInterpolation (p q x : ℝ) : ℝ :=

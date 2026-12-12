@@ -28,7 +28,13 @@ namespace Domains.Biology.Demography.HomeostaticCloneSize
 no path between distinct critical components. Subcritical upstream components need not
 be occupied in equilibrium.
 
-Source: Parigini and Greulich, [eLife 9:e56532, Appendix 1, Conditions for homeostasis, Theorems 1–2](https://doi.org/10.7554/eLife.56532). -/
+Source: Parigini and Greulich, [eLife 9:e56532, Appendix 1, Conditions for homeostasis, Theorems 1–2](https://doi.org/10.7554/eLife.56532).
+
+Theorem 1 prints `x* > 0`, but Theorem 2 requires types strictly upstream of a critical
+component to be empty in equilibrium. For example, the matrix with rows `[-1, 0]` and
+`[1, 0]` meets the component criterion but forces the first equilibrium coordinate to
+be zero. The global condition is therefore for a nonzero nonnegative equilibrium;
+`positive_homeostatic_single_apex` states strict positivity on the reachable lineage. -/
 theorem_wanted homeostatic_iff_component_criterion {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Rates ι) (hM : Admissible M) (root : ι → ℝ) (hroot : ∀ i, IsDominant M i (root i)) :
     Homeostatic M ↔ (∀ i, root i ≤ 0) ∧ (∃ i, root i = 0) ∧

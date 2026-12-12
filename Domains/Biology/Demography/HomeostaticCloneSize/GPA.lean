@@ -160,8 +160,10 @@ noncomputable def survivingMean {ι : Type*} [Fintype ι] [MeasurableSpace (ι �
     (μ : Measure (ι → ℕ)) : ℝ :=
   (∫ x, (totalCount x : ℝ) ∂μ) / μ.real {x | 0 < totalCount x}
 
-/-- The CDF of total clone size divided by the mean of surviving clones, conditional on
-positive total size.
+/-- For a probability law with measurable total count, positive survival probability, and
+integrable total count, this is the CDF of total clone size divided by the mean of surviving
+clones, conditional on positive total size. In general the expression uses Mathlib's totalized
+real integrals, set masses, and division.
 
 Source: Parigini and Greulich, [eLife 9:e56532, after equation (13) and Figure 3](https://doi.org/10.7554/eLife.56532). -/
 noncomputable def survivingScaledCDF {ι : Type*} [Fintype ι] [MeasurableSpace (ι → ℕ)]
