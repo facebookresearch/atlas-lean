@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.RingTheory.OrdinaryDeRhamAlgebraModels
 import MathlibExt.RingTheory.Kaehler.DeRham
+import MathlibExt.RingTheory.Kaehler.RingSquare
 
 /-!
 # The coefficient map for ordinary de Rham models
@@ -36,19 +37,14 @@ universe u
 variable {R S B C : Type u} [CommRing R] [CommRing S] [CommRing B] [CommRing C]
   [Algebra R S] [Algebra R B] [Algebra S C] [Algebra R C] [IsScalarTower R S C]
 
-private def oneForms (S : Type u) [CommRing S] [Algebra R S] [Algebra S C] [IsScalarTower R S C]
-    (f : B →ₐ[R] C) : Ω[B⁄R] →ₛₗ[f.toRingHom] Ω[C⁄S] := by
-  letI := f.toRingHom.toAlgebra
-  letI := IsScalarTower.of_algHom f
-  exact { toFun := KaehlerDifferential.map R S B C
-          map_add' := map_add _
-          map_smul' := fun b x ↦ (map_smul _ b x).trans (IsScalarTower.algebraMap_smul C b _).symm }
+private lemma coefficientSquare (f : B →ₐ[R] C) :
+    f.toRingHom.comp (algebraMap R B) = (algebraMap S C).comp (algebraMap R S) :=
+  RingHom.ext fun r ↦ (f.commutes r).trans (IsScalarTower.algebraMap_apply R S C r)
 
-private lemma oneForms_D (f : B →ₐ[R] C) (b : B) :
-    oneForms S f (KaehlerDifferential.D R B b) = KaehlerDifferential.D S C (f b) := by
-  let := f.toRingHom.toAlgebra
-  let := IsScalarTower.of_algHom f
-  exact KaehlerDifferential.map_D R S B C b
+private abbrev oneForms (S : Type u) [CommRing S] [Algebra R S] [Algebra S C] [IsScalarTower R S C]
+    (f : B →ₐ[R] C) :=
+  KaehlerDifferential.mapOfRingSquare R S B C (algebraMap R S) f.toRingHom
+    (coefficientSquare (S := S) f)
 
 private abbrev forms (S : Type u) [CommRing S] [Algebra R S] [Algebra S C] [IsScalarTower R S C]
     (f : B →ₐ[R] C) (n : ℕ) := ExteriorAlgebra.powMapₛₗ n f.toRingHom (oneForms S f)
@@ -57,7 +53,9 @@ private lemma forms_exact (f : B →ₐ[R] C) (n : ℕ) (b : Fin n → B) :
     forms S f n (exteriorPower.ιMulti B n fun i ↦ KaehlerDifferential.D R B (b i)) =
       exteriorPower.ιMulti C n fun i ↦ KaehlerDifferential.D S C (f (b i)) := by
   refine (ExteriorAlgebra.powMapₛₗ_ιMulti n f.toRingHom (oneForms S f) _).trans ?_
-  exact congrArg (exteriorPower.ιMulti C n) (funext fun i ↦ oneForms_D (S := S) f (b i))
+  exact congrArg (exteriorPower.ιMulti C n) (funext fun i ↦
+    KaehlerDifferential.mapOfRingSquare_D R S B C (algebraMap R S) f.toRingHom
+      (coefficientSquare (S := S) f) (b i))
 
 private lemma forms_weighted (f : B →ₐ[R] C) (n : ℕ) (a : B) (b : Fin n → B) :
     forms S f n (a • exteriorPower.ιMulti B n fun i ↦ KaehlerDifferential.D R B (b i)) =
