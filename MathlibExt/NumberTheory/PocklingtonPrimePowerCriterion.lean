@@ -12,6 +12,7 @@ public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Linarith
 
@@ -160,5 +161,40 @@ public theorem pocklington_prime_power_criterion (N K p e : ℕ)
     hNm1 hdiv hmod hgcd
   have hqSq : q ^ 2 ≤ N := Nat.minFac_sq_le_self (by omega) hComposite
   exact pocklington_factor_bound_contradiction N K p e q hp hN hlt hqLower hqSq
+
+/-- **Pocklington certificate with a partially factored predecessor.** Write $N-1=FR$ with
+$0<R<F$. Suppose for each prime divisor $p$ of $F$ some base $a$ satisfies
+$a^{N-1}\equiv1\pmod N$ and $\gcd(a^{(N-1)/p}-1,N)=1$. Then $N$ is prime. The base may
+depend on $p$; there is no requirement to factor $R$.
+
+Source: C. Caldwell, [*Primality Proving*, §3.1](https://t5k.org/prove/prove3_1.html), Theorem 2. Caldwell assumes $\gcd(F,R)=1$; the version without it is derived here. -/
+public theorem pocklington_factored_part {N F R : ℕ} (hN : N = F * R + 1) (hR : 0 < R)
+    (hF : R < F) (hw : ∀ p ∈ F.primeFactors, ∃ a : ℕ,
+      a ^ (N - 1) ≡ 1 [MOD N] ∧ (a ^ ((N - 1) / p) - 1).Coprime N) : N.Prime := by
+  have hF₀ : F ≠ 0 := by omega
+  have hN₁ : 1 < N := by nlinarith
+  have hsub : N - 1 = F * R := by omega
+  let q := N.minFac
+  have hq := Nat.minFac_prime hN₁.ne'
+  have hd : F ∣ q - 1 := by
+    apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mpr
+    intro p e hp hpe
+    cases e with
+    | zero => simp
+    | succ e =>
+      have hpF : p ∣ F := (dvd_pow_self p (Nat.succ_ne_zero e)).trans hpe
+      obtain ⟨a, ha, hc⟩ := hw p (Nat.mem_primeFactors.mpr ⟨hp, hpF, hF₀⟩)
+      have hpeN : p ^ (e+1) ∣ N-1 := hsub ▸ hpe.trans (dvd_mul_right F R)
+      let K := (N-1) / p^(e+1)
+      have hK : N-1 = K * p^(e+1) := (Nat.div_mul_cancel hpeN).symm
+      apply pocklington_prime_power_dvd_sub_one N K p (e+1) a q hp (by omega) hq
+        (Nat.minFac_dvd N) hK _ ha hc
+      rw [hK, pow_succ, ← mul_assoc, Nat.mul_div_cancel _ hp.pos, Nat.add_sub_cancel]
+  by_contra hc
+  have hsq := Nat.minFac_sq_le_self hN₁.le hc
+  have hle := Nat.le_of_dvd (show 0 < q-1 from Nat.sub_pos_of_lt hq.one_lt) hd
+  have hbound : (F+1)^2 ≤ q^2 := Nat.pow_le_pow_left (by omega) 2
+  change q^2 ≤ N at hsq
+  nlinarith
 
 end MetaMathlibExt
