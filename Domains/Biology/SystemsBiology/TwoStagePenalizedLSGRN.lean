@@ -80,19 +80,19 @@ penalty `λ` and weights `ω`, the stage-two loss at `γ` is
 when `Cᵀ C` is invertible this is the residual projection in the paper.
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (6)–(8). -/
-noncomputable def objective (λk : ℝ) (ω : {j : Fin p // j ≠ k} → ℝ) :
+noncomputable def objective (lam : ℝ) (ω : {j : Fin p // j ≠ k} → ℝ) :
     ({j : Fin p // j ≠ k} → ℝ) → ℝ :=
   let H := residualMatrix (cisDesign X S)
-  WeightedLasso.loss (H * fittedRegulators X Y k τ) (H *ᵥ (fun i => Y i k)) (λk • ω)
+  WeightedLasso.loss (H * fittedRegulators X Y k τ) (H *ᵥ (fun i => Y i k)) (lam • ω)
 
 /-- For finite paired genotype and expression data, a target, cis markers, first-stage
 tunings, second-stage multiplier and weights, the two-stage estimates are all coefficients
 minimizing the residualized weighted lasso over the other genes. No tie-breaking is imposed.
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (6)–(8). -/
-noncomputable def estimates (λk : ℝ) (ω : {j : Fin p // j ≠ k} → ℝ) :
+noncomputable def estimates (lam : ℝ) (ω : {j : Fin p // j ≠ k} → ℝ) :
     Set ({j : Fin p // j ≠ k} → ℝ) :=
-  {γ | IsMinOn (objective X Y k S τ λk ω) Set.univ γ}
+  {γ | IsMinOn (objective X Y k S τ lam ω) Set.univ γ}
 
 /-- For finite paired data, target `k`, cis set `S` with invertible Gram matrix, arbitrary
 tunings, multiplier, weights and coefficients, the residualized squared loss equals
@@ -100,10 +100,10 @@ tunings, multiplier, weights and coefficients, the residualized squared loss equ
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (8) and its residualized form. -/
 theorem objective_eq_quadratic (hS : IsUnit ((cisDesign X S)ᵀ * cisDesign X S))
-    (λk : ℝ) (ω γ : {j : Fin p // j ≠ k} → ℝ) :
+    (lam : ℝ) (ω γ : {j : Fin p // j ≠ k} → ℝ) :
     let r := (fun i => Y i k) - fittedRegulators X Y k τ *ᵥ γ
-    objective X Y k S τ λk ω γ = (r ⬝ᵥ residualMatrix (cisDesign X S) *ᵥ r) / 2 +
-      λk * ∑ j, ω j * |γ j| := by
+    objective X Y k S τ lam ω γ = (r ⬝ᵥ residualMatrix (cisDesign X S) *ᵥ r) / 2 +
+      lam * ∑ j, ω j * |γ j| := by
   intro r
   let H := residualMatrix (cisDesign X S)
   have he : (H *ᵥ r) ⬝ᵥ (H *ᵥ r) = r ⬝ᵥ H *ᵥ r := by
@@ -112,7 +112,7 @@ theorem objective_eq_quadratic (hS : IsUnit ((cisDesign X S)ᵀ * cisDesign X S)
   have hv : H *ᵥ (fun i => Y i k) - (H * fittedRegulators X Y k τ) *ᵥ γ = H *ᵥ r := by
     rw [← mulVec_mulVec, ← mulVec_sub]
   change (∑ i, ((H *ᵥ (fun i => Y i k)) i - ((H * fittedRegulators X Y k τ) *ᵥ γ) i) ^ 2) / 2 +
-    ∑ j, (λk • ω) j * |γ j| = _
+    ∑ j, (lam • ω) j * |γ j| = _
   have hd := congrArg (fun v : Fin n → ℝ => v ⬝ᵥ v) hv
   simp only [dotProduct, Pi.sub_apply, ← sq] at hd
   rw [hd, ← he]
@@ -122,8 +122,8 @@ theorem objective_eq_quadratic (hS : IsUnit ((cisDesign X S)ᵀ * cisDesign X S)
 multiplier and nonnegative adaptive weights give a convex stage-two objective.
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, paragraph following (8). -/
-theorem convexOn_objective {λk : ℝ} (hλ : 0 ≤ λk) {ω : {j : Fin p // j ≠ k} → ℝ}
-    (hω : ∀ j, 0 ≤ ω j) : ConvexOn ℝ Set.univ (objective X Y k S τ λk ω) :=
+theorem convexOn_objective {lam : ℝ} (hλ : 0 ≤ lam) {ω : {j : Fin p // j ≠ k} → ℝ}
+    (hω : ∀ j, 0 ≤ ω j) : ConvexOn ℝ Set.univ (objective X Y k S τ lam ω) :=
   WeightedLasso.convexOn_loss _ _ (fun j => mul_nonneg hλ (hω j))
 
 /-- For finite paired data, any target, cis set and tunings, positive multiplier and weights,
@@ -131,11 +131,11 @@ and injective multiplication by the residualized fitted regulator matrix, there 
 two-stage estimate. Convexity alone does not ensure unique regulatory coefficients.
 
 Sources: derived here from Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (8). -/
-theorem existsUnique_estimate {λk : ℝ} (hλ : 0 < λk) {ω : {j : Fin p // j ≠ k} → ℝ}
+theorem existsUnique_estimate {lam : ℝ} (hλ : 0 < lam) {ω : {j : Fin p // j ≠ k} → ℝ}
     (hω : ∀ j, 0 < ω j)
     (hinj : Function.Injective (residualMatrix (cisDesign X S) * fittedRegulators X Y k τ).mulVec) :
-    ∃! γ, γ ∈ estimates X Y k S τ λk ω := by
-  have hc (j) : 0 < (λk • ω) j := mul_pos hλ (hω j)
+    ∃! γ, γ ∈ estimates X Y k S τ lam ω := by
+  have hc (j) : 0 < (lam • ω) j := mul_pos hλ (hω j)
   obtain ⟨γ, hγ⟩ := WeightedLasso.exists_minimizer
     (residualMatrix (cisDesign X S) * fittedRegulators X Y k τ)
     (residualMatrix (cisDesign X S) *ᵥ (fun i => Y i k)) hc
@@ -185,9 +185,9 @@ empty. The multiplier is supplied, not chosen here by a particular cross-validat
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §§4.1–4.2, (6)–(8) and the GCV display. -/
 noncomputable def gcvAdaptiveEstimates (pilot : {j : Fin p // j ≠ k} → ℝˣ)
-    (δ λk : {t : ℝ // 0 < t}) : Set ({j : Fin p // j ≠ k} → ℝ) :=
+    (δ lam : {t : ℝ // 0 < t}) : Set ({j : Fin p // j ≠ k} → ℝ) :=
   {γ | ∃ t : Fin p → ℝ, (∀ j, t j ∈ RidgeRegression.gcvTuning X (fun i => Y i j)) ∧
-    γ ∈ estimates X Y k S t λk (adaptiveWeights k pilot δ)}
+    γ ∈ estimates X Y k S t lam (adaptiveWeights k pilot δ)}
 
 /-- For finite paired data, a target, cis set, first-stage tunings and any weights, put
 `A = Hₖ Ẑ₋ₖ`. If multiplication by `A` is injective, zero second-stage penalty gives the

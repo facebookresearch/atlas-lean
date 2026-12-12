@@ -38,6 +38,13 @@ example (Y : Matrix (Fin 2) (Fin 1) ℝ) (τ : Fin 1 → ℝ) :
   rw [hH, Matrix.zero_mul, Matrix.zero_mulVec]
   simp [WeightedLasso.loss]
 
+-- The non-target column has expression six; tuning one halves it for the scalar unit design.
+example : fittedRegulators (1 : Matrix (Fin 1) (Fin 1) ℝ)
+    (Matrix.of fun _ => ![7, 6]) (0 : Fin 2) (fun _ => 1) 0 ⟨1, by decide⟩ = 3 := by
+  norm_num [fittedRegulators, Cslib.MachineLearning.LeastSquares.ridgeEstimate,
+    Matrix.inv_subsingleton, Matrix.mulVec, dotProduct, Matrix.diagonal_apply,
+    Matrix.one_apply, Ring.inverse_eq_inv]
+
 -- A pilot of magnitude two gives inverse weight one half when δ = 1.
 example (k : Fin 2) (j : {i : Fin 2 // i ≠ k}) :
     adaptiveWeights k (fun _ => Units.mk0 (2 : ℝ) (by norm_num)) 1 j = 1 / 2 := by
