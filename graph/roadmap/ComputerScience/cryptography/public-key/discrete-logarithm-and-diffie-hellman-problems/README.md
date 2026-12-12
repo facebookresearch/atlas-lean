@@ -20,4 +20,3 @@ Variants of the Diffie–Hellman problems and attacks on them, their random self
 - [Factor Output](factor-output.md)
 - [Uniform Mean](uniform-mean.md)
 - [Random Map Law](random-map-law.md)
-- [Pollard's rho with Floyd cycle detection](pollard-rho-floyd.md)
