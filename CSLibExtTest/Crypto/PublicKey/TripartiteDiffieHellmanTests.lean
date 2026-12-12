@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Crypto.Framework.AdmissiblePairing
 import CSLibExt.Crypto.PublicKey.TripartiteDiffieHellman
 import Mathlib.Algebra.Group.TypeTags.Finite
 
@@ -68,7 +69,8 @@ example : partyKey pairing (1 : ZMod 5) (g, 1) (1, g) = Multiplicative.ofAdd 1 :
 
 -- `e(1, 1)` generates the target group.
 example : Subgroup.zpowers (pairing g g) = ⊤ :=
-  zpowers_pairing_eq_top Nat.prime_five card_G pairing ⟨g, g, by decide⟩ generating generating
+  Cslib.Crypto.Framework.zpowers_pairing_eq_top Nat.prime_five card_G pairing ⟨g, g, by decide⟩
+    generating generating
 
 -- The trivial pairing gives the constant key `1`.
 example (a b c : ZMod 5) : partyKey (1 : G →* G →* G) a (B b) (B c) = 1 := by
