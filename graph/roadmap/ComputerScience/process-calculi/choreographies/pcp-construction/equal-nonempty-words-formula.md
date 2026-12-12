@@ -6,7 +6,7 @@ $$
 \Diamond\bigl((\mathit{str}_1@A=\mathit{str}_2@A)\land(\mathit{str}_1@A\ne\varepsilon)\land(\mathit{str}_2@A\ne\varepsilon)\bigr),
 $$
 
-where $\varepsilon$ is the empty word and $\ne$ denotes negated equality. The modality $\Diamond$ asks whether some path of transitions reaches a configuration in which the enclosed assertion holds. It tests the two stored words, not the indices that produced them.
+where $\varepsilon$ is the empty word and $\ne$ denotes negated equality. The modality $\Diamond$ asks whether a finite path of one or more transitions reaches a configuration in which the enclosed assertion holds. It tests the two stored words, not the indices that produced them.
 
 ## Depends on
 
