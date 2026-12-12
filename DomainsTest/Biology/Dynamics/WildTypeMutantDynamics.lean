@@ -14,8 +14,9 @@ import Domains.Biology.Dynamics.WildTypeMutantDynamics
 Concrete-instance checks of `wildType_mutant_dynamics` with clearance `1`, replication `3`,
 mutation rate `1 / 4`, and `m = 2`, `n = 5` marked positions: the initial values, the three
 differential equations, the three closed forms, and positivity of the wild type. Checks of
-`mutation_rate_threshold`: growth at mutation rate `1 / 4`, decline at `1 / 2`, the error
-threshold `1 / 2` for replication `4`, clearance `1` and `m = 2`, and the logarithmic criterion.
+`mutation_rate_threshold`: the closed form of the total virus at time `2`, growth at mutation
+rate `1 / 4`, decline at `1 / 2`, the error threshold `1 / 2` for replication `4`, clearance `1`
+and `m = 2`, and the sufficient and exact logarithmic criteria.
 -/
 
 open Filter Topology
@@ -120,5 +121,11 @@ example : 3 * (1 - 9 / 10 : ℝ) ^ 3 < 1 := by
     linarith
   exact (mutation_rate_threshold.2.1 1 3 (9 / 10) 3 one_pos (by norm_num)
     (by norm_num)).2.1 hlog
+
+/-- The exact logarithmic criterion: mutation rate `1 / 2` with `m = 2` suppresses replication
+at `b = 3`, `a = 1`, since `3 (1 / 2)^2 < 1`, so `log 3 < 2 log 2`. -/
+example : Real.log (3 / 1) < (2 : ℕ) * Real.log (1 / (1 - 1 / 2)) :=
+  (mutation_rate_threshold.2.1 1 3 (1 / 2) 2 one_pos (by norm_num) (by norm_num)).1.mp
+    (by norm_num)
 
 end DomainsTest.Biology.WildTypeMutantDynamics

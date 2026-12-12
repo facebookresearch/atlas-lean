@@ -8,12 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.ODE.LinearSystemFundamentalMatrix
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-! # Wild-type and mutant dynamics under mutagenesis
 
@@ -23,12 +20,13 @@ the coupled wild-type and mutant equations, their sum satisfies the closed total
 equation, and at every nonnegative time the total, wild-type and mutant populations are the
 stated exponentials. It also proves the mutation rate threshold for suppressing replication:
 the total virus grows exponentially when `b (1 - u)^m > a` and declines to `0` when
-`b (1 - u)^m < a`, which for `0 < a < b`, `m ≥ 1` and `u < 1` holds exactly when `u` exceeds the
-error threshold.
+`b (1 - u)^m < a`; for `a, b > 0` and `u < 1` the decline condition is a logarithmic criterion
+on `u`, and for `0 < a < b` and `m ≥ 1` it holds exactly when `u` exceeds the error threshold.
 
 Source: G. Lobinska, Y. Pilpel, M. A. Nowak, "Evolutionary safety of lethal mutagenesis driven
-by antiviral treatment", PLoS Biology 21 (2023), e3002214, equations (23A)–(23C) and
-(25A)–(25C), https://doi.org/10.1371/journal.pbio.3002214.
+by antiviral treatment", PLoS Biology 21 (2023), e3002214, equations (23A)–(23C), (24) and
+(25A)–(25C), and Results, "Treatment begins at (or near) peak virus load", for the error
+threshold, https://doi.org/10.1371/journal.pbio.3002214.
 -/
 
 @[expose] public section
@@ -319,17 +317,17 @@ open Filter Topology in
 /-- **Mutation rate threshold for suppressing replication.** In the within-host model of
 `mutagenesisTrajectory`, with replication rate `b`, clearance rate `a`, mutation rate `u` per
 position (fidelity `q = 1 - u`), `m` positions whose mutation is lethal and `n` further
-positions, started from one wild-type virus and no mutants, let `v(t) = x(t) + y(t)` be the
-total virus.
+positions, started from one wild-type virus and no mutants, let `x(t)` and `y(t)` be the
+wild-type and mutant abundances and `v(t) = x(t) + y(t)` the total virus.
 
 1. For `t ≥ 0`, `v(t) = e^{(b (1 - u)^m - a) t}`, so the total virus grows exponentially when
    `b (1 - u)^m > a`. If `b (1 - u)^m > a`, then `v` is strictly increasing on `[0, ∞)` and
    `v(t) → ∞`; if `b (1 - u)^m < a`, then `v` is strictly decreasing on `[0, ∞)` and `v(t) → 0`.
    This holds for all real `a`, `b`, `u`.
-2. Let `a > 0`, `b > 0` and let a treatment raise the mutation rate to `u₁ < 1`. The decline
-   condition `b (1 - u₁)^m < a` holds exactly when `log (b / a) < m log (1 / (1 - u₁))`. The
-   condition `log (b / a) < m u₁` is sufficient for it, and `log (b / a) < m u₁ / (1 - u₁)` is
-   necessary.
+2. Let `a > 0`, `b > 0` and let `u₁ < 1` be a mutation rate, such as one a mutagenic treatment
+   induces. The decline condition `b (1 - u₁)^m < a` holds exactly when
+   `log (b / a) < m log (1 / (1 - u₁))`. The condition `log (b / a) < m u₁` is sufficient for it,
+   and `log (b / a) < m u₁ / (1 - u₁)` is necessary.
 3. Let `0 < a < b` and `m ≥ 1`. The error threshold `u_e = 1 - (a / b)^{1/m}` lies in `(0, 1)`
    and is the unique `u < 1` with `b (1 - u)^m = a`; for `u < 1`, `b (1 - u)^m < a` exactly when
    `u > u_e`.
@@ -337,10 +335,12 @@ total virus.
 Source: G. Lobinska, Y. Pilpel, M. A. Nowak, "Evolutionary safety of lethal mutagenesis driven
 by antiviral treatment", PLoS Biology 21 (2023), e3002214, Methods, "Evolutionary safety in a
 simplified setting", equations (23C), (24) and (25A), and Results, "Treatment begins at (or
-near) peak virus load", for the error threshold `u_e` solving `b (1 - u_e)^m = a₀`, with `a₀`
-the clearance rate of the growth phase, https://doi.org/10.1371/journal.pbio.3002214. The
-source states (24) as the condition `u₁ > log (b / a) / m`; the exact equivalence, the two
-bounds in 2 and the properties of `u_e` in 3 are derived here. -/
+near) peak virus load", which defines the error threshold `u_e` by `b (1 - u_e)^m = a₀`, with
+`a₀` the clearance rate of the growth phase, and states that above it the population cannot
+grow, https://doi.org/10.1371/journal.pbio.3002214. The source states (24) as the condition
+`u₁ > log (b / a) / m`; the exact equivalence and the two bounds in 2, and in 3 the formula for
+`u_e`, its range, its uniqueness and the converse that `b (1 - u)^m < a` forces `u > u_e`, are
+derived here. -/
 public theorem mutation_rate_threshold :
     (∀ (a b u : ℝ) (m n : ℕ),
       let v := fun t =>
