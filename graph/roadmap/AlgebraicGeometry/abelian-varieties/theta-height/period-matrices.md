@@ -30,7 +30,7 @@ A point $\tau \in \mathfrak{F}_g$ with such an isomorphism is a *period matrix* 
 $\mathfrak{F}_g$. Under the isomorphism of item 1, a symmetric line bundle defining $\lambda$ is
 $\mathcal{O}(\Theta_\tau + [z_0])$ for some $z_0 \in \mathbb{C}^g$, where $\Theta_\tau$ is the
 divisor of zeros of the
-[Riemann theta function](../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+[Riemann theta function](../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
 $z \mapsto \vartheta(z; \tau)$ (Pazuki, §2.3.4, p. 30). For an abelian variety $A$ over a number
 field $K$ and an embedding $\sigma \colon K \to \mathbb{C}$, Pazuki writes $\tau_\sigma$ for a period
 matrix in $\mathfrak{F}_g$ of the complex abelian variety $A_\sigma$, and $\frac{1}{[K : \mathbb{Q}]}
@@ -61,7 +61,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Riemann Theta](../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
+- [Riemann Theta](../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the Riemann theta function and the divisor $\Theta_\tau$
 - [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
 - [Polarization](../polarization.md), for principal polarizations

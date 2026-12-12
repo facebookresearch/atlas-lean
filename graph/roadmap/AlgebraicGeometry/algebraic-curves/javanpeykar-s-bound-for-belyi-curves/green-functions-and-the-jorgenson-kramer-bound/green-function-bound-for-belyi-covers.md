@@ -1,8 +1,8 @@
 # Bound for the Arakelov–Green function of a Belyi cover
 
 This node is still to be broken down. Let $\pi \colon Y \to X(2)$ be a
-[Belyi cover](belyi-cover-of-x2.md) such that $Y$ has genus $g \ge 1$, with
-[Arakelov–Green function](../arakelov-invariants-of-curves/arakelov-green-function.md) $\mathrm{gr}_Y$. Then
+[Belyi cover](../belyi-cover-of-x2.md) such that $Y$ has genus $g \ge 1$, with
+[Arakelov–Green function](../../arakelov-invariants-of-curves/arakelov-green-function.md) $\mathrm{gr}_Y$. Then
 
 $$\sup_{(Y \times Y) \setminus \Delta} \mathrm{gr}_Y \le 6378027 \, \frac{(\deg \pi)^5}{g}.$$
 
@@ -13,13 +13,13 @@ $$\bigl\lvert \mathrm{gr}_Y(x, x') - \log \lvert w_y(x) - w_y(x') \rvert \bigr\r
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](belyi-cover-of-x2.md)
-- [Arakelov $(1,1)$-form and Arakelov–Green function](../arakelov-invariants-of-curves/arakelov-green-function.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Arakelov $(1,1)$-form and Arakelov–Green function](../../arakelov-invariants-of-curves/arakelov-green-function.md)
 
 ## Proof depends on
 
-- [Merkl's bound for the Arakelov–Green function](../arakelov-invariants-of-curves/merkl-s-theorem.md)
-- [Bound for the Arakelov form in the cusp charts of a Belyi cover](arakelov-form-in-cusp-charts.md)
+- [Merkl's bound for the Arakelov–Green function](../../arakelov-invariants-of-curves/merkl-s-theorem.md)
+- [Bound for the Arakelov form in the cusp charts of a Belyi cover](../arakelov-invariants/arakelov-form-in-cusp-charts.md)
 
 The other inputs are listed under Expansion.
 

@@ -34,7 +34,7 @@ of the images of the $\varphi_{x, \sigma}$, from the orthogonality of the theta 
 characteristics $\theta_{(m_1, m_2)}(\tau, z) = \sum_{n \in \mathbb{Z}^g} \exp\bigl( i\pi \,
 {}^t(n + m_1) \, \tau \, (n + m_1) + 2 i \pi \, {}^t(n + m_1) (z + m_2) \bigr)$, $m_1, m_2 \in
 \mathbb{R}^g$, which for $(m_1, m_2) = (0, 0)$ is the
-[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
 $\vartheta(z; \tau)$ (Pazuki, §2.1, arXiv:0907.1458v2, p. 5; in the proof of his
 Proposition 5.1 Pazuki cites David–Philippon, *Minorations des hauteurs normalisées des
 sous-variétés de variétés abéliennes II*, Comment. Math. Helv. 77 (2002), 639–700, p. 656).
@@ -51,7 +51,7 @@ sous-variétés de variétés abéliennes II*, Comment. Math. Helv. 77 (2002), 6
 
 ## Proof depends on
 
-- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
+- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the theta functions with characteristics and the orthogonality of the images
 
 ## Sources
