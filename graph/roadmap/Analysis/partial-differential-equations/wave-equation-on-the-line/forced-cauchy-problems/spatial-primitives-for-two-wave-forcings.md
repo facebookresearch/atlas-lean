@@ -27,4 +27,4 @@ Neither formula depends on the choice of primitive.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=69), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.4, Problem 1(a)–(b), printed pp. 58–59 (the two sources and the primitive assumptions are on p. 59). These initial-value problems are posed as an exercise. See also (2.4.11) and Remark 2.4.1 on printed p. 56 for the characteristic-triangle formula at either sign of time.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=69), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.4, Problem 1(a)–(b), printed pp. 58–59 (the two sources and the primitive assumptions are on p. 59). Solving the two zero-data wave equations using spatial primitives is posed as an exercise in Problem 1(a)–(b), printed pp. 58–59. See also (2.4.11) and Remark 2.4.1 on printed p. 56 for the characteristic-triangle formula at either sign of time.
