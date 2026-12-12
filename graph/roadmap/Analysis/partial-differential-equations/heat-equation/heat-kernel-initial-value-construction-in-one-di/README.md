@@ -7,3 +7,4 @@
 - [Heat Solution const](heat-solution-const.md)
 - [Time derivative of the time-scaled heat solution](heat-solution-has-deriv-at-time-scaled.md)
 - [Initial trace of the time-scaled heat solution](heat-solution-tendsto-zero-scaled.md)
+- [Fourier heat flow from an exponential profile and a quadratic cap](fourier-heat-flow-of-an-exponential-and-a-quadratic-cap.md)
