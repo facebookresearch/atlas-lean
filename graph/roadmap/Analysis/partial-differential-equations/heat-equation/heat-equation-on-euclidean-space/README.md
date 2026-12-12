@@ -4,6 +4,7 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 
 - [Gaussian bounds on spatial growth](gaussian-bounds-on-spatial-growth.md)
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
+- [A self-similar heat profile for linearly vanishing diffusivity](similarity-profile-for-linearly-degenerate-diffusion.md)
 - [Initial trace of heat convolution for data of Gaussian growth](initial-trace-for-gaussian-growth-data.md)
 - [Duhamel formula for the forced heat equation on Euclidean space](duhamel-formula-for-the-forced-heat-equation.md)
 - [Heat-kernel representation on a bounded cylinder](heat-representation-on-a-bounded-cylinder.md)
