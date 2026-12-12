@@ -11,8 +11,10 @@ module
 public import MathlibExt.Analysis.Calculus.Jacobian
 public import MathlibExt.Analysis.Polynomial.RightHalfPlaneRootCount
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.Data.Real.Sign
+public import Mathlib.Basic.Real.Sign
 public import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -169,13 +171,18 @@ theorem equivalent_of_gain_conditions {n m : ℕ} (D : Extension n m)
     simpa [lift, Fin.append_left] using congrFun h (Fin.castAdd m i)
   intro z hz
   have hlow (i : Fin n) : D.high (D.lift z) (Fin.castAdd m i) = D.low z i := by
-    simp [high, low, production, hread z hz, lift, Fin.append_left]
+    simp only [high, production, Fin.append_left, hread z hz, low]
+    rw [lift, Fin.append_left]
   have hmod (r : Fin m) : D.high (D.lift z) (Fin.natAdd n r) = 0 := by
-    simp only [high, production, Fin.append_right, hbalance z hz, lift, sub_self]
-  refine ⟨fun i => Fin.addCases (fun s => ?_) (fun r => ?_) i, ⟨?_, ?_⟩, ?_⟩
-  · simpa [lift, Fin.append_left] using hz s
-  · simp only [lift, Fin.append_right, Pi.zero_apply, Matrix.mulVec, dotProduct]
-    exact Finset.sum_nonneg fun j _ => mul_nonneg (hG r j) (hz j)
+    simp only [high, production, Fin.append_right, hbalance z hz]
+    rw [lift, Fin.append_right, sub_self]
+  refine ⟨?_, ⟨?_, ?_⟩, ?_⟩
+  · intro i
+    refine Fin.addCases (fun s => ?_) (fun r => ?_) i
+    · simpa only [lift, Fin.append_left, Pi.zero_apply] using hz s
+    · change 0 ≤ Fin.append z (D.G *ᵥ z) (Fin.natAdd n r)
+      rw [Fin.append_right]
+      exact Finset.sum_nonneg fun j _ => mul_nonneg (hG r j) (hz j)
   · intro he
     funext i
     exact Fin.addCases (fun s => (hlow s).trans (congrFun he s)) hmod i

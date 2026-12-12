@@ -93,4 +93,33 @@ theorem rightHalfPlaneRootCount_eq_of_roucheBound {p q : ℂ[X]} (hp : p ≠ 0) 
     ((AnalyticOnNhd.eval_polynomial (𝕜 := ℂ) (p * d)).mono (subset_univ _))
     ((AnalyticOnNhd.eval_polynomial (𝕜 := ℂ) q).mono (subset_univ _)) hbd).2.2
 
+/-- If `p` has no zero on the imaginary axis and `d` has none in the closed right half-plane,
+then `p` passes the boundary test against its exact multiple `p*d`. No radius or nonvanishing
+assumption on a contour needs to be supplied separately.
+
+Sources: Immediate exact-factor case of Rouché's boundary inequality; derived here. -/
+theorem hasRightHalfPlaneRoucheBound_mul {p d : ℂ[X]}
+    (hp : ∀ z : ℂ, z.re = 0 → p.eval z ≠ 0)
+    (hd : ∀ z : ℂ, 0 ≤ z.re → d.eval z ≠ 0) : HasRightHalfPlaneRoucheBound p (p * d) := by
+  let R : ℝ := (p * d).cauchyBound
+  refine ⟨d, hd, R, le_rfl, le_rfl, ?_⟩
+  intro z hz
+  let U := {w : ℂ | 0 < w.re} ∩ ball 0 R
+  have hU : IsOpen U := (isOpen_lt continuous_const Complex.continuous_re).inter isOpen_ball
+  change z ∈ frontier U at hz
+  rw [hU.frontier_eq] at hz
+  have hcl : closure U ⊆ {w : ℂ | 0 ≤ w.re} := closure_minimal
+    (fun _ hw => le_of_lt hw.1) (isClosed_le continuous_const Complex.continuous_re)
+  have hre : 0 ≤ z.re := hcl hz.1
+  have hpd : p * d ≠ 0 := mul_ne_zero (fun he => hp 0 rfl (by simp [he]))
+    (fun he => hd 0 (by simp) (by simp [he]))
+  have hn : (p * d).eval z ≠ 0 := by
+    intro he
+    have hpr : p.eval z = 0 := (mul_eq_zero.mp ((eval_mul ..).symm.trans he)).resolve_right
+      (hd z hre)
+    apply hz.2
+    exact ⟨lt_of_le_of_ne hre (fun heq => hp z heq.symm hpr), mem_ball_zero_iff.mpr
+      (show ‖z‖ < R from (show (p * d).IsRoot z from he).norm_lt_cauchyBound hpd)⟩
+  simpa using norm_pos_iff.mpr hn
+
 end Polynomial
