@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.InfectionAgeHIVEquilibrium
+import Domains.Biology.Epidemiology.InfectionAgeHIVEquilibrium
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -20,6 +20,20 @@ total load `491 / 365`, virus load `1964 / 1095` and an exponential age profile;
 with `Q = -91 / 100 < 0`, where no positive equilibrium exists. The positive instance
 uses `σ = 2` and `c = 3`, so the expected values detect a missing `σ` or `c` factor.
 
+The private instances and their admissibility proofs are
+`DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.paramsPos`,
+`DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.admPos`,
+`DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.paramsNeg`, and
+`DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.admNeg`.
+The threshold computations are
+`DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.Q_pos491` and
+`DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.Q_neg`.
+
+## Main results
+
+The examples check existence and numerical values for the positive instance,
+nonexistence for the negative instance, and existence with uniqueness on `[0, ∞)`.
+
 Sources: X. Zhang, Z. Liu, "Bifurcation Analysis of an Age Structured HIV Infection Model
 with Both Virus-to-Cell and Cell-to-Cell Transmissions", Int. J. Bifurcation Chaos 28
 (2018), 1850109, https://doi.org/10.1142/s0218127418501092; arXiv:1711.02739, Section 1
@@ -27,12 +41,13 @@ with Both Virus-to-Cell and Cell-to-Cell Transmissions", Int. J. Bifurcation Cha
 equilibria), https://doi.org/10.48550/arXiv.1711.02739.
 -/
 
-namespace DomainsTest.Biology.InfectionAgeHIVEquilibrium
+namespace DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium
 
 open WantedExt.Biology.InfectionAgeHIVEquilibriumWanted
 open Params
 
-/-- Admissible parameters with `Q = 491 > 0`. -/
+/-- `DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.paramsPos`:
+admissible parameters with `Q = 491 > 0`. -/
 private noncomputable def paramsPos : Params :=
   { source := 2, deathU := 1, prolif := 1, capacity := 10, betaV := 1, betaC := 1,
     deathI := 2, burst := 2, clear := 3, eclipse := 1,
@@ -51,7 +66,8 @@ private theorem admPos : paramsPos.Admissible :=
     eclipse_pos := by norm_num [paramsPos]
     betaStar_eq := by simp [paramsPos] }
 
-/-- Admissible parameters with `Q = -91 / 100 < 0`. -/
+/-- `DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium.paramsNeg`:
+admissible parameters with `Q = -91 / 100 < 0`. -/
 private noncomputable def paramsNeg : Params :=
   { source := 1, deathU := 1, prolif := 1, capacity := 1, betaV := 1 / 10,
     betaC := 1 / 10, deathI := 1, burst := 2, clear := 1, eclipse := 1,
@@ -109,4 +125,13 @@ example : ¬ ∃ T V i, IsPositiveEquilibrium paramsNeg T V i := by
   rw [Q_neg] at hpos
   norm_num at hpos
 
-end DomainsTest.Biology.InfectionAgeHIVEquilibrium
+/-- For the positive-threshold instance, an equilibrium exists and every positive
+equilibrium agrees with it on the physical age domain. -/
+example : ∃ T V i, IsPositiveEquilibrium paramsPos T V i ∧
+    ∀ T' V' i', IsPositiveEquilibrium paramsPos T' V' i' →
+      T' = T ∧ V' = V ∧ Set.EqOn i' i (Set.Ici 0) := by
+  have h := exists_unique_positive_equilibrium_iff_Q_pos paramsPos admPos
+  obtain ⟨T, V, i, hi⟩ := h.1.mpr (by rw [Q_pos491]; norm_num)
+  exact ⟨T, V, i, hi, fun T' V' i' hi' => h.2.2 T' V' i' T V i hi' hi⟩
+
+end DomainsTest.Biology.Epidemiology.InfectionAgeHIVEquilibrium
