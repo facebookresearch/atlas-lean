@@ -4,6 +4,10 @@
 
 - [Chinese remainder theorem as an algebra isomorphism](quotient-inf-alg-equiv-pi-quotient.md)
 
+## Integral cyclotomic quotients
+
+- [The additive cokernel of the cyclotomic remainder map](integral-cyclotomic-remainder-map/README.md)
+
 ## Adjoin Root
 
 - [Base change of $K[X]/(f)$ along a factorization of $f$ over $K'$](tensor-product-alg-equiv-pi.md)
