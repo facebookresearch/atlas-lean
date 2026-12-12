@@ -2,7 +2,13 @@
 
 How does the most that a principal can expect to collect by screening an agent depend on the distribution of the agent's type? This page looks at a screening environment with finitely many types and allocations. It asks how the optimal expected payment changes as the type distribution changes.
 
-In [joint screening with known marginals](joint-screening-with-known-marginals.md), a screening environment $(\Theta, X, u)$ has three parts: a set $\Theta$ of agent types, a set $X$ of allocations, and a utility function $u$. Here $u(x, \theta)$ is the value of allocation $x$ to an agent of type $\theta$. The agent has quasilinear utility $u(x, \theta) - t$ when paying $t$. A mechanism $(x, t)$ assigns to each type $\theta$ an allocation $x(\theta) \in X$ and a payment $t(\theta) \in \mathbb{R}$. It must be incentive compatible, $u(x(\theta), \theta) - t(\theta) \ge u(x(\theta'), \theta) - t(\theta')$ for all $\theta, \theta' \in \Theta$, and individually rational, $u(x(\theta), \theta) - t(\theta) \ge 0$ for all $\theta \in \Theta$. $\Delta(\Theta)$ is the set of probability distributions on $\Theta$. For $\pi \in \Delta(\Theta)$, the expected payment of $(x, t)$ is $\mathbb{E}_\pi[t]$. The maximum expected payment is the supremum of $\mathbb{E}_\pi[t]$ over all mechanisms $(x, t)$.
+A *screening environment* $(\Theta, X, u)$ consists of compact metric spaces $\Theta$ (types) and $X$ (allocations) with their Borel σ-algebras and a jointly Lipschitz utility $u : X \times \Theta \to \mathbb{R}$, extended to $\Delta(X)$ by expectation as $Eu$. A *mechanism* is a pair $(x, t)$ with $x : \Theta \to \Delta(X)$ and measurable $t : \Theta \to \mathbb{R}$ satisfying (IC)
+
+$$
+Eu(x(\theta), \theta) - t(\theta) \ge Eu(x(\theta'), \theta) - t(\theta')
+$$
+
+for all $\theta, \theta'$ and (IR) $Eu(x(\theta), \theta) - t(\theta) \ge 0$ for all $\theta$. A *screening problem* adds a prior $\pi \in \Delta(\Theta)$, and a mechanism earns $\mathbb{E}_\pi[t(\theta)]$.
 
 **Theorem.** For a screening environment $(\Theta, X, u)$ with $\Theta$ and $X$ finite, the maximum expected payment is a continuous function of $\pi \in \Delta(\Theta)$.
 
