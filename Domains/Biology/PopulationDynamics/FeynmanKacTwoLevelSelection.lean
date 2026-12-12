@@ -126,6 +126,23 @@ theorem weight_split {Ω : Type*} (r : unitInterval → ℝ) (X : ℝ≥0 → Ω
   unfold pathPotential
   rw [← exp_add, intervalIntegral.integral_add_adjacent_intervals hs ht]
 
+/-- If a group stays at composition `b` throughout the interval between `s` and `t`,
+and its fitness was integrable from zero to `s`, its weight at `t` is its weight at `s`
+times `exp((t-s) r(b))`. At a fixation endpoint `-r(b)` is the subsequent killing rate.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.1.2; arXiv:1903.10161v3, (1.12). -/
+theorem weight_after_fixation {Ω : Type*} (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval)
+    (a : Ω) (b : unitInterval) (s t : ℝ≥0)
+    (hs : IntervalIntegrable (fun u : ℝ => r (X u.toNNReal a)) volume 0 s)
+    (hfix : ∀ u ∈ uIcc (s : ℝ) (t : ℝ), X u.toNNReal a = b) :
+    exp (pathPotential r X t a) = exp (pathPotential r X s a) * exp (((t : ℝ) - s) * r b) := by
+  have heq : EqOn (fun u : ℝ => r (X u.toNNReal a)) (fun _ => r b) (uIcc (s : ℝ) t) :=
+    fun u hu => congrArg r (hfix u hu)
+  have ht : IntervalIntegrable (fun u : ℝ => r (X u.toNNReal a)) volume s t :=
+    intervalIntegrable_const.congr_uIoo (fun u hu => (heq (Ioo_subset_Icc_self hu)).symm)
+  rw [weight_split r X a s t hs ht, intervalIntegral.integral_congr heq,
+    intervalIntegral.integral_const, smul_eq_mul]
+
 /-- Tilt the path measure by the exponential of the accumulated group fitness and push it
 forward by evaluation at `t`. It is a probability law for a probability input, integrable
 exponential weight, and measurable evaluation. The underlying tilt is zero for a nonintegrable
@@ -209,6 +226,28 @@ theorem normalized_forward_derivative {N Z : ℝ → ℝ} {l v b t : ℝ} {S : S
       (l / Z t + v / Z t - (N t / Z t) * (b / Z t)) S t := by
   convert hN.fun_div hZ hne using 1
   field_simp
+
+/-- A finite composition measure on `[0,1]` is the sum of its two monomorphic atoms
+and its interior mass times its conditional law off the endpoints. This includes zero
+interior mass: the last summand then vanishes. For the selected law the coefficients are
+its probabilities of fixation at either endpoint and of remaining in the interior.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.1.2, decomposition of the marginal. -/
+theorem fixation_decomposition (μ : Measure unitInterval) [IsFiniteMeasure μ] :
+    let S : Set unitInterval := ({0} ∪ {1})ᶜ
+    μ = μ {0} • Measure.dirac 0 + μ {1} • Measure.dirac 1 + μ S • ProbabilityTheory.cond μ S := by
+  let B : Set unitInterval := {0} ∪ {1}
+  have hB : MeasurableSet B := (measurableSet_singleton _).union (measurableSet_singleton _)
+  have interior : μ Bᶜ • ProbabilityTheory.cond μ Bᶜ = μ.restrict Bᶜ := by
+    by_cases h : μ Bᶜ = 0
+    · rw [h, zero_smul, Measure.restrict_eq_zero.mpr h]
+    · rw [ProbabilityTheory.cond, smul_smul, ENNReal.mul_inv_cancel h (measure_ne_top _ _),
+        one_smul]
+  have hd : Disjoint ({0} : Set unitInterval) {1} := by simp
+  change μ = _ + _ + μ Bᶜ • ProbabilityTheory.cond μ Bᶜ
+  rw [interior, ← Measure.restrict_singleton, ← Measure.restrict_singleton,
+    ← Measure.restrict_union hd (measurableSet_singleton _)]
+  exact (Measure.restrict_add_restrict_compl hB).symm
 
 /-- If the initial mass of the all-defector groups is `p` and the two absorbing endpoints
 have death rates `ρ₀,ρ₁`, the surviving mass fraction at zero is its unnormalized exponential

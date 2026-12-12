@@ -67,7 +67,6 @@ example (a : unitInterval) (ha : Irrational (a : ℝ)) (ω σ : ℝ)
   have eqn := (A.derivWithin (uniqueDiffWithinAt_Ici 0)).symm.trans
     (B.derivWithin (uniqueDiffWithinAt_Ici 0))
   dsimp only at eqn
-  have hc : ((0 : unitInterval) : ℝ) = 0 := rfl
   simp only [avg] at eqn
-  simp [hc, ha] at eqn
+  simp [ha] at eqn
   exact ha.ne_zero (by linarith)
