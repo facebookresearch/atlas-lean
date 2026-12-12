@@ -22,6 +22,10 @@ $$
 
 with eigenvalues $e^{\pm i \arccos(\lambda/\alpha)}$ and $k$-th power $\langle 0_\lambda | W^k | 0_\lambda \rangle = T_k(\lambda/\alpha)$ (the $k$-th Chebyshev polynomial of the first kind).
 
+## Proof sketch
+
+Since $U |0_\lambda\rangle = \Pi U |0_\lambda\rangle + (I - \Pi) U |0_\lambda\rangle = a_\lambda |0_\lambda\rangle + \sqrt{1 - a_\lambda^2} |0_\lambda^\perp\rangle$ and $\Pi |0_\lambda\rangle = |0_\lambda\rangle$, $\Pi |0_\lambda^\perp\rangle = 0$, applying $2\Pi - I$ gives $W|0_\lambda\rangle = a_\lambda |0_\lambda\rangle - \sqrt{1 - a_\lambda^2} |0_\lambda^\perp\rangle$. Next, because $U^2 = I$, $U|0_\lambda^\perp\rangle = \frac{1}{\sqrt{1-a_\lambda^2}}(|0_\lambda\rangle - a_\lambda U|0_\lambda\rangle) = \sqrt{1 - a_\lambda^2} |0_\lambda\rangle - a_\lambda |0_\lambda^\perp\rangle$; applying $2\Pi - I$ yields $W|0_\lambda^\perp\rangle = \sqrt{1 - a_\lambda^2} |0_\lambda\rangle + a_\lambda |0_\lambda^\perp\rangle$. Hence the column matrix in $(|0_\lambda\rangle, |0_\lambda^\perp\rangle)$ is $\begin{pmatrix} a_\lambda & \sqrt{1-a_\lambda^2} \\ -\sqrt{1-a_\lambda^2} & a_\lambda \end{pmatrix}$, a planar rotation by $-\arccos(a_\lambda)$ whose $k$-th power has top-left entry $\cos(k\arccos(a_\lambda)) = T_k(a_\lambda)$.
+
 ## Expansion
 
 Statement prerequisites:
