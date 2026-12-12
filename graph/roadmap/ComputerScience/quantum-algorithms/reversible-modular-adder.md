@@ -18,7 +18,7 @@ ancillas.
 
 ## Depends on
 
-- [Reversible simulation of classical circuits](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
+None.
 
 ## Proof depends on
 
@@ -31,3 +31,4 @@ ancillas.
 - P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum
   computer*, SIAM Journal on Computing 26 (1997); arXiv:quant-ph/9508027v2, Section 3.
   <https://arxiv.org/abs/quant-ph/9508027>
+- V. Vedral, A. Barenco and A. Ekert, "Quantum networks for elementary arithmetic operations", *Physical Review A* 54 (1996), 147–153, arXiv:quant-ph/9511018, <https://arxiv.org/abs/quant-ph/9511018>, Sections III.B and IV: an adder modulo $N$ on $0 \le a, b < N$ with linearly many gates. The extension to inputs outside the valid residues and the flag construction above are this page's own.
