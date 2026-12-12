@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Quiver.ConnectedComponent
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Order.Setoid.Basic
@@ -77,10 +76,13 @@ PLOS Computational Biology 12 (2016), e1004999, Theoretical Framework,
 "Identification of conserved moieties in the dopamine synthesis pathway"; Methods,
 "Identification of conserved moieties", Eq. (12).
 https://doi.org/10.1371/journal.pcbi.1004999 -/
-def_wanted moietyVector {m n : ℕ} {Atom Element : Type*} [Fintype Atom]
+def moietyVector {m n : ℕ} {Atom Element : Type*} [Fintype Atom]
     (N : AtomMappingNetwork m n Atom Element) :
     {l : ConservedMoiety N → Fin m → ℕ //
       ∀ (K : ConservedMoiety N) (C : Component N),
-        Quotient.mk (componentIsomorphism N) C = K → l K = atomConservationVector N C}
+        Quotient.mk (componentIsomorphism N) C = K → l K = atomConservationVector N C} := by
+  refine ⟨Setoid.kerLift (atomConservationVector N), ?_⟩
+  rintro _ C rfl
+  rfl
 
 end WantedExt.Biology.MoietyVectorsWanted
