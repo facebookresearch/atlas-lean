@@ -34,7 +34,7 @@ private def transect : Transect 2 3 2 where
   genotype := !![0, 1, 0; 2, 1, 2]
   chromosome := ![1, 2, 1]
   cluster := id
-  occupied m := by rw [clusterSize, fiber]; decide
+  occupied m := by simp only [clusterSize, fiber, Finset.card_singleton, Nat.zero_lt_one]
   date := ![⟨-1, by norm_num⟩, ⟨0, le_rfl⟩]
 
 private theorem freq (j : Fin 3) : transect.sampleFrequency j = 1 / 2 := by
@@ -92,6 +92,52 @@ example : (transect.directionalSelectionTest 1 0 0 (fun _ => 0)).map VariantTest
   norm_num [hp, glsEstimator, Matrix.inv_def, Matrix.adjugate_fin_two, Matrix.det_fin_two,
     Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail]
 
+/-- Two diploid individuals per date, with one and three allele copies at the tested marker,
+respectively. The reference marker is polymorphic but has zero centered dosage in every sample.
+
+Sources: Synthetic nonseparated example for Akbari et al., Methods, Eqs. (1), (3)–(4). -/
+private def interior : Transect 4 2 2 where
+  genotype := !![0, 1; 1, 1; 1, 1; 2, 1]
+  chromosome := ![1, 2]
+  cluster := ![0, 0, 1, 1]
+  occupied m := by fin_cases m <;> decide
+  date := transect.date
+
+-- This is a fitted, nonzero score, not a first iterate. At zero drift the two fitted frequencies
+-- equal the empirical frequencies 1/4 and 3/4. The working residuals vanish, and the GLS update
+-- reproduces the logits at both dates. Its slope is 2 log 3 with standard error √(8/3).
+example : (interior.directionalSelectionTest 0 ![-Real.log 3, Real.log 3] 0 (fun _ => 0)).map
+    VariantTest.z = some (2 * Real.log 3 / √(8 / 3)) := by
+  let η : Fin 2 → ℝ := ![-Real.log 3, Real.log 3]
+  have hf (j : Fin 2) : interior.sampleFrequency j = 1 / 2 := by
+    fin_cases j <;> norm_num [Transect.sampleFrequency, alleleFreq, colMean, interior,
+      Fin.sum_univ_four]
+  have hp : (interior.referenceMarkers 0).Nonempty := ⟨1, by
+    simp only [Transect.referenceMarkers, Finset.mem_filter, Finset.mem_univ, true_and, hf]
+    norm_num [interior]⟩
+  have hn (i : Fin 2) : clusterSize interior.cluster i = 2 := by fin_cases i <;> decide
+  have hy (i : Fin 2) : interior.observedCount 0 i = (![1, 3] : Fin 2 → ℕ) i := by
+    fin_cases i <;> decide
+  have hs : Real.sigmoid (Real.log 3) = 3 / 4 := by
+    rw [Real.sigmoid_def, Real.exp_neg, Real.exp_log (by norm_num)]
+    norm_num
+  have hw (i : Fin 2) : interior.workingWeight η i = 3 / 4 := by
+    rw [Transect.workingWeight, hn]
+    fin_cases i <;> norm_num [η, Real.sigmoid_neg, hs]
+  have hu : interior.workingResponse 0 η = η := by
+    funext i
+    rw [Transect.workingResponse, hy, hn, hw]
+    fin_cases i <;> norm_num [η, Real.sigmoid_neg, hs]
+  have hV : interior.workingCovariance 0 η 0 = !![4 / 3, 0; 0, 4 / 3] := by
+    ext i k
+    fin_cases i <;> fin_cases k <;> norm_num [Transect.workingCovariance, hw, Matrix.diagonal]
+  have hX : interior.timeDesign = !![1, -1; 1, 0] := design
+  change (interior.directionalSelectionTest 0 η 0 (fun _ => 0)).map _ = _
+  rw [Transect.directionalSelectionTest, hf, hu, hV, hX]
+  norm_num [hp, η, glsEstimator, glsMatrix, Matrix.inv_def, Matrix.adjugate_fin_two,
+    Matrix.det_fin_two, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+    Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail] <;> ring
+
 -- Dropping below the MAF-specific floor must not silently produce a zero score.
 example : transect.directionalSelectionTest 0 0 0 (fun _ => 1) = none := by
   simp [Transect.directionalSelectionTest]
@@ -119,7 +165,8 @@ example : gwasTailEnrichment (Finset.univ : Finset (Fin 2)) ![1, -3] ![1 / 4, 1 
   have hs : Real.sigmoid (Real.log 3) = 3 / 4 := by
     rw [Real.sigmoid_def, Real.exp_neg, Real.exp_log (by norm_num)]
     norm_num
-  norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_singleton, Finset.filter_insert, h₀, h₁, hs]
+  norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_singleton, Finset.filter_insert,
+    h₀, h₁, hs]
 
 example (r : VariantTest 2) (h : r.z = -8.23) : r.significant := by
   rw [r.significant_iff, h]
