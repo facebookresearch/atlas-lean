@@ -14,6 +14,25 @@ public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 
+/-!
+# The approximate majority network and its deterministic switch
+
+The approximate majority network has three species, two of them competing and one undecided, and
+four reactions in which each competitor catalyses the conversion of the other through the
+undecided state. This module gives that network, the solutions of its mass-action kinetics on
+the simplex of a fixed total count, and the deterministic behaviour of those solutions as a
+wanted statement: conservation, the three equilibria the source names, the amplification of the
+margin and the switch to the initial majority, with the stability of the equilibria.
+
+The stochastic behaviour of the network as a population protocol, and its transformation into
+the cell-cycle switch, are not stated here.
+
+## References
+
+* L. Cardelli and A. Csikász-Nagy, "The cell cycle switch computes approximate majority",
+  *Scientific Reports* 2 (2012) 656, <https://doi.org/10.1038/srep00656>.
+-/
+
 @[expose] public section
 
 namespace WantedExt.Biology.ApproximateMajoritySwitchWanted
@@ -75,7 +94,8 @@ kinetics of `amNetwork` at rate `k` that starts in the simplex of total count `N
   `b t → 0` as `t → ∞`, and symmetrically if `y 0 > x 0`.
 
 Moreover the two pure states are Lyapunov stable in that simplex, while the interior state is
-not.
+not. The list of equilibria is not claimed to be complete: the all-undecided state `(0, 0, N)`
+is one too.
 
 This is the deterministic half of the page: the mass-action ordinary differential equation, its
 three equilibria, the amplification identity and the switch to the initial majority. The page's
@@ -84,9 +104,14 @@ stochastic clauses, which concern the continuous-time Markov chain on counts, th
 `o(√N)` Byzantine agents, are not stated here, nor is the transformation of the network into the
 cell-cycle switch.
 
-Sources: L. Cardelli and A. Csikász-Nagy, "The cell cycle switch computes approximate majority",
-*Scientific Reports* 2 (2012) 656, Results, "AM network", equation (1) and the discussion of its
-equilibria, https://doi.org/10.1038/srep00656. -/
+Source: L. Cardelli and A. Csikász-Nagy, "The cell cycle switch computes approximate majority",
+*Scientific Reports* 2 (2012) 656, https://doi.org/10.1038/srep00656: Results, "AM network",
+equation (1) for the four reactions, and "AM and CC as isolated systems" with Figures 1B and 2
+for the bistability, the two stable pure states and the unstable steady state at equal
+concentrations. The source does not prove the margin identity, the forward invariance of the
+simplex, the convergence to the initial majority, or the Lyapunov stability of the pure states;
+it shows the switching numerically (Figure 1B, row 2), and reads stability off the bifurcation
+diagrams of Figure 2. -/
 theorem_wanted am_deterministic_switch (k N : ℝ) (hk : 0 < k) (hN : 0 < N) :
     (∀ c : ℝ → Species → ℝ, IsAMSolution k c → c 0 ∈ simplex N →
         ∀ t, 0 ≤ t → c t ∈ simplex N) ∧
