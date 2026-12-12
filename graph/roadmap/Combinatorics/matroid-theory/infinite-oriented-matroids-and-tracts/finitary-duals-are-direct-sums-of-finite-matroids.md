@@ -21,5 +21,5 @@ The source reports this result, crediting Las Vergnas and Bean, and does not pro
 ## Sources
 
 - H. Bruhn, R. Diestel, M. Kriesell, R. Pendavingh and P. Wollan, "Axioms for infinite matroids", *Advances in Mathematics* 239 (2013), 18–46, doi:[10.1016/j.aim.2013.01.011](https://doi.org/10.1016/j.aim.2013.01.011); read in [arXiv:1003.3919v3](https://arxiv.org/abs/1003.3919v3), whose numbering is used, the published text not having been checked: the Introduction, for the cocircuits of an infinite uniform matroid of rank $k$, and Section 2.1, for the characterisation itself.
-- M. Las Vergnas, "Sur la dualité en théorie des matroïdes", *Lecture Notes in Mathematics* 211 (1971), 67–85 (not consulted).
-- N. R. Bean, "Infinite exchange systems", *Congressus Numerantium* 17 (1976), 115–119 (not consulted).
+- M. Las Vergnas, "Sur la dualité en théorie des matroïdes", in *Théorie des Matroïdes*, Lecture Notes in Mathematics 211 (1971), 67–85 (not consulted).
+- D. W. T. Bean, "A connected finitary co-finitary matroid is finite", *Proceedings of the Seventh Southeastern Conference on Combinatorics, Graph Theory and Computing*, Congressus Numerantium 17 (1976), 115–119 (not consulted).
