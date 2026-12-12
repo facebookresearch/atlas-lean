@@ -27,6 +27,7 @@ Condition 1 is robustness of the set $F$, in the sense of Boocher and Robeva.
 
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md). In §4, Lemmas 4.2–4.3 and the necessity proof use reductions of pairs of minors to rule out a variable shared by a top and a bottom entry in different columns (v2, pp. 8–11).
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md). For sufficiency, Boocher and Robeva use the universal Gröbner basis of maximal minors of a generic two-row matrix: pairwise coprimality permits the generic reductions to be carried over by substituting the monomial entries (§4, v2, p. 11).
+- Boocher–Robeva, proof of Thm 4.1 (v2, pp. 8–11): pairwise coprimality and positive degree mean no term of another minor divides a term of the omitted minor, which gives minimal generation.
 
 ## Expansion
 
