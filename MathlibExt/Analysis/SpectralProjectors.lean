@@ -17,6 +17,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Eigenspace.Zero
+import Mathlib.Tactic.Abel
 
 
 /-!
@@ -601,4 +602,100 @@ public theorem spectral_projectors {n : Type*} [Fintype n] [DecidableEq n] (A : 
     · simpa only [star_star] using hv
     · simpa only [star_star] using hnorm
   · exact hleast
+/-- **Spectral decomposition of a complex square matrix.** Let `A` act by column
+multiplication on the complex vectors indexed by a finite type. Index the summands by the
+distinct roots `λᵢ` of the characteristic polynomial of `A`. The maximal generalized
+eigenspaces form an internal direct sum, and `Pᵢ` is the projector onto the summand at
+`λᵢ` along all the other summands. Put `Dᵢ = (A - λᵢ I) Pᵢ`. Its least positive nilpotency
+exponent is `maxGenEigenspaceIndex` for `A` acting by column multiplication at `λᵢ`: the
+kernel-stabilisation index at which the kernels of powers of `A - λᵢ I` reach the maximal
+generalized eigenspace. Then `A = ∑ᵢ (λᵢ Pᵢ + Dᵢ)`.
+Both `Pᵢ Dⱼ` and `Dⱼ Pᵢ` equal `Dᵢ` when `i = j` and are zero otherwise.
+Also `A Pᵢ = Pᵢ A = λᵢ Pᵢ + Dᵢ`, and for every natural number `k` (including zero),
+`Aᵏ Pᵢ = Pᵢ Aᵏ = (λᵢ I + Dᵢ)ᵏ Pᵢ`.
+
+Given a Jordan presentation, the Jordan-basis clause of `spectral_projectors` identifies
+that kernel-stabilisation index with the size of the largest Jordan block at `λᵢ`.
+
+Source: Yousef Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition,
+SIAM, 2011, §1.8.2, Theorem 1.3 and equations (1.21)–(1.23), pp. 17–18. In (1.21) the book
+prints `δᵢⱼ Pᵢ`; the correct right-hand side is `δᵢⱼ Dᵢ`.
+https://www-users.cse.umn.edu/~saad/eig_book_2ndEd.pdf -/
+public theorem spectral_decomposition {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) :
+    let _ : DecidableEq ℂ := Classical.decEq ℂ
+    let ι := A.charpoly.roots.toFinset
+    let f : Module.End ℂ (n → ℂ) := Matrix.toLinAlgEquiv' A
+    ∃ h : DirectSum.IsInternal (fun i : ι ↦ f.maxGenEigenspace (i : ℂ)),
+      let P : ι → Matrix n n ℂ := fun i ↦
+        Matrix.toLinAlgEquiv'.symm (projector f (fun j : ι ↦ (j : ℂ)) h i)
+      let D : ι → Matrix n n ℂ := fun i ↦ (A - (i : ℂ) • 1) * P i
+      (∀ i : ι, IsLeast {l : ℕ | 0 < l ∧ D i ^ l = 0} (f.maxGenEigenspaceIndex (i : ℂ))) ∧
+      A = (∑ i, ((i : ℂ) • P i + D i)) ∧
+      (∀ i j, P i * D j = (if i = j then D i else 0) ∧
+        D j * P i = (if i = j then D i else 0)) ∧
+      (∀ i, A * P i = P i * A ∧ A * P i = (i : ℂ) • P i + D i) ∧
+      ∀ i (k : ℕ), A ^ k * P i = P i * A ^ k ∧
+        A ^ k * P i = ((i : ℂ) • 1 + D i) ^ k * P i := by
+  classical
+  let ι := A.charpoly.roots.toFinset
+  let f : Module.End ℂ (n → ℂ) := Matrix.toLinAlgEquiv' A
+  obtain ⟨h, _, hrange, horth, hsum, _, _, _, hnil⟩ := spectral_projectors A
+  refine ⟨h, ?_⟩
+  let P : ι → Matrix n n ℂ := fun i ↦
+    Matrix.toLinAlgEquiv'.symm (projector f (fun j : ι ↦ (j : ℂ)) h i)
+  let D : ι → Matrix n n ℂ := fun i ↦ (A - (i : ℂ) • 1) * P i
+  have hsumP : (∑ i, P i) = 1 := hsum
+  have hid (i : ι) : P i * P i = P i := (hrange i).2
+  have hzero (i j : ι) (hij : i ≠ j) : P i * P j = 0 := horth i j hij
+  have hc (i : ι) : Commute A (P i) := by
+    change A * P i = P i * A
+    apply Matrix.toLinAlgEquiv'.injective
+    simpa only [map_mul, P, AlgEquiv.apply_symm_apply] using
+      (commute_projector f (fun j : ι ↦ (j : ℂ)) h i).eq
+  have hAP (i : ι) : A * P i = (i : ℂ) • P i + D i := by
+    simp only [D, sub_mul, smul_mul_assoc, one_mul]
+    abel
+  have hcross (i j : ι) : P i * D j = (if i = j then D i else 0) ∧
+      D j * P i = (if i = j then D i else 0) := by
+    have hshift : P i * (A - (j : ℂ) • 1) = (A - (j : ℂ) • 1) * P i := by
+      simp only [mul_sub, sub_mul, ← (hc i).eq, mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
+    have hl : P i * D j = (A - (j : ℂ) • 1) * (P i * P j) := by
+      dsimp only [D]
+      rw [← mul_assoc, hshift, mul_assoc]
+    have hr : D j * P i = (A - (j : ℂ) • 1) * (P j * P i) := mul_assoc _ _ _
+    by_cases hij : i = j
+    · subst j
+      simpa only [if_pos rfl, hid i] using And.intro hl hr
+    · simpa only [if_neg hij, hzero i j hij, hzero j i hij.symm, mul_zero] using And.intro hl hr
+  change (∀ i : ι, IsLeast {l : ℕ | 0 < l ∧ D i ^ l = 0} (f.maxGenEigenspaceIndex (i : ℂ))) ∧
+    A = (∑ i, ((i : ℂ) • P i + D i)) ∧
+    (∀ i j, P i * D j = (if i = j then D i else 0) ∧
+      D j * P i = (if i = j then D i else 0)) ∧
+    (∀ i, A * P i = P i * A ∧ A * P i = (i : ℂ) • P i + D i) ∧
+    ∀ i (k : ℕ), A ^ k * P i = P i * A ^ k ∧
+      A ^ k * P i = ((i : ℂ) • 1 + D i) ^ k * P i
+  refine ⟨hnil, ?_, hcross, fun i ↦ ⟨(hc i).eq, hAP i⟩, ?_⟩
+  · calc
+      A = A * (∑ i, P i) := by rw [hsumP, mul_one]
+      _ = ∑ i, ((i : ℂ) • P i + D i) := by simp only [Finset.mul_sum, hAP]
+  · intro i k
+    refine ⟨((hc i).pow_left k).eq, ?_⟩
+    let B : Matrix n n ℂ := (i : ℂ) • 1 + D i
+    have hleft : P i * B = (i : ℂ) • P i + D i := by
+      simp only [B, mul_add, mul_smul_comm, mul_one, (hcross i i).1, if_pos rfl]
+    have hright : B * P i = (i : ℂ) • P i + D i := by
+      simp only [B, add_mul, smul_mul_assoc, one_mul, (hcross i i).2, if_pos rfl]
+    have hAB : A * P i = P i * B := (hAP i).trans hleft.symm
+    have hPB : P i * B = B * P i := hleft.trans hright.symm
+    change A ^ k * P i = B ^ k * P i
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      calc
+        A ^ (k + 1) * P i = A ^ k * (A * P i) := by rw [pow_succ, mul_assoc]
+        _ = (A ^ k * P i) * B := by rw [hAB, mul_assoc]
+        _ = (B ^ k * P i) * B := by rw [ih]
+        _ = B ^ (k + 1) * P i := by rw [mul_assoc, hPB, ← mul_assoc, pow_succ]
+
 end MathlibExt.Analysis.SpectralProjectors
