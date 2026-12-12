@@ -62,10 +62,9 @@ coexistence state exists. -/
 theorem sourceFixedPoint_neg_fast : fastParams.sourceFixedPoint = -1 / 9 := by
   norm_num [Parameters.sourceFixedPoint, fastParams]
 
-/-- At the low motility extinction is linearly unstable: the determinant is negative. -/
-theorem originDeterminant_neg_slow : ¬ 0 < slowParams.originDeterminant := by
-  rw [hypotheses_slow.originDeterminant_pos_iff, criticalMotility_slow]
-  norm_num [slowParams]
+/-- At the low motility extinction is linearly unstable: the determinant is `-1/4`. -/
+theorem originDeterminant_neg_slow : slowParams.originDeterminant = -1 / 4 := by
+  norm_num [Parameters.originDeterminant, slowParams]
 
 /-- At the high motility extinction is linearly stable: positive determinant, negative
 trace. -/

@@ -39,7 +39,7 @@ the fixed point is positive exactly below the **critical motility**
 * `criticalMotility`, `sourceFixedPoint`, `sinkFixedPoint`: `ν_c` and the coexistence fixed
   point.
 * `originDeterminant`, `originTrace`: the determinant and the trace of the linearization at
-  extinction.
+  extinction, as the source's Supplementary equation (S35) gives them.
 
 ## Main results
 
@@ -48,7 +48,7 @@ the fixed point is positive exactly below the **critical motility**
 * `sourceFixedPoint_pos_iff`, `sourceFixedPoint_eq_zero_iff`: the coexistence fixed point is
   positive exactly for `ν < ν_c`, and collides with extinction at `ν = ν_c`.
 * `originDeterminant_pos_iff` and `originTrace_neg`: extinction is linearly stable exactly for
-  `ν > ν_c`, which is the exchange of stability.
+  `ν > ν_c`.
 
 The global attraction statements are in
 `WantedExt.Biology.Ecology.MotilitySourceSinkWanted`.
@@ -112,14 +112,16 @@ noncomputable def sinkFixedPoint : ℝ := P.ν / (P.ν + P.δ) * P.sourceFixedPo
 /-- **The determinant of the linearization at extinction**,
 `det = δ(δ - r) + ν(2δ - r)`.
 
-Source: V. Piskovsky and N. M. Oliveira, *Nat. Commun.* 14 (2023), 5584, equations (4) and
-(6); the linearization is computed here. -/
+Source: V. Piskovsky and N. M. Oliveira, *Nat. Commun.* 14 (2023), 5584, Supplementary
+Information, proof of Theorem 1, equation (S35) (the Jacobian of the system, with its trace
+and determinant at the origin). -/
 def originDeterminant : ℝ := P.δ * (P.δ - P.r) + P.ν * (2 * P.δ - P.r)
 
 /-- **The trace of the linearization at extinction**, `tr = r - 2δ - 2ν`.
 
-Source: V. Piskovsky and N. M. Oliveira, *Nat. Commun.* 14 (2023), 5584, equations (4) and
-(6); the linearization is computed here. -/
+Source: V. Piskovsky and N. M. Oliveira, *Nat. Commun.* 14 (2023), 5584, Supplementary
+Information, proof of Theorem 1, equation (S35) (the Jacobian of the system, with its trace
+and determinant at the origin). -/
 def originTrace : ℝ := P.r - 2 * P.δ - 2 * P.ν
 
 end Parameters
@@ -240,12 +242,13 @@ theorem originTrace_neg : P.originTrace < 0 := by
   simp only [Parameters.originTrace]
   linarith
 
-/-- **Extinction is linearly stable exactly above the critical motility.** The determinant of
-the linearization at the origin is positive exactly for `ν > ν_c`, and its trace is always
-negative, so the two fixed points exchange stability at `ν_c`.
+/-- **The determinant of the linearization at extinction is positive exactly above the
+critical motility.** With `originTrace_neg`, extinction is linearly stable exactly for
+`ν > ν_c`; the source's Supplementary Theorem 1 reads this as the exchange of stability at
+`ν_c`.
 
-Source: V. Piskovsky and N. M. Oliveira, *Nat. Commun.* 14 (2023), 5584, equation (6); the
-linearization is computed here. -/
+Source: V. Piskovsky and N. M. Oliveira, *Nat. Commun.* 14 (2023), 5584, equation (6) and
+Supplementary Information, Theorem 1 with equation (S35). -/
 theorem originDeterminant_pos_iff : 0 < P.originDeterminant ↔ P.criticalMotility < P.ν := by
   rw [Parameters.originDeterminant, Parameters.criticalMotility,
     div_lt_iff₀ hP.two_δ_sub_r_pos]
