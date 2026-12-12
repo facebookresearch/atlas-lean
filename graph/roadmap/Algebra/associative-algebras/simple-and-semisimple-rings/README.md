@@ -24,6 +24,7 @@ work over an algebraically closed field.
 - [Every module over a semisimple ring is semisimple](../../modules/simple-and-semisimple-modules/modules-over-a-semisimple-ring.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
+- [Subring covers of finite matrix rings](subring-covers-of-finite-matrix-rings/README.md)
 
 ## Finite group algebras
 
