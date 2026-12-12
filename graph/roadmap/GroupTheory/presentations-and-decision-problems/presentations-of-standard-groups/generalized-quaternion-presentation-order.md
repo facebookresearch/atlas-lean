@@ -8,11 +8,13 @@ $$
 
 the group with generators $a,b$ and relators $a^{2^{n-1}}$, $a^{2^{n-2}}b^{-2}$ and $bab^{-1}a$. Then $Q_n$ has order $2^n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group given by generators and relations](../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
 
