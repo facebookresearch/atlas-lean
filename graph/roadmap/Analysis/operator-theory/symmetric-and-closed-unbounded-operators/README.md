@@ -10,6 +10,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [Closable operator and its closure](closable-operator-and-closure.md)
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](graph-norm-and-smallest-closed-extension.md)
 - [Closedness of the adjoint, and the closure as the double adjoint](adjoint-is-closed-and-closure-is-double-adjoint.md)
+- [Adjoint domain for an unbounded complex spectral integral](adjoint-domain-for-an-unbounded-complex-spectral-integral.md)
 - [Adjoint and closure of the inverse of a densely defined operator](adjoint-and-closure-of-the-inverse.md)
 - [Essentially self-adjoint operator and core](essentially-self-adjoint-operator-and-core.md)
 - [An essentially self-adjoint operator has exactly one self-adjoint extension](essentially-self-adjoint-unique-extension.md)
