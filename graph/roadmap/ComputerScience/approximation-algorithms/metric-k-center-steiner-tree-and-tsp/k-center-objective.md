@@ -1,6 +1,6 @@
 # The k-center objective
 
-Let $\alpha$ be a type, let $d:\alpha\times\alpha\to\mathbb R_{\ge0}$ be any nonnegative cost function, let $V\subseteq\alpha$ be finite, and let $k\in\mathbb N$. For a finite center set $S\subseteq V$, its radius is
+Let $\alpha$ be a set, let $d:\alpha\times\alpha\to\mathbb R_{\ge0}$ be any nonnegative cost function, let $V\subseteq\alpha$ be finite, and let $k\in\mathbb N$. For a finite center set $S\subseteq V$, its radius is
 
 $$
 r(S)=\max_{v\in V}\min_{c\in S} d(v,c),
@@ -18,7 +18,7 @@ The empty center set is admissible, so this definition also covers the budget $k
 
 ## Remarks
 
-The source's claims beyond the statement above. The [radius](radius.md) and its finite-bound characterization have separate pages, as do existence of [optimal centers](exists-optimal-centers.md) and monotonicity in the center budget. The usual metric $k$-center problem additionally imposes zero diagonal, symmetry, and the triangle inequality; these [pseudometric laws](has-pseudometric-laws.md) do not require distinct points to have positive distance.
+The source's claims beyond the statement above. The [radius](radius.md) and its [finite-bound characterization](radius-le-iff.md) have separate pages, as do existence of [optimal centers](exists-optimal-centers.md) and [monotonicity in the center budget](optimum-antitone.md). The usual metric $k$-center problem additionally imposes zero diagonal, symmetry, and the triangle inequality; these [pseudometric laws](has-pseudometric-laws.md) do not require distinct points to have positive distance.
 
 ## Sources
 
