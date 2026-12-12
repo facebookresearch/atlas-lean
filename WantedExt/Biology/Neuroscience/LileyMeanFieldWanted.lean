@@ -22,18 +22,18 @@ Statements about the model of `Domains.Biology.Neuroscience.LileyMeanField` on t
   dependence on the data of the weak solutions, which form a continuous semigroup for a
   time-independent input;
 * `exists_unique_strongSolution`: the strong solutions;
-* `solution_stays_in_cones`, `bioRegion_subset_weakPhaseSet`, `bioRegion_subset_strongPhaseSet`,
-  `weakPhaseSet_nonempty`, `weakPhaseSet_isSeqClosed`, `weakPhaseSet_positivelyInvariant` and their
-  strong versions: the biophysical invariance and the phase sets `D_w` and `D_s`;
+* `solution_stays_in_cones`, `weakPhaseSet_spec`, `strongPhaseSet_spec`: the biophysical
+  invariance, and the phase sets `D_w` and `D_s` (they contain `D_Bio`, and are nonempty, closed and
+  positively invariant);
 * `exists_absorbingSet_weak`, `exists_absorbingSet_strong`: bounded absorbing sets under the
   hypotheses `Params.AbsorbingHyp`, which the ranges of Table 1 satisfy
   (`Params.absorbingHyp_of_ranges`);
 * `exists_noncompact_equilibria`: parameters and an input for which the set of equilibria is
   noncompact and there is no compact global attractor.
 
-The page reads the input of the absorbing-set theorem as `g ∈ L^∞(0, ∞; D_g)`; since the semigroup
-needs a time-independent input, the statements take `g` independent of time, bounded and in the cone
-`D_g`.
+The page reads the input of the absorbing-set theorems as `g ∈ L^∞(0, ∞; D_g)`. The semigroup, the
+phase sets, the absorbing sets and the attractor are stated for a time-independent input `g` in the
+cone `D_g ⊆ L²(Ω)`, a special case of it (a constant function of time is in `L^∞(0, ∞; L²(Ω))`).
 
 ## References
 
@@ -52,10 +52,10 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open MathlibExt.Analysis.PDE.CylinderSobolev
 open Domains.Biology.Neuroscience.LileyMeanField
 
-/-- **Existence and uniqueness of weak solutions.** For parameters in their ranges, `T > 0`, an
-input `g ∈ L²(0, T; L²(Ω))` and weak initial data `v₀, i₀, i₀', w₀', w₀` (`L²`, `L²`, `L²`, `L²`,
-`H¹_per`), there is an `Ω`-periodic weak solution of the initial value problem on `[0, T]`, and any
-two weak solutions agree almost everywhere on `(0, T) × Ω`.
+/-- **Existence and uniqueness of weak solutions.** For valid parameters (`Params.IsValid`), `T >
+0`, an input `g ∈ L²(0, T; L²(Ω))` and weak initial data `v₀, i₀, i₀', w₀', w₀` (`L²`, `L²`, `L²`,
+`L²`, `H¹_per`), there is an `Ω`-periodic weak solution of the initial value problem on `[0, T]`,
+and any two weak solutions agree almost everywhere on `(0, T) × Ω`.
 
 Source: Shirani–Haddad–de la Llave (2017), Theorem 4.5. -/
 public theorem_wanted exists_unique_weakSolution (p : Params) (hp : p.IsValid) (T : ℝ) (hT : 0 < T)
@@ -64,10 +64,10 @@ public theorem_wanted exists_unique_weakSolution (p : Params) (hp : p.IsValid) (
     ∃ s : Solution, IsWeakSolution p T g u₀ s ∧
       ∀ s' : Solution, IsWeakSolution p T g u₀ s' → s.AEEq p.per T s'
 
-/-- **Continuous dependence on the data.** For parameters in their ranges, `T > 0`, an input
-`g ∈ L²(0, T; L²(Ω))` and weak initial data `u₀`, for every `ε > 0` there is `δ > 0` such that for
-weak initial data `u₁` at distance less than `δ` from `u₀`, the states at every time `t ∈ [0, T]` of
-any weak solutions from `u₀` and from `u₁` are at distance less than `ε`.
+/-- **Continuous dependence on the data.** For valid parameters (`Params.IsValid`), `T > 0`, an
+input `g ∈ L²(0, T; L²(Ω))` and weak initial data `u₀`, for every `ε > 0` there is `δ > 0` such that
+for weak initial data `u₁` at distance less than `δ` from `u₀`, the states at every time `t ∈ [0,
+T]` of any weak solutions from `u₀` and from `u₁` are at distance less than `ε`.
 
 Source: Shirani–Haddad–de la Llave (2017), Section 4 and Proposition 5.1 (the weak solution
 operators are continuous on the phase space). -/
@@ -79,7 +79,7 @@ public theorem_wanted weakSolution_continuousDependence (p : Params) (hp : p.IsV
       ∀ s₀ s₁ : Solution, IsWeakSolution p T g u₀ s₀ → IsWeakSolution p T g u₁ s₁ →
         ∀ t ∈ Icc (0 : ℝ) T, State.edist p.per (s₀.state t) (s₁.state t) < ε
 
-/-- **The weak solution operators form a semigroup.** For parameters in their ranges, a
+/-- **The weak solution operators form a semigroup.** For valid parameters (`Params.IsValid`), a
 time-independent input `g ∈ L²(Ω)` and a weak solution `s` from weak initial data `u₀` on `[0, T]`,
 the state `s(t₀)` is weak data at every `t₀ ∈ [0, T)` and the solution `s` shifted by `t₀` is a weak
 solution on `[0, T - t₀]` from `s(t₀)`.
@@ -92,9 +92,9 @@ public theorem_wanted weakSolution_semigroup (p : Params) (hp : p.IsValid) (T : 
     (s.state t₀).IsWeakData p.per ∧
       IsWeakSolution p (T - t₀) (constInput g) (s.state t₀) (s.shift t₀)
 
-/-- **The weak solutions are continuous in the phase space.** For parameters in their ranges, a
-time-independent input `g ∈ L²(Ω)` and a weak solution `s` on `[0, T]`, the state `s(t)` is
-continuous in `t ∈ [0, T]` for the distance of `L² × L² × L² × H¹_per × L²`.
+/-- **The weak solutions are continuous in the phase space.** For valid parameters
+(`Params.IsValid`), a time-independent input `g ∈ L²(Ω)` and a weak solution `s` on `[0, T]`, the
+state `s(t)` is continuous in `t ∈ [0, T]` for the distance of `L² × L² × L² × H¹_per × L²`.
 
 Source: Shirani–Haddad–de la Llave (2017), Section 4 and Proposition 5.1. -/
 public theorem_wanted weakSolution_state_continuous (p : Params) (hp : p.IsValid) (T : ℝ)
@@ -103,9 +103,9 @@ public theorem_wanted weakSolution_state_continuous (p : Params) (hp : p.IsValid
     (t₀ : ℝ) (ht₀ : t₀ ∈ Icc (0 : ℝ) T) :
     Tendsto (fun t => State.edist p.per (s.state t) (s.state t₀)) (𝓝[Icc 0 T] t₀) (𝓝 0)
 
-/-- **Existence and uniqueness of strong solutions.** For parameters in their ranges, `T > 0`, an
-input `g ∈ L²(0, T; L²(Ω))` and strong initial data (`w₀ ∈ H²_per`, `w₀' ∈ H¹_per`), there is an
-`Ω`-periodic strong solution on `[0, T]`, and any two strong solutions agree almost everywhere on
+/-- **Existence and uniqueness of strong solutions.** For valid parameters (`Params.IsValid`), `T >
+0`, an input `g ∈ L²(0, T; L²(Ω))` and strong initial data (`w₀ ∈ H²_per`, `w₀' ∈ H¹_per`), there is
+an `Ω`-periodic strong solution on `[0, T]`, and any two strong solutions agree almost everywhere on
 `(0, T) × Ω`.
 
 Source: Shirani–Haddad–de la Llave (2017), Theorem 4.7. -/
@@ -116,7 +116,7 @@ public theorem_wanted exists_unique_strongSolution (p : Params) (hp : p.IsValid)
     ∃ s : Solution, IsStrongSolution p T g u₀ s ∧
       ∀ s' : Solution, IsStrongSolution p T g u₀ s' → s.AEEq p.per T s'
 
-/-- **Biophysical invariance.** For parameters in their ranges, `T > 0`, an input
+/-- **Biophysical invariance.** For valid parameters (`Params.IsValid`), `T > 0`, an input
 `g ∈ L²(0, T; L²(Ω))` with `g(t) ≥ 0` almost everywhere on `Ω` for almost every `t`, and weak
 initial data in the biophysical region `D_Bio`, every weak solution on `[0, T]` has `w ≥ 0` and
 `(i, ∂ₜ i) ∈ D_i` almost everywhere on `Ω` at every time `t ∈ [0, T]`.
@@ -131,93 +131,66 @@ public theorem_wanted solution_stays_in_cones (p : Params) (hp : p.IsValid) (T :
     ∀ t ∈ Icc (0 : ℝ) T, (∀ Y, ∀ᵐ x ∂volume.restrict (cell p.per), 0 ≤ s.w Y t x) ∧
       synapticCone p (fun Y X => s.i Y X t) (fun Y X => s.di Y X t)
 
-/-- **The biophysical region lies in the weak phase set.** For parameters in their ranges and a
-time-independent input `g` in the cone `D_g`, the weak initial data in `D_Bio` are in `D_w`.
-
-Source: Shirani–Haddad–de la Llave (2017), Remark 5.7 and (5.25). -/
-public theorem_wanted bioRegion_subset_weakPhaseSet (p : Params) (hp : p.IsValid)
-    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) (u₀ : State) (hu : u₀.IsWeakData p.per)
-    (hbio : bioRegion p u₀) : u₀ ∈ weakPhaseSet p g
-
-/-- **The biophysical region with strong data lies in the strong phase set.** For parameters in
-their ranges and a time-independent input `g` in the cone `D_g`, the strong initial data in `D_Bio`
-are in `D_s`.
-
-Source: Shirani–Haddad–de la Llave (2017), Remark 5.7 and (5.25). -/
-public theorem_wanted bioRegion_subset_strongPhaseSet (p : Params) (hp : p.IsValid)
-    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) (u₀ : State) (hu : u₀.IsStrongData p.per)
-    (hbio : bioRegion p u₀) : u₀ ∈ strongPhaseSet p g
-
-/-- **The weak phase set is nonempty.** For parameters in their ranges and a time-independent input
-`g` in the cone `D_g`, `D_w` is nonempty.
-
-Source: Shirani–Haddad–de la Llave (2017), Remark 5.7 and (5.25). -/
-public theorem_wanted weakPhaseSet_nonempty (p : Params) (hp : p.IsValid)
-    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) : (weakPhaseSet p g).Nonempty
-
-/-- **The weak phase set is closed.** For parameters in their ranges and a time-independent input
-`g` in the cone `D_g`, `D_w` is closed in the phase space `L² × L² × L² × H¹_per × L²`.
+/-- **The weak phase set.** For valid parameters (`Params.IsValid`) and a time-independent input
+`g` in the cone `D_g` (the page's `g ∈ L²(0, ∞; D_g)` read as time independent, as needed for the
+semigroup), the weak initial data in `D_Bio` are in `D_w`, `D_w` is nonempty, closed in the phase
+space `L² × L² × L² × H¹_per × L²`, and positively invariant: the state at every time of a weak
+solution that starts in `D_w` is in `D_w`.
 
 Source: Shirani–Haddad–de la Llave (2017), Remark 5.7 and (5.25), with Propositions 5.1 and 5.2. -/
-public theorem_wanted weakPhaseSet_isSeqClosed (p : Params) (hp : p.IsValid)
-    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) :
-    IsSeqClosedStates p.per (weakPhaseSet p g)
+public theorem_wanted weakPhaseSet_spec (p : Params) (hp : p.IsValid) (g : Pop → Pop → E 2 → ℝ)
+    (hg : inputCone p.per g) :
+    (∀ u₀ : State, u₀.IsWeakData p.per → bioRegion p u₀ → u₀ ∈ weakPhaseSet p g) ∧
+      (weakPhaseSet p g).Nonempty ∧ IsSeqClosedStates p.per (weakPhaseSet p g) ∧
+      ∀ u₀ ∈ weakPhaseSet p g, ∀ T : ℝ, 0 < T → ∀ s : Solution,
+        IsWeakSolution p T (constInput g) u₀ s → ∀ t ∈ Icc (0 : ℝ) T,
+          s.state t ∈ weakPhaseSet p g
 
-/-- **The weak phase set is positively invariant.** For parameters in their ranges and a
-time-independent input `g` in the cone `D_g`, the state at every time of a weak solution that starts
-in `D_w` is in `D_w`.
+/-- **The strong phase set.** For valid parameters (`Params.IsValid`) and a time-independent input
+`g` in the cone `D_g`, the strong initial data in `D_Bio` are in `D_s`, `D_s` is nonempty, closed
+in the phase space of strong data (`State.IsStrongData`), and positively invariant under strong
+solutions.
 
-Source: Shirani–Haddad–de la Llave (2017), Remark 5.7 and (5.25). -/
-public theorem_wanted weakPhaseSet_positivelyInvariant (p : Params) (hp : p.IsValid)
-    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) (u₀ : State) (hu : u₀ ∈ weakPhaseSet p g)
-    (T : ℝ) (hT : 0 < T) (s : Solution) (hs : IsWeakSolution p T (constInput g) u₀ s)
-    (t : ℝ) (ht : t ∈ Icc (0 : ℝ) T) : s.state t ∈ weakPhaseSet p g
-
-/-- **The strong phase set is nonempty, closed and positively invariant.** For parameters in their
-ranges and a time-independent input `g` in the cone `D_g`, `D_s` is nonempty, closed in the phase
-space of strong data (`State.IsStrongData`) and positively invariant under strong solutions.
-
-Source: Shirani–Haddad–de la Llave (2017), Remark 5.7 and (5.25). -/
-public theorem_wanted strongPhaseSet_nonempty_isSeqClosed_positivelyInvariant (p : Params)
-    (hp : p.IsValid) (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) :
-    (strongPhaseSet p g).Nonempty ∧ IsSeqClosedStates p.per (strongPhaseSet p g) ∧
+Source: Shirani–Haddad–de la Llave (2017), Remark 5.7 and (5.25), with Propositions 5.1 and 5.2. -/
+public theorem_wanted strongPhaseSet_spec (p : Params) (hp : p.IsValid) (g : Pop → Pop → E 2 → ℝ)
+    (hg : inputCone p.per g) :
+    (∀ u₀ : State, u₀.IsStrongData p.per → bioRegion p u₀ → u₀ ∈ strongPhaseSet p g) ∧
+      (strongPhaseSet p g).Nonempty ∧ IsSeqClosedStates p.per (strongPhaseSet p g) ∧
       ∀ u₀ ∈ strongPhaseSet p g, ∀ T : ℝ, 0 < T → ∀ s : Solution,
         IsStrongSolution p T (constInput g) u₀ s → ∀ t ∈ Icc (0 : ℝ) T,
           s.state t ∈ strongPhaseSet p g
 
-/-- **A bounded absorbing set for the weak solutions.** For parameters in their ranges, a
-time-independent bounded input `g` in the cone `D_g`, and `θ` with `Params.AbsorbingHyp p θ`
-(`θ > 2 γ_min^{-3}` and the two inequalities (i) and (ii)), the semigroup of the weak solutions on
-the weak phase set `D_w` has a bounded absorbing set.
+/-- **A bounded absorbing set for the weak solutions.** For valid parameters (`Params.IsValid`), a
+time-independent input `g` in the cone `D_g` and `θ` with `Params.AbsorbingHyp p θ`, that is,
+`θ > 2 γ_min^{-3}`, `(4/3) θ e² Υ_EE² γ_max (ν Λ_EE)^{-3} < 1` and
+`(4/3) θ e² Υ_EI² γ_max (ν Λ_EI)^{-3} < 1`, the semigroup of the weak solutions on the weak phase
+set `D_w` has a bounded absorbing set. A time-independent `g ∈ D_g ⊆ L²(Ω)` is a special case of the
+input `g ∈ L^∞(0, ∞; D_g)` of the theorem; the time-independent case is what the semigroup needs.
 
 Source: Shirani–Haddad–de la Llave (2017), Theorem 6.2. -/
 public theorem_wanted exists_absorbingSet_weak (p : Params) (hp : p.IsValid)
-    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g)
-    (hgb : ∃ C : ℝ, ∀ Y X, ∀ᵐ x ∂volume.restrict (cell p.per), |g Y X x| ≤ C) (θ : ℝ)
-    (hθ : p.AbsorbingHyp θ) :
+    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) (θ : ℝ) (hθ : p.AbsorbingHyp θ) :
     ∃ B₀ : Set State, IsAbsorbingSet p.per (fun T u s => IsWeakSolution p T (constInput g) u s)
       (weakPhaseSet p g) B₀
 
 /-- **A bounded absorbing set for the strong solutions.** Under the hypotheses of
-`exists_absorbingSet_weak`, the semigroup of the strong solutions on the strong phase set `D_s`
-has a bounded absorbing set.
+`exists_absorbingSet_weak` (`g` time independent, a special case of the input of the theorem), the
+semigroup of the strong solutions on the strong phase set `D_s` has a bounded absorbing set.
 
 Source: Shirani–Haddad–de la Llave (2017), Theorem 6.3. -/
 public theorem_wanted exists_absorbingSet_strong (p : Params) (hp : p.IsValid)
-    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g)
-    (hgb : ∃ C : ℝ, ∀ Y X, ∀ᵐ x ∂volume.restrict (cell p.per), |g Y X x| ≤ C) (θ : ℝ)
-    (hθ : p.AbsorbingHyp θ) :
+    (g : Pop → Pop → E 2 → ℝ) (hg : inputCone p.per g) (θ : ℝ) (hθ : p.AbsorbingHyp θ) :
     ∃ B₀ : Set State, IsAbsorbingSet p.per (fun T u s => IsStrongSolution p T (constInput g) u s)
       (strongPhaseSet p g) B₀
 
-/-- **No compact global attractor in general.** There are parameters in their ranges and a
-bounded input `g`, independent of time, for which the set of equilibria in the weak phase set is
-not compact, and the semigroup of the weak solutions on the weak phase set has no compact global
+/-- **No compact global attractor in general.** There are valid parameters and a bounded input `g`
+in the cone `D_g`, independent of time, for which the set of equilibria in the weak phase set is not
+compact, and the semigroup of the weak solutions on the weak phase set has no compact global
 attractor.
 
 Source: Shirani–Haddad–de la Llave (2017), Theorem 7.5 and the discussion after it. -/
 public theorem_wanted exists_noncompact_equilibria :
-    ∃ p : Params, p.IsValid ∧ ∃ g : Pop → Pop → E 2 → ℝ, (∀ Y X, MemL2 p.per (g Y X)) ∧
+    ∃ p : Params, p.IsValid ∧ ∃ g : Pop → Pop → E 2 → ℝ, inputCone p.per g ∧
       (∃ C : ℝ, ∀ Y X, ∀ᵐ x ∂volume.restrict (cell p.per), |g Y X x| ≤ C) ∧
       ¬ IsSeqCompactStates p.per {u | u ∈ weakPhaseSet p g ∧ IsEquilibrium p g u} ∧
       ¬ ∃ A : Set State, IsCompactGlobalAttractor p g (weakPhaseSet p g) A

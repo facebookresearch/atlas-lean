@@ -46,16 +46,13 @@ with the sigmoids `f_X(u) = F_X / (1 + exp (-√2 (u - μ_X) / σ_X))`.
 
 ## Main definitions
 
-* `Params`, `Params.IsValid`, `Params.f`: the parameters, their ranges and the firing rates.
-* `State`, `State.edist`: the phase space `L²×L²×L²×H¹_per×L²` of the weak solutions (and the
-  strong one) with its distance.
-* `Solution`, `IsWeakSolution`, `IsStrongSolution`, `Solution.state`, `Solution.shift`: the
-  solution notions.
-* `inputCone`, `synapticCone`, `waveRegion`, `bioRegion`: the sets `D_g`, `D_i`, `D_w⁰` and
-  `D_Bio` of the source.
-* `weakPhaseSet`, `strongPhaseSet`: the sets `D_w` and `D_s` of initial data whose solutions keep
-  `i ≥ 0` and `w ≥ 0`.
-* `IsAbsorbingSet`, `IsEquilibrium`, `IsCompactGlobalAttractor`.
+* `Params`, `Params.IsValid`, `Params.f`: the parameters, their positivity and signs, and the firing
+  rates. * `State`, `State.edist`: the phase space `L²×L²×L²×H¹_per×L²` of the weak solutions (and
+  the strong one) with its distance. * `Solution`, `IsWeakSolution`, `IsStrongSolution`,
+  `Solution.state`, `Solution.shift`: the solution notions. * `inputCone`, `synapticCone`,
+  `waveRegion`, `bioRegion`: the sets `D_g`, `D_i`, `D_w⁰` and `D_Bio` of the source. *
+  `weakPhaseSet`, `strongPhaseSet`: the sets `D_w` and `D_s` of initial data whose solutions keep `i
+  ≥ 0` and `w ≥ 0`. * `IsAbsorbingSet`, `IsEquilibrium`, `IsCompactGlobalAttractor`.
 
 ## References
 
@@ -109,9 +106,9 @@ structure Params where
   /-- The decay scales `Λ_Y` of the cortico-cortical connectivities. -/
   Λ : Pop → ℝ
 
-/-- The ranges of the parameters: the period, the velocity and all the time constants, rates,
-gains and numbers of connections are positive, and the reversal potentials `V_EX` are positive and
-`V_IX` negative. -/
+/-- The **valid parameters** (positivity and signs): the period, the velocity and all the time
+constants, rates, gains and numbers of connections are positive, and the reversal potentials `V_EX`
+are positive and `V_IX` negative. -/
 structure Params.IsValid (p : Params) : Prop where
   /-- `per > 0`. -/
   per_pos : 0 < p.per
@@ -131,11 +128,11 @@ structure Params.IsValid (p : Params) : Prop where
 noncomputable def Params.f (p : Params) (X : Pop) (u : ℝ) : ℝ :=
   p.F X / (1 + Real.exp (-(Real.sqrt 2 * (u - p.μ X) / p.σ X)))
 
-/-- The firing rate is positive for parameters in their ranges. -/
+-- The firing rate is positive for valid parameters.
 theorem Params.f_pos {p : Params} (hp : p.IsValid) (X : Pop) (u : ℝ) : 0 < p.f X u :=
   div_pos (hp.pop_pos X).2.1 (by positivity)
 
-/-- The firing rate is less than its maximum `F_X` for parameters in their ranges. -/
+-- The firing rate is less than its maximum `F_X` for valid parameters.
 theorem Params.f_lt {p : Params} (hp : p.IsValid) (X : Pop) (u : ℝ) : p.f X u < p.F X := by
   unfold Params.f
   exact div_lt_self (hp.pop_pos X).2.1 (by linarith [Real.exp_pos (-(Real.sqrt 2 * (u - p.μ X) /
@@ -213,7 +210,7 @@ noncomputable def State.enorm (per : ℝ) (u : State) : ℝ≥0∞ :=
   ∑ X, perNorm per 0 (u.v X) + ∑ Y, ∑ X, (perNorm per 0 (u.i Y X) + perNorm per 0 (u.di Y X)) +
     ∑ Y, (perNorm per 1 (u.w Y) + perNorm per 0 (u.dw Y))
 
-/-- The zero state has norm `0`. -/
+-- The zero state has norm `0`.
 theorem State.enorm_zero (per : ℝ) : State.zero.enorm per = 0 := by
   simp [State.enorm, State.zero, perNorm, sobolevNorm_zero]
 
@@ -328,18 +325,23 @@ def Solution.SolvesWWeak (p : Params) (T : ℝ) (s : Solution) (u₀ : State) : 
 the initial data `u₀` (Definition 4.2 of the source). The potentials `v` and the synaptic
 activities `i` and `di` are `H¹(0, T; L²(Ω))`, `v` and `i` solve their equations almost
 everywhere, `w ∈ L²(0, T; H¹_per(Ω))` has `∂ₜ w ∈ L²(0, T; L²(Ω))` and the weak form of its
-equation, and the initial values are those of `u₀`. -/
+equation, and the initial values are those of `u₀`. The continuity `w ∈ C([0, T]; H¹_per(Ω))` and
+`∂ₜ w ∈ C([0, T]; L²(Ω))` of Proposition 4.6 (4.40) is required, so that `w` and `∂ₜ w` have a
+value in the phase space at every time `t`. -/
 def IsWeakSolution (p : Params) (T : ℝ) (g : Pop → Pop → ℝ → E 2 → ℝ) (u₀ : State)
     (s : Solution) : Prop :=
   (∀ X, IsH1L2 p.per T (s.v X) (s.dv X)) ∧
     (∀ Y X, IsH1L2 p.per T (s.i Y X) (s.di Y X) ∧ IsH1L2 p.per T (s.di Y X) (s.ddi Y X)) ∧
     (∀ Y, (∀ᵐ t ∂volume.restrict (Ioo 0 T), MemPer p.per 1 (s.w Y t)) ∧
-      MemLqSobolev 2 1 2 T (cell p.per) (s.w Y) ∧ IsH1L2 p.per T (s.w Y) (s.dw Y)) ∧
+      MemLqSobolev 2 1 2 T (cell p.per) (s.w Y) ∧ IsH1L2 p.per T (s.w Y) (s.dw Y) ∧
+      MemCSobolev 1 T (cell p.per) (s.w Y) ∧ MemCSobolev 0 T (cell p.per) (s.dw Y)) ∧
     s.SolvesV p T ∧ s.SolvesI p T g ∧ s.SolvesWWeak p T u₀ ∧ s.HasInitialValues p u₀
 
 /-- An **`Ω`-periodic strong solution** on `[0, T]` (Definition 4.3 of the source): a weak solution
 with `w ∈ L²(0, T; H²_per(Ω))`, `∂ₜ w ∈ L²(0, T; H¹_per(Ω))` and `∂ₜ² w ∈ L²(0, T; L²(Ω))`, whose
-`w`-equation holds almost everywhere on `(0, T) × Ω`, `Δ w` being the weak Laplacian. -/
+`w`-equation holds almost everywhere on `(0, T) × Ω`, `Δ w` being the weak Laplacian. The continuity
+`w ∈ C([0, T]; H²_per(Ω))` and `∂ₜ w ∈ C([0, T]; H¹_per(Ω))` of Proposition 4.8 (4.48) is required,
+so that `w` and `∂ₜ w` have a value in the strong phase space at every time `t`. -/
 def IsStrongSolution (p : Params) (T : ℝ) (g : Pop → Pop → ℝ → E 2 → ℝ) (u₀ : State)
     (s : Solution) : Prop :=
   (∀ X, IsH1L2 p.per T (s.v X) (s.dv X)) ∧
@@ -348,6 +350,7 @@ def IsStrongSolution (p : Params) (T : ℝ) (g : Pop → Pop → ℝ → E 2 →
       (∀ᵐ t ∂volume.restrict (Ioo 0 T), MemPer p.per 1 (s.dw Y t)) ∧
       MemLqSobolev 2 2 2 T (cell p.per) (s.w Y) ∧ MemLqSobolev 2 1 2 T (cell p.per) (s.dw Y) ∧
       IsH1L2 p.per T (s.w Y) (s.dw Y) ∧ IsH1L2 p.per T (s.dw Y) (s.ddw Y) ∧
+      MemCSobolev 2 T (cell p.per) (s.w Y) ∧ MemCSobolev 1 T (cell p.per) (s.dw Y) ∧
       (∀ᵐ t ∂volume.restrict (Ioo 0 T), ∃ F : E 2 → ℝ, IsPeriodic p.per F ∧
         (∀ᵐ x ∂volume.restrict (cell p.per), F x = s.w Y t x) ∧
         IsWeakLaplacianOn (patch p.per) F (s.lapw Y t)) ∧
@@ -376,7 +379,11 @@ def synapticCone (p : Params) (i di : Pop → Pop → E 2 → ℝ) : Prop :=
 /-- The **wave region** `D_w⁰` of pairs `(w₀, w₀')` in `W^{1,∞}_per(Ω) × L^∞(Ω)`: `w₀' + ν Λ w₀ ≥ 0`
 almost everywhere and `W(y) + ∂_y W(y) · (y - x) ≥ 0` for almost every `x ∈ Ω`, almost every
 `y ∈ B(x, t)` and every `t > 0`, where `W` is the periodic extension of `w₀` to the plane and
-`∂_y W` its weak gradient.
+`∂_y W` its weak gradient. The source states the region for `t ∈ (0, T]` for a fixed horizon `T`;
+the condition for every `t > 0` is the page's reading, the region for every horizon. For every
+`t > 0` it holds only if `∇ W = 0` almost everywhere (letting `y` run over the periodic translates
+of a point shows that each partial derivative vanishes), that is, only for constant `w₀`
+(derived here).
 
 Source: Shirani–Haddad–de la Llave (2017), (5.15). -/
 def waveRegion (p : Params) (w w' : Pop → E 2 → ℝ) : Prop :=
@@ -492,7 +499,8 @@ time-independent input `g`: `A ⊆ D` is sequentially compact, invariant (the so
 `A` stay in `A`, and every state of `A` is the state of a solution that starts in `A`, at each
 time) and attracts every bounded subset of `D`.
 
-Source: Shirani–Haddad–de la Llave (2017), Section 7 (global attractors of semigroups). -/
+Source: Shirani–Haddad–de la Llave (2017), Definitions 7.1 and 7.2 (global attractors of
+semigroups). -/
 def IsCompactGlobalAttractor (p : Params) (g : Pop → Pop → E 2 → ℝ) (D A : Set State) : Prop :=
   A ⊆ D ∧ IsSeqCompactStates p.per A ∧
     (∀ t ≥ (0 : ℝ), (∀ u ∈ A, ∀ T ≥ t, ∀ s : Solution,
