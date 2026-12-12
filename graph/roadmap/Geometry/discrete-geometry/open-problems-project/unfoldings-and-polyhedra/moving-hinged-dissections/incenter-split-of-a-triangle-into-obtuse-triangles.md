@@ -1,6 +1,6 @@
 # The incenter split of a triangle into three strictly obtuse triangles
 
-Let $I$ be the incenter of a triangle $ABC$. The three triangles $AIB$, $BIC$ and $CIA$ cover $ABC$, and each is strictly obtuse at $I$: for instance
+Let $I$ be the incenter of a triangle $ABC$. The three triangles $AIB$, $BIC$ and $CIA$ tile $ABC$, and each is strictly obtuse at $I$: for instance
 
 $$\angle BIC=180^\circ-\tfrac12\angle B-\tfrac12\angle C>180^\circ-\tfrac12(\angle A+\angle B+\angle C)=90^\circ ,$$
 

@@ -6,13 +6,15 @@ The refinement is built in three steps: triangulate the pieces, detach hinges un
 
 ## Depends on
 
-- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations](../planar-configurations-of-a-hinged-figure.md); a refining map sends the pieces of the finer figure isometrically into the pieces of the coarser one, respecting the hinge order and the noncrossing conditions, and carries planar configurations along.
+- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations](../planar-configurations-of-a-hinged-figure.md); a refining map is surjective, isometric and orientation-preserving on each piece, with the interiors of the pieces not overlapping in their images, preserving the cyclic order at each hinge and creating no topological crossing (Abbott et al., §2.2), and it carries planar configurations along.
 
 ## Proof depends on
 
 - [Triangulating the pieces of a hinged figure](triangulating-the-pieces-of-a-hinged-figure.md)
 - [Detaching hinges makes a hinged figure tree-like](detaching-hinges-makes-a-hinged-figure-treelike.md)
 - [The incenter split of a triangle into three strictly obtuse triangles](incenter-split-of-a-triangle-into-obtuse-triangles.md)
+- Refinement is transitive (Abbott et al., §2.2, Lemma 3)
+- The boundary of a tree-like hinged figure is a single cycle through every edge of every piece (Abbott et al., §2.1), along which the split triangles are hinged at their base endpoints (§4.2, Theorem 12).
 
 ## Sources
 
