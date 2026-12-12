@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.SIR
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Order.Interval.Set.Defs
 
 /-!
 # Growth-rate identifiability in the exponential phase
@@ -45,9 +46,9 @@ to `I' = (β N - ρ - μ) I` and the mean case curve becomes
    hypotheses, as the source's system is what is being linearized; only the second and
    `S 0 = N` are used), the initial growth is `I' 0 = (β N - ρ - μ) I 0`;
 2. `t ↦ I₀ exp ((β N - ρ - μ) t)` solves that linearized equation everywhere;
-3. for positive diagnosis rates `ρ₁, ρ₂` and positive initial infectives `I₁, I₂` the two early
-   mean case curves are equal if and only if the growth rates `β N - ρ - μ` and the amplitudes
-   `ρ I₀` agree: the curve sees the parameters only through the pair `(r, A)`;
+3. for positive diagnosis rates and positive initial infectives, two early mean case curves are
+   equal if and only if the growth rates `β N - ρ - μ` and the amplitudes `ρ I₀` agree: the
+   curve sees the parameters only through the pair `(r, A)`;
 4. hence, for every growth rate `r`, amplitude `A`, recovery rate `μ` and diagnosis rate
    `ρ > 0`, the parameters `β = (r + ρ + μ) / N` and `I₀ = A / ρ` give the mean case curve
    `t ↦ A exp (r t)`, which does not depend on `ρ`;
@@ -60,19 +61,25 @@ to `I' = (β N - ρ - μ) I` and the mean case curve becomes
 7. for the pure SIR model `S' = -lam S I / N`, `I' = lam S I / N - γ I`, `R' = γ I`
    (`MathlibExt.Biology.Epidemiology.SIR.IsSolution lam γ N S I R`), every solution with a
    fully susceptible population `S 0 = N` has initial growth `I' 0 = (lam - γ) I 0`;
-8. for positive amplitudes, two exponential-phase curves `t ↦ I₀ exp ((lam - γ) t)` of that
-   model are equal if and only if the effective growth rates `lam - γ` and the amplitudes
-   agree: only `lam - γ` and an amplitude are identified;
-9. so every real functional of such a curve, a likelihood of early counts included, is constant
-   along a line of constant `lam - γ` in the `(lam, γ)` plane, and its maximum over that plane
-   is therefore attained along such a line; this conjunct restates conjunct 8 and carries no
-   further content;
+8. that model is observed through its reported new infections `lam S I / N`, which in the
+   exponential phase, where `S ≈ N` and `I t = I₀ exp ((lam - γ) t)`, is the curve
+   `t ↦ lam I₀ exp ((lam - γ) t)`. For positive transmission rates and positive initial
+   infectives, two such curves are equal if and only if the effective growth rates `lam - γ`
+   and the amplitudes `lam I₀` agree: only `lam - γ` and an amplitude are identified, and the
+   initial number of infectives is not;
+9. so for two parameter pairs with positive transmission rates on a line of constant `lam - γ`
+   in the `(lam, γ)` plane, a real functional `L` of that curve takes exactly the same set of
+   values as the initial number of infectives ranges over the positive reals. Hence every value
+   a likelihood of early counts attains at one point of such a line it attains at every point
+   of the line, with the amplitude chosen there, and the page's claim that the maximum of the
+   likelihood over the `(lam, γ)` plane is attained along a line of constant `lam - γ` follows;
 10. along that line the reproduction number `lam / γ` differs between distinct recovery rates
     whenever `lam - γ ≠ 0`.
 
-The claims the sources make beyond these -- that the members of the family separate once
-susceptibles are depleted, and that a flat likelihood makes least squares and random-walk
-samplers converge poorly -- are not stated here.
+The claims the sources make beyond these -- that the reproduction number is identified only
+through prior information on the removal rates or on the reporting fraction, that the members
+of the family separate once susceptibles are depleted, and that a flat likelihood makes
+nonlinear least squares and random-walk samplers converge poorly -- are not stated here.
 
 Sources: W. C. Roda, M. B. Varughese, D. Han and M. Y. Li, "Why is it difficult to accurately
 predict the COVID-19 epidemic?", Infectious Disease Modelling (2020), Eqs. (2)-(3) and the
@@ -104,13 +111,16 @@ theorem_wanted growth_rate_identifiability (N : ℝ) (hN : 0 < N) :
         (r + ρ₁ + μ) / N * N / (ρ₁ + μ) ≠ (r + ρ₂ + μ) / N * N / (ρ₂ + μ)) ∧
       (∀ (lam γ : ℝ) (S I R : ℝ → ℝ), SIR.IsSolution lam γ N S I R → S 0 = N →
         HasDerivAt I ((lam - γ) * I 0) 0) ∧
-      (∀ lam₁ γ₁ lam₂ γ₂ I₁ I₂ : ℝ, 0 < I₁ → 0 < I₂ →
-        ((fun t : ℝ => I₁ * Real.exp ((lam₁ - γ₁) * t)) =
-            (fun t : ℝ => I₂ * Real.exp ((lam₂ - γ₂) * t)) ↔
-          lam₁ - γ₁ = lam₂ - γ₂ ∧ I₁ = I₂)) ∧
-      (∀ (L : (ℝ → ℝ) → ℝ) (lam₁ γ₁ lam₂ γ₂ I₀ : ℝ), lam₁ - γ₁ = lam₂ - γ₂ →
-        L (fun t : ℝ => I₀ * Real.exp ((lam₁ - γ₁) * t)) =
-          L (fun t : ℝ => I₀ * Real.exp ((lam₂ - γ₂) * t))) ∧
+      (∀ lam₁ γ₁ lam₂ γ₂ I₁ I₂ : ℝ, 0 < lam₁ → 0 < I₁ → 0 < lam₂ → 0 < I₂ →
+        ((fun t : ℝ => lam₁ * I₁ * Real.exp ((lam₁ - γ₁) * t)) =
+            (fun t : ℝ => lam₂ * I₂ * Real.exp ((lam₂ - γ₂) * t)) ↔
+          lam₁ - γ₁ = lam₂ - γ₂ ∧ lam₁ * I₁ = lam₂ * I₂)) ∧
+      (∀ (L : (ℝ → ℝ) → ℝ) (lam₁ γ₁ lam₂ γ₂ : ℝ), 0 < lam₁ → 0 < lam₂ →
+        lam₁ - γ₁ = lam₂ - γ₂ →
+        Set.range (fun I₀ : Set.Ioi (0 : ℝ) =>
+            L (fun t : ℝ => lam₁ * (I₀ : ℝ) * Real.exp ((lam₁ - γ₁) * t))) =
+          Set.range (fun I₀ : Set.Ioi (0 : ℝ) =>
+            L (fun t : ℝ => lam₂ * (I₀ : ℝ) * Real.exp ((lam₂ - γ₂) * t)))) ∧
       (∀ lam₁ γ₁ γ₂ : ℝ, lam₁ - γ₁ ≠ 0 → 0 < γ₁ → 0 < γ₂ → γ₁ ≠ γ₂ →
         lam₁ / γ₁ ≠ (lam₁ - γ₁ + γ₂) / γ₂)
 
