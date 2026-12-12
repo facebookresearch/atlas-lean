@@ -26,14 +26,7 @@ Following Adan and Resing (§7.9, the argument for relation (7.19)): label the a
 
 ## Expansion
 
-One prerequisite of the proof is still missing. The restart page makes the arrivals after an
-almost surely finite stopping time fresh, but the conclusion that each family contributes an
-independent copy of $P$ also needs the service requirements of the customers still to come to
-be fresh: a sub-busy period is a functional of the arrivals after the family's start
-*together with* the requirements not yet used. A page for that joint restart — the arrival
-counts and the cumulative work of the marked input restarting afresh at a stopping time of a
-filtration admissible for them, with their original joint law — is what this page waits for;
-once it is on `main`, it joins the list above and this page is ready to state.
+One prerequisite of the proof is still missing. The restart page makes the arrivals after an almost surely finite stopping time fresh, but the conclusion that each family contributes an independent copy of $P$ also needs the service requirements of the customers still to come to be fresh: a sub-busy period is a functional of the arrivals after the family's start *together with* the requirements not yet used. A page for that joint restart — the arrival counts and the cumulative work of the marked input restarting afresh at a stopping time of a filtration admissible for them, with their original joint law — is what this page waits for; once it is on `main`, it joins the list above and this page is ready to state. The marked input is an $\mathbb R^2$-valued Lévy process, so that page is the same strong Markov theorem the restart page cites, read for it.
 
 ## Sources
 
