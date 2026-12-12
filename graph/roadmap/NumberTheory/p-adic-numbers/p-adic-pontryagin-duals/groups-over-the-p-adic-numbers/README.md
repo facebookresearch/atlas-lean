@@ -1,5 +1,9 @@
 # Groups over the p-adic numbers
 
+## The additive group of p-adic integers
+
+- [Compactness of the p-adic integers](compactness-of-the-p-adic-integers.md)
+
 ## Congruence subgroups of GL₂ over the p-adic numbers
 
 - [Integral points of GL₂](integral-subgroup.md)
