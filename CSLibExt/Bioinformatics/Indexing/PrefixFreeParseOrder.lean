@@ -142,6 +142,13 @@ private theorem Chain.nonempty_spell {A : Type*} {w : ℕ} {hit : List A → Boo
     simp [spell] at this
     omega
 
+/-- If `f` and `g` both satisfy `Stops w hit`, then `a :: f <+: b :: g` forces equality. -/
+private theorem Stops.cons_prefix_eq {A : Type*} {w : ℕ} {hit : List A → Bool} {a b : A}
+    {f g : List A} (hf : Stops w hit f) (hg : Stops w hit g) (h : a :: f <+: b :: g) :
+    a :: f = b :: g := by
+  obtain ⟨rfl, sub⟩ := List.cons_prefix_cons.mp h
+  rw [hf.prefix_eq hg sub]
+
 private theorem Chain.spell_lt {A : Type*} [LinearOrder A] {w : ℕ} {hit : List A → Bool}
     {u : List A} {ps qs : List (List A)} (hp : Chain w hit u ps) (hq : Chain w hit u qs) :
     spell w ps < spell w qs ↔ ps < qs := by
@@ -149,28 +156,23 @@ private theorem Chain.spell_lt {A : Type*} [LinearOrder A] {w : ℕ} {hit : List
   | nil =>
     cases qs with
     | nil => simp
-    | cons q qs => simpa only [spell, List.flatMap_nil, List.nil_lt_cons, iff_true] using
-        List.nil_lt_iff.mpr hq.nonempty_spell
+    | cons q qs => simpa [spell, List.nil_lt_iff] using hq.nonempty_spell
   | @cons a f ps hf hc ih =>
     generalize hw : (a :: f).take w = win at hq
     cases hq with
     | nil => simp [spell]
     | @cons b g qs hg hd =>
-      have hh := hw
       have order := List.append_lt_append_iff_lt_of_prefix
         (l₁ := a :: f) (l₂ := b :: g) (l₃ := spell w ps) (l₄ := spell w qs)
-        (fun h => by obtain ⟨rfl, sub⟩ := List.cons_prefix_cons.mp h; rw [hf.prefix_eq hg sub])
-        (fun h => by obtain ⟨rfl, sub⟩ := List.cons_prefix_cons.mp h; rw [hg.prefix_eq hf sub])
+        (hf.cons_prefix_eq hg) (hg.cons_prefix_eq hf)
       have join (q : List A) (qs : List (List A)) :
           q.take w ++ spell w (q :: qs) = q ++ spell w qs := by
         simp [spell, ← List.append_assoc]
-      rw [← join (a :: f) ps, ← join (b :: g) qs, ← hh, List.append_left_lt_iff] at order
+      rw [← join (a :: f) ps, ← join (b :: g) qs, ← hw, List.append_left_lt_iff] at order
       rw [order, List.cons_lt_cons_iff (a := a :: f) (b := b :: g)]
-      apply or_congr_right
-      by_cases he : a :: f = b :: g
-      · obtain ⟨rfl, rfl⟩ := List.cons.inj he
-        simpa using ih hd
-      · simp [he]
+      refine or_congr_right (and_congr_right fun he => ?_)
+      obtain ⟨rfl, rfl⟩ := List.cons.inj he
+      simpa using ih hd
 
 private theorem scan_front {A : Type*} (w : ℕ) (hit : List A → Bool) (e s : List A)
     (he : e.length = w) (hy : hit e = true) :
@@ -294,12 +296,18 @@ theorem reconstruct {A : Type*} [LinearOrder A] (w : ℕ) (rule : List (WithBot 
   conv_lhs => lhs; rw [← initial_window w rule t]
   exact scan_spell w _ _ _
 
+/-- The phrases of the padded text form a `Chain` for `trigger w rule` from the window `pad w`. -/
+private theorem phrases_chain {A : Type*} [DecidableEq A] (w : ℕ) (rule : List (WithBot A) → Bool)
+    (t : List A) : Chain w (trigger w rule) (pad w) (phrases w rule t) := by
+  have hc := (scan_valid w (trigger w rule) (pad w) (pad w ++ t.map WithBot.some)
+    (by simp [pad]) (by simp [trigger])).2
+  have hp : lastWindow w (pad (A := A) w) = pad w := by simp [lastWindow, pad]
+  rwa [← atSuffix, initial_window, hp] at hc
+
 private theorem member_stop {A : Type*} [LinearOrder A] {w : ℕ} {rule : List (WithBot A) → Bool}
     {t : List A} {p} (hp : p ∈ dictionary w rule t) {s} (hs : s <:+ p)
     (hlt : s.length < p.length) (hw : w ≤ s.length) : Stops w (trigger w rule) s := by
-  have hm : p ∈ phrases w rule t := by simpa [dictionary] using hp
-  obtain ⟨a, f, rfl, hf⟩ := ((scan_valid w (trigger w rule) (pad w)
-    (pad w ++ t.map WithBot.some) (by simp [pad]) (by simp [trigger])).2).word hm
+  obtain ⟨a, f, rfl, hf⟩ := (phrases_chain w rule t).word (by simpa [dictionary] using hp)
   rw [List.suffix_iff_eq_drop.mp hs]
   simp only [List.length_cons] at hlt ⊢
   rw [show f.length + 1 - s.length = (f.length - s.length) + 1 by omega, List.drop_succ_cons]
@@ -608,12 +616,9 @@ word trigger on a doubly padded text implies that those phrases are equal. -/
 theorem dictionary_prefix_free {A : Type*} [LinearOrder A] {w : ℕ} {r : List (WithBot A) → Bool}
     {t : List A} {p q : List (WithBot A)} (hp : p ∈ dictionary w r t) (hq : q ∈ dictionary w r t)
     (h : p <+: q) : p = q := by
-  have hc := (scan_valid w (trigger w r) (pad w) (pad w ++ t.map WithBot.some)
-    (by simp [pad]) (by simp [trigger])).2
-  obtain ⟨a, f, rfl, hf⟩ := hc.word (p := p) (by simpa [dictionary, phrases, atSuffix] using hp)
-  obtain ⟨b, g, rfl, hg⟩ := hc.word (p := q) (by simpa [dictionary, phrases, atSuffix] using hq)
-  obtain ⟨rfl, sub⟩ := List.cons_prefix_cons.mp h
-  rw [hf.prefix_eq hg sub]
+  obtain ⟨a, f, rfl, hf⟩ := (phrases_chain w r t).word (by simpa [dictionary] using hp)
+  obtain ⟨b, g, rfl, hg⟩ := (phrases_chain w r t).word (by simpa [dictionary] using hq)
+  exact hf.cons_prefix_eq hg h
 
 /-- For `0 < w` and a real row `j ≤ |t|`, split the actual phrase sequence at the owner of
 padded predecessor `w+j-1`. The context begins precisely `pre.length` letters into that phrase,
@@ -673,14 +678,7 @@ theorem phrase_eq_slice {A : Type*} [LinearOrder A] (w : ℕ) (r : List (WithBot
     (h : phrases w r t = before ++ p :: after) :
     (((pad w ++ t.map WithBot.some ++ pad w).drop (before.flatMap (List.drop w)).length).take
       p.length) = p := by
-  have hc := (scan_valid w (trigger w r) (pad w) (pad w ++ t.map WithBot.some)
-    (by simp [pad]) (by simp [trigger])).2
-  change Chain w _ (lastWindow w (atSuffix w r (pad w ++ t.map WithBot.some)).1)
-    (phrases w r t) at hc
-  rw [initial_window, h] at hc
-  have hp : lastWindow w (pad (A := A) w) = pad w := by simp [lastWindow, pad]
-  rw [hp] at hc
   rw [← reconstruct w r t, decode_parse, h]
-  exact hc.slice before p after
+  exact Chain.slice before p after (h ▸ phrases_chain w r t)
 
 end Cslib.Bioinformatics.Indexing.PrefixFreeParseOrder

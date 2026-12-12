@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/ThreeDimensionalMatchingDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "10c0bc575d56a504c145d171c8d861a7f5d4911c5e8bd9354e200d46084b2158", "rationale": "Moved `ThreeDimensionalMatchingInstance`, `WellFormed`, `ThreeDimensionalMatchingFeasible`, `threeDimensionalMatchingDec` from WantedExt/Complexity/NPComplete/ThreeDimensionalMatchingWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
-  ]
-}

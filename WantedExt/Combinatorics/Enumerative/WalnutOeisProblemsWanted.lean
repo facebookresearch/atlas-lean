@@ -14,6 +14,7 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Nat.Log
 import Mathlib.Data.List.Infix
 public import MathlibExt.Combinatorics.Enumerative.AntiTribonacci
+public import MathlibExt.Combinatorics.Enumerative.AntiFibonacci
 public import MathlibExt.Combinatorics.Enumerative.TernaryCoefficientShape
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumGap
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindromeLimit
@@ -46,7 +47,8 @@ Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
 Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Section 4. -/
 public theorem antiTribonacciMex_example : antiTribonacciMex {1, 2, 3, 6} = 4 := by
-  decide +kernel
+  set_option maxRecDepth 100000 in
+  decide
 
 /-- **First members of $S_{1,2,3}$.** The members of the greedy $3$-subsumfree sequence
 $S_{1,2,3}$ below $26$ are exactly $1, 2, 3, 4, 5, 13, 14, 15, 25$.
@@ -56,7 +58,8 @@ Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Section 6. -/
 public theorem greedySubsumfreeBelow_one_two_three :
     greedySubsumfreeBelow 1 2 3 26 = {1, 2, 3, 4, 5, 13, 14, 15, 25} := by
-  decide +kernel
+  set_option maxRecDepth 100000 in
+  decide
 
 /-- **A word $3V3$ between markers is followed by a word starting with $3V$.** Let $V$ be a
 finite word of natural numbers, and suppose that the $j$-th word between markers of the unsum
@@ -117,11 +120,13 @@ public theorem length_periodDoublingWord (n : ℕ) : (periodDoublingWord n).leng
       induction L with
       | nil => rfl
       | cons c L ihL =>
-        simp only [List.flatMap_cons, List.length_append, ihL, List.length_cons]
-        split_ifs <;> simp <;> omega
+        rw [List.flatMap_cons, List.length_append, ihL, List.length_cons, Nat.mul_add_one,
+          Nat.add_comm]
+        congr 1
+        split <;> rfl
     rw [periodDoublingWord, h, ih, Nat.pow_succ, Nat.mul_comm]
 
-private theorem periodDoublingWord_prefix_succ (n : ℕ) :
+public theorem periodDoublingWord_prefix_succ (n : ℕ) :
     periodDoublingWord n <+: periodDoublingWord (n + 1) := by
   induction n with
   | zero => exact ⟨[0], rfl⟩
@@ -132,7 +137,7 @@ private theorem periodDoublingWord_prefix_succ (n : ℕ) :
       (periodDoublingWord (n + 1)).flatMap (fun c => if c = 1 then [1, 0] else [1, 1])
     rw [← ht, List.flatMap_append]
 
-private theorem periodDoublingWord_prefix {n m : ℕ} (h : n ≤ m) :
+public theorem periodDoublingWord_prefix {n m : ℕ} (h : n ≤ m) :
     periodDoublingWord n <+: periodDoublingWord m := by
   induction h with
   | refl => exact List.prefix_refl _
@@ -172,64 +177,8 @@ Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Section 4. -/
 public theorem periodDoubling_small :
     (List.range 8).map periodDoubling = [1, 0, 1, 1, 1, 0, 1, 0] := by
-  decide +kernel
-
-/-- **The anti-Fibonacci construction.** For each $n \ge 0$, entry $n$ of the construction is the
-triple $(A_{n+1}, B_{n+1}, C_{n+1})$ of natural numbers together with the finite set $U_{n+1}$ of
-values used so far. Entry $0$ is $(1, 2, 3)$ with $U_1 = \{1, 2, 3\}$. For $n \ge 1$, $A_{n+1}$ is
-the least positive integer not in $U_n$, $B_{n+1}$ is the least positive integer not in
-$U_n \cup \{A_{n+1}\}$, $C_{n+1} = A_{n+1} + B_{n+1}$, and
-$U_{n+1} = U_n \cup \{A_{n+1}, B_{n+1}, C_{n+1}\}$.
-
-The $C_n$ are the anti-Fibonacci numbers (OEIS A075326 without its initial $0$) and the missing
-numbers $A_1, B_1, A_2, B_2, \dots$ are the non-anti-Fibonacci numbers $Y_1, Y_2, \dots$
-(OEIS A249031).
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public def antiFibonacciState : ℕ → (ℕ × ℕ × ℕ) × Finset ℕ
-  | 0 => ((1, 2, 3), {1, 2, 3})
-  | n + 1 =>
-    let s := (antiFibonacciState n).2
-    let a := antiTribonacciMex s
-    let b := antiTribonacciMex (insert a s)
-    ((a, b, a + b), insert (a + b) (insert b (insert a s)))
-
-/-- **First summands of the anti-Fibonacci construction.** For $n \ge 1$, $A_n$ is the first
-entry of the $n$-th triple $(A_n, B_n, C_n)$ of the anti-Fibonacci construction: $A_1 = 1$, and
-for $n \ge 2$, $A_n$ is the least positive integer that is not among the values $A_k$, $B_k$,
-$C_k$ with $1 \le k < n$. At $n = 0$ the definition gives $A_0 = A_1 = 1$.
-
-In the source's notation $A_n = Y_{2n-1}$, where $Y_1 < Y_2 < \dots$ are the non-anti-Fibonacci
-numbers.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public def antiFibonacciA (n : ℕ) : ℕ := (antiFibonacciState (n - 1)).1.1
-
-/-- **Second summands of the anti-Fibonacci construction.** For $n \ge 1$, $B_n$ is the second
-entry of the $n$-th triple $(A_n, B_n, C_n)$ of the anti-Fibonacci construction: $B_1 = 2$, and
-for $n \ge 2$, $B_n$ is the second smallest positive integer that is not among the values $A_k$,
-$B_k$, $C_k$ with $1 \le k < n$. At $n = 0$ the definition gives $B_0 = B_1 = 2$.
-
-In the source's notation $B_n = Y_{2n}$, where $Y_1 < Y_2 < \dots$ are the non-anti-Fibonacci
-numbers.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public def antiFibonacciB (n : ℕ) : ℕ := (antiFibonacciState (n - 1)).1.2.1
-
-/-- **Anti-Fibonacci numbers.** For $n \ge 1$, the anti-Fibonacci number $X_n = C_n$ is the third
-entry of the $n$-th triple $(A_n, B_n, C_n)$ of the anti-Fibonacci construction, so
-$C_n = A_n + B_n$ and $C_1 = 3$. At $n = 0$ the definition gives $C_0 = C_1 = 3$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Section 4. -/
-public def antiFibonacciC (n : ℕ) : ℕ := (antiFibonacciState (n - 1)).1.2.2
+  set_option maxRecDepth 100000 in
+  decide
 
 /-- **First anti-Fibonacci and non-anti-Fibonacci numbers.** In the anti-Fibonacci construction
 with triples $(A_n, B_n, C_n)$, the first four anti-Fibonacci numbers are $C_1 = 3$, $C_2 = 9$,
@@ -246,7 +195,8 @@ public theorem antiFibonacci_small :
     (List.range 4).map (fun n => antiFibonacciC (n + 1)) = [3, 9, 13, 18] ∧
       (List.range 4).map (fun n => (antiFibonacciA (n + 1), antiFibonacciB (n + 1))) =
         [(1, 2), (4, 5), (6, 7), (8, 10)] := by
-  decide +kernel
+  set_option maxRecDepth 100000 in
+  decide
 
 /-- **Zaslavsky's formulas for the anti-Fibonacci numbers.** Let $A_1 = 1$, $B_1 = 2$,
 $C_1 = 3$, and for $n \ge 1$ let $A_{n+1} < B_{n+1}$ be the two smallest positive integers not

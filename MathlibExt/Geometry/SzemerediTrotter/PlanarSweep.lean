@@ -68,10 +68,7 @@ theorem shear_image_segment (k : ℝ) (a b : ℝ × ℝ) :
   image_segment ℝ (shear k).toAffineMap a b
 
 /-- For a finite family of vertices at distinct points of the plane (`point` is injective), some
-horizontal shear `(x, y) ↦ (x + k * y, y)` makes the abscissae of the vertices pairwise distinct.
-Both qualifications matter: two labels at the same point cannot be separated, and each shear
-identifies the abscissae of some pairs of points of the plane (for parameter `k`, of `(0, 0)` and
-`(-k, 1)`), so it is the finiteness of the family that provides a good `k`. -/
+horizontal shear `(x, y) ↦ (x + k * y, y)` makes the abscissae of the vertices pairwise distinct. -/
 theorem exists_separating_shear {V : Type*} [Finite V] {point : V → ℝ × ℝ}
     (hinj : Injective point) :
     ∃ k : ℝ, Injective (fun v => (point v).1 + k * (point v).2) := by
@@ -202,7 +199,8 @@ theorem atHeight_mem_segment (e : SweepEdge) {x : ℝ}
 
 end SweepEdge
 
-/-- At the left endpoint of an overlap, strict separation may become equality. -/
+/-- If `l < x`, the sweep edges `e` and `f` have different heights at every abscissa of `(l, x]`,
+and `e` is below `f` at `x`, then `e` is at or below `f` at `l`: `e.atHeight l ≤ f.atHeight l`. -/
 theorem height_le_at_left {e f : SweepEdge} {l x : ℝ} (hlx : l < x)
     (hsep : ∀ z ∈ Ioc l x, e.atHeight z ≠ f.atHeight z)
     (horder : e.atHeight x < f.atHeight x) :

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/EllipsoidGaussianSurfaceAreaAIMConvexGeometryProblem30Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "87cb96a31bb6559273426e161670b4008f564eebe529741e68a66ad6274ad7ec", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "37cdb6ac3b5d52ad1233884eaa4e8a92786f8910d8e19957908fd73e0a8f86a6"}
-  ]
-}
