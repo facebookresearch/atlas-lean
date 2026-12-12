@@ -4,7 +4,7 @@ An automaton need only be consistent on the graphs of a given class; outside it,
 
 **Definition.** Let $\mathcal{C}$ be a class of $\Lambda$-labelled graphs. A [distributed automaton with a scheduler](dist-auto.md) $A$, built from a distributed machine $M$ and a scheduler, is a *$\mathcal{C}$-distributed automaton* when for every $G \in \mathcal{C}$ all the fair runs of $M$ on $G$ are accepting or all are rejecting, so that whether $A$ accepts $G$ does not depend on the run; $A$ *accepts* or *rejects* $G$ accordingly, and its language $L(A) \subseteq \mathcal{C}$ is the set of graphs of $\mathcal{C}$ it accepts. Membership in a [class of distributed automata](in-class.md) is given by the same four parameters as for ordinary ones.
 
-A [distributed automaton](dist-auto.md) in the unrelative sense is a $\mathcal{G}$-distributed automaton, where $\mathcal{G}$ is the class of all graphs; so every automaton is a $\mathcal{C}$-distributed automaton for a smaller $\mathcal{C}$, and the converse fails.
+A [distributed automaton](dist-auto.md) in the unrelative sense is a $\mathcal{G}$-distributed automaton, where $\mathcal{G}$ is the class of all graphs; so every distributed automaton is a $\mathcal{C}$-distributed automaton for every class $\mathcal{C}$. The converse fails: the source's footnote 4 notes that its head-simulating automaton is only a relative one.
 
 ## Depends on
 

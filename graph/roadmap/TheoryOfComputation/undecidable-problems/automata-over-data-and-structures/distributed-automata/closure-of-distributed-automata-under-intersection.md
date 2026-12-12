@@ -4,7 +4,7 @@ A product construction turns two distributed automata of a class into one that a
 
 **Lemma.** Let $xywz \in \{\mathtt d, \mathtt D\}\{\mathtt a, \mathtt A\}\{\mathtt\$, \mathtt s, \mathtt S\}\{\mathtt f, \mathtt F\}$. Given two $xywz$-[distributed automata](dist-auto.md) $A_1$ and $A_2$ over the same labelling alphabet $\Lambda$, one can effectively construct an $xywz$-distributed automaton $A$ with $L(A) = L(A_1) \cap L(A_2)$. This remains valid when $A_2$ is only an [$L(A_1)$-distributed automaton](relative-distributed-automata.md), that is, consistent only on the graphs $A_1$ accepts.
 
-The selection parameter $w$ is kept here, because the results that allow omitting it elsewhere need not hold for $L(A_1)$-distributed automata. The construction is the product construction of finite automata: the agents run both automata in parallel, a pair of states being accepting when both components are and rejecting when either is.
+The selection parameter $w$ is kept here, because the results that allow omitting it elsewhere need not hold for $L(A_1)$-distributed automata. The construction is similar to the product construction known from deterministic finite automata: the agents run both automata in parallel, a pair of states being accepting when both components are and rejecting when either is; for halting acceptance it is modified (Appendix A.1).
 
 ## Depends on
 
