@@ -6,4 +6,5 @@
 - [Reduction of polynomial coefficients modulo t squared](reduce-mod-tsq.md)
 - [Vénéreau's question on x-preserving automorphisms modulo t squared](nonliftable-xpreserving-reduction-exists.md)
 - [Laplacian on complex polynomials](laplacian.md)
+- [Multidegrees of tame automorphisms](multidegrees-of-tame-automorphisms/README.md)
 - [Zhao's vanishing conjecture for quartic forms](conjecture.md)
