@@ -122,6 +122,24 @@ public theorem regularTripartitionCount_two_mod_three_six (n : ℕ) :
   exact (show Nat.Coprime 2 3 by decide).mul_dvd_of_dvd_of_dvd
     (two_dvd_twoRegularTripartitionCount n) (three_dvd_twoRegularTripartitionCount (by omega))
 
+/-- For a prime $p$ and natural numbers $c, n, i$ with $p \nmid c$ and $1 \le i < p$,
+$p \nmid c (p n + i) + p$. -/
+private theorem not_dvd_mul_add_self {p : ℕ} (hp : p.Prime) (n i c : ℕ) (hc : ¬ p ∣ c)
+    (hi : 1 ≤ i) (hip : i < p) : ¬ p ∣ c * (p * n + i) + p := by
+  rw [Nat.dvd_add_left (dvd_refl p), hp.dvd_mul, Nat.dvd_add_right (dvd_mul_right p n)]
+  exact not_or_intro hc (Nat.not_dvd_of_pos_of_lt hi hip)
+
+/-- For a prime $p$ and natural numbers $\alpha, b, d, s$ with $p \nmid b$ and $d \ne 0$,
+$s^2 \ne d^2 p^{2\alpha+1} b$, since the two sides have $p$-adic valuations of opposite parity. -/
+private theorem sq_ne_sq_mul_prime_pow_odd {p : ℕ} (hp : p.Prime) (α b d s : ℕ) (hb : ¬ p ∣ b)
+    (hd : d ≠ 0) : s ^ 2 ≠ d ^ 2 * (p ^ (2 * α + 1) * b) := by
+  intro h
+  have hb₀ : b ≠ 0 := fun h ↦ hb (h.symm ▸ dvd_zero p)
+  have hval := congrArg (fun m : ℕ ↦ m.factorization p) h
+  simp [Nat.factorization_mul, hd, hb₀, hp.ne_zero, hp.factorization_self,
+    Nat.factorization_eq_zero_of_not_dvd hb] at hval
+  omega
+
 /-- **Even 2-regular tripartition counts for primes at least 5.** Let $T_2(n)$ be the number of
 2-regular tripartitions of $n$. For every prime $p \ge 5$, all natural numbers $\alpha$ and $n$,
 and every $i$ with $1 \le i \le p - 1$, the number
@@ -155,25 +173,14 @@ public theorem regularTripartitionCount_two_prime_ge_five_even
     exact not_or_intro
       (fun h ↦ Nat.not_dvd_of_pos_of_lt (by decide : 0 < 2) (by omega) (hp.dvd_of_dvd_pow h))
       (Nat.not_dvd_of_pos_of_lt (by decide) (by omega))
-  have hi' : ¬ p ∣ p * n + i := by
-    rw [Nat.dvd_add_right (dvd_mul_right p n)]
-    exact Nat.not_dvd_of_pos_of_lt hi hip
-  have hb : ¬ p ∣ b := by
-    dsimp [b]
-    rw [Nat.dvd_add_left (dvd_refl p), hp.dvd_mul]
-    exact not_or_intro hnd hi'
   apply two_dvd_of_not_triangular (n := k)
   intro t ht
   have htwo := two_mul_choose_two_succ t
   rw [ht] at htwo
   have htsq : (2 * t + 1) ^ 2 = 8 * k + 1 := by nlinarith only [htwo]
-  have hval := congrArg (fun m : ℕ ↦ m.factorization p) (hindex.symm.trans htsq.symm)
-  change (p ^ (2 * α + 1) * b).factorization p = ((2 * t + 1) ^ 2).factorization p at hval
-  have hb₀ : b ≠ 0 := fun h ↦ hb (h.symm ▸ dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hb₀,
-    Finsupp.add_apply, Nat.factorization_pow_self hp, Nat.factorization_eq_zero_of_not_dvd hb,
-    add_zero, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at hval
-  omega
+  refine sq_ne_sq_mul_prime_pow_odd hp α b 1 (2 * t + 1)
+    (not_dvd_mul_add_self hp n i 24 hnd hi hip) one_ne_zero ?_
+  rw [one_pow, one_mul, htsq, hindex]
 
 /-- **Even 2-regular tripartition counts for odd primes.** Let $T_2(n)$ be the number of 2-regular
 tripartitions of $n$. For every odd prime $p$, all natural numbers $\alpha$ and $n$, and every $i$
@@ -206,23 +213,11 @@ public theorem regularTripartitionCount_two_odd_prime_even
         rw [ht, mul_add, add_assoc, hoffset, show 2 * α + 2 = (2 * α + 1) + 1 by omega,
           pow_succ]
         ring
-  have hndvd : ¬ p ∣ 8 * (p * n + i) + p := by
-    rw [← Nat.dvd_add_iff_left (dvd_refl p)]
-    intro hd
-    rcases hp.dvd_or_dvd hd with h8 | hsum
-    · have h2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 3 from h8)
-      exact hp2 ((Nat.dvd_prime_two_le Nat.prime_two hp.two_le).mp h2)
-    · have hdi := (Nat.dvd_add_iff_right (dvd_mul_right p n)).mpr hsum
-      exact (Nat.not_dvd_of_pos_of_lt (by omega) hip) hdi
-  -- The factor 9 contributes an even multiplicity, including when p = 3.
-  have : Fact p.Prime := ⟨hp⟩
-  have hfactor : 8 * (p * n + i) + p ≠ 0 := by omega
-  have hpow : p ^ (2 * α + 1) ≠ 0 := pow_ne_zero _ hp.ne_zero
-  have hvaluation := congrArg (multiplicity p) hsq
-  rw [Nat.multiplicity_mul (by decide : (3 : ℕ) ^ 2 ≠ 0) (mul_ne_zero hpow hfactor),
-    Nat.multiplicity_mul hpow hfactor, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd hndvd, Nat.multiplicity_pow, Nat.multiplicity_pow]
-    at hvaluation
-  omega
+  have h8 : ¬ p ∣ 8 := fun h8 ↦
+    hp2 ((Nat.dvd_prime_two_le Nat.prime_two hp.two_le).mp
+      (hp.dvd_of_dvd_pow (show p ∣ 2 ^ 3 from h8)))
+  -- The factor 9 contributes an even valuation, including when p = 3.
+  exact sq_ne_sq_mul_prime_pow_odd hp α (8 * (p * n + i) + p) 3 (2 * t + 1)
+    (not_dvd_mul_add_self hp n i 8 h8 hi hip) three_ne_zero hsq
 
 end MetaMathlibExt
