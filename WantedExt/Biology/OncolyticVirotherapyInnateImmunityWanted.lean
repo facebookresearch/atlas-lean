@@ -16,6 +16,9 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.Polynomial.AlgebraMap
 
 /-!
 # Equilibria and burst-size thresholds of virotherapy with innate immunity
@@ -138,42 +141,89 @@ Source: derived here from system (4) of Phan and Tian (2017),
 noncomputable def jacobian (P : Params) (x : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   LinearMap.toMatrix' (fderiv ℝ P.field x).toLinearMap
 
-/-- The block of the Jacobian at `E₂` in the directions `x, y, v` of the three eigenvalues other
-than the immune one.
+/-- The coefficient `A₁(b) = (r e + a b - a + a b e) / (a (b - 1))` of the cubic factor
+`q(λ) = λ³ + A₁ λ² + A₂ λ + A₃` of the characteristic polynomial of the Jacobian at `E₂`.
 
-Source: derived here from system (4) of Phan and Tian (2017),
-<https://doi.org/10.1155/2017/6587258>; not a statement of the source. -/
-noncomputable def block (P : Params) : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.of fun i j => P.jacobian P.E2 i.castSucc j.castSucc
+Source: Phan and Tian (2017), equation (39) (called `a₁` there), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def A1 (P : Params) : ℝ :=
+  (P.r * P.e + P.a * P.b - P.a + P.a * P.b * P.e) / (P.a * (P.b - 1))
 
-/-- The coefficient `A₁ = -tr` of the characteristic cubic `q(λ) = λ³ + A₁ λ² + A₂ λ + A₃` of the
-block at `E₂`.
+/-- The coefficient `A₂(b) = r e (b e + b - 1) / (a (b - 1)²) +
+r e (a b - a - e) (r - a) / (a (b - 1) (a b - a + r e))` of the cubic factor `q`.
 
-Source: Phan and Tian (2017), stability analysis (19)–(44), <https://doi.org/10.1155/2017/6587258>
-(the coefficients of the cubic as the characteristic polynomial of the block, derived here). -/
-noncomputable def A1 (P : Params) : ℝ := -Matrix.trace P.block
-
-/-- The coefficient `A₂` (the sum of the principal `2 × 2` minors) of the characteristic cubic of
-the block at `E₂`.
-
-Source: Phan and Tian (2017), stability analysis (19)–(44), <https://doi.org/10.1155/2017/6587258>
-(derived here). -/
+Source: Phan and Tian (2017), equations (39) and (49) (called `a₂` there), <https://doi.org/10.1155/2017/6587258>. -/
 noncomputable def A2 (P : Params) : ℝ :=
-  let M := P.block
-  (M 0 0 * M 1 1 - M 0 1 * M 1 0) + (M 0 0 * M 2 2 - M 0 2 * M 2 0) +
-    (M 1 1 * M 2 2 - M 1 2 * M 2 1)
+  P.r * P.e * (P.b * P.e + P.b - 1) / (P.a * (P.b - 1) ^ 2) +
+    P.r * P.e * (P.a * P.b - P.a - P.e) * (P.r - P.a) /
+      (P.a * (P.b - 1) * (P.a * P.b - P.a + P.r * P.e))
 
-/-- The coefficient `A₃ = -det` of the characteristic cubic of the block at `E₂`.
+/-- The coefficient `A₃(b) = r e (a b - a - e) / (a (b - 1))` of the cubic factor `q`.
 
-Source: Phan and Tian (2017), stability analysis (19)–(44), <https://doi.org/10.1155/2017/6587258>
-(derived here). -/
-noncomputable def A3 (P : Params) : ℝ := -Matrix.det P.block
+Source: Phan and Tian (2017), equation (39) (called `a₃` there), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def A3 (P : Params) : ℝ :=
+  P.r * P.e * (P.a * P.b - P.a - P.e) / (P.a * (P.b - 1))
 
-/-- The Routh–Hurwitz quantity `A₁ A₂ - A₃` of the cubic of the block at `E₂`.
+/-- The cubic `q(λ) = λ³ + A₁ λ² + A₂ λ + A₃`.
 
-Source: Phan and Tian (2017), stability analysis (19)–(44), <https://doi.org/10.1155/2017/6587258>
-(derived here). -/
+Source: Phan and Tian (2017), equation (38), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def qpoly (P : Params) : ℝ[X] := X ^ 3 + C P.A1 * X ^ 2 + C P.A2 * X + C P.A3
+
+/-- The Routh–Hurwitz quantity `H(b) = A₁ A₂ - A₃` of the cubic `q`.
+
+Source: Phan and Tian (2017), inequality (41), <https://doi.org/10.1155/2017/6587258>. -/
 noncomputable def rh (P : Params) : ℝ := P.A1 * P.A2 - P.A3
+
+/-- The coefficient `a₂ = (c / d) N + (r / a) (N - 1)` of the cubic `f` for the equilibria with
+active immunity.
+
+Source: Phan and Tian (2017), equation (12), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def ca2 (P : Params) : ℝ := P.c / P.d * P.N + P.r / P.a * (P.N - 1)
+
+/-- The coefficient `a₁ = (r N / a²) ((c / d) (-a + a N - e) + 1)` of the cubic `f`.
+
+Source: Phan and Tian (2017), equation (12), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def ca1 (P : Params) : ℝ :=
+  P.r * P.N / P.a ^ 2 * (P.c / P.d * (-P.a + P.a * P.N - P.e) + 1)
+
+/-- The coefficient `a₀ = b (r N² / a²) (c / d)` of the cubic `f` (it depends on the burst size).
+
+Source: Phan and Tian (2017), equation (12), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def ca0 (P : Params) : ℝ := P.b * (P.r * P.N ^ 2 / P.a ^ 2) * (P.c / P.d)
+
+/-- The cubic `f(v) = v³ + a₂ v² + a₁ v + a₀`, whose positive roots `v` give the equilibria with
+active immunity.
+
+Source: Phan and Tian (2017), equation (12), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def cubic (P : Params) (v : ℝ) : ℝ := v ^ 3 + P.ca2 * v ^ 2 + P.ca1 * v + P.ca0
+
+/-- The larger critical point `A = (-a₂ + √(a₂² - 3 a₁)) / 3` of `f`.
+
+Source: Phan and Tian (2017), proof of Proposition 8 (called `v₂*`), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def vstar (P : Params) : ℝ :=
+  (-P.ca2 + Real.sqrt (P.ca2 ^ 2 - 3 * P.ca1)) / 3
+
+/-- The critical burst size
+`b̄ = (a² d / (r c N²)) (-2 a₂³ + 9 a₁ a₂ + 2 (a₂² - 3 a₁)^{3/2}) / 27`, at which `f` has the
+repeated root `A`.
+
+Source: Phan and Tian (2017), equation (47), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def bbar (P : Params) : ℝ :=
+  P.a ^ 2 * P.d / (P.r * P.c * P.N ^ 2) *
+    (-2 * P.ca2 ^ 3 + 9 * P.ca1 * P.ca2 +
+      2 * ((P.ca2 ^ 2 - 3 * P.ca1) * Real.sqrt (P.ca2 ^ 2 - 3 * P.ca1))) / 27
+
+/-- The bound `u* = min {(1 - N) r / a, ((b - 1) / e) N}` on `v` for `x > 0` and `z > 0`.
+
+Source: Phan and Tian (2017), equilibria with active immunity (after (13)), <https://doi.org/10.1155/2017/6587258>. -/
+noncomputable def ustar (P : Params) : ℝ :=
+  min ((1 - P.N) * (P.r / P.a)) ((P.b - 1) / P.e * P.N)
+
+/-- An **equilibrium with active immune cells** of the system lying in `D`: `z > 0`.
+
+Source: derived here from system (4) of Phan and Tian (2017), <https://doi.org/10.1155/2017/6587258>; not a statement of the
+source. -/
+def IsImmuneEquilibrium (P : Params) (x : Fin 4 → ℝ) : Prop :=
+  x ∈ D ∧ P.field x = 0 ∧ 0 < x 3
 
 /-- An equilibrium `x` is **locally asymptotically stable** relative to `D`: forward integral
 curves starting in `D` close enough to `x` stay arbitrarily close to it and converge to it.
@@ -200,25 +250,6 @@ def IsUnstable (P : Params) (x : Fin 4 → ℝ) : Prop :=
       (∀ t ∈ Icc 0 T, HasDerivAt y (P.field (y t)) t) ∧ (∀ t ∈ Icc 0 T, y t ∈ D) ∧
       ρ ≤ dist (y T) x
 
-/-- The numerator polynomial in `v` of the equilibria with active immunity: eliminating `x` and `z`
-from the equilibrium equations (`y = N`, `x = 1 - N - a v / r`,
-`z = ((b - 1) N - e v) / (c N + d v)`) leaves `F(v) = 0`, the cubic `f` of the source up to the
-nonzero factor `-a² d / r` of its leading coefficient.
-
-Source: Phan and Tian (2017), equilibria with active immunity,
-<https://doi.org/10.1155/2017/6587258>
-(the explicit form of the cubic is derived here). -/
-noncomputable def immuneCubic (P : Params) (v : ℝ) : ℝ :=
-  P.a * (1 - P.N - P.a * v / P.r) * v * (P.c * P.N + P.d * v) - P.N * (P.c * P.N + P.d * v) -
-    P.N * P.c * ((P.b - 1) * P.N - P.e * v)
-
-/-- An **equilibrium with active immune cells** of the system lying in `D`: `z > 0`.
-
-Source: derived here from system (4) of Phan and Tian (2017),
-<https://doi.org/10.1155/2017/6587258>; not a statement of the source. -/
-def IsImmuneEquilibrium (P : Params) (x : Fin 4 → ℝ) : Prop :=
-  x ∈ D ∧ P.field x = 0 ∧ 0 < x 3
-
 end Params
 
 open Params
@@ -226,64 +257,91 @@ open Params
 /-- **Equilibria and burst-size thresholds of virotherapy with innate immunity** (Phan and Tian).
 For positive parameters:
 
-0. `D` is forward invariant.
+0. `D` is forward invariant; `E₀` and `E₁` are equilibria.
 1. `E₀` is unstable, and the Jacobian at `E₀` has the eigenvalues `r, -1, -e, -n` and no other.
-2. `E₁` is an equilibrium; it is locally asymptotically stable if `b < b_{s1}` and unstable if
-   `b > b_{s1}`.
+2. `E₁` is locally asymptotically stable if `b < b_{s1}` and unstable if `b > b_{s1}`.
 3. An equilibrium in `D` with `x, y, v > 0` and `z = 0` exists if and only if `b > b_{s1}`, and then
-   it is `E₂`; `E₂` equals `E₁` at `b = b_{s1}`.
-4. The Jacobian at `E₂` has the eigenvalue `m ȳ - n` (`ȳ` the infected-cell level of `E₂`), the
-   characteristic polynomial of its block of the other directions is
-   `λ³ + A₁ λ² + A₂ λ + A₃`, with `A₁, A₃ > 0` for `b > b_{s1}`; `E₂` is locally asymptotically
-   stable whenever `b > b_{s1}`, `ȳ < N` and `A₁ A₂ - A₃ > 0`; and `A₁ A₂ - A₃ > 0` on an interval
-   `(b_{s1}, b_{s2})`. At a burst size `b₀ > b_{s1}` where `A₁ A₂ - A₃` vanishes with nonzero
-   derivative in `b`, `A₂ > 0` and `ȳ(b) < N` for `b ∈ (b_{s1}, b₀]`, the block has the pair of
-   purely imaginary eigenvalues `± i √A₂` and the negative real eigenvalue `-A₁` (the spectral
-   conditions of a Hopf bifurcation of `E₂`: the source's Theorems 9 and 14 assume these
-   hypotheses).
-5. Every equilibrium with `z > 0` has `y = N`, `x = 1 - N - a v / r` and
-   `z = ((b - 1) N - e v) / (c N + d v)`, where `v > 0` is a root of the cubic (`immuneCubic`); the
-   cubic has a negative root, so there are at most two equilibria with `z > 0` in `D`; there is a
-   critical burst size `b̄` such that they exist only for `b ≤ b̄` and two distinct ones only for
-   `b < b̄` (they coalesce at `b = b̄`).
+   it is `E₂`; `E₂` equals `E₁` at `b = b_{s1}`. The equilibria in `D` are exactly `E₀`, `E₁`, `E₂`
+   (for `b > b_{s1}`) and the equilibria with `z > 0`.
+4. For `b > b_{s1}` the characteristic polynomial of the Jacobian at `E₂` is
+   `(λ - (m ȳ - n)) q(λ)` with `q(λ) = λ³ + A₁ λ² + A₂ λ + A₃` (`A₁, A₃ > 0`); `E₂` is locally
+   asymptotically stable whenever `ȳ < N` and `A₁ A₂ - A₃ > 0` (Proposition 6). `A₁ A₂ - A₃` has a
+   root `b₀ > b_{s1}` with negative derivative (Property 7), and a smallest root `b_{s2} > b_{s1}`
+   with `A₁ A₂ - A₃ > 0` on `(b_{s1}, b_{s2})`.
+5. (Hopf eigenvalue branch, Theorem 9 of the source.) If `b₀ > b_{s1}`, `A₁ A₂ - A₃` vanishes at
+   `b₀` with negative derivative and `ȳ(b) < N` for `b ∈ (b_{s1}, b₀]`, then at `b₀` the Jacobian
+   at `E₂` has the eigenvalue `m ȳ - n < 0`, the real eigenvalue `-A₁ < 0` and the pair `± i √A₂`
+   with `A₂ > 0`; and in a neighbourhood of `b₀` (inside `ȳ < N`) the cubic `q` has a complex
+   root `α(b) + i β(b)` with `β > 0`, `α(b₀) = 0`, `α'(b₀) ≠ 0`, `α < 0` below and `α > 0` above
+   `b₀`. This is the spectral Hopf condition; the existence of periodic solutions, which the source
+   states in Theorems 13 and 14 for every `b` in a two-sided neighbourhood (more than a Hopf
+   bifurcation gives, which yields periodic solutions on one side of `b₀` only), is not stated.
+6. (Equilibria with active immunity.) Every equilibrium with `z > 0` has `y = N`,
+   `x = 1 - N - a v / r` and `z = ((b - 1) N - e v) / (c N + d v)` with `v > 0` a root of the cubic
+   `f` (Equation (12)); `a₀ > 0` and `f` has a negative root, so there are at most two such
+   equilibria; if `a₁, a₂ > 0` there are none. They exist only if `a₂² > 3 a₁`, `A > 0` and
+   `b ≤ b̄` (Equation (47)); two distinct ones exist only for `b < b̄`; and when `a₂² > 3 a₁`,
+   `A > 0` and `b = b̄`, the cubic has the repeated root `A`, and if also `A < u*` there is
+   exactly one such equilibrium (the merger of the two). Here `u* = min {(1 - N) r / a,
+   ((b - 1) / e) N}` is needed because the larger root can leave `D` before the merger; the page
+   states the merger without it.
 
 Source: Phan and Tian (2017), Section 2 (system (4), positive invariance (7), Lemma 2 and
-equilibria (9)–(12), stability analysis (19)–(44), Propositions 4–6, Theorems 9 and 14),
-<https://doi.org/10.1155/2017/6587258>. -/
+equilibria (9)–(12), stability analysis (19)–(44), Propositions 4–6 and 8, Property 7, Lemma 10,
+Lemma 11, Theorems 9 and 14), <https://doi.org/10.1155/2017/6587258>. -/
 theorem_wanted virotherapy_equilibria_and_burst_size_thresholds (P : Params)
     (hP : P.Admissible) :
     (∀ y : ℝ → Fin 4 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ D →
       ∀ t, 0 ≤ t → y t ∈ D) ∧
+    P.field E0 = 0 ∧ P.field E1 = 0 ∧
     P.IsUnstable E0 ∧
     (∀ c : ℝ, Module.End.HasEigenvalue (fderiv ℝ P.field E0).toLinearMap c ↔
       c = P.r ∨ c = -1 ∨ c = -P.e ∨ c = -P.n) ∧
-    P.field E1 = 0 ∧
     (P.b < P.bs1 → P.IsLocallyAsymptoticallyStable E1) ∧
     (P.bs1 < P.b → P.IsUnstable E1) ∧
     ((∃ x ∈ D, P.field x = 0 ∧ 0 < x 0 ∧ 0 < x 1 ∧ 0 < x 2 ∧ x 3 = 0) ↔ P.bs1 < P.b) ∧
     (∀ x ∈ D, P.field x = 0 → 0 < x 0 → 0 < x 1 → 0 < x 2 → x 3 = 0 → x = P.E2) ∧
     ({ P with b := P.bs1 } : Params).E2 = E1 ∧
+    (∀ x ∈ D, P.field x = 0 ↔
+      x = E0 ∨ x = E1 ∨ (P.bs1 < P.b ∧ x = P.E2) ∨ P.IsImmuneEquilibrium x) ∧
     (P.bs1 < P.b →
-      Module.End.HasEigenvalue (fderiv ℝ P.field P.E2).toLinearMap (P.m * P.E2 1 - P.n) ∧
-      P.block.charpoly = X ^ 3 + C P.A1 * X ^ 2 + C P.A2 * X + C P.A3 ∧
+      (P.jacobian P.E2).charpoly = (X - C (P.m * P.E2 1 - P.n)) * P.qpoly ∧
       0 < P.A1 ∧ 0 < P.A3 ∧
-      (P.E2 1 < P.N → 0 < P.rh → P.IsLocallyAsymptoticallyStable P.E2) ∧
-      ∃ b₂ : ℝ, P.bs1 < b₂ ∧ ∀ t ∈ Ioo P.bs1 b₂, 0 < ({ P with b := t } : Params).rh) ∧
+      (P.E2 1 < P.N → 0 < P.rh → P.IsLocallyAsymptoticallyStable P.E2)) ∧
+    (∃ b₀ : ℝ, P.bs1 < b₀ ∧ ({ P with b := b₀ } : Params).rh = 0 ∧
+      deriv (fun t => ({ P with b := t } : Params).rh) b₀ < 0) ∧
+    (∃ b₂ : ℝ, P.bs1 < b₂ ∧ ({ P with b := b₂ } : Params).rh = 0 ∧
+      ∀ t ∈ Ioo P.bs1 b₂, 0 < ({ P with b := t } : Params).rh) ∧
     (∀ b₀ : ℝ, P.bs1 < b₀ → ({ P with b := b₀ } : Params).rh = 0 →
-      0 < ({ P with b := b₀ } : Params).A2 →
-      deriv (fun t => ({ P with b := t } : Params).rh) b₀ ≠ 0 →
+      deriv (fun t => ({ P with b := t } : Params).rh) b₀ < 0 →
       (∀ t ∈ Ioc P.bs1 b₀, ({ P with b := t } : Params).E2 1 < P.N) →
-      ({ P with b := b₀ } : Params).block.charpoly =
-        (X + C ({ P with b := b₀ } : Params).A1) * (X ^ 2 + C ({ P with b := b₀ } : Params).A2)) ∧
+      0 < ({ P with b := b₀ } : Params).A2 ∧
+      ({ P with b := b₀ } : Params).E2 1 * P.m - P.n < 0 ∧
+      (({ P with b := b₀ } : Params).jacobian ({ P with b := b₀ } : Params).E2).charpoly =
+        (X - C (P.m * ({ P with b := b₀ } : Params).E2 1 - P.n)) *
+          ((X + C ({ P with b := b₀ } : Params).A1) *
+            (X ^ 2 + C ({ P with b := b₀ } : Params).A2)) ∧
+      ∃ δ > 0, ∃ α β : ℝ → ℝ,
+        (∀ t ∈ Ioo (b₀ - δ) (b₀ + δ), P.bs1 < t ∧ ({ P with b := t } : Params).E2 1 < P.N ∧
+          0 < β t ∧ Polynomial.aeval (⟨α t, β t⟩ : ℂ) ({ P with b := t } : Params).qpoly = 0) ∧
+        α b₀ = 0 ∧ DifferentiableAt ℝ α b₀ ∧ deriv α b₀ ≠ 0 ∧
+        (∀ t ∈ Ioo (b₀ - δ) b₀, α t < 0) ∧ ∀ t ∈ Ioo b₀ (b₀ + δ), 0 < α t) ∧
     (∀ x : Fin 4 → ℝ, P.IsImmuneEquilibrium x →
       x 1 = P.N ∧ 0 < x 2 ∧ x 0 = 1 - P.N - P.a * x 2 / P.r ∧
-        x 3 = ((P.b - 1) * P.N - P.e * x 2) / (P.c * P.N + P.d * x 2) ∧
-        P.immuneCubic (x 2) = 0) ∧
-    (∃ v : ℝ, v < 0 ∧ P.immuneCubic v = 0) ∧
+        x 3 = ((P.b - 1) * P.N - P.e * x 2) / (P.c * P.N + P.d * x 2) ∧ P.cubic (x 2) = 0) ∧
+    0 < P.ca0 ∧ (∃ v : ℝ, v < 0 ∧ P.cubic v = 0) ∧
     (∀ x x' x'' : Fin 4 → ℝ, P.IsImmuneEquilibrium x → P.IsImmuneEquilibrium x' →
       P.IsImmuneEquilibrium x'' → x = x' ∨ x = x'' ∨ x' = x'') ∧
-    ∃ bbar : ℝ, (∀ t : ℝ, (∃ x, ({ P with b := t } : Params).IsImmuneEquilibrium x) → t ≤ bbar) ∧
-      ∀ t : ℝ, (∃ x x' : Fin 4 → ℝ, x ≠ x' ∧ ({ P with b := t } : Params).IsImmuneEquilibrium x ∧
-        ({ P with b := t } : Params).IsImmuneEquilibrium x') → t < bbar
+    (0 < P.ca1 → 0 < P.ca2 → ∀ x : Fin 4 → ℝ, ¬ P.IsImmuneEquilibrium x) ∧
+    ((∃ x : Fin 4 → ℝ, P.IsImmuneEquilibrium x) →
+      0 < P.ca2 ^ 2 - 3 * P.ca1 ∧ 0 < P.vstar ∧ P.b ≤ P.bbar) ∧
+    ((∃ x x' : Fin 4 → ℝ, x ≠ x' ∧ P.IsImmuneEquilibrium x ∧ P.IsImmuneEquilibrium x') →
+      P.b < P.bbar) ∧
+    (0 < P.ca2 ^ 2 - 3 * P.ca1 → 0 < P.vstar → P.b = P.bbar →
+      P.cubic P.vstar = 0 ∧ 3 * P.vstar ^ 2 + 2 * P.ca2 * P.vstar + P.ca1 = 0 ∧
+      (P.vstar < P.ustar →
+        ∀ x : Fin 4 → ℝ, P.IsImmuneEquilibrium x ↔
+          x = ![1 - P.N - P.a * P.vstar / P.r, P.N, P.vstar,
+            ((P.b - 1) * P.N - P.e * P.vstar) / (P.c * P.N + P.d * P.vstar)]))
 
 end WantedExt.Biology.OncolyticVirotherapyInnateImmunityWanted
