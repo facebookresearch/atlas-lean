@@ -45,7 +45,6 @@ compatibility class.
 - [Phylogenetics](phylogenetics/README.md)
 - [Quantitative genetics](quantitative-genetics/README.md)
 - [Statistical genetics](statistical-genetics/README.md)
-- [Conservation genetics](conservation-genetics/README.md)
 - [Cancer genomics](cancer-genomics/README.md)
 
 ## Molecular, cellular and organ biology
@@ -77,7 +76,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Bioinformatics](bioinformatics/count-splitting-for-latent-variable-inference/bioinformatics-reading-guide.md): Count splitting for inference on latent variables.
 - [Statistical cancer genomics](cancer-genomics/cancer-genomics-reading-guide.md): Purity, ploidy and copy-number mixtures: what bulk tumour sequencing identifies.
 - [Coalescent theory](coalescent-theory/inverse-instantaneous-coalescence-rate/coalescent-theory-reading-guide.md): A pairwise coalescence hazard is not necessarily a population size.
-- [Conservation genetics](conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
+- [Conservation genetics](population-genetics/conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
 - [Detecting selection](detecting-selection/selection-from-allele-frequency-time-series/detecting-selection-reading-guide.md): Selection estimates depend on what the frequency record observes.
 - [Epidemiologic inference](epidemiology/sensitivity-specificity-and-predictive-values/causal-inference-and-biostatistics/epidemiology-reading-guide.md): Causal estimands with competing events: total effects, elimination effects and doubly robust estimation.
 - [Mathematical neuroscience](mathematical-neuroscience/spiking-neurons-coding-learning-and-control/mathematical-neuroscience-reading-guide.md): Rates, interval laws and higher-order coordination: goodness of fit for spike-train models.
