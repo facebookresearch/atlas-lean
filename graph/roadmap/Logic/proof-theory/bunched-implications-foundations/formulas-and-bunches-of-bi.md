@@ -1,6 +1,6 @@
 # Formulas and bunches of BI
 
-The propositions of the logic of bunched implications BI are defined over the additive connectives of intuitionistic logic together with the multiplicative unit $\mathrm{I}$, conjunction $\ast$ and implication $\mathrel{-\!\!\ast}$; the antecedent of a BI judgement is a bunch, a finite tree built with two context-forming operations.
+The propositions of the logic of bunched implications BI are defined over the additive connectives of intuitionistic logic together with the multiplicative unit $\mathrm{I}$, conjunction $\ast$ and implication $\mathrel{-\!\!\ast}$; bunches are finite trees of propositions built with two context-forming operations, taken up to coherent equivalence.
 
 Fix a set $L$ of propositional letters (Galmiche, Méry and Pym take $L$ countable). The set $\mathcal{P}(L)$ of BI propositions over $L$ is given by
 
@@ -16,17 +16,19 @@ $$
 \Gamma ::= \varphi \mid \emptyset_a \mid \Gamma ; \Gamma \mid \emptyset_m \mid \Gamma , \Gamma ,
 $$
 
-where $\varphi$ ranges over propositions, ";" is *additive combination* with unit $\emptyset_a$ and "," is *multiplicative combination* with unit $\emptyset_m$. $\Gamma(\Delta)$ denotes a bunch with a distinguished sub-bunch occurrence $\Delta$ (a subtree), and $\Gamma(\Delta')$ the bunch obtained by replacing that occurrence by $\Delta'$.
+where $\varphi$ ranges over propositions, ";" is *additive combination* with unit $\emptyset_a$ and "," is *multiplicative combination* with unit $\emptyset_m$.
 
 *Coherent equivalence* $\equiv$ is the least equivalence relation on bunches such that
 
 1. ";" is associative and commutative with unit $\emptyset_a$, up to $\equiv$;
 2. "," is associative and commutative with unit $\emptyset_m$, up to $\equiv$;
-3. if $\Delta \equiv \Delta'$ then $\Gamma(\Delta) \equiv \Gamma(\Delta')$.
+3. if $\Gamma \equiv \Gamma'$ and $\Delta \equiv \Delta'$, then $\Gamma ; \Delta \equiv \Gamma' ; \Delta'$ and $\Gamma , \Delta \equiv \Gamma' , \Delta'$.
 
-Neither combination distributes over the other: for example $\varphi ; (\psi , \chi)$ and $(\varphi ; \psi) , (\varphi ; \chi)$ are not coherently equivalent. A *judgement* (sequent) has the form $\Gamma \vdash \varphi$ with $\Gamma$ a bunch and $\varphi$ a proposition.
+BI takes bunches up to $\equiv$, that is, as the classes of this equivalence relation. Write $\Gamma(\Delta)$ for a bunch with a distinguished sub-bunch occurrence $\Delta$ (a subtree), and $\Gamma(\Delta')$ for the bunch obtained by replacing that occurrence by $\Delta'$. Then $\Delta \equiv \Delta'$ implies $\Gamma(\Delta) \equiv \Gamma(\Delta')$ ([replacing a sub-bunch](plug-congr.md)); the sources state clause 3 in this form.
 
-The formula $\Phi_\Gamma$ of a bunch $\Gamma$ is obtained by replacing each ";" by $\wedge$, each "," by $\ast$, each $\emptyset_a$ by $\top$ and each $\emptyset_m$ by $\mathrm{I}$, with association following the tree structure of $\Gamma$; semantics of judgements is defined through $\Phi_\Gamma$.
+## Remarks
+
+The source's claims beyond the statement above. "Judgements are expressions of the form $\Gamma \vdash \varphi$, where $\Gamma$ is a bunch and $\varphi$ is a proposition." (Galmiche, Méry and Pym, Definition 2.2.) The formula $\Phi_\Gamma$ of a bunch $\Gamma$, through which later pages define the validity of a judgement, is "the formula obtained from a bunch $\Gamma$ by replacing each “;” by $\wedge$, each “,” by $\ast$, each $\emptyset_a$ by $\top$ and each $\emptyset_m$ by $\mathrm{I}$, with association respecting the tree structure of $\Gamma$" (Galmiche, Méry and Pym, after Definition 2.5).
 
 ## Expansion
 
