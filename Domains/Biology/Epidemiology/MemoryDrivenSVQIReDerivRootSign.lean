@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQI
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -31,7 +32,7 @@ of `charFun c L T` through `i w` crosses the imaginary axis in the direction of 
   (2026), Section 6, Proposition 8.
 -/
 
-namespace Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign
+namespace WantedExt.Biology.Epidemiology.MemoryDrivenSVQIWanted
 
 open Filter
 open scoped Topology ComplexConjugate
@@ -96,32 +97,16 @@ private theorem hasDerivAt_Qp (c : CharCoeffs) (z : ℂ) :
   rw [hval]
   exact h
 
-/-- Specialization of Mathlib's `HasDerivAt.norm_sq` to `F = ℂ`, via
-`Complex.normSq_eq_norm_sq` and `Complex.inner`. -/
+/-- Derivative of `w ↦ Complex.normSq (g w)` from Mathlib's `HasDerivAt.inner`,
+via `real_inner_self_eq_norm_sq`, `Complex.normSq_eq_norm_sq` and `Complex.inner`. -/
 private theorem hasDerivAt_normSq {g : ℝ → ℂ} {g' : ℂ} {w : ℝ} (hg : HasDerivAt g g' w) :
     HasDerivAt (fun w => Complex.normSq (g w)) (2 * (conj (g w) * g').re) w := by
-  have hre : HasDerivAt (fun w => (g w).re) (g'.re) w :=
-    Complex.reCLM.hasFDerivAt.comp_hasDerivAt w hg
-  have him : HasDerivAt (fun w => (g w).im) (g'.im) w :=
-    Complex.imCLM.hasFDerivAt.comp_hasDerivAt w hg
-  have h2 : HasDerivAt (fun w => (g w).re * (g w).re + (g w).im * (g w).im)
-      ((g'.re) * (g w).re + (g w).re * (g'.re) + ((g'.im) * (g w).im + (g w).im * (g'.im))) w :=
-    (hre.mul hre).add (him.mul him)
-  have hfun : (fun w => (g w).re * (g w).re + (g w).im * (g w).im) =
-      (fun w => ‖g w‖ ^ 2) := by
-    ext w
-    simp only [Complex.sq_norm, Complex.normSq_apply]
-  rw [hfun] at h2
-  have hval : (g'.re) * (g w).re + (g w).re * (g'.re) + ((g'.im) * (g w).im + (g w).im * (g'.im)) =
-      2 * inner ℝ (g w) g' := by
-    rw [Complex.inner]
-    simp
-    ring
-  rw [hval] at h2
-  have hval2 : 2 * inner ℝ (g w) g' = 2 * (conj (g w) * g').re := by
-    rw [Complex.inner, mul_comm g' (conj (g w))]
-  rw [hval2] at h2
-  simpa only [← Complex.normSq_eq_norm_sq] using h2
+  have h := HasDerivAt.inner ℝ hg hg
+  have hval : inner ℝ (g w) g' + inner ℝ g' (g w) = 2 * (conj (g w) * g').re := by
+    rw [real_inner_comm g' (g w), ← two_mul, real_inner_comm (g w) g', Complex.inner,
+      mul_comm g' (conj (g w))]
+  rw [hval] at h
+  simpa only [real_inner_self_eq_norm_sq, ← Complex.normSq_eq_norm_sq] using h
 
 private theorem hasDerivAt_sqrtI {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (fun x : ℝ => ((√x : ℝ) : ℂ) * Complex.I)
@@ -603,4 +588,4 @@ public theorem re_deriv_root_sign (c : CharCoeffs) {L w T₀ : ℝ} (hL : 0 < L)
   · rw [hfin, hVfinal]
     exact mul_neg_of_neg_of_pos (div_neg_of_neg_of_pos hK hw2N) hζsq
 
-end Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign
+end WantedExt.Biology.Epidemiology.MemoryDrivenSVQIWanted
