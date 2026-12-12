@@ -108,7 +108,7 @@ converges, meaning that its partial sums $\sum_{n=0}^{N-1} f(k + n)$ have a fini
 $N \to \infty$, if and only if the improper integral $\int_k^\infty f$ converges, meaning that
 $\int_k^b f(x)\,dx$ has a finite limit as $b \to \infty$.
 
-Source: Lebl, Basic Analysis I, v6.3, Proposition 5.5.13 (Integral test), §5.5.1. -/
+Source: Lebl, Basic Analysis I, v6.3, Proposition 5.5.13 (Integral test), §5.5.1, p. 222. -/
 theorem exists_tendsto_sum_iff_exists_tendsto_integral_of_antitoneOn
     (hf : AntitoneOn f (Ici (k : ℝ))) (hf0 : ∀ x, (k : ℝ) ≤ x → 0 ≤ f x) :
     (∃ S, Tendsto (fun N : ℕ => ∑ n ∈ range N, f ((k : ℝ) + n)) atTop (𝓝 S)) ↔
@@ -152,8 +152,8 @@ $I = \int_k^\infty f$, then
 
 $$I \le S \le f(k) + I.$$
 
-Source: Lebl, Basic Analysis I, v6.3, Proposition 5.5.13 (Integral test), §5.5.1, which states
-these bounds for $f$ that is also nonnegative on $[k, \infty)$; the statement without
+Source: Lebl, Basic Analysis I, v6.3, Proposition 5.5.13 (Integral test), §5.5.1, p. 222. This states
+the bounds for $f$ that is also nonnegative on $[k, \infty)$; the statement without
 nonnegativity is derived here. -/
 theorem le_and_le_add_of_tendsto_sum_of_tendsto_integral (hf : AntitoneOn f (Ici (k : ℝ)))
     {S I : ℝ} (hS : Tendsto (fun N : ℕ => ∑ n ∈ range N, f ((k : ℝ) + n)) atTop (𝓝 S))
@@ -189,7 +189,7 @@ $\sum_{n=0}^{N-1} 1/(k+n)^2$ tend to a limit $S$ as $N \to \infty$, and
 
 $$\frac{1}{k} \le S \le \frac{1}{k^2} + \frac{1}{k}.$$
 
-Source: Lebl, Basic Analysis I, v6.3, Example 5.5.14, §5.5.1. -/
+Source: Lebl, Basic Analysis I, v6.3, Example 5.5.14, §5.5.1, p. 223. -/
 theorem exists_tendsto_sum_one_div_sq_and_bounds (k : ℕ) (hk : 1 ≤ k) :
     ∃ S, Tendsto (fun N : ℕ => ∑ n ∈ range N, 1 / ((k : ℝ) + n) ^ 2) atTop (𝓝 S) ∧
       1 / (k : ℝ) ≤ S ∧ S ≤ 1 / (k : ℝ) ^ 2 + 1 / k := by

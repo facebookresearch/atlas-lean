@@ -19,12 +19,10 @@ We count distinct one-output functions rather than presentations of circuits. La
 independent input by the target turns the sample into a product of labelled examples, to which
 the finite-class version-space bound applies. No hypothesis-search procedure is needed.
 
+The circuit model is defined here and the bounds below are proved here.
+
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-We use the disagreement probability indicated by the learning interpretation, not the printed
-comparison of two bit values. We impose the size budget on every candidate; the target itself
-may be an arbitrary fixed labelling.
--/
+Exercise 5.11, p. 213. -/
 
 public section
 
@@ -36,8 +34,10 @@ open scoped ENNReal
 /-- **Binary NAND gate interpretation.** The only operation takes two ordered Boolean arguments
 and returns the negation of their conjunction. There are no nullary gates in this signature.
 
+The interpretation used here is defined locally.
+
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. -/
+Exercise 5.11, p. 213. -/
 @[expose] def nand : Interpretation (⟨Unit, fun _ ↦ 2⟩ : Signature) Bool :=
   fun _ x ↦ !(x 0 && x 1)
 
@@ -46,10 +46,10 @@ $(n+s+1)^{2s+2}$ distinct Boolean functions on $n$ bits are computed by single-o
 with at most $s$ binary NAND gates. Each gate reads inputs or earlier gates; an output may
 select an input directly. The bound counts functions, without counting equivalent circuits twice.
 
+This circuit-count bound is proved here.
+
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213, and Theorem 5.2, p. 188,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The explicit estimate uses CSLib's
-one-output circuit convention. -/
+Exercise 5.11, p. 213, and Theorem 5.2, p. 188. -/
 theorem ncard_le (n s : ℕ) : (computableFunctions nand n s).ncard ≤ (n + s + 1) ^ (2 * s + 2) := by
   let a := n + s + 1
   have h := card_computableFunctions_mul_factorial_le_of_arity_le nand n s 2 (fun _ ↦ le_rfl)
@@ -67,11 +67,10 @@ input samples on which some single-output circuit using at most $s$ binary NAND 
 $f$ at every observation although the $D$-measure of the inputs where it disagrees with $f$ exceeds
 $ε$.
 
+This event is defined here.
+
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The exercise motivates the probability-measure case. Here the target is arbitrary, the gate
-budget applies to each candidate, and the error is disagreement mass rather than an order
-comparison of output bits. -/
+Exercise 5.11, p. 213. -/
 @[expose] def badSamples {n : ℕ} (D : Measure (Fin n → Bool)) (f : (Fin n → Bool) → Bool)
     (s m : ℕ) (ε : ℝ≥0∞) : Set (Fin m → Fin n → Bool) :=
   {x | ∃ h ∈ computableFunctions nand n s, ε < trueError D f h ∧ ∀ i, h (x i) = f (x i)}
@@ -83,9 +82,10 @@ with one output and at most $s$ binary NAND gates fits every label but has disag
 above $ε$ is at most $(n+s+1)^{2s+2}\max\{1-ε,0\}^m$. No assumption that $f$ is computable
 by such a circuit is required.
 
+This probability bound is proved here.
+
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This parameterized statement uses disagreement risk and limits the size of every hypothesis. -/
+Exercise 5.11, p. 213. -/
 theorem badSamples_le {n : ℕ} (D : Measure (Fin n → Bool)) [IsProbabilityMeasure D]
     (f : (Fin n → Bool) → Bool) (s m : ℕ) (ε : ℝ≥0∞) :
     Measure.pi (fun _ : Fin m ↦ D) (badSamples D f s m ε) ≤
@@ -118,10 +118,10 @@ over $m$ independent inputs with law $D$, every single-output binary NAND circui
 gates matching all the sampled labels has disagreement probability at most $1/100$ against $f$ under
 $D$.
 
+This sufficient sample-size bound is proved here.
+
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 5.11, p. 213, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The explicit constant is sufficient, not claimed optimal. This formulation bounds candidates
-by $s$ and corrects the printed comparison to disagreement. -/
+Exercise 5.11, p. 213. -/
 theorem badSamples_le_one_thousandth {n s m : ℕ} (hn : n ≤ s) (hs : 2 ≤ s)
     (hm : 1400 * (s : ℝ) * Real.log s ≤ m)
     (D : Measure (Fin n → Bool)) [IsProbabilityMeasure D] (f : (Fin n → Bool) → Bool) :
