@@ -56,9 +56,11 @@ example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := 
   have hp (d : DecidableEq (Fin 1)) (s : Fin 1 → Fin 1 → Bool) (v : Fin 1) :
       (fun i => @Matrix.shortWalkCount _ _ d (isolated.oriented s) v (isolated.leaf i)) =
         fun _ => 1 := by
-    rw [Subsingleton.elim d (instDecidableEqFin 1)]
+    letI : DecidableEq (Fin 1) := d
     funext i
-    simp [Matrix.shortWalkCount, isolated, Subsingleton.elim v i]
+    simp only [Matrix.shortWalkCount, Fintype.card_fin, Finset.sum_range_one, pow_zero]
+    rw [show isolated.leaf i = i from rfl, Subsingleton.elim v i]
+    exact Matrix.one_apply_eq _
   have hl (a : Sym2 (Fin 1)) : isolated.linkContribution a = 0 := by
     refine Sym2.inductionOn a fun u v => ?_
     simp [Diagram.linkContribution, Diagram.linkTerm, isolated]
@@ -118,7 +120,8 @@ private def rootedMatrix (b : Bool) : Matrix (Fin 4) (Fin 4) ℕ :=
 private theorem twoSided_matrix (b : Bool) : twoSided.oriented (mark b) = rootedMatrix b := by
   ext u v
   unfold Diagram.oriented rootedMatrix
-  change _ + (if ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0)) ∧ mark b u v = true then 1 else 0) = _
+  have hadj : twoSided.links.Adj u v ↔ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) := Iff.rfl
+  simp only [hadj]
   by_cases h : u = 0 ∧ v = 1
   · obtain ⟨rfl, rfl⟩ := h
     cases b <;> simp [mark]
@@ -139,8 +142,9 @@ example (b : Bool) :
       twoSided.direction (if b then 0 else 1) (if b then 1 else 0) := by
   classical
   let v : Fin 4 := if b then 1 else 0
-  refine Finset.mem_image.mpr ⟨(mark b, v), Finset.mem_filter.mpr
-    ⟨Finset.mem_univ _, twoSided_rooting b, ?_, rfl⟩, ?_⟩
+  unfold Diagram.direction
+  apply Diagram.mem_vectors.mpr
+  refine ⟨mark b, v, twoSided_rooting b, ⟨?_, rfl⟩, ?_⟩
   · cases b <;> decide
   · refine Prod.ext ?_ rfl
     change (fun i => @Matrix.shortWalkCount _ _ (fun a c => Classical.propDecidable (a = c))

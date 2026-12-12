@@ -148,6 +148,16 @@ def vectors (N : Diagram l V) (tag : Tag) (p : (V → V → Bool) → V → Prop
   (Finset.univ.filter fun q : (V → V → Bool) × V => N.IsRooting q.1 ∧ p q.1 q.2).image
     fun q => (fun i => (N.oriented q.1).shortWalkCount q.2 (N.leaf i), tag)
 
+open Classical in
+/-- Membership in the tagged vector set for a finite diagram means that there is a genuine
+ hybrid-preserving rooting and a selected vertex in it whose leaf-path vector has the given tag
+ and coordinates. On an acyclic network these counts include all directed paths.
+Sources: Maxfield, Xu and Ané, Definitions 10–13. -/
+theorem mem_vectors {N : Diagram l V} {tag : Tag} {p : (V → V → Bool) → V → Prop}
+    {x : (Fin l → ℕ) × Tag} : x ∈ N.vectors tag p ↔ ∃ s v, N.IsRooting s ∧ p s v ∧
+      ((fun i => (N.oriented s).shortWalkCount v (N.leaf i)), tag) = x := by
+  simp [vectors, and_assoc]
+
 /-- The directed-edge entry at a child in a completed finite network collects its rooted-partner
  vectors with the hybrid tag if its completed indegree exceeds one, and the tree tag otherwise.
 Sources: Maxfield, Xu and Ané, Definitions 10 and 13. -/
