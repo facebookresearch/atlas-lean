@@ -19,6 +19,10 @@ Type and kind normalization in a normalized context (Fig. 6) and checked canonic
 
 Declarative validity (§3.3), weak commutativity of normalization with substitution (§4.4), and hereditary substitution for the canonical judgments (Lemma 5.2).
 
+## Expansion
+
+Add two statement-prerequisite pages: one defining normalization of types and kinds in a normalized context (Fig. 6), and one defining the checked canonical subtyping judgment (Fig. 8). Link both under `Depends on`.
+
 ## Sources
 
 - Sandro Stucki and Paolo G. Giarrusso, [“A Theory of Higher-Order Subtyping with Type Intervals”](https://doi.org/10.1145/3473574), *Proc. ACM Program. Lang.* 5 (ICFP), article 69 (2021), §5.1.2, Lemma 5.3(2), p. 69:23; §§4–5, Figs. 6 and 8, for normalization and the checked judgment.

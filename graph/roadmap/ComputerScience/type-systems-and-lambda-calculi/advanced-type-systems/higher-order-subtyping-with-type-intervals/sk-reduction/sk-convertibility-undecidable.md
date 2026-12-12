@@ -11,6 +11,10 @@ There is no algorithm that, on every pair of closed SK terms $s,t$, halts and an
 
 Representability of recursive functions and diagonalization in combinatory logic (the survey below, §5.1).
 
+## Expansion
+
+Add two proof-prerequisite pages: one for representability of recursive functions by combinators, and one for the diagonal argument for undecidability of equality of combinatory terms (§5.1 of the cited survey). Link both under `Proof depends on`.
+
 ## Sources
 
 - Sandro Stucki and Paolo G. Giarrusso, [“A Theory of Higher-Order Subtyping with Type Intervals”](https://doi.org/10.1145/3473574), *Proc. ACM Program. Lang.* 5 (ICFP), article 69 (2021), §6, p. 69:24, the undecidable problem used as input to the reduction.
