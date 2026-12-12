@@ -5,8 +5,11 @@ The pages here define analytic initial-value problems, regular singular points o
 ## Analytic initial-value problems
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
+- [Picard iteration in the complex domain](complex-picard-iteration/README.md)
 - [Existence disc for a scalar analytic initial-value problem](existence-disc-for-an-analytic-initial-value-problem.md)
 - [Joint analyticity in the independent variable, initial value and parameters](analytic-dependence-on-initial-value-and-parameters.md)
+- [Jet functions of a scalar analytic differential equation](jet-functions-of-a-scalar-analytic-equation.md)
+- [Derivatives of a solution along its jet](derivatives-of-a-solution-along-its-jet.md)
 - [Taylor coefficient recursion for a scalar analytic differential equation](taylor-recursion-for-an-analytic-ode.md)
 - [Global analytic solutions of linear systems on a simply connected domain](global-solutions-of-analytic-linear-systems.md)
 

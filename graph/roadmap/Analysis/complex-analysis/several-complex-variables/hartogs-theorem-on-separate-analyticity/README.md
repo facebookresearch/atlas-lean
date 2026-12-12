@@ -9,3 +9,4 @@
 - [Sub-mean-value inequality on a polydisc](hartogs-polydisc-submean.md)
 - [Hartogs' lemma for sub-mean-value functions](hartogs-eventually-uniform-of-submean.md)
 - [Hartogs' theorem on separate analyticity](hartogs-separate-analyticity.md)
+- [Hartogs' theorem on separate analyticity on an open set](separate-analyticity-on-an-open-set.md)

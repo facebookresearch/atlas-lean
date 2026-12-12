@@ -8,6 +8,8 @@ $$
 
 is unique and is jointly analytic in $(z,v,\lambda)$.
 
+The steps of the proof are in [Picard iteration in the complex domain](complex-picard-iteration/README.md). In the pinned Mathlib, `Complex.dist_le_div_mul_dist_of_mapsTo_ball` is a Schwarz-type bound for bounded holomorphic maps of a disc.
+
 ## Depends on
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
@@ -16,11 +18,10 @@ is unique and is jointly analytic in $(z,v,\lambda)$.
 ## Proof depends on
 
 - [Existence disc for a scalar analytic initial-value problem](existence-disc-for-an-analytic-initial-value-problem.md)
+- [The complex Picard operator with parameters is jointly analytic](complex-picard-iteration/picard-operator-with-parameters-is-jointly-analytic.md)
+- [Picard estimates uniform in the initial value and parameters](complex-picard-iteration/picard-estimates-uniform-in-initial-value-and-parameters.md)
 - [Weierstrass convergence theorem in several variables](../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
-
-## Expansion
-
-Attach the locally uniform Picard estimates with varying initial data and parameters used in the proof of Theorem 4.2, p. 113.
+- [Hartogs' theorem on separate analyticity on an open set](../several-complex-variables/hartogs-theorem-on-separate-analyticity/separate-analyticity-on-an-open-set.md): a function analytic in each variable is complex differentiable in all of them.
 
 ## Sources
 
