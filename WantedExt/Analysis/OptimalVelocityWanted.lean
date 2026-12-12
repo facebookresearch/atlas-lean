@@ -40,8 +40,9 @@ def ringUnstable (N : ℕ) (α β : ℝ) : Prop :=
 headways
 with values in `[0, vmax]`, the uniform flow has spacing `hstar = L / N` and speed
 `vstar = V hstar`. In headway and velocity coordinates the OV equations are `ovField`,
-with cyclic successor `finRotate N`; the positive headways sum to `L`. The uniform flow
-is a relative equilibrium in positions and an equilibrium in these coordinates.
+with cyclic successor `finRotate N`; the positive headways sum to `L`. At every state `z`,
+`∑ i, (ovField N α V z).1 i = 0`. The uniform flow is a relative equilibrium in positions
+and an equilibrium in these coordinates.
 
 Its derivative is `linearizedField N α β`, where `β = deriv V hstar ≥ 0`. Nonzero Fourier
 modes have zero total headway deviation, and their eigenvalues are exactly the roots of
@@ -52,15 +53,14 @@ on the fixed-length tangent space is unstable exactly when some nonzero mode is 
 equivalently when `β > α / (2 cos²(π / N))`.
 
 The threshold tends to `α / 2` as the vehicle count grows. For fixed slope `β > α / 2`,
-the first mode is unstable on all sufficiently large rings; this comparison keeps the
-headway fixed (and scales the road length), rather than varying `V'(L / N)` at fixed `L`.
+every sufficiently large vehicle count `M` has `3 ≤ M`, `modeUnstable M α β 1` and
+`ringUnstable M α β`; this comparison keeps the headway fixed (and scales the road length),
+rather than varying `V'(L / N)` at fixed `L`.
 Instability here means a positive-real-part eigenvalue, without a claim of nonlinear wave
 existence or asymptotic stability at threshold equality.
 
-Sources: M. Bando et al., *Physical Review E* 51 (1995), 1035–1042, Sections II–III,
-equation (3.7), https://doi.org/10.1103/PhysRevE.51.1035; Y. Sugiyama et al.,
-*New Journal of Physics* 10 (2008), 033001, Section 2,
-https://doi.org/10.1088/1367-2630/10/3/033001. -/
+Source: M. Bando et al., *Physical Review E* 51 (1995), 1035–1042, Sections II–III,
+equation (3.7), https://doi.org/10.1103/PhysRevE.51.1035. -/
 theorem_wanted ring_road_optimal_velocity_instability (N : ℕ) (hN : 3 ≤ N)
     (L α vmax : ℝ) (hL : 0 < L) (hα : 0 < α) (hvmax : 0 ≤ vmax)
     (V : ℝ → ℝ) (hV : ContDiffOn ℝ 1 V (Ioi 0))
