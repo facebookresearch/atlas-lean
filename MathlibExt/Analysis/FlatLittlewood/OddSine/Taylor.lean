@@ -79,9 +79,9 @@ private theorem re_im_mul_exp (r φ : ℝ) :
   constructor <;> simp [Complex.mul_re, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
     Complex.exp_ofReal_mul_I_im]
 
-/-- **Rounding an odd sine polynomial to signs (after Balister et al., Lemmas 5.4 and 5.5).**
-There is $E \ge 0$ such that for every $n \ge 1$ and every $x_0 \in [-1, 1]^n$ some
-$x \in \{-1, 1\}^n$ has
+/-- **Rounding an odd sine polynomial to signs (a form of Balister et al., Lemmas 5.4 and 5.5; the
+version for an arbitrary $x_0$ with an unspecified constant $E$ is derived here).** There is
+$E \ge 0$ such that for every $n \ge 1$ and every $x_0 \in [-1, 1]^n$ some $x \in \{-1, 1\}^n$ has
 $\left|\sum_{j < n} (x_j - x_{0,j}) \sin((2j + 1)\theta)\right| \le E\sqrt n$ for all
 $\theta \in [0, \pi/2]$. -/
 theorem exists_sign_close : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ, 1 ≤ n →

@@ -120,9 +120,9 @@ private theorem round_levels {β ι : Type*} [Fintype β] (u : ι → β → ℝ
       ((∑ i ∈ T, x i * u j i) / 2 ^ (ℓ + 1))
     nlinarith
 
-/-- **Linear discrepancy with weights (after Spencer; cf. Balister et al., Corollary 4.2).** Let
-$v_j \in \mathbb{R}^n$ be finitely many vectors, $x_0 \in [-1, 1]^n$ and $c_j \ge 0$ with
-$\sum_j e^{-c_j^2/16384} \le n/96$. Then some $x \in \{-1, 1\}^n$ has
+/-- **Linear discrepancy with weights (after Spencer; a form of Balister et al., Corollary 4.2 with
+constants derived here).** Let $v_j \in \mathbb{R}^n$ be finitely many vectors, $x_0 \in [-1, 1]^n$
+and $c_j \ge 0$ with $\sum_j e^{-c_j^2/16384} \le n/96$. Then some $x \in \{-1, 1\}^n$ has
 $|\langle x - x_0, v_j\rangle| \le (c_j + 4354)\sqrt n \max_i |v_{j,i}|$ for every $j$. -/
 theorem exists_sign_vector_abs_sum_sub_le {n : ℕ} {ι : Type*} [Fintype ι] (v : ι → Fin n → ℝ)
     (c : ι → ℝ) (x₀ : Fin n → ℝ) (hc : ∀ j, 0 ≤ c j) (hx₀ : ∀ i, |x₀ i| ≤ 1)
