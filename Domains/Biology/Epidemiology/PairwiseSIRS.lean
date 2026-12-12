@@ -754,7 +754,7 @@ theorem isForwardInvariant_omega_zero {n : ℕ} (hn : 0 < n) {β γ : ℝ} (hβ 
   have hxO : x ∈ omega n := by rw [omega_eq_polyhedron]; exact hx
   exact omega_faces hn hβ hγ le_rfl hxO (by simp) k hk
 
-/-- **A solution that leaves the region of Lemma 2 at once.** For `n > 0`, any `β`, `γ` and
+/-- **No solution from the witness stays in the region of Lemma 2.** For `n > 0`, any `β`, `γ` and
 `ε > 0`, no solution `φ` of the pairwise SIRS equations on `[0, ∞)` (one-sided derivative at
 `0`) with `φ(0) = (1/2, 1/2, n/2, 0, 0)` stays for all `t ≥ 0` in the region `Δ` of Lemma 2 of
 Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021) (nonnegative entries, `[S] + [I] ≤ 1`,

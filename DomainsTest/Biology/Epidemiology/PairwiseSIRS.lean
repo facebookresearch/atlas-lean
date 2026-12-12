@@ -101,7 +101,8 @@ example (β γ : ℝ) {φ : ℝ → Fin 5 → ℝ}
     (hφ0 : φ 0 = ![1 / 2, 1 / 2, ((3 : ℕ) : ℝ) / 2, 0, 0]) : ¬ ∀ t, 0 ≤ t → φ t ∈ omega 3 :=
   (not_forall_mem_omega (by norm_num) β γ one_pos hφ hφ0).2
 
-/-- The well-posedness theorem gives forward invariance of the state space with `ε = 2`. -/
+/-- For `n = 3`, `β ≥ 0` and `γ > 0`, the well-posedness theorem gives forward invariance of the
+state space with `ε = 2`. -/
 example (β γ : ℝ) (hβ : 0 ≤ β) (hγ : 0 < γ) :
     IsForwardInvariant (field 3 β γ 2) (stateSpace 3) :=
   ((wellPosed (by norm_num) hβ hγ).2.2.1 2 (by norm_num)).1
