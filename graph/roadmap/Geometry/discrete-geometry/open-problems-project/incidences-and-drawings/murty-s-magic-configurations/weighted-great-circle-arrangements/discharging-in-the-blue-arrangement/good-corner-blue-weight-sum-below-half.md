@@ -9,8 +9,8 @@ any two of those blue circles have sum strictly less than $1/2$.
 
 ## Depends on
 
-- [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md), for good crossings.
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete Comput. Geom.* 39 (2008), 3–16, §2, proof of Claim 6 and Fig. 6 (p. 10).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete Comput. Geom.* 39 (2008), 3–16, Theorem 3 and start of §2 (p. 6) for the hypotheses; §2, proof of Claim 6 and Fig. 6 (p. 10).

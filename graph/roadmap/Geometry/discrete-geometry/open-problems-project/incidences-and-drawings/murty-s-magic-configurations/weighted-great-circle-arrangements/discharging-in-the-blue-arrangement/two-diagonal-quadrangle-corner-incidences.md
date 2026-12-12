@@ -20,4 +20,4 @@ corner that is not good lies on exactly two blue circles.
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete Comput. Geom.* 39 (2008), 3–16, §2, Claim 6 and Fig. 6 (p. 10), together with the definition of a red diagonal (pp. 9–10).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), *Discrete Comput. Geom.* 39 (2008), 3–16, Theorem 3 and start of §2 (p. 6) for the hypotheses; §2, Claim 6 and Fig. 6 (p. 10), together with the definition of a red diagonal (pp. 9–10).
