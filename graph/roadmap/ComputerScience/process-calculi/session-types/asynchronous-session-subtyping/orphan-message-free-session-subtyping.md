@@ -21,7 +21,10 @@ $T \le_o S$ if $(T, S)$ lies in some such relation.
 
 ## Proof depends on
 
-- [Asynchronous single-choice subtyping is undecidable](asynchronous-single-choice-subtyping-undecidable.md)
+- [Undecidability of queue-machine acceptance](single-choice-queue-encoding/undecidable-queue-acceptance.md)
+- [The empty-queue obstruction for the single-choice encoding](single-choice-queue-encoding/empty-queue-obstruction.md)
+
+The proof also uses Corollary 3.1 of the source.
 
 ## Proof sketch
 
