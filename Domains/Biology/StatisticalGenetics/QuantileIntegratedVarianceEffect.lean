@@ -206,8 +206,6 @@ theorem quantileIntegratedVarianceEffect_locationScale_pos (ν : ProbabilityMeas
 /-- For positive scale slope `κ`, any locations `μ,b`, and residual probability law `ν` with
 finite first absolute moment and strictly increasing quantile on `(0,1)`, the integrated
 variance effect is positive. The finite moment implies the paired quantile gap is integrable.
-Without it that gap can diverge: the standard Cauchy gap is `2 cot(π t)`, asymptotic to
-`2/(π t)` at zero. A nonintegrable gap has real-valued Lebesgue integral zero by convention.
 
 Sources: derived here from the inverse-transform identity `map_cdfQuantile_restrict_Icc`
 and the QUAIL definition in Westerman et al., “Genome-wide models,” subsection iii,
