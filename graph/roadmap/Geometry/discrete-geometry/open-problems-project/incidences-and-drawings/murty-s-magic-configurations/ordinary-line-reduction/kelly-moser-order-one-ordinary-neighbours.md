@@ -16,6 +16,10 @@ Let $p_1$ be the second point on the unique ordinary line through $p$. The sourc
 
 - [At least three neighbours outside a near-pencil](kelly-moser-three-neighbours.md)
 
+## Expansion
+
+Link the two geometric facts used in Case 2 of Theorem 3.3: the projective separation argument from the proof of Theorem 3.1, both when it forces every nonordinary neighbour through $p_1$ and when it produces the second ordinary line $pp_3$; and the fact that three neighbours of one point cannot have a common point.
+
 ## Sources
 
 - L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), *Canad. J. Math.* 10 (1958), 210–219, the proof of Theorem 3.1 (pp. 211–212) and Case 2 of the proof of Theorem 3.3 (p. 212).
