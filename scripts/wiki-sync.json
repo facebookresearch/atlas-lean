@@ -139993,7 +139993,6 @@
 "MathlibExt.Topology.TDA.eq_slDist_of_axioms": "f98c35ff52cf68eb",
 "MathlibExt.Topology.TDA.exists_mem_slClusters": "b6fb1773761f1c9f",
 "MathlibExt.Topology.TDA.flagBettiOne": "0704478df1339bbb",
-"MathlibExt.Topology.TDA.flagBettiOne_balancedFlagGraph": "550fe963de04d693",
 "MathlibExt.Topology.TDA.flagBettiOne_empty": "6106f0e05e9f5698",
 "MathlibExt.Topology.TDA.flagFaces": "a3f799e8c29a305c",
 "MathlibExt.Topology.TDA.flagFaces_isSimplicialComplex": "5a497175de05f216",
