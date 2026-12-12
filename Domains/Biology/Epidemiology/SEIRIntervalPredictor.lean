@@ -398,16 +398,14 @@ Then on every day `t` the lower and upper predicted states `(predictor … t).1`
 `(predictor … t).2` satisfy `lower ≤ x t ≤ upper` componentwise, and every predicted bound lies
 in `[0, N]`.
 
-The source's proof bounds the infection force of the lower susceptible predictor using
-`r_t ≥ p_t`, applied to the upper contact bounds; the ordering `pHi t ≤ rHi t` is that step's
-assumption. The source's bounds (7) do not state it, but it holds for the bounds the source
-builds, nominal values `± δ %` with the same `δ` for `p` and `r`, since its nominal contact
-numbers satisfy `p t ≤ r t`. For arbitrary bounds it is needed: without it the conclusion fails,
-and the test library gives an instance satisfying every other hypothesis whose lower susceptible
-prediction is negative on day 1 and exceeds the trajectory on day 2. With it, the ordering
-`p t ≤ r t` of the contact numbers themselves is not needed, so `_hpr` is unused. The rate `μ`
-gets interval bounds like the other rates, which the source's (7) omits but its predictor (9)
-uses.
+The source's proof bounds the infection force of the lower susceptible predictor by
+`2 b̄ sup_t r̄_t` using `r_t ≥ p_t`, applied to the upper contact bounds; the ordering
+`pHi t ≤ rHi t` gives that bound, since `pHi (t - τp) ≤ rHi (t - τp)`. The source's bounds (7) do
+not state it, but it holds for the bounds the source builds, nominal values `± δ %` with the same
+`δ` for `p` and `r`, since its nominal contact numbers satisfy `p t ≤ r t`. For arbitrary bounds
+the conclusion can fail without it. With it, the ordering `p t ≤ r t` of the contact numbers
+themselves is not needed, so `_hpr` is unused. The rate `μ` gets interval bounds like the other
+rates, which the source's (7) omits but its predictor (9) uses.
 
 Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
 a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 2 (model (1a)–(1e)) and
