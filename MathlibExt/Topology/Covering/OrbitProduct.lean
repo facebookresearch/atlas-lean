@@ -11,6 +11,7 @@ module
 public import Mathlib.Topology.Covering.Quotient
 public import Mathlib.Algebra.Group.Action.Pi
 import MathlibExt.Topology.Covering.Lemmas
+import Mathlib.Topology.Homeomorph.Quotient
 
 /-! # Products of orbit coverings
 
@@ -35,13 +36,9 @@ private def descend {G E X : Type*} [Group G] [MulAction G E] [TopologicalSpace 
     [TopologicalSpace X] (p : E → X) (hp : IsQuotientMap p)
     (h : ∀ a b : E, p a = p b ↔ a ∈ MulAction.orbit G b) :
     Quotient (MulAction.orbitRel G E) ≃ₜ X := by
-  let f : Quotient (MulAction.orbitRel G E) → X := Quotient.lift p fun a b hab ↦ (h a b).mpr hab
-  have hf : IsQuotientMap f := (isQuotientMap_quotient_mk'.of_comp_iff (g := f)).mp hp
-  refine (isHomeomorph_iff_isQuotientMap_injective.mpr ⟨hf, ?_⟩).homeomorph f
-  intro a b
-  induction a using Quotient.inductionOn
-  induction b using Quotient.inductionOn
-  exact fun hh ↦ Quotient.sound ((h ..).mp hh)
+  let q : C(E, X) := ⟨p, hp.continuous⟩
+  exact (Homeomorph.Quotient.congrRight (r' := Setoid.ker q) (fun a b ↦ (h a b).symm)).trans
+    (show IsQuotientMap q from hp).homeomorph
 
 section Binary
 
@@ -127,7 +124,7 @@ public def prodHomeomorph [ContinuousConstSMul G E] [ContinuousConstSMul H F] :
 
 /-- **Product orbit coordinates on representatives.**
 
-For the separate continuous actions of $G$ on $E$ and $H$ on $F$, the quotient homeomorphism
+For separate actions of $G$ on $E$ and $H$ on $F$ by homeomorphisms, the quotient homeomorphism
 sends the orbit of $(x,y)$ to the pair of orbits of $x$ and $y$.
 
 Source: Posed as an exercise in A. Hatcher,
@@ -214,8 +211,8 @@ include hp in
 private lemma necessary (x : ∀ i, E i) (hc : IsCoveringMap (Pi.map p)) :
     {i | Nontrivial (G i)}.Finite := by
   classical
-  obtain ⟨e, hx, he⟩ := hc.isLocalHomeomorph x
-  have hb := e.open_source.mem_nhds hx
+  obtain ⟨U, ho, hx, hinj⟩ := hc.isLocalHomeomorph.isLocallyInjective x
+  have hb := ho.mem_nhds hx
   rw [nhds_pi, Filter.mem_pi] at hb
   obtain ⟨S, hS, V, hV, hsub⟩ := hb
   refine hS.subset ?_
@@ -223,15 +220,12 @@ private lemma necessary (x : ∀ i, E i) (hc : IsCoveringMap (Pi.map p)) :
   by_contra hnot
   obtain ⟨g, hg⟩ := @exists_ne _ hi (1 : G i)
   let y := Function.update x i (g • x i)
-  have hy : y ∈ e.source := hsub fun j hj ↦ by
-    have hji : j ≠ i := fun eq ↦ hnot (eq ▸ hj)
-    simpa [y, Function.update_of_ne hji] using mem_of_mem_nhds (hV j)
+  have hy : y ∈ U := hsub <| (Set.update_mem_pi_iff_of_mem (a := x)
+    (show x ∈ S.pi V from fun j _ ↦ mem_of_mem_nhds (hV j))).mpr (fun h ↦ (hnot h).elim)
   have hpy : Pi.map p y = Pi.map p x := by
-    ext j
-    by_cases hji : j = i
-    · subst j; simpa [Pi.map, y] using (hp i).map_smul g (e := x i)
-    · simp [Pi.map, y, hji]
-  have eq := e.injOn hy hx (show e y = e x by rw [← he]; exact hpy)
+    rw [show y = Function.update x i (g • x i) from rfl, Pi.map_update, (hp i).map_smul]
+    exact Function.update_eq_self i (Pi.map p x)
+  have eq := hinj hy hx hpy
   have hyi : g • x i = x i := by simpa [y] using congrFun eq i
   have := (hp i).isCancelSMul
   exact hg (IsCancelSMul.right_cancel g 1 (x i) (hyi.trans (one_smul _ _).symm))
@@ -239,10 +233,11 @@ private lemma necessary (x : ∀ i, E i) (hc : IsCoveringMap (Pi.map p)) :
 include hp in
 /-- **When a product of quotient coverings is an ordinary covering.**
 
-For a family of covering projections given by groups $G_i$ acting on $E_i$, the product
-projection is a covering map exactly when its total space is empty or only finitely many of
-the groups are nontrivial. This necessity holds even if the product is considered merely as
-a map of spaces, with no group specified for the putative covering.
+Suppose the fibers of each quotient projection $p_i:E_i\to X_i$ are the orbits of $G_i$
+acting by homeomorphisms, and every point of $E_i$ has a neighborhood disjoint from all its
+nonidentity translates. In the ordinary product topology, the product projection is a covering
+map exactly when its total space is empty or only finitely many groups are nontrivial.
+No acting group is required in the conclusion about the product map.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
