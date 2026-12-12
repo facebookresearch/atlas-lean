@@ -12,12 +12,15 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Modal.AssociativeModalLogic
 public import Mathlib.Computability.Partrec
 public import Mathlib.Order.Bounds.Defs
+public import CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast
+public import CSLibExt.Logic.AssociativeNormalModalLogicIsAssociativeNormalIff
 
 /-!
 # Associative normal modal logic
 
-Syntactic normality, algebraic semantics, and effective translations between formulas
-and equations for the existing binary-diamond language and Boolean semigroups.
+Algebraic semantics and effective translations between formulas and equations for the existing
+binary-diamond language and Boolean semigroups. Syntactic normality is defined in
+`CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast`.
 -/
 
 @[expose] public section
@@ -25,58 +28,6 @@ and equations for the existing binary-diamond language and Boolean semigroups.
 namespace AssociativeModalLogic.Wanted
 
 open Cslib.Logic.Modal (Proposition)
-
-/-- **Propositional evaluation.** Evaluate a formula propositionally, treating atoms and whole modal
-subformulas as independent atoms. -/
-def propositionalEval (v : Formula ℕ → Prop) : Formula ℕ → Prop
-  | .atom n => v (.atom n)
-  | .false => False
-  | .not φ => ¬propositionalEval v φ
-  | .or φ ψ => propositionalEval v φ ∨ propositionalEval v ψ
-  | .triangle op args => v (.triangle op args)
-
-/-- **Uniform substitution.** Substitute formulas for propositional variables. -/
-def substitute (σ : ℕ → Formula ℕ) : Formula ℕ → Formula ℕ
-  | .atom n => σ n
-  | .false => .false
-  | .not φ => .not (substitute σ φ)
-  | .or φ ψ => .or (substitute σ φ) (substitute σ ψ)
-  | .triangle op args => .triangle op (fun i => substitute σ (args i))
-
-/-- **Normal binary-diamond logics.** A normal binary-diamond logic contains propositional
-tautologies and the finite-join and bottom laws, and is closed under modus ponens, substitution, and
-monotonicity in each input. -/
-def IsNormal (L : Set (Formula ℕ)) : Prop :=
-  (∀ φ, (∀ v, propositionalEval v φ) → φ ∈ L) ∧
-  (∀ φ ψ χ, Proposition.iff (binaryDiamond (.or φ ψ) χ)
-    (.or (binaryDiamond φ χ) (binaryDiamond ψ χ)) ∈ L) ∧
-  (∀ φ ψ χ, Proposition.iff (binaryDiamond φ (.or ψ χ))
-    (.or (binaryDiamond φ ψ) (binaryDiamond φ χ)) ∈ L) ∧
-  (∀ φ, Proposition.iff (binaryDiamond .false φ) .false ∈ L) ∧
-  (∀ φ, Proposition.iff (binaryDiamond φ .false) .false ∈ L) ∧
-  (∀ φ ψ, φ ∈ L → Proposition.imp φ ψ ∈ L → ψ ∈ L) ∧
-  (∀ (σ : ℕ → Formula ℕ) φ, φ ∈ L → substitute σ φ ∈ L) ∧
-  (∀ φ ψ χ, Proposition.imp φ ψ ∈ L →
-    Proposition.imp (binaryDiamond φ χ) (binaryDiamond ψ χ) ∈ L) ∧
-  (∀ φ ψ χ, Proposition.imp φ ψ ∈ L →
-    Proposition.imp (binaryDiamond χ φ) (binaryDiamond χ ψ) ∈ L)
-
-/-- **Associativity axiom.** The associativity axiom `(p ∘ q) ∘ r ↔ p ∘ (q ∘ r)` on three distinct
-propositional variables. -/
-def associativityAxiom : Formula ℕ :=
-  Proposition.iff (binaryDiamond (binaryDiamond (.atom 0) (.atom 1)) (.atom 2))
-    (binaryDiamond (.atom 0) (binaryDiamond (.atom 1) (.atom 2)))
-
-/-- **Associative normal modal logic.** A set of formulas in the binary-diamond language is an
-associative normal modal logic when it is a normal modal logic (`IsNormal`) that contains the
-associativity axiom `(p ∘ q) ∘ r ↔ p ∘ (q ∘ r)`.
-
-Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
-logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; Definition 2.1, numbered as in
-https://arxiv.org/abs/2506.16366v2. -/
-def IsAssociativeNormal (L : Set (Formula ℕ)) : Prop :=
-  IsNormal L ∧ associativityAxiom ∈ L
 
 /-- **Term evaluation in a Boolean semigroup.** Interpret a formula as a term in an associative
 Boolean algebra with a normal operator. -/
@@ -164,32 +115,6 @@ def powersetUnionFrame : Frame (Set ℕ) := Frame.ofRelation (fun x y z => x = y
 frame. -/
 def powersetUnionLogic : Set (Formula ℕ) :=
   {φ | φ.valid (Cslib.Logic.Modal.modelsOfFrame powersetUnionFrame)}
-
-/-- **`AK₂` is the least associative normal modal logic.** The formulas valid on every
-associative frame (`AK2`, with carriers in universe zero) form an associative normal modal logic,
-and every associative normal modal logic contains them; that is,
-`AK₂ = K₂ ⊕ (p ∘ q) ∘ r ↔ p ∘ (q ∘ r)` is sound and complete for the class of associative
-frames, by canonicity of the Sahlqvist associativity axiom.
-
-Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
-logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; Definition 2.1 and the remark after Definition 2.6 that
-`AK₂ = Log(A)`, numbered as in
-https://arxiv.org/abs/2506.16366v2. -/
-theorem_wanted ak2_isLeast :
-    IsLeast {L : Set (Formula ℕ) | IsAssociativeNormal L} {φ | AK2.{0, 0} φ}
-
-/-- **Associative logics are the normal extensions of `AK₂`.** A normal binary-diamond logic
-contains the associativity axiom exactly when it contains every formula valid on all associative
-frames (`AK2`, with carriers in universe zero).
-
-Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
-logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; Definition 2.1 (a normal modal logic is associative if it
-contains the associativity axiom, that is, if it contains `AK₂`), numbered as in
-https://arxiv.org/abs/2506.16366v2. -/
-theorem_wanted isAssociativeNormal_iff (L : Set (Formula ℕ)) :
-    IsAssociativeNormal L ↔ IsNormal L ∧ {φ | AK2.{0, 0} φ} ⊆ L
 
 /-- **Algebraic completeness of associative normal modal logics.** Every associative normal
 modal logic `L` is sound and complete for the variety `V_L` of associative Boolean algebras with

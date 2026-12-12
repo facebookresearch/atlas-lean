@@ -143,35 +143,7 @@ lemma abmg_meanfield_finite (J : Sym2 V -> Real) (o : V)
         m <= abmgPhi G J o beta h S) :
     m * (1 - abfaMag G J o beta h) <=
       beta * deriv (fun b => abfaMag G J o b h) beta := by
-  let p := abfaParams G J beta h
-  let c := abfaLiftCoupling G J
-  let D := FieldGhostDict.origEdges G
-  have hp : ∀ e, 0 <= p e ∧ p e <= 1 :=
-    abfaParams_mem G J hJ beta h hbeta hh
-  have hc : ∀ e ∈ D, 0 <= c e := by
-    intro e he
-    exact abfaLiftCoupling_nonneg G J hJ e
-  have hpc : ∀ e ∈ D, p e <= beta * c e := by
-    intro e he
-    have hghost : e ∉ FieldGhostDict.ghostEdges V := by
-      intro hg
-      exact (Finset.disjoint_left.mp (FieldGhostDict.disjoint_orig_ghost G)) he hg
-    change abfaParams G J beta h e <= beta * abfaLiftCoupling G J e
-    simp only [abfaParams, abpdBetaFieldParams, paramOn, hghost, ite_false]
-    exact shr_pBeta_le_betaJ _ _
-  have hre := mtr_meanfield_reassembly (withGhost G) p c hp D beta m hbeta
-    hc hpc (some o) {none} (by
-      intro S hoS hocc
-      exact hm S hoS hocc)
-  change m * (1 - abfaMag G J o beta h) <= _
-  calc
-    m * (1 - abfaMag G J o beta h) <=
-        beta * ∑ e ∈ D, c e *
-          probV p (abgiClosedPivotal e
-            (mpiCrossingEvent (withGhost G) (some o) {none})) := hre
-    _ = beta * deriv (fun b => abfaMag G J o b h) beta := by
-      rw [abfa_deriv_beta_eq_origEdges G J o beta h]
-      rfl
+  exact abmg_meanfield_target_finite G J o {none} beta h m hJ hbeta hh hm
 
 end Sharpness
 end StatMech
