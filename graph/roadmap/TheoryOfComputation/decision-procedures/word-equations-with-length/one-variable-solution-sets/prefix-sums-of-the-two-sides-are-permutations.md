@@ -1,6 +1,6 @@
 # The prefix sums of the two sides are permutations of each other
 
-Consider a nontrivial a one-variable word equation of the form
+Consider a nontrivial one-variable word equation of the form
 
 $$(u_0 X u_1 \cdots X u_n,\ v_0 X v_1 \cdots X v_n),$$
 
