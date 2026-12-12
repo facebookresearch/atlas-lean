@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CorrelatedCumulativeIncidence
+import Domains.Biology.Epidemiology.CorrelatedCumulativeIncidence
 import MathlibExt.Probability.RandomWalkTailMeasurability
 import Mathlib.Tactic.NormNum
 
@@ -26,7 +26,7 @@ to Ebola", Proceedings of the Royal Society B (2015), §2 and §5(b),
 https://doi.org/10.1098/rspb.2015.0347.
 -/
 
-namespace DomainsTest.Biology.CorrelatedCumulativeIncidence
+namespace DomainsTest.Biology.Epidemiology.CorrelatedCumulativeIncidence
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathlibExt.Probability.RandomWalkTailMeasurability (randomWalkPartialSum)
@@ -158,4 +158,4 @@ private theorem corr_tendsto_close {Ω : Type*} [MeasurableSpace Ω] (μ : Measu
   have hev := hlim hmem
   simpa [Metric.mem_ball] using hev
 
-end DomainsTest.Biology.CorrelatedCumulativeIncidence
+end DomainsTest.Biology.Epidemiology.CorrelatedCumulativeIncidence
