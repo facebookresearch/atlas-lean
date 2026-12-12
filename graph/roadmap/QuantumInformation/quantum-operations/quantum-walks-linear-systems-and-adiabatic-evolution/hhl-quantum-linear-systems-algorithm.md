@@ -25,7 +25,7 @@ Expanding $|b\rangle = \sum_j \beta_j |u_j\rangle$ in the eigenbasis of $A$, ide
 ## Proof depends on
 
 - [Quantum Fourier transform matrix](../quantum-fourier-transform/qft-matrix.md)
-- [HHL inversion error after postselection on the well-conditioned flag](hhl-postselected-state-error.md): the normalized output error in Appendix A.2, Theorem 1(3), Eq. (A6).
+- [HHL postselection error for positive spectral support](hhl-postselected-state-error.md): Appendix A.2, Theorem 1(3), Eq. (A6) bounds the normalized output error when $\lambda_j\ge 1/\kappa$ throughout the input’s spectral support; the signed-spectrum statement above still requires an error bound for $|\lambda_j|\ge 1/\kappa$ that also covers negative eigenvalues.
 - [Tail bound for sine-weighted phase estimation](sine-weighted-phase-estimation-tail.md)
 - [Amplitude amplification](../../../ComputerScience/quantum-algorithms/amplitude-amplification.md)
 
