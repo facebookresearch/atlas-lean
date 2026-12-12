@@ -1,7 +1,7 @@
 
 # HARA preferences give a unique limit wealth
 
-In the [economy with bequests and occupational choice](bequests-and-occupational-choice-with-a-continuum-of-training-costs.md), suppose that $U$ and $W$ have the same hyperbolic absolute risk aversion,
+In the [economy with bequests and occupational choice](competitive-equilibrium-with-occupational-choice.md), suppose that $U$ and $W$ have the same hyperbolic absolute risk aversion,
 
 $$-\frac{U''(c)}{U'(c)} = -\frac{W''(c)}{W'(c)} = \frac{1}{\alpha + \beta c} \qquad (c > 0),$$
 
@@ -9,7 +9,7 @@ with $(\alpha, \beta) \ge 0$, not both zero. Then condition [UN] holds for every
 
 ## Depends on
 
-- [Bequests and occupational choice with a continuum of training costs](bequests-and-occupational-choice-with-a-continuum-of-training-costs.md)
+- [Benchmark bequest problem and limit wealth](benchmark-bequest-problem-and-limit-wealth.md)
 
 ## Proof depends on
 
