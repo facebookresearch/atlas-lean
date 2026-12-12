@@ -31,11 +31,12 @@ causal estimate is the inverse-variance-weighted (IVW) estimate.
 * `firstOrderBias_one_sample`: with a single sample and under the causal null it is
   `σ_XY / (σ_X² E(F))` (equation (1) of the source).
 * `firstOrderBias_disjoint`, `firstOrderEstimate_disjoint`: with disjoint samples it is `−β / E(F)`,
-  zero under the null, and the first-order estimate `β (1 − 1 / E(F))` lies between `0` and `β`:
-  any bias is toward the null.
+  zero under the null, and the first-order estimate `β (1 − 1 / E(F))` lies between `0` and `β`
+  (of either sign): any bias is toward the null.
 * `firstOrderBias_null_eq_ols`: under the causal null it is `β_OLS · s / E(F)` divided by `1 − R²`
   (equation (3) of the source has no factor `1 / (1 − R²)`, which is close to `1` for weak
-  instruments), and `relativeBias` gives the `10%`, `5%` and `3%` of the source for `E(F) = 10`.
+  instruments); `firstOrderBias_null_eq_relativeBias` writes it as `σ_XY / σ_X²` times
+  `relativeBias`, which gives the `10%`, `5%` and `3%` of the source for `E(F) = 10`.
 * `typeOneError_eq`: if the estimate has the Gaussian law with mean `bias` and variance `se²`, the
   two-sided Wald test of size `5%` rejects with probability
   `2 - Φ(1.96 - bias / se) - Φ(1.96 + bias / se)` (equation (4)).
@@ -57,9 +58,16 @@ causal estimate is the inverse-variance-weighted (IVW) estimate.
   genotype of variance `V_j` in samples of sizes `N_X`, `N_Y` with `n` shared participants whose
   errors have covariance `σ_XY`). The IVW weights are the inverse variances of the outcome
   associations, proportional to `V_j`.
-* The outcome sample is the reference of the overlap fraction `s = n / N_Y`; this is the fraction of
-  the source, measured relative to the larger sample, when the outcome sample is the larger one, in
-  particular for the equal sample sizes of its simulations.
+* The overlap fraction is `s = n / N_Y`, the number of shared participants over the size of the
+  outcome sample. The source (and the page) measures `s` relative to the larger of the two samples;
+  the two agree when `N_Y ≥ N_X`, in particular for the equal sample sizes of its simulations, but
+  for `N_X > N_Y` the first-order fraction is `n / N_Y`, not `n / N_X`: only the shared participants
+  correlate the errors, and the correlation is scaled by the outcome sample. This is a correction of
+  the source derived here (the example `N_X = 10 000 ⊃ N_Y = 1 000` is full overlap to first order).
+* The page's relative bias (the IV bias over the OLS bias) is `s / ((1 − R²) E(F))` to first
+  order (`firstOrderBias_null_eq_ols`), and `s / E(F)` up to the factor `1 − R²`; `relativeBias`
+  is the quantity `s / E(F)` of the source's `10%`, `5%`, `3%`
+  (`firstOrderBias_null_eq_relativeBias`).
 
 ## References
 
@@ -205,8 +213,9 @@ theorem fStatistic_strictMonoOn {N K : ℕ} (hK : 0 < K) (hN : K + 1 < N) :
   rw [div_lt_div_iff₀ h2 h1]
   nlinarith
 
-/-- The **asymptotic variance** `Var(g) Var(R_Y) / Cov(g, X)²` of the IV (ratio) estimate with an
-instrument `g`, exposure `X` and residual outcome `R_Y`, is `Var(R_Y) / (Var(X) ρ²)` with
+/-- The **standard asymptotic variance** `Var(g) Var(R_Y) / Cov(g, X)²` of the IV (ratio) estimate
+with an instrument `g`, exposure `X` and residual outcome `R_Y` (not derived here: only the identity
+below is proved) is `Var(R_Y) / (Var(X) ρ²)` with
 `ρ² = Cov(g, X)² / (Var(g) Var(X))` the squared correlation of the instrument and the exposure
 (equation (5), per observation). -/
 theorem ivVariance_eq {varG varX varRY covGX : ℝ} (hG : 0 < varG) (hX : 0 < varX)
@@ -249,7 +258,9 @@ namespace OverlapSetting
 
 variable {K : ℕ} (S : OverlapSetting K)
 
-/-- The **overlap fraction** `s = n / N_Y`, relative to the outcome sample. -/
+/-- The **overlap fraction** `s = n / N_Y`, relative to the outcome sample: the first-order fraction
+whatever the sizes of the samples. The source measures it relative to the larger of the two samples,
+which agrees when `N_Y ≥ N_X` and differs when `N_X > N_Y`; this correction is derived here. -/
 noncomputable def overlap : ℝ := S.n / S.NY
 
 /-- The variance `∑ⱼ Vⱼ αⱼ²` of the genetic part of the exposure. -/
@@ -435,7 +446,9 @@ noncomputable def firstOrderBias (S : OverlapSetting K) (P : Measure Ω) (β : �
 `K ≥ 1` instruments,
 `firstOrderBias = (s σ_XY / σ_X² − β) / E(F)` with the overlap fraction `s = n / N_Y`: the bias is
 affine in the overlap fraction, equal to `−β / E(F)` (in the direction of the null) without overlap
-and with the slope `σ_XY / (σ_X² E(F))` in the overlap fraction.
+and with the slope `σ_XY / (σ_X² E(F))` in the overlap fraction. For `N_X > N_Y` the fraction is
+`n / N_Y`, not the source's `n / max (N_X, N_Y)`: a correction derived here (only the shared
+participants correlate the errors, and the correlation is scaled by the outcome sample).
 
 Source: Burgess, Davies and Thompson (2016), Section 2.4, equation (1) for `s = 1` and the
 covariance argument of the paragraph that follows it. -/
@@ -467,6 +480,13 @@ theorem firstOrderBias_eq {S : OverlapSetting K} {P : Measure Ω} [IsProbability
   field_simp
 
 
+/-- The **relative bias** `s / E(F)`, the first-order bias under the null in units of `σ_XY / σ_X²`
+(`firstOrderBias_null_eq_relativeBias`), for the overlap fraction `s`. For `E(F) = 10`, it is `10%`
+with full overlap, `5%` with half overlap and `3%` with `30%` overlap, the figures of the source,
+where they are relative to the one-sample two-stage least squares bias; relative to the OLS bias the
+figure has the factor `1 / (1 − R²)` (`firstOrderBias_null_eq_ols`). -/
+noncomputable def relativeBias (s fParam : ℝ) : ℝ := s / fParam
+
 section Corollaries
 
 variable {S : OverlapSetting K} {P : Measure Ω} [IsProbabilityMeasure P] {e f : Fin K → Ω → ℝ}
@@ -481,26 +501,29 @@ theorem firstOrderBias_disjoint (hK : 0 < K) (h : OverlapErrors S P e f) (hn : S
   rw [firstOrderBias_eq hK h]
   simp [OverlapSetting.overlap, hn]
 
-/-- With disjoint samples the first-order IVW estimate is `β (1 − 1 / E(F))`, between `0` and `β`
-for `β ≥ 0`: the bias is toward the null, as with a regression dilution. -/
-theorem firstOrderEstimate_disjoint (hK : 0 < K) (h : OverlapErrors S P e f) (hn : S.n = 0)
-    {β : ℝ} (hβ : 0 ≤ β) :
-    firstOrderEstimate S P β e f = β * (1 - 1 / S.fParam) ∧
-      0 ≤ firstOrderEstimate S P β e f ∧ firstOrderEstimate S P β e f ≤ β := by
+/-- With disjoint samples the first-order IVW estimate is `β (1 − 1 / E(F))`. -/
+theorem firstOrderEstimate_disjoint_eq (hK : 0 < K) (h : OverlapErrors S P e f) (hn : S.n = 0)
+    (β : ℝ) : firstOrderEstimate S P β e f = β * (1 - 1 / S.fParam) := by
   have hb := firstOrderBias_disjoint hK h hn β
   unfold firstOrderBias at hb
   have hF : 1 ≤ S.fParam := S.one_le_fParam
   have hF0 : 0 < S.fParam := by linarith
-  have e1 : firstOrderEstimate S P β e f = β * (1 - 1 / S.fParam) := by
-    have : firstOrderEstimate S P β e f = β + -β / S.fParam := by linarith
-    rw [this]; field_simp; ring
-  refine ⟨e1, ?_, ?_⟩
-  · rw [e1]
-    have : 1 / S.fParam ≤ 1 := by rw [div_le_one hF0]; exact hF
-    exact mul_nonneg hβ (by linarith)
-  · rw [e1]
-    have : 0 ≤ 1 / S.fParam := by positivity
-    nlinarith
+  have : firstOrderEstimate S P β e f = β + -β / S.fParam := by linarith
+  rw [this]; field_simp; ring
+
+/-- With disjoint samples the first-order estimate lies between `0` and `β` for every causal
+effect `β` (of either sign): the bias is toward the null, as with a regression dilution. -/
+theorem firstOrderEstimate_disjoint (hK : 0 < K) (h : OverlapErrors S P e f) (hn : S.n = 0)
+    (β : ℝ) :
+    (0 ≤ β → 0 ≤ firstOrderEstimate S P β e f ∧ firstOrderEstimate S P β e f ≤ β) ∧
+      (β ≤ 0 → β ≤ firstOrderEstimate S P β e f ∧ firstOrderEstimate S P β e f ≤ 0) := by
+  rw [firstOrderEstimate_disjoint_eq hK h hn]
+  have hF : 1 ≤ S.fParam := S.one_le_fParam
+  have hF0 : 0 < S.fParam := by linarith
+  have h1 : 1 / S.fParam ≤ 1 := by rw [div_le_one hF0]; exact hF
+  have h2 : 0 ≤ 1 / S.fParam := by positivity
+  refine ⟨fun hβ => ⟨mul_nonneg hβ (by linarith), by nlinarith⟩, fun hβ => ⟨by nlinarith, ?_⟩⟩
+  exact mul_nonpos_of_nonpos_of_nonneg hβ (by linarith)
 
 /-- **One sample** (`n = N_Y`) under the causal null: the first-order bias is
 `σ_XY / (σ_X² E(F))`.
@@ -537,11 +560,18 @@ theorem firstOrderBias_null_eq_ols (hK : 0 < K) (h : OverlapErrors S P e f) :
   field_simp
   ring
 
+/-- The first-order bias under the causal null is `σ_XY / σ_X²` times the relative bias
+`s / E(F)` of the overlap fraction `s`. -/
+theorem firstOrderBias_null_eq_relativeBias (hK : 0 < K) (h : OverlapErrors S P e f) :
+    firstOrderBias S P 0 e f = S.σXY / S.σX2 * relativeBias S.overlap S.fParam := by
+  rw [firstOrderBias_eq hK h]
+  unfold relativeBias
+  have := S.σX2_pos.ne'
+  field_simp
+  ring
+
 end Corollaries
 
-/-- The **relative bias** `s / E(F)` of the first-order bias under the null, relative to the
-`σ_XY / σ_X²` scale, for the overlap fraction `s`. For `E(F) = 10`, it is `10%` with full overlap,
-`5%` with half overlap and `3%` with `30%` overlap. -/
-noncomputable def relativeBias (s fParam : ℝ) : ℝ := s / fParam
+
 
 end Domains.Biology.StatisticalGenetics.SampleOverlapBias
