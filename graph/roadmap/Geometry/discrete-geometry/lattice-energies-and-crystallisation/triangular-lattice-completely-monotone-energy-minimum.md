@@ -9,18 +9,22 @@ $$
 Use extended nonnegative values, with the empty-disk expression zero and pairs ordered. Then $\sum_{a\in A\setminus\{0\}}g(|a|^2)\leq E_g(C)$ and $E_g(A)=\sum_{a\in A\setminus\{0\}}g(|a|^2)$. Divergent energies are allowed; no neutralizing background or separation assumption is included.
 
 ## Depends on
-Centered closed-disk density, ordered off-diagonal energy, and the covolume-one lattice. Complete monotonicity concerns squared distance and only positive arguments.
+
+- [Complete monotonicity on positive arguments](aimgeometry-problem81/is-completely-monotone.md) for the sign condition on the squared-distance potential.
+
+The lattice has covolume one. Density is measured in disks centered at the origin, and each disk energy counts ordered pairs of distinct points.
 
 ## Proof depends on
 
-- [Sharp Gaussian minorants](triangular-gaussian-minorants-with-atomic-construction.md), providing the Gaussian comparison.
-
-A positive Gaussian-mixture route for completely monotone potentials and the centered-disk Gaussian energy comparison at density one.
+- [Gaussian energy comparison at centered-disk density one](triangular-gaussian-energy-comparison.md): apply it at each positive Gaussian parameter.
+- [Positive shifts of completely monotone functions as power mixtures](shifted-completely-monotone-power-mixtures.md): apply it to $g(\varepsilon+t)$ before removing the shift.
+- [Triangular-lattice attainment for disk energy](triangular-lattice-disk-energy-attainment.md): identify the lattice series with the lower limit of the disk averages.
 
 ## Expansion
 
-Separate the Gaussian finite-window and boundary estimates from the positive mixture passage. Pass through a lower-limit inequality in extended nonnegative values without assuming finite energy, and separately prove lattice attainment by the limiting frequencies for fixed off-origin displacements.
+For $0<v<1$, the power $v^t$ is the Gaussian potential with parameter $-\log(v)/\pi$. At positive squared distances, $v=0$ gives the zero potential and $v=1$ gives the constant-one potential; in the latter case a nonempty disk with $N$ points contributes $N-1$, which tends to infinity. Use Fatou's lemma for the lower limit of the nonnegative disk averages and Tonelli's theorem for the lattice sum. For shifts $\varepsilon_n=1/(n+1)$, $n=0,1,\ldots$, the full lattice series is the supremum of the shifted series, and the shifted competitor energies are bounded above by $E_g(C)$. This passage does not require the competing disk averages to converge or the lattice series to be finite.
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TriangularEnergy.lean#L65-L70) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/090.md).
+- OpenAI, [`OAI.AtomicTriangular.universal_energy_minimum`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Analysis/Triangular/Energy/Universal.lean#L9-L22), with the [covolume-one lattice](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Analysis/Triangular/Basic.lean#L11-L20) and [energy definitions](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Analysis/Triangular/Energy/Definitions.lean#L11-L21). The [statement check](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json) records acceptance by the Lean and nanoda kernels on 10 October 2026 for `TriangularEnergy` at this release, with no definition holes and only the three standard axioms permitted by the [challenge configuration](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/TriangularEnergy.json).
+- OpenAI, [*An atomic certificate for triangular-lattice universal optimality*](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/preprints/An-atomic-certificate-for-triangular-lattice-universal-optimality-September-26-2026/paper.pdf), preprint dated 26 September 2026, Theorem 1.1 and §2. The manuscript uses a direct Laplace representation; the checked proof instead uses finite measures for positive shifts.
