@@ -10,7 +10,9 @@ module
 
 public import MathlibExt.Probability.Statistics.Slutsky
 public import Mathlib.MeasureTheory.Measure.FiniteMeasurePi
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+public import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
 # Normal confidence bands for independent estimates with different rates
@@ -35,17 +37,17 @@ private theorem standardNormal_weighted_sum {ι : Type*} [Fintype ι] (w : ι �
   have hX (i : ι) : HasLaw (X i) (gaussianReal 0 ⟨w i ^ 2, sq_nonneg _⟩) P := by
     have he : HasLaw (Function.eval i : (ι → ℝ) → ℝ) (gaussianReal 0 1) P :=
       (measurePreserving_eval (fun _ : ι ↦ gaussianReal 0 1) i).hasLaw
-    simpa [X] using he.gaussianReal_const_mul (w i)
+    simpa [X] using gaussianReal_const_mul he (w i)
   have hInd : iIndepFun X P := iIndepFun_pi (fun i ↦ (measurable_const.mul measurable_id).aemeasurable)
   have hSum := hInd.hasGaussianLaw_fun_sum (fun i ↦ (hX i).hasGaussianLaw)
   have hMean : ∫ x, ∑ i, X i x ∂P = 0 := by
     rw [integral_finsetSum _ (fun i _ ↦ (hX i).hasGaussianLaw.integrable)]
-    simp [(hX _).integral_eq, integral_id_gaussianReal]
+    simp [fun i ↦ (hX i).integral_eq, integral_id_gaussianReal]
   have hVar : Var[fun x ↦ ∑ i, X i x; P] = 1 := by
-    change Var[∑ i, X i; P] = 1
+    rw [show (fun x ↦ ∑ i, X i x) = ∑ i, X i by ext x; simp]
     rw [IndepFun.variance_sum (fun i _ ↦ (hX i).hasGaussianLaw.memLp_two)
       (fun _ _ _ _ hij ↦ hInd.indepFun hij)]
-    simpa only [(hX _).variance_eq, variance_id_gaussianReal] using hw
+    simpa only [fun i ↦ (hX i).variance_eq, variance_id_gaussianReal] using hw
   refine ⟨hSum.aemeasurable, ?_⟩
   simpa only [hMean, hVar, Real.toNNReal_one] using hSum.map_eq_gaussianReal
 
@@ -75,14 +77,19 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
   let Z := fun (x : ι → ℝ) i ↦ (x i, (1 : ℝ))
   have hjoint : TendstoInDistribution Y atTop Z (fun _ ↦ Measure.pi P) G := by
     have hm (i : ι) (k : ℕ) := (hT i).forall_aemeasurable k
-    have hlim : Tendsto (fun k i ↦ (⟨(P i).map (T i k), inferInstance⟩ : ProbabilityMeasure _))
-        atTop (𝓝 (fun _ : ι ↦ (⟨γ.map (fun x : ℝ ↦ (x, (1 : ℝ))), inferInstance⟩ :
-          ProbabilityMeasure _))) := tendsto_pi_nhds.mpr fun i ↦ (hT i).tendsto
+    let m (k : ℕ) (i : ι) : ProbabilityMeasure (ℝ × ℝ) := ⟨(P i).map (T i k), inferInstance⟩
+    let m₀ : ι → ProbabilityMeasure (ℝ × ℝ) := fun _ ↦ ⟨γ.map (fun x : ℝ ↦ (x, (1 : ℝ))),
+      Measure.isProbabilityMeasure_map (measurable_id.prodMk measurable_const).aemeasurable⟩
+    have hlim : Tendsto m atTop (𝓝 m₀) := tendsto_pi_nhds.mpr fun i ↦ (hT i).tendsto
     refine ⟨fun k ↦ .of_eval fun i ↦ (hm i k).comp_quasiMeasurePreserving
-      (Measure.quasiMeasurePreserving_eval P i), by dsimp [Z]; fun_prop, ?_⟩
-    convert (ProbabilityMeasure.continuous_pi.tendsto _).comp hlim using 1
-    · congr 1; funext k; apply Subtype.ext; exact Measure.pi_map_pi (fun i ↦ hm i k)
-    · congr 1; apply Subtype.ext; exact Measure.pi_map_pi (fun _ ↦ by fun_prop)
+      (Measure.quasiMeasurePreserving_eval P i), .of_eval fun i ↦
+      ((measurable_pi_apply i).prodMk measurable_const).aemeasurable, ?_⟩
+    have hs (j : ℕ) : (⟨(Measure.pi P).map (Y j), inferInstance⟩ : ProbabilityMeasure _) =
+        ProbabilityMeasure.pi (m j) := Subtype.ext (Measure.pi_map_pi (fun i ↦ hm i j))
+    have h₀ : (⟨G.map Z, inferInstance⟩ : ProbabilityMeasure _) = ProbabilityMeasure.pi m₀ :=
+      Subtype.ext (Measure.pi_map_pi (fun _ ↦ (measurable_id.prodMk measurable_const).aemeasurable))
+    simp_rw [hs, h₀]
+    exact (ProbabilityMeasure.continuous_pi.tendsto _).comp hlim
   apply tendsto_of_subseq_tendsto
   intro ns hns
   have hb (k : ℕ) : w (ns k) ∈ Set.Icc (fun _ ↦ (-1 : ℝ)) (fun _ ↦ 1) := by
@@ -111,7 +118,7 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
   have hγ : NullSingletonClass γ := nullSingletonClass_gaussianReal (by norm_num)
   have hnull : G.map (fun x ↦ |L x| - z) (frontier (Set.Iic 0)) = 0 := by
     rw [frontier_Iic, Measure.map_apply_of_aemeasurable hd.aemeasurable_limit (by measurability)]
-    have hzero : γ ({-z, z} : Set ℝ) = 0 := by simp
+    have hzero : γ ({-z, z} : Set ℝ) = 0 := (Set.finite_insert _ (Set.finite_singleton _)).countable.measure_zero γ
     refine measure_mono_null (t := L ⁻¹' ({-z, z} : Set ℝ)) ?_ ?_
     · intro x hx; change |L x| - z = 0 at hx
       rcases le_total 0 (L x) with h | h
@@ -119,16 +126,16 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
       · exact Or.inl (by rw [abs_of_nonpos h] at hx; linarith)
     · rwa [← Measure.map_apply_of_aemeasurable hL.aemeasurable (by measurability), hL.map_eq]
   have hport := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hd.tendsto hnull
-  have hr := (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp hport
+  have hr := (ENNReal.tendsto_toReal (measure_ne_top (G.map (fun x ↦ |L x| - z)) (Set.Iic 0))).comp hport
   have target : (G.map (fun x ↦ |L x| - z)).real (Set.Iic 0) = γ.real (Set.Icc (-z) z) := by
     rw [map_measureReal_apply_of_aemeasurable hd.aemeasurable_limit measurableSet_Iic,
       ← hL.map_eq, map_measureReal_apply_of_aemeasurable hL.aemeasurable measurableSet_Icc]
-    congr 1; ext x; simp [sub_nonpos, abs_le]
+    congr 1; ext x; simp [abs_le]
   rw [← target]
   refine hr.congr ?_
   intro j
   change ((Measure.pi P).map _).real (Set.Iic 0) = _
   rw [map_measureReal_apply_of_aemeasurable (hd.forall_aemeasurable j) measurableSet_Iic]
-  congr 1; ext ω; simp [f, Y, k, sub_nonpos]
+  congr 1; ext ω; simp [f, Y, k]
 
 end ProbabilityTheory

@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.BinomialMoments
+public import MathlibExt.Probability.DeMoivreLaplace
+public import MathlibExt.Probability.Statistics.DeltaMethod
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Delta variance of a contrast of log binomial proportions
@@ -55,5 +58,89 @@ theorem variance_binomial_log_contrast_linearization {ι Ω : Type*} [Fintype ι
   have hn' : (n i : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hn i).ne'
   dsimp only [c]
   field_simp [hn', (hp i).ne']
+
+open Filter Topology
+
+/-- For a success probability `p` and sample size `n`, the first-order standard error
+of a log binomial proportion is `√(p(1-p)) / (p √n)`. Its statistical domain is
+`0 < p < 1`, `n > 0`; the expression uses total real square root and division elsewhere.
+
+Sources: McGurk et al., supplemental methods §4.6, Eq. S9,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>. -/
+noncomputable def binomialLogSE (p : ℝ) (n : ℕ) : ℝ :=
+  Real.sqrt (p * (1 - p)) / (p * Real.sqrt n)
+
+/-- For `0 < p < 1` and `n > 0`, the squared log-scale binomial standard error is
+`(1-p)/(n p)`.
+
+Sources: McGurk et al., supplemental methods §4.6, Eq. S9,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>. -/
+theorem binomialLogSE_sq {p : ℝ} (hp : 0 < p) (h1 : p < 1) {n : ℕ} (hn : 0 < n) :
+    binomialLogSE p n ^ 2 = (1 - p) / (n * p) := by
+  have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  rw [binomialLogSE, div_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg n),
+    Real.sq_sqrt (mul_nonneg hp.le (sub_nonneg.mpr h1.le))]
+  field_simp [hp.ne', hn']
+
+/-- Let `X j` be independent Bernoulli indicators with common success probability
+`0 < p < 1` on a probability space `P`. For the proportion `q` of successes in the
+first `n` trials, `(log q - log p)/s` and `((1-q)/q)/((1-p)/p)` jointly converge in
+law to `(Z,1)` as `n → ∞`, where `s = √(p(1-p))/(p √n)` and `Z` is standard normal.
+We use `log 0 = 0` and totalized division for zero observed counts or sample size.
+
+Sources: McGurk et al., supplemental methods §4.6, Eq. S9,
+<https://doi.org/10.1016/j.ajhg.2023.08.003>; the joint limit is derived here. -/
+theorem tendsto_binomial_log_and_variance_ratio {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] {p : I} (hp : 0 < (p : ℝ)) (h1 : (p : ℝ) < 1)
+    (X : ℕ → Ω → ℝ) (hind : iIndepFun X P) (hX : ∀ j, HasLaw (X j) Ber(1, 0, p) P) :
+    let q n ω := (∑ j ∈ Finset.range n, X j ω) / (n : ℝ)
+    TendstoInDistribution (fun n ω ↦ ((Real.log (q n ω) - Real.log p) / binomialLogSE p n,
+      ((1 - q n ω) / q n ω) / ((1 - (p : ℝ)) / p))) atTop (fun x : ℝ ↦ (x, (1 : ℝ)))
+      (fun _ ↦ P) (gaussianReal 0 1) := by
+  intro q
+  let σ := Real.sqrt ((p : ℝ) * (1 - p))
+  have hσ : 0 < σ := Real.sqrt_pos.mpr (mul_pos hp (sub_pos.mpr h1))
+  let r := fun n : ℕ ↦ Real.sqrt n / σ
+  have hr : Tendsto r atTop atTop := (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
+    .atTop_div_const hσ
+  have hm (n : ℕ) : AEMeasurable (q n) P :=
+    (Finset.aemeasurable_fun_sum _ (fun i _ ↦ (hX i).aemeasurable)).div_const _
+  have hb (j : ℕ) : ∀ᵐ ω ∂P, X j ω = 0 ∨ X j ω = 1 := by
+    apply (hX j).ae_iff (by measurability) |>.mpr
+    rw [ae_iff]
+    apply bernoulliMeasure_apply_of_notMem_of_notMem <;> simp <;> measurability
+  have hmean (j : ℕ) : P[X j] = p := by
+    rw [(hX j).integral_eq, integral_bernoulliMeasure]
+    simp
+  have hclt := deMoivreLaplace_tendstoInDistribution X hp h1 hb hmean hind
+    (fun j ↦ (hX j).identDistrib (hX 0))
+  have hnorm : TendstoInDistribution (fun n ω ↦ r n * (q n ω - p)) atTop (id : ℝ → ℝ)
+      (fun _ ↦ P) (gaussianReal 0 1) := by
+    refine hclt.congr (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
+    by_cases hn : n = 0
+    · subst n; simp [deMoivreLaplaceStandardized, r, q]
+    have hnr : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+    simp only [deMoivreLaplaceStandardized, mul_assoc (n : ℝ) (p : ℝ),
+      Real.sqrt_mul hnr.le, r, q]
+    change _ / (Real.sqrt n * σ) = _
+    field_simp [hσ.ne', hnr.ne', (Real.sqrt_pos.mpr hnr).ne']
+    nlinarith [Real.sq_sqrt hnr.le]
+  have hc := hnorm.tendstoInMeasure_of_smul_sub hr
+  have hd : HasDerivAt (fun x : ℝ ↦ (p : ℝ) * Real.log x) 1 p := by
+    simpa [hp.ne'] using (Real.hasDerivAt_log hp.ne').const_mul (p : ℝ)
+  have hl := hnorm.delta_method_real hr hd hm
+    (fun n ↦ aemeasurable_const.mul (Real.measurable_log.comp_aemeasurable (hm n)))
+  let v := fun t : ℝ ↦ ((1 - t) / t) / ((1 - (p : ℝ)) / p)
+  have hv : ContinuousAt v (p : ℝ) := by dsimp [v]; fun_prop (disch := positivity)
+  have hv1 : v p = 1 := div_self (div_pos (sub_pos.mpr h1) hp).ne'
+  have hvr := hc.comp_const_of_continuousAt hv
+  rw [hv1] at hvr
+  have hj := hl.prodMk_of_tendstoInMeasure_const _ _ _ hvr
+    (fun n ↦ (by dsimp [v]; fun_prop : Measurable v).comp_aemeasurable (hm n))
+  refine hj.congr (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun x ↦ ?_)
+  · congr 1
+    simp only [r, binomialLogSE, σ, div_eq_mul_inv, mul_inv_rev, inv_inv]
+    ring
+  · simp
 
 end ProbabilityTheory
