@@ -95,4 +95,4 @@ This node is still to be broken down. A good expansion states and links:
   Definition 3.2, p. 32; Theorem 3.4 (iii)–(iv), pp. 33–34; Remark 3.5, p. 34; §2.2, p. 26 (the
   Arakelov degree of a hermitian vector bundle); the numbering agrees with arXiv:0907.1458v2.
   In the introduction to his §3, Pazuki follows J.-B. Bost, *Intrinsic heights of stable varieties and
-  abelian varieties*, Duke Math. J. 82 (1996), 21–70, §4.2.
+  abelian varieties*, Duke Math. J. 82 (1996), 21–70, §4.2. (not read; unverified)

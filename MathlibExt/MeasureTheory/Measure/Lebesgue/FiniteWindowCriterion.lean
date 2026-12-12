@@ -27,12 +27,14 @@ namespace MeasureTheory
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
-/-- **Outer-measure splitting in a finite window.** Let $D$ be measurable for a measure $\mu$,
-with $\mu(D)<\infty$, and let $A\subseteq D$. Then $A$ is measurable for the completion
-of $\mu$ if and only if $\mu^*(A)+\mu^*(D\setminus A)=\mu(D)$, where $\mu^*$ denotes the
-outer measure associated to $\mu$.
+/-- **Outer-measure splitting in a finite window.** Let $\mu$ be a measure on $(X,\mathcal S)$,
+let $D\in\mathcal S$ have finite measure, and let $A\subseteq D$. Then $A$ is measurable for
+the completion of $\mu$ if and only if $\mu^*(A)+\mu^*(D\setminus A)=\mu(D)$, where $\mu^*$
+denotes the outer measure associated to $\mu$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.16, p. 41.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem nullMeasurableSet_iff_measure_add_sdiff {D A : Set X} (hD : MeasurableSet D)
     (hf : μ D ≠ ∞) (hAD : A ⊆ D) :
     NullMeasurableSet A μ ↔ μ A + μ (D \ A) = μ D := by
@@ -64,7 +66,8 @@ when, for every $n$, its two parts in $D_n$ have outer measures adding to $\mu(D
 $\mu^*(D_n\cap A)+\mu^*(D_n\setminus A)=\mu(D_n)$, where $\mu^*$ denotes the outer measure
 associated to $\mu$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: derived here from the finite-window criterion.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem nullMeasurableSet_iff_forall_measure_inter_add_sdiff {D : ℕ → Set X}
     (hm : ∀ n, MeasurableSet (D n)) (hf : ∀ n, μ (D n) ≠ ∞) (hc : ⋃ n, D n = univ) (A : Set X) :
     NullMeasurableSet A μ ↔ ∀ n, μ (D n ∩ A) + μ (D n \ A) = μ (D n) := by
@@ -82,10 +85,11 @@ end MeasureTheory
 namespace Real
 
 /-- **Lebesgue measurability within an interval.** For real $b,c$ and $A\subseteq(b,c)$,
-$A$ belongs to the Lebesgue σ-algebra precisely when the sum of the outer measures of
-$A$ and $(b,c)\setminus A$ equals $\max(c-b,0)$.
+$A$ belongs to the Lebesgue σ-algebra precisely when the Lebesgue outer measures of
+$A$ and $(b,c)\setminus A$ sum to $\max(c-b,0)$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: derived here from the finite-window criterion and the length of an open interval.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem nullMeasurableSet_iff_volume_add_Ioo_sdiff {b c : ℝ} {A : Set ℝ} (hA : A ⊆ Ioo b c) :
     NullMeasurableSet A volume ↔ volume A + volume (Ioo b c \ A) = ENNReal.ofReal (c - b) := by
   rw [nullMeasurableSet_iff_measure_add_sdiff measurableSet_Ioo
@@ -93,9 +97,11 @@ theorem nullMeasurableSet_iff_volume_add_Ioo_sdiff {b c : ℝ} {A : Set ℝ} (hA
 
 /-- **Testing Lebesgue measurability on symmetric integer windows.** For $A\subseteq\mathbb R$,
 membership in the Lebesgue σ-algebra is equivalent to this sequence of equalities: for each
-positive integer $n$, the outer measures of $(-n,n)\cap A$ and $(-n,n)\setminus A$ sum to $2n$.
+positive integer $n$, the Lebesgue outer measures of $(-n,n)\cap A$ and $(-n,n)\setminus A$
+sum to $2n$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: derived here by applying the countable-cover criterion to symmetric intervals.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem nullMeasurableSet_iff_volume_split_Ioo_nat (A : Set ℝ) : NullMeasurableSet A volume ↔
     ∀ n : ℕ, 0 < n → volume (Ioo (-(n : ℝ)) n ∩ A) + volume (Ioo (-(n : ℝ)) n \ A) = 2 * n := by
   let D (n : ℕ) := Ioo (-(n : ℝ)) n

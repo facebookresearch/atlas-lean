@@ -17,7 +17,8 @@ public import Mathlib.MeasureTheory.Measure.Prod
 Use the positive half-line as the vertical factor. An infinite value of the function gives an
 entire vertical ray, rather than a finite interval with a totalized real endpoint.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: the subgraph identities are proved here.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 @[expose] public section
@@ -35,7 +36,8 @@ variable {X : Type*}
 the region below its graph consists of the pairs $(x,t)\in X\times(0,\infty)$ satisfying
 $t<f(x)$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: defined here.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 def positiveSubgraph (f : X → ℝ≥0∞) : Set (X × Ioi (0 : ℝ)) :=
   {z | ENNReal.ofReal (z.2 : ℝ) < f z.1}
 
@@ -43,7 +45,8 @@ def positiveSubgraph (f : X → ℝ≥0∞) : Set (X × Ioi (0 : ℝ)) :=
 $f:X\to[0,\infty]$ is measurable, its region $\{(x,t)\in X\times(0,\infty):t<f(x)\}$ belongs
 to the product $\sigma$-algebra with the Borel sets on the positive half-line.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem measurableSet_positiveSubgraph [MeasurableSpace X] {f : X → ℝ≥0∞} (hf : Measurable f) :
     MeasurableSet (positiveSubgraph f) :=
   measurableSet_lt (measurable_subtype_coe.comp measurable_snd).ennreal_ofReal
@@ -85,7 +88,10 @@ $X$ and $f:X\to[0,\infty]$ be measurable. The product of $\mu$ and Lebesgue meas
 $(0,\infty)$ gives $\{(x,t):0<t<f(x)\}$ measure $\int_X f\,d\mu$, with infinite values
 allowed.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here for an arbitrary base measure. For the formula by sections with two σ-finite
+measures, compare Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.1,
+Proposition 11.2 and (11.3), pp. 91–93.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem measure_positiveSubgraph [MeasurableSpace X] (μ : Measure X) {f : X → ℝ≥0∞}
     (hf : Measurable f) : (μ.prod volume) (positiveSubgraph f) = ∫⁻ x, f x ∂μ := by
   rw [Measure.prod_apply (measurableSet_positiveSubgraph hf)]
@@ -96,7 +102,10 @@ theorem measure_positiveSubgraph [MeasurableSpace X] (μ : Measure X) {f : X →
 measurable. Then $\int_X f\,d\mu=\int_{(0,\infty)}\mu\{x:f(x)>t\}\,dt$, where the latter
 integral uses Lebesgue measure on the positive half-line.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here for strict levels and an s-finite base measure. Compare Richard F. Bass,
+*Real Analysis for Graduate Students*, v5.0, §11.4, Exercise 11.5, pp. 97–98, which asks for the
+real-line Lebesgue formula with non-strict levels of the absolute value.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_eq_lintegral_positive_levels [MeasurableSpace X] (μ : Measure X) [SFinite μ]
     {f : X → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f x ∂μ = ∫⁻ t : Ioi (0 : ℝ), μ {x | ENNReal.ofReal (t : ℝ) < f x} := by
