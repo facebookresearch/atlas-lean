@@ -23,6 +23,9 @@ import Mathlib.Tactic.Ring
 
 In a simple rank-three matroid of non-negative total weight, the non-negative points
 are connected by non-negative lines.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `OWR-2090-021`), CC BY 4.0.
 -/
 
 @[expose] public section
@@ -213,13 +216,12 @@ private theorem exists_line_of_parts {n : ℕ} {M : Matroid (Fin n)} (hs : IsSim
   convert hsum using 1 <;> ring
 
 /--
-**Non-negative points of a weighted rank-3 matroid are connected by non-negative lines.** Let $n$
-be a natural number, let $M$ be a simple matroid of rank $3$ on the ground set $\{0, \dots, n-1\}$
-(every set of at most two points is independent) and let $a_0, \dots, a_{n-1}$ be real weights
-with $a_0 + \dots + a_{n-1} \ge 0$. Then the graph on the points $i$ with $a_i \ge 0$, in which two
+**The connectivity question for weighted rank-3 matroids, as a statement.** Let $n$ be a natural
+number, let $M$ be a simple matroid of rank $3$ on the ground set $\{0, \dots, n-1\}$ (every set of
+at most two points is independent) and let $a_0, \dots, a_{n-1}$ be real weights with
+$a_0 + \dots + a_{n-1} \ge 0$. Then the graph on the points $i$ with $a_i \ge 0$, in which two
 distinct points are adjacent when some line of $M$ (a flat of rank $2$) contains both and has
-non-negative weight, the weight of a set being the sum of the weights of its points, is
-connected.
+non-negative weight, the weight of a set being the sum of the weights of its points, is connected.
 
 Resolved true: for a matroid of rank $r$, a generic weight and a threshold $t \le \min\{0, w\}$,
 where $w$ is the total weight, the proper flats of weight greater than $t$ form an

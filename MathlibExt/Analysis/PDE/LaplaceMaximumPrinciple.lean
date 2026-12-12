@@ -11,7 +11,10 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Topology.MetricSpace.ProperSpace
+
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Weak maximum principle for the Laplacian
@@ -66,12 +69,18 @@ open InnerProductSpace Filter Topology Set Laplacian
 
 namespace MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E]
 
-/-- **Second derivative along a line.** If `f : E → ℝ` is `C²` at `z`, then the second
-derivative `D²f(z)(e, e)` equals `φ''(0)` for `φ(t) = f(z + t e)`. This is the chain-rule
-computation in the proof of Theorem 1.1.2 of L. C. Evans, *Math 170 lecture notes* (Spring 2021),
-§1.1.2, stated for Mathlib's `iteratedFDeriv`. -/
+section NormedSpace
+
+variable [NormedSpace ℝ E]
+
+/-- **Second derivative along a line.** Let `E` be a real normed space. If `f : E → ℝ` is `C²`
+at `z`, then the second derivative `D²f(z)(e, e)` equals `φ''(0)` for `φ(t) = f(z + t e)`.
+
+Source: the chain-rule computation in the proof of Theorem 1.1.2 of L. C. Evans, *Math 170
+lecture notes* (Spring 2021), §1.1.2, made there for `f : ℝⁿ → ℝ` twice differentiable:
+`φ''(0) = ∑ᵢ ∑ⱼ ∂²f/∂xᵢ∂xⱼ(x₀) yᵢ yⱼ` for `φ(t) = f(x₀ + t y)`. -/
 theorem iteratedFDeriv_two_apply_eq_deriv_deriv {f : E → ℝ} {z : E} (hf : ContDiffAt ℝ 2 f z)
     (e : E) :
     iteratedFDeriv ℝ 2 f z ![e, e] = deriv (deriv fun t : ℝ => f (z + t • e)) 0 := by
@@ -100,10 +109,13 @@ theorem iteratedFDeriv_two_apply_eq_deriv_deriv {f : E → ℝ} {z : E} (hf : Co
     ⇑(ContinuousLinearMap.apply ℝ ℝ e) ∘ fderiv ℝ f ∘ fun t : ℝ => z + t • e from rfl, h.deriv]
   simp
 
-/-- **Nonpositive second derivatives at a local maximum.** If `f : E → ℝ` is `C²` at a local
-maximum `z`, then `D²f(z)(e, e) ≤ 0` for every direction `e`: the second-order necessary condition,
-the maximum version of Theorem 1.1.2 and Remark (ii) of L. C. Evans, *Math 170 lecture notes*
-(Spring 2021), §1.1.2 (stated there for minimizers, with `∇²f(x₀) ≽ 0`). -/
+/-- **Nonpositive second derivatives at a local maximum.** Let `E` be a real normed space. If
+`f : E → ℝ` is `C²` at a local maximum `z`, then `D²f(z)(e, e) ≤ 0` for every direction `e`: the
+second-order necessary condition, for maxima.
+
+Source: L. C. Evans, *Math 170 lecture notes* (Spring 2021), §1.1.2, Theorem 1.1.2 and
+Remark (ii), stated there for minima: if `f : ℝⁿ → ℝ` is twice differentiable and `x₀` is a
+minimizer of `f`, or only a local minimum, then `∇²f(x₀) ≽ 0`. -/
 theorem iteratedFDeriv_two_nonpos_of_isLocalMax {f : E → ℝ} {z : E} (hf : ContDiffAt ℝ 2 f z)
     (hmax : IsLocalMax f z) (e : E) : iteratedFDeriv ℝ 2 f z ![e, e] ≤ 0 := by
   rw [iteratedFDeriv_two_apply_eq_deriv_deriv hf e]
@@ -125,7 +137,64 @@ theorem iteratedFDeriv_two_nonpos_of_isLocalMax {f : E → ℝ} {z : E} (hf : Co
   rw [hconst.deriv.deriv_eq] at hpos
   simp at hpos
 
-variable [FiniteDimensional ℝ E]
+end NormedSpace
+
+/-- **Weighted Hessian at a local maximum.** Let $f : \mathbb R^n \to \mathbb R$ be twice
+continuously differentiable at a local maximum $x$. For every real positive semidefinite matrix
+$A$, one has $\sum_{i,j} A_{ij}\,D^2f(x)[e_i,e_j] \le 0$, where $e_i$ are the standard basis
+vectors. The weighted inequality is derived here from the second-derivative test. -/
+theorem weighted_hessian_nonpos {n : ℕ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {x : EuclideanSpace ℝ (Fin n)}
+    (hf : ContDiffAt ℝ 2 f x) (hmax : IsLocalMax f x)
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef) :
+    (∑ i, ∑ j, A i j *
+      iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) ≤ 0 := by
+  classical
+  obtain ⟨m, v, hv⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hA
+  have hsum (w : EuclideanSpace ℝ (Fin n)) :
+      ∑ i, w i • EuclideanSpace.single i 1 = w := by
+    simpa using (EuclideanSpace.basisFun (Fin n) ℝ).sum_repr w
+  have hquad (w : EuclideanSpace ℝ (Fin n)) :
+      (∑ i, ∑ j, w i * w j *
+        iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) =
+      iteratedFDeriv ℝ 2 f x ![w, w] := by
+    simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+    calc
+      _ = (fderiv ℝ (fderiv ℝ f) x)
+          (∑ i, w i • EuclideanSpace.single i 1)
+          (∑ j, w j • EuclideanSpace.single j 1) := by
+        simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul,
+          Finset.mul_sum, mul_assoc]
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro i hi
+        apply Finset.sum_congr rfl
+        intro j hj
+        ring
+      _ = _ := by rw [hsum]
+  have heq : (∑ i, ∑ j, A i j *
+      iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]) =
+      ∑ k, iteratedFDeriv ℝ 2 f x ![WithLp.toLp 2 (v k), WithLp.toLp 2 (v k)] := by
+    rw [hv]
+    simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, star_trivial, Finset.sum_mul]
+    calc
+      _ = ∑ i, ∑ k, ∑ j, v k i * v k j *
+          iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [Finset.sum_comm]
+      _ = ∑ k, ∑ i, ∑ j, v k i * v k j *
+          iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] :=
+        Finset.sum_comm
+      _ = _ := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        exact hquad (WithLp.toLp 2 (v k))
+  rw [heq]
+  exact Finset.sum_nonpos fun k _ =>
+    iteratedFDeriv_two_nonpos_of_isLocalMax hf hmax (WithLp.toLp 2 (v k))
+
+variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- **The Laplacian is nonpositive at an interior maximum.** In a finite-dimensional real inner
 product space, if `f` is `C²` at a local maximum `z`, then `Δ f z ≤ 0`: the trace of the

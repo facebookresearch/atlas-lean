@@ -232,18 +232,22 @@ private theorem rectDiagonal_semiOrthogonal (d : Fin n → ℝ)
     have hj := j.isLt.trans_le hnm
     rw [ite_eq_left hj, h j hj]
 
+/-- If `d` vanishes at every index `j` with `m ≤ j`, and `A ⟨j, _⟩ j = 1` for every `j < m`
+with `d j ≠ 0`, then the trace pairing of `A` with `rectDiagonal m d` is `∑ j, d j`. -/
+private theorem trace_pairing_rectDiagonal_eq_sum (A : Matrix (Fin m) (Fin n) ℝ)
+    (d : Fin n → ℝ) (hz : ∀ j, m ≤ j.val → d j = 0)
+    (h : ∀ j (hj : j.val < m), d j ≠ 0 → A ⟨j.val, hj⟩ j = 1) :
+    trace (Aᵀ * rectDiagonal m d) = ∑ j, d j := by
+  rw [trace_pairing_rectDiagonal]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  split_ifs with hj
+  · simpa only [mul_left_eq_self₀, Classical.or_iff_not_imp_right] using h j hj
+  · rw [hz j (Nat.le_of_not_gt hj)]
+
 private theorem trace_pairing_rectDiagonal_eq (d e : Fin n → ℝ)
     (hz : ∀ j, m ≤ j.val → d j = 0) (h : ∀ j, d j ≠ 0 → e j = 1) :
-    trace ((rectDiagonal m e)ᵀ * rectDiagonal m d) = ∑ j, d j := by
-  rw [trace_pairing_rectDiagonal]
-  apply Finset.sum_congr rfl
-  intro j _
-  by_cases hj : j.val < m
-  · rw [dite_eq_left hj]
-    by_cases hd : d j = 0
-    · simp [hd]
-    · simp [rectDiagonal, h j hd]
-  · rw [dite_eq_right hj, hz j (Nat.le_of_not_gt hj)]
+    trace ((rectDiagonal m e)ᵀ * rectDiagonal m d) = ∑ j, d j :=
+  trace_pairing_rectDiagonal_eq_sum _ d hz fun j _ hd => by simp [rectDiagonal, h j hd]
 
 private theorem orthogonal_transpose {k : ℕ} {U : Matrix (Fin k) (Fin k) ℝ}
     (hU : U ∈ orthogonalGroup (Fin k) ℝ) : Uᵀ ∈ orthogonalGroup (Fin k) ℝ := by
@@ -283,6 +287,14 @@ theorem isNearestSemiOrthogonal_iff (G A : Matrix (Fin m) (Fin n) ℝ) :
       A.IsSemiOrthogonal ∧ ∀ B, B.IsSemiOrthogonal → ‖A - G‖ ≤ ‖B - G‖ := by
   simp only [IsNearestSemiOrthogonal]
 
+/-- For semi-orthogonal `A` and `B`, `A` is at least as close to `G` as `B` in Frobenius norm
+exactly when the trace pairing of `A` with `G` is at least that of `B`. -/
+private theorem norm_sub_le_iff_trace_pairing_le {A B : Matrix (Fin m) (Fin n) ℝ}
+    (hA : A.IsSemiOrthogonal) (hB : B.IsSemiOrthogonal) (G : Matrix (Fin m) (Fin n) ℝ) :
+    ‖A - G‖ ≤ ‖B - G‖ ↔ trace (Bᵀ * G) ≤ trace (Aᵀ * G) := by
+  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), hA.frobenius_sub_sq, hB.frobenius_sub_sq]
+  constructor <;> intro h <;> linarith
+
 private theorem isNearest_of_svd_signs {G : Matrix (Fin m) (Fin n) ℝ}
     {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ} {d : Fin n → ℝ}
     (hU : U ∈ orthogonalGroup (Fin m) ℝ) (hV : V ∈ orthogonalGroup (Fin n) ℝ)
@@ -295,11 +307,8 @@ private theorem isNearest_of_svd_signs {G : Matrix (Fin m) (Fin n) ℝ}
     (rectDiagonal_semiOrthogonal e hsq) hU hV
   have hmax : trace (Aᵀ * G) = ∑ j, d j := by
     rw [hG, trace_pairing_mul_orthogonal _ _ hU hV, trace_pairing_rectDiagonal_eq d e hz he]
-  refine ⟨hA, fun B hB => ?_⟩
-  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-  rw [hA.frobenius_sub_sq, hB.frobenius_sub_sq, hmax]
-  have hb := trace_pairing_le_of_svd hB hU hV hd hG
-  linarith
+  refine ⟨hA, fun B hB => (norm_sub_le_iff_trace_pairing_le hA hB G).mpr ?_⟩
+  simpa only [hmax] using trace_pairing_le_of_svd hB hU hV hd hG
 
 /-- For a real rectangular matrix `G = U Σ Vᵀ` with orthogonal factors and nonnegative
 rectangular diagonal `Σ` given by `d`, the trace pairing of any semi-orthogonal `A` with `G`
@@ -460,10 +469,8 @@ private theorem trace_eq_sum_of_nearest {G A : Matrix (Fin m) (Fin n) ℝ}
   have he : trace (Eᵀ * G) = ∑ j, d j := by
     rw [hG, trace_pairing_mul_orthogonal _ _ hU hV,
       trace_pairing_rectDiagonal_eq d (fun _ => 1) hz (by simp)]
-  have hdist := (sq_le_sq₀ (norm_nonneg (A - G)) (norm_nonneg (E - G))).mpr (hA.2 E hE)
-  rw [hA.1.frobenius_sub_sq, hE.frobenius_sub_sq, he] at hdist
-  have hle := trace_pairing_le_of_svd hA.1 hU hV hd hG
-  linarith
+  refine le_antisymm (trace_pairing_le_of_svd hA.1 hU hV hd hG) ?_
+  simpa only [he] using (norm_sub_le_iff_trace_pairing_le hA.1 hE G).mp (hA.2 E hE)
 
 private theorem nearest_eq_thin_of_fullRank {G A : Matrix (Fin m) (Fin n) ℝ}
     {U : Matrix (Fin m) (Fin m) ℝ} {V : Matrix (Fin n) (Fin n) ℝ} {d : Fin n → ℝ}
@@ -582,22 +589,11 @@ theorem isNearestSemiOrthogonal_iff_of_svd {G A : Matrix (Fin m) (Fin n) ℝ}
     rw [hobj] at htrace
     exact fun j hj hp => diagonal_eq_one_of_maximum hX d hd htrace j hj hp
   · intro h
-    have hmax : trace (Xᵀ * rectDiagonal m d) = ∑ j, d j := by
-      rw [trace_pairing_rectDiagonal]
-      apply Finset.sum_congr rfl
-      intro j _
-      by_cases hj : j.val < m
-      · rw [dite_eq_left hj]
-        by_cases hp : d j = 0
-        · simp only [hp, mul_zero]
-        · have hpos := lt_of_le_of_ne (hd j) (Ne.symm hp)
-          rw [show X ⟨j.val, hj⟩ j = 1 from h j hj hpos, one_mul]
-      · rw [dite_eq_right hj, hz j (Nat.le_of_not_gt hj)]
-    refine ⟨hA, fun B hB => ?_⟩
-    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-    rw [hA.frobenius_sub_sq, hB.frobenius_sub_sq, hobj, hmax]
-    have hb := trace_pairing_le_of_svd hB hU hV hd hG
-    linarith
+    have hmax : trace (Xᵀ * rectDiagonal m d) = ∑ j, d j :=
+      trace_pairing_rectDiagonal_eq_sum X d hz fun j hj hp =>
+        h j hj (lt_of_le_of_ne (hd j) (Ne.symm hp))
+    refine ⟨hA, fun B hB => (norm_sub_le_iff_trace_pairing_le hA hB G).mpr ?_⟩
+    simpa only [hobj, hmax] using trace_pairing_le_of_svd hB hU hV hd hG
 
 end
 

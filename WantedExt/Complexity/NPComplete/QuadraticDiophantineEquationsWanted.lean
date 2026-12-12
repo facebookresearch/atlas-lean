@@ -21,8 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.QuadraticDiophantineEquationsDefs
 
 @[expose] public section
 
@@ -46,26 +45,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the coefficients `(a, b, c)`. -/
-abbrev QuadraticDiophantineEquationsInstance := ℕ × ℕ × ℕ
-
-/-- Well-formedness of an instance: `a`, `b` and `c` are positive. -/
-def WellFormed (i : QuadraticDiophantineEquationsInstance) : Prop :=
-  0 < i.1 ∧ 0 < i.2.1 ∧ 0 < i.2.2
-
-/-- Positive integers `x` and `y` with `a x² + b y = c`. -/
-def QuadraticDiophantineEquationsFeasible (i : QuadraticDiophantineEquationsInstance) : Prop :=
-  ∃ x y : ℕ, 0 < x ∧ 0 < y ∧ i.1 * x ^ 2 + i.2.1 * y = i.2.2
-
-open Classical in
-/-- QUADRATIC DIOPHANTINE EQUATIONS as a decision problem over bitstrings. -/
-noncomputable def quadraticDiophantineEquationsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := QuadraticDiophantineEquationsInstance) x with
-  | some i => decide (WellFormed i ∧ QuadraticDiophantineEquationsFeasible i)
-  | none => false
-
 /-- **QUADRATIC DIOPHANTINE EQUATIONS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted quadraticDiophantineEquations_mem_NP :
@@ -74,8 +53,9 @@ public theorem_wanted quadraticDiophantineEquations_mem_NP :
 /-- **SAT reduces to QUADRATIC DIOPHANTINE EQUATIONS.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [AN8]; Manders and Adleman
-(1978). -/
+For the positive-integer target: Garey and Johnson (1979), [AN8]; see also P. E. Dunne, COMP202
+Assignment 1 (University of Liverpool, 1999–2000), problem 11. Manders and Adleman (1978; report
+ERL-M615, §2, Theorem 1) treat natural-number solutions. -/
 public theorem_wanted satDec_polyManyOneRed_quadraticDiophantineEquations :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec quadraticDiophantineEquationsDec
