@@ -4,13 +4,13 @@ Under the matrix Ornstein–Uhlenbeck flow started from a generalized Wigner mat
 
 Let $H_0$ be a generalized Wigner matrix with uniformly subexponentially decaying entries: an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian ($\beta = 2$) matrix with independent entries $h_{ij} = \overline{h_{ji}}$, $i \le j$, of mean $0$ and variance $\sigma_{ij}^2 = \mathbb{E}|h_{ij}|^2 > 0$, such that $\mathbb{P}(|h_{ij}| > x \sigma_{ij}) \le \vartheta^{-1} \exp(-x^{\vartheta})$ for all $x > 0$ with a constant $\vartheta > 0$ independent of $N, i, j$, such that $\sum_{i=1}^N \sigma_{ij}^2 = 1$ for every $j$ and $C_1/N \le \sigma_{ij}^2 \le C_2/N$ for constants $C_1, C_2 > 0$ independent of $N$, and, when $\beta = 2$, such that the covariance matrix of $(\operatorname{Re} h_{ij}, \operatorname{Im} h_{ij})$ is at least $C_1/N$ in the sense of matrices. Let $(H_t)_{t \ge 0}$ be the matrix Ornstein–Uhlenbeck flow started from $H_0$: the rescaled entries $v_{ij} = N^{1/2} h_{ij}(t)$ satisfy $dv_{ij} = d\mathrm{B}_{ij} - \frac{1}{2} v_{ij}\, dt$ with independent Brownian motions $\mathrm{B}_{ij}$ ($i < j$) of variance one, complex when $\beta = 2$ and real when $\beta = 1$, and real Brownian motions $\mathrm{B}_{ii}$ of variance one. Let $\lambda_1 \le \dots \le \lambda_N$ be the eigenvalues of $H_t + 2$, and write $f_t \mu$ for their law, where $\mu$ is the Gaussian $\beta$-ensemble with potential $V(x) = \frac{1}{2}(x - 2)^2$ and the same $\beta$ (so that the left edge of the equilibrium density is $0$). Let $\gamma_j$ be the classical locations of $V$.
 
-Fix an integer $m > 0$ and a constant $\kappa < 1/4$. Then there are positive constants $\mathfrak{b}$ and $\chi$ such that for every $t \ge N^{-\mathfrak{b}}$ and every smooth compactly supported $O : \mathbb{R}^m \to \mathbb{R}$ there is a constant $C$ with
+Fix an integer $m > 0$ and a constant $\kappa < 1/4$. Then there are positive constants $\mathfrak{b}$ and $\chi$ such that for every smooth compactly supported $O : \mathbb{R}^m \to \mathbb{R}$ there is a constant $C$ such that
 
 $$
 \Bigl|\mathbb{E}^{f_t \mu}\, O\Bigl(N^{2/3} p_1^{1/3} (\lambda_{p_1} - \gamma_{p_1}), \dots, N^{2/3} p_m^{1/3} (\lambda_{p_m} - \gamma_{p_m})\Bigr) - \mathbb{E}^{\mu}\, O\Bigl(N^{2/3} p_1^{1/3} (\lambda_{p_1} - \gamma_{p_1}), \dots, N^{2/3} p_m^{1/3} (\lambda_{p_m} - \gamma_{p_m})\Bigr)\Bigr| \le C N^{-\chi}
 $$
 
-for all $N$ and all integers $p_1, \dots, p_m \le N^{\kappa}$.
+for all $N$, all $t \ge N^{-\mathfrak{b}}$ and all integers $1 \le p_1, \dots, p_m \le N^{\kappa}$.
 
 ## Depends on
 

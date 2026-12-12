@@ -2,7 +2,7 @@
 
 Fixing all but the first $K$ particles of a $\beta$-ensemble near its left edge gives the local measures $\mu_{\mathbf{y}}$, $\sigma_{\mathbf{y}}$ and $\widehat{\sigma}_{\mathbf{y}}$, and the good outer configurations $\mathcal{R}$, $\mathcal{R}^*$ and $\mathcal{R}^\#$ are the outer configurations near the classical locations, with an added expectation and one-sided tail condition for $\mathcal{R}^*$ and an added gap condition for $\mathcal{R}^\#$.
 
-Let $\beta > 0$, let $V$ be a regular one-cut $C^4$ potential normalized at the left edge (so $A = 0$) with the convexity bound and growth condition of the regular-one-cut-potentials page, and let $\mu = \mu^{(N)}_{\beta, V}$ be its $\beta$-ensemble on the ordered simplex $\{\lambda_1 \le \dots \le \lambda_N\}$ with Hamiltonian
+Let $\beta > 0$, let $V$ be a regular one-cut $C^4$ potential with the convexity bound and growth condition of the regular-one-cut-potentials page whose equilibrium density has left endpoint $A = 0$, and let $\mu = \mu^{(N)}_{\beta, V}$ be its $\beta$-ensemble on the ordered simplex $\{\lambda_1 \le \dots \le \lambda_N\}$ with Hamiltonian
 
 $$
 \mathcal{H}(\boldsymbol{\lambda}) = \sum_{k=1}^N \frac{1}{2} V(\lambda_k) - \frac{1}{N} \sum_{1 \le i < j \le N} \log(\lambda_j - \lambda_i), \qquad \mu(d\boldsymbol{\lambda}) = \frac{1}{Z} e^{-\beta N \mathcal{H}(\boldsymbol{\lambda})}\, d\boldsymbol{\lambda}.

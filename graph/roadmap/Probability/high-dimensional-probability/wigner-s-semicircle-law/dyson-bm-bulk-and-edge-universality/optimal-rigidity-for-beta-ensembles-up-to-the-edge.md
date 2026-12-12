@@ -2,7 +2,7 @@
 
 For a regular one-cut $C^4$ potential, every particle of the $\beta$-ensemble, edge particles included, lies within $N^{-2/3+\xi} \hat{k}^{-1/3}$ of its classical location, except with stretched-exponentially small probability.
 
-Let $\beta > 0$ and let $V \in C^4(\mathbb{R})$ be a regular one-cut potential with equilibrium density supported on $[A, B]$, satisfying the convexity bound $\inf V'' \ge -2W$ and the growth condition $V(x) > (2 + \alpha)\ln(1 + |x|)$ of the regular-one-cut-potentials page. Let $\lambda_1 \le \dots \le \lambda_N$ be the ordered particles of the $\beta$-ensemble $\mathbb{P}_{N,\beta,V}$ (the source takes its partition function to be finite under these conditions), and let $\gamma_k$ and $\hat{k}$ be the classical locations and the index $\min\{k, N + 1 - k\}$ of that page. Then for every $\xi > 0$ there are constants $c > 0$ and $N_0$ such that for every $N \ge N_0$ and every $k \in \llbracket 1, N \rrbracket$,
+Let $\beta > 0$ and let $V \in C^4(\mathbb{R})$ be a regular one-cut potential with equilibrium density supported on $[A, B]$, satisfying the convexity bound $\inf V'' \ge -2W$ and the growth condition $V(x) > (2 + \alpha)\ln(1 + |x|)$ of the regular-one-cut-potentials page. Let $\lambda_1 \le \dots \le \lambda_N$ be the ordered particles of the $\beta$-ensemble $\mathbb{P}_{N,\beta,V}$, and let $\gamma_k$ and $\hat{k}$ be the classical locations and the index $\min\{k, N + 1 - k\}$ of that page. Then for every $\xi > 0$ there are constants $c > 0$ and $N_0$ such that for every $N \ge N_0$ and every $k \in \llbracket 1, N \rrbracket$,
 
 $$
 \mathbb{P}_{N,\beta,V}\Bigl(|\lambda_k - \gamma_k| > N^{-\frac{2}{3} + \xi}\, \hat{k}^{-\frac{1}{3}}\Bigr) \le e^{-N^{c}}.

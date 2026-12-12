@@ -1,6 +1,6 @@
 # Regular one-cut potentials, classical locations and the left-edge normalization
 
-A $C^4$ potential $V$ with $\inf V'' > -\infty$ and logarithmic growth is regular and one-cut when its equilibrium density lives on one interval and vanishes like a square root at both endpoints; its classical locations are the quantiles of that density, and it is normalized at the left edge when the edge is $0$ and the square-root coefficient is $1$.
+A $C^4$ potential $V$ with $\inf V'' > -\infty$ and logarithmic growth is regular and one-cut when its equilibrium density is positive on one interval and vanishes like a square root at both endpoints; its classical locations are the quantiles of that density, and it is normalized at the left edge when the edge is $0$ and the square-root coefficient is $1$.
 
 Let $V \in C^4(\mathbb{R})$ be a real function such that
 

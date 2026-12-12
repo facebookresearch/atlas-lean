@@ -2,7 +2,7 @@
 
 Under the confined local measure $\sigma_{\mathbf{y}}$ with a good boundary condition $\mathbf{y} \in \mathcal{R}^*$, each of the first $K$ particles lies within $N^{-2/3+\xi} k^{-1/3}$ of its classical location, with a Gaussian tail in the deviation.
 
-Let $\beta, \xi > 0$, and use the notation of the local-edge-log-gas page: $V$ is a regular one-cut $C^4$ potential normalized at the left edge with the convexity bound and growth condition of the regular-one-cut-potentials page, $K$ satisfies $N^{\delta} \le K \le N^{1-\delta}$, $I = \llbracket 1, K \rrbracket$, and $\sigma_{\mathbf{y}}$ is the confined local measure with external configuration $\mathbf{y}$. Assume $\mathbf{y} \in \mathcal{R}^*_{K,V,\beta}(\xi)$. Then there are constants $C, c > 0$, independent of $\mathbf{y}$ and $K$, such that for all large enough $N$, every $k \in I$ and every $u > 0$,
+Let $\beta, \xi > 0$, and use the notation of the local-edge-log-gas page: $V$ is a regular one-cut $C^4$ potential with the convexity bound and growth condition of the regular-one-cut-potentials page whose equilibrium density has left endpoint $A = 0$, $K$ satisfies $N^{\delta} \le K \le N^{1-\delta}$, $I = \llbracket 1, K \rrbracket$, and $\sigma_{\mathbf{y}}$ is the confined local measure with external configuration $\mathbf{y}$. Assume $\mathbf{y} \in \mathcal{R}^*_{K,V,\beta}(\xi)$. Then there are constants $C, c > 0$, independent of $\mathbf{y}$ and $K$, such that for all large enough $N$, every $k \in I$ and every $u > 0$,
 
 $$
 \mathbb{P}^{\sigma_{\mathbf{y}}}\Bigl(|x_k - \gamma_k| > C N^{-\frac{2}{3} + \xi} k^{-\frac{1}{3}}\, u\Bigr) \le e^{-c u^2}.

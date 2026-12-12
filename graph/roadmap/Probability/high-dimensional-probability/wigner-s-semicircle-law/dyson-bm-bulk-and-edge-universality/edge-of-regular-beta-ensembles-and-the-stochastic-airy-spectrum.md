@@ -23,7 +23,7 @@ $$
 
 The source obtains the statement by taking the Gaussian potential as the second potential in the edge universality theorem for $\beta$-ensembles and then applying the stochastic Airy limit of the Gaussian $\beta$-ensembles. Expand it by fixing the statement first:
 
-1. **Scaling constant:** check the printed factor $(N/2)^{2/3}$ against the edge normalization $\rho(t) = \sqrt{t}\,(1 + O(t))$ and the edge scale of the stochastic Airy limit of the Gaussian ensembles, and correct the statement if they disagree, before the page is made a precise statement.
+1. **Scaling constant:** the printed factor $(N/2)^{2/3}$ disagrees with the edge normalization $\rho(t) = \sqrt{t}\,(1 + O(t))$: a semicircle of radius $R$ has edge coefficient $2\sqrt{2}/(\pi R^{3/2})$, which is $1$ for $R = 2\pi^{-2/3}$, and with the edge scale $N^{2/3}$ of the radius-$2$ Gaussian ensemble in the stochastic Airy limit this gives the factor $(\pi N)^{2/3}$. State the corollary with the corrected factor, derived from that change of variables, before the page is made a precise statement.
 2. **Comparison step:** relate the centering by the edge $A$ to the classical locations $\gamma_j$ used by the universality comparison with a rescaled Gaussian potential.
 
 ## Sources

@@ -10,6 +10,12 @@ $$
 \left|\bigl(\mathbb{E}^{H} - \mathbb{E}^{\mu_{\mathrm{G}}}\bigr)\, O\Bigl(\bigl(N^{2/3} j^{1/3} (\lambda_j - \gamma_j)\bigr)_{j \in \Lambda}\Bigr)\right| \le C N^{-\chi}.
 $$
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+- "This theorem immediately implies analogues of Corollaries 2.2 and 2.3 in the case of symmetric or Hermitian generalized Wigner ensembles." (Section 2.2, after Theorem 2.7)
+
 ## Depends on
 
 - [General one-dimensional beta-ensemble with confining potential](../beta-ensembles-and-coulomb-gases/general-one-dimensional-beta-ensemble.md)
@@ -21,6 +27,10 @@ $$
 - [Edge universality for Gaussian-divisible generalized Wigner matrices](edge-universality-for-gaussian-divisible-generalized-wigner-matrices.md)
 - [Extreme-eigenvalue universality under two-moment matching](extreme-eigenvalue-universality-under-two-moment-matching.md)
 - [Gaussian-divisible Wigner matrices and matrix Ornstein–Uhlenbeck flow](gaussian-divisible-matrix-and-ou-flow.md)
+
+## Expansion
+
+The source's proof (Section 5.2) compares $H$ with a Gaussian-divisible matrix $H_t$ whose first two moments match those of $H$: Theorem 5.1 for $H_t$, and the extension of Theorem 5.6 to the joint law of the eigenvalues $\lambda_j$, $j \in \Lambda$. The [two-moment page](extreme-eigenvalue-universality-under-two-moment-matching.md) states Theorem 5.6 for $\lambda_N$ and $\lambda_1$ only. Erdős–Yau–Yin state the joint extension for a fixed number of extreme eigenvalues (their equation (2.42)) without the details of its proof, and the source quotes it for indices up to $N^{\varepsilon}$, while this statement uses indices up to $N^{\kappa}$. Expand by adding a page for that joint two-moment comparison, for the indices used here, from a source that settles it.
 
 ## Sources
 
