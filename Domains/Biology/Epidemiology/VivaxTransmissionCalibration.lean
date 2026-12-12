@@ -30,10 +30,11 @@ transmission rate and $\delta$ the importation rate; a proportion $\alpha$ of ne
 effectively treated, of which a proportion $\beta$ also receives radical cure. Relapses occur at
 rate $f$, blood-stage clearance at rate $r$ and liver-stage clearance at rate $\gamma_L$.
 
-The observed incidence $h$ and the observed proportion $p$ of imported cases determine the
-equilibrium prevalence $I^*$ and the importation rate $\delta$. When $\alpha \ne 1$, $r \ne 0$,
-$\rho \ne 0$ and $I^* \ne 1$, the transmission rate $\lambda$ of every equilibrium consistent with
-them is a root of an explicit polynomial $P$ of degree at most three.
+When $\alpha \ne 1$, $r \ne 0$, $\rho \ne 0$ and $I^* = h(1 - \alpha)/(\rho r) \ne 1$, the
+observed incidence $h$ and the observed proportion $p$ of imported cases determine the prevalence
+$I^*$ and the importation rate $\delta$ of every equilibrium consistent with them whose
+proportions sum to $1$, and its transmission rate $\lambda$ is a root of an explicit polynomial
+$P$ of degree at most three.
 
 ## Main definitions
 
@@ -425,7 +426,8 @@ private theorem two_le_card_of_ne {s : Multiset ℝ} {a b : ℝ} (ha : a ∈ s) 
     rcases hx with rfl | rfl <;> assumption
   simpa using Multiset.card_le_card hle
 
-/-- The hypotheses of the source's Theorem 1 give $\rho > 0$ and $0 < I^* < 1$. -/
+/-- The amended hypotheses of Theorem 1, with the added bound $h < \rho r/(1 - \alpha)$, give
+$\rho > 0$ and $0 < I^* < 1$. -/
 private theorem calibration_bounds {ρ h : ℝ} (hr : 0 < θ.r) (hα : θ.α < 1) (hh : 0 < h)
     (hhρ : h < ρ * θ.r / (1 - θ.α)) :
     0 < ρ ∧ 0 < calibratedPrevalence θ ρ h ∧ calibratedPrevalence θ ρ h < 1 := by
