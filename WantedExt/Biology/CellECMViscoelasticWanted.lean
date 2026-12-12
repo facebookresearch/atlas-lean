@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.PatternFormation.CellECMViscoelastic
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -20,53 +21,6 @@ open scoped ContDiff
 @[expose] public section
 
 namespace WantedExt.Biology.CellECMViscoelasticWanted
-
-/-- Iterated `x`-derivative of order `k` of a time-space field, holding time fixed.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def spaceDerivN : ℕ → (ℝ → ℝ → ℝ) → ℝ → ℝ → ℝ
-  | 0, f => f
-  | k + 1, f => fun t x => deriv (fun y => spaceDerivN k f t y) x
-
-/-- First `x`-derivative `∂_x f`, holding time fixed.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def spaceDeriv (f : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ := spaceDerivN 1 f
-
-/-- Second `x`-derivative `∂_{xx} f`, holding time fixed.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def spaceDeriv2 (f : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ := spaceDerivN 2 f
-
-/-- First time derivative `∂_t f` at `(t, x)`, holding space fixed.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def timeDeriv (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := deriv (fun s => f s x) t
-
-/-- Second time derivative `∂_{tt} f` at `(t, x)`, holding space fixed.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def timeDeriv2 (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  deriv (fun s => timeDeriv f s x) t
-
-/-- Linear viscoelastic time operator `L_c = c₂ ∂_{tt} + c₁ ∂_t + c₀` applied to `f`.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def viscoOp (c₂ c₁ c₀ : ℝ) (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  c₂ * timeDeriv2 f t x + c₁ * timeDeriv f t x + c₀ * f t x
-
-/-- Cell flux `D ∂_x n - n (α ∂_x ρ + ∂_t u)`: diffusion, haptotaxis and advection.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def cellFlux (D α : ℝ) (n ρ u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  D * spaceDeriv n t x - n t x * (α * spaceDeriv ρ t x + timeDeriv u t x)
-
-/-- ECM flux `ρ ∂_t u`: pure advection with the continuum velocity.
-A derivative that does not exist is taken as `0`. -/
-noncomputable def ecmFlux (ρ u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  ρ t x * timeDeriv u t x
-
-/-- Cell traction stress `(τ n / (1 + λ n²)) (ρ + β ∂_{xx} ρ)`. The quotient is taken as `0` where
-`1 + λ n² = 0`, which never happens for `λ ≥ 0`, and a derivative that does not exist as `0`. -/
-noncomputable def tractionStress (τ lam β : ℝ) (n ρ : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  (τ * n t x / (1 + lam * (n t x) ^ 2)) * (ρ t x + β * spaceDeriv2 ρ t x)
-
-/-- External tethering force `F = -s u` of the substratum. -/
-noncomputable def tetherForce (s : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  -s * u t x
 
 /-- **Viscoelastic cell–ECM model on a circle: closed equation and periodicity.** On `x ∈ [ell, L]`
 and `t ∈ [0, T]` with `T > 0`, `n` and `ρ` are the normalized cell and ECM densities and `u` is the
