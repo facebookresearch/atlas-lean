@@ -22,4 +22,5 @@ $$
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 4.4.2, §4.4, pp. 71–72.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §7, Theorem 11 and the following display, p. 22 (the mean value property and its real and imaginary parts). Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.2.15 (pp. 69–70); the mean value is posed as an exercise in Exercise 3.2.24, p. 70.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 4.4.2 (§4.4, pp. 71–72).

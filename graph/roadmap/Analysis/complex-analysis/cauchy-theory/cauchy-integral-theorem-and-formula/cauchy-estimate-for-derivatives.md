@@ -20,11 +20,12 @@ where $f^{(0)} = f$.
 
 ## Expansion
 
-Attach the Cauchy integral formula for derivatives of every order, Beck et al., Corollary 8.1.12 (§8.1, p. 124).
+Attach the Cauchy integral formula for derivatives of every order (Lebl, Theorem 3.3.4, pp. 74–75).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 8.1.13, §8.1, p. 124.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Theorem 3.3.8 (p. 79): the estimate on each inner circle, with its radius tending to $R$; the normalized open-disc estimate is posed as an exercise in Exercise 3.3.25(a), p. 79. Theorems 3.3.3–3.3.4 (pp. 74–75) give the derivatives and their integral formula; Proposition 3.1.8 (pp. 57–58) gives the ML bound.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollaries 8.1.12 and 8.1.13 (§8.1, p. 124).
 
 ## Related topics
 
