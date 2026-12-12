@@ -4,7 +4,6 @@ Deterministic and stochastic models of tumour growth under treatment: optimal di
 
 - [Gompertz tumor growth with necrotic surface loss](gompertz-tumor-growth-with-necrotic-surface-loss/README.md)
 - [Optimal control of Cahn–Hilliard–Darcy tumour growth](optimal-control-of-cahn-hilliard-darcy-tumour-growth/README.md)
-- [Optimal control of phase-field tumour growth](optimal-control-of-phase-field-tumour-growth/README.md)
 - [Optimal control of stochastic free-boundary tumour models](optimal-control-of-stochastic-free-boundary-tumour-models/README.md)
 - [Optimal radiotherapy for Fisher-KPP tumour models](optimal-radiotherapy-for-fisher-kpp-tumour-models/README.md)
 - [Optimal therapy for non-local Cahn-Hilliard tumour models](optimal-therapy-for-non-local-cahn-hilliard-tumour-models/README.md)
