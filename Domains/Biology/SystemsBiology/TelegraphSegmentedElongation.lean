@@ -382,7 +382,9 @@ private theorem mean_noise {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [I
       ∫ w, P.noiseAt L (fun t => X t w) i j ∂Q = P.noiseAt L (fun t => ∫ w, X t w ∂Q) i j := by
   have ht (a b : ℕ) : Integrable (fun w => shot (fun t => X t w) a b) Q ∧
       ∫ w, shot (fun t => X t w) a b ∂Q = shot (fun t => ∫ w, X t w ∂Q) a b := by
-    by_cases h : a = b ∧ a ≠ 0 <;> simp [shot, h, hx]
+    by_cases h : a = b ∧ a ≠ 0
+    · simp only [shot, ite_eq_left h, hx, and_self, and_true, true_and]
+    · simp only [shot, ite_eq_right h, integrable_zero, integral_zero, and_self]
   let D (x : ℕ → ℝ) := if i = j then
     if i = 0 then P.sb * x 0 + P.su * (1 - x 0) else P.gain i * x (i - 1) + P.loss L i * x i
     else 0
@@ -404,7 +406,10 @@ private theorem mean_noise {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [I
     · simp
   change Integrable (fun w => D (fun t => X t w) - _ - _) Q ∧ _
   refine ⟨(hD.1.sub ((ht _ _).1.const_mul _)).sub ((ht _ _).1.const_mul _), ?_⟩
-  change ∫ w, D (fun t => X t w) - _ - _ ∂Q = D _ - _ - _
+  change (∫ w, D (fun t => X t w) - P.gain i * shot (fun t => X t w) (i - 1) j -
+    P.gain j * shot (fun t => X t w) i (j - 1) ∂Q) = D (fun t => ∫ w, X t w ∂Q) -
+      P.gain i * shot (fun t => ∫ w, X t w ∂Q) (i - 1) j -
+      P.gain j * shot (fun t => ∫ w, X t w ∂Q) i (j - 1)
   rw [integral_sub, integral_sub, integral_const_mul, integral_const_mul, hD.2,
     (ht (i - 1) j).2, (ht i (j - 1)).2]
   · exact hD.1
@@ -460,8 +465,10 @@ theorem stationary_moments {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [I
         P.loss L i * covariance (X j) (X i) Q := by
     rw [show (∫ w, (X j w - m j) * F i w ∂Q) = covariance (X j) (F i) Q from
       integral_centered_mul_eq_covariance (hX j) (hF i)]
-    unfold F drift
-    rw [covariance_fun_sub_right (hX j) ((memLp_const (c i)).add (hA i)) (hB i),
+    have hcA : MemLp (fun w => c i + P.gain i * X (i - 1) w) 2 Q :=
+      (memLp_const (c i)).add (hA i)
+    change covariance (X j) (fun w => (c i + P.gain i * X (i - 1) w) - P.loss L i * X i w) Q = _
+    rw [covariance_fun_sub_right (hX j) hcA (hB i),
       covariance_const_add_right ((hA i).integrable (by simp))]
     simp [covariance_const_mul_right]
   have hprod (i j : ℕ) : Integrable (fun w => (X j w - m j) * F i w) Q :=
