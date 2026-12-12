@@ -1,36 +1,26 @@
-# Global well-posedness and coming down from infinity for 2D $\Phi^4_2$
+# Global well-posedness for periodic Φ⁴₂ from distributional data
 
-The defocusing cubic nonlinearity $-v^3$ prevents finite-time blow-up in 2D $\Phi^4_2$: solutions exist globally for every initial distribution in $\mathcal{C}^{-\eta}(\mathbb{T}^2)$ ($\eta < 2/3$), leave the $\Phi^4_2$ Gibbs measure invariant, and satisfy a priori bounds independent of the initial condition.
+Let $\mathbb T^2$ be the unit torus. Use $\mathcal C^s$ for the closure of smooth functions in the inhomogeneous $B^s_{\infty,\infty}$ norm. Fix $0<\alpha_0<1/3$ and $\beta,\gamma>0$ such that $(\beta+\alpha_0)/2<\gamma<1/3$. For each $x\in\mathcal C^{-\alpha_0}$ and real polynomial coefficients $a_0,a_1,a_2,a_3$ with $a_3>0$, use the [periodic shifted mild equation](periodic-phi4-shifted-local-lifespan.md), driven by the [unit-noise shifted Wick fields](periodic-shifted-wick-powers.md) with start time zero.
 
-Let $\eta \in (0, 2/3)$, let $\phi_0 \in \mathcal{C}^{-\eta}(\mathbb{T}^2)$ be deterministic, and let $\phi = Z + v$ be the local Da Prato–Debussche solution of $(\partial_t - \Delta + 1)\phi = -:\!\phi^3\!: + \xi$ on $\mathbb{T}^2$. Let $\mu_{\mathrm{GFF}}$ denote the massive periodic Gaussian free field on $\mathbb{T}^2$ with covariance $\frac{1}{2}(1 - \Delta)^{-1}$, and let $\nu(d\phi) = Z_\nu^{-1} \exp\bigl(-\frac{1}{2}\int_{\mathbb{T}^2} :\!\phi^4(x)\!:\,dx\bigr)\,\mu_{\mathrm{GFF}}(d\phi)$ be the $\Phi^4_2$ Euclidean quantum field measure on $\mathbb{T}^2$.
-
-**Theorem (Global well-posedness and coming down from infinity for $\Phi^4_2$).**
-
-1. *(Global existence for every initial datum.)* Almost surely, the maximal existence time is $T^* = +\infty$, so $\phi = Z + v$ exists uniquely on $[0, \infty)$ for every initial condition $\phi_0 \in \mathcal{C}^{-\eta}(\mathbb{T}^2)$.
-2. *(Coming down from infinity.)* For every $0 < t_0 < T < \infty$ and $\kappa > 0$, there exists a finite random constant $C(t_0, T, \kappa, \mathbb{Z})$ independent of the initial condition $\phi_0$ such that
-
-$$
-\sup_{t \in [t_0, T]} \|v(t)\|_{L^2(\mathbb{T}^2)} + \sup_{t \in [t_0, T]} \|\phi(t)\|_{\mathcal{C}^{-\kappa}(\mathbb{T}^2)} \le C(t_0, T, \kappa, \mathbb{Z}).
-$$
-
-3. *(Invariance of the $\Phi^4_2$ measure.)* The Markov semigroup of $\phi$ leaves the $\Phi^4_2$ Gibbs measure $\nu$ invariant and reversible.
+With the probability law of the shifted enhancement, for each fixed deterministic $x$ there almost surely exists a unique global mild remainder $v\in C((0,\infty),\mathcal C^\beta)$ with initial datum $x$. Thus $X(t;x)=Z_0(t)+v(t)$ gives the global solution with this renormalization convention. In the pure cubic case the drift is $-:X^3:$ and the linear generator is $\Delta-1$. The initial condition is not sampled from a Gibbs law.
 
 ## Depends on
 
-- [Local well-posedness of the 2D $\Phi^4_2$ equation via Da Prato–Debussche](local-well-posedness-of-2d-phi4-via-da-prato-debussche.md)
+- [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
+- [Short-time control for the shifted periodic Φ⁴₂ remainder](periodic-phi4-shifted-local-lifespan.md) (precise mild-solution class)
+- [Shifted Wick powers for the periodic stochastic quantization equation](periodic-shifted-wick-powers.md) (noise, coefficients, and spaces)
 
 ## Proof depends on
 
-- [Local well-posedness of the 2D $\Phi^4_2$ equation via Da Prato–Debussche](local-well-posedness-of-2d-phi4-via-da-prato-debussche.md)
+- [Shifted Wick powers for the periodic stochastic quantization equation](periodic-shifted-wick-powers.md) (almost-sure finiteness of the enhancement norms)
+- [Short-time control for the shifted periodic Φ⁴₂ remainder](periodic-phi4-shifted-local-lifespan.md)
+- [Initial-data-independent energy bound for periodic Φ⁴₂](periodic-phi4-uniform-energy-bound.md)
 
 ## Expansion
 
-Decompose the global well-posedness of 2D $\Phi^4_2$ into three concrete milestones:
-1. **$L^{2m}$ energy testing of the Da Prato–Debussche remainder:** test the remainder equation with $v^{2m-1}$ for large integer $m$, absorbing lower-order products $v^{2m-1} :\!Z^k\!:$ into the damping terms $\int |\nabla(v^m)|^2$ and $\int v^{2m+2}$ via Besov duality and Young's inequality (Mourrat–Weber 2017, Section 5).
-2. **Differential inequality for coming down from infinity:** derive $\frac{d}{dt}\|v(t)\|_{L^{2m}}^{2m} + c \|v(t)\|_{L^{2m}}^{2m + 2} \le C(\mathbb{Z})$ and integrate this superlinear ODI to get a bound at $t = t_0 > 0$ independent of $\|v_0\|$ (Mourrat–Weber 2017, Section 6).
-3. **Bootstrap to Besov norms and Gibbs invariance:** upgrade $L^{2m}$ bounds to $\mathcal{C}^\beta$ bounds via parabolic Schauder estimates to rule out blow-up, and pass to the limit in the finite-dimensional Galerkin invariant measures to establish invariance of $\nu$ (Da Prato–Debussche 2003, Section 4).
+State the finite-volume embedding $L^p(\mathbb T^2)\hookrightarrow\mathcal C^{-\alpha_0}$ in the smooth-completion convention, using Proposition A.3 and (A.6) with an even $p>2/\alpha_0$. State the bound on the translated coefficient paths on a compact interval away from zero and the continuation with initial condition given by the remainder at the new left endpoint, as in the proof of Theorem 3.9. This continuation uses the same translated coefficient paths; it does not require the fresh-noise Markov restart.
 
 ## Sources
 
-- J.-C. Mourrat and H. Weber, *Global well-posedness of the dynamic $\Phi^4$ model in the plane*, Ann. Probab. 45 (2017), 2398–2476, Theorem 1.1 and Section 6, [Project Euclid](https://doi.org/10.1214/16-AOP1116).
-- G. Da Prato and A. Debussche, *Strong solutions to the stochastic quantization equations*, Ann. Probab. 31 (2003), 1900–1916, Section 4, Theorem 4.1, [Project Euclid](https://doi.org/10.1214/aop/1068646370).
+- P. Tsatsoulis and H. Weber, *Spectral gap for the stochastic quantization equation on the 2-dimensional torus*, Ann. Inst. H. Poincaré Probab. Statist. 54 (2018), 1204–1249, [journal version](https://doi.org/10.1214/17-AIHP837), (1.6), p. 1207, Remark 3.1 and Definition 3.2, p. 1211, Theorem 3.9 and its proof, p. 1219, and Propositions A.2–A.3, pp. 1241–1242.
+- J.-C. Mourrat and H. Weber, *Global well-posedness of the dynamic $\Phi^4$ model in the plane*, Ann. Probab. 45 (2017), 2398–2476, [journal version](https://doi.org/10.1214/16-AOP1116), Remark 1, p. 2402, and §6, Theorems 6.1–6.3, pp. 2445–2455, for the earlier periodic global argument with a different assignment of the initial datum to the heat part.
