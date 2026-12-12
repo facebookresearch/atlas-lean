@@ -15,7 +15,7 @@ Reducedness gives $\|b_{i+1}^*\|^2 \ge (\delta - \frac14)\|b_i^*\|^2$, so $\|b_0
 ## Depends on
 
 - [The LLL potential](lll-potential.md)
-- [The Lenstra–Lenstra–Lovász algorithm](../lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
+- [The Lenstra–Lenstra–Lovász algorithm](../lattice-basis-reduction/lll-basis-reduction-algorithm.md)
 
 ## Proof depends on
 
