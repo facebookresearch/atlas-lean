@@ -30,7 +30,11 @@ majority is not among the candidates with maximum Borda score. Here a ballot giv
 one point for each alternative ranked below that candidate. Karlin and Peres instead assign one
 point to the last-ranked alternative.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), version dated December 13, 2016, §13.6, p. 222. -/
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, §13.5(3), p. 220, defines the loser criterion; §13.6,
+p. 222, states it for Borda with points $m$ through $1$ and arbitrary tie-breaking. For finite
+strict ballots on $m\ge 2$ alternatives, the result proved here uses points $m-1$ through $0$:
+a candidate strictly beaten by every rival cannot even tie for the largest total. -/
 theorem notMem_bordaWinners_of_condorcetLoser {A I : Type*} [Fintype A] [Nontrivial A]
     [DecidableEq A] [Fintype I] (P : Profile A I) (a : A)
     (h : ∀ b, b ≠ a → MajorityPrefers P b a) : a ∉ winners (fun x ↦ (bordaScore P x : ℤ)) := by
