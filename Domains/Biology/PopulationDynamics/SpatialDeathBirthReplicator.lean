@@ -1,0 +1,394 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Dynamics.Replicator
+public import MathlibExt.Probability.MarkovChain.FiniteJumpObservables
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Topology.Order.Cadlag
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Spatial death-birth games and the extended replicator field
+
+The finite generator acts on entire configurations, not just densities. The second, macroscopic
+vector field uses three spatial coefficients; no convergence or identification of these
+coefficients is assumed by the algebraic identities below.
+
+Reference: Yu-Ting Chen, *The replicator equation in stochastic spatial evolutionary games*,
+arXiv:2010.06025v3, §§1–5.
+-/
+
+@[expose] public section
+
+namespace SpatialDeathBirth
+
+noncomputable section
+
+variable {E S : Type*} [Fintype E] [Fintype S]
+
+/-- For finite sites, the fitness of the individual at `y` in configuration `ξ` is
+`1-w+w ∑ z, q(y,z) Π(ξ(y),ξ(z))`, with real kernel entries, payoffs and intensity.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §§1–2, (2.2). -/
+def fitness (q : E → E → ℝ) (P : S → S → ℝ) (w : ℝ) (ξ : E → S) (y : E) : ℝ :=
+  1 - w + w * ∑ z, q y z * P (ξ y) (ξ z)
+
+/-- Fitness is positive at `y` if its finite row is nonnegative, `w ≥ 0`, and
+`w+w∑ z, q(y,z)|Π(ξ(y),ξ(z))| < 1`. No normalization of this row is needed.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.1)–(2.2). -/
+theorem fitness_pos (q : E → E → ℝ) (P : S → S → ℝ) {w : ℝ} (hw : 0 ≤ w) (ξ : E → S) (y : E)
+    (hq : ∀ z, 0 ≤ q y z) (h : w + w * ∑ z, q y z * |P (ξ y) (ξ z)| < 1) :
+    0 < fitness q P w ξ y := by
+  have hb : -(∑ z, q y z * |P (ξ y) (ξ z)|) ≤ ∑ z, q y z * P (ξ y) (ξ z) := by
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_le_sum fun z _ => by
+      simpa using mul_le_mul_of_nonneg_left (neg_abs_le (P (ξ y) (ξ z))) (hq z)
+  unfold fitness
+  linarith [mul_le_mul_of_nonneg_left hb hw]
+
+/-- Given finite sites, `qʷ(x,y,ξ)` is `q(x,y) fitness(y)` divided by the sum of these weights
+in row `x`. Division at zero is totalized to zero; a probability row with positive fitness has
+positive denominator.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.2). -/
+def parentRate (q : E → E → ℝ) (P : S → S → ℝ) (w : ℝ) (ξ : E → S) (x y : E) : ℝ :=
+  q x y * fitness q P w ξ y / ∑ z, q x z * fitness q P w ξ z
+
+/-- For a nonnegative finite row of sum one and fitness positive at every site, the parent
+rates are nonnegative, sum to one, and are positive precisely on positive entries of the row.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.1)–(2.2) and §3 preceding (3.3). -/
+theorem parentRate_probability (q : E → E → ℝ) (P : S → S → ℝ) (w : ℝ) (ξ : E → S) (x : E)
+    (hq : ∀ y, 0 ≤ q x y) (hrow : ∑ y, q x y = 1) (hf : ∀ y, 0 < fitness q P w ξ y) :
+    (∀ y, 0 ≤ parentRate q P w ξ x y) ∧ (∑ y, parentRate q P w ξ x y) = 1 ∧
+    ∀ y, 0 < parentRate q P w ξ x y ↔ 0 < q x y := by
+  have hex : ∃ y, 0 < q x y := by
+    by_contra! h
+    have hz : ∀ y, q x y = 0 := fun y => le_antisymm (h y) (hq y)
+    simp [hz] at hrow
+  obtain ⟨z, hz⟩ := hex
+  have hd : 0 < ∑ z, q x z * fitness q P w ξ z := Finset.sum_pos'
+    (fun y _ => mul_nonneg (hq y) (hf y).le) ⟨z, Finset.mem_univ z, mul_pos hz (hf z)⟩
+  refine ⟨fun y => div_nonneg (mul_nonneg (hq y) (hf y).le) hd.le, ?_, ?_⟩
+  · simp only [parentRate, ← Finset.sum_div, div_self hd.ne']
+  · intro y
+    simp [parentRate, div_pos_iff_of_pos_right hd, mul_pos_iff_of_pos_right (hf y)]
+
+/-- At zero intensity the parent rate equals the original kernel on each finite row of sum one,
+for all payoffs, configurations and parent sites.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.2)–(2.3). -/
+theorem parentRate_zero (q : E → E → ℝ) (P : S → S → ℝ) (ξ : E → S) (x y : E)
+    (hrow : ∑ z, q x z = 1) : parentRate q P 0 ξ x y = q x y := by
+  simp [parentRate, fitness, hrow]
+
+/-- The density of strategy `i` is the finite sum of site weights `π(x)` times its indicator
+at `ξ(x)`. For general real weights it is a weighted count, not necessarily a probability.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.4). -/
+def density [DecidableEq S] (π : E → ℝ) (ξ : E → S) (i : S) : ℝ :=
+  ∑ x, π x * (if ξ x = i then 1 else 0)
+
+/-- For finite sites and strategies, densities sum to one if the real site weights sum to one.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.4); summing the indicators. -/
+theorem sum_density [DecidableEq S] (π : E → ℝ) (ξ : E → S) (hπ : ∑ x, π x = 1) :
+    ∑ i, density π ξ i = 1 := by
+  unfold density
+  rw [Finset.sum_comm]
+  simpa [← Finset.mul_sum] using hπ
+
+/-- For finite sites and strategies, the rate-one death-birth generator on an observable `H`
+sums its single-site copying increments against `qʷ(x,y,ξ)` and its overwrite increments against
+mutation rates `μ j`. Real coefficients give an algebraic operator; nonnegative normalized parent
+rates and nonnegative mutation rates give the Markov generator.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.2)–(2.3). -/
+def gameGenerator [DecidableEq E] (q : E → E → ℝ) (P : S → S → ℝ) (w : ℝ) (μ : S → ℝ)
+    (H : (E → S) → ℝ) (ξ : E → S) : ℝ :=
+  (∑ x, ∑ y, parentRate q P w ξ x y * (H (Function.update ξ x (ξ y)) - H ξ)) +
+  ∑ x, ∑ j, μ j * (H (Function.update ξ x j) - H ξ)
+
+/-- With finite sites and strategies and weights summing to one, the generator drift of density
+`i` is the sum of the weighted copied-indicator differences plus `μ i - (∑ j, μ j) pᵢ`.
+No sign hypotheses are needed for this algebraic formula.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.3)–(2.5), (3.4). -/
+theorem gameGenerator_density [DecidableEq E] [DecidableEq S] (q : E → E → ℝ)
+    (P : S → S → ℝ) (w : ℝ) (μ : S → ℝ) (π : E → ℝ) (hπ : ∑ x, π x = 1) (ξ : E → S) (i : S) :
+    gameGenerator q P w μ (fun η => density π η i) ξ =
+      (∑ x, ∑ y, parentRate q P w ξ x y * (π x *
+        ((if ξ y = i then 1 else 0) - (if ξ x = i then 1 else 0)))) +
+      (μ i - (∑ j, μ j) * density π ξ i) := by
+  let f : S → ℝ := fun j => if j = i then 1 else 0
+  have hd (x : E) (s : S) : density π (Function.update ξ x s) i - density π ξ i =
+      π x * (f s - f (ξ x)) := FiniteJump.weighted_sum_update π f ξ x s
+  unfold gameGenerator
+  simp_rw [hd]
+  congr 1
+  calc
+    (∑ x, ∑ j, μ j * (π x * (f j - f (ξ x)))) =
+        ∑ x, π x * (∑ j, μ j * f j) - (∑ j, μ j) * (π x * f (ξ x)) := by
+          apply Finset.sum_congr rfl
+          intro x _
+          simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+          exact Finset.sum_congr rfl fun j _ => by ring
+    _ = _ := by simp [f, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hπ, density]
+
+/-- Spatially corrected payoff in (1.5): for three real lineage coefficients and any finite
+strategy set, add the centered diagonal payoff times `k₂₃-k₃` and the mean antisymmetric payoff
+times `k₀₃-k₃`. The frequency vector is allowed to be arbitrary real data.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (1.5). -/
+def correction (P : S → S → ℝ) (k₂₃ k₀₃ k₃ : ℝ) (p : S → ℝ) (i : S) : ℝ :=
+  (k₂₃ - k₃) * (P i i - ∑ j, P j j * p j) +
+    (k₀₃ - k₃) * ∑ j, (P i j - P j i) * p j
+
+/-- For finite strategies the mean base payoff of strategy `i` is `k₃ ∑ j, Π(i,j) pⱼ`.
+No positivity or normalization is needed to define the polynomial.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (1.4). -/
+def basePayoff (P : S → S → ℝ) (k₃ : ℝ) (p : S → ℝ) (i : S) : ℝ :=
+  k₃ * ∑ j, P i j * p j
+
+/-- The extended replicator–mutator polynomial for finite strategies, real payoff matrix,
+lineage coefficients, selection intensity, mutation masses and frequencies: selection is
+`w pᵢ (Fᵢ + F̃ᵢ - ∑ j, Fⱼ pⱼ)`; mutation is `μᵢ(1-pᵢ) - (∑ j ≠ i, μⱼ) pᵢ`, equivalently
+`μᵢ - (∑ j, μⱼ) pᵢ`. Negative inputs are allowed polynomially.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (1.4)–(1.5), (2.13). -/
+def replicatorDrift (P : S → S → ℝ) (k₂₃ k₀₃ k₃ w : ℝ) (μ p : S → ℝ) (i : S) : ℝ :=
+  w * p i * (basePayoff P k₃ p i + correction P k₂₃ k₀₃ k₃ p i -
+    ∑ j, basePayoff P k₃ p j * p j) + (μ i - (∑ j, μ j) * p i)
+
+/-- For a finite set of strategies and any real payoff, the `p`-weighted mean of the spatial
+correction is zero when `∑ i, p i = 1`, for any three real lineage coefficients.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (1.5); derived by exchanging the two indices. -/
+theorem sum_correction (P : S → S → ℝ) (a b c : ℝ) (p : S → ℝ) (hp : ∑ i, p i = 1) :
+    ∑ i, p i * correction P a b c p i = 0 := by
+  let D := ∑ j, P j j * p j
+  have hd : (∑ i, p i * (P i i - D)) = 0 := by
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hp, one_mul]
+    simp [D, mul_comm]
+  have hs : (∑ i, ∑ j, p i * ((P i j - P j i) * p j)) = 0 := by
+    simp only [sub_mul, mul_sub, Finset.sum_sub_distrib]
+    apply sub_eq_zero.mpr
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  have hi (i : S) : p i * correction P a b c p i =
+      (a-c) * (p i * (P i i-D)) + (b-c) * ∑ j, p i * ((P i j - P j i) * p j) := by
+    rw [← Finset.mul_sum]
+    unfold correction
+    dsimp [D]
+    ring
+  simp_rw [hi]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hd, hs]
+  ring
+
+/-- For real coefficients, on the unit-mass hyperplane of any finite strategy set, the
+replicator–mutator vector field has coordinate sum zero.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.13); derived here using (1.5). -/
+theorem sum_replicatorDrift (P : S → S → ℝ) (a b c w : ℝ) (μ p : S → ℝ)
+    (hp : ∑ i, p i = 1) : ∑ i, replicatorDrift P a b c w μ p i = 0 := by
+  let m := ∑ j, basePayoff P c p j * p j
+  have hi (i : S) : replicatorDrift P a b c w μ p i =
+      w * (basePayoff P c p i * p i + p i * correction P a b c p i - p i * m) +
+        (μ i - (∑ j, μ j) * p i) := by unfold replicatorDrift; dsimp [m]; ring
+  simp_rw [hi]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    ← Finset.sum_mul, sum_correction P a b c p hp, Finset.sum_sub_distrib, ← Finset.mul_sum, hp]
+  dsimp [m]
+  ring
+
+/-- The donation-game matrix on two strategies (`true` denotes cooperation): an opponent's
+cooperation gives benefit `b`; a player's own cooperation costs `c`, for arbitrary real `b,c`.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.15). -/
+def donationPayoff (b c : ℝ) (i j : Bool) : ℝ :=
+  (if j then b else 0) - (if i then c else 0)
+
+/-- With two strategies at frequencies `u,1-u`, arbitrary real rates and constants, the
+cooperator selection coefficient is `(k₂₃-k₀₃)b - (k₂₃+k₀₃-k₃)c`. Mutation contributes
+`μ₁(1-u)-μ₀u`. This polynomial identity includes the pure states `u=0,1`.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (1.4)–(1.5), (2.13), (2.15), §5.2; derived here. -/
+theorem donation_drift (b c k₂₃ k₀₃ k₃ w u : ℝ) (μ : Bool → ℝ) :
+    replicatorDrift (donationPayoff b c) k₂₃ k₀₃ k₃ w μ (fun i => if i then u else 1-u) true =
+      w * ((k₂₃ - k₀₃) * b - (k₂₃ + k₀₃ - k₃) * c) * u * (1-u) +
+        μ true * (1-u) - μ false * u := by
+  simp [replicatorDrift, basePayoff, correction, donationPayoff, Fintype.sum_bool]
+  <;> ring
+
+/-- At an interior cooperator frequency and positive selection intensity, the selection term of
+(2.17) is positive exactly when `b r > c`, for real benefit, cost and two-step return value `r`.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.17); sign criterion derived here. -/
+theorem donation_selection_pos_iff (b c r : ℝ) {w u : ℝ} (hw : 0 < w) (hu : 0 < u)
+    (hu' : u < 1) : 0 < w * (b * r - c) * u * (1-u) ↔ c < b * r := by
+  rw [mul_pos_iff_of_pos_right (sub_pos.mpr hu'), mul_pos_iff_of_pos_right hu,
+    mul_pos_iff_of_pos_left hw, sub_pos]
+
+open MeasureTheory ProbabilityTheory Filter
+open scoped ENNReal NNReal Topology
+
+/-- An `N`-site habitat has a nonnegative stochastic matrix `q` of zero diagonal with a positive
+normalized reversible weight `π`, and every site reaches every other in some number of steps.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+structure Habitat (N : ℕ) where
+  /-- The real-valued one-step transition matrix on the `N` sites.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  q : Matrix (Fin N) (Fin N) ℝ
+  /-- The real stationary mass at each site; positivity, normalization and balance are below.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  π : Fin N → ℝ
+  /-- Every transition weight is nonnegative.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  nonneg : ∀ x y, 0 ≤ q x y
+  /-- Every transition row sums to one.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  row : ∀ x, ∑ y, q x y = 1
+  /-- Each diagonal transition weight vanishes (equivalent to zero trace for nonnegative rows).
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  diagonal : ∀ x, q x x = 0
+  /-- Each site is reachable from every site with positive probability in finitely many steps.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  irreducible : ∀ x y, ∃ k : ℕ, 0 < (q ^ k) x y
+  /-- All stationary masses are strictly positive.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  positive : ∀ x, 0 < π x
+  /-- The stationary masses sum to one.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  mass : ∑ x, π x = 1
+  /-- The flux from `x` to `y` equals the reverse flux for every pair.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
+  balance : ∀ x y, π x * q x y = π y * q y x
+
+variable {N : ℕ}
+
+/-- For a finite habitat, `ν(1)` is the sum of the squared stationary masses.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.6). -/
+def Habitat.collisionMass (G : Habitat N) : ℝ := ∑ x, G.π x ^ 2
+
+/-- For three labelled lineages on a finite habitat, at rate `q(x,y)` move every label at `x`
+to `y`. The generator entry from `u` to `v` sums the change of the indicator of `v` over these
+moves, so labels never separate after meeting.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §3, preceding (3.20); finite generator derived here. -/
+def Habitat.lineageGenerator (G : Habitat N) : Matrix (Fin 3 → Fin N) (Fin 3 → Fin N) ℝ :=
+  fun u v => ∑ x, ∑ y, G.q x y *
+    ((if (fun i => if u i = x then y else u i) = v then 1 else 0) - (if u = v then 1 else 0))
+
+private def triple {α : Type*} (x y z : α) : Fin 3 → α := Fin.cases x (Fin.cases y fun _ => z)
+
+/-- At a nonnegative time `t`, the expected value of a terminal observable of three coalescing
+lineages started at `(x,y,z)` is its dot product with that row of `exp(tL)`. The formula is
+extended to real `t`; the probability interpretation is only for nonnegative `t`.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §3, (3.20) and §4, (4.4)–(4.6). -/
+def Habitat.lineageMean (G : Habitat N) (t : ℝ) (x y z : Fin N) (f : (Fin 3 → Fin N) → ℝ) : ℝ :=
+  ∑ v, NormedSpace.exp (t • G.lineageGenerator) (triple x y z) v * f v
+
+/-- The expected first meeting time of two independent stationary rate-one walkers is the
+integral over positive times of their nonmeeting probability. Start two coalescing labels at
+independent stationary sites and duplicate the second as a third label; before meeting the two
+distinct labels evolve independently.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2 before (2.6) and §3, (3.22). -/
+def Habitat.meetingScale (G : Habitat N) : ℝ :=
+  ∫ t in Set.Ioi (0 : ℝ), ∑ x, ∑ y, G.π x * G.π y *
+    G.lineageMean t x y y (fun v => if v 0 = v 1 then 0 else 1)
+
+/-- Initialize three labels at positions `U₀,U₂,U₃` of a stationary discrete `q`-walk. At
+nonnegative time `t`, average a terminal observable under their coalescing continuous-time law.
+The starting triple has mass `π(x)q²(x,y)q(y,z)`; at negative times only the algebraic formula
+is specified.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, following (3.5) and (4.4)–(4.6). -/
+def Habitat.stationaryTripleMean (G : Habitat N) (t : ℝ) (f : (Fin 3 → Fin N) → ℝ) : ℝ :=
+  ∑ x, ∑ y, ∑ z, G.π x * (G.q ^ 2) x y * G.q y z * G.lineageMean t x y z f
+
+/-- For a finite habitat, the mixing time is the infimum of nonnegative `t` for which all rows
+of `exp(t(q-I))` are within `(2e)⁻¹` of `π` in total variation (`½` times the ℓ¹ distance).
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.6)–(2.7). -/
+def Habitat.mixingTime (G : Habitat N) : ℝ := sInf {t : ℝ | 0 ≤ t ∧ ∀ x,
+  (∑ y, |NormedSpace.exp (t • (G.q - 1)) x y - G.π y|) / 2 ≤ (2 * Real.exp 1)⁻¹}
+
+/-- The spectral gap is the infimum of `1-λ` over nonunit real eigenvalues of the finite
+reversible transition matrix. Eigenvalues are witnessed by nonzero real eigenvectors; the
+valid habitats have at least two sites by normalization and zero diagonal.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2 following (2.7). -/
+def Habitat.gap (G : Habitat N) : ℝ := sInf {d : ℝ | ∃ r : ℝ, r ≠ 1 ∧ d = 1-r ∧
+  ∃ f : Fin N → ℝ, f ≠ 0 ∧ ∀ x, (∑ y, G.q x y * f y) = r * f x}
+
+/-- A positive slow time scale diverges, is negligible relative to the stationary meeting
+scale `γ`, and satisfies `γν(1)exp(-ts) → 0` for every `t>0`. It satisfies either the
+spectral-gap mixing bound or `t_mix/s (1+log(max(γ/t_mix,1))) → 0`.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, Definition 4.1, (4.2)–(4.3). -/
+def SlowScale {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (s : ℕ → ℝ) : Prop :=
+  (∀ n, 0 < s n) ∧ Tendsto s atTop atTop ∧
+  Tendsto (fun n => s n / (G n).meetingScale) atTop (𝓝 0) ∧
+  (∀ t : ℝ, 0 < t → Tendsto (fun n => (G n).meetingScale * (G n).collisionMass *
+    Real.exp (-t * s n)) atTop (𝓝 0)) ∧
+  (Tendsto (fun n => (G n).meetingScale * (G n).collisionMass * Real.exp (-(G n).gap * s n))
+    atTop (𝓝 0) ∨ Tendsto (fun n => (G n).mixingTime / s n *
+      (1 + Real.log (max ((G n).meetingScale / (G n).mixingTime) 1))) atTop (𝓝 0))
+
+/-- For a finite game, `ξ` solves the generator martingale problem if it has càdlàg paths
+a.s. and for every real configuration observable `H`, `H(ξ_t) - ∫₀ᵗ LH(ξₛ) ds` is a martingale
+under the specified probability law and filtration. `L` is the full copying and mutation
+generator, not a proposed generator on densities. The strategy space has the discrete topology.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.2)–(2.5). -/
+def IsGameLaw {Ω : Type*} [m : MeasurableSpace Ω]
+    (G : Habitat N) (P : S → S → ℝ) (w : ℝ) (μ : S → ℝ) (ℱ : Filtration ℝ≥0 m)
+    (law : ProbabilityMeasure Ω) (ξ : ℝ≥0 → Ω → Fin N → S) : Prop :=
+  letI : TopologicalSpace S := ⊥
+  letI : MeasurableSpace S := ⊤
+  StronglyAdapted ℱ ξ ∧ (∀ᵐ ω ∂(law : Measure Ω), IsCadlag (fun t => ξ t ω)) ∧
+    ∀ H : (Fin N → S) → ℝ, Martingale (fun t ω => H (ξ t ω) -
+      ∫ s in (0 : ℝ)..(t : ℝ), gameGenerator G.q P w μ H (ξ s.toNNReal ω)) ℱ (law : Measure Ω)
+
+/-- Under the finite game's full generator martingale problem, the weighted density minus its
+integrated drift is a martingale for each strategy. The drift is the copied-indicator difference
+weighted by `π qʷ`, plus `μᵢ-(∑ μ)pᵢ`. The time-zero denominator is not used in this identity.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.4)–(2.5), (3.4). -/
+theorem density_compensated_martingale {Ω : Type*} [m : MeasurableSpace Ω] [DecidableEq S]
+    (G : Habitat N) (P : S → S → ℝ) (w : ℝ)
+    (μ : S → ℝ) (ℱ : Filtration ℝ≥0 m) (law : ProbabilityMeasure Ω) (ξ : ℝ≥0 → Ω → Fin N → S)
+    (h : IsGameLaw G P w μ ℱ law ξ) (i : S) :
+    Martingale (fun t ω => density G.π (ξ t ω) i - ∫ s in (0 : ℝ)..(t : ℝ),
+      ((∑ x, ∑ y, parentRate G.q P w (ξ s.toNNReal ω) x y * (G.π x *
+        ((if ξ s.toNNReal ω y = i then 1 else 0) - (if ξ s.toNNReal ω x = i then 1 else 0)))) +
+        (μ i - (∑ j, μ j) * density G.π (ξ s.toNNReal ω) i))) ℱ (law : Measure Ω) := by
+  simpa only [gameGenerator_density G.q P w μ G.π G.mass] using h.2.2 (fun η => density G.π η i)
+
+/-- On growing nonempty finite habitats the stationary masses are uniformly comparable to
+`1/N` eventually. The positive time scale is slow; a common positive intensity bound satisfies
+(2.1) for all configurations. Mutation masses are nonnegative and `θμ → μ∞` componentwise;
+`w → 0`, `wθ/(2γν(1)) → w∞`, and `wθ` is eventually bounded above.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, Definition 2.1 and Theorem 2.2(b),(d). -/
+def IntermediateScaling {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (P : S → S → ℝ)
+    (θ w : ℕ → ℝ) (μ : ℕ → S → ℝ) (w∞ : ℝ) (μ∞ : S → ℝ) : Prop :=
+  (∀ n, 0 < size n) ∧ Tendsto size atTop atTop ∧
+  (∃ l u : ℝ, 0 < l ∧ ∀ᶠ n in atTop, ∀ x, (size n : ℝ) * (G n).π x ∈ Set.Icc l u) ∧
+  SlowScale G θ ∧ (∃ W : ℝ, 0 < W ∧ ∀ n, w n ∈ Set.Icc 0 W ∧
+    ∀ (ξ : Fin (size n) → S) y, W + W * (∑ z, (G n).q y z * |P (ξ y) (ξ z)|) < 1) ∧
+  (∀ n i, 0 ≤ μ n i) ∧ (∀ i, Tendsto (fun n => μ n i * θ n) atTop (𝓝 (μ∞ i))) ∧
+  Tendsto w atTop (𝓝 0) ∧ Tendsto (fun n => w n * θ n /
+    (2 * (G n).meetingScale * (G n).collisionMass)) atTop (𝓝 w∞) ∧
+  ∃ B : ℝ, ∀ᶠ n in atTop, w n * θ n ≤ B
+
+/-- On some slow scale `s=o(θ)`, for every positive time multiplier the three scaled lineage
+event probabilities converge to `a,b,c`: respectively `U₀` separate from `U₂,U₃`, `U₂`
+separate from `U₀,U₃`, and all three separate. Each probability is multiplied by `2γν(1)`.
+Lineage coordinates `0,1,2` stand for the discrete-walk positions `U₀,U₂,U₃` in that order.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (4.6), (5.1), (5.27), (5.30)–(5.31). -/
+def LineageLimits {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (θ : ℕ → ℝ) (a b c : ℝ) :
+    Prop := ∃ s : ℕ → ℝ, SlowScale G s ∧ Tendsto (fun n => s n / θ n) atTop (𝓝 0) ∧
+  ∀ t : ℝ, 0 < t →
+    let V := fun n (f : (Fin 3 → Fin (size n)) → ℝ) =>
+      2 * (G n).meetingScale * (G n).collisionMass * (G n).stationaryTripleMean (s n * t) f
+    Tendsto (fun n => V n fun u => if u 0 ≠ u 1 ∧ u 0 ≠ u 2 then 1 else 0) atTop (𝓝 a) ∧
+    Tendsto (fun n => V n fun u => if u 0 ≠ u 1 ∧ u 1 ≠ u 2 then 1 else 0) atTop (𝓝 b) ∧
+    Tendsto (fun n => V n fun u => if u 0 ≠ u 1 ∧ u 1 ≠ u 2 ∧ u 0 ≠ u 2 then 1 else 0)
+      atTop (𝓝 c)
+
+end
+
+end SpatialDeathBirth
