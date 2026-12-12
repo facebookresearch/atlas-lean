@@ -11,7 +11,6 @@ module
 import MathlibExt.LinearAlgebra.Matrix.SingleInputCofactor
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.Fintype.Perm
-import Mathlib.Tactic.NormNum
 
 /-! # Tests of the input-row/output-column convention -/
 
@@ -23,9 +22,11 @@ example (v : Fin 2 → ℤ) (h : (!![2, 3; 5, 7] : Matrix (Fin 2) (Fin 2) ℤ) *
   have hc := Matrix.det_mul_apply_of_mulVec_eq_single (1 : Fin 2) h
   have hm : ((!![2, 3; 5, 7] : Matrix (Fin 2) (Fin 2) ℤ).submatrix
       (0 : Fin 2).succAbove (1 : Fin 2).succAbove).det = 5 := by rw [Matrix.det_fin_one]; rfl
-  rw [hm] at hc
-  norm_num [Matrix.det_fin_two] at hc
-  omega
+  have hd : (!![2, 3; 5, 7] : Matrix (Fin 2) (Fin 2) ℤ).det = -1 := by
+    rw [Matrix.det_fin_two]; decide
+  rw [hm, hd] at hc
+  change (-1 : ℤ) * v 1 = 5 at hc
+  simpa only [neg_one_mul, neg_neg] using congrArg Neg.neg hc
 
 -- Closing an off-diagonal path adds the edge from the omitted column to the omitted row.
 example : Matrix.completeMinorPerm (0 : Fin 3) 2 1 2 = 0 ∧
