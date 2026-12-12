@@ -1,0 +1,26 @@
+# Retraction and second-order retraction on a Riemannian manifold
+
+A retraction on a smooth manifold $M$ is a smooth map $R \colon \mathcal{D} \subseteq TM \to M$ that agrees with the exponential map to first order at every zero tangent vector, enabling computationally tractable first-order optimization updates on manifolds.
+
+Let $M$ be a smooth finite-dimensional manifold with tangent bundle $TM$ and zero section $0_x \in T_x M$. A *retraction* on $M$ is a smooth map $R \colon \mathcal{D} \to M$ defined on an open neighborhood $\mathcal{D} \subseteq TM$ of the zero section (globally $\mathcal{D} = TM$ on complete manifolds with global retractions) whose restriction $R_x = R|_{T_x M \cap \mathcal{D}}$ satisfies at every $x \in M$:
+
+1. *Centering:* $R_x(0_x) = x$.
+2. *Local rigidity (first-order agreement):* Under the canonical identification $T_{0_x}(T_x M) \cong T_x M$, the differential at $0_x$ is the identity,
+
+$$DR_x(0_x) = \operatorname{id}_{T_x M}.$$
+
+When $(M, g)$ is a Riemannian manifold with Levi-Civita connection $\nabla$, $R$ is a *second-order retraction* if additionally every curve $c(t) = R_x(t v)$ ($v \in T_x M$) has zero initial covariant acceleration, $\left.\frac{D}{dt}\right|_{t=0} \dot{c}(t) = 0$. The Riemannian exponential map $\exp_x$ (such as the closed-form [Poincaré ball exponential](poincare-ball-mobius-gyrovector-and-exp-log.md) and [Lorentz hyperboloid exponential](lorentz-hyperboloid-exp-log-and-parallel-transport.md)) is always a second-order retraction, and on an embedded submanifold $M \subset \mathbb{R}^D$, metric projection $R_x(v) = \operatorname{Proj}_M(x + v)$ is a second-order retraction on a tubular neighborhood.
+
+## Depends on
+
+- [Poincaré ball Möbius gyrovector operations and exponential/logarithmic maps](poincare-ball-mobius-gyrovector-and-exp-log.md)
+- [Lorentz hyperboloid tangent projection, exponential/logarithmic maps, and parallel transport](lorentz-hyperboloid-exp-log-and-parallel-transport.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- P.-A. Absil, R. Mahony, and R. Sepulchre, [*Optimization Algorithms on Matrix Manifolds*](https://doi.org/10.1515/9781400830244), Princeton University Press, 2008, Chapter 4, Definition 4.1.1 (p. 55) and Proposition 5.5.5.
+- N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 3, Definition 3.47 (p. 47) and Chapter 5, Definition 5.42 (p. 113).
