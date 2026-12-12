@@ -161,12 +161,13 @@ noncomputable def potentialTime (a : E) (ω : Ω) : ℝ≥0∞ :=
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
-Sect. 1.1 and SCM (2), https://doi.org/10.1007/s10985-024-09617-y. -/
+Sect. 2 and SCM (2), https://doi.org/10.1007/s10985-024-09617-y. -/
 noncomputable def observedTime (ω : Ω) : ℝ≥0∞ :=
   M.potentialTime (M.exposure ω) ω
 
 /-- **Survivors of a counterfactual world.** The event `T^a ≥ t` that the potential event time
-under exposure level `a` is at least `t` (read as `0` when `t < 0`).
+under exposure level `a` is at least `t`; a negative `t` is read as `0`, so the event is then
+certain.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
@@ -213,8 +214,7 @@ noncomputable def observedHazardRatio (a : E) (t : ℝ) : ℝ :=
     hazard (P[|M.exposure ⁻¹' {0}]) M.observedTime t
 
 /-- **The individual hazards are hazards at a time.** For almost every individual, the cumulative
-hazard `s ↦ Λ^a(s)` under exposure level `a` has right derivative `λ^a(t)` at time `t`, so that
-`λ^a(t)` is the hazard of `T^a` at `t` given the individual's frailty and modifier.
+hazard `s ↦ Λ^a(s)` under exposure level `a` has right derivative `λ^a(t)` at time `t`.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,

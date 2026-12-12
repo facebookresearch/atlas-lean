@@ -31,22 +31,23 @@ open MathlibExt.Probability.Statistics.Survival
 open Domains.Biology.Epidemiology.SurvivorSelectionHazardRatio
 open scoped ENNReal
 
-/-- **Survivor-marginalized versus causal hazard ratio.** Take the structural causal model
-`FrailtySCM`: under a probability measure `P`, an individual has a latent frailty `U₀`, a latent
-effect modifier `U₁`, a noise `N_T` uniform on `[0, 1]` and independent of `(U₀, U₁)`, and an
-assigned exposure `A` in a space `E` with measurable points and unexposed level `0`; under exposure
-level `a` the individual hazard is `λ^a(t) = f₀(t, U₀) f₁(t, U₁, a)`, with `f₀, f₁ ≥ 0` jointly
-measurable, `f₁(t, u, 0) = 1` and every individual hazard integrable on each `[0, t]`, and the
-potential event time `T^a` is the infimum in `[0, ∞]` of the times `t > 0` with
-`exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T` (`∞` if there is none); the observed time is `T = T^A`. Write
-`E[X | B]` for the integral of `X` against the conditional measure `P[|B]` (`0` when `X` is not
-integrable or `P(B) = 0`), `CHR(t) = E[λ^a(t)] / E[λ^0(t)]`,
-`SMCHR(t) = E[λ^a(t) | T^a ≥ t] / E[λ^0(t) | T^0 ≥ t]` and `OHR(t)` for the ratio of the hazards
-`lim_{h → 0+} P(t ≤ T < t + h | T ≥ t, A = b) / h` of the arms `b = a` and `b = 0`; a ratio with
+/-- **Survivor-marginalized versus causal hazard ratio.** Take Post, van den Heuvel and Putter's
+structural causal model: under a probability measure `P`, an individual has a latent frailty `U₀`, a
+latent effect modifier `U₁`, a noise `N_T` uniform on `[0, 1]` and independent of `(U₀, U₁)`, and an
+assigned exposure `A` in a measurable space `E` with unexposed level `0`; under exposure level `a`
+the individual hazard is `λ^a(t) = f₀(t, U₀) f₁(t, U₁, a)`, with `f₀, f₁ ≥ 0` jointly measurable,
+`f₁(t, u, 0) = 1` and every individual hazard integrable on each `[0, t]`, and the potential event
+time `T^a` is the infimum in `[0, ∞]` of the times `t > 0` with `exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T` (`∞` if
+there is none); the observed time is `T = T^A`. Write `E[X | B]` for the integral of `X` against the
+conditional measure `P[|B]` (`0` when `X` is not integrable or `P(B) = 0`),
+`CHR(t) = E[λ^a(t)] / E[λ^0(t)]`, `SMCHR(t) = E[λ^a(t) | T^a ≥ t] / E[λ^0(t) | T^0 ≥ t]` and
+`OHR(t)` for the ratio of the hazards `lim_{h → 0+} P(t ≤ T < t + h | T ≥ t, A = b) / h` of the
+arms `b = a` and `b = 0` (each an unspecified value when the limit does not exist); a ratio with
 denominator `0` is `0`, and `E[λ^0(t) | ·] = E[f₀(t, U₀) | ·]` since `f₁(t, u, 0) = 1`.
 
-1. **The observed hazard ratio of a randomized trial.** Let `A` be independent of
-   `(U₀, U₁, N_T)`, let both arms `A = a` and `A = 0` have positive probability, and let `t > 0`.
+1. **The observed hazard ratio of a randomized trial.** Let the points of `E` be measurable, let
+   `A` be independent of `(U₀, U₁, N_T)`, let both arms `A = a` and `A = 0` have positive
+   probability, and let `t > 0`.
    Suppose that for `b = a` and `b = 0` the individual hazards are hazards at `t` (for almost every
    individual, `s ↦ ∫₀ˢ λ^b` has right derivative `λ^b(t)` at `t`) and have a local envelope among
    survivors (for some `δ > 0` and some `g` with `E[|g| | T^b ≥ t] < ∞`, `λ^b(s) ≤ g` for every
@@ -81,10 +82,9 @@ Deviations from the source: in item 1 the source assumes its Condition 1,
 `E[λ^a(t + h) | T^a ≥ t] < ∞` for every small `h > 0`; this statement assumes instead the envelope,
 the domination its proof uses (by the hazard at a maximizing time in `(t, t + h̃)`), and the right
 derivative, its requirement (Eq. 4) that `λ^a(t)` be the hazard of `T^a` given `U₀` and `U₁`. The
-conclusion also states that the two hazards exist. The positive
-probabilities of the arms, `E[U₀] < ∞`, `E[U₁] < ∞` and `λ₀(t) > 0` make the conditional
-probabilities, expectations and ratios real numbers. The source does not prove item 2; it cites
-H. Balan and H. Putter (2020), Section 2.5, for it.
+conclusion of item 1 also states that the two hazards exist. The source does not state the
+hypotheses that the arms have positive probability, `E[U₀] < ∞`, `E[U₁] < ∞` and `λ₀(t) > 0`. The
+source does not prove item 2; it cites H. Balan and H. Putter (2020), Section 2.5, for it.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
