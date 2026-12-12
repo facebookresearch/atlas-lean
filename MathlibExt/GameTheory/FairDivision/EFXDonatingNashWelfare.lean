@@ -55,7 +55,7 @@ holding that agent's bundle, and so on. If `Z j` were worth less than half of `X
 held trimmed bundle of the chain could move to its holder. If `j` itself holds a bundle of the
 chain, then `j` gains strictly and nobody loses. Otherwise `j` keeps more than half of its value,
 and a count shows that some agent of the chain other than `j` has an own bundle that nobody holds;
-that agent keeps its whole bundle and gains a better one, so its value more than doubles. Either
+that agent keeps its whole bundle and gains a better one, and its value more than doubles. Either
 way the Nash welfare would increase.
 
 At the end every agent is matched. Moving every trimmed bundle along the matching would be a
@@ -66,8 +66,8 @@ partial allocation works.
 
 The lower bound uses the source's instance: `n - 1` large goods worth `1` to everyone, one good
 worth `1 - ε` to each agent, and small goods. In an EFX partial allocation some agent gets no large
-good, and its value is below `1`; so an agent with a large good holds nothing else, and every agent
-has value at most `1`. The allocation of the source's proof has Nash welfare at least
+good, and its value is below `1`; an agent with a large good then holds nothing else, and every
+agent has value at most `1`. The allocation of the source's proof has Nash welfare at least
 `2 ^ (1 - 1/n) (1 - ε)`, since `(2 - ε) ^ (n - 1) (1 - ε) ≥ 2 ^ (n - 1) (1 - ε) ^ n`; the source's
 step at this point uses a reversed Bernoulli inequality.
 
@@ -811,6 +811,7 @@ end Process
 /-! ### EFX with high Nash welfare -/
 
 -- The valuation profile of additive nonnegative valuations.
+@[nolint docBlame]
 def additiveProfile (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
     PartialEFXAllocation.ValuationProfile ι γ :=
   ⟨fun i S => ⟨bundleValue v i S, sum_nonneg fun g _ => hv i g⟩,
@@ -878,35 +879,28 @@ private theorem rpow_le_of_le_two_pow {n : ℕ} (hn : 0 < n) {P Q : ℝ} (hP : 0
 
 end Welfare
 
-/-- **EFX with high Nash welfare by donating items.** Let agents have additive valuations
-$v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$, and let there be at least one agent. For
-every maximum Nash welfare allocation $X$ of the goods there is a partial allocation $Y$, one that
-may leave goods unallocated, such that:
+/-- **Trimming a maximum Nash welfare allocation gives EFX with high Nash welfare.** Let a finite
+nonempty set of $n$ agents have additive valuations $v_i(S) = \sum_{g \in S} v_i(g)$ of a finite set
+$M$ of goods, with $v_i(g) \ge 0$. The Nash welfare of a partial allocation $Z$, one that may leave
+goods unallocated, is $\mathrm{NW}(Z) = \bigl(\prod_i v_i(Z_i)\bigr)^{1/n}$. A maximum Nash welfare
+allocation of $M$ maximizes the number of agents with positive value and, among those, the product
+of their values. For every maximum Nash welfare allocation $X$ of $M$ there is a partial allocation
+$Y$ such that:
+
 * $Y_i \subseteq X_i$ for every agent $i$;
 * $Y$ is EFX: $v_i(Y_i) \ge v_i(Y_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in Y_j$;
 * $Y$ is Pareto optimal among the partial allocations of the goods it keeps: no partial allocation
   of goods of $\bigcup_i Y_i$ gives every agent at least its value under $Y$ and some agent more;
-* $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{NW}(B)$ for every allocation $B$ of all the goods,
-  where $n$ is the number of agents and $\mathrm{NW}(Z) = \bigl(\prod_i v_i(Z_i)\bigr)^{1/n}$ is
-  the Nash welfare of a partial allocation $Z$; so $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge
-  \mathrm{opt}(M)$, the maximum Nash welfare over the allocations of all the goods $M$;
+* $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{NW}(B)$ for every allocation $B$ of all of $M$, in
+  particular $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{opt}(M)$, the maximum Nash welfare over
+  the allocations of $M$;
 * if every agent has positive value at $X$, then $v_i(X_i) \le 2 \, v_i(Y_i)$ for every agent $i$.
-
-Here a maximum Nash welfare allocation is one that maximizes the number of agents with positive
-value and, among those, the product of their values (`IsMaxNashWelfare`), and EFX is
-`partialEFXPredicate` for the valuation profile of the additive valuations.
-
-Source's version: Caragiannis, Gravin and Huang show this for positive valuations $v_i(g) > 0$,
-with $Y$ the output of their Algorithm 1 started from an allocation $X$ maximizing the Nash welfare
-of all the agents. The case of values $0$ is derived here: the proof needs only that every agent
-has positive value at $X$, and otherwise the empty partial allocation has the first four
-properties.
 
 Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
 welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
-Computation (EC 2019); numbering of arXiv:1902.04319v1 (the version read),
-<https://arxiv.org/abs/1902.04319>: §4, Algorithm 1, Lemmas 1 and 2, Claim 6 and Theorem 2
-(pp. 6–11). -/
+Computation (EC 2019), §4, Algorithm 1, Lemmas 1 and 2, Claim 6 and Theorem 2 (pp. 6–11;
+numbering of arXiv:1902.04319v1, the version read), stated there for positive valuations
+$v_i(g) > 0$, with $Y$ the output of Algorithm 1; the case of values $0$ is derived here. -/
 theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g)
     (X : γ → ι) (hX : IsMaxNashWelfare v X) :
     ∃ Y : PartialEFXAllocation.PartialAllocation ι γ,
@@ -1187,26 +1181,22 @@ private theorem lb_value {n : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (i 
     rw [bundleValue]
     linarith
 
-/-- **The factor `2 ^ (1 - 1/n)` cannot be improved.** For every number $n \ge 1$ of agents and
+/-- **The factor $2^{1 - 1/n}$ cannot be improved.** For every number $n \ge 1$ of agents and
 every $\varepsilon > 0$ there are additive valuations $v_i(S) = \sum_{g \in S} v_i(g)$ of $2n - 1$
-goods with $v_i(g) \ge 0$ and an allocation $B$ of all the goods such that every partial EFX
-allocation $Z$, one of some of the goods, satisfies
+goods, with $v_i(g) \ge 0$, and an allocation $B$ of all the goods, such that every partial
+allocation $Z$ of some of the goods that is EFX, $v_i(Z_i) \ge v_i(Z_j \setminus \{g\})$ for all
+agents $i, j$ and goods $g \in Z_j$, satisfies
 $(2^{1 - 1/n} - 2\varepsilon) \cdot \mathrm{NW}(Z) \le \mathrm{NW}(B)$, where
-$\mathrm{NW}(Z) = \bigl(\prod_i v_i(Z_i)\bigr)^{1/n}$. In particular
-$(2^{1 - 1/n} - 2\varepsilon) \cdot \mathrm{NW}(Z) \le \mathrm{opt}(M)$, the maximum Nash welfare.
-
-Here EFX is `partialEFXPredicate` for the valuation profile of the additive valuations.
-
-Source's version: Caragiannis, Gravin and Huang state this for positive valuations, with the
-instance and the allocation used here. Two parts are derived here: the case $\varepsilon \ge 1$,
-in which the source's instance would have nonpositive values, and the bound
-$\mathrm{NW}(B) \ge 2^{1 - 1/n}(1 - \varepsilon)$, where the source's step uses a reversed
-Bernoulli inequality.
+$\mathrm{NW}(Z) = \bigl(\prod_i v_i(Z_i)\bigr)^{1/n}$ is the Nash welfare. In particular
+$(2^{1 - 1/n} - 2\varepsilon) \cdot \mathrm{NW}(Z) \le \mathrm{opt}(M)$, the maximum Nash welfare
+over the allocations of all the goods.
 
 Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
 welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
-Computation (EC 2019); numbering of arXiv:1902.04319v1 (the version read),
-<https://arxiv.org/abs/1902.04319>: §3, Theorem 1 (p. 6). -/
+Computation (EC 2019), §3, Theorem 1 (p. 6; numbering of arXiv:1902.04319v1, the version read),
+stated there for positive valuations; the case $\varepsilon \ge 1$, where the source's instance
+has nonpositive values, and the bound $\mathrm{NW}(B) \ge 2^{1 - 1/n}(1 - \varepsilon)$, where the
+source's step uses a reversed Bernoulli inequality, are derived here. -/
 theorem exists_isEFX_nashWelfare_le (n : ℕ) (hn : 0 < n) (ε : ℝ) (hε : 0 < ε) :
     ∃ (v : Fin n → Fin (2 * n - 1) → ℝ) (hv : ∀ i g, 0 ≤ v i g) (B : Fin (2 * n - 1) → Fin n),
       ∀ Z : PartialEFXAllocation.PartialAllocation (Fin n) (Fin (2 * n - 1)),
