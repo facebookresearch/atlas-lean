@@ -16,8 +16,7 @@ The symmetric group acts by permuting columns. Reduced row echelon form is compu
 ## Proof depends on
 
 - [Group criteria for zero-error isomorphism with an MKTP oracle](group-criteria-for-zpp-with-mktp.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
-- [Uniqueness of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/is-reduced-row-echelon-unique-of-row-equ.md)
+- [A polynomial-time complete invariant for finite-field row spaces](isomorphism-proof-tools/polynomial-time-row-space-invariant.md)
 
 ## Sources
 

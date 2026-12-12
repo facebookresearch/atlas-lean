@@ -10,6 +10,7 @@ The ensemble is samplable by polynomial-size circuits if there is such a family 
 
 ## Depends on
 
+- [Uniform distribution on a finite type](../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 - [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Proof depends on

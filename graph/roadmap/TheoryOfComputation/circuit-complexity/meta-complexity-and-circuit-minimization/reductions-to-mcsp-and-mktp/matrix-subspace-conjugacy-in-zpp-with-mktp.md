@@ -14,6 +14,7 @@ Write each basis matrix as a row of length $n^2$ and reduce the resulting $d\tim
 
 ## Depends on
 
+- [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [ZPP](../../../complexity-classes/time-and-space-complexity-classes/zpp.md)
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)
 
@@ -21,8 +22,7 @@ Write each basis matrix as a row of length $n^2$ and reduce the resulting $d\tim
 
 - [Group criteria for zero-error isomorphism with an MKTP oracle](group-criteria-for-zpp-with-mktp.md)
 - [Order of the general linear group over a finite field](../../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
-- [Uniqueness of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/is-reduced-row-echelon-unique-of-row-equ.md)
+- [A polynomial-time complete invariant for finite-field row spaces](isomorphism-proof-tools/polynomial-time-row-space-invariant.md)
 
 ## Sources
 

@@ -10,7 +10,7 @@ with additive deviation $1/4$, computable in randomized time polynomial in $|x|$
 
 ## Proof idea
 
-The proof estimates the two log orbit sizes and uses the smaller estimate $\tilde s$ to set the threshold $t(\tilde s+1/2)$. For each of $t$ independent samples, a fair bit chooses one object and the sampler produces the invariant of a random translate. On distinct orbits the invariant reveals the choice bit, and the concatenation usually has KT complexity above the threshold. On a common orbit the flat-distribution encoding bound keeps the KT complexity of every concatenation at most the threshold for a sufficiently large polynomial sample count.
+For each object separately, run the PAC overestimator independently a polynomial number of times and keep the minimum. The resulting estimates $\tilde s_0$ and $\tilde s_1$ are each within $1/4$ of the corresponding log orbit size except with exponentially small probability; even on failure neither estimate can be more than $1/4$ too low. Only then take $\tilde s=\min(\tilde s_0,\tilde s_1)$ and set the threshold to $t(\tilde s+1/2)$. For each of $t$ independent samples, a fair bit chooses one object and the sampler produces the invariant of a random translate. On distinct orbits the invariant reveals the choice bit, and the concatenation usually has KT complexity above the threshold. On a common orbit the flat-distribution encoding bound keeps the KT complexity of every concatenation at most the threshold for a sufficiently large polynomial sample count.
 
 ## Depends on
 
@@ -31,4 +31,4 @@ The proof estimates the two log orbit sizes and uses the smaller estimate $\tild
 
 ## Sources
 
-- E. Allender, J. A. Grochow, D. van Melkebeek, C. Moore and A. Morgan, [“Minimum Circuit Size, Graph Isomorphism, and Related Problems”](https://doi.org/10.1137/17M1157970), *SIAM Journal on Computing* 47(4), 2018, Theorem 5.2(b) and its proof (Theorem 2(b) in [arXiv v1](https://arxiv.org/abs/1710.09806v1)).
+- E. Allender, J. A. Grochow, D. van Melkebeek, C. Moore and A. Morgan, [“Minimum Circuit Size, Graph Isomorphism, and Related Problems”](https://doi.org/10.1137/17M1157970), *SIAM Journal on Computing* 47(4), 2018, amplification following Definition 4.4 and the proof of Theorem 5.2(b) (Theorem 2(b) in [arXiv v1](https://arxiv.org/abs/1710.09806v1)).

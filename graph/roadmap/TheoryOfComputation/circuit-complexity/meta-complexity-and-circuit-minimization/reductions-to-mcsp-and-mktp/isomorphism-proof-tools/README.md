@@ -7,6 +7,10 @@ The reductions use KT complexity to distinguish one orbit from two. Their proofs
 - [Counting and block encoding for KT estimates](counting-and-block-encoding-for-kt.md)
 - [Estimating entropy from the KT complexity per sample](entropy-from-amortized-kt-complexity.md)
 
+## Row-space invariants
+
+- [A polynomial-time complete invariant for finite-field row spaces](polynomial-time-row-space-invariant.md)
+
 ## Permutation and subgroup algorithms
 
 - [Permutation subgroup routines for canonical generators](permutation-subgroup-algorithms.md)
