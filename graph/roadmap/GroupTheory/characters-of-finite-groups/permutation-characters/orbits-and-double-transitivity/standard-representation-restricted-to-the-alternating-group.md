@@ -1,6 +1,6 @@
 # Restriction of the standard representation to the alternating group
 
-Let $n\ge 4$. The irreducible $(n-1)$-dimensional complex representation of $S_n$ complementary to the trivial line in $\mathbb C^n$ remains irreducible when the action is restricted to $A_n$.
+Let $n\ge 4$, let $S_n$ act on $\mathbb C^n$ by permuting the vectors of the standard basis, and write $\mathbb C^n\cong\mathbb C\oplus V$ as a representation of $S_n$, with $\mathbb C$ trivial and $V$ simple. Then $V$ remains simple when restricted to $A_n$.
 
 ## Depends on
 
