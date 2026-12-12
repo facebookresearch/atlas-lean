@@ -11,23 +11,24 @@ $$\mathrm{ASR} \;=\; \sum_{i=1}^k w_i\, \hat\lambda_i \;=\; \sum_{i=1}^k w_i \fr
 
 usually reported per $10^5$ or $10^6$ person-years.
 
-**Theorem.** If the $d_i$ are independent with $d_i \sim \mathrm{Poisson}(\lambda_i Y_i)$, then $\mathrm{ASR}$ is an
-unbiased estimator of $\sum_i w_i \lambda_i$, the crude rate the standard population would have
-under the study population's age-specific rates, and
+**Theorem.** Let the age groups form a finite set, let $w_i \ge 0$ with $\sum_i w_i = 1$, let $Y_i > 0$ and $\lambda_i \ge 0$ be the person-years and the true incidence rates of the study population, and let the case counts $d_i$, with values in $\{0, 1, 2, \dots\}$, be independent random variables on a probability space, $d_i \sim \mathrm{Poisson}(\lambda_i Y_i)$. Then:
 
-$$\operatorname{Var}(\mathrm{ASR}) \;=\; \sum_{i=1}^k \frac{w_i^2\, \lambda_i}{Y_i},
-\qquad \widehat{\operatorname{Var}}(\mathrm{ASR}) \;=\; \sum_{i=1}^k \frac{w_i^2\, d_i}{Y_i^2},$$
+- for every outcome, $\mathrm{ASR} = \sum_i w_i\, d_i / Y_i$, and $\mathrm{ASR}$ is square-integrable;
+- $\mathbb{E}\,\mathrm{ASR} = \sum_i w_i \lambda_i$, which is the crude rate the standard population would have under the study population's age-specific rates, so $\mathrm{ASR}$ is an unbiased estimator of it;
+- the variance of $\mathrm{ASR}$ and its plug-in estimator are
 
-the second being an unbiased estimator of the first. Two populations with identical age-specific
-rates have identical expected $\mathrm{ASR}$ whatever their age structures, and if
-$\lambda_i \le \lambda'_i$ for every $i$ then $\mathbb{E}\,\mathrm{ASR} \le \mathbb{E}\,\mathrm{ASR}'$: this is the
-property that makes the index comparable across regions and periods.
+    $$\operatorname{Var}(\mathrm{ASR}) \;=\; \sum_{i} \frac{w_i^2\, \lambda_i}{Y_i},
+    \qquad \widehat{\operatorname{Var}}(\mathrm{ASR}) \;=\; \sum_{i} \frac{w_i^2\, d_i}{Y_i^2},$$
 
-## Depends on
-
-- [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/structured-population-models-and-demography/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
+    and $\widehat{\operatorname{Var}}(\mathrm{ASR})$ is integrable with expectation $\operatorname{Var}(\mathrm{ASR})$, so it is an unbiased estimator of it;
+- for a second population with person-years $Y'_i > 0$, true rates $\lambda'_i \ge 0$ and case counts $d'_i \sim \mathrm{Poisson}(\lambda'_i Y'_i)$ on a probability space of its own (its counts need not be independent), and $\mathrm{ASR}'$ its rate standardized to the same standard: if $\lambda' = \lambda$ then $\mathbb{E}\,\mathrm{ASR}' = \mathbb{E}\,\mathrm{ASR}$, whatever the person-years $Y$ and $Y'$, that is, whatever the two age structures; and if $\lambda_i \le \lambda'_i$ for every $i$ then $\mathbb{E}\,\mathrm{ASR} \le \mathbb{E}\,\mathrm{ASR}'$.
 
 ## Proof sketch
+
+For the second population, the law of $d'_i$ gives
+$\mathbb{E}|d'_i| = \lambda'_i Y'_i < \infty$: this is the first absolute moment of the
+Poisson law, also when its mean is zero. Each $(w_i/Y'_i)d'_i$ is therefore integrable, as is
+their finite sum $\mathrm{ASR}'$, without any independence assumption.
 
 Linearity of expectation gives unbiasedness and the comparison, and independence with
 $\operatorname{Var}(d_i) = \lambda_i Y_i$ gives the variance; $\mathbb{E}[d_i] = \lambda_i Y_i$ makes the
@@ -35,17 +36,15 @@ plug-in variance unbiased.
 
 ## Remarks
 
-The crude rate $\sum_i d_i / \sum_i Y_i$ is instead a weighted mean with the study
-population's own weights $Y_i / \sum_j Y_j$, so it confounds rate differences with differences in
-age structure: a population that is merely older can show a higher crude rate while every
-age-specific rate is lower. A divergence between the trend in case counts and the trend in the
-standardized rate is therefore informative, the usual signature of population growth and ageing
-acting on roughly stable age-specific risk. The value of $\mathrm{ASR}$ depends on the standard
-chosen, so only rates computed against the same standard are comparable. In the childhood cancer
-registry study the age-specific rates for 0-4, 5-9, 10-14 (and 15-19) years were averaged with world
-standard population weights to give rates per million person-years for ages 0-14 (and 0-19); burden
-of disease studies report age-standardized incidence, prevalence and DALY rates per $10^5$ in the
-same way.
+The source's claims beyond the statement above. The childhood cancer registry study weights
+age-specific incidence rates by the world standard population. It uses three age groups for
+ages 0–14 and includes a fourth for ages 0–19. It calls the resulting rate WSR (here
+$\mathrm{ASR}$) and uses ASR for an age-specific rate. See Steliarova-Foucher, Colombet, Ries
+et al. (2017), Methods, Statistical analysis (not read; unverified).
+
+## See also
+
+- [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/structured-population-models-and-demography/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
 
 ## Sources
 
