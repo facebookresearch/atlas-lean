@@ -17,7 +17,7 @@ open scoped Topology NNReal
 -- At the minimal time the pre-jump observation is the observation at time zero.
 example {Ω : Type*} (X : ℝ≥0 → Ω → ℕ) (ω : Ω) :
     Function.leftLim (fun s ↦ X s ω) 0 = X 0 ω :=
-  leftLim_eq_of_isBot (fun x ↦ show (0 : ℝ≥0) ≤ x from zero_le x)
+  leftLim_eq_of_isBot (fun x ↦ show (0 : ℝ≥0) ≤ x from zero_le)
 
 -- A jump at the observation time: the pre-jump value is the random variable `Y`, not zero.
 example {Ω : Type*} [MeasurableSpace Ω] (Y : Ω → ℕ) (hY : Measurable Y) :
@@ -30,4 +30,4 @@ example {Ω : Type*} [MeasurableSpace Ω] (Y : Ω → ℕ) (hY : Measurable Y) :
   · intro ω
     refine ⟨Y ω, tendsto_const_nhds.congr' ?_⟩
     filter_upwards [self_mem_nhdsWithin] with s hs
-    simp only [if_pos (show s < 1 from hs)]
+    simp only [ite_eq_left (show s < 1 from hs)]

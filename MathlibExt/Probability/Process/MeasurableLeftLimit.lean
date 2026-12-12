@@ -41,10 +41,10 @@ theorem measurable_leftLim_of_measurable_until {T Ω E : Type*} [LinearOrder T]
     apply measurable_of_tendsto_metrizable' (f := Y) (𝓝[<] t)
     · intro s
       by_cases hs : s ≤ t
-      · simpa only [Y, if_pos hs] using hm s hs
-      · simpa only [Y, if_neg hs] using hm t le_rfl
+      · simpa only [Y, ite_eq_left hs] using hm s hs
+      · simpa only [Y, ite_eq_right hs] using hm t le_rfl
     · apply tendsto_pi_nhds.mpr
       intro ω
       apply (tendsto_leftLim_of_tendsto (hl ω)).congr'
       filter_upwards [self_mem_nhdsWithin] with s hs
-      simp only [Y, if_pos (le_of_lt (show s < t from hs))]
+      simp only [Y, ite_eq_left (le_of_lt (show s < t from hs))]
