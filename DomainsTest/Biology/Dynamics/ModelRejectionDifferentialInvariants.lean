@@ -18,6 +18,8 @@ import Domains.Biology.Dynamics.ModelRejectionDifferentialInvariants
 * For `m ≤ n` the test is uninformative: `σ_{n+1}([A, b]) = 0` for every `A`, `b`.
 * The first-order expansion of the coordinate `φ(x') = x'₀` at `x₀ = 3`, `z₀ = 1` has the
   derivative `x₀ z₀ = 3` at `ε = 0`.
+* The hypotheses of `pvalue_bound_of_tail` are satisfiable: with zero noise on a point mass the
+  Gaussian tail hypotheses hold and the conclusion is the bound for the exact data.
 * The hypotheses of the Gaussian noise model are satisfiable: the coordinate matrix on the product
   of standard Gaussian laws is a standard Gaussian matrix, and `A' = A + ε C ∘ Z` satisfies
   `IsHadamardNoise`.
@@ -91,5 +93,46 @@ line. -/
 example : noiseScale (Matrix.of fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) = 3 := by
   simp [noiseScale]
   norm_num
+
+/-- With no noise the tail of the norm of a zero matrix on a point mass is bounded by any factor
+`K ≥ 1` times a Gaussian tail. -/
+private lemma dirac_tail_zero {M : Type*} [NormedAddCommGroup M] (t K s : ℝ) (ht : 0 ≤ t)
+    (hK : 1 ≤ K) :
+    (Measure.dirac ()) {_ω : Unit | t ≤ ‖(0 : M)‖} ≤
+      ENNReal.ofReal (K * Real.exp (-(t ^ 2) / (2 * s))) := by
+  rcases ht.eq_or_lt with h | h
+  · subst h
+    simp only [norm_zero, le_refl, Set.ofPred_true, measure_univ, neg_zero, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, Real.exp_zero, mul_one]
+    exact ENNReal.one_le_ofReal.2 hK
+  · simp [h.not_ge]
+
+/-- The hypotheses of `pvalue_bound_of_tail` are satisfiable: with no noise (`Z = 0`, `Z_b = 0`) on
+a point mass the Gaussian tail hypotheses hold, and the conclusion is the `p`-value bound for the
+exact data. -/
+example (m n : ℕ) (hm : 0 < m) (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
+    (hnull : ∃ κ : Fin n → ℝ, A *ᵥ κ = b) (C : Matrix (Fin m) (Fin n) ℝ) (c : Fin m → ℝ)
+    (x : ℝ) (hx : 0 ≤ x) :
+    (Measure.dirac ()) {_ω : Unit |
+        x ≤ (Matrix.toEuclideanLin (augment A b)).singularValues n} ≤
+      ENNReal.ofReal ((m + n) * Real.exp (-(x ^ 2) / (8 * 1 ^ 2 * noiseScale C)) +
+        (m + 1) * Real.exp (-(x ^ 2) / (8 * 1 ^ 2 *
+          noiseScale (Matrix.of fun j (_ : Fin 1) => c j : Matrix (Fin m) (Fin 1) ℝ)))) := by
+  refine pvalue_bound_of_tail A b hnull (Measure.dirac ()) (ε := 1) one_pos C
+    (fun _ => 0) (fun _ => A) (fun _ => by simp) c (fun _ _ => 0) (fun _ => b)
+    (fun _ _ => by simp) (fun t ht => ?_) (fun t ht => ?_) hx
+  · simpa using dirac_tail_zero (M := Matrix (Fin m) (Fin n) ℝ) t ((m : ℝ) + n)
+      (noiseScale C) ht (by
+        have : (1 : ℝ) ≤ m := by exact_mod_cast hm
+        have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+        linarith)
+  · refine (le_of_eq (congrArg (Measure.dirac ()) ?_)).trans
+      (dirac_tail_zero (M := Matrix (Fin m) (Fin 1) ℝ) t ((m : ℝ) + 1)
+        (noiseScale (Matrix.of fun j (_ : Fin 1) => c j : Matrix (Fin m) (Fin 1) ℝ)) ht (by
+          have : (1 : ℝ) ≤ m := by exact_mod_cast hm
+          linarith))
+    ext ω
+    have h0 : (Matrix.of fun (_ : Fin m) (_ : Fin 1) => (0 : ℝ)) = 0 := rfl
+    simp [h0]
 
 end DomainsTest.Biology.Dynamics.ModelRejectionDifferentialInvariants
