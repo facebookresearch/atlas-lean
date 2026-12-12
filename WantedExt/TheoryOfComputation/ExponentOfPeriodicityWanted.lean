@@ -9,14 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.AutomatedReasoning.WordEquationAlgorithms.ExponentOfPeriodicity
 public import CSLibExt.AutomatedReasoning.WordEquationAlgorithms.LengthMinimalWordSolutions
-public import Mathlib.Order.Bounds.Basic
-public import Mathlib.Order.Lattice.Nat
 
 /-!
 # Exponent of periodicity
 
-The exponent of periodicity of a word and of a word equation with a nonerasing solution.
+The exponent of periodicity of a word equation with a nonerasing solution. The word-level
+definitions it uses are in
+`CSLibExt.AutomatedReasoning.WordEquationAlgorithms.ExponentOfPeriodicity`.
 -/
 
 @[expose] public section
@@ -29,34 +30,11 @@ namespace Cslib.ExponentOfPeriodicityWanted
 
 open Cslib.AutomatedReasoning.StringConstraints
 
-def wordPow {α : Type u} (u : List α) (k : ℕ) : List α :=
-  (List.replicate k u).flatten
-
-noncomputable def perWord {α : Type u} (w : List α) : ℕ :=
-  sSup ({0} ∪ {k : ℕ | 1 ≤ k ∧ ∃ u : List α, u ≠ [] ∧ List.IsInfix (wordPow u k) w})
-
-noncomputable def perWordSingle {α : Type u} (w : List α) : ℕ :=
-  sSup ({0} ∪ {k : ℕ | 1 ≤ k ∧ ∃ a : α, List.IsInfix (List.replicate k a) w})
-
-structure WordEqPeriodicity {α : Type u} {V : Type v} (e : WordEq α V) where
-  per : ℕ
-  per_spec : IsGreatest
-    {n : ℕ | ∃ σ, e.IsLengthMinimal σ ∧ perWord (evalWord σ e.lhs) = n} per
-  perSingle : ℕ
-  perSingle_spec : IsGreatest
-    {n : ℕ | ∃ σ, e.IsLengthMinimal σ ∧ perWordSingle (evalWord σ e.lhs) = n} perSingle
-
-/-- **Exponent of periodicity of a word equation.** For a word `w` over a finite alphabet
-`A`, `per(w)` is the largest `k ≥ 1` such that `u^k`, i.e. `u` concatenated `k` times, is
-a factor (contiguous infix) of `w` for some nonempty word `u`, or `0` if there is none; so
-`per(ε) = 0` and `per(w) ≥ 1` for nonempty `w`. `per_A(w)` is the same with `u` restricted
-to single letters `u ∈ A`, i.e. the length of the longest block `a^ℓ` in `w`, and `0` for
-`w = ε`. For a word equation `U = V` over `A` that has a nonerasing solution, `per(U = V)`
-is the largest value of `per(σ(U))` over its length-minimal nonerasing solutions `σ`, those
-minimizing `|σ(U)|` with unused variables mapping to `ε`, and `per_A(U = V)` is the largest
-value of `per_A(σ(U))` over the same solutions; each the greatest element of its
-(finite nonempty) set. For an equation without nonerasing solutions neither quantity is
-defined.
+/-- **Exponent of periodicity of a word equation.** For a word equation `U = V` over a
+finite alphabet `A` that has a nonerasing solution, `per(U = V)` is the largest value of
+`per(σ(U))` over its length-minimal solution words `σ`, and `per_A(U = V)` is the largest
+value of `per_A(σ(U))` over the same solutions; each the greatest element of its set.
+For an equation without nonerasing solutions neither quantity is defined.
 
 Sources: Artur Jeż, "Recompression: a simple and powerful technique for word equations",
 arXiv:1203.3705v3 (2014), <https://arxiv.org/abs/1203.3705v3> (published version
