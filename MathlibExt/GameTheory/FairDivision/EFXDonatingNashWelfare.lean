@@ -1182,8 +1182,8 @@ private theorem lb_value {n : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (i 
     linarith
 
 /-- **The factor $2^{1 - 1/n}$ cannot be improved.** For every number $n \ge 1$ of agents and
-every $\varepsilon > 0$ there are additive valuations $v_i(S) = \sum_{g \in S} v_i(g)$ of $2n - 1$
-goods, with $v_i(g) \ge 0$, and an allocation $B$ of all the goods, such that every partial
+every $\varepsilon > 0$ there are additive valuations $v_i(S) = \sum_{g \in S} v_i(g)$ of a set $M$
+of $2n - 1$ goods, with $v_i(g) \ge 0$, and an allocation $B$ of all of $M$, such that every partial
 allocation $Z$ of some of the goods that is EFX, $v_i(Z_i) \ge v_i(Z_j \setminus \{g\})$ for all
 agents $i, j$ and goods $g \in Z_j$, satisfies
 $(2^{1 - 1/n} - 2\varepsilon) \cdot \mathrm{NW}(Z) \le \mathrm{NW}(B)$, where
