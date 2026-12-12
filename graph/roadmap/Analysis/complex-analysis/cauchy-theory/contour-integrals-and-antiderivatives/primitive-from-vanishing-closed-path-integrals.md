@@ -21,13 +21,16 @@ is independent of this choice, and $F$ is a primitive of $f$ on $G$.
 ## Proof depends on
 
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md): the endpoint formula for integrating the constant function $1$.
-- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on the short segment from $z$ to $z+h$, as in (4.2).
+- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on the short segment from $z$ to $z+h$.
 - [Reverse of a path](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/inverse-path.md): the underlying reversal before joining two paths.
 
 ## Expansion
 
-Attach the segment-chain existence theorem for plane regions (Beck et al., Theorem 1.4.16) and the linearity, reversal and concatenation rules for Beck’s piecewise smooth paths, including the admissibility of the reversed and joined paths (Proposition 4.1.8(a)–(c)).
+Attach the segment-chain existence theorem for plane regions and the linearity, reversal and concatenation rules for piecewise smooth paths, including the admissibility of the reversed and joined paths.
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.2, Theorem 4.2.9 and proof, pp. 66–67; §1.4, Theorem 1.4.16, p. 15; §4.1, Proposition 4.1.8, pp. 63–64.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.2, Theorem 4.2.9 and proof, pp. 66–67, equation (4.2); §1.4, Theorem 1.4.16, p. 15; §4.1, Proposition 4.1.8, including (a)–(c), pp. 63–64.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §5, Proposition 1(a)–(c), p. 15, and Proposition 2 and its proof, p. 16 (linearity, joining and reversal, path independence from closed-path vanishing, and the derivative estimate on a short segment).
+- Jiří Lebl, *Basic Analysis II*, version 6.3, §9.3, p. 83 and Exercise 9.3.8(a), p. 89 (piecewise smooth paths between points of a connected open set).
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.1.4, Exercise 3.1.11, p. 59 (joining at a common endpoint), Definition 3.1.12 and Exercise 3.1.14, p. 60 (a polygonal replacement with the same endpoints).

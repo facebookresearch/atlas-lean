@@ -26,7 +26,7 @@ where each integral is summed over the smooth pieces.
 
 ## Expansion
 
-Attach the interval substitution rule of Beck et al., Theorem A.0.6, used with the chain rule in Exercise 4.5.9.
+Attach the interval substitution rule used with the chain rule for the speed on each smooth piece.
 
 ## Related topics
 
@@ -34,4 +34,6 @@ Attach the interval substitution rule of Beck et al., Theorem A.0.6, used with t
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.1, the reparametrization convention before Proposition 4.1.3 and Definition 4.1.5, p. 62; the proof is posed as an exercise in §4.5, Exercise 4.5.9, p. 76; Appendix A, Theorem A.0.6, p. 158.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.1, immediately before Proposition 4.1.3 and Definition 4.1.5, p. 62; §4.5, Exercise 4.5.9, p. 76; Appendix A, Theorem A.0.6, p. 158.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §5, pp. 13–15: increasing changes of parameter for piecewise continuously differentiable curves and the length formula following Definition 2. Invariance of the arc-length integral is posed as an exercise in Exercise 5, p. 15 (take the integrand to be $1$).
+- At the pinned Mathlib revision `fc4f59e577fe`, `Mathlib/Topology/EMetricSpace/BoundedVariation.lean`, `eVariationOn.comp_eq_of_monotoneOn` (lines 521–522) gives equality of variation under an increasing parameter change onto its image. On each smooth piece the variation is the speed integral (`MathlibExt/Analysis/Calculus/CurveLength.lean` on this PR’s base, `ContDiffOn.eVariationOn_Icc_eq_ofReal_integral_norm_derivWithin`, line 168); the interval additivity `eVariationOn.Icc_add_Icc` (Mathlib, same file, line 404) sums over a common subdivision.

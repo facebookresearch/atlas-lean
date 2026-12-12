@@ -21,4 +21,6 @@ $$
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.2, Corollary 4.2.7 and Theorem 4.2.5, p. 65.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.2, Corollary 4.2.7 and Theorem 4.2.5, p. 65.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.2.1, Theorem 3.2.3 and Corollary 3.2.6, p. 61 (the endpoint formula on an open set and vanishing on cycles).
+- David R. Wilkins, Course 214 (second semester 2008), §5.3, Lemma 5.5 and its proof, p. 52 (the endpoint formula summed over the continuously differentiable pieces, without a nonzero-velocity assumption).
