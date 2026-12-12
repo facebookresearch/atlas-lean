@@ -14,6 +14,8 @@ public import MathlibExt.CategoryTheory.DGRestrictionIdentity
 public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 public import MathlibExt.CategoryTheory.DGCoherentIndexModels
+public import MathlibExt.AlgebraicGeometry.DGModuleBiproductDesc
+public import MathlibExt.AlgebraicGeometry.DGModuleBiproductLift
 
 /-!
 # Wanted actual induction coherence and whole-diagram bar constructions
@@ -138,16 +140,6 @@ def_wanted dg_diagram_induction_shift (k : Type u) [Field k] (A B : DGCat k)
     (L : ExtensionModel T.functor R) (M : DGDerivedModules k (enveloping A A)) (n : ℤ)
     (SM : CofibrantShiftModel M n) (SN : CofibrantShiftModel (L.functor.obj M) n)
     (U : ShiftedInductionUnitModel L M n SM SN) : InductionShiftModel L M n SM SN U
-
-/-- Native descent from a module biproduct is fixed on both blocks. -/
-def_wanted dg_diagram_biproduct_desc (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : M ⟶ V) (b : N ⟶ V) :
-  ModuleBiproductDescModel Q a b
-
-/-- Native lift to a module biproduct is fixed on both projections. -/
-def_wanted dg_diagram_biproduct_lift (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : V ⟶ M) (b : V ⟶ N) :
-  ModuleBiproductLiftModel Q a b
 
 /-- The native cone descent has its full degree -1 homotopy block fixed. -/
 def_wanted dg_diagram_cone_desc (k : Type u) [Field k] (C : DGCat k)
