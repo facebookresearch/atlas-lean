@@ -9,9 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.QuantumGates.StateCircuitDepth
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Uncertainty for complementary projective measurements
@@ -42,20 +40,22 @@ noncomputable def basisOverlap {D : ℕ} (E F : Matrix.unitaryGroup (Fin D) ℂ)
   star (basisVector E i) ⬝ᵥ basisVector F j
 
 /-- **Uncertainty relation for mutually unbiased projective measurements.** Let `E` and `F` be
-orthonormal bases of a nonzero `D`-dimensional complex register, represented by unitary matrices,
-and assume they are mutually unbiased: every squared overlap is `1 / D`. For every positive
-semidefinite trace-one density matrix `ρ`, the probabilities of any outcome `i` in basis `E` and
-any outcome `j` in basis `F` sum to at most `1 + 1 / √D`.
+orthonormal bases of a `D`-dimensional complex register, represented by unitary matrices, and assume
+they are mutually unbiased: every squared overlap is `1 / D`. For every positive semidefinite
+trace-one density matrix `ρ`, the probabilities of any outcome `i` in basis `E` and any outcome `j`
+in basis `F` sum to at most `1 + 1 / √D`.
 
-The conclusion is the pointwise form of the page's maximum-probability inequality. Since both
-finite outcome sets are nonempty, choosing an outcome attaining each maximum shows the two forms
-are equivalent. In particular, the logical X- and Z-bases of a CSS code cannot both have an
-outcome of probability close to one when their logical dimension is large.
+The trace-one hypothesis excludes `D = 0`. Equivalently, because the two finite outcome sets are
+nonempty, `max_i p_E(i) + max_j p_F(j) ≤ 1 + 1 / √D`.
 
-Sources: Hans Maassen and J. B. M. Uffink, "Generalized entropic uncertainty relations",
-*Physical Review Letters* 60 (1988); Anurag Anshu, Nikolas P. Breuckmann and Chinmay Nirkhe,
-"NLTS Hamiltonians from good quantum codes", STOC (2023), arXiv:2206.13228. -/
-public theorem_wanted complementary_measurement_uncertainty {D : ℕ} (hD : 0 < D)
+Related sources: Maassen and Uffink, "Generalized entropic uncertainty relations", *Physical
+Review Letters* 60 (1988), quote the Landau–Pollak relation for pure states in Eq. (8) and derive a
+product bound in Eq. (9). Anshu, Breuckmann and Nirkhe, "NLTS Hamiltonians from good quantum
+codes", STOC (2023), arXiv:2206.13228, Fact 3 and Appendix A, prove a different concentration
+bound for standard and Hadamard-basis measurements. These sources do not prove the sum
+inequality stated here; its direct route is the largest eigenvalue of the sum of the two rank-one
+projectors. -/
+public theorem_wanted complementary_measurement_uncertainty {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosSemidef) (htrace : ρ.trace = 1)
     (E F : Matrix.unitaryGroup (Fin D) ℂ)
     (hMUB : ∀ i j, Complex.normSq (basisOverlap E F i j) = 1 / (D : ℝ)) :
