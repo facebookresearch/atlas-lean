@@ -18,9 +18,9 @@ The verifier rejects unless $\deg g_i \le d$ and, in the first round, $g_1(0)+g_
 ## Depends on
 
 - [The class IP](../../complexity-classes/time-and-space-complexity-classes/ip.md)
-- [Fields](../../../Algebra/rings-and-fields/field.md)
+- [Field](../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Sources
 
-- Justin Thaler, *Proofs, Arguments, and Zero-Knowledge*, manuscript dated July 18, 2023, Section 4.1, “Description of Sum-Check Protocol,” pp. 33–36.
+- Justin Thaler, *Proofs, Arguments, and Zero-Knowledge*, manuscript dated July 18, 2023, Section 4.1, “Description of Sum-Check Protocol,” pp. 33–36, and Remark 4.2, p. 38.
