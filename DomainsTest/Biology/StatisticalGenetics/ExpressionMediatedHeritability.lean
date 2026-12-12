@@ -20,6 +20,9 @@ namespace ExpressionMediationTest
 -- Uniform outcomes of two independent signs: one standardized genotype and one gene effect.
 private noncomputable def μ : Measure (Fin 4) := (4⁻¹ : ℝ≥0∞) • Measure.count
 
+private instance : IsProbabilityMeasure μ :=
+  ⟨by simpa [μ] using ENNReal.inv_mul_cancel (by norm_num : (4 : ℝ≥0∞) ≠ 0) (by norm_num)⟩
+
 private lemma average (f : Fin 4 → ℝ) : (∫ ω, f ω ∂μ) = (f 0 + f 1 + f 2 + f 3) / 4 := by
   simp only [μ, integral_smul_measure, integral_count, Fin.sum_univ_four]
   norm_num
