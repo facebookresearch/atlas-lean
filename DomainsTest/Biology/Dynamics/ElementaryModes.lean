@@ -17,7 +17,9 @@ import Mathlib.Tactic.Linarith
 # Tests for elementary modes and split flux cones
 
 The networks `[1, -1]` and `[1, -1, 0]` exercise irreversible rays, opposite reversible
-directions, nonzero-column two-cycles, recovery, and the exclusion of zero-column two-cycles.
+directions, nonzero-column two-cycles, recovery, and the exclusion of zero-column two-cycles. The
+last section applies `elementaryMode_determined_by_support` to `[1, -1]`: its length bound gives
+`rank [1, -1] = 1`, and the modes `(1, 1)` and `(3, 3)` differ by the factor `3`.
 
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
 new binary approach", BMC Bioinformatics 5 (2004), 175, Results, Lemma 1 and Theorem 1
@@ -211,5 +213,37 @@ example : (reconfigure Finset.univ (fun _ => 1) + twoCycle Finset.univ reversibl
       norm_num [Function.mem_support, reconfigure, twoCycle]
     rw [← he] at hz
     norm_num [Function.mem_support, reconfigure] at hz
+
+/-! ### The support of an elementary mode determines it -/
+
+private theorem constant_mode_univ (a : ℝ) (ha : 0 < a) :
+    IsElementaryMode (fluxCone network Set.univ) (fun _ => a) := by
+  have h := constant_mode ∅ a ha.ne' (fun _ _ => ha.le)
+  have hs : {i : Fin 2 | i ∉ (∅ : Finset (Fin 2))} = Set.univ := by
+    ext
+    simp
+  rwa [hs] at h
+
+/-- The mode `(1, 1)` of `[1, -1]` involves both reactions, so the length bound
+`|R(e)| ≤ rank N + 1` forces `rank [1, -1] = 1`. -/
+example : network.rank = 1 := by
+  have h := (elementaryMode_determined_by_support network (constant_mode_univ 1 one_pos)).2.2.2
+  have hcard : Fintype.card {i : Fin 2 // (1 : ℝ) ≠ 0} = 2 := by
+    rw [Fintype.card_subtype]
+    simp
+  have hm : network.rank ≤ 1 := by simpa using Matrix.rank_le_card_height network
+  rw [hcard] at h
+  omega
+
+/-- The elementary modes `(1, 1)` and `(3, 3)` have the same support, and `(3, 3) = 3 • (1, 1)`
+with a positive factor. -/
+example : ∃ a : ℝ, 0 < a ∧ (fun _ : Fin 2 => (3 : ℝ)) = a • fun _ => 1 :=
+  (elementaryMode_determined_by_support network (constant_mode_univ 1 one_pos)).2.2.1 _
+    (constant_mode_univ 3 (by norm_num)) (by ext; simp)
+
+/-- The steady states of `[1, -1]` on the support `{0, 1}` of `(1, 1)` form a line. -/
+example : Module.finrank ℝ (LinearMap.ker (network.submatrix id
+    (Subtype.val : {i : Fin 2 // (fun _ : Fin 2 => (1 : ℝ)) i ≠ 0} → Fin 2)).mulVecLin) = 1 :=
+  (elementaryMode_determined_by_support network (constant_mode_univ 1 one_pos)).2.1
 
 end DomainsTest.Biology.ElementaryModes
