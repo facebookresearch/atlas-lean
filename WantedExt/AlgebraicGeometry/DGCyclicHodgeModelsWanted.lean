@@ -32,12 +32,6 @@ open MathlibExt.CategoryTheory.DGAlgebraCategoryModels
 
 universe u
 
-/-- The actual associated-graded map is the fixed u^-j cone projection to Hochschild. -/
-def_wanted dg_cyclic_associated_graded_comparison (k : Type u) [CommRing k]
-    (A : DGAlgebra k) (M : HochschildMixedModel A)
-    (C : PolynomialCyclicModel M) (H : HodgeFiltrationModel C) (j : ℕ) :
-  AssociatedGradedComparison H j
-
 /-- Degeneration of the Hodge-to-de Rham spectral sequence for DG algebras (Kaledin, Theorem 5.5):
 let $k$ be a field of characteristic zero and $A$ a DG algebra over $k$ that is nonnegatively graded
 ($A^i = 0$ for $i < 0$), proper (its cohomology is bounded and finite-dimensional in each degree)
