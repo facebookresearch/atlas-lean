@@ -16,17 +16,14 @@ two registers. Since $(a, (a + b) \bmod N)$ is again a pair of valid residues, t
 same comparison on the final registers. On invalid inputs nothing is changed. Each step uses $O(n)$ gates and clean
 ancillas.
 
-## Expansion
+## Depends on
 
-This node states a precise result. A good expansion adds a page for each pending prerequisite below.
-
-- Proof prerequisite: linear-size Boolean circuits for $n$-bit addition, subtraction and comparison.
-- Proof prerequisite: for each width $w$ and constant $c$ with $0 \le c \le 2^w$, a clean comparator circuit mapping
-  $\lvert r \rangle \lvert t \rangle$ to $\lvert r \rangle \lvert t \oplus [r < c] \rangle$ for every $w$-bit $r$, using clean ancillas; for
-  $c = 0$ it acts as the identity and for $c = 2^w$ as an unconditional $X$ on the target.
+- [Reversible simulation of classical circuits](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
 
 ## Proof depends on
 
+- [Reversible plain adder and subtractor with linearly many gates](reversible-plain-adder-and-subtractor-with-linearly-many-gates.md)
+- [Reversible comparison with a constant](reversible-comparison-with-a-constant.md)
 - [Reversible simulation of classical circuits](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
 
 ## Sources
