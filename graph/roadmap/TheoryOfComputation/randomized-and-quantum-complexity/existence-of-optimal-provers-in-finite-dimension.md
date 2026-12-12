@@ -29,7 +29,7 @@ A good expansion adds a page for each pending prerequisite below.
 
 ## Depends on
 
-- [Quantum interaction semantics](quantum-interaction-semantics.md)
+- [Value of a quantum verifier](quantum-interaction/verifier-value.md)
 
 ## Proof depends on
 

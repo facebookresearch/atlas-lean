@@ -17,13 +17,14 @@ A sound expansion has separate pages for:
 ## Depends on
 
 - [BQP](../complexity-classes/time-and-space-complexity-classes/bqp.md)
-- [Quantum interaction semantics](quantum-interaction-semantics.md)
+- [Acceptance probability for a fixed prover](quantum-interaction/acceptance-probability.md)
 - [The class IP](../complexity-classes/time-and-space-complexity-classes/ip.md)
 - [Polynomial space for decision problems](../complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [Quantum channel](../../QuantumInformation/quantum-operations/quantum-channel.md)
 
 ## Proof depends on
 
+- [Classical communication on a message register](quantum-interaction/classical-messages.md)
 - [IP = PSPACE (Shamir)](ip-eq-pspace.md)
 
 ## Sources
