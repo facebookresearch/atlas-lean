@@ -11,3 +11,4 @@ Concentrations of solutions and the equilibria of aqueous systems: charge and ma
 - [Interphase mass transfer](interphase-mass-transfer/README.md)
 - [Debye–Hückel theory of electrolytes](debye-hueckel-theory-of-electrolytes/README.md)
 - [Electric double-layer capacitance](electric-double-layer-capacitance/README.md)
+- [Multicomponent diffusion](multicomponent-diffusion/README.md)

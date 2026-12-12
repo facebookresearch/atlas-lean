@@ -14,3 +14,4 @@ Amounts of substance, molar masses and composition, flows of process streams, an
 - [Mineral-processing balances](mineral-processing-balances/README.md)
 - [Process streams: amount-flow rates and composition](process-streams-amount-flow-rates-and-compositio/README.md)
 - [Polymer molar-mass averages](polymer-molecular-mass/README.md)
+- [Stoichiometric reaction networks](stoichiometric-reaction-networks/README.md)

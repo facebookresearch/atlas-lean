@@ -8,3 +8,4 @@ Ionic strength, mean ionic activity coefficients and the Debye–Hückel screene
 - [Debye–Hückel activity coefficient model](debye-hueckel-activity-coefficient.md)
 - [Debye–Hückel mean ionic activity coefficient](debye-hueckel-mean-ionic-activity-coefficient.md)
 - [Debye–Hückel limiting law](debye-hueckel-limiting-law.md)
+- [Brydges–Federbush 3D Debye–Hückel exponential screening theorem](brydges-federbush-debye-huckel-screening.md)
