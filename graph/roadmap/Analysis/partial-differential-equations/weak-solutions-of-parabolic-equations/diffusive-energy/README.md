@@ -1,6 +1,7 @@
 # Diffusive energy
 
 - [The dissipation term is nonpositive](dissipation-nonpos.md)
+- [Bulk and endpoint losses of squared temperature on an interval](bulk-and-endpoint-dissipation-for-interval-heat-flow.md)
 - [Phase-field gradient flows](phase-field-gradient-flows/README.md)
 - [Energy balance for the forced Dirichlet heat equation](energy-balance-for-the-forced-dirichlet-heat-equation.md)
 - [Estimate of the forcing work in the Dirichlet heat energy balance](forcing-work-bound-for-the-dirichlet-heat-equation.md)
