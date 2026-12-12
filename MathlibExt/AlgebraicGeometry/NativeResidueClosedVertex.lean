@@ -64,6 +64,7 @@ private theorem exists_zero_vertex {k : Type u} [CommRing k] (K : GlobalComplex 
     rw [K.truncLE'ToX_def, K.truncLE'ToRestriction_f_eq_iso_hom_iCycles_iso_inv
       ComplexShape.embeddingDownNat (ComplexShape.embeddingDownNat_f 0) hb]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, i]
+    rfl
   let c : (K.sc 0).moduleCatLeftHomologyData.K := ⟨z, by
     change (K.d 0 ((ComplexShape.up ℤ).next 0)).hom z = 0
     rwa [(ComplexShape.up ℤ).next_eq' (show (ComplexShape.up ℤ).Rel 0 1 by decide)]⟩
