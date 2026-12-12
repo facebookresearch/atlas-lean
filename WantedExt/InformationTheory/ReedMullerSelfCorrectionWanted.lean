@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Coding.QaryReedMuller
+public import CSLibExt.Coding.ReedMullerLineDecoder
 public import MathlibExt.Analysis.Polynomial.Lagrange
 
 @[expose] public section
@@ -17,23 +18,6 @@ public import MathlibExt.Analysis.Polynomial.Lagrange
 namespace Cslib.CodingTheory.ReedMuller
 
 open scoped BigOperators
-
-/-- **Line interpolant of a received word.** The polynomial defined by
-$h(T) = \sum_{i=0}^{d} w(x + \nu_i v) L_i(T)$, where
-$L_i(T) = \prod_{j \ne i} (\nu_i - \nu_j)^{-1}(T - \nu_j)$ and the product runs over
-$j \in \{0, \dots, d\} \setminus \{i\}$. Field inverses use the convention $0^{-1} = 0$,
-so this formula is defined even when nodes repeat. Only when `ν` is injective is this
-asserted to be the unique polynomial of degree at most `d` matching all queried values
-`w (x + ν i • v)` at the nodes `ν i`. -/
-noncomputable def lineInterpolant {F : Type*} [Field F] {m d : ℕ}
-    (ν : Fin (d + 1) → F) (w : (Fin m → F) → F) (x v : Fin m → F) :
-    Polynomial F :=
-  Lagrange.interpolate Finset.univ ν (fun i ↦ w (x + ν i • v))
-
-/-- **Line decoder for Reed–Muller codes.** The value at `0` of `lineInterpolant ν w x v`. -/
-noncomputable def lineDecode {F : Type*} [Field F] {m d : ℕ}
-    (ν : Fin (d + 1) → F) (w : (Fin m → F) → F) (x v : Fin m → F) : F :=
-  (lineInterpolant ν w x v).eval 0
 
 /-- **Self-correction of Reed–Muller codes by interpolation along lines.** For a finite
 field with $q$ elements, $d < q - 1$, and $d+1$ distinct nonzero nodes, interpolate the

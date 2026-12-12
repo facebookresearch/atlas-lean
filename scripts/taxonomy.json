@@ -3778,6 +3778,7 @@
   "CSLibExt/Coding/QuantumCodeParameters": {"to": "QuantumInformation/quantum-error-correction", "title": "Distance of a quantum code"},
   "CSLibExt/Coding/QuantumSingleton": {"to": "QuantumInformation/quantum-error-correction", "title": "Distance of a quantum code"},
   "CSLibExt/Coding/ReedMuller": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
+  "CSLibExt/Coding/ReedMullerLineDecoder": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "CSLibExt/Coding/ReedSolomon": {"to": "InformationTheory/error-correcting-codes", "title": "Reed–Solomon codes"},
   "CSLibExt/Coding/RegularSyndromeDecoding": {"to": "InformationTheory/error-correcting-codes", "title": "Explicit and graph-based codes"},
   "CSLibExt/Coding/SerialCRCBurstDetection": {"to": "InformationTheory/error-correcting-codes", "title": "Cyclic redundancy checks"},
