@@ -14,12 +14,11 @@ The circuit used for vertex prediction will not do, since initialising the whole
 ## Proof depends on
 
 - [A lazy automaton that simulates a Turing machine](a-lazy-automaton-that-simulates-a-machine.md)
-- [A lazy automaton halts exactly when its sandpile does](lazy-automaton-halting-and-sandpile-halting.md)
 - [Halting of single-tape Turing machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 
-Two steps of the source are used here but not yet stated on pages of their own: that a lazy automaton can be realised as a periodic fuse circuit, and that such a fuse circuit can be realised as a periodic-plus-finite sandpile, which is where the "no malfunction" hypothesis of the lemma above is discharged. Both are carried by the source's circuit figures, so a page for each needs the published diagrams.
+Two steps of the source are used here but not stated on pages of their own, because each is about a construction no page defines: its Section 5.2 implements a lazy automaton as a periodic fuse circuit, and shows that, unless the automaton malfunctions, finitely many *and* gates of the circuit activate exactly when the automaton halts (its Lemma 4); and the fuse circuit is then realised as a periodic-plus-finite sandpile, which halts exactly when finitely many gates fire (its Corollary 1). A good expansion gives the fuse circuit and its sandpile realisation a page each, and only then states those two results, with the hypotheses they need: no malfunction, and finitely many non-lazy initial squares. Both constructions are carried by the source's circuit figures, so they need the published diagrams. The malfunction hypothesis itself is discharged by the shape of the rules of its Section 6, not by the sandpile realisation.
 
 ## Sources
 
