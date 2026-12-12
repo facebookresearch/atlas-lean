@@ -1,0 +1,136 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
+public import Mathlib.Probability.Distributions.Cauchy
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Ring
+
+/-!
+# A reducible fast chain with two opposite transport velocities
+
+The chain switches within two closed pairs. Speeding up both pairs does not mix their
+velocities. The standard Cauchy density, initially the same in each state, is transported
+in opposite directions. Its marginal is not the transport by the stationary mean velocity.
+This concerns the unconditioned assertion, not an averaging theorem with mixing hypotheses.
+-/
+
+@[expose] public section
+
+namespace CombinedInteractionGraph
+
+open Matrix ProbabilityTheory
+open scoped Real
+
+/-- On four states `(class, bit)`, the bit flips at rate `1/ε` in each closed class, with
+no transitions between classes. This is a Markov generator for `ε > 0`.
+Sources: constructed here for the scaling of Kirkilionis and Sbano, arXiv:0803.0635, Eq. (1). -/
+noncomputable def pairGenerator (ε : ℝ) : Matrix (Bool × Bool) (Bool × Bool) ℝ :=
+  fun i j => if i.1 = j.1 then (if i.2 = j.2 then -ε⁻¹ else ε⁻¹) else 0
+
+/-- In state `(false, b)` the velocity is `+1`; in state `(true, b)` it is `-1`.
+Sources: constructed here for the state-dependent fields of arXiv:0803.0635, Eq. (2). -/
+def pairVelocity (i : Bool × Bool) : ℝ := if i.1 then -1 else 1
+
+/-- At time `t`, position `x` and state `i`, one quarter of the standard Cauchy density is
+translated by `pairVelocity i * t`. Time and position are real; each of four states starts
+with weight one quarter and the same conditional density.
+Sources: derived here by characteristics for the master equation of arXiv:0803.0635, Eq. (1). -/
+noncomputable def pairDensity (t x : ℝ) (i : Bool × Bool) : ℝ :=
+  cauchyPDFReal 0 1 (x - pairVelocity i * t) / 4
+
+/-- At a frozen concentration, suppose the velocity in state `(i,j)` is the sum of a term
+`a * f i` and a term `b * g j`. Averaging any such scalar component over finite state spaces
+with joint weights `p` gives the corresponding linear combination of its marginal averages.
+The algebraic identity holds even for unnormalized or signed real weights.
+Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, §3.1, Eqs. (12)–(15). -/
+theorem average_separable_velocity {I J : Type*} [Fintype I] [Fintype J]
+    (p : I × J → ℝ) (f : I → ℝ) (g : J → ℝ) (a b : ℝ) :
+    (∑ s, p s * (a * f s.1 + b * g s.2)) =
+      a * (∑ i, (∑ j, p (i, j)) * f i) + b * (∑ j, (∑ i, p (i, j)) * g j) := by
+  simp only [mul_add, Finset.sum_add_distrib]
+  congr 1
+  · rw [Fintype.sum_prod_type, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← Finset.sum_mul]
+    ring
+  · rw [Fintype.sum_prod_type_right, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [← Finset.sum_mul]
+    ring
+
+private theorem switching_cancels (ε : ℝ) (g : Bool → ℝ) :
+    (fun i : Bool × Bool => g i.1) ᵥ* pairGenerator ε = 0 := by
+  funext ⟨a, b⟩
+  cases a <;> cases b <;>
+    simp [vecMul, dotProduct, pairGenerator, Fintype.sum_prod_type, Fintype.sum_bool] <;> ring
+
+private theorem cauchy_diff (z : ℝ) : DifferentiableAt ℝ (cauchyPDFReal 0 1) z := by
+  simp only [cauchyPDFReal, NNReal.coe_one, sub_zero, one_pow, mul_one]
+  fun_prop (disch := positivity)
+
+private theorem transport (ε t x : ℝ) (i : Bool × Bool) :
+    deriv (fun s => pairDensity s x i) t + pairVelocity i * deriv (fun y => pairDensity t y i) x =
+      (pairDensity t x ᵥ* pairGenerator ε) i := by
+  have hs := congrFun (switching_cancels ε (fun a => pairDensity t x (a, false))) i
+  change (pairDensity t x ᵥ* pairGenerator ε) i = 0 at hs
+  rw [hs]
+  let v := pairVelocity i
+  have hg := (cauchy_diff (x - v * t)).hasDerivAt
+  have ht := (hg.comp t (((hasDerivAt_id t).const_mul v).const_sub x)).div_const 4
+  have hx := (hg.comp x ((hasDerivAt_id x).sub_const (v * t))).div_const 4
+  change deriv (fun s => cauchyPDFReal 0 1 (x - v * s) / 4) t +
+    v * deriv (fun y => cauchyPDFReal 0 1 (y - v * t) / 4) x = 0
+  rw [ht.deriv, hx.deriv]
+  ring
+
+/-- **Fast switching need not give transport at the stationary mean velocity.** For every
+`ε > 0` the four-state two-pair matrix is a rate matrix, the uniform probability row is
+stationary and has mean velocity zero. The displayed joint densities solve the switching
+transport equation at all real times and positions with uniform standard-Cauchy initial data.
+At time one and position zero the actual marginal is `1/(2π)`, strictly less than the `1/π`
+predicted by transport of the same initial density at velocity zero.
+Sources: counterexample derived here to dropping the applicability assumption following Eq. (2)
+of Kirkilionis and Sbano, arXiv:0803.0635v3, §1; switching equation (1), averaged flow (9). -/
+theorem twoPair_switching_counterexample {ε : ℝ} (hε : 0 < ε) :
+    IsRateMatrix (pairGenerator ε) ∧
+    (fun _ : Bool × Bool => (1 / 4 : ℝ)) ᵥ* pairGenerator ε = 0 ∧
+    (∑ i : Bool × Bool, (1 / 4 : ℝ) * pairVelocity i) = 0 ∧
+    (∀ x i, pairDensity 0 x i = cauchyPDFReal 0 1 x / 4) ∧
+    (∀ t x i, deriv (fun s => pairDensity s x i) t +
+      pairVelocity i * deriv (fun y => pairDensity t y i) x = (pairDensity t x ᵥ* pairGenerator ε) i) ∧
+    (∑ i, pairDensity 1 0 i) = 1 / (2 * π) ∧ cauchyPDFReal 0 1 0 = 1 / π ∧
+    (∑ i, pairDensity 1 0 i) < cauchyPDFReal 0 1 0 := by
+  have hval : (∑ i, pairDensity 1 0 i) = 1 / (2 * π) := by
+    norm_num [Fintype.sum_prod_type, Fintype.sum_bool, pairDensity, pairVelocity, cauchyPDFReal]
+    <;> ring
+  have hbase : cauchyPDFReal 0 1 0 = 1 / π := by simp [cauchyPDFReal, one_div]
+  refine ⟨⟨?_, ?_⟩, switching_cancels ε (fun _ => 1 / 4), ?_, ?_, transport ε, hval, hbase, ?_⟩
+  · rintro ⟨a, b⟩ ⟨c, d⟩ h
+    cases a <;> cases b <;> cases c <;> cases d <;> simp_all [pairGenerator, inv_nonneg.mpr hε.le]
+  · rintro ⟨a, b⟩
+    cases a <;> cases b <;> simp [Fintype.sum_prod_type, Fintype.sum_bool, pairGenerator]
+  · norm_num [Fintype.sum_prod_type, Fintype.sum_bool, pairVelocity]
+  · intro x i
+    simp [pairDensity]
+  · rw [hval, hbase]
+    exact one_div_lt_one_div_of_lt Real.pi_pos (by linarith [Real.pi_pos])
+
+end CombinedInteractionGraph
