@@ -7,9 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.OddSine.KernelSum
-public import MathlibExt.Analysis.FlatLittlewood.OddSine.Taylor
-public import MathlibExt.Analysis.FlatLittlewood.OddSine.Coloring
+public import MathlibExt.Analysis.FlatLittlewood.Defs
+import MathlibExt.Analysis.FlatLittlewood.OddSine.KernelSum
+import MathlibExt.Analysis.FlatLittlewood.OddSine.Taylor
+import MathlibExt.Analysis.FlatLittlewood.OddSine.Coloring
 
 /-!
 # Flat Littlewood polynomials: the odd sine polynomial

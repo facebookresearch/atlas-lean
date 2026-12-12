@@ -7,13 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Data.Finset.SymmDiff
-public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
 # Counting tools for the partial coloring lemma

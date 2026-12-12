@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Discrepancy.Counting
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # The partial coloring lemma

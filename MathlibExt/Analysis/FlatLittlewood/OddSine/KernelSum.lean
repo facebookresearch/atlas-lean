@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.SineKernel
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Flat Littlewood polynomials: the kernel sum of a bad family

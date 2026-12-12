@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.Defs
-public import MathlibExt.Combinatorics.Discrepancy.LinearDiscrepancy
-public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import MathlibExt.Combinatorics.Discrepancy.LinearDiscrepancy
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Flat Littlewood polynomials: signing the bad intervals

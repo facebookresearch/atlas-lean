@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.Defs
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import Mathlib.Topology.Order.IntermediateValue
-public import Mathlib.Data.Finset.Sort
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Data.Finset.Sort
 
 /-!
 # Bad runs of grid cells and level crossings

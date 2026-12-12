@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Discrepancy.FullColoring
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Linear discrepancy with weights
