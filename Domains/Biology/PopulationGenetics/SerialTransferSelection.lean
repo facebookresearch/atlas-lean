@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.Hypergeometric
+public import MathlibExt.Probability.Distributions.NegativeBinomialGeometricSum
 public import MathlibExt.Probability.Distributions.NegativeBinomialSplitting
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
@@ -42,8 +43,8 @@ number of mutants at the start of the days is a Markov chain `K` on `{0, …, N}
 ## Main results
 
 * `hasSum_dayTransition`: for `r, ϱ ≥ 0` and `k ≤ N`, the transition probabilities
-  `x ↦ dayTransition r ϱ γ N k x` sum to `1`: they form a probability mass function, so that the
-  chain exists (derived here).
+  `x ↦ dayTransition r ϱ γ N k x` sum to `1`: they form a probability mass function; a chain with
+  these transitions then exists (not constructed here) (derived here).
 * `meanSize_zero`: `E[Y_0] = N`.
 * `stopTime_zero_selection`: without selection (`ϱ = 0`), `σ_k = log γ / r`.
 
@@ -74,7 +75,7 @@ open MeasureTheory ProbabilityTheory Set
 of a day that starts with `k` mutants, reproducing at the rate `r + ϱ`, and `N - k` wild-type
 cells, reproducing at the rate `r`.
 
-Source: González Casanova, Kurt, Wakolbinger and Yuan (2016), Eq. (12). -/
+Source: González Casanova, Kurt, Wakolbinger and Yuan (2016), derived from Eq. (12). -/
 noncomputable def meanSize (r ϱ : ℝ) (N k : ℕ) (t : ℝ) : ℝ :=
   k * Real.exp ((r + ϱ) * t) + ((N : ℝ) - k) * Real.exp (r * t)
 
@@ -113,28 +114,25 @@ structure IsDayChain {Ω : Type*} [MeasurableSpace Ω] (r ϱ γ : ℝ) (N k₀ :
     ENNReal.ofReal (if x 0 = k₀ then
       ∏ i : Fin n, dayTransition r ϱ γ N (x i.castSucc) (x i.succ) else 0)
 
-/-- The negative binomial masses with a real shape sum to one for `p ∈ (0, 1]` (derived here from
-the generating function; the shape may be `0`). -/
-theorem hasSum_negBinomialPMF_real {r p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) :
-    HasSum (negBinomialPMF r p) 1 := by
-  have h := hasSum_negBinomialPMF_mul_pow (r := r) (z := 1) hp hp1 (by simp)
-  have hden : 1 - (1 - p) * 1 = p := by ring
-  simpa [hden, div_self hp.ne'] using h
+/-- The negative binomial masses with a natural shape `n` sum to one for `p ∈ (0, 1]`: from
+`hasSum_negBinomialPMF` for `n > 0`, and the point mass at `0` for the shape `0`. -/
+theorem hasSum_negBinomialPMF_nat {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (n : ℕ) :
+    HasSum (negBinomialPMF (n : ℝ) p) 1 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h : negBinomialPMF ((0 : ℕ) : ℝ) p = fun m => if m = 0 then 1 else 0 := by
+      funext m
+      simp [negBinomialPMF_zero_left]
+    rw [h]
+    exact hasSum_ite_eq 0 1
+  · exact hasSum_negBinomialPMF (by exact_mod_cast hn) hp hp1
 
-/-- The negative binomial masses are nonnegative for a shape `r ≥ 0` and `p ∈ [0, 1]` (derived
-here; the shape `0` gives the point mass at `0`). -/
-theorem negBinomialPMF_nonneg_of_nonneg {r p : ℝ} (hr : 0 ≤ r) (hp : 0 ≤ p) (hp1 : p ≤ 1)
-    (k : ℕ) : 0 ≤ negBinomialPMF r p k := by
-  rcases hr.lt_or_eq with h | h
-  · exact negBinomialPMF_nonneg h hp hp1 k
-  · subst h
-    have h1 : 0 ≤ (1 - p) ^ k := pow_nonneg (by linarith) k
-    unfold negBinomialPMF
-    rw [ascPochhammer_eval_zero]
-    split_ifs
-    · simp only [one_div, Real.rpow_zero, mul_one, ge_iff_le]
-      exact mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg _)) h1
-    · simp
+/-- The negative binomial masses with a natural shape are nonnegative for `p ∈ [0, 1]`. -/
+theorem negBinomialPMF_nonneg_nat {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) (n k : ℕ) :
+    0 ≤ negBinomialPMF (n : ℝ) p k := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [negBinomialPMF_zero_left]
+    split_ifs <;> norm_num
+  · exact negBinomialPMF_nonneg (by exact_mod_cast hn) hp hp1 k
 
 /-- The stopping time is nonnegative. -/
 theorem stopTime_nonneg (r ϱ γ : ℝ) (N k : ℕ) : 0 ≤ stopTime r ϱ γ N k :=
@@ -154,10 +152,10 @@ theorem hasSum_dayTransition {r ϱ γ : ℝ} (hr : 0 ≤ r) (hϱ : 0 ≤ ϱ) {N 
   have hpZ1 : pZ ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
   set fM : ℕ → ℝ := negBinomialPMF k pM with hfM
   set fZ : ℕ → ℝ := negBinomialPMF ((N - k : ℕ) : ℝ) pZ with hfZ
-  have hM : HasSum fM 1 := hasSum_negBinomialPMF_real hpM0 hpM1
-  have hZ : HasSum fZ 1 := hasSum_negBinomialPMF_real hpZ0 hpZ1
-  have hM0 : 0 ≤ fM := fun a => negBinomialPMF_nonneg_of_nonneg (Nat.cast_nonneg _) hpM0.le hpM1 a
-  have hZ0 : 0 ≤ fZ := fun a => negBinomialPMF_nonneg_of_nonneg (Nat.cast_nonneg _) hpZ0.le hpZ1 a
+  have hM : HasSum fM 1 := hasSum_negBinomialPMF_nat hpM0 hpM1 k
+  have hZ : HasSum fZ 1 := hasSum_negBinomialPMF_nat hpZ0 hpZ1 (N - k)
+  have hM0 : 0 ≤ fM := fun a => negBinomialPMF_nonneg_nat hpM0.le hpM1 k a
+  have hZ0 : 0 ≤ fZ := fun a => negBinomialPMF_nonneg_nat hpZ0.le hpZ1 (N - k) a
   have hw : HasSum (fun ab : ℕ × ℕ => fM ab.1 * fZ ab.2) 1 := by
     have := hM.mul hZ (hM.summable.mul_of_nonneg hZ.summable hM0 hZ0)
     simpa using this

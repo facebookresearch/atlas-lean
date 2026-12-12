@@ -50,9 +50,11 @@ one mutant. Then, as `N → ∞`,
 3. for every `δ > 0` and all large `N`, with `τ^N` the first day `i ≥ 1` with `K^N_i ∈ {0, N}`,
    `P(τ^N > ϱ_N^{-1-3δ}) ≤ (7/8)^{ϱ_N^{-δ}}`.
 
+`ϱ_N ≥ 0` is the source's assumption (Section 2.1.3); it is not needed for these asymptotics.
+
 Source: González Casanova, Kurt, Wakolbinger and Yuan (2016), Proposition 2.8 and Theorem 2.9. -/
 theorem_wanted selective_advantage_and_fixation {r γ : ℝ} (hr : 0 < r) (hγ : 1 < γ)
-    (ϱ : ℕ → ℝ) (hϱ0 : ∀ N, 0 ≤ ϱ N) {b : ℝ} (hb0 : 0 < b) (hb1 : b < 1 / 2)
+    (ϱ : ℕ → ℝ) (_hϱ0 : ∀ N, 0 ≤ ϱ N) {b : ℝ} (hb0 : 0 < b) (hb1 : b < 1 / 2)
     (hϱ : ϱ ~[atTop] fun N : ℕ => (N : ℝ) ^ (-b)) (Ω : ℕ → Type)
     [∀ N, MeasurableSpace (Ω N)] (P : ∀ N, Measure (Ω N)) [∀ N, IsProbabilityMeasure (P N)]
     (K : ∀ N, ℕ → Ω N → ℕ) (hK : ∀ N, 2 ≤ N → IsDayChain r (ϱ N) γ N 1 (P N) (K N)) :
