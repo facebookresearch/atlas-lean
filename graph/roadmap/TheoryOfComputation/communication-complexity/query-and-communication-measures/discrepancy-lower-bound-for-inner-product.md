@@ -8,7 +8,7 @@ $$
 
 and define $\operatorname{IP}_n(x,y)$ to be true exactly when $\sum_i x_i y_i=1$ in $\mathbb Z/2\mathbb Z$.
 
-Let $R$ be a finite nonempty type of public random strings, and let $P$ be a public-coin protocol: for each $r\in R$, $P$ chooses a deterministic protocol $P_r$ on two inputs from $\operatorname{Bits}(n)$. Its cost is the largest depth of $P_r$ over all $r\in R$. For inputs $(x,y)$, its error probability is the fraction of $r\in R$ for which $P_r(x,y)\ne\operatorname{IP}_n(x,y)$.
+Let $R$ be a finite nonempty type of public random strings, and let $P$ be a [public-coin protocol](../randomized-communication-protocols/public-coin-protocol.md): for each $r\in R$, $P$ chooses a [deterministic protocol](../np-completeness-of-deterministic-communication-c/protocol.md) $P_r$ on two inputs from $\operatorname{Bits}(n)$. Its [cost](../randomized-communication-protocols/public-coin-protocol-cost.md) is the largest [depth](../np-completeness-of-deterministic-communication-c/depth.md) of $P_r$ over all $r\in R$. For inputs $(x,y)$, its [error probability](../randomized-communication-protocols/error-prob.md) is the fraction of $r\in R$ for which the [output](../np-completeness-of-deterministic-communication-c/eval.md) of $P_r$ on $(x,y)$ differs from $\operatorname{IP}_n(x,y)$.
 
 If
 
