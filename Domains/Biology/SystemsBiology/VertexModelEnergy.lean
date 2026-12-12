@@ -32,6 +32,8 @@ energy that is always nonnegative.
 
 namespace EpithelialVertexModel
 
+open scoped NNReal
+
 /-- The connectivity of `n` cells on `v` labelled vertices: each cell specifies a cyclic
 polygon with at least three corners. An epithelial realization uses counterclockwise convex
 cells with matching shared sides; the connectivity alone does not impose geometric conditions.
@@ -100,6 +102,27 @@ endpoint map. A shared junction appears once in this set.
 Sources: Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
 def junctions {n v : ℕ} (M : Mesh n v) : Finset (Sym2 (Fin v)) := Finset.univ.image M.junction
 
+attribute [local instance] Complex.finrank_real_complex_fact
+
+/-- The positions `r` realize a face-to-face tiling of `region` by the mesh if each cyclic cell
+has distinct corners, positive signed area, and all its vertices on the left of every directed
+side (on the side line is allowed). Their closed convex hulls cover exactly `region`. Two
+different cells meet in the empty set, one common labelled vertex, or one entire common
+labelled side. This describes a finite tissue region without requiring a finite family of
+bounded polygons to cover the whole plane.
+
+Sources: Barton et al., “Overview of the Vertex Model”, polygonal partition before Eq. (1),
+https://doi.org/10.1371/journal.pcbi.1005569. -/
+def IsTilingOf {n v : ℕ} (M : Mesh n v) (r : Fin v → ℂ) (region : Set ℂ) : Prop :=
+  let p := M.cellPolygon r
+  let hull := fun i => convexHull ℝ (Set.range (p i).vertices)
+  (∀ i, Function.Injective (p i).vertices ∧ 0 < (p i).shoelaceArea ∧
+    ∀ j k, 0 ≤ Complex.orientation.areaForm (p i (finRotate _ j) - p i j) (p i k - p i j)) ∧
+  (⋃ i, hull i) = region ∧
+  ∀ i j, i ≠ j → hull i ∩ hull j = ∅ ∨
+    (∃ a b, M.boundary i a = M.boundary j b ∧ hull i ∩ hull j = {p i a}) ∨
+    ∃ a b, M.junction ⟨i, a⟩ = M.junction ⟨j, b⟩ ∧ hull i ∩ hull j = (p i).edgeSet ℝ a
+
 end Mesh
 
 /-- The length of an unordered junction with endpoints `u` and `w` is the Euclidean distance
@@ -121,8 +144,8 @@ Sources: Barton, Henkes, Weijer and Sknepnek, PLoS Comput. Biol. 13 (2017), e100
 Eqs. (1), (3)–(4), https://doi.org/10.1371/journal.pcbi.1005569. -/
 noncomputable def energy {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (tension : Sym2 (Fin v) → ℝ) (r : Fin v → ℂ) : ℝ :=
-  (∑ i, (m i).areaModulus / 2 * ((M.cellPolygon r i).shoelaceArea - (m i).referenceArea) ^ 2 +
-    ((m i).perimeterModulus : ℝ) / 2 * (M.cellPolygon r i).cyclicPerimeter ^ 2) +
+  (∑ i, ((m i).areaModulus / 2 * ((M.cellPolygon r i).shoelaceArea - (m i).referenceArea) ^ 2 +
+    ((m i).perimeterModulus : ℝ) / 2 * (M.cellPolygon r i).cyclicPerimeter ^ 2)) +
     2 * ∑ e ∈ M.junctions, tension e * junctionLength r e
 
 /-- The preferred-perimeter energy is the sum over cells of $K_i(A_i-A_i^0)^2/2$ and
@@ -133,8 +156,8 @@ Sources: Barton et al., paragraph after Eq. (1) and the homogeneous specializati
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 noncomputable def preferredEnergy {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (p₀ : Fin n → ℝ) (r : Fin v → ℂ) : ℝ :=
-  ∑ i, (m i).areaModulus / 2 * ((M.cellPolygon r i).shoelaceArea - (m i).referenceArea) ^ 2 +
-    ((m i).perimeterModulus : ℝ) / 2 * ((M.cellPolygon r i).cyclicPerimeter - p₀ i) ^ 2
+  ∑ i, ((m i).areaModulus / 2 * ((M.cellPolygon r i).shoelaceArea - (m i).referenceArea) ^ 2 +
+    ((m i).perimeterModulus : ℝ) / 2 * ((M.cellPolygon r i).cyclicPerimeter - p₀ i) ^ 2)
 
 /-- If every junction in the mesh has nonnegative tension, the vertex energy is nonnegative
 at every position, with positive area moduli and nonnegative perimeter moduli.
@@ -152,7 +175,10 @@ theorem energy_nonneg {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
   · apply mul_nonneg (by norm_num)
     apply Finset.sum_nonneg
     intro e he
-    exact mul_nonneg (ht e he) (e.inductionOn fun _ _ => dist_nonneg)
+    apply mul_nonneg (ht e he)
+    refine Sym2.inductionOn e (fun a b => ?_)
+    change 0 ≤ dist (r a) (r b)
+    exact dist_nonneg
 
 /-- For arbitrary real target perimeters and positions, positive area moduli and nonnegative
 perimeter moduli give nonnegative preferred-perimeter energy, without any tension hypothesis.
@@ -161,6 +187,7 @@ Sources: Derived here from Barton et al., preferred-perimeter form following Eq.
 https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem preferredEnergy_nonneg {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (p₀ : Fin n → ℝ) (r : Fin v → ℂ) : 0 ≤ M.preferredEnergy m p₀ r := by
+  unfold preferredEnergy
   apply Finset.sum_nonneg
   intro i _
   have := (m i).areaModulus_pos
@@ -243,22 +270,21 @@ def IsOverdamped {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
 
 end Mesh
 
-/-- The target shape index of a cell with positive reference area `A₀` and target perimeter
-`P₀` is $P₀/\sqrt{A₀}$. The real-valued formula extends to zero for nonpositive areas by the
-real square-root and division conventions; only positive areas give the physical index.
+/-- The dimensionless target shape index is $P₀/\sqrt{A₀}$ for a strictly positive reference
+area `A₀` and real target perimeter `P₀`. The positive-area subtype excludes a zero denominator.
 
 Sources: Barton et al., “Activity driven fluidisation phase diagram”, after Eq. (20),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
-noncomputable def shapeIndex (A₀ P₀ : ℝ) : ℝ := P₀ / Real.sqrt A₀
+noncomputable def shapeIndex (A₀ : {a : ℝ // 0 < a}) (P₀ : ℝ) : ℝ := P₀ / Real.sqrt A₀.val
 
-/-- Changing the length unit by a positive factor `c` sends a real reference area to `c² A₀`
-and a real perimeter to `c P₀` without changing the target shape index. This holds also for
-the totalized formula at a nonpositive reference area.
+/-- Changing the length unit by a positive factor `c` sends positive reference area `A₀` to
+`c² A₀` and real target perimeter `P₀` to `c P₀` without changing the target shape index.
 
 Sources: Derived here from the shape factor following Barton et al., Eq. (20),
 https://doi.org/10.1371/journal.pcbi.1005569. -/
-theorem shapeIndex_scale {c : ℝ} (hc : 0 < c) (A₀ P₀ : ℝ) :
-    shapeIndex (c ^ 2 * A₀) (c * P₀) = shapeIndex A₀ P₀ := by
+theorem shapeIndex_scale {c : ℝ} (hc : 0 < c) (A₀ : {a : ℝ // 0 < a}) (P₀ : ℝ) :
+    shapeIndex ⟨c ^ 2 * A₀.val, mul_pos (sq_pos_of_pos hc) A₀.property⟩ (c * P₀) =
+      shapeIndex A₀ P₀ := by
   simp only [shapeIndex, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc.le]
   exact mul_div_mul_left _ _ hc.ne'
 
