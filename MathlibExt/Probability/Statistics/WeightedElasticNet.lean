@@ -29,8 +29,6 @@ open Finset Set Matrix
 
 noncomputable section
 
-variable {τ ι : Type*} [Fintype τ] [Fintype ι]
-
 /-- For a finite real design `X`, response `z`, real parameters `l₁, l₂` and real feature
 weights `w`, the centered weighted elastic-net loss at `b` is half the residual sum of squares
 plus `l₁ ∑ k, w k |b k| + (l₂ / 2) ∑ k, (b k)²`. There is no intercept or sample-size divisor.
@@ -38,7 +36,8 @@ The formula is defined for arbitrary weights; its statistical use has positive w
 
 Sources: Shimamura et al., *Recursive regularization for inferring gene networks from time-course
 gene expression profiles*, Methods, Eq. (6), <https://doi.org/10.1186/1752-0509-3-41>. -/
-def weightedObjective (X : Matrix τ ι ℝ) (z : τ → ℝ) (l₁ l₂ : ℝ) (w b : ι → ℝ) : ℝ :=
+def weightedObjective {τ ι : Type*} [Fintype τ] [Fintype ι]
+    (X : Matrix τ ι ℝ) (z : τ → ℝ) (l₁ l₂ : ℝ) (w b : ι → ℝ) : ℝ :=
   (∑ t, (z t - X t ⬝ᵥ b) ^ 2) / 2 + l₁ * ∑ k, w k * |b k| + (l₂ / 2) * ∑ k, b k ^ 2
 
 /-- On a finite design with `N > 0` rows, for real `c, α`, arbitrary response and slopes, the
@@ -48,7 +47,8 @@ objective at intercept zero, overall penalty `c` and mixing parameter `α`.
 Sources: Shimamura et al., Eqs. (3), (6), <https://doi.org/10.1186/1752-0509-3-41>;
 Friedman, Hastie and Tibshirani, Eqs. (1)–(2), <https://doi.org/10.18637/jss.v033.i01>.
 The conversion of normalizations is derived here. -/
-theorem weightedObjective_one {N : ℕ} (hN : 0 < N) (X : Matrix (Fin N) ι ℝ) (z : Fin N → ℝ)
+theorem weightedObjective_one {ι : Type*} [Fintype ι] {N : ℕ} (hN : 0 < N)
+    (X : Matrix (Fin N) ι ℝ) (z : Fin N → ℝ)
     (c α : ℝ) (b : ι → ℝ) :
     weightedObjective X z (N * c * α) (N * c * (1 - α)) 1 b =
       N * elasticNetObjective X z c α (0, b) := by
@@ -69,7 +69,8 @@ is strictly convex in its slopes on the entire coefficient space, without a rank
 Sources: Shimamura et al., Methods, Eq. (6) and Grouping Effect,
 <https://doi.org/10.1186/1752-0509-3-41>.
 Strict convexity for nonnegative weights is derived here. -/
-theorem strictConvexOn_weightedObjective (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ}
+theorem strictConvexOn_weightedObjective {τ ι : Type*} [Fintype τ] [Fintype ι]
+    (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ}
     (h₁ : 0 ≤ l₁) (h₂ : 0 < l₂) {w : ι → ℝ} (hw : ∀ k, 0 ≤ w k) :
     StrictConvexOn ℝ univ (weightedObjective X z l₁ l₂ w) := by
   refine ⟨convex_univ, fun x _ y _ hxy s t hs ht hst => ?_⟩
@@ -106,7 +107,8 @@ Neither a full-rank design nor a nonempty sample is required.
 
 Sources: Shimamura et al., Methods, Eqs. (6)–(7), <https://doi.org/10.1186/1752-0509-3-41>.
 Existence and uniqueness in this generality are derived here. -/
-theorem existsUnique_isMinOn_weightedObjective (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ}
+theorem existsUnique_isMinOn_weightedObjective {τ ι : Type*} [Fintype τ] [Fintype ι]
+    (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ}
     (h₁ : 0 ≤ l₁) (h₂ : 0 < l₂) {w : ι → ℝ} (hw : ∀ k, 0 ≤ w k) :
     ∃! b, IsMinOn (weightedObjective X z l₁ l₂ w) univ b := by
   let F := weightedObjective X z l₁ l₂ w
@@ -135,7 +137,8 @@ theorem existsUnique_isMinOn_weightedObjective (X : Matrix τ ι ℝ) (z : τ �
     hb' hg trivial trivial⟩
 
 /-- Replacing a single coordinate changes a separable sum by the difference of its two terms. -/
-private theorem sum_change [DecidableEq ι] (g : ι → ℝ → ℝ) (b : ι → ℝ) (k : ι) (v : ℝ) :
+private theorem sum_change {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (g : ι → ℝ → ℝ) (b : ι → ℝ) (k : ι) (v : ℝ) :
     ∑ i, g i (Function.update b k v i) = (∑ i, g i (b i)) - g k (b k) + g k v := by
   have h := sum_erase_add (Finset.univ : Finset ι) (fun i => g i (b i)) (mem_univ k)
   rw [← sum_erase_add (Finset.univ : Finset ι) (fun i => g i (Function.update b k v i))
@@ -152,7 +155,8 @@ sufficient screening criterion needs no column normalization or independence.
 
 Sources: derived here from Shimamura et al., Methods, Eq. (6),
 <https://doi.org/10.1186/1752-0509-3-41>. -/
-theorem eq_zero_of_partial_score_le (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ} (h₂ : 0 < l₂)
+theorem eq_zero_of_partial_score_le {τ ι : Type*} [Fintype τ] [Fintype ι]
+    (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ} (h₂ : 0 < l₂)
     {w b : ι → ℝ} (hb : IsMinOn (weightedObjective X z l₁ l₂ w) univ b) (k : ι)
     (h : |∑ t, X t k * (z t - X t ⬝ᵥ b + X t k * b k)| ≤ l₁ * w k) : b k = 0 := by
   classical

@@ -30,7 +30,7 @@ example : IsMinOn (singleLoss 1) univ 0 ∧
   constructor
   · apply isMinOn_univ_iff.mpr
     intro b
-    simp [singleLoss, weightedObjective, dotProduct, Fin.sum_univ_one]
+    simp [singleLoss, weightedObjective, dotProduct]
     nlinarith [sq_nonneg (b 0), le_abs_self (b 0), abs_nonneg (b 0)]
   · intro h
     have hl := isMinOn_univ_iff.mp h ![1 / 8]
@@ -43,7 +43,7 @@ example {p : ℕ → Fin 1 → ℝ} (h : IsRecursiveFit (fun _ : Fin 1 => ![1]) 
   have hl := isMinOn_univ_iff.mp hb ![1]
   norm_num [weightedObjective, dotProduct, Fin.sum_univ_one] at hl
   have hb0 : b 0 = 1 := by nlinarith [sq_nonneg (b 0 - 1)]
-  rw [he]; simp [hb0]
+  rw [he]; norm_num [hb0]
 
 -- Lag row 0 comes from time 0; response gene 1 comes from time 1; B is read by column.
 example (B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
@@ -52,4 +52,11 @@ example (B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
     IsRecursiveFit (fun _ : Fin 1 => ![1, 2]) (fun _ => 4) 0 1 ⟨1, by norm_num⟩ false
       (fun n i => B n i 1) := by
   have h1 := h (1 : Fin 2)
-  convert h1 using 1 <;> ext i <;> fin_cases i <;> simp
+  have hX : (fun (t : Fin 1) (k : Fin 2) =>
+      (![![1, 2], ![3, 4]] t.castSucc k - (0 : ℝ)) / 1) = (fun _ : Fin 1 => ![1, 2]) := by
+    funext t k; fin_cases t; simp
+  have hz : (fun t : Fin 1 => (![![1, 2], ![3, 4]] t.succ 1 : ℝ) - 0) = fun _ => 4 := by
+    funext t; fin_cases t; norm_num
+  change IsRecursiveFit _ _ 0 1 _ false _ at h1
+  rw [hX, hz] at h1
+  exact h1

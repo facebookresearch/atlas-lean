@@ -27,8 +27,6 @@ open scoped NNReal
 
 noncomputable section
 
-variable {τ ι : Type*} [Fintype τ] [Fintype ι]
-
 /-- For a positive offset `δ` and a real previously fitted coefficient `x`, the next
 absolute-value penalty weight is `1 / (|x| + δ)`, including when `x = 0`.
 
@@ -62,7 +60,8 @@ the minimizer if `corrected = true`. A finite run uses the desired prefix of thi
 
 Sources: Shimamura et al., Methods, Eqs. (3)–(8), (10)–(11),
 <https://doi.org/10.1186/1752-0509-3-41>. -/
-def IsRecursiveFit (X : Matrix τ ι ℝ) (z : τ → ℝ) (l₁ l₂ : ℝ≥0) (δ : {d : ℝ // 0 < d})
+def IsRecursiveFit {τ ι : Type*} [Fintype τ] [Fintype ι]
+    (X : Matrix τ ι ℝ) (z : τ → ℝ) (l₁ l₂ : ℝ≥0) (δ : {d : ℝ // 0 < d})
     (corrected : Bool) (path : ℕ → ι → ℝ) : Prop :=
   let c : ℝ := if corrected then 1 + (l₂ : ℝ) else 1
   (∃ b, IsMinOn (weightedObjective X z l₁ l₂ 1) univ b ∧ path 0 = c • b) ∧
@@ -75,7 +74,8 @@ No rank assumption is needed, and a finite run reads a prefix of the unique path
 
 Sources: derived here for the recursion of Shimamura et al., Methods, Eqs. (10)–(11),
 <https://doi.org/10.1186/1752-0509-3-41>. -/
-theorem existsUnique_recursiveFit (X : Matrix τ ι ℝ) (z : τ → ℝ) (l₁ l₂ : ℝ≥0)
+theorem existsUnique_recursiveFit {τ ι : Type*} [Fintype τ] [Fintype ι]
+    (X : Matrix τ ι ℝ) (z : τ → ℝ) (l₁ l₂ : ℝ≥0)
     (h₂ : 0 < (l₂ : ℝ)) (δ : {d : ℝ // 0 < d}) (corrected : Bool) :
     ∃! path, IsRecursiveFit X z l₁ l₂ δ corrected path := by
   let c : ℝ := if corrected then 1 + (l₂ : ℝ) else 1
@@ -109,7 +109,8 @@ exclude a coordinate from future fits.
 
 Sources: derived here from the weighted criterion and update of Shimamura et al., Eqs. (6), (10),
 <https://doi.org/10.1186/1752-0509-3-41>. -/
-theorem support_succ_subset_of_score_le (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ≥0}
+theorem support_succ_subset_of_score_le {τ ι : Type*} [Fintype τ] [Fintype ι]
+    (X : Matrix τ ι ℝ) (z : τ → ℝ) {l₁ l₂ : ℝ≥0}
     (h₂ : 0 < (l₂ : ℝ)) (δ : {d : ℝ // 0 < d}) {path : ℕ → ι → ℝ}
     (hp : IsRecursiveFit X z l₁ l₂ δ false path) (n : ℕ)
     (h : ∀ k, path n k = 0 → |∑ t, X t k *
@@ -135,7 +136,7 @@ bias correction. At iteration `n`, row `i`, column `j` is the coefficient for `i
 
 Sources: Shimamura et al., Methods, Eqs. (1)–(2), (10)–(11),
 <https://doi.org/10.1186/1752-0509-3-41>. -/
-def IsVARNetworkFit {N : ℕ} (y : Fin (N + 1) → ι → ℝ) (μX μZ : ι → ℝ)
+def IsVARNetworkFit {ι : Type*} [Fintype ι] {N : ℕ} (y : Fin (N + 1) → ι → ℝ) (μX μZ : ι → ℝ)
     (sX : ι → {s : ℝ // 0 < s}) (l₁ l₂ : ι → ℝ≥0) (δ : {d : ℝ // 0 < d})
     (corrected : Bool) (B : ℕ → Matrix ι ι ℝ) : Prop :=
   ∀ j, IsRecursiveFit (fun t k => (y t.castSucc k - μX k) / (sX k).val : Matrix (Fin N) ι ℝ)
