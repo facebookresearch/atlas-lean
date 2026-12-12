@@ -323,6 +323,7 @@ private theorem LayerSolution.matching_necessary {a k r : ℝ} (ha : 0 < a) (hk 
 
 /-! ## 4. Extension by decaying exterior waves -/
 
+/-- Join `f` on `x ≤ t` to `g` on `x > t`, taking the interface value from `f`. -/
 private noncomputable def joinAt (t : ℝ) (f g : ℝ → ℝ) (x : ℝ) : ℝ :=
   if x ≤ t then f x else g x
 
@@ -359,8 +360,10 @@ private theorem join_deriv {t : ℝ} {f g df dg : ℝ → ℝ} (hf : ∀ x, HasD
       · simp [joinAt, hy.not_ge]
   · simpa [joinAt, hx.not_ge] using (hg x).congr_of_eventuallyEq (join_right hx f g)
 
+/-- The left exterior wave continues the value `f (-a)` by the factor `exp (r * (x + a))`. -/
 private noncomputable def leftWave (a r : ℝ) (f : ℝ → ℝ) (x : ℝ) := f (-a) * exp (r * (x + a))
 
+/-- The right exterior wave continues the value `f a` by the factor `exp (-r * (x - a))`. -/
 private noncomputable def rightWave (a r : ℝ) (f : ℝ → ℝ) (x : ℝ) := f a * exp (-r * (x - a))
 
 /-- Continue `f` from the well by its boundary values times the decaying exponential:
@@ -527,8 +530,10 @@ private theorem darg (k x : ℝ) : HasDerivAt (fun y : ℝ => k * y) k x := by
 
 /-- A vanishing even determinant gives a real even wave with nonzero boundary value.
 The wave is a generator: every complex solution is a scalar multiple of it and conversely.
+The proof fixes the multiple by comparing values at the right interface.
 
-Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38),
+Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38) (matching),
+and §2.3.3 (nondegeneracy of bound states in one dimension),
 https://davidtong.org/teaching/quantum-mechanics/. -/
 private theorem even_generator {a k r : ℝ} (ha : 0 < a) (hk : 0 < k) (hr : 0 < r)
     (h : -k * sin (k * a) + r * cos (k * a) = 0) :
@@ -557,8 +562,10 @@ private theorem even_generator {a k r : ℝ} (ha : 0 < a) (hk : 0 < k) (hr : 0 <
 
 /-- A vanishing odd determinant gives a real odd wave with nonzero boundary value.
 The wave is a generator: every complex solution is a scalar multiple of it and conversely.
+The proof fixes the multiple by comparing values at the right interface.
 
-Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38),
+Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38) (matching),
+and §2.3.3 (nondegeneracy of bound states in one dimension),
 https://davidtong.org/teaching/quantum-mechanics/. -/
 private theorem odd_generator {a k r : ℝ} (ha : 0 < a) (hk : 0 < k) (hr : 0 < r)
     (h : cos (k * a) + r * (sin (k * a) / k) = 0) :
@@ -656,7 +663,8 @@ private theorem parity_exclusive {f : ℝ → ℂ} (hn : f ≠ 0) (he : Function
 even and odd bound states separately. Either condition gives a real parity generator
 of the entire complex solution space, and at least one is necessary for a bound energy.
 
-Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38),
+Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38) (matching),
+and §2.3.3 (nondegeneracy of bound states in one dimension),
 https://davidtong.org/teaching/quantum-mechanics/. -/
 public theorem band_spectrum {m ħ a V E : ℝ} (hm : 0 < m) (hh : 0 < ħ) (ha : 0 < a)
     (hV : 0 < V) (he : E ∈ Ioo (-V) 0) :

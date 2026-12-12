@@ -47,9 +47,11 @@ private theorem exists_phase_root (i : ℕ) {q : ℝ} (hq : 0 < q) :
   exact ⟨by change a + arcsin (a / q) ≤ b; linarith [arcsin_le_pi_div_two (a / q)],
     by change b ≤ b + arcsin (b / q); linarith [arcsin_nonneg.mpr (div_nonneg hb.le hq.le)]⟩
 
-/-- The dimensionless phase of level `i` at positive depth phase `q`, defined by the
-strictly increasing equation `z + arcsin (z / q) = (i + 1) π / 2`. Only roots with
-`z < q` represent bound levels. At nonpositive depth phase this function is set to zero.
+/-- For `q > 0`, `levelPhase i q` is the unique real `z` satisfying
+`z + Real.arcsin (z / q) = (i + 1) π / 2`. A bound level requires `0 < z < q`.
+At `z = q` the level is at threshold. For `z > q` no real angle has sine `z / q`,
+but Lean's `Real.arcsin` takes the value `π / 2`, extending the equation beyond the
+physical interval. Neither case gives a bound level. For `q ≤ 0` the value is defined as zero.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38),
 https://davidtong.org/teaching/quantum-mechanics/; the phase form is derived here. -/
@@ -175,7 +177,8 @@ public theorem matching_iff_phase {q z : ℝ} (hz : z ∈ Ioo 0 q) :
         simpa [hs₀, hc₀] using sin_sq_add_cos_sq z
       exact ⟨hn, by field_simp [hn]; linarith only [ho]⟩
 
-/-- The union of the two parity branches consists exactly of the admissible level phases.
+/-- For `0 < z < q`, the cosine or sine of `z + arcsin (z / q)` vanishes exactly when
+`z = levelPhase i q` for some index `i < ⌈2q/π⌉`. Neither endpoint is included.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38),
 https://davidtong.org/teaching/quantum-mechanics/; the index characterization is derived here. -/
@@ -209,7 +212,9 @@ public theorem phase_is_level_iff {q z : ℝ} (hz : z ∈ Ioo 0 q) :
     · exact Or.inr ((mul_eq_zero.mp hs).resolve_left (by norm_num))
     · exact Or.inl hs
 
-/-- An even index has the even matching equation and an odd index has the odd one.
+/-- For `q > 0`, put `z = levelPhase i q` and `u = z + arcsin (z / q)`. For even `i`,
+`cos u = 0`; for odd `i`, `sin u = 0`. These identities hold for every index, but express
+even or odd bound-state matching only in the physical interval `0 < z < q`.
 
 Sources: D. Tong, *Lectures on Quantum Mechanics*, §2.3.1, Eqs. (2.32)–(2.38),
 https://davidtong.org/teaching/quantum-mechanics/; the half-period indexing is derived here. -/

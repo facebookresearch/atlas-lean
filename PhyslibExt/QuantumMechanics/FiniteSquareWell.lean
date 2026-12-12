@@ -28,6 +28,7 @@ open Set Filter Topology MeasureTheory Real FiniteSquareWell
 
 namespace WantedExt.Physics
 
+/-- Convert the phase selected by index `i` at depth `V` to its energy coordinate. -/
 private noncomputable def levelEnergy (m ħ a V : ℝ) (i : ℕ) : ℝ :=
   energyAtPhase m ħ a V (levelPhase i (finiteSquareWellDepthPhase m ħ a V))
 
