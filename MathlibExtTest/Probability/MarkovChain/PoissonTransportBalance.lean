@@ -22,4 +22,3 @@ example (w : (Unit → ℕ) → ℝ) : arrivalPredecessor w (fun _ => 1) () = w 
   congr 1
   funext i
   cases i
-  simp
