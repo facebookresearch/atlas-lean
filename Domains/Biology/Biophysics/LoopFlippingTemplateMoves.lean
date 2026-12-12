@@ -26,7 +26,9 @@ namespace Domains.Biology.Biophysics.LoopFlippingSymmetries.TemplateFamily
 open MathlibExt.Topology.ConwayKnotShared.KnotTheory
 open TemplateGeometry
 
-/-- The Figure S24 shear fixes every point at or below the twist-box ceiling. -/
+/-- The Figure S24 shear fixes every point at or below the twist-box ceiling.
+
+Source: derived here. -/
 theorem hookTurn_apply_of_height {p : R3} (h : p 1 ≤ 2) : hookTurn.H 1 p = p := by
   have hbeta : hookBeta (p 1) = 0 := by
     rw [hookBeta, clamp, min_eq_right (by linarith), max_eq_left (by linarith)]
@@ -35,12 +37,16 @@ theorem hookTurn_apply_of_height {p : R3} (h : p 1 ≤ 2) : hookTurn.H 1 p = p :
     simp [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
       hookDisplacement, PiLp.toLp_apply, hbeta]
 
-/-- Side turns do not change the lower twist-box vertices. -/
+/-- Side turns do not change the lower twist-box vertices.
+
+Source: derived here. -/
 theorem columnCore_turn (l : Loop) (opposite : Bool) :
     columnCore l.turn opposite = columnCore l opposite := by
   simp [columnCore, strandBottom, strandRamp, cellCross, cellSwap, strandDepth]
 
-/-- Every vertex of the lower twist box is fixed by the Figure S24 shear. -/
+/-- Every vertex of the lower twist box is fixed by the Figure S24 shear.
+
+Source: derived here. -/
 theorem hookTurn_columnCore_fixed (l : Loop) (opposite : Bool) :
     (columnCore l opposite).map (hookTurn.H 1) = columnCore l opposite := by
   conv_rhs => rw [← List.map_id (columnCore l opposite)]
@@ -69,7 +75,9 @@ theorem hookTurn_columnCore_fixed (l : Loop) (opposite : Bool) :
       have : (k : ℝ) + 1 ≤ (boxSize l : ℝ) := by exact_mod_cast hk'
       linarith
 
-/-- The cap traversal choice is unchanged by the Figure S24 right-to-left turn. -/
+/-- The cap traversal choice is unchanged by the Figure S24 right-to-left turn.
+
+Source: derived here. -/
 @[simp] theorem capForward_turn_R (a : ℤ) :
     capForward (Loop.turn ⟨.R, a⟩) = capForward ⟨.R, a⟩ := by
   let l : Loop := ⟨.R, a⟩
@@ -84,14 +92,18 @@ theorem hookTurn_columnCore_fixed (l : Loop) (opposite : Bool) :
   cases boxPositive l <;> simp [Nat.add_mod] <;> omega
 
 /-- The final shear sends a right-side cap, with its traversal direction, to the left-side cap of
-`l.turn`. -/
+`l.turn`.
+
+Source: derived here. -/
 theorem hookTurn_orientedCap (a : ℤ) :
     (orientedCap ⟨.R, a⟩).map (hookTurn.H 1) = orientedCap (Loop.turn ⟨.R, a⟩) := by
   rw [orientedCap, orientedCap, capForward_turn_R]
   split <;> simp [Loop.turn, loopCap, leftCap, List.map_reverse]
 
 /-- The final shear carries the top of each right-chart flip zone to the corresponding left-chart
-zone top. -/
+zone top.
+
+Source: derived here. -/
 theorem hookTurn_zoneTop_R (a : ℤ) (opposite : Bool) :
     hookTurn.H 1 (zoneTop ⟨.R, a⟩ opposite) = zoneTop (Loop.turn ⟨.R, a⟩) opposite := by
   let l : Loop := ⟨.R, a⟩
@@ -104,14 +116,20 @@ theorem hookTurn_zoneTop_R (a : ℤ) (opposite : Bool) :
     have hside : l.turn.side = .L := by rfl
     rw [hside, hbp]
   cases opposite <;> cases hp : boxPositive l <;> ext i <;> fin_cases i <;>
-    simp [zoneTop, topStep, strandLane, rightLane, strandDepth, hs, hbp, hz₀, hz₁,
-      hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
-      hookDisplacement, hookBeta, hookSigma, clamp, BraidClosure.mkR3, PiLp.toLp_apply,
-      hp, Nat.add_mod] <;>
+    simp only [hookTurn, TopAmbientIsotopy.horizontalShear, zoneTop, BraidClosure.mkR3,
+      Fin.val_eq_zero_iff, Fin.isValue, strandLane, topStep, hz₀, hp, Bool.false_eq_true,
+      ↓reduceIte, add_zero, rightLane, Bool.not_false, Bool.not_true, strandDepth, neg_neg,
+      horizontalShearMap, hookDisplacement, hookBeta, clamp, one_ne_zero,
+      Fin.coe_ofNat_eq_mod, Nat.one_mod, neg_mul, hookSigma, Fin.reduceEq, Nat.mod_succ,
+      OfNat.ofNat_ne_one, mul_neg, one_mul, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, hs, hz₁,
+      Nat.add_mod, dvd_refl, Nat.mod_mod_of_dvd, hbp] <;>
     split_ifs <;> (try omega) <;>
       norm_num at *
 
-/-- The same final shear carries each right-chart leg top to the left-chart leg top. -/
+/-- The same final shear carries each right-chart leg top to the left-chart leg top.
+
+Source: derived here. -/
 theorem hookTurn_legTop_R (a : ℤ) (opposite : Bool) :
     hookTurn.H 1 (legTop ⟨.R, a⟩ opposite) = legTop (Loop.turn ⟨.R, a⟩) opposite := by
   let l : Loop := ⟨.R, a⟩
@@ -124,14 +142,20 @@ theorem hookTurn_legTop_R (a : ℤ) (opposite : Bool) :
     have hside : l.turn.side = .L := by rfl
     rw [hside, hbp]
   cases opposite <;> cases hp : boxPositive l <;> ext i <;> fin_cases i <;>
-    simp [legTop, topStep, strandLane, rightLane, strandDepth, hs, hbp, hz₀, hz₁,
-      hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
-      hookDisplacement, hookBeta, hookSigma, clamp, BraidClosure.mkR3, PiLp.toLp_apply,
-      hp, Nat.add_mod] <;>
+    simp only [hookTurn, TopAmbientIsotopy.horizontalShear, legTop, BraidClosure.mkR3,
+      Fin.val_eq_zero_iff, Fin.isValue, strandLane, topStep, hz₀, hp, Bool.false_eq_true,
+      ↓reduceIte, add_zero, rightLane, Bool.not_false, Bool.not_true, strandDepth, neg_neg,
+      horizontalShearMap, hookDisplacement, hookBeta, clamp, one_ne_zero,
+      Fin.coe_ofNat_eq_mod, Nat.one_mod, neg_mul, hookSigma, Fin.reduceEq, Nat.mod_succ,
+      OfNat.ofNat_ne_one, mul_neg, one_mul, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, hs, hz₁,
+      Nat.add_mod, dvd_refl, Nat.mod_mod_of_dvd, hbp] <;>
     split_ifs <;> (try omega) <;>
       norm_num at *
 
-/-- Figure S24 sends each complete right-chart strand to the corresponding left-chart strand. -/
+/-- Figure S24 sends each complete right-chart strand to the corresponding left-chart strand.
+
+Source: derived here. -/
 theorem hookTurn_columnStrand_R (a : ℤ) (opposite : Bool) :
     (columnStrand ⟨.R, a⟩ opposite).map (hookTurn.H 1) =
       columnStrand (Loop.turn ⟨.R, a⟩) opposite := by
@@ -139,19 +163,25 @@ theorem hookTurn_columnStrand_R (a : ℤ) (opposite : Bool) :
   rw [hookTurn_columnCore_fixed, hookTurn_zoneTop_R, hookTurn_legTop_R,
     columnCore_turn]
 
-/-- Figure S24 sends the complete right loop column to the corresponding left loop column. -/
+/-- Figure S24 sends the complete right loop column to the corresponding left loop column.
+
+Source: derived here. -/
 theorem hookTurn_rightColumn_R (a : ℤ) :
     (rightColumn ⟨.R, a⟩).map (hookTurn.H 1) = rightColumn (Loop.turn ⟨.R, a⟩) := by
   simp only [rightColumn, List.map_append, List.map_tail, List.map_reverse]
   rw [hookTurn_columnStrand_R, hookTurn_orientedCap, hookTurn_columnStrand_R]
 
-/-- Every tracked box strand has depth exactly three in absolute value. -/
+/-- Every tracked box strand has depth exactly three in absolute value.
+
+Source: derived here. -/
 @[simp] theorem abs_strandDepth (l : Loop) (opposite : Bool) (k : ℕ) :
     |strandDepth l opposite k| = 3 := by
   unfold strandDepth
   split <;> split <;> split <;> norm_num
 
-/-- Every lower twist-box vertex has depth at most three. -/
+/-- Every lower twist-box vertex has depth at most three.
+
+Source: derived here. -/
 theorem columnCore_depth {l : Loop} {opposite : Bool} {p : R3}
     (hp : p ∈ columnCore l opposite) : |p 2| ≤ 3 := by
   simp only [columnCore, List.mem_append, List.mem_flatMap, List.mem_range] at hp
@@ -163,7 +193,9 @@ theorem columnCore_depth {l : Loop} {opposite : Bool} {p : R3}
     rcases hp with rfl | rfl <;>
       simp [cellCross, cellSwap, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Every complete column strand has depth at most three. -/
+/-- Every complete column strand has depth at most three.
+
+Source: derived here. -/
 theorem columnStrand_depth {l : Loop} {opposite : Bool} {p : R3}
     (hp : p ∈ columnStrand l opposite) : |p 2| ≤ 3 := by
   simp only [columnStrand, List.mem_append, List.mem_cons, List.not_mem_nil,
@@ -173,20 +205,26 @@ theorem columnStrand_depth {l : Loop} {opposite : Bool} {p : R3}
   · simp [zoneTop, BraidClosure.mkR3, PiLp.toLp_apply]
   · simp [legTop, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Every right-cap vertex has depth at most three. -/
+/-- Every right-cap vertex has depth at most three.
+
+Source: derived here. -/
 theorem rightCap_depth {p : R3} (hp : p ∈ rightCap) : |p 2| ≤ 3 := by
   simp only [rightCap, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     norm_num [BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Every left-cap vertex has depth at most three. -/
+/-- Every left-cap vertex has depth at most three.
+
+Source: derived here. -/
 theorem leftCap_depth {p : R3} (hp : p ∈ leftCap) : |p 2| ≤ 3 := by
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
   have h := rightCap_depth hq
   simpa [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
     PiLp.toLp_apply] using h
 
-/-- Every oriented cap vertex has depth at most three. -/
+/-- Every oriented cap vertex has depth at most three.
+
+Source: derived here. -/
 theorem orientedCap_depth {l : Loop} {p : R3} (hp : p ∈ orientedCap l) : |p 2| ≤ 3 := by
   obtain ⟨s, a⟩ := l
   cases s
@@ -199,7 +237,9 @@ theorem orientedCap_depth {l : Loop} {p : R3} (hp : p ∈ orientedCap l) : |p 2|
     · exact leftCap_depth hp
     · exact leftCap_depth (List.mem_reverse.mp hp)
 
-/-- Every right-column vertex has depth at most three. -/
+/-- Every right-column vertex has depth at most three.
+
+Source: derived here. -/
 theorem rightColumn_depth {l : Loop} {p : R3} (hp : p ∈ rightColumn l) : |p 2| ≤ 3 := by
   simp only [rightColumn, List.mem_append] at hp
   rcases hp with (hp | hp) | hp
@@ -207,7 +247,9 @@ theorem rightColumn_depth {l : Loop} {p : R3} (hp : p ∈ rightColumn l) : |p 2|
   · exact orientedCap_depth (List.mem_of_mem_tail hp)
   · exact columnStrand_depth (List.mem_reverse.mp (List.mem_of_mem_tail hp))
 
-/-- The shear fixes the central depth slab containing the entire left column and frame. -/
+/-- The shear fixes the central depth slab containing the entire left column and frame.
+
+Source: derived here. -/
 theorem hookTurn_apply_of_depth {p : R3} (hlo : -(3 / 2 : ℝ) ≤ p 2)
     (hhi : p 2 ≤ 3 / 2) : hookTurn.H 1 p = p := by
   have hsigma : hookSigma (p 2) = 0 := by
@@ -219,7 +261,9 @@ theorem hookTurn_apply_of_depth {p : R3} (hlo : -(3 / 2 : ℝ) ≤ p 2)
     simp [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
       hookDisplacement, PiLp.toLp_apply, hsigma]
 
-/-- The shallow left column is pointwise fixed by Figure S24. -/
+/-- The shallow left column is pointwise fixed by Figure S24.
+
+Source: derived here. -/
 theorem hookTurn_leftColumn_fixed (l : Loop) :
     (leftColumn l).map (hookTurn.H 1) = leftColumn l := by
   conv_rhs => rw [← List.map_id (leftColumn l)]
@@ -235,7 +279,9 @@ theorem hookTurn_leftColumn_fixed (l : Loop) :
   · simp [halfTurn, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply]
     linarith
 
-/-- The lower red half-frame is pointwise fixed by Figure S24. -/
+/-- The lower red half-frame is pointwise fixed by Figure S24.
+
+Source: derived here. -/
 theorem hookTurn_redFrame_fixed (c : Configuration) :
     (redFrame c).map (hookTurn.H 1) = redFrame c := by
   obtain ⟨e, r, g⟩ := c
@@ -244,7 +290,9 @@ theorem hookTurn_redFrame_fixed (c : Configuration) :
   all_goals apply hookTurn_apply_of_depth <;>
     norm_num [crossingDepth, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- The lower black half-frame is pointwise fixed by Figure S24. -/
+/-- The lower black half-frame is pointwise fixed by Figure S24.
+
+Source: derived here. -/
 theorem hookTurn_blackFrame_fixed (c : Configuration) :
     (blackFrame c).map (hookTurn.H 1) = blackFrame c := by
   obtain ⟨e, r, g⟩ := c
@@ -253,14 +301,18 @@ theorem hookTurn_blackFrame_fixed (c : Configuration) :
   all_goals apply hookTurn_apply_of_depth <;>
     norm_num [crossingDepth, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- The blue closing frame is pointwise fixed by Figure S24. -/
+/-- The blue closing frame is pointwise fixed by Figure S24.
+
+Source: derived here. -/
 theorem hookTurn_blueFrame_fixed : blueFrame.map (hookTurn.H 1) = blueFrame := by
   simp only [blueFrame, List.map_cons, List.map_nil, List.cons.injEq, and_true]
   constructor <;> apply hookTurn_apply_of_depth <;>
     norm_num [BraidClosure.mkR3, PiLp.toLp_apply]
 
 /-- Figure S24 maps every source-shaped closed-template vertex to the corresponding vertex after a
-right-to-left green-loop turn. -/
+right-to-left green-loop turn.
+
+Source: derived here. -/
 theorem hookTurn_closedTemplateVertices (e : Crossing) (red : Loop) (a : ℤ) :
     (closedTemplateVertices ⟨e, red, ⟨.R, a⟩⟩).map (hookTurn.H 1) =
       closedTemplateVertices ⟨e, red, Loop.turn ⟨.R, a⟩⟩ := by
@@ -288,13 +340,17 @@ theorem hookTurn_closedTemplateVertices (e : Crossing) (red : Loop) (a : ℤ) :
     hookTurn_rightColumn_R, hookTurn_blackFrame_fixed, hookTurn_blueFrame_fixed,
     hred, hblack]
 
-/-- Edgewise affinity of the final Figure S24 homeomorphism. -/
+/-- Edgewise affinity of the final Figure S24 homeomorphism.
+
+Source: derived here. -/
 def HookAffine (p q : R3) : Prop :=
   ∀ u : ℝ, u ∈ Set.Ico (0 : ℝ) 1 →
     hookTurn.H 1 (AffineMap.lineMap p q u) =
       AffineMap.lineMap (hookTurn.H 1 p) (hookTurn.H 1 q) u
 
-/-- The shear is affine on an edge lying below the twist-box ceiling. -/
+/-- The shear is affine on an edge lying below the twist-box ceiling.
+
+Source: derived here. -/
 theorem hookAffine_of_height {p q : R3} (hp : p 1 ≤ 2) (hq : q 1 ≤ 2) :
     HookAffine p q := by
   intro u hu
@@ -304,7 +360,9 @@ theorem hookAffine_of_height {p q : R3} (hp : p 1 ≤ 2) (hq : q 1 ≤ 2) :
   rw [hookTurn_apply_of_height hy, hookTurn_apply_of_height hp,
     hookTurn_apply_of_height hq]
 
-/-- The shear is affine on an edge lying in the central depth slab. -/
+/-- The shear is affine on an edge lying in the central depth slab.
+
+Source: derived here. -/
 theorem hookAffine_of_depth {p q : R3}
     (hp₀ : -(3 / 2 : ℝ) ≤ p 2) (hp₁ : p 2 ≤ 3 / 2)
     (hq₀ : -(3 / 2 : ℝ) ≤ q 2) (hq₁ : q 2 ≤ 3 / 2) : HookAffine p q := by
@@ -318,7 +376,9 @@ theorem hookAffine_of_depth {p q : R3}
   rw [hookTurn_apply_of_depth hz₀ hz₁, hookTurn_apply_of_depth hp₀ hp₁,
     hookTurn_apply_of_depth hq₀ hq₁]
 
-/-- A path whose vertices all lie below the twist-box ceiling is edgewise affine. -/
+/-- A path whose vertices all lie below the twist-box ceiling is edgewise affine.
+
+Source: derived here. -/
 theorem isChain_hookAffine_of_height {vertices : List R3}
     (h : ∀ p ∈ vertices, p 1 ≤ 2) : vertices.IsChain HookAffine := by
   rw [List.isChain_iff_getElem]
@@ -326,7 +386,9 @@ theorem isChain_hookAffine_of_height {vertices : List R3}
   exact hookAffine_of_height (h _ (List.getElem_mem (by omega)))
     (h _ (List.getElem_mem (by omega)))
 
-/-- A path whose vertices all lie in the central depth slab is edgewise affine. -/
+/-- A path whose vertices all lie in the central depth slab is edgewise affine.
+
+Source: derived here. -/
 theorem isChain_hookAffine_of_depth {vertices : List R3}
     (h : ∀ p ∈ vertices, -(3 / 2 : ℝ) ≤ p 2 ∧ p 2 ≤ 3 / 2) :
     vertices.IsChain HookAffine := by
@@ -337,7 +399,9 @@ theorem isChain_hookAffine_of_depth {vertices : List R3}
     (h _ (List.getElem_mem (by omega))).2
 
 /-- The Figure S24 shear is affine on a crossing or straight edge in the height interval `[2,3]`
-at either deep strand depth. -/
+at either deep strand depth.
+
+Source: derived here. -/
 theorem hookAffine_zone (x₀ x₁ : ℝ) {z : ℝ} (hz : z = 3 ∨ z = -3) :
     HookAffine (BraidClosure.mkR3 x₀ 2 z) (BraidClosure.mkR3 x₁ 3 z) := by
   rcases hz with rfl | rfl
@@ -354,7 +418,10 @@ theorem hookAffine_zone (x₀ x₁ : ℝ) {z : ℝ} (hz : z = 3 ∨ z = -3) :
   all_goals ring_nf at *
   all_goals linarith
 
-/-- Above height three the final shear is a constant translation on either deep leg, hence affine. -/
+/-- Above height three the final shear is a constant translation on either deep leg, hence
+affine.
+
+Source: derived here. -/
 theorem hookAffine_leg (x : ℝ) {z : ℝ} (hz : z = 3 ∨ z = -3) :
     HookAffine (BraidClosure.mkR3 x 3 z) (BraidClosure.mkR3 x 6 z) := by
   rcases hz with rfl | rfl
@@ -371,44 +438,58 @@ theorem hookAffine_leg (x : ℝ) {z : ℝ} (hz : z = 3 ∨ z = -3) :
   all_goals ring_nf at *
   all_goals linarith
 
-/-- The height cutoff has reached one above the flip zone. -/
+/-- The height cutoff has reached one above the flip zone.
+
+Source: derived here. -/
 theorem hookBeta_eq_one {y : ℝ} (h : 3 ≤ y) : hookBeta y = 1 := by
   rw [hookBeta, clamp, min_eq_left (by linarith), max_eq_right (by norm_num)]
 
-/-- The depth cutoff vanishes in its central slab. -/
+/-- The depth cutoff vanishes in its central slab.
+
+Source: derived here. -/
 theorem hookSigma_eq_zero {z : ℝ} (h₀ : -(3 / 2) ≤ z) (h₁ : z ≤ 3 / 2) :
     hookSigma z = 0 := by
   rw [hookSigma, clamp, clamp, min_eq_right (by linarith), max_eq_right (by linarith),
     min_eq_right (by linarith), max_eq_right (by linarith)]
   ring
 
-/-- The depth cutoff is constantly minus one on the lower outer slab. -/
+/-- The depth cutoff is constantly minus one on the lower outer slab.
+
+Source: derived here. -/
 theorem hookSigma_eq_neg_one {z : ℝ} (h : z ≤ -(5 / 2)) : hookSigma z = -1 := by
   rw [hookSigma, clamp, clamp, min_eq_right (by linarith), max_eq_left (by linarith),
     min_eq_right (by linarith), max_eq_left (by linarith)]
   ring
 
-/-- The depth cutoff is affine on the lower ramp. -/
+/-- The depth cutoff is affine on the lower ramp.
+
+Source: derived here. -/
 theorem hookSigma_eq_neg_ramp {z : ℝ} (h₀ : -(5 / 2) ≤ z) (h₁ : z ≤ -(3 / 2)) :
     hookSigma z = z + 3 / 2 := by
   rw [hookSigma, clamp, clamp, min_eq_right (by linarith), max_eq_right h₀,
     min_eq_right (by linarith), max_eq_left h₁]
   ring
 
-/-- The depth cutoff is affine on the upper ramp. -/
+/-- The depth cutoff is affine on the upper ramp.
+
+Source: derived here. -/
 theorem hookSigma_eq_pos_ramp {z : ℝ} (h₀ : 3 / 2 ≤ z) (h₁ : z ≤ 5 / 2) :
     hookSigma z = z - 3 / 2 := by
   rw [hookSigma, clamp, clamp, min_eq_right h₁, max_eq_right (by linarith),
     min_eq_left h₀, max_eq_right (by linarith)]
 
-/-- The depth cutoff is constantly one on the upper outer slab. -/
+/-- The depth cutoff is constantly one on the upper outer slab.
+
+Source: derived here. -/
 theorem hookSigma_eq_one {z : ℝ} (h : 5 / 2 ≤ z) : hookSigma z = 1 := by
   rw [hookSigma, clamp, clamp, min_eq_left h, max_eq_right (by linarith),
     min_eq_left (by linarith), max_eq_right (by linarith)]
   ring
 
 /-- Once the height cutoff is one, affinity of the depth cutoff along an edge implies affinity of
-the whole Figure S24 shear. -/
+the whole Figure S24 shear.
+
+Source: derived here. -/
 theorem hookAffine_of_sigma_affine {p q : R3} (hp : 3 ≤ p 1) (hq : 3 ≤ q 1)
     (hσ : ∀ u : ℝ, u ∈ Set.Ico (0 : ℝ) 1 →
       hookSigma ((AffineMap.lineMap p q u) 2) =
@@ -426,10 +507,10 @@ theorem hookAffine_of_sigma_affine {p q : R3} (hp : 3 ≤ p 1) (hq : 3 ≤ q 1)
       simp [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   ext i
   fin_cases i
-  · simp [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
-      hookDisplacement, hookBeta_eq_one hp, hookBeta_eq_one hq,
-      AffineMap.lineMap_apply_module, PiLp.toLp_apply, PiLp.add_apply,
-      PiLp.smul_apply, smul_eq_mul]
+  · simp only [hookTurn, TopAmbientIsotopy.horizontalShear, AffineMap.lineMap_apply_module,
+      horizontalShearMap, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      hookDisplacement, neg_mul, mul_neg, one_mul, Fin.zero_eta, PiLp.toLp_apply,
+      Matrix.cons_val_zero, hookBeta_eq_one hp, mul_one, hookBeta_eq_one hq]
     rw [hβ, hσ']
     ring
   · simp [hookTurn, TopAmbientIsotopy.horizontalShear, horizontalShearMap,
@@ -439,7 +520,9 @@ theorem hookAffine_of_sigma_affine {p q : R3} (hp : 3 ≤ p 1) (hq : 3 ≤ q 1)
       AffineMap.lineMap_apply_module, PiLp.toLp_apply, PiLp.add_apply,
       PiLp.smul_apply, smul_eq_mul]
 
-/-- Figure S24 is affine on all six edges of the explicit right cap. -/
+/-- Figure S24 is affine on all six edges of the explicit right cap.
+
+Source: derived here. -/
 theorem rightCap_isChain_hookAffine : rightCap.IsChain HookAffine := by
   rw [List.isChain_iff_getElem]
   intro i hi
@@ -519,7 +602,9 @@ theorem rightCap_isChain_hookAffine : rightCap.IsChain HookAffine := by
         hookSigma_eq_one (by norm_num)]
       simp
 
-/-- Edgewise affinity is preserved when an edge is traversed backwards. -/
+/-- Edgewise affinity is preserved when an edge is traversed backwards.
+
+Source: derived here. -/
 theorem HookAffine.symm {p q : R3} (h : HookAffine p q) : HookAffine q p := by
   intro u hu
   by_cases hu₀ : u = 0
@@ -538,12 +623,16 @@ theorem HookAffine.symm {p q : R3} (h : HookAffine p q) : HookAffine q p := by
       ring
     rw [hin, h (1 - u) hv, hout]
 
-/-- The reversed right cap remains edgewise affine. -/
+/-- The reversed right cap remains edgewise affine.
+
+Source: derived here. -/
 theorem reverse_rightCap_isChain_hookAffine : rightCap.reverse.IsChain HookAffine := by
   rw [List.isChain_reverse]
   exact rightCap_isChain_hookAffine.imp fun _ _ h => HookAffine.symm h
 
-/-- Either traversal direction chosen for a right-side cap is edgewise affine. -/
+/-- Either traversal direction chosen for a right-side cap is edgewise affine.
+
+Source: derived here. -/
 theorem orientedCap_R_isChain_hookAffine (a : ℤ) :
     (orientedCap ⟨.R, a⟩).IsChain HookAffine := by
   simp only [orientedCap, loopCap]
@@ -551,7 +640,9 @@ theorem orientedCap_R_isChain_hookAffine (a : ℤ) :
   · exact rightCap_isChain_hookAffine
   · exact reverse_rightCap_isChain_hookAffine
 
-/-- At even total lane parity, the two right-column legs meet the canonical cap endpoints. -/
+/-- At even total lane parity, the two right-column legs meet the canonical cap endpoints.
+
+Source: derived here. -/
 theorem legTop_R_of_even (a : ℤ) (h : topStep ⟨.R, a⟩ % 2 = 0) :
     legTop ⟨.R, a⟩ false = BraidClosure.mkR3 1 6 (-3) ∧
       legTop ⟨.R, a⟩ true = BraidClosure.mkR3 3 6 3 := by
@@ -574,7 +665,9 @@ theorem legTop_R_of_even (a : ℤ) (h : topStep ⟨.R, a⟩ % 2 = 0) :
       simp [legTop, strandLane, strandDepth, rightLane, h, hm, hp,
         BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- At odd total lane parity, the two right-column legs meet the reversed cap endpoints. -/
+/-- At odd total lane parity, the two right-column legs meet the reversed cap endpoints.
+
+Source: derived here. -/
 theorem legTop_R_of_odd (a : ℤ) (h : topStep ⟨.R, a⟩ % 2 = 1) :
     legTop ⟨.R, a⟩ false = BraidClosure.mkR3 3 6 3 ∧
       legTop ⟨.R, a⟩ true = BraidClosure.mkR3 1 6 (-3) := by
@@ -597,7 +690,9 @@ theorem legTop_R_of_odd (a : ℤ) (h : topStep ⟨.R, a⟩ % 2 = 1) :
       simp [legTop, strandLane, strandDepth, rightLane, h, hm, hp,
         BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- The oriented right cap begins at the first tracked leg. -/
+/-- The oriented right cap begins at the first tracked leg.
+
+Source: derived here. -/
 theorem orientedCap_R_head? (a : ℤ) :
     (orientedCap ⟨.R, a⟩).head? = some (legTop ⟨.R, a⟩ false) := by
   by_cases h : topStep ⟨.R, a⟩ % 2 = 0
@@ -609,7 +704,9 @@ theorem orientedCap_R_head? (a : ℤ) :
     rw [(legTop_R_of_odd a hodd).1]
     simp [orientedCap, capForward, loopCap, rightCap, h]
 
-/-- The oriented right cap ends at the second tracked leg. -/
+/-- The oriented right cap ends at the second tracked leg.
+
+Source: derived here. -/
 theorem orientedCap_R_getLast? (a : ℤ) :
     (orientedCap ⟨.R, a⟩).getLast? = some (legTop ⟨.R, a⟩ true) := by
   by_cases h : topStep ⟨.R, a⟩ % 2 = 0
@@ -621,7 +718,9 @@ theorem orientedCap_R_getLast? (a : ℤ) :
     rw [(legTop_R_of_odd a hodd).2]
     simp [orientedCap, capForward, loopCap, rightCap, h]
 
-/-- Every lower-box vertex lies at or below height two. -/
+/-- Every lower-box vertex lies at or below height two.
+
+Source: derived here. -/
 theorem columnCore_height {l : Loop} {opposite : Bool} {p : R3}
     (hp : p ∈ columnCore l opposite) : p 1 ≤ 2 := by
   simp only [columnCore, List.mem_append, List.mem_flatMap, List.mem_range] at hp
@@ -643,18 +742,24 @@ theorem columnCore_height {l : Loop} {opposite : Bool} {p : R3}
       have : (k : ℝ) + 1 ≤ (boxSize l : ℝ) := by exact_mod_cast hk'
       linarith
 
-/-- The lower twist-box path is edgewise affine. -/
+/-- The lower twist-box path is edgewise affine.
+
+Source: derived here. -/
 theorem columnCore_isChain_hookAffine (l : Loop) (opposite : Bool) :
     (columnCore l opposite).IsChain HookAffine :=
   isChain_hookAffine_of_height fun _ hp => columnCore_height hp
 
-/-- Every tracked strand depth is one of the two deep levels. -/
+/-- Every tracked strand depth is one of the two deep levels.
+
+Source: derived here. -/
 theorem strandDepth_cases (l : Loop) (opposite : Bool) (k : ℕ) :
     strandDepth l opposite k = 3 ∨ strandDepth l opposite k = -3 := by
   unfold strandDepth
   split <;> split <;> split <;> simp_all
 
-/-- The last cell swap is the explicit top vertex of a nonempty twist box. -/
+/-- The last cell swap is the explicit top vertex of a nonempty twist box.
+
+Source: derived here. -/
 theorem cellSwap_last (l : Loop) (opposite : Bool) (m : ℕ) (h : boxSize l = m + 1) :
     cellSwap l opposite m = boxTop l opposite := by
   ext i
@@ -663,7 +768,9 @@ theorem cellSwap_last (l : Loop) (opposite : Bool) (m : ℕ) (h : boxSize l = m 
       PiLp.toLp_apply];
     ring
 
-/-- The last lower-box vertex is its explicit top endpoint. -/
+/-- The last lower-box vertex is its explicit top endpoint.
+
+Source: derived here. -/
 theorem columnCore_getLast? (l : Loop) (opposite : Bool) :
     (columnCore l opposite).getLast? = some (boxTop l opposite) := by
   cases h : boxSize l with
@@ -678,7 +785,9 @@ theorem columnCore_getLast? (l : Loop) (opposite : Bool) :
       rw [cellSwap_last l opposite m h]
       simp only [List.cons_append, List.nil_append, List.append_assoc]
 
-/-- Two chains with a shared endpoint may be joined without repeating that endpoint. -/
+/-- Two chains with a shared endpoint may be joined without repeating that endpoint.
+
+Source: derived here. -/
 theorem isChain_append_tail {α : Type*} {r : α → α → Prop} {xs ys : List α}
     (hxs : xs.IsChain r) (hys : ys.IsChain r) (hjoin : xs.getLast? = ys.head?) :
     (xs ++ ys.tail).IsChain r := by
@@ -696,7 +805,9 @@ theorem isChain_append_tail {α : Type*} {r : α → α → Prop} {xs ys : List 
           subst q
           exact hys.rel
 
-/-- A complete tracked strand is edgewise affine for the Figure S24 shear. -/
+/-- A complete tracked strand is edgewise affine for the Figure S24 shear.
+
+Source: derived here. -/
 theorem columnStrand_isChain_hookAffine (l : Loop) (opposite : Bool) :
     (columnStrand l opposite).IsChain HookAffine := by
   let bridge := [boxTop l opposite, zoneTop l opposite, legTop l opposite]
@@ -718,24 +829,32 @@ theorem columnStrand_isChain_hookAffine (l : Loop) (opposite : Bool) :
   simpa [columnStrand, bridge] using
     isChain_append_tail (columnCore_isChain_hookAffine l opposite) hbridge hjoin
 
-/-- A complete tracked strand ends at its cap leg. -/
+/-- A complete tracked strand ends at its cap leg.
+
+Source: derived here. -/
 theorem columnStrand_getLast? (l : Loop) (opposite : Bool) :
     (columnStrand l opposite).getLast? = some (legTop l opposite) := by
   simp [columnStrand]
 
-/-- Every oriented right cap has its seven canonical vertices. -/
+/-- Every oriented right cap has its seven canonical vertices.
+
+Source: derived here. -/
 theorem orientedCap_R_length (a : ℤ) : (orientedCap ⟨.R, a⟩).length = 7 := by
   simp only [orientedCap]
   split <;> simp [loopCap, rightCap]
 
-/-- The tail of an oriented right cap has the same final endpoint as the cap. -/
+/-- The tail of an oriented right cap has the same final endpoint as the cap.
+
+Source: derived here. -/
 theorem orientedCap_R_tail_getLast? (a : ℤ) :
     (orientedCap ⟨.R, a⟩).tail.getLast? = some (legTop ⟨.R, a⟩ true) := by
   rw [List.getLast?_tail, orientedCap_R_length]
   norm_num
   exact orientedCap_R_getLast? a
 
-/-- A source-shaped right loop column is edgewise affine for the Figure S24 shear. -/
+/-- A source-shaped right loop column is edgewise affine for the Figure S24 shear.
+
+Source: derived here. -/
 theorem rightColumn_R_isChain_hookAffine (a : ℤ) :
     (rightColumn ⟨.R, a⟩).IsChain HookAffine := by
   let l : Loop := ⟨.R, a⟩
@@ -762,12 +881,17 @@ theorem rightColumn_R_isChain_hookAffine (a : ℤ) :
     _ = some (legTop l true) := by simpa [l] using orientedCap_R_tail_getLast? a
     _ = (columnStrand l true).getLast? := (columnStrand_getLast? l true).symm
 
-/-- A complete tracked strand starts at its lower-frame endpoint. -/
+/-- A complete tracked strand starts at its lower-frame endpoint.
+
+Source: derived here. -/
 theorem columnStrand_head? (l : Loop) (opposite : Bool) :
     (columnStrand l opposite).head? = some (strandBottom l opposite) := by
   simp [columnStrand, columnCore]
 
-/-- Removing the cap endpoint from a reversed tracked strand leaves the lower-frame endpoint last. -/
+/-- Removing the cap endpoint from a reversed tracked strand leaves the lower-frame endpoint
+last.
+
+Source: derived here. -/
 theorem reverse_columnStrand_tail_getLast? (l : Loop) (opposite : Bool) :
     (columnStrand l opposite).reverse.tail.getLast? = some (strandBottom l opposite) := by
   rw [List.getLast?_tail, List.length_reverse, ite_eq_right]
@@ -775,12 +899,16 @@ theorem reverse_columnStrand_tail_getLast? (l : Loop) (opposite : Bool) :
     exact columnStrand_head? l opposite
   · simp [columnStrand, columnCore]
 
-/-- A source-shaped right loop column starts at its first lower-frame endpoint. -/
+/-- A source-shaped right loop column starts at its first lower-frame endpoint.
+
+Source: derived here. -/
 theorem rightColumn_head? (l : Loop) :
     (rightColumn l).head? = some (strandBottom l false) := by
   simp [rightColumn, columnStrand, columnCore]
 
-/-- A source-shaped right loop column ends at its second lower-frame endpoint. -/
+/-- A source-shaped right loop column ends at its second lower-frame endpoint.
+
+Source: derived here. -/
 theorem rightColumn_getLast? (l : Loop) :
     (rightColumn l).getLast? = some (strandBottom l true) := by
   rw [rightColumn, List.getLast?_append_of_ne_nil]
@@ -789,7 +917,9 @@ theorem rightColumn_getLast? (l : Loop) :
     have hlen := congrArg List.length hnil
     simp [columnStrand, columnCore] at hlen
 
-/-- Every shallow left-column vertex lies in the central unit depth slab. -/
+/-- Every shallow left-column vertex lies in the central unit depth slab.
+
+Source: derived here. -/
 theorem leftColumn_depth_one {l : Loop} {p : R3} (hp : p ∈ leftColumn l) : |p 2| ≤ 1 := by
   rw [leftColumn, List.mem_reverse] at hp
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
@@ -798,7 +928,9 @@ theorem leftColumn_depth_one {l : Loop} {p : R3} (hp : p ∈ leftColumn l) : |p 
   simp [halfTurn, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply]
   constructor <;> linarith
 
-/-- Every red-frame vertex lies in the central unit depth slab. -/
+/-- Every red-frame vertex lies in the central unit depth slab.
+
+Source: derived here. -/
 theorem redFrame_depth_one {c : Configuration} {p : R3} (hp : p ∈ redFrame c) : |p 2| ≤ 1 := by
   obtain ⟨e, r, g⟩ := c
   cases e <;>
@@ -806,7 +938,9 @@ theorem redFrame_depth_one {c : Configuration} {p : R3} (hp : p ∈ redFrame c) 
     rcases hp with rfl | rfl | rfl | rfl | rfl <;>
     norm_num [crossingDepth, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Every black-frame vertex lies in the central unit depth slab. -/
+/-- Every black-frame vertex lies in the central unit depth slab.
+
+Source: derived here. -/
 theorem blackFrame_depth_one {c : Configuration} {p : R3} (hp : p ∈ blackFrame c) : |p 2| ≤ 1 := by
   obtain ⟨e, r, g⟩ := c
   cases e <;>
@@ -814,12 +948,16 @@ theorem blackFrame_depth_one {c : Configuration} {p : R3} (hp : p ∈ blackFrame
     rcases hp with rfl | rfl | rfl | rfl | rfl <;>
     norm_num [crossingDepth, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Every blue-frame vertex has zero depth. -/
+/-- Every blue-frame vertex has zero depth.
+
+Source: derived here. -/
 theorem blueFrame_depth_one {p : R3} (hp : p ∈ blueFrame) : |p 2| ≤ 1 := by
   simp only [blueFrame, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl <;> norm_num [BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- The Figure S24 shear is affine along any path in the central unit depth slab. -/
+/-- The Figure S24 shear is affine along any path in the central unit depth slab.
+
+Source: derived here. -/
 theorem isChain_hookAffine_of_depth_one {vertices : List R3}
     (h : ∀ p ∈ vertices, |p 2| ≤ 1) : vertices.IsChain HookAffine := by
   apply isChain_hookAffine_of_depth
@@ -828,7 +966,9 @@ theorem isChain_hookAffine_of_depth_one {vertices : List R3}
   rw [abs_le] at hp'
   constructor <;> linarith
 
-/-- All consecutive edges of a source-shaped template are affine for its green-loop S24 shear. -/
+/-- All consecutive edges of a source-shaped template are affine for its green-loop S24 shear.
+
+Source: derived here. -/
 theorem closedTemplateVertices_R_isChain_hookAffine
     (e : Crossing) (red : Loop) (a : ℤ) :
     (closedTemplateVertices ⟨e, red, ⟨.R, a⟩⟩).IsChain HookAffine := by
@@ -887,20 +1027,26 @@ theorem closedTemplateVertices_R_isChain_hookAffine
   simpa [closedTemplateVertices, c, green, pre, post, upperLeft, upperRight,
     List.append_assoc] using hall
 
-/-- The first template vertex is the right endpoint of the red lower frame. -/
+/-- The first template vertex is the right endpoint of the red lower frame.
+
+Source: derived here. -/
 theorem closedTemplateVertices_head? (c : Configuration) :
     (closedTemplateVertices c).head? =
       some (BraidClosure.mkR3 7 (lowerFrameY c - 3) 0) := by
   simp [closedTemplateVertices, redFrame]
 
-/-- The final template vertex is the right endpoint of the blue closing frame. -/
+/-- The final template vertex is the right endpoint of the blue closing frame.
+
+Source: derived here. -/
 theorem closedTemplateVertices_getLast? (c : Configuration) :
     (closedTemplateVertices c).getLast? = some (BraidClosure.mkR3 7 5 0) := by
   rw [closedTemplateVertices, List.getLast?_append_of_ne_nil]
   · simp [blueFrame]
   · simp [blueFrame]
 
-/-- The closing edge of every source-shaped template is affine for the Figure S24 shear. -/
+/-- The closing edge of every source-shaped template is affine for the Figure S24 shear.
+
+Source: derived here. -/
 theorem closedTemplateVertices_closing_hookAffine (c : Configuration) :
     ∀ p ∈ (closedTemplateVertices c).getLast?,
       ∀ q ∈ (closedTemplateVertices c).head?, HookAffine p q := by
@@ -912,7 +1058,9 @@ theorem closedTemplateVertices_closing_hookAffine (c : Configuration) :
   subst q
   apply hookAffine_of_depth <;> norm_num [BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- A chain together with its closing edge controls every cyclic successor edge. -/
+/-- A chain together with its closing edge controls every cyclic successor edge.
+
+Source: derived here. -/
 theorem cyclicEdge_of_isChain {α : Type*} {r : α → α → Prop} {vertices : List α}
     (hchain : vertices.IsChain r)
     (hclose : ∀ p ∈ vertices.getLast?, ∀ q ∈ vertices.head?, r p q)
@@ -940,7 +1088,9 @@ theorem cyclicEdge_of_isChain {α : Type*} {r : α → α → Prop} {vertices : 
     · rw [List.head?_eq_getElem?, List.getElem?_eq_getElem hlen]
       simp [List.get_eq_getElem]
 
-/-- Every cyclic edge of a right-green template is affine for the Figure S24 shear. -/
+/-- Every cyclic edge of a right-green template is affine for the Figure S24 shear.
+
+Source: derived here. -/
 theorem closedTemplateVertices_R_cyclic_hookAffine
     (e : Crossing) (red : Loop) (a : ℤ)
     (i : Fin (closedTemplateVertices ⟨e, red, ⟨.R, a⟩⟩).length) :
@@ -950,7 +1100,9 @@ theorem closedTemplateVertices_R_cyclic_hookAffine
   cyclicEdge_of_isChain (closedTemplateVertices_R_isChain_hookAffine e red a)
     (closedTemplateVertices_closing_hookAffine ⟨e, red, ⟨.R, a⟩⟩) i
 
-/-- On one full period, Figure S24 carries a right-green source template to its left-green turn. -/
+/-- On one full period, Figure S24 carries a right-green source template to its left-green turn.
+
+Source: derived here. -/
 theorem hookTurn_closedTemplate_plCurve (e : Crossing) (red : Loop) (a : ℤ) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ)
       ((closedTemplateVertices ⟨e, red, ⟨.R, a⟩⟩).length : ℝ)) :
@@ -981,7 +1133,10 @@ theorem hookTurn_closedTemplate_plCurve (e : Crossing) (red : Loop) (a : ℤ) {t
     exact haff u hu
   · exact ht
 
-/-- Figure S24 carries the entire polygonal image of a right-green template onto its turned image. -/
+/-- Figure S24 carries the entire polygonal image of a right-green template onto its turned
+image.
+
+Source: derived here. -/
 theorem hookTurn_closedTemplate_image (e : Crossing) (red : Loop) (a : ℤ) :
     hookTurn.H 1 '' (closedTemplate ⟨e, red, ⟨.R, a⟩⟩).image =
       (closedTemplate ⟨e, red, Loop.turn ⟨.R, a⟩⟩).image := by
@@ -1016,7 +1171,11 @@ theorem hookTurn_closedTemplate_image (e : Crossing) (red : Loop) (a : ℤ) :
         plCurve (closedTemplateVertices target) t
       simpa [source, target] using hookTurn_closedTemplate_plCurve e red a htSource
 
-/-- Figure S24 is a genuine unoriented ambient isotopy of every right-green source template. -/
+/-- Figure S24 is a genuine unoriented ambient isotopy of every right-green source template.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix §3,
+Proposition 1(2) and Fig. S24, pp. 10–11. The explicit ambient isotopy is derived here. -/
 theorem closedTemplate_R_isotopic_turn (e : Crossing) (red : Loop) (a : ℤ) :
     (closedTemplate ⟨e, red, ⟨.R, a⟩⟩).Isotopic
       (closedTemplate ⟨e, red, Loop.turn ⟨.R, a⟩⟩) :=

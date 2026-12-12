@@ -29,7 +29,9 @@ open AffineMap
 open MathlibExt.Topology.ConwayKnotShared.KnotTheory
 
 /-- At every parameter in one period, the Figure S24 shear sends the `RR(+, 0, 0)` polyline to the
-`RL(+, 0, -1)` polyline. -/
+`RL(+, 0, -1)` polyline.
+
+Source: derived here. -/
 theorem hookTurn_plCurve {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) (rrVertices.length : ℝ)) :
     hookTurn.H 1 (plCurve rrPosZeroZero.vertices t) =
@@ -79,7 +81,9 @@ theorem hookTurn_plCurve {t : ℝ}
     _ = plCurve rlPosZeroNegOne.vertices t := hrl.symm
 
 /-- The final shear carries the entire `RR(+, 0, 0)` polygonal image onto the
-`RL(+, 0, -1)` image. -/
+`RL(+, 0, -1)` image.
+
+Source: derived here. -/
 theorem hookTurn_image :
     hookTurn.H 1 '' rrPosZeroZero.image = rlPosZeroNegOne.image := by
   ext p
@@ -96,12 +100,18 @@ theorem hookTurn_image :
       simpa [rrPosZeroZero] using htRR, rfl⟩, hookTurn_plCurve htRR⟩
 
 /-- Figure S24's special hook turn is a proved unoriented ambient isotopy, not an assumed
-configuration relation. -/
+configuration relation.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix §3,
+Proposition 1(2) and Fig. S24, pp. 10–11. The explicit ambient isotopy is derived here. -/
 theorem rrPosZeroZero_isotopic_rlPosZeroNegOne :
     rrPosZeroZero.Isotopic rlPosZeroNegOne :=
   ⟨hookTurn, hookTurn_image⟩
 
-/-- The target of the Figure S24 hook turn is also an embedded polygonal knot. -/
+/-- The target of the Figure S24 hook turn is also an embedded polygonal knot.
+
+Source: derived here. -/
 theorem rlPosZeroNegOne_isSimple : rlPosZeroNegOne.IsSimple := by
   intro s t hs ht heq
   have hsRR : s ∈ Set.Ico (0 : ℝ) (rrVertices.length : ℝ) := by

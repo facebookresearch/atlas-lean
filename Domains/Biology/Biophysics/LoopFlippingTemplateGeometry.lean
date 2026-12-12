@@ -38,7 +38,9 @@ open MathlibExt.Topology.ConwayKnotShared.KnotTheory
 
 abbrev IntPoint := ℤ × ℤ × ℤ
 
-/-- The 34 vertices of the closed `RR(+, 0, 0)` template, with coordinates doubled. -/
+/-- The 34 vertices of the closed `RR(+, 0, 0)` template, with coordinates doubled.
+
+Source: derived here. -/
 def rrVertices : List IntPoint :=
   [(10, -12, 0), (2, -8, -2), (-4, -5, -2), (-6, -4, 0),
    (-6, 0, 0), (-6, 8, -2), (-6, 14, -2), (-2, 14, 2), (-2, 8, 2), (-2, 0, 0),
@@ -57,7 +59,11 @@ noncomputable def toR3 (p : IntPoint) : R3 :=
   ext i
   fin_cases i <;> simp [toR3, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Explicit source-shaped closed template for `RR(+, 0, 0)`. -/
+/-- Explicit source-shaped closed template for `RR(+, 0, 0)`.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, Supplementary
+Fig. S3. Exact rational polygonal coordinates are derived here. -/
 noncomputable def rrPosZeroZero : PLKnot where
   vertices := rrVertices.map toR3
   three_le := by decide
@@ -178,7 +184,9 @@ theorem plCurve_eq_lineMap {t : ℝ}
       Int.cast_zero, mul_zero, sub_zero, lineMap_apply_module, List.getElem_map, finish,
       Nat.mod_eq_of_lt hk, k]
 
-/-- The 34-vertex `RR(+, 0, 0)` template is an embedded closed polygonal knot. -/
+/-- The 34-vertex `RR(+, 0, 0)` template is an embedded closed polygonal knot.
+
+Source: derived here. -/
 theorem rrPosZeroZero_isSimple : rrPosZeroZero.IsSimple := by
   intro s t hs ht heq
   change s ∈ Set.Ico (0 : ℝ) (rrVertices.length : ℝ) at hs
@@ -188,17 +196,25 @@ theorem rrPosZeroZero_isSimple : rrPosZeroZero.IsSimple := by
   obtain ⟨rfl, rfl⟩ := edge_parameters_eq hu hv (hi.symm.trans (heq.trans hj))
   exact hs.trans ht.symm
 
-/-- Clamp a real number to a closed interval. -/
+/-- Clamp a real number to a closed interval.
+
+Source: derived here. -/
 def clamp (lo hi x : ℝ) : ℝ := max lo (min hi x)
 
-/-- Height cutoff for the Figure S24 hook shear. -/
+/-- Height cutoff for the Figure S24 hook shear.
+
+Source: derived here. -/
 def hookBeta (y : ℝ) : ℝ := clamp 0 1 (y - 2)
 
-/-- Odd depth cutoff which fixes the shallow red band and acts on the deep green band. -/
+/-- Odd depth cutoff which fixes the shallow red band and acts on the deep green band.
+
+Source: derived here. -/
 noncomputable def hookSigma (z : ℝ) : ℝ :=
   clamp (-(5 / 2)) (5 / 2) z - clamp (-(3 / 2)) (3 / 2) z
 
-/-- Horizontal displacement in the Figure S24 hook turn. -/
+/-- Horizontal displacement in the Figure S24 hook turn.
+
+Source: derived here. -/
 noncomputable def hookDisplacement (p : ℝ × ℝ) : ℝ := -2 * hookBeta p.1 * hookSigma p.2
 
 private theorem continuous_clamp (lo hi : ℝ) : Continuous (clamp lo hi) := by
@@ -248,11 +264,15 @@ private theorem hookSigma_eq_one {z : ℝ} (h : 5 / 2 ≤ z) : hookSigma z = 1 :
     min_eq_left (by linarith), max_eq_right (by linarith)]
   ring
 
-/-- The explicit ambient shear turning the right-hand `R` loop of the special template into `L`. -/
+/-- The explicit ambient shear turning the right-hand `R` loop of the special template into `L`.
+
+Source: derived here. -/
 noncomputable def hookTurn : TopAmbientIsotopy :=
   TopAmbientIsotopy.horizontalShear hookDisplacement continuous_hookDisplacement
 
-/-- The 34 vertices of `RL(+, 0, -1)`, with coordinates doubled. -/
+/-- The 34 vertices of `RL(+, 0, -1)`, with coordinates doubled.
+
+Source: derived here. -/
 def rlVertices : List IntPoint :=
   [(10, -12, 0), (2, -8, -2), (-4, -5, -2), (-6, -4, 0),
    (-6, 0, 0), (-6, 8, -2), (-6, 14, -2), (-2, 14, 2), (-2, 8, 2), (-2, 0, 0),
@@ -263,7 +283,12 @@ def rlVertices : List IntPoint :=
    (6, -4, 0), (2, -5, 2), (-6, -7, 2), (-10, -8, 0),
    (-14, -8, 0), (-14, 10, 0), (14, 10, 0), (14, -12, 0)]
 
-/-- Explicit source-shaped closed template for `RL(+, 0, -1)`. -/
+/-- Explicit source-shaped closed template for `RL(+, 0, -1)`.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix
+Fig. S24 (the `RL(+, a, b - 1)` template at `a = b = 0`), p. 10. Exact rational polygonal
+coordinates are derived here. -/
 noncomputable def rlPosZeroNegOne : PLKnot where
   vertices := rlVertices.map toR3
   three_le := by decide

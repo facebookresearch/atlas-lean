@@ -30,7 +30,9 @@ open MathlibExt.Geometry.Euclidean.Ropelength
 
 namespace MathlibExt.Topology.Knot.Euclidean
 
-/-- Rotation of Euclidean three-space through angle `θ` around the first coordinate axis. -/
+/-- Rotation of Euclidean three-space through angle `θ` around the first coordinate axis.
+
+Source: derived here. -/
 noncomputable def rotateAroundFirstAxis (θ : ℝ) (p : R3) : R3 :=
   WithLp.toLp 2 ![p 0,
     Real.cos θ * p 1 - Real.sin θ * p 2,
@@ -57,18 +59,24 @@ noncomputable def rotateAroundFirstAxis (θ : ℝ) (p : R3) : R3 :=
     simp [rotateAroundFirstAxis, PiLp.toLp_apply, Real.cos_add, Real.sin_add] <;> ring
 
 /-- Rotation through a smoothly position-dependent angle. At time `t`, the plane with first
-coordinate `x` rotates through angle `t * φ x`. -/
+coordinate `x` rotates through angle `t * φ x`.
+
+Source: derived here. -/
 noncomputable def axialTwistMap (φ : ℝ → ℝ) (t : ℝ) (p : R3) : R3 :=
   rotateAroundFirstAxis (t * φ (p 0)) p
 
-/-- Every axial twist fixes its rotation axis pointwise. -/
+/-- Every axial twist fixes its rotation axis pointwise.
+
+Source: derived here. -/
 theorem axialTwistMap_eq_self_of_onAxis (φ : ℝ → ℝ) (t : ℝ) (p : R3)
     (hy : p 1 = 0) (hz : p 2 = 0) : axialTwistMap φ t p = p := by
   ext i
   fin_cases i <;> simp [axialTwistMap, rotateAroundFirstAxis, PiLp.toLp_apply, hy, hz]
 
 /-- The axial-twist map is jointly smooth in time and position when its angle profile is
-smooth. -/
+smooth.
+
+Source: derived here. -/
 theorem contDiff_uncurry_axialTwistMap (φ : ℝ → ℝ)
     (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) :
     ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry (axialTwistMap φ)) := by
@@ -86,7 +94,9 @@ theorem contDiff_uncurry_axialTwistMap (φ : ℝ → ℝ)
 
 /-- **Axial twist ambient isotopy.** For a smooth angle profile `φ : ℝ → ℝ`, rotate the plane
 with first coordinate `x` through angle `t * φ x` at time `t`. The inverse rotates it through the
-negative angle. -/
+negative angle.
+
+Source: derived here. -/
 noncomputable def AmbientIsotopy.axialTwist (φ : ℝ → ℝ)
     (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) : AmbientIsotopy where
   H := axialTwistMap φ
@@ -113,7 +123,9 @@ noncomputable def AmbientIsotopy.axialTwist (φ : ℝ → ℝ)
     funext p
     simp [axialTwistMap]
 
-/-- The ambient half-turn around the first coordinate axis. -/
+/-- The ambient half-turn around the first coordinate axis.
+
+Source: derived here. -/
 noncomputable def AmbientIsotopy.halfTurn : AmbientIsotopy :=
   AmbientIsotopy.axialTwist (fun _ => Real.pi) contDiff_const
 
@@ -121,7 +133,9 @@ noncomputable def AmbientIsotopy.halfTurn : AmbientIsotopy :=
     AmbientIsotopy.halfTurn.H 1 p = rotateAroundFirstAxis Real.pi p := by
   simp [AmbientIsotopy.halfTurn, AmbientIsotopy.axialTwist, axialTwistMap]
 
-/-- Reflection through the plane spanned by the first two coordinate axes. -/
+/-- Reflection through the plane spanned by the first two coordinate axes.
+
+Source: derived here. -/
 noncomputable def reflectThird (p : R3) : R3 :=
   WithLp.toLp 2 ![p 0, p 1, -p 2]
 
@@ -130,7 +144,9 @@ noncomputable def reflectThird (p : R3) : R3 :=
   ext i
   fin_cases i <;> simp [reflectThird, PiLp.toLp_apply]
 
-/-- Reflection through the first-two-coordinate plane is smooth. -/
+/-- Reflection through the first-two-coordinate plane is smooth.
+
+Source: derived here. -/
 theorem contDiff_reflectThird : ContDiff ℝ (⊤ : ℕ∞) reflectThird := by
   apply (contDiff_piLp 2).2
   intro i
@@ -143,7 +159,9 @@ theorem contDiff_reflectThird : ContDiff ℝ (⊤ : ℕ∞) reflectThird := by
     fun_prop
 
 /-- The mirror image of a parametrized knot under reflection through the plane spanned by the
-first two coordinate axes. -/
+first two coordinate axes.
+
+Source: derived here. -/
 noncomputable def ParametrizedKnot.mirror (K : ParametrizedKnot) : ParametrizedKnot where
   curve := reflectThird ∘ K.curve
   smooth := contDiff_reflectThird.comp K.smooth
@@ -185,14 +203,18 @@ noncomputable def ParametrizedKnot.mirror (K : ParametrizedKnot) : ParametrizedK
 
 /-- A compactly supported half-turn around the first coordinate axis. The planes whose first
 coordinates lie in the closed inner ball are turned through `π` at time one, while planes outside
-the outer ball are fixed throughout the isotopy. -/
+the outer ball are fixed throughout the isotopy.
+
+Source: derived here. -/
 noncomputable def AmbientIsotopy.compactAxialTurn (c rIn rOut : ℝ)
     (hrIn : 0 < rIn) (hradii : rIn < rOut) : AmbientIsotopy := by
   let b : ContDiffBump c := ⟨rIn, rOut, hrIn, hradii⟩
   exact AmbientIsotopy.axialTwist (fun x => Real.pi * b x)
     (contDiff_const.mul b.contDiff)
 
-/-- The compact axial turn is the identity outside its outer slab. -/
+/-- The compact axial turn is the identity outside its outer slab.
+
+Source: derived here. -/
 theorem AmbientIsotopy.compactAxialTurn_eq_self_of_le_dist
     (c rIn rOut : ℝ) (hrIn : 0 < rIn) (hradii : rIn < rOut)
     (t : ℝ) (p : R3) (hp : rOut ≤ dist (p 0) c) :
@@ -202,7 +224,9 @@ theorem AmbientIsotopy.compactAxialTurn_eq_self_of_le_dist
   change axialTwistMap (fun x => Real.pi * b x) t p = p
   simp [axialTwistMap, hb]
 
-/-- At time one, the compact axial turn is a half-turn on its inner slab. -/
+/-- At time one, the compact axial turn is a half-turn on its inner slab.
+
+Source: derived here. -/
 theorem AmbientIsotopy.compactAxialTurn_one_eq_rotate_of_mem_closedBall
     (c rIn rOut : ℝ) (hrIn : 0 < rIn) (hradii : rIn < rOut)
     (p : R3) (hp : p 0 ∈ Metric.closedBall c rIn) :
@@ -213,7 +237,9 @@ theorem AmbientIsotopy.compactAxialTurn_one_eq_rotate_of_mem_closedBall
   change axialTwistMap (fun x => Real.pi * b x) 1 p = rotateAroundFirstAxis Real.pi p
   simp [axialTwistMap, hb]
 
-/-- The compact axial turn fixes its axis pointwise, including the attaching arcs of a loop. -/
+/-- The compact axial turn fixes its axis pointwise, including the attaching arcs of a loop.
+
+Source: derived here. -/
 theorem AmbientIsotopy.compactAxialTurn_eq_self_of_onAxis
     (c rIn rOut : ℝ) (hrIn : 0 < rIn) (hradii : rIn < rOut)
     (t : ℝ) (p : R3) (hy : p 1 = 0) (hz : p 2 = 0) :
@@ -222,7 +248,9 @@ theorem AmbientIsotopy.compactAxialTurn_eq_self_of_onAxis
   change axialTwistMap (fun x => Real.pi * b x) t p = p
   exact axialTwistMap_eq_self_of_onAxis _ _ _ hy hz
 
-/-- The image of a parametrized knot under one time-slice of an ambient isotopy. -/
+/-- The image of a parametrized knot under one time-slice of an ambient isotopy.
+
+Source: derived here. -/
 noncomputable def ParametrizedKnot.ambientImage (K : ParametrizedKnot)
     (Φ : AmbientIsotopy) (s : ℝ) : ParametrizedKnot where
   curve := Φ.H s ∘ K.curve
@@ -266,7 +294,9 @@ noncomputable def ParametrizedKnot.ambientImage (K : ParametrizedKnot)
     rw [hcurves, himage_zero, map_zero] at hback_deriv
     exact K.immersion t hback_deriv
 
-/-- A knot is isotopic to its image under the final time-slice of an ambient isotopy. -/
+/-- A knot is isotopic to its image under the final time-slice of an ambient isotopy.
+
+Source: derived here. -/
 theorem ParametrizedKnot.isotopic_ambientImage (K : ParametrizedKnot)
     (Φ : AmbientIsotopy) : K.Isotopic (K.ambientImage Φ 1) := by
   refine ⟨Φ, CircleReparam.id, ?_⟩

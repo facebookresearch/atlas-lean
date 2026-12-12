@@ -26,7 +26,9 @@ exchange the two loop-flipping template loops.
 
 namespace MathlibExt.Topology.ConwayKnotShared.KnotTheory
 
-/-- Identity topological ambient isotopy of Euclidean three-space. -/
+/-- Identity topological ambient isotopy of Euclidean three-space.
+
+Source: derived here. -/
 def TopAmbientIsotopy.id : TopAmbientIsotopy where
   H := fun _ => _root_.id
   Hinv := fun _ => _root_.id
@@ -36,7 +38,9 @@ def TopAmbientIsotopy.id : TopAmbientIsotopy where
   inv_right := fun _ _ => rfl
   start := rfl
 
-/-- Reverse a topological ambient isotopy by exchanging its forward and inverse maps. -/
+/-- Reverse a topological ambient isotopy by exchanging its forward and inverse maps.
+
+Source: derived here. -/
 def TopAmbientIsotopy.symm (Φ : TopAmbientIsotopy) : TopAmbientIsotopy where
   H := Φ.Hinv
   Hinv := Φ.H
@@ -50,7 +54,9 @@ def TopAmbientIsotopy.symm (Φ : TopAmbientIsotopy) : TopAmbientIsotopy where
     rw [Φ.start] at h
     exact h
 
-/-- Compose two topological ambient isotopies at equal time parameters. -/
+/-- Compose two topological ambient isotopies at equal time parameters.
+
+Source: derived here. -/
 def TopAmbientIsotopy.comp (Φ Ψ : TopAmbientIsotopy) : TopAmbientIsotopy where
   H := fun t p => Ψ.H t (Φ.H t p)
   Hinv := fun t p => Φ.Hinv t (Ψ.Hinv t p)
@@ -66,13 +72,17 @@ def TopAmbientIsotopy.comp (Φ Ψ : TopAmbientIsotopy) : TopAmbientIsotopy where
     funext p
     simp [Φ.start, Ψ.start]
 
-/-- Unoriented topological ambient isotopy of subsets is reflexive. -/
+/-- Unoriented topological ambient isotopy of subsets is reflexive.
+
+Source: derived here. -/
 theorem Set.UnorientedTopAmbIsotopic.refl (A : Set R3) :
     Set.UnorientedTopAmbIsotopic A A := by
   refine ⟨TopAmbientIsotopy.id, ?_⟩
   simp [TopAmbientIsotopy.id]
 
-/-- Unoriented topological ambient isotopy of subsets is symmetric. -/
+/-- Unoriented topological ambient isotopy of subsets is symmetric.
+
+Source: derived here. -/
 theorem Set.UnorientedTopAmbIsotopic.symm {A B : Set R3}
     (h : Set.UnorientedTopAmbIsotopic A B) : Set.UnorientedTopAmbIsotopic B A := by
   obtain ⟨Φ, rfl⟩ := h
@@ -85,7 +95,9 @@ theorem Set.UnorientedTopAmbIsotopic.symm {A B : Set R3}
   · intro hp
     exact ⟨Φ.H 1 p, ⟨p, hp, rfl⟩, Φ.inv_left 1 p⟩
 
-/-- Unoriented topological ambient isotopy of subsets is transitive. -/
+/-- Unoriented topological ambient isotopy of subsets is transitive.
+
+Source: derived here. -/
 theorem Set.UnorientedTopAmbIsotopic.trans {A B C : Set R3}
     (hAB : Set.UnorientedTopAmbIsotopic A B) (hBC : Set.UnorientedTopAmbIsotopic B C) :
     Set.UnorientedTopAmbIsotopic A C := by
@@ -98,7 +110,9 @@ theorem Set.UnorientedTopAmbIsotopic.trans {A B C : Set R3}
 
 /-- Conjugate an ambient isotopy by a continuous involution of Euclidean three-space. Although the
 involution itself need not be isotopic to the identity, its conjugation of an isotopy again starts
-at the identity. -/
+at the identity.
+
+Source: derived here. -/
 def TopAmbientIsotopy.conjugateInvolution (Φ : TopAmbientIsotopy) (ρ : R3 → R3)
     (hρ : Function.Involutive ρ) (hρc : Continuous ρ) : TopAmbientIsotopy where
   H := fun t p => ρ (Φ.H t (ρ p))
@@ -119,7 +133,9 @@ def TopAmbientIsotopy.conjugateInvolution (Φ : TopAmbientIsotopy) (ρ : R3 → 
     rw [Φ.start]
     exact hρ p
 
-/-- Applying a continuous involution to two isotopic subsets preserves their unoriented isotopy. -/
+/-- Applying a continuous involution to two isotopic subsets preserves their unoriented isotopy.
+
+Source: derived here. -/
 theorem Set.UnorientedTopAmbIsotopic.image_involution {A B : Set R3}
     (h : Set.UnorientedTopAmbIsotopic A B) (ρ : R3 → R3)
     (hρ : Function.Involutive ρ) (hρc : Continuous ρ) :
@@ -142,7 +158,9 @@ theorem Set.UnorientedTopAmbIsotopic.image_involution {A B : Set R3}
     change ρ (Φ.H 1 (ρ (ρ r))) = ρ (Φ.H 1 r)
     rw [hρ r]
 
-/-- Reflection in the projection plane, fixing the first two coordinates and negating depth. -/
+/-- Reflection in the projection plane, fixing the first two coordinates and negating depth.
+
+Source: derived here. -/
 noncomputable def reflectDepth (p : R3) : R3 :=
   WithLp.toLp 2 ![p 0, p 1, -p 2]
 
@@ -159,41 +177,57 @@ noncomputable def reflectDepth (p : R3) : R3 :=
   ext i
   fin_cases i <;> simp
 
-/-- Reflection in the projection plane is continuous. -/
+/-- Reflection in the projection plane is continuous.
+
+Source: derived here. -/
 theorem continuous_reflectDepth : Continuous reflectDepth := by
   change Continuous (fun p : R3 => WithLp.toLp 2 ![p 0, p 1, -p 2])
   fun_prop
 
-/-- Reflection transports an unoriented ambient isotopy by conjugation. -/
+/-- Reflection transports an unoriented ambient isotopy by conjugation.
+
+Source: derived here. -/
 theorem Set.UnorientedTopAmbIsotopic.image_reflectDepth {A B : Set R3}
     (h : Set.UnorientedTopAmbIsotopic A B) :
     Set.UnorientedTopAmbIsotopic (reflectDepth '' A) (reflectDepth '' B) :=
   h.image_involution reflectDepth reflectDepth_reflectDepth continuous_reflectDepth
 
 /-- Unoriented ambient isotopy of piecewise-linear knots, defined at the level of their image
-subsets of Euclidean three-space. -/
+subsets of Euclidean three-space.
+
+Source: derived here. -/
 def PLKnot.Isotopic (K L : PLKnot) : Prop :=
   Set.UnorientedTopAmbIsotopic K.image L.image
 
-/-- Unoriented PL-knot isotopy is reflexive. -/
+/-- Unoriented PL-knot isotopy is reflexive.
+
+Source: derived here. -/
 theorem PLKnot.Isotopic.refl (K : PLKnot) : K.Isotopic K :=
   Set.UnorientedTopAmbIsotopic.refl K.image
 
-/-- Unoriented PL-knot isotopy is symmetric. -/
+/-- Unoriented PL-knot isotopy is symmetric.
+
+Source: derived here. -/
 theorem PLKnot.Isotopic.symm {K L : PLKnot} (h : K.Isotopic L) : L.Isotopic K :=
   Set.UnorientedTopAmbIsotopic.symm h
 
-/-- Unoriented PL-knot isotopy is transitive. -/
+/-- Unoriented PL-knot isotopy is transitive.
+
+Source: derived here. -/
 theorem PLKnot.Isotopic.trans {K L M : PLKnot} (hKL : K.Isotopic L) (hLM : L.Isotopic M) :
     K.Isotopic M :=
   Set.UnorientedTopAmbIsotopic.trans hKL hLM
 
-/-- Cyclic successor of a vertex index in a nonempty list. -/
+/-- Cyclic successor of a vertex index in a nonempty list.
+
+Source: derived here. -/
 def nextIndex {α : Type*} (vertices : List α) (i : Fin vertices.length) :
     Fin vertices.length :=
   ⟨(i.val + 1) % vertices.length, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
 
-/-- On one half-open period, a polygonal curve lies on a unique indexed half-open edge. -/
+/-- On one half-open period, a polygonal curve lies on a unique indexed half-open edge.
+
+Source: derived here. -/
 theorem plCurve_eq_lineMap_of_mem (vertices : List R3) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) (vertices.length : ℝ)) :
     ∃ i : Fin vertices.length, ∃ u ∈ Set.Ico (0 : ℝ) 1,
@@ -230,7 +264,9 @@ private theorem edge_parameters_unique {i j : ℕ} {u v : ℝ}
       exact (by linarith [hu.1, hv.2] : False).elim
 
 /-- The polygonal parametrization agrees with the indexed affine edge at an explicit half-open
-edge parameter. -/
+edge parameter.
+
+Source: derived here. -/
 theorem plCurve_eq_lineMap_of_index (vertices : List R3) (i : Fin vertices.length) {u : ℝ}
     (hu : u ∈ Set.Ico (0 : ℝ) 1) :
     plCurve vertices ((i.val : ℝ) + u) =
@@ -249,7 +285,9 @@ theorem plCurve_eq_lineMap_of_index (vertices : List R3) (i : Fin vertices.lengt
   exact hcurve
 
 /-- A closed polygon is simple once its half-open cyclic edge parametrizations are pairwise
-injective. -/
+injective.
+
+Source: derived here. -/
 theorem PLKnot.isSimple_of_edge_parameters_eq (K : PLKnot)
     (h : ∀ (i j : Fin K.vertices.length) (u v : ℝ),
       u ∈ Set.Ico (0 : ℝ) 1 → v ∈ Set.Ico (0 : ℝ) 1 →
@@ -264,12 +302,16 @@ theorem PLKnot.isSimple_of_edge_parameters_eq (K : PLKnot)
   subst v
   exact hsu.trans htv.symm
 
-/-- The geometric union of the closed edges of a cyclic vertex list. -/
+/-- The geometric union of the closed edges of a cyclic vertex list.
+
+Source: derived here. -/
 def polylineImage (vertices : List R3) : Set R3 :=
   {p | ∃ i : Fin vertices.length, ∃ u ∈ Set.Icc (0 : ℝ) 1,
     p = AffineMap.lineMap (vertices.get i) (vertices.get (nextIndex vertices i)) u}
 
-/-- The half-open parametrization of a nonempty closed polygon traces precisely its closed edges. -/
+/-- The half-open parametrization of a nonempty closed polygon traces precisely its closed edges.
+
+Source: derived here. -/
 theorem plCurve_image_eq_polylineImage (vertices : List R3) :
     plCurve vertices '' Set.Ico (0 : ℝ) (vertices.length : ℝ) = polylineImage vertices := by
   ext p
@@ -325,7 +367,9 @@ private theorem polylineImage_rotate_subset (vertices : List R3) (n : ℕ) :
     exact congrArg vertices.get hnextIndex
   exact ⟨j, u, hu, by rw [hfirst, hsecond]⟩
 
-/-- Cyclic rotation of a nonempty vertex list does not change its geometric polygonal image. -/
+/-- Cyclic rotation of a nonempty vertex list does not change its geometric polygonal image.
+
+Source: derived here. -/
 theorem polylineImage_rotate (vertices : List R3) (n : ℕ) :
     polylineImage (vertices.rotate n) = polylineImage vertices := by
   by_cases hnil : vertices = []
@@ -387,21 +431,27 @@ private theorem polylineImage_reverse_subset (vertices : List R3) :
   simp [AffineMap.lineMap_apply_module, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   ring
 
-/-- Reversing a nonempty vertex list does not change its geometric polygonal image. -/
+/-- Reversing a nonempty vertex list does not change its geometric polygonal image.
+
+Source: derived here. -/
 theorem polylineImage_reverse (vertices : List R3) :
     polylineImage vertices.reverse = polylineImage vertices := by
   apply Set.Subset.antisymm (polylineImage_reverse_subset vertices)
   have hsubset := polylineImage_reverse_subset vertices.reverse
   simpa using hsubset
 
-/-- Cyclic rotation of a vertex list preserves the image of its closed polygonal parametrization. -/
+/-- Cyclic rotation of a vertex list preserves the image of its closed polygonal parametrization.
+
+Source: derived here. -/
 theorem plCurve_image_rotate (vertices : List R3) (n : ℕ) :
     plCurve (vertices.rotate n) '' Set.Ico (0 : ℝ) ((vertices.rotate n).length : ℝ) =
       plCurve vertices '' Set.Ico (0 : ℝ) (vertices.length : ℝ) := by
   rw [plCurve_image_eq_polylineImage, plCurve_image_eq_polylineImage,
     polylineImage_rotate]
 
-/-- Reversing a vertex list preserves the image of its closed polygonal parametrization. -/
+/-- Reversing a vertex list preserves the image of its closed polygonal parametrization.
+
+Source: derived here. -/
 theorem plCurve_image_reverse (vertices : List R3) :
     plCurve vertices.reverse '' Set.Ico (0 : ℝ) (vertices.reverse.length : ℝ) =
       plCurve vertices '' Set.Ico (0 : ℝ) (vertices.length : ℝ) := by
@@ -409,7 +459,9 @@ theorem plCurve_image_reverse (vertices : List R3) :
     polylineImage_reverse]
 
 /-- An edgewise affine map of closed vertex lists commutes with their polygonal parametrizations on
-one period. The target list may use different vertices but must have the same length. -/
+one period. The target list may use different vertices but must have the same length.
+
+Source: derived here. -/
 theorem plCurve_map_of_edges (source target : List R3) (f : R3 → R3)
     (hlen : target.length = source.length)
     (hedge : ∀ (i : Fin source.length) (u : ℝ), u ∈ Set.Ico (0 : ℝ) 1 →
@@ -436,7 +488,9 @@ theorem plCurve_map_of_edges (source target : List R3) (f : R3 → R3)
     _ = plCurve target t := htgt.symm
 
 /-- Horizontal shear which fixes the second and third coordinates. The displacement may depend on
-those fixed coordinates. -/
+those fixed coordinates.
+
+Source: derived here. -/
 noncomputable def horizontalShearMap (d : ℝ × ℝ → ℝ) (t : ℝ) (p : R3) : R3 :=
   WithLp.toLp 2 ![p 0 + t * d (p 1, p 2), p 1, p 2]
 
@@ -448,7 +502,9 @@ noncomputable def horizontalShearMap (d : ℝ × ℝ → ℝ) (t : ℝ) (p : R3)
     horizontalShearMap d t p 2 = p 2 := by
   simp [horizontalShearMap, PiLp.toLp_apply]
 
-/-- Horizontal shearing by a continuous displacement function is a topological ambient isotopy. -/
+/-- Horizontal shearing by a continuous displacement function is a topological ambient isotopy.
+
+Source: derived here. -/
 noncomputable def TopAmbientIsotopy.horizontalShear (d : ℝ × ℝ → ℝ)
     (hd : Continuous d) : TopAmbientIsotopy where
   H := horizontalShearMap d
@@ -474,7 +530,9 @@ noncomputable def TopAmbientIsotopy.horizontalShear (d : ℝ × ℝ → ℝ)
     ext i
     fin_cases i <;> simp [horizontalShearMap, PiLp.toLp_apply]
 
-/-- Rescale depth by the positive factor `exp (t * ℓ(x,y))`, fixing the planar projection. -/
+/-- Rescale depth by the positive factor `exp (t * ℓ(x,y))`, fixing the planar projection.
+
+Source: derived here. -/
 noncomputable def depthScaleMap (ℓ : ℝ × ℝ → ℝ) (t : ℝ) (p : R3) : R3 :=
   WithLp.toLp 2 ![p 0, p 1, Real.exp (t * ℓ (p 0, p 1)) * p 2]
 
@@ -486,7 +544,9 @@ noncomputable def depthScaleMap (ℓ : ℝ × ℝ → ℝ) (t : ℝ) (p : R3) : 
     depthScaleMap ℓ t p 1 = p 1 := by
   simp [depthScaleMap, PiLp.toLp_apply]
 
-/-- A continuous position-dependent positive depth rescaling is a topological ambient isotopy. -/
+/-- A continuous position-dependent positive depth rescaling is a topological ambient isotopy.
+
+Source: derived here. -/
 noncomputable def TopAmbientIsotopy.depthScale (ℓ : ℝ × ℝ → ℝ)
     (hℓ : Continuous ℓ) : TopAmbientIsotopy where
   H := depthScaleMap ℓ
@@ -526,7 +586,9 @@ noncomputable def TopAmbientIsotopy.depthScale (ℓ : ℝ × ℝ → ℝ)
     ext i
     fin_cases i <;> simp [depthScaleMap, PiLp.toLp_apply]
 
-/-- Rotation about the vertical line through `(c, 0, 0)`, parallel to the second coordinate axis. -/
+/-- Rotation about the vertical line through `(c, 0, 0)`, parallel to the second coordinate axis.
+
+Source: derived here. -/
 noncomputable def verticalRotationMap (c : ℝ) (t : ℝ) (p : R3) : R3 :=
   WithLp.toLp 2 ![
     c + Real.cos (t * Real.pi) * (p 0 - c) - Real.sin (t * Real.pi) * p 2,
@@ -554,7 +616,9 @@ noncomputable def verticalRotationMap (c : ℝ) (t : ℝ) (p : R3) : R3 :=
   fin_cases i <;>
     simp [verticalRotationMap, PiLp.toLp_apply, add_mul, Real.cos_add, Real.sin_add] <;> ring
 
-/-- Vertical rotation through `tπ` is a topological ambient isotopy. -/
+/-- Vertical rotation through `tπ` is a topological ambient isotopy.
+
+Source: derived here. -/
 noncomputable def TopAmbientIsotopy.verticalRotation (c : ℝ) : TopAmbientIsotopy where
   H := verticalRotationMap c
   Hinv := verticalRotationMap c ∘ Neg.neg

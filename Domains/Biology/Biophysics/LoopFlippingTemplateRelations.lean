@@ -27,7 +27,9 @@ namespace Domains.Biology.Biophysics.LoopFlippingSymmetries.TemplateFamily
 open MathlibExt.Topology.ConwayKnotShared.KnotTheory
 open TemplateGeometry
 
-/-- Reflection reverses the sign of every source twist box. -/
+/-- Reflection reverses the sign of every source twist box.
+
+Source: derived here. -/
 @[simp] theorem boxPositive_reflect (l : Loop) :
     boxPositive l.reflect = !(boxPositive l) := by
   obtain ⟨s, a⟩ := l
@@ -45,7 +47,9 @@ open TemplateGeometry
     · have hz : 1 ≤ -a := by omega
       simp [h, hz]
 
-/-- Reflection preserves whether the separate Figure S24 zone contains a crossing. -/
+/-- Reflection preserves whether the separate Figure S24 zone contains a crossing.
+
+Source: derived here. -/
 @[simp] theorem zoneCrosses_reflect (l : Loop) : zoneCrosses l.reflect = zoneCrosses l := by
   obtain ⟨s, a⟩ := l
   cases s
@@ -58,11 +62,15 @@ open TemplateGeometry
     simp only [Loop.reflect] at hb
     simpa only [Loop.reflect, zoneCrosses] using hb
 
-/-- Reflection preserves the total number of lane changes. -/
+/-- Reflection preserves the total number of lane changes.
+
+Source: derived here. -/
 @[simp] theorem topStep_reflect (l : Loop) : topStep l.reflect = topStep l := by
   simp [topStep]
 
-/-- Reflection negates the depth of every tracked strand. -/
+/-- Reflection negates the depth of every tracked strand.
+
+Source: derived here. -/
 @[simp] theorem strandDepth_reflect (l : Loop) (opposite : Bool) (k : ℕ) :
     strandDepth l.reflect opposite k = -strandDepth l opposite k := by
   simp only [strandDepth, boxPositive_reflect]
@@ -97,23 +105,31 @@ open TemplateGeometry
     reflectDepth (legTop l opposite) = legTop l.reflect opposite := by
   simp [legTop]
 
-/-- Reflection acts pointwise on each lower twist-box path. -/
+/-- Reflection acts pointwise on each lower twist-box path.
+
+Source: derived here. -/
 theorem reflectDepth_columnCore (l : Loop) (opposite : Bool) :
     (columnCore l opposite).map reflectDepth = columnCore l.reflect opposite := by
   simp [columnCore, List.map_flatMap]
 
-/-- Reflection acts pointwise on each complete tracked strand. -/
+/-- Reflection acts pointwise on each complete tracked strand.
+
+Source: derived here. -/
 theorem reflectDepth_columnStrand (l : Loop) (opposite : Bool) :
     (columnStrand l opposite).map reflectDepth = columnStrand l.reflect opposite := by
   simp [columnStrand, reflectDepth_columnCore]
 
-/-- Reflection changes the canonical right cap into the reversed canonical left cap. -/
+/-- Reflection changes the canonical right cap into the reversed canonical left cap.
+
+Source: derived here. -/
 theorem reflectDepth_rightCap : rightCap.map reflectDepth = leftCap.reverse := by
   norm_num [rightCap, leftCap, hookTurn, TopAmbientIsotopy.horizontalShear,
     horizontalShearMap, hookDisplacement, hookBeta, hookSigma, clamp,
     BraidClosure.mkR3, reflectDepth, PiLp.toLp_apply]
 
-/-- Reflection changes the canonical left cap into the reversed canonical right cap. -/
+/-- Reflection changes the canonical left cap into the reversed canonical right cap.
+
+Source: derived here. -/
 theorem reflectDepth_leftCap : leftCap.map reflectDepth = rightCap.reverse := by
   norm_num [rightCap, leftCap, hookTurn, TopAmbientIsotopy.horizontalShear,
     horizontalShearMap, hookDisplacement, hookBeta, hookSigma, clamp,
@@ -135,7 +151,9 @@ private theorem decide_mod_two_zero_eq_not_one (n : ℕ) :
   rw [decide_mod_two_one_eq_not_zero]
   simp
 
-/-- Reflection reverses the selected traversal direction of the canonical cap. -/
+/-- Reflection reverses the selected traversal direction of the canonical cap.
+
+Source: derived here. -/
 @[simp] theorem capForward_reflect (l : Loop) : capForward l.reflect = !(capForward l) := by
   obtain ⟨s, a⟩ := l
   cases s
@@ -148,7 +166,9 @@ private theorem decide_mod_two_zero_eq_not_one (n : ℕ) :
     rw [topStep_reflect]
     exact decide_mod_two_zero_eq_not_one _
 
-/-- Reflection acts pointwise on the cap after its source traversal direction is selected. -/
+/-- Reflection acts pointwise on the cap after its source traversal direction is selected.
+
+Source: derived here. -/
 theorem reflectDepth_orientedCap (l : Loop) :
     (orientedCap l).map reflectDepth = orientedCap l.reflect := by
   obtain ⟨s, a⟩ := l
@@ -164,7 +184,9 @@ theorem reflectDepth_orientedCap (l : Loop) :
       simp [orientedCap, h, hreflect, loopCap, Loop.reflect,
         List.map_reverse, reflectDepth_leftCap]
 
-/-- Reflection acts pointwise on a complete right-column loop template. -/
+/-- Reflection acts pointwise on a complete right-column loop template.
+
+Source: derived here. -/
 theorem reflectDepth_rightColumn (l : Loop) :
     (rightColumn l).map reflectDepth = rightColumn l.reflect := by
   simp [rightColumn, List.map_append, List.map_tail, List.map_reverse,
@@ -177,7 +199,9 @@ theorem reflectDepth_rightColumn (l : Loop) :
   fin_cases i <;>
     simp [reflectDepth, halfTurn, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Reflection acts pointwise on a complete shallow left-column loop template. -/
+/-- Reflection acts pointwise on a complete shallow left-column loop template.
+
+Source: derived here. -/
 theorem reflectDepth_leftColumn (l : Loop) :
     (leftColumn l).map reflectDepth = leftColumn l.reflect := by
   simp only [leftColumn, List.map_reverse, List.map_map]
@@ -203,25 +227,33 @@ theorem reflectDepth_leftColumn (l : Loop) :
     lowerFrameY c.mirror = lowerFrameY c := by
   simp [lowerFrameY]
 
-/-- Reflection acts pointwise on the red lower frame. -/
+/-- Reflection acts pointwise on the red lower frame.
+
+Source: derived here. -/
 theorem reflectDepth_redFrame (c : Configuration) :
     (redFrame c).map reflectDepth = redFrame c.mirror := by
   simp only [redFrame, List.map_cons, List.map_nil]
   rw [lowerFrameY_mirror]
   simp [Configuration.mirror]
 
-/-- Reflection acts pointwise on the black lower frame. -/
+/-- Reflection acts pointwise on the black lower frame.
+
+Source: derived here. -/
 theorem reflectDepth_blackFrame (c : Configuration) :
     (blackFrame c).map reflectDepth = blackFrame c.mirror := by
   simp only [blackFrame, List.map_cons, List.map_nil]
   rw [lowerFrameY_mirror]
   simp [Configuration.mirror]
 
-/-- Reflection fixes the planar blue closing frame pointwise. -/
+/-- Reflection fixes the planar blue closing frame pointwise.
+
+Source: derived here. -/
 theorem reflectDepth_blueFrame : blueFrame.map reflectDepth = blueFrame := by
   simp [blueFrame]
 
-/-- Reflection of the projection plane is an exact vertex-list identity for the uniform family. -/
+/-- Reflection of the projection plane is an exact vertex-list identity for the uniform family.
+
+Source: derived here. -/
 theorem reflectDepth_closedTemplateVertices (c : Configuration) :
     (closedTemplateVertices c).map reflectDepth = closedTemplateVertices c.mirror := by
   simp only [closedTemplateVertices, List.map_append, List.map_cons, List.map_nil]
@@ -229,7 +261,9 @@ theorem reflectDepth_closedTemplateVertices (c : Configuration) :
     reflectDepth_blackFrame, reflectDepth_blueFrame, upperFrameY_mirror]
   simp [Configuration.mirror]
 
-/-- Reflection is affine on every Euclidean line segment. -/
+/-- Reflection is affine on every Euclidean line segment.
+
+Source: derived here. -/
 theorem reflectDepth_lineMap (p q : R3) (u : ℝ) :
     reflectDepth (AffineMap.lineMap p q u) =
       AffineMap.lineMap (reflectDepth p) (reflectDepth q) u := by
@@ -238,7 +272,9 @@ theorem reflectDepth_lineMap (p q : R3) (u : ℝ) :
     simp [reflectDepth, AffineMap.lineMap_apply_module, PiLp.toLp_apply,
       PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; ring
 
-/-- Reflection commutes with every polygonal parametrization in the uniform family. -/
+/-- Reflection commutes with every polygonal parametrization in the uniform family.
+
+Source: derived here. -/
 theorem reflectDepth_closedTemplate_plCurve (c : Configuration) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) ((closedTemplateVertices c).length : ℝ)) :
     reflectDepth (plCurve (closedTemplateVertices c) t) =
@@ -262,7 +298,12 @@ theorem reflectDepth_closedTemplate_plCurve (c : Configuration) {t : ℝ}
     exact reflectDepth_lineMap _ _ _
   · exact ht
 
-/-- Reflection of the projection plane carries each template image exactly to its mirror image. -/
+/-- Reflection of the projection plane carries each template image exactly to its mirror image.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, main text §4,
+Lemma 1, and SI Appendix §3, Proposition 1(3). The exact polygonal-image identity is derived
+here. -/
 theorem reflectDepth_closedTemplate_image (c : Configuration) :
     reflectDepth '' (closedTemplate c).image = (closedTemplate c.mirror).image := by
   have hlen : (closedTemplateVertices c.mirror).length =
@@ -289,21 +330,29 @@ theorem reflectDepth_closedTemplate_image (c : Configuration) :
     exact reflectDepth_closedTemplate_plCurve c htSource
 
 /-- Logarithmic depth factor used before the Figure S23 half-turn. It is zero on the lower frame,
-`log 3` on the shallow left column, and `-log 3` on the deep right column. -/
+`log 3` on the shallow left column, and `-log 3` on the deep right column.
+
+Source: derived here. -/
 noncomputable def exchangeLog (c : Configuration) (q : ℝ × ℝ) : ℝ :=
   -Real.log 3 * clamp (-1) 1 q.1 * clamp 0 1 (q.2 - upperFrameY c)
 
-/-- The Figure S23 logarithmic depth factor is continuous. -/
+/-- The Figure S23 logarithmic depth factor is continuous.
+
+Source: derived here. -/
 theorem continuous_exchangeLog (c : Configuration) : Continuous (exchangeLog c) := by
   unfold exchangeLog clamp
   fun_prop
 
-/-- Figure S23 first rescales depth by position and then rotates by a half-turn. -/
+/-- Figure S23 first rescales depth by position and then rotates by a half-turn.
+
+Source: derived here. -/
 noncomputable def exchangeTurn (c : Configuration) : TopAmbientIsotopy :=
   (TopAmbientIsotopy.depthScale (exchangeLog c) (continuous_exchangeLog c)).comp
     (TopAmbientIsotopy.verticalRotation 0)
 
-/-- On the right upper column, the Figure S23 logarithmic factor is `-log 3`. -/
+/-- On the right upper column, the Figure S23 logarithmic factor is `-log 3`.
+
+Source: derived here. -/
 theorem exchangeLog_of_right {c : Configuration} {p : R3}
     (hx : 1 ≤ p 0) (hy : upperFrameY c + 1 ≤ p 1) :
     exchangeLog c (p 0, p 1) = -Real.log 3 := by
@@ -312,7 +361,9 @@ theorem exchangeLog_of_right {c : Configuration} {p : R3}
     min_eq_left (by linarith), max_eq_right (by norm_num)]
   ring
 
-/-- On the left upper column, the Figure S23 logarithmic factor is `log 3`. -/
+/-- On the left upper column, the Figure S23 logarithmic factor is `log 3`.
+
+Source: derived here. -/
 theorem exchangeLog_of_left {c : Configuration} {p : R3}
     (hx : p 0 ≤ -1) (hy : upperFrameY c + 1 ≤ p 1) :
     exchangeLog c (p 0, p 1) = Real.log 3 := by
@@ -321,7 +372,9 @@ theorem exchangeLog_of_left {c : Configuration} {p : R3}
     min_eq_left (by linarith), max_eq_right (by norm_num)]
   ring
 
-/-- On and below the upper connector, the Figure S23 logarithmic factor vanishes. -/
+/-- On and below the upper connector, the Figure S23 logarithmic factor vanishes.
+
+Source: derived here. -/
 theorem exchangeLog_of_lower {c : Configuration} {p : R3}
     (hy : p 1 ≤ upperFrameY c) : exchangeLog c (p 0, p 1) = 0 := by
   have hclamp : clamp 0 1 (p 1 - upperFrameY c) = 0 := by
@@ -330,7 +383,9 @@ theorem exchangeLog_of_lower {c : Configuration} {p : R3}
   rw [exchangeLog, hclamp]
   ring
 
-/-- At time one, the Figure S23 depth scaling divides right-column depth by three. -/
+/-- At time one, the Figure S23 depth scaling divides right-column depth by three.
+
+Source: derived here. -/
 theorem depthScaleMap_exchange_right {c : Configuration} {p : R3}
     (hx : 1 ≤ p 0) (hy : upperFrameY c + 1 ≤ p 1) :
     depthScaleMap (exchangeLog c) 1 p = scaleDepth (1 / 3) p := by
@@ -342,7 +397,9 @@ theorem depthScaleMap_exchange_right {c : Configuration} {p : R3}
   · simp [depthScaleMap, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply, hlog,
       Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 3)]
 
-/-- At time one, the Figure S23 depth scaling triples left-column depth. -/
+/-- At time one, the Figure S23 depth scaling triples left-column depth.
+
+Source: derived here. -/
 theorem depthScaleMap_exchange_left {c : Configuration} {p : R3}
     (hx : p 0 ≤ -1) (hy : upperFrameY c + 1 ≤ p 1) :
     depthScaleMap (exchangeLog c) 1 p = scaleDepth 3 p := by
@@ -352,14 +409,18 @@ theorem depthScaleMap_exchange_left {c : Configuration} {p : R3}
     simp [depthScaleMap, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply, hlog,
       Real.exp_log (by norm_num : (0 : ℝ) < 3)]
 
-/-- At time one, the Figure S23 depth scaling fixes the lower frame. -/
+/-- At time one, the Figure S23 depth scaling fixes the lower frame.
+
+Source: derived here. -/
 theorem depthScaleMap_exchange_lower {c : Configuration} {p : R3}
     (hy : p 1 ≤ upperFrameY c) : depthScaleMap (exchangeLog c) 1 p = p := by
   have hlog := exchangeLog_of_lower hy
   ext i
   fin_cases i <;> simp [depthScaleMap, PiLp.toLp_apply, hlog]
 
-/-- The endpoint of the Figure S23 isotopy is depth scaling followed by the exact half-turn. -/
+/-- The endpoint of the Figure S23 isotopy is depth scaling followed by the exact half-turn.
+
+Source: derived here. -/
 theorem exchangeTurn_apply (c : Configuration) (p : R3) :
     (exchangeTurn c).H 1 p = halfTurn (depthScaleMap (exchangeLog c) 1 p) := by
   change verticalRotationMap 0 1 (depthScaleMap (exchangeLog c) 1 p) = _
@@ -375,7 +436,9 @@ theorem exchangeTurn_apply (c : Configuration) (p : R3) :
   unfold strandLane
   split <;> exact one_le_rightLane _
 
-/-- Every vertex of a right-column loop template lies in the right half-space `x ≥ 1`. -/
+/-- Every vertex of a right-column loop template lies in the right half-space `x ≥ 1`.
+
+Source: derived here. -/
 theorem rightColumn_x_lower {l : Loop} {p : R3} (hp : p ∈ rightColumn l) : 1 ≤ p 0 := by
   have core {opposite : Bool} {q : R3} (hq : q ∈ columnCore l opposite) : 1 ≤ q 0 := by
     simp only [columnCore, List.mem_append, List.mem_flatMap, List.mem_range] at hq
@@ -417,7 +480,9 @@ theorem rightColumn_x_lower {l : Loop} {p : R3} (hp : p ∈ rightColumn l) : 1 �
     · exact leftCapX (List.mem_reverse.mp hp')
   · exact strand (List.mem_reverse.mp (List.mem_of_mem_tail hp))
 
-/-- Every vertex of a right-column loop template lies above its bottom frame endpoint. -/
+/-- Every vertex of a right-column loop template lies above its bottom frame endpoint.
+
+Source: derived here. -/
 theorem rightColumn_y_lower {l : Loop} {p : R3} (hp : p ∈ rightColumn l) :
     1 - 2 * (boxSize l : ℝ) ≤ p 1 := by
   have hm : (0 : ℝ) ≤ boxSize l := by positivity
@@ -469,7 +534,9 @@ theorem rightColumn_y_lower {l : Loop} {p : R3} (hp : p ∈ rightColumn l) :
     · exact leftCapY (List.mem_reverse.mp hp')
   · exact strand (List.mem_reverse.mp (List.mem_of_mem_tail hp))
 
-/-- A right column whose box fits the common frame lies above the S23 cutoff band. -/
+/-- A right column whose box fits the common frame lies above the S23 cutoff band.
+
+Source: derived here. -/
 theorem rightColumn_above_exchangeCutoff (c : Configuration) (l : Loop)
     (hsize : boxSize l ≤ frameSize c) {p : R3} (hp : p ∈ rightColumn l) :
     upperFrameY c + 1 ≤ p 1 := by
@@ -478,7 +545,9 @@ theorem rightColumn_above_exchangeCutoff (c : Configuration) (l : Loop)
   simp only [upperFrameY]
   linarith
 
-/-- The Figure S23 endpoint sends a deep right column to the reverse of its shallow left column. -/
+/-- The Figure S23 endpoint sends a deep right column to the reverse of its shallow left column.
+
+Source: derived here. -/
 theorem exchangeTurn_rightColumn (c : Configuration) (l : Loop)
     (hsize : boxSize l ≤ frameSize c) :
     (rightColumn l).map ((exchangeTurn c).H 1) = (leftColumn l).reverse := by
@@ -495,7 +564,9 @@ theorem exchangeTurn_rightColumn (c : Configuration) (l : Loop)
   fin_cases i <;>
     simp [halfTurn, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- The Figure S23 endpoint sends a shallow left column to the reverse of its deep right column. -/
+/-- The Figure S23 endpoint sends a shallow left column to the reverse of its deep right column.
+
+Source: derived here. -/
 theorem exchangeTurn_leftColumn (c : Configuration) (l : Loop)
     (hsize : boxSize l ≤ frameSize c) :
     (leftColumn l).map ((exchangeTurn c).H 1) = (rightColumn l).reverse := by
@@ -525,12 +596,16 @@ theorem exchangeTurn_leftColumn (c : Configuration) (l : Loop)
     lowerFrameY c.exchange = lowerFrameY c := by
   simp [lowerFrameY]
 
-/-- The Figure S23 endpoint is the rigid half-turn on every point below its cutoff band. -/
+/-- The Figure S23 endpoint is the rigid half-turn on every point below its cutoff band.
+
+Source: derived here. -/
 theorem exchangeTurn_apply_of_lower (c : Configuration) (p : R3)
     (hy : p 1 ≤ upperFrameY c) : (exchangeTurn c).H 1 p = halfTurn p := by
   rw [exchangeTurn_apply, depthScaleMap_exchange_lower hy]
 
-/-- The Figure S23 endpoint is the rigid half-turn on the zero-depth projection plane. -/
+/-- The Figure S23 endpoint is the rigid half-turn on the zero-depth projection plane.
+
+Source: derived here. -/
 theorem exchangeTurn_apply_of_zeroDepth (c : Configuration) (x y : ℝ) :
     (exchangeTurn c).H 1 (BraidClosure.mkR3 x y 0) =
       halfTurn (BraidClosure.mkR3 x y 0) := by
@@ -551,7 +626,9 @@ private theorem blackFrame_below {c : Configuration} {p : R3} (hp : p ∈ blackF
   rcases hp with rfl | rfl | rfl | rfl | rfl <;>
     simp [lowerFrameY, BraidClosure.mkR3, PiLp.toLp_apply] <;> linarith
 
-/-- Figure S23 swaps the lower red and black half-frames and reverses their traversal. -/
+/-- Figure S23 swaps the lower red and black half-frames and reverses their traversal.
+
+Source: derived here. -/
 theorem exchangeTurn_redFrame (c : Configuration) :
     (redFrame c).map ((exchangeTurn c).H 1) = (blackFrame c.exchange).reverse := by
   calc
@@ -563,7 +640,9 @@ theorem exchangeTurn_redFrame (c : Configuration) :
       simp [redFrame, blackFrame, Configuration.exchange, halfTurn,
         lowerFrameY, upperFrameY, frameSize, max_comm, BraidClosure.mkR3]
 
-/-- Figure S23 swaps the lower black and red half-frames and reverses their traversal. -/
+/-- Figure S23 swaps the lower black and red half-frames and reverses their traversal.
+
+Source: derived here. -/
 theorem exchangeTurn_blackFrame (c : Configuration) :
     (blackFrame c).map ((exchangeTurn c).H 1) = (redFrame c.exchange).reverse := by
   calc
@@ -575,7 +654,9 @@ theorem exchangeTurn_blackFrame (c : Configuration) :
       simp [redFrame, blackFrame, Configuration.exchange, halfTurn,
         lowerFrameY, upperFrameY, frameSize, max_comm, BraidClosure.mkR3]
 
-/-- Figure S23 reverses the traversal of the blue zero-depth frame. -/
+/-- Figure S23 reverses the traversal of the blue zero-depth frame.
+
+Source: derived here. -/
 theorem exchangeTurn_blueFrame (c : Configuration) :
     blueFrame.map ((exchangeTurn c).H 1) = blueFrame.reverse := by
   simp only [blueFrame, List.map_cons, List.map_nil, List.reverse_cons,
@@ -604,7 +685,9 @@ private theorem exchangeTurn_connectors (c : Configuration) :
     fin_cases i <;> norm_num [halfTurn, BraidClosure.mkR3, PiLp.toLp_apply]
 
 /-- The Figure S23 endpoint reverses the closed polygonal traversal and cyclically moves the two
-blue-frame vertices to the end. -/
+blue-frame vertices to the end.
+
+Source: derived here. -/
 theorem exchangeTurn_closedTemplateVertices (c : Configuration) :
     (closedTemplateVertices c).map ((exchangeTurn c).H 1) =
       (closedTemplateVertices c.exchange).reverse.rotate 2 := by
@@ -620,7 +703,9 @@ theorem exchangeTurn_closedTemplateVertices (c : Configuration) :
   rw [List.rotate_eq_drop_append_take (by simp [blueFrame])]
   simp [List.reverse_append, blueFrame, Configuration.exchange]
 
-/-- Edgewise affinity of the Figure S23 endpoint homeomorphism. -/
+/-- Edgewise affinity of the Figure S23 endpoint homeomorphism.
+
+Source: derived here. -/
 def ExchangeAffine (c : Configuration) (p q : R3) : Prop :=
   ∀ u : ℝ, u ∈ Set.Ico (0 : ℝ) 1 →
     (exchangeTurn c).H 1 (AffineMap.lineMap p q u) =
@@ -634,7 +719,9 @@ private theorem halfTurn_lineMap (p q : R3) (u : ℝ) :
     simp [halfTurn, BraidClosure.mkR3, AffineMap.lineMap_apply_module,
       PiLp.toLp_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
 
-/-- The S23 endpoint is affine on an edge contained in the zero-depth plane. -/
+/-- The S23 endpoint is affine on an edge contained in the zero-depth plane.
+
+Source: derived here. -/
 theorem exchangeAffine_of_zeroDepth (c : Configuration) {p q : R3}
     (hp : p 2 = 0) (hq : q 2 = 0) : ExchangeAffine c p q := by
   intro u hu
@@ -649,7 +736,9 @@ theorem exchangeAffine_of_zeroDepth (c : Configuration) {p q : R3}
   rw [scaleZero _ hz, scaleZero p hp, scaleZero q hq]
   exact halfTurn_lineMap p q u
 
-/-- The S23 endpoint is affine on an edge lying below its cutoff band. -/
+/-- The S23 endpoint is affine on an edge lying below its cutoff band.
+
+Source: derived here. -/
 theorem exchangeAffine_of_lower (c : Configuration) {p q : R3}
     (hp : p 1 ≤ upperFrameY c) (hq : q 1 ≤ upperFrameY c) : ExchangeAffine c p q := by
   intro u hu
@@ -660,7 +749,9 @@ theorem exchangeAffine_of_lower (c : Configuration) {p q : R3}
     exchangeTurn_apply_of_lower c q hq]
   exact halfTurn_lineMap p q u
 
-/-- The S23 endpoint is affine on an edge in the deep right-column region. -/
+/-- The S23 endpoint is affine on an edge in the deep right-column region.
+
+Source: derived here. -/
 theorem exchangeAffine_of_right (c : Configuration) {p q : R3}
     (hpx : 1 ≤ p 0) (hpy : upperFrameY c + 1 ≤ p 1)
     (hqx : 1 ≤ q 0) (hqy : upperFrameY c + 1 ≤ q 1) : ExchangeAffine c p q := by
@@ -679,7 +770,9 @@ theorem exchangeAffine_of_right (c : Configuration) {p q : R3}
     simp [halfTurn, scaleDepth, BraidClosure.mkR3, AffineMap.lineMap_apply_module,
       PiLp.toLp_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
 
-/-- The S23 endpoint is affine on an edge in the shallow left-column region. -/
+/-- The S23 endpoint is affine on an edge in the shallow left-column region.
+
+Source: derived here. -/
 theorem exchangeAffine_of_left (c : Configuration) {p q : R3}
     (hpx : p 0 ≤ -1) (hpy : upperFrameY c + 1 ≤ p 1)
     (hqx : q 0 ≤ -1) (hqy : upperFrameY c + 1 ≤ q 1) : ExchangeAffine c p q := by
@@ -698,26 +791,34 @@ theorem exchangeAffine_of_left (c : Configuration) {p q : R3}
     simp [halfTurn, scaleDepth, BraidClosure.mkR3, AffineMap.lineMap_apply_module,
       PiLp.toLp_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
 
-/-- The first left-column vertex is the shallow half-turn of the second lower-frame endpoint. -/
+/-- The first left-column vertex is the shallow half-turn of the second lower-frame endpoint.
+
+Source: derived here. -/
 theorem leftColumn_head? (l : Loop) :
     (leftColumn l).head? = some (halfTurn (scaleDepth (1 / 3) (strandBottom l true))) := by
   rw [leftColumn, List.head?_reverse, List.getLast?_map, rightColumn_getLast?]
   rfl
 
-/-- The final left-column vertex is the shallow half-turn of the first lower-frame endpoint. -/
+/-- The final left-column vertex is the shallow half-turn of the first lower-frame endpoint.
+
+Source: derived here. -/
 theorem leftColumn_getLast? (l : Loop) :
     (leftColumn l).getLast? = some (halfTurn (scaleDepth (1 / 3) (strandBottom l false))) := by
   rw [leftColumn, List.getLast?_reverse, List.head?_map, rightColumn_head?]
   rfl
 
-/-- Every vertex of a left-column loop template lies in the left half-space `x ≤ -1`. -/
+/-- Every vertex of a left-column loop template lies in the left half-space `x ≤ -1`.
+
+Source: derived here. -/
 theorem leftColumn_x_upper {l : Loop} {p : R3} (hp : p ∈ leftColumn l) : p 0 ≤ -1 := by
   rw [leftColumn, List.mem_reverse] at hp
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
   simpa [halfTurn, scaleDepth, BraidClosure.mkR3, PiLp.toLp_apply] using
     rightColumn_x_lower hq
 
-/-- A left column whose box fits the common frame lies above the S23 cutoff band. -/
+/-- A left column whose box fits the common frame lies above the S23 cutoff band.
+
+Source: derived here. -/
 theorem leftColumn_above_exchangeCutoff (c : Configuration) (l : Loop)
     (hsize : boxSize l ≤ frameSize c) {p : R3} (hp : p ∈ leftColumn l) :
     upperFrameY c + 1 ≤ p 1 := by
@@ -740,7 +841,9 @@ private theorem isChain_exchangeAffine_of_lower (c : Configuration) {vertices : 
   exact exchangeAffine_of_lower c (h _ (List.getElem_mem (by omega)))
     (h _ (List.getElem_mem (by omega)))
 
-/-- Every right-column edge is affine for the Figure S23 endpoint. -/
+/-- Every right-column edge is affine for the Figure S23 endpoint.
+
+Source: derived here. -/
 theorem rightColumn_isChain_exchangeAffine (c : Configuration) (l : Loop)
     (hsize : boxSize l ≤ frameSize c) : (rightColumn l).IsChain (ExchangeAffine c) := by
   rw [List.isChain_iff_getElem]
@@ -751,7 +854,9 @@ theorem rightColumn_isChain_exchangeAffine (c : Configuration) (l : Loop)
   · exact rightColumn_x_lower (List.getElem_mem (by omega))
   · exact rightColumn_above_exchangeCutoff c l hsize (List.getElem_mem (by omega))
 
-/-- Every left-column edge is affine for the Figure S23 endpoint. -/
+/-- Every left-column edge is affine for the Figure S23 endpoint.
+
+Source: derived here. -/
 theorem leftColumn_isChain_exchangeAffine (c : Configuration) (l : Loop)
     (hsize : boxSize l ≤ frameSize c) : (leftColumn l).IsChain (ExchangeAffine c) := by
   rw [List.isChain_iff_getElem]
@@ -762,7 +867,9 @@ theorem leftColumn_isChain_exchangeAffine (c : Configuration) (l : Loop)
   · exact leftColumn_x_upper (List.getElem_mem (by omega))
   · exact leftColumn_above_exchangeCutoff c l hsize (List.getElem_mem (by omega))
 
-/-- All consecutive edges of a source-shaped template are affine for its Figure S23 isotopy. -/
+/-- All consecutive edges of a source-shaped template are affine for its Figure S23 isotopy.
+
+Source: derived here. -/
 theorem closedTemplateVertices_isChain_exchangeAffine (c : Configuration) :
     (closedTemplateVertices c).IsChain (ExchangeAffine c) := by
   let upperLeft := BraidClosure.mkR3 (-1) (upperFrameY c) 0
@@ -850,7 +957,9 @@ theorem closedTemplateVertices_isChain_exchangeAffine (c : Configuration) :
   simpa [closedTemplateVertices, pre, post, connectors, upperLeft, upperRight,
     List.append_assoc] using hall
 
-/-- The cyclic closing edge is affine for every Figure S23 isotopy. -/
+/-- The cyclic closing edge is affine for every Figure S23 isotopy.
+
+Source: derived here. -/
 theorem closedTemplateVertices_closing_exchangeAffine (c : Configuration) :
     ∀ p ∈ (closedTemplateVertices c).getLast?,
       ∀ q ∈ (closedTemplateVertices c).head?, ExchangeAffine c p q := by
@@ -862,7 +971,9 @@ theorem closedTemplateVertices_closing_exchangeAffine (c : Configuration) :
   subst q
   apply exchangeAffine_of_zeroDepth <;> norm_num [BraidClosure.mkR3, PiLp.toLp_apply]
 
-/-- Every cyclic edge of a source-shaped template is affine for its Figure S23 isotopy. -/
+/-- Every cyclic edge of a source-shaped template is affine for its Figure S23 isotopy.
+
+Source: derived here. -/
 theorem closedTemplateVertices_cyclic_exchangeAffine (c : Configuration)
     (i : Fin (closedTemplateVertices c).length) :
     ExchangeAffine c ((closedTemplateVertices c).get i)
@@ -871,7 +982,9 @@ theorem closedTemplateVertices_cyclic_exchangeAffine (c : Configuration)
     (closedTemplateVertices_closing_exchangeAffine c) i
 
 /-- On one full period, Figure S23 carries the source parametrization to the polygon with its
-mapped vertices. -/
+mapped vertices.
+
+Source: derived here. -/
 theorem exchangeTurn_closedTemplate_plCurve (c : Configuration) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) ((closedTemplateVertices c).length : ℝ)) :
     (exchangeTurn c).H 1 (plCurve (closedTemplateVertices c) t) =
@@ -895,7 +1008,9 @@ theorem exchangeTurn_closedTemplate_plCurve (c : Configuration) {t : ℝ}
     exact haff u hu
   · exact ht
 
-/-- Figure S23 carries the entire polygonal image onto the loop-exchanged template image. -/
+/-- Figure S23 carries the entire polygonal image onto the loop-exchanged template image.
+
+Source: derived here. -/
 theorem exchangeTurn_closedTemplate_image (c : Configuration) :
     (exchangeTurn c).H 1 '' (closedTemplate c).image =
       (closedTemplate c.exchange).image := by
@@ -928,12 +1043,20 @@ theorem exchangeTurn_closedTemplate_image (c : Configuration) :
       plCurve_image_reverse target
 
 /-- Figure S23 is a genuine unoriented ambient isotopy between every template and its loop
-exchange. -/
+exchange.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix §3,
+Proposition 1(1) and Fig. S23, p. 10. The explicit ambient isotopy is derived here. -/
 theorem closedTemplate_isotopic_exchange (c : Configuration) :
     (closedTemplate c).Isotopic (closedTemplate c.exchange) :=
   ⟨exchangeTurn c, exchangeTurn_closedTemplate_image c⟩
 
-/-- Figure S24 turns the green loop from either source chart. -/
+/-- Figure S24 turns the green loop from either source chart.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix §3,
+Proposition 1(2) and Fig. S24, pp. 10–11. The explicit ambient isotopy is derived here. -/
 theorem closedTemplate_isotopic_turnGreen (c : Configuration) :
     (closedTemplate c).Isotopic
       (closedTemplate ⟨c.crossing, c.red, c.green.turn⟩) := by
@@ -945,7 +1068,11 @@ theorem closedTemplate_isotopic_turnGreen (c : Configuration) :
       (closedTemplate ⟨e, red, ⟨.R, a + 1⟩⟩)
     simpa [Loop.turn] using h.symm
 
-/-- Conjugating Figure S24 by Figure S23 turns the red loop from either source chart. -/
+/-- Conjugating Figure S24 by Figure S23 turns the red loop from either source chart.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix §3,
+Proposition 1(2) and Fig. S24, pp. 10–11. The conjugated ambient isotopy is derived here. -/
 theorem closedTemplate_isotopic_turnRed (c : Configuration) :
     (closedTemplate c).Isotopic
       (closedTemplate ⟨c.crossing, c.red.turn, c.green⟩) := by
@@ -955,7 +1082,11 @@ theorem closedTemplate_isotopic_turnRed (c : Configuration) :
     (⟨c.crossing, c.green, c.red.turn⟩ : Configuration)
   exact h₁.trans (h₂.trans (by simpa [Configuration.exchange] using h₃))
 
-/-- The geometric family realizes the quarter-turn generator of the existing coordinate action. -/
+/-- The geometric family realizes the quarter-turn generator of the existing coordinate action.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix §3,
+Proposition 1(1)–(2), combined in the proof of Theorem 1, p. 11. -/
 theorem closedTemplate_isotopic_rotate (c : Configuration) :
     (closedTemplate c).Isotopic
       (closedTemplate ((DihedralGroup.r 1 : DihedralGroup 4) • c)) := by
@@ -966,7 +1097,11 @@ theorem closedTemplate_isotopic_rotate (c : Configuration) :
     (by simpa [Configuration.exchange] using
       closedTemplate_isotopic_turnRed (⟨e, green, red⟩ : Configuration))
 
-/-- The geometric family realizes the loop-exchange generator of the existing coordinate action. -/
+/-- The geometric family realizes the loop-exchange generator of the existing coordinate action.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, SI Appendix §3,
+Proposition 1(1)–(2), combined in the proof of Theorem 1, p. 11. -/
 theorem closedTemplate_isotopic_smul_exchange (c : Configuration) :
     (closedTemplate c).Isotopic
       (closedTemplate ((DihedralGroup.sr 0 : DihedralGroup 4) • c)) := by
@@ -975,7 +1110,9 @@ theorem closedTemplate_isotopic_smul_exchange (c : Configuration) :
     (closedTemplate ⟨e, green, red⟩)
   exact closedTemplate_isotopic_exchange _
 
-/-- Ambient knot types are image subsets modulo unoriented topological ambient isotopy. -/
+/-- Ambient knot types are image subsets modulo unoriented topological ambient isotopy.
+
+Source: derived here. -/
 def AmbientKnotSetoid : Setoid (Set R3) where
   r := Set.UnorientedTopAmbIsotopic
   iseqv := {
@@ -986,17 +1123,23 @@ def AmbientKnotSetoid : Setoid (Set R3) where
 
 abbrev AmbientKnotType := Quotient AmbientKnotSetoid
 
-/-- Genuine ambient-isotopy type of the explicit source-shaped polygonal template. -/
+/-- Genuine ambient-isotopy type of the explicit source-shaped polygonal template.
+
+Source: derived here. -/
 noncomputable def geometricType (c : Configuration) : AmbientKnotType :=
   Quotient.mk AmbientKnotSetoid (closedTemplate c).image
 
-/-- Reflection in the projection plane induces mirror image on ambient knot types. -/
+/-- Reflection in the projection plane induces mirror image on ambient knot types.
+
+Source: derived here. -/
 noncomputable def mirrorGeometricType : AmbientKnotType → AmbientKnotType :=
   Quotient.map (fun A : Set R3 => reflectDepth '' A)
     (fun _ _ h => Set.UnorientedTopAmbIsotopic.image_reflectDepth h)
 
 /-- Equality of geometric types is exactly the unoriented ambient-isotopy relation used throughout
-this construction. -/
+this construction.
+
+Source: derived here. -/
 theorem geometricType_eq_iff_isotopic (c d : Configuration) :
     geometricType c = geometricType d ↔ (closedTemplate c).Isotopic (closedTemplate d) := by
   change Quotient.mk AmbientKnotSetoid (closedTemplate c).image =
@@ -1011,7 +1154,11 @@ theorem geometricType_eq_iff_isotopic (c d : Configuration) :
   rw [reflectDepth_closedTemplate_image]
 
 /-- Geometric realization of Flapan--He--Wong Theorem 1: every coordinate in the eight-element
-family has the same genuine ambient knot type, and each reflected coordinate has its mirror type. -/
+family has the same genuine ambient knot type, and each reflected coordinate has its mirror type.
+
+Source: Erica Flapan, Adam He and Helen Wong, “Topological descriptions of protein folding”,
+Proc. Natl. Acad. Sci. USA 116 (2019), 9360–9369, DOI: 10.1073/pnas.1808312116, Theorem 1. The
+explicit polygonal realization and ambient-isotopy proof are derived here. -/
 theorem geometric_sixteenfold_equivalence {e : Crossing} {a b : ℤ} {x y : Configuration}
     (hx : x ∈ family e a b) (hy : y ∈ family e a b) :
     geometricType y = geometricType x ∧
