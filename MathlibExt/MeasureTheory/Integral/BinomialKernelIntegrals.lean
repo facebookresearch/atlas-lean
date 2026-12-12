@@ -82,7 +82,7 @@ private lemma weighted_kernel_limit {K : ℕ → ℝ → ℝ} (hm : ∀ n, Measu
     exact (indicator_of_mem (s := Iic (n : ℝ)) (a := x) (Nat.ceil_le.mp hn)
       (fun y ↦ K n y * g (y / n))).symm
 
-/-- **Two binomial averages recover a bounded measurable test's right limit at zero.**
+/-- **Two binomial-kernel integrals recover $g(0^+)$ for a measurable $g$ bounded on $0<y\le1$.**
 Let $g:\mathbb R\to\mathbb R$ be measurable and bounded on $(0,1]$, with right limit $L$ at
 zero. Both integrals of $g(x/n)$ on $[0,n]$, with weights $(1+x/n)^{-n}$ and $(1-x/n)^n$,
 converge to $L$ as the integer $n$ tends to infinity. No value of $g(0)$ is prescribed.
