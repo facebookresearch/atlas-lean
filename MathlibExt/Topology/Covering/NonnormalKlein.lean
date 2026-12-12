@@ -58,11 +58,8 @@ private def flip (z : T) : T := (-z.1, z.2 + sh)
 private lemma sh2 : sh + sh = 0 := by
   rw [← AddCircle.coe_add, show (1 : ℝ) + 1 = 2 by norm_num, AddCircle.coe_period]
 private lemma shne : sh ≠ 0 := by
-  intro h
-  obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff (2 : ℝ)).mp h
-  rw [zsmul_eq_mul] at hn
-  have : n * 2 = (1 : ℤ) := by exact_mod_cast hn
-  omega
+  have hmem : (1 : ℝ) ∈ Ico 0 2 := by constructor <;> norm_num
+  exact fun h ↦ (by norm_num : (1 : ℝ) ≠ 0) ((AddCircle.coe_eq_zero_iff_of_mem_Ico hmem).mp h)
 private lemma ff (z : T) : flip (flip z) = z := Prod.ext (neg_neg _) (by
   change z.2 + sh + sh = z.2; rw [add_assoc, sh2, add_zero])
 private lemma shift_ne (y : B) : y + sh ≠ y := fun h ↦ shne (add_eq_left.mp h)
@@ -104,28 +101,10 @@ private instance af : IsCancelSMul G T where
     rcases cases₂ g.toAdd with hg | hg <;> rcases cases₂ h.toAdd with hh | hh <;>
       simp_all [fne, Ne.symm (fne z)]
 
-/-- **The Klein bottle as a glide quotient of the rectangular torus.**
-
-Identify $(x,y)$ with $(-x,y+1)$ on the torus whose coordinates are real modulo one and modulo
-two, respectively. The orbit space has the quotient topology. It is the Klein bottle model used
-for both covers.
-
-Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 20, printed p. 81, for the two nonnormal Klein bottle covers. Example 1.42,
-printed p. 74, identifies the orbit space of the glide and translations as the Klein bottle. -/
+/- The carrier of the rectangular glide quotient. -/
 public abbrev Bottle := MulAction.orbitRel.Quotient G T
 
-/-- **The standard rectangular-torus projection onto the Klein bottle.**
-
-The point $(x,y)$ on the horizontal-period-one, vertical-period-two torus maps to its glide
-orbit. This is the standard double-cover projection, not the nonnormal torus cover constructed by
-precomposing it with a skew map.
-
-Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 20, printed p. 81, for the two nonnormal Klein bottle covers. Example 1.42,
-printed p. 74, gives the torus double covering arising from the translation subgroup. -/
+/- The usual projection; the nonnormal torus covering below is a different map. -/
 public abbrev point (z : T) : Bottle := Quotient.mk _ z
 
 private lemma baseCover : IsQuotientCoveringMap point G :=
@@ -175,15 +154,7 @@ public def selfMap : Bottle → Bottle := Quotient.lift (point ∘ hmul) (by
   · rfl
   · apply (point_eq_iff ..).mpr; exact Or.inr (commute b))
 
-/-- **The Klein bottle self-map on rectangular representatives.**
-
-The self-map sends the class of $(x,y)$ to the class of $(3x,y)$, where $x$ is taken modulo one,
-$y$ modulo two, and the common glide identifies $(x,y)$ with $(-x,y+1)$.
-
-Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
-§1.3, Exercise 20, printed p. 81, for the two nonnormal Klein bottle covers. The formula on
-representatives of the glide model of Example 1.42, p. 74, is derived here. -/
+/- Evaluation of horizontal tripling on representatives. -/
 public theorem selfMap_point (z : T) : selfMap (point z) = point (3 • z.1, z.2) := by rfl
 
 /-- **Horizontal tripling is a covering of the Klein bottle by itself.**
@@ -481,8 +452,8 @@ public theorem skew_lower (a : F 0) :
 /-- **The same sloping loop cycles the upper sheets of the skew torus cover.**
 
 Under the skew torus cover, lift the loop $(2t,2t)$ from an upper point $(a,1)$ over the origin.
-Its endpoint is $(a-4/3,1)$, with horizontal coordinate modulo one. This is a nonzero third-turn
-and permutes the three upper sheets cyclically.
+Its endpoint is $(a-4/3,1)$, with horizontal coordinate modulo one. The horizontal displacement
+is $-1/3$ modulo one, so the three upper sheets are permuted cyclically.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
@@ -520,21 +491,13 @@ private abbrev zeroThird : F 0 := ⟨0, smul_zero _⟩
 private abbrev third : F 0 := ⟨H (1 / 3), by
   rw [← AddCircle.coe_nsmul, show 3 • (1/3 : ℝ) = 1 by norm_num, AddCircle.coe_period]⟩
 private lemma third_neg : -third.val ≠ third.val := by
-  intro h
-  have hc : H (-1/3) = H (1/3) := by simpa only [H, neg_div, AddCircle.coe_neg] using h
-  have hz : H (-1/3 - 1/3) = 0 := by
-    change ((↑((-1/3 : ℝ) - 1/3)) : A) = 0
-    rw [AddCircle.coe_sub, show (↑(-1/3 : ℝ) : A) = ↑(1/3 : ℝ) from hc, sub_self]
-  obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff _).mp hz
-  have hr : (k : ℝ) * 3 = -2 := by rw [zsmul_eq_mul, mul_one] at hk; linarith
-  have : k * 3 = (-2 : ℤ) := by exact_mod_cast hr
-  omega
+  have eq : ZMod.toAddCircle (1 : ZMod 3) = third.val := by
+    simpa [third] using ZMod.toAddCircle_natCast (N := 3) 1
+  rw [← eq, ← map_neg, ne_eq, ZMod.toAddCircle_inj]; decide
 private lemma d_ne : delta ≠ 0 := by
-  intro h
-  obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff _).mp h
-  have hr : (k : ℝ) * 3 = -4 := by rw [zsmul_eq_mul, mul_one] at hk; linarith
-  have : k * 3 = (-4 : ℤ) := by exact_mod_cast hr
-  omega
+  have eq : ZMod.toAddCircle ((-4 : ℤ) : ZMod 3) = delta := by
+    simpa [delta] using ZMod.toAddCircle_intCast (N := 3) (-4)
+  rw [← eq, ne_eq, ZMod.toAddCircle_eq_zero]; decide
 
 /-- **The three-sheeted Klein bottle self-cover is not normal.**
 
