@@ -2,7 +2,9 @@
 
 - [Regularity and unique supports in planar exponential first passage, as a statement](exponential-time-constant-supports.md)
 - [Directional time-constant norm for planar Gamma weights](directional-time-constant-for-planar-gamma-weights.md)
-- [Fréchet differentiability of the planar Gamma time constant, as a statement](frechet-differentiability-of-the-planar-gamma-time-constant.md)
+- [Matching transverse slopes of the planar Gamma time constant](gamma-time-constant-matching-transverse-slopes.md)
+- [Extending differentiability of a planar norm from the slope wedge](planar-norm-differentiability-from-slope-wedge.md)
+- [Fréchet differentiability of the planar Gamma time constant](gamma-time-constant-differentiable-away-from-origin.md)
 - [Regular boundary charts for the planar Gamma time constant, as a statement](regular-boundary-charts-for-the-planar-gamma-time-constant.md)
 
 - [Planar first-passage metric and time constant](planar-passage-time-and-time-constant.md)
