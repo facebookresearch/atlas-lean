@@ -28,4 +28,4 @@ For each coefficient and each $\ell>k$ one has $\partial a_{I,J}/\partial\bar z_
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=143), v4.5 (December 9, 2026), §4.4, proof of Lemma 4.4.7, printed p. 143. The proof asserts holomorphy in the later variables for the coefficients of the two pieces after splitting off the last barred differential; the verification is posed as Exercise 4.4.14 on that page. The coordinate ordering and the formula for the barred exterior derivative are [Definition 4.4.1, p. 138](https://www.jirka.org/scv/scv.pdf#page=138).
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=143), v4.5 (December 9, 2026), §4.4, proof of Lemma 4.4.7, printed p. 143. The proof asserts holomorphy in the later variables for the coefficients of the two pieces after splitting off the last barred differential; the verification is posed as an exercise in Exercise 4.4.14 on that page. The coordinate ordering and the formula for the barred exterior derivative are [Definition 4.4.1, p. 138](https://www.jirka.org/scv/scv.pdf#page=138).
