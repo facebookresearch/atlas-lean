@@ -64,20 +64,21 @@ growth rate satisfy `0 < r ≤ (2 * s - 1) / (2 * (1 - s))`. Then:
   density `D t x` tends to `0` as `t → ∞`, uniformly in `x`.
 
 Solutions of the density equations are read as classical solutions on `t > 0` that are
-continuous up to `t = 0`. The source's Proposition 2.1 also assumes that `D 0` is not
-identically zero; it does not prove the case `D 0 = 0`.
+continuous up to `t = 0`. The hypotheses `_hs`, `_hO` and `_hO₀` restate the source's;
+`hr` and `hrs` imply `1 / 2 < s`. The source's Proposition 2.1 also assumes that `D 0` is
+not identically zero; it does not prove the case `D 0 = 0`.
 
 Source: L. Girardin and F. Débarre, "Demographic feedbacks can hamper the spatial spread of a
 gene drive", J. Math. Biol. 83 (2021), Article 67, Theorem 1.1, Proposition 2.1 (item 1) and
 Corollary 2.2, https://doi.org/10.1007/s00285-021-01702-2. -/
-public theorem_wanted geneDrive_travellingWave_trivial (r s : ℝ) (hs : 1 / 2 < s) (hr : 0 < r)
+public theorem_wanted geneDrive_travellingWave_trivial (r s : ℝ) (_hs : 1 / 2 < s) (hr : 0 < r)
     (hrs : r ≤ (2 * s - 1) / (2 * (1 - s))) :
     (∀ (c : ℝ) (P N : ℝ → ℝ), IsTravellingWave r s c P N →
       P = 0 ∧ IsFront 1 r c N (deriv N) ∧ 2 * √r ≤ c) ∧
     ∀ D O : ℝ → ℝ → ℝ, IsDensitySolution r s D O →
       ContinuousOn (Function.uncurry D) (Set.Ici 0 ×ˢ Set.univ) →
-      ContinuousOn (Function.uncurry O) (Set.Ici 0 ×ˢ Set.univ) →
-      (∀ x, 0 < O 0 x) →
+      ∀ (_hO : ContinuousOn (Function.uncurry O) (Set.Ici 0 ×ˢ Set.univ))
+        (_hO₀ : ∀ x, 0 < O 0 x),
       TendstoUniformly D (fun _ => 0) atTop
 
 end WantedExt.Biology.PopulationGenetics.GeneDriveTravellingWaveWanted
