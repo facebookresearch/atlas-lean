@@ -1,0 +1,189 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.MarkovChain.KilledBirthDeathPotential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# The best class until the next click of the tournament ratchet
+
+The upward and downward rates depend only on the current best-class count. At zero the old
+class is lost: the calculation stops rather than restarting at the new best class.
+-/
+
+@[expose] public section
+
+open Finset Filter MeasureTheory ProbabilityTheory Topology
+open scoped ENNReal
+
+namespace TournamentRatchet
+
+/-- A tournament mutation–selection equilibrium is a nonnegative sequence of masses summing
+to one, satisfying `m(pₖ − pₖ₋₁) = s pₖ (1 − pₖ − 2 ∑_{r<k} pᵣ)` at each natural `k`,
+with the predecessor mass at zero set to zero. The parameters are real.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, §2.1,
+(2.2), (2.4) and (2.5). -/
+def IsEquilibrium (m s : ℝ) (p : ℕ → ℝ) : Prop :=
+  (∀ k, 0 ≤ p k) ∧ HasSum p 1 ∧ ∀ k, m * (p k - (if k = 0 then 0 else p (k - 1))) =
+    s * p k * (1 - p k - 2 * ∑ r ∈ range k, p r)
+
+/-- In a tournament equilibrium with positive selection rate and positive mass of class zero,
+that mass is `1 − m/s` and the mutation–selection ratio is strictly below one.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+§2.1, following (2.4). -/
+theorem equilibrium_bestClass {m s : ℝ} {p : ℕ → ℝ} (h : IsEquilibrium m s p)
+    (hs : 0 < s) (hp : 0 < p 0) : p 0 = 1 - m / s ∧ m / s < 1 := by
+  have h0 := h.2.2 0
+  simp only [ite_true, sub_zero, sum_range_zero, mul_zero] at h0
+  have hm : m = s * (1 - p 0) := (mul_right_cancel₀ hp.ne') (by linarith [h0] :
+    m * p 0 = (s * (1 - p 0)) * p 0)
+  have hdiv := (div_eq_iff hs.ne').2 (hm.trans (mul_comm _ _))
+  rw [hdiv]; constructor <;> linarith
+
+/-- The upward jump rate at count `i` is `i (1/2 + m/ρ)(1 − i/N)`: a neutral replacement or
+one favored by tournament selection. It is a rate for `0 ≤ i ≤ N`, `N > 0`, `m ≥ 0`, `ρ > 0`;
+the real expression uses zero for a quotient by zero.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+Definition 2.1 and (3.2). -/
+noncomputable def birth (N : ℕ) (m ρ : ℝ) (i : ℕ) : ℝ :=
+  i * (1 / 2 + m / ρ) * (1 - i / (N : ℝ))
+
+/-- The downward jump rate at count `i` is `i ((1 − i/N)/2 + m)`: a neutral replacement or
+one mutation out of the class. It is a rate for `0 ≤ i ≤ N`, `N > 0`, `m ≥ 0`; division by
+zero in the real expression gives zero.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+Definition 2.1 and (3.1). -/
+noncomputable def death (N : ℕ) (m : ℝ) (i : ℕ) : ℝ :=
+  i * ((1 - i / (N : ℝ)) / 2 + m)
+
+/-- With `ρ ≠ 0` the difference of the two rate expressions is
+`i (m/ρ)(1 − ρ − i/N)`, for every natural count and population size and real `m`.
+Sources: Derived from Igelbrink, González Casanova, Smadi and Wakolbinger,
+arXiv:2306.00471v3, (3.1)–(3.2). -/
+theorem drift {ρ : ℝ} (hρ : ρ ≠ 0) (N i : ℕ) (m : ℝ) :
+    birth N m ρ i - death N m i = i * (m / ρ) * (1 - ρ - i / (N : ℝ)) := by
+  unfold birth death
+  field_simp [hρ] <;> ring
+
+private theorem fraction_le_one {N i : ℕ} (hi : i ≤ N) : (i : ℝ) / N ≤ 1 := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  · exact (div_le_one (by exact_mod_cast hN)).2 (by exact_mod_cast hi)
+
+private theorem birth_nonneg {N : ℕ} {m ρ : ℝ} (hm : 0 ≤ m) (hρ : 0 ≤ ρ) (i : ℕ) (hi : i ≤ N) :
+    0 ≤ birth N m ρ i := by
+  exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (add_nonneg (by norm_num) (div_nonneg hm hρ)))
+    (sub_nonneg.mpr (fraction_le_one hi))
+
+private theorem death_pos {N : ℕ} {m : ℝ} (hm : 0 < m) (i : ℕ) (hi : 0 < i) (hN : i ≤ N) :
+    0 < death N m i := by
+  exact mul_pos (by exact_mod_cast hi) (add_pos_of_nonneg_of_pos
+    (div_nonneg (sub_nonneg.mpr (fraction_le_one hN)) (by norm_num)) hm)
+
+private theorem birth_top (N : ℕ) (m ρ : ℝ) : birth N m ρ N = 0 := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [birth]
+  · simp [birth, (Nat.cast_pos.mpr hN).ne']
+
+/-- The finite Green sum for extinction from `j` is the potential for the best-class birth
+and death rates with cost one at each positive state. For `j ≤ N`, `m > 0` and `ρ > 0`, it
+is the mean elapsed time until zero, not the number of jumps (see `meanExtinctionTime_eq`).
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, (4.3)–(4.5). -/
+noncomputable def meanExtinctionTime (N : ℕ) (m ρ : ℝ) (j : ℕ) : ℝ :=
+  KilledBirthDeath.potential N (birth N m ρ) (death N m) (fun _ => 1) j
+
+/-- For `m > 0`, `ρ > 0` and any of the `N + 1` possible initial counts, the integral of
+the continuous-time hitting time of zero is the finite Green sum, embedded in `ℝ≥0∞`.
+This includes `N = 0`, whose only initial count is already extinct.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+§3.1 and Lemma 4.1, (4.5). -/
+theorem meanExtinctionTime_eq {N : ℕ} {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ) (j : Fin (N + 1)) :
+    let Q := KilledBirthDeath.generator N (birth N m ρ) (death N m)
+    let hQ : IsRateMatrix Q := KilledBirthDeath.isRateMatrix (birth_nonneg hm.le hρ.le)
+      (fun i hi => by rcases Nat.eq_zero_or_pos i with rfl | h
+                      · simp [death]
+                      · exact (death_pos hm i h hi).le)
+    (∫⁻ ω, ctmcHittingTime Q j {0} ω ∂ctmcInputMeasure hQ) =
+      ENNReal.ofReal (meanExtinctionTime N m ρ j) :=
+  KilledBirthDeath.mean_hittingTime_zero (birth_nonneg hm.le hρ.le) (by simp [death])
+    (death_pos hm) (birth_top N m ρ) j
+
+/-- The visit potential for target `n` and start `j` uses cost `λₙ + μₙ` at `n` and zero
+elsewhere. For `0 < n ≤ N`, `j ≤ N`, `m > 0`, `ρ > 0`, it counts expected visits in the
+embedded chain, including the first arrival (or the initial state when `j = n`).
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+(4.28), (4.31)–(4.37). -/
+noncomputable def meanVisits (N : ℕ) (m ρ : ℝ) (j n : ℕ) : ℝ :=
+  KilledBirthDeath.potential N (birth N m ρ) (death N m)
+    (fun k => if k = n then birth N m ρ k + death N m k else 0) j
+
+/-- For `m > 0`, `ρ > 0`, any starting count `j ≤ N` and positive target `n`, the sum of
+the probabilities of visiting `n` at jump indices `0,1,…` exists and equals `meanVisits`.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, §4.5. -/
+theorem hasSum_meanVisits {N n : ℕ} {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ) (hn : 0 < n)
+    (j : Fin (N + 1)) :
+    let P := KilledBirthDeath.jumpChain (birth_nonneg (N := N) hm.le hρ.le) (death_pos hm)
+    HasSum (fun t => ∑ k : Fin (N + 1), if k.val = n then P.matPow t j k else 0)
+      (meanVisits N m ρ j n) :=
+  KilledBirthDeath.hasSum_visits (birth_nonneg hm.le hρ.le) (death_pos hm) (birth_top N m ρ) hn j
+
+/-- For `N ≥ 2`, `m > 0` and `1 ≤ j ≤ N`, when `ρ = 1 − 1/N` the equilibrium count is one
+and the expected number of visits to one is exactly two, independently of the mutation rate.
+Sources: Derived here from Igelbrink, González Casanova, Smadi and Wakolbinger,
+arXiv:2306.00471v3, (3.1), (3.2), (4.31)–(4.35). -/
+theorem meanVisits_equilibrium_one {N j : ℕ} {m : ℝ} (hN : 2 ≤ N) (hm : 0 < m)
+    (hj : 0 < j) (hjN : j ≤ N) : meanVisits N m (1 - 1 / N) j 1 = 2 := by
+  have hNr : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
+  have hρ : 0 < 1 - 1 / (N : ℝ) := sub_pos.mpr ((div_lt_one (by linarith)).2 hNr)
+  have he := drift hρ.ne' N 1 m
+  simp only [Nat.cast_one, sub_sub_cancel, sub_self, mul_zero, sub_eq_zero] at he
+  have hd := death_pos (N := N) hm 1 (by decide) (by omega)
+  unfold meanVisits
+  rw [KilledBirthDeath.visits_one (death_pos hm) (birth_top ..) hj hjN, he]
+  field_simp
+  <;> ring
+
+/-- For a positive mutation-rate sequence tending to zero, take `ρₙ = 1 − 1/N` and start
+at `N`. The ratio of the expected visits to the proposed scale `1/(mₙ(1−ρₙ))` tends to
+zero, not one. Initial values `N < 2` do not affect the limit.
+Sources: Derived here from the preceding finite identity; compare the return-count clause
+of Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3, Theorem 3.4(a). -/
+theorem equilibrium_one_ratio_tendsto_zero {m : ℕ → ℝ} (hm : ∀ N, 0 < m N)
+    (hlim : Tendsto m atTop (𝓝 0)) :
+    Tendsto (fun N : ℕ => meanVisits N (m N) (1 - 1 / N) N 1 /
+      (1 / (m N * (1 - (1 - 1 / (N : ℝ)))))) atTop (𝓝 0) := by
+  have h := hlim.mul (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
+  apply Tendsto.congr' (f₁ := fun N : ℕ => 2 * (m N * (N : ℝ)⁻¹)) _ (by simpa using h.const_mul 2)
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  rw [meanVisits_equilibrium_one hN (hm N) (by omega) le_rfl]
+  simp [div_eq_mul_inv]
+
+/-- The exponent correction `η(m,ρ)` is minus `1/(2m)` times the sum of
+`log((1+2m)/(1+2m/ρ))/(1−ρ)` and the series with term
+`(1−(1+2m)⁻ˡ)(1−ρ)^(l−1)/(l(l+1))`, `l ≥ 1`. The parameter range is `m > 0`, `0 < ρ < 1`;
+the expression is totalized by real division and `tsum` outside its convergence domain.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+Theorem 3.4(b), (3.14). -/
+noncomputable def eta (m ρ : ℝ) : ℝ :=
+  -(Real.log ((1 + 2 * m) / (1 + 2 * m / ρ)) / (1 - ρ) +
+    ∑' k : ℕ, (1 - 1 / (1 + 2 * m) ^ (k + 1)) * (1 - ρ) ^ k /
+      (((k : ℝ) + 1) * (k + 2))) / (2 * m)
+
+/-- The scale `vₙ` of (3.14) is `exp(2Nm(1−ρ)² η(m,ρ))/(m(1/ρ−1))` for population size
+`N`, positive `m` and `0 < ρ < 1`; division is totalized to zero at a zero denominator.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+Theorem 3.4(b), (3.14). -/
+noncomputable def visitScale (N : ℕ) (m ρ : ℝ) : ℝ :=
+  Real.exp (2 * N * m * (1 - ρ) ^ 2 * eta m ρ) / (m * (1 / ρ - 1))
+
+end TournamentRatchet
