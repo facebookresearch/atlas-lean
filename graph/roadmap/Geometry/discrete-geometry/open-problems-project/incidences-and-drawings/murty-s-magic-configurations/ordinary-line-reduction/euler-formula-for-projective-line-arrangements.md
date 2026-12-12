@@ -4,7 +4,7 @@ Let $\mathcal L$ be a finite set of at least two distinct lines in the real proj
 
 ## Depends on
 
-- [Cells of a real projective line arrangement](../weighted-great-circle-arrangements/real-projective-line-arrangement-cells.md)
+- [Cells of a real projective line arrangement](../weighted-great-circle-arrangements/triangles-in-arrangements-of-projective-lines/real-projective-line-arrangement-cells.md)
 
 ## Proof depends on
 
