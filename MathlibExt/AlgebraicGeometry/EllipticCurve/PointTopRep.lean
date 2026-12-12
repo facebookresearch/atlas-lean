@@ -14,9 +14,10 @@ public import MathlibExt.RepresentationTheory.Continuous.OfDiscrete
 
 /-! # Points of a Weierstrass curve as a discrete topological Galois representation
 
-For a Weierstrass curve `W'` over a field `K` and a field extension `L` of `K`, the points of `W'`
-with coordinates in `L` form an object `W'.pointsTopRep L` of `TopRep ℤ Gal(L/K)`: the carrier is
-the group of points with the discrete topology, and `Gal(L/K)` acts by applying automorphisms to
+For a Weierstrass curve `W'` over a field `K` and a field extension `L` of `K`, the nonsingular
+points of `W'` with coordinates in `L` (the point at infinity and the nonsingular affine points,
+`(W'⁄L).Point`) form an object `W'.pointsTopRep L` of `TopRep ℤ Gal(L/K)`: the carrier is the
+group of these points with the discrete topology, and `Gal(L/K)` acts by applying automorphisms to
 the coordinates. The `m`-torsion `Submodule.torsionBy ℤ (W'⁄L).Point m` gives the object
 `W'.torsionTopRep L m`, with its inclusion `W'.torsionTopRepι L m`, and multiplication by an
 integer `m` is the endomorphism `W'.pointsTopRepZSMul L m`. For an integral extension `L/K`, the
@@ -43,9 +44,10 @@ section Galois
 variable {K : Type u} [Field K] (W' : Affine K) (L : Type u) [Field L] [Algebra K L]
   [DecidableEq L]
 
-/-- The points of the Weierstrass curve `W'` over `K` with coordinates in a field extension `L`
-of `K`, as an object of `TopRep ℤ Gal(L/K)`: its carrier is the group `(W'⁄L).Point` with the
-discrete topology, on which `σ : Gal(L/K)` acts by applying `σ` to the coordinates. -/
+/-- The nonsingular points of the Weierstrass curve `W'` over `K` with coordinates in a field
+extension `L` of `K` (the point at infinity and the nonsingular affine points), as an object of
+`TopRep ℤ Gal(L/K)`: its carrier is the group `(W'⁄L).Point` with the discrete topology, on which
+`σ : Gal(L/K)` acts by applying `σ` to the coordinates. -/
 -- An `abbrev`, so that instance search finds the discrete topology on the carrier and `simp`
 -- uses `TopRep.ofDiscrete_ρ_apply` without further instances or lemmas.
 noncomputable abbrev pointsTopRep : TopRep.{u} ℤ Gal(L/K) :=
@@ -58,14 +60,14 @@ topology, and `σ : Gal(L/K)` acts by applying `σ` to the coordinates. -/
 noncomputable abbrev torsionTopRep (m : ℕ) : TopRep.{u} ℤ Gal(L/K) :=
   TopRep.ofDiscrete ℤ Gal(L/K) (Submodule.torsionBy ℤ (W'⁄L).Point m)
 
-/-- The inclusion of the `m`-torsion points of `W'` with coordinates in `L` into all of its points
-with coordinates in `L`, as a morphism `W'.torsionTopRep L m ⟶ W'.pointsTopRep L` in
-`TopRep ℤ Gal(L/K)`. -/
+/-- The inclusion of the `m`-torsion points of `W'` with coordinates in `L` into the group
+`(W'⁄L).Point` of its nonsingular points with coordinates in `L`, as a morphism
+`W'.torsionTopRep L m ⟶ W'.pointsTopRep L` in `TopRep ℤ Gal(L/K)`. -/
 noncomputable def torsionTopRepι (m : ℕ) : W'.torsionTopRep L m ⟶ W'.pointsTopRep L :=
   TopRep.ofDiscreteHom (Submodule.torsionBy ℤ (W'⁄L).Point m).subtype fun _ _ => rfl
 
-/-- Multiplication by an integer `m`, `P ↦ m • P`, on the points of `W'` with coordinates in `L`,
-as an endomorphism of `W'.pointsTopRep L` in `TopRep ℤ Gal(L/K)`. -/
+/-- Multiplication by an integer `m`, `P ↦ m • P`, on the nonsingular points of `W'` with
+coordinates in `L`, as an endomorphism of `W'.pointsTopRep L` in `TopRep ℤ Gal(L/K)`. -/
 noncomputable def pointsTopRepZSMul (m : ℤ) : W'.pointsTopRep L ⟶ W'.pointsTopRep L :=
   TopRep.ofDiscreteHom (m • LinearMap.id) fun σ P => (Point.algEquiv_smul_zsmul σ m P).symm
 
@@ -102,8 +104,8 @@ namespace WeierstrassCurve
 
 variable {K : Type u} [Field K] (W : WeierstrassCurve K) [DecidableEq (AlgebraicClosure K)]
 
-/-- The points of the Weierstrass curve `W` over `K` with coordinates in `AlgebraicClosure K`, as
-an object of `TopRep ℤ (Field.absoluteGaloisGroup K)`: the object
+/-- The nonsingular points of the Weierstrass curve `W` over `K` with coordinates in
+`AlgebraicClosure K`, as an object of `TopRep ℤ (Field.absoluteGaloisGroup K)`: the object
 `W.toAffine.pointsTopRep (AlgebraicClosure K)`, whose carrier has the discrete topology and on
 which the absolute Galois group acts by applying automorphisms to the coordinates. -/
 noncomputable abbrev galoisPoints : TopRep.{u} ℤ (Field.absoluteGaloisGroup K) :=
