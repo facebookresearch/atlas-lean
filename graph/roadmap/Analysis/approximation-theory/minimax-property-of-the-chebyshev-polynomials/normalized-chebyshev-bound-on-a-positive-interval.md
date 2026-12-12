@@ -9,8 +9,8 @@ None.
 ## Proof depends on
 
 - [Degree of a Chebyshev polynomial of the first kind](../../../Algebra/orthogonal-polynomials/chebyshev-polynomials-of-the-first-kind/nat-degree-t.md)
-- [Chebyshev polynomials are bounded by one on [−1, 1]](../../../Algebra/orthogonal-polynomials/chebyshev-polynomials-of-the-first-kind/abs-eval-t-real-le-one.md)
-- [The Chebyshev polynomial at the image of the origin under the map of an interval onto [−1, 1]](chebyshev-value-at-the-image-of-the-origin.md)
+- [Chebyshev polynomials are bounded by one on \[−1, 1\]](../../../Algebra/orthogonal-polynomials/chebyshev-polynomials-of-the-first-kind/abs-eval-t-real-le-one.md)
+- [The Chebyshev polynomial at the image of the origin under the map of an interval onto \[−1, 1\]](chebyshev-value-at-the-image-of-the-origin.md)
 
 ## Background
 
