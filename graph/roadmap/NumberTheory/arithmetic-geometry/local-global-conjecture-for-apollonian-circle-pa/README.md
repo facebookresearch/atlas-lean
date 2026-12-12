@@ -1,5 +1,7 @@
 # Local-global conjecture for Apollonian circle packings
 
+The articles introduce primitive integral Descartes quadruples and the Apollonian group action. They examine curvature sets, missing curvatures and bounds for their counts.
+
 - [General linear group action on primitive vectors](general-linear-group-action.md)
 - [Descartes matrix](descartes-matrix.md)
 - [Descartes orthogonal group](descartes-orthogonal-group.md)
@@ -22,7 +24,7 @@
 
 ## Related topics
 
-- [Apollonian group](../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-group/README.md): the flips
+- [Apollonian group](../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-group/README.md): the flips
   $S_i$ as reflections of the Descartes form, and integrality of Apollonian packings.
-- [Apollonian circle packings](../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/README.md):
+- [Apollonian circle packings](../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/README.md):
   the circle-level definitions and the Kontorovich–Oh count of circles of bounded curvature.

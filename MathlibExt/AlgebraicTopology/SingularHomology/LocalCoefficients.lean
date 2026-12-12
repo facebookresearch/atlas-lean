@@ -28,7 +28,7 @@ simplicial abelian group gives a chain complex by the alternating face map const
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1, p. 103,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1, p. 103,
   and §3.H, pp. 330–331. Page numbers here are those of that edition.
 -/
 

@@ -27,7 +27,10 @@ may depend on its random seed. If every word of odd parity has rejection probabi
 every word has rejection probability zero. Repeated positions and zero queries are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.2, Example 7.12, p. 179; §7.5, Exercise 7.5, p. 196. -/
+May 2021 arXiv edition, §7.2, Example 7.12, p. 179, states the $n$-query lower bound. Exercise
+7.5, p. 196, asks for acceptance on every input for an $(n-1)$-query tester with perfect
+completeness on odd inputs. The finite-support nonadaptive version for any $q<n$, allowing
+repeated queries, is proved here. -/
 theorem perfect_completeness_forces_acceptance {n q : ℕ} (hq : q < n) {R : Type*}
     (P : StdSimplex ℝ R) (query : R → Fin q → Fin n) (accept : R → (Fin q → ZMod 2) → Bool) :
     let fail := fun (x : Fin n → ZMod 2) => P.weights.sum fun r w =>
