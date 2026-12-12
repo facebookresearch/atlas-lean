@@ -42,9 +42,9 @@ module
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Filter.AtTopBot.Defs
-public import MathlibExt.Combinatorics.LinearHypergraph.Assembly
-public import MathlibExt.Combinatorics.LinearHypergraph.VizingBridge
-public import MathlibExt.Combinatorics.LinearHypergraph.WantedBridge
+import MathlibExt.Combinatorics.LinearHypergraph.Assembly
+import MathlibExt.Combinatorics.LinearHypergraph.VizingBridge
+import MathlibExt.Combinatorics.LinearHypergraph.WantedBridge
 
 @[expose] public section
 
