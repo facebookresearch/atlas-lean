@@ -321,8 +321,8 @@ private theorem twoFeatureDistance_antitone : Antitone twoFeatureDistance := by
 /-- With both coordinate predictors available and `{false}` as the size-one initial model,
 the AIC values for the empty model, each singleton, and the full model are respectively
 `2, 3, 3, 4`. The positive-size search returns score `3`, strictly above the empty model;
-the added comparison returns the empty model itself. The losses are the attained least-squares
-values for `(1,1)`, not observations from a cytokine experiment.
+the added comparison returns the empty model itself. The attained squared losses for `(1,1)` are
+`2, 1, 1, 0`, not observations from a cytokine experiment.
 
 Sources: Counterexample derived here to the all-subsets conclusion from the positive-size ranges
 of Jansen et al. (2022), Fig. 4 and Procedure Ω, doi:10.1371/journal.pcbi.1010112. -/
@@ -330,12 +330,14 @@ theorem twoFeature_empty_model_omission :
     let O : Finset Bool := {false, true}
     let seeds : List (Finset Bool) := [{false}]
     let D := twoFeatureDistance
+    (D ∅ = 2 ∧ D {false} = 1 ∧ D {true} = 1 ∧ D O = 0) ∧
     aic D ∅ = 2 ∧ aic D {false} = 3 ∧ aic D {true} = 3 ∧ aic D O = 4 ∧
       aic D (selectNonempty D O seeds) = 3 ∧ aic D ∅ < aic D (selectNonempty D O seeds) ∧
       selectAll D O seeds = ∅ := by
   let O : Finset Bool := {false, true}
   let seeds : List (Finset Bool) := [{false}]
   let D := twoFeatureDistance
+  refine ⟨by norm_num [twoFeatureDistance], ?_⟩
   change aic D ∅ = 2 ∧ aic D {false} = 3 ∧ aic D {true} = 3 ∧ aic D O = 4 ∧ _
   have h0 : aic D ∅ = 2 := by norm_num [aic, D, twoFeatureDistance]
   have hf : aic D {false} = 3 := by norm_num [aic, D, twoFeatureDistance]

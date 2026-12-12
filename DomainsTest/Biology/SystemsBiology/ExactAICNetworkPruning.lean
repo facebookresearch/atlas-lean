@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.SystemsBiology.ExactAICNetworkPruning
+import Mathlib.Data.Fintype.Powerset
 import Mathlib.Tactic.NormNum
 
 open CytokineNetwork NestedModel
@@ -19,7 +20,7 @@ example : selectAll (fun _ : Finset Bool => 7) ∅ [] = ∅ := by simp [selectAl
 -- On a one-edge universe, the positive-size search must return the full model.
 example : selectNonempty (fun _ : Finset Bool => 0) {false} [] = {false} := by
   obtain ⟨hz, _⟩ := selectNonempty_spec (D := fun _ : Finset Bool => (0 : ℝ))
-    (fun _ _ _ => le_rfl) (O := {false}) (by decide) [] (by simp) (by simp)
+    (fun _ _ _ => le_rfl) (O := {false}) (by decide) [] (by simp) (by simp; intro n hn; omega)
   exact Finset.eq_of_subset_of_card_le hz.2 (by simpa using hz.1.card_pos)
 
 -- A strictly better nonempty model is retained even after comparing against the null model.
@@ -30,7 +31,7 @@ example : selectAll (fun S : Finset Bool => if true ∈ S then 0 else 5) {true} 
     by_cases h : true ∈ S
     · simp [D, h, hST h]
     · by_cases ht : true ∈ T <;> norm_num [D, h, ht]
-  obtain ⟨hs, hbest⟩ := selectAll_spec hD {true} [] (by simp) (by simp)
+  obtain ⟨hs, hbest⟩ := selectAll_spec hD {true} [] (by simp) (by simp; intro n hn; omega)
   change selectAll D {true} [] = {true}
   by_contra hn
   have hempty : selectAll D {true} [] = ∅ := by
