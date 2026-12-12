@@ -1062,8 +1062,16 @@ private theorem efk_step
     exact ⟨fun e => @ite K (e ∈ M) (Classical.propDecidable (e ∈ M)) γ
       (ψH e).val, hglue⟩
 
-/-- EFK main lemma: induction on the number of colors. -/
-private theorem efk_main {V : Type*} [Fintype V] (k : ℕ) :
+/-- **Ehrenfeucht–Faber–Kierstead extension lemma.** Let $G$ be a simple graph on a finite vertex
+set $V$, let $v \in V$, and let $K$ be a set of $k$ colors. Suppose that $G$ with the edges at $v$
+removed has a proper coloring of unordered pairs with colors in $K$, that
+$\deg_G(v) \le k$, that $\deg_G(u) \le k$ for every neighbor $u$ of $v$, and that at most one
+neighbor of $v$ has degree exactly $k$ in $G$. Then $G$ itself has a proper coloring of unordered
+pairs with colors in $K$.
+
+Source: A. Ehrenfeucht, V. Faber and H. A. Kierstead, *A new method of proving theorems on
+chromatic index*, Discrete Math. 52 (1984), 159–164. -/
+theorem efk_main {V : Type*} [Fintype V] (k : ℕ) :
     ∀ (K : Type) [Fintype K], Fintype.card K = k →
     ∀ {G : _root_.SimpleGraph V} [DecidableRel G.Adj] (v : V),
       (∃ c : Sym2 V → K, IsProperSym2Coloring (G.deleteIncidenceSet v) c) →
