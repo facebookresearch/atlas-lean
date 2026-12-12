@@ -16,7 +16,7 @@ The proof follows §8.7 of Deligne–Serre (pp. 526–527). Suppose that some li
 [the reducible case](reducible-two-dimensional-representation-with-finite-image.md) there are characters $\chi_1$, $\chi_2$ of $G$
 with $\operatorname{Tr} \rho(\sigma) = \chi_1(\sigma) + \chi_2(\sigma)$ for every $\sigma \in G$; they are trivial on the kernel of $\rho$, so
 they have finite order, their values are roots of unity, and they are unramified outside $N$. By
-[the correspondence with Dirichlet characters](galois-characters-unramified-outside-n.md), applied to $\chi = \chi_1 \chi_2^{-1}$, there is a
+[the correspondence with Dirichlet characters](characters-unramified-outside-n-come-from-dirichlet-characters.md), applied to $\chi = \chi_1 \chi_2^{-1}$, there is a
 Dirichlet character $\psi$ mod $M$, the prime factors of $M$ dividing $N$, with $\chi(F_p) = \psi(p)$ at the Frobenius elements of the
 primes $p \nmid N$. As $|\chi_1| = |\chi_2| = 1$,
 
@@ -40,7 +40,7 @@ that step unnecessary.
 ## Proof depends on
 
 - [A reducible two-dimensional representation with finite image is a sum of two characters](reducible-two-dimensional-representation-with-finite-image.md), for $\chi_1$ and $\chi_2$
-- [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](galois-characters-unramified-outside-n.md), for $\psi$
+- [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](characters-unramified-outside-n-come-from-dirichlet-characters.md), for $\psi$
 - [Prime sums of Dirichlet characters near s = 1](../../../../../distribution-of-primes/primes-in-progressions/prime-sums-near-one.md), for $\sum p^{-s} = \log(1/(s-1)) + O(1)$ and $\sum \psi(p) p^{-s} = O(1)$ when $\psi \ne 1$
 - [Rankin's bound for the mean square of Hecke eigenvalues](../../analytic-input-steps/proof-of-rankin-bound/rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md), for the contradiction
 
