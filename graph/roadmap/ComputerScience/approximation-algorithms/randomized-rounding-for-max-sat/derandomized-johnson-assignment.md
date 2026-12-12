@@ -5,6 +5,8 @@ In the setting of [Johnson's random assignment](johnson-random-assignment-half-a
 ## Depends on
 
 - [Johnson's random assignment satisfies half of the weight in expectation](johnson-random-assignment-half-approximation.md)
+- [Weight satisfied by a truth assignment](satisfied-weight.md)
+- [Expected weight of a randomized assignment](expected-weight.md)
 
 ## Sources
 

@@ -6,10 +6,15 @@ $$E[W] = \sum_{j=1}^m w_j \left(1 - 2^{-l_j}\right) \ge \frac12 \sum_{j=1}^m w_j
 
 where $\mathrm{OPT}$ is the maximum weight of a set of clauses that one assignment satisfies. If every clause has at least $k$ literals, then $E[W] \ge (1 - 2^{-k}) \sum_j w_j \ge (1 - 2^{-k})\,\mathrm{OPT}$; in particular, if every clause has exactly $3$ literals (MAX E3SAT), then $E[W] \ge \frac78 \sum_j w_j \ge \frac78\,\mathrm{OPT}$.
 
+## Depends on
+
+- [Weight satisfied by a truth assignment](satisfied-weight.md)
+- [Expected weight of a randomized assignment](expected-weight.md)
+- [Satisfaction probability of a clause](clause-sat-prob.md)
+
 ## Proof depends on
 
 - [Johnson's random assignment](clause-sat-prob-half.md)
-- [Expected weight of a randomized assignment](expected-weight.md)
 
 ## Sources
 
