@@ -41,7 +41,8 @@ list of `n` vertex weights; natural numbers are encoded in binary. Its encoding 
 * M. Grötschel, L. Lovász and A. Schrijver, *Geometric Algorithms and Combinatorial
   Optimization*, Springer, 1988 (2nd corrected ed. 1993); read in the first edition, §9.3,
   Theorem (9.3.12), Corollary (9.3.28), Theorem (9.3.30), Corollaries (9.3.32)–(9.3.33), and
-  §9.4, (9.4.1)–(9.4.3) and the proof of (9.4.3), as numbered there.
+  §9.2, Theorem (9.2.4), and §9.4, (9.4.1)–(9.4.3), the proof of (9.4.3) and Corollary (9.4.8),
+  as numbered there.
 -/
 
 @[expose] public section
@@ -98,7 +99,7 @@ counted with multiplicity, covering each vertex $v$ at least $w_v$ times.
 
 Source: M. Grötschel, L. Lovász and A. Schrijver, *Geometric Algorithms and Combinatorial
 Optimization*, Springer, 1988; read in the first edition, Corollary (9.3.28) with (9.3.5), and
-the proof of Theorem (9.4.3), as numbered there. -/
+Theorem (9.2.4)(v) and the proof of Theorem (9.4.3), as numbered there. -/
 public theorem_wanted weightedIndepNum_eq_weightedTheta_of_isPerfect {V : Type*} [Fintype V]
     [Nonempty V] {G : SimpleGraph V} (hG : IsPerfect G) (w : V → ℕ) :
     (weightedIndepNum G w : ℝ) = weightedTheta G w ∧
@@ -149,8 +150,8 @@ total multiplicity at least $w_v$ and $\sum_i \lambda_i = \chi(G, w)$, the weigh
 number. With all weights $1$ this is a minimum coloring.
 
 Source: M. Grötschel, L. Lovász and A. Schrijver, *Geometric Algorithms and Combinatorial
-Optimization*, Springer, 1988; read in the first edition, problem (9.4.1) and Theorem (9.4.3),
-applied to the complement, which is perfect, as numbered there. -/
+Optimization*, Springer, 1988; read in the first edition, problem (9.4.1) and Corollary (9.4.8)
+(p. 298), as numbered there. -/
 public theorem_wanted exists_isPolyTime_minWeightColoring_of_isPerfect :
     ∃ f : ℕ × List (ℕ × ℕ) × List ℕ → List (List ℕ × ℕ), IsPolyTime f ∧
       ∀ (n : ℕ) (es : List (ℕ × ℕ)) (ws : List ℕ), 1 ≤ n →

@@ -153,11 +153,10 @@ noncomputable def weightedChromaticNumber (G : SimpleGraph V) (w : V → ℕ) : 
 
 /-! ### Strict feasibility (Slater's condition) -/
 
-/-- **The primal theta program is strictly feasible.** For a graph $G$ on a nonempty finite vertex
+/-- **A feasible point of the primal theta program.** For a graph $G$ on a nonempty finite vertex
 set of $n$ vertices, $X = \frac{1}{n} I$ is a feasible matrix of the primal theta program.
 
-Source: the strictly feasible point of the planned page "Lovász theta semidefinite optimization
-on perfect graphs"; derived here. -/
+Derived here. -/
 theorem isThetaPrimalFeasible_smul_one [DecidableEq V] [Nonempty V] (G : SimpleGraph V) :
     IsThetaPrimalFeasible G ((1 / (Fintype.card V : ℝ)) • (1 : Matrix V V ℝ)) := by
   have hn : (Fintype.card V : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
@@ -176,7 +175,7 @@ theorem posDef_smul_one [DecidableEq V] [Nonempty V] :
   PosDef.one.smul (by positivity)
 
 omit [Fintype V] in
-/-- **The dual theta program is strictly feasible.** For every real $t$, $Z = J_w$ satisfies the
+/-- **A feasible point of the dual theta program.** For every real $t$, $Z = J_w$ satisfies the
 equality constraints of the dual theta program, and $(t, J_w)$ is feasible as soon as
 $tI - J_w$ is positive semidefinite (`posDef_sub_sqrtWeightMatrix`).
 
@@ -194,8 +193,7 @@ theorem isThetaDualFeasible_sqrtWeightMatrix [DecidableEq V] (G : SimpleGraph V)
 definite: for $x \ne 0$, $x^\top (tI - J_w) x = t \lVert x \rVert^2 - (\sqrt{w}^\top x)^2 \ge
 (t - \sum_v w_v) \lVert x \rVert^2 > 0$ by the Cauchy–Schwarz inequality.
 
-Source: the strictly feasible point $t I - J_w \succ 0$, $t > \sum_v w_v$, of the planned page
-"Lovász theta semidefinite optimization on perfect graphs"; derived here. -/
+Derived here. -/
 theorem posDef_sub_sqrtWeightMatrix [DecidableEq V] (w : V → ℕ) {t : ℝ}
     (ht : (∑ v, (w v : ℝ)) < t) : (t • (1 : Matrix V V ℝ) - sqrtWeightMatrix w).PosDef := by
   refine posDef_iff_dotProduct_mulVec.mpr ⟨?_, fun x hx => ?_⟩
