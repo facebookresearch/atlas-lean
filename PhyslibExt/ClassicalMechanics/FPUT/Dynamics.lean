@@ -76,8 +76,8 @@ private lemma coordinates {n : ℕ} {z : ℝ → State n} {v : State n} {t : ℝ
     (h : HasDerivAt z v t) :
     (∀ i, HasDerivAt (fun s ↦ (z s).1 i) (v.1 i) t) ∧
     ∀ i, HasDerivAt (fun s ↦ (z s).2 i) (v.2 i) t :=
-  ⟨hasDerivAt_pi.mp (hasFDerivAt_fst.comp_hasDerivAt t h),
-    hasDerivAt_pi.mp (hasFDerivAt_snd.comp_hasDerivAt t h)⟩
+  ⟨hasDerivAt_pi.mp ((hasFDerivAt_fst (𝕜 := ℝ) (p := z t)).comp_hasDerivAt t h),
+    hasDerivAt_pi.mp ((hasFDerivAt_snd (𝕜 := ℝ) (p := z t)).comp_hasDerivAt t h)⟩
 
 private lemma scaled_energy {n : ℕ} {α β : ℝ} {z : ℝ → State n} {c t : ℝ}
     (h : HasDerivAt z (c • field α β (z t)) t) :
@@ -171,7 +171,7 @@ private lemma level_bound {n : ℕ} (hn : 0 < n) (α β E : ℝ)
   have hR : 0 ≤ (m + 1 : ℝ) * B := by positivity
   exact ⟨(pi_norm_le_iff_of_nonneg hR).mpr (bound_of_differences z.1 hb.le hq),
     (pi_norm_le_iff_of_nonneg hR).mpr fun i ↦ (hp i).trans
-      (by nlinarith [mul_nonneg (Nat.cast_nonneg (R := ℝ) m) hb.le])⟩
+      (by nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) hb.le])⟩
 
 /-- For any `n ≥ 1`, any real coefficients with `β > 0` or `α = β = 0`, and any initial
 real displacements and momenta, the fixed-end equations have a solution through those data
@@ -209,6 +209,46 @@ theorem one_modeEnergy_eq {α : ℝ} {I : Set ℝ} {q p : ℝ → Fin 1 → ℝ}
     simpa only [Fin.sum_univ_one, hamiltonian_one] using sum_modeEnergy (q x) (p x)
   rw [eqH, eqH, h.hamiltonian_eq ho hc hs ht]
 
+private lemma state_derivative {n : ℕ} {α β : ℝ} {I : Set ℝ} {q p : ℝ → Fin n → ℝ}
+    (h : IsSolutionOn α β I q p) {t : ℝ} (ht : t ∈ I) :
+    HasDerivAt (fun t ↦ (q t, p t)) (field α β (q t, p t)) t :=
+  (hasDerivAt_pi.mpr (h.2 t ht).1).prodMk (hasDerivAt_pi.mpr (h.2 t ht).2)
+
+/-- Any solution on a connected open time set containing zero extends to a solution on all
+of `ℝ` when the real coefficients satisfy `β > 0` or `α = β = 0`. Extension means agreement
+of both the displacements and the momenta at every time of the original solution.
+Sources: derived here by uniqueness and the energy bound for arXiv:nlin/0501053v2, Eq. (1),
+with the quartic term from LA-1940, Eq. (2). -/
+theorem IsSolutionOn.exists_extension {n : ℕ} {α β : ℝ} {I : Set ℝ} {q p : ℝ → Fin n → ℝ}
+    (h : IsSolutionOn α β I q p) (hb : 0 < β ∨ (α = 0 ∧ β = 0)) (ho : IsOpen I)
+    (hc : IsPreconnected I) (h0 : 0 ∈ I) :
+    ∃ Q P, IsSolutionOn α β univ Q P ∧ EqOn q Q I ∧ EqOn p P I := by
+  obtain ⟨Q, P, hQ, hP, sol⟩ := exists_global_solution h.1 hb (q 0) (p 0)
+  let u := fun t ↦ (q t, p t)
+  let v := fun t ↦ (Q t, P t)
+  have hu (t) (ht : t ∈ I) : HasDerivAt u (field α β (u t)) t := state_derivative h ht
+  have hv (t) : HasDerivAt v (field α β (v t)) t := state_derivative sol (mem_univ t)
+  have near (x : ℝ) (hx : x ∈ I) : ∀ᶠ t in 𝓝[I] x, (u x = v x ↔ u t = v t) := by
+    by_cases he : u x = v x
+    · have smooth : ContDiffAt ℝ 1 (field (n := n) α β) (u x) := (smooth_field α β).contDiffAt
+      obtain ⟨K, S, hS, hLip⟩ := smooth.exists_lipschitzOnWith
+      have hSp : S ∈ 𝓝 (v x) := he ▸ hS
+      have eqv : u =ᶠ[𝓝 x] v := ODE_solution_unique_of_eventually (v := fun _ ↦ field α β)
+        (s := fun _ ↦ S) (Filter.Eventually.of_forall (fun _ ↦ hLip))
+        (by filter_upwards [ho.mem_nhds hx, (hu x hx).continuousAt hS] with t ht hst
+            exact ⟨hu t ht, hst⟩)
+        (by filter_upwards [(hv x).continuousAt hSp] with t hst
+            exact ⟨hv t, hst⟩) he
+      filter_upwards [eqv.filter_mono nhdsWithin_le_nhds] with t ht using iff_of_true he ht
+    · have hne := ((hu x hx).continuousAt.ne_iff_eventually_ne (hv x).continuousAt).mp he
+      filter_upwards [hne.filter_mono nhdsWithin_le_nhds] with t ht using iff_of_false he ht
+  have hzero : u 0 = v 0 := Prod.ext hQ.symm hP.symm
+  have same (t : ℝ) (ht : t ∈ I) : u t = v t :=
+    (hc.induction₂ (fun s t ↦ (u s = v s ↔ u t = v t)) near
+      (fun _ _ _ _ _ _ ↦ Iff.trans) (fun _ _ _ _ ↦ Iff.symm) h0 ht).mp hzero
+  exact ⟨Q, P, sol, fun t ht ↦ congrArg Prod.fst (same t ht),
+    fun t ht ↦ congrArg Prod.snd (same t ht)⟩
+
 private lemma local_solution {n : ℕ} (hn : 0 < n) (α β : ℝ) (q₀ p₀ : Fin n → ℝ) :
     ∃ ε > (0 : ℝ), ∃ q p, q 0 = q₀ ∧ p 0 = p₀ ∧ IsSolutionOn α β (Ioo (-ε) ε) q p := by
   obtain ⟨z, hz, ε, he, h⟩ := (smooth_field (n := n) α β).contDiffAt
@@ -222,7 +262,7 @@ of zero has a mode whose harmonic energy differs from its initial value at a tim
 neighborhood. This is an existence statement, not a claim about every mode or solution.
 Sources: derived here from LA-1940, Eqs. (1)–(2), and arXiv:nlin/0501053v2, §1, Eq. (2). -/
 theorem exists_modeEnergy_ne {n : ℕ} (hn : 2 ≤ n) {α β : ℝ} (h : α ≠ 0 ∨ β ≠ 0) :
-    ∃ ε > (0 : ℝ), ∃ q p, IsSolutionOn α β (Ioo (-ε) ε) q p ∧
+    ∃ ε > (0 : ℝ), ∃ q p : ℝ → Fin n → ℝ, IsSolutionOn α β (Ioo (-ε) ε) q p ∧
       ∃ k t, t ∈ Ioo (-ε) ε ∧ modeEnergy (q t) (p t) k ≠ modeEnergy (q 0) (p 0) k := by
   obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hn
   rw [Nat.add_comm] at hm
@@ -241,7 +281,7 @@ theorem exists_modeEnergy_ne {n : ℕ} (hn : 2 ≤ n) {α β : ℝ} (h : α ≠ 
       Fin.cons (α := fun _ ↦ ℝ) 0 q₀ 0 = a
     rw [Fin.snoc_castSucc, Fin.cons_zero, sub_zero]
   have right : difference q₀ (0 : Fin (m + 2)).succ = 0 := by
-    change Fin.snoc (α := fun _ ↦ ℝ) q₀ 0 (0 : Fin (m + 1)).succ.castSucc.castSucc -
+    change Fin.snoc (α := fun _ ↦ ℝ) q₀ 0 (0 : Fin (m + 1)).succ.castSucc -
       Fin.cons (α := fun _ ↦ ℝ) 0 q₀ (0 : Fin (m + 2)).succ = 0
     rw [Fin.snoc_castSucc, Fin.cons_succ]; exact sub_self a
   have atWall (A B : ℝ) : force A B q₀ 0 = -tension A B a := by
