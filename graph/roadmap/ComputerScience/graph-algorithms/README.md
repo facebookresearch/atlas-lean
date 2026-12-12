@@ -9,3 +9,4 @@ Algorithms computing properties of explicit graphs (traversal, connectivity, sho
 - [Graph algorithm bounds](graph-algorithm-bounds/README.md)
 - [Linear programming and flows](linear-programming-and-flows/README.md)
 - [Parity lifts characterize finite choices by Weisfeiler–Leman equivalence](weisfeiler-leman-parity-lift-choice-reduction.md)
+- [Open conjectures](open-conjectures/README.md)

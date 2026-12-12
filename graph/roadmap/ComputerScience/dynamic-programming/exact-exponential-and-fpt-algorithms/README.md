@@ -9,3 +9,4 @@
 - [Odd cycle transversal compression via minimum vertex separators](oct-compression-step.md)
 - [Counting Hamiltonian paths in O(2^n n^3) time and polynomial space](hamiltonian-path-counting.md)
 - [Odd cycle transversal is fixed-parameter tractable by iterative compression](odd-cycle-transversal-fpt.md)
+- [Open conjectures](open-conjectures/README.md)

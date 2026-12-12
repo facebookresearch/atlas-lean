@@ -5,3 +5,4 @@
 - [Potential functions certify competitiveness](potential-functions-certify-competitiveness.md)
 - [Randomized online strategies against an oblivious adversary](randomized-online-strategies.md)
 - [Yao averaging for online algorithms](yao-averaging-for-online-algorithms.md)
+- [Open conjectures](open-conjectures/README.md)

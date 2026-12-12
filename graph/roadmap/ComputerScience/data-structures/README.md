@@ -16,3 +16,4 @@ Representations of collections with their invariants, operations and costs (wors
 - [Boolean Dynamic Lower Bounds and the Multiphase Problem](boolean-dynamic-lower-bounds-and-multiphase/README.md)
 - [Cell Sampling and Super-Logarithmic Lower Bounds](cell-sampling-and-range-counting-lower-bounds/README.md)
 - [Information-Transfer Lower Bounds for Dynamic Problems](dynamic-information-transfer-lower-bounds/README.md)
+- [Open conjectures](open-conjectures/README.md)

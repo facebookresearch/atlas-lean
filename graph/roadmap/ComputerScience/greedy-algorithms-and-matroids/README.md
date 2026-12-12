@@ -24,3 +24,4 @@ Greedy choice and exchange arguments: the matroid greedy algorithm and its chara
 - [Terminal](terminal.md)
 - [Can Reach Sink](can-reach-sink.md)
 - [Step](step.md)
+- [Open conjectures](open-conjectures/README.md)
