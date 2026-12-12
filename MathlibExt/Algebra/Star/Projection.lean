@@ -168,6 +168,16 @@ theorem murrayVonNeumannEquivalent_symm
   · simpa using hq
   · simpa using hp
 
+/-- In a semigroup with a multiplication-reversing star involution, if a star projection `p`
+equals `star u * u` and `u * star u = star v * v`, then `p = star (v * u) * (v * u)`. -/
+private theorem eq_star_mul_mul_self_of_eq_star_mul_self
+    [Semigroup A] [StarMul A] {p : StarProjection A} {u v : A}
+    (hp : (p : A) = star u * u) (h : u * star u = star v * v) : (p : A) = star (v * u) * (v * u) :=
+  calc
+    (p : A) = p * p := p.property.isIdempotentElem.eq.symm
+    _ = star u * ((u * star u) * u) := by simp only [hp, mul_assoc]
+    _ = star (v * u) * (v * u) := by simp [h, mul_assoc]
+
 theorem murrayVonNeumannEquivalent_trans
     [Semigroup A] [StarMul A]
     {p q r : StarProjection A}
@@ -177,22 +187,9 @@ theorem murrayVonNeumannEquivalent_trans
   obtain ⟨u, hp, hq₁⟩ := hpq
   obtain ⟨v, hq₂, hr⟩ := hqr
   refine ⟨v * u, ?_, ?_⟩
-  · calc
-      (p : A) = star u * u := hp
-      _ = (star u * u) * (star u * u) := by
-        rw [← hp]
-        exact p.property.isIdempotentElem.eq.symm
-      _ = star u * ((u * star u) * u) := by simp only [mul_assoc]
-      _ = star u * ((star v * v) * u) := by rw [← hq₁, hq₂]
-      _ = star (v * u) * (v * u) := by simp [mul_assoc]
-  · calc
-      (r : A) = v * star v := hr
-      _ = (v * star v) * (v * star v) := by
-        rw [← hr]
-        exact r.property.isIdempotentElem.eq.symm
-      _ = v * ((star v * v) * star v) := by simp only [mul_assoc]
-      _ = v * ((u * star u) * star v) := by rw [← hq₂, hq₁]
-      _ = (v * u) * star (v * u) := by simp [mul_assoc]
+  · exact eq_star_mul_mul_self_of_eq_star_mul_self hp (hq₁.symm.trans hq₂)
+  · simpa using eq_star_mul_mul_self_of_eq_star_mul_self (p := r) (u := star v) (v := star u)
+      (by simpa using hr) (by simpa using hq₂.symm.trans hq₁)
 
 theorem murrayVonNeumannEquivalent_equivalence
     (A : Type u) [Semigroup A] [StarMul A] :

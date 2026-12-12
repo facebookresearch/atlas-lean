@@ -69,6 +69,18 @@ private theorem valuationAtInfinity_algebraMap_le_one (W : WeierstrassCurve F) (
     exact h0.le.trans zero_le_one
   · exact (W.valuationAtInfinity_algebraMap_constant hc).le
 
+/-- If the `x`-coordinate `f` of the point of an isogeny has valuation `exp k` at the origin with
+`k > 0`, then `p(f)` has valuation `exp (k · deg p)` for every nonzero `p ∈ F[X]`. -/
+private theorem valuationAtInfinity_aeval_xc (φ : Isogeny W₁ W₂) {k : ℤ} {p : F[X]}
+    (hk : W₁.valuationAtInfinity φ.point.xc = WithZero.exp k) (hk0 : 0 < k) (hp : p ≠ 0) :
+    W₁.valuationAtInfinity (aeval φ.point.xc p) = WithZero.exp (p.natDegree * k) := by
+  have hpos : 1 < W₁.valuationAtInfinity φ.point.xc := by
+    rw [hk]
+    exact WithZero.one_lt_exp_iff.mpr hk0
+  have h := valuation_aeval_eq_valuation_X_pow_natDegree_of_one_lt_valuation_X
+    (v := W₁.valuationAtInfinity) φ.point.xc hpos hp
+  rwa [hk, ← WithZero.exp_nsmul, nsmul_eq_mul] at h
+
 /-- If the `x`-coordinate `f` of the point `(f, g)` of a nonzero isogeny has valuation `exp k` at
 the origin, then `g` has valuation `exp (3k / 2)`: `v(g)² = exp (3k)`. -/
 private theorem valuationAtInfinity_yc_sq (φ : Isogeny W₁ W₂) (hφ : φ ≠ 0) {k : ℤ}
@@ -83,26 +95,18 @@ private theorem valuationAtInfinity_yc_sq (φ : Isogeny W₁ W₂) (hφ : φ ≠
   have hc : ∀ c : F, V (algebraMap F _ c) ≤ 1 := valuationAtInfinity_algebraMap_le_one W₁
   have hexp : (1 : WithZero (Multiplicative ℤ)) < WithZero.exp k := WithZero.one_lt_exp_iff.mpr hk0
   -- the right side of the equation
-  let g : F[X] →+* (Affine.baseChange W₁ F).FunctionField :=
-    eval₂RingHom (algebraMap F _) φ.point.xc
-  have hC : ∀ c : F, c ≠ 0 → V (g (C c)) = 1 := fun c hc => by
-    rw [coe_eval₂RingHom, eval₂_C]
-    exact W₁.valuationAtInfinity_algebraMap_constant hc
-  have hX : V (g X) = WithZero.exp k := by
-    rw [coe_eval₂RingHom, eval₂_X]
-    exact hk
   have hP : (X ^ 3 + C W₂.a₂ * X ^ 2 + C W₂.a₄ * X + C W₂.a₆ : F[X]).natDegree = 3 := by
     compute_degree!
   have hP0 : (X ^ 3 + C W₂.a₂ * X ^ 2 + C W₂.a₄ * X + C W₂.a₆ : F[X]) ≠ 0 := fun h => by
     rw [h, natDegree_zero] at hP
     exact absurd hP (by norm_num)
-  have hvR := valuation_map_polynomial V g hC hX hk0 hP0
+  have hvR : V (aeval φ.point.xc _) = _ := valuationAtInfinity_aeval_xc φ hk hk0 hP0
   rw [hP] at hvR
-  have hR : g (X ^ 3 + C W₂.a₂ * X ^ 2 + C W₂.a₄ * X + C W₂.a₆) =
+  have hR : aeval φ.point.xc (X ^ 3 + C W₂.a₂ * X ^ 2 + C W₂.a₄ * X + C W₂.a₆) =
       φ.point.xc ^ 3 + (Affine.baseChange W₂ (Affine.baseChange W₁ F).FunctionField).a₂ *
         φ.point.xc ^ 2 + (Affine.baseChange W₂ (Affine.baseChange W₁ F).FunctionField).a₄ *
         φ.point.xc + (Affine.baseChange W₂ (Affine.baseChange W₁ F).FunctionField).a₆ := by
-    change eval₂ (algebraMap F _) φ.point.xc _ = _
+    rw [aeval_def]
     simp only [eval₂_add, eval₂_mul, eval₂_pow, eval₂_C, eval₂_X]
     rfl
   -- the left side of the equation
@@ -173,20 +177,12 @@ theorem exists_valuationAtInfinity_pullback (φ : Isogeny W₁ W₂) (hφ : φ �
   have hje : j = 3 * e := by omega
   have he0 : 0 < e := by omega
   -- the coordinate ring
-  let g : F[X] →+* (Affine.baseChange W₁ F).FunctionField :=
-    eval₂RingHom (algebraMap F _) φ.point.xc
-  have hC : ∀ c : F, c ≠ 0 → V (g (C c)) = 1 := fun c hc => by
-    rw [coe_eval₂RingHom, eval₂_C]
-    exact W₁.valuationAtInfinity_algebraMap_constant hc
-  have hX : V (g X) = WithZero.exp k := by
-    rw [coe_eval₂RingHom, eval₂_X]
-    exact hk
   have hvp : ∀ p : F[X], p ≠ 0 → V (aeval φ.point.xc p) =
       WithZero.exp (e * ((p.natDegree : ℤ) * 2)) := fun p hp => by
-    have := valuation_map_polynomial V g hC hX hk0 hp
-    rw [hke] at this
-    rw [aeval_def, ← coe_eval₂RingHom]
-    exact this.trans (congrArg _ (by ring))
+    have h : V (aeval φ.point.xc p) = _ := valuationAtInfinity_aeval_xc φ hk hk0 hp
+    rw [h, hke]
+    congr 1
+    ring
   have hvq : ∀ q : F[X], q ≠ 0 → V (aeval φ.point.xc q * φ.point.yc) =
       WithZero.exp (e * ((q.natDegree : ℤ) * 2 + 3)) := fun q hq => by
     rw [Valuation.map_mul, hvp q hq, hj, ← WithZero.exp_add, hje]

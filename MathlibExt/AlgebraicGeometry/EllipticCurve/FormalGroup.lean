@@ -988,95 +988,75 @@ lemma hN_aXj {σ : Type*} {a : MvPowerSeries σ R} {i j : σ} (hij : i ≠ j)
     rw [hterm2, sub_zero]
   rw [h, map_zero] at key; exact one_ne_zero key.symm
 
+/-- For power series `a`, `b` with zero constant coefficient, the coefficient of `X k` in
+`g(a, b)` is `g₀ a_k + g₁ b_k`. Here `g₀`, `g₁` are the coefficients of `X 0`, `X 1` in `g`,
+and `a_k`, `b_k` are the coefficients of `X k` in `a`, `b`. -/
+private lemma coeff_single_one_subst_pair {σ : Type*} {a b : MvPowerSeries σ R}
+    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
+    (g : MvPowerSeries (Fin 2) R) (k : σ) :
+    MvPowerSeries.coeff (Finsupp.single k 1) (MvPowerSeries.subst ![a, b] g)
+      = MvPowerSeries.coeff (Finsupp.single 0 1) g * MvPowerSeries.coeff (Finsupp.single k 1) a
+        + MvPowerSeries.coeff (Finsupp.single 1 1) g
+          * MvPowerSeries.coeff (Finsupp.single k 1) b := by
+  classical
+  rw [MvPowerSeries.coeff_subst (kwB_hasSubst_pair ha hb),
+    finsum_eq_sum_of_support_subset (s := {Finsupp.single 0 1, Finsupp.single 1 1}) _ ?supp,
+    Finset.sum_pair (by simp [Finsupp.single_eq_single_iff])]
+  · simp [Finsupp.prod_single_index]
+  case supp =>
+    intro e he
+    rw [Function.mem_support] at he
+    rw [Finset.coe_pair, Set.mem_insert_iff, Set.mem_singleton_iff]
+    by_contra hne
+    push Not at hne
+    apply he
+    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    suffices h : MvPowerSeries.coeff (Finsupp.single k 1) (a ^ (e 0) * b ^ (e 1)) = 0 by
+      rw [h, smul_zero]
+    rcases Nat.lt_or_ge (e 0 + e 1) 2 with hlt | hge
+    · have he0 : e 0 = 0 := by
+        by_contra h
+        exact hne.1 (by ext i; fin_cases i <;> simp <;> omega)
+      have he1 : e 1 = 0 := by
+        by_contra h
+        exact hne.2 (by ext i; fin_cases i <;> simp <;> omega)
+      simp [he0, he1, MvPowerSeries.coeff_one]
+    · apply MvPowerSeries.coeff_of_lt_order
+      calc ((Finsupp.degree (Finsupp.single k 1) : ℕ) : ℕ∞)
+            = 1 := by simp [Finsupp.degree_single]
+        _ < 2 := by norm_num
+        _ ≤ (e 0 : ℕ∞) + (e 1 : ℕ∞) := by exact_mod_cast hge
+        _ ≤ (a ^ (e 0)).order + (b ^ (e 1)).order :=
+            add_le_add (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 0) ha)
+              (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) hb)
+        _ ≤ _ := MvPowerSeries.le_order_mul
+
 lemma hlin_Fab : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X 1] W.formalGroupLaw)
       = (1 : R) := by
-  rw [MvPowerSeries.coeff_subst
-        (kwB_hasSubst_pair (by simp [MvPowerSeries.constantCoeff_X])
-          (by simp [MvPowerSeries.constantCoeff_X]))]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, MvPowerSeries.coeff_X,
-      W.coeff_single_formalGroupLaw 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, MvPowerSeries.X_pow_eq,
-      MvPowerSeries.monomial_mul_monomial, MvPowerSeries.coeff_monomial]
-    rw [ite_eq_right, smul_zero]
-    intro hmu
-    apply he
-    have h0 := DFunLike.congr_fun hmu 0
-    have h1 := DFunLike.congr_fun hmu 1
-    simp [Finsupp.add_apply] at h0 h1
-    ext k
-    fin_cases k <;> simp  <;> omega
+  rw [coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _)
+    (MvPowerSeries.constantCoeff_X _)]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_formalGroupLaw 0]
 
 lemma hlin_Fbc : MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X 2] W.formalGroupLaw)
       = (1 : R) := by
-  rw [MvPowerSeries.coeff_subst
-        (kwB_hasSubst_pair (by simp [MvPowerSeries.constantCoeff_X])
-          (by simp [MvPowerSeries.constantCoeff_X]))]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, MvPowerSeries.coeff_X,
-      W.coeff_single_formalGroupLaw 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, MvPowerSeries.X_pow_eq,
-      MvPowerSeries.monomial_mul_monomial, MvPowerSeries.coeff_monomial]
-    rw [ite_eq_right, smul_zero]
-    intro hmu
-    apply he
-    have h0 := DFunLike.congr_fun hmu 1
-    have h1 := DFunLike.congr_fun hmu 2
-    simp [Finsupp.add_apply] at h0 h1
-    ext k
-    fin_cases k <;> simp  <;> omega
+  rw [coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _)
+    (MvPowerSeries.constantCoeff_X _)]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_formalGroupLaw 0]
 
 lemma coeffZ_X0X1 : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X 1] W.fgZ3) = (-1 : R) := by
-  rw [MvPowerSeries.coeff_subst
-        (kwB_hasSubst_pair (by simp [MvPowerSeries.constantCoeff_X])
-          (by simp [MvPowerSeries.constantCoeff_X]))]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, MvPowerSeries.coeff_X,
-      W.coeff_single_fgZ3 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, MvPowerSeries.X_pow_eq,
-      MvPowerSeries.monomial_mul_monomial, MvPowerSeries.coeff_monomial]
-    rw [ite_eq_right, smul_zero]
-    intro hmu
-    apply he
-    have h0 := DFunLike.congr_fun hmu 0
-    have h1 := DFunLike.congr_fun hmu 1
-    simp [Finsupp.add_apply] at h0 h1
-    ext k
-    fin_cases k <;> simp  <;> omega
+  rw [coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _)
+    (MvPowerSeries.constantCoeff_X _)]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_fgZ3 0]
 
 lemma coeffZ_X1X2 : MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X 2] W.fgZ3) = (-1 : R) := by
-  rw [MvPowerSeries.coeff_subst
-        (kwB_hasSubst_pair (by simp [MvPowerSeries.constantCoeff_X])
-          (by simp [MvPowerSeries.constantCoeff_X]))]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, MvPowerSeries.coeff_X,
-      W.coeff_single_fgZ3 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, MvPowerSeries.X_pow_eq,
-      MvPowerSeries.monomial_mul_monomial, MvPowerSeries.coeff_monomial]
-    rw [ite_eq_right, smul_zero]
-    intro hmu
-    apply he
-    have h0 := DFunLike.congr_fun hmu 1
-    have h1 := DFunLike.congr_fun hmu 2
-    simp [Finsupp.add_apply] at h0 h1
-    ext k
-    fin_cases k <;> simp  <;> omega
+  rw [coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _)
+    (MvPowerSeries.constantCoeff_X _)]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_fgZ3 0]
 
 lemma coeff_single_one_mul_cc {σ : Type*} {a c : MvPowerSeries σ R}
     (ha : MvPowerSeries.constantCoeff a = 0) (hc : MvPowerSeries.constantCoeff c = 0) (k : σ) :
@@ -1099,58 +1079,10 @@ lemma coeffZ_FabX2 :
             W.formalGroupLaw,
           MvPowerSeries.X (2 : Fin 3)]
         W.fgZ3) = (-1 : R) := by
-  have cX0 : MvPowerSeries.constantCoeff (MvPowerSeries.X 0 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX1 :
-      MvPowerSeries.constantCoeff (MvPowerSeries.X (1 : Fin 3) : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX2 :
-      MvPowerSeries.constantCoeff (MvPowerSeries.X (2 : Fin 3) : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cFab := kwB_constantCoeff_subst_pair cX0 cX1 W.constantCoeff_formalGroupLaw
-  have hlinF := W.hlin_Fab
-  set Fab : MvPowerSeries (Fin 3) R :=
-    MvPowerSeries.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X (1 : Fin 3)]
-      W.formalGroupLaw
-    with hFabdef
-  have hsub : MvPowerSeries.HasSubst
-      (![Fab, MvPowerSeries.X (2 : Fin 3)] : Fin 2 → MvPowerSeries (Fin 3) R) :=
-    kwB_hasSubst_pair cFab cX2
-  rw [MvPowerSeries.coeff_subst (f := W.fgZ3) hsub]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, hlinF, W.coeff_single_fgZ3 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    suffices h : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
-        (Fab ^ (e 0) * (MvPowerSeries.X (2 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 1)) = 0 by
-      rw [h, smul_zero]
-    rcases Nat.lt_or_ge (e 0 + e 1) 2 with hlt | hge
-    · have he2 : e = 0 ∨ e = Finsupp.single (1 : Fin 2) 1 := by
-        rcases Nat.eq_zero_or_pos (e 0) with h0 | h0
-        · rcases Nat.eq_zero_or_pos (e 1) with h1 | h1
-          · exact Or.inl (by ext k; fin_cases k <;> simp_all)
-          · refine Or.inr ?_; ext k; fin_cases k <;>
-              simp_all; omega
-        · exact absurd (show e = Finsupp.single (0 : Fin 2) 1 by
-            ext k; fin_cases k <;> simp_all  <;> omega) he
-      rcases he2 with rfl | rfl
-      · simp [MvPowerSeries.coeff_one]
-      · rw [show ((Finsupp.single (1 : Fin 2) 1) 0) = 0 from by simp,
-          show ((Finsupp.single (1 : Fin 2) 1) 1) = 1 from by simp,
-          pow_zero, one_mul, pow_one, MvPowerSeries.coeff_X,
-          ite_eq_right (by intro h; simpa using DFunLike.congr_fun h (0 : Fin 3))]
-    · apply MvPowerSeries.coeff_of_lt_order
-      calc ((Finsupp.degree (Finsupp.single (0 : Fin 3) 1) : ℕ) : ℕ∞)
-            = 1 := by simp [Finsupp.degree_single]
-        _ < 2 := by norm_num
-        _ ≤ (e 0 : ℕ∞) + (e 1 : ℕ∞) := by exact_mod_cast hge
-        _ ≤ (Fab ^ (e 0)).order
-            + ((MvPowerSeries.X (2 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 1)).order :=
-            add_le_add (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 0) cFab)
-              (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) cX2)
-        _ ≤ _ := MvPowerSeries.le_order_mul
+  have cFab := kwB_constantCoeff_subst_pair (MvPowerSeries.constantCoeff_X (0 : Fin 3))
+    (MvPowerSeries.constantCoeff_X (1 : Fin 3)) W.constantCoeff_formalGroupLaw
+  rw [coeff_single_one_subst_pair cFab (MvPowerSeries.constantCoeff_X _), W.hlin_Fab]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_fgZ3 0]
 
 lemma coeffZ_X0Fbc :
     MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
@@ -1159,59 +1091,12 @@ lemma coeffZ_X0Fbc :
           MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X (2 : Fin 3)]
             W.formalGroupLaw]
         W.fgZ3) = (-1 : R) := by
-  have cX0 : MvPowerSeries.constantCoeff (MvPowerSeries.X 0 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX1 : MvPowerSeries.constantCoeff (MvPowerSeries.X 1 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX2 : MvPowerSeries.constantCoeff (MvPowerSeries.X 2 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cFbc := kwB_constantCoeff_subst_pair cX1 cX2 W.constantCoeff_formalGroupLaw
-  set Fbc : MvPowerSeries (Fin 3) R :=
-    MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X (2 : Fin 3)]
-      W.formalGroupLaw
-    with hFbcdef
-  have hNoVarFbc : NoVar (0 : Fin 3) Fbc := by
-    rw [hFbcdef]
-    exact noVar_subst_pair (noVar_X (by decide)) (noVar_X (by decide)) cX1 cX2
-  have hsub : MvPowerSeries.HasSubst
-      (![MvPowerSeries.X (0 : Fin 3), Fbc] : Fin 2 → MvPowerSeries (Fin 3) R) :=
-    kwB_hasSubst_pair cX0 cFbc
-  rw [MvPowerSeries.coeff_subst (f := W.fgZ3) hsub]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, MvPowerSeries.coeff_X,
-      W.coeff_single_fgZ3 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    suffices h : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
-        ((MvPowerSeries.X (0 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 0) * Fbc ^ (e 1)) = 0 by
-      rw [h, smul_zero]
-    rcases Nat.lt_or_ge (e 0 + e 1) 2 with hlt | hge
-    · have he2 : e = 0 ∨ e = Finsupp.single (1 : Fin 2) 1 := by
-        rcases Nat.eq_zero_or_pos (e 0) with h0 | h0
-        · rcases Nat.eq_zero_or_pos (e 1) with h1 | h1
-          · exact Or.inl (by ext k; fin_cases k <;> simp_all)
-          · refine Or.inr ?_; ext k; fin_cases k <;>
-              simp_all; omega
-        · exact absurd (show e = Finsupp.single (0 : Fin 2) 1 by
-            ext k; fin_cases k <;> simp_all  <;> omega) he
-      rcases he2 with rfl | rfl
-      · simp [MvPowerSeries.coeff_one]
-      · rw [show ((Finsupp.single (1 : Fin 2) 1) 0) = 0 from by simp,
-          show ((Finsupp.single (1 : Fin 2) 1) 1) = 1 from by simp,
-          pow_zero, one_mul, pow_one]
-        exact hNoVarFbc (Finsupp.single 0 1) (by simp)
-    · apply MvPowerSeries.coeff_of_lt_order
-      calc ((Finsupp.degree (Finsupp.single (0 : Fin 3) 1) : ℕ) : ℕ∞)
-            = 1 := by simp [Finsupp.degree_single]
-        _ < 2 := by norm_num
-        _ ≤ (e 0 : ℕ∞) + (e 1 : ℕ∞) := by exact_mod_cast hge
-        _ ≤ ((MvPowerSeries.X (0 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 0)).order
-            + (Fbc ^ (e 1)).order :=
-            add_le_add (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 0) cX0)
-              (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) cFbc)
-        _ ≤ _ := MvPowerSeries.le_order_mul
+  have cFbc := kwB_constantCoeff_subst_pair (MvPowerSeries.constantCoeff_X (1 : Fin 3))
+    (MvPowerSeries.constantCoeff_X (2 : Fin 3)) W.constantCoeff_formalGroupLaw
+  rw [coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _) cFbc,
+    coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _)
+      (MvPowerSeries.constantCoeff_X _)]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_fgZ3 0]
 
 lemma hlin_FabX2 :
     MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
@@ -1220,58 +1105,10 @@ lemma hlin_FabX2 :
             W.formalGroupLaw,
           MvPowerSeries.X (2 : Fin 3)]
         W.formalGroupLaw) = (1 : R) := by
-  have cX0 : MvPowerSeries.constantCoeff (MvPowerSeries.X 0 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX1 :
-      MvPowerSeries.constantCoeff (MvPowerSeries.X (1 : Fin 3) : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX2 :
-      MvPowerSeries.constantCoeff (MvPowerSeries.X (2 : Fin 3) : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cFab := kwB_constantCoeff_subst_pair cX0 cX1 W.constantCoeff_formalGroupLaw
-  have hlinF := W.hlin_Fab
-  set Fab : MvPowerSeries (Fin 3) R :=
-    MvPowerSeries.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X (1 : Fin 3)]
-      W.formalGroupLaw
-    with hFabdef
-  have hsub : MvPowerSeries.HasSubst
-      (![Fab, MvPowerSeries.X (2 : Fin 3)] : Fin 2 → MvPowerSeries (Fin 3) R) :=
-    kwB_hasSubst_pair cFab cX2
-  rw [MvPowerSeries.coeff_subst (f := W.formalGroupLaw) hsub]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, hlinF, W.coeff_single_formalGroupLaw 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    suffices h : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
-        (Fab ^ (e 0) * (MvPowerSeries.X (2 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 1)) = 0 by
-      rw [h, smul_zero]
-    rcases Nat.lt_or_ge (e 0 + e 1) 2 with hlt | hge
-    · have he2 : e = 0 ∨ e = Finsupp.single (1 : Fin 2) 1 := by
-        rcases Nat.eq_zero_or_pos (e 0) with h0 | h0
-        · rcases Nat.eq_zero_or_pos (e 1) with h1 | h1
-          · exact Or.inl (by ext k; fin_cases k <;> simp_all)
-          · refine Or.inr ?_; ext k; fin_cases k <;>
-              simp_all; omega
-        · exact absurd (show e = Finsupp.single (0 : Fin 2) 1 by
-            ext k; fin_cases k <;> simp_all  <;> omega) he
-      rcases he2 with rfl | rfl
-      · simp [MvPowerSeries.coeff_one]
-      · rw [show ((Finsupp.single (1 : Fin 2) 1) 0) = 0 from by simp,
-          show ((Finsupp.single (1 : Fin 2) 1) 1) = 1 from by simp,
-          pow_zero, one_mul, pow_one, MvPowerSeries.coeff_X,
-          ite_eq_right (by intro h; simpa using DFunLike.congr_fun h (0 : Fin 3))]
-    · apply MvPowerSeries.coeff_of_lt_order
-      calc ((Finsupp.degree (Finsupp.single (0 : Fin 3) 1) : ℕ) : ℕ∞)
-            = 1 := by simp [Finsupp.degree_single]
-        _ < 2 := by norm_num
-        _ ≤ (e 0 : ℕ∞) + (e 1 : ℕ∞) := by exact_mod_cast hge
-        _ ≤ (Fab ^ (e 0)).order
-            + ((MvPowerSeries.X (2 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 1)).order :=
-            add_le_add (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 0) cFab)
-              (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) cX2)
-        _ ≤ _ := MvPowerSeries.le_order_mul
+  have cFab := kwB_constantCoeff_subst_pair (MvPowerSeries.constantCoeff_X (0 : Fin 3))
+    (MvPowerSeries.constantCoeff_X (1 : Fin 3)) W.constantCoeff_formalGroupLaw
+  rw [coeff_single_one_subst_pair cFab (MvPowerSeries.constantCoeff_X _), W.hlin_Fab]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_formalGroupLaw 0]
 
 lemma hlin_X0Fbc :
     MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
@@ -1280,59 +1117,12 @@ lemma hlin_X0Fbc :
           MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X (2 : Fin 3)]
             W.formalGroupLaw]
         W.formalGroupLaw) = (1 : R) := by
-  have cX0 : MvPowerSeries.constantCoeff (MvPowerSeries.X 0 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX1 : MvPowerSeries.constantCoeff (MvPowerSeries.X 1 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cX2 : MvPowerSeries.constantCoeff (MvPowerSeries.X 2 : MvPowerSeries (Fin 3) R) = 0 := by
-    simp [MvPowerSeries.constantCoeff_X]
-  have cFbc := kwB_constantCoeff_subst_pair cX1 cX2 W.constantCoeff_formalGroupLaw
-  set Fbc : MvPowerSeries (Fin 3) R :=
-    MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X (2 : Fin 3)]
-      W.formalGroupLaw
-    with hFbcdef
-  have hNoVarFbc : NoVar (0 : Fin 3) Fbc := by
-    rw [hFbcdef]
-    exact noVar_subst_pair (noVar_X (by decide)) (noVar_X (by decide)) cX1 cX2
-  have hsub : MvPowerSeries.HasSubst
-      (![MvPowerSeries.X (0 : Fin 3), Fbc] : Fin 2 → MvPowerSeries (Fin 3) R) :=
-    kwB_hasSubst_pair cX0 cFbc
-  rw [MvPowerSeries.coeff_subst (f := W.formalGroupLaw) hsub]
-  rw [finsum_eq_single _ (Finsupp.single 0 1) ?van]
-  · simp [Finsupp.prod_single_index, Matrix.cons_val_zero, MvPowerSeries.coeff_X,
-      W.coeff_single_formalGroupLaw 0]
-  case van =>
-    intro e he
-    rw [Finsupp.prod_fintype _ _ (fun i => by simp), Fin.prod_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    suffices h : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
-        ((MvPowerSeries.X (0 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 0) * Fbc ^ (e 1)) = 0 by
-      rw [h, smul_zero]
-    rcases Nat.lt_or_ge (e 0 + e 1) 2 with hlt | hge
-    · have he2 : e = 0 ∨ e = Finsupp.single (1 : Fin 2) 1 := by
-        rcases Nat.eq_zero_or_pos (e 0) with h0 | h0
-        · rcases Nat.eq_zero_or_pos (e 1) with h1 | h1
-          · exact Or.inl (by ext k; fin_cases k <;> simp_all)
-          · refine Or.inr ?_; ext k; fin_cases k <;>
-              simp_all; omega
-        · exact absurd (show e = Finsupp.single (0 : Fin 2) 1 by
-            ext k; fin_cases k <;> simp_all  <;> omega) he
-      rcases he2 with rfl | rfl
-      · simp [MvPowerSeries.coeff_one]
-      · rw [show ((Finsupp.single (1 : Fin 2) 1) 0) = 0 from by simp,
-          show ((Finsupp.single (1 : Fin 2) 1) 1) = 1 from by simp,
-          pow_zero, one_mul, pow_one]
-        exact hNoVarFbc (Finsupp.single 0 1) (by simp)
-    · apply MvPowerSeries.coeff_of_lt_order
-      calc ((Finsupp.degree (Finsupp.single (0 : Fin 3) 1) : ℕ) : ℕ∞)
-            = 1 := by simp [Finsupp.degree_single]
-        _ < 2 := by norm_num
-        _ ≤ (e 0 : ℕ∞) + (e 1 : ℕ∞) := by exact_mod_cast hge
-        _ ≤ ((MvPowerSeries.X (0 : Fin 3) : MvPowerSeries (Fin 3) R) ^ (e 0)).order
-            + (Fbc ^ (e 1)).order :=
-            add_le_add (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 0) cX0)
-              (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) cFbc)
-        _ ≤ _ := MvPowerSeries.le_order_mul
+  have cFbc := kwB_constantCoeff_subst_pair (MvPowerSeries.constantCoeff_X (1 : Fin 3))
+    (MvPowerSeries.constantCoeff_X (2 : Fin 3)) W.constantCoeff_formalGroupLaw
+  rw [coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _) cFbc,
+    coeff_single_one_subst_pair (MvPowerSeries.constantCoeff_X _)
+      (MvPowerSeries.constantCoeff_X _)]
+  simp [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff, W.coeff_single_formalGroupLaw 0]
 
 theorem formalGroupLaw_assoc_of_isElliptic [W.IsElliptic] :
     MvPowerSeries.subst

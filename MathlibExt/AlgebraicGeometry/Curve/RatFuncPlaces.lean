@@ -155,9 +155,7 @@ section ResidueDegree
 theorem algebraMap_mem_ofHeightOneSpectrum (w : HeightOneSpectrum K[X]) (q : K[X]) :
     algebraMap K[X] (RatFunc K) q ∈
       (Place.ofHeightOneSpectrum (K := K) (F := RatFunc K) w).toValuationSubring :=
-  (Place.mem_iff_adicValuation_le_one _).mpr
-    ((Place.isEquiv_adicValuation_ofHeightOneSpectrum (K := K)
-      (F := RatFunc K) w).le_one_iff_le_one.mp (w.valuation_le_one q))
+  (Valuation.mem_valuationSubring_iff _ _).mpr (w.valuation_le_one q)
 
 def residueOfHeightOneSpectrum (w : HeightOneSpectrum K[X]) :
     K[X] →+* (Place.ofHeightOneSpectrum (K := K) (F := RatFunc K) w).ResidueField :=
@@ -173,19 +171,15 @@ theorem residueOfHeightOneSpectrum_apply (w : HeightOneSpectrum K[X]) (q : K[X])
 theorem ker_residueOfHeightOneSpectrum (w : HeightOneSpectrum K[X]) :
     RingHom.ker (residueOfHeightOneSpectrum K w) = w.asIdeal := by
   ext q
-  rw [RingHom.mem_ker, residueOfHeightOneSpectrum_apply, IsLocalRing.residue_eq_zero_iff,
-    Place.mem_maximalIdeal_iff_adicValuation_lt_one,
-    ← (Place.isEquiv_adicValuation_ofHeightOneSpectrum (K := K)
-      (F := RatFunc K) w).lt_one_iff_lt_one]
-  exact HeightOneSpectrum.valuation_lt_one_iff_mem w q
+  rw [RingHom.mem_ker, residueOfHeightOneSpectrum_apply, IsLocalRing.residue_eq_zero_iff]
+  exact (Valuation.mem_maximalIdeal_iff (RatFunc K) (w.valuation (RatFunc K))).trans
+    (HeightOneSpectrum.valuation_lt_one_iff_mem w q)
 
 theorem surjective_residueOfHeightOneSpectrum (w : HeightOneSpectrum K[X]) :
     Function.Surjective (residueOfHeightOneSpectrum K w) := by
   intro y
   obtain ⟨⟨x, hx⟩, rfl⟩ := IsLocalRing.residue_surjective y
-  have hxval : w.valuation (RatFunc K) x ≤ 1 :=
-    (Place.isEquiv_adicValuation_ofHeightOneSpectrum (K := K)
-      (F := RatFunc K) w).le_one_iff_le_one.mpr ((Place.mem_iff_adicValuation_le_one _).mp hx)
+  have hxval : w.valuation (RatFunc K) x ≤ 1 := (Valuation.mem_valuationSubring_iff _ _).mp hx
   have hden_ne : algebraMap K[X] (RatFunc K) x.denom ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective K[X] (RatFunc K))).mpr x.denom_ne_zero
   have hmul : x * algebraMap K[X] (RatFunc K) x.denom = algebraMap K[X] (RatFunc K) x.num :=
@@ -215,15 +209,12 @@ theorem surjective_residueOfHeightOneSpectrum (w : HeightOneSpectrum K[X]) :
     exact neg_mem hc
   refine ⟨x.num * t, ?_⟩
   rw [residueOfHeightOneSpectrum_apply, ← sub_eq_zero, ← map_sub,
-    IsLocalRing.residue_eq_zero_iff, Place.mem_maximalIdeal_iff_adicValuation_lt_one]
-  change (Place.ofHeightOneSpectrum (K := K) (F := RatFunc K) w).adicValuation
-    (algebraMap K[X] (RatFunc K) (x.num * t) - x) < 1
-  rw [← (Place.isEquiv_adicValuation_ofHeightOneSpectrum (K := K)
-      (F := RatFunc K) w).lt_one_iff_lt_one]
+    IsLocalRing.residue_eq_zero_iff]
+  refine (Valuation.mem_maximalIdeal_iff (RatFunc K) (w.valuation (RatFunc K))).mpr ?_
   have key : algebraMap K[X] (RatFunc K) (x.num * t) - x
       = x * algebraMap K[X] (RatFunc K) (x.denom * t - 1) := by
     rw [map_sub, map_mul, map_mul, map_one, mul_sub, mul_one, ← mul_assoc, hmul]
-  rw [key, map_mul]
+  rw [AddSubgroupClass.coe_sub, key, map_mul]
   calc w.valuation (RatFunc K) x
         * w.valuation (RatFunc K) (algebraMap K[X] (RatFunc K) (x.denom * t - 1))
       ≤ w.valuation (RatFunc K) (algebraMap K[X] (RatFunc K) (x.denom * t - 1)) :=
