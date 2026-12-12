@@ -412,7 +412,7 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     exact ⟨hh.1, hh.2.1⟩
   have moment (t : ℝ) (ht : t ∈ Icc 0 s) : (J t)[Mᵣ] = x t ∧
       (J t)[Mᵣ ^ 2] = x t + (x t) ^ 2 ∧ MemLp Mᵣ 2 (J t) := by
-    letI := hprob t ht
+    let := hprob t ht
     obtain ⟨hx, hL⟩ := laws t ht
     have h1 : ∀ f : ℕ → ℝ, (∫ z, f z.1 ∂J t) = ∫ n, f n ∂poissonMeasure (x t).toNNReal := by
       intro f
@@ -433,7 +433,7 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
   have hmp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt (fun u => (J u)[Mᵣ * Pᵣ])
       ((c.transcription : ℝ) * (J t)[Pᵣ] - c.degradation * (J t)[Mᵣ * Pᵣ] +
         k * (J t)[Mᵣ ^ 2]) (Icc 0 s) t := by
-    letI := hprob t ht
+    let := hprob t ht
     apply (hgen (Mᵣ * Pᵣ) (by simp) t ht).congr_deriv
     have hF : c.translationGenerator k (Mᵣ * Pᵣ) = fun z =>
         c.transcription * Pᵣ z - c.degradation * (Mᵣ * Pᵣ) z + k * (Mᵣ ^ 2) z := by
@@ -451,7 +451,7 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
       _ = _ := by simp only [Pi.sub_apply, integral_sub h1 h2, integral_const_mul, Pi.pow_apply]
   have hpp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt (fun u => (J u)[Pᵣ ^ 2])
       ((k : ℝ) * (2 * (J t)[Mᵣ * Pᵣ] + (J t)[Mᵣ])) (Icc 0 s) t := by
-    letI := hprob t ht
+    let := hprob t ht
     apply (hgen (Pᵣ ^ 2) (by simp) t ht).congr_deriv
     have hF : c.translationGenerator k (Pᵣ ^ 2) = fun z =>
         k * (2 * (Mᵣ * Pᵣ) z + Mᵣ z) := by
@@ -482,8 +482,8 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
   have HH := protein_balances (k := (k : ℝ)) (b := b) (x₀ := c.mrnaMean 0) hg hs p C V dp dC dV
   have h₀ : 0 ∈ Icc (0 : ℝ) s := left_mem_Icc.mpr hs
   have hₛ : s ∈ Icc (0 : ℝ) s := right_mem_Icc.mpr hs
-  letI := hprob 0 h₀
-  letI := hprob s hₛ
+  let := hprob 0 h₀
+  let := hprob s hₛ
   have hcov : cov[Mᵣ, Pᵣ; J 0] = C 0 := by
     rw [covariance_eq_sub (moment 0 h₀).2.2 (h₂ 0 h₀), (moment 0 h₀).1]
   rw [variance_eq_sub (h₂ s hₛ), variance_eq_sub (h₂ 0 h₀), hcov]

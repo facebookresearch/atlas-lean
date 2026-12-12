@@ -139,7 +139,7 @@ private lemma root_coarse_bound (s q : ℝ) (hs : 0 < s) (hs' : s < 1 / 2)
 function is `exp (r (x - 1))`.
 
 Sources: J. B. S. Haldane (1927), *A mathematical theory of natural and artificial selection,
-part V: selection and mutation*, https://doi.org/10.1017/S0305004100015644. -/
+part V: selection and mutation*, Proc. Camb. Phil. Soc. 23, 838–844. -/
 theorem pgf_poissonMeasure (r : ℝ≥0) (x : ℝ) :
     pgf id (poissonMeasure r) x = exp (r * (x - 1)) :=
   MathlibExt.Probability.pgf_poissonMeasure r x
