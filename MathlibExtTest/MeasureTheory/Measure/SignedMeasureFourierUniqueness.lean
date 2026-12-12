@@ -13,7 +13,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 open MeasureTheory
 open scoped InnerProductSpace
 
--- Euclidean Borel specialization; this is not the completed σ-algebra in Bass's question.
+-- Euclidean Borel specialization.
 example {s t : SignedMeasure (EuclideanSpace ℝ (Fin 3))}
     (h : ∀ u, ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•s =
       ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•t) : s = t :=
