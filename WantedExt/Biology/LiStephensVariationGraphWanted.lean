@@ -223,11 +223,14 @@ def runIndexedState [CommRing F] (H : ι → List V) (h : ℕ → V) (len : V �
   | 0 => initialIndexedState H h len idx ρ
   | b + 1 => nextIndexedState H h len idx ρ b (runIndexedState H h len idx ρ b)
 
-/-- The cached algorithm instrumented by the unit event model documented for this module.
+/-- The cached algorithm instrumented by an explicit unit event model.
 
-Source: Rosen, Eizenga and Paten (2017), §§2.3–2.4, including the memoized-factor
-assumption and `O(n · m)` analysis. The exact pass count `3` initially and `4k + 7` per transition
-is derived here. -/
+A unit event is one interval query or extension, one candidate examined by the sizing,
+shared-sum, or output pass, or one lookup of a tabulated within-node factor. The first row costs `3`
+events. A transition from a row with `k` entries costs `4 * k + 7` events.
+
+Source: Rosen, Eizenga and Paten (2017), §§2.3–2.4, including the memoized-factor assumption and
+`O(n · m)` analysis. The exact event model and constants are derived here. -/
 @[no_expose]
 def runIndexedTimeM [CommRing F] (H : ι → List V) (h : ℕ → V) (len : V → ℕ)
     (idx : IntervalIndex H I) (ρ : F) : ℕ → TimeM ℕ (IndexedState I F)
@@ -256,8 +259,8 @@ def indexedLikelihoodTimeM [Field F] (H : ι → List V) (h : ℕ → V) (len : 
 
 /-- Through node `b`, no cohort member visits any queried oriented node twice.
 
-The article asserts `m ≤ |H|` without this restriction. The proved occurrence bound gives this
-condition as a sufficient hypothesis; it is derived here, not claimed by the source. -/
+Source: Rosen, Eizenga and Paten (2017), §2.3, states `m ≤ |H|` without this restriction; the
+single-visit condition is introduced here. -/
 @[no_expose]
 def SingleVisitThrough (H : ι → List V) (h : ℕ → V) (b : ℕ) : Prop :=
   ∀ j ≤ b, Set.InjOn Prod.fst (↑(positionsOn H (h j)) : Set (Pos H))
