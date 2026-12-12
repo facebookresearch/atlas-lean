@@ -24,7 +24,7 @@ Little's law for the waiting line gives $E[L_q]=\lambda E[W]$. The stationary wa
 
 ## Proof depends on
 
-- [Stationary waiting and queue-length averages in the M/G/1 queue](stationary-waiting-and-queue-length-averages.md)
+- [Stationary waiting and queue-length averages in the M/G/1 queue](mg1-stationary-average-limits.md)
 - [Poisson arrivals see time averages](../poisson-arrivals-see-time-averages.md)
 - [Residual service law conditional on a busy arrival](residual-service-law-at-a-busy-arrival.md)
 - [Little's law](../littles-law/littles-law.md)
