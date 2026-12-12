@@ -151,54 +151,49 @@ theorem stepMoments_zero_ne_momentCone {A : Finset ℕ} (a b : A) (hab : a ≠ b
   simp only [one_pow, mul_one, add_left_inj] at bad
   exact hab (Subtype.ext (by exact_mod_cast bad))
 
+/-- A constant nonnegative function is a step density for every breakpoint budget `k`. -/
+private theorem const_mem_stepDensities (k : ℕ) {c : ℝ} (hc : 0 ≤ c) :
+    (fun _ : ℝ => c) ∈ stepDensities k :=
+  ⟨fun _ _ => hc, ∅, by simp, by simp, fun _ _ _ _ _ => rfl⟩
+
 /-- With at most one prescribed exponent any nonnegative moment is obtained by a constant
 step density, even with no breakpoints. This includes the empty set of exponents. -/
 theorem stepMoments_eq_of_card_le_one (A : Finset ℕ) (k : ℕ) (hA : A.card ≤ 1) :
     stepMoments A k = momentCone A := by
-  have hs : ∀ v ∈ stepMoments A k, ∀ a : A, 0 ≤ v a := by
-    intro v hv a
-    have hc : IsClosed {w : A → ℝ | 0 ≤ w a} := isClosed_le continuous_const (continuous_apply a)
-    apply closure_minimal _ hc hv
-    rintro _ ⟨f, hf, rfl⟩
+  have hs : stepMoments A k ⊆ Ici 0 := by
+    apply closure_minimal _ isClosed_Ici
+    rintro _ ⟨f, hf, rfl⟩ a
     exact intervalIntegral.integral_nonneg zero_le_one (fun x hx =>
       mul_nonneg (pow_nonneg hx.1 _) (hf.1 x hx))
-  have hm : ∀ v ∈ momentCone A, ∀ a : A, 0 ≤ v a := by
-    intro v hv a
-    have hc : IsClosed {w : A → ℝ | 0 ≤ w a} := isClosed_le continuous_const (continuous_apply a)
-    apply closure_minimal _ hc hv
-    rintro w ⟨μ, hw⟩
+  have hm : momentCone A ⊆ Ici 0 := by
+    apply closure_minimal _ isClosed_Ici
+    rintro w ⟨μ, hw⟩ a
     change 0 ≤ w a
     rw [(hw a).2]
     exact setIntegral_nonneg measurableSet_Icc (fun x hx => pow_nonneg hx.1 _)
-  have hall (v : A → ℝ) (hv : ∀ a, 0 ≤ v a) : v ∈ stepMoments A k ∧ v ∈ momentCone A := by
+  have hall (v : A → ℝ) (hv : 0 ≤ v) : v ∈ stepMoments A k ∧ v ∈ momentCone A := by
     by_cases hne : A.Nonempty
     · obtain ⟨n, hn⟩ := hne
       let i : A := ⟨n, hn⟩
       have he (a : A) : a = i := (Finset.card_le_one_iff_subsingleton_coe.mp hA).allEq a i
       let c := v i * (n + 1 : ℝ)
-      let w : NNReal := ⟨v i, hv i⟩
+      have hc : 0 ≤ c := mul_nonneg (hv i) (by positivity)
       constructor
       · apply subset_closure
-        refine ⟨fun _ => c, ⟨fun _ _ => mul_nonneg (hv i) (by positivity), ∅, by simp, by simp,
-          fun _ _ _ _ _ => rfl⟩, funext fun a => ?_⟩
+        refine ⟨fun _ => c, const_mem_stepDensities k hc, funext fun a => ?_⟩
         rw [he a, densityMoment_const]
         change v i * ((n : ℝ) + 1) / ((n : ℝ) + 1) = v i
         field_simp
-      · apply subset_closure
-        refine ⟨w • Measure.dirac 1, fun a => ⟨?_, ?_⟩⟩
-        · exact (continuous_id.pow a.val).continuousOn.integrableOn_compact isCompact_Icc
-        · rw [he a, Measure.restrict_smul, integral_smul_nnreal_measure, setIntegral_dirac]
-          simp only [mem_Icc, zero_le_one, le_rfl, and_self, ite_true, one_pow]
-          change v i = v i * 1
-          exact (mul_one _).symm
+      · have hvi : v = v i • fun a : A => (1 : ℝ) ^ (a : ℕ) := funext fun a => by simp [he a]
+        rw [hvi, ← coe_momentPointedCone]
+        exact (momentPointedCone A).smul_mem (hv i)
+          (monomial_mem_momentCone A ⟨zero_le_one, le_rfl⟩)
     · have hfalse (a : A) : False := hne ⟨a.val, a.property⟩
       constructor
-      · apply subset_closure
-        exact ⟨fun _ => 0, ⟨fun _ _ => le_rfl, ∅, by simp, by simp, fun _ _ _ _ _ => rfl⟩,
-          funext fun a => (hfalse a).elim⟩
+      · exact subset_closure
+          ⟨fun _ => 0, const_mem_stepDensities k le_rfl, funext fun a => (hfalse a).elim⟩
       · exact subset_closure ⟨0, fun a => (hfalse a).elim⟩
-  exact Set.Subset.antisymm (fun v hv => (hall v (hs v hv)).2)
-    (fun v hv => (hall v (hm v hv)).1)
+  exact Set.Subset.antisymm (fun v hv => (hall v (hs hv)).2) (fun v hv => (hall v (hm hv)).1)
 
 /-- The full sharp criterion at budget zero: constants fill the cone exactly when at most
 one exponent is prescribed. -/
