@@ -18,6 +18,11 @@
 free in $\Gamma$ or $\psi$, and the equality axioms $t = t$ and $s = t \wedge \varphi[s/x] \to \varphi[t/x]$; there is no reductio ad absurdum, so $\varphi \vee \neg\varphi$ and $\neg\neg\varphi \to \varphi$
 are not axioms. HA proves a sentence $\varphi$ when $\vdash \varphi$ is derivable from no hypotheses.
 
+## Remarks
+
+Adding these function symbols with their defining equations is a conservative
+extension, so it is a technical convenience.
+
 ## Sources
 
 - M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*, lecture notes, University of Copenhagen, May 1998: Section 11.4, the definition of HA.
