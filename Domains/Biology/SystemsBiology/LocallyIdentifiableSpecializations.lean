@@ -156,8 +156,7 @@ theorem block_characteristic_presentation :
   refine ⟨?_, ?_, ?_, ?_, ?_, RingHom.ker_isPrime _, ?_, ?_, ?_⟩
   · simp [relation, vars_sub_of_disjoint]
   · simp [IsMonicLinearBlockLeader, relation]
-  · simp [IsMonicLinearBlockLeader, relation, vars_sub_of_disjoint, Prod.Lex.toLex_le_toLex,
-      Polynomial.natDegree_X_sub_C]
+  · simp [IsMonicLinearBlockLeader, relation, vars_sub_of_disjoint, Prod.Lex.toLex_le_toLex]
   · simp [ReducedAtLinearLeader, relation]
   · simp [ReducedAtLinearLeader, relation, vars_sub_of_disjoint]
   · rw [ker_outputJet]
@@ -216,6 +215,37 @@ def HasHiddenState {L : Type*} [Field L] [CharZero L] (b c x s h : L) : Prop :=
     ∀ u v : IntermediateField.adjoin ℚ ({b} : Set L), ∃ D : Derivation ℚ L L,
       D b = 0 ∧ D x = s ∧ D s = 0 ∧ D h = (u : L) + b * v ∧ D w = (u : L) + c * v
 
+/-- For the three-state system in any characteristic-zero field, an algebraic hidden-state
+transformation forces the new parameter `c` to equal the original `b`. No transcendence or
+algebraicity of either parameter is assumed. Inputs `(0,0)` and `(-b,1)` have identical
+original velocities and different new hidden velocities unless `c=b`.
+
+Sources: obstruction derived here for the state-transformation notion in Ovchinnikov, Pillay,
+Pogudin and Scanlon, arXiv:2308.16273v3, Theorem 1 and §III.A, step 4. -/
+theorem HasHiddenState.parameter_eq {L : Type*} [Field L] [CharZero L] {b c x s h : L}
+    (hwit : HasHiddenState b c x s h) : b = c := by
+  obtain ⟨w, hw, D⟩ := hwit
+  let B := IntermediateField.adjoin ℚ ({b} : Set L)
+  let t : B := ⟨b, IntermediateField.subset_adjoin _ _ (Set.mem_singleton b)⟩
+  obtain ⟨d, db, dx, ds, dh, dw⟩ := D 0 0
+  obtain ⟨e, eb, ex, es, eh, ew⟩ := D (-t) 1
+  have dh' : d h = 0 := by simpa using dh
+  have dw' : d w = 0 := by simpa using dw
+  have eh' : e h = 0 := by simpa [t] using eh
+  have ew' : e w = -b + c := by simpa [t] using ew
+  have hagree : Set.EqOn d e ({b, x, s, h} : Set L) := by
+    intro a ha
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
+    rcases ha with rfl | rfl | rfl | rfl
+    · exact db.trans eb.symm
+    · exact dx.trans ex.symm
+    · exact ds.trans es.symm
+    · exact dh'.trans eh'.symm
+  have heq := d.eq_on_separable_over_adjoin e hagree
+    (PerfectField.separable_of_irreducible (minpoly.irreducible hw.isIntegral))
+  rw [dw', ew'] at heq
+  linear_combination heq
+
 /-- For `x'=s`, `s'=0`, `h'=u+bv`, `y₁=x`, `y₂=s`, in any field `L` of characteristic zero,
 let `b : L` be transcendental over `ℚ`, and `c : L` algebraic over `ℚ`. The rational IO
 relations generate the whole IO ideal, their maximum output orders sum to three, yet there is
@@ -232,28 +262,8 @@ theorem orderSum_counterexample {L : Type*} [Field L] [CharZero L] {b c : L}
       ¬HasHiddenState b c x s h := by
   refine ⟨ker_outputJet ℚ, ?_, ?_⟩
   · rw [block_characteristic_presentation.1.1, block_characteristic_presentation.1.2]
-  · rintro ⟨w, hw, D⟩
-    let B := IntermediateField.adjoin ℚ ({b} : Set L)
-    let t : B := ⟨b, IntermediateField.subset_adjoin _ _ (Set.mem_singleton b)⟩
-    obtain ⟨d, db, dx, ds, dh, dw⟩ := D 0 0
-    obtain ⟨e, eb, ex, es, eh, ew⟩ := D (-t) 1
-    have dh' : d h = 0 := by simpa using dh
-    have dw' : d w = 0 := by simpa using dw
-    have eh' : e h = 0 := by simpa [t] using eh
-    have ew' : e w = -b + c := by simpa [t] using ew
-    have hagree : Set.EqOn d e ({b, x, s, h} : Set L) := by
-      intro a ha
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-      rcases ha with rfl | rfl | rfl | rfl
-      · exact db.trans eb.symm
-      · exact dx.trans ex.symm
-      · exact ds.trans es.symm
-      · exact dh'.trans eh'.symm
-    have heq := d.eq_on_separable_over_adjoin e hagree
-      (PerfectField.separable_of_irreducible (minpoly.irreducible hw.isIntegral))
-    rw [dw', ew'] at heq
-    have hbc : b = c := by linear_combination heq
-    exact hb (hbc.symm ▸ hc)
+  · intro hwit
+    exact hb (hwit.parameter_eq.symm ▸ hc)
 
 
 /-- The generic state and parameter field is the fraction field `ℚ(b,x,s,h)` of a polynomial
@@ -282,7 +292,6 @@ theorem exists_generic_time_derivation (u v : StateField) :
       D (coordinate 1) = coordinate 2 ∧ D (coordinate 2) = 0 ∧
       D (coordinate 3) = u + coordinate 0 * v := by
   let R := MvPolynomial (Fin 4) ℚ
-  have : IsScalarTower ℚ R StateField := IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
   let vel : Fin 4 → StateField := ![0, coordinate 2, 0, u + coordinate 0 * v]
   obtain ⟨D, hD⟩ := exists_derivation_on_fraction_coordinates (k := ℚ) vel
   have hs : coordinate 2 ≠ 0 := (map_ne_zero_iff (algebraMap R StateField)
@@ -301,7 +310,6 @@ theorem generic_identity_and_obstruction : AlgebraicIndependent ℚ coordinate �
     ∀ c : StateField, IsAlgebraic ℚ c →
       ¬HasHiddenState (coordinate 0) c (coordinate 1) (coordinate 2) (coordinate 3) := by
   let R := MvPolynomial (Fin 4) ℚ
-  have : IsScalarTower ℚ R StateField := IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
   have hi : AlgebraicIndependent ℚ coordinate := by
     have he : aeval coordinate = IsScalarTower.toAlgHom ℚ R StateField :=
       MvPolynomial.algHom_ext (fun i => aeval_X coordinate i)
@@ -315,5 +323,35 @@ theorem generic_identity_and_obstruction : AlgebraicIndependent ℚ coordinate �
   · obtain ⟨D, _, hb, hx, hs, hh⟩ := exists_generic_time_derivation u v
     exact ⟨D, hb, hx, hs, hh, hh⟩
   · exact (orderSum_counterexample (hi.transcendental 0) hc _ _ _).2.2
+
+
+/-- With any rational time derivation on the generic four-coordinate field satisfying `Dx=s`
+and `Ds=0`, substitute the actual iterated derivatives of the measured `x,s` for the two output
+jet families. The resulting kernel over `ℚ` is exactly the ideal of prolongations of `y₁''`
+and `y₂-y₁'`, not just an ideal of relations in a separate symbolic model.
+
+Sources: elimination ideal convention of Ovchinnikov, Pillay, Pogudin and Scanlon,
+arXiv:2308.16273v3, §II.A.6 and Definition 1; this generic-state calculation is derived here. -/
+theorem ker_realized_output_jets (D : Derivation ℚ StateField StateField)
+    (hx : D (coordinate 1) = coordinate 2) (hs : D (coordinate 2) = 0) :
+    RingHom.ker (aeval (R := ℚ) (fun i : Bool × ℕ =>
+      D^[i.2] (if i.1 then coordinate 2 else coordinate 1))).toRingHom =
+        Ideal.span (Set.range (relation ℚ)) := by
+  let idx : Bool → Fin 4 := fun i => if i then 2 else 1
+  let f := aeval (R := ℚ) (coordinate ∘ idx)
+  have hinj : Function.Injective f := generic_identity_and_obstruction.1.comp idx (by decide)
+  have hjet : ∀ b n, f (outputJet ℚ (b,n)) = D^[n] (if b then coordinate 2 else coordinate 1) := by
+    intro b n
+    have hzero (m : ℕ) : D^[m] (0 : StateField) = 0 := Function.iterate_fixed (map_zero D) m
+    cases b <;> cases n with
+    | zero => simp [outputJet, f, idx]
+    | succ n => cases n <;> simp [outputJet, f, idx, Function.iterate_succ_apply, hx, hs, hzero]
+  have factor : f.comp (aeval (outputJet ℚ)) = aeval (R := ℚ) (fun i : Bool × ℕ =>
+      D^[i.2] (if i.1 then coordinate 2 else coordinate 1)) := by
+    apply MvPolynomial.algHom_ext
+    rintro ⟨b,n⟩
+    simpa only [AlgHom.comp_apply, aeval_X] using hjet b n
+  rw [← factor, ← ker_outputJet]
+  exact RingHom.ker_comp_of_injective _ hinj
 
 end HiddenInputSystem
