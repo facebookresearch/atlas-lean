@@ -53,6 +53,7 @@ example : ptxtGame tagged (afterQuery false true) = PMF.pure false ∧
     ctxtGame tagged (afterQuery false true) = PMF.pure true := by
   refine ⟨afterQuery_game _ _, ?_⟩
   simp only [ctxtGame, tagged, afterQuery, OracleComp.evalLog, PMF.pure_bind, PMF.pure_map]
+  rfl
 
 -- A single query per parameter suffices to refute integrity when all forgers are admitted.
 example : ¬ (plaintextIntegrity (fun _ _ => True)).1 (fun _ => tagged) := by
