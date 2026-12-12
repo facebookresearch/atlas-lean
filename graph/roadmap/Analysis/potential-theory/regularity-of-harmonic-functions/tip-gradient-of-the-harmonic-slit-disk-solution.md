@@ -22,4 +22,4 @@ In particular the pointwise exponent at the tip is exactly $1/2$: $|u(r,\theta)-
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=244), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5, Example 6.5.2, printed pp. 234–235. The lift, half-integer expansion and coefficient integral come from this worked example. The closed coefficient printed on p. 235 has the opposite sign from its defining integral; the formula here follows the integral. The uniform gradient equivalent and its sharp integrability threshold are deductions.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=244), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.5, Example 6.5.2, printed pp. 234–235. The lift, half-integer expansion and coefficient integral come from this worked example. The coefficients are evaluated here from that integral. The uniform gradient equivalent and its sharp integrability threshold are deductions.
