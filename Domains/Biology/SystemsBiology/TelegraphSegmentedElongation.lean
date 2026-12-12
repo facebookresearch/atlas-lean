@@ -892,8 +892,10 @@ theorem constitutive_stationary_law_unique {L : ℕ} (hL : 0 < L) (hb : P.sb = 0
     Q = Measure.pi fun j => poissonMeasure (P.profile L (j.val + 1)).toNNReal := by
   apply eq_poisson_pi_of_transport_balance _ _ _ _ _ _ _ _ (P.constitutive_product_law hL hb) Q hQ
   · intro i
+    change 0 ≤ (if i.val = 0 then P.r else 0)
     split_ifs <;> first | exact P.r_nonneg | rfl
   · intro i
+    change 0 ≤ (if i.val < L then P.d else P.dm)
     split_ifs <;> first | exact P.d_nonneg | exact P.dm_pos.le
   · intro i j
     split_ifs <;> first | exact P.k_pos.le | rfl
