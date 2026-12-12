@@ -26,8 +26,6 @@ the facts `a ←` for `a ∈ M₁`.
 
 ## Main results
 
-- `isModel_leastModel`, `leastModel_subset`: the least model is a model and lies below every
-  model.
 - `leastModel_union_eq_twoStage`: the two-stage computation of `leastModel (P₁ ∪ P₂)`.
 
 ## References
@@ -78,12 +76,12 @@ theorem isModel_union_iff {P Q : Set (DefiniteClause α)} {I : Set α} :
 
 /-- **The least model is a model.** For a set $P$ of ground definite clauses, $M_P$ is a
 Herbrand model of $P$. -/
-theorem isModel_leastModel (P : Set (DefiniteClause α)) : IsModel P (leastModel P) :=
+private theorem isModel_leastModel (P : Set (DefiniteClause α)) : IsModel P (leastModel P) :=
   (leastModel_characterization P).2.1.1
 
 /-- **The least model lies below every model.** For a set $P$ of ground definite clauses and a
 Herbrand model $I$ of $P$, $M_P \subseteq I$. -/
-theorem leastModel_subset {P : Set (DefiniteClause α)} {I : Set α} (h : IsModel P I) :
+private theorem leastModel_subset {P : Set (DefiniteClause α)} {I : Set α} (h : IsModel P I) :
     leastModel P ⊆ I :=
   (leastModel_characterization P).2.1.2 h
 
