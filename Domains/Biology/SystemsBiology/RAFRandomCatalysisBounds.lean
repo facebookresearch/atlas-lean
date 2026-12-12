@@ -29,6 +29,7 @@ namespace ElementaryCatalysis
 /-- In an elementary network on molecule types `V`, `ω (u,v)` records catalysis of the
 food-to-`v` reaction by `u`. With no food catalysts, a RAF exists exactly when some nonempty
 set of molecule types contains a catalyst for the formation of each of its members.
+For infinite `V`, this extends the cited finite model: the witnessing set may be infinite.
 Sources: W. Hordijk, M. Steel and S. A. Kauffman, *Molecular Diversity Required for the
 Formation of Autocatalytic Sets*, Life 9 (2019), §3.2, https://doi.org/10.3390/life9010023. -/
 def HasRAF {V : Type*} (ω : V × V → Bool) : Prop :=
