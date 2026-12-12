@@ -27,8 +27,8 @@ $e_0 \ll K$.
 
 * K. Srivastava, J. Eilertsen, V. Booth and S. Schnell, "Accuracy versus predominance:
   reassessing the validity of the quasi-steady-state approximation", *Bulletin of Mathematical
-  Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; numbering as in
-  arXiv:2501.06406.
+  Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; sections as in
+  arXiv:2501.06406v2.
 -/
 
 @[expose] public section
@@ -46,7 +46,7 @@ noncomputable def equilibriumConstant (k₁ kb : ℝ) : ℝ :=
 Source: K. Srivastava, J. Eilertsen, V. Booth and S. Schnell, "Accuracy versus predominance:
 reassessing the validity of the quasi-steady-state approximation", *Bulletin of Mathematical
 Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; numbering as in
-arXiv:2501.06406, Section 1. -/
+arXiv:2501.06406v2, Section 1 (the constants of the mechanism). -/
 noncomputable def vanSlykeCullenConstant (k₁ k₂ : ℝ) : ℝ :=
   k₂ / k₁
 
@@ -62,7 +62,7 @@ the lower fence of the anti-funnel that traps the slow manifold.
 Source: K. Srivastava, J. Eilertsen, V. Booth and S. Schnell, "Accuracy versus predominance:
 reassessing the validity of the quasi-steady-state approximation", *Bulletin of Mathematical
 Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; numbering as in
-arXiv:2501.06406, Section 4, Eq. (25). -/
+arXiv:2501.06406v2, Section 4, the curve $\gamma$ bounding the trapping region $\Gamma_0$. -/
 noncomputable def improvedQSSCurve (k₁ kb k₂ e₀ s : ℝ) : ℝ :=
   sNullcline k₁ kb e₀ s -
     k₂ * e₀ * s * (michaelisConstant k₁ kb k₂ + s) /
@@ -76,7 +76,7 @@ the substrate rate on the curve `improvedQSSCurve`.
 Source: K. Srivastava, J. Eilertsen, V. Booth and S. Schnell, "Accuracy versus predominance:
 reassessing the validity of the quasi-steady-state approximation", *Bulletin of Mathematical
 Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; numbering as in
-arXiv:2501.06406, Section 4, Eq. (24). -/
+arXiv:2501.06406v2, Section 4, the improved quasi-steady-state reduction of $\dot s$. -/
 noncomputable def improvedQSSRate (k₁ kb k₂ e₀ s : ℝ) : ℝ :=
   -(k₂ * e₀ * s * (michaelisConstant k₁ kb k₂ + s)) /
     (michaelisConstant k₁ kb k₂ * e₀ + (michaelisConstant k₁ kb k₂ + s) ^ 2)
@@ -87,7 +87,7 @@ $$\gamma_{SP}(s) = \frac{e_0 s}{K_S + s} - \frac{k_2 e_0 s}{k_1\bigl(K_S e_0 + (
 Source: K. Srivastava, J. Eilertsen, V. Booth and S. Schnell, "Accuracy versus predominance:
 reassessing the validity of the quasi-steady-state approximation", *Bulletin of Mathematical
 Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; numbering as in
-arXiv:2501.06406, Section 5, Eq. (34). -/
+arXiv:2501.06406v2, Section 5, the slow-product quasi-steady-state curve. -/
 noncomputable def slowProductQSSCurve (k₁ kb k₂ e₀ s : ℝ) : ℝ :=
   sNullcline k₁ kb e₀ s -
     k₂ * e₀ * s / (k₁ * (equilibriumConstant k₁ kb * e₀ + (equilibriumConstant k₁ kb + s) ^ 2))
@@ -98,7 +98,7 @@ meets the $c$-nullcline.
 Source: K. Srivastava, J. Eilertsen, V. Booth and S. Schnell, "Accuracy versus predominance:
 reassessing the validity of the quasi-steady-state approximation", *Bulletin of Mathematical
 Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; numbering as in
-arXiv:2501.06406, Section 5, Eq. (35). -/
+arXiv:2501.06406v2, Section 5, the intersection $s^{*}$ of $\gamma_{SP}$ and $\gamma_c$. -/
 noncomputable def slowProductIntersection (k₁ kb k₂ e₀ : ℝ) : ℝ :=
   kb / k₂ * (e₀ - vanSlykeCullenConstant k₁ k₂)
 
@@ -122,8 +122,10 @@ slow-product curve (`slowProductQSSCurve`) and $s^{*}$ their intersection
 3. **(Reich–Sel'kov accuracy.)** The two bounds differ by the factor
    $1 + K_M e_0/(K_M + s)^2$, so the standard rate is accurate wherever
    $K_M e_0 \ll (K_M + s)^2$. In particular, for every $\eta > 0$ there is $\rho > 0$ such that
-   whenever $\max\{K_M, e_0\} \le \rho\,s(t)$ and $t \ge t_{\mathrm{cross}}$, the two bounds are
-   within a factor $1 + \eta$ of each other, whatever the value of $e_0/K_M$.
+   whenever $\max\{K_M, e_0\} \le \rho\,x$, the improved rate scaled by $1 + \eta$ is at most the
+   standard rate: $(1 + \eta)\,\dot s_{\gamma}(x) \le -k_2 e_0 x/(K_M + x)$. Both rates being
+   negative, this and item 2 put the two within a factor $1 + \eta$ of each other, whatever the
+   value of $e_0/K_M$.
 4. **(Slow-product trapping, Theorems 3 and 4.)** If $e_0 < 8K_S$, then the region
    $\Gamma_{SP}$ between $\gamma_{SP}$ and $\gamma$ is positively invariant and every trajectory
    enters it: there is $t_{\mathrm{sp}} > 0$ with $\gamma_{SP}(s(t)) \le c(t) \le \gamma(s(t))$
@@ -146,8 +148,9 @@ crossing, which the source proves directly and which give the bounds of item 2.
 Source: K. Srivastava, J. Eilertsen, V. Booth and S. Schnell, "Accuracy versus predominance:
 reassessing the validity of the quasi-steady-state approximation", *Bulletin of Mathematical
 Biology* 87 (2025), 73, https://doi.org/10.1007/s11538-025-01451-z; numbering as in
-arXiv:2501.06406, Section 4 (Theorem 2, Proposition 2, Eqs. (24)–(28)), Section 5 (Eqs. (34)–(35),
-Theorems 3–4) and Section 5.1. -/
+arXiv:2501.06406v2, Section 4 (Theorem 2, Proposition 2 and the bound rewritten with
+$\varphi(s) = K_M e_0/(K_M + s)^2$), Section 5 (the slow-product curve, its intersection with the
+$c$-nullcline, Theorems 3 and 4) and Section 5.1. -/
 public theorem_wanted sQSSA_predominance (k₁ kb k₂ e₀ s₀ : ℝ) (hk₁ : 0 < k₁) (hkb : 0 < kb)
     (hk₂ : 0 < k₂) (he₀ : 0 < e₀) (hs₀ : 0 < s₀) (s c e p : ℝ → ℝ)
     (hsol : IsSolution k₁ kb k₂ s c e p)
@@ -169,7 +172,7 @@ public theorem_wanted sQSSA_predominance (k₁ kb k₂ e₀ s₀ : ℝ) (hk₁ :
     (∀ x > 0, improvedQSSRate k₁ kb k₂ e₀ x * (1 + KM * e₀ / (KM + x) ^ 2) =
       -mmRate (k₂ * e₀) KM x) ∧
     (∀ η > 0, ∃ ρ > 0, ∀ x > 0, max KM e₀ ≤ ρ * x →
-      -mmRate (k₂ * e₀) KM x ≤ (1 + η) * improvedQSSRate k₁ kb k₂ e₀ x) ∧
+      (1 + η) * improvedQSSRate k₁ kb k₂ e₀ x ≤ -mmRate (k₂ * e₀) KM x) ∧
     (e₀ < 8 * KS →
       (∀ t₀ ≥ 0, γSP (s t₀) ≤ c t₀ → c t₀ ≤ γ (s t₀) →
         ∀ t ≥ t₀, γSP (s t) ≤ c t ∧ c t ≤ γ (s t)) ∧
