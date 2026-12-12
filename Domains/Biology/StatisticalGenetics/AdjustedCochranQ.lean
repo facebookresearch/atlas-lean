@@ -83,12 +83,13 @@ numbers. Division by zero contributes zero in Lean; an empty variant set gives z
 
 Sources: Sanderson, Davey Smith, Windmeijer and Bowden (2019), “Testing instrument validity:
 heterogeneity is ‘bad’”, Eq. (13), https://doi.org/10.1093/ije/dyy262. -/
-noncomputable def adjustedCochranQ {ι : Type*} [Fintype ι] (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ) : ℝ :=
+noncomputable def adjustedCochranQ {ι : Type*} [Fintype ι] (a b : ℝ)
+    (y x₁ x₂ vy v₁ v₂ c : ι → ℝ) : ℝ :=
   ∑ j, (y j - (a * x₁ j + b * x₂ j)) ^ 2 / adjustedVariance a b (vy j) (v₁ j) (v₂ j) (c j)
 
 /-- At fixed real slopes and finite variant summaries, if every adjusted variance is nonnegative,
-`Q_A` is the sum of squares of the residuals divided by their adjusted standard deviations before
-squaring. A zero adjusted variance contributes zero on both sides by totalized division.
+`Q_A` is the sum of the squared standardized residuals: each residual is divided by its adjusted
+standard deviation, then squared. A zero adjusted variance contributes zero on both sides.
 
 Sources: derived here from Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13),
 https://doi.org/10.1093/ije/dyy262. -/
