@@ -11,18 +11,19 @@ module
 public import CSLibExt.Crypto.Framework.KeyRecovery
 public import CSLibExt.Crypto.SymmetricKey.PRP
 public import Mathlib.Data.FinEnum
+import Mathlib.GroupTheory.GroupAction.Quotient
 
 /-!
 # Key recovery versus PRP security for the identity blockcipher
 
 The identity blockcipher $E_K(x) = x$, with $k$-bit keys and $\ell$-bit blocks, is as secure as
-possible against key recovery and not at all a pseudorandom permutation: every key-recovery
-adversary outputs the key with probability $2^{-k}$, and one query at $0^\ell$ tells it from a
-uniformly random permutation with advantage $1 - 2^{-\ell}$.
+possible against key recovery, yet far from a pseudorandom permutation when $\ell \ge 1$: every
+key-recovery adversary outputs the key with probability $2^{-k}$, and one query at $0^\ell$ tells
+it from a uniformly random permutation with advantage $1 - 2^{-\ell}$.
 
 ## Main results
 
-* `Cslib.Crypto.KeyRecovery.keyRecoverySuccessRate_one_and_prpAdvantage_one`: both values.
+* `Cslib.Crypto.KeyRecovery.keyRecoverySuccessRate_and_prpAdvantage_identity`: both values.
 
 ## Implementation notes
 
@@ -32,8 +33,8 @@ uniformly random permutation with advantage $1 - 2^{-\ell}$.
   and distinguishing by `prpAdvantage`, here for a distinguisher without coins (`Unit`).
 * Against the identity oracle the adversary's output depends on its coins only, so for each coin
   value exactly one key is recovered. A uniformly random permutation fixes $0^\ell$ with
-  probability $2^{-\ell}$, as the permutations sending $0^\ell$ to any given block are equally
-  many.
+  probability $2^{-\ell}$, by Mathlib's orbit–stabilizer theorem for the permutations acting on
+  the blocks.
 
 ## References
 
@@ -56,30 +57,15 @@ private theorem card_bitVec (n : ℕ) : Fintype.card (BitVec n) = 2 ^ n := by
   rw [← FinEnum.card_eq_fintypeCard, FinEnum.card_bitVec]
 
 -- The permutations of a finite type that fix a point `a`, counted `|X|` times, are all of them:
--- for each `b`, as many permutations send `a` to `b` as fix `a`.
+-- the orbit–stabilizer theorem for the permutations acting on `X`, whose orbit is all of `X`.
 private theorem card_filter_apply_eq_self_mul {X : Type*} [Fintype X] [DecidableEq X] (a : X) :
     (univ.filter fun π : Equiv.Perm X => π a = a).card * Fintype.card X =
       Fintype.card (Equiv.Perm X) := by
-  have hfib : ∀ b, (univ.filter fun π : Equiv.Perm X => π a = b).card =
-      (univ.filter fun π : Equiv.Perm X => π a = a).card := by
-    intro b
-    refine card_bij (fun π _ => Equiv.swap a b * π) ?_ ?_ ?_
-    · intro π hπ
-      simp only [mem_filter, mem_univ, true_and] at hπ ⊢
-      rw [Equiv.Perm.mul_apply, hπ, Equiv.swap_apply_right]
-    · intro π₁ _ π₂ _ h
-      exact mul_left_cancel h
-    · intro σ hσ
-      simp only [mem_filter, mem_univ, true_and] at hσ
-      refine ⟨Equiv.swap a b * σ, ?_, ?_⟩
-      · simp only [mem_filter, mem_univ, true_and]
-        rw [Equiv.Perm.mul_apply, hσ, Equiv.swap_apply_left]
-      · rw [← mul_assoc, Equiv.swap_mul_self, one_mul]
-  have hsum : Fintype.card (Equiv.Perm X) =
-      ∑ b : X, (univ.filter fun π : Equiv.Perm X => π a = b).card := by
-    rw [← card_univ]
-    exact card_eq_sum_card_fiberwise (f := fun π : Equiv.Perm X => π a) fun _ _ => mem_univ _
-  rw [hsum, sum_congr rfl fun b _ => hfib b, sum_const, card_univ, smul_eq_mul, mul_comm]
+  classical
+  rw [← MulAction.card_orbit_mul_card_stabilizer_eq_card_group (Equiv.Perm X) a, mul_comm,
+    Fintype.card_congr (Equiv.subtypeUnivEquiv fun x => by
+      rw [MulAction.orbit_eq_univ]; trivial), ← Fintype.card_subtype]
+  rfl
 
 /-- **Key recovery versus PRP security for the identity blockcipher.** For $k, \ell \in \mathbb{N}$,
 let $E : \{0,1\}^k \times \{0,1\}^\ell \to \{0,1\}^\ell$ be the blockcipher with $E_K(x) = x$ for
@@ -96,17 +82,16 @@ every $k$-bit key $K$ and every $\ell$-bit input $x$.
    once, at the all-zero block $0^\ell$, and returns $1$ exactly when $g(0^\ell) = 0^\ell$ has PRP
    advantage $1 - 2^{-\ell}$ against $E$.
 
-Source: derived here, for Example 4.15 of M. Bellare and P. Rogaway, *Introduction to Modern
-Cryptography*, May 11, 2005, as posted by P. Rogaway (the version read): Example 4.15 (p. 77),
-with the kr-advantage of Definition 4.12 (p. 73), which is stated there for every adversary,
-whatever its running time and number of queries, and with the prp-cpa advantage of the one-query
-adversary bounded below by $1 - 2^{-\ell}$, the explanation after it giving the value
-$1 - 2^{-\ell}$. Also derived here, for the remark after Attack Game 4.4 in §4.7.2 (p. 156) of
-D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, January 2023, as
-posted by the authors (the version read), which states in words, with no values, that key
-recovery is not possible for the constant block cipher $E(k, x) = x$ while it is easily
-distinguished from a random permutation. -/
-theorem keyRecoverySuccessRate_one_and_prpAdvantage_one (k ℓ : ℕ) :
+Source: M. Bellare and P. Rogaway, *Introduction to Modern Cryptography*, May 11, 2005, as posted
+by P. Rogaway (the version read), Example 4.15 (p. 77), with the kr-advantage of Definition 4.12
+(p. 73): it states item 1 for every adversary, whatever its running time and number of queries,
+and bounds the one-query adversary's prp-cpa advantage below by $1 - 2^{-\ell}$, the explanation
+after it giving the value. The values are derived here for the remark after Attack Game 4.4 in
+§4.7.2 (p. 156) of D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version
+0.6, January 2023, as posted by the authors (the version read), which states in words, with no
+values, that key recovery is not possible for the constant block cipher $E(k, x) = x$ while it is
+easily distinguished from a random permutation. -/
+theorem keyRecoverySuccessRate_and_prpAdvantage_identity (k ℓ : ℕ) :
     (∀ (R : Type u) [Fintype R] [Nonempty R]
         (B : R → OracleComp (BitVec ℓ) (BitVec ℓ) (BitVec k)),
       keyRecoverySuccessRate B (fun _ => 1) = 1 / 2 ^ k) ∧
