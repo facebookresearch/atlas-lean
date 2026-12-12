@@ -19,11 +19,30 @@ Upstream licence: Apache-2.0.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Process.Adapted
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+
+/-!
+# Zero-temperature SK Brownian control value
+
+The control value, the zero-temperature functional and the two state derivatives of the
+zero-temperature Sherrington–Kirkpatrick Brownian control problem, defined by their formulas.
+
+## Main definitions
+
+- `MathlibExt.Probability.SKBrownianControlValueWanted.skBrownianControlValue` : the control
+  value `Φ`, the functional `Φ 0 0 - (1/2) ∫₀¹ s γ(s) ds` and the first and second state
+  derivatives of `Φ`.
+
+The declarations keep the full names under which they were stated with the wanted definition, so
+their pages stay linked.
+
+## References
+
+- The ATLAS page *Zero-temperature SK Brownian control value*.
+-/
 
 @[expose] public section
 
@@ -86,7 +105,8 @@ exist.
 
 Sources: [SKFullSupport, definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SKFullSupport.lean#L12-L66)
 and [SKValue, model definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SKValue.lean#L10-L161). -/
-def_wanted skBrownianControlValue {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[nolint unusedArguments]
+noncomputable def skBrownianControlValue {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (B : ℝ≥0 → Ω → ℝ) (hB : IsBrownianReal B P)
     (hBmeas : ∀ u, Measurable (B u))
     (γ : ℝ → ℝ) (hγ : IsOrderParameter γ) :
@@ -98,6 +118,11 @@ def_wanted skBrownianControlValue {Ω : Type*} [MeasurableSpace Ω] (P : Measure
             y = controlPayoff P B γ t x a}) ∧
       functional = Φ 0 0 - (1 / 2 : ℝ) * (∫ s in (0 : ℝ)..1, s * γ s) ∧
       (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : ℝ, stateDeriv t x = deriv (Φ t) x) ∧
-      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : ℝ, stateDeriv₂ t x = deriv (deriv (Φ t)) x)}
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : ℝ, stateDeriv₂ t x = deriv (deriv (Φ t)) x)} :=
+  let Φ : ℝ → ℝ → ℝ := fun t x => sSup {y : ℝ | ∃ a : ℝ≥0 → Ω → ℝ,
+    IsAdmissibleControl B t.toNNReal hBmeas a ∧ y = controlPayoff P B γ t x a}
+  ⟨(Φ, Φ 0 0 - (1 / 2 : ℝ) * (∫ s in (0 : ℝ)..1, s * γ s),
+      fun t x => deriv (Φ t) x, fun t x => deriv (deriv (Φ t)) x),
+    fun _ _ _ => rfl, rfl, fun _ _ _ => rfl, fun _ _ _ => rfl⟩
 
 end MathlibExt.Probability.SKBrownianControlValueWanted
