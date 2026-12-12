@@ -5,6 +5,7 @@
 - [Nonpositivity between an upper interlacing point and the largest root](eval-re-nonpos-of-upper-interlacing.md)
 - [Common upper interlacing bounds some member's largest root by a weighted sum's](exists-max-real-root-le-weighted-sum-of.md)
 - [Some member's largest root is at most that of a weighted sum, via real-rooted segments](exists-max-real-root-le-weighted-sum-of-2.md)
+- [Neighboring multiple orthogonal polynomials](neighboring-multiple-orthogonal-polynomials/README.md)
 
 ## Related topics
 
