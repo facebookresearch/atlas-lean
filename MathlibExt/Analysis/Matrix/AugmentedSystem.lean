@@ -44,8 +44,8 @@ private theorem augmented_apply (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m
 Euclidean operator norm of `[A,b]` is at most `‖A‖ + ‖b‖₂`. The column index of `b` is `Unit`.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
-Algebra*, arXiv:1603.09730, Theorem 3.2, second inequality of (3.3). -/
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, Theorem 3.2, second inequality of (3.3). -/
 theorem l2_opNorm_fromCols_replicateCol_le (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m) :
     ‖fromCols A (replicateCol Unit b)‖ ≤ ‖A‖ + ‖b‖ := by
   change ‖(fromCols A (replicateCol Unit b)).toEuclideanLin.toContinuousLinearMap‖ ≤ _
@@ -68,8 +68,8 @@ height. If `b` lies in the range of `A`, the `(n+1)`-st singular value of `[A',b
 singular values in Lean start at zero, and all matrix norms are Euclidean operator norms.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
-Algebra*, arXiv:1603.09730, Theorem 3.2, equation (3.3); real case there, complex case derived
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, Theorem 3.2, equation (3.3); real case there, complex case derived
 here by the same argument. -/
 theorem singularValues_augmented_le_of_mem_range (A A' : Matrix m n 𝕜)
     (b b' : EuclideanSpace 𝕜 m) (hb : b ∈ LinearMap.range A.toEuclideanLin) :

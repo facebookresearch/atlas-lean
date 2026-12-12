@@ -33,8 +33,8 @@ the derivative at zero of `ε ↦ p((1 + εz) ⊙ x)` is `∑ᵢ (∂ᵢp)(x) x�
 of the noise amplitude, not an equality between the finite perturbation and its linearization.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential Algebra*,
-  arXiv:1603.09730, §4.1, Taylor expansion preceding (4.1). -/
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, §4.1, Taylor expansion preceding (4.1). -/
 theorem hasDerivAt_eval_multiplicative_noise {ι : Type*} [Fintype ι]
     (p : MvPolynomial ι ℝ) (x z : ι → ℝ) :
     HasDerivAt (fun ε : ℝ => eval (fun i => (1 + ε * z i) * x i) p)
@@ -54,8 +54,8 @@ at `ε = 0` of `p((1 + εZ) ⊙ x)` is a centered Gaussian with variance `‖∇
 the degenerate law when the variance is zero. This describes a single observation error.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential Algebra*,
-  arXiv:1603.09730, §4.1, (4.1) and the first-order entrywise scale following it. -/
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, §4.1, (4.1) and the first-order entrywise scale following it. -/
 theorem map_deriv_eval_multiplicative_noise {ι : Type*} [Fintype ι]
     (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     let w : EuclideanSpace ℝ ι := toLp 2 fun i => eval x (pderiv i p) * x i

@@ -34,8 +34,8 @@ time derivative of signal `i` at `t`, including the signal itself for `k = 0`. D
 Mathlib's totalized derivative; for classical jets the derivatives used must exist.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
-Algebra*, arXiv:1603.09730, §2.4 (derivative coordinates of the input–output equations). -/
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, §2.4 (derivative coordinates of the input–output equations). -/
 noncomputable def signalJet {ι : Type*} (signal : ι → ℝ → ℝ) (t : ℝ) (ik : ι × ℕ) : ℝ :=
   iteratedDeriv ik.2 (signal ik.1) t
 
@@ -43,8 +43,8 @@ noncomputable def signalJet {ι : Type*} (signal : ι → ℝ → ℝ) (t : ℝ)
 coordinates, the `j,i` entry of the design matrix is polynomial `i` evaluated at jet `j`.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
-Algebra*, arXiv:1603.09730, §2.4 (construction of `A`). -/
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, §2.4 (construction of `A`). -/
 noncomputable def design {ι : Type*} {m n : ℕ} (ψ : Fin n → MvPolynomial (ι × ℕ) ℝ)
     (jets : Fin m → ι × ℕ → ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun j i => MvPolynomial.eval (jets j) (ψ i)
@@ -53,8 +53,8 @@ noncomputable def design {ι : Type*} {m n : ℕ} (ψ : Fin n → MvPolynomial (
 `ξ` evaluated at jet `j`. Moving it to the right fixes its coefficient to one.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
-Algebra*, arXiv:1603.09730, §2.4 (construction of `b`). -/
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, §2.4 (construction of `b`). -/
 noncomputable def response {ι : Type*} {m : ℕ} (ξ : MvPolynomial (ι × ℕ) ℝ)
     (jets : Fin m → ι × ℕ → ℝ) : EuclideanSpace ℝ (Fin m) :=
   toLp 2 fun j => MvPolynomial.eval (jets j) ξ
@@ -67,8 +67,8 @@ than the `(n+1)`-st singular value of `[A',b']`, no parameter satisfies the norm
 at all sample times. This implication holds for every `m,n`; it can reject only for `m > n`.
 
 Sources:
-* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
-Algebra*, arXiv:1603.09730, §§2.4, 3.2, Theorem 3.2 and Remark 3.5. -/
+* Harrington, Ho and Meshkat, *Differential Algebra for Model Comparison*,
+  arXiv:1603.09730v1, §§2.4, 3.2, Theorem 3.2 and Remark 3.5. -/
 theorem no_parameter_of_augmented_error_lt {ι P : Type*} {m n : ℕ}
     (ψ : Fin n → MvPolynomial (ι × ℕ) ℝ) (ξ : MvPolynomial (ι × ℕ) ℝ)
     (c : P → Fin n → ℝ) (signal : ι → ℝ → ℝ) (time : Fin m → ℝ)
