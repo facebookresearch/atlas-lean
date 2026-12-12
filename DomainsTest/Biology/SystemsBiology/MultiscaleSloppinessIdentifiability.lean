@@ -24,7 +24,8 @@ example (p₀ : ℝ) : ∀ δ > 0, 0 < sloppinessDenominator (fun p : ℝ => gau
   · change LowerSemicontinuous (fun p : ℝ => klDiv (gaussianReal p 1) (gaussianReal p₀ 1))
     simp_rw [MathlibExt.InformationTheory.ScalarGaussianKL.klDiv_gaussianReal_same_variance
       _ _ 1 zero_lt_one]
-    exact (ENNReal.continuous_ofReal.comp (by fun_prop)).lowerSemicontinuous
+    exact (ENNReal.continuous_ofReal.comp
+      (((continuous_id.sub continuous_const).pow 2).div_const _)).lowerSemicontinuous
   · exact fun _ hp => (gaussianReal_ext_iff.mp hp).1
 
 -- The other point on the counterexample sphere has strictly positive divergence.
