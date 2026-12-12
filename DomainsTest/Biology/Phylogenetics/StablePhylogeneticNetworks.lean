@@ -40,7 +40,7 @@ private theorem twinResolved : twinForks.SemiResolved := by
   have hp : twinForks.IsPhylogenetic :=
     Network.flat_phylogenetic twinForks.dag 0 rooted (by decide) (by decide) (by decide)
       (by decide) (by unfold ExistsUnique; decide) (by decide)
-  exact ⟨hp, by decide⟩
+  exact ⟨hp, by unfold Network.HasSemiResolvedDegrees; decide⟩
 
 example : twinForks.Compressed ∧ ¬twinForks.Stable twinResolved := by
   refine ⟨fun _ => ⟨PEmpty.elim⟩, ?_⟩
@@ -118,7 +118,7 @@ example : ∃ h : diamond.Binary, diamond.HasTerminal 5 ∧ diamond.TreeSibling 
   have e : diamond.portVertex ⟨5, none⟩ = .inr (.inl ⟨5, ht⟩) := by simp [Network.portVertex, ht]
   have hc : diamond.Compressed := fun _ => ⟨PEmpty.elim⟩
   have bin : diamond.Binary := by
-    refine ⟨⟨hp, by decide⟩, by decide, ?_⟩
+    refine ⟨⟨hp, by unfold Network.HasSemiResolvedDegrees; decide⟩, by decide, ?_⟩
     rintro (⟨t, ht'⟩ | ⟨t, h⟩)
     · obtain rfl := (diamond_terminal t).1 ht'
       refine ⟨.inl 1, .inl 2, by simp, ?_⟩

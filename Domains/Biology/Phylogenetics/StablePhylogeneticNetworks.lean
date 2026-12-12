@@ -92,15 +92,20 @@ abbrev Incoming {V X : Type*} (N : Network V X) (t : V) (z : Option (N.stack t))
   (Σ u, {i : Fin (multiplicity N.dag u t) // N.entry u t i = z}) ⊕
     {h : N.stack t // N.down t h = z}
 
-/-- In a finite routed network the root reaches all tree vertices, has no incoming arcs and has
+/-- A network is simple when no two arcs from one tree vertex enter the same immediate child.
+Reticulations have only one outgoing arc, so they cannot be sources of parallel arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+def Simple {V X : Type*} (N : Network V X) : Prop := ∀ u t, Function.Injective (N.entry u t)
+
+/-- In a finite routed X-network the root reaches all tree vertices, has no incoming arcs and has
 at least two children. Other tree vertices have zero or at least two outgoing arcs. Labels give a
-bijection from leaves to `X`, which has at least two elements. No outgoing pair is parallel.
+bijection from leaves to `X`, which has at least two elements. Parallel arcs are allowed.
 Reticulation stacks are finite, terminate at their terminal reticulation, and all reticulations
 have at least two incoming arcs. Without a stack a terminal reticulation is inserted exactly
 when at least two arcs reach that endpoint, so its degree bound holds by construction.
-Sources: Huber et al. (2016), §2, definition of a phylogenetic network,
+Sources: Huber et al. (2016), §2, definition of an X-network,
 https://doi.org/10.1007/s00285-016-0993-5. -/
-structure IsPhylogenetic {V X : Type*} (N : Network V X) : Prop where
+structure IsXNetwork {V X : Type*} (N : Network V X) : Prop where
   /-- The set of tree vertices, including the root, is finite.
 Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   finiteTree : Finite V
@@ -125,9 +130,6 @@ Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   /-- There are at least two distinct taxa.
 Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   twoTaxa : Nontrivial X
-  /-- No two outgoing arcs of one tree vertex have the same immediate child.
-Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
-  simple : ∀ u t, Function.Injective (N.entry u t)
   /-- Only finitely many stacked reticulations feed each tree vertex.
 Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   finiteStack : ∀ t, Finite (N.stack t)
@@ -141,13 +143,27 @@ Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
 Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
   branchingTerminal : ∀ t, Nonempty (N.stack t) → Nontrivial (N.Incoming t none)
 
+/-- A phylogenetic network is an X-network without parallel arcs. Its other degree, labelling,
+reachability and finiteness requirements are exactly those of `IsXNetwork`.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+structure IsPhylogenetic {V X : Type*} (N : Network V X) : Prop extends N.IsXNetwork where
+  /-- No outgoing pair of arcs has identical endpoints.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  simple : N.Simple
+
+/-- Every non-root tree vertex with positive out-degree has exactly two outgoing arcs, counted
+with multiplicity. This degree condition makes sense on an X-network even with parallel arcs.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+def HasSemiResolvedDegrees {V X : Type*} (N : Network V X) : Prop :=
+  ∀ v, v ≠ N.root → N.dag.next v ≠ 0 → (N.dag.next v).card = 2
+
 /-- A semi-resolved phylogenetic network satisfies all `IsPhylogenetic` conditions and its
 non-root tree vertices that are not leaves have exactly two outgoing arcs.
 Sources: Huber et al. (2016), §3 and Theorem 1, https://doi.org/10.1007/s00285-016-0993-5. -/
 structure SemiResolved {V X : Type*} (N : Network V X) : Prop extends N.IsPhylogenetic where
   /-- Non-root, non-leaf tree vertices have precisely two outgoing arcs.
 Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
-  binaryFork : ∀ v, v ≠ N.root → N.dag.label v = none → (N.dag.next v).card = 2
+  binaryFork : N.HasSemiResolvedDegrees
 
 /-- A network is compressed when no reticulation has another reticulation as its child:
 precisely the nonterminal (stacked) reticulations are absent.
@@ -354,7 +370,6 @@ noncomputable def Network.resolvedUnfolding {V X : Type*} (N : Network V X) (h :
     obtain ⟨v, _, rfl⟩ := (N.dag.below_unfold_iff _ _).1 hs
     rw [N.dag.children_unfold, Multiset.card_map]
     apply h.binaryFork v (fun hv => hn (congrArg N.dag.unfold hv))
-    apply (h.interior v).2
     simpa only [N.dag.children_unfold, ne_eq, Multiset.map_eq_zero] using hc
   interior := by
     intro s hs
@@ -374,8 +389,10 @@ Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def fold {X : Type*} (T : ResolvedMUL X) : Network {s // T.tree.Below s} X :=
   Network.flat T.tree.foldedBranching ⟨T.tree, .refl⟩
 
-/-- Unfolding the fold-up of a semi-resolved MUL-tree recovers the original unordered labelled
-tree. The fold-up itself need not be free of parallel arcs.
+/-- For a semi-resolved MUL-tree (root out-degree at least two, other internal vertices of
+out-degree two, leaves labelled surjectively by at least two taxa), unfolding its fold-up recovers
+the original unordered labelled tree. Parallel arcs in the fold count separately; neither
+simplicity of the fold nor a general non-binary fold-up is assumed.
 Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
 theorem unfolding_fold {X : Type*} (T : ResolvedMUL X) : (fold T).unfolding = T.tree :=
   (T.tree.unfold_foldedBranching ⟨T.tree, .refl⟩).trans T.canonical
@@ -559,6 +576,27 @@ private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X
     obtain ⟨u, hu, he⟩ := pred v e
     exact (ih u hu).tail he
 
+private theorem simple_of_rows {V X : Type*} (N : Network V X) (nd : ∀ u, (N.dag.next u).Nodup) :
+    N.Simple := by
+  classical
+  intro u t i j _
+  apply Fin.ext
+  have hn : multiplicity N.dag u t ≤ 1 := Multiset.nodup_iff_count_le_one.mp (nd u) t
+  have hi := i.isLt
+  have hj := j.isLt
+  omega
+
+private theorem flat_xNetwork {V X : Type*} [Finite V] [Nontrivial X]
+    (B : Branching V (Option X)) (r : V) (hr : (Network.flat B r).Rooted)
+    (src : ∀ u, r ∉ B.next u) (fork : 2 ≤ (B.next r).card) (arity : ∀ v, (B.next v).card ≠ 1)
+    (lab : ∀ v, B.label v = none ↔ B.next v ≠ 0) (bij : ∀ x, ∃! v, B.label v = some x) :
+    (Network.flat B r).IsXNetwork := by
+  refine ⟨inferInstance, hr, src, fork, arity, lab, bij, inferInstance, ?_, ?_, ?_, ?_⟩
+  · intro _; exact inferInstanceAs (Finite PEmpty)
+  · intro _; exact ⟨fun z => nomatch z⟩
+  · intro _ z; exact nomatch z
+  · rintro _ ⟨z⟩; exact nomatch z
+
 /-- A finite rooted labelled skeleton, without multiple arcs, gives a phylogenetic network by
 flat routing if the root has in-degree zero and out-degree at least two, there are no unary tree
 vertices, and labels are a bijection from the leaves to a set of at least two taxa.
@@ -567,21 +605,8 @@ theorem Network.flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
     (B : Branching V (Option X)) (r : V) (hr : (Network.flat B r).Rooted)
     (src : ∀ u, r ∉ B.next u) (fork : 2 ≤ (B.next r).card) (arity : ∀ v, (B.next v).card ≠ 1)
     (lab : ∀ v, B.label v = none ↔ B.next v ≠ 0) (bij : ∀ x, ∃! v, B.label v = some x)
-    (simplicity : ∀ v, (B.next v).Nodup) : (Network.flat B r).IsPhylogenetic := by
-  classical
-  refine ⟨inferInstance, hr, src, fork, arity, lab, bij, inferInstance, ?_, ?_, ?_, ?_, ?_⟩
-  · intro u t i j _
-    apply Fin.ext
-    have hn : multiplicity B u t ≤ 1 := Multiset.nodup_iff_count_le_one.mp (simplicity u) t
-    have hi := i.isLt
-    have hj := j.isLt
-    change i.val < multiplicity B u t at hi
-    change j.val < multiplicity B u t at hj
-    omega
-  · intro _; exact inferInstanceAs (Finite PEmpty)
-  · intro _; exact ⟨fun z => nomatch z⟩
-  · intro _ z; exact nomatch z
-  · rintro _ ⟨z⟩; exact nomatch z
+    (simplicity : ∀ v, (B.next v).Nodup) : (Network.flat B r).IsPhylogenetic :=
+  ⟨flat_xNetwork B r hr src fork arity lab bij, simple_of_rows _ simplicity⟩
 
 /-- No pair of distinct siblings in the semi-resolved MUL-tree roots isomorphic pendant trees.
 At each parent the child occurrences are counted, then mapped to their unordered subtree shapes:
@@ -603,6 +628,46 @@ private theorem normalize_children_of_below {X : Type*} (T : ResolvedMUL X) {s}
       Multiset.map_congr rfl fun _ h => canonical_below T (hs.tail h)
     _ = _ := Multiset.map_id' _
 
+/-- Folding any semi-resolved MUL-tree on at least two taxa produces an X-network with
+semi-resolved degrees, whether or not siblings have isomorphic subtrees. In particular a binary
+MUL-tree can fold to a multigraph of the right degrees with parallel arcs.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem fold_isXNetwork_and_degrees {X : Type*} (T : ResolvedMUL X) :
+    (fold T).IsXNetwork ∧ (fold T).HasSemiResolvedDegrees := by
+  let F := fold T
+  let _ : Finite {s // T.tree.Below s} := T.tree.finite_below.to_subtype
+  let _ : Nontrivial X := T.twoTaxa
+  have card (p) : (F.dag.next p).card = p.val.children.card := by
+    simpa only [Multiset.card_map] using congrArg Multiset.card (T.tree.subChildren_val p)
+  have zero (p) : F.dag.next p = 0 ↔ p.val.children = 0 := by
+    rw [← T.tree.subChildren_val p, Multiset.map_eq_zero]; rfl
+  have deg : F.HasSemiResolvedDegrees := by
+    intro p hp hn
+    exact (card p).trans (T.binaryBelow _ p.property (fun e => hp (Subtype.ext e))
+      (fun e => hn ((zero p).2 e)))
+  refine ⟨flat_xNetwork T.tree.foldedBranching ⟨T.tree, .refl⟩ T.tree.rooted_foldedBranching.1
+    T.tree.rooted_foldedBranching.2 ((card _).symm ▸ T.rootFork) ?_ ?_ ?_, deg⟩
+  · intro p
+    by_cases he : p = F.root
+    · subst p; rw [show (T.tree.foldedBranching.next F.root).card = T.tree.children.card from card _]
+      have hr := T.rootFork; omega
+    by_cases hn : F.dag.next p = 0
+    · change (F.dag.next p).card ≠ 1; simp [hn]
+    · change (F.dag.next p).card ≠ 1; rw [deg p he hn]; decide
+  · intro p
+    exact (T.interior p.val p.property).trans (not_congr (zero p).symm)
+  · intro x
+    have leaf (p : {s // T.tree.Below s}) (h : p.val.rootLabel = some x) :
+        p.val = unorderedNode (some x) 0 := by
+      have empty : p.val.children = 0 := by
+        by_contra hn
+        exact (Option.some_ne_none x) (h.symm.trans ((T.interior _ p.property).2 hn))
+      calc
+        p.val = p.val.normalize := (canonical_below T p.property).symm
+        _ = _ := by rw [p.val.normalize_node, h, empty, Multiset.map_zero]
+    obtain ⟨s, hs, hx⟩ := T.covers x
+    exact ⟨⟨s, hs⟩, hx, fun p hp => Subtype.ext ((leaf p hp).trans (leaf ⟨s, hs⟩ hx).symm)⟩
+
 /-- For a binary MUL-tree over at least two taxa, the fold-up is a phylogenetic network exactly
 when no two distinct occurrences with a common parent root isomorphic pendant subtrees. The
 root and every internal vertex have two children. Every taxon occurs on a leaf; the same taxon
@@ -614,47 +679,15 @@ theorem fold_isPhylogenetic_iff_noIsomorphicSiblings {X : Type*} (T : BinaryMUL 
     (fold T.toResolvedMUL).IsPhylogenetic ↔ T.NoIsomorphicSiblings := by
   let R := T.toResolvedMUL
   let F := fold R
-  let _ : Finite {s // R.tree.Below s} := R.tree.finite_below.to_subtype
-  let _ : Nontrivial X := R.twoTaxa
-  have val (p : {s // R.tree.Below s}) : (F.dag.next p).map Subtype.val = p.val.children :=
-    R.tree.subChildren_val p
-  have card (p) : (F.dag.next p).card = p.val.children.card := by
-    simpa only [Multiset.card_map] using congrArg Multiset.card (val p)
-  have zero (p) : F.dag.next p = 0 ↔ p.val.children = 0 := by rw [← val p, Multiset.map_eq_zero]
   have nd (p) : (F.dag.next p).Nodup ↔ p.val.children.Nodup := by
-    rw [← val p, Multiset.nodup_map_iff_of_injective Subtype.val_injective]
-  have compressed : F.Compressed := fun _ => ⟨PEmpty.elim⟩
+    rw [← R.tree.subChildren_val p, Multiset.nodup_map_iff_of_injective Subtype.val_injective]; rfl
   constructor
   · intro hf s hs
     rw [normalize_children_of_below R hs]
-    exact (nd ⟨s, hs⟩).1 (F.nodup_compressed hf compressed ⟨s, hs⟩)
+    exact (nd ⟨s, hs⟩).1 (F.nodup_compressed hf (fun _ => ⟨PEmpty.elim⟩) ⟨s, hs⟩)
   · intro siblings
-    have path := R.tree.rooted_foldedBranching
-    refine Network.flat_phylogenetic R.tree.foldedBranching ⟨R.tree, .refl⟩ path.1 path.2
-      ((card _).symm ▸ R.rootFork) ?_ ?_ ?_ ?_
-    · intro p
-      rw [show (R.tree.foldedBranching.next p).card = p.val.children.card from card p]
-      by_cases e : p.val = R.tree
-      · rw [e, show R.tree.children.card = 2 from T.rootBinary]; decide
-      by_cases leaf : p.val.children = 0
-      · simp [leaf]
-      · rw [R.binaryBelow _ p.property e leaf]; decide
-    · intro p
-      exact (R.interior p.val p.property).trans (not_congr (zero p).symm)
-    · intro x
-      have leaf (p : {s // R.tree.Below s}) (h : p.val.rootLabel = some x) :
-          p.val = unorderedNode (some x) 0 := by
-        have empty : p.val.children = 0 := by
-          by_contra nonempty
-          exact (Option.some_ne_none x) (h.symm.trans ((R.interior _ p.property).2 nonempty))
-        calc
-          p.val = p.val.normalize := (canonical_below R p.property).symm
-          _ = _ := by rw [p.val.normalize_node, h, empty, Multiset.map_zero]
-      obtain ⟨s, hs, hx⟩ := R.covers x
-      exact ⟨⟨s, hs⟩, hx, fun p hp => Subtype.ext ((leaf p hp).trans (leaf ⟨s, hs⟩ hx).symm)⟩
-    · intro p
-      apply (nd p).2
-      simpa only [normalize_children_of_below R p.property] using siblings p.val p.property
+    refine ⟨(fold_isXNetwork_and_degrees R).1, simple_of_rows F fun p => (nd p).2 ?_⟩
+    simpa only [normalize_children_of_below R p.property] using siblings p.val p.property
 
 /-- The two-leaf tree is semi-resolved and stable, yet its distinct non-root vertices `1` and `2`
 are leaves of different labels with identical (empty) sets of children. Thus clause (iii) of
@@ -670,7 +703,7 @@ theorem twoLeafTree_requires_nonleaf : ∃ h : twoLeafTree.SemiResolved, twoLeaf
   have ok : twoLeafTree.IsPhylogenetic :=
     Network.flat_phylogenetic twoLeafTree.dag 0 hr (by decide) (by decide) (by decide) (by decide)
       (by unfold ExistsUnique; decide) (by decide)
-  have h : twoLeafTree.SemiResolved := ⟨ok, by decide⟩
+  have h : twoLeafTree.SemiResolved := ⟨ok, by unfold Network.HasSemiResolvedDegrees; decide⟩
   have sep : twoLeafTree.Separated := by
     intro v w hv hw lv lw _
     have impossible : ∀ a, a ≠ twoLeafTree.root → twoLeafTree.dag.label a ≠ none := by decide
