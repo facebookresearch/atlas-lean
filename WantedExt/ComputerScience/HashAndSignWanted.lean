@@ -24,10 +24,11 @@ hashing before signing.
 
 The reductions are explicit wrappers around a forger. Their signing oracles are deterministic
 algorithms supplied with presampled uniform coin tapes. `hashAndSign_secure` records the concrete
-bounds: an additive collision-finding term for the first construction, and `Q` times the
-target-collision advantage for a positive `Q`-query bound in the second. The Framework does not
-model running time, so the asymptotic conclusion that the schemes are secure is not stated; an
-admissible class must additionally be closed under these wrappers.
+bounds: an additive collision-finding term for the first construction; for the second, only the
+underlying-signature term at zero queries, and that term plus `Q` times the target-collision
+advantage when `Q` is positive. The Framework does not model running time, so the asymptotic
+conclusion that the schemes are secure is not stated; an admissible class must additionally be
+closed under these wrappers.
 
 For the collision-resistant construction, the source's unkeyed hash is the one-point key case; the
 roadmap page instead publishes a uniformly sampled key. The definitions allow any `HashFamily.gen`.
@@ -135,9 +136,10 @@ noncomputable def collisionFinder {M PK SK S K X R Rnd : Type*} [DecidableEq M] 
     let forged := run.1.1
     (matchingQuery H.hash k (run.2.map Prod.fst) forged, forged)
 
-/-- The concrete security claim for collision-resistant hash-and-sign. The source's randomized
-signer is represented by the deterministic `signR` on a uniform coin, and the bound names the
-explicit signature forger and collision finder above. -/
+/-- The concrete security claim for collision-resistant hash-and-sign. The forger makes at most
+`Q` signing queries, and the collision finder receives a signing-coin tape of exactly that length.
+The source's randomized signer is represented by the deterministic `signR` on a uniform coin, and
+the bound names the explicit signature forger and collision finder above. -/
 def CollisionSecurity : Prop :=
   ∀ {M PK SK S K X R Rnd : Type*} [DecidableEq M] [DecidableEq X] [Inhabited X]
     [Fintype Rnd] [Nonempty Rnd] [Inhabited Rnd]
@@ -242,27 +244,34 @@ noncomputable def targetCollisionAdversary {T PK SK S K X R Rnd : Type*}
     (OracleComp.runStateful signer 0 (A.forge coins.publicKey coins.adversary)).1.1
 
 /-- The concrete security claim for target-collision-resistant hash-and-sign. The hash and signer
-coins are uniform finite tapes, `Q` is positive, and the bound names the explicit signature and
-TCR reductions above. -/
+coins are uniform finite tapes. A zero-query forger has no target-collision loss; for every positive
+`Q`, the bound names the explicit signature and TCR reductions above. -/
 def TargetCollisionSecurity : Prop :=
   ∀ {T PK SK S K X R Rnd : Type*} [DecidableEq T] [DecidableEq K] [DecidableEq X]
     [Fintype K] [Nonempty K] [Inhabited K] [Fintype Rnd] [Nonempty Rnd] [Inhabited Rnd]
     [Inhabited X] [Inhabited T] [Inhabited S]
-    (Sg : SigScheme (K × T) PK SK S) (H : HashFamily K X T) (Q : ℕ) [NeZero Q]
+    (Sg : SigScheme (K × T) PK SK S) (H : HashFamily K X T)
     (A : SigForger X PK (S × K) R) (signR : SK → K × T → Rnd → S),
     H.gen = U K →
     (∀ sk message, Sg.sign sk message = (U Rnd).map (signR sk message)) →
-    A.QueryBounded Q →
-    sigAdvantage (targetCollisionScheme Sg H) A ≤
-      sigAdvantage Sg (targetSignatureReduction H Q A) +
-        (Q : ℝ) * tcrAdvantage H (targetCollisionAdversary Sg H Q A signR)
+    (A.QueryBounded 0 →
+      sigAdvantage (targetCollisionScheme Sg H) A ≤
+        sigAdvantage Sg (targetSignatureReduction H 0 A)) ∧
+    (∀ (Q : ℕ) [NeZero Q], A.QueryBounded Q →
+      sigAdvantage (targetCollisionScheme Sg H) A ≤
+        sigAdvantage Sg (targetSignatureReduction H Q A) +
+          (Q : ℝ) * tcrAdvantage H (targetCollisionAdversary Sg H Q A signR))
 
-/-- **Security of hash-and-sign.** Hashing with one public collision-resistant key preserves
-signature security with an additive collision term. Hashing with an independently sampled key in
-each signature preserves security with at most `Q` times the target-collision advantage for a
-positive `Q`-query forger.
+/-- **Concrete hash-and-sign reduction bounds.** Suppose signing is a deterministic function of a
+finite uniform coin, and the forger makes at most `Q` signing queries. For the one-key construction,
+the forgery advantage is at most the sum of the advantages of `collisionSignatureReduction` and
+`collisionFinder`, whose signing-coin tape has length `Q`. For the fresh-key construction, assume
+also that the hash keys are uniform. At zero queries its advantage is at most that of
+`targetSignatureReduction`; for positive `Q`, it is at most that advantage plus `Q` times the
+advantage of `targetCollisionAdversary`.
 
-The reductions are the elementary wrappers of Boneh and Shoup, Theorems 13.1 and 13.2. -/
+These are concrete bounds for the elementary wrappers of Boneh and Shoup, Theorems 13.1 and 13.2;
+they do not state the asymptotic security conclusion. -/
 theorem_wanted hashAndSign_secure : CollisionSecurity ∧ TargetCollisionSecurity
 
 end Cslib.Crypto.Signatures.HashAndSign
