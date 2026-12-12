@@ -31,7 +31,7 @@ so the summation range is exactly the set of $\mathbf{k}$ at which every shift t
 
 $$
 \mathrm{Supp}_F(n + i) - \mathbf{j} \subset \mathrm{Summ}_{F, I, \mathbf{J}}(n)
-\qquad \text{for all } n \in N_F,\ i \in [0 \mathinner{.\,.} I],\ \mathbf{j} \le \mathbf{J}.
+\qquad \text{for all } n \in N_F,\ i \in [0 \mathinner{.\,.} I],\ \mathbf{0} \le \mathbf{j} \le \mathbf{J}.
 $$
 
 Admissibility is the important one: it guarantees a zone of zeros around the support wide enough for every shift the recurrence uses. Summability matters only when the support is infinite; a function defined everywhere with compact support is summable and admissible with respect to every recurrence, and the definition also covers convergent infinite sums and formal power series.
@@ -44,7 +44,7 @@ $$
 
 defined on $N_F$, is annihilated by the principal part $S_0(n, N) \in R[n]\langle N\rangle$.
 
-This is what a $\mathbf{k}$-free recurrence by itself does not give: summing a $\mathbf{k}$-free recurrence yields the relation $\sum_i \bigl(\sum_{\mathbf{j}} a_{i, \mathbf{j}}(n)\bigr) f(n + i) = 0$, whose coefficients may all vanish, leaving no recurrence at all, whereas the principal part of a certificate recurrence is nontrivial by definition.
+This is what a $\mathbf{k}$-free recurrence by itself does not give: summing a $\mathbf{k}$-free recurrence yields the relation $\sum_i \bigl(\sum_{\mathbf{j}} a_{i, \mathbf{j}}(n)\bigr) f(n + i) = 0$, whose coefficients may all vanish, leaving no recurrence at all, whereas the principal part of a certificate recurrence is nonzero by hypothesis.
 
 **Theorem (Wegschaider, Theorem 3.6).** Let $F_t(n, \mathbf{k})$ be a proper hypergeometric function and let the summation range be a convex set
 
@@ -54,7 +54,7 @@ $$
 
 with $M \in \mathbb{N}$, $f_i \in \mathbb{Z}$, $\mathbf{g}_i \in \mathbb{Z}^r$ and $h_i \in \mathbb{C}$, on which $F_t$ is well defined and which is finite for every $n$; it need not be the support of the summand. Then $\sum_{\mathbf{k} \in S(n)} F_t(n, \mathbf{k})$ satisfies a nontrivial homogeneous linear recurrence relation with polynomial coefficients.
 
-The finiteness is needed for the sum to exist: a convex set of that form can be a half-space, and $\sum_{k \ge 0} 1$ is not a number. The source leaves it implicit, as it leaves implicit that the recurrence obtained is nontrivial, which its construction does give: the $\varepsilon$-cleared recurrence is nontrivial, and the theorem above turns it into a certificate recurrence whose principal part is nonzero.
+Both the finiteness and the nontriviality are hypotheses the source leaves implicit. Of the conclusion it says, in the same section: "using $k$-free recurrences, we can always find a homogeneous recurrence relation for a nonstandard sum of this type", having noted of the $\varepsilon$-cleared recurrence that "the recurrence is nontrivial (if $\varepsilon$ divides every term of the recurrence then it can be cancelled), but it might happen that the principal part of a certificate recurrence vanishes (although this was never observed)".
 
 Sums over a range other than the support, such as a simplicial range $0 \le k_1 \le k_2 \le n$, fall outside the standard framework: the recurrence can still be summed, but the result is usually inhomogeneous, and since telescoping removes only one summation sign the inhomogeneous parts are themselves sums. The theorem says that homogeneity can nonetheless be restored. The source's construction introduces a parameter $\varepsilon$: every numerator factorial of $t$ that would be a factorial of a nonpositive integer somewhere is shifted by $\varepsilon$, the term is multiplied by $\prod_{i=1}^{M} \Gamma(f_i n + \mathbf{g}_i \cdot \mathbf{k} + h_i + \varepsilon + 1)/\Gamma(f_i n + \mathbf{g}_i \cdot \mathbf{k} + h_i + 1)$, and the limit as $\varepsilon \to 0$ is $F_t$ on $S(n)$ and $0$ outside it. That function's sum has standard boundary conditions, so a recurrence for it, obtained by setting $\varepsilon$ to zero in a recurrence for the perturbed term, is a homogeneous recurrence for $f(n)$. The source notes that the principal part of a certificate recurrence might vanish in this construction, which it never observed, and that with a $\mathbf{k}$-free recurrence a homogeneous relation is always obtained.
 

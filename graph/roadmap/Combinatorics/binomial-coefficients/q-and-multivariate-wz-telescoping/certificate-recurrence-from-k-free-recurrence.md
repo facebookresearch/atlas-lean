@@ -8,11 +8,11 @@ $$
 S_0(n, N) + \sum_{l=1}^{r} (K_l - 1)\, S_l, \qquad S_l \in R[n, \mathbf{k}]\langle N, \mathbf{K}\rangle,
 $$
 
-with $S_0$, its **principal part**, nontrivial and free of $\mathbf{k}$; it is nontrivial when $S_0$ is.
+with $S_0$, its **principal part**, free of $\mathbf{k}$; the operator is **nontrivial** when $S_0 \ne 0$.
 
 **Theorem (Wegschaider, Theorem 3.2).** Let $F(n, \mathbf{k})$ be annihilated by a nonzero recurrence operator $P \in R[n]\langle N, \mathbf{K}\rangle$ that is free of $\mathbf{k}$. Then $F$ is also annihilated by a nontrivial certificate recurrence operator in $n$ with delta parts in $\mathbf{k}$, and one can be constructed from $P$ by dividing successively by $K_1 - 1, \dots, K_r - 1$.
 
-The operator must be nonzero: the zero operator annihilates everything, and a nontrivial certificate recurrence would then give a nontrivial polynomial recurrence for every sum, which is false already for $\sum_k [k = 0]\, 2^{n^2}$. The source's proof assumes it, starting the induction below from a nontrivial $R_1 = P$.
+The hypothesis that $P$ is nonzero is one the source's proof uses, starting its induction from a nontrivial $R_1 = P$, rather than one its statement records.
 
 The construction is an induction on $l$ producing operators
 
