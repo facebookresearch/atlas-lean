@@ -23,7 +23,7 @@ private lemma partials (y : ℝ) (hy : |y| < 1) :
     Tendsto (fun N ↦ ∑ n ∈ range N, y ^ n • (1 : ℝ)) atTop (𝓝 (geom (0 + y))) := by
   simpa [geom] using (hasSum_geometric_of_abs_lt_one hy).tendsto_sum_nat
 
--- Both the zeroth coefficient and the first nontrivial factorial normalization.
+-- Both the zeroth coefficient and a nontrivial factorial normalization.
 example : iteratedDeriv 0 geom 0 = 1 ∧ iteratedDeriv 3 geom 0 = 6 := by
   constructor
   · simpa using Real.iteratedDeriv_eq_factorial_smul_of_power_series
