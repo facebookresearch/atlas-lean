@@ -4,7 +4,7 @@ Let $w_{t-1}$ and $w_t$ be the work functions before and after the request $r_t$
 
 ## Depends on
 
-- [Work functions of the k-server problem](../paging-and-k-server/work-functions-and-the-work-function-algorithm.md)
+- [Work functions of the k-server problem](../paging-and-k-server/work-functions-of-the-k-server-problem.md)
 
 ## Sources
 

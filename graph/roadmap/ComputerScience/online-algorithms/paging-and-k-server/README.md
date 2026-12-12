@@ -1,7 +1,7 @@
 # Paging and k server
 
 - [The k-server problem](the-k-server-problem.md)
-- [Work functions of the k-server problem](work-functions-and-the-work-function-algorithm.md)
+- [Work functions of the k-server problem](work-functions-of-the-k-server-problem.md)
 - [Squared-logarithmic randomized k-server bound](randomized-k-server-log-squared-ratio.md)
 - [Uniform polynomial-bit randomized k-server policy](uniform-bit-randomized-k-server.md)
 - [Dist eq](dist-eq.md)

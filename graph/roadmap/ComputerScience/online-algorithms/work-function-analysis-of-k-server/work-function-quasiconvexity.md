@@ -9,7 +9,7 @@ Induct on the number of requests. The initial work function $w_0(X) = d(A_0, X)$
 ## Depends on
 
 - [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
-- [Work functions of the k-server problem](../paging-and-k-server/work-functions-and-the-work-function-algorithm.md)
+- [Work functions of the k-server problem](../paging-and-k-server/work-functions-of-the-k-server-problem.md)
 
 ## Sources
 
