@@ -19,7 +19,16 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyPairs
-public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Data.Nat.Choose.Basic
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarBoundaryCounts
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarCountByCar
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarFactorialMoments
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarPrescriptions
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarSecondSpot
+public import MathlibExt.Combinatorics.Enumerative.LuckyCars
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarsDecreasing
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarsIncreasing
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
 public import MathlibExt.Combinatorics.Enumerative.StirlingExtremelyUnlucky
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling
@@ -48,31 +57,6 @@ one-based spot `p(i + 1)`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Extremely lucky Stirling permutations and Dyck words.** For every natural number $n$, there
-is a bijection between the Stirling permutations $w$ of order $n$ that are extremely lucky, that
-is, whose set $\mathrm{Lucky}(w)$ of lucky cars has exactly $n$ elements, and the Dyck words of
-semilength $n$ (valid parenthesizations of $n$ pairs of parentheses).
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 2.12 (`jis-2024-24.6.7-thm-18`). -/
-public theorem_wanted extremely_lucky_stirling_equiv_dyckWord (n : ℕ) :
-    Nonempty ({w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} ≃
-      {p : DyckWord // p.semilength = n})
-
-/-- **When $\{1, n - 1, 2n - 2\}$ is an admissible lucky set.** For every integer $n \ge 4$, the
-set $\{1, n - 1, 2n - 2\}$ is an $n$-admissible lucky set if and only if $n$ is even.
-
-As printed the claim covers all $n$, but it fails at $n = 3$: $w = 133221$ is a Stirling
-permutation of order $3$ with $\mathrm{Lucky}(w) = \{1, 2, 4\} = \{1, n - 1, 2n - 2\}$ (its cars
-park in spots $1, 3, 4, 2, 5, 6$). The paper's proof assumes $n > 3$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Proposition 4.4 (`jis-2024-24.6.7-prop-35`). -/
-public theorem_wanted isAdmissibleLuckySet_one_pred_two_mul_sub_two_iff (n : ℕ) (hn : 4 ≤ n) :
-    IsAdmissibleLuckySet n {1, n - 1, 2 * n - 2} ↔ Even n
 
 /-- **Stirling permutations with $n$ nonzero displacements.** For every natural number $n$, the
 number of Stirling permutations $w$ of order $n$ in which exactly $n$ cars have nonzero

@@ -127,58 +127,40 @@ theorem priceLogReturn_eq_log_one_add_assetReturn (x₀ x₁ : ℝ) :
     priceLogReturn x₀ x₁ = Real.log (1 + assetReturn x₀ x₁) := by
   by_cases h₀ : x₀ = 0
   · simp [priceLogReturn, logReturn, grossReturn, assetReturn, h₀]
-  · have h₀' : x₀ ≠ 0 := h₀
-    have h : (1 : ℝ) + assetReturn x₀ x₁ = x₁ / x₀ := by
-      simp only [assetReturn]
-      field_simp
-      ring
-    simp only [priceLogReturn, logReturn, grossReturn]
-    rw [h]
+  · simp only [priceLogReturn, logReturn]
+    rw [grossReturn_eq_one_add_assetReturn x₁ h₀]
+
+/-- For a positive base and a positive later value, one plus the percentage change (the growth
+factor) is positive. -/
+private theorem one_add_assetReturn_pos {x₀ x₁ : ℝ} (h₀ : 0 < x₀) (h₁ : 0 < x₁) :
+    0 < 1 + assetReturn x₀ x₁ := by
+  rw [← grossReturn_eq_one_add_assetReturn x₁ h₀.ne']
+  exact div_pos h₁ h₀
 
 /-- **Percentage change from the log change.** For positive values the percentage change is
 `exp` of the log change minus one. -/
 theorem assetReturn_eq_exp_priceLogReturn_sub_one {x₀ x₁ : ℝ} (h₀ : 0 < x₀) (h₁ : 0 < x₁) :
     assetReturn x₀ x₁ = Real.exp (priceLogReturn x₀ x₁) - 1 := by
-  have h₀' : x₀ ≠ 0 := ne_of_gt h₀
-  have hlog : priceLogReturn x₀ x₁ = Real.log (x₁ / x₀) := by
-    simp only [priceLogReturn, logReturn, grossReturn]
-  rw [hlog, Real.exp_log (div_pos h₁ h₀)]
-  simp only [assetReturn]
-  field_simp
+  rw [priceLogReturn_eq_log_one_add_assetReturn, Real.exp_log (one_add_assetReturn_pos h₀ h₁)]
+  ring
 
 /-- **The log change never exceeds the percentage change.** For positive values,
 `log (x₁ / x₀) ≤ (x₁ - x₀) / x₀`. For a decline the log change is therefore the larger of the two
 in absolute value. -/
 theorem priceLogReturn_le_assetReturn {x₀ x₁ : ℝ} (h₀ : 0 < x₀) (h₁ : 0 < x₁) :
     priceLogReturn x₀ x₁ ≤ assetReturn x₀ x₁ := by
-  have h₀' : x₀ ≠ 0 := ne_of_gt h₀
-  have hlog : priceLogReturn x₀ x₁ = Real.log (x₁ / x₀) := by
-    simp only [priceLogReturn, logReturn, grossReturn]
-  have heq : (x₁ / x₀ - 1 : ℝ) = assetReturn x₀ x₁ := by
-    simp only [assetReturn]
-    field_simp
-  rw [hlog]
-  calc Real.log (x₁ / x₀) ≤ x₁ / x₀ - 1 := Real.log_le_sub_one_of_pos (div_pos h₁ h₀)
-    _ = assetReturn x₀ x₁ := heq
+  rw [priceLogReturn_eq_log_one_add_assetReturn]
+  linarith [Real.log_le_sub_one_of_pos (one_add_assetReturn_pos h₀ h₁)]
 
 /-- **The approximation is exact only without change.** For positive values with `x₁ ≠ x₀`, the
 log change is strictly smaller than the percentage change. -/
 theorem priceLogReturn_lt_assetReturn {x₀ x₁ : ℝ} (h₀ : 0 < x₀) (h₁ : 0 < x₁) (h : x₁ ≠ x₀) :
     priceLogReturn x₀ x₁ < assetReturn x₀ x₁ := by
-  have h₀' : x₀ ≠ 0 := ne_of_gt h₀
-  have hlog : priceLogReturn x₀ x₁ = Real.log (x₁ / x₀) := by
-    simp only [priceLogReturn, logReturn, grossReturn]
-  have heq : (x₁ / x₀ - 1 : ℝ) = assetReturn x₀ x₁ := by
-    simp only [assetReturn]
-    field_simp
-  have hne : x₁ / x₀ ≠ 1 := by
-    intro hcon
-    rw [div_eq_iff h₀'] at hcon
-    exact h (by linarith)
-  rw [hlog]
-  calc Real.log (x₁ / x₀) < x₁ / x₀ - 1 :=
-        Real.log_lt_sub_one_of_pos (div_pos h₁ h₀) hne
-    _ = assetReturn x₀ x₁ := heq
+  have hne : 1 + assetReturn x₀ x₁ ≠ 1 := by
+    rw [Ne, add_eq_left, assetReturn]
+    exact div_ne_zero (sub_ne_zero.mpr h) h₀.ne'
+  rw [priceLogReturn_eq_log_one_add_assetReturn]
+  linarith [Real.log_lt_sub_one_of_pos (one_add_assetReturn_pos h₀ h₁) hne]
 
 /-- **First-order approximation error.** If the percentage change `g` satisfies `|g| ≤ 1 / 2`,
 the log change differs from `g` by at most `g ^ 2`. For a positive base this range keeps the

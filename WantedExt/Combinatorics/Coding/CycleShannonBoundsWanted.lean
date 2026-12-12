@@ -41,6 +41,7 @@ lower bound `bpz2026CycleNineteenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`. The
 Itty–Rosin–Carstensen–Reichman lower bound `ittyRosinCarstensenReichman2026LowerBound` is proved
 in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound`.
+`ittyRosinCarstensenReichman2026Construction` is proved in the same module.
 `bpz2026CycleSevenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
 `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
@@ -57,14 +58,6 @@ Approximate decimal displays are not asserted as equalities or rational bounds.
 namespace MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
 
 open MathlibExt.Combinatorics.Coding.CycleGraphCode
-
-/-- **Itty–Rosin–Carstensen–Reichman code of dimension 10 for the 7-cycle.** There is a finite
-set $A$ of words of length $10$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
-$7$-cycle and has exactly $134753$ elements.
-
-Source: Itty--Rosin--Carstensen--Reichman, arXiv:2607.21517, tenth-power construction. -/
-theorem_wanted ittyRosinCarstensenReichman2026Construction :
-  ∃ A : Finset (Fin 10 → ZMod 7), IsCycleCode 7 A ∧ A.card = 134753
 
 set_option linter.style.longLine false in
 /-- **Gao's code size in dimension 200.** $M_{40}$ is the natural number
@@ -195,7 +188,7 @@ def bpzC13Pi72 : BPZProfile := bpzProfileSquareIter 3 bpzC13Pi9
 fifteen-cycle is the BPZ profile with code coordinate $2842$, pairs coordinate $3$, auxiliary
 coordinate $2842$ and neutral coordinate $2833$.
 
-BPZ describe it as their one-block four-dimensional fifteen-cycle profile.
+It is a one-block four-dimensional fifteen-cycle profile.
 
 Source: BPZ, arXiv:2607.29681, fifteen-cycle construction. -/
 def bpzC15Pi1 : BPZProfile := ⟨2842, 3, 2842, 2833⟩

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/MonochromaticUnitFractionErdosProblem303Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5ee0ff90ffacffaebaa766bd3a396a9671fdecddb6cee97ced2a4b713db74c60", "rationale": "Move the statement predicate and its proved theorem to MathlibExt, preserving the fully qualified names, statements and docstrings and keeping the original import path as a public re-export. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dc3fbb2dedb3c3eead144ec9d2eb369fa96a9d58368667a5c6dbb5759ad5ef3e"}
-  ]
-}

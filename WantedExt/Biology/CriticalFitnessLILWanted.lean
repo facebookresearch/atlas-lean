@@ -137,7 +137,8 @@ public theorem_wanted criticalFitness_lil (p : ℝ) (hp : 1 / 2 < p) (hp1 : p < 
       (∀ n : ℕ, HasCondDistrib (lowCount p (criticalFitness p) (n + 1))
         (fun u => fun i : Fin (n + 1) => lowCount p (criticalFitness p) i.val u)
         ((lowKernel p).comap
-          (fun h : Fin (n + 1) → ℕ => h ⟨n, Nat.lt_succ_self n⟩) (by fun_prop))
+          (fun h : Fin (n + 1) → ℕ => h ⟨n, Nat.lt_succ_self n⟩)
+          (measurable_pi_apply (X := fun _ : Fin (n + 1) => ℕ) ⟨n, Nat.lt_succ_self n⟩))
         noiseLaw) ∧
       (∀ᵐ u ∂noiseLaw, ∀ k N : ℕ, ∃ n ≥ N, lowCount p (criticalFitness p) n u = k) ∧
       (∀ᵐ u ∂noiseLaw, ∀ i : ℕ,

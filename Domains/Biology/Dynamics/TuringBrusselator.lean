@@ -117,57 +117,14 @@ theorem brusselator_steadyState (a b : ℝ) :
 theorem jacobianMatrix_brusselator {a b : ℝ} (ha : a ≠ 0) :
     MetaMathlibExt.jacobianMatrix (brusselator a b) (brusselatorSteadyState a b) =
       brusselatorJacobian a b := by
-  have hu : HasDerivAt (fun t : ℝ => a + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add a
-  have hv : HasDerivAt (fun t : ℝ => b / a + t) 1 0 := (hasDerivAt_id' (0 : ℝ)).const_add _
-  have e00 : MetaMathlibExt.jacobianMatrix (brusselator a b) (brusselatorSteadyState a b) 0 0 =
-      b - 1 := by
-    rw [MetaMathlibExt.jacobianMatrix_apply]
-    have hf : (fun t : ℝ => brusselator a b
-        (brusselatorSteadyState a b + t • Pi.single 0 (1 : ℝ)) 0) =
-        fun t => a - (b + 1) * (a + t) + (a + t) ^ 2 * (b / a) := by
-      funext t
-      simp [brusselator, brusselatorSteadyState]
-    rw [hf, (((hu.const_mul (b + 1)).const_sub a).fun_add
-      ((hu.fun_pow 2).mul_const (b / a))).deriv]
-    field_simp
-    ring
-  have e01 : MetaMathlibExt.jacobianMatrix (brusselator a b) (brusselatorSteadyState a b) 0 1 =
-      a ^ 2 := by
-    rw [MetaMathlibExt.jacobianMatrix_apply]
-    have hf : (fun t : ℝ => brusselator a b
-        (brusselatorSteadyState a b + t • Pi.single 1 (1 : ℝ)) 0) =
-        fun t => a - (b + 1) * a + a ^ 2 * (b / a + t) := by
-      funext t
-      simp [brusselator, brusselatorSteadyState]
-    rw [hf, ((hv.const_mul (a ^ 2)).const_add (a - (b + 1) * a)).deriv]
-    ring
-  have e10 : MetaMathlibExt.jacobianMatrix (brusselator a b) (brusselatorSteadyState a b) 1 0 =
-      -b := by
-    rw [MetaMathlibExt.jacobianMatrix_apply]
-    have hf : (fun t : ℝ => brusselator a b
-        (brusselatorSteadyState a b + t • Pi.single 0 (1 : ℝ)) 1) =
-        fun t => b * (a + t) - (a + t) ^ 2 * (b / a) := by
-      funext t
-      simp [brusselator, brusselatorSteadyState]
-    rw [hf, ((hu.const_mul b).fun_sub ((hu.fun_pow 2).mul_const (b / a))).deriv]
-    field_simp
-    ring
-  have e11 : MetaMathlibExt.jacobianMatrix (brusselator a b) (brusselatorSteadyState a b) 1 1 =
-      -a ^ 2 := by
-    rw [MetaMathlibExt.jacobianMatrix_apply]
-    have hf : (fun t : ℝ => brusselator a b
-        (brusselatorSteadyState a b + t • Pi.single 1 (1 : ℝ)) 1) =
-        fun t => b * a - a ^ 2 * (b / a + t) := by
-      funext t
-      simp [brusselator, brusselatorSteadyState]
-    rw [hf, ((hv.const_mul (a ^ 2)).const_sub (b * a)).deriv]
-    ring
   ext i j
-  fin_cases i <;> fin_cases j
-  · exact e00
-  · exact e01
-  · exact e10
-  · exact e11
+  fin_cases i <;> fin_cases j <;>
+    simp [MetaMathlibExt.jacobianMatrix_apply, brusselator, brusselatorSteadyState]
+  -- the two entries left differentiate `t ↦ (a + t) ^ 2` along the `u` direction
+  all_goals
+    simp (disch := fun_prop) [deriv_fun_add, deriv_fun_sub, deriv_fun_pow]
+    field_simp
+    ring
 
 /-- `tr J = b - 1 - a²`. -/
 theorem trace_brusselatorJacobian (a b : ℝ) :
