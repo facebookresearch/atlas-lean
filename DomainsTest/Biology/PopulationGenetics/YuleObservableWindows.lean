@@ -8,6 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import all Domains.Biology.PopulationGenetics.YuleHistogram
+import all Domains.Biology.PopulationGenetics.YuleMarkedFamilies
+import all Domains.Biology.PopulationGenetics.YuleAvoidance
+import all Domains.Biology.PopulationGenetics.YuleBirthWindowKernel
 import all Domains.Biology.PopulationGenetics.YuleFamilySize
 import all Domains.Biology.PopulationGenetics.YuleInitialWindow
 import Mathlib.Tactic.Linter.Lint
@@ -36,7 +40,16 @@ example (h : IsYuleImmigration θ T E P) (hr : 0 < θ) :
 end
 
 #print axioms IsYuleImmigration.prob_familySize
+#print axioms IsYuleImmigration.prob_familySize_eq_familySize
+#print axioms lintegral_prefixWeight
 #print axioms IsYuleImmigration.hasLaw_observableCount_zero_left
 
+#print axioms prob_no_descendant_birth
+#print axioms hasLaw_pi_poisson_of_exp
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleHistogram
+#print axioms IsYuleImmigration.lintegral_marked_arrivals
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleMarkedFamilies
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleAvoidance
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleBirthWindowKernel
 #lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleFamilySize
 #lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleInitialWindow

@@ -169,6 +169,20 @@ private lemma geometric_eq_kendall (n : ℕ) (s : ℝ) :
     MathlibExt.Probability.LinearBirthDeath.extinctionProb,
     MathlibExt.Probability.LinearBirthDeath.geomRatio, hratio]
 
+private lemma aemeasurable_familySize_age {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {θ : ℝ≥0} {T : ℕ → Ω → ℝ} {E : ℕ → ℕ → Ω → ℝ} (h : IsYuleImmigration θ T E P)
+    (k : ℕ) (s : ℝ) : AEMeasurable (fun ω ↦ familySize T E k (birthTime T E k 0 ω + s) ω) P := by
+  simp only [familySize, birthTime, range_zero, sum_empty, add_zero, add_le_add_iff_left]
+  apply measurable_ncard.comp_aemeasurable
+  apply AEMeasurable.of_mem
+  intro i
+  apply nullMeasurableSet_setOfPred.mp
+  change NullMeasurableSet {ω | (∑ l ∈ range i, E k l ω) ≤ s} P
+  have hm : AEMeasurable (fun ω ↦ ∑ l ∈ range i, E k l ω) P := by
+    simpa only [← Finset.sum_apply] using
+      Finset.aemeasurable_sum (range i) (fun l _ ↦ (h.hasLaw_holding k l).aemeasurable)
+  exact nullMeasurableSet_le hm aemeasurable_const
+
 /-- A family in a Yule process with immigration of positive rate, observed `s ≥ 0` after its
 founding, has Kendall's unit-rate pure-birth law, including zero probability of an empty family.
 
@@ -181,20 +195,7 @@ public theorem IsYuleImmigration.prob_familySize {Ω : Type*} [MeasurableSpace �
       MathlibExt.Probability.LinearBirthDeath.prob 1 0 s j := by
   have := h.isProbabilityMeasure hθ
   let f (ω : Ω) := familySize T E k (birthTime T E k 0 ω + s) ω
-  have hf : AEMeasurable f P := by
-    have heq : f = fun ω ↦ ({i : ℕ | (∑ l ∈ range i, E k l ω) ≤ s} : Set ℕ).ncard := by
-      funext ω
-      simp [f, familySize, birthTime]
-    rw [heq]
-    apply measurable_ncard.comp_aemeasurable
-    apply AEMeasurable.of_mem
-    intro i
-    apply nullMeasurableSet_setOfPred.mp
-    change NullMeasurableSet {ω | (∑ l ∈ range i, E k l ω) ≤ s} P
-    have hm : AEMeasurable (fun ω ↦ ∑ l ∈ range i, E k l ω) P := by
-      simpa only [← Finset.sum_apply] using
-        Finset.aemeasurable_sum (range i) (fun l _ ↦ (h.hasLaw_holding k l).aemeasurable)
-    exact nullMeasurableSet_le hm aemeasurable_const
+  have hf : AEMeasurable f P := aemeasurable_familySize_age h k s
   let μ := P.map f
   have : IsProbabilityMeasure μ := (hasLaw_map hf).isProbabilityMeasure_iff.mp inferInstance
   have hμ (i : ℕ) : μ.real {i} = P.real {ω | f ω = i} :=
@@ -219,5 +220,146 @@ public theorem IsYuleImmigration.prob_familySize {Ω : Type*} [MeasurableSpace �
       (Filter.Eventually.of_forall hbound)
     rw [hz, ← hμ]
     linarith [measureReal_nonneg (μ := μ) (s := {0})]
+
+private lemma exp_tail {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
+    expMeasure r (Set.Ioi t) = ENNReal.ofReal (Real.exp (-(r * t))) := by
+  have := isProbabilityMeasure_expMeasure hr
+  apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) ENNReal.ofReal_ne_top).mp
+  rw [ENNReal.toReal_ofReal (Real.exp_pos _).le]
+  change (expMeasure r).real (Set.Ioi t) = _
+  rw [← Set.compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
+    cdf_expMeasure_eq hr, ite_eq_left ht]
+  ring
+
+private lemma extend_gap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X Y : Ω → ℝ} {r a b : ℝ} (hr : 0 < r) (hab : a ≤ b) (hX : AEMeasurable X P)
+    (hY : HasLaw Y (expMeasure r) P) (hind : IndepFun X Y P) :
+    P.real {ω | X ω ≤ a ∧ b < X ω + Y ω} =
+      Real.exp (-(r * (b - a))) * P.real {ω | X ω ≤ a ∧ a < X ω + Y ω} := by
+  have := isProbabilityMeasure_expMeasure hr
+  have := (hasLaw_map hX).isProbabilityMeasure_iff.mp inferInstance
+  let A (v : ℝ) := {z : ℝ × ℝ | z.1 ≤ a ∧ v < z.1 + z.2}
+  have hA (v : ℝ) : MeasurableSet (A v) := by unfold A; measurability
+  have hp := hind.hasLaw_prod (hasLaw_map hX) hY
+  have hm (v : ℝ) : P {ω | X ω ≤ a ∧ v < X ω + Y ω} =
+      ∫⁻ x, expMeasure r (Prod.mk x ⁻¹' A v) ∂P.map X :=
+    (hp.measure_eq (p := fun z ↦ z ∈ A v) (hA v)).trans (Measure.prod_apply (hA v))
+  have ht (v x : ℝ) (hx : x ≤ a) (hv : a ≤ v) :
+      expMeasure r (Prod.mk x ⁻¹' A v) = ENNReal.ofReal (Real.exp (-(r * (v - x)))) := by
+    convert exp_tail hr (sub_nonneg.mpr (hx.trans hv)) using 2
+    ext y
+    change (x ≤ a ∧ v < x + y) ↔ v - x < y
+    simpa [hx] using (show (x ≤ a ∧ v < x + y) ↔ v - x < y by constructor <;> grind)
+  have hpt (x : ℝ) : expMeasure r (Prod.mk x ⁻¹' A b) =
+      ENNReal.ofReal (Real.exp (-(r * (b - a)))) * expMeasure r (Prod.mk x ⁻¹' A a) := by
+    by_cases hx : x ≤ a
+    · rw [ht b x hx hab, ht a x hx le_rfl, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+        ← Real.exp_add]
+      congr 2
+      ring
+    · have hz (v : ℝ) : Prod.mk x ⁻¹' A v = ∅ := by ext y; simp [A, hx]
+      simp [hz]
+  simp only [measureReal_def, hm]
+  simp_rw [hpt]
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (Real.exp_pos _).le]
+
+/-- The joint probability that family `k` has `n + 1` members at both ages `a` and `b`, for
+`0 ≤ a ≤ b`, is its occupancy probability at `a` multiplied by `exp (-(n+1)(b-a))`.
+
+Sources: da Silva, Jamshidpey and Tavaré, *Another view of sequential sampling in the birth
+process with immigration*, arXiv:2210.07307v2, §3, proof of Lemma 1. -/
+public theorem IsYuleImmigration.prob_familySize_stays {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {θ : ℝ≥0} {T : ℕ → Ω → ℝ} {E : ℕ → ℕ → Ω → ℝ}
+    (h : IsYuleImmigration θ T E P) (hθ : 0 < θ) (k n : ℕ) {a b : ℝ} (ha : 0 ≤ a)
+    (hab : a ≤ b) :
+    P.real {ω | familySize T E k (birthTime T E k 0 ω + a) ω = n + 1 ∧
+      familySize T E k (birthTime T E k 0 ω + b) ω = n + 1} =
+      Real.exp (-(((n : ℝ) + 1) * (b - a))) *
+        (Real.exp (-a) * (1 - Real.exp (-a)) ^ n) := by
+  have := h.isProbabilityMeasure hθ
+  let X := ∑ i ∈ range n, E k i
+  have hm : AEMeasurable X P :=
+    Finset.aemeasurable_sum _ fun i _ ↦ (h.hasLaw_holding k i).aemeasurable
+  have hi : iIndepFun (E k) P := h.iIndepFun_holding.precomp (g := fun i : ℕ ↦ (k, i))
+    (fun _ _ he ↦ congrArg Prod.snd he)
+  have hxy : IndepFun X (E k n) P := hi.indepFun_finsetSum_of_notMem₀
+    (fun i ↦ (h.hasLaw_holding k i).aemeasurable) (by simp)
+  have heq (v : ℝ) {ω : Ω} (hω : ∀ i, 0 ≤ E k i ω) :
+      familySize T E k (birthTime T E k 0 ω + v) ω = n + 1 ↔
+        X ω ≤ v ∧ v < X ω + E k n ω := by
+    simpa only [X, Finset.sum_apply, sum_range_succ] using size_succ_iff_gap T E k n v ω hω
+  have he := extend_gap (by positivity : 0 < (n : ℝ) + 1) hab hm (h.hasLaw_holding k n) hxy
+  rw [← h.prob_familySize_succ hθ k n ha]
+  convert he using 1
+  · apply measureReal_congr
+    filter_upwards [ae_holding_nonneg h k] with ω hω
+    rw [heq a hω, heq b hω]
+    grind
+  · congr 1
+    apply measureReal_congr
+    filter_upwards [ae_holding_nonneg h k] with ω hω
+    exact heq a hω
+
+/-- For a family founded at age zero, the probability that its sizes at ages `a` and `b`
+coincide is `1 / (exp b - exp a + 1)` if `0 ≤ a ≤ b`.
+
+Sources: da Silva, Jamshidpey and Tavaré, *Another view of sequential sampling in the birth
+process with immigration*, arXiv:2210.07307v2, equations (1), (3) and the proof of Lemma 1;
+the expression here is the generating function evaluated for an immigrant of age `a`. -/
+public theorem IsYuleImmigration.prob_familySize_eq_familySize {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {θ : ℝ≥0} {T : ℕ → Ω → ℝ} {E : ℕ → ℕ → Ω → ℝ}
+    (h : IsYuleImmigration θ T E P) (hθ : 0 < θ) (k : ℕ) {a b : ℝ} (ha : 0 ≤ a)
+    (hab : a ≤ b) : P.real {ω | familySize T E k (birthTime T E k 0 ω + a) ω =
+      familySize T E k (birthTime T E k 0 ω + b) ω} = 1 / (Real.exp b - Real.exp a + 1) := by
+  have := h.isProbabilityMeasure hθ
+  let X (v : ℝ) (ω : Ω) := familySize T E k (birthTime T E k 0 ω + v) ω
+  let A (n : ℕ) := {ω | X a ω = n ∧ X b ω = n}
+  have hA (n : ℕ) : NullMeasurableSet (A n) P :=
+    ((aemeasurable_familySize_age h k a).nullMeasurableSet_preimage
+      (measurableSet_singleton n)).inter
+      ((aemeasurable_familySize_age h k b).nullMeasurableSet_preimage (measurableSet_singleton n))
+  have hd : Pairwise (Function.onFun (AEDisjoint P) A) := by
+    intro i j hij
+    apply Disjoint.aedisjoint
+    exact Set.disjoint_left.mpr fun _ hi hj ↦ hij (hi.1.symm.trans hj.1)
+  have hU : {ω | X a ω = X b ω} = ⋃ n, A n := by ext; simp [A]; tauto
+  have h0 : P.real (A 0) = 0 := by
+    have hz := h.prob_familySize hθ k ha 0
+    simp [MathlibExt.Probability.LinearBirthDeath.prob,
+      MathlibExt.Probability.LinearBirthDeath.extinctionProb] at hz
+    exact le_antisymm ((measureReal_mono (show A 0 ⊆ {ω | X a ω = 0} from fun _ hω ↦ hω.1)).trans
+      hz.le) measureReal_nonneg
+  let p := Real.exp (-a)
+  let z := Real.exp (-(b - a))
+  have hp : 0 < p := Real.exp_pos _
+  have hp' : p ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hz : 0 < z := Real.exp_pos _
+  have hz' : z ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hq : z * (1 - p) < 1 := by nlinarith [mul_pos hz hp]
+  have hSer := (hasSum_geometric_of_lt_one (mul_nonneg hz.le (sub_nonneg.mpr hp')) hq).mul_left
+    (z * p)
+  have hterm (n : ℕ) : P.real (A (n + 1)) = (z * p) * (z * (1 - p)) ^ n := by
+    rw [show P.real (A (n + 1)) = _ from h.prob_familySize_stays hθ k n ha hab]
+    have hExp : Real.exp (-(((n : ℝ) + 1) * (b - a))) = z * z ^ n := by
+      rw [show -(((n : ℝ) + 1) * (b-a)) = -(b-a) + (n : ℝ) * (-(b-a)) by ring,
+        Real.exp_add, Real.exp_nat_mul]
+    rw [hExp, mul_pow]
+    dsimp only [p]
+    ring
+  have hs : HasSum (fun n ↦ P.real (A n)) ((z*p) * (1-z*(1-p))⁻¹) := by
+    apply (hasSum_nat_add_iff' 1).1
+    simpa only [hterm, sum_range_one, h0, sub_zero] using hSer
+  change P.real {ω | X a ω = X b ω} = _
+  rw [hU, measureReal_def, measure_iUnion₀ hd hA, ENNReal.tsum_toReal_eq fun _ ↦ measure_ne_top _ _]
+  change (∑' n, P.real (A n)) = _
+  rw [hs.tsum_eq]
+  have hzb : z * Real.exp b = Real.exp a := by
+    dsimp [z]; rw [← Real.exp_add]; congr 1; ring
+  have hpa : p * Real.exp a = 1 := by simp [p, Real.exp_neg]
+  have hden : 0 < Real.exp b - Real.exp a + 1 := by linarith [Real.exp_le_exp.mpr hab]
+  rw [← div_eq_mul_inv]
+  apply (div_eq_div_iff (by linarith : 1-z*(1-p) ≠ 0) hden.ne').mpr
+  linear_combination p * hzb + hpa - z * hpa
 
 end Domains.Biology.PopulationGenetics.YuleImmigration
