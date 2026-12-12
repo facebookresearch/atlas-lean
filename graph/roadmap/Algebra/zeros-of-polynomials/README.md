@@ -14,6 +14,7 @@ Location, counting and multiplicity of the zeros of polynomials: real-rootedness
 - [Sturm's theorem](sturm-s-theorem/README.md)
 - [Taylor expansion and double roots](taylor-expansion-and-double-roots/README.md)
 - [Zeros of positive semidefinite ternary forms](zeros-of-positive-semidefinite-ternary-forms/README.md)
+- [How many roots can a trinomial have over a finite field?](trinomial-root-counts-over-finite-fields/README.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](card-roots-le-degree.md)
 - [Auerbach's problem on zero sets of real polynomials](auerbach-polynomial-zero-set-separates-i.md)
 - [Descent of a unique common root](mem-range-of-unique-common-root.md)
