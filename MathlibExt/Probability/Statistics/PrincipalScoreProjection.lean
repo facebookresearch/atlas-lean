@@ -37,9 +37,12 @@ theorem centeredScoreMoment_eq_eigenvalue {E ι : Type*} [NormedAddCommGroup E]
     (hi : continuousLinearMapOfBilin (covarianceBilin P) (φ i) = eig • φ i) :
     (∫ x, ⟪φ i, x - ∫ y, y ∂P⟫_ℝ * ⟪φ j, x - ∫ y, y ∂P⟫_ℝ ∂P) =
       if i = j then eig else 0 := by
-  rw [← covarianceBilin_apply hP, ← continuousLinearMapOfBilin_apply, hi, real_inner_smul_left,
-    orthonormal_iff_ite.mp hφ]
-  split <;> simp
+  calc
+    _ = covarianceBilin P (φ i) (φ j) := (covarianceBilin_apply hP (φ i) (φ j)).symm
+    _ = _ := by
+      rw [← continuousLinearMapOfBilin_apply (covarianceBilin P), hi, real_inner_smul_left,
+        orthonormal_iff_ite.mp hφ]
+      by_cases hij : i = j <;> simp [hij]
 
 /-- For any real data matrix `X` with `n` observation rows and `p` columns, and any two directions
 `v,w`, the sum of the products of their column-centered scores divided by `n - 1` is `vᵀ S w`,
@@ -71,7 +74,8 @@ theorem sampleCrossMoment_eigenScores {n p : ℕ} (X : Matrix (Fin n) (Fin p) �
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h
   rw [h]
   by_cases hij : i = j
-  · simp only [hij, if_pos rfl, mul_one]
-  · simp only [if_neg hij, if_neg (Ne.symm hij), mul_zero]
+  · subst j
+    simp
+  · simp [hij, Ne.symm hij]
 
 end MathlibExt.Probability.Statistics.PCA
