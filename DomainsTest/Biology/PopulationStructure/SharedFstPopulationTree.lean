@@ -47,4 +47,4 @@ example :
       ∂bernoulliMeasure true false (0 : I) ∂bernoulliMeasure true false (1 : I)
     draw (fun a b ↦ if a && b then 1 else 0) = 0 ∧
       draw (fun a b ↦ if a = b then 0 else 1) = 1 := by
-  simpa using allele_draw_probabilities 1 0
+  simp
