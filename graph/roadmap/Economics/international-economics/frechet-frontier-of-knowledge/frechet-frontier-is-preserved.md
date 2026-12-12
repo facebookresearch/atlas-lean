@@ -18,11 +18,13 @@ $$\int_0^\infty x^{\beta\theta} \, dF_t(x) = \lambda_t^{\beta} \Gamma(1 - \beta)
 
 finite for $\beta < 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The frontier of knowledge converges to a Fréchet distribution](frontier-converges-to-frechet.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
 - [Euler's gamma integral](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md)
