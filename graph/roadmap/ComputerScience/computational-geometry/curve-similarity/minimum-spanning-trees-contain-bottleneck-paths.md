@@ -1,18 +1,21 @@
 # Minimum spanning trees contain bottleneck paths
 
-Let $G$ be a connected graph with $n$ vertices, $m$ edges and real edge weights $\omega$, not necessarily distinct. The *bottleneck* of a path is the largest weight of an edge on it, and a *bottleneck path* between distinct vertices $s$ and $t$ is a path from $s$ to $t$ whose bottleneck is minimal. If $T$ is a minimum spanning tree of $G$, a spanning tree of least total weight, the unique path from $s$ to $t$ in $T$ is a bottleneck path: if its heaviest edge $e$ were heavier than the bottleneck of some path from $s$ to $t$, that path would have an edge $f$ joining the two components of $T - e$ with $\omega(f) < \omega(e)$, and $T - e + f$ would be a lighter spanning tree. A bottleneck path can be computed in $O(n + m)$ time. Break ties among the weights by edge index; a path that is bottleneck for this total order is bottleneck for $\omega$. Then find the lower median $w$ of the edge weights in this order by linear-time selection, stopping when one edge remains. If $s$ and $t$ are joined by edges of weight at most $w$, delete the heavier edges and keep only the component of $s$; otherwise contract the components of the edges of weight at most $w$. Each round on $m \ge 2$ edges leaves at most $\lceil m/2 \rceil \le 2m/3$ of them and keeps $n \le m + 1$, so the costs form a geometric series. Alternatively, Kruskal's algorithm followed by a tree traversal takes $O(m \log n)$ time; Kruskal's algorithm uses only the order of the weights, so its correctness for natural-number weights applies after replacing each weight by its rank.
+Let $G$ be a finite simple graph with real edge weights $\omega$, not necessarily distinct and possibly negative. The *bottleneck* of a walk is the largest weight of an edge on it (and $-\infty$ for a walk with no edges), and a *bottleneck path* between vertices $s$ and $t$ is a path from $s$ to $t$ whose bottleneck is minimal. Let $T$ be a minimum spanning tree of $G$: a tree on the vertices of $G$ that uses only edges of $G$ and whose total weight is at most that of every spanning tree of $G$ (so $G$ is connected). Then for all vertices $s$ and $t$, the path from $s$ to $t$ in $T$ has bottleneck at most that of every walk from $s$ to $t$ in $G$; in particular it is a bottleneck path.
+
+## Remarks
+
+Algorithms that compute a bottleneck path are defined on pages of their own; their proved properties are summarized below.
+
+- [Deterministic selection](bottleneck-path-linear.md) works on a graph given by a list of edges, with endpoints in range and linearly ordered keys. A monotone map sends the keys to the real weights, and each edge of the graph gets the least image of its listed occurrences. Breaking ties among the weights by edge index is one choice of keys. Each round finds the lower median key by linear-time selection. If $s$ and $t$ are joined by edges of key at most the median, it deletes the heavier edges and keeps only the component of $s$; otherwise it contracts the components of the lighter edges.
+  - The search reports disconnection exactly when $t$ is unreachable from $s$. Otherwise it returns a simple path of minimal bottleneck, whose bottleneck equals that of the path between $s$ and $t$ in any minimum spanning tree.
+  - It is charged at most $17n + 13808m + 1$ counted events for $n$ vertices and $m$ listed edges, so its counted work is $O(n + m)$.
+- [Kruskal's ranked forest followed by one traversal](ranked-kruskal-path.md) needs integer ranks of the edges that preserve strict comparisons of their weights. The graph need not be connected.
+  - It returns no path exactly when $s$ and $t$ are disconnected. Otherwise it returns a simple path minimizing the largest weight among all walks between them.
+  - [Its counted work](ranked-kruskal-path-work.md) is at most $m\lceil\log_2 m\rceil + n + 4m(\lfloor\log_2 n\rfloor + 2) + 6n + 2f + 2$ for $m$ valid edges and $f$ selected edges. When no ordered pair of endpoints repeats, it is at most $7n + 6m\lceil\log_2 n\rceil + 10m + 2$, that is, $O(n + m \log n)$.
 
 ## Related topics
 
 - [Minimum spanning tree of a vertex list](../../approximation-algorithms/double-tree-approximation-for-metric-tsp/is-min-spanning.md)
-
-## Proof depends on
-
-- [Kruskal's output is a spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-is-spanning-forest.md)
-- [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
-- [Median of medians makes linearly many comparisons](../../sorting-and-searching/median-of-medians/median-of-medians-time.md)
-- [Correctness of median-of-medians selection](../../sorting-and-searching/median-of-medians/median-of-medians-correct.md)
-
 
 ## Sources
 
