@@ -15,11 +15,11 @@ For every differential field $K$ with one derivation, no algorithm decides wheth
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over polynomial rings over fields is undecidable](h10-over-polynomial-rings-over-fields.md)
+- [Polynomial rings over integral domains are existentially undecidable](../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md)
 
 ## Remarks
 
-The source's claims beyond the statement above. If $K$ is a differential field with pairwise commuting derivations $\frac{d}{dx_1}, \dots, \frac{d}{dx_k}$ and field of constants $C$, Hilbert's tenth problem over the left division ring of fractions $K(\partial_1, \dots, \partial_k)$ with ring of coefficients $\mathbb{Q}(\partial_1, \dots, \partial_k)$ has a negative answer when $C = \mathbb{R}$, or when $C = \mathbb{C}$ and $k \ge 2$ (Theorem 1.2.6 of arXiv:2410.03485v1).
+The source's claims beyond the statement above. Eggink states: "Let $K$ be a differential field with field of constants $C$. Hilbert's tenth problem has a negative answer over $K(\partial_1,\ldots,\partial_k)$ with ring of coefficients $\mathbb{Q}(\partial_1,\ldots,\partial_k)$ if $C = \mathbb{R}$ or if $C = \mathbb{C}$ and $k \geq 2$" (Theorem 1.2.6 of arXiv:2410.03485v1), where "The ring $K(\partial_1,\ldots,\partial_k)$ is the left division ring of fractions of $K[\partial_1,\ldots,\partial_k]$" (Definition 1.2.4).
 
 ## Sources
 

@@ -1,12 +1,12 @@
 # Polynomial rings over integral domains are existentially undecidable
 
-For every integral domain $R$, the existential theory of the polynomial ring $R[t]$ in the language of rings with a constant for $t$ is undecidable; Denef proved this for characteristic zero and for positive characteristic.
+For every integral domain $R$, no algorithm decides whether a finite system of polynomial equations with coefficients built from $0$, $1$ and $t$ has a solution in $R[t]$. Consequently, the existential theory of $R[t]$ in the language of rings with a constant for $t$ is undecidable. Denef proved these results in characteristic zero and in positive characteristic.
 
-Let $R$ be an integral domain and $R[t]$ the polynomial ring in one variable over $R$. Consider the language $\mathcal{L}_{\mathrm{ring}} \cup \{t\} = \{+, \cdot, 0, 1, t\}$, where the constant $t$ is interpreted as the variable of $R[t]$. The *existential theory* of $R[t]$ in this language is the set of sentences $\exists x_1 \cdots \exists x_n\, \varphi$, with $\varphi$ quantifier-free, that are true in $R[t]$.
+Let $R$ be an integral domain and $R[t]$ the polynomial ring in one variable over $R$. Consider the language $\mathcal{L}_{\mathrm{ring}} \cup \{t\} = \{+, \cdot, 0, 1, t\}$, where the constant $t$ is interpreted as the variable of $R[t]$. The *Diophantine problem* asks whether a given finite conjunction of polynomial equations in this language has a solution in $R[t]$. The *existential theory* of $R[t]$ is the set of sentences $\exists x_1 \cdots \exists x_n\, \varphi$, with $\varphi$ quantifier-free, that are true in $R[t]$.
 
-**Theorem (Denef).** For every integral domain $R$, the existential theory of $R[t]$ in $\mathcal{L}_{\mathrm{ring}} \cup \{t\}$ is undecidable. In particular this holds for $\mathbb{C}[t]$.
+**Theorem (Denef).** For every integral domain $R$, the Diophantine problem over $R[t]$ in $\mathcal{L}_{\mathrm{ring}} \cup \{t\}$ is undecidable. Therefore its existential theory in the same language is undecidable; in particular both conclusions hold for $\mathbb{C}[t]$.
 
-The ring $R$ is arbitrary and fixed; only the existential sentence is the input, and its only constants are $0$, $1$ and $t$. For $R$ of characteristic zero this is the result of Denef's 1978 paper, and for $R$ of positive characteristic that of his 1979 paper. Over the field of fractions the situation is different: for $\mathbb{C}(t)$ Hilbert's tenth problem is open, while for $\mathbb{R}(t)$ it has a negative answer. Over $\mathbb{F}_q[t]$ the stronger statement holds that every recursively enumerable set is Diophantine ([Demeyer](recursively-enumerable-sets-over-fq-t-diophantine.md)).
+The ring $R$ is arbitrary and fixed; only the finite system of equations, or the existential sentence, is the input, and its only constants are $0$, $1$ and $t$. For $R$ of characteristic zero this is the result of Denef's 1978 paper, and for $R$ of positive characteristic that of his 1979 paper. Over the field of fractions the situation is different: for $\mathbb{C}(t)$ Hilbert's tenth problem is open, while for $\mathbb{R}(t)$ it has a negative answer. Over $\mathbb{F}_q[t]$ the stronger statement holds that every recursively enumerable set is Diophantine ([Demeyer](recursively-enumerable-sets-over-fq-t-diophantine.md)).
 
 ## Depends on
 
