@@ -6,7 +6,7 @@ No algorithm decides whether a given subshift of finite type on the lamplighter 
 
 **Theorem (Bartholdi and Salo).** The domino problem on the lamplighter group is undecidable (Theorem 4.9); more precisely, it is $\Pi^0_1$-complete (Corollary 6.5, stated in the introduction as Corollary D).
 
-Previously only the seeded tiling problem of $\mathcal L$, which also prescribes the color of one cell, was known to be undecidable, see [the seeded tiling problem on the lamplighter group](seeded-tiling-problem-on-the-lamplighter-group.md). The same paper constructs a strongly aperiodic tile set on $\mathcal L$ with $1488$ tiles (Theorem 4.8) and shows that the entropies of subshifts of finite type on $\mathcal L$ are exactly the upper semicomputable nonnegative real numbers.
+Previously only the seeded tiling problem of $\mathcal L$, which also prescribes the color of one cell, was known to be undecidable, see [the seeded tiling problem on the lamplighter group](lamplighter-seeded-tiling-problem-is-undecidable.md). The same paper constructs a strongly aperiodic tile set on $\mathcal L$ with $1488$ tiles (Theorem 4.8) and shows that the entropies of subshifts of finite type on $\mathcal L$ are exactly the upper semicomputable nonnegative real numbers.
 
 ## Depends on
 
