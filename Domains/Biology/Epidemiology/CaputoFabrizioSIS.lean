@@ -7,7 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.Epidemiology.SIS
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Equilibria of the mixed-order Caputo–Fabrizio SIS model
@@ -25,6 +30,10 @@ stationary states are the disease-free state `(P / M, 0)` and, when `γ < β`,
 the endemic state
 
 `(γ P / (α (β - γ) + M γ), (β - γ) P / (α (β - γ) + M γ))`.
+
+The disease-free susceptible coordinate `P / M` is derived here from the
+conservation law.  Proposition 1 of the source prints `P` for its subcritical
+susceptible limit, which agrees only when `M = 1`.
 
 ## Reference
 
@@ -70,7 +79,9 @@ theorem equilibriumDenominator_pos {α M β γ : ℝ} (hα : 0 ≤ α) (hMα : �
   · exact add_pos_of_pos_of_nonneg (mul_pos hαpos hβ)
       (mul_nonneg (sub_nonneg.mpr hMα) hγ.le)
 
-/-- The disease-free state has conserved quantity `P` and zero infected vector field. -/
+/-- The disease-free state has conserved quantity `P` and zero infected vector field.
+Its susceptible coordinate `P / M` follows from the conservation law at `I = 0`; this is
+derived here, correcting the source's printed subcritical limit `P`. -/
 theorem diseaseFree_equilibrium {α M β γ P : ℝ} (hM : M ≠ 0) :
     conservedQuantity α M β γ (P / M) 0 = P ∧
       infectedField β γ (P / M) 0 = 0 := by
@@ -97,9 +108,7 @@ theorem endemicInfected_pos_iff {α M β γ P : ℝ} (hα : 0 ≤ α) (hMα : α
 /-- Above the threshold, the stated endemic coordinates have conserved quantity `P` and
 zero infected vector field; both coordinates are strictly positive.
 
-This is the equilibrium calculation in Proposition 1 of Balzotti et al.  The susceptible
-coordinate is written with the factor `M` kept in the denominator, so the disease-free
-coordinate is `P / M`, as follows directly from the conservation law. -/
+This is the endemic-equilibrium calculation in Proposition 1 of Balzotti et al. -/
 theorem endemic_equilibrium {α M β γ P : ℝ} (hα : 0 ≤ α) (hMα : α ≤ M)
     (hM : 0 < M) (hβ : 0 < β) (hγ : 0 < γ) (hP : 0 < P) (hγβ : γ < β) :
     0 < endemicSusceptible α M β γ P ∧

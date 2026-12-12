@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.CaputoFabrizioSIS
+import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for the mixed-order Caputo–Fabrizio SIS equilibria
