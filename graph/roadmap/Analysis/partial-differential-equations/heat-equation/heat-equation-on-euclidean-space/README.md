@@ -10,3 +10,4 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Whole-space maximum principle under a one-sided Gaussian bound](whole-space-maximum-principle-under-gaussian-growth.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](uniqueness-under-gaussian-growth.md)
 - [Tychonoff’s nonuniqueness example for the heat equation](tychonoff-nonuniqueness-for-the-heat-equation.md)
+- [Finite-mass similarity profiles for forward and backward quadratic diffusion](forward-and-backward-quadratic-diffusion-profiles.md)
