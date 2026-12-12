@@ -10,10 +10,10 @@ with the state size of the heap machine and the term size $\lVert s \rVert$ of
 
 ## Remarks
 
-The source's claims beyond the statement above. Forster, Kunze and Roth, Section 3.2: "One
-important feature of this machine is that the size of intermediate states does only depend on
-the size of the initial term s and the number of machine steps, but not on $\lVert s
-\rVert_S$."
+The source's claims beyond the statement above. Forster, Kunze and Roth, Section 3.2
+(p. 27:10): "One important feature of this machine is that the size of intermediate states
+only depends on the size of the initial term s and the number of machine steps, but not on
+$\lVert s \rVert_S$."
 
 ## Depends on
 
