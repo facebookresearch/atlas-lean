@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import MathlibExt.ComputerScience.ShiftedGaussianMass
+import MathlibExt.NumberTheory.ReverseMinkowski.Sublattice
 
 /-!
 # Gaussian mass of lattices
@@ -180,11 +181,9 @@ finite-dimensional real inner product space (of any rank) and every `s > 0`, the
 theorem summable_gaussWeight (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s) :
     Summable fun y : L ↦ gaussWeight s (y : E) := by
   let V := Submodule.span ℝ (L : Set E)
-  let M : Submodule ℤ V := ZLattice.comap ℝ L V.subtype
-  have : DiscreteTopology M :=
-    ZLattice.comap_discreteTopology _ _ (by fun_prop) Subtype.val_injective
-  have : IsZLattice ℝ M :=
-    ⟨Submodule.map_injective_of_injective V.subtype_injective (by simp [V, M])⟩
+  let M : Submodule ℤ V := L.comap (V.subtype.restrictScalars ℤ)
+  have : DiscreteTopology M := discreteTopology_comap_subtype V L
+  have : IsZLattice ℝ M := isZLattice_comap_span L
   let e : M ≃ₗ[ℤ] L :=
     Submodule.comapSubtypeEquivOfLe (p := L) (q := V.restrictScalars ℤ) Submodule.subset_span
   have hM : ∑' z : M, ENNReal.ofReal (Cslib.Crypto.DiscreteGaussian.gaussianFunction s 0 (z : V))
@@ -334,27 +333,6 @@ theorem latticeMass_orthogonal_sup {L₁ L₂ : Submodule ℤ E} [DiscreteTopolo
 
 /-! ### Primitive sublattices and quotient lattices -/
 
-/-- Every point of the real span of a discrete `L` lies within a fixed distance `R` of `L`. -/
-private lemma exists_norm_sub_le (L : Submodule ℤ E) [DiscreteTopology L] :
-    ∃ R : ℝ, ∀ w ∈ Submodule.span ℝ (L : Set E), ∃ y ∈ L, ‖w - y‖ ≤ R := by
-  let V := Submodule.span ℝ (L : Set E)
-  let M : Submodule ℤ V := ZLattice.comap ℝ L V.subtype
-  have : DiscreteTopology M :=
-    ZLattice.comap_discreteTopology _ _ (by fun_prop) Subtype.val_injective
-  have : IsZLattice ℝ M :=
-    ⟨Submodule.map_injective_of_injective V.subtype_injective (by simp [V, M])⟩
-  obtain ⟨b, hb⟩ : ∃ b : Module.Basis (Module.Free.ChooseBasisIndex ℤ M) ℝ V,
-      Submodule.span ℤ (Set.range b) = M :=
-    ⟨_, (Module.Free.chooseBasis ℤ M).ofZLatticeBasis_span ℝ⟩
-  refine ⟨∑ i, ‖b i‖, fun w hw => ?_⟩
-  have hspan : ∀ x ∈ Submodule.span ℤ (Set.range b), x ∈ M := fun x hx => by
-    rwa [hb] at hx
-  have hfl : ((ZSpan.floor b ⟨w, hw⟩ : V)) ∈ M := hspan _ (ZSpan.floor b ⟨w, hw⟩).2
-  refine ⟨((ZSpan.floor b ⟨w, hw⟩ : V) : E), hfl, ?_⟩
-  have h := ZSpan.norm_fract_le b ⟨w, hw⟩
-  rw [ZSpan.fract_apply] at h
-  exact h
-
 /-- **Gaussian mass of a lattice and its quotient** (paper, Lemma 2.3). If `L'` is a primitive
 sublattice of a discrete `L` and `s > 0`, then
 `latticeMass s L ≤ latticeMass s L' * latticeMass s (quotLattice L L')`. -/
@@ -362,22 +340,16 @@ theorem latticeMass_le_mul_quotLattice {L L' : Submodule ℤ E} [DiscreteTopolog
     (hp : IsPrimitive L L') {s : ℝ} (hs : 0 < s) :
     latticeMass s L ≤ latticeMass s L' * latticeMass s (quotLattice L L') := by
   have : DiscreteTopology L' := discreteTopology_of_le hp.1
-  obtain ⟨R, hR⟩ := exists_norm_sub_le L'
+  have : DiscreteTopology (quotLattice L L') := discreteTopology_quotLattice hp
+  have hQsum := summable_gaussWeight (quotLattice L L') hs
   obtain ⟨W, hW⟩ : ∃ W : Submodule ℝ E, Submodule.span ℝ (L' : Set E) = W := ⟨_, rfl⟩
   obtain ⟨P, hP⟩ : ∃ P : E →L[ℝ] E, Wᗮ.starProjection = P := ⟨_, rfl⟩
   have hQdef : quotLattice L L' = L.map (P.toLinearMap.restrictScalars ℤ) := by
     change L.map ((Submodule.span ℝ (L' : Set E))ᗮ.starProjection.toLinearMap.restrictScalars ℤ)
       = _
     rw [hW, hP]
-  rw [hQdef]
-  generalize hQ : L.map (P.toLinearMap.restrictScalars ℤ) = Q
-  rw [hW] at hR
-  have hprim : ∀ x ∈ L, x ∈ W → x ∈ L' := by
-    rw [← hW]
-    exact hp.2
-  have hL'W : ∀ x ∈ L', x ∈ W := fun x hx => by
-    rw [← hW]
-    exact Submodule.subset_span hx
+  rw [hQdef] at hQsum ⊢
+  generalize hQ : L.map (P.toLinearMap.restrictScalars ℤ) = Q at hQsum ⊢
   -- Facts about the orthogonal projection `P` onto `Wᗮ`.
   have hPmem : ∀ x : E, P x ∈ Wᗮ := fun x => by
     rw [← hP]
@@ -386,19 +358,14 @@ theorem latticeMass_le_mul_quotLattice {L L' : Submodule ℤ E} [DiscreteTopolog
     rw [← hP]
     have h := Submodule.sub_starProjection_mem_orthogonal (K := Wᗮ) x
     rwa [Submodule.orthogonal_orthogonal (K := W)] at h
-  have hPW : ∀ x ∈ W, P x = 0 := fun x hx => by
-    rw [← hP]
-    exact (Submodule.starProjection_apply_eq_zero_iff (K := Wᗮ)).mpr
-      (Submodule.le_orthogonal_orthogonal W hx)
   have hsplit : ∀ x : E, gaussWeight s x = gaussWeight s (x - P x) * gaussWeight s (P x) :=
     fun x => by
       have h := gaussWeight_add_of_inner_eq_zero s
         (Submodule.inner_right_of_mem_orthogonal (hsubW x) (hPmem x))
       rwa [sub_add_cancel] at h
-  have hfib : ∀ y ∈ L, ∀ z ∈ L, P y = P z → y - z ∈ L' := fun y hy z hz h => by
-    refine hprim _ (L.sub_mem hy hz) ?_
-    have h' := hsubW (y - z)
-    rwa [map_sub, h, sub_self, sub_zero] at h'
+  have hfib : ∀ y ∈ L, ∀ z ∈ L, P y = P z → y - z ∈ L' := fun y hy z hz h =>
+    (starProjection_eq_zero_iff_of_isPrimitive hp (L.sub_mem hy hz)).mp
+      (by rw [hW, hP, map_sub, h, sub_self])
   -- Facts about the quotient lattice `Q`.
   have hQmem : ∀ y ∈ L, P y ∈ Q := fun y hy => by
     rw [← hQ]
@@ -407,42 +374,6 @@ theorem latticeMass_le_mul_quotLattice {L L' : Submodule ℤ E} [DiscreteTopolog
     rw [← hQ] at hq
     obtain ⟨y, hy, hyq⟩ := Submodule.mem_map.mp hq
     exact ⟨y, hy, hyq⟩
-  -- Every point of `Q` has a lift in `L` within distance `R` of it.
-  have hu : ∀ q : Q, ∃ u : L, P u = q ∧ ‖(u : E) - q‖ ≤ R := by
-    intro q
-    obtain ⟨t, ht, htq⟩ := hQ' q q.2
-    obtain ⟨y', hy', hdist⟩ := hR (t - q) (by rw [← htq]; exact hsubW t)
-    refine ⟨⟨t - y', L.sub_mem ht (hp.1 hy')⟩, ?_, ?_⟩
-    · change P (t - y') = q
-      rw [map_sub, hPW y' (hL'W y' hy'), sub_zero, htq]
-    · change ‖t - y' - q‖ ≤ R
-      rw [sub_right_comm]
-      exact hdist
-  choose u hPu hRu using hu
-  have hu_inj : Function.Injective u := fun q₁ q₂ h =>
-    Subtype.ext (by rw [← hPu q₁, ← hPu q₂, h])
-  have hlow : ∀ q : Q,
-      gaussWeight s (q : E) ≤ rexp (π * R ^ 2 / s ^ 2) * gaussWeight s ((u q : L) : E) := by
-    intro q
-    have h1 := hsplit ((u q : L) : E)
-    rw [hPu q] at h1
-    have hn : ‖((u q : L) : E) - q‖ ^ 2 ≤ R ^ 2 :=
-      pow_le_pow_left₀ (norm_nonneg _) (hRu q) 2
-    have h2 : 1 ≤ rexp (π * R ^ 2 / s ^ 2) * gaussWeight s (((u q : L) : E) - q) := by
-      rw [gaussWeight, ← Real.exp_add]
-      apply Real.one_le_exp
-      have h3 : π * ‖((u q : L) : E) - q‖ ^ 2 / s ^ 2 ≤ π * R ^ 2 / s ^ 2 :=
-        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hn pi_pos.le) (sq_nonneg s)
-      have h4 : π * R ^ 2 / s ^ 2 + -π * ‖((u q : L) : E) - q‖ ^ 2 / s ^ 2 =
-          π * R ^ 2 / s ^ 2 - π * ‖((u q : L) : E) - q‖ ^ 2 / s ^ 2 := by ring
-      rw [h4]
-      linarith
-    rw [h1, ← mul_assoc]
-    calc gaussWeight s (q : E) = 1 * gaussWeight s (q : E) := (one_mul _).symm
-      _ ≤ _ := mul_le_mul_of_nonneg_right h2 (gaussWeight_nonneg _ _)
-  have hQsum : Summable fun q : Q ↦ gaussWeight s (q : E) :=
-    Summable.of_nonneg_of_le (fun _ => gaussWeight_nonneg _ _) hlow
-      (((summable_gaussWeight L hs).comp_injective hu_inj).mul_left _)
   -- The coset decomposition of `L` along the fibers of `y ↦ P y`.
   let φ : L → Q := fun y => ⟨P y, hQmem _ y.2⟩
   have key : ∀ q : Q, ∑' y : φ ⁻¹' {q}, ENNReal.ofReal (gaussWeight s ((y : L) : E)) ≤

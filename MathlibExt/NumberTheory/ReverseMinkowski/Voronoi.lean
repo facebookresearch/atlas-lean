@@ -12,6 +12,8 @@ public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
 public import Mathlib.Algebra.Module.ZLattice.Covolume
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+import MathlibExt.NumberTheory.ReverseMinkowski.LatticeMass
+import MathlibExt.NumberTheory.ReverseMinkowski.Sublattice
 import Mathlib.Analysis.Convex.Measure
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
@@ -36,7 +38,9 @@ and Stephens-Davidowitz.
   null set.
 * `MathlibExt.GeometryOfNumbers.isAddFundamentalDomain_voronoiCell` and
   `MathlibExt.GeometryOfNumbers.volume_voronoiCell`: the Voronoi cell of a full-rank lattice is a
-  fundamental domain, of volume the covolume of the lattice.
+  fundamental domain, of volume the covolume of the lattice;
+  `MathlibExt.GeometryOfNumbers.volume_voronoiCell_eq_latticeDet` restates this volume as the
+  determinant of the lattice.
 * `MathlibExt.GeometryOfNumbers.latticeMass_mul_gaussMass_voronoiCell_le`: the inequality
   `ρ_s(L) γ_s(V(L)) ≤ 1` of Chung, Dadush, Liu and Peikert.
 * `MathlibExt.GeometryOfNumbers.gaussMass_le_gaussMass_voronoiCell`: among null-measurable sets
@@ -270,11 +274,13 @@ theorem volume_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattic
     (isAddFundamentalDomain_voronoiCell L), measureReal_def,
     ENNReal.ofReal_toReal (isBounded_voronoiCell L).measure_lt_top.ne]
 
-/-! ### The Gaussian measure -/
+/-- The Voronoi cell of a full-rank lattice has volume equal to the determinant of the lattice:
+`volume (voronoiCell L) = ENNReal.ofReal (latticeDet L)`. -/
+theorem volume_voronoiCell_eq_latticeDet (L : Submodule ℤ E) [DiscreteTopology L]
+    [IsZLattice ℝ L] : volume (voronoiCell L) = ENNReal.ofReal (latticeDet L) := by
+  rw [latticeDet_eq_covolume L, volume_voronoiCell L]
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private lemma gaussWeight_nonneg (s : ℝ) (x : E) : 0 ≤ gaussWeight s x :=
-  (Real.exp_pos _).le
+/-! ### The Gaussian measure -/
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private lemma continuous_gaussWeight (s : ℝ) : Continuous (gaussWeight s : E → ℝ) := by
@@ -455,8 +461,7 @@ theorem latticeMass_mul_gaussMass_voronoiCell_le (L : Submodule ℤ E) {s : ℝ}
     have hgm : ENNReal.ofReal (gaussMass s (voronoiCell L)) = gMeas s (voronoiCell L) := by
       rw [gaussMass_eq_toReal hs, ENNReal.ofReal_toReal (gMeas_ne_top hs _)]
     have : ENNReal.ofReal (latticeMass s L * gaussMass s (voronoiCell L)) ≤ 1 := by
-      rw [ENNReal.ofReal_mul (show 0 ≤ latticeMass s L from
-        tsum_nonneg fun y => gaussWeight_nonneg _ _), hlm, hgm]
+      rw [ENNReal.ofReal_mul (latticeMass_nonneg s L), hlm, hgm]
       exact htot
     exact ENNReal.ofReal_le_one.1 this
   · rw [latticeMass, tsum_eq_zero_of_not_summable hsm, zero_mul]
@@ -567,10 +572,10 @@ theorem gaussMass_voronoiCell_mul_le (L L' : Submodule ℤ E) [DiscreteTopology 
       exact ⟨hx.1, hxy.1, hx.2, hxy.2⟩
     by_cases h2 : Wᗮ.orthogonalProjectionOnto y = 0
     · -- `y` lies in `W`, hence in `L'`.
-      have hyW : y ∈ W := by
-        rw [orthogonalProjectionOnto_eq_zero_iff, orthogonal_orthogonal] at h2
-        exact h2
-      have hyL' : y ∈ L' := hp.2 y hy hyW
+      have hyL' : y ∈ L' :=
+        (starProjection_eq_zero_iff_of_isPrimitive hp hy).1
+          (by rw [starProjection_apply, h2, Submodule.coe_zero])
+      have hyW : y ∈ W := subset_span hyL'
       have hy₁ : (⟨y, hyW⟩ : W) ∈ L₁ := hyL'
       have hy₁0 : (⟨y, hyW⟩ : W) ≠ 0 := fun h => hy0 (congrArg Subtype.val h)
       have hPy : (Φ y).1 = ⟨y, hyW⟩ := by
@@ -590,7 +595,7 @@ theorem gaussMass_voronoiCell_mul_le (L L' : Submodule ℤ E) [DiscreteTopology 
         rw [hQ, Submodule.mem_comap]
         change (Wᗮ.orthogonalProjectionOnto y : E) ∈ quotLattice L L'
         rw [← starProjection_apply]
-        exact Submodule.mem_map_of_mem hy
+        exact mem_quotLattice.2 ⟨y, hy, rfl⟩
       refine measure_mono_null (t := Φ ⁻¹' (Set.univ ×ˢ
         (V₂ ∩ (Wᗮ.orthogonalProjectionOnto y +ᵥ V₂)))) (fun x hx => ?_) ?_
       · obtain ⟨-, -, c, d⟩ := hsub x hx
