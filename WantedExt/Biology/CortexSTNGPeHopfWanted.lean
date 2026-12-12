@@ -93,9 +93,9 @@ the model (`IsEquilibrium`), and let `T₀` be the smallest delay at which `Δ(�
 such that `± i ω₀` are the only purely imaginary roots of `Δ(·, T₀)` (the source's sentence before
 Eq. (42): the other roots have strictly negative real parts; with H3 and the minimality of `T₀`
 this is the condition `honly`). Assume the transversality condition H2,
-`Re (dλ/dT)⁻¹ ≠ 0` at `λ = i ω₀`, where `dλ/dT = -(∂Δ/∂T) / (∂Δ/∂λ)`, and the Routh–Hurwitz conditions H3 for the quartic
-`λ⁴ + d₃ λ³ + d₂ λ² + d₁ λ + d₀` that `Δ(·, 0)` is: `dᵢ > 0`, `d₃ d₂ > d₁` and
-`d₃ d₂ d₁ > d₁² + d₃² d₀`. Then:
+`Re (dλ/dT)⁻¹ ≠ 0` at `λ = i ω₀`, where `dλ/dT = -(∂Δ/∂T) / (∂Δ/∂λ)`, and the
+Routh–Hurwitz conditions H3 for the quartic `λ⁴ + d₃ λ³ + d₂ λ² + d₁ λ + d₀` that `Δ(·, 0)` is:
+`dᵢ > 0`, `d₃ d₂ > d₁` and `d₃ d₂ d₁ > d₁² + d₃² d₀`. Then:
 
 * for every delay `0 ≤ T < T₀` the equilibrium is locally asymptotically stable for the delay
   equation (`IsLocallyAsymptoticallyStable`); and
