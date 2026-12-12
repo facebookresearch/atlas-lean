@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 public import MathlibExt.Combinatorics.FixedPointFreeInvolutionWeights
 public import MathlibExt.Combinatorics.UniformCycleLengthSeries
 public import MathlibExt.Combinatorics.Enumerative.SeparatedCycleCancellation
+public import MathlibExt.Combinatorics.Enumerative.SeparatedFixedPoints
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
@@ -1075,25 +1076,6 @@ public theorem_wanted fixedPointsPermEGF_q_iterate_derivative {R : Type*} [CommR
           PowerSeries.subst (PowerSeries.C (x - 1) * PowerSeries.X) (PowerSeries.exp R)) ^ s *
         PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R) *
         PowerSeries.subst (-(PowerSeries.C q * PowerSeries.X)) (PowerSeries.exp R)
-
-/-- **Signed excedance–cycle sum over s-fixed-points permutations, cycle weight -s.** Let $R$ be a
-commutative ring, $x \in R$, and $s \le n$ natural numbers. Call a permutation $\sigma$ of
-$\{0, \dots, n-1\}$ an $s$-fixed-points permutation if every fixed point of $\sigma$ is less than
-$s$ and any two points less than $s$ in the same cycle of $\sigma$ are equal. Write $e(\sigma)$
-for the number of $i$ with $\sigma(i) > i$ and $c(\sigma)$ for the number of cycles of $\sigma$,
-fixed points included. Then, summing over the $s$-fixed-points permutations of
-$\{0, \dots, n-1\}$,
-$$\sum_{\sigma} x^{e(\sigma)} (-s)^{c(\sigma)} = (-1)^s s^n x^{n-s}.$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 60 (`jis-2025-25.5.7-cor-60`). -/
-public theorem_wanted fixedPointsPerm_excedance_cycle_sum_neg {R : Type*} [CommRing R] (x : R)
-    (n s : ℕ) (hn : s ≤ n) :
-    ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin n) =>
-        (∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧ FirstPointsInDistinctCycles s n σ),
-        x ^ excedanceCount n σ * (-(s : R)) ^ cycleQuotientCount σ =
-      (-1) ^ s * (s : R) ^ n * x ^ (n - s)
 
 /-- **Signed excedance–cycle sum over s-fixed-points permutations, cycle weight -s-1.** Let
 $s \le n$ be natural numbers. Call a permutation $\sigma$ of $\{0, \dots, n-1\}$ an
