@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInv
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 public import MathlibExt.Combinatorics.Enumerative.BoundedCycleLayers
+public import MathlibExt.Combinatorics.Enumerative.BoundedCycleMarker
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
@@ -156,51 +157,6 @@ public theorem_wanted exp_circularRMinusPermEGF_eq_rMinusAssociatedPermEGF {R : 
         (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1)
         (PowerSeries.exp R) =
       permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1
-
-/-- **Cycle-counting generating function for cycle lengths at most r.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra, let $x, q \in R$ and let $r \ge 2$. For a permutation $\sigma$ write
-$e(\sigma)$ for its number of excedances (the $i$ with $\sigma(i) > i$) and $c(\sigma)$ for its
-number of cycles, fixed points included, and for $j \ge 1$ let
-$A_j(x) = \sum_{\sigma} x^{e(\sigma)}$, summed over the permutations $\sigma$ of
-$\{1, \dots, j\}$. Then, as formal power series in $u$ over $R$,
-$$\sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)} =
-\exp\Bigl(q\Bigl(u + x \sum_{j=1}^{r-1} A_j(x) \frac{u^{j+1}}{(j+1)!}\Bigr)\Bigr),$$
-where the inner sum on the left runs over the permutations $\sigma$ of $\{1, \dots, n\}$ all of
-whose cycles have length at most $r$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 15 (`jis-2025-25.5.7-thm-15`). -/
-public theorem_wanted rMinusAssociatedPermEGF_q_eq_exp {R : Type*} [CommRing R]
-    [Algebra ℚ R] (x q : R) (r : ℕ) (hr : 2 ≤ r) :
-    permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x q =
-      PowerSeries.subst
-        (PowerSeries.C q * (PowerSeries.X + ∑ j ∈ Finset.Icc 1 (r - 1),
-          PowerSeries.C ((((j + 1).factorial : ℚ)⁻¹) •
-            (x * ∑ σ : Equiv.Perm (Fin j), x ^ excedanceCount j σ)) *
-            PowerSeries.X ^ (j + 1)))
-        (PowerSeries.exp R)
-
-/-- **Cycle lengths at most r: the q-analogue is a q-th power.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra, let $x, q \in R$ and let $r \ge 2$. For a permutation $\sigma$ write
-$e(\sigma)$ for its number of excedances (the $i$ with $\sigma(i) > i$) and $c(\sigma)$ for its
-number of cycles, fixed points included, and for $t \in R$ let
-$$F_t(u) = \sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} t^{c(\sigma)},$$
-where the inner sum runs over the permutations $\sigma$ of $\{1, \dots, n\}$ all of whose cycles
-have length at most $r$. If $L$ is a formal power series in $u$ over $R$ with constant term $0$
-and $\exp(L) = F_1(u)$, then $F_q(u) = \exp(qL)$. This is the identity $F_q = F_1^{\,q}$ with the
-power read as $\exp(q \ln F_1)$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 16 (`jis-2025-25.5.7-cor-16`). -/
-public theorem_wanted rMinusAssociatedPermEGF_q_eq_pow {R : Type*} [CommRing R]
-    [Algebra ℚ R] (x q : R) (r : ℕ) (hr : 2 ≤ r) (L : PowerSeries R)
-    (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1) :
-    permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x q =
-      PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
 
 /-- **Recurrence for $r$-cycle Stirling Eulerian numbers.** An excedance of a permutation
 $\sigma$ of $\{0, \dots, N-1\}$ is an index $i$ with $\sigma(i) > i$. Let $A^{(r)}_{N,M}$ be the
