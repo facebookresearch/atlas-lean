@@ -209,10 +209,14 @@ theorem tendsto_logInterval_coverage {Ω : Fin 3 → Type*} [∀ i, MeasurableSp
   rw [abs_div, abs_of_pos (hB k), Real.sqrt_div' _ (sq_nonneg _), Real.sqrt_sq (hB k).le,
     ← mul_div_assoc, div_le_div_iff_of_pos_right (hB k)]
   change _ ↔ estimate (p 0) (p 1) (p 2) ∈ logInterval a _ z
-  rw [logInterval, mem_exp_interval_iff (div_pos (mul_pos (hp 0) (hp 1)) (hp 2)),
-    log_estimate (hp 0) (hp 1) (hp 2)]
-  congr 2
-  simp [Fin.sum_univ_three, e]
-  ring
+  have hπ : 0 < estimate (p 0) (p 1) (p 2) := div_pos (mul_pos (hp 0) (hp 1)) (hp 2)
+  rw [logInterval, mem_exp_interval_iff hπ, log_estimate (hp 0) (hp 1) (hp 2)]
+  have hsum : (∑ i, e i * (Real.log (a i) - Real.log (p i))) =
+      (Real.log (a 0) + Real.log (a 1) - Real.log (a 2)) -
+        (Real.log (p 0) + Real.log (p 1) - Real.log (p 2)) := by
+    rw [Fin.sum_univ_three]
+    change 1 * (_ - _) + 1 * (_ - _) + (-1) * (_ - _) = _
+    ring
+  rw [hsum]
 
 end StatisticalGenetics.Penetrance

@@ -36,6 +36,11 @@ example : logInterval (fun _ ↦ 1) (fun _ ↦ 5) 2 = {1} := by
 example : 0 < (adjustedLimits (fun _ ↦ 10) (fun _ ↦ 0) 2).1 :=
   (adjustedLimits_bounds _ _ (by norm_num)).1
 
+-- With one failure and no successes in each cohort, the S10 center shift is negative.
+example : (adjustedLimits (fun _ ↦ 1) (fun _ ↦ 0) 0).1 =
+    min 1 (Real.exp (Real.log (1 / 3) - 2 / 3)) := by
+  norm_num [adjustedLimits, estimate]
+
 -- A zero-width interval identifies precisely the center on the original scale.
 example {π : ℝ} (hπ : 0 < π) (m : ℝ) :
     π ∈ Set.Icc (Real.exp (m - 0)) (Real.exp (m + 0)) ↔ m = Real.log π := by
