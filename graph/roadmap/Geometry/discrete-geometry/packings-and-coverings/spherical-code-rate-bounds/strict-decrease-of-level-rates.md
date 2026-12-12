@@ -13,7 +13,7 @@ where $L_r(s)$ is the infimum of $\Phi_r$ over the level-$r$ interlacing arrays 
 ## Proof depends on
 
 - [Strict refinement of a weakly feasible spherical-code tuple](strict-refinement-of-a-weakly-feasible-tuple.md), the refinement that produces a strictly better tuple at the next level.
-- The source's proof of the full strict hierarchy, its Corollary 7.6, which rests on the construction of §§5 to 7 and on the quantitative gain of one refinement step; this graph has no pages for either.
+- The source's proof of the full strict hierarchy, its Corollary 7.6, which rests on the construction of §§4 to 7 and Appendix A, beginning with the representation graphs of its §4, and on the quantitative gain of one refinement step; this graph has no pages for either.
 
 ## Expansion
 
