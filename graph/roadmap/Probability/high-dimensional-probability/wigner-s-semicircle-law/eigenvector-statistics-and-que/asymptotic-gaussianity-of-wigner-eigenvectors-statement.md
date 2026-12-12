@@ -19,13 +19,8 @@ $$
 - [Gaussian-divisible Wigner matrices and matrix Ornstein–Uhlenbeck flow](../dyson-bm-bulk-and-edge-universality/gaussian-divisible-matrix-and-ou-flow.md)
 - [Green function comparison theorem for Wigner matrices](../dyson-bm-bulk-and-edge-universality/green-function-comparison-theorem.md)
 - [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md)
-
-## Expansion
-
-Decompose the asymptotic Gaussianity proof into two stages following Bourgade–Yau (2017), Sections 4–5:
-
-1. **Gaussian-divisible eigenvector normality:** deduce convergence of all polynomial moments of $(N|\langle \mathbf{q}, \mathbf{u}_{k_1}(t)\rangle|^2, \dots, N|\langle \mathbf{q}, \mathbf{u}_{k_m}(t)\rangle|^2)$ to those of $(|Z_1|^2, \dots, |Z_m|^2)$ directly from the EMF relaxation estimate $|f_t(\boldsymbol{\eta}) - 1| \le C N^{-c}$ at $t = N^{-1/4+\delta}$ (Corollary 4.4) or $t = N^{-1+\varepsilon}$ in the bulk (Theorem 7.1).
-2. **Removal of the Gaussian component:** transfer eigenvector entry distributions from $H_t$ back to $H_0$ via a four-moment Green function comparison theorem for isotropic resolvent entries $\langle \mathbf{q}, G(z) \mathbf{q}\rangle$ and level repulsion on $\mathbb{T}_N$ (Section 5).
+- [Asymptotic normality of Gaussian-divisible eigenvectors, as a statement](gaussian-divisible-eigenvector-normality.md), the first stage.
+- [Eigenvector comparison theorem, as a statement](eigenvector-comparison-theorem.md), the second stage, which removes the Gaussian component by matching moments.
 
 ## Sources
 
