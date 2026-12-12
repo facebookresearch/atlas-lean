@@ -125,12 +125,6 @@ private lemma at_prime (b : TopCat.of PUnit ⟶ X) (p : ℕ) :
     simp [nsmul_eq_mul]
   rw [scalar_zero b p _ h n, isIsoZero_iff_source_target_isZero, and_self]
 
-private lemma empty_zero (X : TopCat.{0}) [IsEmpty X] (M : Ab₀) (n : ℕ) : IsZero (Red M n X) :=
-  (IsZero.of_mono (kernel.ι ((singularHomologyAugmentation Ab₀ M n).app X))
-    ((homologyFunctor Ab₀ (.down ℕ) n).map_isZero
-      (isZero_singularChainFunctor_of_isEmpty Ab₀ M X))).of_iso
-    (reducedSingularHomologyObjIso Ab₀ M n X)
-
 /-- **Vanishing reduced homology at one prime detects unique division by that prime.**
 Let $p$ be prime. Reduced singular homology of a space with coefficients in $\mathbb F_p$
 vanishes in every nonnegative degree if and only if multiplication by $p$ on *integral*
@@ -146,8 +140,9 @@ theorem atPrime_iff (X : TopCat.{0}) (p : ℕ) (hp : p.Prime) :
     ∀ n : ℕ, Bijective (fun x : (Red (AddCommGrpCat.of ℤ) n X) => p • x) := by
   cases isEmpty_or_nonempty X with
   | inl h =>
-    refine iff_of_true (empty_zero X _) fun n => ?_
-    have := AddCommGrpCat.subsingleton_of_isZero (empty_zero X (AddCommGrpCat.of ℤ) n)
+    refine iff_of_true (HomologyFieldDetection.empty_reduced X _) fun n => ?_
+    have := AddCommGrpCat.subsingleton_of_isZero
+      (HomologyFieldDetection.empty_reduced X (AddCommGrpCat.of ℤ) n)
     exact ⟨fun _ _ _ => Subsingleton.elim .., fun _ => ⟨0, Subsingleton.elim ..⟩⟩
   | inr h =>
     let b : TopCat.of PUnit ⟶ X := TopCat.ofHom (ContinuousMap.const PUnit h.some)
@@ -209,7 +204,7 @@ theorem finite_of_primeDivision (X : TopCat.{0}) (G : Type) [AddCommGroup G] [Fi
       Bijective (fun x : Red (AddCommGrpCat.of ℤ) n X => p • x)) (i : ℕ) :
     IsZero (Red (AddCommGrpCat.of G) i X) := by
   cases isEmpty_or_nonempty X with
-  | inl _ => exact empty_zero X _ _
+  | inl _ => exact HomologyFieldDetection.empty_reduced X _ _
   | inr he =>
     let b := TopCat.ofHom (ContinuousMap.const PUnit he.some)
     apply (collapse_iff b _ i).2

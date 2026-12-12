@@ -63,10 +63,7 @@ example : (∀ n : ℕ, IsZero (Red (AddCommGrpCat.of (ZMod 3)) (n + 1) (TopCat.
 -- degree-zero augmentation to the point is not an isomorphism.
 example : ∀ n : ℕ, Nonempty (Module ℚ (Red (AddCommGrpCat.of ℤ) n (TopCat.of Empty))) := by
   apply (allPrimes_iff _).1; intro p _ n
-  exact (IsZero.of_mono (kernel.ι ((singularHomologyAugmentation Ab₀ _ n).app (TopCat.of Empty)))
-    ((HomologicalComplex.homologyFunctor Ab₀ (.down ℕ) n).map_isZero
-      (isZero_singularChainFunctor_of_isEmpty Ab₀ _ (TopCat.of Empty)))).of_iso
-        (reducedSingularHomologyObjIso Ab₀ _ n (TopCat.of Empty))
+  exact HomologyFieldDetection.empty_reduced _ _ _
 
 -- For coefficients of order nine only division by three matters, even if no
 -- information is available at two or any other prime.
