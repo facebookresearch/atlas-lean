@@ -1,5 +1,7 @@
 # Free locus and rank of a module
 
+- [The free locus under base change and localization](free-locus-under-base-change-and-localization/README.md)
+
 ## Local
 
 - [Bases of a module near a prime where it is free](exists-not-mem-basis-localized-module-of.md)
