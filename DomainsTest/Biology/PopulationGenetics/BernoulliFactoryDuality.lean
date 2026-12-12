@@ -40,7 +40,8 @@ one coin per level, and represents its target, because the inner sum is `p` at e
 and the geometric weights sum to `1`. -/
 theorem isAdmissible_idFactory : idFactory.IsAdmissible := by
   refine ⟨fun p hp => hp, ⟨1, ?_⟩, fun k _ => by norm_num [idFactory], ?_⟩
-  · exact (LipschitzWith.id : LipschitzWith 1 (id : ℝ → ℝ))
+  · intro x _ y _
+    simp [idFactory]
   · intro p hp
     have hinner : ∀ k : ℕ, ∑ j ∈ Finset.range (idFactory.η (k + 1) + 1),
         (idFactory.η (k + 1)).choose j * p ^ j * (1 - p) ^ (idFactory.η (k + 1) - j) *

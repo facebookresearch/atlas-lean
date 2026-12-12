@@ -98,8 +98,10 @@ theorem_wanted tendsto_frequency_of_isFactoryChain {σ : ℝ} (hσ : 0 ≤ σ) {
       Tendsto (fun N => ∫ ω, G (pathN N ω) ∂prob) atTop (𝓝 (∫ ω, G (pathY ω) ∂prob))
 
 /-- **The limiting ancestral process.** There is a branching–coalescing Markov chain, with
-right-constant `ℕ`-valued paths, started from `n` and solving the martingale problem for
-`ancestralGenerator σ F`: it coalesces at rate `C(n,2)` and, at level `k`, branches at rate
+right-constant `ℕ`-valued paths having finitely many jumps on compact intervals, started from
+`n` and solving the martingale problem for `ancestralGenerator σ F` against the finitely
+supported test functions — the standard form, since the coalescence rate grows quadratically
+in the number of lineages: it coalesces at rate `C(n,2)` and, at level `k`, branches at rate
 `σ n (3/4)^{k-1}(1/4)` by adding `η(f,k) - 1` lineages.
 
 As the page records, this is the generator of the **limiting** ancestral count, not of the
@@ -117,8 +119,10 @@ theorem_wanted exists_ancestralProcess {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
       (ℱ : @Filtration Ω' ℝ≥0 _ mΩ') (A : ℝ≥0 → Ω' → ℕ),
       IsProbabilityMeasure prob ∧ (∀ᵐ ω ∂prob, A 0 ω = n) ∧
       (∀ ω, ∀ t : ℝ≥0, ∃ ε > 0, ∀ s : ℝ≥0, (t : ℝ) ≤ s → (s : ℝ) < t + ε → A s ω = A t ω) ∧
+      (∀ ω, ∀ T : ℝ≥0, {t : ℝ≥0 | t ≤ T ∧ ∃ s < t, ∀ u : ℝ≥0, s < u → u < t →
+        A u ω = A s ω ∧ A t ω ≠ A s ω}.Finite) ∧
       Adapted ℱ (fun t ω => (A t ω : ℝ)) ∧
-      ∀ h : ℕ → ℝ, (∃ C : ℝ, ∀ m, |h m| ≤ C) →
+      ∀ h : ℕ → ℝ, (Function.support h).Finite →
         Martingale (fun t ω => h (A t ω) - h (A 0 ω) -
           ∫ s in (0 : ℝ)..(t : ℝ), ancestralGenerator σ F h (A (Real.toNNReal s) ω)) ℱ prob
 

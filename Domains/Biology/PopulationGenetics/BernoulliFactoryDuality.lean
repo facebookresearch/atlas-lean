@@ -115,8 +115,9 @@ def IsRepresentation : Prop :=
       ∑ j ∈ Finset.range (F.η (k + 1) + 1),
         (F.η (k + 1)).choose j * p ^ j * (1 - p) ^ (F.η (k + 1) - j) * F.accept (k + 1) j
 
-/-- **The factory is admissible**: the target takes values in `[0,1]`, is continuous and
-Lipschitz, each level tosses at least one coin, and the representation holds.
+/-- **The factory is admissible**: the target maps the unit interval to itself, is Lipschitz
+there, each level tosses at least one coin, and the Keane–O'Brien representation holds (which
+implies the continuity the construction needs).
 
 Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
 Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
@@ -126,8 +127,8 @@ arXiv:2306.03539v3, (2) and Theorem 1 (continuity, the polynomial bound away fro
 structure IsAdmissible : Prop where
   /-- The target maps the unit interval to itself. -/
   mapsTo : ∀ p ∈ Icc (0 : ℝ) 1, F.f p ∈ Icc (0 : ℝ) 1
-  /-- The target is Lipschitz. -/
-  lipschitz : ∃ L : ℝ≥0, LipschitzWith L F.f
+  /-- The target is Lipschitz on the unit interval, as the limit theorem requires. -/
+  lipschitz : ∃ L : ℝ≥0, LipschitzOnWith L F.f (Icc (0 : ℝ) 1)
   /-- Each level tosses at least one coin. -/
   η_pos : ∀ k, 1 ≤ k → 0 < F.η k
   /-- The factory represents its target. -/
@@ -256,7 +257,10 @@ noncomputable def dualGenerator (σ : ℝ) (F : Factory) (h : Coeffs → ℝ) (v
 
 /-- **The dual process as a solution of the martingale problem** for `dualGenerator`: a
 pure-jump process whose paths are right-constant with finitely many jumps on compact time
-intervals, whose level sets are events, and which solves the martingale problem.
+intervals, whose level sets are events, and which solves the martingale problem for the
+finitely supported test functions — the standard well-posed form, since the coalescence rate
+grows quadratically in the degree and a bounded test function would force an integrability
+the process need not have.
 
 Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
 Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
@@ -269,7 +273,7 @@ def IsDualProcess (σ : ℝ) (F : Factory) (ℱ : Filtration ℝ≥0 mΩ) (prob 
     (∀ ω, ∀ T : ℝ≥0, {t : ℝ≥0 | t ≤ T ∧ ∃ s < t, ∀ u : ℝ≥0, s < u → u < t →
       V u ω = V s ω ∧ V t ω ≠ V s ω}.Finite) ∧
     (∀ c : Coeffs, ∀ t : ℝ≥0, MeasurableSet[ℱ t] {ω | V t ω = c}) ∧
-    ∀ h : Coeffs → ℝ, (∃ C : ℝ, ∀ v, |h v| ≤ C) →
+    ∀ h : Coeffs → ℝ, (Function.support h).Finite →
       Martingale (fun t ω => h (V t ω) - h (V 0 ω) -
         ∫ s in (0 : ℝ)..(t : ℝ), dualGenerator σ F h (V (Real.toNNReal s) ω)) ℱ prob
 
