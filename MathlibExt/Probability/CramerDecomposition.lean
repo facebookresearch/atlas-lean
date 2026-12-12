@@ -567,5 +567,39 @@ theorem cramer_decomposition
   have hAddYX : HasGaussianLaw (fun ω => Y ω + X ω) μ := hYX ▸ hAdd
   exact hasGaussianLaw_left_of_indep_add hY hX hXY.symm hAddYX
 
+/-- **Zero-free entire functions of exponential type.** If an entire complex function $f$
+is nowhere zero, $f(0)=1$, and $\lVert f(z)\rVert\le\exp(R\lVert z\rVert)$ for some $R\ge0$,
+then $f(z)=\exp(f'(0)z)$ everywhere.
+
+Source: the zero-free, order-at-most-one case of Hadamard factorization, used by D. A. Raikov,
+[*On the decomposition of Gauss and Poisson laws*, §3, p. 104](https://archive.org/details/izvestia-akademii-nauk-seria-matematiceskaa_1938_2_1/page/104/mode/1up).
+The normalization at zero fixes the linear exponential in terms of the derivative. -/
+theorem _root_.Complex.eq_exp_deriv_mul_of_norm_le_exp {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (hz : ∀ z, f z ≠ 0) (h₀ : f 0 = 1) {R : ℝ} (hR : 0 ≤ R)
+    (hb : ∀ z, ‖f z‖ ≤ Real.exp (R * ‖z‖)) (z : ℂ) :
+    f z = Complex.exp (deriv f 0 * z) := by
+  obtain ⟨g, hg, hg₀, e⟩ := exists_differentiable_exp_eq_of_ne_zero hf hz h₀
+  let G (w : ℂ) := g (w ^ 2)
+  have hG : Differentiable ℂ G := hg.comp (differentiable_id.pow 2)
+  have hG₀ : G 0 = 0 := by simp [G, hg₀]
+  have bound (w : ℂ) : (G w).re ≤ (R + 1) * (1 + ‖w‖ ^ 2) := by
+    have h := hb (w ^ 2); rw [← e, Complex.norm_exp, norm_pow, Real.exp_le_exp] at h
+    dsimp [G]; nlinarith [sq_nonneg ‖w‖]
+  have high (n : ℕ) (hn : 3 ≤ n) :=
+    iteratedDeriv_eq_zero_of_re_le_quadratic hG hG₀ (by linarith : 0 < R + 1) bound hn
+  have dg₀ : deriv G 0 = 0 := by
+    simpa [G, Function.comp_def] using ((hg ((0 : ℂ) ^ 2)).hasDerivAt.comp (0 : ℂ) (by
+      simpa using (hasDerivAt_pow 2 (0 : ℂ)) : HasDerivAt (fun w : ℂ ↦ w ^ 2) 0 0)).deriv
+  let c := iteratedDeriv 2 G 0 / 2
+  have gc (y : ℂ) : g y = c * y := by
+    let w := y ^ ((2 : ℂ)⁻¹)
+    have hw : w ^ 2 = y := Complex.cpow_nat_inv_pow y (by decide)
+    simpa only [hG₀, dg₀, zero_mul, add_zero, zero_add, G, hw, c] using
+      eq_quadratic_of_iteratedDeriv_eq_zero hG high w
+  have fe : f = fun y ↦ Complex.exp (c * y) := funext fun y ↦ (e y).symm.trans (congrArg _ (gc y))
+  have dc : deriv f 0 = c := by
+    rw [fe]; simpa using (((hasDerivAt_id (0 : ℂ)).const_mul c).cexp).deriv
+  rw [dc, fe]
+
 end MathlibExt.Probability.CramerDecompositionWanted
 end
