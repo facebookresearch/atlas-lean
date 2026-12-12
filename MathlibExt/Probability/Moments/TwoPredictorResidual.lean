@@ -38,7 +38,8 @@ theorem variance_two_predictor_residual {Ω : Type*} {mΩ : MeasurableSpace Ω}
         2 * a * cov[Y, X; μ] - 2 * b * cov[Y, Z; μ] := by
   have ha : MemLp (fun ω ↦ a * X ω) 2 μ := hX.const_mul a
   have hb : MemLp (fun ω ↦ b * Z ω) 2 μ := hZ.const_mul b
-  rw [variance_fun_sub hY (ha.add hb), variance_fun_add ha hb, covariance_add_right hY ha hb]
+  change Var[Y - ((fun ω ↦ a * X ω) + fun ω ↦ b * Z ω); μ] = _
+  rw [variance_sub hY (ha.add hb), variance_add ha hb, covariance_add_right hY ha hb]
   simp only [variance_const_mul, covariance_const_mul_left, covariance_const_mul_right]
   ring
 

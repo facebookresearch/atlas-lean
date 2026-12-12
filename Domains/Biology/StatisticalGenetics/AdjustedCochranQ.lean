@@ -67,11 +67,11 @@ theorem mean_residual_eq_pleiotropicEffect {Ω : Type*} {mΩ : MeasurableSpace �
     (hY : Integrable Y μ) (h₁ : Integrable X₁ μ) (h₂ : Integrable X₂ μ) (a b α : ℝ)
     (hmodel : ∫ ω, Y ω ∂μ = α + (a * (∫ ω, X₁ ω ∂μ) + b * (∫ ω, X₂ ω ∂μ))) :
     ∫ ω, Y ω - (a * X₁ ω + b * X₂ ω) ∂μ = α := by
-  rw [integral_sub hY ((h₁.const_mul a).add (h₂.const_mul b)),
-    integral_add (h₁.const_mul a) (h₂.const_mul b), integral_const_mul, integral_const_mul, hmodel]
+  have hfit : Integrable (fun ω ↦ a * X₁ ω + b * X₂ ω) μ :=
+    (h₁.const_mul a).add (h₂.const_mul b)
+  rw [integral_sub hY hfit, integral_add (h₁.const_mul a) (h₂.const_mul b),
+    integral_const_mul, integral_const_mul, hmodel]
   ring
-
-variable {ι : Type*} [Fintype ι]
 
 /-- **Adjusted Cochran's Q for pleiotropy in multivariable Mendelian randomization.** For a
 finite set of variants, real fitted direct effects `a,b`, outcome associations `y`, exposure
@@ -83,10 +83,8 @@ numbers. Division by zero contributes zero in Lean; an empty variant set gives z
 
 Sources: Sanderson, Davey Smith, Windmeijer and Bowden (2019), “Testing instrument validity:
 heterogeneity is ‘bad’”, Eq. (13), https://doi.org/10.1093/ije/dyy262. -/
-noncomputable def adjustedCochranQ (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ) : ℝ :=
+noncomputable def adjustedCochranQ {ι : Type*} [Fintype ι] (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ) : ℝ :=
   ∑ j, (y j - (a * x₁ j + b * x₂ j)) ^ 2 / adjustedVariance a b (vy j) (v₁ j) (v₂ j) (c j)
-
-variable (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ)
 
 /-- At fixed real slopes and finite variant summaries, if every adjusted variance is nonnegative,
 `Q_A` is the sum of squares of the residuals divided by their adjusted standard deviations before
@@ -94,7 +92,8 @@ squaring. A zero adjusted variance contributes zero on both sides by totalized d
 
 Sources: derived here from Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13),
 https://doi.org/10.1093/ije/dyy262. -/
-theorem adjustedCochranQ_eq_sum_sq_standardized
+theorem adjustedCochranQ_eq_sum_sq_standardized {ι : Type*} [Fintype ι]
+    (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ)
     (hv : ∀ j, 0 ≤ adjustedVariance a b (vy j) (v₁ j) (v₂ j) (c j)) :
     adjustedCochranQ a b y x₁ x₂ vy v₁ v₂ c =
       ∑ j, ((y j - (a * x₁ j + b * x₂ j)) /
@@ -107,7 +106,8 @@ This is exact fit of the observed summaries, not a characterization of the popul
 
 Sources: derived here from Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13),
 https://doi.org/10.1093/ije/dyy262. -/
-theorem adjustedCochranQ_eq_zero_iff
+theorem adjustedCochranQ_eq_zero_iff {ι : Type*} [Fintype ι]
+    (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ)
     (hv : ∀ j, 0 < adjustedVariance a b (vy j) (v₁ j) (v₂ j) (c j)) :
     adjustedCochranQ a b y x₁ x₂ vy v₁ v₂ c = 0 ↔ ∀ j, y j = a * x₁ j + b * x₂ j := by
   unfold adjustedCochranQ
@@ -120,7 +120,8 @@ unchanged for any finite family of real summaries. The shared exposure covarianc
 
 Sources: derived here from Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13),
 https://doi.org/10.1093/ije/dyy262. -/
-theorem adjustedCochranQ_swap : adjustedCochranQ b a y x₂ x₁ vy v₂ v₁ c =
+theorem adjustedCochranQ_swap {ι : Type*} [Fintype ι]
+    (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ) : adjustedCochranQ b a y x₂ x₁ vy v₂ v₁ c =
     adjustedCochranQ a b y x₁ x₂ vy v₁ v₂ c := by
   unfold adjustedCochranQ
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -136,7 +137,8 @@ variances and within-variant exposure covariance unchanged.
 
 Sources: derived here from Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13),
 https://doi.org/10.1093/ije/dyy262. -/
-theorem adjustedCochranQ_recode (s : ι → ℝ) (hs : ∀ j, s j ^ 2 = 1) :
+theorem adjustedCochranQ_recode {ι : Type*} [Fintype ι]
+    (a b : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ) (s : ι → ℝ) (hs : ∀ j, s j ^ 2 = 1) :
     adjustedCochranQ a b (fun j ↦ s j * y j) (fun j ↦ s j * x₁ j) (fun j ↦ s j * x₂ j)
       vy v₁ v₂ c = adjustedCochranQ a b y x₁ x₂ vy v₁ v₂ c := by
   unfold adjustedCochranQ
@@ -151,7 +153,8 @@ second exposure's associations, variances or covariances. Division is totalized 
 
 Sources: Sanderson, Davey Smith, Windmeijer and Bowden (2019), discussion after Eq. (13),
 https://doi.org/10.1093/ije/dyy262; specialization derived here. -/
-theorem adjustedCochranQ_zero_second : adjustedCochranQ a 0 y x₁ x₂ vy v₁ v₂ c =
+theorem adjustedCochranQ_zero_second {ι : Type*} [Fintype ι]
+    (a : ℝ) (y x₁ x₂ vy v₁ v₂ c : ι → ℝ) : adjustedCochranQ a 0 y x₁ x₂ vy v₁ v₂ c =
     ∑ j, (y j - a * x₁ j) ^ 2 / (vy j + a ^ 2 * v₁ j) := by
   simp [adjustedCochranQ, adjustedVariance]
 
