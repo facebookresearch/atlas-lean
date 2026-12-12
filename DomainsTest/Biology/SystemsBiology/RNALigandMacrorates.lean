@@ -10,7 +10,7 @@ module
 import Domains.Biology.SystemsBiology.RNALigandMacrorates
 import Mathlib.Tactic.NormNum
 
-/-! # A two-conformation landscape with exactly one ligand binding pocket -/
+/-! # Ligand exchange with one pocket and uphill folding between two pocket conformations -/
 
 @[expose] public section
 
@@ -43,3 +43,16 @@ example : coarseRate model.weight model.microRate (({boundIndex} : Finset _).map
     (({false, true} : Finset Bool).map Embedding.inl) = 3 * Real.exp (-2) := by
   rw [model.dissociation_coarseRate]
   norm_num [Landscape.partition, Landscape.weight, Landscape.stateEnergy, model, boundIndex]
+
+-- Both endpoints of the folding edge now have pockets. Its energies are 1 → 3 in the free
+-- layer and -1 → 1 in the bound layer. At b = 2 the uphill activation factor is exp(-4).
+private noncomputable def twoPocket : Landscape Bool :=
+  { model with
+    pocket := fun _ => True
+    energy := fun x => if x then 3 else 1
+    invTemp := ⟨2, by norm_num⟩ }
+
+example : twoPocket.microRate (.inl false) (.inl true) = 7 * Real.exp (-4) ∧
+    twoPocket.microRate (.inr ⟨false, trivial⟩) (.inr ⟨true, trivial⟩) = 7 * Real.exp (-4) := by
+  constructor <;> norm_num [Landscape.microRate, Landscape.stateEnergy, twoPocket, model,
+    SimpleGraph.top_adj]

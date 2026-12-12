@@ -64,9 +64,10 @@ theorem conditionalWeight_mul (w : X → ℝ) {c : ℝ} (hc : c ≠ 0) (s : Fins
   classical
   simp only [conditionalWeight, ← Finset.sum_mul, mul_div_mul_right _ _ hc]
 
-/-- If each matching pair of indices in finite sets `s, t` has rate `c` and all
-other pairs have rate zero, the coarse rate for real weights `w` is `c` times the
-ratio of the weight of `s ∩ t` to that of `s`. Division by zero gives zero.
+/-- Let `s, t` be finite sets in a type `X` with decidable equality (`DecidableEq X`),
+`w` any real weights on `X`, and `c` a real constant. If matching indices have rate `c`
+and all other pairs have rate zero, the coarse rate is `c` times the ratio of the weight
+of `s ∩ t` to that of `s`. Division by zero gives zero.
 
 Sources: Kühnl, Stadler and Will, *Tractable RNA–ligand interaction kinetics* (2017),
 Lemma 3; derived here for arbitrary real weights and diagonal rate. -/
