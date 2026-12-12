@@ -4,7 +4,7 @@ For every language $L$ of finite bitstrings, $L$ belongs to $\mathsf{BPP}$ if an
 
 ## Proof sketch
 
-A BPP verifier accepts with probability at least $2/3$ on members and at most $1/3$ on nonmembers. These bounds are symmetric: negating the verifier's answer gives a verifier for the complement. The polynomial-time obligation concerns the same pair of inputs (the input string and the random string): the new verifier is the composition of the original verifier with Boolean negation.
+A BPP verifier accepts with probability at least $2/3$ on members and at most $1/3$ on nonmembers. These bounds are symmetric: negating the verifier's answer gives a verifier for the complement.
 
 ## Depends on
 

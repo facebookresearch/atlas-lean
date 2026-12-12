@@ -14,5 +14,5 @@ None (definition).
 
 ## Sources
 
-- Stefan Walzer, [*Probability and Computing: Randomised Complexity Classes*](https://ae.iti.kit.edu/download/swalzer/2025-probability-and-computing/complexity-classes-handout.pdf#page=6), winter semester 2025/26, slide 6, “Complement Classes”: the definition of $\mathrm{co}\mathcal C$.
+- Chandan Saha and Abhijat Sharma, [*Computational Complexity Theory*, lecture 7](https://www.csa.iisc.ac.in/~chandan/courses/complexity14/notes/lec7.pdf), August 27, 2014, §1: the paragraph before Definition 1 takes complements in $\{0,1\}^*$, and the note after Definition 3 defines $\mathrm{co}\mathcal C$ for every class $\mathcal C$.
 - Sanjeev Arora and Boaz Barak, [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf), web draft of January 8, 2007, §2.6.1, immediately before Definition 2.21: the complement of a binary language.
