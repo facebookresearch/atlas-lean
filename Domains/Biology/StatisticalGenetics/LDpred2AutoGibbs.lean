@@ -98,8 +98,11 @@ private theorem weightedGaussian (a v : ℝ≥0) (ha : a ≠ 0) (hv : v ≠ 0) (
   let L := fun θ => gaussianPDF θ v z
   let m := normalPostMean 0 a v z
   let w := normalPostVar a v
-  have hmeas : Measurable L := (measurable_gaussianPDF_mean v).comp
-    (measurable_id.prodMk (measurable_const (a := z)))
+  have hmeas : Measurable L := by
+    change Measurable ((fun t : ℝ × ℝ≥0 × ℝ => gaussianPDF t.1 t.2.1 t.2.2) ∘
+      (fun θ : ℝ => (θ, v, z)))
+    exact measurable_uncurry_gaussianPDF.comp
+      (measurable_id.prodMk (measurable_const.prodMk measurable_const))
   calc
     (gaussianReal 0 a).withDensity L = (volume.withDensity (gaussianPDF 0 a)).withDensity L :=
       congrArg (fun μ : Measure ℝ => μ.withDensity L) (gaussianReal_of_var_ne_zero 0 ha)
