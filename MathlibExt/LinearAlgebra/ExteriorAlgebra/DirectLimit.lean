@@ -45,6 +45,15 @@ f_ij : ExteriorAlgebra R M_i →ₐ[R] ExteriorAlgebra R M_j`. -/
 def directLimitTransition (i j : I) (h : i ≤ j) :
     ExteriorAlgebra R (M i) →ₐ[R] ExteriorAlgebra R (M j) := map (f i j h)
 
+/-- Let `R` be a commutative ring and `A`, `B`, `C` be `R`-modules with additive commutative
+group structures. For `R`-linear maps `f : A →ₗ[R] B`, `g : B →ₗ[R] C` and `h : A →ₗ[R] C` with
+`g (f y) = h y` for all `y : A`, `map g (map f x) = map h x` for all `x : ExteriorAlgebra R A`. -/
+private theorem map_map_of_comp_eq {A B C : Type*} [AddCommGroup A] [Module R A]
+    [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C] {f : A →ₗ[R] B}
+    {g : B →ₗ[R] C} {h : A →ₗ[R] C} (hfg : ∀ y, g (f y) = h y) (x : ExteriorAlgebra R A) :
+    map g (map f x) = map h x :=
+  DFunLike.congr_fun ((map_comp_map f g).trans (congrArg map (LinearMap.ext hfg))) x
+
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 The induced maps `ExteriorAlgebra.map f_ij` satisfy the identity and composition laws and form
@@ -62,11 +71,7 @@ instance directLimitTransition_directedSystem : DirectedSystem
   map_map := by
     intro k j i hij hjk x
     change map (f j k hjk) (map (f i j hij) x) = map (f i k (hij.trans hjk)) x
-    have hf : (f j k hjk).comp (f i j hij) = f i k (hij.trans hjk) := by
-      ext y
-      exact DirectedSystem.map_map' f hij hjk y
-    exact DFunLike.congr_fun
-      ((map_comp_map (f i j hij) (f j k hjk)).trans (congrArg map hf)) x
+    exact map_map_of_comp_eq R (DirectedSystem.map_map' f hij hjk) x
 
 variable [IsDirectedOrder I] [Nonempty I]
 
@@ -90,13 +95,10 @@ def directLimitGenerator : DirectLimit M f →ₗ[R] directLimitAlgebra R M f :=
       (directLimitTransition R M f) i).toLinearMap.comp (ι R))
     (by
       intro i j h x
-      change DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a))
-          (directLimitTransition R M f) j (ι R (f i j h x)) =
-        DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a)) (directLimitTransition R M f) i (ι
-            R x)
-      rw [← map_apply_ι (f i j h) x]
-      exact DirectLimit.Algebra.of_f (R := R) (G := fun a => ExteriorAlgebra R (M a))
-        (f := directLimitTransition R M f) (i := i) (j := j) h (ι R x))
+      simpa only [directLimitTransition, map_apply_ι, LinearMap.comp_apply,
+        AlgHom.toLinearMap_apply] using DirectLimit.Algebra.of_f (R := R)
+          (G := fun a => ExteriorAlgebra R (M a)) (f := directLimitTransition R M f) (i := i)
+          (j := j) h (ι R x))
 
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
@@ -141,12 +143,7 @@ def fromDirectLimit : directLimitAlgebra R M f →ₐ[R] ExteriorAlgebra R (Dire
     (ExteriorAlgebra R (DirectLimit M f)) (fun i => map (DirectLimit.Module.of R I M f i))
     (by
       intro i j h x
-      have hof : (DirectLimit.Module.of R I M f j).comp (f i j h) = DirectLimit.Module.of R I M f i
-          := by
-        ext y
-        exact DirectLimit.Module.of_f
-      have hc := (map_comp_map (f i j h) (DirectLimit.Module.of R I M f j)).trans (congrArg map hof)
-      exact DFunLike.congr_fun hc x)
+      exact map_map_of_comp_eq R (fun y => DirectLimit.Module.of_f) x)
 
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.

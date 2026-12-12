@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.KemenyScoreWanted
+public import CSLibExt.Complexity.NPComplete.KemenyScoreFourVotersDefs
 
 @[expose] public section
 
@@ -51,20 +49,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed KEMENY SCORE instance with exactly four
-voters. -/
-def WellFormed (i : KemenyScore.KemenyScoreInstance) : Prop :=
-  KemenyScore.WellFormed i ∧ i.2.1.length = 4
-
-open Classical in
-/-- KEMENY SCORE with four voters as a decision problem over bitstrings. -/
-noncomputable def kemenyScoreFourVotersDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := KemenyScore.KemenyScoreInstance) x with
-  | some i => decide (WellFormed i ∧ KemenyScore.KemenyScoreFeasible i)
-  | none => false
 
 /-- **KEMENY SCORE with four voters belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

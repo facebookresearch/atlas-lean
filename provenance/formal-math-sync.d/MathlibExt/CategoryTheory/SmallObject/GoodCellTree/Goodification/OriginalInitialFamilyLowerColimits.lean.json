@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/SmallObject/GoodCellTree/Goodification/OriginalInitialFamilyLowerColimits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "38d07eedfac56021ff43102cc32fe7613ab52edde939763c01f5abbe1ec60716", "rationale": "Provide IsDirectedOrder instead of the removed OriginalLowerStagePieces.filtered; Mathlib's instance gives the filtered category. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "f565e8dccb0ed9b5d89fbd75d1675f1d1331605c2f1c6e9f54f8776c23ffca63"}
-  ]
-}

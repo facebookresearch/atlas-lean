@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -283,8 +283,10 @@ section GaloisMap
 
 variable {R S : Type*} [CommRing R] [CommRing S]
 
-private theorem coeffMap_qTwist (σ : R →+* S) (u : Rˣ) (v : Sˣ) (huv : (v : S) = σ (u : R))
-    (f : LaurentSeries R) : coeffMap σ (qTwist u f) = qTwist v (coeffMap σ f) := by
+/-- A coefficient map `σ` commutes with twists: if `v = σ(u)`, then `σ(f(uq)) = σ(f)(vq)`. -/
+theorem _root_.ModularCurve.coeffMap_qTwist (σ : R →+* S) (u : Rˣ) (v : Sˣ)
+    (huv : (v : S) = σ (u : R)) (f : LaurentSeries R) :
+    coeffMap σ (qTwist u f) = qTwist v (coeffMap σ f) := by
   have hmap : Units.map (σ : R →* S) u = v :=
     Units.ext (by rw [Units.coe_map, huv]; rfl)
   ext k

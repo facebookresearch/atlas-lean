@@ -27,7 +27,12 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinSmallLastDi
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinDigitPrimeMinusTwo
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinRecurrence
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinDigitPrimeMinusOne
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPRiordanZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneralizedMotzkinZeroDensityOne
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPMotzkinZeroDensity
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPA005773ZeroDensity
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPSymmetricConstantTermZeroDensityFormula
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPSymmetricConstantTermZeroDensityOne
 
 namespace MetaMathlibExt
 
@@ -41,71 +46,6 @@ namespace MetaMathlibExt
 -- `GeneralizedMotzkinDigitPrimeMinusTwo`, publicly imported above.
 
 -- `a005717_zero_density` is proved in `A005717ZeroDensity`, publicly imported above.
-
-/-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
-$\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
-trinomial coefficient with parameters $\alpha, \beta$, the constant term of
-$(\alpha x^{-1} + \beta + \alpha x)^r$. Let $p$ be a prime, let $h < p$ be a natural number, let
-$(c_i)_{i \ge 0}$ be a sequence of integers, and set $b_r = \sum_{i=0}^{h} c_i a_{r+i}$ for
-$r \in \mathbb{N}$. If $a_r \equiv 0 \pmod p$ for some $r \in \mathbb{N}$, then the set of
-$r \in \mathbb{N}$ with $b_r \equiv 0 \pmod p$ has natural density $1$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers
-Modulo p*, INTEGERS 26 (2026), Article A22, Lemma 2. -/
-public theorem_wanted symmetricConstantTerm_zero_density_one
-    (α β : ℤ) (hα : α ≠ 0) (c : ℕ → ℤ) (h p : ℕ)
-    (hp : p.Prime) (hph : h < p)
-    (hzero : ∃ r : ℕ, centralTrinomial α β r ≡ 0 [ZMOD p]) :
-    let b := fun r : ℕ =>
-      ∑ i ∈ Finset.range (h + 1), c i * centralTrinomial α β (r + i)
-    ({r | b r ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1
-
-/-- **Zero density of shifted combinations of central trinomial coefficients.** Let $\alpha$ and
-$\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central trinomial
-coefficient with parameters $\alpha, \beta$, the constant term of
-$(\alpha x^{-1} + \beta + \alpha x)^r$. Let $p$ be a prime, let $h < p$ be a natural number, let
-$(c_i)_{i \ge 0}$ be a sequence of integers, and set $b_r = \sum_{i=0}^{h} c_i a_{r+i}$ for
-$r \in \mathbb{N}$. Suppose that $a_r \not\equiv 0 \pmod p$ for every $r \in \mathbb{N}$. For
-$p - h \le r \le p - 1$ put $C_r = \min(h, p - r - 1)$, $S_r = \sum_{i=0}^{C_r} c_i a_{r+i}$ and
-$S'_r = \sum_{i=C_r+1}^{h} c_i a_{i-(p-r)}$. Let $N_0$ be the number of $r$ with $0 \le r < p - h$
-and $b_r \equiv 0 \pmod p$, let $N_1$ be the number of pairs $(r, m)$ with $p - h \le r \le p - 1$
-and $0 \le m \le p - 2$ such that $a_m S_r \equiv -a_{m+1} S'_r \pmod p$, and let $N_2$ be the
-number of pairs $(r, m)$ in that range such that $a_m S_r \equiv -a_{p-1} a_{m+1} S'_r \pmod p$.
-Then the set of $r \in \mathbb{N}$ with $b_r \equiv 0 \pmod p$ has natural density
-
-$$\frac{N_0}{p} + \frac{N_1}{(p-1)(p+1)} + \frac{N_2}{(p-1)p(p+1)}.$$
-
-No assumption $p > 2$ is made.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo
-p*, INTEGERS 26 (2026), Article A22, Lemma 2. -/
-public theorem_wanted symmetricConstantTerm_zero_density_formula
-    (α β : ℤ) (hα : α ≠ 0) (c : ℕ → ℤ) (h p : ℕ)
-    (hp : p.Prime) (hph : h < p)
-    (hnonzero : ∀ r : ℕ, ¬(centralTrinomial α β r ≡ 0 [ZMOD p])) :
-    let a := centralTrinomial α β
-    let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
-    let boundary := (Finset.Icc (p - h) (p - 1)).product (Finset.range (p - 1))
-    let firstPairs := boundary.filter (fun nm =>
-      let r := nm.1
-      let m := nm.2
-      let C := min h (p - r - 1)
-      a m * (∑ i ∈ Finset.range (C + 1), c i * a (r + i)) ≡
-        -(a (m + 1) * (∑ i ∈ Finset.Icc (C + 1) h,
-          c i * a (i - (p - r)))) [ZMOD p])
-    let secondPairs := boundary.filter (fun nm =>
-      let r := nm.1
-      let m := nm.2
-      let C := min h (p - r - 1)
-      a m * (∑ i ∈ Finset.range (C + 1), c i * a (r + i)) ≡
-        -(a (p - 1) * a (m + 1) *
-          (∑ i ∈ Finset.Icc (C + 1) h, c i * a (i - (p - r)))) [ZMOD p])
-    ({r | b r ≡ 0 [ZMOD p]} : Set ℕ).HasDensity
-      ((((Finset.range (p - h)).filter (fun r => b r ≡ 0 [ZMOD p])).card : ℝ) /
-          (p : ℝ) +
-        (firstPairs.card : ℝ) / (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) +
-        (secondPairs.card : ℝ) /
-          (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
 
 /-- **Zero density formula for generalized Motzkin numbers modulo a prime.** Let $a, b$ be
 integers and let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$. Write $T_r = T^{(a,b)}_r$ for
@@ -180,97 +120,6 @@ public theorem_wanted generalizedMotzkin_nonzero_density
           (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
     ({n | (generalizedMotzkin a b n : ZMod p) = z} : Set ℕ).HasDensity
       ((1 - D₀) / ((p - 1 : ℕ) : ℝ))
-
-/-- **Zero density of Motzkin numbers modulo a prime.** Let $p$ be a prime, and write
-$M_n = M^{(1,1)}_n$ for the Motzkin numbers and $T_r = T^{(1,1)}_r$ for the central trinomial
-coefficients. If $T_r \equiv 0 \pmod p$ for some $r < p$, then the set of $n \in \mathbb{N}$ with
-$M_n \equiv 0 \pmod p$ has natural density $1$. If instead $T_r \not\equiv 0 \pmod p$ for every
-$r < p$ and $p > 2$, let $A$ be the number of $r < p - 2$ with $M_r \equiv 0 \pmod p$, let $B$ be
-the number of $m < p - 1$ with $T_m \equiv T_{p-1} T_{m+1} \pmod p$, and let $C$ be the number of
-$m < p - 1$ with $T_m \equiv T_{m+1} \pmod p$; then this set has natural density
-$$D_0 = \frac{A}{p} + \frac{2B}{(p-1)(p+1)} + \frac{2C}{(p-1)p(p+1)},$$
-and $D_0 \ge \frac{2}{p(p-1)}$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Corollary 4. The paper's conjecture-conditional middle clause is
-omitted. -/
-public theorem_wanted motzkin_zero_density
-    (p : ℕ) (hp : p.Prime) :
-    ((∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) →
-      ({n | generalizedMotzkin 1 1 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1) ∧
-    ((∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p])) → 2 < p →
-      let D₀ :=
-        ((((Finset.range (p - 2)).filter
-            (fun r => generalizedMotzkin 1 1 r ≡ 0 [ZMOD p])).card : ℝ) /
-            (p : ℝ) +
-          2 * (((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡
-              centralTrinomial 1 1 (p - 1) * centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ) /
-            (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) +
-          2 * (((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡ centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ) /
-            (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
-      ({n | generalizedMotzkin 1 1 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity D₀ ∧
-        2 / ((p : ℝ) * ((p - 1 : ℕ) : ℝ)) ≤ D₀)
-
-/-- **Zero density of Riordan numbers modulo a prime.** Let $p$ be a prime, and write $r_n$ for the
-Riordan numbers and $T_m = T^{(1,1)}_m$ for the central trinomial coefficients. If
-$T_m \equiv 0 \pmod p$ for some $m < p$, then the set of $n \in \mathbb{N}$ with
-$r_n \equiv 0 \pmod p$ has natural density $1$. If instead $T_m \not\equiv 0 \pmod p$ for every
-$m < p$ and $p > 2$, let $B$ be the number of $m < p - 1$ with
-$3 T_m \equiv T_{p-1} T_{m+1} \pmod p$ and let $C$ be the number of $m < p - 1$ with
-$3 T_m \equiv T_{m+1} \pmod p$; then this set has natural density
-$$D_0 = \frac{B + pC}{(p-1)(p+1)},$$
-and $D_0 \ge \frac{1}{p-1}$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Proposition 7. -/
-public theorem_wanted riordan_zero_density
-    (p : ℕ) (hp : p.Prime) :
-    ((∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) →
-      ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1) ∧
-    ((∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p])) → 2 < p →
-      let D₀ :=
-        ((((Finset.range (p - 1)).filter (fun m =>
-            3 * centralTrinomial 1 1 m ≡
-              centralTrinomial 1 1 (p - 1) * centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ) +
-          p * (((Finset.range (p - 1)).filter (fun m =>
-            3 * centralTrinomial 1 1 m ≡ centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ)) /
-          (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))
-      ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity D₀ ∧
-        1 / ((p - 1 : ℕ) : ℝ) ≤ D₀)
-
-/-- **Zero density of A005773 modulo a prime.** Let $p$ be a prime, let $T_m$ be the central
-trinomial coefficient, the constant term of $(x^{-1} + 1 + x)^m$, and let $a_n$ be the constant
-term of $(1 + x)(x^{-1} + 1 + x)^n$ (OEIS A005773). If $T_r \equiv 0 \pmod p$ for some $r < p$,
-then the set of $n \in \mathbb{N}$ with $a_n \equiv 0 \pmod p$ has natural density $1$. If
-instead $T_r \not\equiv 0 \pmod p$ for every $r < p$ and $p > 2$, let $N_1$ be the number of
-$m < p - 1$ with $T_m \equiv -T_{p-1} T_{m+1} \pmod p$ and let $N_2$ be the number of
-$m < p - 1$ with $T_m \equiv -T_{m+1} \pmod p$. Then that set has natural density
-$D_0 = (N_1 + p N_2) / ((p - 1)(p + 1))$, and $D_0 \ge 1/(p - 1)$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Proposition 8. -/
-public theorem_wanted a005773_zero_density
-    (p : ℕ) (hp : p.Prime) :
-    ((∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) →
-      ({n | a005773 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1) ∧
-    ((∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p])) → 2 < p →
-      let D₀ :=
-        ((((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡
-              -(centralTrinomial 1 1 (p - 1) * centralTrinomial 1 1 (m + 1))
-              [ZMOD p])).card : ℝ) +
-          p * (((Finset.range (p - 1)).filter (fun m =>
-            centralTrinomial 1 1 m ≡ -centralTrinomial 1 1 (m + 1)
-              [ZMOD p])).card : ℝ)) /
-          (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ))
-      ({n | a005773 n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity D₀ ∧
-        1 / ((p - 1 : ℕ) : ℝ) ≤ D₀)
 
 end
 

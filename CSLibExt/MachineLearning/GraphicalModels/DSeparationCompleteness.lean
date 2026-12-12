@@ -862,6 +862,18 @@ private lemma neighbour_ne {π s t : List (Fin n)} {u v w : Fin n} (hnd : π.Nod
   rw [hπ, List.nodup_append] at hnd
   exact hnd.2.2 v (List.mem_of_getLast? hv) w (List.mem_cons_of_mem _ (List.mem_of_head? hw))
 
+/-- Let `o` be an optional path neighbour of `u`, adjacent to `u` when present, with `o = none`
+exactly when `u = x`. If `u = x`, there is no edge between `o` and `u` in either direction;
+otherwise there is an edge from `u` to `o` exactly when there is none from `o` to `u`. -/
+private lemma neighbour_edge_iff {o : Option (Fin n)} {u x : Fin n} (he : o = none ↔ u = x)
+    (hadj : ∀ v ∈ o, b.Adj v u) :
+    (u = x → ¬(∃ v ∈ o, b.Edge v u) ∧ ¬∃ v ∈ o, b.Edge u v) ∧
+      (u ≠ x → ((∃ v ∈ o, b.Edge u v) ↔ ¬∃ v ∈ o, b.Edge v u)) := by
+  rcases o with _ | v
+  · simp [← he]
+  · simp [← he]
+    exact ⟨b.edge_asymm, (hadj v rfl).resolve_left⟩
+
 /-- **The coefficient of a node in the parity identity**, for the active edges of a clean active
 path from `x` to `y`: outside `Z` it is `1` exactly at `x` and at `y`. -/
 private lemma coef_eq {Z : Finset (Fin n)} {π : List (Fin n)} {x y : Fin n}
@@ -879,30 +891,14 @@ private lemma coef_eq {Z : Finset (Fin n)} {π : List (Fin n)} {x y : Fin n}
       (fun hR h => b.next_notMem hcl hR (mem_of_neighbour hπ (Or.inl h)))
       (fun hR h => b.next_notMem hcl hR (mem_of_neighbour hπ (Or.inr h)))
     rw [hout, ind_congr (b.exists_aEdge_iff_of_mem hnd hcl hπ)]
-    refine coef_arith _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_
-    · rw [← isCollOn_iff b hnd hπ]
-      exact ⟨fun h => b.isCollOn_of_mem_routeSet hcl h huπ,
-        fun h => b.mem_routeSet_of_isCollOn ha h huZ⟩
-    · intro hx
-      rw [← eq_head_iff hnd hπ hhd] at hx
-      simp [hx]
-    · intro hx
-      obtain ⟨v, hv⟩ := Option.ne_none_iff_exists'.1 (mt (eq_head_iff hnd hπ hhd).1 hx)
-      have hadj := b.adj_of_infix hch ((infix_left_iff (v := v) hnd hπ).2 (by simp [hv]))
-      simp only [hv, Option.mem_def, Option.some.injEq, exists_eq_left']
-      rcases hadj with h | h
-      · exact ⟨fun h' => absurd h (b.edge_asymm h'), fun h' => absurd h h'⟩
-      · exact ⟨fun _ h' => b.edge_asymm h h', fun _ => h⟩
-    · intro hy
-      rw [← eq_last_iff hnd hπ hlast] at hy
-      simp [hy]
-    · intro hy
-      obtain ⟨w, hw⟩ := Option.ne_none_iff_exists'.1 (mt (eq_last_iff hnd hπ hlast).1 hy)
-      have hadj := b.adj_of_infix hch ((infix_right_iff (v := w) hnd hπ).2 (by simp [hw]))
-      simp only [hw, Option.mem_def, Option.some.injEq, exists_eq_left']
-      rcases hadj with h | h
-      · exact ⟨fun _ h' => b.edge_asymm h h', fun _ => h⟩
-      · exact ⟨fun h' => absurd h (b.edge_asymm h'), fun h' => absurd h h'⟩
+    have hx := b.neighbour_edge_iff (eq_head_iff hnd hπ hhd)
+      fun v hv => b.adj_of_infix hch ((infix_left_iff hnd hπ).2 hv)
+    have hy := b.neighbour_edge_iff (eq_last_iff hnd hπ hlast)
+      fun w hw => (b.adj_of_infix hch ((infix_right_iff hnd hπ).2 hw)).symm
+    refine coef_arith _ _ _ _ _ _ _ ?_ hx.1 hx.2 hy.1 hy.2
+    rw [← isCollOn_iff b hnd hπ]
+    exact ⟨fun h => b.isCollOn_of_mem_routeSet hcl h huπ,
+      fun h => b.mem_routeSet_of_isCollOn ha h huZ⟩
   · have hxu : u ≠ x := fun e => huπ (e ▸ List.mem_of_head? hhd)
     have hyu : u ≠ y := fun e => huπ (e ▸ List.mem_of_getLast? hlast)
     have hin : (∃ v, b.AEdge Z π v u) ↔ ∃ v ∈ b.routeSet Z π, b.next Z v = u :=

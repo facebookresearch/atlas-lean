@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.TwoGeneratorMetacyclicDerivedLengthKourovka15Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.33 (Ya. G.
-Berkovich). UnsolvedMath record UM-00701121 (`KOU-15.33`), dataset ulamai/UnsolvedMath v1.8.0.
+Berkovich). UnsolvedMath record UM-00701121 (`KOU-15.33`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Metacyclic means a cyclic normal subgroup with cyclic quotient. "Bounded" is replaced by the bound
 `2` of the resolution, `G'' = 1`, i.e. `Subgroup.derivedSeries G 2 = ⊥`. The `2`-generator subgroups

@@ -370,6 +370,17 @@ private theorem unlabeledCharge_set (adj : Array (List Nat)) {l : Array Nat} {v 
   unfold unlabeledCharge
   rw [hset, Finset.sum_erase_add _ _ hmem]
 
+private theorem unlabeledCharge_replicate (adj : Array (List Nat)) (n : Nat) :
+    unlabeledCharge adj (Array.replicate n 0) = (Finset.range n).sum (scanCharge adj) := by
+  unfold unlabeledCharge
+  rw [Array.size_replicate]
+  congr 1
+  ext v
+  simp only [Finset.mem_filter, Finset.mem_range]
+  refine ⟨And.left, fun hv ↦ ⟨hv, ?_⟩⟩
+  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_replicate, ite_eq_left hv,
+    Option.getD_some]
+
 private theorem discover_charge (adj : Array (List Nat)) {u c : Nat} (hc : c ≠ 0)
     (todo ns : List Nat) (f : Forest) (hns : ∀ v ∈ ns, v < f.label.size) :
     let q := ns.foldl (discover c u) (todo, f)
@@ -501,6 +512,24 @@ private theorem exploreCounted_label_size (adj : Array (List Nat)) {c : Nat} (hc
         (fold_discover_spec (u := u) hc ns todo f hns).size.trans hn
       exact ih q.1 q.2 hsize
 
+/-- Let `l` have one label per vertex and let every adjacency entry be a vertex. If the source
+`s < adj.size` has label `0` in `l`, then after setting its label to `c ≠ 0`, the event count of
+the counted exploration from `[s]` plus the remaining unlabelled charge is at most the
+unlabelled charge of `l` before labelling. -/
+private theorem exploreCounted_source_charge (adj : Array (List Nat)) {c : Nat} (hc : c ≠ 0)
+    (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) (fuel : Nat) {l : Array Nat} {s : Nat}
+    (parent : Array Nat) (count : Nat) (hn : l.size = adj.size) (hs : s < adj.size)
+    (hz : l.getD s 0 = 0) :
+    let q := exploreCounted adj c fuel [s] ⟨l.set! s c, parent, count⟩
+    q.2 + unlabeledCharge adj q.1.label ≤ unlabeledCharge adj l := by
+  have pay := unlabeledCharge_set adj (hn ▸ hs) hz hc
+  have h := exploreCounted_charge adj hc hr fuel [s] ⟨l.set! s c, parent, count⟩
+    ((Array.size_set! ..).trans hn)
+  dsimp only at h ⊢
+  simp only [worklistCharge, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    Nat.add_zero] at h
+  omega
+
 private theorem forestCountedStep_charge (adj : Array (List Nat))
     (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) (acc : Forest × Nat) (s : Nat)
     (hn : acc.1.label.size = adj.size) (hs : s < adj.size) :
@@ -516,16 +545,10 @@ private theorem forestCountedStep_charge (adj : Array (List Nat))
     have hc : c ≠ 0 := Nat.succ_ne_zero _
     have hn' : f.label.size = adj.size := (Array.size_set! ..).trans hn
     refine ⟨exploreCounted_label_size adj hc hr _ _ _ hn', ?_⟩
-    have pay := unlabeledCharge_set adj (hn ▸ hs) hu hc
-    have h := exploreCounted_charge adj hc hr adj.size [s] f hn'
-    dsimp only at h
+    have h := exploreCounted_source_charge adj hc hr adj.size acc.1.parent c hn hs hu
     let next := exploreCounted adj c adj.size [s] f
-    change unlabeledCharge adj f.label + scanCharge adj s = _ at pay
-    change next.2 + unlabeledCharge adj next.1.label ≤
-      worklistCharge adj [s] + unlabeledCharge adj f.label at h
+    change next.2 + unlabeledCharge adj next.1.label ≤ unlabeledCharge adj acc.1.label at h
     change acc.2 + 1 + next.2 + unlabeledCharge adj next.1.label ≤ _
-    simp only [worklistCharge, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-      Nat.add_zero] at h
     omega
   · rw [ite_eq_right (fun p ↦ hu (beq_iff_eq.mp p))]
     exact ⟨hn, le_rfl⟩
@@ -549,6 +572,16 @@ private theorem forestCounted_fold_charge (adj : Array (List Nat))
     dsimp only at hv
     omega
 
+/-- The scan charges of the vertices `0, …, n - 1` sum to `n` plus the total length of their
+adjacency lists. -/
+private theorem sum_scanCharge (adj : Array (List Nat)) (n : Nat) :
+    (Finset.range n).sum (scanCharge adj) =
+      n + (Finset.range n).sum (fun u ↦ (adj.getD u []).length) := by
+  unfold scanCharge
+  simpa only [Finset.card_range, Nat.nsmul_eq_mul, Nat.mul_one] using
+    (Finset.card_nsmul_add_sum (s := Finset.range n) (b := (1 : Nat))
+      (f := fun u ↦ (adj.getD u []).length)).symm
+
 /-- The counted forest uses at most two events per vertex plus one per adjacency entry. -/
 private theorem forestCounted_work_le (adj : Array (List Nat))
     (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) :
@@ -562,23 +595,8 @@ private theorem forestCounted_work_le (adj : Array (List Nat))
       obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hu
       simpa only [Nat.zero_add, Nat.one_mul] using hi)
   change (forestCounted adj).2 + unlabeledCharge adj (forestCounted adj).1.label ≤
-    0 + (List.range' 0 adj.size).length + unlabeledCharge adj init.1.label at h
-  have all : (Finset.range init.1.label.size).filter (fun v ↦ init.1.label.getD v 0 = 0) =
-      Finset.range adj.size := by
-    ext v
-    simp only [init, Finset.mem_filter, Array.size_replicate, Finset.mem_range]
-    constructor
-    · exact And.left
-    · intro h
-      exact ⟨h, by rw [Array.getD_eq_getD_getElem?, Array.getElem?_replicate]; split <;> rfl⟩
-  unfold unlabeledCharge at h
-  rw [all, List.length_range', Nat.zero_add] at h
-  have hsum : (Finset.range adj.size).sum (scanCharge adj) = adj.size +
-      (Finset.range adj.size).sum (fun u ↦ (adj.getD u []).length) := by
-    change ((Finset.range adj.size).sum (fun u ↦ 1 + (adj.getD u []).length)) = _
-    rw [Finset.sum_add_distrib]
-    simp
-  rw [hsum] at h
+    0 + (List.range' 0 adj.size).length + unlabeledCharge adj (Array.replicate adj.size 0) at h
+  rw [unlabeledCharge_replicate, sum_scanCharge, List.length_range'] at h
   omega
 
 private def adjacencyEntries (adj : Array (List Nat)) : Nat :=
@@ -1048,17 +1066,6 @@ private theorem recoverCounted_spec (parents : Array Nat) (source fuel v : Nat)
       · exact ⟨(ih _ _).1, Nat.succ_le_succ (ih _ _).2⟩
       · exact ⟨rfl, Nat.succ_le_succ (Nat.zero_le _)⟩
 
-private theorem unlabeledCharge_replicate (adj : Array (List Nat)) (n : Nat) :
-    unlabeledCharge adj (Array.replicate n 0) = (Finset.range n).sum (scanCharge adj) := by
-  unfold unlabeledCharge
-  rw [Array.size_replicate]
-  congr 1
-  ext v
-  simp only [Finset.mem_filter, Finset.mem_range]
-  refine ⟨And.left, fun hv ↦ ⟨hv, ?_⟩⟩
-  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_replicate, ite_eq_left hv,
-    Option.getD_some]
-
 private def pathAtCutoffMeasured {α : Type*} (g : SearchState α) (low : List (IndexedEdge α)) :
     TimeM Nat (Option (List Nat)) :=
   let n := g.vertexCount
@@ -1087,9 +1094,6 @@ private theorem pathAtCutoffMeasured_work_le {α : Type*} (g : SearchState α)
   let explored := exploreCounted adj 1 n [g.source] f
   have adjSize : adj.size = n := adjacency_size _ _
   have lSize : l.size = n := Array.size_replicate ..
-  have fSize : f.label.size = adj.size := by
-    change (l.set! g.source 1).size = adj.size
-    rw [Array.size_set!, lSize, adjSize]
   have hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size := by
     intro u v h
     obtain ⟨e, he, hi⟩ := incident_of_mem_adjacency low h
@@ -1098,24 +1102,14 @@ private theorem pathAtCutoffMeasured_work_le {α : Type*} (g : SearchState α)
     change (Array.replicate n 0).getD g.source 0 = 0
     rw [Array.getD_eq_getD_getElem?, Array.getElem?_replicate]
     split <;> rfl
-  have pay := unlabeledCharge_set adj (lSize.symm ▸ hs) hzero (by omega : (1 : Nat) ≠ 0)
-  change unlabeledCharge adj f.label + scanCharge adj g.source = _ at pay
-  have hexplore := exploreCounted_charge adj (by omega : (1 : Nat) ≠ 0) hr n [g.source] f fSize
-  change explored.2 + unlabeledCharge adj explored.1.label ≤
-    worklistCharge adj [g.source] + unlabeledCharge adj f.label at hexplore
-  simp only [worklistCharge, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-    Nat.add_zero] at hexplore
+  have hexplore := exploreCounted_source_charge adj (by omega : (1 : Nat) ≠ 0) hr n
+    (Array.replicate n n) 1 (lSize.trans adjSize.symm) (adjSize.symm ▸ hs) hzero
+  change explored.2 + unlabeledCharge adj explored.1.label ≤ unlabeledCharge adj l at hexplore
   have all : unlabeledCharge adj l = n + 2 * low.length := by
-    rw [unlabeledCharge_replicate]
-    change ((Finset.range n).sum (fun u ↦ 1 + (adj.getD u []).length)) = _
-    rw [Finset.sum_add_distrib]
-    have ha : (Finset.range n).sum (fun u ↦ (adj.getD u []).length) = 2 * low.length := by
-      have ha := adjacency_entries n low hin
-      change (Finset.range adj.size).sum (fun u ↦ (adj.getD u []).length) = _ at ha
-      rw [adjSize] at ha
-      exact ha
-    rw [ha]
-    simp
+    have ha := adjacency_entries n low hin
+    change (Finset.range adj.size).sum (fun u ↦ (adj.getD u []).length) = _ at ha
+    rw [adjSize] at ha
+    rw [unlabeledCharge_replicate, sum_scanCharge, ha]
   have hbuild := adjacencyCounted_work_le n low
   have hfollow := (recoverCounted_spec explored.1.parent g.source n g.target []).2
   unfold pathAtCutoffMeasured
