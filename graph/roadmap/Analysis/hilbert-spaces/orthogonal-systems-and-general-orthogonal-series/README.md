@@ -4,6 +4,7 @@
 - [Countability of orthogonal systems of sequences](sequence-systems-are-countable.md)
 - [Countability of orthogonal systems of functions](function-systems-are-countable.md)
 - [Orthogonal systems need not be countable](orthogonal-systems-not-necessarily-count.md)
+- [Half-integer sine series for constant, linear and parabolic data](half-integer-sine-series-of-three-polynomials.md)
 - [Lebesgue measure on the unit interval (Scottish Book Problem 86)](scottish-book86-measure.md)
 - [Scottish Book Problem 86 (Banach)](scottish-book-problem86-claim.md)
 - [Banach's Scottish Book Problem 86 fails](banach86-refuted.md)
