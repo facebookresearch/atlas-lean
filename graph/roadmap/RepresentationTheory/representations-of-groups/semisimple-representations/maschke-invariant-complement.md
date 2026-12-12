@@ -8,12 +8,11 @@ $W' \subseteq V$ with $V = W \oplus W'$.
 
 ## Depends on
 
-- [Submodule](../../../Algebra/modules/submodule.md), for subspaces and subrepresentations, which are the $k[G]$-submodules
+- [Submodule](../../../Algebra/modules/submodule.md), for subspaces of $V$; the $G$-invariant ones are exactly the submodules over the group algebra $k[G]$
 
 ## Remarks
 
-The source proves this inside its proof of Maschke's theorem, by averaging over $G$ a projection
-of $V$ onto $W$.
+Webb proves Theorem 1.2.1 by averaging over $G$ a projection of $V$ onto $W$.
 
 Mathlib proves the form for any field $k$ in which the order of the group $G$ is nonzero, and any
 module over $k[G]$, of finite dimension or not: every $k[G]$-submodule has a complementary
@@ -22,4 +21,5 @@ $k[G]$-submodule
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: proof of Theorem 3.1 (Maschke), p. 33, under the standing assumption of §1.2 (p. 7) that $k$ is algebraically closed; subrepresentations, Definition 1.11, p. 8. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version.
+- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), version of 23 February 2016, §1.1, Proposition 1.1.5 and the discussion following it, p. 5 (invariant subspaces); §1.2, Theorem 1.2.1 and its proof, pp. 6–7.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Definition 1.11, p. 8; proof of Theorem 3.1, p. 33.
