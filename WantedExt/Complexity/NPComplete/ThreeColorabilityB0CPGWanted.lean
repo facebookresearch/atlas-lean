@@ -27,6 +27,7 @@ public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityB0CPGDefs
 
 @[expose] public section
 
@@ -76,31 +77,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- A grid point `p ∈ ℤ × ℤ` as a point of the plane `ℝ × ℝ`. -/
-def gridPoint (p : ℤ × ℤ) : ℝ × ℝ := ((p.1 : ℝ), (p.2 : ℝ))
-
-/-- The path of vertex `v`: the closed straight segment from `A v` to `B v`. -/
-def gridPath {n : ℕ} (A B : Fin n → ℤ × ℤ) (v : Fin n) : Set (ℝ × ℝ) :=
-  segment ℝ (gridPoint (A v)) (gridPoint (B v))
-
-/-- The interior of the path of vertex `v`: its points other than its two endpoints. -/
-def pathInterior {n : ℕ} (A B : Fin n → ℤ × ℤ) (v : Fin n) : Set (ℝ × ℝ) :=
-  gridPath A B v \ {gridPoint (A v), gridPoint (B v)}
-
-/-- `A`, `B` give a `B_0`-CPG representation of `G`: every path is a straight horizontal or
-vertical grid segment between two distinct grid points (no bend), distinct paths have disjoint
-interiors, and two distinct vertices are adjacent exactly when their paths touch, i.e. share a
-grid point that is an endpoint of at least one of the two paths. -/
-def IsB0CPGRepresentation {n : ℕ} (G : SimpleGraph (Fin n)) (A B : Fin n → ℤ × ℤ) : Prop :=
-  (∀ v, A v ≠ B v ∧ ((A v).1 = (B v).1 ∨ (A v).2 = (B v).2)) ∧
-    (∀ u v, u ≠ v → Disjoint (pathInterior A B u) (pathInterior A B v)) ∧
-    ∀ u v, u ≠ v → (G.Adj u v ↔ ∃ p : ℤ × ℤ, gridPoint p ∈ gridPath A B u ∧
-      gridPoint p ∈ gridPath A B v ∧ (p = A u ∨ p = B u ∨ p = A v ∨ p = B v))
-
-/-- `G` is a `B_0`-CPG graph: it has a `B_0`-CPG representation. -/
-def IsB0CPG {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ A B : Fin n → ℤ × ℤ, IsB0CPGRepresentation G A B
 
 /-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance with `K = 3`
 whose graph is a `B_0`-CPG graph. -/
