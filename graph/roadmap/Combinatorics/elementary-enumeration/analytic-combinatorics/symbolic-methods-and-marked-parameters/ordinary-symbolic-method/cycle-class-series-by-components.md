@@ -28,6 +28,7 @@ where $\varphi$ is Euler's totient function. For a series $Y$ with zero constant
 - [Bivariate series of the primitive cycles over a class](primitive-cycle-series.md)
 - [Primitive roots of the sequences over a class](primitive-sequence-roots.md)
 - [Unique primitive root of a word](../../../../../TheoryOfComputation/decision-procedures/word-equation-algorithms/systems-of-equations/unique-primitive-root.md)
+- [Primitivity via distinct rotations](../../../../combinatorics-on-words/finite-words/lyndon-and-primitive-words/is-primitive-word-iff-nodup-cyclic-permu.md), for "rotations of primitive sequences are primitive"
 - [Totient-weighted divisor sum identity](../../../necklaces-over-a-group-with-identity-product/sum-div-mul-eq-sum-totient-mul.md), for $\sum_{d\mid k}\mu(d)/d=\varphi(k)/k$
 
 ## Sources

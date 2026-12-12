@@ -11,7 +11,7 @@ where $\mu$ is the Möbius function.
 **Proof route** (Appendix A.4, p. 730).
 
 - From [the primitive roots of sequences](primitive-sequence-roots.md), $[z^nu^\ell]S(z,u)=\sum_{k\mid\gcd(n,\ell)}[z^{n/k}u^{\ell/k}]PS(z,u)$.
-- Hence $[z^nu^\ell]\sum_k\mu(k)S(z^k,u^k)=\sum_{m\mid\gcd(n,\ell)}\bigl(\sum_{k\mid m}\mu(k)\bigr)[z^{n/m}u^{\ell/m}]PS(z,u)$, and $\sum_{k\mid m}\mu(k)$ is $1$ for $m=1$ and $0$ otherwise, by Möbius inversion; this leaves $[z^nu^\ell]PS(z,u)$.
+- Hence $[z^nu^\ell]\sum_k\mu(k)S(z^k,u^k)=\sum_{m\mid\gcd(n,\ell)}\bigl(\sum_{k\mid m}\mu(k)\bigr)[z^{n/m}u^{\ell/m}]PS(z,u)$, and $\sum_{k\mid m}\mu(k)$ is $1$ for $m=1$ and $0$ otherwise (Mathlib's `ArithmeticFunction.moebius_mul_coe_zeta`); this leaves $[z^nu^\ell]PS(z,u)$.
 - The closed form of $S(z^k,u^k)$ is the one of [the primitive roots page](primitive-sequence-roots.md) with $(z,u)$ replaced by $(z^k,u^k)$.
 - Formal summability: $S(z^k,u^k)$ has $z$-order at least $k$, so the $k$-th term of the sum has $z$-order at least $k$.
 
@@ -30,3 +30,4 @@ where $\mu$ is the Möbius function.
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Appendix A.4, p. 730 (Möbius inversion, Equation (3), p. 722, applied to $S(z,u)=\sum_{k\ge1}PS(z^k,u^k)$ gives $PS(z,u)=\sum_{k\ge1}\mu(k)S(z^k,u^k)$)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
+- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`ArithmeticFunction.moebius_mul_coe_zeta`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ArithmeticFunction/Moebius.lean#L176) (the Möbius function convolved with the constant function $1$ is the identity of the convolution).
