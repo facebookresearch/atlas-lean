@@ -2603,6 +2603,7 @@
   "WantedExt/RepresentationTheory/ProfiniteGroupCohomologyWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/RepresentationTheory/TateRestrictionCorestrictionWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/RepresentationTheory/TateShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
+  "WantedExt/StatisticalMechanics/IsingPerceptronOverlapPathsWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Random perceptrons"},
   "WantedExt/StatisticalMechanics/MicrocanonicalLawWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/StatisticalMechanics/MonotoneTrialCDFsWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Random perceptrons"},
   "WantedExt/StatisticalMechanics/PinnedIsingContractedFKWanted": {"to": "StatisticalMechanics/correlation-inequalities", "title": "Pinned Ising conditionals and the contracted FK law"},
