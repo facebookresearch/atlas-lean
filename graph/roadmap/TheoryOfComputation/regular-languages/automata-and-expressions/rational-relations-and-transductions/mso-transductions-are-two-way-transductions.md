@@ -14,7 +14,7 @@ inverse images, by Büchi's theorem.
 
 ## Proof depends on
 
-- [Büchi–Elgot–Trakhtenbrot theorem](../../../omega-automata-and-games/logic-and-tree-automata/buchielgottrakhtenbrot-theorem.md)
+- [Büchi–Elgot–Trakhtenbrot theorem](../../../omega-automata-and-games/logic-and-tree-automata/buchi-elgot-trakhtenbrot-theorem.md)
 
 ## Expansion
 
