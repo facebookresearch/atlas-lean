@@ -41,11 +41,11 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   `(f | T_p*) | W_q = (f | W_q) | T_p*`, for cusp forms of weight `2k ≥ 2` (their "weight `k`",
   p. 135) and the operator `W_q` of a prime power `q^α ∥ m` ((2.3), Lemma 9, p. 139). By p. 141
   the lemma holds for their `T_p`, which in weight `2k` is the `T_ℓ` here. The note after
-  Lemma 9, p. 139: `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`",
-  the matrix of `W_N`. Lemma 26, p. 148, with (5.1) and (5.2), p. 149: the action of each `W_q`
-  on the oldclasses, the classes `{g | B_d}` of p. 146 for a newform `g` on `Γ₀(m')`, `m'` a
-  proper divisor of `m`, and `d ∣ (m/m')`. Lemma 22, p. 146: "`C⁻(m)` is spanned by the
-  oldforms", where `C⁻(m)` (p. 145) is the old subspace here.
+  Lemma 9, p. 139, says that `∏_{j=1}^{i} W_{q_j}` differs from `(0, -1; m, 0)` by a factor in
+  `Γ₀(m)`, the matrix of `W_N`. Lemma 26, p. 148, with (5.1) and (5.2), p. 149: the action of
+  each `W_q` on the oldclasses, the classes `{g | B_d}` of p. 146 for a newform `g` on `Γ₀(m')`,
+  `m'` a proper divisor of `m`, and `d ∣ (m/m')`. Lemma 22, p. 146: the oldforms span `C⁻(m)`,
+  where `C⁻(m)` (p. 145) is the old subspace here.
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
   numbers printed there: Chapter II, §2.4, pp. 18–19: on `S₂(Γ₀(N))`, the weight-two slash, the
@@ -202,7 +202,7 @@ Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann
 134–160, p. 139: Lemma 11, `(f | T_p*) | W_q = (f | W_q) | T_p*` for `(p, m) = 1`, `q ∣ m` and
 `f` on `Γ₀(m)`, for cusp forms of weight `2k ≥ 2` (their "weight `k`", p. 135) and each `W_q`
 of (2.3), which by p. 141 holds for their `T_p`, the `T_ℓ` here in weight `2k`; and the note
-after Lemma 9, that `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`",
+after Lemma 9, that `∏_{j=1}^{i} W_{q_j}` differs from `(0, -1; m, 0)` by a factor in `Γ₀(m)`,
 the matrix of `W_N`. The composition of Lemma 11 over the `W_q` into the commutation for `W_N`,
 the passage from their stroke, which carries `(ad - bc)^k`, to Mathlib's weight-`2k` slash,
 which carries `(ad - bc)^(2k-1)`, and the integral weights that are odd or at most zero are
@@ -320,7 +320,7 @@ oldclasses, for cusp forms of weight `2k ≥ 2` (their "weight `k`", p. 135) and
 `(g | A_d) | W_q = (g | W'_q) | A_{d'}` with `d' = q^(β-2γ) d`. For a newform `g` on `Γ₀(m')`,
 pp. 148–149 give `(g | B_d) | W_q = λ'(q) q^(k(β-2γ)) g | B_{d'}` and
 `(g | B_{d'}) | W_q = λ'(q) q^(k(2γ-β)) g | B_d`, whence the eigenforms of `W_q` in (5.1) and
-(5.2). Lemma 22, p. 146: "`C⁻(m)` is spanned by the oldforms", the members of the oldclasses
+(5.2). Lemma 22, p. 146: the oldforms span `C⁻(m)`; these are the members of the oldclasses
 `{g | B_d}`, `g` a newform on `Γ₀(m')` for a proper divisor `m'` of `m` (p. 146); `C⁻(m)`, the
 span of the `g_j | B_d` for the proper divisors `m'` of `m`, the `d ∣ (m/m')` and a basis `g_j`
 of eigenforms of `⟨Γ₀(m'), k⟩₀` (p. 145), is the old subspace here. The composition over the
@@ -371,7 +371,7 @@ Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3, 
 version.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
-134–160, p. 145, in the paragraph before Lemma 18: "every `T_p` must also map `C⁺(m)` into itself",
+134–160, p. 145, in the paragraph before Lemma 18: each `T_p` then also maps `C⁺(m)` into itself,
 for the `T_p` with `(p, m) = 1`, where `C⁺(m)` is the orthogonal complement in `⟨Γ₀(m), k⟩₀` of the
 space `C⁻(m)` spanned by the forms `g_j | B_d` (p. 145), the new subspace here; at their `k = 1`
 (weight two, p. 135) their `T_p` ((3.1), p. 141) is the `T_ℓ` here. -/
