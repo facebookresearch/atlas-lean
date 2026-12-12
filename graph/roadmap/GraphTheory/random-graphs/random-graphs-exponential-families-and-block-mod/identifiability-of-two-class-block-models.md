@@ -11,8 +11,8 @@ Without the label swap the law does not determine the parameters: [label swappin
 
 ## Proof depends on
 
-- [The four-node conditional subgraph matrix of the two-class block model has full row rank](two-class-stochastic-block-model-identifiability-proof/four-node-conditional-subgraph-matrix-full-rank.md)
-- [Three edge-disjoint grid subgraphs with full-rank conditional matrices](two-class-stochastic-block-model-identifiability-proof/edge-disjoint-grid-subgraphs-full-rank.md): with $m = 4$, on $16$ nodes
+- [The four-node conditional subgraph matrix of the two-class block model has full row rank](two-class-block-model-identifiability-proof/four-node-conditional-subgraph-matrix-full-rank.md)
+- [Three edge-disjoint grid subgraphs with full-rank conditional matrices](two-class-block-model-identifiability-proof/edge-disjoint-grid-subgraphs-full-rank.md): with $m = 4$, on $16$ nodes
 - [Kruskal-rank identifiability of three-variable latent class models](../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/kruskal-rank-identifiability-three-variables.md): applied to the marginal law of the three edge-disjoint subgraphs, with the joint class assignment of the nodes as hidden variable
 
 ## Sources
