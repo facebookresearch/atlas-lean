@@ -18,6 +18,5 @@ A good expansion states and links the proof that Fontaine–Ouyang cite for this
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft, the authors' copy
   at <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.4.1, proof of Proposition 1.85, p. 33 ("In this case, one can always find a quasi-finite field $k_0$, such that $k$
-  is the algebraic closure of $k_0$ (cf. [Ser80], Ex.3, p.192)"; here $k$ is the algebraically closed residue field of a
-  $p$-adic field).
+  §1.4.1, proof of Proposition 1.85, p. 33, which notes, citing [Ser80], Ex. 3, p. 192, that the algebraically closed
+  residue field $k$ of a $p$-adic field is always the algebraic closure of some quasi-finite field $k_0$.

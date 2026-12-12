@@ -9,5 +9,5 @@ A field $k$ is **quasi-finite** if it is perfect and its absolute Galois group $
 ## Sources
 
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
-  Chapter V, Notes, footnote 9, p. 168 ("local class field theory holds for local fields whose residue fields $k$ are
-  only quasi-finite, i.e., perfect with $\operatorname{Gal}(k^{\mathrm{al}}/k) \simeq \hat{\mathbb{Z}}$").
+  Chapter V, Notes, footnote 9, p. 168, which remarks that local class field theory holds for local fields whose
+  residue field $k$ is only quasi-finite, and describes such $k$ as perfect with $\operatorname{Gal}(k^{\mathrm{al}}/k) \simeq \hat{\mathbb{Z}}$.

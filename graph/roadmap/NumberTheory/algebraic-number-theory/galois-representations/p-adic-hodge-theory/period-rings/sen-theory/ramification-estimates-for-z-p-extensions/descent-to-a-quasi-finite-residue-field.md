@@ -25,10 +25,9 @@ A good expansion states and links:
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft, the authors' copy
   at <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  Corollary 1.47 and Theorem 1.49 (2), p. 18 ("there exists a unique homomorphism of $\iota : W(k) \to A$ which makes
-  the diagram commutative, moreover $\iota$ is injective"); §1.4.1, proof of Proposition 1.85, p. 33 ("Regard
-  $K_0 = W(k_0)[\frac{1}{p}]$ as a subfield of $K$. By general argument from field theory (cf. [Ser80], Lemma 7, p.89),
-  one can find a finite extension $K_1$ of $K_0$ inside $K$ and a finite totally ramified extension $L_1$ of $K_1$, such
-  that (i) $K/K_1$ is unramified and hence $L_1$ and $K$ are linearly disjoint over $K_1$; (ii) $L_1K = L$. Thus
-  $\operatorname{Gal}(L_1/K_1) = \operatorname{Gal}(L/K)$ and their ramification groups coincide. As the residue field
-  of $K_1$ is a finite extension of $k_0$, hence it is quasi-finite.").
+  Corollary 1.47 and Theorem 1.49 (2), p. 18, for the unique homomorphism $\iota \colon W(k) \to A$ making the diagram
+  commute, which is injective; §1.4.1, proof of Proposition 1.85, p. 33, which regards $K_0 = W(k_0)[\frac{1}{p}]$ as a
+  subfield of $K$ and, by a field-theoretic argument cited to [Ser80], Lemma 7, p. 89, finds a finite extension $K_1$
+  of $K_0$ in $K$ and a finite totally ramified extension $L_1$ of $K_1$ with $K/K_1$ unramified, so that $L_1$ and
+  $K$ are linearly disjoint over $K_1$, and $L_1K = L$; hence $\operatorname{Gal}(L_1/K_1) = \operatorname{Gal}(L/K)$
+  with the same ramification groups, and the residue field of $K_1$, finite over $k_0$, is quasi-finite.

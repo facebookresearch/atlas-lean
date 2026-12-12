@@ -22,5 +22,5 @@ A good expansion states and links:
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft, the authors' copy
   at <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.4.1, proof of Proposition 1.85, p. 33 ("As the residue field of $K_1$ is a finite extension of $k_0$, hence it is
-  quasi-finite.").
+  §1.4.1, proof of Proposition 1.85, p. 33, which concludes that the residue field of $K_1$, a finite extension of
+  $k_0$, is quasi-finite.

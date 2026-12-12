@@ -19,8 +19,8 @@ Let $K_1 \subseteq K$ be complete discretely valued fields with perfect residue 
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft, the authors' copy
   at <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §1.4.1, proof of Lemma 1.84, p. 33 ("if $x$ generates $\mathcal{O}_L$ as $\mathcal{O}_K$-algebra, then it also
-  generates $\mathcal{O}_{L'}$ as $\mathcal{O}_{K'}$-algebra, thus the ramification groups coincide"); proof of
-  Proposition 1.85, p. 33 ("(i) $K/K_1$ is unramified and hence $L_1$ and $K$ are linearly disjoint over $K_1$;
-  (ii) $L_1K = L$. Thus $\operatorname{Gal}(L_1/K_1) = \operatorname{Gal}(L/K)$ and their ramification groups
-  coincide.").
+  §1.4.1, proof of Lemma 1.84, p. 33, which observes that a generator $x$ of $\mathcal{O}_L$ as an
+  $\mathcal{O}_K$-algebra also generates $\mathcal{O}_{L'}$ as an $\mathcal{O}_{K'}$-algebra, so that the ramification
+  groups coincide; proof of Proposition 1.85, p. 33, where $K/K_1$ is unramified, so that $L_1$ and $K$ are linearly
+  disjoint over $K_1$, and $L_1K = L$, whence $\operatorname{Gal}(L_1/K_1) = \operatorname{Gal}(L/K)$ with the same
+  ramification groups.
