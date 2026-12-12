@@ -44,8 +44,8 @@ therefore formalized as the existence of the operator `T_{kη/γ}` on `L^∞(μ)
 operator, whose spectral radius `ρ(T) = lim ‖Tⁿ‖^{1/n}` is Mathlib's `gelfandRadius`) and of the
 maximal equilibrium `g_η`. "Decreasing" means strictly decreasing. Under the standing requirement
 of the theorem (`R₀ > 0` for `R_e` and `R₀ > 1` for `𝔍`), the irreducible case of the worst
-strategies likewise assumes `R₀ > 0`, resp. `R₀ > 1`, as the degenerate kernel `k = 0` is
-irreducible with `C^⋆(ℓ_max) = c_max`.
+strategies likewise assumes `R₀ > 0`, resp. `R₀ > 1`: the kernel `k = 0` on a space where `Ω` is
+an atom of `μ` (for example a one-point space) is irreducible with `C^⋆(ℓ_max) = c_max`.
 
 Sources: Jean-François Delmas, Dylan Dronnier and Pierre-André Zitt, "Optimal vaccination
 strategies for an heterogeneous SIS model", arXiv:2503.15960 (2025), Theorem 1.1, Section 2
@@ -188,15 +188,15 @@ def IsAntiParetoOptimal {μ : Measure Ω} (C L : Strategy μ → ℝ) (η : Stra
 def paretoFrontier {μ : Measure Ω} (C L : Strategy μ → ℝ) : Set (ℝ × ℝ) :=
   {p | ∃ η : Strategy μ, IsParetoOptimal C L η ∧ p = (C η, L η)}
 
-/-- **Optimal loss** `L_⋆(c) = inf {L η : C η ≤ c}`. -/
+/-- **Optimal loss** `L_⋆(c) = inf {L η : C η ≤ c}`, with the convention of `sInf` on `ℝ`. -/
 noncomputable def optimalLoss {μ : Measure Ω} (C L : Strategy μ → ℝ) (c : ℝ) : ℝ :=
   sInf {l | ∃ η : Strategy μ, C η ≤ c ∧ L η = l}
 
-/-- **Optimal cost** `C_⋆(ℓ) = inf {C η : L η ≤ ℓ}`. -/
+/-- **Optimal cost** `C_⋆(ℓ) = inf {C η : L η ≤ ℓ}`, with the convention of `sInf` on `ℝ`. -/
 noncomputable def optimalCost {μ : Measure Ω} (C L : Strategy μ → ℝ) (l : ℝ) : ℝ :=
   sInf {c | ∃ η : Strategy μ, L η ≤ l ∧ C η = c}
 
-/-- **Worst cost** `C^⋆(ℓ) = sup {C η : L η ≥ ℓ}`. -/
+/-- **Worst cost** `C^⋆(ℓ) = sup {C η : L η ≥ ℓ}`, with the convention of `sSup` on `ℝ`. -/
 noncomputable def worstCost {μ : Measure Ω} (C L : Strategy μ → ℝ) (l : ℝ) : ℝ :=
   sSup {c | ∃ η : Strategy μ, l ≤ L η ∧ C η = c}
 
@@ -229,61 +229,75 @@ def IsIrreducible (μ : Measure Ω) (k : Ω → Ω → ℝ) : Prop :=
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {γ : Ω → ℝ} {k : Ω → Ω → ℝ}
 
-/-- **The set `Δ` of vaccination strategies is weak-* compact** (Alaoglu's theorem). -/
+/-- **The set `Δ` of vaccination strategies is weak-* compact** (Delmas, Dronnier and Zitt,
+Section 4.4, by Alaoglu's theorem). On a probability space `(Ω, μ)`, the space `Δ` with the
+weak-* topology is compact; no further assumption is needed. -/
 theorem_wanted compactSpace_strategy : CompactSpace (Strategy μ)
 
-/-- **The losses are well defined** (Delmas, Dronnier and Zitt, Proposition 4.1 (i)). For every
-strategy `η`, the effective next-generation operator `T_{kη/γ}` is a bounded operator on `L^∞(μ)`
-(so `R_e η` is defined) and the SIS dynamics with strategy `η` has a maximal equilibrium `g_η`
-(so `𝔍 η` is defined). -/
+/-- **The losses are well defined** (Delmas, Dronnier and Zitt, Sections 4.1–4.5). Under
+Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`, for every strategy `η`, the
+effective next-generation operator `T_{kη/γ}` is a bounded operator on `L^∞(μ)` (so `R_e η` is
+defined; Section 4.1, after Assumption 6, and Section 4.3) and the SIS dynamics with strategy `η`
+has a maximal equilibrium `g_η` (so `𝔍 η` is defined; Sections 4.2 and 4.3, recalled from the
+source's earlier paper). The representative-independence that Section 4.5 and Proposition 4.1 (i)
+call "well defined" is automatic here, since strategies are classes in `L^∞(μ)`; this statement
+records the existence that the definitions of `R_e` and `𝔍` need. -/
 theorem_wanted losses_well_defined (h : IsSISModel μ γ k) (η : Strategy μ) :
     (∃ K : Lp ℝ ∞ μ →L[ℝ] Lp ℝ ∞ μ,
       IsIntegralOperator μ (fun x y => k x y * η.toLp y / γ y) K) ∧
     ∃ g : Lp ℝ ∞ μ, IsMaximalEquilibrium μ γ k η g
 
-/-- **The losses are non-decreasing** (Delmas, Dronnier and Zitt, Proposition 4.1 (i)): for
-`L ∈ {R_e, 𝔍}`, `η ≤ η'` almost everywhere implies `L η ≤ L η'`. -/
+/-- **The losses are non-decreasing** (Delmas, Dronnier and Zitt, Proposition 4.1 (i)). Under
+Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`: for `L ∈ {R_e, 𝔍}`, `η ≤ η'`
+almost everywhere implies `L η ≤ L η'`. -/
 theorem_wanted loss_monotone (h : IsSISModel μ γ k) (L : Strategy μ → ℝ)
     (hL : L = effectiveReproductionNumber μ γ k ∨ L = endemicSize μ γ k)
     (η η' : Strategy μ) (hηη' : ∀ᵐ x ∂μ, η.toLp x ≤ η'.toLp x) :
     L η ≤ L η'
 
-/-- **The losses are sub-homogeneous** (Delmas, Dronnier and Zitt, Proposition 4.1 (i)): for
-`L ∈ {R_e, 𝔍}`, `λ ∈ [0, 1]` and strategies with `η' = λ η` in `L^∞(μ)`, `L η' ≤ λ L η`. -/
+/-- **The losses are sub-homogeneous** (Delmas, Dronnier and Zitt, Proposition 4.1 (i)). Under
+Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`: for `L ∈ {R_e, 𝔍}`,
+`λ ∈ [0, 1]` and strategies with `η' = λ η` in `L^∞(μ)`, `L η' ≤ λ L η`. -/
 theorem_wanted loss_subhomogeneous (h : IsSISModel μ γ k) (L : Strategy μ → ℝ)
     (hL : L = effectiveReproductionNumber μ γ k ∨ L = endemicSize μ γ k)
     (η η' : Strategy μ) (c : ℝ) (hc : c ∈ Set.Icc (0 : ℝ) 1) (hη' : η'.toLp = c • η.toLp) :
     L η' ≤ c * L η
 
-/-- **The losses are weak-* continuous** (Delmas, Dronnier and Zitt, Proposition 4.1 (i)): for
-`L ∈ {R_e, 𝔍}`, `L` is continuous on `Δ` for the weak-* topology. -/
+/-- **The losses are weak-* continuous** (Delmas, Dronnier and Zitt, Proposition 4.1 (i)). Under
+Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`: for `L ∈ {R_e, 𝔍}`, `L` is
+continuous on `Δ` for the weak-* topology. -/
 theorem_wanted loss_continuous (h : IsSISModel μ γ k) (L : Strategy μ → ℝ)
     (hL : L = effectiveReproductionNumber μ γ k ∨ L = endemicSize μ γ k) :
     Continuous L
 
-/-- **Values of the losses** (Delmas, Dronnier and Zitt, Proposition 4.1 (ii) and (iii)):
-`R_e(1) = R₀`, `R_e(0) = 0` and `𝔍(1) = 𝔍₀`, where `1` and `0` are strategies equal almost
-everywhere to the constants `1` and `0`. -/
-theorem_wanted loss_values (h : IsSISModel μ γ k) :
+/-- **Values of the losses** (Delmas, Dronnier and Zitt, Proposition 4.1 (ii) and (iii)), on a
+probability space `(Ω, μ)`: `R_e(1) = R₀`, `R_e(0) = 0` and `𝔍(1) = 𝔍₀`, where `1` and `0` are
+strategies equal almost everywhere to the constants `1` and `0`. The source states these under
+Assumption 6; the statement needs no hypothesis on `γ` and `k`, as the values follow from the
+definitions. -/
+theorem_wanted loss_values :
     (∀ η : Strategy μ, (∀ᵐ x ∂μ, η.toLp x = 1) →
       effectiveReproductionNumber μ γ k η = basicReproductionNumber μ γ k) ∧
     (∀ η : Strategy μ, (∀ᵐ x ∂μ, η.toLp x = 0) → effectiveReproductionNumber μ γ k η = 0) ∧
     endemicSize μ γ k (Strategy.one μ) = endemicSizeWithoutVaccination μ γ k
 
 /-- **The endemic size is positive exactly above the threshold** (Delmas, Dronnier and Zitt,
-Proposition 4.1 (iii)): `𝔍 η > 0` if and only if `R_e η > 1`. -/
+Proposition 4.1 (iii)). Under Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`:
+`𝔍 η > 0` if and only if `R_e η > 1`. -/
 theorem_wanted endemicSize_pos_iff (h : IsSISModel μ γ k) (η : Strategy μ) :
     0 < endemicSize μ γ k η ↔ 1 < effectiveReproductionNumber μ γ k η
 
-/-- **Local minima of the losses are global** (Delmas, Dronnier and Zitt, Proposition 4.4 (ii)):
-every local minimum on `Δ`, for the weak-* topology, of `R_e` or of `𝔍` is a global minimum. -/
+/-- **Local minima of the losses are global** (Delmas, Dronnier and Zitt, Proposition 4.4 (ii)).
+Under Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`: every local minimum on
+`Δ`, for the weak-* topology, of `R_e` or of `𝔍` is a global minimum. -/
 theorem_wanted loss_isLocalMin_isMinOn (h : IsSISModel μ γ k) (L : Strategy μ → ℝ)
     (hL : L = effectiveReproductionNumber μ γ k ∨ L = endemicSize μ γ k)
     (η : Strategy μ) (hη : IsLocalMin L η) :
     IsMinOn L Set.univ η
 
 /-- **Pareto frontier of vaccination strategies in the kernel SIS model** (Delmas, Dronnier and
-Zitt, Theorem 1.1). Let `L ∈ {R_e, 𝔍}`, with `R₀ > 0` if `L = R_e` and `R₀ > 1` if `L = 𝔍`, take
+Zitt, Theorem 1.1). Under Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`, let
+`L ∈ {R_e, 𝔍}`, with `R₀ > 0` if `L = R_e` and `R₀ > 1` if `L = 𝔍`, take
 the uniform cost `C`, and let `ℓ_max = L(1)` and `c_max = 1`. Then
 1. `C_⋆` is continuous and decreasing on `[0, ℓ_max]`;
 2. `L_⋆` is continuous on `[0, c_max]`, decreasing on `[0, C_⋆(0)]` and zero on
@@ -308,10 +322,11 @@ theorem_wanted paretoFrontier_properties (h : IsSISModel μ γ k) (L : Strategy 
     IsCompact {η : Strategy μ | IsParetoOptimal (uniformCost μ) L η}
 
 /-- **Loss minimizers under a budget are the Pareto optima of that cost** (Delmas, Dronnier and
-Zitt, Propositions 2.6 and 2.7, in the setting of Theorem 1.1, with `R₀ > 0` if `L = R_e` and
-`R₀ > 1` if `L = 𝔍`). For every `c ∈ [0, C_⋆(0)]`, a strategy minimizes the loss under the budget
-`C η ≤ c` (`C η ≤ c` and `L η = L_⋆(c)`) if and only if it is Pareto optimal of cost exactly `c`.
-For every `ℓ ∈ [0, ℓ_max]`, each strategy minimizing the cost under `L η ≤ ℓ` (`L η ≤ ℓ` and
+Zitt, Propositions 2.6 and 2.7, in the setting of Theorem 1.1: Assumption 6 (`IsSISModel μ γ k`)
+on a probability space `(Ω, μ)`, with `R₀ > 0` if `L = R_e` and `R₀ > 1` if `L = 𝔍`). For every
+`c ∈ [0, C_⋆(0)]`, a strategy minimizes the loss under the budget `C η ≤ c`
+(`C η ≤ c` and `L η = L_⋆(c)`) if and only if it is Pareto optimal of cost exactly `c`. For every
+`ℓ ∈ [0, ℓ_max]`, each strategy minimizing the cost under `L η ≤ ℓ` (`L η ≤ ℓ` and
 `C η = C_⋆(ℓ)`) has loss exactly `ℓ` and is Pareto optimal. -/
 theorem_wanted paretoOptimal_iff_minimizer (h : IsSISModel μ γ k) (L : Strategy μ → ℝ)
     (hL : (L = effectiveReproductionNumber μ γ k ∧ 0 < basicReproductionNumber μ γ k) ∨
@@ -324,7 +339,8 @@ theorem_wanted paretoOptimal_iff_minimizer (h : IsSISModel μ γ k) (L : Strateg
         L η = l ∧ IsParetoOptimal (uniformCost μ) L η
 
 /-- **Critical Pareto optima do not depend on the loss** (Delmas, Dronnier and Zitt,
-Remark 1.2), for the uniform cost and `R₀ > 1`: `η` is Pareto optimal for `R_e` with
+Remark 1.2), under Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`, for the
+uniform cost and `R₀ > 1`: `η` is Pareto optimal for `R_e` with
 `R_e η = 1` if and only if it is Pareto optimal for `𝔍` with `𝔍 η = 0`. -/
 theorem_wanted criticalParetoOptimal_iff (h : IsSISModel μ γ k)
     (hR : 1 < basicReproductionNumber μ γ k) (η : Strategy μ) :
@@ -333,7 +349,8 @@ theorem_wanted criticalParetoOptimal_iff (h : IsSISModel μ γ k)
       (IsParetoOptimal (uniformCost μ) (endemicSize μ γ k) η ∧ endemicSize μ γ k η = 0)
 
 /-- **Worst strategy for the reproduction number** (Delmas, Dronnier and Zitt, Proposition 4.6
-(ii)). If `k` is monatomic with non-zero atom `Ω_a`, the strategy `1_{Ω_a}` (any strategy equal
+(ii)). Under Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`: if `k` is
+monatomic with non-zero atom `Ω_a`, the strategy `1_{Ω_a}` (any strategy equal
 almost everywhere to the indicator of a non-zero atom), which vaccinates everyone outside the
 atom, is anti-Pareto optimal for `R_e` with the uniform cost, and its cost is
 `C^⋆(ℓ_max) = C^⋆(R_e(1))`. -/
@@ -344,8 +361,9 @@ theorem_wanted antiParetoOptimal_atom_reproduction (h : IsSISModel μ γ k)
       uniformCost μ η = worstCost (uniformCost μ) (effectiveReproductionNumber μ γ k)
         (effectiveReproductionNumber μ γ k (Strategy.one μ))
 
-/-- **Worst strategy for the endemic size** (Delmas, Dronnier and Zitt, Proposition 4.6 (iii)). If
-`k` is monatomic and `R₀ > 1`, and `g` is the maximal equilibrium without vaccination, the
+/-- **Worst strategy for the endemic size** (Delmas, Dronnier and Zitt, Proposition 4.6 (iii)).
+Under Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`: if `k` is monatomic and
+`R₀ > 1`, and `g` is the maximal equilibrium without vaccination, the
 strategy `1_{g > 0}` (any strategy equal almost everywhere to the indicator of `{g > 0}`), which
 vaccinates exactly those who would never be infected at equilibrium, is anti-Pareto optimal for
 `𝔍` with the uniform cost, and its cost is `C^⋆(ℓ_max) = C^⋆(𝔍(1))`. -/
@@ -358,7 +376,8 @@ theorem_wanted antiParetoOptimal_positiveEquilibrium_endemicSize (h : IsSISModel
         (endemicSize μ γ k (Strategy.one μ))
 
 /-- **Worst strategies cost nothing for irreducible kernels** (Delmas, Dronnier and Zitt,
-Proposition 4.6 (i)). If `k` is irreducible, then `C^⋆(ℓ_max) = 0` for the loss `R_e`, when
+Proposition 4.6 (i)). Under Assumption 6 (`IsSISModel μ γ k`) on a probability space `(Ω, μ)`: if
+`k` is irreducible, then `C^⋆(ℓ_max) = 0` for the loss `R_e`, when
 `R₀ > 0`, and for the loss `𝔍`, when `R₀ > 1`, with the uniform cost: the worst strategies at
 maximal loss cost nothing. -/
 theorem_wanted worstCost_irreducible (h : IsSISModel μ γ k) (hk : IsIrreducible μ k) :
