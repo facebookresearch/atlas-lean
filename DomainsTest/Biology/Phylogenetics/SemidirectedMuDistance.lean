@@ -53,9 +53,10 @@ example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := 
     · ext u v
       simp [Diagram.completion, isolated]
     · rfl
-  have hp (s : Fin 1 → Fin 1 → Bool) (v : Fin 1) :
-      (fun i => @Matrix.shortWalkCount _ _ (fun a b => Classical.propDecidable (a = b))
-        (isolated.oriented s) v (isolated.leaf i)) = fun _ => 1 := by
+  have hp (d : DecidableEq (Fin 1)) (s : Fin 1 → Fin 1 → Bool) (v : Fin 1) :
+      (fun i => @Matrix.shortWalkCount _ _ d (isolated.oriented s) v (isolated.leaf i)) =
+        fun _ => 1 := by
+    rw [Subsingleton.elim d (instDecidableEqFin 1)]
     funext i
     simp [Matrix.shortWalkCount, isolated, Subsingleton.elim v i]
   have hl (a : Sym2 (Fin 1)) : isolated.linkContribution a = 0 := by
@@ -68,13 +69,13 @@ example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := 
     constructor
     · intro hx
       obtain ⟨⟨s, v⟩, _, rfl⟩ := Finset.mem_image.mp hx
-      exact Finset.mem_singleton.mpr (congrArg (fun z => (z, Diagram.Tag.root)) (hp s v))
+      exact Finset.mem_singleton.mpr (congrArg (fun z => (z, Diagram.Tag.root)) (hp _ s v))
     · intro hx
       obtain rfl := Finset.mem_singleton.mp hx
       let s : Fin 1 → Fin 1 → Bool := fun _ _ => false
       refine Finset.mem_image.mpr ⟨(s, 0), ?_, ?_⟩
       · simp [Diagram.IsRooting, Diagram.IsOrientation, isolated, Diagram.oriented]
-      · exact congrArg (fun z => (z, Diagram.Tag.root)) (hp s 0)
+      · exact congrArg (fun z => (z, Diagram.Tag.root)) (hp _ s 0)
   rw [Diagram.edgeRepresentation, hc, Diagram.entries]
   have hd (u v : Fin 1) : isolated.arcs u v = 0 := rfl
   simp only [hd, Multiset.replicate_zero, Finset.sum_const_zero, hl, zero_add]
@@ -97,3 +98,54 @@ example : ¬ parallelArcs.StronglyTreeChild := by
     simp [Diagram.IsRooting, Diagram.IsOrientation, parallelArcs]
   obtain ⟨v, hv, hd⟩ := h.2 s hs 0 ⟨1, by simp [Diagram.oriented, parallelArcs]⟩
   fin_cases v <;> simp [Diagram.oriented, parallelArcs] at hv hd
+
+/- The two internal vertices 0 and 1 share a reversible link; each has its own labelled child. -/
+private def twoSided : Diagram 2 (Fin 4) where
+  arcs u v := if (u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 3) then 1 else 0
+  links := {
+    Adj := fun u v => (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0)
+    symm := ⟨fun _ _ h => h.elim (fun h => Or.inr h.symm) (fun h => Or.inl h.symm)⟩
+    loopless := ⟨by rintro v (⟨rfl, h⟩ | ⟨rfl, h⟩) <;> contradiction⟩ }
+  leaf i := if i = 0 then 2 else 3
+
+private def mark (b : Bool) (u v : Fin 4) : Bool :=
+  if u = 0 ∧ v = 1 then b else !b
+
+private def rootedMatrix (b : Bool) : Matrix (Fin 4) (Fin 4) ℕ :=
+  fun u v => twoSided.arcs u v + if (u = 0 ∧ v = 1 ∧ b = true) ∨
+      (u = 1 ∧ v = 0 ∧ b = false) then 1 else 0
+
+private theorem twoSided_matrix (b : Bool) : twoSided.oriented (mark b) = rootedMatrix b := by
+  ext u v
+  unfold Diagram.oriented rootedMatrix
+  change _ + (if ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0)) ∧ mark b u v = true then 1 else 0) = _
+  by_cases h : u = 0 ∧ v = 1
+  · obtain ⟨rfl, rfl⟩ := h
+    cases b <;> simp [mark]
+  · cases b <;> simp [mark, h]
+
+private theorem twoSided_rooting (b : Bool) : twoSided.IsRooting (mark b) := by
+  constructor
+  · rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> cases b <;> decide
+  · rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) _ <;> rw [twoSided_matrix] <;> cases b <;> decide
+
+example : twoSided.completion.links.Adj 0 1 := by
+  refine ⟨Or.inl ⟨rfl, rfl⟩, fun h => ?_, fun h => ?_⟩
+  · exact Bool.noConfusion (h _ (twoSided_rooting false))
+  · exact Bool.noConfusion (h _ (twoSided_rooting true))
+
+example (b : Bool) :
+    ((fun i : Fin 2 => if (i = 1) ↔ b = true then 1 else 0), Diagram.Tag.tree) ∈
+      twoSided.direction (if b then 0 else 1) (if b then 1 else 0) := by
+  classical
+  let v : Fin 4 := if b then 1 else 0
+  refine Finset.mem_image.mpr ⟨(mark b, v), Finset.mem_filter.mpr
+    ⟨Finset.mem_univ _, twoSided_rooting b, ?_, rfl⟩, ?_⟩
+  · cases b <;> decide
+  · refine Prod.ext ?_ rfl
+    change (fun i => @Matrix.shortWalkCount _ _ (fun a c => Classical.propDecidable (a = c))
+      (twoSided.oriented (mark b)) v (twoSided.leaf i)) = _
+    rw [twoSided_matrix, Subsingleton.elim (fun a c : Fin 4 => Classical.propDecidable (a = c))
+      (instDecidableEqFin 4)]
+    funext i
+    cases b <;> fin_cases i <;> decide

@@ -39,7 +39,7 @@ namespace Phylogenetics.EdgeMu
 
 /-- A mixed multigraph on `V` with `l` designated leaves: directed arc multiplicities,
  undirected links, and the vertex of each leaf label. There are no undirected loops or
- parallel undirected links, since either would admit a cyclic orientation. The conditions for
+ parallel undirected links, since either would allow a cyclic orientation. The conditions for
  this data to form a leaf-labelled semidirected network are imposed by `IsLNetwork`.
 Sources: Maxfield, Xu and Ané, Definitions 1–4. -/
 @[ext] structure Diagram (l : ℕ) (V : Type*) where
