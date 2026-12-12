@@ -44,6 +44,10 @@ example : acceptanceFraction id 1 (fun _ : Fin 1 ↦ 1) = 1 := by
 example : acceptanceFraction id 1 (fun i : Fin 2 ↦ if i = 0 then 2 else 1) = 1 / 2 := by
   norm_num [acceptanceFraction, Fin.sum_univ_succ]
 
+-- Conditioning on model zero retains its 1:3 parameter weights, not the model marginal.
+example : parameterPosterior move.weight move.parameter 0 {1} = 3 / 4 := by
+  norm_num [parameterPosterior, move, Fin.sum_univ_succ]
+
 -- Equal posterior odds, unequal prior odds: this distinguishes the factor from raw odds.
 example : bayesFactorEstimate move.weight prior 0 1 = some 2 := by
   norm_num [bayesFactorEstimate, modelPosterior, move, prior, Fin.sum_univ_succ]

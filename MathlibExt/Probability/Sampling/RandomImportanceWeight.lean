@@ -10,7 +10,6 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-! # Importance sampling with a random weight numerator -/
 
@@ -30,7 +29,8 @@ integrable observables it is exact unbiasedness for the unnormalized target, not
 ratio of random sample totals.
 
 Sources: Derived here from change of density and linearity, for the random numerator in
-T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1, MS2.2, doi:10.1093/bioinformatics/btp619. -/
+T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1, MS2.2,
+doi:10.1093/bioinformatics/btp619. -/
 theorem integral_randomWeight_div_proposal {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
     (μ : Measure X) (ν : X → Measure Ω) (p q : X → ℝ≥0) (b : X → Ω → ℝ) (f : X → ℝ)
     (hq : AEMeasurable q μ)
@@ -45,6 +45,6 @@ theorem integral_randomWeight_div_proposal {X Ω : Type*} [MeasurableSpace X] [M
   by_cases h : q x = 0
   · simp [h, hx h]
   · have h' : (q x : ℝ) ≠ 0 := by exact_mod_cast h
-    field_simp [h'] <;> ring
+    field_simp [h']
 
 end MeasureTheory

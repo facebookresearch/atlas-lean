@@ -64,11 +64,12 @@ theorem integral_acceptanceFraction {D Ω : Type*} [MeasurableSpace D] [Measurab
     congr 1
     apply Finset.sum_congr rfl
     intro i _
-    by_cases h : δ (sim i ω) ≤ ε <;> simp [hit, s, Set.indicator, h]
+    by_cases h : δ (sim i ω) ≤ ε <;> simp [hit, s, h]
   have hmean (i : Fin (n + 1)) : (∫ ω, hit (sim i ω) ∂ν) = (L : Measure D).real s :=
     ((hlaw i).integral_comp hi.aestronglyMeasurable).trans (integral_indicator_one hs)
   simp_rw [hrep]
-  rw [integral_div, integral_finsetSum _ (fun i _ ↦ (hlaw i).integrable_comp hi)]
+  rw [integral_div, integral_finsetSum Finset.univ (f := fun i ω ↦ hit (sim i ω))
+    (fun i _ ↦ (hlaw i).integrable_comp hi)]
   simp only [hmean, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   exact mul_div_cancel_left₀ _ (by positivity)
 
@@ -103,7 +104,7 @@ Sources: T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1, MS3,
 doi:10.1093/bioinformatics/btp619. -/
 theorem modelPosterior_eq_sum {M : Type*} {I : M → Type*} [Fintype M] [∀ m, Fintype (I m)]
     (w : (m : M) → I m → ℝ≥0) (m : M) :
-    modelPosterior w m = ∑ i, w m i / (∑ k, ∑ j, w k j) := (Finset.sum_div ..).symm
+    modelPosterior w m = ∑ i, w m i / (∑ k, ∑ j, w k j) := Finset.sum_div ..
 
 /-- For finitely many models with finite particle sets and nonnegative raw weights of
 nonzero total, the normalized model marginal estimates sum to one.
@@ -124,6 +125,17 @@ theorem modelPosterior_unit {M : Type*} (I : M → Type*) [Fintype M] [∀ m, Fi
     (m : M) : modelPosterior (fun k (_ : I k) ↦ 1) m =
       (Fintype.card (I m) : ℝ≥0) / Fintype.card (Sigma I) := by
   simp [modelPosterior, Fintype.card_sigma]
+
+/-- Within model `m`, the empirical conditional posterior mass of a parameter set `A` is
+its particles' weight in `A` divided by their total weight. The model's particle set is
+finite, its weights nonnegative, and division returns zero if the model has zero mass;
+only a positive-weight model has an empirical conditional probability law.
+
+Sources: T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1, marginalization
+after MS3, doi:10.1093/bioinformatics/btp619. -/
+def parameterPosterior {M : Type*} {Θ I : M → Type*} [∀ m, Fintype (I m)]
+    (w : (m : M) → I m → ℝ≥0) (θ : (m : M) → I m → Θ m) (m : M) (A : Set (Θ m)) : ℝ≥0 :=
+  (∑ i, A.indicator (fun _ ↦ w m i) (θ m i)) / ∑ i, w m i
 
 /-- The finite Bayes-factor estimate in favor of `a` over `b` is the ratio of their
 posterior odds to their prior odds: `post(a) prior(b) / (post(b) prior(a))`. The marginal
