@@ -27,7 +27,7 @@ example : ∃ f : C_c(ℝ, ℝ), ¬((fun x ↦ ∫ t, f (x + t) ∂Measure.dirac
   have h0 := congrArg (fun μ : Measure ℝ ↦ μ {0}) he
   norm_num at h0
 
--- The Dirac mass at zero satisfies the exercise hypothesis for every representative.
+-- The Dirac mass at zero satisfies the hypothesis for every representative.
 example : (Measure.dirac (0 : ℝ)) {0} = 1 := by
   apply Measure.mass_zero_eq_one_of_ae_translate_identity
   intro f _ _
