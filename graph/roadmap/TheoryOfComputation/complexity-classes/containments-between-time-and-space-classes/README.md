@@ -14,3 +14,5 @@
 - [NL is contained in P](nl-subset-p.md)
 - [NP is contained in PSPACE](np-subset-pspace.md)
 - [Savitch's midpoint recursion for bounded reachability](savitch-s-midpoint-recursion-for-bounded-reachab/README.md)
+- [Chandra–Kozen–Stockmeyer alternation theorem (APTIME = PSPACE and ALOGSPACE = P)](chandra-kozen-stockmeyer-alternation.md)
+- [Borodin–Cook–Dymond–Ruzzo–Tompa theorem: LogCFL is closed under complementation](logcfl-closed-under-complementation.md)

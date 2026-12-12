@@ -4,3 +4,5 @@
 - [MA is contained in AM](ma-subset-am.md)
 - [MA is contained in PH](ma-subset-ph.md)
 - [One-variable Boolean sum-check](one-variable-boolean-sum-check/README.md)
+- [Babai–Moran collapse theorem for constant-round Arthur–Merlin protocols](babai-moran-am-collapse.md)
+- [Boppana–Håstad–Zachos theorem: coNP ⊆ AM collapses the polynomial hierarchy to Σ₂ᵖ](boppana-hastad-zachos-conp-in-am.md)

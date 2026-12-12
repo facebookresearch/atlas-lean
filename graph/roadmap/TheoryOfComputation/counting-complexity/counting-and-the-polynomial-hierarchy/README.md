@@ -14,3 +14,4 @@
 - [Agreement Count zero](agreement-count-zero.md)
 - [Mem bp iff accept Count](mem-bp-iff-accept-count.md)
 - [Odd accept Count zero iff](odd-accept-count-zero-iff.md)
+- [Jerrum–Valiant–Vazirani theorem: equivalence of approximate counting and almost-uniform sampling](jerrum-valiant-vazirani-counting-sampling.md)
