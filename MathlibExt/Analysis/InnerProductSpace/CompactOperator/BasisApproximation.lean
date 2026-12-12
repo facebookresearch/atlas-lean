@@ -104,6 +104,13 @@ public theorem proj_bounds (b : HilbertBasis ι 𝕜 E) (s : Finset ι) :
     change IsSelfAdjoint U.starProjection
     exact isSelfAdjoint_starProjection U
 
+/-- In a complete inner-product space over an `RCLike` field `𝕜`, the projection onto a finite set
+of Hilbert-basis coordinates does not increase the norm of any vector. -/
+private theorem norm_proj_apply_le (b : HilbertBasis ι 𝕜 E) (s : Finset ι) (y : E) :
+    ‖b.toUnconditionalSchauderBasis.proj s y‖ ≤ ‖y‖ := by
+  simpa only [one_mul] using
+    (b.toUnconditionalSchauderBasis.proj s).le_of_opNorm_le (proj_bounds b s).1 y
+
 variable [CompleteSpace F]
 
 omit [CompleteSpace E] [CompleteSpace F] in
@@ -122,19 +129,10 @@ public theorem norm_sandwich_le
         (T.comp (bE.toUnconditionalSchauderBasis.proj s))‖ ≤ ‖T‖ := by
   let : CompleteSpace E := bE.repr.toIsometryEquiv.completeSpace
   let : CompleteSpace F := bF.repr.toIsometryEquiv.completeSpace
-  have hRight : ‖T.comp (bE.toUnconditionalSchauderBasis.proj s)‖ ≤ ‖T‖ := by
-    calc
-      _ ≤ ‖T‖ * ‖bE.toUnconditionalSchauderBasis.proj s‖ := T.opNorm_comp_le _
-      _ ≤ ‖T‖ * 1 :=
-        mul_le_mul_of_nonneg_left (proj_bounds bE s).1 (norm_nonneg T)
-      _ = ‖T‖ := mul_one _
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg T) fun y => ?_
   calc
-    _ ≤ ‖bF.toUnconditionalSchauderBasis.proj t‖ *
-        ‖T.comp (bE.toUnconditionalSchauderBasis.proj s)‖ :=
-      (bF.toUnconditionalSchauderBasis.proj t).opNorm_comp_le _
-    _ ≤ 1 * ‖T‖ :=
-      mul_le_mul (proj_bounds bF t).1 hRight (norm_nonneg _) zero_le_one
-    _ = ‖T‖ := one_mul _
+    _ ≤ ‖T (bE.toUnconditionalSchauderBasis.proj s y)‖ := norm_proj_apply_le bF t _
+    _ ≤ ‖T‖ * ‖y‖ := T.le_opNorm_of_le (norm_proj_apply_le bE s y)
 
 omit [CompleteSpace F] in
 private theorem tendsto_rankOne_sandwich
@@ -174,18 +172,11 @@ private theorem tendsto_rankOne_sandwich
       ‖bF.toUnconditionalSchauderBasis.proj st.2 x - x‖ * ‖y‖ +
         ‖x‖ * ‖bE.toUnconditionalSchauderBasis.proj st.1 y - y‖ := by
     intro st
-    have hpyNorm : ‖bE.toUnconditionalSchauderBasis.proj st.1 y‖ ≤ ‖y‖ := by
-      calc
-        _ ≤ ‖bE.toUnconditionalSchauderBasis.proj st.1‖ * ‖y‖ :=
-          (bE.toUnconditionalSchauderBasis.proj st.1).le_opNorm y
-        _ ≤ 1 * ‖y‖ :=
-          mul_le_mul_of_nonneg_right (proj_bounds bE st.1).1 (norm_nonneg y)
-        _ = ‖y‖ := one_mul _
     have hProduct :
         ‖bF.toUnconditionalSchauderBasis.proj st.2 x - x‖ *
             ‖bE.toUnconditionalSchauderBasis.proj st.1 y‖ ≤
           ‖bF.toUnconditionalSchauderBasis.proj st.2 x - x‖ * ‖y‖ :=
-      mul_le_mul_of_nonneg_left hpyNorm
+      mul_le_mul_of_nonneg_left (norm_proj_apply_le bE st.1 y)
         (norm_nonneg (bF.toUnconditionalSchauderBasis.proj st.2 x - x))
     have hAdd :
         ‖bF.toUnconditionalSchauderBasis.proj st.2 x - x‖ *
