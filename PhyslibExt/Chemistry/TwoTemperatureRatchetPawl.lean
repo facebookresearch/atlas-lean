@@ -54,7 +54,7 @@ https://www.feynmanlectures.caltech.edu/I_46.html; J. M. R. Parrondo and P. Espa
 
 public section
 
-namespace PhyslibExt.Physics
+namespace WantedExt.Physics
 
 private lemma rate_pos_iff (ν ε θ T₁ T₂ kB ℓ : ℝ) (hν : 0 < ν)
     (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) (hkB : 0 < kB) :
@@ -146,4 +146,4 @@ public theorem twoTemperatureRatchetPawl_balance_stall
     · rw [hwork]
       exact hratio
 
-end PhyslibExt.Physics
+end WantedExt.Physics
