@@ -9,7 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Coins
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Constants
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Cor43
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Cor43Finite
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Expectation
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Iterate
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.MeetCoins
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.PolyBounds
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Polynomial
@@ -17,6 +21,7 @@ public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Rou
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundLaw
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundLemma
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundProbabilities
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Sparsify
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.TrackerEffects
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.TrackerLinks
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.TrackerMeans
@@ -52,4 +57,9 @@ spans two rounds.
   polynomials of a round, their means and their partial derivatives.
 * `PseudorandomMatching.RoundProbabilities`, `RoundLemma`: the tail bounds for the trackers and
   the existence of a good outcome of one round (`round_lemma`).
+* `PseudorandomMatching.Iterate`: `T` rounds of the nibble (`nibble_iterate`).
+* `PseudorandomMatching.Sparsify`: random deletion of the edges of a matching (`sparsify`).
+* `PseudorandomMatching.Constants`, `Cor43Finite`: the choice of constants and the finite form
+  of Corollary 4.3 (`cor43_finite`).
+* `PseudorandomMatching.Cor43`: Corollary 4.3 itself, `cor_4_3 : Cor43Statement`.
 -/
