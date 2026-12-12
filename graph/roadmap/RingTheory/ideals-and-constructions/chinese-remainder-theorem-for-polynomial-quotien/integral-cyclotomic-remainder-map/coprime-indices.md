@@ -17,11 +17,11 @@ where $\otimes$ is the Kronecker product of integer matrices. The equality is of
 
 - [A product basis for the tensor product of free modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
 - [Tensoring distributes over an indexed direct sum](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
-- Lemmas 2.1 and 2.2 (pp. 4–5) identify the tensor product of the two source rings, and the tensor products of the cyclotomic target factors, with the corresponding rings for the product of the coprime indices. Theorem 2.4 compares the two reduction maps under these integral changes of basis.
+- Lemma 2.1 identifies the source rings for coprime indices; Lemma 2.2 gives an isomorphism for each pair of cyclotomic factors. For the comparison in Theorem 2.4, the component maps must also be compatible with the source substitution.
 
 ## Expansion
 
-Formalize the commuting comparison for coprime indices in Mahatab–Sampath, Theorem 2.4 (pp. 5–6).
+Formalize Mahatab–Sampath, Theorem 2.4 (pp. 5–6). On the component indexed by $d_1\mid m$ and $d_2\mid n$, use $X\mapsto t^n$ and $Y\mapsto t^m$ modulo $\Phi_{d_1d_2}(t)$; verify that this gives an integral isomorphism and that the square commutes.
 
 ## Related results
 

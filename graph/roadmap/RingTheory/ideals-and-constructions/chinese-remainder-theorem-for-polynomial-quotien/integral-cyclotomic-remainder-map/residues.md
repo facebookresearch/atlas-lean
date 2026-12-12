@@ -17,6 +17,7 @@ Write $A_n$ for the integer matrix of $\Psi_n$ in the power bases: use $1,X,\ldo
 
 ## Proof depends on
 
+- [The index of a subgroup of full rank as a determinant](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/det-to-matrix-ne-zero-and-nat-card-quoti.md), applied to the image of the source power basis in the target, gives finiteness of the additive quotient and identifies its order with $|\det A_n|$.
 - The setup in §1 (pp. 2–3) uses the distinct cyclotomic factors over the fraction field to obtain injectivity over the integers. The monic power bases make the source and target free abelian groups of the same rank, giving a finite additive cokernel.
 
 ## Expansion

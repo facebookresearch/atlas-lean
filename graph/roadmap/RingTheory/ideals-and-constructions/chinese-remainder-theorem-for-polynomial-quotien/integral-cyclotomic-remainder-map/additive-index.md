@@ -18,6 +18,7 @@ At $n=1$ both expressions are $1$. The determinant in these order formulas is ta
 
 ## Proof depends on
 
+- [The index of a subgroup of full rank as a determinant](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/det-to-matrix-ne-zero-and-nat-card-quoti.md), applied to the image of the source power basis in the target, gives finiteness of the additive quotient and identifies its order with $|\det A_n|$.
 - [Coprime indices give a Kronecker product up to Smith equivalence](coprime-indices.md)
 - [Smith entries of the cyclotomic remainder map at a prime power](prime-power-diagonal.md)
 - The prime-power determinant computation is recorded in Remark 2.7, (2.7)–(2.8), p. 8. Remark 2.10, p. 9, compares prime exponents to obtain the gcd product from the prime-factor expression in Corollary 2.9.
