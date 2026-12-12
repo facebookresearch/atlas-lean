@@ -13,6 +13,7 @@ For pinned formal power series foundations in Mathlib, see [`PowerSeries`](https
 - [Genus-$0$ string equation and the dispersionless KdV (Burgers) hierarchy](genus-zero-string-equation-and-burgers-hierarchy.md)
 - [Metric ribbon graphs and the Strebel–Harer–Penner–Kontsevich orbicell decomposition](metric-ribbon-graphs-and-orbicell-decomposition.md)
 - [Kontsevich's combinatorial ribbon-graph formula for $\psi$-class intersections](kontsevich-combinatorial-psi-class-formula.md)
+- [Proof of Kontsevich's combinatorial ribbon-graph formula](kontsevich-combinatorial-psi-class-formula-proof/README.md)
 - [Kontsevich's cubic Hermitian matrix integral](kontsevich-cubic-matrix-integral.md)
 - [Kontsevich's matrix Airy identity and identification with Witten's free energy](matrix-airy-identity-and-kontsevich-expansion.md)
 - [Gel'fand–Dikii polynomials and the formal KdV hierarchy](gelfand-dikii-polynomials-and-kdv-hierarchy.md)

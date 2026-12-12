@@ -10,6 +10,15 @@ where $(-1)!! := 1$ and $(2d - 1)!! = 1 \cdot 3 \cdots (2d - 1)$ for $d \ge 1$.
 
 For example, at $(g, n) = (0, 3)$, the four trivalent ribbon graphs with $3$ labeled faces and $3$ edges ($1$ theta graph and $3$ dumbbell graphs, each with $|\operatorname{Aut}| = 1$) yield $2\bigl(\frac{1}{(\lambda_1+\lambda_2)(\lambda_2+\lambda_3)(\lambda_1+\lambda_3)} + \sum_{\mathrm{cyc}} \frac{1}{2\lambda_1(\lambda_1+\lambda_2)(\lambda_1+\lambda_3)}\bigr) = \frac{1}{\lambda_1 \lambda_2 \lambda_3}$, recovering $\langle \tau_0^3 \rangle_0 = 1$; at $(g, n) = (1, 1)$, the unique trivalent ribbon graph with $1$ face and $3$ edges (the genus-$1$ theta graph, $|\operatorname{Aut}| = 6$) gives $2 \cdot \frac{1}{6} \cdot \frac{1}{(2\lambda_1)^3} = \frac{1}{24 \lambda_1^3}$, matching $\langle \tau_1 \rangle_1 \cdot 1!! \cdot \lambda_1^{-3} = \frac{1}{24 \lambda_1^3}$.
 
+## Proof
+
+This follows Looijenga's exposé (§§2–3, pp. 194–198); two steps are still to be broken down (see Expansion).
+
+- By [Kontsevich's piecewise-linear representatives of the first Chern classes](kontsevich-combinatorial-psi-class-formula-proof/kontsevich-piecewise-linear-chern-forms.md), the forms $\omega_i$ on the combinatorial moduli space represent the first Chern classes of the line bundles $\mathcal{L}_i$. On every fibre of the perimeter map over a cell, the $2$-form $\Omega = \sum_i p_i^2 \omega_i$ restricts to a nondegenerate symplectic form with constant coefficients, which orients the cells (Looijenga, p. 194). $\Omega$ is closed relative to the perimeter map, and its pull-back along the Strebel homeomorphism represents $\sum_i p_i^2 \psi_i$ (p. 197).
+- Integrating $\Omega^d/d!$ over the fibres of the perimeter map, restricted to the cycle of ribbon graphs with prescribed odd vertex degrees, therefore gives that cycle's correlators $\langle \tau_{d_1} \cdots \tau_{d_n} \rangle_{\mathbf{m},g}$ as the coefficients of a polynomial in the perimeters. A Laplace transform in the perimeters, $\int_{\mathbb{R}_{>0}^n} dp_1 \cdots dp_n \, e^{-\sum_i \lambda_i p_i}$, turns this polynomial into a sum with the factors $(2d_i - 1)!!\,\lambda_i^{-(2d_i+1)}$ (Looijenga (3)–(4), p. 197).
+- On the other side, the Laplace transform is a sum of one contribution per open cell. On a cell, the top power of $\Omega$ is a constant times the measure given by the edge lengths, and the constant is the first Expansion item below. With $\lambda_s$ the mean of $\lambda_i$ and $\lambda_{i'}$ for the two boundary cycles $i, i'$ along an edge $s$, one has $\sum_i \lambda_i p_i = 2 \sum_s \lambda_s l_s$. So each cell contributes $|\operatorname{Aut}(\Gamma)|^{-1}$ times a power of $2$ times $\prod_s \lambda_s^{-1}$ (p. 198).
+- Looijenga's counts $2d = |\Gamma_1| - n$ and $2 - 2g = |\Gamma_0| - |\Gamma_1| + n$ then give his identity (5) (p. 198), which equates the two sides for these cycles. His generating function for the correlators reduces to Witten's when only trivalent vertices are allowed, with the plus sign (p. 196).
+
 ## Depends on
 
 - [Descendant $\psi$-class intersection numbers $\langle \tau_{d_1} \cdots \tau_{d_n} \rangle_g$](descendant-intersection-numbers.md)
@@ -19,10 +28,18 @@ For example, at $(g, n) = (0, 3)$, the four trivalent ribbon graphs with $3$ lab
 
 - [Descendant $\psi$-class intersection numbers $\langle \tau_{d_1} \cdots \tau_{d_n} \rangle_g$](descendant-intersection-numbers.md)
 - [Metric ribbon graphs and the Strebel–Harer–Penner–Kontsevich orbicell decomposition](metric-ribbon-graphs-and-orbicell-decomposition.md)
+- [Kontsevich's piecewise-linear representatives of the first Chern classes](kontsevich-combinatorial-psi-class-formula-proof/kontsevich-piecewise-linear-chern-forms.md)
 
 ## Expansion
 
-This node is still to be expanded into modular steps:
+This node is still to be broken down. A good expansion states and links:
+
+- the volume of Kontsevich's $2$-form on each open cell, $\frac{1}{d!}\, dy_1 \wedge \cdots \wedge dy_n \wedge \Omega^d$ as a constant times the edge-length measure (Looijenga, p. 197), stated with the coordinates $y_i$, which the source leaves unnamed, fixed by a settling source;
+- the trivalent specialisation of Looijenga's identity (5) (with $\mathbf{m}$ concentrated in degree $1$) and its rewriting to the stated form.
+
+## Remarks
+
+The expansion sketch this page carried before, following Kontsevich's paper:
 
 - Kontsevich's piecewise-linear representative $c_1(\mathbb{L}_i) = \sum_{k < l} d(p_{i,k}/L_i) \wedge d(p_{i,l}/L_i)$ of the first Chern class of the circle bundle $S^1_i$ on $\operatorname{RG}^{\mathrm{met}}_{g,n}$ (Kontsevich 1992, §2.2; Arbarello–Cornalba 1996, §3);
 - verification that Kontsevich's combinatorial $2$-form $\Omega(L) = \frac{1}{2} \sum_{i=1}^n L_i^2 \omega_i$ has volume form equal to $2^{5g-5+2n}$ times the Lebesgue measure $\prod_e d\ell_e$ on each top-dimensional trivalent cell (Kontsevich 1992, Lemma 3.1 and §3.2);
