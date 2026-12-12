@@ -32,6 +32,7 @@
 - [Triangulating a monotone polygon in linear time](triangulating-a-monotone-polygon-in-linear-time.md)
 - [Triangulating a simple polygon in $O(n \log n)$ time](triangulating-a-simple-polygon-in-o-n-log-n-time.md)
 - [Chazelle's linear-time polygon triangulation](chazelle-s-linear-time-polygon-triangulation.md)
+- [Randomized linear programming in two dimensions](randomized-linear-programming-in-two-dimensions.md)
 - [Project vertical](project-vertical.md)
 - [Face pair](face-pair.md)
 - [Card eq two](card-eq-two.md)
