@@ -257,6 +257,15 @@ theorem tendstoInDistribution_inv_sqrt_smul_sum_of_lindeberg {U : ℕ → Ω →
 
 /-! ### Consistency of an estimating-equation root -/
 
+omit [IsProbabilityMeasure P] in
+/-- If the measures of the events `A n` and `B n` tend to `0` and `C n ⊆ A n ∪ B n` for every
+`n`, then the measures of the events `C n` tend to `0`. -/
+private lemma tendsto_measure_of_subset_union {A B C : ℕ → Set Ω}
+    (hA : Tendsto (fun n ↦ P (A n)) atTop (𝓝 0)) (hB : Tendsto (fun n ↦ P (B n)) atTop (𝓝 0))
+    (hC : ∀ n, C n ⊆ A n ∪ B n) : Tendsto (fun n ↦ P (C n)) atTop (𝓝 0) :=
+  tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (by simpa using hA.add hB)
+    (fun _ ↦ zero_le) fun n ↦ (measure_mono (hC n)).trans (measure_union_le _ _)
+
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [IsProbabilityMeasure P] in
 /-- **Consistency of a root of a cluster estimating equation** (Z-estimator consistency).
 
@@ -294,11 +303,9 @@ theorem tendstoInMeasure_of_tendstoUniformlyOn_of_root {U : ℕ → E → Ω →
     have h1 : ε ≤ ‖β₁ - β₀‖ := hβ₁.2
     rw [hident β₁ hβ₁.1 h0, sub_self, norm_zero] at h1
     exact hε.not_ge h1
-  have hsum := (hβK.add hroot).add (hunif η hη)
-  rw [add_zero, add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ zero_le)
-    fun n ↦ (measure_mono fun ω hω ↦ ?_).trans ((measure_union_le _ _).trans
-      (add_le_add_left (measure_union_le _ _) _))
+  refine tendsto_measure_of_subset_union
+    (tendsto_measure_of_subset_union hβK hroot fun n ↦ subset_rfl) (hunif η hη)
+    fun n ω hω ↦ ?_
   simp only [Set.mem_ofPred_eq] at hω
   by_cases hK' : βhat n ω ∈ K
   · by_cases hr : ∑ i ∈ range n, U i (βhat n ω) ω = 0
@@ -360,12 +367,11 @@ theorem tendstoInDistribution_sqrt_smul_sub_of_linearization {U : ℕ → E → 
     have h1 : c * (4 * (a + 1) * (K + 1)) ≤ ε :=
       (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
     nlinarith [mul_nonneg ha hK, mul_nonneg hc.le hK, mul_nonneg (mul_nonneg ha hc.le) hK]
-  have hev : ∀ᶠ n in atTop, P {ω | ∑ i ∈ range n, U i (βhat n ω) ω ≠ 0} +
-      P {ω | c * ‖βhat n ω - β₀‖ < ‖(n : ℝ)⁻¹ • (∑ i ∈ range n, U i (βhat n ω) ω -
-        ∑ i ∈ range n, U i β₀ ω) - A (βhat n ω - β₀)‖} ≤ δ / 2 := by
-    have h0 := (hroot.add (hlin c hc))
-    rw [add_zero] at h0
-    exact h0.eventually (eventually_le_nhds (ENNReal.half_pos hδ.ne'))
+  have hev : ∀ᶠ n in atTop, P ({ω | ∑ i ∈ range n, U i (βhat n ω) ω ≠ 0} ∪
+      {ω | c * ‖βhat n ω - β₀‖ < ‖(n : ℝ)⁻¹ • (∑ i ∈ range n, U i (βhat n ω) ω -
+        ∑ i ∈ range n, U i β₀ ω) - A (βhat n ω - β₀)‖}) ≤ δ / 2 :=
+    (tendsto_measure_of_subset_union hroot (hlin c hc) fun n ↦ subset_rfl).eventually
+      (eventually_le_nhds (ENNReal.half_pos hδ.ne'))
   filter_upwards [hev] with n hn
   refine (measure_mono (t := {ω | ∑ i ∈ range n, U i (βhat n ω) ω ≠ 0} ∪
     {ω | c * ‖βhat n ω - β₀‖ < ‖(n : ℝ)⁻¹ • (∑ i ∈ range n, U i (βhat n ω) ω -
@@ -411,10 +417,7 @@ theorem tendstoInDistribution_sqrt_smul_sub_of_linearization {U : ℕ → E → 
           {ω | c * ‖βhat n ω - β₀‖ < ‖(n : ℝ)⁻¹ • (∑ i ∈ range n, U i (βhat n ω) ω -
             ∑ i ∈ range n, U i β₀ ω) - A (βhat n ω - β₀)‖}) + P {ω | K₀ < ‖X n ω‖} :=
           measure_union_le _ _
-      _ ≤ δ / 2 + δ / 2 := by
-          gcongr
-          · exact (measure_union_le _ _).trans hn
-          · exact hK₀ n
+      _ ≤ δ / 2 + δ / 2 := add_le_add hn (hK₀ n)
       _ = δ := ENNReal.add_halves δ
 
 /-! ### The sandwich covariance and the GEE central limit theorem -/
@@ -605,10 +608,8 @@ theorem tendstoInMeasure_comp_of_tendstoUniformlyOn {F : Type*} [PseudoMetricSpa
   obtain ⟨r₀, hr₀, hφr⟩ := Metric.continuousAt_iff.1 hφ (ε / 2) (half_pos hε)
   set r := min r₀ δ
   have hr : 0 < r := lt_min hr₀ hδ
-  have hsum := (hcons r hr).add (hunif (ε / 2) (half_pos hε))
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ zero_le)
-    fun n ↦ (measure_mono fun ω hω ↦ ?_).trans (measure_union_le _ _)
+  refine tendsto_measure_of_subset_union (hcons r hr) (hunif (ε / 2) (half_pos hε))
+    fun n ω hω ↦ ?_
   simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
   by_contra hcon
   push Not at hcon
@@ -641,10 +642,8 @@ theorem linearization_of_hasFDerivAt {U : ℕ → E → Ω → E} {DU : ℕ → 
   obtain ⟨r₀, hr₀, hAr⟩ := Metric.continuousAt_iff.1 hAbar (ε / 2) (half_pos hε)
   set r := min r₀ δ
   have hr : 0 < r := lt_min hr₀ hδ
-  have hsum := (hcons r hr).add (hunif (ε / 2) (half_pos hε))
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ zero_le)
-    fun n ↦ (measure_mono fun ω hω ↦ ?_).trans (measure_union_le _ _)
+  refine tendsto_measure_of_subset_union (hcons r hr) (hunif (ε / 2) (half_pos hε))
+    fun n ω hω ↦ ?_
   simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
   by_contra hcon
   push Not at hcon
@@ -715,10 +714,7 @@ theorem tendstoInMeasure_sandwichCovariance {Ahat Bhat : ℕ → Ω → E →L[�
   rw [tendstoInMeasure_iff_dist] at hAhat hBhat ⊢
   intro ε hε
   obtain ⟨δ, hδ, hδε⟩ := Metric.continuousAt_iff.1 hcont ε hε
-  have hsum := (hAhat δ hδ).add (hBhat δ hδ)
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ zero_le)
-    fun n ↦ (measure_mono fun ω hω ↦ ?_).trans (measure_union_le _ _)
+  refine tendsto_measure_of_subset_union (hAhat δ hδ) (hBhat δ hδ) fun n ω hω ↦ ?_
   simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
   by_contra hcon
   push Not at hcon
