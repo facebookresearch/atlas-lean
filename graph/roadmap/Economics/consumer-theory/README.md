@@ -17,3 +17,4 @@ The consumer's problem and its duality: budget sets, Marshallian demand and its 
 - [Touching differentiable functions have equal derivatives](has-fderiv-at-eq-of-eventually-le-of-eq.md)
 - [Quasilinear surplus equals welfare change](quasilinear-expenditure-sub-eq-integral.md)
 - [Slutsky equation: substitution effect equals price plus income effect](slutsky-equation.md)
+- [Demand duality, aggregation and comparative statics](demand-duality-and-comparative-statics/README.md)
