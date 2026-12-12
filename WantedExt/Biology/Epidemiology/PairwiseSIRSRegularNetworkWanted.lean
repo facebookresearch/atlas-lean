@@ -55,7 +55,17 @@ Lean value at `[Y] = 0`; on the feasible set the adjacent edge coordinates then 
 noncomputable def pairClosure (p : Params) (XY YZ Y : ℝ) : ℝ :=
   (((p.degree : ℝ) - 1) / p.degree) * (XY * YZ / Y)
 
-/-- The closed five-dimensional pairwise SIRS vector field. -/
+/-- The closed five-dimensional pairwise SIRS vector field, in coordinates
+`([S], [I], [SS], [SI], [II])`:
+
+* `[S]' = -β[SI] + ε(1 - [S] - [I])`,
+* `[I]' = β[SI] - γ[I]`,
+* `[SS]' = 2ε(n[S] - [SS] - [SI]) - 2β C([SS], [SI], [S])`,
+* `[SI]' = -(γ + β)[SI] + ε(n[I] - [SI] - [II]) +
+  β(C([SS], [SI], [S]) - C([SI], [SI], [S]))`,
+* `[II]' = 2β[SI] - 2γ[II] + 2β C([SI], [SI], [S])`,
+
+where `C` is `pairClosure p`. -/
 noncomputable def field (p : Params) (x : State) : State :=
   ![-p.transmission * x 3 + p.waning * (1 - x 0 - x 1),
     p.transmission * x 3 - p.recovery * x 1,
@@ -83,7 +93,8 @@ invariance of that set. -/
 def IsWellPosedOnStateSpace (p : Params) : Prop :=
   ∀ x₀ ∈ stateSpace p, ∃ x : ℝ → State, x 0 = x₀ ∧ IsSolution p x ∧
     (∀ t, 0 ≤ t → x t ∈ stateSpace p) ∧
-    ∀ y : ℝ → State, y 0 = x₀ → IsSolution p y → EqOn y x (Ici 0)
+    ∀ y : ℝ → State, y 0 = x₀ → IsSolution p y →
+      (∀ t, 0 ≤ t → y t ∈ stateSpace p) → EqOn y x (Ici 0)
 
 /-- The disease-free state `([S], [I], [SS], [SI], [II]) = (1, 0, n, 0, 0)`. -/
 noncomputable def diseaseFree (p : Params) : State :=
