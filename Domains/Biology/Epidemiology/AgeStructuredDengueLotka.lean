@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Domains.Biology.Epidemiology.NextGenerationMatrix
 
@@ -32,9 +34,9 @@ and `F(η, ζ)` is the probability that a host infected at age `η` is still inf
 * `FrozenParameters`: the data of the model with its parameters frozen at `t⁰` — the
   transmission rates `βₕ` and `βₘ`, the symptomatic fraction `f`, the recovery rates `κₐ`, `κₛ`
   and `κ_H`, the hospitalisation rate `δ`, the vaccination rate `α` and the relative
-  susceptibility `σ` of vaccinees, the disease death rate `μ_H`, the susceptible and vaccinated
-  profiles `s₀`, `v₀` (free data, which the disease-free state fixes to the page's `s⁰`, `v⁰`),
-  the host age density `p⁰`, and the mosquito population `Nₘ⁰` and recruitment `Λₘ`.
+  susceptibility `σ` of vaccinees, the disease death rate `μ_H`, the host age density `p⁰`,
+  and the mosquito population `Nₘ⁰` and recruitment `Λₘ`. The disease-free profiles
+  `s⁰ = e^{-∫₀^· α}` and `v⁰ = 1 - s⁰` are not data: they are determined by `α`.
 * `survival P η ζ`: the infectious-period kernel `F(η, ζ)`.
 * `lotkaFunction P λ`: the characteristic function `L(λ)`.
 * `basicEffectiveReproductionNumber P = L(0)`.
@@ -44,9 +46,11 @@ and `F(η, ζ)` is the probability that a host infected at age `η` is still inf
   at age `0`.
 * `diseaseFreeState`: the disease-free equilibrium `E⁰ = (s⁰, 1 - s⁰, 0, 0, 0, 0, 1, 0)` with
   `s⁰(ζ) = e^{-∫₀^ζ α}`.
+* `IsBiological`: the states the source's model has — measurable age profiles in `[0, 1]`
+  summing to `1`, and mosquito proportions in `[0, 1]` summing to `1`.
 * `stateDist`, `IsLyapunovStable`, `IsLocallyAttracting`, `IsUnstable`: the `L¹` distance
   between two states at a time, weighted by the age density, and the stability notions it
-  defines.
+  defines, quantified over biological solutions.
 * `ageIndependentF`, `ageIndependentV`, `ageIndependentSquare`: the next-generation matrices of
   the age-independent model with constant parameters and no vaccination, and the quantity
   under the square root of its reproduction number.
@@ -56,6 +60,8 @@ and `F(η, ζ)` is the probability that a host infected at age `η` is still inf
 * `basicEffectiveReproductionNumber_eq`: `L(0)` is the closed form the page displays, with the
   mean mosquito lifetime `Nₘ⁰ / Λₘ` in front and no exponential factor.
 * `diseaseFreeState_add_eq_one`: the susceptible and vaccinated profiles of `E⁰` sum to `1`.
+* `isSolution_diseaseFreeState`: under the standing assumptions `E⁰` is a solution of the
+  system, so the stability statements about it are not vacuous.
 
 The stability of `E⁰`, Lemma 6.1 on the next-generation number and the analytic properties of
 the characteristic function are stated in
@@ -100,10 +106,6 @@ structure FrozenParameters where
   δ : ℝ → ℝ
   /-- Relative susceptibility of vaccinated hosts, by age. -/
   σ : ℝ → ℝ
-  /-- Susceptible proportion of the disease-free age profile. -/
-  s₀ : ℝ → ℝ
-  /-- Vaccinated proportion of the disease-free age profile. -/
-  v₀ : ℝ → ℝ
   /-- Vaccination rate of susceptible hosts, by age. -/
   α : ℝ → ℝ
   /-- Recovery rate of hospitalised hosts, by age. -/
@@ -130,11 +132,25 @@ noncomputable def survival (η ζ : ℝ) : ℝ :=
   (1 - P.f η) * exp (-∫ ξ in η..ζ, P.κa ξ) +
     P.f η * exp (-∫ ξ in η..ζ, (P.κs ξ + P.δ ξ))
 
+/-- **Susceptible profile of the disease-free state**, `s⁰(η) = e^{-∫₀^η α}`: with a fixed
+vaccination strategy and no infection, susceptibles are vaccinated away at rate `α`.
+
+Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 4, the disease-free
+profiles. -/
+noncomputable def diseaseFreeSusceptible (η : ℝ) : ℝ := exp (-∫ ξ in (0 : ℝ)..η, P.α ξ)
+
+/-- **Vaccinated profile of the disease-free state**, `v⁰ = 1 - s⁰`.
+
+Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 4. -/
+noncomputable def diseaseFreeVaccinated (η : ℝ) : ℝ := 1 - P.diseaseFreeSusceptible η
+
 /-- **Effective susceptibility of a host of age `η`**, `s⁰(η) + σ(η) v⁰(η)`: susceptible hosts
-count fully and vaccinated hosts with their relative susceptibility.
+count fully and vaccinated hosts with their relative susceptibility, with `s⁰` and `v⁰` the
+disease-free profiles determined by the vaccination rate `α`.
 
 Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 5. -/
-noncomputable def susceptibility (η : ℝ) : ℝ := P.s₀ η + P.σ η * P.v₀ η
+noncomputable def susceptibility (η : ℝ) : ℝ :=
+  P.diseaseFreeSusceptible η + P.σ η * P.diseaseFreeVaccinated η
 
 /-- **Lotka characteristic function** `L(λ)` of the linearised model: the host-to-mosquito and
 mosquito-to-host generations composed, with the generation times discounted at rate `λ` and the
@@ -195,6 +211,20 @@ structure IsAdmissible (P : FrozenParameters) : Prop where
         exp (-(lam * (ζ - η)))) (Ioi 0)
   /-- The basic effective reproduction number is positive. -/
   reproduction_pos : 0 < P.basicEffectiveReproductionNumber
+  /-- Every rate is continuous in the age (Assumption 2.1 of the source). -/
+  continuous_rates : Continuous P.βh ∧ Continuous P.βm ∧ Continuous P.f ∧ Continuous P.κa ∧
+    Continuous P.κs ∧ Continuous P.κH ∧ Continuous P.δ ∧ Continuous P.σ ∧ Continuous P.μH ∧
+    Continuous P.α
+  /-- Every rate is bounded (Assumption 2.1 of the source). -/
+  bounded_rates : ∃ M : ℝ, ∀ ζ : ℝ, 0 ≤ ζ →
+    P.βh ζ ≤ M ∧ P.βm ζ ≤ M ∧ P.κa ζ ≤ M ∧ P.κs ζ ≤ M ∧ P.κH ζ ≤ M ∧ P.δ ζ ≤ M ∧
+      P.μH ζ ≤ M ∧ P.α ζ ≤ M
+  /-- The vaccination rate, the relative susceptibility and the disease death rate are
+  nonnegative. -/
+  vaccination_nonneg : ∀ ζ : ℝ, 0 ≤ ζ → 0 ≤ P.α ζ ∧ 0 ≤ P.σ ζ ∧ 0 ≤ P.μH ζ ∧ 0 ≤ P.κH ζ
+  /-- The age density is a probability density on `(0, ∞)`, positive there. -/
+  density : IntegrableOn P.p₀ (Ioi 0) ∧ (∫ ζ in Ioi (0 : ℝ), P.p₀ ζ) = 1 ∧
+    ∀ ζ : ℝ, 0 < ζ → 0 < P.p₀ ζ
 
 /-- **The quantity under the square root of the age-independent next-generation number.** With
 constant parameters, no age structure and no vaccination in the infected block, the
@@ -306,8 +336,8 @@ vaccinated away at rate `α` and every mosquito is susceptible.
 Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 4, the disease-free
 equilibrium. -/
 noncomputable def diseaseFreeState (P : FrozenParameters) : State where
-  s := fun _ ζ => exp (-∫ η in (0 : ℝ)..ζ, P.α η)
-  v := fun _ ζ => 1 - exp (-∫ η in (0 : ℝ)..ζ, P.α η)
+  s := fun _ ζ => P.diseaseFreeSusceptible ζ
+  v := fun _ ζ => P.diseaseFreeVaccinated ζ
   ia := fun _ _ => 0
   is := fun _ _ => 0
   hosp := fun _ _ => 0
@@ -315,13 +345,61 @@ noncomputable def diseaseFreeState (P : FrozenParameters) : State where
   sm := fun _ => 1
   im := fun _ => 0
 
+/-- **The disease-free state is a solution.** Under the standing assumptions, `E⁰` solves the
+rescaled system with its boundary conditions, so the stability statements about it are not
+vacuous.
+
+Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 4 (the disease-free
+equilibrium of the rescaled system). -/
+theorem isSolution_diseaseFreeState {P : FrozenParameters} (hP : IsAdmissible P) (t₀ : ℝ) :
+    IsSolution P t₀ (diseaseFreeState P) := by
+  have hαc : Continuous P.α := hP.continuous_rates.2.2.2.2.2.2.2.2.2
+  have hA : ∀ y : ℝ, HasDerivAt (fun x : ℝ => ∫ ξ in (0 : ℝ)..x, P.α ξ) (P.α y) y := fun y =>
+    intervalIntegral.integral_hasDerivAt_right (hαc.intervalIntegrable 0 y)
+      (hαc.stronglyMeasurableAtFilter _ _) hαc.continuousAt
+  have hshift : ∀ ζ : ℝ, HasDerivAt (fun τ : ℝ => ζ + τ) 1 0 := fun ζ =>
+    HasDerivAt.const_add ζ (hasDerivAt_id (0 : ℝ))
+  have hs : ∀ ζ : ℝ, HasDerivAt (fun τ : ℝ => P.diseaseFreeSusceptible (ζ + τ))
+      (-(P.α ζ) * P.diseaseFreeSusceptible ζ) 0 := by
+    intro ζ
+    have hc : HasDerivAt (fun τ : ℝ => ∫ ξ in (0 : ℝ)..(ζ + τ), P.α ξ) (P.α (ζ + 0) * 1) 0 :=
+      (hA (ζ + 0)).comp 0 (hshift ζ)
+    have hn : HasDerivAt (fun τ : ℝ => -∫ ξ in (0 : ℝ)..(ζ + τ), P.α ξ)
+        (-(P.α (ζ + 0) * 1)) 0 := HasDerivAt.neg hc
+    have he : HasDerivAt (fun τ : ℝ => exp (-∫ ξ in (0 : ℝ)..(ζ + τ), P.α ξ))
+        (exp (-∫ ξ in (0 : ℝ)..(ζ + 0), P.α ξ) * -(P.α (ζ + 0) * 1)) 0 := HasDerivAt.exp hn
+    simpa [FrozenParameters.diseaseFreeSusceptible, mul_comm] using he
+  have hv : ∀ ζ : ℝ, HasDerivAt (fun τ : ℝ => P.diseaseFreeVaccinated (ζ + τ))
+      (P.α ζ * P.diseaseFreeSusceptible ζ) 0 := by
+    intro ζ
+    have h : HasDerivAt (fun τ : ℝ => 1 - P.diseaseFreeSusceptible (ζ + τ))
+        (-(-(P.α ζ) * P.diseaseFreeSusceptible ζ)) 0 := HasDerivAt.const_sub 1 (hs ζ)
+    simpa [FrozenParameters.diseaseFreeVaccinated] using h
+  have hforce : ∀ t : ℝ, vectorForce P (diseaseFreeState P) t = 0 := by
+    intro t; simp [vectorForce, diseaseFreeState]
+  refine ⟨fun t _ ζ _ => ?_, fun t _ ζ _ => ?_, fun t _ ζ _ => ?_, fun t _ ζ _ => ?_,
+    fun t _ ζ _ => ?_, fun t _ ζ _ => ?_, fun t _ => ?_, fun t _ => ?_, fun t _ => ?_⟩
+  · simpa [diseaseFreeState, correction] using hs ζ
+  · simpa [diseaseFreeState, correction] using hv ζ
+  · simpa [diseaseFreeState, correction] using hasDerivAt_const (0 : ℝ) (0 : ℝ)
+  · simpa [diseaseFreeState, correction] using hasDerivAt_const (0 : ℝ) (0 : ℝ)
+  · simpa [diseaseFreeState, correction] using hasDerivAt_const (0 : ℝ) (0 : ℝ)
+  · simpa [diseaseFreeState, correction] using hasDerivAt_const (0 : ℝ) (0 : ℝ)
+  · rw [hforce t]
+    simpa [diseaseFreeState] using hasDerivAt_const t (1 : ℝ)
+  · rw [hforce t]
+    simpa [diseaseFreeState] using hasDerivAt_const t (0 : ℝ)
+  · refine ⟨?_, ?_, rfl, rfl, rfl, rfl⟩ <;>
+      simp [diseaseFreeState, FrozenParameters.diseaseFreeSusceptible,
+        FrozenParameters.diseaseFreeVaccinated]
+
 /-- **At the disease-free equilibrium every host is susceptible or vaccinated.**
 
 Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 4 (the disease-free
 profiles `s⁰` and `v⁰ = 1 - s⁰`). -/
 theorem diseaseFreeState_add_eq_one (P : FrozenParameters) (t ζ : ℝ) :
     (diseaseFreeState P).s t ζ + (diseaseFreeState P).v t ζ = 1 := by
-  simp [diseaseFreeState]
+  simp [diseaseFreeState, FrozenParameters.diseaseFreeVaccinated]
 
 /-- **Distance between two states at a time `t`**: the `L¹` distance of the host age profiles,
 weighted by the age density `p⁰`, plus the distance of the two mosquito proportions.
@@ -334,13 +412,29 @@ noncomputable def stateDist (P : FrozenParameters) (S T : State) (t : ℝ) : ℝ
       |S.ia t ζ - T.ia t ζ| + |S.is t ζ - T.is t ζ| + |S.hosp t ζ - T.hosp t ζ| +
       |S.recov t ζ - T.recov t ζ|)) + |S.sm t - T.sm t| + |S.im t - T.im t|
 
+/-- **A biological state**: on `[t₀, ∞)` every age profile is measurable with values in
+`[0, 1]` and the six of them sum to `1` at every age, and the two mosquito proportions lie in
+`[0, 1]` and sum to `1`. The source's states are proportions, so only these are solutions of
+its model.
+
+Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 3 (the rescaled
+variables are proportions of the age class and of the mosquito population). -/
+def IsBiological (t₀ : ℝ) (S : State) : Prop :=
+  (∀ t ≥ t₀, Measurable (S.s t) ∧ Measurable (S.v t) ∧ Measurable (S.ia t) ∧
+      Measurable (S.is t) ∧ Measurable (S.hosp t) ∧ Measurable (S.recov t)) ∧
+    (∀ t ≥ t₀, ∀ ζ ≥ (0 : ℝ), S.s t ζ ∈ Icc (0 : ℝ) 1 ∧ S.v t ζ ∈ Icc (0 : ℝ) 1 ∧
+      S.ia t ζ ∈ Icc (0 : ℝ) 1 ∧ S.is t ζ ∈ Icc (0 : ℝ) 1 ∧ S.hosp t ζ ∈ Icc (0 : ℝ) 1 ∧
+      S.recov t ζ ∈ Icc (0 : ℝ) 1 ∧
+      S.s t ζ + S.v t ζ + S.ia t ζ + S.is t ζ + S.hosp t ζ + S.recov t ζ = 1) ∧
+    ∀ t ≥ t₀, S.sm t ∈ Icc (0 : ℝ) 1 ∧ S.im t ∈ Icc (0 : ℝ) 1 ∧ S.sm t + S.im t = 1
+
 /-- **Lyapunov stability of the disease-free equilibrium**: solutions that start close to `E⁰`
 at `t⁰` stay close for all later times.
 
 Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 7, Theorem 7.1 (local
 asymptotic stability); the `ε`–`δ` form is the standard one. -/
 def IsLyapunovStable (P : FrozenParameters) (t₀ : ℝ) : Prop :=
-  ∀ ε > 0, ∃ δ > 0, ∀ S : State, IsSolution P t₀ S →
+  ∀ ε > 0, ∃ δ > 0, ∀ S : State, IsSolution P t₀ S → IsBiological t₀ S →
     stateDist P S (diseaseFreeState P) t₀ < δ →
       ∀ t ≥ t₀, stateDist P S (diseaseFreeState P) t < ε
 
@@ -349,7 +443,8 @@ def IsLyapunovStable (P : FrozenParameters) (t₀ : ℝ) : Prop :=
 
 Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 7, Theorem 7.1. -/
 def IsLocallyAttracting (P : FrozenParameters) (t₀ : ℝ) : Prop :=
-  ∃ δ > 0, ∀ S : State, IsSolution P t₀ S → stateDist P S (diseaseFreeState P) t₀ < δ →
+  ∃ δ > 0, ∀ S : State, IsSolution P t₀ S → IsBiological t₀ S →
+    stateDist P S (diseaseFreeState P) t₀ < δ →
     Filter.Tendsto (fun t => stateDist P S (diseaseFreeState P) t) Filter.atTop (nhds 0)
 
 /-- **Instability of the disease-free equilibrium**: some distance `ε` is left by solutions
@@ -358,7 +453,7 @@ starting arbitrarily close to `E⁰`.
 Source: I. Ul Haq and S. Richard, arXiv:2511.16179v1 (2025), Section 7, Theorem 7.1
 (instability). -/
 def IsUnstable (P : FrozenParameters) (t₀ : ℝ) : Prop :=
-  ∃ ε > 0, ∀ δ > 0, ∃ S : State, IsSolution P t₀ S ∧
+  ∃ ε > 0, ∀ δ > 0, ∃ S : State, IsSolution P t₀ S ∧ IsBiological t₀ S ∧
     stateDist P S (diseaseFreeState P) t₀ < δ ∧
       ∃ t ≥ t₀, ε ≤ stateDist P S (diseaseFreeState P) t
 

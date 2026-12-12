@@ -65,9 +65,8 @@ theorem_wanted diseaseFree_unstable_of_one_lt {P : FrozenParameters} (hP : IsAdm
 
 /-- **The next-generation number of the age-independent model.** With constant parameters, no
 age structure and no vaccination in the infected block, the basic reproduction number of the
-next-generation matrix is the square root of the product of the host-to-vector and
-vector-to-host generations, so it differs from the Lotka number, which is the product itself,
-away from the threshold `1`.
+next-generation matrix is the square root `√Q` of the product of the host-to-vector and
+vector-to-host generations.
 
 Source: I. Ul Haq and S. Richard, "Age-structured model of dengue transmission dynamics with
 time-varying parameters, and its application to Brazil", arXiv:2511.16179v1 (2025),
