@@ -1,0 +1,22 @@
+# From a parity embedding to a generalized thrackle
+
+Let $G$ be a finite connected non-bipartite graph and $M$ an oriented closed surface. If $G$ admits a parity embedding in a non-orientable closed surface $N$ with $\chi(N) = \chi(M) - 1$, then $G$ can be drawn as a generalized thrackle on $M$.
+
+A *closed surface* is a compact connected 2-manifold without boundary; it is *orientable* when it admits a consistent choice of local orientation, and *non-orientable* otherwise, and $\chi$ denotes its Euler characteristic. A *generalized thrackle drawing* of a finite graph $G$ on a closed surface $M$ draws the vertices as distinct points and each edge as a smooth simple arc between the points of its ends, with distinct tangents at a vertex, with edge interiors avoiding the vertex points, and with each pair of edge interiors meeting in finitely many points, all transverse; the requirement is that each pair of distinct edges meet an odd number of times, counting transverse crossings and common endpoints, except that a common endpoint is not counted when either edge is a loop. A *circuit* is a closed edge path with no repeated edges and no repeated vertices other than the return to its start, so a loop is a circuit of length one and a pair of parallel edges is a circuit of length two; a circuit is *even* or *odd* according to the parity of its length. A *parity embedding* of $G$ in a closed surface $N$ is a topological embedding that carries every even circuit to a two-sided curve and every odd circuit to a one-sided curve, where two-sided and one-sided mean that travelling once around the curve preserves, respectively reverses, the local orientation of $N$.
+
+## Depends on
+
+- [Generalized thrackle drawing in the plane](../generalized-plane-thrackle-drawing.md), the same odd-meeting condition in the planar case.
+- [Parity embedding in the projective plane](../projective-plane-parity-embedding.md), the same parity condition in the projective-plane case.
+
+## Proof depends on
+
+The proof is not broken down here.
+
+## Expansion
+
+Record the argument of §4, pp. 126–128, in its own pages: the comparison of the drawing form with the embedding form in Lemma 4, p. 126, and Lemma 5, p. 127; the totally isotropic kernel criterion of Lemma 6, p. 128; and Proposition 3, p. 127, from which the drawing on $M$ is built. The construction of the drawing from the embedding should be a page of its own, since it is what produces the thrackle rather than the numerical condition on Euler characteristics.
+
+## Sources
+
+- G. Cairns and Y. Nikolayevsky, [*Generalized Thrackle Drawings of Non-bipartite Graphs*](https://doi.org/10.1007/s00454-008-9095-5), *Discrete & Computational Geometry* 41 (2009), 119–134: the converse direction of Theorem 2, proved in §4, pp. 126–128. (Read in the published version.)

@@ -14,7 +14,7 @@ In particular, if $G$ is bipartite and admits a thrackle drawing (exactly one me
 
 ## Proof depends on
 
-- [Connected nonbipartite generalized thrackles and parity embeddings](connected-nonbipartite-equivalence.md): Cairns–Nikolayevsky, Theorem 2 and its plane specialization, Corollary 2.
+- [Connected nonbipartite generalized thrackles and parity embeddings](connected-nonbipartite-equivalence-statement.md): Cairns–Nikolayevsky, Theorem 2 and its plane specialization, Corollary 2.
 - Bipartite generalized thrackles and plane embeddings: Lovász–Pach–Szegedy, Theorem 1.4.
 - [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md).
 
