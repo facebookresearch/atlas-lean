@@ -18,7 +18,15 @@ $$
 \end{cases}
 $$
 
-Thus a failed division changes the control state but leaves the register unchanged. The final state has no outgoing step. Write $\vdash_M^*$ for zero or more steps of machine $M$. When $n\ge0$, the source writes the configuration as the unary word $qa^n$; the representation theorem starts with a positive register value.
+Thus a failed division moves to state $r$ (possibly $q$ itself) and leaves the register unchanged. The final state has no outgoing step. Write $\vdash_M^*$ for zero or more steps of machine $M$. When $n\ge0$, the source writes the configuration as the unary word $qa^n$; the representation theorem starts with a positive register value.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
