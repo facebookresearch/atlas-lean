@@ -172,9 +172,9 @@ Sources: Toni and Stumpf, §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619.
 
 Sources: Toni and Stumpf, §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
   modelKernel : M → M → ℝ≥0
-  /-- Nonnegative density at a new parameter given its model and old parameter. It is
-  not a point probability: integrate it over an event against the model's reference measure
-  to obtain the transition probability of that event.
+  /-- Nonnegative score at a new parameter given its model and old parameter. When this score
+  is a measurable density of the specified Markov transition relative to the model's reference
+  measure, its integral over a measurable event is that event's transition probability.
 
 Sources: Toni and Stumpf, §2.1, MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
   parameterKernel : (m : M) → Θ m → Θ m → ℝ≥0
