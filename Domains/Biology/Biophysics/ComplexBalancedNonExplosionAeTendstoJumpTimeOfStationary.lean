@@ -151,11 +151,8 @@ private theorem ae_nonexplosion_of_balanced {σ : Type*} [Countable σ] [Measura
     ∀ᵐ ω ∂JumpHold.inputMeasure P, Tendsto (JumpHold.jumpTime r x₀ ω) atTop atTop := by
   let A : σ → ℝ≥0∞ := fun x =>
     ∫⁻ ω, abelSum r (fun _ => 1) 1 x ω ∂JumpHold.inputMeasure P
-  have hA : ∀ x, A x ≤ 1 := fun x => by
-    calc A x ≤ ∫⁻ _, 1 ∂JumpHold.inputMeasure P := lintegral_mono_ae (by
-          filter_upwards [JumpHold.ae_clock_nonneg P] with ω hE
-          exact abelSum_le_one r (fun _ => 1) zero_le_one hr (fun _ => le_rfl) x hE)
-      _ = 1 := by simp
+  have hA : ∀ x, A x ≤ 1 :=
+    fun x => lintegral_abelSum_le_one P r (fun _ => 1) hr (fun _ => le_rfl) zero_le_one x
   have hsum : ∑' x, w x * A x = ∑' x, w x := by
     simpa only [ENNReal.ofReal_one, mul_one] using
       tsum_mul_lintegral_abelSum P r (fun _ => 1) hr (fun _ => le_rfl) zero_lt_one w hbal hfin

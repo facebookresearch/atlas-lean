@@ -51,8 +51,6 @@ theorem detailed_balance_nonexplosive {σ : Type*} [DecidableEq σ] [Countable �
   · simp only [ite_eq_right hy]
     exact hdb y x
 
-private instance : MeasurableSpace (Fin 3) := ⊤
-
 private def rates (x y : Fin 3) : ℝ :=
   if x = 0 ∧ y = 1 then 2 else if x = 1 ∧ y = 0 then 1 else 0
 
