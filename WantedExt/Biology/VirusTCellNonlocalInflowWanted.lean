@@ -81,11 +81,14 @@ def HasWeakGradientOn {d : ℕ} (Ω : Set (Point d)) (u : Point d → ℝ) (g : 
     ∀ φ : Point d → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ interior Ω →
       ∀ i, ∫ z, u z * fderiv ℝ φ z (Pi.single i 1) = -∫ z, g z i * φ z
 
-/-- The constants and the inflow profile of the model, with the source's conditions: the
-diffusion strengths `α, β`, the predation rate `γ`, the inflow strength `δ` and the decay rate
-`η` are positive, the Allee threshold `u_min` lies in `(0, 1)`, the fitting parameter `κ` is
-positive, and the inflow profile `χ_Θ` is nonnegative, bounded, supported in a subdomain and of
-total mass one.
+/-- The constants and the inflow profile of the model, with the source's conditions: the domain
+is an open, connected, bounded subset of `ℝ^d`, the diffusion strengths `α, β`, the predation
+rate `γ`, the inflow strength `δ` and the decay rate `η` are positive, the Allee threshold
+`u_min` lies in `(0, 1)`, the fitting parameter `κ` is positive, and the inflow profile `χ_Θ`
+is nonnegative, bounded, supported in a subdomain and of total mass one.
+
+The source works in two or three dimensions, as a model of an organ, but its conditions and its
+proofs do not use the dimension, so `d` is left free here.
 
 Source: Reisch and Langemann, arXiv:2008.01435, Section 2, equations (1), (2), (3) and (4). -/
 structure Params (d : ℕ) where
@@ -109,8 +112,9 @@ structure Params (d : ℕ) where
   umin : ℝ
   /-- The parameter fitting the growth to a logistic one near the capacity. -/
   κ : ℝ
-  /-- The domain is measurable, with a positive and finite volume. -/
-  domain : MeasurableSet Ω ∧ 0 < volume Ω ∧ volume Ω < ⊤
+  /-- The domain is open, connected and bounded, as the source's is: a domain of `ℝ^d` on
+  which the divergence theorem and the Neumann problem make sense, with a positive volume. -/
+  domain : IsOpen Ω ∧ IsConnected Ω ∧ Bornology.IsBounded Ω ∧ 0 < volume Ω
   /-- The subdomain lies in the domain. -/
   sub : Θ ⊆ Ω
   /-- The constants are positive. -/
