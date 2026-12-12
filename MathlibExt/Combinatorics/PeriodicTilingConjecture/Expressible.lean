@@ -139,6 +139,7 @@ theorem holds_pair (t : G) (H' : AddSubgroup H) (α : G → H) :
 
 end FunEq
 
+/-- Expressibility is invariant under replacing a property by an equivalent one. -/
 theorem Expressible.congr {P Q : (G → H) → Prop} (hP : Expressible P) (h : ∀ α, P α ↔ Q α) :
     Expressible Q := by
   obtain ⟨S, hS⟩ := hP
@@ -239,6 +240,53 @@ theorem WeaklyExpressible.exists_snd {K : Type} [AddCommGroup K] [Finite K]
     exact ⟨fun x => (β x, β' x), h⟩
   · rintro ⟨β, h⟩
     exact ⟨fun x => (β x).1, fun x => (β x).2, h⟩
+
+/-- Functional equations are invariant under horizontal translation (Remark 4.11). -/
+theorem FunEq.Holds.translate {e : FunEq G H} {α : G → H} (h : e.Holds α) (t : G) :
+    e.Holds (fun x => α (t + x)) := by
+  intro x y
+  simpa only [add_assoc] using h (t + x) y
+
+/-- Expressible properties are invariant under horizontal translation (Remark 4.11). -/
+theorem Expressible.translate {P : (G → H) → Prop} (hP : Expressible P) {α : G → H} (h : P α)
+    (t : G) : P (fun x => α (t + x)) := by
+  obtain ⟨S, hS⟩ := hP
+  exact (hS _).2 fun e he => ((hS α).1 h e he).translate t
+
+/-- **Pullback along an injective homomorphism** (Lemma 4.22(ii), where `G'` is a subgroup of
+`G`): if `P` is weakly expressible on `G'` and `ι : G' →+ G` is injective, then the property
+"`x' ↦ α (x₀ + ι x')` has `P` for every base point `x₀`" is weakly expressible on `G`. -/
+theorem WeaklyExpressible.pullback_of_injective {G' : Type*} [AddCommGroup G']
+    {P : (G' → H) → Prop} (hP : WeaklyExpressible P) (ι : G' →+ G)
+    (hι : Function.Injective ι) :
+    WeaklyExpressible (fun α : G → H => ∀ x₀ : G, P (fun x' => α (x₀ + ι x'))) := by
+  classical
+  obtain ⟨K, _, _, Q, hQ, hPQ⟩ := hP
+  refine ⟨K, inferInstance, inferInstance, fun γ => ∀ x₀ : G, Q (fun x' => γ (x₀ + ι x')),
+    hQ.pullback ι, fun α => ⟨fun h => ?_, fun ⟨β, h⟩ x₀ => (hPQ _).2 ⟨_, h x₀⟩⟩⟩
+  -- glue solutions chosen on representatives of the cosets of `ι.range`
+  choose β hβ using fun x₀ => (hPQ _).1 (h x₀)
+  let rep : G → G := fun x => (QuotientAddGroup.mk x : G ⧸ ι.range).out
+  have hrep : ∀ x, -rep x + x ∈ ι.range := fun x =>
+    (QuotientAddGroup.eq).1 (QuotientAddGroup.out_eq' (QuotientAddGroup.mk x : G ⧸ ι.range))
+  choose d hd using fun x => AddMonoidHom.mem_range.1 (hrep x)
+  have hrep' : ∀ x x', rep (x + ι x') = rep x := by
+    intro x x'
+    change (QuotientAddGroup.mk (x + ι x') : G ⧸ ι.range).out =
+      (QuotientAddGroup.mk x : G ⧸ ι.range).out
+    congr 1
+    refine QuotientAddGroup.eq.2 ?_
+    exact ⟨-x', by rw [map_neg]; abel⟩
+  refine ⟨fun x => β (rep x) (d x), fun x₀ => ?_⟩
+  have hx₀ : x₀ = rep x₀ + ι (d x₀) := by rw [hd]; abel
+  have hdx : ∀ x', d (x₀ + ι x') = d x₀ + x' := fun x' => hι (by
+    rw [hd, hrep', map_add, hd]; abel)
+  have := hQ.translate (hβ (rep x₀)) (d x₀)
+  convert this using 2 with x'
+  simp only [hrep', hdx, map_add]
+  congr 2
+  conv_lhs => rw [hx₀]
+  abel
 
 /-- **Pullback** (Lemma 4.22(ii)): a property of functions on `G'` holding at every base point
 along a homomorphism `ι : G' →+ G`. -/
