@@ -137,21 +137,12 @@ example : twoSided.completion.links.Adj 0 1 := by
   · exact Bool.noConfusion (h _ (twoSided_rooting false))
   · exact Bool.noConfusion (h _ (twoSided_rooting true))
 
-example (b : Bool) :
-    ((fun i : Fin 2 => if (i = 1) ↔ b = true then 1 else 0), Diagram.Tag.tree) ∈
-      twoSided.direction (if b then 0 else 1) (if b then 1 else 0) := by
-  classical
-  let v : Fin 4 := if b then 1 else 0
-  unfold Diagram.direction
-  apply (Diagram.mem_vectors (N := twoSided) (tag := Diagram.Tag.tree)
-    (p := fun s z => s (if b then 0 else 1) v = true ∧ z = v)
-    (x := ((fun i : Fin 2 => if (i = 1) ↔ b = true then 1 else 0), Diagram.Tag.tree))).mpr
-  refine ⟨mark b, v, twoSided_rooting b, ⟨?_, rfl⟩, ?_⟩
+-- In the rooting pointing right the child has vector (0,1); pointing left gives (1,0).
+example (b : Bool) : twoSided.IsRooting (mark b) ∧
+    mark b (if b then 0 else 1) (if b then 1 else 0) = true ∧ ∀ i,
+      (twoSided.oriented (mark b)).shortWalkCount (if b then 1 else 0) (twoSided.leaf i) =
+        if (i = 1) ↔ b = true then 1 else 0 := by
+  refine ⟨twoSided_rooting b, ?_, fun i => ?_⟩
   · cases b <;> decide
-  · refine Prod.ext ?_ rfl
-    change (fun i => @Matrix.shortWalkCount _ _ (fun a c => Classical.propDecidable (a = c))
-      (twoSided.oriented (mark b)) v (twoSided.leaf i)) = _
-    rw [twoSided_matrix, Subsingleton.elim (fun a c : Fin 4 => Classical.propDecidable (a = c))
-      (instDecidableEqFin 4)]
-    funext i
+  · rw [twoSided_matrix]
     cases b <;> fin_cases i <;> decide
