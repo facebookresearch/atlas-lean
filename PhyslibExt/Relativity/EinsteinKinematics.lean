@@ -224,6 +224,15 @@ theorem time_dilation (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
   have h := inverse_time c v t x hv
   simpa [hx] using h.symm
 
+/-- For a subluminal boost `|v| < c` and zero primed longitudinal difference
+`boostPosition c v t x = 0`, the absolute coordinate time differences satisfy
+`|t| = γ * |boostTime c v t x|`, where `c > 0` and `γ = 1/√(1-v²/c²)`. -/
+private lemma abs_time_eq_gamma_mul (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
+    (hx : boostPosition c v t x = 0) : |t| = γ (v / c) * |boostTime c v t x| := by
+  calc |t| = |γ (v / c) * boostTime c v t x| :=
+        congrArg abs (time_dilation c v t x hv hx)
+    _ = _ := by rw [abs_mul, abs_of_pos (gamma_pos _ (subluminal_ratio c v hv))]
+
 /-- For a subluminal boost `|v| < c`, the absolute unprimed coordinate time difference
 is at least the absolute moving-frame coordinate time difference when the primed
 longitudinal difference vanishes.
@@ -232,10 +241,7 @@ Here `c > 0` is the speed of light; the compared magnitudes are
 `|boostTime c v t x| ≤ |t|`. -/
 lemma time_dilation_le (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
     (hx : boostPosition c v t x = 0) : |boostTime c v t x| ≤ |t| := by
-  have habs : |t| = γ (v / c) * |boostTime c v t x| := by
-    calc |t| = |γ (v / c) * boostTime c v t x| :=
-          congrArg abs (time_dilation c v t x hv hx)
-      _ = _ := by rw [abs_mul, abs_of_pos (gamma_pos _ (subluminal_ratio c v hv))]
+  have habs := abs_time_eq_gamma_mul c v t x hv hx
   rw [habs]
   nlinarith [gamma_one_le (v / c) (subluminal_ratio c v hv), abs_nonneg (boostTime c v t x)]
 
@@ -248,10 +254,7 @@ Precisely, under `boostPosition c v t x=0`,
 lemma time_dilation_eq_iff (c : SpeedOfLight) (v t x : ℝ) (hv : |v| < c)
     (hx : boostPosition c v t x = 0) :
     |t| = |boostTime c v t x| ↔ v = 0 ∨ boostTime c v t x = 0 := by
-  have habs : |t| = γ (v / c) * |boostTime c v t x| := by
-    calc |t| = |γ (v / c) * boostTime c v t x| :=
-          congrArg abs (time_dilation c v t x hv hx)
-      _ = _ := by rw [abs_mul, abs_of_pos (gamma_pos _ (subluminal_ratio c v hv))]
+  have habs := abs_time_eq_gamma_mul c v t x hv hx
   rw [habs]
   rw [show γ (v / c) * |boostTime c v t x| = |boostTime c v t x| ↔
       γ (v / c) = 1 ∨ |boostTime c v t x| = 0 by
@@ -331,20 +334,23 @@ The value is `velocity c v u = (u-v)/(1-u*v/c²)`, where `c > 0`. -/
 def velocity (c : SpeedOfLight) (v u : ℝ) : ℝ :=
   (u - v) / (1 - u * v / (c : ℝ) ^ 2)
 
+/-- For `|v| < c` and `|u| ≤ c`, the product of the speeds satisfies `u*v < c²`,
+where `c > 0`. -/
+private lemma mul_lt_sq_speed (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| ≤ c) :
+    u * v < (c : ℝ) ^ 2 := by
+  have hprod : |u * v| < (c : ℝ) ^ 2 := by
+    simpa only [abs_mul, sq] using
+      mul_lt_mul_of_le_of_lt_of_nonneg_of_pos hu hv (abs_nonneg v) c.pos
+  exact lt_of_le_of_lt (le_abs_self _) hprod
+
 /-- For `|v| < c` and `|u| ≤ c`, the time-slope denominator is strictly positive,
 including at both light-speed endpoints.
 
 The inequality is `0 < 1-u*v/c²`, where `c > 0`; both `u=c` and `u=-c`
 are included. -/
 lemma velocity_denominator_pos (c : SpeedOfLight) (v u : ℝ)
-    (hv : |v| < c) (hu : |u| ≤ c) : 0 < 1 - u * v / (c : ℝ) ^ 2 := by
-  have hprod : |u * v| < (c : ℝ) ^ 2 := by
-    rw [abs_mul]
-    calc |u| * |v| ≤ (c : ℝ) * |v| := mul_le_mul_of_nonneg_right hu (abs_nonneg v)
-      _ < (c : ℝ) * c := mul_lt_mul_of_pos_left hv c.pos
-      _ = (c : ℝ) ^ 2 := by ring
-  have hlt : u * v < (c : ℝ) ^ 2 := lt_of_le_of_lt (le_abs_self _) hprod
-  exact sub_pos.mpr ((div_lt_one (sq_pos_of_pos c.pos)).2 hlt)
+    (hv : |v| < c) (hu : |u| ≤ c) : 0 < 1 - u * v / (c : ℝ) ^ 2 :=
+  sub_pos.mpr ((div_lt_one (sq_pos_of_pos c.pos)).2 (mul_lt_sq_speed c v u hv hu))
 
 /-- For `|v| < c` and `|u| ≤ c`, the speed identity gives the factorization behind
 preservation of the light cone.
@@ -355,13 +361,8 @@ lemma velocity_identity (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| 
     1 - velocity c v u ^ 2 / (c : ℝ) ^ 2 =
       (1 - u ^ 2 / (c : ℝ) ^ 2) * (1 - v ^ 2 / (c : ℝ) ^ 2) /
         (1 - u * v / (c : ℝ) ^ 2) ^ 2 := by
-  have hd := (velocity_denominator_pos c v u hv hu).ne'
   unfold velocity
-  have hnum : (c : ℝ) ^ 2 - u * v ≠ 0 := by
-    intro h
-    apply hd
-    field_simp
-    simpa using h
+  have hnum : (c : ℝ) ^ 2 - u * v ≠ 0 := (sub_pos.mpr (mul_lt_sq_speed c v u hv hu)).ne'
   field_simp [hnum]
   ring
 
@@ -377,13 +378,8 @@ theorem velocity_worldline (c : SpeedOfLight) (v u x₀ t : ℝ)
       velocity c v u * boostTime c v t (x₀ + u * t) +
         γ (v / c) * x₀ * (1 - v ^ 2 / (c : ℝ) ^ 2) /
           (1 - u * v / (c : ℝ) ^ 2) := by
-  have hd := (velocity_denominator_pos c v u hv hu).ne'
   unfold boostPosition boostTime velocity
-  have hnum : (c : ℝ) ^ 2 - u * v ≠ 0 := by
-    intro h
-    apply hd
-    field_simp
-    simpa using h
+  have hnum : (c : ℝ) ^ 2 - u * v ≠ 0 := (sub_pos.mpr (mul_lt_sq_speed c v u hv hu)).ne'
   have hnum' : (c : ℝ) ^ 2 - v * u ≠ 0 := by simpa only [mul_comm] using hnum
   field_simp [hnum, hnum']
   ring
@@ -398,12 +394,10 @@ theorem velocity_bound (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| �
   have hc := sq_pos_of_pos c.pos
   have hus : u ^ 2 ≤ (c : ℝ) ^ 2 := by
     simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg u) c.val_nonneg).2 hu
-  have hvs : v ^ 2 < (c : ℝ) ^ 2 := by
-    simpa only [sq_abs] using (sq_lt_sq₀ (abs_nonneg v) c.val_nonneg).2 hv
   have ha : 0 ≤ 1 - u ^ 2 / (c : ℝ) ^ 2 :=
     sub_nonneg.mpr ((div_le_one hc).2 hus)
-  have hb : 0 ≤ 1 - v ^ 2 / (c : ℝ) ^ 2 :=
-    sub_nonneg.mpr ((div_le_one hc).2 (le_of_lt hvs))
+  have hb : 0 ≤ 1 - v ^ 2 / (c : ℝ) ^ 2 := by
+    simpa only [sq] using (velocity_denominator_pos c v v hv hv.le).le
   have h : 0 ≤ 1 - velocity c v u ^ 2 / (c : ℝ) ^ 2 := by
     rw [velocity_identity c v u hv hu]
     exact div_nonneg (mul_nonneg ha hb) (sq_nonneg _)
@@ -417,10 +411,8 @@ This includes both signed endpoints. -/
 lemma velocity_eq_light_iff (c : SpeedOfLight) (v u : ℝ) (hv : |v| < c) (hu : |u| ≤ c) :
     |velocity c v u| = c ↔ |u| = c := by
   have hc := sq_pos_of_pos c.pos
-  have hvs : v ^ 2 < (c : ℝ) ^ 2 := by
-    simpa only [sq_abs] using (sq_lt_sq₀ (abs_nonneg v) c.val_nonneg).2 hv
-  have hb : 1 - v ^ 2 / (c : ℝ) ^ 2 ≠ 0 :=
-    (sub_pos.mpr ((div_lt_one hc).2 hvs)).ne'
+  have hb : 1 - v ^ 2 / (c : ℝ) ^ 2 ≠ 0 := by
+    simpa only [sq] using (velocity_denominator_pos c v v hv hv.le).ne'
   have hd := (velocity_denominator_pos c v u hv hu).ne'
   have hsq : velocity c v u ^ 2 = (c : ℝ) ^ 2 ↔ u ^ 2 = (c : ℝ) ^ 2 := by
     have hzero : 1 - velocity c v u ^ 2 / (c : ℝ) ^ 2 = 0 ↔
@@ -479,23 +471,15 @@ theorem velocity_composition (c : SpeedOfLight) (v w u : ℝ)
   have hnw : |-w| < (c : ℝ) := by simpa only [abs_neg] using hw
   have hcomp := velocity_lt_light c (-w) v hnw hv
   have hbound := velocity_bound c v u hv hu
-  have hd₁ := (velocity_denominator_pos c v u hv hu).ne'
   have hd₂ := (velocity_denominator_pos c w (velocity c v u) hw hbound).ne'
-  have hd₃ := (velocity_denominator_pos c (-w) v hnw hv.le).ne'
   have hd₄ := (velocity_denominator_pos c (velocity c (-w) v) u hcomp hu).ne'
   unfold velocity at hd₂ hd₄ ⊢
   apply (div_eq_iff hd₂).2
   rw [div_mul_eq_mul_div, eq_div_iff hd₄]
-  have hnum₁ : (c : ℝ) ^ 2 - u * v ≠ 0 := by
-    intro h
-    apply hd₁
-    field_simp
-    simpa using h
+  have hnum₁ : (c : ℝ) ^ 2 - u * v ≠ 0 := (sub_pos.mpr (mul_lt_sq_speed c v u hv hu)).ne'
   have hnum₃ : (c : ℝ) ^ 2 + v * w ≠ 0 := by
-    intro h
-    apply hd₃
-    field_simp
-    simpa using h
+    simpa only [mul_neg, sub_neg_eq_add] using
+      (sub_pos.mpr (mul_lt_sq_speed c (-w) v hnw hv.le)).ne'
   field_simp [hnum₁, hnum₃]
   ring
 
