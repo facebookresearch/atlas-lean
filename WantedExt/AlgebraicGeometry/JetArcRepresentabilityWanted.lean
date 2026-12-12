@@ -35,11 +35,6 @@ open MathlibExt.AlgebraicGeometry.JetArcFunctors
 
 universe u
 
-/-- Finite-type representation of the actual nilpotent-disc test functor. -/
-public def_wanted jetScheme (k : Type u) [Field k] (X : OverBase k)
-    (finite : IsFiniteTypeOverBase k X) (n : ℕ) :
-    {M : JetModel k n X // IsFiniteTypeOverBase k M.scheme}
-
 /-- Affineness of the fixed, quotient-normalized truncation morphism. -/
 public theorem_wanted jetTruncationAffine (k : Type u) [Field k]
     (X : OverBase k) (finite : IsFiniteTypeOverBase k X) (m n : ℕ) (h : m ≤ n)
