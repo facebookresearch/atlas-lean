@@ -47,15 +47,18 @@ these forms equivalent to the ones used here.
 ## References
 
 * D. Malyuta, T. P. Reynolds, M. Szmuk, B. Açıkmeşe and M. Mesbahi, *Fast trajectory optimization
-  via successive convexification for spacecraft rendezvous with integer constraints*,
-  arXiv:1906.04857v1 (2019), Section II.D, equation (6) (approach cone).
+  via successive convexification for spacecraft rendezvous with integer constraints*, AIAA
+  SciTech 2020 Forum, AIAA 2020-0616, doi:10.2514/6.2020-0616 (read in arXiv:1906.04857v1;
+  numbering of v1), Section II.D, equation (6) (approach cone).
 * D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone and B. Açıkmeşe, *Convex
   optimization for trajectory generation: a tutorial on generating dynamically feasible
-  trajectories reliably and efficiently*, IEEE Control Systems Magazine 42(5) (2022);
-  arXiv:2106.09125v1 (2021), equation (113) (ellipsoidal keep-out zones).
+  trajectories reliably and efficiently*, IEEE Control Systems 42(5) (2022), 40–113,
+  doi:10.1109/MCS.2022.3187542 (read in arXiv:2106.09125v1; equation (113) in the numbering of
+  v1) (ellipsoidal keep-out zones).
 * M. M. Nicotra, D. Liao-McPherson, L. Burlion and I. V. Kolmanovsky, *Spacecraft attitude control
-  with nonconvex constraints: an explicit reference governor approach*, arXiv:1905.00387v1
-  (2019), Section III, equations (3) and (7) (exclusion cones).
+  with nonconvex constraints: an explicit reference governor approach*, IEEE Transactions on
+  Automatic Control 65(8) (2020), 3677–3684, doi:10.1109/TAC.2019.2951303 (read in
+  arXiv:1905.00387v1; numbering of v1), Section III, equations (3) and (7) (exclusion cones).
 -/
 
 @[expose] public section
@@ -85,7 +88,8 @@ private theorem dotProduct_self_nonneg_three (v : Fin 3 → ℝ) : 0 ≤ v ⬝�
 
 Source: D. Malyuta, T. P. Reynolds, M. Szmuk, B. Açıkmeşe and M. Mesbahi, *Fast trajectory
 optimization via successive convexification for spacecraft rendezvous with integer constraints*,
-arXiv:1906.04857v1 (2019), Section II.D, equation (6) (approach cone, with
+AIAA SciTech 2020 Forum, AIAA 2020-0616, doi:10.2514/6.2020-0616 (read in arXiv:1906.04857v1;
+numbering of v1), Section II.D, equation (6) (approach cone, with
 `γ ∈ (0, π/2)` and the docking axis in the inertial frame). -/
 def losCorridor (eDock rPort : Fin 3 → ℝ) (γ : ℝ) : Set (Fin 3 → ℝ) :=
   {r | ‖(WithLp.toLp 2 ((r - rPort) - (eDock ⬝ᵥ (r - rPort)) • eDock) :
@@ -150,7 +154,8 @@ theorem dotProduct_nonneg_of_mem_losCorridor {eDock rPort : Fin 3 → ℝ} {γ :
 
 Source: D. Malyuta, T. P. Reynolds, M. Szmuk, B. Açıkmeşe and M. Mesbahi, *Fast trajectory
 optimization via successive convexification for spacecraft rendezvous with integer constraints*,
-arXiv:1906.04857v1 (2019), Section II.D, equation (6). -/
+AIAA SciTech 2020 Forum, AIAA 2020-0616, doi:10.2514/6.2020-0616 (read in arXiv:1906.04857v1;
+numbering of v1), Section II.D, equation (6). -/
 theorem mem_losCorridor_iff_cos {eDock rPort : Fin 3 → ℝ} (he : eDock ⬝ᵥ eDock = 1) {γ : ℝ}
     (hγ₀ : 0 < γ) (hγ₁ : γ < Real.pi / 2) (r : Fin 3 → ℝ) :
     r ∈ losCorridor eDock rPort γ ↔
@@ -205,14 +210,16 @@ theorem mem_losCorridor_iff_cos {eDock rPort : Fin 3 → ℝ} (he : eDock ⬝ᵥ
 
 /-- **Keep-out zone function.** For a shape matrix `Q` and an obstacle center `r₀`, the function
 `g_koz(r) = 1 - (r - r₀)ᵀ Q (r - r₀)`. For `Q = H H` with `H` symmetric, `g_koz(r) ≤ 0` is the
-source's ellipsoidal keep-out constraint `‖H r - c‖₂ ≥ 1` with center `c = H r₀`
-(`mem_kozFeasible_mul_self_iff`).
+source's ellipsoidal keep-out constraint `‖H r - c‖₂ ≥ 1` with `c = H r₀`
+(`mem_kozFeasible_mul_self_iff`). For invertible `H` the excluded ellipsoid `{r : ‖H r - c‖₂ < 1}`
+is centered at `H⁻¹ c = r₀`. The source calls `c_j` the center, which matches the reading
+`‖H_j (r - c_j)‖₂ ≥ 1`, the case `r₀ = c_j` here.
 
 Source: D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone and B. Açıkmeşe,
 *Convex optimization for trajectory generation: a tutorial on generating dynamically feasible
-trajectories reliably and efficiently*, IEEE Control Systems Magazine 42(5) (2022);
-arXiv:2106.09125v1 (2021), equation (113) (ellipsoidal keep-out zones
-`‖H_j r - c_j‖₂ ≥ 1` with `H_j` symmetric positive definite). -/
+trajectories reliably and efficiently*, IEEE Control Systems 42(5) (2022), 40–113,
+doi:10.1109/MCS.2022.3187542 (read in arXiv:2106.09125v1; equation (113) in the numbering of
+v1: ellipsoidal keep-out zones `‖H_j r - c_j‖₂ ≥ 1` with `H_j` symmetric positive definite). -/
 def kozFunction (Q : Matrix (Fin 3) (Fin 3) ℝ) (r₀ r : Fin 3 → ℝ) : ℝ :=
   1 - (r - r₀) ⬝ᵥ Q *ᵥ (r - r₀)
 
@@ -237,8 +244,9 @@ Every symmetric positive-definite `Q` is `H H` for its symmetric positive-defini
 
 Source: D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone and B. Açıkmeşe,
 *Convex optimization for trajectory generation: a tutorial on generating dynamically feasible
-trajectories reliably and efficiently*, IEEE Control Systems Magazine 42(5) (2022);
-arXiv:2106.09125v1 (2021), equation (113). -/
+trajectories reliably and efficiently*, IEEE Control Systems 42(5) (2022), 40–113,
+doi:10.1109/MCS.2022.3187542 (read in arXiv:2106.09125v1; equation (113) in the numbering of
+v1). -/
 theorem mem_kozFeasible_mul_self_iff {H : Matrix (Fin 3) (Fin 3) ℝ} (hH : Hᵀ = H)
     (r₀ r : Fin 3 → ℝ) :
     r ∈ kozFeasible (H * H) r₀ ↔
@@ -347,10 +355,11 @@ theorem not_convex_kozFeasible {Q : Matrix (Fin 3) (Fin 3) ℝ} (hQ : Q.PosDef)
 `n_sᵀ R n_b ≤ cos θ_ko`, as a subset of the real `3 × 3` matrices.
 
 Source: M. M. Nicotra, D. Liao-McPherson, L. Burlion and I. V. Kolmanovsky, *Spacecraft attitude
-control with nonconvex constraints: an explicit reference governor approach*,
-arXiv:1905.00387v1 (2019), Section III, equation (7) (exclusion cone `hᵀ R(q) eᵢ ≤ cos ψᵢ` for
-a unit body-frame sensor axis `eᵢ`, a unit inertial heading `h` and the body-to-inertial
-rotation matrix `R(q)` of equation (3)). -/
+control with nonconvex constraints: an explicit reference governor approach*, IEEE Transactions on
+Automatic Control 65(8) (2020), 3677–3684, doi:10.1109/TAC.2019.2951303 (read in
+arXiv:1905.00387v1; numbering of v1), Section III, equation (7) (exclusion cone
+`hᵀ R(q) eᵢ ≤ cos ψᵢ` for a unit body-frame sensor axis `eᵢ`, a unit inertial heading `h` and the
+body-to-inertial rotation matrix `R(q)` of equation (3)). -/
 def attitudeKeepOut (nb ns : Fin 3 → ℝ) (θ : ℝ) : Set (Matrix (Fin 3) (Fin 3) ℝ) :=
   {R | R ∈ specialOrthogonalGroup (Fin 3) ℝ ∧ ns ⬝ᵥ R *ᵥ nb ≤ Real.cos θ}
 
@@ -359,8 +368,9 @@ rotation matrix `R(q)` (`QuaternionRotation.rotMatrix`, the matrix of `v ↦ q v
 `n_sᵀ R(q) n_b ≤ cos θ_ko`, as a subset of the quaternions `ℍ ≅ ℝ⁴`.
 
 Source: M. M. Nicotra, D. Liao-McPherson, L. Burlion and I. V. Kolmanovsky, *Spacecraft attitude
-control with nonconvex constraints: an explicit reference governor approach*,
-arXiv:1905.00387v1 (2019), Section III, equations (3) and (7). -/
+control with nonconvex constraints: an explicit reference governor approach*, IEEE Transactions on
+Automatic Control 65(8) (2020), 3677–3684, doi:10.1109/TAC.2019.2951303 (read in
+arXiv:1905.00387v1; numbering of v1), Section III, equations (3) and (7). -/
 def attitudeKeepOutQuat (nb ns : Fin 3 → ℝ) (θ : ℝ) : Set ℍ :=
   {q | ‖q‖ = 1 ∧ ns ⬝ᵥ QuaternionRotation.rotMatrix q *ᵥ nb ≤ Real.cos θ}
 
