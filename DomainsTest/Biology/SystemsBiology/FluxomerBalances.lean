@@ -81,6 +81,10 @@ private theorem cold_rates : exchange.fluxomer (fun _ => 12) coldFraction =
   rw [read_id, read_id]
   by_cases hs : s = (fun _ => false) <;> by_cases ht : t = (fun _ => false) <;>
     simp [Pi.single_apply, cold, coldFraction, hs, ht]
+  · rfl
+  · exact fun h => ht (congrArg Prod.snd h)
+  · exact fun h => hs (congrArg Prod.fst h)
+  · exact fun h => hs (congrArg Prod.fst h)
 
 example : exchange.IsotopomerBalance (fun _ => 12) coldFraction := by
   classical
