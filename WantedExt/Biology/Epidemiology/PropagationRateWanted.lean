@@ -90,8 +90,10 @@ The state is `(x, y) ∈ ℝⁿ × ℝᵐ` (`m ≥ 1`) with the Euclidean norm, 
 immigration rate (`inflow`) and `p` the proportions of immigrants entering each compartment; the
 source takes `f`, `g` of class `C^r`, `r ≥ 1`, which is assumed here as `C¹`. The source's standing
 assumptions on `Π` and `p` (`pₖ ≥ 0`, `∑ pₖ = 1` and `∑ⱼ p_{n+j} > 0`, so that infectives
-immigrate) are neither assumed nor needed by this statement, which therefore holds for every `Π`
-and `p`.
+immigrate) and its assumptions (C1) and (C2) on `f` and `g` (the disease-free hyperplane is
+invariant, and the disease-free subsystem has an asymptotically stable equilibrium) are neither
+assumed nor needed by this statement, which therefore holds for every `Π`, `p`, `f` and `g` of
+class `C¹`.
 
 Let `p*` (`pStar`) be an equilibrium of `X`, and let `A` be the Jacobian of `X` at `p*`. Its
 eigenvalues, listed with multiplicity as the roots of the characteristic polynomial over `ℂ`, are
@@ -100,7 +102,9 @@ a real `λ₁ < 0` (`lam₁`) together with eigenvalues of real part `< λ₁`, 
 a simple, real leading eigenvalue. Let `v₁ = (a₁, …, aₙ, b₁, …, bₘ)` be a unit eigenvector of `A`
 for `λ₁` with last disease component `bₘ > 0`. Let `u = (0, …, 0, u₁, …, uₘ)` with `uⱼ ≥ 0` and
 `∑ uⱼ² = 1`, a unit vector orthogonal to the disease-free hyperplane `{y = 0}`
-(`diseaseDirection u`).
+(`diseaseDirection u`). The conclusion does not need `uⱼ ≥ 0` or `∑ uⱼ² = 1` (the limit
+is `s ⟨v₁, u⟩` for every `u`); they are kept, named `_hu₀` and `_hu₁`, because the source and the
+page assume them of `u`.
 
 Forward solutions are integral curves of `X` on `[0, ∞)`; since `X` is `C¹` they are unique, so
 neither the half-basins nor the conclusion depends on the choice of the solution through a point.
@@ -114,17 +118,20 @@ Then along the solution `φ_{p₀}` from every `p₀ ∈ ℬ₊`, the propagatio
 `X^u(φ_{p₀}(t)) = ⟨X, u⟩ / ‖X‖` tends to `u₁ b₁ + ⋯ + uₘ bₘ` as `t → ∞`, and along the solution
 from every `p₀ ∈ ℬ₋` it tends to `-(u₁ b₁ + ⋯ + uₘ bₘ)`.
 
-Source: S. Guarello, N. González, I. Flores and P. Aguirre, "A geometric approach to the impact
+Source: S. Guarello, P. Aguirre and I. Flores, "Quantifying the spread of communicable diseases
+with immigration of infectious individuals", arXiv:2308.01988v1 (2023),
+https://doi.org/10.48550/arXiv.2308.01988: the system (2) and assumption (C3) in Section 2, the
+propagation rate (6) and (8) in Section 3.1, and Lemma 1 (which fixes the local basin
+`B = B(p*) ∩ V` for a sufficiently small neighbourhood `V` of `p*`), Definition 1 and Theorem 1 in
+Section 6. The equation, section and statement numbers are those of arXiv v1. The published
+version, S. Guarello, N. González, I. Flores and P. Aguirre, "A geometric approach to the impact
 of immigration of people infected with communicable diseases", Mathematical Biosciences 378
-(2024), 109320, https://doi.org/10.1016/j.mbs.2024.109320 (preprint arXiv:2308.01988,
-https://doi.org/10.48550/arXiv.2308.01988): the system (2), assumption (C3) and the propagation
-rate (6), (8) in Sections 2 and 3, and Definition 1 and Theorem 1 in Section 6. The source defines
-the half-basins inside a local basin `B(p*) ∩ V` for a sufficiently small neighbourhood `V` of
-`p*` and for a fixed large time `τ`; this statement uses the whole basin of `p*` and "for some
-`τ`", which is equivalent since a convergent solution stays in `V` from some time on and the
-sign condition does not depend on a time shift. The source does not describe the strong stable
-manifold by an exponential rate; `ConvergesStrongly` is that description in the spectral gap
-`Re λ₂ < λ₁`. -/
+(2024), 109320, https://doi.org/10.1016/j.mbs.2024.109320, is not cited by number. The source
+defines the half-basins inside the local basin `B` and for a fixed large time `τ`; this statement
+uses the whole basin of `p*` and "for some `τ`", which is equivalent since a convergent solution
+stays in `V` from some time on and the sign condition does not depend on a time shift. The source
+does not describe the strong stable manifold by an exponential rate; `ConvergesStrongly` is that
+description in the spectral gap `Re λ₂ < λ₁`. -/
 public theorem_wanted asymptotic_propagation_rate
     {n m : ℕ} [NeZero m] (inflow : ℝ) (p : Fin n ⊕ Fin m → ℝ)
     (f : State n m → Fin n → ℝ) (g : State n m → Fin m → ℝ)
@@ -138,7 +145,7 @@ public theorem_wanted asymptotic_propagation_rate
     (v₁ : State n m)
     (hv₁ : fderiv ℝ (immigrationField inflow p f g) pStar v₁ = lam₁ • v₁) (hnorm : ‖v₁‖ = 1)
     (hb : 0 < v₁ (Sum.inr ⟨m - 1, Nat.sub_lt (Nat.pos_of_neZero m) Nat.one_pos⟩))
-    (u : Fin m → ℝ) (hu₀ : ∀ j, 0 ≤ u j) (hu₁ : ∑ j, u j ^ 2 = 1) :
+    (u : Fin m → ℝ) (_hu₀ : ∀ j, 0 ≤ u j) (_hu₁ : ∑ j, u j ^ 2 = 1) :
     (∀ p₀ ∈ halfBasinPos (immigrationField inflow p f g) pStar lam₁
         (Sum.inr ⟨m - 1, Nat.sub_lt (Nat.pos_of_neZero m) Nat.one_pos⟩),
       ∀ γ : ℝ → State n m,
