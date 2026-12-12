@@ -8,20 +8,16 @@ $$
 h(U)=h(V)\qquad\text{and}\qquad (|h(X_1)|,\ldots,|h(X_d)|)\in S.
 $$
 
-Constants may occur arbitrarily often, and substitutions may map unknowns to the empty word. The statement concerns one equation and imposes no regular-language constraints on the substituted words. It makes no claim for more than two unknowns and asserts no complexity bound.
+Constants may occur arbitrarily often. Following the graph's convention for [semilinear length satisfiability](semilinear-length-satisfiability.md), substitutions may map unknowns to the empty word. The statement concerns one equation and imposes no regular-language constraints on the substituted words. It makes no claim for more than two unknowns and asserts no complexity bound.
 
 ## Depends on
 
 - [Semilinear length satisfiability for a word equation](semilinear-length-satisfiability.md)
 - [Quadratic, regular and regular-ordered word equations](../../word-equations-with-length/restricted-classes-of-word-equations.md)
 
-## Proof depends on
-
-None.
-
 ## Expansion
 
-The published abstract says that the proof recasts the problem as halfspace reachability in the matrix semigroup $\mathrm{SA}(n,\mathbb N)$. No stronger matrix-reachability or complexity claim is part of the statement above.
+The source recasts the constrained problem as halfspace reachability in the matrix semigroup $\mathrm{SA}(n,\mathbb N)$. To expand the proof, identify the matrices and initial data associated with an equation, state the equivalence between a successful reachability instance and an admissible length vector, and isolate the decision result for the two-unknown quadratic case. A decision method for these instances would not by itself give a procedure for arbitrary matrix-semigroup reachability. No complexity bound is part of the statement above.
 
 ## Sources
 

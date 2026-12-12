@@ -1,6 +1,6 @@
 # Semilinear length satisfiability for a word equation
 
-Let $A$ be a nonempty finite alphabet and let $U=V$ be a single word equation whose distinct unknowns, in a fixed order, are $X_1,\ldots,X_d$. A substitution $h$ fixes every letter of $A$ and assigns a word of $A^*$, possibly empty, to each unknown.
+Let $A$ be a nonempty finite alphabet and let $U=V$ be a single word equation whose distinct unknowns, in a fixed order, are $X_1,\ldots,X_d$. Following the graph's [free-monoid convention for word equations with length constraints](../../word-equations-with-length/length-and-regular-constraints.md), a substitution $h$ fixes every letter of $A$ and assigns a word of $A^*$, possibly empty, to each unknown.
 
 A **semilinear length constraint** is a set $S\subseteq\mathbb N^d$ supplied as a finite union of linear sets. A linear set has a base vector $b\in\mathbb N^d$ and finitely many period vectors $p_1,\ldots,p_k\in\mathbb N^d$, and consists of the vectors
 
