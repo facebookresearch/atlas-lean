@@ -2,19 +2,13 @@
 
 A subset $\Gamma \subseteq X \times Y$ is $c$-cyclically monotone if no finite cyclic permutation of targets reduces the sum of transport costs, providing the geometric optimality condition for supports of Kantorovich transport plans.
 
-Let $X$ and $Y$ be nonempty sets and let $c : X \times Y \to \mathbb{R}$ be a cost function. A subset $\Gamma \subseteq X \times Y$ is **$c$-cyclically monotone** if for every integer $N \ge 1$, every $N$-tuple of pairs $(x_1, y_1), \dots, (x_N, y_N) \in \Gamma$, and every permutation $\sigma$ of $\{1, \dots, N\}$ (equivalently, for the single cyclic shift $y_{N+1} := y_1$),
+Let $X$ and $Y$ be nonempty types and let $c : X \times Y \to \mathbb{R}$ be a cost function. A subset $\Gamma \subseteq X \times Y$ is $c$-**cyclically monotone** if for every integer $N \ge 1$, every $N$-tuple of pairs $(x_1, y_1), \dots, (x_N, y_N) \in \Gamma$, and every permutation $\sigma$ of $\{1, \dots, N\}$ (equivalently, for the single cyclic shift $y_{N+1} := y_1$),
 
 $$
 \sum_{i=1}^N c(x_i, y_i) \le \sum_{i=1}^N c\bigl(x_i, y_{\sigma(i)}\bigr).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Pairs may repeat. In Lean, $N$ is a natural number with $1 \le N$, the tuple is $p : \mathrm{Fin}\,N \to X \times Y$, and permutations act on $\mathrm{Fin}\,N = \{0, \dots, N-1\}$; index $i$ corresponds to the pair $(x_{i+1}, y_{i+1})$.
 
 ## Sources
 
