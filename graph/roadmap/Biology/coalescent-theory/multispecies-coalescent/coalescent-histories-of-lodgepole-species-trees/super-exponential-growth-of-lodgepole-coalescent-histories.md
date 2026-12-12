@@ -24,19 +24,17 @@ $$
 
 Equivalently, $h_n=\sum_{\bar a\in V_n}\prod_{i=1}^n a_i$ over integer vectors with $a_1=2$ and $2\le a_i\le a_{i-1}+1$, and $h_n$ is the number of indecomposable histoires d'Hermite of size $n+1$. The first values are $h_1=2$, $h_2=10$.
 
-**Corollary (growth in the number of taxa).** For odd $m$, $h_{(m-1)/2}\sim m!!\sim\sqrt2\,\big(\sqrt{(m+1)/e}\big)^{m+1}$. So, unlike caterpillar species trees, whose matching histories grow exponentially (Catalan numbers), some species-tree families have super-exponentially many coalescent histories.
+**Corollary (growth in the number of taxa).** For odd $m$, $h_{(m-1)/2}\sim m!!\sim\sqrt2\,\big(\sqrt{(m+1)/e}\big)^{m+1}$. For every real $b$, $h_n\ge b^{m}$ for all large $n$, where $m=2n+1$ is the number of taxa of $\lambda_n$: the number of matching coalescent histories of the lodgepole trees grows faster than every exponential in the number of taxa. By contrast, the caterpillar species tree with $k+1$ taxa has the Catalan number $c_k$ of matching coalescent histories.
 
-**Corollary (spread across topologies).** Let $R(m)=h_m^+/h_m^-$ be the ratio of the largest to the smallest number of matching coalescent histories among $m$-taxon species trees. For odd $m\ge7$,
+**Corollary (spread across topologies).** Let $R(m)=h_m^+/h_m^-$ be the ratio of the largest to the smallest number of matching coalescent histories among $m$-taxon species trees, taken over the rooted binary trees drawn in the plane. For odd $m\ge7$,
 
 $$
-R(m)\ge\left(\frac{\sqrt{m-1}}{4\sqrt e}\right)^{m},
+R(m)\ge\left(\frac{\sqrt{m-1}}{4\sqrt e}\right)^{m}.
 $$
 
-improving the earlier bound of order $m\sqrt m$.
+## Remarks
 
-## Depends on
-
-- [The multispecies coalescent](../gene-tree-prob.md)
+The source's claims beyond the statement above. It says that "grows faster than exponentially in the number of taxa $m$" (Corollary 1, Section 3). On the ratio of Corollary 2 it recalls that Rosenberg (2007) obtained a lower bound "greater than a constant multiple of" $\sqrt{\pi/32}\,\big[(5m-12)/(4m-\sqrt6)\big]^m \sqrt m$ and says "Here we improve substantially upon this lower bound" (Introduction). Matching coalescent histories do not depend on the labels of the species tree, and exchanging the two children of a node carries the histories of one drawing to those of the other, so the extremes over drawings in the plane are the extremes over rooted binary trees; this invariance is not part of the statement above.
 
 ## Expansion
 
