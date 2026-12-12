@@ -9,11 +9,11 @@ Then:
 - the inclusion $C([0,T],E)\to D([0,T],E)$, with the uniform metric on $C([0,T],E)$, is $1$-Lipschitz and a topological embedding;
 - for each $t\in[0,T]$ the evaluation $\pi_t(x)=x(t)$ is Borel measurable, and $\pi_t$ is continuous at every $x$ that is continuous at $t$ (in particular $\pi_0$ and $\pi_T$ are continuous).
 
-For $E=\mathbb R$ with $r(a,b)=|a-b|$ this is the [Skorokhod space of real paths](skorokhod-space-d-0-t-with-j1-metric.md).
+For $E=\mathbb R$ with $r(a,b)=|a-b|$ this gives the [real-valued $J_1$ distance between real paths](real-j1-distance.md).
 
 ## Depends on
 
-- [Skorokhod space D[0,T] with J1 metric](skorokhod-space-d-0-t-with-j1-metric.md)
+- [Time changes on a compact interval](time-changes-on-a-compact-interval.md)
 
 ## Proof depends on
 
