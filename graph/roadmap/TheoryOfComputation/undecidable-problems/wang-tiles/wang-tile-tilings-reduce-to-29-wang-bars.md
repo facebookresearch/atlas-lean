@@ -8,7 +8,7 @@ $$
 T \text{ tiles the plane} \quad\Longleftrightarrow\quad B(T) \text{ tiles the plane}.
 $$
 
-Both tilings use translations only, without rotations or reflections, and require colors to agree along every shared unit edge. The $29$ counts permitted bar types, not the translated copies used in a tiling: the construction has one encoder type, seven types that assemble into a selector, one aligner type, four linker types, eight first-group filler types and eight second-group filler types. Their lengths and colors depend effectively on $T$; in particular the encoder has length $n(2m+1)$.
+Both tilings use translations only, without rotations or reflections, and require colors to agree along every shared unit edge. The $29$ counts permitted bar types, not the translated copies used in a tiling: the construction has one encoder type, seven types that assemble into a selector, one aligner type, four linker types, eight first-group filler types and eight second-group filler types. Every left and right side in $B(T)$ is colored by one of the four fixed colors $\{0,x,y,z\}$, independently of $T$. The bars' other colors and their lengths depend effectively on $T$; in particular the encoder has length $n(2m+1)$.
 
 The source states the construction for an arbitrary finite tile set, but its displayed lengths and indexing use $n,m \ge 1$. The statement above therefore excludes the empty tile set. This corrected form is enough for the reduction: the empty set is a single, trivially negative instance, so decidability on all nonempty inputs would decide the unrestricted tiling problem as well.
 
