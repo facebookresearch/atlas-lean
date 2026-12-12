@@ -20,7 +20,13 @@ $$\operatorname{var}(A_d) \ge \frac{8\operatorname{var}(\epsilon)}{1 - K}.$$
 
 ## Depends on
 
-- [Proportionality coefficient and its identities](proportionality-coefficient-and-its-identities.md)
+- [Proportionality](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality.md)
+
+## Proof depends on
+
+- [Proportionality coefficient as scaled log-ratio variance](proportionality-coefficient-and-its-identities.md)
+- [One add proportionality](../../../../../Probability/moments/proportionality-of-log-amounts/one-add-proportionality.md)
+- [Proportionality variance ratio formula](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-variance-ratio-formula.md)
 
 ## Expansion
 
