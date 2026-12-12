@@ -97,10 +97,8 @@ theorem exists_countable_subfamily_iUnion_intervals {ι : Type*} (I : ι → Set
 is an interval of the real line containing two distinct points, then $\bigcup_j I_j$ belongs
 to the Borel σ-algebra, even when the indexing set is uncountable.
 
-Source: derived here from the countable-subfamily theorem. For a related exercise about the
-Lebesgue measurability of a union of unit-radius closed intervals centered on a Lebesgue
-measurable set, see Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6, Exercise
-4.18, p. 41.
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.18, p. 41.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem measurableSet_iUnion_nontrivial_intervals {ι : Type*} (I : ι → Set ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hn : ∀ i, (I i).Nontrivial) : MeasurableSet (⋃ i, I i) := by
@@ -110,9 +108,8 @@ theorem measurableSet_iUnion_nontrivial_intervals {ι : Type*} (I : ι → Set �
 /-- **A union of degenerate closed intervals need not be Borel.** There exists a subset $S$
 of the real line such that $\bigcup_{x\in S}[x,x]$ is not Borel measurable.
 
-Source: derived here by writing a Vitali set as a union of singletons. For the nonmeasurable
-set, see Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.4, proof of Theorem
-4.16, pp. 35–36.
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.4, proof
+of Theorem 4.16, pp. 35–36.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_not_measurableSet_biUnion_singleton_intervals :
     ∃ S : Set ℝ, ¬MeasurableSet (⋃ x ∈ S, Icc x x) := by
