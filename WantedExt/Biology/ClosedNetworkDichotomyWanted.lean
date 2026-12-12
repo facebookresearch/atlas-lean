@@ -93,9 +93,10 @@ theorem_wanted boundedTreeChild_one_simplicial_witness :
     IsClosedClass (simplicial ∩ boundedTreeChild 1) ∧
       (simplicial ∩ boundedTreeChild 1 : Set Network) ⊂ boundedTreeChild 1
 
-/-- For each bound `k ≥ 2`, the largest closed subclass of bounded tree-child
-networks consists of the galled trees with that bound. Its limiting fraction
-is `2^k k!/(2k)!`, the reciprocal of `(2k−1)!!`.
+/-- For each bound `k ≥ 2`, the class of tree-child networks with at most `k`
+reticulations is not closed under restriction. Its largest closed subclass consists
+of the galled trees with that bound, whose limiting fraction is `2^k k!/(2k)!`,
+the reciprocal of `(2k−1)!!`.
 
 Source: Fuchs and Steel, <https://arxiv.org/abs/2506.23223v3>, proof of Proposition 4.6, (8). -/
 theorem_wanted boundedTreeChild_galled_witness (k : ℕ) (hk : 2 ≤ k) :

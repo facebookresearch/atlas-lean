@@ -138,8 +138,8 @@ theorem finite_below {C : Set Network} (hC : HasVertexBound C) (n : ℕ) :
   let _ : Finite (below C n) := Finite.of_injective _ hInj
   exact Set.toFinite _
 
-/-- If the ambient class is not closed, it is tight exactly when its largest
-closed subclass has vanishing relative size.
+/-- For an ambient class satisfying (P1) and (P2) but not itself closed,
+tightness is equivalent to its largest closed subclass having vanishing relative size.
 
 Derived here by bounding the proportion of each closed subclass by that of the
 closed core, using the finite slices supplied by (P2).
