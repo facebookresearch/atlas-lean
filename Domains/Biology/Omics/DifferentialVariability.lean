@@ -49,27 +49,17 @@ open Domains.Biology.Omics.ResidualOverdispersion
 
 namespace Domains.Biology.Omics.DifferentialVariability
 
-/-- **Residual over-dispersion regression and the differential variability test.** Let `X_ij`
-be the count of gene `i` in cell `j`, with
-`X_ij ∣ μ_i, φ_j, ν_j, ρ_ij ∼ Poisson(φ_j ν_j μ_i ρ_ij)`, `ν_j ∼ Gamma(1/θ, 1/(s_j θ))` and
-`ρ_ij ∼ Gamma(1/δ_i, 1/δ_i)` (shape, rate), where `μ_i > 0` is the mean expression of gene `i`,
-`φ_j`, `s_j` are cell normalization factors, `θ` is the global technical noise and `δ_i > 0` the
-biological over-dispersion. Under the regression prior `μ_i ∼ log-N(0, s_μ²)`,
-`log δ_i = f(μ_i) + ε_i`, `ε_i ∼ t_η(0, σ²)` for an integer number of degrees of freedom `η ≥ 1`,
-with trend
-`f(μ) = α₀ + α₁ log μ + ∑_{l=1}^{L} β_l exp(-½ ((log μ - m_l)/h_l)²)` (fixed centres `m_l` and
-widths `h_l`), `β ∣ σ² ∼ N(m_β, σ² V_β)` and `σ² ∼ Inv-Gamma(a_σ², b_σ²)`, the residual
-over-dispersion is `ε_i = log δ_i - f(μ_i)`: positive when gene `i` varies more than the trend
-predicts at its mean. For two populations `A`, `B`,
-`log₂(δ_i^A / δ_i^B) = log₂(e) [(f^A(μ_i^A) - f^B(μ_i^B)) + (ε_i^A - ε_i^B)]`, a mean
-contribution plus a residual change.
+/-- **Differential variability decision rule.** Let `Q` be a measure on pairs `(u, v)` of real
+numbers and let the tolerance `ψ₀` and threshold `α_R` be real. Put `π = Q.real {u - v > 0}`,
+where `Q.real` gives an event's mass as a real number, with infinite mass sent to zero. The rule
+holds exactly when `Q.real {|u - v| > ψ₀} > α_R` if `ψ₀ ≠ 0`, and when
+`2 max{π, 1 - π} - 1 > α_R` if `ψ₀ = 0`. Neither finiteness nor absence of ties is assumed; at
+negative tolerance the tail event is the whole space. In the test, `Q` is the joint posterior
+probability law of the two residual over-dispersions and `ψ₀ ≥ 0`. The threshold is supplied.
 
-For the posterior law `Q` of `(ε_i^A, ε_i^B)` given the data, a tolerance `ψ₀` and a threshold
-`α_R`, gene `i` is called differentially variable when `ψ₀ ≠ 0` and
-`Q(|ε_i^A - ε_i^B| > ψ₀) > α_R`, or when `ψ₀ = 0` and `2 max{π_i, 1 - π_i} - 1 > α_R` with
-`π_i = Q(ε_i^A - ε_i^B > 0)`. The test uses `ψ₀ ≥ 0`, with `α_R` calibrated to a target
-expected false discovery rate; the rule is defined for every real `ψ₀` and `α_R`, and for a
-negative `ψ₀` the tail branch reads the total mass of `Q`. -/
+Source: Eling et al., *Correcting the mean-variance dependency for differential variability testing
+using single-cell RNA sequencing data*, Cell Systems 7(3) (2018), STAR Methods, Equations 34–35,
+https://doi.org/10.1016/j.cels.2018.06.011, for the positive- and zero-tolerance rules. -/
 def IsDifferentiallyVariable (Q : Measure (ℝ × ℝ)) (ψ₀ αR : ℝ) : Prop :=
   if ψ₀ = 0 then αR < signStatistic Q else αR < tailProb Q ψ₀
 
