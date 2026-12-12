@@ -1,6 +1,6 @@
 # Marked-block reduction to deterministic Büchi transducer equivalence
 
-Let $A_R$ and $A_S$ be deterministic transducers with disjoint state sets for finite-word relations $R$ and $S$ on two tapes over common alphabets. Assume the marked-word normal form from [finite-word intersection emptiness](deterministic-finite-transducer-intersection-emptiness.md): every pair of finite words, after appending a marker $\#$ on each tape, takes its transducer to its accepting or rejecting outcome state, after both markers have been read.
+Let $A_R$ and $A_S$ be deterministic transducers with disjoint state sets for finite-word relations $R$ and $S$ on two tapes over common alphabets, both in the marked-word normal form stated on [finite-word intersection emptiness](deterministic-finite-transducer-intersection-emptiness.md).
 
 Construct two [deterministic Büchi transducers](deterministic-buchi-transducer.md) $B_R$ and $B_S$. Both use the disjoint union of the finite transition structures, reading letters from the original alphabet on each tape together with $\#$. From an accepting outcome of either finite transducer, an empty-label transition restarts that same transducer; from a rejecting outcome it starts the other transducer. Both Büchi transducers designate the accepting outcome of $A_R$ and the rejecting outcomes of both $A_R$ and $A_S$ as Büchi states. Only the start state differs: $B_R$ starts in $A_R$ and $B_S$ in $A_S$.
 
