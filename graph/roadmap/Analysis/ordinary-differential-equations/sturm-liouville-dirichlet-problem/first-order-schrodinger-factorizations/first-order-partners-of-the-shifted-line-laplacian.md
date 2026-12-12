@@ -3,8 +3,11 @@
 On $L^2(\mathbb R)$ fix $\kappa>0$ and $H_0=-d^2/dx^2+\kappa^2$ on $H^2(\mathbb R)$. Consider real $C^1$ coefficients $\phi$ on the whole line such that the factors $A=-d/dx+\phi$ and $A^*=d/dx+\phi$ satisfy $H_0=AA^*$. There are two possibilities for the reversed product $H_1=A^*A$:
 
 - For $\phi\equiv\kappa$ or $\phi\equiv-\kappa$, one has $H_1=H_0$.
-- Otherwise there is an $h\in\mathbb R$ with $\phi(x)=-\kappa\tanh(\kappa(x-h))$, and
-  $$H_1=-\frac{d^2}{dx^2}+\kappa^2-2\kappa^2\operatorname{sech}^2(\kappa(x-h)).$$
+- Otherwise there is an $h\in\mathbb R$ with $\phi(x)=-\kappa\tanh(\kappa(x-h))$. The reversed product is then
+
+$$
+H_1=-\frac{d^2}{dx^2}+\kappa^2-2\kappa^2\operatorname{sech}^2(\kappa(x-h)).
+$$
 
 Every coefficient listed gives such a factorization. In every case $D(A)=D(A^*)=H^1(\mathbb R)$ and $D(AA^*)=D(A^*A)=H^2(\mathbb R)$.
 

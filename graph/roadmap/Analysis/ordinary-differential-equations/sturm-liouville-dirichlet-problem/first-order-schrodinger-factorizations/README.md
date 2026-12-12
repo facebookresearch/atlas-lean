@@ -1,4 +1,4 @@
-# First-order Schrödinger factorizations
+# First-order factorizations of Schrödinger operators
 
 These pages describe first-order differential factors of one-dimensional Schrödinger operators, their reversed products and their domains.
 
