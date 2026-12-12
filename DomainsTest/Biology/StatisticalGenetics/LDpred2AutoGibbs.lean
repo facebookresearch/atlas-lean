@@ -72,7 +72,9 @@ example : reportedPIP (K := 1) ![1 / 2, 1] (fun _ => 3) 1 (fun _ => 0) = 2 / 3 �
     have h₁ : SpikeSlab.inclusion 1 3 1 0 = 1 := by
       rw [SpikeSlab.inclusion_eq_inv_one_add_odds zero_lt_one le_rfl _ _ one_ne_zero]
       simp
-    norm_num [reportedPIP, Fin.sum_univ_two, h₀, h₁]
+    change (∑ t : Fin 2, SpikeSlab.inclusion (![1 / 2, 1] t) 3 1 0) / 2 = 2 / 3
+    rw [Fin.sum_univ_two]
+    norm_num [h₀, h₁]
   · norm_num [inclusionFrequency, Finset.univ_fin2, Finset.filter_insert, Finset.filter_singleton]
 
 -- Each column LD score is 1 + (1/2)², not one, and not the mean of its squared entries.
@@ -99,4 +101,6 @@ example : predictiveInterval (K := 1) !![(1 : ℝ)] (fun _ => ![1]) ![![3], ![-1
   have hs := (Tuple.comp_sort_eq_comp_iff_monotone (f := ![(3 : ℝ), -1]) (σ := σ)).2
     (hswap.symm ▸ hmono)
   rw [hswap] at hs
-  norm_num [predictiveInterval, hx, ← hs]
+  have lo : ![(3 : ℝ), -1] (Tuple.sort ![(3 : ℝ), -1] 0) = -1 := congrFun hs.symm 0
+  have hi : ![(3 : ℝ), -1] (Tuple.sort ![(3 : ℝ), -1] 1) = 3 := congrFun hs.symm 1
+  norm_num [predictiveInterval, hx, lo, hi]
