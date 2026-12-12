@@ -21,4 +21,4 @@ Attach the order comparison for a homomorphism, $o(f(g))\mid o(g)$, as used in M
 
 ## Sources
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 2, Example 2.10(a), p. 36.
+Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 2, Example 2.10(a), p. 36. Milne proves the order statements for the displayed presentation without using the free-product description.
