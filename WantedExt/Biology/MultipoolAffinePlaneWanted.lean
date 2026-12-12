@@ -26,7 +26,8 @@ namespace WantedExt.Biology.MultipoolAffinePlaneWanted
 
 open WantedExt.Biology.MultipoolFalsePositiveWanted
 
-/-- The pool `P(l, m)` of the grid arrangement `X`, with `l : Fin n` and the slope
+/-- The pool `P(l, m)` for an arrangement `X : Fin n × Fin n ≃ Fin (n ^ 2)` of the `n ^ 2`
+samples in an `n × n` grid (`X (i, j)` is the sample `X_{i,j}`), with `l : Fin n` and the slope
 `m : Option (Fin n)`, where `none` stands for the slope `∞`. For `m = some m'` it is the sloped
 line `{X_{j, (l + m' j) mod n} : j = 0, …, n - 1}`, that is, the samples `X (a, b)` with
 `b = (l + m' * a) % n`. For `m = none` it is the column `{X_{l, j} : j = 0, …, n - 1}`, that is,
@@ -44,11 +45,10 @@ def slopedPool {n : ℕ} (X : Fin n × Fin n ≃ Fin (n ^ 2)) (l : Fin n) :
     (Finset.univ.filter fun p : Fin n × Fin n => p.1 = l).map X.toEmbedding
 
 /-- **Affine-plane multipool for prime pool size.** Let `n` be prime, arrange `N = n ^ 2`
-samples in an `n × n` grid by `X`, and let `e` enumerate the `n (n + 1)` index pairs `(l, m)` with
-`l : Fin n` and `m : Option (Fin n)`, where `none` stands for the slope `∞`. Then the pools
-`P(l, m)` of `slopedPool`, over all `l` and all slopes `m ∈ ℤ_n ∪ {∞}`, form an
-`(n ^ 2, n, n + 1)`-multipool in the sense of `IsMultipool`. The enumeration `e` is arbitrary;
-whether a family of pools is a multipool does not depend on how its members are listed.
+samples in an `n × n` grid by `X`, and let `e` be any enumeration of the `n (n + 1)` index pairs
+`(l, m)` with `l : Fin n` and `m : Option (Fin n)`, where `none` stands for the slope `∞`. Then
+the pools `P(l, m)` of `slopedPool`, over all `l` and all slopes `m ∈ ℤ_n ∪ {∞}`, form an
+`(n ^ 2, n, n + 1)`-multipool in the sense of `IsMultipool`.
 
 Source claims: "Let $n$ be a prime number and let $N = n^2$. Then, there exists a
 $(N, n, k)$-multipool for $k = (n+1)$, and consequently also for every smaller $k$. This
@@ -66,11 +66,9 @@ theorem_wanted isMultipool_slopedPool_of_prime (n : ℕ) (hn : n.Prime)
 
 /-- **Affine-plane multipool from any `k` slopes.** Let `n` be prime, arrange `N = n ^ 2` samples
 in an `n × n` grid by `X`, and let `S` be a set of `k` slopes in `ℤ_n ∪ {∞}`, where `none` stands
-for the slope `∞`. Enumerate the pairs `(l, m)` with `l : Fin n` and `m ∈ S` by `e`. Then the
-pools `P(l, m)` of `slopedPool`, over all `l` and the slopes `m ∈ S`, form an
-`(n ^ 2, n, k)`-multipool in the sense of `IsMultipool`. The bound `k ≤ n + 1` of the source holds
-automatically, because `S` is a set of at most `n + 1` slopes. The enumeration `e` is arbitrary;
-whether a family of pools is a multipool does not depend on how its members are listed.
+for the slope `∞`. Let `e` be any enumeration of the pairs `(l, m)` with `l : Fin n` and `m ∈ S`.
+Then the pools `P(l, m)` of `slopedPool`, over all `l` and the slopes `m ∈ S`, form an
+`(n ^ 2, n, k)`-multipool in the sense of `IsMultipool`.
 
 Source claims: "Then, there exists a $(N, n, k)$-multipool for $k = (n+1)$, and consequently
 also for every smaller $k$." (Section 4, Theorem 3).
@@ -84,12 +82,11 @@ theorem_wanted isMultipool_slopedPool_of_prime_of_slopes (n : ℕ) (hn : n.Prime
     IsMultipool n k (fun j => slopedPool X (e j).1 (e j).2)
 
 /-- **Multiplicity-3 multipool for every pool size `n ≥ 2`.** Arrange `N = n ^ 2` samples in an
-`n × n` grid by `X`, and let `e` enumerate the pairs `(l, m)` with `l : Fin n` and `m` one of the
-three slopes `0`, `1` and `∞` (`none`). Then the pools `P(l, m)` of `slopedPool` form an
-`(n ^ 2, n, 3)`-multipool in the sense of `IsMultipool`: they are the lines of slope `0`, the
-periodically continued diagonals of slope `1` and the columns (slope `∞`). Here `n` need not be
-prime. The enumeration `e` is arbitrary; whether a family of pools is a multipool does not depend
-on how its members are listed.
+`n × n` grid by `X`, and let `e` be any enumeration of the pairs `(l, m)` with `l : Fin n` and
+`m` one of the three slopes `0`, `1` and `∞` (`none`). Then the pools `P(l, m)` of `slopedPool`
+form an `(n ^ 2, n, 3)`-multipool in the sense of `IsMultipool`: they are the lines of slope `0`,
+the periodically continued diagonals of slope `1` and the columns (slope `∞`). Here `n` need not
+be prime.
 
 Source claims: "Let $N = n^2$ and $n \geqslant 2$. Then there exists an $(N, n, 3)$-multipool,
 obtained by sampling along rows, columns, and all periodically continued south-west-to-north-east
