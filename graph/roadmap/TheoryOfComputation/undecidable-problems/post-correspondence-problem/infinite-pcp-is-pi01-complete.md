@@ -8,16 +8,20 @@ Instances are pairs $(h,g)$ of morphisms $h,g:A^*\to B^*$ of free monoids, and $
 
 The restriction follows Finkel, who defines the $\omega$-PCP for two $n$-tuples $(x_1, \dots, x_n)$ and $(y_1, \dots, y_n)$ of nonempty words (Section 3 of arXiv:1107.5886v1), that is, for nonerasing morphisms, while the linked definition page also allows erasing morphisms. Consequently $\omega\mathrm{PCP}$ for nonerasing instances is co-recursively enumerable but not recursively enumerable, while the [Post correspondence problem](pcp.md) itself is $\Sigma^0_1$-complete; both lie at the first level of the arithmetical hierarchy.
 
+The set of the theorem is the set $\omega\mathrm{PCP}_{\mathrm{ne}}$ of the page on [nonerasing instances](nonerasing-infinite-pcp-instances.md), which fixes the coding of instances by natural numbers; its membership in $\Pi^0_1$ and its $\Pi^0_1$-hardness are stated on two pages of their own, listed below.
+
 ## Depends on
 
 - [The infinite Post correspondence problem](the-infinite-post-correspondence-problem.md)
+- [Nonerasing instances of the infinite Post correspondence problem](nonerasing-infinite-pcp-instances.md)
 - [The arithmetical class $\Pi_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Co-recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 - [Recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
-None.
+- [The nonerasing infinite Post correspondence problem is in Π⁰₁](infinite-pcp-is-in-pi01.md)
+- [The nonerasing infinite Post correspondence problem is Π⁰₁-hard](infinite-pcp-is-pi01-hard.md)
 
 ## Expansion
 
