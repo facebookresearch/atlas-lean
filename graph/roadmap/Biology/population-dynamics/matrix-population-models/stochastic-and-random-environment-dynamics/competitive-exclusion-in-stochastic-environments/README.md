@@ -10,7 +10,6 @@
 - [Positive Mass](positive-mass.md)
 - [Minimum Density](minimum-density.md)
 - [Is Linear Noise Solution](is-linear-noise-solution.md)
-- [Competitive exclusion under linear environmental white noise](competitive-exclusion-linear-noise.md)
 - [Competitive exclusion persists under linear environmental white noise](stochastic-competitive-exclusion-with-linear-white-noise.md)
 - [Nonlinear environmental noise allows two species to coexist on one resource](coexistence-on-one-resource-under-nonlinear-noise.md)
 
