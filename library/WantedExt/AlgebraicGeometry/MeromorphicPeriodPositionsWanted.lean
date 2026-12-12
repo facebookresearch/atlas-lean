@@ -77,36 +77,6 @@ public def_wanted untiltPeriodPoleChart (p : ℕ) [Fact p.Prime]
 
 section GeneralFormalLattices
 
-/-- The lattice of a represented framed modification: for a prime $p$, a reductive group scheme $G$
-over a field $E$ with torsor descent `H` and pullback preservation `P` on $E$-spaces, a map
-$d : D \to X$ of $E$-spaces with a puncture `U`, a pole chart `Q` at `U` whose whole chart is
-strongly Noetherian, with algebraization `Aq`, fpqc torsor condition `Bq` along its completion,
-source frames `F`, the condition `h` that its parameter is a unit on the puncture and a completion
-comparison `C`, a meromorphic Hecke modification `M` with integral frames `left` and `right` of its
-two bundles on `Q`, and an $n$-dimensional representation $\rho$ of $G$: the image of the standard
-lattice $\widehat{\mathcal{O}}^n$ under the matrix of $\rho$ at the framed element of `M` is a
-lattice (finite projective, of full rank $n$ and bounded) in $\widehat{\mathcal{O}}[1/t]^n$, where
-$\widehat{\mathcal{O}}$ is the completion of the chart's coefficient ring along the divisor and $t$
-its formal parameter. -/
-public def_wanted representedFormalLattice (p : ℕ) [Fact p.Prime]
-    (E : Type) [Field E] (G : Over (Spec (.of E))) [GrpObj G]
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E)) G]
-    (H : ∀ W : ESpace p E, GroupDescent p E G W)
-    (P : PullbackPreservation p E G H)
-    {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
-    (Q : PoleChart p E d U)
-    (hQ : IsStronglyNoetherian p (wholePoleChart p E d U Q).pair)
-    (Aq : Algebraization p E G H Q.space)
-    (Bq : FpqcPreservesTorsors E G (completionBaseMap p E d U Q))
-    (F : SourceFrames p E G H P d U Q Aq)
-    (h : IsUnit (sectionMap p E Q.puncture.map Q.parameter))
-    (C : MeromorphicTorsorCompletion.CompletionComparison p E G H P d U Q Aq Bq F h)
-    (M : Hecke p E G H P d U)
-    (left : IntegralFrame p E G H d U Q (originalModification p E G H P d U M).left)
-    (right : IntegralFrame p E G H d U Q (originalModification p E G H P d U M).right)
-    (n : ℕ) (ρ : Representation E G n) :
-    RepresentedFormalLattice p E G H P d U Q Aq Bq F h C M left right n ρ
-
 end GeneralFormalLattices
 
 section SourcePeriods
