@@ -97,4 +97,30 @@ example : window 2 (1 / Real.log 9) folded openStrand [] = Icc (1/8) (3/8) := by
 example : pairMean (1/3) 1 (fun A B => if A 0 = B 0 then 0 else 1) = 4/9 := by
   norm_num [pairMean, siteMean]
 
+-- An algebraic crossover below zero is not a physical mixture. The actual quarter is.
+example : (1 / 4 : ℝ) ≤ ratioTV (1 / 2) 1 folded openStrand (1 / 4) [folded] := by
+  apply (badRatio_at_middle_endpoints folded openStrand [folded]
+    (by norm_num : 0 < (1 / 2 : ℝ)) (by norm_num : 0 < (1 : ℝ)) discordant).2
+  norm_num [crossover, counts.2.1, counts.2.2]
+
+-- At equality, an additional labeled state with the same signal does not remove the bound.
+example : (1 / 4 : ℝ) ≤ ratioTV 2 1 folded openStrand (1 / 4) [folded, openStrand] := by
+  exact (badRatio_at_middle_endpoints folded openStrand [folded, openStrand]
+    (by norm_num : 0 < (2 : ℝ)) (by norm_num : 0 < (1 : ℝ)) discordant).2 point.le
+
+-- The other physical endpoint, with crossover strictly above one.
+example : (1 / 4 : ℝ) ≤ ratioTV (1 / 2) 1 openStrand folded (3 / 4) [folded] := by
+  have hd : differences openStrand folded = 2 := by decide
+  have hj : pairedOnly openStrand folded = 0 := by decide
+  apply (badRatio_at_middle_endpoints openStrand folded [folded]
+    (by norm_num : 0 < (1 / 2 : ℝ)) (by norm_num : 0 < (1 : ℝ))
+    (by rw [hd]; decide)).1
+  norm_num [crossover, hd, hj]
+
+-- At two sites, one discordance in each direction has probability `2 * (2/9)^2`.
+example : pairMean (1 / 3) 2
+    (fun A B => if differences A B = 2 ∧ pairedOnly A B = 1 then 1 else 0) = 8 / 81 := by
+  rw [pairMean_discordant_counts (f := fun d j => if d = 2 ∧ j = 1 then 1 else 0)]
+  norm_num [MathlibExt.Probability.countMean]
+
 end DomainsTest.Biology.ComputationalBiology.SHAPECrossoverWindow
