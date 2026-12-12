@@ -100,13 +100,13 @@ def IsExtinctionSolution (r d : ℝ) (p : ℕ → ℕ → ℝ) : Prop :=
       p i j = deathWeightA r d i j * p (i - 1) j + deathWeightB r d i j * p i (j - 1)
         + birthWeight r d * p i (j + 1) + birthWeight r d * p (i + 1) j
 
-/-- **The total-size extinction probability solves the interior recursion.** For `r, d > 0` and
+/-- **The total-size power function solves the interior recursion.** For `r, d > 0` and
 `q = d / r`, the function `p i j = q ^ (i + j)` satisfies the first-step recursion for every
-`i, j ≥ 1`, for all positive rates. For `r > d` it is the extinction probability of the total
-size, a linear birth–death process with rates `r` and `d`, and the lower bound of the source's item
-3; for `r ≤ d` that probability is `1`, and for `r < d` this function can exceed `1`. Its boundary
-values are `q ^ j` and `q ^ i` on the axes, which equal `1` only at `q = 1` (at the origin they
-are always `1`), so it does not satisfy the boundary condition `p 0 j = 1`.
+`i, j ≥ 1`, for all positive rates. It is the comparison extinction probability of the total size,
+a linear birth–death process with rates `r` and `d`, for `r ≥ d` (at `r = d` it is the constant
+`1`); only `r > d` gives the nontrivial lower bound of Proposition 4.2(ii). For `r < d` the
+function can exceed `1` and is not a probability. Its axis values are `q ^ j` and `q ^ i`, so it
+satisfies the full boundary condition of `IsExtinctionSolution` if and only if `q = 1`.
 
 Derived here: the source obtains this function as the extinction probability of the total size and
 uses it as the lower bound; that it solves the recursion is verified here by direct computation.
@@ -136,7 +136,7 @@ theorem total_size_isRecursion {r d : ℝ} (hr : 0 < r) (hd : 0 < d) (i j : ℕ)
 at least one of two independent linear birth–death processes started from `i` and `j` plants dies
 out. That interpretation needs `r > d` (the critical endpoint also gives `1`).
 
-Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.2,
+Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
 Proposition 4.2, Eq. (4.5) (the bounds), and Proposition 4.5, Eqs. (4.17)–(4.19) (the upper bound
 by coupling). -/
 noncomputable def upperBound (q : ℝ) (i j : ℕ) : ℝ := q ^ i + q ^ j - q ^ (i + j)
