@@ -29,7 +29,10 @@ probability `S t` of an egg laid at `t - τ`, and on the first phase
 instead of from the recruitment of `τ` earlier.
 
 `BeeMiteParams` collects the parameters, `survival` is `S`, and
-`IsSolution` is the two-phase system with the source's initial conditions (4).
+`IsSolution` is the two-phase system with the source's initial data: the
+brood history on `[-τ, 0)`, the brood at time `0` from the source's item 7
+`B 0 = ∫_{-τ}^0 B₀`, and the equations as right derivatives on `[0, τ)` and
+on `[τ, ∞)`.
 Stability is stated directly over solutions: `LocallyAsymptoticallyStable`
 asks that solutions whose history and initial values are close to the
 equilibrium stay close and converge to it, `Unstable` is the failure of the
@@ -100,9 +103,11 @@ and parasitism of the brood to emerge as an adult at `t`. -/
 noncomputable def survival (B M : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.exp (-∫ s in (t - p.τ)..t, (p.db + p.αb * M s / (p.a + B s)))
 
-/-- The two-phase model of the source with its initial conditions (4): the
-history on `[-τ, 0]`, the equations on `(0, τ]`, where the maturation term is
-fed by the brood history, and the equations on `(τ, ∞)`. -/
+/-- The two-phase model of the source: the brood history on `[-τ, 0)` with
+the brood at time `0` given by item 7, the constant adult and mite history,
+and the equations as right derivatives on `[0, τ)`, where the maturation term
+is fed by the brood history, and on `[τ, ∞)`, where it is fed by the
+recruitment of `τ` earlier. -/
 structure IsSolution (B H M B₀ : ℝ → ℝ) : Prop where
   /-- The brood history is continuous and positive. -/
   history_continuous : ContinuousOn B₀ (Set.Icc (-p.τ) 0)
@@ -207,21 +212,6 @@ theorem_wanted positivity_and_bounds (p : BeeMiteParams) (B H M B₀ : ℝ → �
       ∀ ε > 0, ∀ᶠ t in atTop,
         B t + H t + M t ≤ max p.c 1 * p.r / min p.db (min p.dh p.dm) + ε
 
-/-- **Solutions exist and are unique** . For every admissible brood history
-and every admissible initial adult and mite population there is exactly one
-solution of the two-phase model.
-
-Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
-"Population dynamics of Varroa mite and honeybee", Ecol. Model. 440 (2021),
-109359, Section 2 and the standing assumptions of Section 3 (Section 2 of
-arXiv:2003.12089v2). -/
-theorem_wanted exists_unique_solution (p : BeeMiteParams) (B₀ : ℝ → ℝ)
-    (h₀ : ContinuousOn B₀ (Set.Icc (-p.τ) 0))
-    (hpos : ∀ t ∈ Set.Icc (-p.τ) 0, 0 < B₀ t) (h₁ m₁ : ℝ) (hh : 0 < h₁)
-    (hm : 0 ≤ m₁) :
-    ∃! BHM : (ℝ → ℝ) × (ℝ → ℝ) × (ℝ → ℝ),
-      p.IsSolution BHM.1 BHM.2.1 BHM.2.2 B₀ ∧ BHM.2.1 0 = h₁ ∧ BHM.2.2 0 = m₁
-
 /-- **The extinction equilibrium is stable** (Messan, Rodriguez Messan, Chen
 and DeGrandi-Hoffman, Theorem 3.2). The colony-extinction state `(0, 0, 0)` is
 always locally asymptotically stable, whatever the parameters.
@@ -232,25 +222,14 @@ Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
 theorem_wanted extinction_locallyAsymptoticallyStable (p : BeeMiteParams) :
     p.LocallyAsymptoticallyStable (0, 0, 0)
 
-/-- **The mite-free equilibria** (Messan, Rodriguez Messan, Chen and
-DeGrandi-Hoffman, Theorem 3.2). If `d_h < r e^(-d_b τ) / (2 √K)` there are two
-mite-free equilibria, given by the page's formulas; the smaller colony is
-always unstable, and the larger one is locally asymptotically stable exactly
-when the mites' birth rate on its brood falls below their death rate.
-
-Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
-"Population dynamics of Varroa mite and honeybee", Ecol. Model. 440 (2021),
-109359, Theorem 3.2 (Section 3 of arXiv:2003.12089v2). -/
-theorem_wanted miteFree_equilibria (p : BeeMiteParams)
-    (hp : p.dh < p.r * Real.exp (-p.db * p.τ) / (2 * Real.sqrt p.K)) :
-    p.Unstable (p.broodEquilibrium 0, p.adultEquilibrium 0, 0) ∧
-      (p.dm > p.c * p.αb * p.broodEquilibrium 1 /
-          (p.a + p.broodEquilibrium 1) →
-        p.LocallyAsymptoticallyStable
-          (p.broodEquilibrium 1, p.adultEquilibrium 1, 0)) ∧
-      (p.dm < p.c * p.αb * p.broodEquilibrium 1 /
-          (p.a + p.broodEquilibrium 1) →
-        p.Unstable (p.broodEquilibrium 1, p.adultEquilibrium 1, 0))
+/- The page's third clause, the two mite-free equilibria with their
+stability, is held back until the model question of #42779 is settled: with
+the brood at time `0` taken from the history, a solution that starts near a
+nonzero equilibrium cannot have its brood history close to `B*` — the
+equilibrium history is the egg flux `laying H*`, and `B 0` is its integral
+over the development time — so `StartsNear` cannot express "near `E₁`" or
+"near `E₂`" as it stands. `adultEquilibrium` and `broodEquilibrium` above are
+the page's formulas, kept for that statement. -/
 
 /-- **Colony collapse** (Messan, Rodriguez Messan, Chen and DeGrandi-Hoffman,
 Theorem 3.3). If the adult death rate is too large for a mite-free
