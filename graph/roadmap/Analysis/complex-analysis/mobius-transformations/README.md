@@ -6,6 +6,7 @@ Linear fractional and Möbius transformations of the complex plane and of the ex
 - [Inverse of a Möbius transformation](inverse-of-a-mobius-transformation.md)
 - [Linear fractional transformations as compositions of translations, dilations and inversion](composition-of-translations-dilations-and-inversion.md)
 - [Images of plane circles and lines under Möbius transformations](mobius-transformations-map-circles-and-lines-to-circles-and-lines.md)
+- [The unique disc automorphism interchanging two distinct points](the-unique-disc-automorphism-interchanging-two-distinct-points.md)
 - [Extended complex plane](extended-complex-plane.md)
 - [A Möbius transformation is a bijection of the extended complex plane](mobius-transformation-of-the-extended-plane.md)
 - [The cross ratio is the unique Möbius transformation sending three points to $0$, $1$, $\infty$](cross-ratio-maps-three-points-to-zero-one-infinity.md)
