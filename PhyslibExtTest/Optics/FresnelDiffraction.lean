@@ -28,7 +28,7 @@ local notation "Positive" => Set.Ioi (0 : ℝ)
 example (ε : ℝ) :
     integrand ⟨Real.pi, Real.pi_pos⟩ ⟨1, zero_lt_one⟩
       (EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) ε 0 = Complex.I := by
-  simpa [integrand, EuclideanSpace.single] using Complex.exp_pi_div_two_mul_I
+  simp [integrand, EuclideanSpace.single]
 
 example (k z : Positive) (x : Plane) :
     planeWaveField ⟨∅, MeasurableSet.empty⟩ k z x = some 0 := by
