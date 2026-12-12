@@ -6,8 +6,8 @@ and a natural number $k \ge 1$ such that $G$ and $H$ are
 [$k$-dimensional Weisfeiler–Leman equivalent](equivalent.md). This decision problem is coNP-hard:
 every decision problem in [coNP](../the-classes-p-np-and-conp/co-np.md) has a
 [polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
-to it, a function on bit words, computable in polynomial time in the canonical sense of those pages,
-that maps each word to a word on which the two problems give the same answer.
+to it: a polynomial-time computable function on bit words, as on the reduction page, that maps each
+word to a word on which the two problems give the same answer.
 
 For $k = 1$ the equivalence is that of color refinement: starting from one color for all vertices,
 a vertex's new color is its old color together with the multiset of the old colors of its

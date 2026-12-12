@@ -12,15 +12,16 @@ $$
 that is, $\ell$ ones, then a zero, then the digits. For example, $\langle 0\rangle = 0$ and
 $\langle 6\rangle = 1110011$.
 
-For a [finite simple graph](graph.md) $G$ on the vertices $0, 1, \ldots, n-1$, let $a_{ij}$ be $1$
-when $i$ and $j$ are adjacent and $0$ otherwise. The code of $G$ is
+For a [finite simple graph](graph.md) $G$ on the vertices $0, 1, \ldots, n-1$, the code of $G$ is
+the code $\langle n\rangle$ of its order followed by its [adjacency word](matrix-word.md), the rows of
+its adjacency matrix concatenated in order. Writing $a_{ij}$ for $1$ when $i$ and $j$ are adjacent and
+$0$ otherwise,
 
 $$
 \langle G\rangle = \langle n\rangle\; a_{0,0}\, a_{0,1} \cdots a_{0,n-1}\; a_{1,0} \cdots a_{n-1,n-1},
 $$
 
-the code of its order followed by its whole adjacency matrix row by row, the diagonal and both
-symmetric entries included; a graph with no vertices has code $\langle 0\rangle$. For graphs $G$
+the diagonal and both symmetric entries included; a graph with no vertices has code $\langle 0\rangle$. For graphs $G$
 and $H$ and a natural number $k$, the code of the triple is the concatenation
 
 $$
@@ -30,6 +31,7 @@ $$
 ## Depends on
 
 - [Finite simple graphs on `Fin n`](graph.md)
+- [Adjacency word](matrix-word.md)
 
 ## Sources
 
