@@ -14,9 +14,10 @@ $90^\circ, 90^\circ, 90^\circ, 90^\circ, 180^\circ$.
 **Proposition (Bartholdi).** There are a finite set $B_0$ of colors, a tileset
 $\Theta_0 \subseteq B_0 \times \{x, y, z\} \times B_0$ and a color $a_0 \in B_0$ such that $X_{\Theta_0}$ contains
 exactly one tiling $\tau$ with $\tau(0, 0) = a_0$, and that tiling singles out the vertices of $\Delta$ together
-with its edges. Consequently the seeded domino problem on $\Delta$ reduces to the seeded domino problem on
-$\Gamma$. The statement is about the seeded problem: the sunny-side-up on $\Gamma$ is not sofic, so the seed cannot
-be dropped by the route that works on the [long range graph](sunny-side-up-is-sofic-on-the-long-range-graph.md).
+with its edges. Consequently the domino problem on $\Delta$ reduces to the seeded domino problem on
+$(\Gamma, (0, 0))$. The statement is about the seeded problem on $\Gamma$: the sunny-side-up on $\Gamma$ is not
+sofic, so the seed cannot be dropped by the route that works on the
+[long range graph](sunny-side-up-is-sofic-on-the-long-range-graph.md).
 
 ## Depends on
 

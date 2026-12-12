@@ -38,6 +38,10 @@ This page becomes ready once:
   prerequisite states undecidability for the heptagonal tiling $\{7, 3\}$ of the whole plane; the source's own
   remark that a triangle and a neighbouring square make a pentagon relates its two forms to each other, not to
   that page's (proof prerequisite and source check; not yet stated).
+- The equivalence of the tileset and the pattern formulations of the domino problem (Lemma 2.1 of the source),
+  which the cluster construction uses, as a page of its own rather than a sentence on the definition page
+  ([the domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)) (statement prerequisite; not yet
+  stated).
 
 ## Sources
 

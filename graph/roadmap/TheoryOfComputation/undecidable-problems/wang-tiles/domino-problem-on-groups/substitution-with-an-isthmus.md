@@ -28,11 +28,14 @@ $e_t$ is the $t$-th unit vector. The substitution $s$ has *bounded connectivity*
 line in each direction, and has an *isthmus* if there is one flexible line in one direction and at least two
 disjoint flexible lines in another.
 
-**Theorem (Bartholdi).** If $s$ contains an isthmus, then the $s$-domino problem is undecidable. This answers the
-case left open by Barbieri and Sablik, who settled the grid case. The source disputes their claim that bounded
-connectivity as they define it gives decidability, calling the definition "a bit too wide for this to hold" and
-exhibiting a substitution that meets it and simulates the hyperbolic grid; what it records as holding is that a
-bounded transducer $\Phi$ gives a decidable problem.
+**Theorem (Bartholdi).** Let the set $S$ of black boxes of $s$ be connected, in the adjacency used for the flexible
+lines above. If $s$ contains an isthmus, then the $s$-domino problem is undecidable. The connectedness hypothesis
+is the one the source supplies as Barbieri and Sablik's tacit assumption, and it is what carries the $s$-domino
+problem to the Schreier graphs the proof works with. This answers the case left open by Barbieri and Sablik, who
+settled the grid case. The source disputes their claim that bounded connectivity as they define it gives
+decidability, calling the definition "a bit too wide for this to hold" and exhibiting a substitution that meets it
+and simulates the hyperbolic grid; what it records as holding is that a bounded transducer $\Phi$ gives a decidable
+problem.
 
 The proof uses that the colorings of a substitution with an isthmus contain, densely, a possibly deformed copy of
 the substitution whose graph is the [Barbieri–Sablik $H$-graph](barbieri-sablik-h-graph.md), which local rules
@@ -60,5 +63,5 @@ This page becomes ready once:
 
 ## Sources
 
-- L. Bartholdi, "Monadic second-order logic and the domino problem on self-similar graphs", *Groups, Geometry, and Dynamics* 16(4):1423–1459, 2022, doi:[10.4171/GGD/689](https://doi.org/10.4171/GGD/689); read in [arXiv:2011.02735v1](https://arxiv.org/abs/2011.02735v1): Theorem 1.1, stated in Section 1.4 and proved as Proposition 6.3 in Section 6.3, with the substitutive colorings, the subshift $\Lambda_s$, the $s$-domino problem and the transducer $\Phi$ of Section 6 and Section 6.1, and the flexible lines, bounded connectivity and isthmus of Section 6.3.
+- L. Bartholdi, "Monadic second-order logic and the domino problem on self-similar graphs", *Groups, Geometry, and Dynamics* 16(4):1423–1459, 2022, doi:[10.4171/GGD/689](https://doi.org/10.4171/GGD/689); read in [arXiv:2011.02735v1](https://arxiv.org/abs/2011.02735v1): Theorem 1.1, stated in Section 1.4 and proved as Proposition 6.3 in Section 6.3, with the substitutive colorings, the subshift $\Lambda_s$, the $s$-domino problem and the transducer $\Phi$ of Section 6 and Section 6.1, the flexible lines, bounded connectivity and isthmus of Section 6.3 and its opening sentence that the black squares are tacitly assumed connected, and Proposition 6.1, which assumes that connectedness to carry the $s$-domino problem to the Schreier graphs.
 - Sebastián Barbieri and Mathieu Sablik, "The domino problem for self-similar structures", *Pursuit of the Universal*, Lecture Notes in Computer Science 9709, Springer, 2016, pp. 205–214, doi:[10.1007/978-3-319-40189-8_21](https://doi.org/10.1007/978-3-319-40189-8_21) (the source of the substitutive domino problem and of the open case; credited by the source above, not read here).
