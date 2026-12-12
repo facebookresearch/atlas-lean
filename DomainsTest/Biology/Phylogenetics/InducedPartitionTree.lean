@@ -80,6 +80,21 @@ example : IsInducedPartitionTree star Y
     ((inducedPartitionTrees X 2 (by decide) (fun _ => Y)).induced star 0 size) :=
   (inducedPartitionTrees X 2 (by decide) (fun _ => Y)).prune_suppress star 0 size
 
+-- Importing clients can unfold the terrace predicates without a rewriting lemma.
+section Terraces
+
+variable {Z : Type} [Fintype Z] [DecidableEq Z] {k : ℕ} {parts : Fin k → Finset Z}
+    (D : SupermatrixPartitionTrees Z k parts) (T₁ T₂ : UnrootedBinaryTree Z)
+
+example (J : Finset (Fin k)) (hJ : ∀ j ∈ J, 2 ≤ (parts j).card) :
+    PartialTerrace D J hJ T₁ T₂ ↔ J.Nonempty ∧ ∀ (j : Fin k) (hj : j ∈ J),
+      (D.induced T₁ j (hJ j hj)).Iso (D.induced T₂ j (hJ j hj)) := Iff.rfl
+
+example (hY : ∀ i, 2 ≤ (parts i).card) :
+    FullTerrace D hY T₁ T₂ ↔ ∀ i, (D.induced T₁ i (hY i)).Iso (D.induced T₂ i (hY i)) := Iff.rfl
+
+end Terraces
+
 #print axioms inducedPartitionTrees
 #print axioms partitionEdgeMap_spec
 #print axioms partitionEdgeMap_eq_of_side_eq

@@ -33,6 +33,20 @@ example : (G.pathTrace P).IsTree := by
   have : v = 1 := by simpa [P] using hv
   subst v; decide
 
+-- The same suppression and degree theorems are available for the original graph API.
+example : G.suppressDegreeTwo.IsTree := (isTree_starGraph _).suppressDegreeTwo
+
+example (v : {x : Fin 3 // (G.neighborSet x).ncard ≠ 2}) :
+    (G.suppressDegreeTwo.neighborSet v).ncard = G.degree v.val := by
+  rw [← G.ncard_neighborSet v.val]
+  exact (isTree_starGraph _).ncard_neighborSet_suppressDegreeTwo v
+
+-- No leaf exists in the singleton tree; its unique degree-zero vertex is retained.
+example : (starGraph ()).suppressDegreeTwo.IsTree := (isTree_starGraph ()).suppressDegreeTwo
+
+#print axioms suppressDegreeTwo_eq_pathTrace
+#print axioms IsTree.suppressDegreeTwo
+#print axioms IsTree.ncard_neighborSet_suppressDegreeTwo
 #print axioms IsTree.pathTrace
 #print axioms IsTree.exists_adj_same_side_pathTrace
 #lint only unusedArguments in MathlibExt.Combinatorics.SimpleGraph.TreeSuppression

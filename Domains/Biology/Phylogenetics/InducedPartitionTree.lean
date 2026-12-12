@@ -38,7 +38,7 @@ https://doi.org/10.1093/sysbio/syw037. -/
   T.G.pathHull fun y : Y => (T.label y.val).val
 
 /-- Given an unrooted binary tree `T` on decidably distinguishable taxa, a finite set `Y`, and
-an unrooted binarytree `S` on `Y`, `S` is a pruning and suppression of `T` if its vertices
+an unrooted binary tree `S` on `Y`, `S` is a pruning and suppression of `T` if its vertices
 correspond bijectively to the non-degree-two vertices of the hull, with matching leaf labels.
 Two vertices of `S` are adjacent exactly when they are distinct and joined in the hull by a
 path all of whose internal vertices have degree two there.
@@ -56,9 +56,11 @@ https://doi.org/10.1093/sysbio/syw037. -/
         ∀ w ∈ p.support, w ≠ (e u).1 → w ≠ (e v).1 → H.degree w = 2
 
 /-- Given a binary tree `T` on finite taxa with decidable equality, a subset `Y`, a binary
-tree `S` on `Y` and a function `f` from edges of `T` to optional edges of `S`, each edge has
-complementary nonempty sides `A,B`. Its image is absent exactly when a side misses `Y`;
-otherwise it is an edge of `S` with sides `A ∩ Y` and `B ∩ Y` in the indicated orientation.
+tree `S` on `Y`, and a function `f` from unordered edges of `T` to optional edges of `S`,
+consider an edge `u – v` of `T`. Its sides `A` (taxa nearer `v`) and `B` (taxa nearer `u`) are
+nonempty, disjoint and cover the taxa. Its image is `none` exactly when a side misses `Y`;
+otherwise it is an edge `p – q` of `S` whose side nearer `q` is `A ∩ Y` and whose side nearer
+`p` is `B ∩ Y`.
 
 Sources: Chernomor, von Haeseler and Minh (2016), equation (2),
 https://doi.org/10.1093/sysbio/syw037. -/
@@ -391,7 +393,7 @@ preserving labels for every partition in `J`; each selected partition must have 
 
 Sources: Chernomor, von Haeseler and Minh (2016), Background,
 https://doi.org/10.1093/sysbio/syw037. -/
-def PartialTerrace {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
+@[expose] def PartialTerrace {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
     {Y : Fin k → Finset X} (D : SupermatrixPartitionTrees X k Y)
     (J : Finset (Fin k)) (hJ : ∀ j ∈ J, 2 ≤ (Y j).card)
     (T₁ T₂ : UnrootedBinaryTree X) : Prop :=
@@ -404,7 +406,7 @@ isomorphism of their induced trees on every partition. For an empty family this 
 
 Sources: Sanderson, McMahon and Steel (2011), *Terraces in phylogenetic tree space*;
 Chernomor, von Haeseler and Minh (2016), Background, https://doi.org/10.1093/sysbio/syw037. -/
-def FullTerrace {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
+@[expose] def FullTerrace {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
     {Y : Fin k → Finset X} (D : SupermatrixPartitionTrees X k Y)
     (hY : ∀ i, 2 ≤ (Y i).card) (T₁ T₂ : UnrootedBinaryTree X) : Prop :=
   ∀ i : Fin k, (D.induced T₁ i (hY i)).Iso (D.induced T₂ i (hY i))
@@ -413,8 +415,10 @@ def FullTerrace {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
 partitions of finite, decidably distinguishable taxa, assign to every unrooted binary species
 tree and each partition with at least two taxa its pruned, degree-two-suppressed tree.
 Map an original edge to the induced edge displaying its restricted split when both sides meet
-the partition, and to `none` otherwise. The number of partitions is a supermatrix convention;
-the independent constructions for each partition do not use its lower bound.
+the partition, and to `none` otherwise. Several original edges may map to the same edge after
+suppression. `PartialTerrace` compares induced trees on a nonempty selection; `FullTerrace`
+uses all partitions, with the same size condition wherever an induced tree is used. The lower
+bound on the number of partitions is a supermatrix convention, not needed by the construction.
 
 Sources: Chernomor, von Haeseler and Minh (2016), Background and equation (2),
 https://doi.org/10.1093/sysbio/syw037. -/

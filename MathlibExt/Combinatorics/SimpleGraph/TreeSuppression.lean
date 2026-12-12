@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Combinatorics.Graph.Blob
 public import MathlibExt.Combinatorics.SimpleGraph.TreePathHull
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
@@ -273,5 +274,52 @@ theorem IsTree.exists_adj_same_side_pathTrace {P : Set V} (hG : G.IsTree)
   · have h₁ := hG.dist_add_of_pathTrace hK t p q (by rw [ed, h])
     have h₂ := hG.connected.dist_triangle (u := t.val) (v := w.snd) (w := q.val)
     omega
+
+/-- For any graph, `suppressDegreeTwo` is the path trace on the vertices whose neighbor sets
+have natural cardinality different from two. On a finite graph this is precisely the condition
+that the ordinary degree is not two.
+
+Sources: derived here from `SimpleGraph.suppressDegreeTwo` and `SimpleGraph.pathTrace`. -/
+theorem suppressDegreeTwo_eq_pathTrace (G : SimpleGraph V) :
+    G.suppressDegreeTwo = G.pathTrace {v | (G.neighborSet v).ncard ≠ 2} := by
+  classical
+  ext u v
+  simp only [suppressDegreeTwo, pathTrace, Set.mem_ofPred_eq, not_not]
+
+/-- Suppression of all degree-two vertices of a finite tree produces a tree, including when
+the original tree consists of just one vertex.
+
+Sources: derived here from `SimpleGraph.IsTree.pathTrace` and the leaf theorem for finite trees. -/
+theorem IsTree.suppressDegreeTwo [Finite V] (hG : G.IsTree) : G.suppressDegreeTwo.IsTree := by
+  classical
+  let _ := Fintype.ofFinite V
+  rw [suppressDegreeTwo_eq_pathTrace]
+  apply hG.pathTrace
+  · rcases subsingleton_or_nontrivial V with hs | hn
+    · obtain ⟨v⟩ := hG.connected.nonempty
+      exact ⟨v, by simp⟩
+    · obtain ⟨v, hv⟩ := hG.exists_vert_degree_one_of_nontrivial
+      exact ⟨v, by simp [G.ncard_neighborSet, hv]⟩
+  · intro v hv
+    exact (G.ncard_neighborSet v).symm.trans (not_not.mp hv)
+
+/-- In a finite tree, the natural cardinality of the neighbor set of each retained vertex
+of `suppressDegreeTwo` equals its degree in the original tree, also expressed as the natural
+cardinality of its neighbor set.
+
+Sources: derived here from `SimpleGraph.IsTree.degree_pathTrace`. -/
+theorem IsTree.ncard_neighborSet_suppressDegreeTwo [Finite V] (hG : G.IsTree)
+    (x : {v : V // (G.neighborSet v).ncard ≠ 2}) :
+    (G.suppressDegreeTwo.neighborSet x).ncard = (G.neighborSet x.val).ncard := by
+  classical
+  let _ := Fintype.ofFinite V
+  let P : Set V := {v | (G.neighborSet v).ncard ≠ 2}
+  have omitted (v : V) (hv : v ∉ P) : G.degree v = 2 :=
+    (G.ncard_neighborSet v).symm.trans (not_not.mp hv)
+  have he := hG.degree_pathTrace P omitted x
+  rw [suppressDegreeTwo_eq_pathTrace, ncard_neighborSet, ncard_neighborSet]
+  let degree (d : Fintype ((G.pathTrace P).neighborSet x)) :=
+    @SimpleGraph.degree _ (G.pathTrace P) x d
+  exact (congrArg degree (Subsingleton.elim _ _)).trans he
 
 end SimpleGraph

@@ -11,7 +11,7 @@ import MathlibExt.Combinatorics.SimpleGraph.TreePathHull
 import Mathlib.Combinatorics.SimpleGraph.Star
 import Batteries.Tactic.Lint
 
-/-! # Empty and two-leaf hulls in a star -/
+/-! # Path hulls in a star and in a disconnected graph -/
 
 namespace SimpleGraph
 
@@ -24,11 +24,23 @@ example : G.pathHull (fun i : Empty => nomatch i) = ∅ := by
   · rintro ⟨i, -⟩; exact i.elim
   · exact False.elim
 
+-- In the edgeless graph, both natural-number distances to the other vertex are zero.
+-- A repeated mark still spans just itself, not that unreachable vertex.
+example : (⊥ : SimpleGraph Bool).pathHull (fun _ : Unit => false) = {false} := by
+  ext v
+  constructor
+  · rintro ⟨i, j, hr, -, -⟩
+    exact (reachable_bot.mp hr).symm
+  · rintro (rfl : v = false)
+    exact mem_pathHull_self (fun _ : Unit => false) ()
+
 -- The center is internal to the path between two different leaves.
 example : (3 : Fin 4) ∈ G.pathHull leaves := by
   let p : G.Walk (leaves false) (leaves true) :=
     .cons (v := 3) (by decide) (.cons (by decide) .nil)
-  refine ⟨false, true, ((isTree_starGraph _).mem_support_iff_dist_add p ?_).mp ?_⟩
+  refine ⟨false, true, (connected_starGraph _).preconnected _ _,
+    (connected_starGraph _).preconnected _ _,
+    ((isTree_starGraph _).mem_support_iff_dist_add p ?_).mp ?_⟩
   · rw [Walk.isPath_def]; decide +revert
   · simp [p]
 

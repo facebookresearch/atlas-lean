@@ -23,20 +23,22 @@ namespace SimpleGraph
 variable {V ι : Type*} {G : SimpleGraph V}
 
 /-- For a graph `G` and a family of vertices `L`, the path hull is the set of vertices `v`
-satisfying `dist (L i) v + dist v (L j) = dist (L i) (L j)` for some `i,j`. In a connected
-graph this selects vertices on shortest paths. In a tree those paths are unique.
+on shortest paths between marks: for some `i,j`, there are walks from `L i` to `v` and from
+`v` to `L j`, and `dist (L i) v + dist v (L j) = dist (L i) (L j)`. Reachability excludes
+spurious distance equalities between disconnected vertices.
 
 Sources: Chernomor, von Haeseler and Minh (2016), Background (pruning); metric formulation
 and results derived here, https://doi.org/10.1093/sysbio/syw037. -/
 def pathHull (G : SimpleGraph V) (L : ι → V) : Set V :=
-  {v | ∃ i j, G.dist (L i) v + G.dist v (L j) = G.dist (L i) (L j)}
+  {v | ∃ i j, G.Reachable (L i) v ∧ G.Reachable v (L j) ∧
+    G.dist (L i) v + G.dist v (L j) = G.dist (L i) (L j)}
 
 /-- Every marked vertex of any graph belongs to the path hull of the marking family, taking
 both endpoints to be that mark.
 
 Sources: derived here from the definition of `pathHull`. -/
 theorem mem_pathHull_self (L : ι → V) (i : ι) : L i ∈ G.pathHull L :=
-  ⟨i, i, by simp⟩
+  ⟨i, i, .rfl, .rfl, by simp⟩
 
 private theorem path_length_dist (hG : G.IsTree) {a b : V} (p : G.Walk a b) (hp : p.IsPath) :
     p.length = G.dist a b := by
@@ -68,7 +70,7 @@ theorem IsTree.mem_support_iff_dist_add (hG : G.IsTree) {a b v : V}
 
 private theorem path_in_hull (hG : G.IsTree) (L : ι → V) (i j : ι)
     {p : G.Walk (L i) (L j)} (hp : p.IsPath) : ∀ w ∈ p.support, w ∈ G.pathHull L :=
-  fun _ hw => ⟨i, j, (hG.mem_support_iff_dist_add p hp).mp hw⟩
+  fun w hw => ⟨i, j, hG.connected _ w, hG.connected w _, (hG.mem_support_iff_dist_add p hp).mp hw⟩
 
 /-- In a tree, the graph induced on the path hull of a nonempty family of marked vertices
 is a tree.
@@ -81,7 +83,7 @@ theorem IsTree.induce_pathHull (hG : G.IsTree) [Nonempty ι] (L : ι → V) :
   let root : G.pathHull L := ⟨L i₀, mem_pathHull_self L i₀⟩
   let _ : Nonempty (G.pathHull L) := ⟨root⟩
   have conn (v : G.pathHull L) : (G.induce (G.pathHull L)).Reachable root v := by
-    obtain ⟨i, j, hv⟩ := v.2
+    obtain ⟨i, j, -, -, hv⟩ := v.2
     obtain ⟨q, hq⟩ := hG.connected.exists_isPath (L i₀) (L i)
     obtain ⟨p, hp⟩ := hG.connected.exists_isPath (L i) (L j)
     have hm := (hG.mem_support_iff_dist_add p hp).mpr hv
@@ -113,7 +115,7 @@ theorem IsTree.two_le_degree_pathHull_of_not_marked [Fintype V] [DecidableRel G.
     (v : G.pathHull L) (hv : ∀ i, v.val ≠ L i) :
     2 ≤ (G.induce (G.pathHull L)).degree v := by
   classical
-  obtain ⟨i, j, h⟩ := v.2
+  obtain ⟨i, j, -, -, h⟩ := v.2
   obtain ⟨p, hp⟩ := hG.connected.exists_isPath (L i) (L j)
   obtain ⟨k, he, hk⟩ := Walk.mem_support_iff_exists_getVert.mp
     ((hG.mem_support_iff_dist_add p hp).mpr h)
