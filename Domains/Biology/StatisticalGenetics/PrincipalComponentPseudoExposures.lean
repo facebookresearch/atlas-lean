@@ -59,17 +59,17 @@ theorem pseudoExposure_eq_integral (φ : K → ExposureCurve T) (m x : ExposureC
 
 /-- For a probability law on real `L²[0,T]` with finite second moment, center the trajectories at
 its mean. If `φ` is orthonormal and its `i`-th function is a centered covariance eigenfunction
-with eigenvalue `λi`, the mean product of pseudo-exposures `i,j` is `λi` on the diagonal and
+with eigenvalue `eig`, the mean product of pseudo-exposures `i,j` is `eig` on the diagonal and
 zero off it. No assumption of independence of the scores is needed.
 
 Sources: H. Tian, A. Patel and S. Burgess, https://doi.org/10.1002/sim.10222, §3.2.1. -/
 theorem pseudoExposure_secondMoment [DecidableEq K] {P : Measure (ExposureCurve T)}
     [IsProbabilityMeasure P] (hP : MemLp id 2 P) {φ : K → ExposureCurve T}
-    (hφ : Orthonormal ℝ φ) (i j : K) {λi : ℝ}
-    (hi : continuousLinearMapOfBilin (covarianceBilin P) (φ i) = λi • φ i) :
+    (hφ : Orthonormal ℝ φ) (i j : K) {eig : ℝ}
+    (hi : continuousLinearMapOfBilin (covarianceBilin P) (φ i) = eig • φ i) :
     let m := ∫ x, x ∂P
     (∫ x, pseudoExposure φ m x i * pseudoExposure φ m x j ∂P) =
-      if i = j then λi else 0 :=
+      if i = j then eig else 0 :=
   MathlibExt.Probability.Statistics.PCA.centeredScoreMoment_eq_eigenvalue hP hφ i j hi
 
 /-- For finite retained directions `φ` and `m,x ∈ L²[0,T]`, the omitted part of `x` is its

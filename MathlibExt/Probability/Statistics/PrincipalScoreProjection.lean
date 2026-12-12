@@ -33,10 +33,10 @@ the Hilbert-space cross-moment identity is derived here. -/
 theorem centeredScoreMoment_eq_eigenvalue {E ι : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [MeasurableSpace E] [BorelSpace E]
     [DecidableEq ι] {P : Measure E} [IsProbabilityMeasure P] (hP : MemLp id 2 P)
-    {φ : ι → E} (hφ : Orthonormal ℝ φ) (i j : ι) {λi : ℝ}
-    (hi : continuousLinearMapOfBilin (covarianceBilin P) (φ i) = λi • φ i) :
+    {φ : ι → E} (hφ : Orthonormal ℝ φ) (i j : ι) {eig : ℝ}
+    (hi : continuousLinearMapOfBilin (covarianceBilin P) (φ i) = eig • φ i) :
     (∫ x, ⟪φ i, x - ∫ y, y ∂P⟫_ℝ * ⟪φ j, x - ∫ y, y ∂P⟫_ℝ ∂P) =
-      if i = j then λi else 0 := by
+      if i = j then eig else 0 := by
   rw [← covarianceBilin_apply hP, ← continuousLinearMapOfBilin_apply, hi, real_inner_smul_left,
     orthonormal_iff_ite.mp hφ]
   split <;> simp
@@ -51,7 +51,7 @@ theorem sampleCrossMoment_scores {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (v
     ((n : ℝ) - 1)⁻¹ * (scores X v ⬝ᵥ scores X w) = v ⬝ᵥ sampleCov X *ᵥ w := by
   simp only [sampleCov, scores, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul,
     ← Matrix.mulVec_mulVec]
-  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+  rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm (center X *ᵥ w)]
 
 /-- For a real `n × p` matrix, the sample cross moment (divisor `n - 1`) of the centered scores
 on its `i`-th and `j`-th ordered sample covariance eigenvectors is zero for distinct indices and
@@ -70,6 +70,8 @@ theorem sampleCrossMoment_eigenScores {n p : ℕ} (X : Matrix (Fin n) (Fin p) �
   have h := orthonormal_iff_ite.mp (orderedEigenbasis (sampleCov_isHermitian X)).orthonormal j i
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h
   rw [h]
-  split_ifs <;> simp_all
+  by_cases hij : i = j
+  · simp only [hij, if_pos rfl, mul_one]
+  · simp only [if_neg hij, if_neg (Ne.symm hij), mul_zero]
 
 end MathlibExt.Probability.Statistics.PCA
