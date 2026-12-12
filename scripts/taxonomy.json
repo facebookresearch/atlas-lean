@@ -29318,6 +29318,7 @@
   "WantedExt/Logic/StabbingPlanesProofSystemWanted": {"to": "Logic/proof-theory", "title": "Stabbing Planes and Semi-Algebraic Branching"},
   "CSLibExt/Languages/LogicProgramming/NormalProgram/StableModelInstance": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/StableModelsMinimalWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
+  "WantedExt/Logic/StandardDeonticLogicWanted": {"to": "Logic/modal-logic", "title": "Normal modal logics"},
   "WantedExt/MeasureTheory/JKOSchemeWanted": {"to": "MeasureTheory/optimal-transport", "title": "Wasserstein gradient flows and the JKO scheme"},
   "WantedExt/MeasureTheory/ScottishBook163Wanted": {"to": "MeasureTheory/measures", "title": "Measures on complete Boolean algebras"},
   "WantedExt/ModelTheory/DefiningIntegersInRationalsWanted": {"to": "Logic/model-theory", "title": "Defining the integers in the rationals"},

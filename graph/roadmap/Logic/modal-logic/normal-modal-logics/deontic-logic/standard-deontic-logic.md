@@ -22,7 +22,9 @@ and is closed under modus ponens and necessitation (from $\vdash\varphi$ infer $
 - Two promises, to meet Jones and not to meet Jones, are naturally represented by $\mathsf{O}j$ and $\mathsf{O}\neg j$; these premises are jointly inconsistent in SDL because of NC. Conflict-tolerant alternatives must give up NC and more (see the page on deontic explosion).
 - SDL is monadic: it has no primitive conditional obligation, and representing conditional obligations by $\mathsf{O}(p\to q)$ or $p\to\mathsf{O}q$ leads to the difficulties discussed under Chisholm's puzzle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Theorems of a normal modal logic](../derivable.md)
 - [Axiom D](../../kripke-semantics/axiom-d.md)
@@ -30,7 +32,7 @@ and is closed under modus ponens and necessitation (from $\vdash\varphi$ infer $
 - [Satisfaction in a Kripke model](../../kripke-semantics/satisfies.md)
 - [Global validity in a Kripke model](../../kripke-semantics/valid.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Soundness of modal Hilbert systems for Kripke models](../valid.md)
 - [Axiom D is valid on serial Kripke models](../../kripke-semantics/valid-axiom-d.md)

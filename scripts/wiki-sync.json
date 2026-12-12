@@ -131906,6 +131906,7 @@
 "MathlibExt.Logic.SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted.selfComplementaryGraphsBorel": "fa07e9d5ed069731",
 "MathlibExt.Logic.SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted.selfComplementaryGraphsBorel_refuted": "c758291688ea0a5a",
 "MathlibExt.Logic.StabbingPlanesProofSystemWanted.stabbing_planes_refutation": "aa1b5375e764cf19",
+"MathlibExt.Logic.StandardDeonticLogicWanted.soundness": "09b52e2bd4819b30",
 "MathlibExt.Logic.StrictEncompassmentWanted.Encompasses": "081dfe911a029e4e",
 "MathlibExt.Logic.StrictEncompassmentWanted.IsSubterm": "2faee6847f8364a9",
 "MathlibExt.Logic.StrictEncompassmentWanted.StrictEncompasses": "2081dcc092e624ba",
