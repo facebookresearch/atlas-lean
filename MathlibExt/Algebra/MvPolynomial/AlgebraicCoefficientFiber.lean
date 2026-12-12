@@ -33,14 +33,16 @@ Sources: parameter-fibre argument in Ovchinnikov, Pillay, Pogudin and Scanlon,
 *Identifiable specializations for ODE models*, arXiv:2308.16273v3, §III.A, equation (5);
 the simultaneous preservation of vanishing relations is derived here by the Nullstellensatz. -/
 theorem exists_algebraic_point_preserving_ratios {k E σ ι : Type*} [Field k] [Field E]
-    [Algebra k E] [Finite σ] [Fintype ι] (t : σ → E) (N D : ι → MvPolynomial σ k) (β : ι → k)
+    [Algebra k E] [Finite σ] [Finite ι] (t : σ → E) (N D : ι → MvPolynomial σ k) (β : ι → k)
     (U : MvPolynomial σ k) (hU : aeval t U ≠ 0) (hD : ∀ i, aeval t (D i) ≠ 0)
     (hβ : ∀ i, aeval t (N i) / aeval t (D i) = algebraMap k E (β i)) :
     ∃ a : σ → AlgebraicClosure k, aeval a U ≠ 0 ∧ (∀ i, aeval a (D i) ≠ 0) ∧
       (∀ i, aeval a (N i) / aeval a (D i) = algebraMap k _ (β i)) ∧
       ∀ p : MvPolynomial σ k, aeval t p = 0 → aeval a p = 0 := by
   classical
+  let _ := Fintype.ofFinite ι
   let I := RingHom.ker (aeval t : MvPolynomial σ k →ₐ[k] E).toRingHom
+  have : I.IsPrime := RingHom.ker_isPrime _
   let V := zeroLocus (AlgebraicClosure k) I
   let P := U * ∏ i, D i
   have ht : aeval t P ≠ 0 := by simp [P, hU, Finset.prod_ne_zero_iff, hD]
@@ -48,7 +50,11 @@ theorem exists_algebraic_point_preserving_ratios {k E σ ι : Type*} [Field k] [
     rw [show vanishingIdeal k V = I from IsPrime.vanishingIdeal_zeroLocus I]
     exact ht
   obtain ⟨a, ha, hn⟩ : ∃ a ∈ V, aeval a P ≠ 0 := by
-    simpa only [mem_vanishingIdeal_iff, not_forall, Classical.not_imp] using hnot
+    by_contra h
+    apply hnot
+    intro a ha
+    by_contra hn
+    exact h ⟨a, ha, hn⟩
   have hn' : aeval a U ≠ 0 ∧ ∀ i, aeval a (D i) ≠ 0 := by
     simpa [P, Finset.prod_ne_zero_iff] using hn
   refine ⟨a, hn'.1, hn'.2, fun i => ?_, fun p hp => ha p hp⟩

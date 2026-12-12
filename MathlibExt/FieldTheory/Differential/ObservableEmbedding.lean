@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.FieldTheory.Differential.AlgebraicGenerators
+import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
