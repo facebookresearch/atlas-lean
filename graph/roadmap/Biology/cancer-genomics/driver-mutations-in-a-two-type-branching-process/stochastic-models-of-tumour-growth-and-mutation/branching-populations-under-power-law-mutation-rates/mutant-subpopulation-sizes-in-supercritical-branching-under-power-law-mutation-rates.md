@@ -4,9 +4,10 @@
 without self-loops, such that every trait is reachable from $0$. A trait-$v$ cell divides at rate
 $\alpha(v)\ge0$ and dies at rate $\beta(v)\ge0$, with net growth rate
 $\lambda(v)=\alpha(v)-\beta(v)$ and $\lambda(0)>0$. An edge $(v,u)$ has label
-$\ell(v,u)>0$ and limiting mutation weight $\mu(v,u)>0$. At each division, each daughter mutates
-from $v$ to $u$ with probability $p_n(v,u)\ge0$, the outgoing mutation probabilities sum to at
-most $1$, and
+$\ell(v,u)>0$ and limiting mutation weight $\mu(v,u)>0$. At each division, the two daughters mutate
+independently. A daughter mutates from $v$ to $u$ with probability $p_n(v,u)\ge0$ on an outgoing
+edge $(v,u)$, never jumps off the graph, and keeps trait $v$ with probability
+$1-\sum_{(v,u)}p_n(v,u)$; the outgoing mutation probabilities sum to at most $1$, and
 
 $$
 n^{\ell(v,u)}p_n(v,u)\longrightarrow\mu(v,u)
@@ -39,7 +40,7 @@ w_{\mathrm{del}}(\gamma)=
  \frac{2\alpha(v(i-1))\mu(v(i-1),v(i))}{\lambda(0)-\lambda(v(i))}.
 $$
 
-Let $I_\gamma(t)$ be the volume of the simplex
+Let $I_\gamma(t)$ be the volume of the set
 
 $$
 \left\{(s_1,\ldots,s_{\theta(\gamma)}):
@@ -58,8 +59,9 @@ and let $\eta_t^{(n)}$ and $\sigma_t^{(n)}$ be the first times at which the wild
 and the total population, respectively, reach $n^t$; a level that is never reached has hitting
 time $0$.
 
-**Theorem.** The processes for all $n$ can be coupled on one probability space with a wild-type-only
-birth-death process $Z_0$ and a random variable $W$ such that
+**Theorem.** The processes for all $n$ can be coupled on one probability space with the birth-death
+process $Z_0$ having division rate $\alpha(0)$ and death rate $\beta(0)$, started from one cell and
+with all mutation probabilities set to zero, and a random variable $W$ such that
 
 $$
 e^{-\lambda(0)t}Z_0(t)\longrightarrow W
@@ -85,7 +87,7 @@ $\mathbf 1_{\{W>0\}}$.
 ## Remarks
 
 The stochastic-exponent limits for non-increasing growth rates and for the mono-directional path
-remain on the pages [Stochastic exponents under non-increasing growth rates](../../stochastic-exponents-of-growth-le.md)
+are stated on the pages [Stochastic exponents under non-increasing growth rates](../../stochastic-exponents-of-growth-le.md)
 and [Stochastic exponents on the mono-directional path](../../stochastic-exponents-path.md).
 
 ## Sources
