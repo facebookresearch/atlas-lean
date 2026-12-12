@@ -16,12 +16,8 @@ $$
 ## Proof depends on
 
 - [Poisson arrivals during an independent service time](../poisson-arrivals-during-an-independent-service-time.md)
-
-## Expansion
-
-- State the strong Markov property for the independent Poisson streams with their service marks: after an almost surely finite stopping time for the joint input history, the shifted marked arrivals are independent of the stopped history and have their original joint law.
+- [Fresh marked Poisson input after a stopping time](fresh-marked-poisson-input-after-a-stopping-time.md)
 
 ## Sources
 
 - I. Adan and J. Resing, [*Queueing Systems*](https://iadan.win.tue.nl/queueing.pdf), March 26, 2015, §9.2, p. 92 (generalized service time immediately before eq. (9.5)), applying the successive portions of higher-priority work in §9.1, pp. 90–91, eq. (9.2).
-- R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), 2016 course notes, Theorems 3.4 and 4.12 (a compound Poisson process is a Lévy process; its increments after a stopping time are fresh). Here the joint input records each class's count and its cumulative arriving service requirement.
