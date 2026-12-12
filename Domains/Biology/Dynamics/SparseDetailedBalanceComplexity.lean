@@ -36,7 +36,7 @@ private theorem positive_sum (l : List ℕ) : (l.filter (fun a => decide (0 < a)
 
 private theorem sublistSum_iff_mask (l : List ℕ) (t : ℕ) :
     (∃ w : List ℕ, w.Sublist l ∧ w.sum = t) ↔
-      ∃ m : Fin l.length → Bool, (∑ i, if m i then l.get i else 0) = t := by
+      ∃ m : Fin l.length → Bool, (∑ i, (m i).toNat * l.get i) = t := by
   induction l generalizing t with
   | nil => simp
   | cons a l ih =>
@@ -44,34 +44,23 @@ private theorem sublistSum_iff_mask (l : List ℕ) (t : ℕ) :
     · rintro ⟨w, hw, rfl⟩
       rcases List.sublist_cons_iff.mp hw with h | ⟨r, rfl, hr⟩
       · obtain ⟨m, hm⟩ := (ih w.sum).mp ⟨w, h, rfl⟩
-        refine ⟨Fin.cases false m, ?_⟩
-        rw [← hm]
-        simp [Fin.sum_univ_succ]
-        apply sum_congr rfl
-        intro i _
-        by_cases h : m i = true
-        · simp only [ite_eq_left h]
-        · simp only [ite_eq_right h]
+        exact ⟨Fin.cases false m, by simpa [Fin.sum_univ_succ] using hm⟩
       · obtain ⟨m, hm⟩ := (ih r.sum).mp ⟨r, hr, rfl⟩
         refine ⟨Fin.cases true m, ?_⟩
         rw [List.sum_cons, ← hm]
         simp [Fin.sum_univ_succ]
-        apply sum_congr rfl
-        intro i _
-        by_cases h : m i = true
-        · simp only [ite_eq_left h]
-        · simp only [ite_eq_right h]
     · rintro ⟨m, rfl⟩
       obtain ⟨w, hw, he⟩ := (ih _).mpr ⟨fun i => m i.succ, rfl⟩
-      by_cases h : m 0 = true
-      · exact ⟨a :: w, hw.cons_cons a, by simp [Fin.sum_univ_succ, he, h]⟩
-      · exact ⟨w, hw.cons a, by simp [Fin.sum_univ_succ, he, h]⟩
+      cases h : m 0 with
+      | true => exact ⟨a :: w, hw.cons_cons a, by simp [Fin.sum_univ_succ, he, h]⟩
+      | false => exact ⟨w, hw.cons a, by simp [Fin.sum_univ_succ, he, h]⟩
 
 private theorem partition_pos_mask (l : List ℕ) :
     let p := l.filter (fun a => decide (0 < a))
     PartitionFeasible l ↔ ∃ s : Finset (Fin p.length), 2 * (∑ i ∈ s, p.get i) = ∑ i, p.get i := by
   dsimp only
   let p := l.filter (fun a => decide (0 < a))
+  change PartitionFeasible l ↔ ∃ s : Finset (Fin p.length), 2 * (∑ i ∈ s, p.get i) = ∑ i, p.get i
   have hsum : (∑ i, p.get i) = l.sum := by
     rw [← Fin.sum_ofFn, List.ofFn_get, positive_sum]
   constructor
@@ -79,11 +68,17 @@ private theorem partition_pos_mask (l : List ℕ) :
     obtain ⟨m, hm⟩ := (sublistSum_iff_mask p w.sum).mp
       ⟨w.filter _, hw.filter _, positive_sum _⟩
     refine ⟨univ.filter (fun i => m i = true), ?_⟩
-    rw [sum_filter, hm, hsum, Nat.mul_comm, he]
+    have entry (i : Fin p.length) : (if m i = true then p.get i else 0) =
+        (m i).toNat * p.get i := by cases m i <;> simp
+    rw [sum_filter, hsum, ← he, Nat.mul_comm w.sum, ← hm]
+    exact congrArg (2 * ·) (sum_congr rfl fun i _ => entry i)
   · rintro ⟨s, hs⟩
     obtain ⟨w, hw, he⟩ := (sublistSum_iff_mask p (∑ i ∈ s, p.get i)).mpr
       ⟨fun i => decide (i ∈ s), by
-        simpa only [decide_eq_true_eq] using (Fintype.sum_ite_mem s p.get)⟩
+        calc
+          _ = ∑ i, (if i ∈ s then p.get i else 0) := sum_congr rfl fun i _ => by
+            by_cases h : i ∈ s <;> simp [h]
+          _ = _ := Fintype.sum_ite_mem s p.get⟩
     exact ⟨w, hw.trans (List.filter_sublist ..), by rw [he, Nat.mul_comm, hs, hsum]⟩
 
 open Classical in
