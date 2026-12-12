@@ -171,7 +171,10 @@ theorem eq_zero_of_partial_score_le (X : Matrix τ ι ℝ) (z : τ → ℝ) {l�
   rw [hrs, show (∑ j, w j * |u j|) = (∑ j, w j * |b j|) - w k * |b k| by
     simpa [u] using sum_change (fun i x => w i * |x|) b k 0,
     show (∑ j, u j ^ 2) = (∑ j, b j ^ 2) - b k ^ 2 by
-      simpa [u, sq] using sum_change (fun _ x => x ^ 2) b k 0] at hp
+      calc
+        _ = (∑ j, b j ^ 2) - b k ^ 2 + (0 : ℝ) ^ 2 :=
+          sum_change (fun _ (x : ℝ) => x ^ (2 : ℕ)) b k 0
+        _ = _ := by norm_num] at hp
   change |score| ≤ l₁ * w k at h
   have hs : b k * score ≤ |b k| * (l₁ * w k) := (le_abs_self _).trans <| by
     rw [abs_mul]; exact mul_le_mul_of_nonneg_left h (abs_nonneg _)

@@ -81,8 +81,10 @@ theorem existsUnique_recursiveFit (X : Matrix τ ι ℝ) (z : τ → ℝ) (l₁ 
   let c : ℝ := if corrected then 1 + (l₂ : ℝ) else 1
   have hi := existsUnique_isMinOn_weightedObjective X z l₁.coe_nonneg h₂
     (w := (1 : ι → ℝ)) (fun _ => zero_le_one)
-  have hs (prev : ι → ℝ) := existsUnique_isMinOn_weightedObjective X z l₁.coe_nonneg h₂
-    (fun k => (weight_pos δ (prev k)).le)
+  have hs (prev : ι → ℝ) : ∃! b,
+      IsMinOn (weightedObjective X z l₁ l₂ (fun k => weight δ (prev k))) univ b :=
+    existsUnique_isMinOn_weightedObjective X z l₁.coe_nonneg h₂
+      (fun k => (weight_pos δ (prev k)).le)
   let start := hi.exists.choose
   let step (v : ι → ℝ) := (hs v).exists.choose
   let path : ℕ → ι → ℝ := Nat.rec (c • start) (fun _ prev => c • step prev)
