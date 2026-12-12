@@ -5,6 +5,7 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
 public import Batteries.Util.ProofWanted
@@ -44,7 +45,7 @@ thresholds for colony collapse, mite extinction, healthy-mite extinction and col
 ## References
 
 * Yun Kang, Krystal Blanco, Talia Davis, Ying Wang and Gloria DeGrandi-Hoffman, *Disease dynamics
-  of honeybees with* Varroa destructor *as parasite and virus vector*, arXiv:1505.03742 (2015),
+  of honeybees with* Varroa destructor *as parasite and virus vector*, arXiv:1505.03742v2 (2015),
   Sections 2–3, <https://doi.org/10.48550/arXiv.1505.03742>; published in Mathematical
   Biosciences 275 (2016), 71–92, <https://doi.org/10.1016/j.mbs.2016.02.012>.
 -/
@@ -180,7 +181,7 @@ def orthant : Set (Fin 4 → ℝ) := {x | ∀ i, 0 ≤ x i}
 (`d = min {d_h, d_m}`), every forward solution of the full model that starts in the nonnegative
 orthant stays in it.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.1. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.1. -/
 theorem_wanted orthant_isInvariant (P : Params) (hP : P.Valid)
     (h : 2 * Real.sqrt P.K < P.r / P.dMin) :
     ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
@@ -191,7 +192,7 @@ forward solution of the full model that starts in the orthant is eventually belo
 every `ε > 0` in the weighted total population `c (S_h + I_h) + (S_m + I_m)`: the system is
 attracted to the compact set where this total is at most `N*`.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.1. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.1. -/
 theorem_wanted eventually_total_le (P : Params) (hP : P.Valid)
     (h : 2 * Real.sqrt P.K < P.r / P.dMin) :
     ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
@@ -201,7 +202,7 @@ theorem_wanted eventually_total_le (P : Params) (hP : P.Valid)
 /-- **Colony collapse.** For admissible parameters with `r / (2 √K̂) < d_h`, every forward
 solution of the full model that starts in the orthant tends to `0`.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.1, last item. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.1, last item. -/
 theorem_wanted tendsto_zero_of_collapse (P : Params) (hP : P.Valid)
     (h : P.r / (2 * Real.sqrt P.K) < P.dh) :
     ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
@@ -211,7 +212,7 @@ theorem_wanted tendsto_zero_of_collapse (P : Params) (hP : P.Valid)
 `N* < d_m / α`, the mite population `S_m + I_m` of every forward solution of the full model that
 starts in the orthant tends to `0`: the system is attracted to the mite-free set.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.2, first item. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, first item. -/
 theorem_wanted tendsto_mites_zero (P : Params) (hP : P.Valid)
     (hN : 4 * P.K ≤ (P.r / P.dMin) ^ 2) (h : P.massThreshold < P.dm / P.α) :
     ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ orthant →
@@ -221,7 +222,7 @@ theorem_wanted tendsto_mites_zero (P : Params) (hP : P.Valid)
 two-dimensional system (8): a curve `x` with `S_m = I_m = 0` solves the full model for `t ≥ 0`
 if and only if `(S_h, I_h)` solves the mite-free system for `t ≥ 0`.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.2, first item, Eq. (8). -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, first item, Eq. (8). -/
 theorem_wanted mfField_iff (P : Params) :
     ∀ x : ℝ → Fin 4 → ℝ, (∀ t, x t 2 = 0 ∧ x t 3 = 0) →
       (IsForwardSolution P.field x ↔
@@ -233,7 +234,7 @@ theorem_wanted mfField_iff (P : Params) :
 `S_h(0) > S_h^c` has a healthy-mite population `S_m` that tends to `0`, while the total
 honeybee population `S_h + I_h` stays above a positive constant for all large times.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.2, second item. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, second item. -/
 theorem_wanted tendsto_healthyMites_zero (P : Params) (hP : P.Valid) (hρ : 0 < P.ρ)
     (hr : P.dh < P.r / (2 * Real.sqrt P.K)) (hN : 4 * P.K ≤ (P.r / P.dMin) ^ 2)
     (hL : 4 * P.K / P.ρ ^ 2 ≤
@@ -251,7 +252,7 @@ infected bees and infected mites of every forward solution of the full model tha
 orthant tend to `0`: the system converges to the disease- and mite-free set, where it is the
 one-dimensional system `Params.allee`.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.6. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.6. -/
 theorem_wanted tendsto_diseaseMiteFree (P : Params) (hP : P.Valid)
     (hr : P.dh < P.r / (2 * Real.sqrt P.K)) (hN : 4 * P.K ≤ (P.r / P.dMin) ^ 2)
     (h : P.massThreshold < P.dm / P.α) (hV : P.virusReproductionNumber < 1) :
@@ -262,7 +263,7 @@ theorem_wanted tendsto_diseaseMiteFree (P : Params) (hP : P.Valid)
 `r / (2 √K̂) > d_h`, every solution `s` of `s' = r s² / (K̂ + s²) - d_h s` on `t ≥ 0` with
 `s(0) > N̄_h^c` tends to `N̄_h^*`.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.6, Eq. (11). -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.6, Eq. (11). -/
 theorem_wanted allee_tendsto_upper (P : Params) (hP : P.Valid)
     (hr : P.dh < P.r / (2 * Real.sqrt P.K)) :
     ∀ s : ℝ → ℝ, IsForwardSolution P.allee s → P.beeCriticalThreshold < s 0 →
@@ -272,7 +273,7 @@ theorem_wanted allee_tendsto_upper (P : Params) (hP : P.Valid)
 `r / (2 √K̂) > d_h`, every solution `s` of `s' = r s² / (K̂ + s²) - d_h s` on `t ≥ 0` with
 `0 ≤ s(0) < N̄_h^c` tends to `0`.
 
-Source: Kang et al., arXiv:1505.03742, Theorem 3.6, Eq. (11). -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.6, Eq. (11). -/
 theorem_wanted allee_tendsto_zero (P : Params) (hP : P.Valid)
     (hr : P.dh < P.r / (2 * Real.sqrt P.K)) :
     ∀ s : ℝ → ℝ, IsForwardSolution P.allee s → 0 ≤ s 0 → s 0 < P.beeCriticalThreshold →
