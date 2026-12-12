@@ -9,7 +9,11 @@ The input is a finite description of a lossy channel system $L$ and a designated
 
 ## Proof depends on
 
-None.
+Mayr’s lower bound for structural termination of lossy channel machines, cited by Bouyer et al. in §2.
+
+## Expansion
+
+Add the source problem and the reduction establishing Mayr’s lower bound as proof prerequisites. The target is structural termination from a prescribed control state for **all** initial channel words, not termination from empty channels.
 
 ## Sources
 

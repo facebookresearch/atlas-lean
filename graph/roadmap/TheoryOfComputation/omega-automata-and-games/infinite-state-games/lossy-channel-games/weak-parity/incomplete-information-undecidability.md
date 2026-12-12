@@ -11,7 +11,11 @@ Given a lossy channel game structure with incomplete information and a visible p
 ## Proof depends on
 
 - [Infinite lossy computations from some initial channel contents](infinite-computation.md)
-- [The three-rank simulation of an infinite channel computation](three-rank-simulation.md)
+- [The A-LCS three-rank simulation adapted in Proposition 3](three-rank-simulation.md)
+
+## Expansion
+
+Add the B-LCS transfer used in Dimitrova and Finkbeiner’s Proposition 3 as a proof prerequisite. In this version player $B$ simulates the channel system and may lose messages, while player $A$ follows passively. The transfer must account for the passive controller’s observation-consistent choices and the visibility of the priorities in the incomplete-information game.
 
 ## Sources
 
