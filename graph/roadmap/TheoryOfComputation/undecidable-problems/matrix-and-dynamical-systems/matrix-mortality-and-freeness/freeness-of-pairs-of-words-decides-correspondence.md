@@ -11,7 +11,7 @@ The reduction takes the $2k$ pairs $s_a = (\sigma(a), a)$ and $t_a = (\tau(a), a
 ## Depends on
 
 - [The freeness problem for semigroups](the-freeness-problem-for-semigroups.md)
-- [The Post correspondence problem is undecidable for Claus instances of size 7](../../post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md)
+- [The Post correspondence problem](../../post-correspondence-problem/pcp.md)
 
 ## Proof depends on
 

@@ -15,13 +15,13 @@ The same holds for $k$ pairs of binary words, and the matrix case follows from i
 
 - [Freeness of 13 pairs of words is undecidable](freeness-of-13-pairs-of-words-is-undecidable.md)
 - [Pairs of binary words embed into 3×3 natural matrices](embedding-pairs-of-words-into-natural-matrices.md)
-- The source's Theorem 7.21: an injective morphism from one semigroup to another gives a one-one reduction from $\mathrm{Free}(k)$ for the first to $\mathrm{Free}(k)$ for the second, which is what turns the embedding into the corollary. It has no page yet.
+- The source's Theorem 7.21: a computable injective morphism from one semigroup to another gives a one-one reduction from $\mathrm{Free}(k)$ for the first to $\mathrm{Free}(k)$ for the second, which is what turns the embedding into the corollary. It has no page yet.
 
 ## Expansion
 
 The gap this breakdown leaves is on the page for the undecidability for pairs of words: the source's Corollary 7.9, that the correspondence problem is undecidable for seven pairs on Claus instances in the sense of its Definition 7.7, has no page, and the Claus page in the graph uses a different normal form. A page for the source's Theorem 7.21, which carries freeness along an injective morphism, is also missing, and is listed as a prose prerequisite above.
 
-Beyond the statement: in higher dimension fewer matrices suffice, by the source's Corollary 8.3, which its published version numbers 8.6, and which follows from that corollary and the dimension-trading theorem; it deserves its own page.
+A good expansion also adds a page for the source's Corollary 8.3, which its published version numbers 8.6 and which gives the undecidability in higher dimension with fewer matrices; it follows from this corollary and the dimension-trading theorem.
 
 ## Sources
 

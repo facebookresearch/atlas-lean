@@ -18,7 +18,7 @@ The bound is $2 \cdot 7 - 1$: the correspondence problem is undecidable for $7$ 
 
 ## Expansion
 
-The step this breakdown does not settle: that the correspondence problem is undecidable for seven pairs **on Claus instances in the sense of the source's Definition 7.7**, which is its Corollary 7.9. The page linked above states undecidability for Claus instances in the sense of Halava, Harju and Hirvensalo, a different normal form, and the source's own Corollary 7.9 rests on its Theorem 7.8, which it does not publish. A page for Corollary 7.9, relating the two forms, is what this corollary still needs.
+The step this breakdown does not settle: that the correspondence problem is undecidable for seven pairs **on Claus instances in the sense of the source's Definition 7.7**, which is its Corollary 7.9. The page linked above states undecidability for Claus instances in the sense of Halava, Harju and Hirvensalo, a different normal form, and the source's own Corollary 7.9 rests on its Theorem 7.8, which it states but whose full proof it leaves to an unpublished paper by its second author. A page for Corollary 7.9, relating the two forms, is what this corollary still needs.
 
 ## Sources
 
