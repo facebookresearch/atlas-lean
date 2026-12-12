@@ -86,7 +86,8 @@ theorem edgeColorable_of_final_coloring {H : Finset (Finset V)}
     (h : EdgeColorable (H \ I.biUnion M) (univ \ I).card) :
     EdgeColorable H (Fintype.card V) := by
   obtain ⟨χ, hχ, hχI⟩ := exists_coloring_of_edgeColorable_card (univ \ I) h
-  exact edgeColorable_of_matchings H I M hm χ hχ fun e _ => (Finset.mem_sdiff.1 (hχI e)).2
+  exact edgeColorable_of_colourMatchings H I M hm χ hχ fun e _ =>
+    (Finset.mem_sdiff.1 (hχI e)).2
 
 omit [DecidableEq V] in
 /-- $|[n] \setminus I| = n - |I|$. -/
@@ -354,7 +355,8 @@ theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.ca
   have hξ1 : K.ξ < 1 := by linarith
   have hα1 : 14 * Real.sqrt K.γ₁ < 1 := by linarith
   have hlow : IsLowerRegGraphOn univ (H \ X) (K.ρ₁ / 4) (2 * Real.sqrt K.ε₁) := by
-    refine isLowerRegGraphOn_final (Rabs := Rabs) (X := X) (α := 14 * Real.sqrt K.γ₁) (by linarith : (0:ℝ) < K.ρ₁)
+    refine isLowerRegGraphOn_final (Rabs := Rabs) (X := X) (α := 14 * Real.sqrt K.γ₁)
+      (by linarith : (0:ℝ) < K.ρ₁)
       (by linarith) hε0 h200 hξ0 hξ1 (by positivity) hα1 h4ξ h12 hfull.1
       Finset.inter_subset_right hlowR (fun e he => ?_) fun v => ?_
     · obtain ⟨he1, he2⟩ := Finset.mem_sdiff.1 he
@@ -379,7 +381,8 @@ theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.ca
   have hρεε : K.ρ₁ * K.ε₁ ≤ K.ε₁ := mul_le_of_le_one_left hε0.le (by linarith)
   have hξε : K.ξ ≤ K.ε₁ := by linarith [Real.sqrt_nonneg K.γ₁]
   have hρεξ : K.ρ₁ * K.ε₁ + K.ξ ≤ 20 * K.ε₁ := by linarith
-  have hbounds := fun v => IsRegularisingReservoir.degree_bounds hreg (by linarith) (by linarith) hε0.le hρεξ v
+  have hbounds := fun v =>
+    IsRegularisingReservoir.degree_bounds hreg (by linarith) (by linarith) hε0.le hρεξ v
   have hgn : 14 * Real.sqrt K.γ₁ * Fintype.card V ≤ K.ε₁ / 2 * Fintype.card V :=
     mul_le_mul_of_nonneg_right (by linarith) hn0
   have hξn : K.ξ * Fintype.card V ≤ K.ε₁ * Fintype.card V :=
@@ -393,7 +396,8 @@ theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.ca
     have h3 := hdeg_lo v
     have h4 : (degree (Rres ∩ X) v : ℝ) ≤ 14 * Real.sqrt K.γ₁ * Fintype.card V := h1115 v
     linarith
-  have hcount : (univ \ I).card ≤ (univ.filter fun v => degree (H \ X) v < (univ \ I).card).card := by
+  have hcount : (univ \ I).card ≤
+      (univ.filter fun v => degree (H \ X) v < (univ \ I).card).card := by
     have h1 := Finset.card_filter_add_card_filter_not (s := (univ : Finset V))
       (p := fun w => Fintype.card V ≤ degree (H \ X) w + I.card)
     rw [Finset.card_univ] at h1
@@ -635,7 +639,8 @@ theorem edgeColorable_typeB (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.car
     rcases hF3 e he with h | ⟨h, -⟩
     · exact Finset.mem_sdiff.2 ⟨h, (Finset.mem_sdiff.1 he).2⟩
     · exact absurd h heHL
-  refine edgeColorable_of_matchings H I M hm (fun e => if e ∈ HL then φ e else ψ e) ?_ ?_
+  refine edgeColorable_of_colourMatchings H I M hm (fun e => if e ∈ HL then φ e else ψ e)
+    ?_ ?_
   · intro e he f hf hef hint hχ
     obtain ⟨w, hw⟩ := hint
     rw [Finset.mem_inter] at hw

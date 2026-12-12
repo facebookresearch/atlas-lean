@@ -33,8 +33,9 @@ matchings.
 
 * `degree_sdiff_biUnion_add_card`: $d_{H \setminus \bigcup_{c \in I} M_c}(w) +
   |\{c \in I : w \in V(M_c)\}| = d_H(w)$ for edge-disjoint matchings $M_c \subseteq H$.
-* `edgeColorable_of_matchings`: matchings $M_c$, $c \in I$, together with a proper colouring of
-  the remaining edges avoiding $I$, give a proper edge colouring of $H$ with $n$ colours.
+* `edgeColorable_of_colourMatchings`: matchings $M_c$, $c \in I$, together with a proper
+  colouring of the remaining edges avoiding $I$, give a proper edge colouring of $H$ with $n$
+  colours.
 -/
 
 @[expose] public section
@@ -87,7 +88,7 @@ vertices, $I$ a set of colours and $M_c \subseteq H$, $c \in I$, matchings. If $
 proper colouring of $H \setminus \bigcup_{c \in I} M_c$ with colours outside $I$, then $H$ has
 a proper edge colouring with $n$ colours: colour the edges of $M_c$ by $c$ and the rest by
 $\chi$. -/
-theorem edgeColorable_of_matchings [Fintype V] (H : Finset (Finset V))
+theorem edgeColorable_of_colourMatchings [Fintype V] (H : Finset (Finset V))
     (I : Finset (Fin (Fintype.card V))) (M : Fin (Fintype.card V) → Finset (Finset V))
     (hm : ∀ c ∈ I, IsMatchingFam id (M c)) (χ : Finset V → Fin (Fintype.card V))
     (hχ : IsProperEdgeColoring (H \ I.biUnion M) χ) (hχI : ∀ e ∈ H \ I.biUnion M, χ e ∉ I) :
