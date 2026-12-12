@@ -46,7 +46,7 @@ respect to $\mathcal F_V$, and (8.1.3) $|F \setminus \bigcup_j N_j| \le \gamma |
 \kappa \max(|F|, D)$ for every $F \in \mathcal F_E$. -/
 def Lemma81Statement : Prop :=
   ∀ᶠ κγ : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ rβ : ℕ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ),
-  ∀ᶠ n in atTop, ∀ D : ℕ, (n : ℝ) ^ (1 / 2 : ℝ) ≤ D → D ≤ n →
+  ∀ᶠ n : ℕ in atTop, ∀ D : ℕ, (n : ℝ) ^ (1 / 2 : ℝ) ≤ D → D ≤ n →
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ (ι : Type) [DecidableEq ι] (E : ι → Finset V) (s s' : Finset ι), IsLinearFam E s →
     s' ⊆ s → (∀ i ∈ s', (E i).card ≤ rβ.1) →
@@ -79,7 +79,7 @@ in $S$ otherwise. -/
 def Lemma82Statement : Prop :=
   ∀ᶠ ερ : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
   ∀ᶠ p : ℕ × ℝ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
-  ∀ᶠ n in atTop, ∀ D : ℕ, (n : ℝ) ^ (2 / 3 : ℝ) ≤ D → D ≤ n →
+  ∀ᶠ n : ℕ in atTop, ∀ D : ℕ, (n : ℝ) ^ (2 / 3 : ℝ) ≤ D → D ≤ n →
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ (ι : Type) [DecidableEq ι] (E : ι → Finset V) (s : Finset ι), IsLinearFam E s →
   ∀ S : Finset V, S ⊆ nearFullVerts E s ερ.1 →
@@ -117,7 +117,7 @@ $U$ if $|U| \le (1 - 10\varepsilon) n$ and nearly-perfect coverage of $U$ with d
 otherwise. -/
 def Lemma83Statement : Prop :=
   ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
-  ∀ᶠ rξ : ℕ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
+  ∀ᶠ rξ : ℕ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ n : ℕ in atTop,
   ∀ D : ℕ, (n : ℝ) ^ (2 / 3 : ℝ) ≤ D → D ≤ n →
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
   ∀ H : Finset (Finset V), IsLinear H →
