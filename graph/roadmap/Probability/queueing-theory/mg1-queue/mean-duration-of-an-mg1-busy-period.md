@@ -1,6 +1,6 @@
 # Mean duration of an M/G/1 busy period
 
-Use the [stable M/G/1 queue and busy-period convention](regeneration-of-mg1-busy-and-idle-periods.md): one work-conserving first-come first-served server, Poisson arrivals of rate $\lambda>0$, independent and identically distributed nonnegative service durations with law $B$ independent of the arrivals, and $0<\mathbb E[B]<\infty$ with $\rho=\lambda\mathbb E[B]<1$. Then the mean duration $\mathbb E[D]$ of a busy period is
+Consider a work-conserving, first-come first-served single server with Poisson arrivals of rate $\lambda>0$ and independent and identically distributed nonnegative service durations with law $B$, independent of the arrivals, with $0<\mathbb E[B]<\infty$ and $\rho=\lambda\mathbb E[B]<1$. A busy period is an interval of uninterrupted service begun by an arrival to an empty system, and its end is the next time the system is empty. Then the mean duration $\mathbb E[D]$ of a busy period is
 
 $$
 \mathbb E[D]=\frac{\mathbb E[B]}{1-\rho}.
@@ -10,11 +10,12 @@ The long-run fraction of busy time is $\mathbb E[D]/(\mathbb E[D]+1/\lambda)=\rh
 
 ## Depends on
 
-- [Regeneration of busy and idle periods in the M/G/1 queue](regeneration-of-mg1-busy-and-idle-periods.md)
+- [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
 
 ## Proof depends on
 
 - [Renewal-reward theorem](../../point-processes/renewal-processes/renewal-reward-theorem.md): the long-run fraction of busy time is $\mathbb E[D]/(\mathbb E[D]+1/\lambda)$.
+- [Regeneration of busy and idle periods in the M/G/1 queue](regeneration-of-mg1-busy-and-idle-periods.md): the renewal argument uses the cycle structure of busy and idle periods covered there. That page is a node still to expand, and this link does not say its open claim has been settled.
 
 ## Sources
 

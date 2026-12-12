@@ -25,7 +25,7 @@ period has length zero.
 
 This page becomes ready once these prerequisites are stated:
 
-- for the M/G/1 queue above, that the pairs $(D_j,I_j)$ of successive busy and idle periods are independent and identically distributed, with $I_j$ exponential of rate $\lambda$ and independent of $D_j$, and that $\mathbb E[D_j]$ is finite. Adan and Resing define the cycle and give the exponential idle period in §4.6 (p. 37), in the chapter on the M/M/1 queue, and say in §7.9 (p. 73) only that the M/G/1 mean busy period is determined "in exactly the same way". They do not state these independence, identical-distribution and finiteness clauses for the M/G/1 queue, so a source that does, with its locators, is still needed.
+- for the M/G/1 queue above, that the pairs $(D_j,I_j)$ of successive busy and idle periods are independent and identically distributed, and that $I_j$ is independent of $D_j$. Adan and Resing define the cycle and give the exponential idle period in §4.6 (p. 37), in the chapter on the M/M/1 queue, and say in §7.9 (p. 73) only that the M/G/1 mean busy period is determined "in exactly the same way". They do not state these independence and identical-distribution clauses for the M/G/1 queue, so a source that does, with its locators, is still needed.
 
 ## Sources
 
