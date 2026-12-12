@@ -7,7 +7,7 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [Deadlock-existence emptiness of bounded L/U parametric timed automata is undecidable](deadlock-existence-emptiness-of-bounded-l-u.md)
 - [EF-emptiness of closed bounded parametric timed automata is undecidable](ef-emptiness-of-closed-bounded-parametric-timed.md)
 - [EF-universality of parametric timed automata is undecidable](ef-universality-of-parametric-timed-automata.md)
-- [EG-emptiness of L/U parametric timed automata is undecidable](eg-emptiness-of-l-u-parametric-timed-automata.md)
+- [EG-emptiness of L/U parametric timed automata is undecidable](eg-emptiness-of-l-u-parametric-timed-automata-is-undecidable.md)
 - [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed.md)
 - [Parametric timed automata](parametric-timed-automata.md)
 - [Robust language preservation for parametric timed automata is undecidable](robust-language-preservation-for-parametric.md)

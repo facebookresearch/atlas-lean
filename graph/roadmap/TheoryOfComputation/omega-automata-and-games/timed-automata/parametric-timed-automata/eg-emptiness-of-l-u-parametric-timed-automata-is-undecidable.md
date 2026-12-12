@@ -8,9 +8,9 @@ decides, given such an automaton $\mathcal{A}$ and a set $T$ of locations, wheth
 that some maximal run of $v(\mathcal{A})$ stays in $T$ is empty. Automata, maximal runs and EG-emptiness are as in
 [parametric timed automata](parametric-timed-automata.md).
 
-EG-emptiness is also undecidable for open bounded L/U-PTAs with at least $4$ clocks and $4$ parameters and for PTAs with at
-least $4$ clocks and $2$ parameters, whereas it is decidable for closed bounded L/U-PTAs. EG-emptiness is the dual of
-AF-universality.
+## Remarks
+
+The source's claims beyond the statement above. EG-emptiness is also undecidable for open bounded L/U-PTAs with at least $4$ clocks and $4$ parameters (Theorem 5.11) and for PTAs with at least $4$ clocks and $2$ parameters (Corollary 5.15), whereas it is decidable for closed bounded L/U-PTAs (Theorem 5.10). The source notes that EF and AG are dual properties, and so are AF and EG, so that, for instance, EF-emptiness and AG-universality are dual, and so are AF-emptiness and EG-universality (Section 2).
 
 ## Depends on
 
@@ -21,15 +21,6 @@ AF-universality.
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The reduction is from the halting problem of two-counter machines, with an encoding inspired by Benes, Bezdek, Larsen and
-Srba, in which two clocks hold the counter values themselves and a parameter bounds them. The parameter is split into a
-lower-bound parameter $a^-$ and an upper-bound parameter $a^+$, and a fresh clock that is never reset after initialization,
-with the invariant that it stays below a fresh upper-bound parameter $b^+$, bounds the total duration of the execution. The
-interplay of these bounds makes a maximal run that stays in the chosen locations correspond to a faithful simulation. The
-decidable closed bounded case uses the monotonicity of L/U-PTAs in their lower- and upper-bound parameters.
 
 ## Sources
 
