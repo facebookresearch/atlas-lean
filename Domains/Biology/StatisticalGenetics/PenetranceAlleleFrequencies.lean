@@ -222,4 +222,75 @@ theorem tendsto_logInterval_coverage {Ω : Fin 3 → Type*} [∀ i, MeasurableSp
     ring
   rw [hsum]
 
+private def logLinear (p q : Fin 3 → ℝ) : ℝ :=
+  (q 0 - p 0) / p 0 + (q 1 - p 1) / p 1 - (q 2 - p 2) / p 2
+
+-- On a positive grid use the scalar Taylor bounds. If any count vanishes, the log of
+-- the entire ratio is zero; then the linear approximation is bounded independently of
+-- the sizes of the other cohorts. Bounding each by the largest grid would lose this.
+private lemma grid_remainder (p : Fin 3 → I) (hp : ∀ i, 0 < (p i : ℝ)) :
+    ∃ K : Fin 3 → ℝ, (∀ i, 0 < K i) ∧ ∀ (n j : Fin 3 → ℕ), (∀ i, 0 < n i) → (∀ i, j i ≤ n i) →
+      let q i := (j i : ℝ) / n i
+      |Real.log (estimate (q 0) (q 1) (q 2)) - Real.log (estimate (p 0) (p 1) (p 2)) -
+        logLinear (fun i ↦ (p i : ℝ)) q| ^ 2 ≤
+        3 * ∑ i, (K i * (1 + Real.log (n i))) ^ 2 * (q i - p i) ^ 4 := by
+  classical
+  choose C hC hlog using fun i ↦ exists_log_proportion_remainder_bound (hp i)
+  let m := Real.log (estimate (p 0) (p 1) (p 2))
+  let A := |m| + (1 / (p 0 : ℝ) + 1 / (p 1 : ℝ) + 1 / (p 2 : ℝ))
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  let K := fun i ↦ C i + A / (p i : ℝ) ^ 2
+  have hCK (i) : C i ≤ K i := le_add_of_nonneg_right (div_nonneg hA (sq_nonneg _))
+  refine ⟨K, fun i ↦ (hC i).trans_le (hCK i), ?_⟩
+  intro n j hn hj q
+  let b := fun i ↦ K i * (1 + Real.log (n i)) * (q i - p i) ^ 2
+  have hn1 (i) : (1 : ℝ) ≤ n i := by exact_mod_cast hn i
+  have hln (i) := Real.log_nonneg (hn1 i)
+  have hb (i) : 0 ≤ b i := by dsimp [b]; positivity [(hC i).trans_le (hCK i), hln i]
+  let R := Real.log (estimate (q 0) (q 1) (q 2)) - m - logLinear (fun i ↦ (p i : ℝ)) q
+  have hR : |R| ≤ ∑ i, b i := by
+    by_cases hpos : ∀ i, 0 < j i
+    · have hq (i) : 0 < q i := div_pos (Nat.cast_pos.mpr (hpos i)) (Nat.cast_pos.mpr (hn i))
+      let r := fun i ↦ Real.log (q i) - Real.log (p i) - (q i - p i) / p i
+      have hr (i) : |r i| ≤ b i := by
+        refine (hlog i (hpos i) (hj i)).trans ?_
+        dsimp [b, q]; gcongr; exact hCK i
+      have hEq : R = r 0 + r 1 - r 2 := by
+        dsimp only [R, m, r, logLinear]
+        rw [log_estimate (hq 0) (hq 1) (hq 2), log_estimate (hp 0) (hp 1) (hp 2)]; ring
+      rw [hEq, Fin.sum_univ_three]
+      calc |r 0 + r 1 - r 2| ≤ |r 0 + r 1| + |r 2| := abs_sub _ _
+        _ ≤ _ := by linarith [abs_add_le (r 0) (r 1), hr 0, hr 1, hr 2]
+    · obtain ⟨i, hi⟩ := not_forall.mp hpos
+      have hq0 : q i = 0 := by simp [q, Nat.eq_zero_of_not_pos hi]
+      have hz : estimate (q 0) (q 1) (q 2) = 0 := by fin_cases i <;> simp_all [estimate]
+      have hd (a) : |(q a - p a) / p a| ≤ 1 / (p a : ℝ) := by
+        have hq : 0 ≤ q a := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+        have hq1 : q a ≤ 1 := (div_le_one (Nat.cast_pos.mpr (hn a))).mpr (by exact_mod_cast hj a)
+        rw [abs_div, abs_of_pos (hp a)]
+        exact div_le_div_of_nonneg_right (abs_le.mpr ⟨by linarith [(p a).property.2],
+          by linarith [hp a]⟩) (hp a).le
+      have hRA : |R| ≤ A := by
+        dsimp only [R, logLinear, A]; rw [hz, Real.log_zero, zero_sub]
+        calc _ ≤ |-m| + |(q 0 - p 0) / p 0 + (q 1 - p 1) / p 1 - (q 2 - p 2) / p 2| := abs_sub _ _
+             _ ≤ _ := by
+               rw [abs_neg]
+               linarith [abs_sub ((q 0 - p 0) / p 0 + (q 1 - p 1) / p 1) ((q 2 - p 2) / p 2),
+                 abs_add_le ((q 0 - p 0) / p 0) ((q 1 - p 1) / p 1), hd 0, hd 1, hd 2]
+      apply hRA.trans <| le_trans ?_ (Finset.single_le_sum (f := b) (fun a _ ↦ hb a) (Finset.mem_univ i))
+      dsimp only [b]; rw [hq0, zero_sub, neg_sq]
+      calc A = A / (p i : ℝ) ^ 2 * (p i : ℝ) ^ 2 := (div_mul_cancel₀ _ (pow_ne_zero _ (hp i).ne')).symm
+        _ ≤ _ := by
+          have hK : A / (p i : ℝ) ^ 2 ≤ K i := le_add_of_nonneg_left (hC i).le
+          have := mul_nonneg ((hC i).trans_le (hCK i)).le (hln i)
+          gcongr; linarith
+  have hsq : |R| ^ 2 ≤ (∑ i, b i) ^ 2 := by gcongr
+  refine hsq.trans ?_
+  change (∑ i, b i) ^ 2 ≤ _
+  have hc : (∑ i, b i) ^ 2 ≤ 3 * ∑ i, b i ^ 2 := by
+    simp only [Fin.sum_univ_three]
+    nlinarith [sq_nonneg (b 0 - b 1), sq_nonneg (b 0 - b 2), sq_nonneg (b 1 - b 2)]
+  convert hc using 1
+  congr 1; apply Finset.sum_congr rfl; intro i _; dsimp [b]; ring
+
 end StatisticalGenetics.Penetrance

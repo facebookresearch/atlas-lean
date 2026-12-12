@@ -199,16 +199,19 @@ theorem exists_log_proportion_remainder_bound {p : ℝ} (hp : 0 < p) :
     have hlin : (q - p) / p = t - 1 := by dsimp [t]; field_simp
     have htaylor : |Real.log t - (t - 1)| ≤ 2 * (t - 1) ^ 2 := by
       rw [abs_of_nonpos (sub_nonpos.mpr (Real.log_le_sub_one_of_pos ht)), neg_sub]
-      calc t - 1 - Real.log t ≤ t - 1 - (1 - t⁻¹) := by linarith [Real.one_sub_inv_le_log_of_pos ht]
-        _ = (t - 1) ^ 2 / t := by field_simp; ring
-        _ ≤ 2 * (t - 1) ^ 2 := (div_le_iff₀ ht).mpr (by nlinarith [mul_nonneg
-          (sq_nonneg (t - 1)) (sub_nonneg.mpr ht2)])
+      calc t - 1 - Real.log t ≤ t - 1 - (1 - t⁻¹) := by
+            linarith [Real.one_sub_inv_le_log_of_pos ht]
+        _ = (t - 1) ^ 2 / t := by field_simp
+        _ ≤ 2 * (t - 1) ^ 2 := by
+          apply (div_le_iff₀ ht).mpr
+          nlinarith [mul_nonneg (sq_nonneg (t - 1)) (sub_nonneg.mpr ht2)]
     rw [← Real.log_div hq.ne' hp.ne', hlin]
     refine htaylor.trans ?_
     rw [← hlin]
     calc 2 * ((q - p) / p) ^ 2 = (2 / p ^ 2) * (q - p) ^ 2 := by rw [div_pow]; ring
          _ ≤ _ := by
-           have hcoeff : 2 / p ^ 2 ≤ C := (div_le_iff₀ hp2).mpr (by nlinarith [abs_nonneg (Real.log p)])
+           have hcoeff : 2 / p ^ 2 ≤ C :=
+             (div_le_iff₀ hp2).mpr (by nlinarith [abs_nonneg (Real.log p)])
            have := mul_nonneg hCpos.le hln
            gcongr
            linarith
@@ -217,10 +220,10 @@ theorem exists_log_proportion_remainder_bound {p : ℝ} (hp : 0 < p) :
     have hc : 2 + |Real.log p| ≤ C * (q - p) ^ 2 := by
       nlinarith [mul_nonneg hCpos.le (sub_nonneg.mpr hd)]
     have hl : |(q - p) / p| ≤ 1 := by
-      rw [abs_le]; constructor <;> first | apply (le_div_iff₀ hp).mpr; linarith |
-        apply (div_le_iff₀ hp).mpr; linarith
+      rw [abs_le]
+      exact ⟨(le_div_iff₀ hp).mpr (by linarith), (div_le_iff₀ hp).mpr (by linarith)⟩
     calc |Real.log q - Real.log p - (q - p) / p| ≤ |Real.log q| + |Real.log p| + |(q - p) / p| :=
-          (abs_sub _ _).trans (add_le_add_right (abs_sub _ _) _)
+          (abs_sub _ _).trans (add_le_add_left (abs_sub _ _) _)
       _ ≤ (2 + |Real.log p|) * (1 + Real.log n) := by
           nlinarith [mul_nonneg (abs_nonneg (Real.log p)) hln]
       _ ≤ C * (1 + Real.log n) * (q - p) ^ 2 := by
