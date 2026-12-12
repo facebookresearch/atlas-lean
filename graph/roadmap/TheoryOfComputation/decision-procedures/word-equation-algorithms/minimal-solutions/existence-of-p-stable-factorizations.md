@@ -1,6 +1,6 @@
 # Existence of p-stable factorizations
 
-For a primitive word $p$, every word factors as $u_0\, p^{\alpha_1}\, u_1 \cdots p^{\alpha_k}\, u_k$ under the boundary conditions that define the $p$-stable normal form; a shortest such factorization is that normal form.
+For a primitive word $p$, every word $w$ has a $p$-stable factorization: a factorization $w = u_0\, p^{\alpha_1}\, u_1 \cdots p^{\alpha_k}\, u_k$ satisfying conditions 1–3 below, which define the $p$-stable normal form apart from minimality; such a factorization with the least $k$ is that normal form.
 
 Let $A$ be an alphabet, $p \in A^+$ a primitive word and $w \in A^*$ a word. There are a natural number $k \ge 0$, words $u_0, \dots, u_k \in A^*$ and natural numbers $\alpha_1, \dots, \alpha_k$ such that
 
@@ -8,7 +8,7 @@ Let $A$ be an alphabet, $p \in A^+$ a primitive word and $w \in A^*$ a word. The
 2. $k = 0$ if and only if $p^2$ is not a factor of $w$;
 3. if $k \ge 1$, then $u_0 \in A^* p \setminus A^* p^2 A^*$, $u_i \in (A^* p \cap p A^*) \setminus A^* p^2 A^*$ for $1 \le i < k$, and $u_k \in p A^* \setminus A^* p^2 A^*$.
 
-Here $A^*$ is the set of finite words over $A$, the empty word included, and $A^+$ the set of nonempty ones; $p^0$ is the empty word, so an exponent $\alpha_i$ may be $0$; and a factor of $w$ is a word $y$ with $w = x y z$ for some words $x, z \in A^*$. When $k = 0$, condition 1 says $w = u_0$, and condition 3 is vacuous.
+Here $A^*$ is the set of finite words over $A$, the empty word included, and $A^+$ the set of nonempty ones; $p^0$ is the empty word, so an exponent $\alpha_i$ may be $0$; and a factor of $w$ is a word $y$ with $w = x y z$ for some words $x, z \in A^*$. In condition 3, $A^* p$ and $p A^*$ are the sets of words that end, respectively begin, with $p$, $A^* p^2 A^*$ is the set of words having $p^2$ as a factor, and $\cap$ and $\setminus$ are intersection and set difference. When $k = 0$, condition 1 says $w = u_0$, and condition 3 is vacuous.
 
 ## Depends on
 
