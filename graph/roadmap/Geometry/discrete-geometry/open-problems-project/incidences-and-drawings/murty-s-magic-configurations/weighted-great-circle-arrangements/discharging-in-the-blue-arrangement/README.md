@@ -1,6 +1,8 @@
 # Discharging in the blue arrangement
 
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
+- [Corner incidences of two-diagonal blue quadrangles](two-diagonal-quadrangle-corner-incidences.md)
+- [A good corner makes two blue weights sum to less than one half](good-corner-blue-weight-sum-below-half.md)
 - [Three half-weight corner sums force the fourth side-weight sum](three-half-weight-corners.md)
 - [A good blue quadrangle with two red diagonals has at least two good corners](good-blue-quadrangles-have-two-good-corners.md)
 - [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md)
