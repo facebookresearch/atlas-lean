@@ -1,6 +1,6 @@
 # Exact non-trivial SAT implies half-density Gap-UNSAT
 
-Let $\mathcal C$ be a set of Boolean circuit instances and let $s : \mathbb N \to \mathbb N$ be a gate bound. A circuit $c$ with $n$ inputs is **in scope** when $c \in \mathcal C$, $c$ is well formed, and it lists at most $s(n)$ gates. The machine receives the bit encoding obtained after every gate argument ignored by that gate's operation has been replaced by zero.
+Let $\mathcal C$ be a set of [circuit instances](../../np-completeness/satisfiability/circuit-satisfiability/circuit-sat-instance.md), and let $s : \mathbb N \to \mathbb N$ be a gate bound. An instance $c=(n,G)$ is **in scope** when $c\in\mathcal C$, it is [well formed](../../np-completeness/satisfiability/circuit-satisfiability/well-formed.md), and $G$ lists at most $s(n)$ gates. The machine receives the bit encoding obtained after every gate argument ignored by that gate's operation has been replaced by zero.
 
 A time bound $t : \mathbb N \to \mathbb N$ **saves every polynomial** when, for every $k \in \mathbb N$, there is $N$ such that
 
@@ -10,19 +10,19 @@ $$
 
 for every $n \ge N$.
 
-A **non-trivial SAT algorithm** for $(\mathcal C,s)$ is one deterministic machine and one such time bound $t$ whose output on every in-scope circuit is true exactly when the circuit is satisfiable.
+The deterministic machine model is a finite-alphabet multi-stack Turing machine using the [binary input and output stack ABI](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md). A **non-trivial SAT algorithm** for $(\mathcal C,s)$ is such a machine $M$ together with a time bound $t$ that saves every polynomial, such that for every in-scope $c=(n,G)$, the machine halts within $t(n)$ charged steps and outputs the bit encoding of a Boolean $b$ that is true exactly when $c$ is [satisfiable](../../np-completeness/satisfiability/circuit-satisfiability/circuit-sat-feasible.md).
 
-For an $n$-input circuit $c$, let $A(c)$ be its number of satisfying assignments. A **half-density Gap-UNSAT answer** is required to be false when $A(c)=0$ and true when $2^n \le 2A(c)$; either answer is allowed between those cases. A **non-trivial half-density Gap-UNSAT algorithm** obeys this promise on every in-scope circuit within a time bound that saves every polynomial.
+For an $n$-input circuit $c$, let $A(c)$ be its number of satisfying assignments. A **half-density Gap-UNSAT answer** is false when $A(c)=0$ and true when $2^n \le 2A(c)$; either answer is allowed between those cases. A **non-trivial half-density Gap-UNSAT algorithm** for $(\mathcal C,s)$ is a machine $M$ and a time bound $t$ that saves every polynomial such that, on every in-scope $c=(n,G)$, $M$ halts within $t(n)$ charged steps and outputs the bit encoding of a half-density Gap-UNSAT answer for $c$.
 
-Every non-trivial SAT algorithm for $(\mathcal C,s)$ is a non-trivial half-density Gap-UNSAT algorithm for $(\mathcal C,s)$. The same machine and the same time bound witness the conclusion.
+If $(\mathcal C,s)$ has a non-trivial SAT algorithm, then it has a non-trivial half-density Gap-UNSAT algorithm.
 
 ## Remarks
 
-The source's claims beyond the statement above. Chen–Lyu–Williams define the related acceptance-probability problem in §1.1 as follows:
+The source's claims beyond the statement above. Chen–Lyu–Williams state in §1.1:
 
-> CAPP: Given a circuit $C$ of size $S$, estimate the probability that $C$ accepts a uniformly random input within an additive error of $1/S$.
+> 1. CAPP: Given a circuit $C$ of size $S$, estimate the probability that $C$ accepts a uniformly random input within an additive error of $1/S$.
 
-Their Gap-UNSAT formulation uses a two-thirds density threshold; the linked declaration instead formalizes the half-density promise above.
+> 2. Gap-UNSAT: Given a circuit $C$, distinguish between the case that $C$ is unsatisfiable and the case that $C$ has at least $2^n/3$ satisfying assignments.
 
 ## Sources
 
