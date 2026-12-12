@@ -27,18 +27,19 @@ No continuity or isotropy of the function is assumed.
 
 Derived here: the zero- and one-site contrast tests are vacuous, so quantifying over all
 finite lists is equivalent to the source's quantification over lists of length at least two.
-The centered increment convention can be achieved by subtracting the expected increments
-from a reference site, without changing their variances.
+In the scalar case Theorem 2.2 gives a centered Gaussian witness, so its increments have
+zero mean as required here.
 
 Source: C. Dörr and M. Schlather, *Characterization theorems for pseudo cross-variograms*,
-<https://doi.org/10.1017/jpr.2022.133>, §§1–2 (scalar criterion);
-open version <https://arxiv.org/abs/2112.02595v1>. -/
+<https://doi.org/10.1017/jpr.2022.133>, §1 (variance convention), §2 (scalar criterion), and
+Theorem 2.2 with `m = 1`; open version <https://arxiv.org/abs/2112.02595v1>. -/
 theorem_wanted isAdmissible_iff_exists_semivariogram {d : ℕ}
     (γ : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsAdmissible γ ↔ ∃ (Ω : Type) (mΩ : MeasurableSpace Ω),
       letI := mΩ
-      ∃ (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
-        (Z : EuclideanSpace ℝ (Fin d) → Ω → ℝ),
-        HasCenteredLagIncrements μ Z ∧ semivariogram μ Z = γ
+      ∃ (μ : Measure Ω) (hμ : IsProbabilityMeasure μ),
+        letI := hμ
+        ∃ Z : EuclideanSpace ℝ (Fin d) → Ω → ℝ,
+          HasCenteredLagIncrements μ Z ∧ semivariogram μ Z = γ
 
 end Domains.EarthScience.SpatialSemivariogram

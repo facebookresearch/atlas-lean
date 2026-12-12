@@ -78,13 +78,15 @@ theorem isPosDefKernel_covarianceKernel {μ : Measure Ω} [IsFiniteMeasure μ]
   rw [covarianceKernel_gram_eq_covMatrix]
   exact posSemidef_covariance_matrix (X := Z ∘ s) (fun i => hZ (s i))
 
-/-- Second-order stationarity: each level is square-integrable, the mean is constant,
-and `Cov(Z(s), Z(t))` depends only on the lag `t - s`, through `Cov(Z(0), Z(t-s))`.
+/-- Second-order stationarity on a finite measure space: each level is square-integrable,
+its integral is constant across sites, and `Cov(Z(s), Z(t))` depends only on the lag `t - s`,
+through `Cov(Z(0), Z(t-s))`. The integrals are expectations on a probability space.
 
 Source: Rasmussen and Williams (2006),
 <https://gaussianprocess.org/gpml/chapters/RW4.pdf>, §4.1, footnote 2; Dörr and Schlather,
 <https://arxiv.org/abs/2112.02595v1>, §1. -/
-structure IsSecondOrderStationary [AddCommGroup S] (μ : Measure Ω) (Z : S → Ω → ℝ) : Prop where
+structure IsSecondOrderStationary [AddCommGroup S] (μ : Measure Ω) [IsFiniteMeasure μ]
+    (Z : S → Ω → ℝ) : Prop where
   memLp : ∀ s, MemLp (Z s) 2 μ
   mean_eq : ∀ s, (∫ ω, Z s ω ∂μ) = ∫ ω, Z 0 ω ∂μ
   covariance_eq : ∀ s t, covarianceKernel μ Z s t = covarianceKernel μ Z 0 (t - s)
@@ -113,14 +115,16 @@ Source: Dörr and Schlather,
 noncomputable def semivariogram [AddMonoid S] (μ : Measure Ω) (Z : S → Ω → ℝ) (h : S) : ℝ :=
   semivariogramAt μ Z 0 h
 
-/-- The increments of the real field are square-integrable and centered, and their
-variance depends only on lag. No square integrability of the levels is required.
+/-- On a finite measure space, the increments are square-integrable, have zero integral,
+and have variance depending only on lag. No square integrability of the levels is required.
+The zero integrals are zero means on a probability space.
 
-Derived here: centering fixes a representative for the semivariogram characterization.
+Derived here: the centered convention is used for the semivariogram characterization.
 
 Source: Dörr and Schlather,
 <https://arxiv.org/abs/2112.02595v1>, §1, scalar increment-variance convention. -/
-structure HasCenteredLagIncrements [AddCommGroup S] (μ : Measure Ω) (Z : S → Ω → ℝ) : Prop where
+structure HasCenteredLagIncrements [AddCommGroup S] (μ : Measure Ω) [IsFiniteMeasure μ]
+    (Z : S → Ω → ℝ) : Prop where
   memLp : ∀ s h, MemLp (fun ω => Z (s + h) ω - Z s ω) 2 μ
   mean_zero : ∀ s h, (∫ ω, (Z (s + h) ω - Z s ω) ∂μ) = 0
   semivariogram_eq : ∀ s h, semivariogramAt μ Z s h = semivariogram μ Z h
