@@ -203,7 +203,12 @@ private lemma differences_bound (B U D : Finset G) (k : ℝ) (hB : 4 * k ≤ B.c
       (by simp))
   simpa [sq] using popular_bound (D ×ˢ D) (fun p => p.1 - p.2) (U - U) (2 * k) hrep
 
-private lemma extract_subset (A : Finset G) (d : ℝ) (hd : 0 < d) (hA : A.Nonempty)
+/-- If a finite nonempty set `A` in an abelian group has additive energy at least `2 d |A|³`
+with `d > 0`, then `d ≤ 1` and there is a subset `U` with `|U| ≥ d |A| / 2` and
+`|U - U| ≤ 1024 |A| / d⁹`. This is the quantitative extraction used in the proof of
+Gowers's Proposition 7.3, stated before restricting to integer vectors. -/
+public theorem exists_subset_card_sub_le_of_addEnergy (A : Finset G) (d : ℝ) (hd : 0 < d)
+    (hA : A.Nonempty)
     (hE : 2 * d * (A.card : ℝ) ^ 3 ≤ A.addEnergy A) :
     d ≤ 1 ∧ ∃ U ⊆ A, d * A.card / 2 ≤ U.card ∧
       ((U - U).card : ℝ) ≤ 1024 * A.card / d ^ 9 := by
@@ -258,7 +263,8 @@ public theorem balog_szemeredi_gowers (n : ℕ) (A : Finset (Fin n → ℤ)) (c�
   let d := c₀ / 2
   have hd : 0 < d := half_pos hc₀
   have hc : c₀ = 2 * d := by dsimp [d]; ring
-  obtain ⟨hd1, U, hUA, hsize, hdiff⟩ := extract_subset A d hd hA (by rwa [← hc])
+  obtain ⟨hd1, U, hUA, hsize, hdiff⟩ :=
+    exists_subset_card_sub_le_of_addEnergy A d hd hA (by rwa [← hc])
   refine ⟨U, hUA, le_trans ?_ hsize, hdiff.trans ?_⟩
   · have hp : d ^ 12 ≤ d ^ 1 := pow_le_pow_of_le_one hd.le hd1 (by decide)
     rw [hc, mul_pow]
