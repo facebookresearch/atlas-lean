@@ -11,19 +11,6 @@ homomorphism $\beta \colon A \to B$.
 
 This is Milne's Lemma I.10.16, and Lemma 12.6 of his 1986 survey.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- that $T_\ell \alpha = \ell^n \psi$ forces $\alpha$ to vanish on $A_{\ell^n}(k^{\mathrm{sep}})$:
-  every point there is the $n$-th component of some $t \in T_\ell A$, as multiplication by $\ell$
-  maps $A_{\ell^{m+1}}(k^{\mathrm{sep}})$ onto $A_{\ell^m}(k^{\mathrm{sep}})$, and the $n$-th
-  component of $\ell^n \psi(t)$ is $0$; hence $\alpha$ vanishes on the étale group scheme
-  $A[\ell^n]$ ([Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), items 2 and 3);
-- that a homomorphism vanishing on the kernel $A[\ell^n]$ of the finite flat surjective
-  homomorphism $\ell^n_A$ factors through it (Milne, Remark I.8.12, over an algebraically closed
-  field, from the universal property of the quotient $A / A[\ell^n]$).
-
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
@@ -34,8 +21,10 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for $\ell^n_A$ finite, flat,
-  surjective and étale, with kernel $A[\ell^n]$ (its items 2 and 3)
+- [A homomorphism whose Tate map is divisible by ℓ^n vanishes on the ℓ^n-torsion](vanishing-on-torsion-from-tate-modules.md),
+  for $\alpha$ zero on $A[\ell^n]$
+- [A homomorphism vanishing on the ℓ^n-torsion factors through multiplication by ℓ^n](../../../abelian-varieties/isogenies-over-a-field/factoring-through-multiplication-by-ell-n.md),
+  for $\alpha = \beta \circ \ell^n_A$
 
 ## Sources
 
