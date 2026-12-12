@@ -4,7 +4,7 @@ LWE with binary, sign, ternary and fixed-weight secrets: definitions, the binary
 
 - [Binary and sign secrets give equivalent LWE problems for odd moduli](binary-and-sign-secret-lwe-equivalence.md)
 - [Hardness of LWE with sign secrets from standard LWE](binary-secret-lwe-hardness.md)
-- [Hardness of LWE with sparse ternary secrets](sparse-ternary-secret-lwe-hardness.md)
+- [The reduction to sparse ternary LWE](sparse-ternary-reduction/README.md)
 - [Integer IID](integer-iid.md)
 - [Binary Secrets](binary-secrets.md)
 - [Sign Secrets](sign-secrets.md)
