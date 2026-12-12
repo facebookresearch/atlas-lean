@@ -8,6 +8,7 @@ This substitution acts on the size variable and keeps the EGF normalisation.
 
 ## Depends on
 
+- [Labelled combinatorial class](../labelled-symbolic-method/labelled-class.md)
 - [Exponential generating function of a marked class](../marked-generating-functions/exponential-marked-series.md)
 - [Parameters on a combinatorial class](../marked-generating-functions/combinatorial-parameter.md)
 

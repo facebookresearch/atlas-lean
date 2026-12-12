@@ -8,6 +8,7 @@ The substitutions act on the coefficient polynomials in the mark. In particular,
 
 ## Depends on
 
+- [Labelled combinatorial class](../labelled-symbolic-method/labelled-class.md)
 - [Exponential generating function of a marked class](../marked-generating-functions/exponential-marked-series.md)
 
 ## Proof depends on

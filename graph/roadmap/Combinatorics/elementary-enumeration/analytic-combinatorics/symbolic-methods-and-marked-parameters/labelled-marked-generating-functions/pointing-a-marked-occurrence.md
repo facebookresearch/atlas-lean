@@ -8,6 +8,7 @@ where differentiation acts on the coefficient polynomials in $u$.
 
 ## Depends on
 
+- [Labelled combinatorial class](../labelled-symbolic-method/labelled-class.md)
 - [Exponential generating function of a marked class](../marked-generating-functions/exponential-marked-series.md)
 
 ## Sources
