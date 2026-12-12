@@ -113,9 +113,11 @@ private theorem path_eq_row (s : ScaffoldSite) {u v L α a b D h : ℝ}
 
 /-- **Squared drift from a two-way mixture to a scaffold reference.** Let a drift model on a
 measure space have finitely many edges (pairwise orthogonal square-integrable increments of
-second moments `M.len`). The scaffold populations `pop i` have binary edge loadings; hence
-`d i j`, the sum of lengths on the symmetric difference of their lineages, is their path length
-on a tree. Take split points `A,B` in the subdivided scaffold and reference `X`. Three distinct
+second moments `M.len`). Binary edge loadings of the populations `pop i` make their squared
+drift equal to `d i j`, the sum of lengths on the symmetric difference of their lineages.
+Binary loadings alone do not make `d` a tree metric. On an unadmixed tree those lineages are
+root paths, so `d` is path length; the four-point condition below is a separate hypothesis.
+Take split points `A,B` in the subdivided scaffold and reference `X`. Three distinct
 private edges `x,y,z` are absent from all scaffold lineages. The admixed population `Mx` loads
 the first two split lineages extended by `x,y` with weights `α,1-α`, then traverses `z`.
 
@@ -257,5 +259,120 @@ theorem scaffoldRows_injective_iff {I : Type*} (position : I → ℝ) :
     refine Prod.ext h₁ ?_
     apply (LinearEquiv.affineEvaluation (position i) (position j) hij).injective
     exact Prod.ext (congrFun h₂ i) (congrFun h₂ j)
+
+/-- Admissible two-parent fits `(α,a,b,D)` have `0 < α < 1`, split positions `0 ≤ a ≤ u` and
+`0 ≤ b ≤ v` on their respective edges, and mixed drift `D ≥ 0`. Pure-source endpoints are
+excluded because the position on a branch with zero mixture weight is not observable.
+
+Sources: Lipson et al. (2013), “Two-Way Admixture Fitting”, doi:10.1093/molbev/mst099;
+here identifiability is restricted to genuine two-way mixtures. -/
+def admissibleFits (u v : ℝ) : Set (ℝ × ℝ × ℝ × ℝ) :=
+  {p | p.1 ∈ Set.Ioo 0 1 ∧ p.2.1 ∈ Set.Icc 0 u ∧ p.2.2.1 ∈ Set.Icc 0 v ∧ 0 ≤ p.2.2.2}
+
+/-- The corrected scaffold observations of a real tuple `(α,a,b,D)` for gap `L` are its two
+outer rows with known edge and pendant lengths subtracted, and its middle rows at `position i`
+with pendant lengths subtracted. Every row is evaluated at `fitCoefficients L α a b D`.
+No feasibility or distinctness is required to evaluate the rows.
+
+Sources: Lipson et al. (2013), “Two-Way Admixture Fitting”, doi:10.1093/molbev/mst099;
+the corrected row coordinates are derived here. -/
+def scaffoldObservations {I : Type*} (L : ℝ) (position : I → ℝ) (p : ℝ × ℝ × ℝ × ℝ) :
+    (ℝ × ℝ) × (I → ℝ) :=
+  let q := fitCoefficients L p.1 p.2.1 p.2.2.1 p.2.2.2
+  ((ScaffoldSite.left.row 0 0 q, ScaffoldSite.right.row 0 0 q),
+    fun i => (ScaffoldSite.middle (position i)).row 0 0 q)
+
+private theorem not_injOn_of_constant_position {I : Type*} {u v L t : ℝ} {position : I → ℝ}
+    (hu : 0 < u) (hv : 0 < v) (ht : t ∈ Set.Icc 0 L) (hc : ∀ i, position i = t) :
+    ¬Set.InjOn (scaffoldObservations L position) (admissibleFits u v) := by
+  intro hinj
+  -- Start at the midpoints. A small change of mixture fraction leaves room on both edges.
+  let A := u / 2
+  let B := v / 2
+  have hA : 0 < A := half_pos hu
+  have hB : 0 < B := half_pos hv
+  have hAt := add_pos_of_pos_of_nonneg hA ht.1
+  have hBt := add_pos_of_pos_of_nonneg hB (sub_nonneg.mpr ht.2)
+  obtain ⟨e, he, hsmall⟩ := exists_between (lt_min (zero_lt_one : (0 : ℝ) < 1)
+    (lt_min (div_pos hA hAt) (div_pos hB hBt)))
+  obtain ⟨he₁, hsmall⟩ := lt_min_iff.mp hsmall
+  obtain ⟨ha, hb⟩ := lt_min_iff.mp hsmall
+  have hleft := (lt_div_iff₀ hAt).mp ha
+  have hright := (lt_div_iff₀ hBt).mp hb
+  let g := (1 + e) / 2
+  let a := A + e * (A + t)
+  let b := B - e * (B + (L - t))
+  have ha' : a ∈ Set.Icc 0 u := by
+    constructor
+    · exact (add_pos hA (mul_pos he hAt)).le
+    · change u / 2 + e * (u / 2 + t) ≤ u
+      change e * (u / 2 + t) < u / 2 at hleft
+      linarith only [hleft]
+  have hb' : b ∈ Set.Icc 0 v := by
+    constructor
+    · exact (sub_pos.mpr hright).le
+    · have hpos := mul_pos he hBt
+      change v / 2 - e * (v / 2 + (L - t)) ≤ v
+      change 0 < e * (v / 2 + (L - t)) at hpos
+      linarith only [hpos, hv]
+  -- Shift the two mixed drifts by a common positive baseline so neither is negative.
+  let K := (1 / 2 : ℝ) ^ 2 * a + (1 / 2 : ℝ) ^ 2 * (b + L)
+  let K' := g ^ 2 * A + (1 - g) ^ 2 * (B + L)
+  let p : ℝ × ℝ × ℝ × ℝ := (1 / 2, a, b, K' + e * t + 1)
+  let q : ℝ × ℝ × ℝ × ℝ := (g, A, B, K + 1)
+  have hL := le_trans ht.1 ht.2
+  have hK : 0 ≤ K := add_nonneg (mul_nonneg (sq_nonneg _) ha'.1)
+    (mul_nonneg (sq_nonneg _) (add_nonneg hb'.1 hL))
+  have hK' : 0 ≤ K' := add_nonneg (mul_nonneg (sq_nonneg _) hA.le)
+    (mul_nonneg (sq_nonneg _) (add_nonneg hB.le hL))
+  have hp : p ∈ admissibleFits u v :=
+    ⟨⟨by norm_num [p], by norm_num [p]⟩, ha', hb', by
+      change 0 ≤ K' + e * t + 1
+      linarith only [hK', mul_nonneg he.le ht.1]⟩
+  have hq : q ∈ admissibleFits u v :=
+    ⟨⟨by dsimp [q, g]; linarith only [he], by dsimp [q, g]; linarith only [he₁]⟩,
+      ⟨hA.le, by change u / 2 ≤ u; linarith only [hu]⟩,
+      ⟨hB.le, by change v / 2 ≤ v; linarith only [hv]⟩, by change 0 ≤ K + 1; linarith only [hK]⟩
+  have same : scaffoldObservations L position p = scaffoldObservations L position q := by
+    refine Prod.ext ?_ ?_
+    · apply Prod.ext <;> dsimp [scaffoldObservations, fitCoefficients, ScaffoldSite.row,
+        p, q, K, K', g, a, b] <;> ring
+    · funext i
+      dsimp [scaffoldObservations, fitCoefficients, ScaffoldSite.row, p, q, K, K', g, a, b]
+      rw [hc i]
+      ring
+  have heq := congrArg (fun z : ℝ × ℝ × ℝ × ℝ => z.1) (hinj hp hq same)
+  change 1 / 2 = (1 + e) / 2 at heq
+  linarith only [heq, he]
+
+/-- **Identifiability on admissible mixture parameters.** Take distinct candidate edges of
+positive lengths `u,v`, a nonnegative gap `L`, and any family of middle reference positions
+in `[0,L]`, possibly empty. Observe both outer sides. The corrected observations distinguish
+all tuples `(α,a,b,D)` with `0 < α < 1`, `a ∈ [0,u]`, `b ∈ [0,v]`, and `D ≥ 0` if and only if
+two middle positions differ. In the converse the indistinguishable fits are genuine mixtures
+inside the split bounds, not merely indistinguishable unconstrained row coefficients.
+
+Sources: Lipson et al. (2013), “Two-Way Admixture Fitting”, doi:10.1093/molbev/mst099;
+the admissible-parameter collision is derived here. -/
+theorem scaffoldObservations_injOn_iff {I : Type*} {u v L : ℝ} (position : I → ℝ)
+    (hu : 0 < u) (hv : 0 < v) (hL : 0 ≤ L) (ht : ∀ i, position i ∈ Set.Icc 0 L) :
+    Set.InjOn (scaffoldObservations L position) (admissibleFits u v) ↔
+      ∃ i j, position i ≠ position j := by
+  constructor
+  · intro hinj
+    by_contra hn
+    obtain ⟨t, hmem, hc⟩ : ∃ t ∈ Set.Icc 0 L, ∀ i, position i = t := by
+      by_cases hi : Nonempty I
+      · obtain ⟨i⟩ := hi
+        exact ⟨position i, ht i, fun j => Classical.not_not.mp (fun h => hn ⟨j, i, h⟩)⟩
+      · exact ⟨0, ⟨le_rfl, hL⟩, fun i => (hi ⟨i⟩).elim⟩
+    exact not_injOn_of_constant_position hu hv hmem hc hinj
+  · rintro h ⟨α, a, b, D⟩ hp ⟨α', a', b', D'⟩ _ he
+    have hα : α ∈ Set.Ioo 0 1 := hp.1
+    have hcoeff : fitCoefficients L α a b D = fitCoefficients L α' a' b' D' :=
+      (scaffoldRows_injective_iff position).2 h he
+    obtain ⟨rfl, rfl, rfl, rfl⟩ :=
+      (fitCoefficients_eq_iff hα.1.ne' (sub_ne_zero.mpr hα.2.ne')).mp hcoeff
+    rfl
 
 end MathlibExt.Biology.PopulationGenetics.TwoWayMixtureScaffold
