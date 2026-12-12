@@ -12,7 +12,8 @@
 - [Inward-facing vertex π-floodlights](inward-facing-vertex-pi-floodlights.md) — defines the lights used in TOPP 23 and their edge-aligned special case.
 - [Edge-aligned inward-facing π-floodlights at two thirds of the vertices suffice](edge-aligned-pi-floodlights-at-two-thirds-of-the-vertices.md) — gives the upper bound for TOPP 23.
 - [Polygons that need nine fourteenths of their vertices as inward-facing π-floodlights](polygons-needing-nine-fourteenths-of-their-vertices-as-floodlights.md) — gives the lower bound for TOPP 23.
-- TOPP 24: [Minimum-vertex curve simplification](minimum-vertex-curve-simplification.md)
+- [Error of a vertex-restricted approximation of a polygonal chain](error-of-a-vertex-restricted-approximation-of-a-polygonal-chain.md) (TOPP 24)
+- [Minimum-vertex approximation of a polygonal chain in near-linear time](minimum-vertex-approximation-of-a-polygonal-chain-in-near-linear-time.md) (TOPP 24)
 - TOPP 25: [Approximating a triangulated surface with few facets](approximating-a-triangulated-surface-with-few-facets.md)
 - TOPP 26: [Reconstructing a surface from samples](reconstructing-a-surface-from-samples.md)
 - [Topological hexahedral mesh extending a boundary quadrilateral mesh](topological-hexahedral-mesh-extending-a-boundary-quadrilateral-mesh.md) (TOPP 27)
