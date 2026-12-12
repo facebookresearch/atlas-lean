@@ -37,6 +37,7 @@ algebraic identities below. This deletion test is distinct from thresholding rid
 namespace Biology.ReactionDiffusion
 
 open Matrix Cslib.MachineLearning.LeastSquares
+open scoped Topology
 
 /-- Given sampled real values `u`, first spatial derivatives `p` and second spatial derivatives
 `q` indexed by the same sample type, the candidate library is the matrix with row
@@ -48,15 +49,16 @@ noncomputable def candidateLibrary {ι : Type*} (u p q : ι → ℝ) : Matrix ι
   fun i => ![p i, q i, u i, u i ^ 2, u i * p i, u i ^ 2 * p i, u i * q i,
     u i ^ 2 * q i, p i ^ 2, u i * p i ^ 2]
 
-/-- On spatial coordinates `x` and times `t`, the surrogate `u` has sampled partials when its
-first time derivative, first spatial derivative, and derivative of its spatial derivative all
-exist at every grid point. No regularity between samples or mixed derivative is required.
+/-- At every grid point, the time slice of `u` is differentiable at the sampled time, the
+spatial slice at that time is differentiable throughout a neighborhood of the sampled position,
+and its spatial derivative is differentiable at that position. The second derivative thus
+uses a first derivative defined near the sample. No global or mixed regularity is required.
 
 Sources: Nardini et al., Bull. Math. Biol. 82 (2020), 119, §§2.2–2.3, eqs. (10)–(11),
-doi:10.1007/s11538-020-00794-z; pointwise requirements for the derivatives used there. -/
+doi:10.1007/s11538-020-00794-z; local requirements for the derivatives used there. -/
 def HasSampledPartials {I J : Type*} (x : I → ℝ) (t : J → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ ij : I × J, DifferentiableAt ℝ (u (x ij.1)) (t ij.2) ∧
-    DifferentiableAt ℝ (fun z => u z (t ij.2)) (x ij.1) ∧
+    (∀ᶠ y in 𝓝 (x ij.1), DifferentiableAt ℝ (fun z => u z (t ij.2)) y) ∧
     DifferentiableAt ℝ (deriv (fun z => u z (t ij.2))) (x ij.1)
 
 /-- The algebraic identity `u_t = Θ ξ` for ten real coefficients at every point of the grid
@@ -74,8 +76,10 @@ def SampledDerivativeIdentity {I J : Type*} (x : I → ℝ) (t : J → ℝ) (u :
   ∀ ij : I × J, deriv (u (x ij.1)) (t ij.2) = (Θ *ᵥ ξ) ij
 
 /-- A real surrogate `u` fits the ten coefficients `ξ` on the grid `(x,t)` when its time,
-first spatial, and second spatial partial derivatives exist at each sample and satisfy
-`u_t = Θ ξ` there, with the ten candidate columns formed from the sampled `u`, `u_x`, `u_xx`.
+first spatial, and second spatial partial derivatives satisfy `u_t = Θ ξ` at every sample.
+The time and second spatial derivatives must exist at the sample, and the first spatial
+derivative must exist throughout a spatial neighborhood there at the sampled time. The ten
+candidate columns are formed from the sampled `u`, `u_x`, `u_xx`.
 
 Sources: Nardini et al., Bull. Math. Biol. 82 (2020), 119, §§2.2–2.3, eqs. (10)–(11),
 doi:10.1007/s11538-020-00794-z. -/
@@ -98,7 +102,8 @@ theorem candidateLibrary_fisherKPP {ι : Type*} (u p q : ι → ℝ) (D r : ℝ)
 
 /-- On any space–time grid and for any real surrogate, the sampled library equation at
 coefficients `(0,D,r,-r,0,0,0,0,0,0)` holds exactly when the first time, first spatial and
-second spatial derivatives exist and satisfy the normalized Fisher–KPP equation at each sample.
+second spatial derivatives exist and satisfy the normalized Fisher–KPP equation at each sample,
+with the first spatial derivative defined on a neighborhood of each sample at its time.
 
 Sources: derived here from Nardini et al., Bull. Math. Biol. 82 (2020), 119, §2.3,
 eqs. (10)–(11), doi:10.1007/s11538-020-00794-z. -/

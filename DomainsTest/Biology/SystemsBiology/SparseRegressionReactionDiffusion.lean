@@ -36,7 +36,16 @@ example : SampledDerivativeIdentity (fun _ : Unit => 0) (fun _ : Unit => 0)
 
 -- A spatial cusp is excluded even when all transport coefficients vanish.
 example : ¬ FitsSampledEquation (fun _ : Unit => 0) (fun _ : Unit => 0)
-    (fun x _ => |x|) 0 := fun h => not_differentiableAt_abs_zero (h.1 ((), ())).2.1
+    (fun x _ => |x|) 0 := fun h => not_differentiableAt_abs_zero (h.1 ((), ())).2.1.self_of_nhds
+
+-- Failure arbitrarily close to a sample rules out a fit; failure at the sample is not needed.
+example {I J : Type*} (x : I → ℝ) (t : J → ℝ) (u : ℝ → ℝ → ℝ) (i : I) (j : J)
+    (hbad : ∀ ε > 0, ∃ y, dist y (x i) < ε ∧ ¬ DifferentiableAt ℝ (fun z => u z (t j)) y)
+    (ξ : Fin 10 → ℝ) : ¬ FitsSampledEquation x t u ξ := by
+  intro hfit
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp (hfit.1 (i, j)).2.1
+  obtain ⟨y, hy, hnot⟩ := hbad ε hε
+  exact hnot (hball hy)
 
 -- Keeping the pair p² and uq with different nonzero coefficients does not give flux form.
 example : ¬ ∃ a b c : ℝ, ∀ u p q : ℝ,
