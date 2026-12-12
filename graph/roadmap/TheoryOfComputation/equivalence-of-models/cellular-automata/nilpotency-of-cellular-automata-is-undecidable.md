@@ -13,7 +13,7 @@ neighborhood $(0, 1)$ and states $T \cup \{q\}$ whose space–time diagrams with
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-- [The tiling problem for NW-deterministic tile sets is undecidable](../../undecidable-problems/wang-tiles/the-tiling-problem-for-nw-deterministic-tile-sets.md)
+- [The tiling problem for NW-deterministic tile sets is undecidable](../../undecidable-problems/wang-tiles/nw-deterministic-tiling-problem-is-undecidable.md)
 
 ## Sources
 
