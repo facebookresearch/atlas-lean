@@ -8,9 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.SymmetricKey.DifferentialTransition
 public import Mathlib.Probability.Independence.Basic
+
+/-!
+# Differential transition probability and differential characteristics
+
+Heys's product estimate for a cipher characteristic over its active S-box occurrences
+(`differentialCharacteristicEstimate`), and the joint statement
+(`differentialTransition_characteristic`): difference distribution table entries with
+count recovery, the boundary-sequence form of a characteristic with its adjacent-round
+criterion, and the independence-model product estimate, which assumes the active
+events' table probabilities and mutual independence and concludes the product rule
+for their intersection.
+
+Source: Howard M. Heys, *A Tutorial on Linear and Differential Cryptanalysis*,
+Cryptologia 26(3):189–221 (2002), §§4.1–4.3.
+https://www.engr.mun.ca/~howard/PAPERS/ldc_tutorial.pdf
+-/
 
 @[expose] public section
 
@@ -46,7 +61,7 @@ no realizability or positivity requirement.
 Source: Howard M. Heys, *A Tutorial on Linear and Differential Cryptanalysis*,
 Cryptologia 26(3):189–221 (2002), §§4.1–4.3.
 https://www.engr.mun.ca/~howard/PAPERS/ldc_tutorial.pdf -/
-theorem_wanted differentialTransition_characteristic :
+public theorem differentialTransition_characteristic :
     (∀ (n m : ℕ), 1 ≤ n → ∀ (F : BitVec n → BitVec m) (a : BitVec n) (b : BitVec m),
       differentialTransitionProb F a b =
         (Finset.univ.filter (fun x => F x ^^^ F (x ^^^ a) = b)).card / (2 : ℚ) ^ n ∧
@@ -70,5 +85,55 @@ theorem_wanted differentialTransition_characteristic :
         ENNReal.ofReal (differentialTransitionProb (S i) (a i) (b i) : ℝ)) →
       μ (⋂ i ∈ Finset.univ.filter (fun i => a i ≠ 0), E i) =
         ENNReal.ofReal (differentialCharacteristicEstimate n m S a b : ℝ))
+    := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro n m _ F a b
+    exact ⟨rfl, (differentialTransitionProb_eq_iff F a b _).mp rfl⟩
+  · intro r w d
+    exact Iff.rfl
+  · intro r w d
+    exact isDifferentialCharacteristic_iff_adjacent d
+  · intro ι Ω _ _ n m S a b μ _ E _ h_meas h_indep h_prob
+    have hInter : (⋂ i ∈ Finset.univ.filter (fun i => a i ≠ 0), E i)
+        = ⋂ j : { i : ι // a i ≠ 0 }, E j.val := by
+      ext x
+      simp only [Set.mem_iInter, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · intro h j
+        exact h j.val j.property
+      · intro h i hi
+        exact h ⟨i, hi⟩
+    have hmeas : μ (⋂ j : { i : ι // a i ≠ 0 }, E j.val)
+        = ∏ j : { i : ι // a i ≠ 0 }, μ (E j.val) := by
+      have hbi := h_indep.meas_biInter (Finset.univ : Finset { i : ι // a i ≠ 0 })
+      have huniv : (⋂ i ∈ (Finset.univ : Finset { i : ι // a i ≠ 0 }), (fun j => E j.val) i)
+          = ⋂ j : { i : ι // a i ≠ 0 }, E j.val := by
+        ext x
+        simp
+      rw [huniv] at hbi
+      exact hbi
+    have hprod : (∏ j : { i : ι // a i ≠ 0 }, μ (E j.val))
+        = ∏ i ∈ Finset.univ.filter (fun i => a i ≠ 0), μ (E i) :=
+      (Finset.prod_subtype (Finset.univ.filter (fun i => a i ≠ 0)) (fun i => by simp)
+        (fun i => μ (E i))).symm
+    have hfactor : (∏ i ∈ Finset.univ.filter (fun i => a i ≠ 0), μ (E i))
+        = ∏ i ∈ Finset.univ.filter (fun i => a i ≠ 0),
+          ENNReal.ofReal ((differentialTransitionProb (S i) (a i) (b i) : ℚ) : ℝ) :=
+      Finset.prod_congr rfl (fun i hi => h_prob i (Finset.mem_filter.mp hi).2)
+    have hnonneg : ∀ i ∈ Finset.univ.filter (fun i => a i ≠ 0),
+        0 ≤ ((differentialTransitionProb (S i) (a i) (b i) : ℚ) : ℝ) := by
+      intro i _
+      exact Rat.cast_nonneg.mpr (differentialTransitionProb_nonneg (S i) (a i) (b i))
+    have hofReal : (∏ i ∈ Finset.univ.filter (fun i => a i ≠ 0),
+          ENNReal.ofReal ((differentialTransitionProb (S i) (a i) (b i) : ℚ) : ℝ))
+        = ENNReal.ofReal (∏ i ∈ Finset.univ.filter (fun i => a i ≠ 0),
+          ((differentialTransitionProb (S i) (a i) (b i) : ℚ) : ℝ)) :=
+      (ENNReal.ofReal_prod_of_nonneg hnonneg).symm
+    have hcast : (∏ i ∈ Finset.univ.filter (fun i => a i ≠ 0),
+          ((differentialTransitionProb (S i) (a i) (b i) : ℚ) : ℝ))
+        = ((∏ i ∈ Finset.univ.filter (fun i => a i ≠ 0),
+          differentialTransitionProb (S i) (a i) (b i) : ℚ) : ℝ) :=
+      (Rat.cast_prod _ _).symm
+    rw [hInter, hmeas, hprod, hfactor, hofReal, hcast, differentialCharacteristicEstimate]
 
 end Cslib.Crypto.SymmetricKey
