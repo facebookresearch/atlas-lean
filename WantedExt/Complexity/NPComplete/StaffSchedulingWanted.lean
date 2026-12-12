@@ -20,10 +20,9 @@ polynomial case of the comment).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.StaffSchedulingDefs
 
 @[expose] public section
 
@@ -53,46 +52,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: `m`, `k`, the tuples of `C` (lists of Booleans), the requirement tuple `R`,
-and the number `n` of workers. -/
-abbrev StaffSchedulingInstance := ℕ × ℕ × List (List Bool) × List ℕ × ℕ
+/-- **STAFF SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted staffScheduling_mem_NP :
+    staffSchedulingDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: `m` and `k` are positive, `k ≤ m` (an `m`-tuple has `k` 1's
-and `m - k` 0's), every tuple of `C` has length `m` and exactly `k` entries `true`, and `R` has
-length `m`. -/
-def WellFormed (i : StaffSchedulingInstance) : Prop :=
-  0 < i.1 ∧ 0 < i.2.1 ∧ i.2.1 ≤ i.1 ∧
-    (∀ c ∈ i.2.2.1, c.length = i.1 ∧ c.count true = i.2.1) ∧ i.2.2.2.1.length = i.1
+/-- **SAT reduces to STAFF SCHEDULING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Some `f` assigns at most `n` workers in total to the tuples of `C`, and for every position
-`j < m` the tuples with a 1 at `j` get at least `R_j` workers. -/
-def StaffSchedulingFeasible (i : StaffSchedulingInstance) : Prop :=
-  ∃ f : Fin i.2.2.1.length → ℕ, (∑ c, f c) ≤ i.2.2.2.2 ∧
-    ∀ j < i.1, i.2.2.2.1.getD j 0 ≤
-      ∑ c, f c * (if (i.2.2.1.get c).getD j false then 1 else 0)
-
-open Classical in
-/-- STAFF SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def staffSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := StaffSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ StaffSchedulingFeasible i)
-  | none => false
-
-/-- **STAFF SCHEDULING is NP-complete.** Source: Garey and Johnson (1979), [SS20]
-(Garey and Johnson, unpublished). -/
-public theorem_wanted staffScheduling_npComplete :
-    staffSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L staffSchedulingDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS20] (Garey and Johnson,
+unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_staffScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec staffSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.StaffScheduling

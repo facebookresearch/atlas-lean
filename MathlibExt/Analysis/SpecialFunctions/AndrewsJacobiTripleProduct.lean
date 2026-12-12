@@ -199,12 +199,40 @@ private lemma summable_neg_side (q : ℂ) (k i : ℕ) (hi_le : i ≤ k) (hq : �
     have h := Int.toNat_le_toNat hE0
     rwa [Int.toNat_natCast] at h
 
+/-- If `‖q‖ < 1` and the integer exponents satisfy `n + 1 ≤ E n` for every `n : ℕ`, then
+`n ↦ ‖q ^ E n‖` is summable, being dominated by the geometric series `‖q‖ * ‖q‖ ^ n`. -/
+private lemma summable_norm_zpow_of_succ_le (q : ℂ) (hq : ‖q‖ < 1) (E : ℕ → ℤ)
+    (hE : ∀ n : ℕ, (n : ℤ) + 1 ≤ E n) : Summable (fun n : ℕ => ‖q ^ E n‖) := by
+  refine Summable.of_nonneg_of_le
+    (f := fun n : ℕ => ‖q‖ * ‖q‖ ^ n) (fun _ => norm_nonneg _) ?_ ?_
+  · intro n
+    have hE0 : (0 : ℤ) ≤ E n := by
+      have h := hE n
+      have h02 : (0 : ℤ) ≤ (n : ℤ) + 1 := by positivity
+      omega
+    exact norm_zpow_ge q hq (E n) n hE0 (toNat_ge_succ (E n) n (hE n))
+  · exact (summable_geometric_of_lt_one (norm_nonneg _) hq).mul_left _
+
+/-- For natural numbers `i ≤ k` and every `n : ℕ`, the third Andrews product exponent
+satisfies `n + 1 ≤ (2k+1)(n+1) - i`. -/
+private lemma andrews_exp_three_ge (k i : ℕ) (hi_le : i ≤ k) (n : ℕ) :
+    (n : ℤ) + 1 ≤ (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - (i : ℤ) := by
+  have hIK : (i : ℤ) ≤ (k : ℤ) := by exact_mod_cast hi_le
+  have e : (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - ((n : ℤ) + 1) - (i : ℤ)
+      = (2 * (k : ℤ) * ((n : ℤ) + 1) - (k : ℤ)) + ((k : ℤ) - (i : ℤ)) := by ring
+  have p1 : (0 : ℤ) ≤ 2 * (k : ℤ) * ((n : ℤ) + 1) - (k : ℤ) := by
+    have e2 : 2 * (k : ℤ) * ((n : ℤ) + 1) - (k : ℤ)
+        = (k : ℤ) * (2 * (n : ℤ) + 1) := by ring
+    have m : (0 : ℤ) ≤ (k : ℤ) * (2 * (n : ℤ) + 1) :=
+      mul_nonneg (by positivity) (by positivity)
+    omega
+  omega
+
 private lemma multipliable_andrews (q : ℂ) (k i : ℕ) (hi_pos : 0 < i) (hi_le : i ≤ k)
     (hq : ‖q‖ < 1) :
     Multipliable (fun n : ℕ => (1 - q ^ ((2 * (k : ℤ) + 1) * ((n : ℤ) + 1))) *
       (1 - q ^ ((2 * (k : ℤ) + 1) * (n : ℤ) + (i : ℤ))) *
       (1 - q ^ ((2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - (i : ℤ)))) := by
-  have hIK : (i : ℤ) ≤ (k : ℤ) := by exact_mod_cast hi_le
   have hI1 : (1 : ℤ) ≤ (i : ℤ) := by exact_mod_cast hi_pos
   have e1 : ∀ n : ℕ, ((n : ℤ) + 1) ≤ (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) := by
     intro n
@@ -220,47 +248,14 @@ private lemma multipliable_andrews (q : ℂ) (k i : ℕ) (hi_pos : 0 < i) (hi_le
         mul_nonneg (by positivity) (by positivity)
       omega
     omega
-  have e3 : ∀ n : ℕ, ((n : ℤ) + 1) ≤ (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - (i : ℤ) := by
-    intro n
-    have e : (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - ((n : ℤ) + 1) - (i : ℤ)
-        = (2 * (k : ℤ) * ((n : ℤ) + 1) - (k : ℤ)) + ((k : ℤ) - (i : ℤ)) := by ring
-    have p1 : (0 : ℤ) ≤ 2 * (k : ℤ) * ((n : ℤ) + 1) - (k : ℤ) := by
-      have e2 : 2 * (k : ℤ) * ((n : ℤ) + 1) - (k : ℤ)
-          = (k : ℤ) * (2 * (n : ℤ) + 1) := by ring
-      have m : (0 : ℤ) ≤ (k : ℤ) * (2 * (n : ℤ) + 1) :=
-        mul_nonneg (by positivity) (by positivity)
-      omega
-    omega
-  have s1 : Summable (fun n : ℕ => ‖q ^ ((2 * (k : ℤ) + 1) * ((n : ℤ) + 1))‖) := by
-    refine Summable.of_nonneg_of_le
-      (f := fun n : ℕ => ‖q‖ * ‖q‖ ^ n) (fun _ => norm_nonneg _) ?_ ?_
-    · intro n
-      have hE : (0 : ℤ) ≤ (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) := by
-        have h := e1 n
-        have h02 : (0 : ℤ) ≤ (n : ℤ) + 1 := by positivity
-        omega
-      exact norm_zpow_ge q hq _ n hE (toNat_ge_succ _ n (e1 n))
-    · exact (summable_geometric_of_lt_one (norm_nonneg _) hq).mul_left _
-  have s2 : Summable (fun n : ℕ => ‖q ^ ((2 * (k : ℤ) + 1) * (n : ℤ) + (i : ℤ))‖) := by
-    refine Summable.of_nonneg_of_le
-      (f := fun n : ℕ => ‖q‖ * ‖q‖ ^ n) (fun _ => norm_nonneg _) ?_ ?_
-    · intro n
-      have hE : (0 : ℤ) ≤ (2 * (k : ℤ) + 1) * (n : ℤ) + (i : ℤ) := by
-        have h := e2 n
-        have h02 : (0 : ℤ) ≤ (n : ℤ) + 1 := by positivity
-        omega
-      exact norm_zpow_ge q hq _ n hE (toNat_ge_succ _ n (e2 n))
-    · exact (summable_geometric_of_lt_one (norm_nonneg _) hq).mul_left _
-  have s3 : Summable (fun n : ℕ => ‖q ^ ((2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - (i : ℤ))‖) := by
-    refine Summable.of_nonneg_of_le
-      (f := fun n : ℕ => ‖q‖ * ‖q‖ ^ n) (fun _ => norm_nonneg _) ?_ ?_
-    · intro n
-      have hE : (0 : ℤ) ≤ (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - (i : ℤ) := by
-        have h := e3 n
-        have h02 : (0 : ℤ) ≤ (n : ℤ) + 1 := by positivity
-        omega
-      exact norm_zpow_ge q hq _ n hE (toNat_ge_succ _ n (e3 n))
-    · exact (summable_geometric_of_lt_one (norm_nonneg _) hq).mul_left _
+  have s1 : Summable (fun n : ℕ => ‖q ^ ((2 * (k : ℤ) + 1) * ((n : ℤ) + 1))‖) :=
+    summable_norm_zpow_of_succ_le q hq (fun n => (2 * (k : ℤ) + 1) * ((n : ℤ) + 1)) e1
+  have s2 : Summable (fun n : ℕ => ‖q ^ ((2 * (k : ℤ) + 1) * (n : ℤ) + (i : ℤ))‖) :=
+    summable_norm_zpow_of_succ_le q hq (fun n => (2 * (k : ℤ) + 1) * (n : ℤ) + (i : ℤ)) e2
+  have s3 : Summable (fun n : ℕ => ‖q ^ ((2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - (i : ℤ))‖) :=
+    summable_norm_zpow_of_succ_le q hq
+      (fun n => (2 * (k : ℤ) + 1) * ((n : ℤ) + 1) - (i : ℤ))
+      (andrews_exp_three_ge k i hi_le)
   have m1 : Multipliable (fun n : ℕ => 1 - q ^ ((2 * (k : ℤ) + 1) * ((n : ℤ) + 1))) :=
     multipliable_one_sub_of_summable s1
   have m2 : Multipliable (fun n : ℕ => 1 - q ^ ((2 * (k : ℤ) + 1) * (n : ℤ) + (i : ℤ))) :=
@@ -363,21 +358,7 @@ private lemma andrews_zero_case (k i : ℕ) (hi_pos : 0 < i) (hi_le : i ≤ k) :
           mul_nonneg (le_of_lt hN) hm0
         exact add_pos_of_nonneg_of_pos hNn hI
       have e3 : (0 : ℤ) < (2 * (k : ℤ) + 1) * ((m : ℤ) + 1) - (i : ℤ) := by
-        have hle : ((m : ℤ) + 1) ≤
-            (2 * (k : ℤ) + 1) * ((m : ℤ) + 1) - (i : ℤ) := by
-          have e : (2 * (k : ℤ) + 1) * ((m : ℤ) + 1) - ((m : ℤ) + 1) - (i : ℤ) =
-              (2 * (k : ℤ) * ((m : ℤ) + 1) - (k : ℤ)) + ((k : ℤ) - (i : ℤ)) := by
-            ring
-          have hIK : (i : ℤ) ≤ (k : ℤ) := by exact_mod_cast hi_le
-          have p1 : (0 : ℤ) ≤ 2 * (k : ℤ) * ((m : ℤ) + 1) - (k : ℤ) := by
-            have e2 : 2 * (k : ℤ) * ((m : ℤ) + 1) - (k : ℤ) =
-                (k : ℤ) * (2 * (m : ℤ) + 1) := by ring
-            have hk0 : (0 : ℤ) ≤ (k : ℤ) := by positivity
-            have hm1' : (0 : ℤ) ≤ 2 * (m : ℤ) + 1 := by omega
-            have mm : (0 : ℤ) ≤ (k : ℤ) * (2 * (m : ℤ) + 1) :=
-              mul_nonneg hk0 hm1'
-            omega
-          omega
+        have hle := andrews_exp_three_ge k i hi_le m
         omega
       have z1 : (0 : ℂ) ^ ((2 * (k : ℤ) + 1) * ((m : ℤ) + 1)) = 0 :=
         zero_zpow _ (ne_of_gt e1)

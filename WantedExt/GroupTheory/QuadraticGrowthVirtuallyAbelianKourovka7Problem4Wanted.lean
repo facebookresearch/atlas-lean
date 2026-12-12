@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.QuadraticGrowthVirtuallyAbelianKourovka7Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.4 (V. V.
-Belyaev). UnsolvedMath record UM-00700410 (`KOU-7.4`), dataset ulamai/UnsolvedMath v1.8.0.
+Belyaev). UnsolvedMath record UM-00700410 (`KOU-7.4`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Growth is MathlibExt's `Group.Generators.growth` for a finite generating family `P` (the number of
 elements of word length at most `n`). Quadratic growth is read as growth bounded by `C (n + 1) ^ 2`;

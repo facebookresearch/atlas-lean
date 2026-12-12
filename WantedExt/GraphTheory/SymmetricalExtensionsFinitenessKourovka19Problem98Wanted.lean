@@ -32,7 +32,8 @@ namespace MathlibExt.GraphTheory.SymmetricalExtensionsFinitenessKourovka19Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.98 (V. I.
-Trofimov). UnsolvedMath record UM-00701646 (`KOU-19.98`), dataset ulamai/UnsolvedMath v1.8.0.
+Trofimov). UnsolvedMath record UM-00701646 (`KOU-19.98`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Only part (a) is formalized: part (b) uses Trofimov's `k`-contractibility, which the problem only
 cites. The imprimitivity system is a `G`-invariant setoid on the vertices; the quotient graph joins

@@ -71,13 +71,8 @@ lemma fdd_avgLimit_le_rightDeriv {κ : Type*} {l : Filter κ} [l.NeBot]
   have hr := cdl_rightDeriv_tendsto_slope hg t
   have key : ∀ y, t < y → ℓ ≤ slope g t y := by
     intro y hty
-    have hd : ∀ i, dn i t ≤ slope (gn i) t y := by
-      intro i
-      have hmem : t ∈ interior (univ : Set ℝ) := by rw [interior_univ]; trivial
-      have hr' : derivWithin (gn i) (Ioi t) t = dn i t :=
-        ((hderiv i t).hasDerivWithinAt (s := Ioi t)).derivWithin (uniqueDiffWithinAt_Ioi t)
-      have h3 := (hconv i).rightDeriv_le_slope_of_mem_interior hmem (mem_univ y) hty
-      rwa [hr'] at h3
+    have hd : ∀ i, dn i t ≤ slope (gn i) t y := fun i =>
+      (hconv i).le_slope_of_hasDerivAt (mem_univ t) (mem_univ y) hty (hderiv i t)
     exact le_of_tendsto_of_tendsto hℓ (cdl_slope_tendsto gn g hlim t y)
       (Filter.Eventually.of_forall hd)
   refine ge_of_tendsto hr ?_
@@ -96,13 +91,8 @@ lemma fdd_leftDeriv_le_avgLimit {κ : Type*} {l : Filter κ} [l.NeBot]
   have key : ∀ z, z < t → slope g t z ≤ ℓ := by
     intro z hzt
     rw [slope_comm]
-    have hd : ∀ i, slope (gn i) z t ≤ dn i t := by
-      intro i
-      have hmem : t ∈ interior (univ : Set ℝ) := by rw [interior_univ]; trivial
-      have hl' : derivWithin (gn i) (Iio t) t = dn i t :=
-        ((hderiv i t).hasDerivWithinAt (s := Iio t)).derivWithin (uniqueDiffWithinAt_Iio t)
-      have h3 := (hconv i).slope_le_leftDeriv_of_mem_interior (mem_univ z) hmem hzt
-      rwa [hl'] at h3
+    have hd : ∀ i, slope (gn i) z t ≤ dn i t := fun i =>
+      (hconv i).slope_le_of_hasDerivAt (mem_univ z) (mem_univ t) hzt (hderiv i t)
     exact le_of_tendsto_of_tendsto (cdl_slope_tendsto gn g hlim z t) hℓ
       (Filter.Eventually.of_forall hd)
   refine le_of_tendsto hlft ?_
@@ -223,14 +213,6 @@ lemma fdd_free_is_leftDeriv_of_leftContinuous (N : ℕ)
     (fun s => fdd_freeDensity_le_rightDeriv N Gn hE g hg hlim hcol e' he' s) hlc
 
 /-! ## D. Wired densities and right derivatives -/
-
-/-- The wired `q = 2` density of every edge of `Λ_N` at `p = logistic(t)` is the right derivative
-of
-`g` at `t`.
--/
-def fdd_WiredDensityIsRightDeriv (N : ℕ) (g : ℝ → ℝ) : Prop :=
-  ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
-    wiredEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t) = pressureRightDeriv g t
 
 /-- The wired `q = 2` density of every edge of `Λ_N` at `p = logistic(t)` is at most the right
 derivative of `g` at `t`.

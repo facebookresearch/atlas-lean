@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.AnisotropicPercolationBoxCrossingOWR1731Problem
 /-!
 Source: J. E. Björnberg, in Arbeitsgemeinschaft: Percolation, Oberwolfach Reports 4 (2007), no. 48,
 pp. 2828-2829, DOI 10.4171/OWR/2007/48. UnsolvedMath record UM-30000859 (`OWR-1731-004`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A crossing event of the box `[0, a] × [0, b]` depends only on the box's edges, so its probability is
 the finite sum of the product weights of the box configurations with a crossing. The answer is
