@@ -176,8 +176,9 @@ origin of the plane.
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
-See 36.2 and 36.D–E, printed p. 185, for the circle endpoint and the torus fundamental group.
-The two-coordinate normalization used in the lattice models is derived here. -/
+The circle endpoint formula is posed as an exercise in 36.2 (p. 185). Corollary 36.D gives the
+fundamental group of a product of circles; 36.E asks for two generating loops on the torus. The
+simultaneous winding coordinates used here are derived. -/
 public def winding : FundamentalGroup T 0 ≃* Multiplicative Z :=
   ((transCover.fundamentalGroupEquiv zeroLift).trans MulOpposite.opMulEquiv.symm).trans
     (AddEquiv.toMultiplicative ints.symm)
@@ -199,8 +200,8 @@ vector. No choice of representative can change the endpoint.
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
-See also 36.2, printed p. 185, for a circle lift from zero. The pair of endpoint coordinates
-for an actual plane lift is derived here. -/
+The circle endpoint formula is posed as an exercise in 36.2 (p. 185). The pair of endpoint
+coordinates for an actual plane lift is derived here. -/
 public theorem winding_of_lift (c : Path (0 : T) 0) (f : C(I, V)) (h0 : f 0 = 0)
     (hf : (fun u : V ↦ ((u.1 : UnitAddCircle), (u.2 : UnitAddCircle))) ∘ f = c) :
     let n := (winding (fromPath (.mk c))).toAdd
