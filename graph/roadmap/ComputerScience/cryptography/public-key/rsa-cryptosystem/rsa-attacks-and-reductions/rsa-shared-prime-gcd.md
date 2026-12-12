@@ -13,7 +13,7 @@ $$
 The source's claims beyond the statement above.
 
 - [The gcd of two natural numbers is computable in polynomial time in the length of their binary encodings](../gcd-n-eq-of-shared-prime-poly-time.md). "In contrast to factoring, the greatest common divisor (GCD) of two integers can be computed very efficiently using Euclid's algorithm" (Heninger et al., Section 3.3).
-- "This asymmetry leads to a well-known vulnerability: if an attacker can find two distinct RSA moduli N1 and N2 that share a prime factor p but have different second prime factors q1 and q2, then the attacker can easily factor both moduli by computing their GCD, p, and dividing to find q1 and q2" (Section 2.1).
+- "This asymmetry leads to a well-known vulnerability: if an attacker can find two distinct RSA moduli $N_1$ and $N_2$ that share a prime factor $p$ but have different second prime factors $q_1$ and $q_2$, then the attacker can easily factor both moduli by computing their GCD, $p$, and dividing to find $q_1$ and $q_2$" (Section 2.1).
 
 ## Sources
 
