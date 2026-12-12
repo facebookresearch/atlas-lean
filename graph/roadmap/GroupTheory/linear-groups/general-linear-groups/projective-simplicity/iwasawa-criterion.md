@@ -30,4 +30,4 @@ Attach the maximality of a point stabilizer and the trivial-or-transitive altern
 
 ## Sources
 
-- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), November 2024, §2, Theorem 2.10, pp. 2–3; the convention on the size of $X$ precedes Example 2.1 on p. 1.
+- Keith Conrad, [*Simplicity of $\mathrm{PSL}_n(F)$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf), §2, Theorem 2.10, pp. 2–3; the convention on the size of $X$ precedes Example 2.1 on p. 1.
