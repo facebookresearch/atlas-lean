@@ -26805,6 +26805,7 @@
   "WantedExt/Biology/ThetaSEIHRDReproductionNumberWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
   "WantedExt/Biology/ThompsonSamplingVaccineAllocationWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/ThreeCompartmentMammillaryWanted": {"to": "Biology/pharmacokinetics", "title": "Three-compartment pharmacokinetics"},
+  "WantedExt/Biology/ThreePopulationQuasispeciesWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/TreeGrassFireThresholdStabilityWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/TruncatedGaussianPivotWanted": {"to": "Biology/cancer-genomics", "title": "Post-selection inference for changepoints"},

@@ -25,12 +25,16 @@ $$x_0^\ast = \frac{(f_0Q - f_1Q')(f_0Q - f_2)}{\varphi}, \quad x_1^\ast = \frac{
 
 with $\varphi = (f_0Q - f_1Q')(f_0Q - f_2) + f_0(1-Q)(f_0Q - f_2) + f_1(1-Q')f_0(1-Q)$, admissible when these are positive.
 
-If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Transitions between these regimes as $f_0Q$ and $f_1Q'$ vary are transcritical exchanges of stability; with $Q' = 1$ the model reduces to the two-variable quasispecies model.
+If $f_1 = f_2$ (neutral mutants) the second equilibrium disappears. Four crossings are transcritical exchanges of stability, with stability taken on the affine plane $x_0 + x_1 + x_2 = 1$, where coordinates may be signed. At each such crossing the two branches named meet with distinct slopes; along the plane the linearization at the meeting point has eigenvalues $0$ and one negative value; no other equilibrium lies nearby; and the branch stable before the crossing becomes unstable after it while the other becomes asymptotically stable:
 
-## Depends on
+| Crossing | Side condition | Branches | Stable before the crossing |
+| --- | --- | --- | --- |
+| $f_1Q'$ crosses $f_2$ | $f_0Q < f_2 < f_1$ | vertex and face | the vertex |
+| $f_0Q$ crosses $f_2$ | $f_1Q' < f_2 < f_0$ | vertex and interior | the vertex |
+| $f_0Q$ crosses $f_1Q'$ | $f_2 < f_1Q' < f_0$ | face and interior | the face |
+| $f_1Q'$ crosses $f_0Q$ | $f_2 < f_0Q < f_1$ | interior and face | the interior |
 
-- [Master-sequence vector field of the single-peak quasispecies](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-field.md)
-- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
+With $Q' = 1$ the model reduces to the two-variable quasispecies model on the invariant face $x_2 = 0$, for initial states with $x_2(0) = 0$.
 
 ## Expansion
 
