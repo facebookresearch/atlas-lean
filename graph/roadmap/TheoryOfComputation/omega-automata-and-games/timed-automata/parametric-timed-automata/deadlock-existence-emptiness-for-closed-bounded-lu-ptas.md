@@ -4,7 +4,7 @@ No algorithm decides whether some parameter valuation gives a parametric timed a
 
 **Theorem.** The deadlock-existence-emptiness problem is undecidable for closed bounded L/U-PTAs, with at least $3$ clocks and $2$ parameters: no algorithm decides, given such an automaton $\mathcal{A}$, whether the set of parameter valuations $v$ within the bounds for which $v(\mathcal{A})$ has a finite maximal run is empty. Automata, runs and deadlocked runs are as in [parametric timed automata](parametric-timed-automata.md).
 
-Deadlock-existence emptiness is the complement of the universality of "all maximal runs are infinite".
+Deadlock-existence emptiness is equivalent to the universality of "all maximal runs are infinite".
 
 ## Depends on
 
@@ -18,7 +18,7 @@ Deadlock-existence emptiness is the complement of the universality of "all maxim
 
 ## Expansion
 
-The proof reduces the halting problem of a two-counter machine. It starts from the encoding used for [cycle-existence emptiness](cycle-existence-emptiness-of-parametric-timed.md) and turns it into an L/U automaton by replacing each comparison $x = a$ of a clock with the parameter by $x \le a^+ \wedge x \ge a^-$, with a lower-bound parameter $a^-$ and an upper-bound parameter $a^+$; a new initial gadget first ensures $a^- \le a^+$, and a new location reachable from the halting location is arranged so that the deadlock property forces $a^- = a^+$. Those gadgets are given in the source's figures, so this breakdown does not state them; a page for the encoding and a page for the equivalence between a deadlocked run and the machine halting would complete it.
+The proof reduces the halting problem of a two-counter machine. It starts from the encoding used for [cycle-existence emptiness](cycle-existence-emptiness-of-parametric-timed.md) and turns it into an L/U automaton by replacing each comparison $x = a$ of a clock with the parameter by $x \le a^+ \wedge x \ge a^-$, with a lower-bound parameter $a^-$ and an upper-bound parameter $a^+$; a new initial gadget first ensures $a^- \le a^+$, and a new location reachable from the halting location is arranged so that the deadlock property forces $a^- = a^+$. The extra location is reached by unguarded transitions, and the parameters are bounded in $[0, 1]$. Those gadgets are given in the source's figures, so this breakdown does not state them; a page for the encoding and a page for the equivalence between a deadlocked run and the machine halting would complete it.
 
 ## Sources
 
