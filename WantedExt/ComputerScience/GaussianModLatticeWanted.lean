@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.ComputerScience.SmoothingParameterWanted
+public import CSLibExt.Crypto.Lattice.SmoothingParameter
 public import MathlibExt.Probability.TotalVariationDistance
 public import Mathlib.MeasureTheory.Measure.FiniteMeasure
 public import Mathlib.MeasureTheory.Measure.Haar.Quotient
