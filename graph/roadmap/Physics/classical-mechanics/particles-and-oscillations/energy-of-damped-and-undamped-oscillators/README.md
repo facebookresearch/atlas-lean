@@ -32,3 +32,7 @@ These are consequences of two different force models, not evidence that either o
 - [At a time where x'' = −ω₀² x, the oscillator energy is stationary](oscillator-energy-has-deriv-at.md)
 - [The undamped-oscillator energy is conserved](oscillator-energy-const.md)
 - [The energy of A cos(ω₀ t) is ω₀² A² / 2](oscillator-energy-harmonic.md)
+
+## Nonlinear oscillator: the pendulum
+
+- [Energy levels of the pendulum on the cylinder](energy-levels-of-the-pendulum-on-the-cylinder/README.md)
