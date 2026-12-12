@@ -11,16 +11,17 @@ Every [partial recursive function](../partial-recursive-functions.md) $f : \math
 
 - [Fixed point theorem for the λ-calculus](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/beta-reduction-and-confluence/fixed-point-theorem-for-the-lambda-calculus.md)
 - [Solvable terms are those with a head normal form](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/solvability-and-bohm-s-theorem/solvable-terms-are-those-with-a-head-normal-form.md)
+- [A standard form for partial recursive functions](standard-form-of-partial-recursive-functions.md)
+- [Primitive recursive functions are λ-definable](primitive-recursive-is-lambda-definable.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links the steps of Krivine's proof, which strongly represents each partial recursive function, an undefined value giving a term that is not solvable:
+This node is still to be broken down. A good expansion states and links the steps of Krivine's results that carry a function in the [standard form](standard-form-of-partial-recursive-functions.md) $f = g \circ (\mu^n h)$, with $g$ and $h$ [primitive recursive and so λ-definable](primitive-recursive-is-lambda-definable.md), to a representation of $f$. Krivine calls a term that represents a partial function with an unsolvable term at each undefined value a *strong* representation of it (p. 32):
 
-- the class that Krivine recalls as the partial recursive functions (p. 32): the least class of partial functions containing the constant function $0$ of one argument, the successor, addition, multiplication, the characteristic function of $x \le y$ and the projections, closed under composition and minimization; and its equality with the class $\mathrm{PR}$ used here, which Krivine does not prove;
-- the terms that represent those basic functions (p. 32);
-- closure of strong representability under composition of partial functions (Lemmas 2.5–2.7 and Proposition 2.8);
-- closure of strong representability under minimization (Lemmas 2.12–2.14 and Proposition 2.15, using Curry's fixed point combinator, Proposition 2.9);
-- that a term that is not solvable has no β-normal form, so that a strong representation is a representation.
+- for total functions, representation and strong representation coincide (p. 32), so $g$ and $h$ are strongly represented;
+- closure of strong representability under minimization of partial functions (Lemmas 2.12–2.14 and Proposition 2.15, with Curry's fixed point combinator, Proposition 2.9), which gives a strong representation of $\mu^n h$;
+- closure of strong representability under composition of partial functions (Lemmas 2.5–2.7 and Proposition 2.8), which gives one of $g \circ (\mu^n h)$;
+- that a term that is not solvable has no head normal form (Theorem 2.3) and so no β-normal form, so that a strong representation is a representation.
 
 ## Sources
 

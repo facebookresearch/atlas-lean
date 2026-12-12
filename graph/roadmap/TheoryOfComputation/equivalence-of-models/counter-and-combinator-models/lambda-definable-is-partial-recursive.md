@@ -19,7 +19,8 @@ This node is still to be broken down. A good expansion states and links:
 
 - a coding of λ-terms as numbers for which constructing and deconstructing terms are register-machine computable functions of the codes (Pitts, slide 141);
 - a register-machine interpreter for normal-order β-reduction (slide 141), which on $F\, \underline{x_1} \cdots \underline{x_n}$ reaches the β-normal form exactly when there is one, and then reads off the number it denotes;
-- that every register-machine computable partial function of $n$ arguments is partial recursive (slides 98–100).
+- that every register-machine computable partial function of $n$ arguments is partial recursive (slides 99–100); for one argument and unlimited register machines, the graph states it as [a URM-computable partial function is partial recursive](../unlimited-register-machines/partrec-of-computable.md), with Mathlib's `Partrec`;
+- the bridge between Mathlib's `Partrec`, which that page uses, and the $n$-argument class $\mathrm{PR}$ used here.
 
 ## Sources
 
