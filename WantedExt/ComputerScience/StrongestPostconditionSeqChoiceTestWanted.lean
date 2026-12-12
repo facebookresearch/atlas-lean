@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Rel
+public import CSLibExt.Foundations.RelationAlgebra.Tests
 
 @[expose] public section
 
@@ -17,15 +18,10 @@ namespace Cslib.StrongestPostcondition
 
 open scoped SetRel
 
-/-- **Test (guard) relation.** The test `?B`: the identity relation restricted to stores
-satisfying `B`. -/
-def guard {Store : Type*} (B : Set Store) : SetRel Store Store :=
-  {(s₁, s₂) | s₁ = s₂ ∧ s₁ ∈ B}
-
 /-- **Forward rules for sequencing, choice and tests.** The strongest postcondition
-(`SetRel.image`) of `P` under a sequencing `c;d` is the composition of the two images;
-under a nondeterministic choice `c∪d` it is the union of the two images; and under a test
-`?B` it is `P ∩ B`.
+(`SetRel.image`) of `P` under a sequencing `c;d` is the image under `d` of the image of `P`
+under `c`; under a nondeterministic choice `c∪d` it is the union of the two images; and under a
+test `?B` it is `P ∩ B`.
 
 Source: F. Pfenning, *Weakest Preconditions and Strongest Postconditions*, CMU 15-414,
 lecture 11 (2022), §5, "Sequential composition", "Nondeterministic choice" and "Guard",
@@ -34,6 +30,6 @@ theorem_wanted sp_seq_choice_test {Store : Type*} (c d : SetRel Store Store)
     (B P : Set Store) :
     (SetRel.image (c ○ d) P = SetRel.image d (SetRel.image c P)) ∧
       (SetRel.image (c ∪ d) P = SetRel.image c P ∪ SetRel.image d P) ∧
-      (SetRel.image (guard B) P = P ∩ B)
+      (SetRel.image (Cslib.RelationAlgebra.testSet B) P = P ∩ B)
 
 end Cslib.StrongestPostcondition
