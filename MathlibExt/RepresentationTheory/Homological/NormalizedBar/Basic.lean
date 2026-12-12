@@ -89,10 +89,10 @@ representation has boundary ∑_i(-1)^i times vertex deletion. -/
 abbrev standardComplex : ChainComplex (Rep.{max u v} k G) ℕ :=
   (AlgebraicTopology.alternatingFaceMapComplex _).obj (standardSimplicial k G)
 
-/-- For a group G, the vertex-to-tuple equivalence sends
-(a₀,…,a_n) to ((a_i⁻¹a_(i+1))_i,a₀).
-Its inverse sends (g,h) to h times the ordered prefix-product
-vertices (1,g₀,g₀g₁,…). -/
+/-- For a group G, the vertex-to-tuple equivalence G^(n+1)≃G^n×G.
+It sends (a₀,…,a_n) to ((a_i⁻¹a_(i+1))_i,a₀) (by `tupleEquiv_apply`),
+and its inverse sends (g,h) to h times the ordered prefix-product
+vertices (1,g₀,g₀g₁,…) (by `tupleEquiv_symm_apply`). -/
 def tupleEquiv (n : ℕ) : (Fin (n + 1) → G) ≃ (Fin n → G) × G :=
   (((forget (Action (Type v) G)).mapIso
     (Action.diagonalSuccIsoTensorTrivial G n)).toEquiv).trans (Equiv.prodComm _ _)
@@ -110,9 +110,10 @@ theorem tupleEquiv_symm_apply (n : ℕ) (g : Fin n → G) (h : G) :
   change (Action.diagonalSuccIsoTensorTrivial G n).inv.hom (h, g) = _
   exact Action.diagonalSuccIsoTensorTrivial_inv_hom_apply h g
 
-/-- The k-linear basis equivalence takes a homogeneous symbol
-r[a₀,…,a_n] to the tuple symbol indexed by
-(a_i⁻¹a_(i+1))_i with group-ring coefficient r[a₀]. -/
+/-- The k-linear basis equivalence k[G^(n+1)]≃(G^n→₀k[G]). It takes a
+homogeneous symbol r[a₀,…,a_n] to the tuple symbol indexed by
+(a_i⁻¹a_(i+1))_i with group-ring coefficient r[a₀]
+(by `basisLinearEquiv_single`). -/
 def basisLinearEquiv (n : ℕ) :
     k[Fin (n + 1) → G] ≃ₗ[k] (Fin n → G) →₀ k[G] :=
   (MonoidAlgebra.coeffLinearEquiv k).trans
@@ -149,9 +150,11 @@ theorem standardSymbol_action (n : ℕ) (h : G) (a : Fin (n + 1) → G) (r : k) 
   exact MonoidAlgebra.mapDomainLinearMap_single (R := k) (S := k)
     (fun b : Fin (n + 1) → G => h • b) r a
 
-/-- The equivariant basis isomorphism from standard degree n to B_n
-uses the consecutive-quotient tuple and initial coefficient a₀.
-Its inverse has vertices h times the prefix products of g. -/
+/-- The equivariant basis isomorphism from standard degree n to B_n.
+It sends the standard symbol r[a] to the tuple symbol at
+(a_i⁻¹a_(i+1))_i with coefficient r[a₀] (by `basisIso_hom_single`), and
+its inverse sends the tuple symbol at g with coefficient r[h] to the
+standard symbol r[h·(1,g₀,g₀g₁,…)] (by `basisIso_inv_single_single`). -/
 def basisIso (n : ℕ) :
     (standardSimplicial k G).obj (Opposite.op ⦋n⦌) ≅ fullDegree k G n :=
   Rep.mkIso (Representation.linearizeOfMulActionIso k G (Fin (n + 1) → G)) ≪≫

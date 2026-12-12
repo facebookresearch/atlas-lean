@@ -116,8 +116,9 @@ section Chains
 variable (k G : Type u) [CommRing k] [Group G]
 
 /-- The degree n isomorphism from inhomogeneous trivial-coefficient
-chains to k-chains on B(Gᵐᵒᵖ) identifies a basis tuple g with the
-simplex (e_n^op)⁻¹(g). -/
+chains to k-chains on B(Gᵐᵒᵖ). The basis inclusion at a tuple g followed
+by this isomorphism is the simplex-chain inclusion at (e_n^op)⁻¹(g)
+(by `trivialOppositeNerveChainObjIso_generator`). -/
 def trivialOppositeNerveChainObjIso (n : ℕ) :
     (inhomogeneousChains (Rep.trivial k G k)).X n ≅
       ((CategoryTheory.nerve (SingleObj Gᵐᵒᵖ)).chainComplex
