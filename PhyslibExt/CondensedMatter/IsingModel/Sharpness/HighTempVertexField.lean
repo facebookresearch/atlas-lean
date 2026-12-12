@@ -85,6 +85,15 @@ omit [Fintype V] [DecidableEq V] in
     (J : Sym2 V → ℝ) (H : V → ℝ) (x : V) :
     vertexGhostCoupling J H s(some x, none) = H x := rfl
 
+omit [Fintype V] [DecidableEq V] in
+/-- The ghost coupling is nonnegative when `J` and `H` are. -/
+private lemma vertexGhostCoupling_nonneg (J : Sym2 V → ℝ) (H : V → ℝ)
+    (hJ : ∀ e, 0 ≤ J e) (hH : ∀ x, 0 ≤ H x) (e : Sym2 (Option V)) :
+    0 ≤ vertexGhostCoupling J H e := by
+  induction e using Sym2.inductionOn with
+  | _ a b =>
+      cases a <;> cases b <;> simp [vertexGhostCoupling, hJ, hH]
+
 /-- The Boltzmann weight `exp(β(∑_e J_e σ_e + ∑_x H_x σ_x))` with a site field `H`. -/
 noncomputable def vertexFieldWeight (β : ℝ) (J : Sym2 V → ℝ)
     (H : V → ℝ) (s : ConfigSpace V) : ℝ :=
@@ -185,55 +194,42 @@ lemma vertexFieldNum_neg_even (beta : ℝ) (J : Sym2 V → ℝ) (H : V → ℝ)
   refine Finset.sum_congr rfl (fun s _ ↦ ?_)
   rw [spinProd_flipV_even A hA, vertexFieldWeight_flip]
 
-lemma vertexGhost_partition_eq (beta : ℝ) (J : Sym2 V → ℝ) (H : V → ℝ) :
-    partitionJ (withGhost G) beta (vertexGhostCoupling J H) =
-      2 * vertexFieldZ G beta J H := by
-  unfold partitionJ
+/-- Summing out the ghost spin: for `|A|` even, the unnormalised ghost-model correlation of
+`A` (viewed in `Option V`) is twice the unnormalised field-model correlation of `A`. -/
+private lemma vertexGhost_num_eq (beta : ℝ) (J : Sym2 V → ℝ) (H : V → ℝ)
+    (A : Finset V) (hA : Even A.card) :
+    (∑ s : ConfigSpace (Option V), spinProd (A.map someEmb) s *
+        boltzmannJ (withGhost G) beta (vertexGhostCoupling J H) s) =
+      2 * ∑ t : ConfigSpace V, spinProd A t * vertexFieldWeight G beta J H t := by
   rw [sum_option_config]
   have hb : ∀ b : Bool,
       (∑ t : ConfigSpace V,
-        boltzmannJ (withGhost G) beta (vertexGhostCoupling J H)
-          (fun a ↦ Option.rec b t a)) =
-        vertexFieldZ G beta J (fun x ↦ spinB b * H x) := by
+        spinProd (A.map someEmb) (fun a ↦ Option.rec b t a) *
+          boltzmannJ (withGhost G) beta (vertexGhostCoupling J H)
+            (fun a ↦ Option.rec b t a)) =
+      ∑ t : ConfigSpace V,
+        spinProd A t * vertexFieldWeight G beta J
+          (fun x ↦ spinB b * H x) t := by
     intro b
-    unfold vertexFieldZ
-    exact Finset.sum_congr rfl (fun t _ ↦ by
-      rw [vertexGhost_weight_eq, split_ghost_spin])
+    refine Finset.sum_congr rfl (fun t _ ↦ ?_)
+    rw [spinProd_map_some, vertexGhost_weight_eq, split_ghost_spin]
   rw [Fintype.sum_bool, hb, hb]
   simp only [show spinB true = (1 : ℝ) from rfl,
     show spinB false = (-1 : ℝ) from rfl, one_mul, neg_one_mul]
-  rw [vertexFieldZ_neg]
+  rw [vertexFieldNum_neg_even G beta J H A hA]
   ring
+
+lemma vertexGhost_partition_eq (beta : ℝ) (J : Sym2 V → ℝ) (H : V → ℝ) :
+    partitionJ (withGhost G) beta (vertexGhostCoupling J H) =
+      2 * vertexFieldZ G beta J H := by
+  simpa [partitionJ, vertexFieldZ, spinProd] using vertexGhost_num_eq G beta J H ∅ (by simp)
 
 lemma vertexGhost_expectation_eq (beta : ℝ) (J : Sym2 V → ℝ) (H : V → ℝ)
     (A : Finset V) (hA : Even A.card) :
     expectationJ (withGhost G) beta (vertexGhostCoupling J H) (A.map someEmb) =
       vertexFieldExpectation G beta J H (spinProd A) := by
   unfold expectationJ vertexFieldExpectation
-  rw [vertexGhost_partition_eq]
-  have hnum :
-      (∑ s : ConfigSpace (Option V), spinProd (A.map someEmb) s *
-        boltzmannJ (withGhost G) beta (vertexGhostCoupling J H) s) =
-      2 * ∑ t : ConfigSpace V,
-        spinProd A t * vertexFieldWeight G beta J H t := by
-    rw [sum_option_config]
-    have hb : ∀ b : Bool,
-        (∑ t : ConfigSpace V,
-          spinProd (A.map someEmb) (fun a ↦ Option.rec b t a) *
-            boltzmannJ (withGhost G) beta (vertexGhostCoupling J H)
-              (fun a ↦ Option.rec b t a)) =
-        ∑ t : ConfigSpace V,
-          spinProd A t * vertexFieldWeight G beta J
-            (fun x ↦ spinB b * H x) t := by
-      intro b
-      refine Finset.sum_congr rfl (fun t _ ↦ ?_)
-      rw [spinProd_map_some, vertexGhost_weight_eq, split_ghost_spin]
-    rw [Fintype.sum_bool, hb, hb]
-    simp only [show spinB true = (1 : ℝ) from rfl,
-      show spinB false = (-1 : ℝ) from rfl, one_mul, neg_one_mul]
-    rw [vertexFieldNum_neg_even G beta J H A hA]
-    ring
-  rw [hnum]
+  rw [vertexGhost_partition_eq, vertexGhost_num_eq G beta J H A hA]
   exact mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)
 
 lemma vertexGhost_twoPoint_eq (beta : ℝ) (J : Sym2 V → ℝ) (H : V → ℝ)
@@ -258,11 +254,8 @@ lemma vertexFieldTwoPoint_nonneg (beta : ℝ) (J : Sym2 V → ℝ)
     (hJ : ∀ e, 0 ≤ J e) (hH : ∀ x, 0 ≤ H x) (a b : V) :
     0 ≤ vertexFieldTwoPoint G beta J H a b := by
   rw [← vertexGhost_twoPoint_eq G beta J H a b]
-  apply twoPointJ_nonneg (withGhost G) beta (vertexGhostCoupling J H) hbeta
-  intro e
-  induction e using Sym2.inductionOn with
-  | _ x y =>
-      cases x <;> cases y <;> simp [vertexGhostCoupling, hJ, hH]
+  exact twoPointJ_nonneg (withGhost G) beta (vertexGhostCoupling J H) hbeta
+    (vertexGhostCoupling_nonneg J H hJ hH) (some a) (some b)
 
 /-! ## C. The Simon–Lieb inequality with a field -/
 
@@ -304,15 +297,8 @@ lemma vertexFieldTwoPoint_simon_finite
           twoPointJ G beta (couplingIn J S) o x *
           vertexFieldTwoPoint G beta J H y z := by
   classical
-  have hghost : ∀ e : Sym2 (Option V),
-      0 ≤ vertexGhostCoupling J H e := by
-    intro e
-    induction e using Sym2.inductionOn with
-    | _ a b =>
-        cases a <;> cases b <;>
-          simp [vertexGhostCoupling, hJ, hH]
   have hsim := twoPointJ_simon_finite (withGhost G) beta
-    (vertexGhostCoupling J H) hbeta hghost (S.map someEmb)
+    (vertexGhostCoupling J H) hbeta (vertexGhostCoupling_nonneg J H hJ hH) (S.map someEmb)
     (some o) (some z) (by simp [ho]) (by simp [hz])
   rw [couplingIn_vertexGhost_map_some (J := J) (H := H) (S := S)] at hsim
   rw [vertexGhost_twoPoint_eq G beta J H o z] at hsim
