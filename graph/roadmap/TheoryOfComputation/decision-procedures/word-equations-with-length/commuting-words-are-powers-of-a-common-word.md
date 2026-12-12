@@ -4,13 +4,7 @@ Two words commute exactly when both are powers of one common word.
 
 Let $\Sigma$ be an alphabet and $u, v \in \Sigma^*$. Then $uv = vu$ if and only if there are a word $w \in \Sigma^*$ and natural numbers $p, q$ with $u = w^p$ and $v = w^q$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Length-directed Levi's lemma](../string-constraints-and-word-equations/levi-of-le.md)
+Here $\Sigma$ may be any set, $w^p$ is the concatenation of $p$ copies of $w$, the word $w$ may be empty, and $p$ and $q$ may be zero.
 
 ## Expansion
 

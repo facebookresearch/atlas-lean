@@ -7,6 +7,7 @@ Ordinary representation theory of finite groups over algebraically closed fields
 - [Characters of representations](characters-of-representations/README.md)
 - [Representations of finite abelian groups](representations-of-finite-abelian-groups/README.md)
 - [Representations of the symmetric groups](representations-of-symmetric-groups/README.md)
+- [Little groups for semidirect products with an abelian normal subgroup](semidirect-product-characters/README.md)
 - [Schur's lemma and multiplicities](schur-s-lemma-and-multiplicities/README.md)
 - [Tabloid Specht modules on occupied boards](tabloid-specht-modules-on-occupied-boards/README.md)
 - [Wedderburn decomposition of the group algebra](wedderburn-decomposition-of-the-group-algebra/README.md)
@@ -22,3 +23,4 @@ Ordinary representation theory of finite groups over algebraically closed fields
 - [The Saxl tensor-square positivity statement](staircase-specht-tensor-square.md)
 - [Universal irreducible tensor squares for symmetric groups](universal-irreducible-symmetric-group-tensor-square.md)
 - [Quadratic-range surjectivity of the canonical Foulkes–Howe map](foulkes-howe-quadratic-surjectivity.md)
+- [Complementary series of GL₂ over finite fields of odd order](gl2-complementary-series/README.md)
