@@ -8,7 +8,7 @@ For any allocation $T$, each bidder's demand condition gives $v_i(S_i) - p(S_i) 
 
 ## Depends on
 
-- [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Combinatorial auction LP relaxation and its dual](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
 
 ## Sources
 
