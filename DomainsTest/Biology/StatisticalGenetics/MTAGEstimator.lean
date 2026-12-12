@@ -29,7 +29,7 @@ example : estimator genetic noise 0 ![0, 1] = 2/5 := by
   rw [estimator, residual_eq_one]
   norm_num [weights, loading, genetic, dotProduct, Fin.sum_univ_two]
 
--- In the same case, unit response holds and variance strictly improves from 1 to 4/5.
+-- In the same case, the error variance strictly improves from 1 to 4/5.
 example : (loading genetic 0 ⬝ᵥ (residualCov genetic noise 0)⁻¹ *ᵥ loading genetic 0)⁻¹ = 4/5 ∧
     (4/5 : ℝ) < noise 0 0 := by
   rw [residual_eq_one]

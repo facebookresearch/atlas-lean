@@ -76,6 +76,16 @@ section Finite
 
 variable [Fintype ι] [DecidableEq ι] {Ω E : Matrix ι ι ℝ} {t : ι}
 
+/-- With positive definite residual covariance `V`, the MTAG estimator for finite observations
+`y` and target `t` is `aᵀ V⁻¹ y / (aᵀ V⁻¹ a)`, where `a = ωₜ / Ωₜₜ`. Both expressions are zero
+when `Ωₜₜ = 0`, by total division.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Results,
+“MTAG Framework”, equation (1); the zero-denominator convention is not a statistical claim. -/
+theorem estimator_eq_quotient (hV : (residualCov Ω E t).PosDef) (y : ι → ℝ) :
+    let a := loading Ω t
+    let W := (residualCov Ω E t)⁻¹
+    estimator Ω E t y = (a ⬝ᵥ W *ᵥ y) / (a ⬝ᵥ W *ᵥ a) := weights_dot hV _ _
+
 /-- For a finite trait set, `Ωₜₜ ≠ 0`, positive definite residual covariance `V`, and observations
 `y`, MTAG uniquely minimizes `Q(b) = (y-ba)ᵀ V⁻¹ (y-ba)`, where `a = ωₜ / Ωₜₜ`:
 `Q(b) ≤ Q(MTAG)` holds exactly when `b = MTAG`.
@@ -207,10 +217,46 @@ theorem integral_residual (Ω : Matrix ι ι ℝ) (t i : ι) (hβ : ∀ j, Integ
 
 variable [IsProbabilityMeasure μ]
 
+/-- For a probability law, let the true effects and errors be centered, square integrable,
+uncorrelated with each other, and have covariance matrices `Ω` and `Σ`. The expected product of
+GWAS estimates `i,j` is `Ωᵢⱼ + Σᵢⱼ`: subtracting `Σᵢⱼ` yields the genetic covariance entry.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”, moment used to
+estimate Ω. -/
+theorem observed_crossMoment (H : CovarianceModel μ Ω E β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (i j : ι) :
+    (∫ s, (β i s + ε i s) * (β j s + ε j s) ∂μ) = Ω i j + E i j := by
+  let Y := fun k => β k + ε k
+  have hY (k) : MemLp (Y k) 2 μ := (H.effectL2 k).add (H.errorL2 k)
+  have mY (k) : ∫ s, Y k s ∂μ = 0 := by
+    change (∫ s, β k s + ε k s ∂μ) = 0
+    rw [integral_add ((H.effectL2 k).integrable (by norm_num))
+      ((H.errorL2 k).integrable (by norm_num)), mβ, mε, add_zero]
+  have hm := covariance_eq_sub (hY i) (hY j)
+  simp only [mY, mul_zero, sub_zero] at hm
+  change (∫ s, (Y i * Y j) s ∂μ) = _
+  rw [← hm, covariance_add_left (H.effectL2 i) (H.errorL2 i) (hY j),
+    covariance_add_right (H.effectL2 i) (H.effectL2 j) (H.errorL2 j),
+    covariance_add_right (H.errorL2 i) (H.effectL2 j) (H.errorL2 j), covariance_comm (ε i) (β j),
+    H.effectCov, H.errorCov, H.cross, H.cross, add_zero, zero_add]
+
 omit [IsProbabilityMeasure μ] in
 private theorem residualL2 (H : CovarianceModel μ Ω E β ε) (t i : ι) :
     MemLp (momentResidual Ω t β ε i) 2 μ :=
   ((H.effectL2 i).add (H.errorL2 i)).sub ((H.effectL2 t).const_mul _)
+
+/-- For square-integrable true effects and estimation errors on a probability space with
+covariance matrices `Ω, Σ`, zero effect/error cross-covariances, and `Ωₜₜ ≠ 0`, every moment
+residual is uncorrelated with the target effect. This identifies the best linear projection
+coefficient rather than merely centering the observations.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, best linear prediction preceding (1); orthogonality is derived here. -/
+theorem covariance_residual_target (H : CovarianceModel μ Ω E β ε) (ht : Ω t t ≠ 0) (i : ι) :
+    cov[momentResidual Ω t β ε i, β t; μ] = 0 := by
+  have hs : MemLp (loading Ω t i • β t) 2 μ := (H.effectL2 t).const_mul _
+  rw [momentResidual, covariance_sub_left ((H.effectL2 i).add (H.errorL2 i)) hs (H.effectL2 t),
+    covariance_add_left (H.effectL2 i) (H.errorL2 i) (H.effectL2 t), covariance_smul_left,
+    covariance_comm (ε i), H.cross, H.effectCov, H.effectCov]
+  simp [loading, ht]
 
 /-- Under the square-integrable, uncorrelated effect/error model on a probability space, with
 covariances `Ω, Σ` and nonzero target variance `Ωₜₜ`, the covariance of moment residuals `i,j`
@@ -231,7 +277,8 @@ theorem covariance_residual (H : CovarianceModel μ Ω E β ε) (ht : Ω t t ≠
     covariance_smul_left, covariance_add_right (H.effectL2 t) (H.effectL2 j) (H.errorL2 j),
     covariance_smul_left, covariance_smul_right]
   simp only [H.effectCov, H.errorCov, H.cross, hrev, hsym, loading, residualCov, of_apply]
-  field_simp [ht] <;> ring
+  field_simp [ht]
+  ring
 
 variable [Fintype ι]
 
@@ -289,6 +336,18 @@ private theorem mse_eq_variance (H : CovarianceModel μ Ω E β ε) (t : ι) (c 
 
 variable [DecidableEq ι]
 
+omit [IsProbabilityMeasure μ] in
+/-- For a measure `μ`, each observation is the sum of an integrable centered true effect
+and an integrable centered error. For any finite trait set, target `t` and fixed matrix inputs,
+the MTAG estimate minus the true effect has expectation zero, averaged over both effects and errors.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“MTAG’s Genome-Wide Mean Squared Error”. -/
+theorem estimator_unbiased (Ω E : Matrix ι ι ℝ) (t : ι) (hβ : ∀ i, Integrable (β i) μ)
+    (hε : ∀ i, Integrable (ε i) μ) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) :
+    (∫ s, estimator Ω E t (fun i => β i s + ε i s) - β t s ∂μ) = 0 :=
+  mean_error_zero t _ hβ hε mβ mε
+
 /-- On a probability space with finite traits and square-integrable effects and errors of
 covariances `Ω, Σ` and zero effect/error cross-covariances, let `Ωₜₜ ≠ 0` and `V` be the positive
 definite residual covariance. The variance of MTAG minus the random target effect is
@@ -327,6 +386,32 @@ theorem mse_gap (H : CovarianceModel μ Ω E β ε) (mβ : ∀ i, ∫ s, β i s 
     (mse_eq_variance H t w mβ mε).trans (variance_estimator_error H ht hV)
   rw [mse_eq_variance H t c mβ mε, hmt, variance_error H ht hc]
   exact variance_gap hV (loading_ne_zero ht) hc
+
+/-- For a finite trait set on a probability space, suppose the true effects and errors are centered
+and square integrable, have covariances `Ω, Σ` and zero effect/error cross-covariances. If
+`Ωₜₜ ≠ 0` and the residual covariance is positive definite, a linear estimate calibrated by
+`cᵀ a = 1` has MSE no greater than MTAG exactly when `c` equals the MTAG weights.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory” and “MTAG’s
+Genome-Wide Mean Squared Error”; uniqueness within the calibrated class is derived here. -/
+theorem mse_le_estimator_iff (H : CovarianceModel μ Ω E β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (ht : Ω t t ≠ 0) (hV : (residualCov Ω E t).PosDef)
+    (c : ι → ℝ) (hc : c ⬝ᵥ loading Ω t = 1) :
+    (∫ s, linearError t c β ε s ^ 2 ∂μ) ≤
+      (∫ s, (estimator Ω E t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) ↔
+      c = weights (residualCov Ω E t) (loading Ω t) := by
+  let w := weights (residualCov Ω E t) (loading Ω t)
+  let risk := fun b => ∫ s, linearError t b β ε s ^ 2 ∂μ
+  change risk c ≤ risk w ↔ c = w
+  constructor
+  · intro h
+    by_contra hn
+    have hp : 0 < (c - w) ⬝ᵥ residualCov Ω E t *ᵥ (c - w) := by
+      simpa only [star_trivial] using hV.dotProduct_mulVec_pos (sub_ne_zero.mpr hn)
+    have hg : risk c - risk w = (c - w) ⬝ᵥ residualCov Ω E t *ᵥ (c - w) :=
+      mse_gap H mβ mε ht hV c hc
+    exact (not_lt_of_ge (sub_nonpos.mpr h)) (hg.symm ▸ hp)
+  · rintro rfl
+    exact le_rfl
 
 /-- For finite traits and centered square-integrable effects and errors on a probability space,
 with covariances `Ω, Σ` and zero effect/error cross-covariances, nonzero `Ωₜₜ` and positive
