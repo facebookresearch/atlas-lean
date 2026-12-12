@@ -14,6 +14,7 @@ This is a test on the counter vector at an accepting configuration. It is not it
 
 - [Monotonic counter machines](monotonic-counter-machines.md)
 - [Straight-line constraints extended with integer and character tests](extended-straight-line-string-constraints.md)
+- [Acyclic transducer constraints are PSPACE-complete](../acyclic-transducer-constraints-are-pspace-complete.md) (the multitrack solution relation used in Proposition 14, not the hardness result).
 
 ## Proof depends on
 

@@ -1,14 +1,14 @@
 # Translating length and character tests to word copies
 
-In the copy translation for an extended straight-line constraint, suppose the value of an original variable $x$ is reassembled as $x(1)\cdots x(m_x)$, with the pieces in that order. In integer constraints replace $|x|$ by $\sum_{i=1}^{m_x}|x(i)|$ and $|x|_a$ by $\sum_{i=1}^{m_x}|x(i)|_a$.
+In the copy translation for an extended straight-line constraint, an original variable $x$ is represented by an ordered list of word variables $x(1),\ldots,x(m_x)$, reassembled in that order. In the integer constraint substitute $\sum_{i=1}^{m_x}|x(i)|$ for $|x|$ and $\sum_{i=1}^{m_x}|x(i)|_a$ for $|x|_a$, without changing the Boolean connectives or the original integer variables.
 
-For character terms, use a fresh string variable with the singleton regular constraint $x\in\{w\}$ for a constant word $w$, and a fresh integer variable with the equality $u=c$ for a constant position $c$. For a term $x[u]$ on copies of $x$, choose a copy $i$ and use the term $x(i)[u']$ with a fresh integer variable $u'$ and the conditions
+Before translating a character term on a constant word $w$, represent $w$ by a fresh string variable constrained by the regular atom $x\in\{w\}$. Represent a positive constant index $c$ by a fresh integer variable $u$ constrained by $u=c$. For each distinct term $t=x[u]$, choose a copy index $i(t)$ with $1\le i(t)\le m_x$ and a fresh integer variable $u_t$. Replace every occurrence of $t$ by $x(i(t))[u_t]$ and add the tests
 
 $$
-1\le u'\le |x(i)|,\qquad u=u'+\sum_{j<i}|x(j)|.
+1\le u_t\le |x(i(t))|,\qquad u=u_t+\sum_{j<i(t)}|x(j)|.
 $$
 
-For a valid position in the reassembled word there is exactly one copy containing that position, even if some copies are empty. The in-copy guard and offset ensure that the replacement letter is the original one; position tests are imposed for all character terms, not just those in selected Boolean branches of the character constraint.
+The output consists of the rewritten Boolean tests together with the added memberships and integer tests. Conjoin the added tests outside the original Boolean formulas: in particular, all the in-copy guards apply even to occurrences under negation or in an unchosen disjunct. Once the copy indices are fixed, these rules specify the translated tests for that branch.
 
 ## Depends on
 
@@ -17,7 +17,7 @@ For a valid position in the reassembled word there is exactly one copy containin
 
 ## Proof depends on
 
-None beyond the definitions above.
+None.
 
 ## Sources
 

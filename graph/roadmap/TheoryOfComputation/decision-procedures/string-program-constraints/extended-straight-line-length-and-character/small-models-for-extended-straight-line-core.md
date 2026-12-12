@@ -13,8 +13,9 @@ Both bounds concern that same assignment. The input size is that of the concaten
 - [Acyclic transducer constraints are PSPACE-complete](../acyclic-transducer-constraints-are-pspace-complete.md) (the solution transducer described in its expansion, as used in Proposition 14, not the PSPACE lower bound).
 - [Counter data and terminal tests for the extended straight-line core](monotonic-counter-tests-for-extended-straight-line-constraints.md)
 - [Existential Presburger descriptions of monotonic counter reachability](presburger-reachability-for-monotonic-counters.md)
+- [True existential Presburger formulas have small witnesses](../../presburger-arithmetic-and-real-addition/small-witnesses-for-existential-presburger-formulas.md)
 
-The proof also uses the small-solution bound for existential Presburger formulas quoted in §5.1.4: for a satisfiable formula of size $s$ with $c$ variables, there is a solution whose numbers have bit-length polynomial in $s+c$. The bound is applied to a reachable-configuration disjunct together with the terminal arithmetic conditions.
+Apply the small-witness bound to the existential closure of one reachable-configuration disjunct conjoined with the terminal arithmetic conditions. Binary coefficients can be expressed with doubling in the cited source's term syntax; negative coefficients are moved to the other side of the inequality.
 
 ## Sources
 
