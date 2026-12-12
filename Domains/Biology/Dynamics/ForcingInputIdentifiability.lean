@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 /-!
 # Structural identifiability through the coefficient map
@@ -15,16 +16,21 @@ public import Mathlib.Data.Set.Finite.Basic
 Conrad, Hyman and Eisenberg study when a parameter of an ODE model can be recovered from the
 model's outputs. Eliminating the states gives monic input–output relations whose coefficients
 form the *coefficient map* of the model, and the paper's argument turns on a property of that map
-alone: whether parameters sharing a value of the map must agree in a given coordinate.
+alone: whether a parameter sharing a value of the map with another must agree with it in a given
+coordinate.
 
 This module states that property for an abstract coefficient map and proves the abstract step the
 paper's proof of its Theorem 1 uses: if one map *refines* another, in the sense that its fibres
 are contained in the other's, then identifiability of a coordinate transfers from the coarser map
 to the finer one. The paper's Lemma 2 says the coefficient map of a model with one parameter
-scaled by a forcing input refines the original's, and Theorem 1 is the consequence.
+scaled by a forcing input refines the original's, and Theorem 1 is the consequence. Refinement
+relates maps with different codomains, since the scaled model's coefficients need not live in the
+same space as the original's.
 
-Each notion comes in a plain form and a generic form carrying an exceptional set, since the
-paper's Definition 1 asks only that identifiability hold for almost every parameter.
+Each notion comes in a plain form and an almost-everywhere form, since the paper's Definition 1
+asks only that identifiability hold for almost every parameter. In every form the second
+parameter ranges over the whole space: the claim is that a parameter is pinned down against all
+comers, not merely against the parameters outside some exceptional set.
 
 ## What this module does not state
 
@@ -34,11 +40,6 @@ the characteristic set algorithm. Stating them faithfully needs differential pol
 rankings and pseudo-division, none of which is available here, so none of them is stated. The
 paper's cholera example (its Section 8.2) is an application of Theorem 1 rather than part of it,
 and is not stated either.
-
-`LocallyIdentifiableValue` below is the finite-fibre form that the paper's proof of Theorem 1
-uses, which is strictly stronger than its Definition 2: a constant coefficient map on `ℤ` with
-`v θ = θ` satisfies Definition 2's neighbourhood form in the discrete setting while its fibre
-carries infinitely many values.
 
 Source: J. R. Conrad, J. M. Hyman and M. C. Eisenberg, *Examining the impact of forcing function
 inputs on structural identifiability*, Mathematical Biosciences 402 (2026), 109814,
@@ -51,60 +52,72 @@ the published text was not checked. Definitions 1 and 2, Lemma 2 and Theorem 1.
 
 namespace Domains.Biology.Dynamics.ForcingInputIdentifiability
 
-variable {Θ C V : Type*} {ι : Type*}
+open MeasureTheory
+
+variable {Θ C C' C'' V : Type*} {ι : Type*}
 
 /-- **A refinement of a coefficient map.** The map `c'` refines `c` when parameters it cannot
 tell apart were already indistinguishable for `c`: every fibre of `c'` lies in a fibre of `c`.
 This is the conclusion of the paper's Lemma 2 for a model with a parameter scaled by a forcing
-input. -/
-def Refines (c' c : Θ → C) : Prop :=
+input, whose coefficients need not lie in the same space as the original's. -/
+def Refines (c' : Θ → C') (c : Θ → C) : Prop :=
   ∀ θ θ' : Θ, c' θ = c' θ' → c θ = c θ'
 
 /-- A coefficient map refines itself. -/
 theorem refines_refl (c : Θ → C) : Refines c c := fun _ _ h => h
 
-/-- Refinement is transitive. -/
-theorem Refines.trans {c₁ c₂ c₃ : Θ → C} (h₁ : Refines c₁ c₂) (h₂ : Refines c₂ c₃) :
-    Refines c₁ c₃ := fun θ θ' h => h₂ θ θ' (h₁ θ θ' h)
+/-- An injective map refines every map. -/
+theorem refines_of_injective {c' : Θ → C'} (h : Function.Injective c') (c : Θ → C) :
+    Refines c' c := fun _ _ hc => by rw [h hc]
+
+/-- Refinement is transitive, across three codomains. -/
+theorem Refines.trans {c₁ : Θ → C} {c₂ : Θ → C'} {c₃ : Θ → C''}
+    (h₁ : Refines c₁ c₂) (h₂ : Refines c₂ c₃) : Refines c₁ c₃ :=
+  fun θ θ' h => h₂ θ θ' (h₁ θ θ' h)
 
 /-- **Globally identifiable value.** The value `v θ k` of the coordinate `k` is determined by the
 coefficient map. This is the coefficient-map form of the paper's Definition 1 without its
-genericity; `GloballyIdentifiableValueOutside` carries that. -/
+genericity; `GloballyIdentifiableValueAE` carries that. -/
 def GloballyIdentifiableValue (c : Θ → C) (v : Θ → ι → V) (k : ι) : Prop :=
   ∀ θ θ' : Θ, c θ = c θ' → v θ k = v θ' k
 
-/-- **Globally identifiable value away from an exceptional set.** The paper's Definition 1 asks
-for identifiability at almost every parameter; here the parameters it may fail at are collected
-in `E`. -/
-def GloballyIdentifiableValueOutside (c : Θ → C) (v : Θ → ι → V) (E : Set Θ) (k : ι) : Prop :=
-  ∀ θ ∉ E, ∀ θ' ∉ E, c θ = c θ' → v θ k = v θ' k
+/-- **Globally identifiable value at almost every parameter.** The paper's Definition 1 asks for
+identifiability at almost every parameter. The second parameter ranges over the whole space, so
+the exceptional set cannot be used to excuse the parameters a given one is compared against. -/
+def GloballyIdentifiableValueAE [MeasurableSpace Θ] (μ : Measure Θ) (c : Θ → C) (v : Θ → ι → V)
+    (k : ι) : Prop :=
+  ∀ᵐ θ ∂μ, ∀ θ' : Θ, c θ = c θ' → v θ k = v θ' k
 
 /-- **Locally identifiable value.** Each fibre of the coefficient map carries only finitely many
 values of the coordinate `k`. This is the finite-fibre form that the paper's proof of Theorem 1
-uses, and it is stronger than its Definition 2, which asks only that the value be determined near
-a given parameter. -/
+uses, and it is stronger than its Definition 2, which asks only that the value be determined in
+some neighbourhood of a given parameter: a constant map on `ℤ` with `v θ = θ` satisfies the
+neighbourhood form discretely while its single fibre carries every integer. -/
 def LocallyIdentifiableValue (c : Θ → C) (v : Θ → ι → V) (k : ι) : Prop :=
   ∀ θ : Θ, {w : V | ∃ θ', c θ' = c θ ∧ v θ' k = w}.Finite
 
-/-- **Locally identifiable value away from an exceptional set.** -/
-def LocallyIdentifiableValueOutside (c : Θ → C) (v : Θ → ι → V) (E : Set Θ) (k : ι) : Prop :=
-  ∀ θ ∉ E, {w : V | ∃ θ' ∉ E, c θ' = c θ ∧ v θ' k = w}.Finite
+/-- **Locally identifiable value at almost every parameter.** The finite-fibre form again, not
+Definition 2's neighbourhood form, asked only almost everywhere; the parameters making up the
+fibre range over the whole space. -/
+def LocallyIdentifiableValueAE [MeasurableSpace Θ] (μ : Measure Θ) (c : Θ → C) (v : Θ → ι → V)
+    (k : ι) : Prop :=
+  ∀ᵐ θ ∂μ, {w : V | ∃ θ', c θ' = c θ ∧ v θ' k = w}.Finite
 
 /-- **Refining preserves global identifiability of a value.** -/
-theorem GloballyIdentifiableValue.of_refines {c c' : Θ → C} {v : Θ → ι → V} {k : ι}
+theorem GloballyIdentifiableValue.of_refines {c : Θ → C} {c' : Θ → C'} {v : Θ → ι → V} {k : ι}
     (h : Refines c' c) (hid : GloballyIdentifiableValue c v k) :
     GloballyIdentifiableValue c' v k :=
   fun θ θ' hθ => hid θ θ' (h θ θ' hθ)
 
-/-- **Refining preserves global identifiability away from an exceptional set.** -/
-theorem GloballyIdentifiableValueOutside.of_refines {c c' : Θ → C} {v : Θ → ι → V} {E : Set Θ}
-    {k : ι} (h : Refines c' c) (hid : GloballyIdentifiableValueOutside c v E k) :
-    GloballyIdentifiableValueOutside c' v E k :=
-  fun θ hθ θ' hθ' hc => hid θ hθ θ' hθ' (h θ θ' hc)
+/-- **Refining preserves global identifiability almost everywhere.** -/
+theorem GloballyIdentifiableValueAE.of_refines [MeasurableSpace Θ] {μ : Measure Θ} {c : Θ → C}
+    {c' : Θ → C'} {v : Θ → ι → V} {k : ι} (h : Refines c' c)
+    (hid : GloballyIdentifiableValueAE μ c v k) : GloballyIdentifiableValueAE μ c' v k :=
+  hid.mono fun _ hθ θ' hc => hθ θ' (h _ θ' hc)
 
 /-- **Refining preserves local identifiability of a value.** Each fibre of the refined map lies
 in a fibre of the original, so the values it carries form a subset of a finite set. -/
-theorem LocallyIdentifiableValue.of_refines {c c' : Θ → C} {v : Θ → ι → V} {k : ι}
+theorem LocallyIdentifiableValue.of_refines {c : Θ → C} {c' : Θ → C'} {v : Θ → ι → V} {k : ι}
     (h : Refines c' c) (hid : LocallyIdentifiableValue c v k) :
     LocallyIdentifiableValue c' v k := by
   intro θ
@@ -112,23 +125,22 @@ theorem LocallyIdentifiableValue.of_refines {c c' : Θ → C} {v : Θ → ι →
   rintro w ⟨θ', hc, hv⟩
   exact ⟨θ', h θ' θ hc, hv⟩
 
-/-- **Refining preserves local identifiability away from an exceptional set.** -/
-theorem LocallyIdentifiableValueOutside.of_refines {c c' : Θ → C} {v : Θ → ι → V} {E : Set Θ}
-    {k : ι} (h : Refines c' c) (hid : LocallyIdentifiableValueOutside c v E k) :
-    LocallyIdentifiableValueOutside c' v E k := by
-  intro θ hθ
-  refine Set.Finite.subset (hid θ hθ) ?_
-  rintro w ⟨θ', hθ', hc, hv⟩
-  exact ⟨θ', hθ', h θ' θ hc, hv⟩
+/-- **Refining preserves local identifiability almost everywhere.** -/
+theorem LocallyIdentifiableValueAE.of_refines [MeasurableSpace Θ] {μ : Measure Θ} {c : Θ → C}
+    {c' : Θ → C'} {v : Θ → ι → V} {k : ι} (h : Refines c' c)
+    (hid : LocallyIdentifiableValueAE μ c v k) : LocallyIdentifiableValueAE μ c' v k := by
+  refine hid.mono fun θ hθ => Set.Finite.subset hθ ?_
+  rintro w ⟨θ', hc, hv⟩
+  exact ⟨θ', h θ' θ hc, hv⟩
 
 /-- **A model is identifiable when every coordinate is**, and refining preserves that. -/
-theorem forall_globallyIdentifiableValue_of_refines {c c' : Θ → C} {v : Θ → ι → V}
+theorem forall_globallyIdentifiableValue_of_refines {c : Θ → C} {c' : Θ → C'} {v : Θ → ι → V}
     (h : Refines c' c) (hid : ∀ k, GloballyIdentifiableValue c v k) :
     ∀ k, GloballyIdentifiableValue c' v k :=
   fun k => (hid k).of_refines h
 
 /-- **The same for local identifiability of every coordinate.** -/
-theorem forall_locallyIdentifiableValue_of_refines {c c' : Θ → C} {v : Θ → ι → V}
+theorem forall_locallyIdentifiableValue_of_refines {c : Θ → C} {c' : Θ → C'} {v : Θ → ι → V}
     (h : Refines c' c) (hid : ∀ k, LocallyIdentifiableValue c v k) :
     ∀ k, LocallyIdentifiableValue c' v k :=
   fun k => (hid k).of_refines h
@@ -141,10 +153,18 @@ theorem LocallyIdentifiableValue.of_globally {c : Θ → C} {v : Θ → ι → V
   rintro w ⟨θ', hc, hv⟩
   exact hv ▸ hid θ' θ hc
 
-/-- **Global identifiability holds everywhere when it holds outside the empty set.** -/
-theorem globallyIdentifiableValue_iff_outside_empty {c : Θ → C} {v : Θ → ι → V} {k : ι} :
-    GloballyIdentifiableValueOutside c v ∅ k ↔ GloballyIdentifiableValue c v k :=
-  ⟨fun h θ θ' hc => h θ (Set.notMem_empty θ) θ' (Set.notMem_empty θ') hc,
-    fun h θ _ θ' _ hc => h θ θ' hc⟩
+/-- **The plain global form gives the almost-everywhere one**, for any measure. -/
+theorem GloballyIdentifiableValueAE.of_globally [MeasurableSpace Θ] {μ : Measure Θ} {c : Θ → C}
+    {v : Θ → ι → V} {k : ι} (hid : GloballyIdentifiableValue c v k) :
+    GloballyIdentifiableValueAE μ c v k :=
+  .of_forall fun θ θ' hc => hid θ θ' hc
+
+/-- **The almost-everywhere global form gives the almost-everywhere finite-fibre form.** -/
+theorem LocallyIdentifiableValueAE.of_globallyAE [MeasurableSpace Θ] {μ : Measure Θ} {c : Θ → C}
+    {v : Θ → ι → V} {k : ι} (hid : GloballyIdentifiableValueAE μ c v k) :
+    LocallyIdentifiableValueAE μ c v k := by
+  refine hid.mono fun θ hθ => Set.Finite.subset (Set.finite_singleton (v θ k)) ?_
+  rintro w ⟨θ', hc, hv⟩
+  exact hv ▸ (hθ θ' hc.symm).symm
 
 end Domains.Biology.Dynamics.ForcingInputIdentifiability
