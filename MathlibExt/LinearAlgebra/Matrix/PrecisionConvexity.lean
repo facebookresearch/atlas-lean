@@ -49,7 +49,7 @@ theorem concaveOn_log_det_posDef {ι : Type*} [Fintype ι] [DecidableEq ι] :
       log_inv, ← sub_eq_add_neg] at h
   have htr : a * (A * C⁻¹).trace + b * (B * C⁻¹).trace = Fintype.card ι := by
     calc
-      _ = (C * C⁻¹).trace := by simp [C, add_mul, smul_mul_assoc, trace_add, trace_smul]
+      _ = (C * C⁻¹).trace := by simp [C, add_mul, trace_add, trace_smul]
       _ = _ := by rw [mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hC.det_pos.ne'), trace_one]
   change a * log A.det + b * log B.det ≤ log C.det
   linarith [mul_le_mul_of_nonneg_left (bound A hA) ha,
@@ -75,10 +75,11 @@ theorem trace_inv_quadratic_convex {m p : ℕ} {A B : Matrix (Fin p) (Fin p) ℝ
   have rep (K : Matrix (Fin p) (Fin p) ℝ) (T : Matrix (Fin m) (Fin p) ℝ) :
       (K⁻¹ * Tᵀ * Z * T).trace = ∑ i, (R * T) i ⬝ᵥ (K⁻¹ *ᵥ (R * T) i) := by
     calc
-      _ = ((K⁻¹ * (R * T)ᵀ) * (R * T)).trace := by simp only [← hRR, transpose_mul, mul_assoc]
+      _ = ((K⁻¹ * (R * T)ᵀ) * (R * T)).trace := by simp only [← hRR, transpose_mul, Matrix.mul_assoc]
       _ = ((R * T) * (K⁻¹ * (R * T)ᵀ)).trace := trace_mul_comm _ _
       _ = _ := rfl
-  simp only [rep, Finset.mul_sum, ← Finset.sum_add_distrib, Matrix.mul_add, Matrix.mul_smul]
+  rw [rep, rep, rep]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib, Matrix.mul_add, Matrix.mul_smul]
   apply Finset.sum_le_sum
   intro i _
   simpa only [show 1 - a = b by linarith] using

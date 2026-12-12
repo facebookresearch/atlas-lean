@@ -64,9 +64,9 @@ theorem marginalLaw (A : Matrix (Fin p) (Fin p) ℝ) (B : Matrix (Fin p) (Fin h)
   let M := fromBlocks A B Bᵀ D
   let P := blockRow (1 : Matrix (Fin p) (Fin p) ℝ) (0 : Matrix (Fin p) (Fin h) ℝ)
   have hD := interior_posDef hM
-  letI := hD.isUnit.invertible
-  letI := hM.isUnit.invertible
-  letI : Invertible (A - B * ⅟D * Bᵀ) := by
+  let _ := hD.isUnit.invertible
+  let _ := hM.isUnit.invertible
+  let _ : Invertible (A - B * ⅟D * Bᵀ) := by
     rw [invOf_eq_nonsing_inv]; exact (schurComplement_posDef hM).isUnit.invertible
   have hi := invOf_fromBlocks₂₂_eq A B Bᵀ D
   simp only [invOf_eq_nonsing_inv] at hi
