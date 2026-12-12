@@ -32,9 +32,9 @@ containing the axioms and `Λ` closed under modus ponens and necessitation. `A1`
 with modus ponens are complete for classical propositional logic over `⊥` and `→` (standard; not
 proved here).
 
-`Deduces Λ Γ φ` is local consequence: `φ` follows from the hypotheses `Γ` and the theorems of
-`K ⊕ Λ` by modus ponens alone (no necessitation on hypotheses). It satisfies the deduction
-theorem (`deduces_insert_iff`) and is compact (`Deduces.exists_finset`).
+`Deduces Λ Γ φ` is deducibility from hypotheses: `φ` follows from the hypotheses `Γ` and the
+theorems of `K ⊕ Λ` by modus ponens alone (no necessitation on hypotheses). It satisfies the
+deduction theorem (`deduces_insert_iff`) and is compact (`Deduces.exists_finset`).
 
 * `Axioms.K`, `Axioms.T`, `Axioms.S4`, `Axioms.S5`: the extra axioms of K (none), T (`□φ → φ`),
   S4 (`T` and `4 : □φ → □□φ`) and S5 (`T` and `5 : ◇φ → □◇φ`).
@@ -42,7 +42,7 @@ theorem (`deduces_insert_iff`) and is compact (`Deduces.exists_finset`).
   every theorem of `K ⊕ Λ`. Hence K-theorems are valid in every model, T-theorems in reflexive
   models, S4-theorems in reflexive transitive models and S5-theorems in models whose relation is an
   equivalence (`Derivable.valid_K`, `valid_T`, `valid_S4`, `valid_S5`).
-* `Deduces.satisfies`: local consequence is sound pointwise.
+* `Deduces.satisfies`: deducibility from hypotheses is sound pointwise.
 * `not_derivable_bot_K`, `_T`, `_S4`, `_S5`: each of K, T, S4 and S5 is consistent.
 
 Strong completeness, by canonical models, is in `Canonical.lean`. Frame correspondence (the
@@ -83,11 +83,11 @@ inductive Derivable (Λ : Set (Formula Atom)) : Formula Atom → Prop
   | mp {phi psi : Formula Atom} : Derivable Λ (.imp phi psi) → Derivable Λ phi → Derivable Λ psi
   | nec {phi : Formula Atom} : Derivable Λ phi → Derivable Λ (.box phi)
 
-/-- **Local consequence in a normal modal logic.** Let $\Lambda$ and $\Gamma$ be sets of modal
-formulas. The local consequences of the hypotheses $\Gamma$ in the normal modal logic
-$\mathbf{K} \oplus \Lambda$ form the least set of modal formulas that contains every member of
-$\Gamma$ and every theorem of $\mathbf{K} \oplus \Lambda$ and is closed under modus ponens: whenever
-it contains $\varphi \to \psi$ and $\varphi$, it contains $\psi$.
+/-- **Deducibility from hypotheses in K with extra axioms.** Let $\Lambda$ and $\Gamma$ be sets of
+modal formulas. The formulas deducible in the normal modal logic $\mathbf{K} \oplus \Lambda$ from
+the hypotheses $\Gamma$ form the least set of modal formulas that contains every member of $\Gamma$
+and every theorem of $\mathbf{K} \oplus \Lambda$ and is closed under modus ponens: whenever it
+contains $\varphi \to \psi$ and $\varphi$, it contains $\psi$.
 
 Necessitation applies to theorems only, not to hypotheses. -/
 inductive Deduces (Λ : Set (Formula Atom)) (Γ : Set (Formula Atom)) : Formula Atom → Prop
@@ -167,31 +167,31 @@ namespace Deduces
 
 variable {Γ Δ : Set (Formula Atom)} {phi psi chi : Formula Atom}
 
-/-- **Monotonicity of local consequence in the hypotheses.** Let $\Lambda$, $\Gamma$ and $\Delta$
-be sets of modal formulas with $\Gamma \subseteq \Delta$. If a formula $\varphi$ is a local
-consequence of the hypotheses $\Gamma$ in the normal modal logic $\mathrm{K} \oplus \Lambda$, then
-$\varphi$ is a local consequence of the hypotheses $\Delta$ in $\mathrm{K} \oplus \Lambda$. -/
+/-- **Monotonicity of deducibility in the hypotheses.** Let $\Lambda$, $\Gamma$ and $\Delta$ be sets
+of modal formulas with $\Gamma \subseteq \Delta$. If a formula $\varphi$ is deducible in the normal
+modal logic $\mathrm{K} \oplus \Lambda$ from the hypotheses $\Gamma$, then $\varphi$ is deducible in
+$\mathrm{K} \oplus \Lambda$ from the hypotheses $\Delta$. -/
 theorem mono (hΓ : Γ ⊆ Δ) (h : Deduces Λ Γ phi) : Deduces Λ Δ phi := by
   induction h with
   | hyp h => exact .hyp (hΓ h)
   | thm h => exact .thm h
   | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
 
-/-- **Transitivity of local consequence.** Let $\Lambda$ be a set of modal formulas and let
-$\Gamma$ and $\Delta$ be sets of formulas such that every formula of $\Delta$ is a local
-consequence of $\Gamma$ in the normal modal logic $\mathbf{K} \oplus \Lambda$. If a formula
-$\varphi$ is a local consequence of $\Delta$ in $\mathbf{K} \oplus \Lambda$, then $\varphi$ is a
-local consequence of $\Gamma$ in $\mathbf{K} \oplus \Lambda$. -/
+/-- **Transitivity of deducibility.** Let $\Lambda$ be a set of modal formulas and let $\Gamma$ and
+$\Delta$ be sets of formulas such that every formula of $\Delta$ is deducible in the normal modal
+logic $\mathbf{K} \oplus \Lambda$ from $\Gamma$. If a formula $\varphi$ is deducible in
+$\mathbf{K} \oplus \Lambda$ from $\Delta$, then $\varphi$ is deducible in
+$\mathbf{K} \oplus \Lambda$ from $\Gamma$. -/
 theorem trans (hΔ : ∀ psi ∈ Δ, Deduces Λ Γ psi) (h : Deduces Λ Δ phi) : Deduces Λ Γ phi := by
   induction h with
   | hyp h => exact hΔ _ h
   | thm h => exact .thm h
   | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
 
-/-- **The deduction theorem for local modal consequence, forward direction.** Let $\Lambda$ and
-$\Gamma$ be sets of modal formulas and let $\varphi$, $\psi$ be modal formulas. If $\varphi$ is a
-local consequence of $\Gamma \cup \{\psi\}$ in the normal modal logic $\mathbf{K} \oplus \Lambda$,
-then $\psi \to \varphi$ is a local consequence of $\Gamma$ in $\mathbf{K} \oplus \Lambda$. -/
+/-- **The deduction theorem for modal deducibility, forward direction.** Let $\Lambda$ and $\Gamma$
+be sets of modal formulas and let $\varphi$, $\psi$ be modal formulas. If $\varphi$ is deducible in
+the normal modal logic $\mathbf{K} \oplus \Lambda$ from $\Gamma \cup \{\psi\}$, then
+$\psi \to \varphi$ is deducible in $\mathbf{K} \oplus \Lambda$ from $\Gamma$. -/
 theorem imp_of_insert (h : Deduces Λ (insert psi Γ) phi) : Deduces Λ Γ (.imp psi phi) := by
   induction h with
   | @hyp phi h =>
@@ -201,18 +201,17 @@ theorem imp_of_insert (h : Deduces Λ (insert psi Γ) phi) : Deduces Λ Γ (.imp
   | thm h => exact .mp (.thm (.ax1 _ _)) (.thm h)
   | mp _ _ ih₁ ih₂ => exact .mp (.mp (.thm (.ax2 _ _ _)) ih₁) ih₂
 
-/-- **The deduction theorem for local modal consequence.** Let $\Lambda$ and $\Gamma$ be sets of
-modal formulas and let $\varphi$, $\psi$ be modal formulas. In the normal modal logic
-$\mathbf{K} \oplus \Lambda$, $\varphi$ is a local consequence of $\Gamma \cup \{\psi\}$ if and only
-if $\psi \to \varphi$ is a local consequence of $\Gamma$. -/
+/-- **The deduction theorem for modal deducibility.** Let $\Lambda$ and $\Gamma$ be sets of modal
+formulas and let $\varphi$, $\psi$ be modal formulas. Then $\varphi$ is deducible in the normal
+modal logic $\mathbf{K} \oplus \Lambda$ from $\Gamma \cup \{\psi\}$ if and only if
+$\psi \to \varphi$ is deducible in $\mathbf{K} \oplus \Lambda$ from $\Gamma$. -/
 theorem _root_.Cslib.Modal.deduces_insert_iff :
     Deduces Λ (insert psi Γ) phi ↔ Deduces Λ Γ (.imp psi phi) :=
   ⟨imp_of_insert, fun h ↦ .mp (h.mono (Set.subset_insert _ _)) (.hyp (Set.mem_insert _ _))⟩
 
-/-- **Consequences of no hypotheses are the theorems.** Let $\Lambda$ be a set of modal formulas.
-A modal formula $\varphi$ is a local consequence of the empty set of hypotheses in the normal modal
-logic $\mathbf{K} \oplus \Lambda$ if and only if $\varphi$ is a theorem of
-$\mathbf{K} \oplus \Lambda$. -/
+/-- **Deducibility from no hypotheses is theoremhood.** Let $\Lambda$ be a set of modal formulas. A
+modal formula $\varphi$ is deducible in the normal modal logic $\mathbf{K} \oplus \Lambda$ from the
+empty set of hypotheses if and only if $\varphi$ is a theorem of $\mathbf{K} \oplus \Lambda$. -/
 theorem _root_.Cslib.Modal.deduces_empty_iff : Deduces Λ ∅ phi ↔ Derivable Λ phi := by
   refine ⟨fun h ↦ ?_, .thm⟩
   induction h with
@@ -220,11 +219,10 @@ theorem _root_.Cslib.Modal.deduces_empty_iff : Deduces Λ ∅ phi ↔ Derivable 
   | thm h => exact h
   | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
 
-/-- **Compactness of local modal consequence.** Let $\Lambda$ and $\Gamma$ be sets of modal
-formulas. If a modal formula $\varphi$ is a local consequence of the hypotheses $\Gamma$ in the
-normal modal logic $\mathbf{K} \oplus \Lambda$, then there is a finite set
-$\Delta \subseteq \Gamma$ such that $\varphi$ is a local consequence of $\Delta$ in
-$\mathbf{K} \oplus \Lambda$. -/
+/-- **Compactness of modal deducibility.** Let $\Lambda$ and $\Gamma$ be sets of modal formulas. If
+a modal formula $\varphi$ is deducible in the normal modal logic $\mathbf{K} \oplus \Lambda$ from
+the hypotheses $\Gamma$, then there is a finite set $\Delta \subseteq \Gamma$ such that $\varphi$ is
+deducible in $\mathbf{K} \oplus \Lambda$ from $\Delta$. -/
 theorem exists_finset (h : Deduces Λ Γ phi) :
     ∃ Δ : Finset (Formula Atom), ↑Δ ⊆ Γ ∧ Deduces Λ ↑Δ phi := by
   classical
@@ -238,46 +236,43 @@ theorem exists_finset (h : Deduces Λ Γ phi) :
       Deduces.mp (d₁.mono ?_) (d₂.mono ?_)⟩ <;> simp
 
 /-- **Ex falso quodlibet.** Let $\Lambda$ be a set of modal formulas and $\Gamma$ a set of
-hypotheses. If $\bot$ is a local consequence of $\Gamma$ in the normal modal logic
-$\mathbf{K} \oplus \Lambda$, then every formula $\varphi$ is a local consequence of $\Gamma$ in
-$\mathbf{K} \oplus \Lambda$. -/
+hypotheses. If $\bot$ is deducible in the normal modal logic $\mathbf{K} \oplus \Lambda$ from
+$\Gamma$, then every formula $\varphi$ is deducible in $\mathbf{K} \oplus \Lambda$ from $\Gamma$. -/
 theorem of_bot (h : Deduces Λ Γ .bot) : Deduces Λ Γ phi :=
   .mp (.thm (.dne phi)) (.mp (.thm (.ax1 _ _)) h)
 
 /-- **Contradiction yields falsity.** Let $\Lambda$ and $\Gamma$ be sets of modal formulas and let
-$\varphi$ be a modal formula. If both $\varphi$ and its negation $\neg\varphi$ are local
-consequences of the hypotheses $\Gamma$ in the normal modal logic $\mathbf{K} \oplus \Lambda$, then
-so is $\bot$. -/
+$\varphi$ be a modal formula. If both $\varphi$ and its negation $\neg\varphi$ are deducible in the
+normal modal logic $\mathbf{K} \oplus \Lambda$ from the hypotheses $\Gamma$, then so is $\bot$. -/
 theorem bot_of_neg (h₁ : Deduces Λ Γ phi) (h₂ : Deduces Λ Γ phi.neg) : Deduces Λ Γ .bot :=
   .mp h₂ h₁
 
 /-- **Proof by contradiction.** Let $\Lambda$ be a set of modal formulas, $\Gamma$ a set of
-hypotheses and $\varphi$ a formula. If $\bot$ is a local consequence of
-$\Gamma \cup \{\neg\varphi\}$ in the normal modal logic $\mathbf{K} \oplus \Lambda$, then
-$\varphi$ is a local consequence of $\Gamma$ in $\mathbf{K} \oplus \Lambda$. -/
+hypotheses and $\varphi$ a formula. If $\bot$ is deducible in the normal modal logic
+$\mathbf{K} \oplus \Lambda$ from $\Gamma \cup \{\neg\varphi\}$, then $\varphi$ is deducible in
+$\mathbf{K} \oplus \Lambda$ from $\Gamma$. -/
 theorem of_insert_neg (h : Deduces Λ (insert phi.neg Γ) .bot) : Deduces Λ Γ phi :=
   .mp (.thm (.dne phi)) (imp_of_insert h)
 
 /-- **Negation introduction.** Let $\Lambda$ and $\Gamma$ be sets of modal formulas and $\varphi$ a
-formula. If $\bot$ is a local consequence of the hypotheses $\Gamma \cup \{\varphi\}$ in the normal
-modal logic $\mathrm{K} \oplus \Lambda$, then $\neg\varphi$ is a local consequence of $\Gamma$ in
-$\mathrm{K} \oplus \Lambda$, where $\neg\varphi$ abbreviates $\varphi \to \bot$. -/
+formula. If $\bot$ is deducible in the normal modal logic $\mathrm{K} \oplus \Lambda$ from the
+hypotheses $\Gamma \cup \{\varphi\}$, then $\neg\varphi$ is deducible in $\mathrm{K} \oplus \Lambda$
+from $\Gamma$, where $\neg\varphi$ abbreviates $\varphi \to \bot$. -/
 theorem neg_of_insert (h : Deduces Λ (insert phi Γ) .bot) : Deduces Λ Γ phi.neg :=
   imp_of_insert h
 
 /-- **Hypothetical syllogism.** Let $\Lambda$ and $\Gamma$ be sets of modal formulas and let
-$\varphi$, $\psi$, $\chi$ be modal formulas. If $\varphi \to \psi$ and $\psi \to \chi$ are local
-consequences of the hypotheses $\Gamma$ in the normal modal logic $\mathbf{K} \oplus \Lambda$, then
-so is $\varphi \to \chi$. -/
+$\varphi$, $\psi$, $\chi$ be modal formulas. If $\varphi \to \psi$ and $\psi \to \chi$ are deducible
+in the normal modal logic $\mathbf{K} \oplus \Lambda$ from the hypotheses $\Gamma$, then so is
+$\varphi \to \chi$. -/
 theorem imp_trans (h₁ : Deduces Λ Γ (.imp phi psi)) (h₂ : Deduces Λ Γ (.imp psi chi)) :
     Deduces Λ Γ (.imp phi chi) :=
   imp_of_insert <| .mp (h₂.mono (Set.subset_insert _ _))
     (.mp (h₁.mono (Set.subset_insert _ _)) (.hyp (Set.mem_insert _ _)))
 
 /-- **Double-negation introduction.** Let $\Lambda$ and $\Gamma$ be sets of modal formulas. If a
-formula $\varphi$ is a local consequence of the hypotheses $\Gamma$ in the normal modal logic
-$\mathrm{K} \oplus \Lambda$, then so is $\neg\neg\varphi$, where $\neg\psi$ abbreviates
-$\psi \to \bot$. -/
+formula $\varphi$ is deducible in the normal modal logic $\mathrm{K} \oplus \Lambda$ from the
+hypotheses $\Gamma$, then so is $\neg\neg\varphi$, where $\neg\psi$ abbreviates $\psi \to \bot$. -/
 theorem neg_neg (h : Deduces Λ Γ phi) : Deduces Λ Γ phi.neg.neg :=
   neg_of_insert <| bot_of_neg (h.mono (Set.subset_insert _ _)) (.hyp (Set.mem_insert _ _))
 
@@ -287,10 +282,10 @@ namespace Derivable
 
 variable {phi psi : Formula Atom}
 
-/-- **Local consequences of theorems are theorems.** Let $\Lambda$ be a set of modal formulas
-and let $\Gamma$ be a set of formulas each of which is a theorem of the normal modal logic
-$\mathbf{K} \oplus \Lambda$. If a formula $\varphi$ is a local consequence of $\Gamma$ in
-$\mathbf{K} \oplus \Lambda$, then $\varphi$ is a theorem of $\mathbf{K} \oplus \Lambda$. -/
+/-- **Formulas deducible from theorems are theorems.** Let $\Lambda$ be a set of modal formulas and
+let $\Gamma$ be a set of formulas each of which is a theorem of the normal modal logic
+$\mathbf{K} \oplus \Lambda$. If a formula $\varphi$ is deducible in $\mathbf{K} \oplus \Lambda$ from
+$\Gamma$, then $\varphi$ is a theorem of $\mathbf{K} \oplus \Lambda$. -/
 theorem of_deduces {Γ : Set (Formula Atom)} (hΓ : ∀ psi ∈ Γ, Derivable Λ psi)
     (h : Deduces Λ Γ phi) : Derivable Λ phi :=
   deduces_empty_iff.mp (Deduces.trans (fun psi hpsi ↦ .thm (hΓ psi hpsi)) h)
@@ -328,10 +323,10 @@ theorem Derivable.valid (hΛ : ∀ psi ∈ Λ, M.Valid psi) {phi : Formula Atom}
   | mp _ _ ih₁ ih₂ => intro w; exact ih₁ w (ih₂ w)
   | nec _ ih => intro w next _; exact ih next
 
-/-- **Local soundness.** Let $M$ be a Kripke model and $\Lambda$ a set of modal formulas each
-of which is valid in $M$. If a formula $\varphi$ is a local consequence of a set $\Gamma$ of
-formulas in the normal modal logic $\mathbf{K} \oplus \Lambda$, then $\varphi$ holds at every
-world of $M$ at which every formula of $\Gamma$ holds. -/
+/-- **Local soundness.** Let $M$ be a Kripke model and $\Lambda$ a set of modal formulas each of
+which is valid in $M$. If a formula $\varphi$ is deducible in the normal modal logic
+$\mathbf{K} \oplus \Lambda$ from a set $\Gamma$ of formulas, then $\varphi$ holds at every world of
+$M$ at which every formula of $\Gamma$ holds. -/
 theorem Deduces.satisfies (hΛ : ∀ psi ∈ Λ, M.Valid psi) {Γ : Set (Formula Atom)}
     {phi : Formula Atom} (h : Deduces Λ Γ phi) {world : World}
     (hΓ : ∀ psi ∈ Γ, M.Satisfies world psi) : M.Satisfies world phi := by

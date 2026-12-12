@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.TwoLargestOrbitsDihedralKourovka18Problem44Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.44 (T. M. Keller). UnsolvedMath record
-UM-00701473 (`KOU-18.44`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701473 (`KOU-18.44`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite `G`-module is a finite abelian group with a `DistribMulAction` of `G`; it is irreducible
 when it is nonzero and has no `G`-invariant subgroups other than `0` and `V` (a finite irreducible

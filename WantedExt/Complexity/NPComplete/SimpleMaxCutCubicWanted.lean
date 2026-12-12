@@ -23,12 +23,9 @@ problems", STOC 1978, 253-264, doi:10.1145/800133.804355).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutCubicDefs
 
 @[expose] public section
 
@@ -44,7 +41,7 @@ QUESTION: is there a partition of `V` into two sets with at least `K` edges betw
 
 This is SIMPLE MAX CUT (MAX CUT with all edge weights one) restricted to cubic graphs. The
 instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
-(`MaxCutWanted`, whose question counts edges), reused as in `SimpleMaxCutDegreeThreeWanted`,
+(`MaxCutDefs`, whose question counts edges), reused as in `SimpleMaxCutDegreeThreeWanted`,
 which bounds degrees by `3`; here `Cslib.Complexity.Karp.edgeGraph` is cubic, Mathlib's
 `IsRegularOfDegree 3` (every vertex has degree exactly `3`), and `0 < K`. Every vertex lies on
 three edges, so `3 |V| = 2 |E|` and the binary vertex count does not make the problem succinct.
@@ -57,34 +54,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
-the vertices `0, ..., n - 1`) whose graph is cubic, and `0 < K`. -/
-def WellFormed (i : MaxCutInstance) : Prop :=
-  MaxCut.WellFormed i ∧ (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).IsRegularOfDegree 3 ∧
-    0 < i.2.2
+/-- **SIMPLE MAX CUT on cubic graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutCubic_mem_NP :
+    simpleMaxCutCubicDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- SIMPLE MAX CUT on cubic graphs as a decision problem over bitstrings. -/
-noncomputable def simpleMaxCutCubicDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MaxCutInstance) x with
-  | some i => decide (WellFormed i ∧ MaxCutFeasible i)
-  | none => false
+/-- **SAT reduces to SIMPLE MAX CUT on cubic graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **SIMPLE MAX CUT on cubic graphs is NP-complete.** Source: Berman and Karpinski (1999);
-Díaz and Mertzios (2017), citing Yannakakis (1978). -/
-public theorem_wanted simpleMaxCutCubic_npComplete :
-    simpleMaxCutCubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutCubicDec
+For the underlying NP-hardness result: Berman and Karpinski (1999); Díaz and Mertzios (2017),
+citing Yannakakis (1978). -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutCubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutCubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCubic

@@ -21,12 +21,9 @@ doi:10.1016/0166-218X(85)90008-3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import CSLibExt.Complexity.NPComplete.BoundedComponentSpanningForestDefs
 
 @[expose] public section
 
@@ -48,51 +45,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, vertex weights
-`[w 0, ..., w (n - 1)]`, the bound `K` on the number of parts, and the weight bound `B`. -/
-abbrev BoundedComponentSpanningForestInstance := ℕ × List (ℕ × ℕ) × List ℕ × ℕ × ℕ
+/-- **BOUNDED COMPONENT SPANNING FOREST belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted boundedComponentSpanningForest_mem_NP :
+    boundedComponentSpanningForestDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : BoundedComponentSpanningForestInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **SAT reduces to BOUNDED COMPONENT SPANNING FOREST.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), there is one weight
-per vertex, `0 < K ≤ |V|`, and `0 < B`. -/
-def WellFormed (i : BoundedComponentSpanningForestInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    i.2.2.1.length = i.1 ∧ 0 < i.2.2.2.1 ∧ i.2.2.2.1 ≤ i.1 ∧ 0 < i.2.2.2.2
-
-/-- For some `k ≤ K`, a surjective assignment `c` of the vertices to `k` parts makes every part
-induce a connected subgraph of total weight at most `B`. -/
-def BoundedComponentSpanningForestFeasible
-    (i : BoundedComponentSpanningForestInstance) : Prop :=
-  ∃ k ≤ i.2.2.2.1, ∃ c : Fin i.1 → Fin k, Function.Surjective c ∧
-    ∀ j, ((Graph i).induce {v | c v = j}).Connected ∧
-      ∑ v with c v = j, i.2.2.1.getD v 0 ≤ i.2.2.2.2
-
-open Classical in
-/-- BOUNDED COMPONENT SPANNING FOREST as a decision problem over bitstrings. -/
-noncomputable def boundedComponentSpanningForestDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BoundedComponentSpanningForestInstance) x with
-  | some i => decide (WellFormed i ∧ BoundedComponentSpanningForestFeasible i)
-  | none => false
-
-/-- **BOUNDED COMPONENT SPANNING FOREST is NP-complete.** Source: Garey and Johnson (1979),
-[ND10]; Hadlock (1974); Dyer and Frieze (1985). -/
-public theorem_wanted boundedComponentSpanningForest_npComplete :
-    boundedComponentSpanningForestDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L boundedComponentSpanningForestDec
+For the underlying NP-hardness result: Dyer and Frieze (1985), Theorem 2.1(a), which proves
+partitioning the vertices into connected sets of exactly $k$ vertices NP-complete for each fixed
+$k \ge 3$; BOUNDED COMPONENT SPANNING FOREST with unit weights, component bound $B = k$ and
+$K = |V|/k$ components, for a graph with vertex set $V$, is that problem (derived); Dyer and Frieze
+(§1) cite Garey and Johnson (1979) and Hadlock (1974) for the general case. -/
+public theorem_wanted satDec_polyManyOneRed_boundedComponentSpanningForest :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec boundedComponentSpanningForestDec
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedComponentSpanningForest

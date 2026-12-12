@@ -26,11 +26,9 @@ to Timkovsky (2003)) and class "Open-shop problems without preemption" (the spec
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobsWanted
+public import CSLibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsTotalTardinessDefs
 
 @[expose] public section
 
@@ -56,7 +54,7 @@ operation at a time. QUESTION: is there a feasible schedule with total tardiness
 operation)?
 
 The instance and its well-formedness are those of `OMPM2|chains;p_ij=1|ΣU_i`
-(`MPMOpenShopTwoMachinesUnitChainsLateJobsWanted`), reused unchanged: the stage machine sets
+(`MPMOpenShopTwoMachinesUnitChainsLateJobsDefs`), reused unchanged: the stage machine sets
 (machine indices `0, 1`), one due date per job (so `n` is the length of that list; all
 processing times are `1`), the chain arcs and `K`; a two-machine MPM environment with nonempty,
 pairwise different machine sets and chain arcs on the jobs. The MPM open shop is Brucker's
@@ -64,7 +62,7 @@ pairwise different machine sets and chain arcs on the jobs. The MPM open shop is
 problems (each job has exactly `r` operations, the `j`-th operation of every job is processed by a
 machine of the same set `μ_j`), but with no precedence constraints between the operations of a
 job. The schedule predicate is `IsMPMOpenShopPrecedenceSchedule` of
-`MultipurposeOpenShopPrecedenceMakespanWanted` for the chain arcs, and `C_j` is
+`MultipurposeOpenShopPrecedenceMakespanDefs` for the chain arcs, and `C_j` is
 `MultipurposeFlowShopPrecedenceMakespan.completionTime`, the latest completion time of a job's
 operations, as in that module. Natural subtraction `C_j - d_j` is `max(0, C_j - d_j)`. With unit
 operations and integer data, integer start times lose no generality.
@@ -82,37 +80,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some MPM open-shop schedule of the unit-time jobs on the two machines obeying the chain arcs
-has total tardiness `Σ_j max(0, C_j - d_j) ≤ K`. -/
-def MPMOpenShopTwoMachinesUnitChainsTotalTardinessFeasible
-    (i : MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) : Prop :=
-  ∃ σ : Fin i.2.1.length → Fin i.1.length → ℕ, ∃ a : Fin i.2.1.length → Fin i.1.length → Fin 2,
-    IsMPMOpenShopPrecedenceSchedule 2 i.1 i.2.2.1 σ a ∧
-      (∑ j, (completionTime (fun _ _ => 1) σ j - i.2.1.get j)) ≤ i.2.2.2
+/-- **MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣT_i belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted mpmOpenShopTwoMachinesUnitChainsTotalTardiness_mem_NP :
+    mpmOpenShopTwoMachinesUnitChainsTotalTardinessDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `OMPM2|chains;p_ij=1|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def mpmOpenShopTwoMachinesUnitChainsTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MPMOpenShopTwoMachinesUnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MPMOpenShopTwoMachinesUnitChainsTotalTardinessFeasible i)
-  | none => false
+/-- **SAT reduces to MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣT_i.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- **MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣT_i is NP-complete.** Source: Timkovsky (2003), as
-recorded in the Brucker-Knust classification (with the special case `O2|p_ij=1;chains|ΣT_i`);
-Leung and Young (1990) (the case of one stage `{M_1}`); Brucker (2007), Chapter 10 (model). -/
-public theorem_wanted mpmOpenShopTwoMachinesUnitChainsTotalTardiness_npComplete :
-    mpmOpenShopTwoMachinesUnitChainsTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mpmOpenShopTwoMachinesUnitChainsTotalTardinessDec
+For the underlying NP-hardness result: Timkovsky (2003), as recorded in the Brucker-Knust
+classification (with the special case `O2|p_ij=1;chains|ΣT_i`); Leung and Young (1990) (the case
+of one stage `{M_1}`); Brucker (2007), Chapter 10 (model). -/
+public theorem_wanted satDec_polyManyOneRed_mpmOpenShopTwoMachinesUnitChainsTotalTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmOpenShopTwoMachinesUnitChainsTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsTotalTardiness

@@ -87,12 +87,10 @@ lemma ons_internalMicroDirections_turn
               simp only [List.isChain_cons_cons, List.IsChain.singleton,
                 and_true] at hchain
               fin_cases a
-              all_goals try fin_cases p₁
+              all_goals fin_cases p₁
               all_goals
                 first
                 | decide
-                | exfalso; revert hchain; decide
-                | norm_num [ons_portLineAdj, Fin.add_def] at hchain
           | cons p₂ ps =>
               cases ps with
               | nil =>
@@ -101,15 +99,11 @@ lemma ons_internalMicroDirections_turn
                   simp only [List.nodup_cons, List.mem_cons,
                     not_or] at hnodup
                   fin_cases a
-                  all_goals try fin_cases p₁
-                  all_goals try fin_cases p₂
+                  all_goals fin_cases p₁
+                  all_goals fin_cases p₂
                   all_goals
                     first
                     | decide
-                    | exfalso; revert hchain; decide
-                    | exfalso; revert hnodup; decide
-                    | norm_num [ons_portLineAdj, Fin.add_def] at hchain
-                    | norm_num [Fin.add_def] at hnodup
               | cons p₃ ps =>
                   cases ps with
                   | nil =>
@@ -118,16 +112,15 @@ lemma ons_internalMicroDirections_turn
                       simp only [List.nodup_cons, List.mem_cons,
                         not_or] at hnodup
                       fin_cases a
-                      all_goals try fin_cases p₁
-                      all_goals try fin_cases p₂
-                      all_goals try fin_cases p₃
+                      all_goals fin_cases p₁
+                      all_goals fin_cases p₂
+                      all_goals fin_cases p₃
                       all_goals
                         first
                         | decide
                         | exfalso; revert hchain; decide
                         | exfalso; revert hnodup; decide
                         | norm_num [ons_portLineAdj, Fin.add_def] at hchain
-                        | norm_num [Fin.add_def] at hnodup
                   | cons p₄ ps =>
                       have hlen := hnodup.length_le_card
                       simp at hlen
@@ -169,25 +162,15 @@ lemma ons_decExpanded_internal_directions
   induction p with
   | nil => simp [ons_decExpandedDartList, ons_internalMicroDirections]
   | @cons u w v huw p ih =>
-      have huw' : ons_decInternalAdj u w := by
-        exact hint ⟨(u, w), huw⟩ (by simp)
-      have htail : ∀ a ∈ p.darts,
-          ons_decInternalAdj a.fst a.snd := by
-        intro a ha
-        exact hint a (by simp [ha])
+      rw [SimpleGraph.Walk.darts_cons, List.forall_mem_cons] at hint
+      obtain ⟨huw', htail⟩ := hint
       rw [ons_decExpandedDartList, SimpleGraph.Walk.darts_cons,
         List.flatMap_cons, List.map_append,
         ons_decEdgeMicroDarts_directions_internal L u w huw']
       have ih' := ih htail
-      have hsupport := ons_walk_support_eq_cons p
-      have hmap : w.2 :: p.support.tail.map (fun a ↦ a.2) =
-          p.support.map (fun a ↦ a.2) := by
-        simpa only [List.map_cons] using
-          congrArg (List.map (fun a ↦ a.2)) hsupport.symm
-      rw [SimpleGraph.Walk.support_cons, List.map_cons,
-        hsupport, List.map_cons]
+      rw [SimpleGraph.Walk.support_cons, List.map_cons]
+      rw [ons_walk_support_eq_cons p, List.map_cons] at ih' ⊢
       rw [ons_internalMicroDirections]
-      rw [hmap]
       exact congrArg
         (List.append [w.2, w.2, u.2 + 2, u.2 + 2]) ih'
 
@@ -199,20 +182,13 @@ lemma ons_support_directions_isChain_portLine
   induction p with
   | nil => exact .singleton _
   | @cons u w v huw p ih =>
+      rw [SimpleGraph.Walk.darts_cons, List.forall_mem_cons] at hint
+      obtain ⟨huw', htail⟩ := hint
+      have ih' := ih htail
       rw [SimpleGraph.Walk.support_cons, List.map_cons]
-      have hsupport := ons_walk_support_eq_cons p
-      have hmap : w.2 :: p.support.tail.map (fun a ↦ a.2) =
-          p.support.map (fun a ↦ a.2) := by
-        simpa only [List.map_cons] using
-          congrArg (List.map (fun a ↦ a.2)) hsupport.symm
-      rw [hsupport, List.map_cons, List.isChain_cons_cons]
-      constructor
-      · have h := hint ⟨(u, w), huw⟩ (by simp)
-        exact h.2
-      · rw [hmap]
-        apply ih
-        intro a ha
-        exact hint a (by simp [ha])
+      rw [ons_walk_support_eq_cons p, List.map_cons] at ih' ⊢
+      rw [List.isChain_cons_cons]
+      exact ⟨huw'.2, ih'⟩
 
 lemma ons_internalWalk_support_site
     {L : ℕ} {u v : ons_Dart L}
@@ -222,11 +198,8 @@ lemma ons_internalWalk_support_site
   induction p with
   | nil => simp
   | @cons u w v huw p ih =>
-      have huw' := hint ⟨(u, w), huw⟩ (by simp)
-      have htail : ∀ a ∈ p.darts,
-          ons_decInternalAdj a.fst a.snd := by
-        intro a ha
-        exact hint a (by simp [ha])
+      rw [SimpleGraph.Walk.darts_cons, List.forall_mem_cons] at hint
+      obtain ⟨huw', htail⟩ := hint
       intro a ha
       rw [SimpleGraph.Walk.support_cons, List.mem_cons] at ha
       rcases ha with rfl | ha

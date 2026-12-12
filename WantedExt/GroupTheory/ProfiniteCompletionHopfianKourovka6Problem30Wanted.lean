@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.ProfiniteCompletionHopfianKourovka6Problem30Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 6.30 (O. V. Mel'nikov). UnsolvedMath record
-UM-00700376 (`KOU-6.30`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700376 (`KOU-6.30`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Hopfian means that every surjective endomorphism is injective; for the profinite completion
 (Mathlib's `ProfiniteGrp.ProfiniteCompletion.completion`) the endomorphisms are the continuous ones.

@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.FreeProductFourthPowersKourovka3Problem8Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.8 (V. G.
-Vilyatser). UnsolvedMath record UM-00700162 (`KOU-3.8`), dataset ulamai/UnsolvedMath v1.8.0.
+Vilyatser). UnsolvedMath record UM-00700162 (`KOU-3.8`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `A = F(α)` and `B = F(β)` are free groups on arbitrary sets of generators and `G` is Mathlib's free
 product `Monoid.Coprod A B`, with `A`, `B` embedded by `inl`, `inr`. The verbal subgroup for `x⁴ =

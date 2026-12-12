@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.CommonGraphsChromaticNumberOpenGardenProblem599
 Source: Open Problem Garden, Chromatic Number of Common Graphs (node 59952; H. Hatami, J. Hladký, D.
 Kráľ, S. Norine and A. Razborov),
 http://www.openproblemgarden.org/op/chromatic_number_of_common_graphs. UnsolvedMath record
-UM-00003135 (`OPG-59952`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003135 (`OPG-59952`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The source defers the formal definition of common graphs to Hatami et al.; it is taken from Kráľ,
 Volec and Wei, Section 2: `H` is common if `2 ^ (1 - e(H)) ≤ t(H, W) + t(H, 1 - W)` for every

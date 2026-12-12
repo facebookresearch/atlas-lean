@@ -29,7 +29,7 @@ namespace MathlibExt.Combinatorics.GeneralizedTriangleTuranNumberAIMCombinatoric
 /-!
 Source: AimPL: Hypergraph Turán problem, Problem 2.1 (Frankl-Füredi),
 http://aimpl.org/hypergraphturan/2/. UnsolvedMath record UM-20001026 (`AIM-COMBINATORICS-0151`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `B_{k,2}` is the generalized triangle `𝒯_k`: edges `D₁, D₂, D₃` with `|D₁ ∩ D₂| = k - 1`, `D₁ △ D₂ ⊆
 D₃` and `D₃` disjoint from `D₁ ∩ D₂`. The designs are the Steiner systems `S(4, 5, 11)` and `S(5, 6,
