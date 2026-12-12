@@ -56,8 +56,16 @@ private theorem sum_copyMass {Nf Nm : ℕ} (hf : 0 < Nf) (hm : 0 < Nm) :
   simp only [copyMass, sum_originCopyMass hf, sum_originCopyMass hm]
   norm_num
 
--- The two offspring are distinct, so the joint mass is the product of the two marginal masses.
--- The tags are part of the identity: copies of opposite origin cannot be equal.
+/-- For positive `Nf` and `Nm`, the probability that the two sampled parental copies coincide:
+the diagonal sum of the joint mass over `ParentalCopy Nf Nm × ParentalCopy Nf Nm`. The two draws
+are independent, so the joint mass is the product of the two marginal `copyMass` values; copies of
+opposite origin carry distinct tags and so never coincide.
+
+The interpretation as a collision probability needs both parent groups nonempty (`0 < Nf` and
+`0 < Nm`), where `sum_copyMass` shows `copyMass` is a probability mass function. If exactly one
+group is empty the remaining masses sum to `1 / 2`, not `1`, so the raw diagonal sum is not a
+normalized collision probability; `collisionProbability_eq` and
+`effective_population_size_separate_sexes` are stated under `0 < Nf` and `0 < Nm` accordingly. -/
 public noncomputable def collisionProbability (Nf Nm : ℕ) : ℝ := by
   classical
   exact ∑ a : ParentalCopy Nf Nm, ∑ b : ParentalCopy Nf Nm,

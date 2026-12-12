@@ -303,6 +303,21 @@ private theorem chainStepRule_output_nonterminal {p mid q : σ} {B : g.NT}
   unfold chainStepRule
   rw [hdec]
 
+/-- Let `M` be a DFA with a `Fintype` instance on its state type `σ`. If `r ∈ g.rules`,
+then for states `p` and `q`, the annotated grammar for `g` and `M` rewrites
+`[main p r.input q]` to `[chain p (indexOfForm g r.output) q]` in one step. -/
+private theorem produces_main [Fintype σ] {r : ContextFreeRule T g.NT} (hr : r ∈ g.rules)
+    (p q : σ) :
+    (interGrammar g M).Produces
+      [Symbol.nonterminal (.main p r.input q)]
+      [Symbol.nonterminal (.chain p (indexOfForm g r.output) q)] :=
+  ⟨⟨.main p r.input q,
+      [Symbol.nonterminal (.chain p (indexOfForm g r.output) q)]⟩,
+    Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
+      (Finset.mem_image.mpr
+        ⟨(r, p, q), Finset.mem_product.mpr ⟨hr, Finset.mem_univ _⟩, rfl⟩))),
+    ContextFreeRule.Rewrites.input_output⟩
+
 /-- Completeness for chain nonterminals: a yield through a form, tracked
 through the DFA, is an annotated derivation. -/
 private theorem derives_chain [Fintype σ] {u : List (Symbol T g.NT)} {w : List T}
@@ -358,18 +373,9 @@ private theorem derives_chain [Fintype σ] {u : List (Symbol T g.NT)} {w : List 
           (r := chainStepRule (g := g) M p mid q
             (indexOfForm g (Symbol.nonterminal r₀.input :: u₀)))
         rwa [chainStepRule_input, chainStepRule_output_nonterminal hdec] at hprod
-    have hmainstep : (interGrammar g M).Produces
-        [Symbol.nonterminal (.main p r₀.input mid)]
-        [Symbol.nonterminal (.chain p (indexOfForm g r₀.output) mid)] :=
-      ⟨⟨.main p r₀.input mid,
-          [Symbol.nonterminal (.chain p (indexOfForm g r₀.output) mid)]⟩,
-        Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
-          (Finset.mem_image.mpr
-            ⟨(r₀, p, mid), Finset.mem_product.mpr ⟨hr, Finset.mem_univ _⟩, rfl⟩))),
-        ContextFreeRule.Rewrites.input_output⟩
     have hmain : (interGrammar g M).Derives
         [Symbol.nonterminal (.main p r₀.input mid)] (w₁.map Symbol.terminal) :=
-      hmainstep.trans_derives (ihout (output_mem_suffixList hr) rfl)
+      (produces_main hr p mid).trans_derives (ihout (output_mem_suffixList hr) rfl)
     have hrest' : (interGrammar g M).Derives
         [Symbol.nonterminal (.chain mid (indexOfForm g u₀) q)] (w₂.map Symbol.terminal) :=
       ihrest htailmem (by
@@ -389,16 +395,7 @@ private theorem derives_main [Fintype σ] {A : g.NT} {w : List T} {p q : σ}
       [Symbol.nonterminal (.main p A q)] (w.map Symbol.terminal) := by
   obtain ⟨r, hr, hrinput, hout⟩ := yields_singleton_inv hy
   subst hrinput
-  have hstep : (interGrammar g M).Produces
-      [Symbol.nonterminal (.main p r.input q)]
-      [Symbol.nonterminal (.chain p (indexOfForm g r.output) q)] :=
-    ⟨⟨.main p r.input q,
-        [Symbol.nonterminal (.chain p (indexOfForm g r.output) q)]⟩,
-      Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_image.mpr
-          ⟨(r, p, q), Finset.mem_product.mpr ⟨hr, Finset.mem_univ _⟩, rfl⟩))),
-      ContextFreeRule.Rewrites.input_output⟩
-  exact hstep.trans_derives
+  exact (produces_main hr p q).trans_derives
     (derives_chain (output_mem_suffixList hr) hout he)
 
 private theorem interGrammar_language [Fintype σ] :

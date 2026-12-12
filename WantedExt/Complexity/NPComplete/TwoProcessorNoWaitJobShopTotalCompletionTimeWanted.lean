@@ -25,11 +25,9 @@ no-wait versions of JOB-SHOP SCHEDULING).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.JobShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorNoWaitJobShopTotalCompletionTimeDefs
 
 @[expose] public section
 
@@ -47,7 +45,7 @@ QUESTION: is there a job-shop schedule for `J` with no wait in process, i.e.
 over all `j ∈ J`, of the completion times `C_j = σ(t_{n_j}[j]) + l(t_{n_j}[j])` is at most `K`?
 
 In the Brucker-Knust notation this is `J2|no-wait|∑ C_i`. It is the no-wait version of
-JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingWanted`) with `m = 2`, with the overall deadline
+JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`) with `m = 2`, with the overall deadline
 replaced by a bound `K` on the sum of the completion times, as Garey and Johnson do for
 NO-WAIT FLOW-SHOP SCHEDULING in the comment to [SS16]. The instance type,
 `JobShopScheduling.WellFormed`, `JobShopScheduling.Task`, `JobShopScheduling.taskLength` and
@@ -63,59 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the parent's (`0 < m`, `1 ≤ n_j`, processors in
-`{1, …, m}`, consecutive tasks of a job on different processors, `0 < K` in the last component)
-and `m = 2`. -/
-def WellFormed (i : JobShopScheduling.JobShopSchedulingInstance) : Prop :=
-  JobShopScheduling.WellFormed i ∧ i.1 = 2
+/-- **TWO-PROCESSOR NO-WAIT JOB-SHOP TOTAL COMPLETION TIME belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorNoWaitJobShopTotalCompletionTime_mem_NP :
+    twoProcessorNoWaitJobShopTotalCompletionTimeDec ∈ Cslib.Complexity.NP
 
-open JobShopScheduling (Task taskLength taskProcessor) in
-/-- There is a no-wait job-shop schedule with total completion time at most `K`: start times
-`σ` that are one-to-one on the tasks of each processor, such that a task of a processor starting
-after another task `t'` of that processor starts no earlier than `t'` finishes, each task of a
-job starts no earlier than the previous task of that job finishes, and each task of a job after
-the first starts exactly when the previous task of that job finishes, together with completion
-times `C j` equal to the finishing time of the last task of job `j`, whose sum is at most
-`K`. -/
-def TwoProcessorNoWaitJobShopTotalCompletionTimeFeasible
-    (i : JobShopScheduling.JobShopSchedulingInstance) : Prop :=
-  ∃ σ : Task i → ℕ,
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t = σ t' → t = t') ∧
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t' < σ t →
-      σ t' + taskLength i t' ≤ σ t) ∧
-    (∀ j (k k' : Fin (i.2.1.get j).length), k'.1 = k.1 + 1 →
-      σ ⟨j, k⟩ + taskLength i ⟨j, k⟩ ≤ σ ⟨j, k'⟩) ∧
-    (∀ j (k k' : Fin (i.2.1.get j).length), k'.1 = k.1 + 1 →
-      σ ⟨j, k'⟩ = σ ⟨j, k⟩ + taskLength i ⟨j, k⟩) ∧
-    ∃ C : Fin i.2.1.length → ℕ,
-      (∀ j (k : Fin (i.2.1.get j).length), k.1 + 1 = (i.2.1.get j).length →
-        C j = σ ⟨j, k⟩ + taskLength i ⟨j, k⟩) ∧
-      ∑ j, C j ≤ i.2.2
+/-- **SAT reduces to TWO-PROCESSOR NO-WAIT JOB-SHOP TOTAL COMPLETION TIME.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- TWO-PROCESSOR NO-WAIT JOB-SHOP TOTAL COMPLETION TIME as a decision problem over
-bitstrings. -/
-noncomputable def twoProcessorNoWaitJobShopTotalCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopScheduling.JobShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorNoWaitJobShopTotalCompletionTimeFeasible i)
-  | none => false
-
-/-- **TWO-PROCESSOR NO-WAIT JOB-SHOP TOTAL COMPLETION TIME is NP-complete.** Source: Röck
-(1984); Brucker and Knust, class table "Job-shop problems with nowait"; Garey and Johnson
-(1979), [SS16] and [SS18]. -/
-public theorem_wanted twoProcessorNoWaitJobShopTotalCompletionTime_npComplete :
-    twoProcessorNoWaitJobShopTotalCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorNoWaitJobShopTotalCompletionTimeDec
+For the underlying NP-hardness result: Röck (1984); Brucker and Knust, class table "Job-shop
+problems with nowait"; Garey and Johnson (1979), [SS16] and [SS18]. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorNoWaitJobShopTotalCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorNoWaitJobShopTotalCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitJobShopTotalCompletionTime

@@ -45,6 +45,17 @@ private lemma weight_sq_sum_ge {ι : Type*} (t : Finset ι) (w : ι → ℝ) (hw
   rw [div_le_iff₀ hpos]
   linarith [h]
 
+/-- For a fixed vector `v` and arbitrary real weights `w`, the weighted sum of the cross terms
+`2 * ⟪v, x j⟫` equals `2 * ⟪v, ∑ j ∈ t, w j • x j⟫`. -/
+private lemma sum_mul_two_inner {ι : Type*} {E : Type*} [SeminormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (t : Finset ι) (w : ι → ℝ) (x : ι → E) (v : E) :
+    ∑ j ∈ t, w j * (2 * ⟪v, x j⟫_ℝ) = 2 * ⟪v, ∑ j ∈ t, w j • x j⟫_ℝ := by
+  rw [inner_sum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [real_inner_smul_right]
+  ring
+
 -- Helper (proved): variance identity for a weighted barycenter.
 private lemma variance_identity {ι : Type*} {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
     (t : Finset ι) (w : ι → ℝ) (x : ι → E) (hw : ∑ i ∈ t, w i = 1) :
@@ -63,21 +74,8 @@ private lemma variance_identity {ι : Type*} {E : Type*} [SeminormedAddCommGroup
         + ∑ i ∈ t, w i * (‖c‖ ^ 2) := by
     rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   have hinner : ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ) = 2 * (‖c‖ ^ 2) := by
-    have hbase : ∑ i ∈ t, w i * ⟪x i, c⟫_ℝ = ⟪c, c⟫_ℝ := by
-      have h1 : ⟪c, c⟫_ℝ = ∑ i ∈ t, ⟪w i • x i, c⟫_ℝ := by
-        rw [sum_inner]
-      rw [h1]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [inner_smul_left]
-      simp
-    have h2 : ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ)
-        = 2 * ∑ i ∈ t, w i * ⟪x i, c⟫_ℝ := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
-    rw [h2, hbase, real_inner_self_eq_norm_sq]
+    simp_rw [real_inner_comm c, ← real_inner_self_eq_norm_sq]
+    exact sum_mul_two_inner t w x c
   have hnormc : ∑ i ∈ t, w i * (‖c‖ ^ 2) = ‖c‖ ^ 2 := by
     rw [← Finset.sum_mul, hw, one_mul]
   calc ∑ i ∈ t, w i * (‖x i - c‖ ^ 2)
@@ -130,21 +128,7 @@ private lemma pairwise_identity {ι : Type*} {E : Type*} [SeminormedAddCommGroup
       ring
     rw [← hfac]
     congr 1
-    have hinner : (∑ j ∈ t, w j * (2 * ⟪x i, x j⟫_ℝ)) = 2 * ⟪x i, c⟫_ℝ := by
-      have hbase : (∑ j ∈ t, w j * ⟪x i, x j⟫_ℝ) = ⟪x i, c⟫_ℝ := by
-        have h1 : ⟪x i, c⟫_ℝ = ∑ j ∈ t, ⟪x i, w j • x j⟫_ℝ := by
-          rw [inner_sum]
-        rw [h1]
-        apply Finset.sum_congr rfl
-        intro j _
-        rw [inner_smul_right]
-      have h2 : (∑ j ∈ t, w j * (2 * ⟪x i, x j⟫_ℝ)) = 2 * (∑ j ∈ t, w j * ⟪x i, x j⟫_ℝ) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro j _
-        ring
-      rw [h2, hbase]
-    exact hinner
+    exact sum_mul_two_inner t w x (x i)
   set S := ∑ j ∈ t, w j * (‖x j‖ ^ 2) with hS
   have stepC : ∀ i ∈ t, (∑ j ∈ t, w i * w j * (‖x j‖ ^ 2)) = w i * S := by
     intro i _
@@ -168,20 +152,8 @@ private lemma pairwise_identity {ι : Type*} {E : Type*} [SeminormedAddCommGroup
     have hS2 : ∑ i ∈ t, w i * S = S := by
       rw [← Finset.sum_mul, hw, one_mul]
     have hmid : ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ) = 2 * ⟪c, c⟫_ℝ := by
-      have hbase : ∑ i ∈ t, w i * ⟪x i, c⟫_ℝ = ⟪c, c⟫_ℝ := by
-        have h1 : ⟪c, c⟫_ℝ = ∑ i ∈ t, ⟪w i • x i, c⟫_ℝ := by
-          rw [sum_inner]
-        rw [h1]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [inner_smul_left]
-        simp
-      have h2 : ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ) = 2 * ∑ i ∈ t, w i * ⟪x i, c⟫_ℝ := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        ring
-      rw [h2, hbase]
+      simp_rw [real_inner_comm c]
+      exact sum_mul_two_inner t w x c
     rw [hS1, hS2, hmid]
     ring
   rw [outer, real_inner_self_eq_norm_sq]
