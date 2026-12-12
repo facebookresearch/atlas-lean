@@ -7,8 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
+
+/-!
+# Stroke volume
+
+The stroke volume `WantedExt.Biology.StrokeVolumeWanted.strokeVolume` of one ventricle in one
+beat: the end-diastolic volume minus the end-systolic volume, bundled with that formula. The
+declaration keeps the full name under which it was stated as a wanted definition, so its page stays
+linked.
+-/
 
 @[expose] public section
 
@@ -24,7 +32,9 @@ Source: J. G. Betts et al., Anatomy and Physiology 2e (OpenStax, 2022),
 §19.3, "Ventricular Systole", and §19.4, "Resting Cardiac Output":
 https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle
 https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology. -/
-public def_wanted strokeVolume (V_d V_s : ℝ) (hV_s : 0 ≤ V_s) (hV_sV_d : V_s ≤ V_d) :
-    { SV : ℝ // SV = V_d - V_s }
+@[nolint unusedArguments]
+def strokeVolume (V_d V_s : ℝ) (hV_s : 0 ≤ V_s) (hV_sV_d : V_s ≤ V_d) :
+    { SV : ℝ // SV = V_d - V_s } :=
+  ⟨V_d - V_s, rfl⟩
 
 end WantedExt.Biology.StrokeVolumeWanted
