@@ -32,22 +32,28 @@ the semigraphoid core of the comparison. Fix a target vertex `i`, the previous s
 * `nonParent_fullOrder`: every previous gene `j ∉ Pa` is a non-edge of `G_min`.
 * `nonParent_lowOrder`: if `|Pa| ≤ q < |Prev|`, every `j ∉ Pa` is separated from `i` by some
   conditioning set `Q ⊇ Pa` of exactly `q` other previous genes, so it is a non-edge of `G^{(q)}`.
-* `edgeQ_subset_edgeMin`: when `Pa` is the parent set of `G_min` (the source's Result 1), every edge
-  of `G^{(q)}` is an edge of `G_min` once `q` is at least the number of parents.
+* `edgeQ_subset_edgeMin`: when `Pa` is the parent set of `G_min` (the source's Proposition 3), every
+  edge of `G^{(q)}` is an edge of `G_min` once `q` is at least the number of parents (its
+  Proposition 4 and Corollary 1).
 
 The derivation uses only decomposition and weak union, which hold for nonnegative finite weights.
 It also records why the source's pairwise reading of its Assumption 2 is weaker than the product
 form its proof uses: `xorLaw` is pairwise independent but not product-form on three binary genes.
 
-The DBN representation itself (the source's Result 1, which needs the product form of the
-conditional density), the faithfulness inclusion and the Gaussian first-order case are not
-formalized here and are not stated as theorems.
+Vertices are indexed by gene and time, so the current target lies outside the previous slice even
+for a self-lag, and the statements use only the joint law of the target and the previous slice.
+`FiniteWeight` is a finite-state analogue, not a formalization of the source's density model; local
+Markovness for the parent set is an explicit hypothesis. The DBN representation itself (the
+source's Proposition 3, which needs the product form of the conditional density), the Gaussian
+first-order case (Proposition 5) and the faithfulness inclusion (Proposition 6 and Corollary 2) are
+not formalized here and are not stated as theorems.
 
 ## References
 
-* S. Lèbre, "Inferring dynamic genetic networks with low order independencies", arXiv:0704.2551
-  (2007), Sections 1–2: Assumptions 1–2, Proposition 3, Definition 4, Propositions 4–6 and
-  Corollaries 1–2.
+* S. Lèbre, "Inferring dynamic genetic networks with low order independencies",
+  arXiv:0704.2551v1 (2007): Assumptions 1–2; §2.3, Proposition 3 (the minimal DBN DAG `G_min`);
+  §3, Definition 4 (the `q`-th order DAG), Proposition 4 and Corollary 1 (`G^{(q)} ⊆ G_min`),
+  Proposition 5 (Gaussian, `q = 1`), Proposition 6 and Corollary 2 (faithfulness).
 -/
 
 open Finset MetaMathlibExt.FiniteWeight
@@ -63,8 +69,7 @@ all other previous genes.
 Derived here, by weak union.
 
 Source: S. Lèbre, "Inferring dynamic genetic networks with low order independencies",
-arXiv:0704.2551 (2007), Section 2, Definition 4 and Proposition 4 (the full-order DAG `G_min` and
-its parents). -/
+arXiv:0704.2551v1 (2007), §2.3, Proposition 3 (the full-order DAG `G_min` and its parents). -/
 theorem nonParent_fullOrder {p : (V → α) → ℝ} (hp : ∀ x, 0 ≤ p x) {i j : V} {Prev Pa : Finset V}
     (hi : i ∉ Prev) (hPa : Pa ⊆ Prev)
     (hloc : CondIndep p {i} (↑(Prev \ Pa)) ↑Pa) (hj : j ∈ Prev) (hjPa : j ∉ Pa) :
@@ -98,7 +103,7 @@ conditionally independent of `i` given some set `Q ⊇ Pa` of exactly `q` other 
 Derived here, by decomposition and weak union.
 
 Source: S. Lèbre, "Inferring dynamic genetic networks with low order independencies",
-arXiv:0704.2551 (2007), Section 2, Proposition 5 (with at most `q` parents per gene, a non-edge of
+arXiv:0704.2551v1 (2007), §3, Proposition 4 (with at most `q` parents per gene, a non-edge of
 `G_min` is a non-edge of `G^{(q)}`). -/
 theorem nonParent_lowOrder {p : (V → α) → ℝ} (hp : ∀ x, 0 ≤ p x) {i j : V} {Prev Pa : Finset V}
     (hi : i ∉ Prev) (hPa : Pa ⊆ Prev)
@@ -145,18 +150,21 @@ theorem nonParent_lowOrder {p : (V → α) → ℝ} (hp : ∀ x, 0 ≤ p x) {i j
   rw [hset] at h2
   exact h2.symm
 
-/-- An edge `X^j_{t−1} → X^i_t` of the `q`-th order DAG: dependence given every set of `q` other
-previous genes.
+/-- An edge `X^j_{t−1} → X^i_t` of the `q`-th order DAG: dependence given every set of exactly `q`
+other previous genes. This is a predicate on previous→current candidate pairs (`i ∉ Prev`,
+`j ∈ Prev`); it models the definition for `q < Prev.card`, and outside that range its universal
+condition is vacuous.
 
 Source: S. Lèbre, "Inferring dynamic genetic networks with low order independencies",
-arXiv:0704.2551 (2007), Section 2, Definition 4 (the `q`-th order conditional dependence DAG). -/
+arXiv:0704.2551v1 (2007), §3, Definition 4 (the `q`-th order conditional dependence DAG). -/
 def EdgeQ (p : (V → α) → ℝ) (i j : V) (Prev : Finset V) (q : ℕ) : Prop :=
   ∀ Q : Finset V, Q ⊆ Prev.erase j → Q.card = q → ¬ CondIndep p {i} {j} ↑Q
 
-/-- An edge `X^j_{t−1} → X^i_t` of the full-order DAG `G_min`.
+/-- An edge `X^j_{t−1} → X^i_t` of the full-order DAG `G_min`, as a predicate on previous→current
+candidate pairs (`i ∉ Prev`, `j ∈ Prev`).
 
 Source: S. Lèbre, "Inferring dynamic genetic networks with low order independencies",
-arXiv:0704.2551 (2007), Section 2, Proposition 4 (the minimal DBN DAG `G_min`). -/
+arXiv:0704.2551v1 (2007), §2.3, Proposition 3 (the minimal DBN DAG `G_min`). -/
 def EdgeMin (p : (V → α) → ℝ) (i j : V) (Prev : Finset V) : Prop :=
   ¬ CondIndep p {i} {j} ↑(Prev.erase j)
 
@@ -167,8 +175,8 @@ previous genes that are `G_min`-edges) and `i` is locally Markov for it, then fo
 Derived here, from `nonParent_lowOrder`.
 
 Source: S. Lèbre, "Inferring dynamic genetic networks with low order independencies",
-arXiv:0704.2551 (2007), Section 2, Proposition 5 (`G^{(q)} ⊆ G_min` for `q` at least the maximal
-parent number). -/
+arXiv:0704.2551v1 (2007), §3, Proposition 4 and Corollary 1 (`G^{(q)} ⊆ G_min` for `q` at least
+the maximal parent number). -/
 theorem edgeQ_subset_edgeMin {p : (V → α) → ℝ} (hp : ∀ x, 0 ≤ p x) {i j : V}
     {Prev Pa : Finset V} (hi : i ∉ Prev) (hPa : Pa ⊆ Prev)
     (hPaMin : ∀ k ∈ Prev, k ∈ Pa ↔ EdgeMin p i k Prev)
@@ -185,7 +193,7 @@ theorem edgeQ_subset_edgeMin {p : (V → α) → ℝ} (hp : ∀ x, 0 ≤ p x) {i
 each of the four consistent patterns.
 
 Source: S. Lèbre, "Inferring dynamic genetic networks with low order independencies",
-arXiv:0704.2551 (2007), Section 1, Assumption 2 (the pairwise form
+arXiv:0704.2551v1 (2007), Assumption 2 (the pairwise form
 `X^i_t ⊥ X^j_t | X_{1:t−1}` printed there, against the product form used in the proof of
 Lemma 1). -/
 def xorLaw (a b c : Fin 2) : ℚ := if c = a + b then 1 / 4 else 0
