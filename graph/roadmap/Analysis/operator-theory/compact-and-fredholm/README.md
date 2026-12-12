@@ -3,6 +3,7 @@
 Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilbert–Schmidt operators, Riesz–Schauder theory, Fredholm alternative and index, closed-range theorems.
 
 - [Atkinson's compact-parametrix characterization](atkinson-compact-parametrix.md)
+- [A self-adjoint interval system with one fixed endpoint component](self-adjoint-interval-system-with-one-fixed-component.md)
 
 - [Closed range theorem](closed-range-theorem/README.md)
 - [Compact operators](compact-operators/README.md)
