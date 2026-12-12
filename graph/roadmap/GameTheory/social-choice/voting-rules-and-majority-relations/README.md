@@ -15,3 +15,4 @@ Scoring rules and the Borda, Kemeny and Dodgson scores, Condorcet winners and Co
 - [Recovering voter switches from vote counts](recovering-voter-switches-from-vote-counts/README.md)
 - [Proxy voting and delegation](proxy-voting-and-delegation/README.md)
 - [Participation quorums and strategic abstention](participation-quorums-and-strategic-abstention/README.md)
+- [Voting rules, Condorcet and spatial theorems](voting-rules-and-spatial-theorems/README.md)
