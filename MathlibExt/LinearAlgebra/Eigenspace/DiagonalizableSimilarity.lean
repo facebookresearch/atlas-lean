@@ -41,7 +41,8 @@ The criterion for possibly different spaces, repeated eigenvalues, and any field
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [5.55(a)–(c), p. 165](https://linear.axler.net/LADR4e.pdf#page=179), for the equivalent
-spanning formulation of diagonalizability. -/
+spanning formulation of diagonalizability (stated there for finite-dimensional real or complex
+vector spaces). -/
 theorem exists_conj_eq_iff_finrank_eigenspace {K V W : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     [AddCommGroup W] [Module K W] [FiniteDimensional K W] (S : End K V) (T : End K W)
