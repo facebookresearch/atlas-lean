@@ -11,7 +11,14 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 
-/-! # Linkage bound for a non-viable double mutant under the quasispecies model -/
+/-!
+# Linkage bound for a non-viable double mutant under the quasispecies model
+
+Expected counts of the four 2-haplotypes at two biallelic loci follow a mutation–selection
+recursion. When mutation is rarer than no change, a non-viable double mutant cannot show positive
+linkage disequilibrium, the fact behind the linkage test of Mohebbi et al. (2024) for coordinated
+substitution networks of viral variants.
+-/
 
 @[expose] public section
 
