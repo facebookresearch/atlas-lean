@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.LinearAlgebra.Matrix.FamilyCommonEigenvectorTest
+import MathlibExt.LinearAlgebra.Matrix.FamilyCommonEigenvectorCriterion
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Matrix.Notation
 
