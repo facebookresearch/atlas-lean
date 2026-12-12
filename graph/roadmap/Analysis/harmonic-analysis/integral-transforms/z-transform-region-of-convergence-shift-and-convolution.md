@@ -7,8 +7,6 @@ For a sequence $x : \mathbb{Z} \to \mathbb{C}$ and $z \in \mathbb{C} \setminus \
 3. **Convolution.** If $z \in \mathrm{ROC}_h \cap \mathrm{ROC}_x$, then for every $n$ the series $(h * x)_n = \sum_{k} h_k x_{n-k}$ converges absolutely, $z \in \mathrm{ROC}_{h * x}$, and the transform of $h * x$ at $z$ is $H(z) X(z)$.
 4. **One-sided transform.** Put $X_+(z) = \sum_{n \ge 0} x_n z^{-n}$, the transform of $(x_n \mathbf{1}_{n \ge 0})_n$, wherever $\sum_{n \ge 0} |x_n| |z|^{-n} < \infty$. There the advanced sequence $x'_n = x_{n+1}$ satisfies $X'_+(z) = z\,(X_+(z) - x_0)$. For one-sided sequences the convolution of part 3 is the finite sum $\sum_{k=0}^{n} h_k x_{n-k}$, with one-sided transform $H_+(z) X_+(z)$ wherever both one-sided series converge absolutely.
 
-Part 1 sums geometric series: $\sum_{n \ge 0} (\alpha/z)^n$ converges absolutely exactly when $|z| > |\alpha|$, and $-\sum_{m \ge 1} (z/\alpha)^m$ exactly when $|z| < |\alpha|$. Part 2 reindexes. Part 3 is Fubini for the absolutely summable double series $\sum_n \sum_k h_k z^{-k} x_{n-k} z^{-(n-k)}$. Part 4 reindexes $\sum_{n \ge 0} x_{n+1} z^{-n} = z \sum_{m \ge 1} x_m z^{-m}$, and applies part 3 to one-sided sequences.
-
 ## Remarks
 
 See also these pages on the bilateral z-transform:
@@ -18,10 +16,6 @@ See also these pages on the bilateral z-transform:
 - for part 2, [the shifted region](bilateral-z-transform/roc-shift.md) and [the shifted transform](bilateral-z-transform/z-transform-shift.md), which state that an integer delay or advance leaves the region unchanged and that a delay by $n_0$ multiplies the transform by $z^{-n_0}$;
 - for part 3, [the region of a convolution](bilateral-z-transform/mem-roc-int-conv.md) and [the transform of a convolution](bilateral-z-transform/z-transform-int-conv.md), which state that the region of $h * x$ contains the intersection of the two regions and that the transform factors there;
 - for part 4, [the advanced one-sided transform](bilateral-z-transform/z-transform-one-sided-advance.md) and [the one-sided causal convolution](bilateral-z-transform/z-transform-one-sided-causal-conv.md), which state its two formulas.
-
-## Depends on
-
-- [Convolution of sequences on the integers](../../banach-spaces/sequence-spaces/convolution-on-p/int-conv.md): the convolution $h * x$ of part 3
 
 ## Sources
 

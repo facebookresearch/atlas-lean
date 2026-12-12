@@ -101187,6 +101187,7 @@
 "MathlibExt.Analysis.Fourier.ZTransform.zTransform_geomLeft": "6c2b90f2596661da",
 "MathlibExt.Analysis.Fourier.ZTransform.zTransform_geomRight": "4e8dbb4a9f74fc04",
 "MathlibExt.Analysis.Fourier.ZTransform.zTransform_intConv": "03cc47a8fd9081b3",
+"MathlibExt.Analysis.Fourier.ZTransform.zTransform_roc_geom_shift_conv": "74421a1c8a4f94d1",
 "MathlibExt.Analysis.Fourier.ZTransform.zTransform_shift": "708e1d0f94482d9c",
 "MathlibExt.Analysis.Fourier.finGroupConv": "04781ab9d9c006a7",
 "MathlibExt.Analysis.Fourier.finGroupConv_assoc": "a3ed9e75a8745d04",
