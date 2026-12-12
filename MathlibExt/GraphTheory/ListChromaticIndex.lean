@@ -35,7 +35,7 @@ Sources:
   defines the list index via the line graph for simple graphs.
 - O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
   of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
-  p. 185, doi:10.1006/jctb.1997.1780.
+  p. 185.
 - J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring",
   arXiv:1508.01820v1 (2015), Section 1, p. 1.
 -/
@@ -159,7 +159,7 @@ Sources:
   defines the list index via the line graph for simple graphs.
 - O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
   of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
-  p. 185, doi:10.1006/jctb.1997.1780.
+  p. 185.
 - J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring",
   arXiv:1508.01820v1 (2015), Section 1, p. 1. -/
 public theorem exists_listChromaticIndex {V E : Type*} [Finite E]
