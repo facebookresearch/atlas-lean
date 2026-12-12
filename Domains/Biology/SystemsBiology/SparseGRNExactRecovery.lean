@@ -139,6 +139,37 @@ theorem exactRecovery {T G K : Type*} [Fintype T] [Fintype G] [DecidableEq G] [F
   funext j
   simp [heq, u₀, mul_comm, norm_ne_zero_iff.mpr (hne j)]
 
+/-- Repeating exactly the same finite time-series experiment stacks two identical copies of
+its transformed sensing matrix `A`. Each column inner product doubles, and each Euclidean
+column length is multiplied by `√2`. Every absolute normalized column inner product is
+therefore unchanged. In particular the maximum over distinct nonzero columns, when it exists,
+is unchanged. The pairwise formula uses Lean's `0 / 0 = 0` for a pair with a zero column.
+
+Sources: Y. H. Chang, J. W. Gray and C. J. Tomlin, *Exact reconstruction of gene regulatory
+networks using compressive sensing*, BMC Bioinformatics 15 (2014), 400, observation after (16),
+https://doi.org/10.1186/s12859-014-0400-4. The two scaling identities are derived here. -/
+theorem repeated_experiment_coherence {T G K R : Type*} [Fintype T] [Fintype G] [DecidableEq G]
+    [Fintype R] (x : T → G → ℝ) (f : K → (G → ℝ) → ℝ) (P : Matrix R (T × G) ℝ) :
+    let A := sensingMatrix x f P
+    let B := A.submatrix (Sum.elim id id : R ⊕ R → R) id
+    let a := fun j => WithLp.toLp 2 (A.col j)
+    let b := fun j => WithLp.toLp 2 (B.col j)
+    (∀ i j, ⟪b i, b j⟫_ℝ = 2 * ⟪a i, a j⟫_ℝ) ∧ (∀ j, ‖b j‖ = √2 * ‖a j‖) ∧
+      ∀ i j, |⟪b i, b j⟫_ℝ| / (‖b i‖ * ‖b j‖) = |⟪a i, a j⟫_ℝ| / (‖a i‖ * ‖a j‖) := by
+  intro A B a b
+  have hinner (i j) : ⟪b i, b j⟫_ℝ = 2 * ⟪a i, a j⟫_ℝ := by
+    simp [a, b, B, EuclideanSpace.inner_toLp_toLp, dotProduct, two_mul]
+  have hnorm (j) : ‖b j‖ = √2 * ‖a j‖ := by
+    have h := congrArg Real.sqrt (hinner j j)
+    simpa only [real_inner_self_eq_norm_sq, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2),
+      Real.sqrt_sq (norm_nonneg _)] using h
+  refine ⟨hinner, hnorm, fun i j => ?_⟩
+  have hden : √2 * ‖a i‖ * (√2 * ‖a j‖) = 2 * (‖a i‖ * ‖a j‖) := calc
+    _ = (√2 * √2) * (‖a i‖ * ‖a j‖) := by ring
+    _ = _ := by rw [Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [hinner, hnorm, hnorm, hden, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)
+
 /-- **Exact two-stage correction of sparse errors.** In a finite sampled network let `A` be
 its transformed sensing matrix and let the data be `z = A q + B e`, where `e` encodes sparse
 unknown influences or gross errors. Suppose `Q A = 0`, `q` and `e` vanish off `S` and `U`,
