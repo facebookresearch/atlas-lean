@@ -10,11 +10,15 @@ module
 import Domains.Biology.SystemsBiology.SpecificFluxEnzymeCost
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-! # Boundary and optimization tests for specific flux -/
 
 open MetabolicNetwork.SpecificFlux
+open scoped Matrix
+
+noncomputable section
 
 namespace SpecificFluxTest
 
@@ -54,5 +58,46 @@ example : let k : Unit → Fin 2 → ℝ := fun _ => ![1, 0]
 example : ¬ Compatible (![1, 0] : Fin 2 → ℝ) (![1, 1] : Fin 2 → ℝ) := by
   intro h
   exact (h 1 (by norm_num)).1 (by norm_num)
+
+-- Two parallel unit-rate branches feed a common output. Each pure branch is elementary;
+-- their equal mixture has the same optimum cost but contains a proper steady-state support.
+private def branches : Matrix (Fin 1) (Fin 3) ℝ := !![1, 1, -1]
+
+private def mixed : Fin 3 → ℝ := ![1 / 2, 1 / 2, 1]
+
+open WantedExt.Biology.ElementaryModesWanted
+
+example : let f : Unit → Fin 3 → ℝ := fun _ _ => 1
+    IsLeast (reducedCosts (LinearMap.ker branches.mulVecLin) 2 f) (enzymeCost (f ()) mixed) ∧
+      ¬ IsElementaryMode (fluxCone branches ∅) mixed := by
+  dsimp only
+  constructor
+  · constructor
+    · refine ⟨(), mixed, ?_, by norm_num [mixed], ?_, rfl⟩
+      · change branches *ᵥ mixed = 0
+        ext i
+        fin_cases i <;> norm_num [branches, mixed, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+      · intro i _
+        fin_cases i <;> norm_num [mixed]
+    · rintro _ ⟨_, v, hv, hr, _, rfl⟩
+      change branches *ᵥ v = 0 at hv
+      have h := congrFun hv 0
+      simp [branches, Matrix.mulVec, dotProduct, Fin.sum_univ_three, hr] at h
+      norm_num [enzymeCost, Fin.sum_univ_three, mixed, hr] <;> linarith
+  · intro hm
+    let w : Fin 3 → ℝ := ![1, 0, 1]
+    apply hm.2.2 w
+    · refine ⟨?_, by simp⟩
+      ext i
+      fin_cases i <;> norm_num [branches, w, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    · intro hz
+      have h := congrFun hz 0
+      norm_num [w] at h
+    · constructor
+      · intro j _
+        fin_cases j <;> norm_num [Function.mem_support, mixed]
+      · intro h
+        exact (h (show (1 : Fin 3) ∈ Function.support mixed by norm_num [mixed, Function.mem_support]))
+          (by norm_num [w])
 
 end SpecificFluxTest

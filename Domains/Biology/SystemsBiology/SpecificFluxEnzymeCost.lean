@@ -46,6 +46,7 @@ including at zero rate. The cost is not a feasibility test.
 Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, Eqs. (7)–(9). -/
 noncomputable def enzymeCost (k v : R → ℝ) : ℝ := ∑ j, v j / k j
 
+omit [Fintype R] in
 private theorem compatible_realizes {k v : R → ℝ} (h : Compatible k v) :
     0 ≤ v / k ∧ (v / k) * k = v := by
   constructor
@@ -58,6 +59,7 @@ private theorem compatible_realizes {k v : R → ℝ} (h : Compatible k v) :
     · simp [Pi.div_apply, hj]
     · exact div_mul_cancel₀ _ (h j hj).1
 
+omit [Fintype R] in
 private theorem realized_compatible {k e : R → ℝ} (he : 0 ≤ e) : Compatible k (e * k) := by
   intro j h
   change e j * k j ≠ 0 at h
@@ -112,7 +114,7 @@ variable {K : Submodule ℝ (R → ℝ)} {r : R} {f : X → R → ℝ} {c q B : 
 private theorem reduced_subset_unit : reducedCosts K r f ⊆ unitEnzymeCosts K r f := by
   rintro c ⟨x, v, hv, hr, hc, rfl⟩
   obtain ⟨hn, he⟩ := compatible_realizes hc
-  exact ⟨x, v / f x, hn, he ▸ hv, he ▸ hr, rfl⟩
+  exact ⟨x, v / f x, hn, by rwa [he], by rwa [he], rfl⟩
 
 private theorem exists_reduced_le (h : c ∈ unitEnzymeCosts K r f) :
     ∃ b ∈ reducedCosts K r f, b ≤ c := by
@@ -140,7 +142,7 @@ private theorem unitCost_pos (hc : c ∈ unitEnzymeCosts K r f) : 0 < c := by
   obtain ⟨x, e, he, _, hr, rfl⟩ := hc
   have hn : e r ≠ 0 := by
     intro hz
-    simpa [Pi.mul_apply, hz] using hr
+    simp [Pi.mul_apply, hz] at hr
   exact (lt_of_le_of_ne (he r) hn.symm).trans_le
     (Finset.single_le_sum (fun j _ => he j) (Finset.mem_univ r))
 
@@ -207,8 +209,9 @@ theorem isGreatest_on_fluxLine_iff {V : R → ℝ} (hV : V r = 1) (hB : 0 < B) (
   · rintro ⟨x, v, hv, hr, hc, hcost⟩
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hv
     have ha : a = 1 := by simpa [Pi.smul_apply, hV] using hr
-    simpa only [ha, one_smul] using (show ∃ x, Compatible (f x) (a • V) ∧
-      enzymeCost (f x) (a • V) = c from ⟨x, hc, hcost⟩)
+    subst a
+    simp only [one_smul] at hc hcost
+    exact ⟨x, hc, hcost⟩
   · rintro ⟨x, hc, hcost⟩
     exact ⟨x, V, Submodule.mem_span_singleton_self V, hV, hc, hcost⟩
 
@@ -251,7 +254,9 @@ private theorem elementary_of_basic {M : Type*} {N : Matrix M R ℝ} {k e : R �
       simp [Pi.mul_apply, Pi.div_apply, hj, hz]
     · exact div_mul_cancel₀ _ hj
   let d := w / k - w r • e
-  have hd : d * k = w - w r • (e * k) := by rw [d, sub_mul, smul_mul_assoc, hrecover]
+  have hd : d * k = w - w r • (e * k) := by
+    change (w / k - w r • e) * k = _
+    rw [sub_mul, smul_mul_assoc, hrecover]
   have hd0 : d = 0 := hb d (by
     change (N *ᵥ (d * k), (d * k) r) = (0, 0)
     rw [hd, Matrix.mulVec_sub, Matrix.mulVec_smul, hw.1, hN, smul_zero, sub_zero]
