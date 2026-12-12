@@ -65,3 +65,116 @@ example {T nL nH r : ℝ} (heq : M0.IsTariffEq T nL nH r) : 2 * nL + 4 * nH = 2 
   simp only [M0, Model.ofPrimitives] at h
   norm_num at h
   linarith
+
+/-! ## An exact tariff equilibrium and its integrated benchmark
+
+`L = 1`, `H = 2`, `θ_q = 1/2`, `x_q = 1`, `N^R = 4`, `N^P = 1`, constant income effects `1` and
+point-mass incomes. With `a = log(5/2)`, `T = 6a/7` and `r = a/7`, the untaxed low share at
+`(n_L, n_H) = (1, 4)` is `1/3` and the taxed one is `1/(1 + 2e^{T + r}) = 1/6`, so `r = T/6` and
+both break-even conditions hold. The integrated equilibrium is `(5/2, 5/2)`, and it is the only
+one; so `lt_of_isTariffEq` gives `5/2 < 4` and `1 < 5/2`. -/
+
+private noncomputable def M1 : Model where
+  L := 1
+  H := 2
+  θL := 1 / 2
+  θH := 1 / 2
+  xL := 1
+  xH := 1
+  NR := 4
+  NP := 1
+  φL := fun _ => 1
+  φH := fun _ => 1
+  GR := Measure.dirac 0
+  GP := Measure.dirac 0
+
+private theorem hM1 : M1.Assumptions where
+  L_pos := by norm_num [M1]
+  L_lt_H := by norm_num [M1]
+  θL_mem := by norm_num [M1]
+  θH_mem := by norm_num [M1]
+  xL_pos := by norm_num [M1]
+  xH_pos := by norm_num [M1]
+  NR_pos := by norm_num [M1]
+  NP_pos := by norm_num [M1]
+  φL_pos := fun _ => by norm_num [M1]
+  φH_pos := fun _ => by norm_num [M1]
+  φL_cont := continuous_const
+  φH_cont := continuous_const
+  probR := (inferInstance : IsProbabilityMeasure (Measure.dirac (0 : ℝ)))
+  probP := (inferInstance : IsProbabilityMeasure (Measure.dirac (0 : ℝ)))
+
+private noncomputable def a1 : ℝ := Real.log (5 / 2)
+private noncomputable def T1 : ℝ := 6 * a1 / 7
+private noncomputable def r1 : ℝ := a1 / 7
+
+private theorem four_rpow_half : (4 : ℝ) ^ (1 / 2 : ℝ) = 2 := by
+  rw [show (4 : ℝ) = 2 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]; norm_num
+
+private theorem shareL1 (y : ℝ) : M1.shareL 1 4 y = 1 / 3 := by
+  simp only [Model.shareL, Model.den, M1, Real.one_rpow, four_rpow_half]; norm_num
+
+private theorem shareH1 (y : ℝ) : M1.shareH 1 4 y = 2 / 3 := by
+  simp only [Model.shareH, Model.den, M1, Real.one_rpow, four_rpow_half]; norm_num
+
+private theorem taxedL1 (y : ℝ) : M1.taxedShareL T1 r1 1 4 y = 1 / 6 := by
+  have he : exp (r1 * 2) = exp ((r1 - T1) * 1) * (5 / 2) := by
+    rw [← Real.exp_log (show (0 : ℝ) < 5 / 2 by norm_num), ← Real.exp_add]
+    congr 1; simp only [r1, T1, a1]; ring
+  simp only [Model.taxedShareL, M1, Real.one_rpow, four_rpow_half, he]
+  have := exp_pos ((r1 - T1) * 1)
+  field_simp
+  ring
+
+private theorem tariffEq1 : M1.IsTariffEq T1 1 4 r1 := by
+  refine ⟨one_pos, by norm_num, ?_, ?_, ?_⟩
+  · unfold Model.RebateEq
+    rw [show M1.GR = Measure.dirac 0 from rfl, integral_dirac, taxedL1]
+    simp only [r1, T1]; ring
+  · rw [show M1.GR = Measure.dirac 0 from rfl, show M1.GP = Measure.dirac 0 from rfl,
+      integral_dirac, integral_dirac, shareL1, taxedL1]
+    norm_num [M1]
+  · rw [show M1.GR = Measure.dirac 0 from rfl, show M1.GP = Measure.dirac 0 from rfl,
+      integral_dirac, integral_dirac, shareH1]
+    unfold Model.taxedShareH
+    rw [taxedL1]
+    norm_num [M1]
+
+private theorem sqrt_rpow (m : ℝ) : m ^ (1 / 2 : ℝ) = √m := by
+  rw [Real.sqrt_eq_rpow]
+
+private theorem integratedEq_iff1 {mL mH : ℝ} (hL : 0 < mL) (hH : 0 < mH) :
+    M1.IsIntegratedEq mL mH ↔
+      1 = 5 * ((√mL)⁻¹ / (√mL + √mH)) ∧ 1 = 5 * ((√mH)⁻¹ / (√mL + √mH)) := by
+  have hnegL : mL ^ ((1 / 2 : ℝ) - 1) = (√mL)⁻¹ := by
+    rw [show (1 / 2 : ℝ) - 1 = -(1 / 2) by norm_num, Real.rpow_neg hL.le, sqrt_rpow mL]
+  have hnegH : mH ^ ((1 / 2 : ℝ) - 1) = (√mH)⁻¹ := by
+    rw [show (1 / 2 : ℝ) - 1 = -(1 / 2) by norm_num, Real.rpow_neg hH.le, sqrt_rpow mH]
+  simp only [Model.IsIntegratedEq, Model.den, M1, integral_dirac, hnegL, hnegH,
+    sqrt_rpow mL, sqrt_rpow mH, mul_one, hL, hH, true_and]
+  constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
+
+private theorem integratedEq1 : M1.IsIntegratedEq (5 / 2) (5 / 2) := by
+  rw [integratedEq_iff1 (by norm_num) (by norm_num)]
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 5 / 2 by norm_num)
+  have hp : 0 < √(5 / 2 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
+  constructor <;> field_simp <;> nlinarith
+
+private theorem integratedEq1_unique (mL mH : ℝ) (h : M1.IsIntegratedEq mL mH) :
+    mL = 5 / 2 ∧ mH = 5 / 2 := by
+  have hL := h.1
+  have hH := h.2.1
+  obtain ⟨h1, h2⟩ := (integratedEq_iff1 hL hH).mp h
+  have hp : 0 < √mL := Real.sqrt_pos.mpr hL
+  have hq : 0 < √mH := Real.sqrt_pos.mpr hH
+  have hsL := Real.sq_sqrt hL.le
+  have hsH := Real.sq_sqrt hH.le
+  field_simp at h1 h2
+  have hpq : √mL = √mH := by nlinarith
+  rw [hpq] at h1
+  constructor <;> nlinarith
+
+-- `lt_of_isTariffEq` on the exact instance: `n̄_H = 5/2 < 4 = n_H` and `n_L = 1 < 5/2 = n̄_L`.
+example : (5 / 2 : ℝ) < 4 ∧ (1 : ℝ) < 5 / 2 :=
+  hM1.lt_of_isTariffEq (by simp only [T1, a1]; positivity) tariffEq1 integratedEq1
+    integratedEq1_unique

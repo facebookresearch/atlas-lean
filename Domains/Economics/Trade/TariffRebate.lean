@@ -31,18 +31,26 @@ tariff `T > 0` on imports and rebates the revenue as an equal lump sum `r`. This
 * `Model.Assumptions.resource_identity` and `Model.Assumptions.lt_of_isTariffEq` (Part 3): every
   tariff equilibrium satisfies `n_L x_L + n_H x_H = N^R + N^P`, `n_H > n̄_H` and `n_L < n̄_L`.
 
-The model is stated for positive continuous income effects `φ_q` and probability income
-distributions; `Model.ofPrimitives` builds the source's case `φ_q(y) = e^{(y − c_q) q − θ_q}`,
-`x_q = f_q q / θ_q`, and `Model.assumptions_ofPrimitives` checks the assumptions there. That the
-integrated equilibrium exists and is unique (the autarky uniqueness result for the world economy)
-is taken as hypotheses of `lt_of_isTariffEq`. Existence or uniqueness of a solution of (R) or of a
-tariff equilibrium is not claimed, and the welfare results are not stated.
+As on the pinned page, transport is costless (`λ_L = λ_H = 1`) and the specialization pattern
+(all high quality in `R`, all low quality in `P`) is imposed; the source instead places the tariff
+in a setting with transport costs "positive but close to zero". The model is stated for arbitrary
+positive continuous income effects `φ_q` and probability income distributions, as a
+generalization of the displayed share equations with the tariff and rebate factors specified; it
+does not claim that arbitrary income effects satisfy the source's demand derivation.
+`Model.ofPrimitives` builds the source's case `φ_q(y) = e^{(y − c_q) q − θ_q}`,
+`x_q = f_q q / θ_q`, and `Model.assumptions_ofPrimitives` checks the assumptions there.
+
+The comparison in Part 3 is relative to the integrated equilibrium; that it exists and is unique
+(the autarky uniqueness result for the world economy) is taken as hypotheses of
+`lt_of_isTariffEq`. Existence or uniqueness of a solution of (R) or of a tariff equilibrium is not
+claimed, no no-entry or location result is stated, and the welfare results are not stated.
 
 ## References
 
 * P. Fajgelbaum, G. M. Grossman and E. Helpman, "Income distribution, product quality, and
   international trade", Journal of Political Economy 119 (2011), 721–765, Section VI, p. 748 and
-  fn. 30, and p. 749 (market clearing and (19)).
+  fn. 30, and p. 749 (market clearing and (19)); Section V.A, pp. 744–745 (the integrated
+  equilibrium) and Section V.B, p. 747 ((19)). Read in the typeset journal version.
 -/
 
 open MeasureTheory Real Set Filter
