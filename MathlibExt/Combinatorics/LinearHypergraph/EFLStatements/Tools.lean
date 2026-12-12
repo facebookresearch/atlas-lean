@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.LinearHypergraph.Family
-public import Mathlib.Probability.Independence.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import MathlibExt.Combinatorics.LinearHypergraph.Counting
 
 /-!
@@ -33,17 +31,15 @@ by "$< 1$" or "$\le 1$" is quantified universally. The number of vertices comes 
 ## Main definitions
 
 * `Eq22Statement` ((2.2)), with its proof `eq22`.
-* `Thm41Statement` (weighted Chernoff), `Thm42Statement` (Ehard–Glock–Joos),
-  `Cor43Statement`, `Lemma44Statement`, `Lemma44ExactStatement`, `Thm45Statement` (Vizing),
-  `Thm46Statement` (Kahn), `Thm46wStatement` (its case $D \ge \sqrt n$), with
-  `thm46w_of_thm46`.
+* `Cor43Statement`, `Lemma44Statement`, `Lemma44ExactStatement`, `Thm45Statement` (Vizing),
+  `Thm46wStatement` (Kahn's theorem in the case $D \ge \sqrt n$).
 -/
 
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
-open Filter Finset Topology MeasureTheory ProbabilityTheory
+open Filter Finset Topology
 
 /-- **(2.2).** For every $\alpha \in (0, 1)$ and every sufficiently large $n$, a linear
 hypergraph on $n$ vertices has at most $2/\alpha$ edges with at least $\alpha n$ vertices
@@ -64,40 +60,6 @@ theorem eq22 : Eq22Statement := by
     (Nat.le_ceil _).trans (by exact_mod_cast hn)
   rw [div_le_iff₀ hα2] at h1
   linarith
-
-/-- **Theorem 4.1 (weighted Chernoff inequality; Chung–Lu).** Let $X_1, \dots, X_m$ be
-independent random variables with values in $\{0, 1\}$, let $c_i \ge 0$, let $C > 0$ with
-$c_i \le C$ for all $i$, and let $X = \sum_i c_i X_i$. Then for every $t \ge 0$,
-$\mathbb P(|X - \mathbb E X| \ge t) \le 2 \exp\bigl(-t^2 / (2C(\mathbb E X + t/3))\bigr)$.
-The paper assumes $c_i > 0$ and $C = \max_i c_i$; allowing $c_i \ge 0$ and any upper bound
-$C > 0$ is a (true) strengthening, since the bound increases with $C$. -/
-def Thm41Statement : Prop :=
-  ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (m : ℕ)
-    (X : Fin m → Ω → ℝ), iIndepFun X P → (∀ i, Measurable (X i)) →
-    (∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) → ∀ c : Fin m → ℝ, (∀ i, 0 ≤ c i) →
-    ∀ C : ℝ, 0 < C → (∀ i, c i ≤ C) → ∀ t : ℝ, 0 ≤ t →
-    P.real {ω | t ≤ |(∑ i, c i * X i ω) - ∫ x, (∑ i, c i * X i x) ∂P|} ≤
-      2 * Real.exp (-(t ^ 2) / (2 * C * ((∫ x, (∑ i, c i * X i x) ∂P) + t / 3)))
-
-/-- **Theorem 4.2 (Ehard–Glock–Joos).** Let $r \ge 2$ and $\varepsilon = 1/(1500 r^2)$. For
-every sufficiently large $\Delta$: if $H$ is an $r$-uniform linear hypergraph with
-$\Delta(H) \le \Delta$ and $e(H) \le \exp(\Delta^{\varepsilon^2})$, and $\mathcal F$ is a set
-of vertex sets with $|\mathcal F| \le \exp(\Delta^{\varepsilon^2})$ and
-$\sum_{v \in S} d_H(v) \ge \Delta^{26/25}$ for every $S \in \mathcal F$, then $H$ has a matching
-$M_0$ with $|S \cap V(M_0)| = (1 \pm \Delta^{-\varepsilon^2}) \sum_{v \in S} d_H(v)/\Delta$
-for every $S \in \mathcal F$. Here $\Delta$ is taken to be an integer. Only used to derive
-Corollary 4.3. -/
-def Thm42Statement : Prop :=
-  ∀ r : ℕ, 2 ≤ r →
-  let ε : ℝ := 1 / (1500 * (r : ℝ) ^ 2)
-  ∀ᶠ Δ : ℕ in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)),
-    IsLinear H → (∀ e ∈ H, e.card = r) → (∀ v, degree H v ≤ Δ) →
-    (H.card : ℝ) ≤ Real.exp ((Δ : ℝ) ^ (ε ^ 2)) →
-  ∀ F : Finset (Finset V), (F.card : ℝ) ≤ Real.exp ((Δ : ℝ) ^ (ε ^ 2)) →
-    (∀ S ∈ F, (Δ : ℝ) ^ (26 / 25 : ℝ) ≤ ∑ v ∈ S, (degree H v : ℝ)) →
-  ∃ M ⊆ H, (M : Set (Finset V)).PairwiseDisjoint id ∧ ∀ S ∈ F,
-    |((S ∩ M.biUnion id).card : ℝ) - (∑ v ∈ S, (degree H v : ℝ)) / Δ| ≤
-      (Δ : ℝ) ^ (-(ε ^ 2)) * ((∑ v ∈ S, (degree H v : ℝ)) / Δ)
 
 /-- **Corollary 4.3 (sparsified pseudorandom matching).** Let $r \ge 2$ and
 $\kappa, \gamma \in (0, 1)$. For every sufficiently large $n$: if $H$ is an $r$-uniform linear
@@ -170,24 +132,14 @@ def Thm45Statement : Prop :=
     EdgeColorable G (D + 1) ∧ (0 < D → (univ.filter fun v => degree G v = D).card ≤ 2 →
       EdgeColorable G D)
 
-/-- **Theorem 4.6 (Kahn).** Let $\alpha \in (0, 1)$ and $r \ge 2$. For every sufficiently
-large integer $D$: if $H$ is a linear hypergraph with $\Delta(H) \le D$ and edges of at most
-$r$ vertices, $C$ is a set of colours with $|C| \ge (1 + \alpha) D$, and $C(e) \subseteq C$
-with $|C(e)| \le \alpha D / 2$ for each edge $e$, then $H$ has a proper edge colouring
-$\varphi$ into $C$ with $\varphi(e) \notin C(e)$ for every edge. $D$ is taken to be an
-integer. (Hierarchy $0 < 1/D_0 \ll \alpha, 1/r < 1$.) -/
-def Thm46Statement : Prop :=
-  ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ r : ℕ, 2 ≤ r → ∀ᶠ D : ℕ in atTop,
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
-    (∀ v, degree H v ≤ D) → (∀ e ∈ H, e.card ≤ r) →
-  ∀ (C : Type) [Fintype C] [DecidableEq C], (1 + α) * D ≤ (Fintype.card C : ℝ) →
-  ∀ forb : Finset V → Finset C, (∀ e ∈ H, ((forb e).card : ℝ) ≤ α * D / 2) →
-  ∃ φ : Finset V → C, IsProperEdgeColoring H φ ∧ ∀ e ∈ H, φ e ∉ forb e
-
-/-- **Theorem 4.6′ (Kahn's theorem for $D \ge \sqrt n$; a weakening of Theorem 4.6).** As
-`Thm46Statement`, but for hypergraphs on $n$ vertices with $n$ sufficiently large and
-$D \ge \sqrt n$, instead of $D$ sufficiently large. This is the only case used in the proof
-(Proposition 6.10 and Lemma 8.3); `thm46w_of_thm46` derives it from Theorem 4.6. -/
+/-- **Theorem 4.6′ (Kahn's theorem for $D \ge \sqrt n$; a weakening of Theorem 4.6).** Let
+$\alpha \in (0, 1)$ and $r \ge 2$. For every sufficiently large $n$: if $H$ is a linear
+hypergraph on $n$ vertices with edges of at most $r$ vertices and $\Delta(H) \le D$, where
+$D \ge \sqrt n$ is an integer, $C$ is a set of colours with $|C| \ge (1 + \alpha) D$, and
+$C(e) \subseteq C$ with $|C(e)| \le \alpha D / 2$ for each edge $e$, then $H$ has a proper
+edge colouring $\varphi$ into $C$ with $\varphi(e) \notin C(e)$ for every edge. Theorem 4.6
+(Kang–Kelly–Kühn–Methuku–Osthus, after Kahn) asks only that $D$ be sufficiently large; the
+case $D \ge \sqrt n$ is the only one used in the proof (Proposition 6.10 and Lemma 8.3). -/
 def Thm46wStatement : Prop :=
   ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ r : ℕ, 2 ≤ r → ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -196,17 +148,5 @@ def Thm46wStatement : Prop :=
   ∀ (C : Type) [Fintype C] [DecidableEq C], (1 + α) * D ≤ (Fintype.card C : ℝ) →
   ∀ forb : Finset V → Finset C, (∀ e ∈ H, ((forb e).card : ℝ) ≤ α * D / 2) →
   ∃ φ : Finset V → C, IsProperEdgeColoring H φ ∧ ∀ e ∈ H, φ e ∉ forb e
-
-/-- **Theorem 4.6 implies Theorem 4.6′.** -/
-theorem thm46w_of_thm46 (h : Thm46Statement) : Thm46wStatement := by
-  intro α hα r hr
-  obtain ⟨D₀, hD₀⟩ := eventually_atTop.1 (h α hα r hr)
-  filter_upwards [eventually_ge_atTop (D₀ ^ 2)] with n hn V _ _ _ H D hlin hr' hD hdeg
-    C _ _ hC forb hforb
-  have h1 : (D₀ : ℝ) ≤ (n : ℝ) ^ (1 / 2 : ℝ) := by
-    rw [← Real.sqrt_eq_rpow, ← Real.sqrt_sq (Nat.cast_nonneg D₀)]
-    exact Real.sqrt_le_sqrt (by exact_mod_cast hn)
-  have h2 : D₀ ≤ D := by exact_mod_cast h1.trans hD
-  exact hD₀ D h2 V H hlin hdeg hr' C hC forb hforb
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

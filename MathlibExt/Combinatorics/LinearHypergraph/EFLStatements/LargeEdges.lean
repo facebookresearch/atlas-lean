@@ -25,9 +25,8 @@ hierarchies are encoded as described in `EFLStatements.Tools`.
 
 * `Lemma51Statement`, `Obs52Statement`, `Prop53Statement`, `Prop54Statement`,
   `Prop55Statement` (Section 5).
-* `Thm61Statement`, `Lemma62Statement`, `Prop63Statement`, `Thm64ConstStatement`,
-  `Thm64Statement` (Molloy–Reed), `Cor65Statement`, `Prop68Statement`, `Prop69Statement`,
-  `Prop610Statement` (Section 6).
+* `Thm61Statement`, `Lemma62Statement`, `Prop63Statement`, `Thm64ConstStatement`
+  (Molloy–Reed), `Prop68Statement`, `Prop69Statement`, `Prop610Statement` (Section 6).
 -/
 
 @[expose] public section
@@ -179,23 +178,6 @@ def Thm64ConstStatement (c : ℝ) (k : ℕ) : Prop :=
     (∀ v, (((G.neighborFinset v).sym2.filter fun z => z ∈ G.edgeFinset).card : ℝ) ≤
       (1 - ζ) * (Δ.choose 2 : ℕ)) →
     G.Colorable ⌊(1 - c * ζ ^ k) * Δ⌋₊
-
-/-- **Theorem 6.4 (Molloy–Reed).** For $0 < 1/\Delta \ll \zeta \le 1$: every graph $G$ with
-$\Delta(G) \le \Delta$ and $e(G[N(v)]) \le (1 - \zeta)\binom{\Delta}{2}$ for every vertex $v$
-satisfies $\chi(G) \le (1 - \zeta/e^6)\Delta$ (M. Molloy and B. Reed, *Graph Colouring and the
-Probabilistic Method*, Theorem 10.5). -/
-def Thm64Statement : Prop :=
-  Thm64ConstStatement (Real.exp (-6)) 1
-
-/-- **Corollary 6.5.** For $0 < 1/n_0, 1/r \ll \alpha \ll \zeta < 1$, $n \ge n_0$ and
-$r \le (1 - \zeta)\sqrt n$: every linear hypergraph on $n$ vertices all of whose edges have
-between $r$ and $(1 + \alpha) r$ vertices has $\chi'(H) \le (1 - \zeta/500) n$. -/
-def Cor65Statement : Prop :=
-  ∀ ζ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ α in 𝓝[>] (0 : ℝ), ∀ᶠ p : ℕ × ℕ in atTop ×ˢ atTop,
-  ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = p.1 →
-    (p.2 : ℝ) ≤ (1 - ζ) * Real.sqrt p.1 → ∀ H : Finset (Finset V), IsLinear H →
-    (∀ e ∈ H, p.2 ≤ e.card ∧ (e.card : ℝ) ≤ (1 + α) * p.2) →
-    EdgeColorable H ⌊(1 - ζ / 500) * p.1⌋₊
 
 /-- **Proposition 6.8.** Let $\alpha > 0$, $r \ge 1$, and let $H$ be a linear hypergraph on $n$
 vertices all of whose edges have at least $r + 1$ vertices. (i) If $M_1, \dots, M_t$ are

@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.LinearHypergraph.LargeMedium.Core
 public import MathlibExt.Combinatorics.LinearHypergraph.LargeMedium.Medium
 public import MathlibExt.Combinatorics.LinearHypergraph.LargeMedium.AlmostUniform
 public import MathlibExt.Combinatorics.LinearHypergraph.LargeEdges
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import MathlibExt.Combinatorics.LinearHypergraph.Counting
 
 /-!

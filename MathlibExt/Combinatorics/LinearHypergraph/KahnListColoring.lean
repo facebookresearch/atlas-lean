@@ -46,7 +46,7 @@ at most $\alpha D / 2$ forbidden colours for each edge $e$. The proof:
 * `thm_4_6w`: Theorem 4.6′, `Cor43Statement → Thm46wStatement`.
 
 The argument needs $D \ge v(H_{\mathrm{aux}})^{1/100}$, where the auxiliary hypergraph has at
-least $n$ vertices; it therefore does not give Theorem 4.6 (`Thm46Statement`), where $n$ is
+least $n$ vertices; it therefore does not give Theorem 4.6 in full, where $n$ is
 unbounded in terms of $D$.
 -/
 

@@ -24,8 +24,7 @@ $r \le (1 - \zeta)\sqrt n$, then the line graph of $H$ is locally sparse and The
 The paper's constant $1/500$ comes from the constant $e^{-6}$ of Theorem 6.4. We derive the
 corollary from Theorem 6.4 with any constants $c \in (0, 1]$ and $k$
 (`Thm64ConstStatement c k`); the bound becomes $\chi'(H) \le (1 - c (5/6)^k \zeta^k/2) n$. This
-is the statement `Cor65ConstStatement`; the frozen `Cor65Statement` is the case of the paper's
-constant only.
+is the statement `Cor65ConstStatement`.
 
 ## Main definitions
 
