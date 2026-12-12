@@ -1,40 +1,56 @@
 # Weak solutions of the nonlocal Cahn–Hilliard–nutrient tumour model
 
-Let $\Omega\subset\mathbb{R}^3$ be bounded, $T>0$, and let $\varphi$ denote the tumour–healthy cell order parameter (pure phases $\varphi=\pm1$) and $\sigma$ the nutrient concentration. Replacing the Ginzburg–Landau gradient energy of the Hawkins-Daarud four-species tumour model by a nonlocal interaction kernel $J$ gives
+An overview of Frigeri, Lam and Rocca's well-posedness theory for the nonlocal Cahn–Hilliard–nutrient tumour model with non-degenerate mobilities and a regular potential. This page states no result of its own: each notion and each result below is on the page linked with it, and `## Remarks` records what the source states beyond them.
 
-$$
-\begin{aligned}
-\varphi_t&=\operatorname{div}\big(m(\varphi)\nabla\mu\big)+P(\varphi)\big(\sigma+\chi(1-\varphi)-\mu\big),\\
-\mu&=A\Psi'(\varphi)+Ba\varphi-BJ\star\varphi-\chi\sigma,\\
-\sigma_t&=\operatorname{div}\big(n(\varphi)\nabla(\sigma+\chi(1-\varphi))\big)-P(\varphi)\big(\sigma+\chi(1-\varphi)-\mu\big),
-\end{aligned}
-$$
+## The model
 
-with $a(x)=\int_\Omega J(x-y)\,dy$, $(J\star\varphi)(x)=\int_\Omega J(x-y)\varphi(y)\,dy$, homogeneous Neumann conditions for $\varphi,\mu,\sigma$, constants $A,B>0$ and chemotaxis parameter $\chi\ge0$. The associated free energy is
+The [model data](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/params.md) are a domain $\Omega\subseteq\mathbb{R}^3$, the constants $A$ and $B$ of the chemical potential, the chemotaxis parameter $\chi$, the mobilities $m$ of $\varphi$ and $n$ of $\sigma$, the proliferation function $P$, the potential $\Psi$ and the interaction kernel $J$. The tumour–healthy cell order parameter $\varphi$ (pure phases $\varphi=\pm1$) and the nutrient $\sigma$ solve, with homogeneous Neumann conditions,
 
-$$
-E(\varphi,\sigma)=\int_\Omega A\Psi(\varphi)+\tfrac B2a|\varphi|^2-\tfrac B2\varphi\,(J\star\varphi)+\tfrac12|\sigma|^2+\chi\sigma(1-\varphi)\,dx .
-$$
+$$\varphi_t=\operatorname{div}\bigl(m(\varphi)\nabla\mu\bigr)+P(\varphi)\bigl(\sigma+\chi(1-\varphi)-\mu\bigr),\qquad \mu=A\Psi'(\varphi)+Ba\varphi-BJ\star\varphi-\chi\sigma,$$
 
-**Existence (non-degenerate case).** Assume: $m,n$ continuous with $0<m_1\le m\le m_2$, $0<n_1\le n\le n_2$; $J\in W^{1,1}_{loc}$ symmetric with $a\ge0$ and $\sup_x\int_\Omega|J(x-y)|dy$, $\sup_x\int_\Omega|\nabla J(x-y)|dy$ finite; $\Psi\in C^2$ with $A\Psi''+Ba\ge c_0>\chi^2$, at least quadratic growth $\Psi(s)\ge c_2|s|^2-c_1$ for a suitably large $c_2$, and $|\Psi'|^z\le c_3\Psi+c_4$ for some $z\in(1,2]$; $P$ continuous with $0\le P(s)\le c_5(1+|s|^q)$, $q\in[1,10/3)$; and $\varphi_0,\sigma_0\in L^2$ with $\Psi(\varphi_0)\in L^1$. Then a weak solution exists on $[0,T]$ satisfying, for all $t>0$, the energy inequality
+$$\sigma_t=\operatorname{div}\bigl(n(\varphi)\nabla(\sigma+\chi(1-\varphi))\bigr)-P(\varphi)\bigl(\sigma+\chi(1-\varphi)-\mu\bigr),$$
 
-$$
-E(\varphi(t),\sigma(t))+\int_0^t\!\!\int_\Omega m(\varphi)|\nabla\mu|^2+n(\varphi)|\nabla(\sigma+\chi(1-\varphi))|^2+P(\varphi)\big(\sigma+\chi(1-\varphi)-\mu\big)^2\le E(\varphi_0,\sigma_0).
-$$
+where $a$ is the [kernel mass](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/kernel-mass.md) $a(x)=\int_\Omega J(x-y)\,dy$, $J\star\varphi$ the [convolution over $\Omega$](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/kernel-conv.md), $\mu$ the [chemical potential](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/chemical-potential.md) and the common reaction the [source term](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/source.md) $S=P(\varphi)(\sigma+\chi(1-\varphi)-\mu)$. Replacing the Ginzburg–Landau gradient energy of a local model by this nonlocal interaction gives the [free energy](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/free-energy.md)
 
-If $q\le4/3$, then $\varphi_t,\sigma_t\in L^2(0,T;(H^1)')$, $\varphi,\sigma\in C([0,T];L^2)$ and the energy inequality is an equality.
+$$E(\varphi,\sigma)=\int_\Omega A\Psi(\varphi)+\tfrac{B}{2}a|\varphi|^2-\tfrac{B}{2}\varphi\,(J\star\varphi)+\tfrac12|\sigma|^2+\chi\sigma(1-\varphi)\,dx,$$
 
-**Continuous dependence.** If $m=n=1$, $P$ is bounded and Lipschitz, and $\Psi'$ satisfies $|\Psi'(s_1)-\Psi'(s_2)|\le c_6(1+|s_1|^r+|s_2|^r)|s_1-s_2|$ with $r\in[0,4/3]$, then any two weak solutions satisfy
+and the [dissipation density](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/dissipation.md) $m(\varphi)|\nabla\mu|^2+n(\varphi)|\nabla(\sigma+\chi(1-\varphi))|^2+P(\varphi)(\sigma+\chi(1-\varphi)-\mu)^2$. The statements below take $\Omega$ to be a [bounded connected $C^2$ domain of $\mathbb{R}^3$](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-bounded-c2-domain.md), with $A>0$, $B>0$, $\chi\ge0$ and a time horizon $T>0$, and write $Q=(0,T)\times\Omega$.
 
-$$
-\|\varphi_1(t)-\varphi_2(t)\|_{(H^1)'}^2+\|\sigma_1(t)-\sigma_2(t)\|_{(H^1)'}^2+\int_0^t\|\varphi_1-\varphi_2\|_{L^2}^2+\|\sigma_1-\sigma_2\|_{L^2}^2\le C\big(\|\varphi_{1,0}-\varphi_{2,0}\|_{(H^1)'}^2+\|\sigma_{1,0}-\sigma_{2,0}\|_{(H^1)'}^2\big),
-$$
+## Weak solutions and the hypotheses
 
-so weak solutions are unique; if $r\le2/3$ the chemical potentials also depend continuously on the data in $L^2(0,t;(H^1)')$.
+A [weak solution](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-weak-solution.md) on $[0,T]$ with initial data $(\varphi_0,\sigma_0)$ has $\varphi$, $\sigma$ and $\mu$ in [$L^2(0,T;H^1(\Omega))$](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-l2-h1.md) with [weak gradients](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-l2-weak-gradient-on.md); $\varphi$ and $\sigma$ [weakly continuous with values in $L^2(\Omega)$](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-weakly-continuous-l2-on.md) on $[0,T]$, with $\varphi(0)=\varphi_0$ and $\sigma(0)=\sigma_0$ almost everywhere on $\Omega$; the fluxes $m(\varphi)\nabla\mu$ and $n(\varphi)(\nabla\sigma-\chi\nabla\varphi)$ and the source integrable on $Q$; and, for every $t\in[0,T]$ and every smooth $\zeta\colon\mathbb{R}^3\to\mathbb{R}$, the two time-integrated identities
 
-## Expansion
+$$\int_\Omega\varphi(t)\zeta=\int_\Omega\varphi_0\zeta-\int_{(0,t)\times\Omega}\bigl(m(\varphi)\nabla\mu\cdot\nabla\zeta-S\zeta\bigr),\qquad \int_\Omega\sigma(t)\zeta=\int_\Omega\sigma_0\zeta-\int_{(0,t)\times\Omega}\bigl(n(\varphi)(\nabla\sigma-\chi\nabla\varphi)\cdot\nabla\zeta+S\zeta\bigr).$$
 
-The nonlocal energy models cell–cell adhesion through the kernel $J$; the source terms $P(\varphi)(\sigma+\chi(1-\varphi)-\mu)$ are chosen so that the energy is nonincreasing, giving the a priori estimate behind existence (Faedo–Galerkin approximation and compactness). The condition $c_0>\chi^2$ makes the convexity of $A\Psi+Ba|\cdot|^2/2$ dominate the chemotactic cross term in the energy. Compared with the local model, the nonlocal operator gives weaker spatial regularity of $\varphi$, which is why $P$ is limited to growth below order $10/3$. Continuous dependence is proved in the dual space $(H^1)'$ by testing the difference equations with the inverse Neumann Laplacian.
+The [admissible initial data](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-admissible-initial-data.md) are $\varphi_0,\sigma_0\in L^2(\Omega)$ with $\Psi(\varphi_0)$ integrable on $\Omega$.
+
+The [existence hypotheses (A1)–(A7)](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/existence-hypotheses.md), with growth exponent $q$, ask that $m$ and $n$ be [continuous and between positive constants](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-bounded-mobility.md), that $J$ satisfy the [kernel hypotheses](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/kernel-hypotheses.md), that $\Psi$ satisfy the [convexity hypothesis](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/convexity-hypothesis.md) — $\Psi\in C^2(\mathbb{R})$ and $A\Psi''(s)+Ba(x)\ge c_0>\chi^2$ for every $s$ and almost every $x$ — that $\Psi(s)\ge c_2s^2-c_1$ with $c_2>(B(a^*-a_*)+\chi^2)/(2A)$, where $a^*$ is the [supremum of the kernel's absolute mass](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/kernel-abs-sup.md) and $a_*$ the [infimum of the kernel mass](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/kernel-mass-inf.md), that $|\Psi'(s)|^z\le c_3\Psi(s)+c_4$ for some $z\in(1,2]$, and that $P$ be continuous with $0\le P(s)\le c_5(1+|s|^q)$ and $q\in[1,10/3)$. The [continuous-dependence hypotheses](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/continuous-dependence-hypotheses.md), with exponent $r$, ask for the kernel hypotheses, $m=n=1$, a Lipschitz and bounded $P$, the convexity hypothesis, $r\in[0,4/3]$ and $|\Psi'(s_1)-\Psi'(s_2)|\le c_6(1+|s_1|^r+|s_2|^r)|s_1-s_2|$.
+
+## The results
+
+One theorem, [Well-posedness of weak solutions of the nonlocal Cahn–Hilliard–nutrient tumour model](../weak-solutions-well-posed.md), states the three parts together.
+
+- **Existence and the energy inequality.** Under the existence hypotheses with exponent $q$, admissible initial data have a weak solution whose dissipation is integrable on $Q$ and for which, at every $t\in(0,T]$, $\Psi(\varphi(t))$ is integrable and $E(\varphi(t),\sigma(t))+\int_{(0,t)\times\Omega}D\le E(\varphi_0,\sigma_0)$. If moreover $q\le4/3$, the time derivatives $\varphi_t$ and $\sigma_t$, which the weak formulation gives as the functionals $\zeta\mapsto-\int_\Omega(m(\varphi)\nabla\mu\cdot\nabla\zeta-S\zeta)$ and $\zeta\mapsto-\int_\Omega(n(\varphi)\nabla(\sigma+\chi(1-\varphi))\cdot\nabla\zeta+S\zeta)$, lie in [$L^2(0,T;(H^1(\Omega))')$](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-l2-dual-functional.md), $\varphi$ and $\sigma$ are [continuous on $[0,T]$ with values in $L^2(\Omega)$](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-continuous-l2-on.md), and the energy inequality is an equality.
+- **Continuous dependence.** Under the continuous-dependence hypotheses with exponent $r$, for every bound $R$ there is $C>0$ such that any two weak solutions with admissible data whose [norms are at most $R$](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/norms-le.md) satisfy, at every $t\in(0,T]$,
+
+$$\|\varphi_1(t)-\varphi_2(t)\|_{(H^1)'}^2+\|\sigma_1(t)-\sigma_2(t)\|_{(H^1)'}^2+\int_{(0,t)\times\Omega}\bigl((\varphi_1-\varphi_2)^2+(\sigma_1-\sigma_2)^2\bigr)\le C\bigl(\|\varphi_{0,1}-\varphi_{0,2}\|_{(H^1)'}^2+\|\sigma_{0,1}-\sigma_{0,2}\|_{(H^1)'}^2\bigr)$$
+
+    in the [dual norm](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/h1-dual-norm.md) of the [$H^1$ norm](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/h1-norm-sq.md); and if $r\le2/3$, then $\int_0^t\|\mu_1-\mu_2\|^2_{(H^1)'}$ is bounded by the same quantity.
+- **Uniqueness.** Under those hypotheses, two weak solutions with the same admissible initial data agree almost everywhere on $\Omega$ at every $t\in[0,T]$.
+
+The notions are not vacuous: [a ball is such a domain](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-bounded-c2-domain-ball.md), and constant $\varphi$ and $\sigma$ give a [weak solution](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-weak-solution-const.md), with its [chemical potential](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/chemical-potential-const.md), [free energy](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/free-energy-const.md), [dissipation](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/dissipation-const.md), [kernel term](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/kernel-mass-mul-sub-kernel-conv-const.md), [weak gradient](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-l2-weak-gradient-on-const.md) and [weak partial derivatives](../../../../spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-weak-partial-deriv-on-const.md).
+
+## Remarks
+
+The source's claims beyond the statements above.
+
+- On the domain, the source works "in a bounded domain $\Omega \subset \mathbb R^3$" (arXiv:1703.03553v1, Section 1, after the model (1.2)); the bounded connected $C^2$ domain above is the linked statements' regularity convention for it.
+- On the constant of the continuous-dependence estimate, the source states: "there exists a positive constant $C$, depending on $A$, $B$, $a^*$, $\|J\|_{W^{1,1}}$, $c_0$, $\chi$, $c_6$, $\|\sigma_i\|_{L^2(0,T;V)}$, $\|\mu_i\|_{L^2(0,T;V)}$, $\|\phi_i\|_{L^\infty(0,T;H)}$, $\|\phi_i\|_{L^2(0,T;V)}$ and $\Omega$ such that for all $t \in (0,T]$" (arXiv:1703.03553v1, Section 2.1, Theorem 2.2). The statement above renders that dependence on the solutions' norms as a constant chosen for each bound $R$ on them.
+- The source states the energy inequality of Theorem 2.1 "for all $t > 0$" (arXiv:1703.03553v1, Section 2.1, Theorem 2.1); the statement above gives it at every $t$ of the horizon $(0,T]$.
+
+## How the source argues
+
+The nonlocal energy models cell-to-cell adhesion through the kernel $J$ (Section 1), and the source terms are chosen so that the energy is nonincreasing, which gives the a priori estimate behind existence; the proof "is carried out by means of a Faedo-Galerkin approximation scheme" (Section 3) with compactness. The convexity hypothesis $c_0>\chi^2$ makes the convexity of $A\Psi+\tfrac{B}{2}a|\cdot|^2$ dominate the chemotactic cross term in the energy. Compared with the local model, the nonlocal operator gives weaker spatial regularity of $\varphi$ — the Galerkin approximations are bounded in $L^2(0,T;L^s)$ only for $s<6$ — "which in turn limits the growth" allowed of $P$, to order below $10/3$ (Section 2.1). Continuous dependence is proved in the dual space $(H^1)'$ by testing the difference of the two weak formulations with the inverse Neumann Laplacian of the differences (Section 3.2).
 
 ## Sources
 
