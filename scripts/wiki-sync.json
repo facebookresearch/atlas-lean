@@ -118128,6 +118128,7 @@
 "MathlibExt.GameTheory.BlackwellApproachabilityWanted.historySigma_le": "f59da91b397667f0",
 "MathlibExt.GameTheory.BlackwellApproachabilityWanted.historySigma_mono": "2f840eb9f73b1738",
 "MathlibExt.GameTheory.BlackwellApproachabilityWanted.measurable_historySigma": "38b5839ca1170e8e",
+"MathlibExt.GameTheory.BlumMansour.blumMansour": "fa5c23224db1560c",
 "MathlibExt.GameTheory.BondarevaShapleyWanted.IsBalanced": "1d2bccc52bc7193a",
 "MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation": "117f30a8de0842cd",
 "MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation.charFun_eq_sum_of_zeroSum": "7e9b490ae23b0ec7",

@@ -2359,6 +2359,7 @@
   "WantedExt/Economics/StrongBlackwellDominanceTypeSpacesWanted": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
   "WantedExt/Economics/SignalStrengtheningWanted": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
+  "WantedExt/GameTheory/BlumMansourWanted": {"to": "GameTheory/noncooperative-games", "title": "No-regret dynamics"},
   "WantedExt/Geometry/AIMGeometryProblem81Wanted": {"to": "Geometry/discrete-geometry/lattice-energies-and-crystallisation", "title": "AIMGeometry Problem81"},
   "WantedExt/Geometry/AMR37Problem2Wanted": {"to": "Geometry/discrete-geometry", "title": "Acute triangulations of the cube"},
   "WantedExt/Geometry/AMR69Problem9Wanted": {"to": "Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry", "title": "AMR69 Problem9"},
