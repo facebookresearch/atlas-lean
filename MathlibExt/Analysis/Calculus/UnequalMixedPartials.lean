@@ -31,8 +31,9 @@ namespace UnequalMixedPartials
 /-- **A planar function for comparing the two orders of differentiation.**
 Set $F(x,y)=xy(x^2-y^2)/(x^2+y^2)$ off the origin and $F(0,0)=0$.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.6, Exercise 8.6.2, p. 62. -/
+Source: the function specified in Jiří Lebl,
+[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), §8.6,
+Exercise 8.6.2, p. 62. -/
 noncomputable def exampleFun (x y : ℝ) : ℝ := x*y*(x^2-y^2)/(x^2+y^2)
 
 private noncomputable def factor (x y : ℝ) : ℝ :=
@@ -93,8 +94,9 @@ For $F(x,y)=xy(x^2-y^2)/(x^2+y^2)$ with value zero at the origin, the two coordi
 derivatives exist at every point. Both $(x,y)\mapsto\partial_x F(x,y)$ and
 $(x,y)\mapsto\partial_y F(x,y)$ are continuous on the whole plane.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.6, Exercise 8.6.2(a), p. 62. -/
+Source: posed as an exercise in Jiří Lebl,
+[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), §8.6,
+Exercise 8.6.2(a), p. 62. -/
 theorem continuous_first_partials :
     (∀ x y, DifferentiableAt ℝ (fun t => exampleFun t y) x ∧
       DifferentiableAt ℝ (exampleFun x) y) ∧
@@ -130,8 +132,10 @@ For the planar function $F(x,y)=xy(x^2-y^2)/(x^2+y^2)$ extended by zero at the o
 $\partial_y\partial_x F(0,0)=-1$ and $\partial_x\partial_y F(0,0)=1$. Both mixed slice
 derivatives exist everywhere on the plane, including at the origin.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.6, Exercise 8.6.2(b), p. 62. The values $-1$ and $1$ are derived here. -/
+Source: posed as an exercise in Jiří Lebl,
+[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), §8.6,
+Exercise 8.6.2(b), p. 62.
+The exercise asks for inequality at the origin; the values $-1$ and $1$ are derived here. -/
 theorem mixed_partial_values :
     (∀ x y, DifferentiableAt ℝ (fun t => deriv (fun u => exampleFun u t) x) y ∧
       DifferentiableAt ℝ (fun t => deriv (exampleFun t) y) x) ∧
@@ -163,8 +167,9 @@ For $F(x,y)=xy(x^2-y^2)/(x^2+y^2)$ extended by zero at the origin, neither the m
 $(x,y)\mapsto\partial_y\partial_x F(x,y)$ nor the map $(x,y)\mapsto\partial_x\partial_y F(x,y)$
 is continuous at the origin.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.6, Exercise 8.6.2(b), p. 62. -/
+Source: posed as an exercise in Jiří Lebl,
+[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), §8.6,
+Exercise 8.6.2(b), p. 62. -/
 theorem not_continuousAt_mixed_partials :
     (¬ContinuousAt (fun z : ℝ × ℝ => deriv (fun t => deriv (fun u => exampleFun u t) z.1) z.2)
       (0,0)) ∧

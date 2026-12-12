@@ -1,4 +1,4 @@
-# Weak Nullstellensatz: every proper ideal of a polynomial ring has a zero
+# Weak Nullstellensatz: every proper ideal of a polynomial ring over an algebraically closed field has a zero
 
 Let $k$ be an algebraically closed field and $n$ a natural number. Every proper ideal $\mathfrak a$ of the polynomial ring $k[X_1, \dots, X_n]$ has a zero in $k^n$: there is a point $(a_1, \dots, a_n) \in k^n$ with $f(a_1, \dots, a_n) = 0$ for every $f \in \mathfrak a$.
 

@@ -26,4 +26,4 @@ Theorem 1.2.9 uses the cone description of field orders, the intersection $P\cap
 ## Sources
 
 - Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, Proposition 1.1.19, pp. 6–7; Definition 1.2.1, p. 7; Theorem 1.2.9 and proof, p. 9.
-- Christoph Schwarzweller, [*Formally Real Fields*](https://mizar.uwb.edu.pl/fm/2017-25/pdf25-4/realalg2.pdf), *Formalized Mathematics* 25 (2017), 249–259, §3, Propositions (28) and (30), p. 252.
+- Christoph Schwarzweller, [*Formally Real Fields*](https://mizar.uwb.edu.pl/fm/2017-25/pdf25-4/realalg2.pdf), *Formalized Mathematics* 25 (2017), 249–259, §3, p. 252: Propositions (28) and (30) identify maximal preorderings with positive cones and field orderings; the observation immediately after (28) identifies maximality with spanning.
