@@ -32,7 +32,7 @@ A complete expansion breaks this umbrella theorem into the following modular sub
 
 ## Remarks
 
-The two pages from the 1981 paper listed above cover only part of what this statement asserts. Theorem (3.1), p. 177, is about classes of convex bodies, which carry a known ball and are therefore bounded and full-dimensional, and Theorem (3.8), p. 180, is about full-dimensional rational polytopes. A well-described polyhedron may be unbounded or lower-dimensional, and the paper itself shows on pp. 179-180 that the weak problems are not solvable without the ball, so those two theorems do not by themselves give the statement above; the book's Theorem (6.4.9) does, and it was not read here.
+The two pages from the 1981 paper listed above cover only part of what this statement asserts. Theorem (3.1), p. 177, is about classes of convex bodies, which carry a known ball and are therefore bounded and full-dimensional, and Theorem (3.8), p. 180, is about full-dimensional rational polytopes. A well-described polyhedron may be unbounded or lower-dimensional, and the paper shows on pp. 179-180 that the weak optimization problem cannot be solved from a strong separation oracle without the ball, so those two theorems do not by themselves give the statement above, which is the form of the book's §6.4, Theorem (6.4.9).
 
 ## Sources
 

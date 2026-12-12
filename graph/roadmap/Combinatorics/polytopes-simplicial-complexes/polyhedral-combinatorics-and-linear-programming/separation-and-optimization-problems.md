@@ -16,4 +16,4 @@ This is a definition.
 
 ## Sources
 
-- M. Grotschel, L. Lovasz and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1 (1981), 169-197, <https://doi.org/10.1007/BF02579273>, read in the published version as deposited in an institutional repository, whose pagination is used: §1, pp. 171-172: the strong problems (1) and (2) on p. 171, the weak problems (5) and (6), the convex body (7) and the notion of a polynomial algorithm for a class on p. 172.
+- M. Grotschel, L. Lovasz and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1 (1981), 169-197, <https://doi.org/10.1007/BF02579273>, read in the published version as deposited in an institutional repository; locators are the journal's printed pagination: §1, pp. 171-172: the strong problems (1) and (2) on p. 171, the weak problems (5) and (6), the convex body (7) and the notion of a polynomial algorithm for a class on p. 172.

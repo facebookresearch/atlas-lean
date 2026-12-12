@@ -2,7 +2,7 @@
 
 Let $\mathcal{K}$ be a solvable class of rational polytopes. A **rational polytope** here is a quadruple $(P; n, a_0, T)$ in which $P \subseteq \mathbb{R}^n$ is a full-dimensional polytope, $a_0 \in \operatorname{Int} P$, and every component of $a_0$ and of every vertex of $P$ is rational with numerator and denominator at most $T$ in absolute value; such a polytope satisfies the ball condition with $R = 2nT$ and $r = (2T)^{-n^2-n}$. Then both the **strong** optimization problem and the **strong** separation problem are solvable for $\mathcal{K}$ in time polynomial in $n$, $\log T$ and $\log S$, where $S$ is the largest absolute value of a numerator or denominator occurring in the given $c$, respectively $y$.
 
-Two consequences come with it. Given $(P; n, a_0, T)$ in the class and a rational vector $y \in P$, one can find vertices $x_0, x_1, \dots, x_n$ of $P$ and coefficients $\lambda_0, \dots, \lambda_n \ge 0$ with $\sum_i \lambda_i = 1$ and $\sum_i \lambda_i x_i = y$, in time polynomial in $n$, $\log T$ and $\log S$. And given $c \in \mathbb{Q}^n$ one can find facet inequalities $a_i^{T}x \le b_i$, $i = 1, \dots, n$, and rationals $\lambda_i \ge 0$ with $\sum_i \lambda_i a_i = c$ and $\sum_i \lambda_i b_i = \max\{c^{T}x : x \in P\}$.
+Two consequences come with it. Given $(P; n, a_0, T)$ in the class and a rational vector $y \in P$, one can find vertices $x_0, x_1, \dots, x_n$ of $P$ and coefficients $\lambda_0, \dots, \lambda_n \ge 0$ with $\sum_i \lambda_i = 1$ and $\sum_i \lambda_i x_i = y$, in time polynomial in $n$, $\log T$ and $\log S$. And given $c \in \mathbb{Q}^n$ a polynomial-bounded algorithm finds facet inequalities $a_i^{T}x \le b_i$, $i = 1, \dots, n$, and rationals $\lambda_i \ge 0$ with $\sum_i \lambda_i a_i = c$ and $\sum_i \lambda_i b_i = \max\{c^{T}x : x \in P\}$.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ Record separately the rounding that turns a weak solution into a strong one for 
 
 ## Sources
 
-- M. Grotschel, L. Lovasz and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1 (1981), 169-197, <https://doi.org/10.1007/BF02579273>, read in the published version as deposited in an institutional repository, whose pagination is used: Theorem (3.8), §3, p. 185, with Theorem (3.9), p. 188, for the vertex decomposition and Theorem (3.10), p. 189, for the dual facets.
+- M. Grotschel, L. Lovasz and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1 (1981), 169-197, <https://doi.org/10.1007/BF02579273>, read in the published version as deposited in an institutional repository; locators are the journal's printed pagination: Theorem (3.8), §3, p. 180, with the rational polytope and Theorem (3.6) on p. 180, and Theorems (3.9) and (3.10), both p. 182, for the vertex decomposition and the dual facets.
