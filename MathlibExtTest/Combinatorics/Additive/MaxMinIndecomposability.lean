@@ -60,3 +60,22 @@ example : ¬ (digitSeq (fun _ : Fin 1 => (2 : Fin 3)) ≠ lunarUnit 3 ∧
       rw [digitSeq_of_le _ (by omega : 1 ≤ k + 1)]
       simp [lunarUnit]
   simp [hunit]
+
+private theorem succ_mono : Monotone Nat.succ := fun _ _ h => Nat.succ_le_succ h
+
+-- The product of the mapped zero sequences has coefficient 1 at every index.
+example (k : ℕ) : maxMinMul (fun _ => 1) (fun _ => 1) k = 1 := by
+  exact (congrFun (digitMap_lunar_hom succ_mono 0 0).2 k).trans
+    (by simp [maxMinMul])
+
+-- Check both operations on unequal coefficients, including a zero input digit.
+example :
+    ((Nat.succ ∘ (fun k => if k = 0 then 2 else 0)) ⊔
+      (Nat.succ ∘ (fun k => if k = 1 then 3 else 0))) 1 = 4 ∧
+    maxMinMul (Nat.succ ∘ (fun k => if k = 0 then 2 else 0))
+      (Nat.succ ∘ (fun k => if k = 1 then 3 else 0)) 1 = 3 := by
+  have h := digitMap_lunar_hom succ_mono
+    (fun k => if k = 0 then 2 else 0) (fun k => if k = 1 then 3 else 0)
+  constructor
+  · rw [congrFun h.1 1]; decide
+  · rw [congrFun h.2 1, Function.comp_apply, maxMinMul_one]; decide
