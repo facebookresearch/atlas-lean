@@ -26886,6 +26886,7 @@
   "WantedExt/Biology/ComputationalBiology/TranspositionWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Sorting by transpositions"},
   "WantedExt/Biology/ComputationalBiology/WeightedDCJDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Weighted double-cut-and-join distance"},
   "WantedExt/Biology/ComputationalBiology/WinnowingFingerprintWanted": {"to": "ComputerScience/string-algorithms", "title": "Winnowing and minimizers"},
+  "WantedExt/Biology/ConditionalFirstPassageTimeWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "First passage under signal inactivation"},
   "WantedExt/Biology/ComputationalBiology/RNASecondaryStructureAsymptoticsWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA and protein structure combinatorics"},
   "WantedExt/Biology/ComputationalBiology/RandomDCJBorelLawWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Fragile breakage model distance estimation"},
   "WantedExt/Biology/ComputationalBiology/RearrangementWalkLikelihoodWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Maximum likelihood rearrangement distance"},
