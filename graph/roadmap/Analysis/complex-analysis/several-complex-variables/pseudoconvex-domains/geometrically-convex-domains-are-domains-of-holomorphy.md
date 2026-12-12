@@ -22,4 +22,4 @@ Explicitly, let $W\subseteq\mathbb C^n$ be connected and open with $W\not\subset
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=48), v4.5 (December 9, 2026), §2.1, printed p. 48, prose immediately before Exercise 2.1.7. The implication is stated in that paragraph; its proof is posed as Exercise 2.1.7. [Definition 2.1.1 and Example 2.1.2, p. 47](https://www.jirka.org/scv/scv.pdf#page=47), give the common-extension definition and a printed proof for the Euclidean ball. The separating-functional argument here is an independent verification.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=48), v4.5 (December 9, 2026), §2.1, printed p. 48, prose immediately before Exercise 2.1.7. Lebl states the implication in that paragraph. Its proof is posed as an exercise in Exercise 2.1.7. [Definition 2.1.1 and Example 2.1.2, p. 47](https://www.jirka.org/scv/scv.pdf#page=47), give the common-extension definition and a printed proof for the Euclidean ball. The separating-functional argument here is an independent verification.
