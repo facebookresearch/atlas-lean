@@ -107,8 +107,8 @@ private theorem subsetSums_erase_zero (A : Finset ℤ) : subsetSums (A.erase 0) 
   · rintro ⟨N, hN, rfl⟩
     exact ⟨N.erase 0, erase_subset_erase _ hN, sum_erase _ rfl⟩
 
-/-- The bound when $|A| = h$: there are at least $h(h+1)/2 + 1$ signed sums, or $h(h-1)/2 + 1$
-when $0 \in A$. -/
+/-- For a finite set $A$ of nonnegative integers with $|A| = h$: there are at least
+$h(h+1)/2 + 1$ signed sums, or $h(h-1)/2 + 1$ when $0 \in A$. -/
 private theorem base (A : Finset ℤ) (hA : ∀ a ∈ A, 0 ≤ a) :
     (A.card : ℤ) * (A.card + 1) + 2 - (if 0 ∈ A then 2 * (A.card : ℤ) else 0) ≤
       2 * ((restrictedSignedSumset A.card A).card : ℤ) := by
@@ -128,8 +128,8 @@ private theorem base (A : Finset ℤ) (hA : ∀ a ∈ A, 0 ≤ a) :
     simp only [h0, ↓reduceIte, sub_zero]
     exact card_subsetSums_ge A hpos
 
-/-- The bound for every $A$ with $|A| \ge h$, by adjoining the elements above the $h$ smallest
-one at a time. -/
+/-- The bound for a finite set $A$ of nonnegative integers and $1 \le h \le |A|$, by adjoining
+the elements above the $h$ smallest one at a time. -/
 private theorem bound (h : ℕ) (hh : 0 < h) (A : Finset ℤ) (hA : ∀ a ∈ A, 0 ≤ a)
     (hk : h ≤ A.card) :
     4 * ((h : ℤ) * A.card - (h : ℤ) ^ 2) + (h : ℤ) * (h + 1) + 2 -
@@ -163,8 +163,8 @@ private theorem bound (h : ℕ) (hh : 0 < h) (A : Finset ℤ) (hA : ∀ a ∈ A,
     · have hc : (insert a s).card = h := by rw [card_insert_of_notMem has]; omega
       have hb := base (insert a s) hA
       rw [hc] at hb
-      have hc' : (s.card : ℤ) + 1 = h := by exact_mod_cast (show s.card + 1 = h by omega)
-      rw [show ((s.card + 1 : ℕ) : ℤ) = h by exact_mod_cast (show s.card + 1 = h by omega)]
+      have hc' : ((s.card + 1 : ℕ) : ℤ) = h := by exact_mod_cast (show s.card + 1 = h by omega)
+      rw [hc']
       split_ifs at hb ⊢ <;> nlinarith only [hb]
 
 end card_restrictedSignedSumset_general_lower_bounds
