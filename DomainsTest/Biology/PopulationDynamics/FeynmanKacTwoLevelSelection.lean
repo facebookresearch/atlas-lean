@@ -13,7 +13,7 @@ import Mathlib.NumberTheory.Real.Irrational
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real Set TwoLevelSelection
-open scoped NNReal unitInterval
+open scoped NNReal
 
 -- No fitness tilt changes the ordinary marginal law of the process.
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -42,5 +42,5 @@ example {a : ℝ} (ha : Irrational a) :
     have hq : ¬ Irrational ((i : ℝ) / n) := by
       simpa only [Rat.cast_div, Rat.cast_natCast] using ((i : ℚ) / n).not_irrational
     simp [hq]
-  · simp [ha]
-    <;> ring
+  · simp only [not_irrational_zero, if_false, ha, if_true, zero_mul, one_mul, zero_add]
+    ring

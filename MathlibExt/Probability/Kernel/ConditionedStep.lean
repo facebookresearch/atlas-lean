@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 
 /-!
@@ -87,3 +89,56 @@ theorem conditionedStep_eq_self_iff (K : Kernel α α) (μ : Measure α)
       _ = μ := by rw [smul_smul, ENNReal.inv_mul_cancel h0 hfin, one_smul]
 
 end ProbabilityTheory.Kernel
+
+namespace ProbabilityTheory
+
+open Real
+
+/-- For a probability law `P` and a measurable nonpositive potential `U`, the exponential
+tilt of `P` is its law given survival. More precisely, draw an independent exponential clock
+of rate one and condition the product measure on the clock exceeding `-U(x)`; its first
+marginal is `P.tilted U`.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2.1 after Proposition 2.1.1;
+proved here for a general measurable potential. -/
+theorem tilted_eq_cond_exponential_clock {α : Type*} [MeasurableSpace α] (P : Measure α)
+    [IsProbabilityMeasure P] (U : α → ℝ) (hU : Measurable U) (hneg : ∀ x, U x ≤ 0) :
+    P.tilted U = (cond (P.prod (expMeasure 1)) {p : α × ℝ | -U p.1 < p.2}).map Prod.fst := by
+  let _ := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
+  let E : Set (α × ℝ) := {p | -U p.1 < p.2}
+  have hE : MeasurableSet E := measurableSet_lt (hU.comp measurable_fst).neg measurable_snd
+  have tail (x : α) : expMeasure 1 (Ioi (-U x)) = ENNReal.ofReal (exp (U x)) := by
+    rw [← ofReal_measureReal (μ := expMeasure 1) (s := Ioi (-U x))]
+    congr 1
+    rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
+      cdf_expMeasure_eq zero_lt_one, if_pos (neg_nonneg.mpr (hneg x))]
+    simp
+  let g := fun x => ENNReal.ofReal (exp (U x))
+  have hg : Measurable g := hU.exp.ennreal_ofReal
+  have hm : ((P.prod (expMeasure 1)).restrict E).map Prod.fst = P.withDensity g := by
+    ext s hs
+    rw [Measure.map_apply measurable_fst hs, Measure.restrict_apply (measurable_fst hs),
+      Measure.prod_apply ((measurable_fst hs).inter hE), withDensity_apply _ hs,
+      ← lintegral_indicator hs]
+    apply lintegral_congr
+    intro x
+    by_cases h : x ∈ s
+    · have he : Prod.mk x ⁻¹' (Prod.fst ⁻¹' s ∩ E) = Ioi (-U x) := by ext e; simp [E, h]
+      rw [he, Set.indicator_of_mem h, tail]
+    · have he : Prod.mk x ⁻¹' (Prod.fst ⁻¹' s ∩ E) = ∅ := by ext e; simp [E, h]
+      rw [he, measure_empty, Set.indicator_of_notMem h]
+  have hint : Integrable (fun x => exp (U x)) P := by
+    apply Integrable.of_bound hU.exp.aestronglyMeasurable 1
+    exact ae_of_all _ fun x => by simpa [Real.norm_eq_abs, abs_of_pos (exp_pos _)] using hneg x
+  have mass : P.prod (expMeasure 1) E = ENNReal.ofReal (∫ x, exp (U x) ∂P) := by
+    have ht := congrArg (fun μ : Measure α => μ univ) hm
+    simpa [Measure.map_apply measurable_fst MeasurableSet.univ, withDensity_apply,
+      g, ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun x => (exp_pos (U x)).le)] using ht
+  change P.tilted U = (cond (P.prod (expMeasure 1)) E).map Prod.fst
+  rw [cond, Measure.map_smul _ measurable_fst.aemeasurable, hm, mass, ← withDensity_smul _ hg,
+    Measure.tilted]
+  congr 1
+  funext x
+  simp [g, ENNReal.ofReal_div_of_pos (integral_exp_pos hint), div_eq_mul_inv, mul_comm]
+
+end ProbabilityTheory

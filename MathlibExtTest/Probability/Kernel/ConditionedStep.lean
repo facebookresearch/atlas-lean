@@ -17,11 +17,12 @@ open scoped ENNReal
 -- All mass dies: normalization must not manufacture a probability distribution.
 example {α : Type*} [MeasurableSpace α] (μ : Measure α) :
     Kernel.conditionedStep (0 : Kernel α α) μ = 0 := by
-  simp [Kernel.conditionedStep, cond]
+  change ProbabilityTheory.cond (μ.bind (0 : α → Measure α)) univ = 0
+  simp [ProbabilityTheory.cond]
 
 -- With one surviving atom, normalization restores the entire input probability law.
 example (x : Bool) : Kernel.conditionedStep (Kernel.id : Kernel Bool Bool)
     ((2 : ℝ≥0∞) • Measure.dirac x) = Measure.dirac x := by
   rw [Kernel.conditionedStep_smul _ _ (by norm_num) (by simp)]
-  change cond ((Measure.dirac x).bind Measure.dirac) univ = _
+  change ProbabilityTheory.cond ((Measure.dirac x).bind Measure.dirac) univ = _
   rw [Measure.bind_dirac, cond_univ]

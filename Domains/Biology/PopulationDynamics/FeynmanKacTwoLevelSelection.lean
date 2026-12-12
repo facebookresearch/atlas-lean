@@ -9,6 +9,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.WrightFisher
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.MeasureTheory.Measure.Tilted
@@ -28,7 +29,7 @@ exponential reweighting alone. No claim about an interior spectral gap is needed
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real Set
-open scoped NNReal ENNReal unitInterval Topology
+open scoped NNReal ENNReal Topology
 
 namespace TwoLevelSelection
 
@@ -75,7 +76,7 @@ theorem groupReplacement_eq_covariance {ι : Type*} [Fintype ι] (p r f : ι →
 /-- On `m` groups of `n` individuals (`m,n > 0`), a group with count `k` jumps up at rate
 `wI k(1-k/n)` and down at `(1+s)` times that rate. Donor `i` replaces recipient `j` at rate
 `wG(1+r(kᵢ))/m`, with `r` indexed by grid count. These are jump rates when nonnegative. Boundary
-jump terms have zero coefficient. The operator sums each rate times the change in the observable `F`.
+jump terms vanish. The operator sums each rate times the change in the observable `F`.
 
 Sources: A. Velleret, arXiv:1912.00921v2, §2, individual reproduction rule and (3)–(4). -/
 noncomputable def nestedMoranGenerator (m n : ℕ+) (wI s wG : ℝ) (r : Fin ((n : ℕ) + 1) → ℝ)
@@ -160,7 +161,7 @@ theorem selectedLaw_isProbability {Ω : Type*} [MeasurableSpace Ω] (P : Measure
     [IsProbabilityMeasure P] (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0)
     (hZ : Integrable (fun a => exp (pathPotential r X t a)) P) :
     IsProbabilityMeasure (selectedLaw P r X t) := by
-  letI := isProbabilityMeasure_tilted hZ
+  let _ := isProbabilityMeasure_tilted hZ
   unfold selectedLaw
   infer_instance
 
@@ -181,6 +182,21 @@ theorem selectedLaw_sub_const {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   unfold selectedLaw
   rw [heq, ← tilted_tilted (integrable_const (exp (-((t : ℝ) * c)))), tilted_const]
 
+/-- If the time-`t` potential is measurable and nonpositive on each path, then the
+selected terminal law is the marginal at `t` on a product path-and-clock space conditioned
+on survival: the independent unit-exponential clock exceeds the negative potential.
+The path law is a probability and the terminal evaluation is measurable.
+
+Sources: A. Velleret, arXiv:1912.00921v2, §2.1, after Proposition 2.1.1. -/
+theorem selectedLaw_eq_cond_survival {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0)
+    (hX : Measurable (X t)) (hU : Measurable (pathPotential r X t))
+    (hneg : ∀ a, pathPotential r X t a ≤ 0) :
+    selectedLaw P r X t = (ProbabilityTheory.cond (P.prod (expMeasure 1))
+      {p : Ω × ℝ | -pathPotential r X t p.1 < p.2}).map (fun p => X t p.1) := by
+  rw [selectedLaw, tilted_eq_cond_exponential_clock P _ hU hneg, Measure.map_map hX measurable_fst]
+  rfl
+
 /-- If the unnormalized observable has derivative `l + v`, and its normalizing mass has
 derivative `b` on a set of times, then at every time there with nonzero mass the normalized
 derivative is `l/Z + v/Z - (N/Z)(b/Z)`. In the forward equation these three unnormalized
@@ -191,7 +207,8 @@ theorem normalized_forward_derivative {N Z : ℝ → ℝ} {l v b t : ℝ} {S : S
     (hN : HasDerivWithinAt N (l + v) S t) (hZ : HasDerivWithinAt Z b S t) (hne : Z t ≠ 0) :
     HasDerivWithinAt (fun u => N u / Z u)
       (l / Z t + v / Z t - (N t / Z t) * (b / Z t)) S t := by
-  convert hN.fun_div hZ hne using 1 <;> field_simp <;> ring
+  convert hN.fun_div hZ hne using 1
+  field_simp
 
 /-- If the initial mass of the all-defector groups is `p` and the two absorbing endpoints
 have death rates `ρ₀,ρ₁`, the surviving mass fraction at zero is its unnormalized exponential
@@ -223,7 +240,25 @@ theorem boundaryZeroShare_le (p ρ₀ ρ₁ t : ℝ) (hp : 0 ≤ p) (h1 : p < 1)
       div_le_div_of_nonneg_left ha hb (le_add_of_nonneg_left ha)
     _ = _ := by
       rw [show -(ρ₀ - ρ₁) * t = -ρ₀ * t - -ρ₁ * t by ring, exp_sub]
-      ring
+      exact (div_mul_div_comm _ _ _ _).symm
+
+/-- For distinct interior and endpoint death rates `a,d`, integrating an interior survival
+factor to the fixation time and an endpoint survival factor thereafter gives the difference
+of the two exponentials divided by `d-a`. The formula uses oriented intervals for real `t`.
+
+Sources: A. Velleret, arXiv:1903.10161v3, §§4.4 and 4.8, (4.30); convolution derived here. -/
+theorem fixation_convolution (a d t : ℝ) (hne : d ≠ a) :
+    (∫ u in (0 : ℝ)..t, exp (-a * u) * exp (-d * (t - u))) =
+      (exp (-a * t) - exp (-d * t)) / (d - a) := by
+  have h (u : ℝ) : exp (-a * u) * exp (-d * (t - u)) = exp (-d * t) * exp ((d - a) * u) := by
+    rw [← exp_add, ← exp_add]; congr 1; ring
+  simp_rw [h]
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_mul_left exp
+    (sub_ne_zero.mpr hne), integral_exp, mul_zero, exp_zero, smul_eq_mul]
+  have he : exp (-d * t) * exp ((d - a) * t) = exp (-a * t) := by
+    rw [← exp_add]; congr 1; ring
+  rw [← he]
+  ring
 
 /-- Suppose a killed transition at a fixed time multiplies each monomorphic atom by its
 survival factor `d₀` or `d₁`, and sends the interior measure `α` to `c α` plus endpoint
@@ -241,13 +276,15 @@ theorem mixed_eigenmeasure (K : Kernel unitInterval unitInterval) (α : Measure 
     (hz : y₀ * d₀ + y * b₀ = c * y₀) (ho : y₁ * d₁ + y * b₁ = c * y₁) :
     K ∘ₘ (y • α + y₀ • Measure.dirac 0 + y₁ • Measure.dirac 1) =
       c • (y • α + y₀ • Measure.dirac 0 + y₁ • Measure.dirac 1) := by
+  have shuffle {M : Type*} [AddCommMonoid M] (a b c d e : M) :
+      a + b + c + d + e = a + (d + b) + (e + c) := by ac_rfl
   have atom (x : unitInterval) : K ∘ₘ Measure.dirac x = K x := Measure.dirac_bind K.measurable x
   calc
     _ = (y * c) • α + (y₀ * d₀ + y * b₀) • Measure.dirac 0 +
         (y₁ * d₁ + y * b₁) • Measure.dirac 1 := by
       simp only [Measure.comp_add, Measure.comp_smul, atom, hi, h₀, h₁, smul_add, smul_smul,
         add_smul]
-      ac_rfl
+      exact shuffle _ _ _ _ _
     _ = _ := by rw [hz, ho, mul_comm y c]; simp only [smul_add, smul_smul]
 
 end

@@ -23,7 +23,7 @@ are shared with that scaling; its stochastic-limit target is not an assumption.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set
-open scoped NNReal ENNReal Topology unitInterval
+open scoped NNReal ENNReal Topology
 open WantedExt.Biology.TwoScaleSelectionFlemingViotWanted
 open MathlibExt.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess (IsWrightFisherSolution)
 
