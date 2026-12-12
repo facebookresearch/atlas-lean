@@ -187018,6 +187018,7 @@
 "StarConvex.hasFDerivAt_curveIntegral_segment_of_fderiv_symmetric": "45dc2d790f275ac9",
 "StarConvex.hasFDerivAt_integral_lineMap_of_fderiv_symmetric": "4212655ce76cda99",
 "StarConvex.isSmooth_radialHomotopyOn": "0a8c226f51d8d8ea",
+"StarConvex.radialHomotopyOn_euclideanSpace": "4ad3837ea7d03951",
 "StarConvex.radialHomotopyOn_exteriorDerivative_eq_sub": "cf8d608ef3ad1782",
 "StarConvex.radialHomotopy_apply": "720050680762d707",
 "StarConvex.radialHomotopy_extDeriv_eq_sub": "a1e8982980aad060",
