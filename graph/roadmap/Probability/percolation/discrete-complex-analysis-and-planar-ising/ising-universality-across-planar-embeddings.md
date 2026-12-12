@@ -29,14 +29,16 @@ Break this universality theorem into intermediate results:
 
 ## Depends on
 
-- [Conformal invariance of the critical 2D Ising fermionic observables](conformal-invariance-of-ising-fermionic-observable.md)
+- [Bulk comparison for the critical FK-Ising fermionic observable](fk-ising-fermionic-observable-bulk-comparison.md)
+- [Bulk comparison for the critical spin-Ising fermionic observable](spin-ising-fermionic-observable-bulk-comparison.md)
 - [Convergence of critical 2D Ising interfaces to $\mathrm{SLE}_3$ and $\mathrm{SLE}_{16/3}$](critical-2d-ising-interface-convergence-to-sle3.md)
 - [Chelkak s-embedding and origami map of a planar Ising graph](chelkak-smirnov-s-embedding-of-planar-ising.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
 
 ## Proof depends on
 
-- [Conformal invariance of the critical 2D Ising fermionic observables](conformal-invariance-of-ising-fermionic-observable.md)
+- [Bulk comparison for the critical FK-Ising fermionic observable](fk-ising-fermionic-observable-bulk-comparison.md)
+- [Bulk comparison for the critical spin-Ising fermionic observable](spin-ising-fermionic-observable-bulk-comparison.md)
 - [Convergence of critical 2D Ising interfaces to $\mathrm{SLE}_3$ and $\mathrm{SLE}_{16/3}$](critical-2d-ising-interface-convergence-to-sle3.md)
 - [Harmonicity and uniform regularity of discrete holomorphic functions on isoradial graphs](discrete-holomorphic-harmonicity-and-beurling-regularity.md)
 - [Gibbs probability of an Ising configuration](../../../StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-prob.md)
