@@ -1,15 +1,10 @@
 # Power-law calibration of cell-type enrichment scores
 
-Let $A \in \mathbb{R}^{C \times N}$ hold raw enrichment scores of $C$ cell types in $N$ bulk expression samples, where $A_{ij}$ is the average, over the gene signatures assigned to cell type $i$, of the single-sample gene-set enrichment scores of sample $j$. Raw scores of different cell types are not on a common scale, and in sequencing data they are not linear in the underlying abundance. For each cell type $i$ fix three learned constants: a power $P_i > 0$, a slope $V_{1,i} > 0$ and a scale $V_{2,i} > 0$. The calibrated score is
+Let $A \in \mathbb{R}^{C \times N}$, with $N \ge 1$, hold raw enrichment scores of $C$ cell types in $N$ bulk expression samples, where $A_{ij}$ is the average, over the gene signatures assigned to cell type $i$, of the single-sample gene-set enrichment scores of sample $j$. For each cell type $i$ fix three constants: a power $P_i$, a slope $V_{1,i}$ and a scale $V_{2,i}$, positive in the source. The calibrated score is
 
-$$T_{ij} = \frac{\bigl((A_{ij} - \min_{k} A_{ik})/5000\bigr)^{P_i}}{V_{1,i}\, V_{2,i}}, \qquad 1 \le i \le C,\ 1 \le j \le N.$$
+$$T_{ij} = \frac{\bigl((A_{ij} - \min_{k} A_{ik})/\kappa\bigr)^{P_i}}{V_{1,i}\, V_{2,i}}, \qquad 1 \le i \le C,\ 1 \le j \le N,$$
 
-The constants are learned from synthetic mixtures in which cell type $i$ is present at known fractions $f$ against a control cell type:
-
-1. shift the scores so the lowest mixture fraction scores $0$ and divide by $5000$;
-2. fit a power function to the shifted scores $s(f)$ over the low-abundance range $0.8\% \le f \le 25.6\%$ and average the fitted power coefficient across reference data sources, giving $P_i$;
-3. regress the power-adjusted scores $s^{P_i}$ linearly on $f$ and take the slope as $V_{1,i}$;
-4. take $V_{2,i}$ as the diagonal entry, before normalization, of the spillover matrix: the score of cell type $i$, shifted, divided by $5000$, raised to $P_i$ and divided by $V_{1,i}$, in mixtures of $25\%$ cell type $i$ and $75\%$ control, averaged over the reference data sources.
+with the divisor $\kappa = 5000$ by default. The definition accepts any real constants and any real $\kappa$, with Lean's conventions: $x/0 = 0$, which covers $\kappa = 0$ and $V_{1,i}V_{2,i} = 0$; for $\kappa > 0$ the base is nonnegative, with $0^0 = 1$ and $0^p = 0$ for $p \ne 0$; for $\kappa < 0$ the real power of a negative base $x$ is $x^p = e^{p \log|x|}\cos(\pi p)$. The constants are inputs of the definition; the source learns them from synthetic mixtures, and the remarks quote its procedure.
 
 ## Remarks
 
