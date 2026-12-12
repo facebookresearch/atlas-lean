@@ -27,12 +27,15 @@ import Mathlib.SetTheory.Cardinal.Arithmetic
 /-!
 # Odd cycles in graphs of uncountable chromatic number (Erdős Problem 594)
 
-The proposition `uncountableChromaticOddCycles` states that a graph without a proper coloring
-by natural numbers contains cycles of every sufficiently large odd length.
-The theorem `uncountableChromaticOddCycles_holds` proves it by decomposing a distance layer
-into finitely many even-detour graphs. Cardinal induction gives complete bipartite subgraphs
-in every graph without a countable coloring; their even cycles yield the required odd cycles
-by replacing an edge with its detour.
+A graph without a proper coloring by natural numbers contains cycles of every sufficiently
+large odd length. The proof decomposes a distance layer into finitely many even-detour graphs.
+Cardinal induction gives complete bipartite subgraphs in every graph without a countable
+coloring; their even cycles yield the required odd cycles by replacing an edge with its detour.
+
+## Main results
+
+- `MathlibExt.GraphTheory.UncountableChromaticOddCyclesErdosProblem594Wanted.uncountableChromaticOddCycles` states [Erdős Problem 594](https://www.erdosproblems.com/594).
+- `MathlibExt.GraphTheory.UncountableChromaticOddCyclesErdosProblem594Wanted.uncountableChromaticOddCycles_holds` proves [Erdős Problem 594](https://www.erdosproblems.com/594).
 
 ## References
 
@@ -352,17 +355,13 @@ private theorem exists_odd_cycle_of_detour_cycle {V : Type u}
           (q.append pG).length = q.length + pG.length := Walk.length_append q pG
           _ = 2 * (m + j) + 1 := by simpa [pG] using hlength
 
-private noncomputable def ContainsCompleteBipartite {V : Type u}
-    (G : SimpleGraph V) (n : ℕ) : Prop :=
-  ∃ l r : Fin n ↪ V, ∀ a b, G.Adj (l a) (r b)
-
 private noncomputable def commonNeighbors {V : Type u}
     (G : SimpleGraph V) {n : ℕ} (f : Fin n ↪ V) : Set V :=
   {v | ∀ a, G.Adj (f a) v}
 
 private theorem commonNeighbors_finite_of_no_completeBipartite {V : Type u}
     {G : SimpleGraph V} {n : ℕ}
-    (hfree : ¬ ContainsCompleteBipartite G n) (f : Fin n ↪ V) :
+    (hfree : ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G) (f : Fin n ↪ V) :
     (commonNeighbors G f).Finite := by
   classical
   rw [← Set.finite_coe_iff]
@@ -372,7 +371,11 @@ private theorem commonNeighbors_finite_of_no_completeBipartite {V : Type u}
     Fin.valEmbedding.trans (Infinite.natEmbedding (commonNeighbors G f))
   let g : Fin n ↪ V := g₀.trans (Function.Embedding.subtype _)
   apply hfree
-  refine ⟨f, g, fun a b ↦ ?_⟩
+  refine ⟨Copy.completeBipartiteGraph (Finset.univ.map f) (Finset.univ.map g)
+    (by simp) (by simp) ?_⟩
+  intro a ha b hb
+  obtain ⟨a, _, rfl⟩ := Finset.mem_map.mp ha
+  obtain ⟨b, _, rfl⟩ := Finset.mem_map.mp hb
   exact (g₀ b).property a
 
 private noncomputable def commonStep {V : Type u} (G : SimpleGraph V) (n : ℕ) (A : Set V) : Set V :=
@@ -396,7 +399,7 @@ private theorem commonStep_mono {V : Type u}
     exact hxf
 
 private theorem mk_commonStep_le {V : Type u} {G : SimpleGraph V} {n : ℕ}
-    (hfree : ¬ ContainsCompleteBipartite G n) (A : Set V) :
+    (hfree : ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G) (A : Set V) :
     Cardinal.mk (commonStep G n A) ≤ max (Cardinal.mk A) Cardinal.aleph0 := by
   classical
   let K : Cardinal := max (Cardinal.mk A) Cardinal.aleph0
@@ -437,7 +440,7 @@ private theorem commonStep_iterates_mono {V : Type u} (G : SimpleGraph V) (n : �
   (commonStep_mono G n).monotone_iterate_of_le_map (subset_commonStep G n A)
 
 private theorem mk_commonStep_iterate_le {V : Type u} {G : SimpleGraph V} {n : ℕ}
-    (hfree : ¬ ContainsCompleteBipartite G n) (A : Set V) (k : ℕ) :
+    (hfree : ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G) (A : Set V) (k : ℕ) :
     Cardinal.mk ((commonStep G n)^[k] A) ≤ max (Cardinal.mk A) Cardinal.aleph0 := by
   classical
   let K : Cardinal := max (Cardinal.mk A) Cardinal.aleph0
@@ -449,7 +452,7 @@ private theorem mk_commonStep_iterate_le {V : Type u} {G : SimpleGraph V} {n : �
       exact (mk_commonStep_le hfree _).trans (max_le ih hK)
 
 private theorem mk_commonClosure_le {V : Type u} {G : SimpleGraph V} {n : ℕ}
-    (hfree : ¬ ContainsCompleteBipartite G n) (A : Set V) :
+    (hfree : ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G) (A : Set V) :
     Cardinal.mk (commonClosure G n A) ≤ max (Cardinal.mk A) Cardinal.aleph0 := by
   classical
   let K : Cardinal := max (Cardinal.mk A) Cardinal.aleph0
@@ -601,7 +604,7 @@ private theorem rankFiber_subset_closedInitial {V : Type u} [LinearOrder V] [Wel
   exact closureRank_mem G n v
 
 private theorem mk_rankFiber_lt {V : Type u} [LinearOrder V] [WellFoundedLT V]
-    {G : SimpleGraph V} {n : ℕ} (hfree : ¬ ContainsCompleteBipartite G n)
+    {G : SimpleGraph V} {n : ℕ} (hfree : ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G)
     (huncountable : Cardinal.aleph0 < Cardinal.mk V)
     (hord : (Cardinal.mk V).ord = typeLT V) (a : V) :
     Cardinal.mk (rankFiber G n a) < Cardinal.mk V := by
@@ -701,25 +704,20 @@ private theorem crossFiberColor_ne {V : Type u} [LinearOrder V] [WellFoundedLT V
   finitePredecessorColor_ne (closureRankLT_wf G n) G
     (earlierCrossNeighbors_finite (G := G) hn) hrank hadj
 
-
 private theorem no_completeBipartite_induce {V : Type u} {G : SimpleGraph V} {n : ℕ}
-    (hfree : ¬ ContainsCompleteBipartite G n) (S : Set V) :
-    ¬ ContainsCompleteBipartite (G.induce S) n := by
-  classical
-  rintro ⟨l, r, hlr⟩
-  apply hfree
-  refine ⟨l.trans (Function.Embedding.subtype _),
-    r.trans (Function.Embedding.subtype _), fun a b ↦ ?_⟩
-  exact hlr a b
+    (hfree : ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G) (S : Set V) :
+    ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G.induce S := by
+  intro h
+  exact hfree (h.trans ⟨Copy.induce G S⟩)
 
 private theorem nonempty_coloring_of_no_completeBipartite {n : ℕ} (hn : 0 < n) :
     ∀ {V : Type u} (G : SimpleGraph V),
-      ¬ ContainsCompleteBipartite G n → Nonempty (G.Coloring ℕ) := by
+      ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G → Nonempty (G.Coloring ℕ) := by
   classical
   intro V
   let P : Cardinal.{u} → Prop := fun c ↦
     ∀ (W : Type u), Cardinal.mk W = c → ∀ (G : SimpleGraph W),
-      ¬ ContainsCompleteBipartite G n → Nonempty (G.Coloring ℕ)
+      ¬ completeBipartiteGraph (Fin n) (Fin n) ⊑ G → Nonempty (G.Coloring ℕ)
   have hP : ∀ c : Cardinal.{u}, P c := by
     intro c
     induction c using WellFoundedLT.induction with
@@ -773,10 +771,14 @@ private theorem nonempty_coloring_of_no_completeBipartite {n : ℕ} (hn : 0 < n)
   exact hP (Cardinal.mk V) V rfl
 
 private theorem exists_even_cycle_of_completeBipartite {V : Type u} {G : SimpleGraph V} {j : ℕ}
-    (hj : 2 ≤ j) (hK : ContainsCompleteBipartite G j) :
+    (hj : 2 ≤ j) (hK : completeBipartiteGraph (Fin j) (Fin j) ⊑ G) :
     ∃ (v : V) (w : G.Walk v v), w.IsCycle ∧ w.length = 2 * j := by
   classical
-  rcases hK with ⟨l, r, hlr⟩
+  obtain ⟨K⟩ := hK
+  let l : Fin j ↪ V := Function.Embedding.inl.trans K.toEmbedding
+  let r : Fin j ↪ V := Function.Embedding.inr.trans K.toEmbedding
+  have hlr (a b : Fin j) : G.Adj (l a) (r b) :=
+    K.toHom.map_adj (by simp)
   have heven : Even (j * 2) := ⟨j, by omega⟩
   let idx : Fin (j * 2) → Fin j := fun x ↦ ⟨x.val / 2, by omega⟩
   let leftColor : Fin (j * 2) → Prop := fun x ↦ x.val % 2 = 0
@@ -825,7 +827,7 @@ private theorem exists_even_cycle_of_uncountably_chromatic {V : Type u} {G : Sim
     (hG : IsEmpty (G.Coloring ℕ)) {j : ℕ} (hj : 2 ≤ j) :
     ∃ (v : V) (w : G.Walk v v), w.IsCycle ∧ w.length = 2 * j := by
   classical
-  have hK : ContainsCompleteBipartite G j := by
+  have hK : completeBipartiteGraph (Fin j) (Fin j) ⊑ G := by
     by_contra hfree
     exact (not_nonempty_iff.mpr hG)
       (nonempty_coloring_of_no_completeBipartite (by omega) G hfree)
