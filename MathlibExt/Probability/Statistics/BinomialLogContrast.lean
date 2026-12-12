@@ -36,7 +36,7 @@ Sources: McGurk et al., *American Journal of Human Genetics* 110 (2023),
 supplemental methods §4.6, Eq. S9, <https://doi.org/10.1016/j.ajhg.2023.08.003>.
 The finite weighted contrast is derived here. -/
 theorem variance_binomial_log_contrast_linearization {ι Ω : Type*} [Fintype ι]
-    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : ι → Ω → ℝ}
+    [MeasurableSpace Ω] {P : Measure Ω} {X : ι → Ω → ℝ}
     {n : ι → ℕ} {p : ι → I} (a : ι → ℝ) (hn : ∀ i, 0 < n i)
     (hp : ∀ i, 0 < (p i : ℝ)) (hlaw : ∀ i, HasLaw (X i) Bin(ℝ, n i, p i) P)
     (hind : iIndepFun X P) :
