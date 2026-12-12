@@ -16,10 +16,7 @@ $$
 ## Proof depends on
 
 - [Poisson arrivals during an independent service time](../poisson-arrivals-during-an-independent-service-time.md)
-
-## Expansion
-
-- State the strong Markov property for the independent Poisson streams with their service marks: after an almost surely finite stopping time for the joint input history, the shifted marked arrivals are independent of the stopped history and have their original joint law.
+- [Fresh start of the marked Poisson input after a stopping time](fresh-start-of-the-marked-poisson-input.md), which makes the higher-priority work arriving during a service an independent copy of the input, so that the successive portions of interrupting work have mean $\sigma_{i-1}E[C_i]$.
 
 ## Sources
 
