@@ -18,7 +18,7 @@ This is a Banach space. In particular, every sequence Cauchy in $\|\cdot\|_p$ ha
 
 ## Expansion
 
-Attach the finite paired-orthonormal coefficient estimate (6.25) in Lemma 6.12, p. 166, used on sums for the triangle inequality and on differences for Schatten-norm convergence (p. 167).
+Attach the paired-orthonormal characterization (6.25) of the Schatten norm as a supremum over pairs of orthonormal sets, proved in Lemma 6.12, p. 166.
 
 ## Sources
 
