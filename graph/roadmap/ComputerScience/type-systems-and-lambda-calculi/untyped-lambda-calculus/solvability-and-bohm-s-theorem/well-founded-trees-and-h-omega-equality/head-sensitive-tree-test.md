@@ -1,8 +1,9 @@
 # A tree test that retains its numeral parameter
 
-For the unsecured tree $T_n$ of a fixed input $n$ in the recursive normal form of a $\Pi^1_1$ predicate,
-there is a closed term $D$ with all three properties below. Underlining denotes the Church numeral
-for a natural number (in particular, for a sequence code); $K^*=\lambda a b.b$.
+Fix a recursive normal form for a lightface $\Pi^1_1$ predicate and use a standard effective coding of
+λ-terms. There is a total computable function $d:\mathbb N\to\mathbb N$ such that, for every input
+$n$, $d(n)$ is the code of a closed term $D_n$ with all three properties below for the unsecured tree
+$T_n$. Write $D=D_n$; underlining denotes a Church numeral, and $K^*=\lambda a b.b$.
 
 1. For a variable $x$ and every numeral $\underline m$, the open term $D\,x\,\underline m$ has a βΩ-normal
    form with head variable $x$ and with $\underline m$ occurring as a subterm.
@@ -22,4 +23,4 @@ for a natural number (in particular, for a sequence code); $K^*=\lambda a b.b$.
 
 ## Sources
 
-- B. Intrigila and R. Statman, “Solution of a Problem of Barendregt on Sensible λ-Theories”, *Logical Methods in Computer Science* 2(4:5) (2006), [published text (arXiv:cs/0609080v2)](https://arxiv.org/pdf/cs/0609080v2), Lemma 8.3, pp. 13–14.
+- B. Intrigila and R. Statman, “Solution of a Problem of Barendregt on Sensible λ-Theories”, *Logical Methods in Computer Science* 2(4:5) (2006), [published text (arXiv:cs/0609080v2)](https://arxiv.org/pdf/cs/0609080v2), §8, the uniformity paragraph following Lemma 8.2 and Lemma 8.3 with its construction, pp. 13–14.

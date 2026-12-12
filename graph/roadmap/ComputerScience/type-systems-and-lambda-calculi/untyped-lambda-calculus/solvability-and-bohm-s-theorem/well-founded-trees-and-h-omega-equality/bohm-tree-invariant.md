@@ -11,7 +11,14 @@ for equality in $\mathcal H\omega$.
 
 ## Proof depends on
 
-None.
+The two proof prerequisites are described below.
+
+## Expansion
+
+Add separate pages for the two results used in Proposition 7.4: the inclusion
+$\mathcal H\omega\subseteq\mathcal H^*$, and the characterization of equality in $\mathcal H^*$
+by a common, possibly infinite η-expansion of the two Böhm trees (Theorem 2.10(ii) of Intrigila,
+Manzonetto and Polonsky). Link both as proof prerequisites.
 
 ## Sources
 

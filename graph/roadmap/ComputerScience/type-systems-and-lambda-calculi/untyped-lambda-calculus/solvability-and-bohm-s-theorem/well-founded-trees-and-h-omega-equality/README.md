@@ -6,9 +6,17 @@ all closed unsolvable terms, and admits the ω-rule for **all** closed arguments
 λβ-calculus with the ω-rule: for that different theory, the authors’ introduction recalls their reduction
 from true $\Pi^0_2$ sentences and their nonarithmeticality result.
 
-The reduction turns a number $n$ into a pair of closed terms. For a $\Pi^1_1$ predicate $P$, the unsecured
-tree $T_n$ records the finite sequences that have not yet passed its recursive test. A branch of $T_n$
-is an infinite witness against $P(n)$. From $T_n$ one constructs two terms with different passive numeral
+**Upper bound.** A closed equation is provable exactly when its code belongs to every relation $R$ on
+closed terms that contains the axioms and is closed under the rules. These conditions are arithmetical
+relative to $R$: the ω-rule ranges over natural-number codes of closed arguments, and unsolvability
+can be expressed by the absence of a finite head reduction to head normal form. Thus membership in
+$\mathcal H\omega$ has one universal set quantifier, over $R$, followed by an arithmetical formula.
+This gives the $\Pi^1_1$ upper bound.
+
+**Hardness.** The proof of Corollary 8.7 gives the reduction in the other direction. For a
+$\Pi^1_1$ predicate $P$ and input $n$, the unsecured tree $T_n$ records the sequences with no
+proper initial segment that passes its recursive test. An infinite branch of $T_n$
+is a witness against $P(n)$. From $T_n$ one constructs two terms with different passive numeral
 parameters. At the code of the empty sequence their equality decides whether the tree is well founded.
 
 The two implications have different proofs. Well-founded induction propagates equality from the children

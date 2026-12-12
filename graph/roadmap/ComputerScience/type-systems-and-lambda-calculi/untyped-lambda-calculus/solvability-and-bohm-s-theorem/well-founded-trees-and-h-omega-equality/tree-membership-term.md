@@ -22,7 +22,7 @@ The choice of the test is effective in $n$. A Church numeral $\underline k$ repr
 
 ## Proof depends on
 
-None.
+- [λ-definable functions are exactly the partial recursive functions](../../../../../TheoryOfComputation/equivalence-of-models/counter-and-combinator-models/lambda-definable-functions-are-exactly-the.md)
 
 ## Sources
 

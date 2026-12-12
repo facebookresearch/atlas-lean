@@ -1,7 +1,8 @@
 # The two closed terms representing an unsecured tree
 
-Fix the tree $T_n$ from the recursive normal form of a $\Pi^1_1$ predicate. Take the head-sensitive
-test $D$ constructed for this tree. Write $x*z$ for the λ-term representing the extension of sequence
+Fix a recursive normal form for a lightface $\Pi^1_1$ predicate. Given $n$, use the total computable
+function of the head-sensitive tree test to obtain the code of $D_n$ for its unsecured tree $T_n$.
+Set $D=D_n$ in both $F_0$ and $F_1$ below. Write $x*z$ for the λ-term representing the extension of sequence
 code $x$ by the entry $z$, chosen so that $\underline s*z$ has a βΩ-normal form beginning with the
 variable $z$ for a sequence numeral $\underline s$.
 
