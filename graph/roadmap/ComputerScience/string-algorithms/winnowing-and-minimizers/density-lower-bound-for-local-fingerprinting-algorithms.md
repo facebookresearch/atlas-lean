@@ -11,8 +11,9 @@ where $h$ is uniform on the sequences of $n$ hashes and $\#F(h)$ is the number o
 ## Remarks
 
 The source's claims beyond the statement above. Schleimer, Wilkerson and Aiken note that "winnowing algorithm, with a density
-of $2/(w + 1)$, is within 33% of this lower bound" (Sec. 4, after Theorem 1, p. 81); their Observation 1 improves the bound to
-$(1.5 + \tfrac{1}{2w})/(w + 1)$ by the Cauchy–Schwarz inequality (p. 81); and they write: "We conjecture therefore that
+of $2/(w + 1)$, is within 33% of this lower bound" (Sec. 4, after Theorem 1, p. 81); their Observation 1 reads: "This result can be improved
+slightly: … Apply the Cauchy-Schwartz inequality to show $\Delta \ge 1/w$. The proof above then gives density
+$d \ge (1.5 + \frac{1}{2w})/(w + 1)$" (p. 81); and they write: "We conjecture therefore that
 $2/(w + 1)$ is a lower bound on the density of any local fingerprinting algorithm" (p. 81).
 
 ## Sources

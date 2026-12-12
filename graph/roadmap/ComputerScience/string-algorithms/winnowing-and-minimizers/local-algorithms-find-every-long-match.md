@@ -4,8 +4,8 @@ Let $k \ge 1$ and $w \ge 1$, let $t = w + k - 1$ be the guarantee threshold, let
 [local algorithm](is-local.md) with selection function $S$, run on the [hashes of the $k$-grams](kgram-hashes.md) of a
 document. If two documents $u$ and $v$ share a substring of length $L \ge t$, starting at position $p$ in $u$ and at
 position $q$ in $v$ (with $p + L \le |u|$ and $q + L \le |v|$), then there is a $j$ with $j + k \le L$ such that $F$ selects
-position $p + j$ of the $k$-gram hashes of $u$ and position $q + j$ of those of $v$; both are hashes of the same $k$-gram of
-the shared substring.
+position $p + j$ of the $k$-gram hashes of $u$ and position $q + j$ of those of $v$, so that both are hashes of the same
+$k$-gram of the shared substring.
 
 ## Sources
 

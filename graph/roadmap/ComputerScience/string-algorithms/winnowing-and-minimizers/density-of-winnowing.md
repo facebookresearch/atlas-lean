@@ -5,8 +5,6 @@ uniformly random permutation of the $n$ positions used as the hash sequence, ten
 
 $$\frac{2}{w + 1} \qquad (n \to \infty).$$
 
-A uniformly random permutation models independent, identically distributed hashes without ties.
-
 ## Remarks
 
 The source's claims beyond the statement above. Schleimer, Wilkerson and Aiken state the density for random hashes,
