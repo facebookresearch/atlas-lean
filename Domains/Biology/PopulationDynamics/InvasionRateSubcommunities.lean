@@ -49,8 +49,9 @@ def communityBoundary {n : ℕ} (Y : Type*) (I : Finset (Fin n)) :
     Set ((Fin n → ℝ≥0) × Y) := {z | (∀ i ∉ I, z.1 i = 0) ∧ ∃ i ∈ I, z.1 i = 0}
 
 /-- For a one-step Markov kernel `κ`, the ergodic boundary laws carried by `A` are the extreme
-invariant probability measures giving mass one both to the extinction set (some density zero)
-and to `A`. Concentration here means full mass, not containment of the topological support.
+invariant probability measures giving mass one to the extinction set (some density zero) and
+carried almost everywhere by `A`: its complement is null even if `A` is not measurable. This
+does not require containment of the topological support.
 
 Sources: Hening, Nguyen and Chesson, J. Math. Biol. 82 (2021), §§2.1–2.2, definitions of
 `M`, `M^{I,+}` and `M^{I,∂}`. -/
@@ -58,14 +59,14 @@ def ergodicBoundaryLawsOn {n : ℕ} {Y : Type*} [MeasurableSpace Y]
     (κ : Kernel ((Fin n → ℝ≥0) × Y) ((Fin n → ℝ≥0) × Y))
     (A : Set ((Fin n → ℝ≥0) × Y)) : Set (Measure ((Fin n → ℝ≥0) × Y)) :=
   {μ | μ ∈ ({ν | IsProbabilityMeasure ν ∧ κ.Invariant ν} : Set (Measure _)).extremePoints ℝ≥0 ∧
-    μ {z | ∃ i, z.1 i = 0} = 1 ∧ μ A = 1}
+    μ {z | ∃ i, z.1 i = 0} = 1 ∧ ∀ᵐ z ∂μ, z ∈ A}
 
 /-- For species-specific mean growth observables `g` on the community state, the invasion rate at
 law `μ` is `∫ gᵢ dμ`. For discrete time `gᵢ` is the environmental mean log fitness; for a diffusion
 it is the drift minus half the diagonal environmental variance times the squared noise coefficient.
 This real integral takes Mathlib's default value zero outside its integrability domain.
 
-Sources: Hening, Nguyen and Chesson, J. Math. Biol. 82 (2021), (2.3) and §3.1. -/
+Sources: Hening, Nguyen and Chesson, J. Math. Biol. 82 (2021), (2.3) and §3, p. 21. -/
 noncomputable def invasionRate {ι Z : Type*} [MeasurableSpace Z] (g : ι → Z → ℝ)
     (μ : Measure Z) (i : ι) : ℝ := ∫ z, g i z ∂μ
 
@@ -87,17 +88,17 @@ def passesFiniteMixtureTest {n : ℕ} {Y : Type*} [MeasurableSpace Y]
   A.Nonempty ∧ (∀ μ ∈ convexHull ℝ≥0 A, ∀ i ∉ I, invasionRate g μ i < 0) ∧
     (I.Nonempty → ∀ ν ∈ convexHull ℝ≥0 B, ∃ i ∈ I, 0 < invasionRate g ν i)
 
-/-- For an integrable mean growth observable of each outsider at every ergodic boundary law on
-`I`'s relative interior, the finite-mixture test is equivalent to testing outsider negativity just
-on those ergodic laws. Nonemptiness and the resident test on *every* relative-boundary mixture
-are unchanged; integrability of resident growth is not needed for this equivalence of sign tests.
+/-- For a finite community, testing every outsider for negative growth on all finite mixtures is
+equivalent to testing it on each ergodic boundary law carried by `I`'s relative interior.
+Nonemptiness of the interior-law family and the resident test on *every* relative-boundary
+mixture are unchanged. No integrability premise is necessary: an outsider's strictly negative
+integral cannot be the default zero assigned to a nonintegrable observable.
 
 Sources: derived here from the finite-mixture form of Hening, Nguyen and Chesson,
 J. Math. Biol. 82 (2021), Definition 2.1. -/
 theorem passesFiniteMixtureTest_iff {n : ℕ} {Y : Type*} [MeasurableSpace Y]
     (κ : Kernel ((Fin n → ℝ≥0) × Y) ((Fin n → ℝ≥0) × Y))
-    (g : Fin n → ((Fin n → ℝ≥0) × Y) → ℝ) (I : Finset (Fin n))
-    (hint : ∀ μ ∈ ergodicBoundaryLawsOn κ (communityInterior Y I), ∀ i ∉ I, Integrable (g i) μ) :
+    (g : Fin n → ((Fin n → ℝ≥0) × Y) → ℝ) (I : Finset (Fin n)) :
     passesFiniteMixtureTest κ g I ↔
       (ergodicBoundaryLawsOn κ (communityInterior Y I)).Nonempty ∧
       (∀ μ ∈ ergodicBoundaryLawsOn κ (communityInterior Y I), ∀ i ∉ I, invasionRate g μ i < 0) ∧
@@ -109,7 +110,9 @@ theorem passesFiniteMixtureTest_iff {n : ℕ} {Y : Type*} [MeasurableSpace Y]
   · rintro ⟨ha, hn, hp⟩
     refine ⟨ha, fun μ hm i hi => ?_, hp⟩
     exact (integrable_integral_neg_of_mem_convexHull
-      (fun ν hν => ⟨hint ν hν i hi, hn ν hν i hi⟩) hm).2
+      (fun ν hν => by
+        have hneg : (∫ z, g i z ∂ν) < 0 := hn ν hν i hi
+        exact ⟨Integrable.of_integral_ne_zero hneg.ne, hneg⟩) hm).2
 
 /-- Consider a one-step update `T` drawing an independent environment with probability law `Q`
 from a state with stationary probability law `μ`: the measurable update sends `μ × Q` to `μ`.
@@ -142,7 +145,7 @@ theorem meanLogFitness_eq_zero_of_stationary {Z Ξ : Type*} [MeasurableSpace Z] 
 `σᵢᵢ` times the mean squared noise. For the algebraic identity `μ` need not be stationary or a
 probability, and the real matrix `σ` need not be a covariance matrix.
 
-Sources: Hening, Nguyen and Chesson, J. Math. Biol. 82 (2021), §3.1, the invasion rate before
+Sources: Hening, Nguyen and Chesson, J. Math. Biol. 82 (2021), §3, p. 21, the invasion rate before
 Proposition 3.1; the separated expectation formula follows by linearity. -/
 theorem diffusionInvasionRate_eq {ι Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
     (f g : ι → Z → ℝ) (σ : ι → ι → ℝ) (i : ι)
