@@ -38,15 +38,10 @@ variable {k : Type*} [Field k] {G : Type*} [Group G]
 theorem finrank_map_add_finrank_inf_ker {V W : Type*} [AddCommGroup V] [Module k V]
     [AddCommGroup W] [Module k W] [FiniteDimensional k V] (f : V →ₗ[k] W) (S : Submodule k V) :
     finrank k (S.map f) + finrank k (S ⊓ LinearMap.ker f : Submodule k V) = finrank k S := by
-  have h := LinearMap.finrank_range_add_finrank_ker (f.domRestrict S)
-  rw [LinearMap.range_domRestrict, LinearMap.ker_domRestrict] at h
-  rw [← h]
-  congr 1
-  have e : comap S.subtype (LinearMap.ker f) = comap S.subtype (S ⊓ LinearMap.ker f) := by
-    ext x
-    simp
-  rw [e]
-  exact (comapSubtypeEquivOfLe inf_le_left).finrank_eq.symm
+  have h := LinearMap.lift_rank_map_add_rank_inf_ker f S
+  rw [← Module.finrank_eq_rank, ← Module.finrank_eq_rank, ← Module.finrank_eq_rank] at h
+  simp only [Cardinal.lift_natCast] at h
+  exact_mod_cast h
 
 /-- For subspaces `W ≤ K` of a finite-dimensional space, there are `m = dim K - dim W` vectors of
 `K` which span `K` modulo `W`. -/

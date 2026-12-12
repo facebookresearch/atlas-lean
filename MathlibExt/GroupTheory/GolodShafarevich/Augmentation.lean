@@ -103,7 +103,7 @@ theorem augPow_zero : augPow k G 0 = ⊤ := by
 theorem augPow_succ (n : ℕ) : augPow k G (n + 1) = augIdeal k G * augPow k G n := by
   rw [augPow, augPow, pow_succ', mul_assoc]
 
-theorem le_mul_top (S : Submodule k (MonoidAlgebra k G)) : S ≤ S * ⊤ := fun x hx => by
+private theorem le_mul_top (S : Submodule k (MonoidAlgebra k G)) : S ≤ S * ⊤ := fun x hx => by
   simpa using mul_mem_mul hx (mem_top : (1 : MonoidAlgebra k G) ∈ ⊤)
 
 theorem augIdeal_mul_top : augIdeal k G * ⊤ = augIdeal k G :=
