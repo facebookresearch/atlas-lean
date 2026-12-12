@@ -13,4 +13,4 @@ Let $f : \mathbb{N} \rightharpoonup \mathbb{N}$ be a partial recursive function.
 
 ## Sources
 
-- M. L. Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics in theory of Turing machines", *Annals of Mathematics* 74(3):437–455, 1961, [doi:10.2307/1970290](https://doi.org/10.2307/1970290), Theorem Ia, pp. 449–450 (the two-integer instruction set and the input-output convention $S_1 = 2^x, S_2 = 0 \mapsto S_1 = 2^{f(x)}, S_2 = 0$).
+- M. L. Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics in theory of Turing machines", *Annals of Mathematics* 74(3):437–455, 1961, [doi:10.2307/1970290](https://doi.org/10.2307/1970290), Theorem Ia, p. 449 (the two-integer instruction set and the input-output convention $S_1 = 2^x, S_2 = 0 \mapsto S_1 = 2^{f(x)}, S_2 = 0$).

@@ -17,7 +17,7 @@ Measured by the number of variables in all axioms, three is minimal: no undecida
 
 ## Proof depends on
 
-- [Halting for deterministic two-counter machines is undecidable](../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Reachability from a fixed configuration of a fixed Minsky program is undecidable](../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md)
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Kripke soundness of intuitionistic propositional logic](../intuitionistic-propositional-logic/kripke-soundness-of-ipc.md)
 

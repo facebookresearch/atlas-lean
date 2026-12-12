@@ -14,7 +14,7 @@ The automaton constructed in the proof has neighborhood $\{-1,0,1\}$. The source
 
 ## Proof depends on
 
-- [Halting for deterministic two-counter machines is undecidable](../../counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Every partial recursive function is computed by a two-counter program](../../counter-machines/partial-recursive-functions-are-computed-by-two-counter-programs.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion

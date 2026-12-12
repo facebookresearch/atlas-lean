@@ -23,6 +23,7 @@ Membership in RE: after each round the number of robots is finite, so the system
 ## Proof depends on
 
 - [Halting for deterministic two-counter machines is undecidable](../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Every partial recursive function is computed by a two-counter program](../../equivalence-of-models/counter-machines/partial-recursive-functions-are-computed-by-two-counter-programs.md)
 
 ## Sources
 

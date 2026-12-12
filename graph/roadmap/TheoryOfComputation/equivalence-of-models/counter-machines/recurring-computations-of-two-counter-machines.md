@@ -10,7 +10,8 @@ In particular the problem is undecidable, and it is not even in the arithmetical
 
 ## Proof depends on
 
-- [Halting for deterministic two-counter machines is undecidable](halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Minsky's prime-exponent simulation of k-counter machines by two-counter machines](../../turing-machines/universal-machines/tag-and-counter-universality/minsky-k-counter-to-two-counter-prime-encoding.md)
+- [Simulation of single-tape Turing machines by three-counter and four-counter machines](../../turing-machines/universal-machines/tag-and-counter-universality/minsky-four-counter-tm-simulation.md)
 
 ## Expansion
 

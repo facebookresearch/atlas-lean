@@ -18,7 +18,7 @@ Earlier undecidability results for membership let the size of the correlation gr
 
 ## Proof depends on
 
-- [Halting for deterministic two-counter machines is undecidable](../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Every partial recursive function is computed by a two-counter program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/partial-recursive-functions-are-computed-by-two-counter-programs.md)
 
 ## Expansion
 

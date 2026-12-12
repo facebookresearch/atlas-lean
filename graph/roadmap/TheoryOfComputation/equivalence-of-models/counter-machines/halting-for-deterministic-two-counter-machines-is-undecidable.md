@@ -4,7 +4,7 @@ A deterministic two-counter Minsky machine has a finite set of control states wi
 
 ## Depends on
 
-- [Two-register Minsky programs and finite-run reachability](two-register-minsky-programs-and-reachability.md)
+- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -13,5 +13,5 @@ A deterministic two-counter Minsky machine has a finite set of control states wi
 
 ## Sources
 
-- M. L. Minsky, *Computation: Finite and Infinite Machines*, Prentice-Hall, Englewood Cliffs, NJ, 1967, Chapter 14.
-- R. Niskanen, I. Potapov and J. Reichert, "Undecidability of Two-Dimensional Robot Games", *41st International Symposium on Mathematical Foundations of Computer Science (MFCS 2016)*, LIPIcs 58, article 73, 2016, [doi:10.4230/LIPIcs.MFCS.2016.73](https://doi.org/10.4230/LIPIcs.MFCS.2016.73), §2, pp. 73:3–73:4 (the deterministic machine model, zero-counter initial configuration, and the explicit halting-undecidability statement).
+- M. L. Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics in theory of Turing machines", *Annals of Mathematics* 74(3):437–455, 1961, [doi:10.2307/1970290](https://doi.org/10.2307/1970290), Theorem Ia, p. 449 (two-register universality), and §4.1, pp. 450–452 (the recursively unsolvable blank-input halting problem used with that universality).
+- R. Niskanen, I. Potapov and J. Reichert, "Undecidability of Two-Dimensional Robot Games", *41st International Symposium on Mathematical Foundations of Computer Science (MFCS 2016)*, LIPIcs 58, article 73, 2016, [doi:10.4230/LIPIcs.MFCS.2016.73](https://doi.org/10.4230/LIPIcs.MFCS.2016.73), §2, p. 73:4 (the deterministic two-counter model, zero-counter initial configuration, and recalled halting-undecidability statement).

@@ -31,7 +31,7 @@ per instruction; for example, in the time-bounded case with three clocks $x, y, 
 with $x = 1/(2^{k+c} 3^{k+d})$, $y = 1/2^k$ and $z = 0$, where $c, d$ are the counter values. Achilles simulates the machine by choosing delays, and the tortoise may challenge a step
 by entering a checking component, invoked through a box, that can reach the target exactly when the step was simulated correctly;
 passing variables by value lets the check run without disturbing the simulation, and in the time-bounded cases the encoding is
-arranged so that the delays of successive instructions sum to a bounded total. The machine starts at $(\ell_0, 0, 0)$, and the linked universality theorem states that halting from zero counters is undecidable; a good expansion links a page for the correctness of the checking components. The version read sketches proofs only for the bounded-time cases (Lemmas 1–3 in Section 4) and refers to the authors' full version for cases 1 and 2.
+arranged so that the delays of successive instructions sum to a bounded total. The machine starts at $(\ell_0, 0, 0)$, and the linked theorem states that halting from zero counters is undecidable; a good expansion links a page for the correctness of the checking components. The version read sketches proofs only for the bounded-time cases (Lemmas 1–3 in Section 4) and refers to the authors' full version for cases 1 and 2.
 
 ## Sources
 

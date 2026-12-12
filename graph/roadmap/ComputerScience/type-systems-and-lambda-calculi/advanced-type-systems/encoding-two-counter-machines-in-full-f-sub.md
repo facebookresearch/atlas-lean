@@ -19,7 +19,7 @@ $\langle \rho'_1[\vec\rho/\vec x], \dots, \rho'_w[\vec\rho/\vec x] \rangle$, and
 
 ## Depends on
 
-- [Halting for deterministic two-counter machines is undecidable](../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 
 ## Sources
 
