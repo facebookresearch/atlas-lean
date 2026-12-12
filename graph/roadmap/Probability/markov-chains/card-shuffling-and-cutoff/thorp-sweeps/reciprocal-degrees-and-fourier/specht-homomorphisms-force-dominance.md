@@ -1,6 +1,6 @@
 # A Specht homomorphism into a permutation module forces dominance
 
-Let $\lambda,\mu\vdash n$. If there is a nonzero $S_n$-module homomorphism
+Let $\lambda,\mu\vdash n$. If there is a nonzero $S_n$-module homomorphism from the complex Specht module to the complex permutation module,
 
 $$S^\lambda\longrightarrow M^\mu,$$
 

@@ -11,6 +11,7 @@ is the number of standard tableaux of shape $\lambda$.
 - [Character of a representation](../../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
 - [Polytabloid](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/polytabloid.md)
 - [Specht](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht.md)
+- [Standard Young tableau (zero-based indexing)](../../../../../Combinatorics/catalan-numbers-lattice-paths/motzkin-numbers/humps-and-peaks-in-motzkin-paths/is-standard-young-tableau.md)
 
 ## Proof depends on
 
