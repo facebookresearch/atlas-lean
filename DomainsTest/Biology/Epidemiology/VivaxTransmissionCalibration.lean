@@ -110,6 +110,30 @@ example : calibratedPrevalence ⟨2, 0, 1 / 2, 3 / 4, -1⟩ 1 2 = 1 / 4 ∧
     (calibrationPoly ⟨2, 0, 1 / 2, 3 / 4, -1⟩ (1 / 4) 0).eval (8 / 3) = 0 := by
   norm_num [calibratedPrevalence, calibrationPoly]
 
+/-! ### Uniqueness fails for nonnegative rates without sign conditions on the state
+
+With $r = f = \rho = 1$, $\gamma_L = \alpha = \beta = 0$, $h = 3/4$ and $p = 0$, both
+$\lambda = 0$ with the state $(3/4, 0, 3/4, -1/2)$ and $\lambda = 8/3$ with the state
+$(3/4, 0, 1/4, 0)$ are calibrated equilibria. -/
+
+private noncomputable def θ₄ : Params := ⟨1, 0, 1, 0, 0⟩
+
+example : IsCalibratedEquilibrium θ₄ 1 (3 / 4) 0 0 0 ⟨3 / 4, 0, 3 / 4, -1 / 2⟩ where
+  isEquilibrium := by
+    simp only [IsEquilibrium, field, force, State.infected, θ₄, State.mk.injEq]
+    norm_num
+  total_eq_one := by norm_num [State.total]
+  observedIncidence_eq := by norm_num [observedIncidence, force, State.infected, θ₄]
+  imported_eq := by norm_num
+
+example : IsCalibratedEquilibrium θ₄ 1 (3 / 4) 0 (8 / 3) 0 ⟨3 / 4, 0, 1 / 4, 0⟩ where
+  isEquilibrium := by
+    simp only [IsEquilibrium, field, force, State.infected, θ₄, State.mk.injEq]
+    norm_num
+  total_eq_one := by norm_num [State.total]
+  observedIncidence_eq := by norm_num [observedIncidence, force, State.infected, θ₄]
+  imported_eq := by norm_num
+
 /-! ### The next-generation matrices linearize the model at the disease-free state
 
 Without importation, along the direction $y = (y_0, y_1, y_2)$ of $(I_L, I_0, S_L)$ from the
