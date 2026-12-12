@@ -42,4 +42,4 @@ particular $h_2(P) \ge 0$.
   <https://doi.org/10.24033/bsmf.2623>, §2.3.4, p. 30: the $\ell^2$-logarithmic Weil height of a
   point of $\mathbb{P}^N(\overline{\mathbb{Q}})$, defined with the hermitian $\ell^2$ norms at the
   infinite places, as the height with respect to $\mathcal{O}(1)$ with the Fubini–Study metric;
-  arXiv:0907.1458.
+  arXiv:0907.1458. (not read; unverified)
