@@ -6,6 +6,10 @@ A *learning algorithm* is an algorithm, possibly randomized, that receives numer
 
 Running times are analyzed asymptotically, ignoring constant factors, so that the analysis does not depend on the machine that implements the abstract model.
 
+## Depends on
+
+None.
+
 ## Background
 
 - [Probabilistic polynomial-time Turing machines](../../../cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md): a precise machine model for randomized algorithms and their running time.
