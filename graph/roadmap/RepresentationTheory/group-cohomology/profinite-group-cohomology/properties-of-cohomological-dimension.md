@@ -34,7 +34,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Shapiro's lemma for profinite groups](discrete-coefficients/shapiro-s-lemma.md), for (3.3.5)
+- [Shapiro's lemma for profinite groups](discrete-coefficients/induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md), for (3.3.5)
 - [Corestriction after restriction](discrete-coefficients/change-of-group/corestriction-after-restriction.md),
   for the injectivity of restriction to subgroups of index prime to $p$
 - [The Hochschild–Serre spectral sequence](discrete-coefficients/hochschild-serre-spectral-sequence.md), for (3.3.8)
