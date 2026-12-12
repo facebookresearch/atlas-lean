@@ -6,6 +6,10 @@ Let $G$, $c$, the equation of state $p$ in the class $\mathcal E$ (so with $n\,p
 
 **Statement.** $R_* < \infty$.
 
+## Remarks
+
+The low-density condition is $\gamma_1 > 4/3$, that is, polytropic index below $3$ near the surface. The Newtonian finite-radius criterion for polytropes, index below $5$, is not what that source proves in general relativity, and this page does not claim it.
+
 ## Depends on
 
 - [Regular-centre solutions of the Tolman–Oppenheimer–Volkoff equations](regular-centre-solution-of-the-tov-equations.md)
