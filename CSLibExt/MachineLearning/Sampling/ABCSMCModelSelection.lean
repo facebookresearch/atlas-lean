@@ -317,7 +317,7 @@ theorem Perturbation.lintegral_density {M : Type*} {Θ I : M → Type*} [Fintype
     (hk : ∀ m i, (K m) (Q.parameter m i) = (ρ m).withDensity
       fun θ ↦ (Q.parameterKernel m (Q.parameter m i) θ : ℝ≥0∞)) :
     (∫⁻ x, (Q.density x : ℝ≥0∞) ∂(Measure.sum fun m ↦ (ρ m).map (Sigma.mk m))) = 1 := by
-  letI := Q.isProbabilityMeasure_proposalMeasure K hpos hrow hlive
+  have := Q.isProbabilityMeasure_proposalMeasure K hpos hrow hlive
   have h := congrArg (fun μ : Measure (Sigma Θ) ↦ μ Set.univ)
     (Q.withDensity_eq_proposalMeasure ρ K hm hk)
   simpa only [withDensity_apply _ .univ, Measure.restrict_univ, measure_univ] using h

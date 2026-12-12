@@ -20,9 +20,8 @@ noncomputable section
 private def move : Perturbation (fun _ : Fin 2 ↦ Fin 2) (fun _ ↦ Fin 2) where
   weight m i := if m = 0 then (if i = 0 then 1 else 3) else (if i = 0 then 4 else 0)
   parameter _ i := i
-  modelKernel k m :=
-    let atZero : ℝ≥0 := if k = 0 then 1 / 3 else 3 / 4
-    if m = 0 then atZero else 1 - atZero
+  modelKernel k m := if k = 0 then (if m = 0 then 1 / 3 else 2 / 3)
+    else (if m = 0 then 3 / 4 else 1 / 4)
   parameterKernel _ i θ := if θ = i then 1 / 4 else 3 / 4
 
 private def prior (m : Fin 2) : ℝ≥0 := if m = 0 then 1 / 3 else 2 / 3
