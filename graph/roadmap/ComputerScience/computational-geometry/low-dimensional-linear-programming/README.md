@@ -8,7 +8,7 @@ Randomized incremental algorithms for linear programming in fixed dimension and 
 - [Structure of the minimum enclosing disk](structure-of-the-minimum-enclosing-disk.md)
 - [A point outside the current disk lies on the new boundary](a-point-outside-the-current-disk-lies-on-the-new-boundary.md)
 - [A constrained smallest disk is determined by at most three points](a-constrained-smallest-disk-is-determined-by-few-points.md)
-- [Smallest enclosing disk in expected linear time](smallest-enclosing-disk-in-expected-linear-time.md)
+- [Smallest enclosing disk in expected linear time](randomized-incremental-smallest-enclosing-disk.md)
 - [The optimum changes with probability at most d/i](the-optimum-changes-with-probability-at-most-d-over-i.md)
 - [Violator space](violator-space.md)
 - [Monotonicity](monotonicity.md)
