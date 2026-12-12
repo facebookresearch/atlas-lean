@@ -17,7 +17,6 @@ Apply the displayed bound to a perfect-complete binary three-query PCP for $\mat
 ## Depends on
 
 - [One-round oracularization of a three-query PCP](one-round-oracularization-of-three-query-pcp.md)
-- [Perfect-complete three-query PCPs for $\mathrm{NEXP}$](perfect-complete-three-query-pcps-for-nexp.md)
 - [Two-prover one-round game and its value](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
