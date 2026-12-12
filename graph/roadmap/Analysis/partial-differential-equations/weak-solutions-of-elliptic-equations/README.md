@@ -37,6 +37,7 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 - [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](weak-h10.md)
 - [Weak solutions of steady diffusion on (0, 1) exist and are unique](weak-diffusion-exists-unique.md)
 - [Integration by parts of a primitive against a function of H¹₀(0, 1)](weak-diffusion-ibp.md)
+- [Nonlocal vector calculus and peridynamics](nonlocal-vector-calculus-and-peridynamics/README.md)
 
 - [Elliptic Fredholm theory, maximum principles, regularity and nonlinear problems](elliptic-fredholm-regularity-and-maximum-principles/README.md)
 
