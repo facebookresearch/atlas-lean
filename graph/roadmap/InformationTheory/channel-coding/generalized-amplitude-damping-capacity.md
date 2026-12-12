@@ -22,7 +22,9 @@ The classical capacity is $\chi_1$ bits per use. Here capacity is the supremum o
 
 ## Depends on
 
-- [Generalized amplitude-damping Kraus channel and finite codes](generalized-amplitude-damping-model.md)
+- [Generalized amplitude-damping channel on $n$ qubits](generalized-amplitude-damping-model.md)
+- [Holevo](../../QuantumInformation/quantum-operations/generalized-amplitude-damping/holevo.md)
+- [Capacity](../../QuantumInformation/quantum-operations/generalized-amplitude-damping/capacity.md)
 
 ## Proof depends on
 
