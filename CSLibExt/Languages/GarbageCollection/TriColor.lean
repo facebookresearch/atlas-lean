@@ -13,24 +13,24 @@ public import CSLibExt.Languages.IMP.HeapGraph.Observable
 /-!
 # Tri-color marking and its invariants
 
-A tri-color collection state combines a heap graph, its free-list membership, a color for every
-address, and the edge most recently redirected by the mutator. The mutator redirects one outgoing
-edge of a reachable node toward an already reachable node. The collector alternates marking and
-appending phases: color-only steps do not change the free list or heap shape, while an append step
-adds a white node to the free list and redirects its outgoing edges to NIL or free nodes.
+A tri-color collection state combines a heap graph, its free-list special roots, a distinguished
+NIL node, a color for every address, and the edge most recently redirected by the mutator. Free-list
+membership is part of the graph: a node is free when it is reachable from a free-list special root
+and is neither NIL nor a special root itself. The mutator redirects one outgoing edge of a reachable
+node toward an already reachable node, which can add or remove nodes from the free list. The
+collector alternates marking and appending phases.
 
 White cells have not been discovered, gray cells carry an outstanding marking obligation, and black
 cells have been scanned, so their successors have been shaded. Shading changes white to gray and
-leaves gray and black unchanged. During a marking phase colors only become darker; an all-white
-initial state and whitening black nodes during appending ensure that marking starts with no black
-nodes.
+leaves gray and black unchanged. During a marking phase colors only become darker. Every collection
+run starts all-white with no last mutator edge.
 
 The strong tricolor invariant (`StrongTricolorInvariant`) excludes edges from black cells to white
 cells. A propagation path starts at a gray cell and follows edges whose targets are white; the
 propagation invariant (`PropagationInvariant`) requires such a path to every reachable white cell.
 The last-edge invariant (`LastEdgeInvariant`) allows a black-to-white edge only when it is the edge
-recorded by the last mutator redirection. These are P1, P2, and P3 of Dijkstra et al. `CC1`
-and `CC2` state the two cooperation criteria on collection runs.
+recorded by the last mutator redirection. These are P1, P2, and P3 of Dijkstra et al. `CC1` and
+`CC2` state the two cooperation criteria on collection runs.
 
 ## References
 
@@ -79,17 +79,17 @@ theorem le_shade (c : MarkColor) : c ≤ c.shade := by
 
 end MarkColor
 
-/-- **Tri-color collection state.** A heap graph together with its cell colors, free-list
-membership, distinguished NIL address, and the edge most recently redirected by the mutator. Colors
-outside `heap.cells` are ignored. The free-list and NIL consistency conditions are stated separately
-by `FreeListReachable`. -/
+/-- **Tri-color collection state.** A heap graph together with free-list special roots, a
+distinguished NIL address, cell colors, and the edge most recently redirected by the mutator. Colors
+outside `heap.cells` are ignored. `WellFormed` states the special-root and NIL conditions, while
+`OnFreeList` derives free-list membership from the graph. -/
 structure TriColorState (Addr : Type*) where
   /-- The current heap shape and roots. -/
   heap : HeapGraph Addr
   /-- The color of each address; only allocated addresses participate in the invariants. -/
   color : Addr → MarkColor
-  /-- Addresses currently on the free list. -/
-  free : Set Addr
+  /-- The special roots from which the free list is reachable. -/
+  freeRoots : Set Addr
   /-- The distinguished NIL address. -/
   nil : Addr
   /-- The source and target of the edge most recently redirected by the mutator, if any. -/
@@ -103,16 +103,29 @@ def SameNodesAndRoots {Addr : Type*} (H H' : HeapGraph Addr) : Prop :=
 def SameHeapShape {Addr : Type*} (H H' : HeapGraph Addr) : Prop :=
   ∀ a b, H.PointsTo a b ↔ H'.PointsTo a b
 
-/-- Every free-list address is reachable, as when the free list is linked from special roots. -/
-def FreeListReachable {Addr : Type*} (s : TriColorState Addr) : Prop :=
-  ∀ a, a ∈ s.free → s.heap.ReachableAddr a
+/-- An address is reachable from one of the free-list special roots. -/
+def ReachableFromFreeRoot {Addr : Type*} (s : TriColorState Addr) (a : Addr) : Prop :=
+  ∃ r, r ∈ s.freeRoots ∧ Relation.ReflTransGen s.heap.PointsTo r a
 
-/-- Every allocated cell is initially white. -/
+/-- Graph-derived free-list membership. A free node is reachable from a free-list special root and
+is neither NIL nor one of the special roots themselves. -/
+def OnFreeList {Addr : Type*} (s : TriColorState Addr) (a : Addr) : Prop :=
+  ReachableFromFreeRoot s a ∧ a ≠ s.nil ∧ a ∉ s.freeRoots
+
+/-- The structural conditions of the collection model. NIL is an allocated root whose only pointer
+is its self-loop. Every free-list special root is a heap root, and NIL is distinct from those roots.
+Together with `OnFreeList`, this makes NIL and the graph-derived free nodes reachable from the
+special roots. -/
+def WellFormed {Addr : Type*} (s : TriColorState Addr) : Prop :=
+  s.heap.IsRoot s.nil ∧ s.nil ∉ s.freeRoots ∧
+    (∀ r, r ∈ s.freeRoots → s.heap.IsRoot r) ∧
+    ∀ b, s.heap.PointsTo s.nil b ↔ b = s.nil
+
+/-- Every allocated cell is white. -/
 def AllWhite {Addr : Type*} (s : TriColorState Addr) : Prop :=
   ∀ a ∈ s.heap.cells, s.color a = .white
 
-/-- No allocated cell is black. In particular, whitening black cells during appending establishes
-this condition for the next marking phase. -/
+/-- No allocated cell is black. -/
 def NoBlack {Addr : Type*} (s : TriColorState Addr) : Prop :=
   ∀ a ∈ s.heap.cells, s.color a ≠ .black
 
@@ -185,26 +198,31 @@ def MutatorRedirect {Addr : Type*} (H H' : HeapGraph Addr)
       (a = source ∧ b = newTarget) ∨
         (H.PointsTo a b ∧ ¬(a = source ∧ b = oldTarget))
 
-/-- A mutator step redirects one edge, leaves the free list and NIL unchanged, and records the new
-edge as the most recent mutator redirection. A concrete collector may additionally constrain the
-color update, for example by shading a target atomically with the redirection. -/
+/-- A mutator step redirects one edge, leaves the free-list special roots and NIL unchanged, and
+records the new edge as the most recent mutator redirection. Because free-list membership is derived
+from the heap graph, this redirection may add or remove free nodes. A concrete mutator may
+additionally constrain the color update, for example by shading a target atomically. -/
 def MutatorStep {Addr : Type*} (before after : TriColorState Addr)
     (source oldTarget newTarget : Addr) : Prop :=
   MutatorRedirect before.heap after.heap source oldTarget newTarget ∧
-    after.free = before.free ∧ after.nil = before.nil ∧
+    after.freeRoots = before.freeRoots ∧ after.nil = before.nil ∧
     after.lastMutatorEdge = some (source, newTarget)
 
-/-- Appending a white allocated node to the free list. Nodes and roots are unchanged, the
-free-list membership gains the node, the node becomes reachable through the free list, and every
-pointer out of it leads only to NIL or a free node. Appending may redirect heap edges in order to
-establish those conditions. -/
+/-- Appending a white allocated node to the graph-derived free list. The resulting state is
+well-formed, the node is free, and every node reached by a nonempty path from it is NIL or free.
+Edges out of ordinary live nodes are unchanged; only the appended node, existing free nodes, and
+free-list special roots may have their outgoing edges redirected to link the node into the list. -/
 def AppendStep {Addr : Type*} (before after : TriColorState Addr) (node : Addr) : Prop :=
-  node ∈ before.heap.cells ∧ before.color node = .white ∧
+  WellFormed before ∧ WellFormed after ∧
+    node ∈ before.heap.cells ∧ before.color node = .white ∧
     SameNodesAndRoots before.heap after.heap ∧
-    after.free = Set.insert node before.free ∧ after.nil = before.nil ∧
+    after.freeRoots = before.freeRoots ∧ after.nil = before.nil ∧
     after.color = before.color ∧ after.lastMutatorEdge = before.lastMutatorEdge ∧
-    after.heap.ReachableAddr node ∧
-    ∀ b, after.heap.PointsTo node b → b = after.nil ∨ b ∈ after.free
+    OnFreeList after node ∧
+    (∀ b, Relation.TransGen after.heap.PointsTo node b →
+      b = after.nil ∨ OnFreeList after b) ∧
+    ∀ a b, a ≠ node → ¬OnFreeList before a → a ∉ before.freeRoots →
+      (after.heap.PointsTo a b ↔ before.heap.PointsTo a b)
 
 /-- The two phases repeatedly executed by the collector. -/
 inductive CollectorPhase where
@@ -213,7 +231,7 @@ inductive CollectorPhase where
   deriving DecidableEq, Repr
 
 /-- Atomic actions recorded by a collection run. A general collector step may change colors; CC2
-constrains it not to change the heap shape or free list. -/
+constrains it not to change the heap shape. -/
 inductive CollectionAction (Addr : Type*) where
   | mutatorRedirect (source oldTarget newTarget : Addr)
   | collectorStep
@@ -222,29 +240,37 @@ inductive CollectionAction (Addr : Type*) where
 namespace CollectionAction
 
 /-- The state transition denoted by an action. The unrestricted collector step keeps nodes, roots,
-NIL, and the most recent mutator edge fixed; CC2 supplies its shape and free-list restrictions. -/
+free-list special roots, NIL, and the most recent mutator edge fixed; CC2 supplies its shape
+restriction. -/
 def Holds {Addr : Type*} : CollectionAction Addr → TriColorState Addr → TriColorState Addr → Prop
   | .mutatorRedirect source oldTarget newTarget, before, after =>
       MutatorStep before after source oldTarget newTarget
   | .collectorStep, before, after =>
-      SameNodesAndRoots before.heap after.heap ∧ after.nil = before.nil ∧
-        after.lastMutatorEdge = before.lastMutatorEdge
+      SameNodesAndRoots before.heap after.heap ∧ after.freeRoots = before.freeRoots ∧
+        after.nil = before.nil ∧ after.lastMutatorEdge = before.lastMutatorEdge
   | .collectorAppend node, before, after => AppendStep before after node
 
 end CollectionAction
 
-/-- A run records every state, collector phase, and atomic action. Appending actions occur only
-in an appending phase; mutator steps may interleave with either collector phase. -/
+/-- A run records every well-formed state, collector phase, and atomic action. Appending actions
+occur only in an appending phase; mutator steps may interleave with either collector phase. -/
 structure CollectionRun (Addr : Type*) where
+  /-- The collection state before each atomic action. -/
   state : Nat → TriColorState Addr
+  /-- The collector phase during each atomic action. -/
   phase : Nat → CollectorPhase
+  /-- The atomic action at each step. -/
   action : Nat → CollectionAction Addr
+  /-- Every state satisfies the free-root and NIL conditions. -/
+  wellFormed : ∀ n, WellFormed (state n)
+  /-- Each action relates its adjacent states according to its action semantics. -/
   step_holds : ∀ n, (action n).Holds (state n) (state (n + 1))
+  /-- Appending is a collector action of the appending phase. -/
   append_during_phase : ∀ n node, action n = .collectorAppend node → phase n = .appending
 
-/-- The run starts from an all-white marking. -/
+/-- The run starts with every allocated cell white and with no previous mutator edge. -/
 def StartsAllWhite {Addr : Type*} (run : CollectionRun Addr) : Prop :=
-  AllWhite (run.state 0)
+  AllWhite (run.state 0) ∧ (run.state 0).lastMutatorEdge = none
 
 /-- An appending phase begins at step `n`. -/
 def BeginsAppending {Addr : Type*} (run : CollectionRun Addr) (n : Nat) : Prop :=
@@ -270,15 +296,13 @@ def CC1 {Addr : Type*} (run : CollectionRun Addr) : Prop :=
       FirstAppendingEnd run (currentEnd + 1) nextEnd ∧
       ∃ k, n ≤ k ∧ k ≤ nextEnd ∧ run.action k = .collectorAppend a
 
-/-- **CC2.** A collector step other than appending changes neither heap shape nor free-list
-membership, while every collector append acts on a garbage node. Together with `CollectionRun`'s
-action semantics, appending a garbage node is the collector's only modification of the graph. -/
+/-- **CC2.** Every ordinary collector step preserves the heap shape, while every collector append
+acts on a garbage node and satisfies `AppendStep` through the run's action semantics. Thus appending
+a garbage node to the free list is the collector's only modification of the graph. -/
 def CC2 {Addr : Type*} (run : CollectionRun Addr) : Prop :=
   ∀ n, match run.action n with
     | .mutatorRedirect _ _ _ => True
-    | .collectorStep =>
-        SameHeapShape (run.state n).heap (run.state (n + 1)).heap ∧
-          (run.state (n + 1)).free = (run.state n).free
+    | .collectorStep => SameHeapShape (run.state n).heap (run.state (n + 1)).heap
     | .collectorAppend node => ¬(run.state n).heap.ReachableAddr node
 
 end Cslib.GarbageCollection

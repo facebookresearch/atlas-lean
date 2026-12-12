@@ -13,8 +13,9 @@ public import CSLibExt.Languages.GarbageCollection.TriColor
 /-!
 # Tests for tri-color marking and collection runs
 
-Concrete heaps check propagation paths, P1–P3, monotone darkening, a mutator redirection, an
-appending step, the all-white initial condition, and the cooperation criteria CC1 and CC2.
+Concrete heaps check propagation paths, P1–P3, monotone darkening, a mutator redirection, a
+graph-derived free list and append, rejection of an append that rewires live data, the all-white
+initial condition, and the cooperation criteria CC1 and CC2.
 -/
 
 @[expose] public section
@@ -60,7 +61,7 @@ private theorem chain_reachable_two : chainHeap.ReachableAddr 2 :=
 private def allWhiteState : TriColorState Nat where
   heap := chainHeap
   color := fun _ => .white
-  free := ∅
+  freeRoots := ∅
   nil := 0
   lastMutatorEdge := none
 
@@ -70,11 +71,11 @@ private def propagationColor (a : Nat) : MarkColor :=
 private def propagationState : TriColorState Nat where
   heap := chainHeap
   color := propagationColor
-  free := ∅
+  freeRoots := ∅
   nil := 0
   lastMutatorEdge := none
 
-/-- The explicit initial marking is all white and contains no black cell. -/
+/-- The explicit marking is all white and contains no black cell. -/
 example : AllWhite allWhiteState ∧ NoBlack allWhiteState := by
   constructor
   · intro a ha
@@ -125,7 +126,7 @@ private def lastEdgeColor (a : Nat) : MarkColor :=
 private def lastEdgeState : TriColorState Nat where
   heap := chainHeap
   color := lastEdgeColor
-  free := ∅
+  freeRoots := ∅
   nil := 0
   lastMutatorEdge := some (0, 1)
 
@@ -172,7 +173,7 @@ private theorem redirected_pointsTo_iff (a b : Nat) :
 private def redirectedState : TriColorState Nat where
   heap := redirectedHeap
   color := fun _ => .white
-  free := ∅
+  freeRoots := ∅
   nil := 0
   lastMutatorEdge := some (0, 2)
 
@@ -186,107 +187,254 @@ example : MutatorStep allWhiteState redirectedState 0 1 2 := by
     (a = 0 ∧ b = 2) ∨ (chainHeap.PointsTo a b ∧ ¬(a = 0 ∧ b = 1))
   rw [redirected_pointsTo_iff, chain_pointsTo_iff]
 
-/-! ### Appending a garbage node -/
+/-! ### A graph-derived free list and appending -/
 
-private def appendCells : Finset Nat := {0, 1}
+private def appendCells : Finset Nat := {0, 1, 2, 3, 4}
 
-private def appendBeforeHeap : HeapGraph Nat :=
-  ⟨appendCells, ⟨fun _ _ => False⟩, {a | a.val = 0}⟩
+private abbrev appendRoots (a : Nat) : Prop :=
+  a = 0 ∨ a = 1 ∨ a = 2
+
+private abbrev appendBeforeEdge (a b : Nat) : Prop :=
+  (a = 0 ∧ b = 0) ∨ (a = 1 ∧ b = 0) ∨ (a = 2 ∧ b = 3)
 
 private abbrev appendAfterEdge (a b : Nat) : Prop :=
-  (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0)
+  (a = 0 ∧ b = 0) ∨ (a = 1 ∧ b = 4) ∨ (a = 4 ∧ b = 0) ∨ (a = 2 ∧ b = 3)
+
+private abbrev appendBadEdge (a b : Nat) : Prop :=
+  (a = 0 ∧ b = 0) ∨ (a = 1 ∧ b = 4) ∨ (a = 4 ∧ b = 0) ∨ (a = 2 ∧ b = 0)
+
+private def appendBeforeHeap : HeapGraph Nat :=
+  ⟨appendCells, ⟨fun a b => appendBeforeEdge a.val b.val⟩, {a | appendRoots a.val}⟩
 
 private def appendAfterHeap : HeapGraph Nat :=
-  ⟨appendCells, ⟨fun a b => appendAfterEdge a.val b.val⟩, {a | a.val = 0}⟩
+  ⟨appendCells, ⟨fun a b => appendAfterEdge a.val b.val⟩, {a | appendRoots a.val}⟩
+
+private def appendBadHeap : HeapGraph Nat :=
+  ⟨appendCells, ⟨fun a b => appendBadEdge a.val b.val⟩, {a | appendRoots a.val}⟩
 
 private theorem appendBefore_pointsTo_iff (a b : Nat) :
-    appendBeforeHeap.PointsTo a b ↔ False := by
+    appendBeforeHeap.PointsTo a b ↔ appendBeforeEdge a b := by
   constructor
   · rintro ⟨_, _, h⟩
     exact h
-  · intro h
-    exact h.elim
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact ⟨by decide, by decide, Or.inl ⟨rfl, rfl⟩⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩
 
 private theorem appendAfter_pointsTo_iff (a b : Nat) :
     appendAfterHeap.PointsTo a b ↔ appendAfterEdge a b := by
   constructor
   · rintro ⟨_, _, h⟩
     exact h
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · exact ⟨by decide, by decide, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨by decide, by decide, Or.inr ⟨rfl, rfl⟩⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))⟩
 
-private theorem appendBefore_isRoot_iff (a : Nat) : appendBeforeHeap.IsRoot a ↔ a = 0 := by
+private theorem appendBad_pointsTo_iff (a b : Nat) :
+    appendBadHeap.PointsTo a b ↔ appendBadEdge a b := by
+  constructor
+  · rintro ⟨_, _, h⟩
+    exact h
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact ⟨by decide, by decide, Or.inl ⟨rfl, rfl⟩⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩
+    · exact ⟨by decide, by decide, Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))⟩
+
+private theorem appendBefore_isRoot_iff (a : Nat) :
+    appendBeforeHeap.IsRoot a ↔ appendRoots a := by
   constructor
   · rintro ⟨_, h⟩
     exact h
-  · rintro rfl
-    exact ⟨by decide, rfl⟩
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by decide, Or.inl rfl⟩
+    · exact ⟨by decide, Or.inr (Or.inl rfl)⟩
+    · exact ⟨by decide, Or.inr (Or.inr rfl)⟩
 
-private theorem appendAfter_isRoot_iff (a : Nat) : appendAfterHeap.IsRoot a ↔ a = 0 := by
+private theorem appendAfter_isRoot_iff (a : Nat) :
+    appendAfterHeap.IsRoot a ↔ appendRoots a := by
   constructor
   · rintro ⟨_, h⟩
     exact h
-  · rintro rfl
-    exact ⟨by decide, rfl⟩
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by decide, Or.inl rfl⟩
+    · exact ⟨by decide, Or.inr (Or.inl rfl)⟩
+    · exact ⟨by decide, Or.inr (Or.inr rfl)⟩
 
-private theorem appendBefore_reachable_zero : appendBeforeHeap.ReachableAddr 0 :=
-  HeapGraph.IsRoot.reachableAddr (appendBefore_isRoot_iff 0 |>.mpr rfl)
+private theorem appendBad_isRoot_iff (a : Nat) : appendBadHeap.IsRoot a ↔ appendRoots a := by
+  constructor
+  · rintro ⟨_, h⟩
+    exact h
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨by decide, Or.inl rfl⟩
+    · exact ⟨by decide, Or.inr (Or.inl rfl)⟩
+    · exact ⟨by decide, Or.inr (Or.inr rfl)⟩
 
-private theorem appendBefore_not_reachable_one : ¬appendBeforeHeap.ReachableAddr 1 := by
-  rw [HeapGraph.reachableAddr_iff_reflTransGen]
-  rintro ⟨r, hr, path⟩
-  have hr0 : r = 0 := (appendBefore_isRoot_iff r).mp hr
-  subst r
-  cases path with
-  | tail _ edge => exact (appendBefore_pointsTo_iff _ _).mp edge
-
-private theorem appendAfter_reachable_zero : appendAfterHeap.ReachableAddr 0 :=
-  HeapGraph.IsRoot.reachableAddr (appendAfter_isRoot_iff 0 |>.mpr rfl)
-
-private theorem appendAfter_reachable_one : appendAfterHeap.ReachableAddr 1 :=
-  appendAfter_reachable_zero.pointsTo
-    ((appendAfter_pointsTo_iff 0 1).mpr (Or.inl ⟨rfl, rfl⟩))
+private def freeRoots : Set Nat := {1}
 
 private def appendBefore : TriColorState Nat where
   heap := appendBeforeHeap
   color := fun _ => .white
-  free := ∅
+  freeRoots := freeRoots
   nil := 0
   lastMutatorEdge := none
 
 private def appendAfter : TriColorState Nat where
   heap := appendAfterHeap
   color := fun _ => .white
-  free := Set.insert 1 ∅
+  freeRoots := freeRoots
   nil := 0
   lastMutatorEdge := none
 
-private theorem append_one : AppendStep appendBefore appendAfter 1 := by
-  refine ⟨by decide, rfl, ⟨rfl, fun _ => Iff.rfl⟩, rfl, rfl, rfl, rfl,
-    appendAfter_reachable_one, ?_⟩
-  intro b hb
-  rcases (appendAfter_pointsTo_iff 1 b).mp hb with h | h
-  · exact (Nat.one_ne_zero h.1).elim
-  · exact Or.inl h.2
+private def appendBad : TriColorState Nat where
+  heap := appendBadHeap
+  color := fun _ => .white
+  freeRoots := freeRoots
+  nil := 0
+  lastMutatorEdge := none
 
-/-- Appending the white garbage node `1` adds it to the free list, makes it reachable from the free
-root, and leaves only its edge to NIL. -/
-example : AppendStep appendBefore appendAfter 1 := append_one
+private theorem appendBefore_wellFormed : WellFormed appendBefore := by
+  refine ⟨(appendBefore_isRoot_iff 0).mpr (Or.inl rfl), by simp [appendBefore, freeRoots],
+    ?_, ?_⟩
+  · intro r hr
+    have hr1 : r = 1 := by simpa [appendBefore, freeRoots] using hr
+    subst r
+    exact (appendBefore_isRoot_iff 1).mpr (Or.inr (Or.inl rfl))
+  · intro b
+    change appendBeforeHeap.PointsTo 0 b ↔ b = 0
+    rw [appendBefore_pointsTo_iff]
+    aesop
 
-/-- Free-list membership in the appended state is reachable from a root. -/
-example : FreeListReachable appendAfter := by
-  intro a ha
-  have ha1 : a = 1 := by
-    change a = 1 ∨ a ∈ (∅ : Set Nat) at ha
-    exact ha.resolve_right (Set.notMem_empty a)
-  subst a
-  exact appendAfter_reachable_one
+private theorem appendAfter_wellFormed : WellFormed appendAfter := by
+  refine ⟨(appendAfter_isRoot_iff 0).mpr (Or.inl rfl), by simp [appendAfter, freeRoots],
+    ?_, ?_⟩
+  · intro r hr
+    have hr1 : r = 1 := by simpa [appendAfter, freeRoots] using hr
+    subst r
+    exact (appendAfter_isRoot_iff 1).mpr (Or.inr (Or.inl rfl))
+  · intro b
+    change appendAfterHeap.PointsTo 0 b ↔ b = 0
+    rw [appendAfter_pointsTo_iff]
+    aesop
+
+private theorem appendBad_wellFormed : WellFormed appendBad := by
+  refine ⟨(appendBad_isRoot_iff 0).mpr (Or.inl rfl), by simp [appendBad, freeRoots], ?_, ?_⟩
+  · intro r hr
+    have hr1 : r = 1 := by simpa [appendBad, freeRoots] using hr
+    subst r
+    exact (appendBad_isRoot_iff 1).mpr (Or.inr (Or.inl rfl))
+  · intro b
+    change appendBadHeap.PointsTo 0 b ↔ b = 0
+    rw [appendBad_pointsTo_iff]
+    aesop
+
+private theorem appendBefore_reachable_zero : appendBeforeHeap.ReachableAddr 0 :=
+  HeapGraph.IsRoot.reachableAddr (appendBefore_isRoot_iff 0 |>.mpr (Or.inl rfl))
+
+private theorem appendBefore_reachable_one : appendBeforeHeap.ReachableAddr 1 :=
+  HeapGraph.IsRoot.reachableAddr (appendBefore_isRoot_iff 1 |>.mpr (Or.inr (Or.inl rfl)))
+
+private theorem appendBefore_reachable_two : appendBeforeHeap.ReachableAddr 2 :=
+  HeapGraph.IsRoot.reachableAddr (appendBefore_isRoot_iff 2 |>.mpr (Or.inr (Or.inr rfl)))
+
+private theorem appendBefore_reachable_three : appendBeforeHeap.ReachableAddr 3 :=
+  appendBefore_reachable_two.pointsTo
+    ((appendBefore_pointsTo_iff 2 3).mpr (Or.inr (Or.inr ⟨rfl, rfl⟩)))
+
+private theorem appendBefore_not_reachable_four : ¬appendBeforeHeap.ReachableAddr 4 := by
+  rw [HeapGraph.reachableAddr_iff_reflTransGen]
+  rintro ⟨r, hr, path⟩
+  cases path with
+  | refl =>
+      have hroot := (appendBefore_isRoot_iff 4).mp hr
+      omega
+  | tail _ edge =>
+      rcases (appendBefore_pointsTo_iff _ 4).mp edge with h | h | h <;> omega
+
+private theorem appendAfter_reachable_zero : appendAfterHeap.ReachableAddr 0 :=
+  HeapGraph.IsRoot.reachableAddr (appendAfter_isRoot_iff 0 |>.mpr (Or.inl rfl))
+
+private theorem appendAfter_reachable_one : appendAfterHeap.ReachableAddr 1 :=
+  HeapGraph.IsRoot.reachableAddr (appendAfter_isRoot_iff 1 |>.mpr (Or.inr (Or.inl rfl)))
+
+private theorem appendAfter_reachable_two : appendAfterHeap.ReachableAddr 2 :=
+  HeapGraph.IsRoot.reachableAddr (appendAfter_isRoot_iff 2 |>.mpr (Or.inr (Or.inr rfl)))
+
+private theorem appendAfter_reachable_three : appendAfterHeap.ReachableAddr 3 :=
+  appendAfter_reachable_two.pointsTo
+    ((appendAfter_pointsTo_iff 2 3).mpr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))))
+
+private theorem appendAfter_reachable_four : appendAfterHeap.ReachableAddr 4 :=
+  appendAfter_reachable_one.pointsTo
+    ((appendAfter_pointsTo_iff 1 4).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
+
+private theorem appendAfter_four_free : OnFreeList appendAfter 4 := by
+  refine ⟨⟨1, by simp [appendAfter, freeRoots], ?_⟩, by decide,
+    by simp [appendAfter, freeRoots]⟩
+  exact .single ((appendAfter_pointsTo_iff 1 4).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
+
+private theorem appendBefore_two_not_free : ¬OnFreeList appendBefore 2 := by
+  rintro ⟨⟨r, hr, path⟩, -, -⟩
+  have hr1 : r = 1 := by simpa [appendBefore, freeRoots] using hr
+  subst r
+  cases path with
+  | tail _ edge =>
+      rcases (appendBefore_pointsTo_iff _ 2).mp edge with h | h | h <;> omega
+
+private theorem append_descendants (b : Nat)
+    (path : Relation.TransGen appendAfter.heap.PointsTo 4 b) :
+    b = appendAfter.nil ∨ OnFreeList appendAfter b := by
+  left
+  change Relation.TransGen appendAfterHeap.PointsTo 4 b at path
+  change b = 0
+  induction path with
+  | single edge =>
+      rcases (appendAfter_pointsTo_iff 4 _).mp edge with h | h | h | h <;> omega
+  | tail path edge ih =>
+      rw [ih] at edge
+      rcases (appendAfter_pointsTo_iff 0 _).mp edge with h | h | h | h <;> omega
+
+private theorem append_other_edges (a b : Nat) (ha4 : a ≠ 4) (haFree : ¬OnFreeList appendBefore a)
+    (haRoot : a ∉ appendBefore.freeRoots) :
+    appendAfter.heap.PointsTo a b ↔ appendBefore.heap.PointsTo a b := by
+  have ha1 : a ≠ 1 := by
+    intro h
+    subst a
+    exact haRoot (by simp [appendBefore, freeRoots])
+  change appendAfterHeap.PointsTo a b ↔ appendBeforeHeap.PointsTo a b
+  rw [appendAfter_pointsTo_iff, appendBefore_pointsTo_iff]
+  aesop
+
+private theorem append_four : AppendStep appendBefore appendAfter 4 := by
+  refine ⟨appendBefore_wellFormed, appendAfter_wellFormed, by decide, rfl,
+    ⟨rfl, fun _ => Iff.rfl⟩, rfl, rfl, rfl, rfl, appendAfter_four_free,
+    append_descendants, append_other_edges⟩
+
+/-- Appending the white garbage node `4` links it from the free root and leaves only NIL reachable
+from it. -/
+example : AppendStep appendBefore appendAfter 4 := append_four
+
+/-- Graph-derived free-list membership follows the special-root path `1 → 4`. -/
+example : OnFreeList appendAfter 4 := appendAfter_four_free
+
+/-- An alleged append that also rewires the ordinary live edge `2 → 3` is rejected. -/
+example : ¬AppendStep appendBefore appendBad 4 := by
+  intro h
+  rcases h with ⟨-, -, -, -, -, -, -, -, -, -, -, hOther⟩
+  have hKeep := hOther 2 3 (by decide) appendBefore_two_not_free (by
+    simp [appendBefore, freeRoots])
+  have h23 : appendBefore.heap.PointsTo 2 3 :=
+    (appendBefore_pointsTo_iff 2 3).mpr (Or.inr (Or.inr ⟨rfl, rfl⟩))
+  have hBad := hKeep.mpr h23
+  rcases (appendBad_pointsTo_iff 2 3).mp hBad with h | h | h | h <;> omega
 
 /-! ### A run satisfying CC1 and CC2 -/
 
 private def markedAfter : TriColorState Nat :=
-  { appendAfter with color := fun a => if a = 0 ∨ a = 1 then .black else .white }
+  { appendAfter with color := fun a => if a ∈ appendCells then .black else .white }
 
 private def runState : Nat → TriColorState Nat
   | 0 => appendBefore
@@ -301,14 +449,15 @@ private def runPhase : Nat → CollectorPhase
   | _ => .marking
 
 private def runAction : Nat → CollectionAction Nat
-  | 0 => .collectorAppend 1
+  | 0 => .collectorAppend 4
   | _ => .collectorStep
 
 private theorem collector_holds (before after : TriColorState Nat)
-    (hheap : before.heap = after.heap) (hnil : after.nil = before.nil)
+    (hheap : before.heap = after.heap) (hfreeRoots : after.freeRoots = before.freeRoots)
+    (hnil : after.nil = before.nil)
     (hlast : after.lastMutatorEdge = before.lastMutatorEdge) :
     CollectionAction.Holds .collectorStep before after := by
-  refine ⟨⟨congrArg HeapGraph.cells hheap, ?_⟩, hnil, hlast⟩
+  refine ⟨⟨congrArg HeapGraph.cells hheap, ?_⟩, hfreeRoots, hnil, hlast⟩
   intro a
   rw [hheap]
 
@@ -316,13 +465,20 @@ private def run : CollectionRun Nat where
   state := runState
   phase := runPhase
   action := runAction
+  wellFormed := by
+    intro n
+    match n with
+    | 0 => exact appendBefore_wellFormed
+    | 1 => exact appendAfter_wellFormed
+    | 2 => exact appendAfter_wellFormed
+    | _ + 3 => exact appendAfter_wellFormed
   step_holds := by
     intro n
     match n with
-    | 0 => exact append_one
-    | 1 => exact collector_holds _ _ rfl rfl rfl
-    | 2 => exact collector_holds _ _ rfl rfl rfl
-    | _ + 3 => exact collector_holds _ _ rfl rfl rfl
+    | 0 => exact append_four
+    | 1 => exact collector_holds _ _ rfl rfl rfl rfl
+    | 2 => exact collector_holds _ _ rfl rfl rfl rfl
+    | _ + 3 => exact collector_holds _ _ rfl rfl rfl rfl
   append_during_phase := by
     intro n node h
     match n with
@@ -343,8 +499,9 @@ private theorem first_append_end_two : FirstAppendingEnd run 1 2 := by
   subst k
   simp [EndsAppending, run, runPhase]
 
-/-- The fixture starts all white. -/
+/-- The fixture starts all white with no previous mutator edge. -/
 example : StartsAllWhite run := by
+  refine ⟨?_, rfl⟩
   intro a ha
   rfl
 
@@ -354,31 +511,37 @@ example : CC1 run := by
   intro n a hbegin ha hgarbage
   match n with
   | 0 =>
-      have ha01 : a = 0 ∨ a = 1 := by
+      have hcases : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 := by
         change a ∈ appendCells at ha
         simpa [appendCells] using ha
-      rcases ha01 with rfl | rfl
+      rcases hcases with rfl | rfl | rfl | rfl | rfl
       · exact (hgarbage appendBefore_reachable_zero).elim
+      · exact (hgarbage appendBefore_reachable_one).elim
+      · exact (hgarbage appendBefore_reachable_two).elim
+      · exact (hgarbage appendBefore_reachable_three).elim
       · exact ⟨0, 2, first_append_end_zero, first_append_end_two,
           0, by omega, by omega, rfl⟩
   | 1 => simp [BeginsAppending, run, runPhase] at hbegin
   | 2 =>
-      have ha01 : a = 0 ∨ a = 1 := by
+      have hcases : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 := by
         change a ∈ appendCells at ha
         simpa [appendCells] using ha
-      rcases ha01 with rfl | rfl
+      rcases hcases with rfl | rfl | rfl | rfl | rfl
       · exact (hgarbage appendAfter_reachable_zero).elim
       · exact (hgarbage appendAfter_reachable_one).elim
+      · exact (hgarbage appendAfter_reachable_two).elim
+      · exact (hgarbage appendAfter_reachable_three).elim
+      · exact (hgarbage appendAfter_reachable_four).elim
   | _ + 3 => simp [BeginsAppending, run, runPhase] at hbegin
 
-/-- The only collector graph change is the append of garbage node `1`; all later collector steps
-preserve the heap shape and free-list membership. -/
+/-- The only collector graph change is the append of garbage node `4`; all later collector steps
+preserve the heap shape. -/
 example : CC2 run := by
   intro n
   match n with
-  | 0 => exact appendBefore_not_reachable_one
-  | 1 => exact ⟨fun _ _ => Iff.rfl, rfl⟩
-  | 2 => exact ⟨fun _ _ => Iff.rfl, rfl⟩
-  | _ + 3 => exact ⟨fun _ _ => Iff.rfl, rfl⟩
+  | 0 => exact appendBefore_not_reachable_four
+  | 1 => exact fun _ _ => Iff.rfl
+  | 2 => exact fun _ _ => Iff.rfl
+  | _ + 3 => exact fun _ _ => Iff.rfl
 
 end Cslib.GarbageCollection.TriColorTests
