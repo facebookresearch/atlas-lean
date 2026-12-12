@@ -14,6 +14,7 @@ it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every interm
 ## From an intermediate field to a generator
 
 - [The indeterminate is algebraic over a nonconstant intermediate field](algebraic-indeterminate.md)
+- [Polynomials invariant under a weighted order-three substitution](weighted-order-three-substitution.md)
 - [Elements of least positive height generate their intermediate field](minimum-height.md)
 
 ## Related statements
