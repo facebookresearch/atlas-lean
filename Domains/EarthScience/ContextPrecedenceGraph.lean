@@ -39,7 +39,8 @@ E. C. Harris, *Principles of Archaeological Stratigraphy*, 2nd edition, Chapter 
 “The laws of archaeological stratigraphy,” and Chapter 7 on interfaces,
 https://www.sciencedirect.com/book/monograph/9780123266514/principles-of-archaeological-stratigraphy.
 -/
-@[expose] public def context_precedence_graph
+@[expose, nolint unusedArguments defsWithUnderscore]
+public def context_precedence_graph
     (V : Type*) [Finite V] (R Evidence : Type*)
     (rows : R → V × V × Evidence)
     (hDistinct : ∀ r : R, (rows r).1 ≠ (rows r).2.1) :
