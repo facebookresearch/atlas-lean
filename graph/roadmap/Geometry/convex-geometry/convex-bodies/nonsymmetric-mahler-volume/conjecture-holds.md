@@ -1,4 +1,4 @@
-# Conjecture holds
+# Nonsymmetric Mahler Volume (claim)
 
 The statement that for every `n > 0` and every convex body `K` in `ℝⁿ` (`EuclideanSpace ℝ (Fin n)`)
 with nonempty interior, `(n + 1) ^ (n + 1) / (n!) ^ 2 ≤ mahlerVolume K`, and
