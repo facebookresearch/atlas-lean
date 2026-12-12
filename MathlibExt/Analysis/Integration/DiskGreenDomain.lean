@@ -16,7 +16,7 @@ import Mathlib.Analysis.Convex.PathConnected
 For a disk of positive radius, both vertical and horizontal slices lie between continuous
 chord bounds. These two slice descriptions give the type III property. The counterclockwise
 boundary has positive orientation: rotating its velocity by a positive right angle gives a
-normal pointing toward the center.
+normal pointing into the disk.
 -/
 
 public section
