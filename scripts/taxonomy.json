@@ -4842,6 +4842,7 @@
   "CSLibExt/Computability/Decidability/PCPUndecidable": {"to": "TheoryOfComputation/undecidable-problems", "title": "Post correspondence problem"},
   "CSLibExt/Computability/Decidability/PCPUniversality": {"to": "TheoryOfComputation/undecidable-problems", "title": "Universality problem for context-free grammars"},
   "CSLibExt/Computability/Decidability/PD0L": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
+  "CSLibExt/Computability/Decidability/PrefixMembership": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "CSLibExt/Computability/Decidability/PrimrecList": {"to": "TheoryOfComputation/decision-procedures", "title": "Primitive recursive list operations"},
   "CSLibExt/Computability/Decidability/RAMMachines": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Random-access machines"},
   "CSLibExt/Computability/Decidability/REComplete": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Completeness of the halting set"},
