@@ -115,9 +115,10 @@ private lemma smooth_slab {s : Time → EuclideanSpace ℝ (Fin 1)} {a : ℝ}
     rwa [show deriv g = d from funext (fun u => (hg u).deriv)]
   have allOrders (n : ℕ) : ContDiff ℝ n f ∧ ContDiff ℝ n v := by
     induction n with
-    | zero => exact ⟨contDiff_zero.mpr (fun u => (hf u).continuousAt).continuous,
-        contDiff_zero.mpr (fun u => (hv' u).continuousAt).continuous⟩
-    | succ n ih => exact ⟨upgrade hf ih.2, upgrade hv' (contDiff_const.smul ih.1)⟩
+    | zero => exact
+        ⟨contDiff_zero.mpr (continuous_iff_continuousAt.mpr fun u => (hf u).continuousAt),
+        contDiff_zero.mpr (continuous_iff_continuousAt.mpr fun u => (hv' u).continuousAt)⟩
+    | succ n ih => exact ⟨upgrade hf ih.2, upgrade hv' (ih.1.const_smul a)⟩
   have h := (contDiff_infty.mpr fun n => (allOrders n).1).comp Time.toRealCLE.contDiff
   simpa [f, Function.comp_def] using h
 
@@ -164,14 +165,14 @@ def wave (ν : ℝ) (k a : ℂ) (t z : ℝ) : ℝ :=
 
 private lemma dt_wave (ν : ℝ) (k a : ℂ) (t z : ℝ) :
     deriv (fun u => wave ν k a u z) t = wave ν k (I * ν * a) t z := by
-  have h := (((((hasDerivAt_id (t : ℂ)).const_mul (I * ν)).add_const ((-I * k) * z)).cexp)
-    .const_mul a).real_of_complex
+  have hp := ((hasDerivAt_id (t : ℂ)).const_mul (I * ν)).add_const ((-I * k) * z)
+  have h := (hp.cexp.const_mul a).real_of_complex
   simpa [wave, mul_assoc, mul_comm, mul_left_comm] using h.deriv
 
 private lemma dz_wave (ν : ℝ) (k a : ℂ) (t z : ℝ) :
     deriv (wave ν k a t) z = wave ν k ((-I * k) * a) t z := by
-  have h := (((((hasDerivAt_id (z : ℂ)).const_mul (-I * k)).const_add (I * ν * t)).cexp)
-    .const_mul a).real_of_complex
+  have hp := ((hasDerivAt_id (z : ℂ)).const_mul (-I * k)).const_add (I * ν * t)
+  have h := (hp.cexp.const_mul a).real_of_complex
   simpa [wave, mul_assoc, mul_comm, mul_left_comm] using h.deriv
 
 private lemma wave_scale (r : ℝ) (ν : ℝ) (k a : ℂ) (t z : ℝ) :
@@ -190,7 +191,7 @@ private lemma wave_eq_iff {ν : ℝ} (hω : 0 < ν) (k a b : ℂ) :
   change deriv (fun t => wave ν k a t 0) 0 = deriv (fun t => wave ν k b t 0) 0 at hd
   rw [dt_wave, dt_wave] at hd
   simp [wave, Complex.mul_re, Complex.mul_im] at hr hd
-  exact Complex.ext hr (by nlinarith [hω])
+  exact Complex.ext hr (hd.resolve_right hω.ne')
 
 /-- The transverse real-field equations for positive gas parameters, positive vacuum speed `c`,
 real `ω` and complex `k`, with electric polarization `A : Fin 2 → ℂ` and zero longitudinal fields.
@@ -240,8 +241,8 @@ theorem transverseSolution_iff (G : Gas) (c : SpeedOfLight) {ν : ℝ} (hω : 0 
     obtain ⟨i, hi⟩ : ∃ i, A i ≠ 0 := by
       by_contra! ha
       exact hA (funext ha)
-    exact sub_eq_zero.mp ((mul_eq_zero.mp ((amp (A i)).symm.trans (sub_eq_zero.mpr (h i).2.2)))
-      .resolve_left (mul_ne_zero (div_ne_zero I_ne_zero hw) hi))
+    have hz := mul_eq_zero.mp ((amp (A i)).symm.trans (sub_eq_zero.mpr (h i).2.2))
+    exact sub_eq_zero.mp (hz.resolve_left (mul_ne_zero (div_ne_zero I_ne_zero hw) hi))
   · intro h i
     refine ⟨faraday _, newton _, sub_eq_zero.mp ?_⟩
     rw [amp, h, sub_self, mul_zero]
@@ -286,21 +287,24 @@ theorem evanescent_roots (G : Gas) (c : SpeedOfLight) {ν : ℝ} (hω : 0 < ν) 
       (G.slab.ω : ℂ) ^ 2 - (ν : ℂ) ^ 2 := by exact_mod_cast Real.sq_sqrt hd.le
   push_cast
   rw [mul_pow, I_sq, div_pow, hs]
-  field_simp [show (c.val : ℂ) ≠ 0 by exact_mod_cast c.pos.ne'] <;> ring
+  field_simp [show (c.val : ℂ) ≠ 0 by exact_mod_cast c.pos.ne']
+  ring
 
 /-- For real `b,ω,t,z` and complex amplitude `a`, the real field at `k = i b` equals its temporal
 oscillation at zero depth times `exp(b z)`; in particular `b = -κ` gives `exp(-κ z)`.
 Sources: Feynman, Leighton and Sands, Vol. II, §32-6, Eq. (32.38); sign conversion derived here. -/
 lemma imaginary_wave (ν b : ℝ) (a : ℂ) (t z : ℝ) :
     wave ν (I * b) a t z = Real.exp (b * z) * wave ν 0 a t 0 := by
-  have hi : -I * (I * (b : ℂ)) = b := by rw [← neg_mul, ← mul_assoc, I_mul_I]; simp
-  simp only [wave, hi, mul_zero, zero_mul, add_zero, Complex.exp_add, ← mul_assoc]
-  rw [← Complex.ofReal_mul, ← Complex.ofReal_exp]
-  simp [Complex.mul_re, mul_comm]
+  have hi : -I * (I * (b : ℂ)) = b := by rw [neg_mul, ← mul_assoc, I_mul_I]; simp
+  have hz : exp ((b : ℂ) * z) = (Real.exp (b * z) : ℂ) := by
+    rw [← Complex.ofReal_mul, ← Complex.ofReal_exp]
+  simp only [wave, hi, mul_zero, add_zero, Complex.exp_add, hz, ← mul_assoc,
+    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+  ring
 
 private lemma origin_bound (ν : ℝ) (a : ℂ) (t : ℝ) : |wave ν 0 a t 0| ≤ ‖a‖ := by
   apply (Complex.abs_re_le_norm _).trans
-  simp [norm_mul, Complex.norm_exp, Complex.mul_re, Complex.mul_im]
+  simp [Complex.norm_exp, Complex.mul_re, Complex.mul_im]
 
 private lemma nonzero_at_origin {ν : ℝ} (hω : 0 < ν) {a : ℂ} (ha : a ≠ 0) :
     ∃ t, wave ν 0 a t 0 ≠ 0 := by
@@ -369,17 +373,17 @@ theorem propagating_velocities (G : Gas) (c : SpeedOfLight) {ν k : ℝ} (hω : 
   have hrad : G.slab.ω ^ 2 + c.val ^ 2 * k ^ 2 = ν ^ 2 := by linarith
   have hs : Real.sqrt (G.slab.ω ^ 2 + c.val ^ 2 * k ^ 2) = ν := by
     rw [hrad, Real.sqrt_sq hω.le]
-  have hd' := (((hasDerivAt_id k).pow 2).const_mul (c.val ^ 2)).const_add (G.slab.ω ^ 2)
+  have hk' : HasDerivAt (fun l : ℝ => l ^ 2) (2 * k) k := by
+    simpa using hasDerivAt_pow 2 k
+  have hd' := (hk'.const_mul (c.val ^ 2)).const_add (G.slab.ω ^ 2)
   have hs' := hd'.sqrt (by change G.slab.ω ^ 2 + c.val ^ 2 * k ^ 2 ≠ 0; rw [hrad]; positivity)
   have hlt : c.val * |k| < ν := by
     have hsq : (c.val * k) ^ 2 < ν ^ 2 := by nlinarith [sq_pos_of_pos G.slab.ω_pos]
     simpa [abs_mul, abs_of_pos c.pos, abs_of_pos hω] using sq_lt_sq.mp hsq
   refine ⟨hs, ?_, ?_, ?_, ?_, ?_⟩
-  · convert hs' using 1
-    change c.val ^ 2 * k / ν = _ / (2 * Real.sqrt (G.slab.ω ^ 2 + c.val ^ 2 * k ^ 2))
-    rw [hs]
-    simp
-    ring
+  · have hval : c.val ^ 2 * (2 * k) / (2 * Real.sqrt (G.slab.ω ^ 2 + c.val ^ 2 * k ^ 2)) =
+        c.val ^ 2 * k / ν := by rw [hs]; ring
+    exact hval ▸ hs'
   · rw [abs_div, abs_of_pos hω, lt_div_iff₀ (abs_pos.mpr hk)]
     exact hlt
   · rw [abs_div, abs_mul, abs_of_nonneg (sq_nonneg _), abs_of_pos hω, div_lt_iff₀ hω]
