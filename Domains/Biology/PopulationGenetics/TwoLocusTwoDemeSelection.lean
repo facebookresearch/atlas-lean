@@ -68,13 +68,13 @@ Sources: Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, (2.5). -
   /-- The two effect magnitudes sum to one.
 Sources: Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, §2.1. -/
   total : a + b = 1
-  /-- The optimum in β; the optimum in α is its negative.
-Sources: Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, (2.2b). -/
+  /-- The optimum in β satisfies `0 ≤ P ≤ 1`; the optimum in α is `-P`.
+Sources: Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, (2.2b) and §2.1. -/
   P : ℝ
   /-- The optimum in β lies in the closed interval from zero to one.
 Sources: Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, §2.1. -/
   P_mem : P ∈ Icc 0 1
-  /-- Strength of quadratic selection.
+  /-- Strength of quadratic selection, with `s > 0`.
 Sources: Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, (2.1). -/
   s : ℝ
   /-- Selection strength is strictly positive.
@@ -286,13 +286,18 @@ theorem simplex_invariant (L : Landscape) (r m : ℝ≥0) {a b : ℝ} {u : ℝ �
   · have hz := sum_field L r m (space_poly.symm ▸ hx) k
     cases b <;> simp [face, coord, hz]
 
-/-- In either deme, project the haplotype field to the two `true`-allele frequencies `p,q`
-(by summing components) and to `D=x_AB-pq` (by the product rule). Put `u=w_Ab-w_ab`,
-`v=w_aB-w_ab`, `e=w_Ab+w_aB-w_AB-w_ab`, using that deme's quadratic fitnesses.
-The selection corrections proportional to `e` in `ṗ,q̇` are `-e(1-p)x_AB`, `-e(1-q)x_AB`.
-The LD migration flux includes the product of the differences of the two allele frequencies.
-The polynomial identities hold for all real coordinates, with `r,m ≥ 0`; only coordinate
-triples with nonnegative reconstructed cells represent frequencies.
+/-- In either deme, let `p,q` be the two allele frequencies, `D=x_AB-pq` the disequilibrium,
+and `p*,q*,D*` the corresponding coordinates of the other deme. Write `x_AB=pq+D`,
+`u=w_Ab-w_ab`, `v=w_aB-w_ab`, and `e=w_Ab+w_aB-w_AB-w_ab` for the local haplotype frequency
+and fitness contrasts. Summing the gamete field over each allele and differentiating `D` gives
+
+* `ṗ = u p(1-p) + v D - e (1-p) x_AB + m (p*-p)`,
+* `q̇ = v q(1-q) + u D - e (1-q) x_AB + m (q*-q)`,
+* `Ḋ = [u(1-2p) + v(1-2q)] D - e x_AB [(1-p)(1-q)-D] - r D + m [D*-D + (p*-p)(q*-q)]`.
+
+These identities hold for all real coordinates with `r,m ≥ 0` and local quadratic fitnesses
+of intensity `s > 0`, opposite optima `±P` (`0 ≤ P ≤ 1`), and effects `a ≥ b > 0`, `a+b=1`.
+The coordinates represent frequencies exactly when their reconstructed cells are nonnegative.
 Sources: derived here from Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002,
 (2.3), (2.7). -/
 theorem projected_field (L : Landscape) (r m : ℝ≥0) (p q d : Bool → ℝ) (k : Bool) :
@@ -415,7 +420,7 @@ theorem generation_deriv (L : Landscape) (r m : ℝ≥0) (x : Population)
   · rfl
   · simp only [field, hz₀]
 
-/-- Under uniform selection (`P=0`) and strictly positive recombination, put
+/-- Under uniform selection (`P=0`) of intensity `s > 0` and recombination rate `r > 0`, put
 `A=r/(16sab)` where `a+b=1` and `a ≥ b > 0` are the locus effects. In the absence of migration,
 the law with both margins `1/2` and determinant `A-√(1/16+A²)` has all four frequencies
 strictly positive and has zero gamete derivative in both demes. Here
