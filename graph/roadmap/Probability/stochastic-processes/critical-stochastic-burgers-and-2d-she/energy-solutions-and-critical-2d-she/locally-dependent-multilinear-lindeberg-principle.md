@@ -99,7 +99,13 @@ D_i(V):=\left(\mathbb{E}[|\partial_i\Phi(V)|^3]\right)^{1/3},
 E_i(V):=\left(\mathbb{E}[|\partial_i\Phi(V)|^2]\right)^{1/2}.
 $$
 
-Then equations (A.9)–(A.11) give
+Then equations (A.9)–(A.11) give the following bounds. For (A.11), assume additionally that
+
+$$
+\widetilde\sigma_{kl}=0\qquad\text{whenever }l\notin A_k.
+$$
+
+This same-dependency-pattern hypothesis is made explicit here; it is implicit in the source's bound and holds in Section 9, where the families $\Theta_m$ and $\Theta_n$ share the same dependency neighborhoods.
 
 $$
 |I_1|
@@ -124,7 +130,7 @@ and
 $$
 |I_3|
 \le\frac12\|f''\|_\infty
-\sum_{k,l\in T}
+\sum_{k\in T,\ l\in A_k}
 |\widetilde\sigma_{kl}-\sigma_{kl}|
 \sup_{t\in[0,1]}E_k(W_t)E_l(W_t).
 $$
