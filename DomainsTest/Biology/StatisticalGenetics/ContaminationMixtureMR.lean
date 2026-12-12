@@ -80,8 +80,9 @@ example : coincidentFit.adjustedConfidenceSet 0 = some (coincidentFit.confidence
     apply (coincidentFit.selected_eq_true_iff 0 j).mpr
     norm_num [coincidentFit]
     exact log_pos (by norm_num)
-  simp [ContaminationMixture.adjustedConfidenceSet, hz, ContaminationMixture.assignedIVW,
-    ivw, ivwWeight, weightedSSR, coincidentFit, ContaminationMixture.confidenceSet]
+  rw [ContaminationMixture.adjustedConfidenceSet, hz]
+  norm_num [ContaminationMixture.assignedIVW, ivw, ivwWeight, weightedSSR, coincidentFit,
+    ContaminationMixture.confidenceSet]
 
 -- An inflation factor less than one does not narrow the reference set.
 example {ι : Type*} [Fintype ι] (D : ContaminationMixture ι) (m : ℝ) :
