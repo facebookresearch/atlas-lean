@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.ODE.PicardLindelof
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -35,8 +36,8 @@ Source: Jiří Lebl, *Basic Analysis I*, v6.3, §7.6, Exercise 7.6.7, p. 300,
 https://www.jirka.org/ra/, asks for iteration of the integral equation for $y'=y^2$,
 $y(0)=1$, from the constant initial iterate. -/
 @[expose] noncomputable def quadraticPicard : ℕ → ℝ → ℝ
-  | 0, _ => 1
-  | n + 1, x => 1 + ∫ t in 0..x, quadraticPicard n t ^ 2
+  | 0 => fun _ ↦ 1
+  | n + 1 => ODE.picard (fun _ y : ℝ ↦ y ^ 2) 0 1 (quadraticPicard n)
 
 /-- **The linear and cubic iterates of the quadratic Picard scheme.**
 Starting from $P_0=1$ for $y'=y^2$, $y(0)=1$, the next two functions have values
@@ -48,13 +49,10 @@ theorem quadraticPicard_first_two (x : ℝ) : quadraticPicard 1 x = 1 + x ∧
     quadraticPicard 2 x = 1 + x + x ^ 2 + x ^ 3 / 3 := by
   have h₁ (t : ℝ) : quadraticPicard 1 t = 1 + t := by simp [quadraticPicard]
   refine ⟨h₁ x, ?_⟩
-  have hd (t : ℝ) : HasDerivAt (fun u : ℝ ↦ u + u ^ 2 + u ^ 3 / 3) ((1 + t) ^ 2) t := by
-    convert ((hasDerivAt_id t |>.add ((hasDerivAt_id t).pow 2)).add
-      (((hasDerivAt_id t).pow 3).div_const 3)) using 1 <;> first | rfl | (norm_num; ring)
-  have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := x) (fun t _ ↦ hd t)
-    (by exact (by fun_prop : Continuous (fun t : ℝ ↦ (1 + t) ^ 2)).intervalIntegrable _ _)
   change 1 + (∫ t in 0..x, quadraticPicard 1 t ^ 2) = _
-  simp_rw [h₁, hi]
+  simp_rw [h₁]
+  rw [intervalIntegral.integral_comp_add_left (fun t : ℝ ↦ t ^ 2) 1, integral_pow]
+  push_cast
   ring
 
 private noncomputable def prim (p : ℝ[X]) : ℝ[X] :=
@@ -91,7 +89,7 @@ private lemma poly_eval (n : ℕ) (x : ℝ) : (poly n).eval x = quadraticPicard 
       · exact ((poly n).differentiable.continuous.pow 2).intervalIntegrable _ _
     have h₀ : (poly (n + 1)).eval 0 = 1 := by rw [← coeff_zero_eq_eval_zero, poly_zero]
     simp_rw [ih] at hi
-    rw [quadraticPicard]; linarith
+    rw [quadraticPicard, ODE.picard_apply]; linarith
 
 private lemma coeff_rec (n k : ℕ) :
     (poly (n + 1)).coeff (k + 1) * (k + 1 : ℝ) =
