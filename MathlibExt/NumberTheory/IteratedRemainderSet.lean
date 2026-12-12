@@ -104,6 +104,19 @@ private theorem mem_iteratedRemainderSet_iff {n j r : ℕ} :
       exact ⟨traj n a j, ⟨hj, ih.2 ⟨a, ha, fun i hi => hlt i (Nat.lt_succ_of_lt hi), rfl⟩⟩,
         (traj_succ_of_ne_zero hj).symm⟩
 
+/-- `S_{t+1}(n)` is empty exactly when every starting value in `{1, …, ⌊n/2⌋}` has Pierce length
+at most `t`. -/
+private theorem iteratedRemainderSet_succ_eq_empty_iff {n t : ℕ} :
+    iteratedRemainderSet (t + 1) n = ∅ ↔ (Finset.Icc 1 (n / 2)).sup (length n) ≤ t := by
+  rw [Finset.eq_empty_iff_forall_notMem, Finset.sup_le_iff]
+  constructor
+  · intro h b hb
+    by_contra hlt
+    exact h (traj n b (t + 1)) (mem_iteratedRemainderSet_iff.2 ⟨b, hb, lt_of_not_ge hlt, rfl⟩)
+  · intro h r hr
+    obtain ⟨a, ha, hlt, -⟩ := mem_iteratedRemainderSet_iff.1 hr
+    exact absurd (h a ha) (not_le.2 hlt)
+
 /-- For `n ≥ 2`, `S_t(n) = {0}` exactly when `t` is the largest Pierce length of a starting
 value in `{1, …, ⌊n/2⌋}`. -/
 private theorem iteratedRemainderSet_eq_singleton_zero_iff {n t : ℕ} (hn : 2 ≤ n) :
@@ -122,14 +135,7 @@ private theorem iteratedRemainderSet_eq_singleton_zero_iff {n t : ℕ} (hn : 2 �
       · exact ht
     have hlen : length n a = t := le_antisymm (length_le_of_traj_eq_zero ht hat) hta
     apply le_antisymm
-    · apply Finset.sup_le
-      intro b hb
-      by_contra hlt
-      have hlt' : t < length n b := lt_of_not_ge hlt
-      have hmem : traj n b t ∈ iteratedRemainderSet t n :=
-        mem_iteratedRemainderSet_iff.2 ⟨b, hb, hlt'.le, rfl⟩
-      rw [h, Finset.mem_singleton] at hmem
-      exact traj_ne_zero_of_lt_length ht hlt' hmem
+    · exact iteratedRemainderSet_succ_eq_empty_iff.1 (by simp [iteratedRemainderSet, h])
     · rw [← hlen]
       exact Finset.le_sup ha
   · intro h
@@ -174,6 +180,18 @@ private theorem length_eq_one_of_mod_eq_zero {n a : ℕ} (ha : a ≠ 0) (hr : n 
     length n a = 1 :=
   le_antisymm (length_le_of_traj_eq_zero le_rfl (by rw [traj_one ha, hr])) (length_pos n a)
 
+/-- If `1 ≤ b` and `2b < n`, the Pierce length of `b` is less than the maximal Pierce length of
+`n`: the starting value `n - b` steps to `b`. -/
+private theorem length_lt_maxLength {n b : ℕ} (hb : 1 ≤ b) (h2b : 2 * b < n) :
+    length n b < maxLength n := by
+  have hab : n % (n - b) = b := by
+    rw [Nat.mod_eq_sub_mod (Nat.sub_le n b), Nat.sub_sub_self (by omega),
+      Nat.mod_eq_of_lt (by omega)]
+  have hlen := length_eq_length_mod_add_one (n := n) (a := n - b) (by omega) (by rw [hab]; omega)
+  rw [hab] at hlen
+  have hle := length_le_maxLength (a := n - b) (Finset.mem_Icc.2 ⟨by omega, Nat.sub_le n b⟩)
+  omega
+
 /-- For `n ≥ 3`, the maximal Pierce length of `n` is one more than the largest Pierce length of a
 starting value in `{1, …, ⌊n/2⌋}`. -/
 private theorem maxLength_eq_sup_add_one {n : ℕ} (hn : 3 ≤ n) :
@@ -200,25 +218,11 @@ private theorem maxLength_eq_sup_add_one {n : ℕ} (hn : 3 ≤ n) :
       intro b hb
       rw [Finset.mem_Icc] at hb
       by_cases h2b : 2 * b < n
-      · have hab : n % (n - b) = b := by
-          rw [Nat.mod_eq_sub_mod (Nat.sub_le n b), Nat.sub_sub_self (by omega),
-            Nat.mod_eq_of_lt (by omega)]
-        have hlen := length_eq_length_mod_add_one (n := n) (a := n - b) (by omega)
-          (by rw [hab]; omega)
-        rw [hab] at hlen
-        have hle := length_le_maxLength (n := n) (a := n - b)
-          (Finset.mem_Icc.2 ⟨by omega, Nat.sub_le n b⟩)
-        omega
+      · exact length_lt_maxLength hb.1 h2b
       · have hb1 : length n b = 1 := length_eq_one_of_mod_eq_zero (by omega)
           (by rw [show n = b * 2 by omega, Nat.mul_mod_right])
-        have hn1 : n % (n - 1) = 1 := by
-          rw [Nat.mod_eq_sub_mod (Nat.sub_le n 1), Nat.sub_sub_self (by omega),
-            Nat.mod_eq_of_lt (by omega)]
-        have hlen := length_eq_length_mod_add_one (n := n) (a := n - 1) (by omega)
-          (by rw [hn1]; omega)
-        have hle := length_le_maxLength (n := n) (a := n - 1)
-          (Finset.mem_Icc.2 ⟨by omega, Nat.sub_le n 1⟩)
-        have hpos := length_pos n (n % (n - 1))
+        have hlt := length_lt_maxLength (n := n) (b := 1) le_rfl (by omega)
+        have hpos := length_pos n 1
         omega
     have hbot : (⊥ : ℕ) < maxLength n :=
       bot_le.trans_lt (key 1 (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩))
@@ -254,11 +258,9 @@ public theorem pierce_maxLength_eq_succ_iff (n t : ℕ) (hn : 3 ≤ n) :
   constructor
   · intro h
     refine ⟨by rw [hsing.2 h, Finset.card_singleton], fun j hj => ?_⟩
-    rw [Finset.eq_empty_iff_forall_notMem]
-    intro r hr
-    obtain ⟨a, ha, hle, -⟩ := mem_iteratedRemainderSet_iff.1 hr
-    have hsup := Finset.le_sup (f := length n) ha
-    omega
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj
+    rw [← Nat.add_assoc]
+    exact iteratedRemainderSet_succ_eq_empty_iff.2 (by omega)
   · rintro ⟨hcard, hempty⟩
     obtain ⟨x, hx⟩ := Finset.card_eq_one.1 hcard
     have hxmem : x ∈ iteratedRemainderSet t n := by
@@ -266,13 +268,7 @@ public theorem pierce_maxLength_eq_succ_iff (n t : ℕ) (hn : 3 ≤ n) :
       exact Finset.mem_singleton_self x
     obtain ⟨a, ha, hta, -⟩ := mem_iteratedRemainderSet_iff.1 hxmem
     apply le_antisymm
-    · apply Finset.sup_le
-      intro b hb
-      by_contra hlt
-      have hmem : traj n b (t + 1) ∈ iteratedRemainderSet (t + 1) n :=
-        mem_iteratedRemainderSet_iff.2 ⟨b, hb, lt_of_not_ge hlt, rfl⟩
-      rw [hempty 1 le_rfl] at hmem
-      exact Finset.notMem_empty _ hmem
+    · exact iteratedRemainderSet_succ_eq_empty_iff.1 (hempty 1 le_rfl)
     · exact hta.trans (Finset.le_sup ha)
 
 end
