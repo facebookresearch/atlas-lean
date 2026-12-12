@@ -24,9 +24,9 @@ attractor of an input-free continuous-time recurrent neural network (CTRNN)
 `Domains.Biology.Neuroscience.ExcitableCTRNN.graphWeight`. A *network attractor* consists of one
 asymptotically stable equilibrium `ξ_k` for every vertex `k`, and an *excitable connection*
 `ξ_k → ξ_l` of amplitude `δ` (the theorem's "threshold `δ`") is a trajectory that starts within
-distance `δ` of `ξ_k` and converges to `ξ_l`. The network realizes the graph when every edge is such a connection; the
-converse, that there is no connection along a non-edge, is not claimed (the source rules it out
-only in the plane of the two cells involved).
+distance `δ` of `ξ_k` and converges to `ξ_l`. The network realizes the graph when every edge is
+such a connection; the converse, that there is no connection along a non-edge, is not claimed (the
+source rules it out only in the plane of the two cells involved).
 
 * `Params6`: the six parameters `(ε, θ, w_s, w_m, w_t, w_p)`; `Params6.field`: the input-free
   vector field of the network on the vertices of a finite digraph.
