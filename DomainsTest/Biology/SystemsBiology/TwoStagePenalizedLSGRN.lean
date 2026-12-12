@@ -41,7 +41,8 @@ example : fittedRegulators (1 : Matrix (Fin 1) (Fin 1) ℝ)
     (Matrix.of fun _ => ![7, 6]) (0 : Fin 2) (fun _ => 1) 0 ⟨1, by decide⟩ = 3 := by
   norm_num [fittedRegulators, Cslib.MachineLearning.LeastSquares.ridgeEstimate,
     Matrix.inv_subsingleton, Matrix.mulVec, dotProduct, Matrix.diagonal_apply,
-    Matrix.one_apply, Ring.inverse_eq_inv] <;> norm_num [Matrix.ofNat_apply]
+    Matrix.one_apply, Ring.inverse_eq_inv]
+  norm_num [Matrix.ofNat_apply]
 
 -- A pilot of magnitude two gives inverse weight one half when δ = 1.
 example (k : Fin 2) (j : {i : Fin 2 // i ≠ k}) :
