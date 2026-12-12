@@ -12,7 +12,6 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.BrownianMotion.Basic
-public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.Process.Stopping
 public import MathlibExt.Probability.ItoIntegral
 
@@ -37,8 +36,10 @@ This file states:
 * `extinction`: Theorem 2.1 of the source, `limsup_{t → ∞} t⁻¹ log I(t) ≤ (μ + γ + δ + ν₂²/2)
   (R̃₀ - 1) < 0` almost surely when `μ > (ν₁² ∨ ν₂² ∨ ν₃²)/2` and the noise-adjusted
   reproduction number `R̃₀` (`noiseReproductionNumber`) is below `1`;
-* `continuousLocalMartingale_strongLaw`: the strong law of large numbers for continuous local
-  martingales, which the source's Lemma 2.2 rests on.
+
+The strong law of large numbers for continuous local martingales, used for the stochastic
+integrals in the proof, is stated in
+`WantedExt.Probability.Process.ContinuousLocalMartingaleStrongLawWanted`.
 -/
 
 @[expose] public section
@@ -115,8 +116,9 @@ has a solution (`IsSolution`) on $[0, \infty)$, and every solution from $x_0$ al
 all three coordinates positive at all times.
 
 Source: C. Ji and D. Jiang, *The extinction and persistence of a stochastic SIR model*, Advances
-in Difference Equations 2017 (2017), 30, Section 1, after system (1.2): the source states the
-existence of a solution in $\mathbb{R}^3_+$ and cites its reference [11] for it. -/
+in Difference Equations 2017 (2017), 30, Section 1, after system (1.2), which states the
+existence of a solution in $\mathbb{R}^3_+$ and cites its reference [11] for it. The source
+states existence only; it does not state that every solution stays positive. -/
 public theorem_wanted exists_isSolution_and_pos {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›)
     (W : Fin 3 → ℝ≥0 → Ω → ℝ) (hW : IsBrownianTriple P F W)
@@ -158,47 +160,5 @@ public theorem_wanted extinction {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
           ∀ᵐ ω ∂P, (∀ ε > 0, ∀ᶠ t : ℝ≥0 in atTop, Real.log (X t ω 1) / t ≤
               (μ + γ + δ + ν 1 ^ 2 / 2) * (noiseReproductionNumber Λ μ β γ δ ν - 1) + ε) ∧
             Tendsto (fun t ↦ X t ω 1) atTop (𝓝 0))
-
-/-- A real process `M` is a **continuous local martingale** for the filtration `F` under `P`: it
-is adapted, almost all of its paths are continuous, and there are stopping times `τ n`, almost
-surely nondecreasing in `n` and eventually above every time, such that each stopped process
-`M^{τ n}` is an `F`-martingale. -/
-def IsContinuousLocalMartingale {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (M : ℝ≥0 → Ω → ℝ) : Prop :=
-  Adapted F M ∧ (∀ᵐ ω ∂P, Continuous fun t ↦ M t ω) ∧
-    ∃ τ : ℕ → Ω → WithTop ℝ≥0, (∀ n, IsStoppingTime F (τ n)) ∧
-      (∀ᵐ ω ∂P, Monotone (fun n ↦ τ n ω) ∧ ∀ T : ℝ≥0, ∃ n, (T : WithTop ℝ≥0) ≤ τ n ω) ∧
-      ∀ n, Martingale (stoppedProcess M (τ n)) F P
-
-/-- `A` is the **quadratic variation** `⟨M, M⟩` of a continuous local martingale `M`: it is
-adapted, almost surely continuous, nondecreasing and zero at time `0`, and `M² - A` is a
-continuous local martingale. -/
-def IsQuadraticVariation {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (M A : ℝ≥0 → Ω → ℝ) : Prop :=
-  Adapted F A ∧
-    (∀ᵐ ω ∂P, Continuous (fun t ↦ A t ω) ∧ Monotone (fun t ↦ A t ω) ∧ A 0 ω = 0) ∧
-    IsContinuousLocalMartingale P F (fun t ω ↦ M t ω ^ 2 - A t ω)
-
-/-- **Strong law of large numbers for continuous local martingales.** Let $M$ be a real
-continuous local martingale (`IsContinuousLocalMartingale`) on a probability space with
-$M_0 = 0$ almost surely, and let $\langle M, M\rangle$ be its quadratic variation
-(`IsQuadraticVariation`). If $\langle M, M\rangle_t \to \infty$ almost surely, then
-$M_t / \langle M, M\rangle_t \to 0$ almost surely. If almost surely
-$\limsup_{t \to \infty} \langle M, M\rangle_t / t < \infty$, stated as an eventual bound
-$\langle M, M\rangle_t / t \le C$ with a finite $C$ depending on the path, then $M_t / t \to 0$
-almost surely.
-
-Source: R. Sh. Liptser, *A strong law of large numbers for local martingales*, Stochastics 3
-(1980), 217–228. Ji and Jiang (Advances in Difference Equations 2017 (2017), 30) take their
-Lemmas 2.1–2.2, which this law yields for the stochastic integrals of the solution, from their
-reference [12]; they do not state the law. -/
-public theorem_wanted continuousLocalMartingale_strongLaw {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›)
-    (M A : ℝ≥0 → Ω → ℝ) (hM : IsContinuousLocalMartingale P F M) (hM₀ : ∀ᵐ ω ∂P, M 0 ω = 0)
-    (hA : IsQuadraticVariation P F M A) :
-    ((∀ᵐ ω ∂P, Tendsto (fun t ↦ A t ω) atTop atTop) →
-        ∀ᵐ ω ∂P, Tendsto (fun t ↦ M t ω / A t ω) atTop (𝓝 0)) ∧
-      ((∀ᵐ ω ∂P, ∃ C : ℝ, ∀ᶠ t : ℝ≥0 in atTop, A t ω / t ≤ C) →
-        ∀ᵐ ω ∂P, Tendsto (fun t : ℝ≥0 ↦ M t ω / t) atTop (𝓝 0))
 
 end WantedExt.Biology.Epidemiology.StochasticSIRItoLogExtinctionWanted
