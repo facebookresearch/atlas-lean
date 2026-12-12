@@ -144,19 +144,6 @@ Article A44, Theorem 4. -/
 public theorem_wanted ascendingNaplesOneCount_one_eq_fineNumber (n : ℕ) :
     (ascendingNaplesOneCount n 1 : ℚ) = fineNumber (n + 1)
 
-/-- **Counting ascending $1$-Naples parking functions.** For every natural number $n$, let
-$I_{n,1}$ be the number of weakly increasing $1$-Naples parking functions of length $n$. Then
-$$I_{n,1} = \sum_{i=0}^{n} C_i \, F(n - i),$$
-where $C_i$ is the $i$-th Catalan number and $F$ is the sequence of Fine numbers, indexed so that
-$F(0) = 1$ and $F(1) = 0$. This is the convolution of the Catalan and Fine numbers (OEIS A000958).
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 5. -/
-public theorem_wanted ascendingNaplesCount_one_eq_sum (n : ℕ) :
-    (ascendingNaplesCount n 1 : ℚ) =
-      ∑ i ∈ Finset.range (n + 1), (catalan i : ℚ) * fineNumber (n - i)
-
 /-- **Generating functions for ascending $k$-Naples parking functions.** Let $I_{n,k}$ be the
 number of weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the
 number of those whose first entry is $1$, and let $C_k$ be the $k$-th Catalan number. Write
