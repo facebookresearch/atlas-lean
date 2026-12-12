@@ -112,6 +112,7 @@
 - [Each phase lengthens the shortest augmenting paths](first-free-round-hopcroft-karp-aux.md)
 - [Closing a deficit of $f$ in $f$ Hopcroft–Karp phases](card-le-hopcroft-karp-aux-of-le.md)
 - [Hopcroft and Karp's bound on the number of phases](card-le-hopcroft-karp-aux-sqrt.md)
+- [Fenner–Gurjar–Thierauf theorem: bipartite perfect matching in deterministic quasi-NC](fenner-gurjar-thierauf-quasi-nc-matching.md)
 
 ## Related topics
 

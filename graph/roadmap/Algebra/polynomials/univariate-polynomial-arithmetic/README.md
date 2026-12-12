@@ -14,3 +14,4 @@ Arithmetic of polynomials in one indeterminate: coefficients and monomials, degr
 - [Laurent polynomials over a unique factorization domain](unique-factorization-monoid.md)
 - [Resultants, linear factors and polynomial ideals](resultants-linear-factors-and-polynomial-ideals/README.md)
 - [Reflection-invariant polynomials](expand-contract-of-comp-neg-x-eq.md)
+- [Berlekamp and Cantor–Zassenhaus theorems: polynomial-time factorization over finite fields](berlekamp-cantor-zassenhaus-factorization.md)

@@ -9,3 +9,5 @@
 - [Odd cycle transversal compression via minimum vertex separators](oct-compression-step.md)
 - [Counting Hamiltonian paths in O(2^n n^3) time and polynomial space](hamiltonian-path-counting.md)
 - [Odd cycle transversal is fixed-parameter tractable by iterative compression](odd-cycle-transversal-fpt.md)
+- [Alon–Yuster–Zwick color-coding theorem: fixed-parameter tractable k-path and bounded-treewidth subgraphs](alon-yuster-zwick-color-coding.md)
+- [Björklund's theorem: O*(1.657^n) randomized algorithm for undirected Hamiltonicity](bjorklund-hamiltonicity.md)

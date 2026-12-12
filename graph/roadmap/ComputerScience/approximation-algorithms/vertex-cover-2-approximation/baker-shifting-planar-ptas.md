@@ -1,0 +1,31 @@
+# Baker's theorem: shifting-technique PTAS for NP-hard optimization on planar graphs
+
+Fundamental $\mathsf{NP}$-hard graph optimization problems—including Maximum Independent Set, Minimum Vertex Cover, and Minimum Dominating Set—admit polynomial-time approximation schemes on planar graphs via BFS-level decomposition into $k$-outerplanar subgraphs.
+
+**Theorem (Baker, 1994).** Let $G = (V, E)$ be an $n$-vertex planar graph (with optional nonnegative vertex weights) and let $k \ge 1$ be an integer. There exist deterministic algorithms running in time $O(8^k k n)$ (for Independent Set and Vertex Cover, and $O(c^k n)$ for Dominating Set) that compute:
+
+1. an independent set of weight at least $\frac{k}{k+1} \mathrm{OPT}_{\mathrm{IS}}(G)$;
+2. a vertex cover of weight at most $\frac{k+1}{k} \mathrm{OPT}_{\mathrm{VC}}(G)$;
+3. a dominating set of weight at most $\frac{k+1}{k} \mathrm{OPT}_{\mathrm{DS}}(G)$.
+
+Setting $k = \lceil 1/\varepsilon \rceil$ yields a linear-time $(1 \pm \varepsilon)$-PTAS for every fixed $\varepsilon > 0$.
+
+## Depends on
+
+- [APPROX-VERTEX-COVER is a 2-approximation](approx-vertex-cover-two-approximation.md)
+- [Straight-line planar graph](../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md)
+
+## Proof depends on
+
+- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Nice tree decompositions](../../dynamic-programming/tree-decomposition-dynamic-programming/nice-tree-decomposition.md)
+- [Maximum-weight independent set over a tree decomposition](../../dynamic-programming/tree-decomposition-dynamic-programming/max-weight-independent-set-treewidth.md)
+
+## Expansion
+
+Formalize outerplanar and $k$-outerplanar planar embeddings (layering vertices by face-incidence depth from the unbounded face) and prove that every $k$-outerplanar graph has treewidth at most $3k - 1$ (Bodlaender 1998, or Baker's direct dynamic programming over nested $k$-outerplanar slice decompositions). For any fixed $k \ge 1$ and each residue $i \in \{0, \dots, k\}$, delete (for Independent Set) or duplicate/force into the cover (for Vertex Cover) all vertices at layer $\equiv i \pmod{k+1}$, breaking $G$ into disjoint $k$-outerplanar components solved exactly by DP; by averaging over $i \in \{0, \dots, k\}$, at least one residue loses at most a $1/(k+1)$ fraction of an optimal solution.
+
+## Sources
+
+- B. S. Baker, "Approximation algorithms for NP-complete problems on planar graphs", *Journal of the ACM* 41(1) (1994), 153–180 (conference version: *FOCS 1983*, 265–273).
