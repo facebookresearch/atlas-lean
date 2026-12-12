@@ -15,8 +15,7 @@ import Mathlib.Tactic.FinCases
 
 /-! # Tests for slot assignments in the cumulative offer process
 
-The theorem for any market, proposal order, branch and slot, between any two steps and between
-consecutive steps.
+The theorem between consecutive steps, for any market, proposal order, branch and slot.
 
 `agentU`, `branchU`, `qU`, `prefU`, `prioU`: one agent, one contract, one branch with one slot; the
 agent and the slot both rank the contract above the null contract. For every proposal order, the
