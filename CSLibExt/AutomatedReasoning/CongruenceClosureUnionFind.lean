@@ -730,7 +730,7 @@ private theorem entails_of_congClosure {E : Finset (GTerm × GTerm)} {s t : GTer
 
 /-- **Congruence closure by union-find on ground subterms.**
 Let $E$ be a finite set of ground equations over constants and binary applications, and let $S$
-contain their subterms. The procedure merges the equation sides and then performs $|S|^2+1$
+be the set of their subterms. The procedure merges the equation sides and then performs $|S|^2+1$
 sweeps that merge applications with equivalent arguments. One further sweep preserves the
 induced equivalence on indices. For any two terms in $S$, equivalence of their indices agrees
 both with membership in the least congruence containing $E$ and with entailment by $E$.
@@ -740,8 +740,10 @@ Source: G. Nelson and D. C. Oppen, “Fast decision procedures based on congruen
 of View*, 2nd ed., Springer (2016). M. Fredrikson, *Deciding Uninterpreted Functions (and
 Arrays)*, CMU 15-414 (2023), §4.1, p. L19.10,
 <https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf>, describes the subterm merges and
-iteration to stability. R. Nieuwenhuis and A. Oliveras, “Fast congruence closure and extensions”,
-*Information and Computation* 205 (2007), §2, p. 560 and §3.1.1, Proposition 4, p. 561,
+iteration to stability. R. Nieuwenhuis and A. Oliveras,
+"Fast congruence closure and extensions", Information and Computation
+205(4):557–580, 2007, Section 2 and Theorem 9
+(read as 205 (2007), §2 p. 560 and §3.1.1 Prop 4 p. 561),
 <https://www.cs.upc.edu/~oliveras/IC.pdf>, define the least congruence and relate entailment to
 currying. The explicit sweep count, stability of the resulting union-find relation and both
 subterm equivalences for this implementation are proved here. -/
