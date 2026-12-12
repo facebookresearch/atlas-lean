@@ -34,6 +34,12 @@ set whose relative size is the density of `f`, and for a forward scheme the cont
 letters whose two windows select different positions form one too. Over a finite nonempty
 alphabet, every density of a sampling scheme with `w ≥ 1` lies in `[1 / w, 1]`.
 
+For Mykkeltveit remaining paths, alphabet complement preserves de Bruijn arcs and walks and negates
+the modified embedding. An avoiding walk crosses from the open upper half-plane to the closed lower
+half-plane at most once, so separate bounds on the two parts compose into a bound on the whole walk.
+This is the reduction used before the source's polynomial local-trajectory estimates; those
+estimates are not proved here.
+
 Over the alphabet `{0, …, σ - 1}`, the modified Mykkeltveit embedding sends a word `x` of length `w`
 to `P(x) = ∑ x_i r^{i+1}` with `r = e^{2πi/w}`. A Mykkeltveit set contains exactly one word of each
 rotation class on which `P` vanishes, and contains a word `x` with `P(x) ≠ 0` exactly when `P(x)`
@@ -42,8 +48,9 @@ lies on the negative real axis or `Im P(x) < 0 < Im P(x₁ ⋯ x_{w-1} x₀)`.
 ## Main definitions
 
 * `newContexts`: the contexts `S_f` whose last window selects a new position.
-* `unitRoot`, `mykkeltveitPosition`, `rotateLeft`, `successor`: the root `r`, the embedding `P`,
-  the rotation `R(x) = x₁ ⋯ x_{w-1} x₀` and the successor `S_a(x) = x₁ ⋯ x_{w-1} a`.
+* `unitRoot`, `mykkeltveitPosition`, `rotateLeft`, `successor`, `wordComplement`: the root `r`,
+  the embedding `P`, rotation `R(x) = x₁ ⋯ x_{w-1} x₀`, successor
+  `S_a(x) = x₁ ⋯ x_{w-1} a`, and alphabet complement.
 * `IsMykkeltveitSet`: Mykkeltveit sets.
 
 ## Main results
@@ -59,6 +66,13 @@ lies on the negative real axis or `Im P(x) < 0 < Im P(x₁ ⋯ x_{w-1} x₀)`.
   over a nonempty alphabet lies in `[1 / w, 1]`.
 * `unitRoot_mul_mykkeltveitPosition_rotateLeft`, `mykkeltveitPosition_successor` (Lemma 7) and
   `IsMykkeltveitSet.im_nonpos_of_isDeBruijnWalk` (Lemma 8).
+* `IsDeBruijnArc.wordComplement`, `IsDeBruijnWalk.wordComplement` and
+  `mykkeltveitPosition_wordComplement`: complement preserves the graph structure and negates the
+  embedding (Supplementary Definition S8).
+* `IsMykkeltveitSet.exists_halfPlane_cut` and
+  `IsMykkeltveitSet.hitsWalks_of_halfPlane_bounds`: an avoiding walk has one upper/lower cut, and
+  separate bounds on the two parts compose into a whole-walk bound (Section 3.4 and Supplementary
+  Section S2).
 * `isMykkeltveitSet_mykkeltveitSet` and `IsMykkeltveitSet.existsUnique_mem_orbit`: for `w ≥ 3`, the
   set `mykkeltveitSet σ w` is a Mykkeltveit set, and every Mykkeltveit set has exactly one word in
   each rotation class.
@@ -67,7 +81,8 @@ lies on the negative real axis or `Im P(x) < 0 < Im P(x₁ ⋯ x_{w-1} x₀)`.
 
 * H. Zheng, C. Kingsford, G. Marçais, "Lower density selection schemes via small universal hitting
   sets with short remaining path length", *Journal of Computational Biology* 28(4) (2021) 395–409,
-  Sections 2.1.3, 2.1.4, 2.2, 3.1 and 3.3. https://doi.org/10.1089/cmb.2020.0432
+  Sections 2.1.3, 2.1.4, 2.2, 3.1, 3.3–3.4, and Supplementary Section S2 and Definition S8.
+  https://doi.org/10.1089/cmb.2020.0432
 -/
 
 namespace Domains.Biology.ComputationalBiology.UniversalHittingSetSchemes
@@ -130,6 +145,45 @@ hitting sets with short remaining path length", *Journal of Computational Biolog
 395–409, Section 3.3 (successor function `S_a(x)`). https://doi.org/10.1089/cmb.2020.0432 -/
 def successor {σ w : ℕ} (x : Fin w → Fin σ) (a : Fin σ) : Fin w → Fin σ :=
   fun i => if h : (i : ℕ) + 1 < w then x ⟨i + 1, h⟩ else a
+
+/-- **Alphabet complement of a word.** For a word `x : Fin w → Fin σ`, its complement replaces
+its letter `a` by `σ - 1 - a`. This is the complement operation used to reflect embedded de
+Bruijn walks across the origin.
+
+Source: H. Zheng, C. Kingsford, G. Marçais, "Lower density selection schemes via small universal
+hitting sets with short remaining path length", *Journal of Computational Biology* 28(4) (2021)
+395–409, Supplementary Definition S8 (Complements of `w`-mers).
+https://doi.org/10.1089/cmb.2020.0432 -/
+def wordComplement {σ w : ℕ} (x : Fin w → Fin σ) : Fin w → Fin σ :=
+  fun i => (x i).rev
+
+@[simp] public theorem wordComplement_apply {σ w : ℕ} (x : Fin w → Fin σ) (i : Fin w) :
+    wordComplement x i = (x i).rev := rfl
+
+/-- Complementing every letter twice recovers the original word.
+
+Source: Zheng, Kingsford and Marçais (2021), Supplementary Definition S8. -/
+@[simp] public theorem wordComplement_wordComplement {σ w : ℕ} (x : Fin w → Fin σ) :
+    wordComplement (wordComplement x) = x := by
+  funext i
+  simp [wordComplement]
+
+/-- Alphabet complement preserves arcs of the de Bruijn graph.
+
+Source: Zheng, Kingsford and Marçais (2021), Supplementary Definition S8, third property. -/
+public theorem IsDeBruijnArc.wordComplement {σ w : ℕ} {x y : Fin w → Fin σ}
+    (h : IsDeBruijnArc x y) : IsDeBruijnArc (wordComplement x) (wordComplement y) := by
+  intro i hi
+  change (y i).rev = (x ⟨i + 1, hi⟩).rev
+  rw [h i hi]
+
+/-- Pointwise alphabet complement preserves walks of the de Bruijn graph.
+
+Source: Zheng, Kingsford and Marçais (2021), Supplementary Definition S8, third property. -/
+public theorem IsDeBruijnWalk.wordComplement {σ w l : ℕ} {v : Fin l → Fin w → Fin σ}
+    (h : IsDeBruijnWalk v) : IsDeBruijnWalk fun i => wordComplement (v i) := by
+  intro i hi
+  exact IsDeBruijnArc.wordComplement (h i hi)
 
 /-- **Mykkeltveit set.** A set `M` of words `Fin w → Fin σ` is a Mykkeltveit set when, writing
 `P = mykkeltveitPosition` and `R = rotateLeft`:
@@ -585,6 +639,117 @@ private theorem unitRoot_pow_mod {w : ℕ} (hw : 0 < w) (n : ℕ) :
 
 private theorem unitRoot_ne_zero (w : ℕ) : unitRoot w ≠ 0 := Complex.exp_ne_zero _
 
+private theorem unitRoot_ne_one {w : ℕ} (hw : 2 ≤ w) : unitRoot w ≠ 1 := by
+  rcases eq_or_lt_of_le hw with rfl | hw
+  · have h : (2 * Real.pi / ((2 : ℕ) : ℝ)) = Real.pi := by push_cast; ring
+    rw [unitRoot, h, Complex.exp_pi_mul_I]
+    norm_num
+  · intro hroot
+    have him := congrArg Complex.im hroot
+    rw [unitRoot, Complex.exp_ofReal_mul_I_im] at him
+    simp only [Complex.one_im] at him
+    have hs : 0 < Real.sin (2 * Real.pi / (w : ℝ)) := by
+      apply Real.sin_pos_of_pos_of_lt_pi (by positivity)
+      rw [div_lt_iff₀ (by positivity)]
+      have : (3 : ℝ) ≤ w := by exact_mod_cast hw
+      nlinarith [Real.pi_pos]
+    linarith
+
+private theorem sum_unitRoot_pow_succ_eq_zero {w : ℕ} (hw : 2 ≤ w) :
+    ∑ i : Fin w, unitRoot w ^ ((i : ℕ) + 1) = 0 := by
+  have hgeom := geom_sum_mul (unitRoot w) w
+  have hsum : ∑ i ∈ Finset.range w, unitRoot w ^ i = 0 := by
+    have hprod : (∑ i ∈ Finset.range w, unitRoot w ^ i) * (unitRoot w - 1) = 0 := by
+      rw [hgeom, unitRoot_pow_self (by omega), sub_self]
+    exact (mul_eq_zero.mp hprod).resolve_right (sub_ne_zero.mpr (unitRoot_ne_one hw))
+  rw [Fin.sum_univ_eq_sum_range (fun i => unitRoot w ^ (i + 1)) w]
+  calc
+    ∑ i ∈ Finset.range w, unitRoot w ^ (i + 1) =
+        unitRoot w * ∑ i ∈ Finset.range w, unitRoot w ^ i := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by rw [pow_succ']
+    _ = 0 := by rw [hsum, mul_zero]
+
+/-- At word length zero both the original and complemented embeddings are the empty sum. -/
+@[simp] public theorem mykkeltveitPosition_wordComplement_zero {σ : ℕ} (x : Fin 0 → Fin σ) :
+    mykkeltveitPosition (wordComplement x) = -mykkeltveitPosition x := by
+  simp [mykkeltveitPosition]
+
+/-- **Complement negates the modified Mykkeltveit embedding.** For `w ≥ 2`, replacing every letter
+`a` by `σ - 1 - a` sends `P(x)` to `-P(x)`. In particular, word complement reflects the geometric
+walk through the origin. No lower bound on `σ` is needed: when `w ≥ 2`, the existence of `x` already
+makes `Fin σ` nonempty. Length zero is covered separately by
+`mykkeltveitPosition_wordComplement_zero`; length one is excluded because its single root weight is
+`1`, so complement does not in general negate the embedding.
+
+Source: H. Zheng, C. Kingsford, G. Marçais, "Lower density selection schemes via small universal
+hitting sets with short remaining path length", *Journal of Computational Biology* 28(4) (2021)
+395–409, Supplementary Definition S8 (the complement identity for the embedding).
+https://doi.org/10.1089/cmb.2020.0432 -/
+public theorem mykkeltveitPosition_wordComplement {σ w : ℕ} (hw : 2 ≤ w)
+    (x : Fin w → Fin σ) :
+    mykkeltveitPosition (wordComplement x) = -mykkeltveitPosition x := by
+  have hσ : 0 < σ := by
+    have := (x ⟨0, by omega⟩).isLt
+    omega
+  rw [mykkeltveitPosition, mykkeltveitPosition]
+  calc
+    ∑ i : Fin w, (((wordComplement x i : Fin σ) : ℕ) : ℂ) *
+        unitRoot w ^ ((i : ℕ) + 1) =
+        ∑ i : Fin w, ((((σ - 1 : ℕ) : ℂ) - ((x i : ℕ) : ℂ)) *
+          unitRoot w ^ ((i : ℕ) + 1)) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      have hnat : ((x i).rev : ℕ) + (x i : ℕ) = σ - 1 := by
+        simp only [Fin.val_rev]
+        omega
+      have hcast : (((((x i).rev : ℕ) : ℂ)) + ((x i : ℕ) : ℂ)) =
+          ((σ - 1 : ℕ) : ℂ) := by exact_mod_cast hnat
+      have hletter : ((((x i).rev : ℕ) : ℂ)) =
+          ((σ - 1 : ℕ) : ℂ) - ((x i : ℕ) : ℂ) := by
+        linear_combination hcast
+      rw [wordComplement_apply, hletter]
+    _ = ((σ - 1 : ℕ) : ℂ) * (∑ i : Fin w, unitRoot w ^ ((i : ℕ) + 1)) -
+        ∑ i : Fin w, ((x i : ℕ) : ℂ) * unitRoot w ^ ((i : ℕ) + 1) := by
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    _ = -mykkeltveitPosition x := by
+      rw [sum_unitRoot_pow_succ_eq_zero hw, mul_zero, zero_sub, mykkeltveitPosition]
+
+/-- The imaginary part of the modified embedding changes sign under alphabet complement.
+
+Source: Zheng, Kingsford and Marçais (2021), Supplementary Definition S8, first property. -/
+public theorem mykkeltveitPosition_wordComplement_im {σ w : ℕ} (hw : 2 ≤ w)
+    (x : Fin w → Fin σ) :
+    (mykkeltveitPosition (wordComplement x)).im = -(mykkeltveitPosition x).im := by
+  rw [mykkeltveitPosition_wordComplement hw]
+  simp
+
+/-- Complement transports the open lower half-plane to the open upper half-plane. -/
+@[simp] public theorem mykkeltveitPosition_wordComplement_im_pos_iff {σ w : ℕ} (hw : 2 ≤ w)
+    (x : Fin w → Fin σ) :
+    0 < (mykkeltveitPosition (wordComplement x)).im ↔
+      (mykkeltveitPosition x).im < 0 := by
+  rw [mykkeltveitPosition_wordComplement_im hw]
+  exact neg_pos
+
+/-- Complement transports the closed upper half-plane to the closed lower half-plane. -/
+@[simp] public theorem mykkeltveitPosition_wordComplement_im_nonpos_iff {σ w : ℕ} (hw : 2 ≤ w)
+    (x : Fin w → Fin σ) :
+    (mykkeltveitPosition (wordComplement x)).im ≤ 0 ↔
+      0 ≤ (mykkeltveitPosition x).im := by
+  rw [mykkeltveitPosition_wordComplement_im hw]
+  exact neg_nonpos
+
+/-- For `w ≥ 2`, alphabet complement preserves exactly the zero-embedding words.
+
+Source: Zheng, Kingsford and Marçais (2021), Supplementary Definition S8, first property. -/
+@[simp] public theorem mykkeltveitPosition_wordComplement_eq_zero_iff {σ w : ℕ} (hw : 2 ≤ w)
+    (x : Fin w → Fin σ) :
+    mykkeltveitPosition (wordComplement x) = 0 ↔ mykkeltveitPosition x = 0 := by
+  rw [mykkeltveitPosition_wordComplement hw]
+  simp
+
 private theorem finRotate_val {w : ℕ} (i : Fin w) :
     ((finRotate w i : Fin w) : ℕ) = ((i : ℕ) + 1) % w := by
   rcases w with _ | n
@@ -701,6 +866,94 @@ public theorem IsMykkeltveitSet.im_nonpos_of_isDeBruijnWalk {σ w l : ℕ} (hw :
   | zero => exact hi
   | succ c ih =>
     exact hM.im_nonpos_succ hw (hv (i + c) hjl) (hav _) (ih (by omega) (Fin.mk_le_mk.2 (by omega)))
+
+/-- **An avoiding walk has one half-plane cut.** Every walk avoiding a Mykkeltveit set has an index
+`t` such that the vertices before `t` have embeddings in the open upper half-plane and the vertices
+from `t` onward have embeddings in the closed lower half-plane. The cut can be `0` or the walk
+length; this covers walks wholly in either half-plane and the empty walk. A zero embedding belongs
+to the closed-lower suffix.
+
+This is the path decomposition implicit in Lemma 8 and used to split the remaining-path analysis
+into its upper- and lower-half-plane parts.
+
+Source: H. Zheng, C. Kingsford, G. Marçais, "Lower density selection schemes via small universal
+hitting sets with short remaining path length", *Journal of Computational Biology* 28(4) (2021)
+395–409, Section 3.3, Lemma 8, and Section 3.4; Supplementary Section S2.
+https://doi.org/10.1089/cmb.2020.0432 -/
+public theorem IsMykkeltveitSet.exists_halfPlane_cut {σ w l : ℕ} (hw : 0 < w)
+    {M : Set (Fin w → Fin σ)} (hM : IsMykkeltveitSet M) {v : Fin l → Fin w → Fin σ}
+    (hv : IsDeBruijnWalk v) (hav : ∀ i, v i ∉ M) :
+    ∃ t ≤ l,
+      (∀ i : Fin l, (i : ℕ) < t → 0 < (mykkeltveitPosition (v i)).im) ∧
+      ∀ i : Fin l, t ≤ (i : ℕ) → (mykkeltveitPosition (v i)).im ≤ 0 := by
+  by_cases hex : ∃ i, (mykkeltveitPosition (v i)).im ≤ 0
+  · have hex' : ∃ n : ℕ, ∃ hn : n < l, (mykkeltveitPosition (v ⟨n, hn⟩)).im ≤ 0 := by
+      obtain ⟨i, hi⟩ := hex
+      exact ⟨i, i.isLt, hi⟩
+    let t := Nat.find hex'
+    obtain ⟨htlen, ht⟩ := Nat.find_spec hex'
+    refine ⟨t, htlen.le, ?_, ?_⟩
+    · intro i hit
+      have hmin := Nat.find_min hex' hit
+      exact lt_of_not_ge fun hnonpos => hmin ⟨i.isLt, hnonpos⟩
+    · intro i hti
+      exact hM.im_nonpos_of_isDeBruijnWalk hw hv hav
+        (i := ⟨t, htlen⟩) (j := i) (by omega) ht
+  · refine ⟨l, le_rfl, ?_, ?_⟩
+    · intro i _
+      exact lt_of_not_ge fun hi => hex ⟨i, hi⟩
+    · intro i hi
+      exact absurd hi (Nat.not_le_of_lt i.isLt)
+
+/-- **Compose upper- and lower-half-plane bounds.** Let `M` be a Mykkeltveit set and suppose every
+walk avoiding `M` that stays in the open upper half-plane has at most `upper` vertices, while every
+such walk in the closed lower half-plane has at most `lower` vertices. Then `M` meets every walk of
+`upper + lower + 1` vertices. Here `upper` and `lower` may be zero, `w ≥ 1` is explicit, and no
+nonemptiness assumption on the alphabet is required.
+
+The proof splits at the first vertex whose modified Mykkeltveit embedding has nonpositive imaginary
+part. Lemma 8 (`IsMykkeltveitSet.im_nonpos_of_isDeBruijnWalk`) keeps the suffix in the closed lower
+half-plane, so the two assumed bounds apply to the prefix and suffix. This is the abstract
+upper/lower-half-plane composition used before the local-trajectory estimates; it does not supply
+those estimates.
+
+Source: H. Zheng, C. Kingsford, G. Marçais, "Lower density selection schemes via small universal
+hitting sets with short remaining path length", *Journal of Computational Biology* 28(4) (2021)
+395–409, Section 3.3, Lemma 8, Section 3.4, Lemma 11, and Supplementary Section S2.
+https://doi.org/10.1089/cmb.2020.0432 -/
+public theorem IsMykkeltveitSet.hitsWalks_of_halfPlane_bounds {σ w upper lower : ℕ}
+    (hw : 0 < w) {M : Set (Fin w → Fin σ)} (hM : IsMykkeltveitSet M)
+    (hupper : ∀ {l : ℕ} (v : Fin l → Fin w → Fin σ), IsDeBruijnWalk v →
+      (∀ i, v i ∉ M) → (∀ i, 0 < (mykkeltveitPosition (v i)).im) → l ≤ upper)
+    (hlower : ∀ {l : ℕ} (v : Fin l → Fin w → Fin σ), IsDeBruijnWalk v →
+      (∀ i, v i ∉ M) → (∀ i, (mykkeltveitPosition (v i)).im ≤ 0) → l ≤ lower) :
+    HitsWalks M (upper + lower + 1) := by
+  intro v hv
+  by_contra hhit
+  push Not at hhit
+  obtain ⟨t, htlen, hbefore, hafter⟩ := hM.exists_halfPlane_cut hw hv hhit
+  let before : Fin t → Fin w → Fin σ := fun i => v ⟨i, by omega⟩
+  have hbefore_walk : IsDeBruijnWalk before := by
+    intro i hi
+    simpa [before] using hv i (by omega)
+  have hbefore_avoid : ∀ i, before i ∉ M := fun i => hhit _
+  have hbefore_pos : ∀ i, 0 < (mykkeltveitPosition (before i)).im := by
+    intro i
+    exact hbefore ⟨i, by omega⟩ i.isLt
+  have htupper : t ≤ upper := hupper before hbefore_walk hbefore_avoid hbefore_pos
+  let after : Fin (upper + lower + 1 - t) → Fin w → Fin σ :=
+    fun i => v ⟨t + i, by omega⟩
+  have hafter_walk : IsDeBruijnWalk after := by
+    intro i hi
+    simpa [after, Nat.add_assoc] using hv (t + i) (by omega)
+  have hafter_avoid : ∀ i, after i ∉ M := fun i => hhit _
+  have hafter_nonpos : ∀ i, (mykkeltveitPosition (after i)).im ≤ 0 := by
+    intro i
+    have hi : t + (i : ℕ) < upper + lower + 1 := by omega
+    simpa [after] using hafter ⟨t + i, hi⟩ (show t ≤ t + (i : ℕ) by omega)
+  have htlower : upper + lower + 1 - t ≤ lower :=
+    hlower after hafter_walk hafter_avoid hafter_nonpos
+  omega
 
 private theorem mykkeltveitPosition_eq_embedding {σ w : ℕ} [NeZero w] (x : Fin w → Fin σ) :
     mykkeltveitPosition x = (embeddingRe (rotateRight x) : ℂ) +
