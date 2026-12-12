@@ -20,6 +20,10 @@ The priorities of $\mathrm{Comp}(G)$ are exactly $a, a + 1, \dots, d - 1$ for so
 - [Winning region of a parity game](winning-region.md)
 - [Winning strategy from a position](wins-from.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - O. Friedmann and M. Lange, "Solving parity games in practice", *Automated Technology for Verification and Analysis (ATVA 2009)*, LNCS 5799, Springer, 2009, 182-196, <https://doi.org/10.1007/978-3-642-04761-9_15>, Section 2 (finite parity games with the max-parity condition) and Section 3.3 (priority compression: the defining properties, uniqueness, the single sweep starting with $0$ or $1$ according to the least priority, and the same winning regions and strategies).
