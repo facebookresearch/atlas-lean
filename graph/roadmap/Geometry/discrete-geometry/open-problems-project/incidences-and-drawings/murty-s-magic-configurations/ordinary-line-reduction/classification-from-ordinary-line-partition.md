@@ -10,7 +10,7 @@ Let $A$ and $B$ be disjoint, finite, nonempty subsets of the real affine plane w
 
 ## Proof depends on
 
-- [Planar incidence and its sphere-dual](../weighted-great-circle-arrangements/planar-incidence-and-its-sphere-dual.md)
+- [Incident points and lines under the sphere duality](../weighted-great-circle-arrangements/sphere-dual-incidence.md)
 - [The failed Fano classification of weighted great circles](../weighted-great-circle-arrangements/failed-fano-classification-for-weighted-great-circles.md)
 
 ## Expansion
