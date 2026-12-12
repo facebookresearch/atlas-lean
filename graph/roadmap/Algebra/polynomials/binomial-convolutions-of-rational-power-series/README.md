@@ -15,3 +15,4 @@
 - [Binomial products of series with a cubic denominator](binomial-product-cubic-denominator.md)
 - [Hadamard products of rational series](hadamard-product-rational.md)
 - [Resultant identity for pairwise products](prod-one-sub-mul-eq-resultant.md)
+- [Computing a rational Hadamard product by partial fractions](hadamard-products-by-partial-fractions.md)
