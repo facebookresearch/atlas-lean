@@ -12,7 +12,7 @@ with $z\in F_n$. A tower with no extension steps is allowed. It is the base $F$,
 - [Subfield](../../../Algebra/rings-and-fields/subfield.md)
 - [Complex subfields closed for straightedge-and-compass construction](complex-subfields-closed-for-construction.md)
 - [The field of points constructible from prescribed initial data](construction-field-from-initial-points.md)
-- [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-closure.md)
+- [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-constructions/straightedge-and-compass-closure.md)
 - [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
@@ -24,7 +24,7 @@ with $z\in F_n$. A tower with no extension steps is allowed. It is the base $F$,
 
 ## Expansion
 
-Construction from all points of $F$ needs straightedge-and-compass construction from an infinite set of initial points, which [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-closure.md) does not yet cover; see [The field of points constructible from prescribed initial data](construction-field-from-initial-points.md).
+Construction from all points of $F$ needs straightedge-and-compass construction from an infinite set of initial points, which [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-constructions/straightedge-and-compass-closure.md) does not yet cover; see [The field of points constructible from prescribed initial data](construction-field-from-initial-points.md).
 
 ## Sources
 

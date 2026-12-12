@@ -7,7 +7,7 @@ Identify the Euclidean plane with $\mathbb C$ using its standard origin and unit
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Subfield](../../../Algebra/rings-and-fields/subfield.md)
 - [Complex subfields closed for straightedge-and-compass construction](complex-subfields-closed-for-construction.md)
-- [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-closure.md)
+- [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-constructions/straightedge-and-compass-closure.md)
 
 ## Proof depends on
 
@@ -15,7 +15,7 @@ Identify the Euclidean plane with $\mathbb C$ using its standard origin and unit
 
 ## Expansion
 
-A good expansion first defines straightedge-and-compass construction from an arbitrary, possibly infinite, set of initial points; [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-closure.md) treats finite initial sets with at least two points. The proof also uses Lipman’s Theorem 1 (p. 1), the correspondence between constructible collections and fields closed under conjugation and square roots, which has no page yet.
+A good expansion first defines straightedge-and-compass construction from an arbitrary, possibly infinite, set of initial points; [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-constructions/straightedge-and-compass-closure.md) treats finite initial sets with at least two points. The proof also uses Lipman’s Theorem 1 (p. 1), the correspondence between constructible collections and fields closed under conjugation and square roots, which has no page yet.
 
 ## Sources
 
