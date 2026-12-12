@@ -10,11 +10,13 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.MoranEffect
+public import Domains.Biology.StatisticalGenetics.LiabilityThresholdScore
 public import Domains.Biology.StatisticalGenetics.MendelianRandomization
 public import Mathlib.Analysis.SpecialFunctions.Artanh
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.CDF
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 
 /-!
 # The MR Steiger test of causal direction
@@ -37,35 +39,34 @@ two-sample statistic (sizes `N₁, N₂`) is `Z = (Z_gx - Z_gy) / √(1 / (N₁ 
 (`twoSampleZ`). `Z > 0` supports `x → y` and `Z < 0` supports `y → x`, with `p_Steiger` from the
 normal reference (read here as the two-sided p-value `pSteiger`).
 
-The null law of the raw estimator (the statistic computed from sample correlations) is not stated.
-What is stated is the null law in an explicit Gaussian working approximation, which is not the raw
-estimator: the Fisher transforms of the sample correlations are taken to be Gaussian with the
-classical large-sample means and (co)variances. For two independent samples the two transforms are
-independent Gaussians with variances `1 / (N₁ - 3)` and `1 / (N₂ - 3)`; for one sample they are
-jointly Gaussian with variance `1 / (N - 3)` and the large-sample covariance
-`ψ / ((N - 3) (1 - ρ²)²)`, `ψ = ρ_xy (1 - 2 ρ²) - (ρ² / 2) (1 - 2 ρ² - ρ_xy²)`, of the Fisher
-transforms of two correlations that share a variable and have the common value `ρ`. The common
-null correlation is required to be positive (the sign is the known population orientation): when
-it is zero the oriented statistics have a different, non-normal limit. The effect of horizontal
-pleiotropy, unmeasured confounding and measurement error, the combination with an MR test and
-the use of several instruments are not stated.
+The null laws are stated for the statistics themselves, evaluated at the empirical (signed) sample
+correlations of independent identically distributed Gaussian samples: for one sample of size `N`
+of the three traits (`g`, `x`, `y`) with `ρ_gx = ρ_gy = ρ`, and for two independent samples of
+sizes `N₁, N₂` (both tending to infinity) of the pairs `(g, x)` and `(g, y)` with common
+correlation `ρ`, the statistic converges in distribution to `N(0, 1)`, and the two-sided p-value
+`pSteiger` of it is asymptotically uniform. The common null correlation is required to be positive
+(the sign is the known population orientation): when it is zero the oriented statistics have a
+different, non-normal limit. The effect of horizontal pleiotropy, unmeasured confounding and
+measurement error, the combination with an MR test and the use of several instruments are not
+stated.
 
 Source: G. Hemani, K. Tilling and G. Davey Smith, "Orienting the causal relationship between
 imprecisely measured traits using GWAS summary data", PLoS Genetics 13 (2017), e1007081, Results
 ("Using MR Steiger to infer the direction of causality"), Methods ("MR causal test") and S2 Text,
 <https://doi.org/10.1371/journal.pgen.1007081>. The source gives the statistics with signed
 correlations throughout and never orients the traits; the oriented, absolute-value forms are the
-page's correction of the source's formulas. The source cites Steiger (1980) for the one-sample
-statistic; that paper was not read.
+page's correction of the source's formulas. The source applies Steiger's test but does not state
+or prove the precise conditions of the limit laws below, which are introduced here.
 -/
 
 @[expose] public section
 
 namespace WantedExt.Biology.MRSteigerDirectionWanted
 
-open MeasureTheory ProbabilityTheory
+open Matrix MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
 open WantedExt.Biology.Ecology.MoranEffectWanted (correlation)
+open WantedExt.Biology.LiabilityThresholdScoreWanted (sampleCorrelation)
 
 /-- The orientation sign `s = -1` if the instrument correlation `ρ` of a trait is negative and `1`
 otherwise.
@@ -110,20 +111,11 @@ source (Hemani, Tilling and Davey Smith (2017), <https://doi.org/10.1371/journal
 does not define it more precisely. -/
 noncomputable def pSteiger (Z : ℝ) : ℝ := 2 * (1 - cdf (gaussianReal 0 1) |Z|)
 
-/-- The large-sample covariance factor of the Fisher transforms of two correlations that share a
-variable and have the common value `ρ`, when the correlation of the two other variables is `ρ_xy`:
-`c = ψ / (1 - ρ²)²` with `ψ = ρ_xy (1 - 2 ρ²) - (ρ² / 2) (1 - 2 ρ² - ρ_xy²)`.
-
-Source: the large-sample covariance of dependent correlations (Steiger (1980), not read); used
-here only inside the working model. -/
-noncomputable def workingCov (ρ ρxy : ℝ) : ℝ :=
-  (ρxy * (1 - 2 * ρ ^ 2) - ρ ^ 2 / 2 * (1 - 2 * ρ ^ 2 - ρxy ^ 2)) / (1 - ρ ^ 2) ^ 2
-
-/-- **Correlation ordering, the oriented Steiger statistics and their null laws in a Gaussian
-working model.**
+/-- **Correlation ordering, the oriented Steiger statistics and their asymptotic null laws.**
 
 Population part. Let `M` be a `LinearMomentModel` (instrument `g`, exposure `x`, outcome `y = α +
-β x + u`, residual `u`), with `u` independent of `g` and of `x`.
+β x + u`, residual `u`), with `u` independent of `g` and of `x`. The library's `correlation` is `0`
+when a variance vanishes, so items 1 and 2 hold trivially in that case.
 
 1. `ρ_gy = ρ_gx ρ_xy`.
 2. `|ρ_gy| ≤ |ρ_gx|`, strictly if `ρ_gx ≠ 0` and `|ρ_xy| < 1`.
@@ -138,22 +130,23 @@ denominator:
 5. The one-sample statistic is unchanged by recoding `y` as `-y` when `ρ_gy ≠ 0`, and by recoding
    `x` as `-x` when `ρ_gx ≠ 0`. The source does not state or prove this.
 
-Null laws, in the Gaussian working model (not the raw estimator), for a common null correlation
-`0 < ρ < 1`:
+Null laws of the statistics at the library's sample correlation (`sampleCorrelation`), for a
+common null correlation `0 < ρ < 1` (the oriented estimates agree with the population orientation
+with probability tending to one, and the estimated standard error converges):
 
-6. (two samples) If `G₁, G₂` are independent standard normal variables, `U = artanh ρ + G₁ /
-   √(N₁ - 3)` and `V = artanh ρ + G₂ / √(N₂ - 3)`, then `(U - V) / √(1 / (N₁ - 3) + 1 / (N₂ - 3))`
-   has the law `N(0, 1)`, and `pSteiger` of it is uniform on `[0, 1]`.
-7. (one sample) If `G₁, G₂` are independent standard normal variables, the correlation matrix of
-   the three traits is positive definite, `|c| < 1` for `c = workingCov ρ ρ_xy`, `U = artanh ρ +
-   G₁ / √(N - 3)` and `V = artanh ρ + (c G₁ + √(1 - c²) G₂) / √(N - 3)`, then
-   `(U - V) √(N - 3) / √(2 (1 - ρ_xy) h)`, with `h` the population value of the statistic's
-   factor, has the law `N(0, 1)`, and `pSteiger` of it is uniform on `[0, 1]`.
+6. (one sample) Let `T₀, T₁, …` be independent copies of `A z` with `z` a standard Gaussian vector
+   in `ℝ³` and `A` invertible with `A Aᵀ` the correlation matrix of `(g, x, y)` with
+   `ρ_gx = ρ_gy = ρ` and `ρ_xy` arbitrary. Then `oneSampleZ N r̂_gx r̂_gy r̂_xy`, at the empirical
+   correlations of the first `N` samples, converges in distribution to `N(0, 1)`, and
+   `P(pSteiger Z_N ≤ a) → a` for `a ∈ [0, 1]`.
+7. (two samples) Let `(g_i, x_i)` and `(g'_j, y_j)` be independent samples of independent copies of
+   `B z` with `z` standard Gaussian in `ℝ²` and `B Bᵀ = [[1, ρ], [ρ, 1]]`, of sizes `N₁(k), N₂(k)`
+   both tending to infinity. Then `twoSampleZ N₁ N₂ r̂_gx r̂_gy` converges in distribution to
+   `N(0, 1)`, and `P(pSteiger Z ≤ a) → a` for `a ∈ [0, 1]`.
 
 Source: Hemani, Tilling and Davey Smith (2017), Results ("Using MR Steiger to infer the direction
 of causality"), Methods ("MR causal test") and S2 Text (the product identity and the ordering),
-<https://doi.org/10.1371/journal.pgen.1007081>. The source does not state or prove items 3–7; the
-working model of items 6 and 7 is introduced here. -/
+<https://doi.org/10.1371/journal.pgen.1007081>. The source does not state or prove items 3–7. -/
 theorem_wanted mr_steiger_correlation_ordering {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (M : LinearMomentModel μ)
     (hu_g : IndepFun M.residual M.instrument μ) (hu_x : IndepFun M.residual M.exposure μ) :
@@ -170,7 +163,6 @@ theorem_wanted mr_steiger_correlation_ordering {Ω : Type*} [MeasurableSpace Ω]
         (Real.artanh ρgx - Real.artanh ρgy) /
           Real.sqrt (1 / ((N₁ : ℝ) - 3) + 1 / ((N₂ : ℝ) - 3)))) ∧
     (∀ (N : ℕ) (ρgx ρgy ρxy : ℝ), 3 < N → ρgx ∈ Set.Ioo (-1 : ℝ) 1 → ρgy ∈ Set.Ioo (-1 : ℝ) 1 →
-      ρxy ∈ Set.Ioo (-1 : ℝ) 1 →
       0 < 2 * (1 - orientationSign ρgx * orientationSign ρgy * ρxy) *
         ((1 - (1 - orientationSign ρgx * orientationSign ρgy * ρxy) /
               (2 * (1 - (ρgx ^ 2 + ρgy ^ 2) / 2)) * ((ρgx ^ 2 + ρgy ^ 2) / 2)) /
@@ -179,33 +171,37 @@ theorem_wanted mr_steiger_correlation_ordering {Ω : Type*} [MeasurableSpace Ω]
       (oneSampleZ N ρgx ρgy ρxy < 0 ↔ |ρgx| < |ρgy|) ∧
       (ρgy ≠ 0 → oneSampleZ N ρgx (-ρgy) (-ρxy) = oneSampleZ N ρgx ρgy ρxy) ∧
       (ρgx ≠ 0 → oneSampleZ N (-ρgx) ρgy (-ρxy) = oneSampleZ N ρgx ρgy ρxy)) ∧
-    (∀ (N₁ N₂ : ℕ) (ρ : ℝ) (G₁ G₂ : Ω → ℝ), 3 < N₁ → 3 < N₂ → 0 < ρ → ρ < 1 →
-      HasLaw G₁ (gaussianReal 0 1) μ → HasLaw G₂ (gaussianReal 0 1) μ → IndepFun G₁ G₂ μ →
-      HasLaw (fun ω =>
-        ((Real.artanh ρ + G₁ ω / Real.sqrt ((N₁ : ℝ) - 3)) -
-          (Real.artanh ρ + G₂ ω / Real.sqrt ((N₂ : ℝ) - 3))) /
-            Real.sqrt (1 / ((N₁ : ℝ) - 3) + 1 / ((N₂ : ℝ) - 3))) (gaussianReal 0 1) μ ∧
-      ∀ a ∈ Set.Icc (0 : ℝ) 1,
-        μ.real {ω | pSteiger (((Real.artanh ρ + G₁ ω / Real.sqrt ((N₁ : ℝ) - 3)) -
-          (Real.artanh ρ + G₂ ω / Real.sqrt ((N₂ : ℝ) - 3))) /
-            Real.sqrt (1 / ((N₁ : ℝ) - 3) + 1 / ((N₂ : ℝ) - 3))) ≤ a} = a) ∧
-    (∀ (N : ℕ) (ρ ρxy : ℝ) (G₁ G₂ : Ω → ℝ), 3 < N → 0 < ρ → ρ < 1 → ρxy ∈ Set.Ioo (-1 : ℝ) 1 →
-      0 < 1 + 2 * ρ ^ 2 * ρxy - 2 * ρ ^ 2 - ρxy ^ 2 → |workingCov ρ ρxy| < 1 →
-      HasLaw G₁ (gaussianReal 0 1) μ → HasLaw G₂ (gaussianReal 0 1) μ → IndepFun G₁ G₂ μ →
-      HasLaw (fun ω =>
-        ((Real.artanh ρ + G₁ ω / Real.sqrt ((N : ℝ) - 3)) -
-          (Real.artanh ρ + (workingCov ρ ρxy * G₁ ω +
-            Real.sqrt (1 - workingCov ρ ρxy ^ 2) * G₂ ω) / Real.sqrt ((N : ℝ) - 3))) *
-          Real.sqrt ((N : ℝ) - 3) /
-            Real.sqrt (2 * (1 - ρxy) *
-              ((1 - (1 - ρxy) / (2 * (1 - ρ ^ 2)) * ρ ^ 2) / (1 - ρ ^ 2))))
-        (gaussianReal 0 1) μ ∧
-      ∀ a ∈ Set.Icc (0 : ℝ) 1,
-        μ.real {ω | pSteiger (((Real.artanh ρ + G₁ ω / Real.sqrt ((N : ℝ) - 3)) -
-          (Real.artanh ρ + (workingCov ρ ρxy * G₁ ω +
-            Real.sqrt (1 - workingCov ρ ρxy ^ 2) * G₂ ω) / Real.sqrt ((N : ℝ) - 3))) *
-          Real.sqrt ((N : ℝ) - 3) /
-            Real.sqrt (2 * (1 - ρxy) *
-              ((1 - (1 - ρxy) / (2 * (1 - ρ ^ 2)) * ρ ^ 2) / (1 - ρ ^ 2)))) ≤ a} = a)
+    (∀ (ρ ρxy : ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) (T Zs : ℕ → Ω → (Fin 3 → ℝ)),
+      0 < ρ → ρ < 1 → IsUnit A → A * Aᵀ = !![1, ρ, ρ; ρ, 1, ρxy; ρ, ρxy, 1] →
+      iIndepFun Zs μ → (∀ i, HasLaw (Zs i) (Measure.pi fun _ => gaussianReal 0 1) μ) →
+      (∀ i ω, T i ω = A *ᵥ Zs i ω) →
+      TendstoInDistribution (fun (N : ℕ) ω => oneSampleZ N
+          (sampleCorrelation (fun i : Fin N => T i ω 0) (fun i : Fin N => T i ω 1))
+          (sampleCorrelation (fun i : Fin N => T i ω 0) (fun i : Fin N => T i ω 2))
+          (sampleCorrelation (fun i : Fin N => T i ω 1) (fun i : Fin N => T i ω 2)))
+        Filter.atTop (id : ℝ → ℝ) (fun _ => μ) (gaussianReal 0 1) ∧
+      ∀ a ∈ Set.Icc (0 : ℝ) 1, Filter.Tendsto (fun N : ℕ => μ.real {ω | pSteiger (oneSampleZ N
+          (sampleCorrelation (fun i : Fin N => T i ω 0) (fun i : Fin N => T i ω 1))
+          (sampleCorrelation (fun i : Fin N => T i ω 0) (fun i : Fin N => T i ω 2))
+          (sampleCorrelation (fun i : Fin N => T i ω 1) (fun i : Fin N => T i ω 2))) ≤ a})
+        Filter.atTop (nhds a)) ∧
+    (∀ (ρ : ℝ) (B : Matrix (Fin 2) (Fin 2) ℝ) (TA TB ZA ZB : ℕ → Ω → (Fin 2 → ℝ))
+        (N₁ N₂ : ℕ → ℕ),
+      0 < ρ → ρ < 1 → IsUnit B → B * Bᵀ = !![1, ρ; ρ, 1] →
+      iIndepFun (fun i : ℕ ⊕ ℕ => Sum.elim ZA ZB i) μ →
+      (∀ i, HasLaw (ZA i) (Measure.pi fun _ => gaussianReal 0 1) μ) →
+      (∀ i, HasLaw (ZB i) (Measure.pi fun _ => gaussianReal 0 1) μ) →
+      (∀ i ω, TA i ω = B *ᵥ ZA i ω) → (∀ i ω, TB i ω = B *ᵥ ZB i ω) →
+      Filter.Tendsto N₁ Filter.atTop Filter.atTop → Filter.Tendsto N₂ Filter.atTop Filter.atTop →
+      TendstoInDistribution (fun (k : ℕ) ω => twoSampleZ (N₁ k) (N₂ k)
+          (sampleCorrelation (fun i : Fin (N₁ k) => TA i ω 0) (fun i : Fin (N₁ k) => TA i ω 1))
+          (sampleCorrelation (fun i : Fin (N₂ k) => TB i ω 0) (fun i : Fin (N₂ k) => TB i ω 1)))
+        Filter.atTop (id : ℝ → ℝ) (fun _ => μ) (gaussianReal 0 1) ∧
+      ∀ a ∈ Set.Icc (0 : ℝ) 1, Filter.Tendsto (fun k : ℕ => μ.real {ω | pSteiger (twoSampleZ
+          (N₁ k) (N₂ k)
+          (sampleCorrelation (fun i : Fin (N₁ k) => TA i ω 0) (fun i : Fin (N₁ k) => TA i ω 1))
+          (sampleCorrelation (fun i : Fin (N₂ k) => TB i ω 0)
+            (fun i : Fin (N₂ k) => TB i ω 1))) ≤ a})
+        Filter.atTop (nhds a))
 
 end WantedExt.Biology.MRSteigerDirectionWanted
