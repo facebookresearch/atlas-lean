@@ -23,8 +23,10 @@ import Mathlib.Tactic.Ring
 Aw, Mandla, Shi, Pasaniuc and Mathieson compare a total polygenic score (European effects on every
 allele) and a partial score (European effects on European-ancestry alleles only) in a two-way
 admixed cohort, under a local model (each allele carries the effect of its local ancestry) and a
-global model (each allele carries the blend `(1 − ā) β^Eur + ā β^Afr`). Their Proposition 2 gives
-approximate expected squared correlations under assumptions (A)–(E).
+global model (each allele of individual `i` carries the blend `(1 − A_i) β^Eur + A_i β^Afr` at that
+individual's global ancestry `A_i`). Their Proposition 2 gives approximate expected squared
+correlations under assumptions (A)–(E). The global-model input below freezes `A_i` at the cohort
+mean `ā`.
 
 This module formalizes the exact algebra behind the leading terms:
 
@@ -36,8 +38,9 @@ This module formalizes the exact algebra behind the leading terms:
   on `{0, 1}`.
 * `globalPar_moment`: the same moment with the blend frozen at the cohort mean `ā`, a leading-term
   input. The source's global model blends with each individual's own global ancestry `A_i`; in a
-  heterogeneous cohort the exact moment differs from the frozen one by
-  `−β^Eur (β^Afr − β^Eur) Var(A_i)`, even when `E[a | A_i] = A_i`.
+  heterogeneous cohort, under the common dosage-variance simplification and if `E[a | A_i] = A_i`,
+  the exact moment minus the frozen one is `−β^Eur (β^Afr − β^Eur) Var(A_i)` (in general the
+  factor is `Cov(a, A_i)`).
 * `cor2`: a squared correlation `cov²/(var_S · var_y)`, with totalized division.
 * `tot_eq`, `parGlo_eq`, `parLoc_eq`: after replacing the sums over markers by `p` times the effect
   moments, with equal ancestry-specific effect variances `σ²_Eur = σ²_Afr = r²/(2 p v)`, `τ = ρ σ²`,
@@ -113,8 +116,9 @@ theorem partial_variance_moment (abar bE : ℝ) :
 /-- **Frozen-ancestry partial score.** With every allele carrying the blend
 `β^G = (1 − ā) β^Eur + ā β^Afr` at the cohort mean `ā`, the per-marker cross moment of the partial
 score with the genetic value is `(1 − ā) β^Eur β^G`. This is a leading-term input: the source's
-global model blends with each individual's own global ancestry, and the exact moment in a
-heterogeneous cohort differs by `−β^Eur (β^Afr − β^Eur) Var(A_i)`.
+global model blends with each individual's own global ancestry `A_i`. Under the common
+dosage-variance simplification and if `E[a | A_i] = A_i`, the exact moment minus this frozen one is
+`−β^Eur (β^Afr − β^Eur) Var(A_i)`; in general the factor is `Cov(a, A_i)`.
 
 Derived here.
 
