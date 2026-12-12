@@ -26,3 +26,4 @@
 - [Support of a scalar-normalized affine pullback](tsupport-affine-scale-clm-subset.md)
 - [The identity affine pullback](affine-precomp-clm-refl.md)
 - [Inverse affine pullbacks](affine-precomp-clm-inverse.md)
+- [Changes of coordinates for scalar distributions](changes-of-coordinates-for-scalar-distributions/README.md)
