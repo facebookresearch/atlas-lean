@@ -28,8 +28,7 @@ public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 
 ## References
 
-* M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006), 221–263, Section 1, (1.1) and
-  (1.14): the Sherrington–Kirkpatrick model and its Gibbs weights.
+* M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006).
 * The definitions `skGibbsMeasure` and `skHeatBathEnergy` follow the formal statement in the
   openai/math repository (`lean/ComparatorChallenges/SKHighTemperature.lean` at commit 3344da59,
   lines 17–51):
@@ -57,10 +56,7 @@ This definition follows the formal statement in the openai/math repository (`mas
 field in `lean/ComparatorChallenges/SKHighTemperature.lean` at commit 3344da59, lines 17–32):
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SKHighTemperature.lean#L17-L32
 
-Source: M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006), 221–263, Section 1,
-(1.1) and (1.14), for the model on $\{-1, 1\}^N$ and its Gibbs weights $\exp H_N(\sigma)$,
-written, as he says, without "the convention of physics to put a minus sign in front of the
-Hamiltonian". -/
+Source: M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006). -/
 noncomputable def skGibbsMeasure (n : ℕ) (hn : 0 < n)
     (W : {p : Fin n × Fin n // p.1 < p.2} → ℝ) : Measure (Fin n → Bool) :=
   (PMF.ofFintype (fun x => ENNReal.ofReal ((gaussianSKHeatBath n hn 1).gibbs W x)) (by
