@@ -191,16 +191,15 @@ theorem mittag_leffler_of_isDiscrete
       rw [mem_ball, dist_eq_norm, sub_zero]
       linarith
     exact hF s k hkball
+  -- Away from its pole `s`, each term `g s` is differentiable.
+  have hg_diff : ∀ (s : ↥S) (r : ℂ), r ≠ s.val → DifferentiableAt ℂ (g s) r := fun s r hrs =>
+    (principalPart_analyticAt s.val (coeff s) r hrs).differentiableAt.sub
+      (hQ_an s r).differentiableAt
   have hopen : IsOpen Sᶜ := hS_closed.isOpen_compl
   have hdiffOn : DifferentiableOn ℂ (fun z => ∑' s, g s z) Sᶜ := by
     have hSLU : SummableLocallyUniformlyOn g Sᶜ := hSLU_of_bound g Sᶜ hopen hQ_bd
-    have hdiff : ∀ (s : ↥S) (r : ℂ), r ∈ Sᶜ → DifferentiableAt ℂ (g s) r := by
-      intro s r hr
-      have hrs : r ≠ s.val := fun h => hr (h ▸ s.2)
-      have h1 : DifferentiableAt ℂ (fun z => principalPart s.val (coeff s) z) r :=
-        (principalPart_analyticAt s.val (coeff s) r hrs).differentiableAt
-      have h2 : DifferentiableAt ℂ (Qfun s) r := (hQ_an s r).differentiableAt
-      exact h1.sub h2
+    have hdiff : ∀ (s : ↥S) (r : ℂ), r ∈ Sᶜ → DifferentiableAt ℂ (g s) r :=
+      fun s r hr => hg_diff s r fun h => hr (h ▸ s.2)
     exact SummableLocallyUniformlyOn.differentiableOn hopen hSLU hdiff
   have hP2 : ∀ s₀ : ↥S, AnalyticAt ℂ
       (fun z => (∑' s, g s z) - principalPart s₀.val (coeff s₀) z) s₀.val := by
@@ -227,10 +226,8 @@ theorem mittag_leffler_of_isDiscrete
       by_cases htt : t = s₀
       · simp only [ite_eq_left htt]; exact differentiableAt_const 0
       · have hrne : r ≠ (t : ℂ) := fun h => hnotin t htt (h ▸ hr)
-        have hd1 := (principalPart_analyticAt t.val (coeff t) r hrne).differentiableAt
-        have hd2 := (hQ_an t r).differentiableAt
-        simp only [ite_eq_right htt, hg_def]
-        exact hd1.sub hd2
+        simp only [ite_eq_right htt]
+        exact hg_diff t r hrne
     have hTan : AnalyticAt ℂ (fun z => ∑' t, if t = s₀ then (0 : ℂ) else g t z) s₀.val :=
       (SummableLocallyUniformlyOn.differentiableOn hballopen hSLU hdiff).analyticAt
         (hballopen.mem_nhds (mem_ball_self hρ))
