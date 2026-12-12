@@ -18,4 +18,4 @@ $$\eta(z + 1) = e^{\pi i / 12}\, \eta(z).$$
   Fundamental Research Lectures on Mathematics 23, Bombay (1961, reissued 1965),
   <https://www.math.tifr.res.in/~publ/ln/tifr23.pdf> (copy:
   <https://www-users.cse.umn.edu/~garrett/m/mfms/notes_2013-14/Siegel_AdvAnNoTh.pdf>), Chapter 1, §2: the
-  definition opening the section (« For $z \in H$, Dedekind defined the $\eta$-function $\eta(z) = e^{\pi i z/12} \prod_{m=1}^{\infty} (1 - e^{2\pi i m z})$. »), and p. 16, formula (18) (« From the very definition of $\eta(z)$, $\eta(z + 1) = e^{\pi i/12} \eta(z)$ »).
+  definition opening the section (Dedekind's $\eta(z) = e^{\pi i z/12} \prod_{m=1}^{\infty} (1 - e^{2\pi i m z})$ for $z \in H$), and p. 16, formula (18) ($\eta(z + 1) = e^{\pi i/12} \eta(z)$, read off from that definition).

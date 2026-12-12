@@ -13,4 +13,4 @@ whose imaginary part lies in $(-\pi, \pi]$; thus $\sqrt{i} = e^{\pi i / 4}$.
   Fundamental Research Lectures on Mathematics 23, Bombay (1961, reissued 1965),
   <https://www.math.tifr.res.in/~publ/ln/tifr23.pdf> (copy:
   <https://www-users.cse.umn.edu/~garrett/m/mfms/notes_2013-14/Siegel_AdvAnNoTh.pdf>), Chapter 1, §2, p. 16,
-  formula (19) (« Thus $\eta(-1/z) = e^{-\pi i/4} \sqrt{z}\, \eta(z)$. We rewrite this as $\eta(-1/z) = \sqrt{z/i}\, \eta(z)$, $\sqrt{z/i}$ being that branch taking the value 1 at $z = i$. »).
+  formula (19) (the identity $\eta(-1/z) = e^{-\pi i/4} \sqrt{z}\, \eta(z)$, which Siegel rewrites as $\eta(-1/z) = \sqrt{z/i}\, \eta(z)$ with the branch of $\sqrt{z/i}$ that takes the value $1$ at $z = i$).
