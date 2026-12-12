@@ -16,3 +16,4 @@ Public-key security notions and their relations, and chosen-ciphertext secure en
 - [Adversary](adversary.md)
 - [Valid](valid.md)
 - [Functional-encryption semantic-security experiment](semantic-security-experiment.md)
+- [Naor–Yung and Dolev–Dwork–Naor theorem: generic IND-CCA encryption from IND-CPA and NIZK](naor-yung-ddn-cca2-from-nizk.md)

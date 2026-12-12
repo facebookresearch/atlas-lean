@@ -28,3 +28,5 @@
 - [Coordinate of a corrected key](corrected-key-apply.md)
 - [Witness correction preserves authentication](is-authenticated-corrected-key.md)
 - [Local linear combinations of IT-MAC openings](is-authenticated-sum-smul.md)
+- [Barak's theorem: constant-round public-coin non-black-box zero-knowledge arguments for NP](barak-non-black-box-zero-knowledge.md)
+- [Blum–Feldman–Micali and Feige–Lapidot–Shamir theorem: NIZK proofs for all of NP in the CRS model](bfm-fls-nizk-for-np.md)

@@ -9,3 +9,4 @@ The communication matrix and diagonal fooling set of $n$-bit equality, and the $
 - [One-bit inner-product public-coin protocol for equality](inner-product-public-coin-equality-protocol.md)
 - [Exact one-sided error of the one-bit inner-product equality protocol](inner-product-equality-one-bit-error.md)
 - [Error amplification for the inner-product equality protocol](repeated-inner-product-equality-error-amplification.md)
+- [Raz's theorem: exponential separation between quantum and classical randomized communication complexity](raz-exponential-quantum-communication-separation.md)

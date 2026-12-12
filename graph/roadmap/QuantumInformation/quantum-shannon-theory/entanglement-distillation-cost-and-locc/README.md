@@ -10,6 +10,7 @@ LOCC and separable operations, Nielsen's majorization theorem for pure-state tra
 - [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md)
 - [Entanglement cost equals regularized entanglement of formation](entanglement-cost-equals-regularized-entanglement-of-formation.md)
 - [Hashing inequality for distillation and bound entanglement of PPT states](hashing-bound-and-bound-entanglement-of-ppt-states.md)
+- [Shor–Preskill theorem: unconditional information-theoretic security of BB84 quantum key distribution](shor-preskill-bb84-security.md)
 
 ## Related topics
 
