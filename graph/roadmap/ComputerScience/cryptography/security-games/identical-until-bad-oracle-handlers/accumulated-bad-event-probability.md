@@ -1,19 +1,7 @@
 # Accumulated bad-event probability over a query-bounded run
 
-Let $H$ be a stateful oracle handler and $\mathrm{Bad}$ an absorbing set of states. Suppose that from every good state each query leads to a bad state with probability at most $\delta$. Then for every oracle program $A$ that makes at most $q$ queries on every execution path,
-
-$$\Pr[A^{H}(\sigma_0) \text{ ends in a bad state}] \le q\,\delta$$
-
-for every good initial state $\sigma_0$. More generally, if the per-query bound from a state $\sigma$ is $\delta(\sigma)$ and each query increases a size measure by at most one, the bound is the sum of the per-step bounds along the worst path.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Stateful oracle handlers that are identical until bad](identical-until-bad-handlers.md)
-- [Query bound](../oracle-algorithms/is-query-bounded.md)
+Let $B$ be absorbing for the stateful handler $H$, and let $\delta$ assign an extended nonnegative real to each state. For every $s\notin B$ and query $x$, suppose the probability that $H(s,x)$ returns a next state in $B$ is at most $\delta(s)$. If $s_0\notin B$ and $A$ makes at most $q$ queries on every answer path, the probability that its run from $s_0$ ends in $B$ is at most the supremum of $\sum_{i<n}\delta(s_i)$ over all state sequences $s_0,\ldots,s_n$ with $n\le q$ such that, for each $i<n$, $s_i\notin B$ and some query $x$ and answer $y$ satisfy $(y,s_{i+1})\in\operatorname{supp} H(s_i,x)$. Both probabilities are PMF outer measures.
 
 ## Sources
 
-- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023.
-- M. Bellare and P. Rogaway, "The Security of Triple Encryption and a Framework for Code-Based Game-Playing Proofs", Advances in Cryptology (EUROCRYPT 2006), LNCS 4004, 2006.
+- Game-playing background: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, v0.6 (2023), Theorem 4.7 (Difference Lemma); M. Bellare and P. Rogaway, [full version of the EUROCRYPT 2006 paper](https://eprint.iacr.org/2004/331.pdf), introduction (fundamental lemma of game playing). The supported-prefix supremum is the formulation used here.
