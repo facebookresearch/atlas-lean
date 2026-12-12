@@ -15,12 +15,12 @@ Each condition reflects what EF cannot see: commutativity and idempotence say th
 
 ## Depends on
 
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [Regular forest languages](regular-forest-languages.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
 
 ## Proof depends on
 
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [A forest language is regular if and only if its syntactic forest algebra is finite](regular-forest-languages-have-finite-syntactic-forest-algebras.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
 
 ## Expansion
