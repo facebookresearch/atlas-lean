@@ -1133,6 +1133,75 @@ private theorem HuffmanLoopInvariant.afterMerge {α : Type u}
       simp [show item.priority.serial ≠ remaining.size from by omega, hstored]
     · simp [hinvariant.size_eq]
 
+/-- Under the loop invariant, the serial of every priority in the heap can be taken from the
+table: `takeSerial?` on it returns some tree and remaining table. -/
+private theorem HuffmanLoopInvariant.takeSerial?_isSome {α : Type u}
+    {nextSerial : Nat} {heap : MinHeap HuffmanPriority}
+    {table : Array (Option (HuffmanWorkItem α))}
+    (hinvariant : HuffmanLoopInvariant nextSerial heap table)
+    {priority : HuffmanPriority} (hpriority : priority ∈ heap.elements) :
+    ∃ tree remaining, takeSerial? priority.serial table = some (tree, remaining) := by
+  rw [hinvariant.heap_eq] at hpriority
+  obtain ⟨item, hitem, hitemPriority⟩ :
+      ∃ item ∈ huffmanTableForest table, item.priority = priority := by
+    simpa only [huffmanForestPriorities, Multiset.mem_coe, List.mem_map] using hpriority
+  obtain ⟨remaining, htake⟩ :=
+    takeSerial?_isSome_of_stored (hinvariant.stored item hitem)
+  rw [hitemPriority] at htake
+  exact ⟨item.tree, remaining, htake⟩
+
+/-- **One two-minimum step of the Huffman loop.** Under the loop invariant for `nextSerial`,
+`heap` and `table`, suppose `extractTwoMin? heap = some choice`. Then taking the serial of
+`choice.first` from `table` and then the serial of `choice.second` from the resulting table
+`afterFirst` both succeed, giving trees `firstTree`, `secondTree` and a table `remaining`; the two
+taken work items followed by the forest of `remaining` are a permutation of the forest of
+`table`; each chosen priority's weight is the total weight of its tree; and the invariant holds
+for `nextSerial`, `choice.rest` and `remaining`. -/
+private theorem HuffmanLoopInvariant.twoMinStep {α : Type u}
+    {nextSerial : Nat} {heap : MinHeap HuffmanPriority}
+    {table : Array (Option (HuffmanWorkItem α))} {choice : HuffmanTwoMin}
+    (hinvariant : HuffmanLoopInvariant nextSerial heap table)
+    (hchoice : extractTwoMin? heap = some choice) :
+    ∃ firstTree afterFirst secondTree remaining,
+      takeSerial? choice.first.serial table = some (firstTree, afterFirst) ∧
+      takeSerial? choice.second.serial afterFirst = some (secondTree, remaining) ∧
+      ((⟨choice.first, firstTree⟩ : HuffmanWorkItem α) ::
+        ⟨choice.second, secondTree⟩ :: huffmanTableForest remaining).Perm
+        (huffmanTableForest table) ∧
+      choice.first.weight = firstTree.totalWeight ∧
+      choice.second.weight = secondTree.totalWeight ∧
+      HuffmanLoopInvariant nextSerial choice.rest remaining := by
+  have hfirstMem : choice.first ∈ heap.elements := by
+    rw [← extractTwoMin_cons_elements hchoice]
+    exact Multiset.mem_cons_self _ _
+  obtain ⟨firstTree, afterFirst, hfirst⟩ := hinvariant.takeSerial?_isSome hfirstMem
+  have hpartitionFirst :
+      choice.first ::ₘ (choice.rest.push choice.second).elements = heap.elements := by
+    simp only [MinHeap.elements_push]
+    exact extractTwoMin_cons_elements hchoice
+  have hinvariantFirst := hinvariant.afterTake hpartitionFirst hfirst
+  have hsecondMem : choice.second ∈ (choice.rest.push choice.second).elements := by
+    rw [MinHeap.elements_push]
+    exact Multiset.mem_cons_self _ _
+  obtain ⟨secondTree, remaining, hsecond⟩ :=
+    hinvariantFirst.takeSerial?_isSome hsecondMem
+  have hpartitionSecond :
+      choice.second ::ₘ choice.rest.elements =
+        (choice.rest.push choice.second).elements := by
+    simp only [MinHeap.elements_push]
+  have hbothPerm :
+      ((⟨choice.first, firstTree⟩ : HuffmanWorkItem α) ::
+        ⟨choice.second, secondTree⟩ :: huffmanTableForest remaining).Perm
+        (huffmanTableForest table) :=
+    (List.Perm.cons _ (hinvariantFirst.takeSerial hsecondMem rfl hsecond)).trans
+      (hinvariant.takeSerial hfirstMem rfl hfirst)
+  refine ⟨firstTree, afterFirst, secondTree, remaining, hfirst, hsecond, hbothPerm,
+    ?_, ?_, hinvariantFirst.afterTake hpartitionSecond hsecond⟩
+  · exact hinvariant.weight_eq (⟨choice.first, firstTree⟩ : HuffmanWorkItem α)
+      (hbothPerm.mem_iff.mp (by simp))
+  · exact hinvariant.weight_eq (⟨choice.second, secondTree⟩ : HuffmanWorkItem α)
+      (hbothPerm.mem_iff.mp (by simp))
+
 private theorem huffmanLoop_mergeTrace {α : Type u}
     {fuel nextSerial : Nat} {heap : MinHeap HuffmanPriority}
     {table : Array (Option (HuffmanWorkItem α))} {tree : HuffmanTree α}
@@ -1185,121 +1254,79 @@ private theorem huffmanLoop_mergeTrace {α : Type u}
       cases hchoice : extractTwoMin? heap with
       | none => simp [hchoice] at hloop
       | some choice =>
-          simp only [hchoice] at hloop
-          cases hfirst : takeSerial? choice.first.serial table with
-          | none => simp [hfirst] at hloop
-          | some firstResult =>
-              rcases firstResult with ⟨firstTree, afterFirst⟩
-              simp only [hfirst] at hloop
-              cases hsecond : takeSerial? choice.second.serial afterFirst with
-              | none => simp [hsecond] at hloop
-              | some secondResult =>
-                  rcases secondResult with ⟨secondTree, remaining⟩
-                  simp only [hsecond] at hloop
-                  let afterFirstHeap := choice.rest.push choice.second
-                  have hpartitionFirst :
-                      choice.first ::ₘ afterFirstHeap.elements = heap.elements := by
-                    simp only [afterFirstHeap, choice.rest.elements_push]
-                    exact extractTwoMin_cons_elements hchoice
-                  have hinvariantFirst :=
-                    hinvariant.afterTake hpartitionFirst hfirst
-                  have hpartitionSecond :
-                      choice.second ::ₘ choice.rest.elements = afterFirstHeap.elements := by
-                    simp only [afterFirstHeap, choice.rest.elements_push]
-                  have hinvariantSecond :=
-                    hinvariantFirst.afterTake hpartitionSecond hsecond
-                  have hfirstMem : choice.first ∈ heap.elements := by
-                    rw [← extractTwoMin_cons_elements hchoice]
-                    exact Multiset.mem_cons_self _ _
-                  have hsecondMem : choice.second ∈ afterFirstHeap.elements := by
-                    rw [← hpartitionSecond]
-                    exact Multiset.mem_cons_self _ _
-                  have hfirstPerm := hinvariant.takeSerial hfirstMem rfl hfirst
-                  have hsecondPerm :=
-                    hinvariantFirst.takeSerial hsecondMem rfl hsecond
-                  have hfirstWeight := hinvariant.weight_eq
-                    (⟨choice.first, firstTree⟩ : HuffmanWorkItem α)
-                    (hfirstPerm.mem_iff.mp (by simp))
-                  have hsecondWeight := hinvariantFirst.weight_eq
-                    (⟨choice.second, secondTree⟩ : HuffmanWorkItem α)
-                    (hsecondPerm.mem_iff.mp (by simp))
-                  change choice.first.weight = firstTree.totalWeight at hfirstWeight
-                  change choice.second.weight = secondTree.totalWeight at hsecondWeight
-                  let mergedPriority : HuffmanPriority :=
-                    ⟨choice.first.weight + choice.second.weight, nextSerial⟩
-                  let mergedTree := HuffmanTree.fork firstTree secondTree
-                  have hinvariantMerged : HuffmanLoopInvariant (nextSerial + 1)
-                      (choice.rest.push mergedPriority)
-                      (remaining.push (some ⟨mergedPriority, mergedTree⟩)) := by
-                    exact hinvariantSecond.afterMerge choice.first choice.second
-                      firstTree secondTree hfirstWeight hsecondWeight
-                  obtain ⟨tailCost, htail, hcost⟩ :=
-                    ih hinvariantMerged hloop
-                  have hgreedy := extractTwoMin_greedy hchoice
-                  have hfirstSecond : choice.first.weight ≤ choice.second.weight :=
-                    priority_weight_le (hgreedy.1 choice.second (by
-                      rw [← extractTwoMin_cons_elements hchoice]
-                      exact Multiset.mem_cons.mpr
-                        (Or.inr (Multiset.mem_cons_self _ _))))
-                  have hsecondRemaining : ∀ item ∈ huffmanTableForest remaining,
-                      choice.second.weight ≤ item.tree.totalWeight := by
-                    intro item hitem
-                    have hpriorityMem : item.priority ∈ choice.rest.elements := by
-                      rw [hinvariantSecond.heap_eq]
-                      simpa [huffmanForestPriorities] using
-                        List.mem_map.mpr ⟨item, hitem, rfl⟩
-                    have hle := hgreedy.2 item.priority
-                      (Multiset.mem_cons.mpr (Or.inr hpriorityMem))
-                    calc
-                      choice.second.weight ≤ item.priority.weight := priority_weight_le hle
-                      _ = item.tree.totalWeight :=
-                        hinvariantSecond.weight_eq item hitem
-                  have hbothPerm :
-                      ((⟨choice.first, firstTree⟩ : HuffmanWorkItem α) ::
-                        ⟨choice.second, secondTree⟩ ::
-                          huffmanTableForest remaining).Perm
-                        (huffmanTableForest table) :=
-                    (List.Perm.cons _ hsecondPerm).trans hfirstPerm
-                  refine ⟨(choice.first.weight : Real) + choice.second.weight + tailCost,
-                    ?_, ?_⟩
-                  · rw [← huffmanForestWeights_of_perm hbothPerm]
-                    change HuffmanWeightTree.MergeTrace
-                      ((firstTree.totalWeight : Real) ::ₘ
-                        (secondTree.totalWeight : Real) ::ₘ
-                          huffmanForestWeights (huffmanTableForest remaining))
-                      ((choice.first.weight : Real) + choice.second.weight + tailCost)
-                    rw [← hfirstWeight, ← hsecondWeight]
-                    apply HuffmanWeightTree.MergeTrace.merge
-                    · exact_mod_cast hfirstSecond
-                    · intro weight hweight
-                      simp only [huffmanForestWeights] at hweight
-                      have hweightList :
-                          weight ∈ (huffmanTableForest remaining).map
-                            (fun item => (item.tree.totalWeight : Real)) := by
-                        simpa using hweight
-                      obtain ⟨item, hitem, hweightEq⟩ :=
-                        List.mem_map.mp hweightList
-                      rw [← hweightEq]
-                      exact_mod_cast hsecondRemaining item hitem
-                    · rw [huffmanTableForest_push_some] at htail
-                      have hpermW : ((⟨mergedPriority, mergedTree⟩ :
-                          HuffmanWorkItem α) ::
-                            huffmanTableForest remaining).Perm
-                          (huffmanTableForest remaining ++
-                            [⟨mergedPriority, mergedTree⟩]) :=
-                        (List.perm_append_singleton _ _).symm
-                      rw [← huffmanForestWeights_of_perm hpermW] at htail
-                      simpa [huffmanForestWeights, mergedTree,
-                        HuffmanTree.totalWeight, hfirstWeight, hsecondWeight,
-                        Nat.cast_add] using htail
-                  · rw [← huffmanForestCost_of_perm hbothPerm, hcost]
-                    simp only [huffmanTableForest_push_some, huffmanForestCost,
-                      List.map_append, List.map_cons, List.map_nil, List.sum_append,
-                      List.sum_cons, List.sum_nil, mergedTree,
-                      HuffmanTree.weightedPathLength]
-                    push_cast
-                    rw [← hfirstWeight, ← hsecondWeight]
-                    ring
+          obtain ⟨firstTree, afterFirst, secondTree, remaining, hfirst, hsecond,
+            hbothPerm, hfirstWeight, hsecondWeight, hinvariantSecond⟩ :=
+            hinvariant.twoMinStep hchoice
+          simp only [hchoice, hfirst, hsecond] at hloop
+          let mergedPriority : HuffmanPriority :=
+            ⟨choice.first.weight + choice.second.weight, nextSerial⟩
+          let mergedTree := HuffmanTree.fork firstTree secondTree
+          have hinvariantMerged : HuffmanLoopInvariant (nextSerial + 1)
+              (choice.rest.push mergedPriority)
+              (remaining.push (some ⟨mergedPriority, mergedTree⟩)) := by
+            exact hinvariantSecond.afterMerge choice.first choice.second
+              firstTree secondTree hfirstWeight hsecondWeight
+          obtain ⟨tailCost, htail, hcost⟩ :=
+            ih hinvariantMerged hloop
+          have hgreedy := extractTwoMin_greedy hchoice
+          have hfirstSecond : choice.first.weight ≤ choice.second.weight :=
+            priority_weight_le (hgreedy.1 choice.second (by
+              rw [← extractTwoMin_cons_elements hchoice]
+              exact Multiset.mem_cons.mpr
+                (Or.inr (Multiset.mem_cons_self _ _))))
+          have hsecondRemaining : ∀ item ∈ huffmanTableForest remaining,
+              choice.second.weight ≤ item.tree.totalWeight := by
+            intro item hitem
+            have hpriorityMem : item.priority ∈ choice.rest.elements := by
+              rw [hinvariantSecond.heap_eq]
+              simpa [huffmanForestPriorities] using
+                List.mem_map.mpr ⟨item, hitem, rfl⟩
+            have hle := hgreedy.2 item.priority
+              (Multiset.mem_cons.mpr (Or.inr hpriorityMem))
+            calc
+              choice.second.weight ≤ item.priority.weight := priority_weight_le hle
+              _ = item.tree.totalWeight :=
+                hinvariantSecond.weight_eq item hitem
+          refine ⟨(choice.first.weight : Real) + choice.second.weight + tailCost,
+            ?_, ?_⟩
+          · rw [← huffmanForestWeights_of_perm hbothPerm]
+            change HuffmanWeightTree.MergeTrace
+              ((firstTree.totalWeight : Real) ::ₘ
+                (secondTree.totalWeight : Real) ::ₘ
+                  huffmanForestWeights (huffmanTableForest remaining))
+              ((choice.first.weight : Real) + choice.second.weight + tailCost)
+            rw [← hfirstWeight, ← hsecondWeight]
+            apply HuffmanWeightTree.MergeTrace.merge
+            · exact_mod_cast hfirstSecond
+            · intro weight hweight
+              simp only [huffmanForestWeights] at hweight
+              have hweightList :
+                  weight ∈ (huffmanTableForest remaining).map
+                    (fun item => (item.tree.totalWeight : Real)) := by
+                simpa using hweight
+              obtain ⟨item, hitem, hweightEq⟩ :=
+                List.mem_map.mp hweightList
+              rw [← hweightEq]
+              exact_mod_cast hsecondRemaining item hitem
+            · rw [huffmanTableForest_push_some] at htail
+              have hpermW : ((⟨mergedPriority, mergedTree⟩ :
+                  HuffmanWorkItem α) ::
+                    huffmanTableForest remaining).Perm
+                  (huffmanTableForest remaining ++
+                    [⟨mergedPriority, mergedTree⟩]) :=
+                (List.perm_append_singleton _ _).symm
+              rw [← huffmanForestWeights_of_perm hpermW] at htail
+              simpa [huffmanForestWeights, mergedTree,
+                HuffmanTree.totalWeight, hfirstWeight, hsecondWeight,
+                Nat.cast_add] using htail
+          · rw [← huffmanForestCost_of_perm hbothPerm, hcost]
+            simp only [huffmanTableForest_push_some, huffmanForestCost,
+              List.map_append, List.map_cons, List.map_nil, List.sum_append,
+              List.sum_cons, List.sum_nil, mergedTree,
+              HuffmanTree.weightedPathLength]
+            push_cast
+            rw [← hfirstWeight, ← hsecondWeight]
+            ring
 
 /-- Under the loop invariant, a forest of `fuel + 1` trees always merges
 down to a single tree: every heap extraction and serial lookup succeeds. -/
@@ -1390,62 +1417,8 @@ private theorem huffmanLoop_isSome {α : Type u} {fuel nextSerial : Nat}
             | some r2 =>
                 obtain ⟨p2, rest2⟩ := r2
                 exact ⟨⟨p1, p2, rest2⟩, by simp [extractTwoMin?, h1, h2]⟩
-      have hfirstMem : choice.first ∈ heap.elements := by
-        rw [← extractTwoMin_cons_elements hchoice]
-        exact Multiset.mem_cons_self _ _
-      obtain ⟨firstTree, afterFirst, hfirst⟩ :
-          ∃ tree afterFirst, takeSerial? choice.first.serial table =
-            some (tree, afterFirst) := by
-        rw [hinvariant.heap_eq] at hfirstMem
-        obtain ⟨item, hitem, hpriority⟩ :
-            ∃ item ∈ huffmanTableForest table, item.priority = choice.first := by
-          have hmem := hfirstMem
-          simp only [huffmanForestPriorities, Multiset.mem_coe,
-            List.mem_map] at hmem
-          exact hmem
-        obtain ⟨afterFirst, htake⟩ :=
-          takeSerial?_isSome_of_stored (hinvariant.stored item hitem)
-        rw [hpriority] at htake
-        exact ⟨item.tree, afterFirst, htake⟩
-      have hpartitionFirst :
-          choice.first ::ₘ (choice.rest.push choice.second).elements =
-            heap.elements := by
-        simp only [MinHeap.elements_push]
-        exact extractTwoMin_cons_elements hchoice
-      have hinvariantFirst := hinvariant.afterTake hpartitionFirst hfirst
-      have hsecondMem :
-          choice.second ∈ (choice.rest.push choice.second).elements := by
-        rw [MinHeap.elements_push]
-        exact Multiset.mem_cons_self _ _
-      obtain ⟨secondTree, remaining, hsecond⟩ :
-          ∃ tree remaining, takeSerial? choice.second.serial afterFirst =
-            some (tree, remaining) := by
-        rw [hinvariantFirst.heap_eq] at hsecondMem
-        obtain ⟨item, hitem, hpriority⟩ :
-            ∃ item ∈ huffmanTableForest afterFirst,
-              item.priority = choice.second := by
-          have hmem := hsecondMem
-          simp only [huffmanForestPriorities, Multiset.mem_coe,
-            List.mem_map] at hmem
-          exact hmem
-        obtain ⟨remaining, htake⟩ :=
-          takeSerial?_isSome_of_stored (hinvariantFirst.stored item hitem)
-        rw [hpriority] at htake
-        exact ⟨item.tree, remaining, htake⟩
-      have hpartitionSecond :
-          choice.second ::ₘ choice.rest.elements =
-            (choice.rest.push choice.second).elements := by
-        simp only [MinHeap.elements_push]
-      have hinvariantSecond := hinvariantFirst.afterTake hpartitionSecond hsecond
-      have hfirstWeight : choice.first.weight = firstTree.totalWeight := by
-        have hperm := hinvariant.takeSerial hfirstMem rfl hfirst
-        exact hinvariant.weight_eq (⟨choice.first, firstTree⟩ : HuffmanWorkItem α)
-          (hperm.mem_iff.mp (by simp))
-      have hsecondWeight : choice.second.weight = secondTree.totalWeight := by
-        have hperm := hinvariantFirst.takeSerial hsecondMem rfl hsecond
-        exact hinvariantFirst.weight_eq
-          (⟨choice.second, secondTree⟩ : HuffmanWorkItem α)
-          (hperm.mem_iff.mp (by simp))
+      obtain ⟨firstTree, afterFirst, secondTree, remaining, hfirst, hsecond, hbothPerm,
+        hfirstWeight, hsecondWeight, hinvariantSecond⟩ := hinvariant.twoMinStep hchoice
       have hinvariantMerged := hinvariantSecond.afterMerge choice.first
         choice.second firstTree secondTree hfirstWeight hsecondWeight
       have hlenMerged :
@@ -1453,11 +1426,8 @@ private theorem huffmanLoop_isSome {α : Type u} {fuel nextSerial : Nat}
             (some ⟨⟨choice.first.weight + choice.second.weight, nextSerial⟩,
               HuffmanTree.fork firstTree secondTree⟩))).length = fuel + 1 := by
         rw [huffmanTableForest_push_some, List.length_append]
-        have hperm1 := hinvariant.takeSerial hfirstMem rfl hfirst
-        have hperm2 := hinvariantFirst.takeSerial hsecondMem rfl hsecond
-        have hl1 := hperm1.length_eq
-        have hl2 := hperm2.length_eq
-        simp only [List.length_cons, List.length_nil] at hl1 hl2 ⊢
+        have hl := hbothPerm.length_eq
+        simp only [List.length_cons, List.length_nil] at hl ⊢
         omega
       obtain ⟨tree, hrec⟩ := ih hinvariantMerged hlenMerged
       refine ⟨tree, ?_⟩
