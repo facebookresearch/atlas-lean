@@ -24,7 +24,8 @@ the coordinate maps and the transmission and transition matrices; the state
 `(1/2, 1/2, n/2, 0, 0)` of the source's region `Δ`, which lies outside the state space and at
 which `n[S] - [SS] - [SI]` decreases for `ε > 0`; the failure of forward invariance of `Δ`, with
 its witness, and the forward invariance of the state space, also through the well-posedness
-theorem; and uniqueness of the solution in the state space from the disease-free state.
+theorem; uniqueness of the solution in the state space from the disease-free state; and the edge
+reproduction number and the zero-waning threshold at concrete parameters.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.PairwiseSIRS
@@ -119,5 +120,22 @@ example (n : ℕ) (β γ ε : ℝ) {x : ℝ → Fin 5 → ℝ}
     (fun _ _ => dfe_mem_stateSpace n) le_rfl ht
   rw [zero_add, h0, dist_self, zero_mul] at this
   exact dist_le_zero.1 this
+
+open MathlibExt.Biology.Epidemiology in
+/-- The edge reproduction number for `n = 3`, `β = 1`, `γ = 1/2`, `ε = 1/10` is `3/2`. -/
+example : NextGenerationMatrix.R0 (ngmF 3 1) (ngmV 1 (1 / 2) (1 / 10)) = 3 / 2 := by
+  rw [R0_ngm (by norm_num) zero_le_one (by norm_num) (by norm_num)]
+  norm_num
+
+open MathlibExt.Biology.Epidemiology in
+/-- For `n = 3`, `β = 1` and `γ = 1/2`, `β(n - 2) = 1 > γ`, so at zero waning the infected block
+`F - V_0` has an eigenvalue with positive real part, and `F - V_0` is not Hurwitz. -/
+example : (∃ μ ∈ spectrum ℂ ((ngmF 3 1 - ngmV 1 (1 / 2) 0).map (algebraMap ℝ ℂ)), 0 < μ.re) ∧
+    ¬ (ngmF 3 1 - ngmV 1 (1 / 2) 0).IsHurwitz := by
+  obtain ⟨-, ⟨-, -, hH, hP⟩, -⟩ := thresholds (n := 3) (by norm_num) (β := 1) (γ := 1 / 2)
+    zero_le_one (by norm_num)
+  refine ⟨hP.2 (by norm_num), fun h => ?_⟩
+  have := hH.1 h
+  norm_num at this
 
 end DomainsTest.Biology.Epidemiology.PairwiseSIRS

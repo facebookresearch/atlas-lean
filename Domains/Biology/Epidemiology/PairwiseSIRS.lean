@@ -12,6 +12,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import MathlibExt.Analysis.ODE.LaSalle
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
 import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -74,20 +75,26 @@ equations on these sets.
   `ε > 0`.
 * `wellPosed`: convexity, forward invariance, Lipschitz continuity of the field and the Grönwall
   bound between solutions, on the state space for `ε ≥ 0` and on `Δ` for `ε = 0`.
+* `ngmF_nonneg`, `ngmV_isNonsingularMMatrix`, `R0_ngm`: the transmission matrix is
+  nonnegative, the transition matrix is a nonsingular M-matrix for `ε ≥ 0`, and the spectral
+  radius of the next-generation matrix is the edge reproduction number
+  `β(n - 1)(γ + ε)/(γ(γ + β + ε))`.
+* `thresholds`: the threshold equivalences of the source's Remark 1, the zero-waning threshold
+  (spectral radius, limit and spectral form) and the edge reproduction number for `ε > 0`.
 
 ## References
 
 * H. Jardón-Kojakhmetov, C. Kuehn, A. Pugliese and M. Sensi, *A geometric analysis of the SIRS
   epidemiological model on a homogeneous network*, J. Math. Biol. 83 (2021), Article 37,
-  Eqs. (5)–(8), Lemma 2 with Eq. (13) and the proof of Proposition 1,
-  https://doi.org/10.1007/s00285-021-01664-5.
+  Eqs. (5)–(9), Remark 1, Proposition 1 with its proof and Eq. (12), Lemma 2 with Eq. (13), and
+  Proposition 4, https://doi.org/10.1007/s00285-021-01664-5.
 * I. Z. Kiss, J. C. Miller and P. L. Simon, *Mathematics of Epidemics on Networks*, Springer
   (2017), §4.2.
 -/
 
 @[expose] public section
 
-open Set Filter Topology MathlibExt.Analysis.ODE
+open Set Filter Topology MathlibExt.Analysis.ODE MathlibExt.Biology.Epidemiology
 open scoped NNReal
 
 namespace Domains.Biology.Epidemiology.PairwiseSIRS
@@ -164,12 +171,16 @@ noncomputable def ofCoords (n : ℕ) (y : Fin 3 ⊕ Fin 2 → ℝ) : Fin 5 → �
     y (Sum.inl 0), 2 * y (Sum.inl 1)]
 
 /-- The disease-free state `(1, 0, n, 0, 0)` is an equilibrium of the pairwise SIRS equations,
-for all parameters. -/
+for all parameters.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Proposition 4 and its proof). -/
 theorem field_dfe (n : ℕ) (β γ ε : ℝ) : field n β γ ε (dfe n) = 0 := by
   ext i
   fin_cases i <;> simp [field, dfe]
 
-/-- The disease-free state `(1, 0, n, 0, 0)` lies in the state space. -/
+/-- The disease-free state `(1, 0, n, 0, 0)` lies in the state space.
+
+Source: derived here. -/
 theorem dfe_mem_stateSpace (n : ℕ) : dfe n ∈ stateSpace n := by
   refine ⟨⟨fun i => ?_, ?_, ?_, ?_⟩, ?_⟩
   · fin_cases i <;> simp [dfe]
@@ -179,10 +190,14 @@ theorem dfe_mem_stateSpace (n : ℕ) : dfe n ∈ stateSpace n := by
   · simp [dfe]
 
 /-- The state space lies in the region `Δ` of Lemma 2 of
-Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021). -/
+Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021).
+
+Source: derived here. -/
 theorem stateSpace_subset_omega (n : ℕ) : stateSpace n ⊆ omega n := fun _ hx => hx.1
 
-/-- For `n ≠ 0`, `ofCoords n` recovers a state from its infected and uninfected coordinates. -/
+/-- For `n ≠ 0`, `ofCoords n` recovers a state from its infected and uninfected coordinates.
+
+Source: derived here. -/
 theorem ofCoords_toCoords {n : ℕ} (hn : n ≠ 0) (x : Fin 5 → ℝ) :
     ofCoords n (toCoords n x) = x := by
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn
@@ -193,7 +208,9 @@ theorem ofCoords_toCoords {n : ℕ} (hn : n ≠ 0) (x : Fin 5 → ℝ) :
   · ring
 
 /-- For `n ≠ 0`, `toCoords n` recovers the infected and uninfected coordinates of the state
-`ofCoords n y`. -/
+`ofCoords n y`.
+
+Source: derived here. -/
 theorem toCoords_ofCoords {n : ℕ} (hn : n ≠ 0) (y : Fin 3 ⊕ Fin 2 → ℝ) :
     toCoords n (ofCoords n y) = y := by
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn
@@ -475,7 +492,10 @@ private theorem abs_field_sub_le_four {n : ℕ} {β γ ε : ℝ} {x y : Fin 5 �
 
 /-- The pairwise SIRS vector field is Lipschitz on the region `Δ` of Lemma 2 of
 Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021), for all parameters, with the sup norm on
-`ℝ⁵`. -/
+`ℝ⁵`.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, proof of Lemma 2: "the right-hand side is
+indeed Lipschitz"). -/
 theorem lipschitzOnWith_field (n : ℕ) (β γ ε : ℝ) :
     ∃ L : ℝ≥0, LipschitzOnWith L (field n β γ ε) (omega n) := by
   refine ⟨⟨lipConst n β γ ε, (lipConst_facts n β γ ε).1⟩,
@@ -543,12 +563,16 @@ private theorem stateSpace_eq_polyhedron (n : ℕ) :
 
 /-- The region `Δ` of Lemma 2 of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021), the states with
 nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`, is
-convex. -/
+convex.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Lemma 2: "the convex set Δ"). -/
 theorem convex_omega (n : ℕ) : Convex ℝ (omega n) := by
   rw [omega_eq_polyhedron]; exact convex_polyhedron _ _
 
 /-- The state space, the states with nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]`,
-`[SI] + [II] ≤ n[I]` and `[RR] ≥ 0`, is convex. -/
+`[SI] + [II] ≤ n[I]` and `[RR] ≥ 0`, is convex.
+
+Source: derived here. -/
 theorem convex_stateSpace (n : ℕ) : Convex ℝ (stateSpace n) := by
   rw [stateSpace_eq_polyhedron]; exact convex_polyhedron _ _
 
@@ -837,5 +861,153 @@ theorem wellPosed {n : ℕ} (hn : 2 < n) {β γ : ℝ} (hβ : 0 ≤ β) (hγ : 0
   · obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ 0
     exact ⟨L, hL, fun x y hx hxK hy hyK t ht => by
       simpa using dist_shift_le hL hx hxK hy hyK le_rfl ht⟩
+
+/-! ### The next-generation matrix and the thresholds -/
+
+/-- The transmission matrix is entrywise nonnegative for `n > 0` and `β ≥ 0`.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, proof of Proposition 1). -/
+theorem ngmF_nonneg {n : ℕ} (hn : 0 < n) {β : ℝ} (hβ : 0 ≤ β) (i j : Fin 3) :
+    0 ≤ ngmF n β i j := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have h : 0 ≤ β * ((n : ℝ) - 1) := mul_nonneg hβ (by linarith)
+  fin_cases i <;> fin_cases j <;> simp [ngmF, h]
+
+/-- The transition matrix `[[γ + β, 0, -ε], [-β, 2γ, 0], [0, -2γ, γ + ε]]` is a nonsingular
+M-matrix for `β ≥ 0`, `γ > 0` and `ε ≥ 0`: its off-diagonal entries are `≤ 0` and every complex
+eigenvalue of `-V` has negative real part.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, proof of Proposition 1, for `ε > 0`,
+where `V⁻¹ ≥ 0` is stated); the M-matrix property is derived here. -/
+theorem ngmV_isNonsingularMMatrix {β γ ε : ℝ} (hβ : 0 ≤ β) (hγ : 0 < γ) (hε : 0 ≤ ε) :
+    (ngmV β γ ε).IsNonsingularMMatrix := by
+  refine ⟨fun i j hij => ?_, fun z hz => ?_⟩
+  · fin_cases i <;> fin_cases j <;> simp [ngmV] at hij ⊢ <;> linarith
+  · rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hz
+    have hdet : (z + ((γ + β : ℝ) : ℂ)) * (z + ((2 * γ : ℝ) : ℂ)) * (z + ((γ + ε : ℝ) : ℂ)) -
+        ((2 * β * γ * ε : ℝ) : ℂ) = ((algebraMap ℂ (Matrix (Fin 3) (Fin 3) ℂ)) z -
+          (-ngmV β γ ε).map (algebraMap ℝ ℂ)).det := by
+      rw [Matrix.det_fin_three]
+      simp [ngmV, Matrix.algebraMap_matrix_apply]
+      ring
+    have key : (z + ((γ + β : ℝ) : ℂ)) * (z + ((2 * γ : ℝ) : ℂ)) * (z + ((γ + ε : ℝ) : ℂ)) =
+        ((2 * β * γ * ε : ℝ) : ℂ) := by
+      rw [← sub_eq_zero, hdet, hz]
+    by_contra hre
+    push Not at hre
+    have hb : ∀ r : ℝ, 0 ≤ r → r ≤ ‖z + (r : ℂ)‖ := fun r hr => by
+      have := Complex.re_le_norm (z + (r : ℂ))
+      simp only [Complex.add_re, Complex.ofReal_re] at this
+      linarith
+    have h1 := hb (γ + β) (by linarith)
+    have h2 := hb (2 * γ) (by linarith)
+    have h3 := hb (γ + ε) (by linarith)
+    have hn := congrArg norm key
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)] at hn
+    have hprod : (γ + β) * (2 * γ) * (γ + ε) ≤
+        ‖z + ((γ + β : ℝ) : ℂ)‖ * ‖z + ((2 * γ : ℝ) : ℂ)‖ * ‖z + ((γ + ε : ℝ) : ℂ)‖ := by
+      apply mul_le_mul (mul_le_mul h1 h2 (by linarith) (norm_nonneg _)) h3 (by linarith)
+      exact mul_nonneg (norm_nonneg _) (norm_nonneg _)
+    nlinarith [mul_pos hγ hγ, mul_nonneg hβ hγ.le, mul_nonneg (mul_nonneg hβ hγ.le) hε,
+      mul_nonneg hγ.le hε, mul_pos (mul_pos hγ hγ) hγ]
+
+/-- The inverse of the transition matrix, for `γ ≠ 0` and `γ + β + ε ≠ 0`. -/
+private theorem ngmV_inv {β γ ε : ℝ} (hγ : γ ≠ 0) (hΔ : γ + β + ε ≠ 0) :
+    (ngmV β γ ε)⁻¹ = (2 * γ ^ 2 * (γ + β + ε))⁻¹ •
+      !![2 * γ * (γ + ε), 2 * γ * ε, 2 * γ * ε;
+        β * (γ + ε), (γ + β) * (γ + ε), β * ε;
+        2 * β * γ, 2 * γ * (γ + β), 2 * γ * (γ + β)] := by
+  refine Matrix.inv_eq_right_inv ?_
+  rw [ngmV, Matrix.mul_smul, Matrix.mul_fin_three, Matrix.one_fin_three]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [hγ, hΔ] <;> field_simp <;> ring
+
+/-- **The edge reproduction number as a spectral radius.** For `n > 0`, `β ≥ 0`, `γ > 0` and
+`ε ≥ 0`, the spectral radius of the next-generation matrix `F V⁻¹` of the transmission matrix
+`F` and the transition matrix `V` is `β(n - 1)(γ + ε) / (γ(γ + β + ε))`.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Proposition 1 with Eq. (12), for
+`ε > 0`); the case `ε = 0` is derived here. -/
+theorem R0_ngm {n : ℕ} (hn : 0 < n) {β γ ε : ℝ} (hβ : 0 ≤ β) (hγ : 0 < γ) (hε : 0 ≤ ε) :
+    NextGenerationMatrix.R0 (ngmF n β) (ngmV β γ ε) =
+      β * (n - 1) * (γ + ε) / (γ * (γ + β + ε)) := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hΔ : 0 < γ + β + ε := by linarith
+  set r := β * (n - 1) * (γ + ε) / (γ * (γ + β + ε)) with hr
+  set u := β * (n - 1) * (2 * γ * ε) / (2 * γ ^ 2 * (γ + β + ε)) with hu
+  have hK : ngmF n β * (ngmV β γ ε)⁻¹ = !![r, u, u; 0, 0, 0; 0, 0, 0] := by
+    rw [ngmV_inv hγ.ne' hΔ.ne', ngmF, Matrix.mul_smul, Matrix.mul_fin_three]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [hr, hu] <;> field_simp
+  have hs : spectrum ℂ ((!![r, u, u; 0, 0, 0; 0, 0, 0] : Matrix (Fin 3) (Fin 3) ℝ).map
+      (algebraMap ℝ ℂ)) = {(r : ℂ), 0} := by
+    ext z
+    rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
+      Matrix.det_fin_three]
+    simp [Matrix.algebraMap_matrix_apply, mul_eq_zero, sub_eq_zero]
+  have hr0 : 0 ≤ r := by
+    rw [hr]; exact div_nonneg (mul_nonneg (mul_nonneg hβ (by linarith)) (by linarith))
+      (by positivity)
+  rw [NextGenerationMatrix.R0, hK, spectralRadius, quasispectrum_eq_spectrum_union_zero, hs,
+    Set.union_singleton, Set.insert_eq_of_mem (by simp), iSup_insert, iSup_singleton]
+  simp [abs_of_nonneg hr0]
+
+/-- **Thresholds and the edge reproduction number** (Jardón-Kojakhmetov, Kuehn, Pugliese and
+Sensi 2021). Let `n > 2`, `β ≥ 0` and `γ > 0`, let `F` be the `3 × 3` matrix that is zero except
+for the entry `β(n - 1)` in its first row and column, and
+`V_ε = [[γ + β, 0, -ε], [-β, 2γ, 0], [0, -2γ, γ + ε]]`. With `R₀ = β(n - 2)/γ` and
+`R₁ = β(n - 1)/(β + γ)`:
+
+* each of `R₀ < 1` and `R₁ < 1` is equivalent to `β(n - 2) < γ`, and each of `R₀ > 1` and
+  `R₁ > 1` to `β(n - 2) > γ`;
+* at zero waning, the spectral radius of `F V_0⁻¹` is `R₁`; `β(n - 1)(γ + ε)/(γ(γ + β + ε))`
+  tends to `R₁` as `ε → 0⁺`; and every complex eigenvalue of `F - V_0` has negative real part
+  exactly when `β(n - 2) < γ`, while some eigenvalue has positive real part exactly when
+  `β(n - 2) > γ`;
+* for every `ε > 0`, `F` is entrywise nonnegative, `V_ε` is a nonsingular M-matrix, and the
+  spectral radius of `F V_ε⁻¹` is `β(n - 1)(γ + ε)/(γ(γ + β + ε))`, the edge reproduction
+  number.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021), Eq. (9) with Remark 1 for the
+equivalences, and Proposition 1 with Eq. (12) for `ε > 0`; the clauses at zero waning and the
+limit are derived here. -/
+theorem thresholds {n : ℕ} (hn : 2 < n) {β γ : ℝ} (hβ : 0 ≤ β) (hγ : 0 < γ) :
+    ((β * (n - 2) / γ < 1 ↔ β * (n - 2) < γ) ∧ (β * (n - 1) / (β + γ) < 1 ↔ β * (n - 2) < γ) ∧
+      (1 < β * (n - 2) / γ ↔ γ < β * (n - 2)) ∧
+      (1 < β * (n - 1) / (β + γ) ↔ γ < β * (n - 2))) ∧
+    (NextGenerationMatrix.R0 (ngmF n β) (ngmV β γ 0) = β * (n - 1) / (β + γ) ∧
+      Tendsto (fun ε : ℝ => β * (n - 1) * (γ + ε) / (γ * (γ + β + ε))) (𝓝[>] 0)
+        (𝓝 (β * (n - 1) / (β + γ))) ∧
+      ((ngmF n β - ngmV β γ 0).IsHurwitz ↔ β * (n - 2) < γ) ∧
+      ((∃ μ ∈ spectrum ℂ ((ngmF n β - ngmV β γ 0).map (algebraMap ℝ ℂ)), 0 < μ.re) ↔
+        γ < β * (n - 2))) ∧
+    (∀ ε : ℝ, 0 < ε →
+      (∀ i j, 0 ≤ ngmF n β i j) ∧ (ngmV β γ ε).IsNonsingularMMatrix ∧
+      NextGenerationMatrix.R0 (ngmF n β) (ngmV β γ ε) =
+        β * (n - 1) * (γ + ε) / (γ * (γ + β + ε))) := by
+  have hn0 : 0 < n := by omega
+  have hβγ : 0 < β + γ := by linarith
+  have hR0 : NextGenerationMatrix.R0 (ngmF n β) (ngmV β γ 0) = β * (n - 1) / (β + γ) := by
+    rw [R0_ngm hn0 hβ hγ le_rfl]
+    field_simp
+    ring
+  have h1 : β * (n - 1) / (β + γ) < 1 ↔ β * (n - 2) < γ := by
+    rw [div_lt_one hβγ]; constructor <;> intro h <;> linarith
+  have h2 : 1 < β * (n - 1) / (β + γ) ↔ γ < β * (n - 2) := by
+    rw [one_lt_div hβγ]; constructor <;> intro h <;> linarith
+  refine ⟨⟨div_lt_one hγ, h1, one_lt_div hγ, h2⟩, ⟨hR0, ?_, ?_, ?_⟩, fun ε hε =>
+    ⟨ngmF_nonneg hn0 hβ, ngmV_isNonsingularMMatrix hβ hγ hε.le, R0_ngm hn0 hβ hγ hε.le⟩⟩
+  · have hc : ContinuousAt (fun ε : ℝ => β * (n - 1) * (γ + ε) / (γ * (γ + β + ε))) 0 := by
+      apply ContinuousAt.div (by fun_prop) (by fun_prop)
+      simp only [add_zero]; positivity
+    have := hc.tendsto
+    have heq : β * (n - 1) * (γ + 0) / (γ * (γ + β + 0)) = β * (n - 1) / (β + γ) := by
+      field_simp; ring
+    rw [heq] at this
+    exact tendsto_nhdsWithin_of_tendsto_nhds this
+  · rw [NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one (ngmF_nonneg hn0 hβ)
+      (ngmV_isNonsingularMMatrix hβ hγ le_rfl), hR0, h1]
+  · rw [NextGenerationMatrix.exists_re_pos_iff_one_lt_R0 (ngmF_nonneg hn0 hβ)
+      (ngmV_isNonsingularMMatrix hβ hγ le_rfl), hR0, h2]
 
 end Domains.Biology.Epidemiology.PairwiseSIRS
