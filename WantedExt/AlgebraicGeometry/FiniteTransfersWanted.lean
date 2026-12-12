@@ -56,10 +56,6 @@ theorem_wanted finite_correspondence_category_laws (k : Type) [Field k]
 
 def_wanted motivic_smooth_product_system (k : Type) [Field k] : SmoothProductSystem k
 
-/-- External products include every generic nilpotent length of the actual scheme product. -/
-def_wanted finite_correspondence_external_product (k : Type) [Field k] (P : SmoothProductSystem k)
-    (U X V Y : SmoothScheme k) (g : Generator U X) (h : Generator V Y) : ExternalGeometry P g h
-
 def_wanted finite_correspondence_external_system (k : Type) [Field k] (P : SmoothProductSystem k) :
   ExternalSystem P
 
