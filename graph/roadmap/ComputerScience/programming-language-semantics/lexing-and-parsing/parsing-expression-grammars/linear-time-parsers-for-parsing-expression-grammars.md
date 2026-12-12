@@ -1,6 +1,6 @@
 # Linear-time parsing of parsing expression grammars
 
-For every [parsing expression grammar](parsing-expression-grammars.md) there is a parser that runs in time linear in the length of the input on a random-access machine.
+For every [parsing expression grammar](parsing-expression-grammars.md) $G = (V_N, V_T, R, e_S)$ there is an algorithm that, on a unit-cost random-access machine, decides for each input $x \in V_T^*$ whether $x \in L(G)$ in time $O(|x|)$, the constant depending on $G$.
 
 ## Depends on
 
