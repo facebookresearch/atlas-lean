@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import MathlibExt.Analysis.ODE.CompactSupportGlobal
 
 /-! # A global solution test for the zero field -/

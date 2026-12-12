@@ -85,9 +85,10 @@ Sources: LA-1940, p. 4, Eqs. (1)–(2), combining the two corrections. -/
 def force {n : ℕ} (α β : ℝ) (q : Fin n → ℝ) : Fin n → ℝ :=
   divergence (fun j ↦ tension α β (difference q j))
 
-/-- A solution on a set `I` has at least one site and real paths `q,p` whose ordinary
-coordinate derivatives at every time of `I` satisfy `q̇ᵢ = pᵢ` and `ṗᵢ = Fᵢ(q)` for the
-fixed-end force with real coefficients `α, β`. No condition is imposed outside `I`.
+/-- A solution has at least one site and real paths `q, p` defined on all of `ℝ`. The equations
+`q̇ᵢ = pᵢ` and `ṗᵢ = Fᵢ(q)` for the fixed-end force with real coefficients `α, β` are required
+only at times `t ∈ I`. The derivatives are ordinary two-sided derivatives, not derivatives
+within `I`: at a boundary point belonging to `I`, they depend on path values outside `I`.
 Sources: LA-1940, p. 4, Eqs. (1)–(2); arXiv:nlin/0501053v2, Eq. (1). -/
 def IsSolutionOn {n : ℕ} (α β : ℝ) (I : Set ℝ) (q p : ℝ → Fin n → ℝ) : Prop :=
   0 < n ∧ ∀ t ∈ I, (∀ i, HasDerivAt (fun s ↦ q s i) (p t i) t) ∧

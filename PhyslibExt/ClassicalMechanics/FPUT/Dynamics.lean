@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -57,8 +58,13 @@ open scoped Topology
 
 namespace FPUT
 
+/-- Phase space for `n` moving sites: a pair `(q, p)` of real displacement and momentum vectors.
+Sources: Dauxois, Peyrard and Ruffo, arXiv:nlin/0501053v2, §1, Eq. (1). -/
 private abbrev State (n : ℕ) := (Fin n → ℝ) × (Fin n → ℝ)
 
+/-- The phase velocity at `(q, p)` is `(p, F(q))`, where `F` is the fixed-end force for the
+real nonlinear coefficients `α, β` and unit masses.
+Sources: LA-1940, Eqs. (1)–(2); arXiv:nlin/0501053v2, §1, Eq. (1). -/
 private def field {n : ℕ} (α β : ℝ) (z : State n) : State n := (z.2, force α β z.1)
 
 private lemma smooth_field {n : ℕ} (α β : ℝ) : ContDiff ℝ 1 (field (n := n) α β) := by
