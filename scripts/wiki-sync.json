@@ -186573,7 +186573,7 @@
 "SimpleGraph.weightedDist_eq_top_iff": "d0ef9ee5b57d6c07",
 "SimpleGraph.weightedDist_le_walk": "507aff0790cdc19a",
 "SimpleGraph.weightedDist_triangle": "4ad1245ada339883",
-"SimpleGraph.whitney_connectivity_inequalities": "ed944a67114f2ab8",
+"SimpleGraph.whitney_connectivity_inequalities": "4e57c94bc1d3b00a",
 "SimpleGraph.zero_notMem_peisertTypeConnectionSet": "b928bf934706f394",
 "SimplexCategory.ParameterComparison.domainCoordinate": "9faab8123bd97c6f",
 "SimplexCategory.ParameterComparison.domainCoordinates": "581deceeac9d3cdb",
