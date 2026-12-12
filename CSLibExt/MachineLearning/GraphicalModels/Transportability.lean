@@ -542,23 +542,9 @@ theorem selNet_mutilateSet_joint_cons [DecidableEq α] [Nonempty α] (M : Domain
       (selPrior a c).weights g *
         (if g = c then (M.target.mutilateSet X v).joint u
           else (M.source.mutilateSet X v).joint u) := by
-  have hmem : ∀ j : Fin n, j.succ ∈ X.map (Fin.succEmb n) ↔ j ∈ X := by
-    intro j
-    constructor
-    · intro h
-      rw [Finset.mem_map] at h
-      obtain ⟨i, hiX, h⟩ := h
-      rw [Fin.coe_succEmb] at h
-      have hij : i = j := Fin.succ_injective _ h
-      rwa [hij] at hiX
-    · intro h
-      rw [Finset.mem_map]
-      exact ⟨j, h, by rw [Fin.coe_succEmb]⟩
-  have h0mem : (0 : Fin (n + 1)) ∉ X.map (Fin.succEmb n) := by
-    rw [Finset.mem_map]
-    rintro ⟨i, _, h⟩
-    rw [Fin.coe_succEmb] at h
-    exact Fin.succ_ne_zero i h
+  have hmem : ∀ j : Fin n, j.succ ∈ X.map (Fin.succEmb n) ↔ j ∈ X :=
+    fun _ => Finset.mem_map' (Fin.succEmb n)
+  have h0mem : (0 : Fin (n + 1)) ∉ X.map (Fin.succEmb n) := by simp
   have htc : M.target.cpt = M.cpt' := rfl
   have hsc : M.source.cpt = M.cpt := rfl
   have hpa : ∀ (j : Fin n) (y : Fin n → α), M.source.paVal j y = M.target.paVal j y :=
@@ -602,18 +588,8 @@ theorem selNet_mutilateSet_marginal_cons [Fintype α] [DecidableEq α] [Nonempty
       (selPrior a c).weights g *
         (if g = c then marginal (M.target.mutilateSet X v).joint ↑U u
           else marginal (M.source.mutilateSet X v).joint ↑U u) := by
-  have hmemU : ∀ j : Fin n, j.succ ∈ U.map (Fin.succEmb n) ↔ j ∈ U := by
-    intro j
-    constructor
-    · intro h
-      rw [Finset.mem_map] at h
-      obtain ⟨i, hiU, h⟩ := h
-      rw [Fin.coe_succEmb] at h
-      have hij : i = j := Fin.succ_injective _ h
-      rwa [hij] at hiU
-    · intro h
-      rw [Finset.mem_map]
-      exact ⟨j, h, by rw [Fin.coe_succEmb]⟩
+  have hmemU : ∀ j : Fin n, j.succ ∈ U.map (Fin.succEmb n) ↔ j ∈ U :=
+    fun _ => Finset.mem_map' (Fin.succEmb n)
   have himg : Finset.filter
         (fun y : Fin (n + 1) → α => ∀ i ∈ insert 0 (U.map (Fin.succEmb n)),
           y i = (Fin.cons (α := fun _ => α) g u) i)
@@ -931,6 +907,39 @@ private theorem tp_aux_selNet_rule1_rhs_eq [Fintype α] [DecidableEq α] [Nonemp
   obtain ⟨k, _, rfl⟩ := Finset.mem_map.mp hi
   exact hcons k
 
+/-- **Rule 1 in the selection network at `S = g`** for a finite, nonempty value type `α` with
+decidable equality, distinct values `a` and `c`, and `g ∈ {a, c}`: if `X`, `Y`, `Z` are
+pairwise disjoint, `Z` is S-admissible for the effect of `X` on `Y`, and the target and
+source `Z`-marginals under `do(X = v)` at `v` are nonzero, then the conditional of the shifted `Y`
+given the shifted `Z` in the selection network under `do(X = v)`, read off `Fin.cons g v`, is the
+target conditional `P*(y | do(x), z)` when `g = c` and the source conditional `P(y | do(x), z)`
+otherwise: rule 1 drops `S = g` from the conditioning set. -/
+private theorem tp_aux_selNet_rule1_at [Fintype α] [DecidableEq α] [Nonempty α]
+    (M : DomainPair α D) (a c : α) (hac : a ≠ c) {X Y Z : Finset (Fin n)} (v : Fin n → α)
+    {g : α} (hg : g = a ∨ g = c) (hXY : Disjoint X Y) (hXZ : Disjoint X Z)
+    (hYZ : Disjoint Y Z) (hadm : D.SAdmissible X Y Z)
+    (hT : marginal (M.target.mutilateSet X v).joint ↑Z v ≠ 0)
+    (hS : marginal (M.source.mutilateSet X v).joint ↑Z v ≠ 0) :
+    marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
+          ↑(Y.map (Fin.succEmb n) ∪ Z.map (Fin.succEmb n)) (Fin.cons g v) /
+        marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons g v)).joint
+          ↑(Z.map (Fin.succEmb n)) (Fin.cons g v) =
+      if g = c then
+        marginal (M.target.mutilateSet X v).joint ↑(Y ∪ Z) v /
+          marginal (M.target.mutilateSet X v).joint ↑Z v
+      else
+        marginal (M.source.mutilateSet X v).joint ↑(Y ∪ Z) v /
+          marginal (M.source.mutilateSet X v).joint ↑Z v := by
+  have hd := M.selNet_dSeparated_of_sAdmissible a c (Fin.cons g v) hadm
+  have hzw := tp_aux_selNet_marginal_union_zero_ne_zero M a c hac X Z v hg hT hS
+  have hw := tp_aux_selNet_marginal_map_ne_zero M a c hac X Z v hg hT hS
+  have r1 := (M.selNet a c).doCalculus_rule1
+    (X := X.map (Fin.succEmb n)) (Y := Y.map (Fin.succEmb n)) (Z := {0})
+    (W := Z.map (Fin.succEmb n)) (Fin.cons g v)
+    ((Finset.disjoint_map _).mpr hXY) (by simp) ((Finset.disjoint_map _).mpr hXZ) (by simp)
+    ((Finset.disjoint_map _).mpr hYZ) (by simp) hd hzw hw
+  rw [← r1, tp_aux_selNet_rule1_lhs M a c X Y Z hg v]
+
 /-- **z-specific transportability** (Pearl–Bareinboim 2014, Theorem 2): if `Z` is S-admissible
 for the effect of `X` on `Y`, then `P*(y | do(x), z) = P(y | do(x), z)` wherever both
 conditionals are defined. Proof: rule 1 of the do-calculus (`doCalculus_rule1`) in the selection
@@ -954,55 +963,12 @@ theorem condEffect_eq_of_sAdmissible [Fintype α] [Nonempty α] (M : DomainPair 
       refine ⟨fun a' c' => ?_⟩
       by_contra hne
       exact hcon ⟨a', c', hne⟩
-    have hne0 : ∀ (i : Fin n), Fin.succEmb n i ≠ 0 := by
-      intro i
-      rw [Fin.coe_succEmb]
-      exact Fin.succ_ne_zero i
-    have hmapdisj : ∀ {S T : Finset (Fin n)}, Disjoint S T →
-        Disjoint (S.map (Fin.succEmb n)) (T.map (Fin.succEmb n)) := by
-      intro S T hST
-      rw [Finset.disjoint_left]
-      rintro j hj1 hj2
-      obtain ⟨s, hs, rfl⟩ := Finset.mem_map.mp hj1
-      obtain ⟨t, ht, hst⟩ := Finset.mem_map.mp hj2
-      have hts : t = s := (Fin.succEmb n).injective hst
-      subst hts
-      exact Finset.disjoint_left.mp hST hs ht
-    have h0notmem : ∀ (S : Finset (Fin n)), 0 ∉ S.map (Fin.succEmb n) := by
-      intro S h0
-      obtain ⟨i, _, hi⟩ := Finset.mem_map.mp h0
-      exact hne0 i hi
-    have dXY : Disjoint (X.map (Fin.succEmb n)) (Y.map (Fin.succEmb n)) := hmapdisj hXY
-    have dXZ : Disjoint (X.map (Fin.succEmb n)) (Z.map (Fin.succEmb n)) := hmapdisj hXZ
-    have dYZ : Disjoint (Y.map (Fin.succEmb n)) (Z.map (Fin.succEmb n)) := hmapdisj hYZ
-    have dX0 : Disjoint (X.map (Fin.succEmb n)) {0} :=
-      Finset.disjoint_singleton_right.mpr (h0notmem X)
-    have dY0 : Disjoint (Y.map (Fin.succEmb n)) {0} :=
-      Finset.disjoint_singleton_right.mpr (h0notmem Y)
-    have d0Z : Disjoint ({0} : Finset (Fin (n + 1))) (Z.map (Fin.succEmb n)) :=
-      Finset.disjoint_singleton_left.mpr (h0notmem Z)
-    have hd_c := M.selNet_dSeparated_of_sAdmissible a c (Fin.cons c v) hadm
-    have hzw_c := tp_aux_selNet_marginal_union_zero_ne_zero M a c hac X Z v
-      (Or.inr rfl : c = a ∨ c = c) hT hS
-    have hw_c := tp_aux_selNet_marginal_map_ne_zero M a c hac X Z v
-      (Or.inr rfl : c = a ∨ c = c) hT hS
-    have r1c := (M.selNet a c).doCalculus_rule1
-      (X := X.map (Fin.succEmb n)) (Y := Y.map (Fin.succEmb n)) (Z := {0})
-      (W := Z.map (Fin.succEmb n)) (Fin.cons c v)
-      dXY dX0 dXZ dY0 dYZ d0Z hd_c hzw_c hw_c
-    have e1c := tp_aux_selNet_rule1_lhs M a c X Y Z (Or.inr rfl : c = a ∨ c = c) v
-    rw [e1c, ite_eq_left rfl] at r1c
-    have hd_a := M.selNet_dSeparated_of_sAdmissible a c (Fin.cons a v) hadm
-    have hzw_a := tp_aux_selNet_marginal_union_zero_ne_zero M a c hac X Z v
-      (Or.inl rfl : a = a ∨ a = c) hT hS
-    have hw_a := tp_aux_selNet_marginal_map_ne_zero M a c hac X Z v
-      (Or.inl rfl : a = a ∨ a = c) hT hS
-    have r1a := (M.selNet a c).doCalculus_rule1
-      (X := X.map (Fin.succEmb n)) (Y := Y.map (Fin.succEmb n)) (Z := {0})
-      (W := Z.map (Fin.succEmb n)) (Fin.cons a v)
-      dXY dX0 dXZ dY0 dYZ d0Z hd_a hzw_a hw_a
-    have e1a := tp_aux_selNet_rule1_lhs M a c X Y Z (Or.inl rfl : a = a ∨ a = c) v
-    rw [e1a, ite_eq_right hac] at r1a
+    have r1c := tp_aux_selNet_rule1_at M a c hac v (Or.inr rfl : c = a ∨ c = c)
+      hXY hXZ hYZ hadm hT hS
+    rw [ite_eq_left rfl] at r1c
+    have r1a := tp_aux_selNet_rule1_at M a c hac v (Or.inl rfl : a = a ∨ a = c)
+      hXY hXZ hYZ hadm hT hS
+    rw [ite_eq_right hac] at r1a
     have hN : marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons c v)).joint
           ↑(Y.map (Fin.succEmb n) ∪ Z.map (Fin.succEmb n)) (Fin.cons c v) =
         marginal ((M.selNet a c).mutilateSet (X.map (Fin.succEmb n)) (Fin.cons a v)).joint
@@ -1016,7 +982,7 @@ theorem condEffect_eq_of_sAdmissible [Fintype α] [Nonempty α] (M : DomainPair 
           ↑(Z.map (Fin.succEmb n)) (Fin.cons a v) :=
       tp_aux_selNet_rule1_rhs_eq M a c X Z c a v
     rw [hN, hD] at r1c
-    rw [r1c, r1a]
+    rw [← r1c, r1a]
 
 /-- **The transport formula** (Pearl–Bareinboim 2014, Corollary 1 with eq. (3.1); AAAI 2011,
 Corollary 1 with eqs. (1) and (6)): let `D` be a selection diagram, `M` a pair of domains inducing
