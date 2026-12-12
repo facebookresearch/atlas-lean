@@ -12,7 +12,7 @@ $$
 
 It **satisfies the level repulsion estimate uniformly** if this holds at every energy $E \in (-2, 2)$.
 
-The window $N^{-2/3-\alpha}\hat k^{-1/3}$ is $N^{-\alpha}$ times the typical spacing $N^{-2/3}\hat k^{-1/3}$ at $E$, so the trivial bound from eigenvalue rigidity alone would be of order $N^{-\alpha}$; the content of the estimate is the extra factor $N^{-\delta}$, which says that two eigenvalues repel rather than behaving like independent points. The $\delta$ may depend on $\alpha$, and the estimate is a hypothesis of the [eigenvector comparison theorem](eigenvector-comparison-theorem.md), required there of one of the two ensembles only.
+The window $N^{-2/3-\alpha}\hat k^{-1/3}$ is $N^{-\alpha}$ times the typical spacing $N^{-2/3}\hat k^{-1/3}$ at $E$, so the expected number of eigenvalues in it is of order $N^{-\alpha}$, and that first-moment bound already bounds the probability of finding even one. What the estimate adds is the factor $N^{-\delta}$: the probability of finding two is smaller than that bound, so eigenvalues do not sit at distances far below the local spacing. The $\delta$ may depend on $\alpha$, and the estimate is a hypothesis of the [eigenvector comparison theorem](eigenvector-comparison-theorem.md), required there of one of the two ensembles only, and only at the energies of the indices compared.
 
 The estimate is known near the edge, for $\hat k \le N^{1/4}$, and in the bulk, where it follows from the universality of gap statistics; in the intermediate regime $\llbracket N^{1/4}, N^{1-\delta}\rrbracket$ the source reports that it had not been written down, and assumes it on the index region $\mathbb{T}_N$ its eigenvector theorems use.
 

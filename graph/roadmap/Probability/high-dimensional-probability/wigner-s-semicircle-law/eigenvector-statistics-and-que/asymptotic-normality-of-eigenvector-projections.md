@@ -4,13 +4,13 @@ For a generalized Wigner matrix, the projections $\sqrt{N}\,|\langle \mathbf{q},
 
 Let $(H_N)_{N \ge 2}$ be a sequence of generalized Wigner matrices of symmetry class $\beta \in \{1, 2\}$ in the sense of [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md) (doubly stochastic variance profile $c_1 N^{-1} \le s_{ij} \le C_1 N^{-1}$, moments of $\sqrt{N} h_{ij}$ of every order bounded uniformly in $i, j, N$, and, for $\beta = 2$, the non-degeneracy $\mathbb{E}[\mathbf{h}_{ij}^{*}\mathbf{h}_{ij}] \ge cN^{-1}$ as $2 \times 2$ positive matrices for $\mathbf{h}_{ij} = (\operatorname{Re} h_{ij}, \operatorname{Im} h_{ij})$). Write $\lambda_1 \le \dots \le \lambda_N$ for the eigenvalues and $(\mathbf{u}_1, \dots, \mathbf{u}_N)$ for an orthonormal eigenbasis, $\mathbf{u}_k$ belonging to $\lambda_k$. Let $\mathscr{N}_j, \mathscr{N}^{(1)}_j, \mathscr{N}^{(2)}_j$ be independent standard real Gaussians.
 
-Fix $\delta > 0$ and set
+For $\delta > 0$ write
 
 $$
-\mathbb{T}_N = \llbracket 1, N^{1/4} \rrbracket \cup \llbracket N^{1-\delta}, N - N^{1-\delta} \rrbracket \cup \llbracket N - N^{1/4}, N \rrbracket .
+\mathbb{T}_N(\delta) = \llbracket 1, N^{1/4} \rrbracket \cup \llbracket N^{1-\delta}, N - N^{1-\delta} \rrbracket \cup \llbracket N - N^{1/4}, N \rrbracket .
 $$
 
-**Theorem (Bourgade–Yau, Theorem 1.2).** Assume that the ensemble satisfies the [level repulsion estimate](level-repulsion-estimate-for-generalized-wigner-matrices.md) at every energy $E$ with $\gamma_k \le E \le \gamma_{k+1}$ for some $k \in \mathbb{T}_N$. Then there is a $\delta > 0$, depending only on the ensemble, such that for every $m \in \mathbb{N}$ and every polynomial $P$ in $m$ variables there is an $\varepsilon = \varepsilon(P) > 0$ with, for all large enough $N$,
+**Theorem (Bourgade–Yau, Theorem 1.2).** There is a $\delta > 0$, depending only on the ensemble, with the following property. Write $\mathbb{T}_N = \mathbb{T}_N(\delta)$ and assume that the ensemble satisfies the [level repulsion estimate](level-repulsion-estimate-for-generalized-wigner-matrices.md) at every energy $E$ with $\gamma_k \le E \le \gamma_{k+1}$ for some $k \in \mathbb{T}_N$. Then for every $m \in \mathbb{N}$ and every polynomial $P$ in $m$ variables there is an $\varepsilon = \varepsilon(P) > 0$ with, for all large enough $N$,
 
 $$
 \sup_{I \subset \mathbb{T}_N,\, |I| = m,\, |\mathbf{q}| = 1} \Bigl|\mathbb{E}\Bigl[P\bigl(\bigl(N|\langle \mathbf{q}, \mathbf{u}_k\rangle|^2\bigr)_{k \in I}\bigr)\Bigr] - \mathbb{E}\Bigl[P\bigl((|\mathscr{N}_j|^2)_{j=1}^m\bigr)\Bigr]\Bigr| \le N^{-\varepsilon}
@@ -24,7 +24,7 @@ $$
 
 in the Hermitian case $\beta = 2$, the supremum being over deterministic unit vectors $\mathbf{q} \in \mathbb{R}^N$. In particular $\sqrt{N}(|\langle \mathbf{q}, \mathbf{u}_k\rangle|)_{k \in I} \to (|\mathscr{N}_j|)_{j=1}^m$, respectively $\sqrt{2N}(|\langle \mathbf{q}, \mathbf{u}_k\rangle|)_{k \in I} \to (|\mathscr{N}^{(1)}_j + \mathrm{i}\mathscr{N}^{(2)}_j|)_{j=1}^m$, in the sense of convergence of moments.
 
-The index set $\mathbb{T}_N$ is the edge and the bulk: the intermediate regime $\llbracket N^{1/4}, N^{1-\delta} \rrbracket$ and its reflection are left out because that is where the level repulsion estimate the proof needs was not available. The source states the theorem under the standing assumption that this estimate holds on $\mathbb{T}_N$, reporting that it was proved near the edge, for $\min(k, N+1-k) \le N^{1/4}$, by Bourgade, Erdős and Yau, and in the bulk by Erdős and Yau through the universality of gap statistics.
+The index set $\mathbb{T}_N$ is the edge and the bulk: the intermediate regime $\llbracket N^{1/4}, N^{1-\delta} \rrbracket$ and its reflection are left out because that is where the level repulsion estimate the proof needs was not available. The hypothesis is the localized one the eigenvector comparison theorem is applied under, level repulsion at the energies of the compared indices only, not at every energy of the spectrum. The source states the theorem under the standing assumption that this estimate holds on $\mathbb{T}_N$, reporting that it was proved near the edge, for $\min(k, N+1-k) \le N^{1/4}$, by Bourgade, Erdős and Yau, and in the bulk by Erdős and Yau through the universality of gap statistics.
 
 ## Depends on
 
