@@ -11,7 +11,7 @@ Then $P_{n,k}$ is irreducible in $\mathbb Q[x]$: it is not a product of two rati
 ## Depends on
 
 - The ordinary binomial coefficients (`Nat.choose`), for the coefficients of the expansion in §1, p. 1 of the cited manuscript.
-- [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md), applied to multiplication in the polynomial ring over the rationals.
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) and [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md), applied to $\mathbb Q[x]$ with its usual multiplication.
 
 ## Proof depends on
 
