@@ -120,49 +120,27 @@ private theorem aggregate_nonneg {V : Type*} [Fintype V] [DecidableEq V] {E : Ty
   simp only [aggregate]
   exact Finset.sum_nonneg (fun e _ => hcap e)
 
+/-- Summing the aggregate over source endpoints in `P` and target endpoints in `Q` gives the
+sum of `f` over the arcs whose tail lies in `P` and whose head lies in `Q`. -/
+private theorem sum_sum_aggregate {V : Type*} [Fintype V] [DecidableEq V] {E : Type*}
+    [Fintype E] [DecidableEq E] (tail head : E → V) (f : E → ℝ) (P Q : Finset V) :
+    (∑ p ∈ P, ∑ q ∈ Q, aggregate tail head f p q) =
+      ∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e ∈ P ∧ head e ∈ Q), f e := by
+  simp only [aggregate, Finset.sum_filter]
+  rw [Finset.sum_congr rfl fun p _ => Finset.sum_comm, Finset.sum_comm]
+  simp [ite_and]
+
 private theorem aggregate_sum_incoming {V : Type*} [Fintype V] [DecidableEq V] {E : Type*}
     [Fintype E] [DecidableEq E] (tail head : E → V) (f : E → ℝ) (v : V) :
     (∑ p : V, aggregate tail head f p v) =
       ∑ e ∈ (Finset.univ : Finset E).filter (fun e => head e = v), f e := by
-  have hpt : ∀ e : E, (∑ p : V, (if tail e = p ∧ head e = v then f e else (0 : ℝ))) =
-      (if head e = v then f e else 0) := by
-    intro e
-    by_cases he : head e = v
-    · rw [ite_eq_left he]
-      have hcond : ∀ p : V, (tail e = p ∧ head e = v) ↔ (tail e = p) :=
-        fun p => and_iff_left he
-      simp only [hcond]
-      rw [Finset.sum_ite_eq]
-      simp
-    · rw [ite_eq_right he]
-      apply Finset.sum_eq_zero
-      intro p _
-      exact ite_eq_right (fun hc => he hc.2)
-  simp only [aggregate, Finset.sum_filter]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl (fun e _ => hpt e)
+  simpa using sum_sum_aggregate tail head f Finset.univ {v}
 
 private theorem aggregate_sum_outgoing {V : Type*} [Fintype V] [DecidableEq V] {E : Type*}
     [Fintype E] [DecidableEq E] (tail head : E → V) (f : E → ℝ) (v : V) :
     (∑ q : V, aggregate tail head f v q) =
       ∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e = v), f e := by
-  have hpt : ∀ e : E, (∑ q : V, (if tail e = v ∧ head e = q then f e else (0 : ℝ))) =
-      (if tail e = v then f e else 0) := by
-    intro e
-    by_cases he : tail e = v
-    · rw [ite_eq_left he]
-      have hcond : ∀ q : V, (tail e = v ∧ head e = q) ↔ (head e = q) :=
-        fun q => and_iff_right he
-      simp only [hcond]
-      rw [Finset.sum_ite_eq]
-      simp
-    · rw [ite_eq_right he]
-      apply Finset.sum_eq_zero
-      intro q _
-      exact ite_eq_right (fun hc => he hc.1)
-  simp only [aggregate, Finset.sum_filter]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl (fun e _ => hpt e)
+  simpa using sum_sum_aggregate tail head f {v} Finset.univ
 
 /-- C3: arc feasibility implies dense feasibility for the aggregated capacity and flow. -/
 theorem isFeasibleFlow_aggregate {V : Type*} [Fintype V] [DecidableEq V] {E : Type*} [Fintype E]
@@ -195,9 +173,12 @@ theorem flowValue_aggregate_eq_neg_mulVec {V : Type*} [Fintype V] [DecidableEq V
   rw [aggregate_sum_outgoing, aggregate_sum_incoming, incidence_mulVec]
   ring
 
-/-- Explicit proportional real lift (C4): in a positive-total-capacity endpoint class,
-`F (tail e) (head e) * u e / aggregate u (tail e) (head e)`; in a zero-total-capacity
-class, `0` explicitly. No positivity, parallel-arc, loop, or surjectivity assumptions. -/
+/-- Explicit proportional real lift (C4): on an endpoint class of nonzero total capacity,
+`F (tail e) (head e) * u e / aggregate u (tail e) (head e)`; on a zero-total-capacity class,
+`0` explicitly. The lift therefore splits the flow `F p q` among the arcs from `p` to `q` only on
+pairs of nonzero (for nonnegative capacities, positive) total capacity, and carries no flow on a
+pair of zero total capacity whatever `F p q` is. No positivity, parallel-arc, loop, or
+surjectivity assumptions. -/
 noncomputable def proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {E : Type*} [Fintype E]
     [DecidableEq E] (tail head : E → V) (u : E → ℝ) (F : V → V → ℝ) (e : E) : ℝ :=
   if aggregate tail head u (tail e) (head e) = 0 then 0
@@ -338,61 +319,9 @@ theorem cutCapacity_aggregate_eq_sum_leaving {V : Type*} [Fintype V] [DecidableE
     [Fintype E] [DecidableEq E] (tail head : E → V) (u : E → ℝ) (S : Finset V) :
     MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity (aggregate tail head u) S =
       ∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e ∈ S ∧ head e ∉ S), u e := by
-  have hpt : ∀ e : E, (∑ p ∈ S, ∑ q ∈ (Finset.univ : Finset V) \ S,
-      (if tail e = p ∧ head e = q then u e else (0 : ℝ))) =
-      (if tail e ∈ S ∧ head e ∉ S then u e else 0) := by
-    intro e
-    by_cases h : tail e ∈ S ∧ head e ∉ S
-    · rw [ite_eq_left h]
-      obtain ⟨htS, hhS⟩ := h
-      have hq : ∀ p ∈ S, (∑ q ∈ (Finset.univ : Finset V) \ S,
-          (if tail e = p ∧ head e = q then u e else (0 : ℝ))) =
-          (if tail e = p then u e else 0) := by
-        intro p _
-        by_cases htp : tail e = p
-        · rw [ite_eq_left htp]
-          have hcond : ∀ q : V, (tail e = p ∧ head e = q) ↔ (head e = q) :=
-            fun q => and_iff_right htp
-          simp only [hcond]
-          rw [Finset.sum_ite_eq]
-          have hmem : head e ∈ (Finset.univ : Finset V) \ S :=
-            Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hhS⟩
-          rw [ite_eq_left hmem]
-        · rw [ite_eq_right htp]
-          apply Finset.sum_eq_zero
-          intro q _
-          exact ite_eq_right (fun hc => htp hc.1)
-      have hstep : (∑ p ∈ S, ∑ q ∈ (Finset.univ : Finset V) \ S,
-          (if tail e = p ∧ head e = q then u e else (0 : ℝ))) =
-          ∑ p ∈ S, (if tail e = p then u e else 0) :=
-        Finset.sum_congr rfl hq
-      rw [hstep, Finset.sum_ite_eq, ite_eq_left htS]
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro p hp
-      apply Finset.sum_eq_zero
-      intro q hq
-      rw [Finset.mem_sdiff] at hq
-      exact ite_eq_right (fun hc => h ⟨by rw [hc.1]; exact hp, by rw [hc.2]; exact hq.2⟩)
-  have hLHS : (∑ p ∈ S, ∑ q ∈ (Finset.univ : Finset V) \ S, aggregate tail head u p q) =
-      ∑ e : E, (if tail e ∈ S ∧ head e ∉ S then u e else 0) := by
-    simp only [aggregate, Finset.sum_filter]
-    calc (∑ p ∈ S, ∑ q ∈ (Finset.univ : Finset V) \ S, ∑ e : E,
-            (if tail e = p ∧ head e = q then u e else (0 : ℝ)))
-        = ∑ p ∈ S, ∑ e : E, ∑ q ∈ (Finset.univ : Finset V) \ S,
-            (if tail e = p ∧ head e = q then u e else 0) :=
-          Finset.sum_congr rfl (fun p _ => Finset.sum_comm)
-      _ = ∑ e : E, ∑ p ∈ S, ∑ q ∈ (Finset.univ : Finset V) \ S,
-            (if tail e = p ∧ head e = q then u e else 0) := Finset.sum_comm
-      _ = ∑ e : E, (if tail e ∈ S ∧ head e ∉ S then u e else 0) :=
-          Finset.sum_congr rfl (fun e _ => hpt e)
-  have hRHS : (∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e ∈ S ∧ head e ∉ S), u e) =
-      ∑ e : E, (if tail e ∈ S ∧ head e ∉ S then u e else 0) := by
-    rw [Finset.sum_filter]
-  have hcut : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity
-      (aggregate tail head u) S =
-      ∑ p ∈ S, ∑ q ∈ (Finset.univ : Finset V) \ S, aggregate tail head u p q := rfl
-  rw [hcut, hLHS, hRHS]
+  change (∑ p ∈ S, ∑ q ∈ (Finset.univ : Finset V) \ S, aggregate tail head u p q) = _
+  rw [sum_sum_aggregate]
+  simp
 
 /-- C6: max-flow min-cut for real arc networks, transferred from the dense theorem via
 C3-C5. Holds for nonnegative capacities and `s ≠ t`, including empty arc types and

@@ -1,0 +1,17 @@
+# Constant sheaves
+
+- [Constant Of Connected Covers](constant-of-connected-covers.md)
+- [Colim Underlying Presheaf](colim-underlying-presheaf.md)
+- [Π₀](untitled.md)
+- [Π₀Adj](adj.md)
+- [Π₀Adj hom Equiv app](adj-hom-equiv-app.md)
+- [Π₀Adj hom Equiv symm](adj-hom-equiv-symm.md)
+- [Π₀Adj unit app app](adj-unit-app-app.md)
+- [Π₀Adj counit app](adj-counit-app.md)
+- [Constant Of Connected Covers Iso](constant-of-connected-covers-iso.md)
+- [Constant Of Connected Covers Iso hom app](constant-of-connected-covers-iso-hom-app.md)
+- [Π₀Constant Sheaf Adj](constant-sheaf-adj.md)
+- [Covering Sieve Connected](covering-sieve-connected.md)
+- [Is Locally Connected Site](is-locally-connected-site.md)
+- [Not is Locally Connected Site of bot mem](not-is-locally-connected-site-of-bot-mem.md)
+- [Is Sheaf const obj](is-sheaf-const-obj.md)

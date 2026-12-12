@@ -17,10 +17,9 @@ doi:10.1007/978-3-540-74839-7_6, Theorem 3 (arXiv:0704.1571).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Complexity.NPComplete.AllKSimplicialRecognitionDefs
 
 @[expose] public section
 
@@ -59,52 +58,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev AllKSimplicialRecognitionInstance := ℕ × List (ℕ × ℕ)
+/-- **ALL-K-SIMPLICIAL GRAPH RECOGNITION belongs to NP for every fixed `K ≥ 3`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted allKSimplicialRecognition_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    allKSimplicialRecognitionDec k ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : AllKSimplicialRecognitionInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
+/-- **SAT reduces to ALL-K-SIMPLICIAL GRAPH RECOGNITION for every fixed `K ≥ 3`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `0, …, n - 1` (no
-duplicate edges in either orientation, no self-loops, endpoints in range). -/
-def WellFormed (i : AllKSimplicialRecognitionInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
-
-/-- `G` is all-`k`-simplicial: for every vertex `v`, the neighborhood of `v` is partitioned into
-at most `k` cliques, given by a labeling `c` of the neighbors of `v` with `k` labels in which any
-two distinct neighbors with the same label are adjacent. -/
-def IsAllKSimplicial {n : ℕ} (k : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
-  ∀ v : Fin n, ∃ c : {a : Fin n // G.Adj v a} → Fin k, ∀ a b : {a : Fin n // G.Adj v a},
-    a ≠ b → c a = c b → G.Adj a b
-
-/-- The graph of the instance is all-`k`-simplicial. -/
-def AllKSimplicialRecognitionFeasible (k : ℕ) (i : AllKSimplicialRecognitionInstance) : Prop :=
-  IsAllKSimplicial k (Graph i)
-
-open Classical in
-/-- ALL-K-SIMPLICIAL GRAPH RECOGNITION, for the fixed `k`, as a decision problem over
-bitstrings. -/
-noncomputable def allKSimplicialRecognitionDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := AllKSimplicialRecognitionInstance) x with
-  | some i => decide (WellFormed i ∧ AllKSimplicialRecognitionFeasible k i)
-  | none => false
-
-/-- **ALL-K-SIMPLICIAL GRAPH RECOGNITION is NP-complete for every fixed `K ≥ 3`.** Source:
-Gambette and Vialette (2007), Theorem 3. -/
-public theorem_wanted allKSimplicialRecognition_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    allKSimplicialRecognitionDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (allKSimplicialRecognitionDec k)
+For the underlying NP-hardness result: Gambette and Vialette (2007), Theorem 3. -/
+public theorem_wanted satDec_polyManyOneRed_allKSimplicialRecognition (k : ℕ) (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (allKSimplicialRecognitionDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.AllKSimplicialRecognition
