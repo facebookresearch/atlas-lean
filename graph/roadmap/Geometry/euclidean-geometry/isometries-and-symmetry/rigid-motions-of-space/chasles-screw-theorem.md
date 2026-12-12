@@ -14,7 +14,7 @@ Write $R = \rho_{u,\theta}$ by Euler's rotation theorem and split $p$ into its c
 
 ## Depends on
 
-- [Orientation-preserving isometry](../crystallographic-groups/is-orientation-preserving-isom.md): the hypothesis on $f$.
+- [Orientation-preserving isometry](../discrete-symmetry/crystallographic-groups/wallpaper-and-space-groups/is-orientation-preserving-isom.md): the hypothesis on $f$.
 
 ## Proof depends on
 
