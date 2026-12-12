@@ -14,6 +14,13 @@ zero. In particular, the equality atoms have the finite length property:
 linearizing the full set of tuples of any fixed finite arity gives finite
 length under the coordinatewise action.
 
+The bound concerns invariant subspaces, not ordinary dimension. The free
+space on the equality atoms themselves is infinite-dimensional, even though
+it has finite length. The extra factor $k!$ comes from the
+[order types of distinct tuples](order-types-of-distinct-atom-tuples.md): after
+choosing an order on the atoms isomorphic to $(\mathbb Q,<)$, the distinct
+$k$-tuples split into $k!$ ordered orbits.
+
 ## Depends on
 
 - [Orbit-finitely spanned vector spaces](orbit-finitely-spanned-vector-spaces.md)
@@ -29,4 +36,4 @@ length under the coordinatewise action.
 
 ## Sources
 
-- M. Bojańczyk, J. Fijalkow, B. Klin and J. Moerman, [Orbit-Finite-Dimensional Vector Spaces and Weighted Register Automata](https://doi.org/10.46298/theoretics.24.13), *TheoretiCS* 3, article 13 (2024), §2, Definition 4.1 and Corollary 4.9, including restriction to the order-preserving group in its proof.
+- M. Bojańczyk, J. Fijalkow, B. Klin and J. Moerman, [Orbit-Finite-Dimensional Vector Spaces and Weighted Register Automata](https://doi.org/10.46298/theoretics.24.13), *TheoretiCS* 3, article 13 (2024), §2, §4 (the distinction between dimension and invariant length, Definition 4.1, and Example 4.2), and Corollary 4.9 (including the order-type splitting in its proof).
