@@ -19,5 +19,5 @@ The eigenvalue is simple. Thus neither these two scattering coefficients nor the
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=399), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.5.2, (13.5.4)–(13.5.13), printed pp. 389–390, for the left normalization, right coefficients, and the uniqueness assertion after (13.5.13). The translated-well example above is a counterexample to uniqueness from just those coefficients and bound-state energies, not a result stated in the book.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=399), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §13.5.2, (13.5.4)–(13.5.6), printed pp. 389–390, for the stationary equation, the left normalization and the two right-hand coefficients. The formulas for the translated family are derived above.
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=226), AMS Graduate Studies in Mathematics 157 (2014), §8.4, Theorem 8.6, printed p. 214, for the factorization principle relating the nonzero eigenspaces of the two adjoint products.
