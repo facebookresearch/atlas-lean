@@ -54,11 +54,14 @@ def tile (i₀ : ι) (K : ℕ) (w : ℕ → ι → ℤ) (n : ℕ) : Set (ι → 
 
 variable {i₀ i₁ : ι} {K : ℕ} {w : ℕ → ι → ℤ}
 
+/-- The side length is positive. -/
 theorem side_pos (K : ℕ) : 0 < side K := by unfold side; positivity
 
+/-- The coordinate `i₀` of the first cell of the `k`-th domino. -/
 theorem dent_apply_self (k : ℕ) : dent i₀ K k i₀ = 2 + (2 * K + 2) * (k + 1) := by
   simp [dent]
 
+/-- The coordinates other than `i₀` of the first cell of a domino are `2`. -/
 theorem dent_apply_of_ne {i : ι} (k : ℕ) (h : i ≠ i₀) : dent i₀ K k i = 2 := by
   simp [dent, h]
 
@@ -231,6 +234,7 @@ theorem two_le_of_mem_dents {x : ι → ℤ} {n : ℕ} (hx : x ∈ dents i₀ K 
 /-- The `k`-th domino. -/
 def cell (i₀ : ι) (K k : ℕ) : Set (ι → ℤ) := {dent i₀ K k, dent i₀ K k + step i₀ k}
 
+/-- The domino cells are the union of the dominoes. -/
 theorem mem_dents_iff {x : ι → ℤ} {n : ℕ} : x ∈ dents i₀ K n ↔ ∃ k < n, x ∈ cell i₀ K k := by
   simp [dents, cell]
 

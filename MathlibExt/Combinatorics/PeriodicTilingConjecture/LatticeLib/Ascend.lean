@@ -35,6 +35,7 @@ variable (S B) in
 /-- The lifted tiling set `{(x, N v) : (x, π₀ v) ∈ B}`. -/
 def ascend : Set (X × (ι → ℤ)) := {z | ∃ v, (z.1, S.π₀ v) ∈ B ∧ z.2 = S.N • v}
 
+/-- Every cell `(x, N q)` is the cell of some jigsaw copy of the lifted tiling. -/
 theorem cell_exists (h : IsTiling F B) (x : X) (q : ι → ℤ) :
     ∃ a ∈ ascend S B, ∃ f ∈ F, a + S.cellOf f = (x, S.N • q) := by
   obtain ⟨b, hb, f, hf, he⟩ := (isTiling_iff.mp h).1 (x, S.π₀ q)
@@ -46,6 +47,7 @@ theorem cell_exists (h : IsTiling F B) (x : X) (q : ι → ℤ) :
     · simp [cellOf]
     · simp [cellOf, smul_sub]
 
+/-- The jigsaw copies of the lifted tiling have distinct cells. -/
 theorem cell_unique (h : IsTiling F B) {a a' : X × (ι → ℤ)} (ha : a ∈ ascend S B)
     (ha' : a' ∈ ascend S B) {f f' : X × G₀} (hf : f ∈ F) (hf' : f' ∈ F)
     (he : a + S.cellOf f = a' + S.cellOf f') : a = a' ∧ f = f' := by
@@ -66,6 +68,7 @@ theorem cell_unique (h : IsTiling F B) {a a' : X × (ι → ℤ)} (ha : a ∈ as
   have hvv : v = v' := by simpa using h2
   exact ⟨Prod.ext (by simpa using congrArg Prod.fst e1) (by rw [hav, hav', hvv]), rfl⟩
 
+/-- The cell `(x, N q)` carries the special jigsaw (`f = 0`) iff `(x, π₀ q) ∈ B`. -/
 theorem cell_eq_zero_iff (h : IsTiling F B) (h0 : (0 : X × G₀) ∈ F) {a : X × (ι → ℤ)}
     (ha : a ∈ ascend S B) {f : X × G₀} (hf : f ∈ F) {x : X} {q : ι → ℤ}
     (he : a + S.cellOf f = (x, S.N • q)) : f = 0 ↔ (x, S.π₀ q) ∈ B := by
@@ -98,6 +101,7 @@ theorem box_ne_bump (h : IsTiling F B) (h0 : (0 : X × G₀) ∈ F) {a a' : X ×
     subst hf0 hf'0
     exact hd (mem_dents_iff.mpr ⟨k, by simpa using hk, hr⟩)
 
+/-- The cell of a jigsaw copy of the lifted tiling, written as `(x, N q)`. -/
 theorem ascend_cell {a : X × (ι → ℤ)} (ha : a ∈ ascend S B) (f : X × G₀) :
     a + S.cellOf f = ((a + S.cellOf f).1, S.N • ((Classical.choose ha) + S.σ₀ f.2)) := by
   refine Prod.ext ?_ ?_

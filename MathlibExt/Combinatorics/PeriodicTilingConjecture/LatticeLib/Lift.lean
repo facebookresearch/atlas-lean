@@ -86,31 +86,41 @@ noncomputable def lift (F : Set (X × G₀)) : Set (X × (ι → ℤ)) :=
 
 variable {S}
 
+/-- A jigsaw has at most `K` dominoes. -/
 theorem typ_le (f : X × G₀) : S.typ f ≤ S.K := by
   unfold typ; split_ifs <;> simp [S.hn₁]
 
+/-- A jigsaw has at least `n₁` dominoes. -/
 theorem n₁_le_typ (f : X × G₀) : S.n₁ ≤ S.typ f := by
   unfold typ; split_ifs <;> simp [S.hn₁]
 
+/-- The jigsaw of `0` has `K` dominoes. -/
 @[simp] theorem typ_zero : S.typ (0 : X × G₀) = S.K := by simp [typ]
 
+/-- Only the jigsaw of `0` has a domino of index at least `n₁`. -/
 theorem eq_zero_of_lt_typ {f : X × G₀} {k : ℕ} (hk : S.n₁ ≤ k) (hk' : k < S.typ f) : f = 0 := by
   by_contra h
   simp only [typ, h, ite_false] at hk'
   omega
 
+/-- The cell of `0` is `0`. -/
 @[simp] theorem cellOf_zero : S.cellOf (0 : X × G₀) = 0 := by simp [cellOf, S.hσ0]
 
+/-- The side length is positive. -/
 theorem N_pos : 0 < S.N := side_pos _
 
+/-- The section `σ₀` is injective. -/
 theorem σ₀_injective : Function.Injective S.σ₀ := fun g g' h => by
   rw [← S.hσ g, ← S.hσ g', h]
 
+/-- Multiplication by `N` is injective on `ℤ^ι`. -/
 theorem smul_injective {u u' : ι → ℤ} (h : S.N • u = S.N • u') : u = u' :=
   smul_right_injective _ S.N_pos.ne' h
 
+/-- The origin lies in the box. -/
 theorem zero_mem_box : (0 : ι → ℤ) ∈ box S.N := fun _ => ⟨le_rfl, S.N_pos⟩
 
+/-- Decomposition of a point of the jigsaw of `f` (see `Jigsaw.decomp`). -/
 theorem decompT {f : X × G₀} {τ : ι → ℤ} (hτ : τ ∈ S.T f) :
     ∃ u r, r ∈ box S.N ∧ τ = S.N • u + r ∧
       ((u = 0 ∧ r ∉ dents S.i₀ S.K (S.typ f)) ∨

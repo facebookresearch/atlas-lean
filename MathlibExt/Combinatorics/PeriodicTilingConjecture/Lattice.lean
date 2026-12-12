@@ -34,11 +34,13 @@ namespace LatticeLib
 def HasAperiodicTile (G : Type*) [AddCommGroup G] : Prop :=
   ∃ F : Set G, F.Finite ∧ F.Nonempty ∧ IsAperiodicTilingEquation F
 
+/-- Having an aperiodic tile is invariant under additive isomorphism. -/
 theorem HasAperiodicTile.of_addEquiv {G G' : Type*} [AddCommGroup G] [AddCommGroup G']
     (e : G ≃+ G') (h : HasAperiodicTile G) : HasAperiodicTile G' := by
   obtain ⟨F, h1, h2, h3⟩ := h
   exact ⟨e '' F, h1.image _, h2.image _, IsAperiodicTilingEquation.image e h3⟩
 
+/-- An aperiodic tile in `G` gives one in `G × G'`. -/
 theorem HasAperiodicTile.prod {G : Type*} (G' : Type*) [AddCommGroup G] [AddCommGroup G']
     (h : HasAperiodicTile G) : HasAperiodicTile (G × G') := by
   obtain ⟨F, h1, h2, h3⟩ := h

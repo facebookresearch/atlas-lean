@@ -35,6 +35,7 @@ variable (S F A) in
 /-- The cells occupied by jigsaw copies in a tiling by the lifted tile. -/
 def cells : Set (X × (ι → ℤ)) := {P | ∃ a ∈ A, ∃ f ∈ F, P = a + S.cellOf f}
 
+/-- The positions of a tiling by the lifted tile are occupied cells (of `f = 0`). -/
 theorem mem_cells_of_mem (h0 : (0 : X × G₀) ∈ F) {a : X × (ι → ℤ)} (ha : a ∈ A) :
     a ∈ cells S F A :=
   ⟨a, ha, 0, h0, by simp⟩
@@ -42,7 +43,7 @@ theorem mem_cells_of_mem (h0 : (0 : X × G₀) ∈ F) {a : X × (ι → ℤ)} (h
 /-- The occupied cells are invariant under `{0} × N ℤ^ι`. -/
 theorem cells_add [Finite ι] (h : IsTiling (S.lift F) A) {P : X × (ι → ℤ)}
     (hP : P ∈ cells S F A) (v : ι → ℤ) : P + (0, S.N • v) ∈ cells S F A := by
-  letI := Fintype.ofFinite ι
+  let _ := Fintype.ofFinite ι
   have step : ∀ k < S.n₁, ∀ Q ∈ cells S F A, Q - (0, S.N • S.w k) ∈ cells S F A := by
     rintro k hk _ ⟨a, ha, f, hf, rfl⟩
     obtain ⟨a', ha', f', hf', -, he⟩ := forcing h ha hf (lt_of_lt_of_le hk (n₁_le_typ f))
@@ -58,7 +59,7 @@ theorem cells_add [Finite ι] (h : IsTiling (S.lift F) A) {P : X × (ι → ℤ)
         · convert (hv _ h2).2 using 1; ext <;> simp [smul_add, sub_sub]
       zero_mem' := by
         intro P hP
-        simp only [Set.mem_ofPred_eq, smul_zero]
+        simp only [smul_zero]
         rw [show ((0 : X), (0 : ι → ℤ)) = 0 from rfl, add_zero, sub_zero]
         exact ⟨hP, hP⟩
       neg_mem' := by
@@ -101,7 +102,7 @@ theorem cells_congr [Finite ι] (h : IsTiling (S.lift F) A) {P P' : X × (ι →
     obtain ⟨a₃, ha₃, f₃, hf₃, hk₃, he₃⟩ := forcing h ha'' hf'' hk
     have hτ : S.N • S.w k + r ∈ S.T f₃ := smul_add_mem_tile hk₃ hck
     obtain ⟨-, -, e⟩ := copies_unique h ha₃ ha' hf₃ hf' hτ (zero_mem_tile _) (by
-      rw [← hz, he₃]; ext <;> simp <;> ring)
+      rw [← hz, he₃]; ext <;> simp; ring)
     have := eq_of_smul_add_eq (u := S.w k) (u' := 0) (dents_subset_box (typ_le f'') hd)
       zero_mem_box (by rw [smul_zero, add_zero]; exact e)
     exact S.hw k (lt_of_lt_of_le hk (typ_le f'')) this.1
@@ -126,14 +127,17 @@ variable (S F A) in
 noncomputable def res [Finite ι] (h : IsTiling (S.lift F) A) (x : X) : ι → ℤ :=
   Classical.choose (exists_residue h x)
 
+/-- The residue of a fibre lies in the box. -/
 theorem res_mem_box [Finite ι] (h : IsTiling (S.lift F) A) (x : X) :
     res S F A h x ∈ box S.N :=
   (Classical.choose_spec (exists_residue h x)).1
 
+/-- Every occupied cell is congruent to the residue of its fibre modulo `N`. -/
 theorem res_spec [Finite ι] (h : IsTiling (S.lift F) A) {P : X × (ι → ℤ)}
     (hP : P ∈ cells S F A) : ∃ v, P.2 = S.N • v + res S F A h P.1 :=
   (Classical.choose_spec (exists_residue h P.1)).2 P hP rfl
 
+/-- The residue of a fibre is the remainder modulo `N` of any occupied cell in it. -/
 theorem res_unique [Finite ι] (h : IsTiling (S.lift F) A) {P : X × (ι → ℤ)}
     (hP : P ∈ cells S F A) {v r : ι → ℤ} (hr : r ∈ box S.N) (he : P.2 = S.N • v + r) :
     res S F A h P.1 = r := by
@@ -176,7 +180,7 @@ theorem isTiling_descend [Finite ι] (h : IsTiling (S.lift F) A) (h0 : (0 : X ×
         · rw [hres, ha2, add_comm]
       rw [this]; exact ha
     · have := congrArg Prod.fst he
-      simp only [Prod.fst_add, cellOf, Prod.fst_zero, add_zero] at this
+      simp only [Prod.fst_add, cellOf, add_zero] at this
       ext
       · exact this.symm
       · simp
@@ -219,9 +223,8 @@ theorem isPeriodicTilingSet_descend [Finite ι] [Finite G₀] (h : IsTiling (S.l
     exact mul_ne_zero AddSubgroup.FiniteIndex.index_ne_zero AddSubgroup.FiniteIndex.index_ne_zero
   refine ⟨_, hK, ?_⟩
   rintro ⟨u, g⟩ ⟨hu, hg⟩ γ ⟨v, hv, hγ⟩
-  simp only [AddSubgroup.mem_comap, AddMonoidHom.inl_apply, SetLike.mem_coe,
-    AddSubgroup.mem_bot] at hu hg
-  subst hg
+  replace hu : ((u, 0) : X × (ι → ℤ)) ∈ H := hu
+  obtain rfl : g = 0 := AddSubgroup.mem_bot.mp hg
   have h1 := hinv _ hu _ hγ
   have hres : res S F A h (γ.1 + u) = res S F A h γ.1 :=
     res_unique h (P := _ + (u, 0)) (mem_cells_of_mem h0 h1) (v := v) (res_mem_box h _)
