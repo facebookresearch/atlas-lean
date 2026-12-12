@@ -12,6 +12,8 @@ For hardness the authors reduce in the other direction: they describe a database
 
 ## Two tree problems
 
+The [many-one reductions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Reduce.lean#L41 "ManyOneReducible") here are total computable maps preserving both yes and no instances; they need not be injective.
+
 - [Computable ω-trees](computable-omega-trees.md)
 - [Well-foundedness of computable ω-trees is Π¹₁-complete](well-founded-tree-completeness.md)
 - [Computable marked bounded trees](computable-marked-b-trees.md)

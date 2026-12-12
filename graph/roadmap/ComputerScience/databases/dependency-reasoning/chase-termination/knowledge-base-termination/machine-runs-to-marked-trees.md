@@ -8,7 +8,7 @@ The construction numbers the states of $M$. Its nonempty nodes are the state-ind
 
 - [Non-recurrence through a designated machine state](state-non-recurrence.md)
 - [Computable marked bounded trees](computable-marked-b-trees.md)
-- [Computable many-one reductions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Reduce.lean#L41 "ManyOneReducible")
+- [Computable maps witnessing many-one reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

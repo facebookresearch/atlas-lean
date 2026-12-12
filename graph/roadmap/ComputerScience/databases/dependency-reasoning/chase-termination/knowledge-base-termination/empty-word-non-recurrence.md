@@ -6,7 +6,7 @@ Given a nondeterministic Turing machine $M$ and a designated state $q_r$, decide
 
 - [Non-recurrence through a designated machine state](state-non-recurrence.md)
 - [The analytical hierarchy (for the class $\Pi^1_1$)](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Computable many-one reductions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Reduce.lean#L41 "ManyOneReducible")
+- [Computable maps witnessing many-one reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

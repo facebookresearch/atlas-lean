@@ -9,7 +9,7 @@ Every fair restricted chase sequence from $D$ under $\Sigma$ is finite if and on
 - [Restricted chase sequences and universal termination](../restricted-chase-sequences.md)
 - [Non-recurrence through a designated machine state](state-non-recurrence.md)
 - [A checkpoint machine for restricted chase derivations](checkpoint-machine.md)
-- [Computable many-one reductions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Reduce.lean#L41 "ManyOneReducible")
+- [Computable maps witnessing many-one reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

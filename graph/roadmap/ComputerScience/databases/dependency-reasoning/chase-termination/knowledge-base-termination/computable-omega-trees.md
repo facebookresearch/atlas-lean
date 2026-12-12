@@ -1,13 +1,12 @@
 # Computable ω-trees
 
-An $\omega$-tree $T$ is a prefix-closed set of finite lists of natural numbers. A branch is a finite or infinite sequence whose every finite prefix lies in $T$. The tree is well founded when it has no infinite branch.
+An $\omega$-tree $T$ is a [prefix-closed set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Descriptive/Tree.lean#L32 "Descriptive.tree") of finite lists of natural numbers. A branch is a finite or infinite sequence whose every finite prefix lies in $T$. The tree is well founded when it has no infinite branch.
 
-In the presentation used here, a machine represents $T$ by computing a total function on finite lists. Its value on $u$ is $0$ if $u\notin T$, $1$ if $u$ is a leaf of $T$ (it has no child in $T$), and $2$ if $u$ is a nonleaf node of $T$. A tree with such a machine is called *computable*. The presentation distinguishes leaves from nonleaves, not just members from nonmembers.
+In the presentation used here, a machine represents $T$ by computing a [total computable function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Partrec.lean#L242 "Computable") on finite lists. Its value on $u$ is $0$ if $u\notin T$, $1$ if $u$ is a leaf of $T$ (it has no child in $T$), and $2$ if $u$ is a nonleaf node of $T$. A tree with such a machine is called *computable*. The presentation distinguishes leaves from nonleaves, not just members from nonmembers.
 
 ## Depends on
 
-- [Prefix-closed trees](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Descriptive/Tree.lean#L32 "Descriptive.tree")
-- [Computable functions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Partrec.lean#L242 "Computable")
+- [Computability on natural-number codes](../../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
 
 ## Proof depends on
 
