@@ -77,6 +77,7 @@ def IsConditionalIntensity (μ : Measure Ω) (T : ℝ) (spikes : Ω → Finset �
     μ[fun ω => (N t ω : ℝ) - ∫ u in (0 : ℝ)..t, lam u ω | H s] =ᵐ[μ]
       fun ω => (N s ω : ℝ) - ∫ u in (0 : ℝ)..s, lam u ω)
 
+open Classical in
 /-- **Spike-train log-likelihood** (Daley and Vere-Jones, Proposition 7.2.III; Truccolo et al.
 2005). On a probability space, let `intensity` be the conditional intensity function of the spike
 train `spikes` on the window `(0, T]` (`IsConditionalIntensity`), with
@@ -87,18 +88,22 @@ train `spikes` on the window `(0, T]` (`IsConditionalIntensity`), with
 
 `ℓ(t₁, …, tₙ) = ∑ₖ log λ(tₖ | t₁, …, tₙ) - ∫₀ᵀ λ(t | t₁, …, tₙ) dt`
 
-(the empty sum and product, for `n = 0`, being `0` and `1`). Then:
+(the empty sum and product, for `n = 0`, being `0` and `1`), where `exp(-∫₀ᵀ …)` is taken to be
+`0` when `t ↦ λ(t | t₁, …, tₙ)` is not integrable on `[0, T]` (its integral is then `+∞`). Then:
 
 1. *(Janossy densities.)* For every `n` and every measurable set `B` of `n`-tuples, the probability
    that the spike train has exactly `n` spikes, whose increasing enumeration lies in `B`, is
    `∫_B jₙ` over the ordered tuples `0 < t₁ < ⋯ < tₙ ≤ T` of `B`, with respect to Lebesgue measure:
    `jₙ` is the Janossy density of the spike train on ordered spike times in `(0, T]`.
-2. *(Log-likelihood.)* Where `λ(tₖ | t₁, …, tₙ) > 0` at every spike, `log jₙ = ℓ`: `ℓ` is the
-   point-process log-likelihood.
+2. *(Log-likelihood.)* Where `λ(tₖ | t₁, …, tₙ) > 0` at every spike and `t ↦ λ(t | t₁, …, tₙ)`
+   is integrable on `[0, T]`, `log jₙ = ℓ`: `ℓ` is the point-process log-likelihood.
 3. *(Inhomogeneous Poisson process.)* If the intensity depends on time only,
    `intensity t P = r(t)`, then the counting process `N_t = #{x ∈ spikes : x ≤ t}` on `[0, T]` has
    independent increments and, for `0 ≤ s ≤ t ≤ T`, `N_t - N_s` has the Poisson law of mean
    `Λ(t) - Λ(s) = ∫ₛᵗ r(u) du`, where `Λ(t) = ∫₀ᵗ r(u) du`.
+
+The page's remark that `ℓ + T` is the log-likelihood ratio relative to the unit-rate Poisson law
+on `[0, T]` is not stated here.
 
 Sources: D. J. Daley and D. Vere-Jones, *An Introduction to the Theory of Point Processes*,
 Vol. I, 2nd ed., Springer (2003), §7.2, Proposition 7.2.III, https://doi.org/10.1007/b97277;
@@ -114,7 +119,10 @@ theorem_wanted spikeTrain_logLikelihood (μ : Measure Ω) [IsProbabilityMeasure 
       IntervalIntegrable (fun t => intensity t ((spikes ω).filter (· < t))) volume 0 T) :
     let janossy : (n : ℕ) → (Fin n → ℝ) → ℝ := fun _ x =>
       (∏ k, intensity (x k) ((Finset.univ.image x).filter (· < x k))) *
-        Real.exp (-∫ t in (0 : ℝ)..T, intensity t ((Finset.univ.image x).filter (· < t)))
+        if IntervalIntegrable (fun t => intensity t ((Finset.univ.image x).filter (· < t)))
+            volume 0 T then
+          Real.exp (-∫ t in (0 : ℝ)..T, intensity t ((Finset.univ.image x).filter (· < t)))
+        else 0
     let ℓ : (n : ℕ) → (Fin n → ℝ) → ℝ := fun _ x =>
       ∑ k, Real.log (intensity (x k) ((Finset.univ.image x).filter (· < x k))) -
         ∫ t in (0 : ℝ)..T, intensity t ((Finset.univ.image x).filter (· < t))
@@ -123,6 +131,8 @@ theorem_wanted spikeTrain_logLikelihood (μ : Measure Ω) [IsProbabilityMeasure 
         ∫⁻ x in B ∩ {x | StrictMono x ∧ ∀ k, x k ∈ Ioc 0 T}, ENNReal.ofReal (janossy n x)) ∧
     (∀ (n : ℕ) (x : Fin n → ℝ),
       (∀ k, 0 < intensity (x k) ((Finset.univ.image x).filter (· < x k))) →
+      IntervalIntegrable (fun t => intensity t ((Finset.univ.image x).filter (· < t)))
+        volume 0 T →
         Real.log (janossy n x) = ℓ n x) ∧
     (∀ r : ℝ → ℝ, (∀ t P, intensity t P = r t) →
       HasIndepIncrements
