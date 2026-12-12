@@ -1,6 +1,6 @@
 # The domino problem of a minimal blueprint reduces to the domino problem of a quasi-isometric model
 
-If a minimal, finitely presented, strongly connected blueprint has a model graph quasi-isometric to the model graph of a model of another such blueprint, then its domino problem many-one reduces to the domino problem of that model.
+If a minimal, finitely presented, strongly connected blueprint has a model graph quasi-isometric to the model graph of a model of another finitely presented, strongly connected blueprint, then its domino problem many-one reduces to the domino problem of that model.
 
 **Theorem (Barbieri and Bitar).** Let $\Gamma_1$ and $\Gamma_2$ be finitely presented, strongly connected [blueprints](blueprints-and-their-models.md) and let $\varphi_2 \in \mathcal{M}(\Gamma_2)$. Suppose that $\Gamma_1$ is minimal and that some model $\varphi_1 \in \mathcal{M}(\Gamma_1)$ has a model graph $G(\Gamma_1, \varphi_1)$ [quasi-isometric](quasi-isometric-blueprints.md) to $G(\Gamma_2, \varphi_2)$. Then the $\Gamma_1$-domino problem many-one reduces to the $\varphi_2$-domino problem ([domino problems of a blueprint](subshifts-and-the-domino-problem-on-a-blueprint.md)): there is a total computable map from the inputs of the first problem to those of the second that preserves the answer (Theorem 5.6 of the source).
 

@@ -12,7 +12,7 @@ Let $\mathcal{P}$ be a set of [punctured tiles](punctured-tiles-and-finite-local
     $$
 
     The valuation extends to words by $\mathrm{val}(\varepsilon) = 0$ and $\mathrm{val}(s_1 \cdots s_n) = \sum_{i=1}^n \mathrm{val}(s_i)$.
-- **Relations.** $R = \{ (w, w') \in S^* \times S^* : |w| + |w'| \le L,\ \mathfrak{i}(w) = \mathfrak{i}(w') \text{ and } \mathrm{val}(w) = \mathrm{val}(w') \}$, a finite set. Initial states are defined for nonempty words only, so the condition $\mathfrak{i}(w) = \mathfrak{i}(w')$ is read as asking both words to be nonempty.
+- **Relations.** $R = \{ (w, w') \in S^* \times S^* : |w| + |w'| \le L,\ \mathfrak{i}(w) = \mathfrak{i}(w') \text{ and } \mathrm{val}(w) = \mathrm{val}(w') \}$, a finite set. The source defines initial states only for nonempty words and leaves $\mathfrak{i}(\varepsilon)$ undefined; the condition $\mathfrak{i}(w) = \mathfrak{i}(w')$ is read as applying only when both words are nonempty, so $R$ also contains $(w, \varepsilon)$ and $(\varepsilon, w)$ whenever $|w| \le L$ and $\mathrm{val}(w) = 0$. Under the other reading, that both words must be nonempty, the empty word would be equivalent to no other word, its vertex would have no incoming edge, and no model graph would be strongly connected, while the source's arguments identify words of equal valuation, the empty word included.
 
 The *patch blueprint* of $\mathcal{P}$ is the finitely presented [blueprint](blueprints-and-their-models.md) $\Gamma(\mathcal{P}, K, L) = (M, S, \mathfrak{i}, \mathfrak{t}, R)$ (Definition 6.2 of the source).
 
