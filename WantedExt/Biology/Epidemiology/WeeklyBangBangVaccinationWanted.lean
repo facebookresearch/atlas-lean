@@ -87,9 +87,10 @@ Both are used by the source's own proofs, and without them the corresponding cla
   proof uses at (4).
 * **Proposition 3 (every multiplier is normal).** Its proof concludes `V(t) < Dε(t)` from
   `V(t) = 0`, which needs `Dε > 0`. With `Dε ≡ 0` and no supply, every admissible process has
-  `V ≡ 0` and cost `0`, so the zero process is optimal, and `λ₀ = 0` with `ψ ≡ 0`, a
-  nonincreasing `λ ≥ 0` vanishing at `T`, `r = 0` and the `r'` that the stationarity condition
-  (13) then forces is a multiplier of it. Item 3 below therefore assumes `Dε > 0` on `[0, T]`.
+  `V ≡ 0` and cost `0`, so the zero process is optimal, and `λ₀ = 0` with `ψ ≡ 0`, a nonzero
+  left-continuous nonincreasing `λ ≥ 0` vanishing at `T`, such as `λ(t) = max(T - t, 0)`,
+  `r = 0` and the `r'` that the stationarity condition (13) then forces is a multiplier of it.
+  Item 3 below therefore assumes `Dε > 0` on `[0, T]`.
 
 ## Sources
 
@@ -354,8 +355,7 @@ admissible data, susceptible initial fractions `s₀ > 0` and nonnegative initia
      week, once it stops it stays off for the rest of the week, and it stops as soon as the
      stock is exhausted.
 
-Items 2 and 3 carry the hypotheses that the source's proofs use and its statements leave out;
-without them the claims are false, as the module documentation shows.
+The source states Propositions 2 and 3 without these hypotheses; its proofs use them.
 
 Source: L. M. Moschen and M. S. Aronna, *Bang-Bang Optimal Control of Vaccination in
 Metapopulation Epidemics with Linear Cost Structures*, arXiv:2503.15154v4 (2025),
