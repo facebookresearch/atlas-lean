@@ -1184,8 +1184,9 @@ theorem IsGMDSolution.prefix_two (hs : IsGMDSolution H 1 X U S V)
   simp only [CFC.sqrt_one, Matrix.mul_one, Matrix.mul_sub]
   simpa only [A, whiten, CFC.sqrt_one, Matrix.mul_one, hL₂, L', Matrix.mul_assoc] using hopt
 
-/-- The weighted energy captured by the first two columns of an ordered GMD minimizer is the sum
-of the squares of their two values. -/
+/-- For a positive semidefinite sample kernel and identity variable kernel, the weighted energy
+captured by the first two columns of an ordered GMD minimizer is the sum of the squares of their
+two values. -/
 theorem IsGMDSolution.prefix_two_energy (hs : IsGMDSolution H 1 X U S V)
     (hH : H.PosSemidef) (hS : Antitone S) (htwo : 2 ≤ q) :
     let U₂ := U.submatrix id (Fin.castLE htwo)
@@ -1403,61 +1404,95 @@ theorem IsGMDSolution.exists_signed_permutation (hs : IsGMDSolution H R X U S V)
   obtain ⟨hv, hsign, hoff⟩ := hm j
   exact ⟨hsign, hv, funext (signed_column hU hsign hoff), funext (signed_column hV hsign hoff)⟩
 
-/-- The matrix `U diag(s) Vᵀ` of GMD factors and diagonal entries. -/
+end Matrix.GeneralizedMatrixDecomposition
+
+namespace WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+
+open Matrix Matrix.GeneralizedMatrixDecomposition
+open scoped MatrixOrder
+
+variable {n p q : ℕ}
+
+/-- The matrix `U diag(s) Vᵀ` of factors `U`, `V` and diagonal entries `s`. -/
 @[expose]
 noncomputable def reconstruction (U : Matrix (Fin n) (Fin q) ℝ)
     (V : Matrix (Fin p) (Fin q) ℝ) (s : Fin q → ℝ) : Matrix (Fin n) (Fin p) ℝ :=
   U * diagonal s * Vᵀ
 
-/-- `P,Q,s` are leading singular triplets of `A`, including both singular-vector equations. -/
+/-- `(U₀, V₀, s)` are leading singular triplets of `A`: `U₀ᵀ U₀ = I`, `V₀ᵀ V₀ = I`,
+`A V₀ = U₀ diag(s)`, `Aᵀ U₀ = V₀ diag(s)`, and `s m` is the `m`-th singular value of `A`, indexed
+from zero. -/
 @[expose]
 noncomputable def LeadingTriplets (A : Matrix (Fin n) (Fin p) ℝ)
-    (P : Matrix (Fin n) (Fin q) ℝ) (Q : Matrix (Fin p) (Fin q) ℝ)
+    (U₀ : Matrix (Fin n) (Fin q) ℝ) (V₀ : Matrix (Fin p) (Fin q) ℝ)
     (s : Fin q → ℝ) : Prop :=
-  Pᵀ * P = 1 ∧ Qᵀ * Q = 1 ∧ A * Q = P * diagonal s ∧
-    Aᵀ * P = Q * diagonal s ∧ ∀ k, s k = singularSeq A k
+  U₀ᵀ * U₀ = 1 ∧ V₀ᵀ * V₀ = 1 ∧
+    A * V₀ = U₀ * diagonal s ∧ Aᵀ * U₀ = V₀ * diagonal s ∧
+    ∀ m, s m = (Matrix.toEuclideanLin A).singularValues m.val
 
-/-- The positive singular values of `A` are pairwise distinct. -/
+/-- The positive singular values of `A` are pairwise distinct: two indices with the same positive
+singular value are equal. -/
 @[expose]
 noncomputable def DistinctPositiveSingularValues (A : Matrix (Fin n) (Fin p) ℝ) : Prop :=
-  ∀ a b : ℕ, 0 < singularSeq A a → 0 < singularSeq A b →
-    singularSeq A a = singularSeq A b → a = b
+  ∀ a b : ℕ, 0 < (Matrix.toEuclideanLin A).singularValues a →
+    0 < (Matrix.toEuclideanLin A).singularValues b →
+    (Matrix.toEuclideanLin A).singularValues a =
+      (Matrix.toEuclideanLin A).singularValues b → a = b
 
-/-- Two factor triples are equivalent up to one component permutation and common column signs. -/
+/-- Factor triples `(U, V, s)` and `(U', V', s')` are equivalent when one permutation `π` of the
+components and signs `ε m = ±1` give `U' i m = ε m * U i (π m)`, `V' j m = ε m * V j (π m)` and
+`s' m = s (π m)`. -/
 @[expose]
-def EquivalentComponents (U : Matrix (Fin n) (Fin q) ℝ) (V : Matrix (Fin p) (Fin q) ℝ)
-    (s : Fin q → ℝ) (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
+def EquivalentComponents (U : Matrix (Fin n) (Fin q) ℝ)
+    (V : Matrix (Fin p) (Fin q) ℝ) (s : Fin q → ℝ)
+    (U' : Matrix (Fin n) (Fin q) ℝ) (V' : Matrix (Fin p) (Fin q) ℝ)
     (s' : Fin q → ℝ) : Prop :=
   ∃ (π : Equiv.Perm (Fin q)) (ε : Fin q → ℝ),
-    (∀ k, ε k = 1 ∨ ε k = -1) ∧
-    (∀ i k, U' i k = ε k * U i (π k)) ∧
-    (∀ j k, V' j k = ε k * V j (π k)) ∧
-    ∀ k, s' k = s (π k)
+    (∀ m, ε m = 1 ∨ ε m = -1) ∧
+    (∀ i m, U' i m = ε m * U i (π m)) ∧
+    (∀ j m, V' j m = ε m * V j (π m)) ∧
+    ∀ m, s' m = s (π m)
 
-/-- Projection of a sample onto two loading columns of a GMD biplot. -/
+/-- The biplot projection onto components `a` and `b`: `x ↦ (∑ⱼ xⱼ V j a, ∑ⱼ xⱼ V j b)`, used for
+both observed and new samples. -/
 @[expose]
-noncomputable def biplotProjection (V : Matrix (Fin p) (Fin q) ℝ) (a b : Fin q)
-    (x : Fin p → ℝ) : ℝ × ℝ :=
+noncomputable def biplotProjection (V : Matrix (Fin p) (Fin q) ℝ)
+    (a b : Fin q) (x : Fin p → ℝ) : ℝ × ℝ :=
   (∑ j, x j * V j a, ∑ j, x j * V j b)
 
-/-- The centering matrix `I - n⁻¹ 11ᵀ` on `Fin n`. -/
+/-- The centering matrix `J = I_n − (1/n) 𝟙𝟙ᵀ` on sample indices. -/
 @[expose]
 noncomputable def centeringMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  1 - of fun _ _ ↦ (n : ℝ)⁻¹
+  1 - Matrix.of (fun _ _ => (n : ℝ)⁻¹)
 
-/-- The sample similarity kernel `-½ J D J` associated with squared dissimilarities `D`. -/
+/-- The sample similarity kernel `−½ J D J` of squared dissimilarities `D`, with `J` the centering
+matrix. -/
 @[expose]
-noncomputable def distanceKernel (D : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+noncomputable def distanceKernel (D : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
   (- (1 / 2 : ℝ)) • (centeringMatrix n * D * centeringMatrix n)
 
-/-- The matrix of squared Euclidean distances between the rows of `X`. -/
+/-- The squared Euclidean distances between rows of `X`: entry `(i, k)` is `∑ⱼ (X i j − X k j)²`. -/
 @[expose]
 noncomputable def squaredRowDistances (X : Matrix (Fin n) (Fin p) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
-  of fun i k ↦ ∑ j, (X i j - X k j) ^ 2
+  Matrix.of (fun i k => ∑ j, (X i j - X k j) ^ 2)
 
-/-- Leading singular triplets of the whitened matrix give the same factors as every other GMD
-minimizer, up to permutation and common signs, when the positive singular values are distinct. -/
+end WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+
+namespace Matrix.GeneralizedMatrixDecomposition
+
+open EckartYoungFrobenius
+open WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+open scoped MatrixOrder
+
+variable {n p q : ℕ}
+variable {H : Matrix (Fin n) (Fin n) ℝ} {R : Matrix (Fin p) (Fin p) ℝ}
+variable {X : Matrix (Fin n) (Fin p) ℝ}
+
+/-- If `H,R` are positive definite, `q ≤ rank X`, and the positive singular values of
+`√H X √R` are distinct, then lifted leading singular triplets give the same factors as every
+other GMD minimizer, up to permutation and common signs. -/
 theorem leading_triplets_equivalent (hH : H.PosDef) (hR : R.PosDef)
     (hqX : q ≤ X.rank) {P : Matrix (Fin n) (Fin q) ℝ}
     {Q : Matrix (Fin p) (Fin q) ℝ} {s : Fin q → ℝ}
@@ -1530,17 +1565,35 @@ theorem leading_triplets_equivalent (hH : H.PosDef) (hR : R.PosDef)
       _ = singularSeq A j := (h₁ j).2.1
       _ = s j := (ht.2.2.2.2 j).symm
 
-/-- **Generalized matrix decomposition and its biplot.** Leading singular triplets of the
-whitened matrix give GMD minimizers for positive definite kernels, with uniqueness up to signed
-permutation when positive singular values are distinct. For a positive semidefinite sample kernel
-and identity variable kernel, the first two columns of every ordered minimizer remain optimal and
-give the two-axis biplot. The theorem also records the energy, variable-share, exact-reconstruction,
-and double-centering identities.
+end Matrix.GeneralizedMatrixDecomposition
 
-Sources: Wang, Randolph, Shojaie and Ma, *The generalized matrix decomposition biplot and its
-application to microbiome data*, mSystems 4 (2019), Equation 3 and Proposition 1,
-doi:10.1128/mSystems.00504-19; Allen, Grosenick and Taylor, *A generalized least-square matrix
-decomposition*, JASA 109 (2014), Sections 2.2–2.3, doi:10.1080/01621459.2013.852978. -/
+namespace WantedExt.Biology.GeneralizedMatrixDecompositionWanted
+
+open Matrix Matrix.GeneralizedMatrixDecomposition
+open scoped MatrixOrder
+
+/-- Generalized matrix decomposition of a column-centered real matrix of rank `K`.
+For positive definite sample and variable kernels, the leading `q ≤ K` singular triplets
+of `H^{1/2} X R^{1/2}` give a global constrained minimizer after multiplication by
+`H^{-1/2}` and `R^{-1/2}`. Distinct positive singular values make every minimizer equivalent
+under component permutations and common signs. Identity kernels give truncated SVD.
+For positive semidefinite `H` and `R = I`, every GMD solution with nonincreasing values
+has a two-component GMD solution given by its first two columns when `2 ≤ q`.
+These columns define the sample, variable, and new-sample biplot, with explained variability
+measured by the decrease in weighted squared loss. Total-energy and variable-share identities
+hold for every exact reconstruction with `Uᵀ H U = I` and `Vᵀ V = I`.
+Statistical fractions require positive total energy. Semidefinite kernels alone carry
+no assertion of feasibility or existence. Double-centered squared Euclidean row distances
+recover the sample Gram matrix.
+
+Sources: Y. Wang, T. W. Randolph, A. Shojaie, J. Ma, "The generalized matrix decomposition
+biplot and its application to microbiome data", mSystems 4:e00504-19 (2019), Materials
+and Methods, Equation 3 and Proposition 1, and Discussion,
+https://doi.org/10.1128/mSystems.00504-19;
+G. I. Allen, L. Grosenick, J. Taylor, "A generalized least-square matrix decomposition",
+Journal of the American Statistical Association 109(505) (2014), 145–159,
+Section 2.2, problem (4), and Section 2.3, Theorem 1 and Corollary 4,
+https://doi.org/10.1080/01621459.2013.852978. -/
 theorem generalizedMatrixDecomposition_biplot
     (n p K q : ℕ) (X : Matrix (Fin n) (Fin p) ℝ)
     (H : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin p) (Fin p) ℝ)
@@ -1695,37 +1748,5 @@ theorem generalizedMatrixDecomposition_biplot
       exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (sq_nonneg _) (sq_nonneg _)) ht.le
     · simp only [← Finset.sum_div]
       rw [← hvariables, ← henergy, div_self ht.ne']
-
-end Matrix.GeneralizedMatrixDecomposition
-
-namespace WantedExt.Biology.GeneralizedMatrixDecompositionWanted
-
-open Matrix Matrix.GeneralizedMatrixDecomposition
-open scoped MatrixOrder
-
-/-- Generalized matrix decomposition of a column-centered real matrix of rank `K`.
-For positive definite sample and variable kernels, the leading `q ≤ K` singular triplets
-of `H^{1/2} X R^{1/2}` give a global constrained minimizer after multiplication by
-`H^{-1/2}` and `R^{-1/2}`. Distinct positive singular values make every minimizer equivalent
-under component permutations and common signs. Identity kernels give truncated SVD.
-For positive semidefinite `H` and `R = I`, every GMD solution with nonincreasing values
-has a two-component GMD solution given by its first two columns when `2 ≤ q`.
-These columns define the sample, variable, and new-sample biplot, with explained variability
-measured by the decrease in weighted squared loss. Total-energy and variable-share identities
-hold for every exact reconstruction with `Uᵀ H U = I` and `Vᵀ V = I`.
-Statistical fractions require positive total energy. Semidefinite kernels alone carry
-no assertion of feasibility or existence. Double-centered squared Euclidean row distances
-recover the sample Gram matrix.
-
-Sources: Y. Wang, T. W. Randolph, A. Shojaie, J. Ma, "The generalized matrix decomposition
-biplot and its application to microbiome data", mSystems 4:e00504-19 (2019), Materials
-and Methods, Equation 3 and Proposition 1, and Discussion,
-https://doi.org/10.1128/mSystems.00504-19;
-G. I. Allen, L. Grosenick, J. Taylor, "A generalized least-square matrix decomposition",
-Journal of the American Statistical Association 109(505) (2014), 145–159,
-Section 2.2, problem (4), and Section 2.3, Theorem 1 and Corollary 4,
-https://doi.org/10.1080/01621459.2013.852978. -/
-alias generalizedMatrixDecomposition_biplot :=
-  Matrix.GeneralizedMatrixDecomposition.generalizedMatrixDecomposition_biplot
 
 end WantedExt.Biology.GeneralizedMatrixDecompositionWanted

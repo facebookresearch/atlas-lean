@@ -23,6 +23,7 @@ noncomputable section
 
 namespace Matrix.GeneralizedMatrixDecomposition.Tests
 
+open WantedExt.Biology.GeneralizedMatrixDecompositionWanted
 open EckartYoungFrobenius
 open scoped MatrixOrder
 
@@ -157,6 +158,14 @@ example : IsGMDSolution sampleMetric 1 covData
     (fun k : Fin 2 ↦ covValues (Fin.castLE (le_refl 2) k))
     (loadings.submatrix id (Fin.castLE (le_refl 2))) :=
   cov_solution.prefix_two sample_pd.posSemidef cov_antitone (le_refl 2)
+
+example {n p : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} {X : Matrix (Fin n) (Fin p) ℝ}
+    {U : Matrix (Fin n) (Fin 3) ℝ} {V : Matrix (Fin p) (Fin 3) ℝ} {S : Fin 3 → ℝ}
+    (hH : H.PosSemidef) (hs : IsGMDSolution H 1 X U S V) (hS : Antitone S) :
+    IsGMDSolution H 1 X (U.submatrix id (Fin.castLE (by decide : 2 ≤ 3)))
+      (fun k : Fin 2 ↦ S (Fin.castLE (by decide : 2 ≤ 3) k))
+      (V.submatrix id (Fin.castLE (by decide : 2 ≤ 3))) :=
+  hs.prefix_two hH hS (by decide)
 
 example : weightedFrobSq sampleMetric 1 covData =
     weightedFrobSq sampleMetric 1
