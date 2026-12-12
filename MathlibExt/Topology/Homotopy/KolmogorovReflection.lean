@@ -95,7 +95,7 @@ Theorem 6.4, pp. 10–11, for the finite Kolmogorov quotient. The marked criteri
 arbitrary inducing surjections is derived here. -/
 theorem homotopicRel_iff_comp (hp : IsInducing p) (onto : Surjective p) (f g : C(Z, X))
     (A : Set Z) : f.HomotopicRel g A ↔ EqOn f g A ∧ (p.comp f).HomotopicRel (p.comp g) A := by
-  refine ⟨fun H => ⟨fun _ h => H.some.fst_eq_snd h, H.comp_continuousMap p⟩, ?_⟩
+  refine ⟨fun H => ⟨fun _ h => H.fst_eq_snd h, H.comp_continuousMap p⟩, ?_⟩
   rintro ⟨eq, K⟩; obtain ⟨H, _⟩ := hp.exists_lift_homotopyRel onto eq K.some; exact ⟨H⟩
 
 end Topology.IsInducing
@@ -127,7 +127,7 @@ theorem deformation_to_section {s : SeparationQuotient X → X} (hs : RightInver
   let r := (sectionMap hs).comp q
   have hr : q.comp r = q := ContinuousMap.ext (fun x => hs (mk x))
   let k : (q.comp (ContinuousMap.id X)).HomotopyRel (q.comp r) (range s) :=
-    ⟨⟨q.comp .snd, fun _ => rfl, fun x => (DFunLike.congr_fun hr x).symm⟩, fun _ _ _ => rfl⟩
+    (HomotopyRel.refl q (range s)).cast rfl hr.symm
   have ie : IsInducing q := isInducing_mk
   have eq : EqOn (ContinuousMap.id X) r (range s) := by
     rintro _ ⟨a, rfl⟩; exact congrArg s (hs a).symm
@@ -140,7 +140,7 @@ a $T_0$ space. Any chosen system of representatives gives the inverse map.
 
 Source: J. P. May,
 [*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
-Theorem 6.4 and proof, pp. 10–11, for finite spaces. The same assertion is derived here
+Theorem 6.4 and proof, pp. 10–11, attributed there to McCord, for finite spaces. We derive this here
 without a finiteness assumption. -/
 def equivalenceOfSection {s : SeparationQuotient X → X} (hs : RightInverse s mk) :
     X ≃ₕ SeparationQuotient X where
@@ -172,19 +172,15 @@ finite space. The criterion with prescribed points is derived here. -/
 theorem exists_section_fixing_iff (A : Set X) :
     (∃ s : C(SeparationQuotient X, X), RightInverse s mk ∧ ∀ x ∈ A, s (mk x) = x) ↔ T0Space A := by
   constructor
-  · rintro ⟨s, _, fix⟩; apply (t0Space_iff_inseparable A).mpr; intro a b hab
-    have eq : mk a.val = mk b.val := mk_eq_mk.mpr (hab.map continuous_subtype_val)
-    exact Subtype.ext ((fix _ a.property).symm.trans ((congrArg s eq).trans (fix _ b.property)))
+  · rintro ⟨s, _, fix⟩
+    apply t0Space_of_injective_of_continuous (f := fun x : A => mk (x : X)) _
+      (continuous_mk.comp continuous_subtype_val)
+    intro a b hab
+    exact Subtype.ext ((fix _ a.property).symm.trans ((congrArg s hab).trans (fix _ b.property)))
   · intro hA
-    let t : A → mk '' A := fun a => ⟨mk a.val, a.val, a.property, rfl⟩
-    have bij : Bijective t := by
-      constructor
-      · intro a b e
-        have eq : mk a.val = mk b.val := congrArg Subtype.val e
-        have ind : IsInducing (Subtype.val : A → X) := IsInducing.subtypeVal
-        exact (ind.inseparable_iff.mp (mk_eq_mk.mp eq)).eq
-      · rintro ⟨_, x, hx, rfl⟩; exact ⟨⟨x, hx⟩, rfl⟩
-    let e := Equiv.ofBijective t bij
+    have inj : Injective (fun x : A => mk (x : X)) :=
+      (isInducing_mk.comp IsInducing.subtypeVal).injective
+    let e := Equiv.Set.imageOfInjOn mk A (Set.injOn_iff_injective.mpr inj)
     have ind : IsInducing (projection X) := isInducing_mk
     obtain ⟨s, over, fix⟩ := ind.exists_lift_extending surjective_mk (ContinuousMap.id _)
       (mk '' A) (Subtype.val ∘ e.symm) (fun a => congrArg Subtype.val (e.apply_symm_apply a))

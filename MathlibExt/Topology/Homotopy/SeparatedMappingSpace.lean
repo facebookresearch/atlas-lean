@@ -50,11 +50,11 @@ def descendMap (f : C(X, Y)) : C(SeparationQuotient X, SeparationQuotient Y) :=
   ext a; obtain ⟨x, rfl⟩ := surjective_mk a; rfl
 
 private def repMap (X : Type*) [TopologicalSpace X] : C(SeparationQuotient X, X) :=
-  (equivalenceOfSection (rightInverse_surjInv (surjective_mk (X := X)))).invFun
+  ⟨Quotient.out, isInducing_mk.continuous_iff.mpr (by
+    rw [show mk ∘ Quotient.out = @id (SeparationQuotient X) from funext Quotient.out_eq]
+    exact continuous_id)⟩
 
-private lemma mk_rep (a : SeparationQuotient X) : mk (repMap X a) = a :=
-  (congrArg mk (equivalenceOfSection_symm_apply (rightInverse_surjInv surjective_mk) a)).trans
-    (rightInverse_surjInv surjective_mk a)
+private lemma mk_rep (a : SeparationQuotient X) : mk (repMap X a) = a := Quotient.out_eq a
 
 /-- **Homotopy equivalence and uniqueness of the induced map between Kolmogorov quotients.**
 The original space is homotopy equivalent to its $T_0$ quotient by the quotient projection.
@@ -63,7 +63,8 @@ quotients commutes with the projections.
 
 Source: J. P. May,
 [*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
-Theorem 6.4, pp. 10–11. The source assumes finite spaces; finiteness is omitted here. -/
+Theorem 6.4, pp. 10–11, attributed there to McCord, for finite spaces. The result for
+arbitrary spaces is derived here. -/
 theorem homotopy_reflection (f : C(X, Y)) :
     (∃ e : X ≃ₕ SeparationQuotient X, ∀ x, e x = mk x) ∧
       ∃! g : C(SeparationQuotient X, SeparationQuotient Y),
