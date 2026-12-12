@@ -310,24 +310,24 @@ the finite Boolean sign-table construction is derived here. doi:10.1093/bioinfor
 theorem satisfactionDomain_finite_halfspace_cells :
     T.satisfactionDomain φ = ⋃ b ∈ Finset.univ.filter (fun b => acceptsSignPattern (n := n) φ b),
       ⋂ a : Fin (signAtoms φ).length, ⋂ j : Fin (n + 1),
-        {y | NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a] ↔ b a j = true} := by
+        {y | NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a.val] ↔ b a j = true} := by
   classical
   ext y
   simp only [mem_iUnion, exists_prop, mem_iInter, mem_ofPred_eq, Finset.mem_filter,
     Finset.mem_univ, true_and]
   have correct (b : Fin (signAtoms φ).length → Fin (n + 1) → Bool)
       (h : ∀ (a : Fin (signAtoms φ).length) j,
-        NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a] ↔ b a j = true) :
+        NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a.val] ↔ b a j = true) :
       acceptsSignPattern φ b = true ↔ y ∈ T.satisfactionDomain φ := by
     apply T.evalSigns_iff
     intro k hk j
-    simpa only [dif_pos hk] using (h ⟨k, hk⟩ j).symm
+    simpa only [dite_eq_left hk] using (h ⟨k, hk⟩ j).symm
   constructor
   · intro hy
     let b (a : Fin (signAtoms φ).length) (j : Fin (n + 1)) : Bool :=
-      decide (NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a])
+      decide (NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a.val])
     have h (a : Fin (signAtoms φ).length) (j : Fin (n + 1)) :
-        NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a] ↔ b a j = true := by simp [b]
+        NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a.val] ↔ b a j = true := by simp [b]
     exact ⟨b, (correct b h).mpr hy, h⟩
   · rintro ⟨b, hb, h⟩
     exact (correct b h).mp hb
@@ -429,7 +429,7 @@ used to measure violation.
 Sources: Derived here from Rizk et al. (2009), §2.3, Eq. (2), doi:10.1093/bioinformatics/btp200. -/
 theorem continuous_satisfactionDegree :
     @Continuous _ _ metricTopology(m) _ (fun y => T.satisfactionDegree φ y m) := by
-  letI := metricTopology(m)
+  let _ := metricTopology(m)
   exact (continuous_const.add (T.continuous_violationDegree (m := m) φ)).fun_inv
 
 /-- With a satisfaction domain closed in `m`, the normalized degree in `m` is one exactly when
