@@ -8,6 +8,8 @@ for pro-étale and ℓ-adic cohomology, and for nearby and vanishing cycles. Gro
 and sheaves on general sites are under category theory.
 
 - [The fppf topology on schemes](fppf-topology-on-schemes.md)
+- [Continuous maps to a topological space form an fpqc sheaf on schemes](continuous-maps-form-an-fpqc-sheaf.md)
+- [Continuous maps to a totally disconnected space factor through connected components](continuous-maps-to-a-totally-disconnected-space.md)
 - [Flat topologies on schemes](flat-topologies-on-schemes/README.md)
 - [The étale site](the-tale-site/README.md)
 - [The étale topologies are subcanonical](the-tale-topologies-are-subcanonical/README.md)

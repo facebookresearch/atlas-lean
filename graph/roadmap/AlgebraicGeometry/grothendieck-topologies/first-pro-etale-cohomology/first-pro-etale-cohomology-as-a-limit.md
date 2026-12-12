@@ -23,7 +23,7 @@ the comparison in every degree is
 [Integral ℓ-adic cohomology is the limit of its finite levels](../../not-yet-classified/comparison-bijective.md).
 
 For 1, the first identity is
-[The ℓ-adic pro-étale sheaf as a limit of constant sheaves](l-adic-sheaf-as-a-limit.md).
+[The ℓ-adic pro-étale sheaf is the limit of the constant sheaves](l-adic-pro-etale-sheaf-as-a-limit-of-constant-sheaves.md).
 The transition maps $\mathbb{Z}/\ell^{n+1}\mathbb{Z} \to \mathbb{Z}/\ell^n\mathbb{Z}$ of constant
 sheaves on $X_{\mathrm{et}}$ are surjective, so
 [Continuous étale cohomology is pro-étale cohomology](continuous-etale-cohomology-as-pro-etale-cohomology.md),
@@ -58,7 +58,7 @@ identification of 1 and the vanishing of that $R^1\varprojlim$, it gives 2.
   $R\varprojlim$ and $R^1\varprojlim$
 ## Proof depends on
 
-- [The ℓ-adic pro-étale sheaf as a limit of constant sheaves](l-adic-sheaf-as-a-limit.md),
+- [The ℓ-adic pro-étale sheaf is the limit of the constant sheaves](l-adic-pro-etale-sheaf-as-a-limit-of-constant-sheaves.md),
   for $\hat{\mathbb{Z}}_\ell = \varprojlim_n \nu^*(\mathbb{Z}/\ell^n\mathbb{Z})$
 - [Continuous étale cohomology is pro-étale cohomology](continuous-etale-cohomology-as-pro-etale-cohomology.md),
   for the identification of 1
