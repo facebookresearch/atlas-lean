@@ -9,7 +9,9 @@ $$ x^n+\varphi(a_1)x^{n-1}+\cdots+\varphi(a_n)=0. $$
 For $S=R$ with the identity map, the set of all such elements is the **integral closure**
 $\overline I$ of $I$ in $R$. The ideal $I$ is **integrally closed** if $I=\overline I$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
