@@ -661,16 +661,19 @@ Splitting off the last face gives
 b_{n+1} = b′_{n+1} + (−1)^{n+1} δ_{n+1}. -/
 theorem bComplex_d_eq_bPrime_add_last (n : ℕ) :
     (bComplex k A).d (n + 1) n =
-      ((bPrimeComplex k A).d (n + 1) n :
-        chainLevel k A A (n + 1) ⟶ chainLevel k A A n) +
+      ModuleCat.ofHom (R := k)
+        (X := A ⊗[k] TensorPower k (n + 1) A)
+        (Y := A ⊗[k] TensorPower k n A)
+        (((bPrimeComplex k A).d (n + 1) n).hom) +
         (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
   let d : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bComplex k A).d (n + 1) n
   let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
   have hd : d = ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • regularFace k A n i := bComplex_d k A n
   have hd' : d' = ∑ i : Fin (n + 1), (-1 : ℤ) ^ i.val • regularFace k A n i.castSucc :=
     bPrimeComplex_d k A n
-  change d = d' + (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1))
-  rw [hd, hd', Fin.sum_univ_castSucc]
+  change d = ModuleCat.ofHom d'.hom +
+    (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1))
+  rw [ModuleCat.ofHom_hom, hd, hd', Fin.sum_univ_castSucc]
   rfl
 
 /-- Let k be a commutative ring and A a nonunital associative ring
@@ -680,8 +683,10 @@ The cyclic translate of the full boundary is
 b_{n+1} t_{n+1} = t_n b′_{n+1} + (−1)^{n+1} δ_{n+1}. -/
 theorem cyclicMap_comp_bComplex_d (n : ℕ) :
     cyclicMap k A (n + 1) ≫ (bComplex k A).d (n + 1) n =
-      ((bPrimeComplex k A).d (n + 1) n :
-        chainLevel k A A (n + 1) ⟶ chainLevel k A A n) ≫ cyclicMap k A n +
+      ModuleCat.ofHom (R := k)
+        (X := A ⊗[k] TensorPower k (n + 1) A)
+        (Y := A ⊗[k] TensorPower k n A)
+        (((bPrimeComplex k A).d (n + 1) n).hom) ≫ cyclicMap k A n +
         (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
   let d : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bComplex k A).d (n + 1) n
   let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
@@ -689,7 +694,9 @@ theorem cyclicMap_comp_bComplex_d (n : ℕ) :
   have hd' : d' = ∑ i : Fin (n + 1), (-1 : ℤ) ^ i.val • regularFace k A n i.castSucc :=
     bPrimeComplex_d k A n
   change cyclicMap k A (n + 1) ≫ d =
-    d' ≫ cyclicMap k A n + (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1))
+    ModuleCat.ofHom d'.hom ≫ cyclicMap k A n +
+      (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1))
+  rw [ModuleCat.ofHom_hom]
   rw [hd, Fin.sum_univ_succ]
   simp only [Fin.val_zero, pow_zero, one_smul, comp_add]
   rw [regularFace_zero_cyclicMap]
