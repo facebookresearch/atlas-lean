@@ -44,8 +44,9 @@ noncomputable def rankOneDiffusionGenerator (b σ : E → E) (V : E → ℝ) (x 
 problem** for the single-noise generator with drift `b` and diffusion vector `σ`: the initial
 value is `x` on every path, and for every `C²` real observable `f` and every sphere of radius
 `r > ‖x‖` about zero, `f(X(t∧τ)) − ∫₀^{t∧τ} Lf(X(s)) ds` is a martingale for `F, μ`.
-Here `τ` is the first time the continuous path reaches that sphere, infinite if it never does,
-and `Lf = Df[b] + D²f[σ,σ]/2`. No uniqueness or existence assertion is part of the definition.
+Here `τ` is the first time the continuous path reaches that sphere, infinite if it never does.
+The time integrand is required to be integrable on `[0,t∧τ]` almost surely for each `t`;
+`Lf = Df[b] + D²f[σ,σ]/2`. No uniqueness or existence assertion is part of the definition.
 
 Sources: D. W. Stroock and S. R. S. Varadhan, *Multidimensional Diffusion Processes*
 (Springer, 1979), Ch. 6 (martingale problems); the scalar-noise generator is Eq. (A3) of
@@ -54,6 +55,9 @@ def SolvesRankOneMartingaleProblem (b σ : E → E) (F : Filtration ℝ≥0 m) (
     (x : E) (X : ℝ≥0 → Ω → E) : Prop :=
   (∀ ω, X 0 ω = x) ∧ (∀ ω, Continuous fun t => X t ω) ∧ StronglyAdapted F X ∧
     ∀ r : ℝ, ‖x‖ < r → ∀ f : E → ℝ, ContDiff ℝ 2 f →
+      (∀ T : ℝ≥0, ∀ᵐ ω ∂μ, IntervalIntegrable
+        (fun s : ℝ => rankOneDiffusionGenerator b σ f (X s.toNNReal ω)) volume 0
+        (hittingBtwn X (sphere 0 r) 0 T ω : ℝ)) ∧
       Martingale (fun T ω => let τ := hittingBtwn X (sphere 0 r) 0 T ω
         f (X τ ω) - ∫ s in (0 : ℝ)..(τ : ℝ),
           rankOneDiffusionGenerator b σ f (X s.toNNReal ω)) F μ
@@ -101,7 +105,7 @@ theorem stableInProbabilityAtZero_of_generator_nonpos [ProperSpace E]
   let τ (T : ℝ≥0) := hittingBtwn X (sphere 0 r) 0 T
   let Y (T : ℝ≥0) (ω : Ω) := V (X (τ T ω) ω) - ∫ s in (0 : ℝ)..(τ T ω : ℝ),
     rankOneDiffusionGenerator b σ V (X s.toNNReal ω)
-  have hY : Martingale Y F μ := hmg r hxr V hV
+  have hY : Martingale Y F μ := (hmg r hxr V hV).2
   have hdom (T : ℝ≥0) (ω : Ω) : V (X (τ T ω) ω) ≤ Y T ω := by
     have hi : (∫ s in (0 : ℝ)..(τ T ω : ℝ),
         rankOneDiffusionGenerator b σ V (X s.toNNReal ω)) ≤ 0 := by
