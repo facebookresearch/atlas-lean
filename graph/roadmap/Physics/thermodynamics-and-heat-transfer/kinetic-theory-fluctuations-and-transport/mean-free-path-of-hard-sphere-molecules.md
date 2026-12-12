@@ -8,14 +8,6 @@ $$\ell = \frac{\bar v}{\nu} = \frac{1}{\sqrt2\,n\sigma}.$$
 
 The elementary estimate $\ell\approx1/(n\sigma)$ ignores the motion of the targets and differs by the factor $\sqrt2$.
 
-## Depends on
-
-- [Mean speed of the Maxwell–Boltzmann distribution](../../../Chemistry/chemical-thermodynamics/kinetic-theory-of-gases/mean-speed.md)
-
-## Proof depends on
-
-- [Mean speed of the Maxwell–Boltzmann distribution](../../../Chemistry/chemical-thermodynamics/kinetic-theory-of-gases/mean-speed.md)
-
 ## Expansion
 
 Given an empty starting ball, the particle survives to distance $x$ iff no centre lies in the set of points within $d$ of the path segment of length $x$ but outside that ball, whose volume is exactly $\pi d^2x$, so the survival probability is $e^{-n\sigma x}$, equal to $1$ at $x=0$. Without the condition the particle collides at once with probability $1-e^{-4\pi nd^3/3}$ (a centre already within $d$ of the start), and the mean free distance is $e^{-4\pi nd^3/3}/(n\sigma)$. The relative velocity of two independent Maxwellian velocities is Maxwellian with the reduced mass $m/2$, so its mean speed is $\sqrt2\,\bar v$. Dilute means $nd^3\ll1$, so that collisions are binary and $\ell\gg d$.
