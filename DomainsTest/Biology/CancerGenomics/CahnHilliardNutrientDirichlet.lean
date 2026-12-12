@@ -44,7 +44,7 @@ noncomputable def testModel : Model where
 `s = 2` and `k₁ = 2`. -/
 theorem assumptions_testModel : Assumptions testModel := by
   refine ⟨by norm_num [testModel], by norm_num [testModel], by norm_num [testModel], ?_, ?_,
-    ?_, ?_⟩
+    ?_, ?_, ?_⟩
   · exact ⟨continuous_const, 1, 1, by norm_num, fun y => by norm_num [testModel]⟩
   · refine ⟨?_, ⟨1, fun y => ?_⟩, by norm_num [testModel], by norm_num [testModel]⟩
     · exact continuous_const.max (continuous_const.min (by fun_prop))
@@ -54,6 +54,13 @@ theorem assumptions_testModel : Assumptions testModel := by
         exact max_le (by norm_num) (min_le_left _ _)
   · refine ⟨fun y => by simp only [testModel]; positivity, fun y => ?_, continuous_id⟩
     simpa [testModel] using (hasDerivAt_pow 2 y).div_const 2
+  · refine ⟨testModel.Ψ, 0, 0, 0, fun y => by simp, ?_, fun y => ?_, fun y => ?_, 0,
+      fun y => by simp⟩
+    · refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
+      simp only [testModel, smul_eq_mul]
+      nlinarith [sq_nonneg (x - y), mul_nonneg ha hb]
+    · exact hasDerivAt_const y (0 : ℝ)
+    · exact hasDerivAt_const y (0 : ℝ)
   · refine ⟨2, 2, by norm_num, by norm_num, by norm_num, fun y => ?_⟩
     simp only [testModel]
     rw [show |y| ^ (2 : ℝ) = y ^ 2 by
