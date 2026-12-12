@@ -12,4 +12,4 @@ Equivalently, $\ln 2 \cdot I(\mu) = D_{\mathrm{KL}}(\mu \parallel \mu_X \otimes 
 
 ## Sources
 
-- KL divergence from the actual product of the actual marginals.
+- Y. Polyanskiy and Y. Wu, Lecture Notes on Information Theory, MIT OpenCourseWare 6.441 (Spring 2016), §2.3, Definition 2.3 (defines $I(X; Y) = D(P_{XY} \parallel P_X P_Y)$, not restricted to discrete variables).

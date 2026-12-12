@@ -4,7 +4,7 @@ The theta height of a principally polarized abelian variety over $\overline{\mat
 through its theta embeddings of level $r$, and Pazuki's comparison of it with the stable Faltings
 height.
 
-- [Theta structures of level r and theta embeddings](theta-structure.md)
+- [Theta structures of level r and theta embeddings](theta-embeddings/README.md)
 - [Theta height](theta-height.md)
 - [Period matrices of principally polarized complex abelian varieties](period-matrices.md)
 - [Moret-Bailly models](moret-bailly-models/README.md)
