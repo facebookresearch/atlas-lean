@@ -48,11 +48,11 @@ For abstract groups and representations, Mathlib has the degree-one case, the ex
   for the action of $G/H$ on $H^n(H, A)$
 - [The transgression](change-of-group/transgression.md), for $\operatorname{tg}$ in degree one, which the statement
   extends to degree $n$
-- [Induced modules are acyclic](induced-modules-are-acyclic.md), for $\operatorname{Ind}_G(A)$ in the definition of
+- [Induced modules are acyclic](induced-modules-and-shapiro-s-lemma/induced-modules-are-acyclic.md), for $\operatorname{Ind}_G(A)$ in the definition of
   $\operatorname{tg}$ in degree $n$
 - [The long exact cohomology sequence](long-exact-cohomology-sequence.md), for the connecting homomorphisms
   $\delta$ in that definition
-- [Induced modules are cohomologically trivial](induced-modules-are-cohomologically-trivial.md), for
+- [Induced modules are cohomologically trivial](induced-modules-and-shapiro-s-lemma/induced-modules-are-cohomologically-trivial.md), for
   $\operatorname{Ind}_G(A)$ induced as an $H$-module and $\operatorname{Ind}_G(A)^H$ as a $G/H$-module, which make
   those $\delta$ isomorphisms
 - [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
@@ -60,14 +60,14 @@ For abstract groups and representations, Mathlib has the degree-one case, the ex
 
 ## Proof depends on
 
-- [Induced modules are cohomologically trivial](induced-modules-are-cohomologically-trivial.md), for $H^i(H, \operatorname{Ind}_G(A)) = 0$ and the induced $G/H$-module $\operatorname{Ind}_G(A)^H$ in the induction on $n$
+- [Induced modules are cohomologically trivial](induced-modules-and-shapiro-s-lemma/induced-modules-are-cohomologically-trivial.md), for $H^i(H, \operatorname{Ind}_G(A)) = 0$ and the induced $G/H$-module $\operatorname{Ind}_G(A)^H$ in the induction on $n$
 - [The transgression](change-of-group/transgression.md), for the cochain description of the transgression
   (Proposition (1.6.6)) used in the proof
 - [The action of the quotient on the cohomology of a normal subgroup](change-of-group/action-of-the-quotient-on-the-cohomology-of-a-normal-subgroup.md),
   for $H^1(G, A)^G = H^1(G, A)$, so that restriction lands in the $G/H$-invariants
 - [Functoriality and the connecting homomorphisms](change-of-group/functoriality-and-connecting-homomorphisms.md),
   [the long exact cohomology sequence](long-exact-cohomology-sequence.md) and
-  [Induced modules are acyclic](induced-modules-are-acyclic.md), for the induction on $n$ by dimension shifting
+  [Induced modules are acyclic](induced-modules-and-shapiro-s-lemma/induced-modules-are-acyclic.md), for the induction on $n$ by dimension shifting
   along $0 \to A \to \operatorname{Ind}_G(A) \to A_1 \to 0$, which defines $\operatorname{tg}$ in degree $n$
 
 ## Sources

@@ -35,7 +35,7 @@ Decompose the proof following Cassels (1965) and Milne, *Arithmetic Duality Theo
 - [Finiteness and Kodaira-type bounds for local Tamagawa numbers](tamagawa-number-finiteness-and-bounds.md), for finiteness of the Tamagawa product
 - [Néron differential and real period of an elliptic curve over Q](neron-differential-and-real-period.md), for Néron differential scaling
 - [Elliptic regulator of an elliptic curve over a number field](../mordell-weil-and-descent/elliptic-regulator.md), for Gram determinant scaling under finite-index embeddings
-- [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md), for local Tate duality comparing local images of $\phi$ and $\hat{\phi}$
+- [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties-theorem.md), for local Tate duality comparing local images of $\phi$ and $\hat{\phi}$
 - [Poitou–Tate exact sequence](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-exact-sequence.md), for the global Poitou–Tate duality comparing Selmer groups of $\phi$ and $\hat{\phi}$
 
 ## Sources

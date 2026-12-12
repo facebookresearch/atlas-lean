@@ -1,7 +1,7 @@
 # Corestriction for open subgroups
 
 Let $G$ be a profinite group, $U$ an open subgroup and $A$ a discrete $G$-module. The induced module
-$\operatorname{Ind}_G^U(A)$ of [Shapiro's lemma](../shapiro-s-lemma.md), the continuous maps $x \colon G \to A$ with
+$\operatorname{Ind}_G^U(A)$ of [Shapiro's lemma](../induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md), the continuous maps $x \colon G \to A$ with
 $x(\tau\sigma) = \tau x(\sigma)$ for $\tau \in U$, carries the $G$-homomorphism
 
 $$
@@ -27,7 +27,7 @@ For abstract groups and a subgroup of finite index, the same construction is
 
 ## Depends on
 
-- [Shapiro's lemma for profinite groups](../shapiro-s-lemma.md), for $\operatorname{Ind}_G^U(A)$ and $\mathrm{sh}$
+- [Shapiro's lemma for profinite groups](../induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md), for $\operatorname{Ind}_G^U(A)$ and $\mathrm{sh}$
 - [Cohomology of a profinite group with discrete coefficients](../cohomology-with-discrete-coefficients.md), for
   the cohomology groups and the map $\nu_*$ that a homomorphism of modules induces
 
