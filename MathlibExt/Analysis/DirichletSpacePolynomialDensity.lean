@@ -69,6 +69,7 @@ values outside the disc matter). Membership `h ∈ Pg` likewise only
 constrains values on the disc.
 Context-only evidence (analogues in H^2 and A^2, Shields g = 1 case,
 status/rights/difficulty metadata) is not formalized.
+UnsolvedMath record `AMR-022-8011`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 ## References
 

@@ -41,8 +41,8 @@ Each expected receipt below is an integral of the repository's receipt functions
   exactly `2`, and the receipt is integrable.
 
 The examples and their numbers are those of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-03-sale-events-atoms-and-coupling.md`,
-Problem 3.2; `unit-04-order-statistics-and-competition-payments.md`, Problems 4.1 and 4.5).
+([Unit 3 notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-03-sale-events-atoms-and-coupling.md),
+Problem 3.2; [Unit 4 notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-04-order-statistics-and-competition-payments.md), Problems 4.1 and 4.5).
 -/
 
 open MeasureTheory Set ProbabilityTheory
