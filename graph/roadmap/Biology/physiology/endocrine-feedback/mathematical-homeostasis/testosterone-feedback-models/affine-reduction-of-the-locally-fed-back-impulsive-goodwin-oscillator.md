@@ -33,14 +33,12 @@ The source uses this reduction to carry over to the model a unique-1-cycle theor
 - [Impulsive Goodwin oscillator with local affine feedback](impulsive-goodwin-oscillator-with-local-affine-feedback.md)
 - [Params](params.md)
 - [Modulation](modulation.md)
-- [Is Solution](is-solution.md)
 
 ## Proof depends on
 
 - [Impulsive Goodwin oscillator with local affine feedback](impulsive-goodwin-oscillator-with-local-affine-feedback.md)
 - [Params](params.md)
 - [Modulation](modulation.md)
-- [Is Solution](is-solution.md)
 
 ## Expansion
 

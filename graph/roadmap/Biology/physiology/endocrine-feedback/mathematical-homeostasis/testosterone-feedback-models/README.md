@@ -12,6 +12,6 @@ Models of the hypothalamic–pituitary–testicular axis, in which testosterone 
 - [C](c.md)
 - [D](d.md)
 - [Pulse Conditions](pulse-conditions.md)
-- [Is Solution](is-solution.md)
+- [Is Solution iff matrix](is-solution-iff-matrix.md)
 - [Impulsive Goodwin oscillator with local affine feedback](impulsive-goodwin-oscillator-with-local-affine-feedback.md)
 - [Affine reduction of the locally fed-back impulsive Goodwin oscillator](affine-reduction-of-the-locally-fed-back-impulsive-goodwin-oscillator.md)
