@@ -15,8 +15,8 @@ Let $\Xi = \{x, y, z\}$ and let $\Sigma$ be an alphabet. If a system of constant
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 1 says, “if the system is not required to have a nonperiodic solution, then the size can be at most one larger.” Section 8 says, “Improving the bound 17 is an obvious open problem.”
+The source's claims beyond the statement above. Section 1 says, “if the system is not required to have a nonperiodic solution, then the size can be at most one larger.” Section 8 says, “the maximal size of an independent system of constant-free three-variable equations with a nonperiodic solution is somewhere between two and 17.” The same section says, “Improving the bound 17 is an obvious open problem.”
 
 ## Sources
 
-- Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", ICALP 2018, LIPIcs 107, Article 136 (2018), <https://doi.org/10.4230/LIPIcs.ICALP.2018.136>, Theorem 26 and its proof, with Theorems 25 and 8; Section 1 for the bound without a nonperiodic solution and Section 8 for the open problem.
+- Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", ICALP 2018, LIPIcs 107, Article 136 (2018), <https://doi.org/10.4230/LIPIcs.ICALP.2018.136>, Theorem 26 and its proof, with Theorems 25 and 8; Section 1 for the bound without a nonperiodic solution, Example 2 and Section 8 for the lower bound, and Section 8 for the open problem.
