@@ -30,6 +30,20 @@ example :
       MvPolynomial (Fin 1) ℂ →ₐ[ℂ] ℂ)).IsMaximal := by
   exact (isMaximal_iff_eq_ker_aeval 1 _).mpr ⟨fun _ => 0, rfl⟩
 
+-- Generic API example: the generalized Nullstellensatz over a Jacobson ring.
+example {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [IsJacobsonRing R]
+    [Algebra.FiniteType R S] (m' : Ideal S) [m'.IsMaximal] :
+    (m'.comap (algebraMap R S)).IsMaximal ∧
+      Algebra.IsAlgebraic (R ⧸ m'.comap (algebraMap R S)) (S ⧸ m') ∧ IsJacobsonRing S :=
+  generalized_nullstellensatz_of_isJacobsonRing m'
+
+-- Standard specialization: over a field, the residue field of a finitely generated algebra at a
+-- maximal ideal is algebraic over the image of the field.
+example {k S : Type*} [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S]
+    (m' : Ideal S) [m'.IsMaximal] :
+    Algebra.IsAlgebraic (k ⧸ m'.comap (algebraMap k S)) (S ⧸ m') :=
+  (generalized_nullstellensatz_of_isJacobsonRing m').2.1
+
 /-- In `ℂ[x] / (x)`, the image of the vanishing ideal of `{0}` is
 maximal: `0` is the unique common zero of `P = (x)`. -/
 example :
