@@ -16,6 +16,7 @@ The sum counts each integer once, including $1$. The product is the limit of the
 
 ## Proof depends on
 
+- [Dirichlet series of the powerful numbers](../../../arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/powerful-and-k-full-numbers/powerful-dirichlet-series.md), at $s = 1$, for the zeta quotient
 - [Reindexing the powerful-number reciprocal series](powerful-reciprocal-sum-reindexing.md) expresses the sum as $\zeta(2)$ times the squarefree series at $3$.
 - [The squarefree Dirichlet series at 3](squarefree-dirichlet-series-at-three.md) evaluates that series and gives its prime product.
 - The Euler product for $\zeta(2)$ supplies the factor $(1-p^{-2})^{-1}$. At each prime cutoff, multiply the two finite products and use $(1+p^{-3})/(1-p^{-2})=1+1/(p(p-1))$. Taking the limit gives the stated prime product.
