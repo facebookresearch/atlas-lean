@@ -14,4 +14,4 @@ Relations between infinite words accepted by Büchi transducers, and the ω-rati
 - [Inclusion of infinitary rational relations is Π¹₂-complete](buchi-transducer-inclusion.md)
 - [Equivalence of infinitary rational relations is Π¹₂-complete](buchi-transducer-equivalence.md)
 
-Finkel also classifies synchronization, complementability, determinization and unambiguity for infinitary rational relations in [Theorem 4.7](https://arxiv.org/abs/0901.0373v1).
+Finkel also shows that the synchronization, complementability, determinizability and unambiguity problems for infinitary rational relations are Π¹₂-complete ([RAIRO 43(2), 2009](https://doi.org/10.1051/ita/2009001), Theorem 4.7; [arXiv:0901.0373v1](https://arxiv.org/abs/0901.0373v1)).

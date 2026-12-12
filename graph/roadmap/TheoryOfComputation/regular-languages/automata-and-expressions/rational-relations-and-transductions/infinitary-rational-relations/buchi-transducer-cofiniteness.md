@@ -8,7 +8,7 @@ $$
 \{z\in\mathbb N : (\Omega'^\omega\times\Omega'^\omega)\setminus R(\mathcal T_z)\text{ is finite}\}
 $$
 
-is $\Pi^1_2$-complete in the effective analytical hierarchy, under computable many-one reductions.
+is $\Pi^1_2$-complete in the effective analytical hierarchy, under computable one-one (injective) reductions.
 
 ## Proof sketch
 

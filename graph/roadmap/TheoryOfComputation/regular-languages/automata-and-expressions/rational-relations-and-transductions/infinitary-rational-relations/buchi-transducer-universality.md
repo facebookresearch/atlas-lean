@@ -2,7 +2,7 @@
 
 Fix the alphabet $\Omega'=\{a,b,E,A,B,F,0,C\}$ and an effective enumeration $(\mathcal T_z)_{z\in\mathbb N}$ of two-tape Büchi automata over $\Omega'$ on both tapes. Write $R(\mathcal T_z)$ for the infinitary rational relation they accept.
 
-**Theorem.** The index set $\{z\in\mathbb N : R(\mathcal T_z)=\Omega'^\omega\times\Omega'^\omega\}$ is $\Pi^1_2$-complete in the effective analytical hierarchy, under computable many-one reductions.
+**Theorem.** The index set $\{z\in\mathbb N : R(\mathcal T_z)=\Omega'^\omega\times\Omega'^\omega\}$ is $\Pi^1_2$-complete in the effective analytical hierarchy, under computable one-one (injective) reductions.
 
 ## Proof sketch
 
