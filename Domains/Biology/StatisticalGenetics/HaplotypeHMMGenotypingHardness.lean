@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.Sequence.BinaryPrefix
+public import CSLibExt.MachineLearning.Sequence.CliqueWord
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -131,5 +133,67 @@ theorem posterior_threshold_iff {S : Type*} [Fintype S] {h : HMM S Bool ℝ} (hn
     · exact (hq.not_ge ((hoff g he) ▸ hg)).elim
   · rintro ⟨w, hw⟩
     exact ⟨encodeWord w, (hon w).symm ▸ hw⟩
+
+open Cslib.MachineLearning.Sequence.CliqueWord
+
+/-- **Clique decision reduces to a genotype posterior threshold.** Let `G` be any simple graph
+on `n+1` vertices with decidable adjacency and `k` any natural number. A dosage vector in the
+identical-parent marker instance of the clique HMM has posterior at least `k/Z` if and only if
+`G` has a clique of exactly `k` vertices, where `Z=∑ᵥ 2^deg(v)`. This includes `k=0` and
+`k>n+1`; the constructed HMM does not depend on `k` or on any clique witness.
+
+Sources: Duitama et al., Theorem 1 and Corollary 2, https://doi.org/10.1186/1471-2105-12-S1-S53;
+Lyngsø and Pedersen, https://doi.org/10.1016/S0022-0000(02)00009-0; the explicit threshold
+and subcube-weighted instance are derived here. -/
+theorem clique_iff_posterior {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
+    (k : ℕ) : (∃ C, G.IsNClique k C) ↔
+    ∃ g, (k : ℝ) / normalizer G ≤ genotypePosterior (cliqueHMM G) n g := by
+  obtain ⟨hon, hoff⟩ := posterior_fairPrefix (normalized_cliqueHMM G) n
+  have hz := normalizer_pos G
+  constructor
+  · rintro ⟨C, hC⟩
+    refine ⟨encodeWord (fun j => decide (j ∈ C)), ?_⟩
+    rw [hon, likelihood_cliqueHMM, compatible_indicator G C hC.1, hC.2]
+  · rintro ⟨g, hg⟩
+    by_cases he : ∃ w, encodeWord w = g
+    · obtain ⟨w, rfl⟩ := he
+      rw [hon, likelihood_cliqueHMM, div_le_div_iff_of_pos_right hz] at hg
+      have hk : k ≤ (compatible G w).card := by exact_mod_cast hg
+      obtain ⟨C, hsub, hc⟩ := Finset.exists_subset_card_eq hk
+      exact ⟨C, SimpleGraph.IsClique.subset hsub (isClique_compatible G w), hc⟩
+    · rw [hoff g he, div_nonpos_iff_of_pos_right hz] at hg
+      have hk : k = 0 := by exact_mod_cast (le_antisymm hg (Nat.cast_nonneg k) : (k : ℝ) = 0)
+      exact ⟨∅, by simp [hk]⟩
+
+/-- **Approximation ratios transfer from genotyping to clique.** For any simple graph on
+`n+1` vertices with decidable adjacency, any real factor `r ≥ 1`, and any genotype within
+that factor of every genotype's posterior in the identical-parent construction, retaining
+those vertex components compatible with its dosage-one suffix bits gives a clique of size
+at least the clique number divided by `r` (expressed without division).
+
+Sources: Duitama et al., Theorem 1 and equation (7), https://doi.org/10.1186/1471-2105-12-S1-S53;
+Lyngsø and Pedersen, https://doi.org/10.1016/S0022-0000(02)00009-0; the explicit decoding
+for the subcube-weighted graph instance is derived here. -/
+theorem decode_approximate_genotype {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
+    (r : ℝ) (hr : 1 ≤ r) (g : Fin 3 × (Fin (n + 1) → Fin 3))
+    (happrox : ∀ z, genotypePosterior (cliqueHMM G) n z ≤
+      r * genotypePosterior (cliqueHMM G) n g) :
+    let C := compatible G (fun j => decide (g.2 j = 1))
+    G.IsClique (C : Set (Fin (n + 1))) ∧ (G.cliqueNum : ℝ) ≤ r * C.card := by
+  dsimp only
+  refine ⟨isClique_compatible G _, ?_⟩
+  obtain ⟨D, hD⟩ := G.exists_isNClique_cliqueNum
+  obtain ⟨hon, hoff⟩ := posterior_fairPrefix (normalized_cliqueHMM G) n
+  have h := happrox (encodeWord fun j => decide (j ∈ D))
+  rw [hon, likelihood_cliqueHMM, compatible_indicator G D hD.1, hD.2] at h
+  by_cases he : ∃ w, encodeWord w = g
+  · obtain ⟨w, rfl⟩ := he
+    have decoded : (fun j => decide ((encodeWord w).2 j = 1)) = w := by
+      funext j; cases hj : w j <;> simp [encodeWord, hj]
+    rw [decoded]
+    rw [hon, likelihood_cliqueHMM, ← mul_div_assoc, div_le_div_iff_of_pos_right (normalizer_pos G)] at h
+    exact h
+  · rw [hoff g he, mul_zero, div_nonpos_iff_of_pos_right (normalizer_pos G)] at h
+    exact h.trans (mul_nonneg (by linarith) (Nat.cast_nonneg _))
 
 end Domains.Biology.StatisticalGenetics.HaplotypeGenotyping

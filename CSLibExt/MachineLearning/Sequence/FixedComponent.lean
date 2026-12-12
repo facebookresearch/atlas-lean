@@ -22,6 +22,7 @@ so the first traversal of its positions is a left-to-right model.
 namespace Cslib.MachineLearning.Sequence.HiddenMarkov
 
 open HiddenMarkovLaw
+open scoped Fin.NatCast
 
 /-- **A fixed component across a block of emissions.** Given a nonempty block length `n+1`,
 real initial weights on components and real binary emission weights per component and position,
@@ -46,9 +47,9 @@ theorem normalized_fixedComponent {F : Type*} [Fintype F] [DecidableEq F] {n : �
     (he : ∀ f j b, 0 ≤ e f j b) (hes : ∀ f j, ∑ b, e f j b = 1) :
     Normalized (fixedComponent π e) := by
   constructor
-  · intro s; simp [fixedComponent, apply_ite (0 ≤ ·), hπ]
+  · intro s; by_cases h : s.2 = 0 <;> simp [fixedComponent, h, hπ]
   · simpa [fixedComponent, Fintype.sum_prod_type] using hπs
-  · intro p q; simp [fixedComponent, apply_ite (0 ≤ ·)]
+  · intro p q; by_cases h : p = (q.1, q.2 - 1) <;> simp [fixedComponent, h]
   · rintro ⟨f, i⟩
     have h (q : F × Fin (n + 1)) : ((f, i) = (q.1, q.2 - 1)) ↔ q = (f, i + 1) := by
       rcases q with ⟨u, j⟩
@@ -69,8 +70,11 @@ private lemma forward_fixedComponent {F : Type*} [Fintype F] [DecidableEq F] {n 
   | zero => by_cases hj : j = 0 <;> simp [forward, fixedComponent, hj]
   | succ k ih =>
     rw [forward]
-    simp only [fixedComponent, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-      if_true, ih, Nat.cast_succ, Finset.prod_range_succ]
+    change (∑ p, forward (fixedComponent π e) x k p *
+      (if p = (f, j - 1) then 1 else 0)) * e f j (x (k + 1)) = _
+    simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, ih,
+      Nat.cast_succ]
+    rw [Finset.prod_range_succ (n := k + 1)]
     by_cases hj : j = (k : Fin (n + 1)) + 1
     · subst j; simp [mul_assoc]
     · have hne : j - 1 ≠ (k : Fin (n + 1)) := fun h => hj (sub_eq_iff_eq_add.mp h)
@@ -89,7 +93,7 @@ theorem likelihood_fixedComponent {F : Type*} [Fintype F] [DecidableEq F] {n : �
   rw [likelihood_eq_sum_forward, Fintype.sum_prod_type]
   apply Finset.sum_congr rfl
   intro f _
-  simp only [forward_fixedComponent, Finset.sum_ite_eq', Finset.mem_univ, if_true, Finset.prod_range]
+  simp only [forward_fixedComponent, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.prod_range]
   congr 1
   apply Finset.prod_congr rfl
   intro j _

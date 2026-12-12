@@ -77,7 +77,9 @@ private lemma forward_source {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : B
     forward (fairPrefix h) (marked b x) (t + 1) (some (some s)) =
       (if b then 1 / 2 else 0) * forward h x t s := by
   induction t generalizing s with
-  | zero => cases b <;> simp [marked, forward, fairPrefix, Fintype.sum_option] <;> ring
+  | zero =>
+    cases b <;> simp [marked, forward, fairPrefix, Fintype.sum_option]
+    ring
   | succ t ih =>
     rw [forward, Fintype.sum_option, Fintype.sum_option, entry_zero]
     change (_ * (0 : ℝ) + (0 * _ + ∑ u, forward (fairPrefix h) (marked b x) (t + 1)
@@ -101,8 +103,7 @@ private lemma forward_zero {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : Boo
       · intro h; exact ⟨fun i hi => h i (by omega), h _ le_rfl⟩
       · rintro ⟨h, hlast⟩ i hi
         exact (Nat.eq_or_lt_of_le hi).elim (fun e => e ▸ hlast) (fun hl => h i (by omega))
-    rw [he, ← and_assoc]
-    cases hx : x (t + 1) <;> simp [ih]
+    cases hx : x (t + 1) <;> simp [ih, he, hx]
 
 /-- **Likelihood of a binary marker and its suffix.** For any finite real-weighted binary HMM,
 any binary stream `x`, marker `b` and natural `t`, the weight of `b,x₀,…,xₜ` in the prefixed
