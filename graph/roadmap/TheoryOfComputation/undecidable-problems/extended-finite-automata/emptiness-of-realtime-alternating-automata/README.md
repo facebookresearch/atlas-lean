@@ -31,4 +31,5 @@ Undecidability of emptiness for realtime automata that combine existential and u
 - [Quantum finite automata](quantum-finite-automata.md)
 - [Alternating quantum finite automata](alternating-quantum-finite-automata.md)
 - [Emptiness of universal quantum finite automata is undecidable](emptiness-of-universal-quantum-finite-automata.md)
-- [Emptiness of unary alternating quantum finite automata is undecidable](emptiness-of-unary-alternating-quantum-automata.md)
+- [Alternating quantum automata recognize the unary squares language](alternating-quantum-automata-recognize-the-unary-squares-language.md)
+- [Emptiness of unary alternating quantum finite automata is undecidable](emptiness-is-undecidable-for-unary-alternating-quantum-automata.md)
