@@ -12,7 +12,7 @@ Stieltjes-transform analysis of global spectral limits (Wigner semicircle, March
 - [Local integrability of the logarithmic potential](logarithmic-potential-locally-integrable.md)
 - [The logarithmic potential recovers its measure](laplacian-of-the-logarithmic-potential.md)
 - [Girko's Hermitization identity](girko-hermitization-identity.md)
-- [Circular law for non-Hermitian i.i.d. random matrices](circular-law-theorem.md)
+- [The circular law for i.i.d. random matrices](circular-law/README.md)
 - [Increasing Eigenvalues](increasing-eigenvalues.md)
 - [Increasing Eigenvalues monotone](increasing-eigenvalues-monotone.md)
 - [Strict Weyl Chamber](strict-weyl-chamber.md)
