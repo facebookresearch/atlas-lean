@@ -19,6 +19,6 @@ Suppose $L/K$ is a cyclic Galois extension of degree $p$ in characteristic $p>0$
 
 ## Sources
 
-- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, Theorem 5.13, converse and minimal-polynomial computation, p. 15.
-- The Stacks Project, *Fields*, [Lemma 9.25.1 and proof (Tag 09DY)](https://stacks.math.columbia.edu/tag/09DY), revision 58aa52616ac4dd2abbe09658e4f090f126371076.
-- [*Field Theory*, Math 552](https://web.math.utk.edu/~lfinotti/s08/m552/statements.pdf), University of Tennessee, PDF of 25 April 2008, Theorem 2.6.5(1), p. 26.
+- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Theorem 5.13, converse and minimal-polynomial computation, p. 15.
+- The Stacks Project, *Fields*, [Lemma 9.25.1 and proof (Tag 09DY)](https://stacks.math.columbia.edu/tag/09DY), revision 58aa52616ac4dd2abbe09658e4f090f126371076, for a generator translated by $1$ and its parameter in the base field.
+- [*Field Theory*, Math 552](https://web.math.utk.edu/~lfinotti/s08/m552/statements.pdf), University of Tennessee, Theorem 2.6.5(1), p. 26, for a field generator with an Artin–Schreier minimal polynomial; the prescribed translation by the chosen automorphism is in Conrad’s proof.
