@@ -554,10 +554,10 @@ private theorem tendsto_natLog_sq_div :
     push_cast at this
     gcongr
 
-/-- **Sum-free subsets of $\{1, \dots, n\}$ number $2^{(1 + o(1)) n / 2}$.** Let $f(n)$ be the
-number of sum-free subsets of $\{1, \dots, n\}$, that is, of sets $A \subseteq \{1, \dots, n\}$
-with no $a, b, c \in A$ satisfying $a = b + c$ (the case $b = c$ included). Then
-$\log_2 f(n) / n \to 1/2$ as $n \to \infty$, that is, $f(n) = 2^{(1 + o(1)) n / 2}$.
+/-- **Erdős Problem 748 on the number of sum-free sets, as a statement.** Let $f(n)$ be the number
+of sum-free subsets of $\{1, \dots, n\}$, that is, of sets $A \subseteq \{1, \dots, n\}$ with no
+$a, b, c \in A$ satisfying $a = b + c$ (the case $b = c$ included). Then $\log_2 f(n) / n \to 1/2$
+as $n \to \infty$, that is, $f(n) = 2^{(1 + o(1)) n / 2}$.
 
 Source: T. F. Bloom, Erdős Problems, Problem #748, https://www.erdosproblems.com/748 (status
 PROVED); resolution: B. Green, The Cameron-Erdős conjecture, Bull. London Math. Soc. 36 (2004),

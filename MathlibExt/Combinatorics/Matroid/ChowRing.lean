@@ -32,9 +32,9 @@ and `β_M` of AHK Definition 5.7, strictly submodular functions and the associat
 (AHK Definition 5.9). It proves the defining relations (`x_mul_x_eq_zero_of_incomparable`,
 `alphaClass_eq`), that `α_M + β_M = ∑_F x_F` and `β_M` does not depend on the element
 (`alphaClass_add_betaClass`, `betaClass_eq`), and that `I ↦ |I| |E \ I|` is strictly submodular
-(`isStrictlySubmodular_ncard_mul_ncard_diff`, AHK Section 1.2). The existence of the degree map,
-the hard Lefschetz theorem and the Hodge–Riemann relations are stated in
-`WantedExt.Combinatorics.MatroidHodgeTheoryWanted`.
+(`isStrictlySubmodular_ncard_mul_ncard_diff`, AHK Section 1.2). The degree map is constructed in
+`MathlibExt.Combinatorics.Matroid.DegreeMap`, and the hard Lefschetz theorem and the Hodge–Riemann
+relations are proved in `MathlibExt.Combinatorics.Matroid.HodgeTheory`.
 
 The definitions are intended for finite matroids; sums over flats are `finsum`s, which agree with
 finite sums when the matroid is finite.

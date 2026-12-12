@@ -22,17 +22,22 @@ open CategoryTheory Simplicial SimplexCategory
 
 open scoped BigOperators MonoidalCategory
 
+/-- Given `h₁ : m + 1 = n + 1`, `h₂ : n + 1 = m + 1`, and `h₃ : m = n`, casting
+`i : Fin (n + 1)` along `h₂`, applying `succAbove` to `k : Fin m`, and casting the
+result along `h₁` gives `i.succAbove (Fin.cast h₃ k)`. -/
+private theorem cast_succAbove_cast {n m : ℕ} (i : Fin (n + 1)) (k : Fin m)
+    (h₁ : m + 1 = n + 1) (h₂ : n + 1 = m + 1) (h₃ : m = n) :
+    Fin.cast h₁ ((Fin.cast h₂ i).succAbove k) = i.succAbove (Fin.cast h₃ k) := by
+  subst h₃
+  simp
+
 private theorem leftBoundaryIndex_succAbove_cast {p q : ℕ} (t : Shuffle p q)
     (a : Fin (p + 2)) (k : Fin (p + q + 1)) :
     Fin.cast (by omega) ((Fin.cast (by omega)
       (Shuffle.leftBoundaryIndex (p := p) (q := q) t a)).succAbove k) =
       (Shuffle.leftBoundaryIndex (p := p) (q := q) t a).succAbove
-        (Fin.cast (by omega) k) := by
-  apply Fin.ext
-  simp only [Fin.succAbove, Fin.val_cast, Fin.val_castSucc, Fin.val_succ, apply_ite Fin.val]
-  split_ifs
-  all_goals simp_all [Fin.lt_def]
-  omega
+        (Fin.cast (by omega) k) :=
+  cast_succAbove_cast (Shuffle.leftBoundaryIndex t a) k _ _ _
 
 private theorem leftBoundaryShuffle_leftHom_eq {p q : ℕ} (t : Shuffle p q)
     (a : Fin (p + 2)) :
@@ -89,12 +94,8 @@ private theorem rightBoundaryIndex_succAbove_cast {p q : ℕ} (t : Shuffle p q)
     (Fin.cast rfl
       (Shuffle.rightBoundaryIndex (p := p) (q := q) t b)).succAbove k =
       (Shuffle.rightBoundaryIndex (p := p) (q := q) t b).succAbove
-        (Fin.cast (by omega) k) := by
-  apply Fin.ext
-  simp only [Fin.succAbove, Fin.val_cast, Fin.val_castSucc, Fin.val_succ, apply_ite Fin.val]
-  split_ifs
-  all_goals simp_all [Fin.lt_def]
-  omega
+        (Fin.cast (by omega) k) :=
+  cast_succAbove_cast (Shuffle.rightBoundaryIndex t b) k (by omega) rfl (by omega)
 
 private theorem rightBoundaryShuffle_rightHom_eq {p q : ℕ} (t : Shuffle p q)
     (b : Fin (q + 2)) :

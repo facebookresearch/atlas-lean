@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RepresentationTheory/Rep/ZModRestrictTensor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b3b1c6c926ed3c66a75e373865aa3bb67feecf766070334178f6e615a9281fd5", "rationale": "Atlas documents the original equivariant tensor comparison with an independent group universe, universe-zero coefficient carriers and modulus-zero scope. The construction reuses the native compatible-scalar-action tensor equivalence. The forward and inverse pure-tensor equations are ordinary computational theorems, consumed directly as terms by nonzero residue and integer clients; unusable simp attributes are omitted. Their mathematical statements, coefficient worlds, proofs and original legal credits remain.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3fb1dcf1c5cf2ba6ae4d273f3745b5db6125c21664b322bade748e21892d504b"}
-  ]
-}

@@ -94,9 +94,9 @@ private theorem two_fail_to_generate :
   exact (by decide : finRotate 3 2 ≠ 2) hx
 
 /--
-**Bogopolski's Cayley–Hamilton analogue fails for free groups (Kourovka 17.32).** There are a
-natural number $n$, an element $w$ of the free group $F_n$ of rank $n$ and an automorphism
-$\varphi$ of $F_n$ such that $w, \varphi(w), \dots, \varphi^n(w)$ generate $F_n$ but
+**Negation of Bogopolski's Cayley–Hamilton question for free groups, as a statement.** There are a
+natural number $n$, an element $w$ of the free group $F_n$ of rank $n$ and an automorphism $\varphi$
+of $F_n$ such that $w, \varphi(w), \dots, \varphi^n(w)$ generate $F_n$ but
 $w, \varphi(w), \dots, \varphi^{n-1}(w)$ do not.
 
 Ionin and Semidetnov (Answer 8.2) give the example $n = 2$, $F_2 = \langle x, y \rangle$, $w = xy$

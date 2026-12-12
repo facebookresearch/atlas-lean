@@ -138,8 +138,8 @@ theorem InS.exists_ge {β : ℝ} {d : ℕ} {Λ : ℝ → ℝ} (h : InS β d Λ) 
   exact (hb k hk x hax).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
     (Real.rpow_nonneg (by linarith) _))
 
-/-- If `x₀ > 0`, `Λ` is `C^d` on `(x₀, ∞)` and `|Λ^{(k)}(x)| ≤ C x^{β−k}` there for all `k ≤ d`,
-then `Λ ∈ S_β` to order `d`. -/
+/-- **Membership in `S_β` from explicit bounds.** If `x₀ > 0`, `Λ` is `C^d` on `(x₀, ∞)` and
+`|Λ^{(k)}(x)| ≤ C x^{β−k}` there for all `k ≤ d`, then `Λ ∈ S_β` to order `d`. -/
 theorem InS.intro {β : ℝ} {d : ℕ} {Λ : ℝ → ℝ} {x₀ C : ℝ} (h0 : 0 < x₀)
     (hs : ContDiffOn ℝ d Λ (Ioi x₀))
     (hb : ∀ k ≤ d, ∀ x, x₀ < x → |iteratedDeriv k Λ x| ≤ C * x ^ (β - k)) : InS β d Λ :=

@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesFourMulArgs
 
 /-!
 # Congruences for overcubic partition triples
@@ -80,24 +81,6 @@ public theorem_wanted overcubicTripleCount_congruences_odd_args (n α : ℕ) :
       overcubicTripleCount (72 * n + 33) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (72 * n + 57) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (8 * 9 ^ (α + 2) * n + 33 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
-
-/-- **Congruences for overcubic partition triples at multiples of 4.** Let $\mathrm{bt}(n)$ be the
-number of overcubic partition triples of $n$. For all natural numbers $n$ and $\alpha$, both
-$\mathrm{bt}(32n+28)$ and $\mathrm{bt}(32n+20)$ are divisible by $16$, and each of
-$\mathrm{bt}(64n+56)$, $\mathrm{bt}(576n+408)$, $\mathrm{bt}(5184n+216)$, $\mathrm{bt}(5184n+3672)$
-and $\mathrm{bt}(64 \cdot 81^{\alpha+2} n + 216 \cdot 81^{\alpha+1})$ is divisible by $8$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 5,
-eqs. (18)-(24) (`integers-2024-A80-thm-5`). -/
-public theorem_wanted overcubicTripleCount_congruences_four_mul_args (n α : ℕ) :
-    overcubicTripleCount (32 * n + 28) ≡ 0 [ZMOD 16] ∧
-      overcubicTripleCount (32 * n + 20) ≡ 0 [ZMOD 16] ∧
-      overcubicTripleCount (64 * n + 56) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (576 * n + 408) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (5184 * n + 216) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (5184 * n + 3672) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (64 * 81 ^ (α + 2) * n + 216 * 81 ^ (α + 1)) ≡ 0 [ZMOD 8]
 
 /-- **Overcubic partition triples of $576n+24$ modulo 8.** Let $\mathrm{bt}(n)$ be the number of
 overcubic partition triples of $n$, and let $f_1 = \prod_{m \ge 1} (1 - q^m)$. For every natural

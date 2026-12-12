@@ -101,44 +101,36 @@ noncomputable def zrs_sideFamily (base : Set (ConfigSpace (Sym2 (Site 2)))) :
 @[simp] theorem zrs_sideFamily_three (base : Set (ConfigSpace (Sym2 (Site 2)))) :
     zrs_sideFamily base 3 = zrs_rot (zrs_rot (zrs_rot base)) := rfl
 
-/-- The rotated copies of an increasing event are increasing. -/
-theorem zrs_sideFamily_isIncreasing {base : Set (ConfigSpace (Sym2 (Site 2)))}
-    (hbase : IsIncreasing base) (i : Fin 4) : IsIncreasing (zrs_sideFamily base i) := by
+/-- A property of events that is preserved by `zrs_rot` and holds for `base` holds for each of
+the four rotated copies `zrs_sideFamily base i`. -/
+private theorem zrs_sideFamily_forall {P : Set (ConfigSpace (Sym2 (Site 2))) → Prop}
+    (hP : ∀ A, P A → P (zrs_rot A)) {base : Set (ConfigSpace (Sym2 (Site 2)))}
+    (hbase : P base) (i : Fin 4) : P (zrs_sideFamily base i) := by
   fin_cases i
   · exact hbase
-  · exact zrs_rotPreimage_isIncreasing (zrs_rotPreimage_isIncreasing hbase)
-  · exact zrs_rotPreimage_isIncreasing hbase
-  · exact zrs_rotPreimage_isIncreasing
-      (zrs_rotPreimage_isIncreasing (zrs_rotPreimage_isIncreasing hbase))
+  · exact hP _ (hP _ hbase)
+  · exact hP _ hbase
+  · exact hP _ (hP _ (hP _ hbase))
+
+/-- The rotated copies of an increasing event are increasing. -/
+theorem zrs_sideFamily_isIncreasing {base : Set (ConfigSpace (Sym2 (Site 2)))}
+    (hbase : IsIncreasing base) (i : Fin 4) : IsIncreasing (zrs_sideFamily base i) :=
+  zrs_sideFamily_forall (fun _ hA => zrs_rotPreimage_isIncreasing hA) hbase i
 
 /-- The rotated copies of a measurable event are measurable. -/
 theorem zrs_sideFamily_measurableSet {base : Set (ConfigSpace (Sym2 (Site 2)))}
-    (hbase : MeasurableSet base) (i : Fin 4) : MeasurableSet (zrs_sideFamily base i) := by
-  fin_cases i
-  · exact hbase
-  · exact zrs_rotPreimage_measurableSet (zrs_rotPreimage_measurableSet hbase)
-  · exact zrs_rotPreimage_measurableSet hbase
-  · exact zrs_rotPreimage_measurableSet
-      (zrs_rotPreimage_measurableSet (zrs_rotPreimage_measurableSet hbase))
+    (hbase : MeasurableSet base) (i : Fin 4) : MeasurableSet (zrs_sideFamily base i) :=
+  zrs_sideFamily_forall (fun _ hA => zrs_rotPreimage_measurableSet hA) hbase i
 
 /-- The four rotated copies have the same `halfMeasure`-probability. -/
 theorem zrs_side_symmetry {base : Set (ConfigSpace (Sym2 (Site 2)))}
     (hbase : MeasurableSet base) (i : Fin 4) :
-    halfMeasure.real (zrs_sideFamily base i) = halfMeasure.real (zrs_sideFamily base 0) := by
-  have hρ := zrs_rotPreimage_measurableSet hbase
-  have hρρ := zrs_rotPreimage_measurableSet hρ
-  fin_cases i
-  · rfl
-  · change halfMeasure.real (zrs_rot (zrs_rot base)) = halfMeasure.real base
-    simp only [zrs_rot]
-    rw [zrs_rotPreimage_measureReal hρ, zrs_rotPreimage_measureReal hbase]
-  · change halfMeasure.real (zrs_rot base) = halfMeasure.real base
-    simp only [zrs_rot]
-    rw [zrs_rotPreimage_measureReal hbase]
-  · change halfMeasure.real (zrs_rot (zrs_rot (zrs_rot base))) = halfMeasure.real base
-    simp only [zrs_rot]
-    rw [zrs_rotPreimage_measureReal hρρ, zrs_rotPreimage_measureReal hρ,
-      zrs_rotPreimage_measureReal hbase]
+    halfMeasure.real (zrs_sideFamily base i) = halfMeasure.real (zrs_sideFamily base 0) :=
+  (zrs_sideFamily_forall
+    (P := fun A => MeasurableSet A ∧ halfMeasure.real A = halfMeasure.real base)
+    (fun _ ⟨hm, heq⟩ => ⟨zrs_rotPreimage_measurableSet hm,
+      (zrs_rotPreimage_measureReal hm).trans heq⟩)
+    ⟨hbase, rfl⟩ i).2
 
 /-- `ZhangGeometricData` built from the rotated copies of `base n`; the hypotheses `herr`, `hunion`
 and `hmerge` are the remaining inputs (with `hunion` unconditional, see the module docstring). -/

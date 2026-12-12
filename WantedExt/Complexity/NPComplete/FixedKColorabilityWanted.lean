@@ -23,9 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.FixedKColorabilityDefs
 
 @[expose] public section
 
@@ -68,20 +66,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from 3-COLOR (`Cslib.Complexity.Karp.col3Dec`).
 -/
-
-/-- Well-formedness of an instance for the fixed number of colors `k`: a well-formed GRAPH
-K-COLORABILITY instance whose number of colors is `k`. -/
-def WellFormed (k : ℕ) (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ i.2.2 = k
-
-open Classical in
-/-- GRAPH K-COLORABILITY, for the fixed number of colors `k`, as a decision problem over
-bitstrings. -/
-noncomputable def fixedKColorabilityDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed k i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **GRAPH K-COLORABILITY belongs to NP for every fixed `K ≥ 4`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

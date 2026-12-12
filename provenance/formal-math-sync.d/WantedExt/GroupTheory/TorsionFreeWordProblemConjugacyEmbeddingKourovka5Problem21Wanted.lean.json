@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TorsionFreeWordProblemConjugacyEmbeddingKourovka5Problem21Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6d9193d5de864c048eac082a12bd0f628acd88e226727496f11eb82ec5b964be", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7fb4a68ab921055b8e7367ba31224b99a4ec85823317ac8a8cceb2f174933ec7"}
-  ]
-}
