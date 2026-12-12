@@ -13,11 +13,11 @@ where $L_r(s)$ is the infimum of $\Phi_r$ over the level-$r$ interlacing arrays 
 ## Proof depends on
 
 - [Strict refinement of a weakly feasible spherical-code tuple](strict-refinement-of-a-weakly-feasible-tuple.md), which turns a weakly feasible tuple into a strictly feasible one with a smaller objective, at a level that may change.
-- The source's proof of the full strict hierarchy, its Corollary 7.6, which rests on the construction of §§4 to 7 and Appendix A, beginning with the representation graphs of its §4; on its Proposition 7.3, whose two parts move a tuple off the boundary case $a_{r+1}=0$ and off the equality $2\Gamma_r=s$; and on its Lemma 7.5, the compactified limit datum of a sequence of strictly interlacing level-$r$ tuples with bounded exponents. This graph has pages for none of them.
+- The source's proof of the full strict hierarchy, its Corollary 7.6, which rests on the construction of §§4 to 7 and Appendix A, beginning with the representation graphs of its §4; on its Proposition 7.3, whose first part opens a zero terminal coordinate at the same level and whose second part raises a tuple with positive terminal coordinate to the next level, each strictly increasing $2\Gamma$ and decreasing $\Phi$; and on its Lemma 7.5, the compactified limit datum of a sequence of strictly interlacing level-$r$ tuples with bounded exponents. This graph has pages for none of them.
 
 ## Expansion
 
-Break the proof down: state the two parts of Proposition 7.3, the compactified limit datum of Lemma 7.5, and the passage from them to the strict inequality between the level infima, over §§4 to 7 and Appendix A of the source.
+Break the proof down: state the two parts of Proposition 7.3, the opening of a zero terminal coordinate and the passage to the next level, the compactified limit datum of Lemma 7.5, and the passage from them to the strict inequality between the level infima, over §§4 to 7 and Appendix A of the source.
 
 ## Sources
 
