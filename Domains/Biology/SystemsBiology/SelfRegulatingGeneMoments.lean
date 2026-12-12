@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.DiscreteWeightedMoments
 public import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
@@ -34,8 +35,8 @@ to arXiv:1403.3265v1.
 
 @[expose] public section
 
-open Filter Topology
-open scoped BigOperators
+open MeasureTheory Filter Topology
+open scoped BigOperators NNReal
 
 namespace SelfRegulatingGene
 
@@ -414,7 +415,9 @@ theorem equal_production_law (h : Stationary l l ψ θ μ p u b) :
   have hu (n : ℕ) : (n + 1 : ℝ) * u (n + 1) = (r : ℝ) * u n := by
     change _ = l / μ * u n
     rw [div_mul_eq_mul_div, eq_div_iff hm.ne']
-    simpa only [current, sub_eq_zero, mul_assoc, mul_comm μ] using (zeroJ n).symm
+    have hx := zeroJ n
+    unfold current at hx
+    linarith only [hx]
   have hbound (n : ℕ) : (n + 1 : ℝ) * b (n + 2) = (r : ℝ) * b (n + 1) := by
     change _ = l / μ * b (n + 1)
     rw [div_mul_eq_mul_div, eq_div_iff hm.ne']
@@ -457,7 +460,7 @@ theorem unit_rate_bound_total_counterexample :
     | zero => exact le_rfl
     | succ n => exact hu0 n
   · apply (hasSum_nat_add_iff' (f := b) 1).1
-    simpa [b] using hs
+    convert hs using 1 <;> norm_num [b]
   · simpa using (hu 0).symm
   · intro n
     change (1 + (1 + 1) * (n + 1 : ℝ)) * u (n + 1) =
@@ -469,6 +472,68 @@ theorem unit_rate_bound_total_counterexample :
     change (1 + 1 + 1 * (n : ℝ)) * u n =
       1 * b n + 1 * (n + 1 : ℝ) * u (n + 1) + 1 * (n + 1 : ℝ) * u (n + 1)
     linarith only [hu n, hb n]
-  · simp [b, ProbabilityTheory.poissonMeasure_real_singleton, (Real.exp_pos (-1)).ne']
+  · simp [b, ProbabilityTheory.poissonMeasure_real_singleton, (Real.exp_pos (-1)).ne]
+
+local notation "raw[" w "," k "]" => (∑' n : ℕ, (n : ℝ) ^ k * (w : ℕ → ℝ) n)
+local notation "corr[" w "," c "," s "," k "]" =>
+  (∑ j ∈ Finset.range s, ((s : ℕ).choose (j + 1) : ℝ) * (c : ℝ) ^ (j + 1) *
+    raw[w, (s - (j + 1) + k : ℕ)])
+
+private lemma expand_moment {w : ℕ → ℝ} (hw : ∀ i : ℕ, Summable (fun n : ℕ => (n : ℝ) ^ i * w n))
+    (c : ℝ) (s k : ℕ) : HasSum (fun n : ℕ => ((n : ℝ) + c) ^ s * (n : ℝ) ^ k * w n)
+      (raw[w, s + k] + corr[w, c, s, k]) := by
+  have hx := ProbabilityTheory.hasSum_shifted_discrete_moment w (fun i => raw[w, i]) c s k
+    (fun i _ => (hw (i + k)).hasSum)
+  rw [Finset.sum_range_succ'] at hx
+  simpa only [Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul, Nat.sub_zero,
+    add_comm (∑ _ ∈ _, _) _] using hx
+
+/-- For a normalized stationary law with `l, ψ, θ, μ > 0` and `t ≥ 0`, put
+`Uᵢ = E[Nⁱ 1_U]`, `Bᵢ = E[Nⁱ 1_B]`, `Tᵢ = E[Nⁱ]`, including the zeroth moments.
+For `W = U, B, T` write `C(W,c,s,k) = ∑_{j=1}^s choose(s,j) c^j W_{s-j+k}`.
+For every natural `s` the recursions are `ψ U_{s+1} = θ B_s + μ C(U,-1,s,1) + l C(U,1,s,0)`
+and `μ T_{s+1} = l U_s + (μ+t) B_s - μ C(T,-1,s,1) + μ C(B,-1,s,0)`.
+Each row moment series converges; no moment-finiteness assumption is required.
+
+Sources: Martin Jansen, arXiv:1403.3265v1, Theorem 2, (2.13)–(2.14). -/
+theorem moment_recursions (h : Stationary l t ψ θ μ p u b) (s : ℕ) :
+    let w := fun n => u n + b n
+    (Summable (fun n : ℕ => (n : ℝ) ^ s * u n) ∧ Summable (fun n : ℕ => (n : ℝ) ^ s * b n)) ∧
+    ψ * raw[u, s + 1] = θ * raw[b, s] + μ * corr[u, -1, s, 1] + l * corr[u, 1, s, 0] ∧
+    μ * raw[w, s + 1] = l * raw[u, s] + (μ + t) * raw[b, s] - μ * corr[w, -1, s, 1] +
+      μ * corr[b, -1, s, 0] := by
+  intro w
+  have hu := fun k => (moments_summable h k).1
+  have hb := fun k => (moments_summable h k).2
+  have hprev := shifted (expand_moment hu (-1) s 1) (by simp)
+  have hnext := shifted (hu (s + 1)).hasSum (by simp)
+  have jraw : HasSum (fun n : ℕ => (n : ℝ) ^ s * current l μ u n)
+      (l * raw[u, s] - μ * (raw[u, s + 1] + corr[u, -1, s, 1])) := by
+    apply (((hu s).hasSum.mul_left l).sub (hprev.mul_left μ)).congr_fun
+    intro n
+    simp only [current, Nat.cast_add, Nat.cast_one, pow_one, add_neg_cancel_right]
+    ring
+  have jnext : HasSum (fun n : ℕ => (n + 1 : ℝ) ^ s * current l μ u n)
+      (l * (raw[u, s] + corr[u, 1, s, 0]) - μ * raw[u, s + 1]) := by
+    apply (((expand_moment hu 1 s 0).mul_left l).sub (hnext.mul_left μ)).congr_fun
+    intro n
+    simp only [current, Nat.cast_add, Nat.cast_one, pow_zero, mul_one, pow_succ]
+    ring
+  refine ⟨moments_summable h s, ?_, ?_⟩
+  · have hj := (shifted jraw (by simp [current_zero h])).sub jnext
+    have hsw := shifted (((hb s).hasSum.mul_left θ).sub ((hu (s + 1)).hasSum.mul_left ψ))
+      (by simp [h.bound_zero])
+    have heq := hsw.unique (hj.congr_fun fun n => by
+      simp only [Nat.cast_add, Nat.cast_one, pow_succ]
+      linear_combination -((n : ℝ) + 1) ^ s * current_step h n)
+    linarith only [heq]
+  · have hd := shifted ((expand_moment (row_summable h) (-1) s 1).sub
+      (expand_moment hb (-1) s 0)) (by simp [h.bound_zero])
+    have hprod := ((hu s).hasSum.mul_left l).add ((hb s).hasSum.mul_left t)
+    have heq := hprod.unique ((hd.mul_left μ).congr_fun fun n => by
+      simp only [Nat.cast_add, Nat.cast_one, pow_zero, pow_one, mul_one, add_neg_cancel_right]
+      linear_combination -(n : ℝ) ^ s * level_balance h n)
+    dsimp only [w]
+    linarith only [heq]
 
 end SelfRegulatingGene
