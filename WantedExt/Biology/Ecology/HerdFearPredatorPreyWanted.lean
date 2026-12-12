@@ -179,7 +179,8 @@ with positive `a, b, c, d, e`, fear level `k ≥ 0` and exponents `p, m ∈ (0, 
 
 1. **Coexistence equilibria.** If `p + m > 1` there is exactly one coexistence equilibrium. If
    `p + m = 1` there is one if and only if `a > c (e / d) ^ (m / (1 - m))`, and then exactly one.
-   If `p + m < 1` there are at most two; when there are two, `(u₁, v₁)` and `(u₂, v₂)` with
+   If `p + m < 1` there are at most two; a lone one is a tangency of the two nullclines, its
+   Jacobian matrix having determinant `0`; and when there are two, `(u₁, v₁)` and `(u₂, v₂)` with
    `u₁ < u₂`, then `u₂ < a / b` and `(u₁, v₁)` is a saddle, its Jacobian matrix having negative
    determinant.
 2. **Routh–Hurwitz.** A coexistence equilibrium whose Jacobian matrix has negative trace and
@@ -207,7 +208,9 @@ with positive `a, b, c, d, e`, fear level `k ≥ 0` and exponents `p, m ∈ (0, 
    initial state from which, at fear level `0`, every solution converges to a locally
    asymptotically stable coexistence equilibrium, while at fear level `k` some solution from that
    same initial state has `u T = 0` for a finite `T > 0`, after which the prey stays extinct and
-   the predator decays to `0`.
+   the predator decays to `0`. The source says "all trajectories" where this says "some
+   solution": from an initial state of positive densities the solution is unique while the prey
+   density is positive, and `u' < 0` near `u = 0`, so the two readings agree.
 
 The source's Theorem 3.3(a) asserts a unique coexistence equilibrium for `p + m ≥ 1`, locally
 asymptotically stable by the Routh–Hurwitz criterion, and its Theorem 3.3(b) that for `p + m < 1`
@@ -245,6 +248,9 @@ public theorem_wanted equilibria_hopf_and_fear_extinction :
         (∀ x y z : ℝ × ℝ, P.IsCoexistenceEquilibrium k x.1 x.2 →
             P.IsCoexistenceEquilibrium k y.1 y.2 → P.IsCoexistenceEquilibrium k z.1 z.2 →
             x = y ∨ x = z ∨ y = z) ∧
+          (∀ x : ℝ × ℝ, P.IsCoexistenceEquilibrium k x.1 x.2 →
+            (∀ y : ℝ × ℝ, P.IsCoexistenceEquilibrium k y.1 y.2 → y = x) →
+            (P.jacobian k x.1 x.2).det = 0) ∧
           ∀ x y : ℝ × ℝ, P.IsCoexistenceEquilibrium k x.1 x.2 →
             P.IsCoexistenceEquilibrium k y.1 y.2 → x.1 < y.1 →
             y.1 < P.a / P.b ∧ (P.jacobian k x.1 x.2).det < 0)) ∧
