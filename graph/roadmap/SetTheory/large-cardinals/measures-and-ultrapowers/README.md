@@ -9,6 +9,8 @@ A [measurable cardinal](../measurable-cardinal.md) $\kappa$ carries normal measu
 - [Rowbottom's theorem](rowbottom-theorem.md)
 - [The generalized continuum hypothesis cannot first fail at a measurable cardinal](gch-at-a-measurable-cardinal.md)
 - [Ultrapowers of the universe by measures](ultrapowers-of-the-universe.md)
+- [Elementary embedding of transitive classes](elementary-embedding-of-transitive-classes.md)
+- [Critical point of a nontrivial elementary embedding](critical-point-of-a-nontrivial-embedding.md)
 - [Is Normal pure](is-normal-pure.md)
 
 ## Related topics
