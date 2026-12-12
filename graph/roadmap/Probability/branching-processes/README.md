@@ -8,6 +8,7 @@ Galton–Watson processes, extinction probabilities, total progeny and the hitti
 - [Random series-parallel graphs](random-series-parallel-graphs/README.md)
 - [Binary offspring instance of Galton--Watson theory](binary-offspring-instance-of-galton-watson-theor/README.md)
 - [Genealogy of the Feller diffusion](genealogy-of-the-feller-diffusion/README.md)
+- [Branching Brownian motion and correlated extremes](branching-brownian-motion-and-extremes/README.md)
 
 ## Related topics
 
