@@ -16,6 +16,6 @@ The Cramér distance and the projection onto a fixed grid of returns used by cat
 - [Sample-based categorical evaluation and Q-learning with mixture updates](categorical-evaluation-with-mixture-updates.md)
 - [The sampled projected categorical target is conditionally unbiased](sampled-categorical-target-is-unbiased.md)
 - [Averaged projected iterates from the grid endpoints converge monotonically](monotone-averaged-projected-iterates.md)
-- [Categorical evaluation iterates are eventually sandwiched between monotone bounds](sandwich-of-categorical-evaluation-iterates.md)
+- [Sandwich bounds for categorical policy evaluation](evaluation-bounds/README.md)
 - [Sample-based categorical policy evaluation converges](categorical-policy-evaluation-converges.md)
 - [Sample-based categorical Q-learning converges](categorical-q-learning-converges.md)
