@@ -26,7 +26,14 @@ example {μ σ β ρ : ℝ} (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β) (hρ : 
     GaltonWatson.mean (offspringLaw μ σ β (entryFreeFraction ρ σ)) =
       ENNReal.ofReal (reproductionNumber μ σ β (entryFreeFraction ρ σ)) := by
   have hF := entryFreeFraction_spec hρ hσ
-  exact mean_offspringLaw hμ hσ hβ hF.1.1 hF.1.2
+  exact mean_offspringLaw hμ hσ hβ hF.1.2
+
+example {μ σ β ρ : ℝ} (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β) (hρ : 0 < ρ) :
+    GaltonWatson.extinctionProb
+        (lifecycleOffspringLaw μ σ β ρ (entryFreeFraction ρ σ)) =
+      extinctionProbability μ σ β (entryFreeFraction ρ σ) := by
+  have hF := entryFreeFraction_spec hρ hσ
+  exact extinctionProb_lifecycleOffspringLaw hμ hσ hβ hρ hF.1.1 hF.1.2 hF.2
 
 #print axioms lifecycleOffspringLaw_eq
 #print axioms extinctionProb_offspringLaw

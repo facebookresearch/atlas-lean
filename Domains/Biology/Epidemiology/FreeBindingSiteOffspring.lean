@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Epidemiology.BindingSitePartnershipNetwork
 public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Measure.Real
@@ -18,8 +17,8 @@ public import Mathlib.MeasureTheory.Measure.Real
 
 This module derives the offspring distribution of a free infectious binding site from the jump
 probabilities of the `n = 1` lifecycle in Lashari and Trapman (2018), Figure 2. It then proves the
-closed forms in their Equations (7)--(9) and the comparison with the individual-offspring
-approximation in Section 3.2.
+closed forms in their Equations (7) and (8), the subsequent fixed-point display for the extinction
+probability, and the comparison display after Eq. (9) in Section 3.2.
 
 ## Reference
 
@@ -35,13 +34,12 @@ namespace Domains.Biology.Epidemiology.FreeBindingSiteOffspring
 open MeasureTheory Set
 open MathlibExt.Probability
 
-/-- The positive root of `ρ F² = σ (1 - F)` from Lashari--Trapman (2018), Eq. (2), where entrants
-have `Bin(1, 1 - F)` partners. This differs from
-`BindingSitePartnershipNetwork.stationaryFreeSiteFraction`, whose entrants have no partners. -/
+/-- The positive root in Lashari--Trapman (2018), Eq. (2), of the stationary relation
+`ρ F² = σ (1 - F)` from Eq. (1), where entrants have `Bin(1, 1 - F)` partners. -/
 noncomputable def entryFreeFraction (ρ σ : ℝ) : ℝ :=
   (-σ + Real.sqrt (σ ^ 2 + 4 * ρ * σ)) / (2 * ρ)
 
-/-- The stationary free-site fraction lies strictly between zero and one and satisfies Eq. (2). -/
+/-- The stationary free-site fraction lies strictly between zero and one and satisfies Eq. (1). -/
 theorem entryFreeFraction_spec {ρ σ : ℝ} (hρ : 0 < ρ) (hσ : 0 < σ) :
     entryFreeFraction ρ σ ∈ Ioo 0 1 ∧
       ρ * entryFreeFraction ρ σ ^ 2 = σ * (1 - entryFreeFraction ρ σ) := by
@@ -64,8 +62,8 @@ theorem entryFreeFraction_spec {ρ σ : ℝ} (hρ : 0 < ρ) (hσ : 0 < σ) :
     linear_combination hs
 
 /-- The rate at which one free infectious binding site acquires a susceptible partner: partnership
-formation at rate `ρ F`, plus the free sites brought by entering individuals at rate
-`μ (1 - F) / F` (Lashari--Trapman (2018), Figure 2). -/
+formation at rate `ρ F`, plus pairing with entering individuals, who arrive partnered with
+probability `1 - F`, at rate `μ (1 - F) / F` (Lashari--Trapman (2018), Section 2). -/
 noncomputable def pairingRate (μ ρ F : ℝ) : ℝ :=
   ρ * F + μ * (1 - F) / F
 
@@ -155,7 +153,8 @@ noncomputable def reproductionNumber (μ σ β F : ℝ) : ℝ :=
   (σ + μ) ^ 2 * (σ + 2 * μ + 2 * β) * (1 - F) /
     ((σ * (1 - F) + μ) * (σ + 2 * μ) * (β + σ + 2 * μ))
 
-/-- The minor-outbreak expression `q̂` in Lashari--Trapman (2018), Eq. (9). -/
+/-- The extinction probability `q̂` of the free-site branching process in Lashari--Trapman
+(2018), Section 3.2, displayed after the fixed-point equation following Eq. (8). -/
 noncomputable def extinctionProbability (μ σ β F : ℝ) : ℝ :=
   min 1 (μ * (σ + 2 * μ) * (σ + μ + (β + μ) * F) /
     (σ * β * (σ + μ) * (1 - F)))
@@ -350,8 +349,7 @@ private theorem reproductionNumber_eq (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < �
   ring
 
 /-- The mean of the Eq. (7) offspring law is the Eq. (8) reproduction number. -/
-theorem mean_offspringLaw (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β)
-    (_hF0 : 0 < F) (hF1 : F < 1) :
+theorem mean_offspringLaw (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β) (hF1 : F < 1) :
     GaltonWatson.mean (offspringLaw μ σ β F) = ENNReal.ofReal (reproductionNumber μ σ β F) := by
   have h1 := (pOne_pos hμ hσ hβ hF1).le
   have h2 := (pTwo_pos hμ hσ hβ hF1).le
@@ -441,8 +439,8 @@ private theorem isLeast_pgf (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β)
         linarith
       exact (min_le_right _ _).trans this.ge
 
-/-- The Galton--Watson extinction probability of the Eq. (7) offspring law is the closed form `q̂`
-in Eq. (9). -/
+/-- The Galton--Watson extinction probability of the Eq. (7) offspring law is the unnumbered
+fixed-point solution `q̂` displayed after Eq. (8). -/
 theorem extinctionProb_offspringLaw (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β)
     (hF0 : 0 < F) (hF1 : F < 1) :
     GaltonWatson.extinctionProb (offspringLaw μ σ β F) = extinctionProbability μ σ β F := by
@@ -450,8 +448,8 @@ theorem extinctionProb_offspringLaw (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β)
     (isProbabilityMeasure_offspringLaw hμ hσ hβ hF0 hF1)
   exact h.unique (isLeast_pgf hμ hσ hβ hF0 hF1)
 
-/-- Eq. (9): the free-site extinction expression in terms of the individual-offspring reproduction
-number from Eq. (4), specialized to `n = 1`. -/
+/-- The display after Eq. (9): the free-site extinction expression in terms of the
+individual-offspring reproduction number, obtained by eliminating `β` with Eq. (9). -/
 theorem extinctionProbability_via_individual (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β)
     (hF0 : 0 < F) (hF1 : F < 1) :
     extinctionProbability μ σ β F =
@@ -506,10 +504,10 @@ theorem mean_lifecycleOffspringLaw (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β)
     GaltonWatson.mean (lifecycleOffspringLaw μ σ β ρ F) =
       ENNReal.ofReal (reproductionNumber μ σ β F) := by
   rw [lifecycleOffspringLaw_eq hμ hσ hβ hρ hF0 hF1 hstat]
-  exact mean_offspringLaw hμ hσ hβ hF0 hF1
+  exact mean_offspringLaw hμ hσ hβ hF1
 
-/-- The Galton--Watson extinction probability of the lifecycle-derived offspring law is `q̂` from
-Eq. (9). -/
+/-- The Galton--Watson extinction probability of the lifecycle-derived offspring law is the
+unnumbered fixed-point solution `q̂` displayed after Eq. (8). -/
 theorem extinctionProb_lifecycleOffspringLaw (hμ : 0 < μ) (hσ : 0 < σ) (hβ : 0 < β)
     (hρ : 0 < ρ) (hF0 : 0 < F) (hF1 : F < 1)
     (hstat : ρ * F ^ 2 = σ * (1 - F)) :
