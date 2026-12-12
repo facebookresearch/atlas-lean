@@ -16,9 +16,12 @@ public import Domains.Biology.Ecology.StochasticPredatorPreyDisease
 
 The page's theorem for the system of
 `Domains.Biology.Ecology.StochasticPredatorPreyDisease`: global solvability with a moment
-bound on the prey, the noise thresholds below which the predators or the prey decline, the
+bound on the prey, the thresholds below which the predators or the prey decline, and the
 conditions under which the disease dies out while prey and susceptible predators persist in
-mean, and the existence of a Borel invariant measure.
+mean.
+
+The source's Borel invariant measure (its Theorem 5.1) is not stated: on the closed octant it
+is satisfied by the Dirac mass at the origin (issue #43380).
 
 ## References
 
