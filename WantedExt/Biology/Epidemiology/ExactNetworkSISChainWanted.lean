@@ -35,6 +35,9 @@ of `Φ` from the all-ones vector, the logarithmic mixing time of the chain when
 in `[0, 1]ⁿ` that attracts every nonzero initial vector, together with the same statement for the
 continuous-time mean-field system, the network Levins system of
 `Domains.Biology.Ecology.LevinsNetwork` with colonization matrix `β A` and recovery rates `δ`.
+That last part is the special case `C = β • A`, `e = fun _ => δ` of the wanted Lajmanovich–Yorke
+theorem `MultigroupSISThresholdWanted.exists_endemic_of_one_lt_persistenceNumber` of
+`WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted`.
 
 ## Sources
 
@@ -140,19 +143,30 @@ mixing time `t_mix(ε)` is at most `⌈log (n / ε) / log (1 / λ_max((1 - δ) I
 `O(log n)`; for `δ > 0` and `β ≥ 0`, `λ_max((1 - δ) I + β A) = 1 - δ + β λ_max(A)`, which is less
 than `1` under the hypothesis.
 
-The parameters are probabilities. Two parts need them away from `1`, as the source's arguments
-assume: for `β = 1` the all-infected state of a connected graph with two or more nodes is also
-absorbing, so the stationary law is not unique; and for `δ = 1` the map `Φ` on the path with
-three nodes and `β = 1` (where `β λ_max(A) / δ = √2`) sends the indicator of the middle node to
-the indicator of the two ends and back, so its iterates do not converge.
+The parameters are probabilities. The stationary-law clause needs `δ > 0` and `β < 1`: for
+`δ = 0` no infected node recovers, and for `β = 1` no infected node with an infected neighbour
+does, so in both cases the all-infected state of a connected graph with two or more nodes is also
+absorbing and the stationary law is not unique. The fixed-point clause needs `δ < 1`, as the
+source's arguments assume: for `δ = 1` the map `Φ` on the path with three nodes and `β = 1`
+(where `β λ_max(A) / δ = √2`) sends the indicator of the middle node to the indicator of the two
+ends and back, so its iterates do not converge.
+
+The continuous-time clause is the special case `C = β • A`, `e = fun _ => δ` of the wanted
+Lajmanovich–Yorke theorem of `WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted`,
+`exists_endemic_of_one_lt_persistenceNumber`. The hypothesis `β λ_max(A) / δ > 1` forces `β > 0`
+and at least two nodes, so `β • A` is irreducible and
+`LevinsNetwork.persistenceNumber (β • A) (fun _ => δ)` is `β λ_max(A) / δ`, both by the wanted
+theorem `WantedExt.Biology.NIMFASpectralThresholdWanted.nimfa_spectral_threshold` (whose
+spectral radius `ρ` of `A` is `λ_max(A)`); and an equilibrium in `[0, 1]ⁿ` other than `0` is a
+constant solution, so it is the attracting equilibrium. A proof can reuse those statements.
 
 Source: N. Azizan Ruhi, H. J. Ahn and B. Hassibi, "Analysis of Exact and Approximated Epidemic
 Models over Complex Networks", arXiv:1609.09565v1 (2016), Section 2: the stationary law in
 Section 2.1.1, Proposition 2.5 (item 1, linear bound), Proposition 2.10 (item 1, survival bound),
 Theorem 2.6 and Eqs. (A.30)–(A.42) (item 2), Lemma 2.2 and Theorems 2.3 and 2.4 (item 3);
 H. J. Ahn and B. Hassibi, CDC 2013, https://doi.org/10.1109/CDC.2013.6760600, and CDC 2014,
-https://doi.org/10.1109/CDC.2014.7040364. The continuous-time statement is the endemic case of
-the theorem of A. Lajmanovich and J. A. Yorke, Math. Biosci. 28 (1976), 221–236, for the contact
+https://doi.org/10.1109/CDC.2014.7040364. The continuous-time clause is the endemic case of the
+theorem of A. Lajmanovich and J. A. Yorke, Math. Biosci. 28 (1976), 221–236, for the contact
 matrix `β A`. -/
 theorem_wanted exact_sis_chain_and_mean_field_fixed_point (hG : G.Connected) (β δ : ℝ)
     (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hδ₀ : 0 ≤ δ) (hδ₁ : δ ≤ 1) :
