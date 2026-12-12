@@ -1,0 +1,345 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Probability.Statistics.ScalarGLS
+public import MathlibExt.Probability.Statistics.CovarianceMatrix
+
+/-!
+# Multi-trait analysis of GWAS (MTAG)
+
+For one SNP and a target trait `t`, MTAG fits the observed marginal effects against the
+projection of the true effect vector on the target. `Ω` is the genetic covariance shared by
+the SNPs in the homogeneous model; `Σ` is the sampling-error covariance of this SNP and need
+not be diagonal. Standardization concerns the underlying genotypes and phenotypes, not the
+scale of the entries of `Ω` or `Σ`.
+
+The exact identities use the population matrices. Unbiasedness here is a statement about the
+mean over random effects and sampling error, **not** conditional on all realized SNP effects.
+Minimum MSE is among linear weights with unit response to the projection column, not among
+arbitrary (possibly shrunken) predictors. Estimation of the sampling covariance from univariate
+and bivariate LD-score intercepts is an input, not an assumption that the studies are disjoint.
+-/
+
+@[expose] public section
+
+open Matrix MeasureTheory ProbabilityTheory
+open MathlibExt.Probability.Statistics.ScalarGLS
+
+namespace Domains.Biology.StatisticalGenetics.MTAG
+
+variable {ι : Type*}
+
+/-- For genetic covariance `Ω` and target trait `t`, the loading of trait `i` is `Ωᵢₜ / Ωₜₜ`.
+Division at zero is totalized to zero; the projection interpretation requires `Ωₜₜ ≠ 0`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, equation (1). -/
+noncomputable def loading (Ω : Matrix ι ι ℝ) (t : ι) : ι → ℝ := fun i => Ω i t / Ω t t
+
+/-- For real genetic and error covariance matrices `Ω, Σ` and target `t`, the moment-residual
+covariance matrix is `Ω - ωₜ ωₜᵀ / Ωₜₜ + Σ`, with `ωₜ` the `t`-th column. The correction is
+zero at a zero denominator. The probabilistic identity is proved in `covariance_residual`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, efficient weight following (2). -/
+noncomputable def residualCov (Ω Σ : Matrix ι ι ℝ) (t : ι) : Matrix ι ι ℝ :=
+  of fun i j => Ω i j - Ω i t * Ω j t / Ω t t + Σ i j
+
+/-- For observations `y` on a finite trait set, genetic covariance `Ω`, error covariance `Σ`,
+and target `t`, the MTAG estimate is `wᵀy` with `a = ωₜ / Ωₜₜ`, `V = Ω - ωₜωₜᵀ / Ωₜₜ + Σ`,
+and `w = V⁻¹ a / (aᵀ V⁻¹ a)`. Zero denominators and singular matrix inverses are totalized
+as zero. The efficient GMM interpretation uses `Ωₜₜ ≠ 0` and positive definite `V`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Results,
+“MTAG Framework”, equation (1). -/
+noncomputable def estimator [Fintype ι] [DecidableEq ι] (Ω Σ : Matrix ι ι ℝ) (t : ι)
+    (y : ι → ℝ) : ℝ := weights (residualCov Ω Σ t) (loading Ω t) ⬝ᵥ y
+
+/-- For `m` SNPs, with observed effects `yⱼ` and sampling-error covariances `Σⱼ`, the moment
+estimate of the genetic covariance has entry `∑ⱼ (yⱼᵢ yⱼₖ - Σⱼᵢₖ) / m`. It returns zero for an
+empty sample by total division; its statistical use requires at least one SNP.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, sample-mean estimator of Ω. -/
+noncomputable def geneticCovEstimate {m : ℕ} (y : Fin m → ι → ℝ) (Σ : Fin m → Matrix ι ι ℝ) :
+    Matrix ι ι ℝ := of fun i k => (∑ j, (y j i * y j k - Σ j i k)) / m
+
+private theorem loading_ne_zero {Ω : Matrix ι ι ℝ} {t : ι} (ht : Ω t t ≠ 0) :
+    loading Ω t ≠ 0 := by
+  intro h
+  simpa [loading, ht] using congrFun h t
+
+section Finite
+
+variable [Fintype ι] [DecidableEq ι] {Ω Σ : Matrix ι ι ℝ} {t : ι}
+
+/-- For a finite trait set, `Ωₜₜ ≠ 0`, positive definite residual covariance `V`, and observations
+`y`, MTAG uniquely minimizes `Q(b) = (y-ba)ᵀ V⁻¹ (y-ba)`, where `a = ωₜ / Ωₜₜ`:
+`Q(b) ≤ Q(MTAG)` holds exactly when `b = MTAG`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, equation (2) and its solution. -/
+theorem objective_le_iff (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef) (y : ι → ℝ) (b : ℝ) :
+    let a := loading Ω t
+    let W := (residualCov Ω Σ t)⁻¹
+    let Q := fun s : ℝ => (y - s • a) ⬝ᵥ W *ᵥ (y - s • a)
+    Q b ≤ Q (estimator Ω Σ t y) ↔ b = estimator Ω Σ t y := by
+  dsimp only
+  have hgap := objective_gap hV (loading_ne_zero ht) y b
+  have hp := hV.inv.dotProduct_mulVec_pos (loading_ne_zero ht)
+  change 0 < loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t at hp
+  constructor
+  · intro h
+    by_contra hn
+    have hpos := mul_pos hp (sq_pos_of_ne_zero (sub_ne_zero.mpr hn))
+    change _ - _ = _ * (b - estimator Ω Σ t y) ^ 2 at hgap
+    linarith
+  · rintro rfl
+    exact le_rfl
+
+/-- If all observed GWAS measure the same trait, so all entries of the finite genetic covariance
+matrix are a common nonzero `g`, then for positive definite sampling covariance `Σ`, MTAG is
+`1ᵀ Σ⁻¹ y / (1ᵀ Σ⁻¹ 1)` for every target `t` and every observation `y`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Special Cases”, perfect genetic correlation and equal heritabilities. -/
+theorem estimator_sameTrait {g : ℝ} (hg : g ≠ 0) (hΣ : Σ.PosDef) (t : ι) (y : ι → ℝ) :
+    estimator (of fun _ _ : ι => g) Σ t y =
+      ((1 : ι → ℝ) ⬝ᵥ Σ⁻¹ *ᵥ y) / ((1 : ι → ℝ) ⬝ᵥ Σ⁻¹ *ᵥ 1) := by
+  have ha : loading (of fun _ _ : ι => g) t = 1 := by ext; simp [loading, hg]
+  have hv : residualCov (of fun _ _ : ι => g) Σ t = Σ := by ext; simp [residualCov, hg]
+  rw [estimator, ha, hv, weights_dot hΣ]
+
+/-- For one common nonzero genetic variance `g`, a finite set of same-trait observations `y`, and
+strictly positive diagonal sampling variances `vᵢ`, MTAG gives `∑ᵢ yᵢ/vᵢ / ∑ᵢ 1/vᵢ`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Results,
+“MTAG Framework”, inverse-variance-weighted meta-analysis special case. -/
+theorem estimator_sameTrait_diagonal {g : ℝ} (hg : g ≠ 0) (v : ι → ℝ) (hv : ∀ i, 0 < v i)
+    (t : ι) (y : ι → ℝ) :
+    estimator (of fun _ _ : ι => g) (diagonal v) t y = (∑ i, (v i)⁻¹ * y i) / ∑ i, (v i)⁻¹ := by
+  have hΣ := Matrix.posDef_diagonal_iff.mpr hv
+  have hu := Matrix.isUnit_diagonal.mp hΣ.isUnit
+  have hi (i : ι) : (Ring.inverse v) i = (v i)⁻¹ := by
+    have h := congrFun (Ring.inverse_mul_cancel v hu) i
+    rw [← one_div, eq_div_iff (hv i).ne']
+    exact h
+  rw [estimator_sameTrait hg hΣ, inv_diagonal]
+  simp [one_dotProduct, mulVec_diagonal, hi]
+
+/-- For finite traits, diagonal genetic and sampling covariances with diagonals `p` and `s`,
+nonzero target genetic variance `pₜ`, and positive definite residual covariance, the MTAG estimate
+is the observed effect `yₜ` itself.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Results,
+“MTAG Framework”, uncorrelated traits with no sample overlap. -/
+theorem estimator_diagonal (p s y : ι → ℝ) (t : ι) (ht : p t ≠ 0)
+    (hV : (residualCov (diagonal p) (diagonal s) t).PosDef) :
+    estimator (diagonal p) (diagonal s) t y = y t := by
+  have ha : loading (diagonal p) t = Pi.single t 1 := by
+    ext i
+    by_cases h : i = t <;> simp [loading, diagonal_apply, Pi.single_apply, h, ht]
+  let d := fun i => residualCov (diagonal p) (diagonal s) t i i
+  have hd : residualCov (diagonal p) (diagonal s) t = diagonal d := by
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      simp [d]
+    · by_cases hit : i = t <;> simp [residualCov, diagonal_apply, hij, hit, Ne.symm hij, *] <;>
+        grind
+  have hpos := hV.inv.dotProduct_mulVec_pos (loading_ne_zero (by simpa using ht :
+    diagonal p t t ≠ 0))
+  rw [estimator, weights_dot hV, ha, hd, inv_diagonal]
+  rw [ha, hd, inv_diagonal] at hpos
+  simp only [star_trivial, single_one_dotProduct, mulVec_diagonal, Pi.single_eq_same, mul_one]
+    at hpos ⊢
+  exact (div_eq_iff hpos.ne').mpr (mul_comm _ _)
+
+end Finite
+
+section Moments
+
+open MathlibExt.Probability.Finance.PortfolioVariance
+
+variable {S : Type*} [MeasurableSpace S] {μ : Measure S}
+variable {Ω Σ : Matrix ι ι ℝ} {β ε : ι → S → ℝ} {t : ι}
+
+/-- The second-moment assumptions for one SNP under a measure `μ`: each true effect `βᵢ` and
+error `εᵢ` is square integrable, their respective covariance matrices are `Ω` and `Σ`, and every
+true effect is uncorrelated with every error. This does not impose zero means or conditional laws.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, random effects and estimation error. -/
+structure CovarianceModel (μ : Measure S) (Ω Σ : Matrix ι ι ℝ) (β ε : ι → S → ℝ) : Prop where
+  /-- Each true effect is square integrable under `μ`.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”, genetic covariance. -/
+  effectL2 : ∀ i, MemLp (β i) 2 μ
+  /-- Each estimation error is square integrable under `μ`.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”, error covariance. -/
+  errorL2 : ∀ i, MemLp (ε i) 2 μ
+  /-- `Ωᵢⱼ` is the covariance of the true effects on traits `i` and `j` under `μ`.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
+  effectCov : ∀ i j, cov[β i, β j; μ] = Ω i j
+  /-- `Σᵢⱼ` is the covariance of the GWAS estimation errors for traits `i` and `j` under `μ`.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
+  errorCov : ∀ i j, cov[ε i, ε j; μ] = Σ i j
+  /-- Each true effect has zero covariance with each estimation error under `μ`.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
+  cross : ∀ i j, cov[β i, ε j; μ] = 0
+
+/-- For genetic covariance `Ω`, target `t`, true effects `β` and errors `ε`, the moment residual
+on trait `i` is the random variable `βᵢ + εᵢ - (Ωᵢₜ / Ωₜₜ) βₜ`, with division by zero set to zero.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, equation (1). -/
+noncomputable def momentResidual (Ω : Matrix ι ι ℝ) (t : ι) (β ε : ι → S → ℝ) (i : ι) : S → ℝ :=
+  (β i + ε i) - loading Ω t i • β t
+
+/-- For integrable, centered true effects `βᵢ` and errors `εᵢ`, each MTAG moment residual has
+integral zero under `μ`, for any genetic covariance input and any target (including zero loading).
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, equation (1). -/
+theorem integral_residual (Ω : Matrix ι ι ℝ) (t i : ι) (hβ : ∀ j, Integrable (β j) μ)
+    (hε : Integrable (ε i) μ) (mβ : ∀ j, ∫ s, β j s ∂μ = 0) (mε : ∫ s, ε i s ∂μ = 0) :
+    ∫ s, momentResidual Ω t β ε i s ∂μ = 0 := by
+  change (∫ s, (β i s + ε i s) - loading Ω t i * β t s ∂μ) = 0
+  rw [integral_sub ((hβ i).add hε) ((hβ t).const_mul _), integral_add (hβ i) hε,
+    integral_const_mul, mβ, mβ, mε]
+  ring
+
+variable [IsProbabilityMeasure μ]
+
+private theorem residualL2 (H : CovarianceModel μ Ω Σ β ε) (t i : ι) :
+    MemLp (momentResidual Ω t β ε i) 2 μ :=
+  ((H.effectL2 i).add (H.errorL2 i)).sub ((H.effectL2 t).const_mul _)
+
+/-- Under the square-integrable, uncorrelated effect/error model on a probability space, with
+covariances `Ω, Σ` and nonzero target variance `Ωₜₜ`, the covariance of moment residuals `i,j`
+is `Ωᵢⱼ - Ωᵢₜ Ωⱼₜ / Ωₜₜ + Σᵢⱼ`. No independence or joint normality is needed.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, efficient weight following (2). -/
+theorem covariance_residual (H : CovarianceModel μ Ω Σ β ε) (ht : Ω t t ≠ 0) (i j : ι) :
+    cov[momentResidual Ω t β ε i, momentResidual Ω t β ε j; μ] = residualCov Ω Σ t i j := by
+  have hrev (k l : ι) : cov[ε k, β l; μ] = 0 := (covariance_comm _ _).trans (H.cross l k)
+  have hsym : Ω t j = Ω j t := by rw [← H.effectCov, covariance_comm, H.effectCov]
+  rw [momentResidual, momentResidual, covariance_sub_sub ((H.effectL2 i).add (H.errorL2 i))
+    ((H.effectL2 t).const_mul _) ((H.effectL2 j).add (H.errorL2 j)) ((H.effectL2 t).const_mul _),
+    covariance_add_left (H.effectL2 i) (H.errorL2 i) ((H.effectL2 j).add (H.errorL2 j)),
+    covariance_add_right (H.effectL2 i) (H.effectL2 j) (H.errorL2 j),
+    covariance_add_right (H.errorL2 i) (H.effectL2 j) (H.errorL2 j),
+    covariance_smul_right, covariance_add_left (H.effectL2 i) (H.errorL2 i) (H.effectL2 t),
+    covariance_smul_left, covariance_add_right (H.effectL2 t) (H.effectL2 j) (H.errorL2 j),
+    covariance_smul_left, covariance_smul_right]
+  simp only [H.effectCov, H.errorCov, H.cross, hrev, hsym, loading, residualCov, of_apply]
+  field_simp [ht] <;> ring
+
+variable [Fintype ι]
+
+/-- For finite traits, weights `c`, true effects `β`, estimation errors `ε` and target `t`, the
+linear prediction error is `cᵀ(β+ε) - βₜ` at each outcome.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“MTAG’s Genome-Wide Mean Squared Error”; written here for arbitrary linear weights. -/
+noncomputable def linearError (t : ι) (c : ι → ℝ) (β ε : ι → S → ℝ) (s : S) : ℝ :=
+  (c ⬝ᵥ (fun i => β i s + ε i s)) - β t s
+
+/-- Under a probability law, for any finite set of integrable true effects `βᵢ` and errors `εᵢ`,
+all with mean zero, the error of any fixed linear weights `c` for any target `t` has mean zero.
+This is marginal unbiasedness, not unbiasedness at each realized vector of effects.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“MTAG’s Genome-Wide Mean Squared Error”; the same linearity argument is used for arbitrary weights. -/
+theorem mean_error_zero (t : ι) (c : ι → ℝ) (hβ : ∀ i, Integrable (β i) μ)
+    (hε : ∀ i, Integrable (ε i) μ) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) : ∫ s, linearError t c β ε s ∂μ = 0 := by
+  have hi (i : ι) : Integrable (fun s => c i * (β i s + ε i s)) μ :=
+    ((hβ i).add (hε i)).const_mul _
+  unfold linearError dotProduct
+  rw [integral_sub (integrable_finsetSum _ fun i _ => hi i) (hβ t),
+    integral_finsetSum _ fun i _ => hi i]
+  simp [integral_const_mul, integral_add (hβ _) (hε _), mβ, mε]
+
+private theorem linearError_eq {c : ι → ℝ} (hc : c ⬝ᵥ loading Ω t = 1) (s : S) :
+    linearError t c β ε s = c ⬝ᵥ fun i => momentResidual Ω t β ε i s := by
+  have he : (fun i => momentResidual Ω t β ε i s) =
+      (fun i => β i s + ε i s) - β t s • loading Ω t := by
+    funext i
+    simp [momentResidual, mul_comm]
+  rw [he, dotProduct_sub, dotProduct_smul, hc, smul_eq_mul, mul_one, linearError]
+
+private theorem variance_error {c : ι → ℝ} (H : CovarianceModel μ Ω Σ β ε) (ht : Ω t t ≠ 0)
+    (hc : c ⬝ᵥ loading Ω t = 1) :
+    Var[linearError t c β ε; μ] = c ⬝ᵥ residualCov Ω Σ t *ᵥ c := by
+  have he := funext (linearError_eq (β := β) (ε := ε) hc)
+  have hcov : covMatrix μ (momentResidual Ω t β ε) = residualCov Ω Σ t :=
+    Matrix.ext fun i j => covariance_residual H ht i j
+  rw [he, ← hcov]
+  exact portfolio_variance_eq_dotProduct_mulVec (residualL2 H t)
+
+private theorem mse_eq_variance (H : CovarianceModel μ Ω Σ β ε) (t : ι) (c : ι → ℝ)
+    (mβ : ∀ i, ∫ s, β i s ∂μ = 0) (mε : ∀ i, ∫ s, ε i s ∂μ = 0) :
+    (∫ s, linearError t c β ε s ^ 2 ∂μ) = Var[linearError t c β ε; μ] := by
+  have hL : MemLp (linearError t c β ε) 2 μ :=
+    (memLp_finsetSum Finset.univ fun i _ => ((H.effectL2 i).add (H.errorL2 i)).const_mul (c i)).sub
+      (H.effectL2 t)
+  rw [variance_eq_integral hL.aemeasurable, mean_error_zero t c
+    (fun i => (H.effectL2 i).integrable (by norm_num))
+    (fun i => (H.errorL2 i).integrable (by norm_num)) mβ mε]
+  simp
+
+variable [DecidableEq ι]
+
+/-- On a probability space with finite traits and square-integrable effects and errors of
+covariances `Ω, Σ` and zero effect/error cross-covariances, let `Ωₜₜ ≠ 0` and `V` be the positive
+definite residual covariance. The variance of MTAG minus the random target effect is
+`(aᵀ V⁻¹ a)⁻¹`, where `a = ωₜ / Ωₜₜ`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“Theory”, sampling variance following (2). -/
+theorem variance_estimator_error (H : CovarianceModel μ Ω Σ β ε) (ht : Ω t t ≠ 0)
+    (hV : (residualCov Ω Σ t).PosDef) :
+    Var[fun s => estimator Ω Σ t (fun i => β i s + ε i s) - β t s; μ] =
+      (loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t)⁻¹ := by
+  let w := weights (residualCov Ω Σ t) (loading Ω t)
+  have hw : w ⬝ᵥ loading Ω t = 1 := weights_dot_design hV (loading_ne_zero ht)
+  change Var[linearError t w β ε; μ] = _
+  rw [variance_error H ht hw]
+  apply sub_eq_zero.mp
+  simpa [w] using variance_gap hV (loading_ne_zero ht) hw
+
+/-- On a probability space with finite traits and centered square-integrable effects and errors,
+assume genetic covariance `Ω`, error covariance `Σ`, zero cross-covariances, `Ωₜₜ ≠ 0`, and
+positive definite `V = Ω - ωₜωₜᵀ / Ωₜₜ + Σ`. For every `c` with `cᵀ a = 1`, where `a = ωₜ/Ωₜₜ`,
+the excess MSE over the MTAG MSE is exactly `(c-w)ᵀ V (c-w)` for the MTAG weights `w`.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“MTAG’s Genome-Wide Mean Squared Error”; the excess identity is derived here. -/
+theorem mse_gap (H : CovarianceModel μ Ω Σ β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef)
+    (c : ι → ℝ) (hc : c ⬝ᵥ loading Ω t = 1) :
+    let V := residualCov Ω Σ t
+    let w := weights V (loading Ω t)
+    (∫ s, linearError t c β ε s ^ 2 ∂μ) -
+        (∫ s, (estimator Ω Σ t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
+      (c - w) ⬝ᵥ V *ᵥ (c - w) := by
+  dsimp only
+  rw [mse_eq_variance H t c mβ mε, mse_eq_variance H t (weights _ _) mβ mε,
+    variance_error H ht hc, variance_estimator_error H ht hV]
+  exact variance_gap hV (loading_ne_zero ht) hc
+
+/-- For finite traits and centered square-integrable effects and errors on a probability space,
+with covariances `Ω, Σ` and zero effect/error cross-covariances, nonzero `Ωₜₜ` and positive
+definite residual covariance `V`, MTAG has MSE `(aᵀ V⁻¹ a)⁻¹ ≤ Σₜₜ`, the single-trait error
+variance. No strict improvement is asserted.
+Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
+“MTAG’s Genome-Wide Mean Squared Error”. -/
+theorem mse_le_singleTrait (H : CovarianceModel μ Ω Σ β ε) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
+    (mε : ∀ i, ∫ s, ε i s ∂μ = 0) (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef) :
+    (∫ s, (estimator Ω Σ t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
+      (loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t)⁻¹ ∧
+    (loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t)⁻¹ ≤ Σ t t := by
+  constructor
+  · exact (mse_eq_variance H t _ mβ mε).trans (variance_estimator_error H ht hV)
+  · let e : ι → ℝ := Pi.single t 1
+    have he : e ⬝ᵥ loading Ω t = 1 := by simp [e, loading, ht]
+    have hv : e ⬝ᵥ residualCov Ω Σ t *ᵥ e = Σ t t := by
+      simp [e, mulVec_single_one, residualCov, ht]
+    have hgap := variance_gap hV (loading_ne_zero ht) he
+    rw [← hv, ← sub_nonneg, hgap]
+    exact hV.posSemidef.dotProduct_mulVec_nonneg _
+
+end Moments
+
+end Domains.Biology.StatisticalGenetics.MTAG
