@@ -1,6 +1,7 @@
 # Point counts and Frobenius traces
 
 - [Frobenius trace](frobenius-trace.md)
+- [Trace and determinant of Frobenius on the n-torsion](trace-and-determinant-of-frobenius-on-torsion.md)
 - [Point count from affine solutions](nat-card-point-eq-nat-card-affine-soluti.md)
 - [Upper bound on the point count](nat-card-point-le-two-mul-nat-card-add-o.md)
 - [Point count from the Frobenius trace](nat-card-point-eq-nat-card-add-one-sub-f.md)
