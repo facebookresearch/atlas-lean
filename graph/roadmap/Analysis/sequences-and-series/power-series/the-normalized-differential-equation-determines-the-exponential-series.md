@@ -6,14 +6,15 @@ Let $f(z)=\sum_{n=0}^\infty c_n z^n$ be a complex power series with positive rad
 
 - [Analytic initial-value problem in the complex domain](../../complex-analysis/differential-equations-in-the-complex-domain/analytic-initial-value-problem.md): the scalar equation has right-hand side equal to the unknown and initial value $1$ at $0$.
 - [Complex derivative at a point](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/complex-derivative.md): the derivative is taken in the complex variable.
-- [Taylor Series](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-series.md): use one variable and center the expansion at the origin.
+- [Taylor Series](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-series.md): the formal coefficients here are in one variable at zero; positive radius additionally means that their series converges for every $|z|<r$ for some $r>0$.
 
 ## Proof depends on
 
 - [Termwise differentiation of locally normally convergent holomorphic series](../convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): work on a smaller disc of radius $s$. Convergence at a positive radius $r>s$ inside the given disc bounds $|c_n|r^n$, so a geometric majorant gives local normal convergence. Differentiation replaces $c_nz^n$ by $nc_nz^{n-1}$ for $n\ge1$.
 - [The divided differences at the base point are the Taylor coefficients](../../complex-analysis/cauchy-theory/isolated-singularities/iterate-dslope-self.md): each divided difference at zero removes one coefficient: away from zero subtract the constant term and divide by $z$, then take the value at zero by continuity. Comparing the coefficients of $f$ and $f'$ gives $(n+1)c_{n+1}=c_n$; starting with $c_0=1$ gives the factorial denominators.
-- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the factorial series converges at every complex argument and has the exponential as its sum.
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the resulting function is its own derivative; the series at zero gives the normalization.
+- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): use the convergence of the factorial series at every complex argument. Directly, beyond any integer $N>2|z|$, the absolute terms decrease by at least a factor of two at each step.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the factorial-series sum $F$ satisfies $F'=F$ by termwise differentiation, while $(e^z)'=e^z$. Since $e^z$ never vanishes, the quotient rule gives $(F/e^z)'=0$ on $\mathbb C$.
+- [A function with zero derivative on a region is constant](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/zero-derivative-on-region-is-constant.md): the quotient is constant on $\mathbb C$ and has value $1$ at the origin, so $F(z)=e^z$ everywhere.
 
 ## Sources
 
