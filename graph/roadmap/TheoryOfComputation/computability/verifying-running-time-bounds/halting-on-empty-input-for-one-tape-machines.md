@@ -2,17 +2,15 @@
 
 The empty-input restriction of the halting problem remains undecidable.
 
-**Lemma.** Let $\mathrm{HALT}^1_{\varepsilon}$ be the set of canonical encodings of deterministic one-tape Turing machines that halt on the empty input $\varepsilon$. The problem $\mathrm{HALT}^1_{\varepsilon}$ is undecidable: no deterministic multi-tape Turing machine halts on every machine encoding and accepts exactly the encodings in $\mathrm{HALT}^1_{\varepsilon}$.
+**Lemma.** Let $\mathrm{HALT}^1_{\varepsilon}$ be the set of canonical encodings, in the source's deterministic one-tape model, of machines that halt on the empty input $\varepsilon$. The problem $\mathrm{HALT}^1_{\varepsilon}$ is undecidable in the source's multi-tape model: no such multi-tape Turing machine halts on every machine encoding and accepts exactly the encodings in $\mathrm{HALT}^1_{\varepsilon}$.
 
 ## Depends on
 
 - [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
-- [Halting of a single-tape machine](../halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
-- [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Proof depends on
+## Expansion
 
-- [The halting problem for single-tape machines is undecidable](../halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+Keep the reduction inside the source's models and encodings. First add a page for undecidability of the general one-tape halting problem on encoded pairs $(H,h)$. Then add the effective transformation that maps $(H,h)$ to a one-tape machine which, on $\varepsilon$, writes $h$ on its tape and simulates $H$ on $h$. A decider for empty-input halting would then decide the general halting problem. No equivalence with a different formal machine model should be used without an explicit encoding-and-decider bridge.
 
 ## Sources
 

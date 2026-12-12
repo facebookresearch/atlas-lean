@@ -14,12 +14,15 @@ H(\varepsilon)=\infty
 \widetilde H\text{ halts on every input}.
 $$
 
-The one-tape machine has one two-way-infinite read-write tape carrying its input. The constructed multi-tape machine has a read-only input tape and finitely many two-way-infinite work tapes, as in the source's deterministic machine model.
+Both running-time clauses quantify over every input word $w$: the first bounds the run by $|w|+1$ transitions and the second by $T(|w|)$ transitions. The one-tape machine has one two-way-infinite read-write tape carrying its input. The constructed multi-tape machine has a read-only input tape and finitely many two-way-infinite work tapes, as in the source's deterministic machine model.
 
 ## Depends on
 
 - [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
-- [Halting of a single-tape machine](../halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
+
+## Expansion
+
+Break the construction down inside the source's machine model, with no simulation overhead hidden in a change of models. On an input word $w$, the constructed machine uses the read-only input tape as a clock for exactly $|w|+1$ transitions while simulating exactly one transition of $H$ on $\varepsilon$ per transition of its own. If the simulated machine has not halted, the constructed machine halts after that exact budget; if the simulated machine halts first, the constructed machine branches to an infinite loop. Add pages for this transition-for-transition clocked simulator and for the correctness of the looping branch. Together they must prove all three equivalences, including failure of every finite bound on sufficiently long inputs when $H$ halts.
 
 ## Sources
 

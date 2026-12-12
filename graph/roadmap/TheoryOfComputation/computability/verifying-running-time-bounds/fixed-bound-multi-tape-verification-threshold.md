@@ -2,7 +2,7 @@
 
 For a fixed nonnegative real time bound, verification for deterministic multi-tape machines has a sharp pointwise threshold at $n+1$.
 
-**Theorem.** Fix any function $T : \mathbb{N} \to \mathbb{R}_{\ge 0}$. Let $\mathrm{HALT}_{T(n)}$ be the set of canonical encodings of deterministic multi-tape Turing machines, with a read-only input tape and finitely many two-way-infinite work tapes, that make at most $T(n)$ steps on every input of length $n$. Then $\mathrm{HALT}_{T(n)}$ is undecidable if and only if
+**Theorem.** Fix any function $T : \mathbb{N} \to \mathbb{R}_{\ge 0}$. Let $\mathrm{HALT}_{T(n)}$ be the set of canonical encodings of deterministic multi-tape Turing machines, with a read-only input tape and finitely many two-way-infinite work tapes, that, for every $n \in \mathbb{N}$ and every input word $w$ of length $n$, make at most $T(n)$ steps on $w$. Then $\mathrm{HALT}_{T(n)}$ is undecidable if and only if
 
 $$
 T(n) \ge n+1 \qquad\text{for every }n \in \mathbb{N}.
@@ -10,13 +10,11 @@ $$
 
 Equivalently, $\mathrm{HALT}_{T(n)}$ is decidable if and only if $T(n_0) < n_0+1$ for some $n_0 \in \mathbb{N}$. Thus equality at $n+1$ is already on the undecidable side, while a strict dip below $n+1$ at one input length is on the decidable side.
 
-The function $T$ is a fixed parameter of the decision problem: an instance contains only the machine encoding, not an encoding of $T$. The theorem assumes neither that $T$ is computable nor that it is monotone.
+The function $T$ is a fixed parameter of the decision problem: an instance contains only the machine encoding, not an encoding of $T$. The theorem assumes neither that $T$ is computable nor that it is monotone. Its machines, canonical encodings and deciders are all those of the source's model.
 
 ## Depends on
 
 - [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
-- [Fixed-bound multi-tape verification](time-bounded-by-real-3.md)
-- [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
