@@ -33,24 +33,28 @@ $$u_t = d_1\Delta u + u(1 - u - v), \qquad
 
 Its tumour-free equilibrium is $E_0 = (0, \sigma_0/\delta, 0)$. On a mode with eigenvalue $\mu$ of
 $-\Delta$, the linearization at $E_0$ has a matrix that is lower triangular in the order
-$(u, w, v)$, so the tumour-free state is stable mode by mode exactly when $\sigma_0 > \delta$,
-whatever the chemotactic sensitivity $\xi$. The spatially homogeneous coexistence equilibria are the
-states $(u, 1 - u, w(u))$ with $0 < u < 1$, $w(u) = u(\alpha + \gamma(1 - u))/\ell > 0$ and
-$F(u) = 0$, where $F(u) = \sigma_0 + \sigma_1 w(u)/(1 + w(u)) - (\delta + \beta u)(1 - u)$, and the
-intermediate value theorem gives a zero of $F$ in $(0, 1)$ when $\sigma_0 < \delta$ and $F(1) > 0$.
+$(u, w, v)$. For $d_1, d_2, d_3 \ge 0$ and $\delta, \ell > 0$, the tumour-free state is stable mode
+by mode exactly when $\sigma_0 > \delta$, whatever the chemotactic sensitivity $\xi$. For
+$\ell \ne 0$, the spatially homogeneous coexistence equilibria are the states $(u, 1 - u, w(u))$
+with $0 < u < 1$, $w(u) = u(\alpha + \gamma(1 - u))/\ell > 0$ and $F(u) = 0$, where
+$F(u) = \sigma_0 + \sigma_1 w(u)/(1 + w(u)) - (\delta + \beta u)(1 - u)$. For $\alpha, \gamma \ge 0$
+and $\ell > 0$, the intermediate value theorem gives a zero of $F$ in $(0, 1)$ when
+$\sigma_0 < \delta$ and $F(1) > 0$.
 
 ## Main results
 
-- `hasFDerivAt_reaction_tumourFree`: the tumour-free equilibrium and the Jacobian matrix of the
-  reaction terms there.
-- `tumourFree_threshold`: the eigenvalues of the mode matrices at $E_0$; mode by mode, $E_0$ is
-  stable exactly when $\sigma_0 > \delta$, unstable exactly when $\sigma_0 < \delta$, and
-  non-hyperbolic without being unstable exactly when $\sigma_0 = \delta$.
-- `coexistence_iff`: the coexistence equilibria are the states $(u, 1 - u, w(u))$ with
-  $0 < u < 1$, $w(u) > 0$ and $F(u) = 0$.
+- `hasFDerivAt_reaction_tumourFree`: for $\delta, \ell \ne 0$, the tumour-free equilibrium and the
+  Jacobian matrix of the reaction terms there.
+- `tumourFree_threshold`: for $d_1, d_2, d_3 \ge 0$ and $\delta, \ell > 0$, the eigenvalues of the
+  mode matrices at $E_0$; mode by mode, $E_0$ is stable exactly when $\sigma_0 > \delta$, unstable
+  exactly when $\sigma_0 < \delta$, and non-hyperbolic without being unstable exactly when
+  $\sigma_0 = \delta$.
+- `coexistence_iff`: for $\ell \ne 0$, the coexistence equilibria are the states
+  $(u, 1 - u, w(u))$ with $0 < u < 1$, $w(u) > 0$ and $F(u) = 0$.
 - `exists_coexistence`: for $\alpha, \gamma \ge 0$, $\ell > 0$, $\sigma_0 < \delta$ and
-  $F(1) > 0$, there is such a $u$, and the state is a coexistence equilibrium when $\alpha > 0$ or
-  $\gamma > 0$; $F(1) = \sigma_0 + \sigma_1\alpha/(\alpha + \ell)$.
+  $F(1) > 0$, there is $u \in (0, 1)$ with $F(u) = 0$ at which $(u, 1 - u, w(u))$ is an equilibrium
+  of the reaction terms, and a coexistence equilibrium when $\alpha > 0$ or $\gamma > 0$;
+  $F(1) = \sigma_0 + \sigma_1\alpha/(\alpha + \ell)$.
 
 ## Notes
 
@@ -121,10 +125,10 @@ with $w/(1 + w)$ read as $0$ at $w = -1$, be the reaction terms $R = (R_1, R_2, 
 chemotactic tumour–immune model $u_t = d_1\Delta u + R_1$,
 $v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + R_2$, $w_t = d_3\Delta w + R_3$ for a tumour
 density $u$, an immune effector density $v$ and a chemokine concentration $w$, with diffusivities
-$d_1, d_2, d_3$, a chemotactic sensitivity $\xi$ and the Laplacian $\Delta$. Then:
+$d_1, d_2, d_3$, a chemotactic sensitivity $\xi$ and the Laplacian $\Delta$. Let
+$E_0 = (0, \sigma_0/\delta, 0)$, the tumour-free equilibrium. Then:
 
-- a state $(0, v, w)$ has $R(0, v, w) = 0$ exactly when $v = \sigma_0/\delta$ and $w = 0$, so the
-  tumour-free equilibrium is $E_0 = (0, \sigma_0/\delta, 0)$;
+- for all real $v$ and $w$, $R(0, v, w) = 0$ if and only if $v = \sigma_0/\delta$ and $w = 0$;
 - $R : \mathbb R^3 \to \mathbb R^3$ is differentiable at $E_0$, and its Jacobian matrix there, in
   the order $(u, v, w)$, is
 
@@ -255,11 +259,11 @@ $\xi\sigma_0\mu/\delta$ in the $(v, w)$ entry from the chemotactic term, which l
 to $-\xi(\sigma_0/\delta)\Delta w$. The eigenvalues of $M(\mu)$ are the complex roots of its
 characteristic polynomial. Let $S \subseteq [0, \infty)$ be a set of mode eigenvalues with
 $0 \in S$, such as the eigenvalues $0 = \mu_0 < \mu_1 \le \mu_2 \le \cdots$ of $-\Delta$ with
-Neumann boundary conditions on a bounded domain. Then:
+Neumann boundary conditions on a bounded smooth domain. Then:
 
 - for every $\mu$, the characteristic polynomial $\det(X I - M(\mu))$ of $M(\mu)$, in the variable
-  $X$, is $(X - (1 - \sigma_0/\delta - d_1\mu))(X + \delta + d_2\mu)(X + \ell + d_3\mu)$, so the
-  eigenvalues do not involve $\xi$;
+  $X$, is $(X - (1 - \sigma_0/\delta - d_1\mu))(X + \delta + d_2\mu)(X + \ell + d_3\mu)$ (no
+  factor involves $\xi$);
 - every eigenvalue of $M(\mu)$ has negative real part for every $\mu \in S$ ($E_0$ is linearly
   stable, mode by mode) if and only if $\sigma_0 > \delta$;
 - some $M(\mu)$ with $\mu \in S$ has an eigenvalue with positive real part ($E_0$ is linearly
@@ -271,13 +275,14 @@ Neumann boundary conditions on a bounded domain. Then:
 Source: Z. Liu, J. Yu, L. S. Wang, L. Su, Y. Liang, Y. Du and J. Liu, "Computational oncology of
 chemotaxis-driven tumour–immune spatial patterning and stability", *Bioengineering* 13(8) (2026),
 952, Section 5.1 (Theorem 2, the tumour-free threshold, and its proof, with the linearization (32)
-and the modes of the Neumann Laplacian) and Section 6.2 (a mode is stable when every eigenvalue of
-its matrix lies in the open left half-plane), which are stated there for the Neumann eigenvalues of
-a bounded smooth domain under the standing assumptions of Section 4 (positive diffusivities;
-$\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma \ge 0$; $\delta, \ell > 0$); the characteristic
-polynomial, the statement for any set of modes $S$ with $0 \in S \subseteq [0, \infty)$, nonnegative
-diffusivities and any real $\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma$, and the three
-equivalences, are derived here. -/
+and the modes of the Neumann Laplacian), which is stated there for the Neumann eigenvalues of a
+bounded smooth domain under the standing assumptions of Section 4 (positive diffusivities;
+$\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma \ge 0$; $\delta, \ell > 0$), and Section 6.2 (a mode
+is stable when every eigenvalue of its matrix lies in the open left half-plane), which is stated
+there for the mode matrices of a coexistence equilibrium; the characteristic polynomial, the
+statement for any set of modes $S$ with $0 \in S \subseteq [0, \infty)$, nonnegative diffusivities
+and any real $\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma$, and the three equivalences, are
+derived here. -/
 theorem tumourFree_threshold {d₁ d₂ d₃ ξ σ₀ σ₁ δ β α γ ℓ : ℝ} (hd₁ : 0 ≤ d₁) (hd₂ : 0 ≤ d₂)
     (hd₃ : 0 ≤ d₃) (hδ : 0 < δ) (hℓ : 0 < ℓ) {S : Set ℝ} (hS₀ : 0 ∈ S)
     (hS : ∀ μ ∈ S, 0 ≤ μ) :
@@ -439,12 +444,12 @@ $d_1, d_2, d_3$, a chemotactic sensitivity $\xi$ and the Laplacian $\Delta$. Let
 $$w(u) = \frac{u\,(\alpha + \gamma(1 - u))}{\ell}, \qquad
   F(u) = \sigma_0 + \sigma_1\frac{w(u)}{1 + w(u)} - (\delta + \beta u)(1 - u),$$
 
-with $w(u)/(1 + w(u))$ read as $0$ when $w(u) = -1$. Then:
+with $w(u)/(1 + w(u))$ read as $0$ when $w(u) = -1$. A spatially homogeneous coexistence equilibrium
+is a state with three positive components at which $R$ vanishes. Then:
 
 - if $\sigma_0 < \delta$ and $F(1) > 0$, there is $u^* \in (0, 1)$ with $F(u^*) = 0$,
-  $R(u^*, 1 - u^*, w(u^*)) = 0$ and $w(u^*) \ge 0$, where $w(u^*) > 0$ if $\alpha > 0$ or
-  $\gamma > 0$ (then $(u^*, 1 - u^*, w(u^*))$ is a spatially homogeneous coexistence equilibrium:
-  a state with three positive components at which $R$ vanishes);
+  $R(u^*, 1 - u^*, w(u^*)) = 0$ and $w(u^*) \ge 0$; if moreover $\alpha > 0$ or $\gamma > 0$,
+  $w(u^*) > 0$ and $(u^*, 1 - u^*, w(u^*))$ is a spatially homogeneous coexistence equilibrium;
 - $F(1) = \sigma_0 + \sigma_1\alpha/(\alpha + \ell)$;
 - $F(1) > 0$ whenever $\sigma_0 > 0$ and $\sigma_1 \ge 0$.
 

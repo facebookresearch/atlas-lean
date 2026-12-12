@@ -14,9 +14,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the chemotactic tumour–immune model
 
-The tumour-free equilibrium for $\sigma_0 = 2$ and $\delta = 1$, where it is stable on every mode,
-and for $\sigma_0 = 1/2$, where the uniform mode has the positive eigenvalue $1/2$; and the
-coexistence equilibrium $(1/2, 1/2, 1/2)$ for $\sigma_0 = 1/2$, $\delta = 1$,
+The tumour-free equilibrium for $\sigma_0 = 2$ and $\delta = 1$, where it is stable on the modes
+$\mu = 0, 1, 4$, and for $\sigma_0 = 1/2$, where the uniform mode has the positive eigenvalue $1/2$;
+and the coexistence equilibrium $(1/2, 1/2, 1/2)$ for $\sigma_0 = 1/2$, $\delta = 1$,
 $\sigma_1 = \beta = 0$, $\alpha = 1$, $\gamma = 0$ and $\ell = 1$, with the existence theorem
 applied to the same parameters.
 -/
@@ -31,8 +31,8 @@ theorem reaction_tumourFree_example :
   ((hasFDerivAt_reaction_tumourFree (σ₀ := 2) (σ₁ := 1) (δ := 1) (β := 1) (α := 1) (γ := 1)
     (ℓ := 1) one_ne_zero one_ne_zero).1 2 0).2 ⟨by norm_num, rfl⟩
 
-/-- For $\sigma_0 = 2$, $\delta = 1$ and unit diffusivities, the uniform mode $\mu = 0$ has the
-characteristic polynomial $(X + 1)^3$. -/
+/-- For $\sigma_0 = 2$, $\delta = 1$, $\ell = 1$ and unit diffusivities, the uniform mode $\mu = 0$
+has the characteristic polynomial $(X + 1)^3$. -/
 theorem charpoly_example :
     (modeMatrix 1 1 1 5 2 1 1 1 1 1 1 0).charpoly = (X + C 1) ^ 3 := by
   rw [((tumourFree_threshold (d₁ := 1) (d₂ := 1) (d₃ := 1) (ξ := 5) (σ₀ := 2) (σ₁ := 1)
