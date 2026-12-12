@@ -24,7 +24,6 @@
 - [Approximate Homomorphic Encryption (CKKS)](approximate-homomorphic-encryption-ckks/README.md)
 - [Leveled Packed FHE: BGV and BFV](leveled-packed-fhe-bgv-and-bfv/README.md)
 - [Torus FHE and Programmable Bootstrapping](torus-fhe-and-programmable-bootstrapping/README.md)
-- [Acyclic chain of encrypted secret keys](acyclic-key-chain.md)
 - [Public acyclic key chain](public-acyclic-key-chain.md)
 - [Validity of an acyclic key chain](valid-acyclic-key-chain.md)
 - [Linkwise validity](valid-acyclic-key-chain-iff.md)
