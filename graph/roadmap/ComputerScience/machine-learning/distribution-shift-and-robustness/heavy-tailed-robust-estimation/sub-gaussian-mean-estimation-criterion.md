@@ -12,11 +12,13 @@ $$
 
 In high dimension the trace term and the logarithmic confidence term appear additively rather than multiplicatively.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
 - [The covariance matrix is positive semidefinite](../../../../Probability/moments/covariance-matrices/pos-semidef-covariance-matrix.md)
