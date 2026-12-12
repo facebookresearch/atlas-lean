@@ -4,6 +4,7 @@
 - [Riemann–Lebesgue for continuous functions](tendsto-fourier-coeff-cofinite-of-contin.md)
 - [Riemann–Lebesgue lemma on the circle](tendsto-fourier-coeff-cofinite.md)
 - [Riemann–Lebesgue lemma on an interval](tendsto-fourier-coeff-on-cofinite.md)
+- [Interval Fourier coefficients of a complex exponential](interval-fourier-series-of-a-complex-exponential.md)
 
 ## Range of the coefficient map
 
