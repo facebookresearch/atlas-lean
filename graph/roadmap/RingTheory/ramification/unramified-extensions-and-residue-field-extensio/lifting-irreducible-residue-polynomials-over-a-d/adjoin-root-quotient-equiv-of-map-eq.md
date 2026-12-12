@@ -1,4 +1,4 @@
-# Reducing $R(X)/(g)$ modulo the maximal ideal of $R$
+# Reducing $R[X]/(g)$ modulo the maximal ideal of $R$
 
 Let $R$ be a local ring with maximal
 ideal $\mathfrak m$ and residue field $k$, let $g \in R[X]$, and let $\bar g \in k[X]$ be a

@@ -266,6 +266,18 @@ private theorem cfMobius (x : ℝ) (hx : Irrational x) (n : ℕ) :
     rw [hnum, hden, mul_div_mul_left _ _ ht]
     exact ih
 
+/-- For irrational `x`, the denominator `Q (n+1) ξ (n+1) + Q n` of the Möbius identity
+is positive. -/
+private theorem cfDen_pos (x : ℝ) (hx : Irrational x) (n : ℕ) :
+    0 < (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ) := by
+  obtain ⟨hQ0, hQ1⟩ := cfQ_nonneg_pos x hx n
+  have hs : (1 : ℝ) < cfXi x (n + 1) := one_lt_cfXi_succ x hx n
+  have hQ1R : (1 : ℝ) ≤ (cfQ x (n + 1) : ℝ) := by exact_mod_cast hQ1
+  have hQ0R : (0 : ℝ) ≤ (cfQ x n : ℝ) := by exact_mod_cast hQ0
+  have hpos : (0 : ℝ) < (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) :=
+    mul_pos (by linarith) (by linarith)
+  linarith
+
 /-- Approximation quality: `|Q (n+1) x - P (n+1)| = 1 / (Q (n+1) ξ (n+1) + Q n)`. -/
 private theorem cfApprox (x : ℝ) (hx : Irrational x) (n : ℕ) :
     |(cfQ x (n + 1) : ℝ) * x - (cfP x (n + 1) : ℝ)|
@@ -276,11 +288,7 @@ private theorem cfApprox (x : ℝ) (hx : Irrational x) (n : ℕ) :
   have hs : (1 : ℝ) < cfXi x (n + 1) := one_lt_cfXi_succ x hx n
   have hQ1R : (1 : ℝ) ≤ (cfQ x (n + 1) : ℝ) := by exact_mod_cast hQ1
   have hQ0R : (0 : ℝ) ≤ (cfQ x n : ℝ) := by exact_mod_cast hQ0
-  have hden_pos : (0 : ℝ)
-      < (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ) := by
-    have hpos : (0 : ℝ) < (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) :=
-      mul_pos (by linarith) (by linarith)
-    linarith
+  have hden_pos := cfDen_pos x hx n
   have hden_ne : (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ) ≠ 0 :=
     ne_of_gt hden_pos
   have hmob := cfMobius x hx n
@@ -289,12 +297,9 @@ private theorem cfApprox (x : ℝ) (hx : Irrational x) (n : ℕ) :
       = -((cfP x (n + 1) : ℝ) * (cfQ x n : ℝ)
           - (cfP x n : ℝ) * (cfQ x (n + 1) : ℝ))
         / ((cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ)) := by
-    have h2 : ((cfP x (n + 1) : ℝ) * cfXi x (n + 1) + (cfP x n : ℝ))
-          / ((cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ))
-          * ((cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ))
+    have h2 : x * ((cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ))
         = (cfP x (n + 1) : ℝ) * cfXi x (n + 1) + (cfP x n : ℝ) :=
-      div_mul_cancel₀ _ hden_ne
-    rw [← hmob] at h2
+      (eq_div_iff hden_ne).mp hmob
     rw [eq_div_iff hden_ne]
     linear_combination (cfQ x (n + 1) : ℝ) * h2
   have habs : |(cfQ x (n + 1) : ℝ) * x - (cfP x (n + 1) : ℝ)|
@@ -361,26 +366,12 @@ private theorem tri_root (x : ℝ) (hx : Irrational x) (a b c : ℤ) (n : ℕ)
     ((triA a b c x n : ℤ) : ℝ) * (cfXi x (n + 1)) ^ 2
       + ((triB a b c x n : ℤ) : ℝ) * (cfXi x (n + 1))
       + ((triC a b c x n : ℤ) : ℝ) = 0 := by
-  obtain ⟨hQ0, hQ1⟩ := cfQ_nonneg_pos x hx n
-  have hQ1R : (1 : ℝ) ≤ (cfQ x (n + 1) : ℝ) := by exact_mod_cast hQ1
-  have hQ0R : (0 : ℝ) ≤ (cfQ x n : ℝ) := by exact_mod_cast hQ0
-  have hs : (1 : ℝ) < cfXi x (n + 1) := one_lt_cfXi_succ x hx n
-  have hden_ne : (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ) ≠ 0 := by
-    have hpos : (0 : ℝ) < (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) :=
-      mul_pos (by linarith) (by linarith)
-    have hlt : (0 : ℝ) < (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ) := by
-      linarith
-    exact ne_of_gt hlt
+  have hden_ne : (cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ) ≠ 0 :=
+    ne_of_gt (cfDen_pos x hx n)
   have hmob := cfMobius x hx n
   have h2 : x * ((cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ))
-      = (cfP x (n + 1) : ℝ) * cfXi x (n + 1) + (cfP x n : ℝ) := by
-    have h3 : ((cfP x (n + 1) : ℝ) * cfXi x (n + 1) + (cfP x n : ℝ))
-          / ((cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ))
-          * ((cfQ x (n + 1) : ℝ) * cfXi x (n + 1) + (cfQ x n : ℝ))
-        = (cfP x (n + 1) : ℝ) * cfXi x (n + 1) + (cfP x n : ℝ) :=
-      div_mul_cancel₀ _ hden_ne
-    rw [← hmob] at h3
-    exact h3
+      = (cfP x (n + 1) : ℝ) * cfXi x (n + 1) + (cfP x n : ℝ) :=
+    (eq_div_iff hden_ne).mp hmob
   have e1 : ((triA a b c x n : ℤ) : ℝ) * (cfXi x (n + 1)) ^ 2
         + ((triB a b c x n : ℤ) : ℝ) * (cfXi x (n + 1))
         + ((triC a b c x n : ℤ) : ℝ)
@@ -499,25 +490,20 @@ private theorem triA_real_le (x : ℝ) (hx : Irrational x) (a b c : ℤ)
           exact mul_le_mul_of_nonneg_right hFQ (abs_nonneg _)
     _ = |(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)| := by rw [mul_one, one_mul]
 
+/-- An integer whose real absolute value is at most `R` has `natAbs` at most `⌈R⌉₊`. -/
+private theorem natAbs_le_ceil_of_abs_le {z : ℤ} {R : ℝ} (h : |(z : ℝ)| ≤ R) :
+    z.natAbs ≤ ⌈R⌉₊ := by
+  calc
+    z.natAbs = ⌈|(z : ℝ)|⌉₊ := by
+      rw [← Int.cast_abs, ← Nat.cast_natAbs (α := ℝ) z, Nat.ceil_natCast]
+    _ ≤ ⌈R⌉₊ := Nat.ceil_le_ceil h
+
 /-- The leading coefficients take finitely many values. -/
 private theorem triA_bound (x : ℝ) (hx : Irrational x) (a b c : ℤ)
     (hquad : (a : ℝ) * x ^ 2 + (b : ℝ) * x + (c : ℝ) = 0) :
-    ∃ M : ℕ, ∀ n : ℕ, (triA a b c x n).natAbs ≤ M := by
-  refine ⟨⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊, fun n => ?_⟩
-  have hA := triA_real_le x hx a b c hquad n
-  have hM : |(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|
-      ≤ ((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℝ) :=
-    Nat.le_ceil _
-  have hle : |((triA a b c x n : ℤ) : ℝ)|
-      ≤ ((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℝ) :=
-    le_trans hA hM
-  have g1 : triA a b c x n
-      ≤ ((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℤ) := by
-    exact_mod_cast (abs_le.mp hle).2
-  have g2 : -((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℤ)
-      ≤ triA a b c x n := by
-    exact_mod_cast (abs_le.mp hle).1
-  omega
+    ∃ M : ℕ, ∀ n : ℕ, (triA a b c x n).natAbs ≤ M :=
+  ⟨⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊, fun n =>
+    natAbs_le_ceil_of_abs_le (triA_real_le x hx a b c hquad n)⟩
 
 /-- Uniform real bound on the constant coefficients. -/
 private theorem triC_real_le (x : ℝ) (hx : Irrational x) (a b c : ℤ)
@@ -536,22 +522,9 @@ private theorem triC_real_le (x : ℝ) (hx : Irrational x) (a b c : ℤ)
 /-- The constant coefficients take finitely many values. -/
 private theorem triC_bound (x : ℝ) (hx : Irrational x) (a b c : ℤ)
     (hquad : (a : ℝ) * x ^ 2 + (b : ℝ) * x + (c : ℝ) = 0) :
-    ∃ M : ℕ, ∀ n : ℕ, (triC a b c x n).natAbs ≤ M := by
-  refine ⟨⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊, fun n => ?_⟩
-  have hC := triC_real_le x hx a b c hquad n
-  have hM : |(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|
-      ≤ ((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℝ) :=
-    Nat.le_ceil _
-  have hle : |((triC a b c x n : ℤ) : ℝ)|
-      ≤ ((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℝ) :=
-    le_trans hC hM
-  have g1 : triC a b c x n
-      ≤ ((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℤ) := by
-    exact_mod_cast (abs_le.mp hle).2
-  have g2 : -((⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊ : ℕ) : ℤ)
-      ≤ triC a b c x n := by
-    exact_mod_cast (abs_le.mp hle).1
-  omega
+    ∃ M : ℕ, ∀ n : ℕ, (triC a b c x n).natAbs ≤ M :=
+  ⟨⌈|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|⌉₊, fun n =>
+    natAbs_le_ceil_of_abs_le (triC_real_le x hx a b c hquad n)⟩
 
 /-- Discriminant identity over ℝ: `B² = D + 4AC`. -/
 private theorem triB_sq (x : ℝ) (a b c : ℤ) (n : ℕ) :
@@ -634,29 +607,7 @@ private theorem triB_bound (x : ℝ) (hx : Irrational x) (a b c : ℤ)
             + 4 * ((|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)
               * (|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)) + 1 :=
             le_add_of_nonneg_right zero_le_one
-  have hK : |((b ^ 2 - 4 * a * c : ℤ) : ℝ)|
-        + 4 * ((|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)
-          * (|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)) + 1
-      ≤ ((⌈|((b ^ 2 - 4 * a * c : ℤ) : ℝ)|
-        + 4 * ((|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)
-          * (|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)) + 1⌉₊ : ℕ) : ℝ) :=
-    Nat.le_ceil _
-  have hle : |((triB a b c x n : ℤ) : ℝ)|
-      ≤ ((⌈|((b ^ 2 - 4 * a * c : ℤ) : ℝ)|
-        + 4 * ((|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)
-          * (|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)) + 1⌉₊ : ℕ) : ℝ) :=
-    le_trans hBb hK
-  have g1 : triB a b c x n
-      ≤ ((⌈|((b ^ 2 - 4 * a * c : ℤ) : ℝ)|
-        + 4 * ((|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)
-          * (|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)) + 1⌉₊ : ℕ) : ℤ) := by
-    exact_mod_cast (abs_le.mp hle).2
-  have g2 : -((⌈|((b ^ 2 - 4 * a * c : ℤ) : ℝ)|
-        + 4 * ((|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)
-          * (|(a : ℝ)| + |2 * (a : ℝ) * x + (b : ℝ)|)) + 1⌉₊ : ℕ) : ℤ)
-      ≤ triB a b c x n := by
-    exact_mod_cast (abs_le.mp hle).1
-  omega
+  exact natAbs_le_ceil_of_abs_le hBb
 
 /-- Each complete quotient determines the next via the floor. -/
 private theorem cfXi_step (x : ℝ) (k : ℕ) :
@@ -1113,20 +1064,14 @@ public theorem conjugate_continuedFraction_not_purelyPeriodic (P Q D : ℤ) (hD 
   rw [hX] at hmob
   have hCpos : (0 : ℤ) < cfQ x (t + 1) :=
     lt_of_lt_of_le zero_lt_one (cfQ_nonneg_pos x hirr t).2
-  have hDnonneg : (0 : ℤ) ≤ cfQ x t := (cfQ_nonneg_pos x hirr t).1
   have hBpos : (0 : ℤ) < cfP x t :=
     lt_of_lt_of_le zero_lt_one (cfP_ge_one x hirr hfloor1 t)
-  have hden_pos : (0 : ℝ) < (cfQ x (t + 1) : ℝ) * x + (cfQ x t : ℝ) := by
-    have h1 : (0 : ℝ) < (cfQ x (t + 1) : ℝ) := by exact_mod_cast hCpos
-    have h2 : (0 : ℝ) ≤ (cfQ x t : ℝ) := by exact_mod_cast hDnonneg
-    have h4 : (0 : ℝ) < (cfQ x (t + 1) : ℝ) * x := mul_pos h1 (lt_trans zero_lt_one h1lt)
-    linarith [h4, h2]
+  have hden_pos := cfDen_pos x hirr t
+  rw [hX] at hden_pos
   have hden_ne : (cfQ x (t + 1) : ℝ) * x + (cfQ x t : ℝ) ≠ 0 := ne_of_gt hden_pos
   have hmul : x * ((cfQ x (t + 1) : ℝ) * x + (cfQ x t : ℝ))
-      = (cfP x (t + 1) : ℝ) * x + (cfP x t : ℝ) := by
-    have h := hmob
-    rw [eq_div_iff hden_ne] at h
-    exact h
+      = (cfP x (t + 1) : ℝ) * x + (cfP x t : ℝ) :=
+    (eq_div_iff hden_ne).mp hmob
   have hi : (Q : ℝ) ^ 2 * x ^ 2 + (-(2 * (P : ℝ) * (Q : ℝ))) * x
       + ((P : ℝ) ^ 2 - (D : ℝ)) = 0 := by
     have hQne : (Q : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hQ

@@ -1,6 +1,6 @@
 # BLP and AIP solvability for promise CSPs
 
-Given a finite promise template, can one tell whether a particular relaxation will correctly decide *every* instance? Larrauri proved (arXiv:2504.04639v4, Theorems 3.1(3), 3.2(3) and 3.3(2), p. 8) that the answer is no for AIP and for BLP separately, even if the left domain has at most two elements, and for their combination, BLP+AIP, already for left domains of size at most five. These are limits on recognizing templates, not on solving the linear equations of one instance.
+Given a finite promise template, can one tell whether a particular relaxation will correctly decide *every* instance? By a result of Larrauri (arXiv:2504.04639), the answer is no for AIP and for BLP separately, even if the left domain has at most two elements, and for their combination, BLP+AIP, already for left domains of size at most five. These are limits on recognizing templates, not on solving the linear equations of one instance.
 
 ## From equations to minions
 

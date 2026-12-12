@@ -1,4 +1,4 @@
-# The residue field of $A(X)/(g)$ as a $k$-algebra
+# The residue field of $A[X]/(g)$ as a $k$-algebra
 
 Let $A$ be a local ring with maximal
 ideal $\mathfrak m$ and residue field $k$, and let $g \in A[X]$ be a polynomial such that

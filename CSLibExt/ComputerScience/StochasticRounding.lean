@@ -382,9 +382,10 @@ private theorem midpoint (lower upper x : ℝ) :
 
 /-- **Proportional stochastic rounding.** For an input $x$ with greatest and least representable
 neighbors, rounding selects the upper neighbor with probability
-$(x - \mathrm{lower}) / (\mathrm{upper} - \mathrm{lower})$ and the lower neighbor with
-complementary probability. Representable inputs round exactly, and the expectation is the input.
-`seeds n` provides independent uniform coordinates for use by a computation.
+$(x - \mathrm{lower}) / (\mathrm{upper} - \mathrm{lower})$ and the lower neighbor with complementary
+probability. Representable inputs round exactly, and the expectation is the input. For every natural
+number $n$, `seeds n` is a probability measure on $\mathbb R^n$ under which the $n$ coordinates are
+independent and each uniformly distributed on $[0, 1]$.
 
 For binary precision $t \ge 1$, every endpoint $r$ satisfies $r = x (1 + \delta)$ with
 $|\delta| \le 2 \cdot 2^{-t}$ for unbounded exponents, and within the normal range of a bounded

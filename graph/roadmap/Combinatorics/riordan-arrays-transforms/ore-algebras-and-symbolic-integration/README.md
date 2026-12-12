@@ -15,6 +15,8 @@ Non-commutative operator rings and symbolic integration foundations for certifie
 - [Liouville's structure theorem for elementary antiderivatives](liouville-theorem-elementary-antiderivatives.md)
 - [Risch's decision procedure for integration of elementary functions](risch-elementary-integration-decision.md)
 - [Soundness of algebraic certificate verification for telescoping, integration, and Ore ideals](cas-certificate-replay-soundness.md)
+- [Same field of constants](map-constants-eq-iff-contain-constants.md)
+- [Finite extensions are elementary](is-elementary-extension-of-finite-dimens.md)
 
 ## Related topics
 

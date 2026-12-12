@@ -1,6 +1,6 @@
 # Palette block certificates and disjoint color classes
 
-This definition is stated as defined in OpenAI's ten-proofs formal development at revision 94bc0feb, which is unrefereed. Let $C$ color the edges of the complete graph on $I\times V$ with colors in $K$. For each block $i\in I$, a **palette block certificate** specifies a finite palette $P_i\subseteq K$ of excluded colors. For every $c\notin P_i$ it gives a label map $\ell_{i,c}:V\to[j]$, where $[j]=\{0,\ldots,j-1\}$. The certificate requires five conditions:
+OpenAI's unrefereed formal development defines this notion as follows. Let $C$ color the edges of the complete graph on $I\times V$ with colors in $K$. For each block $i\in I$, a **palette block certificate** specifies a finite palette $P_i\subseteq K$ of excluded colors. For every $c\notin P_i$ it gives a label map $\ell_{i,c}:V\to[j]$, where $[j]=\{0,\ldots,j-1\}$. The certificate requires five conditions:
 
 1. No three vertices in one block form a monochromatic triangle.
 2. If $c\in P_i$, no edge inside block $i$ has color $c$.
@@ -12,4 +12,4 @@ The last condition concerns two edges to a common vertex, not all edges between 
 
 ## Sources
 
-- [Claimed statement: the five fields of `PaletteBlockCertificate`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L1058-L1084)
+- OpenAI's ten-proofs formal development at revision 94bc0feb, unrefereed.

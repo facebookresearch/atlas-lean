@@ -1,4 +1,4 @@
-# Elements of $\mathbb{Z}(\sqrt{-2})$ of norm $t$ counted by a divisor sum
+# Elements of $\mathbb{Z}[\sqrt{-2}]$ of norm $t$ counted by a divisor sum
 
 For every
 positive integer $t$, the number of elements $a + b\sqrt{-2}$ of $\mathbb{Z}[\sqrt{-2}]$, with

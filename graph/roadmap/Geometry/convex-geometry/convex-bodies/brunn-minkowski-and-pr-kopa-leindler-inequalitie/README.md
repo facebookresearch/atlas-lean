@@ -3,5 +3,5 @@
 - [Prékopa–Leindler inequality](prekopa-leindler.md)
 - [Brunn–Minkowski inequality](brunn-minkowski.md)
 
-- [Logarithmic Brunn–Minkowski inequality for origin-symmetric convex bodies](logarithmic-brunn-minkowski.md)
+- [The logarithmic Brunn–Minkowski conjecture](logarithmic-brunn-minkowski.md)
 - [Root bounds for Steiner polynomials](root-bounds-for-steiner-polynomials/README.md)

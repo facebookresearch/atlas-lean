@@ -1,4 +1,4 @@
-# $(k,\ell)$-near-perfect numbers
+# $[k,\ell]$-near-perfect numbers
 
 For natural numbers $k$, $\ell$ and $n$, write
 $\sigma_k(n) = \sum_{e \mid n} e^k$. The number $n$ is $[k,\ell]$-near-perfect when there is a

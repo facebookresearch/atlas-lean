@@ -57,10 +57,11 @@ For `p₁(T) < p ≤ 1` and `β₀ ≥ 0`, every solution that is nonnegative on
 `(S e^{-At})' ≤ 0`, so `S(nT) ≤ ((1 - p) e^{AT})ⁿ S(0)`, and once `β₀ S < (σ + g) / 2` the
 function `I e^{(σ + g) t / 2}` is nonincreasing.
 
-Global convergence to `(𝒮, 0)` for `p₂(T) < p < p₁(T)` (Theorem A (3)) and permanence for
-`0 < p < p₂(T)` (the first half of Theorem A (4)) are in
-`WantedExt.Biology.Epidemiology.PulseVaccinationLogisticSIWanted`. Convergence to the endemic
-equilibrium for `p = 0` (Theorem A (5)) is proved in
+Global convergence to `(𝒮, 0)` for `p₂(T) < p < p₁(T)` (Theorem A (3)) is in
+`WantedExt.Biology.Epidemiology.PulseVaccinationLogisticSIWanted`. Permanence for
+`0 < p < p₂(T)` (the first half of Theorem A (4)) is proved in
+`Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP₂`. Convergence to the
+endemic equilibrium for `p = 0` (Theorem A (5)) is proved in
 `Domains.Biology.Epidemiology.PulseVaccinationLogisticSITendstoEndemicOfPEqZero`.
 
 ## Main definitions

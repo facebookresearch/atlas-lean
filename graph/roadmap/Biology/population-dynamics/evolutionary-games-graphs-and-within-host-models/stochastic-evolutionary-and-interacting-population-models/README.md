@@ -56,3 +56,6 @@ Stochastic population processes, evolutionary dynamics and games, and models of 
 - [Rolling-carpet eradication of bistable invasions](part-03/rolling-carpet-eradication-of-bistable-invasions/README.md)
 - [Spatial invasion thresholds for Wolbachia releases](part-03/spatial-invasion-thresholds-for-wolbachia-releases/README.md)
 - [Sterile insect elimination under an exponential mating Allee effect](part-03/sterile-insect-elimination-under-exponential-mating-allee-effect/README.md)
+- [Patch landscape with environmental noise](part-03/noisy-patch-model.md)
+- [Invasion rate of a patch-selection strategy](part-03/invasion-rate.md)
+- [Evolutionarily stable patch-selection strategy](part-03/is-ess.md)

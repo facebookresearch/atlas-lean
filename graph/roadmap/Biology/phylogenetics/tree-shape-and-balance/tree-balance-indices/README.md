@@ -5,6 +5,7 @@ Shape statistics of rooted bifurcating phylogenetic trees that measure how evenl
 - [Colless index](colless-index.md)
 - [Colless index of two trees joined at the root](colless-index-join.md)
 - [Root decomposition with the larger subtree first](colless-index-join-of-le.md)
+- [Maximally Balanced](maximally-balanced.md)
 - [Colless Index node](colless-index-node.md)
 - [Colless Index node of le](colless-index-node-of-le.md)
 - [Colless Index relabel](colless-index-relabel.md)

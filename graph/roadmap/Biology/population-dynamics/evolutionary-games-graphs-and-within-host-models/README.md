@@ -5,6 +5,8 @@ Stochastic and game-theoretic models of evolution and of populations inside host
 - [Evolutionary dynamics on graphs](evolutionary-dynamics-on-graphs/README.md)
 - [Evolutionary games and cooperation](evolutionary-games-and-cooperation/README.md)
 - [Moran fixation on undirected graphs](moran-fixation-on-undirected-graphs/README.md)
+- [Proliferation processes on evolutionary graphs](proliferation-processes-on-evolutionary-graphs/README.md)
+- [Stationary stability of the incentive process](stationary-stability-of-the-incentive-process/README.md)
 - [Within-host, microbial and prebiotic population models](within-host-microbial-and-prebiotic-models/README.md)
 - [Adaptive dynamics in fragmented populations](adaptive-dynamics-in-fragmented-populations/README.md)
 - [Cell and tumour populations](cell-and-tumour-populations/README.md)
@@ -24,3 +26,4 @@ Stochastic and game-theoretic models of evolution and of populations inside host
 - [Ecological, stochastic and evolutionary population models](ecological-stochastic-and-evolutionary-models/README.md)
 - [Evolutionary dynamics](evolutionary-dynamics/README.md)
 - [Stochastic, structured and harvested populations](stochastic-structured-and-harvested-populations/README.md)
+- [Weak selection for cooperation from any configuration on regular graphs](weak-selection-for-cooperation-from-any-configur/README.md)

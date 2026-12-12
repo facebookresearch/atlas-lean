@@ -48,7 +48,9 @@ character.
   $\mathrm{GL}_n$, $\gamma$-factors twisted by the generic representations of $\mathrm{GL}_{n-1}$)
   and its Corollaire (supercuspidal representations, $\varepsilon$-factors twisted by the
   supercuspidal representations of $\mathrm{GL}_r$, $1 \le r \le n-1$).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states a form for cuspidal representations of $\mathrm{GL}_{m+1}$, with $\varepsilon$-factors
   twisted by $\mathrm{GL}_m$, as `GlobalTheory.Published.LocalConverseGL`.

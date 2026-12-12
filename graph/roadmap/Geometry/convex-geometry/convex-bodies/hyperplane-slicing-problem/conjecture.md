@@ -7,7 +7,7 @@ set $\{x : f(x) = t\}$ for a nonzero linear functional $f$ on $\mathbb{R}^n$ and
 $t \in \mathbb{R}$) and an isometry $\varphi \colon \mathbb{R}^{n-1} \to \mathbb{R}^n$ with image
 $H$ such that the $(n-1)$-dimensional Lebesgue volume of $\varphi^{-1}(K \cap H)$ is at least $c$.
 
-Klartag and Lehec (Geom. Funct. Anal. 2025) prove it:
+Klartag and Lehec (2025) prove it:
 [Hyperplane slicing theorem](conjecture-holds.md).
 
 ## Sources

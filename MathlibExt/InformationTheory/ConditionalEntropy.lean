@@ -112,7 +112,9 @@ information of $\mu$, in bits and possibly infinite, is
 $$I(\mu) = \frac{D_{\mathrm{KL}}(\mu \parallel \mu_X \otimes \mu_Y)}{\ln 2} \in [0, \infty],$$
 where $D_{\mathrm{KL}}$ is the Kullback–Leibler divergence in nats.
 
-Source: KL divergence from the actual product of the actual marginals. -/
+Source: Y. Polyanskiy and Y. Wu, Lecture Notes on Information Theory, MIT OpenCourseWare 6.441
+(Spring 2016), §2.3, Definition 2.3 (defines $I(X; Y) = D(P_{XY} \parallel P_X P_Y)$, not restricted
+to discrete variables). -/
 noncomputable def measureMutualInformation {X Y : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] (μ : ProbabilityMeasure (X × Y)) : ℝ≥0∞ :=
   klDiv (μ : Measure (X × Y))

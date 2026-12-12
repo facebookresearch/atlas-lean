@@ -1,4 +1,4 @@
-# Congruences modulo 32 for (9, 18)-overpartitions with even parts distinct
+# Congruences modulo 32 for [9, 18]-overpartitions with even parts distinct
 
 Let
 $\mathrm{ped}_{9,18}(n)$ be the number of $[9, 18]$-overpartitions of $n$ with even parts

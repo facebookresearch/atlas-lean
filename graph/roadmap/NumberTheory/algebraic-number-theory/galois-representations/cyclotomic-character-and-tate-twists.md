@@ -66,7 +66,9 @@ $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ are modules over that group.
   school lectures, Honolulu, 2009, <http://virtualmath1.stanford.edu/~conrad/BSDseminar/refs/BKintro.pdf>:
   §2.1.2 ($T_p(A) = \varprojlim A[p^n](\bar K)$ and Examples 2.1: for $A = \mathbb{G}_m$, $V = \mathbb{Q}_p(1)$) and
   §2.1.3 (the twisted dual $V^*(1)$ of a $p$-adic representation).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the twists $\mathbb{Q}_\ell/\mathbb{Z}_\ell(-e)$ and $\mathbb{Z}_\ell(e + 1)$ of
   $\operatorname{Gal}(F_S/F)$-modules as `Formalism.GaloisCohomology.qzTw` and `zlTw`.

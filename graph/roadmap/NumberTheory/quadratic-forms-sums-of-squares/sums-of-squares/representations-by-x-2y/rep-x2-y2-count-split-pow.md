@@ -1,4 +1,4 @@
-# Elements of $\mathbb{Z}(\sqrt{-2})$ whose norm is a power of a split prime
+# Elements of $\mathbb{Z}[\sqrt{-2}]$ whose norm is a power of a split prime
 
 Write
 $N(a + b\sqrt{-2}) = a^2 + 2b^2$ for the norm of an element of $\mathbb{Z}[\sqrt{-2}]$, where

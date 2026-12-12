@@ -11,3 +11,7 @@
 
 - [Discrete Dynkin martingale for a bounded observable](martingale-dynkin.md)
 - [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests-for-a-markov-chain.md)
+- [Mean entrance time under a drift condition](sum-pow-restrict-compl-apply-univ-le.md)
+- [A first-passage bound](mul-one-sub-pow-restrict-compl-le-pow-ap.md)
+- [Uniform returns under a drift condition](of-real-exp-le-pow-apply.md)
+- [Entering a set from outside under a drift condition](mul-one-sub-div-le-pow-apply.md)

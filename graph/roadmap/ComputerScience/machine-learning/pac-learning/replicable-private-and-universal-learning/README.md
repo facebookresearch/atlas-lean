@@ -14,3 +14,7 @@
 - [Is Littlestone Tree](is-littlestone-tree.md)
 - [Has Littlestone Tree](has-littlestone-tree.md)
 - [Littlestone Dimension](littlestone-dimension.md)
+- [Positive widths below the VCL dimension](le-vcl-dimension-iff.md)
+- [`1`-VCL trees are Littlestone trees](has-kvcltree-one-iff.md)
+- [An infinite VCL tree gives an infinite Littlestone tree](has-infinite-littlestone-tree-of-has-inf.md)
+- [All concepts on an infinite domain](has-infinite-vcltree-univ.md)

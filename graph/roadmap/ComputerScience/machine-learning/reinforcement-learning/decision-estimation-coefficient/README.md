@@ -12,3 +12,4 @@
 - [The DEC of the convex hull characterizes adversarial decision making](dec-convex-hull-adversarial.md)
 - [Constrained DEC gives tight expected-regret bounds with improper reference models](constrained-dec-tight-bounds.md)
 - [The DEC of the convex hull is bounded by the information ratio](dec-bounded-by-information-ratio.md)
+- [Regret of a fixed decision](regret-const.md)

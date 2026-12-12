@@ -1,4 +1,4 @@
-# Product identity for the (9, 18)-overpartition generating function
+# Product identity for the [9, 18]-overpartition generating function
 
 Let
 $\mathrm{ped}_{9,18}(n)$ be the number of $[9, 18]$-overpartitions of $n$ with even parts

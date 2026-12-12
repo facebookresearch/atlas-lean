@@ -145,3 +145,5 @@ Topics added since this subject's fields were last revised.
 - [Markov Strict Jensen](part-17/sum-mul-map-stochastic-lt.md)
 - [Finite Independence Cross Ratio](part-17/forall-mul-eq-mul-iff-eq-marginal-mul-ma.md)
 - [Finite single-server queue occupancy from two prescribed Poisson clocks](part-17/finite-single-server-queue-models.md)
+- [Rounded Ratio](part-17/rounded-ratio-consistent.md)
+- [Midpoint Median Majority](part-17/two-copy-majority-median-failure.md)
