@@ -14,14 +14,17 @@ The *robust* (or continuous) *language preservation problem* asks, given $\mathc
 there is a valuation $v' \neq v$ such that
 
 $$
-\mathcal{L}\bigl((\lambda v + (1 - \lambda) v')(\mathcal{A})\bigr) = \mathcal{L}(v(\mathcal{A})) \quad \text{for every } \lambda \in [0, 1].
+\mathcal{L}\bigl((\lambda v + (1 - \lambda) v')(\mathcal{A})\bigr) = \mathcal{L}(v(\mathcal{A})) \quad \text{for every } \lambda \in \mathbb{Q} \cap [0, 1].
 $$
 
 **Theorem.** The robust language preservation problem for PTAs with one parameter is undecidable, also when the parameter
 is bounded.
 
-The same holds for the robust trace preservation problem. Over bounded time (properties that must hold within a given time
-$T$), robust language preservation is undecidable for PTAs with two parameters.
+## Remarks
+
+The source's claims beyond the statement above.
+
+For the segment requirement above see Definition 2.7. Theorem 3.11 gives the one-parameter obstruction for traces too; Theorem 3.13 treats languages within a time bound using two parameters. Parameter bounds are allowed in both results.
 
 ## Depends on
 
@@ -32,15 +35,6 @@ $T$), robust language preservation is undecidable for PTAs with two parameters.
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The discrete reductions need only one preserving valuation, so they do not give robustness. This proof uses rational
-parameters and dense time and starts from a reduction of two-counter machine halting to EF-emptiness for one-parameter
-PTAs: a clock $t$ ticks every time unit and two parametric clocks satisfy $x_i = 1 - p \cdot c_i$ whenever $t = 0$, with
-$p \in (0, 1)$, so that a valuation $p$ can represent counter values below $1/p$. Zero-tests check $x_i = 1$ at $t = 0$, and an
-increment resets $x_i$ when it reaches $1 + p$ while the other clocks are reset at $1$. This encoding is then adapted to the
-language preservation problem as in the trace preservation proof.
 
 ## Sources
 

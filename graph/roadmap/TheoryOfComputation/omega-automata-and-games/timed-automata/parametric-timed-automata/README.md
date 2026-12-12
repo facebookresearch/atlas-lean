@@ -11,7 +11,7 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [EG-emptiness of L/U parametric timed automata is undecidable](eg-emptiness-of-l-u-parametric-timed-automata-is-undecidable.md)
 - [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed.md)
 - [Parametric timed automata](parametric-timed-automata.md)
-- [Robust language preservation for parametric timed automata is undecidable](robust-language-preservation-for-parametric.md)
+- [Robust language preservation for parametric timed automata is undecidable](robust-language-preservation-for-parametric-timed-automata-is-undecidable.md)
 - [Time-bounded EF-emptiness of parametric timed automata is undecidable](time-bounded-ef-emptiness-of-parametric-timed.md)
 - [The boundedness problem for two-counter Minsky machines is undecidable](boundedness-of-two-counter-minsky-machines.md)
 - [Language emptiness of parametric timed automata with one integer parameter and three clocks is undecidable](pta-emptiness-with-one-integer-parameter-is-undecidable.md)
