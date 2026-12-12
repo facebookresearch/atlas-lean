@@ -30,8 +30,9 @@ private theorem integrable_mix {a b : Measure ℝ} {f : ℝ → ℝ} (p : unitIn
 private theorem integral_mix {a b : Measure ℝ} {f : ℝ → ℝ} (p : unitInterval)
     (ha : Integrable f a) (hb : Integrable f b) :
     ∫ x, f x ∂mix p a b = p * (∫ x, f x ∂a) + (1 - (p : ℝ)) * (∫ x, f x ∂b) := by
-  rw [mix, integral_add_measure ha.smul_measure_nnreal hb.smul_measure_nnreal]
-  simp [integral_smul_nnreal_measure, smul_eq_mul]
+  rw [mix, integral_add_measure ha.smul_measure_nnreal hb.smul_measure_nnreal,
+    integral_smul_nnreal_measure, integral_smul_nnreal_measure]
+  rfl
 
 /-- With probability `p` motor one detaches first, otherwise motor two does. In branch `i`
 the motor reattaches with probability `qᵢ`, causing a centered Gaussian displacement of variance
@@ -43,17 +44,21 @@ Sources:
 - Klobusicky, Fricks and Kramer, [§4.3.3–4.4, (57)–(61)](https://arxiv.org/abs/2007.02169).
   The branch variances there are the two reciprocal stiffness ratios divided by four. -/
 noncomputable def reattachmentJumpLaw (p q₁ q₂ : unitInterval) (s₁ s₂ : ℝ≥0) : Measure ℝ :=
-  mix p (mix q₁ (gaussianReal 0 s₁) (Measure.dirac 0))
-    (mix q₂ (gaussianReal 0 s₂) (Measure.dirac 0))
+  unitInterval.toNNReal p •
+      (unitInterval.toNNReal q₁ • gaussianReal 0 s₁ + unitInterval.toNNReal (σ q₁) •
+        Measure.dirac 0) +
+    unitInterval.toNNReal (σ p) •
+      (unitInterval.toNNReal q₂ • gaussianReal 0 s₂ + unitInterval.toNNReal (σ q₂) •
+        Measure.dirac 0)
 
 /-- For first-detachment probability `p`, branch return probabilities `q₁,q₂` in `[0,1]`
 and nonnegative branch variances `s₁,s₂`, the unconditional reattachment jump law has mass one.
 
 Sources:
 - Klobusicky, Fricks and Kramer, [§4.4, (58), (61)](https://arxiv.org/abs/2007.02169). -/
-instance (p q₁ q₂ : unitInterval) (s₁ s₂ : ℝ≥0) :
+instance isProbabilityMeasure_reattachmentJumpLaw (p q₁ q₂ : unitInterval) (s₁ s₂ : ℝ≥0) :
     IsProbabilityMeasure (reattachmentJumpLaw p q₁ q₂ s₁ s₂) := by
-  unfold reattachmentJumpLaw mix
+  unfold reattachmentJumpLaw
   infer_instance
 
 private theorem integrate_jump {f : ℝ → ℝ} (p q₁ q₂ : unitInterval) (s₁ s₂ : ℝ≥0)
@@ -63,7 +68,9 @@ private theorem integrate_jump {f : ℝ → ℝ} (p q₁ q₂ : unitInterval) (s
       p * (q₁ * ∫ x, f x ∂gaussianReal 0 s₁) +
         (1 - (p : ℝ)) * (q₂ * ∫ x, f x ∂gaussianReal 0 s₂) := by
   have hd : Integrable f (Measure.dirac 0) := integrable_dirac (by finiteness)
-  rw [reattachmentJumpLaw, integral_mix p (integrable_mix q₁ h₁ hd) (integrable_mix q₂ h₂ hd),
+  change (∫ x, f x ∂mix p (mix q₁ (gaussianReal 0 s₁) (Measure.dirac 0))
+    (mix q₂ (gaussianReal 0 s₂) (Measure.dirac 0))) = _
+  rw [integral_mix p (integrable_mix q₁ h₁ hd) (integrable_mix q₂ h₂ hd),
     integral_mix q₁ h₁ hd, integral_mix q₂ h₂ hd, integral_dirac, hz]
   ring
 
@@ -87,8 +94,9 @@ theorem reattachmentJump_moments (p q₁ q₂ : unitInterval) (s₁ s₂ : ℝ�
   have hs (s : ℝ≥0) : (∫ x : ℝ, x ^ 2 ∂gaussianReal 0 s) = s := by
     simpa only [variance_eq_integral measurable_id.aemeasurable, id_eq, integral_id_gaussianReal,
       sub_zero] using (variance_id_gaussianReal (μ := 0) (v := s))
-  rw [variance_of_integral_eq_zero measurable_id.aemeasurable h₀,
-    integrate_jump (f := fun x ↦ x ^ 2) p q₁ q₂ s₁ s₂ (hL s₁).integrable_sq
+  rw [variance_of_integral_eq_zero measurable_id.aemeasurable h₀]
+  change (∫ x, x ^ 2 ∂reattachmentJumpLaw p q₁ q₂ s₁ s₂) = _
+  rw [integrate_jump (f := fun x ↦ x ^ 2) p q₁ q₂ s₁ s₂ (hL s₁).integrable_sq
       (hL s₂).integrable_sq (by norm_num), hs, hs]
   ring
 

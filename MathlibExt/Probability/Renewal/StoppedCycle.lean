@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Process.Stopping
 import MathlibExt.Probability.WaldEquation
