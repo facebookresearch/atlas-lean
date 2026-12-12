@@ -9,7 +9,9 @@ $$
 
 One selects the continuous angle by fixing a compatible value at one point, rather than resetting it to a principal angle at every point.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
