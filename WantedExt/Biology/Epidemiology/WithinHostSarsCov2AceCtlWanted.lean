@@ -15,6 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
 
 /-!
 # Wanted: reproduction number and immune-delay Hopf bifurcation in a within-host SARS-CoV-2 model
@@ -33,6 +34,7 @@ critical delay.
 namespace WantedExt.Biology.Epidemiology.WithinHostSarsCov2AceCtlWanted
 
 open Filter Matrix Polynomial
+open MathlibExt.Biology.Epidemiology
 open scoped Topology
 
 /-- Parameters of the within-host SARS-CoV-2 model with ACE2 and a CTL response: the production
@@ -127,6 +129,18 @@ noncomputable def reproductionNumber (P : Params) : ℝ :=
 noncomputable def infectionFree (P : Params) : Fin 5 → ℝ :=
   ![P.lam1 / P.dT, 0, 0, P.lam2 / P.dE, 0]
 
+/-- The new-infection matrix of the next-generation method at the infection-free state, on the
+infected compartments `(I, V)`: infections appear only through the virus, at the rate
+`(1 - ε₁)βλ₁λ₂/(d_T d_E)` of the disease-free target-cell and ACE2 levels. -/
+noncomputable def newInfection (P : Params) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![0, (1 - P.eps1) * P.beta * P.lam1 * P.lam2 / (P.dT * P.dE); 0, 0]
+
+/-- The transition matrix of the next-generation method at the infection-free state, on the
+infected compartments `(I, V)`: infected cells are removed at rate `d_I`, virus is produced at
+rate `(1 - ε₂)m d_I` and removed at rate `d_V`. -/
+noncomputable def transitions (P : Params) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![P.dI, 0; -((1 - P.eps2) * P.m * P.dI), P.dV]
+
 /-- The Jacobian of the delay-free field at a state, as a `5 × 5` matrix. -/
 noncomputable def jacobian (P : Params) (x : Fin 5 → ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   LinearMap.toMatrix' (fderiv ℝ (field P) x).toLinearMap
@@ -156,9 +170,11 @@ noncomputable def charCoeff {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (i : ℕ)
   M.charpoly.coeff (n - i)
 
 /-- The part of the linearization at `e` that acts on the present state, for `τ₁ = 0`: the
-derivative of `x ↦ delayedField P 0 x e e` at `e`. -/
+derivative of `x ↦ delayedField P 0 x x e` at `e`. With no latent delay the latent argument is
+the present state, so the infection term's derivative belongs here; only the immune-delay
+argument is held at `e`. -/
 noncomputable def linPresent (P : Params) (e : Fin 5 → ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
-  LinearMap.toMatrix' (fderiv ℝ (fun x => delayedField P 0 x e e) e).toLinearMap
+  LinearMap.toMatrix' (fderiv ℝ (fun x => delayedField P 0 x x e) e).toLinearMap
 
 /-- The part of the linearization at `e` that acts on the state delayed by `τ₂`, for `τ₁ = 0`:
 the derivative of `z ↦ delayedField P 0 e e z` at `e`. Only the CTL row is nonzero. -/
@@ -195,7 +211,9 @@ with ACE2 and a CTL response.** For admissible parameters, with the model's stat
 `(T, I, V, E, C)` and `R₀ = (1 - ε₁)(1 - ε₂)mβλ₁λ₂/(d_V d_E d_T)`:
 
 * The infection-free state `E₀ = (λ₁/d_T, 0, 0, λ₂/d_E, 0)` is an equilibrium of the delay-free
-  field. For `R₀ < 1` its Jacobian is Hurwitz and `E₀` is locally asymptotically stable; for
+  field, and `R₀` is the next-generation number of the infected compartments `(I, V)` there, the
+  spectral radius of `F𝒱⁻¹` for the new-infection matrix `F` and the transition matrix `𝒱`. For
+  `R₀ < 1` its Jacobian is Hurwitz and `E₀` is locally asymptotically stable; for
   `R₀ > 1` the Jacobian has an eigenvalue of positive real part and `E₀` is not stable.
 * At a CTL-free equilibrium `E₁`, one with `C = 0`, the Jacobian's `C`-row is
   `(0, 0, 0, 0, α\tilde I - d_C)`, so its characteristic polynomial is
@@ -226,11 +244,10 @@ are stated here for the Jacobian being Hurwitz, with the implications to the equ
 stability and instability beside them.
 
 Source: A. N. Chatterjee, T. Abraha, F. Al Basir and D. F. M. Torres, "A model for the dynamics of
-COVID-19 infection transmission in human with latent delay", Research in the Mathematical Sciences
-— *Afrika Matematika* 36 (2025), 15,
+COVID-19 infection transmission in human with latent delay", *Afrika Matematika* 36 (2025), 15,
 [doi:10.1007/s13370-024-01226-0](https://doi.org/10.1007/s13370-024-01226-0); read in the preprint
 [arXiv:2412.12315](https://doi.org/10.48550/arXiv.2412.12315), model (2) of Section 2, the
-reproduction number (10) and Theorems 2, 3 and 4 of Section 3, and Lemma 5 and Theorem 6 of
+reproduction number (4) and Theorems 2, 3 and 4 of Section 3, and Lemma 5 and Theorem 6 of
 Section 4. The source states `R₀` for `ε₁ = ε₂ = 0`; the drug factors are included here, as the
 page records, because the model carries them. The source writes the `C`-row entry of the
 Jacobian at `E₁` as `-d_C`, dropping `α\tilde I`; the condition `α\tilde I < d_C` is stated here
@@ -239,6 +256,7 @@ beyond the Routh–Hurwitz criterion for the characteristic polynomial. -/
 public theorem_wanted withinHost_reproductionNumber_and_immuneDelay_hopf
     (P : Params) (hP : P.Admissible) :
     (field P (infectionFree P) = 0 ∧
+      NextGenerationMatrix.R0 (newInfection P) (transitions P) = reproductionNumber P ∧
       (reproductionNumber P < 1 →
         (jacobian P (infectionFree P)).IsHurwitz ∧
           IsLocallyAsymptoticallyStable P 0 0 (infectionFree P)) ∧
