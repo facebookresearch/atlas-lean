@@ -209014,6 +209014,7 @@
 "WantedExt.Physics.kalman_linearMMSE_optimality": "3e54adc8fb501818",
 "WantedExt.Physics.kelvinPlanck_iff_clausius": "b74da5780a3d6365",
 "WantedExt.Physics.kelvin_circulation_constant": "77f265fdcab32d02",
+"WantedExt.Physics.kelvin_helmholtz_instability": "92d0d27e6c093dea",
 "WantedExt.Physics.kerrChart": "2f33f322873af8d0",
 "WantedExt.Physics.kerrDelta": "9e2c8c876a98b725",
 "WantedExt.Physics.kerrMetric": "d33d1f7ed53efebc",

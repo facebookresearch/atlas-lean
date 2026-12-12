@@ -29818,6 +29818,7 @@
   "WantedExt/Physics/JosephsonPhaseEquationsWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/KalmanLinearMMSEWanted": {"to": "Physics/classical-mechanics", "title": "Robot estimation and SLAM"},
   "WantedExt/Physics/KelvinCirculationWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
+  "WantedExt/Physics/KelvinHelmholtzWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/KelvinPlanckClausiusWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Macroscopic second law, Legendre potentials and Maxwell relations"},
   "WantedExt/Physics/KerrMetricWanted": {"to": "Physics/physical-cosmology", "title": "Rotating black holes"},
   "WantedExt/Physics/LarmorTheoremWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},

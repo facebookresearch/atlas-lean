@@ -32,14 +32,6 @@ Fix a wavenumber $k > 0$ and $\omega \in \mathbb C$, and write $E = e^{i(kx - \o
 
     $$(U_1 - U_2)^2 > \frac{2(\rho_1 + \rho_2)}{\rho_1\rho_2}\sqrt{\gamma g(\rho_2 - \rho_1)} .$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Decay away from the interface forces the $z$-dependence $e^{\mp kz}$ of the two potentials. The kinematic conditions give $kA_1 = i(\omega - kU_1)\eta_0$ and $kA_2 = -i(\omega - kU_2)\eta_0$, and substituting them into the pressure condition gives the quadratic of item 1, which is equivalent to
