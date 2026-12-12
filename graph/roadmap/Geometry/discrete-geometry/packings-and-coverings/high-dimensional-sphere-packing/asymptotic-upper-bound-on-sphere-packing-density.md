@@ -15,7 +15,7 @@ Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their extrapolation
 ## Proof depends on
 
 - [Full Cohn–Elkies linear-programming bound](full-cohn-elkies-linear-program.md)
-- [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound.md)
+- [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound-statement.md)
 
 ## Sources
 
