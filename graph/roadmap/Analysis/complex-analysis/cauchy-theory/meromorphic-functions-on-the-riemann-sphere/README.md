@@ -1,5 +1,7 @@
 # Meromorphic functions on the Riemann sphere
 
+- [Complex reciprocation on circles and the sphere](complex-reciprocation-on-circles-and-the-sphere/README.md)
+
 ## Orders of polynomials and rational functions
 
 - [Meromorphic Order At eval](meromorphic-order-at-eval.md)
