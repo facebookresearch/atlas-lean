@@ -26,7 +26,6 @@ Here $J$ bounds the shift in $n$ and $I$ the shifts in the summation indices, as
 ## Proof depends on
 
 - [Multivariate proper hypergeometric term](multivariate-proper-hypergeometric-term.md)
-- [Sister Celine's theorem on k-free recurrences for proper hypergeometric terms](../../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md)
 
 ## Expansion
 

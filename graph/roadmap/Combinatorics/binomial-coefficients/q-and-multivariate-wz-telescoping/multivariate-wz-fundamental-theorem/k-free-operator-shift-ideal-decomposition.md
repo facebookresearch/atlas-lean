@@ -28,7 +28,7 @@ $$
 
 where $\Delta_{k_r} G(n, \mathbf{k}) = G(n, \dots, k_r + 1, \dots) - G(n, \mathbf{k})$, whenever $P$ annihilates $F$ on the domain in question. The operator $L$ is $\mathbf{k}$-free, and the mates $-Q_r F$ are the telescoping certificates.
 
-The decomposition is the substitution $S_{k_r} = 1 + (S_{k_r} - 1)$ followed by expansion, which is legitimate because the $S_{k_r}$ are central: with the coefficients on the left, every term $a(n) S_n^{j} \prod_r S_{k_r}^{e_r}$ contributes $a(n) S_n^{j}$ and a remainder factoring through some $S_{k_r} - 1$ on the left. It does not by itself give a *nonzero* $L$; the degenerate case $P(n, S_n, \mathbf{1}) = 0$ is what the fundamental theorem must rule out, by reducing to an annihilating operator of minimal order.
+The decomposition is the substitution $S_{k_r} = 1 + (S_{k_r} - 1)$ followed by expansion, which is legitimate because the $S_{k_r}$ are central: with the coefficients on the left, every term $a(n) S_n^{j} \prod_r S_{k_r}^{e_r}$ contributes $a(n) S_n^{j}$ and a remainder factoring through some $S_{k_r} - 1$ on the left. It does not by itself give a *nonzero* $L$; the degenerate case $P(n, S_n, \mathbf{1}) = 0$ is what the fundamental theorem must rule out. For $d = 1$ an annihilating operator of minimal order in $S_k$ does that (*A = B*, Theorem 6.2.1); for $d \ge 2$ minimality is not enough, and the [fundamental theorem](multivariate-wz-fundamental-theorem.md) records the step that is still missing.
 
 ## Depends on
 
@@ -40,9 +40,9 @@ This is an identity in the algebra of shift operators.
 
 ## Expansion
 
-State the decomposition in the operator algebra first and the consequence for an annihilated $F$ second, since the second needs $P F = 0$ only on the set where the shifted values are defined. Keep the degenerate case $P(n, S_n, \mathbf{1}) = 0$ out of this page: it belongs to the fundamental theorem, which removes it by passing to an annihilating operator whose order in the summation shifts is minimal.
+State the decomposition in the operator algebra first and the consequence for an annihilated $F$ second, since the second needs $P F = 0$ only on the set where the shifted values are defined. Keep the degenerate case $P(n, S_n, \mathbf{1}) = 0$ out of this page: it belongs to the fundamental theorem, which removes it by minimality for $d = 1$ and, for $d \ge 2$, by a step that page still records as missing.
 
 ## Sources
 
 - H. S. Wilf and D. Zeilberger, "An algorithmic proof theory for hypergeometric (ordinary and '$q$') multisum/integral identities," *Invent. Math.* 108 (1992), 575–633 (§4, the passage from a $\mathbf{k}$-free recurrence to a telescoped identity), <https://doi.org/10.1007/BF02100618>.
-- M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), §4.5 and §6.3 (creative telescoping from a $k$-free recurrence), <https://www2.math.upenn.edu/~wilf/AeqB.html>.
+- M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), §6.2, Theorem 6.2.1 with its proof, including the decomposition $P(N, n, K) = P(N, n, 1) + (1 - K)Q$ of display (6.2.2), and §4.5 (the multivariate setting), <https://www2.math.upenn.edu/~wilf/AeqB.html>.
