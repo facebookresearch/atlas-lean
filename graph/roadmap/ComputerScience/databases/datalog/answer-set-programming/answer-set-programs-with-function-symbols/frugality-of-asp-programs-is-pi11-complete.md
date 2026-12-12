@@ -12,7 +12,6 @@ Deciding whether a normal program with function symbols has only finite answer s
 
 ## Proof depends on
 
-- [The search for an answer set by a recurrent run](consistency-reductions/answer-set-search.md)
 - [Start-state recurrence on empty input](consistency-reductions/start-state-recurrence.md)
 - [Hardness of recurring tiling](consistency-reductions/recurring-tiling-hardness.md)
 - [The program of a tiling system](consistency-reductions/tiling-program.md)
@@ -20,7 +19,7 @@ Deciding whether a normal program with function symbols has only finite answer s
 
 ## Expansion
 
-*Membership.* Modify the machine $\mathcal M_P$ from the consistency proof so that it halts, instead of looping, when it reaches a finite answer set. Then $P$ is frugal iff the modified machine has no run on the empty word that visits its start state infinitely often, a $\Pi^1_1$ property.
+*Membership.* The source proposes halting, instead of looping, when the search reaches a finite answer set. To use the complement of the [start-state recurrence bound](consistency-reductions/start-state-recurrence.md), supply a source-verified construction whose recurrent runs characterize the existence of an infinite answer set. Changing the finite-answer-set branch alone does not settle this obligation.
 
 *Hardness.* The program $P_{\mathfrak T}$ built from a tiling system in the consistency proof has an infinite answer set (so is not frugal) if $\mathfrak T$ has a recurring solution, and no answer set at all (so is frugal) otherwise. Hence frugality is $\Pi^1_1$-hard.
 
