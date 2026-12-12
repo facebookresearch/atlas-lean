@@ -19,7 +19,7 @@ For example, independent fair assignments satisfy each nonempty MAX SAT clause w
 
 A [polynomial-time approximation scheme](../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-ptas.md) provides guarantees arbitrarily close to exact optimization rather than one fixed ratio. For one fixed unary precision $k$, the [fixed-precision equivalence](approx-at-iff-is-max-approximation.md) identifies `ApproxAt` at a rational threshold $0<\alpha\le1$ with the deterministic maximization guarantee for $x\mapsto A(x,1^k)$, provided this specialized solver is polynomial time. It does not characterize `IsPTAS`, which additionally requires NPO and a polynomial-time pair-input solver for every $k\ge1$, possibly a different solver at each $k$. Its schedule $1-1/k$ gives a positive threshold for $k\ge2$, but is $0$ at $k=1$ and is then outside the equivalence.
 
-- [Integrality gaps of linear programming relaxations](lp-based-approximation/integrality-gaps-of-linear-programming.md)
+- [Integrality gaps of linear programming relaxations](lp-based-approximation/integrality-gap-of-an-lp-relaxation.md)
 
 ## Sources
 
