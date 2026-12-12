@@ -14,7 +14,7 @@ would be normal to $\Gamma_g$ for every solution $g$ of $E_i$. Hence every rank-
 
 ## Depends on
 
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
+- [Independent systems of constant-free word equations](../independent-systems-of-word-equations.md)
 - [Linear rank of a word morphism](linear-rank-of-word-morphisms.md)
 - [Strongly independent systems of word equations](strongly-independent-systems-of-word-equations.md)
 

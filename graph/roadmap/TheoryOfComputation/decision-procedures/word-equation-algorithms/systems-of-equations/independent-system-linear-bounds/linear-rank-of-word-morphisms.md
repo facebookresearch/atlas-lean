@@ -12,7 +12,7 @@ Write $G_h=\{\gamma(h)_1,\dots,\gamma(h)_k\}$ and let $\Gamma_h$ be its rational
 
 ## Depends on
 
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
+- [Independent systems of constant-free word equations](../independent-systems-of-word-equations.md)
 
 ## Proof depends on
 

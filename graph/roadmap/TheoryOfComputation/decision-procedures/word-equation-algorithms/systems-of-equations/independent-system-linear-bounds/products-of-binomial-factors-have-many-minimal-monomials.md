@@ -14,7 +14,7 @@ $$
 q=\sum_{j\in J}e_j\mathbf{X}^{\alpha_j}
 $$
 
-with $e_j\in\{1,-1\}$ and $\alpha_j\ne\alpha_{j'}$ whenever $e_j\ne e_{j'}$. Then $p$ contains at least $k+1$ minimal monomials.
+where $J$ is nonempty (equivalently, $q\ne0$), $e_j\in\{1,-1\}$, and $\alpha_j\ne\alpha_{j'}$ whenever $e_j\ne e_{j'}$. Then $p$ contains at least $k+1$ minimal monomials.
 
 ## Depends on
 

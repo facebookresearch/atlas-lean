@@ -8,7 +8,7 @@ Every strongly independent system is independent.
 
 ## Depends on
 
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
+- [Independent systems of constant-free word equations](../independent-systems-of-word-equations.md)
 - [Linear rank of a word morphism](linear-rank-of-word-morphisms.md)
 
 ## Proof depends on

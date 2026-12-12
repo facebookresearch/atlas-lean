@@ -27,7 +27,7 @@ For a morphism $h:\Xi^*\to\Sigma^*$, put $L(h)=(|h(x_1)|,\dots,|h(x_n)|)$ and $P
 
 ## Depends on
 
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
+- [Independent systems of constant-free word equations](../independent-systems-of-word-equations.md)
 
 ## Proof depends on
 

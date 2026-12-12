@@ -6,7 +6,7 @@ Let $T$ be a system of equations and let $h$ and $h'$ be solutions of $T$. The s
 
 ## Depends on
 
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
+- [Independent systems of constant-free word equations](../independent-systems-of-word-equations.md)
 
 ## Proof depends on
 

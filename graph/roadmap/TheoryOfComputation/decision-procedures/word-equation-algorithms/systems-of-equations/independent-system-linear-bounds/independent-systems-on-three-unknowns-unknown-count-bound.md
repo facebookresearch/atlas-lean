@@ -8,15 +8,17 @@ $$
 m\le2(|E_1|_x+|E_1|_y)+1.
 $$
 
-Here $|E|_x=|uv|_x$ for $E=(u,v)$. For $m=1$ the bound is immediate; for $m\ge2$ the proof uses the pages below.
+Here $|E|_x=|uv|_x$ for $E=(u,v)$. For $m=1$ the bound is immediate. For $m\ge2$, the balance theorem makes every equation in $T$ balanced. A periodic morphism $h(x)=t^{e_x}$ solves every balanced equation because the total exponent of $t$ is the same on both sides. Hence each independence witness is nonperiodic; its principal divisor still distinguishes the omitted equation and has linear rank $2$, so $T$ is strongly independent. The principal divisor of the common nonperiodic solution likewise supplies the common rank-$2$ solution used by the bound.
 
 ## Depends on
 
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
+- [Independent systems of constant-free word equations](../independent-systems-of-word-equations.md)
 
 ## Proof depends on
 
-- [Independent nonperiodic systems on three unknowns are strongly independent](independent-nonperiodic-systems-are-strongly-independent.md)
+- [Independent nonperiodic systems on three unknowns are balanced](independent-nonperiodic-systems-are-balanced.md)
+- [Principal-solution factorization and the defect effect](principal-solution-factorization-and-defect.md)
+- [Strongly independent systems of word equations](strongly-independent-systems-of-word-equations.md)
 - [Strongly independent systems with a rank-n-minus-one solution are balanced](strongly-independent-systems-are-balanced.md)
 - [Strongly independent systems are linearly bounded](strongly-independent-systems-are-linearly-bounded.md)
 - [Minors of balanced three-variable equations share one factor](minors-of-balanced-three-variable-equations.md)

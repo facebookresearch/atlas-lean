@@ -18,7 +18,7 @@ In particular, if one of these minors is nonzero, then all three are nonzero.
 
 ## Depends on
 
-- [Independent systems of constant-free word equations](independent-systems-of-word-equations.md)
+- [Independent systems of constant-free word equations](../independent-systems-of-word-equations.md)
 - [Polynomial data of a word equation](word-equation-polynomial-data.md)
 
 ## Proof depends on
