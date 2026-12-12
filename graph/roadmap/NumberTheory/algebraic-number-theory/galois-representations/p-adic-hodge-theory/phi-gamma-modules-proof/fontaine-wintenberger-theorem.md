@@ -10,6 +10,7 @@ This node is still to be broken down. Let $K_0$, $\bar K$, $R$, $\pi$, $K_0^{\ma
 
 ## Proof depends on
 
+- [Totally ramified layers of the cyclotomic tower after a finite extension](totally-ramified-cyclotomic-layers.md), for the reduction in the proof of the degree formula (item 3 under Expansion)
 - the steps listed under Expansion
 
 ## Expansion
@@ -18,7 +19,7 @@ A good expansion states and links the steps of Brinon–Conrad's proof through n
 
 1. the perfect norm field $\operatorname{Frac}(R_L)$ of an extension $L$ of $K_0$ inside $\bar K$, and the invariants $R^H = R_L$ and $\operatorname{Frac}(R)^H = \operatorname{Frac}(R_L)$ for a closed subgroup $H$ of $G_{K_0}$ with fixed field $L$ (§13.2, Definition 13.2.3 and Proposition 13.2.4, p. 207);
 2. the imperfect norm field $E_M$ of a finite extension $M$ of $K_0^{\mathrm{cyc}}$, with $E_{K_0^{\mathrm{cyc}}} = E_0$, and the density of the subring of $p$-power roots of elements of its valuation ring in $R_M$ (§13.3, Proposition 13.3.11, p. 215), with Corollary 13.3.12 (p. 216): an element of $\operatorname{Gal}(M'/M)$ acting trivially on $R_{M'}$ is trivial;
-3. the degree $[E_{M'} : E_M] = [M' : M]$ for a finite tower $M'/M/K_0^{\mathrm{cyc}}$ (§13.4, Proposition 13.4.1, p. 216), whose proof reduces to the case where the layers $L_n/L$ of the tower are totally ramified;
+3. the degree $[E_{M'} : E_M] = [M' : M]$ for a finite tower $M'/M/K_0^{\mathrm{cyc}}$ (§13.4, Proposition 13.4.1, p. 216), whose proof first arranges, by the page linked above, that the layers $L_n/L$ of the tower are totally ramified;
 4. the identification of $\operatorname{Gal}(M'/M)$ with $\operatorname{Aut}(E_{M'}/E_M)$ for a finite Galois tower (Proposition 13.4.2, p. 217);
 5. the essential surjectivity: every finite separable extension of $E_M$ inside $\operatorname{Frac} R$ is $E_{M'}$ for a finite extension $M'/M$ inside $\bar K$ (Proposition 13.4.4, pp. 218–219);
 6. the equivalence of Galois categories $M \mapsto E_M$ between finite extensions of $K_0^{\mathrm{cyc}}$ inside $\bar K$ and finite separable extensions of $E_0$ inside $\operatorname{Frac} R$ (Theorem 13.4.3, p. 218), and its consequences that the union of the $E_M$ is the separable closure $E_0^s$ of $E_0$ in $\operatorname{Frac} R$ and that $H_{K_0}$, acting on it, maps isomorphically onto $\operatorname{Gal}(E_0^s/E_0)$ (§13.5, proof of Lemma 13.5.7, p. 224);

@@ -6,6 +6,7 @@ The steps of item 1 of [(φ, Γ)-modules and p-adic differential equations](../p
 - [The invariants of R under the Galois group of the cyclotomic extension of K_0](h-invariants-of-r-for-the-cyclotomic-tower.md)
 - [Galois conjugates of uniformizers along the cyclotomic tower](conjugates-of-uniformizers-along-the-cyclotomic-tower.md)
 - [No separable extension inside the completed perfect closure](no-separable-extension-in-the-completed-perfect-closure.md)
+- [Totally ramified layers of the cyclotomic tower after a finite extension](totally-ramified-cyclotomic-layers.md)
 - [The Fontaine–Wintenberger theorem for the cyclotomic tower](fontaine-wintenberger-theorem.md)
 - [Unramified lifts of finite separable extensions of k((π))](unramified-lifts-of-separable-extensions-of-e0.md)
 - [The field ℰ_K and its Galois group H_K](the-field-e-k-of-the-cyclotomic-tower.md)
