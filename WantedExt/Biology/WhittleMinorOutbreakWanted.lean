@@ -79,8 +79,10 @@ below threshold `1` is locally attracting and stable. Stability and instability 
 one-dimensional inward and outward sign criteria for the continuous-time equation
 `u' = (β + γ) * (f u - u)` of Allen's Appendix B, Eq. B.4, with neighborhoods relative to
 `[0, 1]`. Its vector field is a polynomial, so these criteria express stability with local
-attraction and local repulsion, respectively. These are branching-approximation probabilities,
-not finite-SIR extinction.
+attraction and local repulsion, respectively. Allen's Section 3.3 and Appendix B show that `1`
+(for `R₀ < 1`) and `1 / R₀` (for `R₀ > 1`) are the stable steady states of that equation; the
+source does not prove that `1` is unstable for `R₀ > 1`. These are branching-approximation
+probabilities, not finite-SIR extinction.
 
 Sources: L. J. S. Allen, "A primer on stochastic epidemic models: Formulation, numerical
 simulation, and analysis", Infectious Disease Modelling 2(2) (2017), 128–142, Sections 3.3–3.4,
