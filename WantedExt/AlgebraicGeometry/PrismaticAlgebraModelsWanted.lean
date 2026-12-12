@@ -70,10 +70,6 @@ public def_wanted algebraHypermodel
     (X : FormalScheme p P.ring P.ideal) [HasDerivedSections p P X]
     (O : StructuralAlgebra p P X) : Hypermodel p P X O
 
-/-- Assemble the actual cosimplicial cup, scalar unit and Koszul commutativity homotopy. -/
-public def_wanted cosimplicialAlgebra
-    (A : Type) [CommRing A] (F : AlgebraDiagram A) : AlgebraAssembly F
-
 @[deprecated MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange.coefficientAlgebraMap
   (since := "2026-12-03")]
 alias coefficientAlgebraMap :=
