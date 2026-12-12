@@ -31,7 +31,7 @@ Elementary counting estimates on the colorings of a finite set `S`, encoded as t
 
 @[expose] public section
 
-namespace MathlibExt.Analysis.FlatLittlewood
+namespace MathlibExt.Combinatorics.Discrepancy
 
 open Real Finset
 open scoped symmDiff
@@ -226,4 +226,4 @@ theorem card_symmDiff_lt_le (S T₀ : Finset β) (hT₀ : T₀ ⊆ S) (r : ℝ) 
       ≤ #{D ∈ S.powerset | (#D : ℝ) < r} := by exact_mod_cast h1
     _ ≤ _ := h2
 
-end MathlibExt.Analysis.FlatLittlewood
+end MathlibExt.Combinatorics.Discrepancy

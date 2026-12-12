@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Discrepancy.FullColoring
+public import MathlibExt.Combinatorics.Discrepancy.FullColoring
 
 /-!
 # Linear discrepancy with weights
@@ -26,7 +26,7 @@ form a geometric series.
 
 @[expose] public section
 
-namespace MathlibExt.Analysis.FlatLittlewood
+namespace MathlibExt.Combinatorics.Discrepancy
 
 open Real Finset
 
@@ -124,7 +124,7 @@ private theorem round_levels {β ι : Type*} [Fintype β] (u : ι → β → ℝ
 $v_j \in \mathbb{R}^n$ be finitely many vectors, $x_0 \in [-1, 1]^n$ and $c_j \ge 0$ with
 $\sum_j e^{-c_j^2/16384} \le n/96$. Then some $x \in \{-1, 1\}^n$ has
 $|\langle x - x_0, v_j\rangle| \le (c_j + 4354)\sqrt n \max_i |v_{j,i}|$ for every $j$. -/
-theorem exists_sign_vector_abs_sum_sub_le (n : ℕ) (ι : Type*) [Fintype ι] (v : ι → Fin n → ℝ)
+theorem exists_sign_vector_abs_sum_sub_le {n : ℕ} {ι : Type*} [Fintype ι] (v : ι → Fin n → ℝ)
     (c : ι → ℝ) (x₀ : Fin n → ℝ) (hc : ∀ j, 0 ≤ c j) (hx₀ : ∀ i, |x₀ i| ≤ 1)
     (hsum : ∑ j, exp (-(c j) ^ 2 / 16384) ≤ n / 96) :
     ∃ x : Fin n → ℝ, (∀ i, x i = 1 ∨ x i = -1) ∧
@@ -227,4 +227,4 @@ theorem exists_sign_vector_abs_sum_sub_le (n : ℕ) (ι : Type*) [Fintype ι] (v
     rw [← hMj]
     exact hmain
 
-end MathlibExt.Analysis.FlatLittlewood
+end MathlibExt.Combinatorics.Discrepancy

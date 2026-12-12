@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.RudinShapiro
-public import MathlibExt.Analysis.FlatLittlewood.DividedDifference
+public import MathlibExt.Analysis.Calculus.DividedDifference
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
@@ -40,6 +40,7 @@ namespace MathlibExt.Analysis.FlatLittlewood
 
 open Finset
 open Complex (I)
+open MathlibExt.Analysis.Calculus.DividedDifference
 
 /-- **Block offset.** $T = 2^{t+10}$. -/
 def rsShift (t : ℕ) : ℕ := 2 ^ (t + 10)

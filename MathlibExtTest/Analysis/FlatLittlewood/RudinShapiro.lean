@@ -10,7 +10,7 @@ module
 import Mathlib.Algebra.Polynomial.Degree.Operations
 import Mathlib.Tactic.IntervalCases
 import MathlibExt.Analysis.FlatLittlewood.Defs
-import MathlibExt.Analysis.FlatLittlewood.Discrepancy
+import MathlibExt.Combinatorics.Discrepancy.LinearDiscrepancy
 import MathlibExt.Analysis.FlatLittlewood.RudinShapiro
 import MathlibExt.Analysis.FlatLittlewoodPoly
 

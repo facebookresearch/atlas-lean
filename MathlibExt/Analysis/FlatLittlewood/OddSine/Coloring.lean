@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.Defs
-public import MathlibExt.Analysis.FlatLittlewood.Discrepancy
+public import MathlibExt.Combinatorics.Discrepancy.LinearDiscrepancy
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -27,6 +27,7 @@ in $[-1, 1]$, provided the family has at most $\gamma n$ intervals for a small $
 namespace MathlibExt.Analysis.FlatLittlewood
 
 open Real Finset
+open MathlibExt.Combinatorics.Discrepancy
 
 /-- **Signing the bad intervals (Balister et al., Lemma 5.3).** For every $K > 0$ there is
 $\gamma \in (0, 1/1000]$ such that every bad family of at most $\gamma n$ intervals
@@ -85,7 +86,7 @@ theorem exists_signs_small {K : ℝ} (hK : 0 < K) :
     rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     calc (n : ℝ) * Real.exp (-c ^ 2 / A) ≤ n * y⁻¹ := mul_le_mul_of_nonneg_left hexp hnpos.le
       _ = F.N / B := by rw [hy]; field_simp
-  obtain ⟨α, hα, hb⟩ := exists_sign_vector_abs_sum_sub_le F.N (Fin n) v (fun _ => c) (fun _ => 0)
+  obtain ⟨α, hα, hb⟩ := exists_sign_vector_abs_sum_sub_le v (fun _ => c) (fun _ => 0)
     (fun _ => Real.sqrt_nonneg _) (fun _ => by simp) hsum
   refine ⟨α, hα, fun j => ?_⟩
   -- the size of the constraint vectors

@@ -27,7 +27,7 @@ which vanishes at the nodes.
 
 @[expose] public section
 
-namespace MathlibExt.Analysis.FlatLittlewood
+namespace MathlibExt.Analysis.Calculus.DividedDifference
 
 open Polynomial
 
@@ -115,4 +115,4 @@ theorem exists_iteratedDeriv_eq_factorial_mul_sum_div_prod {k : ℕ} {f : ℝ �
   simp only [eval_C] at h0
   linarith
 
-end MathlibExt.Analysis.FlatLittlewood
+end MathlibExt.Analysis.Calculus.DividedDifference
