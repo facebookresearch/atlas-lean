@@ -14,13 +14,14 @@ The function $q$ is holomorphic and $r$ is a polynomial in $w$ of degree at most
 
 - [Is Weierstrass Polynomial](../weierstrass-preparation-theorem/is-weierstrass-polynomial.md): the last coordinate is the polynomial variable.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): polynomial degree in the last coordinate allows the coefficients to be functions of the remaining coordinates.
-- [Curve Integral circle Path](../../cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md): both integrals use the same positive circle orientation.
+- [Cauchy-type integral of a continuous density](../../cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md): the quotient uses the boundary density $f(z',\zeta)/P(z',\zeta)$ on the counterclockwise circle, with normalization $1/(2\pi i)$.
 
 ## Proof depends on
 
 - [The divided differences of a holomorphic function are holomorphic](../../cauchy-theory/isolated-singularities/differentiable-on-iterate-dslope.md): at fixed $z'$, subtract the value $f(z',w)$ from the numerator of its Cauchy kernel to obtain a holomorphic divided difference in $\zeta$.
 - [Circle integrals of functions with simple poles](../../cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): the Cauchy integral for $f$ on each slice therefore gives $f(z',w)$. Subtracting $P(z',w)q(z',w)$ from it gives the second integral, without any division by $P(z',w)$.
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): for each positive exponent $j$, $(\zeta^j-w^j)/(\zeta-w)=\sum_{s=0}^{j-1}\zeta^{j-1-s}w^s$. Apply this to each term of $P$ and integrate the resulting finite sum coefficient by coefficient. Some coefficients may vanish.
+- [Holomorphic functions of several variables are continuously differentiable](../regularity-of-holomorphic-functions-of-several-v/cont-diff-on-one-of-differentiable-on-pi.md): $f$ and the coefficients of $P$ are continuously differentiable. With $\zeta=\gamma(\theta)$ on the circle, the resulting integrands, including $\gamma'(\theta)$, are jointly real $C^1$ locally in the parameters and along the whole angular interval.
 - [Parameter derivative of a fixed-interval integral](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): parametrize the circle by its angle. Near each interior evaluation point the boundary denominators stay away from zero, so the integrands and their parameter derivatives are continuous there. Differentiation under the integral gives a complex-linear parameter derivative for the quotient and for each coefficient of the remainder.
 - [Weierstrass division theorem, uniqueness](weierstrass-division-unique.md): the identity and strict degree bound identify the two functions with the division quotient and remainder.
 
