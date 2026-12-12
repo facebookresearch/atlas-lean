@@ -80,7 +80,13 @@ stated on `Ω` itself, not on `P1`, which is only isomorphic to it: maps
 `conj disj impl : Ω ⊗ Ω ⟶ Ω` and `neg : Ω ⟶ Ω` such that, for all `f g : T ⟶ Ω`, the subobject of
 `T` classified by `lift f g ≫ conj` is the meet of those classified by `f` and `g`, and likewise
 for join and implication, while `f ≫ neg` classifies the complement. Finally `fls : Ω₀ ⟶ Ω`
-(false) classifies `0 ↣ Ω₀` for every initial object `0`, and `neg` classifies `fls`. -/
+(false) classifies `0 ↣ Ω₀` for every initial object `0`, and `neg` classifies `fls`.
+
+Source: S. Mac Lane and I. Moerdijk, *Sheaves in Geometry and Logic: A First Introduction to Topos
+Theory*, Universitext, Springer, 1992,
+[doi:10.1007/978-1-4612-0927-0](https://doi.org/10.1007/978-1-4612-0927-0), §IV.8, Theorem 1
+(External) and Theorem 1 (Internal), and (14)–(16) for $\mathrm{false}$ and $\neg$ (as cited on
+the page). -/
 theorem_wanted subobject_heytingAlgebra :
     ∃ H : ∀ A : E, HeytingAlgebra (Subobject A),
       (∀ (A : E) (S S' : Subobject A), @LE.le _ (H A).toLE S S' ↔ S ≤ S') ∧
