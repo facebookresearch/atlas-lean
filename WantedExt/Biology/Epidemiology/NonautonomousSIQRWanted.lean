@@ -42,7 +42,6 @@ version was not compared.
 open Filter Set
 open scoped Topology
 
-
 namespace WantedExt.Biology.Epidemiology.NonautonomousSIQRWanted
 
 /-- A solution of the nonautonomous SIQR model with general incidence `φ` on `[0, ∞)`:
@@ -181,7 +180,8 @@ equation with `x(0) > 0` and any `λ > 0`, put `R_p(λ) = exp (r_p(λ))` and
 
 1. if `R_p(λ) > 1` for some `λ > 0`, the infectives are permanent;
 2. if `R_e(λ) < 1` for some `λ > 0`, the infectives go extinct and every disease-free solution
-   `(x(t), 0, 0, 0)` is globally attractive. 
+   `(x(t), 0, 0, 0)` is globally attractive.
+
 Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
 *Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
 read in arXiv:1205.5740v3, Lemma 1(2) and Theorem 1. -/
@@ -205,7 +205,8 @@ with `limsup`: the infectives are permanent if `R_p^AUT > 1` and go extinct, wit
 disease-free solution globally attractive, if `R_e^AUT < 1`. For mass-action incidence
 `φ₀ = β S I` both thresholds equal `β Λ / (d (γ + σ + d + α₁))`, and for standard incidence
 `β S I / (S + I + Q + R)` and quarantine-adjusted incidence `β S I / (S + I + R)` both equal
-`β / (γ + σ + d + α₁)`. 
+`β / (γ + σ + d + α₁)`.
+
 Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
 *Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
 read in arXiv:1205.5740v3, Theorem 2, with Theorems 6 and 7 for the three incidences. -/
@@ -236,7 +237,8 @@ theorem_wanted nonautonomous_siqr_autonomous
 constants and `φ(t, S, R, Q, I) → φ₀(S, R, Q, I)` for every state, with `φ₀` continuous, the
 right-hand sides converging uniformly on every compact subset of `[0, ∞)⁴` and `rhs t` and
 `rhsConst` locally Lipschitz in the state, then the autonomous thresholds of the limit system
-decide permanence and extinction. 
+decide permanence and extinction.
+
 Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
 *Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
 read in arXiv:1205.5740v3, Theorem 4. -/
@@ -265,7 +267,8 @@ theorem_wanted nonautonomous_siqr_asymptotically_autonomous
 rates and the incidence are `T`-periodic, the infectives are permanent when
 `(1/T) ∫_0^T liminf_{δ → 0} φ(s, Λ/d, 0, 0, δ)/δ ds > γ̄ + σ̄ + d + ᾱ₁`, and go extinct, with
 every disease-free solution globally attractive, when the same inequality with `limsup` is
-reversed, where `f̄ = (1/T) ∫_0^T f`. 
+reversed, where `f̄ = (1/T) ∫_0^T f`.
+
 Source: C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
 *Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991, doi:10.1002/mma.2950;
 read in arXiv:1205.5740v3, Theorem 5. -/
