@@ -8,9 +8,9 @@ Let $T > 0$ and rescale space-time diffusively on the unit 2D torus $\mathbb{T}^
 
 1. *(2D AKPZ, Cannizzaro–Erhard–Toninelli 2023.)* As $\varepsilon \downarrow 0$, the stationary weakly coupled 2D AKPZ height field $h^\varepsilon$ converges in law in $C([0, T], \mathcal{D}'(\mathbb{T}^2))$ to the unique stationary Gaussian solution of the renormalized linear stochastic heat equation
 
-$$
-\partial_t h = \frac{\nu_{\mathrm{eff}}}{2}\, \Delta h + \sqrt{\nu_{\mathrm{eff}}}\, \xi, \qquad \nu_{\mathrm{eff}} := \sqrt{1 + \frac{2 \hat{\lambda}^2}{\pi}},
-$$
+    $$
+    \partial_t h = \frac{\nu_{\mathrm{eff}}}{2}\, \Delta h + \sqrt{\nu_{\mathrm{eff}}}\, \xi, \qquad \nu_{\mathrm{eff}} := \sqrt{1 + \frac{2 \hat{\lambda}^2}{\pi}},
+    $$
 
 and the bulk diffusivity converges to $\nu_{\mathrm{eff}}$.
 2. *(2D conservative SBE, Cannizzaro–Gubinelli–Toninelli 2024.)* For $\mathfrak{w} \in \mathbb{R}^2 \setminus \{0\}$ (absorbing the weak-coupling constant into $\mathfrak{w}$), as $\varepsilon \downarrow 0$ the stationary weakly coupled 2D SBE $\eta^\varepsilon$ converges in law in $C([0, T], \mathcal{S}'(\mathbb{T}^2))$ to the unique stationary Gaussian solution of the anisotropic linear stochastic heat equation
@@ -35,7 +35,7 @@ preserving the spatial white-noise invariant measure.
 ## Proof depends on
 
 - [Weak-coupling Gaussian scaling limit of the 2D anisotropic KPZ equation](weak-coupling-limit-of-2d-akpz.md), the first assertion.
-- [Weak-coupling Gaussian scaling limit of the conservative stochastic Burgers equation](weak-coupling-limit-of-conservative-stochastic-burgers.md), the second, specialized to $d=2$.
+- [Weak-coupling Gaussian scaling limit of the conservative stochastic Burgers equation](weak-coupling-limit-of-conservative-stochastic-burgers.md), which states the second source's theorem in that source's own normalization.
 
 ## Sources
 
