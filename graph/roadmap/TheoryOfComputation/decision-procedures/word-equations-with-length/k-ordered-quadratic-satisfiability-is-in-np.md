@@ -2,7 +2,7 @@
 
 For every fixed $k \ge 1$, deciding whether a given $k$-ordered quadratic word equation has a solution belongs to NP.
 
-The instance is a [$k$-ordered quadratic word equation](k-ordered-quadratic-word-equations.md) $\alpha=\beta$ written explicitly over variables and terminal symbols. The parameter $k$ is fixed outside the input. There are no auxiliary length constraints or regular constraints. A solution maps variables to possibly empty words over the terminal alphabet, fixes the terminal symbols, and makes the two sides equal.
+The instance consists of a terminal alphabet and a [$k$-ordered quadratic word equation](k-ordered-quadratic-word-equations.md) $\alpha=\beta$ written explicitly over variables and that alphabet. The parameter $k$ is fixed outside the input. There are no auxiliary length constraints or regular constraints. A solution maps variables to possibly empty words over the terminal alphabet, fixes the terminal symbols, and makes the two sides equal.
 
 ## Depends on
 

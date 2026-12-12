@@ -2,7 +2,7 @@
 
 For every fixed $k \ge 1$, deciding whether a given $k$-ordered quadratic word equation has a solution is NP-complete.
 
-The input is the explicitly written equation $\alpha=\beta$ over variables and terminal symbols; $k$ is fixed outside the input, variables may be mapped to the empty word, and no length constraints or regular constraints are present. The NP-hard instances used by the cited reduction have nonempty sides and use the four terminal symbols $a,b,c,\#$.
+The input consists of a terminal alphabet and the explicitly written equation $\alpha=\beta$ over variables and that alphabet; $k$ is fixed outside the input, variables may be mapped to the empty word, and no length constraints or regular constraints are present.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ Membership in NP is the preceding page.
 
 For hardness, Day, Manea and Nowotka reduce the strongly NP-complete problem 3-PARTITION to REWRITING WITH PROGRAMMED RULES and then reduce that problem to satisfiability of regular-ordered equations. The equations produced by the second reduction contain exactly the same variables, each once on each side and in the same order. Cutting both sides just after each variable, with the final pair of blocks also containing the trailing constants, gives one pair of blocks per variable. Each pair uses only that variable and constants, so every hard instance is $1$-ordered. Every $1$-ordered equation is $k$-ordered for $k \ge 1$, and the same polynomial-time construction is therefore a reduction to the problem on this page.
 
-In the first reduction, the programmed-rewriting words use $a,b,c$; the second adds the separator $\#$. This proves the stated uniform NP-hardness result and identifies a four-symbol hard subfamily, but does not claim NP-hardness for every separately fixed alphabet with at least two symbols.
+In the first reduction, the programmed-rewriting words use $a,b,c$; the second adds the separator $\#$. This proves NP-hardness with the alphabet part of the input and identifies a four-symbol hard subfamily, but does not claim NP-hardness for every separately fixed alphabet with at least two symbols.
 
 ## Sources
 
