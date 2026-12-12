@@ -106,8 +106,9 @@ example (t : ℝ) (ht : 0 ≤ t) :
       (noSelfInfectionProb (fun _ => 2)) 2 0 (noRecoveryClosedForm 1 2 2) t :=
   noRecoveryClosedForm_integralEquation (by norm_num) (by norm_num) (by norm_num) t ht
 
-/-- With exponential recovery, $s\equiv1$ never solves the equation when $p<1$: its derivative
-$0$ differs from $-(\mu+\varepsilon)+\varepsilon(1-p)e^{-\lambda t}+\mu$. -/
+/-- With exponential recovery, here $\mu=\varepsilon=\lambda=1$ and $p=0$, $s\equiv1$ does not
+solve the equation: its derivative $0$ differs from
+$-(\mu+\varepsilon)+\varepsilon(1-p)e^{-\lambda t}+\mu=e^{-t}-1$. -/
 example : ¬ ∀ t, 0 ≤ t → SolvesIntegralEquation (expRecoveryNoTransmission 1 1)
     (fun u => Real.exp (-1 * u)) 2 0 (fun _ => 1) t := by
   rw [exponentialRecovery_integralEquation_iff (by norm_num) continuousOn_const]
@@ -117,5 +118,20 @@ example : ¬ ∀ t, 0 ≤ t → SolvesIntegralEquation (expRecoveryNoTransmissio
     simp
   norm_num at h1
   linarith
+
+/-! ### The master equation with exponential recovery -/
+
+example : infectiousness (fun _ => 2) (exponentialRecoveryLaw 3) 1 = 2 * Real.exp (-3) := by
+  rw [infectiousness_exponentialRecoveryLaw 2 (by norm_num) (by norm_num)]
+  norm_num
+
+/-- With nobody susceptible lost ($S\equiv1$) the master equation holds, and the
+Kermack–McKendrick identification gives $S_0+I_0=1$ and $S'=-\varepsilon SI$. -/
+example (ε μ t : ℝ) (ht : 0 < t) :
+    1 + kermackMcKendrickInfected μ (fun _ => 1) 0 = 1 ∧
+      HasDerivAt (fun _ => (1 : ℝ)) (-ε * 1 * kermackMcKendrickInfected μ (fun _ => 1) t) t := by
+  have h := masterEquation_kermackMcKendrick (ε := ε) (μ := μ) (S := fun _ => (1 : ℝ))
+    continuousOn_const (fun _ _ => one_pos) (fun t _ => by simp)
+  exact ⟨h.1, (h.2.2 t ht).1⟩
 
 end Domains.Biology.Epidemiology.HomogeneousTreeSIR.Tests

@@ -51,15 +51,19 @@ of the source's Appendix:
   $s_0=1$ and $s'_t=-(\mu+\varepsilon)s_t+\varepsilon(1-p)e^{-\lambda t}s_t^n+\mu$ for $t>0$;
 * `noTransmissionProb_dirac_top`: with no recovery, $\varphi_t=e^{-\varepsilon t}$;
 * `noRecoveryClosedForm_integralEquation`: with no recovery and $p=0$, the closed form of the
-  source's Corollary 1 solves the integral equation.
+  source's Corollary 1 solves the integral equation;
+* `masterEquation_kermackMcKendrick`: with no outside infection and $\gamma_t=\varepsilon
+  e^{-\mu t}$ (`infectiousness_exponentialRecoveryLaw`), a solution $S$ of the master equation and
+  the infected fraction `kermackMcKendrickInfected` solve the Kermack–McKendrick equations.
 
 The statements about the model's probabilities are the wanted statements of
 `WantedExt.Biology.Epidemiology.HomogeneousTreeSIRWanted`.
 
 Source: A. Gairat and V. Shcherbakov, “Discrete SIR model on a homogeneous tree and its
-continuous limit”, arXiv:2005.04743v5 (2022), Section 2 (the model, assumptions (A1)–(A2),
-equation (2) and Theorem 1), Section 3 (Theorem 2) and Section 5 (Corollaries 1 and 3).
-<https://doi.org/10.48550/arXiv.2005.04743>
+continuous limit”, *Journal of Physics A: Mathematical and Theoretical* 55 (2022), 434004,
+<https://doi.org/10.1088/1751-8121/ac9655>; locators refer to arXiv:2005.04743v5: Section 2 (the
+model, assumptions (A1)–(A2), equation (2) and Theorem 1), Section 3 (Theorem 2, Section 3.2.2)
+and Section 5 (Corollaries 1 and 3).
 -/
 
 @[expose] public noncomputable section
@@ -166,8 +170,8 @@ structure IsGraphSIR [MeasurableSpace Ω] (G : SimpleGraph V) (P : Measure Ω) (
     P.real {ω | ENNReal.ofReal a < d.germDelay y x ω} = Real.exp (-∫ u in (0 : ℝ)..a, rate u)
 
 /-- **Absolutely continuous plus discrete recovery law.** The restriction of a law $\rho$ on
-$[0,\infty]$ to the finite values is the sum of a law absolutely continuous with respect to
-Lebesgue measure and a law carried by a countable set: the singular part of its image on
+$[0,\infty]$ to the finite values is the sum of a measure absolutely continuous with respect to
+Lebesgue measure and a measure carried by a countable set: the singular part of its image on
 $\mathbb R$ is carried by a countable set. Mass at $\infty$ (no recovery) is allowed. -/
 def IsAbsContPlusDiscrete (ρ : Measure ℝ≥0∞) : Prop :=
   ∃ S : Set ℝ, S.Countable ∧
@@ -196,7 +200,7 @@ def noTransmissionProb (rate : ℝ → ℝ) (ρ : Measure ℝ≥0∞) (t : ℝ) 
 /-- **Infectiousness.** $\gamma_t=\varepsilon_t\,P(H>t)$, where $H$ has law $\rho$ (the source's
 equation (14)). -/
 def infectiousness (rate : ℝ → ℝ) (ρ : Measure ℝ≥0∞) (t : ℝ) : ℝ :=
-  rate t * (ρ {h | ENNReal.ofReal t < h}).toReal
+  rate t * ρ.real {h | ENNReal.ofReal t < h}
 
 /-- **The integral equation of the time to infection.** A function $s$ solves the equation with
 $\varphi$, $f$, degree parameter $n$ and initial infection probability $p$ at $t$ when
@@ -210,13 +214,14 @@ def SolvesIntegralEquation (φ f : ℝ → ℝ) (n : ℕ) (p : ℝ) (s : ℝ →
 /-- **No-germ probability for an exponential recovery time.** For an exponential recovery time
 of rate $\mu$ and a constant transmission rate $\varepsilon$,
 $\varphi_t=\frac{\mu}{\mu+\varepsilon}+\frac{\varepsilon}{\mu+\varepsilon}e^{-(\mu+\varepsilon)t}$
-(the source's equation (69), for $t\ge0$); with $\mu=0$ this is $e^{-\varepsilon t}$, the value
-with no recovery. -/
+(the source's equation (69), for $t\ge0$); with $\mu=0$ and $\varepsilon\ne0$ this is
+$e^{-\varepsilon t}$, the value with no recovery. -/
 def expRecoveryNoTransmission (μ ε t : ℝ) : ℝ :=
   μ / (μ + ε) + ε / (μ + ε) * Real.exp (-(μ + ε) * t)
 
 /-- **Closed form with no recovery.** For constant rates $\varepsilon,\lambda>0$, no recovery
-and no initial infection, the solution of the integral equation (the source's Corollary 1):
+and no initial infection, a solution of the integral equation (the source's Corollary 1,
+`noRecoveryClosedForm_integralEquation`):
 $s_t=\exp\bigl(-\frac{\varepsilon}{\lambda}(e^{-\lambda t}-1+\lambda t)\bigr)$ for $n=1$, and
 $s_t=\Bigl(\frac{\varepsilon(n-1)+\lambda}{\varepsilon(n-1)e^{-\lambda t}
 +\lambda e^{\varepsilon(n-1)t}}\Bigr)^{1/(n-1)}$ for $n\ge2$. The source prints the factor
@@ -229,6 +234,8 @@ def noRecoveryClosedForm (ε lam : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
 
 /-! ### Elementary facts -/
 
+/-- **Infection by the seed.** The infection time of a vertex is at most its seed time: $0$ if
+it is infected at the start, and otherwise its outside-infection time. -/
 theorem SIRData.infectionTime_le_seedTime (d : SIRData V Ω) (G : SimpleGraph V) (x : V)
     (ω : Ω) : d.infectionTime G x ω ≤ d.seedTime x ω := by
   have h := iInf₂_le (f := fun (u : V) (w : G.Walk u x) => d.seedTime u ω + d.walkDelay w ω) x
@@ -264,11 +271,14 @@ theorem noTransmissionProb_dirac_top (ε : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     sub_zero, smul_eq_mul, integral_dirac]
   ring_nf
 
+/-- **No germ at time $0$.** For $\mu+\varepsilon\ne0$, $\varphi_0=1$. -/
 theorem expRecoveryNoTransmission_zero {μ ε : ℝ} (h : μ + ε ≠ 0) :
     expRecoveryNoTransmission μ ε 0 = 1 := by
   simp only [expRecoveryNoTransmission, mul_zero, Real.exp_zero, mul_one]
   field_simp
 
+/-- **Derivative of the no-germ probability.** For $\mu+\varepsilon\ne0$ and every $t$,
+$\varphi'_t=-\varepsilon e^{-(\mu+\varepsilon)t}$. -/
 theorem hasDerivAt_expRecoveryNoTransmission {μ ε : ℝ} (h : μ + ε ≠ 0) (t : ℝ) :
     HasDerivAt (expRecoveryNoTransmission μ ε) (-ε * Real.exp (-(μ + ε) * t)) t := by
   have h1 : HasDerivAt (fun t => -(μ + ε) * t) (-(μ + ε)) t := by
@@ -277,10 +287,11 @@ theorem hasDerivAt_expRecoveryNoTransmission {μ ε : ℝ} (h : μ + ε ≠ 0) (
   refine h2.congr_deriv ?_
   field_simp
 
+/-- **Derivative of the no-germ probability, as a value.** For $\mu+\varepsilon\ne0$ and every
+$t$, $\varphi'_t=-\varepsilon e^{-(\mu+\varepsilon)t}$. -/
 theorem deriv_expRecoveryNoTransmission {μ ε : ℝ} (h : μ + ε ≠ 0) (t : ℝ) :
     deriv (expRecoveryNoTransmission μ ε) t = -ε * Real.exp (-(μ + ε) * t) :=
   (hasDerivAt_expRecoveryNoTransmission h t).deriv
-
 
 /-! ### Exponential recovery: the integral equation as a Bernoulli equation -/
 
@@ -421,7 +432,6 @@ theorem exponentialRecovery_integralEquation_iff {μ ε lam p : ℝ} {n : ℕ} (
     simp only [hw] at hwt
     linear_combination Real.exp (-c * t) * hwt - (s t - φ t) * hinv
 
-
 /-! ### No recovery: the closed form -/
 
 /-- **Changing $\varphi$ and $f$ off $[0,\infty)$.** The integral equation at $t\ge0$ only sees
@@ -553,5 +563,169 @@ theorem noRecoveryClosedForm_integralEquation {ε lam : ℝ} (hε : 0 < ε) (hla
       have : (2 : ℝ) ≤ n := by exact_mod_cast h2
       nlinarith
     simp [noRecoveryClosedForm, this, div_self hden]
+
+/-! ### The master equation and the Kermack–McKendrick equations -/
+
+/-- **Infectiousness for an exponential recovery time.** For a constant transmission rate
+$\varepsilon$ and an exponential recovery time of rate $\mu>0$, $\gamma_t=\varepsilon e^{-\mu t}$
+for $t\ge0$. -/
+theorem infectiousness_exponentialRecoveryLaw (ε : ℝ) {μ : ℝ} (hμ : 0 < μ) {t : ℝ} (ht : 0 ≤ t) :
+    infectiousness (fun _ => ε) (exponentialRecoveryLaw μ) t = ε * Real.exp (-μ * t) := by
+  have := isProbabilityMeasure_expMeasure hμ
+  have hset : ENNReal.ofReal ⁻¹' {h : ℝ≥0∞ | ENNReal.ofReal t < h} = (Iic t)ᶜ := by
+    ext x
+    simp only [mem_preimage, mem_ofPred_eq, mem_compl_iff, mem_Iic, not_le,
+      ENNReal.ofReal_lt_ofReal_iff']
+    constructor
+    · exact fun h => h.1
+    · exact fun h => ⟨h, ht.trans_lt h⟩
+  have hmeas : MeasurableSet {h : ℝ≥0∞ | ENNReal.ofReal t < h} := measurableSet_Ioi
+  simp only [infectiousness, exponentialRecoveryLaw]
+  rw [map_measureReal_apply ENNReal.measurable_ofReal hmeas, hset,
+    probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real, cdf_expMeasure_eq hμ]
+  simp only [ht, ↓reduceIte]
+  ring_nf
+
+/-- **Infected fraction of the continuous SIR model with exponential recovery.** For a
+susceptible fraction $S$ and recovery rate $\mu$,
+
+$$I_t=e^{-\mu t}-S_t+\mu\int_0^tS_u\,e^{-\mu(t-u)}\,du .$$
+
+When $S$ is differentiable this is, after an integration by parts, the source's
+$I_t=I_0e^{-\mu t}-\int_0^tS'_ue^{-\mu(t-u)}\,du$ with $I_0=1-S_0$ (its equation (30) for
+$\beta_t=e^{-\mu t}$); the recovered fraction is $R_t=1-S_t-I_t$. -/
+def kermackMcKendrickInfected (μ : ℝ) (S : ℝ → ℝ) (t : ℝ) : ℝ :=
+  Real.exp (-μ * t) - S t + μ * ∫ u in (0 : ℝ)..t, S u * Real.exp (-μ * (t - u))
+
+private theorem integral_exp_kernel (μ : ℝ) (g : ℝ → ℝ) (t : ℝ) :
+    (∫ u in (0 : ℝ)..t, g u * Real.exp (-μ * (t - u))) =
+      Real.exp (-μ * t) * ∫ u in (0 : ℝ)..t, Real.exp ((μ - 0) * u) * g u := by
+  rw [← intervalIntegral.integral_const_mul]
+  congr 1
+  funext u
+  rw [show Real.exp (-μ * (t - u)) = Real.exp (-μ * t) * Real.exp ((μ - 0) * u) by
+    rw [← Real.exp_add]; ring_nf]
+  ring
+
+private theorem mul_integral_exp (μ t : ℝ) :
+    μ * ∫ u in (0 : ℝ)..t, Real.exp ((μ - 0) * u) = Real.exp (μ * t) - 1 := by
+  rcases eq_or_ne μ 0 with rfl | hμ
+  · simp
+  · rw [sub_zero, intervalIntegral.integral_comp_mul_left (fun x => Real.exp x) hμ, integral_exp]
+    simp only [mul_zero, Real.exp_zero, smul_eq_mul]
+    field_simp
+
+/-- **The master equation with exponential recovery is the Kermack–McKendrick system.** Let
+$S$ be continuous and positive on $[0,\infty)$ and satisfy the master equation with no outside
+infection and $\gamma_t=\varepsilon e^{-\mu t}$:
+
+$$\log\frac{S_t}{S_0}=-\int_0^t(1-S_u)\,\varepsilon e^{-\mu(t-u)}\,du\qquad(t\ge0).$$
+
+Then, with the infected fraction $I$ of `kermackMcKendrickInfected` and the recovered fraction
+$R=1-S-I$, $S_0+I_0=1$, $R_0=0$, and for every $t>0$
+
+$$S'_t=-\varepsilon S_tI_t,\qquad I'_t=\varepsilon S_tI_t-\mu I_t,\qquad R'_t=\mu I_t .$$
+
+Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.2.2, Example 2 and Remark 10,
+equations (30) and (36)–(39); the proof here differentiates the closed forms of $S$ and $I$
+directly. -/
+theorem masterEquation_kermackMcKendrick {ε μ : ℝ} {S : ℝ → ℝ} (hS : ContinuousOn S (Ici 0))
+    (hpos : ∀ t, 0 ≤ t → 0 < S t)
+    (hmaster : ∀ t, 0 ≤ t → Real.log (S t / S 0) =
+      -∫ u in (0 : ℝ)..t, (1 - S u) * (ε * Real.exp (-μ * (t - u)))) :
+    S 0 + kermackMcKendrickInfected μ S 0 = 1 ∧
+      1 - S 0 - kermackMcKendrickInfected μ S 0 = 0 ∧
+      ∀ t, 0 < t →
+        HasDerivAt S (-ε * S t * kermackMcKendrickInfected μ S t) t ∧
+        HasDerivAt (kermackMcKendrickInfected μ S)
+          (ε * S t * kermackMcKendrickInfected μ S t - μ * kermackMcKendrickInfected μ S t) t ∧
+        HasDerivAt (fun t => 1 - S t - kermackMcKendrickInfected μ S t)
+          (μ * kermackMcKendrickInfected μ S t) t := by
+  set I := kermackMcKendrickInfected μ S with hI
+  set K₁ : ℝ → ℝ := fun t => ∫ u in (0 : ℝ)..t, Real.exp ((μ - 0) * u) * (1 - S u) with hK₁
+  set K₂ : ℝ → ℝ := fun t => ∫ u in (0 : ℝ)..t, Real.exp ((μ - 0) * u) * S u ^ 1 with hK₂
+  have hS0 : 0 < S 0 := hpos 0 le_rfl
+  have hI0 : I 0 = 1 - S 0 := by simp [hI, kermackMcKendrickInfected]
+  -- Closed forms of `S` and `I` on `[0, ∞)`.
+  have hIeq : ∀ t, I t = Real.exp (-μ * t) - S t + μ * (Real.exp (-μ * t) * K₂ t) := by
+    intro t
+    simp only [hI, kermackMcKendrickInfected, hK₂, pow_one]
+    rw [integral_exp_kernel μ S t]
+  have hSeq : ∀ t, 0 ≤ t → S t = S 0 * Real.exp (-ε * (Real.exp (-μ * t) * K₁ t)) := by
+    intro t ht
+    have h := hmaster t ht
+    have hint : (∫ u in (0 : ℝ)..t, (1 - S u) * (ε * Real.exp (-μ * (t - u)))) =
+        ε * (Real.exp (-μ * t) * K₁ t) := by
+      rw [show (fun u => (1 - S u) * (ε * Real.exp (-μ * (t - u)))) =
+          fun u => ε * ((1 - S u) * Real.exp (-μ * (t - u))) by funext u; ring,
+        intervalIntegral.integral_const_mul, integral_exp_kernel μ (fun u => 1 - S u) t]
+    rw [hint] at h
+    have := Real.exp_log (div_pos (hpos t ht) hS0)
+    rw [h] at this
+    field_simp at this ⊢
+    linarith [this]
+  -- Continuity and derivatives of the primitives.
+  have hc₁ : ContinuousOn (fun u => Real.exp ((μ - 0) * u) * (1 - S u)) (Ici 0) :=
+    ((continuous_const.mul continuous_id).rexp.continuousOn).mul (continuousOn_const.sub hS)
+  have hK₁' : ∀ t, 0 < t → HasDerivAt K₁ (Real.exp ((μ - 0) * t) * (1 - S t)) t := by
+    intro t ht
+    refine intervalIntegral.integral_hasDerivAt_right ?_ ?_ (hc₁.continuousAt (Ici_mem_nhds ht))
+    · refine (hc₁.mono ?_).intervalIntegrable
+      rw [uIcc_of_le ht.le]
+      exact Icc_subset_Ici_self
+    · exact (hc₁.mono Ioi_subset_Ici_self).stronglyMeasurableAtFilter isOpen_Ioi t ht
+  have hK₂' : ∀ t, 0 < t → HasDerivAt K₂ (Real.exp ((μ - 0) * t) * S t ^ 1) t := fun t ht =>
+    hasDerivAt_kernel_primitive (c := μ) (lam := 0) (n := 1) hS ht
+  have hsum : ∀ t, 0 ≤ t → μ * (K₁ t + K₂ t) = Real.exp (μ * t) - 1 := by
+    intro t ht
+    have hi₁ : IntervalIntegrable (fun u => Real.exp ((μ - 0) * u) * (1 - S u)) volume 0 t := by
+      refine (hc₁.mono ?_).intervalIntegrable
+      rw [uIcc_of_le ht]
+      exact Icc_subset_Ici_self
+    have hi₂ : IntervalIntegrable (fun u => Real.exp ((μ - 0) * u) * S u ^ 1) volume 0 t := by
+      refine ((continuousOn_kernel (c := μ) (lam := 0) (n := 1) hS).mono ?_).intervalIntegrable
+      rw [uIcc_of_le ht]
+      exact Icc_subset_Ici_self
+    simp only [hK₁, hK₂]
+    rw [← intervalIntegral.integral_add hi₁ hi₂, ← mul_integral_exp μ t]
+    congr 2
+    funext u
+    ring
+  have hexp : ∀ (a t : ℝ), HasDerivAt (fun t => Real.exp (a * t)) (Real.exp (a * t) * a) t :=
+    fun a t => by simpa using ((hasDerivAt_id t).const_mul a).exp
+  have hinv : ∀ t, Real.exp (-μ * t) * Real.exp ((μ - 0) * t) = 1 := by
+    intro t
+    rw [← Real.exp_add]
+    ring_nf
+    exact Real.exp_zero
+  -- The derivative of `S`.
+  have hSd : ∀ t, 0 < t → HasDerivAt S (-ε * S t * I t) t := by
+    intro t ht
+    have heq : (fun t => S 0 * Real.exp (-ε * (Real.exp (-μ * t) * K₁ t))) =ᶠ[𝓝 t] S := by
+      filter_upwards [Ici_mem_nhds ht] with u hu
+      exact (hSeq u hu).symm
+    have hd := (((((hexp (-μ) t).mul (hK₁' t ht)).const_mul (-ε)).exp).const_mul (S 0))
+    refine (hd.congr_of_eventuallyEq heq.symm).congr_deriv ?_
+    have hSt := hSeq t ht.le
+    have hs : μ * (K₁ t + K₂ t) = Real.exp ((μ - 0) * t) - 1 := by
+      rw [sub_zero]
+      exact hsum t ht.le
+    rw [hIeq t]
+    linear_combination (ε * (Real.exp (-μ * t) * -μ * K₁ t +
+        Real.exp (-μ * t) * (Real.exp ((μ - 0) * t) * (1 - S t)))) * hSt +
+      (ε * S t ^ 2) * hinv t + (ε * S t * Real.exp (-μ * t)) * hs
+  refine ⟨by rw [hI0]; ring, by rw [hI0]; ring, fun t ht => ?_⟩
+  have hId : HasDerivAt I (ε * S t * I t - μ * I t) t := by
+    have hfun : I = fun t => Real.exp (-μ * t) - S t + μ * (Real.exp (-μ * t) * K₂ t) :=
+      funext hIeq
+    rw [hfun]
+    have hd := (((hexp (-μ) t).sub (hSd t ht)).add
+      (((hexp (-μ) t).mul (hK₂' t ht)).const_mul μ))
+    refine hd.congr_deriv ?_
+    rw [hIeq t]
+    linear_combination μ * S t * hinv t
+  exact ⟨hSd t ht, hId, by
+    refine (((hasDerivAt_const t (1 : ℝ)).sub (hSd t ht)).sub hId).congr_deriv ?_
+    ring⟩
 
 end Domains.Biology.Epidemiology.HomogeneousTreeSIR

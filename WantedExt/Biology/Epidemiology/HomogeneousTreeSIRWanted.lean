@@ -17,9 +17,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 # Time to infection on a regular tree and the high-degree master equation
 
 Statement targets for Gairat and Shcherbakov, “Discrete SIR model on a homogeneous tree and its
-continuous limit”, arXiv:2005.04743v5 (2022): Theorem 1 (the time to infection on the
-$(n+1)$-regular tree), Corollaries 1 and 3 (no recovery and exponential recovery) and Theorem 2
-(the master equation of high-degree limits). The model is
+continuous limit”, *Journal of Physics A: Mathematical and Theoretical* 55 (2022), 434004,
+<https://doi.org/10.1088/1751-8121/ac9655> (locators refer to arXiv:2005.04743v5): Theorem 1
+(the time to infection on the $(n+1)$-regular tree), Corollaries 1 and 3 (no recovery and
+exponential recovery) and Theorem 2 (the master equation of high-degree limits). The model is
 `Domains.Biology.Epidemiology.HomogeneousTreeSIR.IsGraphSIR`.
 -/
 
@@ -66,14 +67,15 @@ theorem_wanted infectionTime_survival {V Ω : Type*} [MeasurableSpace Ω] {G : S
       (fun t => P.real {ω | ENNReal.ofReal t < d.branchInfectionTime G y x ω}) t
 
 /-- **Exponential recovery: the integral equation as a Bernoulli equation** (Gairat and
-Shcherbakov, Corollary 3, for every $p$). For constant rates $\varepsilon,\lambda>0$ and an
+Shcherbakov, Corollary 3). For constant rates $\varepsilon,\lambda>0$ and an
 exponential recovery time of rate $\mu>0$, a function $s$ continuous on $[0,\infty)$ solves the
 integral equation of `infectionTime_survival` for every $t\ge0$ if and only if $s_0=1$ and, for
 every $t>0$,
 
 $$s'_t=-(\mu+\varepsilon)s_t+\varepsilon(1-p)e^{-\lambda t}s_t^{\,n}+\mu .$$
 
-For $p=0$ this is the source's equation (68). The deterministic part, with $\varphi_t$ replaced
+For $p=0$ this is the source's equation (68); the source does not state the case $p\ne0$. The
+deterministic part, with $\varphi_t$ replaced
 by $\frac{\mu}{\mu+\varepsilon}+\frac{\varepsilon}{\mu+\varepsilon}e^{-(\mu+\varepsilon)t}$, is
 `exponentialRecovery_integralEquation_iff`; this statement also needs that value of $\varphi$
 for the exponential law (the source's equation (69)).
@@ -128,10 +130,11 @@ $t\ge0$,
 $$\log\frac{S_t}{S_0}=-\int_0^t\lambda_u\,du-\int_0^t(1-S_u)\,\gamma_{t-u}\,du,
 \qquad\gamma_t=\varepsilon_t\,P(H>t),\ H\sim\rho .$$
 
-The source's equation divides by $S_0=1-p$, so $p<1$ is assumed. The source's remarks that the
-infected and recovered fractions are functionals of $S$, and that constant $\varepsilon$,
-exponential $H$ and $\lambda=0$ give the Kermack–McKendrick equations, are not part of this
-statement.
+The source's equation divides by $S_0=1-p$, so $p<1$ is assumed. For constant $\varepsilon$, an
+exponential recovery time and $\lambda=0$, `masterEquation_kermackMcKendrick` proves that any
+positive continuous solution of this equation, with the infected fraction
+`kermackMcKendrickInfected` (an explicit functional of $S$) and the recovered fraction $1-S-I$,
+solves the Kermack–McKendrick equations.
 
 Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.1, Theorem 2, equations (13)–(14). -/
 theorem_wanted masterEquation {V Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
