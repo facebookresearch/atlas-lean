@@ -29,10 +29,11 @@ A real interval $S$ is bounded if and only if the following holds for every pair
 functions $f,g$: if $f$ has derivative $g(x)$ at every $x\in S$ relative to $S$, and $g(S)$
 is bounded, then $f(S)$ is bounded.
 
-Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
-I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.10 and its remark, p. 169,
-concern bounded open intervals and the importance of boundedness; this characterization for all
-intervals using relative derivatives is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
+Exercise 4.2.10 and its remark, p. 169, pose as an exercise that an unbounded differentiable
+function on a bounded open interval has an unbounded derivative, and remark that the boundedness
+of the interval is important; this characterization for all intervals using relative derivatives
+is derived here. -/
 theorem isBounded_iff_bounded_images_of_bounded_derivatives {s : Set ℝ} (hs : s.OrdConnected) :
     IsBounded s ↔ ∀ f g : ℝ → ℝ, (∀ x ∈ s, HasDerivWithinAt f (g x) s x) →
       IsBounded (g '' s) → IsBounded (f '' s) := by
