@@ -10,11 +10,9 @@ Let $G$ be a triangle-free finite simple graph with a topological thrackle drawi
 
 ## Proof depends on
 
-- [Characterization of 2-vertex-connected graphs](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected-two-iff.md).
-
-## Expansion
-
-Record the restriction of the thrackle drawing to subgraphs and the edge count for pieces meeting in at most one vertex.
+- [Subgraphs inherit topological thrackle drawings](subgraphs-inherit-thrackle-drawings.md): the pieces of a separation retain the drawing, while triangle-freeness is also inherited by subgraphs.
+- [Edge bound across a one-vertex separation](edge-bound-across-one-vertex-separation.md): a graph that is not $2$-vertex-connected splits into two smaller pieces whose edge bounds combine to the bound for $G$.
+- [Mantel's theorem from Goodman's bound](../../../../../GraphTheory/extremal-graph-theory/triangle-density-and-flag-algebras/four-mul-card-edge-finset-le-sq-of-cliqu.md): pieces on two or three vertices satisfy the bound; larger proper pieces are covered by the minimality hypothesis.
 
 ## Sources
 
