@@ -18,4 +18,4 @@ None.
 
 ## Sources
 
-- Carl-Joar Karlsson, Philip Gerlee and Julie Rowlett, "An adaptive dynamics framework for microbial ecology and evolution", Scientific Reports 15 (2025), 24307, <https://doi.org/10.1038/s41598-025-08636-5>; numbering as in arXiv:2401.17090: Theorem 3.11; Section 3.4, the example (34) after Corollary 3.12, for the initial condition without the lower bound.
+- Carl-Joar Karlsson, Philip Gerlee and Julie Rowlett, "An adaptive dynamics framework for microbial ecology and evolution", Scientific Reports 15 (2025), 24307, <https://doi.org/10.1038/s41598-025-08636-5>; numbering as in arXiv:2401.17090: Theorem 3.11 (Section 3.4), for the theorem; the example (34) after Corollary 3.12, also in Section 3.4, only for the initial condition without the lower bound.
