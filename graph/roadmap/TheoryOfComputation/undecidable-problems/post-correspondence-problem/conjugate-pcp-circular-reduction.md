@@ -1,20 +1,22 @@
 # The special circular word problem reduces to the conjugate PCP
 
-For every pair $(T_M,w_{0,M})$ produced by the phase-deterministic semi-Thue construction, one can effectively construct a finite alphabet $X_M$ and morphisms
+For every pair $(T_x,w_{0,x})$ produced by the normalized phase-deterministic semi-Thue construction, one can effectively construct finite alphabets $X_x,Y_x$ and morphisms
 
 $$
-h_M,g_M:X_M^*\longrightarrow C^*,
+h_x,g_x:X_x^*\longrightarrow Y_x^*
 $$
 
-where the target alphabet is the fixed eight-symbol alphabet `C = {a, b, d, e, f, #, $, £}`, such that
+such that
 
 $$
-w_{0,M}\mathrel{\to_{T_M}^+}w_{0,M}
+w_{0,x}\mathrel{\to_{T_x}^+}w_{0,x}
 \quad\Longleftrightarrow\quad
-\text{$(h_M,g_M)$ has a nonempty conjugate-PCP solution.}
+\text{$(h_x,g_x)$ has a nonempty conjugate-PCP solution.}
 $$
 
-The domain alphabet $X_M$ contains one letter for every rewriting rule of $T_M$, besides fixed control letters. Its size therefore varies with the input machine: the construction supplies no fixed bound on $|X_M|$, equivalently on the number of word pairs in the domino presentation.
+Before defining the morphisms, the source factors each unique restart rule through a fresh intermediate symbol $s$. In the normal phase it writes the last two rules as $t_{r-1}=(u,s)$ and $t_r=(s,w_{0,x})$, with the corresponding overlined pair in the other phase. Lemmas 4.3 and 4.4 encode and recover these two consecutive restart steps; their proof words explicitly pass through $u\to s\to w_{0,x}$ in each phase.
+
+The domain alphabet $X_x$ contains one letter for every rewriting rule of $T_x$, besides fixed control letters. Its size therefore varies with the input: the construction supplies no fixed bound on $|X_x|$, equivalently on the number of word pairs in the domino presentation. The page also claims no fixed bound on the target alphabet $Y_x$.
 
 ## Depends on
 
@@ -31,8 +33,10 @@ The proof occupies most of Section 4. A further expansion should separate Lemma 
 
 ## Remarks
 
+The table in Section 4 labels its target as the eight symbols `a, b, d, e, f, #, $, £`, but its displayed images still contain configuration words involving state symbols, border markers and the intermediate restart symbol. Section 3 explicitly binary-encodes the tape letters but does not give an encoding of all these remaining symbols or prove that such an encoding preserves and reflects conjugate solutions. The printed construction therefore does not by itself settle an eight-symbol target restriction, which is not claimed here.
+
 In the proof of Lemma 4.4 on p. 7, the sentence “$h(g)$ must contain both $d$ and $e$” is a typographical error: the surrounding argument and the next sentence require “$h(w)$”.
 
 ## Sources
 
-- O. Finkel, V. Halava, T. Harju and E. Sahla, "On bi-infinite and conjugate post correspondence problems", *RAIRO – Theoretical Informatics and Applications* 57 (2023), article 7, doi:10.1051/ita/2023008: the morphism table and alphabet in Section 4 on p. 6, Lemma 4.2 on pp. 6–7, Lemma 4.3 on pp. 7–8, and Lemma 4.4 on pp. 8–9 of the published version.
+- O. Finkel, V. Halava, T. Harju and E. Sahla, "On bi-infinite and conjugate post correspondence problems", *RAIRO – Theoretical Informatics and Applications* 57 (2023), article 7, doi:10.1051/ita/2023008: the factorization of the restart rule through $s$ at the end of Section 3 on p. 5; the morphism table in Section 4 on p. 6; Lemma 4.2 on pp. 6–7; Lemma 4.3 on pp. 7–8; and Lemma 4.4 on pp. 8–9 of the published version.
