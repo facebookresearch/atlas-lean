@@ -19,7 +19,7 @@ reversal-bounded counter).
 
 ## Proof depends on
 
-- [Membership for nondeterministic checking stack automata with two counters is undecidable](membership-for-nondeterministic-checking-stack.md)
+- [Empty-word membership for nondeterministic checking stack automata with two counters is undecidable](empty-word-membership-for-nondeterministic-checking-stack-automata-with-two-counters.md)
 
 ## Expansion
 
