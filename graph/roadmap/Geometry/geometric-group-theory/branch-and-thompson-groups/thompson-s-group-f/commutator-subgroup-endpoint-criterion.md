@@ -2,7 +2,10 @@
 
 Let $f$ be an element of Thompson's group $F$ in its piecewise-linear action on $[0,1]$. Then $f\in[F,F]$ if and only if it fixes pointwise both an interval of positive length starting at $0$ and an interval of positive length ending at $1$.
 
-Source: As stated in James M. Belk, *Thompson's Group F* (Cornell PhD thesis, 2004), [§1.4, Corollary 1.4.3, p. 15](https://arxiv.org/pdf/0708.3609v1#page=16).
+Sources:
+
+- As stated in José Burillo, *Introduction to Thompson's group F* (2016 notes), [§3.2, Theorem 3.2.2, p. 41](https://web.mat.upc.edu/pep.burillo/F%20book.pdf#page=41).
+- As stated in James M. Belk, *Thompson's Group F* (Cornell PhD thesis, 2004), §1.4, Corollary 1.4.3, p. 15.
 
 ## Depends on
 
