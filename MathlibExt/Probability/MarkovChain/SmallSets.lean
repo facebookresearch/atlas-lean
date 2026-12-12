@@ -53,10 +53,11 @@ positive integers.
 
 ## References
 
-* S. P. Meyn and R. L. Tweedie, *Markov Chains and Stochastic Stability*, 2nd ed., Cambridge
-  University Press (2009), §5.2 (small sets) and §5.5 (petite sets).
+* S. P. Meyn and R. L. Tweedie, *Markov Chains and Stochastic Stability*, Springer (1993); page
+  numbers refer to the authors' online first edition: §5.2, p. 109 (small sets) and §5.5,
+  pp. 122–124 (petite sets).
 * G. O. Roberts and J. S. Rosenthal, *General state space Markov chains and MCMC algorithms*,
-  Probability Surveys 1 (2004), 20–71, §3.
+  Probability Surveys 1 (2004), 20–71, §3 (small sets in §3.3).
 -/
 
 @[expose] public section
@@ -73,10 +74,12 @@ set `A`, where `κ ^ m` is the `m`-step kernel of `κ`. -/
 def IsSmallSetWith (κ : Kernel α α) (C : Set α) (m : ℕ) (ε : ℝ≥0) (ν : Measure α) : Prop :=
   ∀ x ∈ C, ∀ A : Set α, MeasurableSet A → (ε : ℝ≥0∞) * ν A ≤ (κ ^ m) x A
 
-/-- **Small set** (Meyn and Tweedie, §5.2). A set `C` is small for the kernel `κ` when it is
-measurable and there are an integer `m ≥ 1`, a constant `ε > 0` and a probability measure `ν`
+/-- **Small set** (Roberts and Rosenthal, §3.3). A set `C` is small for the kernel `κ` when it
+is measurable and there are an integer `m ≥ 1`, a constant `ε > 0` and a probability measure `ν`
 with `κ ^ m (x, A) ≥ ε ν(A)` for every `x ∈ C` and every measurable set `A`
-(`IsSmallSetWith κ C m ε ν`). -/
+(`IsSmallSetWith κ C m ε ν`). Meyn and Tweedie (p. 109) instead ask for `κ ^ m (x, A) ≥ ν_m(A)`
+with a non-trivial measure `ν_m`; for a Markov kernel this defines the same sets (for nonempty
+`C`, write `ν_m = ε ν` with `ε = ν_m(α) ≤ 1`). -/
 def IsSmallSet (κ : Kernel α α) (C : Set α) : Prop :=
   MeasurableSet C ∧ ∃ m : ℕ, 1 ≤ m ∧ ∃ ε : ℝ≥0, 0 < ε ∧
     ∃ ν : Measure α, IsProbabilityMeasure ν ∧ IsSmallSetWith κ C m ε ν
@@ -98,11 +101,14 @@ def IsPetiteSetWith (κ : Kernel α α) (C : Set α) (a : ℕ → ℝ≥0) (ε :
     Prop :=
   ∀ x ∈ C, ∀ A : Set α, MeasurableSet A → (ε : ℝ≥0∞) * ν A ≤ sampled κ a x A
 
-/-- **Petite set** (Meyn and Tweedie, §5.5). A set `C` is petite for the kernel `κ` when it is
-measurable and there are a probability distribution `a` on the positive integers (`a 0 = 0` and
-`∑ₙ a n = 1`), a constant `ε > 0` and a probability measure `ν` such that the sampled kernel
+/-- **Petite set**, in the form of the planned page. A set `C` is petite for the kernel `κ` when it
+is measurable and there are a probability distribution `a` on the positive integers (`a 0 = 0`
+and `∑ₙ a n = 1`), a constant `ε > 0` and a probability measure `ν` such that the sampled kernel
 `K_a(x, A) = ∑_{n ≥ 1} a n κ ^ n (x, A)` satisfies `K_a(x, A) ≥ ε ν(A)` for every `x ∈ C` and every
-measurable set `A` (`IsPetiteSetWith κ C a ε ν`). -/
+measurable set `A` (`IsPetiteSetWith κ C a ε ν`). Meyn and Tweedie (pp. 122 and 124) use a
+distribution `a` on `ℕ`, which may charge `0`, and a non-trivial measure `ν_a`; for a Markov kernel
+this defines the same sets, by the shift `a(n) ↦ a(n - 1)`, which replaces `ν_a` by `ν_a κ`, and
+by normalizing as for small sets (for nonempty `C`). -/
 def IsPetiteSet (κ : Kernel α α) (C : Set α) : Prop :=
   MeasurableSet C ∧ ∃ a : ℕ → ℝ≥0, a 0 = 0 ∧ HasSum a 1 ∧ ∃ ε : ℝ≥0, 0 < ε ∧
     ∃ ν : Measure α, IsProbabilityMeasure ν ∧ IsPetiteSetWith κ C a ε ν
