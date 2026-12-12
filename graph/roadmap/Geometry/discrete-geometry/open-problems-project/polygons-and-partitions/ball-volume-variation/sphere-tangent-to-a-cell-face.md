@@ -8,7 +8,7 @@ $$
 \rho=\operatorname{dist}(a,\operatorname{aff}F)\quad\text{and}\quad \pi_F(a)\in F,
 $$
 
-where $\operatorname{aff}F$ is the affine hull of $F$ and $\pi_F(a)$ the orthogonal projection of $a$ on it. Equivalently: the sphere meets $\operatorname{aff}F$ in the single point $\pi_F(a)$, and that point lies in the face. For a wall, a face of dimension $m-1$, this is the usual tangency of a sphere to a hyperplane piece; for a vertex it says the vertex lies on the sphere.
+where $\operatorname{aff}F$ is the affine hull of $F$ and $\pi_F(a)$ the orthogonal projection of $a$ on it. Equivalently: the sphere meets $\operatorname{aff}F$ in the single point $\pi_F(a)$, and that point lies in the face. For a facet this is the usual tangency of a sphere to a hyperplane piece; for a vertex it says the vertex lies on the sphere.
 
 ## Depends on
 

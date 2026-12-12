@@ -19,4 +19,4 @@ For each site $i$, each sign and each label set $S$, the face $C_i^{\pm}(c(t))\c
 
 ## Remarks
 
-The source's claims beyond the statement above. The paper adds, in the same paragraph, that a pair of centers equal at infinitely many times is equal at all of them and may be identified: "If, for $i\neq j$ and for infinitely many values of $t$ in the interval $[0,1]$, $p_i(t)=p_j(t)$, then they are the same point for all $t$, and those points may be identified." The statement above assumes the centers pairwise distinct instead, as the pages of this folder do.
+"If, for $i\neq j$ and for infinitely many values of $t$ in the interval $[0,1]$, $p_i(t)=p_j(t)$, then they are the same point for all $t$, and those points may be identified." (§6, p. 229)
