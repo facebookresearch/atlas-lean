@@ -15,7 +15,7 @@ The Open Problems Project records problem 47 as settled by this result (status l
 ## Proof depends on
 
 - [A common static hinged dissection of equal-area polygons](common-static-hinged-dissection.md) gives one figure with a placement for every target.
-- [A hinged refinement whose planar configurations are connected by motion](motion-between-configurations-of-a-hinged-refinement.md) gives one open chain with a legal motion between any two of its configurations.
+- [A hinged refinement whose planar configurations are connected by motion](universally-reconfigurable-refinement-of-a-hinged-figure.md) gives one open chain with a legal motion between any two of its configurations.
 
 Take the static figure from Corollary 7 and refine it by the construction in §4. A refining map sends each small piece into a piece of the static figure. Composing that map with each target placement gives a placement of the refined pieces in the same region (Lemma 2). Theorem 9 connects these induced configurations by legal motions of that one refinement. The intermediate placements need not tile any of the target polygons. The proof uses fixed pieces and hinges during each motion, not new cuts taken during the motion.
 
