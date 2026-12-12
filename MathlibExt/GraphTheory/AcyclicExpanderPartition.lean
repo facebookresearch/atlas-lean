@@ -70,11 +70,8 @@ clusters: all $m$ arcs cross the partition. For a transitive tournament on $n$ v
 count is $\binom n2$.
 
 Source: A. L. Sulser and M. Probst Gutenberg, *Near-Optimal Algorithm for Directed Expander
-Decompositions*, ICALP 2025, [§1, after Definition 1, p. 132:2](https://doi.org/10.4230/LIPIcs.ICALP.2025.132).
-The observation after Definition 1 says that acyclicity forces singleton clusters, so every edge
-crosses. The induced arc-end volumes here allow nonsingleton edgeless clusters. The crossing
-conclusion under this convention and the exact transitive-tournament count are not stated in
-the cited passage and are proved here. -/
+Decompositions*, ICALP 2025, §1, after Definition 1, p. 132:2. The statement, with induced
+arc-end volumes, the crossing conclusion and the transitive-tournament count, is proved here. -/
 theorem acyclic_expander_partition (s t : E → V) (part : V → K) {φ : ℝ} (hφ : 0 < φ)
     (hdag : (⟨fun u v ↦ ∃ e, s e = u ∧ t e = v⟩ : Digraph V).IsAcyclic)
     (hexp : ∀ k : K, ∀ S : Finset V,
