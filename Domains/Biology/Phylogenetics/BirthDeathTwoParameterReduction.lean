@@ -51,7 +51,9 @@ The reparametrization `λ' = ρλ`, `μ' = μ − λ(1−ρ)` has `λ' − μ' =
 * `exists_equivalent_triple`, `exists_completeSampling_iff`: the equivalent-triple criterion
   (Theorems 7–8) and the complete-sampling corollary (Corollaries 9–10).
 
-Everything the page states is proved here; there is no wanted statement.
+Items 2–4 and the stem-age, at-least-one-tip part of item 1 are proved here; the page's other
+conditionings of item 1, the critical case `λ = μ` and its remark on the unconditioned density
+are not stated.
 
 ## References
 
@@ -191,7 +193,8 @@ noncomputable def treeDensityStem (lam mu rho t0 : ℝ) (ts : List ℝ) : ℝ :=
 /-- **The stem density conditioned on at least one sampled tip**, dividing by the survival
 probability `1 − p₀(t₀)`.
 
-Source: T. Stadler and M. Steel, *Syst. Biol.* 68 (2019), 852–858, Theorem 4. -/
+Source: T. Stadler and M. Steel, *Syst. Biol.* 68 (2019), 852–858, Theorem 5 (the table of
+conditioned densities). -/
 noncomputable def condStemDensity (lam mu rho t0 : ℝ) (ts : List ℝ) : ℝ :=
   treeDensityStem lam mu rho t0 ts / oneMinusP0 lam mu rho t0
 
@@ -207,8 +210,8 @@ theorem lamP_sub_muP (lam mu rho : ℝ) : lamP rho lam - muP lam mu rho = lam - 
 function of `(λ', μ')` alone: the single-tip factor `redP11/redOneMinusP0` at the stem age
 times the product of `redP11` at the branching times.
 
-Source: T. Stadler and M. Steel, *Syst. Biol.* 68 (2019), 852–858, Lemma 3 and Theorem 5
-(numbering as in arXiv:2406.04255v1); composed here from the reduction identities. -/
+Source: T. Stadler and M. Steel, *Syst. Biol.* 68 (2019), 852–858, Lemma 3 and Theorem 5;
+composed here from the reduction identities. -/
 theorem condStemDensity_eq_red {lam mu rho t0 : ℝ} (hlam : lam ≠ 0) (ts : List ℝ) :
     condStemDensity lam mu rho t0 ts =
       redP11 (lamP rho lam) (muP lam mu rho) t0 /
@@ -230,7 +233,7 @@ same stem density conditioned on at least one sampled tip.
 
 Source: T. Stadler and M. Steel, *Syst. Biol.* 68 (2019), 852–858, Lemma 3 and Theorem 5. -/
 theorem condStemDensity_eq_of_reparam {lam₁ mu₁ rho₁ lam₂ mu₂ rho₂ : ℝ}
-    (hlam₁ : lam₁ ≠ 0) (hlam₂ : lam₂ ≠ 0)
+    (hlam₁ : lam₁ ≠ 0) (hlam₂ : lam₂ ≠ 0) -- nonzero birth rates
     (hlamEq : lamP rho₁ lam₁ = lamP rho₂ lam₂)
     (hmuEq : muP lam₁ mu₁ rho₁ = muP lam₂ mu₂ rho₂)
     (t0 : ℝ) (ts : List ℝ) :
@@ -239,12 +242,12 @@ theorem condStemDensity_eq_of_reparam {lam₁ mu₁ rho₁ lam₂ mu₂ rho₂ :
 
 /-- **Equivalent triples** (Theorems 7–8). For every target sampling fraction `ρ̂ ∈ (0,1]`
 below the stated bound there is a triple `(λ̂, μ̂)` with `λ̂ > 0`, `μ̂ ≥ 0` and the same
-`(λ', μ')`, so the conditioned densities agree and the sampling fraction is not identifiable
-from the conditioned likelihood.
+`(λ', μ')`, so (with `condStemDensity_eq_of_reparam`) the conditioned stem densities then agree.
 
 Source: T. Stadler and M. Steel, *Syst. Biol.* 68 (2019), 852–858, Theorems 7 and 8. -/
 theorem exists_equivalent_triple {lam mu rho : ℝ}
-    (hlam : 0 < lam) (_hmu : 0 ≤ mu) (hrho : rho ∈ Set.Ioc (0 : ℝ) 1)
+    (hlam : 0 < lam) (_hmu : 0 ≤ mu) -- `μ ≥ 0`: model standing assumption, unused here
+    (hrho : rho ∈ Set.Ioc (0 : ℝ) 1)
     {rhat : ℝ} (hrhat : rhat ∈ Set.Ioc (0 : ℝ) 1)
     (hbound : mu / lam < 1 → rhat ≤ rho / (1 - mu / lam)) :
     ∃ lhat mhat : ℝ, 0 < lhat ∧ 0 ≤ mhat ∧
@@ -279,7 +282,8 @@ birth–death model has an equivalent complete-sampling model (`ρ̂ = 1`) iff `
 
 Source: T. Stadler and M. Steel, *Syst. Biol.* 68 (2019), 852–858, Corollaries 9 and 10. -/
 theorem exists_completeSampling_iff {lam mu rho : ℝ}
-    (hlam : 0 < lam) (_hmu : 0 ≤ mu) (hrho : rho ∈ Set.Ioc (0 : ℝ) 1)
+    (hlam : 0 < lam) (_hmu : 0 ≤ mu) -- `μ ≥ 0`: model standing assumption, unused here
+    (hrho : rho ∈ Set.Ioc (0 : ℝ) 1)
     (_hsub : mu / lam < 1) :
     (∃ lhat mhat : ℝ, 0 < lhat ∧ 0 ≤ mhat ∧
         lamP 1 lhat = lamP rho lam ∧ muP lhat mhat 1 = muP lam mu rho) ↔
