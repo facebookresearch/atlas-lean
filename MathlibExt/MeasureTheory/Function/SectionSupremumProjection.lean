@@ -71,7 +71,7 @@ theorem measurable_projections_iff_measurable_section_suprema {X Y : Type*}
       ext fun x ↦ indicator_sup_pos s x) ▸ hum measurableSet_Ioi
 
 /-- **Diagonal indicators can represent every set as a section supremum.**
-Give the nonempty measurable space $X$ a second copy with the full power-set σ-algebra.
+Give the measurable space $X$ a second copy with the full power-set σ-algebra.
 Assume equality is measurable on $X\times X$ with the original σ-algebras. For any subset
 $S$ of $X$, there is a product-measurable function on the mixed product, with values zero
 and one, whose supremum in its second argument is the indicator of $S$.
@@ -81,19 +81,19 @@ Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §11.4, Exe
 p. 97, https://bass.math.uconn.edu/. The hint uses two copies of the unit interval; the
 representation for arbitrary subsets of spaces with measurable equality is derived here. -/
 theorem exists_diagonal_indicator_section_supremum {X : Type*} [m : MeasurableSpace X]
-    [MeasurableEq X] [Nonempty X] (s : Set X) :
+    [MeasurableEq X] (s : Set X) :
     ∃ F : X × X → ℝ, @Measurable _ _ (m.prod ⊤) _ F ∧ (∀ z, F z = 0 ∨ F z = 1) ∧
       ∀ x, (⨆ y, F (x, y)) = s.indicator (fun _ ↦ (1 : ℝ)) x := by
   classical
-  let D : Set (X × X) := {z | z.1 = z.2} ∩ Prod.snd ⁻¹' s
-  have hfst : @Measurable _ _ (m.prod ⊤) m (Prod.fst : X × X → X) := @measurable_fst X X m ⊤
-  have hsnd : @Measurable _ _ (m.prod ⊤) ⊤ (Prod.snd : X × X → X) := @measurable_snd X X m ⊤
+  let D : Set (X × X) := diagonal X ∩ Prod.snd ⁻¹' s
+  have hd : @MeasurableSet _ (m.prod ⊤) (diagonal X) :=
+    MeasurableSpace.prod_mono le_rfl le_top _ measurableSet_diagonal
   have hD : @MeasurableSet _ (m.prod ⊤) D :=
-    (measurableSet_eq_fun hfst ((measurable_id.mono le_top le_rfl).comp hsnd)).inter
-      (hsnd MeasurableSpace.measurableSet_top)
+    hd.inter ((@measurable_snd X X m ⊤) MeasurableSpace.measurableSet_top)
   let F := D.indicator (fun _ ↦ (1 : ℝ))
   have hval (z) : F z = 0 ∨ F z = 1 := by by_cases hz : z ∈ D <;> simp [F, hz]
   refine ⟨F, measurable_const.indicator hD, hval, fun x ↦ ?_⟩
+  have : Nonempty X := ⟨x⟩
   have hle (y : X) : F (x, y) ≤ 1 := by rcases hval (x, y) with h | h <;> simp [h]
   have hb : BddAbove (range fun y ↦ F (x, y)) := ⟨1, forall_mem_range.mpr hle⟩
   by_cases hx : x ∈ s
@@ -124,9 +124,8 @@ theorem exists_bounded_measurable_nonmeasurable_section_supremum :
   obtain ⟨s, hs⟩ := vitali_nonmeasurable
   obtain ⟨F, hm, hv, hF⟩ := exists_diagonal_indicator_section_supremum s
   refine ⟨F, hm, hv, fun h ↦ hs ?_⟩
-  have he : (fun x ↦ ⨆ y, F (x, y)) ⁻¹' {1} = s := by
-    classical
-    ext x; by_cases hx : x ∈ s <;> simp [hF, hx]
-  exact (he ▸ h (measurableSet_singleton 1)).nullMeasurableSet
+  have hm : Measurable (s.indicator fun _ ↦ (1 : ℝ)) := by
+    simpa only [hF] using h
+  exact ((measurable_indicator_const_iff (1 : ℝ)).mp hm).nullMeasurableSet
 
 end MeasureTheory
