@@ -42,7 +42,7 @@ For càdlàg inputs and a continuous limit this expresses process convergence in
 not just convergence at fixed times.
 Sources: P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Theorem 6.7 and §12;
 Yu-Ting Chen, arXiv:2010.06025v3, Theorem 2.2. -/
-def ContinuousLimit {V : Type*} [MetricSpace V] [MeasurableSpace V] [BorelSpace V]
+def ContinuousLimit {V : Type*} [MetricSpace V]
     (law : (n : ℕ) → ProbabilityMeasure (Ω n)) (Y : (n : ℕ) → ℝ≥0 → Ω n → V)
     (ν : ProbabilityMeasure C(ℝ≥0, V)) : Prop :=
   ∃ J : (n : ℕ) → ProbabilityMeasure (Ω n × C(ℝ≥0, V)),
@@ -63,33 +63,33 @@ Sources: Yu-Ting Chen, arXiv:2010.06025v3, Theorem 2.2(1), (1.4)–(1.5), (2.13)
 (5.27), (5.30)–(5.31) and §5.2. -/
 theorem_wanted density_replicator_limit
     (G : (n : ℕ) → Habitat (size n)) (P : S → S → ℝ) (θ w : ℕ → ℝ) (μ : ℕ → S → ℝ)
-    (w∞ a b c : ℝ) (μ∞ : S → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
+    (wLim a b c : ℝ) (μLim : S → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
     (ℱ : (n : ℕ) → Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω n)))
     (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → S) (ρ : ProbabilityMeasure (S → ℝ))
-    (hS : 2 ≤ Fintype.card S) (hsc : IntermediateScaling G P θ w μ w∞ μ∞)
+    (hS : 2 ≤ Fintype.card S) (hsc : IntermediateScaling G P θ w μ wLim μLim)
     (hk : LineageLimits G θ a b c) (hgame : ∀ n, IsGameLaw (G n) P (w n) (μ n) (ℱ n) (law n) (ξ n))
     (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω))) atTop (𝓝 ρ)) :
     0 < (a-c) + c + (b-c) ∧ ∃ ν : ProbabilityMeasure C(ℝ≥0, S → ℝ),
       ν.map (fun X => X 0) = ρ ∧
       (∀ᵐ X ∂(ν : Measure C(ℝ≥0, S → ℝ)), ∀ (t : ℝ≥0) i,
         HasDerivWithinAt (fun s : ℝ => X s.toNNReal i)
-          (replicatorDrift P a b c w∞ μ∞ (X t) i) (Set.Ici 0) t) ∧
+          (replicatorDrift P a b c wLim μLim (X t) i) (Set.Ici 0) t) ∧
       ContinuousLimit law (fun n t ω => density (G n).π (ξ n ((θ n).toNNReal * t) ω)) ν
 
 /-- Two-strategy donation game: under the same expanding-habitat, stationarity, intermediate
 scaling, mutation, selection, lineage-limit, càdlàg game-law and initial weak-convergence
 hypotheses, suppose each kernel is symmetric and `γν(1)` times the stationary mass of sites
 with `q²(x,x) ≠ r` tends to zero. The cooperator path converges in law to the scalar ODE
-with derivative `w∞(br-c)u(1-u)+μ₁(1-u)-μ₀u` and the specified random initial law.
+with derivative `wLim(br-c)u(1-u)+μ₁(1-u)-μ₀u` and the specified random initial law.
 Here real `b,c` are allowed, not just `b>c>0`; convergence of scalar initial laws suffices
 because the other density is exactly one minus the cooperator density.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, Corollary 2.3, (2.15)–(2.17), §5.2. -/
 theorem_wanted donation_replicator_limit
     (G : (n : ℕ) → Habitat (size n)) (b c r : ℝ) (θ w : ℕ → ℝ) (μ : ℕ → Bool → ℝ)
-    (w∞ : ℝ) (μ∞ : Bool → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
+    (wLim : ℝ) (μLim : Bool → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
     (ℱ : (n : ℕ) → Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω n)))
     (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → Bool) (ρ : ProbabilityMeasure ℝ)
-    (hsc : IntermediateScaling G (donationPayoff b c) θ w μ w∞ μ∞)
+    (hsc : IntermediateScaling G (donationPayoff b c) θ w μ wLim μLim)
     (hk : ∃ a d e : ℝ, LineageLimits G θ a d e)
     (hgame : ∀ n, IsGameLaw (G n) (donationPayoff b c) (w n) (μ n) (ℱ n) (law n) (ξ n))
     (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω) true)) atTop (𝓝 ρ))
@@ -98,7 +98,7 @@ theorem_wanted donation_replicator_limit
       ∑ x, if ((G n).q ^ 2) x x ≠ r then (G n).π x else 0) atTop (𝓝 0)) :
     ∃ ν : ProbabilityMeasure C(ℝ≥0, ℝ), ν.map (fun X => X 0) = ρ ∧
       (∀ᵐ X ∂(ν : Measure C(ℝ≥0, ℝ)), ∀ t : ℝ≥0, HasDerivWithinAt (fun s : ℝ => X s.toNNReal)
-        (w∞ * (b*r-c) * X t * (1-X t) + μ∞ true * (1-X t) - μ∞ false * X t) (Set.Ici 0) t) ∧
+        (wLim * (b*r-c) * X t * (1-X t) + μLim true * (1-X t) - μLim false * X t) (Set.Ici 0) t) ∧
       ContinuousLimit law (fun n t ω => density (G n).π (ξ n ((θ n).toNNReal * t) ω) true) ν
 
 /-- Suppose the hypotheses of the density limit hold with deterministic limiting initial state
@@ -112,15 +112,15 @@ Sources: Yu-Ting Chen, arXiv:2010.06025v3, Theorem 2.2(2), (2.5) and §5.2, spec
 point-mass initial density laws in the limit. -/
 theorem_wanted deterministicInitial_fluctuation_limit
     (G : (n : ℕ) → Habitat (size n)) (P : S → S → ℝ) (θ w : ℕ → ℝ) (μ : ℕ → S → ℝ)
-    (w∞ a b c : ℝ) (μ∞ p₀ : S → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
+    (wLim a b c : ℝ) (μLim p₀ : S → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
     (ℱ : (n : ℕ) → Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω n)))
     (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → S) (X : C(ℝ≥0, S → ℝ))
-    (hS : 2 ≤ Fintype.card S) (hsc : IntermediateScaling G P θ w μ w∞ μ∞)
+    (hS : 2 ≤ Fintype.card S) (hsc : IntermediateScaling G P θ w μ wLim μLim)
     (hk : LineageLimits G θ a b c) (hgame : ∀ n, IsGameLaw (G n) P (w n) (μ n) (ℱ n) (law n) (ξ n))
     (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω))) atTop
       (𝓝 (diracProba p₀))) (hX₀ : X 0 = p₀)
     (hX : ∀ (t : ℝ≥0) i, HasDerivWithinAt (fun s : ℝ => X s.toNNReal i)
-      (replicatorDrift P a b c w∞ μ∞ (X t) i) (Set.Ici 0) t)
+      (replicatorDrift P a b c wLim μLim (X t) i) (Set.Ici 0) t)
     (hnoise : Tendsto (fun n => (G n).meetingScale * (G n).collisionMass / θ n) atTop (𝓝 0)) :
     ∃ ν : ProbabilityMeasure C(ℝ≥0, S → ℝ),
       IsGaussianProcess (fun t (Z : C(ℝ≥0, S → ℝ)) => Z t) (ν : Measure C(ℝ≥0, S → ℝ)) ∧

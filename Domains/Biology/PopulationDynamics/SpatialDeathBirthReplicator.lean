@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Dynamics.Replicator
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import MathlibExt.Probability.MarkovChain.FiniteJumpObservables
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -39,7 +39,7 @@ namespace SpatialDeathBirth
 
 noncomputable section
 
-variable {E S : Type*} [Fintype E] [Fintype S]
+variable {E S : Type*} [Fintype E]
 
 /-- For finite sites, the fitness of the individual at `y` in configuration `ξ` is
 `1-w+w ∑ z, q(y,z) Π(ξ(y),ξ(z))`, with real kernel entries, payoffs and intensity.
@@ -99,6 +99,8 @@ Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.4). -/
 def density [DecidableEq S] (π : E → ℝ) (ξ : E → S) (i : S) : ℝ :=
   ∑ x, π x * (if ξ x = i then 1 else 0)
 
+variable [Fintype S]
+
 /-- For finite sites and strategies, densities sum to one if the real site weights sum to one.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.4); summing the indicators. -/
 theorem sum_density [DecidableEq S] (π : E → ℝ) (ξ : E → S) (hπ : ∑ x, π x = 1) :
@@ -135,12 +137,14 @@ theorem gameGenerator_density [DecidableEq E] [DecidableEq S] (q : E → E → �
   congr 1
   calc
     (∑ x, ∑ j, μ j * (π x * (f j - f (ξ x)))) =
-        ∑ x, π x * (∑ j, μ j * f j) - (∑ j, μ j) * (π x * f (ξ x)) := by
+        ∑ x, (π x * (∑ j, μ j * f j) - (∑ j, μ j) * (π x * f (ξ x))) := by
           apply Finset.sum_congr rfl
           intro x _
           simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
           exact Finset.sum_congr rfl fun j _ => by ring
-    _ = _ := by simp [f, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hπ, density]
+    _ = _ := by
+      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hπ, one_mul]
+      simp [f, density]
 
 /-- Spatially corrected payoff in (1.5): for three real lineage coefficients and any finite
 strategy set, add the centered diagonal payoff times `k₂₃-k₃` and the mean antisymmetric payoff
@@ -218,8 +222,8 @@ theorem donation_drift (b c k₂₃ k₀₃ k₃ w u : ℝ) (μ : Bool → ℝ) 
     replicatorDrift (donationPayoff b c) k₂₃ k₀₃ k₃ w μ (fun i => if i then u else 1-u) true =
       w * ((k₂₃ - k₀₃) * b - (k₂₃ + k₀₃ - k₃) * c) * u * (1-u) +
         μ true * (1-u) - μ false * u := by
-  simp [replicatorDrift, basePayoff, correction, donationPayoff, Fintype.sum_bool]
-  <;> ring
+  simp [replicatorDrift, basePayoff, correction, donationPayoff]
+  ring
 
 /-- At an interior cooperator frequency and positive selection intensity, the selection term of
 (2.17) is positive exactly when `b r > c`, for real benefit, cost and two-step return value `r`.
@@ -278,14 +282,13 @@ def Habitat.lineageGenerator (G : Habitat N) : Matrix (Fin 3 → Fin N) (Fin 3 �
   fun u v => ∑ x, ∑ y, G.q x y *
     ((if (fun i => if u i = x then y else u i) = v then 1 else 0) - (if u = v then 1 else 0))
 
-private def triple {α : Type*} (x y z : α) : Fin 3 → α := Fin.cases x (Fin.cases y fun _ => z)
-
 /-- At a nonnegative time `t`, the expected value of a terminal observable of three coalescing
 lineages started at `(x,y,z)` is its dot product with that row of `exp(tL)`. The formula is
 extended to real `t`; the probability interpretation is only for nonnegative `t`.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, §3, (3.20) and §4, (4.4)–(4.6). -/
 def Habitat.lineageMean (G : Habitat N) (t : ℝ) (x y z : Fin N) (f : (Fin 3 → Fin N) → ℝ) : ℝ :=
-  ∑ v, NormedSpace.exp (t • G.lineageGenerator) (triple x y z) v * f v
+  let start : Fin 3 → Fin N := Fin.cases x (Fin.cases y fun _ => z)
+  ∑ v, NormedSpace.exp (t • G.lineageGenerator) start v * f v
 
 /-- The expected first meeting time of two independent stationary rate-one walkers is the
 integral over positive times of their nonmeeting probability. Start two coalescing labels at
@@ -330,7 +333,7 @@ def SlowScale {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (s : ℕ
     atTop (𝓝 0) ∨ Tendsto (fun n => (G n).mixingTime / s n *
       (1 + Real.log (max ((G n).meetingScale / (G n).mixingTime) 1))) atTop (𝓝 0))
 
-/-- For a finite game, `ξ` solves the generator martingale problem if it has càdlàg paths
+/-- For a finite game, `ξ` solves the generator martingale problem if it is adapted, has càdlàg paths
 a.s. and for every real configuration observable `H`, `H(ξ_t) - ∫₀ᵗ LH(ξₛ) ds` is a martingale
 under the specified probability law and filtration. `L` is the full copying and mutation
 generator, not a proposed generator on densities. The strategy space has the discrete topology.
@@ -346,7 +349,7 @@ def IsGameLaw {Ω : Type*} [m : MeasurableSpace Ω]
 
 /-- Under the finite game's full generator martingale problem, the weighted density minus its
 integrated drift is a martingale for each strategy. The drift is the copied-indicator difference
-weighted by `π qʷ`, plus `μᵢ-(∑ μ)pᵢ`. The time-zero denominator is not used in this identity.
+weighted by `π qʷ`, plus `μᵢ-(∑ μ)pᵢ`. Selection and mutation rates enter through the stated generator.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.4)–(2.5), (3.4). -/
 theorem density_compensated_martingale {Ω : Type*} [m : MeasurableSpace Ω] [DecidableEq S]
     (G : Habitat N) (P : S → S → ℝ) (w : ℝ)
@@ -360,18 +363,18 @@ theorem density_compensated_martingale {Ω : Type*} [m : MeasurableSpace Ω] [De
 
 /-- On growing nonempty finite habitats the stationary masses are uniformly comparable to
 `1/N` eventually. The positive time scale is slow; a common positive intensity bound satisfies
-(2.1) for all configurations. Mutation masses are nonnegative and `θμ → μ∞` componentwise;
-`w → 0`, `wθ/(2γν(1)) → w∞`, and `wθ` is eventually bounded above.
+(2.1) for all configurations. Mutation masses are nonnegative and `θμ → μLim` componentwise;
+`w → 0`, `wθ/(2γν(1)) → wLim`, and `wθ` is eventually bounded above.
 Sources: Yu-Ting Chen, arXiv:2010.06025v3, Definition 2.1 and Theorem 2.2(b),(d). -/
 def IntermediateScaling {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (P : S → S → ℝ)
-    (θ w : ℕ → ℝ) (μ : ℕ → S → ℝ) (w∞ : ℝ) (μ∞ : S → ℝ) : Prop :=
+    (θ w : ℕ → ℝ) (μ : ℕ → S → ℝ) (wLim : ℝ) (μLim : S → ℝ) : Prop :=
   (∀ n, 0 < size n) ∧ Tendsto size atTop atTop ∧
   (∃ l u : ℝ, 0 < l ∧ ∀ᶠ n in atTop, ∀ x, (size n : ℝ) * (G n).π x ∈ Set.Icc l u) ∧
   SlowScale G θ ∧ (∃ W : ℝ, 0 < W ∧ ∀ n, w n ∈ Set.Icc 0 W ∧
     ∀ (ξ : Fin (size n) → S) y, W + W * (∑ z, (G n).q y z * |P (ξ y) (ξ z)|) < 1) ∧
-  (∀ n i, 0 ≤ μ n i) ∧ (∀ i, Tendsto (fun n => μ n i * θ n) atTop (𝓝 (μ∞ i))) ∧
+  (∀ n i, 0 ≤ μ n i) ∧ (∀ i, Tendsto (fun n => μ n i * θ n) atTop (𝓝 (μLim i))) ∧
   Tendsto w atTop (𝓝 0) ∧ Tendsto (fun n => w n * θ n /
-    (2 * (G n).meetingScale * (G n).collisionMass)) atTop (𝓝 w∞) ∧
+    (2 * (G n).meetingScale * (G n).collisionMass)) atTop (𝓝 wLim) ∧
   ∃ B : ℝ, ∀ᶠ n in atTop, w n * θ n ≤ B
 
 /-- On some slow scale `s=o(θ)`, for every positive time multiplier the three scaled lineage
