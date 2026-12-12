@@ -30,11 +30,13 @@ Time is discrete; workers and firms discount by $\beta \in (0, 1)$.
 
     whenever $V_1 \le V_2$; $\underline J \le J \le \bar J$; and $J(\cdot, y, z)$ is concave.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model is stated directly; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
