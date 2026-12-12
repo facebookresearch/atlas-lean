@@ -15,9 +15,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Monotone extensions and forced constant intervals
 
-A bounded nondecreasing real function on any subset of the line has an extension, but strict
-increase need not be preserved. We give the least extension within specified constant bounds and
-an explicit obstruction to strict extension.
+Mathlib’s `MonotoneOn.exists_monotone_extension` gives a nondecreasing extension to the whole
+line for bounded nondecreasing real data on a subset. Here we identify the least extension within
+given constant bounds and show how a forced plateau can prevent a strictly increasing extension.
 -/
 
 public section
@@ -33,8 +33,9 @@ $G(x)=\sup(\{L\}\cup\{f(y):y\in S,\ y\le x\})$. This includes $S=\varnothing$, w
 formula gives the constant $L$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
-Exercise 3.6.10(a) (posed as an exercise), p. 153, asks for a nondecreasing extension of bounded
-real data; the least extension with prescribed bounds is derived here. -/
+Exercise 3.6.10(a) (posed as an exercise), p. 153, asks for a nondecreasing extension to
+$\mathbb R$ of bounded nondecreasing data on $S$. The least extension with prescribed bounds is
+derived here. -/
 theorem isLeast_bounded_monotone_extension {S : Set ℝ} {f : ℝ → ℝ} {L U : ℝ} (hLU : L ≤ U)
     (hf : MonotoneOn f S) (hb : ∀ x ∈ S, f x ∈ Icc L U) :
     IsLeast {g : ℝ → ℝ | Monotone g ∧ EqOn g f S ∧ ∀ x, g x ∈ Icc L U}
@@ -67,8 +68,9 @@ theorem isLeast_bounded_monotone_extension {S : Set ℝ} {f : ℝ → ℝ} {L U 
     · rw [← heq hy.1]
       exact hg hy.2
 
-/-- **A plateau forced in every monotone extension.** Let $S\subseteq\mathbb R$, $a\in S$ and
-$b\in\mathbb R$. Suppose that for every $\varepsilon>0$ there is $y\in S$ with $y\ge b$ and
+/-- **A plateau forced in every monotone extension.** Let $f:\mathbb R\to\mathbb R$,
+$S\subseteq\mathbb R$, $a\in S$ and $b\in\mathbb R$. Suppose that for every $\varepsilon>0$
+there is $y\in S$ with $y\ge b$ and
 $f(y)<f(a)+\varepsilon$. Then every nondecreasing $g:\mathbb R\to\mathbb R$ agreeing with $f$
 on $S$ equals $f(a)$ everywhere on $[a,b]$ (an empty interval if $b<a$).
 
