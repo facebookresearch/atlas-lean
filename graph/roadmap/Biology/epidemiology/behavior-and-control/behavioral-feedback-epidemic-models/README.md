@@ -243,7 +243,6 @@ Epidemic models in which contact and transmission rates respond endogenously to 
 - [Instability of the disease-free equilibrium of the multigroup adaptive NIMFA model when `R₀ > 1` and solutions exist](not-is-stable-dfe.md)
 - [Endemic equilibrium of the multigroup adaptive NIMFA model when `R₀ > 1`, for continuous awareness and positive link creation](exists-endemic-of-one-lt-r0.md)
 - [Endemic equilibrium of the multigroup adaptive NIMFA model when the row or column sums of `F` exceed `1`, for continuous awareness and positive link creation](exists-endemic-of-sum.md)
-- [Reproduction number and threshold dynamics of the multigroup adaptive NIMFA model](reproduction-number-and-equilibria.md)
 - [Networked public-goods epidemic game](model-2.md)
 - [Benefit at an infection level](benefit.md)
 - [Expected benefit at a belief](expected-benefit.md)
