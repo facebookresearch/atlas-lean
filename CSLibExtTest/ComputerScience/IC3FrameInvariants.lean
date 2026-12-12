@@ -22,7 +22,8 @@ from the unfolding lemmas `Cslib.LTS.ic3FramesInv_iff`, `Cslib.LTS.ic3Strengthen
 ## Main results
 
 `CSLibExtTest.ComputerScience.IC3FrameInvariants.initial_counterexample` checks the
-length-zero branch; the remaining examples derive rule and convergence corollaries.
+length-zero branch, the next example checks the length-one branch, and the remaining examples
+derive rule and convergence corollaries.
 
 Source: A. R. Bradley, *SAT-based model checking without unrolling*, VMCAI 2011, LNCS 6538,
 Springer, 2011, §4 and §6 (Listing 1.1, assertion A), for finite propositional transition
