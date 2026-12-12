@@ -144651,7 +144651,7 @@
 "Matrix.IsHermitian.trace_exp_smul_eq_sum": "6ae9be3f117f7253",
 "Matrix.IsHermitian.trace_le_sum_eigenvalues": "a9a81cb7ec3cddcd",
 "Matrix.IsHermitian.trace_leadingFrame": "864323b52930c5d1",
-"Matrix.IsHermitian.trace_sq_eq_sum_sq_eigenvalues": "b2d72c5de5622eea",
+"Matrix.IsHermitian.trace_sq_eq_sum_sq_eigenvalues": "36a3fa42914f6420",
 "Matrix.IsHurwitz": "c93c052bfdab610b",
 "Matrix.IsHurwitz.exists_norm_exp_smul_mulVec_le": "407a092955ab39d0",
 "Matrix.IsIrreducible.isSupportIrreducible": "f0626e58774a1f7f",
