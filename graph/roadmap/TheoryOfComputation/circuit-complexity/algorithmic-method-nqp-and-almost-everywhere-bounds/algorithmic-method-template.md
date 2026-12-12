@@ -6,7 +6,7 @@ $$
 \mathrm{NQP} \not\subseteq \mathcal{C}\text{-}\mathrm{SIZE}[2^{\log^k n}].
 $$
 
-With a non-trivial ($2^n / n^{\omega(1)}$-time) satisfiability or derandomization algorithm only for polynomial-size $\mathcal{C}$-circuits (or $\mathrm{AND}_3 \circ \mathcal{C}$ / suitable composition), Williams's theorem yields $\mathrm{NEXP} \not\subseteq \mathcal{C}\text{-}\mathrm{SIZE}[\operatorname{poly}(n)]$.
+With a non-trivial ($2^n / n^{\omega(1)}$-time) satisfiability or half-density Gap-UNSAT algorithm only for polynomial-size $\mathcal{C}$-circuits (or $\mathrm{AND}_3 \circ \mathcal{C}$ / suitable composition), Williams's theorem yields $\mathrm{NEXP} \not\subseteq \mathcal{C}\text{-}\mathrm{SIZE}[\operatorname{poly}(n)]$.
 
 ## Proof sketch
 
@@ -14,7 +14,7 @@ Suppose $\mathrm{NQP} \subseteq \mathcal{C}\text{-}\mathrm{SIZE}[2^{\log^k n}]$ 
 
 ## Depends on
 
-- [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
+- [Exact non-trivial SAT implies half-density Gap-UNSAT](nontrivial-circuit-analysis.md)
 - [Nondeterministic quasi-polynomial time](nqp-class.md)
 
 ## Proof depends on
