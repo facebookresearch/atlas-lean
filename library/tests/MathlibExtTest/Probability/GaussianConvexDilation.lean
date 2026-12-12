@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 import MathlibExt.Probability.GaussianConvexDilation
 
 open MathlibExt.GeometryOfNumbers MathlibExt.GaussianMeasure Real
@@ -26,7 +27,7 @@ example {f : E → ℝ} {C : ℝ≥0} (hf : LipschitzWith C f) :
 example (K : Set E) (hK : Convex ℝ K) (hKc : IsClosed K) {r : ℝ} (hr : 0 < r)
     (hball : Metric.closedBall 0 r ⊆ K) {t τ : ℝ} (ht : 0 < t) (hτ : 0 ≤ τ)
     (h : 2 / 3 ≤ gaussMass (1 / t) K) :
-    1 - Real.exp (-(r * τ)) / 3 ≤ gaussMass (1 / (t + τ)) K :=
+    1 - Real.exp (-(2 * r * τ)) / 3 ≤ gaussMass (1 / (t + τ)) K :=
   gaussMass_dilate_ge K hK hKc hr hball ht hτ h
 
 -- The whole space has Gaussian measure one.

@@ -11,6 +11,7 @@ module
 public import MathlibExt.MeasureTheory.Geometry.Urysohn
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
@@ -30,8 +31,7 @@ Gaussian mass of `A K` with parameter `1 / (10 (log n + 2))` is at least `2/3`.
 * `one_sub_ellNorm_sq_div_le_gaussMass` (Markov's inequality):
   `1 - ℓ_K(A)² / t² ≤ γ_{1/t}(A⁻¹ K)`.
 * `exists_position_gaussMass_ge` (Theorem 4.7 at the parameter `10 (log n + 2)`), assuming the
-  conclusion of the `ℓℓ*` theorem; `exists_position_gaussMass_ge_of_log` assumes the weaker bound
-  `(5/9) n (log n + 2)` instead.
+  conclusion of the `ℓℓ*` theorem.
 
 ## References
 
@@ -46,7 +46,7 @@ open scoped RealInnerProductSpace Pointwise
 
 open MathlibExt.GeometryOfNumbers
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -54,7 +54,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 omit [FiniteDimensional ℝ E] in
 /-- The inverse of a determinant-one continuous linear equivalence has determinant one. -/
-theorem det_symm_eq_one (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[ℝ] E) = 1) :
+private theorem det_symm_eq_one (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[ℝ] E) = 1) :
     LinearMap.det (A.symm : E →ₗ[ℝ] E) = 1 := by
   have h : (A.symm : E →ₗ[ℝ] E) ∘ₗ (A : E →ₗ[ℝ] E) = LinearMap.id := by
     ext x; simp
@@ -63,7 +63,7 @@ theorem det_symm_eq_one (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[�
 
 omit [FiniteDimensional ℝ E] in
 /-- The gauge of a preimage under a linear map: `gauge (B ⁻¹' S) x = gauge S (B x)`. -/
-theorem gauge_preimage (B : E →L[ℝ] E) (S : Set E) (x : E) :
+private theorem gauge_preimage (B : E →L[ℝ] E) (S : Set E) (x : E) :
     gauge (B ⁻¹' S) x = gauge S (B x) := by
   rw [gauge_def', gauge_def']
   simp only [mem_preimage, map_smul]
@@ -254,7 +254,7 @@ theorem one_sub_ellNorm_sq_div_le_gaussMass (K : Set E) (hconv : Convex ℝ K)
     _ ≤ _ := integral_mono (hgauss.sub (hiG.const_mul _)) hind hpt
 
 /-- The numerical inequality `2 √(3e) (log₂ n + 2) ≤ 10 (log n + 2)` for every `n ≥ 1`. -/
-theorem two_mul_sqrt_three_mul_exp_mul_le (n : ℕ) (hn : 1 ≤ n) :
+private theorem two_mul_sqrt_three_mul_exp_mul_le (n : ℕ) (hn : 1 ≤ n) :
     2 * √(3 * rexp 1) * (Real.logb 2 n + 2) ≤ 10 * (Real.log n + 2) := by
   have hlog : 0 ≤ Real.log n := Real.log_nonneg (by exact_mod_cast hn)
   have he := Real.exp_one_lt_d9
@@ -308,47 +308,4 @@ theorem exists_position_gaussMass_ge (K : Set E) (hconv : Convex ℝ K) (hcomp :
     linarith
   linarith
 
-/-- **Theorem 4.7 of Regev–Stephens-Davidowitz from a weaker `ℓℓ*` bound.** The conclusion of
-`exists_position_gaussMass_ge` also holds when the `ℓℓ*` hypothesis is weakened to
-`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ (5/9) n (log n + 2)`. -/
-theorem exists_position_gaussMass_ge_of_log (K : Set E) (hconv : Convex ℝ K)
-    (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K)
-    (hvol : MeasureTheory.volume K = 1) (hn : 1 ≤ finrank ℝ E)
-    (hll : ∃ A : E ≃L[ℝ] E, LinearMap.det (A : E →ₗ[ℝ] E) = 1 ∧
-      ellNorm K A * ellNorm (innerPolar K) ((A.symm : E →L[ℝ] E).adjoint) ≤
-        (5 / 9) * finrank ℝ E * (Real.log (finrank ℝ E) + 2)) :
-    ∃ A : E ≃L[ℝ] E, LinearMap.det (A : E →ₗ[ℝ] E) = 1 ∧
-      2 / 3 ≤ gaussMass (1 / revMinkParam (finrank ℝ E)) (A '' K) := by
-  obtain ⟨A, hA, hAll⟩ := hll
-  refine ⟨A.symm, det_symm_eq_one A hA, ?_⟩
-  have hell := ellNorm_le_of_mul_le K hconv hcomp hsymm h0 hvol hn A hA hAll
-  have hn' : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.2 hn
-  have hb : (5 / 9) * (finrank ℝ E : ℝ) * (Real.log (finrank ℝ E) + 2) *
-      (2 * π * √(rexp 1)) / finrank ℝ E =
-      10 / 9 * π * √(rexp 1) * (Real.log (finrank ℝ E) + 2) := by
-    field_simp
-    ring
-  rw [hb] at hell
-  have hlog : 0 ≤ Real.log (finrank ℝ E) := Real.log_nonneg (by exact_mod_cast hn)
-  have ht : 0 < revMinkParam (finrank ℝ E) := by unfold revMinkParam; linarith
-  have hmk := one_sub_ellNorm_sq_div_le_gaussMass K hconv hcomp h0 A ht
-  refine le_trans ?_ hmk
-  have hell0 : 0 ≤ ellNorm K A := Real.sqrt_nonneg _
-  have h2 := pow_le_pow_left₀ hell0 hell 2
-  have hsq : (10 / 9 * π * √(rexp 1) * (Real.log (finrank ℝ E) + 2)) ^ 2 =
-      100 / 81 * (π ^ 2 * rexp 1) * (Real.log (finrank ℝ E) + 2) ^ 2 := by
-    rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (exp_pos 1).le]
-    ring
-  rw [hsq] at h2
-  have hpe : π ^ 2 * rexp 1 < 27 := by
-    have hπ2 : π ^ 2 < 3.1416 ^ 2 := pow_lt_pow_left₀ pi_lt_d4 pi_pos.le two_ne_zero
-    calc π ^ 2 * rexp 1 < 3.1416 ^ 2 * 2.7182818286 :=
-          mul_lt_mul'' hπ2 Real.exp_one_lt_d9 (by positivity) (exp_pos 1).le
-      _ ≤ 27 := by norm_num
-  have h5 : ellNorm K A ^ 2 / revMinkParam (finrank ℝ E) ^ 2 ≤ 1 / 3 := by
-    rw [div_le_iff₀ (by positivity)]
-    unfold revMinkParam
-    nlinarith [mul_le_mul_of_nonneg_right hpe.le (sq_nonneg (Real.log (finrank ℝ E) + 2))]
-  linarith
-
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry
