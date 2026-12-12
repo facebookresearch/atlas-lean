@@ -9,6 +9,7 @@
 ## Element annihilators and module maps
 
 - [Testing an associated prime by embedding a cyclic quotient](cyclic-submodule-test.md)
+- [Associated primes from zero-divisor classes](associated-primes-from-zero-divisor-classes/README.md)
 - [Associated primes under an injective linear map](associated-primes-under-an-injection.md)
 - [Associated primes of the middle term of an exact sequence](associated-primes-in-an-exact-sequence.md)
 - [Associated primes of a binary product of semimodules](associated-primes-of-a-binary-product.md)
