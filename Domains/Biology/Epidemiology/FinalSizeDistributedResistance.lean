@@ -34,8 +34,8 @@ convexity and concavity.
 * `forceResponseDeriv R σ y`: the expression `R * ∫_0^y σ m * exp (m - y) dm`, which the
   source computes as `F' y`.
 * `IsFinalSize R σ x z`: the final-size relation `z = F z + x` for a nonnegative pair.
-* `IsFinalSizeCurve R σ z`: a function `x ↦ z x` on `[0, ∞)` solving the relation at every
-  initial dose.
+* `IsFinalSizeCurve R σ z`: a function `x ↦ z x` on `[0, ∞)` giving the least solution of the
+  relation at every initial dose, which is the source's final size.
 
 ## Main results
 
@@ -43,7 +43,8 @@ convexity and concavity.
 * `forceResponse_nonneg`, `forceResponseDeriv_nonneg`: both are nonnegative for a
   nonnegative density and `R ≥ 0`.
 * `isFinalSize_zero_zero`: the relation holds at `x = z = 0`.
-* `forceResponseDeriv_eq_zero_of_nonpos`: both vanish for `y ≤ 0`.
+* `excess`, `isFinalSize_iff_excess`: the excess `E z = z - F z`, whose value at `z` is the
+  initial dose for which `z` is a final size.
 
 The four clauses of the page are stated in
 `WantedExt.Biology.Epidemiology.FinalSizeDistributedResistanceWanted`.
@@ -53,7 +54,9 @@ The four clauses of the page are stated in
 * Joan Ponce and Horst R. Thieme, "A Kermack–McKendrick type epidemic model with double
   threshold phenomenon (and a possible application to Covid-19)", *Journal of Mathematical
   Biology* 92 (2026), 33, <https://doi.org/10.1007/s00285-026-02348-8>; numbering as in
-  arXiv:2409.17278, Section 5 (the final size curve with distributed resistance).
+  arXiv:2409.17278, Section 6 (the final size curve with distributed resistance; the
+  existence and uniqueness of the minimal final size are Theorem 5.1 and the paragraph after
+  it).
 -/
 
 open MeasureTheory Set Filter
@@ -70,34 +73,36 @@ namespace Domains.Biology.Epidemiology.FinalSizeDistributedResistance
 resistance density with the dose response, scaled by the basic reproduction number without
 resistance.
 
-Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 5 (numbering as in
-arXiv:2409.17278): the final-size relation for distributed resistance. -/
+Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6, Lemma 6.1 and
+(6.1)–(6.6) (numbering as in arXiv:2409.17278). -/
 noncomputable def forceResponse (R : ℝ) (σ : ℝ → ℝ) (y : ℝ) : ℝ :=
   R * ∫ m in (0 : ℝ)..y, σ m * doseResponse (y - m)
 
 /-- **The derivative of the force response**, `R ∫_0^y σ(m) exp(m - y) dm`, as the source
 computes it.
 
-Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 5 (numbering as in
-arXiv:2409.17278). -/
+Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6, Lemma 6.1
+(numbering as in arXiv:2409.17278). -/
 noncomputable def forceResponseDeriv (R : ℝ) (σ : ℝ → ℝ) (y : ℝ) : ℝ :=
   R * ∫ m in (0 : ℝ)..y, σ m * Real.exp (m - y)
 
 /-- **The final-size relation** `z = F z + x` between the final cumulative force of
 infection `z` and that of the initial infectives `x`, both nonnegative.
 
-Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 5 (numbering as in
+Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6 (numbering as in
 arXiv:2409.17278). -/
 def IsFinalSize (R : ℝ) (σ : ℝ → ℝ) (x z : ℝ) : Prop :=
   0 ≤ x ∧ 0 ≤ z ∧ z = forceResponse R σ z + x
 
-/-- **A final-size curve**: a function assigning to every nonnegative initial dose a final
-cumulative force of infection solving the relation.
+/-- **A final-size curve**: a function assigning to every nonnegative initial dose the
+**least** final cumulative force of infection solving the relation, which is the source's
+final size.
 
-Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 5 (numbering as in
+Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6 (numbering as in
 arXiv:2409.17278). -/
 def IsFinalSizeCurve (R : ℝ) (σ : ℝ → ℝ) (z : ℝ → ℝ) : Prop :=
-  ∀ x ∈ Ici (0 : ℝ), IsFinalSize R σ x (z x)
+  ∀ x ∈ Ici (0 : ℝ), IsFinalSize R σ x (z x) ∧
+    ∀ w : ℝ, IsFinalSize R σ x w → z x ≤ w
 
 /-- **The force response vanishes at the origin.** -/
 @[simp] theorem forceResponse_zero (R : ℝ) (σ : ℝ → ℝ) : forceResponse R σ 0 = 0 := by
@@ -108,11 +113,10 @@ def IsFinalSizeCurve (R : ℝ) (σ : ℝ → ℝ) (z : ℝ → ℝ) : Prop :=
     forceResponseDeriv R σ 0 = 0 := by
   simp [forceResponseDeriv]
 
-/-- **Both vanish to the left of the origin**, where the integral is empty. -/
-theorem forceResponseDeriv_eq_zero_of_nonpos {R y : ℝ} (σ : ℝ → ℝ) (hy : y = 0) :
-    forceResponse R σ y = 0 ∧ forceResponseDeriv R σ y = 0 := by
-  subst hy
-  exact ⟨forceResponse_zero R σ, forceResponseDeriv_zero R σ⟩
+/-- **Both vanish at the origin**, where the integral is empty. -/
+theorem forceResponse_forceResponseDeriv_zero (R : ℝ) (σ : ℝ → ℝ) :
+    forceResponse R σ 0 = 0 ∧ forceResponseDeriv R σ 0 = 0 :=
+  ⟨forceResponse_zero R σ, forceResponseDeriv_zero R σ⟩
 
 /-- **The dose response is nonnegative** on the nonnegative half-line. -/
 theorem doseResponse_nonneg {y : ℝ} (hy : 0 ≤ y) : 0 ≤ doseResponse y := by
@@ -137,5 +141,27 @@ theorem forceResponseDeriv_nonneg {R y : ℝ} {σ : ℝ → ℝ} (hR : 0 ≤ R) 
 /-- **The relation holds at the origin**: no initial dose, no epidemic. -/
 theorem isFinalSize_zero_zero (R : ℝ) (σ : ℝ → ℝ) : IsFinalSize R σ 0 0 :=
   ⟨le_refl 0, le_refl 0, by simp⟩
+
+/-- **The excess function** `E z = z - F z`, whose zeros above `x` are the final sizes. The
+source's existence and uniqueness of the minimal final size rest on it being continuous with
+`E 0 = 0` and `E z ≥ z - R`.
+
+Source: J. Ponce and H. R. Thieme, *J. Math. Biol.* 92 (2026), 33, Section 6, Theorem 5.1 and
+the paragraph after it (numbering as in arXiv:2409.17278). -/
+noncomputable def excess (R : ℝ) (σ : ℝ → ℝ) (z : ℝ) : ℝ := z - forceResponse R σ z
+
+/-- **The excess vanishes at the origin.** -/
+@[simp] theorem excess_zero (R : ℝ) (σ : ℝ → ℝ) : excess R σ 0 = 0 := by
+  rw [excess, forceResponse_zero]; ring
+
+/-- **A point solves the final-size relation at `x` exactly when the excess there is `x`.** -/
+theorem isFinalSize_iff_excess {R x z : ℝ} {σ : ℝ → ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) :
+    IsFinalSize R σ x z ↔ excess R σ z = x := by
+  constructor
+  · rintro ⟨-, -, hrel⟩
+    rw [excess]; linarith
+  · intro h
+    exact ⟨hx, hz, by rw [excess] at h; linarith⟩
+
 
 end Domains.Biology.Epidemiology.FinalSizeDistributedResistance
