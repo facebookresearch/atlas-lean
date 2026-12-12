@@ -16,4 +16,4 @@ None.
 
 ## Sources
 
-- J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022, doi:[10.46298/lmcs-18(1:29)2022](https://doi.org/10.46298/lmcs-18(1:29)2022); read in arXiv:1910.11666v7 ([arXiv](https://arxiv.org/abs/1910.11666v7)), whose numbering is used and whose published numbering and text were not checked: Section 2, where anchors and anchored automata are defined.
+- J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022, doi:[10.46298/lmcs-18(1:29)2022](https://doi.org/10.46298/lmcs-18(1:29)2022); read in arXiv:1910.11666v7, the published LMCS version: Section 2, where anchors and anchored automata are defined.
