@@ -7,3 +7,4 @@
 - [Expected payoff as an average of pure payoffs](expected-payoff-eq-sum.md)
 - [Pure Expected Payoff update](pure-expected-payoff-update.md)
 - [Indifference on the support](pure-expected-payoff-eq.md)
+- [Open conjectures](open-conjectures/README.md)
