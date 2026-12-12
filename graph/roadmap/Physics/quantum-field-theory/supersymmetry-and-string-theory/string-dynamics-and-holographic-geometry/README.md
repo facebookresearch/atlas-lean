@@ -4,6 +4,7 @@ Classical string actions and boundary conditions, the Virasoro algebra and the n
 
 - [Nambu–Goto and Polyakov string actions](nambu-goto-and-polyakov-string-actions.md)
 - [Open-string boundary conditions, D-branes and T-duality](open-string-boundary-conditions-and-d-branes.md)
+- [Virasoro Lie algebra](virasoro-lie-algebra.md)
 - [The Virasoro algebra is the universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
 - [Goddard–Thorn no-ghost theorem](goddard-thorn-no-ghost-theorem.md)
 - [Cardy's asymptotic formula for the growth of states](cardy-asymptotic-entropy-formula.md)

@@ -2,7 +2,7 @@
 
 For three-dimensional general relativity with $\Lambda=-1/\ell^2$ and Brown–Henneaux asymptotically anti-de Sitter boundary conditions, the canonical charges of the asymptotic symmetries form two commuting Virasoro algebras, each with classical central charge $c=3\ell/(2G)$.
 
-**Setting.** Work in units with the speed of light equal to $1$, with $G>0$ the three-dimensional Newton constant and $\ell>0$. The vacuum Einstein equations with cosmological constant $\Lambda=-1/\ell^2$ are $R_{\mu\nu}-\frac12Rg_{\mu\nu}+\Lambda g_{\mu\nu}=0$, equivalently $R_{\mu\nu}=-\frac{2}{\ell^2}g_{\mu\nu}$. Global $\mathrm{AdS}_3$ is, in coordinates $t\in\mathbb{R}$, $r>0$, $\varphi\in\mathbb{R}/2\pi\mathbb{Z}$,
+**Setting.** Work in units with the speed of light equal to $1$, with $G>0$ the three-dimensional Newton constant and $\ell>0$. For a [Lorentzian metric](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/lorentzian-metric.md) $g$ on a three-manifold, the vacuum Einstein equations with cosmological constant $\Lambda=-1/\ell^2$ are $R_{\mu\nu}-\frac12Rg_{\mu\nu}+\Lambda g_{\mu\nu}=0$, equivalently $R_{\mu\nu}=-\frac{2}{\ell^2}g_{\mu\nu}$. Global $\mathrm{AdS}_3$ is, in coordinates $t\in\mathbb{R}$, $r>0$, $\varphi\in\mathbb{R}/2\pi\mathbb{Z}$,
 
 $$
 \bar g=-\Big(1+\frac{r^2}{\ell^2}\Big)dt^2+\Big(1+\frac{r^2}{\ell^2}\Big)^{-1}dr^2+r^2\,d\varphi^2 .
@@ -34,15 +34,17 @@ as $r\to\infty$, the bounds holding uniformly in $(t,\varphi)$. An asymptotic sy
     c=\frac{3\ell}{2G}.
     $$
 
-So the Poisson algebra of charges is two commuting copies of the [Virasoro algebra](virasoro-algebra-universal-central-extension.md) with equal central charge. The theorem is a classical statement about the canonical structure of three-dimensional gravity; its use in holographic dualities is outside the statement.
+So the Poisson algebra of charges is two commuting copies of the [Virasoro algebra](virasoro-lie-algebra.md) with equal central charge. The theorem is a classical statement about the canonical structure of three-dimensional gravity; its use in holographic dualities is outside the statement.
 
 ## Depends on
 
-- [The Virasoro algebra is the universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
+- [Lorentzian metric](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/lorentzian-metric.md)
+- [Virasoro Lie algebra](virasoro-lie-algebra.md)
 
 ## Proof depends on
 
-- [The Virasoro algebra is the universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
+- [Lorentzian metric](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/lorentzian-metric.md)
+- [Virasoro Lie algebra](virasoro-lie-algebra.md)
 
 ## Expansion
 

@@ -8,7 +8,7 @@ $$
 g_+=\rho^{-2}\big(d\rho^2+g_\rho\big),
 $$
 
-where $g_\rho$ is a one-parameter family of Riemannian metrics on $M$ with $g_\rho\to g_{(0)}$ as $\rho\to0$. Such a $g_+$ has conformal infinity $[g_{(0)}]$ at $\rho=0$, and the **Poincaré–Einstein** (asymptotically hyperbolic Einstein) condition is $\mathrm{Ric}(g_+)=-n\,g_+$, the normalization of hyperbolic space, whose sectional curvatures are $-1$. Write $P$ for the Schouten tensor of $g_{(0)}$, $P=\frac{1}{n-2}\big(\mathrm{Ric}-\frac{R}{2(n-1)}g_{(0)}\big)$.
+where $g_\rho$ is a one-parameter family of Riemannian metrics on $M$ with $g_\rho\to g_{(0)}$ as $\rho\to0$. Such a $g_+$ has conformal infinity $[g_{(0)}]$ at $\rho=0$, and the **Poincaré–Einstein** condition is that $g_+$ is [Einstein](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md) with [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md) $\mathrm{Ric}(g_+)=-n\,g_+$, the normalization of hyperbolic space, whose sectional curvatures are $-1$. Write $P$ for the [Schouten tensor](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md) of $g_{(0)}$, $P=\frac{1}{n-2}\big(\mathrm{Ric}-\frac{R}{2(n-1)}g_{(0)}\big)$.
 
 **Theorem.**
 
@@ -33,15 +33,19 @@ In holographic models the coefficients $g_{(0)}$ and $g_{(n)}$ are read as a bou
 
 ## Depends on
 
-None.
+- [Einstein metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md)
+- [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
+- [Schouten](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md)
 
 ## Proof depends on
 
-None.
+- [Einstein metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md)
+- [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
+- [Schouten](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md)
 
 ## Expansion
 
-The node needs planned pages for: Einstein metrics and the Ricci and Schouten tensors of a Riemannian metric; conformal classes and conformal infinity of a conformally compact metric; geodesic defining functions and the normal-form lemma that puts an asymptotically hyperbolic metric into the form $\rho^{-2}(d\rho^2+g_\rho)$; and the ambient obstruction tensor in even dimensions. A good expansion splits the node into the normal-form lemma, the odd-dimensional formal existence and uniqueness theorem, the even-dimensional theorem with its logarithmic term, the formula $g_{(2)}=-P$, and the change of representative.
+The node needs planned pages for: conformal classes and the conformal infinity of a conformally compact metric; geodesic defining functions and the normal-form lemma that puts an asymptotically hyperbolic metric into the form $\rho^{-2}(d\rho^2+g_\rho)$; formal expansions in $\rho$ and $\log\rho$; and the ambient obstruction tensor in even dimensions. A good expansion splits the node into the normal-form lemma, the odd-dimensional formal existence and uniqueness theorem, the even-dimensional theorem with its logarithmic term, the formula $g_{(2)}=-P$, and the change of representative.
 
 ## Sources
 

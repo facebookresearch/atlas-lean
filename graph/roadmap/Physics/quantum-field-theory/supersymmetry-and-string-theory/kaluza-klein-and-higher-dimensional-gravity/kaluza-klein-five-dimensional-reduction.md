@@ -2,13 +2,13 @@
 
 A $U(1)$-invariant five-dimensional metric $g_{\mu\nu}dx^\mu dx^\nu+\phi^2(dy+A_\mu dx^\mu)^2$ on $M\times S^1$ has scalar curvature $R-\frac14\phi^2F_{\mu\nu}F^{\mu\nu}-\frac2\phi\Box_g\phi$, and its five-dimensional vacuum Einstein equations are equivalent to four-dimensional Einstein–Maxwell–dilaton equations for $(g,A,\phi)$.
 
-**Setting and conventions.** Let $M$ be a smooth $4$-manifold with a Lorentzian metric $g$ of signature $(-,+,+,+)$, a smooth $1$-form $A=A_\mu dx^\mu$ and a smooth function $\phi>0$. Let $L>0$, let $S^1=\mathbb{R}/L\mathbb{Z}$ with coordinate $y$, and on $\hat M=M\times S^1$ put
+**Setting and conventions.** Let $M$ be a smooth $4$-manifold with a [Lorentzian metric](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/lorentzian-metric.md) $g$ of signature $(-,+,+,+)$, a smooth $1$-form $A=A_\mu dx^\mu$ and a smooth function $\phi>0$. Let $L>0$, let $S^1=\mathbb{R}/L\mathbb{Z}$ with coordinate $y$, and on $\hat M=M\times S^1$ put
 
 $$
 \hat g=g_{\mu\nu}(x)\,dx^\mu dx^\nu+\phi(x)^2\big(dy+A_\mu(x)\,dx^\mu\big)^2 ,
 $$
 
-that is, $\hat g_{\mu\nu}=g_{\mu\nu}+\phi^2A_\mu A_\nu$, $\hat g_{\mu y}=\phi^2A_\mu$, $\hat g_{yy}=\phi^2$. Then $\hat g$ is a Lorentzian metric of signature $(-,+,+,+,+)$, invariant under the translations $y\mapsto y+s$, with $\det\hat g=\phi^2\det g$; conversely every smooth Lorentzian metric on $\hat M$ that is invariant under these translations and has $\hat g_{yy}>0$ has this form for unique $(g,A,\phi)$. Indices $\mu,\nu$ run over $0,\dots,3$ and are raised with $g$. Curvature conventions are $R^\rho{}_{\sigma\mu\nu}=\partial_\mu\Gamma^\rho_{\nu\sigma}-\partial_\nu\Gamma^\rho_{\mu\sigma}+\Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma}-\Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}$, $R_{\sigma\nu}=R^\rho{}_{\sigma\rho\nu}$ and $R=g^{\sigma\nu}R_{\sigma\nu}$, so that the round unit $2$-sphere has scalar curvature $2$; hatted quantities belong to $\hat g$. Further $F=dA$, $F_{\mu\nu}=\partial_\mu A_\nu-\partial_\nu A_\mu$, and
+that is, $\hat g_{\mu\nu}=g_{\mu\nu}+\phi^2A_\mu A_\nu$, $\hat g_{\mu y}=\phi^2A_\mu$, $\hat g_{yy}=\phi^2$. Then $\hat g$ is a Lorentzian metric of signature $(-,+,+,+,+)$, invariant under the translations $y\mapsto y+s$, with $\det\hat g=\phi^2\det g$; conversely every smooth Lorentzian metric on $\hat M$ that is invariant under these translations and has $\hat g_{yy}>0$ has this form for unique $(g,A,\phi)$. Indices $\mu,\nu$ run over $0,\dots,3$ and are raised with $g$. Curvature conventions are $R^\rho{}_{\sigma\mu\nu}=\partial_\mu\Gamma^\rho_{\nu\sigma}-\partial_\nu\Gamma^\rho_{\mu\sigma}+\Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma}-\Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}$, $R_{\sigma\nu}=R^\rho{}_{\sigma\rho\nu}$ (the [Ricci curvature](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/ricci.md)) and $R=g^{\sigma\nu}R_{\sigma\nu}$, so that the round unit $2$-sphere has scalar curvature $2$; hatted quantities belong to $\hat g$. Further $F=dA$, $F_{\mu\nu}=\partial_\mu A_\nu-\partial_\nu A_\mu$, and
 
 $$
 \Box_g\phi=\nabla^\mu\nabla_\mu\phi=\frac{1}{\sqrt{-\det g}}\,\partial_\mu\big(\sqrt{-\det g}\,g^{\mu\nu}\partial_\nu\phi\big).
@@ -42,11 +42,13 @@ The theorem is a statement about Lorentzian metrics on $M\times S^1$. It does no
 
 ## Depends on
 
-None.
+- [Lorentzian metric](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/lorentzian-metric.md)
+- [Ricci curvature of a spacetime](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/ricci.md)
 
 ## Proof depends on
 
-None.
+- [Lorentzian metric](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/lorentzian-metric.md)
+- [Ricci curvature of a spacetime](../../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/ricci.md)
 
 ## Sources
 
