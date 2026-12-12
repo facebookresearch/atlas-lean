@@ -27,9 +27,9 @@ Their sizes give the class equation $60=1+15+20+12+12$.
 
 ## Sources
 
-Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blurbs/grouptheory/conjclass.pdf), June 2025 PDF, §5, introduction and class tables, pp. 5–6.
+Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blurbs/grouptheory/conjclass.pdf), §5, introduction and class tables, pp. 5–6.
 
-Source: K. Conrad, [*Simplicity of $A_n$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/Ansimple.pdf), December 2025 PDF, §3, first proof of Theorem 3.1, p. 4, table of representatives and class sizes.
+Source: K. Conrad, [*Simplicity of $A_n$*](https://kconrad.math.uconn.edu/blurbs/grouptheory/Ansimple.pdf), §3, first proof of Theorem 3.1, p. 4, table of representatives and class sizes.
 
 Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2, Propositions 2.2.1–2.2.2, p. 48 (the symmetric-group counts), and §2.2.1, table following Proposition 2.2.5, p. 50, for the cycle types, the splitting and the class sizes only.
 
