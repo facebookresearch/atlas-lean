@@ -31,8 +31,8 @@ module
 
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
 import Mathlib.Algebra.Group.MinimalAxioms
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
@@ -133,7 +133,8 @@ theorem mem_coboundaries₂_of_isFreeGroup [IsFreeGroup G] (f : cocycles₂ A) :
     IsFreeGroup.ext_hom fun x => by simp [s, IsFreeGroup.lift_of]
   exact Ext₂.mem_coboundaries₂_of_section f s fun g => DFunLike.congr_fun hs g
 
-theorem subsingleton_H2_of_isFreeGroup [IsFreeGroup G] (A : Rep k G) : Subsingleton (H2 A) := by
+public theorem subsingleton_H2_of_isFreeGroup [IsFreeGroup G] (A : Rep k G) :
+    Subsingleton (H2 A) := by
   refine ⟨fun x y => ?_⟩
   induction x using H2_induction_on with
   | h x =>
