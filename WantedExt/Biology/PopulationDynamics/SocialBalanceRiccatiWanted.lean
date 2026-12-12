@@ -107,8 +107,9 @@ theorem_wanted isBalanced_vecMulVec (w : Fin n → ℝ) (hw : ∀ i, w i ≠ 0) 
 
 /-- **Model A from normal data** (Traag, Van Dooren and De Leenheer, Supporting Text S1,
 Theorem 2). Let `X` solve `Ẋ = X²` from a normal initial matrix `X 0` whose spectrum contains
-a simple positive real eigenvalue `lam` with eigenvector `u` of Euclidean norm one, every
-other real eigenvalue being smaller. Then the solution exists up to `t* = 1/lam` and not
+a positive real eigenvalue `lam` with eigenvector `u` of Euclidean norm one, every other real
+eigenvalue being smaller and the eigenspace at `lam` being the line through `u`, which is what
+makes `lam` simple for a normal matrix. Then the solution exists up to `t* = 1/lam` and not
 beyond — its Frobenius norm tends to infinity there — and the normalised matrix tends to
 `u uᵀ` as `t` rises to `t*`; so the normalised network is balanced once `u` has no zero
 entry.
@@ -118,6 +119,7 @@ theorem_wanted blowUp_and_tendsto_of_isSolutionA_normal (X : ℝ → Matrix (Fin
     (lam : ℝ) (u : Fin n → ℝ)
     (hnormal : (X 0) * (X 0)ᵀ = (X 0)ᵀ * (X 0)) (hlam : 0 < lam) (hu : ∑ i, u i ^ 2 = 1)
     (heig : (X 0) *ᵥ u = lam • u)
+    (hdim : ∀ y : Fin n → ℝ, (X 0) *ᵥ y = lam • y → ∃ c : ℝ, y = c • u)
     (hsimple : ∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → (X 0) *ᵥ v = μ • v → μ ≠ lam → μ < lam)
     (hsol : IsSolutionA X (Set.Ico 0 (1 / lam))) :
     Tendsto (fun t => ‖X t‖) (𝓝[<] (1 / lam)) atTop ∧
@@ -136,16 +138,19 @@ theorem_wanted exists_isSolutionA_Ici_iff_of_symmetric (X₀ : Matrix (Fin n) (F
       ∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → X₀ *ᵥ v = μ • v → μ ≤ 0
 
 /-- **Model A from general data** (Traag, Van Dooren and De Leenheer, Supporting Text S1,
-Theorem 3). Let `X` solve `Ẋ = X²` from an initial matrix with a simple positive real
-eigenvalue `lam` exceeding every other real eigenvalue, with right eigenvector `u` and left
-eigenvector `v`. Then the normalised matrix tends to the normalisation of `u vᵀ` as `t` rises
-to `1/lam`: a rank-one limit, whose two sign vectors need not agree, so that it need not be
-balanced.
+Theorem 3). Let `X` solve `Ẋ = X²` from an initial matrix with a positive real eigenvalue
+`lam` exceeding every other real eigenvalue, whose right and left eigenspaces at `lam` are the
+lines through `u` and `v`; the source takes `lam` simple, of which this is the eigenspace
+half, the remaining case being a Jordan block of size at least two at `lam`. Then the
+normalised matrix tends to the normalisation of `u vᵀ` as `t` rises to `1/lam`: a rank-one
+limit, whose two sign vectors need not agree, so that it need not be balanced.
 
 Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 3. -/
 theorem_wanted tendsto_normalize_of_isSolutionA (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
     (u v : Fin n → ℝ) (hlam : 0 < lam) (hu : u ≠ 0) (hv : v ≠ 0)
     (heigR : (X 0) *ᵥ u = lam • u) (heigL : v ᵥ* (X 0) = lam • v)
+    (hdimR : ∀ y : Fin n → ℝ, (X 0) *ᵥ y = lam • y → ∃ c : ℝ, y = c • u)
+    (hdimL : ∀ y : Fin n → ℝ, y ᵥ* (X 0) = lam • y → ∃ c : ℝ, y = c • v)
     (hsimple : ∀ (μ : ℝ) (y : Fin n → ℝ), y ≠ 0 → (X 0) *ᵥ y = μ • y → μ ≠ lam → μ < lam)
     (hsol : IsSolutionA X (Set.Ico 0 (1 / lam))) :
     Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (normalize (vecMulVec u v)))
@@ -153,10 +158,13 @@ theorem_wanted tendsto_normalize_of_isSolutionA (X : ℝ → Matrix (Fin n) (Fin
 /-- **Model B conserves the skew part and blows up** (Traag, Van Dooren and De Leenheer,
 Supporting Text S1, Theorem 5). Along a solution of `Ẋ = XXᵀ`, the skew part is constant,
 since `d(X - Xᵀ)/dt = XXᵀ - XXᵀ = 0`. If the skew part of the initial matrix is nonzero, the
-solution cannot be continued for all time: on every `[0, ∞)` there is none, and any solution
-on a maximal bounded interval `[0, T)` has Frobenius norm tending to infinity at `T`.
+solution cannot be continued for all forward time: there is none on `[0, ∞)`.
 
-Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 5. -/
+The source's Supporting Text S1 proves the blow-up under its Assumption A, which it then shows
+to be generic; the unconditional form stated here is the main text's, and the page's.
+
+Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 5, and the main
+text's Eqs. 1-8. -/
 theorem_wanted isSolutionB_skew_conserved_and_blowUp (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (T : ℝ) (hT : 0 < T) (hsol : IsSolutionB X (Set.Ico 0 T)) :
     (∀ t ∈ Set.Ico 0 T, skewPart (X t) = skewPart (X 0)) ∧
