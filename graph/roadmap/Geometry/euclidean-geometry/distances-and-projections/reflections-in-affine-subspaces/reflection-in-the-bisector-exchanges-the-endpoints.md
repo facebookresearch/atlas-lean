@@ -1,4 +1,4 @@
-# Reflection in the bisector exchanges the endpoints
+# Reflection in the perpendicular bisector sends one endpoint to the other
 
 Let $P$ be an affine space modelled on a real inner product space, with distance $d$ induced by the norm of displacement vectors. For $a,b\in P$, let $S$ be their perpendicular bisector, the subspace through their midpoint perpendicular to $b-a$. Reflection in $S$ sends $a$ to $b$, including when $a=b$.
 
