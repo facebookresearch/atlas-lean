@@ -8,11 +8,13 @@ $$
 \Pi(t + T, t_0 + T) = \Pi(t, t_0).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix solution $\Pi(\cdot, t_0)$.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): uniqueness of the solution of the matrix initial value problem.
 
