@@ -12,3 +12,4 @@ The pages here define function elements, direct continuation, continuation along
 - [Analytic continuation along homotopic curves](continuation-along-homotopic-curves.md)
 - [Monodromy theorem for generalized analytic functions](monodromy-for-generalized-analytic-functions.md)
 - [Global extension of a continuable function element](global-extension-of-a-function-element.md)
+- [Fitting a Hartogs figure inside the negative Levi model](fitting-a-hartogs-figure-inside-the-negative-levi-model.md)
