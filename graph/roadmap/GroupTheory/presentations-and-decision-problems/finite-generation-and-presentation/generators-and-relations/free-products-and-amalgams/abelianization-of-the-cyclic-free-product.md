@@ -1,6 +1,6 @@
 # Abelianization of a free product of two finite cyclic groups
 
-Let $m,n>1$ be natural numbers. The abelianization of $(\mathbb Z/m)\ast(\mathbb Z/n)$ is isomorphic to $(\mathbb Z/m)\times(\mathbb Z/n)$ and has order $mn$.
+Let $m,n>1$ be integers. The abelianization of $(\mathbb Z/m)\ast(\mathbb Z/n)$ is isomorphic to $(\mathbb Z/m)\times(\mathbb Z/n)$ and has order $mn$.
 
 ## Expansion
 
