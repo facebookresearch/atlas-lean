@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Tactic.FieldSimp
@@ -94,7 +95,7 @@ theorem regular_immersion : (∀ t, deriv curve t ≠ 0) ∧ deriv curve (π / 2
     deriv curve (3 * π / 2) = (5, -25) ∧ fderiv ℝ f (6, 13) = 0 := by
   have hv (t : ℝ) : deriv curve t =
       (5 * -sin t, (25 * cos t) * cos t + (25 * sin t) * -sin t) :=
-    (((Real.hasDerivAt_cos t).const_mul 5).const_add 6 |>.prodMk
+    (HasDerivAt.prodMk (((Real.hasDerivAt_cos t).const_mul 5).const_add 6)
       ((((Real.hasDerivAt_sin t).const_mul 25).mul (Real.hasDerivAt_cos t)).const_add 13)).deriv
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro t he
@@ -265,8 +266,9 @@ theorem consecutive_negative_jacobians :
 open unitInterval
 
 /-- The complex velocity whose real and imaginary parts are `x f(x,y)` and `y g(x,y)` for
-the figure-eight example, evaluated along the positively oriented circle of radius `r` centered
-at `(x,25)`, with parameter `t ∈ [0,1]` and angle `2πt`.
+the figure-eight example, evaluated at `(x + r cos(2πt), 25 + r sin(2πt))` for `0 ≤ t ≤ 1`.
+For nonzero `r` this traces a positively oriented circle of radius `|r|` in the domain; for
+`r = 0` it evaluates the field on a constant path.
 
 Sources: local-index definition in Mian et al., arXiv:2509.06062, Appendix B.1;
 the contour for the present example is derived here. -/
