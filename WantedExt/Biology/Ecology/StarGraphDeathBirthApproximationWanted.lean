@@ -43,7 +43,7 @@ Taylor expanding those equations in `z` gives a first-order system, solved by `l
 
 * Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation probability of
   the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026), 11,
-  <https://doi.org/10.1007/s00285-025-02309-7>; preprint arXiv:2209.04572v2, Section 2
+  <https://doi.org/10.1007/s00285-025-02309-7>; preprint arXiv:2209.04572v2, Section 2.2
   (equations (1) and (3)), Section 3.1 (equations (5)–(7), the quadrature formulas for `g₁` and
   `g₂`, and Theorem 1) and Appendix A (Proposition 2),
   <https://doi.org/10.48550/arXiv.2209.04572>.
@@ -59,33 +59,49 @@ open scoped ContDiff
 noncomputable section
 
 /-- The coefficient `a_x(z) = z (1 + z ψ₂(x + z)) / (1 + x z ψ₁(x + z) + z² ψ₂(x + z))` of the
-death-birth jump chain on the star graph (the source's (3)): the probability that, from a mutant
-centre and a fraction `x` of mutant leaves, the next change of state replaces the centre by the
-offspring of a resident leaf, leaving the leaves unchanged. -/
+death-birth jump chain on the star graph: the probability that, from a mutant centre and a
+fraction `x` of mutant leaves, the next change of state replaces the centre by the offspring of a
+resident leaf, leaving the leaves unchanged.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 2.2, equation (3). -/
 def coeffA (ψ₁ ψ₂ : ℝ → ℝ) (x z : ℝ) : ℝ :=
   z * (1 + z * ψ₂ (x + z)) / (1 + x * z * ψ₁ (x + z) + z ^ 2 * ψ₂ (x + z))
 
 /-- The coefficient `b_x(z) = (1 - z + x z ψ₁(x + z)) / (1 + x z ψ₁(x + z) + z² ψ₂(x + z))` of the
-death-birth jump chain on the star graph (the source's (3)): the probability that, from a mutant
-centre and a fraction `x` of mutant leaves, the next change of state replaces a resident leaf by
-the offspring of the centre, so that the fraction of mutant leaves becomes `x + z`. -/
+death-birth jump chain on the star graph: the probability that, from a mutant centre and a
+fraction `x` of mutant leaves, the next change of state replaces a resident leaf by the offspring
+of the centre, so that the fraction of mutant leaves becomes `x + z`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 2.2, equation (3). -/
 def coeffB (ψ₁ ψ₂ : ℝ → ℝ) (x z : ℝ) : ℝ :=
   (1 - z + x * z * ψ₁ (x + z)) / (1 + x * z * ψ₁ (x + z) + z ^ 2 * ψ₂ (x + z))
 
 /-- The coefficient
 `c_x(z) = (1 + z ψ₂(x))(1 - z + x z ψ₁(x)) / ((1 + z ψ₂(x))(1 - z + x z ψ₁(x)) + z (1 + z ψ₁(x)))`
-of the death-birth jump chain on the star graph (the source's (3)): the probability that, from a
-resident centre and a fraction `x` of mutant leaves, the next change of state replaces a mutant
-leaf by the offspring of the centre, so that the fraction of mutant leaves becomes `x - z`. -/
+of the death-birth jump chain on the star graph: the probability that, from a resident centre and
+a fraction `x` of mutant leaves, the next change of state replaces a mutant leaf by the offspring
+of the centre, so that the fraction of mutant leaves becomes `x - z`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 2.2, equation (3). -/
 def coeffC (ψ₁ ψ₂ : ℝ → ℝ) (x z : ℝ) : ℝ :=
   (1 + z * ψ₂ x) * (1 - z + x * z * ψ₁ x) /
     ((1 + z * ψ₂ x) * (1 - z + x * z * ψ₁ x) + z * (1 + z * ψ₁ x))
 
 /-- The coefficient
 `d_x(z) = z (1 + z ψ₁(x)) / ((1 + z ψ₂(x))(1 - z + x z ψ₁(x)) + z (1 + z ψ₁(x)))` of the
-death-birth jump chain on the star graph (the source's (3)): the probability that, from a resident
-centre and a fraction `x` of mutant leaves, the next change of state replaces the centre by the
-offspring of a mutant leaf, leaving the leaves unchanged. -/
+death-birth jump chain on the star graph: the probability that, from a resident centre and a
+fraction `x` of mutant leaves, the next change of state replaces the centre by the offspring of a
+mutant leaf, leaving the leaves unchanged.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 2.2, equation (3). -/
 def coeffD (ψ₁ ψ₂ : ℝ → ℝ) (x z : ℝ) : ℝ :=
   z * (1 + z * ψ₁ x) / ((1 + z * ψ₂ x) * (1 - z + x * z * ψ₁ x) + z * (1 + z * ψ₁ x))
 
@@ -93,10 +109,14 @@ def coeffD (ψ₁ ψ₂ : ℝ → ℝ) (x z : ℝ) : ℝ :=
 `z = 1 / N`: for `i < N`, `p₁ i` is the probability that the mutants fix from a mutant centre and
 `i` mutant leaves and `p₂ i` the probability that they fix from a resident centre and `i` mutant
 leaves. These are the probabilities `p^N_{1,x}` and `p^N_{2,x}` at `x = i z` of the source, which
-characterises them (its (1) and its Proposition 2) as the unique pair of families with values in
-`[0, 1]` satisfying the one-step equations `p₁ x = a_x(z) p₂ x + b_x(z) p₁ (x + z)` for
-`x = i z` with `i + 1 < N`, `p₂ (x + z) = c_{x+z}(z) p₂ x + d_{x+z}(z) p₁ (x + z)` for `x = i z`
-with `i + 1 < N`, and the boundary conditions `p₂ 0 = 0` and `p₁ (1 - z) = 1`. -/
+characterises them as the unique pair of families with values in `[0, 1]` satisfying the one-step
+equations `p₁ x = a_x(z) p₂ x + b_x(z) p₁ (x + z)` for `x = i z` with `i + 1 < N`,
+`p₂ (x + z) = c_{x+z}(z) p₂ x + d_{x+z}(z) p₁ (x + z)` for `x = i z` with `i + 1 < N`, and the
+boundary conditions `p₂ 0 = 0` and `p₁ (1 - z) = 1`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 2.2, equation (1), and Appendix A, Proposition 2. -/
 def IsFixationVector (ψ₁ ψ₂ : ℝ → ℝ) (N : ℕ) (p₁ p₂ : ℕ → ℝ) : Prop :=
   p₂ 0 = 0 ∧ p₁ (N - 1) = 1 ∧
     (∀ i < N, p₁ i ∈ Icc (0 : ℝ) 1 ∧ p₂ i ∈ Icc (0 : ℝ) 1) ∧
@@ -109,51 +129,82 @@ def IsFixationVector (ψ₁ ψ₂ : ℝ → ℝ) (N : ℕ) (p₁ p₂ : ℕ → 
 
 /-- The leading term `f₁(x) = (x + 1) / (2 - z)` for a mutant centre: with `f₂`, the solution of
 the first-order system `f₂ - f₁ + f₁' = 0`, `f₁ - f₂ - f₂' = 0` with `f₁(1 - z) = 1` and
-`f₂(0) = 0` (the source's (5) and (6)). -/
+`f₂(0) = 0`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, equations (5) and (6). -/
 def leadingMutant (z x : ℝ) : ℝ := (x + 1) / (2 - z)
 
 /-- The leading term `f₂(x) = x / (2 - z)` for a resident centre: with `f₁`, the solution of the
-first-order system `f₂ - f₁ + f₁' = 0`, `f₁ - f₂ - f₂' = 0` with `f₁(1 - z) = 1` and `f₂(0) = 0`
-(the source's (5) and (6)). -/
+first-order system `f₂ - f₁ + f₁' = 0`, `f₁ - f₂ - f₂' = 0` with `f₁(1 - z) = 1` and `f₂(0) = 0`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, equations (5) and (6). -/
 def leadingResident (z x : ℝ) : ℝ := x / (2 - z)
 
-/-- The integrand `1 + ψ₁(k) - (1 + 2k) ψ₂(k)` of the source's quadrature formulas for the
-correctors `g₁` and `g₂`. -/
+/-- The integrand `1 + ψ₁(k) - (1 + 2k) ψ₂(k)` of the quadrature formulas for the correctors `g₁`
+and `g₂`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, the quadrature formulas for `g₁` and `g₂`. -/
 def correctorKernelU (ψ₁ ψ₂ : ℝ → ℝ) (k : ℝ) : ℝ := 1 + ψ₁ k - (1 + 2 * k) * ψ₂ k
 
-/-- The integrand `1 + (1 - 2k) ψ₂(k)` of the source's quadrature formulas for the correctors
-`g₁` and `g₂`. -/
+/-- The integrand `1 + (1 - 2k) ψ₂(k)` of the quadrature formulas for the correctors `g₁` and
+`g₂`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, the quadrature formulas for `g₁` and `g₂`. -/
 def correctorKernelV (ψ₂ : ℝ → ℝ) (k : ℝ) : ℝ := 1 + (1 - 2 * k) * ψ₂ k
 
-/-- The corrector `g₁` for a mutant centre, as the source's quadrature in Section 3.1 gives it:
+/-- The corrector `g₁` for a mutant centre, as the source's quadrature gives it:
 `g₁(x) = ((1 + x)(1 - z) / (2 - z)²) ∫₀^{1-z} u - (x / (2 - z)) ∫₀^x u
 - ((1 + x) / (2 - z)) ∫_x^{1-z} v`, with `u = correctorKernelU` and `v = correctorKernelV`. With
 `g₂` it solves the second-order system `g₂ + g₁' - g₁ = (1 - x ψ₁(x) + ψ₂(x)) / (2 - z)`,
-`g₁ - g₂' - g₂ = ((x - 1) ψ₁(x) + ψ₂(x) - 1) / (2 - z)` with `g₁(1 - z) = 0` and `g₂(0) = 0`
-(the source's (7)). -/
-def correctorMutant (ψ₁ ψ₂ : ℝ → ℝ) (z x : ℝ) : ℝ :=
-  (1 + x) * (1 - z) / (2 - z) ^ 2 * ∫ k in (0 : ℝ)..(1 - z), correctorKernelU ψ₁ ψ₂ k -
-    x / (2 - z) * ∫ k in (0 : ℝ)..x, correctorKernelU ψ₁ ψ₂ k -
-    (1 + x) / (2 - z) * ∫ k in x..(1 - z), correctorKernelV ψ₂ k
+`g₁ - g₂' - g₂ = ((x - 1) ψ₁(x) + ψ₂(x) - 1) / (2 - z)` with `g₁(1 - z) = 0` and `g₂(0) = 0`.
 
-/-- The corrector `g₂` for a resident centre, as the source's quadrature in Section 3.1 gives it:
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, equation (7) and the quadrature formula for
+`g₁`. -/
+def correctorMutant (ψ₁ ψ₂ : ℝ → ℝ) (z x : ℝ) : ℝ :=
+  (1 + x) * (1 - z) / (2 - z) ^ 2 * (∫ k in (0 : ℝ)..(1 - z), correctorKernelU ψ₁ ψ₂ k) -
+    x / (2 - z) * (∫ k in (0 : ℝ)..x, correctorKernelU ψ₁ ψ₂ k) -
+    (1 + x) / (2 - z) * (∫ k in x..(1 - z), correctorKernelV ψ₂ k)
+
+/-- The corrector `g₂` for a resident centre, as the source's quadrature gives it:
 `g₂(x) = ((1 - z) x / (2 - z)²) ∫₀^{1-z} u - (x / (2 - z)) ∫_x^{1-z} v
 + ((1 - x) / (2 - z)) ∫₀^x u`, with `u = correctorKernelU` and `v = correctorKernelV`. With `g₁`
 it solves the second-order system `g₂ + g₁' - g₁ = (1 - x ψ₁(x) + ψ₂(x)) / (2 - z)`,
-`g₁ - g₂' - g₂ = ((x - 1) ψ₁(x) + ψ₂(x) - 1) / (2 - z)` with `g₁(1 - z) = 0` and `g₂(0) = 0`
-(the source's (7)). -/
+`g₁ - g₂' - g₂ = ((x - 1) ψ₁(x) + ψ₂(x) - 1) / (2 - z)` with `g₁(1 - z) = 0` and `g₂(0) = 0`.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, equation (7) and the quadrature formula for
+`g₂`. -/
 def correctorResident (ψ₁ ψ₂ : ℝ → ℝ) (z x : ℝ) : ℝ :=
-  (1 - z) * x / (2 - z) ^ 2 * ∫ k in (0 : ℝ)..(1 - z), correctorKernelU ψ₁ ψ₂ k -
-    x / (2 - z) * ∫ k in x..(1 - z), correctorKernelV ψ₂ k +
-    (1 - x) / (2 - z) * ∫ k in (0 : ℝ)..x, correctorKernelU ψ₁ ψ₂ k
+  (1 - z) * x / (2 - z) ^ 2 * (∫ k in (0 : ℝ)..(1 - z), correctorKernelU ψ₁ ψ₂ k) -
+    x / (2 - z) * (∫ k in x..(1 - z), correctorKernelV ψ₂ k) +
+    (1 - x) / (2 - z) * (∫ k in (0 : ℝ)..x, correctorKernelU ψ₁ ψ₂ k)
 
 /-- The entry `f₁(x) + z g₁(x)` of the candidate vector `F̄` for a mutant centre and a fraction
-`x` of mutant leaves (the source's Section 3.1). -/
+`x` of mutant leaves.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, the vector `F̄` defined before Theorem 1. -/
 def candidateMutant (ψ₁ ψ₂ : ℝ → ℝ) (z x : ℝ) : ℝ :=
   leadingMutant z x + z * correctorMutant ψ₁ ψ₂ z x
 
 /-- The entry `f₂(x) + z g₂(x)` of the candidate vector `F̄` for a resident centre and a fraction
-`x` of mutant leaves (the source's Section 3.1). -/
+`x` of mutant leaves.
+
+Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
+probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
+11; preprint arXiv:2209.04572v2, Section 3.1, the vector `F̄` defined before Theorem 1. -/
 def candidateResident (ψ₁ ψ₂ : ℝ → ℝ) (z x : ℝ) : ℝ :=
   leadingResident z x + z * correctorResident ψ₁ ψ₂ z x
 
@@ -170,8 +221,8 @@ by at most `C / N`; equivalently, `‖F - F̄‖_∞ ≤ C / N`, where the supre
 
 Source: Poly H. da Silva and Max O. Souza, "Continuous approximations for the fixation
 probability of the Moran processes on star graphs", Journal of Mathematical Biology 92 (2026),
-11, Theorem 1; preprint arXiv:2209.04572v2, Section 3.1, Theorem 1, with the matrix and vector
-supremum norms of its Section 2. -/
+11, Theorem 1; preprint arXiv:2209.04572v2, Section 3.1, Theorem 1, with the vector and matrix
+supremum norms of its Section 1.3. -/
 theorem_wanted exists_abs_fixation_sub_candidate_le (ψ₁ ψ₂ : ℝ → ℝ)
     (hψ₁ : ContDiffOn ℝ ∞ ψ₁ (Icc 0 1)) (hψ₂ : ContDiffOn ℝ ∞ ψ₂ (Icc 0 1)) :
     ∃ C : ℝ, ∀ (N : ℕ) (p₁ p₂ : ℕ → ℝ), IsFixationVector ψ₁ ψ₂ N p₁ p₂ → ∀ i < N,
