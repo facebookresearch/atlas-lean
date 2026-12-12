@@ -52,6 +52,14 @@ under a probability measure `μ`.
   converges in probability, as `K → ∞`, to the iterates of `x ↦ x (1 + g x)` at `x₀`.
 * `process_ae_eq_two_pow_mul`, `linearLimit_ae_eq_of_one`: with probabilities at least `1`
   the process is almost surely `2 ^ n z₀`, and `linearLimit 1 U z₀ = z₀` almost surely.
+* `integral_process_le`: if `p z ≤ v` for every `z`, with `v ∈ [0, 1]`, the mean of
+  `process p U z₀ n` is at most `z₀ (1 + v) ^ n`.
+* `integral_sq_process_succ_sub_le`, `integral_abs_process_succ_sub_le`: for probabilities in
+  `[0, 1]` and `Z = process p U z₀`, the deviation `Z (n + 1) - Z n (1 + p (Z n))` has second
+  moment at most `(∫ Z n) / 4` and absolute first moment at most `√((∫ Z n) / 4)`.
+* `ae_tendsto_linearLimit`, `tendsto_integral_abs_sub_linearLimit`: for `0 < v ≤ 1` the
+  normalized process `process (fun _ ↦ v) U z₀ n / (1 + v) ^ n` converges to
+  `linearLimit v U z₀` almost surely and in `L¹`.
 
 ## References
 
@@ -122,7 +130,15 @@ variable (p : ℕ → ℝ) (U : ℕ → ℕ → Ω → ℝ)
 private lemma successes_le (n z : ℕ) (ω : Ω) : successes p U n z ω ≤ z :=
   (Finset.card_filter_le _ _).trans (Finset.card_range z).le
 
-private lemma process_le_two_pow_mul (z₀ n : ℕ) (ω : Ω) : process p U z₀ n ω ≤ 2 ^ n * z₀ := by
+/-- **Deterministic bound on size-dependent splitting.** For any probabilities `p` and variables
+`U`, `process p U z₀ n ω ≤ 2 ^ n * z₀` for every cycle `n` and every `ω`: in every cycle each
+individual is replaced by at most two.
+
+Source: a direct consequence of the binary-splitting recursion of P. Chigansky, P. Jagers and
+F. C. Klebaner, "What can be observed in real time PCR and when does it show?", J. Math. Biol.
+76(3) (2018) 679–695, Mathematical setup, Eqs. (1) and (3),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem process_le_two_pow_mul (z₀ n : ℕ) (ω : Ω) : process p U z₀ n ω ≤ 2 ^ n * z₀ := by
   induction n with
   | zero => simp [process]
   | succ n ih =>
@@ -270,9 +286,11 @@ private lemma indep_past_row (hU : IsUniformArray U μ) (n : ℕ) :
   simp only [mem_ofPred_eq] at hi hi'
   omega
 
-private lemma measure_le_abs_successes_sub [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
-    {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (n z : ℕ) {c : ℝ} (hc : 0 < c) :
-    μ {ω | c ≤ |(successes p U n z ω : ℝ) - z * p z|} ≤ ENNReal.ofReal (z / (4 * c ^ 2)) := by
+private lemma successes_moments [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+    {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (n z : ℕ) :
+    MemLp (fun ω => (successes p U n z ω : ℝ)) 2 μ ∧
+      ∫ ω, (successes p U n z ω : ℝ) ∂μ = z * p z ∧
+      Var[fun ω => (successes p U n z ω : ℝ); μ] ≤ z / 4 := by
   set X : ℕ → Ω → ℝ := fun j ω => (Iic (p z)).indicator 1 (U n j ω) with hXdef
   have hX : ∀ j, Measurable (X j) := fun j =>
     (measurable_one.indicator measurableSet_Iic).comp (hU.measurable n j)
@@ -311,18 +329,19 @@ private lemma measure_le_abs_successes_sub [IsProbabilityMeasure μ] (hU : IsUni
         _ = z / 4 := by simp; ring
     · exact (hU.indep.indepFun (i := (n, j)) (j := (n, j')) (by simp [hjj'])).comp
         (measurable_one.indicator measurableSet_Iic) (measurable_one.indicator measurableSet_Iic)
-  have hmem : MemLp (∑ j ∈ Finset.range z, X j) 2 μ := memLp_finsetSum' _ fun j _ => hXL j
+  rw [hS]
+  exact ⟨memLp_finsetSum' _ fun j _ => hXL j, hmean, hvar⟩
+
+private lemma measure_le_abs_successes_sub [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+    {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (n z : ℕ) {c : ℝ} (hc : 0 < c) :
+    μ {ω | c ≤ |(successes p U n z ω : ℝ) - z * p z|} ≤ ENNReal.ofReal (z / (4 * c ^ 2)) := by
+  obtain ⟨hmem, hmean, hvar⟩ := successes_moments hU hp n z
   have key := meas_ge_le_variance_div_sq hmem hc
   rw [hmean] at key
-  calc μ {ω | c ≤ |(successes p U n z ω : ℝ) - z * p z|}
-      = μ {ω | c ≤ |(∑ j ∈ Finset.range z, X j) ω - z * p z|} := by
-        rw [← hS]
-    _ ≤ ENNReal.ofReal (Var[∑ j ∈ Finset.range z, X j; μ] / c ^ 2) := key
-    _ ≤ ENNReal.ofReal (z / (4 * c ^ 2)) := by
-        refine ENNReal.ofReal_le_ofReal ?_
-        calc Var[∑ j ∈ Finset.range z, X j; μ] / c ^ 2 ≤ (z / 4) / c ^ 2 :=
-              div_le_div_of_nonneg_right hvar (by positivity)
-          _ = z / (4 * c ^ 2) := by ring
+  refine key.trans (ENNReal.ofReal_le_ofReal ?_)
+  calc Var[fun ω => (successes p U n z ω : ℝ); μ] / c ^ 2 ≤ (z / 4) / c ^ 2 :=
+        div_le_div_of_nonneg_right hvar (by positivity)
+    _ = z / (4 * c ^ 2) := by ring
 
 /-- **Existence of an array of independent uniform variables.** Under the product measure
 `Measure.infinitePi (fun _ ↦ volume.restrict (Icc 0 1))` on `ℕ × ℕ → ℝ`, which is a probability
@@ -764,6 +783,173 @@ private lemma scaledCount_mean [IsProbabilityMeasure μ] (hU : IsUniformArray U 
 
 end LinearLimit
 
+section Moments
+
+open scoped ENNReal
+
+/-- **Measurability of size-dependent splitting.** If every `U n j` is measurable, then for any
+probabilities `p`, initial size `z₀` and cycle `n`, the population `process p U z₀ n` is
+measurable.
+
+Source: the model of P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real
+time PCR and when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup,
+Eqs. (1) and (3), https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem measurable_process (hU : ∀ n j, Measurable (U n j)) (p : ℕ → ℝ) (z₀ n : ℕ) :
+    Measurable (process p U z₀ n) :=
+  (count_measurable_past p z₀ n).mono (iSup₂_le fun i _ => (hU i.1 i.2).comap_le) le_rfl
+
+/-- **Moments of size-dependent splitting.** If every `U n j` is measurable and `μ` is a finite
+measure, then for any probabilities `p`, initial size `z₀`, cycle `n` and exponent `q`, the
+real-valued population `fun ω ↦ (process p U z₀ n ω : ℝ)` satisfies `MemLp · q μ`.
+
+Source: the model of P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real
+time PCR and when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup,
+Eqs. (1) and (3), https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem memLp_process [IsFiniteMeasure μ] (hU : ∀ n j, Measurable (U n j)) (p : ℕ → ℝ)
+    (z₀ n : ℕ) (q : ℝ≥0∞) : MemLp (fun ω => (process p U z₀ n ω : ℝ)) q μ :=
+  MemLp.of_bound ((measurable_from_nat (f := fun k : ℕ => (k : ℝ))).comp
+    (measurable_process hU p z₀ n)).aestronglyMeasurable (2 ^ n * z₀) (ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast process_le_two_pow_mul p U z₀ n ω)
+
+/-- **Integrability of size-dependent splitting.** If every `U n j` is measurable and `μ` is a
+finite measure, then for any probabilities `p`, initial size `z₀` and cycle `n`, the real-valued
+population `fun ω ↦ (process p U z₀ n ω : ℝ)` is integrable.
+
+Source: the model of P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real
+time PCR and when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup,
+Eqs. (1) and (3), https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem integrable_process [IsFiniteMeasure μ] (hU : ∀ n j, Measurable (U n j)) (p : ℕ → ℝ)
+    (z₀ n : ℕ) : Integrable (fun ω => (process p U z₀ n ω : ℝ)) μ :=
+  (memLp_process hU p z₀ n 1).integrable le_rfl
+
+/-- **Moments of the deviation in one cycle.** If every `U n j` is measurable and `μ` is a
+finite measure, then for any probabilities `p`, initial size `z₀`, cycle `n` and exponent `q`,
+writing `Z n = process p U z₀ n`, the deviation `fun ω ↦ Z (n + 1) ω - Z n ω (1 + p (Z n ω))`
+satisfies `MemLp · q μ`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, Eqs. (11)–(12) (the
+martingale difference `ε_n`), https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem memLp_process_succ_sub [IsFiniteMeasure μ] (hU : ∀ n j, Measurable (U n j))
+    (p : ℕ → ℝ) (z₀ n : ℕ) (q : ℝ≥0∞) :
+    MemLp (fun ω => (process p U z₀ (n + 1) ω : ℝ) -
+      process p U z₀ n ω * (1 + p (process p U z₀ n ω))) q μ := by
+  refine (memLp_process hU p z₀ (n + 1) q).sub (MemLp.of_bound
+    ((measurable_from_nat (f := fun k : ℕ => (k : ℝ) * (1 + p k))).comp
+      (measurable_process hU p z₀ n)).aestronglyMeasurable
+    (∑ k ∈ Finset.range (2 ^ n * z₀ + 1), |(k : ℝ) * (1 + p k)|) (ae_of_all _ fun ω => ?_))
+  rw [Real.norm_eq_abs]
+  exact Finset.single_le_sum (f := fun k : ℕ => |(k : ℝ) * (1 + p k)|)
+    (fun k _ => abs_nonneg _)
+    (Finset.mem_range.2 (Nat.lt_succ_of_le (process_le_two_pow_mul p U z₀ n ω)))
+
+/-- **Mean bound for size-dependent splitting.** Let `U` be an array of independent variables
+uniform on `[0, 1]` under a probability measure `μ`, let `v ∈ [0, 1]`, and let `p z ≤ v` for
+every `z`. Then for every cycle `n` the population `process p U z₀ n` has mean at most
+`z₀ (1 + v) ^ n`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, proof of Theorem 2 (the
+comparison `Z_n ≤ Y_n` with the process of constant probability `v`) and Mathematical setup,
+Eqs. (3)–(4), https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem integral_process_le [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {p : ℕ → ℝ}
+    {v : ℝ} (hv : v ∈ Icc (0 : ℝ) 1) (hpv : ∀ z, p z ≤ v) (z₀ n : ℕ) :
+    ∫ ω, (process p U z₀ n ω : ℝ) ∂μ ≤ z₀ * (1 + v) ^ n := by
+  have h1v : (0 : ℝ) < 1 + v := by linarith [hv.1]
+  have hmean := scaledCount_mean hU hv z₀ n
+  unfold scaledCount at hmean
+  rw [integral_div, div_eq_iff (pow_ne_zero _ h1v.ne')] at hmean
+  rw [← hmean]
+  exact integral_mono (integrable_process hU.measurable p z₀ n)
+    (integrable_process hU.measurable _ z₀ n) fun ω => by
+      exact_mod_cast process_mono U (p := p) (q := fun _ => v) (fun z _ _ => hpv z)
+        (le_refl z₀) n ω
+
+/-- **Second moment of the deviation in one cycle.** Let `U` be an array of independent
+variables uniform on `[0, 1]` under a probability measure `μ`, and let `p z ∈ [0, 1]` for every
+`z`. Writing `Z n = process p U z₀ n`, the deviation of the next generation from its conditional
+mean satisfies `∫ (Z (n + 1) - Z n (1 + p (Z n))) ^ 2 ≤ (∫ Z n) / 4`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, Eqs. (11)–(12) (the
+martingale difference `ε_n` and its conditional variance),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem integral_sq_process_succ_sub_le [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+    {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (z₀ n : ℕ) :
+    ∫ ω, ((process p U z₀ (n + 1) ω : ℝ) -
+        process p U z₀ n ω * (1 + p (process p U z₀ n ω))) ^ 2 ∂μ ≤
+      (∫ ω, (process p U z₀ n ω : ℝ) ∂μ) / 4 := by
+  let A : ℕ → Set Ω := fun z => process p U z₀ n ⁻¹' {z}
+  have hAp : ∀ z, MeasurableSet[pastSigma U n] (A z) := measurableSet_fiber p z₀ n
+  have hAm : ∀ z, MeasurableSet (A z) := fun z => pastSigma_le hU n _ (hAp z)
+  have hd : Pairwise fun a b => Disjoint (A a) (A b) := by
+    intro a b hab
+    refine Set.disjoint_left.2 fun ω ha hb => hab ?_
+    exact (mem_singleton_iff.1 ha).symm.trans (mem_singleton_iff.1 hb)
+  let I := Finset.range (2 ^ n * z₀ + 1)
+  have hu : ⋃ z ∈ I, A z = univ := by
+    ext ω
+    simp only [I, A, mem_iUnion, Finset.mem_range, mem_preimage, mem_singleton_iff, mem_univ,
+      iff_true]
+    exact ⟨process p U z₀ n ω, Nat.lt_succ_of_le (process_le_two_pow_mul p U z₀ n ω), rfl⟩
+  have hE := (memLp_process_succ_sub (μ := μ) hU.measurable p z₀ n 2).integrable_sq
+  have hZ := (integrable_process (μ := μ) hU.measurable p z₀ n).div_const 4
+  have hrow : ∀ j, Measurable[rowSigma U n] (U n j) := fun j =>
+    measurable_coord_of_mem (S := {i : ℕ × ℕ | i.1 = n}) (i := (n, j)) rfl
+  rw [← integral_div, ← setIntegral_univ,
+    ← setIntegral_univ (f := fun ω => (process p U z₀ n ω : ℝ) / 4), ← hu,
+    integral_biUnion_finset I (fun z _ => hAm z) (fun a _ b _ h => hd h)
+      (fun _ _ => hE.integrableOn),
+    integral_biUnion_finset I (fun z _ => hAm z) (fun a _ b _ h => hd h)
+      (fun _ _ => hZ.integrableOn)]
+  refine Finset.sum_le_sum fun z _ => ?_
+  have h1 : EqOn (fun ω => ((process p U z₀ (n + 1) ω : ℝ) -
+      process p U z₀ n ω * (1 + p (process p U z₀ n ω))) ^ 2)
+      (fun ω => ((successes p U n z ω : ℝ) - z * p z) ^ 2) (A z) := by
+    intro ω hω
+    have hz : process p U z₀ n ω = z := mem_singleton_iff.1 hω
+    simp only [process, Nat.cast_add, hz]
+    ring
+  have h2 : EqOn (fun ω => (process p U z₀ n ω : ℝ) / 4) (fun _ => (z : ℝ) / 4) (A z) := by
+    intro ω hω
+    have hz : process p U z₀ n ω = z := mem_singleton_iff.1 hω
+    simp only [hz]
+  obtain ⟨hmem, hmean, hvar⟩ := successes_moments hU hp n z
+  rw [variance_eq_integral hmem.aemeasurable, hmean] at hvar
+  rw [setIntegral_congr_fun (hAm z) h1, setIntegral_congr_fun (hAm z) h2, setIntegral_const,
+    smul_eq_mul, integral_row_on_past hU (hAp z)
+      (((measurable_successes_cast hrow p z).sub_const _).pow_const 2)]
+  apply mul_le_mul_of_nonneg_left _ measureReal_nonneg
+  exact hvar
+
+/-- **Absolute first moment of the deviation in one cycle.** Let `U` be an array of independent
+variables uniform on `[0, 1]` under a probability measure `μ`, and let `p z ∈ [0, 1]` for every
+`z`. Writing `Z n = process p U z₀ n`, the deviation of the next generation from its conditional
+mean satisfies `∫ |Z (n + 1) - Z n (1 + p (Z n))| ≤ √((∫ Z n) / 4)`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Proofs, Eqs. (11)–(12) (the
+martingale difference `ε_n` and its conditional variance),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem integral_abs_process_succ_sub_le [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+    {p : ℕ → ℝ} (hp : ∀ z, p z ∈ Icc (0 : ℝ) 1) (z₀ n : ℕ) :
+    ∫ ω, |(process p U z₀ (n + 1) ω : ℝ) -
+        process p U z₀ n ω * (1 + p (process p U z₀ n ω))| ∂μ ≤
+      √((∫ ω, (process p U z₀ n ω : ℝ) ∂μ) / 4) := by
+  have key : ∀ f : Ω → ℝ, MemLp f 2 μ → (∫ ω, |f ω| ∂μ) ^ 2 ≤ ∫ ω, f ω ^ 2 ∂μ := by
+    intro f hf
+    have hf' : MemLp (fun ω => |f ω|) 2 μ := hf.norm
+    have h := variance_nonneg (fun ω => |f ω|) μ
+    rw [variance_eq_sub hf', sub_nonneg] at h
+    change (∫ ω, |f ω| ∂μ) ^ 2 ≤ ∫ ω, |f ω| ^ 2 ∂μ at h
+    simp only [sq_abs] at h
+    exact h
+  exact Real.le_sqrt_of_sq_le ((key _ (memLp_process_succ_sub hU.measurable p z₀ n 2)).trans
+    (integral_sq_process_succ_sub_le hU hp z₀ n))
+
+end Moments
+
 section LinearLimitSecondMoments
 
 open scoped ENNReal
@@ -1010,7 +1196,73 @@ private lemma linearLimit_facts [IsProbabilityMeasure μ] (hU : IsUniformArray U
   · filter_upwards [hAe, hEq] with ω hT hEqω
     simpa only [hEqω] using hT
 
-private lemma linearLimit_nonnegative [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+/-- **Square integrability of the normalized limit.** Let `U` be an array of independent
+variables uniform on `[0, 1]` under a probability measure `μ`, and let `0 < v ≤ 1`. Then
+`linearLimit v U z₀` satisfies `MemLp · 2 μ`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem memLp_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {v : ℝ}
+    (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : MemLp (linearLimit v U z₀) 2 μ :=
+  (linearLimit_facts hU hv hv₁ z₀).1
+
+/-- **Almost sure convergence of the normalized constant-probability process.** Let `U` be an
+array of independent variables uniform on `[0, 1]` under a probability measure `μ`, and let
+`0 < v ≤ 1`. Then almost surely `process (fun _ ↦ v) U z₀ n / (1 + v) ^ n` converges to
+`linearLimit v U z₀` as `n → ∞`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem ae_tendsto_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {v : ℝ}
+    (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n => (process (fun _ => v) U z₀ n ω : ℝ) / (1 + v) ^ n) atTop
+      (𝓝 (linearLimit v U z₀ ω)) :=
+  (linearLimit_facts hU hv hv₁ z₀).2.2
+
+/-- **`L¹` convergence of the normalized constant-probability process.** Let `U` be an array of
+independent variables uniform on `[0, 1]` under a probability measure `μ`, and let `0 < v ≤ 1`.
+Then `∫ |process (fun _ ↦ v) U z₀ n / (1 + v) ^ n - linearLimit v U z₀| ∂μ` tends to `0` as
+`n → ∞`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem tendsto_integral_abs_sub_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+    {v : ℝ} (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) :
+    Tendsto (fun n => ∫ ω, |(process (fun _ => v) U z₀ n ω : ℝ) / (1 + v) ^ n -
+      linearLimit v U z₀ ω| ∂μ) atTop (𝓝 0) := by
+  have hm := scaledCount_martingale hU ⟨hv.le, hv₁⟩ z₀
+  have hUi := scaledCount_uniformIntegrable hU hv hv₁ z₀
+  have hEq : linearLimit v U z₀ =ᵐ[μ] (rowFiltration hU).limitProcess (scaledCount v U z₀) μ :=
+    (hm.submartingale.ae_tendsto_limitProcess_of_uniformIntegrable hUi).mono
+      fun _ hω => hω.limUnder_eq
+  have hlim := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
+    (hm.submartingale.tendsto_eLpNorm_one_limitProcess hUi)
+  rw [ENNReal.toReal_zero] at hlim
+  refine hlim.congr fun n => ?_
+  have hae : scaledCount v U z₀ n - (rowFiltration hU).limitProcess (scaledCount v U z₀) μ =ᵐ[μ]
+      fun ω => scaledCount v U z₀ n ω - linearLimit v U z₀ ω :=
+    hEq.mono fun ω hω => by simp only [Pi.sub_apply, hω]
+  have hmeas : AEStronglyMeasurable
+      (fun ω => scaledCount v U z₀ n ω - linearLimit v U z₀ ω) μ :=
+    (scaledCount_memLp hU hv.le z₀ n 2).aestronglyMeasurable.sub
+      (memLp_linearLimit hU hv hv₁ z₀).aestronglyMeasurable
+  change (eLpNorm (scaledCount v U z₀ n -
+    (rowFiltration hU).limitProcess (scaledCount v U z₀) μ) 1 μ).toReal = _
+  rw [eLpNorm_congr_ae hae, eLpNorm_one_eq_lintegral_eNorm hmeas,
+    ← integral_norm_eq_lintegral_eNorm hmeas]
+  rfl
+
+/-- **Nonnegativity of the normalized limit.** Let `U` be an array of independent variables
+uniform on `[0, 1]` under a probability measure `μ`, and let `0 < v ≤ 1`. Then
+`0 ≤ linearLimit v U z₀` almost surely.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eqs. (3)–(4),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem linearLimit_nonneg [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
     {v : ℝ} (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : 0 ≤ᵐ[μ] linearLimit v U z₀ :=
   (linearLimit_facts hU hv hv₁ z₀).2.2.mono fun ω h =>
     le_of_tendsto_of_tendsto' tendsto_const_nhds h fun n => scaledCount_nonneg hv.le z₀ n ω
@@ -1405,7 +1657,7 @@ private lemma limitLaw_one_atomless [IsProbabilityMeasure μ] (hU : IsUniformArr
     (Measure.isProbabilityMeasure_map_iff hW.1.aemeasurable).2 inferInstance
   have hν : ∀ᵐ y ∂ν, 0 ≤ y :=
     (ae_map_iff hW.1.aemeasurable (measurableSet_le measurable_const measurable_id)).2
-      (linearLimit_nonnegative hU hv hv₁.le 1)
+      (linearLimit_nonneg hU hv hv₁.le 1)
   have hnondeg : ν {0} ≠ 1 := by
     intro hm
     have hmass : ∀ᵐ y ∂ν, y ∈ ({0} : Set ℝ) :=
@@ -1435,7 +1687,7 @@ lemma linearLimit_properties [IsProbabilityMeasure μ] (hU : IsUniformArray U μ
   refine ⟨hW, ?_, hAtoms⟩
   have hne : ∀ᵐ ω ∂μ, linearLimit v U z₀ ω ≠ 0 :=
     ae_iff.mpr (by simpa only [ne_eq, not_not] using hAtoms 0)
-  filter_upwards [linearLimit_nonnegative hU hv hv₁.le z₀, hne] with ω hge hneω
+  filter_upwards [linearLimit_nonneg hU hv hv₁.le z₀, hne] with ω hge hneω
   exact lt_of_le_of_ne hge (Ne.symm hneω)
 
 end LinearLimitAtoms
