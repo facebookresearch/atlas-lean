@@ -126992,6 +126992,7 @@
 "MathlibExt.Geometry.SphericalCode.isSphericalCode_half_iff": "d6242ad5c85d9642",
 "MathlibExt.Geometry.SphericalCode.isSphericalCode_iff": "270dfbe82b0b22e1",
 "MathlibExt.Geometry.SphericalCode.sphericalCodeMaximum": "a249a0a7cb9b581d",
+"MathlibExt.Geometry.SphericalCode.sphericalCodeMaximum_five_half_eq_forty": "3234f5d63c8984ab",
 "MathlibExt.Geometry.SphericalCode.sphericalCodeMaximum_five_half_le_fortyFour": "df4dfbad1d42106f",
 "MathlibExt.Geometry.SphericalCode.sphericalCodeMaximum_le_iff": "c93af480be200c68",
 "MathlibExt.Geometry.SphericalCode.sphericalCodeMaximum_lt_top": "abd596438cbd77fc",
