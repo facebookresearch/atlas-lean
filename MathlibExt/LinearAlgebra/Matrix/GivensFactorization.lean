@@ -45,9 +45,14 @@ variable {n : ℕ}
 /-- **Coordinate-plane rotation parameters.** Choose two distinct coordinates $i,j$ of
 $\mathbb R^n$ and two real coefficients $c,s$ with $c^2+s^2=1$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, p. 191
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), defines a rotation in a
-coordinate plane. The unit-pair parametrization and its sign convention are chosen here. -/
+Source: T. Frerix and J. Bruna, *Approximating Orthogonal Matrices with Effective Givens
+Factorization*, Proc. 36th International Conference on Machine Learning, PMLR 97 (2019),
+1993–2001 (https://proceedings.mlr.press/v97/frerix19a.html), read in arXiv:1905.05796v1, §3,
+(1), p. 2, specify the coordinate plane and an angle. Here the parameters store the two
+coefficients and their unit-circle relation instead of an angle.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §5.
+-/
 structure GivensRotation (n : ℕ) where
   i : Fin n
   j : Fin n
@@ -61,9 +66,13 @@ namespace GivensRotation
 /-- **Matrix of a coordinate-plane rotation.** The $i,j$ coordinates change from $a,b$ to
 $ca+sb,-sa+cb$, while all other coordinates are fixed. Here $i\ne j$ and $c^2+s^2=1$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, §5, p. 191
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), defines a rotation in a
-coordinate plane. The unit-pair parametrization and its sign convention are chosen here. -/
+Source: T. Frerix and J. Bruna, *Approximating Orthogonal Matrices with Effective Givens
+Factorization*, Proc. 36th International Conference on Machine Learning, PMLR 97 (2019),
+1993–2001 (https://proceedings.mlr.press/v97/frerix19a.html), read in arXiv:1905.05796v1, §3,
+(1), p. 2, give this block with $c=\cos\alpha$ and $s=\sin\alpha$.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §5.
+-/
 def toMatrix (r : GivensRotation n) : Matrix (Fin n) (Fin n) ℝ :=
   let I : Matrix (Fin n) (Fin n) ℝ := 1
   (I.updateRow r.i (r.c • I r.i + r.s • I r.j)).updateRow r.j (-r.s • I r.i + r.c • I r.j)
@@ -198,12 +207,14 @@ end GivensRotation
 
 open GivensRotation
 
-/-- **Reduction of a vector to the first axis.** In $\mathbb R^n$ for $n\ge 2$, exactly $n-1$
-coordinate-plane rotations suffice to send a vector $x$ to the first coordinate vector scaled
+/-- **Reduction of a vector to the first axis.** In $\mathbb R^m$ for $m\ge 2$, a list of $m-1$
+coordinate-plane rotations sends a vector $x$ to the first coordinate vector scaled
 by $\sqrt{\sum_j x_j^2}$.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Lemma 5.5, p. 191, proof pp. 191–192
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), here for $n\ge 2$. -/
+Source: The exact count and the nonnegative first coordinate are proved here.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §5.
+-/
 theorem exists_givens_prod_mulVec (x : Fin (n + 2) → ℝ) :
     ∃ l : List (GivensRotation (n + 2)), l.length = n + 1 ∧
       (l.map toMatrix).prod *ᵥ x = Pi.single 0 (Real.sqrt (∑ j, x j ^ 2)) := by
@@ -275,9 +286,11 @@ private lemma clearColumns (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) (hk : k �
 there is a product $Q$ of at most $n(n-1)/2$ coordinate-plane rotations such that $QA$ is
 upper triangular and each diagonal entry before the last is nonnegative.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Lemma 5.6, p. 192
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for $n\ge 1$. The extension
-to the empty matrix is derived here. -/
+Source: Proved here for arbitrary square matrices, including singular matrices and the empty matrix,
+with the stated diagonal signs.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §5.
+-/
 theorem exists_givens_prod_mul_isUpperTriangular (A : Matrix (Fin n) (Fin n) ℝ) :
     ∃ l : List (GivensRotation n), l.length ≤ n * (n - 1) / 2 ∧
       let B := (l.map toMatrix).prod * A
@@ -329,9 +342,14 @@ private lemma product_reverse_opposite (l : List (GivensRotation n)) :
 $n\times n$ matrix of determinant $1$ is a product of at most $n(n-1)/2$ rotations, each in a
 plane spanned by two standard coordinate vectors.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 6, Theorem 5.3, p. 191, proof p. 193
-(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf), for $n\ge 1$. The extension
-to the empty matrix is derived here. -/
+Source: T. Frerix and J. Bruna, *Approximating Orthogonal Matrices with Effective Givens
+Factorization*, Proc. 36th International Conference on Machine Learning, PMLR 97 (2019),
+1993–2001 (https://proceedings.mlr.press/v97/frerix19a.html), read in arXiv:1905.05796v1, §3,
+p. 2, paragraph after equation (1), state the bound for $SO(n)$. The empty product in
+dimension zero is included here.
+
+See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §5.
+-/
 theorem exists_givens_prod_of_mem_specialOrthogonalGroup {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : A ∈ specialOrthogonalGroup (Fin n) ℝ) :
     ∃ l : List (GivensRotation n), l.length ≤ n * (n - 1) / 2 ∧ (l.map toMatrix).prod = A := by

@@ -285,11 +285,11 @@ the even subalgebra taking $i,j,k$ to $-e_{23},-e_{31},-e_{12}$ respectively. Qu
 conjugation corresponds to Clifford reversion: if $x$ is the image of $q$, then $x\tilde{x}$
 is the real scalar $\|q\|^2$.
 
-Source: C. Doran and A. Lasenby, *Geometric Algebra for Physicists*, Cambridge University Press,
-2003, §1.4, (1.23)–(1.28), pp. 9–10 of the
-[excerpt](https://assets.cambridge.org/97805214/80222/excerpt/9780521480222_excerpt.pdf).
-The basis, center, oriented even-algebra isomorphism, and compatibility with reversion are
-proved here. -/
+Source: The basis, center, oriented even-algebra isomorphism, and compatibility with
+reversion are proved here.
+
+See also C. Doran and A. Lasenby, *Geometric Algebra for Physicists*, Cambridge University
+Press, 2003, §1.4, (1.23)–(1.28), pp. 9–10. -/
 theorem euclideanThree_even_quaternion :
     let Q := QuadraticMap.weightedSumSquares ℝ (1 : Fin 3 → ℝ)
     let e := fun i : Fin 3 => ι Q (Pi.single i 1)

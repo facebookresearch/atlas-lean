@@ -38,7 +38,8 @@ trace vanishes.
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 3(b), p. 151](https://linear.axler.net/LADR4e.pdf#page=165), for the operator
-whose matrix has every entry equal to one over the reals or the complex numbers. The formula
+whose $n\times n$ matrix has every entry equal to one over the reals or the complex numbers,
+with $n>1$. The formula
 for arbitrary rank-one operators over any field is derived here. -/
 theorem minpoly_eq_X_mul_X_sub_C_trace_of_finrank_range_one {K V : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] (T : End K V)

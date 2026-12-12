@@ -39,7 +39,8 @@ the embedding $K\to L$ to each coefficient of the minimal polynomial of $T$ over
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5B, Exercise 27, p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for complexification of
-a real vector space. The extension to arbitrary field extensions is derived here. -/
+a finite-dimensional real vector space. The extension to arbitrary field extensions is derived
+here. -/
 theorem minpoly_baseChange {K V : Type*} (L : Type*) [Field K] [Field L] [Algebra K L]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] (T : End K V) :
     minpoly L (T.baseChange L) = (minpoly K T).map (algebraMap K L) := by

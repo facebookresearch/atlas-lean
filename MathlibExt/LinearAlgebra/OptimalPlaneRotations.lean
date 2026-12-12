@@ -26,10 +26,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 The linear isometry preserves the two-dimensional subspace $P$, has determinant one on $P$,
 and fixes every vector orthogonal to $P$. This allows rotation through angle zero.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024),
 [§7D, Example 7.52, p. 260](https://linear.axler.net/LADR4e.pdf#page=274), for the rotation
-matrix on the real plane. Extending the rotation by the identity on the orthogonal complement
-is part of the definition here.
+matrix on the real plane. Describing its planar action as a determinant-one isometry and
+extending it by the identity on the orthogonal complement are part of the definition here.
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §5. -/
 @[expose] public def IsPlanarRotationOn (R : V ≃ₗᵢ[ℝ] V) (P : Submodule ℝ V) : Prop :=
   finrank ℝ P = 2 ∧ (∃ h : ∀ x ∈ P, R x ∈ P, LinearMap.det (R.toLinearMap.restrict h) = 1) ∧
@@ -346,7 +346,8 @@ orthogonal. These factors commute. Their number is $\operatorname{rank}(I-T)/2$,
 $\lfloor n/2\rfloor$. No product of fewer planar rotations can equal $T$, even if the competing
 planes need not be orthogonal and their rotations need not commute. The identity uses no factors.
 
-Source: UC Riverside, Math 132 (Winter 2017), *Normal forms for orthogonal transformations*,
+Source: *Normal forms for orthogonal transformations*, Reinhard Schultz’s UC Riverside Math 132
+course materials,
 section “Small dimensional orthogonal transformations,”
 [Strong Normal Form](https://math.ucr.edu/~res/math132-2017/orthog-nform.pdf), for the orthogonal
 decomposition into invariant lines and rotation planes. The commuting factorization on the

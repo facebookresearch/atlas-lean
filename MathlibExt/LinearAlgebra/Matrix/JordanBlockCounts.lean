@@ -125,7 +125,7 @@ reversed); p. 19 states the exact-size formula.
 
 The nilpotent case $j=1$, in which the number of chains equals the nullity, is posed as an
 exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), §8C,
-exercise 13, p. 325 (doi:10.1007/978-3-031-41026-0; author's version of 26 November 2026,
+exercise 13, p. 325 (doi:10.1007/978-3-031-41026-0,
 https://linear.axler.net/LADR4e.pdf). The labelled-chain nullity sum over an arbitrary field
 and the absent-scalar case are proved here.
 

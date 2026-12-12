@@ -38,8 +38,9 @@ private theorem re_self_pos (A : Core 𝕜 V) {x : V} (hx : x ≠ 0) : 0 < re (A
   let : InnerProductSpace 𝕜 V := InnerProductSpace.ofCore A.toCore
   exact (norm_sq_eq_re_inner (𝕜 := 𝕜) x) ▸ sq_pos_of_pos (norm_pos_iff.mpr hx)
 
-/-- **Sharp norm comparison by the largest generalized eigenvalue.** Let $A,B$ be inner products
-on the same nonzero finite-dimensional real or complex vector space. The largest real $m$ for
+/-- **Sharp comparison of squared norms by the largest generalized eigenvalue.**
+Let $A,B$ be inner products on the same nonzero finite-dimensional real or complex vector space.
+The largest real $m$ for
 which $A(x,y)=mB(x,y)$ holds for some nonzero $x$ and all $y$ exists and is positive. It is the
 supremum of $A(x,x)/B(x,x)$ over nonzero $x$, and $A(x,x)\le m B(x,x)$ for every $x$.
 
