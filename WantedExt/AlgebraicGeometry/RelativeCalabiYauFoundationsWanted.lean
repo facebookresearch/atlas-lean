@@ -192,11 +192,6 @@ def_wanted dg_morita_cospan_pushout (k : Type u) [Field k] (R : DGFrameSystem k)
     (B X Y : DGCat k) (f : B ⟶ X) (g : B ⟶ Y) (P : CospanResolution f g) :
   MoritaPushoutModel R P.resolvedF P.resolvedG
 
-/-- The source coefficient gluing map is assembled from its fixed signed cone-degree blocks. -/
-def_wanted relative_negative_cyclic_gluing (k : Type u) [Field k]
-    (A B C X Y Z : Cochains k) (e : A ⟶ X) (f : B ⟶ X) (g : B ⟶ Y) (h : C ⟶ Y)
-    (i : X ⟶ Z) (j : Y ⟶ Z) (comm : f ≫ i = g ≫ j) : CochainGluingModel e f g h i j comm
-
 /-- Construct the actual counit-cone objects and target shifts, with no relative class assumption. -/
 def_wanted relative_cy_cone_context (k : Type u) [Field k] (A B : DGCat k)
     (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
