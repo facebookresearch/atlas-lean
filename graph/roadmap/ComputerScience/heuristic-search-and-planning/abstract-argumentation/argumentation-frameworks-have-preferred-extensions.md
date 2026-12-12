@@ -4,7 +4,7 @@ Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framewo
 
 ## Proof
 
-Let $S$ be admissible and let $\mathcal P$ be the set of admissible sets containing $S$, ordered by inclusion. The union of a nonempty chain of members of $\mathcal P$ is a member of $\mathcal P$ and an upper bound of the chain, because [the admissible sets form a complete partial order](admissible-sets-form-a-complete-partial-order.md) in which nonempty chains are directed; $S$ bounds the empty chain. By [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md), $\mathcal P$ has a maximal element, and it is a maximal admissible set, that is, a preferred extension.
+Let $S$ be admissible and let $\mathcal P$ be the set of admissible sets containing $S$, ordered by inclusion. A nonempty chain of members of $\mathcal P$ is a directed family of admissible sets, so by [the complete partial order of admissible sets](admissible-sets-form-a-complete-partial-order.md) it has a least upper bound, which is admissible and contains $S$, hence is a member of $\mathcal P$ and an upper bound of the chain; $S$ bounds the empty chain. By [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md), $\mathcal P$ has a maximal element, and it is a maximal admissible set, that is, a preferred extension.
 
 ## Depends on
 

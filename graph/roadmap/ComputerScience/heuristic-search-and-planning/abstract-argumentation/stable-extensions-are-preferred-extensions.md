@@ -8,11 +8,15 @@ Let $\mathrm{AF}=(\mathrm{AR},\mathit{attacks})$ be an [argumentation framework]
 
 ## Proof
 
-For part 1, a conflict-free $S$ attacks every argument outside it exactly when every argument not attacked by $S$ lies in $S$, and a conflict-free set contains no argument attacked by itself. For part 2, a stable extension $S$ is admissible: an attacker $B$ of a member of $S$ lies outside $S$, so it is attacked by $S$. If $S \subsetneq S'$ with $S'$ admissible, an argument of $S' \setminus S$ is attacked by $S \subseteq S'$, contradicting that $S'$ is conflict-free; so $S$ is maximal. For part 3, the only admissible set is $\emptyset$, which does not attack $A$.
+For part 1, a conflict-free $S$ attacks every argument outside it exactly when every argument not attacked by $S$ lies in $S$, and a conflict-free set contains no argument attacked by itself, so it is contained in $\{A : A \text{ is not attacked by } S\}$; conversely, $S \subseteq \{A : A \text{ is not attacked by } S\}$ says exactly that $S$ is conflict-free, and $S \supseteq \{A : A \text{ is not attacked by } S\}$ says that $S$ attacks every argument outside it. For part 2, a stable extension $S$ is admissible: an attacker $B$ of a member of $S$ lies outside $S$, so it is attacked by $S$. If $S \subsetneq S'$ with $S'$ admissible, an argument of $S' \setminus S$ is attacked by $S \subseteq S'$, contradicting that $S'$ is conflict-free; so $S$ is maximal. For part 3, the only admissible set is $\emptyset$, which does not attack $A$.
 
 ## Depends on
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

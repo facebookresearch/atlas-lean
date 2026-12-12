@@ -24,6 +24,7 @@ Skeptical acceptance is a fixed-point construction: start from the unattacked ar
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Every argumentation framework has a preferred extension](argumentation-frameworks-have-preferred-extensions.md)
+- [Stable extensions are preferred extensions](stable-extensions-are-preferred-extensions.md)
 - [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
 - [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 
@@ -31,6 +32,7 @@ Skeptical acceptance is a fixed-point construction: start from the unattacked ar
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Every argumentation framework has a preferred extension](argumentation-frameworks-have-preferred-extensions.md)
+- [Stable extensions are preferred extensions](stable-extensions-are-preferred-extensions.md)
 - [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
 - [The least fixed point of a monotone map on a complete lattice](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
 
