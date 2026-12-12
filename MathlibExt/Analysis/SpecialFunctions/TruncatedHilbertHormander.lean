@@ -18,15 +18,13 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 /-!
 # Hörmander's condition for the truncated Hilbert kernels
 
-Let $H_{\varepsilon N}(x)=\frac1{\pi x}$ for $\varepsilon<|x|<N$ and $0$ otherwise. For
-$|x|\ge2|y|$ we have $\frac{|x|}2\le|x-y|\le\frac{3|x|}2$, so:
-* if $x$ and $x-y$ both lie in the shell, $|H_{\varepsilon N}(x-y)-H_{\varepsilon N}(x)|=
-  \frac{|y|}{\pi|x||x-y|}\le\frac{2|y|}{\pi x^2}$;
-* if exactly one of them does, the difference is at most $\frac2{\pi|x|}$ and $|x|$ lies in
-  $[\frac{2\varepsilon}3,2\varepsilon]$ or in $[\frac{2N}3,2N]$.
-For $y\ne0$ the proof bounds the first case by $\frac{2a}{\pi(a^2+x^2)}$ with $a=2|y|$, which
-integrates to $2$ over $\mathbb R$; each shell term integrates to $\frac4\pi\log3$ whenever
-$\varepsilon>0$ and $N>0$.
+For $\varepsilon>0$ and $N>0$, let $H_{\varepsilon N}(x)=\frac1{\pi x}$ for $\varepsilon<|x|<N$ and
+$0$ otherwise. Uniformly in $\varepsilon$ and $N$, for every real $y$ the function
+$x\mapsto|H_{\varepsilon N}(x-y)-H_{\varepsilon N}(x)|$ is integrable on $\{|x|\ge2|y|\}$ with
+integral at most $8$. For $y\ne0$ the proof bounds the case where $x$ and $x-y$ both lie in the
+shell by $\frac{2a}{\pi(a^2+x^2)}$ with $a=2|y|$, which integrates to $2$ over $\mathbb R$; each
+shell term, from the case where exactly one of them lies in the shell, integrates to
+$\frac4\pi\log3$ whenever $\varepsilon>0$ and $N>0$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, p. 360.
 -/
@@ -38,14 +36,15 @@ open MeasureTheory Set Real
 namespace TruncatedHilbertHormander
 
 /-- **The truncated Hilbert kernel.** `truncatedHilbertKernel ε N x` is $\frac1{\pi x}$ when
-$\varepsilon<|x|<N$ and $0$ otherwise.
+$x\ne0$ and $\varepsilon<|x|<N$, and $0$ otherwise.
 
 Source: defined here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, display
 (24.8), p. 358. -/
 @[expose] noncomputable def truncatedHilbertKernel (ε N x : ℝ) : ℝ :=
   {x : ℝ | ε < |x| ∧ |x| < N}.indicator (fun x ↦ (π * x)⁻¹) x
 
-/-- The shell majorant `x ↦ 2 / (π |x|)` on `α ≤ |x| ≤ 3α`. -/
+/-- For $\alpha>0$, the shell majorant $x\mapsto2/(\pi|x|)$ on $\alpha\le|x|\le3\alpha$, and $0$
+elsewhere. -/
 private noncomputable def shell (α x : ℝ) : ℝ := (Icc α (3 * α)).indicator (fun t ↦ 2 / (π * t)) |x|
 
 private theorem shell_nonneg (α x : ℝ) : 0 ≤ shell α x := by
