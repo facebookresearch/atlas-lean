@@ -16,8 +16,9 @@ Let $K$ be a circle of positive radius in the finite complex plane. On $\mathbb 
 
 ## Expansion
 
-Attach the stereographic circle correspondence and its north-pole criterion from Theorem 3.3.4 (§3.3, pp. 45–46), used for reciprocation on p. 47.
+Attach the stereographic circle correspondence and its north-pole criterion. Lebl §1.4 gives the generalized-circle mapping property. Supply a source for the spherical-circle correspondence with its north-pole criterion and for the stated equivalence between a circle containing zero and its reciprocal image being an extended line.
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/complex.html), edition 1.6 (August 2025), [§3.3, conclusion of the inversion calculation, printed p. 47](https://matthbeck.github.io/papers/complex.pdf#page=57); the characterization of projected spherical circles is [Theorem 3.3.4, pp. 45–46](https://matthbeck.github.io/papers/complex.pdf#page=55), and the convention for an extended line is in [§3.2, p. 43](https://matthbeck.github.io/papers/complex.pdf#page=53).
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.3, Theorem 3.3.4, pp. 45–46, and p. 47; §3.2, p. 43.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), version 1.10, §1.3, pp. 18–19, for the extended reciprocal map; §1.4, p. 22, for lines as circles through infinity; preservation of generalized circles is posed as an exercise in Exercise 1.4.3, p. 22.
