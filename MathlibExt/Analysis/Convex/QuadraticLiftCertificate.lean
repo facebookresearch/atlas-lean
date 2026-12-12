@@ -10,7 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Data.Real.Basic
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Tactic.Linarith
 
@@ -100,9 +100,8 @@ theorem QuadraticLiftFeasible.dualValue_nonpos {ι ρ σ : Type*} [Fintype ι] [
     exact dotProduct_nonneg_of_nonneg hr hb
   have hprod : 0 ≤ (Bᵀ * T * B * X).trace := by
     have hcycle : (Bᵀ * T * B * X).trace = (T * (B * X * Bᵀ)).trace := by
-      calc
-        _ = (Bᵀ * (T * (B * X))).trace := by simp only [mul_assoc]
-        _ = _ := by rw [trace_mul_comm Bᵀ]; simp only [mul_assoc]
+      rw [Matrix.mul_assoc (Bᵀ * T) B X, Matrix.mul_assoc Bᵀ T (B * X), trace_mul_comm Bᵀ,
+        Matrix.mul_assoc T (B * X) Bᵀ]
     rw [hcycle]
     exact Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k _ => mul_nonneg (hT j k) (hbb k j)
   have hcone : 0 ≤ (Z * X).trace := by
