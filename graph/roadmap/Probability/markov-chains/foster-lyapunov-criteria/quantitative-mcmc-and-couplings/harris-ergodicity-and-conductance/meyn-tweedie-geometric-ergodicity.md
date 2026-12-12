@@ -30,7 +30,7 @@ Conversely, if $P$ is $\psi$-irreducible, aperiodic, and $V$-geometrically ergod
 - [Harris recurrence on a general state space](harris-recurrence-general-state-space.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
 - [Hairer–Mattingly weighted total-variation contraction theorem](hairer-mattingly-harris-ergodic-theorem.md)
-- [Foster's criterion for positive recurrence](../../foster-s-criterion-for-positive-recurrence.md)
+- [Foster's criterion for positive recurrence](../../foster-drift-criterion-for-positive-recurrence.md)
 - [Optional stopping for submartingales at a bounded stopping time](../../../../martingales/optional-stopping-theorem/bounded-optional-stopping.md)
 
 ## Expansion

@@ -15,7 +15,7 @@
 
 ## Proof depends on
 
-- [Foster's criterion for positive recurrence](../../../../../../Probability/markov-chains/foster-lyapunov-criteria/foster-s-criterion-for-positive-recurrence.md)
+- [Foster's criterion for positive recurrence](../../../../../../Probability/markov-chains/foster-lyapunov-criteria/foster-drift-criterion-for-positive-recurrence.md)
 
 ## Expansion
 
