@@ -2,3 +2,4 @@
 
 - [Lebesgue differentiation theorem for doubling measures](lebesgue-differentiation-theorem/README.md)
 - [Almost every point is a Lebesgue point, for doubling measures](lebesgue-points-almost-everywhere/README.md)
+- [Densities of Euclidean sets](densities-of-euclidean-sets/README.md)
