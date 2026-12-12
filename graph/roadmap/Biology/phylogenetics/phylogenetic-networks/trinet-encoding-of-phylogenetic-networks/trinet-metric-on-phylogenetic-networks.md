@@ -1,6 +1,6 @@
 # Trinet metric on phylogenetic networks
 
-Let $X$ be a finite set with $|X| \ge 3$ and let $\mathcal{N}$ be the class of binary recoverable rooted phylogenetic networks on $X$, in the sense of [trinets and cut-arc sets](trinets-and-cut-arc-sets.md) (no in-degree-$1$ out-degree-$1$ vertices, a root of out-degree at least $2$), each of whose biconnected components has at most two reticulations, or is tree-child, or has at most three outgoing cut-arcs; networks are identified up to leaf-label-preserving isomorphism. For $N \in \mathcal{N}$ let $\mathrm{Tn}(N)$ be its set of exhibited trinets.
+Let $X$ be a finite set with $|X| \ge 3$ and let $\mathcal{N}$ be the class of binary recoverable rooted phylogenetic networks on $X$, in the sense of [trinets and cut-arc sets](trinets-detect-cut-arc-sets.md) (no in-degree-$1$ out-degree-$1$ vertices, a root of out-degree at least $2$), each of whose biconnected components has at most two reticulations, or is tree-child, or has at most three outgoing cut-arcs; networks are identified up to leaf-label-preserving isomorphism. For $N \in \mathcal{N}$ let $\mathrm{Tn}(N)$ be its set of exhibited trinets.
 
 **Corollary.** The map $d : \mathcal{N} \times \mathcal{N} \to \mathbb{R}$,
 
@@ -10,7 +10,8 @@ where $\triangle$ is the symmetric difference, is a metric on $\mathcal{N}$. In 
 
 ## Depends on
 
-- [Trinets and cut-arc sets of a phylogenetic network](trinets-and-cut-arc-sets.md)
+- [Trinets detect cut-arc sets](trinets-detect-cut-arc-sets.md)
+- [Decomposition theorem for trinet encoding](decomposition-theorem-for-trinet-encoding.md)
 
 ## Proof depends on
 
