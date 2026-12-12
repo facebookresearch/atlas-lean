@@ -69,8 +69,10 @@ theorem riccati_supply_le (A P Q C : Matrix n n ℝ) (B : Matrix n m ℝ) {e : �
     rw [dotProduct_mulVec, mulVec_transpose]
   have hr := hR.dotProduct_mulVec_nonneg x
   simp only [star_trivial, neg_mulVec, dotProduct_neg, neg_nonneg, add_mulVec, sub_mulVec,
-    smul_mulVec, ← mulVec_mulVec, dotProduct_add, dotProduct_sub, dotProduct_smul, smul_eq_mul,
-    dotProduct_transpose_mulVec, sym, moveB] at hr
+    smul_mulVec, ← mulVec_mulVec, dotProduct_add, dotProduct_sub, dotProduct_smul,
+    smul_eq_mul] at hr
+  rw [dotProduct_transpose_mulVec A x (P *ᵥ x), sym (A *ᵥ x), sym (P *ᵥ x),
+    sym (B *ᵥ (Bᵀ *ᵥ (P *ᵥ x))), moveB (Bᵀ *ᵥ (P *ᵥ x))] at hr
   unfold feedbackStorageRate
   rw [dotProduct_add, dotProduct_sub, moveB]
   linarith [scaled_cross_le (Bᵀ *ᵥ (P *ᵥ x)) v he]

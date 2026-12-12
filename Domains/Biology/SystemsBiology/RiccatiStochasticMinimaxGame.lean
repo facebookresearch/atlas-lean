@@ -66,7 +66,9 @@ theorem scalar_gain_le_half {x v : ℝ → ℝ} (hx₀ : x 0 = 1) (hv : Continuo
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt
       (f := fun t => x t ^ 2 / 2) _ hrate
     intro t _
-    convert ((hx t).pow 2).div_const 2 using 1 <;> dsimp [rate] <;> ring
+    convert ((hx t).pow 2).div_const 2 using 1
+    dsimp [rate]
+    ring
   have hmono : (∫ t in (0 : ℝ)..1, cost t + rate t) ≤ ∫ t in (0 : ℝ)..1, (1/2) * (v t)^2 := by
     apply intervalIntegral.integral_mono_on zero_le_one (hcost.add hrate)
       (by apply Continuous.intervalIntegrable; fun_prop)
@@ -87,9 +89,12 @@ private theorem unit_quadratic (a b c : ℝ) :
     (by apply Continuous.intervalIntegrable; fun_prop)]
   rw [intervalIntegral.integral_add (by apply Continuous.intervalIntegrable; fun_prop)
     (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp only [intervalIntegral.integral_const_mul, intervalIntegral.integral_pow,
-    intervalIntegral.integral_id, intervalIntegral.integral_const]
-  norm_num <;> ring
+  have hlin : (∫ t in (0 : ℝ)..1, b * t) = b * ∫ t in (0 : ℝ)..1, t :=
+    intervalIntegral.integral_const_mul b id
+  rw [hlin, intervalIntegral.integral_const_mul, integral_pow, integral_id,
+    intervalIntegral.integral_const]
+  norm_num
+  ring
 
 /-- For `A = -1/2`, `B = 1`, `Q = 1/4`, `P = e = 1/2`, no neutral variations, initial
 state one and horizon one, the scalar Riccati residual is zero and `0 < P ≤ e`. Under
@@ -130,7 +135,10 @@ theorem proposed_disturbance_not_worst_case :
   refine ⟨by norm_num, by norm_num, by norm_num, rfl, by norm_num, fun _ => by norm_num,
     fun t => ?_, fun t => ?_, ?_, ?_, h₁, h₂, ?_⟩
   · convert hasDerivAt_const t (1 : ℝ) using 1 <;> norm_num
-  · convert ((hasDerivAt_id t).div_const 2).const_sub 1 using 1 <;> ring
+  · have h : HasDerivAt (fun s : ℝ => 1 - s / 2) (-(1 / 2)) t :=
+      ((hasDerivAt_id t).div_const 2).const_sub 1
+    convert h using 1
+    ring
   · apply Continuous.intervalIntegrable
     fun_prop
   · apply Continuous.intervalIntegrable
