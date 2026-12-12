@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Inverting short excursions through a hidden hub
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite walk matrices and hitting times, pp. 35–36. Vadhan describes finite transition rows and hitting times. The inverse from length-resolved observations at a single hidden hub is proved here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§2.4.2, Definition 2.48, p. 35, defines a graph hitting time; p. 36 describes the matrix of
+one-step transitions. Given a visible row that enters the hub, recovery from the direct rows
+and the length-zero excursion table, and the formula for all longer tables, are proved here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 
 open MathlibExt.Probability.HiddenHubExcursionCalibration
 namespace HiddenHubExcursionCalibrationTest
