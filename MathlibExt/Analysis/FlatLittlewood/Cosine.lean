@@ -7,8 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Cosine.Analytic
-public import MathlibExt.Analysis.FlatLittlewood.Cosine.Runs
+public import MathlibExt.Analysis.FlatLittlewood.Defs
+import MathlibExt.Analysis.FlatLittlewood.Cosine.Analytic
+import MathlibExt.Analysis.FlatLittlewood.Cosine.Runs
 
 /-!
 # The cosine part of the flat Littlewood construction

@@ -7,11 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.Discrepancy.LinearDiscrepancy
-public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Analysis.Real.Pi.Bounds
+import MathlibExt.Combinatorics.Discrepancy.LinearDiscrepancy
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Flat Littlewood polynomials: rounding an odd sine polynomial to signs

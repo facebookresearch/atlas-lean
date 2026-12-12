@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # Rudin–Shapiro polynomials

@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.RudinShapiro
-public import MathlibExt.Analysis.Calculus.DividedDifference
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Tactic.IntervalCases
+import MathlibExt.Analysis.Calculus.DividedDifference
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # The rescaled Rudin–Shapiro cosine polynomial
