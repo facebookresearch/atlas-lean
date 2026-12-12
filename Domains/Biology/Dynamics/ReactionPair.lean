@@ -157,7 +157,9 @@ theorem eq_mul_of_gain_of_enabled {S : Type*} (r s t : ReactionPair S)
 /-- The quotient identifying two reactions exactly when their net gains agree is isomorphic,
 with its induced product, to the additive group of integer vectors on the species.
 
-Sources: Hoessly, Wiuf and Xia, arXiv:2105.04353, Definition 2.5 and Theorem 2.6. -/
+Sources: Hoessly, Wiuf and Xia, arXiv:2105.04353, Definition 2.5 identifies reactions with equal
+net gain, and Theorem 2.6 proves that the quotient is a commutative group. The explicit
+isomorphism with integer vectors, sending each reaction class to its net gain, is derived here. -/
 def gainQuotientEquiv {S : Type*} : (Con.ker (gain (S := S))).Quotient ≃* Multiplicative (S → ℤ) :=
   Con.quotientKerEquivOfRightInverse gain
     (fun g => ⟨fun i => (-g.toAdd i).toNat, fun i => (g.toAdd i).toNat⟩) (by
@@ -182,7 +184,8 @@ the reaction monoid.
 Sources: Hoessly, Wiuf and Xia, arXiv:2105.04353, §2, immediately before Corollary 2.8. -/
 def reverse {S : Type*} (r : ReactionPair S) : ReactionPair S := ⟨r.output, r.input⟩
 
-/-- Firing a reaction and then its reverse leaves exactly the input complex unchanged.
+/-- For a reaction `r` followed by its reverse, the composite has input and output both equal to
+`r.input`, so it fixes every state that enables it.
 
 Sources: Hoessly, Wiuf and Xia, arXiv:2105.04353, §2, immediately before Corollary 2.8. -/
 theorem mul_reverse {S : Type*} (r : ReactionPair S) : r * r.reverse = ⟨r.input, r.input⟩ := by
