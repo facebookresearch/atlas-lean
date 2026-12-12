@@ -2,7 +2,7 @@
 
 In the RAM model, a description of all solutions of a word equation with one variable is computed deterministically in time $O(n)$, where $n$ is the length of the equation.
 
-Let $\Gamma$ be an alphabet of constants whose letters are integers from $\{1, 2, \dots, (|\mathcal A| + |\mathcal B|)^c\}$ for a fixed $c$, so that radix sort applies, and let $\mathcal A = \mathcal B$ be a one-variable word equation, $\mathcal A, \mathcal B \in (\Gamma \cup \{X\})^*$. In the RAM model there is a deterministic algorithm that reports all solutions $S$ of $\mathcal A = \mathcal B$ with $S(X) \ne \varepsilon$, in the same form as the near-linear algorithm, and runs in time
+Let $\Gamma$ be an alphabet of constants whose letters are integers from $\{1, 2, \dots, (|\mathcal A| + |\mathcal B|)^c\}$ for a fixed $c$, so that radix sort applies, and let $\mathcal A = \mathcal B$ be a one-variable word equation, $\mathcal A, \mathcal B \in (\Gamma \cup \{X\})^*$. In the RAM model there is a deterministic algorithm that reports all solutions $S$ of $\mathcal A = \mathcal B$ with $S(X) \ne \varepsilon$, in the form in which [the near-linear algorithm](all-solutions-in-near-linear-time.md) reports them, and runs in time
 
 $$O(|\mathcal A| + |\mathcal B|).$$
 
@@ -12,11 +12,11 @@ It is the near-linear algorithm with four changes: a system of several equations
 
 - [Normal form of a one-variable word equation](normal-form.md)
 - [One-variable solutions are powers of the first word](solutions-are-powers-of-the-first-word.md)
+- [All solutions of a one-variable word equation in near-linear time](all-solutions-in-near-linear-time.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on
 
-- [All solutions of a one-variable word equation in near-linear time](all-solutions-in-near-linear-time.md)
 - [Suffix array](../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
 - [Longest common prefix length](../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lcp.md)
 
