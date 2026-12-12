@@ -5,6 +5,7 @@ Rings and modules satisfying the descending chain condition: Artinian modules an
 - [Artinian ring](artinian-ring.md)
 - [Artinian module](artinian-module.md)
 - [A finite-dimensional algebra over a field is Artinian](finite-dimensional-algebra-artinian.md)
+- [Units and cancellation over Artinian rings](units-and-cancellation-over-artinian-rings/README.md)
 - [An Artinian integral domain is a field](artinian-domain-field.md)
 - [Every prime ideal of an Artinian ring is maximal](artinian-prime-maximal.md)
 - [A commutative Artinian ring has finitely many maximal ideals](artinian-finitely-many-maximal.md)
