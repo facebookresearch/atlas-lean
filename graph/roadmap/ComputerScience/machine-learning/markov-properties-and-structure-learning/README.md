@@ -11,3 +11,6 @@ Separation criteria and Markov properties of directed and undirected graphical m
 - [The PC adjacency phase over an abstract independence oracle](the-pc-adjacency-phase-over-an-abstract-independ/README.md)
 - [Verma and Pearl: Markov-equivalent structures have the same d-separations](verma-and-pearl-markov-equivalent-structures-hav/README.md)
 - [Verma and Pearl: same d-separations give the same skeleton and v-structures](verma-and-pearl-same-d-separations-give-the-same/README.md)
+- [Graphoid axioms and decomposable graphical models](graphoid-axioms-and-decomposable-models/README.md)
+- [Junction-tree inference and the complexity of inference](junction-tree-inference-and-its-complexity/README.md)
+- [Markov equivalence, chain graphs, and ancestral graphs](markov-equivalence-chain-and-ancestral-graphs/README.md)
