@@ -10,6 +10,10 @@ Let $k\ge2$, and for $N\in\mathbb N$ let $r_k(N)$ be the largest size of a subse
 
 - [Progression-free subsets are bounded by the extremal size](arithmetic-progressions-and-progression-free-set/card-le-max-card.md)
 
+## Proof outline
+
+Suppose that $A$ contains no such progression. For each $m\ge0$, the elements of $A$ in the dyadic block $[2^m,2^{m+1})$, shifted down by $2^m-1$ into $\{1,\ldots,2^m\}$, still contain none, so by the extremal bound there are at most $r_k(2^m)$ of them. Each has reciprocal at most $2^{-m}$, so the block contributes at most $r_k(2^m)/2^m$ to $\sum_n u_n$. Summing over the blocks bounds every finite partial sum of $\sum_n u_n$ by $\sum_{m\ge0}r_k(2^m)/2^m$; as $u_n\ge0$, $\sum_n u_n$ is then summable.
+
 ## Sources
 
 - [Lean proof: `OAI.Erdos3.hasAP_of_not_summable_reciprocal`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Progressions/Results/Reciprocal.lean#L86-L90), with its definitions [`HasAP`, `extremalNumber` and `reciprocalTerm`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Progressions/Model.lean#L7-L25) and the [bound for a translated interval](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Progressions/Results/Basic.lean#L96-L122), in the public formalization at commit `3344da59991ed94f9ba711217b29c1d760badfa6`. The Lean statement covers every length $k$. Its extremal number counts the subsets of $\{1,\ldots,N\}$ that contain no $a+id$, $0\le i<k$, with $d>0$; for $k\ge2$ this is the condition above.
