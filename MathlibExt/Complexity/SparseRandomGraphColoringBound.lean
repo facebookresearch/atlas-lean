@@ -1,0 +1,91 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic
+
+@[expose] public section
+
+namespace MathlibExt.Complexity
+open Finset Set MeasureTheory ProbabilityTheory Real Filter
+open scoped Topology
+
+/-- **A first-moment estimate rules out three colors in a sparse independent-edge graph.**
+On $n$ labeled vertices each unordered pair is independently present with probability
+$p$. The probability of a proper three-coloring is at most
+$\exp(n\log 3-p(n^2/6-n/2))$. In particular it tends to zero for $p=C/n$ whenever
+$C>6\log 3$. This is a sufficient density condition, not a sharp transition value.
+
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, Exercise 10.42(a), p. 323, which asks for non-three-colorability with
+high probability at some constant over the vertex count. The explicit constant, finite
+exponential estimate and rate in the independent-edge model are proved here, without claiming a
+sharp threshold. -/
+theorem sparse_random_graph_coloring_bound (n : ℕ) {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (absent : Finset (Fin n) → Set Ω)
+    (ind : iIndepSet absent μ) (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1)
+    (mass : ∀ e : Finset (Fin n),e.card=2 → μ.real (absent e)=1-p) :
+    let fiber := fun (c : Fin n → Fin 3) (i : Fin 3) => univ.filter fun j => c j=i
+    let bad := fun c => univ.biUnion fun i => (fiber c i).powersetCard 2
+    let colorable := ⋃ c, ⋂ e∈bad c, absent e
+    μ.real colorable ≤ exp (n*log 3-p*((n:ℝ)^2/6-n/2)) ∧
+      ∀ C : ℝ, 6*log 3<C → Tendsto
+        (fun m : ℕ => exp (m*log 3-(C/m)*((m:ℝ)^2/6-m/2))) atTop (𝓝 0) := by
+  classical
+  intro fiber bad colorable
+  have count (c : Fin n → Fin 3) : (n:ℝ)^2/6-n/2≤(bad c).card := by
+    have h : ∑ i,(fiber c i).card=n := by
+      symm; simpa [fiber] using (card_eq_sum_card_fiberwise (s := (univ : Finset (Fin n)))
+        (t := (univ : Finset (Fin 3))) (f := c) (fun _ _ => mem_univ _))
+    have sep : ∀ i∈(univ : Finset (Fin 3)),∀ j∈(Finset.univ : Finset (Fin 3)),i≠j →
+        Disjoint ((fiber c i).powersetCard 2) ((fiber c j).powersetCard 2) := by
+      intro i _ j _ ne; apply Finset.disjoint_left.mpr; intro e ei ej
+      have ⟨li,size⟩ := mem_powersetCard.mp ei; have ⟨lj,_⟩ := mem_powersetCard.mp ej
+      obtain ⟨x,hx⟩ := card_pos.mp (by omega : 0<e.card)
+      exact ne ((mem_filter.mp (li hx)).2.symm.trans (mem_filter.mp (lj hx)).2)
+    dsimp only [bad]; rw [card_biUnion (fun i hi j hj ne => sep i hi j hj ne)]
+    simp only [card_powersetCard]
+    have pair (a : ℕ) : 2*(a.choose 2:ℝ)=(a:ℝ)^2-a := by
+      have e := Nat.choose_succ_right_eq a 1; rw [Nat.choose_one_right] at e
+      cases a with
+      | zero => norm_num
+      | succ a =>
+        have h : (((a+1).choose 2 : ℕ):ℝ)*2=((a:ℝ)+1)*a := by exact_mod_cast e
+        push_cast; nlinarith only [h]
+    let a := (fiber c 0).card; let b := (fiber c 1).card; let d := (fiber c 2).card
+    simp only [Fin.sum_univ_three] at h ⊢; change a+b+d=n at h
+    change _≤((a.choose 2+b.choose 2+d.choose 2:ℕ):ℝ); push_cast
+    have eq : (a:ℝ)+b+d=n := by exact_mod_cast h
+    rw [← eq]; nlinarith only [pair a,pair b,pair d,sq_nonneg ((a:ℝ)-b),
+      sq_nonneg ((b:ℝ)-d),sq_nonneg ((d:ℝ)-a)]
+  let prob c := ⋂ e∈bad c, absent e
+  let M := (n:ℝ)^2/6-n/2
+  have each c : μ.real (prob c)≤exp (-p*M) := by
+    change (μ (⋂ e∈bad c,absent e)).toReal≤_; rw [ind.meas_biInter,ENNReal.toReal_prod]
+    have same e (he : e∈bad c) : (μ (absent e)).toReal=1-p := by
+      obtain ⟨i,_,ie⟩ := mem_biUnion.mp he; exact mass e (mem_powersetCard.mp ie).2
+    rw [prod_congr rfl same,prod_const]; apply le_trans (pow_le_pow_left₀ (sub_nonneg.mpr hp.2)
+      (one_sub_le_exp_neg p) _); rw [← exp_nat_mul,exp_le_exp]; dsimp [M]
+    nlinarith only [mul_le_mul_of_nonneg_left (count c) hp.1]
+  constructor
+  · apply (measureReal_iUnion_fintype_le (μ := μ) prob).trans
+    apply le_trans (sum_le_sum (s := univ) (fun c _ => each c)); rw [sum_const,card_univ]
+    simp only [Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat]
+    apply le_of_eq; rw [← exp_log (by norm_num : (0:ℝ)<3),← exp_nat_mul,← exp_add]
+    simp [M,sub_eq_add_neg]
+  · intro C hc; have e : log 3-C/6<0 := by linarith
+    have tend := (tendsto_const_mul_atBot_of_neg e).mpr (tendsto_natCast_atTop_atTop (R := ℝ))
+    apply tendsto_exp_atBot.comp; apply (tendsto_atBot_add_const_right _ (C/2) tend).congr'
+    filter_upwards [eventually_gt_atTop 0] with m hm; have nz : (m:ℝ)≠0 := by exact_mod_cast hm.ne'
+    field_simp; ring
+
+end MathlibExt.Complexity
