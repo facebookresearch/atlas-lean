@@ -27,6 +27,8 @@ $$\frac{B(\beta_{0,u} - \mathcal{D}_0)}{(\mu + d)(\beta_{0,u} + \tau\gamma)} \le
 ## Depends on
 
 - [Delayed HIV/AIDS model with education campaigns: parameters](params.md)
+- [Delayed HIV/AIDS model: standing assumptions](admissible.md)
+- [Delayed HIV/AIDS model: total response rate](untitled.md)
 - [Delayed HIV/AIDS model: critical death rate](d.md)
 - [Unique endemic equilibrium of the delayed HIV/AIDS model](exists-unique-endemic-equilibrium.md)
 

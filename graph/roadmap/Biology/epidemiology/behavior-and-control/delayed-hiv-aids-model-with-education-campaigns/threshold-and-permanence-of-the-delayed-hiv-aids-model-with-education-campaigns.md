@@ -18,7 +18,7 @@ the per capita death rate of an infective in an entirely susceptible population.
 
 ## Remarks
 
-The source's claims beyond the statement above have pages of their own: the [threshold in terms of the basic reproduction number](one-lt-r-iff.md), the [global attractivity of $E^0$](tendsto-disease-free.md) when $\max\{\beta_0, \beta_1, \beta_2\} \le \mathcal{D}_0$, the [unique endemic equilibrium](exists-unique-endemic-equilibrium.md) when $\beta_0 > \mathcal{D}_0$, its [linear stability without delay](endemic-is-linearly-stable-of-u-eq-zero.md) for $\beta_0$ in an interval above $\mathcal{D}_0$, the [permanence of the infection](permanence.md) and the [upper bound on its limit superior](eventually-i-le-of-d-lt.md) when $\beta_0 = \max_j \beta_j > \mathcal{D}_0$, and the [monotonicity of that bound in the transmission rate](permanence-bound-le.md).
+The source's claims beyond the statement above have pages of their own: the [threshold in terms of the basic reproduction number](one-lt-r-iff.md), the [global attractivity of $E^0$](tendsto-disease-free.md) when $\max\{\beta_0, \beta_1, \beta_2\} \le \mathcal{D}_0$, the [unique endemic equilibrium](exists-unique-endemic-equilibrium.md) when $\beta_0 > \mathcal{D}_0$, its [linear stability without delay](endemic-is-linearly-stable-of-u-eq-zero.md) for $\beta_0$ in an interval above $\mathcal{D}_0$ when $\frac{q}{\eta}(\beta_1\gamma_1 + \beta_2\gamma_2) \le \mathcal{D}_0\big(\mathcal{D}_0 + \frac{q}{\eta}\gamma\big)$, the [permanence of the infection](permanence.md) and the [upper bound on its limit superior](eventually-i-le-of-d-lt.md) when $\beta_0 = \max_j \beta_j > \mathcal{D}_0$, and the [monotonicity of that bound in the transmission rate](permanence-bound-le.md).
 
 ## Expansion
 
