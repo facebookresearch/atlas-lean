@@ -1,6 +1,6 @@
 # Nodal circles and diameters of a separated Dirichlet disk mode
 
-Let $b>0$ and let $j_{m,1}<j_{m,2}<\cdots$ denote the positive zeros of the first-kind Bessel function $J_m$ for an integer $m\ge0$. For $q\ge1$, put $k=j_{m,q}/b$. On the disk $x^2+y^2<b^2$, the real separated mode
+Let $b>0$, let $m\ge0$ be an integer, and list the positive zeros of the first-kind Bessel function $J_m$ in increasing order as $j_{m,1}<j_{m,2}<\cdots$ (they are isolated). Let $q\ge1$ be an index for which $j_{m,q}$ exists, and put $k=j_{m,q}/b$. On the disk $x^2+y^2<b^2$, the real separated mode
 
 $$u(r,\theta)=J_m(kr)\cos(m\theta)$$
 
