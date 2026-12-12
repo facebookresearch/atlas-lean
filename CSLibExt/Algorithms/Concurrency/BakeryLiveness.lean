@@ -279,6 +279,26 @@ theorem choosing_eq_false_of_waiting {s : State} {i : Proc} (hinv : Inv s)
   have := hinv.choosing i
   rcases h with h | h <;> simp_all [Choosing]
 
+/-- On a run, a process waiting at time `k` stays waiting (in `waitChoosing` or
+`waitNumber`) at every time `t ≥ k`, provided it is not `critical` at any time `t ≥ k`. -/
+private theorem IsRun.waiting_of_not_critical (hrun : IsRun run mover) {i : Proc} {k : ℕ}
+    (hw : (run k).pc i = .waitChoosing ∨ (run k).pc i = .waitNumber)
+    (hnot : ∀ t ≥ k, (run t).pc i ≠ .critical) :
+    ∀ t ≥ k, (run t).pc i = .waitChoosing ∨ (run t).pc i = .waitNumber := by
+  intro t ht
+  induction t, ht using Nat.le_induction with
+  | base => exact hw
+  | succ t ht ih =>
+    by_cases hm : mover t = i
+    · have hcrit := hnot (t + 1) (by omega)
+      rw [hrun.2 t, hm] at hcrit ⊢
+      rcases ih with h | h
+      · unfold step; rw [h]; simp only; split <;> simp [h]
+      · by_cases hcan : CanEnter (run t) i
+        · simp [step, h, hcan] at hcrit
+        · simp [step, h, hcan]
+    · rw [hrun.pc_succ_of_ne hm]; exact ih
+
 /-- On a run under `Fair`, a waiting process reaches its critical section. -/
 theorem waiting_reaches_critical (hrun : IsRun run mover) (hfair : Fair mover) {i : Proc}
     {k : ℕ} (hw : (run k).pc i = .waitChoosing ∨ (run k).pc i = .waitNumber) :
@@ -296,19 +316,10 @@ theorem waiting_reaches_critical (hrun : IsRun run mover) (hfair : Fair mover) {
     | base => exact ⟨hw, hN, hN0⟩
     | succ t ht ih =>
         obtain ⟨hpc, hnum, -⟩ := ih
-        refine ⟨?_, ?_, hN0⟩
-        · by_cases hm : mover t = i
-          · have hcrit := hnot (t + 1) (by omega)
-            rw [hrun.2 t, hm] at hcrit ⊢
-            rcases hpc with h | h
-            · unfold step; rw [h]; simp only; split <;> simp [h]
-            · by_cases hcan : CanEnter (run t) i
-              · simp [step, h, hcan] at hcrit
-              · simp [step, h, hcan]
-          · rw [hrun.pc_succ_of_ne hm]; exact hpc
-        · by_cases hm : mover t = i
-          · rw [hrun.2 t, hm, (step_self_of_waiting hpc).1]; exact hnum
-          · rw [hrun.2 t, step_number_of_ne hm]; exact hnum
+        refine ⟨hrun.waiting_of_not_critical hw hnot (t + 1) (by omega), ?_, hN0⟩
+        by_cases hm : mover t = i
+        · rw [hrun.2 t, hm, (step_self_of_waiting hpc).1]; exact hnum
+        · rw [hrun.2 t, step_number_of_ne hm]; exact hnum
   have hother : ∀ t, mover t ≠ i → mover t = i.other := fun t hm =>
     (Proc.eq_or_eq_other i (mover t)).resolve_left hm
   -- the measure never increases, and drops at the other process's moves until zero
@@ -409,28 +420,7 @@ theorem waiting_reaches_critical_weakFair (hrun : IsRun run mover)
     ∃ t ≥ k, (run t).pc i = .critical := by
   by_contra hnot
   push Not at hnot
-  have waiting : ∀ t ≥ k,
-      (run t).pc i = .waitChoosing ∨ (run t).pc i = .waitNumber := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact hw
-    | succ t ht ih =>
-      by_cases hm : mover t = i
-      · rcases ih with hp | hp
-        · rw [hrun.2 t, hm]
-          simp only [step, hp]
-          split
-          · exact Or.inl hp
-          · exact Or.inr (by simp)
-        · by_cases he : CanEnter (run t) i
-          · have hc : (run (t + 1)).pc i = .critical := by
-              rw [hrun.2 t, hm]
-              simp only [step, hp, he, ite_true, Function.update_self]
-            exact False.elim (hnot (t + 1) (by omega) hc)
-          · rw [hrun.2 t, hm]
-            exact Or.inr (by simp only [step, hp, he, ite_false])
-      · rw [hrun.pc_succ_of_ne hm]
-        exact ih
+  have waiting := hrun.waiting_of_not_critical hw hnot
   have hi : ∀ b, ∃ t ≥ b, mover t = i := by
     intro b
     obtain ⟨t, ht, hm⟩ := hf i (max k b) (fun t ht => by

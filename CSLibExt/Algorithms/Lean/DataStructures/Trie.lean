@@ -114,40 +114,35 @@ theorem lookup_empty {α : Type u} {β : Type v} [DecidableEq α]
   | nil => rfl
   | cons key keys ih => simp [lookup, empty, List.lookup]
 
+/-- For keys in a type with decidable equality, looking up a key after inserting a child into a
+sibling list returns `some child` (that is, the inserted child wrapped in `some`) when the lookup
+key equals the insertion key, and otherwise returns the original lookup result. -/
+private theorem lookup_childInsert {α : Type u} {β : Type v}
+    [DecidableEq α] (key insertedKey : α) (child : Trie α β)
+    (children : List (α × Trie α β)) :
+    (insert.childInsert insertedKey child children).lookup key =
+      if key = insertedKey then some child else children.lookup key := by
+  induction children with
+  | nil =>
+      by_cases h : key = insertedKey <;>
+        simp [insert.childInsert, List.lookup, h, beq_eq_false_iff_ne.mpr]
+  | cons head children ih =>
+      rcases head with ⟨key', child'⟩
+      by_cases hi : insertedKey = key' <;> by_cases hk : key = key' <;>
+        simp [insert.childInsert, List.lookup, hi, hk, eq_comm, beq_eq_false_iff_ne.mpr, ih]
+
 private theorem lookup_childInsert_same {α : Type u} {β : Type v}
     [DecidableEq α] (key : α) (child : Trie α β)
     (children : List (α × Trie α β)) :
     (insert.childInsert key child children).lookup key = some child := by
-  induction children with
-  | nil => simp [insert.childInsert]
-  | cons head children ih =>
-      rcases head with ⟨key', child'⟩
-      by_cases h : key = key'
-      · subst key'
-        simp [insert.childInsert]
-      · have hb : (key == key') = false := by simp [h]
-        simp [insert.childInsert, List.lookup, h, hb, ih]
+  simp [lookup_childInsert]
 
 private theorem lookup_childInsert_ne {α : Type u} {β : Type v}
     [DecidableEq α] {key insertedKey : α} (h : key ≠ insertedKey)
     (child : Trie α β) (children : List (α × Trie α β)) :
     (insert.childInsert insertedKey child children).lookup key =
       children.lookup key := by
-  induction children with
-  | nil =>
-      have hb : (key == insertedKey) = false := by simp [h]
-      simp [insert.childInsert, List.lookup, hb]
-  | cons head children ih =>
-      rcases head with ⟨key', child'⟩
-      by_cases hi : insertedKey = key'
-      · subst key'
-        have hb : (key == insertedKey) = false := by simp [h]
-        simp [insert.childInsert, List.lookup, hb]
-      · by_cases hk : key = key'
-        · subst key'
-          simp [insert.childInsert, List.lookup, hi]
-        · have hb : (key == key') = false := by simp [hk]
-          simp [insert.childInsert, List.lookup, hi, hb, ih]
+  simp [lookup_childInsert, h]
 
 /-- **Lookup after insertion in a trie.** Let $\alpha$ be a type with decidable equality. For
 every trie $T$ with keys that are lists over $\alpha$ and values in $\beta$, every key $k$ and
@@ -343,7 +338,7 @@ theorem Valid.insert {α : Type u} {β : Type v} [DecidableEq α]
           have hold : Valid oldChild := by
             simp only [oldChild]
             cases hlookup : children.lookup key with
-            | none => exact .node (by simp) (by simp)
+            | none => exact Valid.empty
             | some child =>
                 have hmem : (key, child) ∈ children :=
                   (lookup_eq_some_iff_mem distinct).mp hlookup

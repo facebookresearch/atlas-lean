@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DecreasingLargestPrimeFactorChainErdosProblem6
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #648, https://www.erdosproblems.com/648 (status SOLVED
-(LEAN)). UnsolvedMath record UM-30006968 (`EP-648`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006968 (`EP-648`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Estimate `g(n)`' is formalized as Cambie's order `g(n) ≍ (n / log n)^{1/2}` (`Asymptotics.IsTheta`
 at `atTop`); his follow-up question whether `g(n) ∼ c (n / log n)^{1/2}` is open and not stated.

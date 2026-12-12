@@ -62,6 +62,19 @@ private theorem four_dvd_of_not_isSquare {x m : ℕ} (hs : IsSquare (x : ZMod (8
     push_cast
     ring
 
+/-- If `4 * a = 8 * m` and `4 * b = 16 * m`, then `x` is a square modulo `4 * a` but not modulo
+`4 * b` exactly when `4 ∣ x` and `x / 4` is a square modulo `a` but not modulo `b`. -/
+private theorem isSquare_and_not_isSquare_four_mul_iff {m a b x : ℕ} (ha : 4 * a = 8 * m)
+    (hb : 4 * b = 16 * m) :
+    (IsSquare (x : ZMod (4 * a)) ∧ ¬IsSquare (x : ZMod (4 * b))) ↔
+      4 ∣ x ∧ (IsSquare ((x / 4 : ℕ) : ZMod a) ∧ ¬IsSquare ((x / 4 : ℕ) : ZMod b)) := by
+  by_cases h : 4 ∣ x
+  · obtain ⟨y, rfl⟩ := h
+    rw [Nat.mul_div_cancel_left y (by norm_num), isSquare_four_mul_iff, isSquare_four_mul_iff]
+    exact (and_iff_right (dvd_mul_right 4 y)).symm
+  · exact iff_of_false (fun ⟨hs, hn⟩ ↦ h (four_dvd_of_not_isSquare (ha ▸ hs) (hb ▸ hn)))
+      (fun h' ↦ h h'.1)
+
 private theorem exceptional_residue (k x : ℕ) (hx : x < 8 * 4 ^ k) :
     (IsSquare (x : ZMod (4 * 4 ^ k)) ∧ ¬IsSquare (x : ZMod (8 * 4 ^ k))) ↔
       x = 5 * 4 ^ k := by
@@ -72,17 +85,9 @@ private theorem exceptional_residue (k x : ℕ) (hx : x < 8 * 4 ^ k) :
   | succ k ih =>
     rw [pow_succ' 4 k, mul_left_comm 8 4, mul_left_comm 5 4]
     rw [pow_succ' 4 k, mul_left_comm 8 4] at hx
-    by_cases h : 4 ∣ x
-    · obtain ⟨y, rfl⟩ := h
-      rw [isSquare_four_mul_iff, isSquare_four_mul_iff, ih y (by omega)]
-      omega
-    · constructor
-      · rintro ⟨hs, hn⟩
-        apply (h (four_dvd_of_not_isSquare (m := 2 * 4 ^ k) ?_ ?_)).elim
-        · rwa [show 8 * (2 * 4 ^ k) = 4 * (4 * 4 ^ k) by ring]
-        · rwa [show 16 * (2 * 4 ^ k) = 4 * (8 * 4 ^ k) by ring]
-      · rintro rfl
-        exact (h (dvd_mul_right ..)).elim
+    rw [isSquare_and_not_isSquare_four_mul_iff (m := 2 * 4 ^ k) (by ring) (by ring),
+      ih (x / 4) (by omega)]
+    omega
 
 /-- For the step from an odd exponent to an even one, each pair of exceptional residues
 is four times the preceding pair. -/
@@ -96,16 +101,9 @@ private theorem exceptional_residues_odd_to_even (k x : ℕ) (hx : x < 4 ^ k * 4
   | succ k ih =>
     rw [pow_succ' 4 k, mul_assoc 4 (4 ^ k) 4] at hx
     rw [pow_succ' 4 k, mul_assoc 4 (4 ^ k) 2, mul_assoc 4 (4 ^ k) 4, mul_assoc 4 (4 ^ k) 3]
-    by_cases h : 4 ∣ x
-    · obtain ⟨y, rfl⟩ := h
-      rw [isSquare_four_mul_iff, isSquare_four_mul_iff, ih y (by omega)]
-      omega
-    · constructor
-      · rintro ⟨hs, hn⟩
-        apply (h (four_dvd_of_not_isSquare (m := 4 ^ k) ?_ ?_)).elim
-        · rwa [show 8 * 4 ^ k = 4 * (4 ^ k * 2) by ring]
-        · rwa [show 16 * 4 ^ k = 4 * (4 ^ k * 4) by ring]
-      · omega
+    rw [isSquare_and_not_isSquare_four_mul_iff (m := 4 ^ k) (by ring) (by ring),
+      ih (x / 4) (by omega)]
+    omega
 
 end SquaresModTwoPow
 

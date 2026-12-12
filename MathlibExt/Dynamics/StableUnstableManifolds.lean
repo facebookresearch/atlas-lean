@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `LeanEval/Dynamics/StableUnstableManifolds.lean` (leanprover/lean-eval):
-Copyright (c) Lean FRO.
+Copyright 2026 Lean FRO, LLC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Kim Morrison (problem submitter).
 The adapted portions are the three definitions and the statement of the main theorem.

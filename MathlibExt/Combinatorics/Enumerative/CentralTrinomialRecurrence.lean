@@ -75,18 +75,8 @@ private lemma symm_succ (n : ℕ) :
 private lemma symm_general (n : ℕ) (h1 : 1 ≤ n) :
     (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff (n+1))
       = (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff (n-1)) := by
-  have h := pow_reflect n
-  have h2 : ((Polynomial.reflect (2*n) ((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n)).coeff (n+1))
-      = (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff (n+1)) := by rw [h]
-  rw [Polynomial.coeff_reflect] at h2
-  have hrev : (Polynomial.revAt (2*n)) (n+1) = n-1 := by
-    have hle : n + 1 ≤ 2 * n := by omega
-    have heq : ((Polynomial.revAt (2*n)) (n+1) : ℕ)
-        = (if n+1 ≤ 2*n then 2*n-(n+1) else n+1) := rfl
-    simp only [hle, ↓reduceIte] at heq
-    omega
-  rw [hrev] at h2
-  exact h2.symm
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  simpa using symm_succ m
 
 private lemma base_deriv : Polynomial.derivative (1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) = 1 + Polynomial.C 2 * Polynomial.X := by
   simp only [Polynomial.derivative_add, Polynomial.derivative_one, Polynomial.derivative_X, Polynomial.derivative_X_pow]
@@ -97,41 +87,46 @@ private lemma aux_coeff (p : Polynomial ℚ) (m : ℕ) :
   have hexpand : p * (1 + Polynomial.C 2 * Polynomial.X) = p + Polynomial.C 2 * (p * Polynomial.X) := by ring
   rw [hexpand, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_mul_X]
 
+private lemma coeff_transfer (n k : ℕ) :
+    ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff k)) = (((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℕ) ^ n).coeff k) : ℕ) : ℚ) := by
+  have hmap : Polynomial.map (Nat.castRingHom ℚ) (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℕ) ^ n))
+      = ((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n) := by
+    rw [Polynomial.map_pow]
+    congr 1
+    simp [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X]
+  have hcoeff := congrArg (fun p : Polynomial ℚ => p.coeff k) hmap
+  simp only [Polynomial.coeff_map] at hcoeff
+  simpa using hcoeff.symm
+
+/-- For natural numbers $m$ and $k$, the rational coefficients of $(1 + x + x^2)^m$ satisfy
+$(k + 2)\,[x^{k+2}](1 + x + x^2)^{m+1}
+  = (m + 1)\,([x^{k+1}](1 + x + x^2)^m + 2\,[x^k](1 + x + x^2)^m)$.
+This is the absorption identity `trinomialCoefficient_absorption` in row $m + 1$ and
+column $k + 2$, with the denominator $m + 1$ cleared. -/
+private lemma deriv_coeff (m k : ℕ) :
+    ((((k+2 : ℕ)) : ℚ)) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (m+1)).coeff (k+2)))
+      = (((m+1 : ℕ) : ℚ)) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ m).coeff (k+1))
+        + 2 * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ m).coeff k))) := by
+  have h := trinomialCoefficient_absorption (m + 1) (k + 2) m.succ_pos
+  simp only [Nat.add_sub_cancel, show 1 ≤ k + 2 by omega, show 2 ≤ k + 2 by omega,
+    show k + 2 - 1 = k + 1 by omega, ↓reduceIte] at h
+  have hm : ((m + 1 : ℕ) : ℚ) ≠ 0 := by positivity
+  rw [div_mul_eq_mul_div₀, div_eq_iff hm] at h
+  simp only [trinomialCoefficient] at h
+  simp only [coeff_transfer]
+  linear_combination h
+
 private lemma deriv1 (n : ℕ) :
     ((((n+2 : ℕ)) : ℚ)) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (n+1)).coeff (n+2)))
       = (((n+1 : ℕ) : ℚ)) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff (n+1))
-        + 2 * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff n))) := by
-  have hderiv : Polynomial.derivative (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (n+1)))
-      = Polynomial.C (((n+1 : ℕ) : ℚ)) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n) * (1 + Polynomial.C 2 * Polynomial.X))) := by
-    rw [Polynomial.derivative_pow, base_deriv]
-    have hsub : n + 1 - 1 = n := by omega
-    rw [hsub]
-    ring
-  have hcoeff := congrArg (fun p : Polynomial ℚ => p.coeff (n+1)) hderiv
-  simp only [Polynomial.coeff_derivative] at hcoeff
-  rw [Polynomial.coeff_C_mul, aux_coeff] at hcoeff
-  have hidx : n + 1 + 1 = n + 2 := by omega
-  rw [hidx] at hcoeff
-  push_cast at hcoeff ⊢
-  linear_combination hcoeff
+        + 2 * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff n))) :=
+  deriv_coeff n n
 
 private lemma deriv2 (t : ℕ) :
     ((((t+2 : ℕ)) : ℚ)) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (t+2)).coeff (t+2)))
       = (((t+2 : ℕ) : ℚ)) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (t+1)).coeff (t+1))
-        + 2 * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (t+1)).coeff t))) := by
-  have hderiv : Polynomial.derivative (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (t+2)))
-      = Polynomial.C ((((t+2 : ℕ) : ℚ))) * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (t+1)) * (1 + Polynomial.C 2 * Polynomial.X))) := by
-    rw [Polynomial.derivative_pow, base_deriv]
-    have hsub : t + 2 - 1 = t + 1 := by omega
-    rw [hsub]
-    ring
-  have hcoeff := congrArg (fun p : Polynomial ℚ => p.coeff (t+1)) hderiv
-  simp only [Polynomial.coeff_derivative] at hcoeff
-  rw [Polynomial.coeff_C_mul, aux_coeff] at hcoeff
-  have hidx : t + 1 + 1 = t + 2 := by omega
-  rw [hidx] at hcoeff
-  push_cast at hcoeff ⊢
-  linear_combination hcoeff
+        + 2 * ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (t+1)).coeff t))) :=
+  deriv_coeff (t+1) t
 
 private lemma mul_succ (n : ℕ) :
     (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (n+2)).coeff (n+2))
@@ -160,17 +155,6 @@ private lemma mul_succ (n : ℕ) :
       have h := Polynomial.coeff_mul_X_pow (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ (n+1))) 2 n
       exact h
     exact h2
-
-private lemma coeff_transfer (n k : ℕ) :
-    ((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n).coeff k)) = (((((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℕ) ^ n).coeff k) : ℕ) : ℚ) := by
-  have hmap : Polynomial.map (Nat.castRingHom ℚ) (((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℕ) ^ n))
-      = ((1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) ^ n) := by
-    rw [Polynomial.map_pow]
-    congr 1
-    simp [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X]
-  have hcoeff := congrArg (fun p : Polynomial ℚ => p.coeff k) hmap
-  simp only [Polynomial.coeff_map] at hcoeff
-  simpa using hcoeff.symm
 
 private lemma tri_two_two : trinomialCoefficient 2 2 = 3 := by
   unfold trinomialCoefficient

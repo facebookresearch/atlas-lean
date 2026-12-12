@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.StronglyThreeEmbeddedCentreKourovka6Problem42Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.42 (N. D.
-Podufalov). UnsolvedMath record UM-00700385 (`KOU-6.42`), dataset ulamai/UnsolvedMath v1.8.0.
+Podufalov). UnsolvedMath record UM-00700385 (`KOU-6.42`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A subgroup `H` of a finite group `G` is strongly `p`-embedded when `H` is proper, `p` divides `|H|`,
 and `p` does not divide `|H ∩ Hᵍ|` for `g ∉ H` (the definition behind Bender's strongly embedded

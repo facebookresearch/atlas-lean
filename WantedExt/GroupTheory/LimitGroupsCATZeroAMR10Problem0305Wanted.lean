@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.Topology.MetricSpace.IsometricSMul
-public import WantedExt.Geometry.CATZeroSpaceShared
+public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
 
 @[expose] public section
 
@@ -29,12 +29,12 @@ namespace MathlibExt.GroupTheory.LimitGroupsCATZeroAMR10Problem0305Wanted
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 3.5 (Z. Sela),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100305
-(`AMR-010-0305`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0305`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A limit group is a finitely generated ω-residually free group (the list's §3.1 and
 Alibegović–Bestvina's definition). A CAT(0) group acts properly discontinuously and cocompactly by
 isometries on a CAT(0) space (Alibegović–Bestvina §1, whose spaces are proper); CAT(0) is
-`IsCATZero` from `WantedExt.Geometry.CATZeroSpaceShared`, as in Q 1.17's module.
+`IsCATZero` from `MathlibExt.Geometry.CATZeroSpaceSharedDefs`, as in Q 1.17's module.
 `OpenConjectures/GroupTheory/MeasureEquivalenceOfLimitAndFreeGroups` has an equivalent
 `IsLimitGroup` (finitely generated and fully residually free, via maps to `F₂`); that entry is not
 importable from WantedExt.

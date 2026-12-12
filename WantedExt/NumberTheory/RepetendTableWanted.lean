@@ -37,6 +37,9 @@ public import MathlibExt.NumberTheory.RepetendTable.UnitSquares
 public import MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsMatchIffTripleSumEq
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnFourNeZeroFive
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfCardLeThree
 
 /-!
 # Repetend tables
@@ -98,6 +101,15 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.repetend_columns_one_to_three_ne_zero_five` is proved in
 `MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive`.
+
+`MetaMathlibExt.repetend_columns_match_iff_triple_sum_eq` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsMatchIffTripleSumEq`.
+
+`MetaMathlibExt.repetend_column_four_ne_zero_five` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnFourNeZeroFive`.
+
+`MetaMathlibExt.repetend_columns_ne_of_card_le_three` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfCardLeThree`.
 -/
 
 namespace MetaMathlibExt
@@ -115,30 +127,6 @@ public theorem_wanted card_orderOf_eq_totient_classification (L n : ℕ) [NeZero
     (hE : (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = L).card = L.totient) (hL : 2 ∣ L) :
     (n = 4 ∧ L = 2) ∨
       ∃ t q : ℕ, (t = 1 ∨ t = 2) ∧ n = t * q ∧ Odd q ∧ IsPrimePow q ∧ L ∣ q.totient
-
-/-- **Class B matched columns of repetend tables.** Let $a \ge 1$ and $L = 12a + 6$, let $p$ be a
-prime with $p \equiv 1 \pmod L$, let $k \ge 1$ and $n = p^k$, and let $b$ be a natural number of
-multiplicative order $L$ modulo $n$; write $b_i = b^i \bmod n$. Let the rows be the integers $c$
-with $1 \le c < n$, $\gcd(c, n) = 1$ and multiplicative order $L$ modulo $n$, and let column $j$
-be the multiset of the digits $\lfloor c^{j+1}/n \rfloor \bmod c$ over these rows. Then
-$\lfloor (b_i + b_{i + L/3} + b_{i + 2L/3})/n \rfloor = 1$ for every $0 \le i < L$ coprime to $L$
-if and only if columns $2a + 1$ and $4a + 2$ are equal and columns $8a + 4$ and $10a + 5$ are
-equal.
-
-The proportion conjectured in the source is not stated here.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 4 (`integers-2025-A26-thm-4`). -/
-public theorem_wanted repetend_columns_match_iff_triple_sum_eq (p k a b : ℕ) (hp : p.Prime)
-    (hk : 0 < k) (ha : 0 < a) (hpL : p % (12 * a + 6) = 1)
-    (hb : orderOf (b : ZMod (p ^ k)) = 12 * a + 6) :
-    let n := p ^ k
-    let L := 12 * a + 6
-    let B := (Finset.Ico 1 n).filter fun c => Nat.Coprime c n ∧ orderOf (c : ZMod n) = L
-    let C : ℕ → Multiset ℕ := fun j => B.val.map fun c => c ^ (j + 1) / n % c
-    (∀ i < L, Nat.Coprime i L →
-        (b ^ i % n + b ^ (i + L / 3) % n + b ^ (i + 2 * L / 3) % n) / n = 1) ↔
-      (C (2 * a + 1) = C (4 * a + 2) ∧ C (8 * a + 4) = C (10 * a + 5))
 
 /-- **Powers of $b^y \bmod p^i$ that differ by one.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
 let $i$ and $j$ be natural numbers with $j \ge 1$ and $i \ge 2j$, put $n = p^i$ and $Q = p^j$, and
@@ -207,22 +195,6 @@ public theorem_wanted eq_of_card_small_bases_orderOf_six_eq_two (n : ℕ)
       ∃ p k t : ℕ, p.Prime ∧ p % 6 = 1 ∧ 0 < k ∧ (t = 1 ∨ t = 2) ∧ n = p ^ k * t
 
 
-/-- **Column $4$ of the order-$6$ repetend table of $t p^k$ differs from columns $0$ and $5$.**
-Let $p$ be a prime with $p \equiv 1 \pmod 6$, let $k \ge 1$ and $t \in \{1, 2\}$, and put
-$n = t p^k$. Let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and
-multiplicative order $6$ modulo $n$, and let column $j$ be the multiset of the digits
-$\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows. Then column $4$ is different from column $0$
-and from column $5$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 39 (`integers-2025-A26-lem-39`). -/
-public theorem_wanted repetend_column_four_ne_zero_five (p k t : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hk : 0 < k) (ht : t = 1 ∨ t = 2) :
-    let n := t * p ^ k
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
-    ∀ j ∈ ({0, 5} : Finset ℕ),
-      (B.val.map fun b => b ^ (4 + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
-
 /-- **Columns $1$ to $4$ of the order-$6$ repetend table of $t p^k$ are pairwise different.** Let
 $p$ be a prime with $p \equiv 1 \pmod 6$, let $k \ge 1$ and $t \in \{1, 2\}$, and put $n = t p^k$.
 Let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $6$
@@ -237,19 +209,6 @@ public theorem_wanted repetend_columns_one_to_four_pairwise_ne (p k t : ℕ) (hp
     let n := t * p ^ k
     let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
     ∀ i ∈ Finset.Icc 1 4, ∀ j ∈ Finset.Icc 1 4, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
-
-/-- **Repetend tables with at most three rows have no matched columns.** For natural numbers $n$
-and $L$, let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative
-order $L$ modulo $n$, and let column $j$ be the multiset of the digits
-$\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows. If there are at least one and at most three
-rows, then for all distinct $i, j < L$ columns $i$ and $j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 12 (`integers-2025-A26-thm-12`). -/
-public theorem_wanted repetend_columns_ne_of_card_le_three (n L : ℕ) :
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = L
-    1 ≤ B.card → B.card ≤ 3 → ∀ i < L, ∀ j < L, i ≠ j →
       (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
 
 end

@@ -21,7 +21,8 @@ public import Mathlib.Analysis.Complex.Exponential
 
 namespace MathlibExt.Analysis.HaymanRobertson39Wanted
 
-/-! Source record `AMR-022-6039__2306039`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-6039`), CC BY 4.0. -/
 
 open scoped BigOperators
 
