@@ -37,13 +37,18 @@ sojourn contribute as much again, which is the factor `2`. Corollary 1
 rewrites it through Laplace transforms when the thresholds are exponential,
 and Propositions 2 and 3 evaluate it in M/M/1/FCFS and M/M/c/FCFS.
 
-`ServiceFacility` is the model: the arrival and departure times of the other
-customers, the IC arriving at time `0` and leaving at `sojourn`, i.i.d.
-thresholds independent of those times, and shift invariance of the law of the
-times, which is the steady state the page assumes. `expected_infectedCount_eq`
-is Proposition 1 over that model, with the IC's own infections on the left and
-twice the contribution of the customers present at its arrival on the right;
-the factor `2` is content, not hypothesis.
+`ServiceFacility` is the model: customers indexed by `ℤ` in order of arrival
+with the infectious customer as customer `0` arriving at time `0`, their
+departure times, i.i.d. nonnegative thresholds independent of those times,
+and point-shift invariance — re-centring the indices and the clock at any
+customer leaves the law of the times unchanged, which is the Palm picture of
+a stationary queue and is what makes the model satisfiable (a translation
+invariant law of a single labelled arrival time would be a translation
+invariant probability measure on the line, of which there is none).
+`expected_infectedCount_eq` is Proposition 1 over that model, with the
+infectious customer's own infections on the left and twice the contribution
+of the customers present at its arrival on the right; the factor `2` is
+content, not hypothesis, and follows by the mass transport of Appendix A.
 
 The page's displayed formula is `facilityR0`, over the state law `π`, the
 occupancies `n` and the infection probabilities `p`; Corollary 1 and the two
@@ -53,9 +58,8 @@ gives.
 
 Sources: Kang Kang, Sherwin Doroudi, Mohammad Delasay and Alexander Wickeham,
 "A queueing-theoretic framework for evaluating transmission risks in service
-facilities during a pandemic", Production and Operations Management 31(7)
-(2022), https://doi.org/10.1111/poms.13675; read in arXiv:2103.13441v1, whose
-numbering the page uses: Section 3 (model), Section 4 (Proposition 1,
+facilities during a pandemic", Production and Operations Management 32(5)
+(2023), 1453-1470, https://doi.org/10.1111/poms.13675; read in the numbering of arXiv:2103.13441v1: Section 3 (model), Section 4 (Proposition 1,
 Corollary 1, Propositions 2 and 3, with Appendix A for the factor `2` and
 Appendix B for the M/M/c transforms),
 https://doi.org/10.48550/arXiv.2103.13441.
@@ -69,42 +73,51 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- A service facility in steady state with one infectious customer, as on the
-page: `arrival k` and `departure k` are the times of customer `k`, the
-infectious customer arrives at time `0` and leaves at `sojourn`, and
-`threshold k` is customer `k`'s transmission threshold. The thresholds are
-i.i.d. with law `thresholdLaw` and independent of the arrival and departure
-times, which is the page's assumption that infection status does not
-influence the queue, and `shiftInvariant` is its steady state. -/
+page, in the Palm picture of a stationary queue: customers are indexed by
+`ℤ` in order of arrival, the infectious customer is customer `0` and arrives
+at time `0`, the thresholds are i.i.d. and independent of the arrival and
+departure times, and the law of those times is invariant under re-centring at
+any customer. -/
 structure ServiceFacility (P : Measure Ω) where
-  /-- Arrival time of customer `k`; negative for a customer already present
-  when the infectious customer arrives. -/
-  arrival : ℕ → Ω → ℝ
+  /-- Arrival time of customer `k`, the customers being indexed by `ℤ` in
+  order of arrival with the infectious customer as customer `0`. -/
+  arrival : ℤ → Ω → ℝ
   /-- Departure time of customer `k`. -/
-  departure : ℕ → Ω → ℝ
-  /-- Departure time of the infectious customer, which arrives at time `0`. -/
-  sojourn : Ω → ℝ
+  departure : ℤ → Ω → ℝ
   /-- Transmission threshold of customer `k`. -/
-  threshold : ℕ → Ω → ℝ
+  threshold : ℤ → Ω → ℝ
+  arrival_measurable : ∀ k, Measurable (arrival k)
+  departure_measurable : ∀ k, Measurable (departure k)
+  threshold_measurable : ∀ k, Measurable (threshold k)
+  /-- The infectious customer arrives at time `0`. -/
+  arrival_zero : ∀ ω, arrival 0 ω = 0
+  /-- The customers are indexed in order of arrival. -/
+  arrival_mono : ∀ ω, Monotone fun k => arrival k ω
   /-- A customer leaves after it arrives. -/
   arrival_le_departure : ∀ k ω, arrival k ω ≤ departure k ω
-  /-- The infectious customer stays a nonnegative time. -/
-  sojourn_nonneg : ∀ ω, 0 ≤ sojourn ω
-  /-- Only finitely many customers are in the system while it stays. -/
+  /-- Thresholds are nonnegative. -/
+  threshold_nonneg : ∀ k ω, 0 ≤ threshold k ω
+  /-- Only finitely many customers are in the system while the infectious
+  customer stays. -/
   finite_overlap : ∀ ω,
-    {k | arrival k ω < sojourn ω ∧ 0 < departure k ω}.Finite
+    {k | arrival k ω < departure 0 ω ∧ 0 < departure k ω}.Finite
   /-- The law of a transmission threshold. -/
   thresholdLaw : Measure ℝ
   /-- The thresholds are identically distributed. -/
   threshold_law : ∀ k, P.map (threshold k) = thresholdLaw
   /-- The thresholds are independent. -/
   threshold_iIndep : iIndepFun threshold P
-  /-- The thresholds are independent of the times of the queue. -/
+  /-- The thresholds are independent of the times of the queue, which is the
+  page's assumption that infection status does not influence the queue. -/
   threshold_indep : ∀ k,
     IndepFun (threshold k)
-      (fun ω => (fun j => arrival j ω, fun j => departure j ω, sojourn ω)) P
-  /-- Steady state: a time shift leaves the law of the times unchanged. -/
-  shiftInvariant : ∀ t : ℝ,
-    P.map (fun ω => (fun k => arrival k ω - t, fun k => departure k ω - t)) =
+      (fun ω => (fun j => arrival j ω, fun j => departure j ω)) P
+  /-- Steady state, as the Palm picture of a stationary queue: re-centring the
+  indices and the clock at any customer `j` leaves the law of the arrival and
+  departure times unchanged. -/
+  pointShiftInvariant : ∀ j : ℤ,
+    P.map (fun ω => (fun k => arrival (k + j) ω - arrival j ω,
+        fun k => departure (k + j) ω - arrival j ω)) =
       P.map (fun ω => (fun k => arrival k ω, fun k => departure k ω))
 
 namespace ServiceFacility
@@ -113,17 +126,18 @@ variable {P : Measure Ω} (F : ServiceFacility P)
 
 /-- The sojourn-time overlap of the infectious customer with customer `k`:
 the length of the time both are in the system. -/
-noncomputable def overlap (k : ℕ) (ω : Ω) : ℝ :=
-  max 0 (min (F.departure k ω) (F.sojourn ω) - max (F.arrival k ω) 0)
+noncomputable def overlap (k : ℤ) (ω : Ω) : ℝ :=
+  max 0 (min (F.departure k ω) (F.departure 0 ω) - max (F.arrival k ω) 0)
 
-/-- The customers present when the infectious customer arrives. -/
-noncomputable def presentSet (ω : Ω) : Set ℕ :=
-  {k | F.arrival k ω < 0 ∧ 0 < F.departure k ω}
+/-- The customers present when the infectious customer arrives: those with a
+negative index still in the system. -/
+noncomputable def presentSet (ω : Ω) : Set ℤ :=
+  {k | k < 0 ∧ 0 < F.departure k ω}
 
 /-- The customers the infectious customer infects: those whose overlap with it
 is positive and reaches their threshold. -/
-noncomputable def infectedSet (ω : Ω) : Set ℕ :=
-  {k | 0 < F.overlap k ω ∧ F.threshold k ω ≤ F.overlap k ω}
+noncomputable def infectedSet (ω : Ω) : Set ℤ :=
+  {k | k ≠ 0 ∧ 0 < F.overlap k ω ∧ F.threshold k ω ≤ F.overlap k ω}
 
 /-- The number of customers the infectious customer infects. -/
 noncomputable def infectedCount (ω : Ω) : ℝ≥0∞ :=
@@ -154,7 +168,7 @@ customer sees — for any threshold distribution.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
-pandemic", Prod. Oper. Manag. 31(7) (2022), Proposition 1 with Appendix A
+pandemic", Prod. Oper. Manag. 32(5) (2023), 1453-1470, Proposition 1 with Appendix A
 (Section 4 of arXiv:2103.13441v1). -/
 theorem_wanted expected_infectedCount_eq {P : Measure Ω}
     [IsProbabilityMeasure P] (F : ServiceFacility P) :
@@ -167,31 +181,18 @@ one minus the Laplace transform of the overlap at `α`.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
-pandemic", Prod. Oper. Manag. 31(7) (2022), Corollary 1 (Section 4 of
+pandemic", Prod. Oper. Manag. 32(5) (2023), 1453-1470, Corollary 1 (Section 4 of
 arXiv:2103.13441v1). -/
 theorem_wanted prob_le_overlap_of_exponential {P : Measure Ω}
     [IsProbabilityMeasure P] (α : ℝ) (hα : 0 < α) (W θ : Ω → ℝ)
-    (hW : ∀ ω, 0 ≤ W ω) (hθ : P.map θ = expMeasure α)
+    (hW : ∀ ω, 0 ≤ W ω) (hWm : Measurable W) (hθ : P.map θ = expMeasure α)
     (hindep : IndepFun W θ P) :
     P.real {ω | θ ω ≤ W ω} = 1 - ∫ ω, Real.exp (-(α * W ω)) ∂P
 
-/-- **Exponential thresholds, in the reproduction number** (Kang, Doroudi,
-Delasay and Wickeham, Corollary 1). With exponential thresholds the
-reproduction number is `2 (E[N] - ∑ s, π s ∑ i, W̃ᵢ⁽ˢ⁾(α))`, where `E[N]` is
-the time-average number of customers in the system and `W̃` the Laplace
-transform of the overlap.
-
-Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
-framework for evaluating transmission risks in service facilities during a
-pandemic", Prod. Oper. Manag. 31(7) (2022), Corollary 1 (Section 4 of
-arXiv:2103.13441v1). -/
-theorem_wanted facilityR0_of_exponential {S : Type*} (π : S → ℝ) (n : S → ℕ)
-    (laplace : (s : S) → Fin (n s) → ℝ)
-    (hN : Summable fun s : S => π s * (n s : ℝ))
-    (hL : Summable fun s : S => π s * ∑ i : Fin (n s), laplace s i) :
-    facilityR0 π n (fun s i => 1 - laplace s i) =
-      2 * ((∑' s : S, π s * n s) -
-        ∑' s : S, π s * ∑ i : Fin (n s), laplace s i)
+/- The second half of Corollary 1, that the reproduction number is
+`2 (E[N] - ∑ s, π s ∑ i, W̃ᵢ⁽ˢ⁾(α))` once the infection probabilities are
+`1 - W̃ᵢ⁽ˢ⁾(α)`, is the rearrangement `∑ (1 - W̃) = E[N] - ∑ W̃` of two
+convergent series, and is not stated as a separate result. -/
 
 /-- The Laplace transform `1 / (1 + η)^i` at `α` of the `Erlang(i, μ)` overlap
 of M/M/1/FCFS, with `η = α / μ` the normalized transmission rate. -/
@@ -202,14 +203,16 @@ noncomputable def mm1OverlapLaplace (η : ℝ) (i : ℕ) : ℝ := ((1 + η) ^ i)
 noncomputable def mm1R0 (ρ η : ℝ) : ℝ := 2 * (ρ / (1 - ρ)) * (η / (η + 1 - ρ))
 
 /-- **M/M/1/FCFS** (Kang, Doroudi, Delasay and Wickeham, Proposition 2). With
-load `ρ = λ / μ < 1`, exponential thresholds of rate `α`, normalized
-transmission rate `η = α / μ`, geometric stationary law `π s = (1 - ρ) ρ^s`
-and `Erlang(i, μ)` overlaps with Laplace transforms `1 / (1 + η)^i`, the
-reproduction number is `2 (ρ / (1 - ρ)) (η / (η + 1 - ρ))`.
+`π s = (1 - ρ) ρ^s` and the Laplace transforms `1 / (1 + η)^i` that the source
+computes for M/M/1/FCFS with load `ρ = λ / μ < 1`, exponential thresholds of
+rate `α` and normalized transmission rate `η = α / μ`, the series of the
+reproduction number sums to `2 (ρ / (1 - ρ)) (η / (η + 1 - ρ))`. That `π` is
+the stationary law of the queue and that the overlaps are `Erlang(i, μ)` is
+the source's queueing input and is not stated here.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
-pandemic", Prod. Oper. Manag. 31(7) (2022), Proposition 2 (Section 4 of
+pandemic", Prod. Oper. Manag. 32(5) (2023), 1453-1470, Proposition 2 (Section 4 of
 arXiv:2103.13441v1). -/
 theorem_wanted facilityR0_mm1 (ρ η : ℝ) (hρ : 0 < ρ) (hρ1 : ρ < 1)
     (hη : 0 < η) :
@@ -220,11 +223,12 @@ theorem_wanted facilityR0_mm1 (ρ η : ℝ) (hρ : 0 < ρ) (hρ1 : ρ < 1)
 Wickeham, Proposition 2). In the arrival rate it is convex and increasing, in
 the service rate convex and decreasing, and in the transmission rate concave
 and increasing; the infection rate `λ R₀` is convex and increasing in the
-arrival rate as well.
+arrival rate as well, and its shape in the service and transmission rates
+follows from that of `R₀`, since `λ` is a constant factor there.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
-pandemic", Prod. Oper. Manag. 31(7) (2022), Proposition 2 (Section 4 of
+pandemic", Prod. Oper. Manag. 32(5) (2023), 1453-1470, Proposition 2 (Section 4 of
 arXiv:2103.13441v1). -/
 theorem_wanted mm1R0_shape (μ α lam : ℝ) (hμ : 0 < μ) (hα : 0 < α)
     (hlam : 0 < lam) (hlam' : lam < μ) :
@@ -259,7 +263,7 @@ system is below capacity, and two further branches once it is at or above it.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
-pandemic", Prod. Oper. Manag. 31(7) (2022), Proposition 3 with Appendix B
+pandemic", Prod. Oper. Manag. 32(5) (2023), 1453-1470, Proposition 3 with Appendix B
 (Section 4 of arXiv:2103.13441v1). -/
 noncomputable def mmcOverlapLaplace (c : ℕ) (η : ℝ) (s i : ℕ) : ℝ :=
   if s < c then 2 / (η + 2)
@@ -271,13 +275,15 @@ noncomputable def mmcOverlapLaplace (c : ℕ) (η : ℝ) (s i : ℕ) : ℝ :=
       (η ^ 2 + 3 * η + 2)
 
 /-- **M/M/c/FCFS** (Kang, Doroudi, Delasay and Wickeham, Proposition 3). With
-`c` servers, load `ρ = λ / (c μ) < 1`, exponential thresholds and normalized
-transmission rate `η = α / μ`, the reproduction number is
+the stationary law `mmcStationary` and the overlap transforms
+`mmcOverlapLaplace` that the source computes for M/M/c/FCFS with `c` servers,
+load `ρ = λ / (c μ) < 1`, exponential thresholds and normalized transmission
+rate `η = α / μ`, the series of the reproduction number sums to
 `2 (ρ/(1-ρ) C(c,ρ) + cρ - (1/(η+2)) (C(c,ρ) (2cρ - cη)/(η + c - cρ) + 2cρ))`.
 
 Source: K. Kang, S. Doroudi, M. Delasay and A. Wickeham, "A queueing-theoretic
 framework for evaluating transmission risks in service facilities during a
-pandemic", Prod. Oper. Manag. 31(7) (2022), Proposition 3 (Section 4 of
+pandemic", Prod. Oper. Manag. 32(5) (2023), 1453-1470, Proposition 3 (Section 4 of
 arXiv:2103.13441v1). -/
 theorem_wanted facilityR0_mmc (c : ℕ) (hc : 0 < c) (ρ η : ℝ) (hρ : 0 < ρ)
     (hρ1 : ρ < 1) (hη : 0 < η) :
