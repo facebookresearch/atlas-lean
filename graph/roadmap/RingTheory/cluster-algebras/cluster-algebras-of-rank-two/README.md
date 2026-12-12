@@ -26,6 +26,7 @@ phenomenon](../seed-mutation-and-the-laurent-phenomenon/README.md).
 - [Exchange matrix of $\mathcal{A}(b, c)$](rank-two-matrix.md)
 - [The exchange matrix of $\mathcal{A}(b, c)$ is skew-symmetrizable](is-skew-symmetrizable-rank-two-matrix.md)
 - [Seed mutation in rank two is the rank-two recurrence](mutate-seq-rank-two-matrix.md)
+- [Explicit Laurent expansions in affine rank two](affine-laurent-expansions/README.md)
 - [Cluster variables of type $A_2$](rank-two-seq-one-one-laurent.md)
 - [Five-periodicity in type $A_2$](rank-two-seq-one-one-periodic.md)
 - [Cluster variables of type $B_2$](rank-two-seq-one-two-laurent.md)
