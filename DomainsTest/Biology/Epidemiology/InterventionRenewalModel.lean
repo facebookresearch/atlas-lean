@@ -56,7 +56,19 @@ example
 example (hM : IsInterventionRenewalModel μ R₀ β x σR πGI pC pD ε εN R z Nbar N yC yD)
     {l : L} {ω : Ω} {C : ℝ} (hC : C ≠ 0) (hconst : ∀ t : ℤ, Nbar t l ω = C)
     (hπ : ∑ τ ∈ Icc (1 : ℕ) 32, πGI τ = 1) {t : ℤ} (ht : 0 ≤ t) : R t l ω = 1 := by
-  have h := (reproduction_eq_of_exponential_growth hM (r := 0) hC (by simpa using hconst) ht).2
+  have h := (reproduction_eq_of_exponential_growth hM (r := 0) hC (by simpa using hconst) ht).2.1
   simpa [hπ] using h
+
+-- A single generation interval of one day (`π_GI(1) = 1`, the other weights `0`) and growth rate
+-- `r` give the Euler–Lotka reproduction number of a fixed generation interval, `e^r`.
+example (hM : IsInterventionRenewalModel μ R₀ β x σR πGI pC pD ε εN R z Nbar N yC yD)
+    {l : L} {ω : Ω} {C r : ℝ} (hC : C ≠ 0) (hexp : ∀ t : ℤ, Nbar t l ω = C * exp (r * t))
+    (hπ : ∀ τ, πGI τ = if τ = 1 then 1 else 0) {t : ℤ} (ht : 0 ≤ t) : R t l ω = exp r := by
+  have h := (reproduction_eq_of_exponential_growth hM hC hexp ht).2.2
+  have hg : (∑ τ ∈ Icc (1 : ℕ) 32, ENNReal.ofReal (πGI τ) • Measure.dirac (τ : ℝ)) =
+      Measure.dirac (1 : ℝ) := by
+    rw [Finset.sum_eq_single 1 (fun τ _ hτ => by simp [hπ, hτ]) (by simp)]
+    simp [hπ]
+  rw [h, hg, MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber_dirac, mul_one]
 
 end DomainsTest.Biology.Epidemiology.InterventionRenewalModel

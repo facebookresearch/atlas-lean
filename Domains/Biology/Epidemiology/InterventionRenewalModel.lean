@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Domains.Biology.Epidemiology.EulerLotka
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.HasLaw
@@ -14,6 +15,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 import Mathlib.Order.Interval.Finset.Defs
 import Mathlib.Data.Int.Interval
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Multiplicative intervention effects with a weekly random walk
@@ -38,7 +40,9 @@ and deaths are computed.
   days `t ≥ 14` divisible by `7`, is the sum of the weekly increments so far, and has variance
   `σ_R²` times their number.
 * `reproduction_eq_of_exponential_growth`: under exponential growth of the expected infections at
-  rate `r`, the reproduction number is `1 / ∑_{τ=1}^{32} e^{-rτ} π_GI(τ)`.
+  rate `r`, the reproduction number is `1 / ∑_{τ=1}^{32} e^{-rτ} π_GI(τ)`, the Euler–Lotka
+  reproduction number (`MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber`) of the
+  generation-interval weights at growth rate `r`.
 
 Source: M. Sharma, S. Mindermann, C. Rogers-Smith et al., "Understanding the effectiveness of
 government interventions against the resurgence of COVID-19 in Europe", Nature Communications 12
@@ -234,14 +238,31 @@ theorem variance_walk {μ : Measure Ω} {R₀ : L → ℝ} {β : I → ℝ}
   · intro k _ k' _ hkk'
     exact hind.indepFun (i := (k, l)) (j := (k', l)) (by simp [hkk'])
 
+/-- The moment generating function at `-r` of the measure with mass `π_GI(τ) ≥ 0` at each
+`τ = 1, …, 32` is `∑_{τ=1}^{32} e^{-rτ} π_GI(τ)`. -/
+private lemma mgf_generationWeights {πGI : ℕ → ℝ} (hπ : ∀ τ, 0 ≤ πGI τ) (r : ℝ) :
+    mgf id (∑ τ ∈ Icc (1 : ℕ) 32, ENNReal.ofReal (πGI τ) • Measure.dirac (τ : ℝ)) (-r) =
+      ∑ τ ∈ Icc (1 : ℕ) 32, exp (-(r * τ)) * πGI τ := by
+  rw [mgf, integral_finsetSum_measure (fun τ _ =>
+    (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top)]
+  refine Finset.sum_congr rfl (fun τ _ => ?_)
+  rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hπ τ), smul_eq_mul, id,
+    neg_mul, mul_comm]
+
 /-- **Reproduction number under exponential growth** (Sharma et al. 2021, derived here from the
 renewal equation). In the renewal model of intervention effects, if in some location and outcome
 the expected infections grow at a constant exponential rate, `N̄_{t,l} = C e^{rt}` for all days `t`
 with `C ≠ 0`, then on every day `t ≥ 0` of the period the reproduction number is
-`R_{t,l} = 1 / ∑_{τ=1}^{32} e^{-rτ} π_GI(τ)` (and that sum is nonzero).
+`R_{t,l} = 1 / ∑_{τ=1}^{32} e^{-rτ} π_GI(τ)` (and that sum is nonzero). This is the Euler–Lotka
+reproduction number `1 / M_g(-r)` (`MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber`)
+of the generation-interval weights at growth rate `r`, where `g` is the measure with mass
+`π_GI(τ)` at each `τ = 1, …, 32`.
 
 Source: M. Sharma, S. Mindermann, C. Rogers-Smith et al., Nature Communications 12 (2021), 5820,
-https://doi.org/10.1038/s41467-021-26013-4, Methods: "Infection process". -/
+https://doi.org/10.1038/s41467-021-26013-4, Methods: "Infection process"; J. Wallinga and
+M. Lipsitch, "How generation intervals shape the relationship between growth rates and
+reproductive numbers", Proceedings of the Royal Society B 274 (2007), 599–604,
+https://doi.org/10.1098/rspb.2006.3754, equation (2.9). -/
 theorem reproduction_eq_of_exponential_growth {μ : Measure Ω} {R₀ : L → ℝ} {β : I → ℝ}
     {x : I → ℤ → L → ℝ} {σR : ℝ≥0} {πGI pC : ℕ → ℝ} {pD : L → ℕ → ℝ} {ε : ℕ → L → Ω → ℝ}
     {εN : ℤ → L → Ω → ℝ} {R z Nbar N yC yD : ℤ → L → Ω → ℝ}
@@ -249,7 +270,10 @@ theorem reproduction_eq_of_exponential_growth {μ : Measure Ω} {R₀ : L → �
     {l : L} {ω : Ω} {C r : ℝ} (hC : C ≠ 0) (hexp : ∀ t : ℤ, Nbar t l ω = C * exp (r * t))
     {t : ℤ} (ht : 0 ≤ t) :
     (∑ τ ∈ Icc (1 : ℕ) 32, exp (-(r * τ)) * πGI τ) ≠ 0 ∧
-      R t l ω = 1 / ∑ τ ∈ Icc (1 : ℕ) 32, exp (-(r * τ)) * πGI τ := by
+      R t l ω = 1 / ∑ τ ∈ Icc (1 : ℕ) 32, exp (-(r * τ)) * πGI τ ∧
+      R t l ω = MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber
+        (∑ τ ∈ Icc (1 : ℕ) 32, ENNReal.ofReal (πGI τ) • Measure.dirac (τ : ℝ)) r := by
+  have hπ : ∀ τ, 0 ≤ πGI τ := hM.2.2.1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hren, -⟩ := hM
   have h := hren t l ω ht
   simp only [hexp] at h
@@ -270,6 +294,10 @@ theorem reproduction_eq_of_exponential_growth {μ : Measure Ω} {R₀ : L → �
     intro h0
     rw [h0, mul_zero] at hone
     exact zero_ne_one hone
-  exact ⟨hS, by rw [eq_div_iff hS, hone]⟩
+  have hR : R t l ω = 1 / ∑ τ ∈ Icc (1 : ℕ) 32, exp (-(r * τ)) * πGI τ := by
+    rw [eq_div_iff hS, hone]
+  refine ⟨hS, hR, ?_⟩
+  rw [MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber,
+    mgf_generationWeights hπ r, hR, one_div]
 
 end Domains.Biology.Epidemiology.InterventionRenewalModel
