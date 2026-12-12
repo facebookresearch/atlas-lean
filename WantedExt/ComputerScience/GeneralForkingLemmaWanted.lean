@@ -36,11 +36,14 @@ The fork succeeds when the first and second runs return the same successful inde
 answers at that index differ. If `frk` is the probability of this event, then
 `acc * (acc / q - 1 / |H|) ≤ frk`.
 
+The size hypotheses are kept from the source. The bound is trivial for `q = 0`, when no
+run can succeed, or for a singleton `H`, when the lower bound is nonpositive.
+
 Source: M. Bellare and G. Neven, *Multi-Signatures in the Plain Public-Key Model and a General
 Forking Lemma*, ACM CCS 2006, Lemma 1, inequality (1). -/
-theorem_wanted generalForkingLemma {X R H S : Type*} [Fintype R] [Nonempty R]
-    [Fintype H] [Nonempty H] [DecidableEq H] {q : ℕ} (hq : 0 < q)
-    (hH : 2 ≤ Fintype.card H) (input : PMF X)
+theorem_wanted general_forking_lemma {X R H S : Type*} [Fintype R] [Nonempty R]
+    [Fintype H] [Nonempty H] [DecidableEq H] {q : ℕ} (_hq : 0 < q)
+    (_hH : 2 ≤ Fintype.card H) (input : PMF X)
     (A : X → R → (Fin q → H) → Option (Fin q × S)) :
     let tape := uniformOfFintype (Fin q → H)
     let acc := winProb (input.bind fun x => (uniformOfFintype R).bind fun ρ =>
