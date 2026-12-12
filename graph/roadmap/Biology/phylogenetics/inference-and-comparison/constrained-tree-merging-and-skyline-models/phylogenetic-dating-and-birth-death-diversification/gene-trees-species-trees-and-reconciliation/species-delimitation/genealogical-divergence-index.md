@@ -1,24 +1,22 @@
 # Genealogical divergence index
 
-**Setting.** Two populations $A$ and $B$ split at time $\tau_{AB}$ (in expected mutations per site) from a common ancestor; population $A$ has population size parameter $\theta_A = 4N_A\mu$. Sample two sequences $a_1, a_2$ from $A$ and one sequence $b$ from $B$, and let
+The genealogical divergence index rescales the probability $P_1$ of a gene-tree topology by $\mathrm{gdi} = (3P_1 - 1)/2$, so that the values $1/3$ and $1$ of $P_1$ become $0$ and $1$.
 
-$$P_1 = \Pr\big(\text{gene tree } ((a_1, a_2), b)\big) \qquad \text{(Eq. 5)}$$
+For a real number $P_1$, the *genealogical divergence index* is
 
-under the multispecies coalescent, possibly with migration. Without migration $P_1$ ranges from $1/3$ (all three sequences exchangeable) to $1$.
+$$\mathrm{gdi}(P_1) = \frac{3P_1 - 1}{2} \qquad \text{(Eq. 6)}.$$
 
-**Definition.** The genealogical divergence index is the rescaling
+In its intended use there are two populations $A$ and $B$ that split at time $\tau_{AB}$ from a common ancestor, and $A$ has population size parameter $\theta_A = 4N_A\mu$. Two sequences $a_1, a_2$ are sampled from $A$ and one sequence $b$ from $B$, and $P_1$ is the probability, under the multispecies coalescent and possibly with migration, that $a_1$ and $a_2$ coalesce first, so that the gene tree is $((a_1, a_2), b)$ (Eq. 5).
 
-$$\mathrm{gdi} = \frac{3P_1 - 1}{2} \qquad \text{(Eq. 6)},$$
+## Remarks
 
-so $\mathrm{gdi} \in [0, 1]$ without migration.
+The [bounds and the no-migration value of the index](gdi-coalescent-spec.md) are stated on their own page. For the probability $P_1$ of any topology event, $P_1 \in [0, 1]$ and $\mathrm{gdi}(P_1) \in [-1/2, 1]$. Without migration,
 
-**Proposition (no migration).** Without gene flow,
+$$P_1 = 1 - \tfrac{2}{3}\,e^{-2\tau_{AB}/\theta_A}, \qquad \mathrm{gdi}(P_1) = 1 - e^{-2\tau_{AB}/\theta_A} \qquad \text{(Eq. 7)},$$
 
-$$P_1 = 1 - \tfrac{2}{3}\,e^{-2\tau_{AB}/\theta_A}, \qquad \mathrm{gdi} = 1 - e^{-2\tau_{AB}/\theta_A} \qquad \text{(Eq. 7)},$$
+so $P_1 \in [1/3, 1]$ and $\mathrm{gdi}(P_1) \in [0, 1]$. Here $e^{-2\tau_{AB}/\theta_A}$ is the probability that $a_1$ and $a_2$ do not coalesce in $A$ before reaching the split.
 
-where $e^{-2\tau_{AB}/\theta_A}$ is the probability that $a_1$ and $a_2$ do not coalesce in $A$ before reaching the split.
-
-**Heuristic.** The rule of thumb $\mathrm{gdi} < 0.2$ (single species), $\mathrm{gdi} > 0.7$ (distinct species), and ambiguous in between corresponds to $P_1 = 0.47$ and $0.8$, and without migration to divergences $2\tau_{AB}/\theta_A \approx 0.22$ and $1.20$ coalescent units. With migration $P_1$ can be computed exactly from the 21-state Markov chain of coalescence and migration for three sequences, using the spectral decomposition of its rate matrix.
+The source's claims beyond the statement above. Leaché, Zhu, Rannala and Yang report the heuristic of Jackson et al. ("The gdi Heuristic for Species Identification"): Jackson et al. "suggested the rule of thumb that gdi values [$< 0.2$] suggest a single species and gdi values [$> 0.7$] suggest distinct species, while gdi values within the range indicate ambiguous delimitation. The limits of 0.2 and 0.7 for gdi correspond to 0.47 and 0.8 for [$P_1$], and in the case of no migration, to 0.22 and 1.20 for the population divergence in coalescent units". They also compute $P_1$ with migration analytically ("Heuristic Species Delimitation"): "the genealogical process of coalescent and migration when one traces the history of the sample backwards in time can be described by a Markov chain with 21 states."
 
 ## Expansion
 
