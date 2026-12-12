@@ -10,7 +10,7 @@ Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their extrapolation
 
 ## Proof depends on
 
-- [Asymptotic infimum of rooted Cohn–Elkies quotients, as a statement](asymptotic-quotient-root.md)
+- [Asymptotic infimum of rooted Cohn–Elkies quotients, as a statement](rooted-cohn-elkies-quotient-limit.md)
 
 ## Sources
 
