@@ -53,79 +53,48 @@ denominator of the polynomial form of `R₀` in "Calculating the basic reproduct
 equation (8), and the parenthesized factor of equation (12),
 https://doi.org/10.1007/s11538-022-01002-w. -/
 def reproductionDenominator (p : Parameters) : ℝ :=
-  let μ : ℝ := p.μ
-  let δ : ℝ := p.δ
-  let η1 : ℝ := p.η1
-  let η3 : ℝ := p.η3
-  let ω : ℝ := p.ω
-  let κ : ℝ := p.κ
-  let ρ : ℝ := p.ρ
-  let α1 : ℝ := p.α1
-  (κ + ρ + μ) * (α1 + μ) * (μ + δ) + μ * ((η1 + η3) * (μ + ρ + α1) + ω * (κ + ρ + μ))
+  ((p.κ : ℝ) + p.ρ + p.μ) * (p.α1 + p.μ) * (p.μ + p.δ)
+    + p.μ * ((p.η1 + p.η3) * (p.μ + p.ρ + p.α1) + p.ω * (p.κ + p.ρ + p.μ))
 
 /-- The coefficient `a` of `(I*)²` in the endemic-equilibrium equation of the illicit opioid
 use disorder model without treatment saturation and without recovered-prompted treatment,
-`a = -μ α₂ (β η₁ + β κ + β μ + β ρ + δ η₃)`. It is the only coefficient that does not
-depend on the equilibrium population.
+`a = -μ α₂ (β η₁ + β κ + β μ + β ρ + δ η₃)`.
 
 Source: S. Cole and S. Wirkus, "Modeling the dynamics of heroin and illicit opioid use
 disorder, treatment, and recovery", Bulletin of Mathematical Biology 84 (2022), 48,
 "Endemic equilibria", equation (11), https://doi.org/10.1007/s11538-022-01002-w. -/
 def equilibriumCoeffA (p : Parameters) : ℝ :=
-  let β : ℝ := p.β
-  let μ : ℝ := p.μ
-  let δ : ℝ := p.δ
-  let η1 : ℝ := p.η1
-  let η3 : ℝ := p.η3
-  let κ : ℝ := p.κ
-  let ρ : ℝ := p.ρ
-  let α2 : ℝ := p.α2;
-  -(μ * α2 * (β * η1 + β * κ + β * μ + β * ρ + δ * η3))
+  -((p.μ : ℝ) * p.α2 * (p.β * p.η1 + p.β * p.κ + p.β * p.μ + p.β * p.ρ + p.δ * p.η3))
 
 /-- The coefficient `b` of `I*` in the endemic-equilibrium equation of the illicit opioid use
 disorder model without treatment saturation and without recovered-prompted treatment, at the
 equilibrium population `N`,
 `b = -μ N (α₁ β η₁ + α₁ β κ + α₁ β μ + α₁ β ρ + α₁ δ η₃ - α₂ β κ - α₂ β μ - α₂ β ρ
 + α₂ δ κ + α₂ δ μ + α₂ δ ρ + α₂ η₁ μ + α₂ η₃ μ + α₂ κ μ + α₂ μ² + α₂ μ ρ + β η₁ μ
-+ β η₁ ρ + β κ μ + β κ ω + β μ² + β μ ω + β μ ρ + β ω ρ + δ η₃ μ + δ η₃ ρ)`. Every term
-that can make it positive carries a factor `α₂`.
++ β η₁ ρ + β κ μ + β κ ω + β μ² + β μ ω + β μ ρ + β ω ρ + δ η₃ μ + δ η₃ ρ)`.
 
 Source: S. Cole and S. Wirkus, "Modeling the dynamics of heroin and illicit opioid use
 disorder, treatment, and recovery", Bulletin of Mathematical Biology 84 (2022), 48,
 "Endemic equilibria", equation (13), https://doi.org/10.1007/s11538-022-01002-w. -/
 def equilibriumCoeffB (p : Parameters) (N : ℝ) : ℝ :=
-  let β : ℝ := p.β
-  let μ : ℝ := p.μ
-  let δ : ℝ := p.δ
-  let η1 : ℝ := p.η1
-  let η3 : ℝ := p.η3
-  let ω : ℝ := p.ω
-  let κ : ℝ := p.κ
-  let ρ : ℝ := p.ρ
-  let α1 : ℝ := p.α1
-  let α2 : ℝ := p.α2;
-  -(μ * N * (α1 * β * η1 + α1 * β * κ + α1 * β * μ + α1 * β * ρ + α1 * δ * η3
-    - α2 * β * κ - α2 * β * μ - α2 * β * ρ + α2 * δ * κ + α2 * δ * μ + α2 * δ * ρ
-    + α2 * η1 * μ + α2 * η3 * μ + α2 * κ * μ + α2 * μ ^ 2 + α2 * μ * ρ + β * η1 * μ
-    + β * η1 * ρ + β * κ * μ + β * κ * ω + β * μ ^ 2 + β * μ * ω + β * μ * ρ + β * ω * ρ
-    + δ * η3 * μ + δ * η3 * ρ))
+  -((p.μ : ℝ) * N * (p.α1 * p.β * p.η1 + p.α1 * p.β * p.κ + p.α1 * p.β * p.μ
+    + p.α1 * p.β * p.ρ + p.α1 * p.δ * p.η3 - p.α2 * p.β * p.κ - p.α2 * p.β * p.μ
+    - p.α2 * p.β * p.ρ + p.α2 * p.δ * p.κ + p.α2 * p.δ * p.μ + p.α2 * p.δ * p.ρ
+    + p.α2 * p.η1 * p.μ + p.α2 * p.η3 * p.μ + p.α2 * p.κ * p.μ + p.α2 * p.μ ^ 2
+    + p.α2 * p.μ * p.ρ + p.β * p.η1 * p.μ + p.β * p.η1 * p.ρ + p.β * p.κ * p.μ
+    + p.β * p.κ * p.ω + p.β * p.μ ^ 2 + p.β * p.μ * p.ω + p.β * p.μ * p.ρ
+    + p.β * p.ω * p.ρ + p.δ * p.η3 * p.μ + p.δ * p.η3 * p.ρ))
 
 /-- The constant coefficient `c` of the quadratic factor of the endemic-equilibrium equation
 of the illicit opioid use disorder model without treatment saturation and without
 recovered-prompted treatment, at the equilibrium population `N`, in the division-free form
 `c = N² μ (β (κ + ρ + μ) (α₁ + μ) - 𝒟)`, where `𝒟` is `reproductionDenominator`.
-`backwardBifurcation` states that it equals `N² μ 𝒟 (R₀ - 1)`.
 
 Source: S. Cole and S. Wirkus, "Modeling the dynamics of heroin and illicit opioid use
 disorder, treatment, and recovery", Bulletin of Mathematical Biology 84 (2022), 48,
 "Endemic equilibria", equation (12), https://doi.org/10.1007/s11538-022-01002-w. -/
 def equilibriumCoeffC (p : Parameters) (N : ℝ) : ℝ :=
-  let β : ℝ := p.β
-  let μ : ℝ := p.μ
-  let κ : ℝ := p.κ
-  let ρ : ℝ := p.ρ
-  let α1 : ℝ := p.α1
-  N ^ 2 * μ * (β * (κ + ρ + μ) * (α1 + μ) - reproductionDenominator p)
+  N ^ 2 * p.μ * (p.β * ((p.κ : ℝ) + p.ρ + p.μ) * (p.α1 + p.μ) - reproductionDenominator p)
 
 /-- **Endemic equilibria and backward bifurcation in the illicit opioid use disorder model.**
 Take the model with no treatment saturation (`ε = 0`) and no recovered-prompted treatment
@@ -157,7 +126,11 @@ disorder, treatment, and recovery", Bulletin of Mathematical Biology 84 (2022), 
 rule of signs, https://doi.org/10.1007/s11538-022-01002-w. The source does not prove the
 sign of `b` when `α₂ = 0`, nor that the endemic state is then unique and exists exactly
 above threshold; it argues the absence of a backward bifurcation for `ε = α₂ = 0` from the
-Castillo-Chavez-Song coefficients of its appendix instead. -/
+Castillo-Chavez-Song coefficients of its appendix instead. Nor does it prove that every
+positive root with `δ I < Λ` gives an endemic state, that an endemic state is determined by
+its `I`, or the discriminant criterion for `α₂ > 0`: it states only, by Descartes' rule of
+signs, two or no positive roots when `b > 0` and none when `b < 0`, and it asserts `a < 0`
+without excepting `α₂ = 0`. -/
 theorem_wanted backwardBifurcation (p : Parameters) (hμ : 0 < p.μ) (hΛ : 0 < p.Λ)
     (hβ : 0 < p.β) (hε : p.ε = 0) (hη2 : p.η2 = 0) :
     let number := R0 (newInfectionMatrix p) (transferMatrix p)
