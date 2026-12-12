@@ -12,10 +12,10 @@ negative term divided by the positive term. The result is nonnegative, and it eq
 entry exactly when that entry times the objective's derivative along it is zero; this does not
 assert dual feasibility at a zero entry. If the positive term is strictly positive at every
 entry, updating the whole first-mode factor this way, with the other two factors held fixed,
-cannot increase the objective. This declaration updates the first-mode factor `A`; the
+cannot increase the objective. This declaration updates the first-mode factor $A$; the
 corresponding rules for the other two factors, obtained by permuting the data, mask, graphs and
-factors together, are not proved here. No ratio at zero denominator or convergence of the factors
-is specified.
+factors together, are not proved here. No update guarantee at a zero denominator, result for
+another mode, or convergence claim is made here.
 
 ## Sources
 

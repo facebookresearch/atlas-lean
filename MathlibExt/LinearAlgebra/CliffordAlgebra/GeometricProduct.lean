@@ -280,8 +280,8 @@ linear dependence.
 The formulas over any field with two invertible and no dimension bound, their
 identification with transported exterior multiplication and contraction, the expansion
 $aX=a\lrcorner X+a\wedge X$ for a vector $a$ and homogeneous $X$ with no components in other
-grades (hence the symmetric halves of the parity formulas), and the commutation and
-anticommutation criteria in this generality are derived here. -/
+grades, the signed half-sum and half-difference formulas, and the commutation and
+anticommutation criteria for vectors in this generality are derived here. -/
 theorem inner_outer_decomposition {K V : Type*} [Field K] [Invertible (2 : K)]
     [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) :
     let Φ := equivExterior Q
