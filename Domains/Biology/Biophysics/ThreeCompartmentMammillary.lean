@@ -5,12 +5,19 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Biophysics.Pharmacodynamics
 public import Domains.Biology.Biophysics.Pharmacodynamics.EffectCompartment
+
+/-! # Three-compartment mammillary model with an effect site
+
+The predicate
+`WantedExt.Biology.ThreeCompartmentMammillaryWanted.threeCompartmentMammillaryModel` of a
+three-compartment mammillary pharmacokinetic model with an effect site and a Hill response,
+bundled with its defining characterization. The declaration keeps the full name under which it
+was stated as a wanted definition, so its page stays linked.
+-/
 
 @[expose] public section
 
@@ -43,7 +50,7 @@ namespace WantedExt.Biology.ThreeCompartmentMammillaryWanted
  *Clinical pharmacokinetics and pharmacodynamics of propofol*, Clinical Pharmacokinetics 57
  (2018), 1539–1558, sections “Compartmental Modelling” (Fig. 2) and “Pharmacodynamics (PD)”.
  https://doi.org/10.1007/s40262-018-0672-3 -/
-def_wanted threeCompartmentMammillaryModel
+noncomputable def threeCompartmentMammillaryModel
     (V1 V2 V3 CL Q2 Q3 ke0 Ce0 E0 Emax K h : ℝ) (u : ℝ → ℝ) :
     { isModel : (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) →
         (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop //
@@ -61,6 +68,22 @@ def_wanted threeCompartmentMammillaryModel
           HasDerivWithinAt A3 (Q3 * (C1 - C3)) (Set.Ici 0) t ∧
           Ce t = effectConc ke0 Ce0 Cp t ∧
           HasDerivWithinAt Ce (ke0 * (Cp t - Ce t)) (Set.Ici 0) t ∧
-          E t = response E0 Emax K h (Ce t)) }
+          E t = response E0 Emax K h (Ce t)) } :=
+  ⟨fun A1 A2 A3 Cp Ce E =>
+      0 < V1 ∧ 0 < V2 ∧ 0 < V3 ∧ 0 < ke0 ∧ 0 ≤ Ce0 ∧ 0 < K ∧ 0 < h ∧
+      (∀ t ∈ Set.Ici (0 : ℝ), 0 ≤ u t ∧ 0 ≤ A1 t ∧ 0 ≤ A2 t ∧ 0 ≤ A3 t) ∧
+      (∀ t ∈ Set.Ici (0 : ℝ),
+        let C1 := A1 t / V1
+        let C2 := A2 t / V2
+        let C3 := A3 t / V3
+        Cp t = C1 ∧
+        HasDerivWithinAt A1
+          (u t - CL * C1 - Q2 * (C1 - C2) - Q3 * (C1 - C3)) (Set.Ici 0) t ∧
+        HasDerivWithinAt A2 (Q2 * (C1 - C2)) (Set.Ici 0) t ∧
+        HasDerivWithinAt A3 (Q3 * (C1 - C3)) (Set.Ici 0) t ∧
+        Ce t = effectConc ke0 Ce0 Cp t ∧
+        HasDerivWithinAt Ce (ke0 * (Cp t - Ce t)) (Set.Ici 0) t ∧
+        E t = response E0 Emax K h (Ce t)),
+    fun _ _ _ _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.ThreeCompartmentMammillaryWanted
