@@ -6,7 +6,7 @@ $$
 \sum_{q} \operatorname{sign}(q)\, e_{t_0 \circ q^{-1}},
 $$
 
-the sum over the permutations $q$ of the cells that keep every cell in its column, where $t_0$ is the base tabloid placing each cell in its own row. The Specht space $V_\lambda$ is the complex linear span of the images of the polytabloid under all permutations of the cells, with the inner product inherited from the tabloid space, and the Specht representation is the action of the permutations of the cells on $V_\lambda$.
+the sum over the permutations $q$ of the cells that keep every cell in its column, where $t_0$ is the base tabloid, which places each cell in the row it lies in. The Specht space $V_\lambda$ is the complex linear span of the images of the polytabloid under all permutations of the cells, with the inner product inherited from the tabloid space, and the Specht representation is the action of the permutations of the cells on $V_\lambda$.
 
 ## Remarks
 
