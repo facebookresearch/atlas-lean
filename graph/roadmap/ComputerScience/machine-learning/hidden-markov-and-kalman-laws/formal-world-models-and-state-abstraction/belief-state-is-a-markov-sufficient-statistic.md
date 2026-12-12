@@ -19,7 +19,7 @@ which depends on $h_t$ solely through $b_t$.
 ## Depends on
 
 - [Time-homogeneous information states for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
-- [Belief MDP equivalence (finite horizon)](../../../heuristic-search-and-planning/partially-observable-planning/belief-mdp-equivalence.md)
+- [Belief MDP equivalence (finite horizon)](../../../heuristic-search-and-planning/partially-observable-planning/belief-mdp-equivalence-finite-horizon.md)
 - [HMM filtering is POMDP belief update](../../probabilistic-graphical-models/hmm-filtering-is-pomdp-belief-update.md)
 
 ## Proof depends on
