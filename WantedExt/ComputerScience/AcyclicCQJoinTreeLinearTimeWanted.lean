@@ -41,7 +41,7 @@ open Cslib.Decidability (RAMInstr RAMState ramInit ramExecN)
 occur in a list of terms; constants contribute nothing.
 
 Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, Chapter 18, p. 154 (the set `X_i` of variables
+Data*, Preliminary Version, August 19, 2022, Chapter 18, p. 154 (the set `X_i` of variables
 occurring in `ū_i`), <https://github.com/pdm-book/community>. -/
 def termVars : List Term → Finset ℕ
   | [] => ∅
@@ -57,7 +57,7 @@ the same variable set give two nodes of a join tree, as in the join trees of
 atoms, by attaching each repeated set to a copy, and conversely, so acyclicity is the same.
 
 Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, Chapter 18, p. 154, before Definition 18.4,
+Data*, Preliminary Version, August 19, 2022, Chapter 18, p. 154, before Definition 18.4,
 <https://github.com/pdm-book/community>. -/
 def atomVars (q : Query) (i : Fin q.body.length) : Finset ℕ :=
   termVars (q.body.get i).2
@@ -67,12 +67,15 @@ def atomVars (q : Query) (i : Fin q.body.length) : Finset ℕ :=
 variables of the body that are not in the head, `‖q‖ = ‖φ‖ + ‖x̄‖` counts the occurrences of
 constants, variables and the symbols `∃` and `∧`: each quantifier `∃y` contributes `2`, each
 term of an atom `1`, each of the `n - 1` conjunctions `1`, and each entry of the head `1`.
-Relation names are not counted.
+Relation names are not counted. The source takes the size of the empty tuple to be `1`, so for
+a Boolean query (empty head) it counts one more than `size`; the additive `1` in the bound of
+`exists_linearTime_joinTree` absorbs the difference.
 
 Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, Definition 12.1 (conjunctive queries as
-first-order queries), Definitions 3.1 and 3.5 (the sizes `‖φ‖` and `‖q‖ = ‖φ‖ + ‖x̄‖`) and
-Chapter 2, p. 19 (the size of a tuple), <https://github.com/pdm-book/community>. -/
+Data*, Preliminary Version, August 19, 2022, Definition 12.1 (conjunctive queries as
+first-order queries), the size `‖φ‖` of a formula defined after Definition 3.1 (p. 26), the size
+`‖q‖ = ‖φ‖ + ‖x̄‖` of a query defined after Definition 3.5 (p. 29), and Chapter 2, p. 19 (the
+size of a tuple, with `‖()‖ = 1`), <https://github.com/pdm-book/community>. -/
 def size (q : Query) : ℕ :=
   q.head.length + (q.body.map fun a => a.2.length).sum + (q.body.length - 1) +
     2 * (termVars (q.body.flatMap Prod.snd) \ termVars q.head).card
@@ -92,7 +95,7 @@ terms. The machine starts with these words in registers `0, 1, …`.
 
 Source: introduced here; the source states that a random-access machine stores a natural number
 in one register (M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory:
-Querying Data*, preliminary version of 19 August 2022, Chapter 2, p. 19). -/
+Querying Data*, Preliminary Version, August 19, 2022, Chapter 2, p. 19). -/
 def encode (q : Query) : List ℕ :=
   [q.head.length] ++ q.head.flatMap encodeTerm ++ [q.body.length] ++
     q.body.flatMap fun a => [a.1, a.2.length] ++ a.2.flatMap encodeTerm
@@ -103,7 +106,7 @@ in every set on the path: the condition of `Cslib.Databases.AcyclicSchema.HasJoi
 particular tree, so that `HasJoinTree sch` holds exactly when some `T` is a join tree.
 
 Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, Definition 18.2,
+Data*, Preliminary Version, August 19, 2022, Definition 18.2,
 <https://github.com/pdm-book/community>. -/
 def IsJoinTreeFor {N A : Type*} [DecidableEq A] (sch : N → Finset A) (T : SimpleGraph N) :
     Prop :=
@@ -135,12 +138,15 @@ part in acyclicity.
 
 The source states that the algorithm runs in linear time, in time $O(\|H_q\|)$, on a
 random-access machine model that it does not fix (Chapter 2, pp. 18–19), and does not specify
-how a query is given to the machine or how the join tree is returned. The machine, the input
-words and the output convention are those introduced here, and the bound is in the size
-$\|q\|$ that the page uses.
+how a query is given to the machine or how the join tree is returned. Its analysis of
+Yannakakis's algorithm (p. 162) reads Proposition 18.8 as computing a join tree of $H_q$ in time
+$O(\|q\|)$, the size that the page and the bound here use. The machine, the input words and
+the output convention are those introduced here. Each instruction costs one step whatever the
+size of the numbers involved, as on the source's random-access machine, which stores a natural
+number in one register (p. 19); so variable names can serve directly as register addresses.
 
 Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
-Data*, preliminary version of 19 August 2022, Definitions 18.1, 18.2 and 18.4 and
+Data*, Preliminary Version, August 19, 2022, Definitions 18.1, 18.2 and 18.4 and
 Proposition 18.8 (pp. 152–157), <https://github.com/pdm-book/community>, where it is credited
 to R. E. Tarjan and M. Yannakakis, "Simple linear-time algorithms to test chordality of graphs,
 test acyclicity of hypergraphs, and selectively reduce acyclic hypergraphs", SIAM J. Comput.
