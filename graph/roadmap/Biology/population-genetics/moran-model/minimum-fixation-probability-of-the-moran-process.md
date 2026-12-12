@@ -17,13 +17,15 @@ Specify the exact finite Markov kernel: choose a reproducer proportional to fitn
 
 ## Status
 
-In the version cited (arXiv:1804.02293v4, 2019), Goldberg, Lapinskas and Richerby record that $f_{G,r} \ge 1/n$ for every
+In the version cited (arXiv:1804.02293v4, 2019), Goldberg, Lapinskas and Richerby pose the extremal question for
+suppressors in Section 1.2: "It is natural to ask: how strong can an n-vertex amplifier or suppressor be? [...] For
+suppressors, much less is known". They record that $f_{G,r} \ge 1/n$ for every
 connected $n$-vertex graph and $r > 1$, from earlier work. They prove a much stronger bound, $f_{G,r} \ge e^{C(\log n)^{1/3}}/n$
 for every sufficiently large connected undirected graph, with $C > 0$ depending on $r$
 ([fixation phase transition](../../population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics/fixation-phase-transition-of-the-moran-process-on-graphs/fixation-phase-transition-on-undirected-graphs.md)). They also construct, for each $r > 1$, an infinite family of connected undirected graphs with
 fixation probability at most $10r^2/\sqrt n$ ([suppressor graphs](fixation-on-the-suppressor-graphs.md)). They write that "in the undirected setting, there is
 a considerable gap between the lower bound on fixation probability of Theorem 2 for $r > 1$ and the undirected
-suppressors of [12]", and "We narrow this gap". This page does not certify the question's present status.
+suppressors of [12]" (Giakkoupis's suppressors, reference [12] of the source), and "We narrow this gap". This page does not certify the question's present status.
 
 ## Related topics
 
@@ -31,5 +33,5 @@ suppressors of [12]", and "We narrow this gap". This page does not certify the q
 
 ## Sources
 
-- L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process and algorithmic consequences", *Random Structures & Algorithms* 56 (2020), 597–647, doi:10.1002/rsa.20890 (checked with Crossref); read as arXiv:1804.02293v4, <https://arxiv.org/abs/1804.02293v4>: Section 1.2 (Theorems 2 and 4 and the sentence on the gap), Section 1.4 (the bounds $f_{G,r} \ge 1/n$ and the
+- L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process and algorithmic consequences", *Random Structures & Algorithms* 56 (2020), 597–647, doi:10.1002/rsa.20890 (checked with Crossref); read as arXiv:1804.02293v4, <https://arxiv.org/abs/1804.02293v4>: Section 1.2 (the extremal question for suppressors, Theorems 2 and 4 and the sentence on the gap), Section 1.4 (the bounds $f_{G,r} \ge 1/n$ and the
   earlier suppressors) and Section 8.

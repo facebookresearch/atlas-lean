@@ -34,7 +34,8 @@ $$\frac{1}{W(S)} \sum_{x \in S} f_S(x), \qquad f_S(x) = \sum_{y \in N(x) \setmin
 Since $\sigma(S) < k$, at most $k - 1$ vertices of $V_1$ lie in $S$ and none of $V_3$ does. Then $f_S(x) \le 0$ for
 $x \in S \cap V_0$. If $S'$ is the set of vertices of $S \cap V_1$ whose neighbour in $V_2$ also lies in $S$, the sum of
 $f_S$ over $S' \cup (S \cap V_2)$ is at most $0$. Finally $f_S(x) \le 0$ for $x \in (S \cap V_1) \setminus S'$,
-because $f(x) = r^3 + 3xr^2 - x^2$ is decreasing on $[3r^2/2, \infty)$, so $f(a) \le -3r^4/4$, and $k \ge 28$.
+because $f(x) = r^3 + 3xr^2 - x^2$ is decreasing on $[3r^2/2, \infty)$, so $f(a) \le -3r^4/4$, together with $k \ge 28$ and
+$a \le 9r^2/2$ (as $r > 1$).
 
 ## Sources
 

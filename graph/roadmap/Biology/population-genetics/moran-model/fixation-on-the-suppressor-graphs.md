@@ -16,20 +16,25 @@ fixation probability $O(n^{-1/2})$ in their number $n$ of vertices.
 
 ## Proof sketch
 
-Use the weights $\sigma$ of the [lemma on the weighted potential](weighted-potential-on-the-suppressor-graphs.md); as $k \ge 36r \ge 28$, it applies. From a
-single mutant at $x$, stop the process at the first time $\tau^x$ at which $\sigma$ is $0$ or at least $k$. The stopped
-process $\sigma(M^x(t \wedge \tau^x))$ is a supermartingale by the lemma. For each $n$, optional stopping at the
-bounded time $\tau^x \wedge n$ gives $\mathbb E\,\sigma(M^x(\tau^x \wedge n)) \le \sigma(x)$, and Markov's inequality
-bounds by $\sigma(x)/k$ the probability that $\sigma \ge k$ by time $n$. Since $\sigma(V(H_{a,k})) \ge k$, a run that
-fixes reaches $\sigma \ge k$ at a finite time, so the process fixes with probability at most $\sigma(x)/k$. Averaging over $x$ and using $k \ge 36r$, $a = \lceil 7r^2/2 \rceil$ and
-$ak \le \sqrt{|V(H_{a,k})|}$ bounds the fixation probability by $\frac{19a}{9\sqrt{|V(H_{a,k})|}} <
-\frac{10r^2}{\sqrt{|V(H_{a,k})|}}$.
+Use the weights $\sigma$ of the [lemma on the weighted potential](weighted-potential-on-the-suppressor-graphs.md); as
+$k \ge 36r \ge 28$, it applies. Let $P$ be the transition matrix and $u(S) = \min(\sigma(S), k)$. By the
+[absorption properties of the process](../../population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-on-graphs/fixation-prob-from-spec.md), $P$ is a stochastic matrix with $P(\emptyset, \emptyset) = 1$, and
+$P^n(S, V)$ increases to the fixation probability $\rho(S)$ from $S$. The function $u$ is superharmonic for $P$ at every
+state: where $0 < \sigma(S) < k$, $\sum_T P(S, T)\,u(T) \le \sum_T P(S, T)\,\sigma(T) \le \sigma(S) = u(S)$ by the
+lemma; where $\sigma(S) \ge k$, $u(S) = k$ is the largest value of $u$; and $\sigma(S) = 0$ only for $S = \emptyset$,
+which is absorbing. So [the iterates of a superharmonic function lie below it](../../../Probability/markov-chains/absorption-probabilities-of-finite-markov-chains/sum-pow-apply-mul-le-of-superharmonic.md):
+$\sum_T P^n(\{x\}, T)\,u(T) \le u(\{x\}) \le \sigma(x)$ for every vertex $x$ and every $n$. As $u \ge 0$ and
+$u(V) = k$ (the vertices of $V_3$ alone have weight $a^2k \cdot k \ge k$), this gives
+$P^n(\{x\}, V) \le \sigma(x)/k$ for every $n$, hence $\rho(\{x\}) \le \sigma(x)/k$. Averaging over $x$ and using
+$k \ge 36r$, $a = \lceil 7r^2/2 \rceil$ and $ak \le \sqrt{|V(H_{a,k})|}$ bounds the fixation probability by
+$\frac{19a}{9\sqrt{|V(H_{a,k})|}} < \frac{10r^2}{\sqrt{|V(H_{a,k})|}}$. The source argues with the stopped process and
+optional stopping instead; the bound $\sigma(x)/k$ on each fixation probability is the same.
 
 ## Proof depends on
 
 - [The weighted potential does not increase in expectation on the suppressor graphs](weighted-potential-on-the-suppressor-graphs.md)
-- [Optional stopping for supermartingales at a bounded stopping time](../../../Probability/martingales/optional-stopping-theorem/expected-stopped-value-le.md)
-- [Markov's inequality](../../../Probability/concentration-inequalities/markov-s-inequality.md)
+- [Absorption in the birth-death Moran process with node-dependent fitness](../../population-dynamics/evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-on-graphs/fixation-prob-from-spec.md)
+- [The iterates of a superharmonic function lie below it](../../../Probability/markov-chains/absorption-probabilities-of-finite-markov-chains/sum-pow-apply-mul-le-of-superharmonic.md)
 
 ## Remarks
 
@@ -41,4 +46,5 @@ source backs a single family with this bound for every $r > 1$.
 
 ## Sources
 
-- L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process and algorithmic consequences", *Random Structures & Algorithms* 56 (2020), 597–647, doi:10.1002/rsa.20890 (checked with Crossref); read as arXiv:1804.02293v4, <https://arxiv.org/abs/1804.02293v4>: Section 8, Theorem 63 and its proof.
+- L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process and algorithmic consequences", *Random Structures & Algorithms* 56 (2020), 597–647, doi:10.1002/rsa.20890 (checked with Crossref); read as arXiv:1804.02293v4, <https://arxiv.org/abs/1804.02293v4>: Section 8, Theorem 63 and its proof (the bound (34), $\mathbb P(M^x \text{ fixates}) \le \sigma(x)/k$, and
+  the calculation after it).
