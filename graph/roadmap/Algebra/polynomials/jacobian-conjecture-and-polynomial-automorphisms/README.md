@@ -1,5 +1,6 @@
 # Jacobian conjecture and polynomial automorphisms
 
+- [Jacobian minors and square-free elements](jacobian-minors-and-square-free-elements/README.md)
 - [Jacobian determinant of a polynomial endomorphism](jacobian-det.md)
 - [Truncated polynomial ring](truncated-polynomial-ring.md)
 - [Vénéreau's Question 1 (reduction of special automorphisms modulo t^m)](special-automorphism-reduction-surjectiv.md)
