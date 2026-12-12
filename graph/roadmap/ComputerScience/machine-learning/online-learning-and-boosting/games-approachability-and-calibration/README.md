@@ -11,3 +11,4 @@
 - [L1 Calibration Error](l1-calibration-error.md)
 - [Threshold Outcome](threshold-outcome.md)
 - [Strict Threshold Outcome](strict-threshold-outcome.md)
+- [Approachability and regret minimization in games](approachability-and-regret-in-games/README.md)
