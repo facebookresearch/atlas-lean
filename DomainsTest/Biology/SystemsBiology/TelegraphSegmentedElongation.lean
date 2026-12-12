@@ -34,8 +34,9 @@ example : rates.profile 2 1 = 1 / 2 ∧ rates.profile 2 2 = 1 / 4 ∧
 
 example : rates.covProfile 2 0 0 = 1 / 4 ∧ rates.covProfile 2 0 1 = 1 / 6 ∧
     rates.covProfile 2 0 3 = 1 / 27 := by
-  norm_num [Rates.covProfile, Rates.shot, Rates.extra, Rates.profile, Rates.weight,
-    Rates.loss, rates]
+  obtain ⟨h, hm⟩ := rates.promoter_weights 2
+  simp only [Rates.covProfile, Rates.extra, h 0 (by decide), h 1 (by decide), hm]
+  norm_num [Rates.shot, Rates.profile, rates]
 
 example : rates.jumpNoise 2 0 1 = 0 ∧ rates.jumpNoise 2 1 2 = -1 ∧
     rates.jumpNoise 2 2 3 = -(1 / 2) := by

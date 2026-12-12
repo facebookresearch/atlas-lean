@@ -68,7 +68,8 @@ count state. The three terms on the left are immigration, transfer, and removal 
 the right is its mass times its total exit rate. In a stochastic model the rates are nonnegative;
 the algebraic identity also holds for real coefficients. Zero intensities are allowed.
 
-Sources: Jahnke and Huisinga, *Journal of Mathematical Biology* 54 (2007), 1–26, §3,
+Sources: Filatova, Popović and Grima (2021), constitutive limit following Eq. (9), citing
+Jahnke and Huisinga, *Journal of Mathematical Biology* 54 (2007), 1–26,
 https://doi.org/10.1007/s00285-006-0034-x; the pointwise verification is derived here. -/
 theorem poisson_pi_transport_balance {I : Type*} [Fintype I] [DecidableEq I] (c : I → ℝ≥0)
     (b d : I → ℝ) (T : I → I → ℝ)
