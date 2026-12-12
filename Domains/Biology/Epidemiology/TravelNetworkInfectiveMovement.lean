@@ -76,7 +76,7 @@ noncomputable def trialLaw [Fintype ι] (p : ι → ι → unitInterval) (I : ι
     Measure (Trial I → Bool) :=
   Measure.pi fun x : Trial I => bernoulliMeasure true false (p x.1 x.2.2)
 
-instance [Fintype ι] (p : ι → ι → unitInterval) (I : ι → ℕ) :
+instance instIsProbabilityMeasureTrialLaw [Fintype ι] (p : ι → ι → unitInterval) (I : ι → ℕ) :
     IsProbabilityMeasure (trialLaw p I) := by
   unfold trialLaw
   infer_instance
@@ -146,8 +146,9 @@ noncomputable def movementLaw [Fintype ι] (p : ι → ι → unitInterval) (rou
     (fallback : ι → ι → ℕ) (I : ι → ℕ) : Measure (ι → ℕ) :=
   (trialLaw p I).map (newInfectives rounding fallback)
 
-instance [Fintype ι] (p : ι → ι → unitInterval) (rounding : ℝ → ℕ) (fallback : ι → ι → ℕ)
-    (I : ι → ℕ) : IsProbabilityMeasure (movementLaw p rounding fallback I) := by
+instance instIsProbabilityMeasureMovementLaw [Fintype ι] (p : ι → ι → unitInterval)
+    (rounding : ℝ → ℕ) (fallback : ι → ι → ℕ) (I : ι → ℕ) :
+    IsProbabilityMeasure (movementLaw p rounding fallback I) := by
   unfold movementLaw
   infer_instance
 
