@@ -77,8 +77,9 @@ theorem marginalLaw (A : Matrix (Fin p) (Fin p) ℝ) (B : Matrix (Fin p) (Fin h)
   have hc : P * M⁻¹ * Pᵀ = K⁻¹ := by
     simp [P, blockRow_mul_mul_transpose, h11]
   have hm : P * M⁻¹ * (blockRow E F)ᵀ = K⁻¹ * (E - F * D⁻¹ * Bᵀ)ᵀ := by
-    simp [P, blockRow_mul_mul_transpose, h11, h12, transpose_sub, transpose_mul,
-      hd, Matrix.mul_sub, Matrix.mul_assoc, sub_eq_add_neg]
+    rw [show P = blockRow 1 0 from rfl, blockRow_mul_mul_transpose, h11, h12,
+      transpose_sub, Matrix.mul_sub]
+    simp [transpose_mul, hd, Matrix.mul_assoc, sub_eq_add_neg]
   change (multivariateGaussian _ M⁻¹).map (toEuclideanLin P) = multivariateGaussian _ K⁻¹
   rw [map_toEuclideanLin_multivariateGaussian _ _ hM.inv.posSemidef, hc, map_neg]
   congr 2
@@ -95,7 +96,8 @@ abbrev Effects (m p : ℕ) := Matrix (Fin p) (Fin p) ℝ × Matrix (Fin m) (Fin 
 /-- The `(p+m) × p` matrix with an effect's trait block on top and its input block below.
 
 Sources: B. Frot, L. Jostins and G. McVean, JASA 114 (2019), Eq. (2.4). -/
-def stack (X : Effects m p) : Matrix (Fin (p + m)) (Fin p) ℝ := of (Fin.append X.1 X.2)
+def stack (X : Effects m p) : Matrix (Fin (p + m)) (Fin p) ℝ :=
+  of fun i j => Fin.append (fun r => X.1 r j) (fun r => X.2 r j) i
 
 /-- The latent effect has blocks `B D⁻¹ Bᵀ` and `F D⁻¹ Bᵀ`, for trait and input loadings `B,F`
 on `h` hidden coordinates and hidden precision `D`. The formulas use the totalized inverse and
@@ -117,7 +119,8 @@ theorem latentEffect_psd_rank (B : Matrix (Fin p) (Fin h) ℝ) (F : Matrix (Fin 
   refine ⟨?_, ?_⟩
   · simpa only [latentEffect, conjTranspose_eq_transpose_of_trivial] using
       hD.inv.posSemidef.mul_mul_conjTranspose_same B
-  · let U : Matrix (Fin (p + m)) (Fin h) ℝ := of (Fin.append B F)
+  · let U : Matrix (Fin (p + m)) (Fin h) ℝ :=
+      of fun i j => Fin.append (fun r => B r j) (fun r => F r j) i
     have hf : stack (latentEffect B F D) = U * (D⁻¹ * Bᵀ) := by
       ext i j
       induction i using Fin.addCases <;>
@@ -179,8 +182,9 @@ theorem negLogLik_gram {n : ℕ} (G : Matrix (Fin n) (Fin m) ℝ) (Y : Matrix (F
       trace_mul_cycle']
     simp only [Matrix.mul_assoc]
   have hr : (Y + G * C * K⁻¹) * K = Y * K + G * C := by
-    rw [add_mul, Matrix.mul_assoc (G * C), nonsing_inv_mul _ hu, mul_one]
-  rw [hr, transpose_add, Matrix.mul_add, add_mul, add_mul, trace_add, trace_add, trace_add]
+    rw [Matrix.add_mul, Matrix.mul_assoc (G * C), nonsing_inv_mul _ hu, Matrix.mul_one]
+  rw [hr, transpose_add, Matrix.mul_add, Matrix.add_mul, Matrix.add_mul, trace_add, trace_add,
+    trace_add]
   simp only [transpose_mul, hi, Matrix.mul_assoc, mul_nonsing_inv_cancel_left _ _ hu]
   have h₁ : (Y * (K * Yᵀ)).trace = (Yᵀ * Y * K).trace := by
     rw [trace_mul_cycle']; simp only [Matrix.mul_assoc]
@@ -244,9 +248,11 @@ theorem convexOn_objective {Z : Matrix (Fin m) (Fin m) ℝ} (hZ : Z.PosSemidef)
     (X : Matrix (Fin p) (Fin p) ℝ) (ZX : Matrix (Fin m) (Fin p) ℝ) {lam gamma : ℝ}
     (hlam : 0 ≤ lam) (hgamma : 0 ≤ gamma) :
     ConvexOn ℝ (feasible m p) (objective Z X ZX lam gamma) := by
-  have mix {α : Type*} [AddCommGroup α] [Module ℝ α] (s l t k : α) (a b : ℝ) :
+  have mix {q r : ℕ} (s l t k : Matrix (Fin q) (Fin r) ℝ) (a b : ℝ) :
       (a • s + b • t) - (a • l + b • k) = a • (s - l) + b • (t - k) := by
-    simp only [smul_sub]; abel
+    ext i j
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    ring
   constructor
   · rintro ⟨⟨A,U⟩,⟨L,W⟩⟩ h ⟨⟨B,V⟩,⟨J,Y⟩⟩ k a b ha hb hab
     change ((a • A + b • B) - (a • L + b • J)).PosDef ∧ (a • L + b • J).PosSemidef

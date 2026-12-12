@@ -75,7 +75,8 @@ theorem trace_inv_quadratic_convex {m p : ℕ} {A B : Matrix (Fin p) (Fin p) ℝ
   have rep (K : Matrix (Fin p) (Fin p) ℝ) (T : Matrix (Fin m) (Fin p) ℝ) :
       (K⁻¹ * Tᵀ * Z * T).trace = ∑ i, (R * T) i ⬝ᵥ (K⁻¹ *ᵥ (R * T) i) := by
     calc
-      _ = ((K⁻¹ * (R * T)ᵀ) * (R * T)).trace := by simp only [← hRR, transpose_mul, Matrix.mul_assoc]
+      _ = ((K⁻¹ * (R * T)ᵀ) * (R * T)).trace := by
+        simp only [← hRR, transpose_mul, Matrix.mul_assoc]
       _ = ((R * T) * (K⁻¹ * (R * T)ᵀ)).trace := trace_mul_comm _ _
       _ = _ := rfl
   rw [rep, rep, rep]
