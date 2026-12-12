@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/ConvexPolygonDistanceEnergy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "88c64859cca2f02e5a01ef092e8a66c70a0590b54f02788104b5e78e9609e97f", "rationale": "Move the statement of Erdős Problem 94 from WantedExt/Geometry/ConvexPolygonDistanceEnergyErdosProblem94Wanted.lean and prove it, keeping both declaration names and recording the published reference. Also: Restore the wanted theorem docstring verbatim and keep the expanded citation in the module references. Also: Describe the existential bound and the choice of constant in the module overview. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

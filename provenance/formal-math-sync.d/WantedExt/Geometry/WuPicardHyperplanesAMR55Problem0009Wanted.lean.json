@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/WuPicardHyperplanesAMR55Problem0009Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "984bfd2d42029574c2d45c6cec3019dbb897aad948f4bb1b38e297e9618e9361", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b9500eb912e60d82a4c334e89cb2d0dc7e46d2d4ccaca074c4f6f70e965e5982"}
-  ]
-}

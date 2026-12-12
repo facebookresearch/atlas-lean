@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DataStructures/Trie/Delete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee48ea2be8aac510abfc0050121b1ba5cbd7b8b55f91877f422ca6b745381f42", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "2a85cd94e598f178da1720ca3df531dde40e0687", "upstream_sha256": "c781420621b5c82829e295ff84437f8d016b10678e8d47040552877df82ee301"}
-  ]
-}

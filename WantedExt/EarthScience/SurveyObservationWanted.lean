@@ -26,7 +26,10 @@ Source: OpenStax, *Calculus Volume 3*, §2.7, Theorem 2.16,
 https://openstax.org/books/calculus-volume-3/pages/2-7-cylindrical-and-spherical-coordinates, with
 east as x, north as y, and θ = π/2 − α. -/
 public noncomputable def surveyObservationOffset (s z α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
-  !₂[s * Real.sin z * Real.sin α, s * Real.sin z * Real.cos α, s * Real.cos z]
+  -- `!₂[...]` would elaborate the exponent `2 : ℝ≥0∞` here, through `instOfNatAtLeastTwo`, whose
+  -- proof argument Lean abstracts into a private auxiliary lemma of this definition; the exponent
+  -- is taken from the type `EuclideanSpace ℝ (Fin 3)` instead.
+  WithLp.toLp _ ![s * Real.sin z * Real.sin α, s * Real.sin z * Real.cos α, s * Real.cos z]
 
 /-- In a fixed right-handed orthonormal east–north–up frame, an idealized observation with
 slope distance `s > 0`, zenith `0 < z < π` from up, and azimuth `0 ≤ α < 2π` clockwise
