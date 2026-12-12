@@ -51,4 +51,31 @@ example {C : Set α} {x : α} (hx : x ∈ C) {ε : ℝ≥0}
     (h : IsSmallSetWith (Kernel.const α ν) C 1 ε ν) : ε ≤ 1 :=
   h.le_one hx
 
+/-- The identity kernel on `Bool` does not satisfy the Doeblin minorization condition: a
+minorizing probability measure would give no mass to `{false}` (from the point `true`) and none to
+`{true}` (from the point `false`). -/
+example : ¬ SatisfiesDoeblinMinorization (Kernel.id : Kernel Bool Bool) := by
+  rintro ⟨-, m, -, ε, hε, ν, hν, h⟩
+  have hid : (Kernel.id : Kernel Bool Bool) ^ m = Kernel.id := one_pow m
+  have h1 := h true trivial {false} (measurableSet_singleton _)
+  have h2 := h false trivial {true} (measurableSet_singleton _)
+  rw [hid, Kernel.id_apply, Measure.dirac_apply' _ (measurableSet_singleton _)] at h1 h2
+  simp only [Set.indicator, Set.mem_singleton_iff, Bool.true_eq_false, Bool.false_eq_true,
+    ite_false, Pi.one_apply] at h1 h2
+  have hε' : (ε : ℝ≥0∞) ≠ 0 := by exact_mod_cast hε.ne'
+  have hf : ν {false} = 0 := by
+    have := le_zero_iff.mp h1
+    exact (mul_eq_zero.mp this).resolve_left hε'
+  have ht : ν {true} = 0 := by
+    have := le_zero_iff.mp h2
+    exact (mul_eq_zero.mp this).resolve_left hε'
+  have huniv : (Set.univ : Set Bool) = {true} ∪ {false} := by
+    ext b
+    cases b <;> simp
+  have := measure_univ (μ := ν)
+  rw [huniv] at this
+  have hle := measure_union_le (μ := ν) ({true} : Set Bool) {false}
+  rw [this, ht, hf, add_zero] at hle
+  exact absurd hle (by norm_num)
+
 end MathlibExtTest.SmallSets
