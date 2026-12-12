@@ -5,12 +5,24 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Chemistry.Thermodynamics.RelativeActivityPotential
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+
+/-!
+# Molar reaction Gibbs energy at zero inner potential
+
+For finitely many species with real stoichiometric numbers `ν i` and standard chemical
+potentials `μ₀ i T`, the molar reaction Gibbs energy at activities `a` is
+`ΔrG ν T a = ∑ i, ν i * (μ₀ i T + R * T * Real.log (a i))`, its standard value is
+`ΔrG₀ ν T = ∑ i, ν i * μ₀ i T`, and the affinity is `A ν T a = -ΔrG ν T a`. Each summand of
+`ΔrG` is the neutral-species potential of `electrochemicalPotential_neutral`. At positive
+temperature and `R > 0`, the activity inferred by `relativeActivity` at zero inner potential
+from a given potential `μ i` returns that potential, so `ΔrG` is `∑ i, ν i * μ i` there.
+-/
+
+@[expose] public section
 
 namespace WantedExt.Chemistry
 
@@ -35,7 +47,7 @@ real temperatures.
 Source: H. DeVoe, *Thermodynamics and Chemistry*, 2nd ed., Chemistry LibreTexts edition,
 §11.8.1, Eqs. (11.8.2)–(11.8.3), and §11.7, Eqs. (11.7.1)–(11.7.3) and the definition of
 reaction affinity. -/
-public def_wanted molarReaction_gibbsEnergy (ι : Type*) [Fintype ι]
+noncomputable def molarReaction_gibbsEnergy (ι : Type*) [Fintype ι]
     (μ₀ : ι → ℝ → ℝ) (R : ℝ) (hR : 0 < R) :
     {G : ((ι → ℝ) → ℝ → (ι → ℝ) → ℝ) ×
         ((ι → ℝ) → ℝ → ℝ) × ((ι → ℝ) → ℝ → (ι → ℝ) → ℝ) //
@@ -50,6 +62,22 @@ public def_wanted molarReaction_gibbsEnergy (ι : Type*) [Fintype ι]
         ΔrG (fun i => c * ν i) T a = c * ΔrG ν T a ∧
           ΔrG₀ (fun i => c * ν i) T = c * ΔrG₀ ν T) ∧
       (∀ (ν a : ι → ℝ) (T : ℝ), 0 < T → (∀ i, 0 < a i) →
-        A ν T a = -ΔrG ν T a)}
+        A ν T a = -ΔrG ν T a)} :=
+  ⟨(fun ν T a => ∑ i, ν i * (μ₀ i T + R * T * Real.log (a i)),
+    fun ν T => ∑ i, ν i * μ₀ i T,
+    fun ν T a => -∑ i, ν i * (μ₀ i T + R * T * Real.log (a i))), by
+    dsimp only
+    refine ⟨fun ν μ T hT => ?_, fun ν T => rfl, fun ν a T c _ _ => ⟨?_, ?_⟩,
+      fun ν a T _ _ => rfl⟩
+    · refine Finset.sum_congr rfl fun i _ => ?_
+      have hRT : R * T ≠ 0 := (mul_pos hR hT).ne'
+      rw [relativeActivity, Real.log_exp]
+      field_simp
+      push_cast
+      ring
+    · rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    · rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by ring⟩
 
 end WantedExt.Chemistry
