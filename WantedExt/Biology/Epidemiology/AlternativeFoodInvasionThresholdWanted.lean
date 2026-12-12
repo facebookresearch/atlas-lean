@@ -45,34 +45,60 @@ namespace WantedExt.Biology.Epidemiology.AlternativeFoodInvasionThresholdWanted
 
 open Filter Set Topology
 
-/-- The parameters of the diseased prey–predator system with alternative food. -/
+/-- The parameters of the diseased prey–predator system with alternative food.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
 structure Params where
-  /-- Infection rate `γ`. -/
+  /-- Infection rate `γ`.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   γ : ℝ
-  /-- Predation rate `a` on susceptible prey. -/
+  /-- Predation rate `a` on susceptible prey.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   a : ℝ
-  /-- Saturation `b` of the Holling type II response. -/
+  /-- Saturation `b` of the Holling type II response.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   b : ℝ
-  /-- Ratio `α` of the handling times of alternative food and prey. -/
+  /-- Ratio `α` of the handling times of alternative food and prey.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   α : ℝ
-  /-- Biomass `ξ` of the alternative food. -/
+  /-- Biomass `ξ` of the alternative food.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   ξ : ℝ
-  /-- Predation rate `β` on infected prey. -/
+  /-- Predation rate `β` on infected prey.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   β : ℝ
-  /-- Death rate `d` of infected prey. -/
+  /-- Death rate `d` of infected prey.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   d : ℝ
-  /-- Conversion `ε` of susceptible prey and alternative food into predators. -/
+  /-- Conversion `ε` of susceptible prey and alternative food into predators.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   ε : ℝ
-  /-- Quality `c` of the alternative food. -/
+  /-- Quality `c` of the alternative food.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   c : ℝ
-  /-- Conversion `η` of infected prey into predators. -/
+  /-- Conversion `η` of infected prey into predators.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   η : ℝ
-  /-- Death rate `e` of predators. -/
+  /-- Death rate `e` of predators.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
   e : ℝ
 
 namespace Params
 
-/-- All parameters are positive. -/
+/-- All parameters are positive.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
 structure Admissible (P : Params) : Prop where
   γ_pos : 0 < P.γ
   a_pos : 0 < P.a
@@ -86,19 +112,27 @@ structure Admissible (P : Params) : Prop where
   η_pos : 0 < P.η
   e_pos : 0 < P.e
 
-/-- The vector field of the system on the state `x = (s, i, p)`. -/
+/-- The vector field of the system on the state `x = (s, i, p)`.
+
+Source: Sahoo and Poria (2013), system (2), <https://doi.org/10.1016/j.apm.2012.11.017>. -/
 noncomputable def field (P : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 0 * (1 - x 0) - P.γ * x 1 * x 0 - P.a * x 0 * x 2 / (1 + P.α * P.ξ + P.b * x 0),
     P.γ * x 1 * x 0 - P.β * x 1 * x 2 / (1 + P.α * P.ξ) - P.d * x 1,
     P.ε * (x 0 + P.c * P.ξ) * x 2 / (1 + P.α * P.ξ + P.b * x 0) +
       P.η * x 1 * x 2 / (1 + P.α * P.ξ) - P.e * x 2]
 
-/-- The nonnegative orthant `ℝ³₊`. -/
+/-- The nonnegative orthant `ℝ³₊`.
+
+Source: derived here from system (2) of Sahoo and Poria (2013),
+<https://doi.org/10.1016/j.apm.2012.11.017>; not a statement of the source. -/
 def Orthant : Set (Fin 3 → ℝ) := {x | ∀ i, 0 ≤ x i}
 
 /-- An equilibrium `x` of the system is **locally asymptotically stable** relative to the orthant:
 forward integral curves starting in the orthant close enough to `x` stay arbitrarily close to it and
-converge to it. -/
+converge to it.
+
+Source: derived here from system (2) of Sahoo and Poria (2013),
+<https://doi.org/10.1016/j.apm.2012.11.017>; not a statement of the source. -/
 def IsLocallyAsymptoticallyStable (P : Params) (x : Fin 3 → ℝ) : Prop :=
   (∀ r > 0, ∃ s > 0, ∀ y : ℝ → Fin 3 → ℝ,
     IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ Orthant → dist (y 0) x < s →
@@ -109,24 +143,36 @@ def IsLocallyAsymptoticallyStable (P : Params) (x : Fin 3 → ℝ) : Prop :=
 
 /-- An equilibrium `x` is **unstable** relative to the orthant: there is `r > 0` such that
 arbitrarily close points of the orthant start a solution segment, inside the orthant, that reaches
-distance at least `r` from `x`. -/
+distance at least `r` from `x`.
+
+Source: derived here from system (2) of Sahoo and Poria (2013),
+<https://doi.org/10.1016/j.apm.2012.11.017>; not a statement of the source. -/
 def IsUnstable (P : Params) (x : Fin 3 → ℝ) : Prop :=
   ∃ r > 0, ∀ s > 0, ∃ x₀ ∈ Orthant, dist x₀ x < s ∧
     ∃ T : ℝ, 0 ≤ T ∧ ∃ y : ℝ → Fin 3 → ℝ, y 0 = x₀ ∧
       (∀ t ∈ Icc 0 T, HasDerivAt y (P.field (y t)) t) ∧ (∀ t ∈ Icc 0 T, y t ∈ Orthant) ∧
       r ≤ dist (y T) x
 
-/-- The Jacobian matrix of the field at `x`. -/
+/-- The Jacobian matrix of the field at `x`.
+
+Source: Sahoo and Poria (2013), Theorem 3 (the Jacobian at a disease-free equilibrium),
+<https://doi.org/10.1016/j.apm.2012.11.017>. -/
 noncomputable def jacobian (P : Params) (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   LinearMap.toMatrix' (fderiv ℝ P.field x).toLinearMap
 
 /-- The `(s, p)` block of the Jacobian at `x`: the rows and columns of the susceptible prey and
-the predators. -/
+the predators.
+
+Source: derived here from system (2) of Sahoo and Poria (2013),
+<https://doi.org/10.1016/j.apm.2012.11.017>; not a statement of the source. -/
 noncomputable def spBlock (P : Params) (x : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c => P.jacobian x (![0, 2] r) (![0, 2] c)
 
 /-- The eigenvalue `a₂₂ = γ s̄ - β p̄ / (1 + α ξ) - d` of the Jacobian at a disease-free
-equilibrium `(s̄, 0, p̄)`, in the direction of the infected prey. -/
+equilibrium `(s̄, 0, p̄)`, in the direction of the infected prey.
+
+Source: derived here from system (2) of Sahoo and Poria (2013),
+<https://doi.org/10.1016/j.apm.2012.11.017>; not a statement of the source. -/
 noncomputable def infectedEigenvalue (P : Params) (x : Fin 3 → ℝ) : ℝ :=
   P.γ * x 0 - P.β * x 2 / (1 + P.α * P.ξ) - P.d
 
@@ -145,6 +191,17 @@ prey–predator system with alternative food, for positive parameters.
    `a₂₂ = γ s̄ - β p̄ / (1 + α ξ) - d`. The equilibrium is locally asymptotically stable if
    `a₂₂ < 0` and the `(s, p)` block of the Jacobian satisfies the Routh–Hurwitz conditions
    (negative trace, positive determinant), and unstable if `a₂₂ > 0`.
+
+What the source states and what is corrected here (Sahoo and Poria (2013), Theorems 1–3, as
+corrected on the page): the source does **not** prove item 1 with the added hypotheses `a ≥ ε` and
+`β ≥ η` (its Theorem 1 prints boundedness for all positive parameters, and its proof needs them).
+Its Theorem 2 prints the instability of the axial equilibrium under `γ > d` **and**
+`e < ε (1 + c ξ) / (1 + α ξ + b)`, whereas its proof gives either condition, as stated in item 2.
+Its Theorem 3 gives only a sufficient condition for stability, in terms of its coefficients
+`Θ₁, Θ₂, Θ₃`; the actual `Θ₃` is `-a₂₂ det` of the `(s, p)` block, while the paper prints
+`+ a₂₂ det`, so negative-determinant criteria would give a saddle. The criterion `det > 0` with
+`a₂₂ < 0` for stability and the two-sided instability for `a₂₂ > 0` are corrections stated on the
+page, not verbatim statements of the source.
 
 Source: Sahoo and Poria (2013), system (2) and Theorems 1–3, as stated on the page,
 <https://doi.org/10.1016/j.apm.2012.11.017>. -/
