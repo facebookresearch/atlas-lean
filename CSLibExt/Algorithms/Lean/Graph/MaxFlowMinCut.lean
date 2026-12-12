@@ -9,8 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Graph.EdmondsKarp
+public import MathlibExt.Combinatorics.EndpointMapMultigraph
+public import Mathlib.Data.Finset.Max
 public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
+import MathlibExt.Combinatorics.Graph.ArcNetwork
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -44,7 +48,8 @@ chapter 7, maximum flow) plans Ford-Fulkerson termination and Theorem 7.10 with 
 
 ## Cost model
 
-No new cost claim; `Graph/EdmondsKarp.lean` documents the algorithm's implementation-level cost.
+The terminal-cut section bounds the sum of assumed oracle charges, not elapsed time.
+`Graph/EdmondsKarp.lean` documents the implementation-level cost of the reference algorithm.
 -/
 
 @[expose] public section
@@ -213,5 +218,263 @@ theorem exists_nat_max_flow (capacity : Fin n → Fin n → ℕ) {source sink : 
         MFC.flowValue source g ≤ MFC.flowValue source (fun u v => (f u v : ℝ)) := by
   obtain ⟨hF, hmax, -⟩ := edmondsKarp_max_flow_min_cut capacity hst
   exact ⟨arcFlow (edmondsKarp capacity source sink), hF, hmax⟩
+
+/-! ### A set-terminal oracle and its batched cost model -/
+
+namespace TerminalCut
+
+variable {E : Type*} [Fintype E]
+
+/-- **Pair capacities of a weighted undirected multigraph.**
+Sum the weights of the labelled edges from $u$ to $v$ in both orientations. A loop contributes
+twice on the diagonal, which has no effect on cut capacities.
+
+Source: Li and Panigrahi, [§2, p. 7](https://arxiv.org/pdf/2111.02008v2#page=7),
+for weighted undirected cut boundaries. The symmetric matrix convention is used here. -/
+def capacity (a b : E → Fin n) (w : E → ℕ) (u v : Fin n) : ℕ :=
+  (∑ e, if a e = u ∧ b e = v then w e else 0) +
+    ∑ e, if b e = u ∧ a e = v then w e else 0
+
+private theorem capacity_cut (a b : E → Fin n) (w : E → ℕ) (S : Finset (Fin n)) :
+    MFC.cutCapacity (realCap (capacity a b w)) S =
+      ↑(∑ e ∈ EndpointMapMultigraph.cut a b S, w e) := by
+  classical
+  let W (e : E) : ℝ := w e
+  let agg (a b : E → Fin n) := MathlibExt.Combinatorics.Graph.ArcNetwork.aggregate a b W
+  have coe : realCap (capacity a b w) = fun u v ↦ agg a b u v + agg b a u v := by
+    funext u v
+    simp [realCap, capacity, agg, W, MathlibExt.Combinatorics.Graph.ArcNetwork.aggregate,
+      Finset.sum_filter, Nat.cast_ite]
+  have split : MFC.cutCapacity (fun u v ↦ agg a b u v + agg b a u v) S =
+      MFC.cutCapacity (agg a b) S + MFC.cutCapacity (agg b a) S := by
+    simp [MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity, Finset.sum_add_distrib]
+  rw [coe, split, MathlibExt.Combinatorics.Graph.ArcNetwork.cutCapacity_aggregate_eq_sum_leaving,
+    MathlibExt.Combinatorics.Graph.ArcNetwork.cutCapacity_aggregate_eq_sum_leaving]
+  simp only [EndpointMapMultigraph.cut, Finset.sum_filter, Nat.cast_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl; intro e _
+  by_cases ha : a e ∈ S <;> by_cases hb : b e ∈ S <;> simp [ha, hb, W]
+
+/-- **Contracting two terminal sets onto representatives.**
+Map vertices of $A$ to $s$, vertices of $B$ outside $A$ to $t$, and fix all others. When
+$A,B$ are disjoint and $s\in A$, $t\in B$, this contracts each set onto its representative
+without renumbering the vertices.
+
+Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+for terminal-group queries and contraction; the representative map is an implementation choice. -/
+def collapse (A B : Finset (Fin n)) (s t v : Fin n) : Fin n :=
+  if v ∈ A then s else if v ∈ B then t else v
+
+/-- **A set-terminal query from one source–sink cut query.**
+Collapse each nonempty terminal set onto one of its vertices, ask for a source–sink cut on
+the resulting undirected network, and pull the returned side back to the original graph.
+The vertex labels stay in place: unused labels in a contracted set become isolated.
+Parallel edges add and loops cannot cross a cut. Correctness requires disjoint terminals.
+
+Source: Li and Panigrahi, [Theorem 2.2 and proof, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+use maximum flow to cut between terminal groups. This executable realization is supplied here. -/
+def oracleWith (solve : (Fin n → Fin n → ℕ) → Fin n → Fin n → Finset (Fin n))
+    (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
+    (hA : A.Nonempty) (hB : B.Nonempty) : Finset (Fin n) :=
+  let s := A.min' hA
+  let t := B.min' hB
+  let q := collapse A B s t
+  let c := capacity (q ∘ a) (q ∘ b) w
+  let R := solve c s t
+  Finset.univ.filter (fun v ↦ q v ∈ R)
+
+/-- **Edmonds–Karp as a set-terminal maximum-flow oracle.**
+Use the residual source side of one Edmonds–Karp run on the contracted capacity matrix to
+answer a minimum-cut query between two nonempty disjoint sets of vertices.
+
+Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+for the set-terminal queries. This deterministic backend is an implementation choice. -/
+def oracle (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
+    (hA : A.Nonempty) (hB : B.Nonempty) : Finset (Fin n) :=
+  oracleWith (fun c s t ↦ residualCut c (edmondsKarp c s t) s) a b w A B hA hB
+
+/-- **A correct two-vertex cut oracle separates terminal sets optimally.**
+If the single contracted query returns a minimum source–sink cut, its pullback contains $A$,
+avoids $B$, and minimizes the total weight of the labelled boundary. Correctness on unrelated
+queries is unnecessary: in particular a randomized backend's success on this input suffices.
+Weights may be zero and need not satisfy a size bound for correctness.
+
+Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=8),
+for set-terminal minimum-cut queries. The labelled-edge implementation and its treatment of
+loops and zero weights are verified here. -/
+theorem oracleWith_spec (solve : (Fin n → Fin n → ℕ) → Fin n → Fin n → Finset (Fin n))
+    (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
+    (hA : A.Nonempty) (hB : B.Nonempty) (hdis : Disjoint A B) :
+    let s := A.min' hA
+    let t := B.min' hB
+    let q := collapse A B s t
+    let c := capacity (q ∘ a) (q ∘ b) w
+    let R := solve c s t
+    MFC.IsSTCut s t R →
+      (∀ Y, MFC.IsSTCut s t Y → MFC.cutCapacity (realCap c) R ≤ MFC.cutCapacity (realCap c) Y) →
+    let X := oracleWith solve a b w A B hA hB
+    A ⊆ X ∧ Disjoint X B ∧ ∀ Y : Finset (Fin n), A ⊆ Y → Disjoint Y B →
+      ∑ e ∈ EndpointMapMultigraph.cut a b X, w e ≤ ∑ e ∈ EndpointMapMultigraph.cut a b Y, w e := by
+  classical
+  intro s t q c R hr least
+  have hs : s ∈ A := A.min'_mem hA
+  have ht : t ∈ B := B.min'_mem hB
+  have pull (v : Fin n) : v ∈ oracleWith solve a b w A B hA hB ↔ q v ∈ R := by
+    simp [oracleWith, q, s, t, R, c]
+  refine ⟨fun v hv ↦ (pull v).2 (by simpa [q, collapse, hv] using hr.1), ?_, ?_⟩
+  · apply Finset.disjoint_right.mpr
+    intro v hv hx
+    have h := (pull v).1 hx
+    exact hr.2 (by simpa [q, collapse, hv, Finset.disjoint_right.mp hdis hv] using h)
+  · intro Y hAY hYB
+    have fixed (v : Fin n) : q v ∈ Y ↔ v ∈ Y := by
+      by_cases ha : v ∈ A
+      · simp [q, collapse, ha, hAY hs, hAY ha]
+      · by_cases hb : v ∈ B <;> simp_all [q, collapse, Finset.disjoint_right.mp hYB]
+    have cuts (Z X : Finset (Fin n)) (hz : ∀ v, q v ∈ Z ↔ v ∈ X) :
+        EndpointMapMultigraph.cut (q ∘ a) (q ∘ b) Z = EndpointMapMultigraph.cut a b X := by
+      ext e; simp only [EndpointMapMultigraph.mem_cut, Function.comp_apply, hz]
+    have h := least Y ⟨hAY hs, Finset.disjoint_right.mp hYB ht⟩
+    change MFC.cutCapacity (realCap c) R ≤ MFC.cutCapacity (realCap c) Y at h
+    dsimp only [c] at h
+    rw [capacity_cut, capacity_cut, cuts R _ (fun v ↦ (pull v).symm),
+      cuts Y _ fixed] at h
+    exact_mod_cast h
+
+/-- **Edmonds–Karp minimizes the original terminal-separating boundary weight.**
+For disjoint nonempty terminal sets the concrete oracle returns a separating side no heavier
+than any competing separating side, counting all original labelled edges.
+
+Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+for minimum cuts between terminal groups; this implementation uses the Edmonds–Karp theorem. -/
+theorem oracle_spec (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
+    (hA : A.Nonempty) (hB : B.Nonempty) (hdis : Disjoint A B) :
+    let X := oracle a b w A B hA hB
+    A ⊆ X ∧ Disjoint X B ∧ ∀ Y : Finset (Fin n), A ⊆ Y → Disjoint Y B →
+      ∑ e ∈ EndpointMapMultigraph.cut a b X, w e ≤ ∑ e ∈ EndpointMapMultigraph.cut a b Y, w e := by
+  have ne : A.min' hA ≠ B.min' hB := fun eq ↦
+    Finset.disjoint_left.mp hdis (A.min'_mem hA) (eq ▸ B.min'_mem hB)
+  exact oracleWith_spec _ a b w A B hA hB hdis (isSTCut_residualCut _ ne)
+    (fun _ hY ↦ cutCapacity_residualCut_le _ ne hY)
+
+/-- **Cost model for batches of maximum-flow calls.**
+The oracle time $F(n,m)$ dominates the number of edges, is superadditive jointly in vertices
+and edges, and grows by a bounded factor under each fixed positive integral dilation. Thus
+constant factors in the total size of a batch need not be one. These are cost hypotheses on
+a chosen backend, not running-time claims for the reference Edmonds–Karp algorithm.
+
+Source: Li and Panigrahi, [Theorem 2.2 and proof, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+for counting calls on graphs of bounded total size. The explicit cost axioms here model that
+accounting; no particular algorithm is asserted to meet them. -/
+structure CallCost where
+  /-- Running-time bound on a query with the given vertex and edge counts. -/
+  work : ℕ → ℕ → ℕ
+  /-- Reading the edges is covered by the time bound. -/
+  read_edges : ∀ n m, m ≤ work n m
+  /-- The costs of two queries fit in the cost at their combined size. -/
+  combine : ∀ n m v e, work n m + work v e ≤ work (n + v) (m + e)
+  /-- A constant dilation of both size coordinates costs at most a constant factor. -/
+  scale : ∀ c : ℕ, 1 ≤ c → ∃ K : ℕ, ∀ n m, work (c * n) (c * m) ≤ K * work n m
+
+private theorem cost_mono (F : CallCost) {a b n m : ℕ} (ha : a ≤ n) (hb : b ≤ m) :
+    F.work a b ≤ F.work n m := by
+  have h := F.combine a b (n - a) (m - b)
+  rw [Nat.add_sub_of_le ha, Nat.add_sub_of_le hb] at h
+  omega
+
+private theorem one_batch (F : CallCost) (calls : List (ℕ × ℕ)) :
+    (calls.map (fun p ↦ F.work p.1 p.2)).sum ≤
+      F.work (calls.map Prod.fst).sum (calls.map Prod.snd).sum := by
+  induction calls with
+  | nil => simp
+  | cons p ps ih =>
+    simp only [List.map_cons, List.sum_cons]
+    exact (Nat.add_le_add_left ih _).trans (F.combine ..)
+
+/-- **Total oracle time for size-bounded batches of maximum-flow queries.**
+For each fixed positive size multiplier $c$ there is a constant $K$, independent of the
+input and batch count, such that $k$ batches cost at most $K k F(n,m)$ whenever each has at
+most $cn$ vertices and $cm$ edges in total. The bound is on the sum over all individual
+queries, not their maximum. This sum also covers a linear pass over their edges. Empty
+batches and an empty schedule are allowed.
+
+Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 8–9](https://arxiv.org/pdf/2111.02008v2#page=9),
+for batching disjoint isolating-cut instances. This inequality for arbitrary query sizes and
+superadditive cost is derived here; it is independent of which flow algorithm is used. -/
+theorem batched_oracle_time (F : CallCost) (c : ℕ) (hc : 1 ≤ c) :
+    ∃ K : ℕ, ∀ {k n m : ℕ} (calls : Fin k → List (ℕ × ℕ)),
+      (∀ i, ((calls i).map Prod.fst).sum ≤ c * n) →
+      (∀ i, ((calls i).map Prod.snd).sum ≤ c * m) →
+      let time := ∑ i, ((calls i).map (fun p ↦ F.work p.1 p.2)).sum
+      (∑ i, ((calls i).map Prod.snd).sum) ≤ time ∧ time ≤ k * (K * F.work n m) := by
+  obtain ⟨K, hK⟩ := F.scale c hc
+  refine ⟨K, fun {k n m} calls hn hm ↦ ⟨Finset.sum_le_sum (fun i _ ↦ ?_), ?_⟩⟩
+  · induction calls i with
+    | nil => simp
+    | cons p ps ih => exact Nat.add_le_add (F.read_edges ..) ih
+  · calc
+      _ ≤ ∑ _i : Fin k, K * F.work n m := Finset.sum_le_sum fun i _ ↦
+        (one_batch F (calls i)).trans ((cost_mono F (hn i) (hm i)).trans (hK n m))
+      _ = _ := by simp
+
+/-- **An undirected maximum-flow oracle query with two terminal sets.**
+The $m$ edge labels specify pairs of endpoints among $n$ vertices and natural weights. The
+source and sink terminal groups are nonempty and disjoint. Zero weights are allowed; in
+particular, positive polynomially bounded weights are a special case.
+
+Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+for undirected terminal-group queries. The labels and record layout are used here. -/
+structure Query where
+  /-- Number of vertices in this call. -/
+  n : ℕ
+  /-- Number of labelled edges in this call. -/
+  m : ℕ
+  /-- First endpoint of each undirected edge. -/
+  left : Fin m → Fin n
+  /-- Second endpoint of each undirected edge. -/
+  right : Fin m → Fin n
+  /-- Weight of each original labelled edge. -/
+  weight : Fin m → ℕ
+  /-- Vertices that must lie on the returned side. -/
+  sources : Finset (Fin n)
+  /-- Vertices that must lie outside the returned side. -/
+  sinks : Finset (Fin n)
+  sources_nonempty : sources.Nonempty
+  sinks_nonempty : sinks.Nonempty
+  disjoint : Disjoint sources sinks
+
+/-- **Maximum-flow oracles and the max-flow call model for cut problems.**
+Consider $k$ batches of weighted undirected graph queries with nonempty disjoint terminal
+groups. Every returned source side separates the groups and minimizes original boundary
+weight. If each batch totals at most $cn$ vertices and $cm$ edges, the sum of the individual
+oracle charges is at most $KkF(n,m)$, with $K$ depending only on $c$ and the cost model.
+Here $c$ is a fixed positive integer, $F$ dominates edge count, is jointly superadditive,
+and has bounded cost at fixed
+dilations. The bound counts oracle charges, not the elapsed time of the reference solver.
+
+Source: Li and Panigrahi, [Theorem 2.2 and its batching argument, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+for the terminal queries and bounded aggregate sizes. The abstract cost inequality is proved
+here; neither a near-linear execution time nor a probability of success is asserted. -/
+theorem batched_terminal_cuts (F : CallCost) (c : ℕ) (hc : 1 ≤ c) :
+    ∃ K : ℕ, ∀ {k n m : ℕ} (batch : Fin k → List Query),
+      (∀ i, ((batch i).map Query.n).sum ≤ c * n) →
+      (∀ i, ((batch i).map Query.m).sum ≤ c * m) →
+      (∀ i, ∀ Q ∈ batch i,
+        let X := oracle Q.left Q.right Q.weight Q.sources Q.sinks
+          Q.sources_nonempty Q.sinks_nonempty
+        Q.sources ⊆ X ∧ Disjoint X Q.sinks ∧ ∀ Y, Q.sources ⊆ Y → Disjoint Y Q.sinks →
+          ∑ e ∈ EndpointMapMultigraph.cut Q.left Q.right X, Q.weight e ≤
+            ∑ e ∈ EndpointMapMultigraph.cut Q.left Q.right Y, Q.weight e) ∧
+      (∑ i, ((batch i).map (fun Q ↦ F.work Q.n Q.m)).sum) ≤ k * (K * F.work n m) := by
+  obtain ⟨K, hK⟩ := batched_oracle_time F c hc
+  refine ⟨K, fun {k n m} batch hn hm ↦ ⟨fun _ Q _ ↦ ?_, ?_⟩⟩
+  · exact oracle_spec Q.left Q.right Q.weight Q.sources Q.sinks Q.sources_nonempty
+      Q.sinks_nonempty Q.disjoint
+  · let sizes i := (batch i).map (fun Q ↦ (Q.n, Q.m))
+    have h := hK sizes (n := n) (m := m)
+      (by simpa [sizes, List.map_map, Function.comp_def] using hn)
+      (by simpa [sizes, List.map_map, Function.comp_def] using hm)
+    simpa [sizes, List.map_map, Function.comp_def] using h.2
+
+end TerminalCut
 
 end Cslib.Algorithms.Lean.Graph.MaxFlowMinCut
