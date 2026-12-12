@@ -21,13 +21,12 @@ law $q(x)=2^{-\ell(x)}/Z$. The mean length under $p$ is the entropy of $p$ in bi
 $D(p\Vert q)/\ln 2-\log_2 Z$. When the Kraft sum equals one, the excess length is precisely
 the divergence in bits; zero source masses need no exception.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, online
-Version 7.2 of March 28, 2005, §5.3, (5.14)–(5.18), p. 97, and §5.4, (5.23), p. 98.
-<https://www.inference.org.uk/itprnn/book.pdf>
-
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §10.3, proof of Theorem 10.10, p. 209, for the normalized Kraft identity
-under Kraft's inequality. The algebraic identity here also applies to arbitrary finite lengths.
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §10.3, proof of Theorem 10.10, p. 209,
+normalizes the weights of a code satisfying Kraft’s inequality and expresses bit redundancy by
+divergence and the log normalizer. The identity for arbitrary finite lengths, with KL in nats
+converted to bits, and its proof here are this formalization’s own.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem kraft_redundancy_identity {A : Type*} [Fintype A] [MeasurableSpace A]
     [MeasurableSingletonClass A] (p : PMF A) (l : A → ℕ) :

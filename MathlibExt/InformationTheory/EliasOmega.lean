@@ -17,8 +17,12 @@ public import Mathlib.Data.PNat.Basic
 /-!
 # Elias omega coding
 
-Reference: D. J. C. MacKay, [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Chapter 7, Algorithm 7.4, pp. 135–136.
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). L. Allison, A. Konagurthu and D. Schmidt, *On Universal Codes for
+Integers: Wallace Tree, Elias Omega and Variations*, arXiv:1906.05004v1 (June 12, 2019),
+§II.B, describes recursive binary length sections in an equal-length variant that encodes one
+by a one bit. The terminal-zero convention, formal statements and proofs here are this
+formalization’s own. <https://arxiv.org/pdf/1906.05004>
 -/
 
 @[expose] public section
@@ -29,10 +33,9 @@ namespace MathlibExt.InformationTheory.EliasOmega
 $n$ to the blocks for $\lfloor\log_2 n\rfloor$; for $n=1$ there are no blocks, with the same
 empty-list convention at $n=0$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4; the empty block list at $n=0$ is this definition's convention. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The definition and the zero-input convention here are this
+formalization’s own. -/
 def blocks (n : ℕ) : List Bool :=
   if _h : 2 ≤ n then blocks (Nat.log 2 n) ++ true :: Nat.toBitsBE (Nat.log 2 n) n else []
 termination_by n
@@ -42,10 +45,9 @@ decreasing_by exact Nat.log_lt_self _ (by omega)
 length-prefixed binary blocks followed by a zero bit. In particular, $1$ is encoded by the
 single zero bit.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The positive-integer encoder defined here is this formalization’s
+own. -/
 def encode (n : ℕ+) : List Bool := blocks n ++ [false]
 
 private inductive Reads : ℕ → List Bool → ℕ → List Bool → Prop where
@@ -93,10 +95,9 @@ private theorem parse_blocks (k : ℕ) (hk : k ≠ 0) {tail n s} (h : Reads k ta
 /-- **Prefix-freeness of Elias omega coding.** No positive integer's codeword is a prefix of the
 codeword of a different positive integer.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4, which presents the code as self-delimiting. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The statement and proof of prefix-freeness here are this
+formalization’s own. -/
 theorem prefixFree : IsPrefixFree encode := by
   rintro a b hne ⟨extra, he⟩
   have ha := parse_blocks a a.ne_zero (Reads.stop (a : ℕ) extra)
@@ -122,10 +123,9 @@ private theorem blocks_length_linear (n : ℕ) : (blocks n).length ≤ 3 * n := 
 /-- **Length overhead of Elias omega coding.** As $n$ tends to infinity, its codeword length
 is $\log_2 n+O(\log_2\log_2 n)$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, Chapter 7, Algorithm
-7.4, for the encoder; the length bound is proved here. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The statement and proof of the asymptotic length bound here are this
+formalization’s own. -/
 theorem length_sub_log_isBigO :
     (fun n : ℕ+ ↦ ((encode n).length : ℝ) - Real.logb 2 n) =O[Filter.atTop]
       (fun n : ℕ+ ↦ Real.logb 2 (Real.logb 2 n)) := by

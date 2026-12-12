@@ -31,9 +31,12 @@ open scoped ENNReal
 On the Boolean alphabet, replacing an input letter $x$ uniformly by a different letter gives
 the point mass at its complement.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §6.5, Exercise 6.1, pp. 128–129 (binary specialization). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §6.5, Exercise 6.1, pp. 128–129, asks for the reduction from
+$p\le1/2$ to $p\prime>1/2$, retaining deterministic polynomial-time decoding. This diagnostic
+verifies that different-letter replacement on two letters is the deterministic bit flip; it
+does not establish a time bound. -/
 theorem binary_flip (x : Bool) : replace (by decide) x = PMF.pure (!x) := by
   apply PMF.ext
   intro y

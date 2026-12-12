@@ -19,10 +19,8 @@ law. Among functions of $Y$, let $b$ minimize the expected fraction $p_b$ of bit
 to $E(I)$, with any binary word of length $n$ allowed as output, and let $g$ minimize the message
 error probability $p_B=\Pr[g(Y)\ne I]$. Then $d p_B/(2n)\le p_b\le p_B$.
 
-Source: D. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003), online Version 7.2 of March 28, 2005, §13.13, Theorem 13.1, p. 221,
-equation (13.39), for binary linear codes and equiprobable codewords. The finite-code, arbitrary-prior version is proved here.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The bit-error and block-error comparison is proved here. -/
 public theorem optimal_bitwise_vs_block {M Y : Type*} [Fintype M] [Nonempty M] [Fintype Y]
     [DecidableEq M] {n d : ℕ} (hn : 0 < n) (E : M → Fin n → Bool)
     (hd : ∀ i j, i ≠ j → d ≤ hammingDist (E i) (E j)) (p : PMF (M × Y))

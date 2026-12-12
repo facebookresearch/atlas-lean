@@ -244,8 +244,12 @@ $D$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, §14.3, Lemma 14.3.1 and Algorithm 14.3.1, for finite alphabets;
-the version in which only the positions are finite is proved here. -/
+draft dated August 26, 2025, §14.3.1, Algorithm 14.3.1 and Lemma 14.3.1, pp. 293–295.
+For a received word within $Dd/2$ (strictly) of a transmitted concatenated codeword, the
+book proves the independent-erasure bound $\mathbb E[2e+s]<D$. Here the independent
+integer thresholds realize those erasure probabilities exactly; the proof needs only finite
+positions, an arbitrary reference outer word, inner separation and supplied nearest symbols,
+not membership in an outer code. -/
 theorem independent_expected_cost_lt
     (hsep : ∀ a b, a ≠ b → d ≤ hammingDist (encI a) (encI b))
     (hML : ∀ i a, hammingDist (encI (tentative i)) (received i) ≤
@@ -379,9 +383,12 @@ $Dd/2$ physical symbol errors.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-draft dated August 26, 2025, §14.3, Lemmas 14.3.1–14.3.2 and Algorithm 14.3.3, for finite
-alphabets; the statement for arbitrary symbol alphabets with the specified decoders is
-proved here. -/
+draft dated August 26, 2025, §14.3, pp. 293–297. Lemmas 14.3.1–14.3.2 bound expected
+error-and-erasure cost; Algorithm 14.3.3 tries the breakpoints and minimizes re-encoded
+distance. The book presents the strict half-design-distance guarantee for finite-field
+component codes with inner MLD and efficient outer decoding. Here the proof uses arbitrary
+encodings with distance lower bounds and supplied decoders satisfying the stated contracts;
+it makes no linearity, alphabet-finiteness or running-time claim. -/
 theorem decode_eq (encO : M → Fin N → A) (encI : A → Fin n → F) (inner : (Fin n → F) → A)
     (outer : (Fin N → Option A) → M) (hI : ∀ a b, a ≠ b → d ≤ hammingDist (encI a) (encI b))
     (hO : ∀ a b, a ≠ b → D ≤ hammingDist (encO a) (encO b))

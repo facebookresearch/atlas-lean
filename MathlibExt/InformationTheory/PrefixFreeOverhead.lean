@@ -22,9 +22,10 @@ throughout that layer, its contribution to the Kraft sum is at least $2^{-b(k)}$
 over distinct layers are summable. When $b(k)=\lfloor\log_2(k+1)\rfloor+C$ for a fixed natural
 number $C$, each lower bound is at least $2^{-C}/(k+1)$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-We require injectivity for an encoding. A prefix-free range alone does not ensure it.
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here from the Kraft sum for
+prefix-free codes in Mathlib and the divergence of the harmonic series. No asymptotic optimality of
+an encoding is asserted.
 -/
 
 public section
@@ -48,9 +49,9 @@ distinct output words are related by prefix. Let $b:\mathbb N\to\mathbb N$ and $
 If every input of every length $k\ge N$ has output length at most $k+b(k)$, then the real series
 $\sum_{k\ge0}2^{-b(k)}$ converges. The length bound is pointwise, not an average over inputs.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-This general budget criterion is a strengthening used to prove the logarithmic obstruction. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here by grouping the Kraft sum for
+the injective code by input length. -/
 theorem summable_of_prefixFree_overhead {E : List Bool → List Bool} (hinj : Function.Injective E)
     (hpf : IsPrefixFree (Set.range E)) (b : ℕ → ℕ) (N : ℕ)
     (hlen : ∀ w, N ≤ w.length → (E w).length ≤ w.length + b w.length) :
@@ -79,9 +80,9 @@ related by prefix. For any natural numbers $N$ and $C$, some input of length $k\
 longer than $k+\lfloor\log_2(k+1)\rfloor+C$. The witness is a worst-case input; no source
 probabilities are assumed.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-The coefficient-one bound with arbitrary additive slack is stronger than the exercise. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here: the preceding summability
+condition rules out this eventual bound for every fixed additive constant. -/
 theorem exists_length_gt_add_log_add_const {E : List Bool → List Bool}
     (hinj : Function.Injective E) (hpf : IsPrefixFree (Set.range E)) (N C : ℕ) :
     ∃ w, N ≤ w.length ∧ w.length + Nat.log 2 (w.length + 1) + C < (E w).length := by
@@ -104,10 +105,9 @@ binary inputs, including the empty word, injectively to binary words such that n
 codeword is a prefix of another. For every natural threshold $N$, there is an input of positive
 length $k\ge N$ whose encoded length exceeds $k+0.9\log_2 k$. This is a worst-case statement.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.11(c), p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>.
-Injectivity makes explicit the lossless meaning of encoding; prefix-freeness of the image
-without injectivity would not imply this conclusion. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here from the coefficient-one
+obstruction; the displayed logarithm is base two and the conclusion is a worst-case lower bound. -/
 theorem exists_length_gt_add_nine_tenths_log {E : List Bool → List Bool}
     (hinj : Function.Injective E) (hpf : IsPrefixFree (Set.range E)) (N : ℕ) :
     ∃ w, N ≤ w.length ∧ 0 < w.length ∧
