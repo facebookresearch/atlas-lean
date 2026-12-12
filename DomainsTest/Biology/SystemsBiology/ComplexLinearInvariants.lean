@@ -49,7 +49,7 @@ private theorem rateMatrix_eq : pfkRateMatrix (fun i => if i = 18 then 2 else 1)
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [rateMatrix, pfkRateMatrix]
 
-private abbrev monomials := pfkMonomials
+private noncomputable abbrev monomials := pfkMonomials
 
 private noncomputable def state (s p : ℝ) : Fin 8 → ℝ :=
   ![p, s, 2 * s * (p + 5), s * p * (p + 4), (4 * p + 10) * s + 6 * p + 20,

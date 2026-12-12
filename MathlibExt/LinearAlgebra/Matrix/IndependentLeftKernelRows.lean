@@ -32,7 +32,7 @@ theorem independent_leftKernel_rows_of_minor {K U V : Type*} [Field K] [Fintype 
   constructor
   · apply vecMul_injective_iff.mp
     intro x y h
-    simpa only [vecMul_fromCols, vecMul_one] using
+    simpa only [vecMul_fromCols, vecMul_one, Sum.elim_inr] using
       congrArg (fun z : U ⊕ V → K => fun i : V => z (Sum.inr i)) h
   · have h := A.isUnit_iff_isUnit_det.mp (linearIndependent_row_iff_isUnit.mp hA)
     rw [fromCols_mul_fromRows, Matrix.neg_mul, A.nonsing_inv_mul_cancel_right D h, Matrix.one_mul,
