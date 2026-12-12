@@ -104,4 +104,13 @@ example : score ordinary lastMatch = nwScore ordinary.subst ordinary.gap [true] 
     (by simp [lastMatch, IsAlignment]) (by simp [lastMatch, IsAlignment]) (by decide)
   exact h.2 (by decide)
 
+-- The page-level theorem packages the child-count guarantee with the exact search result.
+example : start.children.length ≤ 3 ∧
+    IsAlignment (align ordinary [false] [true]) [false] [true] ∧
+    score ordinary (align ordinary [false] [true]) =
+      nwScore ordinary.subst ordinary.gap [false] [true] := by
+  have h := fitness_bounds_and_safe_pruning ordinary (by decide) (by decide) (by decide)
+    [false] [true]
+  exact ⟨h.2.1 start, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2⟩
+
 end Cslib.Bioinformatics.Alignment.BranchAndBoundAlignmentBoundsTest
