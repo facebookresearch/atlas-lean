@@ -14,6 +14,7 @@ variables.
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md)
 - [Lexicographic order and final segments of variables](lex-le-vanish.md)
 - [Elimination Theorem](elimination.md)
+- [Toric fiber products](toric-fiber-products/README.md)
 - [Monomial order](monomial-order.md)
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
