@@ -1,7 +1,7 @@
 # Initial ideals of determinantal ideals
 
 - [Row-graded matrix of linear forms](conca-matrix.md)
-- [Forest patterns in symmetric determinantal ideals](forest-patterns-in-symmetric-determinantal-ideals/README.md)
+- [Forest patterns and symmetric minors](forest-patterns-and-symmetric-minors/README.md)
 - [Ideal of 2-minors of a matrix](two-minors-ideal.md)
 - [Initial ideal for a monomial order](initial-ideal.md)
 - [Square-free monomial ideal in the row grading](is-row-squarefree.md)
