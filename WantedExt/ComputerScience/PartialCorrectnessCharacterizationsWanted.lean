@@ -17,26 +17,27 @@ public import Mathlib.Basic.Rel
 
 namespace Cslib.IMP
 
-/-- **Strongest postcondition of an IMP command.** The relational image of `P` under
-`Denote c`, containing exactly the terminating final states reachable from `P`. -/
-def sp (c : Cmd) (P : Assertion) : Assertion :=
-  fun final => final ∈
-    SetRel.image {pair : State × State | Denote c pair.1 pair.2} {state | P state}
-
-/-- Forward and backward characterizations of partial correctness:
-`sp c P` entails `Q` iff `{P} c {Q}` is valid, which holds iff `P` entails `wlp c Q`.
-Moreover, `sp c P` is itself a valid postcondition and entails every valid postcondition
-for `P` and `c`. Entailment is inclusion of the corresponding sets of states.
+/-- Forward and backward characterizations of partial correctness: the strongest
+postcondition of `P` for `c`, the relational image of `P` under `Denote c`, entails `Q` iff
+`{P} c {Q}` is valid, which holds iff `P` entails `wlp c Q`. Moreover, this image is itself
+a valid postcondition and entails every valid postcondition for `P` and `c`. Entailment is
+inclusion of the corresponding sets of states.
 By `Denote.iff_bigStep`, the image concerns terminating final states, not intermediate
 configurations of a diverging run. Neither validity nor `wlp` asserts termination.
 
 Source: Frank Pfenning, *Weakest Preconditions and Strongest Postconditions*,
 CMU 15-414, lecture 11 (2022), §§2–3 and 5–6. -/
 theorem_wanted valid_iff_sp_wlp (c : Cmd) (P Q : Assertion) :
-    ((sp c P).Entails Q ↔ Valid P c Q) ∧
+    (Assertion.Entails
+        (fun t => t ∈ SetRel.image {pair : State × State | Denote c pair.1 pair.2} {s | P s})
+        Q ↔ Valid P c Q) ∧
       (Valid P c Q ↔ P.Entails (wlp c Q)) ∧
-      Valid P c (sp c P) ∧
-      (∀ Q' : Assertion, Valid P c Q' → (sp c P).Entails Q')
+      Valid P c
+        (fun t => t ∈ SetRel.image {pair : State × State | Denote c pair.1 pair.2} {s | P s}) ∧
+      (∀ Q' : Assertion, Valid P c Q' →
+        Assertion.Entails
+          (fun t => t ∈ SetRel.image {pair : State × State | Denote c pair.1 pair.2} {s | P s})
+          Q')
 
 end Cslib.IMP
 
