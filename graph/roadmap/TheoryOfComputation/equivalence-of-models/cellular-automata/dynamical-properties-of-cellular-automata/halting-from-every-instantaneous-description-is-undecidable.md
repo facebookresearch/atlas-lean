@@ -16,4 +16,4 @@ It is undecidable in general whether a Turing machine halts when started from ev
 
 ## Sources
 
-- Karel Culik II and Sheng Yu, "Undecidability of CA classification schemes", *Complex Systems* 2(2), pp. 177–190, 1988; read in the open-access copy published by the journal ([PDF](https://wpmedia.wolfram.com/sites/13/2018/02/02-2-2.pdf)): Corollary 2 and its proof (p. 184), the construction of $M$ from a cellular automaton in Appendix A (pp. 188–189), the model of Turing machine in the proof of Theorem 5 (p. 183) and the definition of an ID in the proof of Theorem 8 (p. 185).
+- Karel Culik II and Sheng Yu, "Undecidability of CA classification schemes", *Complex Systems* 2(2), pp. 177–190, 1988; read in the open-access copy published by the journal ([PDF](https://wpmedia.wolfram.com/sites/13/2018/02/02-2-2.pdf)): Corollary 2 and its proof (p. 184), the construction of $M$ from a cellular automaton in Appendix A (pp. 188–189), the model of Turing machine in the proof of Theorem 5 (p. 183), the definition of an ID in the proof of Theorem 8 (p. 185), and the one-way model and reference for IDs in the proof of Theorem 12 (pp. 186–187).
