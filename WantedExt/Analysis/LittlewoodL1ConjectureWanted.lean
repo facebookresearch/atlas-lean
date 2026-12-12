@@ -21,7 +21,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.LittlewoodL1ConjectureWanted
 
-/-! Source record `AMR-022-4019` (Research Problems in Function Theory,
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-4019`), CC BY 4.0 (Research Problems in Function Theory,
 Problem 4.19). -/
 
 open scoped BigOperators in

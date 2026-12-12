@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -267,8 +267,9 @@ private theorem formallySmooth_of_maximalIdeal_eq_span_of_perfectField
   haveI := formallySmooth_of_maximalIdeal_eq_span_of_isSeparable_residueField K₀ 𝒪 u hu0 hu
   exact Algebra.FormallySmooth.comp K K₀ 𝒪
 
-/-- A finite-type normal domain of Krull dimension at most one over a
-perfect field is smooth over that field. -/
+/-- **Finite-type normal domains of dimension at most one over a perfect field are smooth.** A
+finite-type normal domain of Krull dimension at most one over a perfect field is smooth over that
+field. -/
 public theorem Algebra.Smooth.of_isIntegrallyClosed_of_krullDimLE_one_of_perfectField
     (k : Type u) [Field k] [PerfectField k] (B : Type v) [CommRing B]
     [IsDomain B] [Algebra k B]

@@ -295,6 +295,16 @@ private lemma internalVerticesBelow_mono {n k : Nat} {path : List (Fin n)}
   intro vertex hvertex
   exact Nat.lt_succ_of_lt (hpath vertex hvertex)
 
+/-- A member of the tail of a chain from `a` to `b` is either an internal vertex of the chain
+(a member of the tail with its last element dropped) or the end point `b`. -/
+private lemma mem_tail_dropLast_or_eq_last {α : Type*} {r : α → α → Prop} {l : List α}
+    {a b x : α} (hl : l.IsChainFromTo r a b) (hx : x ∈ l.tail) :
+    x ∈ l.tail.dropLast ∨ x = b := by
+  by_cases hxb : x = b
+  · exact Or.inr hxb
+  · refine Or.inl (List.mem_dropLast_of_mem_of_ne_getLast hx ?_)
+    simpa only [List.getLast_tail, hl.getLast_eq] using hxb
+
 private lemma internalVerticesBelow_append_tail {n k : Nat} {r : Fin n → Fin n → Prop}
     {i pivot j : Fin n}
     {left right : List (Fin n)}
@@ -323,15 +333,7 @@ private lemma internalVerticesBelow_append_tail {n k : Nat} {r : Fin n → Fin n
         · have hmem : vertex ∈ as ∨ vertex ∈ bs.dropLast := by
             simpa [List.dropLast_append, hbs] using hvertex
           rcases hmem with hmem | hmem
-          · cases as with
-            | nil => simp at hmem
-            | cons c cs =>
-              have hlast : (c :: cs).getLast (by simp) = pivot := hleft.getLast_eq
-              have hsplit : (c :: cs).dropLast ++ [pivot] = c :: cs :=
-                hlast ▸ List.dropLast_append_getLast (by simp)
-              rw [← hsplit] at hmem
-              simp only [List.mem_append, List.mem_singleton] at hmem
-              exact hmem.elim Or.inl (fun h => Or.inr (Or.inl h))
+          · exact (mem_tail_dropLast_or_eq_last hleft hmem).imp_right Or.inl
           · exact Or.inr (Or.inr hmem)
   rcases hcases with h | h | h
   · exact Nat.lt_succ_of_lt (hleftBelow vertex h)
@@ -356,17 +358,9 @@ private lemma exists_nodup_below {n k : Nat} {adjacency : Fin n → Fin n → Bo
       simp only [List.mem_cons] at hmember
       rcases hmember with hmember | hmember
       · exact Or.inr (Or.inl (hmember.trans hpath.head_eq))
-      · cases as with
-        | nil => simp at hmember
-        | cons b bs =>
-          have hlast : (b :: bs).getLast (by simp) = j := hpath.getLast_eq
-          have hsplit : (b :: bs).dropLast ++ [j] = b :: bs :=
-            hlast ▸ List.dropLast_append_getLast (by simp)
-          rw [← hsplit] at hmember
-          simp only [List.mem_append, List.mem_singleton] at hmember
-          rcases hmember with hmember | hmember
-          · exact Or.inl (hbelow vertex hmember)
-          · exact Or.inr (Or.inr hmember)
+      · rcases mem_tail_dropLast_or_eq_last hpath hmember with hmember | hmember
+        · exact Or.inl (hbelow vertex hmember)
+        · exact Or.inr (Or.inr hmember)
   have hchain : path.IsChain restricted := by
     apply List.isChain_iff_getElem.mpr
     intro index hindex
@@ -439,6 +433,27 @@ private lemma path_stage_zero_iff {n : Nat} (adjacency : Fin n → Fin n → Boo
         obtain ⟨hedge, rfl, rfl⟩ := List.isChainFromTo_pair_iff.mp hpath
         exact hedge
 
+/-- Let $k < n$, let `simple` be a list of vertices in `Fin n` without duplicates whose internal
+vertices (all but the first and the last) are all below $k + 1$, and let position
+`pivotIndex < simple.length` of `simple` hold the vertex $k$. Then the vertex at every
+position `index` with `0 < index`, `index + 1 < simple.length` and `index ≠ pivotIndex` is
+below $k$. -/
+private lemma getElem_val_lt_of_ne_pivot {n k : Nat} {hk : k < n} {simple : List (Fin n)}
+    (hnodup : simple.Nodup) (hbelow : FloydWarshall.InternalVerticesBelow (k + 1) simple)
+    {pivotIndex index : Nat} (hpivotIndex : pivotIndex < simple.length)
+    (hpivot : simple[pivotIndex] = ⟨k, hk⟩) (hpos : 0 < index)
+    (hindex : index + 1 < simple.length) (hne : index ≠ pivotIndex) :
+    simple[index].val < k := by
+  have hmember : simple[index] ∈ simple.tail.dropLast := by
+    refine List.mem_iff_getElem.mpr ⟨index - 1, by simp; omega, ?_⟩
+    simp only [List.getElem_dropLast, List.getElem_tail]
+    congr 1
+    omega
+  have hvalNe : simple[index].val ≠ k := fun heq =>
+    hne (hnodup.getElem_inj.mp ((Fin.ext heq).trans hpivot.symm))
+  have hlt := hbelow _ hmember
+  omega
+
 private lemma path_stage_succ_iff {n k : Nat} (hk : k < n)
     (adjacency : Fin n → Fin n → Bool) (i j : Fin n) :
     (∃ path, path.IsChainFromTo (fun a b => adjacency a b = true) i j ∧
@@ -476,20 +491,9 @@ private lemma path_stage_succ_iff {n k : Nat} (hk : k < n)
           simp only [List.length_dropLast, List.length_tail, List.length_take, left] at hindex
           omega
         simp only [List.getElem_dropLast, List.getElem_tail, left, List.getElem_take] at hget
-        have hglobalIndex : index < simple.tail.dropLast.length := by
-          simp only [List.length_dropLast, List.length_tail]
-          omega
-        have hglobalGet : simple.tail.dropLast[index] = vertex := by
-          simpa only [List.getElem_dropLast, List.getElem_tail] using hget
-        have hmember : vertex ∈ simple.tail.dropLast :=
-          hglobalGet ▸ List.getElem_mem hglobalIndex
-        have hne : vertex.val ≠ k := by
-          intro heq
-          have heq' : vertex = (⟨k, hk⟩ : Fin n) := Fin.ext heq
-          have hpositions := hnodup.getElem_inj.mp (hget.trans (heq'.trans hpivotGet.symm))
-          omega
-        have hlt := hsimpleBelow vertex hmember
-        omega
+        rw [← hget]
+        exact getElem_val_lt_of_ne_pivot hnodup hsimpleBelow hpivotIndex hpivotGet
+          (by omega) (by omega) (by omega)
       have hrightBelow : FloydWarshall.InternalVerticesBelow k right := by
         intro vertex hvertex
         obtain ⟨index, hindex, hget⟩ := List.getElem_of_mem hvertex
@@ -497,20 +501,9 @@ private lemma path_stage_succ_iff {n k : Nat} (hk : k < n)
           simp only [List.length_dropLast, List.length_tail, List.length_drop, right] at hindex
           omega
         simp only [List.getElem_dropLast, List.getElem_tail, right, List.getElem_drop] at hget
-        have hglobalIndex : pivotIndex + index < simple.tail.dropLast.length := by
-          simp only [List.length_dropLast, List.length_tail]
-          omega
-        have hglobalGet : simple.tail.dropLast[pivotIndex + index] = vertex := by
-          simpa only [List.getElem_dropLast, List.getElem_tail, Nat.add_assoc] using hget
-        have hmember : vertex ∈ simple.tail.dropLast :=
-          hglobalGet ▸ List.getElem_mem hglobalIndex
-        have hne : vertex.val ≠ k := by
-          intro heq
-          have heq' : vertex = (⟨k, hk⟩ : Fin n) := Fin.ext heq
-          have hpositions := hnodup.getElem_inj.mp (hget.trans (heq'.trans hpivotGet.symm))
-          omega
-        have hlt := hsimpleBelow vertex hmember
-        omega
+        rw [← hget]
+        exact getElem_val_lt_of_ne_pivot hnodup hsimpleBelow hpivotIndex hpivotGet
+          (by omega) (by omega) (by omega)
       exact Or.inr ⟨⟨left, hleft, hleftBelow⟩, ⟨right, hright, hrightBelow⟩⟩
     · left
       refine ⟨simple, hsimple, ?_⟩

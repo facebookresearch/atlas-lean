@@ -24,7 +24,7 @@ namespace MathlibExt.GraphTheory.RamseyFourCubicErdosProblem166Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #166, https://www.erdosproblems.com/166 (status
-PROVED). UnsolvedMath record UM-30006747 (`EP-166`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006747 (`EP-166`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `R(4, k)` is MathlibExt's `SimpleGraph.graphRamsey 4 k`, the least `N` such that every graph on `N`
 vertices contains `K_4` or its complement contains `K_k` (the set is nonempty by Ramsey's theorem);

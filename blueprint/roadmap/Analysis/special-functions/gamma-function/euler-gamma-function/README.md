@@ -1,4 +1,0 @@
-# Euler gamma function
-
-- [Lower bound for the Gamma function on half-integer vertical lines](exists-le-norm-gamma-int-add-half.md)
-- [Reciprocal Gamma bound on vertical strips](exists-norm-inv-gamma-le-exp-mul-abs-im.md)

@@ -19,6 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Nilpotent
+public import MathlibExt.GroupTheory.SchmidtSubgroup
 
 @[expose] public section
 
@@ -28,19 +29,12 @@ namespace MathlibExt.GroupTheory.SchmidtSubgroupsPrimeSubnormalKourovka18Problem
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.30 (A. F.
 Vasil'ev, T. I. Vasil'eva, V. N. Tyutyanov). UnsolvedMath record UM-00701459 (`KOU-18.30`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Schmidt (Shmidt) group is a finite non-nilpotent group all of whose proper subgroups are
 nilpotent; a Schmidt subgroup is a subgroup that is a Schmidt group. `ℙ`-subnormality is the
 reflexive-transitive closure of the relation `A ≤ B` with `|B : A|` prime, ending at `⊤`.
 -/
-
-/-- **Schmidt subgroup.** A subgroup $H$ of a group $G$ is a Schmidt subgroup when $H$ is not
-nilpotent but every proper subgroup of $H$ is nilpotent.
-
-Finiteness of $H$ is not part of this definition. -/
-def IsSchmidtSubgroup {G : Type} [Group G] (H : Subgroup G) : Prop :=
-  ¬ Group.IsNilpotent H ∧ ∀ K : Subgroup G, K < H → Group.IsNilpotent K
 
 /-- **$\mathbb{P}$-subnormal subgroup.** A subgroup $H$ of a group $G$ is $\mathbb{P}$-subnormal in
 $G$ when $H = G$ or there is a chain of subgroups $H = H_0 < H_1 < \cdots < H_n = G$ in which every
