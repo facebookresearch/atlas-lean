@@ -355,8 +355,9 @@ private theorem rule_codePhi {L : List (List Bool)} {R : PrefixTree} {σ : Equiv
   rw [hc1] at hr ⊢
   exact hS.comp hr
 
-/-- **`psi` is a right inverse in the model.** If `φ` sends `g` to the model generators, then
-`φ (psi f) = f` for every `f ∈ V`. -/
+/-- **`psi` is a right inverse in the model.** If `g` satisfies the relation families and `φ`
+sends `g` to the model generators, then `φ (psi f) = f` for every `f ∈ V`. This lemma is derived
+here. -/
 theorem map_psi {f : Equiv.Perm Cantor} (hf : f ∈ V) : φ (psi hg f) = f := by
   obtain ⟨n, hn⟩ := hf
   have hT := fine_full hn

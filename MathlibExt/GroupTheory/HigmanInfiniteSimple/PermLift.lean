@@ -362,7 +362,8 @@ private theorem naturality_swap (hg : g.Families) {k s : ℕ} (hs : s + 1 < k) (
 
 /-- **Naturality of splitting.** Splitting position `m` of a code with `k` leaves and then
 permuting the new positions by `dbl σ m` equals permuting by `σ` and then splitting position
-`σ m`: `E k (σ m) * S (k + 1) (dbl σ m) = S k σ * E k m`. -/
+`σ m`: `E k (σ m) * S (k + 1) (dbl σ m) = S k σ * E k m`, given the relation families
+`ThompsonV.Gens.Families`. This lemma is derived here. -/
 theorem naturality (hg : g.Families) {k : ℕ} (σ : Equiv.Perm (Fin k)) (m : Fin k) :
     g.E k (σ m) * g.S hg (k + 1) (dbl σ m) = g.S hg k σ * g.E k m := by
   obtain _ | n := k
