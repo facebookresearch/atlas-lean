@@ -1,4 +1,4 @@
-# The structural lemma for work-stealing deques
+# Structural lemma of the non-blocking work stealer
 
 Consider a [linearized execution of the non-blocking work stealer](linearized-execution-of-the-non-blocking-work-stealer.md) of Arora, Blumofe and Plaxton on a computation dag, with its enabling tree, in which each enabled node is joined to its designated parent, the node whose execution enabled it. At any state of the execution, let a process's deque contain nodes $v_1, \dots, v_k$ from bottom to top, let $v_0$ be its assigned node if it has one, and suppose none of these is the root, so each $v_i$ has a designated parent $u_i$. Then for each $i \ge 1$ for which $u_{i-1}$ is defined ($i \ge 1$ if there is an assigned node, $i \ge 2$ otherwise), $u_i$ is an ancestor of $u_{i-1}$ in the enabling tree, properly for $i \ge 2$, while $u_1 = u_0$ is allowed; equivalently the defined designated parents $u_k, \dots, u_1(, u_0)$ lie in this order on a root-to-leaf path.
 
