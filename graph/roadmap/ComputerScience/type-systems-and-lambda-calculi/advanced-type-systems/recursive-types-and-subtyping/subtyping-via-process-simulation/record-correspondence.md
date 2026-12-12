@@ -15,6 +15,7 @@ On the left $q$ simulates $p$; on the right $\leq$ is coinductive structural sub
 ## Proof depends on
 
 - [One step of a label-indexed BPA process](process-step.md)
+- [Continuation translation of concatenated BPA words](word-translation-concatenation.md)
 - [The empty terminal record is above every encoded process](empty-record-upper-bound.md)
 - [Only the empty word encodes a supertype of the empty terminal record](empty-record-lower-test.md)
 

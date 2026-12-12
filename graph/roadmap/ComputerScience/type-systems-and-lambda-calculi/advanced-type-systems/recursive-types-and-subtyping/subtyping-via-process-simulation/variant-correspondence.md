@@ -15,6 +15,7 @@ Here $q$ simulates $p$ and $\leq$ is structural subtyping. The simulated process
 ## Proof depends on
 
 - [One step of a label-indexed BPA process](process-step.md)
+- [Continuation translation of concatenated BPA words](word-translation-concatenation.md)
 
 ## Sources
 

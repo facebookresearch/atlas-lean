@@ -22,6 +22,7 @@ The equations below are the label-indexed form displayed in §2.3.1 of their pap
 ## Encoding a process as a type
 
 - [Continuation translation of a BPA word](word-translation.md)
+- [Continuation translation of concatenated BPA words](word-translation-concatenation.md)
 - [Record encoding with an empty terminal record](record-encoding.md)
 - [Record encoding with a fresh end marker](marked-record-encoding.md)
 - [Variant encoding of BPA alternatives](variant-encoding.md)

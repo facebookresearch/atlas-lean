@@ -15,6 +15,7 @@ Here $q$ simulates $p$ on the left, and the encoded words are compared by coindu
 ## Proof depends on
 
 - [One step of a label-indexed BPA process](process-step.md)
+- [Continuation translation of concatenated BPA words](word-translation-concatenation.md)
 
 ## Sources
 
