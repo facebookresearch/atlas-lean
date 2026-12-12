@@ -13,7 +13,7 @@ Aucher and Bolander encode the [halting problem for two-counter machines](../../
 
 ## From configurations to a planning task
 
-The appendix describes instruction actions built from three kinds of event model. Incrementing requires a choice between two diagrams according to parity; a jump replaces the chain for the instruction index. The designated event tests that index and, for a conditional instruction, whether the relevant register is zero.
+The appendix describes instruction actions built from three kinds of event model. Incrementing requires a choice between two diagrams according to parity; a jump uses the replacement event model for the instruction index. The designated event tests that index and, for a conditional instruction, whether the relevant register is zero.
 
 - [The two increment event models](increment-event-models.md)
 - [The decrement event model](decrement-event-model.md)
