@@ -82,6 +82,10 @@ theorem trace_inv_quadratic_convex {m p : ℕ} {A B : Matrix (Fin p) (Fin p) ℝ
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib, Matrix.mul_add, Matrix.mul_smul]
   apply Finset.sum_le_sum
   intro i _
+  have row : (a • (R * U) + b • (R * V)) i = a • (R * U) i + b • (R * V) i := by
+    funext j
+    simp only [Matrix.add_apply, Matrix.smul_apply, Pi.add_apply, Pi.smul_apply]
+  rw [row]
   simpa only [show 1 - a = b by linarith] using
     dotProduct_inv_mulVec_convex_comb_le A B hA hB ((R * U) i) ((R * V) i) a ha (by linarith)
 

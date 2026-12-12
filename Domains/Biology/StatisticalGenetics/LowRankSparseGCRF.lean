@@ -70,8 +70,8 @@ theorem marginalLaw (A : Matrix (Fin p) (Fin p) ℝ) (B : Matrix (Fin p) (Fin h)
     rw [invOf_eq_nonsing_inv]; exact (schurComplement_posDef hM).isUnit.invertible
   have hi := invOf_fromBlocks₂₂_eq A B Bᵀ D
   simp only [invOf_eq_nonsing_inv] at hi
-  have h11 : M⁻¹.toBlocks₁₁ = K⁻¹ := congrArg Matrix.toBlocks₁₁ hi
-  have h12 : M⁻¹.toBlocks₁₂ = -(K⁻¹ * B * D⁻¹) := congrArg Matrix.toBlocks₁₂ hi
+  have h11 : (M⁻¹).toBlocks₁₁ = K⁻¹ := congrArg Matrix.toBlocks₁₁ hi
+  have h12 : (M⁻¹).toBlocks₁₂ = -(K⁻¹ * B * D⁻¹) := congrArg Matrix.toBlocks₁₂ hi
   have hd : (D⁻¹)ᵀ = D⁻¹ := by
     simpa only [conjTranspose_eq_transpose_of_trivial] using hD.inv.isHermitian.eq
   have hc : P * M⁻¹ * Pᵀ = K⁻¹ := by
