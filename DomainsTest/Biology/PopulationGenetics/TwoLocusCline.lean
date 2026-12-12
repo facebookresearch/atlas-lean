@@ -34,10 +34,11 @@ private noncomputable def direction : Frequencies
   | (false, true) => 2
   | (false, false) => 3
 
--- Both one-allele modes receive the complement; its own mode alone loses that mass.
-example : linearReaction 2 4 2 5 (true, true) direction (true, false) = 7 ∧
-    linearReaction 2 4 2 5 (true, true) direction (false, true) = 7 ∧
-    linearReaction 2 4 2 5 (true, true) direction (false, false) = -51 := by
+-- Both neighbors receive the complement but have distinct selection terms; only the
+-- complement's own row loses mass to recombination.
+example : linearReaction 3 4 2 5 (true, true) direction (true, false) = 7 ∧
+    linearReaction 3 4 2 5 (true, true) direction (false, true) = 3 ∧
+    linearReaction 3 4 2 5 (true, true) direction (false, false) = -57 := by
   norm_num [linearReaction, contrast, score, opposite, direction]
 
 -- Divergent local effects do not make the complementary contrast another single-locus one.
