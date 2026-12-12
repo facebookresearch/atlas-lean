@@ -240,51 +240,39 @@ private theorem GTree.mem_pathLabels_here {L α : Type} [DecidableEq L] (O : Que
   rw [List.mem_ofFn]
   exact ⟨i, rfl⟩
 
+/-- Every element of `List.ofFn (snocEnv env a) ++ rest` lies in `List.ofFn env ++ a :: rest`:
+each entry of the extended environment `snocEnv env a` is an entry of `env` or the new entry `a`. -/
+private theorem mem_ofFn_snocEnv_append {L : Type} {n : Nat} (env : Fin n → L) (a : L)
+    (rest : List L) (w : L) (hw : w ∈ List.ofFn (snocEnv env a) ++ rest) :
+    w ∈ List.ofFn env ++ a :: rest := by
+  rw [List.ofFn_succ'] at hw
+  simpa using hw
+
 private theorem GTree.mem_pathLabels_mul {L α : Type} [DecidableEq L] (O : Query L → L)
     {n : Nat} (env : Fin n → L) (i j : Fin n) (k : GTree α (n + 1)) (w : L)
     (hw : w ∈ GTree.pathLabels O (snocEnv env (O (.inl (env i, env j)))) k) :
     w ∈ GTree.pathLabels O env (.mul i j k) := by
   simp only [GTree.pathLabels, GTree.answers_mul] at hw ⊢
-  rcases List.mem_append.mp hw with h1 | h2
-  · rw [List.mem_ofFn] at h1
-    obtain ⟨t, ht⟩ := h1
-    by_cases htn : (t : Nat) < n
-    · have hwt : w = env ⟨(t : Nat), htn⟩ := by
-        rw [← ht, snocEnv_pos _ _ _ htn]
-      rw [hwt]
-      apply List.mem_append_left
-      rw [List.mem_ofFn]
-      exact ⟨⟨(t : Nat), htn⟩, rfl⟩
-    · have hwt : w = O (.inl (env i, env j)) := by
-        rw [← ht, snocEnv_neg _ _ _ htn]
-      rw [hwt]
-      apply List.mem_append_right
-      exact List.mem_cons_self
-  · apply List.mem_append_right
-    exact List.mem_cons_of_mem _ h2
+  exact mem_ofFn_snocEnv_append env (O (.inl (env i, env j)))
+    (GTree.answers O (snocEnv env (O (.inl (env i, env j)))) k) w hw
 
 private theorem GTree.mem_pathLabels_inv {L α : Type} [DecidableEq L] (O : Query L → L)
     {n : Nat} (env : Fin n → L) (i : Fin n) (k : GTree α (n + 1)) (w : L)
     (hw : w ∈ GTree.pathLabels O (snocEnv env (O (.inr (env i)))) k) :
     w ∈ GTree.pathLabels O env (.inv i k) := by
   simp only [GTree.pathLabels, GTree.answers_inv] at hw ⊢
-  rcases List.mem_append.mp hw with h1 | h2
-  · rw [List.mem_ofFn] at h1
-    obtain ⟨t, ht⟩ := h1
-    by_cases htn : (t : Nat) < n
-    · have hwt : w = env ⟨(t : Nat), htn⟩ := by
-        rw [← ht, snocEnv_pos _ _ _ htn]
-      rw [hwt]
-      apply List.mem_append_left
-      rw [List.mem_ofFn]
-      exact ⟨⟨(t : Nat), htn⟩, rfl⟩
-    · have hwt : w = O (.inr (env i)) := by
-        rw [← ht, snocEnv_neg _ _ _ htn]
-      rw [hwt]
-      apply List.mem_append_right
-      exact List.mem_cons_self
-  · apply List.mem_append_right
-    exact List.mem_cons_of_mem _ h2
+  exact mem_ofFn_snocEnv_append env (O (.inr (env i)))
+    (GTree.answers O (snocEnv env (O (.inr (env i)))) k) w hw
+
+/-- For labels with decidable equality, the path labels of an equality-test node
+`eqTest i j kt kf` are those of the branch it takes: `kt` if `env i = env j`, and `kf`
+otherwise. -/
+private theorem GTree.pathLabels_eqTest {L α : Type} [DecidableEq L] (O : Query L → L)
+    {n : Nat} (env : Fin n → L) (i j : Fin n) (kt kf : GTree α n) :
+    GTree.pathLabels O env (.eqTest i j kt kf)
+      = GTree.pathLabels O env (if env i = env j then kt else kf) := by
+  simp only [GTree.pathLabels, GTree.answers_eqTest]
+  split_ifs <;> rfl
 
 theorem GTree.eval_hom {L L' α : Type} [DecidableEq L] [DecidableEq L'] (O1 : Query L → L)
     (O2 : Query L' → L') (h : L → L')
@@ -337,40 +325,16 @@ theorem GTree.eval_hom {L L' α : Type} [DecidableEq L] [DecidableEq L'] (O1 : Q
       have e1 : (if env1 i = env1 j then GTree.eval O1 env1 kt else GTree.eval O1 env1 kf)
           = GTree.eval O1 env1 kt := by simp [h]
       rw [e2, e1]
-      refine iht env1 env2 henv ?_
-      intro u hu v hv huv
-      have eans : (if env1 i = env1 j then GTree.answers O1 env1 kt
-          else GTree.answers O1 env1 kf) = GTree.answers O1 env1 kt := by simp [h]
-      have heq : GTree.pathLabels O1 env1 (.eqTest i j kt kf)
-          = GTree.pathLabels O1 env1 kt := by
-        simp only [GTree.pathLabels, GTree.answers_eqTest, eans]
-      have hu' : u ∈ GTree.pathLabels O1 env1 (.eqTest i j kt kf) := by
-        rw [heq]
-        exact hu
-      have hv' : v ∈ GTree.pathLabels O1 env1 (.eqTest i j kt kf) := by
-        rw [heq]
-        exact hv
-      exact hinj u hu' v hv' huv
+      rw [GTree.pathLabels_eqTest, ite_eq_left h] at hinj
+      exact iht env1 env2 henv hinj
     · have e2 : (if env2 i = env2 j then GTree.eval O2 env2 kt else GTree.eval O2 env2 kf)
           = GTree.eval O2 env2 kf := by
         simp [show env2 i ≠ env2 j from fun hh => h (hiff.mp hh)]
       have e1 : (if env1 i = env1 j then GTree.eval O1 env1 kt else GTree.eval O1 env1 kf)
           = GTree.eval O1 env1 kf := by simp [h]
       rw [e2, e1]
-      refine ihf env1 env2 henv ?_
-      intro u hu v hv huv
-      have eans : (if env1 i = env1 j then GTree.answers O1 env1 kt
-          else GTree.answers O1 env1 kf) = GTree.answers O1 env1 kf := by simp [h]
-      have heq : GTree.pathLabels O1 env1 (.eqTest i j kt kf)
-          = GTree.pathLabels O1 env1 kf := by
-        simp only [GTree.pathLabels, GTree.answers_eqTest, eans]
-      have hu' : u ∈ GTree.pathLabels O1 env1 (.eqTest i j kt kf) := by
-        rw [heq]
-        exact hu
-      have hv' : v ∈ GTree.pathLabels O1 env1 (.eqTest i j kt kf) := by
-        rw [heq]
-        exact hv
-      exact hinj u hu' v hv' huv
+      rw [GTree.pathLabels_eqTest, ite_eq_right h] at hinj
+      exact ihf env1 env2 henv hinj
 
 abbrev Aff (q : ℕ) : Type := ZMod q × ZMod q
 
