@@ -6,9 +6,9 @@ Starting with charge $k-3$ on a $k$-sided blue face and on a vertex on $k$ blue 
 
 ## Depends on
 
-- [Spherical great-circle arrangements](great-circle-arrangements.md)
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
-- [Sphere-dual of a failed Fano configuration](sphere-dual-failed-fano-configuration.md)
+- [Sphere-dual of a failed Fano configuration](../sphere-dual-failed-fano-configuration.md)
 
 ## Proof depends on
 

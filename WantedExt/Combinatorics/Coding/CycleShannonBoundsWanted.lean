@@ -188,7 +188,7 @@ def bpzC13Pi72 : BPZProfile := bpzProfileSquareIter 3 bpzC13Pi9
 fifteen-cycle is the BPZ profile with code coordinate $2842$, pairs coordinate $3$, auxiliary
 coordinate $2842$ and neutral coordinate $2833$.
 
-BPZ describe it as their one-block four-dimensional fifteen-cycle profile.
+It is a one-block four-dimensional fifteen-cycle profile.
 
 Source: BPZ, arXiv:2607.29681, fifteen-cycle construction. -/
 def bpzC15Pi1 : BPZProfile := ⟨2842, 3, 2842, 2833⟩

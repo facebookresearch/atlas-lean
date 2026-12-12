@@ -12,14 +12,14 @@ and have $v$ as their only vertex outside $L$.
 ## Depends on
 
 - [Cells of a real projective line arrangement](real-projective-line-arrangement-cells.md)
-- [Projective completion of an affine plane](../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
-- [Convex hull of a finite planar point set](../../../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
-- [Multiplicity of a point in a line arrangement](../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/multiplicity.md)
+- [Projective completion of an affine plane](../../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
+- [Convex hull of a finite planar point set](../../../../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
+- [Multiplicity of a point in a line arrangement](../../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/multiplicity.md)
 
 ## Proof depends on
 
-- [The convex hull of a finite set is compact](../../../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md)
-- [Strict separation of a point from a closed convex set](../../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
+- [The convex hull of a finite set is compact](../../../../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md)
+- [Strict separation of a point from a closed convex set](../../../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
 
 ## Expansion
 
