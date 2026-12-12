@@ -17,9 +17,8 @@ are the ones the reduction starts from. From such an instance the source builds 
 automaton whose language is nonempty exactly when the instance has a solution.
 
 In the construction the input graph is a pointed directed tree encoding a putative solution.
-Its root, the distinguished node, has one incoming neighbour for each entry (position)
-of the sequence,
-and it witnesses the two concatenations as simultaneous left-to-right bit streams, one bit per
+Its root, the distinguished node, has one incoming neighbour for each entry (position) of
+the sequence, and it witnesses the two concatenations as simultaneous left-to-right bit streams, one bit per
 round, checking that they agree. Each neighbour must emit the bits of its own pair at the right
 rounds; the timing comes from a tree-shaped gadget attached to it, along which two signals
 travel at different speeds from round $0$ and trigger the emission of the upper and the lower
@@ -61,5 +60,5 @@ they do:
 
 ## Sources
 
-- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Section 6 of the version arXiv:1705.02609v2: arXiv:1705.02609v2: Section 6 (Theorem 9 with its proof sketch and Figure 2, and Lemma 8
+- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Read in arXiv:1705.02609v2: Section 6 (Theorem 9 with its proof sketch and Figure 2, and Lemma 8
   for the closure it uses) and Section 5 (Lemma 6, the reduction to pointed directed trees).

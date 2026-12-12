@@ -26,5 +26,5 @@ quasi-acyclicity, both of which the source states without further prerequisites.
 
 ## Sources
 
-- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Section 6 of the version arXiv:1705.02609v2: arXiv:1705.02609v2: Section 6, Lemma 8 and the paragraph before it, with the definition
+- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Read in arXiv:1705.02609v2: Section 6, Lemma 8 and the paragraph before it, with the definition
   of quasi-acyclicity at the start of that section.
