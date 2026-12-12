@@ -95,6 +95,25 @@ theorem pairedQuantileIntegral_nonneg {f : ℝ → ℝ} (h : MonotoneOn f (Ioo 0
   obtain ⟨ht₀, ht₁⟩ := ht
   exact sub_nonneg.mpr (h ⟨ht₀, by linarith⟩ ⟨by linarith, by linarith⟩ (by linarith))
 
+/-- If the real probability law `ν` has finite first absolute moment, the gap between its
+quantiles at `1 - t` and `t` is Lebesgue integrable from zero to one half. No continuity
+or strict monotonicity of the quantile is required.
+
+Sources: derived here from the inverse-transform identity `map_cdfQuantile_restrict_Icc`. -/
+theorem intervalIntegrable_cdfQuantile_gap_of_integrable (ν : ProbabilityMeasure ℝ)
+    (hν : Integrable id (ν : Measure ℝ)) :
+    IntervalIntegrable (fun t ↦ cdfQuantile ν (1 - t) - cdfQuantile ν t) volume 0 (1 / 2) := by
+  have hm : Integrable id ((volume.restrict (Icc (0 : ℝ) 1)).map (cdfQuantile ν)) := by
+    rwa [map_cdfQuantile_restrict_Icc]
+  have hq : IntervalIntegrable (cdfQuantile ν) volume 0 1 :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le zero_le_one).2
+      (hm.comp_measurable (measurable_cdfQuantile ν))
+  have hr : IntervalIntegrable (fun t ↦ cdfQuantile ν (1 - t)) volume 0 1 := by
+    simpa only [sub_self, sub_zero] using hq.symm.comp_sub_left 1
+  apply (hr.sub hq).mono_set
+  rw [uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1 / 2), uIcc_of_le zero_le_one]
+  exact Icc_subset_Icc le_rfl (by norm_num)
+
 /-- For a profile strictly increasing on `(0,1)` whose reflected gap is integrable on
 `(0,1/2)`, the paired quantile integral is strictly positive. The integrability assumption
 ensures the spread is finite, even for profiles unbounded near zero or one.

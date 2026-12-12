@@ -17,6 +17,12 @@ import Mathlib.Tactic.Ring
 
 open MeasureTheory ProbabilityTheory StatisticalGenetics Set
 
+-- The two dosage-specific medians alone identify the slope at the median.
+example (P : ℝ → ProbabilityMeasure ℝ) (h₀ : cdfQuantile (P 0) (1 / 2) = -3)
+    (h₁ : cdfQuantile (P 1) (1 / 2) = 2) : variantQuantileSlope P (1 / 2) = 5 := by
+  apply variantQuantileSlope_of_affine P (t := ⟨1 / 2, by norm_num [mem_Ioo]⟩) h₀
+  exact h₁.trans (by norm_num)
+
 -- A location shift has nonzero slope at an interior quantile but zero integrated effect.
 example (ν : ProbabilityMeasure ℝ) :
     variantQuantileSlope (locationScaleTraitLaw ν 7 3 0) (1 / 4) = 3 ∧

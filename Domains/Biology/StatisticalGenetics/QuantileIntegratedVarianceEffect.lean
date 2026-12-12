@@ -20,8 +20,10 @@ In a linear quantile model, subtracting the quantile at dosage zero from that at
 identifies its slope. QUAIL integrates the upper-minus-lower differences of these slopes.
 This is a signed spread effect, not a difference of second moments. A nonzero value is a
 signal for a variance quantitative trait locus; a zero value need not exclude every change
-in distribution. Westerman et al. use the centered model, while Miao et al. also include
-an intercept and covariates. The location and scale calculations below are derived here.
+in distribution. Westerman et al., STAR Methods, “Genome-wide models,” subsection iii,
+display the intercept-free equation `Q(t | g) = g β(t)` for the variance scan. Their
+mean-centering of BMI pertains to the interaction scan in subsection ii. At fixed covariates,
+Miao et al.'s model allows an intercept. The location and scale calculations are derived here.
 -/
 
 @[expose] public section
@@ -36,20 +38,20 @@ in an affine conditional quantile regression at fixed covariates. Outside `(0,1)
 quantiles, hence their difference, are zero by convention.
 
 Sources: J. Miao et al., Methods, doi:10.1073/pnas.2212959119; K. E. Westerman et al.,
-STAR Methods, “Genome-wide scans”, doi:10.1016/j.xgen.2025.101075. -/
+STAR Methods, “Genome-wide models,” iii (intercept-free vGWAS equation),
+doi:10.1016/j.xgen.2025.101075. -/
 noncomputable def variantQuantileSlope (P : ℝ → ProbabilityMeasure ℝ) (t : ℝ) : ℝ :=
   cdfQuantile (P 1) t - cdfQuantile (P 0) t
 
-/-- At an interior quantile level, if the conditional quantiles of phenotype laws `P g`
-are `α + g * β` at dosages zero and one, their unit-dosage slope is exactly `β`.
+/-- At one fixed level `t ∈ (0,1)`, if the quantiles of the phenotype laws `P 0` and `P 1`
+are `α` and `α + β`, respectively, the unit-dosage slope at `t` is `β`.
 
 Sources: J. Miao et al., Methods, conditional quantile regression,
 doi:10.1073/pnas.2212959119; identification by subtraction is derived here. -/
-theorem variantQuantileSlope_of_affine (P : ℝ → ProbabilityMeasure ℝ) {α β : ℝ → ℝ}
-    {t : ℝ} (ht : t ∈ Ioo 0 1)
-    (h : ∀ g ∈ ({0, 1} : Set ℝ), ∀ u ∈ Ioo 0 1, cdfQuantile (P g) u = α u + g * β u) :
-    variantQuantileSlope P t = β t := by
-  rw [variantQuantileSlope, h 1 (by simp) t ht, h 0 (by simp) t ht]
+theorem variantQuantileSlope_of_affine (P : ℝ → ProbabilityMeasure ℝ) {α β : ℝ}
+    {t : Ioo (0 : ℝ) 1} (h₀ : cdfQuantile (P 0) t = α) (h₁ : cdfQuantile (P 1) t = α + β) :
+    variantQuantileSlope P t = β := by
+  rw [variantQuantileSlope, h₁, h₀]
   ring
 
 /-- The quantile-integrated variance effect of a variant with conditional phenotype laws `P`
@@ -200,5 +202,21 @@ theorem quantileIntegratedVarianceEffect_locationScale_pos (ν : ProbabilityMeas
     0 < quantileIntegratedVarianceEffect (locationScaleTraitLaw ν μ b κ) := by
   rw [quantileIntegratedVarianceEffect_locationScale _ _ _ _ (by linarith)]
   exact mul_pos hκ (pairedQuantileIntegral_pos hs hi)
+
+/-- For positive scale slope `κ`, any locations `μ,b`, and residual probability law `ν` with
+finite first absolute moment and strictly increasing quantile on `(0,1)`, the integrated
+variance effect is positive. The finite moment implies the paired quantile gap is integrable.
+Without it that gap can diverge: the standard Cauchy gap is `2 cot(π t)`, asymptotic to
+`2/(π t)` at zero. A nonintegrable gap has real-valued Lebesgue integral zero by convention.
+
+Sources: derived here from the inverse-transform identity `map_cdfQuantile_restrict_Icc`
+and the QUAIL definition in Westerman et al., “Genome-wide models,” subsection iii,
+doi:10.1016/j.xgen.2025.101075. -/
+theorem quantileIntegratedVarianceEffect_locationScale_pos_of_integrable
+    (ν : ProbabilityMeasure ℝ) (μ b : ℝ) {κ : ℝ} (hκ : 0 < κ)
+    (hs : StrictMonoOn (cdfQuantile ν) (Ioo 0 1)) (hν : Integrable id (ν : Measure ℝ)) :
+    0 < quantileIntegratedVarianceEffect (locationScaleTraitLaw ν μ b κ) :=
+  quantileIntegratedVarianceEffect_locationScale_pos ν μ b hκ hs
+    (intervalIntegrable_cdfQuantile_gap_of_integrable ν hν)
 
 end StatisticalGenetics
