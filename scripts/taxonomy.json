@@ -33266,6 +33266,7 @@
   "WantedExt/Economics/FrechetEfficienciesWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/GeanakoplosPolemarchakisWanted": {"to": "Economics/general-equilibrium", "title": "General equilibrium under uncertainty and market incompleteness", "folder": "uncertainty-and-incomplete-markets"},
   "WantedExt/Economics/GeneralBinomialCollateralEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Incomplete markets and collateral"},
+  "WantedExt/Economics/IncomeFluctuationProblemWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/InstrumentalQuantileTreatmentEffectsModelWanted": {"to": "Economics/econometric-theory", "title": "Nonseparable and quantile models"},
   "MathlibExt/MeasureTheory/Integral/ProductsOfIntegralsIdentity": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
