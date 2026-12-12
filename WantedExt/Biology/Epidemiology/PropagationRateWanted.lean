@@ -27,7 +27,7 @@ open scoped Topology RealInnerProductSpace
 disease variables `y`, with the Euclidean norm and inner product. The coordinate
 `Sum.inl i` is `xᵢ` and `Sum.inr j` is `yⱼ`.
 
-Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, Section 2. -/
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, Sections 2 and 3.1. -/
 abbrev State (n m : ℕ) : Type := EuclideanSpace ℝ (Fin n ⊕ Fin m)
 
 /-- The vector field `X = Π p + (f, g)` of a compartment model with immigration: for a total
@@ -54,8 +54,8 @@ convention `x / 0 = 0` gives the value `0`; this is a convention of the formaliz
 
 Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, (6) and (8) in Section 3.1.
 
-Source claims: after (6), the source states that the propagation rate takes values in `[-1, 1]`
-for a unit vector `u`. This is not proved here. -/
+Source claims: "Therefore, (6) will have values in the range [−1, 1]" (Section 3.1, after (6)).
+The source is an unrefereed preprint. -/
 noncomputable def propagationRate {ι : Type*} [Fintype ι]
     (X : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (u q : EuclideanSpace ℝ ι) : ℝ :=
   ⟪X q, u⟫ / ‖X q‖
@@ -63,7 +63,8 @@ noncomputable def propagationRate {ι : Type*} [Fintype ι]
 /-- A curve `γ : ℝ → E` converges to `pStar` strongly fast with respect to the rate `rate` when
 `‖γ t - pStar‖ ≤ C e^{r t}` for all `t ≥ 0`, for some constant `C` and some `r < rate`.
 
-The source does not define this rate. -/
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, Section 6, which describes the strong
+stable manifold geometrically; the source does not define this rate. -/
 def ConvergesStrongly {E : Type*} [NormedAddCommGroup E] (γ : ℝ → E) (pStar : E)
     (rate : ℝ) : Prop :=
   ∃ r < rate, ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ‖γ t - pStar‖ ≤ C * Real.exp (r * t)
