@@ -10,6 +10,7 @@ In the [economy with bequests and occupational choice](competitive-equilibrium-w
 - [Equivalent representation of steady-state wages](equivalent-representation-of-steady-state-wages.md)
 - [Benchmark bequest problem and limit wealth](benchmark-bequest-problem-and-limit-wealth.md)
 - [Average return to occupational investment](average-return-to-occupational-investment.md)
+- [Steady-state wages are continuous in training costs](steady-state-wages-are-continuous-in-training-costs.md)
 - [Steady-state wage functions have two phases](steady-state-wage-functions-have-two-phases.md)
 
 ## Proof depends on
