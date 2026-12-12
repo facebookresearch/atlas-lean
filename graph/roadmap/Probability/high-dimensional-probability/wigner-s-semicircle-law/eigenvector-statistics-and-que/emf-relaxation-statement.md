@@ -29,14 +29,8 @@ Fix $N \ge 2$, $\beta \in \{1, 2\}$, a fixed particle count $n \ge 1$, and a det
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](isotropic-eigenvector-delocalization.md)
 - [Duality and reversibility of the eigenvector moment flow](eigenvector-moment-flow-duality-and-reversibility.md)
-
-## Expansion
-
-Decompose the EMF relaxation proof into three stages following Bourgade–Yau (2017), Sections 4, 6, and 7:
-
-1. **Local spectral averaging from isotropic local law:** prove that for any $n$-particle configuration $\boldsymbol{\eta}$, the local average $\operatorname{Av}_\eta(f_t)$ over eigenvalues within window $\eta \gg N^{-1}$ is $1 + O(N^{-c})$ by expressing resolvent traces of $\langle \mathbf{q}, \operatorname{Im} G(z) \mathbf{q}\rangle$ in terms of $f_t$.
-2. **Parabolic maximum principle:** evaluate $\partial_t f_t = \mathcal{B}(t) f_t$ at an extremal configuration $\boldsymbol{\eta}_*$ where $f_t$ achieves its maximum, splitting jumps into short-range ($|i - j| \le \ell$) and long-range terms to derive a quantitative contraction ODE for $\max_{\boldsymbol{\eta}} (f_t(\boldsymbol{\eta}) - 1)$ at time $t = N^{-1/4+\delta}$ (Theorem 4.3).
-3. **Finite speed of propagation and bulk localization:** establish the finite-speed estimate (Section 6, Lemma 6.2) and flattened short-range dynamics (Section 7, Lemma 7.3) to localize the maximum principle in the bulk at optimal time $t = N^{-1+\varepsilon}$ (Theorem 7.4).
+- [Maximum principle relaxation of the eigenvector moment flow](maximum-principle-relaxation-of-the-moment-flow.md), which is the first assertion.
+- [Bulk relaxation of the eigenvector moment flow at optimal time](bulk-relaxation-of-the-moment-flow-at-optimal-time.md), which is the second.
 
 ## Sources
 
