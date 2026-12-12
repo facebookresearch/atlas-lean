@@ -8,6 +8,10 @@ Assume both denominators are nonzero and both standard errors are positive. The 
 
 **Theorem.** With correlated variants and these standard errors, for $w_k=\hat\beta_{Xk}$ the two test statistics $\hat\beta_{SSt}/\operatorname{se}(\hat\beta_{SSt})$ and $\hat\beta_{SSw}/\operatorname{se}(\hat\beta_{SSw})$ coincide, so the two methods reject the causal null together.
 
+## Remarks
+
+Not formalized: "However, the expression in equation (4) will not be an estimate of the causal effect as it is affected by correlation between the IVs" (Burgess, Dudbridge and Thompson 2016, §4.2).
+
 ## Depends on
 
 - [Inverse-variance-weighted estimator](ivw.md)
