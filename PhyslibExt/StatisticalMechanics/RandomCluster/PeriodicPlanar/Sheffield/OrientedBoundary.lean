@@ -172,12 +172,9 @@ lemma PeriodicPlaneEmbedding.exists_bottomBoundaryPlacement_tendsto_one
           r (r + radius N) (source N : Set V)
           (E.rectBottomBoundaryVertices (-(radius N : Real)) (radius N)
             r (r + radius N)))) atTop (nhds 1) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
   obtain ⟨source, radius, hsource, hlimit⟩ :=
     E.axisSwap.exists_leftBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap r
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique r
   exact ⟨source, radius, by simpa
       [PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices,
         E.axisSwap_rectVertices] using hsource,
@@ -202,14 +199,22 @@ lemma PeriodicPlaneEmbedding.exists_topBoundaryPlacement_tendsto_one
           (-(r + radius N)) (-r) (source N : Set V)
           (E.rectTopBoundaryVertices (-(radius N : Real)) (radius N)
             (-(r + radius N)) (-r)))) atTop (nhds 1) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
   obtain ⟨source, radius, hsource, hlimit⟩ :=
     E.axisSwap.exists_rightBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap r
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique r
   exact ⟨source, radius, by simpa [E.axisSwap_rectVertices] using hsource,
     by simpa [E.axisSwap_rightBoundaryEvent] using hlimit⟩
+
+omit [Countable V] in
+/-- On a vertex type with decidable equality, shifting an orbit box of the axis-swapped graph by
+`z` gives the same set as shifting the orbit box of the same radius of the original graph by
+`siteAxisSwap z`. -/
+private lemma PeriodicGraph.axisSwap_shift_image_orbitBox (P : PeriodicGraph V) (z : Site 2)
+    (k : Nat) :
+    P.axisSwap.shift z '' (P.axisSwap.orbitBox k : Set V) =
+      P.shift (siteAxisSwap z) '' (P.orbitBox k : Set V) := by
+  simp only [P.axisSwap_orbitBox]
+  rfl
 
 /-- Bottom-side placement with translated orbit boxes `P.shift (base N) '' orbitBox N` as sources
 (FKG, translation invariance, a.s. existence and uniqueness of the infinite cluster). -/
@@ -229,24 +234,16 @@ lemma PeriodicPlaneEmbedding.exists_translatedOrbitBox_bottomBoundaryPlacement_t
           (P.shift (base N) '' (P.orbitBox N : Set V))
           (E.rectBottomBoundaryVertices (-(radius N : Real)) (radius N)
             r (r + radius N)))) atTop (nhds 1) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
   obtain ⟨base, radius, hsource, hlimit⟩ :=
     E.axisSwap.exists_translatedOrbitBox_leftBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap r
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique r
   let base' : Nat → Site 2 := fun N => siteAxisSwap (base N)
-  have hset (N : Nat) :
-      P.axisSwap.shift (base N) '' (P.axisSwap.orbitBox N : Set V) =
-        P.shift (base' N) '' (P.orbitBox N : Set V) := by
-    simp only [P.axisSwap_orbitBox]
-    rfl
-  refine ⟨base', radius, ?_, ?_⟩
+  refine ⟨base', radius, ?_, ?_⟩ <;> dsimp only [base']
   · intro N
-    rw [← hset N]
+    rw [← P.axisSwap_shift_image_orbitBox (base N) N]
     simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices,
       E.axisSwap_rectVertices] using hsource N
-  · simpa only [← hset,
+  · simpa only [← P.axisSwap_shift_image_orbitBox,
       PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
       E.axisSwap_leftBoundaryEvent] using hlimit
 
@@ -268,23 +265,15 @@ lemma PeriodicPlaneEmbedding.exists_translatedOrbitBox_topBoundaryPlacement_tend
           (P.shift (base N) '' (P.orbitBox N : Set V))
           (E.rectTopBoundaryVertices (-(radius N : Real)) (radius N)
             (-(r + radius N)) (-r)))) atTop (nhds 1) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
   obtain ⟨base, radius, hsource, hlimit⟩ :=
     E.axisSwap.exists_translatedOrbitBox_rightBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap r
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique r
   let base' : Nat → Site 2 := fun N => siteAxisSwap (base N)
-  have hset (N : Nat) :
-      P.axisSwap.shift (base N) '' (P.axisSwap.orbitBox N : Set V) =
-        P.shift (base' N) '' (P.orbitBox N : Set V) := by
-    simp only [P.axisSwap_orbitBox]
-    rfl
-  refine ⟨base', radius, ?_, ?_⟩
+  refine ⟨base', radius, ?_, ?_⟩ <;> dsimp only [base']
   · intro N
-    rw [← hset N]
+    rw [← P.axisSwap_shift_image_orbitBox (base N) N]
     simpa [E.axisSwap_rectVertices] using hsource N
-  · simpa only [← hset, E.axisSwap_rightBoundaryEvent] using hlimit
+  · simpa only [← P.axisSwap_shift_image_orbitBox, E.axisSwap_rightBoundaryEvent] using hlimit
 
 /-- Bottom-side placement where the enlarged orbit box of radius `buffer N ≥ N` still fits in the
 box, while the orbit box of radius `N` is joined to the bottom side with probability tending to one.
@@ -306,25 +295,17 @@ lemma PeriodicPlaneEmbedding.exists_buffered_bottomBoundaryPlacement_tendsto_one
           (P.shift (base N) '' (P.orbitBox N : Set V))
           (E.rectBottomBoundaryVertices (-(radius N : Real)) (radius N)
             r (r + radius N)))) atTop (nhds 1) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
   obtain ⟨base, radius, hsource, hlimit⟩ :=
     E.axisSwap.exists_buffered_leftBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique
         buffer hbuffer r
   let base' : Nat → Site 2 := fun N => siteAxisSwap (base N)
-  have hset (N k : Nat) :
-      P.axisSwap.shift (base N) '' (P.axisSwap.orbitBox k : Set V) =
-        P.shift (base' N) '' (P.orbitBox k : Set V) := by
-    simp only [P.axisSwap_orbitBox]
-    rfl
-  refine ⟨base', radius, ?_, ?_⟩
+  refine ⟨base', radius, ?_, ?_⟩ <;> dsimp only [base']
   · intro N
-    rw [← hset N (buffer N)]
+    rw [← P.axisSwap_shift_image_orbitBox (base N) (buffer N)]
     simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices,
       E.axisSwap_rectVertices] using hsource N
-  · simpa only [← hset,
+  · simpa only [← P.axisSwap_shift_image_orbitBox,
       PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
       E.axisSwap_leftBoundaryEvent] using hlimit
 
@@ -347,23 +328,15 @@ lemma PeriodicPlaneEmbedding.exists_buffered_topBoundaryPlacement_tendsto_one
           (P.shift (base N) '' (P.orbitBox N : Set V))
           (E.rectTopBoundaryVertices (-(radius N : Real)) (radius N)
             (-(r + radius N)) (-r)))) atTop (nhds 1) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
   obtain ⟨base, radius, hsource, hlimit⟩ :=
     E.axisSwap.exists_buffered_rightBoundaryPlacement_tendsto_one
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique
         buffer hbuffer r
   let base' : Nat → Site 2 := fun N => siteAxisSwap (base N)
-  have hset (N k : Nat) :
-      P.axisSwap.shift (base N) '' (P.axisSwap.orbitBox k : Set V) =
-        P.shift (base' N) '' (P.orbitBox k : Set V) := by
-    simp only [P.axisSwap_orbitBox]
-    rfl
-  refine ⟨base', radius, ?_, ?_⟩
+  refine ⟨base', radius, ?_, ?_⟩ <;> dsimp only [base']
   · intro N
-    rw [← hset N (buffer N)]
+    rw [← P.axisSwap_shift_image_orbitBox (base N) (buffer N)]
     simpa [E.axisSwap_rectVertices] using hsource N
-  · simpa only [← hset, E.axisSwap_rightBoundaryEvent] using hlimit
+  · simpa only [← P.axisSwap_shift_image_orbitBox, E.axisSwap_rightBoundaryEvent] using hlimit
 
 end StatMech.FK.PeriodicPlanar
