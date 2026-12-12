@@ -66,19 +66,24 @@ example : verifyBits (bitEncode (⟨[2, 3], payoffFields,
     VerificationPacket)) = true := by
   decide +kernel
 
--- Malformed fields are not acquitted by rational division's convention
--- at zero or by truncated/default table lookup.
-example : verifyBits (bitEncode (packet [(false, 1, 0)])) = false ∧
-    verifyBits (bitEncode (([2, 3], payoffFields.drop 1, probabilityFields, []) :
-      VerificationPacket)) = false ∧
-    verifyBits (bitEncode (([1], [(false, 0, 1)], [(false, 1, 2)], []) :
-      VerificationPacket)) = false := by
+private def singletonPayoffs : List (Bool × ℕ × ℕ) := [(true, 6, 1)]
+
+private def singletonPacket (table tol : List (Bool × ℕ × ℕ)) : VerificationPacket :=
+  ([1], table, [(false, 1, 1)], tol)
+
+-- The valid singleton is an exact equilibrium. Each malformed variant
+-- changes just one field, so rejection requires that field's validation.
+example : verifyBits (bitEncode (singletonPacket singletonPayoffs [(false, 1, 0)])) = false ∧
+    verifyBits (bitEncode (singletonPacket [] [])) = false := by
+  decide +kernel
+
+example : verifyBits (bitEncode (([1], [(false, 0, 1)], [(false, 1, 2)], []) :
+    VerificationPacket)) = false := by
   decide +kernel
 
 -- Singleton action sets remain legal: the radix ≥ 2 hypothesis is only
 -- for the sharper arithmetic count, not for correctness or decoding.
-example : verifyBits (bitEncode (([1], [(true, 6, 1)], [(false, 1, 1)], []) :
-    VerificationPacket)) = true := by
+example : verifyBits (bitEncode (singletonPacket singletonPayoffs [])) = true := by
   decide +kernel
 
 end MathlibExtTest.GameTheory.SharedEquilibriumVerifier

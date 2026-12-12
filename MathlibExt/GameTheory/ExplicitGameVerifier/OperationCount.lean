@@ -14,7 +14,9 @@ import Mathlib.Tactic.Linarith
 
 /-! # Arithmetic operation counts for the shared verifier
 
-These are rational arithmetic and comparison counts, not bit-machine times.
+These bounds are on a rational-operation tally for the shared scoring
+schedule, not on instrumented executions or bit-machine time. Packet
+decoding and validation, including normalization checks, are excluded.
 
 Source: Roughgarden, CS364A Lecture 20, <https://theory.stanford.edu/~tim/f13/l/l20.pdf>, §2.
 -/
@@ -72,9 +74,9 @@ theorem length_prefixMass {n : ℕ} (m : Fin n → ℕ) (w : (i : Fin n) → Fin
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rfl
 
-/-- The number of pure-deviation comparisons (one for every player and
-pure action). A successful check examines all of them; a failed check may
-stop early. Checking the sign of epsilon is a separate comparison.
+/-- The number of candidate pure deviations (one for every player and pure
+action). This is the number of gain comparisons in a full pass, not in an
+execution that stops early. The tolerance sign check is separate.
 
 Derived here by counting the dependent list of actions by player.
 
@@ -83,20 +85,23 @@ theorem card_pureDeviation (G : ExplicitGame) :
     Fintype.card (Σ i, G.Strategy i) = ∑ i, G.numStrategies i := by
   simp [Fintype.card_sigma]
 
-/-- A complete row scan uses one prefix traversal, at most two arithmetic
-operations per payoff entry (multiply then add), at most two per action
-for the baseline sum, one addition of epsilon, and one comparison per
-pure action. The tally includes additions to a zero accumulator.
+/-- Closed-form rational-operation tally for the shared scoring schedule
+of one player: one opponent-prefix traversal, a multiplication and an
+accumulation per payoff entry, a multiplication and an accumulation per
+action for the baseline, one addition of epsilon, and one comparison per
+candidate deviation in a full pass. Accumulations start at zero.
 
-Derived here by counting the passes in `checkShared` and `deviationRow`.
+Derived here from the schedule in `deviationRow` and `checkShared`: the
+opponent weights are shared across actions, and the cached scores are reused
+for averaging and comparison. This is not an instrumented evaluator count.
 
 Source: Roughgarden, CS364A Lecture 20, <https://theory.stanford.edu/~tim/f13/l/l20.pdf>, §2. -/
 def sharedRowOperations {n : ℕ} (m : Fin (n + 1) → ℕ) (i : Fin (n + 1)) : ℕ :=
   prefixMultiplications (m ∘ i.succAbove) +
     2 * (m i * ∏ j, m (i.succAbove j)) + 3 * m i + 1
 
-/-- Eight times the number of pure profiles bounds the rational additions,
-multiplications, and comparisons of one row under the page's radix premise.
+/-- Eight times the number of pure profiles bounds the rational-operation
+tally for one row under the page's radix premise.
 
 Derived here because every player contributes at least two actions and
 there is at least one opponent profile, also when there are no opponents.
@@ -115,9 +120,10 @@ theorem sharedRowOperations_bound {n : ℕ} (m : Fin (n + 1) → ℕ) (hm : ∀ 
   have h2 := Nat.mul_le_mul_right q (show 1 ≤ m i by omega)
   nlinarith
 
-/-- The full shared scan uses at most `1 + 8 * players * profiles` rational
-operations, including the initial comparison against zero. There is no
-assertion here that operations on arbitrarily long fractions cost one bit step.
+/-- The sum of the per-player rational-operation tallies plus one for the
+tolerance sign check is at most `1 + 8 * players * profiles`. The tally
+excludes packet decoding and validation, including rational normalization
+checks. The theorem bounds the formula, not evaluator or compiler cost.
 
 Derived here by summing the per-player bound.
 
