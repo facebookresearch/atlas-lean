@@ -63,7 +63,12 @@ theorem mem_spectrum_iff_exists_supportBlock {ι K : Type*} [Fintype ι] [Decida
     exact (not_le_of_gt hji) (toLinearExtension.monotone (show M.supportPredecessors i ⊆
       M.supportPredecessors j from fun _ hk => hk.tail hij))
   simp only [mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def]
-  rw [ht.charpoly, Polynomial.eval_prod]
-  simp
+  rw [ht.charpoly, Polynomial.eval_prod, Finset.prod_eq_zero_iff]
+  constructor
+  · rintro ⟨s, hs, hz⟩
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hs
+    exact ⟨i, hz⟩
+  · rintro ⟨i, hi⟩
+    exact ⟨b i, Finset.mem_image_of_mem b (Finset.mem_univ i), hi⟩
 
 end Matrix
