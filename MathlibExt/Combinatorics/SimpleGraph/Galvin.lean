@@ -110,8 +110,16 @@ private lemma bipartite_ends {s t : Set V} (hst : M.underlying.IsBipartiteWith s
 incidence in the first part toward the edge of larger color, and a shared incidence in the
 second part toward the edge of smaller color. The vertices of the digraph are the edge identities.
 
-Source: Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§2, p. 3](https://arxiv.org/pdf/1508.01820v1#page=3), construction for a bipartition. -/
+Sources:
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [proof of Theorem 5.4.4, p. 138](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=16),
+  uses opposite colour orders on the two sides for simple graphs (with the parts interchanged).
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, *On kernel-perfect orientations of line
+  graphs*, Discrete Math. 191 (1998), [§1, pp. 45–46](https://kostochk.web.illinois.edu/docs/2000/dm1998BorWoo.pdf#page=1),
+  use two line edges for a pair of edges sharing both ends. The definition here records
+  adjacency whenever either shared incidence gives the indicated direction.
+- Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
+  §2, p. 3. -/
 @[expose] public def galvinDigraph (s t : Set V) (c : M.lineGraph.Coloring (Fin k)) :
     Digraph E where
   Adj e f := ∃ v, M.Inc v e ∧ M.Inc v f ∧ ((v ∈ s ∧ c e < c f) ∨ (v ∈ t ∧ c f < c e))
@@ -136,9 +144,14 @@ private lemma preference_eq {s t : Set V} (hst : M.underlying.IsBipartiteWith s 
 /-- **Kernel-perfectness of Galvin's bipartite orientation.** For every proper edge coloring
 of a finite bipartite multigraph, the resulting Galvin digraph has a kernel on each edge subset.
 
-Source: Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§2, p. 3](https://arxiv.org/pdf/1508.01820v1#page=3). McDonald reports Galvin's result for a
-$\Delta$-edge-colouring; other numbers of colours are not stated there. -/
+Sources:
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [proof of Theorem 5.4.4, pp. 138–139](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=16),
+  obtains kernels from stable matchings for a simple bipartite graph with an optimal edge
+  colouring. Kernel-perfectness for edge-indexed multigraphs and any proper $k$-edge
+  colouring is proved here.
+- Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
+  §2, p. 3. -/
 public theorem galvinDigraph_kernelPerfect [Finite E] {s t : Set V}
     (hst : M.underlying.IsBipartiteWith s t) (c : M.lineGraph.Coloring (Fin k)) :
     (M.galvinDigraph s t c).IsKernelPerfect := by
@@ -151,10 +164,14 @@ public theorem galvinDigraph_kernelPerfect [Finite E] {s t : Set V}
 /-- **Outdegree bound for Galvin's bipartite orientation.** Given a proper coloring of the edges
 with $k$ colors, every edge has fewer than $k$ out-neighbors in the Galvin digraph.
 
-Source: Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§2, p. 3](https://arxiv.org/pdf/1508.01820v1#page=3), outdegree count at the two endpoints.
-McDonald counts with a $\Delta$-edge-colouring, giving $\Delta-1$; the bound for $k$ colours is not
-stated there. -/
+Sources:
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [proof of Theorem 5.4.4, p. 138](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=16),
+  counts out-neighbours at the two ends in a simple bipartite graph with an optimal edge
+  colouring. The bound for an arbitrary proper $k$-edge colouring of the multigraph
+  is proved here.
+- Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
+  §2, p. 3. -/
 public theorem galvinDigraph_outDegree_lt {s t : Set V}
     (hst : M.underlying.IsBipartiteWith s t) (c : M.lineGraph.Coloring (Fin k)) (e : E) :
     outDegree (M.galvinDigraph s t c) e < k := by
@@ -171,8 +188,13 @@ public theorem galvinDigraph_outDegree_lt {s t : Set V}
 multigraph can be properly colored from every assignment of lists of size at least $k$, its
 chromatic index is at most $k$.
 
-Source: Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§1, p. 1](https://arxiv.org/pdf/1508.01820v1#page=1), comparison of the two chromatic indices. -/
+Sources:
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [§5.4, p. 134](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=12),
+  compares list and ordinary colourings by taking identical lists. The edge-indexed
+  multigraph formulation is proved here.
+- Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
+  §1, p. 1. -/
 public theorem chromaticIndex_le_of_isListColorable [Finite E]
     (h : M.lineGraph.IsListColorable k) : chromaticIndex M ≤ k := by
   obtain ⟨c⟩ := h.colorable
@@ -203,9 +225,14 @@ loopless multigraph $M$: for distinct incident edges $e,f$ of $M$, choose one di
 common endpoint $v$. Write $P(e,f,v)$ for the choice $e\to f$ there. If this orientation is
 kernel-perfect and each edge sends out fewer than $k$ arcs, $M$ is $k$-list-edge-colorable.
 
-Source: Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§1, Lemma 1, p. 2](https://arxiv.org/pdf/1508.01820v1#page=2), attributed there to Bondy,
-Boppana and Siegel. -/
+Sources:
+- Ian Gossett, *A Note on Kernel-Perfect Orientations and DP-Colorings from Derangement
+  Assignments*, [§2.1, Definition 2 and Theorem 4, p. 2](https://arxiv.org/pdf/2407.10007v1#page=2),
+  states the Bondy–Boppana–Siegel list-colouring lemma for kernel-perfect biorientations,
+  with list sizes greater than the outdegrees. The reduction from the separate directed
+  incidences of a line multigraph to that out-neighbour bound is proved here.
+- Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
+  §1, Lemma 1, p. 2. -/
 public theorem isListColorable_of_kernelPerfect [Finite V] [Finite E] (P : E → E → V → Prop)
     (hor : ∀ e f v, P e f v ↔ e ≠ f ∧ M.Inc v e ∧ M.Inc v f ∧ ¬ P f e v)
     (hk : (⟨fun e f => ∃ v, P e f v⟩ : Digraph E).IsKernelPerfect)
@@ -266,12 +293,14 @@ the list chromatic index and the ordinary chromatic index are both $\Delta(M)$. 
 are distinct edges and may have different lists of colors.
 
 Sources:
+- Fred Galvin, *The List Chromatic Index of a Bipartite Multigraph*,
+  [abstract, p. 153](https://www.sciencedirect.com/science/article/pii/S0095895685710118),
+  states the equality of both indices and the maximum degree for bipartite multigraphs.
+- Reinhard Diestel, *Graph Theory*, 6th ed.,
+  [Theorem 5.4.4 and Corollary 5.4.5, pp. 138–139](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=16),
+  for simple graphs.
 - Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-  [§1, pp. 1–2 and §2, p. 3](https://arxiv.org/pdf/1508.01820v1#page=2), multigraph form of
-  Galvin's theorem.
-- Reinhard Diestel, *Graph Theory*, 6th ed., [Theorem 5.4.4 and Corollary 5.4.5,
-  pp. 138–139](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=16),
-  for simple graphs. -/
+  §1, pp. 1–2 and §2, p. 3. -/
 public theorem galvin [Fintype V] [Finite E] (hb : M.underlying.IsBipartite) :
     M.lineGraph.IsChoiceNumber (chromaticIndex M) ∧ chromaticIndex M = M.maxDegree := by
   have h := M.listColorable_maxDegree hb
