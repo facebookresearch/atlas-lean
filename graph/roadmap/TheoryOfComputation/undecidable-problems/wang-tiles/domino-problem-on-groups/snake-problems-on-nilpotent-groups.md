@@ -17,7 +17,7 @@ A group is *virtually* $\mathcal P$ if one of its finite-index subgroups has the
 
 ## Expansion
 
-An infinite nilpotent group has a torsion-free element $g$ in its center, no quotient of a finitely generated nilpotent group is an infinite torsion group, and $G/\langle g\rangle$ is infinite because $G$ is not virtually cyclic; hence $G/\langle g\rangle$ is not a torsion group and the previous page applies to $(G,S\cup\{g\})$. A complete expansion links a page for each of those three facts about nilpotent groups: the torsion-free central element, the quotients, which the source takes from Clement, Majewicz and Zyman, *The Theory of Nilpotent Groups* (Birkhäuser, 2017), and the infiniteness of $G/\langle g\rangle$ for a group that is not virtually cyclic.
+A finitely generated infinite nilpotent group has a torsion-free element $g$ in its center, no quotient of a finitely generated nilpotent group is an infinite torsion group, and $G/\langle g\rangle$ is infinite because $G$ is not virtually cyclic; hence $G/\langle g\rangle$ is not a torsion group and the previous page applies to $(G,S\cup\{g\})$. A complete expansion links a page for each of those three facts about nilpotent groups: the torsion-free central element of a finitely generated infinite nilpotent group, the quotients, which the source takes from Clement, Majewicz and Zyman, *The Theory of Nilpotent Groups* (Birkhäuser, 2017), and the infiniteness of $G/\langle g\rangle$ for a group that is not virtually cyclic.
 
 ## Sources
 

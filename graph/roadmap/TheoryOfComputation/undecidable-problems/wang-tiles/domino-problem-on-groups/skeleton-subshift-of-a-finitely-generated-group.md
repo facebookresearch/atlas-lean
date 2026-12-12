@@ -10,7 +10,7 @@ $$
 
 Factors are nonempty here: the empty word evaluates to $1_G$, so reading the source's condition over all words, the empty one included, would leave the set empty. Being the set of configurations avoiding the patterns $\mathrm{WP}(G,S)$, $X_{G,S}$ is a subshift of the full shift, that is, a closed $\sigma$-invariant subset.
 
-The set $X_{G,S}$ is exactly the set of skeletons of bi-infinite paths in $G$: for an injective map $\omega:\mathbb Z\to G$ with $\omega(i)^{-1}\omega(i+1)\in S\cup S^{-1}$ for all $i$, in particular for the skeleton of a bi-infinite [snake](domino-snake-problems-on-groups.md), the configuration $d\omega$ with $d\omega_i=\omega(i)^{-1}\omega(i+1)$ lies in $X_{G,S}$; conversely, for $x\in X_{G,S}$ the map $\omega$ with $\omega(0)=1_G$ and $\omega(i)^{-1}\omega(i+1)=x_i$ is injective, because $\omega(i)^{-1}\omega(j)$ evaluates a nonempty factor of $x$ whenever $i\neq j$, and $d\omega=x$.
+The set $X_{G,S}$ is exactly the set of skeletons of bi-infinite paths in $G$: for an injective map $\omega:\mathbb Z\to G$ with $\omega(i)^{-1}\omega(i+1)\in S\cup S^{-1}$ for all $i$, in particular for the skeleton of a bi-infinite [snake](domino-snake-problems-on-groups.md), the configuration $d\omega$ with $d\omega_i=\omega(i)^{-1}\omega(i+1)$ lies in $X_{G,S}$; conversely, for $x\in X_{G,S}$ the map $\omega$ with $\omega(0)=1_G$ and $\omega(i)^{-1}\omega(i+1)=x_i$ is injective, because for $i<j$ the element $\omega(i)^{-1}\omega(j)$ is the value of the nonempty factor $x_i\cdots x_{j-1}$ of $x$ and for $i>j$ it is the inverse of the value of the nonempty factor $x_j\cdots x_{i-1}$, so it is not $1_G$ either way, and $d\omega=x$.
 
 ## Depends on
 

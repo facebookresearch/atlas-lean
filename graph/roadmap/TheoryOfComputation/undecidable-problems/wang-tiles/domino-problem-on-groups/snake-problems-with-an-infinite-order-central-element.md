@@ -1,6 +1,6 @@
 # Snake problems are undecidable for a group with a central element of infinite order and a non-torsion quotient
 
-**Proposition.** Let $G$ be a group with a finite generating set $S$, let $g\in G$ have infinite order and lie in the center of $G$, and suppose the quotient $G/\langle g\rangle$, which is defined because a central subgroup is normal, is not a torsion group. Then the infinite snake problem and the ouroboros problem for $(G,S\cup\{g\})$, in the sense of [domino snake problems](domino-snake-problems-on-groups.md), are undecidable.
+**Proposition.** Let $G$ be a group with a finite generating set $S$, let $g\in G$ have infinite order and lie in the center of $G$, and suppose the quotient $G/\langle g\rangle$, which is defined because a central subgroup is normal, is not a torsion group, that is, some element of it has no power equal to the identity. Then the infinite snake problem and the ouroboros problem for $(G,S\cup\{g\})$, in the sense of [domino snake problems](domino-snake-problems-on-groups.md), are undecidable.
 
 ## Depends on
 
