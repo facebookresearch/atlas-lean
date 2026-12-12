@@ -26,7 +26,7 @@ with equal integrals on `a < b` is Riemann integrable, and `riemannIntegral f a 
 value. For `b < a`, this implementation gives zero, not a signed reverse integral.
 
 Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, §5.1. See also Sheldon Axler,
-*Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+*Measure, Integration & Real Analysis*, GTM 282.
 
 The partitions are the `Partition a b` of `RiemannPartition.lean`; the refinement estimate reuses
 the tagged-refinement data of `RiemannSumRefinement.lean` and the common refinement of
@@ -73,8 +73,8 @@ $$L(P, f) = \sum_{i=1}^{n} m_i \, (x_i - x_{i-1}).$$
 Lebl defines it for $f$ bounded on $[a, b]$; here it is defined for every $f$, with the
 convention that the infimum of a set of reals that is not bounded below is $0$.
 
-Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.1, §5.1, p. 181. See
-also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: defined here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.1, §5.1, p. 181. See
+also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def lowerDarbouxSum (f : ℝ → ℝ) (P : Partition a b) : ℝ :=
   ∑ i : Fin P.n, sInf (f '' Icc (P.points i.castSucc) (P.points i.succ)) *
     (P.points i.succ - P.points i.castSucc)
@@ -88,8 +88,8 @@ $$U(P, f) = \sum_{i=1}^{n} M_i \, (x_i - x_{i-1}).$$
 Lebl defines it for $f$ bounded on $[a, b]$; here it is defined for every $f$, with the
 convention that the supremum of a set of reals that is not bounded above is $0$.
 
-Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.1, §5.1, p. 181. See
-also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: defined here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.1, §5.1, p. 181. See
+also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def upperDarbouxSum (f : ℝ → ℝ) (P : Partition a b) : ℝ :=
   ∑ i : Fin P.n, sSup (f '' Icc (P.points i.castSucc) (P.points i.succ)) *
     (P.points i.succ - P.points i.castSucc)
@@ -102,8 +102,8 @@ Lebl defines it for $f$ bounded on $[a, b]$ and $a < b$; here it is defined for 
 $b$, with the convention that the supremum of a family of reals that is empty or not bounded
 above is $0$ (there is no partition of $[a, b]$ when $b < a$).
 
-Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.3, §5.1, p. 182. See
-also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: defined here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.3, §5.1, p. 182. See
+also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def lowerDarbouxIntegral (f : ℝ → ℝ) (a b : ℝ) : ℝ :=
   ⨆ P : Partition a b, lowerDarbouxSum f P
 
@@ -115,8 +115,8 @@ Lebl defines it for $f$ bounded on $[a, b]$ and $a < b$; here it is defined for 
 $b$, with the convention that the infimum of a family of reals that is empty or not bounded
 below is $0$ (there is no partition of $[a, b]$ when $b < a$).
 
-Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.3, §5.1, p. 182. See
-also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: defined here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.3, §5.1, p. 182. See
+also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def upperDarbouxIntegral (f : ℝ → ℝ) (a b : ℝ) : ℝ :=
   ⨅ P : Partition a b, upperDarbouxSum f P
 
@@ -128,9 +128,8 @@ Only the values of $f$ on $[a, b]$ matter. Lebl takes $a < b$; the definition he
 to all real $a, b$, with the conventions of the lower and upper Darboux integrals (in particular,
 when $b < a$ there is no partition of $[a, b]$ and both integrals are $0$).
 
-Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.9 and §5.1.3, pp.
-185 and 188. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: defined here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.9 and §5.1.3, pp.
+185 and 188. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 def RiemannIntegrable (f : ℝ → ℝ) (a b : ℝ) : Prop :=
   BddBelow (f '' Icc a b) ∧ BddAbove (f '' Icc a b) ∧
     lowerDarbouxIntegral f a b = upperDarbouxIntegral f a b
@@ -143,8 +142,8 @@ the upper Darboux integral. When $b < a$ there is no partition of $[a, b]$ and t
 Lebl's convention (§5.1.3, p. 188) gives $\int_a^b f=-\int_b^a f$ when $b<a$ and $f$ is
 Riemann integrable on $[b,a]$. That convention is not used here.
 
-Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.9, §5.1, p. 185. See
-also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: defined here. See Jiří Lebl, *Basic Analysis I*, v6.3, Definition 5.1.9, §5.1, p. 185. See
+also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def riemannIntegral (f : ℝ → ℝ) (a b : ℝ) : ℝ :=
   upperDarbouxIntegral f a b
 
@@ -237,8 +236,7 @@ partition of $[a, b]$ containing every point of $P$. Then
 $$L(P, f) \le L(\tilde P, f) \quad\text{and}\quad U(\tilde P, f) \le U(P, f).$$
 
 Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Proposition 5.1.7, §5.1, p. 183.
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lowerDarbouxSum_le_and_upperDarbouxSum_le_of_isRefinement {f : ℝ → ℝ}
     (hbb : BddBelow (f '' Icc a b)) (hba : BddAbove (f '' Icc a b)) {P P' : Partition a b}
     (href : P'.IsRefinement P) :
@@ -251,8 +249,7 @@ bounded on $[a, b]$. Then for any two partitions $P_1$ and $P_2$ of $[a, b]$,
 $L(P_1, f) \le U(P_2, f)$.
 
 Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, proof of Proposition 5.1.8, §5.1,
-pp. 184–185. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+pp. 184–185. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lowerDarbouxSum_le_upperDarbouxSum {f : ℝ → ℝ}
     (hbb : BddBelow (f '' Icc a b)) (hba : BddAbove (f '' Icc a b)) (P₁ P₂ : Partition a b) :
     lowerDarbouxSum f P₁ ≤ upperDarbouxSum f P₂ := by
@@ -311,8 +308,7 @@ where $\underline{\int_a^b} f$ and $\overline{\int_a^b} f$ are the lower and upp
 integrals of $f$ on $[a, b]$.
 
 Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Proposition 5.1.8, §5.1, p. 184.
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lowerDarbouxIntegral_le_upperDarbouxIntegral_of_bounds {f : ℝ → ℝ} {m M : ℝ}
     (hab : a < b) (hm : ∀ x ∈ Icc a b, m ≤ f x) (hM : ∀ x ∈ Icc a b, f x ≤ M) :
     m * (b - a) ≤ lowerDarbouxIntegral f a b ∧
@@ -347,8 +343,7 @@ $U(P, f) - L(P, f) < \varepsilon$, where $U(P, f)$ and $L(P, f)$ are the upper a
 sums for $P$. Then $f$ is Riemann integrable on $[a, b]$.
 
 Source: proved here. See Jiří Lebl, *Basic Analysis I*, v6.3, Proposition 5.1.13, §5.1, p. 187.
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem riemannIntegrable_of_forall_exists_sub_lt {f : ℝ → ℝ}
     (hbb : BddBelow (f '' Icc a b)) (hba : BddAbove (f '' Icc a b))
     (h : ∀ ε > 0, ∃ P : Partition a b, upperDarbouxSum f P - lowerDarbouxSum f P < ε) :
