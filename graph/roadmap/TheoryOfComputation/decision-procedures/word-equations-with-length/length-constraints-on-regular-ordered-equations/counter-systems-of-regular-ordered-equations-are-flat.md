@@ -11,7 +11,7 @@ Let $E$ be a regular-ordered word equation $L = R$, let $|E| = |LR|$, and let $\
 
 - [Counter system of a quadratic word equation](counter-system-of-a-quadratic-word-equation.md)
 - [Flat counter systems with 1-variable-reducing cycles](flat-counter-systems-with-one-variable-reducing-cycles.md)
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
 
 ## Proof depends on
 

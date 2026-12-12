@@ -4,12 +4,12 @@ Rewriting a regular-ordered word equation by one step of Levi's method gives a r
 
 Let $E$ be a regular-ordered word equation over an alphabet of constants, and let $E \Rightarrow E'$ be a step of [Levi's method](counter-system-of-a-quadratic-word-equation.md). Then $E'$ is regular-ordered.
 
-Lin and Majumdar state this for regular-oriented equations. A regular equation is oriented exactly when it is [regular-ordered](restricted-classes-of-word-equations.md).
+Lin and Majumdar state this for regular-oriented equations. A regular equation is oriented exactly when it is [regular-ordered](../restricted-classes-of-word-equations.md).
 
 ## Depends on
 
 - [Counter system of a quadratic word equation](counter-system-of-a-quadratic-word-equation.md)
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
 
 ## Proof depends on
 

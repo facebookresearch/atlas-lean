@@ -15,16 +15,16 @@ That is, $\mathbf v$ is the length vector of a solution of $E$ if and only if so
 ## Depends on
 
 - [Counter system of a quadratic word equation](counter-system-of-a-quadratic-word-equation.md)
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on
 
-- [Length-directed Levi's lemma](../string-constraints-and-word-equations/levi-of-le.md)
+- [Length-directed Levi's lemma](../../string-constraints-and-word-equations/levi-of-le.md)
 
 ## Expansion
 
-The source derives the theorem from its Proposition 3.3: Levi's method generates all solutions. A run of the rewriting annotated with a solution $\sigma$ reaches $\varepsilon = \varepsilon$ exactly when $\sigma$ solves $E$, where each step updates the annotation: an erased variable is empty, and when $\beta$ is replaced by $\alpha\beta$ its new value is $\sigma(\beta)$ with the prefix $\sigma(\alpha)$ removed. Along such a run the lengths satisfy the guards of the transitions of $\mathcal C(E)$, so $(E, \mathbf v)$ reaches $\varepsilon = \varepsilon$ for the length vector $\mathbf v$ of $\sigma$. Conversely, a run of $\mathcal C(E)$ from $(E, \mathbf v)$ to $\varepsilon = \varepsilon$ is read backwards to build a solution with length vector $\mathbf v$. An erased variable gets the empty word, and a variable cancelled by (P1) gets any word of the length its counter has at that step. When a step replaces $\beta$ by $\alpha\beta$, the word for $\beta$ becomes the word for $\alpha$ followed by the word built for the new $\beta$, and the guard $\mathrm{SUB}$ or $\mathrm{DEC}$ makes the lengths match. The source also shows that $\mathcal C(E)$ terminates from every configuration (its Lemma 4.2).
+The source derives the theorem from its Proposition 3.3, that Levi's method generates all solutions, which it states follows from the correctness proof of Levi's method for quadratic equations. Proposition 3.3 is stated for the rewriting annotated with an assignment $\sigma$ of words to the variables, each step updating $\sigma$ according to the operation it applies: the annotated equation $E[\sigma]$ rewrites to $\varepsilon = \varepsilon$ with the empty assignment exactly when $\sigma$ is a solution of $E$. The source also shows that $\mathcal C(E)$ terminates from every configuration (its Lemma 4.2).
 
 ## Sources
 

@@ -2,6 +2,7 @@
 
 Restricted classes of word equations, their extensions by length, regular and counting constraints, and the exact complexity and decidability boundaries between them.
 
+- [Length constraints on regular-ordered equations](length-constraints-on-regular-ordered-equations/README.md)
 - [Word equations with length and regular constraints](length-and-regular-constraints.md)
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
 - [Commuting words are powers of a common word](commuting-words-are-powers-of-a-common-word.md)
@@ -19,18 +20,6 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Quadratic equations with infinitely many solutions have unbounded exponent](quadratic-infinite-solutions-unbounded-exponent.md)
 - [Regular-ordered equations with regular constraints are PSPACE-complete](regular-ordered-with-regular-constraints-pspace.md)
 - [A quadratic equation whose length set is not Presburger-definable](quadratic-length-abstraction-not-presburger.md)
-- [Counter systems with Presburger transitions](counter-systems-with-presburger-transitions.md)
-- [Flat counter systems with 1-variable-reducing cycles](flat-counter-systems-with-one-variable-reducing-cycles.md)
-- [Counter system of a quadratic word equation](counter-system-of-a-quadratic-word-equation.md)
-- [Counter systems capture length abstractions of quadratic equations](counter-system-captures-length-abstraction.md)
-- [Levi's method preserves regular-orderedness](levi-method-preserves-regular-orderedness.md)
-- [Counter systems of regular-ordered equations are flat](counter-systems-of-regular-ordered-equations-are-flat.md)
-- [Existential Presburger arithmetic with divisibility](existential-presburger-arithmetic-with-divisibility.md)
-- [Existential Presburger arithmetic with divisibility is in NEXP](existential-pad-is-in-nexp.md)
-- [Accelerating a 1-variable-reducing cycle](accelerating-a-one-variable-reducing-cycle.md)
-- [Reachability in flat counter systems with 1-variable-reducing cycles](flat-counter-system-reachability-with-pad-oracle.md)
-- [Regular-ordered equations with length constraints are in NP with a PAD oracle](regular-ordered-with-length-in-np-with-pad-oracle.md)
-- [Regular-ordered equations with regular and length constraints are in PSPACE with a PAD oracle](regular-ordered-with-regular-and-length-in-pspace-with-pad-oracle.md)
 - [One-terminal word equations with length constraints are NP-complete](one-terminal-equations-with-length-np.md)
 - [Negation reduces length constraints to one-terminal equations](negation-reduces-length-to-one-terminal.md)
 - [Letter-counting constraints make word equations undecidable](letter-counting-constraints-undecidable.md)

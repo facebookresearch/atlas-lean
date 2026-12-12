@@ -13,7 +13,7 @@ Let $A$ be a finite alphabet of constants and $E$ a quadratic word equation $L =
   - (P3) If $\alpha \in V$ and $\beta \in A$, then $E'$ is $\alpha\, w_1[\beta\alpha/\alpha] = w_2[\beta\alpha/\alpha]$.
   - (P4) If $\alpha$ and $\beta$ are distinct variables, guess which is a prefix of the other. If $\alpha \preceq \beta$, then $E'$ is $w_1[\alpha\beta/\beta] = \beta\, w_2[\alpha\beta/\beta]$; if $\beta \preceq \alpha$, then $E'$ is $\alpha\, w_1[\beta\alpha/\alpha] = w_2[\beta\alpha/\alpha]$.
 
-Each step keeps the equation quadratic and never makes it longer, so only finitely many equations, at most exponentially many in $|E| = |LR|$, are reachable from $E$.
+Each step keeps the equation quadratic, and the set of equations reachable from $E$ is finite, of size at most exponential in $|E| = |LR|$.
 
 The **counter system of $E$** is the [counter system](counter-systems-with-presburger-transitions.md) $\mathcal C(E) = (V, Q, \Delta)$. It has one counter for each variable of $E$, standing for the length of that variable, and the control states $Q = \{E' : E \Rightarrow^* E'\}$. For each step $E_1 \Rightarrow E_2$ with $E_1, E_2 \in Q$ there is a transition $(E_1, \Phi, E_2)$, whose formula $\Phi$ is
 
@@ -22,20 +22,16 @@ The **counter system of $E$** is the [counter system](counter-systems-with-presb
 - $\mathrm{DEC}_\beta$ for a step (P2), and $\mathrm{DEC}_\alpha$ for a step (P3);
 - $\mathrm{SUB}_{\beta,\alpha}$ for a step (P4) with $\alpha \preceq \beta$, and $\mathrm{SUB}_{\alpha,\beta}$ for a step (P4) with $\beta \preceq \alpha$.
 
-For example, for the equation $xy = yz$ the step (P4) with $x \preceq y$ gives $xy = yz$ again, a loop with formula $\mathrm{SUB}_{y,x}$, and erasing $x$ gives $y = yz$ with formula $(x = 0) \wedge \mathrm{ID}$.
+For example (Figure 3 of the source), for the equation $xy = yz$ the step (P4) with $x \preceq y$ gives $xy = yz$ again, a loop with formula $\mathrm{SUB}_{y,x}$, and erasing $x$ gives $y = yz$ with formula $(x = 0) \wedge \mathrm{ID}$.
 
 ## Depends on
 
 - [Counter systems with Presburger transitions](counter-systems-with-presburger-transitions.md)
-- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
+- [Quadratic, regular and regular-ordered word equations](../restricted-classes-of-word-equations.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-This is a definition. Levi's method is a variant of the [Nielsen transformations](nielsen-transformations.md) of Day and Manea; it differs from them in its length-reducing steps, and results are not transferred between the two variants without proof. In the counter system, the guards of the formulas record the guesses of the steps: an erased variable has length $0$, a variable guessed nonempty has positive length, and in (P4) the prefix $\alpha \preceq \beta$ has positive length at most that of $\beta$. Each step that shortens a variable lowers its counter by the length of the removed prefix and leaves the other counters unchanged.
 
 ## Sources
 
