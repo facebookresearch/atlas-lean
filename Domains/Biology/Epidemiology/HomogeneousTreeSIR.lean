@@ -12,6 +12,7 @@ public import Domains.Biology.Epidemiology.SIR
 public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 public import Mathlib.Probability.Distributions.Exponential
@@ -57,7 +58,12 @@ of the source's Appendix:
 * `masterEquation_kermackMcKendrick`: with no outside infection and $\gamma_t=\varepsilon
   e^{-\mu t}$ (`infectiousness_exponentialRecoveryLaw`), a solution $S$ of the master equation and
   the infected fraction `kermackMcKendrickInfected` solve the Kermack–McKendrick equations
-  (`masterEquation_isSolution`, in the form `MathlibExt.Biology.Epidemiology.SIR.IsSolution`).
+  (`masterEquation_isSolution`, in the form `MathlibExt.Biology.Epidemiology.SIR.IsSolution`);
+* for a general recovery-time law, the infected and recovered fractions `infectedFraction` and
+  `recoveredFraction`, explicit functionals of $S$ (the source's equations (45)–(46)), add up to
+  $1-S$ (`susceptible_add_infectedFraction_add_recoveredFraction`) and are nonnegative for a
+  nonincreasing $S$ (`infectedFraction_nonneg`, `recoveredFraction_nonneg`); with exponential
+  recovery the first is `kermackMcKendrickInfected` (`infectedFraction_exponentialRecoveryLaw`).
 
 The statements about the model's probabilities are the wanted statements of
 `WantedExt.Biology.Epidemiology.HomogeneousTreeSIRWanted`.
@@ -65,8 +71,8 @@ The statements about the model's probabilities are the wanted statements of
 Source: A. Gairat and V. Shcherbakov, “Discrete SIR model on a homogeneous tree and its
 continuous limit”, *Journal of Physics A: Mathematical and Theoretical* 55 (2022), 434004,
 <https://doi.org/10.1088/1751-8121/ac9655>; locators refer to arXiv:2005.04743v5: Section 2 (the
-model, assumptions (A1)–(A2), equation (2) and Theorem 1), Section 3 (Theorem 2, Section 3.2.2)
-and Section 5 (Corollaries 1 and 3).
+model, assumptions (A1)–(A2), equation (2) and Theorem 1), Section 3 (Theorem 2, Sections 3.2.2
+and 3.2.3) and Section 5 (Corollaries 1 and 3).
 -/
 
 @[expose] public noncomputable section
@@ -200,10 +206,14 @@ def noTransmissionProb (rate : ℝ → ℝ) (ρ : Measure ℝ≥0∞) (t : ℝ) 
   if t < 0 then 1 else
     ∫ h, Real.exp (-∫ u in (0 : ℝ)..t, {u : ℝ | ENNReal.ofReal u < h}.indicator rate u) ∂ρ
 
+/-- **Tail of the recovery time.** $\beta_t=P(H>t)$, where $H$ has law $\rho$. -/
+def recoveryTail (ρ : Measure ℝ≥0∞) (t : ℝ) : ℝ :=
+  ρ.real {h | ENNReal.ofReal t < h}
+
 /-- **Infectiousness.** $\gamma_t=\varepsilon_t\,P(H>t)$, where $H$ has law $\rho$ (the source's
 equation (14)). -/
 def infectiousness (rate : ℝ → ℝ) (ρ : Measure ℝ≥0∞) (t : ℝ) : ℝ :=
-  rate t * ρ.real {h | ENNReal.ofReal t < h}
+  rate t * recoveryTail ρ t
 
 /-- **The integral equation of the time to infection.** A function $s$ solves the equation with
 $\varphi$, $f$, degree parameter $n$ and initial infection probability $p$ at $t$ when
@@ -569,11 +579,10 @@ theorem noRecoveryClosedForm_integralEquation {ε lam : ℝ} (hε : 0 < ε) (hla
 
 /-! ### The master equation and the Kermack–McKendrick equations -/
 
-/-- **Infectiousness for an exponential recovery time.** For a constant transmission rate
-$\varepsilon$ and an exponential recovery time of rate $\mu>0$, $\gamma_t=\varepsilon e^{-\mu t}$
-for $t\ge0$. -/
-theorem infectiousness_exponentialRecoveryLaw (ε : ℝ) {μ : ℝ} (hμ : 0 < μ) {t : ℝ} (ht : 0 ≤ t) :
-    infectiousness (fun _ => ε) (exponentialRecoveryLaw μ) t = ε * Real.exp (-μ * t) := by
+/-- **Tail of an exponential recovery time.** For an exponential recovery time of rate $\mu>0$,
+$P(H>t)=e^{-\mu t}$ for $t\ge0$. -/
+theorem recoveryTail_exponentialRecoveryLaw {μ : ℝ} (hμ : 0 < μ) {t : ℝ} (ht : 0 ≤ t) :
+    recoveryTail (exponentialRecoveryLaw μ) t = Real.exp (-μ * t) := by
   have := isProbabilityMeasure_expMeasure hμ
   have hset : ENNReal.ofReal ⁻¹' {h : ℝ≥0∞ | ENNReal.ofReal t < h} = (Iic t)ᶜ := by
     ext x
@@ -583,11 +592,18 @@ theorem infectiousness_exponentialRecoveryLaw (ε : ℝ) {μ : ℝ} (hμ : 0 < �
     · exact fun h => h.1
     · exact fun h => ⟨h, ht.trans_lt h⟩
   have hmeas : MeasurableSet {h : ℝ≥0∞ | ENNReal.ofReal t < h} := measurableSet_Ioi
-  simp only [infectiousness, exponentialRecoveryLaw]
+  simp only [recoveryTail, exponentialRecoveryLaw]
   rw [map_measureReal_apply ENNReal.measurable_ofReal hmeas, hset,
     probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real, cdf_expMeasure_eq hμ]
   simp only [ht, ↓reduceIte]
   ring_nf
+
+/-- **Infectiousness for an exponential recovery time.** For a constant transmission rate
+$\varepsilon$ and an exponential recovery time of rate $\mu>0$, $\gamma_t=\varepsilon e^{-\mu t}$
+for $t\ge0$. -/
+theorem infectiousness_exponentialRecoveryLaw (ε : ℝ) {μ : ℝ} (hμ : 0 < μ) {t : ℝ} (ht : 0 ≤ t) :
+    infectiousness (fun _ => ε) (exponentialRecoveryLaw μ) t = ε * Real.exp (-μ * t) := by
+  rw [infectiousness, recoveryTail_exponentialRecoveryLaw hμ ht]
 
 /-- **Infected fraction of the continuous SIR model with exponential recovery.** For a
 susceptible fraction $S$ and recovery rate $\mu$,
@@ -631,8 +647,10 @@ right derivatives at $t=0$ and ordinary derivatives for $t>0$)
 $$S'_t=-\varepsilon S_tI_t,\qquad I'_t=\varepsilon S_tI_t-\mu I_t,\qquad R'_t=\mu I_t .$$
 
 This is the direction the source derives, from the master equation to the Kermack–McKendrick
-equations; the converse and the general recovery kernels $\beta$ of the source's Section 3.2.2
-are not stated here.
+equations; the converse is not stated here. For a general recovery law the infected and recovered
+fractions are `infectedFraction` and `recoveredFraction`, and
+`infectedFraction_exponentialRecoveryLaw` identifies `kermackMcKendrickInfected` with the first
+of them.
 
 Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.2.2, Example 2 and Remark 10,
 equations (30) and (36)–(39); the proof here differentiates the closed forms of $S$ and $I$
@@ -798,5 +816,188 @@ theorem masterEquation_isSolution {ε μ : ℝ} {S : ℝ → ℝ} (hS : Continuo
   · refine (((h (t + a) (by linarith)).2.1.hasDerivAt hn).comp_add_const t a).congr_deriv ?_
     ring
   · exact ((h (t + a) (by linarith)).2.2.hasDerivAt hn).comp_add_const t a
+
+/-! ### Infected and recovered fractions for a general recovery law -/
+
+/-- **Infected fraction of the continuous SIR model.** For a susceptible fraction $S$ and a
+recovery-time law $\rho$ with tail $\beta_t=P(H>t)$: $I_t=1-S_0$ for $t\le0$, and for $t>0$
+
+$$I_t=I_0\beta_t-\int_0^tS'_u\,\beta_{t-u}\,du,\qquad I_0=1-S_0,$$
+
+the individuals infected at time $0$ or at a time $u\in(0,t]$ that have not recovered by time $t$
+(the source's equations (30) and (45)). Here $S'$ is `deriv S`, the derivative of $S$ where it
+exists; for an absolutely continuous $S$ it is the derivative almost everywhere. -/
+def infectedFraction (ρ : Measure ℝ≥0∞) (S : ℝ → ℝ) (t : ℝ) : ℝ :=
+  if t ≤ 0 then 1 - S 0 else
+    (1 - S 0) * recoveryTail ρ t - ∫ u in (0 : ℝ)..t, deriv S u * recoveryTail ρ (t - u)
+
+/-- **Recovered fraction of the continuous SIR model.** For a susceptible fraction $S$ and a
+recovery-time law $\rho$ with tail $\beta_t=P(H>t)$: $R_t=0$ for $t\le0$, and for $t>0$
+
+$$R_t=I_0(1-\beta_t)-\int_0^tS'_u\,(1-\beta_{t-u})\,du,\qquad I_0=1-S_0$$
+
+(the source's equations (31) and (46)), with $S'$ as in `infectedFraction`. -/
+def recoveredFraction (ρ : Measure ℝ≥0∞) (S : ℝ → ℝ) (t : ℝ) : ℝ :=
+  if t ≤ 0 then 0 else
+    (1 - S 0) * (1 - recoveryTail ρ t) -
+      ∫ u in (0 : ℝ)..t, deriv S u * (1 - recoveryTail ρ (t - u))
+
+/-- **The recovery-time tail is nonnegative.** -/
+theorem recoveryTail_nonneg (ρ : Measure ℝ≥0∞) (t : ℝ) : 0 ≤ recoveryTail ρ t :=
+  measureReal_nonneg
+
+/-- **The recovery-time tail is at most the total mass.** -/
+theorem recoveryTail_le (ρ : Measure ℝ≥0∞) [IsFiniteMeasure ρ] (t : ℝ) :
+    recoveryTail ρ t ≤ ρ.real univ :=
+  measureReal_mono (subset_univ _)
+
+/-- **The recovery-time tail is nonincreasing.** -/
+theorem recoveryTail_antitone (ρ : Measure ℝ≥0∞) [IsFiniteMeasure ρ] :
+    Antitone (recoveryTail ρ) := by
+  intro s t hst
+  refine measureReal_mono fun h hh => ?_
+  exact lt_of_le_of_lt (ENNReal.ofReal_le_ofReal hst) hh
+
+/-- **No recovery.** With no recovery ($\rho$ the point mass at $\infty$), $\beta_t=1$. -/
+theorem recoveryTail_dirac_top (t : ℝ) : recoveryTail (Measure.dirac ∞) t = 1 := by
+  simp [recoveryTail]
+
+private theorem intervalIntegrable_deriv_mul {S : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (hS : AbsolutelyContinuousOnInterval S 0 t) {g : ℝ → ℝ} (hg : Measurable g) {C : ℝ}
+    (hC : ∀ u, |g u| ≤ C) :
+    IntervalIntegrable (fun u => deriv S u * g u) volume 0 t := by
+  have hd := hS.intervalIntegrable_deriv
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ht] at hd ⊢
+  exact hd.mul_bdd hg.aestronglyMeasurable (Filter.Eventually.of_forall fun u => hC u)
+
+/-- **The three fractions add up to one** (the source's equation (32)). For an absolutely
+continuous susceptible fraction $S$ on $[0,t]$ and a finite recovery-time law,
+$S_t+I_t+R_t=1$. -/
+theorem susceptible_add_infectedFraction_add_recoveredFraction {ρ : Measure ℝ≥0∞}
+    [IsFiniteMeasure ρ] {S : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (hS : AbsolutelyContinuousOnInterval S 0 t) :
+    S t + infectedFraction ρ S t + recoveredFraction ρ S t = 1 := by
+  rcases ht.eq_or_lt with rfl | ht'
+  · simp [infectedFraction, recoveredFraction]
+  have hmono : Monotone fun u => recoveryTail ρ (t - u) := fun _ _ hab =>
+    recoveryTail_antitone ρ (sub_le_sub_left hab t)
+  have hmeas : Measurable fun u => recoveryTail ρ (t - u) := hmono.measurable
+  have hb : ∀ u, |recoveryTail ρ (t - u)| ≤ ρ.real univ := fun u => by
+    rw [abs_of_nonneg (recoveryTail_nonneg ρ _)]
+    exact recoveryTail_le ρ _
+  have h₁ := intervalIntegrable_deriv_mul ht hS hmeas hb
+  have h₂ := intervalIntegrable_deriv_mul ht hS (g := fun u => 1 - recoveryTail ρ (t - u))
+    (measurable_const.sub hmeas) (C := 1 + ρ.real univ) fun u => by
+      have h1 := abs_sub (1 : ℝ) (recoveryTail ρ (t - u))
+      have h2 := hb u
+      rw [abs_one] at h1
+      linarith
+  have hsum : (∫ u in (0 : ℝ)..t, deriv S u * recoveryTail ρ (t - u)) +
+      (∫ u in (0 : ℝ)..t, deriv S u * (1 - recoveryTail ρ (t - u))) = S t - S 0 := by
+    rw [← intervalIntegral.integral_add h₁ h₂, ← hS.integral_deriv_eq_sub]
+    congr 1
+    funext u
+    ring
+  simp only [infectedFraction, recoveredFraction, not_le.mpr ht', ↓reduceIte]
+  linear_combination -hsum
+
+private theorem integral_deriv_mul_nonpos {S : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (hanti : AntitoneOn S (Icc 0 t)) {g : ℝ → ℝ} (hg : ∀ u, 0 ≤ g u) :
+    ∫ u in (0 : ℝ)..t, deriv S u * g u ≤ 0 := by
+  have h : 0 ≤ ∫ u in (0 : ℝ)..t, -(deriv S u * g u) := by
+    refine intervalIntegral.integral_nonneg_of_ae_restrict ht ?_
+    have h0 : ∀ᵐ u ∂(volume : Measure ℝ), u ≠ 0 := by simp [ae_iff, measure_singleton]
+    have h1 : ∀ᵐ u ∂(volume : Measure ℝ), u ≠ t := by simp [ae_iff, measure_singleton]
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae h0,
+      ae_restrict_of_ae h1] with u hu hu0 hut
+    have hu' : u ∈ Ioo 0 t := ⟨lt_of_le_of_ne hu.1 (Ne.symm hu0), lt_of_le_of_ne hu.2 hut⟩
+    have hd : deriv S u ≤ 0 := by
+      rw [← derivWithin_of_mem_nhds (Icc_mem_nhds hu'.1 hu'.2)]
+      exact hanti.derivWithin_nonpos
+    have := hg u
+    simp only [Pi.zero_apply]
+    nlinarith
+  rw [intervalIntegral.integral_neg] at h
+  linarith
+
+/-- **The infected fraction is nonnegative** for a susceptible fraction $S$ that is nonincreasing
+on $[0,t]$ with $S_0\le1$ (the source states $I_t\ge0$ in Section 3.2.2, skipping the details).
+-/
+theorem infectedFraction_nonneg (ρ : Measure ℝ≥0∞) {S : ℝ → ℝ} {t : ℝ} (hS0 : S 0 ≤ 1)
+    (hanti : AntitoneOn S (Icc 0 t)) : 0 ≤ infectedFraction ρ S t := by
+  unfold infectedFraction
+  split_ifs with ht
+  · linarith
+  · have h := integral_deriv_mul_nonpos (le_of_lt (not_le.mp ht)) hanti
+      (g := fun u => recoveryTail ρ (t - u)) fun u => recoveryTail_nonneg ρ _
+    have hβ := recoveryTail_nonneg ρ t
+    nlinarith
+
+/-- **The recovered fraction is nonnegative** for a recovery-time law of total mass at most one
+and a susceptible fraction $S$ that is nonincreasing on $[0,t]$ with $S_0\le1$ (the source states
+$R_t\ge0$ in Section 3.2.2, skipping the details). -/
+theorem recoveredFraction_nonneg (ρ : Measure ℝ≥0∞) [IsProbabilityMeasure ρ] {S : ℝ → ℝ} {t : ℝ}
+    (hS0 : S 0 ≤ 1) (hanti : AntitoneOn S (Icc 0 t)) : 0 ≤ recoveredFraction ρ S t := by
+  have hle : ∀ s, recoveryTail ρ s ≤ 1 := fun s => by
+    simpa using recoveryTail_le ρ s
+  unfold recoveredFraction
+  split_ifs with ht
+  · exact le_rfl
+  · have h := integral_deriv_mul_nonpos (le_of_lt (not_le.mp ht)) hanti
+      (g := fun u => 1 - recoveryTail ρ (t - u)) fun u => sub_nonneg.mpr (hle _)
+    have hβ := hle t
+    nlinarith
+
+/-- **No recovery: nobody is recovered.** With no recovery ($\beta\equiv1$), $R_t=0$. -/
+theorem recoveredFraction_dirac_top (S : ℝ → ℝ) (t : ℝ) :
+    recoveredFraction (Measure.dirac ∞) S t = 0 := by
+  simp [recoveredFraction, recoveryTail_dirac_top]
+
+/-- **No recovery: everyone infected is still infected.** With no recovery and an absolutely
+continuous $S$ on $[0,t]$, $I_t=1-S_t$ (the source's equation (26)). -/
+theorem infectedFraction_dirac_top {S : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (hS : AbsolutelyContinuousOnInterval S 0 t) :
+    infectedFraction (Measure.dirac ∞) S t = 1 - S t := by
+  have h := susceptible_add_infectedFraction_add_recoveredFraction (ρ := Measure.dirac ∞) ht hS
+  rw [recoveredFraction_dirac_top] at h
+  linarith
+
+/-- **Exponential recovery: the general infected fraction.** For an exponential recovery time
+of rate $\mu>0$ and an absolutely continuous $S$ on $[0,t]$, $t\ge0$, the infected fraction of
+`infectedFraction` is `kermackMcKendrickInfected`: integrating by parts,
+$I_0e^{-\mu t}-\int_0^tS'_ue^{-\mu(t-u)}\,du=e^{-\mu t}-S_t+\mu\int_0^tS_ue^{-\mu(t-u)}\,du$. -/
+theorem infectedFraction_exponentialRecoveryLaw {μ : ℝ} (hμ : 0 < μ) {S : ℝ → ℝ} {t : ℝ}
+    (ht : 0 ≤ t) (hS : AbsolutelyContinuousOnInterval S 0 t) :
+    infectedFraction (exponentialRecoveryLaw μ) S t = kermackMcKendrickInfected μ S t := by
+  rcases ht.eq_or_lt with rfl | ht'
+  · simp [infectedFraction, kermackMcKendrickInfected]
+  set f : ℝ → ℝ := fun u => Real.exp (-μ * (t - u)) with hf
+  have hfd : ∀ u, HasDerivAt f (Real.exp (-μ * (t - u)) * μ) u := fun u => by
+    have h : HasDerivAt (fun u => -μ * (t - u)) μ u := by
+      simpa using ((hasDerivAt_id u).const_sub t).const_mul (-μ)
+    exact h.exp
+  have hfac : AbsolutelyContinuousOnInterval f 0 t := by
+    have : ContDiff ℝ 1 f := by
+      simp only [hf]
+      fun_prop
+    exact this.contDiffOn.absolutelyContinuousOnInterval
+  have hibp := hfac.integral_mul_deriv_eq_deriv_mul hS
+  have hcongr : (∫ u in (0 : ℝ)..t, deriv S u * recoveryTail (exponentialRecoveryLaw μ) (t - u)) =
+      ∫ u in (0 : ℝ)..t, f u * deriv S u := by
+    refine intervalIntegral.integral_congr fun u hu => ?_
+    rw [uIcc_of_le ht] at hu
+    simp only [hf]
+    rw [recoveryTail_exponentialRecoveryLaw hμ (sub_nonneg.mpr hu.2), mul_comm]
+  have hderiv : (∫ u in (0 : ℝ)..t, deriv f u * S u) =
+      μ * ∫ u in (0 : ℝ)..t, S u * Real.exp (-μ * (t - u)) := by
+    rw [← intervalIntegral.integral_const_mul]
+    congr 1
+    funext u
+    rw [(hfd u).deriv]
+    ring
+  simp only [infectedFraction, kermackMcKendrickInfected, not_le.mpr ht', ↓reduceIte,
+    recoveryTail_exponentialRecoveryLaw hμ ht, hcongr, hibp, hderiv]
+  simp only [hf, sub_self, mul_zero, Real.exp_zero, sub_zero]
+  ring
 
 end Domains.Biology.Epidemiology.HomogeneousTreeSIR

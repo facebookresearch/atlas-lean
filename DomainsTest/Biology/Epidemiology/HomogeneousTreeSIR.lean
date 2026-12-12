@@ -72,7 +72,7 @@ example : noSelfInfectionProb (fun _ => 2) 3 = Real.exp (-6) := by
 
 /-- With no recovery, the infectiousness is the transmission rate. -/
 example (ε t : ℝ) : infectiousness (fun _ => ε) (Measure.dirac ∞) t = ε := by
-  simp [infectiousness]
+  simp [infectiousness, recoveryTail_dirac_top]
 
 /-- With no recovery, $\varphi_t=e^{-\varepsilon t}$ is the case $\mu=0$ of the exponential
 formula. -/
@@ -142,5 +142,58 @@ example (ε μ : ℝ) :
       (fun t => 1 - 1 - kermackMcKendrickInfected μ (fun _ => 1) (t + 1)) :=
   masterEquation_isSolution (S := fun _ => (1 : ℝ)) continuousOn_const (fun _ _ => one_pos)
     (fun t _ => by simp) one_pos
+
+/-! ### Infected and recovered fractions for a general recovery law -/
+
+example : recoveryTail (exponentialRecoveryLaw 2) 1 = Real.exp (-2) := by
+  rw [recoveryTail_exponentialRecoveryLaw (by norm_num) (by norm_num)]
+  norm_num
+
+/-- With everybody infected at the start ($S\equiv0$, the case $p=1$), the infected fraction is the
+recovery tail $\beta_t$ and the recovered fraction is $1-\beta_t$. -/
+example (ρ : MeasureTheory.Measure ℝ≥0∞) (t : ℝ) (ht : 0 < t) :
+    infectedFraction ρ (fun _ => 0) t = recoveryTail ρ t ∧
+      recoveredFraction ρ (fun _ => 0) t = 1 - recoveryTail ρ t := by
+  simp [infectedFraction, recoveredFraction, not_le.mpr ht]
+
+/-- At time `0` the fractions take the source's initial values $I_0=1-S_0$ and $R_0=0$, whatever
+the recovery law, including an atom of $H$ at `0`. -/
+example (S : ℝ → ℝ) :
+    infectedFraction (Measure.dirac 0) S 0 = 1 - S 0 ∧
+      recoveredFraction (Measure.dirac 0) S 0 = 0 := by
+  simp [infectedFraction, recoveredFraction]
+
+/-- With no recovery, nobody is recovered and the infected fraction is $1-S$, here for
+$S_t=e^{-t}$. -/
+example (t : ℝ) (ht : 0 ≤ t) :
+    recoveredFraction (Measure.dirac ∞) (fun u => Real.exp (-u)) t = 0 ∧
+      infectedFraction (Measure.dirac ∞) (fun u => Real.exp (-u)) t = 1 - Real.exp (-t) := by
+  have hac : AbsolutelyContinuousOnInterval (fun u => Real.exp (-u)) 0 t := by
+    have : ContDiff ℝ 1 fun u : ℝ => Real.exp (-u) := by fun_prop
+    exact this.contDiffOn.absolutelyContinuousOnInterval
+  exact ⟨recoveredFraction_dirac_top _ t, infectedFraction_dirac_top ht hac⟩
+
+/-- The three fractions add up to one and are nonnegative, here for $S_t=e^{-t}/2$ and an
+exponential recovery time of rate `1`. -/
+example (t : ℝ) (ht : 0 ≤ t) :
+    (fun u => Real.exp (-u) / 2) t +
+        infectedFraction (exponentialRecoveryLaw 1) (fun u => Real.exp (-u) / 2) t +
+        recoveredFraction (exponentialRecoveryLaw 1) (fun u => Real.exp (-u) / 2) t = 1 ∧
+      0 ≤ infectedFraction (exponentialRecoveryLaw 1) (fun u => Real.exp (-u) / 2) t ∧
+      0 ≤ recoveredFraction (exponentialRecoveryLaw 1) (fun u => Real.exp (-u) / 2) t := by
+  have := ProbabilityTheory.isProbabilityMeasure_expMeasure (one_pos : (0 : ℝ) < 1)
+  have hprob : IsProbabilityMeasure (exponentialRecoveryLaw 1) := by
+    unfold exponentialRecoveryLaw
+    infer_instance
+  have hac : AbsolutelyContinuousOnInterval (fun u => Real.exp (-u) / 2) 0 t := by
+    have : ContDiff ℝ 1 fun u : ℝ => Real.exp (-u) / 2 := by fun_prop
+    exact this.contDiffOn.absolutelyContinuousOnInterval
+  have hanti : AntitoneOn (fun u => Real.exp (-u) / 2) (Set.Icc 0 t) := fun a _ b _ hab => by
+    have := Real.exp_le_exp.mpr (neg_le_neg hab)
+    simp only
+    linarith
+  have hS0 : (fun u => Real.exp (-u) / 2) 0 ≤ 1 := by norm_num
+  exact ⟨susceptible_add_infectedFraction_add_recoveredFraction ht hac,
+    infectedFraction_nonneg _ hS0 hanti, recoveredFraction_nonneg _ hS0 hanti⟩
 
 end Domains.Biology.Epidemiology.HomogeneousTreeSIR.Tests

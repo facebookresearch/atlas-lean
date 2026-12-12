@@ -135,14 +135,33 @@ for $p<1$, so that $S_0>0$, this is the source's form
 $$\log\frac{S_t}{S_0}=-\int_0^t\lambda_u\,du-\int_0^t(1-S_u)\,\gamma_{t-u}\,du .$$
 
 For $p=1$ every vertex is infected at the start, $S\equiv0$, and only the exponential form is
-meaningful. For constant $\varepsilon$, an
-exponential recovery time and $\lambda=0$, `masterEquation_kermackMcKendrick` proves that any
-positive continuous solution of this equation, with the infected fraction
-`kermackMcKendrickInfected` (an explicit functional of $S$) and the recovered fraction $1-S-I$,
-solves the Kermack–McKendrick equations (`masterEquation_isSolution` for the system
+meaningful; the source says nothing about this case.
+
+The infected and recovered fractions are explicit functionals of $S$ (`infectedFraction` and
+`recoveredFraction`, the source's equations (45)–(46), with $\beta_t=P(H>t)$): $I_0=1-S_0$,
+$R_0=0$ and, for $t>0$,
+
+$$I_t=I_0\beta_t-\int_0^tS'_u\beta_{t-u}\,du,\qquad
+R_t=I_0(1-\beta_t)-\int_0^tS'_u(1-\beta_{t-u})\,du ,$$
+
+and for every $t\ge0$, $S_t+I_t+R_t=1$, $I_t\ge0$ and $R_t\ge0$. Here $S'$ is the derivative of $S$
+almost everywhere: $S$ is absolutely continuous on every interval $[0,T]$, a conclusion derived
+here from the exponential form, and given absolute continuity the identity $S+I+R=1$ is
+`susceptible_add_infectedFraction_add_recoveredFraction`. The source states these functionals
+and $S+I+R=1$ in its Section 3.2.3, and $I,R\ge0$ in its Section 3.2.2 (skipping the details),
+under no outside infection and a positive recovery time; the functionals do not involve
+$\lambda$, and they keep the source's values $I_0=1-S_0$ and $R_0=0$ at $t=0$ when $H$ has an atom
+at $0$.
+
+For constant $\varepsilon$, an exponential recovery time and $\lambda=0$,
+`masterEquation_kermackMcKendrick` proves that any positive continuous solution of this equation,
+with the infected fraction `kermackMcKendrickInfected` (equal to `infectedFraction` by
+`infectedFraction_exponentialRecoveryLaw`) and the recovered fraction $1-S-I$, solves the
+Kermack–McKendrick equations (`masterEquation_isSolution` for the system
 `MathlibExt.Biology.Epidemiology.SIR.IsSolution`).
 
-Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.1, Theorem 2, equations (13)–(14). -/
+Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.1, Theorem 2, equations (13)–(14),
+and Sections 3.2.2–3.2.3, equations (30)–(32) and (44)–(46). -/
 theorem_wanted masterEquation {V Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {G : ∀ n, SimpleGraph (V n)} [∀ n, (G n).LocallyFinite] (hG : ∀ n, 1 ≤ n → (G n).IsTree)
     (hreg : ∀ n, 1 ≤ n → (G n).IsRegularOfDegree (n + 1)) {P : ∀ n, Measure (Ω n)}
@@ -162,6 +181,9 @@ theorem_wanted masterEquation {V Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω
         ∫ u in (0 : ℝ)..t, (1 - S u) * infectiousness rate ρ (t - u))) ∧
       (p < 1 → ∀ t : ℝ, 0 ≤ t →
         Real.log (S t / S 0) = -(∫ u in (0 : ℝ)..t, selfRate u) -
-          ∫ u in (0 : ℝ)..t, (1 - S u) * infectiousness rate ρ (t - u))
+          ∫ u in (0 : ℝ)..t, (1 - S u) * infectiousness rate ρ (t - u)) ∧
+      (∀ T : ℝ, 0 ≤ T → AbsolutelyContinuousOnInterval S 0 T) ∧
+      ∀ t : ℝ, 0 ≤ t → S t + infectedFraction ρ S t + recoveredFraction ρ S t = 1 ∧
+        0 ≤ infectedFraction ρ S t ∧ 0 ≤ recoveredFraction ρ S t
 
 end WantedExt.Biology.Epidemiology.HomogeneousTreeSIRWanted
