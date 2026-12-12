@@ -17,8 +17,9 @@ $p$-adic base, while $K$ here is any complete nonarchimedean field.
 ## Sources
 
 - P. Scholze, *p-adic Hodge theory for rigid-analytic varieties*, Forum Math. Pi 1 (2013), e1, <https://doi.org/10.1017/fmp.2013.1>
-  (arXiv:1205.3463v2, same numbering): §9, the setting before Theorem 9.3 ("Let K be some complete nonarchimedean field, let f0 : X0 → S0 be a
-  proper morphism of schemes over K, let S be an adic space locally of finite type over Spa(K, OK), and let S → S0 be some morphism of locally
-  ringed topological spaces, which induces via base-change a proper morphism of adic spaces f : X → S."), and Theorem 9.3, p. 75 ("Let m be an
-  integer which is invertible in K. Let L0 be a Z/mZ-sheaf on X0ét which is locally on X0ét the constant sheaf associated with a finitely
-  generated Z/mZ-module. Let L be the associated sheaf on Xét. Then Ri fét∗L is the analytification of Ri f0ét∗L0.").
+  (arXiv:1205.3463v2, same numbering): §9, the setting before Theorem 9.3 ($K$ a complete nonarchimedean field, $f_0 \colon X_0 \to S_0$ a
+  proper morphism of schemes over $K$, $S$ an adic space locally of finite type over $\operatorname{Spa}(K, \mathcal{O}_K)$, and a morphism
+  $S \to S_0$ of locally ringed topological spaces whose base change gives a proper morphism of adic spaces $f \colon X \to S$), and
+  Theorem 9.3, p. 75 (for an integer $m$ invertible in $K$ and a $\mathbb{Z}/m\mathbb{Z}$-sheaf on $X_{0,\mathrm{ét}}$ that is locally the
+  constant sheaf of a finitely generated $\mathbb{Z}/m\mathbb{Z}$-module, with associated sheaf $\mathcal{L}$ on $X_{\mathrm{ét}}$,
+  $R^i f_{\mathrm{ét}*} \mathcal{L}$ is the analytification of $R^i f_{0,\mathrm{ét}*}$ of that sheaf).

@@ -66,12 +66,12 @@ expansion follows that proof and states and links:
 ## Sources
 
 - P. Scholze, *p-adic Hodge theory for rigid-analytic varieties*, Forum Math. Pi 1 (2013), e1, <https://doi.org/10.1017/fmp.2013.1>
-  (arXiv:1205.3463v2, same numbering): Corollary 1.8, pp. 5–6 ("For any proper smooth rigid-analytic variety X over k, the Hodge–de Rham
-  spectral sequence … degenerates, there is a Hodge–Tate decomposition … and the p-adic étale cohomology $H^i(X_{\bar k,\mathrm{ét}}, \mathbb{Q}_p)$ is
-  de Rham, with associated filtered k-vector space $H^i_{\mathrm{dR}}(X)$."); Theorem 1.6 and Remark 1.7, p. 5 (k: "a discretely valued complete
-  nonarchimedean extension of Qp with perfect residue field κ, and algebraic closure k̄"; "We define the Hodge cohomology as the hypercohomology
-  of the associated graded of the de Rham complex of E, with the filtration induced from Fil•."); Remark 7.12, p. 65 ("If E = O_X with trivial
-  filtration and connection, then $\operatorname{gr}^j(\mathrm{DR}(E)) = \Omega^j_X[-j]$, and hence $H^{i-j,j}_{\mathrm{Hodge}}(X, E) = H^{i-j}(X, \Omega^j_X)$.");
+  (arXiv:1205.3463v2, same numbering): Corollary 1.8, pp. 5–6 (for a proper smooth rigid-analytic variety over $k$: degeneration of the
+  Hodge–de Rham spectral sequence, a Hodge–Tate decomposition, and the de Rham property of $H^i(X_{\bar k,\mathrm{ét}}, \mathbb{Q}_p)$ with
+  associated filtered $k$-vector space $H^i_{\mathrm{dR}}(X)$); Theorem 1.6 and Remark 1.7, p. 5 (the field $k$, a discretely valued complete
+  nonarchimedean extension of $\mathbb{Q}_p$ with perfect residue field and an algebraic closure $\bar k$; Hodge cohomology defined as the
+  hypercohomology of the graded pieces of the de Rham complex for the induced filtration); Remark 7.12, p. 65 (for $E = \mathcal{O}_X$ with
+  trivial filtration and connection, $\operatorname{gr}^j(\mathrm{DR}(E)) = \Omega^j_X[-j]$, so that $H^{i-j,j}_{\mathrm{Hodge}}(X, E) = H^{i-j}(X, \Omega^j_X)$);
   Theorem 8.4, p. 67, with its proof, pp. 67–68.
 - P. Scholze, *p-adic Hodge theory for rigid-analytic varieties – corrigendum*, Forum Math. Pi 4 (2016), e6,
-  <https://doi.org/10.1017/fmp.2016.4>: (1) and (3), pp. 1–3 ("the results of the paper are not affected").
+  <https://doi.org/10.1017/fmp.2016.4>: (1) and (3), pp. 1–3 (which state that the corrections leave the paper's results unchanged).

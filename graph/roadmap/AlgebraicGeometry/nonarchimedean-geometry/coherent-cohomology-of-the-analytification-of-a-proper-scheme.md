@@ -17,8 +17,9 @@ definition; the analytic adic spaces of this graph are over the $p$-adic base, w
 ## Sources
 
 - P. Scholze, *p-adic Hodge theory for rigid-analytic varieties*, Forum Math. Pi 1 (2013), e1, <https://doi.org/10.1017/fmp.2013.1>
-  (arXiv:1205.3463v2, same numbering): §9, the setting before Theorem 9.1 ("Let K be some complete nonarchimedean field, let A be a complete
-  topologically finitely generated Tate algebra over K, and let S0 = Spec A, with corresponding adic space S = Spa(A, A◦). Further, let
-  f0 : X0 → S0 be a proper morphism of schemes, and let f : X → S be the corresponding morphism of adic spaces."), and Theorem 9.1, p. 74
-  ("(i) The category of coherent OX0-modules is equivalent to that of coherent OX-modules. (ii) Let F0 be a coherent OX0-module with
-  analytification F on X. Then for all i ⩾ 0, Ri f∗F is coherent and equal to the analytification of Ri f0∗F0.").
+  (arXiv:1205.3463v2, same numbering): §9, the setting before Theorem 9.1 ($K$ a complete nonarchimedean field, $A$ a complete topologically
+  finitely generated Tate algebra over $K$, $S_0 = \operatorname{Spec} A$ with corresponding adic space $S = \operatorname{Spa}(A, A^\circ)$, and a
+  proper morphism of schemes $f_0 \colon X_0 \to S_0$ with corresponding morphism of adic spaces $f \colon X \to S$), and Theorem 9.1, p. 74
+  (part (i): coherent $\mathcal{O}_{X_0}$-modules and coherent $\mathcal{O}_X$-modules form equivalent categories; part (ii): for a coherent
+  $\mathcal{O}_{X_0}$-module with analytification $\mathcal{F}$ on $X$ and all $i \ge 0$, $R^i f_* \mathcal{F}$ is coherent and is the
+  analytification of $R^i f_{0*}$ of the module).
