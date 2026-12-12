@@ -78,3 +78,45 @@
 
 - [The coordinates under the product measure of the fitness effects](effect-law-coords.md)
 - [Law of the maximum fitness, and the best split at equal rates](max-fitness-law-and-stringency.md)
+
+## Gauge regularizers that induce Gaussian-process priors
+
+- [Subsequence features](subsequence-feature.md)
+- [Design matrix of sequence space](design-matrix.md)
+- [Gauge freedoms](gauge-freedoms.md)
+- [Linear gauges](is-linear-gauge.md)
+- [Gauge regularizers](is-gauge-regularizer.md)
+- [Posterior mean of Gaussian-process regression on sequences](posterior-mean.md)
+- [Regularizers inducing a Gaussian-process prior](induces-prior.md)
+
+## Equilibrium of the birth, death and innovation model
+
+- [Right-hand side of the master birth, death and innovation model](bdim-field.md)
+- [Equilibrium of the master birth, death and innovation model](bdim-equilibrium.md)
+- [Solution of the master birth, death and innovation model](is-solution.md)
+
+## Logarithmic drift of genome size under duplications and deletions
+
+- [Size after a small insertion](small-insertion-law.md)
+- [Size after a small deletion](small-deletion-law.md)
+- [Size after a duplication](duplication-law.md)
+- [Size after a large deletion](large-deletion-law.md)
+- [Expected change of the log size](expected-log-change.md)
+- [Parameters of the genome size model](genome-size-model.md)
+- [Total per-base mutation rate](total-rate.md)
+- [Size after one mutation](one-mutation-law.md)
+- [The single-mutation kernel](one-mutation-kernel.md)
+
+## Regeneration process for evolutionary innovation
+
+- [Net flow of the regeneration process](net-flow.md)
+- [Steady state of the regeneration process](is-steady-state.md)
+- [Steady-state frequencies of the regeneration process](steady-state.md)
+
+## Geometric steady state of short repeat lengths under two-way substitution
+
+- [Two-way substitution: rate matrix of one unit](unit-rate.md)
+- [Two-way substitution: stationary law of one unit](unit-law.md)
+- [Two-way substitution: rate matrix of a sequence](seq-rate.md)
+- [Two-way substitution: product law of a sequence](seq-law.md)
+- [Tract of exactly $L$ motif units](is-tract.md)

@@ -113,8 +113,10 @@ places (Kim, Theorems 1.2–1.3 and §3.1), is not part of this page.
 - D. Kim, "$L^2$ extension of holomorphic functions for log canonical pairs", arXiv:2108.11934
   (version 3): Theorems 1.2–1.3, pp. 3–4, §3.1, pp. 12–15 (the residue measure on a log resolution),
   and Proposition 4.1 and Remark 4.2, pp. 17–18.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the case $S = L^{\oplus n}$ of a finite set of points defined by $n \ge 1$ sections of a line
   bundle on a compact complex manifold carrying a positive line bundle, with a nonzero Jacobian at
   every zero, the sum of the squared norms of the sections at most $1$, so that $\psi = n \log

@@ -31,7 +31,7 @@ namespace MathlibExt.GroupTheory.LinearGroupVirtuallyResiduallyPKourovka2Problem
 
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v48 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
 Merzlyakov). UnsolvedMath record UM-00700119 (`KOU-2.46`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
@@ -40,9 +40,9 @@ Matrix groups are subgroups of `GLₙ(K)` for a (commutative) field `K`; almost 
 some finite `p`-group quotient, that is, lies outside a normal subgroup of `p`-power index:
 `IsResiduallyFiniteP` of `KourovkaNotebookShared`, reused here (the two readings agree for prime
 `p`, and both targets assume `p` prime). The Archive's answer is that no condition is needed; it is
-stated as two targets, by characteristic. In characteristic `0` the subgroup of finite index may
-depend on `p` (`∀ᶠ p, ∃ H`), the reading under which the cited theorems hold (for `SLₙ(ℤ)`, `n ≥ 3`,
-no subgroup of finite index is residually `p` for infinitely many `p`).
+stated as two targets, by characteristic. (Not read; unverified.) In characteristic `0` the subgroup
+of finite index may depend on `p` (`∀ᶠ p, ∃ H`), the reading under which the cited theorems hold
+(for `SLₙ(ℤ)`, `n ≥ 3`, no subgroup of finite index is residually `p` for infinitely many `p`).
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared (IsResiduallyFiniteP)
@@ -81,13 +81,13 @@ Let $p$ be a prime, $K$ a field of characteristic $p$ and $G$ a finitely generat
 $\mathrm{GL}_n(K)$. Then $G$ has a subgroup of finite index that is residually a finite $p$-group. A
 group $H$ is residually a finite $p$-group if every element $h \ne 1$ lies outside some normal
 subgroup of $H$ of index $p^k$ for some $k \ge 0$. This is the positive-characteristic part of the
-answer to Kourovka Problem 2.46.
+answer to Kourovka Problem 2.46. (Not read; unverified.)
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v48 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
-Merzlyakov); resolution in characteristic $p$, as the Archive credits it: V. P. Platonov, Dokl.
-Akad. Nauk Belarus. SSR 12 (1968), no. 6, 492-494; A. I. Tokarenko, Proc. Riga Algebr. Sem., 1969,
-280-281.
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.46 (Yu. I.
+Merzlyakov); resolution: M. I. Kargapolov, Algebra i Logika 6 (1967), no. 5, 17-20; Yu. I.
+Merzlyakov, Soviet Math. Dokl. 8 (1967), 1538-1541; V. P. Platonov, Dokl. Akad. Nauk Belarus. SSR 12
+(1968), no. 6, 492-494; A. I. Tokarenko, Proc. Riga Algebr. Sem., 1969, 280-281.
 -/
 public theorem_wanted charPLinearVirtuallyResiduallyP_holds : charPLinearVirtuallyResiduallyP
 

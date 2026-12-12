@@ -1,4 +1,4 @@
-# Green's kernel of the Dirichlet Laplacian on $(0, 1)$
+# Green's kernel of the Dirichlet Laplacian on $[0, 1]$
 
 For real numbers $x$ and $t$, set
 $G(x, t) = \min(x, t)\,(1 - \max(x, t))$.

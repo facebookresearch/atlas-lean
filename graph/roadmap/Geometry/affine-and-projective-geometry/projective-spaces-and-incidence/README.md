@@ -9,12 +9,7 @@ Synthetic projective planes and Veblen–Young projective spaces, projective com
 - [Projective space of a vector space over a division ring](projective-space-of-a-vector-space.md)
 - [Projective subspaces and linear subspaces](projective-subspaces-and-linear-subspaces.md)
 - [The projective plane over a field](projective-plane-over-a-field.md)
-- [Desargues's theorem](desargues-configuration-and-theorem.md)
-- [The Moulton plane is a non-Desarguesian projective plane](non-desarguesian-moulton-plane.md)
-- [Coordinatization of Desarguesian projective planes](desarguesian-plane-coordinatization.md)
-- [Pappus's hexagon theorem](pappus-hexagon-theorem.md)
-- [Pappus's theorem characterizes commutativity](pappus-iff-commutativity.md)
-- [Hessenberg's theorem: Pappus implies Desargues](hessenberg-theorem.md)
+- [Incidence theorems and coordinates](incidence-theorems-and-coordinates/README.md)
 
 ## Sources
 

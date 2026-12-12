@@ -9,3 +9,8 @@
 - [Explicit exponential bound on a fixed power](pow-le-nat-ceil-mul-exp.md)
 - [Existence of a constant bounding a power by an exponential](exists-nat-pow-le-mul-exp.md)
 - [Polynomial bounded by a base-two exponential](exists-nat-pow-le-mul-two-rpow.md)
+- [Ld sum inequality](ld-sum-inequality.md)
+- [Ld ld 1 less](ld-ld-1-less.md)
+- [Ld le 2ld](ld-le-2ld.md)
+- [Ld ld less2](ld-ld-less2.md)
+- [Plus log le 2log plus](plus-log-le-2log-plus.md)

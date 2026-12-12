@@ -1,5 +1,6 @@
 # Permutation characters
 
+- [Orbits and double transitivity](orbits-and-double-transitivity/README.md)
 - [Complex permutation character on the cosets of a subgroup](perm-char.md)
 - [Strunkov's class function](strunkov-function.md)
 - [Characters of a group](is-character.md)

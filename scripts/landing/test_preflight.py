@@ -688,6 +688,32 @@ end N
         text = 'namespace N\ndef payload := r#"x"\nnamespace Shadow\n"#\ndef dup := 1\ndef s := r"a\\"\ndef after := 2\nend N\n'
         self.assertEqual(self.names(text), ["N.payload", "N.dup", "N.s", "N.after"])
 
+    def test_comment_markers_inside_literals(self):
+        """A `--` or `/-` inside a guillemet name, a string (an interpolated one's terms included) or a char literal
+        opens no comment, so no later declaration is hidden (ea688108's hole in comment strippers)."""
+        cases = {
+            "def «a--b» : Nat := 1\ndef after1 := 2\n": ["«a--b»", "after1"],
+            "def «x/-y» : Nat := 1\ndef after2 := 2\n": ["«x/-y»", "after2"],
+            "def n := `«a--b»\ndef after3 := 2\n": ["n", "after3"],
+            'def s := s!"a {f "--"} b"\ndef after4 := 2\n': ["s", "after4"],
+            "def q := s!\"q{'\"'}q\"\ndef after5 := 2\n": ["q", "after5"],
+            "def c := '«'\ndef after6 := 2 -- »\n": ["c", "after6"],
+            "def d := '\\\\'\ndef after7 := 2\n": ["d", "after7"],
+            'def r := r#"a " -- b"#\ndef after8 := 2\n': ["r", "after8"],
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual([n for n in self.names(text) if not n.startswith("?")], expected)
+
+    def test_unterminated_literals_fail(self):
+        """Where the code resumes after an unterminated literal or comment cannot be known: the check fails."""
+        for text in ('def s := "abc\ndef later := 1\n', "def «abc : Nat := 1\ndef later := 1\n",
+                     "def a := 1\n/- open\ndef later := 1\n", 'def r := r#"abc"\ndef later := 1\n',
+                     'def s := s!"a {f x"\ndef later := 1\n'):
+            with self.subTest(text=text):
+                with self.assertRaises(preflight.Failure):
+                    preflight.declarations(text)
+
     def test_placed_declarations(self):
         texts = {"o1": "namespace X\ndef moved := 1\ndef stays := 2\nend X\n",
                  "n1": "namespace X\ndef stays := 2\nend X\n",
@@ -775,6 +801,16 @@ class CheckCodeTests(unittest.TestCase):
         with self.assertRaises(ValueError):  # read again as what that file is: two documents are no JSON
             data_naming_other_files(records, reader)
         self.assertEqual(read.count("one"), 2)
+
+    def test_nothing_in_the_engine_is_data(self):
+        # AutoformBot's engine is code, its Markdown prompts and its Lean probes included.
+        for path in ("autoform/autoform_cli/work_loop/prompts/author.md", "autoform/autoform_cli/probes/x.lean",
+                     "autoform/autoform_cli/work_loop/statement_facts.lean", "autoform/README.md",
+                     "autoform/autoform_cli/graph.py"):
+            with self.subTest(path=path):
+                self.assertFalse(preflight.is_data(path))
+        self.assertTrue(preflight.is_data("docs/graph/rules.md"))
+        self.assertTrue(preflight.is_data("MathlibExt/Foo.lean"))
 
     def test_the_repositorys_data_is_data(self):
         """The files that change with nearly every merge on main are data, and the checkers that the

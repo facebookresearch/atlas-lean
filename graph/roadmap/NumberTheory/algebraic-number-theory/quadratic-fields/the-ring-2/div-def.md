@@ -1,4 +1,4 @@
-# Rounding division on $\mathbb{Z}(\sqrt{-2})$
+# Rounding division on $\mathbb{Z}[\sqrt{-2}]$
 
 Let $x, y \in \mathbb{Z}[\sqrt{-2}]$ with
 $y = c + d\sqrt{-2}$, let $\bar{y} = c - d\sqrt{-2}$ be its conjugate and $N(y) = c^2 + 2d^2$ its

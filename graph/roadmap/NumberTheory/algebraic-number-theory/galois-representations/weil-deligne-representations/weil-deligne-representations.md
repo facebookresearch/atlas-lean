@@ -47,7 +47,9 @@ is nilpotent. Morphisms are linear maps commuting with $r$ and $N$.
   §2.3.3, Definition 2.33 and Remark 2.34 (written with $\tau_k$ and $a(w)$ defined by
   $w|_{\bar k} = \tau_k^{a(w)}$ and the relation $N \rho(w) = q^{a(w)} \rho(w) N$; this page follows the
   normalization of Taylor–Yoshida and Wedhorn, through $\mathrm{Art}_K$).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   works with Weil–Deligne representations at the completions of number fields as
   `GlobalTheory.WeilDeligne.WD`.
