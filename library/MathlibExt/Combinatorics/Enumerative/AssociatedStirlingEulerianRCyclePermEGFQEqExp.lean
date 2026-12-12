@@ -32,7 +32,8 @@ import Mathlib.Data.Finset.Sort
 /-!
 # Cycle-weighted exponential formula for permutations of uniform cycle length
 
-This module proves `MetaMathlibExt.rCyclePermEGF_q_eq_exp`.
+This module proves `MetaMathlibExt.rCyclePermEGF_q_eq_exp` and its case `q = 1`,
+`MetaMathlibExt.rCyclePermEGF_eq_exp`.
 -/
 
 namespace MetaMathlibExt
@@ -410,6 +411,30 @@ public theorem rCyclePermEGF_q_eq_exp {R : Type*} [CommRing R] [Algebra ℚ R]
     have he (s : Equiv.Perm (Fin 0)) : IsRCyclePerm r 0 s :=
       fun i => Fin.elim0 i
     simpa [coeff_permExcedanceCycleEGF, he] using (coeff_zero_permExcedanceCycleEGF_true x q)
+
+/-- **Excedance generating function of permutations with all cycles of length $r$.** Let $R$ be
+a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$. For a permutation $\sigma$ of
+$\{0, \dots, n-1\}$ let $\operatorname{exc}(\sigma)$ be the number of points $i$ with
+$\sigma(i) > i$, and let $A_{r-1}(x) = \sum_{\sigma} x^{\operatorname{exc}(\sigma)}$, summed
+over all permutations of $\{0, \dots, r-2\}$. Let
+$A^{(r)}(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{\operatorname{exc}(\sigma)} u^n/n!$, the inner
+sum over the permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose cycles (fixed points
+counted as cycles of length one) have length exactly $r$. Then, as formal power series in $u$
+over $R$,
+$$A^{(r)}(x,u) = \exp\left(\frac{x A_{r-1}(x)\, u^r}{r!}\right).$$
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, Theorem 21 (`jis-2025-25.5.7-thm-21`). -/
+public theorem rCyclePermEGF_eq_exp {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (r : ℕ) (hr : 2 ≤ r) :
+    permExcedanceCycleEGF (IsRCyclePerm r) x 1 =
+      PowerSeries.subst
+        (PowerSeries.C (((r.factorial : ℚ)⁻¹) •
+          (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)) *
+          PowerSeries.X ^ r)
+        (PowerSeries.exp R) := by
+  simpa only [map_one, one_mul] using rCyclePermEGF_q_eq_exp x 1 r hr
 
 end
 
