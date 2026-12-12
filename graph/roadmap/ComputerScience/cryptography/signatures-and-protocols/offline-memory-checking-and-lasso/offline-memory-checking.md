@@ -11,10 +11,11 @@ The checker **accepts** when $t_s<s$ for every step $s$ and $\mathsf{Init}+\math
 
 ## Remarks
 
-The source's claims beyond the statement above have pages of their own. When each write is instead dated one after the timestamp its own read reports, the checker [does not change when the read and write pairs are permuted](accepts-local-reindex.md), so it forgets the order of the steps. For a read-only memory, where every step writes back the value it read, that local checker [still certifies that every read and every final entry carries the cell's initial value](read-only-values.md); for read/write memory it [accepts a trace whose first read reports a value never written before it, which the global checker rejects](local-counters-do-not-certify-writes.md).
+The source's claims beyond the statement above. When each write is instead dated one after the counter its own read reports, a per-cell counter, then for a read-only memory [the checker still certifies that every read returns the cell's initial value](read-only-values.md) (Lasso, "Detour: Offline memory checking", Claim 2), while for read/write memory [such counters do not suffice](local-counters-do-not-certify-writes.md): "an attacker can potentially answer reads “out of order”, meaning answering a read at time i with a value that won’t be written until time j > i" (Jolt, Appendix B.3).
 
 ## Sources
 
 - Manuel Blum, Will Evans, Peter Gemmell, Sampath Kannan, Moni Naor, "Checking the Correctness of Memories", Algorithmica (1994).
-- Arasu Arun, Srinath Setty, Justin Thaler, "Jolt: SNARKs for Virtual Machines via Lookups", EUROCRYPT (2024), IACR ePrint 2023/1217, Section 3.2 (write timestamps are the current step counter; read timestamps are checked to be smaller) and Appendix B.
+- Arasu Arun, Srinath Setty, Justin Thaler, "Jolt: SNARKs for Virtual Machines via Lookups", EUROCRYPT (2024), IACR ePrint 2023/1217, Section 3.2 (write timestamps are the current step counter; read timestamps are checked to be smaller) and Appendix B.3 (incrementing counts by one does not suffice for read/write memory).
 - Srinath Setty, "Spartan: Efficient and General-Purpose zkSNARKs without Trusted Setup", CRYPTO (2020), IACR ePrint 2019/550.
+- Srinath Setty, Justin Thaler, Riad Wahby, "Unlocking the Lookup Singularity with Lasso", EUROCRYPT (2024), IACR ePrint 2023/1216, "Detour: Offline memory checking", Claim 2 and footnote 15 (per-cell counters for read-only memory, as in Spark).
