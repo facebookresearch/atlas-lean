@@ -84,16 +84,20 @@ def posSemidefCone : Set (symmetricMatrices n) := {X | X.1.PosSemidef}
 Source: Boyd–Vandenberghe, *Convex Optimization*, Section 2.2.5. -/
 def posDefSet : Set (symmetricMatrices n) := {X | X.1.PosDef}
 
-/-- The trace pairing `⟪X, Y⟫ = tr (X * Y)` on the space `Sⁿ` of symmetric matrices.
+/-- The trace pairing `⟪X, Y⟫ = tr (X * Y)` on the space `Sⁿ` of symmetric matrices: the product of
+matrices, as a bilinear map, followed by the trace and restricted to `Sⁿ` in both arguments.
 
 Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.24 (the standard inner product
 `tr (X * Y)` on `Sⁿ`). -/
 noncomputable def traceForm : symmetricMatrices n →ₗ[ℝ] symmetricMatrices n →ₗ[ℝ] ℝ :=
-  LinearMap.mk₂ ℝ (fun X Y => (X.1 * Y.1).trace)
-    (fun X X' Y => by simp [Matrix.add_mul, Matrix.trace_add])
-    (fun c X Y => by simp [Matrix.smul_mul, Matrix.trace_smul])
-    (fun X Y Y' => by simp [Matrix.mul_add, Matrix.trace_add])
-    (fun c X Y => by simp [Matrix.mul_smul, Matrix.trace_smul])
+  ((LinearMap.mul ℝ (Matrix n n ℝ)).compr₂ (Matrix.traceLinearMap n ℝ ℝ)).domRestrict₁₂
+    (symmetricMatrices n) (symmetricMatrices n)
+
+/-- The trace pairing of two symmetric matrices is the trace of their product.
+
+Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.24. -/
+@[simp]
+theorem traceForm_apply (X Y : symmetricMatrices n) : traceForm n X Y = (X.1 * Y.1).trace := rfl
 
 variable {n}
 
@@ -124,10 +128,13 @@ theorem mem_posDefSet_iff (X : symmetricMatrices n) :
 omit [Fintype n] in
 /-- `Sⁿ₊` is closed in `Sⁿ`.
 
-Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.15 (the cone is proper); the proof
-is derived here from Mathlib's closedness of the positive semidefinite matrices. -/
-theorem isClosed_posSemidefCone : IsClosed (posSemidefCone n) :=
-  isClosed_setOfPred_posSemidef.preimage continuous_subtype_val
+Source: Boyd–Vandenberghe, *Convex Optimization*, Example 2.15 (the cone is proper). The proof is
+derived here: `Sⁿ₊` is the preimage, under the inclusion `Sⁿ → Matrix n n ℝ`, of the set of
+positive semidefinite matrices, which is closed by Mathlib. -/
+theorem isClosed_posSemidefCone : IsClosed (posSemidefCone n) := by
+  have hpre : posSemidefCone n = Subtype.val ⁻¹' {A : Matrix n n ℝ | A.PosSemidef} := rfl
+  rw [hpre]
+  exact IsClosed.preimage continuous_subtype_val isClosed_setOfPred_posSemidef
 
 omit [Fintype n] in
 /-- `Sⁿ₊` is closed under nonnegative scalar multiples.
@@ -219,8 +226,7 @@ theorem dual_posSemidefCone :
     change (vecMulVec v v).PosSemidef
     simpa using posSemidef_vecMulVec_self_star v
   have := hY hX
-  rwa [show traceForm n X Y = (X.1 * Y.1).trace from rfl, show X.1 = vecMulVec v v from rfl,
-    trace_vecMulVec_mul] at this
+  rwa [traceForm_apply, show X.1 = vecMulVec v v from rfl, trace_vecMulVec_mul] at this
 
 private theorem continuous_quadratic_pair :
     Continuous fun z : symmetricMatrices n × (n → ℝ) => z.2 ⬝ᵥ z.1.1 *ᵥ z.2 := by

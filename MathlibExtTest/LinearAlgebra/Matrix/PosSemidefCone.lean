@@ -82,7 +82,7 @@ example :
   intro X hX
   rw [Set.mem_singleton_iff] at hX
   subst hX
-  simp [traceForm, ones, signs, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [traceForm_apply, ones, signs, Matrix.trace, Fin.sum_univ_two]
 
 /-- The trace pairing of the all-ones matrix with `-ones` is negative, so `-ones` is not in the
 dual of `{ones}`. -/
@@ -90,7 +90,7 @@ example : -ones ∉ (PointedCone.dual (traceForm (Fin 2)) {ones} :
     Set (symmetricMatrices (Fin 2))) := by
   intro h
   have := h (Set.mem_singleton ones)
-  simp [traceForm, ones, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two] at this
+  simp [traceForm_apply, ones, Matrix.trace, Fin.sum_univ_two] at this
   norm_num at this
 
 /-- The cone is pointed: the zero matrix is the only one in the cone whose negative is too. -/
