@@ -11,5 +11,7 @@
 - TOPP 14: [Fragment counts in binary space partitions](fragment-counts-in-binary-space-partitions.md)
 - TOPP 15: [Output-sensitive hulls in higher dimensions](output-sensitive-hulls-in-higher-dimensions.md)
 - TOPP 19: [Vertical decomposition in dimension five and above](vertical-decomposition-in-dimension-five-and-above.md)
-- TOPP 20: [Spanning trees of minimum stabbing number](spanning-trees-of-minimum-stabbing-number.md)
+- [Stabbing number of a geometric spanning tree](stabbing-number-of-a-geometric-spanning-tree.md) (TOPP 20)
+- [Minimum axis-parallel stabbing spanning tree is NP-hard](minimum-axis-parallel-stabbing-spanning-tree-is-np-hard.md) (TOPP 20)
+- [Minimum stabbing spanning tree is NP-hard](minimum-stabbing-spanning-tree-is-np-hard.md) (TOPP 20)
 - TOPP 63: [Nearest-neighbor queries with planar insertions and deletions](nearest-neighbor-queries-with-planar-insertions-and-deletions.md)
