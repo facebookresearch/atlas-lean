@@ -4,7 +4,7 @@ Stratified critical equations, one-way certificates at the torus boundary, minim
 
 - [Whitney stratification of a closed set](whitney-stratification-of-a-closed-set.md)
 - [Algebraic Whitney filtrations of pole hypersurfaces](algebraic-whitney-filtration.md)
-- [Unit-ideal test for a smooth pole variety](unit-ideal-test-for-smooth-pole-variety.md)
+- [Smoothness test for a pole hypersurface](smoothness-test-for-a-pole-hypersurface/README.md)
 - [Stratified critical point of logarithmic height](stratified-critical-point-of-logarithmic-height.md)
 - [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
 - [Constructible systems for stratified critical points](constructible-systems-for-stratified-critical-points.md)
