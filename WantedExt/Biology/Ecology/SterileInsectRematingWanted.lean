@@ -57,15 +57,16 @@ namespace WantedExt.Biology.Ecology.SterileInsectRematingWanted
 
 open Filter Topology Set
 open Domains.Biology.Ecology.SterileInsectRemating
+open MathlibExt.Analysis.ODE (IsForwardSolution)
 
 /-- **The wild model is a forward dynamical system on `{A ≤ K}`.** From every state of
 `{A ≤ K} ⊂ ℝ₊⁴` there is a unique solution on `[0, ∞)`, and it stays in `{A ≤ K}`.
 
 Source: Dumont–Oliva (2024), Theorem 1. -/
 theorem_wanted wild_forwardSystem (p : Params) :
-    ∀ x₀ ∈ p.wildStates, ∃ z : ℝ → Fin 4 → ℝ, IsSolutionOn p.wildField z ∧ z 0 = x₀ ∧
+    ∀ x₀ ∈ p.wildStates, ∃ z : ℝ → Fin 4 → ℝ, IsForwardSolution p.wildField z ∧ z 0 = x₀ ∧
       (∀ t, 0 ≤ t → z t ∈ p.wildStates) ∧
-      ∀ z' : ℝ → Fin 4 → ℝ, IsSolutionOn p.wildField z' → z' 0 = x₀ → ∀ t, 0 ≤ t → z' t = z t
+      ∀ z' : ℝ → Fin 4 → ℝ, IsForwardSolution p.wildField z' → z' 0 = x₀ → ∀ t, 0 ≤ t → z' t = z t
 
 /-- **Extinction of the wild population for `ℛ < 1`.** If `ℛ(δ) < 1` the origin is globally
 asymptotically stable for the wild model on `{A ≤ K}`.
@@ -102,13 +103,12 @@ theorem_wanted release_unstable_of_epsMax_lt (p : Params) (hR : 1 < p.basicOffsp
     ¬ IsLyapunovStableOn (p.releaseField ε Λ) p.releaseStates 0
 
 /-- **No release size eliminates the pest above the ceiling.** Let `ℛ(δ) > 1` and
-`ε_max < ε < 1`. For every release rate `Λ > 0` the release model has a positive equilibrium (all
-seven coordinates positive; for `ε = 1` the classes `F_S`, `F_WS`, `F_SW` are not fed and vanish
-at equilibrium).
+`ε_max < ε ≤ 1`. For every release rate `Λ > 0` the release model has a positive equilibrium, one
+with `A > 0` in `{A ≤ K} ⊂ ℝ₊⁷`.
 
 Source: Dumont–Oliva (2024), Proposition 1. -/
 theorem_wanted release_positiveEquilibrium_of_epsMax_lt (p : Params) (hR : 1 < p.basicOffspring)
-    (ε : ℝ) (hε : ε < 1) (hgt : p.epsMax < ε) (Λ : ℝ) (hΛ : 0 < Λ) :
+    (ε : ℝ) (hε : ε ≤ 1) (hgt : p.epsMax < ε) (Λ : ℝ) (hΛ : 0 < Λ) :
     (p.positiveEquilibria ε Λ).Nonempty
 
 /-- **The critical release rate.** Let `ℛ(δ) > 1` and `0 ≤ ε < ε_max`. There is a critical release

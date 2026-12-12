@@ -19,7 +19,9 @@ parameters `K = νA = μA = μM = μF = μ_{F,WW} = μ_{F,WS} = μ_{F,SW} = μS 
 
 * `ℛ(0) = 𝒩(0) = 2`, so that the wild population persists (`ℛ > 1`), and `ε_max = 1 / ℛ(0) = 1 / 2`;
 * the pest-free state is an equilibrium of the release model for every `ε` and `Λ`;
-* the wild positive equilibrium is an equilibrium of the wild model (`wildField_wildEquilibrium`).
+* the wild positive equilibrium is an equilibrium of the wild model (`wildField_wildEquilibrium`);
+* for `ε = 5 / 8 > ε_max = 1 / 2` and `Λ = 1 / 3` the state `(1/3, 1/6, 1/8, 1/24, 0, 0, 0)` is a
+  positive equilibrium of the release model.
 -/
 
 open Domains.Biology.Ecology.SterileInsectRemating
@@ -89,5 +91,16 @@ example (ε Λ : ℝ) : params.releaseField ε Λ 0 = 0 := by
 
 /-- The wild positive equilibrium. -/
 example : params.wildField params.wildEquilibrium = 0 := params.wildField_wildEquilibrium
+
+/-- Above the ceiling there is a positive equilibrium: `ε = 5 / 8 > 1 / 2 = ε_max`, `Λ = 1 / 3`. -/
+example : (![1 / 3, 1 / 6, 1 / 8, 1 / 24, 0, 0, 0] : Fin 7 → ℝ) ∈
+    params.positiveEquilibria (5 / 8) (1 / 3) := by
+  refine ⟨⟨fun i => ?_, ?_⟩, ?_, ?_⟩
+  · fin_cases i <;> norm_num
+  · simp [params]
+    norm_num
+  · simp
+  · ext i
+    fin_cases i <;> simp [Params.releaseField, Params.sterileStrength, params] <;> norm_num
 
 end DomainsTest.Biology.Ecology.SterileInsectRemating

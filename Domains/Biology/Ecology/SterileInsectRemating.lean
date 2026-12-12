@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Data.Set.Card
+public import MathlibExt.Analysis.ODE.LocalExponentialStability
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -54,13 +55,15 @@ the *release model* (`Params.releaseField`).
 
 * Y. Dumont and C. F. Oliva, *On the impact of re-mating and residual fertility on the Sterile
   Insect Technique efficacy: case study with the medfly, Ceratitis capitata*, PLoS Computational
-  Biology (2024), <https://doi.org/10.1371/journal.pcbi.1012052> (PMC11098522): systems (1), (2),
-  (4), the numbers (5)–(6), Theorem 1, Eq. (10), Lemma 2, Remark 2, Proposition 1 and Theorem 2.
+  Biology (2024), <https://doi.org/10.1371/journal.pcbi.1012052> (PMC11098522): systems (1)–(3),
+  the numbers `ℛ` and `𝒩` (4)–(5), Remark 1, Lemma 1 and the set `E₇` after it, Theorem 1 with
+  its equilibrium (6)–(9), Eqs. (10)–(11), Lemma 2, Remark 2, Proposition 1 and Theorem 2.
 -/
 
 @[expose] public section
 
 open Filter Topology Set
+open MathlibExt.Analysis.ODE (IsForwardSolution)
 
 namespace Domains.Biology.Ecology.SterileInsectRemating
 
@@ -145,18 +148,14 @@ structure Params where
   /-- Sterile-mated females re-mate at least as fast. -/
   δ_le_δS : δ ≤ δS
 
-/-- `z` is a **solution** of `x' = f x` on `[0, ∞)`: `z'(t) = f (z t)` for every `t ≥ 0`, the
-derivative at `t = 0` being two-sided. -/
-def IsSolutionOn {k : ℕ} (f : (Fin k → ℝ) → Fin k → ℝ) (z : ℝ → Fin k → ℝ) : Prop :=
-  ∀ t : ℝ, 0 ≤ t → HasDerivAt z (f (z t)) t
-
 /-- The equilibrium `x₀` of `x' = f x` is **Lyapunov stable relative to the set of states `S`**:
-for every `η > 0` there is `δ > 0` such that every solution that starts in `S` within `δ` of `x₀`
-stays within `η` of `x₀` for all `t ≥ 0`. -/
+for every `η > 0` there is `δ > 0` such that every forward solution that starts in `S` within `δ`
+of `x₀` stays within `η` of `x₀` for all `t ≥ 0`. This is `MathlibExt.Analysis.ODE.IsLyapunovStable`
+with the initial states restricted to `S`. -/
 def IsLyapunovStableOn {k : ℕ} (f : (Fin k → ℝ) → Fin k → ℝ) (S : Set (Fin k → ℝ))
     (x₀ : Fin k → ℝ) : Prop :=
-  ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℝ → Fin k → ℝ, IsSolutionOn f z → z 0 ∈ S →
-    dist (z 0) x₀ < δ → ∀ t : ℝ, 0 ≤ t → dist (z t) x₀ < η
+  ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℝ → Fin k → ℝ, IsForwardSolution f z → z 0 ∈ S →
+    ‖z 0 - x₀‖ < δ → ∀ t : ℝ, 0 ≤ t → ‖z t - x₀‖ < η
 
 /-- The equilibrium `x₀` of `x' = f x` is **locally asymptotically stable relative to the set of
 states `S`**: `x₀ ∈ S`, `f x₀ = 0`, it is Lyapunov stable relative to `S`, and every solution that
@@ -164,7 +163,7 @@ starts in `S` close enough to `x₀` converges to `x₀`. -/
 def IsLocallyAsymptoticallyStableOn {k : ℕ} (f : (Fin k → ℝ) → Fin k → ℝ)
     (S : Set (Fin k → ℝ)) (x₀ : Fin k → ℝ) : Prop :=
   x₀ ∈ S ∧ f x₀ = 0 ∧ IsLyapunovStableOn f S x₀ ∧ ∃ δ : ℝ, 0 < δ ∧
-    ∀ z : ℝ → Fin k → ℝ, IsSolutionOn f z → z 0 ∈ S → dist (z 0) x₀ < δ →
+    ∀ z : ℝ → Fin k → ℝ, IsForwardSolution f z → z 0 ∈ S → ‖z 0 - x₀‖ < δ →
       Tendsto z atTop (𝓝 x₀)
 
 /-- The equilibrium `x₀` of `x' = f x` is **globally asymptotically stable relative to the set of
@@ -173,7 +172,7 @@ in `S` converges to `x₀`. -/
 def IsGloballyAsymptoticallyStableOn {k : ℕ} (f : (Fin k → ℝ) → Fin k → ℝ)
     (S : Set (Fin k → ℝ)) (x₀ : Fin k → ℝ) : Prop :=
   IsLocallyAsymptoticallyStableOn f S x₀ ∧
-    ∀ z : ℝ → Fin k → ℝ, IsSolutionOn f z → z 0 ∈ S → Tendsto z atTop (𝓝 x₀)
+    ∀ z : ℝ → Fin k → ℝ, IsForwardSolution f z → z 0 ∈ S → Tendsto z atTop (𝓝 x₀)
 
 namespace Params
 
@@ -182,20 +181,20 @@ variable (p : Params)
 /-- The **basic offspring number**
 `ℛ(δ) = b_W r νA / ((νA + μA)(μF + δ)) + δ / (μF + δ) · b_WW r νA / (μ_{F,WW} (νA + μA))`.
 
-Source: Dumont–Oliva (2024), the number `ℛ(δ)` (5) of the wild model. -/
+Source: Dumont–Oliva (2024), the number `ℛ(δ)`, Eq. (4). -/
 noncomputable def basicOffspring : ℝ :=
   p.bW * p.r * p.νA / ((p.νA + p.μA) * (p.μF + p.δ)) +
     p.δ / (p.μF + p.δ) * (p.bWW * p.r * p.νA / (p.μFWW * (p.νA + p.μA)))
 
 /-- The **offspring number of single-mated females** `𝒩(δ) = b_W r νA / ((νA + μA)(μF + δ))`.
 
-Source: Dumont–Oliva (2024), the number `𝒩(δ)` (6). -/
+Source: Dumont–Oliva (2024), the number `𝒩(δ)`, Eq. (5). -/
 noncomputable def singleMatedOffspring : ℝ :=
   p.bW * p.r * p.νA / ((p.νA + p.μA) * (p.μF + p.δ))
 
 /-- **`ℛ(δ) = 𝒩(δ) (1 + b_WW δ / (b_W μ_{F,WW}))`.**
 
-Source: Dumont–Oliva (2024), equation (5). -/
+Source: Dumont–Oliva (2024), equation (4). -/
 theorem basicOffspring_eq :
     p.basicOffspring = p.singleMatedOffspring * (1 + p.bWW / p.bW * (p.δ / p.μFWW)) := by
   have h1 := p.μF_pos
@@ -209,7 +208,7 @@ theorem basicOffspring_eq :
 
 /-- **`𝒩(δ) ≤ ℛ(δ)`.**
 
-Source: Dumont–Oliva (2024), the remark after equation (6). -/
+Source: Dumont–Oliva (2024), Remark 1. -/
 theorem singleMatedOffspring_le : p.singleMatedOffspring ≤ p.basicOffspring := by
   rw [p.basicOffspring_eq]
   have hN : 0 ≤ p.singleMatedOffspring := by
@@ -233,7 +232,7 @@ theorem singleMatedOffspring_le : p.singleMatedOffspring ≤ p.basicOffspring :=
 `(b_W F_W + b_WW F_WW)(1 - A / K) - (νA + μA) A`, `(1 - r) νA A - μM M`,
 `r νA A - (δ + μF) F_W` and `δ F_W - μ_{F,WW} F_WW`.
 
-Source: Dumont–Oliva (2024), system (4). -/
+Source: Dumont–Oliva (2024), system (3). -/
 noncomputable def wildField (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![(p.bW * x 2 + p.bWW * x 3) * (1 - x 0 / p.K) - (p.νA + p.μA) * x 0,
     (1 - p.r) * p.νA * x 0 - p.μM * x 1,
@@ -256,7 +255,7 @@ noncomputable def wildFW : ℝ :=
 `A* = (1 - 1 / ℛ) K`, `M* = (1 - r) νA / μM · A*`, `F_W* = r νA / (δ + μF) · A*` and
 `F_WW* = δ / μ_{F,WW} · F_W*`.
 
-Source: Dumont–Oliva (2024), Theorem 1. -/
+Source: Dumont–Oliva (2024), Theorem 1, equations (6)–(9). -/
 noncomputable def wildEquilibrium : Fin 4 → ℝ :=
   ![p.wildA, (1 - p.r) * p.νA / p.μM * p.wildA, p.wildFW, p.δ / p.μFWW * p.wildFW]
 
@@ -362,14 +361,6 @@ noncomputable def releaseField (ε Λ : ℝ) (x : Fin 7 → ℝ) : Fin 7 → ℝ
     p.δS * ((x 1 + ε * p.sterileStrength Λ) / (x 1 + p.sterileStrength Λ)) * x 3 -
       p.μFSW * x 6]
 
-/-- The **positive equilibria** of the release model with the residual fertility `ε` and the
-release rate `Λ`: the states with all seven coordinates positive at which the vector field
-vanishes.
-
-Source: Dumont–Oliva (2024), Proposition 1. -/
-def positiveEquilibria (ε Λ : ℝ) : Set (Fin 7 → ℝ) :=
-  {x | (∀ i, 0 < x i) ∧ p.releaseField ε Λ x = 0}
-
 /-- The **state space of the wild model**: `{A ≤ K} ⊂ ℝ₊⁴`.
 
 Source: Dumont–Oliva (2024), Theorem 1. -/
@@ -378,9 +369,18 @@ def wildStates : Set (Fin 4 → ℝ) :=
 
 /-- The **state space of the release model**: `{A ≤ K} ⊂ ℝ₊⁷`.
 
-Source: Dumont–Oliva (2024), Section 1. -/
+Source: Dumont–Oliva (2024), Lemma 1 and the set `E₇` defined after it. -/
 def releaseStates : Set (Fin 7 → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ x 0 ≤ p.K}
+
+/-- The **positive equilibria** of the release model with the residual fertility `ε` and the
+release rate `Λ`: the states of `{A ≤ K} ⊂ ℝ₊⁷` with `A > 0` (then also `M > 0`) at which the vector
+field vanishes. The classes of twice-mated females vanish at such an equilibrium when `δ = 0` or
+`δS = 0`.
+
+Source: Dumont–Oliva (2024), Proposition 1. -/
+def positiveEquilibria (ε Λ : ℝ) : Set (Fin 7 → ℝ) :=
+  {x | x ∈ p.releaseStates ∧ 0 < x 0 ∧ p.releaseField ε Λ x = 0}
 
 /-- The term `F(δ, δS) = δ (b_WW / μ_{F,WW} - b_WS / μ_{F,WS}) -
 δS (b_SW / μ_{F,SW}) (δ + μF) / (δS + μF)`; re-mating is neutral or beneficial for the release if
@@ -401,10 +401,11 @@ noncomputable def epsDenominator : ℝ :=
     p.δ / p.μFWS * (p.bWS / p.bW)
 
 /-- The **residual fertility ceiling**
-`ε_max = 2 / (𝒩(δ) G (1 + √(1 + 4 F(δ, δS) / (𝒩(δ) b_W G²))))`: the positive root of
-`𝒩(δ) (G ε + F ε² / b_W) = 1`, with `G = epsDenominator`.
+`ε_max = 2 / (𝒩(δ) G (1 + √(1 + 4 F(δ, δS) / (𝒩(δ) b_W G²))))`, with `G = epsDenominator` and
+`F = rematingTerm`: the closed form (10) of the source.
 
 Source: Dumont–Oliva (2024), equation (10). -/
+-- For `ℛ(δ) > 1` this is the unique root in `(0, 1)` of `𝒩(δ) (G ε + F ε² / b_W) = 1`.
 noncomputable def epsMax : ℝ :=
   2 / p.singleMatedOffspring *
     (1 / (p.epsDenominator *
