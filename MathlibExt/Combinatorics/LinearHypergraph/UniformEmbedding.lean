@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.LinearHypergraph.Basic
+public import MathlibExt.Combinatorics.LinearHypergraph.Family
 public import Mathlib.Data.Finset.Sum
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sum
@@ -38,24 +38,23 @@ size $r$) and joining the $r p$ clones of each vertex $x$ by such a gadget of de
 $\tau(x) - d(x)$ gives every vertex any prescribed degree $\tau(x) \in [d(x), D]$.
 
 A multi-hypergraph is an indexed family of edges `E : ι → Finset V` over a finite index set
-`s : Finset ι`, so that an edge may repeat. The vocabulary for families is defined here under the
-prefix `UE`, pending a shared vocabulary file.
+`s : Finset ι`, so that an edge may repeat; linearity (`IsLinearFam`) and degrees (`mdegree`) of
+such families are those of `MathlibExt.Combinatorics.LinearHypergraph.Family`.
 
 ## Main definitions
 
-* `UEIsLinearFam E s`: distinct indices of `s` carry edges sharing at most one vertex.
-* `UEmdegree E s v`: the number of indices of `s` whose edge contains `v`.
 * `UErestrict emb e`: the trace on `V` of an edge `e` of a hypergraph on `W ⊇ V`.
 * `UErestrictMulti emb Hu`: the multiset of nonempty traces on `V` of the edges of `Hu`.
 * `UELemma44Statement`: the exact-degree form of Lemma 4.4.
 
 ## Main results
 
-* `UE.exists_uniform_embedding_of_target`: the embedding with prescribed degrees $\tau(v)$ on
-  the original vertices.
-* `UE.lemma44Statement_holds`: the exact-degree form, every vertex of $H_{\mathrm{unif}}$ has
-  degree exactly $D$.
-* `UE.exists_almost_regular_uniform_embedding`: Lemma 4.4 in the paper's form, (4.4.1)–(4.4.3).
+* `UniformEmbedding.exists_uniform_embedding_of_target`: the embedding with prescribed degrees
+  $\tau(v)$ on the original vertices.
+* `UniformEmbedding.lemma44Statement_holds`: the exact-degree form, every vertex of
+  $H_{\mathrm{unif}}$ has degree exactly $D$.
+* `UniformEmbedding.exists_almost_regular_uniform_embedding`: Lemma 4.4 in the paper's form,
+  (4.4.1)–(4.4.3).
 -/
 
 @[expose] public section
@@ -69,17 +68,6 @@ universe u v
 section Vocabulary
 
 variable {V : Type u} {ι : Type v}
-
-/-- **Linear indexed family of edges.** The family $(E_i)_{i \in s}$ is linear when
-$|E_i \cap E_j| \le 1$ for all distinct $i, j \in s$. Equal edges at distinct indices are allowed
-only if they have at most one vertex. -/
-def UEIsLinearFam [DecidableEq V] (E : ι → Finset V) (s : Finset ι) : Prop :=
-  ∀ i ∈ s, ∀ j ∈ s, i ≠ j → #(E i ∩ E j) ≤ 1
-
-/-- **Degree in an indexed family of edges.** The degree of $v$ in $(E_i)_{i \in s}$ is the
-number of indices $i \in s$ with $v \in E_i$, counted with multiplicity of edges. -/
-def UEmdegree [DecidableEq V] (E : ι → Finset V) (s : Finset ι) (v : V) : ℕ :=
-  #(s.filter fun i => v ∈ E i)
 
 variable [Fintype V] {W : Type*} [DecidableEq W]
 
@@ -112,7 +100,7 @@ $|W| \le 4 r^2 D^2 (|V| + r |V| D)$. -/
 def UELemma44Statement : Prop :=
   ∀ (r : ℕ), 2 ≤ r → ∀ (D : ℕ), 1 ≤ D →
   ∀ {V ι : Type} [Fintype V] [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι),
-    UEIsLinearFam E s → (∀ i ∈ s, 1 ≤ #(E i) ∧ #(E i) ≤ r) → (∀ v, UEmdegree E s v ≤ D) →
+    IsLinearFam E s → (∀ i ∈ s, 1 ≤ #(E i) ∧ #(E i) ≤ r) → (∀ v, mdegree E s v ≤ D) →
   ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (emb : V ↪ W) (Hu : Finset (Finset W))
     (tr : ι → Finset W),
     IsLinear Hu ∧ (∀ e ∈ Hu, #e = r) ∧ (∀ w, degree Hu w = D) ∧
@@ -120,7 +108,7 @@ def UELemma44Statement : Prop :=
     (∀ e ∈ Hu, (∃ i ∈ s, tr i = e) ∨ #(UErestrict emb e) ≤ 1) ∧
     Fintype.card W ≤ 4 * r ^ 2 * D ^ 2 * (Fintype.card V + r * Fintype.card V * D)
 
-namespace UE
+namespace UniformEmbedding
 
 section Counting
 
@@ -302,7 +290,7 @@ theorem card_edge {E : ι → Finset V} {s : Finset ι} {r p : ℕ} (hcard : ∀
 /-- Two distinct edges of the construction share at most one vertex. -/
 theorem card_inter_edge_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
     {s : Finset ι} {r p : ℕ} [Fact p.Prime]
-    (hrp : r ≤ p) (hlin : UEIsLinearFam E s) {j j' : Idx V s r p} (hjj : j ≠ j') :
+    (hrp : r ≤ p) (hlin : IsLinearFam E s) {j j' : Idx V s r p} (hjj : j ≠ j') :
     #(edge E s r p j ∩ edge E s r p j') ≤ 1 := by
   rw [Finset.card_le_one]
   intro u hu w hw
@@ -336,7 +324,7 @@ theorem card_inter_edge_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Fins
 /-- Distinct edge indices give distinct edges, since edges have $r \ge 2$ vertices and distinct
 indices give edges sharing at most one vertex. -/
 theorem edge_injective [DecidableEq V] {E : ι → Finset V} {s : Finset ι} {r p : ℕ}
-    [Fact p.Prime] (hr : 2 ≤ r) (hrp : r ≤ p) (hlin : UEIsLinearFam E s)
+    [Fact p.Prime] (hr : 2 ≤ r) (hrp : r ≤ p) (hlin : IsLinearFam E s)
     (hcard : ∀ i ∈ s, #(E i) ≤ r) : Function.Injective (edge E s r p) := by
   classical
   intro j j' h
@@ -372,8 +360,8 @@ def idxSet [Fintype V] [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s
 /-- The padded degree of an original vertex is its degree in the family. -/
 theorem padDeg_inl [DecidableEq V] [DecidableEq ι] {E : ι → Finset V} {s : Finset ι} {r : ℕ}
     (v : V) :
-    padDeg E s r (Sum.inl v) = UEmdegree E s v := by
-  simp only [padDeg, inl_mem_pad, UEmdegree]
+    padDeg E s r (Sum.inl v) = mdegree E s v := by
+  simp only [padDeg, inl_mem_pad, mdegree]
   refine card_bij (fun i _ => i.1) ?_ ?_ ?_
   · intro i hi
     simp only [mem_filter, mem_univ, true_and] at hi
@@ -397,9 +385,9 @@ theorem padDeg_inr_le_one [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
 /-- The degree of every vertex of the construction is its prescribed degree. -/
 theorem degree_image_edge [Fintype V] [DecidableEq V] [DecidableEq ι] {E : ι → Finset V}
     {s : Finset ι} {r p : ℕ}
-    [Fact p.Prime] [NeZero p] (hr : 2 ≤ r) (hrp : r ≤ p) (hlin : UEIsLinearFam E s)
+    [Fact p.Prime] [NeZero p] (hr : 2 ≤ r) (hrp : r ≤ p) (hlin : IsLinearFam E s)
     (hcard : ∀ i ∈ s, #(E i) ≤ r) {τ : V → ℕ} {D : ℕ} (hD : 1 ≤ D) (hDp : D ≤ p)
-    (hτ : ∀ v, UEmdegree E s v ≤ τ v) (hτD : ∀ v, τ v ≤ D) (w : Big V s r p) :
+    (hτ : ∀ v, mdegree E s v ≤ τ v) (hτD : ∀ v, τ v ≤ D) (w : Big V s r p) :
     degree ((idxSet E s r p τ D).image (edge E s r p)) w = target τ D w.1 := by
   have hinj := edge_injective hr hrp hlin hcard (p := p)
   have hle : padDeg E s r w.1 ≤ target τ D w.1 := by
@@ -470,9 +458,9 @@ $|W| \le (|V| + r |s|) \cdot r \cdot 2\max(r, D)$.
 This is the construction behind Lemma 4.4 of Kang, Kelly, Kühn, Methuku and Osthus, with the
 paper's Steiner-system gadget replaced by an exactly regular transversal design. -/
 theorem exists_uniform_embedding_of_target [DecidableEq V] (r : ℕ) (hr : 2 ≤ r) (D : ℕ) (hD : 1 ≤ D)
-    (E : ι → Finset V) (s : Finset ι) (hlin : UEIsLinearFam E s)
+    (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s)
     (hcard : ∀ i ∈ s, 1 ≤ #(E i) ∧ #(E i) ≤ r) (τ : V → ℕ)
-    (hτ : ∀ v, UEmdegree E s v ≤ τ v) (hτD : ∀ v, τ v ≤ D) :
+    (hτ : ∀ v, mdegree E s v ≤ τ v) (hτD : ∀ v, τ v ≤ D) :
     ∃ (W : Type (max u v)) (_ : Fintype W) (_ : DecidableEq W) (emb : V ↪ W)
       (Hu : Finset (Finset W)) (tr : ι → Finset W),
       IsLinear Hu ∧ (∀ e ∈ Hu, #e = r) ∧
@@ -544,17 +532,17 @@ theorem exists_uniform_embedding_of_target [DecidableEq V] (r : ℕ) (hr : 2 ≤
 /-- In a multi-hypergraph with nonempty edges and degrees at most $D$, there are at most
 $|V| D$ edges. -/
 theorem card_le_card_mul_of_mdegree_le [DecidableEq V] (E : ι → Finset V) (s : Finset ι)
-    (hne : ∀ i ∈ s, 1 ≤ #(E i)) {D : ℕ} (hΔ : ∀ v, UEmdegree E s v ≤ D) :
+    (hne : ∀ i ∈ s, 1 ≤ #(E i)) {D : ℕ} (hΔ : ∀ v, mdegree E s v ≤ D) :
     #s ≤ Fintype.card V * D := by
-  have hsum : ∑ i ∈ s, #(E i) = ∑ v : V, UEmdegree E s v := by
+  have hsum : ∑ i ∈ s, #(E i) = ∑ v : V, mdegree E s v := by
     have h1 : ∀ i, #(E i) = ∑ v : V, if v ∈ E i then 1 else 0 := by
       intro i
       rw [← card_filter, filter_mem_eq_inter, univ_inter]
-    simp only [h1, UEmdegree, card_filter]
+    simp only [h1, mdegree, card_filter]
     exact sum_comm
   calc #s = #s • 1 := by simp
     _ ≤ ∑ i ∈ s, #(E i) := card_nsmul_le_sum s _ 1 hne
-    _ = ∑ v : V, UEmdegree E s v := hsum
+    _ = ∑ v : V, mdegree E s v := hsum
     _ ≤ (univ : Finset V).card • D := sum_le_card_nsmul _ _ D fun v _ => hΔ v
     _ = Fintype.card V * D := by simp
 
@@ -633,18 +621,18 @@ The paper assumes $r \ge 3$ and $N, C, D$ large in terms of $r$; here $N$ and $C
 and $D \ge 4r$ suffices. Edges are assumed nonempty. -/
 theorem exists_almost_regular_uniform_embedding [DecidableEq V] (r : ℕ) (hr : 2 ≤ r) (C D : ℕ)
     (hD : 4 * r ≤ D)
-    (E : ι → Finset V) (s : Finset ι) (hlin : UEIsLinearFam E s)
-    (hcard : ∀ i ∈ s, 1 ≤ #(E i) ∧ #(E i) ≤ r) (hΔ : ∀ v, UEmdegree E s v ≤ D) :
+    (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s)
+    (hcard : ∀ i ∈ s, 1 ≤ #(E i) ∧ #(E i) ≤ r) (hΔ : ∀ v, mdegree E s v ≤ D) :
     ∃ (W : Type (max u v)) (_ : Fintype W) (_ : DecidableEq W) (emb : V ↪ W)
       (Hu : Finset (Finset W)),
       IsLinear Hu ∧ (∀ e ∈ Hu, #e = r) ∧
       s.val.map E ≤ UErestrictMulti emb Hu ∧
       (∀ e ∈ UErestrictMulti emb Hu - s.val.map E, #e = 1) ∧
       (∀ w, D - C ≤ degree Hu w ∧ degree Hu w ≤ D) ∧
-      (∀ v, D - C ≤ UEmdegree E s v → degree Hu (emb v) = UEmdegree E s v) ∧
+      (∀ v, D - C ≤ mdegree E s v → degree Hu (emb v) = mdegree E s v) ∧
       Fintype.card W ≤ r * (r - 1) ^ 2 * D ^ 3 * Fintype.card V := by
-  let τ : V → ℕ := fun v => if D - C ≤ UEmdegree E s v then UEmdegree E s v else D
-  have hτ : ∀ v, UEmdegree E s v ≤ τ v := by
+  let τ : V → ℕ := fun v => if D - C ≤ mdegree E s v then mdegree E s v else D
+  have hτ : ∀ v, mdegree E s v ≤ τ v := by
     intro v
     simp only [τ]
     split_ifs
@@ -702,6 +690,6 @@ theorem exists_almost_regular_uniform_embedding [DecidableEq V] (r : ℕ) (hr : 
 
 end Main
 
-end UE
+end UniformEmbedding
 
 end MathlibExt.Combinatorics.LinearHypergraph

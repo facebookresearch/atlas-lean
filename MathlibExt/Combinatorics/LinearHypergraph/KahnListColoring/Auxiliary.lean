@@ -99,7 +99,7 @@ theorem card_listAuxEdge_le (i : H × C) : #(listAuxEdge H C i) ≤ #(i.1.1) + 1
 share at most one vertex: edges $(e, c) \ne (e, c')$ share only $e$, and edges $(e, c)$,
 $(e', c')$ with $e \ne e'$ share only vertices $(v, c)$ with $v \in e \cap e'$ and $c = c'$. -/
 theorem isLinearFam_listAuxEdge (hH : IsLinear H) (s : Finset (H × C)) :
-    UEIsLinearFam (listAuxEdge H C) s := by
+    IsLinearFam (listAuxEdge H C) s := by
   rintro ⟨e, c⟩ - ⟨e', c'⟩ - hne
   rw [card_le_one]
   intro x hx y hy
@@ -148,16 +148,16 @@ theorem filter_inl_listAuxIndex (L : Finset V → Finset C) (e : H) :
 /-- **Degree of an edge vertex.** In the auxiliary hypergraph the vertex $e$ lies in exactly
 $|L(e)|$ edges. -/
 theorem mdegree_inl_listAuxEdge (L : Finset V → Finset C) (e : H) :
-    UEmdegree (listAuxEdge H C) (listAuxIndex H C L) (Sum.inl e) = #(L e.1) := by
-  unfold UEmdegree
+    mdegree (listAuxEdge H C) (listAuxIndex H C L) (Sum.inl e) = #(L e.1) := by
+  unfold mdegree
   rw [filter_inl_listAuxIndex]
   exact card_image_of_injective _ fun c c' h => (Prod.mk.inj h).2
 
 /-- **Degree of a colour vertex.** In the auxiliary hypergraph the vertex $(v, d)$ lies in at
 most $d_H(v)$ edges. -/
 theorem mdegree_inr_listAuxEdge_le (L : Finset V → Finset C) (v : V) (d : C) :
-    UEmdegree (listAuxEdge H C) (listAuxIndex H C L) (Sum.inr (v, d)) ≤ degree H v := by
-  unfold UEmdegree
+    mdegree (listAuxEdge H C) (listAuxIndex H C L) (Sum.inr (v, d)) ≤ degree H v := by
+  unfold mdegree
   rw [degree]
   apply card_le_card_of_injOn (fun i => i.1.1)
   · rintro ⟨e, c⟩ hi

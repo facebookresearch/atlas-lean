@@ -109,20 +109,20 @@ theorem eventually_exists_partialListColoring (h43 : Cor43Statement) {r : ℕ} (
   have hpow3 : 1 ≤ (r + 2) ^ 3 := Nat.one_le_pow _ _ (by omega)
   have hD1 : 1 ≤ D := le_trans (by linarith) hD20
   -- the auxiliary hypergraph and its embedding into a regular uniform hypergraph
-  have hlinE : UEIsLinearFam (listAuxEdge H C) (listAuxIndex H C L) :=
+  have hlinE : IsLinearFam (listAuxEdge H C) (listAuxIndex H C L) :=
     isLinearFam_listAuxEdge hlin _
   have hcardE : ∀ i ∈ listAuxIndex H C L,
       1 ≤ #(listAuxEdge H C i) ∧ #(listAuxEdge H C i) ≤ r + 1 := fun i _ =>
     ⟨one_le_card_listAuxEdge i,
       (card_listAuxEdge_le i).trans (Nat.add_le_add_right (hrH _ i.1.2) 1)⟩
-  have hdegE : ∀ x, UEmdegree (listAuxEdge H C) (listAuxIndex H C L) x ≤ D := by
+  have hdegE : ∀ x, mdegree (listAuxEdge H C) (listAuxIndex H C L) x ≤ D := by
     rintro (e | ⟨v, d⟩)
     · rw [mdegree_inl_listAuxEdge]
       exact (hL e.1 e.2).le
     · exact (mdegree_inr_listAuxEdge_le L v d).trans (hdeg v)
   obtain ⟨W, iW, iWd, emb, Hu, tr, hlinU, hunif, hdegU, hinj, htr, -, hcardW⟩ :=
-    UE.lemma44Statement_holds (r + 1) (by omega) D hD1 (listAuxEdge H C) (listAuxIndex H C L)
-      hlinE hcardE hdegE
+    UniformEmbedding.lemma44Statement_holds (r + 1) (by omega) D hD1 (listAuxEdge H C)
+      (listAuxIndex H C L) hlinE hcardE hdegE
   -- size of the auxiliary vertex set
   have hHcard : #H ≤ 1 + n * D := by
     have := card_le_one_add_card_mul H D hdeg
@@ -278,7 +278,7 @@ if $H$ is a linear hypergraph on $n$ vertices with edges of at most $r$ vertices
 $\Delta(H) \le D$ where $D \ge \sqrt n$, $C$ is a set of at least $(1 + \alpha) D$ colours and
 every edge $e$ has a set $C(e)$ of at most $\alpha D / 2$ forbidden colours, then $H$ has a proper
 edge colouring $\varphi$ into $C$ with $\varphi(e) \notin C(e)$ for every edge $e$. Lemma 4.4 is
-used in its proved exact-degree form `UE.lemma44Statement_holds`. -/
+used in its proved exact-degree form `UniformEmbedding.lemma44Statement_holds`. -/
 theorem thm_4_6w (h43 : Cor43Statement) : Thm46wStatement := by
   intro α hα r hr
   obtain ⟨hα0, hα1⟩ := hα

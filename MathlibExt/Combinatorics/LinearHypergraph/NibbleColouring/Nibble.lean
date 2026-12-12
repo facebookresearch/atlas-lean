@@ -148,7 +148,7 @@ theorem exists_nibble_embedding {V ι : Type} [Fintype V] [DecidableEq V]
       (∀ w, (∃ v, degree Hu w = mdegree E s v) ∨ degree Hu w = Dt) ∧
       Fintype.card W ≤ (Fintype.card V + r * s.card) * (r * (2 * max r Dt)) := by
   obtain ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hdegV, hdegW, hinj, htr, hrest, hcardW⟩ :=
-    UE.exists_uniform_embedding_of_target r hr Dt hDt E s hlin hcard (mdegree E s)
+    UniformEmbedding.exists_uniform_embedding_of_target r hr Dt hDt E s hlin hcard (mdegree E s)
       (fun v => le_rfl) hdeg
   have htr' : ∀ i ∈ s, tr i ∈ Hu ∧ ∀ v, emb v ∈ tr i ↔ v ∈ E i := by
     intro i hi
@@ -568,7 +568,7 @@ theorem nibble_core {r : ℕ} (hr : 2 ≤ r) {κ γ β : ℝ} (hγ0 : 0 < γ) (h
     have := hBn i1
     omega
   have hs''card : s''.card ≤ n * Dt := by
-    have := UE.card_le_card_mul_of_mdegree_le E s'' (fun i hi => (hcard'' i hi).1) hτD
+    have := UniformEmbedding.card_le_card_mul_of_mdegree_le E s'' (fun i hi => (hcard'' i hi).1) hτD
     rwa [hV] at this
   have hrn : r ≤ n := by nlinarith
   have hW : Fintype.card W ≤ 12 * r ^ 2 * n ^ 3 := by
@@ -588,7 +588,7 @@ theorem nibble_core {r : ℕ} (hr : 2 ≤ r) {κ γ β : ℝ} (hγ0 : 0 < γ) (h
           omega
       _ = 12 * r ^ 2 * n ^ 3 := by ring
   have hHucard : Hu.card ≤ Fintype.card W * Dt :=
-    UE.card_le_card_mul_of_mdegree_le id Hu (fun f hf => card_pos.2 (hHune f hf))
+    UniformEmbedding.card_le_card_mul_of_mdegree_le id Hu (fun f hf => card_pos.2 (hHune f hf))
       (fun w => (show degree Hu w ≤ Dt from hHuDt w))
   have hsumW : ∑ i, (Fintype.card W - (B i).card) ≤ D * Fintype.card W := by
     calc ∑ i, (Fintype.card W - (B i).card) ≤ ∑ _i : Fin D, Fintype.card W :=

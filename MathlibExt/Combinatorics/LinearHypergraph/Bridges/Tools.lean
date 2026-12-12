@@ -39,7 +39,7 @@ theorem eq_2_2 : Eq22Statement := eq22
 theorem lemma_4_4_exact : Lemma44ExactStatement := by
   intro r hr D hD V _ _ ι _ E s hlin hcard hΔ
   obtain ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hdeg, hinj, htr, hrest, hcardW⟩ :=
-    UE.lemma44Statement_holds r hr D hD E s hlin hcard hΔ
+    UniformEmbedding.lemma44Statement_holds r hr D hD E s hlin hcard hΔ
   refine ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hdeg, hinj,
     fun i hi => ⟨(htr i hi).1, fun v => ?_⟩, hrest, ?_⟩
   · rw [← (htr i hi).2]
@@ -65,7 +65,7 @@ theorem lemma_4_4 : Lemma44Statement := by
   obtain ⟨τ, hτdef⟩ : ∃ τ : V → ℕ, ∀ v, τ v =
       if p.2.2 - p.2.1 ≤ (mdegree E s v : ℝ) then mdegree E s v else ⌊p.2.2⌋₊ :=
     ⟨_, fun _ => rfl⟩
-  have hτ : ∀ v, UEmdegree E s v ≤ τ v := by
+  have hτ : ∀ v, mdegree E s v ≤ τ v := by
     intro v
     rw [hτdef]
     split_ifs
@@ -84,7 +84,7 @@ theorem lemma_4_4 : Lemma44Statement := by
     · exact ⟨h, hΔ v⟩
     · exact ⟨by linarith, hD'le⟩
   obtain ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hdegV, hdeg, hinj, htr, hrest, hcardW⟩ :=
-    UE.exists_uniform_embedding_of_target r (by omega) ⌊p.2.2⌋₊ (by omega) E s hlin
+    UniformEmbedding.exists_uniform_embedding_of_target r (by omega) ⌊p.2.2⌋₊ (by omega) E s hlin
       (fun i hi => ⟨card_pos.2 (hcard i hi).1, (hcard i hi).2⟩) τ hτ hτD
   refine ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hinj,
     fun i hi => ⟨(htr i hi).1, fun v => ?_⟩, hrest, fun w => ?_, fun v hv => ?_, ?_⟩
@@ -97,7 +97,8 @@ theorem lemma_4_4 : Lemma44Statement := by
       exact hτC v
   · rw [hdegV v, hτdef]
     simp [hv]
-  · have hs := UE.card_le_card_mul_of_mdegree_le E s (fun i hi => card_pos.2 (hcard i hi).1) hΔ'
+  · have hs := UniformEmbedding.card_le_card_mul_of_mdegree_le E s
+      (fun i hi => card_pos.2 (hcard i hi).1) hΔ'
     have hmax : max r ⌊p.2.2⌋₊ = ⌊p.2.2⌋₊ := max_eq_right (by omega)
     rw [hmax] at hcardW
     have hN : Fintype.card W ≤ r * (r - 1) ^ 2 * ⌊p.2.2⌋₊ ^ 3 * Fintype.card V := by

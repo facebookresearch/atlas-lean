@@ -42,7 +42,8 @@ section Bipartite
 variable {W : Type*} [DecidableEq W]
 
 /-- A two-element set containing $u$ is $\{u, v\}$ for some $v \ne u$. -/
-theorem exists_eq_pair_of_card_eq_two {e : Finset W} {u : W} (he : e.card = 2) (hu : u ∈ e) :
+private theorem exists_eq_pair_of_card_eq_two {e : Finset W} {u : W} (he : e.card = 2)
+    (hu : u ∈ e) :
     ∃ v, v ≠ u ∧ e = {u, v} := by
   obtain ⟨x, y, hxy, rfl⟩ := card_eq_two.1 he
   rcases mem_insert.1 hu with rfl | hu
