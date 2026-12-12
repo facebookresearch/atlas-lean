@@ -1,6 +1,7 @@
 # Transfer to a central subgroup is a power map
 
-Let $H$ be a subgroup of the center of a finite group $G$, so $H$ is abelian. For the transfer $V:G\to H$ of the identity of $H$, the value at every $g\in G$, viewed as an element of $G$, is
+Let $H$ be a subgroup of the center of a finite group $G$. For the transfer $V:G\to H$ of the identity of $H$, the value at every $g\in G$, viewed as an element of $G$, is
+
 $$
 V(g)=g^{[G:H]}.
 $$
