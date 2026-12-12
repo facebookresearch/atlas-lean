@@ -26545,6 +26545,7 @@
   "WantedExt/Biology/MuscleRedundancyWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
   "WantedExt/Biology/MutationRecombinationWanted": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
+  "WantedExt/Biology/MutualInformationTestScoreWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Graphical Granger models of gene regulation"},
   "WantedExt/Biology/NIMFASpectralThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/NJMergeWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/NNIDiameterWanted": {"to": "Biology/phylogenetics/algorithms-on-phylogenetic-networks", "title": "NNI diameter of unrooted phylogenetic network space", "folder": "nni-diameter-of-unrooted-phylogenetic-network-space"},
