@@ -8,3 +8,4 @@
 - [Constant running time on the support gives that expected time](expected-time-eq-of-time-eq.md)
 - [Constant running time on all rearrangements gives that expected time](expected-time-uniform-permutation-eq-of.md)
 - [Average formula for the expected time over random orderings, in the reals](expected-time-uniform-permutation-to-rea.md)
+- [Open conjectures](open-conjectures/README.md)
