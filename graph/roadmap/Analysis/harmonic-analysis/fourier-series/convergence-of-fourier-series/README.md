@@ -2,6 +2,7 @@
 
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md)
+- [Sine quotient for the Dirichlet kernel](sine-quotient-for-the-dirichlet-kernel.md)
 - [Cesàro means of Fourier series](fourier-cesaro-mean.md)
 - [Fourier characters of the circle of length 2π at real points](fourier-coe-two-pi.md)
 - [A periodic function agrees with its lift to the circle at every real point](lift-periodic-continuous-map-coe-two-pi.md)
