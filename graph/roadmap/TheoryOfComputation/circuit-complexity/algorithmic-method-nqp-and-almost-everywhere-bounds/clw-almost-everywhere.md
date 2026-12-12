@@ -12,7 +12,7 @@ Replace diagonalization against nondeterministic time by a constructive version 
 ## Depends on
 
 - [Infinitely-often versus almost-everywhere circuit lower bounds](almost-everywhere-lower-bound.md)
-- [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
+- [Exact non-trivial SAT implies half-density Gap-UNSAT](nontrivial-circuit-analysis.md)
 
 ## Proof depends on
 

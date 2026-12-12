@@ -14,7 +14,7 @@ Suppose $\mathrm{NQP} \subseteq \mathcal{C}\text{-}\mathrm{SIZE}[2^{\log^k n}]$ 
 
 ## Depends on
 
-- [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
+- [Exact non-trivial SAT implies half-density Gap-UNSAT](nontrivial-circuit-analysis.md)
 - [Nondeterministic quasi-polynomial time](nqp-class.md)
 
 ## Proof depends on

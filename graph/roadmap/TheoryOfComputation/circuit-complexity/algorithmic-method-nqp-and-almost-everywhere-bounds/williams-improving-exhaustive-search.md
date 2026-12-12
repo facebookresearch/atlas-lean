@@ -9,7 +9,7 @@ Assume $\mathrm{NEXP} \subseteq \mathrm{P}/\mathrm{poly}$; by the easy witness l
 ## Depends on
 
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
-- [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
+- [Exact non-trivial SAT implies half-density Gap-UNSAT](nontrivial-circuit-analysis.md)
 
 ## Proof depends on
 
