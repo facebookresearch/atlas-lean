@@ -19,9 +19,33 @@ The model excludes both overflow and underflow at **every** addition, including 
 - [Exponential height bound in terms of the inputs](exponential-height-bound.md)
 - [Leaf weights in the proof of the exponential bound](leaf-weight-proof.md)
 
-The bounds track rounding in two different ways. Hallman and Ipsen follow the error from each internal addition up to the root. The input-based argument instead follows an input through the additions that use it: its weight is a product of rounding factors on that path. Higham writes out these weights for a perfect pairwise tree; the [leaf-weight proof](leaf-weight-proof.md) concerns arbitrary tree shapes.
+For each input $x_j$, let $P_j$ be the set of additions on the path from its leaf to the root. The path contains at most $h$ additions, where $h$ is the tree height. If the local rounding error at addition $v$ is $\delta_v$, distributing the factor $1+\delta_v$ over its two computed operands gives the root value as a weighted sum:
 
-The two input bounds have different coefficients. At height $h=2$ and unit roundoff parameter $u=1/10$, the exponential coefficient $(1+u)^h-1$ is $21/100$, whereas Hallman and Ipsen's $hu(1+u)^h$ is $121/500$. Both multiply the sum of the absolute input values, not the absolute value of their sum.
+$$
+\widehat s=\sum_{j=1}^n x_j w_j,\qquad w_j=\prod_{v\in P_j}(1+\delta_v).
+$$
+
+Subtracting $1$ from the product removes the empty-subset term. Each remaining term picks one $\delta_v$ from each factor indexed by a nonempty subset $S$ of the path. Since $|\delta_v|\le u$ at every addition,
+
+$$
+\begin{aligned}
+w_j-1 &= \sum_{\varnothing\ne S\subseteq P_j}\prod_{v\in S}\delta_v,\\
+|w_j-1| &\le \sum_{\varnothing\ne S\subseteq P_j}u^{|S|}
+          =(1+u)^{|P_j|}-1\le (1+u)^h-1.
+\end{aligned}
+$$
+
+For a singleton, the path is empty, its weight is one and the error is zero. In general, taking absolute values in $\widehat s-\sum_j x_j=\sum_j x_j(w_j-1)$ gives the first bound below:
+
+$$
+\left|\widehat s-\sum_{j=1}^n x_j\right|
+\le \bigl((1+u)^h-1\bigr)\sum_{j=1}^n|x_j|
+\le hu(1+u)^h\sum_{j=1}^n|x_j|.
+$$
+
+For the coefficient comparison, $(1+u)^h-1=u\sum_{0\le k<h}(1+u)^k$, and each of the $h$ terms is at most $(1+u)^h$. At $h=2$ and $u=1/10$, the coefficients are $21/100$ and $121/500$, respectively. Both multiply the sum of the absolute input values, not the absolute value of their sum.
+
+Lange and Rump identify the first coefficient as the classical tree-height factor. Higham writes out the leaf weights for a perfect pairwise tree; the [leaf-weight proof obligation](leaf-weight-proof.md) concerns arbitrary tree shapes. Hallman and Ipsen obtain the second coefficient by a different argument, following the error from each **internal addition** to the root rather than following the weight of each input.
 
 ## Reduction order
 
