@@ -11,8 +11,8 @@ $$F_{\chi,p} = \chi(\mathrm{Frob}_p) = \psi(p) \qquad \text{for every prime } p 
 
 with the character of $G$ in the middle and the Dirichlet character on the right.
 
-This is the identification Deligne and Serre make in §8.7, where the two characters of a reducible representation
-"correspondraient à des caractères $\chi_1$ et $\chi_2$, non ramifiés en dehors de N"; in Remarque 4.4 they attribute it to
+This is the identification Deligne and Serre make in §8.7, where they say that the two characters of a reducible
+representation would correspond to characters $\chi_1$ and $\chi_2$ unramified outside $N$; in Remarque 4.4 they attribute it to
 class field theory.
 
 ## Depends on
@@ -41,8 +41,8 @@ This node is still to be broken down. Beside the pages linked above, a good expa
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.7, p. 526 ("celles-ci correspondraient à des
-  caractères $\chi_1$ et $\chi_2$, non ramifiés en dehors de N"); Remarque 4.4, p. 514 ("par la théorie du corps de
-  classes").
+  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.7, p. 526, where the two characters of a reducible
+  representation would correspond to characters $\chi_1$ and $\chi_2$ unramified outside $N$; Remarque 4.4, p. 514, which
+  credits class field theory for this.
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
-  Theorem I.4.16, p. 49 ("Every abelian extension of Q is contained in a cyclotomic extension").
+  Theorem I.4.16, p. 49: each abelian extension of $\mathbb{Q}$ lies in a cyclotomic extension.
