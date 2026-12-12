@@ -21,17 +21,19 @@ private noncomputable def point {α : Type*} [Fintype α] [DecidableEq α] (a : 
 -- One causal SNP per trait need not be one shared SNP.
 example : let P := point (some false, some true)
     regionalProbability P Finset.univ = 0 ∧ locusProbability P Finset.univ = 1 := by
-  simp [regionalProbability, locusProbability, snpProbability, point, Fintype.sum_bool]
+  simp [regionalProbability, locusProbability, snpProbability, point]
+  decide
 
 -- The opposite extreme: both traits share the same SNP.
 example : let P := point (some false, some false)
     regionalProbability P Finset.univ = 1 ∧ locusProbability P Finset.univ = 1 := by
-  simp [regionalProbability, locusProbability, snpProbability, point, Fintype.sum_bool]
+  simp [regionalProbability, locusProbability, snpProbability, point]
+  decide
 
 -- No molecular signal: the regional block is empty of posterior mass even with a GWAS signal.
 example : let P := point ((none : Option Bool), some true)
     locusProbability P Finset.univ = 0 := by
-  simp [locusProbability, point, Fintype.sum_bool]
+  simp [locusProbability, point]
 
 -- A null state in the normalizer prevents a fine-mapping PIP sum from being identically one.
 example (w : PriorWeights (Option Bool)) (L : Option Bool → ℝ) (hL : ∀ i, 0 ≤ L i)

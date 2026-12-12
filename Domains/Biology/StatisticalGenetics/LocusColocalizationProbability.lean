@@ -160,8 +160,7 @@ noncomputable def locusBayesFactor (p : ℕ) (π S : ℝ) : ℝ := S / (1 - S) *
 /-- On a finite nonempty single-signal GWAS locus, suppose SNP prior weights relative to the
 positive null weight are each `π/(1−π)` for `0 < π < 1`. With nonnegative likelihoods and a
 positive null likelihood, the BF recovered from the PIPs is the mean one-SNP likelihood divided
-by the null likelihood. The exchangeable Bernoulli prior weights of one signal and none before
-restricting to these states are `pπ(1−π)^(p−1)` and `(1−π)^p`.
+by the null likelihood.
 
 Sources: Hukku et al. (2022), Equations 9–10, https://doi.org/10.1016/j.ajhg.2022.04.005;
 the exchangeable odds derivation uses the product-prior null weight. -/
@@ -235,6 +234,19 @@ theorem informedPriorOdds_eq_weight_ratio (n : ℕ) {πe πne : ℝ}
     simp only [informedPriorOdds, Nat.succ_sub_one, pow_succ, Nat.cast_succ]
     field_simp [ha, hb]
 
+/-- For `n+1` independent SNP indicators with the same GWAS prior rate `0 ≤ π < 1`, the neutral
+one-signal odds equal the ratio of the exactly-one weight `(n+1)π(1−π)^n` to the null weight
+`(1−π)^(n+1)`.
+
+Sources: derived here from the exchangeable prior in Hukku et al. (2022), Equations 8–10,
+https://doi.org/10.1016/j.ajhg.2022.04.005; the null weight is the product over all sites. -/
+theorem informedPriorOdds_exchangeable (n : ℕ) {π : ℝ} (hπ : π ∈ Set.Ico 0 1) :
+    informedPriorOdds n π π = ((n : ℝ) + 1) * π * (1 - π) ^ n / (1 - π) ^ (n + 1) := by
+  have h := (sub_pos.mpr hπ.2).ne'
+  rw [informedPriorOdds, pow_succ]
+  field_simp [h]
+  ring
+
 /-- The conditional probability of a GWAS signal given a molecular signal, from prior odds `O`
 and locus Bayes factor `B`, is `OB/(1+OB)`. These inputs are nonnegative in the model.
 
@@ -285,12 +297,14 @@ theorem conditionalSignalProbability_neutral (n : ℕ) {π S : ℝ}
   have hn : (n : ℝ) + 1 ≠ 0 := by positivity
   have h : informedPriorOdds n π π * locusBayesFactor (n + 1) π S = S / (1 - S) := by
     simp only [informedPriorOdds, locusBayesFactor, Nat.cast_add, Nat.cast_one]
-    field_simp [hπ0, hπ1, hS1, hn] <;> ring
+    field_simp [hπ0, hπ1, hS1, hn]
+    ring
   rw [conditionalSignalProbability, h]
   have hd : 0 < 1 + S / (1 - S) :=
     add_pos_of_pos_of_nonneg zero_lt_one (div_nonneg hS.1 (sub_nonneg.mpr hS.2.le))
   apply (div_eq_iff hd.ne').2
-  field_simp [hS1] <;> ring
+  field_simp [hS1]
+  ring
 
 /-- A cluster posterior for two non-overlapping studies: first use marginal molecular signal
 mass `E ∈ [0,1]`, then GWAS signal mass `q ∈ [0,1]` conditional on molecular signal. Given both,
@@ -342,6 +356,34 @@ theorem locusProbability_clusterPosterior {ι : Type*} [Fintype ι]
     locusProbability (clusterPosterior E q both eOnly noE) Finset.univ = q.val * E.val := by
   change (∑ i, ∑ j, E.val * q.val * both (i, j)) = _
   simp only [← Finset.mul_sum, ← Fintype.sum_prod_type, both.sum_weight, mul_one, mul_comm E.val]
+
+/-- For a finite nonempty intersected cluster in the non-overlapping-study model, LCP is the
+molecular PIP sum times the informed GWAS update computed from the agnostic GWAS PIP sum. Each
+trait admits only the null and one-SNP configurations. Likelihoods are nonnegative, molecular
+evidence is positive, and the GWAS null has positive prior and likelihood. Agnostic SNP prior
+odds relative to null are `π/(1−π)` with `0 < π < 1`. The molecular mass `E` excludes its null;
+conditional on it, `q` updates the one/null weights with rates `πe, πne ∈ [0,1)` by the ratio of
+mean one-SNP to null GWAS likelihood. Within each posterior block the location law is arbitrary.
+
+Sources: Hukku et al. (2022), Equations 2–11, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
+theorem locusProbability_from_fineMapping {ι : Type*} [Fintype ι] [Nonempty ι]
+    (wE wG : PriorWeights (Option ι)) (LE LG : Option ι → ℝ)
+    (hLE : ∀ j, 0 ≤ LE j) (hZE : 0 < ∑ j, wE j * LE j) (hLG : ∀ j, 0 ≤ LG j)
+    (π πe πne : ℝ) (hπ : π ∈ Set.Ioo 0 1) (he : πe ∈ Set.Ico 0 1) (hne : πne ∈ Set.Ico 0 1)
+    (hw : 0 < wG none) (h₀ : 0 < LG none) (hprior : ∀ i, wG (some i) = wG none * (π / (1 - π)))
+    (E q : Set.Icc (0 : ℝ) 1) (both : PriorWeights (ι × ι)) (eOnly : PriorWeights ι)
+    (noE : PriorWeights (Option ι)) (hE : E.val = 1 - pip wE LE none)
+    (hq : let n := Fintype.card ι - 1
+      let a := πe * (1 - πne) ^ n + n * πne * (1 - πe) * (1 - πne) ^ (n - 1)
+      let b := (1 - πe) * (1 - πne) ^ n
+      q.val = conditionalSignalProbability (a / b)
+        (((∑ i, LG (some i)) / Fintype.card ι) / LG none)) :
+    locusProbability (clusterPosterior E q both eOnly noE) Finset.univ =
+      conditionalSignalProbability (informedPriorOdds (Fintype.card ι - 1) πe πne)
+        (locusBayesFactor (Fintype.card ι) π (signalPipSum wG LG)) * signalPipSum wE LE := by
+  rw [locusProbability_clusterPosterior, hE, (signalPipSum_spec wE LE hLE hZE).2,
+    locusBayesFactor_eq_likelihood_ratio wG LG π hπ.1 hπ.2 hw hLG h₀ hprior,
+    informedPriorOdds_eq_weight_ratio _ he hne, hq]
 
 /-- Under a factorized posterior on the two trait locations, the locus probability on a finite
 region is the product of its two marginal signal probabilities. RCP instead sums the per-SNP
