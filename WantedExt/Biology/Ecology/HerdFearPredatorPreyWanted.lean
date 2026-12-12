@@ -32,14 +32,16 @@ mutual-interference exponent `0 < m < 1` (`Params`, `preyRate`, `predatorRate`, 
   solution that starts close enough.
 * `hopfThreshold`: the fear level `kₕ` of the source, the level at which the trace of the
   Jacobian matrix at a coexistence equilibrium vanishes.
-* `equilibria_hopf_and_fear_extinction`: the page's three theorems — how many coexistence
-  equilibria there are and when they are stable, the Hopf bifurcation in the fear level, and the
-  finite-time extinction of the prey that raising the fear level can cause.
+* `equilibria_hopf_and_fear_extinction`: what the page states — how many coexistence equilibria
+  there are and when they are stable, boundedness and dissipativity, the saddle-node and Hopf
+  bifurcations in the fear level, and the finite-time extinction of the prey that raising the
+  fear level can cause.
 
 The herd exponent `p < 1` makes `u ↦ c u ^ p v ^ m` non-Lipschitz at `u = 0`, which is what
 allows the prey to reach `0` in finite time. Solutions are taken on `[0, ∞)`, as the source's
-trajectories are; nonnegativity, boundedness and dissipativity (the source's Lemmas 3.1 and 3.2)
-are not restated here.
+trajectories are, and nonnegativity is part of `IsSolution` rather than a claim; boundedness and
+dissipativity (the source's Lemma 3.2) are stated, and so is the saddle-node bifurcation of the
+source's Theorem 4.1.
 
 ## References
 
@@ -49,7 +51,7 @@ are not restated here.
   <https://doi.org/10.3934/math.2023173>; read in the preprint arXiv:2108.00546, model (2) of
   Section 2, Theorems 3.3, 4.1, 4.2 and 5.1.
 * L. Perko, *Differential Equations and Dynamical Systems*, 2nd ed., Springer (1996), Chapter 4,
-  Section 4.4 (the Hopf bifurcation).
+  Section 4.4 (the Hopf bifurcation) and Theorem 1, p. 330 (Sotomayor's theorem).
 -/
 
 @[expose] public section
@@ -114,8 +116,14 @@ predation term, with the same herd and mutual-interference exponents. -/
 noncomputable def predatorRate (u v : ℝ) : ℝ :=
   -P.d * v + P.e * u ^ P.p * v ^ P.m
 
+/-- **The vector field of the model** at fear level `k`, as a map of `Fin 2 → ℝ`: the prey rate
+in coordinate `0` and the predator rate in coordinate `1`. -/
+noncomputable def field (k : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+  ![P.preyRate k (x 0) (x 1), P.predatorRate (x 0) (x 1)]
+
 /-- **A solution of the model** at fear level `k`: two functions of time that are nonnegative on
-`[0, ∞)` and satisfy the two rate equations there. -/
+`[0, ∞)` and satisfy the two rate equations there. Nonnegativity is part of this definition, not
+a claim about the equations. -/
 def IsSolution (k : ℝ) (u v : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
     0 ≤ u t ∧ 0 ≤ v t ∧
@@ -140,12 +148,16 @@ noncomputable def jacobian (k u v : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
       -(P.a * k * u / (1 + k * v) ^ 2) - P.c * P.m * u ^ P.p * v ^ (P.m - 1);
     P.e * P.p * u ^ (P.p - 1) * v ^ P.m, -P.d * (1 - P.m)]
 
-/-- **Local asymptotic stability of a state** `(ustar, vstar)` at fear level `k`: every solution
-that starts close enough to it stays as close as one asks (Lyapunov stability), and every
-solution that starts close enough converges to it. -/
+/-- **Lyapunov stability of a state** `(ustar, vstar)` at fear level `k`: every solution that
+starts close enough to it stays as close to it as one asks. -/
+def IsLyapunovStable (k ustar vstar : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ u v : ℝ → ℝ, P.IsSolution k u v →
+    dist (u 0, v 0) (ustar, vstar) < δ → ∀ t ≥ (0 : ℝ), dist (u t, v t) (ustar, vstar) < ε
+
+/-- **Local asymptotic stability of a state** `(ustar, vstar)` at fear level `k`: Lyapunov
+stability together with the convergence to it of every solution that starts close enough. -/
 def IsLocallyAsymptoticallyStable (k ustar vstar : ℝ) : Prop :=
-  (∀ ε > 0, ∃ δ > 0, ∀ u v : ℝ → ℝ, P.IsSolution k u v →
-      dist (u 0, v 0) (ustar, vstar) < δ → ∀ t ≥ (0 : ℝ), dist (u t, v t) (ustar, vstar) < ε) ∧
+  P.IsLyapunovStable k ustar vstar ∧
     ∃ δ > 0, ∀ u v : ℝ → ℝ, P.IsSolution k u v → dist (u 0, v 0) (ustar, vstar) < δ →
       Tendsto (fun t => (u t, v t)) atTop (𝓝 (ustar, vstar))
 
@@ -172,8 +184,9 @@ with positive `a, b, c, d, e`, fear level `k ≥ 0` and exponents `p, m ∈ (0, 
    determinant.
 2. **Routh–Hurwitz.** A coexistence equilibrium whose Jacobian matrix has negative trace and
    positive determinant is locally asymptotically stable, and one whose Jacobian matrix has
-   positive trace, or negative determinant, is not. These conditions are sufficient, not
-   necessary: at trace `0` with positive determinant the equilibrium can still attract.
+   positive trace, or negative determinant, is unstable: not even Lyapunov stable. These
+   conditions are sufficient, not necessary: at trace `0` with positive determinant the
+   equilibrium can still attract.
 3. **Hopf bifurcation in the fear level.** Let `k ↦ (u k, v k)` be a branch of coexistence
    equilibria near a fear level `kₕ = hopfThreshold (u kₕ) (v kₕ)`, continuous at `kₕ`, at which
    the trace of the Jacobian matrix vanishes, its determinant is positive, and the trace has a
@@ -181,7 +194,15 @@ with positive `a, b, c, d, e`, fear level `k ≥ 0` and exponents `p, m ∈ (0, 
    of each eigenvalue there). Then for every `ε > 0` there are a fear level `k` with
    `|k - kₕ| < ε` and a nonconstant periodic solution of the model at that fear level, defined
    for all times and staying within `ε` of `(u kₕ, v kₕ)`.
-4. **Fear-driven finite-time extinction.** There are parameters, a fear level `k > 0` and an
+4. **Boundedness.** Every solution from positive initial densities is bounded, and the solutions
+   are dissipative: there is a bound, depending on the parameters and the fear level alone, that
+   every solution respects from some time on.
+5. **Saddle-node bifurcation in the fear level.** Along a branch of coexistence equilibria
+   continuous at a fear level `k_s` where the two nullclines are tangent (the Jacobian matrix has
+   determinant `0`) and the trace is negative, with Sotomayor's two nondegeneracy conditions,
+   two coexistence equilibria near the branch point collide and disappear as `k` crosses `k_s`:
+   on one side there is no coexistence equilibrium near it, on the other exactly two.
+6. **Fear-driven finite-time extinction.** There are parameters, a fear level `k > 0` and an
    initial state from which, at fear level `0`, every solution converges to a locally
    asymptotically stable coexistence equilibrium, while at fear level `k` some solution from that
    same initial state has `u T = 0` for a finite `T > 0`, after which the prey stays extinct and
@@ -190,22 +211,27 @@ with positive `a, b, c, d, e`, fear level `k ≥ 0` and exponents `p, m ∈ (0, 
 The source's Theorem 3.3(a) asserts a unique coexistence equilibrium for `p + m ≥ 1`, locally
 asymptotically stable by the Routh–Hurwitz criterion, and its Theorem 3.3(b) that for `p + m < 1`
 there are either two coexistence equilibria or none, the first a saddle and the second locally
-asymptotically stable. This statement differs on three points, as the page records: at `p + m = 1`
-a coexistence equilibrium exists only under the stated inequality, stability needs the
-Routh–Hurwitz conditions rather than following from `p + m ≥ 1` (for `p = 0.5`, `m = 0.9`,
-`a = 1.01`, `b = 0.01`, `c = d = e = 1` and `k = 0` the equilibrium `(1, 1)` has trace `0.39`),
-and for `p + m < 1` the two nullclines can be tangent, which gives exactly one coexistence
-equilibrium. The Jacobian matrix is the page's, whose `(1, 1)` entry is
-`-b u + c (1 - p) u ^ (p - 1) v ^ m`; the source's display (8) has the opposite sign on the second
-term.
+asymptotically stable. This statement differs on three points. At `p + m = 1` a coexistence
+equilibrium exists only under the inequality above. Stability is stated here under the
+Routh–Hurwitz conditions rather than for every `p + m ≥ 1`: the source's printed theorem leaves
+out its standing assumption `b > c (1 - p) u ^ (p - 2) v ^ m`, which makes the `(1, 1)` entry of
+the Jacobian matrix negative and the trace negative with it, and without that assumption the
+trace can be positive (for `p = 0.5`, `m = 0.9`, `a = 1.01`, `b = 0.01`, `c = d = e = 1` and
+`k = 0` the equilibrium `(1, 1)` has trace `0.39`). And for `p + m < 1` the two nullclines can be
+tangent, which gives exactly one coexistence equilibrium. The Jacobian matrix is the source's,
+whose `(1, 1)` entry `a / (1 + k v) - 2 b u - c p u ^ (p - 1) v ^ m` is
+`-b u + c (1 - p) u ^ (p - 1) v ^ m` on the prey nullcline.
 
 Source: K. Antwi-Fordjour, R. D. Parshad, H. E. Thompson and S. B. Westaway, "Fear-driven
 extinction and (de)stabilization in a predator-prey model incorporating prey herd behavior and
 mutual interference", AIMS Mathematics 8 (2023), 3353–3377,
 <https://doi.org/10.3934/math.2023173>; read in arXiv:2108.00546: model (2), Theorem 3.3,
+Lemma 3.2 (boundedness and dissipativity), Theorem 4.1 (the saddle-node bifurcation at `k_s`),
 Theorem 4.2 (the Hopf threshold `kₕ` and its three conditions) and Theorem 5.1 (fear-driven
 finite-time extinction). The periodic solutions of item 3 are those of the Hopf bifurcation
-theorem (Perko, Chapter 4, Section 4.4), which the source invokes. -/
+theorem (Perko, Chapter 4, Section 4.4), which the source invokes, and the nondegeneracy
+conditions of item 5 are those of Sotomayor's theorem (Perko, Chapter 4, Theorem 1, p. 330),
+which the source's proof invokes while stating only the tangency and the trace condition. -/
 public theorem_wanted equilibria_hopf_and_fear_extinction :
     (∀ (P : Params) (k : ℝ), 0 ≤ k →
       (1 < P.p + P.m → ∃! x : ℝ × ℝ, P.IsCoexistenceEquilibrium k x.1 x.2) ∧
@@ -225,7 +251,7 @@ public theorem_wanted equilibria_hopf_and_fear_extinction :
       ((P.jacobian k u v).trace < 0 → 0 < (P.jacobian k u v).det →
           P.IsLocallyAsymptoticallyStable k u v) ∧
         (0 < (P.jacobian k u v).trace ∨ (P.jacobian k u v).det < 0 →
-          ¬ P.IsLocallyAsymptoticallyStable k u v)) ∧
+          ¬ P.IsLyapunovStable k u v)) ∧
     (∀ (P : Params) (u v : ℝ → ℝ) (kh : ℝ), 0 < kh →
       (∀ᶠ k in 𝓝 kh, P.IsCoexistenceEquilibrium k (u k) (v k)) →
       ContinuousAt u kh → ContinuousAt v kh →
@@ -239,6 +265,28 @@ public theorem_wanted equilibria_hopf_and_fear_extinction :
         (∀ t, x (t + T) = x t ∧ y (t + T) = y t) ∧
         (∃ t, (x t, y t) ≠ (x 0, y 0)) ∧
         ∀ t, dist (x t, y t) (u kh, v kh) < ε) ∧
+    (∀ (P : Params) (k : ℝ), 0 ≤ k → ∃ M : ℝ, 0 < M ∧
+      ∀ u v : ℝ → ℝ, P.IsSolution k u v → 0 < u 0 → 0 < v 0 →
+        (∃ C : ℝ, ∀ t ≥ (0 : ℝ), u t ≤ C ∧ v t ≤ C) ∧
+          ∃ T : ℝ, ∀ t ≥ T, u t ≤ M ∧ v t ≤ M) ∧
+    (∀ (P : Params) (u v : ℝ → ℝ) (ks : ℝ), 0 < ks →
+      (∀ᶠ k in 𝓝 ks, P.IsCoexistenceEquilibrium k (u k) (v k)) →
+      ContinuousAt u ks → ContinuousAt v ks →
+      (P.jacobian ks (u ks) (v ks)).det = 0 →
+      (P.jacobian ks (u ks) (v ks)).trace < 0 →
+      ∀ w z : Fin 2 → ℝ, w ≠ 0 → z ≠ 0 →
+        P.jacobian ks (u ks) (v ks) *ᵥ w = 0 → z ᵥ* P.jacobian ks (u ks) (v ks) = 0 →
+        z ⬝ᵥ deriv (fun k => P.field k ![u ks, v ks]) ks ≠ 0 →
+        z ⬝ᵥ fderiv ℝ (fderiv ℝ (P.field ks)) ![u ks, v ks] w w ≠ 0 →
+        ∃ ε > (0 : ℝ), ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ∃ r > (0 : ℝ),
+          (∀ k, 0 < σ * (k - ks) → σ * (k - ks) < ε →
+            ∀ x y : ℝ, dist (x, y) (u ks, v ks) < r → ¬ P.IsCoexistenceEquilibrium k x y) ∧
+          ∀ k, 0 < σ * (ks - k) → σ * (ks - k) < ε →
+            ∃ x₁ y₁ x₂ y₂ : ℝ, (x₁, y₁) ≠ (x₂, y₂) ∧
+              P.IsCoexistenceEquilibrium k x₁ y₁ ∧ P.IsCoexistenceEquilibrium k x₂ y₂ ∧
+              dist (x₁, y₁) (u ks, v ks) < r ∧ dist (x₂, y₂) (u ks, v ks) < r ∧
+              ∀ x y : ℝ, P.IsCoexistenceEquilibrium k x y → dist (x, y) (u ks, v ks) < r →
+                (x, y) = (x₁, y₁) ∨ (x, y) = (x₂, y₂)) ∧
     (∃ (P : Params) (k u₀ v₀ ustar vstar : ℝ), 0 < k ∧ 0 < u₀ ∧ 0 < v₀ ∧
       P.IsCoexistenceEquilibrium 0 ustar vstar ∧
       P.IsLocallyAsymptoticallyStable 0 ustar vstar ∧
