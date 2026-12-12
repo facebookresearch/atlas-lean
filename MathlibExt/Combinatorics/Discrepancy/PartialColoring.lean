@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Discrepancy.Counting
+public import MathlibExt.Combinatorics.Discrepancy.Counting
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Algebra.BigOperators.Field
 
@@ -28,7 +28,7 @@ two far-apart colorings in that bucket is `y`.
 
 @[expose] public section
 
-namespace MathlibExt.Analysis.FlatLittlewood
+namespace MathlibExt.Combinatorics.Discrepancy
 
 open Real Finset
 open scoped symmDiff
@@ -300,4 +300,4 @@ theorem partial_coloring {ι : Type*} [Fintype ι] (S : Finset β) (u : ι → �
     rw [abs_div, abs_two, div_le_iff₀ two_pos]
     linarith
 
-end MathlibExt.Analysis.FlatLittlewood
+end MathlibExt.Combinatorics.Discrepancy

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Discrepancy.PartialColoring
+public import MathlibExt.Combinatorics.Discrepancy.PartialColoring
 
 /-!
 # Full colorings with small weighted discrepancy
@@ -22,7 +22,7 @@ with the constant $2176$ in place of $2112$.
 
 @[expose] public section
 
-namespace MathlibExt.Analysis.FlatLittlewood
+namespace MathlibExt.Combinatorics.Discrepancy
 
 open Real Finset
 
@@ -211,4 +211,4 @@ theorem hereditary_coloring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
   have key2 := mul_le_mul_of_nonneg_right key (hM j).le
   linarith
 
-end MathlibExt.Analysis.FlatLittlewood
+end MathlibExt.Combinatorics.Discrepancy

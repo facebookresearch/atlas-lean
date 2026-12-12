@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Discrepancy
+public import MathlibExt.Combinatorics.Discrepancy.LinearDiscrepancy
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -29,6 +29,7 @@ discrepancy theorem is applied to the real and imaginary parts of the $\ell$-th 
 namespace MathlibExt.Analysis.FlatLittlewood
 
 open Real Finset
+open MathlibExt.Combinatorics.Discrepancy
 
 private theorem norm_exp_sub_sum_le {t : ℝ} (ht : |t| ≤ 1 / 4) {n : ℕ} (hn : 1 ≤ n) :
     ‖Complex.exp (t * Complex.I) - ∑ ℓ ∈ range n, ((t : ℂ) * Complex.I) ^ ℓ / ℓ.factorial‖ ≤
@@ -153,7 +154,7 @@ theorem exists_sign_close : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ, 1 ≤ n →
           nlinarith
       _ ≤ n / B := hκexp
   obtain ⟨x, hx, hxb⟩ :=
-    exists_sign_vector_abs_sum_sub_le n (Fin (14 * n) × Fin n × Bool) v c x₀
+    exists_sign_vector_abs_sum_sub_le v c x₀
       (fun t => Real.sqrt_nonneg _) hx₀ hsum
   refine ⟨x, hx, fun θ hθ0 hθ1 => ?_⟩
   -- every constraint holds with the explicit bound
