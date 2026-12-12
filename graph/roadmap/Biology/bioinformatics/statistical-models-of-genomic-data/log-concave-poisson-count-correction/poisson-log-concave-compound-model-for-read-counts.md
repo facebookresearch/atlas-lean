@@ -1,24 +1,16 @@
 # Poisson log-concave compound model for read counts
 
-**Model.** Let $x_1,\dots,x_G$ be per-base read counts along a genome. Each base $i$ has a latent log-rate $\lambda_i \in \mathbb R$, drawn independently from a density proportional to $e^{\phi(\lambda)}$ with $\phi$ a concave function (a log-concave density), and
+**Definition.** Let $\phi : \mathbb R \to \mathbb R$ be any function; no concavity, measurability or integrability is assumed. The marginal probability of a count $x \in \mathbb N = \{0, 1, 2, \dots\}$ in the Poisson log-concave compound model is
 
-$$x_i \mid \lambda_i \sim \mathrm{Poisson}\big(e^{\lambda_i}\big).$$
+$$P_\phi(x) = \frac{\displaystyle\int_{\mathbb R}\frac{e^{x\lambda}\,e^{-e^{\lambda}}}{x!}\,e^{\phi(\lambda)}\,d\lambda}{\displaystyle\int_{\mathbb R}e^{\phi(\lambda)}\,d\lambda},$$
 
-The marginal probability of a count $x$ is
-
-$$P_\phi(x) = \frac{\displaystyle\int_{\mathbb R}\frac{e^{x\lambda}\,e^{-e^{\lambda}}}{x!}\,e^{\phi(\lambda)}\,d\lambda}{\displaystyle\int_{\mathbb R}e^{\phi(\lambda)}\,d\lambda}.$$
-
-**Estimation.** Replacing the integrals by sums over fixed quadrature points $\lambda_1 < \dots < \lambda_Q$ with values $\phi_q = \phi(\lambda_q)$, and letting $n_x$ be the number of bases with count $x$, the maximum-likelihood problem is
-
-$$\max_{\phi_1,\dots,\phi_Q}\ \sum_{x} n_x \log\sum_{q=1}^{Q}\frac{e^{x\lambda_q - e^{\lambda_q}}}{x!}\,e^{\phi_q} \;-\; \Big(\sum_x n_x\Big)\log\sum_{q=1}^{Q}e^{\phi_q}\quad\text{subject to } (\phi_q)\ \text{concave in } q ,$$
-
-where concavity means $\phi_{q+1}-\phi_q$ is nonincreasing (on an equally spaced grid). It is solved by accelerated proximal gradient ascent, the proximal step being projection onto concave sequences (concave regression).
-
-**Gradient.** The partial derivative with respect to $\phi_q$ is the expected number of bases whose latent log-rate is at grid point $q$ given their observed counts, minus the number predicted by the fitted prior alone:
-
-$$\frac{\partial \ell}{\partial\phi_q} = \sum_x n_x\,\frac{w_{xq}e^{\phi_q}}{\sum_{q'}w_{xq'}e^{\phi_{q'}}} - \Big(\sum_x n_x\Big)\frac{e^{\phi_q}}{\sum_{q'}e^{\phi_{q'}}},\qquad w_{xq} = \frac{e^{x\lambda_q - e^{\lambda_q}}}{x!}.$$
+both integrals taken with respect to Lebesgue measure. The integral of a function that is not integrable is taken to be $0$, and a quotient by $0$ is $0$; in particular $P_\phi(x) = 0$ for every $x$ when $e^{\phi}$ is not integrable.
 
 ## Remarks
+
+**Model.** Per-base read counts $x_1,\dots,x_G$ along a genome are modelled by giving each base $i$ a latent log-rate $\lambda_i \in \mathbb R$, drawn independently from the density $e^{\phi(\lambda)} / \int_{\mathbb R} e^{\phi}$ (a log-concave density when $\phi$ is concave), and letting $x_i \mid \lambda_i \sim \mathrm{Poisson}\big(e^{\lambda_i}\big)$. When $e^{\phi}$ is integrable, $P_\phi(x)$ is the probability that a base has count $x$ ([The marginal probability of the compound model](bind-poisson-measure-singleton.md)), and these probabilities sum to one ([Normalization](has-sum-marginal.md)); if moreover $\phi$ is concave, the counts $(x_1,\dots,x_G)$ of the $G$ bases have joint probability $\prod_{i} P_\phi(x_i)$ ([Poisson log-concave read-count model and quadrature estimation](poisson-log-concave-model.md)).
+
+The source estimates $\phi$ by replacing the integrals with sums over fixed quadrature points and maximizing the resulting log-likelihood of the count histogram over concave sequences: the estimate is stated on [Is Maximum Likelihood Estimate](is-maximum-likelihood-estimate.md), the constraint on [Concave Sequences](concave-sequences.md) and [The discrete concavity constraint](antitone-grid-sub-of-concave-on.md), the quadrature masses on [The quadrature masses sum to one](has-sum-grid-marginal.md) and [`ℓ` is a log-likelihood](grid-log-likelihood-eq-sum-log.md), the gradient (posterior occupancy minus prior occupancy) on [The partial derivative](has-deriv-at-grid-log-likelihood-update.md) and [The gradient of the quadrature log-likelihood](has-fderiv-at-grid-log-likelihood.md), and the accelerated proximal gradient ascent with its concave-regression projection on [Is Accelerated Proximal Ascent](is-accelerated-proximal-ascent.md) and [Is Concave Projection](is-concave-projection.md).
 
 The log-concave class contains most familiar unimodal densities (normal, gamma with shape at least one, and others) while excluding multimodal and very heavy-tailed laws, so it is flexible enough to capture assay-specific overdispersion yet constrained enough to be identifiable without parametric assumptions; per-base counts in ENCODE ChIP-seq, RNA-seq and DNase-seq data fit neither the Poisson, the negative binomial (gamma–Poisson) nor the log-normal–Poisson well. The gradient has the familiar EM form (posterior occupancy minus prior occupancy), but a direct EM on the latent log-rates converges slowly; the proximal method replaces it and, as the grid is refined, approaches the log-concave law closest in Kullback–Leibler divergence to the data-generating distribution. Mixtures of log-concave densities extend the model to multimodal rate distributions such as those created by copy-number variation.
 
