@@ -1,6 +1,6 @@
 # Tail separation of null sequences in the supremum norm
 
-The complex null sequences $c_0(\mathbb N)$ form a closed linear subspace of the bounded sequences $\ell^\infty(\mathbb N)$ in the supremum norm. In particular, for every bounded sequence $a$ which does not tend to zero, there is an $\varepsilon>0$ such that $\|a-b\|_\infty\ge\varepsilon$ for every null sequence $b$. The same $\varepsilon$ works for all $b$; it does not require the coordinates of $a$ to stay away from zero eventually.
+For every bounded complex sequence $a$, its distance in the supremum norm to the subspace of null sequences is $\operatorname{dist}(a,c_0(\mathbb N))=\inf_{b\in c_0(\mathbb N)}\|a-b\|_\infty=\limsup_{j\to\infty}|a_j|$. In particular $c_0(\mathbb N)$ is closed in $\ell^\infty(\mathbb N)$: when $a$ is not null, the right-hand side is a positive lower bound on the distance to every null sequence, even if some coordinates of $a$ are zero.
 
 ## Depends on
 
@@ -14,4 +14,4 @@ The complex null sequences $c_0(\mathbb N)$ form a closed linear subspace of the
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=28), AMS Graduate Studies in Mathematics 157 (2014), §0.2, printed p. 16, (0.28) and the example on closed subspaces immediately following the bounded-sequence example. The closedness and separation are stated there; the tail-supremum argument supplies the proof.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=28), AMS Graduate Studies in Mathematics 157 (2014), §0.2, printed p. 16, (0.28) and the example on closed subspaces immediately following the bounded-sequence example. The example states closedness and positive separation; the exact distance formula is deduced here by finite truncation.
