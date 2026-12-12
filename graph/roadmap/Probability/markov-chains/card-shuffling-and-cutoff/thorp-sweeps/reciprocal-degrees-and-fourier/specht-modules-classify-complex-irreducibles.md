@@ -4,7 +4,7 @@ Let $n\ge1$. As $\lambda$ ranges over the partitions of $n$, the complex Specht 
 
 ## Depends on
 
-- [Complex Specht modules from polytabloids](specht-module-and-polytabloids.md)
+- [Specht](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht.md)
 
 ## Proof depends on
 

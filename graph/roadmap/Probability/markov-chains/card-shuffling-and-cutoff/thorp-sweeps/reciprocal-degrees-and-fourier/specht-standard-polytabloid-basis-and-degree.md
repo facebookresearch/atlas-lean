@@ -9,7 +9,8 @@ is the number of standard tableaux of shape $\lambda$.
 ## Depends on
 
 - [Character of a representation](../../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
-- [Complex Specht modules from polytabloids](specht-module-and-polytabloids.md)
+- [Polytabloid](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/polytabloid.md)
+- [Specht](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht.md)
 
 ## Proof depends on
 

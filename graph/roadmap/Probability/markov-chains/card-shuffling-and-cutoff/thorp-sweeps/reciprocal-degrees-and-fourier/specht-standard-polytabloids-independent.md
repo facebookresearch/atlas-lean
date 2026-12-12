@@ -4,7 +4,8 @@ Let $\lambda\vdash n$. The polytabloids $e_t$ indexed by the standard tableaux $
 
 ## Depends on
 
-- [Complex Specht modules from polytabloids](specht-module-and-polytabloids.md)
+- [Tabloid Space](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-space.md)
+- [Polytabloid](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/polytabloid.md)
 - [Standard Young tableau (zero-based indexing)](../../../../../Combinatorics/catalan-numbers-lattice-paths/motzkin-numbers/humps-and-peaks-in-motzkin-paths/is-standard-young-tableau.md)
 
 ## Proof depends on

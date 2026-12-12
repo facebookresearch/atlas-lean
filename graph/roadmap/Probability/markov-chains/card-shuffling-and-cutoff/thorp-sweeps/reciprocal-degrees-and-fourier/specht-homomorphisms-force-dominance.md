@@ -8,7 +8,8 @@ then $\lambda$ dominates $\mu$.
 
 ## Depends on
 
-- [Complex Specht modules from polytabloids](specht-module-and-polytabloids.md)
+- [Tabloid Space](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-space.md)
+- [Specht](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht.md)
 - [Dominance order on partitions](../../../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/dominates.md)
 
 ## Proof depends on

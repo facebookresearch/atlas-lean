@@ -4,7 +4,8 @@ Let $\lambda\vdash n$. Every polytabloid of shape $\lambda$ is an integral linea
 
 ## Depends on
 
-- [Complex Specht modules from polytabloids](specht-module-and-polytabloids.md)
+- [Polytabloid](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/polytabloid.md)
+- [Specht](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht.md)
 - [Standard Young tableau (zero-based indexing)](../../../../../Combinatorics/catalan-numbers-lattice-paths/motzkin-numbers/humps-and-peaks-in-motzkin-paths/is-standard-young-tableau.md)
 
 ## Proof depends on

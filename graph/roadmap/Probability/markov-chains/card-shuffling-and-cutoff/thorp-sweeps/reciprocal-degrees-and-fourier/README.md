@@ -1,6 +1,6 @@
 # Reciprocal Specht degrees and Fourier bounds
 
-- [Complex Specht modules from polytabloids](specht-module-and-polytabloids.md)
+- [One-row and one-column Specht modules](specht-row-and-column-shapes.md)
 - [The Specht submodule theorem](specht-submodule-theorem.md)
 - [A Specht homomorphism into a permutation module forces dominance](specht-homomorphisms-force-dominance.md)
 - [Complex irreducible representations of a symmetric group are counted by partitions](specht-irrep-count-by-partitions.md)
