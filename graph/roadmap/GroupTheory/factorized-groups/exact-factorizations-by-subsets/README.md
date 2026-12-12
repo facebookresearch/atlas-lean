@@ -1,0 +1,18 @@
+# Exact factorizations by subsets
+
+- [Exact factorization of a group by three subsets](is-exact-three-factorization.md)
+- [Kourovka Problem 21.18 (exact factorizations and the generated subgroup)](conjecture.md)
+- [G4](g4.md)
+- [El](el.md)
+- [A1](a1.md)
+- [C3](c3.md)
+- [R3](r3.md)
+- [S1](s1.md)
+- [S2](s2.md)
+- [S3](s3.md)
+- [Exact A4](exact-a4.md)
+- [Order Of c3](order-of-c3.md)
+- [Ncard S2](ncard-s2.md)
+- [Card closure S2](card-closure-s2.md)
+- [Exact map](exact-map.md)
+- [In an exact factorization the middle factor need not divide its generated subgroup](conjecture-refuted.md)

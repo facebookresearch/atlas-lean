@@ -155,6 +155,16 @@ private lemma ratFunc_num_denom_add (x y : RatFunc K) :
     _ = x + y := by
       rw [RatFunc.num_div_denom, RatFunc.num_div_denom]
 
+/-- **A cross-multiplied fraction denominator divides.** Let $K$ be a field, let
+$u, v, h \in K[X]$ form a primitive triple and let $A, B, C \in K[X]$ satisfy $Ah = uC$ and
+$Bh = vC$. Then $h \mid C$. -/
+private lemma dvd_of_primitiveTriple_cross {u v h A B C : K[X]}
+    (hp : PrimitiveTriple u v h) (h0 : A * h = u * C) (h1 : B * h = v * C) : h ∣ C := by
+  apply dvd_of_primitiveTriple hp
+  · exact ⟨A, by rw [mul_comm C u, ← h0, mul_comm A h]⟩
+  · exact ⟨B, by rw [mul_comm C v, ← h1, mul_comm B h]⟩
+  · exact ⟨C, mul_comm C h⟩
+
 /-- **Numerator degrees from a primitive presentation of product and sum.** Let $K$ be a field,
 let $u, v, h \in K[X]$ form a primitive triple with $h \neq 0$, and let $x, y \in K(X)$ be
 nonzero rational functions with $u/h = xy$ and $v/h = x + y$ in $K(X)$. Then
@@ -177,60 +187,20 @@ theorem projective_first_natDegree {u v h : K[X]}
   have hc : c ≠ 0 := RatFunc.num_ne_zero hy
   have hd : d ≠ 0 := RatFunc.denom_ne_zero y
   have hbd : b * d ≠ 0 := mul_ne_zero hb hd
-  have hfractionProd :
-      algebraMap K[X] (RatFunc K) (a * c) /
-          algebraMap K[X] (RatFunc K) (b * d) =
-        algebraMap K[X] (RatFunc K) u /
-          algebraMap K[X] (RatFunc K) h := by
-    rw [ratFunc_num_denom_mul]
-    exact hprod.symm
-  have hfractionSum :
-      algebraMap K[X] (RatFunc K) (a * d + b * c) /
-          algebraMap K[X] (RatFunc K) (b * d) =
-        algebraMap K[X] (RatFunc K) v /
-          algebraMap K[X] (RatFunc K) h := by
-    rw [ratFunc_num_denom_add]
-    exact hsum.symm
-  have hcross0 : (a * c) * h = u * (b * d) := by
-    apply RatFunc.algebraMap_injective K
-    simpa only [map_mul] using
-      (div_eq_div_iff (RatFunc.algebraMap_ne_zero hbd)
-        (RatFunc.algebraMap_ne_zero hh)).mp hfractionProd
-  have hcross1 : (a * d + b * c) * h = v * (b * d) := by
-    apply RatFunc.algebraMap_injective K
-    simpa only [map_mul] using
-      (div_eq_div_iff (RatFunc.algebraMap_ne_zero hbd)
-        (RatFunc.algebraMap_ne_zero hh)).mp hfractionSum
+  have hcross0 : (a * c) * h = u * (b * d) :=
+    (RatFunc.mk_eq_mk hbd hh).mp
+      (by rw [RatFunc.mk_eq_div, RatFunc.mk_eq_div, ratFunc_num_denom_mul, hprod])
+  have hcross1 : (a * d + b * c) * h = v * (b * d) :=
+    (RatFunc.mk_eq_mk hbd hh).mp
+      (by rw [RatFunc.mk_eq_div, RatFunc.mk_eq_div, ratFunc_num_denom_add, hsum])
   have hnumPrimitive :
       PrimitiveTriple (a * c) (a * d + b * c) (b * d) :=
     primitive_numeratorTriple (RatFunc.isCoprime_num_denom x)
       (RatFunc.isCoprime_num_denom y) hb hd
-  have hh_dvd_bd : h ∣ b * d := by
-    apply dvd_of_primitiveTriple hprimitive
-    · refine ⟨a * c, ?_⟩
-      calc
-        (b * d) * u = u * (b * d) := by ring
-        _ = (a * c) * h := hcross0.symm
-        _ = h * (a * c) := by ring
-    · refine ⟨a * d + b * c, ?_⟩
-      calc
-        (b * d) * v = v * (b * d) := by ring
-        _ = (a * d + b * c) * h := hcross1.symm
-        _ = h * (a * d + b * c) := by ring
-    · exact ⟨b * d, by ring⟩
-  have hbd_dvd_h : b * d ∣ h := by
-    apply dvd_of_primitiveTriple hnumPrimitive
-    · refine ⟨u, ?_⟩
-      calc
-        h * (a * c) = (a * c) * h := by ring
-        _ = u * (b * d) := hcross0
-        _ = (b * d) * u := by ring
-    · refine ⟨v, ?_⟩
-      calc
-        h * (a * d + b * c) = (a * d + b * c) * h := by ring
-        _ = v * (b * d) := hcross1
-        _ = (b * d) * v := by ring
-    · exact ⟨h, by ring⟩
+  have hh_dvd_bd : h ∣ b * d :=
+    dvd_of_primitiveTriple_cross hprimitive hcross0 hcross1
+  have hbd_dvd_h : b * d ∣ h :=
+    dvd_of_primitiveTriple_cross hnumPrimitive hcross0.symm hcross1.symm
   have hdegreeH : h.natDegree = (b * d).natDegree := by
     have hdegree := Polynomial.degree_eq_degree_of_associated
       (associated_of_dvd_dvd hh_dvd_bd hbd_dvd_h)
