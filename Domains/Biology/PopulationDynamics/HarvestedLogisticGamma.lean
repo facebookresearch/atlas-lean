@@ -180,7 +180,6 @@ theorem shape_scale_mode (gamma : ℝ) :
     shape gamma = 2 / gamma ^ 2 - 1 ∧ scale gamma = gamma ^ 2 / 2 ∧
       mode gamma = max (1 - gamma ^ 2) 0 := ⟨rfl, rfl, rfl⟩
 
-
 /-! ### The Gamma identification, stationarity and normalisation -/
 
 /-- **The normalising constant** `M = (2/γ²)^{a} / Γ(a)` with `a = 2/γ² − 1` the shape, so
@@ -237,7 +236,6 @@ theorem lintegral_statDensity_eq_one {gamma : ℝ} (hγ0 : 0 < gamma) (hγ : gam
   rw [← hIoi]
   refine MeasureTheory.setLIntegral_congr_fun measurableSet_Ioi (fun y (hy : 0 < y) => ?_)
   rw [ProbabilityTheory.gammaPDF, statDensity_eq_gammaPDFReal hγ0.ne' hy.le]
-
 
 /-- **The density solves the stationary Fokker–Planck equation in zero-flux form.** For any
 constant `M`, `statDensity γ M` satisfies `IsStationaryDensity γ`: the probability flux of
@@ -334,9 +332,6 @@ theorem statDensity_exponent_neg {gamma : ℝ} (hγ : 1 < gamma ^ 2) :
   have hpos : 0 < gamma ^ 2 := by positivity
   rw [sub_neg, div_lt_iff₀ hpos]
   nlinarith [hγ]
-
-
-
 
 /-- **The mode maximises the density.** When `γ² < 1` the mode `1 − γ²` is positive and
 `statDensity γ M` attains its maximum over `(0, ∞)` there, for every positive `M`.
@@ -475,7 +470,6 @@ theorem exists_eq_statDensity_of_isStationaryDensity {gamma : ℝ} (hγ : gamma 
   have hgsq : gamma ^ 2 ≠ 0 := hsq.ne'
   field_simp at hgy ⊢
   linarith [hgy]
-
 
 /-- **No stationary density when `γ² ≥ 2`.** Every zero-flux solution is
 `M y^{2/γ² − 2} e^{−2y/γ²}`, whose exponent is at most `−1` when `γ² ≥ 2`, so a nonzero one

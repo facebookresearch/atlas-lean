@@ -79,14 +79,16 @@ def IsMartingaleSolution (gamma : ℝ) (prob : Measure Ω) (ℱ : Filtration ℝ
 /-- **The explicit formula solves the equation** (item 1). For `γ > 0` and `y₀ > 0`, the
 process `explicitProcess` driven by an `ℱ`-Brownian motion with continuous paths started at
 `0` is positive, starts at `y₀` and solves the martingale problem for the generator of
-`dY = Y(1 − Y) dτ + γ Y dB`; and its law is the unique one with these properties.
+`dY = Y(1 − Y) dτ + γ Y dB`; and **the law of each `Y_t`** is determined: any solution of the
+martingale problem started at `y₀` has the same time-`t` law.
 
 The driver is an `ℱ`-Brownian motion — its increments after `s` are independent of `ℱ s` —
 since adaptedness alone would admit the constant filtration, under which every martingale is
 almost surely constant. The pathwise hypotheses `B 0 = 0` and continuity pin the continuous
 version, so that the time integral is adapted and the process starts at `y₀` everywhere, not
-merely almost surely. **Uniqueness in law** is the rendering of the source's pathwise
-uniqueness, through Yamada–Watanabe.
+merely almost surely. Uniqueness is stated at the level of the **one-dimensional time-`t`
+laws**, which is what the conclusion gives; it renders the source's pathwise uniqueness
+through Yamada–Watanabe.
 
 Source: A. Tesfay, D. Tesfay, J. Brannan and J. Duan, "A logistic-harvest model with Allee
 effect under multiplicative noise", *Stochastics and Dynamics* 21 (2021), 2150044,
