@@ -14,9 +14,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 open Complex MeasureTheory Set
 
-/- Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, Exercise 16.1, p. 169:
-the Fourier transform `∫ e^{iux} χ_[a,b](x) dx` of the indicator of `[a, b]`, for `a ≤ b`.
-It follows directly from Mathlib's `integral_exp_mul_complex`. -/
+/- The Fourier transform `∫ e^{iux} χ_[a,b](x) dx` of the indicator of `[a, b]`, for `a ≤ b`. It
+follows directly from Mathlib's `integral_exp_mul_complex`. See also R. F. Bass, *Real Analysis for
+Graduate Students*, v5.0, Exercise 16.1, p. 169. -/
 private theorem integral_exp_indicator {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
     ∫ x : ℝ, exp (u * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x =
       ∫ x in a..b, exp (u * I * x) := by
@@ -29,7 +29,7 @@ private theorem integral_exp_indicator {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
   rw [this, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
 
--- Exercise 16.1 at a nonzero frequency.
+-- The interval case at a nonzero frequency.
 example {a b u : ℝ} (hab : a ≤ b) (hu : u ≠ 0) :
     ∫ x : ℝ, exp (u * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x =
       (exp (u * b * I) - exp (u * a * I)) / (I * u) := by
@@ -40,12 +40,12 @@ example {a b u : ℝ} (hab : a ≤ b) (hu : u ≠ 0) :
   · ring_nf
   · ring
 
--- Exercise 16.1 at frequency zero: the length of the interval.
+-- Frequency zero: the length of the interval.
 example : ∫ x : ℝ, exp ((0 : ℝ) * x * I) * (Icc (2 : ℝ) 5).indicator (fun _ ↦ (1 : ℂ)) x = 3 := by
   rw [integral_exp_indicator (by norm_num)]
   norm_num
 
--- Exercise 16.1 for `[-n, n]`: the transform is `2 sin(nu) / u`.
+-- The interval `[-n, n]`: the transform is `2 sin(nu) / u`.
 example {n u : ℝ} (hn : 0 ≤ n) (hu : u ≠ 0) :
     ∫ x : ℝ, exp (u * x * I) * (Icc (-n) n).indicator (fun _ ↦ (1 : ℂ)) x =
       2 * Real.sin (n * u) / u := by
@@ -60,7 +60,7 @@ example {n u : ℝ} (hn : 0 ≤ n) (hu : u ≠ 0) :
   rw [I_sq]
   ring_nf
 
--- Exercise 16.3 for the Gaussian on the plane.
+-- The Gaussian on the plane.
 example {y : EuclideanSpace ℝ (Fin 2)} (hy : y ≠ 0) :
     ‖∫ x : EuclideanSpace ℝ (Fin 2), exp (inner ℝ y x * I) * Real.exp (-‖x‖ ^ 2)‖ <
       ∫ x : EuclideanSpace ℝ (Fin 2), Real.exp (-‖x‖ ^ 2) := by
