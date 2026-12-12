@@ -19,7 +19,7 @@
 - [Three-colorability of polygon triangulations](three-colorability-of-polygon-triangulations.md)
 - [Chvátal's art gallery theorem](chvatal-s-art-gallery-theorem.md)
 - [The comb polygons need ⌊n/3⌋ guards](the-comb-polygons-need-n-3-guards.md)
-- [The art gallery problem is complete for the existential theory of the reals](the-art-gallery-problem-is-complete-for-the-existential-theory-of-the.md)
+- [Complexity of the point-guard art gallery problem](point-guard-complexity/README.md)
 - [Projection Coordinate](projection-coordinate.md)
 - [Forward Chain](forward-chain.md)
 - [Backward Chain](backward-chain.md)
