@@ -20,11 +20,11 @@ This identifies the two boundary vectors rather than imposing a separate scalar 
 
 ## Proof depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness requires equality of adjoint domains, not only symmetry. In normalized coordinates the endpoint pairing is $J(v,w)=\overline{v_1}w_2-\overline{v_2}w_1$. The paired trace subspace $(e^{i\theta}v,v)$ equals its annihilator for the difference $J_a-J_b$: this uses $|e^{i\theta}|=1$ and nondegeneracy of $J$. To turn this trace computation into an adjoint-domain statement one needs the endpoint inputs below.
+- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the domain of the adjoint must equal the proposed domain; cancellation of the endpoint form alone proves only symmetry.
 
 ## Expansion
 
-Attach the maximal-adjoint and endpoint Green identities (9.7), (9.13) and independent realization of the two endpoint coordinate pairs, using the interior gluing argument in the proof of Lemma 9.4, pp. 220–222 (Problem 9.1), and limit-circle square integrability in Theorem 9.9, p. 227.
+Attach the endpoint Green identity (9.7), p. 218, the dense compactly supported realization and its maximal adjoint (Lemma 9.4, (9.11) and (9.13), pp. 220–221), and the joint surjectivity of the two endpoint trace pairs, obtained by localizing the normalized solutions as on p. 221 using the interior interpolation posed as an exercise in Problem 9.1, p. 222.
 
 ## Sources
 
