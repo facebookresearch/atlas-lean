@@ -26,6 +26,7 @@ example : change fork 1 1 = -1 ∧ change fork 2 1 = -1 ∧
 -- There is no A → B edge, although A and B are connected through D.
 example : Parent fork 0 1 ∧ Parent fork 1 2 ∧ ¬ Parent fork 0 2 := by
   unfold Parent reactants change fork
+  simp only [Set.mem_setOf_eq]
   decide
 
 -- An unchanged catalyst must not be lost by computing parents from negative changes only.

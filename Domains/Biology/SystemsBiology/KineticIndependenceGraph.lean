@@ -366,6 +366,7 @@ theorem condIndep_sharedHistory [Fintype M] [mΩ : MeasurableSpace Ω] [Standard
   have hi := ProbabilityTheory.condIndepFun_of_measurable_right (hm' := hD) (μ := μ)
     (measurable_id'' hH) (measurable_id'' h)
   simpa only [MeasurableSpace.comap_id] using
-    (ProbabilityTheory.condIndepFun_iff_condIndep _ hD _ _ μ).mp hi
+    (ProbabilityTheory.condIndepFun_iff_condIndep (mβ := H)
+      (mγ := history C {m | Changes N A m ∧ Changes N B m} t) _ hD id id μ).mp hi
 
 end KineticIndependence
