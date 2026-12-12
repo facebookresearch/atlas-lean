@@ -9,6 +9,8 @@ Let $G = \mathrm{Gp}\langle A \mid r_1 = 1, \dots, r_k = 1 \rangle$ be a group g
 
 It is the membership problem for the fixed finitely generated submonoid $P$ within $G$. Decidability depends on the presentation, not only on the isomorphism type of $G$: two presentations of the same group can have different prefix monoids. The relators need not be cyclically reduced, or even reduced.
 
+*Formalization note.* The declaration defines the prefix membership problem for a fixed finite presentation (relators as signed words over Fin n); it does not formalize the claim that two presentations of the same group can have different prefix monoids.
+
 ## Expansion
 
 Statement prerequisites:
