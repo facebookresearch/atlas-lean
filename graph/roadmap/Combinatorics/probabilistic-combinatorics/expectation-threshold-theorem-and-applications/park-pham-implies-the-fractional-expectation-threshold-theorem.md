@@ -13,6 +13,10 @@ A $p$-small cover $\mathcal{G}$ with $\sum_G p^{|G|} \le 1/2$ is in particular a
 - [Thresholds versus fractional expectation-thresholds](../thresholds-and-expectation-thresholds/theorem-1-1.md)
 - [Weakly $p$-small families](../thresholds-and-expectation-thresholds/is-weakly-small.md)
 
+## Proof depends on
+
+- [The integral expectation-threshold is at most the fractional one](../thresholds-and-expectation-thresholds/q-c-le-q-f.md)
+
 ## Sources
 
 - Jinyoung Park, Huy Tuan Pham, "A proof of the Kahn-Kalai conjecture", Journal of the AMS 37(1) (2024); arXiv:2203.17207.
