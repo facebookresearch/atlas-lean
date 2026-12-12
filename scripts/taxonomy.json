@@ -1167,6 +1167,7 @@
   }
  },
  "placements": {
+  "WantedExt/NumberTheory/NumberField/QuadraticPrimeDecompositionWanted": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Decomposition of rational primes in a quadratic field"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
