@@ -20,5 +20,5 @@ Maps between metric spaces that distort distances by at most a multiplicative an
 
 ## Related topics
 
-- [Word metrics and quasi-isometries](../../../../GroupTheory/geometric-group-theory/word-metrics-and-quasi-isometries/README.md): word metrics of a finitely generated group are well defined up to quasi-isometry, and the Švarc–Milnor lemma makes a group quasi-isometric to the spaces it acts on geometrically.
-- [Growth of groups](../../../../GroupTheory/geometric-group-theory/growth-of-groups/README.md): polynomial growth is a quasi-isometry invariant of finitely generated groups.
+- [Word metrics and quasi-isometries](../../../geometric-group-theory/word-metrics-and-quasi-isometries/README.md): word metrics of a finitely generated group are well defined up to quasi-isometry, and the Švarc–Milnor lemma makes a group quasi-isometric to the spaces it acts on geometrically.
+- [Growth of groups](../../../geometric-group-theory/growth-of-groups/README.md): polynomial growth is a quasi-isometry invariant of finitely generated groups.

@@ -1005,7 +1005,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         report = {
             "tasks": args.tasks, "commit": tasks.get("commit"), "commit_date": tasks.get("commit_date"),
-            "autoform_ref": tasks.get("autoform_ref"), "priorities": source, "ready": len(tasks["items"]),
+            "priorities": source, "ready": len(tasks["items"]),
             "taken": len(held), "free": len(free), "next": dispatch,
             "priority": {item["node_id"]: priority(item, priorities) for item in dispatch},
             "taken_by": [{"node_id": node_id, "pull_requests": numbers} for node_id, numbers in held.items()],

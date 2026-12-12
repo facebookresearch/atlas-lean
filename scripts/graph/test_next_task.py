@@ -66,7 +66,7 @@ ITEMS = [
     item(8, "proof", "Ext.p3"),        # an open pull request's title names it, with a stop after it
 ]
 TASKS = {"schema": "autoform-work/v2", "open_statements": False, "source_revision": "f" * 64, "items": ITEMS,
-         "commit": "c" * 40, "commit_date": "2026-11-20T12:00:00+00:00", "autoform_ref": "a" * 40}
+         "commit": "c" * 40, "commit_date": "2026-11-20T12:00:00+00:00"}
 
 
 def pull(number: int, title: str = "", body: str | None = "", branch: str = "topic", merged_at: str | None = None,
@@ -249,7 +249,8 @@ class Picking(unittest.TestCase):
                                               {"node_id": "Algebra/t6", "pull_requests": [4]},
                                               {"node_id": "Algebra/t8", "pull_requests": [3]}])
         self.assertEqual((result["ready"], result["taken"], result["free"]), (8, 4, 4))
-        self.assertEqual((result["commit"], result["autoform_ref"]), ("c" * 40, "a" * 40))
+        self.assertEqual(result["commit"], "c" * 40)
+        self.assertNotIn("autoform_ref", result)  # the task list names no AutoformBot commit: autoform/ is in the tree
         # Read open PRs, the recent merged tail, the merge search, and then the matching merged PR.
         read = [(SEARCH if url.startswith(SEARCH) else url, token) for url, token in site.read]
         self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPH_TASKS, None),
@@ -641,7 +642,7 @@ class Picking(unittest.TestCase):
             self.assertIn(message, err)
 
     def test_a_list_without_a_commit_date_is_checked_against_open_pull_requests_only(self) -> None:
-        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date", "autoform_ref")}
+        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date")}
         site = Site(tasks=plain)
         code, out, _ = run(site, "--type", "formalization")
         self.assertEqual(code, 0)
@@ -1066,7 +1067,7 @@ class Requests(unittest.TestCase):
 
     def test_without_a_token_too_little_of_the_limit_left_stops_before_the_other_pages(self) -> None:
         # A list without a commit date needs no token; GitHub's own spelling of the headers is read whatever its case.
-        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date", "autoform_ref")}
+        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date")}
         headers = Message()
         headers["Link"] = f'<{OPEN}2>; rel="next", <{OPEN}55>; rel="last"'
         headers["X-RateLimit-Remaining"] = "54"
@@ -2035,11 +2036,11 @@ class Allocation(unittest.TestCase):
 
 
 class WorkerProfile(unittest.TestCase):
-    """AutoformBot's worker loop (.autoform/work.toml) is assigned proofs only, so it must not take the default
+    """AutoformBot's worker loop (.agents/worker/work.toml) is assigned proofs only, so it must not take the default
     allocation, whose next can hold graph rows the worker cannot map."""
 
     def test_the_worker_profile_asks_the_picker_for_proofs_only(self) -> None:
-        profile = tomllib.loads((Path(__file__).resolve().parents[2] / ".autoform" / "work.toml").read_text())
+        profile = tomllib.loads((Path(__file__).resolve().parents[2] / ".agents" / "worker" / "work.toml").read_text())
         tasks = profile["tasks"]
         self.assertEqual(tasks["phases"], ["proof"])
         self.assertEqual(tasks["tasks_option"], "--tasks")

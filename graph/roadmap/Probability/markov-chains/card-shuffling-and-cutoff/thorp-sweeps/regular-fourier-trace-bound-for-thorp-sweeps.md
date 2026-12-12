@@ -13,14 +13,14 @@ The sum includes every Specht block, including the trivial and sign representati
 
 ## Proof depends on
 
-The uniform bound on the operator-norm tail over nontrivial Specht blocks and the inequality transferring that bound to the regular trace, as used by `uniform_tail_bound` and `regularTrace_le` in the checked solution.
+The uniform bound on the operator-norm tail over nontrivial Specht blocks and the inequality transferring that bound to the regular trace, as used by `uniform_tail_bound` and `regularTrace_le` in the named solution.
 
 ## Expansion
 
-Separate the uniform tail estimate from its use in bounding the trace. Keep the representation multiplicities and account for the one-dimensional trivial block. This is the trace clause of the checked `MainStatement`: the source uses one witness $P$ for both clauses of that theorem.
+Separate the uniform tail estimate from its use in bounding the trace. Keep the representation multiplicities and account for the one-dimensional trivial block. This is the trace clause of the claimed `MainStatement`: the source uses one witness $P$ for both clauses of that theorem.
 
 ## Sources
 
-- [Named solution `OAI.ThorpNine.Harmonic.Thorp.LowPlanes.regular_trace_smoothing`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpRouting/RegularTrace.lean#L69-L87) and [its Lean statement `MainStatement`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/CoordinateTrace.lean#L360-L364), at the certified release.
-- [Comparator configuration](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/CoordinateTrace.json); [recorded kernel checks](https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json) (`CoordinateTrace`); [successful check job](https://github.com/carlostoledo1891/cert-machine/actions/runs/38051470892/job/114211363967).
+- [Named solution `OAI.ThorpNine.Harmonic.Thorp.LowPlanes.regular_trace_smoothing`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/ThorpRouting/RegularTrace.lean#L69-L87) and [its Lean statement `MainStatement`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/CoordinateTrace.lean#L360-L364), at commit `fd4aeeb2`.
+- [Comparator configuration](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/CoordinateTrace.json); [public record](https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json) (`CoordinateTrace`); [job run](https://github.com/carlostoledo1891/cert-machine/actions/runs/38051470892/job/114211363967).
 - OpenAI, [*Random-subspace tests and trace smoothing for coordinate sweeps*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Random-subspace-tests-and-trace-smoothing-for-coordinate-sweeps-September-26-2026/paper.pdf), unrefereed preprint, Theorem 1.1 (p. 2), for the mathematical formulation.

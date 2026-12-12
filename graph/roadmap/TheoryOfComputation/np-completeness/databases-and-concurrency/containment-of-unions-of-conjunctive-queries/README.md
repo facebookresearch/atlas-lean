@@ -10,3 +10,4 @@
 - [Feasible instances of UNION OF CONJUNCTIVE QUERIES CONTAINMENT](union-of-conjunctive-queries-containment-2.md)
 - [The UNION OF CONJUNCTIVE QUERIES CONTAINMENT decision problem](union-of-conjunctive-queries-containment-3.md)
 - [UNION OF CONJUNCTIVE QUERIES CONTAINMENT is NP-complete](union-of-conjunctive-queries-containment-4.md)
+- [SAT reduces to CONJUNCTIVE QUERY CONTAINMENT](sat-dec-poly-many-one-red-conjunctive-qu.md)

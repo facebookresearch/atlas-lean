@@ -28,6 +28,10 @@ $$\Big(1 - o(1/w)\Big)\frac{2}{w+1} \le P_{c,O}(c \text{ charged}) \le P(I(c)) +
 
 The count is Lemma 2 of Zheng, Kingsford and Marçais (2021, Section 2.2.3). Derived here, not stated in the sources: its proof, an example and the limit. In a string with at least one window, the positions picked by consecutive windows never decrease, since a window's pick is still the smallest $k$-mer of the next window unless it has left it or the new last $k$-mer is smaller. So a context is charged exactly when its last window picks a position to the right of every earlier pick, a position no earlier window selected, and an uncharged context selects nothing new. The selected positions are therefore the first window's pick and one new position for each charged context: their number is $1$ plus the number of charged contexts. For $w = 2$, $k = 1$, the dictionary order and $S = 010$, the windows $01$ and $10$ pick positions $0$ and $2$, so two positions are selected, while the only context, $010$, is the one charged context. The extra $1$ does not affect the density: in a uniformly random string of length $n \ge w + k$, each of the $n - w - k + 1$ contexts is uniformly random, so the expected fraction of selected positions is $\bigl(1 + (n - w - k + 1)\,p\bigr)/(n - k + 1)$, with $p$ the probability that a uniformly random context is charged, and this tends to $p$ as $n \to \infty$.
 
+## Related topics
+
+- [Density of random minimizers](../random-minimizer-density.md): the theorem above as its formal statement, linked to its declaration.
+
 ## Sources
 
 - H. Zheng, C. Kingsford and G. Marçais, "Improved design and analysis of practical minimizers", Bioinformatics 36 (Suppl. 1) (2020), Section 2.1 (Definitions 1–4, Lemma 1) and Section 2.3.1 (Theorem 3), <https://doi.org/10.1093/bioinformatics/btaa472> (PMC8248892).

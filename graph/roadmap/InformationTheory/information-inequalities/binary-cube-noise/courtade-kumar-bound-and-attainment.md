@@ -20,7 +20,7 @@ Separate the uniform upper bound and the two coordinate cases. For the bound, ta
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CourtadeKumar.lean#L69-L71)
+- [Claimed statement: `CourtadeKumar.lean`, lines 69–71](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CourtadeKumar.lean#L69-L71)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/119.md)
 - [Accompanying manuscript: Sharp binary-information contraction on the discrete cube](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-binary-information-contraction-on-the-discrete-cube-September-24-2026/main.pdf)
 - [Background: Courtade and Kumar, *Which Boolean Functions Maximize Mutual Information on Noisy Inputs?* (2014)](https://doi.org/10.1109/TIT.2014.2326877)

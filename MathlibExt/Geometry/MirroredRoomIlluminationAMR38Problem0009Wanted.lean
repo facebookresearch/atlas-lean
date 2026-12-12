@@ -56,7 +56,7 @@ definitions exist only in the legacy (non-`module`) entry
 open 'from some point' question). The definitions below (`Plane`, `cyclicSucc`, `wallSegment`,
 `PolygonalRoom`, `lineThrough`, `IsWallTangentAt`, `unitDirection`, `reflectInLine`, the path index
 helpers, `LightPath`, `Illuminates`) are copies with the same names and bodies, as
-`WantedExt.Analysis.SeveralComplexVariablesShared` repeats OpenConjectures definitions; the legacy
+`MathlibExt.Analysis.SeveralComplexVariablesShared` repeats OpenConjectures definitions; the legacy
 file's lemma `cyclicSucc_ne_self` is not copied (statements only). A room is a simple polygon's open
 interior; a light path has straight legs in the open interior and reflects specularly at points
 where the wall is locally straight, so light reaching a corner is absorbed, the usual convention.

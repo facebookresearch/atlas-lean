@@ -18,12 +18,12 @@ valid when $|\gamma| \ll 1$. The bottleneck size adjusts each cycle to
 
 $$N_0 = \frac{R \bar Y}{D}, \qquad \bar Y = \Bigl(\sum_k \frac{x_k}{Y_k}\Bigr)^{-1},$$
 
-so yield changes alter the bottleneck but do not enter $s$: yield is under no direct selection.
+so yield changes alter the bottleneck but do not enter the approximation $s\approx\gamma\ln D-\omega$ (Equation 3): yield is under no direct selection.
 
 ## Remarks
 
-With fixed $D$ the population fold-change over a cycle is exactly $D$, so the wild type grows for a time $t_c - L_1 \approx (\ln D)/r_1$ when the mutant is rare. Substituting into $s_{21} = r_2(t_c - L_2) - r_1(t_c - L_1)$ and expanding to first order in $\gamma$ gives $(r_2 - r_1)(\ln D)/r_1 - r_1(L_2 - L_1)$, which is the stated formula. The growth and lag phases thus contribute additively, and the dilution factor sets their relative weight: a larger $D$ lengthens exponential growth and favors growth-rate mutations over lag mutations. Neutral coexistence ($s = 0$) needs the exact tuning $\gamma \ln D = \omega$. Because the saturation condition fixes $N_0 = R\bar Y / D$, the frequency dependence of $\bar Y$ cancels, in contrast with fixed-$N_0$, variable-$D$ protocols where selection becomes frequency dependent. The ratio $R/D$ sets the bottleneck and hence the strength of drift.
+The source's claims beyond the statement above. Lin, Manhart and Amir, Results ("Fixation of mutations"): "If a mutation arises with significantly higher or lower yield than the rest of the population, the bottleneck population size $N_0$ immediately adjusts to keep the overall fold-change of the population during the growth cycle fixed to the dilution factor $D$ (Equation 4)." Discussion: "when the dilution factor $D$ is fixed, the population fold-change is always constrained to exactly equal $D$, and therefore $D$ alone determines the relative selection on growth and lag (Equation 3)."
 
 ## Sources
 
-- J. Lin, M. Manhart and A. Amir, "Evolution of microbial growth traits under serial dilution", Genetics (2020), <https://doi.org/10.1534/genetics.120.303149>, PMCID PMC7337084. Model section, Equations 1–4.
+- J. Lin, M. Manhart and A. Amir, "Evolution of microbial growth traits under serial dilution", Genetics (2020), <https://doi.org/10.1534/genetics.120.303149>, PMCID PMC7337084. Materials and Methods ("Model of population dynamics"), Equations 1–4; Results ("Fixation of mutations"); Discussion.

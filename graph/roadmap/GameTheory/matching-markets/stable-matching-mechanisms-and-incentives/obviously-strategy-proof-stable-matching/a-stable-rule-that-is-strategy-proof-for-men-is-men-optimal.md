@@ -1,6 +1,6 @@
 # A stable rule that is strategy-proof for men is men-optimal
 
-Fix women's preference lists $\bar q$ over men in a two-sided matching market where lists may be incomplete. Let $C$ be a matching rule that, for every profile $\bar p$ of men's lists, picks a [stable matching with singles](../../rural-hospitals-theorem/is-stable-single.md). If $C$ is strategy-proof for every man, then, for every profile $\bar p$, every man weakly prefers $C(\bar p)$ to every stable matching. So $C(\bar p)$ is the men-optimal stable matching.
+Fix women's preference lists $\bar q$ over men in a finite two-sided matching market where lists may be incomplete. Let $C$ be a matching rule that, for every profile $\bar p$ of men's lists, picks a [stable matching with singles](../../rural-hospitals-theorem/is-stable-single.md). If $C$ is strategy-proof for every man, then, for every profile $\bar p$, every man weakly prefers $C(\bar p)$ to every stable matching. So $C(\bar p)$ is the men-optimal stable matching.
 
 ## Sources
 

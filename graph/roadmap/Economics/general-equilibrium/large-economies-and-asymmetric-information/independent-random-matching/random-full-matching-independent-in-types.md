@@ -12,14 +12,12 @@ be a [Fubini extension](../../../../Probability/laws-of-large-numbers/exact-law-
 
 Theorem 2.4 of the source concerns the existence of such matchings, constructed with a hyperfinite agent space and Loeb measures; this page states no existence result, only the definitions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fubini extension](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-fubini-extension.md)
 - [Essential pairwise independence](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-ess-pairwise-indep.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

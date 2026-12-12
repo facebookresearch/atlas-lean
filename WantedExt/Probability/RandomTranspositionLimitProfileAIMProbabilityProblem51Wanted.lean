@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Probability.Distributions.Poisson.Basic
-public import WantedExt.Probability.SymmetricGroupRandomWalkShared
+public import MathlibExt.Probability.SymmetricGroupRandomWalkShared
 
 @[expose] public section
 
