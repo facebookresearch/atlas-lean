@@ -4,6 +4,7 @@ Direct sums of groups and modules, internal direct sum decompositions, and grade
 
 - [Associated graded module pieces and first-order maps](associated-graded-module-pieces-and-first-order/README.md)
 - [Associated-graded pieces of an ideal](associated-graded-pieces-of-an-ideal/README.md)
+- [Idempotents from a direct sum of left ideals](idempotents-from-left-ideal-decompositions/README.md)
 - [Degree-one presentations from generators of an ideal](degree-one-presentations-from-generators-of-an-i/README.md)
 - [Integer-graded modules and degree-zero homogeneous fractions](integer-graded-modules-and-degree-zero-homogeneo/README.md)
 - [Superalgebras and parity gradings](superalgebras-and-parity-gradings/README.md)
