@@ -218,7 +218,8 @@ The Erdős Problems record (read 10 December 2026) identifies Problem 1047 as a 
 reported by Erdős, Herzog and Piranian. It attributes the negative answer to Pommerenke and
 describes a family of examples of the form $z^k(z-a)$.
 
-Source: T. F. Bloom, Erdős Problems, Problem 1047, question and commentary on [Po61],
+Source: T. F. Bloom, Erdős Problems, Problem 1047, question and commentary on [Po61]
+(Ch. Pommerenke, On metric properties of complex polynomials, *Michigan Math. J.* (1961), 97–115),
 <https://www.erdosproblems.com/1047>. -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
