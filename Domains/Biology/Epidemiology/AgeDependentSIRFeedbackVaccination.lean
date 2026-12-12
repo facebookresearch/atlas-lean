@@ -40,8 +40,10 @@ vaccination rate.
   statements here use any upper bounds `ν` of `μ` and `Γ` of `γ` on `[0, L]`, of which the
   source's suprema are the least, and any `N` with `∫₀ᴸ I(t, b) db ≤ N`, which the source's
   total population is whenever the susceptible and recovered densities are nonnegative.
-* The vaccination law divides by `∫₀ᴸ I(t, b) db`, so `Model.vaccinationLaw_nonneg` reads that
-  integral as positive; the source switches the law off once prevalence is small.
+* The vaccination law divides by `∫₀ᴸ I(t, b) db` and by `β(a) S(t, a) ∫₀ᴸ I(t, b) db`, which
+  the source takes to be nonzero; a quotient with a vanishing denominator is read here as `0`,
+  by Lean's `x / 0 = 0`. `Model.vaccinationLaw_nonneg` reads the first integral as positive; the
+  source switches the law off once prevalence is small.
 
 ## Main definitions
 
@@ -131,7 +133,10 @@ structure IsSolution (m : Model) (T : ℝ) (Θ : ℝ → ℝ → ℝ) (S₀ I₀
 
 `Θ(t, a) = α̃₂(a) + ∫₀ᴸ β(x) S(t, x) dx - 2 μ(a) - γ(a) - β(a) ∫₀ᴸ I(t, b) db`
 `  - (∫₀ᴸ (μ(x) + γ(x)) I(t, x) dx) / ∫₀ᴸ I(t, b) db`
-`  + I(t, a) (α̃₁(a) + (μ(a) + γ(a)) (μ(a) + γ(a) - α̃₂(a))) / (β(a) S(t, a) ∫₀ᴸ I(t, b) db)`. -/
+`  + I(t, a) (α̃₁(a) + (μ(a) + γ(a)) (μ(a) + γ(a) - α̃₂(a))) / (β(a) S(t, a) ∫₀ᴸ I(t, b) db)`.
+
+The source defines the law where `∫₀ᴸ I(t, b) db` and `β(a) S(t, a)` are nonzero; here a
+quotient with a vanishing denominator is read as `0`, by Lean's `x / 0 = 0`. -/
 noncomputable def vaccinationLaw (m : Model) (α₁ α₂ : ℝ → ℝ) (S I : ℝ → ℝ → ℝ) (t a : ℝ) : ℝ :=
   α₂ a + (∫ x in (0 : ℝ)..m.maxAge, m.transmission x * S t x) - 2 * m.mortality a - m.recovery a
     - m.transmission a * m.totalInfected I t
@@ -159,11 +164,13 @@ theorem tunedGain₁_add_eq_zero (m : Model) (ν Γ N a : ℝ) :
   rw [tunedGain₁]
   ring
 
-/-- **The tuned vaccination law is nonnegative** (Sonveaux and Winkin 2022, Theorem 6). Let `ν`
-and `Γ` bound `μ` and `γ` on `[0, L]`, let `N` bound the total infected population
-`∫₀ᴸ I(t, b) db`, which is positive, and let `β`, `S(t, ·)` and `I(t, ·)` be nonnegative on
-`[0, L]`, with `I(t, ·)` and `(μ + γ) I(t, ·)` integrable there. Then the vaccination law with
-the tuning functions of the source's (45) and (46) is nonnegative at every age `a ∈ [0, L]`. -/
+/-- **The tuned vaccination law is nonnegative** (Sonveaux and Winkin 2022, positivity half of
+Theorem 6). Let `ν` and `Γ` bound `μ` and `γ` on `[0, L]`, let `N` bound the total infected
+population `∫₀ᴸ I(t, b) db`, which is positive, and let `β`, `S(t, ·)` and `I(t, ·)` be
+nonnegative on `[0, L]`, with `I(t, ·)` and `(μ + γ) I(t, ·)` integrable there. Then the
+vaccination law with the tuning functions of the source's (45) and (46) is nonnegative at every
+age `a ∈ [0, L]`, with the last term of the law read as `0`, by Lean's `x / 0 = 0`, at the ages
+where `β(a) S(t, a) = 0` and the source leaves it undefined. -/
 theorem vaccinationLaw_nonneg (m : Model) {ν Γ N : ℝ} {S I : ℝ → ℝ → ℝ} {t a : ℝ}
     (ha : a ∈ Icc 0 m.maxAge)
     (hβ : ∀ x ∈ Icc 0 m.maxAge, 0 ≤ m.transmission x)
