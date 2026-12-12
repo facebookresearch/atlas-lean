@@ -8,10 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
-public import Mathlib.Analysis.Normed.Algebra.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
@@ -32,8 +30,9 @@ intrinsic transmission rate `β̄ > 0`, the recovery rates `δ_j > 0`, the perce
 ## Conventions
 
 The functions `α_j` are asked to be `C¹` on all of `ℝ` (`Params.contDiff_α`): a `C¹` function on
-`[0, 1]` has such an extension, and the stability statements below, which concern the origin and
-equilibria in the open cube except the origin, do not depend on it. The ordinary differential
+`[0, 1]` has such an extension, and the stability statements of
+`WantedExt.Biology.Epidemiology.ActiveControlNetworkSISWanted`, which concern the origin and
+equilibria in the open cube other than the origin, do not depend on it. The ordinary differential
 equation is on `(Fin N → ℝ) × (Fin N → ℝ)`, with the pair `(p, p_s)` as state, and its solutions
 are the forward solutions of `MathlibExt.Analysis.ODE.IsForwardSolution`.
 
@@ -43,8 +42,10 @@ are the forward solutions of `MathlibExt.Analysis.ODE.IsForwardSolution`.
 * `Params.perceived`: the perceived infection level `Δ̂⁻¹ Â p`;
 * `Params.field P β̄`: the vector field of the model with transmission rate `β̄`, and
   `Params.field_zero`: the origin is an equilibrium;
-* `Params.contactMatrix`, `Params.betaStar`: `Ã = diag(α_j(0)) A` and the threshold
-  `β̄* = 1 / ρ(Ã D⁻¹)`, `D = diag(δ_j)`;
+* `Params.contactMatrix`, `Params.recoveryMatrix`, `Params.betaStar`: `Ã = diag(α_j(0)) A`,
+  `D = diag(δ_j)` and the threshold `β̄* = 1 / R₀(Ã, D)`, where `R₀(Ã, D) = ρ(Ã D⁻¹)` is the basic
+  reproduction number of the next-generation matrix `Ã D⁻¹`
+  (`MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0`);
 * `Params.K₁`: the quadratic coefficient of the bifurcation, for right and left null vectors
   `v` and `w` of `-D + β̄* Ã`;
 * `Params.IsUnstableInCube`: instability of the origin for initial states in the cube.
@@ -135,17 +136,14 @@ noncomputable def contactMatrix : Matrix (Fin N) (Fin N) ℝ :=
 noncomputable def recoveryMatrix : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.diagonal P.δ
 
-/-- **The spectral radius of a real matrix**: the largest modulus of a complex eigenvalue. -/
-noncomputable def specRadius (M : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
-  (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal
-
-/-- **The threshold transmission rate** `β̄* = 1 / ρ(Ã D⁻¹)`.
+/-- **The threshold transmission rate** `β̄* = 1 / R₀(Ã, D)`, where `R₀(Ã, D) = ρ(Ã D⁻¹)` is the
+basic reproduction number of the next-generation matrix `Ã D⁻¹`.
 
 Source: A. Bizyaeva, M. Ordorica Arango, Y. Zhou, S. Levin and N. E. Leonard, "Active risk
 aversion in SIS epidemics on networks", 2024 American Control Conference, IEEE, 2024, 4428–4433,
-Theorem IV.1 (doi:10.23919/acc60939.2024.10644997, arXiv:2311.02204). -/
+Theorem IV.2, part 1) (doi:10.23919/acc60939.2024.10644997, arXiv:2311.02204). -/
 noncomputable def betaStar : ℝ :=
-  1 / specRadius (P.contactMatrix * Matrix.diagonal (fun j => (P.δ j)⁻¹))
+  1 / MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 P.contactMatrix P.recoveryMatrix
 
 /-- **The quadratic coefficient `K₁` of the bifurcation**, for a right null vector `v` and a left
 null vector `w` of `-D + β̄* Ã`:
@@ -157,6 +155,69 @@ Theorem IV.2 (doi:10.23919/acc60939.2024.10644997, arXiv:2311.02204), where the 
 printed with a factor `2` that the quadratic coefficient of the model does not have. -/
 noncomputable def K₁ (v w : Fin N → ℝ) : ℝ :=
   ∑ i, w i * (P.perceived v i * deriv (P.α i) 0 * (P.A *ᵥ v) i - v i * P.α i 0 * (P.A *ᵥ v) i)
+
+theorem betaStar_nonneg : 0 ≤ P.betaStar := by
+  unfold betaStar MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0
+  positivity
+
+theorem α_zero_pos (i : Fin N) : 0 < P.α i 0 :=
+  lt_of_le_of_ne (P.α_mem i 0 ⟨le_rfl, zero_le_one⟩).1 (P.α_zero_ne i).symm
+
+theorem perceived_nonneg {v : Fin N → ℝ} (hv : ∀ i, 0 ≤ v i) (i : Fin N) : 0 ≤ P.perceived v i := by
+  unfold perceived
+  refine div_nonneg (Finset.sum_nonneg fun k _ => mul_nonneg ?_ (hv k)) (P.inDegree_pos i).le
+  rcases P.zero_or_one_Ahat i k with h | h <;> simp [h]
+
+theorem mulVec_A_nonneg {v : Fin N → ℝ} (hv : ∀ i, 0 ≤ v i) (i : Fin N) : 0 ≤ (P.A *ᵥ v) i := by
+  simp only [Matrix.mulVec, dotProduct]
+  refine Finset.sum_nonneg fun k _ => mul_nonneg ?_ (hv k)
+  rcases P.zero_or_one_A i k with h | h <;> simp [h]
+
+/-- **A null vector of `-D + β̄* Ã`** satisfies `β̄* α_i(0) (A v)_i = δ_i v_i`. -/
+theorem betaStar_mul_eq {v : Fin N → ℝ}
+    (hv : (-P.recoveryMatrix + P.betaStar • P.contactMatrix) *ᵥ v = 0) (i : Fin N) :
+    P.betaStar * (P.α i 0 * (P.A *ᵥ v) i) = P.δ i * v i := by
+  have h1 : P.contactMatrix *ᵥ v = fun i => P.α i 0 * (P.A *ᵥ v) i := by
+    unfold contactMatrix
+    rw [← Matrix.mulVec_mulVec]
+    ext i
+    simp [Matrix.mulVec_diagonal]
+  have h2 : P.recoveryMatrix *ᵥ v = fun i => P.δ i * v i := by
+    unfold recoveryMatrix
+    ext i
+    simp [Matrix.mulVec_diagonal]
+  have h := congrFun hv i
+  rw [Matrix.add_mulVec, Matrix.neg_mulVec, Matrix.smul_mulVec, h1, h2] at h
+  simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h
+  linarith
+
+/-- **A sign condition for `K₁`.** If `α_j'(0) ≤ 0` for every `j`, then `K₁ < 0` for positive
+right and left null vectors `v` and `w` of `-D + β̄* Ã`: the first term of each summand is
+nonpositive, and the second is negative because `β̄* α_i(0) (A v)_i = δ_i v_i > 0`.
+
+Source: A. Bizyaeva, M. Ordorica Arango, Y. Zhou, S. Levin and N. E. Leonard, "Active risk
+aversion in SIS epidemics on networks", 2024 American Control Conference, IEEE, 2024, 4428–4433,
+Corollary IV.1 (doi:10.23919/acc60939.2024.10644997, arXiv:2311.02204). -/
+theorem K₁_neg_of_deriv_α_nonpos [NeZero N] {v w : Fin N → ℝ} (hv0 : ∀ i, 0 < v i)
+    (hw0 : ∀ i, 0 < w i)
+    (hv : (-P.recoveryMatrix + P.betaStar • P.contactMatrix) *ᵥ v = 0)
+    (hα : ∀ j, deriv (P.α j) 0 ≤ 0) : P.K₁ v w < 0 := by
+  refine Finset.sum_neg (fun i _ => ?_) Finset.univ_nonempty
+  have hAv : 0 ≤ (P.A *ᵥ v) i := P.mulVec_A_nonneg (fun k => (hv0 k).le) i
+  have hperc : 0 ≤ P.perceived v i := P.perceived_nonneg (fun k => (hv0 k).le) i
+  have hpos : 0 < P.α i 0 * (P.A *ᵥ v) i := by
+    by_contra hle
+    have h1 := P.betaStar_mul_eq hv i
+    have h2 : P.betaStar * (P.α i 0 * (P.A *ᵥ v) i) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos P.betaStar_nonneg (not_lt.1 hle)
+    have h3 : 0 < P.δ i * v i := mul_pos (P.δ_pos i) (hv0 i)
+    linarith
+  have hfirst : P.perceived v i * deriv (P.α i) 0 * (P.A *ᵥ v) i ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hperc (hα i)) hAv
+  have hsecond : 0 < v i * P.α i 0 * (P.A *ᵥ v) i := by
+    rw [mul_assoc]
+    exact mul_pos (hv0 i) hpos
+  exact mul_neg_of_pos_of_neg (hw0 i) (by linarith)
 
 /-- **The origin is unstable for initial states in the cube**: there is `ε > 0` such that, for
 every `r > 0`, some forward solution starts in `[0, 1]^{2N}` within distance `r` of the origin

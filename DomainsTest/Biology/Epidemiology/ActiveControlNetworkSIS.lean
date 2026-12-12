@@ -71,25 +71,19 @@ example : P1.K₁ (fun _ => 1) (fun _ => 1) = 1 / 5 := by
 
 /-- The threshold of the one-population example is `β̄* = 5/2`. -/
 example : P1.betaStar = 5 / 2 := by
-  have hM : (P1.contactMatrix * Matrix.diagonal (fun j => (P1.δ j)⁻¹)).map (algebraMap ℝ ℂ) =
-      algebraMap ℂ (Matrix (Fin 1) (Fin 1) ℂ) (2 / 5) := by
+  have hC : P1.contactMatrix = (2 / 5 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
     ext i j
     fin_cases i
     fin_cases j
-    simp [Params.contactMatrix, P1, Matrix.mul_apply, Matrix.diagonal_apply,
-      Matrix.algebraMap_eq_diagonal]
-  have hr : Params.specRadius (P1.contactMatrix * Matrix.diagonal (fun j => (P1.δ j)⁻¹)) =
-      2 / 5 := by
-    unfold Params.specRadius
-    rw [hM]
-    have hs : spectrum ℂ (algebraMap ℂ (Matrix (Fin 1) (Fin 1) ℂ) (2 / 5)) = {(2 / 5 : ℂ)} :=
-      spectrum.scalar_eq (2 / 5)
-    unfold spectralRadius
-    rw [quasispectrum_eq_spectrum_union_zero, hs]
-    simp only [iSup_singleton, Set.singleton_union, iSup_insert]
-    simp only [nnNorm_zero, ENNReal.coe_zero, zero_le, max_eq_left, ENNReal.coe_toReal, coe_nnNorm]
-    simp
-  rw [Params.betaStar, hr]
+    simp [Params.contactMatrix, P1]
+  have hD : P1.recoveryMatrix = (1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [Params.recoveryMatrix, P1]
+  rw [Params.betaStar, hC, hD,
+    MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0_smul_one_of_nonneg (by norm_num)
+      one_pos]
   norm_num
 
 end DomainsTest.Biology.Epidemiology.ActiveControlNetworkSIS
