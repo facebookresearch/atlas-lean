@@ -25,7 +25,7 @@ Decompose the Gronemeier / Jayram proof into three modules:
 
 ## Proof depends on
 
-- [BJKS information-complexity direct-sum lower bound for disjointness](bjks-information-complexity-disjointness.md)
+- [BJKS information-complexity direct-sum lower bound for disjointness](the-bjks-information-complexity-lower-bound-for-disjointness.md)
 
 ## Sources
 
