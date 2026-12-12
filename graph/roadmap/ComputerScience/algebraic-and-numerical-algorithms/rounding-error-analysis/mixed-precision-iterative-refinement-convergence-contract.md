@@ -18,7 +18,7 @@ $e_{i+1} = A^{-1}(\hat r_i - r_i) + (\hat d_i - A^{-1}\hat r_i) + g_i$.
 
 ## Related topics
 
-- [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning-interface.md)
+- [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning.md)
 - [The relative error bound](../floating-point-rounding/abs-fl-sub-le.md)
 
 ## Sources
