@@ -57,10 +57,8 @@ private theorem not_memLp_g : ¬ MemLp (fun x : ℝ ↦ x ^ (-(3 / 4) : ℝ)) 2 
 $n$, the set $A_n$ of $f\in L^1([0,1])$ with $\int_0^1|f(x)|^2\,dx\le n$ is a closed subset of
 $L^1([0,1])$ with empty interior.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.5, p. 193, for positive $n$, with a hint on p. 450 (a subsequence converging
-almost everywhere and Fatou's lemma; perturbation by $x^{-3/4}$), https://bass.math.uconn.edu/.
-The statement for every natural $n$ and the Lean proof are derived here. -/
+Source: proved here, for every natural $n$. See also R. F. Bass, *Real Analysis for Graduate
+Students*, v5.0, Exercise 18.5, p. 193, hint p. 450. -/
 theorem isClosed_and_interior_eq_empty (n : ℕ) :
     IsClosed {f : Lp ℝ 1 μ | ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ ≤ n} ∧
       interior {f : Lp ℝ 1 μ | ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ ≤ n} = ∅ := by
