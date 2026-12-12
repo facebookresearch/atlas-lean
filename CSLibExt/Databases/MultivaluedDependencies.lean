@@ -38,6 +38,8 @@ projections are `joinProjections` from `NormalForms`.
   relative to the relations over `U` with values in `D`. `IsFourthNF`: fourth normal form
   (Definition 11.2.2, with the nontriviality condition `X ∪ Y ≠ U` for multivalued
   dependencies). `IsPJNF`: project-join normal form (Exercise 11.6).
+* `impliesFD_jds_iff_rhs_subset`: covering join dependencies alone imply exactly the trivial
+  functional dependencies when two distinct values are available.
 
 ## References
 
@@ -435,6 +437,99 @@ def ImpliesJD (U : Finset A) (F : Finset (FD A)) (J : Finset (JD A)) (j : JD A) 
   (∀ j' ∈ J, j'.IsOver U) ∧ j.IsOver U ∧
   ∀ r : Finset (Tuple A D), IsOver U r → SatisfiesOn F U r →
     (∀ j' ∈ J, j'.HoldsIn r) → j.HoldsIn r
+
+omit [Fintype A] in
+private theorem jd_mem_of_mem_schemaUnion {l : List (Finset A)} {a : A}
+    (ha : a ∈ schemaUnion l) : ∃ S ∈ l, a ∈ S := by
+  induction l with
+  | nil => simp [schemaUnion] at ha
+  | cons S l ih =>
+    simp only [schemaUnion, List.foldr_cons, Finset.mem_union] at ha
+    rcases ha with ha | ha
+    · exact ⟨S, List.mem_cons_self, ha⟩
+    · obtain ⟨T, hT, haT⟩ := ih ha
+      exact ⟨T, List.mem_cons_of_mem _ hT, haT⟩
+
+private theorem jd_holdsIn_pair_agree_off {j : JD A} (hj : j.IsOver Finset.univ)
+    (a : A) (t u : Tuple A D) (hr : IsOver Finset.univ ({t, u} : Finset (Tuple A D)))
+    (hag : ∀ b, b ≠ a → t b = u b) : j.HoldsIn ({t, u} : Finset (Tuple A D)) := by
+  have hU : schemaUnion j.schemes = (Finset.univ : Finset A) := hj
+  unfold JD.HoldsIn
+  ext v
+  rw [mem_joinProjections hr j.schemes (fun S _ => Finset.subset_univ S)]
+  constructor
+  · rintro ⟨-, hAll⟩
+    have hpick (b : A) : ∃ w ∈ ({t, u} : Finset (Tuple A D)), v b = w b := by
+      have hb : b ∈ schemaUnion j.schemes := by
+        rw [hU]
+        exact Finset.mem_univ b
+      obtain ⟨S, hS, hbS⟩ := jd_mem_of_mem_schemaUnion hb
+      obtain ⟨w, hw, heq⟩ := mem_project.mp (hAll S hS)
+      exact ⟨w, hw, by simpa [Tuple.restrict_apply, hbS] using (congrFun heq b).symm⟩
+    obtain ⟨w, hw, ha⟩ := hpick a
+    have heq : v = w := by
+      funext b
+      by_cases hb : b = a
+      · subst b
+        exact ha
+      · obtain ⟨w', hw', hb'⟩ := hpick b
+        have hsame (z : Tuple A D) (hz : z ∈ ({t, u} : Finset (Tuple A D))) : z b = t b := by
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+          rcases hz with rfl | rfl
+          · rfl
+          · exact (hag b hb).symm
+        exact hb'.trans ((hsame w' hw').trans (hsame w hw).symm)
+    simpa only [heq] using hw
+  · intro hv
+    refine ⟨?_, fun S _ => mem_project.mpr ⟨v, hv, rfl⟩⟩
+    rw [hU]
+    exact hr v hv
+
+/-- **Covering join dependencies alone imply exactly the trivial functional dependencies.**
+Over a finite attribute type, if the value type has two distinct values and every join
+dependency in `J` is over the full schema, then `J` alone implies an FD if and only if its
+right-hand side is contained in its left-hand side. Compare Abiteboul, Hull and Vianu,
+*Foundations of Databases*, Exercise 8.15, p. 188, read for nontrivial singleton-right-side FDs;
+the equivalence for finite right-hand sides under the stated hypotheses is derived here. -/
+theorem impliesFD_jds_iff_rhs_subset {d₀ d₁ : D} (hne : d₀ ≠ d₁) (J : Finset (JD A)) (f : FD A)
+    (hJ : ∀ j ∈ J, j.IsOver Finset.univ) :
+    ImpliesFD D Finset.univ (∅ : Finset (FD A)) J f ↔ f.rhs ⊆ f.lhs := by
+  constructor
+  · rintro ⟨-, -, -, himp⟩ a ha
+    by_contra hnot
+    let t : Tuple A D := fun _ => some d₀
+    let u : Tuple A D := fun b => some (if b = a then d₁ else d₀)
+    let r : Finset (Tuple A D) := {t, u}
+    have ht : t ∈ r := by simp [r]
+    have hu : u ∈ r := by simp [r]
+    have hr : IsOver Finset.univ r := by
+      intro w hw
+      change w ∈ ({t, u} : Finset (Tuple A D)) at hw
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+      rcases hw with rfl | rfl
+      · intro b
+        simp [t]
+      · intro b
+        simp [u]
+    have hAgree (b : A) (hb : b ≠ a) : t b = u b := by
+      simp [t, u, hb]
+    have hF : Satisfies (↑r : Set (Tuple A D)) (∅ : Finset (FD A)) := by
+      simp [Satisfies]
+    have hJr : ∀ j ∈ J, j.HoldsIn r :=
+      fun j hj => jd_holdsIn_pair_agree_off (hJ j hj) a t u hr hAgree
+    have h := himp r hr (hF.satisfiesOn Finset.univ) hJr
+    have hagree : ∀ b ∈ f.lhs, t b = u b := by
+      intro b hb
+      apply hAgree b
+      intro hba
+      exact hnot (hba ▸ hb)
+    have hab := h t (Finset.mem_coe.mpr ht) u (Finset.mem_coe.mpr hu) hagree a ha
+    have hEq : some d₀ = some d₁ := by simpa [t, u] using hab
+    exact hne (Option.some.inj hEq)
+  · intro hsub
+    refine ⟨hJ, Finset.subset_univ _, Finset.subset_univ _, ?_⟩
+    intro r _ _ _ t _ u _ hag a ha
+    exact hag a (hsub ha)
 
 variable (D) in
 /-- **Fourth normal form.** The schema `U` with functional dependencies `F` and join dependencies
