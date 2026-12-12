@@ -64,14 +64,6 @@ private theorem gibonacci_abs_le_two_step (x y : ℤ) (m : ℕ) :
     have hidx : m + 1 + 1 = m + 2 := by omega
     have hrec : gibonacciNumber x y (m + 2)
         = gibonacciNumber x y (m + 1) + gibonacciNumber x y m := rfl
-    have hφ2 : Real.goldenRatio ^ (m + 2)
-        = Real.goldenRatio ^ (m + 1) + Real.goldenRatio ^ m := by
-      have e1 : Real.goldenRatio ^ (m + 2)
-          = Real.goldenRatio ^ m * Real.goldenRatio ^ 2 := by rw [pow_add]
-      have e2 : Real.goldenRatio ^ (m + 1)
-          = Real.goldenRatio ^ m * Real.goldenRatio := by rw [pow_add, pow_one]
-      rw [e1, e2, Real.goldenRatio_sq]
-      ring
     rw [hidx, hrec]
     push_cast
     calc |(gibonacciNumber x y (m + 1) : ℝ) + (gibonacciNumber x y m : ℝ)|
@@ -80,7 +72,7 @@ private theorem gibonacci_abs_le_two_step (x y : ℤ) (m : ℕ) :
         _ ≤ (|(x : ℝ)| + |(y : ℝ)|) * Real.goldenRatio ^ (m + 1)
             + (|(x : ℝ)| + |(y : ℝ)|) * Real.goldenRatio ^ m := add_le_add ih1 ih0
         _ = (|(x : ℝ)| + |(y : ℝ)|) * Real.goldenRatio ^ (m + 2) := by
-            rw [hφ2]; ring
+            rw [sub_eq_iff_eq_add'.mp (Real.goldenRatio_pow_sub_goldenRatio_pow m)]; ring
 
 /-- A real root of the Tribonacci equation is at least one. -/
 private theorem one_le_of_tribonacci_root (τ : ℝ) (hτ : τ ^ 3 = τ ^ 2 + τ + 1) :
@@ -188,21 +180,13 @@ private theorem fib_lower_two_step (m : ℕ) :
     have i1 : m + 1 + 2 = m + 3 := by omega
     have i2 : m + 1 + 3 = m + 2 + 2 := by omega
     have i3 : m + 2 + 1 = m + 3 := by omega
-    have hφ2 : Real.goldenRatio ^ (m + 1 + 1)
-        = Real.goldenRatio ^ (m + 1) + Real.goldenRatio ^ m := by
-      have j : m + 1 + 1 = m + 2 := by omega
-      have e1 : Real.goldenRatio ^ (m + 2)
-          = Real.goldenRatio ^ m * Real.goldenRatio ^ 2 := by rw [pow_add]
-      have e2 : Real.goldenRatio ^ (m + 1)
-          = Real.goldenRatio ^ m * Real.goldenRatio := by rw [pow_add, pow_one]
-      rw [j, e1, e2, Real.goldenRatio_sq]
-      ring
     refine ⟨?_, ?_⟩
     · rw [i1]; exact ih1
     · rw [i2, Nat.fib_add_two, i3]
       push_cast
       calc Real.goldenRatio ^ (m + 1 + 1)
-            = Real.goldenRatio ^ (m + 1) + Real.goldenRatio ^ m := hφ2
+            = Real.goldenRatio ^ (m + 1) + Real.goldenRatio ^ m :=
+              sub_eq_iff_eq_add'.mp (Real.goldenRatio_pow_sub_goldenRatio_pow m)
         _ ≤ (Nat.fib (m + 3) : ℝ) + (Nat.fib (m + 2) : ℝ) := add_le_add ih1 ih0
         _ = (Nat.fib (m + 2) : ℝ) + (Nat.fib (m + 3) : ℝ) := add_comm _ _
 
@@ -346,14 +330,20 @@ private theorem two_lt_three_log_two : 2 < 3 * Real.log 2 := by
   rw [hlog, h8] at hlt
   exact hlt
 
+/-- If `(x, y) ≠ (0, 0)` and `3 * (log (|x| + |y|) + 1) ≤ n`, then `3 ≤ n`. -/
+private theorem three_le_of_threshold (x y : ℤ) (n : ℕ) (hne : (x, y) ≠ (0, 0))
+    (hth : 3 * (Real.log (|(x : ℝ)| + |(y : ℝ)|) + 1) ≤ (n : ℝ)) : 3 ≤ n := by
+  have hlogS := Real.log_nonneg (gibonacci_size_ge_one x y hne)
+  have hn3R : (3 : ℝ) ≤ (n : ℝ) := by linarith
+  exact_mod_cast hn3R
+
 /-- Above the logarithmic threshold, twice the squared size is small. -/
 private theorem threshold_pow_bound (x y : ℤ) (n : ℕ) (hne : (x, y) ≠ (0, 0))
     (hth : 3 * (Real.log (|(x : ℝ)| + |(y : ℝ)|) + 1) ≤ (n : ℝ)) :
     2 * (|(x : ℝ)| + |(y : ℝ)|) ^ 2 ≤ Real.goldenRatio ^ (2 * n - 3) := by
   have hS1 : 1 ≤ |(x : ℝ)| + |(y : ℝ)| := gibonacci_size_ge_one x y hne
   have hlogS : 0 ≤ Real.log (|(x : ℝ)| + |(y : ℝ)|) := Real.log_nonneg hS1
-  have hn3R : (3 : ℝ) ≤ (n : ℝ) := by linarith [hth, hlogS]
-  have hn3 : 3 ≤ n := by exact_mod_cast hn3R
+  have hn3 : 3 ≤ n := three_le_of_threshold x y n hne hth
   have h2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have h32 : 2 < 3 * Real.log 2 := two_lt_three_log_two
   have hcast : ((n - 3 : ℕ) : ℝ) = (n : ℝ) - 3 := by
@@ -415,10 +405,7 @@ private theorem gibonacci_lower_of_threshold (x y : ℤ) (n : ℕ) (hne : (x, y)
   have hSnn : (0 : ℝ) ≤ 1 / (|(x : ℝ)| + |(y : ℝ)|) :=
     div_nonneg zero_le_one (le_of_lt hSpos)
   have hφpos : 0 < Real.goldenRatio := Real.goldenRatio_pos
-  have hn3 : 3 ≤ n := by
-    have hlogS := Real.log_nonneg hS1
-    have hn3R : (3 : ℝ) ≤ (n : ℝ) := by linarith
-    exact_mod_cast hn3R
+  have hn3 : 3 ≤ n := three_le_of_threshold x y n hne hth
   have hn1 : 1 ≤ n := by omega
   have hn2 : 2 ≤ n := by omega
   have hkey := gibonacci_key_identity x y n hn1

@@ -28,62 +28,16 @@ window divides their difference, and comparing exponents bounds their number.
 
 namespace MetaMathlibExt
 
+/-- Twice the number of strict pairs in `s ×ˢ s` is `s.card * (s.card - 1)`. -/
+private theorem two_mul_card_filter_lt_eq_mul_pred (s : Finset ℕ) :
+    2 * (((s ×ˢ s).filter fun p : ℕ × ℕ => p.1 < p.2).card) = s.card * (s.card - 1) := by
+  rw [Finset.card_product_filter_lt, Nat.choose_two_right]
+  exact Nat.two_mul_div_two_of_even (even_iff_two_dvd.mpr (Nat.two_dvd_mul_sub_one s.card))
+
 /-- Twice the number of strict pairs in `s ×ˢ s` is `s.card ^ 2 - s.card`. -/
 private theorem card_filter_lt_mul_two (s : Finset ℕ) :
     2 * (((s ×ˢ s).filter fun p : ℕ × ℕ => p.1 < p.2).card) = s.card ^ 2 - s.card := by
-  set P := (s ×ˢ s).filter (fun p : ℕ × ℕ => p.1 < p.2) with hP
-  set Q := (s ×ˢ s).filter (fun p : ℕ × ℕ => p.2 < p.1) with hQ
-  set D := (s ×ˢ s).filter (fun p : ℕ × ℕ => p.1 = p.2) with hD
-  have hQP : Q.card = P.card := by
-    refine Finset.card_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_
-    · intro p hp
-      simp only [hQ, hP, Finset.mem_filter, Finset.mem_product] at hp ⊢
-      exact ⟨⟨hp.1.2, hp.1.1⟩, hp.2⟩
-    · intro p₁ _ p₂ _ h
-      exact Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h)
-    · intro q hq
-      simp only [hP, Finset.mem_filter, Finset.mem_product] at hq
-      refine ⟨(q.2, q.1), ?_, rfl⟩
-      simp only [hQ, Finset.mem_filter, Finset.mem_product]
-      exact ⟨⟨hq.1.2, hq.1.1⟩, hq.2⟩
-  have hDs : D.card = s.card := by
-    refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
-    · intro p hp
-      simp only [hD, Finset.mem_filter, Finset.mem_product] at hp
-      exact hp.1.1
-    · intro p₁ h₁ p₂ h₂ h
-      simp only [hD, Finset.mem_filter] at h₁ h₂
-      exact Prod.ext h (by rw [← h₁.2, h, h₂.2])
-    · intro x hx
-      refine ⟨(x, x), ?_, rfl⟩
-      simp only [hD, Finset.mem_filter, Finset.mem_product]
-      exact ⟨⟨hx, hx⟩, trivial⟩
-  have hunion : P ∪ Q ∪ D = s ×ˢ s := by
-    ext p
-    simp only [hP, hQ, hD, Finset.mem_union, Finset.mem_filter, Finset.mem_product]
-    constructor
-    · rintro ((⟨hm, _⟩ | ⟨hm, _⟩) | ⟨hm, _⟩) <;> exact hm
-    · intro hm
-      rcases lt_trichotomy p.1 p.2 with h | h | h
-      · exact Or.inl (Or.inl ⟨hm, h⟩)
-      · exact Or.inr ⟨hm, h⟩
-      · exact Or.inl (Or.inr ⟨hm, h⟩)
-  have hdisj1 : Disjoint P Q := by
-    rw [Finset.disjoint_left]
-    intro p hp1 hp2
-    simp only [hP, hQ, Finset.mem_filter] at hp1 hp2
-    omega
-  have hdisj2 : Disjoint (P ∪ Q) D := by
-    rw [Finset.disjoint_left]
-    intro p hp1 hp2
-    simp only [hP, hQ, hD, Finset.mem_union, Finset.mem_filter] at hp1 hp2
-    rcases hp1 with (⟨_, h⟩ | ⟨_, h⟩) <;> omega
-  have hcard : (s ×ˢ s).card = P.card + Q.card + D.card := by
-    rw [← hunion, Finset.card_union_of_disjoint hdisj2, Finset.card_union_of_disjoint hdisj1]
-  rw [Finset.card_product] at hcard
-  rw [hQP, hDs] at hcard
-  rw [pow_two]
-  omega
+  rw [two_mul_card_filter_lt_eq_mul_pred, mul_tsub, mul_one, pow_two]
 
 /-- Applying a finset sum of finitely supported functions. -/
 private theorem finsupp_finset_sum_apply {α : Type} [DecidableEq α] (s : Finset α)
@@ -115,6 +69,19 @@ private theorem two_mul_le_of_consec (t c : ℕ) :
         linear_combination key
       exact_mod_cast hcast
 
+/-- Counting by levels: if `f x ≤ M` for every `x ∈ T`, then `∑ x ∈ T, f x` equals the sum
+over `m < M` of the number of `x ∈ T` with `m < f x`. -/
+private theorem sum_eq_sum_range_card_filter_lt {α : Type*} (T : Finset α) (f : α → ℕ) (M : ℕ)
+    (hf : ∀ x ∈ T, f x ≤ M) :
+    ∑ x ∈ T, f x = ∑ m ∈ Finset.range M, (T.filter fun x => m < f x).card := by
+  have hrange : ∀ x ∈ T, f x = ((Finset.range M).filter fun m => m < f x).card := by
+    intro x hx
+    rw [Finset.range_eq_Ico, Finset.Ico_filter_lt, min_eq_right (hf x hx), Nat.card_Ico,
+      Nat.sub_zero]
+  rw [Finset.sum_congr rfl hrange]
+  simp_rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  rw [Finset.sum_comm]
+
 /-- Per-prime estimate for Cohen's inequality, by counting levels. -/
 private theorem per_prime_le (S : Finset ℕ) (e : ℕ → ℕ) (t E : ℕ)
     (hE : 2 * E = t * (t + 1)) :
@@ -122,87 +89,33 @@ private theorem per_prime_le (S : Finset ℕ) (e : ℕ → ℕ) (t E : ℕ)
       ≤ 2 * E * (S.sup e)
         + ∑ p ∈ (S ×ˢ S).filter (fun p : ℕ × ℕ => p.1 < p.2), 2 * min (e p.1) (e p.2) := by
   have hle : ∀ x ∈ S, e x ≤ S.sup e := fun x hx => Finset.le_sup hx
-  have hid1 : ∀ x ∈ S, ((Finset.range (S.sup e)).filter fun m => m < e x).card = e x := by
-    intro x hx
-    have hsub : (Finset.range (S.sup e)).filter (fun m => m < e x) = Finset.range (e x) := by
-      ext m
-      simp only [Finset.mem_filter, Finset.mem_range]
-      constructor
-      · intro h
-        exact h.2
-      · intro h
-        exact ⟨lt_of_lt_of_le h (hle x hx), h⟩
-    rw [hsub, Finset.card_range]
-  have hid2 : ∀ x ∈ S, ∀ y ∈ S,
-      ((Finset.range (S.sup e)).filter fun m => m < e x ∧ m < e y).card
-        = min (e x) (e y) := by
-    intro x hx y hy
-    have hsub : (Finset.range (S.sup e)).filter (fun m => m < e x ∧ m < e y)
-        = Finset.range (min (e x) (e y)) := by
-      ext m
-      simp only [Finset.mem_filter, Finset.mem_range]
-      constructor
-      · intro h
-        exact lt_min h.2.1 h.2.2
-      · intro h
-        refine ⟨lt_of_lt_of_le (lt_of_lt_of_le h (min_le_left _ _)) (hle x hx), ?_, ?_⟩
-        · exact lt_of_lt_of_le h (min_le_left _ _)
-        · exact lt_of_lt_of_le h (min_le_right _ _)
-    rw [hsub, Finset.card_range]
-  have hmin : ∀ p ∈ (S ×ˢ S).filter (fun p : ℕ × ℕ => p.1 < p.2),
-      ((Finset.range (S.sup e)).filter fun m => m < e p.1 ∧ m < e p.2).card
-        = min (e p.1) (e p.2) := by
-    intro p hp
-    simp only [Finset.mem_filter, Finset.mem_product] at hp
-    exact hid2 _ hp.1.1 _ hp.1.2
-  have hswap1 : ∑ x ∈ S, ((Finset.range (S.sup e)).filter fun m => m < e x).card
-      = ∑ m ∈ Finset.range (S.sup e), (S.filter fun x => m < e x).card := by
-    simp_rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-    rw [Finset.sum_comm]
-  have hswap2 : ∑ p ∈ (S ×ˢ S).filter (fun p : ℕ × ℕ => p.1 < p.2),
-          ((Finset.range (S.sup e)).filter fun m => m < e p.1 ∧ m < e p.2).card
-      = ∑ m ∈ Finset.range (S.sup e),
-          (((S ×ˢ S).filter fun p : ℕ × ℕ => p.1 < p.2).filter
-            fun p => m < e p.1 ∧ m < e p.2).card := by
-    simp_rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-    rw [Finset.sum_comm (s := Finset.range (S.sup e))]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    by_cases h : a.1 < a.2 <;> simp [h]
   have hLHS : (∑ x ∈ S, 2 * t * e x)
       = ∑ m ∈ Finset.range (S.sup e), 2 * t * (S.filter fun x => m < e x).card := by
-    have h1 : ∀ x ∈ S, 2 * t * e x
-        = 2 * t * (((Finset.range (S.sup e)).filter fun m => m < e x).card) := by
-      intro x hx
-      rw [hid1 x hx]
-    rw [Finset.sum_congr rfl h1, ← Finset.mul_sum, hswap1, Finset.mul_sum]
+    rw [← Finset.mul_sum, ← Finset.mul_sum, sum_eq_sum_range_card_filter_lt S e _ hle]
   have hRHS : (∑ p ∈ (S ×ˢ S).filter (fun p : ℕ × ℕ => p.1 < p.2), 2 * min (e p.1) (e p.2))
       = ∑ m ∈ Finset.range (S.sup e),
           2 * ((((S ×ˢ S).filter fun p : ℕ × ℕ => p.1 < p.2).filter
-            fun p => m < e p.1 ∧ m < e p.2).card) := by
-    have h1 : ∀ p ∈ (S ×ˢ S).filter (fun p : ℕ × ℕ => p.1 < p.2),
-        2 * min (e p.1) (e p.2)
-          = 2 * (((Finset.range (S.sup e)).filter fun m => m < e p.1 ∧ m < e p.2).card) := by
+            fun p => m < min (e p.1) (e p.2)).card) := by
+    have hmin : ∀ p ∈ (S ×ˢ S).filter (fun p : ℕ × ℕ => p.1 < p.2),
+        min (e p.1) (e p.2) ≤ S.sup e := by
       intro p hp
-      rw [hmin p hp]
-    rw [Finset.sum_congr rfl h1, ← Finset.mul_sum, hswap2, Finset.mul_sum]
+      simp only [Finset.mem_filter, Finset.mem_product] at hp
+      exact (min_le_left _ _).trans (hle _ hp.1.1)
+    rw [← Finset.mul_sum, ← Finset.mul_sum, sum_eq_sum_range_card_filter_lt _ _ _ hmin]
   have hMID : 2 * E * (S.sup e) = ∑ _m ∈ Finset.range (S.sup e), 2 * E := by
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_id]
     ring
   rw [hLHS, hMID, hRHS, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun m _ => ?_
   have hcongr : (((S ×ˢ S).filter fun p : ℕ × ℕ => p.1 < p.2).filter
-          fun p => m < e p.1 ∧ m < e p.2)
+          fun p => m < min (e p.1) (e p.2))
       = (((S.filter fun x => m < e x) ×ˢ (S.filter fun x => m < e x)).filter
           fun p : ℕ × ℕ => p.1 < p.2) := by
     ext p
-    simp only [Finset.mem_filter, Finset.mem_product]
+    simp only [Finset.mem_filter, Finset.mem_product, lt_min_iff]
     tauto
   rw [hcongr]
-  have hN := card_filter_lt_mul_two (S.filter fun x => m < e x)
-  have hcc : (S.filter fun x => m < e x).card ^ 2 - (S.filter fun x => m < e x).card
-      = (S.filter fun x => m < e x).card * ((S.filter fun x => m < e x).card - 1) := by
-    rw [mul_tsub, mul_one, pow_two]
-  rw [hcc] at hN
+  have hN := two_mul_card_filter_lt_eq_mul_pred (S.filter fun x => m < e x)
   have hsc := two_mul_le_of_consec t ((S.filter fun x => m < e x).card)
   omega
 
@@ -473,14 +386,7 @@ public theorem exists_shortIntervalDivisorCount_le_of_window_theta_sq :
       Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self t)
     have hE : (2 : ℝ) * (((t * (t + 1) / 2 : ℕ)) : ℝ) = (t : ℝ) * ((t : ℝ) + 1) := by
       exact_mod_cast h2E
-    have hNS : 2 * P.card = S.card ^ 2 - S.card := by
-      rw [hP]
-      exact card_filter_lt_mul_two S
-    have hkk : S.card * (S.card - 1) = S.card ^ 2 - S.card := by
-      rw [mul_tsub, mul_one, pow_two]
-    have hNpc : 2 * P.card = S.card * (S.card - 1) := by
-      rw [hkk]
-      exact hNS
+    have hNpc : 2 * P.card = S.card * (S.card - 1) := two_mul_card_filter_lt_eq_mul_pred S
     have hPc : (2 : ℝ) * (P.card : ℝ) = (S.card : ℝ) * ((S.card : ℝ) - 1) := by
       have hsub : (((S.card - 1 : ℕ)) : ℝ) = (S.card : ℝ) - 1 := by
         rw [Nat.cast_sub (by omega : 1 ≤ S.card), Nat.cast_one]
