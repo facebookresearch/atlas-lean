@@ -6,14 +6,6 @@ $$
 q_i^\star = \frac{a-(n+1)c_i+\sum_{j=1}^n c_j}{(n+1)b}, \qquad i=1,\ldots,n.
 $$
 
-## Depends on
-
-- [Pure Nash equilibrium](../../../GameTheory/noncooperative-games/potential-games/is-pure-nash.md) (with costs equal to negative profits).
-
-## Proof depends on
-
-- [Coordinatewise maxima of a concave potential](coordinatewise-maxima-of-a-concave-potential.md), for the auxiliary game with affine, **unclipped** inverse demand.
-
 ## Sources
 
 - M. J. Todd, *Computation, Multiplicity, and Comparative Statics of Cournot Equilibria in Integers*, Mathematics of Operations Research 41 (2016), 1125–1134, [doi:10.1287/moor.2015.0771](https://doi.org/10.1287/moor.2015.0771). In the [Cornell author version dated September 22, 2014](https://people.orie.cornell.edu/miketodd/cournotnnn.pdf), §2, Proposition 1 (p. 3) identifies the clipped and unclipped equilibrium sets, and Theorem 1(a) and the unique real fixed point and active-set formula (pp. 4–5) give the displayed quantities with zero quadratic cost and all $n$ firms active.

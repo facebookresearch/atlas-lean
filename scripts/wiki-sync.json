@@ -208552,6 +208552,7 @@
 "WantedExt.Economics.GeneralBinomialCollateralEconomy.generalBinomialCollateralEconomy": "a62a0d67a76ecca9",
 "WantedExt.Economics.InstrumentValidityWanted.iv_validity": "dff319ad1630cc6a",
 "WantedExt.Economics.KrugmanCorePeripheryWanted.krugmanCorePeripheryModel": "b205a7133351a54f",
+"WantedExt.Economics.LinearCournotOligopolyWanted.isPureNash_iff_allActiveQuantities": "6777fee7abb3a480",
 "WantedExt.Economics.LinearRationalExpectationsSystemWanted.linearRationalExpectationsSystem": "aef47ed9ccfa3c0b",
 "WantedExt.Economics.LocalPolynomialRegressionDiscontinuityWanted.localPolynomialEstimators": "08a014479bcebc75",
 "WantedExt.Economics.LogWealthWanted.gamma": "466251598825f350",
