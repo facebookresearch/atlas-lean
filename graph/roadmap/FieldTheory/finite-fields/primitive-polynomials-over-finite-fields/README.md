@@ -7,3 +7,4 @@
 - [Defining characterization of primitive polynomials](iff.md)
 - [Primitive polynomials via primitive roots of unity](iff-is-primitive-root.md)
 - [Primitive polynomials over $\mathbb{Z}/p\mathbb{Z}$](zmod-iff.md)
+- [Prescribed traces for primitive reciprocal sums](prescribed-traces-for-primitive-reciprocal-sums/README.md)
