@@ -5,5 +5,6 @@
 - [Robust and H-infinity control](robust-and-h-infinity-control/README.md)
 - [Adaptive control](adaptive-control/README.md)
 - [Minimum-fuel space trajectories](minimum-fuel-space-trajectories/README.md)
+- [Multi-agent sparse control and mean-field optimal control](multi-agent-and-mean-field-control/README.md)
 - [Dissipation Matrix](dissipation-matrix.md)
 - [Half Pole System](half-pole-system.md)
