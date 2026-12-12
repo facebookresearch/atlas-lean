@@ -6,13 +6,7 @@ Let $p$ be the Bézier curve with control points $c_0, \dots, c_n$ and let $c^r_
 
 - [The de Casteljau algorithm](the-de-casteljau-algorithm.md)
 
-## Expansion
-
-This page becomes ready once:
-
-- The statement must be checked against the cited sources, which have not been opened
-
 ## Sources
 
-- M. S. Floater, *Lecture 8: Bézier curves*, lecture notes, University of Oslo
-- G. Farin, *Curves and Surfaces for CAGD: A Practical Guide*, 5th ed., Morgan Kaufmann, 2002
+- M. S. Floater, [*Lecture 8: Bézier curves*](https://www.uio.no/studier/emner/matnat/math/MAT3110/h26/undervisningsmateriale/bezier1.pdf), University of Oslo, October 8, 2018, §4 (the de Casteljau triangle and its intermediate points).
+- G. Farin, *Curves and Surfaces for Computer Aided Geometric Design: A Practical Guide*, Academic Press, 1988, §7.2 “Subdivision”, pp. 75–76.
