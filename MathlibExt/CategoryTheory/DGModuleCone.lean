@@ -21,13 +21,14 @@ those pointwise complexes into a DG module.
 components match the indices of the cochains they are compared with; it agrees with
 `coneActionDegree` at the canonical index.
 
-What is not stated here: the cone module is not shown to be cofibrant, so this module builds a
-`ModuleConeModel` and not a `CofibrantConeModel`. Lifting a map out of the cone blockwise needs,
-after the target block is lifted by cofibrancy of `N`, a lift of a cochain of degree `-1` with a
-prescribed differential; `IsCofibrantModule` asks only for lifts of closed morphisms of degree
-zero, and neither of the two statements that would bridge the gap is available: that `Hom(M, -)`
-carries a trivial fibration to a surjective quasi-isomorphism when `M` is cofibrant, or disc and
-cylinder modules reducing a lift in degree `n` to one in degree zero.
+Cofibrancy of the cone is not proved here, so what this module builds is a `ModuleConeModel`
+and not a `CofibrantConeModel`. A blockwise lift of a map out of the cone lifts the target block
+by cofibrancy of the target module and then needs a lift of a cochain of degree `-1` with a
+prescribed differential, which is beyond `IsCofibrantModule`: that property concerns closed
+morphisms of degree zero. Either of two pieces supplies the missing lift: a cocone or path
+object for DG modules, with which a lift in degree `n` reduces to one in degree zero, or the
+statement that `Hom(M, -)` carries a trivial fibration to a surjective quasi-isomorphism for
+cofibrant `M`.
 
 References: Keller, Deriving DG categories, §§2--3;
 Brav--Dyckerhoff, arXiv:1606.00619v1, §§2.1/4.2.
@@ -167,20 +168,6 @@ theorem coneCochain_dgDifferential {C : DGCat k} {M N : RightModule k C} (f : M 
     smul_add, smul_neg, sub_eq_add_neg, neg_add_rev, neg_neg]
   abel
 
-/-- The component of a sum of homogeneous morphisms is the sum of their components. -/
-theorem dgHom_add_v {F G : CochainComplex (ModuleCat.{u} k) ℤ} {p : ℤ} (z₁ z₂ : DGHom k p F G)
-    (r r' : ℤ) (h : r + p = r') :
-    (z₁ + z₂ : Cochain F G p).v r r' h =
-      (z₁ : Cochain F G p).v r r' h + (z₂ : Cochain F G p).v r r' h :=
-  rfl
-
-/-- The component of a scalar multiple of a homogeneous morphism is the scalar multiple of its
-component. -/
-theorem dgHom_smul_v {F G : CochainComplex (ModuleCat.{u} k) ℤ} {p : ℤ} (c : k)
-    (z : DGHom k p F G) (r r' : ℤ) (h : r + p = r') :
-    (c • z : Cochain F G p).v r r' h = c • (z : Cochain F G p).v r r' h :=
-  rfl
-
 /-- The cone action is linear in the homogeneous morphism. -/
 def coneLinearMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) (x y : Cᵒᵖ) (p : ℤ) :
     DGHom k p x y →ₗ[k] DGHom k p (CochainComplex.mappingCone (moduleComponent f x))
@@ -190,12 +177,18 @@ def coneLinearMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) (x y : C�
     refine Cochain.ext _ _ fun r r' hrr' ↦ ?_
     change coneAction f x y p r r' hrr' (a + b) =
       coneAction f x y p r r' hrr' a + coneAction f x y p r r' hrr' b
-    simp only [coneAction, map_add, dgHom_add_v, Preadditive.add_comp, Preadditive.comp_add]
+    have add_v {F G : CochainComplex (ModuleCat.{u} k) ℤ} (z₁ z₂ : DGHom k p F G) (s s' : ℤ)
+        (hs : s + p = s') : ((z₁ + z₂ : DGHom k p F G) : Cochain F G p).v s s' hs =
+          (z₁ : Cochain F G p).v s s' hs + (z₂ : Cochain F G p).v s s' hs := rfl
+    simp only [coneAction, map_add, add_v, Preadditive.add_comp, Preadditive.comp_add]
     abel
   map_smul' c a := by
     refine Cochain.ext _ _ fun r r' hrr' ↦ ?_
     change coneAction f x y p r r' hrr' (c • a) = c • coneAction f x y p r r' hrr' a
-    simp only [coneAction, map_smul, dgHom_smul_v, Linear.smul_comp, Linear.comp_smul, smul_add]
+    have smul_v {F G : CochainComplex (ModuleCat.{u} k) ℤ} (z : DGHom k p F G) (s s' : ℤ)
+        (hs : s + p = s') : ((c • z : DGHom k p F G) : Cochain F G p).v s s' hs =
+          c • (z : Cochain F G p).v s s' hs := rfl
+    simp only [coneAction, map_smul, smul_v, Linear.smul_comp, Linear.comp_smul, smul_add]
 
 /-- The cone of a map of DG modules: the pointwise mapping cone with the diagonal action. -/
 def coneModule {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) : RightModule k C :=
@@ -271,13 +264,23 @@ theorem fst_isNatural {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) :
 
 set_option maxHeartbeats 1000000 in
 -- Same elaboration cost as `fst_isNatural`: the type names the assembled cone module.
-/-- The projection of the cone onto the source module, a closed morphism of degree one whose
-components are the pointwise `mappingCone.fst`. -/
+/-- The projection of the cone onto the source module, a morphism of degree one whose components
+are the pointwise `mappingCone.fst`. It is closed: `dgDifferential_coneProjection`. -/
 def coneProjection {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) :
     DGHom k 1 (coneModule f) M :=
   (DGFunctor.dgHomEquiv k (coneModule f) M 1).symm
     ⟨fun x => ((CochainComplex.mappingCone.fst (moduleComponent f x)).val : DGHom k 1 _ _),
       (DGFunctor.mem_natTransSubmodule).2 (fst_isNatural f)⟩
+
+set_option maxHeartbeats 1000000 in
+-- The statement names the assembled cone module, as in `inr_naturality`.
+/-- The projection of the cone onto the source module is closed. -/
+theorem dgDifferential_coneProjection {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) :
+    dgDifferential k 1 (coneProjection f) = 0 := by
+  refine DGFunctor.dgHom_ext k fun x ↦ ?_
+  rw [DGFunctor.dgApp_dgDifferential, coneProjection,
+    DGFunctor.dgApp_dgHomEquiv_symm_apply, map_zero, dgDifferential_linearHomComplex]
+  exact (CochainComplex.mappingCone.fst (moduleComponent f x)).2
 
 set_option maxHeartbeats 1000000 in
 -- The fields name the action of the assembled cone module, as in `inr_naturality`.
@@ -296,12 +299,7 @@ def coneModelOfMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) : ModuleC
     rw [moduleComponent_f, coneInclusion, DGNatTrans.dgApp_ofDGApp]
     rfl
   projection := coneProjection f
-  projection_closed := by
-    refine DGFunctor.dgHom_ext k fun x ↦ ?_
-    rw [DGFunctor.dgApp_dgDifferential, coneProjection,
-      DGFunctor.dgApp_dgHomEquiv_symm_apply, map_zero]
-    rw [dgDifferential_linearHomComplex]
-    exact (CochainComplex.mappingCone.fst (moduleComponent f x)).2
+  projection_closed := dgDifferential_coneProjection f
   projection_eq x r := by
     simp only [Iso.refl_hom, HomologicalComplex.id_f, Category.id_comp]
     rw [coneProjection, DGFunctor.dgApp_dgHomEquiv_symm_apply]
