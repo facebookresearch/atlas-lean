@@ -15,7 +15,7 @@ For every proper binomial ideal $I$ of $S$, there is exactly one such pair with 
 
 ## Proof depends on
 
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- Eisenbud–Sturmfels, proof of Theorem 2.1(a), p. 11, equation (2.1): closure under the binomial product relation and its reverse gives the subgroup of exponents and makes the uniquely determined constants multiplicative.
 - [Buchberger's criterion](../../../ideals-and-constructions/gr-bner-bases/is-groebner-basis-of-s-polynomial.md), for the normal forms in the polynomial presentation with inverse variables.
 
 The proof first normalizes a nonzero binomial by a Laurent monomial unit. Properness rules out two different constants for one exponent. In the uniqueness argument, reductions preserve the exponent relation, as in equation (2.2).

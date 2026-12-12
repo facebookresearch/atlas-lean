@@ -14,12 +14,12 @@ In particular $I(\rho)$ is radical in characteristic zero; this does not require
 
 ## Depends on
 
+- [The unique partial character of a proper Laurent binomial ideal](recovering-the-partial-character.md), for the partial character and the definition of its Laurent ideal.
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 - [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Proof depends on
 
@@ -34,7 +34,6 @@ Formalize the direct-summand primeness test and the radical from the unprimed sa
 
 ## Related results
 
-- [The unique partial character of a proper Laurent binomial ideal](recovering-the-partial-character.md)
 - [Primary ideals and their specified radicals](../primary-ideal.md)
 
 ## Sources
