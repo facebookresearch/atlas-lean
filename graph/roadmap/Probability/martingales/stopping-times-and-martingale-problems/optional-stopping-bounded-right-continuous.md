@@ -17,9 +17,12 @@ $$M_\sigma=\mathbb E\bigl[M_\tau\bigm|\mathcal F_\sigma\bigr]\quad\text{almost s
 
 - [Conditional optional stopping with UI of the stopped process](../optional-stopping-theorem/stopped-value-at-top-ae-eq-cond-exp-stop.md)
 - [Equivalent conditions for uniform integrability of a martingale](../martingale-convergence-theorems/uniform-integrable-tfae-2.md)
+- [Backwards martingales are uniformly integrable](../backwards-martingales-and-l-vy-s-downward-theore/uniform-integrable.md)
 - [Uniform integrability](../uniform-integrability/uniform-integrability.md)
 - [Uniform integrability equivalences](../../../MeasureTheory/integration/scheff-s-lemma/uniform-integrable-tfae-of-tendsto-in-me.md)
 
 ## Sources
 
 - A. Etheridge, *Continuous martingales and stochastic calculus*, lecture notes, University of Oxford, version dated March 11, 2018, <https://www.stats.ox.ac.uk/~etheridg/ctsmartingales.pdf>, Corollary 5.21 and its proof, with Theorem 5.20 and its proof, Definitions 4.1, 4.4, 4.6 and 5.1, and the standing assumption at the start of Section 5.
+- J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Graduate Texts in Mathematics 274, Springer, 2016, Chapter 3.
+- I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Springer, 1991, Chapter 1, Section 3.
