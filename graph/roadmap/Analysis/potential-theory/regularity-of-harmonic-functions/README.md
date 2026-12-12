@@ -12,6 +12,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
+- [Compatibility of Neumann data at the two infinite edges of a strip](two-moment-conditions-for-neumann-data-on-a-strip.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
