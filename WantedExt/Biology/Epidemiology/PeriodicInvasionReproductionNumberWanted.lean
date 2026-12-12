@@ -178,7 +178,7 @@ noncomputable def invasionReproductionNumber (ω : ℝ)
 compartmental model, as in hypotheses (A1) and (A2) of the source: on
 $\mathbb{R} \times \mathbb{R}^n_{\ge 0}$ every component of $G$ is nonnegative and continuous,
 $G$ is differentiable in $x$ within the orthant $\mathbb{R}^n_{\ge 0}$ with derivative continuous
-in $(t, x)$, and $G(t + \omega, x) = G(t, x)$ for all $t$ and $x$.
+in $(t, x)$, and $G(t + \omega, x) = G(t, x)$ for all $t$ and all $x \ge 0$.
 
 Source: C. Mitchell and C. Kribs, "Invasion reproductive numbers for periodic epidemic models",
 *Infectious Disease Modelling* 4 (2019), 124–141, https://doi.org/10.1016/j.idm.2019.04.002,
@@ -189,7 +189,7 @@ def IsPeriodicRate {n : ℕ} (ω : ℝ) (G : ℝ → (Fin n → ℝ) → Fin n �
     (∀ t, DifferentiableOn ℝ (G t) (Ici 0)) ∧
     ContinuousOn (fun q : ℝ × (Fin n → ℝ) => fderivWithin ℝ (G q.1) (Ici 0) q.2)
       (univ ×ˢ Ici 0) ∧
-    ∀ t x, G (t + ω) x = G t x
+    ∀ t x, 0 ≤ x → G (t + ω) x = G t x
 
 /-- A solution of $\dot x = f(t, x)$ on a set $s$ of times with values in the nonnegative
 orthant: $x(t) \ge 0$ and $x$ has derivative $f(t, x(t))$ within $s$ at every $t \in s$. -/
@@ -254,7 +254,9 @@ and $\Phi_{F-V}$ the principal fundamental matrix of $\dot y = (F(t) - V(t))\,y$
    $\tilde{\mathcal R}_0^{A} < 1$ and unstable (`IsUnstable`) if $\tilde{\mathcal R}_0^{A} > 1$,
    among nonnegative solutions started at time $0$.
 
-The hypotheses do not require the resident infections to be present in $x^0$.
+The hypotheses do not require the resident infections to be present in $x^0$. With no resident
+infections ($A = \varnothing$), this is Wang and Zhao's threshold theorem for the basic
+reproduction number at a disease-free periodic solution.
 
 Source: C. Mitchell and C. Kribs, "Invasion reproductive numbers for periodic epidemic models",
 *Infectious Disease Modelling* 4 (2019), 124–141, https://doi.org/10.1016/j.idm.2019.04.002,
