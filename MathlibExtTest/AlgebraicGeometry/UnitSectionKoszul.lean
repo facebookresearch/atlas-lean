@@ -25,7 +25,7 @@ open WantedExt.AlgebraicGeometry.DeligneCubicalModels (unitKoszul)
 -- In two slots, inserting the second after the first picks up a minus sign.
 example {X : Scheme.{0}} (L : Fin 2 → X.Modules) (hL : ∀ i, IsLineBundle (L i))
     (h : L 1 = structureModule X) :
-    let K := unitKoszul 2 L hL 1 h
+    let K := unitKoszul 2 L (hL := hL) 1 h
     K.toKoszulSubsetTerms.block {0} (insert 1 {0}) = -K.insertion {0} 1 (by decide) := by
   dsimp only
   have H := (unitKoszul 2 L hL 1 h).differential_insert {0} 1 (by decide)
