@@ -13,11 +13,13 @@ $$
 
 **Boundary case.** With intercept as the sole feature ($x_i=1$), at least one bin and all counts zero, the log-likelihood increases toward its supremum as the intercept tends to $-\infty$. Even full rank is not enough for a finite maximum.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson spike-count encoding model](poisson-spike-count-encoding.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Poisson spike-count encoding model](poisson-spike-count-encoding.md)
 
