@@ -60,7 +60,8 @@ local notation "coarsen" => (bot_le : (⊥ : MeasurableSpace Bool) ≤ ⊤)
 
 /-- **Coarsening the σ-algebra changes a two-point density at both points.**
 Let $\mu$ be counting measure on the discrete two-point space and let $\nu$ put one unit of
-mass at the point labeled true. These measures are finite and $\nu\ll\mu$. On the full
+mass at the point labeled true. Both measures are finite: the space has two points and the Dirac
+mass has total mass one. Moreover $\nu\ll\mu$. On the full
 σ-algebra the density is one at true and zero at false. On the trivial σ-algebra it is
 one half at both points, so the densities disagree even up to $\mu$-null sets.
 
