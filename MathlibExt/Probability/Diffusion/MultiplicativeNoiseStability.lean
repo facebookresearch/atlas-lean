@@ -21,12 +21,12 @@ import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 
 /-!
-# Quadratic stability certificates for the intrinsic-noise regulatory network
+# Stability criteria for multiplicative-noise martingale-problem diffusions
 
-The interaction matrix `N` and fluctuation matrix `M` act on equilibrium-centered concentrations.
-One scalar noise drives all components, so the Itô correction is `Mᵀ P M`. The mathematical model
-here specifies the diffusion in law by its stopped martingale problem, not by selecting a
-particular realization of the driving Brownian motion.
+The drift and diffusion act on a finite-dimensional real state space. For the linear fields
+`Nx` and `Mx`, one scalar noise drives every component and the quadratic correction is `Mᵀ P M`.
+The solution concept is the stopped martingale problem. No equivalence with the Brownian
+stochastic-integral formulation is asserted.
 -/
 
 @[expose] public section
@@ -34,7 +34,7 @@ particular realization of the driving Brownian motion.
 open MeasureTheory ProbabilityTheory Matrix Set
 open scoped NNReal Matrix
 
-namespace RegulatoryNetwork
+namespace ProbabilityTheory.RankOneDiffusion
 
 variable {ι : Type*} [Fintype ι]
 
@@ -90,8 +90,8 @@ private lemma stable_of_quadratic {Ω : Type*} {m : MeasurableSpace Ω}
   · intro x
     exact (generator_energy P b σ x).le.trans (h x)
 
-/-- Let `b` and `σ` be the drift and single intrinsic-noise vector field on the finite space
-of equilibrium-centered concentrations. If both vanish at zero, and a `C²` real function `V`
+/-- Let `b` and `σ` be the drift and a single noise vector field on a finite-dimensional real
+coordinate space. If both vanish at zero, and a `C²` real function `V`
 vanishes at zero, is positive elsewhere, and satisfies `DV[b] + D²V[σ,σ]/2 ≤ 0` everywhere,
 the constant zero path solves the stopped martingale problem under the probability law `μ`
 and filtration `F`, and the equilibrium is stable in probability: for every `r, ε > 0`, all
@@ -116,8 +116,8 @@ theorem nonlinear_equilibrium_stableInProbability {Ω : Type*} {m : MeasurableSp
     exact ae_of_all _ fun ω => by simp [rankOneDiffusionGenerator, hb, hσ]
   · simpa [rankOneDiffusionGenerator, hb, hσ] using (martingale_const F μ (f 0))
 
-/-- Suppose the real interaction matrix `N` and fluctuation matrix `M` act on concentrations
-indexed by a finite set, with drift `Nx` and one scalar-noise vector `Mx`. Let `μ` be a
+/-- Suppose real matrices `N` and `M` act on a finite-dimensional real coordinate space,
+with drift `Nx` and single-noise diffusion vector `Mx`. Let `μ` be a
 probability measure and `F` a filtration. If a positive definite (hence symmetric) real matrix
 `P` has `−(PN + NᵀP + MᵀPM)` positive semidefinite, zero is stable in probability for every
 solution in the stopped martingale-problem sense: for all `r, ε > 0`, sufficiently small
@@ -133,7 +133,7 @@ theorem linear_stableInProbabilityAtZero {Ω : Type*} {m : MeasurableSpace Ω}
     StableInProbabilityAtZero μ (SolvesRankOneMartingaleProblem (N *ᵥ ·) (M *ᵥ ·) F μ) :=
   stable_of_quadratic F μ P hP (vertex_energy hL)
 
-/-- For differentiable drift `b` and noise vector `σ` on a finite-dimensional concentration
+/-- For differentiable drift `b` and diffusion vector `σ` on a finite-dimensional real coordinate
 space, suppose both vanish at zero and every joint Jacobian `(Db,Dσ)` lies in the convex hull
 of the same vertex pairs `(Nᵢ,Mᵢ)`. If one symmetric positive definite real `P` has
 `−(PNᵢ + NᵢᵀP + MᵢᵀPMᵢ)` positive semidefinite at every vertex, zero is stable in probability
@@ -201,4 +201,4 @@ theorem polytopic_stableInProbabilityAtZero {κ Ω : Type*} {m : MeasurableSpace
   change B x (b x) + B (b x) x + B (σ x) (σ x) ≤ 0
   linarith
 
-end RegulatoryNetwork
+end ProbabilityTheory.RankOneDiffusion

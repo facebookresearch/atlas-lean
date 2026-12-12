@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SystemsBiology.GRNMultiplicativeNoiseStability
+import MathlibExt.Probability.Diffusion.MultiplicativeNoiseStability
 import Mathlib.Algebra.Order.Star.Real
 
 open MeasureTheory ProbabilityTheory Matrix
@@ -20,7 +20,7 @@ example {Ω ι : Type*} {m : MeasurableSpace Ω} [Fintype ι] [DecidableEq ι]
     let A : Matrix ι ι ℝ := 1 + 1
     StableInProbabilityAtZero μ (SolvesRankOneMartingaleProblem ((-A) *ᵥ ·) (A *ᵥ ·) F μ) := by
   dsimp only
-  apply RegulatoryNetwork.linear_stableInProbabilityAtZero F μ _ _ 1 Matrix.PosDef.one
+  apply RankOneDiffusion.linear_stableInProbabilityAtZero F μ _ _ 1 Matrix.PosDef.one
   have h : (-(1 + 1) + -(1 + 1) + (1 + 1) * (1 + 1) : Matrix ι ι ℝ) = 0 := by
     simp only [Matrix.add_mul, Matrix.one_mul]
     abel

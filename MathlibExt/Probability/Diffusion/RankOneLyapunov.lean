@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Process.LyapunovHittingBound
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.Martingale.Basic
 import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Topology.Order.IntermediateValue
@@ -70,9 +71,10 @@ of having `‖X(t)‖ ≥ r` at some nonnegative real time `t`. The measure of t
 is the outer measure, so the definition does not require its measurability separately.
 
 Sources: R. Z. Khasminskii, *Stochastic Stability of Differential Equations*, 2nd ed., Ch. V. -/
-def StableInProbabilityAtZero (μ : Measure Ω) (Sol : E → (ℝ≥0 → Ω → E) → Prop) : Prop :=
+def StableInProbabilityAtZero (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (Sol : E → (ℝ≥0 → Ω → E) → Prop) : Prop :=
   ∀ r : ℝ, 0 < r → ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
-    ∀ x : E, ‖x‖ < δ → ∀ X, Sol x X → μ.real {ω | ∃ t, r ≤ ‖X t ω‖} ≤ ε
+    ∀ x : E, ‖x‖ < δ → ∀ X, Sol x X → (μ.toProbabilityMeasure {ω | ∃ t, r ≤ ‖X t ω‖} : ℝ) ≤ ε
 
 /-- In a proper real normed space, let `μ` be a probability measure with filtration `F` and
 let `b, σ` be drift and a single noise vector field. If `V` is `C²`, vanishes at zero, is
