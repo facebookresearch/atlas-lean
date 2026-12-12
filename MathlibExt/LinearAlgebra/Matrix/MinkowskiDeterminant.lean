@@ -62,12 +62,18 @@ open scoped ComplexOrder MatrixOrder Topology
 
 variable {n : ℕ} {A B C : Matrix (Fin n) (Fin n) ℂ}
 
+/-- The determinant of a Hermitian matrix is the product of its (real)
+eigenvalues, coerced to `ℂ`. -/
+private theorem det_eq_ofReal_prod_eigenvalues (hA : A.IsHermitian) :
+    A.det = ((∏ i, hA.eigenvalues i : ℝ) : ℂ) := by
+  rw [hA.det_eq_prod_eigenvalues]
+  exact (Complex.ofReal_prod _ _).symm
+
 /-- The real part of the determinant of a positive semidefinite matrix is
 the product of its eigenvalues. -/
 private theorem det_re_eq_prod_eigenvalues (hA : A.PosSemidef) :
     (A.det).re = ∏ i, hA.isHermitian.eigenvalues i := by
-  rw [hA.isHermitian.det_eq_prod_eigenvalues, ← RCLike.ofReal_prod]
-  exact RCLike.ofReal_re (K := ℂ) _
+  rw [det_eq_ofReal_prod_eigenvalues hA.isHermitian, Complex.ofReal_re]
 
 /-- The real part of the determinant of a positive semidefinite matrix is
 nonnegative. -/
@@ -191,6 +197,16 @@ private theorem one_add_det_re_rpow_ge (hC : C.PosSemidef) (hn : 0 < n) :
   rw [det_one_add_re_eq_prod hC, det_re_eq_prod_eigenvalues hC]
   exact one_add_prod_rpow_ge (fun i => hC.eigenvalues_nonneg i) hn
 
+/-- For a Hermitian matrix `A` and a matrix `C` whose determinant is a real
+number `r` coerced to `ℂ`, the real part of `det (A * C * A)` is
+`(∏ λᵢ) * r * (∏ λᵢ)`, where `λᵢ` are the eigenvalues of `A`. -/
+private theorem det_re_mul_mul_eq (hA : A.IsHermitian) {r : ℝ}
+    (hC : C.det = (r : ℂ)) :
+    ((A * C * A).det).re =
+      (∏ i, hA.eigenvalues i) * r * ∏ i, hA.eigenvalues i := by
+  rw [det_mul, det_mul, det_eq_ofReal_prod_eigenvalues hA, hC,
+    ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
+
 /-- **Minkowski's determinant inequality, positive definite case**:
 conjugate by the positive square root of `A`. -/
 private theorem PosDef.minkowski_det_aux (hA : A.PosDef) (hB : B.PosSemidef)
@@ -203,11 +219,8 @@ private theorem PosDef.minkowski_det_aux (hA : A.PosDef) (hB : B.PosSemidef)
     exact IsSelfAdjoint.of_nonneg (CFC.sqrt_nonneg A)
   have hSS : S * S = A := CFC.sqrt_mul_sqrt_self A (ha := hA.posSemidef.nonneg)
   have hS_psd : S.PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg A)
-  have hS_det : S.det =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i : ℝ) : ℂ) := by
-    rw [hS_psd.isHermitian.det_eq_prod_eigenvalues]
-    exact (Complex.ofReal_prod _ _).symm
-  have hdS_nonneg : 0 ≤ ∏ i, hS_psd.isHermitian.eigenvalues i :=
+  set d := ∏ i, hS_psd.isHermitian.eigenvalues i
+  have hdS_nonneg : 0 ≤ d :=
     Finset.prod_nonneg fun i _ => hS_psd.eigenvalues_nonneg i
   have hSdet_unit : IsUnit S.det := by
     have hAunit : IsUnit A.det := (isUnit_iff_isUnit_det A).mp hA.isUnit
@@ -229,81 +242,38 @@ private theorem PosDef.minkowski_det_aux (hA : A.PosDef) (hB : B.PosSemidef)
     have hstep : S * (1 + Ct) * S = S * S + S * Ct * S := by
       rw [mul_add, add_mul, mul_one]
     rw [hstep, hSCS, hSS]
-  have hdetA : A.det = (((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      (∏ i, hS_psd.isHermitian.eigenvalues i) : ℝ) : ℂ) := by
-    rw [← hSS, Matrix.det_mul, hS_det, ← Complex.ofReal_mul]
-  have hCt_det : Ct.det =
-      ((∏ i, hCt_psd.isHermitian.eigenvalues i : ℝ) : ℂ) := by
-    rw [hCt_psd.isHermitian.det_eq_prod_eigenvalues]
-    exact (Complex.ofReal_prod _ _).symm
-  have hdetB : B.det = ((((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      (∏ i, hCt_psd.isHermitian.eigenvalues i)) *
-      (∏ i, hS_psd.isHermitian.eigenvalues i) : ℝ) : ℂ) := by
-    rw [← hSCS, Matrix.det_mul, Matrix.det_mul, hS_det, hCt_det,
-      ← Complex.ofReal_mul, ← Complex.ofReal_mul]
-  have hdetAB : (A + B).det = ((((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      (∏ i, (1 + hCt_psd.isHermitian.eigenvalues i))) *
-      (∏ i, hS_psd.isHermitian.eigenvalues i) : ℝ) : ℂ) := by
-    rw [hAB, Matrix.det_mul, Matrix.det_mul, hS_det,
-      det_one_add_eq_ofReal_prod hCt_psd, ← Complex.ofReal_mul,
-      ← Complex.ofReal_mul]
-  have hdetA_re : (A.det).re =
-      (∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i := by
-    rw [hdetA, Complex.ofReal_re]
-  have hdetB_re : (B.det).re =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        (∏ i, hCt_psd.isHermitian.eigenvalues i)) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i := by
-    rw [hdetB, Complex.ofReal_re]
+  have hdetA_re : (A.det).re = d * d := by
+    simpa [hSS] using det_re_mul_mul_eq hS_psd.isHermitian (C := 1) (r := 1) (by simp)
+  have hdetB_re : (B.det).re = d * (∏ i, hCt_psd.isHermitian.eigenvalues i) * d := by
+    rw [← hSCS, det_re_mul_mul_eq hS_psd.isHermitian
+      (det_eq_ofReal_prod_eigenvalues hCt_psd.isHermitian)]
   have hdetAB_re : ((A + B).det).re =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        (∏ i, (1 + hCt_psd.isHermitian.eigenvalues i))) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i := by
-    rw [hdetAB, Complex.ofReal_re]
+      d * (∏ i, (1 + hCt_psd.isHermitian.eigenvalues i)) * d := by
+    rw [hAB, det_re_mul_mul_eq hS_psd.isHermitian (det_one_add_eq_ofReal_prod hCt_psd)]
   have hkey := one_add_det_re_rpow_ge hCt_psd hn
   rw [det_re_eq_prod_eigenvalues hCt_psd, det_one_add_re_eq_prod hCt_psd] at hkey
   have hprod_eig_nonneg : 0 ≤ ∏ i, hCt_psd.isHermitian.eigenvalues i :=
     Finset.prod_nonneg fun i _ => hCt_psd.eigenvalues_nonneg i
   have hprod_one_nonneg : 0 ≤ ∏ i, (1 + hCt_psd.isHermitian.eigenvalues i) :=
     Finset.prod_nonneg fun i _ => by linarith [hCt_psd.eigenvalues_nonneg i]
-  have hddS : 0 ≤ (∏ i, hS_psd.isHermitian.eigenvalues i) *
-      ∏ i, hS_psd.isHermitian.eigenvalues i := mul_nonneg hdS_nonneg hdS_nonneg
-  have hBfac : (((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      ∏ i, hS_psd.isHermitian.eigenvalues i) *
-      ∏ i, hCt_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) *
+  have hddS : 0 ≤ d * d := mul_nonneg hdS_nonneg hdS_nonneg
+  have hBfac : (d * d * ∏ i, hCt_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) =
+      (d * d) ^ ((n : ℝ)⁻¹) *
       (∏ i, hCt_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) :=
     Real.mul_rpow hddS hprod_eig_nonneg
-  have hABfac : (((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      ∏ i, hS_psd.isHermitian.eigenvalues i) *
-      ∏ i, (1 + hCt_psd.isHermitian.eigenvalues i)) ^ ((n : ℝ)⁻¹) =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) *
+  have hABfac : (d * d * ∏ i, (1 + hCt_psd.isHermitian.eigenvalues i)) ^ ((n : ℝ)⁻¹) =
+      (d * d) ^ ((n : ℝ)⁻¹) *
       (∏ i, (1 + hCt_psd.isHermitian.eigenvalues i)) ^ ((n : ℝ)⁻¹) :=
     Real.mul_rpow hddS hprod_one_nonneg
-  have hfactor : ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      ∏ i, hS_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) +
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) *
-      (∏ i, hCt_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) *
+  have hfactor : (d * d) ^ ((n : ℝ)⁻¹) +
+      (d * d) ^ ((n : ℝ)⁻¹) * (∏ i, hCt_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹) =
+      (d * d) ^ ((n : ℝ)⁻¹) *
       (1 + (∏ i, hCt_psd.isHermitian.eigenvalues i) ^ ((n : ℝ)⁻¹)) := by
     rw [mul_add, mul_one]
-  have hfacB : ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      (∏ i, hCt_psd.isHermitian.eigenvalues i)) *
-      ∏ i, hS_psd.isHermitian.eigenvalues i =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hCt_psd.isHermitian.eigenvalues i := by ring
-  have hfacAB : ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-      (∏ i, (1 + hCt_psd.isHermitian.eigenvalues i))) *
-      ∏ i, hS_psd.isHermitian.eigenvalues i =
-      ((∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, hS_psd.isHermitian.eigenvalues i) *
-        ∏ i, (1 + hCt_psd.isHermitian.eigenvalues i) := by ring
+  have hfacB : d * (∏ i, hCt_psd.isHermitian.eigenvalues i) * d =
+      d * d * ∏ i, hCt_psd.isHermitian.eigenvalues i := by ring
+  have hfacAB : d * (∏ i, (1 + hCt_psd.isHermitian.eigenvalues i)) * d =
+      d * d * ∏ i, (1 + hCt_psd.isHermitian.eigenvalues i) := by ring
   rw [hdetA_re, hdetB_re, hdetAB_re, hfacB, hfacAB, hBfac, hABfac, hfactor]
   exact mul_le_mul_of_nonneg_left hkey (Real.rpow_nonneg hddS _)
 
@@ -321,19 +291,12 @@ theorem PosSemidef.minkowski_det (hA : A.PosSemidef) (hB : B.PosSemidef)
           ((n : ℝ)⁻¹) -
         ((((ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) + A).det).re) ^
           ((n : ℝ)⁻¹)) := by
-    apply Continuous.sub
-    · apply Continuous.rpow
-      · exact Complex.continuous_re.comp (Continuous.matrix_det (by fun_prop :
-          Continuous (fun ε : ℝ => ((ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) + A + B))))
-      · exact continuous_const
-      · intro ε
-        exact Or.inr hp
-    · apply Continuous.rpow
-      · exact Complex.continuous_re.comp (Continuous.matrix_det (by fun_prop :
-          Continuous (fun ε : ℝ => ((ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) + A))))
-      · exact continuous_const
-      · intro ε
-        exact Or.inr hp
+    have hc : ∀ M : Matrix (Fin n) (Fin n) ℂ, Continuous fun ε : ℝ =>
+        ((((ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) + M).det).re) ^ ((n : ℝ)⁻¹) :=
+      fun M => (Complex.continuous_re.comp (Continuous.matrix_det (by fun_prop))).rpow
+        continuous_const (fun _ => Or.inr hp)
+    simp only [add_assoc]
+    exact (hc (A + B)).sub (hc A)
   have htend : Filter.Tendsto
       (fun ε : ℝ =>
         ((((ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) + A + B).det).re) ^

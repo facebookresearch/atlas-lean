@@ -30,7 +30,7 @@ namespace MathlibExt.Dynamics.TrigonometricAbelLimitCyclesAMR46Problem0006Wanted
 /-!
 Source: A. Gasull, Some open problems in low dimensional dynamical systems, SeMA J. 78 (2021),
 arXiv:2012.02524, Problem 6. UnsolvedMath record UM-04700006 (`AMR-046-0006`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A limit cycle is a `2π`-periodic solution isolated among the `2π`-periodic solutions (by its value
 at `t = 0`, where solutions are determined by their initial value); as the source notes, `x = 0` is

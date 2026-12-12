@@ -12,7 +12,7 @@ from `Theorems/Thm_MeasureTheory_exists_integral_eq_inv_card_mul_sum_of_isOpen_s
 and `P2M/Sol/S_MeasureTheory_exists_integral_eq_inv_card_mul_sum_of_isOpen_subgroup.lean`
 in https://github.com/anthropics/fermats-last-theorem at commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE credits Mathlib and its respective authors under Apache 2.0.
@@ -131,7 +131,7 @@ noncomputable def uniformS3 : Measure S3 := (6 : ℝ≥0∞)⁻¹ • Measure.co
 
 instance : IsProbabilityMeasure uniformS3 := by
   constructor
-  norm_num [uniformS3, Measure.smul_apply, Measure.count_univ,
+  norm_num [uniformS3, smul_apply, Measure.count_univ,
     ENat.card_eq_coe_fintype_card, Fintype.card_perm, Nat.factorial]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 

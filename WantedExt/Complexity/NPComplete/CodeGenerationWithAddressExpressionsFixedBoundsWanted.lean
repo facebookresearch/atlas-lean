@@ -20,17 +20,13 @@ Communications of the ACM 21 (1978), 300-308, doi:10.1145/359460.359474.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsWanted
+public import CSLibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFixedBoundsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFixedBounds
-
-open MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressions
-  (CodeGenerationWithAddressExpressionsFeasible)
 
 /-!
 # CODE GENERATION WITH ADDRESS EXPRESSIONS with B = 128 and C = 127 is NP-complete
@@ -53,49 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding` (numbers in binary). Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the expressions `g(I₁), …, g(Iₙ)` (encoded as in [PO7]) and the memory bound
-`M`. -/
-abbrev CodeGenerationWithAddressExpressionsFixedBoundsInstance := List (ℕ × ℕ × ℕ) × ℕ
+/-- **CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127` belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted codeGenerationWithAddressExpressionsFixedBounds_mem_NP :
+    codeGenerationWithAddressExpressionsFixedBoundsDec ∈ Cslib.Complexity.NP
 
-/-- The [PO7] instance with `B = 128` and `C = 127`. -/
-def withBounds (i : CodeGenerationWithAddressExpressionsFixedBoundsInstance) :
-    CodeGenerationWithAddressExpressions.CodeGenerationWithAddressExpressionsInstance :=
-  (i.1, 128, 127, i.2)
+/-- **SAT reduces to CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: the [PO7] instance with `B = 128` and `C = 127` is well
-formed (every `g(Iᵢ)` is an expression `Iⱼ`, `Iⱼ + k`, `Iⱼ - k` or `k` with `Iⱼ ∈ I` and
-`k ∈ Z⁺`, and `M` is positive). -/
-def WellFormed (i : CodeGenerationWithAddressExpressionsFixedBoundsInstance) : Prop :=
-  CodeGenerationWithAddressExpressions.WellFormed (withBounds i)
-
-/-- The [PO7] question with `B = 128` and `C = 127`. -/
-def CodeGenerationWithAddressExpressionsFixedBoundsFeasible
-    (i : CodeGenerationWithAddressExpressionsFixedBoundsInstance) : Prop :=
-  CodeGenerationWithAddressExpressionsFeasible (withBounds i)
-
-open Classical in
-/-- CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127` as a decision problem
-over bitstrings. -/
-noncomputable def codeGenerationWithAddressExpressionsFixedBoundsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CodeGenerationWithAddressExpressionsFixedBoundsInstance) x with
-  | some i => decide (WellFormed i ∧ CodeGenerationWithAddressExpressionsFixedBoundsFeasible i)
-  | none => false
-
-/-- **CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127` is NP-complete.**
-Source: Garey and Johnson (1979), [PO7], comment; Szymanski (1978). -/
-public theorem_wanted codeGenerationWithAddressExpressionsFixedBounds_npComplete :
-    codeGenerationWithAddressExpressionsFixedBoundsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L codeGenerationWithAddressExpressionsFixedBoundsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO7], comment; Szymanski (1978).
+-/
+public theorem_wanted satDec_polyManyOneRed_codeGenerationWithAddressExpressionsFixedBounds :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec codeGenerationWithAddressExpressionsFixedBoundsDec
 
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFixedBounds

@@ -1,0 +1,19 @@
+# Hill climbing on the signed cost graph for LD fitting
+
+**Problem $k$-CMP.** Given an $n \times k$ binary haplotype matrix with assigned marker columns $j_1, \dots, j_k$, construct a new column $j_{k+1}$ with prescribed minor allele frequency $p_{k+1}$ whose pairwise linkage disequilibrium with each column $j_l$ fits a target. With $Q_{10}$ the number of rows showing pattern $10$ in columns $(j_l, j_{k+1})$, the observed LD is $D^{\mathrm{obs}}_l = \tfrac1n\left(np_l(1 - p_{k+1}) - Q_{10}\right)$, and the targets are the deviations $G_l = nD^{\mathrm{target}}_l$.
+
+**Signed cost graph.** Nodes are the $2^k$ patterns $Z$ of the first $k$ columns; $f(Z)$ and $t(Z)$ count rows with pattern $Z$ and a $0$, respectively $1$, in column $j_{k+1}$. An edge $Z_1 \to Z_2$ carries the $k$-tuple $(c(Z_1[l], Z_2[l]))_l$ with $c(0,1) = -1$, $c(1,0) = +1$, $c(0,0) = c(1,1) = 0$. The move $\mathrm{Move}(Z_1 \to Z_2, x)$, $0 \le x \le \min(f(Z_1), t(Z_2))$, swaps $x$ ones from pattern-$Z_2$ rows to pattern-$Z_1$ rows in the new column and updates the running values $G^t_l \mathrel{+}= x \times wt_{Z_1Z_2}[l]$, $l = 1, \dots, k$, where $wt_{Z_1Z_2}[l] = c(Z_1[l], Z_2[l])$; these are distinct from the targets $G_l$. Since the hill climbing never uses an edge of negative or zero cost, the signs of the targets determine which edges remain: the cost graph with only edges that have a strict improvement is called the *signed cost graph*.
+
+**Facts (Parida and Haiminen 2015).**
+
+1. For every $k$, the signed cost graph is acyclic (Lemma 1).
+2. Every move preserves $f(Z) + t(Z)$ for each $Z$ and $\sum_Z t(Z) = n_1$, so the minor allele frequency of the new column always equals its input exactly (Lemma 2, Corollary 1).
+3. Each problem instance, handling one marker, is optimized in time $O(n)$ (Lemma 3).
+
+## Depends on
+
+- [Gametic linkage disequilibrium](../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md)
+
+## Sources
+
+- L. Parida and N. Haiminen, *SimBA: simulation algorithm to fit extant-population distributions*, BMC Bioinformatics 16 (2015), 82, Problem $k$-CMP, Eqs. (5)–(9), Lemmas 1–3 and Corollary 1. <https://doi.org/10.1186/s12859-015-0525-0> (PMCID: PMC4372275)

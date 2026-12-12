@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -86,13 +86,13 @@ private theorem mk_pow_zero_eq (x y : O) :
 private theorem psum_C (ϖ : O) {n : ℕ} (hn : 1 ≤ n) (o : O) : psum ϖ n (C o) = o := by
   induction n, hn using Nat.le_induction with
   | base => simp [psum, coeff_C]
-  | succ m hm ih => rw [psum_succ, ih, coeff_C, if_neg (by omega), zero_mul, add_zero]
+  | succ m hm ih => rw [psum_succ, ih, coeff_C, ite_eq_right (by omega), zero_mul, add_zero]
 
 private theorem psum_X (ϖ : O) {n : ℕ} (hn : 2 ≤ n) :
     psum ϖ n (X : PowerSeries O) = ϖ := by
   induction n, hn using Nat.le_induction with
   | base => simp [psum, Finset.sum_range_succ, coeff_X]
-  | succ m hm ih => rw [psum_succ, ih, coeff_X, if_neg (by omega), zero_mul, add_zero]
+  | succ m hm ih => rw [psum_succ, ih, coeff_X, ite_eq_right (by omega), zero_mul, add_zero]
 
 private theorem psum_mul_sub_mem (ϖ : O) (n : ℕ) (F G : PowerSeries O) :
     psum ϖ n (F * G) - psum ϖ n F * psum ϖ n G ∈ Ideal.span {ϖ ^ n} := by
@@ -117,6 +117,12 @@ private theorem psum_mul_sub_mem (ϖ : O) (n : ℕ) (F G : PowerSeries O) :
   rw [h1, h2, h3, ← neg_sub]
   exact neg_mem (psum_sub_psum_mem ϖ (by omega) _)
 
+/-- For an irreducible `ϖ` in the discrete valuation ring `O`, `𝔪 ^ n = (ϖ ^ n)` for every `n`. -/
+private theorem maximalIdeal_pow_eq_span (ϖ : O) (hϖ : Irreducible ϖ) (n : ℕ) :
+    (IsLocalRing.maximalIdeal O) ^ n = Ideal.span {ϖ ^ n} := by
+  simpa only [IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe] using
+    (IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe_of_irreducible n hϖ)
+
 private noncomputable def psi (ϖ : O) (hϖ : Irreducible ϖ) (n : ℕ) :
     PowerSeries O →+* O ⧸ (IsLocalRing.maximalIdeal O) ^ n where
   toFun F := Ideal.Quotient.mk _ (psum ϖ n F)
@@ -125,9 +131,7 @@ private noncomputable def psi (ϖ : O) (hϖ : Irreducible ϖ) (n : ℕ) :
     · rw [← map_one (Ideal.Quotient.mk _)]; exact mk_pow_zero_eq _ _
     · rw [show (1 : PowerSeries O) = C 1 from (map_one C).symm, psum_C ϖ hn, map_one]
   map_mul' F G := by
-    rw [← map_mul, Ideal.Quotient.eq,
-      (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ,
-      Ideal.span_singleton_pow]
+    rw [← map_mul, Ideal.Quotient.eq, maximalIdeal_pow_eq_span ϖ hϖ]
     exact psum_mul_sub_mem ϖ n F G
   map_zero' := by simp [psum]
   map_add' F G := by rw [psum_add, map_add]
@@ -141,9 +145,7 @@ private theorem psi_compat (ϖ : O) (hϖ : Irreducible ϖ) {m n : ℕ} (hle : m 
   ext F
   simp only [RingHom.comp_apply, psi_apply, Ideal.Quotient.factorPow,
     Ideal.Quotient.factor_mk]
-  rw [Ideal.Quotient.eq,
-    (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ,
-    Ideal.span_singleton_pow]
+  rw [Ideal.Quotient.eq, maximalIdeal_pow_eq_span ϖ hϖ]
   exact psum_sub_psum_mem ϖ hle F
 
 private noncomputable def Phi (ϖ : O) (hϖ : Irreducible ϖ) :
@@ -156,31 +158,34 @@ private theorem evalₐ_Phi (ϖ : O) (hϖ : Irreducible ϖ) (n : ℕ) (F : Power
       Ideal.Quotient.mk _ (psum ϖ n F) :=
   AdicCompletion.evalₐ_liftRingHom _ _ _ n F
 
+/-- For an irreducible `ϖ` in the DVR `O`, a power series `F` and an element `x` of the
+`𝔪`-adic completion of `O`, `Phi ϖ hϖ F = x` if the class of `psum ϖ n F` in `O ⧸ 𝔪 ^ n`
+equals the level-`n` projection of `x` for every `n > 0`. -/
+private theorem Phi_eq_of_evalₐ (ϖ : O) (hϖ : Irreducible ϖ) (F : PowerSeries O)
+    (x : AdicCompletion (IsLocalRing.maximalIdeal O) O)
+    (h : ∀ n, 0 < n → Ideal.Quotient.mk _ (psum ϖ n F) = AdicCompletion.evalₐ _ n x) :
+    Phi ϖ hϖ F = x := by
+  refine AdicCompletion.ext_evalₐ fun n => ?_
+  rw [evalₐ_Phi]
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ _ 0 x)
+    rw [← hy]; exact mk_pow_zero_eq _ _
+  · exact h n hn
+
 private theorem Phi_C (ϖ : O) (hϖ : Irreducible ϖ) (o : O) :
     Phi ϖ hϖ (C o) = algebraMap O (AdicCompletion (IsLocalRing.maximalIdeal O) O) o := by
-  refine AdicCompletion.ext_evalₐ fun n => ?_
-  rw [evalₐ_Phi, AdicCompletion.algebraMap_apply]
-  change _ = AdicCompletion.evalₐ _ n (AdicCompletion.of _ O o)
-  rw [AdicCompletion.evalₐ_of]
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact mk_pow_zero_eq _ _
-  · rw [psum_C ϖ hn]
+  refine Phi_eq_of_evalₐ ϖ hϖ _ _ fun n hn => ?_
+  rw [AlgHom.commutes, Ideal.Quotient.algebraMap_eq, psum_C ϖ hn]
 
 private theorem Phi_X (ϖ : O) (hϖ : Irreducible ϖ) :
     Phi ϖ hϖ X = algebraMap O (AdicCompletion (IsLocalRing.maximalIdeal O) O) ϖ := by
-  refine AdicCompletion.ext_evalₐ fun n => ?_
-  rw [evalₐ_Phi, AdicCompletion.algebraMap_apply]
-  change _ = AdicCompletion.evalₐ _ n (AdicCompletion.of _ O ϖ)
-  rw [AdicCompletion.evalₐ_of]
-  rcases lt_or_ge n 2 with hn | hn
-  · interval_cases n
-    · exact mk_pow_zero_eq _ _
-    · rw [Ideal.Quotient.eq, pow_one]
-      have h0 : psum ϖ 1 (X : PowerSeries O) = 0 := by simp [psum, coeff_X]
-      rw [h0, zero_sub]
-      exact neg_mem ((IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ ▸
-        Ideal.mem_span_singleton_self ϖ)
-  · rw [psum_X ϖ hn]
+  refine Phi_eq_of_evalₐ ϖ hϖ _ _ fun n hn => ?_
+  rw [AlgHom.commutes, Ideal.Quotient.algebraMap_eq]
+  obtain rfl | hn2 : n = 1 ∨ 2 ≤ n := by omega
+  · have h0 : psum ϖ 1 (X : PowerSeries O) = 0 := by simp [psum, coeff_X]
+    rw [Ideal.Quotient.eq, maximalIdeal_pow_eq_span ϖ hϖ, pow_one, h0, zero_sub]
+    exact neg_mem (Ideal.mem_span_singleton_self ϖ)
+  · rw [psum_X ϖ hn2]
 
 private theorem Phi_X_sub_C (ϖ : O) (hϖ : Irreducible ϖ) : Phi ϖ hϖ (X - C ϖ) = 0 := by
   rw [map_sub, Phi_X, Phi_C, sub_self]
@@ -202,8 +207,6 @@ private theorem Phibar_mk_C (ϖ : O) (hϖ : Irreducible ϖ) (o : O) :
 
 private theorem Phi_surjective (ϖ : O) (hϖ : Irreducible ϖ) :
     Function.Surjective (Phi ϖ hϖ) := by
-  have hmax : IsLocalRing.maximalIdeal O = Ideal.span {ϖ} :=
-    (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ
   intro x
   induction x using AdicCompletion.induction_on with
   | h b =>
@@ -211,12 +214,10 @@ private theorem Phi_surjective (ϖ : O) (hϖ : Irreducible ϖ) :
       intro n
       have h := (AdicCompletion.AdicCauchySequence.mk_eq_mk (Nat.le_succ n) b)
       rw [Submodule.Quotient.eq] at h
-      have h' : (b : ℕ → O) (n + 1) - (b : ℕ → O) n ∈
-          (IsLocalRing.maximalIdeal O) ^ n := by
+      have h' : (b : ℕ → O) (n + 1) - (b : ℕ → O) n ∈ Ideal.span {ϖ ^ n} := by
+        rw [← maximalIdeal_pow_eq_span ϖ hϖ]
         simpa [smul_eq_mul, Ideal.mul_top] using h
-      have h'' : (b : ℕ → O) (n + 1) - (b : ℕ → O) n ∈ Ideal.span {ϖ ^ n} := by
-        rw [← Ideal.span_singleton_pow, ← hmax]; exact h'
-      exact Ideal.mem_span_singleton'.mp h'' |>.imp fun d hd => by rw [← hd, mul_comm]
+      exact Ideal.mem_span_singleton'.mp h' |>.imp fun d hd => by rw [← hd, mul_comm]
     choose d hd using hd
     refine ⟨C ((b : ℕ → O) 0) + PowerSeries.mk d, ?_⟩
     have htel : ∀ n, psum ϖ n (C ((b : ℕ → O) 0) + PowerSeries.mk d) =
@@ -226,17 +227,14 @@ private theorem Phi_surjective (ϖ : O) (hϖ : Irreducible ϖ) :
       | zero => simp [psum]
       | succ n ih =>
           rw [psum_succ, ih, map_add, coeff_mk, coeff_C]
-          simp only [Nat.succ_ne_zero, if_false]
+          simp only [Nat.succ_ne_zero, ite_false]
           rcases Nat.eq_zero_or_pos n with rfl | hn
-          · simp only [if_true, zero_add]
+          · simp only [ite_true, zero_add]
             linear_combination -(hd 0)
-          · simp only [hn.ne', if_false, zero_add]
+          · simp only [hn.ne', ite_false, zero_add]
             linear_combination -(hd n)
-    refine AdicCompletion.ext_evalₐ fun n => ?_
-    rw [evalₐ_Phi, AdicCompletion.evalₐ_mk, htel]
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · exact mk_pow_zero_eq _ _
-    · rw [if_neg hn.ne']
+    refine Phi_eq_of_evalₐ ϖ hϖ _ _ fun n hn => ?_
+    rw [AdicCompletion.evalₐ_mk, htel, ite_eq_right hn.ne']
 
 private theorem Phibar_surjective (ϖ : O) (hϖ : Irreducible ϖ) :
     Function.Surjective (Phibar ϖ hϖ) := by

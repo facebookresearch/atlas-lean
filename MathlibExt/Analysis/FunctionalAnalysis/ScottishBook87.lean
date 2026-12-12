@@ -75,12 +75,11 @@ private lemma integrate_kernel {p g u : ℝ} (hu : 0 ≤ u) (hp : 0 ≤ p)
       congr 1
       ring
     · simp [kernel, h]
+  -- The integral is computed and nonzero, so the integrand is integrable.
   have hi : IntegrableOn (fun t : ℝ ↦ t ^ (g - p - 1)) (heights p g u ∩ Ioi 0) := by
-    by_cases h : p < g
-    · rw [heights, ite_eq_left h, inter_comm, Ioi_inter_Iic]
-      exact (intervalIntegral.intervalIntegrable_rpow' (by linarith)).1
-    · rw [heights, ite_eq_right h, inter_eq_left.mpr (Ioi_subset_Ioi hu.le)]
-      exact integrableOn_Ioi_rpow_of_lt (by rcases lt_or_gt_of_ne hpg with hh | hh <;> linarith) hu
+    apply Integrable.of_integral_ne_zero
+    rw [integral_power_on_heights hu hpg]
+    exact div_ne_zero (Real.rpow_pos_of_pos hu _).ne' (abs_pos.mpr (sub_ne_zero.mpr hpg.symm)).ne'
   have hnn : ∀ᵐ t ∂volume.restrict (heights p g u ∩ Ioi 0), 0 ≤ t ^ (g - p - 1) := by
     filter_upwards [ae_restrict_mem (hm.inter measurableSet_Ioi)] with t ht
     exact Real.rpow_nonneg (le_of_lt ht.2) _
