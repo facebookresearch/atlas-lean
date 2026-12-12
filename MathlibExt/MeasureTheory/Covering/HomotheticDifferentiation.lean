@@ -38,10 +38,8 @@ an additive Haar measure on a finite-dimensional real normed space, let $A$ be a
 open set and let $f$ be locally integrable. For $\mu$-almost every $x$, the average of $f$ over
 $x+rA=\{x+ra: a\in A\}$ tends to $f(x)$ as $r\to0^+$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 24.2, p. 366, for an integrable function and Lebesgue measure on $\mathbb R^n$,
-https://bass.math.uconn.edu/. The statement for locally integrable functions and Haar measures
-and the proof are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+24.2, p. 366. -/
 theorem ae_tendsto_setAverage_vadd_smul {A : Set E} (hA : IsOpen A)
     (hAb : Bornology.IsBounded A) (hAne : A.Nonempty) {f : E → ℝ}
     (hf : LocallyIntegrable f μ) :
