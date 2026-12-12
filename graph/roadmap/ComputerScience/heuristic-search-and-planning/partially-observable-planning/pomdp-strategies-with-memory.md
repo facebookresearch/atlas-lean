@@ -4,7 +4,7 @@ Let a finite partially observable Markov decision process have states $S$, actio
 
 A strategy with explicit memory consists of a finite or countably infinite set $M$, an initial element $m_0\in M$, an action rule $\sigma_n:M\to\mathcal D(A)$, and a memory update $\sigma_u:M\times O\times A\to\mathcal D(M)$. From state $s$ and memory $m$, draw $a$ from $\sigma_n(m)$ and $s'$ from $\delta(s,a)$; the new memory is then drawn from $\sigma_u(m,\gamma(s'),a)$. The update uses the **new observation**, not the hidden state. The strategy is finite-memory if $M$ is finite, and pure if both rules make deterministic choices.
 
-Chatterjee and Chmelík use a known initial state. Their Remark 1 represents an initial distribution supported on states with the same observation by a fresh state with a unique observation: its first transition has that distribution for every action.
+In §2, Chatterjee and Chmelík assume that no other state shares the observation of $s_0$, so the controller can recognize a return to $s_0$; in the reductions of §§4–5, all states instead have the same observation. Their Remark 1 represents an initial distribution supported on states with the same observation by a fresh state with a unique observation: its first transition has that distribution for every action.
 
 ## Depends on
 
