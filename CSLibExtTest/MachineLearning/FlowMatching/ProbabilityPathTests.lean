@@ -23,9 +23,23 @@ set_option autoImplicit false
 
 namespace Cslib.MachineLearning.FlowMatching
 
+open Filter Set
+
 variable {d : ℕ}
 variable {u ψ ψInv : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
 variable {p : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
+
+private def zeroVectorField {d : ℕ} :
+    ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+  fun _ _ => 0
+
+example : IsAdmissibleVectorField (zeroVectorField (d := d)) := by
+  refine ⟨continuous_const.continuousOn, ?_, ⟨0, le_rfl, ?_⟩⟩
+  · intro x₀
+    refine ⟨0, univ, univ_mem, fun _ _ => ?_⟩
+    simp [zeroVectorField]
+  · intro _ _ _
+    simp [zeroVectorField]
 
 example (h : IsFlow u ψ) : IsAdmissibleVectorField u := h.1
 
