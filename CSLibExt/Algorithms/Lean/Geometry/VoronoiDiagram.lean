@@ -22,11 +22,18 @@ of the points with exactly that pair of nearest sites; an empty such set is not 
 closure gives the closed edge. Three or more nearest sites define a vertex, with no general
 position assumption.
 
+The open cell `voronoiCell sites i` of a site consists of the points strictly closer to it than
+to every other site, for any number of distinct sites. `closure_voronoiCell` shows that its
+closure is the set of points at least as close to the site as to every site, so for at least
+two sites the closures of the open cells are the closed cells
+(`closure_voronoiCell_eq_voronoiDiagram`).
+
 ## References
 
 * David M. Mount, *CMSC 754: Computational Geometry*, University of Maryland, Spring 2020,
   Lecture 11, pp. 67–69, especially Figs. 58 and 60. The notes use strict cells and take their
-  closures for the diagram; here the cells themselves are closed.
+  closures for the diagram; here the cells themselves are closed, and
+  `closure_voronoiCell_eq_voronoiDiagram` relates the two.
 -/
 
 public section
@@ -190,6 +197,68 @@ theorem iUnion_voronoiDiagram : ⋃ i, voronoiDiagram sites hn i = univ := by
   intro q
   obtain ⟨i, hi⟩ := Finite.exists_min (fun j => dist q (sites j))
   exact mem_iUnion.mpr ⟨i, mem_voronoiDiagram_iff.mpr hi⟩
+
+/-- **Open Voronoi cells of a planar point set.** Let `sites` index `n` distinct sites in the
+Euclidean plane. The open cell of `i` is the set `{q | dist q (sites i) < dist q (sites j) for
+every j ≠ i}` of the points strictly closer to `sites i` than to every other site.
+
+Source: David M. Mount, *CMSC 754: Computational Geometry*, University of Maryland, Spring 2020,
+Lecture 11, p. 67, the Voronoi cell `V_P(p_i)` in `ℝ^d`, here for `d = 2`; the notes take the
+closures of these cells for the Voronoi diagram `Vor(P)`. -/
+def voronoiCell (sites : Fin n ↪ Plane) (i : Fin n) : Set Plane :=
+  {q | ∀ j, j ≠ i → dist q (sites i) < dist q (sites j)}
+
+/-- For `n` distinct planar sites, a point lies in the open cell of `i` exactly when it is
+strictly closer to `sites i` than to every other site.
+
+Source: David M. Mount, *CMSC 754: Computational Geometry*, University of Maryland, Spring 2020,
+Lecture 11, p. 67, the definition of the Voronoi cell `V_P(p_i)`. -/
+theorem mem_voronoiCell_iff : q ∈ voronoiCell sites i ↔
+    ∀ j, j ≠ i → dist q (sites i) < dist q (sites j) := Iff.rfl
+
+/-- **Closure of an open Voronoi cell.** For `n` distinct planar sites, the closure of the open
+cell of `i` is the set `{q | dist q (sites i) ≤ dist q (sites j) for every j}` of the points at
+least as close to `sites i` as to every site.
+
+Source: derived here. David M. Mount, *CMSC 754: Computational Geometry*, University of
+Maryland, Spring 2020, Lecture 11, p. 67, takes the closures of the cells for the Voronoi
+diagram. -/
+theorem closure_voronoiCell :
+    closure (voronoiCell sites i) = {q | ∀ j, dist q (sites i) ≤ dist q (sites j)} := by
+  apply Subset.antisymm
+  · refine closure_minimal (fun x hx => ?_) ?_
+    · rw [mem_ofPred_eq]
+      intro j
+      by_cases hji : j = i
+      · rw [hji]
+      · exact (mem_voronoiCell_iff.mp hx j hji).le
+    · rw [ofPred_forall]
+      exact isClosed_iInter fun _ => isClosed_le (continuous_id.dist continuous_const)
+        (continuous_id.dist continuous_const)
+  · intro q hq
+    rw [mem_ofPred_eq] at hq
+    have hseg : openSegment ℝ q (sites i) ⊆ voronoiCell sites i := by
+      rw [openSegment_subset_iff]
+      intro a b ha hb hab
+      refine mem_voronoiCell_iff.mpr fun j hji => ?_
+      rw [dist_lt_iff_inner_lt, inner_add_right, real_inner_smul_right, real_inner_smul_right]
+      have hqj := (dist_le_iff_inner_le q (sites i) (sites j)).mp (hq j)
+      have hij := (dist_lt_iff_inner_lt (sites i) (sites i) (sites j)).mp (by
+        rw [dist_self]
+        exact dist_pos.mpr (sites.injective.ne hji).symm)
+      nlinarith [mul_le_mul_of_nonneg_left hqj ha.le, mul_lt_mul_of_pos_left hij hb]
+    exact closure_mono hseg (segment_subset_closure_openSegment (left_mem_segment ℝ q (sites i)))
+
+/-- **The Voronoi diagram from the open cells.** For `n ≥ 2` distinct planar sites, the closure
+of the open cell of each `i` is its closed cell `{q | dist q (sites i) ≤ dist q (sites j) for
+every j}`, so the family of closed cells is the family of the closures of the open cells.
+
+Source: derived here. David M. Mount, *CMSC 754: Computational Geometry*, University of
+Maryland, Spring 2020, Lecture 11, p. 67, defines the Voronoi diagram `Vor(P)` from the
+closures of the cells. -/
+theorem closure_voronoiCell_eq_voronoiDiagram (hn : 2 ≤ n) :
+    closure (voronoiCell sites i) = voronoiDiagram sites hn i :=
+  closure_voronoiCell
 
 /- The same strict inequalities describe the open part of the edge in its bisector. -/
 private theorem voronoiEdge_eq_inter (hij : i ≠ j) :
