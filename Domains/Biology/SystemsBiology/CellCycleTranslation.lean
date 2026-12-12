@@ -10,7 +10,7 @@ module
 public import Domains.Biology.SystemsBiology.PoissonMRNACellCycle
 public import MathlibExt.Probability.Distributions.CompoundCountLaw
 public import Mathlib.Probability.Distributions.Exponential
-import Mathlib.MeasureTheory.Constructions.UnitInterval
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
 import Mathlib.Probability.Kernel.Composition.Prod
 
 /-!
@@ -54,7 +54,7 @@ instance (k : ℝ≥0) : IsMarkovKernel (translationMark k) := by
   constructor
   intro v
   change IsProbabilityMeasure (if _ then _ else _)
-  split <;> apply Measure.isProbabilityMeasure_map <;> fun_prop
+  split <;> infer_instance
 
 /-- For a cycle with degradation rate `σ > 0` and translation rate `k ≥ 0`, the packet from one
 mRNA of age `t ≥ 0` is obtained by first drawing its lifetime `L ~ Exp(σ)` and then drawing
@@ -72,7 +72,8 @@ has strictly positive rate and the conditional translation count is Poisson.
 Sources: normalization of exponential and Poisson laws. -/
 instance (c : SystemsBiology.ReplicatingCellCycle) (k : ℝ≥0) :
     IsMarkovKernel (transcriptKernel c k) := by
-  let := isProbabilityMeasure_expMeasure (by exact_mod_cast c.degradation_pos : 0 < (c.degradation : ℝ))
+  let := isProbabilityMeasure_expMeasure
+    (by exact_mod_cast c.degradation_pos : 0 < (c.degradation : ℝ))
   unfold transcriptKernel
   infer_instance
 
@@ -92,8 +93,6 @@ probability measure for a cycle with positive degradation rate.
 Sources: composition of a probability law with a Markov kernel. -/
 instance (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ≥0) :
     IsProbabilityMeasure (c.immigrantMarkLaw k t) := by
-  let := Measure.isProbabilityMeasure_map (μ := (volume : Measure I))
-    (show AEMeasurable (fun u : I => t * unitInterval.toNNReal u) volume by fun_prop)
   unfold immigrantMarkLaw
   infer_instance
 

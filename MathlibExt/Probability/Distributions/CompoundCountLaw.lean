@@ -122,6 +122,57 @@ theorem convolution {E : Type*} [AddMonoid E] [MeasurableSpace E] [DiscreteMeasu
   have hh : (f ∘ fun z : E × E => z.1 + z.2) = X + Y := by funext z; exact f.map_add _ _
   rwa [hh]
 
+/-- A square-integrable observable under a probability law has its actual expectation and
+variance as moment parameters.
+
+Sources: the raw second-moment identity for variance. -/
+theorem of_mem {E : Type*} [MeasurableSpace E] {μ : Measure E} [IsProbabilityMeasure μ]
+    {f : E → ℝ} (hf : MemLp f 2 μ) : HasCountMoments μ f μ[f] (variance f μ) := by
+  refine ⟨hf, rfl, ?_⟩
+  rw [variance_eq_sub hf, sub_add_cancel]
+  rfl
+
+/-- For a square-integrable observable in a probability law, its variance is exactly the second
+parameter of `HasCountMoments`.
+
+Sources: the raw second-moment identity for variance. -/
+theorem variance_eq {E : Type*} [MeasurableSpace E] {μ : Measure E} [IsProbabilityMeasure μ]
+    {f : E → ℝ} {a v : ℝ} (h : HasCountMoments μ f a v) : variance f μ = v := by
+  rw [variance_eq_sub h.mem, h.mean_eq]
+  change (∫ z, (f z) ^ 2 ∂μ) - a ^ 2 = v
+  rw [h.second_eq, add_sub_cancel_right]
+
+/-- Multiplying a square-integrable observable with mean `a` and variance `v` by `b` and adding
+`d` under a probability law gives mean `b a + d` and variance `b²v` for any real `b,d`.
+
+Sources: the affine transformation rules for expectation and variance. -/
+theorem affine {E : Type*} [MeasurableSpace E] {μ : Measure E} [IsProbabilityMeasure μ]
+    {f : E → ℝ} {a v : ℝ} (h : HasCountMoments μ f a v) (b d : ℝ) :
+    HasCountMoments μ (fun z => b * f z + d) (b * a + d) (b ^ 2 * v) := by
+  have hL : MemLp (fun z => b * f z + d) 2 μ := (h.mem.const_mul b).add (memLp_const d)
+  have hm : (∫ z, b * f z + d ∂μ) = b * a + d := by
+    rw [integral_add ((h.mem.integrable one_le_two).const_mul b) (integrable_const d),
+      integral_const_mul, h.mean_eq, integral_const]; simp
+  have hv : variance (fun z => b * f z + d) μ = b ^ 2 * v := by
+    rw [variance_add_const (h.mem.const_mul b).aestronglyMeasurable, variance_const_mul,
+      h.variance_eq]
+  simpa only [hm, hv] using of_mem hL
+
+/-- Law of total variance for a measurable observable in a Markov mixture of a probability law.
+If each conditional law has finite moments `(a x,v x)`, the conditional mean has moments `(m,w)`
+under the mixing law, and the conditional variance is integrable with integral `b`, then the
+mixture has mean `m` and variance `w+b`.
+
+Sources: iterated integration and the law of total variance. -/
+theorem totalVariance {E F : Type*} [MeasurableSpace E] [MeasurableSpace F] (μ : Measure E)
+    [IsProbabilityMeasure μ] (K : Kernel E F) [IsMarkovKernel K] {f : F → ℝ} (hf : Measurable f)
+    {a v : E → ℝ} {m w b : ℝ} (h : ∀ x, HasCountMoments (K x) f (a x) (v x))
+    (hm : HasCountMoments μ a m w) (hv : Integrable v μ) (hb : μ[v] = b) :
+    HasCountMoments (K ∘ₘ μ) f m (w + b) := by
+  apply mixture μ K hf h (hv.add hm.mem.integrable_sq) hm.mean_eq
+  rw [integral_add hv hm.mem.integrable_sq, hb, hm.second_eq]
+  ring
+
 end HasCountMoments
 
 /-- The distribution of a sum of `n` independent draws of law `μ` on an additive monoid:
