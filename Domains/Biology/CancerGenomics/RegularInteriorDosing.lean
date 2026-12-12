@@ -7,19 +7,68 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.ThreeRegimeDosing
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Topology.Order.LocalExtr
+import Mathlib.Tactic.Linarith
 
-/-! # Regular interior dosing arcs under Michaelis–Menten saturation -/
+/-!
+# Regular interior dosing arcs under Michaelis–Menten saturation
+
+Pointwise minimization with positive exposure weights and nonnegative dose bounds,
+strict interiority on each channel's open time interval, and continuity of the switching
+potentials imply negative potentials, the explicit square-root doses, stationarity,
+strictly positive second derivatives, and continuity of the doses.
+
+The private `interior_channel` identifies
+an admissible minimizer using `Real.isMinOn_saturating_iff`, excludes the boundary
+regimes by strict interiority, and applies `Real.saturatingArgmin_interior`.
+Continuity follows by composing `Real.continuous_saturatingArgmin` with each potential.
+
+## Main results
+
+* `regular_interior_dosing_arcs`
+  establishes these conclusions for chemotherapy and immunotherapy independently.
+
+Sources: Bereket Sitotaw Kidane, Md Samiul Haque Motayed, and Shuo Wang,
+"Optimal chemo–immunotherapy scheduling: A hybrid QPSO–SQP approach with
+Michaelis–Menten pharmacodynamics", Discrete and Continuous Dynamical Systems - B
+38 (2026), 280–302, https://doi.org/10.3934/dcdsb.2026072;
+arXiv:2609.11213, https://doi.org/10.48550/arXiv.2609.11213,
+Section 3 ("Implications for optimal-control structure" and "Structural contrast:
+control-affine vs. saturating pharmacodynamics"). Locators refer to the arXiv version.
+-/
 
 @[expose] public section
 
-namespace WantedExt.Biology.RegularInteriorDosingWanted
+namespace Domains.Biology.CancerGenomics.RegularInteriorDosing
 
 open Domains.Biology.CancerGenomics.ThreeRegimeDosing
+
+private theorem interior_channel (a φ m w : ℝ) (ha : 0 < a) (hm : 0 ≤ m)
+    (hmin : IsMinOn (channelObjective a φ) (Set.Icc 0 m) w)
+    (hw : w ∈ Set.Ioo 0 m) :
+    w = Real.saturatingArgmin a φ m ∧ φ < 0 ∧
+      w = -1 + Real.sqrt (-φ / a) ∧
+      HasDerivAt (channelObjective a φ) 0 w ∧
+      0 < deriv (deriv (channelObjective a φ)) w := by
+  have hf : channelObjective a φ = fun u ↦ a * u + φ * (u / (1 + u)) := by
+    funext u
+    simp only [channelObjective, mul_div_assoc]
+  rw [hf] at hmin ⊢
+  have heq : w = Real.saturatingArgmin a φ m :=
+    (Real.isMinOn_saturating_iff ha hm ⟨hw.1.le, hw.2.le⟩).mp hmin
+  have h₂ : φ < -a := lt_of_not_ge fun h ↦
+    (ne_of_gt hw.1) (heq.trans (Real.saturatingArgmin_of_neg_le h))
+  have h₁ : -a * (1 + m) ^ 2 < φ := lt_of_not_ge fun h ↦
+    (ne_of_lt hw.2) (heq.trans (Real.saturatingArgmin_of_le ha hm h))
+  obtain ⟨hformula, _, hderiv, hsecond⟩ := Real.saturatingArgmin_interior ha hm h₁ h₂
+  rw [← heq] at hformula hderiv
+  have hd := Real.hasDerivAt_saturating a φ (u := w) (by linarith [hw.1])
+  refine ⟨heq, h₂.trans (neg_lt_zero.mpr ha), hformula, ?_, ?_⟩
+  · simpa only [hderiv] using hd.differentiableAt.hasDerivAt
+  · exact hsecond w (by linarith [hw.1])
 
 /-- Regular interior dosing arcs for chemotherapy and immunotherapy with
 Michaelis–Menten saturation. In the model of
@@ -46,7 +95,7 @@ Michaelis–Menten pharmacodynamics", Discrete and Continuous Dynamical Systems 
 arXiv:2609.11213, https://doi.org/10.48550/arXiv.2609.11213,
 Section 3 ("Implications for optimal-control structure" and "Structural contrast:
 control-affine vs. saturating pharmacodynamics"). Locators refer to the arXiv version. -/
-public theorem_wanted regular_interior_dosing_arcs
+public theorem regular_interior_dosing_arcs
     (A B uMax vMax : ℝ)
     (hA : 0 < A) (hB : 0 < B) (huMax : 0 ≤ uMax) (hvMax : 0 ≤ vMax)
     (Φu Φv uStar vStar : ℝ → ℝ)
@@ -71,5 +120,15 @@ public theorem_wanted regular_interior_dosing_arcs
       0 < deriv (deriv (channelObjective B (Φv t))) (vStar t)) ∧
     ContinuousOn uStar (Set.Ioo ut1 ut2) ∧
     ContinuousOn vStar (Set.Ioo vt1 vt2)
+    := by
+  have huFacts := fun t ht ↦ interior_channel A (Φu t) uMax (uStar t)
+    hA huMax (hu t ht).1 (hu t ht).2
+  have hvFacts := fun t ht ↦ interior_channel B (Φv t) vMax (vStar t)
+    hB hvMax (hv t ht).1 (hv t ht).2
+  refine ⟨fun t ht ↦ (huFacts t ht).2, fun t ht ↦ (hvFacts t ht).2, ?_, ?_⟩
+  · exact ((Real.continuous_saturatingArgmin hA huMax).comp_continuousOn hΦu).congr
+      fun t ht ↦ (huFacts t ht).1
+  · exact ((Real.continuous_saturatingArgmin hB hvMax).comp_continuousOn hΦv).congr
+      fun t ht ↦ (hvFacts t ht).1
 
-end WantedExt.Biology.RegularInteriorDosingWanted
+end Domains.Biology.CancerGenomics.RegularInteriorDosing
