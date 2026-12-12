@@ -38,7 +38,7 @@ private lemma ends : frame 0 = frame 1 := by
   simp [frame, max_eq_right (neg_nonpos.mpr cutoff_pos.le), back,
     div_nonneg cutoff_pos.le (sub_pos.mpr cutoff_lt_one).le]
 
-private def bend : C(Turns, ℝ × ℝ) :=
+private def bend : C(UnitAddCircle, ℝ × ℝ) :=
   ⟨AddCircle.liftIoc 1 0 frame, AddCircle.liftIoc_zero_continuous ends (by
     apply Continuous.continuousOn; unfold frame back; fun_prop)⟩
 

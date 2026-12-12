@@ -32,7 +32,7 @@ example : planar (param foot) = (0, -1) ∧ planar (param topEnd) = (0, 1) ∧
   have e := planar_vertical topEnd (by norm_num [topEnd])
   refine ⟨f.trans (Prod.ext rfl (by norm_num [foot])),
     e.trans (Prod.ext rfl (by norm_num [topEnd])), ?_, ?_, ?_⟩
-  · change ((min (1 : ℝ) 1 : ℝ) : Turns) = ((min (3 : ℝ) 1 : ℝ) : Turns); norm_num
+  · change ((min (1 : ℝ) 1 : ℝ) : UnitAddCircle) = ((min (3 : ℝ) 1 : ℝ) : UnitAddCircle); norm_num
   · intro h; have h' := congrArg Subtype.val (param_injective h)
     norm_num [foot, topEnd] at h'
   · have h := planar_graph tip le_rfl
@@ -53,8 +53,8 @@ example (p : Path (param tip) (param topEnd)) : ∃ t : I, p t = param foot := b
 -- All loops contract, but even the negatively wound triple of the angular map
 -- has no continuous real representative. The zero multiple, in contrast, does.
 example (w : Space) : Subsingleton (FundamentalGroup Space w) ∧
-    (¬ ∃ L : C(Space, ℝ), ∀ x, (L x : Turns) = (-3 : ℤ) • projection x) ∧
-    (∃ L : C(Space, ℝ), ∀ x, (L x : Turns) = (0 : ℤ) • projection x) := by
+    (¬ ∃ L : C(Space, ℝ), ∀ x, (L x : UnitAddCircle) = (-3 : ℤ) • projection x) ∧
+    (∃ L : C(Space, ℝ), ∀ x, (L x : UnitAddCircle) = (0 : ℤ) • projection x) := by
   let : SimplyConnectedSpace Space := simplyConnected
   exact ⟨inferInstance, fun h => (by decide : (-3 : ℤ) ≠ 0) ((lift_iff _).1 h), (lift_iff _).2 rfl⟩
 

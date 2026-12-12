@@ -86,19 +86,19 @@ private lemma cut_param (t : Parameter) : cutParam (param t) = t :=
 
 private lemma cut_continuous {A : Type*} [TopologicalSpace A] [PathConnectedSpace A]
     (f : C(A, Space)) (a : C(A, ℝ)) (i : A) (hi : a i ∈ Ioc 0 1)
-    (lift : ∀ j, (a j : Turns) = projection (f j)) : Continuous (cutParam ∘ f) := by
+    (lift : ∀ j, (a j : UnitAddCircle) = projection (f j)) : Continuous (cutParam ∘ f) := by
   let y : C(A, ℝ) := ⟨fun j => (f j).val.2, (continuous_subtype_val.comp f.continuous).snd⟩
-  have raw_mem (j : A) : ((a j : Turns), y j) ∈ range raw := by rw [lift]; exact (f j).2
+  have raw_mem (j : A) : ((a j : UnitAddCircle), y j) ∈ range raw := by rw [lift]; exact (f j).2
   have hy (j : A) : y j ∈ Icc (-1) 1 := by
     obtain ⟨t, e⟩ := raw_mem j
     rw [← show level t = y j from congrArg Prod.snd e]; exact level_mem t
-  have wave (x : ℝ) (j : A) (hx : 0 < x) (hc : x ≤ cutoff) (eq : (x : Turns) = a j) :
+  have wave (x : ℝ) (j : A) (hx : 0 < x) (hc : x ≤ cutoff) (eq : (x : UnitAddCircle) = a j) :
       y j = sin x⁻¹ := (height_of_angle ⟨hx, hc.trans_lt cutoff_lt_one⟩
         (by rw [eq]; exact raw_mem j)).trans (height_eq hc)
   have pos (j : A) : 0 < a j := barrier a y hy (fun k hk hc => wave _ k hk hc rfl) i j hi.1
   let b : C(A, ℝ) := ⟨fun j => a j - 1, a.continuous.sub continuous_const⟩
   have wb (k : A) (hp : 0 < b k) (hc : b k ≤ cutoff) : y k = sin (b k)⁻¹ := by
-    apply wave _ k hp hc; change ((a k - 1 : ℝ) : Turns) = a k
+    apply wave _ k hp hc; change ((a k - 1 : ℝ) : UnitAddCircle) = a k
     rw [AddCircle.coe_sub, AddCircle.coe_period, sub_zero]
   have cap (j : A) : a j ≤ 1 := by
     by_contra! hh; have bad := barrier b y hy wb j i (sub_pos.mpr hh)
@@ -131,7 +131,7 @@ theorem unique_path {t u : Parameter} (p : Path (param t) (param u)) :
     ⟨0, by norm_num⟩
   let f := p.toContinuousMap
   let ang := projection.comp f
-  have e : ang 0 = (angle t : Turns) := congrArg projection p.source
+  have e : ang 0 = (angle t : UnitAddCircle) := congrArg projection p.source
   let a := turnCover.liftPath ang (angle t) e
   have ha := turnCover.liftPath_zero ang (angle t) e
   have c := cut_continuous f a 0 (ha ▸ angle_mem t) (fun j =>

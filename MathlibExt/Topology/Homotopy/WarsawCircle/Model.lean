@@ -34,7 +34,6 @@ open scoped unitInterval
 
 namespace WarsawCircle
 
-abbrev Turns := AddCircle (1 : ℝ)
 abbrev Parameter := Ioc (0 : ℝ) 3
 
 /- Width of the oscillating part of one turn. -/
@@ -71,8 +70,8 @@ lemma level_mem (t : Parameter) : level t ∈ Icc (-1) 1 := by
   · rw [level_small t h]; exact sin_mem_Icc _
   · rw [level_large t h]; constructor <;> linarith [t.2.2]
 
-@[expose] def raw : C(Parameter, Turns × ℝ) where
-  toFun t := ((angle t : Turns), level t)
+@[expose] def raw : C(Parameter, UnitAddCircle × ℝ) where
+  toFun t := ((angle t : UnitAddCircle), level t)
   continuous_toFun := (QuotientAddGroup.continuous_mk.comp continuous_angle).prodMk continuous_level
 
 /-- **The Warsaw circle consists of an oscillating arc, a return arc, and its limiting segment.**
@@ -89,10 +88,10 @@ abbrev Space := ↥(range raw)
 
 @[expose] def param : C(Parameter, Space) := ⟨fun t => ⟨raw t, mem_range_self _⟩,
   raw.continuous.subtype_mk _⟩
-@[expose] def projection : C(Space, Turns) := ⟨fun w => w.val.1, continuous_subtype_val.fst⟩
+@[expose] def projection : C(Space, UnitAddCircle) := ⟨fun w => w.val.1, continuous_subtype_val.fst⟩
 lemma param_surjective : Surjective param := by rintro ⟨_, t, rfl⟩; exact ⟨t, rfl⟩
 private lemma angle_unique {x y : ℝ} (hx : x ∈ Ioc 0 1) (hy : y ∈ Ioc 0 1)
-    (e : (x : Turns) = y) : x = y :=
+    (e : (x : UnitAddCircle) = y) : x = y :=
   (AddCircle.coe_eq_coe_iff_of_mem_Ioc (a := 0) (by simpa using hx) (by simpa using hy)).mp e
 lemma parameter_formula (t : Parameter) : angle t + level t - height (angle t) = t.val := by
   rcases le_total t.val 1 with h | h
@@ -111,15 +110,15 @@ private lemma flat_ge (y : Icc (-1 : ℝ) 1) : 1 ≤ (flat y).val := by
   dsimp [flat]; linarith [y.2.1]
 private lemma raw_flat (y : Icc (-1 : ℝ) 1) : raw (flat y) = (0, y.val) := by
   apply Prod.ext
-  · change ((min _ 1 : ℝ) : Turns) = 0; rw [min_eq_right (flat_ge y), AddCircle.coe_period]
+  · change ((min _ 1 : ℝ) : UnitAddCircle) = 0; rw [min_eq_right (flat_ge y), AddCircle.coe_period]
   · change level _ = _; rw [level_large _ (flat_ge y)]; dsimp [flat]; ring
 
-theorem seam_iff (y : ℝ) : ((0 : Turns), y) ∈ range raw ↔ y ∈ Icc (-1) 1 := by
+theorem seam_iff (y : ℝ) : ((0 : UnitAddCircle), y) ∈ range raw ↔ y ∈ Icc (-1) 1 := by
   constructor
   · rintro ⟨t, e⟩; rw [← show level t = y from congrArg Prod.snd e]; exact level_mem t
   · intro h; exact ⟨flat ⟨y, h⟩, raw_flat _⟩
 
-lemma height_of_angle {x y : ℝ} (hx : x ∈ Ioo 0 1) (h : ((x : Turns), y) ∈ range raw) :
+lemma height_of_angle {x y : ℝ} (hx : x ∈ Ioo 0 1) (h : ((x : UnitAddCircle), y) ∈ range raw) :
     y = height x := by
   obtain ⟨t, ht⟩ := h
   have e := angle_unique (angle_mem t) ⟨hx.1, hx.2.le⟩ (congrArg Prod.fst ht)
@@ -138,16 +137,16 @@ Source: Posed as an exercise in A. Hatcher,
 §1.3, Exercise 7, p. 79, for the collapse of the limiting segment. -/
 theorem collapse_fibers : Surjective projection ∧
     (∀ a b, projection a = projection b → projection a ≠ 0 → a = b) ∧
-    ∀ y : ℝ, ((0 : Turns), y) ∈ range raw ↔ y ∈ Icc (-1) 1 := by
+    ∀ y : ℝ, ((0 : UnitAddCircle), y) ∈ range raw ↔ y ∈ Icc (-1) 1 := by
   constructor
   · intro q; let x := AddCircle.equivIoc (1 : ℝ) 0 q
     let t : Parameter := ⟨x.val, x.2.1, by linarith [x.2.2]⟩
-    exact ⟨param t, by change ((min x.val 1 : ℝ) : Turns) = q
+    exact ⟨param t, by change ((min x.val 1 : ℝ) : UnitAddCircle) = q
                        rw [min_eq_left (by simpa using x.2.2)]; exact AddCircle.coe_equivIoc⟩
   · refine ⟨?_, seam_iff⟩; rintro ⟨_, t, rfl⟩ ⟨_, u, rfl⟩ e hn
     have h := angle_unique (angle_mem t) (angle_mem u) e
     have lt : angle t < 1 := lt_of_le_of_ne (angle_mem t).2 (fun k => hn
-      ((congrArg (fun x : ℝ => (x : Turns)) k).trans (AddCircle.coe_period 1)))
+      ((congrArg (fun x : ℝ => (x : UnitAddCircle)) k).trans (AddCircle.coe_period 1)))
     apply Subtype.ext; apply Prod.ext e
     have v := height_of_angle ⟨(angle_mem u).1, h ▸ lt⟩ (mem_range_self u)
     exact (height_of_angle ⟨(angle_mem t).1, lt⟩ (mem_range_self t)).trans
@@ -155,8 +154,9 @@ theorem collapse_fibers : Surjective projection ∧
 
 private def boundedSine := TopologistsSineCurve.T ∩
   (Icc (0 : ℝ) cutoff ×ˢ Icc (-1 : ℝ) 1)
-private def wrap : C(ℝ × ℝ, Turns × ℝ) :=
-  ⟨fun p => ((p.1 : Turns), p.2), (QuotientAddGroup.continuous_mk.comp continuous_fst).prodMk
+private def wrap : C(ℝ × ℝ, UnitAddCircle × ℝ) :=
+  ⟨fun p => ((p.1 : UnitAddCircle), p.2),
+    (QuotientAddGroup.continuous_mk.comp continuous_fst).prodMk
     continuous_snd⟩
 private def tailParam : C(Icc cutoff 3, Parameter) :=
   ⟨fun u => ⟨u.val, cutoff_pos.trans_le u.2.1, u.2.2⟩, continuous_subtype_val.subtype_mk _⟩
@@ -171,13 +171,13 @@ private lemma decomposition : range raw = wrap '' boundedSine ∪ range (raw.com
       refine Or.inl ⟨(t.val, level t), ⟨Or.inl ⟨t.val, t.2.1, Prod.ext rfl eq.symm⟩,
         ⟨t.2.1.le, hc⟩, level_mem t⟩, ?_⟩
       refine Prod.ext ?_ rfl
-      change (t.val : Turns) = ((min t.val 1 : ℝ) : Turns); rw [min_eq_left ho]
+      change (t.val : UnitAddCircle) = ((min t.val 1 : ℝ) : UnitAddCircle); rw [min_eq_left ho]
   · rintro (⟨⟨x,y⟩, ⟨hz, ⟨hx,hy⟩⟩, rfl⟩ | ⟨t, rfl⟩)
     · rcases hz with ⟨u, hu, e⟩ | ⟨v, hv, e⟩
       · obtain rfl : u = x := congrArg Prod.fst e
         let t : Parameter := ⟨u, hu, by linarith [hx.2, cutoff_lt_one]⟩
         refine ⟨t, Prod.ext ?_ ?_⟩
-        · change ((min u 1 : ℝ) : Turns) = u; rw [min_eq_left (hx.2.trans cutoff_lt_one.le)]
+        · change ((min u 1 : ℝ) : UnitAddCircle) = u; rw [min_eq_left (hx.2.trans cutoff_lt_one.le)]
         · exact ((level_small t (hx.2.trans cutoff_lt_one.le)).trans (height_eq hx.2)).trans
             (congrArg Prod.snd e)
       · obtain rfl : (0 : ℝ) = x := congrArg Prod.fst e

@@ -38,7 +38,7 @@ private lemma angle_start : angle start = 1 := min_self _
 private lemma level_start : level start = -1 := by
   rw [level_large start (by rfl)]; norm_num [start]
 private lemma projection_base : projection base = 0 := by
-  change ((angle start : ℝ) : Turns) = 0; rw [angle_start, AddCircle.coe_period]
+  change ((angle start : ℝ) : UnitAddCircle) = 0; rw [angle_start, AddCircle.coe_period]
 
 private def bottom (n : ℕ) : Parameter :=
   ⟨min (TopologistsSineCurve.xSeq (-1) n) cutoff,
@@ -61,7 +61,8 @@ private lemma bottom_lim : Tendsto (fun n => angle (bottom n)) atTop (𝓝 0) :=
 private lemma seam_lim : Tendsto (fun n => param (bottom n)) atTop (𝓝 base) := by
   apply tendsto_subtype_rng.mpr; change Tendsto (fun n => raw (bottom n)) _ (𝓝 (raw start))
   apply Filter.Tendsto.prodMk_nhds
-  · change Tendsto (fun n => ((angle (bottom n) : ℝ) : Turns)) _ (𝓝 ((angle start : ℝ) : Turns))
+  · change Tendsto (fun n => ((angle (bottom n) : ℝ) : UnitAddCircle)) _
+      (𝓝 ((angle start : ℝ) : UnitAddCircle))
     rw [angle_start, AddCircle.coe_period]
     exact (AddCircle.continuous_mk' (1 : ℝ)).continuousAt.tendsto.comp bottom_lim
   · change Tendsto (fun n => level (bottom n)) _ (𝓝 (level start))
@@ -76,16 +77,17 @@ Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §1.3, Exercise 7, printed p. 79, for the quotient map. The obstruction for all nonzero
 integer multiples is derived here. -/
-theorem lift_iff (k : ℤ) : (∃ L : C(Space, ℝ), ∀ w, (L w : Turns) = k • projection w) ↔ k = 0 := by
+theorem lift_iff (k : ℤ) :
+    (∃ L : C(Space, ℝ), ∀ w, (L w : UnitAddCircle) = k • projection w) ↔ k = 0 := by
   refine ⟨?_, ?_⟩
   · rintro ⟨L, hL⟩
     let : ContractibleSpace Parameter := (convex_Ioc (𝕜 := ℝ) (0 : ℝ) 3).contractibleSpace
       ⟨1, by norm_num⟩
     let M : C(Parameter, ℝ) := ⟨fun t => k • (angle t - 1) + L base,
       ((continuous_angle.sub continuous_const).const_smul k).add continuous_const⟩
-    have eq0 : (L base : Turns) = 0 := by rw [hL, projection_base, smul_zero]
-    have eq (t : Parameter) : (L (param t) : Turns) = (M t : Turns) := by
-      change _ = ((k • (angle t - 1) + L base : ℝ) : Turns)
+    have eq0 : (L base : UnitAddCircle) = 0 := by rw [hL, projection_base, smul_zero]
+    have eq (t : Parameter) : (L (param t) : UnitAddCircle) = (M t : UnitAddCircle) := by
+      change _ = ((k • (angle t - 1) + L base : ℝ) : UnitAddCircle)
       rw [AddCircle.coe_add, AddCircle.coe_zsmul, AddCircle.coe_sub, AddCircle.coe_period,
         eq0, sub_zero, add_zero]; exact hL _
     have same : (L ∘ param) = M := (AddCircle.isCoveringMap_coe (1 : ℝ)).eq_of_comp_eq
@@ -108,9 +110,9 @@ Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §1.3, Exercise 7, printed p. 79. -/
 theorem lifting_counterexample : SimplyConnectedSpace Space ∧
-    (¬ ∃ L : C(Space, ℝ), ∀ w, (L w : Turns) = projection w) ∧
+    (¬ ∃ L : C(Space, ℝ), ∀ w, (L w : UnitAddCircle) = projection w) ∧
     ¬ LocallyPathConnectedSpace Space := by
-  have no : ¬ ∃ L : C(Space, ℝ), ∀ w, (L w : Turns) = projection w := by
+  have no : ¬ ∃ L : C(Space, ℝ), ∀ w, (L w : UnitAddCircle) = projection w := by
     intro h; exact one_ne_zero ((lift_iff 1).1 (by simpa using h))
   refine ⟨simplyConnected, no, fun h => ?_⟩
   let : SimplyConnectedSpace Space := simplyConnected
@@ -131,8 +133,9 @@ Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §1.3, Exercise 7, printed p. 79. -/
 theorem planar_counterexample : SimplyConnectedSpace (range planar) ∧
-    ∃ q : C(range planar, Turns), (∀ w : Space, q ⟨planar w, mem_range_self w⟩ = projection w) ∧
-      IsQuotientMap q ∧ ¬ ∃ L : C(range planar, ℝ), ∀ z, (L z : Turns) = q z := by
+    ∃ q : C(range planar, UnitAddCircle),
+      (∀ w : Space, q ⟨planar w, mem_range_self w⟩ = projection w) ∧
+      IsQuotientMap q ∧ ¬ ∃ L : C(range planar, ℝ), ∀ z, (L z : UnitAddCircle) = q z := by
   let q := projection.comp ⟨planeChart.symm, planeChart.symm.continuous⟩
   have he (w : Space) : q (planeChart w) = projection w :=
     congrArg projection (planeChart.symm_apply_apply w)
