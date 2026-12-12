@@ -10,10 +10,12 @@ After the rescaling $\tilde x=\sigma x$ with $\mu=\sigma^2$, this becomes $0=\De
 
 For $d=1$ and kernels with $\phi(0)>0$, $\nabla\phi\in C_b$ and a finite second moment, Berestycki–Nadin–Perthame–Ryzhik had shown the same conclusion without the a priori $C^2_b$ bound. The theorem extends it to all dimensions under integrability alone, at the cost of the bound $K$, on which $\sigma_0$ depends.
 
+*Formalization note.* The declaration states the theorem for the rescaled stationary equation and, equivalently, for $\mu$; it does not state that $\phi_\sigma \to \delta$ as $\sigma \to 0$, nor the earlier one-dimensional result of Berestycki, Nadin, Perthame and Ryzhik without the a priori $C^2_b$ bound.
+
 ## Expansion
 
 At $\sigma=0$ the equation is the local problem $\Delta u+u(1-u)=0$. Its only bounded nonnegative solutions on $\mathbb R^d$ are $0$ and $1$; the Kong–Shen / Berestycki–Hamel–Roques theorem (strictly decreasing per-capita growth rate $f(u)/u$) gives uniqueness of the positive solution with $\inf u>0$. The proof treats small $\sigma$ as a perturbation of this local problem. In polynomially weighted Sobolev spaces with weights $(1+|x|^2)^{-l}$, $l>\tfrac12$, the linearization at $u\equiv1$, $\mathcal L_1=\Delta-1$, is invertible with bounded inverse, so the implicit function theorem keeps $u\equiv1$ isolated. Near $u\equiv0$ the linearization $\Delta+1$ has only purely oscillatory bounded kernel elements (Hörmander's description of exponential solutions), and these are incompatible with nonnegativity, which excludes a branch bifurcating from $0$. For large nonlocality, nonconstant stationary patterns can appear, so the smallness of $\sigma$ is essential.
 
 ## Sources
 
-- Franz Achleitner, Christian Kuehn, "On Bounded Positive Stationary Solutions for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480v4 (2014), assumption (A), equations (3), (5) and (6), Theorem 2.1 (Theorem 1.1 there is the d = 1 result of Berestycki et al.); published in Nonlinear Anal. 112 (2015) 15–29, <https://doi.org/10.1016/j.na.2014.09.004>.
+- Franz Achleitner, Christian Kuehn, "On Bounded Positive Stationary Solutions for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480 (2013), equations (1.2)–(1.4), Theorem 1.1 (after Berestycki et al.), Theorems 2.1–2.2, Propositions 4.2 and 5.2–5.6, <https://doi.org/10.48550/arXiv.1307.3480>.
