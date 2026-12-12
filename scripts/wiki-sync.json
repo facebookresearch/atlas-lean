@@ -140461,6 +140461,7 @@
 "MathlibExt.Probability.Statistics.HC0Sandwich.hc0Meat_tendsto_ae": "a059899b03c57bcb",
 "MathlibExt.Probability.Statistics.HC0Sandwich.hc0Sandwich_matrix_tendsto_ae": "55ecb57d9d31dea8",
 "MathlibExt.Probability.Statistics.HC0Sandwich.hc0Sandwich_tendsto_ae": "36c8c2f3af905014",
+"MathlibExt.Probability.Statistics.HCR.pearson": "33b1649990b1901e",
 "MathlibExt.Probability.Statistics.HasLaw_tuple_of_iidLikelihood": "89f5f52be90dedb6",
 "MathlibExt.Probability.Statistics.HighDimensional.IsLassoEstimator": "3deb945f1bf967b6",
 "MathlibExt.Probability.Statistics.HighDimensional.IsLassoEstimator.tau_pos": "681bcf8a0e95e6b4",
