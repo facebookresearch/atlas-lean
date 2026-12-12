@@ -1,10 +1,17 @@
 # Simon's factorization forest theorem
 
-For every homomorphism from words to a finite monoid, the words can be factorized along the homomorphism into trees of bounded height.
+For every morphism from words to a finite monoid there is a bound on the height of factorization forests of all words.
 
-Let $\Gamma$ be a finite alphabet, $S$ a finite monoid and $\varphi \colon \Gamma^+ \to S$ a homomorphism. An element $e \in S$ is *idempotent* if $e e = e$. A *factorization forest* of $\varphi$ is a function $d$ that maps every word $w \in \Gamma^+$ with $|w| \ge 2$ to a factorization $d(w) = (w_1, \dots, w_n)$ of $w = w_1 \cdots w_n$ with $n \ge 2$ and $w_i \in \Gamma^+$, such that $n \ge 3$ implies that $\varphi(w_1) = \cdots = \varphi(w_n)$ is idempotent in $S$. The *height* of a word $w$ is $0$ if $|w| \le 1$, and $1 + \max \{h(w_1), \dots, h(w_n)\}$ if $d(w) = (w_1, \dots, w_n)$, where $h$ denotes the height; it is the height of the factorization tree of $w$, the tree defined by the branching of $d$. The height of a factorization forest is the supremum of the heights of all words.
+Let $A$ be a finite alphabet, $S$ a finite monoid and $\alpha \colon A^* \to S$ a morphism. A word $w \in A^*$ can be split by two rules:
 
-**Theorem (Simon).** For every finite monoid $S$, every homomorphism $\varphi \colon \Gamma^+ \to S$ has a factorization forest of finite height, bounded in terms of $|S|$ alone.
+- the *binary rule*: $w = w_1 \cdot w_2$ with $w_1, w_2 \in A^*$;
+- the *idempotent rule*: $w = w_1 \cdot w_2 \cdots w_k$ with $\alpha(w_1) = \cdots = \alpha(w_k) = e$ for some $e \in S$ with $e e = e$.
+
+An *$\alpha$-factorization forest* for a word $w \in A^*$ is an unranked tree in which each leaf is labeled by a single letter or the empty word, each non-leaf node corresponds to an application of the binary rule or of the idempotent rule to the word of the node, and the rule at the root gives $w$. Its height is counted so that a single leaf has height $1$.
+
+**Theorem (Simon).** For every morphism $\alpha \colon A^* \to S$ into a finite monoid there is a bound $K \in \mathbb{N}$ such that all words $w \in A^*$ have an $\alpha$-factorization forest of height at most $K$.
+
+**Remarks.** The source's claims beyond the statement above. Section 1, "Proof of the theorem": "The proof is self-contained. Implicitly it uses Green's relations, but these are not explicitly named."
 
 ## Depends on
 
@@ -18,11 +25,7 @@ None.
 - [Green's relation $\mathcal{H}$](../syntactic-monoids/green-s-relations/greens-h.md)
 - [The $\mathcal{H}$-class of an idempotent of a finite semigroup is a group](../syntactic-monoids/green-s-relations/greens-h-class-idempotent-is-group.md)
 
-## Expansion
-
-The page records the statement; it has no settling proof source with a theorem number yet. The theorem is due to I. Simon, "Factorization forests of finite height", *Theoretical Computer Science* 72(1), 1990, 65–94 (not opened here; the LICS paper below cites M. Bojańczyk, "Factorization forests", *Developments in Language Theory* 2009, LNCS 5583, 1–17, Theorem 1, for the theorem). A good expansion reads one refereed proof, for instance M. Kufleitner, "The height of factorization forests", *Mathematical Foundations of Computer Science* 2008, LNCS 5162, 443–454, or J. Chalopin and H. Leung, "On factorization forests of finite height", *Theoretical Computer Science* 310(1–3), 2004, 489–499 (neither opened here), cites its theorem number, and records what its proof uses. The proof read in the preprint below uses Green's relations of finite semigroups and basic results about them, as listed under "Proof depends on"; Simon's first proof, according to the preprint, also uses graph colorings and a decomposition technique inspired by the Rees–Suschkewitsch theorem.
-
 ## Sources
 
-- M. Kufleitner, "A proof of the factorization forest theorem", [arXiv:0710.5130v1](https://arxiv.org/abs/0710.5130v1), an unrefereed preprint read for the formulation (Section 2, "Factorization Forest Theorem (Simon)") and for the proof sketched above; it settles nothing here.
-- M. Bojańczyk, "On the growth rates of polyregular functions", LICS 2023, 1–13, [doi:10.1109/LICS56636.2023.10175808](https://doi.org/10.1109/LICS56636.2023.10175808); read in the author's version [arXiv:2212.11631v3](https://arxiv.org/abs/2212.11631v3), whose numbering is cited here: Section 2.2 and Appendix A, which use the theorem in a formulation with labeled factorization trees.
+- M. Bojańczyk, "Factorization forests", *Developments in Language Theory* 2009, LNCS 5583, 1–17, [doi:10.1007/978-3-642-02737-6_1](https://doi.org/10.1007/978-3-642-02737-6_1); read in a copy of the survey: Theorem 1 (the Factorization Forest Theorem of Simon, with the binary and idempotent rules and the definition of an $\alpha$-factorization forest, the height convention following the description $X_1 = A \cup \{\varepsilon\}$ of the words of height $1$) and Section 1, "Proof of the theorem" (a self-contained proof based on one of M. Kufleitner, using ideals of finite monoids, $\mathcal{H}$-equivalence and the fact that an $\mathcal{H}$-class of an idempotent is a group).
+- I. Simon, "Factorization forests of finite height", *Theoretical Computer Science* 72(1), 1990, 65–94, the original proof of the theorem, cited by the survey and not opened here.
