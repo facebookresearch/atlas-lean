@@ -11,6 +11,9 @@ module
 public import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -166,7 +169,8 @@ private lemma first_b (h : Stationary l t ψ θ μ p u b) :
 
 private lemma sum_current (h : Stationary l t ψ θ μ p u b) :
     HasSum (current l μ u) (l * p - μ * ∑' n : ℕ, (n : ℝ) * u n) := by
-  simpa [current, mul_assoc] using (h.mass.1.mul_left l).sub ((first_u h).mul_left μ)
+  exact ((h.mass.1.mul_left l).sub ((first_u h).mul_left μ)).congr_fun
+    (fun n => by simp only [current, mul_assoc])
 
 /-- In a normalized stationary law with `l, ψ, θ, μ > 0` and `t ≥ 0`, the release flux
 `θ (1-p)` equals the binding flux `ψ E[N 1_U]`, with `N` the total count and `p = P(U)`.
@@ -178,8 +182,9 @@ theorem switching_balance (h : Stationary l t ψ θ μ p u b) :
   have hz : HasSum (fun n => current l μ u (n + 1) - current l μ u n) 0 := by
     simpa using (shifted hs (current_zero h)).sub hs
   have hsw := ((shifted h.mass.2 h.bound_zero).mul_left θ).sub ((first_u h).mul_left ψ)
-  have eqs := (hz.congr_fun (fun n => (current_step h n).trans (by ring))).unique hsw
-  linarith
+  have hz' : HasSum (fun n : ℕ => θ * b (n + 1) - ψ * ((n + 1 : ℝ) * u (n + 1))) 0 :=
+    hz.congr_fun fun n => by rw [current_step h n, mul_assoc]
+  linarith only [hz'.unique hsw]
 
 /-- In a normalized stationary law with `l, ψ, θ, μ > 0` and `t ≥ 0`, the mean total count
 is `(1-p)(1+t/μ) + p l/μ`, and its unbound contribution is `(1-p)θ/ψ`, where `p = P(U)`.
@@ -192,7 +197,7 @@ theorem first_moments (h : Stationary l t ψ θ μ p u b) :
   have hu := first_u h
   have hb := first_b h
   have hx := (hu.add (hb.sub (shifted h.mass.2 h.bound_zero))).mul_left μ
-  have heq := (hx.congr_fun (fun n => show _ = l * u n + t * b n by
+  have heq := (hx.congr_fun (fun n => show l * u n + t * b n = _ by
     linarith only [level_balance h n])).unique ((h.mass.1.mul_left l).add (h.mass.2.mul_left t))
   have su := (moments_summable h 1).1
   have sb := (moments_summable h 1).2
@@ -222,5 +227,134 @@ theorem mean_bounds (h : Stationary l t ψ θ μ p u b) :
   · field_simp [hm.ne']
     nlinarith only [mul_nonneg hp (sub_nonneg.mpr (le_max_left l (t + μ))),
       mul_nonneg hb (sub_nonneg.mpr (le_max_right l (t + μ)))]
+
+-- The current around successive rectangles in the two-row state diagram satisfies a
+-- tridiagonal equation. Its forcing has the sign of the production-rate difference.
+private theorem current_rec (h : Stationary l t ψ θ μ p u b) (n : ℕ) :
+    let J := current l μ u
+    μ * (n + 1 : ℝ) * (J (n + 2) - J (n + 1)) =
+      (θ + ψ * (n + 1 : ℝ)) * J (n + 1) + t * (J (n + 1) - J n) -
+        ψ * (n + 1 : ℝ) * (l - t) * u (n + 1) := by
+  dsimp only
+  have ha := current_step h (n + 1)
+  have hb := current_bound h (n + 1)
+  have hc : current l μ u (n + 1) = l * u (n + 1) - μ * ((n + 1 : ℝ) + 1) * u (n + 2) := by
+    simp only [current, Nat.cast_add, Nat.cast_one]
+  push_cast at ha hb
+  linear_combination μ * (n + 1 : ℝ) * ha - t * current_step h n - θ * hb - ψ * (n + 1 : ℝ) * hc
+
+private theorem signed_current_nonneg (h : Stationary l t ψ θ μ p u b) (e : ℝ)
+    (he : 0 ≤ e * (l - t)) (k : ℕ) : 0 ≤ e * current l μ u k := by
+  let J := fun n => e * current l μ u n
+  change 0 ≤ J k
+  by_contra! hk
+  have hz : Tendsto J atTop (𝓝 0) := by
+    simpa [J] using ((sum_current h).summable.mul_left e).tendsto_atTop_zero
+  obtain ⟨K, hK⟩ := eventually_atTop.1 ((tendsto_order.1 hz).1 _ hk)
+  let S := Finset.range (max K k + 1)
+  have hks : k ∈ S := Finset.mem_range.mpr (Nat.lt_succ_of_le (le_max_right _ _))
+  obtain ⟨m, _, hmin⟩ := Finset.exists_max_image S (fun n => -J n) ⟨k, hks⟩
+  have hmk : J m ≤ J k := neg_le_neg_iff.mp (hmin k hks)
+  have hglobal (q : ℕ) : J m ≤ J q := by
+    by_cases hq : q ∈ S
+    · exact neg_le_neg_iff.mp (hmin q hq)
+    · have hq' : ¬ q < max K k + 1 := fun hq' => hq (Finset.mem_range.2 hq')
+      exact hmk.trans (hK q (by omega)).le
+  have hneg := hmk.trans_lt hk
+  cases m with
+  | zero => simpa [J, current_zero h] using hneg
+  | succ n =>
+    obtain ⟨_, ht, hψ, hθ, hm⟩ := h.rates
+    have hrec : μ * (n + 1 : ℝ) * (J (n + 2) - J (n + 1)) =
+        (θ + ψ * (n + 1 : ℝ)) * J (n + 1) + t * (J (n + 1) - J n) -
+          ψ * (n + 1 : ℝ) * (e * (l - t)) * u (n + 1) := by
+      dsimp only [J]
+      linear_combination e * current_rec h n
+    have h1 := mul_nonneg (show 0 ≤ μ * (n + 1 : ℝ) by positivity)
+      (sub_nonneg.mpr (hglobal (n + 2)))
+    have h2 := mul_neg_of_pos_of_neg (show 0 < θ + ψ * (n + 1 : ℝ) by positivity) hneg
+    have h3 := mul_nonpos_of_nonneg_of_nonpos ht (sub_nonpos.mpr (hglobal n))
+    have h4 := mul_nonneg (mul_nonneg (show 0 ≤ ψ * (n + 1 : ℝ) by positivity) he)
+      (h.nonneg (n + 1)).1
+    linarith only [h1, h2, h3, h4, hrec]
+
+private theorem signed_current_sum (h : Stationary l t ψ θ μ p u b) (e : ℝ)
+    (he : 0 ≤ e * (l - t)) :
+    0 ≤ e * (l * p - μ * ∑' n : ℕ, (n : ℝ) * u n) ∧
+      e * (l * p - μ * ∑' n : ℕ, (n : ℝ) * u n) ≤ e * (l - t) * p := by
+  let J := fun n => e * current l μ u n
+  let d := e * (l - t)
+  let F := fun n : ℕ => μ * J (n + 1) - t / (n + 1 : ℝ) * J n
+  have hJ := signed_current_nonneg h e he
+  have hs : HasSum J _ := (sum_current h).mul_left e
+  have hz : J 0 = 0 := by simp [J, current_zero h]
+  obtain ⟨_, ht, hψ, hθ, hm⟩ := h.rates
+  refine ⟨hs.tsum_eq ▸ tsum_nonneg hJ, ?_⟩
+  have step (n : ℕ) : ψ * J (n + 1) ≤ ψ * d * u (n + 1) + F (n + 1) - F n := by
+    have hk : 0 < (n + 1 : ℝ) := by positivity
+    have hd : t / ((n + 1 : ℝ) + 1) ≤ t / (n + 1 : ℝ) :=
+      div_le_div_of_nonneg_left ht hk (by linarith)
+    have eqn : ψ * J (n + 1) + θ / (n + 1 : ℝ) * J (n + 1) + t / (n + 1 : ℝ) * J (n + 1) =
+        ψ * d * u (n + 1) + μ * (J (n + 2) - J (n + 1)) + t / (n + 1 : ℝ) * J n := by
+      dsimp only [J, d]
+      field_simp [hk.ne']
+      linear_combination -e * current_rec h n
+    dsimp only [F]
+    push_cast
+    linarith only [eqn, mul_nonneg (div_nonneg hθ.le hk.le) (hJ (n + 1)),
+      mul_le_mul_of_nonneg_right hd (hJ (n + 1))]
+  have prefix (m : ℕ) : ψ * (∑ n ∈ Finset.range m, J (n + 1)) ≤
+      ψ * d * (∑ n ∈ Finset.range m, u (n + 1)) + F m - F 0 := by
+    induction m with
+    | zero => simp
+    | succ m ih => simp only [Finset.sum_range_succ]; linarith only [ih, step m]
+  have endBound (m : ℕ) : F m - F 0 ≤ μ * J (m + 1) := by
+    dsimp only [F]
+    rw [hz, mul_zero, sub_zero]
+    linarith only [mul_nonneg (div_nonneg ht (by positivity : (0 : ℝ) ≤ m + 1)) (hJ m),
+      mul_nonneg hm.le (hJ 1)]
+  have hu := (hasSum_nat_add_iff' (f := u) 1).2 h.mass.1
+  simp only [Finset.range_one, Finset.sum_singleton] at hu
+  have hlim := (shifted hs hz).summable.tendsto_atTop_zero.const_mul μ
+  have hineq := le_of_tendsto_of_tendsto'
+    ((shifted hs hz).tendsto_sum_nat.const_mul ψ)
+    ((hu.tendsto_sum_nat.const_mul (ψ * d)).add hlim)
+    (fun m => (prefix m).trans (by linarith only [endBound m]))
+  simp only [mul_zero, add_zero] at hineq
+  have hup : ψ * d * (p - u 0) ≤ ψ * (d * p) := by
+    nlinarith only [mul_nonneg (mul_nonneg hψ.le he) (h.nonneg 0).1,
+      show d = e * (l - t) from rfl]
+  exact (le_of_mul_le_mul_left (hineq.trans hup) hψ)
+
+/-- Under the normalized stationary master equations with `l, ψ, θ, μ > 0` and `t ≥ 0`,
+  the unbound promoter probability `p` lies between `μθ/(μθ + max(l,t)ψ)` and
+  `μθ/(μθ + min(l,t)ψ)`. The bound includes zero production in the bound state.
+
+Sources: Martin Jansen, arXiv:1403.3265v1, Corollary 2.3, equation (2.17);
+proof by summing signed stationary currents derived here. -/
+theorem occupancy_bounds (h : Stationary l t ψ θ μ p u b) :
+    μ * θ / (μ * θ + max l t * ψ) ≤ p ∧ p ≤ μ * θ / (μ * θ + min l t * ψ) := by
+  obtain ⟨hl, ht, hψ, hθ, hm⟩ := h.rates
+  have hi : 0 < μ * θ + max l t * ψ :=
+    add_pos_of_pos_of_nonneg (mul_pos hm hθ) (mul_nonneg (le_max_of_le_right ht) hψ.le)
+  have lo : 0 < μ * θ + min l t * ψ :=
+    add_pos_of_pos_of_nonneg (mul_pos hm hθ) (mul_nonneg (le_min hl.le ht) hψ.le)
+  rw [div_le_iff₀ hi, le_div_iff₀ lo]
+  let x := ∑' n : ℕ, (n : ℝ) * u n
+  have hflux : θ * (1 - p) = ψ * x := switching_balance h
+  have hmean : min l t * p ≤ μ * x ∧ μ * x ≤ max l t * p := by
+    rcases le_total l t with hlt | htl
+    · rw [min_eq_left hlt, max_eq_right hlt]
+      have ⟨h1, h2⟩ := signed_current_sum h (-1) (by linarith)
+      change 0 ≤ -1 * (l * p - μ * x) at h1
+      change -1 * (l * p - μ * x) ≤ -1 * (l - t) * p at h2
+      constructor <;> linarith only [h1, h2]
+    · rw [min_eq_right htl, max_eq_left htl]
+      have ⟨h1, h2⟩ := signed_current_sum h 1 (by linarith)
+      change 0 ≤ 1 * (l * p - μ * x) at h1
+      change 1 * (l * p - μ * x) ≤ 1 * (l - t) * p at h2
+      constructor <;> linarith only [h1, h2]
+  constructor <;> nlinarith only [congrArg (μ * ·) hflux,
+    mul_le_mul_of_nonneg_right hmean.1 hψ.le, mul_le_mul_of_nonneg_right hmean.2 hψ.le]
 
 end SelfRegulatingGene
