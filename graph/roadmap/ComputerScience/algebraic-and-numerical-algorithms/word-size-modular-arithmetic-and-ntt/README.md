@@ -14,7 +14,7 @@ Reduction and multiplication modulo single-word moduli, and the fast number-theo
 
 ## Negacyclic transforms
 
-For a power of two $n$, a prime $p$ with $2n\mid p-1$, and an element $\omega$ of order $2n$ in $\mathbb F_p$, the roots of $X^n+1$ are the odd powers of $\omega$. As in [CRT packing of plaintext slots](../../cryptography/public-key/homomorphic-encryption/leveled-packed-fhe-bgv-and-bfv/crt-plaintext-slots.md), evaluation at those roots identifies the negacyclic ring with $n$ copies of the field. A coefficient twist makes these evaluations an ordinary length-$n$ transform; the inverse untwist returns the product to coefficient form.
+For a power of two $n$, a prime $p$ with $2n\mid p-1$, and an element $\omega$ of order $2n$ in $\mathbb F_p$, the roots of $X^n+1$ are the odd powers of $\omega$. As in [CRT packing of plaintext slots](../../cryptography/public-key/homomorphic-encryption/leveled-packed-fhe-bgv-and-bfv/crt-plaintext-slots.md), evaluation at those roots identifies the negacyclic ring with $n$ copies of the field. A coefficient twist makes these evaluations an ordinary length-$n$ transform. A normalized inverse length-$n$ transform followed by coefficient untwisting recovers the product coefficients.
 
 - [The number-theoretic transform over a prime field](prime-field-ntt.md)
 - [Orthogonality of powers of a finite-field root of unity](finite-field-root-orthogonality.md)
