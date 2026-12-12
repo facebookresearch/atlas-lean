@@ -14,3 +14,7 @@
 - [Loss of the mean of distinct positive τ₁, τ₂ is below the mean loss](effective-loss-lt-db-average.md)
 - [Two-patch loss for positive τ₁, τ₂ lies between the patch losses](effective-power-transmission-loss-betwee.md)
 - [Two-patch loss for distinct positive τ₁, τ₂ is below the mean loss](effective-power-transmission-loss-lt-db.md)
+
+## A wave crossing a stationary interface
+
+- [Energy fractions at a two-speed wave interface](energy-fractions-at-a-two-speed-wave-interface.md)
