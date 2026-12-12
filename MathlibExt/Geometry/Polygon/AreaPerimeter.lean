@@ -23,6 +23,8 @@ shoelace area we use the standard orientation of the complex plane.
 
 namespace Polygon
 
+attribute [local instance] Complex.finrank_real_complex_fact
+
 /-- The cyclic perimeter of a polygon in a pseudometric space is the sum of distances between
 successive vertices, including the closing edge. The empty sum is zero.
 
