@@ -50,19 +50,6 @@ public theorem_wanted singer_product_diffBasis (g q v : ℕ) (a : Fin (q + 1) �
       g ≤ subRepCount
         ((Finset.univ ×ˢ B).image fun ib : Fin (q + 1) × ℤ => a ib.1 + (q ^ 2 + q + 1) * ib.2) s
 
-/-- **Upper bound for sets with bounded difference multiplicities.** For natural numbers $g$ and
-$n$, let $\alpha_g(n)$ be the largest size of a set $A \subseteq \{1, \dots, n\}$ such that every
-nonzero integer $x$ is the difference $a - a'$ of at most $g$ ordered pairs
-$(a, a') \in A \times A$. If $g \ge 1$, then for every real $\varepsilon > 0$ we have
-$\alpha_g(n) \le (1 + \varepsilon)\sqrt{gn}$ for all sufficiently large $n$; that is,
-$\alpha_g(n) \le (1 + o(1))\sqrt{gn}$.
-
-Source: Eric Schmutz and Michael Tait, *Cardinalities of g-Difference Sets*, INTEGERS 25
-(2025), Article A77, Proposition 1 (`integers-2025-A77-prop-1`). -/
-public theorem_wanted boundedDiffSetNumber_le_one_add_mul_sqrt (g : ℕ) (hg : 0 < g) (ε : ℝ)
-    (hε : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, (boundedDiffSetNumber g n : ℝ) ≤ (1 + ε) * Real.sqrt (g * n)
-
 end
 
 end MetaMathlibExt

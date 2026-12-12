@@ -309,6 +309,23 @@ public theorem tendsto_boundedDiffSetNumber_div_sqrt (g : ℕ) (hg : 0 < g) :
     have hratio : 0 ≤ (boundedDiffSetNumber g n : ℝ) / Real.sqrt (g * n) := by positivity
     nlinarith [sq_nonneg (c - (boundedDiffSetNumber g n : ℝ) / Real.sqrt (g * n))]
 
+/-- **Upper bound for sets with bounded difference multiplicities.** For natural numbers $g$ and
+$n$, let $\alpha_g(n)$ be the largest size of a set $A \subseteq \{1, \dots, n\}$ such that every
+nonzero integer $x$ is the difference $a - a'$ of at most $g$ ordered pairs
+$(a, a') \in A \times A$. If $g \ge 1$, then for every real $\varepsilon > 0$ we have
+$\alpha_g(n) \le (1 + \varepsilon)\sqrt{gn}$ for all sufficiently large $n$; that is,
+$\alpha_g(n) \le (1 + o(1))\sqrt{gn}$.
+
+Source: Eric Schmutz and Michael Tait, *Cardinalities of g-Difference Sets*, INTEGERS 25
+(2025), Article A77, Proposition 1 (`integers-2025-A77-prop-1`). -/
+public theorem boundedDiffSetNumber_le_one_add_mul_sqrt (g : ℕ) (hg : 0 < g) (ε : ℝ)
+    (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, (boundedDiffSetNumber g n : ℝ) ≤ (1 + ε) * Real.sqrt (g * n) := by
+  filter_upwards [(tendsto_boundedDiffSetNumber_div_sqrt g hg).eventually
+    (gt_mem_nhds (by linarith : (1 : ℝ) < 1 + ε)), eventually_gt_atTop 0] with n hn hn0
+  have hsqrt : (0 : ℝ) < Real.sqrt (g * n) := by positivity
+  exact ((div_lt_iff₀ hsqrt).mp hn).le
+
 end
 
 end MetaMathlibExt
