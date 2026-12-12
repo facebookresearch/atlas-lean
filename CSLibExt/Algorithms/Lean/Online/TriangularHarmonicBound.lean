@@ -75,13 +75,13 @@ def arrival (π : Equiv.Perm (Fin n)) (k : ℕ) : List (Fin n) :=
 def triangular (π : Equiv.Perm (Fin n)) : List (List (Fin n)) :=
   (List.range n).map (arrival π)
 
-theorem mem_arrival {π : Equiv.Perm (Fin n)} {k : ℕ} {i : Fin n} :
+private theorem mem_arrival {π : Equiv.Perm (Fin n)} {k : ℕ} {i : Fin n} :
     i ∈ arrival π k ↔ k ≤ (π.symm i : ℕ) := by
   simp [arrival]
 
 -- The left vertices used after the first `k` arrivals.
 @[nolint docBlame]
-def usedAfter (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) : ℕ → List (Fin n)
+private def usedAfter (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) : ℕ → List (Fin n)
   | 0 => []
   | k + 1 =>
     match A.choose ((List.range k).map (arrival π)) (arrival π k) with
@@ -89,7 +89,7 @@ def usedAfter (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) : ℕ → List (Fi
         else usedAfter A π k
     | none => usedAfter A π k
 
-theorem usedAfter_succ_cases (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) (k : ℕ) :
+private theorem usedAfter_succ_cases (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) (k : ℕ) :
     usedAfter A π (k + 1) = usedAfter A π k ∨
       ∃ i, i ∈ arrival π k ∧ i ∉ usedAfter A π k ∧
         usedAfter A π (k + 1) = i :: usedAfter A π k := by
@@ -100,19 +100,20 @@ theorem usedAfter_succ_cases (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) (k 
     · exact Or.inl rfl
   · exact Or.inl rfl
 
-theorem subset_usedAfter_succ (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) (k : ℕ) :
+private theorem subset_usedAfter_succ (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) (k : ℕ) :
     usedAfter A π k ⊆ usedAfter A π (k + 1) := by
   rcases usedAfter_succ_cases A π k with h | ⟨i, -, -, h⟩
   · rw [h]
   · rw [h]; exact List.subset_cons_self _ _
 
-theorem usedAfter_mono (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k l : ℕ} (h : k ≤ l) :
+private theorem usedAfter_mono (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k l : ℕ}
+    (h : k ≤ l) :
     usedAfter A π k ⊆ usedAfter A π l := by
   induction h with
   | refl => exact List.Subset.refl _
   | step _ ih => exact List.Subset.trans ih (subset_usedAfter_succ A π _)
 
-theorem nodup_usedAfter (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
+private theorem nodup_usedAfter (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     ∀ k, (usedAfter A π k).Nodup
   | 0 => List.nodup_nil
   | k + 1 => by
@@ -120,7 +121,7 @@ theorem nodup_usedAfter (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     · rw [h]; exact nodup_usedAfter A π k
     · rw [h]; exact List.nodup_cons.2 ⟨hi, nodup_usedAfter A π k⟩
 
-theorem length_usedAfter_le (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
+private theorem length_usedAfter_le (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     ∀ k, (usedAfter A π k).length ≤ k
   | 0 => le_rfl
   | k + 1 => by
@@ -129,8 +130,9 @@ theorem length_usedAfter_le (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     · rw [h, List.length_cons]; exact Nat.succ_le_succ (length_usedAfter_le A π k)
 
 -- A vertex added at step `k` lies in arrival `k`.
-theorem mem_usedAfter_succ {A : OnlineMatcher n} {π : Equiv.Perm (Fin n)} {k : ℕ} {v : Fin n}
-    (h : v ∈ usedAfter A π (k + 1)) : v ∈ usedAfter A π k ∨ k ≤ (π.symm v : ℕ) := by
+private theorem mem_usedAfter_succ {A : OnlineMatcher n} {π : Equiv.Perm (Fin n)} {k : ℕ}
+    {v : Fin n} (h : v ∈ usedAfter A π (k + 1)) :
+    v ∈ usedAfter A π k ∨ k ≤ (π.symm v : ℕ) := by
   rcases usedAfter_succ_cases A π k with h' | ⟨i, hi, -, h'⟩
   · rw [h'] at h; exact Or.inl h
   · rw [h'] at h
@@ -139,7 +141,7 @@ theorem mem_usedAfter_succ {A : OnlineMatcher n} {π : Equiv.Perm (Fin n)} {k : 
     · exact Or.inl h
 
 -- Once arrivals stop listing `v`, its membership is settled.
-theorem mem_usedAfter_iff_of_le {A : OnlineMatcher n} {π : Equiv.Perm (Fin n)} {v : Fin n}
+private theorem mem_usedAfter_iff_of_le {A : OnlineMatcher n} {π : Equiv.Perm (Fin n)} {v : Fin n}
     {k : ℕ} (hk : (π.symm v : ℕ) + 1 ≤ k) :
     v ∈ usedAfter A π k ↔ v ∈ usedAfter A π ((π.symm v : ℕ) + 1) := by
   induction k, hk using Nat.le_induction with
@@ -150,7 +152,7 @@ theorem mem_usedAfter_iff_of_le {A : OnlineMatcher n} {π : Equiv.Perm (Fin n)} 
     · exact ih.1 h
     · omega
 
-theorem length_triangular (π : Equiv.Perm (Fin n)) : (triangular π).length = n := by
+private theorem length_triangular (π : Equiv.Perm (Fin n)) : (triangular π).length = n := by
   simp [triangular]
 
 -- Arrival `k` lists `π k`: the triangular instance has the perfect matching `k ↦ π k`.
@@ -163,7 +165,7 @@ theorem isPerfect_triangular (π : Equiv.Perm (Fin n)) : IsPerfect (triangular �
 
 -- Running the online matcher on the triangular instance uses exactly the vertices of
 -- `usedAfter A π n`.
-theorem matched_triangular (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
+private theorem matched_triangular (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     matched A [] [] (triangular π) = (usedAfter A π n).length := by
   suffices h : ∀ m k, k + m = n →
       matched A ((List.range k).map (arrival π)) (usedAfter A π k)
@@ -206,7 +208,7 @@ theorem matched_triangular (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
       exact ih'
 
 -- Arrival `l` depends only on the positions below `l`.
-theorem arrival_congr {π π' : Equiv.Perm (Fin n)} {l : ℕ}
+private theorem arrival_congr {π π' : Equiv.Perm (Fin n)} {l : ℕ}
     (h : ∀ j : Fin n, (j : ℕ) < l → π j = π' j) : arrival π l = arrival π' l := by
   unfold arrival
   congr 1
@@ -229,7 +231,7 @@ theorem arrival_congr {π π' : Equiv.Perm (Fin n)} {l : ℕ}
     simp [h1, this]
 
 -- The vertices used after `l ≤ k + 1` arrivals depend only on the positions below `k`.
-theorem usedAfter_congr (A : OnlineMatcher n) {π π' : Equiv.Perm (Fin n)} {k : ℕ}
+private theorem usedAfter_congr (A : OnlineMatcher n) {π π' : Equiv.Perm (Fin n)} {k : ℕ}
     (h : ∀ j : Fin n, (j : ℕ) < k → π j = π' j) :
     ∀ l ≤ k + 1, usedAfter A π l = usedAfter A π' l
   | 0, _ => rfl
@@ -243,20 +245,22 @@ theorem usedAfter_congr (A : OnlineMatcher n) {π π' : Equiv.Perm (Fin n)} {k :
 
 -- The positions below `k` whose vertex is not used by the end of their own arrival.
 @[nolint docBlame]
-def wastedBelow (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) (k : ℕ) : ℕ :=
+private def wastedBelow (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) (k : ℕ) : ℕ :=
   (univ.filter fun j : Fin n => (j : ℕ) < k ∧ π j ∉ usedAfter A π (j + 1)).card
 
-theorem wastedBelow_mono (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k l : ℕ} (h : k ≤ l) :
+private theorem wastedBelow_mono (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k l : ℕ}
+    (h : k ≤ l) :
     wastedBelow A π k ≤ wastedBelow A π l :=
   card_le_card fun j hj => by
     simp only [mem_filter, mem_univ, true_and] at hj ⊢
     exact ⟨by omega, hj.2⟩
 
-theorem wastedBelow_zero (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
+private theorem wastedBelow_zero (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     wastedBelow A π 0 = 0 := by
   simp [wastedBelow]
 
-theorem wastedBelow_succ (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k : ℕ} (hk : k < n) :
+private theorem wastedBelow_succ (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k : ℕ}
+    (hk : k < n) :
     wastedBelow A π (k + 1) = wastedBelow A π k +
       if π ⟨k, hk⟩ ∈ usedAfter A π (k + 1) then 0 else 1 := by
   unfold wastedBelow
@@ -292,7 +296,7 @@ theorem wastedBelow_succ (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k : �
     simp at h1
 
 -- Every position is either used, through its vertex, or wasted.
-theorem length_usedAfter_add_wastedBelow (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
+private theorem length_usedAfter_add_wastedBelow (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) :
     (usedAfter A π n).length + wastedBelow A π n = n := by
   rw [← List.toFinset_card_of_nodup (nodup_usedAfter A π n)]
   have h1 : (usedAfter A π n).toFinset.card =
@@ -314,10 +318,10 @@ theorem length_usedAfter_add_wastedBelow (A : OnlineMatcher n) (π : Equiv.Perm 
 
 -- The left vertices of position at least `k`.
 @[nolint docBlame]
-def laterVertices (π : Equiv.Perm (Fin n)) (k : ℕ) : Finset (Fin n) :=
+private def laterVertices (π : Equiv.Perm (Fin n)) (k : ℕ) : Finset (Fin n) :=
   univ.filter fun v => k ≤ (π.symm v : ℕ)
 
-theorem card_laterVertices (π : Equiv.Perm (Fin n)) {k : ℕ} (hk : k < n) :
+private theorem card_laterVertices (π : Equiv.Perm (Fin n)) {k : ℕ} (hk : k < n) :
     (laterVertices π k).card = n - k := by
   have : (laterVertices π k).card = (Ici (⟨k, hk⟩ : Fin n)).card := by
     symm
@@ -326,7 +330,7 @@ theorem card_laterVertices (π : Equiv.Perm (Fin n)) {k : ℕ} (hk : k < n) :
   rw [this, Fin.card_Ici]
 
 -- After arrival `k`, few of the later vertices are used.
-theorem le_card_laterVertices_sdiff (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k : ℕ}
+private theorem le_card_laterVertices_sdiff (A : OnlineMatcher n) (π : Equiv.Perm (Fin n)) {k : ℕ}
     (hk : k < n) : n - k ≤
       (laterVertices π k \ (usedAfter A π (k + 1)).toFinset).card + 1 + wastedBelow A π k := by
   set U := (usedAfter A π (k + 1)).toFinset with hU
@@ -362,7 +366,7 @@ theorem le_card_laterVertices_sdiff (A : OnlineMatcher n) (π : Equiv.Perm (Fin 
 
 -- Averaging over the permutations: for a set chosen from the positions below `k`, the vertex
 -- of position `k` lies outside it as often as any later vertex does.
-theorem card_mul_sum_notMem (k : ℕ) (hk : k < n) (F : Equiv.Perm (Fin n) → Finset (Fin n))
+private theorem card_mul_sum_notMem (k : ℕ) (hk : k < n) (F : Equiv.Perm (Fin n) → Finset (Fin n))
     (hF : ∀ π π' : Equiv.Perm (Fin n), (∀ j : Fin n, (j : ℕ) < k → π j = π' j) → F π = F π') :
     (n - k) * ∑ π : Equiv.Perm (Fin n), (if π ⟨k, hk⟩ ∈ F π then 0 else 1) =
       ∑ π : Equiv.Perm (Fin n), (laterVertices π k \ F π).card := by
@@ -396,12 +400,12 @@ theorem card_mul_sum_notMem (k : ℕ) (hk : k < n) (F : Equiv.Perm (Fin n) → F
   rw [sum_congr rfl fun π _ => h1 π, sum_comm, sum_congr rfl h2, sum_const, Fin.card_Ici]
   rfl
 
-theorem card_univ_perm : (univ : Finset (Equiv.Perm (Fin n))).card = n.factorial := by
+private theorem card_univ_perm : (univ : Finset (Equiv.Perm (Fin n))).card = n.factorial := by
   rw [card_univ, Fintype.card_perm, Fintype.card_fin]
 
 -- One more arrival: the total waste grows by at least the expected share of the later vertices
 -- left unused.
-theorem waste_step (A : OnlineMatcher n) {k : ℕ} (hk : k < n) :
+private theorem waste_step (A : OnlineMatcher n) {k : ℕ} (hk : k < n) :
     ((n - k - 1 : ℕ) : ℝ) * (∑ π : Equiv.Perm (Fin n), (wastedBelow A π k : ℝ) + n.factorial) ≤
       ((n - k : ℕ) : ℝ) * ∑ π : Equiv.Perm (Fin n), (wastedBelow A π (k + 1) : ℝ) := by
   set k' : Fin n := ⟨k, hk⟩
@@ -437,7 +441,7 @@ theorem waste_step (A : OnlineMatcher n) {k : ℕ} (hk : k < n) :
   nlinarith [hsym', hcnt]
 
 -- The total waste before arrival `k`, against the harmonic numbers.
-theorem waste_ge (A : OnlineMatcher n) : ∀ k ≤ n,
+private theorem waste_ge (A : OnlineMatcher n) : ∀ k ≤ n,
     (n.factorial : ℝ) * ((n - k : ℕ) : ℝ) * ((harmonic n : ℝ) - harmonic (n - k)) ≤
       ∑ π : Equiv.Perm (Fin n), (wastedBelow A π k : ℝ)
   | 0, _ => by simp [wastedBelow_zero]

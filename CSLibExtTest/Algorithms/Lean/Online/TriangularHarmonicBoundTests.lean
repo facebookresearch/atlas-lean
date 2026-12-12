@@ -17,7 +17,8 @@ import Mathlib.Tactic.NormNum
 With two offline vertices, the greedy matcher, which takes the free neighbour of smallest index,
 matches both arrivals on the identity instance and one arrival on the swapped instance, where its
 first choice is the only neighbour of the second arrival. Its average, `3 / 2`, equals the bound
-`2 - (H 2 - H 1)` at `s = 1`.
+`2 - (H 2 - H 1)` at `s = 1`. With three offline vertices its average, `13 / 6`, again equals the
+bound at `s = 1`.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.Online.TriangularHarmonicBound
@@ -49,5 +50,12 @@ example :
   simp only [Nat.cast_ofNat, Nat.cast_one, Nat.factorial] at h
   norm_num at h ⊢
   linarith
+
+-- With three offline vertices, greedy matches 13 arrivals over the six instances: its average,
+-- `13 / 6`, equals the bound `3 - (H 3 - H 1)` at `s = 1`.
+example : (∑ π : Equiv.Perm (Fin 3), matched greedyMatcher [] [] (triangular π)) = 13 := by decide
+
+example : (3 : ℝ) - 1 * ((harmonic 3 : ℝ) - harmonic 1) = 13 / 6 := by
+  norm_num [harmonic, Finset.sum_range_succ, Rat.cast_add, Rat.cast_inv, Rat.cast_one]
 
 end CSLibExtTest.Algorithms.Lean.Online.TriangularHarmonicBound
