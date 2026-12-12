@@ -6,6 +6,7 @@
 - [Cauchy–Riemann criterion for complex differentiability](differentiable-at-of-bar-deriv-eq-zero.md)
 - [Solving the ∂̄-equation for compactly supported C¹ data](exists-differentiable-bar-deriv-eq-of-ha.md)
 - [Hartogs extension theorem](hartogs-extension.md)
+- [Cutting off a holomorphic function gives compactly supported barred derivatives](cutting-off-a-holomorphic-function-gives-compactly-supported-barred-derivatives.md)
 - [Codim Two Locus](codim-two-locus.md)
 - [Mem codim Two Locus](mem-codim-two-locus.md)
 - [Is Closed codim Two Locus](is-closed-codim-two-locus.md)
