@@ -170,19 +170,22 @@ def MapsOrbitArcs (F G : Plane → Plane) (U V : Set Plane) (h : Plane → Plane
 
 /-- Local topological equivalence of families of planar vector fields: the family $F_r$ near
 $(r_0, z_0)$ is equivalent to the family $G_s$ near $(s_0, w_0)$ if a homeomorphism $\varphi$
-between open neighbourhoods of $r_0$ and $s_0$ with $\varphi(r_0) = s_0$, open neighbourhoods $U$
-of $z_0$ and $V$ of $w_0$, and for each parameter $r$ a homeomorphism $h_r$ from $U$ onto $V$
-(with $h_{r_0}(z_0) = w_0$) carry the orbits of $F_r$ in $U$ onto the orbits of
-$G_{\varphi(r)}$ in $V$, preserving the direction of time (Yu. A. Kuznetsov, *Elements of
-Applied Bifurcation Theory*, 3rd ed., Springer, 2004, Definition 2.8). -/
+between open neighbourhoods of $r_0$ and $s_0$ with $\varphi(r_0) = s_0$, an open neighbourhood
+$U$ of $z_0$, and for each parameter $r$ a homeomorphism $h_r$ from $U$ onto an open set
+$h_r(U)$ (with $h_{r_0}(z_0) = w_0$) carry the orbits of $F_r$ in $U$ onto the orbits of
+$G_{\varphi(r)}$ in $h_r(U)$, preserving the direction of time. The image neighbourhood $h_r(U)$
+moves with the parameter, as in Yu. A. Kuznetsov, *Elements of Applied Bifurcation Theory*,
+3rd ed., Springer, 2004, Definition 2.8; fixing the domain to one neighbourhood $U$ loses
+nothing, as an equivalence restricts to a smaller neighbourhood. -/
 def IsLocallyEquivalentFamily {P Q : Type*} [TopologicalSpace P] [TopologicalSpace Q]
     (F : P → Plane → Plane) (r₀ : P) (z₀ : Plane) (G : Q → Plane → Plane) (s₀ : Q)
     (w₀ : Plane) : Prop :=
   ∃ φ : OpenPartialHomeomorph P Q, r₀ ∈ φ.source ∧ φ r₀ = s₀ ∧
-    ∃ U V : Set Plane, IsOpen U ∧ IsOpen V ∧ z₀ ∈ U ∧ w₀ ∈ V ∧
+    ∃ U : Set Plane, IsOpen U ∧ z₀ ∈ U ∧
       ∀ r ∈ φ.source, ∃ h : OpenPartialHomeomorph Plane Plane,
-        h.source = U ∧ h.target = V ∧ (r = r₀ → h z₀ = w₀) ∧
-        MapsOrbitArcs (F r) (G (φ r)) U V h ∧ MapsOrbitArcs (G (φ r)) (F r) V U h.symm
+        h.source = U ∧ (r = r₀ → h z₀ = w₀) ∧
+        MapsOrbitArcs (F r) (G (φ r)) U h.target h ∧
+        MapsOrbitArcs (G (φ r)) (F r) h.target U h.symm
 
 /-- The normal form family of Dumortier, Roussarie and Sotomayor for the cusp of codimension 3,
 $$\dot x = y, \qquad \dot y = \mu_1 + \mu_2 y + \mu_3 xy + x^2 + \sigma x^3 y,$$
@@ -243,7 +246,10 @@ quadrant for $E_0 = (0, 0)$ and $\{I > 0, R \ge 0\}$ for an endemic equilibrium.
    $\dot x = y$, $\dot y = \mu_1 + \mu_2 y + \mu_3 xy + x^2 \pm x^3 y$ near $\mu = 0$ and the
    origin (a full unfolding of the degenerate Bogdanov–Takens singularity of codimension 3);
    and arbitrarily close to $(\mathcal R_0^*, A^*, p^*)$ there are parameters at which the
-   reduced system has two distinct limit cycles arbitrarily close to $E^*$.
+   reduced system has two distinct limit cycles arbitrarily close to $E^*$. This item concerns
+   the planar system for every $q > 0$; the point $(\mathcal R_0^*, A^*, p^*)$ also satisfies
+   $q\mathcal R_0 < A < (q+1)\mathcal R_0$, and so comes from SIRS parameters, only for $q$
+   between $2$ and the real root ($\approx 2.5115$) of $q^3 - q^2 - 3q - 2$.
 
 Through the equivalence, the bifurcation set of the reduced system near
 $(\mathcal R_0^*, A^*, p^*)$ is that of the normal form family, which Dumortier, Roussarie and
