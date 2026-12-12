@@ -44,25 +44,6 @@ open Finset CategoryTheory Limits MathlibExt.Combinatorics.RationalSimplicialHom
 
 namespace MathlibExt.AlgebraicTopology.SimplicialComplex
 
-/-- **Boundary coefficient.** For finite sets $\tau, \sigma \subseteq \mathbb{N}$, the boundary
-coefficient of $\tau$ in $\sigma$ is
-$\sum_{v \in \sigma} [\sigma \setminus \{v\} = \tau]\,(-1)^{\#\{w \in \sigma \mid w < v\}}$: it is
-$(-1)^i$ when $\tau$ is $\sigma$ with its $i$-th smallest element removed, and $0$ otherwise. -/
-def bdryCoeff (τ σ : Finset ℕ) : ℚ :=
-  ∑ v ∈ σ, if σ.erase v = τ then (-1) ^ (σ.filter (· < v)).card else 0
-
-/-- The entries of a boundary matrix are boundary coefficients. -/
-theorem boundaryMatrix_apply (K : Finset (Finset ℕ)) (k : ℕ) (τ σ) :
-    boundaryMatrix K k τ σ = bdryCoeff τ.1 σ.1 :=
-  rfl
-
-/-- The boundary coefficient of $\rho$ in $\tau$ vanishes unless $\rho \subseteq \tau$. -/
-theorem bdryCoeff_eq_zero_of_not_subset {ρ τ : Finset ℕ} (h : ¬ ρ ⊆ τ) : bdryCoeff ρ τ = 0 := by
-  refine sum_eq_zero fun u _ => ?_
-  rw [ite_eq_right_iff]
-  rintro rfl
-  exact absurd (erase_subset u τ) h
-
 /-- **Rational simplicial chain complex of a family of faces.** For an interval-closed finite family
 $T$ of finite subsets of $\mathbb{N}$, the chain complex of rational vector spaces whose degree-$n$
 term is $\mathbb{Q}^{T_{n+1}}$, for $T_{n+1}$ the members of $T$ with $n + 1$ elements, and whose
@@ -223,12 +204,12 @@ theorem IsLowerIn.isIntervalClosedFamily_sdiff {T₁ T : Finset (Finset ℕ)} (h
 
 /-- For $T_1$ lower in $T$, $\rho \in T \setminus T_1$ and $\sigma \in T_1$, the boundary
 coefficient of $\rho$ in $\sigma$ vanishes. -/
-theorem bdryCoeff_eq_zero_of_isLowerIn {T₁ T : Finset (Finset ℕ)} (h : IsLowerIn T₁ T)
-    {ρ σ : Finset ℕ} (hρ : ρ ∈ T) (hρ₁ : ρ ∉ T₁) (hσ : σ ∈ T₁) : bdryCoeff ρ σ = 0 := by
+theorem boundaryCoeff_eq_zero_of_isLowerIn {T₁ T : Finset (Finset ℕ)} (h : IsLowerIn T₁ T)
+    {ρ σ : Finset ℕ} (hρ : ρ ∈ T) (hρ₁ : ρ ∉ T₁) (hσ : σ ∈ T₁) : boundaryCoeff ρ σ = 0 := by
   by_contra hne
   by_cases hsub : ρ ⊆ σ
   · exact hρ₁ (h.2 σ hσ ρ hρ hsub)
-  · exact hne (bdryCoeff_eq_zero_of_not_subset hsub)
+  · exact hne (boundaryCoeff_eq_zero_of_not_subset hsub)
 
 /-- Extension by zero from a lower subfamily commutes with the boundary matrices. -/
 theorem toLin'_boundaryMatrix_extendByZero {T₁ T : Finset (Finset ℕ)} (h : IsLowerIn T₁ T)
@@ -240,11 +221,11 @@ theorem toLin'_boundaryMatrix_extendByZero {T₁ T : Finset (Finset ℕ)} (h : I
   simp only [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, boundaryMatrix_apply,
     extendByZero_apply]
   rw [← Fintype.sum_of_injective (facesOfCardMap h.1 (k + 1))
-    (facesOfCardMap_injective h.1 (k + 1)) (fun σ => bdryCoeff ρ.1 σ.1 * x σ)]
+    (facesOfCardMap_injective h.1 (k + 1)) (fun σ => boundaryCoeff ρ.1 σ.1 * x σ)]
   · split_ifs with hρ
     · rfl
     · exact sum_eq_zero fun σ _ => by
-        rw [bdryCoeff_eq_zero_of_isLowerIn h (mem_filter.1 ρ.2).1 hρ (mem_filter.1 σ.2).1,
+        rw [boundaryCoeff_eq_zero_of_isLowerIn h (mem_filter.1 ρ.2).1 hρ (mem_filter.1 σ.2).1,
           zero_mul]
   · intro σ hσ
     rw [dite_eq_right_iff.2, mul_zero]
@@ -273,7 +254,7 @@ theorem toLin'_boundaryMatrix_funLeft {T₁ T : Finset (Finset ℕ)} (h : IsLowe
       (mem_filter.1 σ.2).2⟩⟩, rfl⟩
   have hρ := mem_sdiff.1 (mem_filter.1 ρ.2).1
   rw [show (facesOfCardMap sdiff_subset k ρ).1 = ρ.1 from rfl,
-    bdryCoeff_eq_zero_of_isLowerIn h hρ.1 hρ.2 hσ₁, zero_mul]
+    boundaryCoeff_eq_zero_of_isLowerIn h hρ.1 hρ.2 hσ₁, zero_mul]
 
 /-- **Inclusion of a lower subfamily.** For $T_1$ lower in an interval-closed family $T$, the chain
 map $C(T_1) \to C(T)$ extending chains by zero. -/
@@ -402,17 +383,17 @@ theorem insert_eq_iff_eq_erase {A ρ : Finset ℕ} {v : ℕ} (hA : v ∉ A) (hρ
 /-- In a cone with apex $v$, for $\tau \in T$ with $v \notin \tau$, the coefficient of $\rho$ in
 $\tau \cup \{v\}$ is $[\tau = \rho]$ minus, when $v \in \rho$, the coefficient of
 $\rho \setminus \{v\}$ in $\tau$. -/
-theorem bdryCoeff_insert_apex {T : Finset (Finset ℕ)} {v : ℕ} (hc : IsConeWithApex T v)
+theorem boundaryCoeff_insert_apex {T : Finset (Finset ℕ)} {v : ℕ} (hc : IsConeWithApex T v)
     {ρ τ : Finset ℕ} (hτ : τ ∈ T) (hvτ : v ∉ τ) :
-    bdryCoeff ρ (insert v τ) =
-      (if τ = ρ then 1 else 0) - if v ∈ ρ then bdryCoeff (ρ.erase v) τ else 0 := by
+    boundaryCoeff ρ (insert v τ) =
+      (if τ = ρ then 1 else 0) - if v ∈ ρ then boundaryCoeff (ρ.erase v) τ else 0 := by
   classical
   have hins := hc.insert_mem τ hτ hvτ
-  rw [bdryCoeff, sum_insert hvτ, erase_insert hvτ, filter_lt_apex_eq_empty hc hins, card_empty,
+  rw [boundaryCoeff, sum_insert hvτ, erase_insert hvτ, filter_lt_apex_eq_empty hc hins, card_empty,
     pow_zero, sub_eq_add_neg]
   congr 1
   split_ifs with hvρ
-  · rw [bdryCoeff, ← sum_neg_distrib]
+  · rw [boundaryCoeff, ← sum_neg_distrib]
     refine sum_congr rfl fun u hu => ?_
     have huv : u ≠ v := fun e => hvτ (e ▸ hu)
     have hvu : v < u := hc.apex_lt _ hins u (mem_insert_of_mem hu) huv
@@ -431,11 +412,11 @@ theorem bdryCoeff_insert_apex {T : Finset (Finset ℕ)} {v : ℕ} (hc : IsConeWi
 
 /-- In a cone with apex $v$, for $\tau \in T$ and $v \in \tau$, $v \in \rho$, the coefficient of
 $\rho \setminus \{v\}$ in $\tau$ is $[\tau = \rho]$. -/
-theorem bdryCoeff_erase_apex {T : Finset (Finset ℕ)} {v : ℕ} (hc : IsConeWithApex T v)
+theorem boundaryCoeff_erase_apex {T : Finset (Finset ℕ)} {v : ℕ} (hc : IsConeWithApex T v)
     {ρ τ : Finset ℕ} (hτ : τ ∈ T) (hvτ : v ∈ τ) (hvρ : v ∈ ρ) :
-    bdryCoeff (ρ.erase v) τ = if τ = ρ then 1 else 0 := by
+    boundaryCoeff (ρ.erase v) τ = if τ = ρ then 1 else 0 := by
   classical
-  rw [bdryCoeff, ← sum_erase_add _ _ hvτ, filter_lt_apex_eq_empty hc hτ, card_empty, pow_zero,
+  rw [boundaryCoeff, ← sum_erase_add _ _ hvτ, filter_lt_apex_eq_empty hc hτ, card_empty, pow_zero,
     sum_eq_zero, zero_add]
   · by_cases h : τ = ρ
     · subst h; simp
@@ -465,7 +446,7 @@ theorem erase_mem_facesOfCard {T : Finset (Finset ℕ)} {v : ℕ} (hc : IsConeWi
 theorem boundaryMatrix_mul_coneMatrix_apply {T : Finset (Finset ℕ)} {v : ℕ}
     (hc : IsConeWithApex T v) (k : ℕ) (ρ : facesOfCard T k) (τ : facesOfCard T k) :
     (boundaryMatrix T k * coneMatrix T v k) ρ τ =
-      if v ∈ τ.1 then 0 else bdryCoeff ρ.1 (insert v τ.1) := by
+      if v ∈ τ.1 then 0 else boundaryCoeff ρ.1 (insert v τ.1) := by
   classical
   rw [Matrix.mul_apply]
   split_ifs with hvτ
@@ -481,7 +462,7 @@ theorem boundaryMatrix_mul_coneMatrix_apply {T : Finset (Finset ℕ)} {v : ℕ}
 theorem coneMatrix_mul_boundaryMatrix_apply {T : Finset (Finset ℕ)} {v : ℕ}
     (hc : IsConeWithApex T v) (k : ℕ) (ρ : facesOfCard T (k + 1)) (τ : facesOfCard T (k + 1)) :
     (coneMatrix T v k * boundaryMatrix T k) ρ τ =
-      if v ∈ ρ.1 then bdryCoeff (ρ.1.erase v) τ.1 else 0 := by
+      if v ∈ ρ.1 then boundaryCoeff (ρ.1.erase v) τ.1 else 0 := by
   classical
   rw [Matrix.mul_apply]
   split_ifs with hvρ
@@ -511,11 +492,11 @@ theorem cone_homotopy {T : Finset (Finset ℕ)} {v : ℕ} (hc : IsConeWithApex T
   by_cases hvτ : v ∈ τ.1
   · rw [ite_eq_left hvτ, zero_add]
     by_cases hvρ : v ∈ ρ.1
-    · rw [ite_eq_left hvρ, bdryCoeff_erase_apex hc hτ hvτ hvρ]
+    · rw [ite_eq_left hvρ, boundaryCoeff_erase_apex hc hτ hvτ hvρ]
       simp only [Subtype.ext_iff, eq_comm]
     · rw [ite_eq_right hvρ, ite_eq_right]
       rintro rfl; exact hvρ hvτ
-  · rw [ite_eq_right hvτ, bdryCoeff_insert_apex hc hτ hvτ, sub_add_cancel]
+  · rw [ite_eq_right hvτ, boundaryCoeff_insert_apex hc hτ hvτ, sub_add_cancel]
     simp only [Subtype.ext_iff, eq_comm]
 
 /-- For a cone $T$ with apex $v$, $\partial_0 H_0 = 1$. -/
@@ -527,13 +508,13 @@ theorem boundaryMatrix_zero_mul_coneMatrix {T : Finset (Finset ℕ)} {v : ℕ}
   have hρ : ρ.1 = ∅ := card_eq_zero.1 (mem_filter.1 ρ.2).2
   have hτ' : τ.1 = ∅ := card_eq_zero.1 (mem_filter.1 τ.2).2
   have hρτ : ρ = τ := Subtype.ext (hρ.trans hτ'.symm)
-  rw [hτ', ite_eq_right (notMem_empty v), bdryCoeff_insert_apex hc (hτ' ▸ (mem_filter.1 τ.2).1)
+  rw [hτ', ite_eq_right (notMem_empty v), boundaryCoeff_insert_apex hc (hτ' ▸ (mem_filter.1 τ.2).1)
     (notMem_empty v), ← hτ', hρ, ite_eq_right (notMem_empty v), sub_zero, hρτ]
   simp [hτ']
 
 /-- **Ranks of an exact pair.** For rational matrices with $AB = 0$ and $B H_1 + H_2 A = 1$, the
 ranks of $A$ and $B$ add up to the number of columns of $A$. -/
-theorem rank_add_rank_of_homotopy {p q r : Type} [Fintype p] [Fintype q] [Fintype r]
+private theorem rank_add_rank_of_homotopy {p q r : Type} [Fintype p] [Fintype q] [Fintype r]
     [DecidableEq q] (A : Matrix p q ℚ) (B : Matrix q r ℚ) (H₁ : Matrix r q ℚ) (H₂ : Matrix q p ℚ)
     (hAB : A * B = 0) (hH : B * H₁ + H₂ * A = 1) : A.rank + B.rank = Fintype.card q := by
   classical
@@ -554,7 +535,7 @@ theorem rank_add_rank_of_homotopy {p q r : Type} [Fintype p] [Fintype q] [Fintyp
   exact this
 
 /-- A rational matrix with a right inverse has rank equal to its number of rows. -/
-theorem rank_eq_card_of_mul_eq_one {q r : Type} [Fintype q] [Fintype r] [DecidableEq q]
+private theorem rank_eq_card_of_mul_eq_one {q r : Type} [Fintype q] [Fintype r] [DecidableEq q]
     (B : Matrix q r ℚ) (H₁ : Matrix r q ℚ) (hH : B * H₁ = 1) :
     B.rank = Fintype.card q := by
   classical
@@ -682,11 +663,11 @@ theorem rank_boundaryMatrix_empty (k : ℕ) : (boundaryMatrix ∅ k).rank = 0 :=
   exact le_antisymm ((Matrix.rank_le_card_height _).trans (by simp)) (Nat.zero_le _)
 
 /-- The boundary coefficient of $\emptyset$ in a singleton is $1$. -/
-theorem bdryCoeff_empty_singleton (v : ℕ) : bdryCoeff ∅ {v} = 1 := by
+theorem boundaryCoeff_empty_singleton (v : ℕ) : boundaryCoeff ∅ {v} = 1 := by
   have : ({v} : Finset ℕ).filter (· < v) = ∅ := by
     ext; simp only [mem_filter, mem_singleton, Finset.notMem_empty, iff_false, not_and]
     rintro rfl; exact lt_irrefl _
-  simp [bdryCoeff, this]
+  simp [boundaryCoeff, this]
 
 /-- **Rank of the augmentation.** If a family $S$ contains $\emptyset$ and a singleton, its
 augmentation matrix $\partial_0$ has rank $1$. -/
@@ -711,7 +692,7 @@ theorem rank_boundaryMatrix_zero_eq_one {S : Finset (Finset ℕ)} (h0 : ∅ ∈ 
   rw [hbot, Submodule.mem_bot] at hmem
   have := congrFun hmem ⟨∅, hE⟩
   rw [Matrix.toLin'_apply, Matrix.mulVec_single_one] at this
-  simp [boundaryMatrix_apply, bdryCoeff_empty_singleton] at this
+  simp [boundaryMatrix_apply, boundaryCoeff_empty_singleton] at this
 
 /-- Restriction to an upward-closed subfamily commutes with the boundary matrices. -/
 theorem toLin'_boundaryMatrix_restrict {T₂ T : Finset (Finset ℕ)} (h : T₂ ⊆ T)
@@ -728,7 +709,7 @@ theorem toLin'_boundaryMatrix_restrict {T₂ T : Finset (Finset ℕ)} (h : T₂ 
   have hσ₂ : σ.1 ∉ T₂ := fun hn =>
     hσ ⟨⟨σ.1, mem_filter.2 ⟨hn, (mem_filter.1 σ.2).2⟩⟩, rfl⟩
   have hρ := (mem_filter.1 ρ.2).1
-  rw [show (facesOfCardMap h k ρ).1 = ρ.1 from rfl, bdryCoeff_eq_zero_of_not_subset
+  rw [show (facesOfCardMap h k ρ).1 = ρ.1 from rfl, boundaryCoeff_eq_zero_of_not_subset
     (fun hs => hσ₂ (hup _ hρ _ (mem_filter.1 σ.2).1 hs)), zero_mul]
 
 /-- **Restriction to an upper subfamily.** For a subfamily $T_2 \subseteq T$ of an interval-closed

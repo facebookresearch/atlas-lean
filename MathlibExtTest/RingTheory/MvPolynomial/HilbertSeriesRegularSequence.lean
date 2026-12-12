@@ -79,16 +79,6 @@ example (j : ℕ) :
       simp_all [X_ne_zero]) (j + 1)
   simpa [Nat.choose_eq_zero_of_lt] using h
 
--- Laurent coefficients: at a natural exponent vector they are coefficients, and every vector with
--- a negative entry gets `0`.
-example : laurentCoeff (fun v => ((Finsupp.single 0 1 : Fin 2 →₀ ℕ) v : ℤ))
-    (X 0 : MvPolynomial (Fin 2) ℚ) = 1 := by
-  rw [laurentCoeff_natCast]
-  simp [coeff_X]
-
-example (p : MvPolynomial (Fin 2) ℚ) : laurentCoeff ![-1, 2] p = 0 :=
-  laurentCoeff_of_not_nonneg (fun h => by simpa using h 0) p
-
 -- Equal kernels give images of equal dimension.
 example (p : Submodule ℚ (Fin 2 → ℚ)) (f : (Fin 2 → ℚ) →ₗ[ℚ] ℚ) :
     finrank ℚ (p.map f) = finrank ℚ (p.map (2 • f)) :=

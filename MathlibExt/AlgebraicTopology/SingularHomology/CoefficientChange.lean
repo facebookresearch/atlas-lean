@@ -22,10 +22,9 @@ Singular homology with rational coefficients can be computed in `ModuleCat ℚ`,
 object `ModuleCat.of ℚ ℚ`, or in `AddCommGrpCat`, with coefficient object `AddCommGrpCat.of ℚ`.
 The forgetful functor `ModuleCat ℚ ⥤ AddCommGrpCat` is exact and preserves coproducts, so it
 carries singular chain complexes, relative chain complexes and their homology in the first setting
-to those in the second (`SSet.chainComplexFunctorCompIso`). In particular homology vanishes in one
-    setting
-exactly when it vanishes in the other; we record the direction from abelian groups to rational
-vector spaces for absolute and relative homology.
+to those in the second (`SSet.chainComplexFunctorCompIso`). In particular homology vanishes in
+one setting exactly when it vanishes in the other; we record the direction from abelian groups to
+rational vector spaces for absolute and relative homology.
 -/
 
 @[expose] public section
@@ -57,10 +56,9 @@ namespace SSet
 /-- **Change of coefficient category.** For an additive functor $F : C \to D$ preserving coproducts
 indexed by types and $R \in C$, the chain complex of a simplicial set with coefficients in $F(R)$
 is naturally isomorphic to $F$ applied to its chain complex with coefficients in $R$. -/
-noncomputable def chainComplexFunctorCompIso {C D : Type*} [Category* C] [Category* D] [Preadditive
-    C]
-    [Preadditive D] [HasCoproducts.{0} C] [HasCoproducts.{0} D] (F : C ⥤ D) [F.Additive]
-    [∀ α : Type, PreservesColimitsOfShape (Discrete α) F] (R : C) :
+noncomputable def chainComplexFunctorCompIso {C D : Type*} [Category* C] [Category* D]
+    [Preadditive C] [Preadditive D] [HasCoproducts.{0} C] [HasCoproducts.{0} D] (F : C ⥤ D)
+    [F.Additive] [∀ α : Type, PreservesColimitsOfShape (Discrete α) F] (R : C) :
     (SSet.chainComplexFunctor D).obj (F.obj R) ≅
       (SSet.chainComplexFunctor C).obj R ⋙ F.mapHomologicalComplex _ :=
   Functor.isoWhiskerRight ((SimplicialObject.whiskering _ D).mapIso (Limits.sigmaConstCompIso F R))

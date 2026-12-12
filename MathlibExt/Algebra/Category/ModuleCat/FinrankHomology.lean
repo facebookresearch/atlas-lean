@@ -135,19 +135,17 @@ end HomologicalComplex
 
 namespace Matrix
 
-theorem finrank_range_toLin' {K : Type} [Field K] {m n : Type} [Finite m] [Fintype n]
-    [DecidableEq n]
-    (A : Matrix m n K) : Module.finrank K (LinearMap.range (Matrix.toLin' A)) = A.rank := by
-  have := Fintype.ofFinite m
-  rfl
-
+/-- **Rank–nullity for matrices.** For a matrix $A$ over a field $K$ with rows indexed by a finite
+type $m$ and columns indexed by a finite type $n$, the kernel of the linear map
+$K^n \to K^m$ of $A$ has dimension $\# n - \operatorname{rank} A$ (as an integer). -/
 theorem finrank_ker_toLin' {K : Type} [Field K] {m n : Type} [Finite m] [Fintype n]
     [DecidableEq n]
     (A : Matrix m n K) : (Module.finrank K (LinearMap.ker (Matrix.toLin' A)) : ℤ) =
       Fintype.card n - A.rank := by
   have := Fintype.ofFinite m
   have := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' A)
-  rw [Module.finrank_fintype_fun_eq_card, finrank_range_toLin'] at this
+  rw [Module.finrank_fintype_fun_eq_card] at this
+  change A.rank + _ = _ at this
   omega
 
 end Matrix

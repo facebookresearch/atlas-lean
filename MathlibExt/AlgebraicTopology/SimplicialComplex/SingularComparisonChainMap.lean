@@ -154,7 +154,7 @@ theorem coe_faceMap_apply (hp : ∀ x ∈ L.vertices, p (ι x) = x) {G : Finset 
 
 /-- Skipping the $i$-th element of the increasing enumeration of $G$ enumerates $G$ with its
 $i$-th smallest element removed. -/
-theorem orderEmbOfFin_comp_succAbove {G : Finset ℕ} {n : ℕ} (h : G.card = n + 2)
+private theorem orderEmbOfFin_comp_succAbove {G : Finset ℕ} {n : ℕ} (h : G.card = n + 2)
     (i : Fin (n + 2)) (h' : (G.erase (G.orderEmbOfFin h i)).card = n + 1) :
     (G.orderEmbOfFin h) ∘ i.succAbove = (G.erase (G.orderEmbOfFin h i)).orderEmbOfFin h' := by
   have := Finset.orderEmbOfFin_unique h' (f := (G.orderEmbOfFin h) ∘ i.succAbove) ?_ ?_
@@ -189,7 +189,7 @@ noncomputable def faceVector (hp : ∀ x ∈ L.vertices, p (ι x) = x) {n : ℕ}
     (faceSimplex L hL ι p hp (mem_filter.1 G.2).1 (mem_filter.1 G.2).2)).hom (1 : ℚ)
 
 /-- Exactly $i$ elements of $G$ lie below the $i$-th smallest element of $G$. -/
-theorem card_filter_lt_orderEmbOfFin {G : Finset ℕ} {k : ℕ} (h : G.card = k) (i : Fin k) :
+private theorem card_filter_lt_orderEmbOfFin {G : Finset ℕ} {k : ℕ} (h : G.card = k) (i : Fin k) :
     (G.filter (· < G.orderEmbOfFin h i)).card = i.val := by
   have : G.filter (· < G.orderEmbOfFin h i) = (univ.filter (· < i)).image (G.orderEmbOfFin h) := by
     ext w
@@ -206,21 +206,21 @@ theorem card_filter_lt_orderEmbOfFin {G : Finset ℕ} {k : ℕ} (h : G.card = k)
 
 /-- For a $(n+2)$-element member $G$ of $T$ all of whose codimension-one subsets lie in $T$,
 $\sum_\tau b(\tau, G)\, f(\tau) = \sum_{i} (-1)^i f(G \setminus \{g_i\})$ over the $(n+1)$-element
-members $\tau$, where $g_0 < \dots < g_{n+1}$ enumerate $G$ and $b$ is `bdryCoeff`. -/
-theorem sum_bdryCoeff_smul {n : ℕ} {T : Finset (Finset ℕ)} {M : Type*} [AddCommGroup M]
+members $\tau$, where $g_0 < \dots < g_{n+1}$ enumerate $G$ and $b$ is `boundaryCoeff`. -/
+theorem sum_boundaryCoeff_smul {n : ℕ} {T : Finset (Finset ℕ)} {M : Type*} [AddCommGroup M]
     [Module ℚ M] (G : facesOfCard T (n + 2)) (f : Finset ℕ → M)
     (hmem : ∀ v ∈ G.1, G.1.erase v ∈ T) :
-    ∑ τ : facesOfCard T (n + 1), bdryCoeff τ.1 G.1 • f τ.1 =
+    ∑ τ : facesOfCard T (n + 1), boundaryCoeff τ.1 G.1 • f τ.1 =
       ∑ i : Fin (n + 2), ((-1 : ℚ) ^ i.val) •
         f (G.1.erase (G.1.orderEmbOfFin (mem_filter.1 G.2).2 i)) := by
   classical
   have hG := (mem_filter.1 G.2).2
-  calc ∑ τ : facesOfCard T (n + 1), bdryCoeff τ.1 G.1 • f τ.1
+  calc ∑ τ : facesOfCard T (n + 1), boundaryCoeff τ.1 G.1 • f τ.1
       = ∑ v ∈ G.1, ∑ τ : facesOfCard T (n + 1),
           if G.1.erase v = τ.1 then ((-1 : ℚ) ^ (G.1.filter (· < v)).card) • f τ.1 else 0 := by
         rw [sum_comm]
         refine sum_congr rfl fun τ _ => ?_
-        rw [bdryCoeff, sum_smul]
+        rw [boundaryCoeff, sum_smul]
         refine sum_congr rfl fun v _ => ?_
         split_ifs <;> simp
     _ = ∑ v ∈ G.1, ((-1 : ℚ) ^ (G.1.filter (· < v)).card) • f (G.1.erase v) := by
@@ -240,7 +240,7 @@ theorem sum_bdryCoeff_smul {n : ℕ} {T : Finset (Finset ℕ)} {M : Type*} [AddC
         rw [card_filter_lt_orderEmbOfFin]
 
 /-- Evaluating an integral combination of linear maps of rational vector spaces. -/
-theorem moduleCat_sum_zsmul_apply {A B : ModuleCat.{0} ℚ} {κ : Type} [Fintype κ]
+private theorem moduleCat_sum_zsmul_apply {A B : ModuleCat.{0} ℚ} {κ : Type} [Fintype κ]
     (f : κ → (A ⟶ B)) (c : κ → ℤ) (x : A) :
     ConcreteCategory.hom (∑ i, c i • f i) x = ∑ i, (c i : ℚ) • f i x := by
   change (∑ i, c i • f i).hom x = _
@@ -288,7 +288,7 @@ noncomputable def faceChainMap (hp : ∀ x ∈ L.vertices, p (ι x) = x) :
       have hf : ∀ τ : facesOfCard (labelFaces L hL ι) (n + 1), faceVector hp τ = f τ.1 := by
         intro τ; simp only [f, dite_eq_left τ.2]
       simp only [hf]
-      rw [sum_bdryCoeff_smul G f (erase_mem_labelFaces hp G)]
+      rw [sum_boundaryCoeff_smul G f (erase_mem_labelFaces hp G)]
       refine sum_congr rfl fun k _ => ?_
       have hk := orderEmbOfFin_mem G.1 (mem_filter.1 G.2).2 k
       have hmem : G.1.erase (G.1.orderEmbOfFin (mem_filter.1 G.2).2 k) ∈
@@ -327,8 +327,8 @@ noncomputable def spaceInclusion {L' L : Geometry.SimplicialComplex ℝ E} (h : 
     continuous_inclusion _⟩
 
 /-- The vertices of a subcomplex are vertices of the complex. -/
-theorem _root_.Geometry.SimplicialComplex.vertices_subset_of_faces_subset {L' L :
-    Geometry.SimplicialComplex ℝ E} (h : L'.faces ⊆ L.faces) :
+theorem _root_.Geometry.SimplicialComplex.vertices_subset_of_faces_subset
+    {L' L : Geometry.SimplicialComplex ℝ E} (h : L'.faces ⊆ L.faces) :
     L'.vertices ⊆ L.vertices := fun _ hx => h hx
 
 /-- The labelled faces of a subcomplex are labelled faces of the complex. -/

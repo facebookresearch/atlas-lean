@@ -46,8 +46,8 @@ namespace MathlibExt.AlgebraicTopology.SimplicialComplex
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The underlying space of a subcomplex is contained in that of the complex. -/
-theorem _root_.Geometry.SimplicialComplex.space_subset_of_faces_subset {L₀ L :
-    Geometry.SimplicialComplex ℝ E} (h : L₀.faces ⊆ L.faces) :
+theorem _root_.Geometry.SimplicialComplex.space_subset_of_faces_subset
+    {L₀ L : Geometry.SimplicialComplex ℝ E} (h : L₀.faces ⊆ L.faces) :
     L₀.space ⊆ L.space := fun x hx => by
   obtain ⟨s, hs, hx⟩ := Geometry.SimplicialComplex.mem_space_iff.1 hx
   exact Geometry.SimplicialComplex.mem_space_iff.2 ⟨s, h hs, hx⟩
@@ -128,11 +128,10 @@ theorem mem_simplexClosure_self (L : Geometry.SimplicialComplex ℝ E) {σ : Fin
     (hσ : σ ∈ L.faces) : σ ∈ (simplexClosure L hσ).faces :=
   ⟨L.nonempty_of_mem_faces hσ, subset_rfl⟩
 
-/-- The subcomplex away from $\sigma$ of a complex with finitely many faces has finitely many faces.
--/
-theorem _root_.Geometry.SimplicialComplex.awayFrom_finite {L : Geometry.SimplicialComplex ℝ E} (hL
-    : L.faces.Finite)
-    (σ : Finset E) : (L.awayFrom σ).faces.Finite :=
+/-- The subcomplex away from $\sigma$ of a complex with finitely many faces has finitely many
+faces. -/
+theorem _root_.Geometry.SimplicialComplex.awayFrom_finite {L : Geometry.SimplicialComplex ℝ E}
+    (hL : L.faces.Finite) (σ : Finset E) : (L.awayFrom σ).faces.Finite :=
   hL.subset fun _ h => h.1
 
 section Facet

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Data.Finset.Lattice.Fold
+public import MathlibExt.Combinatorics.FinsetSign
 
 /-!
 # Rational reduced homology of finite abstract simplicial complexes
@@ -109,69 +110,6 @@ def IsFacet (K : Finset (Finset ℕ)) (F : Finset ℕ) : Prop :=
 
 /-! ### Signs and the boundary of a boundary -/
 
-section Signs
-
-variable {ι : Type*} [LinearOrder ι]
-
-/-- Removing an element $u$ of a finite set $T$ lowers the number of elements below $w$ by one
-when $u < w$ and leaves it unchanged otherwise:
-$\#\{t \in T \setminus \{u\} \mid t < w\} + [u < w] = \#\{t \in T \mid t < w\}$. -/
-theorem card_filter_erase_add_ite {T : Finset ι} {u : ι} (hu : u ∈ T) (w : ι) :
-    ((T.erase u).filter (· < w)).card + (if u < w then 1 else 0) = (T.filter (· < w)).card := by
-  rw [Finset.filter_erase]
-  split_ifs with h
-  · rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hu, h⟩)]
-    have : 0 < (T.filter (· < w)).card := Finset.card_pos.mpr ⟨u, Finset.mem_filter.mpr ⟨hu, h⟩⟩
-    omega
-  · rw [Finset.erase_eq_of_notMem (by simp [h])]
-    simp
-
-/-- **Removing two elements in either order.** For distinct elements $u, w$ of a finite subset
-$T$ of a linearly ordered type and any commutative ring $R$, writing
-$s(v, S) = (-1)^{\#\{t \in S \mid t < v\}}$,
-$s(u, T)\, s(w, T \setminus \{u\}) + s(w, T)\, s(u, T \setminus \{w\}) = 0$. -/
-theorem neg_one_pow_mul_neg_one_pow_erase_add {R : Type*} [CommRing R] {T : Finset ι} {u w : ι}
-    (hu : u ∈ T) (hw : w ∈ T) (huw : u ≠ w) :
-    (-1 : R) ^ (T.filter (· < u)).card * (-1) ^ ((T.erase u).filter (· < w)).card +
-      (-1) ^ (T.filter (· < w)).card * (-1) ^ ((T.erase w).filter (· < u)).card = 0 := by
-  have h1 := card_filter_erase_add_ite hu w
-  have h2 := card_filter_erase_add_ite hw u
-  rw [← h1, ← h2]
-  rcases lt_or_gt_of_ne huw with h | h
-  · simp only [h, ite_true, not_lt.mpr h.le, ite_false, pow_add, pow_one, add_zero]
-    ring
-  · simp only [h, ite_true, not_lt.mpr h.le, ite_false, pow_add, pow_one, add_zero]
-    ring
-
-/-- **Double alternating sums vanish.** For a finite subset $T$ of a linearly ordered type, a
-commutative ring $R$, an $R$-module $A$ and any map $G$ from finite sets to $A$, writing
-$s(v, S) = (-1)^{\#\{t \in S \mid t < v\}}$,
-$\sum_{u \in T} \sum_{w \in T \setminus \{u\}} s(u, T)\, s(w, T \setminus \{u\}) \cdot
-G(T \setminus \{u, w\}) = 0$. -/
-theorem sum_sum_neg_one_pow_smul_eq_zero {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
-    (T : Finset ι) (G : Finset ι → A) :
-    ∑ u ∈ T, ∑ w ∈ T.erase u, ((-1 : R) ^ (T.filter (· < u)).card *
-      (-1) ^ ((T.erase u).filter (· < w)).card) • G ((T.erase u).erase w) = 0 := by
-  rw [Finset.sum_sigma']
-  refine Finset.sum_involution (fun p _ => ⟨p.2, p.1⟩) ?_ ?_ ?_ ?_
-  · rintro ⟨u, w⟩ hp
-    simp only [Finset.mem_sigma, Finset.mem_erase] at hp
-    obtain ⟨hu, hwu, hw⟩ := hp
-    have hG : (T.erase w).erase u = (T.erase u).erase w := Finset.erase_right_comm
-    simp only [hG, ← add_smul]
-    rw [neg_one_pow_mul_neg_one_pow_erase_add hu hw (Ne.symm hwu), zero_smul]
-  · rintro ⟨u, w⟩ hp _ h
-    simp only [Finset.mem_sigma, Finset.mem_erase] at hp
-    simp only [Sigma.mk.injEq] at h
-    exact hp.2.1 h.1
-  · rintro ⟨u, w⟩ hp
-    simp only [Finset.mem_sigma, Finset.mem_erase] at hp ⊢
-    exact ⟨hp.2.2, Ne.symm hp.2.1, hp.1⟩
-  · rintro ⟨u, w⟩ _
-    rfl
-
-end Signs
-
 /-- **Interval-closed families.** A family $T$ of finite subsets of $\mathbb{N}$ is closed under
 intervals when every finite set $\tau$ with $\rho \subseteq \tau \subseteq \sigma$ for some
 $\rho, \sigma \in T$ belongs to $T$. -/
@@ -183,11 +121,20 @@ theorem IsSimplicialComplex.isIntervalClosedFamily {K : Finset (Finset ℕ)}
     (hK : IsSimplicialComplex K) : IsIntervalClosedFamily K :=
   fun _ _ σ hσ τ _ hτ => hK σ hσ τ hτ
 
-/-- The coefficient of $\tau$ in the boundary of $\sigma$, for arbitrary finite sets. -/
-private def boundaryCoeff (τ σ : Finset ℕ) : ℚ :=
+/-- **Boundary coefficient.** For finite sets $\tau, \sigma \subseteq \mathbb{N}$, the boundary
+coefficient of $\tau$ in $\sigma$ is
+$\sum_{v \in \sigma} [\sigma \setminus \{v\} = \tau]\,(-1)^{\#\{w \in \sigma \mid w < v\}}$: it is
+$(-1)^i$ when $\tau$ is $\sigma$ with its $i$-th smallest element removed, and $0$ otherwise. -/
+def boundaryCoeff (τ σ : Finset ℕ) : ℚ :=
   ∑ v ∈ σ, if σ.erase v = τ then (-1) ^ (σ.filter (· < v)).card else 0
 
-private theorem boundaryCoeff_eq_zero_of_not_subset {ρ τ : Finset ℕ} (h : ¬ ρ ⊆ τ) :
+/-- The entries of a boundary matrix are boundary coefficients. -/
+theorem boundaryMatrix_apply (K : Finset (Finset ℕ)) (k : ℕ) (τ σ) :
+    boundaryMatrix K k τ σ = boundaryCoeff τ.1 σ.1 :=
+  rfl
+
+/-- The boundary coefficient of $\rho$ in $\tau$ vanishes unless $\rho \subseteq \tau$. -/
+theorem boundaryCoeff_eq_zero_of_not_subset {ρ τ : Finset ℕ} (h : ¬ ρ ⊆ τ) :
     boundaryCoeff ρ τ = 0 := by
   refine Finset.sum_eq_zero fun u _ => ?_
   rw [ite_eq_right_iff]
@@ -232,12 +179,47 @@ theorem boundaryMatrix_mul_boundaryMatrix_eq_zero {T : Finset (Finset ℕ)}
           exact Finset.sum_congr rfl fun u _ => by split_ifs <;> ring
         · rw [this, mul_zero]
   rw [hstep]
-  have key := sum_sum_neg_one_pow_smul_eq_zero (R := ℚ) σ.1
+  have key := Finset.sum_sum_neg_one_pow_smul_eq_zero (R := ℚ) σ.1
     (fun S => if S = ρ.1 then (1 : ℚ) else 0)
   rw [← key]
   refine Finset.sum_congr rfl fun w _ => ?_
   simp only [boundaryCoeff, Finset.mul_sum, smul_eq_mul]
   refine Finset.sum_congr rfl fun u _ => ?_
   split_ifs <;> ring
+
+/-! ### Signs of faces relative to a set -/
+
+/-- **Sign of a face relative to a set.** For finite sets $F, G \subseteq \mathbb{N}$, the sign
+of $G$ relative to $F$ is $(-1)^m$, where $m$ is the number of pairs $(w, h)$ with $w \in F$,
+$h \in G \setminus F$ and $w < h$. -/
+def linkSign (F G : Finset ℕ) : ℚ := (-1) ^ ∑ h ∈ G \ F, (F.filter (· < h)).card
+
+/-- The sign of a face relative to a set is nonzero. -/
+theorem linkSign_ne_zero (F G : Finset ℕ) : linkSign F G ≠ 0 :=
+  pow_ne_zero _ (by norm_num)
+
+/-- The sign of a face relative to a set squares to $1$. -/
+theorem linkSign_mul_self (F G : Finset ℕ) : linkSign F G * linkSign F G = 1 := by
+  unfold linkSign
+  rw [← pow_add, ← two_mul, pow_mul]
+  norm_num
+
+/-- For $v \notin \tau \cup F$, the sign of $\tau \cup \{v\}$ relative to $F$ is the sign of
+$\tau$ relative to $F$ times $(-1)^{\#\{w \in F \mid w < v\}}$. -/
+theorem linkSign_insert {F τ : Finset ℕ} {v : ℕ} (hv : v ∉ τ ∪ F) :
+    linkSign F (insert v τ) = linkSign F τ * (-1) ^ (F.filter (· < v)).card := by
+  unfold linkSign
+  rw [Finset.insert_sdiff_of_notMem _ (fun h => hv (Finset.mem_union_right _ h)),
+    Finset.sum_insert, pow_add, mul_comm]
+  simp only [Finset.mem_sdiff]
+  exact fun h => hv (Finset.mem_union_left _ h.1)
+
+/-- For $v \in G$ with $v \notin F$, the sign of $G$ relative to $F$ is the sign of
+$G \setminus \{v\}$ relative to $F$ times $(-1)^{\#\{w \in F \mid w < v\}}$. -/
+theorem linkSign_eq_linkSign_erase_mul {F G : Finset ℕ} {v : ℕ} (hv : v ∈ G) (hvF : v ∉ F) :
+    linkSign F G = linkSign F (G.erase v) * (-1) ^ (F.filter (· < v)).card := by
+  conv_lhs => rw [← Finset.insert_erase hv]
+  exact linkSign_insert fun h => (Finset.mem_union.1 h).elim (Finset.notMem_erase v G) hvF
+
 
 end MathlibExt.Combinatorics.RationalSimplicialHomologyShared

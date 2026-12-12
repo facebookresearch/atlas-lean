@@ -67,39 +67,24 @@ theorem sign_union (v : ℕ) (G F : Finset ℕ) (hGF : Disjoint G F) :
   push_cast
   ring
 
-/-- **Sign twist.** For finite sets `F, G ⊆ ℕ`, the sign
-`(-1)^{∑_{g ∈ G} #{f ∈ F | f < g}} ∈ ℚ`. -/
-def twist (F G : Finset ℕ) : ℚ :=
-  (-1) ^ ∑ g ∈ G, (F.filter (· < g)).card
-
-/-- The square of a sign twist is `1`. -/
-theorem twist_mul_self (F G : Finset ℕ) : twist F G * twist F G = 1 := by
-  rw [twist, ← pow_add, ← two_mul, pow_mul]
-  simp
-
-/-- Removing `v ∈ G` from `G` divides the twist by `(-1)^{#{f ∈ F | f < v}}`. -/
-theorem twist_erase (F : Finset ℕ) {G : Finset ℕ} {v : ℕ} (hv : v ∈ G) :
-    twist F G = twist F (G.erase v) * (-1) ^ (F.filter (· < v)).card := by
-  rw [twist, twist, ← pow_add, ← Finset.sum_erase_add _ _ hv]
-
 /-- For disjoint `G, F` and `v ∈ G`:
-`sign(v, G ∪ F) · twist(F, G \ {v}) = sign(v, G) · twist(F, G)`. -/
-theorem sign_union_twist (F : Finset ℕ) {G : Finset ℕ} (hGF : Disjoint G F) {v : ℕ}
+`sign(v, G ∪ F) · linkSign(F, G \ {v}) = sign(v, G) · linkSign(F, G)`. -/
+theorem sign_union_mul_linkSign_erase (F : Finset ℕ) {G : Finset ℕ} (hGF : Disjoint G F) {v : ℕ}
     (hv : v ∈ G) :
-    (sign v (G ∪ F) : ℚ) * twist F (G.erase v) = sign v G * twist F G := by
-  rw [sign_union v G F hGF, twist_erase F hv]
+    (sign v (G ∪ F) : ℚ) * linkSign F (G.erase v) = sign v G * linkSign F G := by
+  rw [sign_union v G F hGF, linkSign_eq_linkSign_erase_mul hv (Finset.disjoint_left.1 hGF hv)]
   ring
 
 /-- For disjoint `G, F` and `v ∈ G`:
-`sign(v, G) · twist(F, G \ {v}) = twist(F, G) · sign(v, G ∪ F)`. -/
-theorem sign_mul_twist_erase (F : Finset ℕ) {G : Finset ℕ} (hGF : Disjoint G F) {v : ℕ}
+`sign(v, G) · linkSign(F, G \ {v}) = linkSign(F, G) · sign(v, G ∪ F)`. -/
+theorem sign_mul_linkSign_erase (F : Finset ℕ) {G : Finset ℕ} (hGF : Disjoint G F) {v : ℕ}
     (hv : v ∈ G) :
-    (sign v G : ℚ) * twist F (G.erase v) = twist F G * sign v (G ∪ F) := by
-  have h1 := sign_union_twist F hGF hv
-  have h2 := twist_mul_self F (G.erase v)
-  have h3 := twist_mul_self F G
-  linear_combination (-(twist F (G.erase v) * twist F G)) * h1 +
-    twist F G * (sign v (G ∪ F) : ℚ) * h2 - (sign v G : ℚ) * twist F (G.erase v) * h3
+    (sign v G : ℚ) * linkSign F (G.erase v) = linkSign F G * sign v (G ∪ F) := by
+  have h1 := sign_union_mul_linkSign_erase F hGF hv
+  have h2 := linkSign_mul_self F (G.erase v)
+  have h3 := linkSign_mul_self F G
+  linear_combination (-(linkSign F (G.erase v) * linkSign F G)) * h1 +
+    linkSign F G * (sign v (G ∪ F) : ℚ) * h2 - (sign v G : ℚ) * linkSign F (G.erase v) * h3
 
 end Signs
 
@@ -279,7 +264,7 @@ theorem exists_cechCoboundary_link (hK : IsSimplicialComplex K) {F : Finset ℕ}
       have := hf S hS
       exact hFK (hK _ this.1.2 _ this.1.1)
     refine ⟨0, by simp, fun T hFT hT => absurd (hK _ hT _ hFT) hFK⟩
-  let f' : Finset ℕ → ℚ := fun G => if Disjoint G F then twist F G * f (G ∪ F) else 0
+  let f' : Finset ℕ → ℚ := fun G => if Disjoint G F then linkSign F G * f (G ∪ F) else 0
   have hf' : ∀ G, f' G ≠ 0 → G ∈ link K F ∧ G.card = k := by
     intro G hG
     simp only [f'] at hG
@@ -300,17 +285,17 @@ theorem exists_cechCoboundary_link (hK : IsSimplicialComplex K) {F : Finset ℕ}
       exact Finset.notMem_erase v _ ((hf _ hne).1.1 hv)] at hT
     rw [Finset.union_sdiff_cancel_right hdisj] at hT
     have hterm : ∀ v ∈ H', (sign v H' : ℚ) * f' (H'.erase v) =
-        twist F H' * ((sign v (H' ∪ F) : ℚ) * f ((H' ∪ F).erase v)) := by
+        linkSign F H' * ((sign v (H' ∪ F) : ℚ) * f ((H' ∪ F).erase v)) := by
       intro v hv
       have hv' : v ∈ (H' ∪ F) \ F := by rwa [Finset.union_sdiff_cancel_right hdisj]
       rw [herase Finset.subset_union_right hv', Finset.union_sdiff_cancel_right hdisj]
       simp only [f', ite_eq_left (Finset.disjoint_of_subset_left (Finset.erase_subset _ _) hdisj)]
-      rw [← mul_assoc, sign_mul_twist_erase F hdisj hv]
+      rw [← mul_assoc, sign_mul_linkSign_erase F hdisj hv]
       ring
     rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, hT, mul_zero]
   obtain ⟨g', hg'supp, hg'⟩ :=
     exists_coboundary_of_reducedBetti_eq_zero (isSimplicialComplex_link hK F) hβ f' hf' hcoc'
-  let g : Finset ℕ → ℚ := fun S => if F ⊆ S then twist F (S \ F) * g' (S \ F) else 0
+  let g : Finset ℕ → ℚ := fun S => if F ⊆ S then linkSign F (S \ F) * g' (S \ F) else 0
   refine ⟨g, fun S hS => ?_, fun T hFT hT => ?_⟩
   · simp only [g] at hS
     split_ifs at hS with hFS
@@ -332,14 +317,14 @@ theorem exists_cechCoboundary_link (hK : IsSimplicialComplex K) {F : Finset ℕ}
       simp only [g]
       rw [ite_eq_right fun h => Finset.notMem_erase v _ (h hv)]]
     have hterm : ∀ v ∈ G, (sign v T : ℚ) * g (T.erase v) =
-        twist F G * ((sign v G : ℚ) * g' (G.erase v)) := by
+        linkSign F G * ((sign v G : ℚ) * g' (G.erase v)) := by
       intro v hv
       have hsub : F ⊆ G.erase v ∪ F := Finset.subset_union_right
       have hdisj : Disjoint (G.erase v) F :=
         Finset.disjoint_of_subset_left (Finset.erase_subset _ _) hGF
       rw [herase hFT hv, ← hG]
       simp only [g, ite_eq_left hsub, Finset.union_sdiff_cancel_right hdisj]
-      have := sign_union_twist F hGF hv
+      have := sign_union_mul_linkSign_erase F hGF hv
       rw [hGT] at this
       rw [← mul_assoc, this]
       ring
@@ -347,7 +332,7 @@ theorem exists_cechCoboundary_link (hK : IsSimplicialComplex K) {F : Finset ℕ}
     have hcT : G.card + F.card = T.card := Finset.card_sdiff_add_card_eq_card hFT
     by_cases hGk : G.card = k
     · rw [hg' G hGL hGk]
-      simp only [f', ite_eq_left hGF, hGT, ← mul_assoc, twist_mul_self, one_mul]
+      simp only [f', ite_eq_left hGF, hGT, ← mul_assoc, linkSign_mul_self, one_mul]
     · have h0 : ∑ v ∈ G, (sign v G : ℚ) * g' (G.erase v) = 0 := by
         refine Finset.sum_eq_zero fun v hv => ?_
         by_cases hg0 : g' (G.erase v) = 0

@@ -81,11 +81,11 @@ theorem simplicialPair_f_comp_eq_zero {L₀ L : Geometry.SimplicialComplex ℝ E
     ((singularPairShortComplexFunctor (ModuleCat.{0} ℚ) (ModuleCat.of ℚ ℚ)).obj (spacePair h)).zero
   have hn := faceChainMap_naturality (hL' := hL₀) (hL := hL) h hp
   calc simplicialInclusion (isLowerIn_labelFaces h hp) (isIntervalClosedFamily_labelFaces hp) ≫
-        faceChainMap (hL := hL) hp ≫ relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair
-            h)
+        faceChainMap (hL := hL) hp ≫
+          relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair h)
       = (simplicialInclusion (isLowerIn_labelFaces h hp) (isIntervalClosedFamily_labelFaces hp) ≫
-        faceChainMap (hL := hL) hp) ≫ relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair
-            h) :=
+        faceChainMap (hL := hL) hp) ≫
+          relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair h) :=
         (Category.assoc _ _ _).symm
     _ = (faceChainMap (hL := hL₀) _ ≫
         SSet.chainComplexMap (TopCat.toSSet.map (spaceInclusion h)) (ModuleCat.of ℚ ℚ)) ≫
@@ -114,8 +114,8 @@ theorem simplicialProjection_comp_relativeFaceChainMap {L₀ L : Geometry.Simpli
     (h : L₀.faces ⊆ L.faces) (hL₀ : L₀.faces.Finite) (hL : L.faces.Finite)
     (hp : ∀ x ∈ L.vertices, p (ι x) = x) :
     (simplicialPairShortComplex h hL₀ hL hp).g ≫ relativeFaceChainMap h hL₀ hL hp =
-      faceChainMap (hL := hL) hp ≫ relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair h)
-          := by
+      faceChainMap (hL := hL) hp ≫
+        relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair h) := by
   have hS := simplicialPairShortComplex_shortExact h hL₀ hL hp
   have := hS.epi_g
   exact Cofork.IsColimit.π_desc hS.exact.gIsCokernel
@@ -300,8 +300,8 @@ theorem quasiIso_relativeFaceChainMap_facet {L : Geometry.SimplicialComplex ℝ 
       (hL := Geometry.SimplicialComplex.awayFrom_finite (simplexClosure_finite L hσ.1) σ)
       (fun x hx => hp x (Geometry.SimplicialComplex.vertices_subset_of_faces_subset
           (Set.Subset.trans (awayFrom_le (K := _) (F := σ))
-        (simplexClosure_faces_subset L hσ.1)) hx)))) :
-    QuasiIso (relativeFaceChainMap ((awayFrom_le (K := L) (F := σ)))
+            (simplexClosure_faces_subset L hσ.1)) hx)))) :
+    QuasiIso (relativeFaceChainMap (awayFrom_le (K := L) (F := σ))
       (Geometry.SimplicialComplex.awayFrom_finite hL σ) hL hp) := by
   classical
   set K := simplexClosure L hσ.1 with hK
@@ -311,41 +311,41 @@ theorem quasiIso_relativeFaceChainMap_facet {L : Geometry.SimplicialComplex ℝ 
       (Geometry.SimplicialComplex.vertices_subset_of_faces_subset hKL hx)
   have hσK : σ ∈ K.facets := mem_facets_simplexClosure L hσ.1
   -- the relative comparison of the closed simplex is a quasi-isomorphism
-  have hrelK : QuasiIso (relativeFaceChainMap ((awayFrom_le (K := K) (F := σ)))
+  have hrelK : QuasiIso (relativeFaceChainMap (awayFrom_le (K := K) (F := σ))
       (Geometry.SimplicialComplex.awayFrom_finite hKfin σ) hKfin hpK) :=
     quasiIso_relativeFaceChainMap _ _ _ _ hbd (quasiIso_faceChainMap_simplexClosure L hσ.1 hp)
   -- the two relative families agree
   have hfam : labelFaces L hL ι \ labelFaces (L.awayFrom σ)
       (Geometry.SimplicialComplex.awayFrom_finite hL σ) ι =
-      labelFaces K hKfin ι \ labelFaces (K.awayFrom σ) (Geometry.SimplicialComplex.awayFrom_finite
-          hKfin σ) ι := by
+      labelFaces K hKfin ι \
+        labelFaces (K.awayFrom σ) (Geometry.SimplicialComplex.awayFrom_finite hKfin σ) ι := by
     rw [labelFaces_sdiff_awayFrom hL hσ hp, labelFaces_sdiff_awayFrom hKfin hσK hpK]
   -- the identification of the two relative chain complexes
   let θ := simplicialRestriction hfam.le (fun _ _ σ' hσ' _ => hfam ▸ hσ')
     ((isLowerIn_labelFaces (hL' := Geometry.SimplicialComplex.awayFrom_finite hKfin σ) (hL := hKfin)
-      ((awayFrom_le (K := K) (F := σ))) hpK).isIntervalClosedFamily_sdiff
+      (awayFrom_le (K := K) (F := σ)) hpK).isIntervalClosedFamily_sdiff
         (isIntervalClosedFamily_labelFaces hpK))
     ((isLowerIn_labelFaces (hL' := Geometry.SimplicialComplex.awayFrom_finite hL σ) (hL := hL)
-      ((awayFrom_le (K := L) (F := σ))) hp).isIntervalClosedFamily_sdiff
+      (awayFrom_le (K := L) (F := σ)) hp).isIntervalClosedFamily_sdiff
         (isIntervalClosedFamily_labelFaces hp))
   have hθ : IsIso θ := isIso_simplicialRestriction hfam _ _
   -- the square
-  have hsq : θ ≫ relativeFaceChainMap ((awayFrom_le (K := L) (F := σ)))
+  have hsq : θ ≫ relativeFaceChainMap (awayFrom_le (K := L) (F := σ))
       (Geometry.SimplicialComplex.awayFrom_finite hL σ) hL hp =
-      relativeFaceChainMap ((awayFrom_le (K := K) (F := σ)))
+      relativeFaceChainMap (awayFrom_le (K := K) (F := σ))
           (Geometry.SimplicialComplex.awayFrom_finite hKfin σ) hKfin hpK ≫
-        (relativeSingularChainFunctor (ModuleCat.{0} ℚ) (ModuleCat.of ℚ ℚ)).map (facetPairHom hσ)
-            := by
-    have hSK := simplicialPairShortComplex_shortExact ((awayFrom_le (K := K) (F := σ)))
+        (relativeSingularChainFunctor (ModuleCat.{0} ℚ) (ModuleCat.of ℚ ℚ)).map
+          (facetPairHom hσ) := by
+    have hSK := simplicialPairShortComplex_shortExact (awayFrom_le (K := K) (F := σ))
       (Geometry.SimplicialComplex.awayFrom_finite hKfin σ) hKfin hpK
     have := hSK.epi_g
-    rw [← cancel_epi (simplicialPairShortComplex ((awayFrom_le (K := K) (F := σ)))
+    rw [← cancel_epi (simplicialPairShortComplex (awayFrom_le (K := K) (F := σ))
       (Geometry.SimplicialComplex.awayFrom_finite hKfin σ) hKfin hpK).g]
-    have hA : (simplicialPairShortComplex ((awayFrom_le (K := K) (F := σ)))
+    have hA : (simplicialPairShortComplex (awayFrom_le (K := K) (F := σ))
         (Geometry.SimplicialComplex.awayFrom_finite hKfin σ) hKfin hpK).g ≫ θ =
         simplicialInclusion (isLowerIn_labelFaces (hL' := hKfin) (hL := hL) hKL hp)
           (isIntervalClosedFamily_labelFaces hp) ≫
-        (simplicialPairShortComplex ((awayFrom_le (K := L) (F := σ)))
+        (simplicialPairShortComplex (awayFrom_le (K := L) (F := σ))
             (Geometry.SimplicialComplex.awayFrom_finite hL σ) hL
           hp).g := by
       ext n : 1
@@ -369,40 +369,40 @@ theorem quasiIso_relativeFaceChainMap_facet {L : Geometry.SimplicialComplex ℝ 
     have hq := relativeSingularChainQuotient_naturality (ModuleCat.{0} ℚ) (ModuleCat.of ℚ ℚ)
         (facetPairHom hσ)
     have hn := faceChainMap_naturality (hL' := hKfin) (hL := hL) hKL hp
-    calc _ = ((simplicialPairShortComplex ((awayFrom_le (K := K) (F := σ)))
+    calc _ = ((simplicialPairShortComplex (awayFrom_le (K := K) (F := σ))
           (Geometry.SimplicialComplex.awayFrom_finite hKfin σ) hKfin hpK).g ≫ θ) ≫
-          relativeFaceChainMap ((awayFrom_le (K := L) (F := σ)))
+          relativeFaceChainMap (awayFrom_le (K := L) (F := σ))
               (Geometry.SimplicialComplex.awayFrom_finite hL σ) hL hp :=
           (Category.assoc _ _ _).symm
       _ = simplicialInclusion (isLowerIn_labelFaces (hL' := hKfin) (hL := hL) hKL hp)
           (isIntervalClosedFamily_labelFaces hp) ≫
-          ((simplicialPairShortComplex ((awayFrom_le (K := L) (F := σ)))
+          ((simplicialPairShortComplex (awayFrom_le (K := L) (F := σ))
               (Geometry.SimplicialComplex.awayFrom_finite hL σ) hL hp).g ≫
-          relativeFaceChainMap ((awayFrom_le (K := L) (F := σ)))
+          relativeFaceChainMap (awayFrom_le (K := L) (F := σ))
               (Geometry.SimplicialComplex.awayFrom_finite hL σ) hL hp) := by
           rw [hA, Category.assoc]
       _ = (simplicialInclusion (isLowerIn_labelFaces (hL' := hKfin) (hL := hL) hKL hp)
           (isIntervalClosedFamily_labelFaces hp) ≫ faceChainMap (hL := hL) hp) ≫
-          relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair ((awayFrom_le (K := L) (F
-              := σ)))) :=
+          relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ)
+            (spacePair (awayFrom_le (K := L) (F := σ))) :=
           (whisker_eq _ (simplicialProjection_comp_relativeFaceChainMap _ _ _ _)).trans
             (Category.assoc _ _ _).symm
       _ = faceChainMap (hL := hKfin) hpK ≫
           (((singularChainComplexFunctor (ModuleCat.{0} ℚ)).obj (ModuleCat.of ℚ ℚ)).map
             (TopPair.Hom.fst (facetPairHom hσ)) ≫
-          relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair ((awayFrom_le (K := L) (F
-              := σ))))) :=
+          relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ)
+            (spacePair (awayFrom_le (K := L) (F := σ)))) :=
           (eq_whisker hn _).trans (Category.assoc _ _ _)
       _ = faceChainMap (hL := hKfin) hpK ≫
-          (relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ) (spacePair ((awayFrom_le (K := K) (F
-              := σ)))) ≫
-          (relativeSingularChainFunctor (ModuleCat.{0} ℚ) (ModuleCat.of ℚ ℚ)).map (facetPairHom
-              hσ)) :=
+          (relativeSingularChainQuotient _ (ModuleCat.of ℚ ℚ)
+              (spacePair (awayFrom_le (K := K) (F := σ))) ≫
+            (relativeSingularChainFunctor (ModuleCat.{0} ℚ) (ModuleCat.of ℚ ℚ)).map
+              (facetPairHom hσ)) :=
           whisker_eq _ hq.symm
       _ = _ := (Category.assoc _ _ _).symm.trans
           ((eq_whisker (simplicialProjection_comp_relativeFaceChainMap _ _ _ _).symm _).trans
             (Category.assoc _ _ _))
-  have hrhs : QuasiIso (θ ≫ relativeFaceChainMap ((awayFrom_le (K := L) (F := σ)))
+  have hrhs : QuasiIso (θ ≫ relativeFaceChainMap (awayFrom_le (K := L) (F := σ))
       (Geometry.SimplicialComplex.awayFrom_finite hL σ) hL hp) := by
     rw [hsq]
     exact quasiIso_comp (hφ := hrelK) (hφ' := quasiIso_facetPairHom hL hσ) _ _
@@ -463,9 +463,9 @@ theorem quasiIso_faceChainMap_aux (n : ℕ) :
         Set.ncard_lt_ncard (LE.le.ssubset_of_not_superset hM fun h => hσM (h hσ.1)) hL
       omega
     have h₀ := ih (L.awayFrom σ) (Geometry.SimplicialComplex.awayFrom_finite hL σ)
-      (fun x hx => hp x (Geometry.SimplicialComplex.vertices_subset_of_faces_subset ((awayFrom_le
-          (K := L) (F := σ))) hx))
-      (hlt _ ((awayFrom_le (K := L) (F := σ))) fun h => h.2 subset_rfl)
+      (fun x hx => hp x (Geometry.SimplicialComplex.vertices_subset_of_faces_subset
+        (awayFrom_le (K := L) (F := σ)) hx))
+      (hlt _ (awayFrom_le (K := L) (F := σ)) fun h => h.2 subset_rfl)
     have hbd := ih ((simplexClosure L hσ.1).awayFrom σ)
       (Geometry.SimplicialComplex.awayFrom_finite (simplexClosure_finite L hσ.1) σ)
       (fun x hx => hp x (Geometry.SimplicialComplex.vertices_subset_of_faces_subset
@@ -474,7 +474,7 @@ theorem quasiIso_faceChainMap_aux (n : ℕ) :
       (hlt _ (Set.Subset.trans (awayFrom_le (K := _) (F := σ)) (simplexClosure_faces_subset L
           hσ.1))
         fun h => h.2 subset_rfl)
-    exact quasiIso_faceChainMap_of_relative ((awayFrom_le (K := L) (F := σ)))
+    exact quasiIso_faceChainMap_of_relative (awayFrom_le (K := L) (F := σ))
         (Geometry.SimplicialComplex.awayFrom_finite hL σ)
       hL hp h₀ (quasiIso_relativeFaceChainMap_facet hL hσ hp hbd)
 
@@ -488,8 +488,8 @@ theorem quasiIso_faceChainMap {L : Geometry.SimplicialComplex ℝ E} (hL : L.fac
   quasiIso_faceChainMap_aux _ L hL hp le_rfl
 
 /-- An inverse of a labelling injective on the vertices recovers each vertex from its label. -/
-private theorem leftInvOn_invFunOn_vertices {L : Geometry.SimplicialComplex ℝ E} {ι : E → ℕ} (hι :
-    Set.InjOn ι L.vertices) :
+private theorem leftInvOn_invFunOn_vertices {L : Geometry.SimplicialComplex ℝ E} {ι : E → ℕ}
+    (hι : Set.InjOn ι L.vertices) :
     ∀ x ∈ L.vertices, Function.invFunOn ι L.vertices (ι x) = x :=
   fun _ hx => hι.leftInvOn_invFunOn hx
 

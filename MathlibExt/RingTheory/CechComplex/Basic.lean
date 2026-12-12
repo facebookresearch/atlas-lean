@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Basic
 public import Mathlib.RingTheory.QuotSMulTop
-public import MathlibExt.Combinatorics.RationalSimplicialHomologyShared
+public import MathlibExt.Combinatorics.FinsetSign
 
 /-!
 # The Čech complex of a module on a finite family of ring elements
@@ -62,16 +62,8 @@ def sign (v : ι) (T : Finset ι) : ℤ :=
 theorem sign_erase {u w : ι} {T : Finset ι} (hu : u ∈ T) :
     sign w (T.erase u) = if u < w then -sign w T else sign w T := by
   unfold sign
-  rw [Finset.filter_erase]
-  split_ifs with h
-  · rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hu, h⟩)]
-    have hpos : 0 < (T.filter (· < w)).card :=
-      Finset.card_pos.mpr ⟨u, Finset.mem_filter.mpr ⟨hu, h⟩⟩
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hpos
-    rw [hk]
-    simp [pow_succ]
-  · rw [Finset.erase_eq_of_notMem]
-    simp [h]
+  rw [← Finset.card_filter_erase_add_ite hu w]
+  split_ifs <;> simp [pow_succ]
 
 end Sign
 
@@ -160,8 +152,7 @@ theorem d_d (c : Cochain x N) : d x N (d x N c) = 0 := by
   classical
   let G : Finset ι → LocalizedModule (submonoid x T) N := fun S =>
     if h : S ⊆ T then restrict x N h (c S) else 0
-  have key :=
-    Combinatorics.RationalSimplicialHomologyShared.sum_sum_neg_one_pow_smul_eq_zero (R := R) T G
+  have key := Finset.sum_sum_neg_one_pow_smul_eq_zero (R := R) T G
   rw [d_apply, Pi.zero_apply, ← key]
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [d_apply, map_sum, Finset.smul_sum]

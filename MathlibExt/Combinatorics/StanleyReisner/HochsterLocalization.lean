@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.StanleyReisner.Basic
 public import MathlibExt.RingTheory.CechComplex.Basic
-public import MathlibExt.RingTheory.MvPolynomial.HilbertSeriesRegularSequence
+public import MathlibExt.RingTheory.MvPolynomial.LaurentCoeff
 
 /-!
 # Fractions in the localizations of a face ring
@@ -42,8 +42,6 @@ namespace MathlibExt.Combinatorics.StanleyReisner
 open MvPolynomial LocalizedModule
 open MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 open MathlibExt.RingTheory.CechComplex
-
-
 
 section FaceRing
 
@@ -165,7 +163,7 @@ theorem mem_suppN {a : vertexSet K → ℤ} {n : ℕ} :
 
 /-- If `P` and `Q` have the same coefficients at the monomials supported on faces, they have the
 same Laurent coefficient at every vector `A` supported in a face `G`. -/
-theorem laurentCoeff_eq_lcoeff_of_coeff (hK : IsSimplicialComplex K) {A : vertexSet K → ℤ}
+theorem laurentCoeff_eq_laurentCoeff_of_coeff (hK : IsSimplicialComplex K) {A : vertexSet K → ℤ}
     {P Q : MvPolynomial (vertexSet K) ℚ}
     (hPQ : ∀ b : vertexSet K →₀ ℕ, b.support.map (Function.Embedding.subtype _) ∈ K →
       P.coeff b = Q.coeff b)
@@ -216,7 +214,7 @@ theorem faceRingFrac_eq_faceRingFrac_iff (hK : IsSimplicialComplex K) {T : Finse
         a + (w : ℤ) • indZ K T + ((r + u : ℕ) : ℤ) • indZ K T := by
       funext v; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; push_cast; ring
     rw [hidx]
-    refine laurentCoeff_eq_lcoeff_of_coeff hK he2 ha fun v hv => ?_
+    refine laurentCoeff_eq_laurentCoeff_of_coeff hK he2 ha fun v hv => ?_
     by_cases hvT : v.1 ∈ T
     · exact Finset.mem_union_right _ hvT
     · refine Finset.mem_union_left _ (mem_suppN.mpr ⟨v.2, ?_⟩)

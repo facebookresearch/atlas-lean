@@ -186,12 +186,12 @@ example : Module.finrank ℚ (((singularHomologyFunctor (ModuleCat.{0} ℚ) 0).o
 /-- Two families with the same members of sizes `k` and `k + 1` have boundary matrices of the same
 rank in degree `k`. -/
 private lemma rank_boundaryMatrix_congr {T T' : Finset (Finset ℕ)} {k : ℕ}
-    (h₀ : facesOfCard T k = facesOfCard T' k) (h₁ : facesOfCard T (k + 1) = facesOfCard T' (k + 1))
-        :
+    (h₀ : facesOfCard T k = facesOfCard T' k)
+    (h₁ : facesOfCard T (k + 1) = facesOfCard T' (k + 1)) :
     (boundaryMatrix T k).rank = (boundaryMatrix T' k).rank := by
   have : boundaryMatrix T k = (boundaryMatrix T' k).submatrix
-      (Equiv.subtypeEquivRight fun _ => by rw [h₀]) (Equiv.subtypeEquivRight fun _ => by rw [h₁])
-          := by
+      (Equiv.subtypeEquivRight fun _ => by rw [h₀])
+      (Equiv.subtypeEquivRight fun _ => by rw [h₁]) := by
     ext τ σ
     simp [boundaryMatrix_apply]
   rw [this, Matrix.rank_submatrix]
@@ -244,8 +244,8 @@ private lemma basisVec_injective : Function.Injective basisVec := linearIndepend
 /-- The vertices `basisVec 0, basisVec 1, basisVec 2` of the triangle. -/
 private noncomputable def triangleVertices : Finset ℝ³ := univ.map ⟨basisVec, basisVec_injective⟩
 
-private lemma affineIndependent_triangleVertices : AffineIndependent ℝ (Subtype.val : {x // x ∈
-    triangleVertices} → ℝ³) := by
+private lemma affineIndependent_triangleVertices :
+    AffineIndependent ℝ (Subtype.val : {x // x ∈ triangleVertices} → ℝ³) := by
   have h : (triangleVertices : Set ℝ³) = Set.range basisVec := by simp [triangleVertices]
   have := linearIndependent_e.affineIndependent.range
   rw [← h] at this

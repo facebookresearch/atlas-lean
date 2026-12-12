@@ -103,7 +103,7 @@ $s$ form the vertex scheme of the subcomplex of $K$ away from $s$. -/
 theorem filter_not_superset_vertexScheme {K : Geometry.SimplicialComplex ℝ E}
     (hK : K.faces.Finite) {s : Finset E} (hs : s ∈ K.faces) :
     (vertexScheme K).filter (fun G => ¬ s.image (vertexLabel K) ⊆ G) =
-      insert ∅ ((hK.subset ((awayFrom_le (K := K) (F := s)))).toFinset.image
+      insert ∅ ((hK.subset (awayFrom_le (K := K) (F := s))).toFinset.image
         (Finset.image (vertexLabel K))) := by
   ext G
   simp only [mem_filter, mem_insert, mem_image, Set.Finite.mem_toFinset,
@@ -121,12 +121,6 @@ theorem filter_not_superset_vertexScheme {K : Geometry.SimplicialComplex ℝ E}
 theorem link_empty (S : Finset (Finset ℕ)) : link S ∅ = S := by
   ext G
   simp [link]
-
-/-- A geometric simplicial complex with finitely many faces has countably many vertices. -/
-private theorem vertices_countable {K : Geometry.SimplicialComplex ℝ E} (hK : K.faces.Finite) :
-    K.vertices.Countable := by
-  rw [Geometry.SimplicialComplex.vertices_eq]
-  exact (hK.biUnion fun s _ => s.finite_toSet).countable
 
 /-- **Purity of simplicial spheres.** Every facet of a finite simplicial $(d-1)$-sphere has $d$
 vertices. For $d = 0$ the sphere is empty and has no faces; for $d \ge 1$ this is the first part of
@@ -167,7 +161,7 @@ theorem isCohenMacaulayOverRat_vertexScheme {d : ℕ} (X : FiniteSimplicialSpher
   obtain ⟨h⟩ := X.sphere_homeomorph
   have hK := X.finite_faces
   have hι : Set.InjOn (vertexLabel X.K) X.K.vertices :=
-    vertexLabel_injOn (vertices_countable hK)
+    vertexLabel_injOn (Geometry.SimplicialComplex.vertices_finite hK).countable
   have hkF := add_card_lt_of_lt_topCard_link
     (fun G hG => card_le_of_mem_vertexScheme hK hpure hG) hk
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
@@ -217,7 +211,7 @@ theorem isCohenMacaulayOverRat_vertexScheme {d : ℕ} (X : FiniteSimplicialSpher
     rw [← relativeBetti_closedStarComplement (isSimplicialComplex_vertexScheme hK),
       filter_not_superset_vertexScheme hK hs, vertexScheme_eq hK, hcard,
       show k + s.card = (k + s.card - 1) + 1 by omega,
-      ← finrank_relativeSingularHomology ((awayFrom_le (K := X.K) (F := s))) hK hι,
+      ← finrank_relativeSingularHomology (awayFrom_le (K := X.K) (F := s)) hK hι,
       finrank_relativeSingularHomology_awayFrom_eq_zero hK hs]
     · rfl
     · exact isZero_localSingularHomology_of_homeomorph_sphere _ (M := TopCat.of X.K.space) h _

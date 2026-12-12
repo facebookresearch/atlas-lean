@@ -47,21 +47,6 @@ homology in degree $k - 1$. -/
 noncomputable def relativeBetti (K K₀ : Finset (Finset ℕ)) (k : ℕ) : ℤ :=
   reducedBetti (K \ K₀) k
 
-/-- **Sign of a face relative to a set.** For finite sets $F, G \subseteq \mathbb{N}$, the sign
-of $G$ relative to $F$ is $(-1)^m$, where $m$ is the number of pairs $(w, h)$ with $w \in F$,
-$h \in G \setminus F$ and $w < h$. -/
-def linkSign (F G : Finset ℕ) : ℚ := (-1) ^ ∑ h ∈ G \ F, (F.filter (· < h)).card
-
-/-- The sign of a face relative to a set is nonzero. -/
-theorem linkSign_ne_zero (F G : Finset ℕ) : linkSign F G ≠ 0 :=
-  pow_ne_zero _ (by norm_num)
-
-/-- The sign of a face relative to a set squares to $1$. -/
-theorem linkSign_mul_self (F G : Finset ℕ) : linkSign F G * linkSign F G = 1 := by
-  unfold linkSign
-  rw [← pow_add, ← two_mul, pow_mul]
-  norm_num
-
 /-- For $F \subseteq \sigma$ and $v \in \mathbb{N}$, the number of elements of $\sigma$ below $v$
 is the number of elements of $\sigma \setminus F$ below $v$ plus the number of elements of $F$
 below $v$. -/
@@ -77,16 +62,6 @@ theorem card_filter_lt_eq_sdiff_add {F σ : Finset ℕ} (hF : F ⊆ σ) (v : ℕ
   · rintro (⟨⟨hx, -⟩, hxv⟩ | ⟨hx, hxv⟩)
     · exact ⟨hx, hxv⟩
     · exact ⟨hF hx, hxv⟩
-
-/-- For $v \notin \tau \cup F$, the sign of $\tau \cup \{v\}$ relative to $F$ is the sign of
-$\tau$ relative to $F$ times $(-1)^{\#\{w \in F \mid w < v\}}$. -/
-theorem linkSign_insert {F τ : Finset ℕ} {v : ℕ} (hv : v ∉ τ ∪ F) :
-    linkSign F (insert v τ) = linkSign F τ * (-1) ^ (F.filter (· < v)).card := by
-  unfold linkSign
-  rw [insert_sdiff_of_notMem _ (fun h => hv (mem_union_right _ h)), sum_insert, pow_add,
-    mul_comm]
-  simp only [mem_sdiff]
-  exact fun h => hv (mem_union_left _ h.1)
 
 /-- For finite sets $F \subseteq \sigma$, $F \subseteq \tau$ and $v \notin F$, removing $v$ from
 $\sigma$ gives $\tau$ exactly when removing $v$ from $\sigma \setminus F$ gives
