@@ -53,7 +53,9 @@ example : termWedge (A := polynomialAlgebra) (op ⦋0⦌)
   unfold twoForm
   apply congrArg (exteriorPower.ιMulti P 2 (M := Ω[P⁄ℚ]))
   funext i
-  fin_cases i <;> simp [basis, KaehlerDifferential.mvPolynomialBasis_apply]
+  fin_cases i
+  · exact (KaehlerDifferential.mvPolynomialBasis_apply ℚ (Fin 2) 0).symm
+  · exact (KaehlerDifferential.mvPolynomialBasis_apply ℚ (Fin 2) 1).symm
 
 #print axioms normalized_native_form_wedge
 
