@@ -14,7 +14,7 @@ $$
 \sup_{N,i,j}\mathbb{E}|\theta_{ij}|^p<\infty.
 $$
 
-This fixed-$p$ condition is weaker than the all-moments hypothesis on the linked general generalized-Wigner page. For every sufficiently small $t>0$, there is a generalized Wigner matrix $\widetilde H=(N^{-1/2}\widetilde\theta_{ij})_{i,j=1}^N$ with independent upper-triangular entries and Gaussian-decay tails such that, for an independent GOE or GUE matrix $G_N$ of the same symmetry class,
+This fixed-$p$ condition is weaker than the all-moments hypothesis on the general generalized-Wigner page. For every sufficiently small $t>0$, there is a generalized Wigner matrix $\widetilde H=(N^{-1/2}\widetilde\theta_{ij})_{i,j=1}^N$ with independent upper-triangular entries and Gaussian-decay tails such that, for an independent GOE or GUE matrix $G_N$ of the same symmetry class,
 
 $$
 \widetilde H_t=e^{-t/2}\widetilde H+\sqrt{1-e^{-t}}\,G_N

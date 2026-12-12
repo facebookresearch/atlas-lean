@@ -14,7 +14,7 @@ $$
 \sup_{N,i,j}\mathbb{E}|v_{ij}|^p+\sup_{N,i,j}\mathbb{E}|w_{ij}|^p<\infty.
 $$
 
-This fixed-$p$ condition is weaker than the all-moments hypothesis on the linked general generalized-Wigner page. Suppose that there is $\delta>0$ such that, for every $i,j$ and all nonnegative integers $a,b$ with $1\le a+b\le4$,
+This fixed-$p$ condition is weaker than the all-moments hypothesis on the general generalized-Wigner page. Suppose that there is $\delta>0$ such that, for every $i,j$ and all nonnegative integers $a,b$ with $1\le a+b\le4$,
 
 $$
 \left|\mathbb E[(\operatorname{Re}v_{ij})^a(\operatorname{Im}v_{ij})^b]-\mathbb E[(\operatorname{Re}w_{ij})^a(\operatorname{Im}w_{ij})^b]\right|

@@ -14,7 +14,7 @@ $$
 \sup_{N,i,j}\mathbb{E}|\sqrt N\,h_{ij}|^p<\infty.
 $$
 
-This fixed-$p$ condition is weaker than the all-moments hypothesis on the linked general generalized-Wigner page. Let $G_N$ be an independent GOE ($\beta=1$) or GUE ($\beta=2$) matrix. For $t\ge0$, set
+This fixed-$p$ condition is weaker than the all-moments hypothesis on the general generalized-Wigner page. Let $G_N$ be an independent GOE ($\beta=1$) or GUE ($\beta=2$) matrix. For $t\ge0$, set
 
 $$
 H_t=e^{-t/2}H_0+\sqrt{1-e^{-t}}\,G_N.
@@ -51,4 +51,4 @@ The proof of Lemma 4.1 still needs pages for the GOE correlation asymptotics of 
 
 ## Sources
 
-- P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, *Comm. Pure Appl. Math.* 69 (2016), no. 10, 1815–1881, [DOI](https://doi.org/10.1002/cpa.21624), Section 2.1 (including its statement that the Hermitian setting is similar), Section 4, Lemma 4.1 and equation (4.5). Read in the [authors' manuscript](https://cims.nyu.edu/~bourgade/papers/WignerDysonMehta.pdf) (2015-09-14, the later version than arXiv v3), whose numbering these locators follow; the published numbering and text were not checked.
+- P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, *Comm. Pure Appl. Math.* 69 (2016), no. 10, 1815–1881, [DOI](https://doi.org/10.1002/cpa.21624), Section 1, manuscript p. 3 ("Our proof also applies to the third symmetry class" and the real symmetric case is treated as the technically most complicated one), Section 2.1 (including its statement that the Hermitian setting is similar), Theorem 2.2 ("symmetric or Hermitian"), Section 4, Lemma 4.1 and equation (4.5). Read in the [authors' manuscript](https://cims.nyu.edu/~bourgade/papers/WignerDysonMehta.pdf) (2015-09-14, the later version than arXiv v3), whose numbering these locators follow; the published numbering and text were not checked.
