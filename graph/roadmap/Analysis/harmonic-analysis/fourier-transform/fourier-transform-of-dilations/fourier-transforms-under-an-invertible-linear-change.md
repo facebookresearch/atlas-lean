@@ -16,7 +16,9 @@ $$
 
 Here $(T^{-1})^*$ denotes the adjoint of the inverse map for the Euclidean inner product.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
@@ -27,7 +29,7 @@ Here $(T^{-1})^*$ denotes the adjoint of the inverse map for the Euclidean inner
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Fourier integral at an inverse continuous character](../../continuous-character-fourier-integrals/fourier-integral.md): use the character with angular frequency $\xi$ or its inverse, and Driver’s normalization of volume.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): substitute $y=Tx$ in the Fourier integral.
 
