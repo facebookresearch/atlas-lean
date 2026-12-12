@@ -219,7 +219,7 @@ theorem selectedLaw_eq_cond_survival {Ω : Type*} [MeasurableSpace Ω] (P : Meas
     exact intervalIntegral.integral_mono_interval le_rfl s.2 hs
       (ae_of_all _ fun u => neg_nonneg.mpr (hr (X u.toNNReal a))) (hint a).neg
   have hneg (a : Ω) : pathPotential r X t a ≤ 0 := by
-    have h := hle a 0 (zero_le t)
+    have h := hle a 0 bot_le
     simpa [pathPotential] using h
   have event : {p : Ω × ℝ | ∀ s ≤ t, -pathPotential r X s p.1 < p.2} =
       {p : Ω × ℝ | -pathPotential r X t p.1 < p.2} := by
