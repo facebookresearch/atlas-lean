@@ -135,7 +135,10 @@ private lemma interactionDifference {ρ : Measure ℝ} [IsProbabilityMeasure ρ]
     · contradiction
   · have h : sign (D (-φ)) = sign u * sign v := by
       rcases hn with hd | ⟨hx, _⟩ | ⟨_, hs⟩
-      · exact hc.neg.sign_mixedDifference_of_ne_zero r u v (hneg ▸ neg_ne_zero.mpr hd)
+      · apply hc.neg.sign_mixedDifference_of_ne_zero
+        change D (-φ) ≠ 0
+        rw [hneg]
+        exact neg_ne_zero.mpr hd
       · contradiction
       · exact hs.neg.sign_mixedDifference r u v
     rw [hneg, Left.sign_neg] at h
