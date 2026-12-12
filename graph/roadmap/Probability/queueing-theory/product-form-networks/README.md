@@ -3,6 +3,7 @@
 - [Open Jackson network with single servers](open-jackson-network.md)
 - [Queue-length chain of an open Jackson network](open-jackson-queue-length-chain.md)
 - [Traffic equations for an open Jackson network](open-jackson-traffic-equations.md)
+- [Powers of the internal routing matrix of an open Jackson network tend to zero](open-jackson-routing-powers-tend-to-zero.md)
 - [Unique traffic solution for an open Jackson network](open-jackson-traffic-solution.md)
 - [Product weights for an open Jackson network](open-jackson-product-weights.md)
 - [Partial balance of Jackson product weights without immediate feedback](open-jackson-partial-balance.md)
