@@ -18,9 +18,13 @@ The number of tiles is fixed at six and their shapes are the input, and the tile
 
 - [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
 
+## Remarks
+
+The source's claims beyond the statement above. "As a consequence of Theorem 4, translational tiling of $\mathbb{Z}^n$ ($n \ge 4$) with a set of $6$ tiles is undecidable." (arXiv:2408.02196v1, Remark 2; its tiles are arbitrary finite subsets of $\mathbb{Z}^n$, not polycubes).
+
 ## Expansion
 
-The proof reduces Wang's domino problem, following Ollinger's framework for tiling with a fixed number of tiles and the authors' earlier polyomino constructions. From a set $W$ of Wang tiles, Sections 2 and 3 build six polycubes out of $8 \times 8 \times 8$ functional cubes and half cubes carrying bumps and dents: a *meat* that encodes all the tiles of $W$ at once, with the colors encoded by half cubes above and below its main part, and a jaw, a filler, a tooth and two links that force the copies of the meat into an arrangement where adjacent colors match; the third dimension removes the need for rotated copies. Section 3 then shows that the six polycubes tile $\mathbb{Z}^3$ if and only if $W$ tiles the plane. A good expansion gives that construction a page and that equivalence a page; both need the figures of the published version, which were not read here.
+The proof reduces Wang's domino problem, following Ollinger's framework for tiling with a fixed number of tiles and the authors' earlier polyomino constructions. From a set $W$ of Wang tiles, Sections 2 and 3 build six polycubes out of $8 \times 8 \times 8$ functional cubes and half cubes carrying bumps and dents: a *meat* that encodes all the tiles of $W$ at once, with the colors encoded by half cubes above and below its main part, and a jaw, a filler, a tooth and two links that force the copies of the meat into an arrangement where adjacent colors match; the third dimension removes the need for rotated copies. Section 3 then shows that the six polycubes tile $\mathbb{Z}^3$ if and only if $W$ tiles the plane. A good expansion gives the construction — the meat, jaw, filler, tooth and two links of Section 3, Figures 10 to 16 — a page, and the equivalence a page.
 
 ## Sources
 
