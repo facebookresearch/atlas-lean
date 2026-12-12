@@ -17,7 +17,7 @@ The same holds when the payoff is averaged per time unit instead of per move (Th
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 

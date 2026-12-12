@@ -13,7 +13,7 @@ In contrast, model checking CCTL$_{\pm 1}$, with diagonal constraints but no Boo
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 

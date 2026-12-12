@@ -5,7 +5,7 @@ whose play keeps the resources nonnegative and meets the global specification, a
 reachability objectives.
 
 **Theorem.** The [careful cooperative rational synthesis](careful-cooperative-rational-synthesis-with-comm.md) problem is
-undecidable, even for games with two players and two resources in which all objectives, the global specification included, are reachability objectives (Theorem 5 of the source). The reduction is from reachability of a target location with both counters zero in [two-counter automata](../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md) with guards, and takes the global specification equal to Player 1's objective.
+undecidable, even for games with two players and two resources in which all objectives, the global specification included, are reachability objectives (Theorem 5 of the source). The reduction is from reachability of a target location with both counters zero in [two-counter automata](../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md) with guards, and takes the global specification equal to Player 1's objective.
 
 With a single common resource the problem is decidable (in polynomial space for parity objectives), and it becomes decidable again
 when every resource has a bounded capacity, with LTL objectives no harder than reactive synthesis.
@@ -18,7 +18,7 @@ when every resource has a bounded capacity, with LTL objectives no harder than r
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 

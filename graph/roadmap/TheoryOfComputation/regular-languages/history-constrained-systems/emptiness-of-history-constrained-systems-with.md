@@ -17,7 +17,7 @@ By contrast, emptiness is decidable, and EXPSPACE-complete, for NFA[Cover-DVASS]
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 - [Disjointness of context-free languages is undecidable](../../undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-disjoint.md)
 - [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 

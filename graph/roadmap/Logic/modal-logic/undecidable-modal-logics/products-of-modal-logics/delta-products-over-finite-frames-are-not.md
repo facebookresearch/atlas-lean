@@ -19,7 +19,7 @@ The frames $\mathfrak{H}_k$ (successor chain on $k$ with a spy point) and $k$-fa
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 - [δ-products with a K component are undecidable](delta-products-with-a-k-component-are.md)
 
 ## Expansion

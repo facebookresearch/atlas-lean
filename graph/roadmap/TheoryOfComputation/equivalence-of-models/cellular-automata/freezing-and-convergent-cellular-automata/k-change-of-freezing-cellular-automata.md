@@ -14,7 +14,7 @@ The proof uses one-dimensional automata. The bound $n-1$ for an $n$-state freezi
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 

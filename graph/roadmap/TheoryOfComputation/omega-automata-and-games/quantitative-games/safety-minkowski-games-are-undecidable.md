@@ -17,7 +17,7 @@ In the setting of computable analysis, the source shows that it is semi-decidabl
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 
