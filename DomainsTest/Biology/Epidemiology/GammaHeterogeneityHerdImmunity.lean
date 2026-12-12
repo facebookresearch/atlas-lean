@@ -19,8 +19,8 @@ trait law has total mass `1` and mean `1`), the closed forms for `ν = 1` (an ex
 law, `S = 1 / (1 + Λ)`, `S̄ = S²`), the thresholds `1 - R₀^{-1/2} = 1/2` and
 `1 - R₀^{-1/3}` for `ν = 1` and `R₀ = 4` against the homogeneous `3/4`, and the main theorem
 applied to the constant force of infection `λ = 1`, whose trait solution is `e^{-x t}`; and the
-closed susceptibility model on an epidemic with `β = 1`, `δ = γ = 0`, one infective per trait
-(`i = 1`), `s = e^{-x t}` and `e = 1 - e^{-x t}`, where `Ṡ = -S^{1 + ν²}`. -/
+closed susceptibility model on an epidemic with `β = 1`, `δ = γ = 0`, an infected profile equal
+to `q` (`i = 1`), `s = e^{-x t}` and `e = 1 - e^{-x t}`, where `Ṡ = -S^{1 + ν²}`. -/
 
 open MeasureTheory ProbabilityTheory Real Set
 open Domains.Biology.Epidemiology.GammaHeterogeneityHerdImmunity

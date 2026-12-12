@@ -67,7 +67,7 @@ continuous function on `ℝ`; only its values for `t ≥ 0` are read. Solutions 
 ## References
 
 * A. Montalbán, R. M. Corder and M. G. M. Gomes, *Herd immunity under individual variation and
-  reinfection*, Journal of Mathematical Biology 85 (2022), Eqs. (1)–(12) and (19)–(27),
+  reinfection*, Journal of Mathematical Biology 85 (2022), Eqs. (1)–(27),
   Sections 1–4 and Appendix A, <https://doi.org/10.1007/s00285-022-01771-x>.
 -/
 
@@ -349,8 +349,7 @@ susceptibility:
 `λ(t) = β I(t)`, `I(t) = ∫ i x t dq`, and `s x 0 = 1`. Suppose the force of infection `λ` is
 continuous, and that for `t ≥ 0` the compartments `e`, `i`, `r` are measurable in `x` and, for
 traits `x ≥ 0`, bounded by a constant `C`, with `i ≥ 0`. Then for every `t > 0` the totals
-`S = ∫ s dq`,
-`E = ∫ e dq`, `I` and `R = ∫ r dq` solve the closed SEIR system
+`S = ∫ s dq`, `E = ∫ e dq`, `I` and `R = ∫ r dq` solve the closed SEIR system
 `Ṡ = -β I S^{1 + ν²}`, `Ė = β I S^{1 + ν²} - δ E`, `İ = δ E - γ I`, `Ṙ = γ I`.
 
 Source: Montalbán, Corder and Gomes (2022), Eqs. (1)–(4) and (8)–(11), derived in Section 4.2 as
@@ -414,8 +413,9 @@ theorem susceptibility_model_closed {ν β δ γ C : ℝ} (hν : 0 < ν) (hβ : 
   obtain ⟨L, hL⟩ := (isCompact_Icc (a := t / 2) (b := t + 1)).exists_bound_of_continuousOn
     hlam.continuousOn
   have heventually : ∀ᶠ τ in 𝓝 t, 0 ≤ τ := Filter.mem_of_superset hU hUpos
-  have hxI : Integrable (fun x : ℝ => |x|) (traitLaw ν) :=
-    by rw [traitLaw_eq]; exact (integrable_id_gammaMeasure ha ha).norm
+  have hxI : Integrable (fun x : ℝ => |x|) (traitLaw ν) := by
+    rw [traitLaw_eq]
+    exact (integrable_id_gammaMeasure ha ha).norm
   refine ⟨?_, ?_, ?_, ?_⟩
   · have h := hderS t ht
     rw [(hmom t ht.le).2.2.1, hlamI t ht.le] at h
