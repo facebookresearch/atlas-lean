@@ -2,7 +2,10 @@
 
 - TOPP 2: [Changes of a moving Voronoi diagram](changes-of-a-moving-voronoi-diagram.md)
 - TOPP 3: [Spatial Voronoi diagrams of lines and segments](spatial-voronoi-diagrams-of-lines-and-segments.md)
-- TOPP 4: [Union complexity of fat solids](union-complexity-of-fat-solids.md)
+- [TOPP 4: The complexity of the union of fat objects in space](complexity-of-the-union-of-fat-objects-in-space.md)
+- [TOPP 4: The union of fat dihedral wedges has at most nearly quadratic complexity](union-of-fat-dihedral-wedges.md)
+- [TOPP 4: The union of fat tetrahedra has at most nearly quadratic complexity](union-of-fat-tetrahedra.md)
+- [TOPP 4: The union of cubes of arbitrary sizes and orientations has at most nearly quadratic complexity](union-of-cubes-of-arbitrary-sizes.md)
 - TOPP 5: [Euclidean minimum spanning trees in higher dimensions](euclidean-minimum-spanning-trees-in-higher-dimensions.md)
 - TOPP 6: [Exact minimum-length planar matching](exact-minimum-length-planar-matching.md)
 - [TOPP 8](https://topp.openproblem.net/p8): [Strongly polynomial linear programming](../../../../TheoryOfComputation/polynomial-time-problems/strongly-polynomial-linear-programming.md).
