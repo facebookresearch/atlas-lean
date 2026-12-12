@@ -26,6 +26,7 @@ is always $(x,y)$.
 
 - [Irreducible ideals under intersection](irreducible-ideal.md)
 - [Decomposition into irreducible ideals in a Noetherian ring](irreducible-decomposition.md)
+- [Standard polarization of an irreducible monomial decomposition](standard-polarization-of-monomial-components.md)
 - [Irreducible ideals in a Noetherian ring are primary](irreducible-implies-primary.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../lasker-noether-theorem.md)
 
