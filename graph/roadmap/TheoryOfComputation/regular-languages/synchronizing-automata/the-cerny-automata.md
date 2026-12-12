@@ -9,6 +9,7 @@ Hence $C(n) \ge (n - 1)^2$ for every $n \ge 2$.
 - [Synchronizing automata and reset words](synchronizing-automata-and-reset-words.md)
 - [Reset threshold](reset-threshold.md)
 - [Černý function](cerny-function.md)
+
 ## Sources
 
 - M. V. Volkov, "List of results on the Černý conjecture and reset thresholds for synchronizing automata", arXiv:2508.15655v4, January 2026: Section 1.2, the series $\{\mathcal{C}_n\}$, Figure 1 and the statement that $(ab^{n-1})^{n-2}a$ is the shortest reset word, crediting J. Černý (1964).

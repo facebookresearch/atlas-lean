@@ -13,6 +13,8 @@ for every such synchronizing automaton $A$. Equivalently, the maximum reset thre
 - [Synchronizing automata and reset words](../synchronizing-automata-and-reset-words.md)
 - [Reset threshold](../reset-threshold.md)
 - [Černý function](../cerny-function.md)
+- [Černý automata attain the proposed bound for $n\ge 2$](../the-cerny-automata.md)
+- [The Černý function on one state](../cerny-function-one.md)
 
 ## What would settle it
 
