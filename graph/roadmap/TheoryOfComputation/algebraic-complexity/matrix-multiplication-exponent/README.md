@@ -2,6 +2,7 @@
 
 - [Matrix multiplication tensor rank is at most twice the multiplication-and-division count](matrix-tensor-rank-at-most-twice-gate-count.md)
 - [Rank of bilinear forms is at most twice their multiplicative complexity](rank-at-most-twice-multiplicative-complexity.md)
+- [Divisions do not help in computing quadratic forms over infinite fields](strassen-elimination-of-divisions.md)
 - [Division preserves the formal square matrix multiplication exponent](division-does-not-change-square-multiplication-exponent.md)
 - [Rank-one trilinear term](rank-one-trilinear-term.md)
 - [Value of a rank-one trilinear term](eval.md)

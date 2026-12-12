@@ -12,11 +12,11 @@ Here $C^*_/(F)$ is the least cost of a computation of $F$ under the Ostrowski me
 
 ## Proof depends on
 
-None.
+- [Divisions do not help in computing quadratic forms over infinite fields](strassen-elimination-of-divisions.md)
 
 ## Proof sketch
 
-Over an infinite field, an optimal computation of quadratic forms can be replaced by one of the same cost that uses only products of linear forms (Strassen's elimination of divisions). Each such product, split into its $x$ and $y$ parts, contributes the two bilinear products $u(x) v'(y)$ and $u'(x) v(y)$ to $F$, since the terms $x_i x_j$ and $y_i y_j$ must cancel. The first inequality holds because a bilinear product costs one multiplication.
+Over an infinite field, an optimal computation of quadratic forms can be replaced by one of the same cost that uses only products of linear forms ([Strassen's elimination of divisions](strassen-elimination-of-divisions.md)). Each such product, split into its $x$ and $y$ parts, contributes the two bilinear products $u(x) v'(y)$ and $u'(x) v(y)$ to $F$, since the terms $x_i x_j$ and $y_i y_j$ must cancel. The first inequality holds because a bilinear product costs one multiplication.
 
 ## Sources
 
