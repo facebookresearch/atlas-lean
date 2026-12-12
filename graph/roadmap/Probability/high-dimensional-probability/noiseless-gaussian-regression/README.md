@@ -21,7 +21,7 @@
 - [Spherical kernel-potential drift for actual Gaussian rows](one-block-spherical-kernel-drift.md)
 - [One-level replacement with an explicit message-entropy penalty](one-level-row-replacement.md)
 - [Gaussian and Haar projection moments, cap domination, and streaming costs](projection-moments-and-streaming-costs.md)
-- [Repeated dyadic localization for exact Gaussian observations](repeated-dyadic-localization.md)
+- [Repeated dyadic localization](repeated-localization/README.md)
 - [The exact two-point law on Gaussian observation fibers](spherical-fiber-two-point-measure.md)
 - [Coercivity and convexity of a spherical kernel potential](spherical-kernel-potential-coercivity.md)
 - [Subsphere estimates and Gaussian streaming precision lower bounds](subsphere-moments-and-memory-precision.md)
