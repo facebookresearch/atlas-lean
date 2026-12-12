@@ -14,6 +14,8 @@ The input may have equality in the spectral constraint. The conclusion is strict
 
 - [Next-level strict refinement from a positive final coordinate](exists-next-level-strict-refinement.md)
 - [Same-level strict opening from a zero final coordinate](exists-same-level-opening-strict-refinem.md)
+- The cases are: $a_r>0$, when the next-level refinement applies; $a_r=0$ with $r>0$, when the same-level opening applies with the stabilizer array still $B=b$; and $a_r=0$ with $r=0$, which is impossible because then $\Gamma((0),())=0$, contradicting $0<s\le2\Gamma(a,b)$.
+- In either constructive case the leaves give $\Gamma(a,b)<\Gamma(A,B)$, and therefore $s\le2\Gamma(a,b)<2\Gamma(A,B)$.
 
 ## Sources
 

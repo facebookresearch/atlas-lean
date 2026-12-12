@@ -35,9 +35,11 @@ $$
 \Gamma(a,b)<\Gamma(A,B),\qquad \Phi(A,B)<\Phi(a,b).
 $$
 
-Source: OpenAI, `openai/ten-proofs`, `MetricCodes.lean`,
-`exists_nextLevel_strict_refinement`, lines 37433–37475 at revision
-`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`.
+Claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`),
+`MetricCodes.lean` L37433–L37475; Chapter 2 of *Ten Advances in Mathematics and Theoretical
+Computer Science* states it as Proposition 7.3(2) (p. 61). Proposition 7.3(2) also pins the new
+terminal outer coordinate to zero; this statement does not, so it is weaker. The source is a
+preprint.
 https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L37433-L37475 -/
 public theorem_wanted exists_nextLevel_strict_refinement {r : ℕ}
     {a : Fin (r + 1) → ℝ} {b : Fin r → ℝ}
@@ -53,9 +55,11 @@ $$
 \Gamma(a,b)<\Gamma(A,b),\qquad \Phi(A,b)<\Phi(a,b).
 $$
 
-Source: OpenAI, `openai/ten-proofs`, `MetricCodes.lean`,
-`exists_sameLevel_opening_strict_refinement`, lines 38134–38156 at revision
-`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`.
+Claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`),
+`MetricCodes.lean` L38134–L38156; Chapter 2 of *Ten Advances in Mathematics and Theoretical
+Computer Science* states it as Proposition 7.3(1) (p. 61). Proposition 7.3(1) permits both arrays
+to change, and its proof contracts both; this statement keeps the stabilizer array $b$ fixed, so it
+is stronger. The source is a preprint.
 https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L38134-L38156 -/
 public theorem_wanted exists_sameLevel_opening_strict_refinement {r : ℕ}
     (hr : 0 < r) {a : Fin (r + 1) → ℝ} {b : Fin r → ℝ}
