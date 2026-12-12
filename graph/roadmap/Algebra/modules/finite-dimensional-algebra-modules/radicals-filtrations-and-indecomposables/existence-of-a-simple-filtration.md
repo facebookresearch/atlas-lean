@@ -8,7 +8,9 @@ $$
 
 in which every quotient $V_i/V_{i-1}$, $1\le i\le n$, is simple.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Module over a semiring](../../module.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
