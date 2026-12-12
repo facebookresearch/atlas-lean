@@ -12,14 +12,6 @@ the largest $\ell_1$ norm of a column of $Q$. Count vectors are viewed in $\math
 
 If $x' = x \pm e_j$, then $Qx - Qx' = \mp Q e_j$, the $j$-th column of $Q$ up to sign. Taking the maximum over $j$ gives the formula.
 
-## Depends on
-
-- [Neighbouring histograms](../differential-privacy/histogram-adj.md)
-
-## Proof depends on
-
-No further prerequisites: the proof uses only the definition of $\Delta_Q$ and of the $\ell_1$ norm.
-
 ## Sources
 
 - C. Li, G. Miklau, M. Hay, A. McGregor and V. Rastogi, "The matrix mechanism: optimizing linear counting queries under differential privacy", The VLDB Journal 24 (2015) 757–781, Section 3: neighbouring instances differ in one record, so their data vectors differ in at most one component, by at most one; Proposition 2 ($L_1$ query matrix sensitivity, the maximum $L_1$ norm of a column).
