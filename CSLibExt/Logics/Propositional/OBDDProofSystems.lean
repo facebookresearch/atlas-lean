@@ -19,12 +19,12 @@ import Mathlib.Data.Fintype.EquivFin
 # OBDD-based proof systems
 
 A binary decision diagram on the variables `x₀, …, x_{n-1}` is a directed acyclic graph with one
-source (`BDD`): its sinks are labelled by the constants `0` and `1`, and every other vertex is
-labelled by a variable and has one outgoing edge labelled `0` and one labelled `1`. Its size is
-its number of vertices, so shared subdiagrams count once. It computes the Boolean function whose
-value at an assignment is the label of the sink that the path from the source following the
-assignment reaches (`BDD.Reaches`, `BDD.value`). For a permutation `π` of the variables it is a
-`π`-OBDD (`BDD.IsOrdered`) when the variables tested along every path occur at most once and in
+source (`GraphBDD`): its sinks are labelled by the constants `0` and `1`, and every other vertex is
+labelled by a variable and has one outgoing edge labelled `0` and one labelled `1`. Its size is its
+number of vertices, so shared subdiagrams count once. It computes the Boolean function whose value
+at an assignment is the label of the sink that the path from the source following the assignment
+reaches (`GraphBDD.Reaches`, `GraphBDD.value`). For a permutation `π` of the variables it is a
+`π`-OBDD (`GraphBDD.IsOrdered`) when the variables tested along every path occur at most once and in
 the order `π`.
 
 An OBDD proof (`Proof`, `Proof.IsRefutation`) of a CNF formula `φ` is a sequence of OBDDs
@@ -76,7 +76,7 @@ start; and the source is the only vertex with no incoming edge.
 
 Source: S. Buss, D. Itsykson, A. Knop and D. Sokolov, *Reordering Rule Makes OBDD Proof Systems
 Stronger*, CCC 2018, Section 2.1. -/
-structure BDD (n : ℕ) where
+structure GraphBDD (n : ℕ) where
   /-- The number of vertices. -/
   size : ℕ
   /-- The label of each vertex. -/
@@ -88,9 +88,9 @@ structure BDD (n : ℕ) where
   /-- The source is the only vertex with no incoming edge. -/
   source_iff : ∀ v, (∀ u, ¬ Edge label u v) ↔ v = source
 
-namespace BDD
+namespace GraphBDD
 
-variable {n : ℕ} (D : BDD n)
+variable {n : ℕ} (D : GraphBDD n)
 
 /-- **Evaluation path of a binary decision diagram.** For an assignment
 $\sigma : \{x_0, \dots, x_{n-1}\} \to \{0, 1\}$, the path from a vertex $v$ that follows, at each
@@ -176,7 +176,7 @@ theorem value_eq_of_reaches {σ : Fin n → Bool} {b : Bool} (h : D.Reaches σ D
     D.value σ = b :=
   D.reaches_unique (D.reaches_value σ) h
 
-end BDD
+end GraphBDD
 
 /-- **Extension of an assignment.** An assignment $\sigma$ of the variables
 $x_0, \dots, x_{n-1}$, extended to all variables of `ℕ` by the value $0$ (false) at $x_i$ for
@@ -263,7 +263,7 @@ structure Proof (n : ℕ) where
   /-- The order of each line. -/
   order : Fin length → Equiv.Perm (Fin n)
   /-- The diagram of each line. -/
-  diagram : Fin length → BDD n
+  diagram : Fin length → GraphBDD n
   /-- The rule that justifies each line. -/
   rule : Fin length → Rule length
 

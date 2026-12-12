@@ -35,14 +35,14 @@ private theorem acyclic_of_lt {n N : ℕ} {label : Fin N → Vertex n N}
     | tail _ hbc ih => exact ih.trans (h _ _ hbc)
   exact fun hv => lt_irrefl _ (hlt v v hv)
 
-private theorem isOrdered_of_sink_children {n : ℕ} (D : BDD n) (π : Equiv.Perm (Fin n))
+private theorem isOrdered_of_sink_children {n : ℕ} (D : GraphBDD n) (π : Equiv.Perm (Fin n))
     (h : ∀ u w x lo hi, Edge D.label u w → D.label w ≠ .test x lo hi) : D.IsOrdered π := by
   intro u v x y lo hi lo' hi' huv _ hv
   obtain ⟨c, -, hc⟩ := Relation.TransGen.tail'_iff.mp huv
   exact absurd hv (h c v y lo' hi' hc)
 
 /-- The diagram with one vertex, a sink labelled `b`. -/
-def const (n : ℕ) (b : Bool) : BDD n where
+def const (n : ℕ) (b : Bool) : GraphBDD n where
   size := 1
   label := fun _ => .sink b
   source := 0
@@ -51,7 +51,7 @@ def const (n : ℕ) (b : Bool) : BDD n where
 
 /-- The diagram of the literal `x₀` (for `b = true`) or `¬x₀` (for `b = false`): the source tests
 `x₀`, with its `0`-edge to a sink labelled `!b` and its `1`-edge to a sink labelled `b`. -/
-def lit (b : Bool) : BDD 1 where
+def lit (b : Bool) : GraphBDD 1 where
   size := 3
   label := ![.test 0 1 2, .sink (!b), .sink b]
   source := 0
