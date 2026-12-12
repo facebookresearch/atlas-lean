@@ -1,18 +1,16 @@
 # Pairwise ancestral process of an autotetraploid Wright–Fisher population
 
-Consider a monoecious population of $N$ autotetraploid individuals with tetrasomic inheritance, nonoverlapping generations and no recombination or double reduction: an individual carrying four distinct alleles at the locus produces each of the $\binom{4}{2} = 6$ gamete types with equal probability, and each of the $N$ offspring is formed by two gametes drawn uniformly with replacement from the gametes of the parental generation, so that an offspring is selfed with probability $1/N$.
+Consider a monoecious population of $N \ge 1$ autotetraploid individuals with tetrasomic inheritance, nonoverlapping generations and no recombination or double reduction: an individual carrying four distinct alleles at the locus produces each of the $\binom{4}{2} = 6$ gamete types with equal probability, and each of the $N$ offspring is formed by two gametes drawn uniformly with replacement from the gametes of the parental generation.
 
 Track two distinct genetic lineages backwards in time through the three states $1$ (the two lineages lie in the same individual), $2$ (they lie in different individuals) and $3$ (they have coalesced). The one-generation transition matrix is
 
 $$P = \begin{pmatrix} \tfrac{1}{3} + \tfrac{1}{2N} & \tfrac{2}{3}\left(1 - \tfrac{1}{N}\right) & \tfrac{1}{6N} \\[2pt] \tfrac{3}{4N} & 1 - \tfrac{1}{N} & \tfrac{1}{4N} \\[2pt] 0 & 0 & 1 \end{pmatrix},$$
 
-with state $3$ absorbing. In particular a within-individual pair coalesces in one generation with probability $P_{1,3} = 1/(6N)$, and a between-individual pair with probability $P_{2,3} = 1/(4N)$.
+with state $3$ absorbing. For $N = 1$ the second row is formal, since two lineages cannot then lie in different individuals. In particular a within-individual pair coalesces in one generation with probability $P_{1,3} = 1/(6N)$, and a between-individual pair with probability $P_{2,3} = 1/(4N)$.
 
-Samples of chromosomes from a tetraploid are therefore **not** exchangeable: the one-generation coalescence probability depends on whether the two lineages sit in the same individual.
+## Remarks
 
-## Depends on
-
-- [Finite-state Markov chain with a given transition matrix](../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+The source's claims beyond the statement above. "Thus each individual is produced by selfing with probability $1/N$. Due to the added structure in which each gamete contains two distinct parental copies of each locus, and in contrast to the diploid monoecious case, samples of chromosomes from a tetraploid species are not exchangeable. In particular, the conditional probability of coalescence depends on whether two genetic lineages are within the same individual or in separate individuals." (Theory, "Sample size of two chromosomes".)
 
 ## Expansion
 
