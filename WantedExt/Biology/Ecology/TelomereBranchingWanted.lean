@@ -30,8 +30,6 @@ Statements about the model of `Domains.Biology.Ecology.TelomereBranching`:
   the unbounded functions `g` with `|g| ≤ V` is the sum over the cell states of the mean numbers of
   cells weighted by `g` (`Domains.Biology.Ecology.TelomereBranching.act`), whose summability is
   part of the conclusion.
-* Assumption 4.4 ("`q(i)` decreases to `0`") is read as `q` nonincreasing with limit `0`; the page
-  writes `q(i) → 0` only.
 * The Malthusian parameter is a given real `λ₀` with `IsMalthusian`; Assumption 4.2 is `λ₀ > 0`
   and Assumption 4.3 is `ExponentialMoment λ₀`.
 * The functions `η`, `ν` and the constants are given on all cell states; they are constrained on
@@ -56,8 +54,9 @@ open Domains.Biology.Ecology.TelomereBranching
 
 variable {K : ℕ} [NeZero K]
 
-/-- **The mean semigroup.** Under Assumption 3.1 the mean semigroup of the population exists, and
-on the cell states `E` it is the unique solution, bounded in time, of the evolution equation.
+/-- **The mean semigroup.** Under Assumption 3.1 the evolution equation has a solution bounded in
+time, unique on the cell states `E` (the source shows that the expectation semigroup of the
+population is that solution).
 
 Source: Benetos et al. (2025), Proposition 3.2. -/
 theorem_wanted exists_meanSemigroup (p : Params K) (hb : p.BoundedRates) :

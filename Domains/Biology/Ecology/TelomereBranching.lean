@@ -199,6 +199,25 @@ noncomputable def meanGenerator [NeZero K] (h : Config K × Phase → ℝ) (s : 
       p.da s.1 * h (s.1, Phase.active)
   | Phase.senescent => - p.dna s.1 * h (s.1, Phase.senescent)
 
+/-- The division operator applied to a constant function: `𝓕[a] = 2 a`, the two daughters.
+
+Source: Benetos et al. (2025), Proposition 3.2, Eq. (3) (derived here). -/
+theorem divide_const [NeZero K] (a : ℝ) (c : Config K) : p.divide (fun _ => a) c = 2 * a := by
+  unfold divide
+  simp only [ite_self]
+  rw [integral_const]
+  simp
+  ring
+
+/-- The generator of the mean semigroup applied to a constant function at an active cell:
+`(b - d_a) a`.
+
+Source: Benetos et al. (2025), Proposition 3.2, Eq. (2) (derived here). -/
+theorem meanGenerator_const_active [NeZero K] (a : ℝ) (c : Config K) :
+    p.meanGenerator (fun _ => a) (c, Phase.active) = (p.b c - p.da c) * a := by
+  simp only [meanGenerator, divide_const]
+  ring
+
 /-- **Assumption 3.1**: the rates `b`, `s_a`, `d_a` and `d_na` are bounded.
 
 Source: Benetos et al. (2025), Assumption 3.1. -/
@@ -223,11 +242,12 @@ def ExponentialMoment [NeZero K] (lam₀ : ℝ) : Prop :=
     1 / (p.ω : ℝ) * Real.log (sSup (p.b '' {c | p.Lmin ≤ minLen c}) / lam₀) < α₀ ∧
     ∫⁻ n, ENNReal.ofReal (Real.exp (α₀ * n)) ∂p.μf < ⊤
 
-/-- **Assumption 4.4**: the probability `q(i)` of telomerase activity decreases to `0`.
+/-- **Assumption 4.4**: the probability `q(i)` of telomerase activity tends to `0`. The source
+prints that it decreases to `0`; its proof of Proposition 4.7 uses only the limit.
 
 Source: Benetos et al. (2025), Assumption 4.4. -/
 def TelomeraseDecay : Prop :=
-  Antitone p.q ∧ Tendsto p.q atTop (𝓝 0)
+  Tendsto p.q atTop (𝓝 0)
 
 /-- The **Lyapunov function** `V` of the source: `V(c, na) = 1` and
 `V(c, a) = exp [α ∑_j ((m_j - k + ω)₊ + (n_j - k + ω)₊)]`.
