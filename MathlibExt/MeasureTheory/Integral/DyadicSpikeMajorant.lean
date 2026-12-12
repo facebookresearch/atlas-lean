@@ -33,10 +33,8 @@ almost every point at most one $F_n$ is nonzero. There is an almost everywhere m
 $G$ of finite integral with $F_n\le G$ almost everywhere for every $n$ if and only if
 $\sum_n\int F_n\,d\mu$ is finite.
 
-Source: derived here. The counterexample is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.6, p. 64,
-https://bass.math.uconn.edu/. The hint on p. 426 supplies disjoint dyadic spikes, not this
-criterion. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.6, p. 64, hint p. 426. -/
 theorem exists_finite_lintegral_majorant_iff_of_disjoint {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {F : ℕ → X → ℝ≥0∞} (hm : ∀ n, AEMeasurable (F n) μ)
     (hd : ∀ᵐ x ∂μ, ∀ i j, F i x ≠ 0 → F j x ≠ 0 → i = j) :
@@ -62,9 +60,8 @@ local notation "shell" => (fun n : ℕ ↦ Set.Ioo (geo (n + 2)) (geo (n + 1)))
 /-- **Dyadic spikes with harmonic masses.**
 For $k=n+1$ the spike is $2^k/k$ on $(2^{-k-1},2^{-k})$ and zero on the rest of the real line.
 
-Source: the example is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §7.5, Exercise 7.6, p. 64, https://bass.math.uconn.edu/. The hint on
-p. 426 gives these open intervals and heights. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.6, p. 64, hint p. 426. -/
 @[expose] noncomputable def dyadicHarmonicSpike (n : ℕ) : ℝ → ℝ :=
   (shell n).indicator (fun _ ↦ 2 ^ (n + 1) / ((n : ℝ) + 1))
 
@@ -91,9 +88,8 @@ The spikes are nonnegative integrable real functions on the Lebesgue line. At ev
 values tend to zero, and their integrals tend to zero. Nevertheless no integrable real $G$
 dominates each spike almost everywhere; in particular none does so at every point.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §7.5, Exercise 7.6, p. 64, https://bass.math.uconn.edu/. The hint on p. 426
-gives the intervals and heights. Excluding even almost-everywhere domination is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.6, p. 64, hint p. 426. -/
 theorem dyadicHarmonicSpike_no_majorant :
     (∀ n x, 0 ≤ dyadicHarmonicSpike n x) ∧ (∀ n, Integrable (dyadicHarmonicSpike n)) ∧
       (∀ x, Tendsto (fun n ↦ dyadicHarmonicSpike n x) atTop (𝓝 0)) ∧

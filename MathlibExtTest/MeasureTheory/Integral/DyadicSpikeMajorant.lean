@@ -37,7 +37,7 @@ example (F : ℕ → ℕ → ℝ≥0∞) (hd : ∀ x i j, F i x ≠ 0 → F j x 
 example : dyadicHarmonicSpike 0 (3 / 8) = 2 ∧ dyadicHarmonicSpike 0 (1 / 4) = 0 := by
   norm_num [dyadicHarmonicSpike, indicator_apply, mem_Ioo]
 
--- Even the weaker textbook exclusion of a majorant at every point follows from the a.e. version.
+-- The absence of an everywhere majorant follows from the a.e. version.
 example : ¬∃ G : ℝ → ℝ, Integrable G ∧ ∀ n x, dyadicHarmonicSpike n x ≤ G x := by
   rintro ⟨G, hG, hb⟩
   exact dyadicHarmonicSpike_no_majorant.2.2.2.2 ⟨G, hG, fun n ↦ Eventually.of_forall (hb n)⟩
