@@ -200,8 +200,10 @@ For every strictly positive core assignment, the nonnegative full steady states 
 these constraints are exactly the graph of the component tree ratios over a polynomial zero
 set in the core alone. The auxiliary activities in this presentation are uniquely fixed at one.
 
-Sources: Feliu and Wiuf, SIAM J. Appl. Math. 72 (2012), §§8–9, Theorem 9.1 and its proof,
-https://doi.org/10.1137/110847305. -/
+Sources: Feliu and Wiuf, SIAM J. Appl. Math. 72 (2012), §§8–9, Theorem 9.1,
+https://doi.org/10.1137/110847305. We specialize to positive concentrations for all retained
+species. In the paper only $C_\alpha^c$ must be positive: equation (8.1) selects the outside species
+that interact with or produce an eliminated species, not necessarily every retained species. -/
 theorem massAction_componentElimination {C I R₀ E : Type*} {V R : I → Type*}
     [Fintype C] [Fintype I] [Fintype R₀] [∀ b, Fintype (V b)] [∀ b, DecidableEq (V b)]
     [∀ b, Fintype (R b)] (T : ∀ b, R b → Transfer C (V b)) (root : ∀ b, V b)
