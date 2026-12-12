@@ -23,3 +23,4 @@
 - [The integral operator is additive in the kernel](kernel-operator-add.md)
 - [The integral operator is homogeneous in the kernel](kernel-operator-smul.md)
 - [The zero kernel gives the zero operator](kernel-operator-zero.md)
+- [Norm and range of integral operators](norm-and-range-of-integral-operators/README.md)
