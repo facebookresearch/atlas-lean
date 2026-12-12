@@ -137,6 +137,22 @@ theorem neg_deriv_score {ι : Type*} [Fintype ι] (p : ι → ℝ) (L : ι → F
     HasDerivAt.fun_sum fun i _ => individualScore_hasDerivAt (p i) (L i) (h i)
   simp [hd.deriv]
 
+/-- For a finite cohort with ancestry coordinates `x`, coefficients `β` held fixed, floor `ε`,
+and positive null marginal likelihoods at the clipped frequencies `pᵢ`, the RUTH statistic equals
+`ℓ′(0)² / (-U′(0))`. The coefficient vector may be supplied by a null fit; the differentiation
+is in the inbreeding coefficient alone. If observed information vanishes both sides are zero
+by totalized division. The equality does not require the floor to be strictly between zero and 1/2.
+Sources: Kwong et al., Genetics 218 (2021), iyab044, individual-specific frequency model and
+“RUTH score test”. -/
+theorem scoreStatistic_clippedFrequency_eq_deriv {ι : Type*} [Fintype ι] {k : ℕ} (ε : ℝ)
+    (β : Fin k → ℝ) (x : ι → Fin k → ℝ) (L : ι → Fin 3 → ℝ)
+    (h : ∀ i, 0 < likelihood (clippedFrequency ε β (x i)) (L i) 0) :
+    let p := fun i => clippedFrequency ε β (x i)
+    scoreStatistic p L = deriv (logLikelihood p L) 0 ^ 2 / (-deriv (score p L) 0) := by
+  dsimp only
+  simp only [scoreStatistic, (logLikelihood_hasDerivAt _ L h).deriv,
+    neg_deriv_score _ L (fun i => (h i).ne')]
+
 /-- For a finite set of possible data `d`, let `L d g` be the conditional data likelihood given
 `g`. If each genotype column sums to one and every null marginal `m d` is nonzero, then
 `∑ d, m d * u d = 0`. For a frequency in `[0,1]` and nonnegative likelihoods this is the exact
@@ -169,7 +185,7 @@ theorem nullScore_variance {D : Type*} [Fintype D] (p : ℝ) (L : D → Fin 3 �
   simp only [sub_zero, individualScore, div_pow]
   field_simp [hm d]
 
-private theorem product_moments {ι D : Type*} [Fintype ι] [Fintype D] [MeasurableSpace D]
+private theorem product_moments {ι D : Type*} [Fintype ι] [Finite D] [MeasurableSpace D]
     [MeasurableSingletonClass D] (μ : ι → Measure D) [∀ i, IsProbabilityMeasure (μ i)]
     (u : ι → D → ℝ) (v : ι → ℝ) (hm : ∀ i, ∫ d, u i d ∂μ i = 0)
     (hv : ∀ i, ∫ d, (u i d) ^ 2 ∂μ i = v i) :

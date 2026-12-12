@@ -28,9 +28,9 @@ example : individualScore (1 / 4) ![1, 1, 1] 0 = 0 ∧
 
 -- A noisy binary observation, with normalized likelihood columns, has non-unit null variance.
 example :
-    let L : Fin 2 → Fin 3 → ℝ := ![![1/2, 3/4, 2/3], ![1/2, 1/4, 1/3]]
-    (∑ d, likelihood (1/3) (L d) 0 * individualScore (1/3) (L d) 0) = 0 ∧
-      (∑ d, likelihood (1/3) (L d) 0 * individualScore (1/3) (L d) 0 ^ 2) = 2/85 := by
+    let L : Fin 2 → Fin 3 → ℝ := ![![1 / 2, 3 / 4, 2 / 3], ![1 / 2, 1 / 4, 1 / 3]]
+    (∑ d, likelihood (1 / 3) (L d) 0 * individualScore (1 / 3) (L d) 0) = 0 ∧
+      (∑ d, likelihood (1 / 3) (L d) 0 * individualScore (1 / 3) (L d) 0 ^ 2) = 2 / 85 := by
   norm_num [Fin.sum_univ_two, individualScore, likelihood, hweProb]
 
 -- Individuals with different allele frequencies and different genotype likelihoods.
