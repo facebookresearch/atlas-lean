@@ -1,15 +1,11 @@
 # Strand spaces
 
-Let $A$ be a set of terms, the algebra freely generated from a set $T$ of texts and a set $K$ of keys by encryption $\{h\}_K$ and concatenation $g\,h$. The *subterm*
-relation $\sqsubset$ is the smallest relation with $a \sqsubset a$, $a \sqsubset \{g\}_K$ if $a \sqsubset g$, and $a \sqsubset g\,h$ if $a \sqsubset g$ or $a \sqsubset h$; so a key $K$ is
-a subterm of $\{g\}_K$ only if it is a subterm of $g$. A *signed term* is $+t$ (transmission) or $-t$ (reception) for $t \in A$. A *strand space* over $A$ is a set
-$\Sigma$ with a trace mapping $\mathrm{tr} : \Sigma \to (\pm A)^*$ to finite sequences of signed terms.
+Let $A$ be a set of terms, the algebra freely generated from a set $\mathsf T$ of texts and a set $\mathsf K$ of keys by encryption $\{h\}_K$ and concatenation $g\,h$. A *signed term* is $+t$ (transmission) or $-t$ (reception) for $t \in A$. A *strand space* over $A$ is a set
+$\Sigma$ with a trace mapping $\mathrm{tr} : \Sigma \to (\pm A)^*$ to finite sequences of signed terms; the trace mapping need not be injective, so that distinct strands may have the same trace.
 
-A *node* is a pair $\langle s, i\rangle$ with $s \in \Sigma$ and $1 \le i \le \mathrm{length}(\mathrm{tr}(s))$; its term $\mathrm{term}(\langle s, i\rangle)$ is the $i$-th signed term of
-$\mathrm{tr}(s)$. There is an edge $n_1 \to n_2$ when $\mathrm{term}(n_1) = +a$ and $\mathrm{term}(n_2) = -a$ for some $a$, and an edge $\langle s, i\rangle \Rightarrow \langle s, i+1\rangle$
-between consecutive nodes of a strand; $n' \Rightarrow^+ n$ means that $n'$ precedes $n$ on the same strand. A term $t$ *occurs* in $n$ if $t \sqsubset \mathrm{term}(n)$;
-$t$ *originates* on $n$ if $\mathrm{term}(n)$ is positive with $t \sqsubset \mathrm{term}(n)$ and $t \not\sqsubset \mathrm{term}(n')$ whenever $n' \Rightarrow^+ n$; and $t$ is *uniquely
-originating* if it originates on exactly one node, as a nonce or session key does.
+## Remarks
+
+The source's claims beyond the statement above. A subterm can occur inside a concatenation or in the payload of an encryption; the key used for encryption does not by itself count as a subterm (§2.4, Definition 2.11). A node singles out a signed event by its strand and position. Edges record successive events on a strand or a transmission and reception of the same message (§2.1, Definition 2.3, items 1–4). A term originates at a send event if it occurs there and at no earlier event on that strand. Unique origination means there is just one such node (items 5–8).
 
 ## Sources
 
