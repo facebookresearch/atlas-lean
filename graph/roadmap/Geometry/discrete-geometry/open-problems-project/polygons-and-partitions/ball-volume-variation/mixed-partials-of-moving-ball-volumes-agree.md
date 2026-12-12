@@ -26,9 +26,8 @@ $t$ and $s$ jointly, hence twice continuously differentiable there, so their mix
 derivatives agree.
 
 The region is described without reference to the continuous differentiability of
-[Lemma 5](regularity-under-squared-radius-variation.md), which holds at every $(t,s)$ for a
-smooth motion: the interchange needs the stronger regularity, and the two conditions above are
-where it holds.
+[Lemma 5](regularity-under-squared-radius-variation.md): the interchange needs the stronger,
+analytic regularity, and the two conditions above are where it holds.
 
 ## Sources
 

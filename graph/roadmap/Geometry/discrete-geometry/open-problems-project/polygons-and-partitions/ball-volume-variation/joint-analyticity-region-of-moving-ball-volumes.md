@@ -4,7 +4,7 @@ Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers i
 
 **Definition.** Let $\mathcal U$ be the set of pairs $(t,s)\in[0,1]\times(0,\infty)$ such that
 
-1. the [combinatorial type](combinatorial-type-of-a-labeled-power-diagram.md) of the labeled power diagram of $c$ is constant on an open interval about $t$, and
+1. the [combinatorial type](combinatorial-type-of-a-labeled-power-diagram.md) of the labeled power diagram of $c$ is constant on a relatively open subinterval of $[0,1]$ containing $t$, and
 2. for every site $i$ and both signs, the sphere $S\bigl(c_i(t),r_i(s)\bigr)$ is [tangent](sphere-tangent-to-a-cell-face.md) to no face of $C_i^{\pm}(c(t))$, of any dimension.
 
 **Theorem.** The set $\mathcal U$ is open and dense in $[0,1]\times(0,\infty)$, and both $U_m$ and $I_m$ are real-analytic in $t$ and $s$ jointly on $\mathcal U$.
@@ -22,6 +22,7 @@ Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers i
 - [Coning a truncated power cell from its center](coning-a-truncated-power-cell.md), for the volumes in terms of the truncated walls.
 - [Truncated walls of power cells](truncated-walls-of-power-cells.md).
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md), for the independence of the untruncated cells from $s$.
+- The tiling of the union and of the common intersection by the truncated cells, property (i) of §3, p. 226 of the source: the truncated nearest-point cells cover the union of the balls with disjoint interiors, and the truncated farthest-point cells cover their common intersection.
 
 ## Proof sketch
 
@@ -31,10 +32,6 @@ Fix $(t,s)$ satisfying the two conditions. The faces of the cells depend on $t$ 
 
 The set is open because both conditions are open, and dense because the first fails at finitely many times and, at each fixed $t$, the second fails at finitely many values of $s$: tangency of $S(c_i(t),r_i(s))$ to a face asks $r_i^2+s$ to equal the squared distance from $c_i(t)$ to the affine hull of that face, one value of $s$ for each of the finitely many faces.
 
-## Remarks
-
-The region is described with no reference to the continuous differentiability that holds everywhere for a smooth motion; it is where the stronger, analytic, regularity holds, which is what the interchange of the partial derivatives rests on.
-
 ## Sources
 
-- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://pi.math.cornell.edu/~connelly/pdf/10.1515_crll.2002.101.pdf), *J. reine angew. Math.* 553 (2002), 221–236, journal version in the copy hosted by Connelly, §6, p. 229, the paragraph beginning "Given that the configuration $p(t)$ is an analytic function of $t$, we wish to define an open, dense region $U$ in the set $[0,1]\times(0,\infty)$, where the volume functions $V_n(t,s)$ and $\bar V_n(t,s)$ are analytic in $s$ and $t$ simultaneously", through "Then the set $U$ is open and dense in $[0,1]\times(0,\infty)$ and $V_n(t,s)$ and $\bar V_n(t,s)$ are analytic in $s$ and $t$ simultaneously."
+- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://pi.math.cornell.edu/~connelly/pdf/10.1515_crll.2002.101.pdf), *J. reine angew. Math.* 553 (2002), 221–236, journal version in the copy hosted by Connelly, §6, p. 229, the paragraph beginning "Given that the configuration $p(t)$ is an analytic function of $t$, we wish to define an open, dense region $U$ in the set $[0,1]\times(0,\infty)$, where the volume functions $V_n(t,s)$ and $\bar V_n(t,s)$ are analytic in $s$ and $t$ simultaneously", through "Then the set $U$ is open and dense in $[0,1]\times(0,\infty)$ and $V_n(t,s)$ and $\bar V_n(t,s)$ are analytic in $s$ and $t$ simultaneously."; the phrase "the faces of $C_i$ or $\bar C_i$" is read here as the faces of the untruncated cells, which is the sensible reading, though the next sentence of the source writes the truncated ones.

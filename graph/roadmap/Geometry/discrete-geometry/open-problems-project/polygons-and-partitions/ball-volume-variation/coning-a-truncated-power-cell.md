@@ -6,7 +6,13 @@ $$
 K=C_i^{\pm}\cap B(c_i,\rho)
 $$
 
-be the truncated cell, a bounded convex body. Its boundary consists of the [truncated walls](truncated-walls-of-power-cells.md) $W_{ij}^{\pm}(c_i,\rho)$, one in each equal-power hyperplane $H_{ij}$ that bounds the cell, together with the spherical part $\Sigma=C_i^{\pm}\cap S(c_i,\rho)$. Write $h_{ij}$ for the signed distance from $c_i$ to $H_{ij}$, positive when the cell lies on the far side of $H_{ij}$ from $c_i$.
+be the truncated cell, and suppose it has nonempty interior, so that it is a convex body; a farthest-point cell can be lower-dimensional, and then there is nothing to compute. Its boundary consists of the [truncated walls](truncated-walls-of-power-cells.md) $W_{ij}^{\pm}(c_i,\rho)$, one in each equal-power hyperplane $H_{ij}$ that bounds the cell, together with the spherical part $\Sigma=C_i^{\pm}\cap S(c_i,\rho)$. For $x\in H_{ij}$ let
+
+$$
+h_{ij}=\langle x-c_i,n_{ij}\rangle,
+$$
+
+where $n_{ij}$ is the outward unit normal of $K$ along that wall; the value does not depend on the choice of $x$ in $H_{ij}$, and it is positive exactly when $c_i$ and the cell lie on the same side of $H_{ij}$, so a cell containing its own center has every $h_{ij}$ positive.
 
 **Theorem.** The volume of the truncated cell is the sum of the cones over the pieces of its boundary from $c_i$:
 
@@ -14,7 +20,7 @@ $$
 \operatorname{vol}_m(K)=\frac1m\Bigl(\sum_{j\neq i}h_{ij}\operatorname{vol}_{m-1}\bigl(W_{ij}^{\pm}(c_i,\rho)\bigr)+\rho\operatorname{vol}_{m-1}(\Sigma)\Bigr).
 $$
 
-Each term is the volume of the cone from $c_i$ over the piece, counted with the sign of $h_{ij}$: the walls on the far side of $c_i$ add and the ones on its near side subtract, so a truncated cell containing its own center has all terms positive.
+Each term is the volume of the cone from $c_i$ over the piece, counted with the sign of $h_{ij}$: a wall with $c_i$ on the outer side of it contributes negatively.
 
 ## Depends on
 
@@ -24,12 +30,9 @@ Each term is the volume of the cone from $c_i$ over the piece, counted with the 
 
 ## Proof sketch
 
-Apply the divergence theorem to the vector field $x\mapsto x-c_i$ on $K$, whose divergence is the constant $m$: the left side is $m\operatorname{vol}_m(K)$, and the flux through a flat piece of the boundary is $h_{ij}$ times its area, since $\langle x-c_i,n\rangle$ is the constant $h_{ij}$ on the hyperplane $H_{ij}$, while the flux through the spherical piece is $\rho$ times its area. The boundary of $K$ is covered by those pieces up to a set of dimension $m-2$, which contributes nothing. For a cell that contains $c_i$ this is the elementary decomposition of a convex body into the cones over the pieces of its boundary.
+This is the support-function formula $\operatorname{vol}_m(K)=\frac1m\int_{S^{m-1}}h(K-c_i,u)\,dS(K,u)$ for a convex body, read off the two kinds of boundary piece: the surface area measure of $K$ is carried by the walls, where the support function of $K-c_i$ takes the constant value $h_{ij}$, and by the spherical part, where it takes the value $\rho$. Equivalently, apply the divergence theorem to the field $x\mapsto x-c_i$, whose divergence is the constant $m$: the flux through a wall is $h_{ij}$ times its area and through the spherical piece is $\rho$ times its area, the rest of the boundary having dimension at most $m-2$.
 
 ## Sources
 
 - K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://pi.math.cornell.edu/~connelly/pdf/10.1515_crll.2002.101.pdf), *J. reine angew. Math.* 553 (2002), 221–236, journal version in the copy hosted by Connelly, §6, p. 229: "The volume of the truncated Voronoi cells $C_i(r_i(s))$ and $\bar C_i(r_i(s))$ are obtained from the volume of the spherical ball of radius $r_i(s)$ by removing or adding the volumes of the regions obtained by coning over the walls $W_{ij}(p_i(t),r_i(s))$ or $\bar W_{ij}(p_i(t),r_i(s))$ from the point $p_i(t)$."
-
-## Remarks
-
-The source states the decomposition in words, as volumes removed from or added to the ball of radius $r_i(s)$; the identity above, with the signed distances and the spherical piece, is the form that statement takes and is derived here.
+- R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory*, 2nd expanded edition, Cambridge University Press 2014, equation (5.3): $V(K)=\frac1n\int_{S^{n-1}}h(K,u)\,dS(K,u)$ for a convex body $K$, applied to $K-c_i$, which settles the signed identity above.

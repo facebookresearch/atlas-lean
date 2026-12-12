@@ -8,7 +8,7 @@ $$
 C_i^{\pm}\cap\bigcap_{j\in S}H_{ij},\qquad S\subseteq\{1,\ldots,N\}\setminus\{i\},
 $$
 
-that is nonempty; the empty set $S$ gives the cell itself. A face of dimension $m-1$ is a **wall**, and the faces with $S\neq\emptyset$ of smaller dimension are the lower-dimensional faces: edges, vertices and everything between. A cell has finitely many faces, each is itself a closed convex polyhedron, and the faces of a face are faces of the cell.
+that is nonempty; the empty set $S$ gives the cell itself. A face of dimension $m-1$ is a **facet**, and the faces with $S\neq\emptyset$ of smaller dimension are the lower-dimensional faces: edges, vertices and everything between. A truncated wall $W_{ij}^{\pm}$ of this folder may have any dimension, so it need not be a facet. A cell has finitely many faces, each is itself a closed convex polyhedron, and the faces of a face are faces of the cell.
 
 The faces of a power cell depend on the centers and on the differences $r_i^2-r_j^2$ of the squared weights, not on the weights themselves: the hyperplane $H_{ij}$ is the set where $\|x-c_i\|^2-r_i^2=\|x-c_j\|^2-r_j^2$, and adding a common increment to every squared radius leaves it unchanged.
 

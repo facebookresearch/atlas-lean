@@ -2,7 +2,7 @@
 
 Let $m\ge 1$ and $N\ge 1$. Let $c(t)=(c_1(t),\ldots,c_N(t))$ be a real-analytic motion of $N$ centers in $\mathbb R^m$ on $[0,1]$, pairwise distinct at every time, with fixed positive radii $r_1,\ldots,r_N$ as the power weights.
 
-**Theorem.** The set of times $t\in[0,1]$ at which the [combinatorial type](combinatorial-type-of-a-labeled-power-diagram.md) of the labeled power diagram of $c(t)$ differs from its value on a punctured neighbourhood of $t$ is finite. Equivalently, $[0,1]$ is the union of finitely many points and finitely many open intervals on each of which the combinatorial type is constant.
+**Theorem.** The interval $[0,1]$ is the union of finitely many points and finitely many open intervals, on each of which the [combinatorial type](combinatorial-type-of-a-labeled-power-diagram.md) of the labeled power diagram of $c(t)$ is constant.
 
 ## Depends on
 

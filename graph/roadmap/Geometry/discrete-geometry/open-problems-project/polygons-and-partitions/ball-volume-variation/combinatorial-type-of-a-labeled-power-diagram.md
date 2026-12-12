@@ -20,8 +20,4 @@ The type is a property of the labeled diagram, not of the diagram as a set: the 
 
 ## Sources
 
-- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://pi.math.cornell.edu/~connelly/pdf/10.1515_crll.2002.101.pdf), *J. reine angew. Math.* 553 (2002), 221–236, journal version in the copy hosted by Connelly, §6, p. 229: "Those values of $t$, where the combinatorial type of $C_i$ and $\bar C_i$ changes depends on a polynomial condition on the vertices of the Voronoi regions."
-
-## Remarks
-
-The source's claims beyond the definition above. The paper does not define the combinatorial type; it uses it for the data that stay fixed between the finitely many times at which the diagram changes, which is what the definition above records.
+- K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://pi.math.cornell.edu/~connelly/pdf/10.1515_crll.2002.101.pdf), *J. reine angew. Math.* 553 (2002), 221–236, journal version in the copy hosted by Connelly, §6, p. 229: "Those values of $t$, where the combinatorial type of $C_i$ and $\bar C_i$ changes depends on a polynomial condition on the vertices of the Voronoi regions."; the source uses the term without defining it, and this page fixes the reading as the dimensions of the faces each set of labels cuts out.
