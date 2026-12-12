@@ -6,6 +6,9 @@ Source: Leonov’s criterion as stated in Lysenok, Myasnikov and Ushakov, *The C
 
 ## Depends on
 
+- [Group](../../../../GroupTheory/group-basics/group.md)
+- [Conjugation by a group element](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
+- [Computability of the natural-number function $n\mapsto\omega_{n+1}$](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
 - [Grigorchuk 2-groups defined by a sequence](sequence-defined-grigorchuk-groups.md)
 - [Value of a word in the generators](../finite-state-automorphisms-of-rooted-trees/algorithmic-questions/word-value.md)
 - [Solvable conjugacy problem for a quotient of a free group](../../../../GroupTheory/presentations-and-decision-problems/decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)

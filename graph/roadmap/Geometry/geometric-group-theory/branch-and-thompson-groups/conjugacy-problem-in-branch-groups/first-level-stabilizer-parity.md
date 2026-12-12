@@ -6,6 +6,7 @@ Source: The stabilizer criterion as stated in Lysenok, Myasnikov and Ushakov, *T
 
 ## Depends on
 
+- [Group](../../../../GroupTheory/group-basics/group.md)
 - [Standard generators of the first Grigorchuk group](../amenability-and-growth-of-branch-groups/grigorchuk-growth/grig-gen.md)
 - [Automorphisms of the regular rooted tree](../finite-state-automorphisms-of-rooted-trees/is-tree-automorphism.md)
 - [Action of a monoid or a group on a set](../../../../GroupTheory/permutation-groups/group-actions/group-action.md)

@@ -10,6 +10,8 @@ Source: Grigorchuk’s construction as presented in Bartholdi, Grigorchuk and Š
 
 ## Depends on
 
+- [Group](../../../../GroupTheory/group-basics/group.md)
+- [Section of a map of the regular rooted tree at a vertex](../finite-state-automorphisms-of-rooted-trees/algorithmic-questions/tree-section.md)
 - [Automorphisms of the regular rooted tree](../finite-state-automorphisms-of-rooted-trees/is-tree-automorphism.md)
 - [Generator $a$ of the first Grigorchuk group](../amenability-and-growth-of-branch-groups/grigorchuk-growth/grig-a.md)
 - [Standard generators of the first Grigorchuk group](../amenability-and-growth-of-branch-groups/grigorchuk-growth/grig-gen.md)
