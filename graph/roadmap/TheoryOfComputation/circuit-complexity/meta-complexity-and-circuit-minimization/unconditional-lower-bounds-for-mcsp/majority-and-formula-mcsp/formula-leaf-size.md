@@ -6,7 +6,8 @@ For a Boolean function $f$, let $L_d(f)$ be the least size of a depth-$d$ formul
 
 ## Depends on
 
-- [Boolean functions, circuits, and leaf size](../../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [Formula gates and their uses](../../../minimum-circuit-size-problem/is-formula.md)
+- [Leaf size counts input occurrences](../../../minimum-circuit-size-problem/leaf-size.md)
 
 ## Proof depends on
 

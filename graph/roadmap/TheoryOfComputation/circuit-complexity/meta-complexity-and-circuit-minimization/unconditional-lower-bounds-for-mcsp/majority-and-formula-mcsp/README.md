@@ -23,7 +23,7 @@ If there is a larger change at both lengths, §4.2 uses optimal AND-rooted formu
 ## The majority lower bound
 
 - [Parity has a small DNF of majorities](parity-by-majorities.md)
-- [Majority is not in AC0[p] for an odd prime](odd-prime-majority.md)
+- [Majority lower bound for odd prime moduli](odd-prime-majority.md)
 
 Ilango invokes the lower bounds of Razborov and Smolensky. For modulus two, see also [Razborov's majority lower bound](../../../razborov-majority-not-in-ac0-mod-two.md), stated there for majority with a strict threshold.
 
