@@ -19,7 +19,7 @@ The automaton, with its alphabet and number of states, is the input. The source 
 
 ## Proof depends on
 
-- [The tiling problem for NW-deterministic tile sets is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-nw-deterministic-tile-sets.md)
+- [The tiling problem for NW-deterministic tile sets is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/nw-deterministic-tiling-problem-is-undecidable.md)
 
 ## Expansion
 
