@@ -16,4 +16,4 @@ Let $k$ be a field and $G$ a group. In $k[G]$ let $S$ be the $k$-linear span of 
 
 ## Sources
 
-- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §9.3, definition of $S$, p. 145, and Lemma 9.3.5 and proof, p. 147.
+- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §9.3, p. 145, for the notation $S$ in the finite-dimensional setting; Lemma 9.3.5 and its proof, p. 147, for the coefficient criterion, stated for a field and a group.
