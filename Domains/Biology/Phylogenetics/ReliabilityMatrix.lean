@@ -23,11 +23,21 @@ import MathlibExt.Probability.Statistics.LinearModel.RandomDesign
 /-!
 # Reliability matrix for phylogenetic generalized least squares
 
-In a regression across $n$ species with Gaussian measurement errors in the response and in the
-$p$ predictors, `WantedExt.Biology.ReliabilityMatrixWanted.reliabilityMatrix_conditionalMean`
-states that the generalized least squares (GLS) estimator $\hat\beta$ computed from the observed
-data has conditional mean $K \beta$ given the observed design $D_o$, where $K$ is the reliability
-matrix, and that $K^{-1} \hat\beta$ has conditional mean $\beta$ where $K$ is invertible.
+In a regression across $n$ species on $p$ predictors, the true design $D_t$, the design error
+$U$, the residual $r_t$ and the response error $e_y$ are centred Gaussian random quantities, with
+covariance matrices $V_d$ and $V_u$ for $\mathrm{vec}\, D_t$ and $\mathrm{vec}\, U$ and $V_t$ and
+$V_e$ for $r_t$ and $e_y$; $D_t$ is independent of $U$, $r_t$ of $e_y$, and $(D_t, U)$ of
+$(r_t, e_y)$. Let $D_o = D_t + U$ be the observed design, $Y_o = D_t \beta + r_t + e_y$ the
+observed response, $V = V_t + V_e$, $V_o = V_d + V_u$, and $\hat\beta$ the generalized least
+squares (GLS) estimator computed from $D_o$ and $Y_o$.
+`WantedExt.Biology.ReliabilityMatrixWanted.reliabilityMatrix_conditionalMean` states that, when
+$V$ and $V_o$ are nonsingular, the GLS Gram matrix $D_o^\top V^{-1} D_o$ is almost surely
+nonsingular and $\hat\beta$ is integrable, $\hat\beta$ has conditional mean $K \beta$ given
+$D_o$, where $K$ is the reliability matrix; and that, when moreover $K^{-1} \hat\beta$ is
+integrable, it has conditional mean $\beta$ at almost every observed design for which $K$ is
+invertible. The proof uses neither $n > 0$ and $p > 0$, nor that $V_t$ and $V_e$ are the
+covariance matrices of $r_t$ and $e_y$, nor that $r_t$ and $e_y$ are independent, nor that $V$
+is nonsingular.
 
 ## Proof outline
 
@@ -43,7 +53,7 @@ $c(X) + B(X) Z$ is integrable, then $c(X)$ is its conditional expectation given 
 
 ## References
 
-* K. Bartoszek, *Multivariate Aspects of Phylogenetic Comparative Methods*, arXiv:2412.09325,
+* K. Bartoszek, *Multivariate Aspects of Phylogenetic Comparative Methods*, arXiv:2412.09325v1,
   Section 3.1, eqs. (3.1)–(3.2).
 -/
 
@@ -92,8 +102,9 @@ section Freezing
 variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [MeasurableSpace 𝒳] {q m : Type*} [Fintype q] [Fintype m]
 
-/- If `Z` is independent of `X`, integrable and centred, and `c X + B X Z` is integrable, then
-`c X` is integrable and is the conditional expectation of `c X + B X Z` given `X`. -/
+/- If `X`, `Z`, `c` and `B` are measurable, `Z` is independent of `X`, integrable and centred,
+and `c X + B X Z` is integrable, then `c X` is integrable and is the conditional expectation of
+`c X + B X Z` given `X`. -/
 private theorem condExp_add_mulVec_of_indepFun {X : Ω → 𝒳} {Z : Ω → m → ℝ}
     (hX : Measurable X) (hZ : Measurable Z) (hind : IndepFun X Z μ)
     (hZi : Integrable Z μ) (hZ0 : ∫ ω, Z ω ∂μ = 0)
@@ -209,9 +220,10 @@ response and observed-design covariances, and an almost surely nonsingular obser
 matrix. Integrability of the naive estimator, and of the corrected estimator for the refinement,
 is explicit because the inverses are random and Bochner conditional expectation requires it.
 No diagonal covariance or independence between species or between predictors is assumed.
-The proof uses neither that $n$ and $p$ are positive, nor that $V_t$ and $V_e$ are the
-covariances of $r_t$ and $e_y$, nor that $r_t$ and $e_y$ are independent, nor that $V$ is
-nonsingular; the statement keeps these hypotheses from the page.
+The proof uses neither the positivity of the numbers of species and predictors, nor that $V_t$
+and $V_e$ are the covariance matrices of the residual and of the response measurement error, nor
+that these two are independent, nor that $V$ is nonsingular; the statement keeps them as part of
+the model.
 
 Sources: T. F. Hansen and K. Bartoszek, "Interpreting the evolutionary regression: the interplay
 between observational and biological errors in phylogenetic comparative studies", Systematic

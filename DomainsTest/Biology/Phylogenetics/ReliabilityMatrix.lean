@@ -12,11 +12,11 @@ public import Domains.Biology.Phylogenetics.ReliabilityMatrix
 /-!
 # Tests for the reliability matrix of phylogenetic GLS
 
-These tests apply
+This test applies
 `WantedExt.Biology.ReliabilityMatrixWanted.reliabilityMatrix_conditionalMean` to the model
 without measurement error in the predictors: when the design-error covariance $V_u$ is zero, the
 reliability matrix is the identity, so the observed GLS estimator has conditional mean $\beta$
-given the observed design, and so does the corrected estimator.
+given the observed design.
 -/
 
 @[expose] public section
