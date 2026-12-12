@@ -26931,6 +26931,7 @@
   "WantedExt/Biology/VariableOrderDeBruijnWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},
   "WantedExt/Biology/VarianceMeanAutoregulationWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Intrinsic and extrinsic gene expression noise"},
   "WantedExt/Biology/VarianceRatioAdjustedScoreWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "SKAT variance-component test"},
+  "WantedExt/Biology/VariationalFreeEnergyWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/VaryingInfectivityWaningImmunityWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Varying-infectivity epidemics with infection memory", "folder": "varying-infectivity-epidemics-with-infection-memory"},
   "WantedExt/Biology/VecPermutationWanted": {"to": "Biology/population-dynamics", "title": "Leslie matrix model"},
   "WantedExt/Biology/VentilationPerfusionMassBalanceWanted": {"to": "Biology/physiology/respiration", "title": "Ventilation–perfusion and diffusing capacity"},
