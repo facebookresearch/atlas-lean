@@ -22,7 +22,7 @@ A sound expansion has separate pages for:
 
 ## Proof depends on
 
-- [Substring-free pairs overlap below full length](../../../ComputerScience/string-algorithms/shortest-common-superstring/string-overlap-and-merge/overlap-lt-of-substring-free.md): for distinct input words, a maximal suffix–prefix match is proper, as required by the overlap convention above.
+- For distinct words $a,b$ in a substring-free set, [the target-length bound](../../../ComputerScience/string-algorithms/shortest-common-superstring/string-overlap-and-merge/overlap-lt-of-substring-free.md) gives $\mathrm{ov}(a,b)<|b|$; Tarhio and Ukkonen (§2, definition of overlap after Lemma 1) show that if $a=uv$ and $b=vw$ overlap along $v$, then both $u$ and $w$ are nonempty.
 - For the path-to-string direction, projecting the strings along a fixed ordering gives a common superstring. Its length is the total input length minus the sum of the adjacent overlaps (Tarhio and Ukkonen, §2, construction before Lemma 2).
 - For the converse, order occurrences by their starting positions in a shortest common superstring. Each adjacent pair meets in its maximal overlap (Tarhio and Ukkonen, §2, Lemma 2).
 
@@ -32,7 +32,7 @@ A sound expansion has separate pages for:
 
 ## Sources
 
-- J. Tarhio and E. Ukkonen, [*A greedy approximation algorithm for constructing shortest common superstrings*](https://doi.org/10.1016/0304-3975(88)90167-3), Theoretical Computer Science 57 (1988), §2, path projection, Lemma 2 and Theorem 3; their auxiliary start and end vertices have zero-weight incident path arcs.
+- J. Tarhio and E. Ukkonen, [*A greedy approximation algorithm for constructing shortest common superstrings*](https://doi.org/10.1016/0304-3975(88)90167-3), Theoretical Computer Science 57 (1988), [§2, definition of overlap after Lemma 1](https://users.aalto.fi/~tarhio/papers/greedy.pdf#page=2), path projection, Lemma 2 and Theorem 3; their auxiliary start and end vertices have zero-weight incident path arcs.
 
 - The Greedy Superstring Conjecture Is False — N. Chukhin et al., arXiv:2609.01365v2 (2026), Sec. 2.1 (overlaps and overlap merges) and Sec. 2.2 (permutations; shortest common superstring as a maximum-weight Hamiltonian path in the overlap graph, after Blum, Jiang, Li, Tromp and Yannakakis). <https://arxiv.org/abs/2609.01365v2>
 - An Eulerian path approach to DNA fragment assembly — P. A. Pevzner, H. Tang, M. S. Waterman, PNAS 2001 (PubMed Central PMC55524), Introduction (the overlap–layout formulation leads to the Hamiltonian path problem). <https://pmc.ncbi.nlm.nih.gov:443/articles/PMC55524/>
