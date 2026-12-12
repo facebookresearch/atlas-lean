@@ -3,6 +3,7 @@
 Working on a separable complex Hilbert space, these pages define the generator of a strongly continuous one-parameter unitary group and describe the unitary exponential of a self-adjoint operator, including its derivative domain and its action on that domain. They identify the unique norm-differentiable solution for initial data in the operator domain and show that an invariant dense subspace of the domain is a core for the generator of a weakly continuous unitary group. The common-domain sum is the Hilbert-space case of addition of partial semilinear maps; lower bounds are defined for densely defined symmetric operators. For two self-adjoint operators whose common-domain sum is self-adjoint, the unitary Trotter formula gives strong convergence at every real time; the lower-semibounded formula assumes all three operators are bounded below and gives strong convergence at nonnegative times.
 
 - [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md)
+- [The generator of periodic translations on the circle](generator-of-periodic-translations-on-the-circle.md)
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md)
 - [Uniqueness for the abstract Schrödinger initial value problem](unique-solution-of-the-abstract-schrodinger-equation.md)
 - [Invariant dense subspaces are cores for a unitary group generator](invariant-dense-subspace-is-a-generator-core.md)
