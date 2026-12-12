@@ -118,19 +118,23 @@ lemma treeMin_anti (hg : Continuous g) {s t s' t' : ℝ} (h : uIcc s' t' ⊆ uIc
     treeMin g s t ≤ treeMin g s' t' :=
   le_treeMin fun _ hx ↦ treeMin_le hg (h hx)
 
+/-- **Ultrametric inequality for the minimum.** `min (m_g(a, b)) (m_g(b, c)) ≤ m_g(a, c)`, since
+`[a, c] ⊆ [a, b] ∪ [b, c]`. -/
+lemma min_treeMin_le (hg : Continuous g) (a b c : ℝ) :
+    min (treeMin g a b) (treeMin g b c) ≤ treeMin g a c :=
+  le_treeMin fun x hx ↦ by
+    rcases uIcc_subset_uIcc_union_uIcc hx with hx | hx
+    · exact (min_le_left _ _).trans (treeMin_le hg hx)
+    · exact (min_le_right _ _).trans (treeMin_le hg hx)
+
 /-- **Splitting the minimum.** For `a ≤ b ≤ c`, `m_g(a, c) = min (m_g(a, b)) (m_g(b, c))`. -/
 lemma treeMin_of_le_of_le (hg : Continuous g) {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
     treeMin g a c = min (treeMin g a b) (treeMin g b c) := by
-  refine le_antisymm (le_min (treeMin_anti hg ?_) (treeMin_anti hg ?_)) (le_treeMin ?_)
+  refine le_antisymm (le_min (treeMin_anti hg ?_) (treeMin_anti hg ?_)) (min_treeMin_le hg a b c)
   · rw [uIcc_of_le hab, uIcc_of_le (hab.trans hbc)]
     exact Icc_subset_Icc_right hbc
   · rw [uIcc_of_le hbc, uIcc_of_le (hab.trans hbc)]
     exact Icc_subset_Icc_left hab
-  · intro x hx
-    rw [uIcc_of_le (hab.trans hbc)] at hx
-    rcases le_total x b with hxb | hxb
-    · exact (min_le_left _ _).trans (treeMin_le hg (by rw [uIcc_of_le hab]; exact ⟨hx.1, hxb⟩))
-    · exact (min_le_right _ _).trans (treeMin_le hg (by rw [uIcc_of_le hbc]; exact ⟨hxb, hx.2⟩))
 
 /-- **The coded distance is nonnegative.** `d_g` is nonnegative, because
 `m_g(s, t) ≤ min (g s) (g t)` (Le Gall, *Random trees and applications*, Section 2.2). -/
@@ -150,25 +154,12 @@ lemma treeDist_self (hg : Continuous g) (s : ℝ) : treeDist g s s = 0 := by
 and the smaller is at most `m_g(s, u)`, as `[s, u] ⊆ [s, t] ∪ [t, u]`. -/
 lemma treeDist_triangle (hg : Continuous g) (s t u : ℝ) :
     treeDist g s u ≤ treeDist g s t + treeDist g t u := by
-  have hmin : min (treeMin g s t) (treeMin g t u) ≤ treeMin g s u :=
-    le_treeMin fun x hx ↦ by
-      rcases uIcc_subset_uIcc_union_uIcc hx with hx | hx
-      · exact (min_le_left _ _).trans (treeMin_le hg hx)
-      · exact (min_le_right _ _).trans (treeMin_le hg hx)
+  have hmin := min_treeMin_le hg s t u
   have hmax : max (treeMin g s t) (treeMin g t u) ≤ g t :=
     max_le (treeMin_le_right hg s t) (treeMin_le_left hg t u)
   have := min_add_max (treeMin g s t) (treeMin g t u)
   simp only [treeDist]
   linarith
-
-/-- **Ultrametric inequality for the minimum.** `min (m_g(a, b)) (m_g(b, c)) ≤ m_g(a, c)`, since
-`[a, c] ⊆ [a, b] ∪ [b, c]`. -/
-lemma min_treeMin_le (hg : Continuous g) (a b c : ℝ) :
-    min (treeMin g a b) (treeMin g b c) ≤ treeMin g a c :=
-  le_treeMin fun x hx ↦ by
-    rcases uIcc_subset_uIcc_union_uIcc hx with hx | hx
-    · exact (min_le_left _ _).trans (treeMin_le hg hx)
-    · exact (min_le_right _ _).trans (treeMin_le hg hx)
 
 /-- The real-number core of the four-point inequality: four ultrametric bounds on the diagonals
 `X, Y` of a quadrilateral with sides `A, B, C, D` give `min (A + C) (B + D) ≤ X + Y`. -/

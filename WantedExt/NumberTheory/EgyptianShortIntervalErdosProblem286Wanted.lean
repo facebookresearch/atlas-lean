@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.EgyptianShortIntervalErdosProblem286Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #286, https://www.erdosproblems.com/286 (status
 PROVED); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 33. UnsolvedMath record UM-30006806 (`EP-286`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 33. UnsolvedMath record UM-30006806 (`EP-286`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The `o(1)` is asymptotic in `k`, so the claim concerns all large `k` (for `k = 2` there is no
 representation at all). In that form it follows from Martin's Theorem 1 (Acta Arith. 2000): for

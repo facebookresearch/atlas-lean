@@ -91,7 +91,8 @@ private theorem isMultiplicative_absMoebius : absMoebius.IsMultiplicative := by
 theorem isMultiplicative_nu {D : ℤ} (hD : D ≠ -1) : (nu D).IsMultiplicative :=
   isMultiplicative_absMoebius.mul (isMultiplicative_kroneckerArith hD)
 
-private theorem kroneckerSym_pow {D : ℤ} (hD : D ≠ -1) (p k : ℕ) :
+-- `χ_D(p^k) = χ_D(p)^k`.
+theorem kroneckerSym_pow {D : ℤ} (hD : D ≠ -1) (p k : ℕ) :
     kroneckerSym D (p ^ k) = kroneckerSym D p ^ k := by
   induction k with
   | zero => simp [kroneckerSym_one]
@@ -133,7 +134,7 @@ theorem nu_prime_pow {D : ℤ} (hD : D ≠ -1) {p : ℕ} (hp : p.Prime) {k : ℕ
   ring
 
 -- `χ_D(p) ∈ {-1, 0, 1}` for a prime `p`.
-private theorem kroneckerSym_prime_values (D : ℤ) {p : ℕ} (hp : p.Prime) :
+theorem kroneckerSym_prime_values (D : ℤ) {p : ℕ} (hp : p.Prime) :
     kroneckerSym D p = 0 ∨ kroneckerSym D p = 1 ∨ kroneckerSym D p = -1 := by
   rw [kroneckerSym_prime D p hp, kroneckerAtPrime]
   split_ifs with h2
@@ -163,7 +164,8 @@ theorem nu_nonneg {D : ℤ} (hD : D ≠ -1) (n : ℕ) : 0 ≤ nu D n := by
   exact Finset.prod_nonneg fun p hp =>
     nu_prime_pow_nonneg hD (Nat.prime_of_mem_primeFactors (by simpa using hp)) _
 
-private theorem abs_kroneckerSym_le_one (D : ℤ) {n : ℕ} (hD : D ≠ -1) (hn : n ≠ 0) :
+-- `|χ_D(n)| ≤ 1` for `n ≠ 0`.
+theorem abs_kroneckerSym_le_one (D : ℤ) {n : ℕ} (hD : D ≠ -1) (hn : n ≠ 0) :
     |kroneckerSym D n| ≤ 1 := by
   induction n using Nat.recOnPosPrimePosCoprime with
   | prime_pow p k hp hk =>

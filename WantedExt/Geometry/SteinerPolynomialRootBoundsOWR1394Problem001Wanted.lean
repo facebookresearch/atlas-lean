@@ -35,7 +35,7 @@ Source: M. A. Hernández Cifre (with M. Henk), in Konvexgeometrie, Oberwolfach R
 and Hernández Cifre, Notes on the roots of Steiner polynomials (arXiv:math/0703373, §1), say that it
 was posed earlier, after a problem of Teissier, in their references [10] and [11], and the report
 attributes it to its references [4] and [5]. UnsolvedMath record UM-30000626 (`OWR-1394-001`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A convex body is a compact convex set with nonempty interior (MathlibExt's
 `ConvexCovering.IsConvexBody`). The Steiner polynomial is any real polynomial `f` with `f(λ) = vol(K

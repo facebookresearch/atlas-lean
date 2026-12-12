@@ -37,7 +37,7 @@ infinite group.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.10 (Y. Barnea). UnsolvedMath record
-UM-00002519 (`KOU-21.10`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00002519 (`KOU-21.10`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Presentations have finitely many generators `Fin n` and a finite set `R` of relators, as in the
 resolving paper ("a finite presentation"); removing `r` gives `PresentedGroup (R.erase r)`.
@@ -448,11 +448,12 @@ private theorem replacement_erase_infinite {n : ℕ} (R : Finset (FreeGroup (Fin
 end
 
 /--
-**Every finite group has a just finite presentation.** For every finite group $G$ there are a
-natural number $n$ and a finite subset $R$ of the free group on $n$ generators $x_1, \dots, x_n$
-such that the group $\langle x_1, \dots, x_n \mid R \rangle$ is isomorphic to $G$ and, for every
-$r \in R$, the group $\langle x_1, \dots, x_n \mid R \setminus \{r\} \rangle$ is infinite. That is,
-the answer to Kourovka Problem 21.10 is positive.
+**Barnea's question on just finite presentations (Kourovka 21.10), as a statement.** For every
+finite group $G$ there are a natural number $n$ and a finite subset $R$ of the free group on $n$
+generators $x_1, \dots, x_n$ such that the group $\langle x_1, \dots, x_n \mid R \rangle$ is
+isomorphic to $G$ and, for every $r \in R$, the group
+$\langle x_1, \dots, x_n \mid R \setminus \{r\} \rangle$ is infinite. That is, the answer to
+Kourovka Problem 21.10 is positive.
 
 Lackenby's paper acknowledges assistance from the Google DeepMind AI co-mathematician tool.
 

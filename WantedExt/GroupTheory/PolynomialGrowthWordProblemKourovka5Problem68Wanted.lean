@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.PolynomialGrowthWordProblemKourovka5Problem68Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.68 (P. E.
-Schupp). UnsolvedMath record UM-00700346 (`KOU-5.68`), dataset ulamai/UnsolvedMath v1.8.0.
+Schupp). UnsolvedMath record UM-00700346 (`KOU-5.68`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A finite presentation is a surjection `φ : FreeGroup (Fin n) →* G` whose kernel is the normal
 closure of a finite set (Mathlib's `IsFinitelyNormallyGenerated`). Polynomial growth is

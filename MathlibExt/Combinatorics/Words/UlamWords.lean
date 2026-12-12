@@ -325,134 +325,7 @@ public theorem discreteSierpinskiStage_one :
   norm_num
   tauto
 
-namespace isUlamWord_three_ones_zeros_iff
-
--- In a constant word the two factors of any successful split would both be the same singleton.
-private theorem length_eq_one_of_replicate {f n : ℕ} {c : Bool}
-    (h : ulamWordAux f (List.replicate n c) = true) : n = 1 := by
-  induction f generalizing n with
-  | zero => simp [ulamWordAux] at h
-  | succ f ih =>
-    by_contra hn
-    simp only [ulamWordAux, List.length_replicate, ite_eq_right hn, beq_iff_eq] at h
-    obtain ⟨k, _, hk⟩ := List.countP_pos_iff.mp (h ▸ Nat.zero_lt_one)
-    simp only [List.take_replicate, List.drop_replicate, Bool.and_eq_true, bne_iff_ne] at hk
-    obtain ⟨⟨hne, hl⟩, hr⟩ := hk
-    exact hne (by rw [ih hl, ih hr])
-
--- When only the two endpoints can contribute, the split count is the sum of their indicators.
-private theorem count_ends (p : ℕ → Bool) {s : ℕ} (hs : s ≠ 0)
-    (h : ∀ k, 0 < k → k < s → ¬p k) :
-    (List.range (s + 1)).countP p = (if p 0 then 1 else 0) + (if p s then 1 else 0) := by
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs
-  rw [List.range_succ, List.countP_append, List.countP_singleton, List.range_succ_eq_map,
-    List.countP_cons, List.countP_map]
-  have hm : (List.range t).countP (p ∘ Nat.succ) = 0 :=
-    List.countP_eq_zero.mpr fun k hk =>
-      h (k + 1) (by omega) (Nat.succ_lt_succ (List.mem_range.mp hk))
-  rw [hm, Nat.zero_add]
-
-private abbrev block (a b : ℕ) := List.replicate a true ++ List.replicate b false
-
--- A mixed block of length at least three has two different endpoint cuts. Every interior cut
--- has a constant factor of length at least two.
-private theorem block_succ (a b : ℕ) (hab : a + b ≠ 0) :
-    IsUlamWord (block (a + 1) (b + 1)) ↔
-      (IsUlamWord (block a (b + 1)) ↔ ¬IsUlamWord (block (a + 1) b)) := by
-  let w := block (a + 1) (b + 1)
-  let p (k : ℕ) := w.take (k + 1) != w.drop (k + 1) &&
-    ulamWordAux (a + b + 1) (w.take (k + 1)) && ulamWordAux (a + b + 1) (w.drop (k + 1))
-  have hw : w.length = a + b + 1 + 1 := by simp [w, block]; omega
-  have hmid (k : ℕ) (hk : 0 < k) (hs : k < a + b) : ¬p k := by
-    intro hp
-    simp only [p, Bool.and_eq_true] at hp
-    obtain ⟨⟨_, hl⟩, hr⟩ := hp
-    by_cases h : k + 1 ≤ a + 1
-    · have ht : w.take (k + 1) = List.replicate (k + 1) true := by
-        rw [show w = _ ++ _ from rfl, List.take_append_of_le_length (by simpa using h)]
-        simp [Nat.min_eq_left h]
-      rw [ht] at hl
-      have := length_eq_one_of_replicate hl
-      omega
-    · have hd : w.drop (k + 1) = List.replicate (b + 1 - (k - a)) false := by
-        simp [w, block, List.drop_append, Nat.sub_eq_zero_of_le (by omega : a + 1 ≤ k + 1)]
-      rw [hd] at hr
-      have := length_eq_one_of_replicate hr
-      omega
-  have hsingle (c : Bool) : ulamWordAux (a + b + 1) [c] = true := rfl
-  have hfirst : p 0 ↔ IsUlamWord (block a (b + 1)) := by
-    have hlen : (block a (b + 1)).length = a + b + 1 := by simp [block, Nat.add_assoc]
-    have hne : [true] ≠ block a (b + 1) := by
-      apply ne_of_apply_ne List.length
-      simp only [hlen, List.length_singleton]
-      omega
-    change ([true] != block a (b + 1) && ulamWordAux (a + b + 1) [true] &&
-      ulamWordAux (a + b + 1) (block a (b + 1))) = true ↔ _
-    simp [IsUlamWord, hlen, hsingle, hne]
-  have hlast : p (a + b) ↔ IsUlamWord (block (a + 1) b) := by
-    have hlen : (block (a + 1) b).length = a + b + 1 := by simp [block]; omega
-    have hne : block (a + 1) b ≠ [false] := by
-      apply ne_of_apply_ne List.length
-      simp only [hlen, List.length_singleton]
-      omega
-    have hend : w = block (a + 1) b ++ [false] := by
-      simp only [w, block, List.replicate_succ' (n := b), List.append_assoc]
-    simp only [p, hend, ← hlen, List.take_append_length, List.drop_append_length]
-    rw [hlen]
-    simp [IsUlamWord, hlen, hsingle, hne]
-  change ulamWordAux w.length w = true ↔ _
-  rw [hw, ulamWordAux, ite_eq_right (by omega : w.length ≠ 1)]
-  change ((List.range (w.length - 1)).countP p == 1) = true ↔ _
-  rw [hw, Nat.add_one_sub_one, count_ends p hab hmid, beq_iff_eq, ← hfirst, ← hlast]
-  cases p 0 <;> cases p (a + b) <;> decide
-
-private theorem one_leading (b : ℕ) : IsUlamWord (block 1 b) := by
-  induction b with
-  | zero => decide
-  | succ b ih =>
-    cases b with
-    | zero => decide
-    | succ b =>
-      apply (block_succ 0 (b + 1) (by omega)).2
-      have hzeros : ¬IsUlamWord (block 0 (b + 2)) := by
-        intro h
-        have := length_eq_one_of_replicate (n := b + 2) (c := false) h
-        omega
-      simp [hzeros, ih]
-
-private theorem two_leading (b : ℕ) : IsUlamWord (block 2 b) ↔ b % 2 = 1 := by
-  induction b with
-  | zero => decide
-  | succ b ih =>
-    rw [block_succ 1 b (by omega), ih]
-    simp only [one_leading, true_iff]
-    omega
-
-private theorem three_leading (b : ℕ) :
-    IsUlamWord (block 3 b) ↔ (b + 3) % 4 = 0 ∨ (b + 3) % 4 = 1 := by
-  induction b with
-  | zero => decide
-  | succ b ih =>
-    rw [block_succ 2 b (by omega), two_leading, ih]
-    omega
-
-end isUlamWord_three_ones_zeros_iff
-
-/-- **Ulam words with three leading ones.** For every $n \ge 3$, the word $1^3 0^{n-3}$ (three
-ones followed by $n - 3$ zeros) is an Ulam word if and only if $n \equiv 0 \pmod 4$ or
-$n \equiv 1 \pmod 4$.
-
-Source: Adutwum, Clark, Emerson, A. Sheydvasser, A. Sheydvasser, and Tougouma,
-*Distributions of Ulam Words up to Length 30*, INTEGERS 25 (2025), Article A102, Lemma 3. -/
-public theorem isUlamWord_three_ones_zeros_iff (n : ℕ) (hn : 3 ≤ n) :
-    IsUlamWord (List.replicate 3 true ++ List.replicate (n - 3) false) ↔
-      n % 4 = 0 ∨ n % 4 = 1 := by
-  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  simpa only [Nat.add_sub_cancel] using isUlamWord_three_ones_zeros_iff.three_leading b
-
 namespace isUlamWord_zeros_four_ones_zeros_iff
-
-open isUlamWord_three_ones_zeros_iff
 
 -- Every proper cut shortens the word, so extra fuel cannot affect the result.
 private theorem aux_eq {w : List Bool} (f g : ℕ) (hf : w.length ≤ f) (hg : w.length ≤ g) :
@@ -504,6 +377,134 @@ private theorem count_cuts {w : List Bool} (hw : 2 ≤ w.length) :
   simp only [IsUlamWord, Bool.and_eq_true, bne_iff_ne, and_assoc]
   rw [aux_eq (w := w.take (k + 1)) n _ (by omega) (Nat.le_refl _),
     aux_eq (w := w.drop (k + 1)) n _ (by omega) (Nat.le_refl _)]
+
+end isUlamWord_zeros_four_ones_zeros_iff
+
+namespace isUlamWord_three_ones_zeros_iff
+
+open isUlamWord_zeros_four_ones_zeros_iff
+
+-- In a constant word the two factors of any successful split would both be the same singleton.
+private theorem length_eq_one_of_replicate {f n : ℕ} {c : Bool}
+    (h : ulamWordAux f (List.replicate n c) = true) : n = 1 := by
+  induction f generalizing n with
+  | zero => simp [ulamWordAux] at h
+  | succ f ih =>
+    by_contra hn
+    simp only [ulamWordAux, List.length_replicate, ite_eq_right hn, beq_iff_eq] at h
+    obtain ⟨k, _, hk⟩ := List.countP_pos_iff.mp (h ▸ Nat.zero_lt_one)
+    simp only [List.take_replicate, List.drop_replicate, Bool.and_eq_true, bne_iff_ne] at hk
+    obtain ⟨⟨hne, hl⟩, hr⟩ := hk
+    exact hne (by rw [ih hl, ih hr])
+
+-- When only the two endpoints can contribute, the split count is the sum of their indicators.
+private theorem count_ends (p : ℕ → Bool) {s : ℕ} (hs : s ≠ 0)
+    (h : ∀ k, 0 < k → k < s → ¬p k) :
+    (List.range (s + 1)).countP p = (if p 0 then 1 else 0) + (if p s then 1 else 0) := by
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs
+  rw [List.range_succ, List.countP_append, List.countP_singleton, List.range_succ_eq_map,
+    List.countP_cons, List.countP_map]
+  have hm : (List.range t).countP (p ∘ Nat.succ) = 0 :=
+    List.countP_eq_zero.mpr fun k hk =>
+      h (k + 1) (by omega) (Nat.succ_lt_succ (List.mem_range.mp hk))
+  rw [hm, Nat.zero_add]
+
+private abbrev block (a b : ℕ) := List.replicate a true ++ List.replicate b false
+
+/-- A constant word `List.replicate m c` of length `m ≥ 2` is not an Ulam word. -/
+private theorem not_isUlamWord_replicate {m : ℕ} {c : Bool} (hm : 2 ≤ m) :
+    ¬IsUlamWord (List.replicate m c) := by
+  intro h
+  have := length_eq_one_of_replicate h
+  omega
+
+/-- Let `c` be a letter and `w` a word of length at least two. The cut of `c :: w` after its
+first letter succeeds if and only if `w` is an Ulam word, and the cut of `w ++ [c]` before its
+last letter succeeds if and only if `w` is an Ulam word. -/
+private theorem cut_singleton_ends (c : Bool) {w : List Bool} (hw : 2 ≤ w.length) :
+    (cut (c :: w) 0 ↔ IsUlamWord w) ∧ (cut (w ++ [c]) (w.length - 1) ↔ IsUlamWord w) := by
+  have hc : IsUlamWord [c] := by cases c <;> decide
+  have hne : [c] ≠ w := ne_of_apply_ne List.length (by simp; omega)
+  constructor
+  · rw [cut_append (w := c :: w) (u := [c]) (k := 0) rfl rfl, and_iff_right hne,
+      and_iff_right hc]
+  · rw [cut_append rfl (by omega), and_iff_right hne.symm, and_iff_left hc]
+
+-- A mixed block of length at least three has two different endpoint cuts. Every interior cut
+-- has a constant factor of length at least two.
+private theorem block_succ (a b : ℕ) (hab : a + b ≠ 0) :
+    IsUlamWord (block (a + 1) (b + 1)) ↔
+      (IsUlamWord (block a (b + 1)) ↔ ¬IsUlamWord (block (a + 1) b)) := by
+  let w := block (a + 1) (b + 1)
+  have hw : w.length = a + b + 1 + 1 := by simp [w, block]; omega
+  have hmid (k : ℕ) (hk : 0 < k) (hs : k < a + b) : ¬cut w k := by
+    intro hc
+    by_cases h : k + 1 ≤ a + 1
+    · have ht : w.take (k + 1) = List.replicate (k + 1) true := by
+        rw [show w = _ ++ _ from rfl, List.take_append_of_le_length (by simpa using h)]
+        simp [Nat.min_eq_left h]
+      exact not_isUlamWord_replicate (by omega) (ht ▸ ((cut_iff _ _).mp hc).2.1)
+    · have hd : w.drop (k + 1) = List.replicate (b + 1 - (k - a)) false := by
+        simp [w, block, List.drop_append, Nat.sub_eq_zero_of_le (by omega : a + 1 ≤ k + 1)]
+      exact not_isUlamWord_replicate (by omega) (hd ▸ ((cut_iff _ _).mp hc).2.2)
+  have hfirst : cut w 0 ↔ IsUlamWord (block a (b + 1)) :=
+    (cut_singleton_ends true (by simp; omega)).1
+  have hlast : cut w (a + b) ↔ IsUlamWord (block (a + 1) b) := by
+    have hend : w = block (a + 1) b ++ [false] := by
+      simp only [w, block, List.replicate_succ' (n := b), List.append_assoc]
+    have hlen : (block (a + 1) b).length - 1 = a + b := by simp
+    rw [hend, ← hlen]
+    exact (cut_singleton_ends false (by simp; omega)).2
+  change IsUlamWord w ↔ _
+  rw [count_cuts (by omega), hw, Nat.add_one_sub_one, count_ends (cut w) hab hmid, ← hfirst,
+    ← hlast]
+  cases cut w 0 <;> cases cut w (a + b) <;> decide
+
+private theorem one_leading (b : ℕ) : IsUlamWord (block 1 b) := by
+  induction b with
+  | zero => decide
+  | succ b ih =>
+    cases b with
+    | zero => decide
+    | succ b =>
+      apply (block_succ 0 (b + 1) (by omega)).2
+      have hzeros : ¬IsUlamWord (block 0 (b + 2)) :=
+        not_isUlamWord_replicate (m := b + 2) (c := false) (by omega)
+      simp [hzeros, ih]
+
+private theorem two_leading (b : ℕ) : IsUlamWord (block 2 b) ↔ b % 2 = 1 := by
+  induction b with
+  | zero => decide
+  | succ b ih =>
+    rw [block_succ 1 b (by omega), ih]
+    simp only [one_leading, true_iff]
+    omega
+
+private theorem three_leading (b : ℕ) :
+    IsUlamWord (block 3 b) ↔ (b + 3) % 4 = 0 ∨ (b + 3) % 4 = 1 := by
+  induction b with
+  | zero => decide
+  | succ b ih =>
+    rw [block_succ 2 b (by omega), two_leading, ih]
+    omega
+
+end isUlamWord_three_ones_zeros_iff
+
+/-- **Ulam words with three leading ones.** For every $n \ge 3$, the word $1^3 0^{n-3}$ (three
+ones followed by $n - 3$ zeros) is an Ulam word if and only if $n \equiv 0 \pmod 4$ or
+$n \equiv 1 \pmod 4$.
+
+Source: Adutwum, Clark, Emerson, A. Sheydvasser, A. Sheydvasser, and Tougouma,
+*Distributions of Ulam Words up to Length 30*, INTEGERS 25 (2025), Article A102, Lemma 3. -/
+public theorem isUlamWord_three_ones_zeros_iff (n : ℕ) (hn : 3 ≤ n) :
+    IsUlamWord (List.replicate 3 true ++ List.replicate (n - 3) false) ↔
+      n % 4 = 0 ∨ n % 4 = 1 := by
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  simpa only [Nat.add_sub_cancel] using isUlamWord_three_ones_zeros_iff.three_leading b
+
+namespace isUlamWord_zeros_four_ones_zeros_iff
+
+open isUlamWord_three_ones_zeros_iff
 
 -- Reversal exchanges the cuts k and |w| - 2 - k, with the factors in opposite order.
 private theorem aux_reverse (f : ℕ) (w : List Bool) :
@@ -560,45 +561,31 @@ private theorem outer_cuts (a n b : ℕ) :
     (cut (padded (a + 1) (n + 1) (b + 1)) 0 ↔ IsUlamWord (padded a (n + 1) (b + 1))) ∧
     (cut (padded (a + 1) (n + 1) (b + 1)) (a + (n + 1) + b) ↔
       IsUlamWord (padded (a + 1) (n + 1) b)) := by
-  have hs : IsUlamWord [false] := by decide
   constructor
-  · have hne : [false] ≠ padded a (n + 1) (b + 1) := by
-      apply ne_of_apply_ne List.length
-      simp [padded]
-      omega
-    have hw : padded (a + 1) (n + 1) (b + 1) = [false] ++ padded a (n + 1) (b + 1) := rfl
-    rw [cut_append (k := 0) hw rfl, and_iff_right hne, and_iff_right hs]
-  · have hne : padded (a + 1) (n + 1) b ≠ [false] := by
-      apply ne_of_apply_ne List.length
-      simp [padded]
-      omega
-    have hw : padded (a + 1) (n + 1) (b + 1) = padded (a + 1) (n + 1) b ++ [false] := by
+  · exact (cut_singleton_ends false (by simp; omega)).1
+  · have hw : padded (a + 1) (n + 1) (b + 1) = padded (a + 1) (n + 1) b ++ [false] := by
       simp only [padded, List.replicate_succ' (n := b), List.append_assoc]
-    rw [cut_append hw (by simp [padded]; omega), and_iff_right hne, and_iff_left hs]
+    have hlen : (padded (a + 1) (n + 1) b).length - 1 = a + (n + 1) + b := by simp; omega
+    rw [hw, ← hlen]
+    exact (cut_singleton_ends false (by simp [padded]; omega)).2
 
 private theorem other_cuts (a n b : ℕ) :
     (∀ k < a, ¬cut (padded (a + 1) n (b + 1)) (k + 1)) ∧
     (∀ k < b, ¬cut (padded (a + 1) n (b + 1)) (a + n + k)) := by
   constructor
   · intro k hk h
-    have ht := ((cut_iff _ _).mp h).2.1
     have he : (padded (a + 1) n (b + 1)).take (k + 2) = List.replicate (k + 2) false := by
       rw [padded, List.append_assoc, List.take_append_of_le_length (by simp; omega)]
       simp [Nat.min_eq_left (by omega : k + 2 ≤ a + 1)]
-    rw [he] at ht
-    have := length_eq_one_of_replicate ht
-    omega
+    exact not_isUlamWord_replicate (by omega) (he ▸ ((cut_iff _ _).mp h).2.1)
   · intro k hk h
-    have hd := ((cut_iff _ _).mp h).2.2
     have he : (padded (a + 1) n (b + 1)).drop (a + n + k + 1) =
         List.replicate (b + 1 - k) false := by
       rw [padded, List.drop_append]
       simp only [List.length_append, List.length_replicate, List.drop_replicate]
       rw [List.drop_eq_nil_of_le (by simp; omega), List.nil_append,
         show a + n + k + 1 - (a + 1 + n) = k by omega]
-    rw [he] at hd
-    have := length_eq_one_of_replicate hd
-    omega
+    exact not_isUlamWord_replicate (by omega) (he ▸ ((cut_iff _ _).mp h).2.2)
 
 -- With zeros at both ends, only the two singleton-zero cuts and the cuts strictly
 -- inside the block of ones can contribute to the count.
@@ -860,11 +847,7 @@ private theorem spaced_left_cut (a b k : ℕ) (hk : k < a) :
   by_cases hzero : k = 0
   · subst k
     obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : a ≠ 0)
-    have hw : spaced (a + 1) b = [false] ++ spaced a b := rfl
-    have hne : [false] ≠ spaced a b := by
-      apply ne_of_apply_ne List.length
-      simp [spaced]; omega
-    rw [cut_append (k := 0) hw rfl, and_iff_right hne, and_iff_right isUlamWord_small.1]
+    refine (cut_singleton_ends false (w := spaced a b) (by simp; omega)).1.trans ?_
     simp
   · have ht : (spaced a b).take (k + 1) = List.replicate (k + 1) false := by
       change (List.replicate a false ++ [true, false, true] ++
@@ -872,9 +855,7 @@ private theorem spaced_left_cut (a b k : ℕ) (hk : k < a) :
       rw [List.append_assoc, List.take_append_of_le_length (by simp; omega)]
       simp [Nat.min_eq_left (by omega : k + 1 ≤ a)]
     simp only [hzero, false_and, iff_false]
-    intro h
-    have hlen := length_eq_one_of_replicate (ht ▸ ((cut_iff _ _).mp h).2.1)
-    omega
+    exact fun h => not_isUlamWord_replicate (by omega) (ht ▸ ((cut_iff _ _).mp h).2.1)
 
 private theorem spaced_right_cut (a b k : ℕ) (hk : a + 2 ≤ k) (hk' : k < a + b + 2) :
     cut (spaced a b) k ↔ k = a + b + 1 ∧ IsUlamWord (spaced a (b - 1)) := by
@@ -883,10 +864,8 @@ private theorem spaced_right_cut (a b k : ℕ) (hk : a + 2 ≤ k) (hk' : k < a +
     obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : b ≠ 0)
     have hw : spaced a (b + 1) = spaced a b ++ [false] := by
       simp only [List.replicate_succ', List.append_assoc]
-    have hne : spaced a b ≠ [false] := by
-      apply ne_of_apply_ne List.length
-      simp [spaced]; omega
-    rw [cut_append hw (by simp; omega), and_iff_right hne, and_iff_left isUlamWord_small.1]
+    have hlen : (spaced a b).length - 1 = a + (b + 1) + 1 := by simp; omega
+    rw [hw, ← hlen, (cut_singleton_ends false (by simp; omega)).2]
     simp
   · have hd : (spaced a b).drop (k + 1) = List.replicate (a + b + 2 - k) false := by
       change (List.replicate a false ++ [true, false, true] ++
@@ -897,9 +876,7 @@ private theorem spaced_right_cut (a b k : ℕ) (hk : a + 2 ≤ k) (hk' : k < a +
       congr 1
       omega
     simp only [hend, false_and, iff_false]
-    intro h
-    have hlen := length_eq_one_of_replicate (hd ▸ ((cut_iff _ _).mp h).2.2)
-    omega
+    exact fun h => not_isUlamWord_replicate (by omega) (hd ▸ ((cut_iff _ _).mp h).2.2)
 
 -- The two internal cuts each have a single one on each side. Equality of the factors
 -- would require total padding one, which is outside the range used here.

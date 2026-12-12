@@ -120,6 +120,15 @@ theorem card_filter_coprime_prod :
     ZMod.card_units_eq_totient] at h
   exact h.symm
 
+/-- For nonzero `n` and a finite type `S`, the number of pairs `(y, s) : ZMod n × S` whose first
+coordinate has `y.val` not coprime to `n` is `n * |S| - φ n * |S|`, as a real number. -/
+private theorem card_filter_not_coprime_prod_real :
+    ((univ.filter fun ω : ZMod n × S => ¬ ω.1.val.Coprime n).card : ℝ) =
+      n * Fintype.card S - n.totient * Fintype.card S := by
+  classical
+  rw [← compl_filter, card_compl, Nat.cast_sub (card_le_univ _), card_filter_coprime_prod,
+    Fintype.card_prod, ZMod.card, Nat.cast_mul, Nat.cast_mul]
+
 -- The image in `ZMod n` of the uniform law on `(ZMod n)ˣ` gives each unit mass `1 / φ n`.
 theorem map_val_uniformOfFintype_apply (a : ZMod n) :
     ((uniformOfFintype (ZMod n)ˣ).map Units.val) a =
@@ -156,14 +165,10 @@ theorem dist_uniformOfFintype_map_val :
       rw [sub_nonneg]
       exact inv_anti₀ hφ hφn
     · simp [abs_of_pos hn]
-  have hsplit := card_filter_add_card_filter_not (s := (univ : Finset (ZMod n)))
-    fun a : ZMod n => a.val.Coprime n
-  rw [card_filter_val_coprime, card_univ, ZMod.card] at hsplit
   have hcompl : (((univ : Finset (ZMod n)).filter fun a => ¬ a.val.Coprime n).card : ℝ) =
       n - n.totient := by
-    have := congrArg (Nat.cast : ℕ → ℝ) hsplit
-    push_cast at this
-    linarith
+    rw [← compl_filter, card_compl, Nat.cast_sub (card_le_univ _), card_filter_val_coprime,
+      ZMod.card]
   rw [Cslib.Probability.PMF.dist_eq]
   simp_rw [hterm]
   rw [Finset.sum_ite, sum_const, sum_const, card_filter_val_coprime, nsmul_eq_mul, nsmul_eq_mul,
@@ -446,14 +451,7 @@ theorem winProb_rsaResidueGame_pure_residueOfUnit (key : Key) :
         runOn key (residueOfUnit A) ω.1 ω.2 ^ key.e = ω.1 ∧ ¬ ω.1.val.Coprime key.n) =
       univ.filter fun ω : ZMod key.n × S => ¬ ω.1.val.Coprime key.n :=
     filter_congr fun ω _ => ⟨fun h => h.2, fun hc => ⟨runOn_residueOfUnit_pow_e key A ω.2 hc, hc⟩⟩
-  have h3 := card_filter_add_card_filter_not (s := (univ : Finset (ZMod key.n × S)))
-    fun ω => ω.1.val.Coprime key.n
-  rw [card_filter_coprime_prod, card_univ, Fintype.card_prod, ZMod.card] at h3
-  have hK : ((univ.filter fun ω : ZMod key.n × S => ¬ ω.1.val.Coprime key.n).card : ℝ) =
-      key.n * Fintype.card S - key.n.totient * Fintype.card S := by
-    have := congrArg (Nat.cast : ℕ → ℝ) h3
-    push_cast at this
-    linarith
+  have hK := card_filter_not_coprime_prod_real (n := key.n) (S := S)
   have hn : (0 : ℝ) < key.n := by exact_mod_cast key.n_pos
   have hφ : (0 : ℝ) < key.n.totient := by exact_mod_cast Nat.totient_pos.mpr key.n_pos
   have hC : (0 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.card_pos
@@ -474,14 +472,7 @@ theorem winProb_rsaResidueGame_pure_le (key : Key) :
     card_le_card fun ω hω => by
       simp only [mem_filter, mem_univ, true_and] at hω ⊢
       exact hω.2
-  have h3 := card_filter_add_card_filter_not (s := (univ : Finset (ZMod key.n × S)))
-    fun ω => ω.1.val.Coprime key.n
-  rw [card_filter_coprime_prod, card_univ, Fintype.card_prod, ZMod.card] at h3
-  have hK : ((univ.filter fun ω : ZMod key.n × S => ¬ ω.1.val.Coprime key.n).card : ℝ) =
-      key.n * Fintype.card S - key.n.totient * Fintype.card S := by
-    have := congrArg (Nat.cast : ℕ → ℝ) h3
-    push_cast at this
-    linarith
+  have hK := card_filter_not_coprime_prod_real (n := key.n) (S := S)
   have hn : (0 : ℝ) < key.n := by exact_mod_cast key.n_pos
   have hφ : (0 : ℝ) < key.n.totient := by exact_mod_cast Nat.totient_pos.mpr key.n_pos
   have hC : (0 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.card_pos

@@ -17,7 +17,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -53,24 +53,25 @@ open Polynomial Filter
 noncomputable def A (P : ℚ[X]) (n : ℕ) : ℚ[X] :=
   resultant ((X : ℚ[X][X]) ^ n + C (X : ℚ[X])) (P.map C) n P.natDegree
 
+/-- For a ring homomorphism `φ : R →+* S` between commutative rings, `φ` maps the resultant of
+`X ^ n + C c` against `A`, taken with the explicit size arguments `n` and `m`, to the resultant
+of `X ^ n + C (φ c)` against `A.map φ` with the same size arguments. -/
+private theorem map_resultant_X_pow_add_C {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+    (A : R[X]) (n m : ℕ) (c : R) :
+    φ ((X ^ n + C c).resultant A n m) = (X ^ n + C (φ c)).resultant (A.map φ) n m := by
+  rw [← resultant_map_map, Polynomial.map_add, Polynomial.map_pow, map_X, map_C]
+
 theorem eval_A (P : ℚ[X]) (n : ℕ) (c : ℚ) : (A P n).eval c = (X ^ n + C c : ℚ[X]).resultant
   P := by
-  have hdeg : (X ^ n + C c : ℚ[X]).natDegree = n := natDegree_X_pow_add_C
-  have key := resultant_map_map ((X : ℚ[X][X]) ^ n + C (X : ℚ[X])) (P.map C) n P.natDegree
-    (evalRingHom c)
-  rw [coe_evalRingHom] at key
-  rw [A, ← key]
-  have hf : ((X : ℚ[X][X]) ^ n + C (X : ℚ[X])).map (evalRingHom c) = X ^ n + C c := by
-    rw [Polynomial.map_add, Polynomial.map_pow, map_X, map_C, coe_evalRingHom, eval_X]
+  have key := map_resultant_X_pow_add_C (evalRingHom c) (P.map C) n P.natDegree X
   have hg : (P.map C).map (evalRingHom c) = P := by
     rw [Polynomial.map_map]
     conv_rhs => rw [← Polynomial.map_id (p := P)]
     congr 1
     ext a
     simp
-  rw [hf, hg]
-  show _ = resultant (X ^ n + C c) P (X ^ n + C c : ℚ[X]).natDegree P.natDegree
-  rw [hdeg]
+  rw [coe_evalRingHom, eval_X, hg] at key
+  rw [A, key, natDegree_X_pow_add_C]
 
 theorem resultant_map_eq_prod (G P : ℚ[X]) (hP : P.Monic) :
     (algebraMap ℚ ℂ) (G.resultant P) =
@@ -367,23 +368,15 @@ public theorem eq_of_forall_natAbs_resultant_X_pow_add_C_le (P Q : Polynomial �
           ((Polynomial.X ^ n + Polynomial.C c : Polynomial ℤ).resultant P).natAbs) :
     P = Q := by
   classical
-  set f : ℤ →+* ℚ := Int.castRingHom ℚ with hf
+  set f : ℤ →+* ℚ := Int.castRingHom ℚ
   have hmap : ∀ (A : Polynomial ℤ) (n : ℕ) (c : ℤ),
       ((Polynomial.X ^ n + Polynomial.C c : Polynomial ℤ).resultant A : ℚ) =
         (Polynomial.X ^ n + Polynomial.C (c : ℚ) : Polynomial ℚ).resultant
           (A.map f) := by
     intro A n c
-    have h1 : (Polynomial.X ^ n + Polynomial.C c : Polynomial ℤ).map f =
-        Polynomial.X ^ n + Polynomial.C (c : ℚ) := by
-      simp [hf, Polynomial.map_add, Polynomial.map_pow]
-    have hdegA : (A.map f).natDegree = A.natDegree :=
-      natDegree_map_eq_of_injective Int.cast_injective A
-    have hdegX : ((Polynomial.X ^ n + Polynomial.C c : Polynomial ℤ).map
-        f).natDegree =
-        (Polynomial.X ^ n + Polynomial.C c : Polynomial ℤ).natDegree :=
-      natDegree_map_eq_of_injective Int.cast_injective _
-    rw [← h1, hdegX, hdegA]
-    exact (Polynomial.resultant_map_map _ A _ _ f).symm
+    rw [natDegree_X_pow_add_C, natDegree_X_pow_add_C,
+      natDegree_map_eq_of_injective Int.cast_injective A]
+    exact P2mResCmpQ.map_resultant_X_pow_add_C f A n A.natDegree c
   have hdeg' : (P.map f).natDegree = (Q.map f).natDegree := by
     rw [hP.natDegree_map, hQ.natDegree_map, hdeg]
   have key := Polynomial.eq_of_forall_abs_resultant_X_pow_add_C_le (P.map f)

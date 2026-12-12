@@ -1,0 +1,18 @@
+# Phase-field gradient flows
+
+Diffuse-interface gradient flows of the Ginzburg–Landau free energy: Allen–Cahn ($L^2$) and Cahn–Hilliard ($H^{-1}$) PDEs, energy dissipation, mass conservation, the continuous maximum bound principle, $\Gamma$-convergence, and sharp-interface limits.
+
+Energy functionals build on Bochner integration ([`integral_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean#L187 "integral_eq") in Mathlib) and connect to existing parabolic dissipation and Galerkin pages in the parent topic.
+
+- [Ginzburg–Landau free energy and phase-field gradient flows](ginzburg-landau-free-energy-and-phase-field-flows.md)
+- [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](allen-cahn-and-cahn-hilliard-energy-dissipation.md)
+- [Continuous maximum bound principle for the Allen–Cahn equation](allen-cahn-continuous-maximum-bound-principle.md)
+- [Gamma-convergence and fundamental minimizer theorem](gamma-convergence-and-fundamental-minimizer-theorem.md)
+- [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
+- [Sharp-interface motion-by-mean-curvature limit of the Allen–Cahn equation](allen-cahn-sharp-interface-mean-curvature-limit.md)
+- [Sharp-interface Mullins–Sekerka limit of the Cahn–Hilliard equation](cahn-hilliard-sharp-interface-mullins-sekerka-limit.md)
+
+## Related topics
+
+- [Structure-preserving phase-field integrators](../../../../numerical-analysis/geometric-numerical-integration/structure-preserving-phase-field-integrators/README.md)
+- [Parabolic Galerkin regularity and semigroups](../../parabolic-galerkin-regularity-and-semigroups/README.md)

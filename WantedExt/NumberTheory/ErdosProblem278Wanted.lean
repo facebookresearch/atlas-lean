@@ -23,7 +23,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem278Wanted
 
-/-! Source record `EP-278` (Erdős Problems), statement frozen from
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-278`),
+CC BY 4.0 (Erdős Problems), statement frozen from
 https://www.erdosproblems.com/278 (status OPEN on 2026-09-18).
 
 Clause map: "density of covered integers" is compared via covered counts over

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusQuarterTurnEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2607b787b55b675d91005c531444d3a820620b313c1e0ce3702f21c17b9e3f7d", "rationale": "Move squareTorus_r_even from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean and prove the fixed-tiling formula without changing its name or statement. Also: Reuse Mathlib's cyclic rotation, function equivalences, period divisibility and parity characterization. Also: State the shifted quarter-turn coordinate equation in the docstring. Also: Remove the fixed-tiling count restatement, use the renamed helpers, and stop re-exporting the even-by-even half-turn module. Also: Prove the inverse quarter-turn shift-sum formula by swapping coordinates and using the forward count."}
-  ]
-}

@@ -32,7 +32,8 @@ among the spokes and individual gadgets.
 
 namespace MathlibExt.Combinatorics.JaegerModularOrientationWanted
 
-/-! Source record `OPG-130`.
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-130`), CC BY 4.0.
 
 We represent a finite undirected multigraph by finite types of vertices and edges together with
 two endpoint maps. The endpoint order is only a reference orientation: `isReversed` below chooses
@@ -398,6 +399,19 @@ private theorem core_cut (c : Core → Bool) :
     tally (fun i : Fin 3 ↦ cutTerm (c (trianglePoint 1 i)) (c (trianglePoint 1 (i + 1))))) ≤ _
   omega
 
+/-- If every value of `D : ι → ℤ` on a finite type `ι` is `7` or `-7` and these values sum to
+`0`, then twice the number of indices `i` with `D i = 7` equals the cardinality of `ι`. -/
+private theorem card_filter_seven_of_sum_zero {ι : Type} [Fintype ι] (D : ι → ℤ)
+    (hd : ∀ i, D i = 7 ∨ D i = -7) (hz : (∑ i, D i) = 0) :
+    2 * (Finset.univ.filter fun i ↦ D i = 7).card = Fintype.card ι := by
+  have he : (∑ i, D i) = ∑ i, (if D i = 7 then 7 else -7 : ℤ) :=
+    Finset.sum_congr rfl fun i _ ↦ by rcases hd i with h | h <;> simp [h]
+  rw [he, Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul] at hz
+  have hc := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset ι))
+    (p := fun i ↦ D i = 7)
+  rw [Finset.card_univ] at hc
+  omega
+
 private theorem core_impossible (r : CoreEdge → Bool)
     (hm : ∀ v : Core, (divg coreA coreB (sign ∘ r) v : ZMod 7) = 0) : False := by
   let D := divg coreA coreB (sign ∘ r)
@@ -407,26 +421,17 @@ private theorem core_impossible (r : CoreEdge → Bool)
     apply odd_bounded_modular ha hb _ hd (hm v)
     rw [core_deg] at hdeg
     split at hdeg <;> omega
-  have he (v : Core) : D v = (if c v = true then 7 else -7) := by
-    rcases hd v with hp | hn
-    · simp [c, hp]
-    · simp [c, hn]
-  have ht : (∑ v : Core, D v) = 0 := divg_total _ _ _
-  have ht' : (∑ v : Core, (if c v = true then 7 else -7 : ℤ)) = 0 := by
-    simpa only [← he] using ht
-  rw [Finset.sum_ite] at ht'
-  simp only [Finset.sum_const, nsmul_eq_mul] at ht'
-  have hc' := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset Core))
-    (p := fun v ↦ c v = true)
-  simp only [Finset.card_univ, Fintype.card_fin] at hc'
-  have hc : count c = 6 := by unfold count; omega
+  have hc : count c = 6 := by
+    have hhalf := card_filter_seven_of_sum_zero D hd (divg_total coreA coreB (sign ∘ r))
+    simp only [count, c, decide_eq_true_eq, Fintype.card_fin] at hhalf ⊢
+    omega
   have hs := cut_divg_le coreA coreB r c
   have hp : (∑ v ∈ Finset.univ.filter (fun v ↦ c v = true), D v) = 42 := by
     calc
       _ = ∑ _v ∈ Finset.univ.filter (fun v ↦ c v = true), (7 : ℤ) := by
         apply Finset.sum_congr rfl
         intro v hv
-        rw [he, ite_eq_left (Finset.mem_filter.1 hv).2]
+        exact of_decide_eq_true (Finset.mem_filter.1 hv).2
       _ = 42 := by
         simpa [Finset.sum_const, nsmul_eq_mul, count] using congrArg (fun n : ℕ ↦ (n : ℤ) * 7) hc
   change (∑ v ∈ Finset.univ.filter (fun v ↦ c v = true), D v) ≤ _ at hs
@@ -777,17 +782,8 @@ private theorem odd_wheel (w s : Rim → ℤ) (hw : ∀ i, -5 ≤ w i ∧ w i �
     have h : (∑ i : Rim, (D i + D (i + 1))) = 0 := Finset.sum_eq_zero (fun i _ ↦ hd_pair i)
     rw [Finset.sum_add_distrib, shift_sum] at h
     omega
-  have he (i : Rim) : D i = if D i = 7 then 7 else -7 := by
-    rcases hd i with hp | hn
-    · simp [hp]
-    · simp [hn]
-  have hh : (∑ i : Rim, (if D i = 7 then 7 else -7 : ℤ)) = 0 := by
-    simpa only [← he] using hz
-  rw [Finset.sum_ite] at hh
-  simp only [Finset.sum_const, nsmul_eq_mul] at hh
-  have hc := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset Rim))
-    (p := fun i ↦ D i = 7)
-  rw [Finset.card_univ, ZMod.card] at hc
+  have hhalf := card_filter_seven_of_sum_zero D hd hz
+  rw [ZMod.card] at hhalf
   omega
 
 private theorem rim_const_of_no_jump (c : Rim → Bool) (h : ∀ i, c i = c (i + 1)) (i : Rim) :
@@ -1036,15 +1032,22 @@ end HanLiWuZhang
 
 namespace MathlibExt.Combinatorics.JaegerModularOrientationWanted
 
-/-- **Jaeger's modular orientation conjecture is false.** There exist an integer $k \ge 1$ and a
-finite multigraph (loops and parallel edges allowed) with at least two vertices, in which every
-partition of the vertices into two nonempty sets is crossed by at least $4k$ edges, such that no
-orientation of the edges makes the indegree minus the outdegree of every vertex divisible by
+/-- **Negation of Jaeger's modular orientation conjecture, as a statement.** There exist an integer
+$k \ge 1$ and a finite multigraph (loops and parallel edges allowed) with at least two vertices, in
+which every partition of the vertices into two nonempty sets is crossed by at least $4k$ edges, such
+that no orientation of the edges makes the indegree minus the outdegree of every vertex divisible by
 $2k + 1$.
 
 Han, Li, Wu and Zhang (J. Combin. Theory Ser. B 131 (2018) 1-11) construct, for every $k \ge 3$,
 a $4k$-edge-connected graph with no circular $(2+1/k)$-flow, equivalently no modulo $(2k+1)$
 orientation; the cases $k = 1$ (Tutte's 3-flow conjecture) and $k = 2$ remain open.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The published counterexamples are in M. Han, J. Li, Y. Wu and C.-Q. Zhang, Counterexamples to
+Jaeger's circular flow conjecture, J. Combin. Theory Ser. B 131 (2018), 1–11, doi
+10.1016/j.jctb.2018.01.002.
 
 Source: Daniel W. Cranston and Jiaao Li, Circular flows in planar graphs, SIAM J. Discrete
 Math. (2020), arXiv:1812.09833, https://arxiv.org/abs/1812.09833. Moved from

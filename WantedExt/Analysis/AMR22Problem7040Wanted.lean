@@ -20,7 +20,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.AMR22Problem7040Wanted
 
-/-! Source record `UM-02307040-Q001`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-7040`), CC BY 4.0. -/
 open MeasureTheory Set
 
 -- closed disc D(z,r) = {w | ‖w - z‖ ≤ r}

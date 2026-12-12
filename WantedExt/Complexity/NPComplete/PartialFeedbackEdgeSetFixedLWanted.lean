@@ -21,9 +21,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PartialFeedbackEdgeSetWanted
+public import CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetFixedLDefs
 
 @[expose] public section
 
@@ -40,7 +38,7 @@ circuit of length `L` or less in `G`?
 
 Garey and Johnson's comment on [GT9]: "Remains NP-complete for any fixed L ≥ 3 and for
 bipartite graphs (with fixed L ≥ 4)." This is the restriction of PARTIAL FEEDBACK EDGE SET
-(`WantedExt.Complexity.NPComplete.PartialFeedbackEdgeSetWanted`) in which `L` is no longer part
+(`CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetDefs`) in which `L` is no longer part
 of the instance. The instance is the graph and `K`, and `withBound i L` appends the fixed `L`
 to obtain an instance of that problem, whose `WellFormed` (including the source's `L ≤ |V|`)
 and `PartialFeedbackEdgeSetFeasible` are reused unchanged.
@@ -55,24 +53,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- An instance for a fixed cycle-length bound: vertex count `n` (vertices `Fin n`), edge list,
-bound `K`. -/
-abbrev FixedLInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The PARTIAL FEEDBACK EDGE SET instance given by `i` and the cycle-length bound `L`. -/
-abbrev withBound (i : FixedLInstance) (L : ℕ) : PartialFeedbackEdgeSetInstance :=
-  (i.1, i.2.1, i.2.2, L)
-
-open Classical in
-/-- PARTIAL FEEDBACK EDGE SET with the cycle-length bound fixed to `L`, as a decision problem
-over bitstrings. -/
-noncomputable def fixedLDec (L : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FixedLInstance) x with
-  | some i => decide (WellFormed (withBound i L) ∧
-      PartialFeedbackEdgeSetFeasible (withBound i L))
-  | none => false
 
 /-- **PARTIAL FEEDBACK EDGE SET is NP-complete for every fixed `L ≥ 3`.** Source: Garey and
 Johnson (1979), [GT9], comment; Yannakakis (1978). -/

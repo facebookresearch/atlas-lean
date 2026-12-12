@@ -97,4 +97,66 @@ example : TendstoInDistribution (fun (_ : ℕ) ↦ (id : ℝ → ℝ)) atTop (Pr
   id_tendstoInDistribution.congr_hasLaw HasLaw.id
     ⟨measurable_fst.aemeasurable, by simp [Measure.map_fst_prod]⟩
 
+/-- Reindexing along `n ↦ 2 n` keeps the limit in distribution. -/
+example : TendstoInDistribution (fun (_ : ℕ) ↦ (id : ℝ → ℝ)) atTop id
+    (fun _ ↦ gaussianReal 0 1) (gaussianReal 0 1) :=
+  id_tendstoInDistribution.comp_tendsto (m := fun n ↦ 2 * n)
+    (tendsto_atTop_mono (fun n ↦ Nat.le_mul_of_pos_left n two_pos) tendsto_id)
+
+/-- Changing the first term does not change the limit: the sequence `0, id, id, …` converges in
+distribution to `id`. -/
+example : TendstoInDistribution (fun (n : ℕ) (ω : ℝ) ↦ if n = 0 then 0 else ω) atTop id
+    (fun _ ↦ gaussianReal 0 1) (gaussianReal 0 1) := by
+  refine id_tendstoInDistribution.congr_eventually (fun n ↦ ?_) ?_
+  · by_cases hn : n = 0
+    · simp [hn]
+    · simpa [hn] using aemeasurable_id'
+  · filter_upwards [eventually_ne_atTop 0] with n hn
+    exact ae_of_all _ fun ω ↦ by simp [hn]
+
+/-- Equal laws of the terms: `-ω` under the standard Gaussian has the law of `ω`, so the constant
+sequence `-id` converges in distribution to `id`. -/
+example : TendstoInDistribution (fun (_ : ℕ) (ω : ℝ) ↦ -ω) atTop id
+    (fun _ ↦ gaussianReal 0 1) (gaussianReal 0 1) :=
+  id_tendstoInDistribution.congr_map (fun _ ↦ measurable_neg.aemeasurable) fun _ ↦ by
+    rw [gaussianReal_map_neg, neg_zero, Measure.map_id]
+
+/-- The first coordinate under the product of two standard Gaussians converges in distribution
+to `id` under one standard Gaussian. -/
+example : TendstoInDistribution (fun (_ : ℕ) (ω : ℝ × ℝ) ↦ ω.1) atTop id
+    (fun _ ↦ (gaussianReal 0 1).prod (gaussianReal 0 1)) (gaussianReal 0 1) :=
+  id_tendstoInDistribution.comp_fst (gaussianReal 0 1)
+
+/-- The second coordinate under the product of two standard Gaussians converges in distribution
+to `id` under one standard Gaussian. -/
+example : TendstoInDistribution (fun (_ : ℕ) (ω : ℝ × ℝ) ↦ ω.2) atTop id
+    (fun _ ↦ (gaussianReal 0 1).prod (gaussianReal 0 1)) (gaussianReal 0 1) :=
+  id_tendstoInDistribution.comp_snd (gaussianReal 0 1)
+
+/-- The deterministic `1 / (n + 1)` converges to `0` in probability. -/
+example : TendstoInMeasure (gaussianReal 0 1) (fun (n : ℕ) (_ : ℝ) ↦ 1 / ((n : ℝ) + 1)) atTop
+    (fun _ ↦ 0) :=
+  tendstoInMeasure_const_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat
+
+/-- Pairing two limits in probability: `(Y n, Y n) → (2, 2)`. -/
+example : TendstoInMeasure (gaussianReal 0 1) (fun n ω ↦ (Yc 2 n ω, Yc 2 n ω)) atTop
+    (fun _ ↦ ((2 : ℝ), (2 : ℝ))) :=
+  (Yc_tendstoInMeasure 2).prodMk (Yc_tendstoInMeasure 2)
+
+/-- Pairing a limit in probability with a deterministic limit: `(Y n, 1 / (n + 1)) → (2, 0)`. -/
+example : TendstoInMeasure (gaussianReal 0 1) (fun n ω ↦ (Yc 2 n ω, 1 / ((n : ℝ) + 1))) atTop
+    (fun _ ↦ ((2 : ℝ), (0 : ℝ))) :=
+  (Yc_tendstoInMeasure 2).prodMk_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat
+
+/-- Consistency from a scaled limit: `(n + 1) • ((2 + (n + 1)⁻¹ ω) - 2) = ω` converges in
+distribution to `id`, so `2 + (n + 1)⁻¹ ω` tends to `2` in probability. -/
+example : TendstoInMeasure (gaussianReal 0 1) (fun (n : ℕ) (ω : ℝ) ↦ 2 + ((n : ℝ) + 1)⁻¹ * ω)
+    atTop (fun _ ↦ 2) :=
+  (id_tendstoInDistribution.congr
+    (Y := fun (n : ℕ) (ω : ℝ) ↦ ((n : ℝ) + 1) • (2 + ((n : ℝ) + 1)⁻¹ * ω - 2))
+    (fun n ↦ ae_of_all _ fun ω ↦ by
+      have : (n : ℝ) + 1 ≠ 0 := by positivity
+      simp [this]) (ae_of_all _ fun _ ↦ rfl)).tendstoInMeasure_of_smul_sub
+    (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+
 end MathlibExtTest.Probability.Statistics.Slutsky

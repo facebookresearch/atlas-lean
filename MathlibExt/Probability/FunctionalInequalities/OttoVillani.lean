@@ -110,40 +110,26 @@ private lemma envelope_compare {ι : Type*}
 private lemma lipschitzWith_envelope {R : ℝ} (hR : 0 ≤ R) {g : X → ℝ} {M : ℝ}
     (hg : ∀ x, |g x| ≤ M) (t : ℝ) :
     LipschitzWith ⟨R, hR⟩ (envelope R g t) := by
-  apply LipschitzWith.of_dist_le_mul
-  intro x y
-  let : Nonempty X := ⟨x⟩
-  change |envelope R g t x - envelope R g t y| ≤ R * dist x y
-  rw [abs_sub_le_iff]
-  have h (a b : X) :
-      envelope R g t a - envelope R g t b ≤ R * dist a b := by
-    rw [sub_le_iff_le_add']
-    apply envelope_compare (envelope_bddBelow R hg t a)
-    intro z
-    have hz := (le_abs_self _).trans (abs_cost_sub_le_mul hR a b z)
-    linarith
-  refine ⟨h x y, ?_⟩
-  simpa only [dist_comm y x] using h y x
+  refine LipschitzWith.of_le_add_mul ⟨R, hR⟩ fun a b => ?_
+  let : Nonempty X := ⟨a⟩
+  change _ ≤ _ + R * dist a b
+  apply envelope_compare (envelope_bddBelow R hg t a)
+  intro z
+  have hz := (le_abs_self _).trans (abs_cost_sub_le_mul hR a b z)
+  linarith
 
 private lemma lipschitzWith_envelope_time (R : ℝ) {g : X → ℝ} {M : ℝ}
     (hM : 0 ≤ M) (hg : ∀ x, |g x| ≤ M) (x : X) :
     LipschitzWith ⟨M, hM⟩ (fun t => envelope R g t x) := by
   let : Nonempty X := ⟨x⟩
-  apply LipschitzWith.of_dist_le_mul
-  intro s t
-  change |envelope R g s x - envelope R g t x| ≤ M * |s - t|
-  rw [abs_sub_le_iff]
-  have h (a b : ℝ) :
-      envelope R g a x - envelope R g b x ≤ M * |a - b| := by
-    rw [sub_le_iff_le_add']
-    apply envelope_compare (envelope_bddBelow R hg a x)
-    intro z
-    have hz : (a - b) * g z ≤ M * |a - b| := calc
-      _ ≤ |(a - b) * g z| := le_abs_self _
-      _ ≤ _ := by rw [abs_mul, mul_comm M]; gcongr; exact hg z
-    linarith
-  refine ⟨h s t, ?_⟩
-  simpa only [abs_sub_comm t s] using h t s
+  refine LipschitzWith.of_le_add_mul ⟨M, hM⟩ fun a b => ?_
+  change _ ≤ _ + M * |a - b|
+  apply envelope_compare (envelope_bddBelow R hg a x)
+  intro z
+  have hz : (a - b) * g z ≤ M * |a - b| := calc
+    _ ≤ |(a - b) * g z| := le_abs_self _
+    _ ≤ _ := by rw [abs_mul, mul_comm M]; gcongr; exact hg z
+  linarith
 
 private lemma envelope_zero {R : ℝ} (hR : 0 ≤ R) {g : X → ℝ} {M : ℝ}
     (hg : ∀ x, |g x| ≤ M) (x : X) : envelope R g 0 x = 0 := by
@@ -263,6 +249,19 @@ private lemma lipschitzOnWith_exp (C : ℝ) :
     rw [Real.norm_eq_abs, abs_of_pos (exp_pos x)]
     exact exp_le_exp.mpr hx
 
+/-- For `0 < α`, `0 < Z` and `α * a ≤ C`, `α * b ≤ C`, the map `s ↦ exp (α * s) / Z` satisfies
+`|exp (α * a) / Z - exp (α * b) / Z| ≤ exp C / Z * α * |a - b|`. -/
+private lemma abs_exp_mul_div_sub_le {α Z C a b : ℝ} (hα : 0 < α) (hZ : 0 < Z)
+    (ha : α * a ≤ C) (hb : α * b ≤ C) :
+    |exp (α * a) / Z - exp (α * b) / Z| ≤ exp C / Z * α * |a - b| := by
+  have h := (lipschitzOnWith_exp C).dist_le_mul (x := α * a) (y := α * b)
+    (mem_Iic.mpr ha) (mem_Iic.mpr hb)
+  rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul, abs_of_pos hα] at h
+  rw [← sub_div, abs_div, abs_of_pos hZ, div_le_iff₀ hZ]
+  calc
+    _ ≤ exp C * (α * |a - b|) := h
+    _ = _ := by field_simp
+
 private lemma exp_slope_bound {v G : X → ℝ} {K : ℝ≥0} (hv : LipschitzWith K v)
     {x : X} {b α Z : ℝ} (hα : 0 < α) (hZ : 0 < Z)
     (hG : Tendsto G (𝓝[≠] x) (𝓝 b))
@@ -279,16 +278,13 @@ private lemma exp_slope_bound {v G : X → ℝ} {K : ℝ≥0} (hv : LipschitzWit
   apply localLipschitzConstant_le_of_tendsto (B := fun y => C y * α * G y)
     ((hC.mul tendsto_const_nhds).mul hG)
   filter_upwards [eventually_mem_nhdsWithin] with y (hy : y ≠ x)
-  have h := (lipschitzOnWith_exp (max (α * v y) (α * v x))).dist_le_mul
-    (x := α * v y) (y := α * v x) (mem_Iic.mpr (le_max_left _ _)) (mem_Iic.mpr (le_max_right _ _))
-  simp only [Real.dist_eq] at h
-  rw [← sub_div, abs_div, abs_of_pos hZ, div_le_iff₀ (dist_pos.mpr hy), div_le_iff₀ hZ]
-  rw [← mul_sub, abs_mul, abs_of_pos hα] at h
+  rw [div_le_iff₀ (dist_pos.mpr hy)]
   calc
-    _ ≤ exp (max (α * v y) (α * v x)) * (α * |v y - v x|) := h
-    _ ≤ exp (max (α * v y) (α * v x)) * (α * (dist y x * G y)) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hvG y) hα.le) (exp_pos _).le
-    _ = _ := by dsimp [C]; field_simp
+    _ ≤ C y * α * |v y - v x| :=
+      abs_exp_mul_div_sub_le hα hZ (le_max_left _ _) (le_max_right _ _)
+    _ ≤ C y * α * (dist y x * G y) :=
+      mul_le_mul_of_nonneg_left (hvG y) (by dsimp [C]; positivity)
+    _ = _ := by ring
 
 private lemma envelope_exp_slope {R : ℝ} (hR : 0 ≤ R)
     {g : X → ℝ} {M : ℝ} (hg : ∀ x, |g x| ≤ M) {t u α Z : ℝ}
@@ -351,23 +347,14 @@ private lemma secant_integral_le {t u : ℝ} (ht : 0 < t) (htu : t < u) :
     rw [integral_div, div_self hZ.ne']
   have hfL : ∃ L, LipschitzWith L f := by
     let B := α * (M * |t|)
-    refine ⟨⟨exp B * α * R / Z, by positivity⟩, LipschitzWith.of_dist_le_mul ?_⟩
-    intro x y
-    have h := (lipschitzOnWith_exp B).dist_le_mul
-      (x := p x) (y := p y)
-      (mem_Iic.mpr ((le_abs_self _).trans (hpb x)))
-      (mem_Iic.mpr ((le_abs_self _).trans (hpb y)))
-    change |exp (p x) - exp (p y)| ≤ exp B * |p x - p y| at h
-    change |exp (p x) / Z - exp (p y) / Z| ≤ exp B * α * R / Z * dist x y
-    rw [← sub_div, abs_div, abs_of_pos hZ, div_le_iff₀ hZ]
-    dsimp [p] at h
-    rw [← mul_sub, abs_mul, abs_of_pos hα] at h
+    refine ⟨⟨exp B / Z * α * R, by positivity⟩, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
     have hl : |v x - v y| ≤ R * dist x y := (lipschitzWith_envelope hR hg t).dist_le_mul x y
     calc
-      _ ≤ exp B * (α * |v x - v y|) := h
-      _ ≤ exp B * (α * (R * dist x y)) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hl hα.le) (exp_pos B).le
-      _ = _ := by field_simp
+      |exp (p x) / Z - exp (p y) / Z| ≤ exp B / Z * α * |v x - v y| :=
+        abs_exp_mul_div_sub_le hα hZ ((le_abs_self _).trans (hpb x))
+          ((le_abs_self _).trans (hpb y))
+      _ ≤ exp B / Z * α * (R * dist x y) := mul_le_mul_of_nonneg_left hl (by positivity)
+      _ = exp B / Z * α * R * dist x y := by ring
   have hLS := hm f hfL (fun x => (hfpos x).le) hfint
   have hC (x : X) : 0 ≤ C x := envelopeSubMulSecant_nonneg hg ht.le htu x
   have hpt (x : X) : localLipschitzConstant f x ^ 2 / ENNReal.ofReal (f x) ≤

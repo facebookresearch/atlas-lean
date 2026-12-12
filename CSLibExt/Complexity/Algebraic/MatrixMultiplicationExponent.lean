@@ -466,27 +466,16 @@ $i < m$, $j < n$ and $k < p$. -/
 theorem matrixMultiplicationTensor_rank_le_product (F : Type u) [Field F] (m n p : ℕ) :
     HasTrilinearRankAtMost (matrixMultiplicationTensor F m n p) (m * n * p) := by
   classical
+  rw [← matrixMultiplicationStructureTensor_coefficients, ← hasTensorRankAtMost_iff]
   refine ⟨basisTerms F m n p, ?_, ?_⟩
   · simp [basisTerms, Nat.mul_assoc]
-  · intro a b c
-    rcases a with ⟨ai, aj⟩
-    rcases b with ⟨bi, bk⟩
-    rcases c with ⟨ck, ci⟩
-    simp only [matrixMultiplicationTensor, RankOneTrilinearTerm.eval, basisTerms, basisTerm,
-      mul_ite, mul_one, mul_zero, Finset.product_eq_sprod, Finset.univ_product_univ,
-      List.map_map, Finset.sum_map_toList, Function.comp_apply]
+  · simp only [matrixMultiplicationStructureTensor, basisTerms, Finset.product_eq_sprod,
+      Finset.univ_product_univ, List.map_map, Finset.sum_map_toList, Function.comp_apply]
     simp_rw [Fintype.sum_prod_type]
-    by_cases h₁ : aj = bi
-    · subst bi
-      by_cases h₂ : bk = ck
-      · subst ck
-        by_cases h₃ : ci = ai
-        · subst ci
-          simp
-        · have h₃' : ¬ ai = ci := fun h ↦ h₃ h.symm
-          simp [h₃, h₃']
-      · simp [h₂]
-    · simp [h₁]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
+      Finset.sum_congr rfl fun k _ ↦ ?_
+    simp only [RankOneTrilinearTerm.tensor, basisTerm]
+    congr 2 <;> ext ⟨x, y⟩ <;> simp [Pi.single_apply, ← ite_and, and_comm]
 
 /-- **Direct decomposition of the structure tensor.** Let $F$ be a field, let $m, n, p$ be
 natural numbers, and write $e_x$ for the standard basis vector with index $x$. The matrix

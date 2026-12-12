@@ -1,0 +1,17 @@
+# Multivariate regular variation and extremal graphical models
+
+Multivariate regular variation on $\mathbb{R}^d$, angular measures on $\mathbb{S}^{d-1}$, Breiman's lemma and the single-big-jump principle, tail dependence, multivariate and Hüsler–Reiss Pareto laws, Engelke–Hitz extremal graphical models, precision-matrix sparsity, and extremal tree recovery.
+
+- [Multivariate regular variation and exponent measure](multivariate-regular-variation.md)
+- [Polar-coordinate and angular measure characterization of multivariate regular variation](spectral-and-angular-measure-characterization.md)
+- [Closure of multivariate regular variation under linear maps](regular-variation-linear-transformation-closure.md)
+- [Breiman's lemma and the single-big-jump principle for regularly varying sums](breiman-lemma-and-single-big-jump.md)
+- [Upper tail dependence coefficient and extremal correlation](tail-dependence-coefficient-and-extremal-correlation.md)
+- [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
+- [Hüsler–Reiss multivariate Pareto distribution](husler-reiss-pareto-distribution.md)
+- [Extremal conditional independence and extremal graphical models](extremal-conditional-independence.md)
+- [Extremal Hammersley–Clifford factorization theorem](extremal-hammersley-clifford-theorem.md)
+- [Precision-matrix characterization of Hüsler–Reiss extremal graphical models](husler-reiss-precision-matrix-characterization.md)
+- [Minimum spanning tree recovery of extremal tree graphical models](extremal-tree-minimum-spanning-tree-recovery.md)
+- [Hill tail-index estimator and empirical angular measure](hill-tail-index-and-angular-measure-estimator.md)
+- [Multivariate maximum domain of attraction and exponent measure](multivariate-extreme-value-domain-of-attraction.md)

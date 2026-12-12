@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RepetendTable/DigitDifference.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ce06f05a6f844008e2a179ee78152d22d90b9582403e8705f9b440a534a2b0e", "rationale": "Moved from WantedExt/NumberTheory/RepetendTableWanted.lean when repetend_digit_sub_eq was proved, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/RepetendTableWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move and prove `repetend_digit_sub_mem_zero_n` using the digit-difference identity and an order-six residue calculation. Also: Reuse the Mathlib power congruence for the known period. Also: Expose and document the existing order-six quadratic identity for reuse in OrderSix. Also: Rename the quadratic identity to match Mathlib naming and cite the proof of Lemma 13."}
-  ]
-}
