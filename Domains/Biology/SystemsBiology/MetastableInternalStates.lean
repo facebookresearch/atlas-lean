@@ -39,6 +39,7 @@ Section 3 for the WKB expansion, the Hamiltonian and equations (3.18), (3.21), (
 @[expose] public section
 
 open Finset Matrix MathlibExt.Biology.Dynamics.SystemsBiology
+open MathlibExt.LinearAlgebra.TransposeSolvable
 
 namespace Domains.Biology.SystemsBiology.MetastableInternalStates
 
@@ -167,91 +168,7 @@ theorem boundary_layer_vector_exists_and_constant_well_defined (hm : m.Valid) :
   have hNonempty : Nonempty (Fin M) := ⟨⟨0, hM0⟩⟩
   let Q : Matrix (Fin M) (Fin M) ℝ := (m.A m.xs)ᵀ
   let Qlin : (Fin M → ℝ) →ₗ[ℝ] (Fin M → ℝ) := Matrix.mulVecLin Q
-  let rhoLin : (Fin M → ℝ) →ₗ[ℝ] ℝ :=
-    { toFun := fun w => ∑ s : Fin M, m.ρ m.xs s * w s
-      map_add' := by
-        intro x y
-        simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
-      map_smul' := by
-        intro c x
-        simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro s _
-        simp [mul_assoc, mul_comm] }
-  have hRangeLe : Qlin.range ≤ rhoLin.ker := by
-    rintro _ ⟨z, rfl⟩
-    rw [LinearMap.mem_ker]
-    change (∑ s : Fin M, m.ρ m.xs s * ∑ i : Fin M, m.A m.xs i s * z i) = 0
-    calc
-      (∑ s : Fin M, m.ρ m.xs s * ∑ i : Fin M, m.A m.xs i s * z i) =
-          ∑ i : Fin M, z i * ∑ s : Fin M, m.A m.xs i s * m.ρ m.xs s := by
-        simp_rw [Finset.mul_sum]
-        rw [Finset.sum_comm]
-        apply Finset.sum_congr rfl
-        intro i _
-        apply Finset.sum_congr rfl
-        intro s _
-        ring
-      _ = 0 := by simp [hm.quasi_null]
-  let constLin : ℝ →ₗ[ℝ] (Fin M → ℝ) :=
-    LinearMap.toSpanSingleton ℝ (Fin M → ℝ) (1 : Fin M → ℝ)
-  have hConstInj : Function.Injective constLin := by
-    intro a b hab
-    have hs := congrFun hab ⟨0, hM0⟩
-    simpa [constLin] using hs
-  have hConstKer : constLin.ker = ⊥ := LinearMap.ker_eq_bot.2 hConstInj
-  have hConstRangeFinrank : Module.finrank ℝ constLin.range = 1 := by
-    have h := LinearMap.finrank_range_add_finrank_ker constLin
-    rw [hConstKer] at h
-    simpa using h
-  have hQKer : Qlin.ker = constLin.range := by
-    apply le_antisymm
-    · intro z hz
-      have hz0 : Q *ᵥ z = 0 := by
-        rw [LinearMap.mem_ker] at hz
-        simpa [Qlin] using hz
-      obtain ⟨c, hc⟩ :=
-        @Domains.Biology.Dynamics.RateMatrixKernel.eq_const_of_mulVec_eq_zero
-          (Fin M) inferInstance hNonempty Q (hm.rate m.xs) (hm.irreducible m.xs) z hz0
-      refine ⟨c, ?_⟩
-      funext s
-      simpa [constLin] using (hc s).symm
-    · rintro z ⟨c, rfl⟩
-      rw [LinearMap.mem_ker]
-      change Qlin (c • (1 : Fin M → ℝ)) = 0
-      rw [map_smul]
-      have hOneQ : Q *ᵥ (1 : Fin M → ℝ) = 0 := by
-        simpa only [Q] using (hm.rate m.xs).mulVec_one
-      have hOne : Qlin (1 : Fin M → ℝ) = 0 := by
-        simpa only [Qlin, Matrix.mulVecLin_apply] using hOneQ
-      rw [hOne, smul_zero]
-  have hQKerFinrank : Module.finrank ℝ Qlin.ker = 1 := by
-    rw [hQKer]
-    exact hConstRangeFinrank
-  have hQRangeFinrank : Module.finrank ℝ Qlin.range = M - 1 := by
-    have h := LinearMap.finrank_range_add_finrank_ker Qlin
-    rw [hQKerFinrank, Module.finrank_pi, Fintype.card_fin] at h
-    omega
-  have hRhoSurj : Function.Surjective rhoLin := by
-    intro y
-    refine ⟨fun _ => y, ?_⟩
-    change (∑ s : Fin M, m.ρ m.xs s * y) = y
-    rw [← Finset.sum_mul, hm.quasi_sum]
-    simp
-  have hRhoKerFinrank : Module.finrank ℝ rhoLin.ker = M - 1 := by
-    have h := LinearMap.finrank_range_add_finrank_ker rhoLin
-    have hRangeTop : rhoLin.range = ⊤ := LinearMap.range_eq_top.2 hRhoSurj
-    have hTopFinrank : Module.finrank ℝ (↥(⊤ : Submodule ℝ ℝ)) = 1 :=
-      (Submodule.topEquiv.finrank_eq).trans (Module.finrank_self ℝ)
-    rw [hRangeTop, hTopFinrank, Module.finrank_pi, Fintype.card_fin] at h
-    omega
-  have hRange : Qlin.range = rhoLin.ker :=
-    Submodule.eq_of_le_of_finrank_eq hRangeLe (hQRangeFinrank.trans hRhoKerFinrank.symm)
   let vxs : Fin M → ℝ := fun s => m.v s m.xs
-  have hvxs : vxs ∈ rhoLin.ker := by
-    rw [LinearMap.mem_ker]
-    change m.avgDrift m.xs = 0
-    exact hm.fixed.2.1
   have hBoundaryEq : ∀ {z : Fin M → ℝ}, m.IsBoundaryLayerVector z → Qlin z = vxs := by
     intro z hz
     funext s
@@ -268,11 +185,30 @@ theorem boundary_layer_vector_exists_and_constant_well_defined (hm : m.Valid) :
         (Fin M) inferInstance hNonempty Q (hm.rate m.xs) (hm.irreducible m.xs) (w - z) hdiff
     exact ⟨c, fun s => by have := hc s; dsimp at this; linarith⟩
   have hExists : ∃ z : Fin M → ℝ, m.IsBoundaryLayerVector z := by
-    rw [← hRange] at hvxs
-    obtain ⟨z, hz⟩ := hvxs
-    refine ⟨z, fun s => ?_⟩
-    have hs := congrFun hz s
-    simpa [Qlin, Q, vxs, Matrix.mulVec, Matrix.vecMul, dotProduct, mul_comm] using hs
+    have hv : ∀ w ∈ kerOf (m.A m.xs), inner ℝ w (WithLp.toLp 2 vxs) = (0 : ℝ) := by
+      intro w hw
+      rw [kerOf, LinearMap.mem_ker] at hw
+      have hw' : m.A m.xs *ᵥ w.ofLp = 0 := by
+        have := congrArg WithLp.ofLp hw
+        exact this
+      obtain ⟨c, hc⟩ := m.eq_smul_quasi_of_mulVec_eq_zero hm m.xs
+        (fun i => by simpa [Matrix.mulVec, dotProduct] using congrFun hw' i)
+      rw [PiLp.inner_apply]
+      simp only [RCLike.inner_apply, conj_trivial]
+      simp_rw [hc]
+      calc
+        (∑ x, vxs x * (c * m.ρ m.xs x)) = c * ∑ x, m.ρ m.xs x * vxs x := by
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro s _
+          ring
+        _ = c * m.avgDrift m.xs := by rfl
+        _ = 0 := by rw [hm.fixed.2.1, mul_zero]
+    obtain ⟨z, hz⟩ := exists_transpose_mulVec_eq (m.A m.xs) (WithLp.toLp 2 vxs) hv
+    refine ⟨z.ofLp, fun s => ?_⟩
+    have hs := congrArg (fun q : EuclideanSpace ℝ (Fin M) => q s) hz
+    simpa [Matrix.toEuclideanLin, Matrix.toLpLin, Matrix.mulVec, Matrix.vecMul, dotProduct,
+      vxs, mul_comm] using hs
   refine ⟨hExists, hUnique, ?_⟩
   intro z w hz hw
   obtain ⟨c, hc⟩ := hUnique z w hz hw

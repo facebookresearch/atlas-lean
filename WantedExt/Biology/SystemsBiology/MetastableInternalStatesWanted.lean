@@ -49,7 +49,8 @@ open Domains.Biology.SystemsBiology.MetastableInternalStates
 
 /-- `(lam, p)` is an eigenpair of the forward operator at the small parameter `ε`, on the side
 `I` of the unstable point, with an absorbing boundary there: the density of each internal
-state is twice differentiable and positive inside `I`, vanishes at the unstable point, and
+state is twice differentiable and positive inside `I`, vanishes at the unstable point, has zero
+total probability flux at the far end of `I`, and satisfies
 
 `(1/ε) ∑_j A(x)_{s j} p_j(x) - (v(s, ·) p_s)'(x) + (ε/(2κ)) (b(s, ·) p_s)''(x) = -lam p_s(x)`,
 
@@ -65,6 +66,13 @@ structure IsAbsorbingEigenpair {M : ℕ} (m : Model M) (ε lam : ℝ) (p : Fin M
   absorbing : ∀ s : Fin M, p s m.xs = 0
   /-- The eigenfunction is integrable on the side, so it is a density there. -/
   integrable : ∀ s : Fin M, MeasureTheory.IntegrableOn (p s) I MeasureTheory.volume
+  /-- The total probability flux tends to zero at the unbounded far end: at `-∞` on the lower
+  side `(-∞, x*)`, or at `+∞` on the upper side `(x*, ∞)`. -/
+  farEndFlux :
+    (I = Set.Iio m.xs ∧ Tendsto (fun x => ∑ s : Fin M,
+      (m.v s x * p s x - ε / (2 * m.κ) * deriv (fun y => m.b s y * p s y) x)) atBot (𝓝 0)) ∨
+    (I = Set.Ioi m.xs ∧ Tendsto (fun x => ∑ s : Fin M,
+      (m.v s x * p s x - ε / (2 * m.κ) * deriv (fun y => m.b s y * p s y) x)) atTop (𝓝 0))
   /-- The eigenvalue equation of the forward operator. -/
   eigen : ∀ s : Fin M, ∀ x ∈ interior I,
     ε⁻¹ * (∑ j : Fin M, m.A x s j * p j x)
@@ -94,6 +102,9 @@ structure IsWKBData {M : ℕ} (m : Model M) (Φ Ψ : ℝ → ℝ) (w l : ℝ →
   /-- The left null vector is a left null vector of the same matrix. -/
   left_null : ∀ x : ℝ, ∀ j : Fin M,
     ∑ i : Fin M, l x i * (m.A x + Matrix.diagonal fun s => m.hSymbol s x (deriv Φ x)) i j = 0
+  /-- The left null vector is normalized against the right one, so it cannot vanish and the
+  solvability condition determines the pre-exponential factor. -/
+  left_right_normalized : ∀ x : ℝ, ∑ i : Fin M, l x i * w x i = 1
   /-- The second derivative of the quasi-potential is `-H_x / H_p`. -/
   second_derivative : ∀ x : ℝ, deriv (deriv Φ) x *
     deriv (fun p => m.hamiltonian x p) (deriv Φ x) +
@@ -118,16 +129,11 @@ and `B` the constant of the boundary layer, as the small parameter tends to zero
 
 `λ(ε) ~ (B/π) √(|Φ''(x*)| Φ''(x_c)) (k(x*)/k(x_c)) exp(-(Φ(x*) - Φ(x_c))/ε)`.
 
-The page's last sentence, that the escape time is asymptotically exponential with mean
-`T ~ 1/λ`, is not carried here: the mean exit time of the process is not defined in this
-module, and writing it as data with the relation `T λ = 1` would make the clause say
-nothing.
-
 The source's derivation is a formal asymptotic one — a WKB ansatz, a matched boundary layer
 at the unstable point and a spectral projection, with the completeness of the eigenfunctions
-assumed — so the asymptotic equivalence stated here is not proved there. The page's title
-quantity, the mean switching time `T ~ 1/λ`, is not stated in this module either, for the
-reason given above.
+assumed — so the asymptotic equivalence stated here is not proved there. The page's closing
+claim that the mean switching time is asymptotic to `1/λ` is not carried: the mean exit time of
+the process is not defined in this module, and writing it as free data would be vacuous.
 
 Source: Newby and Chapman, arXiv:1304.6957v2, Section 3, the principal-eigenvalue theorem
 with equations (3.21), (3.22) and (3.30). -/
