@@ -6,3 +6,4 @@
 - [Finitely generated ring of invariants](invariants-fg.md)
 - [Hilbert's fourteenth problem for linear algebraic groups](invariant-rings-finitely-generated.md)
 - [Rings of invariants of linear algebraic groups need not be finitely generated](invariant-rings-finitely-generated-refut.md)
+- [Groups with large Noether number](groups-with-large-noether-number/README.md)
