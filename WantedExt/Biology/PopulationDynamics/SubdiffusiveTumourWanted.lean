@@ -34,12 +34,14 @@ open Domains.Biology.PopulationDynamics.SubdiffusiveTumour
 open scoped ENNReal NNReal
 
 /-- **Well-posedness of the time-fractional mechanically coupled tumour growth model.**
-For a bounded Lipschitz planar domain, positive-measure mixed Dirichlet boundary pieces,
-a time horizon `T > 0`, fractional order `0 < α < 1`, shear modulus `G > 0`, Poisson ratio
-`0 < ν < 1/2` and the positive coupling and uptake rates of Section 2, assume (A2), (A3)
-and (A5) (`Model.Assumptions`). Thus the two uptake functions are continuous and bounded,
-the three mobilities are continuous and uniformly positive, and
-`c > λ²(1 - 2ν)/(2Gν)`. For every initial datum and volume/boundary source satisfying
+For a bounded connected Lipschitz planar domain `Ω`, measurable mixed Dirichlet boundary
+pieces `Γu`, `Γψ ⊆ ∂Ω` of positive arc length, a time horizon `T > 0`, fractional order
+`0 < α < 1`, shear modulus `G > 0`, Poisson ratio `0 < ν < 1/2`, positive coupling `λ`,
+four positive uptake rates and positive chemotherapy degradation rate `Nχ`, assume (A2),
+(A3) and (A5) (`Model.Assumptions`). The uptake functions are jointly continuous on `ℝ²`
+with `0 ≤ f ≤ Cf`, `0 ≤ g ≤ Cg` and `Cf,Cg > 0`. All three mobilities are continuous on `Ω`
+with values in `[M₀,Mmax]` for positive bounds, and `c > λ²(1 - 2ν)/(2Gν)`.
+For every initial datum and volume/boundary source satisfying
 (A1) and (A4) (`Data.Admissible`), there is a weak solution of the five equations with
 the fractional initial trace, nutrient/chemotherapy initial traces and all mixed boundary
 conditions of Definition 1 (`Model.IsWeakSolution`).

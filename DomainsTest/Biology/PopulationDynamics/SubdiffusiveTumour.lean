@@ -188,4 +188,12 @@ example (P : Model) (hf : P.f = 0) (hg : P.g = 0) :
   · intro v b Dv hv hb hz η hη
     simp [zeroState, zeroData, Model.chemotherapyReaction, hg]
 
+-- The repaired source-domain convention is a real hypothesis: disconnected regions
+-- cannot satisfy the model's assumptions, even if their boundary pieces have positive length.
+example (P : Model) (hP : P.Assumptions) : IsConnected P.Ω := hP.2.1
+
+example (P : Model) (hdisconnected : ¬ IsConnected P.Ω) : ¬ P.Assumptions := by
+  intro hP
+  exact hdisconnected hP.2.1
+
 end DomainsTest.Biology.PopulationDynamics.SubdiffusiveTumour

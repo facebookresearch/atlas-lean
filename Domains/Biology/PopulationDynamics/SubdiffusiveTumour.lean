@@ -47,14 +47,15 @@ namespace Domains.Biology.PopulationDynamics.SubdiffusiveTumour
 
 open scoped ENNReal NNReal ContDiff
 open MeasureTheory Set Filter Topology
-open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open MathlibExt.Analysis.PDE.CylinderSobolev
 open MathlibExt.Analysis.Domain.BoundedLipschitzDomain (IsBoundedLipschitzDomain)
 
 /-- The source's two-dimensional spatial domain, with Euclidean norm and Lebesgue measure. -/
 abbrev Space := E 2
 
-/-- One-dimensional Hausdorff measure on the boundary of the planar spatial domain. -/
+/-- One-dimensional Hausdorff measure on the whole plane. Restriction to `frontier Ω`
+or a part of it gives the arc-length measure used for traces and Neumann fluxes. -/
 noncomputable def surface : Measure Space := Measure.hausdorffMeasure 1
 
 /-- The half-line fractional kernel `g_β(t) = t^(β-1) / Γ(β)` for `t > 0`, zero otherwise.
@@ -128,36 +129,65 @@ def HasWeakDualTimeDerivative (T : ℝ) (Ω Γ : Set Space) (f : ℝ → Space �
 /-- Coefficients, geometry, mobilities and uptake functions of (2.10). Conditions on these
 fields are separate in `Model.Assumptions`; no solution or theorem conclusion is stored. -/
 structure Model where
+  /-- Spatial region `Ω ⊆ ℝ²`; the domain conditions are in `Model.Assumptions`. -/
   Ω : Set Space
+  /-- Displacement Dirichlet part `Γu` of the spatial boundary. -/
   Γu : Set Space
+  /-- Nutrient and chemotherapy Dirichlet part `Γψ` of the spatial boundary. -/
   Γψ : Set Space
+  /-- Final time `T` of the evolution. -/
   T : ℝ
+  /-- Fractional time order `α` of tumour subdiffusion. -/
   α : ℝ
+  /-- Shear modulus `G` of the isotropic elastic tissue. -/
   G : ℝ
+  /-- Poisson ratio `ν` of the elastic tissue. -/
   ν : ℝ
+  /-- Tumour energy coefficient `c` in the chemical potential. -/
   c : ℝ
+  /-- Positive compositional-stress coupling `λ` in an admissible model. -/
   coupling : ℝ
+  /-- Tumour proliferation rate `Nφ` associated with nutrient uptake. -/
   Nφ : ℝ
+  /-- Tumour killing rate `Pφ` associated with chemotherapy uptake. -/
   Pφ : ℝ
+  /-- Nutrient consumption rate `Nψ`. -/
   Nψ : ℝ
+  /-- Chemotherapy degradation rate `Nχ`. -/
   Nχ : ℝ
+  /-- Chemotherapy consumption rate `Pχ` associated with tumour-cell killing. -/
   Pχ : ℝ
+  /-- Spatial tumour mobility `Mφ(x)`. -/
   Mφ : Space → ℝ
+  /-- Spatial nutrient mobility `Mψ(x)`. -/
   Mψ : Space → ℝ
+  /-- Spatial chemotherapy mobility `Mχ(x)`. -/
   Mχ : Space → ℝ
+  /-- Common positive lower mobility bound `M₀` in an admissible model. -/
   M₀ : ℝ
+  /-- Common upper mobility bound `M∞`, called `Mmax` here. -/
   Mmax : ℝ
+  /-- Nutrient uptake function `f(φ,ψ)` of tumour fraction and nutrient density. -/
   f : ℝ → ℝ → ℝ
+  /-- Chemotherapy uptake function `g(φ,χ)` of tumour fraction and drug density. -/
   g : ℝ → ℝ → ℝ
+  /-- Positive upper bound `Cf` of the nonnegative nutrient uptake. -/
   Cf : ℝ
+  /-- Positive upper bound `Cg` of the nonnegative chemotherapy uptake. -/
   Cg : ℝ
 
-/-- Standing geometry and physical ranges of Section 2, together with (A2), (A3) and (A5).
-The Poisson ratio is positive and below `1/2`, as needed by the source's energy estimate;
-`coupling` is its positive `λ`. Both mixed Dirichlet pieces have positive surface measure.
-Uptake functions are bounded on all of `ℝ²`, not just for volume fractions in `[0,1]`. -/
+/-- The standing geometry and physical ranges of Section 2 and (A2), (A3), (A5): `Ω`
+is a bounded connected Lipschitz planar domain; `Γu` and `Γψ` are measurable subsets of
+`∂Ω` of positive arc length; `T > 0`, `0 < α < 1`, `G > 0`, `0 < ν < 1/2`; the coupling `λ`,
+the four uptake rates and degradation rate `Nχ` are positive. The uptake functions are jointly
+continuous on all of `ℝ²`, with `0 ≤ f ≤ Cf` and `0 ≤ g ≤ Cg` for positive `Cf`, `Cg`.
+All three mobilities are continuous on `Ω` with values in `[M₀,Mmax]`, where both bounds are
+positive. Finally, `λ²(1 - 2ν)/(2Gν) < c`. Connectedness is the source's domain convention;
+with a positive-measure displacement Dirichlet part it excludes floating components in Korn's
+inequality (3.5). The positive Poisson ratio is needed by (A5) and the energy estimate. -/
 def Model.Assumptions (P : Model) : Prop :=
-  IsBoundedLipschitzDomain P.Ω ∧ MeasurableSet P.Γu ∧ MeasurableSet P.Γψ ∧
+  IsBoundedLipschitzDomain P.Ω ∧ IsConnected P.Ω ∧
+    MeasurableSet P.Γu ∧ MeasurableSet P.Γψ ∧
     P.Γu ⊆ frontier P.Ω ∧ P.Γψ ⊆ frontier P.Ω ∧
     0 < surface P.Γu ∧ 0 < surface P.Γψ ∧
     0 < P.T ∧ P.α ∈ Ioo 0 1 ∧ 0 < P.G ∧ P.ν ∈ Ioo 0 (1 / 2) ∧
@@ -174,12 +204,19 @@ def Model.Assumptions (P : Model) : Prop :=
 /-- Initial data, volume sources and Neumann fluxes. The fluxes are used only on `∂Ω \ Γψ`.
 Source: (2.11), (A1) and (A4). -/
 structure Data where
+  /-- Initial tumour fraction `φ₀`, interpreted through the fractional initial trace. -/
   φ₀ : Space → ℝ
+  /-- Initial nutrient density `ψ₀` in spatial `L²`. -/
   ψ₀ : Space → ℝ
+  /-- Initial chemotherapy density `χ₀` in spatial `L²`. -/
   χ₀ : Space → ℝ
+  /-- Volume nutrient source `Sψ(t,x)`. -/
   Sψ : ℝ → Space → ℝ
+  /-- Volume chemotherapy source `Sχ(t,x)`. -/
   Sχ : ℝ → Space → ℝ
+  /-- Nutrient normal flux on the Neumann part `∂Ω \ Γψ`. -/
   ψb : ℝ → Space → ℝ
+  /-- Chemotherapy normal flux on the Neumann part `∂Ω \ Γψ`. -/
   χb : ℝ → Space → ℝ
 
 /-- The space-time measure on the Neumann part of the nutrient/chemotherapy boundary. -/
@@ -196,13 +233,19 @@ def Data.Admissible (D : Data) (P : Model) : Prop :=
 
 /-- The five fields of the source's weak solution, with no equations assumed in the data. -/
 structure State where
+  /-- Time-dependent tumour fraction `φ(t,x)`. -/
   φ : ℝ → Space → ℝ
+  /-- Time-dependent chemical potential `μ(t,x)`. -/
   μ : ℝ → Space → ℝ
+  /-- Two-dimensional tissue displacement `u(t,x)`. -/
   u : ℝ → Space → Space
+  /-- Time-dependent nutrient density `ψ(t,x)`. -/
   ψ : ℝ → Space → ℝ
+  /-- Time-dependent chemotherapy density `χ(t,x)`. -/
   χ : ℝ → Space → ℝ
 
-/-- Symmetric strain associated with a spatial displacement gradient. Source: (2.3). -/
+/-- Symmetric strain associated with a spatial displacement gradient.
+Source: Section 2.1, the definition of `ε(u)` in the sentence before (2.3). -/
 def symmetricGradient (A : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) : ℝ :=
   (A i j + A j i) / 2
 
@@ -331,7 +374,7 @@ def Model.SameState (P : Model) (s r : State) : Prop :=
     initialConvolution α φ₀ (fun _ => φ₀) t x = 0 := by
   simp [initialConvolution]
 
-@[simp] theorem symmetricGradient_symmetric (A : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) :
+theorem symmetricGradient_symmetric (A : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) :
     symmetricGradient A i j = symmetricGradient A j i := by
   simp [symmetricGradient, add_comm]
 
