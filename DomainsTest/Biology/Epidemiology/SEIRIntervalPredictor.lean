@@ -115,4 +115,29 @@ example : (badPredictor 1).1.S = -2 ∧ (badPredictor 2).1.S = 37 / 5 ∧
   rw [h₂]
   norm_num [badTraj, step, ρ₁, y₀]
 
+/-- The remaining hypotheses of `predictor_encloses` for the counterexample: exact rate bounds with
+nonnegative lower bounds, the contact numbers within their bounds with nonnegative lower bounds,
+`p ≤ r`, and exact initial bounds in `[0, 1]`. -/
+example : (ρ₁ ≤ ρ₁ ∧ ρ₁ ≤ ρ₁) ∧ (0 ≤ ρ₁.b ∧ 0 ≤ ρ₁.σ ∧ 0 ≤ ρ₁.γ ∧ 0 ≤ ρ₁.μ) ∧
+    ((1 / 2 : ℝ) ≤ 1 / 2 ∧ (1 / 2 : ℝ) ≤ 20) ∧ (0 : ℝ) ≤ 1 / 2 ∧
+    (State.const 0 ≤ y₀ ∧ y₀ ≤ badTraj 0 ∧ badTraj 0 ≤ y₀ ∧ y₀ ≤ State.const 1) := by
+  refine ⟨⟨?_, ?_⟩, ?_, by norm_num, by norm_num, ?_⟩
+  · exact ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
+  · exact ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
+  · norm_num [ρ₁]
+  · simp only [State.le_def, State.const, badTraj, y₀, Function.iterate_zero_apply]
+    norm_num
+
+/-- The conclusion of `predictor_encloses` fails for the counterexample. -/
+example : ¬ ∀ t, (badPredictor t).1 ≤ badTraj t ∧ badTraj t ≤ (badPredictor t).2 ∧
+    State.const 0 ≤ (badPredictor t).1 ∧ (badPredictor t).1 ≤ State.const 1 ∧
+    State.const 0 ≤ (badPredictor t).2 ∧ (badPredictor t).2 ≤ State.const 1 := by
+  intro h
+  have h₂ := (State.le_def.mp (h 2).1).1
+  have hL : (badPredictor 2).1.S = 37 / 5 := by
+    norm_num [badPredictor, predictor, lowerStep, upperStep, ρ₁, y₀]
+  rw [hL] at h₂
+  have : (badTraj 2).S < 37 / 5 := by norm_num [badTraj, step, ρ₁, y₀]
+  exact (not_le.mpr this) h₂
+
 end DomainsTest.Biology.Epidemiology.SEIRIntervalPredictor
