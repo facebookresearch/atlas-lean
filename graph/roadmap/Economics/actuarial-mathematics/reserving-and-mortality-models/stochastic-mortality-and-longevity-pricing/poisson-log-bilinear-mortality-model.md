@@ -4,11 +4,11 @@ For integer ages $x$ and calendar years $t$ in finite index sets, let $\mu_x(t)$
 
 $$D_{xt} \sim \operatorname{Poisson}\bigl(E_{xt}\, \mu_x(t)\bigr), \qquad \mu_x(t) = \exp(\alpha_x + \beta_x \kappa_t),$$
 
-with real parameters subject to $\sum_t \kappa_t = 0$ and $\sum_x \beta_x = 1$. Its log-likelihood is, up to the additive constant $\sum_{x,t}(D_{xt}\log E_{xt} - \log(D_{xt}!))$ depending only on $D$ and $E$,
+with real parameters subject to $\sum_t \kappa_t = 0$ and $\sum_x \beta_x = 1$. Its log-likelihood is, up to an additive constant,
 
-$$L(\alpha, \beta, \kappa) = \sum_{x, t} \bigl(D_{xt}(\alpha_x + \beta_x \kappa_t) - E_{xt} \exp(\alpha_x + \beta_x \kappa_t)\bigr),$$
+$$L(\alpha, \beta, \kappa) = \sum_{x, t} \bigl(D_{xt}(\alpha_x + \beta_x \kappa_t) - E_{xt} \exp(\alpha_x + \beta_x \kappa_t)\bigr).$$
 
-with $\sum_{x,t}\log\operatorname{Poisson}(D_{xt}; E_{xt}\mu_x(t)) = L(\alpha,\beta,\kappa) + \sum_{x,t}(D_{xt}\log E_{xt} - \log(D_{xt}!))$.
+*Formalization note.* The declaration also pins the additive constant: it states the identity $\sum_{x,t}\log\operatorname{Poisson}(D_{xt}; E_{xt}\mu_x(t)) = L(\alpha,\beta,\kappa) + \sum_{x,t}(D_{xt}\log E_{xt} - \log(D_{xt}!))$, where the constant depends only on $D$ and $E$.
 
 ## Expansion
 
