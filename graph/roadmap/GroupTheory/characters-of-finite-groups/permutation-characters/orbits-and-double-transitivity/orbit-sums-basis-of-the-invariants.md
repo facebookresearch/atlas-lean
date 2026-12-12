@@ -20,4 +20,4 @@ Prerequisite to attach: the invariant line of a transitive permutation module, p
 
 ## Sources
 
-- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §12.5, Lemma 12.5.3(1), p. 245.
+- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §12.5, Lemma 12.5.3(1), p. 245 (stated over a field of characteristic $p$, the standing setting of §12.5).

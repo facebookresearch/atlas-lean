@@ -1,6 +1,6 @@
 # Restriction of the standard representation to the alternating group
 
-Let $n\ge 4$. The irreducible complex representation of $S_n$ on its coordinate-sum-zero subspace $U_n\subset\mathbb C^n$ remains irreducible when the action is restricted to $A_n$.
+Let $n\ge 4$, and let $S_n$ act on $\mathbb C^n$ by permuting the coordinates. The irreducible representation of $S_n$ on the subspace $U_n=\{(z_1,\ldots,z_n)\in\mathbb C^n:z_1+\cdots+z_n=0\}$ remains irreducible when the action is restricted to $A_n$.
 
 ## Depends on
 
