@@ -20,6 +20,12 @@ A finite POMDP adds to a finite Markov decision process a finite set of observat
 probability of each observation after a transition. The agent never sees the state: a policy
 reads only the action-observation history. This module gives the model, its trajectory law from
 an initial belief, and the finite-horizon and discounted values of a policy.
+
+The trajectory law here is not an instance of `HistoryPolicy.law` of
+`CSLibExt.Algorithms.Lean.MDP.HistoryPolicy`, whose policies read the states: a POMDP policy
+reads actions and observations instead, and the observation kernel is a second kernel on top of
+the transition. Each trajectory of a POMDP does carry a history of the Markov decision process
+on the pairs `S × O`, and identifying the two laws through it is left to a later module.
 -/
 
 @[expose] public section

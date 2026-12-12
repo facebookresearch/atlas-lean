@@ -20,8 +20,8 @@ A two-state, one-action, two-observation tiger-style POMDP over `ℝ`: the state
 the observation reports it with probability `3/4`, and the reward is `1` in the first state and
 `0` in the second. The fixtures check that the model is stochastic, that the trajectory weights
 of one step are the products the definition prescribes and sum to one, that the finite-horizon
-value from a uniform belief is the horizon times the mean reward, and that an agent that cannot
-act has a discounted value of `1 / (2 (1 - γ))`.
+value of one step from a uniform belief is the mean reward `1/2`. The values over a general
+horizon and the discounted value are not checked here.
 -/
 
 @[expose] public section
