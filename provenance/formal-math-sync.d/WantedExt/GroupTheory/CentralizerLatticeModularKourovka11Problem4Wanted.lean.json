@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CentralizerLatticeModularKourovka11Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e2730f0fd3f1f34e361edb26cf2fc54d4a55e59acf997f642b5b95c681baa68", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "35f30c6cef265f7ffcf955415ebaf2b50f7f0566295381bb1e3ee925a6a15ebb"}
-  ]
-}

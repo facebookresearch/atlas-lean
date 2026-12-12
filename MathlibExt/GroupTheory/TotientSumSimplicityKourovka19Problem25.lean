@@ -501,10 +501,11 @@ private theorem sum_h : ∑ h : GroupH, Nat.totient (orderOf h) = 23984 := by
   decide +kernel
 
 /--
-**Order and totient sum do not determine simplicity (Kourovka 19.25).** There are finite groups
-$G$ and $H$ of the same order with $\sum_{g \in G} \varphi(|g|) = \sum_{h \in H} \varphi(|h|)$,
-where $|g|$ is the order of $g$ and $\varphi$ is Euler's totient function, such that $G$ is
-simple and $H$ is not simple. So the Curtin–Pourgholi question has a negative answer.
+**Negation of the Curtin–Pourgholi question on totient sums and simplicity, as a statement.** There
+are finite groups $G$ and $H$ of the same order with
+$\sum_{g \in G} \varphi(|g|) = \sum_{h \in H} \varphi(|h|)$, where $|g|$ is the order of $g$ and
+$\varphi$ is Euler's totient function, such that $G$ is simple and $H$ is not simple. So the
+Curtin–Pourgholi question has a negative answer.
 
 Van Doorn, Judin, Monticone and Morrison (Theorem 4.1) take for $G$ the projective special
 unitary group $\mathrm{PSU}(3, 3)$, which is simple of order $6048$, and

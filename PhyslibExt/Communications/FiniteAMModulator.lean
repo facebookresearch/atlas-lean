@@ -179,6 +179,20 @@ lemma dft_amSignal (N : ℕ) [NeZero N] (A μ : ℝ) (m : ZMod N → ℝ) (k l :
   simp only [messageSpectrum]
   ring
 
+/-- For `N ≠ 0`, at a bin `l` distinct from `k` and `-k`, the AM spectrum is `μ / 2` times
+the sum of the two shifted message spectra `M (l - k) + M (l + k)`. -/
+private lemma dft_amSignal_of_ne_carrier (N : ℕ) [NeZero N] (A μ : ℝ) (m : ZMod N → ℝ)
+    (k l : ZMod N) (hlk : l ≠ k) (hlnk : l ≠ -k) :
+    𝓕 (fun j => ((amSignal N A μ m k j : ℝ) : ℂ)) l =
+      (μ : ℂ) / 2 * (messageSpectrum N m (l - k) + messageSpectrum N m (l + k)) := by
+  rw [dft_amSignal]
+  have e1 : (Pi.single k (1 : ℂ) : ZMod N → ℂ) l = 0 := by
+    simp [hlk]
+  have e2 : (Pi.single (-k) (1 : ℂ) : ZMod N → ℂ) l = 0 := by
+    simp [hlnk]
+  rw [e1, e2]
+  ring
+
 /-- No-alias reading, positive shift: if the shifted supports are disjoint, a bin of
 the positively shifted replica off the carrier bins carries exactly `μ / 2 · M (l - k)`. -/
 lemma dft_amSignal_eq_positive_shift (N : ℕ) [NeZero N] (A μ : ℝ) (m : ZMod N → ℝ)
@@ -186,16 +200,9 @@ lemma dft_amSignal_eq_positive_shift (N : ℕ) [NeZero N] (A μ : ℝ) (m : ZMod
     (hl : l ∈ positiveShiftSupport N m k) (hlk : l ≠ k) (hlnk : l ≠ -k) :
     𝓕 (fun j => ((amSignal N A μ m k j : ℝ) : ℂ)) l =
       (μ : ℂ) / 2 * messageSpectrum N m (l - k) := by
-  rw [dft_amSignal]
-  have e1 : (Pi.single k (1 : ℂ) : ZMod N → ℂ) l = 0 := by
-    simp [Pi.single_apply, hlk]
-  have e2 : (Pi.single (-k) (1 : ℂ) : ZMod N → ℂ) l = 0 := by
-    simp [Pi.single_apply, hlnk]
-  have hnot : l ∉ negativeShiftSupport N m k := Set.disjoint_left.mp hdisj hl
-  have e3 : messageSpectrum N m (l + k) = 0 := by
-    by_contra hne
-    exact hnot hne
-  rw [e1, e2, e3]
+  have e3 : messageSpectrum N m (l + k) = 0 :=
+    Function.notMem_support.mp (Set.disjoint_left.mp hdisj hl)
+  rw [dft_amSignal_of_ne_carrier N A μ m k l hlk hlnk, e3]
   ring
 
 /-- No-alias reading, negative shift: the mirror statement for `M (l + k)`. -/
@@ -204,36 +211,21 @@ lemma dft_amSignal_eq_negative_shift (N : ℕ) [NeZero N] (A μ : ℝ) (m : ZMod
     (hl : l ∈ negativeShiftSupport N m k) (hlk : l ≠ k) (hlnk : l ≠ -k) :
     𝓕 (fun j => ((amSignal N A μ m k j : ℝ) : ℂ)) l =
       (μ : ℂ) / 2 * messageSpectrum N m (l + k) := by
-  rw [dft_amSignal]
-  have e1 : (Pi.single k (1 : ℂ) : ZMod N → ℂ) l = 0 := by
-    simp [Pi.single_apply, hlk]
-  have e2 : (Pi.single (-k) (1 : ℂ) : ZMod N → ℂ) l = 0 := by
-    simp [Pi.single_apply, hlnk]
-  have hnot : l ∉ positiveShiftSupport N m k :=
-    Set.disjoint_right.mp hdisj hl
-  have e3 : messageSpectrum N m (l - k) = 0 := by
-    by_contra hne
-    exact hnot hne
-  rw [e1, e2, e3]
+  have e3 : messageSpectrum N m (l - k) = 0 :=
+    Function.notMem_support.mp (Set.disjoint_right.mp hdisj hl)
+  rw [dft_amSignal_of_ne_carrier N A μ m k l hlk hlnk, e3]
   ring
 
 private theorem messageSpectrum_carrierCos_aux (N : ℕ) [NeZero N] (f l : ZMod N) :
     messageSpectrum N (carrierCos N f) l =
       (N : ℂ) / 2 * ((Pi.single f (1 : ℂ) : ZMod N → ℂ) l + (Pi.single (-f) (1 : ℂ) : ZMod N → ℂ) l) := by
-  have hdecomp : (fun j => ((carrierCos N f j : ℝ) : ℂ))
-      = ((1 / 2 : ℂ)) • (fun j => stdAddChar (f * j))
-        + ((1 / 2 : ℂ)) • (fun j => stdAddChar (-(f * j))) := by
+  have hcarrier : (fun j => ((carrierCos N f j : ℝ) : ℂ))
+      = fun j => ((amSignal N 1 0 0 f j : ℝ) : ℂ) := by
     ext j
-    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-    rw [carrierCos_eq_stdAddChar]
-    ring
+    simp [amSignal]
   show 𝓕 (fun j => ((carrierCos N f j : ℝ) : ℂ)) l = _
-  rw [hdecomp]
-  simp only [map_add, Pi.add_apply, _root_.map_smul, Pi.smul_apply, smul_eq_mul]
-  have hn : (fun j => stdAddChar (-(f * j))) = (fun j => stdAddChar ((-f) * j)) := by
-    ext j
-    rw [neg_mul]
-  rw [hn, dft_stdAddChar, dft_stdAddChar]
+  rw [hcarrier, dft_amSignal]
+  push_cast
   ring
 
 /-- Validation, constant message `m ≡ c`: only the carrier bins survive, with weight
@@ -260,6 +252,13 @@ lemma messageSpectrum_carrierCos (N : ℕ) [NeZero N] (f l : ZMod N) :
       (N : ℂ) / 2 * ((Pi.single f (1 : ℂ) : ZMod N → ℂ) l + (Pi.single (-f) (1 : ℂ) : ZMod N → ℂ) l) := by
   exact messageSpectrum_carrierCos_aux N f l
 
+/-- Evaluating the unit impulse at `a` on the shifted bin `l - c` is the same as evaluating
+the unit impulse at `c + a` on `l`. -/
+private lemma single_one_sub_apply (N : ℕ) (a c l : ZMod N) :
+    (Pi.single a (1 : ℂ) : ZMod N → ℂ) (l - c) = (Pi.single (c + a) (1 : ℂ) : ZMod N → ℂ) l := by
+  rw [add_comm c a]
+  exact Function.update_apply_equiv_apply (0 : ZMod N → ℂ) (Equiv.subRight c) a 1 l
+
 /-- Validation, baseband tone at `f`: carrier impulses plus four sideband impulses at
 `±k ± f`, each of weight `μ N / 4`. -/
 lemma dft_amSignal_tone_message (N : ℕ) [NeZero N] (A μ : ℝ) (f k l : ZMod N) :
@@ -268,30 +267,10 @@ lemma dft_amSignal_tone_message (N : ℕ) [NeZero N] (A μ : ℝ) (f k l : ZMod 
         (μ : ℂ) * (N : ℂ) / 4 *
           ((Pi.single (k + f) (1 : ℂ) : ZMod N → ℂ) l + (Pi.single (k - f) (1 : ℂ) : ZMod N → ℂ) l +
             (Pi.single (-k + f) (1 : ℂ) : ZMod N → ℂ) l + (Pi.single (-k - f) (1 : ℂ) : ZMod N → ℂ) l) := by
-  rw [dft_amSignal, messageSpectrum_carrierCos, messageSpectrum_carrierCos]
-  have h1 : (Pi.single f (1 : ℂ) : ZMod N → ℂ) (l - k) = (Pi.single (k + f) (1 : ℂ) : ZMod N → ℂ) l := by
-    by_cases h : l - k = f
-    · have hl : l = k + f := by linear_combination h
-      simp [Pi.single_apply, h, hl]
-    · have hl : l ≠ k + f := fun he => h (by linear_combination he)
-      simp [Pi.single_apply, h, hl]
-  have h2 : (Pi.single (-f) (1 : ℂ) : ZMod N → ℂ) (l - k) = (Pi.single (k - f) (1 : ℂ) : ZMod N → ℂ) l := by
-    by_cases h : l - k = -f
-    · have hl : l = k - f := by linear_combination h
-      simp [Pi.single_apply, h, hl]
-    · have hl : l ≠ k - f := fun he => h (by linear_combination he)
-      simp [Pi.single_apply, h, hl]
-  have h3 : (Pi.single f (1 : ℂ) : ZMod N → ℂ) (l + k) = (Pi.single (-k + f) (1 : ℂ) : ZMod N → ℂ) l := by
-    by_cases h : l + k = f
-    · rw [h, show l = -k + f from by linear_combination h, Pi.single_eq_same, Pi.single_eq_same]
-    · have hl : l ≠ -k + f := fun he => h (by linear_combination he)
-      simp [Pi.single_apply, h, hl]
-  have h4 : (Pi.single (-f) (1 : ℂ) : ZMod N → ℂ) (l + k) = (Pi.single (-k - f) (1 : ℂ) : ZMod N → ℂ) l := by
-    by_cases h : l + k = -f
-    · rw [h, show l = -k - f from by linear_combination h, Pi.single_eq_same, Pi.single_eq_same]
-    · have hl : l ≠ -k - f := fun he => h (by linear_combination he)
-      simp [Pi.single_apply, h, hl]
-  rw [h1, h2, h3, h4]
+  rw [dft_amSignal, messageSpectrum_carrierCos, messageSpectrum_carrierCos,
+    single_one_sub_apply N f k l, single_one_sub_apply N (-f) k l, ← sub_neg_eq_add l k,
+    single_one_sub_apply N f (-k) l, single_one_sub_apply N (-f) (-k) l,
+    ← sub_eq_add_neg k f, ← sub_eq_add_neg (-k) f]
   ring
 
 /-- Violated premise, general: if `k + k = 0` (so `k = -k`) and the message spectrum is

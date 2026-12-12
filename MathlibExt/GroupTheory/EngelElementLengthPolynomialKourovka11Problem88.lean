@@ -746,10 +746,10 @@ private theorem exists_eval_lt_pow (φ : MvPolynomial (Fin 2) ℕ) :
       omega
 
 /--
-**Engel lengths of products admit no polynomial bound (Kourovka 11.88).** There is a group $G$
-such that for every polynomial $\varphi(x, y)$ in two variables with natural-number coefficients
-there are $u, v \in G$ such that $u$, $v$ and $uv$ are Engel elements and
-$l(uv) > \varphi(l(u), l(v))$. Here $g \in G$ is an Engel element if there is a $k \ge 1$ with
+**Negation of polynomial bounds on Engel lengths of products (Kourovka 11.88), as a statement.**
+There is a group $G$ such that for every polynomial $\varphi(x, y)$ in two variables with
+natural-number coefficients there are $u, v \in G$ such that $u$, $v$ and $uv$ are Engel elements
+and $l(uv) > \varphi(l(u), l(v))$. Here $g \in G$ is an Engel element if there is a $k \ge 1$ with
 $[h, g; k] = 1$ for all $h \in G$, and its Engel length $l(g)$ is the least such $k$, where
 $[h, g; 0] = h$, $[h, g; i + 1] = [[h, g; i], g]$ and $[x, y] = x^{-1} y^{-1} x y$.
 

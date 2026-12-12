@@ -296,8 +296,8 @@ private theorem not_paranormal_baseProduct (P : Subgroup G) (hP : Subgroup.norma
   exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp hu_inv).le
 
 /--
-**A polynormal subgroup that is not paranormal (Kourovka 14.50 refuted).** There is a finite
-group $G$ with a subgroup $A$ that is polynormal but not paranormal. So the conjecture of
+**Negation of Kourovka 14.50 on polynormal and paranormal subgroups, as a statement.** There is a
+finite group $G$ with a subgroup $A$ that is polynormal but not paranormal. So the conjecture of
 Kourovka Problem 14.50 is false.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka

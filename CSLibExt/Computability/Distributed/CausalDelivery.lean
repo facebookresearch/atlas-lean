@@ -176,4 +176,27 @@ theorem happensBefore_iff_transGen_directlyBefore {tr : List (Event R)} (hwf : W
           ⟨hkb, ek, eb, hk, hb, Or.inl hp⟩
     exact Relation.TransGen.lift' id (fun _ _ hs => hstep hs) _ _ h
 
+public def replicaUpdates {Replica : Type*} [DecidableEq Replica]
+    (tr : List (Event Replica)) (r : Replica) : List ℕ :=
+  tr.zipIdx.filterMap fun (e, i) =>
+    if e.proc = r then
+      match e.recvFrom with
+      | none => some i
+      | some u => (tr[u]?).bind fun issue =>
+          if issue.recvFrom = none then some u else none
+    else none
+
+/-- A duplicate-free list of issued update occurrences, with every causal predecessor already
+present and each update enabled at its application. Its folds describe reachable states,
+including prefixes of reordered concurrent deliveries. -/
+public def validUpdatePrefix {Replica State : Type*}
+    (tr : List (Event Replica)) (initial : State)
+    (applyUpdate : ℕ → State → State) (enabled : ℕ → State → Prop)
+    (xs : List ℕ) : Prop :=
+  xs.Nodup ∧
+    (∀ u ∈ xs, ∃ issue : Event Replica, tr[u]? = some issue ∧ issue.recvFrom = none) ∧
+    ∀ (ys : List ℕ) u (zs : List ℕ), xs = ys ++ u :: zs →
+      (∀ v, Relation.TransGen (DirectlyBefore tr) v u → v ∈ ys) ∧
+        enabled u (ys.foldl (fun s v => applyUpdate v s) initial)
+
 end Cslib.Distributed.Replication

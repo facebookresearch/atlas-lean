@@ -359,43 +359,39 @@ private theorem distinctPairs_length_le (n : ℕ) : (List.finRange n).offDiag.le
   simpa only [List.length_offDiag', List.length_finRange] using
     Nat.mul_le_mul_left n (Nat.sub_le n 1)
 
+/-- If `1 ≤ m` and each clause `c i`, for `i < N`, has at most `m` literals, then splitting every
+`c i` with its own auxiliary sequence `aux i` emits at most `N * m` clauses in total. -/
+private theorem splitClause_flatMap_length_le {N m : ℕ} (aux : ℕ → ℕ → ℕ) (c : ℕ → CNFClause)
+    (hm : 1 ≤ m) (h : ∀ i : Fin N, (c i).length ≤ m) :
+    ((List.finRange N).flatMap fun (i : Fin N) => splitClause (aux i) (c i)).length ≤ N * m := by
+  simpa only [List.length_finRange] using length_flatMap_le_mul (List.finRange N) _ m
+    fun i _ => (splitClause_count_le (aux i) (c i)).trans (max_le hm (h i))
+
+/-- If each list `f p`, for `p` an ordered pair of distinct elements of `Fin n`, has length at
+most `m`, then flattening `f` over these pairs gives at most `n * n * m` entries. -/
+private theorem distinctPairs_flatMap_length_le {β : Type*} (n : ℕ) (f : Fin n × Fin n → List β)
+    (m : ℕ) (h : ∀ p ∈ (List.finRange n).offDiag, (f p).length ≤ m) :
+    ((List.finRange n).offDiag.flatMap f).length ≤ n * n * m :=
+  (length_flatMap_le_mul _ f m h).trans (Nat.mul_le_mul_right m (distinctPairs_length_le n))
+
 /-- At most `6 * k * n * n` clause occurrences in the extended formula in the intended range.
 The bound counts ordered pairs and includes the auxiliary clauses. -/
 theorem narrow_length_le {k n : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
     (narrow k n).length ≤ 6 * (k * n * n) := by
   have hn : 0 < n := hk.trans_le hkn
-  have hp : (narrowPlacements k n).length ≤ k * n := by
-    unfold narrowPlacements
-    simpa only [List.length_finRange] using length_flatMap_le_mul (List.finRange k)
-      (fun u => splitClause (yVar u) (rowP n u)) n (fun u _ => by
-        have hn' : 1 ≤ n := hn
-        simpa only [rowP, List.length_map, List.length_finRange, max_eq_right hn'] using
-          splitClause_count_le (yVar u) (rowP n u))
-  have hq : (narrowHoles k n).length ≤ n * k := by
-    unfold narrowHoles
-    simpa only [List.length_finRange] using length_flatMap_le_mul (List.finRange n)
-      (fun v => splitClause (zVar v) (rowQ k v)) k (fun v _ => by
-        have hlen : (rowQ k v).length = k := by
-          simp only [rowQ, List.length_cons, List.length_map, List.length_finRange]
-          omega
-        have hk' : 1 ≤ k := hk
-        simpa only [hlen, max_eq_right hk'] using
-          splitClause_count_le (zVar v) (rowQ k v))
-  have hsP : (separateP k n).length ≤ (k * k) * n := by
-    apply le_trans (length_flatMap_le_mul _ _ n _)
-      (Nat.mul_le_mul_right n (distinctPairs_length_le k))
-    rintro ⟨u, u'⟩ _
-    simp
+  have hp : (narrowPlacements k n).length ≤ k * n :=
+    splitClause_flatMap_length_le yVar (rowP n) hn (fun u => by simp [rowP])
+  have hq : (narrowHoles k n).length ≤ n * k :=
+    splitClause_flatMap_length_le zVar (rowQ k) hk (fun v => by simp [rowQ]; omega)
+  have hsP : (separateP k n).length ≤ (k * k) * n :=
+    distinctPairs_flatMap_length_le k _ n (fun ⟨u, u'⟩ _ => by simp)
   have hm : (marking k n).length ≤ k * n := by
     unfold marking
     simp
   have hmp : (markPairs n).length ≤ n * n := by
     simpa only [markPairs, List.length_map] using distinctPairs_length_le n
-  have hsQ : (narrowSeparateQ k n).length ≤ (n * n) * k := by
-    apply le_trans (length_flatMap_le_mul _ _ k _)
-      (Nat.mul_le_mul_right k (distinctPairs_length_le n))
-    rintro ⟨v, v'⟩ _
-    simp
+  have hsQ : (narrowSeparateQ k n).length ≤ (n * n) * k :=
+    distinctPairs_flatMap_length_le n _ k (fun ⟨v, v'⟩ _ => by simp)
   let M := k * n * n
   have hb : k * n ≤ M := Nat.le_mul_of_pos_right _ hn
   have hbp : (k * k) * n ≤ M := Nat.mul_le_mul_right n (Nat.mul_le_mul_left k hkn)

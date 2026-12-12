@@ -35,6 +35,11 @@ construction.
 - R. Rado, *Studien zur Kombinatorik*, Mathematische Zeitschrift 36 (1933), 424–480, supplies
   the partition-regularity result used by Brown and Rödl in Corollary 2.2. Here we use Schur's
   theorem instead, via `MetaMathlibExt.schur_ramsey` in `MathlibExt.Combinatorics.SchurRamsey`.
+
+Source: T. F. Bloom, Erdős Problems, Problem #303, https://www.erdosproblems.com/303 (status PROVED
+(LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
+(1980), p. 37. UnsolvedMath record UM-30006816 (`EP-303`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section

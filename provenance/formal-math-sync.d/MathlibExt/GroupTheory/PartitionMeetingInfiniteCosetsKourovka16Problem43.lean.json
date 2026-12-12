@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/PartitionMeetingInfiniteCosetsKourovka16Problem43.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f590630fa463efb2b6421f3e13ed398bf028801c0120b98708b8e476c6eaf044", "rationale": "Moved the proposition and theorem from WantedExt/GroupTheory/PartitionMeetingInfiniteCosetsKourovka16Problem43Wanted.lean when the statement was proved, preserving the names, statements, and ATLAS-side docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

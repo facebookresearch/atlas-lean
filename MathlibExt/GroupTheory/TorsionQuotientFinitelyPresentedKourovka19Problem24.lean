@@ -754,9 +754,9 @@ private theorem not_isFinitelyPresented_quotient :
   omega
 
 /--
-**Torsion quotients of finitely presented groups need not be finitely presented.** There exists
-a finitely presented group $G$ such that $G / \mathrm{Tor}(G)$ is not finitely presented, where
-$\mathrm{Tor}(G)$ is the normal closure of the set of elements of finite order of $G$.
+**Kourovka Problem 19.24 (torsion quotients of finitely presented groups), as a statement.** There
+exists a finitely presented group $G$ such that $G / \mathrm{Tor}(G)$ is not finitely presented,
+where $\mathrm{Tor}(G)$ is the normal closure of the set of elements of finite order of $G$.
 
 The Kourovka Archive answers Problem 19.24 "Yes, such groups exist": Leary and Minasyan
 (Constructions 3.1 and 3.2) give a soluble example and a virtually torsion-free example.

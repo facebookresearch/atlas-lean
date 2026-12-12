@@ -67,11 +67,12 @@ def oneRelatorInfiniteIndexFreeIsFreeOrSurface : Prop :=
         {((List.finRange k).map fun i => FreeGroup.of i ^ 2).prod})
 
 /--
-**Kourovka Problem 20.41 has a positive answer.** Let $G$ be a non-cyclic residually finite group
-such that every subgroup of finite index in $G$ (including $G$ itself) is isomorphic to a
-one-relator group $\langle x_0, \dots, x_{n-1} \mid r \rangle$ for some natural number $n$ and
-some element $r$ of the free group on $x_0, \dots, x_{n-1}$, and every subgroup of infinite index
-in $G$ is free. Then $G$ is free, or $G$ is isomorphic to
+**Kourovka Problem 20.41, as a statement to prove.**
+The statement that for every non-cyclic residually finite group $G$ such that every subgroup of
+finite index in $G$ (including $G$ itself) is isomorphic to a one-relator group
+$\langle x_0, \dots, x_{n-1} \mid r \rangle$ for some natural number $n$ and some element $r$ of the
+free group on $x_0, \dots, x_{n-1}$, and every subgroup of infinite index in $G$ is free, $G$ is
+free, or $G$ is isomorphic to
 $\langle a_0, b_0, \dots, a_{g-1}, b_{g-1} \mid [a_0, b_0] \cdots [a_{g-1}, b_{g-1}] \rangle$ for
 some $g \ge 0$, where $[a, b] = a b a^{-1} b^{-1}$, or $G$ is isomorphic to
 $\langle c_0, \dots, c_{k-1} \mid c_0^2 \cdots c_{k-1}^2 \rangle$ for some $k \ge 1$.

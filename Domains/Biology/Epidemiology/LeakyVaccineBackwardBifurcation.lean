@@ -77,10 +77,11 @@ admissible parameters (`Params.Valid`).
   `R₀ = 1613/2196 < 1`) the states `lowerEndemicState` and `upperEndemicState`, with forces of
   infection `1/4` and `2`, are two distinct equilibria with all entries positive.
 
-Positive invariance with global existence, and the backward bifurcation of the
-`bistableParams` family at `R₀ = 1`, are stated in
-`WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted`. The source's global
-stability theorem for `ρ = 1`, `ω = 0` is not formalized.
+Positive invariance with global existence is stated in
+`WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted`, and the backward
+bifurcation of the `bistableParams` family at `R₀ = 1` is proved in
+`Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwardBifurcationBistableParams`.
+The source's global stability theorem for `ρ = 1`, `ω = 0` is not formalized.
 -/
 
 @[expose] public section

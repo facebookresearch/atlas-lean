@@ -89,13 +89,7 @@ def tensorMonad (M : C) [MonObj M] : Monad C where
   assoc := fun X => by
     dsimp only [tensorLeft, curriedTensor]
     simp only [tensorLeftTensor_inv_app, whiskerLeft_comp, ← Category.assoc]
-    have hW : (M ◁ (MonObj.mul ▷ X)) =
-        (α_ M (M ⊗ M) X).inv ≫ ((M ◁ MonObj.mul) ▷ X) ≫
-          (α_ M M X).hom := by
-      have h := whisker_assoc M (MonObj.mul : M ⊗ M ⟶ M) X
-      rw [h]
-      simp [Category.assoc]
-    rw [hW]
+    rw [whisker_assoc_symm M (MonObj.mul : M ⊗ M ⟶ M) X]
     simp only [← Category.assoc]
     have hR : (MonObj.mul ▷ (M ⊗ X)) =
         (α_ (M ⊗ M) M X).inv ≫ ((MonObj.mul ▷ M) ▷ X) ≫
@@ -108,16 +102,7 @@ def tensorMonad (M : C) [MonObj M] : Monad C where
     have hWhisk := congrArg (· ▷ X) hMul
     simp only [comp_whiskerRight] at hWhisk
     rw [hWhisk]
-    have hPent : (M ◁ (α_ M M X).inv) ≫ (α_ M (M ⊗ M) X).inv ≫
-        (α_ M M M).inv ▷ X =
-        (α_ M M (M ⊗ X)).inv ≫ (α_ (M ⊗ M) M X).inv := pentagon_inv
-    have hLead : (M ◁ (α_ M M X).inv) ≫ (α_ M (M ⊗ M) X).inv =
-        ((α_ M M (M ⊗ X)).inv ≫ (α_ (M ⊗ M) M X).inv) ≫
-          ((α_ M M M).hom ▷ X) := by
-      rw [← hPent, Category.assoc, Category.assoc, ← comp_whiskerRight,
-        Iso.inv_hom_id, id_whiskerRight, Category.comp_id]
-    simp only [← Category.assoc]
-    rw [hLead]
+    simp only [pentagon_inv_inv_hom_inv_inv_assoc]
   left_unit := fun X => by
     dsimp only [tensorLeft, curriedTensor]
     simp only [tensorLeftTensor_inv_app, ← Category.assoc]
@@ -136,13 +121,7 @@ def tensorMonad (M : C) [MonObj M] : Monad C where
   right_unit := fun X => by
     dsimp only [tensorLeft, curriedTensor]
     simp only [tensorLeftTensor_inv_app, whiskerLeft_comp, ← Category.assoc]
-    have hW : (M ◁ (MonObj.one ▷ X)) =
-        (α_ M (𝟙_ C) X).inv ≫ ((M ◁ MonObj.one) ▷ X) ≫
-          (α_ M M X).hom := by
-      have h := whisker_assoc M (MonObj.one : 𝟙_ C ⟶ M) X
-      rw [h]
-      simp [Category.assoc]
-    rw [hW]
+    rw [whisker_assoc_symm M (MonObj.one : 𝟙_ C ⟶ M) X]
     simp only [Category.assoc, Iso.hom_inv_id_assoc]
     have hOne := MonObj.mul_one M
     have h := congrArg (· ▷ X) hOne
@@ -225,16 +204,9 @@ def rightModuleOfRightAction (Y M : C) [MonObj M] (ract : Y ⊗ M ⟶ Y)
           _ = ((((α_ Y M X).inv ≫ (ract ▷ X))) ≫ ((Y ◁ f))) := by
               rw [← Category.assoc] }
     (fun Z => by
-      have hW5 : (Y ◁ (MonObj.one ▷ Z))
-          = (α_ Y (𝟙_ C) Z).inv ≫ ((Y ◁ MonObj.one) ▷ Z) ≫
-            (α_ Y M Z).hom := by
-        rw [whisker_assoc Y (MonObj.one : (𝟙_ C) ⟶ M) Z]
-        simp [Category.assoc]
       have eW : (Y ◁ (MonObj.one ▷ Z)) ≫ (α_ Y M Z).inv
-          = (α_ Y (𝟙_ C) Z).inv ≫ ((Y ◁ MonObj.one) ▷ Z) := by
-        rw [hW5]
-        simp only [Category.assoc]
-        rw [Iso.hom_inv_id, Category.comp_id]
+          = (α_ Y (𝟙_ C) Z).inv ≫ ((Y ◁ MonObj.one) ▷ Z) :=
+        associator_inv_naturality_middle Y (MonObj.one : 𝟙_ C ⟶ M) Z
       have eTri : (Y ◁ (λ_ Z).inv) ≫ (α_ Y (𝟙_ C) Z).inv
           = (ρ_ Y).inv ▷ Z := by
         rw [← triangle_assoc_comp_right_inv, Category.assoc,
@@ -269,24 +241,9 @@ def rightModuleOfRightAction (Y M : C) [MonObj M] (ract : Y ⊗ M ⟶ Y)
           _ = 𝟙 (Y ⊗ Z) := by
               rw [← comp_whiskerRight, Iso.inv_hom_id, id_whiskerRight])
     (fun Z => by
-      have hWM : (Y ◁ (MonObj.mul ▷ Z))
-          = (α_ Y (M ⊗ M) Z).inv ≫ ((Y ◁ MonObj.mul) ▷ Z) ≫
-            (α_ Y M Z).hom := by
-        rw [whisker_assoc Y (MonObj.mul : M ⊗ M ⟶ M) Z]
-        simp [Category.assoc]
       have eWM : (Y ◁ (MonObj.mul ▷ Z)) ≫ (α_ Y M Z).inv
-          = (α_ Y (M ⊗ M) Z).inv ≫ ((Y ◁ MonObj.mul) ▷ Z) := by
-        rw [hWM]
-        simp only [Category.assoc]
-        rw [Iso.hom_inv_id, Category.comp_id]
-      have hPentY : (Y ◁ (α_ M M Z).inv) ≫ (α_ Y (M ⊗ M) Z).inv ≫
-          (α_ Y M M).inv ▷ Z =
-          (α_ Y M (M ⊗ Z)).inv ≫ (α_ (Y ⊗ M) M Z).inv := pentagon_inv
-      have hLeadY : (Y ◁ (α_ M M Z).inv) ≫ (α_ Y (M ⊗ M) Z).inv =
-          ((α_ Y M (M ⊗ Z)).inv ≫ (α_ (Y ⊗ M) M Z).inv) ≫
-            ((α_ Y M M).hom ▷ Z) := by
-        rw [← hPentY, Category.assoc, Category.assoc, ← comp_whiskerRight,
-          Iso.inv_hom_id, id_whiskerRight, Category.comp_id]
+          = (α_ Y (M ⊗ M) Z).inv ≫ ((Y ◁ MonObj.mul) ▷ Z) :=
+        associator_inv_naturality_middle Y (MonObj.mul : M ⊗ M ⟶ M) Z
       have eNat : (α_ (Y ⊗ M) M Z).inv ≫ ((ract ▷ M) ▷ Z)
           = (ract ▷ (M ⊗ Z)) ≫ (α_ Y M Z).inv :=
         (associator_inv_naturality_left ract M Z).symm
@@ -318,7 +275,7 @@ def rightModuleOfRightAction (Y M : C) [MonObj M] (ract : Y ⊗ M ⟶ Y)
           _ = ((((α_ Y M (M ⊗ Z)).inv ≫ (α_ (Y ⊗ M) M Z).inv) ≫
               ((α_ Y M M).hom ▷ Z))) ≫
               ((((Y ◁ MonObj.mul) ▷ Z) ≫ (ract ▷ Z))) := by
-              rw [hLeadY]
+              simp only [Category.assoc, pentagon_inv_inv_hom_inv_inv]
           _ = ((α_ Y M (M ⊗ Z)).inv ≫ (α_ (Y ⊗ M) M Z).inv) ≫
               ((((α_ Y M M).hom ≫ ((Y ◁ MonObj.mul) ≫ ract)) ▷ Z)) := by
               rw [Category.assoc, ← comp_whiskerRight, ← comp_whiskerRight]

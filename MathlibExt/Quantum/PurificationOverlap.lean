@@ -52,10 +52,10 @@ namespace MathlibExt.Quantum.PurificationOverlap
 
 open MathlibExt.Quantum.ClassicalFuchsVanDeGraaf
 
-/-- **Purification overlap bound.** If the rows of the amplitude arrays `A` and `B` have squared
-norms `p` and `q`, as they do when `A` and `B` purify the density states `diag p` and `diag q`
-with a common environment `E`, then the overlap `|∑ x e, conj (A x e) * B x e|` is at most the
-Bhattacharyya coefficient of `p` and `q`. -/
+/-- **Purification overlap bound.** Let `X` and `E` be finite types and let `A B : X → E → ℂ` be
+amplitude arrays whose rows have squared norms `∑ e, |A x e| ^ 2 = p x` and `∑ e, |B x e| ^ 2 = q
+x`. Then the overlap `|∑ x, ∑ e, conj (A x e) * B x e|` is at most the Bhattacharyya coefficient `∑
+x, √(p x * q x)` of `p` and `q`. -/
 theorem purification_overlap_le {X E : Type*} [Fintype X] [Fintype E]
     (A B : X → E → ℂ) (p q : X → ℝ)
     (hp : ∀ x, ∑ e, Complex.normSq (A x e) = p x)
@@ -91,12 +91,12 @@ theorem purification_overlap_le {X E : Type*} [Fintype X] [Fintype E]
 private noncomputable def canonical {X : Type*} [DecidableEq X] (r : X → ℝ) (x e : X) : ℂ :=
   if x = e then (Real.sqrt (r x) : ℂ) else 0
 
-/-- **The overlap bound is attained.** For nonnegative `p` and `q`, the canonical amplitude
-arrays of `∑ x, √(p x) |x⟩|x⟩` and `∑ x, √(q x) |x⟩|x⟩`, whose environment is a copy of the
-system, satisfy the hypotheses of `purification_overlap_le`, have pairwise orthogonal rows (so
-their reduced operators on the system are exactly `diag p` and `diag q`), and have overlap of norm
-exactly `bhattacharyyaCoeff p q`. For probability vectors they purify density states; see
-`exists_purification_overlap_eq`. -/
+/-- **The overlap bound is attained.** Let `p` and `q` be nonnegative real functions on a finite
+type `X`. There are amplitude arrays `A B : X → X → ℂ`, with environment a copy of `X`, such that
+the rows of `A` and `B` have squared norms `p x` and `q x`, distinct rows of `A` are orthogonal and
+distinct rows of `B` are orthogonal, and the overlap satisfies
+`|∑ x, ∑ e, conj (A x e) * B x e| = ∑ x, √(p x * q x)`, the Bhattacharyya coefficient of `p` and
+`q`. So the upper bound of the overlap by the Bhattacharyya coefficient is attained. -/
 theorem exists_overlap_eq_bhattacharyyaCoeff {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x) :
     ∃ A B : X → X → ℂ,
@@ -132,10 +132,12 @@ theorem exists_overlap_eq_bhattacharyyaCoeff {X : Type*} [Fintype X] (p q : X �
     Finset.sum_nonneg fun x _ => Real.sqrt_nonneg _
   rw [hsum, Complex.norm_real, Real.norm_of_nonneg hB0]
 
-/-- **Purifications attaining the overlap bound.** For probability vectors `p` and `q`, the
-canonical purifications `∑ x, √(p x) |x⟩|x⟩` and `∑ x, √(q x) |x⟩|x⟩` of the density states
-`diag p` and `diag q` are unit vectors with these reduced states, satisfy the hypotheses of
-`purification_overlap_le`, and have overlap of norm exactly `bhattacharyyaCoeff p q`. -/
+/-- **Purifications attaining the overlap bound.** Let `p` and `q` be probability vectors on a
+finite type `X` (nonnegative, each summing to `1`). There are amplitude arrays `A B : X → X → ℂ`,
+with environment a copy of `X`, such that the rows of `A` and `B` have squared norms `p x` and
+`q x`, distinct rows of each array are orthogonal, both arrays have total squared norm `1`, and
+`|∑ x, ∑ e, conj (A x e) * B x e| = ∑ x, √(p x * q x)`, the Bhattacharyya coefficient of `p` and
+`q`. -/
 theorem exists_purification_overlap_eq {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x) (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
     ∃ A B : X → X → ℂ,
