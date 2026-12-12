@@ -44,7 +44,7 @@ public section
 open MeasureTheory
 open scoped Matrix
 
-namespace MathlibExt.Probability.HistoryMatchingNullspace
+namespace WantedExt.Probability.HistoryMatchingNullspace
 
 /-- **Nullspace ambiguity in history matching.** Three unit-volume reservoir cells with
 positive concentrations `x = (x₁, x₂, x₃)`, deterministic well map `Gx = (x₁ + x₂, x₂ + x₃)`
@@ -133,4 +133,4 @@ public theorem historyMatchingNullspaceAmbiguity
   · intro μ _
     rw [hG₁, hG₂]
 
-end MathlibExt.Probability.HistoryMatchingNullspace
+end WantedExt.Probability.HistoryMatchingNullspace

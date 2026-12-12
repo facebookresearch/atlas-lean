@@ -32,7 +32,7 @@ used by the examples.
   derives strictly positive fields with equal well observations and unequal inventories.
 
 The examples specialize
-`MathlibExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity`
+`WantedExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity`
 in `MathlibExtTest.Probability.HistoryMatchingNullspace` and derive failures of
 inventory identification on both a noiseless fiber and an observation-law fiber.
 
@@ -57,7 +57,7 @@ private abbrev inventory : (Fin 3 → ℝ) →ₗ[ℝ] ℝ := cell 0 + cell 1 + 
 private abbrev contrast : (Fin 3 → ℝ) →ₗ[ℝ] ℝ := cell 0 - cell 2
 
 private abbrev model :=
-  MathlibExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity
+  WantedExt.Probability.HistoryMatchingNullspace.historyMatchingNullspaceAmbiguity
     readings inventory contrast
     (fun x => by ext i; fin_cases i <;> rfl) (fun _ => rfl) (fun _ => rfl)
 
