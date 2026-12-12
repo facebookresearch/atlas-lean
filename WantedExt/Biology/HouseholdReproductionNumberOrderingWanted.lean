@@ -103,7 +103,7 @@ noncomputable def meanGen (P : Lists j → ℝ) (k : ℕ) : ℝ :=
 /-- `μ⁽ⁿ⁾_H`, the mean number of secondary cases of a household of size `j + 1` whose infection
 lists have law `P`: the mean size of the household epidemic, the initial case excluded.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1, equation (2.3). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1. -/
 noncomputable def meanLocal (P : Lists j → ℝ) : ℝ :=
   ∑ k ∈ Icc 1 j, meanGen P k
 
@@ -141,20 +141,20 @@ variable (H : Households)
 /-- `πₙ`, the probability that an individual chosen uniformly at random lives in a household of
 size `j + 1`: the size-biased household size distribution.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1, equation (2.1). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1, equation (2). -/
 noncomputable def sizeBias (j : Fin H.nH) : ℝ :=
   ((j : ℕ) + 1) * H.prop j / ∑ i : Fin H.nH, ((i : ℕ) + 1) * H.prop i
 
 /-- `μₖ`, the mean size of rank generation `k` of a typical single-household epidemic, averaged
 over the size-biased household size distribution.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1, equation (2.2). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1, equation (3). -/
 noncomputable def meanGenPop (k : ℕ) : ℝ :=
   ∑ j : Fin H.nH, H.sizeBias j * meanGen (H.epi j) k
 
 /-- `μ_H`, the mean number of secondary cases of a typical single-household epidemic.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1, equation (2.3). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.1, equation (4). -/
 noncomputable def muH : ℝ :=
   ∑ k ∈ Ico 1 H.nH, H.meanGenPop k
 
@@ -181,7 +181,7 @@ infects in an otherwise susceptible population. It is the `householdR` of
 `Domains.Biology.Epidemiology.HouseholdReproductionNumber` for the weights `μₖ`, that is
 `μ_G ∑_{k < nH} μₖ`, which is the source's `μ_G (1 + μ_H)` because `μ₀ = 1`.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.3, equation (2.6). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.3, equation (7). -/
 noncomputable def Rstar : ℝ :=
   Domains.Biology.Epidemiology.HouseholdReproductionNumber.householdR H.μG
     fun i : Fin H.nH => H.meanGenPop i
@@ -196,7 +196,7 @@ noncomputable def RstarVacc (p : ℝ) : ℝ := (1 - p) * H.μG * (1 + H.muHVacc 
 eigenvalue of the next-generation matrix that attributes every secondary household case to the
 primary case.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.4, equation (2.7). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.4, equation (8). -/
 noncomputable def gI (lam : ℝ) : ℝ := 1 - H.μG / lam - H.muH * H.μG / lam ^ 2
 
 /-- `a⁽ⁿ⁾ = μ⁽ⁿ⁾_H / (1 + μ⁽ⁿ⁾_H)`, the mean number of secondary cases each member of a
@@ -209,7 +209,7 @@ noncomputable def aOfSize (j : Fin H.nH) : ℝ := H.muHOfSize j / (1 + H.muHOfSi
 is the individual reproduction number `R_HI`. The sizes that are absent carry `πₙ = 0` and so do
 not contribute.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.5, equation (2.10). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.5, equation (13). -/
 noncomputable def gHI (lam : ℝ) : ℝ :=
   1 - H.μG * ∑ j : Fin H.nH, H.sizeBias j / (lam - H.aOfSize j)
 
@@ -224,7 +224,7 @@ noncomputable def bOfSize (j : Fin H.nH) : ℝ := 1 - H.mu1OfSize j / H.muHOfSiz
 members that are present and have secondary cases, is the individual reproduction number `R₂`.
 The other sizes contribute nothing to the sum.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.6, equation (2.13). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.6, equation (16). -/
 noncomputable def g2 (lam : ℝ) : ℝ :=
   1 - H.μG / lam * (1 + ∑ j ∈ univ.filter fun j : Fin H.nH => 1 ≤ (j : ℕ),
     H.sizeBias j * H.mu1OfSize j / (lam - H.bOfSize j))
@@ -289,7 +289,7 @@ the weights `μₖ` this is the equation of
 `Domains.Biology.Epidemiology.HouseholdReproductionNumber.existsUnique_root_eq_spectralRadius`,
 which gives it a unique positive root, the spectral radius of the household matrix.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.2, equation (2.5). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.2, equation (5). -/
 def IsR0 (R : ℝ) : Prop :=
   0 < R ∧ ∑ i : Fin H.nH, H.μG * H.meanGenPop i / R ^ ((i : ℕ) + 1) = 1
 
@@ -319,7 +319,7 @@ def IsR2 (R : ℝ) : Prop :=
 /-- `p` is the critical coverage of a perfect vaccine given to individuals at random: the
 fraction that has to be vaccinated to bring `R*` down to `1`.
 
-Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.7, equation (2.14). -/
+Source: Ball, Pellis and Trapman, arXiv:1410.4469v2, Section 2.7, equation (17). -/
 def IsCriticalCoverage (p : ℝ) : Prop := 0 ≤ p ∧ p < 1 ∧ H.RstarVacc p = 1
 
 /-- `R_V` is the perfect-vaccine reproduction number `1 / (1 - p_C)`, with `p_C` the critical
@@ -352,7 +352,9 @@ theorem_wanted Households.threshold (H : Households) (hH : H.IsValid)
 /-- **Ordering of the household reproduction numbers in a growing epidemic.** When `R* > 1`,
 `R* > R_I ≥ R_V ≥ R₀ > R_HI > 1` and `R_I ≥ R₂ > R_HI > 1`. The inequalities `R_I ≥ R_V` and
 `R_I ≥ R₂` are strict exactly when the largest household holds more than two members, and
-`R_V ≥ R₀` is strict exactly when it holds more than three.
+`R_V ≥ R₀` is strict exactly when it holds more than three. `IsValid` carries, beyond the
+standing assumptions the source lists for this theorem, the contact model of its Section 2.8,
+which the strictness rests on.
 
 Source: Ball, Pellis and Trapman, "Reproduction numbers for epidemic models with households and
 other social structures II: comparisons and implications for vaccination", arXiv:1410.4469v2,
@@ -367,6 +369,8 @@ theorem_wanted Households.ordering_of_growing (H : Households) (hH : H.IsValid)
 /-- **Ordering of the household reproduction numbers in a declining epidemic.** When `R* < 1`,
 `R* < R_I ≤ R₀ < R_HI < 1` and `R_I ≤ R₂ < R_HI < 1`. The inequalities `R_I ≤ R₀` and
 `R_I ≤ R₂` are strict exactly when the largest household holds more than two members.
+`IsValid` carries, beyond the standing assumptions the source lists for this theorem, the
+contact model of its Section 2.8, which the strictness rests on.
 
 Source: Ball, Pellis and Trapman, "Reproduction numbers for epidemic models with households and
 other social structures II: comparisons and implications for vaccination", arXiv:1410.4469v2,
