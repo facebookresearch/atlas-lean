@@ -22,7 +22,8 @@ This decidability concerns straight-line constraints only: for unrestricted word
 
 ## Proof depends on
 
-- [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-expspace/expspace-completeness.md)
+- [Exponentially sized acyclic branches for full straight-line constraints](straight-line-transducer-expspace/exponential-acyclic-branches.md)
+- [The copy translation preserves assignments after reassembly](straight-line-transducer-expspace/assignment-preserving-copy-translation.md)
 - [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md)
 - [Savitch's theorem](../../complexity-classes/savitch.md)
 

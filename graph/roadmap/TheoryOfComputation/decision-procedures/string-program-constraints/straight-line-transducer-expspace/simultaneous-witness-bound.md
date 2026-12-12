@@ -10,7 +10,7 @@ $$
 
 for every variable $x$ of $\varphi$, including the free inputs. Here $|\varphi|$ is the length of the written input and $|\iota(x)|$ is word length. The bound concerns the same assignment for every variable; a formula with no variables has nothing to bound.
 
-A solution satisfies one of the [normalized conjunctions](expspace-upper-bound.md) and determines a satisfiable acyclic branch. The acyclic witness theorem bounds the length of each word in some simultaneous branch solution by a single exponential in the explicit branch size. The branch size is itself at most exponential in $|\varphi|$; reassembling a variable concatenates at most $D(\varphi)$ bounded pieces, where $D(\varphi)$ is at most exponential. Hence the product of the copy count and the bound on each piece is still doubly exponential. Reassembly proves that this one assignment satisfies the original relational and Boolean constraints.
+A solution is the reassembly of a solution of one acyclic branch, which includes the choice of normalized Boolean tests. The acyclic witness theorem bounds the length of each word in some simultaneous branch solution by a single exponential in the explicit branch size. The branch size is itself at most exponential in $|\varphi|$; reassembling a variable concatenates at most $D(\varphi)$ bounded pieces, where $D(\varphi)$ is at most exponential. Hence the product of the copy count and the bound on each piece is still doubly exponential. Reassembly proves that this one assignment satisfies the original relational and Boolean constraints.
 
 ## Depends on
 
@@ -18,9 +18,8 @@ A solution satisfies one of the [normalized conjunctions](expspace-upper-bound.m
 
 ## Proof depends on
 
-- [Copy counts and dimension of a straight-line constraint](copy-counts-and-dimension.md)
-- [The copy translation preserves assignments after reassembly](assignment-preserving-copy-translation.md)
-- [Each chosen copy branch is an acyclic conjunction](acyclic-copy-branches.md)
+- [Exponentially sized acyclic branches for full straight-line constraints](exponential-acyclic-branches.md)
+- [Exponential bound on the copy dimension](exponential-copy-dimension-bound.md)
 - [Acyclic transducer constraints: decision and witness bounds](../acyclic-transducer-constraints-are-pspace-complete.md)
 
 ## Sources
