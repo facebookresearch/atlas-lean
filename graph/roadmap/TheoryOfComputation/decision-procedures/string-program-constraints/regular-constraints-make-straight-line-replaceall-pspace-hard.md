@@ -16,7 +16,7 @@ Such a formula has no replaceAll term, so it lies in the single-letter, constant
 2. the constant-string case with $\mathrm{Len}(G_C) \le c$;
 3. the regular-expression case with $\mathrm{Len}(G_C) \le 1$.
 
-The PSPACE-hardness of the intersection problem is proved by Martens, Neven and Schwentick already for one-unambiguous regular expressions, by a reduction from corridor tiling whose alphabet grows with the input.
+The PSPACE-hardness of the intersection problem, with the alphabet part of the input, is proved by Martens, Neven and Schwentick (Theorem 3.10(a)).
 
 ## Depends on
 

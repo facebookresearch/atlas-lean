@@ -8,8 +8,6 @@ $$
 \mathrm{Idx}(G_C) \le \mathrm{Len}(G_C).
 $$
 
-The source's reason is that each diamond uses at least one l-edge.
-
 ## Depends on
 
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
