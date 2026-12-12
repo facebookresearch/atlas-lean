@@ -4,27 +4,23 @@ Oracle 3-SAT has a probabilistic polynomial-time interactive oracle protocol wit
 
 ## Proof sketch
 
-For an Oracle 3-SAT instance $(B,r,s)$, write $w=(z,b_1,b_2,b_3)$. Lemma 4.3 of Babai–Fortnow–Lund constructs an arithmetization $f$ of $B$ and the integer-coefficient polynomial
+Fix a sufficiently large finite prime field $\mathbb F$. For an Oracle 3-SAT instance $\psi$, the oracle supplies a function $\pi:\mathbb F^m\to\mathbb F$ that purports to be the multilinear extension of a satisfying Boolean oracle. In Phase One, the verifier applies the Babai–Fortnow–Lund multilinearity test. Its soundness gives a multilinear polynomial $A'$ that differs from $\pi$ on at most an $\eta$ fraction of $\mathbb F^m$.
+
+BFL Lemma 7.1 reduces correctness of $A'$ to two vanishing conditions on the Boolean cube. First, the arithmetized clause-violation polynomial must vanish:
 
 $$
-g(w,t_1,t_2,t_3)=f(w,t_1,t_2,t_3)^2+\bigl(t_1(t_1-1)\bigr)^2
+P_\psi\bigl(z,i_1,i_2,i_3,A'(i_1),A'(i_2),A'(i_3)\bigr)=0.
 $$
 
-such that a function $A:\{0,1\}^s\to\mathbb Q$ is a Boolean satisfying oracle exactly when
+Second, the oracle must be Boolean:
 
 $$
-\sum_{w\in\{0,1\}^{r+3s}}g\bigl(w,A(b_1),A(b_2),A(b_3)\bigr)=0.
+A'(i)\bigl(1-A'(i)\bigr)=0.
 $$
 
-The oracle supplies a function $A:I^s\to\mathbb Z$ that purports to be the multilinear extension of such an assignment. In Phase One, the verifier runs the Babai–Fortnow–Lund multilinearity test on $A$. In Phase Two, it applies the interactive-oracle version of sum-check from Lemma 3.5 to
+For independent uniform points $\alpha$ and $\beta$ of the appropriate dimensions, multiply these polynomials by the random multilinear Lagrange weights $e_\alpha$ and $e_\beta$. Each universal vanishing condition then reduces, with Schwartz–Zippel error, to one zero-sum identity over a Boolean cube. The verifier runs the finite-field sum-check protocol on both identities, using $\pi$ in place of $A'$. The final check of the clause identity makes the three direct oracle queries $\pi(i_1)$, $\pi(i_2)$ and $\pi(i_3)$; the final check of the Boolean identity makes the direct query $\pi(i)$.
 
-$$
-h(w)=g\bigl(w,A(b_1),A(b_2),A(b_3)\bigr).
-$$
-
-The final test makes exactly the three direct oracle queries $A(b_1)$, $A(b_2)$ and $A(b_3)$.
-
-A satisfying Boolean oracle and the honest prover make both phases accept with probability one. For soundness, fix $\delta\le 1/4$ and $k\ge4$, with the query domain chosen as in Section 4.5. If a prover–oracle pair wins with probability greater than $\delta+1/k$, apart from the arbitrarily small error of Phase One, then Phase One gives a multilinear $A'$ that $\delta/3$-approximates $A$. The corresponding polynomial $h'$ $\delta$-approximates $h$, so Lemma 3.5(ii) forces the displayed zero-sum identity to hold with $A'$ in place of $A$. Because the summands are squares over the rationals, every summand vanishes; the second square makes $A'$ Boolean on the Boolean cube, and the first makes it satisfy $B$. Choosing the parameters and repeating the protocol reduces soundness to at most $1/3$ without changing perfect completeness.
+A satisfying Boolean oracle and an honest prover pass every check. For soundness, each final query point is uniform in $\mathbb F^m$. Thus the probability that any clause query disagrees with $A'$ is at most $3\eta$, and the corresponding probability for the Boolean query is at most $\eta$. Conditioned on agreement, sum-check soundness forces the two random-weight identities for $A'$. If $A'$ is not a Boolean satisfying oracle, at least one of the two cube polynomials is nonzero, and its random-weight reduction rejects except with its Schwartz–Zippel error. Taking the field large enough and the multilinearity parameters small enough, then repeating independently, gives soundness at most $1/3$ while preserving perfect completeness.
 
 ## Depends on
 
@@ -32,9 +28,10 @@ A satisfying Boolean oracle and the honest prover make both phases accept with p
 
 ## Proof depends on
 
+- [Multilinear arithmetization of Oracle 3-SAT](arithmetization-of-oracle-3sat-via-multilinear-extension.md)
 - [The sum-check protocol](../the-sum-check-protocol.md)
 - [Soundness of the Babai–Fortnow–Lund multilinearity test](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/soundness-of-the-multilinearity-test.md)
 
 ## Sources
 
-- L. Babai, L. Fortnow, and C. Lund, “Non-deterministic exponential time has two-prover interactive protocols”, *Computational Complexity* 1(1):3–40, 1991, Section 3.3, Lemma 3.5, Lemma 4.3, Theorem 4.6, and Section 4.5, [https://doi.org/10.1007/BF01200056](https://doi.org/10.1007/BF01200056).
+- L. Babai, L. Fortnow, and C. Lund, “Non-deterministic exponential time has two-prover interactive protocols”, *Computational Complexity* 1(1):3–40, 1991, Section 3.3, Section 4.5, Lemma 7.1, and Section 7.1, [https://doi.org/10.1007/BF01200056](https://doi.org/10.1007/BF01200056).

@@ -6,6 +6,11 @@ $$
 \mathrm{MIP}=\mathrm{NEXP}.
 $$
 
+## Depends on
+
+- [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
+
 ## Proof sketch
 
 For the forward inclusion, reduce a language in $\mathrm{NEXP}$ to Oracle 3-SAT, use the robust interactive oracle protocol for that problem, and compile its fixed oracle into a second prover by checking one randomly selected oracle answer for consistency. Polynomial repetition reduces the consistency and oracle-protocol errors to at most $1/3$ without changing perfect completeness. The reverse inclusion guesses the exponential-size deterministic strategy tables of all provers and evaluates the verifier on every random string in nondeterministic exponential time.
