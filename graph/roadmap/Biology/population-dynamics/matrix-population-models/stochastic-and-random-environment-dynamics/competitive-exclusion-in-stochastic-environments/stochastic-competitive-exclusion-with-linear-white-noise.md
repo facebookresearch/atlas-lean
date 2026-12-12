@@ -1,6 +1,6 @@
 # Competitive exclusion persists under linear environmental white noise
 
-When more species than resources compete and the environmental noise is linear, at least one species goes extinct at an exponential rate, as in the deterministic competitive exclusion principle.
+When more species than resources compete and the environmental noise is linear, the smallest population decays exponentially, as in the deterministic competitive exclusion principle.
 
 **Model.** Let $m \ge 1$ resources and $n > m$ species be given, with real death rates $\alpha_i$. On a probability space with a filtration, let $B_1, \dots, B_n$ be independent standard real Brownian motions, adapted to the filtration, whose vector increments $B(t) - B(s)$, $s \le t$, are independent of the past at time $s$. Let $\Gamma^{\top}\Gamma = \Sigma = (\sigma_{ij})$, and let $E = \Gamma^{\top} B$ be the [environment](environment.md). The resources are $R_j = \bar R_j - F_j$, where each $F_j$:
 - is nonnegative on [nonnegative populations](nonnegative-population.md);
@@ -21,15 +21,15 @@ is taken in logarithmic integral form. It is an adapted process $X$ that, almost
 
 $$\ln X_i(t) = \ln x_{0,i} + \int_0^t \Big(-\alpha_i + \sum_j b_{ij} R_j(X(s)) - \frac{\sigma_{ii}}{2}\Big) ds + E_i(t) - E_i(0).$$
 
-**Theorem** (Hening and Nguyen's Theorem 4.1, with the rate its proof in Appendix A gives). Let $c \ne 0$ satisfy $\sum_{i=1}^n c_i b_{ij} = 0$ for $j = 1, \dots, m$, and suppose that the [corrected drift](corrected-drift.md) satisfies
+**Theorem** (Hening and Nguyen's Theorem 4.1, as their Theorem A.1 states it). Let $c \ne 0$ satisfy $\sum_{i=1}^n c_i b_{ij} = 0$ for $j = 1, \dots, m$, and suppose that the [corrected drift](corrected-drift.md) of $c$ does not vanish:
 
-$$K = \Big|\sum_{i=1}^n c_i \Big(\alpha_i + \frac{\sigma_{ii}}{2}\Big)\Big| > 0.$$
+$$\Big|\sum_{i=1}^n c_i \Big(\alpha_i + \frac{\sigma_{ii}}{2}\Big)\Big| > 0.$$
 
-For each $x_0 \in (0, \infty)^n$, let $X(x_0)$ be a solution from $x_0$. Replace $c$ by $-c$ if needed so that $\sum_i c_i(\alpha_i + \sigma_{ii}/2) = K$ (the [oriented direction](oriented-direction.md)). Let $S$ be the [sum of the positive coordinates](positive-mass.md) of the result. Then $S > 0$ and $K/S > 0$, and for every $x_0 \in (0, \infty)^n$, almost surely
+For each $x_0 \in (0, \infty)^n$, let $X(x_0)$ be a solution from $x_0$. Then for every $x_0 \in (0, \infty)^n$, almost surely
 
-$$\limsup_{t \to \infty} \frac{\ln \min_i X_i(t)}{t} \le -\frac{K}{S},$$
+$$\limsup_{t \to \infty} \frac{\ln \min_i X_i(t)}{t} < 0,$$
 
-an extended-real $\limsup$ that may equal $-\infty$. Here $\min_i$ is the [minimum density](minimum-density.md). No fixed extinct species is selected. The statement concerns these solutions and asserts neither their existence nor their uniqueness.
+an extended-real $\limsup$, where $\min_i$ is the [minimum density](minimum-density.md). No fixed extinct species is selected. The statement concerns these solutions and asserts neither their existence nor their uniqueness.
 
 ## Remarks
 
