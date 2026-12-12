@@ -48,6 +48,12 @@ example : logLikelihood pureZero (fun _ _ => 1) = ⊥ ∧
 example : diploidKL 1 0 = ∞ ∧ diploidKL 0 0 = 0 ∧ diploidKL 1 1 = 0 := by
   norm_num [diploidKL]
 
+-- A true all-reference genotype has finite KL against a mixed candidate;
+-- reversing the laws assigns zero probability to some true outcomes.
+example : diploidKL 1 (1 / 2) = ENNReal.ofReal (2 * Real.log 2) ∧
+    diploidKL (1 / 2) 1 = ∞ := by
+  norm_num [diploidKL]
+
 private def pureQ (i : Fin 2) : ℝ := if i = 0 then 1 else 0
 private noncomputable def firstOnly (j : Fin 2) : ℝ := if j = 0 then 1 else 0
 
@@ -107,5 +113,27 @@ example : ∃ v, NearEquivalence truth v (1 / 8) ∧
   have hq : Valid zeroFit := by norm_num [Valid, zeroFit, pureZero, Fin.sum_univ_succ]
   have ht : Valid truth := by norm_num [Valid, truth, Fin.sum_univ_succ]
   exact prefix_near_zero hq ht (by norm_num)
+
+private noncomputable def twoTruth : Factors ℕ ℕ (Fin 2) :=
+  ⟨fun _ k => if k = 0 then 1 else 0, fun k _ => if k = 0 then 0 else 1 / 2⟩
+
+private noncomputable def twoFit : Factors (Fin 1) (Fin 1) (Fin 2) :=
+  ⟨!![0, 1], !![1; 1 / 4]⟩
+
+-- The top right changes using the fitted ancestry and the bottom left using
+-- the fitted marker. Only the bottom right is outside both changed strips.
+example : success (restrictRectangle (pad twoFit twoTruth) 2 2) = !![1 / 4, 1 / 2; 1, 0] ∧
+    rectangleError (restrictRectangle (pad twoFit twoTruth) 2 2)
+      (restrictRectangle twoTruth 2 2) = 7 / 16 := by
+  have hPad : success (restrictRectangle (pad twoFit twoTruth) 2 2) =
+      !![1 / 4, 1 / 2; 1, 0] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rw [success, Matrix.mul_apply] <;>
+      norm_num [restrictRectangle, pad, twoFit, twoTruth, Fin.sum_univ_two]
+  have hTruth : success (restrictRectangle twoTruth 2 2) = !![0, 0; 0, 0] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rw [success, Matrix.mul_apply] <;>
+      norm_num [restrictRectangle, twoTruth, Fin.sum_univ_two]
+  exact ⟨hPad, by norm_num [rectangleError, hPad, hTruth, Fin.sum_univ_two]⟩
 
 end DomainsTest.Biology.PopulationGenetics.AdmixtureMLE
