@@ -33,6 +33,7 @@ The group conventions specialize to the lattice model below.
 - [Injectivity and surjectivity of two-dimensional cellular automata are undecidable](injectivity-and-surjectivity-are-undecidable-in-dimension-two.md)
 - [Nilpotency of cellular automata is undecidable](nilpotency-of-cellular-automata-is-undecidable.md)
 - [The Game of Life is computationally universal](the-game-of-life-is-computationally-universal.md)
+- [Turing machine simulation by Game of Life gliders](turing-machine-simulation-by-game-of-life-gliders.md)
 - [Rule 110 is computationally universal](rule-110-is-computationally-universal.md)
 - [Communication-bounded cellular automata](communication-bounded-cellular-automata/README.md)
 - [Conjugacy of cellular automata is undecidable](conjugacy-of-cellular-automata-is-undecidable.md)

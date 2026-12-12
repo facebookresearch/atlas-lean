@@ -14,13 +14,14 @@ a given finite configuration of the Game of Life dies.
 
 ## Proof depends on
 
+- [Turing machine simulation by Game of Life gliders](turing-machine-simulation-by-game-of-life-gliders.md)
 - [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 
 This page becomes ready once:
 
-- The construction by Berlekamp, Conway and Guy of finite Game of Life configurations (gliders, glider guns and their collisions) that simulate a given Turing machine, with a source whose locator has been checked (proof prerequisite and source check; not yet stated)
+- The construction by Berlekamp, Conway and Guy of finite Game of Life configurations (gliders, glider guns and their collisions) that simulate a given Turing machine, with a source whose locator has been checked — now stated as [Turing machine simulation by Game of Life gliders](turing-machine-simulation-by-game-of-life-gliders.md) and linked above under Proof depends on
 
 ## Sources
 
