@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.MichaelisMenten
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 @[expose] public section
 
@@ -45,11 +46,15 @@ This module states three things, as the page does.
   not depend on the rate constants, at `t = t_c`.
 
 The hypotheses of Theorem 1 are spelled out here, since the source states them in words.
-`UniformlyAsymptoticallyStable` is uniform stability together with uniform attraction of
-`h x` for the layer equation `y' = g x y` with the slow variable frozen, uniformly over `x ∈ D`,
-which is the standard reading of Tikhonov's and of Berglund and Gentz's hypothesis.
-`BoundedToSecondOrder` asks the joint fields to be twice continuously differentiable on the
-neighbourhood with one constant bounding them and their first two derivatives there. The
+`UniformlyAsymptoticallyStable` is uniform *exponential* stability of the layer equation
+`y' = g x y` with the slow variable frozen, with one rate, constant and basin radius for every
+`x ∈ D`, together with continuity of `h` on `D`. Plain Lyapunov uniform asymptotic stability is
+too weak: for `g x y = -y ^ 3` the layer solutions decay like `t ^ (-1 / 2)` and no exponential
+bound of the theorem's shape holds. Continuity of `h` is the source's own restriction, `D` being
+"the domain over which `h` is continuous"; without it two exponentially stable branches with a
+jump between them refute the conclusion. `BoundedToSecondOrder` asks the joint fields to be twice
+continuously differentiable on the neighbourhood with one constant bounding them and their first
+two derivatives there. The spaces are finite-dimensional, as the source's `ℝⁿ` are. The
 conclusion holds while the slow variable stays in `D`, as the source's "provided `x(t) ∈ D`",
 and the constants are the source's `ε₀, b₀, b₁, Λ, M`. Nothing is asserted about existence of
 solutions, about an invariant (Fenichel) slow manifold, or at `ε = 0`.
@@ -86,19 +91,26 @@ structure IsFastSlowSolution (f : E → F → E) (g : E → F → F) (ε : ℝ) 
   /-- The fast equation `ε y' = g x y`. -/
   fast : ∀ t, 0 ≤ t → HasDerivAt y (ε⁻¹ • g (x t) (y t)) t
 
-/-- **Uniform asymptotic stability of the critical manifold** `y = h x`, `x ∈ D`: each `h x` is
-an equilibrium of the layer equation, and it is stable and attracting for that equation with
-bounds that do not depend on `x ∈ D`. -/
+/-- **Uniform asymptotic stability of the critical manifold** `y = h x`, `x ∈ D`, in the sense
+Berglund and Gentz use: each `h x` is an equilibrium of the layer equation, `h` is continuous on
+`D`, and the equilibria are *uniformly exponentially stable*, with one rate `λ`, one constant `K`
+and one basin radius `δ₀` serving every `x ∈ D`.
+
+Plain Lyapunov uniform asymptotic stability is weaker and does not support the theorem: for
+`g x y = -y ^ 3` the layer solutions decay like `t ^ (-1 / 2)`, beating no exponential. Continuity
+of `h` is needed too: with two exponentially stable branches and a jump between them the
+conclusion fails, which is why the source takes `D` to be "the domain over which `h` is
+continuous". -/
 structure UniformlyAsymptoticallyStable (g : E → F → F) (h : E → F) (D : Set E) : Prop where
   /-- `h x` is an equilibrium of the layer equation at `x`. -/
   equilibrium : ∀ x ∈ D, g x (h x) = 0
-  /-- Uniform stability: nearby layer solutions stay near `h x`, with `δ` independent of `x`. -/
-  uniformly_stable : ∀ η > 0, ∃ δ > 0, ∀ x ∈ D, ∀ y : ℝ → F, IsLayerSolution g x y →
-    ‖y 0 - h x‖ < δ → ∀ t, 0 ≤ t → ‖y t - h x‖ < η
-  /-- Uniform attraction: from a fixed-size ball, layer solutions reach any neighbourhood of
-  `h x` by a time that does not depend on `x`. -/
-  uniformly_attracting : ∃ δ₀ > 0, ∀ η > 0, ∃ T, 0 ≤ T ∧ ∀ x ∈ D, ∀ y : ℝ → F,
-    IsLayerSolution g x y → ‖y 0 - h x‖ < δ₀ → ∀ t, T ≤ t → ‖y t - h x‖ < η
+  /-- The critical manifold is continuous over `D`. -/
+  continuousOn : ContinuousOn h D
+  /-- Uniform exponential stability of the layer equation, with constants independent of
+  `x ∈ D`. -/
+  uniformly_exponentially_stable : ∃ δ₀ K lam : ℝ, 0 < δ₀ ∧ 0 < K ∧ 0 < lam ∧
+    ∀ x ∈ D, ∀ y : ℝ → F, IsLayerSolution g x y → ‖y 0 - h x‖ < δ₀ →
+      ∀ t, 0 ≤ t → ‖y t - h x‖ ≤ K * ‖y 0 - h x‖ * Real.exp (-lam * t)
 
 /-- **`f`, `g` and their first two derivatives are uniformly bounded on `N`**: both joint fields
 are twice continuously differentiable on `N`, and one constant bounds them and their first two
@@ -154,8 +166,8 @@ characteristic timescale.
 Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019), 28–43,
 read in arXiv:1809.03961: equations (16), (17), (21), (39) and Theorem 1. -/
 theorem_wanted matchingTimescale_onset_of_quasiSteadyState
-    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] :
+    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
     (∀ (f : E → F → E) (g : E → F → F) (h : E → F) (D : Set E) (N : Set (E × F)),
       IsOpen N → criticalManifold h D ⊆ N →
       UniformlyAsymptoticallyStable g h D → BoundedToSecondOrder f g N →
