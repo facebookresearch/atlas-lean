@@ -5,7 +5,8 @@
 - [Simple polygonalizations of a planar point set](simple-polygonalizations-of-a-planar-point-set.md) (TOPP 16)
 - [Counting simple polygonalizations in polynomial time](counting-simple-polygonalizations-in-polynomial-time.md) (TOPP 16)
 - TOPP 17: [Recognizing visibility graphs with a given boundary](recognizing-visibility-graphs-with-a-given-boundary.md)
-- TOPP 21: [Shortest paths among polygonal obstacles](shortest-paths-among-polygonal-obstacles.md)
+- [Shortest path maps among polygonal obstacles](shortest-path-maps-among-polygonal-obstacles.md) (TOPP 21)
+- [Shortest path maps from a triangulation of the free space](shortest-path-maps-from-a-triangulation-of-the-free-space.md) (TOPP 21)
 - TOPP 22: [Paths with the fewest links](paths-with-the-fewest-links.md)
 - [Inward-facing half-plane lights at polygon vertices](worst-case-number-of-inward-facing-vertex-pi-floodlights.md) (TOPP 23)
 - [Inward-facing vertex π-floodlights](inward-facing-vertex-pi-floodlights.md) — defines the lights used in TOPP 23 and their edge-aligned special case.
