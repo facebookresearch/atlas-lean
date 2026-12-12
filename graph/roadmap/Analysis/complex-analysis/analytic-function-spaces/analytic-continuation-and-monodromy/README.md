@@ -6,6 +6,7 @@ The pages here define function elements, direct continuation, continuation along
 - [Direct analytic continuation on overlapping discs](direct-analytic-continuation.md)
 - [Analytic continuation by a chain of discs](continuation-by-a-chain-of-discs.md)
 - [Analytic continuation along a curve](analytic-continuation-along-a-curve.md)
+- [Gluing Puiseux sheets after a power substitution](gluing-puiseux-sheets-after-a-power-substitution.md)
 - [Uniqueness of analytic continuation along a fixed curve](uniqueness-along-a-fixed-curve.md)
 - [Generalized analytic function on a plane region](generalized-analytic-function.md)
 - [Homotopy of plane curves with fixed endpoints](homotopy-of-plane-curves-with-fixed-endpoints.md)
