@@ -26,6 +26,10 @@ with a constant independent of $E$.
 - [Isolated path compressions of directed graphs](isolated-path-compressions.md)
 - [Projecting diagonal-invariant variables gives a jumbled equation](projecting-diagonal-invariant-variables-gives-jumbled-equations.md)
 
+## Expansion
+
+The proof of Theorem 6.8 is a section-long structural analysis. It needs Definitions 6.4–6.6 (the morphisms $\Phi_E$, the sets $V_\varphi^E,U_\varphi^E,H_\varphi^E$, and closeness), Lemma 6.7, Fact 6.9 and Lemmas 6.10–6.18. In the final chain, Lemmas 6.15–6.16 prove the copy-and-compression statement, Lemma 6.17 proves that the subgraphs $H_\varphi^E$ cover the component, and Lemma 6.18 derives the quadratic diameter factor. These ingredients need pages before this result is ready to prove.
+
 ## Sources
 
 - Joel D. Day and Florin Manea, "On the structure of solution-sets to regular word equations", *Theory of Computing Systems* 68 (2024), 662–739, <https://doi.org/10.1007/s00224-021-10058-5>, Theorem 6.8, especially statement 3.

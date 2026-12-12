@@ -13,7 +13,7 @@ $$
 m\in O(|E|^{11}),
 $$
 
-with a constant independent of $E$. Every reachable $E'$ is regular and has $|E'|\le |E|$; its length-preserving component reduces to a basic component with at most one linear factor of path expansion.
+with a constant independent of $E$. Every reachable $E'$ is regular and has $|E'|\le |E|$. Its length-preserving component either reduces to a basic component with at most one linear factor of path expansion, or is the exceptional one-variable directed cycle of length less than $|E'|$; both alternatives give the asserted bound.
 
 ## Depends on
 
