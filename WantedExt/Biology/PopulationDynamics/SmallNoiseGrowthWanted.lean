@@ -56,7 +56,8 @@ open Filter Topology MeasureTheory Matrix MathlibExt.Biology.Ecology.Leslie
 variable {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The **stochastic growth rate** of a sequence of nonnegative matrices along
-the initial age vector `ζ`: the limit of `(1/m) log (∑ᵢ (Aₘ ⋯ A₁ ζ)ᵢ)`, the total size of the projected
+the initial age vector `ζ`: the limit of `(1/m) log (∑ᵢ (Aₘ ⋯ A₁ ζ)ᵢ)`, the
+total size of the projected
 population; for the nonnegative vectors of the page this is the page's
 `|Aₘ ⋯ A₁ ζ|`. -/
 noncomputable def stochasticGrowthRate (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
