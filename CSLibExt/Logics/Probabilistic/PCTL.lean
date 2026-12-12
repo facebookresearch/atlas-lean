@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import WantedExt.Logic.MarkovDecisionProcessWanted
+public import CSLibExt.Logics.Probabilistic.MarkovDecisionProcess
 
 /-!
 # PCTL
@@ -24,19 +23,23 @@ relation `⋈` to `p` **for every adversary in the class** — the class is a pa
 all adversaries.
 
 The MDP, its adversaries, infinite paths and the cylinder σ-algebra are those of
-`WantedExt.Logic.MarkovDecisionProcessWanted`; the measure on paths is the one that module's
-`adversary_induced_chain_exists` provides, which is why the probability clause here takes a
-family of measures as a parameter rather than building one. The module lives in `WantedExt`
-because it imports that module, and only `WantedExt` may import `WantedExt`; it leaves no
-statement wanted of its own.
+`CSLibExt.Logics.Probabilistic.MarkovDecisionProcess`; the probability clause takes the family
+of path measures as a parameter, pinned down by `IsPathMeasure` and `isPathMeasure_unique`,
+whose existence is the wanted `adversary_induced_chain_exists`.
 
 ## Main definitions
 
-* `Comparison`, `Comparison.holds`: the four threshold relations.
+* `Comparison`, `Comparison.holds`: the four threshold relations (compare
+  `Cslib.Probability.Cmp` in `CSLibExt/Probability/PCTLChecker.lean`, the rational-valued
+  version used by the model checker).
+* `Threshold`: a probability threshold, an element of `[0, 1]`.
+* `IsPathMeasure`: the characterisation that pins the path measure down.
 * `StateFormula`, `PathFormula`: the syntax, as mutually recursive inductive types.
 * `PathFormula.Sat`: when an infinite path satisfies a path formula.
 * `StateFormula.Sat`: when a state satisfies a state formula, given a measure family and an
-  adversary class.
+  adversary class. This is PCTL's satisfaction relation exactly when each `μ s σ` is the
+  adversary's path measure, which `IsPathMeasure` characterises and `isPathMeasure_unique`
+  shows is unique.
 * `satPaths`: the set of paths from a state satisfying a path formula.
 
 ## Main results
@@ -94,6 +97,9 @@ def Comparison.holds : Comparison → ℝ≥0∞ → ℝ≥0∞ → Prop
 
 @[simp] theorem Comparison.holds_gt (q p : ℝ≥0∞) : Comparison.gt.holds q p ↔ p < q := Iff.rfl
 
+/-- **A probability threshold**: a value of `[0, 1]`, as the page requires of `p`. -/
+abbrev Threshold := {p : ℝ≥0∞ // p ≤ 1}
+
 variable (AP : Type*)
 
 mutual
@@ -112,7 +118,7 @@ inductive StateFormula : Type _
   /-- Negation. -/
   | not : StateFormula → StateFormula
   /-- The probability operator `P_{⋈ p}[ψ]`. -/
-  | prob : Comparison → ℝ≥0∞ → PathFormula → StateFormula
+  | prob : Comparison → Threshold → PathFormula → StateFormula
 
 /-- **Path formulas** of PCTL, mutually recursive with `StateFormula`.
 
@@ -133,6 +139,98 @@ variable {AP}
 section Semantics
 
 variable {S A : Type*} [Fintype S] [Fintype A] {M : MDP S A AP}
+
+/-! ### The path measure
+
+`Sat` takes the family of path measures as a parameter. `IsPathMeasure` says that a measure is
+*the* path law of an adversary from a start state: a probability measure giving each cylinder
+the history's product probability. `isPathMeasure_unique` shows at most one measure does this,
+so `Sat` is PCTL's semantics — not merely a relation depending on an arbitrary parameter —
+whenever `μ s σ` satisfies `IsPathMeasure M σ s`.
+
+Existence is `MarkovDecisionProcessWanted.adversary_induced_chain_exists`; uniqueness is proved
+here, after `DTMC.pathMeasure_unique`, and needs none of it.
+-/
+
+/-- **The path law of an adversary from a start state**: a probability measure giving every
+history from that state its product probability. `isPathMeasure_unique` shows at most one
+measure satisfies this, so it pins the path measure down. -/
+def IsPathMeasure (M : MDP S A AP) (σ : Adversary M) (s : S)
+    (ν : Measure (InfinitePath M s)) : Prop :=
+  IsProbabilityMeasure ν ∧
+    ∀ ρ : History M, ρ.origin = s → ν (cylinder s ρ) = ρ.probability σ
+
+theorem cylinder_root (s : S) : cylinder (M := M) s (root M s) = univ := by
+  ext x
+  constructor
+  · intro _; trivial
+  · intro _
+    change x.trace (History.length (root M s)) = (root M s).val
+    have hlen : History.length (root M s) = 0 := rfl
+    rw [hlen]
+    change (x.states 0, (List.ofFn (fun i : Fin 0 => (x.actions i, x.states (i+1))))) = (s, [])
+    simp [x.starts]
+
+theorem trace_take (s : S) (x : InfinitePath M s) {m n : ℕ} (h : m ≤ n) :
+    x.trace m = ((x.trace n).1, (x.trace n).2.take m) := by
+  simp only [InfinitePath.trace, Prod.mk.injEq, true_and]
+  apply List.ext_getElem
+  · simp; omega
+  · intro k h1 h2
+    simp
+
+theorem subset_of_mem (s : S) (ρ η : History M) (h : History.length ρ ≤ History.length η)
+    (x : InfinitePath M s) (hx : x ∈ cylinder (M := M) s η) :
+    (x ∈ cylinder (M := M) s ρ) ↔ ρ.val = (η.val.1, η.val.2.take (History.length ρ)) := by
+  have hη : x.trace (History.length η) = η.val := hx
+  constructor
+  · intro hρ
+    have : x.trace (History.length ρ) = ρ.val := hρ
+    rw [trace_take s x h, hη] at this
+    exact this.symm
+  · intro hv
+    change x.trace (History.length ρ) = ρ.val
+    rw [trace_take s x h, hη, hv]
+
+theorem isPiSystem_cylinders (s : S) :
+    IsPiSystem (range (cylinder (M := M) s)) := by
+  rintro _ ⟨ρ, rfl⟩ _ ⟨η, rfl⟩ hne
+  obtain ⟨x, hxρ, hxη⟩ := hne
+  rcases le_total (History.length ρ) (History.length η) with h | h
+  · have hsub : cylinder (M := M) s η ⊆ cylinder (M := M) s ρ := by
+      intro y hy
+      rw [subset_of_mem s ρ η h y hy]
+      exact (subset_of_mem s ρ η h x hxη).mp hxρ
+    rw [Set.inter_eq_self_of_subset_right hsub]
+    exact mem_range_self η
+  · have hsub : cylinder (M := M) s ρ ⊆ cylinder (M := M) s η := by
+      intro y hy
+      rw [subset_of_mem s η ρ h y hy]
+      exact (subset_of_mem s η ρ h x hxρ).mp hxη
+    rw [Set.inter_eq_self_of_subset_left hsub]
+    exact mem_range_self ρ
+
+theorem isPathMeasure_unique (M : MDP S A AP) (σ : Adversary M) (s : S)
+    {ν ν' : Measure (InfinitePath M s)}
+    (h : IsPathMeasure M σ s ν) (h' : IsPathMeasure M σ s ν') : ν = ν' := by
+  obtain ⟨hp, hc⟩ := h
+  obtain ⟨hp', hc'⟩ := h'
+  refine ext_of_generate_finite (range (cylinder (M := M) s)) rfl (isPiSystem_cylinders s) ?_ ?_
+  · rintro _ ⟨ρ, rfl⟩
+    by_cases ho : ρ.origin = s
+    · rw [hc ρ ho, hc' ρ ho]
+    · have hempty : cylinder (M := M) s ρ = ∅ := by
+        ext y
+        simp only [Set.mem_empty_iff_false, iff_false]
+        intro hy
+        have : y.trace (History.length ρ) = ρ.val := hy
+        apply ho
+        change ρ.val.1 = s
+        rw [← this]
+        simp [InfinitePath.trace, y.starts]
+      rw [hempty, measure_empty, measure_empty]
+  · rw [hp.measure_univ, hp'.measure_univ]
+
 
 /-! **The satisfaction relation**, state formulas and path formulas together.
 
@@ -156,7 +254,7 @@ def StateFormula.Sat (M : MDP S A AP)
   | s, .and φ₁ φ₂ => StateFormula.Sat M μ Adv s φ₁ ∧ StateFormula.Sat M μ Adv s φ₂
   | s, .not φ => ¬ StateFormula.Sat M μ Adv s φ
   | s, .prob cmp p ψ =>
-      ∀ σ ∈ Adv, cmp.holds (μ s σ {x | PathFormula.Sat M μ Adv x ψ}) p
+      ∀ σ ∈ Adv, cmp.holds (μ s σ {x | PathFormula.Sat M μ Adv x ψ}) p.val
   termination_by _ φ => sizeOf φ
 
 /-- A path satisfies a path formula.
@@ -202,9 +300,9 @@ def satPaths {s : S} (ψ : PathFormula AP) : Set (InfinitePath M s) :=
     StateFormula.Sat M μ Adv s (.not φ) ↔ ¬ StateFormula.Sat M μ Adv s φ := by
   rw [StateFormula.Sat]
 
-@[simp] theorem sat_prob (s : S) (cmp : Comparison) (p : ℝ≥0∞) (ψ : PathFormula AP) :
+@[simp] theorem sat_prob (s : S) (cmp : Comparison) (p : Threshold) (ψ : PathFormula AP) :
     StateFormula.Sat M μ Adv s (.prob cmp p ψ) ↔
-      ∀ σ ∈ Adv, cmp.holds (μ s σ (satPaths M μ Adv ψ)) p := by
+      ∀ σ ∈ Adv, cmp.holds (μ s σ (satPaths M μ Adv ψ)) p.val := by
   rw [StateFormula.Sat, satPaths]
 
 @[simp] theorem Sat_next_iff {s : S} (x : InfinitePath M s) (φ : StateFormula AP) :
@@ -266,9 +364,10 @@ theorem Sat_until_iff_exists {s : S} (x : InfinitePath M s) (φ₁ φ₂ : State
 /-! ### Measurability of the path sets
 
 The page asserts that the sets of paths satisfying path formulas are measurable, which is
-what makes the probability operator's clause well posed. It is proved here: each path
-formula depends on only finitely many steps of the path, so its set of paths is a countable
-union of cylinders.
+what makes the probability operator's clause well posed. It is proved here. `X φ` and
+`φ₁ U^{≤ k} φ₂` each depend on only finitely many steps of the path, so each is a countable
+union of cylinders; unbounded `U` does **not** depend on finitely many steps, and is handled
+as the countable union of the bounded ones.
 -/
 
 /-- Every finite prefix of an infinite path is a legal history. -/
