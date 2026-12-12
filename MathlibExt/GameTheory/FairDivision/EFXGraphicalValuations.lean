@@ -2210,12 +2210,13 @@ end Core
 /-! ### Graphical valuations -/
 
 open PartialEFXAllocation in
-/-- **EFX allocations exist for graphical valuations.** Let the goods be the edges of a graph
-without loops or parallel edges whose vertices are the agents: each good $e$ has two distinct
-endpoints, and no two goods have the same endpoints. Let each agent $i$ have a monotone valuation
-$v_i : 2^E \to \mathbb{R}_{\ge 0}$ with $v_i(\emptyset) = 0$ for which every edge not incident to
-$i$ is irrelevant: $v_i(S \cup \{e\}) = v_i(S)$ for all $S \subseteq E$ and every edge $e$ with
-$i \notin e$. Then a complete EFX allocation exists: an allocation $X$ of all the goods with
+/-- **EFX allocations exist for graphical valuations.** Let there be finitely many agents, and let
+the goods form the finite edge set $E$ of a graph without loops or parallel edges whose vertices are
+the agents: each good $e$ has two distinct endpoints, and no two goods have the same endpoints. Let
+each agent $i$ have a monotone valuation $v_i : 2^E \to \mathbb{R}_{\ge 0}$ with
+$v_i(\emptyset) = 0$ for which every edge not incident to $i$ is irrelevant:
+$v_i(S \cup \{e\}) = v_i(S)$ for all $S \subseteq E$ and every edge $e$ with $i \notin e$. Then a
+complete EFX allocation exists: an allocation $X$ of all the goods with
 $v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X_j$.
 
 Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
@@ -2353,11 +2354,11 @@ private theorem k4_only_heavy (X : PartialEFXAllocation.PartialAllocation (Fin 4
 
 open PartialEFXAllocation in
 /-- **EFX orientations need not exist.** There are a graph without loops or parallel edges whose
-vertices are four agents and whose six edges are the goods, and symmetric additive valuations
-$v_i(S) = \sum_{e \in S,\ i \in e} w(e)$, for which every edge not incident to an agent is
-irrelevant to it, such that no EFX orientation exists: no complete allocation $X$ that is EFX,
-$v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X_j$, gives every
-edge to one of its endpoints.
+vertices are four agents and whose six edges are the goods, and symmetric additive valuations given
+by weights $w(e) \ge 0$ of the edges, $v_i(S) = \sum_{e \in S,\ i \in e} w(e)$, for which every edge
+not incident to an agent is irrelevant to it, such that no EFX orientation exists: no complete
+allocation $X$ that is EFX, $v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods
+$g \in X_j$, gives every edge to one of its endpoints.
 
 Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
 allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/moor.2025.0915;
