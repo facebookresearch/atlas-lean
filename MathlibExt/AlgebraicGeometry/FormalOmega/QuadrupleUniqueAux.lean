@@ -258,8 +258,8 @@ private theorem exists_chart
       u y ((1 : locRing B y) ⊗ₜ[𝒪] (⟨(v₀ : Fin 2 → K), (H y hy).1⟩ : ↥(N y))) =
         LocalizedModule.mk (f' • t) ⟨f * f', mul_notMem hy hy'⟩ := by
     intro y hy hy'
-    rw [(H y hy).2, LocalizedModule.mk_eq]
-    exact ⟨1, by simp only [one_smul, Submonoid.smul_def, smul_smul]⟩
+    rw [(H y hy).2]
+    exact (LocalizedModule.mk_cancel_common_right ⟨f, hy⟩ ⟨f', hy'⟩ t).symm
   have Ha' : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
       u' y ((1 : locRing B y) ⊗ₜ[𝒪] (⟨(v₀ : Fin 2 → K), (H y hy).1⟩ : ↥(N y))) =
         LocalizedModule.mk (f • t') ⟨f * f', mul_notMem hy hy'⟩ := by
@@ -267,22 +267,17 @@ private theorem exists_chart
     have := (H' y hy').2
     rw [show (⟨(v₀ : Fin 2 → K), (H' y hy').1⟩ : ↥(N y)) =
       ⟨(v₀ : Fin 2 → K), (H y hy).1⟩ from rfl] at this
-    rw [this, LocalizedModule.mk_eq]
-    exact ⟨1, by simp only [one_smul, Submonoid.smul_def, smul_smul]; ring_nf⟩
+    rw [this]
+    exact (LocalizedModule.mk_cancel_common_left ⟨f, hy⟩ ⟨f', hy'⟩ t').symm
   have Hφa : ∀ (y : PrimeSpectrum B) (hy : f ∉ y.asIdeal) (hy' : f' ∉ y.asIdeal),
       φ y (LocalizedModule.mk (f • t') 1) = LocalizedModule.mk (f' • t) 1 := by
     intro y hy hy'
-    have hs : f * f' ∉ y.asIdeal := mul_notMem hy hy'
-    have k1 : (LocalizedModule.mk (f • t') 1 : stalk B y T') =
-        ((f * f' : B)) • LocalizedModule.mk (f • t') ⟨f * f', hs⟩ := by
-      rw [LocalizedModule.smul'_mk, ← Submonoid.smul_def (⟨f * f', hs⟩ : y.asIdeal.primeCompl),
-        LocalizedModule.mk_cancel]
-    have k2 : (LocalizedModule.mk (f' • t) 1 : stalk B y T) =
-        ((f * f' : B)) • LocalizedModule.mk (f' • t) ⟨f * f', hs⟩ := by
-      rw [LocalizedModule.smul'_mk, ← Submonoid.smul_def (⟨f * f', hs⟩ : y.asIdeal.primeCompl),
-        LocalizedModule.mk_cancel]
-    rw [k1, ← algebraMap_smul (locRing B y) (f * f'), map_smul, algebraMap_smul,
-      ← Ha' y hy hy', hφ, Ha y hy hy', ← k2]
+    let s : y.asIdeal.primeCompl := ⟨f * f', mul_notMem hy hy'⟩
+    have hfrac : φ y (LocalizedModule.mk (f • t') s) =
+        LocalizedModule.mk (f' • t) s := by
+      rw [← Ha' y hy hy', hφ, Ha y hy hy']
+    simpa only [Localization.mk, ← (φ y).map_smul, OreLocalization.smul_cancel] using
+      congrArg (fun z : stalk B y T => (Localization.mk (s : B) 1 : locRing B y) • z) hfrac
   have hx : f * f' ∉ x.asIdeal := mul_notMem hf hf'
   have hvx : u' x ((1 : locRing B x) ⊗ₜ[𝒪] v₀) =
       LocalizedModule.mk (f • t') ⟨f * f', hx⟩ := Ha' x hf hf'

@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Def
 public import Mathlib.Probability.Moments.Variance
+public import Domains.Biology.StatisticalGenetics.LocalSNPHeritability
 
 @[expose] public section
 
@@ -25,24 +26,6 @@ open scoped Topology
 def IsMoorePenroseInverse {p : ℕ} (V D : Matrix (Fin p) (Fin p) ℝ) : Prop :=
   V * D * V = V ∧ D * V * D = D ∧ (V * D).transpose = V * D ∧
     (D * V).transpose = D * V
-
-/-- For natural numbers `n` and `r`, a real `p × p` matrix `A` and a vector `b ∈ ℝᵖ`, the
-number `(n bᵀ A b - r) / (n - r)`, taken to be `0` when `n = r`. Shi, Kichaev and Pasaniuc's
-estimator of local SNP heritability is this number with `A = V⁻¹` for an invertible LD matrix
-`V` and `r = p` (their Equation 5), or, for an LD matrix `V` of rank `q`, with `A` the
-Moore–Penrose inverse of `V` and `r = q`. -/
-noncomputable def heritabilityEstimator {p : ℕ} (n r : ℕ)
-    (A : Matrix (Fin p) (Fin p) ℝ) (b : Fin p → ℝ) : ℝ :=
-  ((n : ℝ) * A.toQuadraticForm' b - r) / ((n : ℝ) - r)
-
-/-- For natural numbers `n` and `p` and a real `h`, the number
-`(n / (n - p))² (2p(1 - h)/n + 4h)(1 - h)/n`, taken to be `0` when `n = p` or `n = 0`.
-Shi, Kichaev and Pasaniuc give it (their Equation 6, with `h` the local heritability, written
-`h²` there) as the variance of their estimator under the normal approximation of the marginal
-effect estimates. -/
-noncomputable def heritabilityVariance (n p : ℕ) (h : ℝ) : ℝ :=
-  ((n : ℝ) / ((n : ℝ) - p)) ^ 2 *
-    (2 * (p : ℝ) * (1 - h) / n + 4 * h) * (1 - h) / n
 
 /-- Unbiased local SNP heritability from marginal GWAS effects under the stated joint
 Gaussian approximation. The fixed effect vector is `β`, the standardized-genotype LD

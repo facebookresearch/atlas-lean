@@ -233,6 +233,20 @@ variable {M : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool}
 private def moveBits (a b : K) (self next : Lab) : TM2.Stmt (fun _ : K => Bool) Lab Bool :=
   moveB a b some id self next
 
+/-- If `T` takes the value `x` at `a`, the value `y` at `b`, where `a ≠ b`, and agrees with `S`
+at every other key, then `T` is `S` updated to `x` at `a` and then to `y` at `b`. -/
+private theorem update_update_eq {S T : K → List Bool} {a b : K} {x y : List Bool}
+    (hab : a ≠ b) (ha : T a = x) (hb : T b = y) (hk : ∀ k, k ≠ a → k ≠ b → T k = S k) :
+    update (update S a x) b y = T := by
+  funext k
+  by_cases hka : k = a
+  · subst k
+    simp [ha, hab]
+  by_cases hkb : k = b
+  · subst k
+    simp [hb]
+  simp [hka, hkb, hk k hka hkb]
+
 private theorem moveBits_run {a b : K} {self next : Lab}
     (hp : M self = moveBits a b self next) (hab : a ≠ b) (v : Bool) (S : K → List Bool) :
     ∃ v', Run M ((S a).length + 1) ⟨some self, v, S⟩
@@ -241,14 +255,7 @@ private theorem moveBits_run {a b : K} {self next : Lab}
     (by simp [IsBitBlock]) (by simp [EndsBitBlock])
   refine ⟨v', ?_⟩
   convert hr using 2
-  funext k
-  by_cases hka : k = a
-  · subst k
-    simp [ha, hab]
-  by_cases hkb : k = b
-  · subst k
-    simpa using hb.symm
-  simp [hka, hkb, hk k hka hkb]
+  exact update_update_eq hab ha (by simpa using hb) hk
 
 private def readFrame (a b : K) (self next bad : Lab) :
     TM2.Stmt (fun _ : K => Bool) Lab Bool :=
@@ -262,14 +269,7 @@ private theorem readFrame_run {a b : K} {self next bad : Lab}
   obtain ⟨T, hr, ha, hb, hk⟩ :=
     FramedCNF.Block.run_delimit hp hab id (fun _ => rfl) p rest v S (by simpa using h)
   convert hr using 2
-  funext k
-  by_cases hka : k = a
-  · subst k
-    simp [ha, hab]
-  by_cases hkb : k = b
-  · subst k
-    simpa using hb.symm
-  simp [hka, hkb, hk k hka hkb]
+  exact update_update_eq hab ha (by simpa using hb) hk
 
 private theorem readFrame_bad {a b : K} {self next bad : Lab}
     (hp : M self = readFrame a b self next bad) (hab : a ≠ b)
@@ -317,18 +317,14 @@ private theorem splitBits_run {s a b : K} {self next : Lab}
         update (update (update S s []) a ((S s).reverse ++ S a)) b ((S s).reverse ++ S b)⟩ := by
   obtain ⟨T, hr, hs, ha, hb, hk⟩ := splitB_run hp hsa hsb hab id (fun _ => rfl)
     (S s) [] v S (by simp [EndsBitBlock]) (by simp)
+  have hk' : ∀ k, k ≠ a → k ≠ b → T k = update S s [] k := by
+    intro k hka hkb
+    by_cases hks : k = s
+    · subst k
+      simp [hs]
+    simp [hks, hk k hks hka hkb]
   convert hr using 2
-  funext k
-  by_cases hks : k = s
-  · subst k
-    simp [hs, hsa, hsb]
-  by_cases hka : k = a
-  · subst k
-    simpa [hab] using ha.symm
-  by_cases hkb : k = b
-  · subst k
-    simpa using hb.symm
-  simp [hks, hka, hkb, hk k hks hka hkb]
+  exact update_update_eq hab (by simpa [hab] using ha) (by simpa using hb) hk'
 
 private def writeBits (a b : K) (chunk : Bool → List Bool) (suffix : List Bool) (self next : Lab) :
     TM2.Stmt (fun _ : K => Bool) Lab Bool :=
@@ -359,14 +355,8 @@ private theorem writeBits_run {a b : K} {self next : Lab}
     have h₂ := ih bit T ht
     have hr := (h₁.trans h₂).of_eq (Nat.add_comm 1 (xs.length + 1))
     convert hr using 2
-    funext k
-    by_cases hka : k = a
-    · subst k
-      simp [hab]
-    by_cases hkb : k = b
-    · subst k
-      simp [T, List.reverse_append, List.append_assoc]
-    simp [T, hka, hkb]
+    exact update_update_eq hab (by simp [hab]) (by simp [T, List.reverse_append, List.append_assoc])
+      (fun k hka hkb => by simp [T, hka, hkb])
 
 end BitStacks
 
@@ -1668,21 +1658,24 @@ private theorem read_process_run (p r w : List Bool) (acc : ℕ × ℕ) (k : ℕ
       exact ⟨v', _, (he₁.le le_rfl |>.trans (hr₂.le le_rfl) |>.trans hr₃).mono (by omega),
         fun _ hj => hj ▸ rfl⟩
 
+/-- From `loop` with witness `b :: w`, the verifier takes one step that pops `b` and moves to
+`read b`, leaving the other stacks unchanged. -/
+private theorem loop_pop_witness (r w : List Bool) (s : List (List Bool)) (acc : ℕ × ℕ) (k : ℕ)
+    (b v : Bool) :
+    Run prog 1 ⟨some .loop, v, st r (b :: w) s acc k⟩ ⟨some (.read b), b, st r w s acc k⟩ := by
+  apply Run.single
+  have he : update (st r (b :: w) s acc k) K.witness w = st r w s acc k := by
+    funext j
+    cases j <;> rfl
+  simpa [prog, TM2.stepAux, st] using he
+
 private theorem read_outer_job (skip : Bool) (p r w : List Bool) (s : List (List Bool))
     (acc : ℕ × ℕ) (k : ℕ) (v : Bool) :
     ∃ v', Run prog (2 * p.length + 3)
       ⟨some .loop, v, st (delimit p ++ r) (skip :: w) s acc k⟩
       ⟨some (if skip then .skip else .restoreSkipped), v', update (st r w s acc k) .payload p⟩ := by
   let S := st (delimit p ++ r) w s acc k
-  have h₁ : Run prog 1 ⟨some .loop, v, st (delimit p ++ r) (skip :: w) s acc k⟩
-      ⟨some (.read skip), skip, S⟩ := by
-    apply Run.single
-    have he : update (st (delimit p ++ r) (skip :: w) s acc k) K.witness w = S := by
-      funext j
-      cases j <;> rfl
-    simpa only [prog, TM2.stepAux, st, List.head?_cons, List.tail_cons, Option.isSome_some,
-      id_eq, Bool.cond_true, Option.getD_some] using
-        congrArg (TM2.Cfg.mk (some (Lab.read skip)) skip) he
+  have h₁ := loop_pop_witness (delimit p ++ r) w s acc k skip v
   have h₂ := readFrame_run (M := prog) (self := Lab.read skip) (next := .restorePayload skip)
     (bad := .no) (a := K.jobs) (b := K.tmp) rfl (by decide) skip S p r rfl
   let S₂ := update (update S K.jobs r) K.tmp (p.reverse ++ S .tmp)
@@ -1779,13 +1772,7 @@ private theorem verify_loop {B : ℕ} (w : List Bool) :
     cases hr : undelimit r with
     | none =>
       let S := st r w s acc k
-      have h₁ : Run prog 1 ⟨some .loop, v, st r (sel :: w) s acc k⟩
-          ⟨some (.read sel), sel, S⟩ := by
-        apply Run.single
-        have he : update (st r (sel :: w) s acc k) K.witness w = S := by
-          funext j
-          cases j <;> rfl
-        simpa [prog, TM2.stepAux, st] using he
+      have h₁ := loop_pop_witness r w s acc k sel v
       obtain ⟨v', T, h₂, _⟩ := readFrame_bad (M := prog) (self := Lab.read sel)
         (next := .restorePayload sel) (bad := .no) (a := K.jobs) (b := K.tmp)
         rfl (by decide) r sel S rfl hr

@@ -81,7 +81,8 @@ is listed.
 
 This library's maintainers checked the cited formal development independently on 9 December
 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of
-every project module in the closure, and a second independent kernel (nanoda).
+every project module in the closure, and a second independent kernel (nanoda), all of which
+accepted it.
 
 Sources: [Comparator statement, `OAI.MetricKMedian.main_finite_work`]
 (https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MetricKMedian.lean#L59-L63),

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/InvolutionClassOddProductsKourovka10Problem62Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7053f43cbbac0b70b4d4c3153e9353b5dc0b3518ec16cf31b60b6a0fb1bbea3c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b36fa46956b8e0ea736620606690b4a25d0df54a2d8883f0f98ea1f9c3b95113"}
-  ]
-}

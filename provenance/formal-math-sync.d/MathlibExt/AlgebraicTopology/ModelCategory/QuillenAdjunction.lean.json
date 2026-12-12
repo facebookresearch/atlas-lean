@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenAdjunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "acf026571af08b56c5563b7fd3320c1ab5f75f112a4aeb01f03a6423278fc27d", "rationale": "Keep the pinned Mathlib initial- and terminal-object arguments and original credit. Factor right trivial-fibration preservation through the left adjoint preserving cofibrations, then use that argument in the existing Quillen theorem.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "5d00e88d0e17fc592ef2a5a821314eac04b6ea9c40453bdcbc0e0e81b144beea"}
-  ]
-}

@@ -1,3 +1,0 @@
-{"rows": [
-  {"backport": "not-needed", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalSuccessorCochainSplitting.lean", "published_sha256": "c9f8d5acb6234eb20394e4f69dab0fccf8f508a652ff6adb1136c31180170a95", "rationale": "The original extended successor degreewise splitting and its public section/retraction components retain every statement, hypothesis, proof body, world and source credit. Docstrings now state the heterogeneous raw-section/raw-retraction equations in the native extension charts; importing tests evaluate the actual public splitting on the existing rational fixture.", "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee", "upstream_sha256": "421b047019a42ee9bbf9374f4f73c5755a83cf34b1f24635d90990bdbd988b0e"}
-]}

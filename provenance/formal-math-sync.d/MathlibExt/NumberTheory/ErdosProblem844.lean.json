@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem844.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "73380c735d5282c1747f8db6f483920d1eefb4d5766428189f1ce29be5f0b0af", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem844Wanted.lean when the wanted statement was proved; same declaration names and statements. Also: Use the shifted down-set theorem from its extremal set theory module. Also: Add a dated status line to the docstring of conjecture_holds: the Lean statement is proved in this library. Also: Give the docstring of conjecture_holds a neutral bold title."}
-  ]
-}

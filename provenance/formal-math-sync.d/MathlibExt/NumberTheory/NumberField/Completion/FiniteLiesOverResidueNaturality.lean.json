@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/NumberField/Completion/FiniteLiesOverResidueNaturality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3e5e46898e525730e2800341b566a382185d2c23a47ba2a7aff637b27932ae2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ea5acd3f105279a2fd26353bfb7a7a58cbb430fc503ec5401a1e2393a97db3e4"}
-  ]
-}
