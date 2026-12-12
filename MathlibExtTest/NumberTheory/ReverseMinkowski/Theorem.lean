@@ -28,3 +28,10 @@ example {n : ℕ} (ℒ : Submodule ℤ (EuclideanSpace ℝ (Fin n))) [DiscreteTo
 
 -- The parameter `10 (log n + 2)` is positive.
 example (n : ℕ) : 0 < revMinkParam n := revMinkParam_pos n
+
+-- The reverse Minkowski bound in a finite-dimensional real inner product space.
+example (n : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] (hE : finrank ℝ E = n) (L : Submodule ℤ E)
+    [DiscreteTopology L] [IsZLattice ℝ L] (h : ∀ L' : Submodule ℤ E, L' ≤ L → 1 ≤ latticeDet L') :
+    latticeMass (1 / revMinkParam n) L ≤ 3 / 2 :=
+  latticeMass_le_three_halves n E hE L h

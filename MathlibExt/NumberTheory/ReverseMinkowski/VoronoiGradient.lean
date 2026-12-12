@@ -115,19 +115,6 @@ private lemma norm_apply_sub_le (A : E →L[ℝ] E) (x : E) :
     ‖A x - x‖ ≤ ‖A - ContinuousLinearMap.id ℝ E‖ * ‖x‖ := by
   simpa using (A - ContinuousLinearMap.id ℝ E).le_opNorm x
 
-omit [InnerProductSpace ℝ E] in
-private lemma gaussWeight_le_one (s : ℝ) (x : E) : gaussWeight s x ≤ 1 := by
-  unfold gaussWeight
-  rw [Real.exp_le_one_iff]
-  have : 0 ≤ π * ‖x‖ ^ 2 / s ^ 2 := by positivity
-  have e : -π * ‖x‖ ^ 2 / s ^ 2 = -(π * ‖x‖ ^ 2 / s ^ 2) := by ring
-  linarith
-
-omit [InnerProductSpace ℝ E] in
-private lemma continuous_gaussWeight (s : ℝ) : Continuous (gaussWeight s : E → ℝ) := by
-  unfold gaussWeight
-  fun_prop
-
 private lemma infDist_eq_norm_of_mem_voronoiCell {L : Submodule ℤ E} {x : E}
     (hx : x ∈ voronoiCell L) : Metric.infDist x (L : Set E) = ‖x‖ := by
   apply le_antisymm
@@ -599,7 +586,7 @@ theorem continuousAt_gaussMass_voronoiCell_map (L : Submodule ℤ E) [DiscreteTo
 
 /-! ### The second-order comparison of `V(A L)` and `A V(L)` -/
 
-/-- For determinant-one maps `A` near the identity, the Gaussian mass of the Voronoi cell of
+/-- For maps `A` near the identity with `|det A| = 1`, the Gaussian mass of the Voronoi cell of
 `A L` exceeds that of the image `A V(L)` by at most `C ‖A - 1‖²` (proof of Theorem 3.1). -/
 theorem gaussMass_voronoiCell_map_le (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {s : ℝ} (hs : 0 < s) :
@@ -1031,7 +1018,7 @@ Theorem 4.12 of Regev–Stephens-Davidowitz). If a full-rank lattice `L` minimiz
 `A ↦ gaussMass s (voronoiCell (A L))` among determinant-one linear maps `A` near the identity,
 then the Voronoi cell of `L` is in isotropic Gaussian position with parameter `s`. -/
 theorem isGaussIsotropic_of_isLocalMin (L : Submodule ℤ E) [DiscreteTopology L]
-    [IsZLattice ℝ L] (s : ℝ) (hs : 0 < s)
+    [IsZLattice ℝ L] {s : ℝ} (hs : 0 < s)
     (hmin : ∀ᶠ A : E →L[ℝ] E in 𝓝 (ContinuousLinearMap.id ℝ E),
       LinearMap.det (A : E →ₗ[ℝ] E) = 1 →
         gaussMass s (voronoiCell L) ≤

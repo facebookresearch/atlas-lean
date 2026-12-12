@@ -22,13 +22,15 @@ import MathlibExt.NumberTheory.ReverseMinkowski.Extremal
 import MathlibExt.Probability.GaussianConvexDilation
 import MathlibExt.Analysis.Convex.GaussianIsotropicPosition
 import MathlibExt.Analysis.Convex.GaussianGoodPosition
+import MathlibExt.Analysis.Convex.EllEllStar
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 
 /-!
-# The reverse Minkowski theorem, conditional on the `ℓℓ*` estimate
+# The reverse Minkowski bound for stable lattices
 
 This file assembles the proof of the reverse Minkowski theorem of Regev and Stephens-Davidowitz
-from its ingredients, taking the `ℓℓ*` estimate (Theorem 4.8 of the paper) as the hypothesis
-`EllEllStarEstimate`.
+from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.8 of the paper,
+`MathlibExt.ConvexGeometry.exists_ellNorm_mul_ellNorm_innerPolar_le`).
 
 * `gaussMass_voronoiCell_ge_of_isStable`: for a stable full-rank lattice `L` of an
   `n`-dimensional space, the Voronoi cell of `L` has Gaussian measure at least `2/3` at the
@@ -43,9 +45,9 @@ from its ingredients, taking the `ℓℓ*` estimate (Theorem 4.8 of the paper) a
   sublattices have determinant at least one.
 
 In the boundary case the paper uses the Gaussian isoperimetric inequality (Lemma 4.11) and a
-numerical claim (Claim 4.13); here the dilation bound `1 - e^{-r τ} / 3` of
+numerical claim (Claim 4.13); here the dilation bound `1 - e^{-2 r τ} / 3` of
 `MathlibExt.GaussianMeasure.gaussMass_dilate_ge` suffices, because the two deficits are at most
-`(d/n)⁵/3` and `((n-d)/n)⁵/3`.
+`(d/n)¹⁰/3` and `((n-d)/n)¹⁰/3`.
 
 ## References
 
@@ -61,18 +63,6 @@ namespace MathlibExt.GeometryOfNumbers
 
 set_option autoImplicit false
 
-/-- **The `ℓℓ*` estimate** (Theorem 4.8 of Regev and Stephens-Davidowitz, after Figiel and
-Tomczak-Jaegermann, Lewis and Pisier), as a proposition: every compact convex origin-symmetric
-body `K` with `0` in its interior, in a real inner product space `E` of dimension `n ≥ 1`, has a
-determinant-one linear image with `ℓ_K(A) ℓ_{K°}((Aᵀ)⁻¹) ≤ n (log₂ n + 2) / π`. -/
-def EllEllStarEstimate : Prop :=
-  ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [MeasurableSpace E] [BorelSpace E] (K : Set E), Convex ℝ K → IsCompact K →
-    (∀ x ∈ K, -x ∈ K) → (0 : E) ∈ interior K → 1 ≤ finrank ℝ E →
-    ∃ A : E ≃L[ℝ] E, LinearMap.det (A : E →ₗ[ℝ] E) = 1 ∧
-      ellNorm K A * ellNorm (innerPolar K) ((A.symm : E →L[ℝ] E).adjoint) ≤
-        finrank ℝ E * (Real.logb 2 (finrank ℝ E) + 2) / π
-
 /-- The parameter `10 (log n + 2)` is positive. -/
 theorem revMinkParam_pos (n : ℕ) : 0 < revMinkParam n := by
   unfold revMinkParam
@@ -87,11 +77,11 @@ theorem revMinkParam_le {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n) : revMinkParam 
   linarith
 
 /-- **The boundary case numerics.** For `0 < d < n`, if `a` and `b` exceed `1` minus a third of
-`exp (-(1/2)(t_n - t_d))` and of `exp (-(1/2)(t_n - t_{n-d}))`, with `t_k = 10 (log k + 2)`,
-then `a b ≥ 2/3`. -/
+`exp (-(t_n - t_d))` and of `exp (-(t_n - t_{n-d}))`, with `t_k = 10 (log k + 2)`, then
+`a b ≥ 2/3`. -/
 theorem two_thirds_le_mul_of_boundary {n d : ℕ} (hd : 0 < d) (hdn : d < n) {a b : ℝ}
-    (ha : 1 - Real.exp (-(1 / 2 * (revMinkParam n - revMinkParam d))) / 3 ≤ a)
-    (hb : 1 - Real.exp (-(1 / 2 * (revMinkParam n - revMinkParam (n - d)))) / 3 ≤ b) :
+    (ha : 1 - Real.exp (-(revMinkParam n - revMinkParam d)) / 3 ≤ a)
+    (hb : 1 - Real.exp (-(revMinkParam n - revMinkParam (n - d))) / 3 ≤ b) :
     2 / 3 ≤ a * b := by
   have hn : (0 : ℝ) < n := by exact_mod_cast hd.trans hdn
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
@@ -99,11 +89,11 @@ theorem two_thirds_le_mul_of_boundary {n d : ℕ} (hd : 0 < d) (hdn : d < n) {a 
   have hsum : (d : ℝ) + ((n - d : ℕ) : ℝ) = n := by
     rw [Nat.cast_sub hdn.le]; ring
   have key : ∀ k : ℝ, 0 < k → k ≤ n →
-      Real.exp (-(1 / 2 * (10 * (Real.log n + 2) - 10 * (Real.log k + 2)))) ≤ k / n := by
+      Real.exp (-(10 * (Real.log n + 2) - 10 * (Real.log k + 2))) ≤ k / n := by
     intro k hk hkn
     have hl : Real.log k ≤ Real.log n := Real.log_le_log hk hkn
     have h1 : Real.log (k / n) = Real.log k - Real.log n := Real.log_div hk.ne' hn.ne'
-    calc Real.exp (-(1 / 2 * (10 * (Real.log n + 2) - 10 * (Real.log k + 2))))
+    calc Real.exp (-(10 * (Real.log n + 2) - 10 * (Real.log k + 2)))
         ≤ Real.exp (Real.log (k / n)) := by
           apply Real.exp_le_exp.mpr
           rw [h1]; nlinarith
@@ -113,10 +103,10 @@ theorem two_thirds_le_mul_of_boundary {n d : ℕ} (hd : 0 < d) (hdn : d < n) {a 
   simp only [revMinkParam] at ha hb
   have hfrac : (d : ℝ) / n + ((n - d : ℕ) : ℝ) / n = 1 := by
     rw [← add_div, hsum, div_self hn.ne']
-  have ha0 : 0 ≤ Real.exp (-(1 / 2 * (10 * (Real.log n + 2) - 10 * (Real.log d + 2)))) :=
+  have ha0 : 0 ≤ Real.exp (-(10 * (Real.log n + 2) - 10 * (Real.log d + 2))) :=
     (Real.exp_pos _).le
-  have hb0 : 0 ≤ Real.exp (-(1 / 2 * (10 * (Real.log n + 2) -
-      10 * (Real.log ((n - d : ℕ) : ℝ) + 2)))) := (Real.exp_pos _).le
+  have hb0 : 0 ≤ Real.exp (-(10 * (Real.log n + 2) -
+      10 * (Real.log ((n - d : ℕ) : ℝ) + 2))) := (Real.exp_pos _).le
   nlinarith
 
 /-- In a zero-dimensional space, every Voronoi cell is the whole space. -/
@@ -130,10 +120,10 @@ theorem voronoiCell_eq_univ_of_finrank_eq_zero {E : Type*} [NormedAddCommGroup E
   simp [Subsingleton.elim y 0]
 
 /-- **Voronoi mass of stable lattices** (Proposition 4.14 of Regev and Stephens-Davidowitz, in its
-Voronoi-cell form), assuming the `ℓℓ*` estimate. For a stable full-rank lattice `L` of an
+Voronoi-cell form). For a stable full-rank lattice `L` of an
 `n`-dimensional real inner product space, the Voronoi cell of `L` has Gaussian measure at least
 `2/3` at the parameter `1 / (10 (log n + 2))`. -/
-theorem gaussMass_voronoiCell_ge_of_isStable (hll : EllEllStarEstimate) :
+theorem gaussMass_voronoiCell_ge_of_isStable :
     ∀ (n : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E], finrank ℝ E = n →
       ∀ (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L], IsStable L →
@@ -145,7 +135,7 @@ theorem gaussMass_voronoiCell_ge_of_isStable (hll : EllEllStarEstimate) :
   have hs : 0 < 1 / revMinkParam n := one_div_pos.mpr (revMinkParam_pos n)
   rcases Nat.eq_zero_or_pos n with h0 | hpos
   · subst h0
-    rw [voronoiCell_eq_univ_of_finrank_eq_zero hE, MathlibExt.GaussianMeasure.gaussMass_univ hs]
+    rw [voronoiCell_eq_univ_of_finrank_eq_zero hE, gaussMass_univ hs]
     norm_num
   have hn1 : 1 ≤ finrank ℝ E := hE ▸ hpos
   obtain ⟨Ls, _, _, hLs, hmin, hcase⟩ := exists_isStable_gaussMass_voronoiCell_min hs hn1
@@ -155,16 +145,17 @@ theorem gaussMass_voronoiCell_ge_of_isStable (hll : EllEllStarEstimate) :
   have hsymm : ∀ x ∈ voronoiCell Ls, -x ∈ voronoiCell Ls := fun _ hx ↦ neg_mem_voronoiCell hx
   rcases hcase with hloc | ⟨L', hp, hd0, hdn, hdet⟩
   · -- interior case: a local minimum is in isotropic Gaussian position
-    have hiso := isGaussIsotropic_of_isLocalMin Ls _ hs hloc
+    have hiso := isGaussIsotropic_of_isLocalMin Ls hs hloc
     have hint : (0 : E) ∈ interior (voronoiCell Ls) := by
       have hb : Metric.ball (0 : E) (1 / 2) ⊆ voronoiCell Ls :=
         Metric.ball_subset_closedBall.trans hball
       exact interior_maximal hb Metric.isOpen_ball (Metric.mem_ball_self (by norm_num))
     have hvol : volume (voronoiCell Ls) = 1 := by
       rw [volume_voronoiCell, ← latticeDet_eq_covolume, hLs.1, ENNReal.ofReal_one]
-    obtain ⟨A, hA, hge⟩ := MathlibExt.ConvexBody.exists_position_gaussMass_ge _
+    obtain ⟨A, hA, hge⟩ := MathlibExt.ConvexGeometry.exists_position_gaussMass_ge _
       (convex_voronoiCell Ls) (isCompact_voronoiCell Ls) hsymm hint hvol hn1
-      (hll E _ (convex_voronoiCell Ls) (isCompact_voronoiCell Ls) hsymm hint hn1)
+      (MathlibExt.ConvexGeometry.exists_ellNorm_mul_ellNorm_innerPolar_le _
+        (convex_voronoiCell Ls) (isCompact_voronoiCell Ls) hsymm hint hn1)
     rw [hE] at hge
     exact hge.trans (gaussMass_image_le_of_isGaussIsotropic _ (convex_voronoiCell Ls)
       (isCompact_voronoiCell Ls) hsymm ⟨0, hint⟩ hs hiso A hA)
@@ -199,22 +190,23 @@ theorem gaussMass_voronoiCell_ge_of_isStable (hll : EllEllStarEstimate) :
       (convex_voronoiCell L₂) (isClosed_voronoiCell L₂) (by norm_num : (0 : ℝ) < 1 / 2) hb₂
       (revMinkParam_pos (n - d))
       (sub_nonneg.mpr (revMinkParam_le (Nat.sub_pos_of_lt hdn') (Nat.sub_le n d))) h₂
-    rw [add_sub_cancel] at g₁ g₂
+    have e2 : ∀ x : ℝ, 2 * (1 / 2) * x = x := fun x ↦ by ring
+    rw [add_sub_cancel, e2] at g₁ g₂
     exact (two_thirds_le_mul_of_boundary hd0 hdn' g₁ g₂).trans
       (gaussMass_voronoiCell_mul_le Ls L' hp hs)
 
-/-- **Reverse Minkowski bound** (Theorem 1.2 of Regev and Stephens-Davidowitz), assuming the
-`ℓℓ*` estimate. Let `L` be a full-rank lattice of an `n`-dimensional real inner product space
-such that every sublattice of `L` has determinant at least one, and `t = 10 (log n + 2)`. Then
+/-- **Reverse Minkowski bound** (Theorem 1.2 of Regev and Stephens-Davidowitz). Let `L` be a
+full-rank lattice of an `n`-dimensional real inner product space such that every sublattice of
+`L` has determinant at least one, and `t = 10 (log n + 2)`. Then
 `ρ_{1/t}(L) = ∑_{y ∈ L} exp (-π t² ‖y‖²) ≤ 3/2`. -/
-theorem latticeMass_le_three_halves (hll : EllEllStarEstimate) (n : ℕ) (E : Type)
+theorem latticeMass_le_three_halves (n : ℕ) (E : Type)
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] (hE : finrank ℝ E = n) (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] (h : ∀ L' : Submodule ℤ E, L' ≤ L → 1 ≤ latticeDet L') :
     latticeMass (1 / revMinkParam n) L ≤ 3 / 2 := by
   have hs : 0 < 1 / revMinkParam n := one_div_pos.mpr (revMinkParam_pos n)
   obtain ⟨M, _, _, hM, hLM⟩ := exists_isStable_latticeMass_le L h hs
-  have hg := gaussMass_voronoiCell_ge_of_isStable hll n E hE M hM
+  have hg := gaussMass_voronoiCell_ge_of_isStable n E hE M hM
   have hc := latticeMass_mul_gaussMass_voronoiCell_le M hs
   have hm : 0 ≤ latticeMass (1 / revMinkParam n) M :=
     tsum_nonneg fun _ ↦ (Real.exp_pos _).le

@@ -19,8 +19,9 @@ public import MathlibExt.NumberTheory.ReverseMinkowski.Voronoi
 This file proves the properties of stable lattices that the proof of the reverse Minkowski
 theorem of Regev and Stephens-Davidowitz uses.
 
-* `IsStable.one_le_norm`: the nonzero vectors of a stable lattice have norm at least `1`, so
-  `IsStable.closedBall_subset_voronoiCell`: its Voronoi cell contains the ball of radius `1/2`.
+* `IsStable.closedBall_subset_voronoiCell`: since the nonzero vectors of a stable lattice have
+  norm at least `1` (`one_le_norm_of_isStable`), its Voronoi cell contains the ball of radius
+  `1/2`.
 * `IsStable.sup`: the orthogonal direct sum of two stable lattices is stable.
 * `IsStable.comap_span` and `IsStable.comap_quotLattice`: for a stable lattice `L` and a primitive
   sublattice `L'` of determinant `1`, the lattices `L'` and `L / L'`, moved into the real span `W`
@@ -51,18 +52,7 @@ open scoped RealInnerProductSpace
 
 section Basic
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-/-- The Gram matrix of the family `k ↦ ∑ i, R i k • v i` is `Rᵀ G R`, where `G` is the Gram
-matrix of `v`. -/
-theorem gram_sum_smul {ι κ : Type*} [Fintype ι] (v : ι → E) (R : Matrix ι κ ℝ) :
-    Matrix.gram ℝ (fun k ↦ ∑ i, R i k • v i) = R.transpose * Matrix.gram ℝ v * R := by
-  ext k l
-  simp only [Matrix.gram, Matrix.of_apply, Matrix.mul_apply, Matrix.transpose_apply, sum_inner,
-    inner_sum, real_inner_smul_left, real_inner_smul_right, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-
-variable [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- A `ℤ`-submodule with nonzero determinant is discrete (non-discrete ones get the junk value
 `0`). -/
@@ -77,27 +67,6 @@ theorem latticeDet_eq_one_of_finrank_eq_zero (L : Submodule ℤ E) [DiscreteTopo
   rw [latticeDet_eq_sqrt_det_gram]
   have : IsEmpty (Fin (finrank ℤ L)) := by rw [h]; infer_instance
   simp [Matrix.det_isEmpty]
-
-/-- The lattice `ℤ y` spanned by a nonzero vector `y` has determinant `‖y‖`. -/
-theorem latticeDet_span_singleton {y : E} (hy : y ≠ 0) [DiscreteTopology (span ℤ {y})] :
-    latticeDet (span ℤ {y}) = ‖y‖ := by
-  classical
-  have hli : LinearIndependent ℤ (fun _ : Fin 1 ↦ y) :=
-    (linearIndependent_unique_iff.2 hy : LinearIndependent ℝ (fun _ : Fin 1 ↦ y)).restrict_scalars'
-      ℤ
-  have hrange : span ℤ (Set.range fun _ : Fin 1 ↦ y) = span ℤ {y} := by
-    rw [Set.range_const]
-  let b : Basis (Fin 1) ℤ (span ℤ {y}) := (Basis.span hli).map (LinearEquiv.ofEq _ _ hrange)
-  have hb : ∀ i, (b i : E) = y := fun i ↦ by
-    simp [b, Basis.span_apply]
-  rw [latticeDet_eq_of_basis _ b, Matrix.det_unique]
-  simp [Matrix.gram, hb]
-
-/-- The rank of a sublattice is at most the rank of the lattice. -/
-theorem finrank_le_of_le {L N : Submodule ℤ E} [DiscreteTopology L] (h : N ≤ L) :
-    finrank ℤ N ≤ finrank ℤ L := by
-  rw [← (Submodule.comapSubtypeEquivOfLe h).finrank_eq]
-  exact Submodule.finrank_le _
 
 end Basic
 
@@ -357,16 +326,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem IsStable.discreteTopology {L : Submodule ℤ E} (h : IsStable L) : DiscreteTopology L :=
   discreteTopology_of_latticeDet_ne_zero (by rw [h.1]; norm_num)
 
-/-- **Stable lattices have no short vectors.** Every nonzero vector of a stable lattice has norm
-at least `1`. -/
-theorem IsStable.one_le_norm {L : Submodule ℤ E} (h : IsStable L) {y : E} (hy : y ∈ L)
-    (hy0 : y ≠ 0) : 1 ≤ ‖y‖ :=
-  one_le_norm_of_isStable h hy hy0
-
 /-- The Voronoi cell of a stable lattice contains the closed ball of radius `1/2` around `0`. -/
 theorem IsStable.closedBall_subset_voronoiCell {L : Submodule ℤ E} (h : IsStable L) :
     Metric.closedBall (0 : E) (1 / 2) ⊆ voronoiCell L :=
-  MathlibExt.GeometryOfNumbers.closedBall_subset_voronoiCell fun _ hy hy0 ↦ h.one_le_norm hy hy0
+  MathlibExt.GeometryOfNumbers.closedBall_subset_voronoiCell fun _ hy hy0 ↦
+    one_le_norm_of_isStable h hy hy0
 
 /-- A sublattice `L'` of a stable lattice with `det L' = 1` is stable. -/
 theorem IsStable.of_le {L L' : Submodule ℤ E} (h : IsStable L) (hle : L' ≤ L)
@@ -523,7 +487,7 @@ private theorem exists_isStable_latticeMass_le_aux {s : ℝ} (hs : 0 < s) :
     have hdetN : 1 ≤ latticeDet N := hL N hN
     by_cases hj : finrank ℤ N = 0
     · simp [hj, Real.log_nonneg hdetN]
-    · have hjn : finrank ℤ N ≤ n := hrank ▸ finrank_le_of_le hN
+    · have hjn : finrank ℤ N ≤ n := hrank ▸ Submodule.finrank_mono hN
       set i : Fin n := ⟨finrank ℤ N - 1, by omega⟩ with hi
       have hfi : (i : ℕ) + 1 = finrank ℤ N := by simp only [hi]; omega
       have h1 : μ ≤ Real.log (latticeDet (f i)) / (((i : ℕ) : ℝ) + 1) := hi₀ i
