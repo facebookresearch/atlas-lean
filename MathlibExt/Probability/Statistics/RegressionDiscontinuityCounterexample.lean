@@ -61,35 +61,20 @@ theorem sharpRD_jump_without_effect :
     funext x
     simp [sharpRDMean]
   rw [hsame] at hObs
-  have hpositive {s : Set ℝ} (h : volume (Icc (-1 : ℝ) 1 ∩ s) ≠ 0) : μ s ≠ 0 := by
-    change ProbabilityTheory.cond (volume : Measure ℝ) (Icc (-1) 1) s ≠ 0
+  have hpositive {c d : ℝ} (hc : c < 1) (hd : -1 < d) (hcd : c < d) : μ (Ioo c d) ≠ 0 := by
+    change ProbabilityTheory.cond (volume : Measure ℝ) (Icc (-1) 1) (Ioo c d) ≠ 0
     rw [cond_apply measurableSet_Icc, hvol]
-    exact mul_ne_zero (by norm_num) h
+    refine mul_ne_zero (by norm_num) ?_
+    have hsub : Ioo (max c (-1)) (min d 1) ⊆ Icc (-1 : ℝ) 1 ∩ Ioo c d := fun x hx =>
+      ⟨⟨(le_max_right _ _).trans hx.1.le, hx.2.le.trans (min_le_right _ _)⟩,
+        ⟨(le_max_left _ _).trans_lt hx.1, hx.2.trans_le (min_le_left _ _)⟩⟩
+    have hlt : max c (-1) < min d 1 := max_lt (lt_min hcd hc) (lt_min hd (by norm_num))
+    exact (pos_mono hsub ((Measure.measure_Ioo_pos (volume : Measure ℝ)).2 hlt)).ne'
   refine ⟨inferInstance, ?_, fun _ => sub_self _, hmver, hObs, ?_, ?_⟩
   · intro ε hε
     change μ (Ioo 0 ε) ≠ 0 ∧ μ (Ioo (-ε) 0) ≠ 0
-    let δ := min ε 1
-    have hδ : 0 < δ := lt_min hε zero_lt_one
-    have hδε : δ ≤ ε := min_le_left _ _
-    have hδone : δ ≤ 1 := min_le_right _ _
-    constructor
-    · apply hpositive
-      have hsub : Ioo 0 δ ⊆ Icc (-1 : ℝ) 1 ∩ Ioo 0 ε := by
-        intro x hx
-        exact ⟨⟨by linarith [hx.1], hx.2.le.trans hδone⟩, ⟨hx.1, hx.2.trans_le hδε⟩⟩
-      have hvol' : volume (Ioo (0 : ℝ) δ) ≠ 0 := by
-        rw [Real.volume_Ioo, sub_zero]
-        exact ne_of_gt (ENNReal.ofReal_pos.mpr hδ)
-      exact fun hz => hvol' (measure_mono_null hsub hz)
-    · apply hpositive
-      have hsub : Ioo (-δ) 0 ⊆ Icc (-1 : ℝ) 1 ∩ Ioo (-ε) 0 := by
-        intro x hx
-        exact ⟨⟨(neg_le_neg hδone).trans hx.1.le, by linarith [hx.2]⟩,
-          ⟨lt_of_le_of_lt (neg_le_neg hδε) hx.1, hx.2⟩⟩
-      have hvol' : volume (Ioo (-δ) (0 : ℝ)) ≠ 0 := by
-        rw [Real.volume_Ioo, zero_sub, neg_neg]
-        exact ne_of_gt (ENNReal.ofReal_pos.mpr hδ)
-      exact fun hz => hvol' (measure_mono_null hsub hz)
+    exact ⟨hpositive zero_lt_one (by linarith) hε,
+      hpositive (by linarith) neg_one_lt_zero (neg_lt_zero.mpr hε)⟩
   · have hconst : Tendsto (fun _ : ℝ => (1 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 1) :=
       tendsto_const_nhds
     refine hconst.congr' ?_
