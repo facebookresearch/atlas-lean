@@ -101,7 +101,7 @@ def fitness (L : Landscape) (k : Bool) (g : Bool × Bool) : ℝ :=
 Sources: derived here from Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, (2.5). -/
 theorem major_eq_threshold (L : Landscape) : L.a = 1 / (1 + L.b / L.a) := by
   have ha := L.b_pos.trans_le L.b_le_a
-  have hd : 0 < 1 + L.b / L.a := by positivity
+  have hd : 0 < 1 + L.b / L.a := add_pos zero_lt_one (div_pos L.b_pos ha)
   apply (eq_div_iff hd.ne').2
   rw [mul_add, mul_one, mul_div_cancel₀ _ ha.ne']
   exact L.total
@@ -176,7 +176,7 @@ theorem field_reflect (L : Landscape) (r m : ℝ≥0) (x : Population) (k : Bool
     field L r m (fun j h => x (!j) (!h.1, !h.2)) k g = field L r m x (!k) (!g.1, !g.2) := by
   have hw (j : Bool) (h : Bool × Bool) : fitness L j h = fitness L (!j) (!h.1, !h.2) := by
     obtain ⟨u, v⟩ := h
-    cases j <;> cases u <;> cases v <;> simp [fitness, trait] <;> ring
+    cases j <;> cases u <;> cases v <;> dsimp [fitness, trait] <;> ring
   have hmean : Selection.meanFitness (fun h => x (!k) (!h.1, !h.2)) (fitness L k) =
       Selection.meanFitness (x (!k)) (fitness L (!k)) := by
     simp only [Selection.meanFitness, sum_four]
@@ -197,7 +197,7 @@ theorem sum_field (L : Landscape) (r m : ℝ≥0) {x : Population} (hx : x ∈ s
     ∑ g, field L r m x k g = 0 := by
   have hmass {j : Bool} : ∑ g, x j g = 1 := (hx j).2
   have hη : (∑ g : Bool × Bool, (if g.1 = g.2 then (1 : ℝ) else -1) * r * linkageDiseq (x k))
-      = 0 := by rw [sum_four]; norm_num <;> ring
+      = 0 := by rw [sum_four]; norm_num
   have hsel : (∑ g, x k g * ((fitness L k) g - Selection.meanFitness (x k) (fitness L k))) = 0 := by
     simp [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, (hx k).2, Selection.meanFitness]
   simp only [field, localField, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
@@ -212,10 +212,13 @@ theorem field_nonneg_of_zero (L : Landscape) (r m : ℝ≥0) {x : Population} (h
   have hn := recombine_nonneg (hx k).1 (r := 1) zero_le_one le_rfl g
   rw [field, localField, hg, zero_mul, sub_zero, zero_sub]
   apply add_nonneg _ (mul_nonneg m.coe_nonneg ((hx (!k)).1 g))
-  convert mul_nonneg r.coe_nonneg hn using 1 <;> rw [hrec, hg] <;> ring
+  convert mul_nonneg r.coe_nonneg hn using 1
+  rw [hrec, hg]
+  ring
 
 private noncomputable def coord (k : Bool) (g : Bool × Bool) : Population →L[ℝ] ℝ :=
-  (ContinuousLinearMap.proj g).comp (ContinuousLinearMap.proj k)
+  (ContinuousLinearMap.proj g : (Bool × Bool → ℝ) →L[ℝ] ℝ).comp
+    (ContinuousLinearMap.proj k : Population →L[ℝ] (Bool × Bool → ℝ))
 
 private noncomputable def face : Bool × ((Bool × Bool) ⊕ Bool) → Population →L[ℝ] ℝ
   | (k, .inl g) => -coord k g
@@ -258,7 +261,7 @@ theorem simplex_invariant (L : Landscape) (r m : ℝ≥0) {a b : ℝ} {u : ℝ �
   · apply neg_nonpos.mpr
     exact field_nonneg_of_zero L r m hx k g (neg_eq_zero.mp hk)
   · have hz := sum_field L r m (space_poly.symm ▸ hx) k
-    cases b <;> simp [face, bound, coord, hz]
+    cases b <;> simp [face, coord, hz]
 
 /-- In either deme, project the haplotype field to the two `true`-allele frequencies `p,q`
 (by summing components) and to `D=x_AB-pq` (by the product rule). Put `u=w_Ab-w_ab`,
@@ -275,17 +278,18 @@ theorem projected_field (L : Landscape) (r m : ℝ≥0) (p q d : Bool → ℝ) (
     let dp := alleleFreqFst f true
     let dq := alleleFreqSnd f true
     let w := fitness L k
-    let u := w (true,false) - w (false,false)
-    let v := w (false,true) - w (false,false)
-    let e := w (true,false) + w (false,true) - w (true,true) - w (false,false)
-    dp = u*p k*(1-p k) + v*d k - e*(1-p k)*x k (true,true) + m*(p (!k)-p k) ∧
-      dq = v*q k*(1-q k) + u*d k - e*(1-q k)*x k (true,true) + m*(q (!k)-q k) ∧
-      f (true,true) - dp*q k - p k*dq = (u*(1-2*p k) + v*(1-2*q k))*d k -
-        e*x k (true,true)*((1-p k)*(1-q k)-d k) - r*d k +
-        m*(d (!k)-d k+(p (!k)-p k)*(q (!k)-q k)) := by
+    let u := w (true, false) - w (false, false)
+    let v := w (false, true) - w (false, false)
+    let e := w (true, false) + w (false, true) - w (true, true) - w (false, false)
+    dp = u * p k * (1 - p k) + v * d k - e * (1 - p k) * x k (true, true) + m * (p (!k) - p k) ∧
+      dq = v * q k * (1 - q k) + u * d k - e * (1 - q k) * x k (true, true) + m * (q (!k) - q k) ∧
+      f (true, true) - dp * q k - p k * dq = (u * (1 - 2*p k) + v * (1 - 2*q k)) * d k -
+        e * x k (true, true) * ((1 - p k) * (1 - q k) - d k) - r * d k +
+        m * (d (!k) - d k + (p (!k) - p k) * (q (!k) - q k)) := by
   simp only [alleleFreqFst, alleleFreqSnd, Fintype.sum_bool, field, localField,
     Selection.meanFitness, sum_four, linkageDiseq, BinaryTable.ofMargins]
-  norm_num <;> constructor <;> first | ring | constructor <;> ring
+  norm_num
+  exact ⟨by ring, by ring, by ring⟩
 
 /-- In either deme of an admissible population, the two allele frequencies and the gametic
 linkage disequilibrium reconstruct the actual four gamete frequencies by (2.3).
@@ -311,8 +315,8 @@ noncomputable def generation (v : Population) (c μ : ℝ) (x : Population) : Po
 /-- For positive relative viabilities in both demes and `c,μ ∈ [0,1]`, one generation of
 selection, recombination, and migration preserves the product of simplices. The mathematical
 bound on `c` includes the biological range `[0,1/2]`.
-Sources: derived here for the life cycle in `generation`; Bürger,
-doi:10.3934/dcdsb.2014.19.883, (7.15c); Felsenstein, *Theoretical Evolutionary Genetics*, §VIII.2. -/
+Sources: derived here for `generation`; Bürger, doi:10.3934/dcdsb.2014.19.883, (7.15c);
+Felsenstein, *Theoretical Evolutionary Genetics*, §VIII.2. -/
 theorem generation_mapsTo (v : Population) (hv : ∀ k g, 0 < v k g) {c μ : ℝ}
     (hc : c ∈ Icc 0 1) (hμ : μ ∈ Icc 0 1) : MapsTo (generation v c μ) stateSpace stateSpace := by
   intro x hx k
@@ -324,6 +328,66 @@ theorem generation_mapsTo (v : Population) (hv : ∀ k g, 0 < v k g) {c μ : ℝ
   refine ⟨fun g => add_nonneg (mul_nonneg (sub_nonneg.mpr hμ.2) (hn k g))
     (mul_nonneg hμ.1 (hn (!k) g)), ?_⟩
   simp [generation, Finset.sum_add_distrib, ← Finset.mul_sum, hy]
+
+private theorem selected_deriv {x : Bool × Bool → ℝ} (hx : ∑ g, x g = 1)
+    (w : Bool × Bool → ℝ) (g : Bool × Bool) :
+    HasDerivAt (fun t : ℝ => Selection.select x (fun h => 1 + t * w h) g)
+      (x g * (w g - Selection.meanFitness x w)) 0 := by
+  have hn (i : Bool × Bool) : HasDerivAt (fun t : ℝ => x i * (1 + t * w i)) (x i * w i) 0 :=
+    ((hasDerivAt_mul_const (x := (0 : ℝ)) (w i)).const_add 1).const_mul _
+  have hd := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => hn i
+  have h₀ : (∑ i, x i * (1 + (0 : ℝ) * w i)) = 1 := by simpa using hx
+  convert (hn g).fun_div hd (by rw [h₀]; exact one_ne_zero) using 1
+  rw [h₀]
+  simp [Selection.meanFitness, mul_sub]
+
+private theorem mix_deriv (c : ℝ) {a b : ℝ → ℝ} {da : ℝ}
+    (ha : HasDerivAt a da 0) (hb : DifferentiableAt ℝ b 0) :
+    HasDerivAt (fun t => (1 - t * c) * a t + t * c * b t) (da + c * (b 0 - a 0)) 0 := by
+  have hc := hasDerivAt_mul_const (x := (0 : ℝ)) c
+  convert ((hc.const_sub 1).mul ha).add (hc.mul hb.hasDerivAt) using 1
+  simp
+  ring
+
+/-- For a quadratic landscape `L` and rates `r,m ≥ 0`, let the relative viabilities be
+`1+t wᵢₖ`, the recombination fraction `t r` and the migrant fraction `t m`. At `t=0` the
+one-generation update has derivative equal to the continuous-time two-deme gamete field.
+Only normalization of each input table is needed for the derivative; a biological generation
+uses a nonnegative table and sufficiently small nonnegative `t`.
+Sources: derived here from the weak-force interpretation of (2.7) in Geroldinger and Bürger
+(2014), doi:10.1016/j.tpb.2014.03.002, §2.1, for the life cycle specified in `generation`. -/
+theorem generation_deriv (L : Landscape) (r m : ℝ≥0) (x : Population)
+    (hx : ∀ k, ∑ g, x k g = 1) :
+    HasDerivAt (fun t : ℝ => generation (fun k g => 1 + t * fitness L k g) (t*r) (t*m) x)
+      (field L r m x) 0 := by
+  let y (t : ℝ) k := Selection.select (x k) (fun g => 1 + t * fitness L k g)
+  let z (t : ℝ) k := recombine (t*r) (y t k)
+  have hy₀ (k : Bool) : y 0 k = x k := by
+    funext g
+    simp [y, Selection.select, Selection.meanFitness, hx k]
+  have hz₀ (k : Bool) : z 0 k = x k := by
+    funext g
+    simp [z, hy₀, recombine]
+  have hz (k : Bool) (g : Bool × Bool) : HasDerivAt (fun t => z t k g)
+      (localField (fitness L k) r (x k) g) 0 := by
+    have hy := selected_deriv (hx k) (fitness L k)
+    have ha := HasDerivAt.fun_sum (u := Finset.univ) fun b _ => hy (g.1, b)
+    have hb := HasDerivAt.fun_sum (u := Finset.univ) fun a _ => hy (a, g.2)
+    have hprod : DifferentiableAt ℝ
+        (fun t => alleleFreqFst (y t k) g.1 * alleleFreqSnd (y t k) g.2) 0 :=
+      (ha.mul hb).differentiableAt
+    have h := mix_deriv (r : ℝ) (hy g) hprod
+    have hrec := recombine_eq_sub (hx k) 1 g
+    simp only [recombine, sub_self, zero_mul, zero_add, one_mul, mul_one] at hrec
+    convert h using 1
+    change localField (fitness L k) r (x k) g =
+      x k g * (fitness L k g - Selection.meanFitness (x k) (fitness L k)) +
+      r * (alleleFreqFst (y 0 k) g.1 * alleleFreqSnd (y 0 k) g.2 - y 0 k g)
+    rw [hy₀, hrec, localField]
+    ring
+  refine hasDerivAt_pi.2 fun k => hasDerivAt_pi.2 fun g => ?_
+  convert mix_deriv (m : ℝ) (hz k g) (hz (!k) g).differentiableAt using 1
+  simp only [field, hz₀]
 
 /-- Under uniform selection (`P=0`) and strictly positive recombination, put
 `A=r/(16sab)` where `a+b=1` and `a ≥ b > 0` are the locus effects. In the absence of migration,
@@ -368,6 +432,7 @@ theorem uniform_equilibrium (L : Landscape) (hP : L.P = 0) {r : ℝ≥0} (hr : 0
   · rintro k ⟨u,v⟩
     cases k <;> cases u <;> cases v <;>
       norm_num [field, localField, Selection.meanFitness, sum_four, linkageDiseq, fitness, trait,
-        hP, x, BinaryTable.ofMargins] <;> first | linear_combination hpoly | linear_combination -hpoly
+        hP, x, BinaryTable.ofMargins] <;>
+      first | linear_combination hpoly | linear_combination -hpoly
 
 end TwoLocusTwoDemeSelection
