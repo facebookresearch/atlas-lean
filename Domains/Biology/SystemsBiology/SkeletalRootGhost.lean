@@ -161,8 +161,10 @@ theorem isWeakSkeletalRoot_of_singleLimb {X : Type*} [MetricSpace X] [Measurable
   refine ⟨absolutelyContinuous_hausdorff_of_depth _ hd, 0, H, fun _ ↦ 0, fun _ ↦ H,
     fun _ ↦ g, (μ : Measure (ℝ × X)).condKernel, inferInstance, Measure.disintegrate _ _,
     fun _ ↦ ⟨le_rfl, hH, le_rfl, K, hg⟩, rfl, ?_, ?_, ?_⟩
-  · exact fun i hi ↦ (hi (Subsingleton.elim i 0)).elim
+  · intro i hi
+    exact (hi (Fin.ext (by have := i.isLt; change i.val = 0; omega))).elim
   · exact hs.mono fun p hp ↦ ⟨0, hp⟩
-  · exact fun i j hij ↦ (hij (Subsingleton.elim i j)).elim
+  · intro i j hij
+    exact (hij (Fin.ext (by have := i.isLt; have := j.isLt; omega))).elim
 
 end RootSystemMeasure
