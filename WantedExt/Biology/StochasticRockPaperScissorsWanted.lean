@@ -205,4 +205,108 @@ public theorem_wanted persistence_criterion (d : KolmogorovData) (P : Kernel Sta
         MapClusterPt ν atTop (occupationMeasure ω) → InAxisConvexHull μ ν) ∧
       rareSpeciesRate ω < 0)
 
+/-- The species present almost surely under `μ`. Under the source's standing assumptions, an
+ergodic invariant measure is concentrated on the relative interior of exactly this face. -/
+noncomputable def speciesSupport (μ : ProbabilityMeasure State) : Finset (Fin 3) := by
+  classical
+  exact Finset.univ.filter fun i => (μ : Measure State) {x | 0 < x i} = 1
+
+/-- A three-species system is rock–paper–scissors when ergodic axis measures have either
+cyclic orientation from Hening–Nguyen–Schreiber, Definition 3.6. The standing assumptions imply
+the uniqueness and integrability properties recorded by the type-specific structures above. -/
+def IsRockPaperScissors (d : KolmogorovData) (P : Kernel State Trajectory) : Prop :=
+  ∃ μ : Fin 3 → ProbabilityMeasure State,
+    (∀ i, IsErgodic P (μ i)) ∧
+    (∀ i, (μ i : Measure State) (speciesAxis i) = 1) ∧
+    (∀ i, 0 < correctedGrowth d i 0) ∧
+    ((0 < invasionRate d (μ 1) 0 ∧ 0 < invasionRate d (μ 2) 1 ∧
+        0 < invasionRate d (μ 0) 2 ∧ invasionRate d (μ 2) 0 < 0 ∧
+        invasionRate d (μ 0) 1 < 0 ∧ invasionRate d (μ 1) 2 < 0) ∨
+      (invasionRate d (μ 1) 0 < 0 ∧ invasionRate d (μ 2) 1 < 0 ∧
+        invasionRate d (μ 0) 2 < 0 ∧ 0 < invasionRate d (μ 2) 0 ∧
+        0 < invasionRate d (μ 0) 1 ∧ 0 < invasionRate d (μ 1) 2))
+
+/-- Assumption 3.1: every invasion rate of a species outside an ergodic community is nonzero. -/
+def ExternalRatesNonzero (d : KolmogorovData) (P : Kernel State Trajectory) : Prop :=
+  ∀ μ : ProbabilityMeasure State, IsErgodic P μ →
+    ∀ i, i ∉ speciesSupport μ → invasionRate d μ i ≠ 0
+
+/-- Every ergodic boundary community has at least one species with positive invasion rate. This
+is the finite-species form of `maxᵢ λᵢ(μ) > 0` in Theorem 3.2. -/
+def BoundaryInvasionCondition (d : KolmogorovData) (P : Kernel State Trajectory) : Prop :=
+  ∀ μ : ProbabilityMeasure State, IsErgodic P μ → (speciesSupport μ).card ≤ 2 →
+    ∃ i, 0 < invasionRate d μ i
+
+/-- An invariant probability witnessing strong stochastic persistence: it is the unique interior
+invariant probability and attracts occupation measures almost surely from every interior state. -/
+def IsPersistentInvariant (P : Kernel State Trajectory) (π : ProbabilityMeasure State) : Prop :=
+  IsInvariant P π ∧ (π : Measure State) interiorStates = 1 ∧
+    (∀ ν : ProbabilityMeasure State,
+      IsInvariant P ν → (ν : Measure State) interiorStates = 1 → ν = π) ∧
+    ∀ y ∈ interiorStates, ∀ᵐ ω ∂P y, Tendsto (occupationMeasure ω) atTop (𝓝 π)
+
+/-- Strong stochastic persistence, source Definition 3.4. -/
+def StronglyStochasticallyPersistent (P : Kernel State Trajectory) : Prop :=
+  ∃ π : ProbabilityMeasure State, IsPersistentInvariant P π
+
+/-- A trajectory converges to the boundary community `μ`, while every absent species decays
+exponentially at its invasion rate, as in Remark 3.6. -/
+def BoundaryOutcome (d : KolmogorovData) (μ : ProbabilityMeasure State)
+    (ω : Trajectory) : Prop :=
+  Tendsto (occupationMeasure ω) atTop (𝓝 μ) ∧
+    ∀ i, i ∉ speciesSupport μ → invasionRate d μ i < 0 ∧
+      Tendsto (fun t : ℝ≥0 => Real.log (ω t i : ℝ) / (t : ℝ)) atTop
+        (𝓝 (invasionRate d μ i))
+
+/-- Probability, from `y`, of convergence to `μ` with exponential loss of absent species. -/
+noncomputable def boundaryOutcomeProbability (d : KolmogorovData)
+    (P : Kernel State Trajectory) (y : State) (μ : ProbabilityMeasure State) : ℝ≥0∞ :=
+  P y {ω | BoundaryOutcome d μ ω}
+
+/-- The exclusion alternative of Theorem 3.3: at most three incomparable boundary communities
+partition the long-term outcomes, each with positive probability from every interior state. -/
+def HasBoundaryDecomposition (d : KolmogorovData) (P : Kernel State Trajectory) : Prop :=
+  ∃ k : ℕ, 0 < k ∧ k ≤ 3 ∧ ∃ μ : Fin k → ProbabilityMeasure State,
+    (∀ l, IsErgodic P (μ l)) ∧
+    (∀ l, (speciesSupport (μ l)).card ≤ 2) ∧
+    (∀ l m, l ≠ m → ¬ (speciesSupport (μ l) ⊆ speciesSupport (μ m))) ∧
+    ∀ y ∈ interiorStates,
+      (∀ l, 0 < boundaryOutcomeProbability d P y (μ l)) ∧
+      ∑ l, boundaryOutcomeProbability d P y (μ l) = 1
+
+/-- A `δ`-perturbation that changes only the per-capita drifts, uniformly by at most `δ`, while
+leaving the environmental noise amplitudes and covariance factor unchanged. -/
+def IsDriftPerturbation (d d' : KolmogorovData) (δ : ℝ) : Prop :=
+  d'.g = d.g ∧ d'.Γ = d.Γ ∧ ∀ i x, |d'.f i x - d.f i x| ≤ δ
+
+/-- **Persistence–exclusion dichotomy for three-species stochastic Kolmogorov systems.**
+Under Assumptions 2.1–2.2, a non-rock–paper–scissors system whose external invasion rates are
+all nonzero is strongly stochastically persistent exactly when every ergodic boundary community
+has a positive invasion rate. Its persistent transition laws converge in total variation.
+Otherwise, at most three boundary communities with pairwise incomparable species supports
+partition the outcomes from every positive initial state; each occurs with positive probability,
+and all excluded species decay exponentially at their invasion rates.
+
+The nonzero-rate condition is generic: every such system has arbitrarily small uniform drift
+perturbations, with the noise unchanged, for which all external invasion rates are nonzero.
+The standing assumptions supply integrability of the corrected growth rates and zero resident
+rates; these are not added as independent hypotheses.
+
+Source: A. Hening, D. H. Nguyen, S. J. Schreiber, "A classification of the dynamics of
+three-dimensional stochastic ecological systems", *Annals of Applied Probability* 32 (2022),
+893–931, Assumptions 2.1–2.2 and 3.1, Definitions 3.2–3.7, Theorems 3.2–3.4 and Remark 3.6,
+https://doi.org/10.1214/21-AAP1699. -/
+public theorem_wanted persistence_exclusion_dichotomy (d : KolmogorovData)
+    (P : Kernel State Trajectory) :
+    StandingAssumptions d → IsKolmogorovDiffusion d P →
+    ((¬ IsRockPaperScissors d P) → ExternalRatesNonzero d P →
+      (StronglyStochasticallyPersistent P ↔ BoundaryInvasionCondition d P) ∧
+      (∀ π : ProbabilityMeasure State, IsPersistentInvariant P π →
+        ∀ y ∈ interiorStates,
+          Tendsto (fun t => etvDist (transition P t y) (π : Measure State)) atTop (𝓝 0)) ∧
+      (¬ StronglyStochasticallyPersistent P → HasBoundaryDecomposition d P)) ∧
+    ∀ δ : ℝ, 0 < δ → ∃ (d' : KolmogorovData) (P' : Kernel State Trajectory),
+      IsDriftPerturbation d d' δ ∧ StandingAssumptions d' ∧
+        IsKolmogorovDiffusion d' P' ∧ ExternalRatesNonzero d' P'
+
 end WantedExt.Biology.StochasticRockPaperScissorsWanted
