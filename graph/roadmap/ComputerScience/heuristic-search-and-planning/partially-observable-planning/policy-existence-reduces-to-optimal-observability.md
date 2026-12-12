@@ -14,6 +14,10 @@ Then $M'$ is computable from $M[\mathit{obs}]$ in polynomial time, and $\mathrm{
 
 - [Minimal expected reward of a POMDP](minimal-expected-reward-of-a-pomdp.md)
 
+## Proof depends on
+
+None.
+
 ## Remarks
 
 The source's claims beyond the statement above. On the role of the gadgets, the source writes that "every newly introduced initial state $s_o$ (for each observation $o \in O$) leads to $s_\infty$ if we take an action that is not tagged with $o$", and that "the additional initial states enforce that – up to a potential renaming of observations – we have to use the same observation function as in the original POMDP" (proof of Theorem 1).

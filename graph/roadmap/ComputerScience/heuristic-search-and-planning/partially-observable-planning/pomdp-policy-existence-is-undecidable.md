@@ -7,9 +7,13 @@ The *policy-existence problem* asks, given a POMDP $M[\mathit{obs}]$ with ration
 - [Minimal expected reward of a POMDP](minimal-expected-reward-of-a-pomdp.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
+## Proof depends on
+
+None.
+
 ## Remarks
 
-The source's claims beyond the statement above. Konsta, Lluch Lafuente and Matheja note that "Madani et al. [21] focus on maximal expected rewards. Their results can also be adapted to show that policy existence for minimal expected rewards is undecidable. To this end, note that the proofs only consider a single goal state with non-zero reward (see [21, Sec. 2.2.4]). In other words, the problem is already undecidable when considering (maximal) reachability probabilities." (footnote 10), where [21] is O. Madani, S. Hanks and A. Condon, "On the undecidability of probabilistic planning and infinite-horizon partially observable Markov decision problems", AAAI/IAAI 1999, 541–548.
+The source's claims beyond the statement above. Konsta, Lluch Lafuente and Matheja note that "Madani et al. [21] focus on maximal expected rewards. Their results can also be adapted to show that policy existence for minimal expected rewards is undecidable. To this end, note that the proofs only consider a single goal state with non-zero reward (see [21, Sec. 2.2.4]). In other words, the problem is already undecidable when considering (maximal) reachability probabilities. Furthermore, Madani et al. show that maximizing the probability of both reaching and avoiding goal states is undecidable. The latter can be viewed as a special case of minimizing the total expected reward." (footnote 10, in the appendix of the arXiv version), where [21] is O. Madani, S. Hanks and A. Condon, "On the undecidability of probabilistic planning and infinite-horizon partially observable Markov decision problems", AAAI/IAAI 1999, 541–548.
 
 ## Sources
 
