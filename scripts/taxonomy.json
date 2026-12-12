@@ -26154,6 +26154,7 @@
   "WantedExt/Biology/BestEffortTestingWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "Domains/Biology/Neuroscience/BinaryBTSPDefs": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
   "WantedExt/Biology/BinomialGLMInteractionWanted": {"to": "Biology/cancer-genomics", "title": "Molecular timing of copy-number gains"},
+  "WantedExt/Biology/BinomialImportationRiskWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Biochemistry/PCRObservabilityThresholdWanted": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Branching-process models of PCR amplification"},
   "WantedExt/Biology/Biophysics/AbsoluteConcentrationRobustnessExtinctionWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/Biophysics/AntitheticIntegralFeedbackWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Antithetic integral feedback"},
