@@ -1,35 +1,32 @@
-# Residual over-dispersion regression and the differential variability test
+# Differential variability decision rule
 
-Let $X_{ij}$ be the count of gene $i \in \{1,\dots,q_0\}$ in cell $j \in \{1,\dots,n\}$. In the hierarchical Poisson–gamma model
+Let $Q$ be a Borel measure on $\mathbb R^2$, with coordinates $u$ and $v$.
+In the test, $Q$ is the joint posterior probability law of the two
+[residual over-dispersions](residual-overdispersion.md) for a gene, and $u-v$
+is their change. The rule itself is defined for any such measure, without
+requiring finite mass or total mass one. Write $Q_{\mathbb R}(E)$ for the
+real-valued mass of an event $E$: it is $Q(E)$ when that mass is finite and
+$0$ when it is infinite.
 
-$$X_{ij} \mid \mu_i, \phi_j, \nu_j, \rho_{ij} \sim \mathrm{Poisson}(\phi_j \nu_j \mu_i \rho_{ij}), \qquad \nu_j \sim \mathrm{Gamma}\!\Big(\tfrac1\theta, \tfrac{1}{s_j \theta}\Big), \qquad \rho_{ij} \sim \mathrm{Gamma}\!\Big(\tfrac1{\delta_i}, \tfrac1{\delta_i}\Big),$$
+Let $\psi_0,\alpha_R\in\mathbb R$ be the tolerance and threshold. Set
+$\pi=Q_{\mathbb R}(\{(u,v):u-v>0\})$. The rule calls the gene differentially
+variable exactly in the following cases:
 
-$\mu_i > 0$ is the mean expression of gene $i$, $\phi_j, s_j$ are cell-specific normalization factors, $\theta$ is global technical noise, and $\delta_i > 0$ is the biological **over-dispersion** of gene $i$, its excess variability beyond Poisson and technical noise.
+- If $\psi_0\ne0$, then $Q_{\mathbb R}(\{(u,v):|u-v|>\psi_0\})>\alpha_R$.
+- If $\psi_0=0$, then $2\max\{\pi,1-\pi\}-1>\alpha_R$.
 
-**Mean–dispersion regression prior.** Take $\mu_i \sim \log\text{-}\mathcal N(0, s_\mu^2)$ and
+Both comparisons are strict. The positive-tolerance and zero-tolerance
+cases are the test used by Eling et al. At negative tolerance, the tail event
+is all of $\mathbb R^2$, so the nonzero branch compares the real-valued total
+mass to $\alpha_R$. The zero branch uses $1-\pi$ as written, whether or not
+$Q$ assigns mass to ties. The threshold is an input to the rule.
 
-$$\log \delta_i = f(\mu_i) + \epsilon_i, \qquad \epsilon_i \sim t_\eta(0, \sigma^2),$$
+## Related results
 
-$$f(\mu) = \alpha_0 + \alpha_1 \log\mu + \sum_{l=1}^{L} \beta_l \exp\!\Big\{-\tfrac12\Big(\tfrac{\log\mu - m_l}{h_l}\Big)^2\Big\},$$
-
-a linear trend plus $L$ Gaussian radial basis functions with fixed centres $m_l$ and widths $h_l$, with $\beta \mid \sigma^2 \sim \mathcal N(m_\beta, \sigma^2 V_\beta)$ and $\sigma^2 \sim \text{Inv-Gamma}(a_{\sigma^2}, b_{\sigma^2})$. The latent $\epsilon_i$ is the **residual over-dispersion**: positive values mean more variability than genes of similar mean.
-
-**Decomposition.** For two populations $A, B$,
-
-$$\log_2\frac{\delta_i^A}{\delta_i^B} = \log_2(e)\Big[\underbrace{f^A(\mu_i^A) - f^B(\mu_i^B)}_{\text{mean contribution}} + \underbrace{\epsilon_i^A - \epsilon_i^B}_{\text{residual change}}\Big].$$
-
-**Decision rule.** Gene $i$ is called differentially variable when $\mathbb P(|\epsilon_i^A - \epsilon_i^B| > \psi_0 \mid \text{data}) > \alpha_R$ for a tolerance $\psi_0 > 0$, or, for $\psi_0 = 0$, when $2\max\{\pi_i, 1 - \pi_i\} - 1 > \alpha_R$ with $\pi_i = \mathbb P(\epsilon_i^A - \epsilon_i^B > 0 \mid \text{data})$; the threshold $\alpha_R$ is calibrated to a target expected false discovery rate.
-
-## Depends on
-
-- [The marginal law of the hierarchy is negative binomial](../../../../../Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/marginal-lik-eq-neg-binomial-real.md)
-- [Log-normal distribution](../../../../../Probability/distributions/continuous/log-normal-distribution/log-normal-measure.md)
-- [Student's $t$ law](../../../../../Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/student-tmeasure.md)
-
-## Expansion
-
-Integrating out $\rho_{ij}$ gives a negative binomial likelihood, and writing the prior as $\delta_i \sim \log\text{-}t_\eta(f(\mu_i), \sigma^2)$ with the scale-mixture representation $\epsilon_i \mid \lambda_i \sim \mathcal N(0, \sigma^2/\lambda_i)$, $\lambda_i \sim \mathrm{Gamma}(\eta/2, \eta/2)$ makes $\beta$, $\sigma^2$, $\lambda_i$ conjugate, so the posterior is sampled by adaptive Metropolis-within-Gibbs. Heavy $t$ tails (default $\eta = 5$) keep outlying genes from distorting the trend, and the linear term stabilizes the fit where few genes have a given mean. Under $\psi_0 = 0$ the two-sided tail probability is identically one, hence the switch to the maximum of the one-sided posterior probabilities.
+- [Poisson–gamma count law](count-kernel-real-singleton-eq-gamma.md), [mean–dispersion trend](trend.md), and [joint regression prior](joint-prior.md).
+- [Trend hyperprior](trend-hyperprior.md) and [decomposition of the change in over-dispersion](logb-div-eq-mean-add-residual.md).
+- [Tail branch](../is-differentially-variable-iff-of-ne-zer.md), [zero-tolerance branch](../is-differentially-variable-zero-iff.md), and [comparison of the two strict one-sided probabilities for laws without ties](../is-differentially-variable-zero-iff-abs.md).
 
 ## Sources
 
-- N. Eling, A. C. Richard, S. Richardson, J. C. Marioni, C. A. Vallejos, "Correcting the mean-variance dependency for differential variability testing using single-cell RNA sequencing data", Cell Systems 7(3) (2018) 284–294, STAR Methods, Equations 1–8 and 33–35, <https://doi.org/10.1016/j.cels.2018.06.011>, PMCID PMC6167088.
+- N. Eling, A. C. Richard, S. Richardson, J. C. Marioni, and C. A. Vallejos, "Correcting the mean-variance dependency for differential variability testing using single-cell RNA sequencing data", *Cell Systems* 7(3) (2018), 284–294, <https://doi.org/10.1016/j.cels.2018.06.011>, STAR Methods, "Probabilistic Rule Associated to the Differential Test", Equations (34)–(35). The arbitrary-measure and negative-tolerance cases are extensions of the rule stated in the paper.
