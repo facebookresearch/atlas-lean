@@ -41,10 +41,9 @@ which is what the source's Tests 4 and 5 do.
   window, so both processes are constant after `Tmax` and the martingale property on all of `ℝ`
   says no more than it does on the window. This is the rendering used for compensators of counting
   processes in `MathlibExt/Probability/Statistics/Survival/CountingProcess.lean`.
-* `Martingale` compares the process with a conditional expectation, which Mathlib sets to `0` for
-  a variable that is not integrable, so the hypothesis carries integrability of `Nᵢ(t) - Λᵢ(t)`:
-  trials with an infinite expected spike count are left out, and so is the case
-  `E Λ₁(Tmax) = ∞`, which the source's `E Λ₁(Tmax) > θ` allows.
+* `Martingale` makes each `Nᵢ(t) - Λᵢ(t)` integrable, and `hmean` is a Bochner integral, which is
+  `0` for a variable that is not integrable; so the source's case `E Λ₁(Tmax) = ∞`, which its
+  `E Λ₁(Tmax) > θ` allows, is left out, and the expected spike counts are then finite too.
 * The source lets `p` grow, so the trials are one i.i.d. sequence and `p` indexes its prefixes;
   the plug-in estimates `λ̂ᵢ` likewise form one sequence, as in the source's hypothesis (7). The
   trials being i.i.d. is stated for the triples `(countᵢ, spikeᵢ, λᵢ)`: `λᵢ` is a functional of
