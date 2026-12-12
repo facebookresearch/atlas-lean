@@ -208707,6 +208707,8 @@
 "WantedExt.GraphTheory.CompleteBipartiteOrdinaryCrossing.completeBipartiteOrdinaryCrossingNumber": "1dbab8faa09396a1",
 "WantedExt.GraphTheory.ConcaveGeneralizedFlowProblemWanted.concaveGeneralizedFlowProblem": "9ea7169744552b2e",
 "WantedExt.GraphTheory.CutConductance.cutConductanceAndDegreePreservingInducedSubgraphs": "198e64d29a703898",
+"WantedExt.GraphTheory.DirectedPhiExpanders.DirectedExpansionPredicates": "84713a655dde379c",
+"WantedExt.GraphTheory.DirectedPhiExpanders.directedPhiExpansionDefinitions": "3c36251c5b90daa7",
 "WantedExt.GraphTheory.ExplicitLosslessExpanders.explicitConstantDegreeLosslessExpanders": "166c85858317ecf0",
 "WantedExt.GraphTheory.KhandekarRaoVaziraniCutMatchingGame.Matching": "e6e0da18a2714169",
 "WantedExt.GraphTheory.KhandekarRaoVaziraniCutMatchingGame.Routing": "b68822e2ee03e01e",
