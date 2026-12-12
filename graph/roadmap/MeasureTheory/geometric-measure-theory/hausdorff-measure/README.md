@@ -7,3 +7,4 @@
 - [Hausdorff Measure sphere](hausdorff-measure-sphere.md)
 - [Hausdorff Measure image sphere complex](hausdorff-measure-image-sphere-complex.md)
 - [Hausdorff Measure sphere of finrank eq two](hausdorff-measure-sphere-of-finrank-eq-t.md)
+- [Hausdorff measure and removability for Sobolev functions](sobolev-removability/README.md)
