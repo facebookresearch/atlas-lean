@@ -552,6 +552,95 @@ theorem elongation_statistics (n : ℕ) :
   rw [variance_id_gammaMeasure hL ha, integral_id_gammaMeasure hL ha, Real.sqrt_div hL.le,
     Real.sqrt_sq ha.le, div_div_div_cancel_right₀ ha.ne', Real.sqrt_div_self']
 
+/-- **Stoichiometry of the non-pausing chain.** Rows are promoter, `L` segments and mature RNA.
+The left-hand family of columns, in row order, consists of activation, initiation, forward
+transfers and termination; the right-hand family consists of inactivation, segment detachment
+and mature clearance. A transfer adds one at its destination and removes one from the preceding
+segment. Initiation leaves the promoter unchanged. A gene has `L ≥ 1`.
+
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1), with columns reordered. -/
+def stoichiometry (L : ℕ) : Matrix (Fin (L + 2)) (Fin (L + 2) ⊕ Fin (L + 2)) ℝ :=
+  Matrix.of fun i e => match e with
+    | .inl p => (if p.val = i.val then 1 else 0) -
+        (if 0 < i.val ∧ p.val = i.val + 1 then 1 else 0)
+    | .inr p => -(if p.val = i.val then 1 else 0)
+
+/-- **Affine reaction intensities.** At a count vector `x`, the left columns have intensities
+`su(1-x₀)`, `r x₀`, then `k` times the preceding segment count. The right columns have
+intensities `sb x₀`, `d` times each segment count, and `dm` times the mature count. The
+physical inputs have binary `x₀` and nonnegative downstream counts; the affine expressions
+also act on mean counts.
+
+Sources: Filatova, Popović and Grima (2021), §2.1, reaction table preceding Eq. (1). -/
+noncomputable def intensity (L : ℕ) (x : ℕ → ℝ) : Fin (L + 2) ⊕ Fin (L + 2) → ℝ
+  | .inl i => if i.val = 0 then P.su * (1 - x 0) else P.gain i.val * x (i.val - 1)
+  | .inr i => (if i.val = 0 then P.sb else if i.val ≤ L then P.d else P.dm) * x i.val
+
+private theorem stoich_sum {L : ℕ} (i : Fin (L + 2)) (g : Fin (L + 2) ⊕ Fin (L + 2) → ℝ) :
+    (∑ e, stoichiometry L i e * g e) = g (.inl i) -
+      (if h : 0 < i.val ∧ i.val + 1 < L + 2 then g (.inl ⟨i.val + 1, h.2⟩) else 0) -
+      g (.inr i) := by
+  have sel (u : Fin (L + 2)) (f : Fin (L + 2) → ℝ) :
+      (∑ v, (if v.val = u.val then 1 else 0 : ℝ) * f v) = f u := by
+    simp [← Fin.ext_iff, ite_mul]
+  have step : (∑ p : Fin (L + 2), (if 0 < i.val ∧ p.val = i.val + 1 then 1 else 0 : ℝ) *
+      g (.inl p)) = (if h : 0 < i.val ∧ i.val + 1 < L + 2 then g (.inl ⟨i.val + 1, h.2⟩)
+        else 0) := by
+    split_ifs with h
+    · simpa only [h.1, true_and] using sel ⟨i.val + 1, h.2⟩ (fun v => g (.inl v))
+    · have hn (v : Fin (L + 2)) : ¬ (0 < i.val ∧ v.val = i.val + 1) := by
+        have := v.isLt
+        omega
+      simp [hn]
+  simp only [Fintype.sum_sum_type, stoichiometry, Matrix.of_apply, sub_mul, neg_mul,
+    sum_sub_distrib, sum_neg_distrib, sel, step, sub_eq_add_neg]
+
+private theorem gain_succ_of_pos {n : ℕ} (h : 0 < n) : P.gain (n + 1) = P.k := by
+  cases n with
+  | zero => omega
+  | succ n => rfl
+
+open scoped Matrix
+
+/-- **Drift from stoichiometry.** At every physical coordinate, multiplying the jump matrix by
+its affine intensities gives the coordinate drift. This identity is polynomial in the count
+vector `x` and is valid also when evaluated at the stationary means.
+
+Sources: Filatova, Popović and Grima (2021), §2.2, Eqs. (1) and (3). -/
+theorem stoichiometry_drift (L : ℕ) (x : ℕ → ℝ) (i : Fin (L + 2)) :
+    (stoichiometry L *ᵥ P.intensity L x) i = P.drift L x i.val := by
+  change (∑ e, stoichiometry L i e * P.intensity L x e) = _
+  rw [stoich_sum]
+  by_cases h0 : i.val = 0
+  · simp [intensity, drift, h0, gain, loss]
+    ring
+  · have hp : 0 < i.val := Nat.pos_of_ne_zero h0
+    by_cases h : i.val ≤ L
+    · have h' : i.val + 1 < L + 2 := by omega
+      simp [intensity, drift, loss, h0, hp, h, h', P.gain_succ_of_pos hp]
+      ring
+    · have h' : ¬ i.val + 1 < L + 2 := by omega
+      simp [intensity, drift, loss, h0, hp, h, h']
+
+/-- **Noise from stoichiometry.** At any vector `x`, summing each jump's outer product
+weighted by its intensity gives the noise entries used by the quadratic generator. In matrix
+notation this is `S diag(f(x)) Sᵀ`; in particular it holds at the stationary mean vector.
+
+Sources: Filatova, Popović and Grima (2021), §2.2, Eqs. (5) and (7). -/
+theorem stoichiometry_noise (L : ℕ) (x : ℕ → ℝ) (i j : Fin (L + 2)) :
+    (stoichiometry L * Matrix.diagonal (P.intensity L x) * (stoichiometry L).transpose) i j =
+      P.noiseAt L x i.val j.val := by
+  rw [Matrix.mul_apply]
+  simp_rw [Matrix.mul_diagonal, Matrix.transpose_apply, mul_assoc]
+  rw [stoich_sum]
+  have g0 : P.gain 0 = 0 := rfl
+  have g2 (a : ℕ) : P.gain (a + 1 + 1) = P.k := rfl
+  rcases i with ⟨i, hi⟩
+  rcases j with ⟨j, hj⟩
+  cases i <;> cases j <;>
+    simp [intensity, stoichiometry, noiseAt, shot, loss, g0, g2, add_comm (a := P.k) (b := P.d)] <;>
+    split_ifs <;> first | omega | (simp_all [g0, g2]; ring)
+
 open scoped NNReal
 
 /-- **Constitutive promoter: a stationary product of Poisson laws.** With `L ≥ 1` segments and
@@ -593,7 +682,7 @@ theorem constitutive_product_law {L : ℕ} (hL : 0 < L) (hb : P.sb = 0) :
   have l (a : Fin (L + 1)) :
       (if a.val < L then P.d else P.dm) + (if a.val < L then P.k else 0) =
         P.loss L (a.val + 1) := by
-    by_cases h : a.val < L <;> simp [loss, h, Nat.succ_le_iff, add_comm]
+    by_cases h : a.val < L <;> simp [loss, h, add_comm]
   rw [row, l, hm]
   cases j using Fin.cases with
   | zero =>
@@ -602,7 +691,11 @@ theorem constitutive_product_law {L : ℕ} (hL : 0 < L) (hb : P.sb = 0) :
   | succ t =>
     have e (v : Fin (L + 1)) : v.val + 1 = t.succ.val ↔ v = t.castSucc := by simp [Fin.ext_iff]
     have f := P.feed_profile hL (t.val + 1) (by have := t.isLt; omega)
-    simpa [e, ite_mul, hm, gain] using f
+    have col : (∑ v : Fin (L + 1), (if v.val + 1 = t.succ.val then P.k else 0) * (m v : ℝ)) =
+        P.k * (m t.castSucc : ℝ) := by
+      simp only [e, ite_mul, zero_mul, Fintype.sum_ite_eq']
+    rw [col]
+    simpa [hm, gain] using f
 
 end Rates
 
