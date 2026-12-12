@@ -32,7 +32,7 @@ example : ∃ x ∈ Ioc (0 : ℝ) 1, IsMinOn (fun z : ℝ => z⁻¹) (Ioc 0 1) x
     rw [closure_Ioc zero_ne_one] at hz
     have hzero : z = 0 := by
       by_contra h
-      exact hz.2 ⟨lt_of_le_of_ne hz.1.1 h.symm, hz.1.2⟩
+      exact hz.2 ⟨lt_of_le_of_ne hz.1.1 (Ne.symm h), hz.1.2⟩
     subst z
     exact tendsto_inv_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.mpr
       ⟨hlim, .of_forall fun n => (hu n).1⟩)

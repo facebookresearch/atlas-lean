@@ -171,7 +171,8 @@ private theorem reverseLaw_rate (l : ConvenienceRate E) (hk : (l.equilibrium : �
     (reverseLaw l).rateAtLog y = l.rateAtLog y := by
   simp only [ConvenienceRate.rateAtLog, reverseLaw, NNReal.coe_inv]
   congr 1
-  field_simp [hk] <;> ring
+  field_simp [hk]
+  ring
 
 /-- **Convexity of enzyme cost in log concentrations.** For finitely many fixed signed fluxes
 and convenience kinetics at fixed external concentrations, the cost `∑ⱼ Vⱼ/fⱼ(exp y)` is convex
@@ -191,19 +192,20 @@ theorem convexOn_enzymeCost_convenience :
     let A' (j : R) := if flip j then reverseLaw (A j) else A j
     have heq (j : R) (y : E) : (A' j).rateAtLog y = (A j).rateAtLog y := by
       by_cases h : flip j
-      · simpa only [A', if_pos h] using reverseLaw_rate (A j) h.2 y
-      · simp only [A', if_neg h]
+      · simpa only [A', ite_eq_left h] using reverseLaw_rate (A j) h.2 y
+      · simp only [A', ite_eq_right h]
     have hor (j : R) (hj : V j ≠ 0) : 0 < V j / (A' j).scale := by
       have hp := (hx j hj).2
       rw [demand_eq] at hp
       rcases div_pos_iff.mp hp with ⟨h, _⟩ | ⟨h, hd⟩
       · have ht := (mul_pos_iff_of_pos_right (relativeDenom_pos _ _)).mp h
         have hh : ¬ flip j := fun hh => ht.not_gt hh.1
-        simpa only [A', if_neg hh] using ht
-      · have ht := (mul_neg_iff_of_pos_right (relativeDenom_pos _ _)).mp h
+        simpa only [A', ite_eq_right hh] using ht
+      · have ht : V j / (A j).scale < 0 := lt_of_not_ge fun hn =>
+          (not_lt_of_ge (mul_nonneg hn (relativeDenom_pos (A j) x).le)) h
         have hk : ((A j).equilibrium : ℝ) ≠ 0 := fun hz => by simp [hz] at hd
         have hh : flip j := ⟨ht, hk⟩
-        simp only [A', if_pos hh, reverseLaw]
+        simp only [A', ite_eq_left hh, reverseLaw]
         rw [← div_div, div_neg]
         exact div_pos (neg_pos.mpr ht) (lt_of_le_of_ne (A j).equilibrium.coe_nonneg hk.symm)
     simpa only [domain, heq] using convex_cost_oriented A' V hor
@@ -267,7 +269,7 @@ theorem exists_minimizer_enzymeCost {I : Type*} [Finite I] (f : (I → ℝ) → 
     (∃ x ∈ D, IsMinOn O D x) ∧ (StrictConvexOn ℝ (expVec ⁻¹' D) (O ∘ expVec) →
       ∃! x, x ∈ D ∧ IsMinOn O D x) := by
   intro D O expVec
-  letI := Fintype.ofFinite I
+  let _ := Fintype.ofFinite I
   have hc : ContinuousOn O D := by
     change ContinuousOn (fun x => ∑ j, V j / f x j) D
     apply continuousOn_finsetSum
