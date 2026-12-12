@@ -24,7 +24,8 @@ example : ∀ A : Matrix Unit (Fin 2) ℤ, (∀ i j, 0 ≤ A i j) →
     (∀ (_ : Unit) (j : Fin 2), j ≠ 0 → A () j = 0) → secondEntry A ≤ 0 := by
   apply (Matrix.forall_nonpos_of_nonneg_supported_iff (fun (_ : Unit) j => j = 0) secondEntry).2
   rintro ⟨⟩ j rfl
-  simp [secondEntry, Matrix.single_apply]
+  change (0 : ℤ) ≤ 0
+  exact le_rfl
 
 example : ¬ ∀ A : Matrix Unit (Fin 2) ℤ, (∀ i j, 0 ≤ A i j) → secondEntry A ≤ 0 := by
   intro h
@@ -32,4 +33,5 @@ example : ¬ ∀ A : Matrix Unit (Fin 2) ℤ, (∀ i j, 0 ≤ A i j) → secondE
     intro i j
     rw [Matrix.single_apply]
     split <;> simp)
-  simp [secondEntry] at h₁
+  change (1 : ℤ) ≤ 0 at h₁
+  exact (by decide : ¬ (1 : ℤ) ≤ 0) h₁

@@ -36,8 +36,8 @@ theorem forall_nonpos_of_nonneg_supported_iff {R I J : Type*} [Semiring R] [Part
     (P : I → J → Prop) (L : Matrix I J R →ₗ[R] R) :
     (∀ A : Matrix I J R, (∀ i j, 0 ≤ A i j) → (∀ i j, ¬ P i j → A i j = 0) → L A ≤ 0) ↔
       ∀ i j, P i j → L (single i j 1) ≤ 0 := by
-  letI := Fintype.ofFinite I
-  letI := Fintype.ofFinite J
+  let _ := Fintype.ofFinite I
+  let _ := Fintype.ofFinite J
   constructor
   · intro h i j hij
     apply h

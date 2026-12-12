@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -89,7 +90,7 @@ https://doi.org/10.1371/journal.pcbi.1007681. -/
 def IsRobustRateLyapunov {S J : Type*} [Fintype S] [Fintype J]
     (N : ReactionNetwork S J) (V : (J → ℝ) → ℝ) : Prop :=
   LocallyLipschitz V ∧ (∀ r, 0 ≤ V r) ∧ (∀ r, V r = 0 ↔ speciesCurrent N r = 0) ∧
-    ∀ r L, HasFDerivAt V L r → ∀ ρ : Matrix J S ℝ, (∀ j i, 0 ≤ ρ j i) →
+    ∀ r (L : (J → ℝ) →L[ℝ] ℝ), HasFDerivAt V L r → ∀ ρ : Matrix J S ℝ, (∀ j i, 0 ≤ ρ j i) →
       (∀ j i, ¬ 0 < N.src j i → ρ j i = 0) → L (ρ.mulVec (speciesCurrent N r)) ≤ 0
 
 /-- The common differential Lyapunov criterion on real rate space for a network with
@@ -102,7 +103,8 @@ def IsCommonRateLyapunov {S J : Type*} [Fintype J] [DecidableEq J]
     (N : ReactionNetwork S J) (V : (J → ℝ) → ℝ) : Prop :=
   LocallyLipschitz V ∧ (∀ r, 0 ≤ V r) ∧
     (∀ r, V r = 0 ↔ ∀ j i, 0 < N.src j i → rankOneVelocity N j i r = 0) ∧
-    ∀ r L, HasFDerivAt V L r → ∀ j i, 0 < N.src j i → L (rankOneVelocity N j i r) ≤ 0
+    ∀ r (L : (J → ℝ) →L[ℝ] ℝ), HasFDerivAt V L r →
+      ∀ j i, 0 < N.src j i → L (rankOneVelocity N j i r) ≤ 0
 
 private theorem rate_inequalities_iff {S J : Type*} [Fintype S] [Fintype J] [DecidableEq J]
     (N : ReactionNetwork S J) (r : J → ℝ) (L : (J → ℝ) →L[ℝ] ℝ) :
@@ -119,7 +121,8 @@ private theorem rate_inequalities_iff {S J : Type*} [Fintype S] [Fintype J] [Dec
     rfl
   have he := Matrix.forall_nonpos_of_nonneg_supported_iff (fun j i => 0 < N.src j i)
     (L.toLinearMap.comp T)
-  simpa only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, unit] using he
+  have apply_T (A : Matrix J S ℝ) : T A = A.mulVec (speciesCurrent N r) := rfl
+  simpa only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, unit, apply_T] using he
 
 /-- If each species in a finite network is a reactant of some reaction, a real-valued
 function of the real rate vector satisfies the robust differential criterion of Definition 1
@@ -139,7 +142,8 @@ theorem isRobustRateLyapunov_iff_isCommonRateLyapunov_of_coverage {S J : Type*} 
       (forall_rankOneVelocity_eq_zero_iff_of_coverage N hcov r).symm,
       fun r L hL => (rate_inequalities_iff N r L).mp (hd r L hL)⟩
   · rintro ⟨hlip, hpos, hz, hd⟩
-    exact ⟨hlip, hpos, fun r => (hz r).trans (forall_rankOneVelocity_eq_zero_iff_of_coverage N hcov r),
+    exact ⟨hlip, hpos, fun r => (hz r).trans
+      (forall_rankOneVelocity_eq_zero_iff_of_coverage N hcov r),
       fun r L hL => (rate_inequalities_iff N r L).mpr (hd r L hL)⟩
 
 private def network : ReactionNetwork (Fin 2) (Fin 2) where
@@ -177,6 +181,21 @@ private theorem velocity (r : Fin 2 → ℝ) : rankOneVelocity network 1 0 r 0 =
     rankOneVelocity network 1 0 r 1 = r 0 - r 1 := by
   simp [rankOneVelocity, current_zero]
 
+private theorem candidate_common : IsCommonRateLyapunov network candidate := by
+  refine ⟨regular, fun _ => sq_nonneg _, common_zero_set, ?_⟩
+  intro r L hL j i hij
+  obtain ⟨rfl, rfl⟩ := (pair_iff j i).mp hij
+  let P : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 0 - ContinuousLinearMap.proj 1
+  have hder : HasFDerivAt candidate (((2 : ℕ) • (P r) ^ (2 - 1 : ℕ)) • P) r :=
+    P.hasFDerivAt.pow 2
+  rw [← hL.fderiv, hder.fderiv]
+  change ((2 : ℕ) • (r 0 - r 1) ^ (2 - 1 : ℕ)) *
+    (rankOneVelocity network 1 0 r 0 - rankOneVelocity network 1 0 r 1) ≤ 0
+  rw [(velocity r).1, (velocity r).2]
+  calc
+    _ = -2 * (r 0 - r 1) ^ 2 := by ring
+    _ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by norm_num) (sq_nonneg _)
+
 private theorem along_generator {u v : ℝ → ℝ} {D : Set ℝ} {t : ℝ}
     (hu : HasDerivWithinAt u 0 D t) (hv : HasDerivWithinAt v (u t - v t) D t) :
     HasDerivWithinAt (fun s => (u s - v s) ^ 2) (-2 * (u t - v t) ^ 2) D t := by
@@ -203,23 +222,24 @@ Sources: Counterexample derived here for the zero sets in Definition 1 and Theor
 Al-Radhawi, Angeli and Sontag (2020), https://doi.org/10.1371/journal.pcbi.1007681. -/
 theorem exists_common_not_robust :
     ∃ (N : ReactionNetwork (Fin 2) (Fin 2)) (V : (Fin 2 → ℝ) → ℝ),
-      LocallyLipschitz V ∧ (∀ r, 0 ≤ V r) ∧
-      (∀ r, V r = 0 ↔ ∀ j i, 0 < N.src j i → rankOneVelocity N j i r = 0) ∧
+      IsCommonRateLyapunov N V ∧ ¬ IsRobustRateLyapunov N V ∧
       (∀ j i, 0 < N.src j i → ∀ (D : Set ℝ), Convex ℝ D → ∀ y : ℝ → Fin 2 → ℝ,
         (∀ t ∈ D, ∀ k, HasDerivWithinAt (fun s => y s k) (rankOneVelocity N j i (y t) k) D t) →
         AntitoneOn (V ∘ y) D) ∧
       ∃ r, (∀ j, 0 < r j) ∧ V r = 0 ∧ speciesCurrent N r ≠ 0 := by
-  refine ⟨network, candidate, regular, fun _ => sq_nonneg _, common_zero_set, ?_, ?_⟩
-  · intro j i hij D hD y hy
-    obtain ⟨rfl, rfl⟩ := (pair_iff j i).mp hij
-    apply antitone_along_generator (u := fun t => y t 0) (v := fun t => y t 1) hD
-    · intro t ht
-      simpa only [(velocity (y t)).1] using hy t ht 0
-    · intro t ht
-      simpa only [(velocity (y t)).2] using hy t ht 1
-  · refine ⟨fun _ => 1, fun _ => zero_lt_one, by simp [candidate], ?_⟩
+  have hz : candidate (fun _ => 1) = 0 := by simp [candidate]
+  have hne : speciesCurrent network (fun _ => 1) ≠ 0 := by
     intro h
     have he := congrFun h 1
     simp [current_one] at he
+  refine ⟨network, candidate, candidate_common, fun h => hne ((h.2.2.1 _).mp hz), ?_,
+    fun _ => 1, fun _ => zero_lt_one, hz, hne⟩
+  intro j i hij D hD y hy
+  obtain ⟨rfl, rfl⟩ := (pair_iff j i).mp hij
+  apply antitone_along_generator (u := fun t => y t 0) (v := fun t => y t 1) hD
+  · intro t ht
+    simpa only [(velocity (y t)).1] using hy t ht 0
+  · intro t ht
+    simpa only [(velocity (y t)).2] using hy t ht 1
 
 end Domains.Biology.SystemsBiology
