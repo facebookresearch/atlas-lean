@@ -59,12 +59,16 @@ noncomputable def hiddenBirthTerm (b d x : ℝ) : ℕ → ℝ → ℝ
       2 * b * noEvent b d s * extinctionProb b d (x + z - s) *
         hiddenBirthTerm b d x n (z - s)
 
-/-- Depth-`n` first-event density: `0` at depth `0`. At depth `n + 1`, a leaf contributes
-`noEvent b d t` plus hidden births integrated over `[0, t]`; a node at age `x` contributes
-`b * noEvent b d (t - x)` times both daughters' densities at `x`, plus hidden births
-integrated over `[0, t - x]` with extinction after `t - s`. At a visible bifurcation the
-two ordered daughters evolve independently; density is with respect to Lebesgue measure on
-visible bifurcation ages for a fixed planar topology. -/
+/-- Depth-`n` first-event density, by cases. `truncatedDensity b d 0 t T = 0`. On a leaf,
+`truncatedDensity b d (n+1) t .nil = noEvent b d t + ∫ s in [0, t],
+2 * b * noEvent b d s * extinctionProb b d (t - s) *
+truncatedDensity b d n (t - s) .nil`. On `.node x l r`,
+`truncatedDensity b d (n+1) t (.node x l r)` equals
+`b * noEvent b d (t - x) * truncatedDensity b d n x l * truncatedDensity b d n x r +
+∫ s in [0, t - x], 2 * b * noEvent b d s * extinctionProb b d (t - s) *
+truncatedDensity b d n (t - s) (.node x l r)`, with both daughters' densities at depth `n`.
+Density is with respect to Lebesgue measure on visible bifurcation ages for a fixed
+planar topology. -/
 noncomputable def truncatedDensity (b d : ℝ) : ℕ → ℝ → BinaryTree ℝ → ℝ
   | 0, _, _ => 0
   | n + 1, t, .nil => noEvent b d t +
@@ -136,8 +140,9 @@ positive and smaller than their parent ages; thus branch lengths and pendant end
 compatible with a common present. The planar first-event density and Eq. (19)'s factorial
 normalization are specified independently of the product formula.
 
-The sums over hidden extinct side branches equal the stated closed forms, which have value
-one at zero and satisfy Eqs. (20) and (22). For the three-tip example with the incoming root
+The closed forms equal the hidden-birth series sums (the iterates of the first-event
+integrals in Eqs. (20) and (22)), take value one at zero, and satisfy the ODEs (21)
+and (23). For the three-tip example with the incoming root
 edge ignored, only one speciation factor remains; conditioning both root daughters to survive
 recovers the independently specified Nee et al. (1994b), Eq. (20), likelihood
 `2 * b * (b-d)^4 * exp ((d-b)*(x₁+2*x₂)) /
