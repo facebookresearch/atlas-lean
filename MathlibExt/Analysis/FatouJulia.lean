@@ -599,11 +599,8 @@ private lemma exists_sqrt_on_Dom {c : ℂ} {R : ℝ} (hR : escR c < R) {N : ℕ}
       have hlt : ‖(q - p) / (z - p)‖ < 1 := by
         rw [norm_div, div_lt_one (norm_pos_iff.2 (hzp z hz))]
         exact hq z hz
-      rw [heq, Complex.mem_slitPlane_iff]
-      left
-      have := Complex.abs_re_le_norm ((q - p) / (z - p))
-      simp only [Complex.sub_re, Complex.one_re]
-      linarith [le_abs_self ((q - p) / (z - p)).re]
+      rw [heq, sub_eq_add_neg]
+      exact Complex.mem_slitPlane_of_norm_lt_one (by rwa [norm_neg])
     refine ⟨fun z => σ z * ((z - q) / (z - p)) ^ (2⁻¹ : ℂ), ?_, ?_⟩
     · intro z hz
       have h1 : DifferentiableAt ℂ (fun z : ℂ => (z - q) / (z - p)) z :=
@@ -625,11 +622,8 @@ private lemma exists_sqrt_on_Dom {c : ℂ} {R : ℝ} (hR : escR c < R) {N : ℕ}
       have hlt : ‖z / b‖ < 1 := by
         rw [norm_div, hbnorm, div_lt_one (by linarith)]
         linarith
-      rw [Complex.mem_slitPlane_iff]
-      left
-      have := Complex.abs_re_le_norm (z / b)
-      simp only [Complex.sub_re, Complex.one_re]
-      linarith [le_abs_self (z / b).re]
+      rw [sub_eq_add_neg]
+      exact Complex.mem_slitPlane_of_norm_lt_one (by rwa [norm_neg])
     refine ⟨fun z => (-b) ^ (2⁻¹ : ℂ) * (1 - z / b) ^ (2⁻¹ : ℂ), ?_, ?_⟩
     · intro z hz
       have h1 : DifferentiableAt ℂ (fun z : ℂ => 1 - z / b) z := by fun_prop

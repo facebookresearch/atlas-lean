@@ -140,22 +140,27 @@ noncomputable def nextMatrix (A : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ
   ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) •
     (A - (2 / ((n : ℝ) + 1)) • vecMulVec (cutDirection A c) (cutDirection A c))
 
+/-- For positive definite `A`, `A⁻¹ b = c / √(cᵀ A c)` where
+`b = A c / √(cᵀ A c)` is the cut direction. -/
+private theorem inv_mulVec_cutDirection {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
+    (c : Fin n → ℝ) : A⁻¹ *ᵥ cutDirection A c = (Real.sqrt (c ⬝ᵥ (A *ᵥ c)))⁻¹ • c := by
+  let : Invertible A := hA.isUnit.invertible
+  apply Matrix.inv_mulVec_eq_vec
+  rw [cutDirection, mulVec_smul]
+
+/-- For every `A` and `c`, `cᵀ b = √(cᵀ A c)` where `b = A c / √(cᵀ A c)` is the cut direction. -/
+private theorem dotProduct_cutDirection (A : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ) :
+    c ⬝ᵥ cutDirection A c = Real.sqrt (c ⬝ᵥ (A *ᵥ c)) := by
+  rw [cutDirection, dotProduct_smul, smul_eq_mul, inv_mul_eq_div, Real.div_sqrt]
+
 /-- **The cut direction has unit `A⁻¹`-norm.** For positive definite `A` and `c ≠ 0`,
 `bᵀ A⁻¹ b = 1` where `b = A c / √(cᵀ A c)`. -/
 theorem cutDirection_inv_norm {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin n → ℝ}
     (hc : c ≠ 0) : cutDirection A c ⬝ᵥ (A⁻¹ *ᵥ cutDirection A c) = 1 := by
   have hpos : 0 < c ⬝ᵥ (A *ᵥ c) := by simpa using hA.dotProduct_mulVec_pos hc
-  have hunit : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
-  have hAc : A⁻¹ *ᵥ (A *ᵥ c) = c := by
-    rw [mulVec_mulVec, nonsing_inv_mul A hunit, one_mulVec]
-  unfold cutDirection
-  rw [mulVec_smul, hAc, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-  have e : (A *ᵥ c) ⬝ᵥ c = c ⬝ᵥ (A *ᵥ c) := dotProduct_comm _ _
-  rw [e]
-  have hs := Real.sq_sqrt hpos.le
-  have hs0 : Real.sqrt (c ⬝ᵥ (A *ᵥ c)) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
-  field_simp
-  linarith [hs]
+  rw [inv_mulVec_cutDirection hA, dotProduct_smul, dotProduct_comm (cutDirection A c) c,
+    dotProduct_cutDirection, smul_eq_mul]
+  exact inv_mul_cancel₀ (Real.sqrt_pos.mpr hpos).ne'
 
 /-- **Determinant after a central-cut step.** For positive definite `A` and `c ≠ 0`,
 `det A' = (n² / (n² - 1))ⁿ · (n - 1) / (n + 1) · det A`, by the matrix determinant lemma
@@ -246,11 +251,8 @@ theorem nextMatrix_inv {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin
   have hss : s ^ 2 = c ⬝ᵥ (A *ᵥ c) := Real.sq_sqrt hpos.le
   have hx : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hb : cutDirection A c = s⁻¹ • (A *ᵥ c) := rfl
-  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := by
-    rw [hb, mulVec_smul, mulVec_mulVec, nonsing_inv_mul A hunit, one_mulVec]
-  have hbc : cutDirection A c ⬝ᵥ c = s := by
-    rw [hb, smul_dotProduct, smul_eq_mul, dotProduct_comm, ← hss]
-    field_simp
+  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := inv_mulVec_cutDirection hA c
+  have hbc : cutDirection A c ⬝ᵥ c = s := by rw [dotProduct_comm, dotProduct_cutDirection]
   have hAc : A *ᵥ c = s • cutDirection A c := by
     rw [hb, smul_smul, mul_inv_cancel₀ hs0.ne', one_smul]
   set b := cutDirection A c
@@ -304,18 +306,13 @@ theorem halfEllipsoid_subset_nextEllipsoid (hn : 2 ≤ n) {A : Matrix (Fin n) (F
   simp only [ellipsoid, Set.mem_ofPred_eq] at hx hcx ⊢
   rw [nextMatrix_inv hA hc hn]
   have hpos : 0 < c ⬝ᵥ (A *ᵥ c) := by simpa using hA.dotProduct_mulVec_pos hc
-  have hunit : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
   set s := Real.sqrt (c ⬝ᵥ (A *ᵥ c)) with hs
   have hs0 : 0 < s := Real.sqrt_pos.mpr hpos
   have hss : s ^ 2 = c ⬝ᵥ (A *ᵥ c) := Real.sq_sqrt hpos.le
   have hN : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hbb := cutDirection_inv_norm hA hc
-  have hb : cutDirection A c = s⁻¹ • (A *ᵥ c) := rfl
-  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := by
-    rw [hb, mulVec_smul, mulVec_mulVec, nonsing_inv_mul A hunit, one_mulVec]
-  have hcb : c ⬝ᵥ cutDirection A c = s := by
-    rw [hb, dotProduct_smul, smul_eq_mul, ← hss]
-    field_simp
+  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := inv_mulVec_cutDirection hA c
+  have hcb : c ⬝ᵥ cutDirection A c = s := dotProduct_cutDirection A c
   have hxa : x - nextCenter a A c = (x - a) + ((n : ℝ) + 1)⁻¹ • cutDirection A c := by
     unfold nextCenter
     abel
