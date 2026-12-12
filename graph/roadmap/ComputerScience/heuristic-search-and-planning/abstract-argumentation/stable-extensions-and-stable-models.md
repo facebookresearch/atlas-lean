@@ -24,14 +24,14 @@ Here the well-founded model is the least fixed point of $W_P(I)=\neg\,\mathrm{GU
 ## Depends on
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Stable extensions are preferred extensions](stable-extensions-are-preferred-extensions.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
 - [Stable models of disjunctive programs with function symbols](../../databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/stable-models-of-disjunctive-programs.md)
 
 ## Proof depends on
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Stable extensions are preferred extensions](stable-extensions-are-preferred-extensions.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
 - [Stable models of disjunctive programs with function symbols](../../databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/stable-models-of-disjunctive-programs.md)
 
