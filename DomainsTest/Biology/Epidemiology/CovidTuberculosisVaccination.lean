@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.CovidTuberculosisVaccination
-import WantedExt.Biology.Epidemiology.CovidTuberculosisVaccinationWanted
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
 
