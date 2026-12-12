@@ -67,7 +67,8 @@ real number, with an infinite mass read as `0`. No measurability of the event is
 for a non-measurable event this is the value of the outer measure.
 
 Source: Ryan, Carlson, Mordecai, Johnson, PLOS Negl. Trop. Dis. 13 (2019) e0007213, Methods,
-"The temperature dependent R0 Model", fourth paragraph (`Prob(R0 > 0)` at each temperature),
+"The temperature dependent R0 Model", the paragraph beginning "Once we obtained our posterior
+samples" (`Prob(R0 > 0)` at each temperature),
 https://doi.org/10.1371/journal.pntd.0007213. -/
 noncomputable def posteriorPositiveProb (P : Measure Ω) (R : ℝ → Ω → ℝ) (T : ℝ) : ℝ :=
   P.real {ω | 0 < R T ω}
@@ -75,13 +76,13 @@ noncomputable def posteriorPositiveProb (P : Measure Ω) (R : ℝ → Ω → ℝ
 /-- The suitability set `𝒯_α = {T | Pr(R₀(T) > 0 | data) ≥ α}` of temperatures at which the
 posterior probability `posteriorPositiveProb P R T` of nonzero transmission potential is at
 least `α`. The definition is made for every real `α` and every measure `P`; the source uses
-the level `α = 0.975`. For every measure, `α ≤ 0` gives every temperature, and for a
-probability measure, `α > 1` gives none (derived here).
+the level `α = 0.975`. For levels outside `(0, 1]` see `suitabilitySet_eq_univ_of_nonpos`
+and `suitabilitySet_eq_empty_of_one_lt`.
 
 Source: Ryan, Carlson, Mordecai, Johnson, PLOS Negl. Trop. Dis. 13 (2019) e0007213, Methods,
-"The temperature dependent R0 Model", fourth paragraph (the cutoff `Prob(R0 > 0) = α`, with
-`α = 0.975`), and Fig 2 caption ("greater or equal to 97.5%"),
-https://doi.org/10.1371/journal.pntd.0007213. -/
+"The temperature dependent R0 Model", the paragraph beginning "Once we obtained our posterior
+samples" (the cutoff `Prob(R0 > 0) = α`, with `α = 0.975`), and Fig 2 caption
+("greater or equal to 97.5%"), https://doi.org/10.1371/journal.pntd.0007213. -/
 def suitabilitySet (P : Measure Ω) (R : ℝ → Ω → ℝ) (α : ℝ) : Set ℝ :=
   {T | α ≤ posteriorPositiveProb P R T}
 
@@ -114,6 +115,25 @@ theorem posteriorPositiveProb_traits (P : Measure Ω)
     (fun _ hT => hT ▸ hc ω) (fun _ hT => hT ▸ hμ ω) (fun _ hT => hT ▸ hPDR ω)
     (fun _ hT => hT ▸ hEFD ω) (fun _ hT => hT ▸ hpEA ω) (fun _ hT => hT ▸ hMDR ω)).2.2.2 T rfl
   exact h
+
+/-- For every measure `P`, the level `α ≤ 0` is reached at every temperature: the suitability
+set is all of `ℝ`.
+
+Source: derived here. -/
+theorem suitabilitySet_eq_univ_of_nonpos (P : Measure Ω) (R : ℝ → Ω → ℝ) {α : ℝ}
+    (hα : α ≤ 0) : suitabilitySet P R α = univ := by
+  refine Set.eq_univ_iff_forall.mpr fun T => ?_
+  exact le_trans hα measureReal_nonneg
+
+/-- For a probability measure `P`, the level `α > 1` is reached at no temperature: the
+suitability set is empty.
+
+Source: derived here. -/
+theorem suitabilitySet_eq_empty_of_one_lt (P : Measure Ω) [IsProbabilityMeasure P]
+    (R : ℝ → Ω → ℝ) {α : ℝ} (hα : 1 < α) : suitabilitySet P R α = ∅ := by
+  refine Set.eq_empty_iff_forall_notMem.mpr fun T hT => ?_
+  have h : α ≤ 1 := le_trans hT measureReal_le_one
+  exact absurd hα (not_lt.mpr h)
 
 /-- For a probability measure, the posterior probability of positivity lies in `[0, 1]`.
 
@@ -167,8 +187,8 @@ theorem suitabilitySet_eq_Icc (P : Measure Ω) (R : ℝ → Ω → ℝ)
     (husc : UpperSemicontinuous (posteriorPositiveProb P R)) (α : ℝ)
     (hne : (suitabilitySet P R α).Nonempty) (hlo : BddBelow (suitabilitySet P R α))
     (hhi : BddAbove (suitabilitySet P R α)) :
-    suitabilitySet P R α = Icc (sInf (suitabilitySet P R α)) (sSup (suitabilitySet P R α)) := by
-  exact eq_Icc_csInf_csSup_of_connected_bdd_closed
+    suitabilitySet P R α = Icc (sInf (suitabilitySet P R α)) (sSup (suitabilitySet P R α)) :=
+  eq_Icc_csInf_csSup_of_connected_bdd_closed
     ⟨hne, (ordConnected_suitabilitySet P R hq α).isPreconnected⟩ hlo hhi
     (husc.isClosed_preimage α)
 

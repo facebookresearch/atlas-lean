@@ -14,7 +14,9 @@ import Domains.Biology.Epidemiology.PosteriorThermalSuitabilityWindow
 
 * One-draw posterior (a point mass on the curve that is positive exactly on `[0, 1]`): the
   posterior probability is `1` on `[0, 1]` and `0` elsewhere; the suitability set is `[0, 1]`
-  for every `α ∈ (0, 1]`, all of `ℝ` for `α ≤ 0` and empty for `α > 1`; the interval theorems
+  for every `α ∈ (0, 1]`, all of `ℝ` for `α ≤ 0` and empty for `α > 1` (the lemmas
+  `suitabilitySet_eq_univ_of_nonpos` and `suitabilitySet_eq_empty_of_one_lt`, also checked at a
+  negative level and, for the two-draw posterior below, at `α = 3/2`); the interval theorems
   apply and the exposure counts the months with mean temperature in `[0, 1]`.
 * Two equally weighted draws, positive on the disjoint intervals `[0, 1]` and `[2, 3]`: the
   posterior probability is `1/2` on both, and `𝒯_{1/2}` contains `1` and `2` but not `3/2`, so
@@ -37,6 +39,8 @@ noncomputable def R1 : ℝ → Unit → ℝ := fun T _ => if T ∈ Icc (0 : ℝ)
 /-- The posterior is a point mass. -/
 noncomputable abbrev P1 : Measure Unit := Measure.dirac ()
 
+instance : IsProbabilityMeasure P1 := ⟨Measure.dirac_apply_of_mem (mem_univ ())⟩
+
 theorem prob1 (T : ℝ) : posteriorPositiveProb P1 R1 T = (Icc (0 : ℝ) 1).indicator 1 T := by
   unfold posteriorPositiveProb R1
   by_cases h : T ∈ Icc (0 : ℝ) 1
@@ -53,21 +57,14 @@ theorem suit1 {α : ℝ} (h0 : 0 < α) (h1 : α ≤ 1) : suitabilitySet P1 R1 α
 /-- The interior case of the threshold: `𝒯_α = [0, 1]` for `α = 1/2`. -/
 example : suitabilitySet P1 R1 (1 / 2) = Icc 0 1 := suit1 (by norm_num) (by norm_num)
 
-/-- `α ≤ 0` gives every temperature. -/
-example : suitabilitySet P1 R1 0 = univ := by
-  ext T
-  simp only [suitabilitySet, mem_ofPred_eq, prob1, mem_univ, iff_true]
-  exact Set.indicator_nonneg (fun _ _ => zero_le_one) T
+/-- `α ≤ 0` gives every temperature, at `α = 0` and at a negative level. -/
+example : suitabilitySet P1 R1 0 = univ := suitabilitySet_eq_univ_of_nonpos P1 R1 le_rfl
 
-/-- `α > 1` gives no temperature. -/
-example : suitabilitySet P1 R1 2 = ∅ := by
-  refine Set.eq_empty_iff_forall_notMem.mpr fun T hT => ?_
-  have h : (2 : ℝ) ≤ (Icc (0 : ℝ) 1).indicator 1 T := by
-    simpa only [suitabilitySet, mem_ofPred_eq, prob1] using hT
-  have h2 := Set.indicator_le_self' (s := Icc (0 : ℝ) 1) (f := (1 : ℝ → ℝ))
-    (fun _ _ => zero_le_one) T
-  simp only [Pi.one_apply] at h2
-  linarith
+example : suitabilitySet P1 R1 (-1 / 2) = univ :=
+  suitabilitySet_eq_univ_of_nonpos P1 R1 (by norm_num)
+
+/-- `α > 1` gives no temperature for the probability measure `P1`. -/
+example : suitabilitySet P1 R1 2 = ∅ := suitabilitySet_eq_empty_of_one_lt P1 R1 (by norm_num)
 
 /-- Nestedness on the instance: `𝒯_1 ⊆ 𝒯_{1/2}`. -/
 example : suitabilitySet P1 R1 1 ⊆ suitabilitySet P1 R1 (1 / 2) :=
@@ -121,11 +118,13 @@ example : exposure (suitabilitySet P1 R1 (1 / 2)) (fun m : Fin 12 => (m : ℝ)) 
 /-- Exposure for `α ≤ 0` is all twelve months, and for `α > 1` it is `0`. -/
 example : exposure (suitabilitySet P1 R1 0) (fun m : Fin 12 => (m : ℝ)) = 12 := by
   classical
-  have : suitabilitySet P1 R1 0 = univ := by
-    ext T
-    simp only [suitabilitySet, mem_ofPred_eq, prob1, mem_univ, iff_true]
-    exact Set.indicator_nonneg (fun _ _ => zero_le_one) T
-  rw [this]
+  rw [suitabilitySet_eq_univ_of_nonpos P1 R1 le_rfl]
+  unfold exposure
+  simp
+
+example : exposure (suitabilitySet P1 R1 2) (fun m : Fin 12 => (m : ℝ)) = 0 := by
+  classical
+  rw [suitabilitySet_eq_empty_of_one_lt P1 R1 (by norm_num)]
   unfold exposure
   simp
 
@@ -175,7 +174,7 @@ noncomputable def R2 : ℝ → Bool → ℝ := fun T b =>
 noncomputable abbrev P2 : Measure Bool :=
   (2 : ENNReal)⁻¹ • (Measure.dirac true + Measure.dirac false)
 
-theorem P2_prob : IsProbabilityMeasure P2 :=
+instance P2_prob : IsProbabilityMeasure P2 :=
   ⟨by simp [← two_mul, ENNReal.mul_inv_cancel]⟩
 
 theorem P2_single (b : Bool) : P2.real {b} = 1 / 2 := by
@@ -218,6 +217,11 @@ theorem not_ordConnected2 : ¬ (suitabilitySet P2 R2 (1 / 2)).OrdConnected := by
   have : (1 / 2 : ℝ) ≤ posteriorPositiveProb P2 R2 (3 / 2) := h3
   rw [hz] at this
   norm_num at this
+
+/-- At a level above `1` the two-draw posterior, a probability measure, has no suitable
+temperature. -/
+example : suitabilitySet P2 R2 (3 / 2) = ∅ := by
+  exact suitabilitySet_eq_empty_of_one_lt P2 R2 (by norm_num)
 
 /-- Hence the posterior probability curve is not quasi-concave, so the unimodality of each
 draw does not give an interval. -/
