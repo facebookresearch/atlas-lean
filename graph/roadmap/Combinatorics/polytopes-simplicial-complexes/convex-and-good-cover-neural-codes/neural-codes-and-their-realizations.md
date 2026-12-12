@@ -1,6 +1,6 @@
 # Neural codes
 
-For $n\in\mathbb N$, a **neural code** on $n$ neurons is an arbitrary set
+For $n\in\mathbb N$, let $[n]$ be a set of $n$ neuron labels. A **neural code** on these labels is an arbitrary set
 
 $$
 \mathcal C\subseteq 2^{[n]}.
@@ -10,7 +10,7 @@ Its members are called codewords. A codeword $\sigma\in\mathcal C$ is maximal wh
 
 ## Remarks
 
-The source's claims beyond the statement above. A family of subsets of a Euclidean stimulus space realizes a neural code when its exact membership regions are precisely the codewords; see the [pointwise realization criterion](realizes-iff.md). Every neural code has an [open realization](exists-open-realization.md) in every positive Euclidean dimension.
+The source's claims beyond the statement above. [Realization of a neural code](realizes.md) is the source's Definition 2.1(2), while its Remark 2.2 gives the [pointwise realization criterion](realizes-iff.md). The source then states, “Every neural code can be realized by open sets” (p. 46); the [open-realization theorem](exists-open-realization.md) gives the stronger Lean form in every positive Euclidean dimension.
 
 ## Sources
 

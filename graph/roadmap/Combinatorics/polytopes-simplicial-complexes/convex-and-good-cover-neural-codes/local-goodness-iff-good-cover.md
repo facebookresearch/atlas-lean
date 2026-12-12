@@ -1,6 +1,6 @@
 # Local goodness is equivalent to having a good cover
 
-A neural code $\mathcal C$ on finitely many neurons is locally good if and only if some family of open sets in a Euclidean space realizes $\mathcal C$ and every nonempty intersection of one or more of those sets is contractible. The empty codeword records a point of the stimulus space outside all the sets; it does not require the whole stimulus space to be contractible.
+A neural code $\mathcal C$ on finitely many neurons is locally good if and only if some family of open sets in a Euclidean space [realizes](realizes.md) $\mathcal C$ and every nonempty intersection of one or more of those sets is contractible. The empty codeword records a point of the stimulus space outside all the sets; it does not require the whole stimulus space to be contractible.
 
 ## Proof sketch
 
@@ -10,7 +10,8 @@ Conversely, Chen, Frick and Shiu take the relative interior of each nonempty cod
 
 ## Depends on
 
-- [Neural codes and their realizations](neural-codes-and-their-realizations.md)
+- [Neural codes](neural-codes-and-their-realizations.md)
+- [Realization of a neural code](realizes.md)
 - [Locally good neural codes](locally-good-codes.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-codes.md)
 

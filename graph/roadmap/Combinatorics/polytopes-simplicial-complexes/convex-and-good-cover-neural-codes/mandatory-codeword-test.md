@@ -9,7 +9,7 @@ A nonempty face is mandatory precisely when its link is not contractible. Why do
 ## Depends on
 
 - [Locally good neural codes](locally-good-codes.md)
-- [Neural codes and their realizations](neural-codes-and-their-realizations.md)
+- [Neural codes](neural-codes-and-their-realizations.md)
 - [Link](../rational-homology-of-simplicial-complexes/link.md)
 - [Contractible space](../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
 

@@ -13,5 +13,6 @@ Neural codes realized by convex or contractible open sets, local obstructions in
 - [Contractibility is undecidable in dimension four](contractibility-in-dimension-four.md)
 - [Good-cover recognition is undecidable for 6-sparse codes](six-sparse-good-cover-undecidability.md)
 - [Good-cover recognition is decidable for 3-sparse codes](three-sparse-good-cover-decidability.md)
+- [Realization of a neural code](realizes.md)
 - [Pointwise criterion for a realization](realizes-iff.md)
 - [Open realizations of neural codes](exists-open-realization.md)
