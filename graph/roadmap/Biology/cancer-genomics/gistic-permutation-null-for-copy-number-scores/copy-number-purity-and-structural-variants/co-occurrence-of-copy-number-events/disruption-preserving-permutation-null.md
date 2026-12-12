@@ -1,16 +1,22 @@
 # Disruption-preserving permutation null for co-occurrence of copy-number events
 
-Let a cohort of $m$ samples be indexed by $j$, each sample carrying, for every chromosome, a copy-number profile. A null distribution for the co-occurrence of two recurrent events is obtained by permuting, independently for each chromosome, the assignment of that chromosome's profile to samples within a lineage, keeping genomic position and lineage fixed. This breaks dependence between events on different chromosomes while preserving each event's marginal frequency.
+For two markers on different chromosomes and two event kinds, the disruption-preserving permutation null is the law of the number of samples that carry both events after an annealed run of within-lineage chromosome swaps. Each swap is accepted with a probability that penalizes changes in the per-sample amplification and deletion burdens.
 
-Such a permutation does not preserve how disrupted an individual genome is: a sample that carries many alterations genome-wide produces apparent co-occurrence of any two events. To hold that fixed, let $A_j^0$ and $D_j^0$ be the numbers of amplified and deleted markers in sample $j$ before permutation, and $A_j^t, D_j^t$ the corresponding numbers after $t$ swap steps. Define the mismatch functional
+**Data.** A cohort has a finite set of samples $j$, each with a lineage and a sub-lineage, and a finite set of markers, each on a chromosome. The observed table $x$ gives, for every sample and marker, an [event call](../../event.md): amplification, deletion, or none. An [assignment](../../assignment.md) $\sigma$ chooses, for each chromosome $c$, a permutation $\sigma_c$ of the samples that maps every sample to a sample of the same lineage. The [reassigned table](../../reassign.md) gives sample $j$ at marker $m$ the call $x(\sigma_{c(m)}(j), m)$, where $c(m)$ is the chromosome of $m$. It moves whole chromosome profiles between samples and keeps the markers fixed, so it [preserves each marker's event counts within each lineage](../../marginal-reassign.md).
 
-$$E_{\mathrm{tot}}(t+1) = T_{\mathrm{amp}} \sum_{j} \frac{A_j^{t+1} - A_j^{0}}{A_j^{0} + 1} \;+\; T_{\mathrm{del}} \sum_{j} \frac{D_j^{t+1} - D_j^{0}}{D_j^{0} + 1},$$
+**Mismatch.** Let $A_j$ and $D_j$ be the numbers of amplified and deleted markers of sample $j$ in the observed table ([burdens](../../burden.md)), and $A'_j, D'_j$ those of a proposed table. For temperature factors $T = (T_{\mathrm{amp}}, T_{\mathrm{del}})$ with $T_{\mathrm{amp}}, T_{\mathrm{del}} > 0$ ([temperatures](../../temperatures.md)), the [mismatch](../../mismatch.md) of the proposed table is
 
-where $T_{\mathrm{amp}}, T_{\mathrm{del}} > 0$ are temperature factors increased slowly along the run and the additive $1$ in each denominator keeps the terms finite for samples with no events. Starting from a within-lineage permutation, one step picks a chromosome at random and swaps it between two randomly chosen samples of the same lineage, accepting the step with probability $1 - E_{\mathrm{tot}}$, so that configurations whose per-sample amplification and deletion burdens stay near their observed values are retained. The resulting ensemble is a permutation null conditioned on both the per-locus event frequencies and, approximately, the per-sample burden $(A_j^0, D_j^0)$.
+$$E_{\mathrm{tot}} = T_{\mathrm{amp}} \sum_{j} \frac{A'_j - A_j}{A_j + 1} \;+\; T_{\mathrm{del}} \sum_{j} \frac{D'_j - D_j}{D_j + 1},$$
 
-## Depends on
+with signed differences ([burden change](../../burden-change.md)). The reference burdens are always those of the observed table, and the additive $1$ in each denominator keeps the terms finite for samples with no events.
 
-- [Permutation null for copy-number scores](../../permutation-null.md)
+**Run.** The run starts from the [initial law](../../initial-law.md): each chromosome's permutation is drawn independently and uniformly among the permutations that preserve (lineage, sub-lineage). It then runs through a finite list of temperatures, nondecreasing in each component. At each step it draws a uniform chromosome $c$ and an independent uniform ordered pair $(a, b)$ of distinct samples of the same lineage ([sample pairs](../../sample-pair.md), [uniform draws](../../uniform-draw.md)). It proposes [swapping](../../swap-on.md) the labels $a$ and $b$ on chromosome $c$, and accepts the proposal with probability $\max(0, \min(1, 1 - E_{\mathrm{tot}}))$ ([acceptance probability](../../acceptance-probability.md)), where $E_{\mathrm{tot}}$ is the mismatch of the proposed reassigned table; otherwise it keeps the current assignment ([swap step](../../swap-step.md)). If there is no chromosome or no eligible pair, the step leaves the assignment unchanged. This gives the [law of the assignment](../../assignment-law.md) after the schedule.
+
+**The null.** For markers $m, n$ on distinct chromosomes and event kinds $k, q$, the *disruption-preserving permutation null* is the law, under the assignment law after the schedule, of the number of samples whose reassigned table has call $k$ at $m$ and call $q$ at $n$ ([co-occurrences](../../cooccurrences.md)).
+
+## Remarks
+
+The burdens enter only through the acceptance probability, which equals $1 - E_{\mathrm{tot}}$ whenever that number lies in $[0, 1]$; the null does not condition on the burdens matching exactly. The [mismatch is zero when the proposed burdens equal the observed ones](../../mismatch-of-burden-eq.md). With a single sub-lineage the initial permutations are uniform within lineages.
 
 ## Expansion
 
