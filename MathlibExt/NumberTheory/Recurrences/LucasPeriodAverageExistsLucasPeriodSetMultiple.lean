@@ -297,6 +297,7 @@ private theorem separated_multiple (params : LucasSequenceParams) (n : ℕ) (a :
   have h := hs p hp hpx
   omega
 
+set_option linter.unusedVariables false in
 /-- **Least multiples in $S(U)$ for nondegenerate $U(P, Q)$.** Let $P$ and $Q \ne 0$ be integers
 forming a nondegenerate Lucas pair, and let $U$ be the Lucas sequence given by $U_0 = 0$,
 $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$. Let $S(U)$ be the set of positive integers $n$
@@ -348,7 +349,6 @@ public theorem exists_lucasPeriodSet_multiple (params : LucasSequenceParams)
       ∀ n c : ℕ, 0 < n → IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
         lucasAllAveragesIntegral params c)
     := by
-  have _ := hnd
   refine ⟨⟨⟨one_dvd _, one_mem params⟩, fun x hx => hx.2.1⟩, ?_, ?_, ?_⟩
   · rintro ⟨hq1, hqneg1, hq5⟩
     have hqAbs : params.q.natAbs ≠ 1 := by
