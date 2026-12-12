@@ -29,7 +29,8 @@ an `Exp(n)` time, runs the stopped pair for time `1/n` from the current frequenc
 mass reset to `z`, and jumps to the resulting frequency. Its limit as `n → ∞` is the
 frequency process with generator `freqGenerator`, which for polynomial interaction terms is
 moment dual to a block-counting chain, and which converges as `z → ∞` to a deterministic
-ODE.
+ODE. Existence and uniqueness are stated in martingale-problem form; the Feller property of
+the page's item 1 is not stated here.
 
 ## Main definitions
 
@@ -37,9 +38,10 @@ ODE.
   assumptions.
 * `pairGenerator`, `IsPairSolution`, `cullTime`, `IsCullKernel`: the two-type process, the
   culling time and the jump kernel of the culling chain.
-* `diffusionCoeff`, `freqGenerator`, `IsCulledFrequency`: the frequency diffusion
-  coefficient `2r(1-r)[(1-r)c₁ + r c₂]/z`, the generator of the frozen-mass frequency
-  process, and the martingale problem for it.
+* `diffusionCoeff`, `selectionDrift`, `interactionDrift`, `freqGenerator`,
+  `IsCulledFrequency`: the frequency diffusion coefficient
+  `2r(1-r)[(1-r)c₁ + r c₂]/z`, the two drifts, the generator of the frozen-mass frequency
+  process of Proposition 3.3, and the martingale problem for it.
 * `IsPolynomialInteraction`, `theta`: the polynomial interaction terms of the duality and the
   source's coefficient `θ_k`.
 * `lam`, `lamI`, `gam`, `varthetaMu`, `varthetaNu`, `blockRate`: the integrals of the
@@ -62,7 +64,7 @@ are stated in
 * I. Nuñez and J. L. Pérez, "The Frequency Process in a Non-neutral Two-Type Continuous-State
   Branching Process with Competition and Its Genealogy", in *XIV Symposium on Probability and
   Stochastic Processes*, Progress in Probability, Springer (2025), 241–275,
-  <https://doi.org/10.1007/978-3-031-96118-2_11>; numbering of the preprint arXiv:2406.04255v1,
+  <https://doi.org/10.1007/978-3-031-96118-2_11>; numbering of arXiv:2406.04255v1,
   <https://arxiv.org/abs/2406.04255v1>: Section 3 (Propositions 3.1–3.3 and Theorem 3.1),
   Section 4 (Theorem 4.1) and Section 5 (Theorem 5.1).
 -/
@@ -79,7 +81,8 @@ namespace Domains.Biology.PopulationGenetics.CulledFrequencyTwoType
 `i`), the Gaussian branching coefficients `c₁`, `c₂`, the reproduction measures `μ₁`, `μ₂` and
 the immigration measure `ν` on `[0,∞)² \ {0}`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 2 (the model of Ma). -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 2 (the model of Ma). -/
 structure Model where
   /-- Immigration rate of type `1`. -/
   η₁ : ℝ
@@ -109,7 +112,8 @@ noncomputable def jumpNorm (w : ℝ × ℝ) : ℝ := Real.sqrt (w.1 ^ 2 + w.2 ^ 
 coefficients; each interaction drift is locally Lipschitz, vanishes on `(-∞, 0]`, and is
 nonnegative off the diagonal; and the two integrability conditions on the jump measures.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 2 (the conditions on `b`, `μ`
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 2 (the conditions on `b`, `μ`
 and `ν`). -/
 structure IsAdmissible : Prop where
   /-- The immigration rates are nonnegative. -/
@@ -122,6 +126,10 @@ structure IsAdmissible : Prop where
   b_zero : ∀ i j, ∀ x ≤ (0 : ℝ), M.b i j x = 0
   /-- Cross-type effects are nonnegative. -/
   b_nonneg : ∀ i j, i ≠ j → ∀ x, 0 ≤ M.b i j x
+  /-- The jump measures are carried by `[0,∞)² ∖ {0}`. -/
+  carried : M.μ₁ {w : ℝ × ℝ | ¬ (0 ≤ w.1 ∧ 0 ≤ w.2 ∧ w ≠ 0)} = 0 ∧
+    M.μ₂ {w : ℝ × ℝ | ¬ (0 ≤ w.1 ∧ 0 ≤ w.2 ∧ w ≠ 0)} = 0 ∧
+    M.ν {w : ℝ × ℝ | ¬ (0 ≤ w.1 ∧ 0 ≤ w.2 ∧ w ≠ 0)} = 0
   /-- The immigration measure integrates `1 ∧ ‖w‖`. -/
   ν_integrable : Integrable (fun w => min 1 (jumpNorm w)) M.ν
   /-- The reproduction measures integrate `(‖w‖ ∧ ‖w‖²) + w_j` for the other type `j`. -/
@@ -132,14 +140,16 @@ structure IsAdmissible : Prop where
 /-- **The diffusion coefficient of the frequency process at frozen total mass `z`**,
 `σ(r)² = 2r(1-r)[(1-r)c₁ + r c₂]/z`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 3 (the frequency SDE). -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 3 (the frequency SDE). -/
 noncomputable def diffusionCoeff (z r : ℝ) : ℝ :=
   2 * r * (1 - r) * ((1 - r) * M.c₁ + r * M.c₂) / z
 
 /-- **The jump of the frequency** produced by a reproduction event `u = (u₁, u₂)` at
 frequency `r`: `r ↦ r + (1 - r)u₁ - r u₂`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 3. -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 3. -/
 def freqJump (r : ℝ) (u : ℝ × ℝ) : ℝ := r + (1 - r) * u.1 - r * u.2
 
 end Model
@@ -147,86 +157,115 @@ end Model
 /-- **The image of a jump measure under the frequency map** `T^{(z)}_2`,
 `w ↦ (w₁/(z + w₁ + w₂), w₂/(z + w₁ + w₂))`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4 (the operator `T^{(z)}_2`). -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 4 (the operator `T^{(z)}_2`). -/
 noncomputable def freqImage (z : ℝ) (m : Measure (ℝ × ℝ)) : Measure (ℝ × ℝ) :=
   m.map fun w => (w.1 / (z + w.1 + w.2), w.2 / (z + w.1 + w.2))
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- **The generator of the two-type process** on `[0,∞)²`: immigration and interaction
-drifts, the Gaussian branching terms, the compensated reproduction jumps of each type and the
+drifts, the Gaussian branching terms, the reproduction jumps of each type compensated in the
+parent's own coordinate, as the source's stochastic equation (2.1) compensates them, and the
 immigration jumps.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 2, the generator of the model
-of Ma. -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275, Section 2, the generator of the model of Ma and its equation (2.1)
+(numbering of arXiv:2406.04255v1). -/
 noncomputable def pairGenerator (M : Model) (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
   (M.η₁ + M.b 0 0 x.1 + M.b 0 1 x.2) * fderiv ℝ f x (1, 0) +
     (M.η₂ + M.b 1 0 x.1 + M.b 1 1 x.2) * fderiv ℝ f x (0, 1) +
     M.c₁ * x.1 * fderiv ℝ (fun y => fderiv ℝ f y (1, 0)) x (1, 0) +
     M.c₂ * x.2 * fderiv ℝ (fun y => fderiv ℝ f y (0, 1)) x (0, 1) +
-    x.1 * (∫ w, (f (x + w) - f x - fderiv ℝ f x w) ∂M.μ₁) +
-    x.2 * (∫ w, (f (x + w) - f x - fderiv ℝ f x w) ∂M.μ₂) +
+    x.1 * (∫ w, (f (x + w) - f x - w.1 * fderiv ℝ f x (1, 0)) ∂M.μ₁) +
+    x.2 * (∫ w, (f (x + w) - f x - w.2 * fderiv ℝ f x (0, 1)) ∂M.μ₂) +
     ∫ w, (f (x + w) - f x) ∂M.ν
 
 /-- **The two-type process** as a solution of the martingale problem for `pairGenerator`,
-with nonnegative coordinates.
+with nonnegative coordinates and càdlàg paths.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 2. -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 2. -/
 def IsPairSolution (M : Model) (ℱ : Filtration ℝ≥0 mΩ) (prob : Measure Ω)
     (X : ℝ≥0 → Ω → ℝ × ℝ) : Prop :=
   (∀ t ω, 0 ≤ (X t ω).1 ∧ 0 ≤ (X t ω).2) ∧ Adapted ℱ X ∧
+    (∀ ω, ∀ t : ℝ≥0, Filter.Tendsto (fun s : ℝ≥0 => X s ω) (nhdsWithin t (Ici t))
+      (nhds (X t ω))) ∧
+    (∀ ω, ∀ t : ℝ≥0, 0 < t → ∃ l : ℝ × ℝ,
+      Filter.Tendsto (fun s : ℝ≥0 => X s ω) (nhdsWithin t (Iio t)) (nhds l)) ∧
     ∀ f : ℝ × ℝ → ℝ, ContDiff ℝ 2 f → HasCompactSupport f →
       Martingale (fun t ω => f (X t ω) - f (X 0 ω) -
         ∫ s in (0 : ℝ)..(t : ℝ), pairGenerator M f (X (Real.toNNReal s) ω)) ℱ prob
 
-/-- **The frequency and the total mass** of a two-type state, with the convention
-`frequency (0, 0) = 0`. -/
+/-- **The total mass** of a two-type state. -/
 noncomputable def totalMass (x : ℝ × ℝ) : ℝ := x.1 + x.2
 
-/-- The frequency of type `1` in a two-type state. -/
+/-- **The frequency of type `1`** in a two-type state, with Lean's convention
+`frequency (0, 0) = 0`. -/
 noncomputable def frequency (x : ℝ × ℝ) : ℝ := x.1 / (x.1 + x.2)
 
 /-- **The culling time** `τ = τ⁻_ε ∧ τ⁺_L`: the first time the total mass hits `ε` or exceeds
 `L`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 3 (the stopped pair). -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 3 (the stopped pair). -/
 noncomputable def cullTime (ε L : ℝ) (X : ℝ≥0 → Ω → ℝ × ℝ) (ω : Ω) : ℝ≥0∞ :=
   sInf {s : ℝ≥0∞ | ∃ t : ℝ≥0, (t : ℝ≥0∞) = s ∧
     (totalMass (X t ω) = ε ∨ L < totalMass (X t ω))}
 
 /-- **The culling kernel** `ρ^{(z,n)}(r, ·)` of the page: the law of the frequency of the
-stopped pair at time `1/n ∧ τ`, started from frequency `r` and total mass `z`.
+stopped pair at time `1/n ∧ τ`, started from frequency `r` and total mass `z`. The condition
+is imposed on every solution of the martingale problem started there, so it determines `ρ`
+whenever the law of the solution is unique, and the minimum is taken in `ℝ≥0∞`, so a path
+that is never culled is sampled at `1/n`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 3, the definition of
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 3, the definition of
 `\bar R^{(z,n)}`. -/
 def IsCullKernel (M : Model) (z ε L : ℝ) (n : ℕ) (ρ : ℝ → Measure ℝ) : Prop :=
-  ∀ r ∈ Icc (0 : ℝ) 1, ∃ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (prob : Measure Ω')
+  ∀ r ∈ Icc (0 : ℝ) 1, ∀ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (prob : Measure Ω')
     (ℱ : @Filtration Ω' ℝ≥0 _ mΩ') (X : ℝ≥0 → Ω' → ℝ × ℝ),
-    IsProbabilityMeasure prob ∧ IsPairSolution M ℱ prob X ∧
-      (∀ ω, X 0 ω = (r * z, (1 - r) * z)) ∧
+    IsProbabilityMeasure prob → IsPairSolution M ℱ prob X →
+      (∀ ω, X 0 ω = (r * z, (1 - r) * z)) →
       ρ r = prob.map fun ω =>
-        frequency (X (min ((n : ℝ≥0)⁻¹) (ENNReal.toNNReal (cullTime ε L X ω))) ω)
+        frequency (X (ENNReal.toNNReal (min ((n : ℝ≥0∞))⁻¹ (cullTime ε L X ω))) ω)
+
+/-- **The selection drift** of the frequency process, `(2/z)(c₂ - c₁) r(1 - r)`: the term
+Itô's formula produces from the two Gaussian branching coefficients.
+
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275, Section 3, Proposition 3.3 (numbering of arXiv:2406.04255v1). -/
+noncomputable def selectionDrift (M : Model) (z r : ℝ) : ℝ :=
+  2 * (M.c₂ - M.c₁) * r * (1 - r) / z
+
+/-- **The interaction and immigration drift** of the frequency process at frozen mass `z`. -/
+noncomputable def interactionDrift (M : Model) (z r : ℝ) : ℝ :=
+  (M.η₁ * (1 - r) - M.η₂ * r) / z +
+    (M.b 0 0 (r * z) * (1 - r) + M.b 0 1 ((1 - r) * z) * (1 - r) -
+      M.b 1 1 ((1 - r) * z) * r - M.b 1 0 (r * z) * r) / z
 
 /-- **The generator of the frequency process at frozen total mass `z`**: the drift from
-immigration, interaction and selection, the diffusion term with coefficient
-`diffusionCoeff`, and the reproduction jumps.
+immigration and interaction, the selection drift, the diffusion term with coefficient
+`diffusionCoeff`, and the reproduction and immigration jumps, each reproduction integral
+compensated in the parent's own coordinate as the source's computation leaves it.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 3, the generator obtained from
-that of `(R, Z)` by freezing `Z = z` (its equation (3.1)). -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275, Section 3, Proposition 3.3 (numbering of arXiv:2406.04255v1). -/
 noncomputable def freqGenerator (M : Model) (z : ℝ) (f : ℝ → ℝ) (r : ℝ) : ℝ :=
-  (M.η₁ * (1 - r) - M.η₂ * r) / z * deriv f r +
-    (M.b 0 0 (r * z) * (1 - r) + M.b 0 1 ((1 - r) * z) * (1 - r) -
-      M.b 1 1 ((1 - r) * z) * r - M.b 1 0 (r * z) * r) / z * deriv f r +
+  (interactionDrift M z r + selectionDrift M z r) * deriv f r +
     M.diffusionCoeff z r / 2 * deriv (deriv f) r +
-    z * (∫ u, (f (Model.freqJump r u) - f r) ∂(freqImage z M.μ₁)) * r +
-    z * (∫ u, (f (Model.freqJump r u) - f r) ∂(freqImage z M.μ₂)) * (1 - r) +
+    z * r * (∫ u, (f (Model.freqJump r u) - f r -
+      (1 - r) * u.1 / (1 - u.1 - u.2) * deriv f r) ∂(freqImage z M.μ₁)) +
+    z * (1 - r) * (∫ u, (f (Model.freqJump r u) - f r +
+      r * u.2 / (1 - u.1 - u.2) * deriv f r) ∂(freqImage z M.μ₂)) +
     ∫ u, (f (Model.freqJump r u) - f r) ∂(freqImage z M.ν)
 
 /-- **The culled frequency process** as a solution of the martingale problem for
 `freqGenerator`, with values in `[0,1]`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 3, Proposition 3.1 and
-Theorem 3.1. -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275, Section 3, Proposition 3.3 for the generator (numbering of
+arXiv:2406.04255v1). -/
 def IsCulledFrequency (M : Model) (z : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (prob : Measure Ω)
     (R : ℝ≥0 → Ω → ℝ) : Prop :=
   (∀ t ω, R t ω ∈ Icc (0 : ℝ) 1) ∧ Adapted ℱ R ∧
@@ -234,18 +273,21 @@ def IsCulledFrequency (M : Model) (z : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (prob
       Martingale (fun t ω => f (R t ω) - f (R 0 ω) -
         ∫ s in (0 : ℝ)..(t : ℝ), freqGenerator M z f (R (Real.toNNReal s) ω)) ℱ prob
 
-/-- **Polynomial interaction terms** (the source's assumption (AP) for the duality): each
-`b i j` is the polynomial with coefficients `a i j k` of degree at most `deg i j`.
+/-- **Polynomial interaction terms** (the source's assumption (AP) for the duality): on the
+nonnegative half-line — where the drifts are not forced to vanish — each `b i j` is the
+polynomial with coefficients `a i j k` of degree at most `deg i j`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4, assumption (AP). -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 4, assumption (AP). -/
 def IsPolynomialInteraction (M : Model) (a : Fin 2 → Fin 2 → ℕ → ℝ) (deg : Fin 2 → Fin 2 → ℕ) :
     Prop :=
-  ∀ i j, ∀ x : ℝ, M.b i j x = ∑ k ∈ Finset.range (deg i j + 1), a i j k * x ^ k
+  ∀ i j, ∀ x : ℝ, 0 ≤ x → M.b i j x = ∑ k ∈ Finset.range (deg i j + 1), a i j k * x ^ k
 
 /-- **The source's coefficient `θ_k`** of the upward rates, an alternating combination of the
 polynomial coefficients.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4, the display defining
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 4, the display defining
 `θ_k`. -/
 noncomputable def theta (a : Fin 2 → Fin 2 → ℕ → ℝ) (deg : Fin 2 → Fin 2 → ℕ) (z : ℝ)
     (k : ℕ) : ℝ :=
@@ -277,7 +319,8 @@ noncomputable def vartheta (z : ℝ) (m : Measure (ℝ × ℝ)) (n : ℕ) : ℝ 
 
 /-- **The downward rates of the block-counting chain**, for `0 ≤ m < n`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4, equation (4.5). -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 4, equation (4.5). -/
 noncomputable def rateDown (M : Model) (a : Fin 2 → Fin 2 → ℕ → ℝ) (z : ℝ) (n m : ℕ) : ℝ :=
   (if m = n - 1 then
     (n.choose 2 : ℝ) * (2 * M.c₁ / z) + n * (a 0 0 0 + M.b 0 1 z + M.η₁) / z else 0) +
@@ -290,7 +333,8 @@ noncomputable def rateDown (M : Model) (a : Fin 2 → Fin 2 → ℕ → ℝ) (z 
 corrects the source's range, which is empty when every interaction term is constant and would
 then drop the `m = n + 1` transition.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4, equation (4.5), with the
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 4, equation (4.5), with the
 range corrected as the page records. -/
 noncomputable def rateUp (M : Model) (a : Fin 2 → Fin 2 → ℕ → ℝ) (deg : Fin 2 → Fin 2 → ℕ)
     (z : ℝ) (n m : ℕ) : ℝ :=
@@ -301,7 +345,8 @@ noncomputable def rateUp (M : Model) (a : Fin 2 → Fin 2 → ℕ → ℝ) (deg 
 
 /-- **The rate to the cemetery** of the block-counting chain.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4, equation (4.5) (the page
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 4, equation (4.5) (the page
 notes that the source writes its condition as `j = †`, a typo for `m = †`). -/
 noncomputable def rateDagger (M : Model) (a : Fin 2 → Fin 2 → ℕ → ℝ) (z : ℝ) (n : ℕ) : ℝ :=
   z * vartheta z M.μ₁ n + vartheta z M.ν n +
@@ -310,14 +355,16 @@ noncomputable def rateDagger (M : Model) (a : Fin 2 → Fin 2 → ℕ → ℝ) (
 /-- **The drift of the large-population limit**, with `β i j` the limits of the rescaled
 interaction terms and the last two terms the mean cross-type production.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 5, Theorem 5.1. -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 5, Theorem 5.1. -/
 noncomputable def limitDrift (M : Model) (β : Fin 2 → Fin 2 → ℝ → ℝ) (r : ℝ) : ℝ :=
   β 0 0 r * (1 - r) - β 1 1 (1 - r) * r + β 0 1 (1 - r) * (1 - r) - β 1 0 r * r +
     (1 - r) ^ 2 * (∫ w, w.1 ∂M.μ₂) - r ^ 2 * (∫ w, w.2 ∂M.μ₁)
 
 /-- **The large-population limit** as a solution of the limiting ODE on `[0, ∞)`.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 5, Theorem 5.1. -/
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 5, Theorem 5.1. -/
 def IsLimitSolution (M : Model) (β : Fin 2 → Fin 2 → ℝ → ℝ) (r : ℝ) (R : ℝ → ℝ) : Prop :=
   R 0 = r ∧ ∀ t, 0 ≤ t → HasDerivWithinAt R (limitDrift M β (R t)) (Ici 0) t
 
@@ -348,7 +395,8 @@ theorem diffusionCoeff_eq_zero (M : Model) (z : ℝ) :
 /-- **`θ_k` vanishes beyond the largest degree**, as the page records: every indicator in its
 definition then fails.
 
-Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4 (the page's remark that
+Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
+Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 4 (the page's remark that
 `θ_k = 0` for `k` beyond the largest degree). -/
 theorem theta_eq_zero_of_lt (a : Fin 2 → Fin 2 → ℕ → ℝ) (deg : Fin 2 → Fin 2 → ℕ) (z : ℝ)
     {k : ℕ} (hk : deg 0 0 < k) (hk' : deg 1 0 < k) (hk'' : deg 1 1 < k)
