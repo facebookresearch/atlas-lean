@@ -16,9 +16,9 @@ public import Mathlib.Analysis.ODE.Basic
 
 Statements of Sari and Wade (2017) for the six-dimensional chemostat food-web model of
 `Domains.Biology.Dynamics.ThreeTierChemostat` with growth functions that only keep the signs of
-their derivatives (hypotheses H1–H7, `Kinetics`): nonnegativity and boundedness of solutions
-(Proposition 1), the classification of the steady states (Lemmas 2–4 and Remark 1) and, for the
-model without maintenance, their local stability (Propositions 2–4).
+their derivatives (hypotheses H1–H7, `Kinetics`; H7 follows from H1–H6): nonnegativity and
+boundedness of solutions (Proposition 1), the classification of the steady states (Lemmas 2–4 and
+Remark 1) and, for the model without maintenance, their local stability (Propositions 2–4).
 
 Source: T. Sari and M. J. Wade, "Generalised approach to modelling a three-tiered microbial
 food-web", Mathematical Biosciences 291 (2017), https://doi.org/10.1016/j.mbs.2017.07.005

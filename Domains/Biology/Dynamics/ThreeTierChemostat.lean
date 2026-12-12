@@ -36,13 +36,14 @@ by it; a hydrogenotroph `x₂` consumes hydrogen. After rescaling all yields to 
   `s₁' = -D s₁ + μ₀ x₀ - μ₁ x₁`, `s₂' = -D s₂ + μ₁ x₁ - ω μ₀ x₀ - μ₂ x₂`,
 
 with dilution rate `D > 0` and maintenance rates `aᵢ ≥ 0`. The growth functions are only assumed
-to keep the signs of their derivatives (hypotheses H1–H7 of the source, bundled in `Kinetics`;
-Monod kinetics satisfy them).
+to keep the signs of their derivatives (hypotheses H1–H6 of the source, bundled in `Kinetics`, from
+which its H7 follows; Monod kinetics satisfy them).
 
 ## Main definitions
 
-* `Kinetics`: growth functions `μ₀, μ₁, μ₂` satisfying H1–H7, with `C¹` smoothness near the
-  closed orthant. `M₀`, `M₁`, `M₂` are the inverses of Lemma 1 (`μ₀_M₀`, `M₀_μ₀`, ...).
+* `Kinetics`: growth functions `μ₀, μ₁, μ₂` satisfying H1–H6, with `C¹` smoothness near the
+  closed orthant (H7 is `Kinetics.monotoneOn_sup₀` and `Kinetics.antitoneOn_sup₁`). `M₀`, `M₁`,
+  `M₂` are the inverses of Lemma 1 (`μ₀_M₀`, `M₀_μ₀`, ...).
 * `vectorField`, `IsSteadyState` (all components nonnegative, the source's "meaningful" steady
   states), `washout` (`SS₁`), `IsSS2` and `IsSS3` (the coexistence types), with the explicit
   points `ss2Point` and `ss3Point` of equations (42)–(44).
@@ -81,7 +82,8 @@ noncomputable def omega (Y₀ Y₁ : ℝ) : ℝ := 1 / (2 * (1 - Y₀) * (1 - Y�
 because the source does not exclude `+∞`: `supGrowth (fun s₀ ↦ μ₀ s₀ s₂)` is `μ₀(+∞, s₂)`. -/
 noncomputable def supGrowth (f : ℝ → ℝ) : EReal := ⨆ s : Ici (0 : ℝ), ((f s : ℝ) : EReal)
 
-/-- **Growth kinetics of the three organisms** (hypotheses H1–H7 of Sari and Wade, Section 4).
+/-- **Growth kinetics of the three organisms** (hypotheses H1–H6 of Sari and Wade, Section 4;
+their H7 follows).
 
 `μ₀(s₀, s₂)` is the growth rate of the first organism on substrate `s₀` with hydrogen `s₂`,
 `μ₁(s₁, s₂)` that of the second organism on `s₁` inhibited by hydrogen `s₂`, and `μ₂(s₂)` that of
@@ -93,11 +95,11 @@ the hydrogenotroph. The fields are:
   (`μ₀(0, s₂) = μ₀(s₀, 0) = 0`, `μ₁(0, s₂) = 0`, `μ₂(0) = 0`);
 * H4–H6: the signs of the partial derivatives for positive arguments: `μ₀` increases in `s₀` and
   `s₂`, `μ₁` increases in `s₁` and decreases in `s₂`, `μ₂` increases;
-* H7: `s₂ ↦ μ₀(+∞, s₂)` is monotonically increasing and `s₂ ↦ μ₁(+∞, s₂)` monotonically
-  decreasing, read as monotone (neither strict nor continuous). The window of `ψ` is defined by
-  strict inequalities, which this reading already makes an interval. The source also takes unique
-  solutions `s₂⁰, s₂¹` of `μ₀(+∞, s₂⁰) = D + a₀` and `μ₁(+∞, s₂¹) = D + a₁`; that would need more
-  than monotonicity, and no statement here uses it. -/
+* H7 (`s₂ ↦ μ₀(+∞, s₂)` monotonically increasing and `s₂ ↦ μ₁(+∞, s₂)` monotonically
+  decreasing) is not a field: it follows from H1, H2, H4, H5 and smoothness
+  (`Kinetics.monotoneOn_sup₀`, `Kinetics.antitoneOn_sup₁`). The source also takes unique solutions
+  `s₂⁰, s₂¹` of `μ₀(+∞, s₂⁰) = D + a₀` and `μ₁(+∞, s₂¹) = D + a₁`; that would need strictness and
+  continuity of these functions, which do not follow, and no statement here uses it. -/
 structure Kinetics where
   /-- Growth rate `μ₀(s₀, s₂)` of the first organism. -/
   μ₀ : ℝ → ℝ → ℝ
@@ -134,10 +136,6 @@ structure Kinetics where
   deriv₁_s₂ : ∀ s₁ s₂ : ℝ, 0 < s₁ → 0 < s₂ → deriv (fun u ↦ μ₁ s₁ u) s₂ < 0
   /-- H6: `dμ₂/ds₂ > 0` for positive `s₂`. -/
   deriv₂ : ∀ s₂ : ℝ, 0 < s₂ → 0 < deriv μ₂ s₂
-  /-- H7: `s₂ ↦ μ₀(+∞, s₂)` is monotonically increasing. -/
-  monotoneOn_sup₀ : MonotoneOn (fun s₂ : ℝ ↦ supGrowth (fun s₀ ↦ μ₀ s₀ s₂)) (Ici 0)
-  /-- H7: `s₂ ↦ μ₁(+∞, s₂)` is monotonically decreasing. -/
-  antitoneOn_sup₁ : AntitoneOn (fun s₂ : ℝ ↦ supGrowth (fun s₁ ↦ μ₁ s₁ s₂)) (Ici 0)
 
 namespace Kinetics
 
@@ -157,6 +155,52 @@ theorem continuousOn₁ : ContinuousOn (Function.uncurry k.μ₁) (Ici (0 : ℝ)
 theorem continuousOn₂ : ContinuousOn k.μ₂ (Ici (0 : ℝ)) := by
   obtain ⟨U, -, hU, h⟩ := k.contDiff₂
   exact h.continuousOn.mono hU
+
+/-- **H7 for `μ₀`:** `s₂ ↦ μ₀(+∞, s₂)` is monotonically increasing on `[0, ∞)`. It follows from
+H1 and H4 (for each `s₀ > 0` the slice `s₂ ↦ μ₀(s₀, s₂)` is increasing) and continuity. -/
+theorem monotoneOn_sup₀ :
+    MonotoneOn (fun s₂ : ℝ ↦ supGrowth (fun s₀ ↦ k.μ₀ s₀ s₂)) (Ici 0) := by
+  intro a ha b hb hab
+  dsimp only
+  unfold supGrowth
+  apply iSup_mono
+  intro ⟨s₀, hs₀⟩
+  have hs₀' : (0 : ℝ) ≤ s₀ := hs₀
+  apply EReal.coe_le_coe_iff.mpr
+  rcases hs₀'.eq_or_lt with h | h
+  · subst h
+    simp [k.zero₀_left a ha, k.zero₀_left b hb]
+  · have hc : ContinuousOn (fun u ↦ k.μ₀ s₀ u) (Ici 0) :=
+      k.continuousOn₀.comp (f := fun u : ℝ ↦ (s₀, u)) (by fun_prop)
+        fun u hu ↦ Set.mk_mem_prod hs₀ hu
+    have hmono : StrictMonoOn (fun u ↦ k.μ₀ s₀ u) (Ici 0) := by
+      refine strictMonoOn_of_deriv_pos (convex_Ici 0) hc fun x hx ↦ ?_
+      rw [interior_Ici] at hx
+      exact k.deriv₀_s₂ s₀ x h hx
+    exact hmono.monotoneOn ha hb hab
+
+/-- **H7 for `μ₁`:** `s₂ ↦ μ₁(+∞, s₂)` is monotonically decreasing on `[0, ∞)`. It follows from
+H2 and H5 (for each `s₁ > 0` the slice `s₂ ↦ μ₁(s₁, s₂)` is decreasing) and continuity. -/
+theorem antitoneOn_sup₁ :
+    AntitoneOn (fun s₂ : ℝ ↦ supGrowth (fun s₁ ↦ k.μ₁ s₁ s₂)) (Ici 0) := by
+  intro a ha b hb hab
+  dsimp only
+  unfold supGrowth
+  apply iSup_mono
+  intro ⟨s₁, hs₁⟩
+  have hs₁' : (0 : ℝ) ≤ s₁ := hs₁
+  apply EReal.coe_le_coe_iff.mpr
+  rcases hs₁'.eq_or_lt with h | h
+  · subst h
+    simp [k.zero₁ a ha, k.zero₁ b hb]
+  · have hc : ContinuousOn (fun u ↦ k.μ₁ s₁ u) (Ici 0) :=
+      k.continuousOn₁.comp (f := fun u : ℝ ↦ (s₁, u)) (by fun_prop)
+        fun u hu ↦ Set.mk_mem_prod hs₁ hu
+    have hanti : StrictAntiOn (fun u ↦ k.μ₁ s₁ u) (Ici 0) := by
+      refine strictAntiOn_of_deriv_neg (convex_Ici 0) hc fun x hx ↦ ?_
+      rw [interior_Ici] at hx
+      exact k.deriv₁_s₂ s₁ x h hx
+    exact hanti.antitoneOn ha hb hab
 
 end Kinetics
 
@@ -323,16 +367,17 @@ for `ω < 1` and `s₂` in the `window`; there the steady states of type `SS₂`
 noncomputable def psi (k : Kinetics) (ω a₀ a₁ D s₂ : ℝ) : ℝ :=
   M₀ k (D + a₀) s₂ + (M₁ k (D + a₁) s₂ + s₂) / (1 - ω)
 
-/-- **The window of admissible hydrogen concentrations** `(s₂⁰(D), s₂¹(D))` on which `ψ(·, D)` is
-defined: the `s₂ ≥ 0` with `μ₀(+∞, s₂) > D + a₀` and `μ₁(+∞, s₂) > D + a₁`. By H7 this is the
-interval between the solutions `s₂⁰(D)` of `μ₀(+∞, s₂⁰) = D + a₀` and `s₂¹(D)` of
-`μ₁(+∞, s₂¹) = D + a₁` of equation (28), when they exist. -/
+/-- **The window of admissible hydrogen concentrations** on which `ψ(·, D)` is defined: the
+`s₂ ≥ 0` with `μ₀(+∞, s₂) > D + a₀` and `μ₁(+∞, s₂) > D + a₁`. By H7 it is an interval. When
+`μ₀(+∞, ·)` and `μ₁(+∞, ·)` are continuous and strictly monotone (as for Monod growth) it is the
+interval `(s₂⁰(D), s₂¹(D))` between the solutions of `μ₀(+∞, s₂⁰) = D + a₀` and
+`μ₁(+∞, s₂¹) = D + a₁` of equation (28). -/
 def window (k : Kinetics) (a₀ a₁ D : ℝ) : Set ℝ :=
   {s₂ | 0 ≤ s₂ ∧ ((D + a₀ : ℝ) : EReal) < supGrowth (fun s₀ ↦ k.μ₀ s₀ s₂) ∧
     ((D + a₁ : ℝ) : EReal) < supGrowth (fun s₁ ↦ k.μ₁ s₁ s₂)}
 
-/-- **`I₁`**, equation (33): the dilution rates `D ≥ 0` for which the window is nonempty, that is,
-`s₂⁰(D) < s₂¹(D)`. -/
+/-- **`I₁`**, equation (33): the dilution rates `D ≥ 0` for which the window is nonempty (the
+source's `s₂⁰(D) < s₂¹(D)` when those exist, as in the description of `window`). -/
 def I₁ (k : Kinetics) (a₀ a₁ : ℝ) : Set ℝ :=
   {D | 0 ≤ D ∧ (window k a₀ a₁ D).Nonempty}
 
@@ -604,15 +649,6 @@ theorem contDiffOn_inhibition {Kᵢ : ℝ} (hK : 0 < Kᵢ) :
 theorem inhibition_pos {Kᵢ s : ℝ} (hK : 0 < Kᵢ) (hs : 0 ≤ s) : 0 < inhibition Kᵢ s := by
   unfold inhibition; positivity
 
-/-- The inhibition factor is strictly decreasing on `[0, ∞)`. -/
-theorem inhibition_strictAntiOn {Kᵢ : ℝ} (hK : 0 < Kᵢ) : StrictAntiOn (inhibition Kᵢ) (Ici 0) := by
-  intro a ha b hb hab
-  have ha' : (0 : ℝ) ≤ a := ha
-  unfold inhibition
-  refine one_div_lt_one_div_of_lt (by positivity) ?_
-  have := (div_lt_div_iff_of_pos_right hK).mpr hab
-  linarith
-
 /-- The supremum of `s ↦ A s * c`, for `A` bounded above by `m` on `[0, ∞)` with
 `A s → m` and `c ≥ 0`, is `m * c`. -/
 theorem supGrowth_mul {A : ℝ → ℝ} {m c : ℝ} (hc : 0 ≤ c) (hbd : ∀ s, 0 ≤ s → A s ≤ m)
@@ -633,7 +669,7 @@ theorem supGrowth_mul {A : ℝ → ℝ} {m c : ℝ} (hc : 0 ≤ c) (hbd : ∀ s,
       le_iSup_of_le ⟨s, hs2⟩ le_rfl
     exact absurd (lt_of_le_of_lt hle hx1) (not_lt.mpr (EReal.coe_le_coe_iff.mpr hs1.le))
 
-/-- **Monod growth satisfies the hypotheses H1–H7.** With positive constants, the growth
+/-- **Monod growth satisfies the hypotheses H1–H6** (hence H7). With positive constants, the growth
 functions of the source's equation (23),
 `μ₀(s₀, s₂) = m₀ s₀ / (K₀ + s₀) · s₂ / (L₀ + s₂)`,
 `μ₁(s₁, s₂) = m₁ s₁ / (K₁ + s₁) · 1 / (1 + s₂ / Kᵢ)` and `μ₂(s₂) = m₂ s₂ / (K₂ + s₂)` form a
@@ -690,26 +726,6 @@ noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) 
     exact mul_neg_of_pos_of_neg (mmRate_pos hm₁ hK₁ h₁)
       (div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (by positivity))
   deriv₂ _ h := deriv_mmRate_pos hm₂ hK₂ (by linarith)
-  monotoneOn_sup₀ := StrictMonoOn.monotoneOn <| by
-    intro a ha b hb hab
-    have ha' : (0 : ℝ) ≤ a := ha
-    have hb' : (0 : ℝ) ≤ b := hb
-    have hA : ∀ s, 0 ≤ s → mmRate m₀ K₀ s ≤ m₀ := fun s hs ↦ (mmRate_lt hm₀ hK₀ hs).le
-    have hca : 0 ≤ mmRate 1 L₀ a := by unfold mmRate; positivity
-    have hcb : 0 ≤ mmRate 1 L₀ b := by unfold mmRate; positivity
-    simp only [supGrowth_mul hca hA (tendsto_mmRate m₀ K₀),
-      supGrowth_mul hcb hA (tendsto_mmRate m₀ K₀)]
-    exact EReal.coe_lt_coe_iff.mpr
-      (mul_lt_mul_of_pos_left (mmRate_strictMono one_pos hL₀ ha hb hab) hm₀)
-  antitoneOn_sup₁ := StrictAntiOn.antitoneOn <| by
-    intro a ha b hb hab
-    have ha' : (0 : ℝ) ≤ a := ha
-    have hb' : (0 : ℝ) ≤ b := hb
-    have hA : ∀ s, 0 ≤ s → mmRate m₁ K₁ s ≤ m₁ := fun s hs ↦ (mmRate_lt hm₁ hK₁ hs).le
-    simp only [supGrowth_mul (inhibition_pos hKᵢ ha').le hA (tendsto_mmRate m₁ K₁),
-      supGrowth_mul (inhibition_pos hKᵢ hb').le hA (tendsto_mmRate m₁ K₁)]
-    exact EReal.coe_lt_coe_iff.mpr
-      (mul_lt_mul_of_pos_left (inhibition_strictAntiOn hKᵢ ha hb hab) hm₁)
 
 end Monod
 
