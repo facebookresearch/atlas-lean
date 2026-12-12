@@ -42,7 +42,7 @@ control-affine vs. saturating pharmacodynamics"). Locators refer to the arXiv ve
 
 @[expose] public section
 
-namespace Domains.Biology.CancerGenomics.RegularInteriorDosing
+namespace WantedExt.Biology.RegularInteriorDosingWanted
 
 open Domains.Biology.CancerGenomics.ThreeRegimeDosing
 
@@ -131,4 +131,4 @@ public theorem regular_interior_dosing_arcs
   · exact ((Real.continuous_saturatingArgmin hB hvMax).comp_continuousOn hΦv).congr
       fun t ht ↦ (hvFacts t ht).1
 
-end Domains.Biology.CancerGenomics.RegularInteriorDosing
+end WantedExt.Biology.RegularInteriorDosingWanted

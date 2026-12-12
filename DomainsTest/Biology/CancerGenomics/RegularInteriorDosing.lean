@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for regular interior dosing arcs
 
-Apply `Domains.Biology.CancerGenomics.RegularInteriorDosing.regular_interior_dosing_arcs`
+Apply `WantedExt.Biology.RegularInteriorDosingWanted.regular_interior_dosing_arcs`
 to varying doses: chemotherapy with weight `1`, bound `2`, potential `-(1 + t)²`
 on `(0, 1)`, and immunotherapy with weight `2`, bound `3`, potential `-2 (1 + t)²`
 on `(1, 2)`. Both doses equal time and remain strictly interior. The resulting
@@ -72,7 +72,7 @@ example :
     ((continuous_const.add continuous_id).pow 2).neg.continuousOn
   have hΦv : ContinuousOn (fun t : ℝ ↦ -2 * (1 + t) ^ 2) (Set.Ioo 1 2) :=
     (continuous_const.mul ((continuous_const.add continuous_id).pow 2)).continuousOn
-  have h := Domains.Biology.CancerGenomics.RegularInteriorDosing.regular_interior_dosing_arcs
+  have h := WantedExt.Biology.RegularInteriorDosingWanted.regular_interior_dosing_arcs
     1 2 2 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (fun t ↦ -(1 + t) ^ 2) (fun t ↦ -2 * (1 + t) ^ 2) (fun t ↦ t) (fun t ↦ t)
     0 1 1 2 hu hv hΦu hΦv
