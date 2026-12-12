@@ -1,6 +1,6 @@
 # Security of an acyclic encrypted-key chain
 
-Let $\mathcal{E}$ be IND-CPA secure with secret keys of length $\ell_{sk}$. Then the public acyclic key chain of depth $L$ is computationally indistinguishable from the chain in which every link encrypts the all-zero word: for every adversary $\mathcal{A}$ there is an adversary $\mathcal{B}$ against $\mathcal{E}$ with
+Let $\mathcal{E}$ be IND-CPA secure with secret keys of length $\ell_{sk}$. Then the [public acyclic key chain](../public-acyclic-key-chain.md) of depth $L$ is computationally indistinguishable from the chain in which every link encrypts the all-zero word: for every adversary $\mathcal{A}$ there is an adversary $\mathcal{B}$ against $\mathcal{E}$ with
 
 $$
 \bigl|\Pr[\mathcal{A}(\text{real chain}) = 1] - \Pr[\mathcal{A}(\text{zero chain}) = 1]\bigr| \le 2 L\, \ell_{sk} \cdot \mathrm{Adv}^{\mathrm{ind\text{-}cpa}}_{\mathcal{E}}(\mathcal{B}),
@@ -15,6 +15,7 @@ In the hybrid where links $i+1, \dots, L-1$ already encrypt zero, key $sk_{i+1}$
 ## Depends on
 
 - [Acyclic chains of encrypted secret keys](encrypted-key-chains.md)
+- [Public acyclic key chain](../public-acyclic-key-chain.md)
 - [CPA security of public-key encryption families](../../../security-games/asymptotic-security/pub-cpasecure.md)
 - [Negligible advantage](../../../security-games/asymptotic-security/negligible-adv.md)
 

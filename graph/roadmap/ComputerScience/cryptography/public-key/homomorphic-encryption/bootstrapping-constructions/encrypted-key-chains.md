@@ -12,7 +12,9 @@ of $L + 1$ key pairs and $L$ links obtained as follows. The key pairs $(pk_i, sk
 
 ## Remarks
 
-The [public acyclic key chain](../public-acyclic-key-chain.md) is the distribution of the public keys and links alone, and [validity of an acyclic key chain](../valid-acyclic-key-chain.md) says that each link is a possible output of encrypting the bits of the corresponding secret key, so that a valid chain has one fewer link than key pairs. Gentry's key generation runs the chain in the opposite direction, encrypting the secret key at position $i$ under the public key at position $i - 1$.
+The [public acyclic key chain](../public-acyclic-key-chain.md) is the distribution of the public keys and links alone, and [validity of an acyclic key chain](../valid-acyclic-key-chain.md) says that each link is a possible output of encrypting the bits of the corresponding secret key, so that a valid chain has one fewer link than key pairs.
+
+The source's claims beyond the statement above. Gentry's thesis says "in the description below we encrypt the secret keys in reverse order", and its key generation sets "$(sk_i, pk_i) \leftarrow \mathrm{KeyGen}_{\mathcal{E}}(\lambda)$ for $i \in [0, d]$" and "$\overline{sk_{ij}} \leftarrow \mathrm{Encrypt}_{\mathcal{E}}(pk_{i-1}, sk_{ij})$ for $i \in [1, d]$, $j \in [1, \ell]$" (Section 4.1, p. 46).
 
 ## Sources
 
