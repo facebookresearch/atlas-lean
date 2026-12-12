@@ -1,4 +1,4 @@
-# Degree of a singular modulus
+# Coset representatives for the modular polynomial
 
 - [Modular Polynomial Reps](modular-polynomial-reps.md)
 - [Mem modular Polynomial Reps](mem-modular-polynomial-reps.md)
