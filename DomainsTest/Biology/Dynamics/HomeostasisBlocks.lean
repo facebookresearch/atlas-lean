@@ -21,7 +21,7 @@ If the regulator's self-coupling is forbidden, the homeostasis matrix has a zero
 although the network is core and its displayed Jacobian is linearly stable.
 -/
 
-open InputOutputNetwork Matrix Relation
+open InputOutputNetwork Matrix Relation MetaMathlibExt.Matrix
 
 /-- The regulating feedback loop has trace `−2`, determinant one; the output relaxes at rate one.
 
@@ -52,7 +52,7 @@ example : J.IsHurwitz ∧ (∀ j, ReflTransGen edge 0 j ∧ ReflTransGen edge j 
 
 example : (patternMatrix (fun i j : Fin 2 ↦ j.castSucc = i.succ ∨ edge j.castSucc i.succ)).det ≠
     0 := by
-  apply core_homeostasis_det_ne_zero (fun i j ↦ i = j ∨ edge i j) (fun _ ↦ Or.inl rfl)
+  apply core_homeostasis_det_ne_zero (fun i j ↦ i = j ∨ edge i j) (fun _ _ _ ↦ Or.inl rfl)
   exact ReflTransGen.mono (fun _ _ h ↦ Or.inr h) _ _ (core 2).1
 
 example (a b c : ℝ) :
