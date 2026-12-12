@@ -1,6 +1,6 @@
 # Static and dynamic typing in the GTLC
 
-A fully annotated program has the same type in the simply typed and gradually typed λ-calculi. An unannotated program, by contrast, need not pass gradual type checking: the types of its constants still matter.
+For a closed, fully annotated term with distinct application labels, the STLC assigns a static type $T$ if and only if the GTLC assigns it $T$. An unannotated program, by contrast, need not pass gradual type checking: the types of its constants still matter.
 
 - [Fully annotated GTLC terms](fully-annotated-terms.md)
 - [Simple typing for the GTLC's static fragment](simple-typing.md)
