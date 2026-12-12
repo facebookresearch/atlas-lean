@@ -139,7 +139,7 @@ structure DiffusionHypotheses (V : Ambient n k → ℝ) : Prop where
   /-- The Lyapunov function is at least one, coercive, and controls a positive moment of density. -/
   size : ∃ p : ℝ, 0 < p ∧ (∀ z, 1 ≤ V (coordinates z) ∧ densityLength z ^ p ≤ V (coordinates z)) ∧
     Tendsto (fun z => V (coordinates z)) (comap stateLength atTop) atTop
-  /-- Dissipativity with the specified species growth control. -/
+  /-- Printed Lyapunov bound; it does not require negative drift at large auxiliary states. -/
   dissipative : ∃ C γ : ℝ, 0 < C ∧ 0 < γ ∧ ∀ z,
     generator D V z ≤ (C - γ * growthControl D z) * V (coordinates z)
 

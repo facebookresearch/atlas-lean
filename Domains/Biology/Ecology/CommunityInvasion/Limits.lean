@@ -47,7 +47,8 @@ exponential decay without asking the normalized logarithm to converge.
 
 Source: Hening, Nguyen and Chesson, [arXiv:2007.09025v2, Theorems 2.5 and 3.4 and proof of B.1](https://arxiv.org/abs/2007.09025v2).
 
-The limsup formulation makes explicit the exponential upper bound supplied by the proof. -/
+The limsup formulation makes explicit the exponential upper bound in the discrete proof.
+The definition does not assert that any model satisfies this bound. -/
 def ExponentialOutsiders (I : Finset (Fin n)) (α : ℝ) (rate : T → Fin n → ℝ) : Prop :=
   ∀ i ∉ I, Filter.limsup (fun t => (rate t i : EReal)) atTop ≤ ((-α : ℝ) : EReal)
 

@@ -28,9 +28,12 @@ namespace Model
 
 /-- Ecological fitnesses, auxiliary update and common law of the independent environments.
 The transition uses the coefficients at the old state, including its old auxiliary variables.
+There is at least one species, as required by the maximum in the source's fitness control.
 
 Source: Hening, Nguyen and Chesson, [arXiv:2007.09025v2, §2 and equation (2.1)](https://arxiv.org/abs/2007.09025v2). -/
 structure Data (n k : ℕ) (Ξ : Type*) [MeasurableSpace Ξ] where
+  /-- There is a nonempty species index set for the weighted moment bound. -/
+  species_count : 0 < n
   /-- Common law of the independent environments. -/
   ν : ProbabilityMeasure Ξ
   /-- Per-species fitness multiplier. -/
@@ -72,7 +75,11 @@ noncomputable def nextV (V : State n k → ℝ) (z : State n k) : ℝ :=
 /-- The additional discrete extinction hypotheses: a Lyapunov drift and control of both
 centered squared increments (the fitness term uses the full vector's squared Euclidean norm).
 
-Source: Hening, Nguyen and Chesson, [arXiv:2007.09025v2, Assumption 2.2, equations (2.6)–(2.7)](https://arxiv.org/abs/2007.09025v2). -/
+Source: Hening, Nguyen and Chesson, [arXiv:2007.09025v2, Assumption 2.2, equations (2.6)–(2.7)](https://arxiv.org/abs/2007.09025v2).
+
+The penalty need not be coercive as printed. With Assumption 2.1 and at least one species,
+the fitness control is at least one, so `PV ≤ ρV + C₁`. Averaging that bound with (2.6)
+allows the coercive penalty `(φ + (1 − ρ)V)/2` and doubles the variance constant in (2.7). -/
 def Assumption22 (V : State n k → ℝ) : Prop :=
   ∃ (φ : State n k → ℝ) (C δ : ℝ), 0 < C ∧ 0 < δ ∧ ∀ z, 0 < φ z ∧
     nextV D V z ≤ V z - φ z + C ∧

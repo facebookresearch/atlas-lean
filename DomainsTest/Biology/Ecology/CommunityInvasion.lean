@@ -222,3 +222,82 @@ example : generator diffusion xy sample = 1026 := by
     (congrFun xy_partial_one (coordinates sample)).trans hx0]
   rw [xy_partial_zero, xy_partial_one, fderiv_coordinate, fderiv_coordinate]
   norm_num [ContinuousLinearMap.proj_apply, Pi.single_apply]
+
+private noncomputable def auxiliaryDiffusion : Diffusion 1 2 :=
+  ⟨fun _ _ => 0, fun _ _ => 0, fun _ _ => 0, fun _ _ => 1, !![1, 0, 0; 0, 2, 0; 0, 0, 3]⟩
+
+private noncomputable def auxiliarySquares (z : Ambient 1 2) : ℝ := z 1 * z 1 + z 2 * z 2
+
+private theorem fderiv_auxiliarySquares (z : Ambient 1 2) (j : Fin 3) :
+    fderiv ℝ auxiliarySquares z (Pi.single j 1) =
+      2 * z 1 * ((Pi.single j 1 : Ambient 1 2) 1) +
+        2 * z 2 * ((Pi.single j 1 : Ambient 1 2) 2) := by
+  let E (j : Fin 3) : Ambient 1 2 →L[ℝ] ℝ := ContinuousLinearMap.proj j
+  have h (j : Fin 3) : HasFDerivAt (fun w : Ambient 1 2 => w j * w j)
+      (z j • E j + z j • E j) z := (E j).hasFDerivAt.mul (E j).hasFDerivAt
+  have ha : HasFDerivAt auxiliarySquares
+      ((z 1 • E 1 + z 1 • E 1) + (z 2 • E 2 + z 2 • E 2)) z := (h 1).add (h 2)
+  rw [ha.fderiv]
+  simp [E, two_mul, add_mul]
+
+private theorem fderiv_doubleAux (i : Fin 3) (z : Ambient 1 2) :
+    fderiv ℝ (fun w : Ambient 1 2 => (2 : ℝ) * w i) z =
+      (2 : ℝ) • (ContinuousLinearMap.proj i : Ambient 1 2 →L[ℝ] ℝ) :=
+  ((2 : ℝ) • (ContinuousLinearMap.proj i : Ambient 1 2 →L[ℝ] ℝ)).hasFDerivAt.fderiv
+
+-- Auxiliary coordinates have different noise variances, 4 and 9. Reusing the last
+-- covariance column for both diagonal second derivatives would give 9 instead of 13.
+example : generator auxiliaryDiffusion auxiliarySquares (0 : State 1 2) = 13 := by
+  let z : State 1 2 := 0
+  have d0 : drift auxiliaryDiffusion z 0 = 0 := by
+    change drift auxiliaryDiffusion z (Fin.castAdd 2 0) = _
+    rw [drift, Fin.append_left]
+    simp [auxiliaryDiffusion]
+  have d1 : drift auxiliaryDiffusion z 1 = 0 := by
+    change drift auxiliaryDiffusion z (Fin.natAdd 1 (0 : Fin 2)) = _
+    rw [drift, Fin.append_right]
+    rfl
+  have d2 : drift auxiliaryDiffusion z 2 = 0 := by
+    change drift auxiliaryDiffusion z (Fin.natAdd 1 (1 : Fin 2)) = _
+    rw [drift, Fin.append_right]
+    rfl
+  have a0 : amplitude auxiliaryDiffusion z 0 = 0 := by
+    change amplitude auxiliaryDiffusion z (Fin.castAdd 2 0) = _
+    rw [amplitude, Fin.append_left]
+    simp [auxiliaryDiffusion]
+  have a1 : amplitude auxiliaryDiffusion z 1 = 1 := by
+    change amplitude auxiliaryDiffusion z (Fin.natAdd 1 (0 : Fin 2)) = _
+    rw [amplitude, Fin.append_right]
+    rfl
+  have a2 : amplitude auxiliaryDiffusion z 2 = 1 := by
+    change amplitude auxiliaryDiffusion z (Fin.natAdd 1 (1 : Fin 2)) = _
+    rw [amplitude, Fin.append_right]
+    rfl
+  have h₁ : (fun w : Ambient 1 2 => fderiv ℝ auxiliarySquares w (Pi.single 1 1)) =
+      fun w => 2 * w 1 := by
+    funext w
+    rw [fderiv_auxiliarySquares]
+    norm_num [Pi.single_apply]
+  have h₂ : (fun w : Ambient 1 2 => fderiv ℝ auxiliarySquares w (Pi.single 2 1)) =
+      fun w => 2 * w 2 := by
+    funext w
+    rw [fderiv_auxiliarySquares]
+    norm_num [Pi.single_apply]
+  have cov1 : covariance auxiliaryDiffusion 1 1 = 4 := by
+    rw [covariance_diag]
+    change (∑ j : Fin 3, auxiliaryDiffusion.Γ j 1 ^ 2) = _
+    norm_num [auxiliaryDiffusion, Fin.sum_univ_succ]
+  have cov2 : covariance auxiliaryDiffusion 2 2 = 9 := by
+    rw [covariance_diag]
+    change (∑ j : Fin 3, auxiliaryDiffusion.Γ j 2 ^ 2) = _
+    norm_num [auxiliaryDiffusion, Fin.sum_univ_succ]
+  change (∑ i : Fin 3, drift auxiliaryDiffusion z i *
+      fderiv ℝ auxiliarySquares (coordinates z) (Pi.single i 1)) +
+    (1 / 2 : ℝ) * (∑ i : Fin 3, ∑ j : Fin 3,
+      amplitude auxiliaryDiffusion z i * amplitude auxiliaryDiffusion z j *
+        covariance auxiliaryDiffusion i j *
+        fderiv ℝ (fun w => fderiv ℝ auxiliarySquares w (Pi.single i 1))
+          (coordinates z) (Pi.single j 1)) = _
+  simp only [Fin.sum_univ_three, d0, d1, d2, a0, a1, a2, h₁, h₂, fderiv_doubleAux,
+    smul_apply, ContinuousLinearMap.proj_apply, smul_eq_mul, cov1, cov2]
+  norm_num [Pi.single_apply]

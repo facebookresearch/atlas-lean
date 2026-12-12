@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.CommunityInvasion.Diffusion
-public import Domains.Biology.Ecology.CommunityInvasion.Limits
 public import MathlibExt.Dynamics.Ergodic.SemiflowInvariantMeasures
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 public import Mathlib.Probability.Kernel.Invariance
@@ -18,7 +17,11 @@ public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.Process.Adapted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-! # Attracting subcommunities of continuous-time Kolmogorov diffusions -/
+/-! # Community diffusion and the stationary resident rate
+
+No extinction or allocation theorem is asserted under Assumptions 3.1–3.2. Their displayed
+Lyapunov inequality permits auxiliary coordinates to escape to infinity even if the noise
+coefficient of the Lyapunov function is bounded in the independent Brownian basis. -/
 
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped BoundedContinuousFunction ENNReal NNReal Topology
@@ -117,36 +120,5 @@ theorem_wanted resident_rate_zero (hD : DiffusionHypotheses D V) (hP : IsSolutio
     (μ : ProbabilityMeasure (State n k)) (hμ : Ergodic P μ) (i : Fin n) :
     Integrable (logDrift D i) (μ : Measure (State n k)) ∧
     ((μ : Measure (State n k)) {z | 0 < z.1 i} = 1 → diffusionRate D μ i = 0)
-
-/-- Continuous-time local exponential extinction, interpreted as a limsup of normalized
-log densities, with covariance-aware control of Lyapunov fluctuations. No proposition
-about the sign or invertibility of the Brownian covariance is required separately.
-
-Source: Hening, Nguyen and Chesson, [arXiv:2007.09025v2, Theorem 3.4, equations (3.1), (2.8)–(2.9)](https://arxiv.org/abs/2007.09025v2).
-
-This is the exponential-bound version; the condition is vacuous for the full species set.
-The fluctuation assumption uses the norm of the independent Brownian coefficients, not a
-potentially cancelling signed sum. -/
-theorem_wanted local_extinction (hD : DiffusionHypotheses D V)
-    (hNoise : DiffusionFluctuationControl D V) (hP : IsSolution D P)
-    (I : Finset (Fin n))
-    (hA : Attracting (Invariant P) (Ergodic P) (diffusionRate D) I) :
-    LocalExtinction I (fun z => P z) (@logRate n k)
-
-/-- Continuous-time occupation classification with covariance-aware fluctuation control.
-All non-attracting ergodic face laws must be invadable; the union of the attracting relative
-interiors is accessible from each full-support start. Rate limits are indexed by convergent
-occupation subsequences, so no common limiting rate is assumed.
-
-Source: Hening, Nguyen and Chesson, [arXiv:2007.09025v2, Theorem 3.5 and discrete analogue Theorem 2.6](https://arxiv.org/abs/2007.09025v2).
-
-The covariance-norm control and subsequential rates are explicit. The reference to `some J`
-in the printed sentence identifies the face of each ergodic law being tested, not a single
-chosen non-attracting face whose invadability excuses all the others. -/
-theorem_wanted classify (hD : DiffusionHypotheses D V) (hNoise : DiffusionFluctuationControl D V)
-    (hP : IsSolution D P) (hR : Reinvadable (Invariant P) (Ergodic P) (diffusionRate D))
-    (hA : AccessibleAttractor (Attracting (Invariant P) (Ergodic P) (diffusionRate D))
-      (fun z => P z) (fun ω t => ω t)) :
-    Classification (Invariant P) (Ergodic P) (diffusionRate D) (fun z => P z) occupation logRate
 
 end WantedExt.Biology.CommunityInvasionDiffusion
