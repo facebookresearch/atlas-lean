@@ -15,6 +15,8 @@ public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
@@ -220,10 +222,10 @@ private theorem integrated_zero_strictAnti {Ω : Type*} [MeasurableSpace Ω]
   obtain ⟨ω, hω⟩ := hae.exists
   exact (hlt ω).ne hω
 
-/-- The marginal probability of count zero at coordinate `i` for a fixed positive sequencing
-depth `ℓ` (represented by `logDepth = log ℓ`). Given a common exogenous drive `e ω`, add the
-soft intervention `d` to the structural equations and average the observation law at log mean
-`logDepth + ((1 - B)⁻¹ (e ω + d))ᵢ` over `P`. The intended parameter domain is acyclic `B`.
+/-- Integral against `P` of the zero-count mass at log mean
+`logDepth + ((1 - B)⁻¹ (e ω + d))ᵢ`. For a probability law `P`, a measurable exogenous
+drive `e`, and acyclic `B`, this is the marginal probability of count zero at coordinate `i`
+under soft intervention `d`, at fixed positive sequencing depth `exp logDepth`.
 
 Sources: Park and Li, arXiv:2601.01830v2, §2.2, equations (1)–(2); the zero-count observable
 rather than the mean contrast of §4.1 is derived here. -/
@@ -347,6 +349,135 @@ theorem identifiable_ancestry {V Ω : Type*} [Fintype V] [DecidableEq V] [Measur
   rw [← h0, ht.ne_iff]
   exact ⟨fun h h' => h (by rw [h', zero_mul]), fun h => mul_ne_zero h (hτ u)⟩
 
+/-- In the joint law `M ⊗ₘ K` of a latent state `z` and a count drawn from `K z`, condition
+on the observed assignment `D z = a` and read the probability that the observed count is zero.
+This is a conditional probability when `M` is a probability law, `K` is Markov, and the
+measurable arm has positive mass; a null arm gives zero under Lean's conditional-measure convention.
+
+Sources: Park and Li, arXiv:2601.01830v2, §§2.1–2.2; the zero-count statistic in place of the
+mean contrast of §4.1 is derived here. -/
+def observedArmZero {V Z : Type*} [MeasurableSpace Z] (M : Measure Z) (K : Kernel Z ℕ)
+    (D : Z → Option V) (a : Option V) : ℝ :=
+  (ProbabilityTheory.cond (M ⊗ₘ K) ({z | D z = a} ×ˢ Set.univ)).real
+    (Set.univ ×ˢ ({0} : Set ℕ))
+
+private theorem observedArmZero_integral {V Z : Type*} [MeasurableSpace Z]
+    (M : Measure Z) [IsProbabilityMeasure M] (K : Kernel Z ℕ) [IsMarkovKernel K]
+    (D : Z → Option V) (a : Option V) (hA : MeasurableSet {z | D z = a}) :
+    observedArmZero M K D a = ∫ z, (K z).real {0} ∂(ProbabilityTheory.cond M {z | D z = a}) := by
+  let A := {z | D z = a}
+  have hden : (M ⊗ₘ K) (A ×ˢ Set.univ) = M A := by
+    rw [Measure.compProd_apply_prod hA MeasurableSet.univ]
+    simp [A]
+  have hinter : (A ×ˢ (Set.univ : Set ℕ)) ∩ (Set.univ ×ˢ ({0} : Set ℕ)) = A ×ˢ {0} := by
+    ext z
+    simp
+  change (ProbabilityTheory.cond (M ⊗ₘ K) (A ×ˢ Set.univ)).real (Set.univ ×ˢ {0}) = _
+  rw [measureReal_def, cond_apply (hA.prod MeasurableSet.univ), hden, hinter,
+    Measure.compProd_apply_prod hA (measurableSet_singleton 0), ENNReal.toReal_mul]
+  unfold ProbabilityTheory.cond
+  rw [integral_smul_measure, smul_eq_mul]
+  congr 1
+  exact (integral_toReal (K.measurable_coe (measurableSet_singleton 0)).aemeasurable
+    (ae_of_all _ fun z => measure_lt_top (K z) _)).symm
+
+/-- **Observed and interventional zero-count probabilities agree in a supported arm.** In one
+fixed covariate/depth stratum, `P` samples the assignment `D ω` and confounder `U ω`. Each
+target indicator is independent of every measurable event of `U`. Independent structural noise
+is sampled from `ν`, so the pre-count law is `P.prod ν`. Given both draws, the measurement
+kernel is Poisson or negative binomial at the SEM log mean with the *actually assigned* shift.
+For any positive-probability arm `a` (including control), its observed conditional zero mass
+is the intervention integral at the forced shift `d a`, against the **unconditioned** hidden
+law `P.map U` and the same noise law. `e` collects the baseline drive from confounder and noise.
+
+Sources: Park and Li, arXiv:2601.01830v2, §2.2, equations (1)–(2) and assignment/noise
+independence; §3, Theorem 1. The positive-support and zero-mass formulation is derived here. -/
+theorem observedArmZero_eq_armZeroProb {V Ω H N : Type*} [Fintype V] [DecidableEq V]
+    [MeasurableSpace Ω] [MeasurableSpace H] [MeasurableSpace N]
+    (P : Measure Ω) [IsProbabilityMeasure P] (ν : Measure N) [IsProbabilityMeasure ν]
+    (D : Ω → Option V) (hD : ∀ a, MeasurableSet {ω | D ω = a}) (U : Ω → H) (hU : Measurable U)
+    (hind : ∀ j T, MeasurableSet T → IndepSet {ω | D ω = some j} (U ⁻¹' T) P)
+    (B : Matrix V V ℝ) (e : H × N → V → ℝ) (he : ∀ k, Measurable fun z => e z k)
+    (logDepth : ℝ) (size : Option {s : ℝ // 0 < s}) (d : Option V → V → ℝ) (i : V)
+    (K : Kernel (Ω × N) ℕ) [IsMarkovKernel K]
+    (hK : ∀ z : Ω × N, K z = countLaw size
+      (logDepth + ((1 - B)⁻¹ *ᵥ (e (U z.1, z.2) + d (D z.1))) i))
+    (a : Option V) (hpos : P {ω | D ω = a} ≠ 0) :
+    observedArmZero (P.prod ν) K (fun z => D z.1) a =
+      armZeroProb ((P.map U).prod ν) B e logDepth size (d a) i := by
+  let A := {ω | D ω = a}
+  let Pₐ := ProbabilityTheory.cond P A
+  have : IsProbabilityMeasure Pₐ := cond_isProbabilityMeasure hpos
+  have hmarg : Pₐ.map U = P.map U := by
+    apply Measure.ext
+    intro T hT
+    rw [Measure.map_apply hU hT, Measure.map_apply hU hT]
+    apply (measureReal_eq_measureReal_iff (μ := Pₐ) (ν := P)).mp
+    exact conditional_hidden_event_of_single_guides P D hD (hU hT) (fun j => hind j T hT) a hpos
+  let C : Set (Ω × N) := A ×ˢ Set.univ
+  have hC : MeasurableSet C := (hD a).prod MeasurableSet.univ
+  have hset : {z : Ω × N | D z.1 = a} = C := by ext z; simp [C, A]
+  have hcond : ProbabilityTheory.cond (P.prod ν) C = Pₐ.prod ν := by
+    simp only [Pₐ, C, ProbabilityTheory.cond, Measure.prod_prod, measure_univ, mul_one,
+      Measure.prod_smul_left, Measure.restrict_prod_eq_prod_univ]
+  let F (z : H × N) := (countLaw size (logDepth + ((1 - B)⁻¹ *ᵥ (e z + d a)) i)).real {0}
+  have hF : Measurable F := by
+    apply (zero_mass_measurable size).comp
+    simp only [Matrix.mulVec_apply_eq_sum, Pi.add_apply]
+    fun_prop (disch := exact he _)
+  rw [observedArmZero_integral _ _ _ _ (hset ▸ hC), hset]
+  calc
+    _ = ∫ z, F (U z.1, z.2) ∂(ProbabilityTheory.cond (P.prod ν) C) := by
+      apply integral_congr_ae
+      filter_upwards [ae_cond_mem (μ := P.prod ν) hC] with z hz
+      have ha : D z.1 = a := hz.1
+      rw [hK, ha]
+    _ = ∫ z, F z ∂((P.map U).prod ν) := by
+      rw [hcond, ← hmarg]
+      have hmap : (Pₐ.map U).prod ν = (Pₐ.prod ν).map (Prod.map U id) := by
+        simpa only [Measure.map_id] using Measure.map_prod_map Pₐ ν hU measurable_id
+      rw [hmap, integral_map (hU.prodMap measurable_id).aemeasurable hF.aestronglyMeasurable]
+      rfl
+    _ = _ := rfl
+
+/-- **Identify ancestry from observed counts.** Each guide `u` has a comparison stratum `P u`
+with positive probabilities of its own assignment and of control. Within that stratum each
+target indicator is independent of the hidden state, the structural noise law is `ν u`
+independently of assignment and hidden state, and `K u v` measures gene `v` with the specified
+Poisson or negative-binomial SEM law. For an acyclic graph with nonzero edge coefficients and
+guide effects, strict reachability equals the transitive closure of changes in the observed
+conditional probability of count zero between these two arms. Other guides need not have
+positive probability in the comparison stratum for `u`.
+
+Sources: Park and Li, arXiv:2601.01830v2, §2.2, equations (1)–(2); §3, Assumption 1 and
+Theorem 1; §4.1. The explicit overlap condition and zero-count proof are derived here. -/
+theorem identifiable_ancestry_from_observed_arms {V Ω H N : Type*} [Fintype V] [DecidableEq V]
+    [MeasurableSpace Ω] [MeasurableSpace H] [MeasurableSpace N]
+    (B : Matrix V V ℝ) (r : V → ℕ) (hbound : ∀ i, r i < Fintype.card V)
+    (hr : ∀ i j, B i j ≠ 0 → r j < r i) (τ : V → ℝ) (hτ : ∀ j, τ j ≠ 0)
+    (P : V → Measure Ω) [∀ j, IsProbabilityMeasure (P j)]
+    (ν : V → Measure N) [∀ j, IsProbabilityMeasure (ν j)]
+    (D : Ω → Option V) (hD : ∀ a, MeasurableSet {ω | D ω = a}) (U : Ω → H) (hU : Measurable U)
+    (hind : ∀ u j T, MeasurableSet T → IndepSet {ω | D ω = some j} (U ⁻¹' T) (P u))
+    (hpos : ∀ u, P u {ω | D ω = some u} ≠ 0 ∧ P u {ω | D ω = none} ≠ 0)
+    (e : V → H × N → V → ℝ) (he : ∀ u k, Measurable fun z => e u z k) (logDepth : V → ℝ)
+    (size : V → Option {s : ℝ // 0 < s}) (K : V → V → Kernel (Ω × N) ℕ)
+    [∀ u v, IsMarkovKernel (K u v)] (hK : ∀ u v (z : Ω × N), K u v z = countLaw (size v)
+      (logDepth u + ((1 - B)⁻¹ *ᵥ (e u (U z.1, z.2) +
+        (D z.1).elim 0 (fun j => Pi.single j (τ j)))) v)) (j i : V) :
+    TransGen (fun u v => B v u ≠ 0) j i ↔ TransGen (fun u v => u ≠ v ∧
+      observedArmZero ((P u).prod (ν u)) (K u v) (fun z => D z.1) (some u) ≠
+        observedArmZero ((P u).prod (ν u)) (K u v) (fun z => D z.1) none) j i := by
+  let d (a : Option V) := a.elim 0 (fun u => Pi.single u (τ u))
+  have bridge (u v : V) (a : Option V) (ha : P u {ω | D ω = a} ≠ 0) :=
+    observedArmZero_eq_armZeroProb (P u) (ν u) D hD U hU (hind u) B (e u) (he u)
+      (logDepth u) (size v) d v (K u v) (hK u v) a ha
+  have hT (u v : V) := bridge u v (some u) (hpos u).1
+  have hC (u v : V) := bridge u v none (hpos u).2
+  simp_rw [hT, hC]
+  exact identifiable_ancestry B r hbound hr τ hτ (fun u => ((P u).map U).prod (ν u))
+    e he logDepth size j i
+
 /-- The number of strict ancestors is a topological rank: every nonempty directed path leads
 to a strictly larger ancestor set. Thus sorting by ancestor count (breaking ties arbitrarily)
 gives a causal order. The rank `r` need only certify acyclicity.
@@ -374,9 +505,10 @@ def twoGeneCounts (b x : ℝ) (arm : Option Bool) : Measure (ℕ × ℕ) :=
   let d₁ : ℝ := if arm = some true then 1 else 0
   (countLaw none d₀).prod (countLaw none (b * d₀ + d₁ - b * x))
 
-/-- **No overlap.** If the observed covariate equals the first guide indicator, the edgeless
-and one-edge two-gene SEMs give the same full count-pair law on each of the three observed
-arms, but disagree on reachability from the first gene to the second. Giving positive mass
+/-- **No overlap.** If the observed covariate determines whether the first guide was assigned
+(by equalling its indicator), the edgeless and one-edge two-gene SEMs give the same count-pair
+law on all three observed arms. Control and second-guide cells both have covariate zero.
+The models disagree on reachability from the first gene to the second. Giving positive mass
 to each arm does not fix the lack of within-stratum overlap; no latent confounding is used.
 
 Sources: Counterexample derived here for the observational reading of Park and Li,
