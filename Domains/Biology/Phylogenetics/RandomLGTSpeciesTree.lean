@@ -366,9 +366,10 @@ def SpeciesTree.gene (T : SpeciesTree n m) (R : Option ℝ≥0) (p : I) (z : Gen
 /-- Take any edge `C` separating the labels in `X`. If all of `X` are sampled and every
 recipient count on their span is zero, the generated gene displays a split with exactly the
 same trace on `X` as `C`. Transfers above all of `X` or entirely outside it are allowed, and
-the donor radius is arbitrary. In particular a two-versus-two trace stays resolved.
+the donor radius is arbitrary. For two taxa on each side, the corresponding two-versus-two
+split is therefore present; this assertion does not exclude other splits.
 
-Sources: Roch and Snir, arXiv:1206.3520, proof of Lemma 1. -/
+Sources: Roch and Snir, arXiv:1206.3520, proof of Lemma 1 (split-presence implication). -/
 theorem SpeciesTree.split_survives_of_miss (T : SpeciesTree n m) (R : Option ℝ≥0) (p : I)
     (z : GeneSeeds T) {X C : Finset ℕ} (hC : C ∈ T.span X) (hX : X ⊆ (T.gene R p z).1)
     (miss : ∀ e : T.edges, e.val ∈ T.span X → z.1 e = 0) :
@@ -398,12 +399,13 @@ theorem SpeciesTree.split_survives_of_miss (T : SpeciesTree n m) (R : Option ℝ
   exact mem_union_left _ (mem_filter.mpr ⟨mem_image.mpr ⟨B, hb, inter_eq_right.mpr bsub⟩,
     bnon, bproper⟩)
 
-/-- For an edge `C` separating a quartet `X` of extant labels, the probability that `X` is
-sampled and its gene displays the trace of `C` is at least `p⁴ exp(−Λ_X)`. In particular,
-for an edge inducing the species resolution this bounds the joint probability of observing
-that resolution. This finite bound does not require bounded branch rates or a Yule tree.
+/-- For any species edge `C` separating four extant labels `X`, the seed measure of the event
+that all four are sampled and *some* observed gene split has the same trace on `X` as `C` is
+at least `p⁴ exp(−Λ_X)`, at any donor radius and sampling effort `p`. This is a split-presence
+bound, not equality of quartet topologies: it does not assert that the generated observation
+displays a unique resolution. No bounded-rates or Yule assumption is needed.
 
-Sources: Roch and Snir, arXiv:1206.3520, Lemma 1 and §3.3.1. -/
+Sources: Roch and Snir, arXiv:1206.3520, proof of Lemma 1 and §3.3.1 (split-presence bound). -/
 theorem SpeciesTree.probability_sampled_split_ge (T : SpeciesTree n m) (R : Option ℝ≥0)
     (p : I) (q : Finset (Fin n)) (hq : q.card = 4) {C : Finset ℕ}
     (hC : C ∈ T.span (q.image Fin.val)) :
@@ -453,13 +455,16 @@ Sources: Roch and Snir, arXiv:1206.3520, §3.1, Definition 5 (split coordinates)
 def treeObservation (S : UnrootedBinaryTree (Fin n)) : Observation :=
   (range n, (edgeSplits S).image fun A => A.image Fin.val)
 
-/-- For a choice of one resolution per four-set, take the split systems of *all* binary
-`n`-taxon trees displaying the choices. An empty set means incompatibility (the estimator
-aborts). Using split systems identifies differently presented isomorphic trees.
+/-- With one extant taxon, return that label and no split sides; no graph with a single
+labeled degree-one leaf is required. For `n ≥ 2` and a choice of one resolution per four-set,
+take the split systems of all binary `n`-taxon trees displaying the choices. An empty set
+means incompatibility. A species tree always has at least one extant taxon.
 
-Sources: Roch and Snir, arXiv:1206.3520, §3.1, Definition 5 and Figure 2. -/
+Sources: Roch and Snir, arXiv:1206.3520, §3.1, Definition 5 and Figure 2;
+singleton boundary convention derived here. -/
 def compatibleOutputs (pick : Finset (Fin n) → Finset (Finset (Fin n))) : Set Observation :=
-  {out | ∃ U : UnrootedBinaryTree (Fin n), treeObservation U = out ∧
+  if n = 1 then {(range n, ∅)}
+  else {out | ∃ U : UnrootedBinaryTree (Fin n), treeObservation U = out ∧
     ∀ q ∈ quartets, Induces U q (pick q)}
 
 /-- Failure of QuartetPlurality on `N` independent gene topologies: for some choice of a
@@ -476,15 +481,48 @@ def SpeciesTree.failure (T : SpeciesTree n m) (N : ℕ) (R : Option ℝ≥0) (p 
       ∀ alt ∈ resolutions q, f q alt ≤ f q (pick q)) ∧
       compatibleOutputs pick ≠ {T.extantTopology}}
 
-/-- Failure probability of an estimator given only the `N` independent, unrooted gene
-observations (unrestricted donors, taxon sampling probability `p`). The true extant split
-system is used only to evaluate the estimator, never as its input.
+/-- With a single extant taxon, every gene sample gives the unique one-label output with
+no split sides. QuartetPlurality failure is zero for every sample size, donor radius and
+sampling probability, regardless of the extinct lineages.
 
-Sources: Roch and Snir, arXiv:1206.3520, §2.2 and Theorem 2. -/
+Sources: Roch and Snir, arXiv:1206.3520, Definitions 1–3 and §3.1; singleton case derived here. -/
+theorem SpeciesTree.failure_one (T : SpeciesTree 1 m) (N : ℕ) (R : Option ℝ≥0) (p : I) :
+    T.failure N R p = 0 := by
+  classical
+  have empty : ((T.nodes.image (range 1 ∩ ·)).filter fun C => C.Nonempty ∧ C ≠ range 1) = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro A hA
+    obtain ⟨ha, hn, hne⟩ := mem_filter.mp hA
+    obtain ⟨C, _, rfl⟩ := mem_image.mp ha
+    exact hne (eq_of_subset_of_card_le inter_subset_left (by simpa using hn.card_pos))
+  have topo : T.extantTopology = (range 1, ∅) := by
+    simp only [SpeciesTree.extantTopology, splitObservation, empty, image_empty, union_empty]
+  simp [SpeciesTree.failure, compatibleOutputs, topo]
+
+/-- Inner probability of a reconstruction error for an estimator given only the `N` independent,
+unrooted gene observations (unrestricted donors, taxon sampling probability `p`). It is one
+minus the outer probability of success. A lower bound thus certifies error without assuming
+that the seed event is measurable. The true extant split system is used only for evaluation.
+
+Sources: Roch and Snir, arXiv:1206.3520, §2.2 and Theorem 2; inner-probability formulation. -/
 def SpeciesTree.estimationError (T : SpeciesTree n m) {N : ℕ} (p : I)
     (estimate : (Fin N → Observation) → Observation) : ℝ≥0∞ :=
-  (Measure.pi fun _ : Fin N => T.seedLaw) {z |
-    estimate (fun i => T.gene none p (z i)) ≠ T.extantTopology}
+  1 - (Measure.pi fun _ : Fin N => T.seedLaw) {z |
+    estimate (fun i => T.gene none p (z i)) = T.extantTopology}
+
+/-- For an estimator on `N` independent, unrooted gene observations with unrestricted donors
+and sampling probability `p`, if its success event is measurable, its inner error probability
+equals the measure of the event that its answer differs from the true extant split system.
+
+Sources: Roch and Snir, arXiv:1206.3520, §2.2 and Theorem 2; complement identity derived here. -/
+theorem SpeciesTree.estimationError_eq_of_measurable (T : SpeciesTree n m) {N : ℕ} (p : I)
+    (estimate : (Fin N → Observation) → Observation)
+    (hs : MeasurableSet {z : Fin N → GeneSeeds T |
+      estimate (fun i => T.gene none p (z i)) = T.extantTopology}) :
+    T.estimationError p estimate = (Measure.pi fun _ : Fin N => T.seedLaw) {z |
+      estimate (fun i => T.gene none p (z i)) ≠ T.extantTopology} := by
+  let : IsProbabilityMeasure T.seedLaw := by unfold SpeciesTree.seedLaw; infer_instance
+  exact (prob_compl_eq_one_sub (μ := Measure.pi fun _ : Fin N => T.seedLaw) hs).symm
 
 /-- With `k > 0` choices, subdivide the unit interval into `k` equal pieces and return the
 index of the piece containing `u`; the right endpoint is assigned to the last piece.
@@ -572,24 +610,26 @@ theorem recover_of_quartet_plurality {X : Type} [Fintype X] [DecidableEq X] [Non
     rw [induces_unique S hq hr hc h (good q hq)]
     exact hT q hq
 
-/-- On a nonempty set of `n` taxa, let each picked resolution maximize the observed frequency
+/-- For `n ≥ 2` taxa, let each picked resolution maximize the observed frequency
 for that four-set and assume the resolution of a binary tree `S` is a strict plurality on
 each four-set. Then the actual compatibility step has exactly one output: the split system
 of `S`, independent of tie-breaking or how its internal vertices are named.
 
 Sources: Roch and Snir, arXiv:1206.3520, §3.1, Figure 2; split-system form derived here. -/
-theorem compatibleOutputs_eq_singleton [Nonempty (Fin n)] {N : ℕ}
+theorem compatibleOutputs_eq_singleton (hn : 2 ≤ n) {N : ℕ}
     (genes : Fin N → Observation) (S : UnrootedBinaryTree (Fin n))
     (pick : Finset (Fin n) → Finset (Finset (Fin n)))
     (h : ∀ q ∈ quartets, pick q ∈ resolutions q ∧
       ∀ ρ ∈ resolutions q, voteScore genes q ρ ≤ voteScore genes q (pick q))
     (hS : IsStrictPlurality (voteScore genes) S) :
     compatibleOutputs pick = {treeObservation S} := by
+  let a : Fin n := ⟨0, by omega⟩
+  have : Nonempty (Fin n) := ⟨a⟩
   obtain ⟨good, unique⟩ := recover_of_quartet_plurality S _ pick h hS
+  rw [compatibleOutputs, ite_eq_right (show n ≠ 1 by omega)]
   ext out
   constructor
   · rintro ⟨V, rfl, hV⟩
-    obtain ⟨a⟩ := ‹Nonempty (Fin n)›
     have he : edgeSplits V = edgeSplits S := by
       rw [← splitSet_eq_edgeSplits V a, ← splitSet_eq_edgeSplits S a]
       simp only [splitSet, clusterSet_eq_of_iso (unique V hV) a]

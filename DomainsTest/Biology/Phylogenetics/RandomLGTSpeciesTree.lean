@@ -42,6 +42,25 @@ private noncomputable def four : SpeciesTree 4 0 where
 example : displays four.extantTopology (range 4) {{0, 1}, {2, 3}} = true ∧
     displays four.extantTopology (range 4) {{0, 2}, {1, 3}} = false := by decide
 
+-- An unrestricted observation can contain competing two-versus-two traces: split presence
+-- alone is not uniqueness. This does not claim that such an observation is generated.
+example : let G : Observation := (range 4, {{0, 1}, {2, 3}, {0, 2}, {1, 3}})
+          displays G (range 4) {{0, 1}, {2, 3}} = true ∧
+            displays G (range 4) {{0, 2}, {1, 3}} = true := by decide
+
+-- No quartet exists on one taxon. Every choice returns the label itself with no edge splits.
+example (pick : Finset (Fin 1) → Finset (Finset (Fin 1))) :
+    compatibleOutputs pick = {(range 1, ∅)} := by simp [compatibleOutputs]
+
+-- With no genes the constant correct and incorrect estimators have inner errors zero and one.
+example (p : unitInterval) : four.estimationError (N := 0) p (fun _ => four.extantTopology) = 0 ∧
+    four.estimationError (N := 0) p (fun _ => (∅, ∅)) = 1 := by
+  let : MeasureTheory.IsProbabilityMeasure four.seedLaw := by
+    unfold SpeciesTree.seedLaw
+    infer_instance
+  have different : (∅, ∅) ≠ four.extantTopology := by decide
+  simp [SpeciesTree.estimationError, different]
+
 -- No observed genes: the frequency is zero, not a uniform allocation to all resolutions.
 example (g : Fin 0 → Observation) (X : Finset ℕ) (ρ : Finset (Finset ℕ)) :
     quartetFrequency g X ρ = 0 := by simp [quartetFrequency]

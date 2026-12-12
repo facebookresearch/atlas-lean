@@ -46,8 +46,9 @@ by `B log n`. For arbitrarily large `n`, two bounded-rates trees with no extinct
 different extant topologies and respective transfer weights between `a n log log n` and
 `b n log log n` for fixed positive constants `a,b`. Both share the same rate bounds with
 size-dependent upper rate. For every such gene count and every estimator based only on its
-unrestricted-transfer gene topologies, its error probability on at least one tree is at
-least one quarter. The choice of the two trees does not depend on the estimator.
+unrestricted-transfer gene topologies, its inner probability of error on at least one tree is
+at least one quarter: one minus the outer probability of success is bounded below, without
+assuming measurability of the success event. The two trees do not depend on the estimator.
 
 Sources: Roch and Snir, arXiv:1206.3520, Theorem 2 and §3.5, coupling of two complete trees
 (the one-quarter error follows by taking the coupling disagreement at most one half). -/
