@@ -22,10 +22,11 @@ establishment conditions for separation logic with systems of inductive definiti
 
 * Mnacho Echenim, Radu Iosif, and Nicolas Peltier, *Unifying Decidable Entailments in
   Separation Logic with Inductive Definitions*, CADE 28 (2021), report version
-  [arXiv:2012.14361v2](https://arxiv.org/abs/2012.14361v2), Definitions 1, 3, and 4.
+  [arXiv:2012.14361v2](https://arxiv.org/abs/2012.14361v2), Section 2 (with Definitions 1
+  and 3) and Definition 4.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.SeparationLogic.InductiveEntailment
 
@@ -45,9 +46,9 @@ abbrev Term := Option Variable
 
 /-- Atoms of separation logic with inductively defined predicates. -/
 inductive Atom where
-  /-- Equality of two vars. -/
+  /-- Equality of two variables. -/
   | eq (left right : Variable)
-  /-- Disequality of two vars. -/
+  /-- Disequality of two variables. -/
   | neq (left right : Variable)
   /-- A one-cell heap whose record has the given fields. -/
   | pointsTo (source : Variable) (targets : List Term)
@@ -132,7 +133,7 @@ end Atom
 
 namespace Formula
 
-/-- Free vars of a formula. -/
+/-- Free variables of a formula. -/
 def freeVariables : Formula → List Variable
   | .atom value => value.vars
   | .sep left right | .disj left right => (left.freeVariables ++ right.freeVariables).eraseDups
@@ -158,7 +159,7 @@ def WellFormed (κ : Nat) : Formula → Prop
 
 end Formula
 
-/-- A symbolic heap consists of existentially bound vars and a separating conjunction of
+/-- A symbolic heap consists of existentially bound variables and a separating conjunction of
 atoms. -/
 structure SymbolicHeap where
   /-- Variables existentially bound around the separating conjunction. -/
@@ -169,7 +170,7 @@ structure SymbolicHeap where
 
 namespace SymbolicHeap
 
-/-- All vars, bound or free, occurring in a symbolic heap. -/
+/-- All variables, bound or free, occurring in a symbolic heap. -/
 def vars (heap : SymbolicHeap) : List Variable :=
   (heap.bound ++ heap.atoms.flatMap Atom.vars).eraseDups
 
@@ -177,13 +178,12 @@ def vars (heap : SymbolicHeap) : List Variable :=
 def PredicateLess (heap : SymbolicHeap) : Prop :=
   ∀ atom ∈ heap.atoms, ¬atom.IsPredicate
 
-private def equalityEdge (heap : SymbolicHeap) (x y : Variable) : Prop :=
-  .eq x y ∈ heap.atoms ∨ .eq y x ∈ heap.atoms
-
-/-- Two vars are equated by the reflexive-transitive closure of the equality atoms in a
-symbolic heap. -/
+/-- Two variables are equated when the reflexive-transitive closure of the equality atoms in a
+symbolic heap relates them. Equality atoms are read in either orientation, reflecting the symmetry
+of equality in Definition 1. -/
 def Equated (heap : SymbolicHeap) (x y : Variable) : Prop :=
-  Relation.ReflTransGen heap.equalityEdge x y
+  Relation.ReflTransGen
+    (fun x y => .eq x y ∈ heap.atoms ∨ .eq y x ∈ heap.atoms) x y
 
 /-- A variable is allocated by a symbolic heap when it is equated, possibly by a chain of equality
 atoms, to the source of a points-to atom. -/
@@ -193,7 +193,7 @@ def Allocates (heap : SymbolicHeap) (x : Variable) : Prop :=
 end SymbolicHeap
 
 /-- A rule of a system of inductive definitions. Variables in the body but not in `parameters` are
-its implicit existential vars. -/
+its implicit existential variables. -/
 structure Rule where
   /-- Predicate symbol defined by this rule. -/
   symbol : PredicateSymbol
@@ -227,7 +227,7 @@ theorem wellFormed_iff {κ : Nat} {rule : Rule} :
 
 /-- `Instantiates rule arguments existing introduced replacement` means that `replacement` is a
 capture-avoiding instance of `rule.body`: parameters are replaced by `arguments`, while the
-existential vars are renamed to fresh, pairwise distinct vars `introduced`. -/
+existential variables are renamed to fresh, pairwise distinct variables `introduced`. -/
 def Instantiates (rule : Rule) (arguments existing introduced : List Variable)
     (replacement : List Atom) : Prop :=
   ∃ σ : Variable → Variable,
@@ -308,8 +308,9 @@ def Depends (sid : SID) (left right : PredicateSymbol) : Prop :=
 def RelevantTo (sid : SID) (formula : Formula) (symbol : PredicateSymbol) : Prop :=
   ∃ root ∈ formula.predicates, sid.Depends root symbol
 
-/-- One unfolding step replaces a predicate atom by an instance of a matching rule body and binds
-the freshly renamed existential vars. -/
+/-- One unfolding step replaces a predicate atom by an instance of a matching rule body. The
+freshly renamed existential variables are recorded in `bound`; Section 2 leaves them free in the
+unfolded body, and this explicit bookkeeping does not change `Established`. -/
 def UnfoldStep (sid : SID) (heap next : SymbolicHeap) : Prop :=
   ∃ before after symbol arguments rule replacement introduced,
     heap.atoms = before ++ (.pred symbol arguments :: after) ∧
@@ -323,7 +324,7 @@ def UnfoldStep (sid : SID) (heap next : SymbolicHeap) : Prop :=
 def Unfolding (sid : SID) (heap next : SymbolicHeap) : Prop :=
   Relation.ReflTransGen sid.UnfoldStep heap next
 
-/-- A rule is established when every one of its existential vars is allocated in every
+/-- A rule is established when every one of its existential variables is allocated in every
 predicate-less unfolding of its body. -/
 def Established (sid : SID) (rule : Rule) : Prop :=
   let start : SymbolicHeap :=
@@ -346,10 +347,11 @@ def EstablishedFor (sid : SID) (formula : Formula) : Prop :=
 
 end SID
 
-/-- A store is a partial map from vars to locations. -/
+/-- A store is a partial map from variables to locations. -/
 abbrev Store (Location : Type*) := Variable → Option Location
 
-/-- A heap is a partial map from locations to fixed-size records of locations. -/
+/-- A heap is a partial map from locations to records of locations; `Heap.Valid` fixes their
+length `κ`. -/
 abbrev Heap (Location : Type*) := Location → Option (List Location)
 
 namespace Store
@@ -400,13 +402,13 @@ universe u
 mutual
 
 /-- Satisfaction of an atom is the least relation generated by the source's semantic clauses. -/
-inductive SatisfiesAtom (sid : SID) (κ : Nat) {Location : Type u} [DecidableEq Location]
+inductive SatisfiesAtom (sid : SID) (κ : Nat) {Location : Type u}
     (bottom : Location) : Store Location → Heap Location → Atom → Prop where
-  /-- Equality holds in the empty heap when both vars denote the same location. -/
+  /-- Equality holds in the empty heap when both variables denote the same location. -/
   | eq {store heap x y location}
       (empty : heap.IsEmpty) (left : store x = some location) (right : store y = some location) :
       SatisfiesAtom sid κ bottom store heap (.eq x y)
-  /-- Disequality holds in the empty heap when the vars denote distinct locations. -/
+  /-- Disequality holds in the empty heap when the variables denote distinct locations. -/
   | neq {store heap x y left right}
       (empty : heap.IsEmpty) (leftValue : store x = some left) (rightValue : store y = some right)
       (distinct : left ≠ right) :
@@ -434,7 +436,7 @@ inductive SatisfiesAtom (sid : SID) (κ : Nat) {Location : Type u} [DecidableEq 
       SatisfiesAtom sid κ bottom store heap (.pred symbol arguments)
 
 /-- Satisfaction of a separating conjunction of atoms. -/
-inductive SatisfiesAtoms (sid : SID) (κ : Nat) {Location : Type u} [DecidableEq Location]
+inductive SatisfiesAtoms (sid : SID) (κ : Nat) {Location : Type u}
     (bottom : Location) : Store Location → Heap Location → List Atom → Prop where
   /-- The empty conjunction holds in the empty heap. -/
   | nil {store heap} (empty : heap.IsEmpty) :
@@ -450,7 +452,7 @@ inductive SatisfiesAtoms (sid : SID) (κ : Nat) {Location : Type u} [DecidableEq
 end
 
 /-- Satisfaction of a separation-logic formula by a store and a heap. -/
-inductive Satisfies (sid : SID) (κ : Nat) {Location : Type*} [DecidableEq Location]
+inductive Satisfies (sid : SID) (κ : Nat) {Location : Type*}
     (bottom : Location) : Store Location → Heap Location → Formula → Prop where
   /-- Lift atomic satisfaction to formulas. -/
   | atom {store heap value} (holds : SatisfiesAtom sid κ bottom store heap value) :
@@ -489,6 +491,9 @@ structure EntailmentProblem where
   sid : SID
   /-- The left formula has no existential quantifier. -/
   leftQuantifierFree : left.QuantifierFree
+  /-- Formulas, rule heads, and rule bodies use the declared record sizes and predicate arities. -/
+  syntaxWellFormed :
+    left.WellFormed recordSize ∧ right.WellFormed recordSize ∧ sid.WellFormed recordSize
 
 namespace EntailmentProblem
 
@@ -500,7 +505,7 @@ def WellFormed (problem : EntailmentProblem) : Prop :=
     problem.sid.WellFormed problem.recordSize
 
 /-- Validity over a fixed countably infinite location type and distinguished bottom location. -/
-def ValidAt (problem : EntailmentProblem) (Location : Type*) [DecidableEq Location]
+def ValidAt (problem : EntailmentProblem) (Location : Type*)
     (bottom : Location) : Prop :=
   ∀ (store : Store Location) (heap : Heap Location),
     Store.Valid bottom store →
@@ -511,7 +516,7 @@ def ValidAt (problem : EntailmentProblem) (Location : Type*) [DecidableEq Locati
 /-- An entailment problem is valid when every structure satisfying its left formula also satisfies
 its right formula. -/
 def Valid (problem : EntailmentProblem) : Prop :=
-  ∀ (Location : Type*) [DecidableEq Location] [Countable Location] [Infinite Location]
+  ∀ (Location : Type*) [Countable Location] [Infinite Location]
     (bottom : Location), problem.ValidAt Location bottom
 
 /-- The system is progressing for the left side of the problem. -/
@@ -550,10 +555,11 @@ def Connected (problem : EntailmentProblem) : Prop :=
 def Established (problem : EntailmentProblem) : Prop :=
   problem.LeftEstablished ∧ problem.RightEstablished
 
-/-- **Progressing, connected, and left-established entailment problems.** An entailment problem
-belongs to this class exactly when every rule relevant to either side is progressing and connected,
-and every rule relevant to the left side is established. Progress and connectivity are therefore
-required on both sides, while establishment is a left-side condition.
+/-- **Progressing, connected, and left-established entailment problems.** The problem structure
+already guarantees well-formed syntax and a quantifier-free left side. It belongs to this class
+exactly when every rule relevant to either side is progressing and connected, and every rule
+relevant to the left side is established. Progress and connectivity are therefore required on both
+sides, while establishment is a left-side condition.
 
 Source: Echenim, Iosif, and Peltier (2021), Definition 4. -/
 def IsProgressingConnectedLeftEstablished (problem : EntailmentProblem) : Prop :=
