@@ -22,7 +22,11 @@ $$
 \mathrm{TE}_{Y \to X}^{(k, \ell)} = h\bigl(X_t \mid X_{t-1}^{(k)}\bigr) - h\bigl(X_t \mid X_{t-1}^{(k)},\, Y_{t-1}^{(\ell)}\bigr) = \frac{1}{2} \ln \frac{\det \Sigma_{\mathrm{red}}}{\det \Sigma_{\mathrm{full}}} = \frac{1}{2}\, \mathcal{F}_{Y \to X}^{(k, \ell)}.
 $$
 
-In particular, for jointly Gaussian variables, $\mathrm{TE}_{Y \to X}^{(k, \ell)} = 0$ if and only if $\mathcal{F}_{Y \to X}^{(k, \ell)} = 0$ (equivalently, the linear regression coefficients of $X_t$ on $Y_{t-1}^{(\ell)}$ given $X_{t-1}^{(k)}$ vanish). Compare the discrete finite-alphabet counterpart [lagged transfer entropy and entropy upper bounds](lagged-transfer-entropy-and-entropy-bounds.md).
+In particular, for jointly Gaussian variables, $\mathrm{TE}_{Y \to X}^{(k, \ell)} = 0$ if and only if $\mathcal{F}_{Y \to X}^{(k, \ell)} = 0$. Compare the discrete finite-alphabet counterpart [lagged transfer entropy and entropy upper bounds](lagged-transfer-entropy-and-entropy-bounds.md).
+
+## Remarks
+
+The source's claims beyond the statement above. (equivalently, the linear regression coefficients of $X_t$ on $Y_{t-1}^{(\ell)}$ given $X_{t-1}^{(k)}$ vanish)
 
 ## Proof idea
 
