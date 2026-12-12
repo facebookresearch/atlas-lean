@@ -10,6 +10,8 @@ $$
 
 for all $\theta, \theta'$ and (IR) $Eu(x(\theta), \theta) - t(\theta) \ge 0$ for all $\theta$. A *screening problem* adds a prior $\pi \in \Delta(\Theta)$, and a mechanism earns $\mathbb{E}_\pi[t(\theta)]$.
 
+Here $d$ is the metric of $\Theta$.
+
 Call $\pi, \pi' \in \Delta(\Theta)$ *$\delta$-close* if $\Theta$ can be partitioned into disjoint measurable sets $S_1, \dots, S_r$ such that $d(\theta, \theta') < \delta$ whenever $\theta, \theta'$ lie in the same $S_k$, and $\pi(S_k) = \pi'(S_k)$ for each $k$.
 
 **Theorem.** For a fixed environment $(\Theta, X, u)$ and every $\epsilon > 0$ there is $\delta > 0$ such that for every mechanism $(x, t)$ there is a mechanism $(\tilde x, \tilde t)$ with $\tilde t(\theta') > t(\theta) - \epsilon$ whenever $d(\theta, \theta') < \delta$, and $\mathbb{E}_{\pi'}[\tilde t] > \mathbb{E}_\pi[t] - \epsilon$ whenever $\pi$ and $\pi'$ are $\delta$-close.

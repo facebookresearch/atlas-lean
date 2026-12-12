@@ -10,6 +10,8 @@ $$
 
 for all $\theta, \theta'$ and (IR) $Eu(x(\theta), \theta) - t(\theta) \ge 0$ for all $\theta$. A *screening problem* adds a prior $\pi \in \Delta(\Theta)$, and a mechanism earns $\mathbb{E}_\pi[t(\theta)]$.
 
+The *maximum expected payment* is the supremum of $\mathbb{E}_\pi[t(\theta)]$ over all mechanisms.
+
 **Theorem.** For a screening environment $(\Theta, X, u)$ with $\Theta$ and $X$ finite, the maximum expected payment is a continuous function of $\pi \in \Delta(\Theta)$.
 
 ## Depends on
