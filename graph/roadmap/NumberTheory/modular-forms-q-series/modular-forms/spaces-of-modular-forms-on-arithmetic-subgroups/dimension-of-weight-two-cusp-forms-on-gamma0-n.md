@@ -34,15 +34,13 @@ This node is still to be broken down. A good expansion states and links:
 - H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,
   American Mathematical Society, 2004; author's version,
   <https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf>, cited by the page numbers
-  printed in that version: p. 14 ("Denote by $S_2(N) := S_2(\Gamma_0(N))$ the space of cusp forms of weight 2 on
-  $\Gamma_0(N)$."; "The assignment which to $f \in S_2(N)$ associates the expression (2.4) $\omega_f := 2\pi i f(\tau)d\tau$
-  identifies $S_2(N)$ with the space of holomorphic differential forms on $X_0(N)(\mathbb{C})$. Thus, by the
-  Riemann-Roch theorem, the space $S_2(N)$ is a finite-dimensional complex vector space of dimension equal to the genus
-  of $X_0(N)$.").
+  printed in that version: p. 14 ($S_2(N) := S_2(\Gamma_0(N))$ denotes the cusp forms of weight 2 on $\Gamma_0(N)$; the
+  assignment $f \mapsto \omega_f := 2\pi i f(\tau)d\tau$, (2.4), identifies $S_2(N)$ with the holomorphic differential forms on
+  $X_0(N)(\mathbb{C})$, so that by the Riemann–Roch theorem $S_2(N)$ is a finite-dimensional complex vector space whose
+  dimension is the genus of $X_0(N)$).
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
   <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/),
-  typed from the page images of the Numdam scan, at the printed page numbers: p. 15, §2.1 (« On rappelle que
-  l'application $f \mapsto f(z)dz$ est un isomorphisme de $\mathbb{C}$-espaces vectoriels de $\langle G,2\rangle_0$ avec
-  l'espace des formes différentielles de première espèce sur la surface de Riemann associée à $G$. », with « On désigne
-  par $\langle G,2\rangle$ (resp. $\langle G,2\rangle_0$) l'espace des formes modulaires (resp. des formes paraboliques)
-  de poids 2 sur $G$ »).
+  typed from the page images of the Numdam scan, at the printed page numbers: p. 15, §2.1 ($f \mapsto f(z)dz$ is an
+  isomorphism of $\mathbb{C}$-vector spaces from $\langle G,2\rangle_0$ onto the differentials of the first kind on the Riemann
+  surface of $G$, where $\langle G,2\rangle$ and $\langle G,2\rangle_0$ are the modular forms and the cusp forms of weight 2
+  on $G$).
