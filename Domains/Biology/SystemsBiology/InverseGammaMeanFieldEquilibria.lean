@@ -134,6 +134,5 @@ theorem equilibriumDensity_stationary {β σ : Population → ℝ} {γM γC s : 
   all_goals try positivity
   all_goals field_simp [bn.ne', bd.ne', bm.ne', bc.ne', sn.ne', sd.ne', sm.ne', sc.ne', hC.ne',
     hu.ne']
-  all_goals ring
 
 end Biology.MuscularDystrophy
