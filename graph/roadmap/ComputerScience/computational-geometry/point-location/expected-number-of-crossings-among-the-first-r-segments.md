@@ -1,14 +1,10 @@
 # Expected number of crossings among the first r segments
 
-Let $S$ be a set of $n \ge 2$ segments with $K$ pairwise crossings, inserted in uniformly random order, and for $2 \le r \le n$ let $k_r$ be the number of crossings among the first $r$ segments (for $r < 2$ there are none). Then
+Let $n \ge 2$ and let $S$ be a set of $n$ labelled segments with a set of $K$ pairwise crossings, that is, $K$ unordered pairs of distinct segments; the identity below uses only this set of pairs. Insert the segments in the order of a [uniformly random rearrangement](../../randomized-algorithms/average-case-running-time/uniform-permutation.md) of their labels, and for $r \le n$ let $k_r$ be the number of crossings among the first $r$ segments inserted. For $r < 2$ there are none, $\mathbb{E}[k_r] = 0$. For $2 \le r \le n$,
 
 $$\mathbb{E}[k_r] = K\,\frac{\binom{n-2}{r-2}}{\binom{n}{r}} = K\,\frac{r(r-1)}{n(n-1)},$$
 
 since each crossing pair is among the first $r$ segments with probability $\binom{n-2}{r-2}/\binom{n}{r}$.
-
-## Depends on
-
-- [Uniformly random rearrangement of a list](../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Sources
 
