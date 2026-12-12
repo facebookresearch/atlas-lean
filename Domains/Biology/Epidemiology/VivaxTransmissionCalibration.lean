@@ -1,0 +1,523 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Epidemiology.NextGenerationMatrix
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Calibrating the transmission rate of a *Plasmodium vivax* model from observed incidence
+
+The model of Champagne et al. (2022) splits a population into proportions $I_L$ (blood- and
+liver-stage infection), $I_0$ (blood stage only), $S_L$ (liver stage only) and $S_0$ (neither).
+New infections arise at rate $\lambda I + \delta$, where $I = I_L + I_0$, $\lambda$ is the
+transmission rate and $\delta$ the importation rate; a proportion $\alpha$ of new infections is
+effectively treated, of which a proportion $\beta$ also receives radical cure. Relapses occur at
+rate $f$, blood-stage clearance at rate $r$ and liver-stage clearance at rate $\gamma_L$.
+
+The observed incidence $h$ and the observed proportion $p$ of imported cases determine the
+equilibrium prevalence $I^*$ and the importation rate $\delta$, and the transmission rate
+$\lambda$ of every equilibrium consistent with them is a root of an explicit cubic $P$.
+
+## Main definitions
+
+* `field`: the right-hand side of the model's equations (1)–(4).
+* `observedIncidence`, `calibratedPrevalence`, `calibratedImportation`: $h$, and $I^*$ and
+  $\delta$ computed from the observations (Eqs. (12) and (13)).
+* `IsCalibratedEquilibrium`: an equilibrium consistent with the observed $h$ and $p$.
+* `calibrationPoly`: the cubic $P(\lambda)$ of Eq. (17) and Theorem 1.
+* `nextGenF`, `nextGenV`, `reproductionNumberControl`, `basicReproductionNumber`: the
+  next-generation matrices of Section 2.2 and the reproduction numbers $R_c$ and $R_0$.
+
+## Main results
+
+* `IsEquilibrium.infected_eq_calibratedPrevalence`: Eq. (12).
+* `eq_calibratedImportation_iff`, `calibratedImportation_eq`: Eq. (13).
+* `IsEquilibrium.eval_calibrationPoly`: every equilibrium's transmission rate is a root of
+  $P$ (Eqs. (14)–(17)).
+* `reproductionNumberControl_eq`, `basicReproductionNumber_eq`: Eqs. (5) and (6).
+
+The uniqueness of the calibrated transmission rate, the source's Theorem 1, is stated in
+`WantedExt.Biology.Epidemiology.VivaxTransmissionCalibrationWanted`.
+
+## References
+
+* C. Champagne, M. Gerhards, J. Lana, B. García Espinosa, C. Bradley, O. González,
+  J. M. Cohen, A. Le Menach, M. T. White, E. Pothin, *Using observed incidence to calibrate the
+  transmission level of a mathematical model for Plasmodium vivax dynamics including case
+  management and importation*, Math. Biosci. 343 (2022) 108750,
+  <https://doi.org/10.1016/j.mbs.2021.108750>, Table 1, Eqs. (1)–(17) and Sections 2–3.
+-/
+
+@[expose] public section
+
+open Polynomial Matrix
+
+namespace Domains.Biology.Epidemiology.VivaxTransmissionCalibration
+
+/-- The parameters of the model other than the transmission rate $\lambda$ and the importation
+rate $\delta$: the blood-stage clearance rate $r$, the liver-stage clearance rate $\gamma_L$,
+the relapse frequency $f$, the proportion $\alpha$ of new infections that are effectively
+treated and the proportion $\beta$ of treated infections that also receive radical cure. The
+source's Table 1 takes $r, \gamma_L, f \ge 0$ and $\alpha, \beta \in [0, 1]$; each result below
+states the conditions it uses.
+
+Source: Champagne et al. (2022), Table 1. -/
+structure Params where
+  /-- The blood-stage clearance rate $r$. -/
+  r : ℝ
+  /-- The liver-stage clearance rate $\gamma_L$. -/
+  γL : ℝ
+  /-- The relapse frequency $f$. -/
+  f : ℝ
+  /-- The proportion $\alpha$ of new infections that are effectively treated. -/
+  α : ℝ
+  /-- The proportion $\beta$ of effectively treated infections that also receive radical cure. -/
+  β : ℝ
+
+/-- A state of the model: the proportions $I_L$ of individuals with blood- and liver-stage
+parasites, $I_0$ with blood-stage parasites only, $S_L$ with liver-stage parasites only and
+$S_0$ with neither.
+
+Source: Champagne et al. (2022), Section 2.1 and Table 1. -/
+structure State where
+  /-- The proportion $I_L$ infected in the blood and the liver. -/
+  IL : ℝ
+  /-- The proportion $I_0$ infected in the blood only. -/
+  I0 : ℝ
+  /-- The proportion $S_L$ carrying liver-stage parasites only. -/
+  SL : ℝ
+  /-- The proportion $S_0$ free of parasites. -/
+  S0 : ℝ
+
+namespace State
+
+/-- The proportion $I = I_L + I_0$ of blood-stage infections. -/
+def infected (x : State) : ℝ := x.IL + x.I0
+
+/-- The total $I_L + I_0 + S_L + S_0$, which is $1$ for proportions of a population. -/
+def total (x : State) : ℝ := x.IL + x.I0 + x.SL + x.S0
+
+end State
+
+/-- The force of infection $\lambda I + \delta$, for the transmission rate $\lambda$ and the
+importation rate $\delta$. -/
+def force (lam δ : ℝ) (x : State) : ℝ := lam * x.infected + δ
+
+/-- The right-hand side of the model's equations, with $\Lambda = \lambda I + \delta$:
+$$\begin{aligned}
+\dot I_L &= (1 - \alpha)\Lambda (S_0 + S_L) + \Lambda I_0 + (1 - \alpha) f S_L
+  - \gamma_L I_L - r I_L,\\
+\dot I_0 &= -\Lambda I_0 + \gamma_L I_L - r I_0,\\
+\dot S_L &= -(1 - \alpha(1 - \beta))(\Lambda + f) S_L + \alpha(1 - \beta)\Lambda S_0
+  - \gamma_L S_L + r I_L,\\
+\dot S_0 &= -(1 - \alpha\beta)\Lambda S_0 + \alpha\beta\Lambda S_L + \alpha\beta f S_L
+  + \gamma_L S_L + r I_0.
+\end{aligned}$$
+
+Source: Champagne et al. (2022), Eqs. (1)–(4). -/
+def field (θ : Params) (lam δ : ℝ) (x : State) : State where
+  IL := (1 - θ.α) * force lam δ x * (x.S0 + x.SL) + force lam δ x * x.I0
+    + (1 - θ.α) * θ.f * x.SL - θ.γL * x.IL - θ.r * x.IL
+  I0 := -force lam δ x * x.I0 + θ.γL * x.IL - θ.r * x.I0
+  SL := -(1 - θ.α * (1 - θ.β)) * (force lam δ x + θ.f) * x.SL
+    + θ.α * (1 - θ.β) * force lam δ x * x.S0 - θ.γL * x.SL + θ.r * x.IL
+  S0 := -(1 - θ.α * θ.β) * force lam δ x * x.S0 + force lam δ x * θ.α * θ.β * x.SL
+    + θ.α * θ.β * θ.f * x.SL + θ.γL * x.SL + θ.r * x.I0
+
+/-- The model's equations conserve the total population: the four components of `field` sum
+to $0$. -/
+theorem total_field (θ : Params) (lam δ : ℝ) (x : State) : (field θ lam δ x).total = 0 := by
+  simp only [field, State.total]
+  ring
+
+/-- `x` is an equilibrium of the model with transmission rate $\lambda$ and importation rate
+$\delta$: all four components of `field` vanish there (the source's Eqs. (7)–(10)). -/
+def IsEquilibrium (θ : Params) (lam δ : ℝ) (x : State) : Prop :=
+  field θ lam δ x = ⟨0, 0, 0, 0⟩
+
+/-- The observed incidence $h = \rho\,[(\lambda I + \delta)(1 - I) + f S_L]$, the rate of
+observed newly arising blood-stage infections, for the observation rate $\rho$.
+
+Source: Champagne et al. (2022), Section 3.1, the definition before Eq. (12). -/
+def observedIncidence (θ : Params) (ρ lam δ : ℝ) (x : State) : ℝ :=
+  ρ * (force lam δ x * (1 - x.infected) + θ.f * x.SL)
+
+/-- The equilibrium prevalence computed from the observed incidence $h$ and the observation
+rate $\rho$: $I^* = h(1 - \alpha)/(\rho r)$. Lean's division gives $I^* = 0$ when $\rho r = 0$.
+
+Source: Champagne et al. (2022), Eq. (12). -/
+noncomputable def calibratedPrevalence (θ : Params) (ρ h : ℝ) : ℝ :=
+  h * (1 - θ.α) / (ρ * θ.r)
+
+/-- The importation rate computed from the observed incidence $h$, the observation rate $\rho$
+and the observed proportion $p$ of imported cases: $\delta = ph/(\rho(1 - I^*))$, with $I^*$
+from `calibratedPrevalence`. Lean's division gives $\delta = 0$ when $\rho(1 - I^*) = 0$.
+
+Source: Champagne et al. (2022), Eq. (13). -/
+noncomputable def calibratedImportation (θ : Params) (ρ h p : ℝ) : ℝ :=
+  p * h / (ρ * (1 - calibratedPrevalence θ ρ h))
+
+/-- `x` is an equilibrium of the model with transmission rate $\lambda$ and importation rate
+$\delta$, its proportions sum to $1$, its observed incidence (for the observation rate $\rho$)
+is $h$, and $p$ is the observed proportion of imported cases: $ph = \rho\delta(1 - I)$. No sign
+condition is imposed on the state or on $\lambda$ and $\delta$.
+
+Source: Champagne et al. (2022), Section 3.1 (Eqs. (7)–(10) and the definitions of $h$ and
+$p$). -/
+structure IsCalibratedEquilibrium (θ : Params) (ρ h p lam δ : ℝ) (x : State) : Prop where
+  isEquilibrium : IsEquilibrium θ lam δ x
+  total_eq_one : x.total = 1
+  observedIncidence_eq : observedIncidence θ ρ lam δ x = h
+  imported_eq : p * h = ρ * δ * (1 - x.infected)
+
+/-- The cubic $P(\lambda)$ whose roots contain the transmission rate of every calibrated
+equilibrium, for the prevalence $I$ and the importation rate $\delta$:
+$$\begin{aligned}
+P(\lambda) ={}& \lambda^3 I^3 (1 - I)
+  + \lambda^2 \Bigl[I^2 (1 - I)(3\delta + 2\gamma_L + r + f) - I^3 \frac{r}{1 - \alpha}\Bigr]\\
+&+ \lambda \Bigl[I (1 - I)\bigl[(\delta + \gamma_L + f)(\delta + \gamma_L + r)
+  + \delta(2\delta + 2\gamma_L + r + f)\bigr]
+  - I^2 \frac{r}{1 - \alpha}(2\delta + 2\gamma_L + r + \alpha\beta f)\Bigr]\\
+&+ (\delta + \gamma_L + r)\Bigl(\delta(1 - I)(\delta + \gamma_L + f)
+  - \frac{r I}{1 - \alpha}\bigl(\delta + \gamma_L + (1 - \alpha(1 - \beta)) f\bigr)\Bigr)
+  + f r (\delta + r) I.
+\end{aligned}$$
+Lean's division gives $r/(1 - \alpha) = 0$ when $\alpha = 1$.
+
+Source: Champagne et al. (2022), Eq. (17) and Theorem 1. -/
+noncomputable def calibrationPoly (θ : Params) (I δ : ℝ) : ℝ[X] :=
+  C (I ^ 3 * (1 - I)) * X ^ 3
+    + C (I ^ 2 * (1 - I) * (3 * δ + 2 * θ.γL + θ.r + θ.f) - I ^ 3 * (θ.r / (1 - θ.α))) * X ^ 2
+    + C (I * (1 - I) * ((δ + θ.γL + θ.f) * (δ + θ.γL + θ.r)
+          + δ * (2 * δ + 2 * θ.γL + θ.r + θ.f))
+        - I ^ 2 * (θ.r / (1 - θ.α)) * (2 * δ + 2 * θ.γL + θ.r + θ.α * θ.β * θ.f)) * X
+    + C ((δ + θ.γL + θ.r) * (δ * (1 - I) * (δ + θ.γL + θ.f)
+          - θ.r * I / (1 - θ.α) * (δ + θ.γL + (1 - θ.α * (1 - θ.β)) * θ.f))
+        + θ.f * θ.r * (δ + θ.r) * I)
+
+/-- For $\alpha \ne 1$, $P$ is the factored form of the source's Eq. (16), with
+$\Lambda = \lambda I + \delta$:
+$$P(\lambda) = (\Lambda + \gamma_L + (1 - \alpha(1 - \beta)) f)(\Lambda + \gamma_L + r)
+  \Bigl(\Lambda (1 - I) - \frac{r}{1 - \alpha} I\Bigr)
+  + f\alpha(1 - \beta)\Lambda(1 - I)(\Lambda + \gamma_L + r) + f r I (\Lambda + r).$$
+
+Source: Champagne et al. (2022), Eqs. (16) and (17). -/
+theorem eval_calibrationPoly (θ : Params) (I δ lam : ℝ) (hα : θ.α ≠ 1) :
+    (calibrationPoly θ I δ).eval lam =
+      (lam * I + δ + θ.γL + (1 - θ.α * (1 - θ.β)) * θ.f) * (lam * I + δ + θ.γL + θ.r)
+          * ((lam * I + δ) * (1 - I) - θ.r / (1 - θ.α) * I)
+        + θ.f * θ.α * (1 - θ.β) * (lam * I + δ) * (1 - I) * (lam * I + δ + θ.γL + θ.r)
+        + θ.f * θ.r * I * (lam * I + δ + θ.r) := by
+  have h1 : (1 - θ.α) ≠ 0 := sub_ne_zero.mpr (Ne.symm hα)
+  simp only [calibrationPoly, eval_add, eval_mul, eval_C, eval_pow, eval_X]
+  field_simp
+  ring
+
+/-- If $I \ne 0$ and $I \ne 1$, then $P$ has degree $3$. -/
+theorem natDegree_calibrationPoly (θ : Params) {I : ℝ} (δ : ℝ) (hI0 : I ≠ 0) (hI1 : I ≠ 1) :
+    (calibrationPoly θ I δ).natDegree = 3 :=
+  natDegree_cubic (mul_ne_zero (pow_ne_zero 3 hI0) (sub_ne_zero.mpr (Ne.symm hI1)))
+
+/-- If $I \ne 0$ and $I \ne 1$, then the leading coefficient of $P$ is $I^3 (1 - I)$.
+
+Source: Champagne et al. (2022), Eq. (17). -/
+theorem leadingCoeff_calibrationPoly (θ : Params) {I : ℝ} (δ : ℝ) (hI0 : I ≠ 0)
+    (hI1 : I ≠ 1) : (calibrationPoly θ I δ).leadingCoeff = I ^ 3 * (1 - I) :=
+  leadingCoeff_cubic (mul_ne_zero (pow_ne_zero 3 hI0) (sub_ne_zero.mpr (Ne.symm hI1)))
+
+section Equilibrium
+
+variable {θ : Params} {lam δ : ℝ} {x : State}
+
+private theorem IsEquilibrium.eqs (hx : IsEquilibrium θ lam δ x) :
+    (field θ lam δ x).IL = 0 ∧ (field θ lam δ x).I0 = 0 ∧ (field θ lam δ x).SL = 0 := by
+  unfold IsEquilibrium at hx
+  rw [hx]
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- At an equilibrium whose proportions sum to $1$, with $\alpha \ne 1$, the observed incidence
+is $h = r \rho I/(1 - \alpha)$.
+
+Source: Champagne et al. (2022), Eq. (11) and the derivation of Eq. (12). -/
+theorem IsEquilibrium.observedIncidence_eq (hx : IsEquilibrium θ lam δ x) (h1 : x.total = 1)
+    (hα : θ.α ≠ 1) (ρ : ℝ) :
+    observedIncidence θ ρ lam δ x = θ.r * ρ * x.infected / (1 - θ.α) := by
+  obtain ⟨e7, e8, -⟩ := hx.eqs
+  have hα' : (1 - θ.α) ≠ 0 := sub_ne_zero.mpr (Ne.symm hα)
+  simp only [field, force, State.infected, State.total] at e7 e8 h1
+  rw [eq_div_iff hα']
+  simp only [observedIncidence, force, State.infected]
+  linear_combination ρ * (e7 + e8) - ρ * (1 - θ.α) * (lam * (x.IL + x.I0) + δ) * h1
+
+/-- At an equilibrium whose proportions sum to $1$, with $r \ne 0$, $\rho \ne 0$ and
+$\alpha \ne 1$, the prevalence $I = I_L + I_0$ is $h(1 - \alpha)/(\rho r)$, where $h$ is the
+observed incidence.
+
+Source: Champagne et al. (2022), Eq. (12). -/
+theorem IsEquilibrium.infected_eq_calibratedPrevalence (hx : IsEquilibrium θ lam δ x)
+    (h1 : x.total = 1) {ρ : ℝ} (hr : θ.r ≠ 0) (hρ : ρ ≠ 0) (hα : θ.α ≠ 1) :
+    x.infected = calibratedPrevalence θ ρ (observedIncidence θ ρ lam δ x) := by
+  have hα' : (1 - θ.α) ≠ 0 := sub_ne_zero.mpr (Ne.symm hα)
+  rw [hx.observedIncidence_eq h1 hα, calibratedPrevalence]
+  field_simp
+
+/-- For $\rho \ne 0$ and $I^* \ne 1$, the observed proportion $p$ of imported cases satisfies
+$ph = \rho\delta(1 - I^*)$ exactly when $\delta = ph/(\rho(1 - I^*))$, where
+$I^* = h(1 - \alpha)/(\rho r)$.
+
+Source: Champagne et al. (2022), Eq. (13), first form. -/
+theorem eq_calibratedImportation_iff (θ : Params) {ρ h p δ : ℝ} (hρ : ρ ≠ 0)
+    (hI : calibratedPrevalence θ ρ h ≠ 1) :
+    p * h = ρ * δ * (1 - calibratedPrevalence θ ρ h) ↔ δ = calibratedImportation θ ρ h p := by
+  have hI' : (1 - calibratedPrevalence θ ρ h) ≠ 0 := sub_ne_zero.mpr (Ne.symm hI)
+  rw [calibratedImportation, eq_div_iff (mul_ne_zero hρ hI')]
+  constructor <;> intro h <;> linear_combination -h
+
+/-- For $\rho r \ne 0$, the importation rate of Eq. (13) is $\delta = phr/(r\rho - h(1 - \alpha))$
+(with Lean's division by $0$ on both sides when $r\rho = h(1 - \alpha)$).
+
+Source: Champagne et al. (2022), Eq. (13), second form. -/
+theorem calibratedImportation_eq (θ : Params) {ρ : ℝ} (h p : ℝ) (hρ : ρ ≠ 0) (hr : θ.r ≠ 0) :
+    calibratedImportation θ ρ h p = p * h * θ.r / (θ.r * ρ - h * (1 - θ.α)) := by
+  rw [calibratedImportation, calibratedPrevalence, one_sub_div (mul_ne_zero hρ hr),
+    mul_div_assoc', div_div_eq_mul_div, show p * h * (ρ * θ.r) = ρ * (p * h * θ.r) by ring,
+    show ρ * (ρ * θ.r - h * (1 - θ.α)) = ρ * (θ.r * ρ - h * (1 - θ.α)) by ring,
+    mul_div_mul_left _ _ hρ]
+
+/-- For $h > 0$, $\rho > 0$, $r > 0$ and $\alpha < 1$, the calibrated prevalence is positive. -/
+theorem calibratedPrevalence_pos (θ : Params) {ρ h : ℝ} (hh : 0 < h) (hρ : 0 < ρ)
+    (hr : 0 < θ.r) (hα : θ.α < 1) : 0 < calibratedPrevalence θ ρ h := by
+  unfold calibratedPrevalence
+  have : 0 < 1 - θ.α := sub_pos.mpr hα
+  positivity
+
+/-- For $\rho > 0$, $r > 0$ and $\alpha < 1$, the calibrated prevalence is below $1$ exactly when
+$h < \rho r/(1 - \alpha)$.
+
+Source: Champagne et al. (2022), Section 3.2, last paragraph. -/
+theorem calibratedPrevalence_lt_one_iff (θ : Params) {ρ h : ℝ} (hρ : 0 < ρ) (hr : 0 < θ.r)
+    (hα : θ.α < 1) : calibratedPrevalence θ ρ h < 1 ↔ h < ρ * θ.r / (1 - θ.α) := by
+  have h1 : 0 < 1 - θ.α := sub_pos.mpr hα
+  rw [calibratedPrevalence, div_lt_one (mul_pos hρ hr), lt_div_iff₀ h1]
+
+/-- At an equilibrium whose proportions sum to $1$, with $\alpha \ne 1$, the transmission rate
+$\lambda$ is a root of the cubic $P$ built from the prevalence $I = I_L + I_0$ and the
+importation rate $\delta$: eliminating $I_L$ and $S_L$ from the equilibrium equations gives
+$P(\lambda) = 0$.
+
+Source: Champagne et al. (2022), Eqs. (14)–(17). -/
+theorem IsEquilibrium.eval_calibrationPoly (hx : IsEquilibrium θ lam δ x) (h1 : x.total = 1)
+    (hα : θ.α ≠ 1) : (calibrationPoly θ x.infected δ).eval lam = 0 := by
+  obtain ⟨e7, e8, e9⟩ := hx.eqs
+  have hα' : (1 - θ.α) ≠ 0 := sub_ne_zero.mpr (Ne.symm hα)
+  rw [VivaxTransmissionCalibration.eval_calibrationPoly θ _ _ _ hα]
+  simp only [field, force, State.infected, State.total] at e7 e8 e9 h1 ⊢
+  have hc : θ.r / (1 - θ.α) * (1 - θ.α) = θ.r := div_mul_cancel₀ _ hα'
+  generalize θ.r / (1 - θ.α) = c at hc ⊢
+  rw [← mul_right_inj' hα', mul_zero]
+  set Λ := lam * (x.IL + x.I0) + δ
+  set a := θ.α * (1 - θ.β)
+  linear_combination (Λ + θ.γL + (1 - a) * θ.f) * (Λ + θ.γL + θ.r) * (e7 + e8)
+    - (Λ + θ.γL + (1 - a) * θ.f) * (Λ + θ.γL + θ.r) * (1 - θ.α) * Λ * h1
+    - (Λ + θ.γL + (1 - a) * θ.f) * (Λ + θ.γL + θ.r) * (x.IL + x.I0) * hc
+    + (1 - θ.α) * θ.f * (Λ + θ.γL + θ.r) * e9
+    - (1 - θ.α) * θ.f * (Λ + θ.γL + θ.r) * a * Λ * h1
+    - (1 - θ.α) * θ.f * θ.r * e8
+
+end Equilibrium
+
+namespace IsCalibratedEquilibrium
+
+variable {θ : Params} {ρ h p lam δ : ℝ} {x : State}
+
+/-- At a calibrated equilibrium, with $r \ne 0$, $\rho \ne 0$ and $\alpha \ne 1$, the prevalence
+$I = I_L + I_0$ is the calibrated prevalence $I^* = h(1 - \alpha)/(\rho r)$.
+
+Source: Champagne et al. (2022), Eq. (12). -/
+theorem infected_eq (hc : IsCalibratedEquilibrium θ ρ h p lam δ x) (hr : θ.r ≠ 0) (hρ : ρ ≠ 0)
+    (hα : θ.α ≠ 1) : x.infected = calibratedPrevalence θ ρ h := by
+  rw [← hc.observedIncidence_eq]
+  exact hc.isEquilibrium.infected_eq_calibratedPrevalence hc.total_eq_one hr hρ hα
+
+/-- At a calibrated equilibrium, with $r \ne 0$, $\rho \ne 0$, $\alpha \ne 1$ and $I^* \ne 1$,
+the importation rate is $\delta = ph/(\rho(1 - I^*))$.
+
+Source: Champagne et al. (2022), Eq. (13). -/
+theorem importation_eq (hc : IsCalibratedEquilibrium θ ρ h p lam δ x) (hr : θ.r ≠ 0)
+    (hρ : ρ ≠ 0) (hα : θ.α ≠ 1) (hI : calibratedPrevalence θ ρ h ≠ 1) :
+    δ = calibratedImportation θ ρ h p :=
+  (eq_calibratedImportation_iff θ hρ hI).mp <| by
+    rw [← hc.infected_eq hr hρ hα]
+    exact hc.imported_eq
+
+/-- At a calibrated equilibrium, with $r \ne 0$, $\rho \ne 0$, $\alpha \ne 1$ and $I^* \ne 1$,
+the transmission rate $\lambda$ is a root of the cubic $P$ built from the calibrated prevalence
+$I^*$ and the calibrated importation rate $\delta$.
+
+Source: Champagne et al. (2022), Section 3.1, Eqs. (12)–(17). -/
+theorem eval_calibrationPoly (hc : IsCalibratedEquilibrium θ ρ h p lam δ x) (hr : θ.r ≠ 0)
+    (hρ : ρ ≠ 0) (hα : θ.α ≠ 1) (hI : calibratedPrevalence θ ρ h ≠ 1) :
+    (calibrationPoly θ (calibratedPrevalence θ ρ h) (calibratedImportation θ ρ h p)).eval lam =
+      0 := by
+  rw [← hc.importation_eq hr hρ hα hI, ← hc.infected_eq hr hρ hα]
+  exact hc.isEquilibrium.eval_calibrationPoly hc.total_eq_one hα
+
+end IsCalibratedEquilibrium
+
+/-! ### Reproduction numbers -/
+
+/-- The new-infection matrix $F$ of the next-generation method, without importation, on the
+compartments $(I_L, I_0, S_L)$ at the disease-free state $S_0 = 1$:
+$$F = \begin{pmatrix} \lambda(1 - \alpha) & \lambda(1 - \alpha) & 0\\ 0 & 0 & 0\\
+  \lambda\alpha(1 - \beta) & \lambda\alpha(1 - \beta) & 0 \end{pmatrix}.$$
+
+Source: Champagne et al. (2022), Section 2.2. -/
+def nextGenF (θ : Params) (lam : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![lam * (1 - θ.α), lam * (1 - θ.α), 0;
+    0, 0, 0;
+    lam * θ.α * (1 - θ.β), lam * θ.α * (1 - θ.β), 0]
+
+/-- The transition matrix $V$ of the next-generation method on the compartments
+$(I_L, I_0, S_L)$ at the disease-free state:
+$$V = \begin{pmatrix} \gamma_L + r & 0 & -(1 - \alpha) f\\ -\gamma_L & r & 0\\
+  -r & 0 & (1 - \alpha(1 - \beta)) f + \gamma_L \end{pmatrix}.$$
+
+Source: Champagne et al. (2022), Section 2.2. -/
+def nextGenV (θ : Params) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![θ.γL + θ.r, 0, -((1 - θ.α) * θ.f);
+    -θ.γL, θ.r, 0;
+    -θ.r, 0, (1 - θ.α * (1 - θ.β)) * θ.f + θ.γL]
+
+/-- The reproduction number under control $R_c$, without importation: the spectral radius of
+the next-generation matrix $F V^{-1}$ (`nextGenF`, `nextGenV`). Lean's inverse gives
+$V^{-1} = 0$, hence $R_c = 0$, when $V$ is singular.
+
+Source: Champagne et al. (2022), Section 2.2. -/
+noncomputable def reproductionNumberControl (θ : Params) (lam : ℝ) : ℝ :=
+  MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 (nextGenF θ lam) (nextGenV θ)
+
+/-- The basic reproduction number $R_0$, without importation: the reproduction number under
+control $R_c$ in the absence of treatment, $\alpha = 0$.
+
+Source: Champagne et al. (2022), Section 2.2. -/
+noncomputable def basicReproductionNumber (θ : Params) (lam : ℝ) : ℝ :=
+  reproductionNumberControl { θ with α := 0 } lam
+
+private theorem det_smul_one_sub_vecMulVec (u v : Fin 3 → ℂ) (μ : ℂ) :
+    (μ • (1 : Matrix (Fin 3) (Fin 3) ℂ) - vecMulVec u v).det = μ ^ 2 * (μ - v ⬝ᵥ u) := by
+  rw [det_fin_three]
+  simp [vecMulVec_apply, dotProduct, Fin.sum_univ_three]
+  ring
+
+private theorem spectrum_vecMulVec (u v : Fin 3 → ℂ) :
+    spectrum ℂ (vecMulVec u v) = {0, v ⬝ᵥ u} := by
+  ext μ
+  rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one, Matrix.isUnit_iff_isUnit_det,
+    isUnit_iff_ne_zero, not_not, det_smul_one_sub_vecMulVec, Set.mem_insert_iff,
+    Set.mem_singleton_iff, mul_eq_zero, pow_eq_zero_iff two_ne_zero, sub_eq_zero]
+
+private theorem spectralRadius_vecMulVec (u v : Fin 3 → ℂ) :
+    spectralRadius ℂ (vecMulVec u v) = ‖v ⬝ᵥ u‖₊ := by
+  rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, spectrum_vecMulVec,
+    Set.union_singleton, Set.insert_eq_of_mem (Set.mem_insert _ _), iSup_insert, iSup_singleton]
+  simp
+
+/-- For $\lambda \ge 0$, $\alpha \le 1$, $\gamma_L, f \ge 0$, $r > 0$ and
+$D = \gamma_L(f + \gamma_L + r) + \alpha f(\beta(r + \gamma_L) - \gamma_L) > 0$ (so that $V$ is
+invertible), the reproduction number under control is
+$$R_c = \frac{\lambda(1 - \alpha)(\gamma_L + r)(f + \gamma_L)}{r\,[\gamma_L(f + \gamma_L + r)
+  + \alpha f(\beta(r + \gamma_L) - \gamma_L)]}.$$
+The next-generation matrix has rank at most one, with eigenvalues $0, 0$ and $R_c$.
+
+Source: Champagne et al. (2022), Eq. (5). -/
+theorem reproductionNumberControl_eq (θ : Params) {lam : ℝ} (hlam : 0 ≤ lam) (hα : θ.α ≤ 1)
+    (hγ : 0 ≤ θ.γL) (hf : 0 ≤ θ.f) (hr : 0 < θ.r)
+    (hD : 0 < θ.γL * (θ.f + θ.γL + θ.r) + θ.α * θ.f * (θ.β * (θ.r + θ.γL) - θ.γL)) :
+    reproductionNumberControl θ lam = lam * (1 - θ.α) * (θ.γL + θ.r) * (θ.f + θ.γL) /
+      (θ.r * (θ.γL * (θ.f + θ.γL + θ.r) + θ.α * θ.f * (θ.β * (θ.r + θ.γL) - θ.γL))) := by
+  set D := θ.γL * (θ.f + θ.γL + θ.r) + θ.α * θ.f * (θ.β * (θ.r + θ.γL) - θ.γL) with hD_def
+  set u : Fin 3 → ℝ := ![lam * (1 - θ.α), 0, lam * θ.α * (1 - θ.β)] with hu
+  set w : Fin 3 → ℝ := ![1, 1, 0] with hw
+  have hF : nextGenF θ lam = vecMulVec u w := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [nextGenF, vecMulVec_apply, u, w]
+  have hdet : (nextGenV θ).det = θ.r * D := by
+    rw [det_fin_three]
+    simp [nextGenV, D]
+    ring
+  have hrD : θ.r * D ≠ 0 := (mul_pos hr hD).ne'
+  have hunit : IsUnit (nextGenV θ).det := by
+    rw [hdet]
+    exact isUnit_iff_ne_zero.mpr hrD
+  set y : Fin 3 → ℝ := ![lam * θ.r * (1 - θ.α) * (θ.f + θ.γL) / (θ.r * D),
+    lam * θ.γL * (1 - θ.α) * (θ.f + θ.γL) / (θ.r * D),
+    lam * θ.r * (θ.r * (1 - θ.α) + (θ.γL + θ.r) * (θ.α * (1 - θ.β))) / (θ.r * D)] with hy_def
+  have hVy : nextGenV θ *ᵥ y = u := by
+    ext i
+    fin_cases i <;> simp [nextGenV, mulVec, dotProduct, Fin.sum_univ_three, y, u] <;>
+      field_simp <;> simp only [D] <;> ring
+  have hy : (nextGenV θ)⁻¹ *ᵥ u = y := by
+    rw [← hVy, mulVec_mulVec, nonsing_inv_mul _ hunit, one_mulVec]
+  have hs : w ᵥ* (nextGenV θ)⁻¹ ⬝ᵥ u =
+      lam * (1 - θ.α) * (θ.γL + θ.r) * (θ.f + θ.γL) / (θ.r * D) := by
+    rw [← dotProduct_mulVec, hy]
+    simp [w, y, dotProduct, Fin.sum_univ_three]
+    field_simp
+    ring
+  have hmap : (vecMulVec u (w ᵥ* (nextGenV θ)⁻¹)).map (algebraMap ℝ ℂ) =
+      vecMulVec (fun i => (u i : ℂ)) (fun j => ((w ᵥ* (nextGenV θ)⁻¹) j : ℂ)) := by
+    ext i j
+    simp [vecMulVec_apply]
+  have hdot : (fun j => ((w ᵥ* (nextGenV θ)⁻¹) j : ℂ)) ⬝ᵥ (fun i => (u i : ℂ)) =
+      ((w ᵥ* (nextGenV θ)⁻¹ ⬝ᵥ u : ℝ) : ℂ) := by
+    simp [dotProduct]
+  have hnn : 0 ≤ lam * (1 - θ.α) * (θ.γL + θ.r) * (θ.f + θ.γL) / (θ.r * D) := by
+    have : 0 ≤ 1 - θ.α := sub_nonneg.mpr hα
+    have : 0 < θ.r * D := mul_pos hr hD
+    positivity
+  rw [reproductionNumberControl, MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0, hF,
+    vecMulVec_mul, hmap, spectralRadius_vecMulVec, hdot, hs, ENNReal.coe_toReal, coe_nnNorm,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnn]
+
+/-- For $\lambda \ge 0$, $\gamma_L > 0$, $f \ge 0$ and $r > 0$, the basic reproduction number
+is
+$$R_0 = \frac{\lambda(\gamma_L + f)(\gamma_L + r)}{r\gamma_L(f + \gamma_L + r)}.$$
+
+Source: Champagne et al. (2022), Eq. (6), first form. -/
+theorem basicReproductionNumber_eq (θ : Params) {lam : ℝ} (hlam : 0 ≤ lam) (hγ : 0 < θ.γL)
+    (hf : 0 ≤ θ.f) (hr : 0 < θ.r) :
+    basicReproductionNumber θ lam =
+      lam * (θ.γL + θ.f) * (θ.γL + θ.r) / (θ.r * θ.γL * (θ.f + θ.γL + θ.r)) := by
+  rw [basicReproductionNumber, reproductionNumberControl_eq { θ with α := 0 } hlam zero_le_one
+    hγ.le hf hr (by simp only [zero_mul, add_zero]; positivity)]
+  simp only [sub_zero, mul_one, zero_mul, add_zero]
+  ring
+
+/-- For $\lambda \ge 0$, $\gamma_L > 0$, $f \ge 0$ and $r > 0$, the basic reproduction number
+is $R_0 = \lambda/r + \lambda f/(\gamma_L(f + \gamma_L + r))$.
+
+Source: Champagne et al. (2022), Eq. (6), second form. -/
+theorem basicReproductionNumber_eq_add (θ : Params) {lam : ℝ} (hlam : 0 ≤ lam)
+    (hγ : 0 < θ.γL) (hf : 0 ≤ θ.f) (hr : 0 < θ.r) :
+    basicReproductionNumber θ lam = lam / θ.r + lam * θ.f / (θ.γL * (θ.f + θ.γL + θ.r)) := by
+  rw [basicReproductionNumber_eq θ hlam hγ hf hr]
+  have : 0 < θ.f + θ.γL + θ.r := by positivity
+  field_simp
+  ring
+
+end Domains.Biology.Epidemiology.VivaxTransmissionCalibration
