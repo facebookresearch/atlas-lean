@@ -85,12 +85,12 @@ Deviations from the source: in item 1 the source assumes its Condition 1,
 the domination its proof uses (by the hazard at a maximizing time in `(t, t + h̃)`), and the right
 derivative, its requirement (Eq. 4) that `λ^a(t)` be the hazard of `T^a` given `U₀` and `U₁`. The
 conclusion of item 1 also states that the two hazards exist. The source does not state the
-hypotheses that the arms have positive probability, `E[U₀] < ∞`, `E[U₁] < ∞` and `λ₀(t) > 0`. The
-source does not prove item 2; it cites H. Balan and H. Putter (2020), Section 2.5, for it. The
-source does not prove that `g` is nonincreasing; it states the comparisons of item 3 under
-`Λ_a(u₀, s) < Λ_0(u₀, s)` (or `>`) for all `s > 0`, its Lemma 1 without `U₀ > 0`, and the
-inequality of item 4 after its Corollary 2 for a general modifier, without the product form
-`f₁(s, U₁, a) = U₁ h(s)`.
+hypotheses that the points of `E` are measurable, that the arms have positive probability,
+`E[U₀] < ∞`, `E[U₁] < ∞` and `λ₀(t) > 0`. The source does not prove item 2; it cites H. Balan and H.
+Putter (2020), Section 2.5, for it. The source does not prove that `g` is nonincreasing; it states
+the comparisons of item 3 under `Λ_a(u₀, s) < Λ_0(u₀, s)` (or `>`) for all `s > 0`, its Lemma 1
+without `U₀ > 0`, and the inequality of item 4 after its Corollary 2 for a general modifier, without
+the product form `f₁(s, U₁, a) = U₁ h(s)`.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
