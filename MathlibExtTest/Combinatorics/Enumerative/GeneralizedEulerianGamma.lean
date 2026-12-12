@@ -128,3 +128,36 @@ example : ∃ a b c : ℕ, ∀ q : ℚ,
   refine ⟨c 1 0 0, c 1 1 0, c 1 2 0, fun q ↦ ?_⟩
   rw [hc q 0 (-1) 1 (by norm_num)]
   norm_num [Finset.sum_range_succ]
+
+-- At q = t = 1 the gamma coefficients count permutations: in degree three, the identity and
+-- the four permutations with one excedance and no double excedance.
+example (x y : ℚ) (hxy : x ≠ y) :
+    generalizedEulerianP 1 1 x y 3 = (x + y) ^ 3 + 4 * x * y * (x + y) := by
+  have h₀ : (Finset.univ.filter fun w : Equiv.Perm (Fin 3) ↦
+      excedanceCount 3 w = 0 ∧ doubleExcedanceCount w = 0).card = 1 := by decide
+  have h₁ : (Finset.univ.filter fun w : Equiv.Perm (Fin 3) ↦
+      excedanceCount 3 w = 1 ∧ doubleExcedanceCount w = 0).card = 4 := by decide
+  rw [(generalizedEulerianP_gamma_eq 3).1 1 1 x y hxy]
+  simp [Finset.sum_range_succ, h₀, h₁]
+
+-- The counting description agrees with the value computed from the permutation expansion.
+example (q t x y : ℚ) (hxy : x ≠ y) :
+    ∑ k ∈ Finset.range 2,
+      (∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin 3) ↦
+          excedanceCount 3 w = k ∧ doubleExcedanceCount w = 0),
+        q ^ cycleQuotientCount w * t ^ Fintype.card (Function.fixedPoints w)) *
+      x ^ k * y ^ k * (x + y) ^ (3 - 2 * k) =
+      (q * t * (x + y)) ^ 3 + 3 * q ^ 2 * t * (x + y) * x * y + q * x * y * (x + y) := by
+  rw [← value_three q t x y hxy, (generalizedEulerianP_gamma_eq 3).1 q t x y hxy]
+
+-- The two parts together give gamma coefficients with natural-number coefficients.
+example (n : ℕ) : ∃ c : ℕ → ℕ → ℕ → ℕ, ∀ q t x y : ℚ, x ≠ y →
+    generalizedEulerianP q t x y n =
+      ∑ k ∈ Finset.range (n / 2 + 1),
+        (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+          (c k i j : ℚ) * q ^ i * t ^ j) * x ^ k * y ^ k * (x + y) ^ (n - 2 * k) := by
+  refine ⟨fun k i j ↦ (Finset.univ.filter fun w : Equiv.Perm (Fin n) ↦
+      excedanceCount n w = k ∧ doubleExcedanceCount w = 0 ∧ cycleQuotientCount w = i ∧
+        Fintype.card (Function.fixedPoints w) = j).card, fun q t x y hxy ↦ ?_⟩
+  rw [(generalizedEulerianP_gamma_eq n).1 q t x y hxy]
+  simp_rw [(generalizedEulerianP_gamma_eq n).2]

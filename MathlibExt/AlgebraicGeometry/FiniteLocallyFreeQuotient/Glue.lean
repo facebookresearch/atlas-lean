@@ -623,41 +623,37 @@ private lemma isPullback_chart (x : X) :
   IsOpenImmersion.isPullback (ploc s t W hinv loc x) (W x).ι (ιY loc x) (pglued hxW loc)
     (ι_pglued hxW loc x) (preimage_chart hxW loc x)
 
-set_option backward.isDefEq.respectTransparency.types false in
-private lemma isFinite_pglued : IsFinite (pglued hxW loc) := by
-  rw [IsZariskiLocalAtTarget.iff_of_openCover (P := @IsFinite) (D loc).openCover]
-  change ∀ x : X, _
-  intro x
-  change IsFinite (pullback.snd (pglued hxW loc) (ιY loc x))
-  erw [← (isPullback_chart hxW loc x).flip.isoPullback_inv_snd]
-  infer_instance
+section
 
-set_option backward.isDefEq.respectTransparency.types false in
-private lemma flat_pglued : Flat (pglued hxW loc) := by
-  rw [IsZariskiLocalAtTarget.iff_of_openCover (P := @Flat) (D loc).openCover]
-  change ∀ x : X, _
-  intro x
-  change Flat (pullback.snd (pglued hxW loc) (ιY loc x))
-  erw [← (isPullback_chart hxW loc x).flip.isoPullback_inv_snd]
-  infer_instance
+set_option backward.isDefEq.respectTransparency.types false
 
-set_option backward.isDefEq.respectTransparency.types false in
-private lemma lfp_pglued : LocallyOfFinitePresentation (pglued hxW loc) := by
-  rw [IsZariskiLocalAtTarget.iff_of_openCover (P := @LocallyOfFinitePresentation) (D loc).openCover]
+/-- Assume each `W x` contains `x` and has equal inverse images under `s` and `t`. Suppose
+`loc` supplies on each `W x` a finite, flat, locally finitely presented, surjective map
+`ploc s t W hinv loc x` that equalizes the restricted relation and exhibits it as the pullback
+of the map along itself. If `P` is Zariski-local at the target and holds for every such chart
+map, then `P` holds for `pglued hxW loc`. -/
+private lemma pglued_of_ploc {P : MorphismProperty Scheme.{u}} [IsZariskiLocalAtTarget P]
+    (h : ∀ x : X, P (ploc s t W hinv loc x)) : P (pglued hxW loc) := by
+  rw [IsZariskiLocalAtTarget.iff_of_openCover (P := P) (D loc).openCover]
   change ∀ x : X, _
   intro x
-  change LocallyOfFinitePresentation (pullback.snd (pglued hxW loc) (ιY loc x))
+  change P (pullback.snd (pglued hxW loc) (ιY loc x))
   erw [← (isPullback_chart hxW loc x).flip.isoPullback_inv_snd]
-  infer_instance
+  exact (P.cancel_left_of_respectsIso _ _).mpr (h x)
 
-set_option backward.isDefEq.respectTransparency.types false in
-private lemma surjective_pglued : Surjective (pglued hxW loc) := by
-  rw [IsZariskiLocalAtTarget.iff_of_openCover (P := @Surjective) (D loc).openCover]
-  change ∀ x : X, _
-  intro x
-  change Surjective (pullback.snd (pglued hxW loc) (ιY loc x))
-  erw [← (isPullback_chart hxW loc x).flip.isoPullback_inv_snd]
-  infer_instance
+private lemma isFinite_pglued : IsFinite (pglued hxW loc) :=
+  pglued_of_ploc (P := @IsFinite) hxW loc fun _ => inferInstance
+
+private lemma flat_pglued : Flat (pglued hxW loc) :=
+  pglued_of_ploc (P := @Flat) hxW loc fun _ => inferInstance
+
+private lemma lfp_pglued : LocallyOfFinitePresentation (pglued hxW loc) :=
+  pglued_of_ploc (P := @LocallyOfFinitePresentation) hxW loc fun _ => inferInstance
+
+private lemma surjective_pglued : Surjective (pglued hxW loc) :=
+  pglued_of_ploc (P := @Surjective) hxW loc fun _ => inferInstance
+
+end
 
 private lemma isPullback_pglued : IsPullback s t (pglued hxW loc) (pglued hxW loc) := by
   refine Scheme.isPullback_of_openCover _ _ _ _ (coverW hxW) fun x => ?_
