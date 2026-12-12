@@ -8,29 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Basic
+import Mathlib.Tactic.Ring
 
 /-!
 # Partitioned D-statistics for five taxa
 
-The assumed species tree is `(((P₁, P₂), (P₃₁, P₃₂)), O)`, with no gene exchange
-between `P₃₁` and `P₃₂`. Site coordinates are `(P₁, P₂, P₃₁, P₃₂, O)`;
-`false` is the ancestral allele A and `true` the derived allele B.
-
-This module specifies the three statistics as data. Under the no-gene-flow
-multispecies coalescent, symmetry in `P₁` and `P₂` gives zero expected numerators.
-Gene flow involving `P₂` and `P₃₁` alone is interpreted through positive `D₁`
-and `D₂` near zero. The four-taxon comparison also counts alleles shared by both
-`P₃` lineages, whereas these statistics separate the three partitions.
-
-Under the source's unidirectional gene-flow heuristic, significant `D₁₂` supports
-`P₃ → P₂`; significant `D₁` with non-significant `D₁₂` supports `P₂ → P₃₁`.
-These probabilistic and interpretive claims are context for the definition,
-not conclusions of the wanted declaration.
+With an ancestral outgroup, the first four alleles suffice to count each pattern. On each
+nonempty partition, the statistic is twice the fraction of ABBA sites minus one. We show
+that these three values have the specified five-taxon count ratios. This construction does
+not assert a probabilistic interpretation of the ratios.
 -/
 
 @[expose] public section
@@ -58,7 +48,7 @@ Systematic Biology 62 (2013), 689–706, Materials and Methods, "Partitioned
 D-statistic test", and Figure 3, https://doi.org/10.1093/sysbio/syt032.
 For the four-taxon convention: Durand, Patterson, Reich and Slatkin (2011),
 https://doi.org/10.1093/molbev/msr048. -/
-def_wanted partitionedD {ι : Type*} (s : Finset ι) (x : ι → Fin 5 → Bool)
+noncomputable def partitionedD {ι : Type*} (s : Finset ι) (x : ι → Fin 5 → Bool)
     (hO : ∀ i ∈ s, x i 4 = false)
     (h1 : 0 < sitePatternCount s x ![false, true, true, false, false] +
       sitePatternCount s x ![true, false, true, false, false])
@@ -73,6 +63,34 @@ def_wanted partitionedD {ι : Type*} (s : Finset ι) (x : ι → Fin 5 → Bool)
       D 1 = (n ![false, true, false, true, false] - n ![true, false, false, true, false]) /
         (n ![false, true, false, true, false] + n ![true, false, false, true, false]) ∧
       D 2 = (n ![false, true, true, true, false] - n ![true, false, true, true, false]) /
-        (n ![false, true, true, true, false] + n ![true, false, true, true, false])}
+        (n ![false, true, true, true, false] + n ![true, false, true, true, false])} := by
+  let ingroup (p : Fin 5 → Bool) := (s.filter fun i => Fin.init (x i) = Fin.init p).card
+  have count_eq (p : Fin 5 → Bool) (hp : p 4 = false) : ingroup p = sitePatternCount s x p := by
+    apply congrArg Finset.card
+    apply Finset.filter_congr
+    intro i hi
+    constructor
+    · intro h
+      funext j
+      exact Fin.lastCases (motive := fun j => x i j = p j) ((hO i hi).trans hp.symm) (congrFun h) j
+    · intro h
+      rw [h]
+  let n (p : Fin 5 → Bool) : ℝ := sitePatternCount s x p
+  have centered (a b : ℝ) (h : a + b ≠ 0) : 2 * a / (a + b) - 1 = (a - b) / (a + b) := by
+    rw [show a - b = 2 * a - (a + b) by ring, sub_div, div_self h]
+  let contrast (p q : Fin 5 → Bool) (ht : 0 < sitePatternCount s x p + sitePatternCount s x q)
+      (hp : p 4 = false) (hq : q 4 = false) :
+      {z : ℝ // z = (n p - n q) / (n p + n q)} := by
+    refine ⟨2 * (ingroup p : ℝ) / ((ingroup p : ℝ) + ingroup q) - 1, ?_⟩
+    rw [count_eq p hp, count_eq q hq]
+    apply centered
+    have hpos : 0 < n p + n q := by
+      dsimp only [n]
+      exact_mod_cast ht
+    exact hpos.ne'
+  let d₁ := contrast _ _ h1 rfl rfl
+  let d₂ := contrast _ _ h2 rfl rfl
+  let d₁₂ := contrast _ _ h12 rfl rfl
+  exact ⟨![d₁.val, d₂.val, d₁₂.val], d₁.property, d₂.property, d₁₂.property⟩
 
 end WantedExt.Biology.PartitionedDStatisticWanted
