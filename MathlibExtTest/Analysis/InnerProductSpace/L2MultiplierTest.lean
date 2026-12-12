@@ -11,8 +11,8 @@ import MathlibExt.Analysis.InnerProductSpace.L2MultiplierTest
 import Mathlib.Analysis.PSeries
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
--- The constant sequence `1` is not square-summable, so some square-summable `b` has
--- `∑ |b n| = ∞`.
+-- There exists a square-summable real sequence indexed by $\mathbb N$ that is not absolutely
+-- summable.
 example : ∃ b : ℕ → ℝ, Summable (fun n ↦ b n ^ 2) ∧ ¬ Summable fun n ↦ (1 : ℝ) * |b n| := by
   by_contra h
   push Not at h
@@ -21,7 +21,8 @@ example : ∃ b : ℕ → ℝ, Summable (fun n ↦ b n ^ 2) ∧ ¬ Summable fun 
   simp only [one_pow] at this
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds this.tendsto_atTop_zero)
 
--- Weights `1 / √(n + 1)` square to the harmonic series, so they fail the hypothesis as well.
+-- For some square-summable $b:\mathbb N\to\mathbb R$, the sequence
+-- $(|b(n)|/\sqrt{n+1})_{n\in\mathbb N}$ is not summable.
 example : ¬ ∀ b : ℕ → ℝ, Summable (fun n ↦ b n ^ 2) →
     Summable fun n : ℕ ↦ 1 / Real.sqrt ((n : ℝ) + 1) * |b n| := by
   intro h

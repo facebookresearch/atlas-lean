@@ -11,12 +11,11 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 
 /-!
-# Sequences that pair summably with every square-summable sequence
+# Square-summability of positive real multipliers
 
-If $\sum_n a_n|b_n|<\infty$ for every square-summable $(b_n)$, then $(a_n)$ is square-summable.
-The functionals $b\mapsto\sum_{n<N}a_nb_n$ on $\ell^2$ are inner products with the truncations
-$v_N=\sum_{n<N}a_ne_n$, and they are pointwise bounded by the hypothesis. By the uniform
-boundedness principle their norms $\|v_N\|=(\sum_{n<N}a_n^2)^{1/2}$ are bounded.
+Let $a:\mathbb N\to(0,\infty)$. Suppose that for every square-summable $b:\mathbb N\to\mathbb R$,
+the sequence $(a(n)|b(n)|)_{n\in\mathbb N}$ is summable. Then $a$ is square-summable. The proof
+uses the uniform boundedness principle.
 -/
 
 public section
@@ -25,7 +24,8 @@ open Finset
 
 namespace L2MultiplierTest
 
-/-- The truncation `∑_{n < N} a n • e n` in real `ℓ²`. -/
+/-- For a real sequence $a$ indexed by $\mathbb N$ and a cutoff $N\in\mathbb N$, the truncation in
+real $\ell^2$ agrees with $a$ at indices below $N$ and is zero elsewhere (by `trunc_apply`). -/
 private noncomputable def trunc (a : ℕ → ℝ) (N : ℕ) : lp (fun _ : ℕ ↦ ℝ) 2 :=
   ∑ n ∈ range N, lp.single 2 n (a n)
 
@@ -56,9 +56,9 @@ private theorem norm_trunc_sq (a : ℕ → ℝ) (N : ℕ) :
   rw [trunc_apply]
   simp [mem_range.mp hn, sq]
 
-/-- **A sequence pairing summably with all of $\ell^2$ is square-summable.** Let $(a_n)$ be a
-sequence of positive real numbers such that $\sum_n a_n|b_n|<\infty$ whenever
-$\sum_n b_n^2<\infty$. Then $\sum_n a_n^2<\infty$.
+/-- **A square-summability test for positive real sequences.** Let $a:\mathbb N\to(0,\infty)$.
+Suppose that for every square-summable $b:\mathbb N\to\mathbb R$, the sequence
+$(a(n)|b(n)|)_{n\in\mathbb N}$ is summable. Then $a$ is square-summable.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 19.6, p. 215, hint p. 452. -/
