@@ -6,3 +6,8 @@
 - [The time-scaled heat solution is smooth for exponentially growing data](heat-solution-cont-diff-on-scaled-of-exp.md)
 - [Initial trace of the time-scaled heat solution for exponentially growing data](heat-solution-tendsto-zero-scaled-of-exp.md)
 - [Initial trace of the spatial derivative for exponentially growing data](heat-solution-deriv-tendsto-zero-scaled.md)
+
+## Positive-time bounds for bounded initial data
+
+- [Instantaneous spread of nonnegative temperature](instantaneous-spread-of-nonnegative-temperature.md)
+- [Uniform decay of heat flow from smooth compactly supported data](uniform-decay-of-heat-flow-from-compactly-supported-data.md)
