@@ -8,11 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.Attention.Basic
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Prod
+
+/-!
+# In-context linear regression: prompt encoding and population risk
+
+The prompt matrix of an in-context linear regression task, with the covariates in the first `d`
+rows, the noiseless labels in the last row and a zero masking the query label, and the
+in-context population risk of a sequence predictor, as in Zhang, Frei and Bartlett.
+-/
 
 @[expose] public section
 
@@ -21,6 +28,9 @@ open scoped ENNReal
 
 namespace Cslib.MachineLearning.InContextLearning
 
+-- The arguments `hd`, `hn` and `hf` keep the setting of the linked page; the value does not use
+-- them.
+set_option linter.unusedVariables false in
 /-- **In-context linear regression prompt encoding and population risk.** For positive
 `d` and `n`, draw weights from `D_W` and independently draw `n` demonstration covariates
 and one query from `D_X`. With `y_i = ⟨w, x_i⟩` and `y_query = ⟨w, x_query⟩`, the prompt is
@@ -37,27 +47,23 @@ without a moment or integrability assumption. `ENNReal.ofReal` preserves the squ
 because it is nonnegative.
 
 Sources: R. Zhang, S. Frei and P. L. Bartlett, *Trained transformers learn linear models
-in-context*, JMLR 25(49) (2024), Section 2; J. von Oswald et al., *Transformers learn
-in-context by gradient descent*, ICML 2023, PMLR 202, Section 2. -/
-def_wanted promptEncodingAndPopulationRisk
+in-context*, JMLR 25(49) (2024), Section 3.1, eq. (1), and Section 3.2, eq. (4); J. von Oswald
+et al., *Transformers learn in-context by gradient descent*, ICML 2023, PMLR 202, Sections 2
+and 3. -/
+noncomputable def promptEncodingAndPopulationRisk
     (d n : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) {Θ : Type*}
     (D_W D_X : Measure (Fin d → ℝ))
     [IsProbabilityMeasure D_W] [IsProbabilityMeasure D_X]
     (f : Θ → Matrix (Fin (d + 1)) (Fin (n + 1)) ℝ → ℝ)
     (hf : ∀ θ, Measurable (f θ)) :
-    { encodingAndRisk :
-        ((Fin d → ℝ) → (Fin (n + 1) → Fin d → ℝ) →
-          Matrix (Fin (d + 1)) (Fin (n + 1)) ℝ) × (Θ → ℝ≥0∞) //
-      let E := encodingAndRisk.1
-      let R := encodingAndRisk.2
-      (∀ (w : Fin d → ℝ) (x : Fin (n + 1) → Fin d → ℝ)
-          (k : Fin d) (j : Fin (n + 1)), E w x k.castSucc j = x j k) ∧
-      (∀ (w : Fin d → ℝ) (x : Fin (n + 1) → Fin d → ℝ) (i : Fin n),
-        E w x (Fin.last d) i.castSucc = dotProduct w (x i.castSucc)) ∧
-      (∀ (w : Fin d → ℝ) (x : Fin (n + 1) → Fin d → ℝ),
-        E w x (Fin.last d) (Fin.last n) = 0) ∧
-      (∀ θ, R θ = ∫⁻ w, ∫⁻ x : Fin (n + 1) → Fin d → ℝ,
-        ENNReal.ofReal ((f θ (E w x) - dotProduct w (x (Fin.last n))) ^ 2)
-          ∂(Measure.pi fun _ : Fin (n + 1) => D_X) ∂D_W) }
+    ((Fin d → ℝ) → (Fin (n + 1) → Fin d → ℝ) → Matrix (Fin (d + 1)) (Fin (n + 1)) ℝ) ×
+      (Θ → ℝ≥0∞) :=
+  let E : (Fin d → ℝ) → (Fin (n + 1) → Fin d → ℝ) → Matrix (Fin (d + 1)) (Fin (n + 1)) ℝ :=
+    fun w x r c =>
+      if hr : r.val < d then x c ⟨r.val, hr⟩
+      else if hc : c.val < n then dotProduct w (x c) else 0
+  (E, fun θ => ∫⁻ w, ∫⁻ x : Fin (n + 1) → Fin d → ℝ,
+    ENNReal.ofReal ((f θ (E w x) - dotProduct w (x (Fin.last n))) ^ 2)
+      ∂(Measure.pi fun _ : Fin (n + 1) => D_X) ∂D_W)
 
 end Cslib.MachineLearning.InContextLearning

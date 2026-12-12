@@ -28,5 +28,5 @@ Proof prerequisites:
 
 ## Sources
 
-- R. Zhang, S. Frei, and P. L. Bartlett, *Trained transformers learn linear models in-context*, Journal of Machine Learning Research 25(49) (2024), 1–55, Section 2. <https://jmlr.org/papers/v25/23-1042.html>
-- J. von Oswald, E. Niklasson, E. Randazzo, J. Sacramento, A. Mordvintsev, A. Zhmoginov, and M. Vladymyrov, *Transformers learn in-context by gradient descent*, Proceedings of the 40th International Conference on Machine Learning (ICML 2023), PMLR 202, 35151–35174, Section 2. <https://proceedings.mlr.press/v202/von-oswald23a.html>
+- R. Zhang, S. Frei, and P. L. Bartlett, *Trained transformers learn linear models in-context*, Journal of Machine Learning Research 25(49) (2024), 1–55, Section 3.1, eq. (1), and Section 3.2, eq. (4). <https://jmlr.org/papers/v25/23-1042.html>
+- J. von Oswald, E. Niklasson, E. Randazzo, J. Sacramento, A. Mordvintsev, A. Zhmoginov, and M. Vladymyrov, *Transformers learn in-context by gradient descent*, Proceedings of the 40th International Conference on Machine Learning (ICML 2023), PMLR 202, 35151–35174, Sections 2 and 3. <https://proceedings.mlr.press/v202/von-oswald23a.html>
