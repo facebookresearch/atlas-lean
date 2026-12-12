@@ -10,11 +10,13 @@ $$
 
 For $L = 0$ any constant extension works; for $L > 0$, rescaling by $1/L$ reduces to nonexpansive maps ($L = 1$). The key finite-intersection step (Kirszbraun's lemma) shows that if $\|y_i - y_j\| \le \|x_i - x_j\|$ for $1 \le i, j \le m$ and $x_0 \in H$, then the closed balls $\overline{B}(y_i, \|x_i - x_0\|)$ have nonempty intersection: minimizing the continuous convex function $y \mapsto \max_i (\|y - y_i\|^2 - \|x_0 - x_i\|^2)$ over the compact convex hull of $\{y_1, \dots, y_m\}$ yields a point $y_0$ satisfying $\|y_0 - y_i\| \le \|x_0 - x_i\|$ for all $i$ via the inner-product polarization identity and convex optimality. Weak compactness extends one point at a time to arbitrary $S$, and Zorn's lemma completes the extension to all of $H$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nonexpansive self-map](../../../fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/is-nonexpansive-self-map.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Nonexpansive self-map](../../../fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/is-nonexpansive-self-map.md)
 - [Convex hull of a compact set is compact](../../../../Geometry/convex-geometry/straszewicz-s-theorem/convex-hull-of-compact.md)
