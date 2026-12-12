@@ -1,6 +1,6 @@
 # The blue rule: adding an MOE preserves extendability to an MST
 
-Let $F$ be an edge set contained in some MST of $G$, let $S$ be a vertex set such that no edge of $F$ has exactly one endpoint in $S$ (for instance a connected component of $(V, F)$), and let $e$ be an MOE of $S$. Then $F \cup \{e\}$ is contained in some MST of $G$.
+Let $G$ be a finite connected simple graph with vertex set $V$ and real edge weights $w$, let $F$ be an edge set contained in some minimum spanning tree (MST) of $G$, let $S$ be a vertex set such that no edge of $F$ has exactly one endpoint in $S$ (for instance a connected component of $(V, F)$), and let $e$ be a minimum-weight outgoing edge (MOE) of $S$. Then $F \cup \{e\}$ is contained in some MST of $G$.
 
 ## Proof sketch
 
@@ -9,6 +9,7 @@ If an MST $T \supseteq F$ omits $e$, the cycle of $T + e$ crosses the cut $(S, V
 ## Depends on
 
 - [Minimum-weight outgoing edges of a vertex set](minimum-weight-outgoing-edge.md)
+- [Minimum spanning trees via graphs on the whole vertex set](is-minimum-spanning-tree-iff.md)
 
 ## Proof depends on
 

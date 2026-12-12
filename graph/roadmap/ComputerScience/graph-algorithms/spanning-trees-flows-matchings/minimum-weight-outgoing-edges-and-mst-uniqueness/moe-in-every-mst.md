@@ -1,6 +1,6 @@
 # With distinct weights every MOE lies in every MST
 
-If the edge weights of $G$ are pairwise distinct, then every fragment $S$ has a unique MOE $e_S$, and $e_S$ belongs to every minimum spanning tree of $G$.
+If $G$ is a finite connected simple graph with pairwise distinct real edge weights, then every nonempty proper vertex set $S$ has a unique minimum-weight outgoing edge (MOE) $e_S$, and $e_S$ belongs to every minimum spanning tree (MST) of $G$.
 
 ## Proof sketch
 
@@ -9,6 +9,7 @@ If an MST $T$ omitted $e_S$, the exchange of the blue rule would strictly decrea
 ## Depends on
 
 - [Minimum-weight outgoing edges of a vertex set](minimum-weight-outgoing-edge.md)
+- [Minimum spanning trees via graphs on the whole vertex set](is-minimum-spanning-tree-iff.md)
 
 ## Proof depends on
 
