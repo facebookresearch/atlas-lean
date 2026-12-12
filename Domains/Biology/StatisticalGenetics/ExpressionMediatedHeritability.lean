@@ -63,7 +63,7 @@ squares under `μ`, divided by the gene count. This averages the expected cis-he
 `μ` is a probability law and the cis sums are integrable. The empty-set average is zero.
 
 Sources: Yao et al. (2020), Methods, “Stratified MESC”, doi:10.1038/s41588-020-0625-2. -/
-noncomputable def meanCisHeritability {Ω S G : Type*} [MeasurableSpace Ω] [Fintype S]
+noncomputable def meanCisHeritability {Ω S G : Type*} {mΩ : MeasurableSpace Ω} [Fintype S]
     (μ : Measure Ω) (D : Finset G)
     (B : S → G → Ω → ℝ) : ℝ := (∑ i ∈ D, ∫ ω, cisHeritability B i ω ∂μ) / D.card
 
@@ -74,7 +74,7 @@ is a probability and this variance is on the heritability scale. `D = univ` incl
 
 Sources: Yao et al. (2020), Methods, “Definition of h²med” and “Stratified MESC”,
 doi:10.1038/s41588-020-0625-2. -/
-noncomputable def causalMediatedHeritability {Ω S G : Type*} [MeasurableSpace Ω] [Fintype S]
+noncomputable def causalMediatedHeritability {Ω S G : Type*} {mΩ : MeasurableSpace Ω} [Fintype S]
     (μ : Measure Ω) (D : Finset G)
     (X : S → Ω → ℝ) (B : S → G → Ω → ℝ) (α : G → Ω → ℝ) : ℝ :=
   Var[fun ω => ∑ j, mediatedEffect D B α j ω * X j ω; μ]
@@ -84,7 +84,7 @@ non-mediated component is the variance under `μ` of `∑ j, X j · γ j`. For a
 and a probability law this is non-mediated heritability.
 
 Sources: Yao et al. (2020), Methods, “Definition of h²med”, doi:10.1038/s41588-020-0625-2. -/
-noncomputable def causalNonmediatedHeritability {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
+noncomputable def causalNonmediatedHeritability {Ω S : Type*} {mΩ : MeasurableSpace Ω} [Fintype S]
     (μ : Measure Ω)
     (X γ : S → Ω → ℝ) : ℝ := Var[fun ω => ∑ j, γ j ω * X j ω; μ]
 
@@ -144,11 +144,12 @@ theorem causalMediatedHeritability_eq_card_mul {Ω S G : Type*} {mΩ : Measurabl
     _ = (∑ i ∈ D, ∫ ω, cisHeritability B i ω ∂μ) * v := by
       rw [Finset.sum_comm, Finset.sum_mul]
       refine Finset.sum_congr rfl fun i hi => ?_
-      rw [cisHeritability, integral_finsetSum Finset.univ (fun j _ => (hB₂ j i hi).integrable_sq),
+      unfold cisHeritability
+      rw [integral_finsetSum Finset.univ (fun j _ => (hB₂ j i hi).integrable_sq),
         Finset.sum_mul]
     _ = _ := by
       by_cases hD : D.card = 0
-      · simp [Finset.card_eq_zero.mp hD, meanCisHeritability]
+      · simp [Finset.card_eq_zero.mp hD]
       · unfold meanCisHeritability
         field_simp [Nat.cast_ne_zero.mpr hD]
         <;> ring
