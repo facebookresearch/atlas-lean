@@ -62,8 +62,8 @@ theorem integral_invGammaMeasure_eq_integral_pdf {a b : ℝ} (ha : 0 < a) (hb : 
       apply setIntegral_congr_fun measurableSet_Ioi
       intro x hx
       have hx' : 0 < x := hx
-      simp only [g, rpow_neg_one, inv_inv, gammaPDFReal, if_pos (inv_pos.mpr hx').le,
-        invGammaPDFReal, if_pos hx', abs_neg, abs_one, one_mul, smul_eq_mul,
+      simp only [g, rpow_neg_one, inv_inv, gammaPDFReal, ite_eq_left (inv_pos.mpr hx').le,
+        invGammaPDFReal, ite_eq_left hx', abs_neg, abs_one, one_mul, smul_eq_mul,
         ← rpow_neg_eq_inv_rpow, div_eq_mul_inv, neg_mul]
       rw [show -a - 1 = ((-1 : ℝ) - 1) + -(a - 1) by ring, rpow_add hx']
       ring
@@ -73,9 +73,13 @@ theorem integral_invGammaMeasure_eq_integral_pdf {a b : ℝ} (ha : 0 < a) (hb : 
 Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, §3.1 after (35). -/
 theorem integral_id_invGammaMeasure {a b : ℝ} (ha : 1 < a) (hb : 0 < b) :
     ∫ x, x ∂invGammaMeasure a b = b / (a - 1) := by
-  rw [invGammaMeasure, integral_map measurable_inv.aemeasurable measurable_id.aestronglyMeasurable]
-  simp only [← rpow_neg_one, integral_rpow_gammaMeasure (zero_lt_one.trans ha) hb
-    (by linarith : -a < -1), rpow_neg_one, ← sub_eq_add_neg]
+  have hmap : (∫ x, x ∂invGammaMeasure a b) = ∫ y, y⁻¹ ∂gammaMeasure a b :=
+    integral_map (f := fun y : ℝ => y) measurable_inv.aemeasurable
+      (show Measurable (fun y : ℝ => y) from measurable_id).aestronglyMeasurable
+  have hm := integral_rpow_gammaMeasure (zero_lt_one.trans ha) hb (by linarith : -a < -1)
+  rw [hmap]
+  simp only [rpow_neg_one, ← sub_eq_add_neg] at hm
+  rw [hm]
   have hΓ : Gamma a = (a - 1) * Gamma (a - 1) := by
     simpa using Gamma_add_one (sub_pos.mpr ha).ne'
   rw [hΓ]
@@ -83,7 +87,7 @@ theorem integral_id_invGammaMeasure {a b : ℝ} (ha : 1 < a) (hb : 0 < b) :
 
 private theorem weighted_eq {a b x : ℝ} (hx : 0 < x) :
     x ^ 2 * invGammaPDFReal a b x = b ^ a / Gamma a * x ^ (1 - a) * exp (-b / x) := by
-  rw [invGammaPDFReal, if_pos hx, show 1 - a = (-a - 1) + (2 : ℝ) by ring, rpow_add hx,
+  rw [invGammaPDFReal, ite_eq_left hx, show 1 - a = (-a - 1) + (2 : ℝ) by ring, rpow_add hx,
     rpow_two]
   ring
 
@@ -97,20 +101,21 @@ theorem hasDerivAt_sq_mul_invGammaPDFReal {a b x : ℝ} (hb : 0 < b) (hx : 0 ≤
     HasDerivAt (fun y => y ^ 2 * invGammaPDFReal a b y)
       ((b + (1 - a) * x) * invGammaPDFReal a b x) x := by
   rcases hx.eq_or_lt with rfl | hx
-  · simp only [invGammaPDFReal, lt_irrefl, if_false, mul_zero]
+  · simp only [invGammaPDFReal, lt_irrefl, ite_false, mul_zero]
     apply hasDerivAt_iff_tendsto_slope_left_right.mpr
     constructor
     · apply tendsto_const_nhds.congr'
       filter_upwards [self_mem_nhdsWithin] with y (hy : y < 0)
-      simp [slope, hy.not_gt, hy.le, not_lt.mpr hy.le]
+      simp [slope, hy.not_gt]
     · have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero a b hb).comp
           tendsto_inv_nhdsGT_zero
       have h' := h.const_mul (b ^ a / Gamma a)
       rw [mul_zero] at h'
       apply h'.congr'
       filter_upwards [self_mem_nhdsWithin] with y (hy : 0 < y)
-      simp only [Function.comp_apply, slope, sub_zero, smul_eq_mul, if_pos hy, lt_irrefl,
-        if_false, mul_zero, ← rpow_neg_eq_inv_rpow, rpow_sub_one hy.ne', div_eq_mul_inv, neg_mul]
+      simp only [Function.comp_apply, slope, vsub_eq_sub, sub_zero, smul_eq_mul, ite_eq_left hy,
+        lt_irrefl, ite_false, mul_zero, ← rpow_neg_eq_inv_rpow, rpow_sub_one hy.ne',
+        div_eq_mul_inv, neg_mul]
       field_simp [hy.ne'] <;> ring
   · have hd := (((Real.hasDerivAt_rpow_const (p := 1 - a) (Or.inl hx.ne')).const_mul
         (b ^ a / Gamma a)).mul (((hasDerivAt_const x (-b)).fun_div (hasDerivAt_id x) hx.ne').exp))
@@ -118,8 +123,8 @@ theorem hasDerivAt_sq_mul_invGammaPDFReal {a b x : ℝ} (hb : 0 < b) (hx : 0 ≤
         (fun y => b ^ a / Gamma a * y ^ (1 - a) * exp (-b / y)) := by
       filter_upwards [lt_mem_nhds hx] with y hy using weighted_eq hy
     convert hd.congr_of_eventuallyEq he using 1
-    simp only [id_eq, Pi.mul_apply, zero_mul, mul_one, zero_sub, neg_neg,
-      invGammaPDFReal, if_pos hx, rpow_sub_one hx.ne' (1 - a)]
+    simp only [id_eq, zero_mul, mul_one, zero_sub, neg_neg,
+      invGammaPDFReal, ite_eq_left hx, rpow_sub_one hx.ne' (1 - a)]
     rw [show 1 - a = (-a - 1) + (2 : ℝ) by ring, rpow_add hx, rpow_two]
     field_simp [hx.ne'] <;> ring
 
@@ -140,7 +145,7 @@ Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, (31)–(35)
 theorem isAffineNoFluxEquilibrium_invGammaPDFReal {a b : ℝ} (ha : 1 < a) (hb : 0 < b) (d : ℝ) :
     IsAffineNoFluxEquilibrium (invGammaPDFReal a b) (b / (a - 1)) (d * (a - 1)) (d * b) d := by
   have ha' := zero_lt_one.trans ha
-  haveI := isProbabilityMeasure_invGammaMeasure ha' hb
+  have := isProbabilityMeasure_invGammaMeasure ha' hb
   refine ⟨fun x => ?_, ?_, ?_, fun x hx => ?_⟩
   · unfold invGammaPDFReal
     split_ifs <;> positivity
