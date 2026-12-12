@@ -3,6 +3,7 @@
 An affine connection differentiates tangent vector fields along tangent directions. Comparing the two ways to exchange the field and the direction leads to torsion.
 
 - [Torsion of a tangent connection](torsion-of-a-tangent-connection/README.md)
+- [Parallel transport, holonomy and Lie derivatives](parallel-transport-and-lie-derivatives/README.md)
 
 ## Sources
 

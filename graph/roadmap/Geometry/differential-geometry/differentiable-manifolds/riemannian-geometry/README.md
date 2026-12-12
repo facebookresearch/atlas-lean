@@ -6,6 +6,7 @@ Manifolds with smoothly varying inner products on tangent spaces: connections, c
 - [Conformal group](conformal-group/README.md)
 - [Covariant derivatives along curves, Jacobi fields and conjugate points](covariant-derivatives-along-curves-jacobi-fields/README.md)
 - [Curvature of Riemannian manifolds](curvature-of-riemannian-manifolds/README.md)
+- [Weyl conformal geometry](weyl-conformal-geometry/README.md)
 - [First integrals of the geodesic flow](first-integrals-of-the-geodesic-flow/README.md)
 - [Hopf–Rinow theorem](hopf-rinow-theorem/README.md)
 - [Jacobi fields in Euclidean space](jacobi-fields-in-euclidean-space/README.md)

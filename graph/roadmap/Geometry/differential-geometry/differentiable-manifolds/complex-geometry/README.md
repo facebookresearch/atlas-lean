@@ -5,6 +5,7 @@ Manifolds with complex or almost complex structures and Riemann surfaces, with s
 - [Almost complex structures on vector spaces](almost-complex-structures-on-vector-spaces/README.md)
 - [Ample rank-two bundles without Griffiths-positive metrics](ample-quadric-bundles-without-positive-curvature.md)
 - [Automorphisms of Riemann surfaces](automorphisms-of-riemann-surfaces/README.md)
+- [Calabi–Yau manifolds and Yau's theorem](calabi-yau-manifolds-and-yau-theorem/README.md)
 - [Complex tori as complex manifolds](complex-tori-as-complex-manifolds/README.md)
 - [Complex tori of any dimension](complex-tori-of-any-dimension/README.md)
 - [Identity and open mapping theorems for holomorphic maps](identity-and-open-mapping-theorems-for-holomorph/README.md)
