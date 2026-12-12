@@ -120,6 +120,14 @@ def IsIndependentDecomposition (N : ReactionNetwork S ρ) (part : ρ → ι) : P
   iSupIndep (fun i => (subnetwork N part i).stoichiometricSubspace) ∧
     ⨆ i, (subnetwork N part i).stoichiometricSubspace = N.stoichiometricSubspace
 
+/-- `K` is a **kinetics** on `N`: nonnegative on nonnegative states, and positive at a state
+holding every species of the reaction's reactant complex.
+
+Source: Talabis and Mendoza (2024), Section 2, the definition of a kinetics. -/
+def IsKinetics (N : ReactionNetwork S ρ) (K : ρ → (S → ℝ) → ℝ) : Prop :=
+  ∀ r : ρ, ∀ x : S → ℝ, (∀ s, 0 ≤ x s) →
+    0 ≤ K r x ∧ ((∀ s, 0 < N.src r s → 0 < x s) → 0 < K r x)
+
 open scoped Classical in
 /-- `(Nt, Kt)` is a **translation** of `(N, K)`: for every integer vector `ζ` and every
 nonnegative state, the two systems put the same total kinetics on the reactions of reaction
@@ -128,6 +136,7 @@ vector `ζ`.
 Source: Talabis and Mendoza (2024), Definition 3. -/
 def IsTranslation [Fintype S] [Fintype ρ] [Fintype rho'] (N : ReactionNetwork S ρ)
     (K : ρ → (S → ℝ) → ℝ) (Nt : ReactionNetwork S rho') (Kt : rho' → (S → ℝ) → ℝ) : Prop :=
+  IsKinetics Nt Kt ∧
   ∀ ζ : S → ℤ, ∀ x : S → ℝ, (∀ s, 0 ≤ x s) →
     ∑ r ∈ univ.filter fun r => intReactionVector N r = ζ, K r x =
       ∑ r ∈ univ.filter fun r => intReactionVector Nt r = ζ, Kt r x
