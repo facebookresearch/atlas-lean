@@ -484,6 +484,28 @@ def test_a_read_back_card_linking_the_article_is_named_and_left(tmp_path: Path) 
     assert (blueprint / card).read_bytes() == before
 
 
+@pytest.mark.parametrize(
+    ("body", "new"),
+    [
+        # The site's converter keeps the block as raw HTML, while GitHub, where a card is read, shows the link.
+        ('<div align="center">\n\n[the lemma](../../roadmap/chapter/lemma.md)\n\n</div>\n', "roadmap/chapter/l.md"),
+        # The new destination would open a code span the card closes later.
+        ("Read from [the lemma](../../roadmap/chapter/lemma.md) and `code`.\n", "roadmap/chapter/le`mma.md"),
+    ],
+)
+def test_a_read_back_card_linking_the_article_where_no_place_can_take_its_new_name_is_named(
+    tmp_path: Path, body: str, new: str
+) -> None:
+    card = f"{move.READBACKS_DIR}/af_0123456789abcdef01234567/card.md"
+    blueprint = _vault(tmp_path, {card: f"# Card\n\n{body}"})
+    before = (blueprint / card).read_bytes()
+
+    plan = _move(blueprint, "roadmap/chapter/lemma.md", new)
+
+    assert f"{card}: links to what this moves; read-backs keep their bytes" in plan.warnings
+    assert (blueprint / card).read_bytes() == before
+
+
 THEOREM = "roadmap/chapter/theorem.md"
 CITED = {
     "roadmap/chapter/source#1.txt": "First line.\nSecond line.\n",

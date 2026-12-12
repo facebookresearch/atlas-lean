@@ -141,6 +141,18 @@ def test_destination_forms(text: str, expected: list[tuple[str, str | None, int 
     assert _read(text) == expected
 
 
+@pytest.mark.parametrize(
+    ("text", "written"),
+    [("[a](a\\_b.md)\n", 4), ("[a](<a\\_b.md>)\n", 5)],
+    ids=["inline", "angle-brackets"],
+)
+def test_a_destination_the_page_spells_otherwise_is_placed_where_it_is_written(text: str, written: int) -> None:
+    # No span, as the text there is not the address, but a rewriter can still find the destination it was read from.
+    (link,) = site_links(text)
+
+    assert (link.href, link.span, link.written) == ("a_b.md", None, written)
+
+
 #: Pages on which a mark could change how the site reads them: a comment written as a destination, a destination on
 #: the next line where a block starts, a title the site cannot close, an autolink in an inline link's opening, and
 #: an empty text, ``[]``. Each with the site's links, each placed at its ``[``, or an autolink's ``<``.
@@ -338,6 +350,13 @@ MARKER_DESTINATIONS = [
 def test_a_marker_the_site_reads_as_a_destination_is_placed(text: str) -> None:
     assert _site_anchors(text) == Counter({("", None): 1})
     assert [(link.href, link.kind) for link in site_links(text)] == [("", "reference")]
+
+
+@pytest.mark.parametrize("text", ["See [x].\n\n- > [x]: x.md\n", "See [x].\n\n1. > - [x]: x.md\n"])
+def test_a_definition_in_a_quote_in_a_list_item_is_placed(text: str) -> None:
+    _assert_inert_and_placed(text, verbatim=True)
+    at = text.index("x.md")
+    assert [(link.href, link.span) for link in site_links(text)] == [("x.md", (at, at + 4))]
 
 
 # Only a line that is the definition's own quote prefix takes no mark; a deeper one is read again without it.

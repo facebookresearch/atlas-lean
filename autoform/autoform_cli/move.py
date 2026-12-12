@@ -283,7 +283,9 @@ def plan_move(
             continue
         if data is not None:
             text = data.decode("utf-8", "surrogateescape")
-            if retarget_links(text, _retargeter(card, card, relocated, folders)).text != text:
+            # A link left stale names what moves too, as one the site shows no link for is.
+            retargeted = retarget_links(text, _retargeter(card, card, relocated, folders))
+            if retargeted.text != text or retargeted.stale:
                 warnings.append(f"{_name(blueprint, card)}: links to what this moves; read-backs keep their bytes")
 
     # Every annotation file: each reference to what moves is rewritten, keeping every other byte.
