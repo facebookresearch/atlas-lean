@@ -24,6 +24,10 @@ exponent coordinates is part of the definition.
 Boneh and Franklin, *Identity-Based Encryption from the Weil Pairing*, §3 (before §3.1), use a
 single source group written additively. Kate, Zaverucha and Goldberg, *Polynomial Commitments*,
 Appendix A, allow two source groups and use multiplicative notation.
+
+`zpowers_pairing_eq_top`: for any non-degenerate pairing into a group of prime order, the pairing
+of a generator of each source group generates the target. Its admissible case is
+`IsAdmissiblePairing.zpowers_pairing_eq_top`.
 -/
 
 @[expose] public section
@@ -73,20 +77,37 @@ theorem IsAdmissiblePairing.apply_pow_val {p : ι → ℕ} {e : (i : ι) → G i
   rw [map_pow, map_pow, MonoidHom.pow_apply, ← pow_mul, ZMod.val_mul]
   simpa only [h.card_target i] using (pow_mod_natCard (e i x y) (a.val * b.val)).symm
 
+/-- **A non-degenerate pairing of generators generates the target group.** Let `G₁` and `G₂` be
+groups and `Gt` a commutative group, let `P` generate `G₁` and `Q` generate `G₂`, let `Gt` have
+prime order `n`, and let the bilinear pairing `e : G₁ →* G₂ →* Gt` be non-degenerate, meaning that
+`e(x, y) ≠ 1` for some `x` and `y`. Then `e(P, Q)` generates `Gt`.
+
+Source: D. Boneh and M. Franklin, "Identity-Based Encryption from the Weil Pairing", *SIAM
+Journal on Computing* 32(3):586–615, 2003, Section 3, property 2 (non-degenerate) of admissible
+bilinear maps (for a pairing `G × G → Gt` of groups of prime order),
+https://crypto.stanford.edu/~dabo/papers/bfibe.pdf; derived here: two source groups, which need
+not have prime order. -/
+theorem zpowers_pairing_eq_top {G₁ G₂ Gt : Type*} [Group G₁] [Group G₂] [CommGroup Gt]
+    {n : ℕ} (hn : n.Prime) (hcard : Nat.card Gt = n) (e : G₁ →* G₂ →* Gt)
+    (hnd : ∃ x y, e x y ≠ 1) {P : G₁} {Q : G₂} (hP : Subgroup.zpowers P = ⊤)
+    (hQ : Subgroup.zpowers Q = ⊤) : Subgroup.zpowers (e P Q) = ⊤ := by
+  have : Fact n.Prime := ⟨hn⟩
+  apply zpowers_eq_top_of_prime_card hcard
+  intro he
+  obtain ⟨x, y, hxy⟩ := hnd
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hP.ge (Subgroup.mem_top x))
+  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hQ.ge (Subgroup.mem_top y))
+  exact hxy (by simp [map_zpow, MonoidHom.zpow_apply, he])
+
 /-- For an admissible family of pairings $e$, fix any index $i$. If $g$ generates the first
 source group at $i$ and $h$ generates the second, then $e_i(g,h)$ generates the target at $i$.
 When the source groups coincide, one may take the same generator in both arguments. -/
 theorem IsAdmissiblePairing.zpowers_pairing_eq_top {p : ι → ℕ}
     {e : (i : ι) → G i →* H i →* T i} (h : IsAdmissiblePairing p e) (i : ι)
     {g : G i} {g' : H i} (hg : Subgroup.zpowers g = ⊤) (hg' : Subgroup.zpowers g' = ⊤) :
-    Subgroup.zpowers (e i g g') = ⊤ := by
-  have : Fact (p i).Prime := ⟨h.prime i⟩
-  apply zpowers_eq_top_of_prime_card (h.card_target i)
-  intro he
-  obtain ⟨x, y, hxy⟩ := h.nondegenerate i
-  obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg.ge (Subgroup.mem_top x))
-  obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg'.ge (Subgroup.mem_top y))
-  exact hxy (by simp [map_zpow, MonoidHom.zpow_apply, he])
+    Subgroup.zpowers (e i g g') = ⊤ :=
+  Cslib.Crypto.Framework.zpowers_pairing_eq_top (h.prime i) (h.card_target i) (e i)
+    (h.nondegenerate i) hg hg'
 
 /-- For equal source groups, swapping the arguments of an admissible pairing does not change
 its value: write both arguments as powers of the same generator. -/
