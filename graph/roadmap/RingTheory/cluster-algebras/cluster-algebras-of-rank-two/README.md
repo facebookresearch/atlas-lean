@@ -32,6 +32,7 @@ phenomenon](../seed-mutation-and-the-laurent-phenomenon/README.md).
 - [Six-periodicity in type $B_2$](rank-two-seq-one-two-periodic.md)
 - [Cluster variables of type $G_2$](rank-two-seq-one-three-laurent.md)
 - [Eight-periodicity in type $G_2$](rank-two-seq-one-three-periodic.md)
+- [Cluster monomials are the canonical positive basis in finite rank two](cluster-monomials-as-a-positive-basis-in-finite-rank-two.md)
 
 ## Related topics
 
