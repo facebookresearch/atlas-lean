@@ -130,9 +130,10 @@ private theorem free_conditionalWeight (s : Finset X) (x : X) :
       conditionalWeight (fun i => M.weight (.inl i)) s x :=
   conditionalWeight_map Embedding.inl M.weight s x
 
-/-- For any finite set `s` of pocket conformations and any pocket conformation `x`, the
-conditional Boltzmann weights of the bound and free copies of `x` in the corresponding
-copies of `s` are equal. They are zero when `x` is outside `s`, including when `s` is empty.
+/-- At inverse temperature `b > 0`, suppose every pocket conformation has bound energy
+`E(x) + θ` for the same `θ < 0`. For any finite set `s` of pocket conformations and any
+pocket conformation `x`, the conditional Boltzmann weights of its bound and free copies in
+the corresponding copies of `s` are equal. Both are zero if `x ∉ s`, even when `s` is empty.
 
 Sources: Kühnl, Stadler and Will (2017), Lemma 1, conditional probabilities. -/
 theorem dimer_conditionalWeight (s : Finset {x // M.pocket x}) (x : {x // M.pocket x}) :
@@ -150,9 +151,11 @@ theorem dimer_conditionalWeight (s : Finset {x // M.pocket x}) (x : {x // M.pock
     _ = _ := (conditionalWeight_map (Embedding.subtype M.pocket)
       (fun i => M.weight (.inl i)) s x).symm
 
-/-- For finite sets `s, t` of pocket conformations the macrorate between their bound
-copies equals the macrorate between their free copies. This also holds for overlapping
-or empty sets. In particular the free-side expression uses no binding energy.
+/-- Let `s, t` be finite sets of pocket conformations. Assume both layers use the same
+inverse temperature `b > 0`, the same folding edges on pocket conformations and the same
+nonnegative folding prefactor `A_R`. Every pocket conformation has bound energy `E(x) + θ`
+for one constant `θ < 0`. Then the Metropolis macrorate between the bound copies of `s, t`
+equals that between their free copies, even for overlapping or empty sets.
 
 Sources: Kühnl, Stadler and Will (2017), Lemma 1, macrorates. -/
 theorem dimer_coarseRate (s t : Finset {x // M.pocket x}) :
@@ -162,8 +165,10 @@ theorem dimer_coarseRate (s t : Finset {x // M.pocket x}) :
   simp only [coarseRate, Finset.sum_map, Embedding.inl_apply, Embedding.inr_apply,
     Embedding.subtype_apply, M.dimer_conditionalWeight, M.dimer_microRate]
 
-/-- From a free conformation `x` to a bound pocket conformation `y`, the microrate is
-`A_a` if the conformations coincide and zero otherwise. The binding energy is negative.
+/-- Let `X` have decidable equality (`DecidableEq X`), and let `x` be free and `y` a
+pocket conformation. Binding preserves the conformation and lowers its energy by adding
+`θ < 0`. At inverse temperature `b > 0` the Metropolis microrate from `x` to bound `y`
+is the nonnegative association prefactor `A_a` if `x = y`, and zero otherwise.
 
 Sources: Kühnl, Stadler and Will (2017), Lemma 2, association. -/
 theorem association_microRate [DecidableEq X] (x : X) (y : {v // M.pocket v}) :
@@ -174,8 +179,10 @@ theorem association_microRate [DecidableEq X] (x : X) (y : {v // M.pocket v}) :
     simp [microRate, stateEnergy, max_eq_left he]
   · simp [microRate, h]
 
-/-- From a bound pocket conformation `x` to a free conformation `y`, the microrate is
-`A_d exp(bθ)` if the conformations coincide and zero otherwise, for `θ < 0` and `b > 0`.
+/-- Let `X` have decidable equality (`DecidableEq X`), `x` be a pocket conformation and
+`y` a free conformation. Unbinding preserves the conformation and takes its energy from
+`E(x) + θ` to `E(x)`, where `θ < 0`. For inverse temperature `b > 0` and nonnegative
+dissociation prefactor `A_d`, the microrate is `A_d exp(bθ)` if `x = y` and zero otherwise.
 
 Sources: Kühnl, Stadler and Will (2017), Lemma 2, dissociation. -/
 theorem dissociation_microRate [DecidableEq X] (x : {v // M.pocket v}) (y : X) :
@@ -187,9 +194,12 @@ theorem dissociation_microRate [DecidableEq X] (x : {v // M.pocket v}) (y : X) :
     simp [microRate, stateEnergy, max_eq_right he]
   · simp [microRate, h]
 
-/-- For a finite free macrostate `s` and finite set `t` of pocket conformations, the
-association macrorate from `s` to bound `t` equals `A_a Z[s ∩ t] / Z[s]`. Here the
-intersection uses the underlying conformations, and a zero denominator gives zero.
+/-- Let `X` have decidable equality (`DecidableEq X`), `s` be a finite free macrostate,
+and `t` a finite set of pocket conformations. Binding is possible only at a matching
+conformation and is downhill: the bound energy is `E(x) + θ` for fixed `θ < 0`. With
+nonnegative association prefactor `A_a` and Boltzmann weights at inverse temperature `b > 0`,
+the rate from free `s` to bound `t` is `A_a (Z[s ∩ t] / Z[s])`. The intersection uses
+unbound conformations; a zero denominator gives zero.
 
 Sources: Kühnl, Stadler and Will (2017), Lemma 3, association. -/
 theorem association_coarseRate [DecidableEq X] (s : Finset X) (t : Finset {x // M.pocket x}) :
@@ -204,9 +214,12 @@ theorem association_coarseRate [DecidableEq X] (s : Finset X) (t : Finset {x // 
       by_cases h : x = y.val <;> simp [h]
     _ = _ := coarseRate_diagonal _ _ _ _
 
-/-- For finite free `s` and finite pocket `t`, the macrorate from bound `t` to `s` is
-`A_d (Z[s ∩ t] / Z[t]) exp(bθ)` for the positive inverse temperature and negative binding
-energy of `M`. Both partition functions use unbound energies; an empty source gives zero.
+/-- Let `X` have decidable equality (`DecidableEq X`), `s` be a finite set of free
+conformations and `t` a finite set of pocket conformations. A bound conformation `x` has
+energy `E(x) + θ` for fixed `θ < 0` and dissociates only to its free copy. For inverse
+temperature `b > 0` and nonnegative dissociation prefactor `A_d`, the macrorate from bound
+`t` to free `s` is `A_d (Z[s ∩ t] / Z[t]) exp(bθ)`. Both partition functions use unbound
+energies; an empty source gives zero.
 
 Sources: Kühnl, Stadler and Will (2017), Lemma 3, dissociation. -/
 theorem dissociation_coarseRate [DecidableEq X] (s : Finset X) (t : Finset {x // M.pocket x}) :
