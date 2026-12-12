@@ -59,6 +59,12 @@ example : partyKey pairing (2 : ZMod 5) (B 3) (B 4) = Multiplicative.ofAdd 4 ∧
   rw [h₁, h₂, h₃]
   decide
 
+-- Distinct points: with `P = g` and `Q = g ^ 2` the key is `e(g, g ^ 2) ^ 24`, the residue `3`.
+example : partyKey pairing (2 : ZMod 5) (broadcast g (g ^ 2) (3 : ZMod 5))
+    (broadcast g (g ^ 2) (4 : ZMod 5)) = Multiplicative.ofAdd 3 := by
+  rw [(keys_eq pairing g (g ^ 2) (2 : ZMod 5) 3 4).1]
+  decide
+
 -- The same key with the exponent product taken modulo `5`.
 example : partyKey pairing (2 : ZMod 5) (B 3) (B 4) = gpow (pairing g g) (4 : ZMod 5) := by
   rw [(keys_eq_of_card card_G pairing g g 2 3 4).1]

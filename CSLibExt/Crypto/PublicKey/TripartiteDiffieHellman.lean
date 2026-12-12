@@ -55,10 +55,10 @@ open Cslib.Probability.PMF (uniformOfFintype)
 
 variable {G₁ G₂ Gt : Type*} [Group G₁] [Group G₂] [CommGroup Gt] {n : ℕ}
 
-/-- **The broadcast of one party in tripartite Diffie–Hellman.** For points `P` and `Q` and a
-secret `a` modulo `n`, the party broadcasts the pair `(P ^ a, Q ^ a)`: in additive notation
-`(aP, aQ)`. The exponent is the natural representative of `a`: in `{0, …, n - 1}` when `n > 0`,
-and its absolute value when `n = 0`.
+/-- **The broadcast of one party in tripartite Diffie–Hellman.** Let `G₁` and `G₂` be groups,
+`P ∈ G₁`, `Q ∈ G₂` and `a` a secret modulo `n`. The party broadcasts the pair `(P ^ a, Q ^ a)`: in
+additive notation `(aP, aQ)`. The exponent is the natural representative of `a`: in
+`{0, …, n - 1}` when `n > 0`, and its absolute value when `n = 0`.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two independent
@@ -68,9 +68,11 @@ https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf; here any two groups
 def broadcast (P : G₁) (Q : G₂) (a : ZMod n) : G₁ × G₂ :=
   (gpow P a, gpow Q a)
 
-/-- **The key computed by one party in tripartite Diffie–Hellman.** A party with secret `s`
-modulo `n` that receives the broadcasts `X` and `Y` of the other two parties computes
-`e(X₁, Y₂) ^ s`, pairing the first point of `X` with the second point of `Y`. Writing
+/-- **The key computed by one party in tripartite Diffie–Hellman.** Let `G₁` and `G₂` be groups,
+`Gt` a commutative group and `e : G₁ →* G₂ →* Gt` a bilinear pairing. A party with secret `s`
+modulo `n` that receives the broadcasts `X, Y ∈ G₁ × G₂` of the other two parties computes
+`e(X₁, Y₂) ^ s`, pairing the first point of `X` with the second point of `Y`, with `s` read as its
+natural representative (in `{0, …, n - 1}` when `n > 0`, its absolute value when `n = 0`). Writing
 `(P_A, Q_A)`, `(P_B, Q_B)` and `(P_C, Q_C)` for the broadcasts of Alice, Bob and Carol, Alice
 computes `e(P_B, Q_C) ^ a`, Bob `e(P_A, Q_C) ^ b` and Carol `e(P_A, Q_B) ^ c`.
 
@@ -132,9 +134,8 @@ theorem keys_eq_of_card (hcard : Nat.card Gt = n) (e : G₁ →* G₂ →* Gt) (
       partyKey e c (broadcast P Q a) (broadcast P Q b) = gpow (e P Q) (a * b * c) := by
   have hx : e P Q ^ n = 1 := hcard ▸ pow_card_eq_one'
   have key : e P Q ^ (a.val * b.val * c.val) = gpow (e P Q) (a * b * c) := by
-    rw [gpow, ZMod.val_mul, ZMod.val_mul, pow_eq_pow_mod _ hx]
-    conv_rhs => rw [pow_eq_pow_mod _ hx]
-    simp [Nat.mul_mod]
+    rw [gpow_mul hx, gpow_mul hx]
+    simp only [gpow, ← pow_mul]
   obtain ⟨h₁, h₂, h₃⟩ := keys_eq e P Q a b c
   exact ⟨h₁.trans key, h₂.trans key, h₃.trans key⟩
 
@@ -159,11 +160,12 @@ structure Transcript (G₁ G₂ Gt : Type*) where
   /-- Carol's key `e(P_A, Q_B) ^ c`. -/
   keyC : Gt
 
-/-- **Joux's one-round tripartite Diffie–Hellman protocol.** For points `P ∈ G₁`, `Q ∈ G₂` and
-a pairing `e : G₁ →* G₂ →* Gt`, Alice, Bob and Carol choose secrets `a`, `b`, `c` independently
-and uniformly modulo `n` (with `n ≠ 0`) and in a single round broadcast `(P ^ a, Q ^ a)`,
-`(P ^ b, Q ^ b)` and `(P ^ c, Q ^ c)`. Alice computes `e(P_B, Q_C) ^ a`, Bob `e(P_A, Q_C) ^ b`
-and Carol `e(P_A, Q_B) ^ c`. The run returns the three broadcasts and the three keys.
+/-- **Joux's one-round tripartite Diffie–Hellman protocol.** Let `G₁` and `G₂` be groups, `Gt` a
+commutative group, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`, `Q ∈ G₂` and `n ≠ 0`. Alice,
+Bob and Carol choose secrets `a`, `b`, `c` independently and uniformly modulo `n` and in a single
+round broadcast `(P ^ a, Q ^ a)`, `(P ^ b, Q ^ b)` and `(P ^ c, Q ^ c)`. Alice computes
+`e(P_B, Q_C) ^ a`, Bob `e(P_A, Q_C) ^ b` and Carol `e(P_A, Q_B) ^ c`. The run returns the three
+broadcasts and the three keys.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two independent
