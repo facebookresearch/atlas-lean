@@ -88,7 +88,12 @@ private theorem gramPD {X : Matrix n p ℝ} {V : Matrix n n ℝ} (hv : V.PosDef)
     (hx : Function.Injective X.mulVec) : (Xᵀ * V⁻¹ * X).PosDef := by
   simpa [conjTranspose_eq_transpose_of_trivial] using hv.inv.conjTranspose_mul_mul_same hx
 
-private theorem properties {X : Matrix n p ℝ} {V : Matrix n n ℝ} (hv : V.PosDef)
+/-- The residual precision is symmetric, annihilates the fixed effects,
+is a projection in the covariance metric, and is positive semidefinite.
+It need not be invertible or idempotent in the ordinary Euclidean metric.
+
+Source: Zhu and Wathen, <https://arxiv.org/abs/1805.05188v1>, Lemma 3 and Section 4.2. -/
+theorem precision_properties {X : Matrix n p ℝ} {V : Matrix n n ℝ} (hv : V.PosDef)
     (hx : Function.Injective X.mulVec) : let P := precision X V
     Pᵀ = P ∧ P * X = 0 ∧ P * V * P = P ∧ P.PosSemidef := by
   let P := precision X V
@@ -171,7 +176,7 @@ theorem observed_eq (X : Matrix n p ℝ) (A : r → Matrix n n ℝ) (σ : r → 
     have val := scoreAtValue X A (σ + Pi.single j s) (V := f s) hcv h1 h2 y i
     dsimp only at val ⊢
     exact val
-  have pp := (properties hv hx).1
+  have pp := (precision_properties hv hx).1
   have q : y ⬝ᵥ (P * A j * P * A i * P) *ᵥ y = y ⬝ᵥ (P * A i * P * A j * P) *ᵥ y := by
     rw [← quadT (P * A j * P * A i * P)]
     simp only [transpose_mul, show Pᵀ = P from pp, hs, Matrix.mul_assoc]
@@ -204,7 +209,7 @@ theorem fisher_eq (X : Matrix n p ℝ) (A : r → Matrix n n ℝ) (σ : r → �
   let V := covarianceAt A σ
   let P := precision X V
   let T := P * A i * P * A j
-  obtain ⟨_, px, pvp, _⟩ := properties hv hx
+  obtain ⟨_, px, pvp, _⟩ := precision_properties hv hx
   change P * V * P = P at pvp
   have ht : ((T * P) * V).trace = T.trace := by
     calc _ = ((A i * P * A j) * (P * V) * P).trace := by
@@ -241,7 +246,7 @@ theorem average_eq_gram (X : Matrix n p ℝ) (A : r → Matrix n n ℝ) (σ : r 
     let U : Matrix r n ℝ := Matrix.of fun i => A i *ᵥ (P *ᵥ y)
     average X A σ y b = (1 / 2 : ℝ) • (U * P * Uᵀ) ∧ (average X A σ y b).PosSemidef := by
   intro P U
-  obtain ⟨pp, _, _, hp⟩ := properties hv hx
+  obtain ⟨pp, _, _, hp⟩ := precision_properties hv hx
   have eqm : average X A σ y b = (1 / 2 : ℝ) • (U * P * Uᵀ) := by
     ext i j
     have he : (U * P * Uᵀ) i j = y ⬝ᵥ (P * A i * P * A j * P) *ᵥ y := by
