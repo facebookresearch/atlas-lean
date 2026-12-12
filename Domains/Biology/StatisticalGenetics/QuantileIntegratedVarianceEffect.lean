@@ -182,6 +182,8 @@ theorem strictMonoOn_quantileIntegratedVarianceEffect_scale (ν : ProbabilityMea
   intro x hx y hy hxy
   change -1 < x at hx
   change -1 < y at hy
+  change quantileIntegratedVarianceEffect (locationScaleTraitLaw ν μ b x) <
+    quantileIntegratedVarianceEffect (locationScaleTraitLaw ν μ b y)
   rw [quantileIntegratedVarianceEffect_locationScale _ _ _ _ (by linarith : 0 < 1 + x),
     quantileIntegratedVarianceEffect_locationScale _ _ _ _ (by linarith : 0 < 1 + y)]
   exact mul_lt_mul_of_pos_right hxy (pairedQuantileIntegral_pos hs hi)

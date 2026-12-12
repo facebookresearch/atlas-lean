@@ -26,8 +26,9 @@ private theorem paired_id : pairedQuantileIntegral (fun t ↦ t) = 1 / 4 := by
       intro t _
       ring
     _ = _ := by
-      rw [intervalIntegral.integral_sub intervalIntegrable_const
-        ((continuous_const.mul continuous_id).intervalIntegrable ..),
+      have hi : IntervalIntegrable (fun t : ℝ ↦ 2 * t) volume 0 (1 / 2) :=
+        (continuous_const.mul continuous_id).intervalIntegrable ..
+      rw [intervalIntegral.integral_sub (f := fun _ : ℝ ↦ (1 : ℝ)) intervalIntegrable_const hi,
         intervalIntegral.integral_const_mul, integral_id, intervalIntegral.integral_const]
       norm_num
 
@@ -41,7 +42,7 @@ example : pairedQuantileIntegral (fun t ↦ if t = 1 then 100 else t) = 1 / 4 :=
   rw [← paired_id]
   apply pairedQuantileIntegral_congr
   intro t ht
-  exact if_neg ht.2.ne
+  exact ite_eq_right ht.2.ne
 
 example (c : ℝ) : pairedQuantileIntegral (fun _ ↦ c) = 0 := by
   simp [pairedQuantileIntegral]
