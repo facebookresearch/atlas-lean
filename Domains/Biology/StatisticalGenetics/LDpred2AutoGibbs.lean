@@ -192,14 +192,14 @@ theorem predictor_variance {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {μ
   simp only [covariance_const_mul_left, covariance_const_mul_right, hR]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-/-- For two draws with square-integrable coordinates on a probability space and finitely many
-markers, suppose each coordinate of one draw is independent of each coordinate of the other,
-and both have coordinate mean `m`. Then the expected cross-chain statistic is `mᵀ R m` for any
-fixed real matrix `R`. This expectation does not assert exact out-of-sample performance.
+/-- For two finite vectors of square-integrable coordinates under a measure `μ`, suppose each
+coordinate of one is independent of each coordinate of the other, and both coordinate integrals
+equal `m`. The integral of their cross-chain statistic is `mᵀ R m` for any fixed real matrix `R`.
+For a posterior probability law this is an expectation, not exact out-of-sample performance.
 Sources: Privé et al. (2023), Methods, “Inference of predictive performance r²”,
 doi:10.1016/j.ajhg.2023.10.010. -/
 theorem expected_cross_chain {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (R : Matrix ι ι ℝ) (U W : ι → Ω → ℝ) (m : ι → ℝ)
+    (R : Matrix ι ι ℝ) (U W : ι → Ω → ℝ) (m : ι → ℝ)
     (hU : ∀ i, MemLp (U i) 2 μ) (hW : ∀ j, MemLp (W j) 2 μ)
     (hind : ∀ i j, IndepFun (U i) (W j) μ) (hmU : ∀ i, ∫ ω, U i ω ∂μ = m i)
     (hmW : ∀ j, ∫ ω, W j ω ∂μ = m j) :
