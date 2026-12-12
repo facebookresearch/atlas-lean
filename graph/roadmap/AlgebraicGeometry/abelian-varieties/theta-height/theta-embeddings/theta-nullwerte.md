@@ -30,7 +30,7 @@ numbers.
 This node is still to be broken down. A good expansion states and links: the identification of
 $L$ with $\mathcal{O}(\Theta_\tau + [z_0])$ for some $z_0 \in \mathbb{C}^g$, where $\Theta_\tau$ is
 the divisor of zeros of the
-[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
 (Birkenhake–Lange, *Complex Abelian Varieties*, p. 213, as cited by Pazuki, p. 9); the description
 of the sections of $\mathcal{O}(\Theta_\tau)$ and $\mathcal{O}(r^2 \Theta_\tau)$ through theta
 functions with characteristics, which gives the coordinates of $\Theta(0)$ (Pazuki, p. 10); and the
