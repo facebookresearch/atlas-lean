@@ -197,15 +197,19 @@ theorem equivalent_of_gain_conditions {n m : ℕ} (D : Extension n m)
 
 end Extension
 
-/-- With constant production `a(z) = 1` and unit degradation the unique nonnegative equilibrium
-is one and its scalar Jacobian is minus one. For the target sign matrix with rows `(1,0)`
-and `(1,0)`, the sole module receives only a positive input from the master. There is no
-nonzero low interaction requiring a matching path, and no module feeds the master. Yet no
-real-valued auxiliary map `μ` can make the partial derivative in the first coordinate of
-`A = a ∘ μ` positive throughout the open positive quadrant, as the target requires.
+/-- With constant production `a(z) = 1` and unit degradation, `z = 1` is the unique nonnegative
+steady state and the derivative of `1 − z` there is `−1`. For every map `μ : ℝ² → ℝ`, the
+first partial derivative of `A = a ∘ μ` cannot be positive throughout the open quadrant.
+These are the scalar claims proved here.
+
+Network interpretation (checked by hand, not formalized): the target with rows `(1,0)` and
+`(1,0)` meets Assumption 1 because the sole module receives input only from the master.
+Assumption 2 holds because no nonzero low interaction needs a matching path and no module
+feeds the master. The positive master self-interaction in this target would require precisely
+the derivative sign ruled out above.
 
 Sources: Schittler, Jouini, Allgöwer and Waldherr, arXiv:1312.7250v2, Definition 1(i),
-Assumptions 1–2 and equation (19); the counterexample is derived here. -/
+Assumptions 1–2 and equation (19); the scalar obstruction is derived here. -/
 theorem constantProductionObstruction :
     (∃! z : ℝ, 0 ≤ z ∧ 1 - z = 0) ∧ deriv (fun z : ℝ ↦ 1 - z) 1 = -1 ∧
     ¬ ∃ A μ : ℝ × ℝ → ℝ, A = Function.const ℝ (1 : ℝ) ∘ μ ∧
@@ -218,15 +222,19 @@ theorem constantProductionObstruction :
     change 0 < deriv (fun _ : ℝ ↦ (1 : ℝ)) 1 at hp
     simp at hp
 
-/-- Suppose the low interaction is positive and the target has rows `(1,-1)` and `(1,0)`.
-There is one matching direct input and one opposing module input. The module equation is
-`y' = x − Ky`, with static gain `1/K`. Equation (18) then gives `(1+ε)x − εKy`: the two
-index vectors are distinct unit vectors. For every real `K > 0` and `ε > 0`, positive
-coordinates `x,y` exist where this readout is exactly `−1`, so it is not positive on the whole
-open quadrant. This does not rule out positivity on a restricted state domain.
+/-- For every real `K > 0` and `ε > 0`, there are real `x > 0` and `y > 0` such that
+`(1+ε)x − εKy = −1`. This scalar obstruction to positivity on the open quadrant is the full
+Lean statement; it makes no assertion about positivity on a restricted state domain.
+
+Network interpretation (informal substitution into equation (18)): for a positive low
+interaction and target rows `(1,−1)` and `(1,0)`, the matching and opposing index vectors
+select the master and module respectively and both have norm one. The module equation
+`y′ = x − Ky` gives static gain `1/K`, so the two terms in the readout are `(1+ε)x` and
+`−εKy`. The theorem takes this scalar expression as given; it does not derive it from the
+sign matrix or the transfer gain.
 
 Sources: Schittler, Jouini, Allgöwer and Waldherr, arXiv:1312.7250v2, equations (12)–(18)
-and Step 4; the counterexample is derived here. -/
+and Step 4; the scalar obstruction is derived here. -/
 theorem opposingInputObstruction (K ε : ℝ) (hK : 0 < K) (hε : 0 < ε) :
     ∃ x y : ℝ, 0 < x ∧ 0 < y ∧ (1 + ε) * x - ε * K * y = -1 := by
   have h : 0 < ε * K := mul_pos hε hK
