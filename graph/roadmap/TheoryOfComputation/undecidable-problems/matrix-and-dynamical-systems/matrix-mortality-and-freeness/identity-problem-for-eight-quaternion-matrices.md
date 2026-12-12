@@ -11,7 +11,8 @@ Replacing the integer embedding by one into quaternions halves the dimension and
 ## Proof depends on
 
 - [The identity problem for eight 4×4 integer matrices of determinant one is undecidable](identity-problem-for-eight-sl4-matrices.md)
+- The embedding of a group alphabet into the rational quaternions, from P. Bell and I. Potapov, "On the undecidability of the identity correspondence problem and its applications for word and matrix semigroups", *International Journal of Foundations of Computer Science* 21(6):963–978, 2010, the source's reference [6]. It has no page yet.
 
 ## Sources
 
-- S.-K. Ko, R. Niskanen and I. Potapov, "On the identity problem for the special linear group and the Heisenberg group", in *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, paper 132, 2018, doi:[10.4230/LIPIcs.ICALP.2018.132](https://doi.org/10.4230/LIPIcs.ICALP.2018.132); read in arXiv:1706.04166v5 ([arXiv](https://arxiv.org/abs/1706.04166v5)), whose numbering is used and whose published numbering and text were not checked: Corollary 22 of Section 5.
+- S.-K. Ko, R. Niskanen and I. Potapov, "On the identity problem for the special linear group and the Heisenberg group", in *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, paper 132, 2018, doi:[10.4230/LIPIcs.ICALP.2018.132](https://doi.org/10.4230/LIPIcs.ICALP.2018.132), whose numbering is used; read in arXiv:1706.04166v5 ([arXiv](https://arxiv.org/abs/1706.04166v5)), which numbers the results differently: page 132:13, which states the bound of eight for the identity problem in the rational quaternion matrices; the version read states it separately as its Corollary 22.

@@ -10,7 +10,7 @@ is a monomorphism, that is, an injective morphism, and extends to $\mathrm{FG}(\
 
 ## Depends on
 
-None.
+- [Free group](../../../../GroupTheory/free-groups/free-group.md)
 
 ## Proof depends on
 
@@ -18,4 +18,4 @@ None.
 
 ## Sources
 
-- S.-K. Ko, R. Niskanen and I. Potapov, "On the identity problem for the special linear group and the Heisenberg group", in *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, paper 132, 2018, doi:[10.4230/LIPIcs.ICALP.2018.132](https://doi.org/10.4230/LIPIcs.ICALP.2018.132); read in arXiv:1706.04166v5 ([arXiv](https://arxiv.org/abs/1706.04166v5)), whose numbering is used and whose published numbering and text were not checked: Lemma 2 of Section 2, which the source attributes to Birget and Margolis, its reference [8].
+- S.-K. Ko, R. Niskanen and I. Potapov, "On the identity problem for the special linear group and the Heisenberg group", in *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, paper 132, 2018, doi:[10.4230/LIPIcs.ICALP.2018.132](https://doi.org/10.4230/LIPIcs.ICALP.2018.132), whose numbering is used; read in arXiv:1706.04166v5 ([arXiv](https://arxiv.org/abs/1706.04166v5)), which numbers the results differently: Lemma 2, page 132:5, which states it citing J.-C. Birget and S. Margolis, "Two-letter group codes that preserve aperiodicity of inverse finite automata", *Semigroup Forum* 76:159–168, 2008, without proof; that paper was not read here, so the statement is quoted from this citation.
