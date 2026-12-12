@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.GraphicalModels.Identifiability
 public import CSLibExt.MachineLearning.GraphicalModels.DoCalculus
-public import WantedExt.Biology.BackdoorAdjustmentWanted
+public import CSLibExt.Biology.BackdoorAdjustment
 
 @[expose] public section
 
