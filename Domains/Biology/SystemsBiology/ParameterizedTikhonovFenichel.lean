@@ -174,8 +174,12 @@ theorem parameterizedReductionFormula (h : RegularAt Φ P μ v) :
     rw [map_add, show R (D s) = s from DFunLike.congr_fun hfirst.1 s,
       show R (p f) = 0 from DFunLike.congr_fun hfirst.2 f, add_zero]
     constructor
-    · intro hs; exact ⟨f, by rw [hs, zero_add]⟩
+    · intro hs
+      refine ⟨f, ?_⟩
+      change p f = D s + p f
+      rw [hs, zero_add]
     · rintro ⟨g, hg⟩
+      change p g = D s + p f at hg
       have ht := congrArg R hg
       rw [map_add, show R (D s) = s from DFunLike.congr_fun hfirst.1 s,
         show R (p f) = 0 from DFunLike.congr_fun hfirst.2 f,
@@ -234,9 +238,10 @@ theorem exists_parameterizedSolution (hreg : ∀ᶠ w in 𝓝 v, RegularAt Φ P 
   have hV : ContDiffAt ℝ 1 V (Φ v) := (hQ.clm_apply hh₁).of_le (by simp)
   obtain ⟨γ, hγ₀, ε, hε, hder⟩ :=
     hU.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ t₀
-  have hγ : IsIntegralCurveAt γ (fun _ => U) t₀ :=
-    (Ioo_mem_nhds (by linarith : t₀ - ε < t₀) (by linarith : t₀ < t₀ + ε)).mono hder
-  have ht : Tendsto γ (𝓝 t₀) (𝓝 v) := hγ₀ ▸ hγ.continuousAt
+  have hγ : IsIntegralCurveAt γ (fun _ => U) t₀ := by
+    filter_upwards [Ioo_mem_nhds (by linarith : t₀ - ε < t₀) (by linarith : t₀ < t₀ + ε)]
+      with t ht using hder t ht
+  have ht : Tendsto γ (𝓝 t₀) (𝓝 v) := by simpa only [← hγ₀] using hγ.continuousAt
   have hamb : IsIntegralCurveAt (Φ ∘ γ) (fun _ => V) t₀ := by
     filter_upwards [ht.eventually hreg, hγ] with t hw hd
     have hf := (parameterizedReductionFormula hw).2.2.2.2.1
@@ -246,15 +251,15 @@ theorem exists_parameterizedSolution (hreg : ∀ᶠ w in 𝓝 v, RegularAt Φ P 
     exact hv' ▸ hchain
   obtain ⟨K, s, hs, hLip⟩ := hV.exists_lipschitzOnWith
   have hinit : x t₀ = (Φ ∘ γ) t₀ := by simp [hx₀, hγ₀]
-  have hxs : ∀ᶠ t in 𝓝 t₀, x t ∈ s := hx.continuousAt (hx₀ ▸ hs)
+  have hxs : ∀ᶠ t in 𝓝 t₀, x t ∈ s := hx.continuousAt (by simpa only [hx₀] using hs)
   have hgs : ∀ᶠ t in 𝓝 t₀, (Φ ∘ γ) t ∈ s := hamb.continuousAt (by simpa [hγ₀] using hs)
   exact ⟨γ, hγ₀, hγ, ODE_solution_unique_of_eventually (v := fun _ => V) (s := fun _ => s)
     (Eventually.of_forall fun _ => hLip) (hx.and hxs) (hamb.and hgs) hinit⟩
 
 omit [FiniteDimensional ℝ S] in
 /-- For a graph chart with tangent `(I,G)` and fast column `(P₁,P₂)` in real normed spaces with
-finite-dimensional `F`, suppose their block is invertible. Then `A = G P₁ − P₂` is invertible and its
-inverse gives the coordinate row applied to `(u,z)` as `u + P₁ A⁻¹ (z − G u)`. Thus the two
+finite-dimensional `F`, suppose their block is invertible. Then `A = G P₁ − P₂` is invertible;
+the coordinate row applied to `(u,z)` is `u + P₁ A⁻¹ (z − G u)`. Thus the two
 blocks are `I − P₁ A⁻¹ G` and `P₁ A⁻¹`, including the coordinate-subspace case `G = 0`.
 
 Sources: Feliu, Kruff and Walcher, *Tikhonov–Fenichel Reduction for Parameterized Critical
