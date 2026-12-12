@@ -217,7 +217,8 @@ word in the subcode is nonzero there.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(2), p. 156 (generalized weight). -/
+version of August 26, 2025, §7.6, Exercise 7.15, p. 156 (the $r$-th generalized Hamming distance
+$d_r(C)$, used in Exercise 7.16(2)). The book takes $1\le r\le n$; $r=0$ is also allowed here. -/
 noncomputable def weight (C : LinearCode F I) (r : ℕ) (hk : r ≤ finrank F C) : ℕ :=
   (family C r).inf' (nonempty_family C hk) (supportSize C)
 
