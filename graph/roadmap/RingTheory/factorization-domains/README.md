@@ -11,3 +11,4 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 - [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
 - [A principal ideal domain with no ℕ-valued Euclidean function](principal-ideal-domain-that-is-not-euclidean.md)
 - [Every principal ideal domain is a unique factorization domain](principal-ideal-domain-is-unique-factorization-domain.md)
+- [Rational and integral root theorems](rational-and-integral-root-theorems/README.md)
