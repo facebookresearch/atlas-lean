@@ -63,7 +63,7 @@ Hicks-neutral productivity is applied. Requirements are attainable at unit outpu
 with nonnegative output, and contain only nonnegative bundles at nonnegative targets.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Sections 2.1–2.2, pp. 8–13. -/
+Sections 2.1–2.2, WP pp. 8–13. -/
 structure Economy (I F : Type*) [Fintype I] [Fintype F] where
   /-- The constant-returns aggregator of final uses. -/
   finalDemand : (I → ℝ) → ℝ
@@ -91,20 +91,20 @@ variable {I F : Type*} [Fintype I] [Fintype F] (E : Economy I F)
 /-- Prices of goods and factors as one vector, treating factors as endowment producers.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.2, "Input-Output Matrices", pp. 10–11. -/
+Section 2.2, "Input-Output Matrices", WP pp. 10–11. -/
 def extendedPrice (p : I → ℝ) (w : F → ℝ) : Sum I F → ℝ := Sum.elim p w
 
 /-- Producer $i$'s goods and factor inputs as one bundle.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.1, "General Equilibrium", p. 9. -/
+Section 2.1, "General Equilibrium", WP p. 9. -/
 def inputBundle (X : Matrix I I ℝ) (l : I → F → ℝ) (i : I) : Sum I F → ℝ :=
   Sum.elim (X i) (l i)
 
 /-- Producer $i$'s unit cost $C_i(q)$ at the combined input-price vector $q$.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.1, "Producers", pp. 8–9. This uses the repository's
+Section 2.1, "Producers", WP pp. 8–9. This uses the repository's
 `MathlibExt.Economics.Producer.costFn`. -/
 def unitCost (i : I) (q : Sum I F → ℝ) : ℝ :=
   MathlibExt.Economics.Producer.costFn (E.inputRequirement i 1) q
@@ -112,7 +112,7 @@ def unitCost (i : I) (q : Sum I F → ℝ) : ℝ :=
 /-- Producer $i$'s expenditure on its chosen goods and factor inputs.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Sections 2.1–2.2, pp. 8–11. -/
+Sections 2.1–2.2, WP pp. 8–11. -/
 def inputCost (p : I → ℝ) (w : F → ℝ) (X : Matrix I I ℝ) (l : I → F → ℝ)
     (i : I) : ℝ :=
   extendedPrice p w ⬝ᵥ inputBundle X l i
@@ -122,7 +122,7 @@ bundle can produce $y_i/A_i$ before productivity, and no feasible bundle for tha
 less at the given goods and factor prices.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.1, "Producers" and "General Equilibrium", pp. 8–9. -/
+Section 2.1, "Producers" and "General Equilibrium", WP pp. 8–9. -/
 def IsCostMinimizing (p : I → ℝ) (w : F → ℝ) (y : I → ℝ)
     (X : Matrix I I ℝ) (l : I → F → ℝ) (i : I) : Prop :=
   let q := extendedPrice p w
@@ -134,7 +134,7 @@ def IsCostMinimizing (p : I → ℝ) (w : F → ℝ) (y : I → ℝ)
 $\pi_i=(1-1/\mu_i)p_i y_i$.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.1, pp. 8–9. -/
+Section 2.1, WP pp. 8–9. -/
 def profit (p y : I → ℝ) (i : I) : ℝ :=
   (1 - 1 / E.markup i) * p i * y i
 
@@ -152,7 +152,7 @@ nonnegative bundles subject to the household budget, exhausts that budget, and r
 income and profits. Goods and factor markets clear.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.1, "General Equilibrium", p. 9. -/
+Section 2.1, "General Equilibrium", WP p. 9. -/
 def IsCompetitiveEquilibrium (p : I → ℝ) (w : F → ℝ) (c y : I → ℝ)
     (X : Matrix I I ℝ) (l : I → F → ℝ) : Prop :=
   (∀ i, 0 < p i) ∧
@@ -194,7 +194,7 @@ rows are zero. Lean's division gives zero at zero revenue; the accounting predic
 goods producer's revenue to be positive.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.2, "Input-Output Matrices", pp. 10–11. -/
+Section 2.2, "Input-Output Matrices", WP pp. 10–11. -/
 def revenueInputOutput (p : I → ℝ) (w : F → ℝ) (y : I → ℝ)
     (X : Matrix I I ℝ) (l : I → F → ℝ) : Matrix (Sum I F) (Sum I F) ℝ
   | .inl i, j =>
@@ -204,8 +204,8 @@ def revenueInputOutput (p : I → ℝ) (w : F → ℝ) (y : I → ℝ)
 /-- Vary one positive input price by one unit of log price: coordinate $j$ is multiplied by
 $e^t$, while all other coordinates are fixed.
 
-Source: introduced here to formalize the log-price derivative in Baqaee and Farhi, Section 2.2,
-"Input-Output Matrices", p. 11. -/
+Source: introduced here to formalize the log-price derivative in Baqaee and Farhi,
+NBER WP 24007, rev. October 2020, Section 2.2, "Input-Output Matrices", WP p. 11. -/
 def logPricePath {κ : Type*} [DecidableEq κ] (q : κ → ℝ) (j : κ) (t : ℝ) : κ → ℝ :=
   Function.update q j (Real.exp t * q j)
 
@@ -213,7 +213,7 @@ def logPricePath {κ : Type*} [DecidableEq κ] (q : κ → ℝ) (j : κ) (t : �
 multiplying price coordinate $j$ by $e^t$.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.2, "Input-Output Matrices", p. 11. -/
+Section 2.2, "Input-Output Matrices", WP p. 11. -/
 def logPriceElasticity {κ : Type*} [DecidableEq κ]
     (C : (κ → ℝ) → ℝ) (q : κ → ℝ) (j : κ) : ℝ :=
   deriv (fun t => Real.log (C (logPricePath q j t))) (0 : ℝ)
@@ -222,7 +222,7 @@ def logPriceElasticity {κ : Type*} [DecidableEq κ]
 log-price elasticities of its unit cost, and factor rows are zero.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.2, "Input-Output Matrices", p. 11. -/
+Section 2.2, "Input-Output Matrices", WP p. 11. -/
 def costInputOutput [DecidableEq I] [DecidableEq F] (E : Economy I F)
     (p : I → ℝ) (w : F → ℝ) : Matrix (Sum I F) (Sum I F) ℝ
   | .inl i, j => logPriceElasticity (E.unitCost i) (Economy.extendedPrice p w) j
@@ -232,7 +232,7 @@ def costInputOutput [DecidableEq I] [DecidableEq F] (E : Economy I F)
 primary factors, treated as endowment producers, have markup one.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.2, pp. 10–11. -/
+Section 2.2, WP pp. 10–11. -/
 def extendedMarkup (E : Economy I F) : Sum I F → ℝ
   | .inl i => E.markup i
   | .inr _ => 1
@@ -281,7 +281,7 @@ def IsRevenueBalanced (E : Economy I F) (p : I → ℝ) (w : F → ℝ) (c y : I
 /-- Cost-based Domar weights $\widetilde\lambda^{\mathsf T}=b^{\mathsf T}\widetilde\Psi$.
 
 Source: Baqaee and Farhi, NBER WP 24007, rev. October 2020,
-Section 2.2, "Domar Weights", p. 12. -/
+Section 2.2, "Domar Weights", WP p. 12. -/
 def costDomarWeight [DecidableEq I] [DecidableEq F] (E : Economy I F)
     (p : I → ℝ) (w : F → ℝ) (c : I → ℝ) : Sum I F → ℝ :=
   Matrix.vecMul (finalExpenditureShare p c) (costLeontiefInverse E p w)
