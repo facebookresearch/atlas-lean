@@ -45,8 +45,7 @@ trees are generically identifiable on every `r`-tuple `𝐓` of the class `𝒯(
 The hypothesis `hinv`, that the transition matrices of the model are generically invertible, is
 added here: the proof of Lemma 6.12 inverts the transition matrices of the root edge "generically,
 since `μ` is standard", which Definition 6.5 gives only when the set of transition matrices of the
-model is irreducible. The statement is weaker than the published one; the five nucleotide models
-satisfy the hypothesis.
+model is irreducible. The statement is weaker than the published one.
 
 Source: Kagy and Sullivant (2026), Theorem 2.6 (numbering of the published text). -/
 public theorem_wanted generic_identifiability_of_large_mixtures {κ : ℕ} (hκ : 2 < κ)
