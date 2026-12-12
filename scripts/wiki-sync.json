@@ -69871,6 +69871,7 @@
 "Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular.mem_cogs": "096ca85f849f5e3b",
 "Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular.sum_cog_edges_eq": "6f3f51861c972559",
 "Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular.sum_cog_edges_le": "1f29c35b6661998d",
+"Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular.symBet_cogs_and_counts": "3e1e30448980d0b3",
 "Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular.symBet_counts": "9cd976b221ac3d29",
 "Domains.Biology.ComputationalBiology.SymmetricBestHits.IsBestMatch": "3d68269cbc9b86a5",
 "Domains.Biology.ComputationalBiology.SymmetricBestHits.IsCOG": "11a1defe1e20e3fb",
