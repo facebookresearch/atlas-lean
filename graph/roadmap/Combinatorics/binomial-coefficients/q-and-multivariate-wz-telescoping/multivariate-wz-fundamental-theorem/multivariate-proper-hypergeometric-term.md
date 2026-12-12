@@ -18,7 +18,7 @@ $$
 B = \sum_{s=1}^{p}\sum_{r=1}^{d} |(\mathbf{b}_s)_r| + \sum_{s=1}^{q}\sum_{r=1}^{d} |(\mathbf{v}_s)_r|, \qquad A = \sum_{s=1}^{p} |a_s| + \sum_{s=1}^{q} |u_s|,
 $$
 
-the first of which governs the recurrence bound of the multivariate Sister Celine theorem. For $d = 1$ this is the [bivariate proper hypergeometric term](../../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md), with $B$ its $k$-shift bound $I^{*}$.
+the first of which governs the recurrence bound of the multivariate Sister Celine theorem. For $d = 1$ this is the [bivariate proper hypergeometric term](../../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md), and $B$ is the $n$-shift bound of its $k$-free recurrence, written $I^{*}$ on the [one-variable Sister Celine page](../../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md) and $J^{*}$ in *A = B*, whose recurrences shift $n$ by $j$ and $k$ by $i$.
 
 ## Depends on
 

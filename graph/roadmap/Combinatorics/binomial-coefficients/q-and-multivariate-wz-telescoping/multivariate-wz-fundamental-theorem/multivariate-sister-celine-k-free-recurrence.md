@@ -16,7 +16,7 @@ $$
 J = J^{*} = \left\lfloor \frac{1}{d!} \left( \sum_{s=1}^{p} \sum_{r=1}^{d} |(\mathbf{b}_s)_r| + \sum_{s=1}^{q} \sum_{r=1}^{d} |(\mathbf{v}_s)_r| \right)^{d} \right\rfloor .
 $$
 
-For $d = 1$ this is [Sister Celine's theorem](../../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md), whose bound $J^{*} = \sum_s |b_s| + \sum_s |v_s|$ is the case $d = 1$ of the displayed bound.
+Here $J$ bounds the shift in $n$ and $I$ the shifts in the summation indices, as in *A = B*. For $d = 1$ this is [Sister Celine's theorem](../../wilf-zeilberger-creative-telescoping/sister-celine-k-free-recurrence-existence.md), whose $n$-shift bound $\sum_s |b_s| + \sum_s |v_s|$ — written $I^{*}$ on that page, $J^{*}$ in *A = B* — is the case $d = 1$ of the displayed bound.
 
 ## Depends on
 
