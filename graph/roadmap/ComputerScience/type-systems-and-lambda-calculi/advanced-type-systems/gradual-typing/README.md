@@ -5,7 +5,7 @@ The gradually typed λ-calculus with the unknown type, its cast calculus with bl
 - [The gradually typed λ-calculus](the-gradually-typed-lambda-calculus.md)
 - [The cast calculus and cast insertion](cast-calculus-and-cast-insertion.md)
 - [Precision of gradual types and terms](precision-of-gradual-types-and-terms.md)
-- [The GTLC extends static and dynamic typing](the-gtlc-extends-static-and-dynamic-typing.md)
+- [Static and dynamic typing in the GTLC](static-and-dynamic-typing/README.md)
 - [Type safety of the GTLC](type-safety-of-the-gtlc.md)
 - [The gradual guarantee](the-gradual-guarantee.md)
 - [The blame calculus and its subtyping relations](the-blame-calculus-and-its-subtyping-relations.md)
