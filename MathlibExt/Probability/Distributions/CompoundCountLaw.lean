@@ -100,13 +100,19 @@ theorem convolution {E : Type*} [AddMonoid E] [MeasurableSpace E] [DiscreteMeasu
   have hVX : Var[X; μ.prod ν] = v := by
     rw [variance_eq_sub hX]
     change (∫ z : E × E, (f z.1) ^ 2 ∂μ.prod ν) - (∫ z : E × E, f z.1 ∂μ.prod ν) ^ 2 = _
-    rw [hfst.hasLaw.integral_comp (hf.pow_const 2).aestronglyMeasurable,
-      hfst.hasLaw.integral_comp hf.aestronglyMeasurable, h.second_eq, h.mean_eq, add_sub_cancel_right]
+    have hs : (∫ z : E × E, (f z.1) ^ 2 ∂μ.prod ν) = ∫ z, (f z) ^ 2 ∂μ :=
+      hfst.hasLaw.integral_comp (hf.pow_const 2).aestronglyMeasurable
+    have hm : (∫ z : E × E, f z.1 ∂μ.prod ν) = μ[f] :=
+      hfst.hasLaw.integral_comp hf.aestronglyMeasurable
+    rw [hs, hm, h.second_eq, h.mean_eq, add_sub_cancel_right]
   have hVY : Var[Y; μ.prod ν] = w := by
     rw [variance_eq_sub hY]
     change (∫ z : E × E, (f z.2) ^ 2 ∂μ.prod ν) - (∫ z : E × E, f z.2 ∂μ.prod ν) ^ 2 = _
-    rw [hsnd.hasLaw.integral_comp (hf.pow_const 2).aestronglyMeasurable,
-      hsnd.hasLaw.integral_comp hf.aestronglyMeasurable, k.second_eq, k.mean_eq, add_sub_cancel_right]
+    have hs : (∫ z : E × E, (f z.2) ^ 2 ∂μ.prod ν) = ∫ z, (f z) ^ 2 ∂ν :=
+      hsnd.hasLaw.integral_comp (hf.pow_const 2).aestronglyMeasurable
+    have hm : (∫ z : E × E, f z.2 ∂μ.prod ν) = ν[f] :=
+      hsnd.hasLaw.integral_comp hf.aestronglyMeasurable
+    rw [hs, hm, k.second_eq, k.mean_eq, add_sub_cancel_right]
   have hz : HasCountMoments (μ.prod ν) (X + Y) (a + b) (v + w) := by
     refine ⟨hX.add hY, he, ?_⟩
     change Var[X + Y; μ.prod ν] = Var[X; μ.prod ν] + Var[Y; μ.prod ν] at hv
