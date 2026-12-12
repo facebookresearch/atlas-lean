@@ -9,7 +9,6 @@ Let $X$ be a reduced, locally equidimensional complex analytic space with canoni
 
 ## Proof depends on
 
-- [The canonical filtration gives a Whitney stratification](canonical-filtration-gives-a-whitney-stratification.md)
 - [Upper semicontinuity of polar multiplicities](upper-semicontinuity-of-polar-multiplicities.md)
 - [Whitney conditions as constancy of polar multiplicities](whitney-conditions-and-polar-multiplicities.md)
 

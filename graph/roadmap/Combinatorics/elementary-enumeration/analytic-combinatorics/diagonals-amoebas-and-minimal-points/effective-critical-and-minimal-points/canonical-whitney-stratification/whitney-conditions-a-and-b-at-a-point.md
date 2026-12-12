@@ -1,6 +1,6 @@
 # Whitney conditions (a) and (b) at a point
 
-Let $X$ be a reduced complex analytic space of pure dimension $d$, with nonsingular part $X^\circ$. Let $Y\subseteq X$ be locally closed in the Zariski topology of $X$, that is, locally of the form $F\setminus G$ with $F$ and $G$ closed analytic subsets, and let $0$ be a point at which $Y$ is nonsingular. Choose a local embedding $(X,0)\subset(\mathbb C^N,0)$ and a local holomorphic retraction $\rho:(\mathbb C^N,0)\to(Y,0)$. Up to an analytic isomorphism, $Y$ is an open subset of $\mathbb C^t$, $X$ lies in $\mathbb C^t\times\mathbb C^{N-t}$, and $\rho$ is the first projection.
+Let $X$ be a reduced complex analytic space of pure dimension $d$, with nonsingular part $X^\circ$. Let $Y\subseteq X$ be locally closed in the Zariski topology of $X$, that is, of the form $F\setminus G$ with $F$ and $G$ closed analytic subsets of $X$, and let $0$ be a point at which $Y$ is nonsingular. Choose a local embedding $(X,0)\subset(\mathbb C^N,0)$ and a local holomorphic retraction $\rho:(\mathbb C^N,0)\to(Y,0)$. Up to an analytic isomorphism, $Y$ is an open subset of $\mathbb C^t$, $X$ lies in $\mathbb C^t\times\mathbb C^{N-t}$, and $\rho$ is the first projection.
 
 Tangent spaces $T_{X,x}$ at points $x\in X^\circ$ are complex linear subspaces of $\mathbb C^N$. Their limits are taken in the Grassmannian of complex $d$-dimensional subspaces, and limits of lines in the space of complex lines through the origin of $\mathbb C^N$, a line being identified with its direction.
 

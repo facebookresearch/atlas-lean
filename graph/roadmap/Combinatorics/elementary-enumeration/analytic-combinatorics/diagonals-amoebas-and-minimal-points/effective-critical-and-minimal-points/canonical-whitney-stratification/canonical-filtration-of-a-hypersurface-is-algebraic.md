@@ -8,7 +8,7 @@ Let $P\in\mathbb Q[z_1,\dots,z_d]$ be a nonconstant polynomial and let $X=\{z\in
 
 ## Expansion
 
-- Lê and Teissier assert that the $F_k$ are algebraic subvarieties for a compact irreducible algebraic variety, and Pemantle, Wilson and Melczer state it for the pole hypersurface $V(Q)$. An expansion needs a settled proof that, for an affine algebraic variety, the singular loci and the sets where polar multiplicity sequences differ from their general values are algebraic.
+- Lê and Teissier assert that the $F_k$ are algebraic subvarieties for a compact irreducible algebraic variety, and Pemantle, Wilson and Melczer state it for the pole hypersurface $V(Q)$. Teissier's Proposition VI.3.2, which Pemantle, Wilson and Melczer credit, is a statement about complex analytic spaces and asserts no algebraicity. An expansion needs a settled proof that, for an affine algebraic variety, the singular loci and the sets where polar multiplicity sequences differ from their general values are algebraic.
 
 ## Sources
 

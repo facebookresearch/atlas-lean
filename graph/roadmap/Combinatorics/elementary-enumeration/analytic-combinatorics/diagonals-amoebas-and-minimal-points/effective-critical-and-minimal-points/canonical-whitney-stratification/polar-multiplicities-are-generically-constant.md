@@ -8,7 +8,7 @@ Let $X$ be a reduced complex analytic space of pure dimension $d$ and let $Y$ be
 
 ## Expansion
 
-- Teissier's proof reduces to a nonsingular $Y$ on which the fibres of the Nash modification have the least dimension. It then uses a Whitney stratification of the Nash modification, transversality of general Schubert varieties to its strata (Chapter III, 4.2.5 and 5.1), and the equimultiplicity of general polar varieties along $Y$ that follows from it.
+- Teissier's proof reduces to a nonsingular $Y$ on which the fibres of $\eta: E_Y N(X)\to X$ have the least dimension, where $E_Y N(X)$ is the blow-up of the Nash modification $N(X)$ along the preimage of $Y$. It then uses a Whitney stratification of the Nash modification, transversality of general Schubert varieties to its strata (Chapter III, 4.2.5 and 5.1), and the equimultiplicity of general polar varieties along $Y$ that follows from it.
 
 ## Sources
 
