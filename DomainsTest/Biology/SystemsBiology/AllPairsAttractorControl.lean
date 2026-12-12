@@ -165,4 +165,12 @@ example : ¬ IsAllPairsControl allA allA ({0} ∪ {2}) ∧
   simp only [minimalFor_iff_forall_lt, global_class, block_classes.2]
   decide
 
+-- Since coordinate 1 (index 0) copies itself, *every* state admits a constant trajectory.
+-- Thus an unrestricted every-trajectory basin of a fixed point contains only the point.
+example (s : State) : asyncStep rule s s := ⟨0, Function.update_eq_self 0 s⟩
+
+-- With these singleton basins a perturbation must land at the target fixed point itself.
+example : ∀ C : Nodes, (∀ i j : Fin 3, i ≠ j → ∃ D ⊆ C, flip D (point i) = point j) ↔
+    C = Finset.univ := by decide
+
 end BooleanNetworkControl.ExampleTwo
