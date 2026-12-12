@@ -13,16 +13,15 @@ public import Mathlib.Data.Nat.Choose.Basic
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Repeated powers of the same native Yoneda unit
+# Powers of the degree-one Yoneda unit
 
-Powers are defined by native Ext composition with the degree-one quotient
-class, starting with the native identity in degree zero. Their actual
-coefficient is `(-1)^(n.choose 2)`, equivalently `(-1)^(n*(n-1)/2)`.
+For a commutative ring `k`, powers of the residue unit are defined by Ext composition,
+starting with the identity class in degree zero. Their coefficient under the residue Ext
+equivalence is `(-1)^(n.choose 2)`, equivalently `(-1)^(n*(n-1)/2)`.
 
-The positive-degree representative formula is proved from the signed unit
-action. The degree-zero readout follows from composition with the same
-unit, rather than from a supplied model comparison. Over a nontrivial
-commutative ring, every power is nonzero.
+The signed unit action gives the positive-degree representatives, and the degree-zero
+formula follows from composition with the unit. If `k` is nontrivial, every power is
+nonzero.
 -/
 
 @[expose] public noncomputable section
@@ -40,7 +39,7 @@ local notation "C" => ModuleCat.{max u v} (TrivSqZeroExt k k)
 local notation "P" => projectiveResolutionULift.{u, v} k
 local notation "A" => residueULift.{u, v} k
 
-/-- The accumulated phase of repeated native unit composition. -/
+/-- The coefficient `(-1)^(n.choose 2)` of the `n`th power of the Yoneda unit. -/
 def yonedaPowerPhase (n : ℕ) : k := (-1 : k) ^ n.choose 2
 
 @[simp]
@@ -67,14 +66,14 @@ theorem yonedaPowerPhase_ne_zero [Nontrivial k] (n : ℕ) : yonedaPowerPhase k n
   rw [h, zero_mul] at hs
   exact zero_ne_one hs
 
-/-- The original residue coefficient object, lifted only to its actual module-category height. -/
+/-- The base-ring coefficient module lifted to the carrier universe of the residue resolution. -/
 abbrev unitCoefficient : ModuleCat.{max u v} k :=
   (ModuleCat.uliftFunctor.{v, u} k).obj (ModuleCat.of k k)
 
-/-- Restriction and native module lift give the same original residue scalar action. -/
+/-- Quotient restriction of the lifted base-ring coefficient module is the lifted residue module. -/
 theorem unitCoefficient_residue : (residueFunctor k).obj (unitCoefficient.{u, v} k) = A := rfl
 
-/-- The actual signed quotient representative remains a valid native cocycle. -/
+/-- The quotient map multiplied by the power phase satisfies the cocycle condition. -/
 theorem yonedaPowerPhase_condition (n : ℕ) :
     differentialULift.{u, v} k ≫
         (scalarRegularMapULift.{u, v} k (yonedaPowerPhase k n) ≫
@@ -86,7 +85,7 @@ section ExtUniverse
 
 variable [HasExt.{w} C]
 
-/-- These are repeated native products of the same unit, not inverse-defined classes. -/
+/-- The powers of the degree-one Yoneda unit, with the identity class in degree zero. -/
 def yonedaUnitPower.{w, u, v} : (n : ℕ) → Ext.{w} A A n :=
   Nat.rec (Ext.mk₀ (𝟙 A)) (fun n α => (yonedaUnit.{w, u, v} k).comp α (by omega))
 
@@ -102,7 +101,8 @@ theorem yonedaUnitPower_one : yonedaUnitPower.{w, u, v} k 1 = yonedaUnit k := by
   change (yonedaUnit.{w, u, v} k).comp (Ext.mk₀ (𝟙 A)) (by omega) = _
   exact Ext.comp_mk₀_id _
 
-/-- Each positive power has its computed original native quotient representative. -/
+/-- The positive-degree unit power is represented by the quotient map multiplied by its power
+phase. -/
 theorem yonedaUnitPower_succ_extMk (n : ℕ) :
     yonedaUnitPower.{w, u, v} k (n + 1) =
       P.extMk (n := n + 1)
@@ -119,7 +119,7 @@ theorem yonedaUnitPower_succ_extMk (n : ℕ) :
       congr 1
       rw [yonedaPowerPhase_succ, scalarRegularMapULift_mul, Category.assoc]
 
-/-- The actual positive-power reader retains the accumulated scalar at the lifted unit. -/
+/-- The residue Ext equivalence reads a positive-degree unit power as its power phase. -/
 theorem yonedaUnitPower_succ_readout (n : ℕ) :
     residueExtEquivOfHasExt k (unitCoefficient.{u, v} k) (n + 1)
         (yonedaUnitPower.{w, u, v} k (n + 1)) = ULift.up (yonedaPowerPhase k (n + 1)) := by
@@ -129,7 +129,8 @@ theorem yonedaUnitPower_succ_readout (n : ℕ) :
   rw [scalarRegularMapULift_apply_one, quotientAugmentationULift_apply]
   simp only [TrivSqZeroExt.algebraMap_eq_inl, TrivSqZeroExt.fst_inl]
 
-/-- All degrees, including zero, are read through actual unit composition and the native chart. -/
+/-- In every nonnegative degree, the residue Ext equivalence reads the unit power as its power
+phase. -/
 theorem yonedaUnitPower_readout (n : ℕ) :
     residueExtEquivOfHasExt k (unitCoefficient.{u, v} k) n
         (yonedaUnitPower.{w, u, v} k n) = ULift.up (yonedaPowerPhase k n) := by
@@ -146,7 +147,7 @@ theorem yonedaUnitPower_readout (n : ℕ) :
       exact h.symm
   | succ n => exact yonedaUnitPower_succ_readout k n
 
-/-- Every actual native unit power is nonzero over a nontrivial commutative ring. -/
+/-- Every power of the degree-one Yoneda unit is nonzero over a nontrivial commutative ring. -/
 theorem yonedaUnitPower_ne_zero [Nontrivial k] (n : ℕ) :
     yonedaUnitPower.{w, u, v} k n ≠ 0 := by
   intro h

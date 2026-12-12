@@ -55,6 +55,6 @@ reduction theorem for curves and Raynaud's description of the Néron model of a 
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0, uses the case of finite extensions of $\mathbb{Q}_p$, phrased with a
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses the case of finite extensions of $\mathbb{Q}_p$, phrased with a
   semi-abelian group scheme over the integral closure of $\mathbb{Z}_p$ in a finite extension whose
   generic fibre is the given abelian variety, as `GlobalTheory.Published.SemistableReductionSt`.

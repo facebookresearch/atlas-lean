@@ -88,10 +88,11 @@ $0\le k\le n$, the pullback of $\star\alpha$ is $\det(A)$ times the Hodge star o
 of $\alpha$. Both pullbacks evaluate the coefficient form at $Ax$ before pulling back its
 covectors at $x$.
 
-Source: R. Sjamaar, *Manifolds and Differential Forms*, revised 2017, §2.4, Example 2.12,
-p. 24, Exercise 2.17(iii), p. 29, and Exercise 3.20, p. 47
-(https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=53). The determinant factor
-corrects the unsigned formula in the last exercise for orientation-reversing maps. -/
+Source: posed as an exercise in R. Sjamaar, *Manifolds and Differential Forms*, revised 2017,
+[Exercise 3.20, p. 47](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=53), in
+unsigned form. Section 2.4 and Example 2.12 (p. 24) give the Hodge-star convention; Exercise
+2.17(iii) (p. 29) poses the wedge–inner-product identity for constant forms. The
+determinant-signed identity for all orthogonal maps, including reflections, is derived here. -/
 theorem hodgeStar_orthogonal_pullback {n k : ℕ} (hk : k ≤ n)
     (A : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (α : {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [⋀^Fin k]→L[ℝ] ℝ //

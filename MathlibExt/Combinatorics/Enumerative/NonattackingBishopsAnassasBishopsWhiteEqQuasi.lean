@@ -501,7 +501,8 @@ R_W(m, k) = \sum_{d=0}^{2k} c_{k,d}\bigl(-\pi(m)\bigr)\, m^d.
 $$
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 10 (`jis-2025-25.8.6-thm-10`). -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6,
+[Theorem 10, (13), p. 10](https://cs.uwaterloo.ca/journals/JIS/VOL28/Santos/santos3.pdf#page=10). -/
 public theorem bishopsWhite_eq_quasi (m k : ℕ) :
     (bishopsWhite m k : ℂ) =
       ∑ d ∈ range (2 * k + 1), bishopColorQuasiCoeff k d (-((m % 2 : ℕ) : ℂ)) * (m : ℂ) ^ d

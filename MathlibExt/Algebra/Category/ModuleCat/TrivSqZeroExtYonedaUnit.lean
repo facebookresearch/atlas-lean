@@ -13,16 +13,16 @@ public import Mathlib.Algebra.Homology.DerivedCategory.SmallShiftedHom
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# The native degree-one Yoneda action of the periodic residue resolution
+# The degree-one Yoneda action of the periodic residue resolution
 
-The canonical unit class is native `P.extMk` of the original quotient in
-degree one. Its signed resolution lift has coefficient `(-1)^n` from
-degree `-(n+1)` to degree `-n`. Composition with an actual coefficient
-cocycle retains that coefficient under the native source and target charts.
+For a commutative ring `k`, let `A` be the lifted residue of `TrivSqZeroExt k k`. Its
+degree-one unit class is `P.extMk` of the quotient augmentation. The signed resolution
+lift has coefficient `(-1)^n` from degree `-(n+1)` to degree `-n`.
 
-The proof of the Yoneda product passes through native localized shifted
-morphisms, using the original augmentation and composition identities.
-It does not assume an Ext product formula or a model-comparison isomorphism.
+Composition with this unit sends a degree-`n` coefficient class to the degree-`n+1` class
+multiplied by `(-1)^n`. The product formula follows from the shifted cocycle
+representatives, augmentation identities and localization. For quotient-restricted
+coefficient modules the unit action is bijective in every nonnegative degree.
 -/
 
 @[expose] public noncomputable section
@@ -43,7 +43,7 @@ local notation "K" => P.cochainComplex
 local notation "A" => residueULift.{u, v} k
 local notation "QIso" => HomologicalComplex.quasiIso C (ComplexShape.up ℤ)
 
-/-- The original term map gives the exact native cocycle used by `P.extMk`. -/
+/-- The cocycle corresponding to a term map used by `P.extMk`. -/
 def projectiveTermCocycle (Y : C) (n : ℕ) (f : regularULift.{u, v} k ⟶ Y)
     (hf : differentialULift.{u, v} k ≫ f = 0) :
     Cocycle K ((CochainComplex.singleFunctor C 0).obj Y) (n : ℤ) :=
@@ -59,14 +59,14 @@ theorem projectiveTermCocycle_v (Y : C) (n : ℕ) (f : regularULift.{u, v} k ⟶
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 Y).inv := by
   exact Cochain.toSingleMk_v _ _
 
-/-- Alternating the actual source scalar preserves the original cocycle condition. -/
+/-- Multiplying a term map by its degree sign preserves the cocycle condition. -/
 theorem signedTerm_condition (Y : C) (n : ℕ) (f : regularULift.{u, v} k ⟶ Y)
     (hf : differentialULift.{u, v} k ≫ f = 0) :
     differentialULift.{u, v} k ≫
         (scalarRegularMapULift.{u, v} k ((-1 : k) ^ n) ≫ f) = 0 := by
   rw [← scalarRegularMapULift_differential_assoc, hf, comp_zero]
 
-/-- Native composition of the actual cocycles retains the signed source representative. -/
+/-- Composing the signed unit cocycle with a term cocycle gives its signed term representative. -/
 theorem signedUnit_comp_projectiveTermCocycle (Y : C) (n : ℕ)
     (f : regularULift.{u, v} k ⟶ Y) (hf : differentialULift.{u, v} k ≫ f = 0) :
     (signedUnitCocycle.{u, v} k).comp (projectiveTermCocycle k Y n f hf) (by omega) =
@@ -94,7 +94,7 @@ section ExtUniverse
 
 variable [HasExt.{w} C]
 
-/-- The degree-one unit is the original quotient's actual native Ext cocycle. -/
+/-- The degree-one Ext class of the residue quotient augmentation. -/
 def yonedaUnit.{w, u, v} : Ext.{w} A A 1 :=
   P.extMk (n := 1) (quotientAugmentationULift.{u, v} k) 2 rfl (by
     rw [projectiveResolutionULift_d]
@@ -121,7 +121,7 @@ private theorem differential_precompose_residue (f : regularULift.{u, v} k ⟶ A
       cases f (ULift.up r) with
       | up a => exact residueULift_epsilon_smul k a
 
-/-- Nontriviality is needed only to detect the original unit class as nonzero. -/
+/-- Over a nontrivial commutative ring, the degree-one residue unit class is nonzero. -/
 theorem yonedaUnit_ne_zero [Nontrivial k] : yonedaUnit.{w, u, v} k ≠ 0 := by
   intro h
   obtain ⟨g, hg⟩ := (P.extMk_eq_zero_iff (n := 1)
@@ -137,7 +137,7 @@ theorem yonedaUnit_ne_zero [Nontrivial k] : yonedaUnit.{w, u, v} k ≠ 0 := by
   have hk : (1 : k) = 0 := by simpa [quotientAugmentationULift_apply] using h1
   exact one_ne_zero hk
 
-/-- The original native Ext cocycle is the actual term cocycle, with its negative source coordinate. -/
+/-- The cohomology class defining `P.extMk` is the term cocycle in its negative resolution degree. -/
 theorem extMk_cohomologyClass (Y : C) (n : ℕ) (f : regularULift.{u, v} k ⟶ Y)
     (hf : differentialULift.{u, v} k ≫ f = 0) :
     P.extEquivCohomologyClass
@@ -146,14 +146,15 @@ theorem extMk_cohomologyClass (Y : C) (n : ℕ) (f : regularULift.{u, v} k ⟶ Y
   rw [P.extEquivCohomologyClass_extMk]
   rfl
 
-/-- Native projective class comparison is exactly precomposition by the original augmentation. -/
+/-- The shifted-Hom representative of an Ext class agrees with its projective class precomposed
+by the augmentation. -/
 theorem projectiveClass_toSmallShiftedHom (Y : C) (n : ℕ) (α : Ext.{w} A Y n) :
     (P.extEquivCohomologyClass α).toSmallShiftedHom =
       (SmallShiftedHom.mk₀ QIso 0 rfl P.π').comp α (by omega) := by
   exact (CohomologyClass.equivOfIsKProjective
     (K := K) (L := (CochainComplex.singleFunctor C 0).obj Y) (n := (n : ℤ))).apply_symm_apply _
 
-/-- Localization preserves this actual cocycle composition through the native shift equivalence. -/
+/-- Localization transports cocycle composition to composition of shifted morphisms. -/
 theorem localCocycle_comp (Y : C) (n : ℕ) (γ : Cocycle K K 1)
     (ξ : Cocycle K ((CochainComplex.singleFunctor C 0).obj Y) (n : ℤ)) :
     (CohomologyClass.mk γ).toSmallShiftedHom.comp
@@ -166,7 +167,8 @@ theorem localCocycle_comp (Y : C) (n : ℕ) (γ : Cocycle K K 1)
     Cocycle.shiftedHomComp_equivHomShift_symm, Equiv.apply_symm_apply,
     CohomologyClass.equiv_toSmallShiftedHom_mk]
 
-/-- The signed cocycle's native postcomposition is the actual localized augmentation product. -/
+/-- Postcomposing the localized signed unit with the augmentation gives the localized quotient
+cocycle. -/
 theorem localSignedUnit_postcomp :
     (CohomologyClass.mk ((signedUnitCocycle.{u, v} k).postcomp P.π')).toSmallShiftedHom =
       (CohomologyClass.mk (signedUnitCocycle.{u, v} k)).toSmallShiftedHom.comp
@@ -178,7 +180,7 @@ theorem localSignedUnit_postcomp :
     Cocycle.equivHomShift_symm_postcomp,
     ← ShiftedHom.comp_mk₀ _ 0 rfl P.π', ShiftedHom.map_comp, ShiftedHom.map_mk₀]
 
-/-- The actual shifted augmentation identifies the native Yoneda unit before any product readout. -/
+/-- The localized shifted augmentation identifies the degree-one Yoneda unit. -/
 theorem localYonedaUnit_augmentation :
     (SmallShiftedHom.mk₀ QIso 0 rfl P.π').comp (yonedaUnit.{w, u, v} k) (by omega) =
       (CohomologyClass.mk (signedUnitCocycle.{u, v} k)).toSmallShiftedHom.comp
@@ -186,7 +188,7 @@ theorem localYonedaUnit_augmentation :
   rw [← projectiveClass_toSmallShiftedHom, yonedaUnit_cohomologyClass,
     ← signedUnitCocycle_postcomp_augmentation, localSignedUnit_postcomp]
 
-/-- Yoneda composition with the native unit has the computed signed source representative. -/
+/-- Yoneda composition with the degree-one unit is represented by the signed term map. -/
 theorem yonedaUnit_comp_extMk (Y : C) (n : ℕ) (f : regularULift.{u, v} k ⟶ Y)
     (hf : differentialULift.{u, v} k ≫ f = 0) :
     (yonedaUnit.{w, u, v} k).comp
@@ -227,7 +229,8 @@ theorem yonedaUnit_comp_extMk (Y : C) (n : ℕ) (f : regularULift.{u, v} k ⟶ Y
       rw [signedUnit_comp_projectiveTermCocycle]
     _ = _ := by rw [extMk_cohomologyClass]
 
-/-- The original coefficient vector has the actual signed Yoneda unit action in every degree. -/
+/-- Composing the degree-one unit with a coefficient class in degree `n` multiplies its
+representative by `(-1)^n`. -/
 theorem yonedaUnit_comp_valueClass (V : ModuleCat.{max u v} k) (n : ℕ) (x : V) :
     (yonedaUnit.{w, u, v} k).comp (residueValueClass.{w} k V n x) (by omega) =
       residueValueClass k V (n + 1) (((-1 : k) ^ n) • x) := by
@@ -238,7 +241,8 @@ theorem yonedaUnit_comp_valueClass (V : ModuleCat.{max u v} k) (n : ℕ) (x : V)
   rw [regularHomEquiv_sourceScalar]
   simp only [LinearEquiv.apply_symm_apply]
 
-/-- The actual native product is read by the original coefficient chart, not an assumed product formula. -/
+/-- Evaluation reads Yoneda composition with the unit as multiplication of the coefficient value
+by `(-1)^n`. -/
 theorem yonedaUnit_comp_readout (V : ModuleCat.{max u v} k) (n : ℕ)
     (α : Ext.{w} A ((residueFunctor k).obj V) n) :
     residueExtEquivOfHasExt k V (n + 1) ((yonedaUnit.{w, u, v} k).comp α (by omega)) =
@@ -255,7 +259,8 @@ theorem yonedaSign_smul_involutive (V : ModuleCat.{max u v} k) (n : ℕ) (x : V)
     simp
   rw [smul_smul, hc, one_smul]
 
-/-- The actual native Yoneda map is bijective on the original quotient-restricted coefficients. -/
+/-- Yoneda composition with the degree-one unit is bijective for quotient-restricted
+coefficients in every nonnegative degree. -/
 theorem yonedaUnit_action_bijective (V : ModuleCat.{max u v} k) (n : ℕ) :
     Function.Bijective (Ext.precompOfLinear (yonedaUnit.{w, u, v} k) k
       ((residueFunctor k).obj V) (show 1 + n = n + 1 by omega)) := by
@@ -281,7 +286,8 @@ theorem yonedaUnit_action_bijective (V : ModuleCat.{max u v} k) (n : ℕ) :
     rw [yonedaUnit_comp_readout, LinearEquiv.apply_symm_apply]
     exact yonedaSign_smul_involutive k V n _
 
-/-- Periodicity has the native Yoneda composition as its forward map. -/
+/-- The degree-one Yoneda unit gives a linear equivalence between consecutive residue Ext groups
+with quotient-restricted coefficients. -/
 def yonedaUnitActionEquiv (V : ModuleCat.{max u v} k) (n : ℕ) :
     Ext.{w} A ((residueFunctor k).obj V) n ≃ₗ[k]
       Ext.{w} A ((residueFunctor k).obj V) (n + 1) :=

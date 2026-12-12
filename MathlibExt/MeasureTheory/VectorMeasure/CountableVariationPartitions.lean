@@ -33,18 +33,20 @@ abelian group, and a sequence of pairwise disjoint measurable sets $A_n$, the su
 nonnegative numbers $\|v(A_n)\|$ is at most the variation of $v$ on $\bigcup_n A_n$. Both
 sides may be infinite.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here using countable additivity of the variation measure.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem tsum_eNorm_le_variation_iUnion (v : VectorMeasure X V) (A : ℕ → Set X)
     (hm : ∀ n, MeasurableSet (A n)) (hd : Pairwise (Disjoint on A)) :
     ∑' n, ‖v (A n)‖ₑ ≤ v.variation (⋃ n, A n) := by
   rw [measure_iUnion hd hm]
   exact tsum_le_tsum (fun n ↦ v.eNorm_measure_le_variation (A n))
 
-/-- **Absolute summability on a sequence of disjoint sets of finite total variation.** Let
+/-- **Absolute summability on a disjoint sequence whose union has finite variation.** Let
 $v$ be a measure valued in a normed abelian group. For pairwise disjoint measurable $A_n$
 whose union has finite variation, the series $\sum_n\|v(A_n)\|$ converges in $\mathbb R$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: derived here from the bound on the sum of norms.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem summable_norm_of_disjoint_of_variation_ne_top (v : VectorMeasure X V) (A : ℕ → Set X)
     (hm : ∀ n, MeasurableSet (A n)) (hd : Pairwise (Disjoint on A))
     (hf : v.variation (⋃ n, A n) ≠ ∞) : Summable (fun n ↦ ‖v (A n)‖) := by
@@ -102,7 +104,10 @@ $\sum_n\|v(A_n)\|$ over pairwise disjoint sequences of measurable sets with unio
 Empty cells are allowed, and neither finiteness of the variation nor completeness of the
 target group is assumed.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here for countable partitions and measures valued in normed abelian groups.
+Compare Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §12.4, Exercise 12.7,
+p. 109, which asks for the finite-partition formula for signed measures.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem variation_eq_iSup_tsum_partition (v : VectorMeasure X V) {E : Set X}
     (hE : MeasurableSet E) :
     v.variation E = ⨆ (A : ℕ → Set X) (_ : ∀ n, MeasurableSet (A n))

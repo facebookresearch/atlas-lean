@@ -49,12 +49,10 @@ If the error probability is at most $1/32$, then in at least one direction the e
 posterior bias of a bit, conditional on the other bit being zero, is at least $1/32$.
 Bias here is absolute deviation of its posterior one-probability from $1/2$.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 6, proof of Theorem 6.13 after Claim 6.14, p. 86,
-equation (6.2).
-This is the two-bit estimation step under the product-posterior hypothesis, not the
-communication lower bound for the entire disjointness problem. -/
+The conditional bias alternative is proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+Chapter 6, proof of Theorem 6.13 after Claim 6.14, p. 86, equation (6.2). -/
 theorem planted_intersection_posterior {T : Type*} [Fintype T] (w u v : T → ℝ)
     (hw : ∀ t, 0 ≤ w t) (norm : ∑ t, w t = 1)
     (hu : ∀ t, u t ∈ Set.Icc 0 1) (hv : ∀ t, v t ∈ Set.Icc 0 1)

@@ -13,11 +13,10 @@ public import Mathlib.CategoryTheory.Abelian.Projective.Ext
 /-!
 # The zero-degree cocycle criterion for a projective resolution
 
-The integer extension of a native projective resolution is zero in
-positive degrees. Thus a degree-zero cocycle to a single object has no
-nonzero coboundary. This supplies the zero-degree case of the native
-`extMk_eq_zero_iff` criterion, which otherwise uses a previous natural
-degree.
+Let `P` be a projective resolution of an object in an abelian category with Ext groups,
+and let `Y` be a coefficient object. The associated integer-indexed cochain complex is
+zero in positive degrees. A degree-zero cocycle to `Y` consequently has no nonzero
+coboundary, so its Ext class is zero exactly when its degree-zero term map is zero.
 -/
 
 @[expose] public noncomputable section
@@ -31,7 +30,8 @@ namespace CategoryTheory.ProjectiveResolution
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
   {X Y : C} (P : ProjectiveResolution X)
 
-/-- A native degree-zero Ext cocycle vanishes precisely when its original term map vanishes. -/
+/-- For a projective resolution `P` and coefficient object `Y`, the Ext class of a degree-zero
+cocycle is zero exactly when its term map is zero. -/
 theorem extMk_eq_zero_iff_degree_zero (f : P.complex.X 0 ⟶ Y)
     (hf : P.complex.d 1 0 ≫ f = 0) :
     P.extMk (n := 0) f 1 rfl hf = 0 ↔ f = 0 := by

@@ -20,8 +20,8 @@ import MathlibExt.MeasureTheory.Measure.VitaliNonmeasurable
 Lebesgue measure on arbitrary subsets of the line is its associated outer measure. Express it
 as an infimum of covering lengths without a measurability assumption on the covered set.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, §2A, 2.1–2.2, 2.18,
-and §3B, proof of 3.47 (https://measure.axler.net/).
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
 -/
 
 public section
@@ -35,8 +35,10 @@ namespace Real
 $U\subseteq\mathbb R$, one can choose pairwise disjoint open intervals $I_n$ with $U=\bigcup_n I_n$.
 The intervals may be empty, rays or the whole line.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §3B, proof of 3.47, p.
-97, and §2A, Definition 2.1, p. 14, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+See [NTNU TMA4225, *A note on outer
+measure*](https://wiki.math.ntnu.no/_media/tma4225/2024h/lebesgue.pdf), Lemma 2, p. 1. -/
 theorem exists_disjoint_open_intervals {U : Set ℝ} (ho : IsOpen U) :
     ∃ I : ℕ → Set ℝ, (∀ n, IsOpen (I n) ∧ (I n).OrdConnected) ∧
       Pairwise (Disjoint on I) ∧ ⋃ n, I n = U := by
@@ -82,9 +84,11 @@ of $A\subseteq\mathbb R$ is strictly less than $r\in[0,\infty]$, there is a sequ
 pairwise disjoint open intervals covering $A$ whose lengths sum to less than $r$. Empty and
 unbounded intervals are allowed; lengths are their Lebesgue measures.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2A, Definitions
-2.1–2.2, p. 14, and §3B, proof of 3.47, p. 97, https://measure.axler.net/; the disjoint-cover
-form is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+For the ingredients of the strict-budget cover, see [NTNU TMA4225, *A note on outer
+measure*](https://wiki.math.ntnu.no/_media/tma4225/2024h/lebesgue.pdf), Lemmas 1–2 and
+Proposition 3, p. 1. -/
 theorem exists_disjoint_interval_cover_lt {A : Set ℝ} {r : ℝ≥0∞} (hr : volume A < r) :
     ∃ I : ℕ → Set ℝ, (∀ n, IsOpen (I n) ∧ (I n).OrdConnected) ∧ Pairwise (Disjoint on I) ∧
       A ⊆ ⋃ n, I n ∧ (∑' n, volume (I n)) < r := by
@@ -98,9 +102,11 @@ Lebesgue outer measure equals the infimum of $\sum_n |I_n|$ over sequences of op
 whose union contains $A$. Here $|I_n|$ is Lebesgue length; empty or unbounded intervals are
 allowed and all sums are extended nonnegative.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2A, Definitions
-2.1–2.2, p. 14, https://measure.axler.net/; the identification with the outer measure associated
-to Lebesgue measure is derived here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+See [NTNU TMA4225, *A note on outer
+measure*](https://wiki.math.ntnu.no/_media/tma4225/2024h/lebesgue.pdf), proof of Lemma 1, p. 1,
+for the interval-cover infimum. -/
 theorem volume_eq_iInf_open_interval_cover (A : Set ℝ) : volume A =
     ⨅ (I : ℕ → Set ℝ) (_ : ∀ n, IsOpen (I n) ∧ (I n).OrdConnected) (_ : A ⊆ ⋃ n, I n),
       ∑' n, volume (I n) := by
@@ -115,9 +121,10 @@ theorem volume_eq_iInf_open_interval_cover (A : Set ℝ) : volume A =
 \mathbb R$ for which the outer measure of $A\cup B$ is strictly smaller than the sum of their
 outer measures.
 
-Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §2A, result 2.18, p. 21,
-https://measure.axler.net/; the strict direction of the inequality is derived here using
-subadditivity. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+See C. Heil, [§1.7, “A Nonmeasurable
+Set”](https://heil.math.gatech.edu/6337/spring11/section1.7.pdf), Example 1.50, p. 32. -/
 theorem exists_disjoint_volume_union_lt_add : ∃ A B : Set ℝ, Disjoint A B ∧
     volume (A ∪ B) < volume A + volume B := by
   obtain ⟨S, hS⟩ := vitali_nonmeasurable

@@ -18,16 +18,14 @@ public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 /-!
 # The regular-module periodic resolution of the dual-number residue
 
-For a commutative ring `k`, put `D = TrivSqZeroExt k k`. Multiplication by
-`ε = (0,1)` on the regular `D`-module sends `(a,b)` to `(0,a)`. Its image
-equals its kernel, and the quotient augmentation is `(a,b) ↦ a`.
+For a commutative ring `k`, put `D = TrivSqZeroExt k k`. Multiplication by `ε = (0,1)` on
+the regular `D`-module sends `(a,b)` to `(0,a)`. Its image equals its kernel, and the
+quotient augmentation is `(a,b) ↦ a`.
 
-These maps give an exact augmented chain complex with the regular module
-in every nonnegative degree. Its terms are projective because they are
-free of rank one. The native projective-resolution record is constructed
-from the actual chain map to the residue in degree zero; its
-quasi-isomorphism follows from the proved exactness and augmentation epi.
-No field, nontriviality, or finite-dimensional hypothesis is needed.
+These maps define an augmented chain complex with the regular module in every nonnegative
+degree and residue `k`, acted on through the quotient `D → k`, in degree zero. Each term
+is free of rank one. Exactness of epsilon multiplication and the quotient augmentation
+makes this complex a projective resolution of the residue.
 -/
 
 @[expose] public noncomputable section
@@ -44,11 +42,11 @@ variable (k : Type u) [CommRing k]
 abbrev regular : ModuleCat.{u} (TrivSqZeroExt k k) :=
   ModuleCat.of (TrivSqZeroExt k k) (TrivSqZeroExt k k)
 
-/-- The residue has its native scalar action through the first-coordinate quotient. -/
+/-- The residue `k` as a `TrivSqZeroExt k k`-module through the first-coordinate quotient. -/
 abbrev residue : ModuleCat.{u} (TrivSqZeroExt k k) :=
   (ModuleCat.restrictScalars (TrivSqZeroExt.fstHom k k k).toRingHom).obj (ModuleCat.of k k)
 
-/-- The actual regular-module differential is multiplication by epsilon. -/
+/-- Multiplication by epsilon on the regular dual-number module. -/
 def differential : regular k ⟶ regular k :=
   ModuleCat.ofHom ((TrivSqZeroExt.inr (1 : k) : TrivSqZeroExt k k) •
     (LinearMap.id : TrivSqZeroExt k k →ₗ[TrivSqZeroExt k k] TrivSqZeroExt k k))
@@ -62,7 +60,7 @@ theorem differential_apply (r : TrivSqZeroExt k k) :
   · change ((TrivSqZeroExt.inr (1 : k) : TrivSqZeroExt k k) * r).snd = r.fst
     simp [MulOpposite.op_smul, smul_eq_mul]
 
-/-- The original first-coordinate quotient is linear for the residue action. -/
+/-- The first-coordinate quotient as a linear map to the residue module. -/
 def quotientAugmentation : regular k ⟶ residue k :=
   ModuleCat.ofHom
     { toFun := (TrivSqZeroExt.fstHom k k k).toRingHom
@@ -114,12 +112,12 @@ theorem differential_exact :
   rw [differential_apply, TrivSqZeroExt.fst_inl]
   exact TrivSqZeroExt.ext hf.symm rfl
 
-/-- The actual differential has equal image and kernel. -/
+/-- The image of epsilon multiplication equals its kernel. -/
 theorem differential_range_eq_ker :
     LinearMap.range (differential k).hom = LinearMap.ker (differential k).hom :=
   (differential_exact k).moduleCat_range_eq_ker
 
-/-- The same coordinate preimage proves exactness at the quotient augmentation. -/
+/-- The epsilon differential and quotient augmentation form an exact pair. -/
 theorem quotientAugmentation_exact :
     (ShortComplex.mk (differential k) (quotientAugmentation k)
       (differential_comp_quotientAugmentation k)).Exact := by
@@ -146,19 +144,19 @@ theorem complex_d (n : ℕ) : (complex k).d (n + 1) n = differential k :=
 theorem complex_d_zero_zero : (complex k).d 0 0 = 0 :=
   (complex k).shape 0 0 (by simp)
 
-/-- Native term projectivity is inherited from the rank-one free regular module. -/
+/-- Each term of the periodic complex is projective, being a rank-one free module. -/
 instance complex_projective (n : ℕ) : Projective ((complex k).X n) := by
   change Projective (ModuleCat.of (TrivSqZeroExt k k) (TrivSqZeroExt k k))
   infer_instance
 
-/-- Exactness in every positive chain degree uses the original epsilon image and kernel. -/
+/-- The periodic complex is exact in every positive chain degree. -/
 theorem complex_exactAt_succ (n : ℕ) : (complex k).ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' _ (n + 1 + 1) (n + 1) n (by simp) (by simp)]
   change (ShortComplex.mk ((complex k).d (n + 1 + 1) (n + 1))
     ((complex k).d (n + 1) n) _).Exact
   simpa only [complex_d] using differential_exact k
 
-/-- The quotient is the degree-zero component of the native augmented chain map. -/
+/-- The quotient augmentation as a chain map to the residue concentrated in degree zero. -/
 def augmentation : complex k ⟶ (ChainComplex.single₀ _).obj (residue k) :=
   (ChainComplex.toSingle₀Equiv _ _).symm
     ⟨quotientAugmentation k, by
@@ -172,7 +170,7 @@ theorem augmentation_f_zero : (augmentation k).f 0 = quotientAugmentation k := b
 theorem augmentation_f_succ (n : ℕ) : (augmentation k).f (n + 1) = 0 :=
   (HomologicalComplex.isZero_single_obj_X _ _ _ _ (by simp)).eq_of_tgt _ _
 
-/-- The actual augmented complex is a native projective resolution of the residue. -/
+/-- The epsilon complex with quotient augmentation is a projective resolution of the residue. -/
 def projectiveResolution : ProjectiveResolution (residue k) where
   complex := complex k
   projective n := complex_projective k n

@@ -15,4 +15,4 @@ The cited result is Hall’s simultaneous conjugacy theorem, Theorem 2.4 in Rose
 ## Sources
 
 - D. J. Rosenbaum, [*Beating the Generator-Enumeration Bound for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1412.0639v1), arXiv:1412.0639v1, §2, conjugacy convention and Theorem 2.4, p. 4 (attributed there to P. Hall).
-- D. J. Rosenbaum, [*Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1205.0642v6), arXiv:1205.0642v6 (extended version of the SODA 2013 paper), §7, Theorem 7.5, p. 15.
+- D. J. Rosenbaum, [*Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*](https://arxiv.org/pdf/1205.0642v6), arXiv:1205.0642v6 (11 December 2013), §7, Theorem 7.5, p. 15.

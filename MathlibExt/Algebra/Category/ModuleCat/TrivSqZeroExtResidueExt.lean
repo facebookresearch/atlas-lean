@@ -14,19 +14,18 @@ public import MathlibExt.CategoryTheory.Abelian.Projective.ExtDegreeZero
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
 
 /-!
-# Native Ext from the dual-number residue over a commutative ring
+# Ext from the dual-number residue over a commutative ring
 
-The native periodic projective resolution gives actual Ext cocycles from
-regular-module maps to a quotient-restricted coefficient module. Every
-such map kills epsilon precomposition, and every possible coboundary
-vanishes. Evaluation at the lifted unit therefore identifies native Ext
-with the original coefficient module in every nonnegative degree.
+Let `k : Type u` be a commutative ring and `V : ModuleCat.{max u v} k`. Write `A` for the
+universe-lifted residue of `D = TrivSqZeroExt k k`, and regard `V` as a `D`-module through
+the quotient `D → k`. Maps from the regular terms of the periodic resolution to `V` kill
+epsilon multiplication, and all coboundaries vanish.
 
-The forward class constructor is native `ProjectiveResolution.extMk`.
-Its bijectivity follows from native cocycle surjectivity and the proved
-zero-class criteria. Coefficient naturality is the native postcomposition
-law. The original wide coefficient module is retained; only the residue
-source and its regular projective resolution use native universe lift.
+Evaluation at the lifted generator gives `Extⁿ_D(A,V) ≃ₗ[k] V` for every `n : ℕ`. The
+forward class map is `ProjectiveResolution.extMk`. The equivalence is natural in
+coefficient morphisms and intertwines source scalar precomposition with the `k`-scalar
+action. The Hom-complex homology equivalence computes the corresponding cycle classes by
+the same evaluation.
 -/
 
 @[expose] public noncomputable section
@@ -43,7 +42,7 @@ variable (k : Type u) [CommRing k]
 local notation "C" => ModuleCat.{max u v} (TrivSqZeroExt k k)
 local notation "P" => projectiveResolutionULift.{u, v} k
 
-/-- The actual source scalar map is read at the same lifted regular generator. -/
+/-- Precomposition by a regular-module scalar map multiplies evaluation at one by that scalar. -/
 theorem regularHomEquiv_sourceScalar (V : ModuleCat.{max u v} k) (c : k)
     (f : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) :
     regularHomEquiv k V (scalarRegularMapULift.{u, v} k c ≫ f) =
@@ -58,14 +57,16 @@ section ExtUniverse
 
 variable [HasExt.{w} C]
 
-/-- An original coefficient vector defines an actual native Ext cocycle in every degree. -/
+/-- The Ext class represented by the regular-module map associated to a coefficient vector in
+degree `n`. -/
 def residueValueClass.{w, u, v} (V : ModuleCat.{max u v} k) (n : ℕ) (x : V) :
     Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n :=
   P.extMk (n := n) ((regularHomEquiv k V).symm x) (n + 1) rfl (by
     rw [projectiveResolutionULift_d]
     exact differential_precompose_zero k V _)
 
-/-- The class of a given term map is the class of its actual evaluation at the lifted unit. -/
+/-- The class of a regular-module map is the class associated to its evaluation at the lifted
+generator one. -/
 theorem residueValueClass_regularHom (V : ModuleCat.{max u v} k) (n : ℕ)
     (f : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) :
     residueValueClass k V n (regularHomEquiv k V f) =
@@ -87,14 +88,14 @@ theorem residueValueClass_smul (V : ModuleCat.{max u v} k) (n : ℕ) (a : k) (x 
   rw [(regularHomEquiv k V).symm.map_smul]
   exact (P.smul_extMk (n := n) a _ (n + 1) rfl _).symm
 
-/-- The same native class constructor, bundled with its proved k-linearity. -/
+/-- The coefficient-to-Ext class map as a `k`-linear map. -/
 def residueValueClassLinearMap.{w, u, v} (V : ModuleCat.{max u v} k) (n : ℕ) :
     V →ₗ[k] Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n where
   toFun := residueValueClass k V n
   map_add' := residueValueClass_add k V n
   map_smul' := residueValueClass_smul k V n
 
-/-- Zero classes have zero coefficient values, including the genuine degree-zero branch. -/
+/-- Zero classes have zero coefficient values, including the degree-zero case. -/
 theorem residueValueClass_eq_zero_iff (V : ModuleCat.{max u v} k) (n : ℕ) (x : V) :
     residueValueClass k V n x = 0 ↔ x = 0 := by
   cases n with
@@ -144,7 +145,8 @@ theorem residueValueClass_injective (V : ModuleCat.{max u v} k) (n : ℕ) :
     rw [h, sub_self]
   exact sub_eq_zero.mp ((residueValueClass_eq_zero_iff k V n (x - y)).1 hz)
 
-/-- Genuine native Ext is computed by the original coefficient vector in every degree. -/
+/-- For quotient-restricted coefficients `V` and an Ext universe `w`, the coefficient class map
+is a `k`-linear equivalence in every nonnegative degree. -/
 def residueExtEquivOfHasExt.{w, u, v} (V : ModuleCat.{max u v} k) (n : ℕ) :
     Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n ≃ₗ[k] V :=
   (LinearEquiv.ofBijective (residueValueClassLinearMap k V n)
@@ -159,7 +161,7 @@ theorem residueExtEquivOfHasExt_valueClass (V : ModuleCat.{max u v} k) (n : ℕ)
     residueExtEquivOfHasExt.{w} k V n (residueValueClass k V n x) = x :=
   (residueExtEquivOfHasExt k V n).apply_symm_apply x
 
-/-- The native Ext constructor is read by the actual lifted-unit evaluation. -/
+/-- The Ext equivalence evaluates the representing regular-module map at the lifted generator one. -/
 theorem residueExtEquivOfHasExt_extMk (V : ModuleCat.{max u v} k) (n : ℕ)
     (f : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) :
     residueExtEquivOfHasExt.{w} k V n
@@ -168,7 +170,8 @@ theorem residueExtEquivOfHasExt_extMk (V : ModuleCat.{max u v} k) (n : ℕ)
           exact differential_precompose_zero k V f)) = regularHomEquiv k V f := by
   rw [← residueValueClass_regularHom, residueExtEquivOfHasExt_valueClass]
 
-/-- Coefficient postcomposition is the native Ext law on the same original vector. -/
+/-- Coefficient postcomposition sends the class of `x` to the class of its image under the
+coefficient morphism. -/
 theorem residueValueClass_naturality {V W : ModuleCat.{max u v} k} (f : V ⟶ W)
     (n : ℕ) (x : V) :
     (residueValueClass.{w} k V n x).comp
@@ -189,7 +192,7 @@ theorem residueExtEquivOfHasExt_naturality {V W : ModuleCat.{max u v} k} (f : V 
   rw [residueValueClass_naturality]
   simp only [residueExtEquivOfHasExt_valueClass]
 
-/-- Native source precomposition uses the actual scalar map of the same projective resolution. -/
+/-- Source scalar precomposition sends the class of `x` to the class of its scalar multiple. -/
 theorem residueValueClass_sourceScalar (V : ModuleCat.{max u v} k) (c : k) (n : ℕ) (x : V) :
     (Ext.mk₀ (scalarResidueMapULift.{u, v} k c)).comp
         (residueValueClass.{w} k V n x) (zero_add n) = residueValueClass k V n (c • x) := by
@@ -203,7 +206,8 @@ theorem residueValueClass_sourceScalar (V : ModuleCat.{max u v} k) (c : k) (n : 
   rw [regularHomEquiv_sourceScalar]
   simp only [LinearEquiv.apply_symm_apply]
 
-/-- The original source scalar has its actual coefficient value under the native Ext readout. -/
+/-- The Ext equivalence intertwines source scalar precomposition with coefficient scalar
+multiplication. -/
 theorem residueExtEquivOfHasExt_sourceScalar (V : ModuleCat.{max u v} k) (c : k) (n : ℕ)
     (α : Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n) :
     residueExtEquivOfHasExt k V n
@@ -213,20 +217,21 @@ theorem residueExtEquivOfHasExt_sourceScalar (V : ModuleCat.{max u v} k) (c : k)
   rw [residueValueClass_sourceScalar]
   simp only [residueExtEquivOfHasExt_valueClass]
 
-/-- Source scalar precomposition equals the genuine native k-scalar action on these Ext groups. -/
+/-- Source scalar precomposition is the `k`-scalar action on residue Ext groups. -/
 theorem sourceScalar_comp_eq_smul (V : ModuleCat.{max u v} k) (c : k) (n : ℕ)
     (α : Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n) :
     (Ext.mk₀ (scalarResidueMapULift.{u, v} k c)).comp α (zero_add n) = c • α := by
   apply (residueExtEquivOfHasExt k V n).injective
   rw [residueExtEquivOfHasExt_sourceScalar, map_smul]
 
-/-- The comparison with native homology is earned from the same two explicit readouts. -/
+/-- The equivalence between residue Ext and the homology of its coefficient Hom complex,
+obtained from their evaluation equivalences. -/
 def residueExtHomologyEquiv.{w, u, v} (V : ModuleCat.{max u v} k) (n : ℕ) :
     Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n ≃ₗ[k]
       (homComplex k V).homology n :=
   (residueExtEquivOfHasExt k V n).trans (homComplexHomologyIso k V n).symm.toLinearEquiv
 
-/-- Actual native Ext cocycles map to the original native cycles-quotient classes. -/
+/-- The Ext-to-homology equivalence sends a representing term map to its cycle class. -/
 theorem residueExtHomologyEquiv_extMk (V : ModuleCat.{max u v} k) (n : ℕ)
     (f : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) :
     residueExtHomologyEquiv.{w} k V n
@@ -240,7 +245,7 @@ theorem residueExtHomologyEquiv_extMk (V : ModuleCat.{max u v} k) (n : ℕ)
     (homComplexHomologyIso k V n).hom (homologyClass k V n f)
   rw [LinearEquiv.apply_symm_apply, homologyClass_readout, residueExtEquivOfHasExt_extMk]
 
-/-- The actual homology chart reads the same native Ext coefficient value. -/
+/-- The homology evaluation of an Ext class agrees with its coefficient value. -/
 @[simp]
 theorem residueExtHomologyEquiv_readout (V : ModuleCat.{max u v} k) (n : ℕ)
     (α : Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n) :
@@ -251,7 +256,8 @@ theorem residueExtHomologyEquiv_readout (V : ModuleCat.{max u v} k) (n : ℕ)
       (residueExtEquivOfHasExt k V n α)) = _
   exact LinearEquiv.apply_symm_apply _ _
 
-/-- Native Ext postcomposition and the actual Hom-complex homology map form the same square. -/
+/-- The Ext-to-homology equivalence commutes with coefficient postcomposition and the induced
+Hom-complex homology map. -/
 theorem residueExtHomologyEquiv_naturality {V W : ModuleCat.{max u v} k} (f : V ⟶ W)
     (n : ℕ) (α : Ext.{w} (residueULift.{u, v} k) ((residueFunctor k).obj V) n) :
     residueExtHomologyEquiv k W n
@@ -271,14 +277,16 @@ theorem residueExtHomologyEquiv_naturality {V W : ModuleCat.{max u v} k} (f : V 
 
 end ExtUniverse
 
-/-- The standard Ext universe is earned by native enough projectives, with no smallness premise. -/
+/-- The residue Ext equivalence in the Ext universe provided by enough projectives in the module
+category. -/
 def residueExtEquiv (V : ModuleCat.{max u v} k) (n : ℕ) :
     letI : HasExt.{max u v} C := CategoryTheory.hasExt_of_enoughProjectives C
     Ext.{max u v} (residueULift.{u, v} k) ((residueFunctor k).obj V) n ≃ₗ[k] V := by
   letI : HasExt.{max u v} C := CategoryTheory.hasExt_of_enoughProjectives C
   exact residueExtEquivOfHasExt k V n
 
-/-- The full native linear Ext functor on original coefficient modules is the identity in every degree. -/
+/-- The residue Ext functor, after quotient restriction of coefficients, is naturally isomorphic
+to the identity `k`-module functor in every nonnegative degree. -/
 def residueExtFunctorIso (n : ℕ) :
     letI : HasExt.{max u v} C := CategoryTheory.hasExt_of_enoughProjectives C
     residueFunctor.{u, v} k ⋙ linearExtFunctorObj k (residueULift.{u, v} k) n ≅

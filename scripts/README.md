@@ -135,6 +135,12 @@ Atlas libraries (`scripts/metrics/llm_metrics.py tau-ceti prepare|judge|report`,
 [`QUALITY_EVAL.md`](metrics/QUALITY_EVAL.md). Their deterministic tests run in preflight; repository CI never calls a
 judge.
 
+For the landmark benchmark readiness metric, which rates how far the stack is from formalizing the 89 theorems of the
+control board's landmark benchmark with Claude Code judges and a separate review of every moved rating
+(`scripts/metrics/llm_metrics.py readiness prepare|judge|review|report`), see
+[`readiness/README.md`](metrics/readiness/README.md). Its deterministic tests run in preflight; repository CI never
+calls a judge.
+
 ## `bump/`: Lean and Mathlib bumps
 
 `pinned_bump.py`, run by the Bump pinned release, Bump guard and Bump build cache workflows, and `bump_branch.py`, which

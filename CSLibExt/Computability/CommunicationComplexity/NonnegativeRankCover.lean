@@ -22,9 +22,13 @@ open MachineLearning.NMF
 reals, its set of one-entries is the union of a family of rectangles indexed by its nonnegative
 rank. The rectangles need not be disjoint. For rank zero the family is empty.
 
-Source: A. Rao and A. Yehudayoff, [*Communication
-Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf), author draft of
-2016-02-22, Chapter 2, Fact 2.21, p. 43. -/
+Source: A. Rao and A. Yehudayoff,
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+T. Roughgarden,
+[*Communication Complexity (for Algorithm Designers)*](https://arxiv.org/abs/1509.06257v1),
+September 2015, §5.3, p. 77, after (5.8), gives the rectangle cover of the support of a slack
+matrix from its nonnegative rank. The version for every finite Boolean matrix, including rank
+zero, is proved here. -/
 theorem exists_rectangle_cover_nonnegRank {X Y : Type*} [Finite X] [Finite Y]
     (f : X → Y → Bool) :
     ∃ R : Fin (nonnegRank (Protocol.commMatrix ℝ f)) → Finset X × Finset Y,

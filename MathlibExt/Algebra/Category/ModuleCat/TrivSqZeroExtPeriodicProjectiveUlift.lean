@@ -13,21 +13,17 @@ public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 
 /-!
-# The original regular periodic projective resolution in an independent universe
+# Universe lift of the periodic residue resolution
 
-For any commutative ring `k`, the original regular resolution of the
-`TrivSqZeroExt k k` residue is lifted by the native module universe-lift
-functor. Only its source and regular projective terms are lifted. The
-original epsilon multiplication and first-coordinate augmentation are
-mapped by that same native functor.
+For a commutative ring `k : Type u` and a universe `v`, the module universe-lift functor
+sends the periodic resolution of the `TrivSqZeroExt k k` residue to `ModuleCat.{max u v}`.
+It maps epsilon multiplication and the first-coordinate augmentation componentwise.
 
-Native universe lift preserves exactness and projective objects, so the
-existing `Functor.mapProjectiveResolution` supplies the whole lifted
-resolution. Its terms remain the native lifts of the rank-one free regular
-module. The formulas below retain the original scalar actions and actual
-component maps. No field, nontriviality, bound on the new universe or
-expected projective-resolution premise is used. Target coefficient modules
-are not lifted or changed by this construction.
+The functor preserves exactness and projective objects, so
+`Functor.mapProjectiveResolution` gives a resolution of the lifted residue. Its terms are
+lifts of the rank-one free regular module. The component formulas describe the lifted
+scalar action, augmentation and differential; coefficient modules may already inhabit the
+larger universe.
 -/
 
 @[expose] public noncomputable section
@@ -43,10 +39,10 @@ variable (k : Type u) [CommRing k]
 local notation "D" => TrivSqZeroExt k k
 local notation "F" => ModuleCat.uliftFunctor.{v, u} D
 
-/-- The native lift of the original small residue source. -/
+/-- The residue module lifted to the carrier universe `max u v`. -/
 abbrev residueULift : ModuleCat.{max u v} D := F.obj (residue k)
 
-/-- Each term is the native lift of the original regular module. -/
+/-- The regular dual-number module lifted to the carrier universe `max u v`. -/
 abbrev regularULift : ModuleCat.{max u v} D := F.obj (regular k)
 
 @[simp]
@@ -57,7 +53,7 @@ theorem regularULift_smul (r a : D) :
 theorem residueULift_smul (r : D) (a : k) :
     r • (ULift.up a : residueULift.{u, v} k) = ULift.up (r.fst * a) := rfl
 
-/-- The lifted original residue source has the same zero epsilon action. -/
+/-- Epsilon acts by zero on the lifted residue module. -/
 @[simp]
 theorem residueULift_epsilon_smul (a : k) :
     (TrivSqZeroExt.inr (1 : k) : D) • (ULift.up a : residueULift.{u, v} k) = 0 := by
@@ -65,8 +61,7 @@ theorem residueULift_epsilon_smul (a : k) :
   simp only [TrivSqZeroExt.fst_inr, zero_mul]
   rfl
 
-/-- The epsilon operator is the original regular-module differential
-mapped by the native lift functor. -/
+/-- Epsilon multiplication mapped by the module universe-lift functor. -/
 def differentialULift : regularULift.{u, v} k ⟶ regularULift.{u, v} k :=
   F.map (differential k)
 
@@ -76,7 +71,7 @@ theorem differentialULift_apply (r : D) :
   change ULift.up (differential k r) = ULift.up (TrivSqZeroExt.inr r.fst)
   rw [differential_apply]
 
-/-- The quotient is the same original first-coordinate map under lift. -/
+/-- The first-coordinate quotient mapped by the module universe-lift functor. -/
 def quotientAugmentationULift : regularULift.{u, v} k ⟶ residueULift.{u, v} k :=
   F.map (quotientAugmentation k)
 
@@ -84,14 +79,14 @@ def quotientAugmentationULift : regularULift.{u, v} k ⟶ residueULift.{u, v} k 
 theorem quotientAugmentationULift_apply (r : D) :
     quotientAugmentationULift.{u, v} k (ULift.up r) = ULift.up r.fst := rfl
 
-/-- Every lifted residue value has its original first-coordinate preimage. -/
+/-- Every lifted residue element has a preimage under the lifted quotient augmentation. -/
 theorem quotientAugmentationULift_surjective :
     Function.Surjective (quotientAugmentationULift.{u, v} k) := by
   intro a
   cases a with
   | up a => exact ⟨ULift.up (TrivSqZeroExt.inl a), rfl⟩
 
-/-- The lifted quotient remains an epimorphism from its actual preimages. -/
+/-- The lifted quotient augmentation is an epimorphism. -/
 instance quotientAugmentationULift_epi : Epi (quotientAugmentationULift.{u, v} k) :=
   (ModuleCat.epi_iff_surjective _).2 (quotientAugmentationULift_surjective k)
 
@@ -106,8 +101,7 @@ theorem differentialULift_comp_quotientAugmentationULift :
   rw [differentialULift, quotientAugmentationULift, ← F.map_comp,
     differential_comp_quotientAugmentation, F.map_zero]
 
-/-- Native exact universe-lift transport preserves the same original
-image/kernel equality of the epsilon differential. -/
+/-- Consecutive lifted epsilon differentials form an exact pair. -/
 theorem differentialULift_exact :
     (ShortComplex.mk (differentialULift.{u, v} k) (differentialULift.{u, v} k)
       (differentialULift_comp_differentialULift k)).Exact := by
@@ -115,8 +109,7 @@ theorem differentialULift_exact :
     (differential_comp_differential k)).map F).Exact
   exact ModuleCat.uliftFunctor_map_exact D _ (differential_exact k)
 
-/-- The original quotient-augmentation exactness is preserved by the same
-native lift, without rebuilding a resolution or assuming exactness. -/
+/-- The lifted epsilon differential and quotient augmentation form an exact pair. -/
 theorem quotientAugmentationULift_exact :
     (ShortComplex.mk (differentialULift.{u, v} k) (quotientAugmentationULift.{u, v} k)
       (differentialULift_comp_quotientAugmentationULift k)).Exact := by
@@ -124,9 +117,8 @@ theorem quotientAugmentationULift_exact :
     (differential_comp_quotientAugmentation k)).map F).Exact
   exact ModuleCat.uliftFunctor_map_exact D _ (quotientAugmentation_exact k)
 
-/-- The entire original resolution is mapped by the native resolution
-transport. Projectivity, homology and quasi-isomorphism are carried by
-native preservation instances, not supplied as outcomes. -/
+/-- The projective resolution obtained by mapping the periodic residue resolution along the
+module universe-lift functor. -/
 def projectiveResolutionULift : ProjectiveResolution (residueULift.{u, v} k) :=
   F.mapProjectiveResolution (projectiveResolution k)
 
@@ -140,20 +132,19 @@ theorem projectiveResolutionULift_d (n : ℕ) :
   change F.map ((complex k).d (n + 1) n) = F.map (differential k)
   rw [complex_d]
 
-/-- Term projectivity comes from the actual rank-one regular source
-and the native lift's preservation of projective objects. -/
+/-- Each term of the lifted periodic resolution is projective. -/
 theorem projectiveResolutionULift_projective (n : ℕ) :
     Projective ((projectiveResolutionULift.{u, v} k).complex.X n) :=
   (projectiveResolutionULift.{u, v} k).projective n
 
-/-- The mapped record keeps the native whole augmentation map to the
-single complex of the lifted original residue source. -/
+/-- The augmentation of the lifted resolution is the mapped augmentation of the periodic
+resolution. -/
 theorem projectiveResolutionULift_π :
     (projectiveResolutionULift.{u, v} k).π =
       (F.mapHomologicalComplex (.down ℕ)).map (augmentation k) ≫
         (HomologicalComplex.singleMapHomologicalComplex F (.down ℕ) 0).hom.app (residue k) := rfl
 
-/-- Its degree-zero component is the same lifted original quotient map. -/
+/-- The degree-zero augmentation component is the lifted quotient map. -/
 @[simp]
 theorem projectiveResolutionULift_π_f_zero :
     (projectiveResolutionULift.{u, v} k).π.f 0 = quotientAugmentationULift.{u, v} k := by
@@ -167,13 +158,13 @@ theorem projectiveResolutionULift_π_f_zero :
       (𝟙 (residueULift.{u, v} k)) = F.map (quotientAugmentation k)
   simp only [F.map_id, Category.comp_id]
 
-/-- The original quotient formula is preserved on every actual lifted value. -/
+/-- The lifted quotient augmentation sends each lifted pair to its first coordinate. -/
 @[simp]
 theorem projectiveResolutionULift_π_apply (r : D) :
     (projectiveResolutionULift.{u, v} k).π.f 0 (ULift.up r) = ULift.up r.fst := by
   rw [projectiveResolutionULift_π_f_zero, quotientAugmentationULift_apply]
 
-/-- No new quasi-isomorphism input: this is the mapped original record's field. -/
+/-- The augmentation of the lifted projective resolution is a quasi-isomorphism. -/
 theorem projectiveResolutionULift_quasiIso : QuasiIso (projectiveResolutionULift.{u, v} k).π :=
   (projectiveResolutionULift.{u, v} k).quasiIso
 

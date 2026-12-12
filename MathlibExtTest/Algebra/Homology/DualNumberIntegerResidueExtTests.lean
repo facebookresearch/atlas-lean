@@ -15,15 +15,14 @@ public import Mathlib.RingTheory.Flat.TorsionFree
 /-!
 # Integer residue Ext classes with torsion coefficients
 
-The ground ring is `ℤ`, the algebra is `TrivSqZeroExt ℤ ℤ`, and the
-coefficient module is `ZMod 4` with its quotient action. The lifted regular
-projective resolution defines a native Ext class from the vector `1` in
-every nonnegative degree, before any value comparison is applied.
+The base ring is `ℤ`, the algebra is `TrivSqZeroExt ℤ ℤ`, and the coefficient module is
+`ZMod 4` acted on through the quotient to `ℤ`. The lifted periodic resolution constructs
+the Ext class of the vector `1` in every nonnegative degree using `P.extMk`.
 
-The original coefficient map multiplying by three and the original residue
-source map multiplying by two act through native Ext composition. Their
-readouts are three and two, and their commuting composite reads two.
-The coefficient module is not flat over the integer ground ring.
+Evaluation reads this class as one. Coefficient multiplication by three reads as three,
+source multiplication by two reads as two, and their commuting composite reads as two.
+These values distinguish the classes and their nonidentity actions. The coefficient module
+is not flat over `ℤ`, since it has nonzero four-torsion.
 -/
 
 @[expose] public noncomputable section
@@ -44,7 +43,7 @@ local instance : HasExt.{0} C := CategoryTheory.hasExt_of_enoughProjectives C
 
 local notation "E" n => CategoryTheory.Abelian.Ext.{0} residueSource target n
 
-/-- The quotient coefficient action kills the original square-zero generator. -/
+/-- The square-zero generator acts by zero on the quotient-restricted coefficient module. -/
 theorem coefficient_epsilon_smul :
     (TrivSqZeroExt.inr (1 : ℤ) : R) • (1 : target) = 0 :=
   residueFunctor_epsilon_smul ℤ coefficient 1
@@ -60,7 +59,7 @@ theorem coefficient_not_flat : ¬ Module.Flat ℤ (ZMod 4) := by
   · exact (by decide : (4 : ℤ) ≠ 0) h₄
   · exact (by decide : (1 : ZMod 4) ≠ 0) h₁
 
-/-- The actual term map is determined at the lifted regular generator. -/
+/-- The regular-module term map corresponding to the coefficient vector one. -/
 def unitTerm (n : ℕ) : resolution.complex.X n ⟶ target :=
   (regularHomEquiv ℤ coefficient).symm (1 : ZMod 4)
 
@@ -68,7 +67,8 @@ theorem unitTerm_generator (n : ℕ) : unitTerm n (ULift.up (1 : R)) = (1 : ZMod
   simp only [unitTerm, regularHomEquiv_symm_apply, ULift.down_up,
     TrivSqZeroExt.fst_one, one_smul]
 
-/-- The native projective-resolution constructor is applied before the value isomorphism. -/
+/-- The Ext class of the coefficient vector one, constructed by the projective-resolution class
+map. -/
 def unitClass (n : ℕ) : E n :=
   resolution.extMk (n := n) (unitTerm n) (n + 1) rfl (by
     rw [projectiveResolutionULift_d]
@@ -77,7 +77,8 @@ def unitClass (n : ℕ) : E n :=
 theorem unitClass_eq_valueClass (n : ℕ) :
     unitClass n = residueValueClass.{0} ℤ coefficient n (1 : ZMod 4) := rfl
 
-/-- Nonvanishing follows from the native class-zero criterion, independently of decoding. -/
+/-- The class of one is nonzero in every nonnegative degree by the projective-resolution
+zero-class criterion. -/
 theorem unitClass_ne_zero (n : ℕ) : unitClass n ≠ 0 := by
   intro h
   rw [unitClass_eq_valueClass, residueValueClass_eq_zero_iff] at h
@@ -85,7 +86,7 @@ theorem unitClass_ne_zero (n : ℕ) : unitClass n ≠ 0 := by
 
 def readout (n : ℕ) : E n → ZMod 4 := residueExtEquivOfHasExt.{0} ℤ coefficient n
 
-/-- The actual native Ext class is detected by one in every degree. -/
+/-- The residue Ext equivalence reads the class of one as one in every nonnegative degree. -/
 theorem unitClass_readout (n : ℕ) : readout n (unitClass n) = 1 := by
   calc
     _ = regularHomEquiv ℤ coefficient (unitTerm n) :=
@@ -97,7 +98,7 @@ def tripleCoefficient : coefficient ⟶ coefficient :=
 
 theorem tripleCoefficient_apply (x : ZMod 4) : tripleCoefficient x = (3 : ℤ) • x := rfl
 
-/-- Coefficient transport is the native target Yoneda map of the quotient-module morphism. -/
+/-- Coefficient multiplication by three acts by target composition with its degree-zero Ext class. -/
 def coefficientTriple (n : ℕ) (α : E n) : E n :=
   α.comp (CategoryTheory.Abelian.Ext.mk₀ ((residueFunctor ℤ).map tripleCoefficient)) (add_zero n)
 
@@ -130,7 +131,7 @@ theorem sourceDouble_ne_id : sourceDouble ≠ 𝟙 residueSource := by
   change ULift.up (2 : ℤ) = ULift.up (1 : ℤ) at hd
   exact (by decide : (2 : ℤ) ≠ 1) (congrArg ULift.down hd)
 
-/-- Source transport uses the literal scalar map and its native lifted resolution morphism. -/
+/-- Source multiplication by two acts by source composition with its degree-zero Ext class. -/
 def sourceDoubleAction (n : ℕ) (α : E n) : E n :=
   (CategoryTheory.Abelian.Ext.mk₀ sourceDouble).comp α (zero_add n)
 
@@ -150,7 +151,8 @@ theorem sourceDouble_unit_ne_unit (n : ℕ) : sourceDoubleAction n (unitClass n)
   rw [sourceDouble_unit_readout, unitClass_readout] at hd
   exact (by decide : (2 : ZMod 4) ≠ 1) hd
 
-/-- The two original maps commute by native Ext associativity before their values are read. -/
+/-- Source multiplication by two commutes with coefficient multiplication by three by Ext
+associativity. -/
 theorem source_coefficient_commute (n : ℕ) (α : E n) :
     coefficientTriple n (sourceDoubleAction n α) =
       sourceDoubleAction n (coefficientTriple n α) :=

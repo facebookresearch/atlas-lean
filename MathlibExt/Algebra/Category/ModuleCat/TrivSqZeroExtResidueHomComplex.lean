@@ -15,14 +15,17 @@ public import Mathlib.Algebra.Homology.Opposite
 public import Mathlib.CategoryTheory.Linear.Yoneda
 
 /-!
-# The actual Hom complex of the periodic residue resolution
+# The Hom complex of the periodic residue resolution
 
-Restriction along the dual-number quotient gives a module on which
-epsilon acts by zero. Native evaluation at the lifted unit identifies maps
-from the lifted regular module with the original coefficient
-module. The native linear Yoneda image of the opposite resolution has
-zero differentials, and its actual cycles quotient is read by that same
-evaluation. Original coefficient maps act by postcomposition.
+Let `k` be a commutative ring and let `V` be a `k`-module in the carrier universe of the
+lifted resolution. Restriction along `TrivSqZeroExt k k → k` makes epsilon act by zero on
+`V`. Evaluation at the lifted regular generator identifies linear maps from the regular
+module to `V` with elements of `V`.
+
+Applying linear Yoneda to the opposite periodic resolution gives a Hom complex with zero
+differentials. Evaluation identifies its homology in every nonnegative degree with `V`,
+sends a cycle represented by a term map to its value at one, and commutes with coefficient
+morphisms.
 -/
 
 @[expose] public noncomputable section
@@ -36,7 +39,7 @@ namespace ModuleCat.TrivSqZeroExtPeriodic
 
 variable (k : Type u) [CommRing k]
 
-/-- Coefficients retain the native restriction action through the original quotient. -/
+/-- Restriction of coefficient modules along the dual-number quotient to the base ring. -/
 abbrev residueFunctor : ModuleCat.{max u v} k ⥤ ModuleCat.{max u v} (TrivSqZeroExt k k) :=
   ModuleCat.restrictScalars (TrivSqZeroExt.fstHom k k k).toRingHom
 
@@ -50,7 +53,8 @@ theorem residueFunctor_epsilon_smul (V : ModuleCat.{max u v} k)
     (TrivSqZeroExt.inr (1 : k) : TrivSqZeroExt k k) • x = 0 := by
   rw [residueFunctor_smul, TrivSqZeroExt.fst_inr, zero_smul]
 
-/-- Native regular-module evaluation is the actual additive Hom equivalence. -/
+/-- Evaluation at the lifted generator one identifies regular-module morphisms with coefficient
+elements as additive groups. -/
 def regularHomAddEquiv (V : ModuleCat.{max u v} k) :
     (regularULift.{u, v} k ⟶ (residueFunctor k).obj V) ≃+ V :=
   (ModuleCat.homAddEquiv : (regularULift.{u, v} k ⟶ (residueFunctor k).obj V) ≃+
@@ -65,7 +69,8 @@ theorem regularHomAddEquiv_apply (V : ModuleCat.{max u v} k)
     (f : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) :
     regularHomAddEquiv k V f = f (ULift.up 1) := rfl
 
-/-- The original k-action agrees with the native linear category action after quotient restriction. -/
+/-- Evaluation at the lifted generator one is a `k`-linear equivalence from regular-module
+morphisms to the coefficient module. -/
 def regularHomEquiv (V : ModuleCat.{max u v} k) :
     (regularULift.{u, v} k ⟶ (residueFunctor k).obj V) ≃ₗ[k] V where
   __ := regularHomAddEquiv k V
@@ -84,12 +89,13 @@ theorem regularHomEquiv_apply (V : ModuleCat.{max u v} k)
 theorem regularHomEquiv_symm_apply (V : ModuleCat.{max u v} k) (x : V)
     (r : regularULift.{u, v} k) : (regularHomEquiv k V).symm x r = r.down.fst • x := rfl
 
-/-- The native Hom inverse acts on the same vector under original coefficient maps. -/
+/-- The inverse evaluation equivalence commutes with coefficient morphisms. -/
 theorem regularHomEquiv_naturality {V W : ModuleCat.{max u v} k} (f : V ⟶ W)
     (g : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) :
     regularHomEquiv k W (g ≫ (residueFunctor k).map f) = f (regularHomEquiv k V g) := rfl
 
-/-- Every actual regular-module map kills epsilon precomposition on restricted coefficients. -/
+/-- A map to a quotient-restricted coefficient module vanishes after precomposition with epsilon
+multiplication. -/
 theorem differential_precompose_zero (V : ModuleCat.{max u v} k)
     (f : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) :
     differentialULift.{u, v} k ≫ f = 0 := by
@@ -109,7 +115,7 @@ theorem differential_precompose_zero (V : ModuleCat.{max u v} k)
       rw [hd] at h
       simpa only [residueFunctor_epsilon_smul] using h
 
-/-- This is the native linear Yoneda image of the actual opposite resolution. -/
+/-- The linear-Yoneda Hom complex of the opposite periodic projective resolution. -/
 def homComplex (V : ModuleCat.{max u v} k) :
     HomologicalComplex (ModuleCat.{max u v} k) (ComplexShape.down ℕ).symm :=
   (((linearYoneda k (ModuleCat.{max u v} (TrivSqZeroExt k k))).obj
@@ -121,7 +127,7 @@ theorem homComplex_X (V : ModuleCat.{max u v} k) (n : ℕ) :
     (homComplex k V).X n =
       ModuleCat.of k (regularULift.{u, v} k ⟶ (residueFunctor k).obj V) := rfl
 
-/-- Both the epsilon and the off-shape branches of the actual Hom differential vanish. -/
+/-- All differentials of the coefficient Hom complex vanish. -/
 @[simp]
 theorem homComplex_d (V : ModuleCat.{max u v} k) (i j : ℕ) : (homComplex k V).d i j = 0 := by
   change ((linearYoneda k (ModuleCat.{max u v} (TrivSqZeroExt k k))).obj
@@ -140,24 +146,27 @@ theorem homComplex_d (V : ModuleCat.{max u v} k) (i j : ℕ) : (homComplex k V).
       rw [hs, Functor.map_zero]
     rw [hz, op_zero, Functor.map_zero]
 
-/-- The native zero-differential homology data uses the actual Hom term. -/
+/-- Homology data for the zero-differential coefficient Hom complex in degree `n`. -/
 def homComplexHomologyData (V : ModuleCat.{max u v} k) (n : ℕ) :
     ((homComplex k V).sc n).HomologyData :=
   ShortComplex.HomologyData.ofZeros _ (homComplex_d k V _ _) (homComplex_d k V _ _)
 
-/-- The cycles chart is the original cycles inclusion, since the chosen kernel map is identity. -/
+/-- The cycles coordinate map agrees with the cycles inclusion for the zero-differential Hom
+complex. -/
 theorem homComplexHomologyData_cyclesIso_hom (V : ModuleCat.{max u v} k) (n : ℕ) :
     (homComplexHomologyData k V n).left.cyclesIso.hom = (homComplex k V).iCycles n := by
   simpa only [homComplexHomologyData, ShortComplex.HomologyData.ofZeros,
     ShortComplex.LeftHomologyData.ofZeros, Category.comp_id] using
       (homComplexHomologyData k V n).left.cyclesIso_hom_comp_i
 
-/-- Actual native homology of the Hom complex is identified by evaluation at one. -/
+/-- Evaluation at one identifies the homology of the coefficient Hom complex in degree `n` with
+`V`. -/
 def homComplexHomologyIso (V : ModuleCat.{max u v} k) (n : ℕ) :
     (homComplex k V).homology n ≅ V :=
   (homComplexHomologyData k V n).left.homologyIso ≪≫ (regularHomEquiv k V).toModuleIso
 
-/-- The native homology quotient retains the actual cycles inclusion and regular Hom readout. -/
+/-- The homology quotient followed by evaluation agrees with the cycles inclusion followed by
+evaluation at one. -/
 @[reassoc]
 theorem homologyπ_homComplexHomologyIso (V : ModuleCat.{max u v} k) (n : ℕ) :
     (homComplex k V).homologyπ n ≫ (homComplexHomologyIso k V n).hom =
@@ -168,7 +177,7 @@ theorem homologyπ_homComplexHomologyIso (V : ModuleCat.{max u v} k) (n : ℕ) :
       𝟙 _ ≫ (regularHomEquiv k V).toModuleIso.hom = _
   rw [Category.id_comp, homComplexHomologyData_cyclesIso_hom]
 
-/-- The original term map defines a class through the actual cycles quotient. -/
+/-- The homology class represented by a coefficient term map in degree `n`. -/
 def homologyClass (V : ModuleCat.{max u v} k) (n : ℕ)
     (f : regularULift.{u, v} k ⟶ (residueFunctor k).obj V) : (homComplex k V).homology n :=
   ((homComplexHomologyData k V n).left.cyclesIso.inv ≫ (homComplex k V).homologyπ n) f
@@ -184,7 +193,7 @@ theorem homologyClass_readout (V : ModuleCat.{max u v} k) (n : ℕ)
       ← homComplexHomologyData_cyclesIso_hom, Iso.inv_hom_id_assoc]
   exact congrArg (fun g => g f) he
 
-/-- Coefficient maps are the native linear-Yoneda maps on the same opposite resolution. -/
+/-- The Hom-complex map induced by postcomposition with a coefficient morphism. -/
 def homComplexMap {V W : ModuleCat.{max u v} k} (f : V ⟶ W) : homComplex k V ⟶ homComplex k W :=
   ((NatTrans.mapHomologicalComplex
     ((linearYoneda k (ModuleCat.{max u v} (TrivSqZeroExt k k))).map ((residueFunctor k).map f))
@@ -199,7 +208,7 @@ theorem homComplexMap_regularHomEquiv {V W : ModuleCat.{max u v} k} (f : V ⟶ W
   intro g
   exact regularHomEquiv_naturality k f g
 
-/-- The native homology map preserves the actual coefficient evaluation chart. -/
+/-- The induced homology map commutes with the coefficient evaluation equivalence. -/
 @[reassoc]
 theorem homComplexHomologyIso_naturality {V W : ModuleCat.{max u v} k} (f : V ⟶ W) (n : ℕ) :
     HomologicalComplex.homologyMap (homComplexMap k f) n ≫

@@ -4,4 +4,5 @@ For $E\subseteq X\times Y$, fixing $a\in X$ gives the section $E_a=\{y\in Y:(a,y
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, 5.3, p. 118.
+- D. Penneys, [Ohio State Math 6211, *Products and Differentiation*](https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf) (archived PDF of 10 December 2020), Definition 3.9.1, p. 70.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

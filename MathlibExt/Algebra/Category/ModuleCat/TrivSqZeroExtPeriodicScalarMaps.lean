@@ -11,19 +11,16 @@ module
 public import MathlibExt.Algebra.Category.ModuleCat.TrivSqZeroExtPeriodicProjectiveUlift
 
 /-!
-# Original scalar maps of the regular epsilon projective resolution
+# Scalar maps of the periodic residue resolution
 
-For a commutative ring `k` and `c : k`, multiplication by the original
-scalar `algebraMap k (TrivSqZeroExt k k) c` gives an endomorphism of every
-regular term of the existing epsilon projective resolution. The maps
-commute with the original differentials by their native linearity and
-with the first-coordinate quotient by its native linearity.
+For a commutative ring `k` and `c : k`, multiplication by `algebraMap k (TrivSqZeroExt k
+k) c` defines an endomorphism of every regular term of the epsilon resolution. These maps
+commute with its differentials and the first-coordinate quotient augmentation.
 
-The resulting actual chain maps preserve identity and scalar composition
-and are bundled as native maps of projective resolutions. Applying the
-native universe-lift functor gives the same source maps in every independent
-module universe, with the same original augmentation square. No target
-coefficient module, Ext comparison or new resolution is constructed here.
+The scalar endomorphisms assemble into maps of projective resolutions, preserving identity
+and multiplication of scalars. The module universe-lift functor gives their counterparts
+in an independent carrier universe, together with the component formulas and augmentation
+squares.
 -/
 
 @[expose] public noncomputable section
@@ -39,7 +36,7 @@ variable (k : Type u) [CommRing k]
 local notation "D" => TrivSqZeroExt k k
 local notation "F" => ModuleCat.uliftFunctor.{v, u} D
 
-/-- Literal multiplication by the original base scalar on the regular term. -/
+/-- Multiplication by a base-ring scalar on the regular dual-number module. -/
 def scalarRegularMap (c : k) : regular k ⟶ regular k :=
   ModuleCat.ofHom ((algebraMap k D c) • (LinearMap.id : D →ₗ[D] D))
 
@@ -47,13 +44,13 @@ def scalarRegularMap (c : k) : regular k ⟶ regular k :=
 theorem scalarRegularMap_apply (c : k) (r : D) :
     scalarRegularMap k c r = algebraMap k D c * r := rfl
 
-/-- The original scalar is detected at the actual regular generator one. -/
+/-- A scalar endomorphism takes the regular-module generator one to that scalar. -/
 @[simp]
 theorem scalarRegularMap_apply_one (c : k) :
     scalarRegularMap k c (1 : D) = algebraMap k D c := by
   rw [scalarRegularMap_apply, mul_one]
 
-/-- The original residue scalar endomorphism, with its unchanged quotient action. -/
+/-- Multiplication by a base-ring scalar on the residue module. -/
 def scalarResidueMap (c : k) : residue k ⟶ residue k :=
   ModuleCat.ofHom ((algebraMap k D c) • (LinearMap.id : residue k →ₗ[D] residue k))
 
@@ -62,7 +59,7 @@ theorem scalarResidueMap_apply (c a : k) : scalarResidueMap k c a = c * a := by
   change (algebraMap k D c).fst * a = c * a
   simp only [TrivSqZeroExt.algebraMap_eq_inl, TrivSqZeroExt.fst_inl]
 
-/-- The original quotient map commutes with the actual regular and residue scalars. -/
+/-- The quotient augmentation commutes with scalar multiplication on regular and residue modules. -/
 @[reassoc]
 theorem scalarRegularMap_quotientAugmentation (c : k) :
     scalarRegularMap k c ≫ quotientAugmentation k =
@@ -90,7 +87,7 @@ theorem scalarResidueMap_one : scalarResidueMap k 1 = 𝟙 (residue k) := by
   change algebraMap k D 1 • (a : residue k) = a
   rw [map_one, one_smul]
 
-/-- Scalar composition uses the original commutative multiplication in `k`. -/
+/-- Composing regular-module scalar maps corresponds to multiplying their scalars. -/
 theorem scalarRegularMap_mul (c d : k) :
     scalarRegularMap k (c * d) = scalarRegularMap k c ≫ scalarRegularMap k d := by
   apply ModuleCat.hom_ext
@@ -108,7 +105,7 @@ theorem scalarResidueMap_mul (c d : k) :
     algebraMap k D d • (algebraMap k D c • a)
   rw [map_mul, ← mul_smul, mul_comm (algebraMap k D c) (algebraMap k D d)]
 
-/-- The same actual scalar acts in every term of the existing resolution complex. -/
+/-- The scalar endomorphism of the periodic complex, acting by the given scalar in every term. -/
 def scalarComplexMap (c : k) : complex k ⟶ complex k where
   f _ := scalarRegularMap k c
   comm' i j _ := by
@@ -135,7 +132,7 @@ theorem scalarComplexMap_mul (c d : k) :
   intro n
   exact scalarRegularMap_mul k c d
 
-/-- The actual scalar chain map is a native map of the original projective resolution. -/
+/-- The scalar chain map as a morphism of projective resolutions. -/
 def scalarResolutionHom (c : k) :
     ProjectiveResolution.Hom (projectiveResolution k) (projectiveResolution k)
       (scalarResidueMap k c) where
@@ -146,14 +143,14 @@ def scalarResolutionHom (c : k) :
     rw [augmentation_f_zero, ChainComplex.single₀_map_f_zero]
     exact scalarRegularMap_quotientAugmentation k c
 
-/-- The full original augmentation square is earned from its actual degree-zero maps. -/
+/-- The scalar chain map commutes with the augmentation of the periodic resolution. -/
 @[reassoc]
 theorem scalarComplexMap_augmentation (c : k) :
     scalarComplexMap k c ≫ augmentation k =
       augmentation k ≫ (ChainComplex.single₀ _).map (scalarResidueMap k c) :=
   (scalarResolutionHom k c).hom_comp_π
 
-/-- Native lift of the same original regular scalar map. -/
+/-- The regular-module scalar map transported by the universe-lift functor. -/
 def scalarRegularMapULift (c : k) : regularULift.{u, v} k ⟶ regularULift.{u, v} k :=
   F.map (scalarRegularMap k c)
 
@@ -166,7 +163,7 @@ theorem scalarRegularMapULift_mul (c d : k) :
       scalarRegularMapULift.{u, v} k c ≫ scalarRegularMapULift.{u, v} k d := by
   simp only [scalarRegularMapULift, scalarRegularMap_mul, F.map_comp]
 
-/-- Native lift of the same original residue scalar map. -/
+/-- The residue-module scalar map transported by the universe-lift functor. -/
 def scalarResidueMapULift (c : k) : residueULift.{u, v} k ⟶ residueULift.{u, v} k :=
   F.map (scalarResidueMap k c)
 
@@ -176,7 +173,7 @@ theorem scalarRegularMapULift_apply (c : k) (r : D) :
   change ULift.up (scalarRegularMap k c r) = ULift.up (algebraMap k D c * r)
   rw [scalarRegularMap_apply]
 
-/-- The lifted original regular generator retains the actual scalar value. -/
+/-- A lifted scalar endomorphism takes the lifted generator one to the lifted scalar. -/
 @[simp]
 theorem scalarRegularMapULift_apply_one (c : k) :
     scalarRegularMapULift.{u, v} k c (ULift.up (1 : D)) = ULift.up (algebraMap k D c) := by
@@ -188,7 +185,7 @@ theorem scalarResidueMapULift_apply (c a : k) :
   change ULift.up (scalarResidueMap k c a) = ULift.up (c * a)
   rw [scalarResidueMap_apply]
 
-/-- Only the original source chain map is lifted; target coefficients are untouched. -/
+/-- The scalar chain map transported by the universe-lift functor. -/
 def scalarComplexMapULift (c : k) :
     (projectiveResolutionULift.{u, v} k).complex ⟶ (projectiveResolutionULift.{u, v} k).complex :=
   (F.mapHomologicalComplex (.down ℕ)).map (scalarComplexMap k c)
@@ -220,7 +217,7 @@ theorem scalarResidueMapULift_mul (c d : k) :
       scalarResidueMapULift.{u, v} k c ≫ scalarResidueMapULift.{u, v} k d := by
   simp only [scalarResidueMapULift, scalarResidueMap_mul, F.map_comp]
 
-/-- The same lifted scalar chain map is a native map of the existing lifted resolution. -/
+/-- The lifted scalar chain map as a morphism of the lifted projective resolution. -/
 def scalarResolutionHomULift (c : k) :
     ProjectiveResolution.Hom (projectiveResolutionULift.{u, v} k)
       (projectiveResolutionULift.{u, v} k) (scalarResidueMapULift.{u, v} k c) where
@@ -231,7 +228,7 @@ def scalarResolutionHomULift (c : k) :
       F.map (quotientAugmentation k) ≫ F.map (scalarResidueMap k c)
     rw [← F.map_comp, ← F.map_comp, scalarRegularMap_quotientAugmentation]
 
-/-- The actual source scalar map commutes with the unchanged lifted quotient augmentation. -/
+/-- The lifted scalar chain map commutes with the lifted quotient augmentation. -/
 @[reassoc]
 theorem scalarComplexMapULift_augmentation (c : k) :
     scalarComplexMapULift.{u, v} k c ≫ (projectiveResolutionULift.{u, v} k).π =

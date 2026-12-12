@@ -7,13 +7,7 @@ Let $\Sigma$ be an alphabet.
 1. Every nonempty word $W \in \Sigma^+$ is $R^k$ for some primitive word $R$ and some $k \ge 1$.
 2. If $R^i = S^j$ with $R, S$ primitive and $i, j \ge 1$, then $R = S$ and $i = j$. So the primitive word $R$ in item 1 is unique; it is the primitive root of $W$.
 
-## Depends on
-
-- [Primitive word](../../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/is-primitive-word.md)
-
-## Proof depends on
-
-- [Periodicity lemma of Fine and Wilf](fine-and-wilf-periodicity-lemma.md)
+Here $\Sigma$ may be any set, $v^n$ is the concatenation of $n$ copies of a word $v$, and a word $u$ is primitive when it is nonempty and $u = v^n$ for a word $v$ and a natural number $n$ implies $n = 1$.
 
 ## Expansion
 

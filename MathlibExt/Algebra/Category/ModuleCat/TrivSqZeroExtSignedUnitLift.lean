@@ -15,15 +15,15 @@ public meta import Lean.Elab.Tactic.Omega
 /-!
 # The signed degree-one lift of the periodic residue resolution
 
-The degree-one endomorphism cochain of the integer projective resolution
-has coefficient `(-1)^n` from degree `-(n+1)` to degree `-n`. The two terms
-of its native cocycle equation cancel because these coefficients alternate
-and scalar multiplication commutes with epsilon multiplication.
+For a commutative ring `k`, let `K` be the integer-indexed cochain complex of the lifted
+periodic residue resolution. The degree-one endomorphism cochain of `K` has coefficient
+`(-1)^n` from degree `-(n+1)` to degree `-n`. The cocycle equation holds because
+consecutive signs are opposite and scalar multiplication commutes with epsilon
+multiplication.
 
-The resulting native cocycle gives an actual chain map to the shifted
-resolution. At degree `-1` its coefficient is one, so postcomposition with
-the shifted original augmentation gives the canonical unit cocycle. These
-are maps of the existing resolution; no Ext product is assumed here.
+This cocycle defines a map `K → K⟦1⟧`. Its degree-minus-one coefficient is one, so
+composing with the shifted augmentation gives the quotient augmentation cocycle
+representing the degree-one unit class.
 -/
 
 @[expose] public noncomputable section
@@ -40,7 +40,7 @@ variable (k : Type u) [CommRing k]
 local notation "P" => projectiveResolutionULift.{u, v} k
 local notation "K" => P.cochainComplex
 
-/-- Negation is the actual scalar map negation under native universe lift. -/
+/-- Negating the scalar negates its endomorphism of the lifted regular module. -/
 theorem scalarRegularMapULift_neg (c : k) :
     scalarRegularMapULift.{u, v} k (-c) = -scalarRegularMapULift.{u, v} k c := by
   have h : scalarRegularMap k (-c) = -scalarRegularMap k c := by
@@ -55,7 +55,7 @@ theorem scalarRegularMapULift_neg (c : k) :
     -(ModuleCat.uliftFunctor.{v, u} (TrivSqZeroExt k k)).map (scalarRegularMap k c)
   rw [h, Functor.map_neg]
 
-/-- Scalar commutation is the actual component equation of the existing source chain map. -/
+/-- Lifted scalar endomorphisms commute with the epsilon differential. -/
 @[reassoc]
 theorem scalarRegularMapULift_differential (c : k) :
     scalarRegularMapULift.{u, v} k c ≫ differentialULift.{u, v} k =
@@ -63,7 +63,7 @@ theorem scalarRegularMapULift_differential (c : k) :
   have h := (scalarComplexMapULift.{u, v} k c).comm 1 0
   simpa only [scalarComplexMapULift_f, projectiveResolutionULift_d] using h
 
-/-- Consecutive signs satisfy the actual degree-one anticommutation equation. -/
+/-- Consecutive scalar signs satisfy the degree-one anticommutation equation. -/
 theorem signedUnit_scalar_anti (n : ℕ) :
     scalarRegularMapULift.{u, v} k ((-1 : k) ^ (n + 1)) ≫ differentialULift.{u, v} k +
         differentialULift.{u, v} k ≫ scalarRegularMapULift.{u, v} k ((-1 : k) ^ n) = 0 := by
@@ -71,7 +71,7 @@ theorem signedUnit_scalar_anti (n : ℕ) :
     scalarRegularMapULift_differential]
   exact neg_add_cancel _
 
-/-- The actual endomorphism cochain uses native negative-degree resolution coordinates. -/
+/-- The signed degree-one endomorphism cochain of the integer-indexed resolution complex. -/
 def signedUnitCochain : Cochain K K 1 :=
   Cochain.mk (fun p q hpq =>
     if hq : q ≤ 0 then
@@ -80,7 +80,7 @@ def signedUnitCochain : Cochain K K 1 :=
         (P.cochainComplexXIso q (-q).toNat (by omega)).inv
     else 0)
 
-/-- Each actual negative-degree component retains its original scalar and both native charts. -/
+/-- The component from degree `-(n+1)` to degree `-n` is multiplication by the sign `(-1)^n`. -/
 theorem signedUnitCochain_v_negative (n : ℕ) :
     (signedUnitCochain.{u, v} k).v (-(n + 1 : ℤ)) (-n) (by omega) =
       (P.cochainComplexXIso (-(n + 1 : ℤ)) (n + 1) rfl).hom ≫
@@ -88,12 +88,12 @@ theorem signedUnitCochain_v_negative (n : ℕ) :
         (P.cochainComplexXIso (-n) n rfl).inv := by
   simp [signedUnitCochain]
 
-/-- The cochain is zero whenever its actual target degree is outside the resolution. -/
+/-- The signed cochain component vanishes when its target degree is positive. -/
 theorem signedUnitCochain_v_positive (p q : ℤ) (hpq : p + 1 = q) (hq : 0 < q) :
     (signedUnitCochain.{u, v} k).v p q hpq = 0 := by
   simp only [signedUnitCochain, Cochain.mk_v, not_le_of_gt hq, dite_false]
 
-/-- Native differentiation is zero, using the actual epsilon/scalar component cancellation. -/
+/-- The signed endomorphism cochain has zero differential. -/
 theorem signedUnitCochain_delta : δ 1 2 (signedUnitCochain.{u, v} k) = 0 := by
   apply Cochain.ext
   intro p q hpq
@@ -115,15 +115,15 @@ theorem signedUnitCochain_delta : δ 1 2 (signedUnitCochain.{u, v} k) = 0 := by
           (P.cochainComplexXIso (-n) n rfl).inv) (signedUnit_scalar_anti k n)
   · exact (CochainComplex.isZero_of_isStrictlyLE K 0 q (by omega)).eq_of_tgt _ _
 
-/-- The signed cochain is a genuine native cocycle, not a supplied shifted-map certificate. -/
+/-- The degree-one cocycle defined by the signed endomorphism cochain. -/
 def signedUnitCocycle : Cocycle K K 1 :=
   Cocycle.mk (signedUnitCochain.{u, v} k) 2 rfl (signedUnitCochain_delta k)
 
-/-- Native cocycle/shift equivalence gives the actual signed resolution lift. -/
+/-- The signed cocycle as a map from the resolution complex to its shift by one. -/
 def signedUnitLift : K ⟶ K⟦(1 : ℤ)⟧ :=
   Cocycle.equivHomShift.symm (signedUnitCocycle.{u, v} k)
 
-/-- The canonical degree-one augmentation cocycle has the original quotient term. -/
+/-- The degree-one augmentation cocycle with the quotient map as its nonzero component. -/
 def unitAugmentationCocycle : Cocycle K ((CochainComplex.singleFunctor _ 0).obj
     (residueULift.{u, v} k)) 1 :=
   Cocycle.toSingleMk
@@ -132,7 +132,7 @@ def unitAugmentationCocycle : Cocycle K ((CochainComplex.singleFunctor _ 0).obj
       simp [P.cochainComplex_d (-2) (-1) 2 1 rfl rfl, Category.assoc,
         projectiveResolutionULift_d, differentialULift_comp_quotientAugmentationULift])
 
-/-- Postcomposition with the actual original augmentation is the canonical unit cocycle. -/
+/-- Postcomposing the signed cocycle with the augmentation gives the degree-one quotient cocycle. -/
 theorem signedUnitCocycle_postcomp_augmentation :
     (signedUnitCocycle.{u, v} k).postcomp P.π' = unitAugmentationCocycle.{u, v} k := by
   apply Subtype.ext
@@ -149,7 +149,8 @@ theorem signedUnitCocycle_postcomp_augmentation :
   simp only [pow_zero, scalarRegularMapULift_one, Category.assoc,
     Iso.inv_hom_id_assoc, Category.id_comp, Category.comp_id]
 
-/-- The actual shifted chain-map augmentation retains the same unit cocycle. -/
+/-- The signed map followed by the shifted augmentation corresponds to the degree-one quotient
+cocycle. -/
 theorem signedUnitLift_augmentation :
     signedUnitLift.{u, v} k ≫ P.π'⟦(1 : ℤ)⟧' =
       Cocycle.equivHomShift.symm (unitAugmentationCocycle.{u, v} k) := by
