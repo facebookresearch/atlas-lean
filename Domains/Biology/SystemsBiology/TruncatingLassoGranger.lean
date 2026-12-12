@@ -112,9 +112,9 @@ noncomputable def truncationOrder (extra : ℕ) (β : ℝ) (A : Fin d → Matrix
   let hits := (Finset.univ.filter (SparsePredecessor extra β A)).image Fin.val
   (insert d hits).min' (Finset.insert_nonempty _ _)
 
-/-- A row-independent lag multiplier is always either one or `M`, and for `M ≠ 1` it equals
-`M` if and only if the physical lag exceeds one and its preceding matrix falls strictly below
-the edge-count threshold. No restriction on the rate `β` is needed for the equivalence.
+/-- For `M ≠ 1`, the lag multiplier equals `M` if and only if the physical lag exceeds one and
+its preceding matrix falls strictly below the edge-count threshold. No sign or range assumption
+on the rate `β` is needed for the equivalence.
 
 Sources: derived here from Shojaie and Michailidis, doi:10.1093/bioinformatics/btq377, (7). -/
 theorem lagFactor_eq_multiplier_iff (extra : ℕ) (β : ℝ) {M : ℝ} (hM : M ≠ 1)

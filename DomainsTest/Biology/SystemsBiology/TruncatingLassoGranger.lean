@@ -39,17 +39,21 @@ private def twoEdges : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
   fun _ i _ => if i = 1 then 1 else 0
 
 example : lagFactor 0 (1 / 2) 100 twoEdges 1 = 1 := by
-  norm_num [lagFactor, SparsePredecessor, edgeCount, twoEdges, Finset.card_filter,
-    Fintype.sum_prod_type, Fin.sum_univ_two]
+  have hc (s : Fin 2) : edgeCount (twoEdges s) = 2 := by
+    unfold edgeCount
+    rw [Finset.card_filter, Fintype.sum_prod_type]
+    simp only [Fin.sum_univ_two]
+    norm_num [twoEdges]
+  norm_num [lagFactor, SparsePredecessor, hc]
 
 -- A finite truncation factor does not impose a hard zero: in this valid second-lag block,
 -- the nonzero coefficient 150 has objective 17500, strictly below the null objective 40000.
 example : blockObjective panel 0 1 (1 / 2) 100 (fun _ => 1) emptyState 1 (fun _ => 150) <
     blockObjective panel 0 1 (1 / 2) 100 (fun _ => 1) emptyState 1 (fun _ => 0) := by
+  have hd : panel.data 0 0 0 = 1 := rfl
   norm_num [blockObjective, panel, Panel.response, Panel.design,
-    Cslib.MachineLearning.LeastSquares.rss,
-    emptyState, Matrix.mulVec, dotProduct, WeightedLasso.penalty, Fin.sum_univ_one,
-    sparseFactor, lagFactor, SparsePredecessor, edgeCount, Fin.last]
+    Cslib.MachineLearning.LeastSquares.rss, emptyState, Matrix.mulVec, dotProduct,
+    WeightedLasso.penalty, Fin.sum_univ_one, lagFactor, SparsePredecessor, edgeCount, Fin.last, hd]
 
 -- Sign does not affect a pilot weight, and the weight never discounts a large coefficient.
 example : adaptiveWeight (-(1 / 4)) = 4 ∧ adaptiveWeight 5 = 1 := by
@@ -72,9 +76,10 @@ example : IsEstimate shortPanel 2 (1 / 2) 7 (fun _ _ _ => 1) (fun _ _ _ => 0)
     refine ⟨Set.mem_univ _, fun v _ => ?_⟩
     have h := Cslib.MachineLearning.LeastSquares.softThreshold_le (t := 1) (by norm_num) 3 (v 0)
     norm_num [Cslib.MachineLearning.LeastSquares.softThreshold] at h
-    simpa [blockObjective, run, shortPanel, Panel.response, Panel.design,
+    norm_num [blockObjective, run, shortPanel, Panel.response, Panel.design,
       Cslib.MachineLearning.LeastSquares.rss, WeightedLasso.penalty, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_one, Fin.last, lagFactor, SparsePredecessor] using h
+      Fin.sum_univ_one, Fin.last, lagFactor, SparsePredecessor, sq] at h ⊢
+    exact h
   · intro t i j
     apply Filter.Tendsto.congr' _ tendsto_const_nhds
     filter_upwards [Filter.eventually_ge_atTop 1] with k hk
