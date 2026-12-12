@@ -36,6 +36,7 @@ to every extended-integer cut, including the negative zero stages and the total 
 @[expose] public section
 
 open CategoryTheory Limits CategoryTheory.Pretriangulated
+open scoped ZeroObject
 
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteCoproducts
 attribute [local instance] hasBinaryBiproducts_of_finite_biproducts
@@ -120,7 +121,6 @@ noncomputable abbrev horizontalFilteredTotalIsoOfLE (p n : ℕ) (h : n ≤ p) :
     horizontalFilteredTotalObj K p n ≅ (K.total (ComplexShape.down ℕ)).X n :=
   partialTotalXIsoOfLE K p n h
 
-omit [HasZeroObject C] in
 @[reassoc]
 theorem horizontalFilteredTotalι_toTotal (p n : ℕ)
     (x : DownNatHorizontalFilteredFiber n p) :
@@ -151,21 +151,18 @@ theorem horizontalFilteredTotalD_toTotal (p n : ℕ) :
         (K.total (ComplexShape.down ℕ)).d (n + 1) n :=
   ((K.partialTotalι p).comm (n + 1) n).symm
 
-omit [HasZeroObject C] in
 @[reassoc]
 theorem ιTotal_totalToHorizontalFilteredTotal (p n a b : ℕ) (h : a + b = n) :
     K.ιTotal (ComplexShape.down ℕ) a b n h ≫ totalToHorizontalFilteredTotal K p n =
       if ha : a ≤ p then horizontalFilteredTotalι K p n ⟨⟨(a, b), h⟩, ha⟩ else 0 :=
   ιTotal_totalToPartialTotal K p n a b h
 
-omit [HasZeroObject C] in
 @[reassoc]
 theorem horizontalFilteredTotalToTotal_comp_retraction (p n : ℕ) :
     horizontalFilteredTotalToTotal K p n ≫ totalToHorizontalFilteredTotal K p n =
       𝟙 (horizontalFilteredTotalObj K p n) :=
   partialTotalι_f_comp_totalToPartialTotal K p n
 
-omit [HasZeroObject C] in
 /-- Maps from a fixed partial-total degree are determined by its retained-cell coordinates. -/
 theorem horizontalFilteredTotal_hom_ext (p n : ℕ) {Y : C}
     {f g : horizontalFilteredTotalObj K p n ⟶ Y}
@@ -243,7 +240,7 @@ theorem horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg (a : ℤ) (
     (horizontalCompleteFilteredTotalComplex K (a : EInt)))
   apply (ComplexShape.embeddingDownNat.extendFunctor C).map_isZero
   rw [horizontalCompleteFilteredTotalComplex_coe_of_neg K a ha]
-  exact isZero_zero _
+  exact isZero_zero (ChainComplex C ℕ)
 
 @[reassoc]
 theorem horizontalCompleteFilteredTotalMap_toTotal {i j : EInt} (h : i ≤ j) :
@@ -363,7 +360,8 @@ theorem horizontalCompleteFilteredTotalMonoOver_upper (p : ℕ) :
     CategoryTheory.Functor.nonnegativeEIntExtension, CategoryTheory.Functor.nonnegativeEIntObj,
     CategoryTheory.Functor.nonnegativeEIntMap, CategoryTheory.Functor.nonnegativeIntToTopMap,
     CategoryTheory.Functor.nonnegativeIntObjIso, CategoryTheory.Functor.nonnegativeIntObj,
-    partialTotalFunctor, partialTotalToTotal, horizontalTotalFiltration]
+    CategoryTheory.Functor.nonnegativeIntExtension, WithBotTop.rec, WithBotTop.coe,
+    Int.toNat_natCast, partialTotalFunctor, partialTotalToTotal, horizontalTotalFiltration]
 
 /-- The upper-subobject comparison with a natural filtration stage.
 
@@ -430,7 +428,6 @@ noncomputable def horizontalColumnProjectionComponent (p q : ℕ) :
     horizontalFilteredTopProjection K p q ≫
     (horizontalColumnCochainXIso K p q).inv
 
-omit [HasZeroObject C] in
 /-- The summand formula for a filtered top-column projection.
 
 A summand inclusion followed by the top projection is the degree identification for the top
@@ -470,7 +467,6 @@ theorem horizontalFilteredTotalι_topProjection
     rw [← Category.assoc, K.partialTotalComponent_comp_partialTotalRowQuotient_eq_zero
       p _ _ _ _ hne, zero_comp]
 
-omit [HasZeroObject C] in
 /-- The identity on the top filtered summand.
 
 The top bidegree inclusion followed by its projection is the identity. -/
@@ -482,7 +478,6 @@ theorem horizontalFilteredTopι_topProjection (p q : ℕ) :
   rw [horizontalFilteredTotalι_topProjection, dite_eq_left rfl]
   rfl
 
-omit [HasZeroObject C] in
 /-- The retained top-cell inclusion is the native last-row section in vertical coordinates. -/
 @[reassoc]
 theorem horizontalFilteredTopι_eq_native_section (p q : ℕ) :
@@ -499,7 +494,6 @@ theorem horizontalFilteredTopι_eq_native_section (p q : ℕ) :
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc]
   rfl
 
-omit [HasZeroObject C] in
 /-- Vanishing of a lower-column summand under top projection.
 
 A summand with horizontal index below `p` is killed by projection to the stage-`p` top column. -/
@@ -517,7 +511,6 @@ theorem horizontalFilteredTotalι_topProjection_of_lt
   rw [horizontalFilteredTotalι_topProjection, dite_eq_right hne]
   rfl
 
-omit [HasZeroObject C] in
 /-- Vanishing of a preceding filtration stage under the next top projection.
 
 The inclusion of stage `p` into stage `p+1` followed by its new top-column projection is zero. -/
@@ -630,7 +623,6 @@ theorem ιTotal_horizontalTotalTopProjection
       else 0 := by
   exact K.ι_totalDesc _ a b h
 
-omit [HasZeroObject C] in
 /-- Compatibility of filtered and full-total top projections.
 
 The finite-stage inclusion into the full total followed by its top bidegree projection equals
@@ -757,7 +749,6 @@ theorem ιTotal_d_horizontalTotalTopProjection_of_lt
   rw [d₁_horizontalTotalTopProjection_of_le K p q a b htotal ha.le,
     d₂_horizontalTotalTopProjection_of_lt K p q a b htotal ha, zero_add]
 
-omit [HasZeroObject C] in
 /-- The filtered top-column differential identity.
 
 The finite-stage boundary followed by top projection equals the previous top projection
