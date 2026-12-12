@@ -18,7 +18,7 @@
 - [Sample lower bounds for angular accuracy at two memory scales](angular-precision-memory-sample-theorem.md)
 - [Averaged fresh information across a finite-memory Gaussian block](hybrid-averaged-block-information.md)
 - [Mixed Gaussian moments of smoothed and exact projection densities](mixed-projection-density-moments.md)
-- [Spherical kernel-potential drift for actual Gaussian rows](one-block-spherical-kernel-drift.md)
+- [Spherical kernel-potential drift for actual Gaussian rows](spherical-kernel-drift/README.md)
 - [One-level replacement with an explicit message-entropy penalty](one-level-row-replacement.md)
 - [Gaussian and Haar projection moments, cap domination, and streaming costs](projection-moments-and-streaming-costs.md)
 - [Repeated dyadic localization for exact Gaussian observations](repeated-dyadic-localization.md)
