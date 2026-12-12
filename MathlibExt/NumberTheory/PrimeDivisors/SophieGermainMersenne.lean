@@ -22,8 +22,8 @@ import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 namespace Nat
 
 /-- **Euler's Sophie Germain factor test.** If $p$ is prime and $p\equiv3\pmod4$, then
-$2p+1$ divides $2^p-1$ if and only if $2p+1$ is prime. For $p>3$ this gives a proper divisor
-whenever $2p+1$ is prime.
+$2p+1$ divides $2^p-1$ if and only if $2p+1$ is prime. For $p>3$, if $2p+1$ is prime then
+$2^p-1$ is not prime.
 
 Source: [PrimePages, *Mersenne Primes: History, Theorems and Lists*](https://t5k.org/mersenne/index.html),
 §2, Theorem Four (the equivalence). The nonprimality conclusion for $p>3$ is proved here. -/
