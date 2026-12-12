@@ -150,36 +150,57 @@ def staticVar (use : P.Use) : Variable := use.1.data.ordinaryUses.get use.2
 end Use
 
 /-- **Dominance.** `P.Dominates first second` says every control-flow path from the entry to
-`second` contains `first`. -/
+`second` contains `first`.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3; M. Braun, S. Buchwald, S. Hack, R. Leißa, C. Mallon and A. Zwinkau, "Simple and
+efficient construction of static single assignment form", CC 2013, LNCS 7791, Section 4. -/
 def Dominates (P : Program Block Name Variable) (first second : Block) : Prop :=
   P.graph.SDominates P.entry first second
 
 /-- **Strict dominance.** `first` strictly dominates `second` when it dominates it and the two
-blocks are different. -/
+blocks are different.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3; M. Braun, S. Buchwald, S. Hack, R. Leißa, C. Mallon and A. Zwinkau, "Simple and
+efficient construction of static single assignment form", CC 2013, LNCS 7791, Section 4. -/
 def StrictlyDominates (P : Program Block Name Variable) (first second : Block) : Prop :=
   P.Dominates first second ∧ first ≠ second
 
 /-- **Immediate dominance.** `first` immediately dominates `second` when it strictly dominates
-`second` and does not dominate any other strict dominator of `second`. -/
+`second` and does not dominate any other strict dominator of `second`.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3; M. Braun, S. Buchwald, S. Hack, R. Leißa, C. Mallon and A. Zwinkau, "Simple and
+efficient construction of static single assignment form", CC 2013, LNCS 7791, Section 4. -/
 def ImmediatelyDominates (P : Program Block Name Variable) (first second : Block) : Prop :=
   P.StrictlyDominates first second ∧
     ∀ other, P.StrictlyDominates other second → other ≠ first → ¬P.Dominates first other
 
-/-- Every block dominates itself. -/
+/-- Every block dominates itself.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3. -/
 theorem dominates_refl (P : Program Block Name Variable) (block : Block) :
     P.Dominates block block := by
   intro path hpath
   obtain ⟨pre, rfl⟩ := List.getLast?_eq_some_iff.1 hpath.1.2.2
   simp
 
-/-- The entry block dominates every block. -/
+/-- The entry block dominates every block.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3. -/
 theorem entry_dominates (P : Program Block Name Variable) (block : Block) :
     P.Dominates P.entry block := by
   intro path hpath
   obtain ⟨tail, rfl⟩ := List.head?_eq_some_iff.1 hpath.1.2.1
   simp
 
-/-- The entry block has no immediate dominator. -/
+/-- The entry block has no immediate dominator.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3. -/
 theorem not_immediatelyDominates_entry (P : Program Block Name Variable) (first : Block) :
     ¬P.ImmediatelyDominates first P.entry := by
   rintro ⟨⟨hdom, hne⟩, -⟩
@@ -188,7 +209,10 @@ theorem not_immediatelyDominates_entry (P : Program Block Name Variable) (first 
 
 /-- **Parallel φ-function execution.** Along `predecessor → block`, every φ-target in `block`
 receives its selected source's value from the same state `before`; variables not targeted by a
-φ-function keep their old value. Thus φ-functions execute simultaneously, not sequentially. -/
+φ-function keep their old value. Thus φ-functions execute simultaneously, not sequentially.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 1.2. -/
 def ParallelPhiStep (P : Program Block Name Variable) {Value : Type x}
     (block predecessor : Block) (before after : Variable → Value) : Prop :=
   P.graph.Adj predecessor block ∧
@@ -203,7 +227,10 @@ def ParallelPhiStep (P : Program Block Name Variable) {Value : Type x}
 
 /-- **Static single assignment form.** A program is in SSA form exactly when the map from static
 definition occurrences to static variables is bijective: every static variable has one and only
-one definition occurrence. -/
+one definition occurrence.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 1.2. -/
 def IsSSA (P : Program Block Name Variable) : Prop :=
   Function.Bijective (fun definition : P.Definition => definition.staticVar)
 
@@ -224,7 +251,10 @@ def DefinedBeforeOrdinaryUse (P : Program Block Name Variable) (use : P.Use)
 
 /-- **Strict SSA.** Along every entry path, each variable is defined before an ordinary use. A
 φ-source is used at the end of its incoming predecessor, so its definition may occur anywhere on
-a path to that predecessor. -/
+a path to that predecessor.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3. -/
 def Strict (P : Program Block Name Variable) : Prop :=
   (∀ (use : P.Use) (path : List Block),
     P.graph.IsPathBetween P.entry use.block path → P.DefinedBeforeOrdinaryUse use path) ∧
@@ -236,7 +266,10 @@ def Strict (P : Program Block Name Variable) : Prop :=
 
 /-- **The dominance property of SSA.** Every definition of a variable read by an ordinary use
 strictly dominates the use's block or occurs earlier in that block. Every definition of a φ-source
-dominates the predecessor on whose incoming edge the source is used. -/
+dominates the predecessor on whose incoming edge the source is used.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3. -/
 def DominanceProperty (P : Program Block Name Variable) : Prop :=
   (∀ (definition : P.Definition) (use : P.Use),
     definition.staticVar = use.staticVar →
@@ -269,7 +302,10 @@ private theorem mem_dropLast_of_mem_of_ne_end {P : Program Block Name Variable}
 
 /-- **Strictness is the dominance property in SSA form.** When every static variable has exactly
 one definition, definition-before-use on every entry path is equivalent to block dominance plus
-within-block instruction order. -/
+within-block instruction order.
+
+Source: F. Rastello and F. Bouchez Tichadou (eds.), *SSA-based Compiler Design*, Springer, 2022,
+Section 2.3. -/
 theorem strict_iff_dominanceProperty (P : Program Block Name Variable) (hSSA : P.IsSSA) :
     P.Strict ↔ P.DominanceProperty := by
   rcases hSSA with ⟨hinjective, hsurjective⟩
@@ -326,7 +362,10 @@ def HasOrdinaryUser (P : Program Block Name Variable) (definition : P.Definition
   ∃ use : P.Use, use.staticVar = definition.staticVar
 
 /-- **Pruned SSA form.** Every φ-function has, transitively through zero or more φ-users, a user
-that is not a φ-function. -/
+that is not a φ-function.
+
+Source: M. Braun, S. Buchwald, S. Hack, R. Leißa, C. Mallon and A. Zwinkau, "Simple and efficient
+construction of static single assignment form", CC 2013, LNCS 7791, Section 4. -/
 def Pruned (P : Program Block Name Variable) : Prop :=
   ∀ definition : P.Definition, definition.IsPhi →
     ∃ user, Relation.ReflTransGen P.PhiUses definition user ∧ P.HasOrdinaryUser user
@@ -338,14 +377,21 @@ def assignmentBlocks (P : Program Block Name Variable) (name : Name) : Set Block
 
 /-- **Necessary φ-function.** A φ-definition is necessary when its block is the first convergence
 point of nonempty paths from two distinct blocks containing ordinary assignments to versions of
-its original variable. `joinSets` expresses exactly that first-convergence condition. -/
+its original variable. `joinSets` expresses exactly that first-convergence condition.
+
+Source: M. Braun, S. Buchwald, S. Hack, R. Leißa, C. Mallon and A. Zwinkau, "Simple and efficient
+construction of static single assignment form", CC 2013, LNCS 7791, Section 4, Definitions 1 and
+2. -/
 def NecessaryPhi (P : Program Block Name Variable) (definition : P.Definition) : Prop :=
   definition.IsPhi ∧
     definition.block ∈
       (Cslib.Algorithms.Lean.joinSets P.graph
         (P.assignmentBlocks (P.sourceName definition.staticVar))).1
 
-/-- **Minimal SSA form.** Every φ-function in the program is necessary. -/
+/-- **Minimal SSA form.** Every φ-function in the program is necessary.
+
+Source: M. Braun, S. Buchwald, S. Hack, R. Leißa, C. Mallon and A. Zwinkau, "Simple and efficient
+construction of static single assignment form", CC 2013, LNCS 7791, Section 4. -/
 def Minimal (P : Program Block Name Variable) : Prop :=
   ∀ definition : P.Definition, definition.IsPhi → P.NecessaryPhi definition
 

@@ -218,6 +218,34 @@ example : swapProgram.Pruned := by
     · fin_cases target
     · fin_cases target
 
+/-! ### A negative within-block order case -/
+
+/-- One block containing `use x; define x`: the use precedes the only definition. -/
+def useBeforeDef : Program Unit Unit Unit where
+  graph := ⟨fun _ _ => False⟩
+  entry := ()
+  reachable _ := ⟨[()], by simp [Digraph.IsPathBetween, Digraph.IsWalkBetween]⟩
+  sourceName _ := ()
+  instructions _ := [.ordinary [()] [], .ordinary [] [()]]
+  phisAtHead _ i j hij hj := by
+    fin_cases j <;> simp_all [Instruction.IsPhi]
+
+/-- A use before its only definition in the same block is not strict. -/
+example : ¬useBeforeDef.Strict := by
+  rintro ⟨hordinary, -⟩
+  let use : useBeforeDef.Use :=
+    ⟨⟨(), ⟨0, by simp [useBeforeDef]⟩⟩,
+      ⟨0, by simp [Program.InstructionOccurrence.data, useBeforeDef,
+        Instruction.ordinaryUses]⟩⟩
+  obtain ⟨⟨⟨⟨⟩, instruction⟩, target⟩, -, hbefore⟩ :=
+    hordinary use [()] (by simp [Digraph.IsPathBetween, Digraph.IsWalkBetween])
+  fin_cases instruction
+  · fin_cases target
+  · fin_cases target
+    simp [Program.Definition.block, Program.Definition.instructionIndex,
+      Program.Use.instructionIndex, Program.InstructionOccurrence.block,
+      Program.InstructionOccurrence.index, use, useBeforeDef] at hbefore
+
 /-! ### A necessary φ-function in a diamond -/
 
 /-- A diamond: the entry branches to blocks `1` and `2`, which reconverge at block `3`. -/
