@@ -18,7 +18,7 @@ A forecast value $p \le 1/2$ is always followed by outcome $1$, so $\rho_t(p) = 
 
 ## Remarks
 
-On the grid $\{0, 1/k, \ldots, 1\}$ the score above [agrees with the grid calibration score](real-calibration-score-eq-calibration-sc.md). Against the adversary that sets the outcome to $1$ exactly when the forecast is strictly below $1/2$ ([strict threshold adversary](strict-threshold-outcome.md)), the [bucketed $\ell_1$ calibration error](l1-calibration-error.md) is [at least $1/2$](half-le-l1-calibration-error-strict-thre.md). A randomized forecaster, by contrast, [can keep the grid score below any $\varepsilon > 0$ with probability greater than $1 - \varepsilon$ for all large $t$](../../../../GameTheory/noncooperative-games/adaptive-heuristics/exists-calibrated-forecast.md).
+On the grid $\{0, 1/k, \ldots, 1\}$ the score above [agrees with the grid calibration score](real-calibration-score-eq-calibration-sc.md). Against the adversary that sets the outcome to $1$ exactly when the forecast is strictly below $1/2$ ([strict threshold adversary](strict-threshold-outcome.md)), the [bucketed $\ell_1$ calibration error](l1-calibration-error.md) is [at least $1/2$](half-le-l1-calibration-error-strict-thre.md). Against an adversary that sees each outcome's history but not the current randomization, randomized forecasting succeeds: for each $\varepsilon > 0$ there are a grid and a randomized forecaster whose grid score is below $\varepsilon$ with probability greater than $1 - \varepsilon$ for all large $t$ ([asymptotic calibration](../../../../GameTheory/noncooperative-games/adaptive-heuristics/exists-calibrated-forecast.md)).
 
 ## Sources
 
