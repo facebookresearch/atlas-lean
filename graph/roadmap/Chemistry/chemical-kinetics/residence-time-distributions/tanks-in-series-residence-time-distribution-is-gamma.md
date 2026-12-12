@@ -27,23 +27,7 @@ with shape $n$ and rate $n/(c\tau)$, so its mean is $c\tau$, its variance is $c^
 event $|c\,T_n - c\tau| \ge c\varepsilon$ is the event $|T_n - \tau| \ge \varepsilon$, with the
 same bound. A scale $c = 0$ is not a change of unit: it sends every residence time to $0$.
 
-The density is the [bolus response of the tanks](tanks-in-series-bolus-response.md). The mean is
-$n/(n/\tau)$ by the [mean of the gamma distribution](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md) and the variance is
-$n/(n/\tau)^2$ by the [variance of the gamma distribution](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md). The tolerance bound is
-[Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md) for this variance, together with the trivial bound $1$ on a
-probability. The change of unit is the [scaling of a gamma random variable](../../../Probability/distributions/continuous/gamma-distribution/gamma-scaling/gamma-measure-map-const-mul.md).
-
-## Depends on
-
-## Proof depends on
-
-- [Bolus response of equal stirred tanks in series](tanks-in-series-bolus-response.md), identifying the density as the residence-time distribution
-- [Mean of the gamma distribution](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
-- [Variance of the gamma distribution](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
-- [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md), for the tolerance bound
-- [Scaling a gamma random variable](../../../Probability/distributions/continuous/gamma-distribution/gamma-scaling/gamma-measure-map-const-mul.md), for the change of time unit
-
 ## Sources
 
 - J. B. Rawlings and J. G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*, 2nd edition, paperback, seventh printing (November 2026), Nob Hill Publishing; freely distributed by the authors at <https://sites.engineering.ucsb.edu/~jbraw/chemreacfun/> (page numbers below are the printed ones): Section 8.2.5, Equations 8.16–8.18 (pp. 440–441), including the remark that the
-  distribution becomes more narrowly focused at $\tau$ as $n$ increases.
+  distribution concentrates near $\tau$ as $n$ grows.
