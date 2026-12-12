@@ -116,3 +116,24 @@ example :
     apply sub_lt_sub_left
     rw [lt_div_iff₀ (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2))]
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+
+-- Client: the whole-page theorem pins the order `-1` outlet of the explicit profile above.
+example :
+    Real.sqrt (1 - 1 / 2) = 1 / Real.sqrt 2 := by
+  obtain ⟨_, _, h⟩ := first_order_conversion_ordering_and_order_neg_one_reversal
+  obtain ⟨_, huniq, _, _⟩ := h (1 / 4) 1 (by norm_num) (by norm_num)
+  refine huniq (fun t ↦ Real.sqrt (1 - t / 2)) (by norm_num) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
+  · exact Real.sqrt_pos.2 (by linarith [ht.2])
+  · have hpos : 0 < 1 - t / 2 := by linarith [ht.2]
+    have hd := (((hasDerivAt_id' t).div_const 2).const_sub 1).sqrt hpos.ne'
+    apply hd.hasDerivWithinAt.congr_deriv
+    have hs : 0 < Real.sqrt (1 - t / 2) := Real.sqrt_pos.2 hpos
+    change -(1 / 2) / (2 * Real.sqrt (1 - t / 2)) = -(1 / 4 / Real.sqrt (1 - t / 2))
+    field_simp
+    ring
+
+-- Client: at `Da = 1` the first-order inequality is strict.
+example : (1 : ℝ) / (1 + 1) < 1 - Real.exp (-1) := by
+  obtain ⟨h, _, _⟩ := first_order_conversion_ordering_and_order_neg_one_reversal
+  obtain ⟨hle, hiff⟩ := h 1 (by norm_num)
+  exact lt_of_le_of_ne hle fun heq ↦ (by norm_num : (1 : ℝ) ≠ 0) (hiff.mp heq.symm)
