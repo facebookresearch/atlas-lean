@@ -575,9 +575,11 @@ example : (runB.nonemptySegments profileB).card = 6 := by
 
 -- The chooser receives the trimmed piece in this profile, so the trimmer
 -- makes both scrap cuts. The trim target is the runner-up value 1/6, not
--- the discarded value 1/2. The cutter envies a scrap, not its owner's share.
+-- the discarded value 1/2. The trim and both scrap calls stop at the
+-- original piece's right edge 2/3. The cutter envies a scrap, not its owner's share.
 example : (runC.cutTrace profileC).map CutCall.agent = [0, 0, 1, 1, 1] ∧
     ((runC.cutTrace profileC)[2]?).map CutCall.target = some (1 / 6) ∧
+    (runC.cutTrace profileC).map CutCall.limit = [1, 1, 2 / 3, 2 / 3, 2 / 3] ∧
     IsEnvyFree profileC (runC.allocation profileC) ∧
     rightHalf.measure.real (runC.scrapPiece profileC (runC.scrapPick 0)) <
       rightHalf.measure.real (runC.scrapPiece profileC (runC.scrapPick runC.recipient)) := by
@@ -587,13 +589,15 @@ example : (runC.cutTrace profileC).map CutCall.agent = [0, 0, 1, 1, 1] ∧
     rw [trimmerValues_profileC]
     norm_num [runnerUp]
   obtain ⟨hr, h0, _, _⟩ := runC_cutter_envies_scrap_only
-  refine ⟨?_, ?_, runC_isLegal.isEnvyFree_allocation, by rw [hr, h0]; norm_num⟩
+  refine ⟨?_, ?_, ?_, runC_isLegal.isEnvyFree_allocation, by rw [hr, h0]; norm_num⟩
   · simp [Run.cutTrace, hT, trisectCalls]
     rfl
   · rw [Run.cutTrace, ite_eq_left hT]
     change some (runnerUp (trimmerValues profileC) 0) = _
     rw [trimmerValues_profileC]
     norm_num [runnerUp]
+  · rw [Run.cutTrace, ite_eq_left hT, cutterPieces_profileC]
+    rfl
 
 -- The last scrap is a genuine interval owned only by player 2. Assigning it
 -- to the scrap cutter instead would not satisfy the shared-partition theorem.
