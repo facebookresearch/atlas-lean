@@ -18,9 +18,7 @@ The first two families say that $p$ maps $[k]$ injectively into $[n]$, the third
 
 ## Remarks
 
-The source's claims beyond the statement above. "Next, we convert $\mathrm{RPHP}^{k,n}_{k-1}$ to a $3$-CNF formula. This is done in the standard way by using extension variables to break up the wide clauses in (3.1a) and (3.1d) and the $4$-clauses in (3.1e)." "The $3$-CNF formula consisting of the clauses in (3.2a)–(3.2j), which we will denote $\mathrm{ERPHP}^{k,n}_{k-1}$, is the formula for which we will prove […]. It is easy to verify that this formula has $O(kn^2)$ clauses over $O(n^2)$ variables." (Section 3.1; the source's $\mathrm{RPHP}^{k,n}_{k-1}$ is the formula above.)
-
-Pages that cite this one write $F_{n,k}$ for that 3-CNF formula. Its [unsatisfiability](../relativized-pigeonhole-principle-formulas/narrow-unsatisfiable.md) for $k \ge 1$ and the bounds on its [variables](../relativized-pigeonhole-principle-formulas/narrow-card-vars-le.md) and [clauses](../relativized-pigeonhole-principle-formulas/narrow-length-le.md) have pages of their own.
+The source's claims beyond the statement above. "Next, we convert $\mathrm{RPHP}^{k,n}_{k-1}$ to a $3$-CNF formula. This is done in the standard way by using extension variables to break up the wide clauses in (3.1a) and (3.1d) and the $4$-clauses in (3.1e)." "The $3$-CNF formula consisting of the clauses in (3.2a)–(3.2j), which we will denote $\mathrm{ERPHP}^{k,n}_{k-1}$, is the formula for which we will prove […]. It is easy to verify that this formula has $O(kn^2)$ clauses over $O(n^2)$ variables." (Section 3.1. The source's $\mathrm{RPHP}^{k,n}_{k-1}$ is the formula above, and pages that cite this one write $F_{n,k}$ for $\mathrm{ERPHP}^{k,n}_{k-1}$; its [unsatisfiability](../relativized-pigeonhole-principle-formulas/narrow-unsatisfiable.md) for $k \ge 1$ and the bounds on its [variables](../relativized-pigeonhole-principle-formulas/narrow-card-vars-le.md) and [clauses](../relativized-pigeonhole-principle-formulas/narrow-length-le.md) have pages of their own.)
 
 ## Expansion
 
