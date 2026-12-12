@@ -6,11 +6,9 @@ Let $S \subset \mathbb{R}^2$ be a finite set in general position (no three on a 
 
 - [Alpha complex](alpha-complex.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once:
-
-- Proof prerequisite: the Nerve Theorem for finite families of closed convex sets (the union and the nerve have the same homotopy type), which is not yet stated.
+- [Nerve theorem for good covers](../../../Topology/algebraic-topology/topological-data-analysis/persistence-stability-and-filtrations/nerve-theorem.md)
 
 ## Sources
 
