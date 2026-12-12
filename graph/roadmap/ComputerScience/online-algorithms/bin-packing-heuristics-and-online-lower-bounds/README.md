@@ -7,3 +7,4 @@
 - [Next Fit and First Fit use fewer than 2 OPT bins](next-fit-first-fit-two-approximation.md)
 - [Yao's 3/2 lower bound for online bin packing](yao-online-lower-bound.md)
 - [First Fit uses at most 17/10 OPT + 4/5 bins](first-fit-seventeen-tenths.md)
+- [Karmarkar–Karp theorem: polynomial-time bin packing within OPT + O(log² OPT) bins](karmarkar-karp-bin-packing.md)
