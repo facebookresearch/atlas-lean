@@ -16,14 +16,10 @@ Under atom-injective semantics, paths for different atoms may meet. The containm
 - [Atom-injective evaluation by quotient expansions](atom-injective-evaluation-by-quotient-expansions.md)
 - [Characterizing atom-injective containment by expansions](atom-injective-containment-by-expansions.md)
 
-## Why atom-injective containment is undecidable
+## The stated undecidability result
 
-A Post correspondence solution gives a counterexample to containment, not a witness of containment. The left query encodes a choice of tiles. Two tests detect defects in that choice, and a single query with finite languages detects the same defects on expansions of the left query.
+The expansion criterion describes a counterexample to containment, but does not itself establish undecidability. Figueira and Romero's stated result and the obligation for a reduction from Post correspondence are recorded separately.
 
-- [The left query of the Post correspondence encoding](left-query-of-the-post-correspondence-encoding.md)
-- [Forbidden labels for the four synchronization tests](forbidden-labels-for-the-four-synchronization-tests.md)
-- [Encoding Post correspondence by path and cycle tests](post-correspondence-by-path-and-cycle-tests.md)
-- [Simulating the path and cycle tests by one finite-language query](simulating-the-path-and-cycle-tests-by-one-query.md)
 - [Undecidability of atom-injective CRPQ containment](undecidability-of-atom-injective-containment.md)
 
 For comparison, unrestricted CRPQ containment under **standard** semantics is EXPSPACE-complete. Under **query-injective** semantics it is PSPACE-complete. See Figueira and Romero, [PODS 2023](https://doi.org/10.1145/3584372.3588664), [arXiv:2304.06232v1](https://arxiv.org/abs/2304.06232v1), Theorem 4.1 and Figure 1; Theorem 5.1 supplies the query-injective upper bound.
