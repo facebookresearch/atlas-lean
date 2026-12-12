@@ -51,7 +51,10 @@ contained in the best traits, and each limiting stage has positive mass a.e.
 
 Derived here with the feedback primitive as the compactness variable and
 support containment in place of the false equality for arbitrary ties.
-No pointwise convergence of the instantaneous feedback is assumed.
+No pointwise convergence of the instantaneous feedback is assumed. The mature
+loss balance can pass positivity one stage back, but positivity in the earlier
+stages is a separate analytic step: an averaged negative progenitor coefficient
+does not control the sign of its product with a varying density.
 
 Source: Lorenzi et al., <https://arxiv.org/abs/1907.02842v1>, Theorem 1, Eqs. (9)–(14),
 with corrections described above. -/
@@ -93,8 +96,11 @@ theorem_wanted finite_selection (a : ℝ → ℝ) (S : Finset ℝ)
 weak-star limits of the three-stage model have the whole trait interval as
 support a.e. This does not assert that the limiting densities are constant.
 
-Derived here via the common stem exponent, the uniformly positive traitwise
-initial densities, and the positive bounded progression flux.
+Derived here as a target using the common stem exponent and uniformly positive
+initial densities to obtain positive localized stem mass once stem persistence
+is established. Positive lower bounds on the transition fluxes can then pass
+that localized positivity forward. Support containment by cumulative damping
+is a separate argument and does not establish positivity.
 
 Source: Lorenzi et al., <https://arxiv.org/abs/1907.02842v1>, Corollary 4, Eq. (46). -/
 theorem_wanted flat_renewal_support (q : Parameters 0) (T : ℝ) (hT : 0 < T)

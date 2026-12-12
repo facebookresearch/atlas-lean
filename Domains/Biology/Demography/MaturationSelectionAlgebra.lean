@@ -154,9 +154,9 @@ theorem stem_relative (initial reference a A p t J eps : ℝ) :
   simp only [growthScore, neg_div]
   ring
 
-/-- At fixed signal, the three-stage equilibrium with prescribed mature mass.
-For a single resident clone, that mature mass also sets the feedback signal.
-Divisors in this formula are the two onward flux coefficients.
+/-- At a prescribed signal, the three-stage balance profile with prescribed
+mature mass. Its divisors are the two onward flux coefficients. For an
+isolated discrete resident, the mature mass also sets the feedback signal.
 
 Derived here from the equilibrium equations in ascending order of dependence.
 
@@ -165,8 +165,11 @@ noncomputable def equilibriumThree (a b p q s d ρ : ℝ) : ℝ × ℝ × ℝ :=
   let middle := d * ρ / matureFlux b q s
   (-selfNet b q s * middle / matureFlux a p s, middle, ρ)
 
-/-- At the resident's neutral signal, the three-stage equilibrium satisfies
-all three balances, provided both onward fluxes are nonzero.
+/-- At the prescribed neutral signal, the three-stage profile balances all
+three equations when both onward fluxes are nonzero. This is an algebraic
+balance, not a positivity or feedback-consistency theorem for the continuous
+trait model. For a single discrete resident, biological signs and setting the
+mature mass to `(2*a−1)/K` supply those additional conditions.
 
 Derived here by substituting the equilibrium profile into the three equations.
 

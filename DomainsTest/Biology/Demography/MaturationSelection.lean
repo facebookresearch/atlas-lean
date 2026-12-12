@@ -22,7 +22,7 @@ open Domains.Biology.Demography.MaturationSelection
 private noncomputable def renewal (i : ℕ) : ℝ := if i = 0 then 3 / 4 else 5 / 8
 private noncomputable def division (i : ℕ) : ℝ := if i = 0 then 1 / 2 else 1 / 4
 
-private noncomputable def p : Parameters 0 where
+private noncomputable def p (m : ℕ) : Parameters m where
   K := 2
   death := 1 / 3
   K_pos := by norm_num
@@ -37,8 +37,13 @@ private noncomputable def p : Parameters 0 where
 
 private def n (i : ℕ) : ℝ := if i = 0 then 2 else if i = 1 then 3 else 4
 
-example : drift p (1 / 2) 0 n 0 = -1 / 4 ∧ drift p (1 / 2) 0 n 1 = 31 / 32 ∧
-    drift p (1 / 2) 0 n 2 = -29 / 96 ∧ drift p (1 / 2) 0 n 3 = 0 := by
+example : drift (p 0) (1 / 2) 0 n 0 = -1 / 4 ∧ drift (p 0) (1 / 2) 0 n 1 = 31 / 32 ∧
+    drift (p 0) (1 / 2) 0 n 2 = -29 / 96 ∧ drift (p 0) (1 / 2) 0 n 3 = 0 := by
+  norm_num [drift, p, renewal, division, n, selfNet, matureFlux]
+
+-- In four stages, index two is still a progenitor and index three is mature.
+example : drift (p 1) (1 / 2) 0 n 2 = 21 / 32 ∧ drift (p 1) (1 / 2) 0 n 3 = 1 / 24 ∧
+    drift (p 1) (1 / 2) 0 n 4 = 0 := by
   norm_num [drift, p, renewal, division, n, selfNet, matureFlux]
 
 example : threshold 2 (3 / 4) = 1 / 4 ∧
@@ -84,6 +89,13 @@ example : traitMass (fun _ => 1) / traitMass (fun x => 1 + x) = 2 / 3 := by
 example : (signal 1 0 + signal 1 2) / 2 = 2 / 3 ∧ signal 1 ((0 + 2) / 2) = 1 / 2 := by
   norm_num [signal]
 
+-- Negative average net growth need not give a negative density-weighted
+-- average. These two phases are a diagnostic, not a solution of the IDE.
+example : selfNet (2 / 3) (1 / 2) ((1 + 1 / 2) / 2) = 0 ∧
+    (selfNet (5 / 8) (1 / 2) 1 + selfNet (5 / 8) (1 / 2) (1 / 2)) / 2 = -1 / 32 ∧
+    ((3 / 2) * selfNet (5 / 8) (1 / 2) 1 + selfNet (5 / 8) (1 / 2) (1 / 2)) / 2 = 0 := by
+  norm_num [selfNet]
+
 private noncomputable def tiedRenewal (x : ℝ) : ℝ :=
   3 / 4 - min (max 0 (x - 1 / 4)) |x - 3 / 4| / 8
 
@@ -93,8 +105,8 @@ example : tiedRenewal 0 = 3 / 4 ∧ tiedRenewal (1 / 4) = 3 / 4 ∧
     tiedRenewal (3 / 4) = 3 / 4 ∧ tiedRenewal (1 / 2) = 23 / 32 := by
   norm_num [tiedRenewal, min_def, max_def, abs_of_nonpos]
 
-example : stemProfile 1 (tiedRenewal (1 / 2)) (1 / 2) 1 2 (1 / 4) /
-    stemProfile 1 (tiedRenewal 0) (1 / 2) 1 2 (1 / 4) = Real.exp (-1 / 4) := by
+example : stemProfile 1 (tiedRenewal (1 / 2)) (1 / 2) 3 2 (1 / 4) /
+    stemProfile 1 (tiedRenewal 0) (1 / 2) 3 2 (1 / 4) = Real.exp (-1 / 4) := by
   rw [stem_relative]
   norm_num [tiedRenewal, min_def, max_def, abs_of_nonpos, neg_div]
 
