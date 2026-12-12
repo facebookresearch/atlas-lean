@@ -18,10 +18,6 @@ Let $P$ be a [deterministic two-register Minsky program](../../../TheoryOfComput
 
 - [Truth of the relational box](satisfies-box.md)
 
-## Expansion
-
-A good expansion checks that each chain marker singles out its chain world, then verifies the configuration-world characterization and the selector assertions under arbitrary valuations of $p_1,p_2$. The assertions here concern the designated frame, not arbitrary frames.
-
 ## Sources
 
-- F. Wolter and M. Zakharyaschev, “Undecidability of the unification and admissibility problems for modal and description logics,” *ACM Transactions on Computational Logic* 9(4), article 25, 2008, [doi:10.1145/1380572.1380574](https://doi.org/10.1145/1380572.1380574); read as the [authors' accepted manuscript, March 2007, 19 pp.](https://titan.dcs.bbk.ac.uk/~michael/uni0.pdf). Locators refer to that manuscript: §2, pp. 5–6, the frame and the paragraphs characterizing its points and describing $\pi_1,\pi_2,\tau_1,\tau_2$; pp. 7–8 for the use of the characterization when a target point is absent.
+- F. Wolter and M. Zakharyaschev, “Undecidability of the unification and admissibility problems for modal and description logics,” *ACM Transactions on Computational Logic* 9(4), article 25, 2008, [doi:10.1145/1380572.1380574](https://doi.org/10.1145/1380572.1380574); read as the [authors' accepted manuscript, March 2007, 19 pp.](https://titan.dcs.bbk.ac.uk/~michael/uni0.pdf). Locators refer to that manuscript: §2, pp. 5–6, the frame with Fig. 1 and its defining edges, the variable-free formulas characterizing its points, the formulas $\varepsilon$, and the remark on where $\pi_1,\pi_2,\tau_1,\tau_2$ can hold, all stated there as established.
