@@ -15,30 +15,31 @@ import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 import Mathlib.Tactic.Push
 
 /-!
-# Edge colourings with as many colours as the maximum degree
+# Edge colorings with as many colors as the maximum degree
 
-Vizing's theorem colours the edges of a finite simple graph of maximum degree at most `D` with
-`D + 1` colours. This file proves the sharpening to `D` colours when the vertices of degree `D`
+Vizing's theorem colors the edges of a finite simple graph of maximum degree at most `D` with
+`D + 1` colors. This file proves the sharpening to `D` colors when the vertices of degree `D`
 are sparse.
 
 ## Main results
 
 * `fournier`: if every vertex has degree at most `D` and the vertices of degree `D` induce an
-  acyclic subgraph, then the graph has a proper edge colouring with `D` colours
+  acyclic subgraph, then the graph has a proper edge coloring with `D` colors
   (J.-C. Fournier, 1973).
-* `vizing_of_card_degree_eq_le_two`: if every vertex has degree at most `D` and at most two
-  vertices have degree `D`, then the graph has a proper edge colouring with `D` colours
+* `vizing_of_card_filter_degree_eq_le_two`: if every vertex has degree at most `D` and at most two
+  vertices have degree `D`, then the graph has a proper edge coloring with `D` colors
   (V. G. Vizing, 1965). This is the second part of Theorem 4.5 in D. Y. Kang, T. Kelly,
   D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*,
   Ann. of Math. 198 (2023), 537–618.
 
 ## Implementation notes
 
-Both results follow from the extension lemma `efk_main` of Ehrenfeucht, Faber and Kierstead
-proved in `MathlibExt.Combinatorics.SimpleGraph.Vizing`: remove the edges at a vertex `x` of
-positive degree that has at most one neighbour of degree `D`, colour the rest by induction on the
-number of edges, and extend the colouring. When some vertex has degree `D`, a vertex `x` of
-degree `D` with at most one neighbour of degree `D` exists because a finite nonempty acyclic graph
+Both results follow from the extension lemma
+`exists_isProperSym2Coloring_of_deleteIncidenceSet` of Ehrenfeucht, Faber and Kierstead, proved
+in `MathlibExt.Combinatorics.SimpleGraph.Vizing`: remove the edges at a vertex `x` of positive
+degree that has at most one neighbor of degree `D`, color the rest by induction on the number of
+edges, and extend the coloring. When some vertex has degree `D`, a vertex `x` of degree `D` with
+at most one neighbor of degree `D` exists because a finite nonempty acyclic graph
 has a vertex of degree at most one.
 -/
 
@@ -49,7 +50,7 @@ namespace MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted
 /-- **Acyclic graphs have a vertex of degree at most one.** Let $\Gamma$ be an acyclic simple
 graph on a finite nonempty vertex set $W$. Then some vertex $x \in W$ satisfies
 $\deg_\Gamma(x) \le 1$. -/
-theorem exists_degree_le_one_of_isAcyclic {W : Type*} [Fintype W] [Nonempty W]
+private theorem exists_degree_le_one_of_isAcyclic {W : Type*} [Fintype W] [Nonempty W]
     {Γ : _root_.SimpleGraph W} [DecidableRel Γ.Adj] (h : Γ.IsAcyclic) :
     ∃ x, Γ.degree x ≤ 1 := by
   classical
@@ -65,7 +66,7 @@ theorem exists_degree_le_one_of_isAcyclic {W : Type*} [Fintype W] [Nonempty W]
     rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
   omega
 
-/-- The inductive core of `fournier`, for `k + 1` colours and colourings of unordered pairs:
+/-- The inductive core of `fournier`, for `k + 1` colors and colorings of unordered pairs:
 strong induction on the number of edges. -/
 private theorem exists_isProperSym2Coloring_of_isAcyclic {V : Type*} [Fintype V] (k : ℕ) :
     ∀ n : ℕ, ∀ (G : _root_.SimpleGraph V) [DecidableRel G.Adj], G.edgeFinset.card = n →
@@ -132,8 +133,10 @@ private theorem exists_isProperSym2Coloring_of_isAcyclic {V : Type*} [Fintype V]
           have h := congrArg Subtype.val hab
           exact Subtype.ext h
       obtain ⟨c0, hc0⟩ := ih _ hcard0 (G.deleteIncidenceSet x) rfl hdeg0 hacyc0
-      exact efk_main (k + 1) (Fin (k + 1)) (Fintype.card_fin _) x ⟨c0, hc0⟩ (hdeg x)
-        (fun u _ => hdeg u) huniq
+      exact exists_isProperSym2Coloring_of_deleteIncidenceSet (K := Fin (k + 1)) x ⟨c0, hc0⟩
+        (by rw [Fintype.card_fin]; exact hdeg x)
+        (fun u _ => by rw [Fintype.card_fin]; exact hdeg u)
+        (by simpa only [Fintype.card_fin] using huniq)
 
 /--
 **Fournier's theorem.** Let $G$ be a simple graph on a finite vertex set $V$ and let
@@ -141,6 +144,9 @@ $D \in \mathbb{N}$ satisfy $\Delta(G) \le D$. If the subgraph of $G$ induced on 
 degree exactly $D$ is acyclic, then $G$ has a proper edge coloring with $D$ colors: there is an
 assignment of colors from $\{0, 1, \dots, D - 1\}$ to the edges of $G$ such that any two distinct
 edges sharing a vertex receive different colors.
+
+Fournier states the case $\Delta(G) = D$; the case $\Delta(G) < D$, where no vertex has degree
+$D$, is derived here.
 
 Source: J.-C. Fournier, *Colorations des arêtes d'un graphe*, Cahiers du CERO 15 (1973),
 311–314.
@@ -177,7 +183,7 @@ D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 1
 
 Source: V. G. Vizing, *The chromatic class of a multigraph*, Cybernetics 1 (1965), no. 3, 32–41.
 -/
-theorem vizing_of_card_degree_eq_le_two :
+theorem vizing_of_card_filter_degree_eq_le_two :
     ∀ {V : Type*} (G : _root_.SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (D : ℕ),
       G.maxDegree ≤ D → (Finset.univ.filter fun v => G.degree v = D).card ≤ 2 →
       ∃ C : G.EdgeLabeling (Fin D), IsProperEdgeColoring C := by
