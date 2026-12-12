@@ -1,3 +1,4 @@
 # Same Real Piece
 
-Points outside the breakpoint set lie in the same interval when all comparisons agree.
+For a finite set `B` of reals and reals `x`, `y`, `SameRealPiece B x y` holds when
+`x < b ↔ y < b` for every `b ∈ B`.

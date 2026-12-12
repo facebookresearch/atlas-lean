@@ -34,7 +34,10 @@ def infinity : RealProjectiveLine :=
     have := congrFun h 0
     simp at this)
 
-/-- The PSL action, using an SL representative and the inclusion of coefficients into ℝ. -/
+/-- For a subring `A` of `ℝ`, a matrix `m ∈ SL(2, A)` and a point `p` of the real projective
+line `ℙ(ℝ²)`, `projectiveMap A m p` is the image of `p` under `m` read in `SL(2, ℝ)` through the
+inclusion `A → ℝ`: its class in `PSL(2, ℝ)` acts on homogeneous coordinates by
+$[v] \mapsto [m v]$. -/
 def projectiveMap (A : Subring ℝ) (m : Matrix.SpecialLinearGroup (Fin 2) A)
     (p : RealProjectiveLine) : RealProjectiveLine :=
   (Matrix.SpecialLinearGroup.map A.subtype m :
@@ -49,7 +52,11 @@ def hyperbolicFixedPoints (A : Subring ℝ) : Set RealProjectiveLine :=
 
 def detPair (v w : Fin 2 → ℝ) : ℝ := v 0 * w 1 - v 1 * w 0
 
-/-- The positive cyclic order on ℝ ∪ {∞}, expressed in homogeneous coordinates. -/
+/-- For points `x`, `y`, `z` of the real projective line `ℙ(ℝ²)` with chosen representatives
+$\hat x$, $\hat y$, $\hat z \in \mathbb{R}^2 \setminus \{0\}$ (`x.rep`, `y.rep`, `z.rep`),
+`PositivelyOrdered x y z` holds when
+$0 < \det(\hat x, \hat y)\,\det(\hat y, \hat z)\,\det(\hat z, \hat x)$, where
+$\det(v, w) = v_0 w_1 - v_1 w_0$. -/
 def PositivelyOrdered (x y z : RealProjectiveLine) : Prop :=
   0 < detPair x.rep y.rep * detPair y.rep z.rep * detPair z.rep x.rep
 
@@ -59,7 +66,12 @@ def PreservesOrientation (g : RealProjectiveLine ≃ₜ RealProjectiveLine) : Pr
 def closedArc (a b : RealProjectiveLine) : Set RealProjectiveLine :=
   {x | x = a ∨ x = b ∨ PositivelyOrdered a x b}
 
-/-- Closed arcs cover the circle and have disjoint open interiors. A global piece is allowed. -/
+/-- For a subring `A` of `ℝ`, a homeomorphism `g` of the real projective line is projectively
+piecewise over `A` when either `g = projectiveMap A m` on the whole line for some `m ∈ SL(2, A)`,
+or there are `n` and points `a i ≠ b i` for `i < n`, all in `hyperbolicFixedPoints A`, such that
+the closed arcs `{x | x = a i ∨ x = b i ∨ PositivelyOrdered (a i) x (b i)}` cover the line, no
+point lies in the open arcs `{x | PositivelyOrdered (a i) x (b i)}` of two different indices, and
+on each closed arc `g` agrees with `projectiveMap A m` for some `m ∈ SL(2, A)`. -/
 def ProjectivelyPiecewise (A : Subring ℝ)
     (g : RealProjectiveLine ≃ₜ RealProjectiveLine) : Prop :=
   (∃ m : Matrix.SpecialLinearGroup (Fin 2) A, ∀ x, g x = projectiveMap A m x) ∨
@@ -71,11 +83,16 @@ def ProjectivelyPiecewise (A : Subring ℝ)
     (∀ i, ∃ m : Matrix.SpecialLinearGroup (Fin 2) A,
       ∀ x ∈ closedArc (a i) (b i), g x = projectiveMap A m x)
 
-/-- Points outside the breakpoint set lie in the same interval when all comparisons agree. -/
+/-- For a finite set `B` of reals and reals `x`, `y`, `SameRealPiece B x y` holds when
+`x < b ↔ y < b` for every `b ∈ B`. -/
 def SameRealPiece (B : Finset ℝ) (x y : ℝ) : Prop :=
   ∀ b ∈ B, (x < b ↔ y < b)
 
-/-- Equality on the open pieces extends to their endpoints by continuity. -/
+/-- For a subring `A` of `ℝ`, a homeomorphism `h` of `ℝ` is real-piecewise over `A` when there is a
+finite set `B` of reals such that `finitePoint b ∈ hyperbolicFixedPoints A` for every `b ∈ B`,
+where `finitePoint t` is the point $[t : 1]$ of the real projective line, and for every `x ∉ B`
+there is `m ∈ SL(2, A)` with `finitePoint (h y) = projectiveMap A m (finitePoint y)` for every
+`y ∉ B` such that `SameRealPiece B x y`. -/
 def RealPiecewise (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
   ∃ B : Finset ℝ,
     (∀ b ∈ B, finitePoint b ∈ hyperbolicFixedPoints A) ∧
@@ -83,7 +100,11 @@ def RealPiecewise (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
       ∀ y, y ∉ B → SameRealPiece B x y →
         finitePoint (h y) = projectiveMap A m (finitePoint y)
 
-/-- If infinity is not an allowed breakpoint, a single formula must work on both tails. -/
+/-- For a subring `A` of `ℝ` and a homeomorphism `h` of `ℝ`, `CompatibleAtInfinity A h` holds when,
+if the point $[1 : 0]$ of the real projective line is not in `hyperbolicFixedPoints A`, there are
+`m ∈ SL(2, A)` and `R > 0` with `finitePoint (h t) = projectiveMap A m (finitePoint t)` for every
+real `t` with `R < |t|`, where `finitePoint t` is the point $[t : 1]$. It holds for every `h` when
+$[1 : 0] \in$ `hyperbolicFixedPoints A`. -/
 def CompatibleAtInfinity (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
   infinity ∉ hyperbolicFixedPoints A →
     ∃ (m : Matrix.SpecialLinearGroup (Fin 2) A) (R : ℝ), 0 < R ∧
@@ -99,12 +120,25 @@ instance projectiveHomeomorphAction :
     MulAction (RealProjectiveLine ≃ₜ RealProjectiveLine) RealProjectiveLine :=
   MulAction.compHom RealProjectiveLine homeomorphToPerm
 
-/-- The infinity stabilizer inside G, viewed as a subgroup of projective homeomorphisms. -/
+/-- For a subgroup `G` of the homeomorphisms of the real projective line, `infinityStabilizer G`
+is the subgroup of the elements `g ∈ G` with `g [1 : 0] = [1 : 0]`: the intersection of `G` with the
+stabilizer of the point $[1 : 0]$ for the action of homeomorphisms by evaluation. -/
 def infinityStabilizer (G : Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine)) :
     Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine) :=
   G ⊓ MulAction.stabilizer (RealProjectiveLine ≃ₜ RealProjectiveLine) infinity
 
-/-- The defining groups, together with their identification by restriction to the real chart. -/
+/-- For each subring `A` of `ℝ`, a subgroup `G A` of the homeomorphisms of the real projective line
+and a subgroup `H A` of the homeomorphisms of `ℝ`, such that:
+
+* `g ∈ G A` exactly when `g` preserves orientation (`PositivelyOrdered x y z` implies
+  `PositivelyOrdered (g x) (g y) (g z)` for all `x`, `y`, `z`) and `ProjectivelyPiecewise A g`;
+* `h ∈ H A` exactly when `h` is strictly increasing, `RealPiecewise A h` and
+  `CompatibleAtInfinity A h`;
+* `restriction A` is a group isomorphism from `infinityStabilizer (G A)` onto `H A` with
+  `finitePoint (restriction A g t) = g (finitePoint t)` for every `g` and every real `t`, where
+  `finitePoint t` is the point $[t : 1]$;
+* `h ∈ H ⊤`, for the subring `ℝ` itself, exactly when `h` is strictly increasing and
+  `RealPiecewise ⊤ h`. -/
 structure MonodGroups where
   G : Subring ℝ → Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine)
   mem_G : ∀ (A : Subring ℝ) (g : RealProjectiveLine ≃ₜ RealProjectiveLine),
