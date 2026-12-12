@@ -6,6 +6,8 @@ A *configuration* of $\mathcal{M}$ is a triple $C = (q, i_1, i_2) \in Q \times \
 
 **Theorem.** The non-halting problem for deterministic two-counter machines is undecidable and in fact not recursively enumerable: no algorithm accepts exactly the deterministic two-counter machines whose computation is infinite.
 
+The halting problem is recursively enumerable, by simulating the machine; so if the non-halting problem were recursively enumerable, halting would be decidable, contradicting the undecidability of halting for two-counter machines.
+
 ## Depends on
 
 - [Recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
