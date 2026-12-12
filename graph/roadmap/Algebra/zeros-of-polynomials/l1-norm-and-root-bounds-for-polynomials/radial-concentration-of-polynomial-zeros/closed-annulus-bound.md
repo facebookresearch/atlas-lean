@@ -28,7 +28,7 @@ $$
 ## Proof depends on
 
 - [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/jensen-formula.md) on the unit disk relates the mean logarithmic modulus to the roots inside it, with roots on the unit circle contributing zero to the root sum.
-- The proof of (7) bounds $|P|$ on the unit circle by the sum of the coefficient moduli and uses $-\log(1-\rho)\ge\rho$ to count roots of modulus strictly less than $1-\rho$.
+- The proof of (7) bounds $|P|$ on the unit circle by the sum of the coefficient moduli, and the [Linear upper bound for $\log(1 - x)$](../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-le-neg.md), applied at $x=\rho$, gives $-\log(1-\rho)\ge\rho$ for the count of roots with $|z|<1-\rho$.
 - For (8) the reversed polynomial $z^N P(1/z)$ exchanges the endpoint coefficients and replaces each nonzero root by its reciprocal with the same multiplicity; (9) combines the two strict outside counts.
 
 ## Expansion
