@@ -102,8 +102,11 @@ theorem selected_eq_true_iff (θ : ℝ) (j : ι) :
     D.selected θ j = true ↔ (D.ratio j - θ) ^ 2 / (D.se j : ℝ) ^ 2 <
       D.ratio j ^ 2 / ((D.dispersion : ℝ) ^ 2 + (D.se j : ℝ) ^ 2) +
         log (((D.dispersion : ℝ) ^ 2 + (D.se j : ℝ) ^ 2) / (D.se j : ℝ) ^ 2) := by
-  simpa [selected, validDensity, invalidDensity] using gaussianPDFReal_lt_iff_standardized_sq
-    θ 0 (D.ratio j) (pow_pos (D.se_pos j) 2) (D.invalid_var_pos j)
+  unfold selected
+  rw [decide_eq_true_eq]
+  simpa only [validDensity, invalidDensity, sub_zero, NNReal.coe_add, NNReal.coe_pow] using
+    gaussianPDFReal_lt_iff_standardized_sq
+      θ 0 (D.ratio j) (pow_pos (D.se_pos j) 2) (D.invalid_var_pos j)
 
 private theorem selected_at_ratio (j : ι) : D.invalidDensity j < D.validDensity (D.ratio j) j := by
   have hs : 0 < (D.se j : ℝ) := D.se_pos j
@@ -142,7 +145,8 @@ private theorem likelihood_pos (θ : ℝ) (z : ι → Bool) : 0 < D.likelihood �
  errors and dispersion, the assigned likelihood is at most the product profile.
 
 Sources: Burgess et al. (2020), Methods, maximization following Eq. (8). -/
-theorem likelihood_le_profile (θ : ℝ) (z : ι → Bool) : D.likelihood θ z ≤ D.profileLikelihood θ := by
+theorem likelihood_le_profile (θ : ℝ) (z : ι → Bool) :
+    D.likelihood θ z ≤ D.profileLikelihood θ := by
   apply Finset.prod_le_prod₀
   · intro j _
     split <;> first | exact (D.valid_pos _ _).le | exact (D.invalid_pos _).le
@@ -194,7 +198,8 @@ theorem likelihood_eq_profile_iff (θ : ℝ) (z : ι → Bool) :
 
 Sources: derived from Burgess et al. (2020), Methods, Eqs. (7)–(8). -/
 theorem log_profileLikelihood (θ : ℝ) :
-    log (D.profileLikelihood θ) = ∑ j, max (log (D.validDensity θ j)) (log (D.invalidDensity j)) := by
+    log (D.profileLikelihood θ) =
+      ∑ j, max (log (D.validDensity θ j)) (log (D.invalidDensity j)) := by
   unfold profileLikelihood
   rw [log_prod fun j _ => ((D.valid_pos θ j).trans_le (le_max_left _ _)).ne']
   apply Finset.sum_congr rfl
@@ -203,6 +208,7 @@ theorem log_profileLikelihood (θ : ℝ) :
   · rw [max_eq_right h, max_eq_right (log_le_log (D.valid_pos θ j) h)]
   · rw [max_eq_left h, max_eq_left (log_le_log (D.invalid_pos j) h)]
 
+omit [Fintype ι] in
 private theorem validDensity_le_of_sq_le {a b : ℝ} (j : ι)
     (h : (D.ratio j - b) ^ 2 ≤ (D.ratio j - a) ^ 2) : D.validDensity a j ≤ D.validDensity b j := by
   unfold validDensity gaussianPDFReal
@@ -244,7 +250,12 @@ theorem continuous_profileLikelihood : Continuous D.profileLikelihood := by
   unfold profileLikelihood validDensity gaussianPDFReal
   fun_prop
 
-private noncomputable def fit (z : ι → Bool) : ℝ :=
+/-- For a binary assignment on finitely many variants with positive standard errors, the fitted
+ effect is the inverse-variance weighted mean of the valid ratios: regress their ratios on one,
+ with zero regressor and response on invalid variants. An empty selection returns zero.
+
+Sources: derived from Burgess et al. (2020), Methods, Eqs. (3)–(5), (7)–(8). -/
+noncomputable def assignedIVW (z : ι → Bool) : ℝ :=
   ivw (fun j => if z j then 1 else 0) (fun j => if z j then D.ratio j else 0) (fun j => D.se j)
 
 private theorem log_likelihood_decomposition (z : ι → Bool) (θ : ℝ) :
@@ -259,10 +270,11 @@ private theorem log_likelihood_decomposition (z : ι → Bool) (θ : ℝ) :
     cases h : z j with
     | false => simp [h]
     | true =>
-      simp only [h, Bool.true_eq, ↓reduceIte, mul_one]
+      simp only [h, ↓reduceIte, mul_one]
       have hs := pow_pos (D.se_pos j) 2
       have e := two_mul_log_gaussianPDFReal_sub θ (D.ratio j) (D.ratio j) hs hs
-      have hne : ((D.se j : ℝ) ^ 2) ≠ 0 := pow_ne_zero _ (show (D.se j : ℝ) ≠ 0 from (D.se_pos j).ne')
+      have hpos : 0 < (D.se j : ℝ) := D.se_pos j
+      have hne := (sq_pos_of_pos hpos).ne'
       simp only [NNReal.coe_pow, div_self hne, log_one, sub_self, zero_pow (by decide : 2 ≠ 0),
         zero_div, add_zero, zero_sub] at e
       unfold validDensity
@@ -270,7 +282,8 @@ private theorem log_likelihood_decomposition (z : ι → Bool) (θ : ℝ) :
   · intro j _
     split <;> first | exact (D.valid_pos _ _).ne' | exact (D.invalid_pos _).ne'
 
-private theorem likelihood_le_fit (θ : ℝ) (z : ι → Bool) : D.likelihood θ z ≤ D.likelihood (D.fit z) z := by
+private theorem likelihood_le_fit (θ : ℝ) (z : ι → Bool) :
+    D.likelihood θ z ≤ D.likelihood (D.assignedIVW z) z := by
   apply (log_le_log_iff (D.likelihood_pos _ _) (D.likelihood_pos _ _)).mp
   rw [D.log_likelihood_decomposition, D.log_likelihood_decomposition]
   exact sub_le_sub_left (div_le_div_of_nonneg_right (ivw_le_weightedSSR _ _ _ θ) (by norm_num)) _
@@ -282,7 +295,7 @@ private theorem likelihood_le_fit (θ : ℝ) (z : ι → Bool) : D.likelihood θ
 Sources: derived from Burgess et al. (2020), Methods, Eqs. (3), (5), (7)–(8). -/
 theorem allValid_le_ivw (θ : ℝ) : D.likelihood θ (fun _ => true) ≤
     D.likelihood (ivw (fun _ => 1) D.ratio (fun j => D.se j)) (fun _ => true) := by
-  simpa [fit] using D.likelihood_le_fit θ (fun _ => true)
+  simpa [assignedIVW] using D.likelihood_le_fit θ (fun _ => true)
 
 /-- For finite data with fixed positive standard errors and dispersion, the contamination mixture
  estimates are all real `θ` maximizing the profile over the entire real line; ties are retained.
@@ -298,12 +311,12 @@ Sources: derived from Burgess et al. (2020), Methods, Eqs. (3), (5)–(8). -/
 theorem estimates_nonempty : D.estimates.Nonempty := by
   classical
   obtain ⟨z, _, hz⟩ := (Finset.univ : Finset (ι → Bool)).exists_max_image
-    (fun z => D.likelihood (D.fit z) z) Finset.univ_nonempty
-  refine ⟨D.fit z, fun t => ?_⟩
+    (fun z => D.likelihood (D.assignedIVW z) z) Finset.univ_nonempty
+  refine ⟨D.assignedIVW z, fun t => ?_⟩
   calc D.profileLikelihood t = D.likelihood t (D.selected t) := (D.likelihood_selected t).symm
-    _ ≤ D.likelihood (D.fit (D.selected t)) (D.selected t) := D.likelihood_le_fit _ _
-    _ ≤ D.likelihood (D.fit z) z := hz _ (Finset.mem_univ _)
-    _ ≤ D.profileLikelihood (D.fit z) := D.likelihood_le_profile _ _
+    _ ≤ D.likelihood (D.assignedIVW (D.selected t)) (D.selected t) := D.likelihood_le_fit _ _
+    _ ≤ D.likelihood (D.assignedIVW z) z := hz _ (Finset.mem_univ _)
+    _ ≤ D.profileLikelihood (D.assignedIVW z) := D.likelihood_le_profile _ _
 
 /-- If all variants are selected at some global profile maximizer for a finite sample with
  positive standard errors and dispersion, the usual inverse-variance-weighted ratio mean is
@@ -341,7 +354,7 @@ noncomputable def adjustedConfidenceSet (m : ℝ) : Option (Set ℝ) :=
   let z := D.selected m
   let k := (Finset.univ.filter fun j => z j = true).card
   let q := weightedSSR (fun j => if z j then 1 else 0) (fun j => if z j then D.ratio j else 0)
-    (fun j => D.se j) (D.fit z)
+    (fun j => D.se j) (D.assignedIVW z)
   if 2 ≤ k then some (D.confidenceSet m (sqrt (q / (k - 1 : ℝ)))) else none
 
 end ContaminationMixture
