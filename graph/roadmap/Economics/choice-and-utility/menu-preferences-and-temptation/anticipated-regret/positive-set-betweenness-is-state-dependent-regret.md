@@ -30,6 +30,6 @@ None beyond the statement prerequisites. For "if", take $v = \sum_i \alpha_i u_i
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>.
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>. (not read; unverified)
     - Locations: Section 4.3 (the no-uncertainty representation as quoted from Dekel, Lipman and Rustichini; Axiom 8; Definition 5; Theorem 7 and its proof).
     - The page assumes $|Z| \ge 2$ and that some two menus are not indifferent.

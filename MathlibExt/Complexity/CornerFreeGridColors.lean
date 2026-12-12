@@ -118,11 +118,10 @@ a common positive distance right or up to obtain the other two points.
 In particular a grid coloring that avoids such corners, as needed for the three-party
 exact-sum problem, cannot use only $c$ colors at that side length.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Theorem 4.7, pp. 58–59 (states
-$C_n\ge\Omega(\log\log n/\log\log\log n)$, by a rainbow-corner induction for more than three
-colors). The explicit recurrence, the threshold $N_{c+1}$ and the cases $c\le 3$ are proved here. -/
+The result is proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+ch. 4, Thm. 4.7, pp. 58–59. -/
 theorem corner_free_grid_colors {c N : ℕ} (z : Fin N → Fin N → Fin c)
     (large : (Nat.rec 1 (fun r n => (1 + n * n * n ^ r * c ^ r * c) * n) (c + 1)) ≤ N) :
     ∃ x y d : ℕ, 0 < d ∧ ∃ (hx : x+d < N) (hy : y+d < N),

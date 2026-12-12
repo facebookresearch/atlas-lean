@@ -18,4 +18,4 @@ Mathlib's [`Equiv.Perm.mclosure_swap_castSucc_succ`](https://github.com/leanprov
 
 ## Sources
 
-- Keith Conrad, *Generating sets*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/genset.pdf> (PDF dated 9 October 2026), Theorem 2.3 and its proof, p. 3.
+- Keith Conrad, *Generating sets*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/genset.pdf>, Theorem 2.3 and its proof, p. 3.

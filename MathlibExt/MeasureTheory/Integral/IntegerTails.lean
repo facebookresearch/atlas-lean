@@ -18,8 +18,9 @@ import MathlibExt.Probability.Statistics.WaldInequalities
 # Integer superlevel sets and integrability
 
 Counting the positive integer thresholds reached by a finite height gives its floor.
-Consequently the integer tail series measures the integral up to the contribution of the
-fractional part. The thresholds include their endpoints.
+For a nonnegative measurable function, the sum of the masses of its positive integer
+superlevel sets is at most its integral. The integral is at most this sum plus the total mass
+of the space. Each threshold includes its endpoint.
 -/
 
 public section
@@ -47,11 +48,11 @@ For a measurable $f:X\to[0,\infty)$, put $T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
 Then $T\le\int f\,d\mu\le T+\mu(X)$ as extended nonnegative numbers. The upper bound
 accounts for the part of each value left after rounding down.
 
-Source: The integrability criterion is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §8.3, Exercise 8.6, p. 75, https://bass.math.uconn.edu/. The hint
-on p. 431 bounds the integral by summing over unit-height bands. The two-sided extended-real
-estimate for arbitrary measures is derived here using the existing ATLAS tail-sum theorem for
-extended natural numbers. -/
+Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.6,
+p. 75, https://bass.math.uconn.edu/, asks for the integrability criterion for a finite measure.
+The hint on p. 431 compares the integral and the tail series using unit-height bands. The bounds
+above, for arbitrary measures, are derived here from the ATLAS tail-sum theorem for extended
+natural numbers. -/
 theorem integer_tail_sum_integral_bounds {f : X → ℝ≥0} (hf : Measurable f) :
     let T := ∑' n : ℕ, μ {x | ((n + 1 : ℕ) : ℝ≥0) ≤ f x}
     T ≤ (∫⁻ x, f x ∂μ) ∧ (∫⁻ x, f x ∂μ) ≤ T + μ univ := by
