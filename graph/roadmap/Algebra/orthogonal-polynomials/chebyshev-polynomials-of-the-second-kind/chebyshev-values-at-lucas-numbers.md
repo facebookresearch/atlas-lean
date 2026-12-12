@@ -24,6 +24,7 @@ $$
 
 - [Binet formula for generalized Fibonacci sequences](../../../NumberTheory/linear-recurrences/second-order-sequences/horadam-and-generalized-fibonacci-sequences/generalized-fibonacci-binet.md), with recurrence coefficient $1$ and initial pair $(0,1)$, for $F_r$ at nonnegative indices.
 - [Binet's formula for the Lucas numbers](../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/cb-lucas-binet.md), for the sum of the powers of the same two roots at nonnegative indices.
+- [Product of the roots of $T^2 - XT - 1$](../../../NumberTheory/linear-recurrences/fibonacci-polynomials/binet-formulas-for-fibonacci-and-lucas-polynomia/root-mul-other.md), specialized at $X=1$: the Fibonacci Binet roots have product $-1$, so their $p$th powers have product $(-1)^p$.
 - [Binet formula for second-order linear recurrences](../../../NumberTheory/linear-recurrences/recurrence-theory/binet-closed-form-second-order.md), applied to $U_n(z)$ with characteristic polynomial $t^2-2zt+1$.
 
 ## Expansion
