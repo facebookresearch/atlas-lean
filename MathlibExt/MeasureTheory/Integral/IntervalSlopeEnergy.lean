@@ -60,11 +60,8 @@ $[a_i,b_i]$, with $|f'|^p$ Lebesgue integrable on their union of half-open inter
 The terms $h_i|(f(b_i)-f(a_i))/h_i|^p$ form a summable family. Their sum is at most the
 integral of $|f'|^p$ on that union; no bound on the lengths or separation is required.
 
-Source: derived here. The unit-grid question is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.31, p. 160,
-https://bass.math.uconn.edu/. The hint on pp. 445–446 applies Jensen or Hölder on each
-unit interval and sums the resulting bounds. Nonuniform disjoint intervals and the
-restriction to their union are treated here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.31, p. 160, hint pp. 445–446. -/
 theorem summable_disjoint_interval_slope_energy {ι : Type*} [Countable ι] {a b : ι → ℝ}
     {p : ℝ} (hp : 1 ≤ p) (hab : ∀ i, a i < b i)
     (hd : Pairwise (fun i j ↦ Disjoint (Ioc (a i) (b i)) (Ioc (a j) (b j)))) {f : ℝ → ℝ}
@@ -87,10 +84,8 @@ Let $1\le p<\infty$. If $f:\mathbb R\to\mathbb R$ is absolutely continuous on ev
 closed interval and its derivative lies in $L^p(\mathbb R)$, then the sum over integers $n$
 of $|f(n+1)-f(n)|^p$ is finite. It is bounded by the integral of $|f'|^p$ on the real line.
 
-Source: summability is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §15.5, Exercise 15.31, p. 160, https://bass.math.uconn.edu/.
-The hint on pp. 445–446 gives the unit-interval derivative estimate and sums it over the
-integer grid. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.31, p. 160, hint pp. 445–446. -/
 theorem summable_integer_increments_of_memLp_deriv {p : ℝ} (hp : 1 ≤ p) {f : ℝ → ℝ}
     (hf : ∀ a b : ℝ, a ≤ b → AbsolutelyContinuousOnInterval f a b)
     (hg : MemLp (deriv f) (ENNReal.ofReal p)) :
