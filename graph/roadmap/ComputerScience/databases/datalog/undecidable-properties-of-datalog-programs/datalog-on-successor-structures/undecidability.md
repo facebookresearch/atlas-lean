@@ -6,13 +6,12 @@ Fix any infinite successor structure $\mathcal B=(B,S^{\mathcal B},N^{\mathcal B
 
 - [Successor structures](successor-structures.md)
 - [Datalog nonemptiness over a fixed structure](fixed-structure-nonemptiness.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Acceptance and decidability for a machine with a right-infinite tape](right-infinite-tape-acceptance.md)
 
 ## Proof depends on
 
 - [Simulating machine acceptance on an infinite successor structure](machine-acceptance-simulation.md)
-- [The halting problem for single-tape machines is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Acceptance on a right-infinite tape is undecidable](right-infinite-tape-acceptance-is-undecidable.md)
 
 ## Sources
 

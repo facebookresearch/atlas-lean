@@ -11,6 +11,8 @@ An infinite chain with its immediate-successor relation and a unary predicate fo
 ## From a successor chain to undecidability
 
 - [Successor structures](successor-structures.md)
+- [Acceptance by a machine with a right-infinite tape](right-infinite-tape-acceptance.md)
+- [Acceptance on a right-infinite tape is undecidable](right-infinite-tape-acceptance-is-undecidable.md)
 - [Simulating machine acceptance on an infinite successor structure](machine-acceptance-simulation.md)
 - [Datalog nonemptiness on an infinite successor structure is undecidable](undecidability.md)
 
