@@ -16,5 +16,6 @@ open PhylogeneticNetwork
 example : fiveLeafNetwork.Adj 7 9 ∧ fiveLeafNetwork.Adj 8 9 ∧
     degrees fiveLeafNetwork 7 = (2, 1) ∧ degrees fiveLeafNetwork 9 = (2, 1) := by decide
 
-example : Nat.card ((Equiv.Perm (Fin 5)) ⧸ Equiv.Perm.inducedOn fiveLeafNetwork.Adj fiveLeaves) = 15 :=
+example : Nat.card ((Equiv.Perm (Fin 5)) ⧸
+    Equiv.Perm.inducedOn fiveLeafNetwork.Adj fiveLeaves) = 15 :=
   fiveLeaf_labelling_counterexample.2.2.2.2.1

@@ -129,4 +129,78 @@ theorem count_mul_pow_eq_skeleton_sum (normalOnly : Bool) (k n : ℕ) :
   simpa only [h, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul,
     Fintype.card_eq_nat_card] using eqc
 
+private theorem adj_of_induced_id {V : Type*} (G : Digraph V) (p : Equiv.Perm V)
+    (hp : p ∈ Equiv.Perm.inducedOn G.Adj id) : ∀ a b, G.Adj (p a) (p b) ↔ G.Adj a b := by
+  obtain ⟨g, hg, hi⟩ := hp
+  have e : g = p := Equiv.ext hi
+  exact e ▸ hg
+
+private theorem restrict_injective {V : Type*} [Fintype V] (G : Digraph V) [DecidableRel G.Adj]
+    (hD : G.IsAcyclic) (hT : TreeChild G) (p q : Equiv.Perm V)
+    (hp : ∀ a b, G.Adj (p a) (p b) ↔ G.Adj a b) (hq : ∀ a b, G.Adj (q a) (q b) ↔ G.Adj a b)
+    (hl : ∀ v ∈ G.leaves, p v = q v) : p = q := by
+  classical
+  have flipA : (Digraph.mk (flip G.Adj)).IsAcyclic := fun v h => hD v (Relation.transGen_swap.1 h)
+  apply Equiv.ext
+  intro v
+  induction v using (Digraph.isAcyclic_iff_wellFounded.mp flipA).induction with
+  | h v ih =>
+    by_cases hv : ∃ w, G.Adj v w
+    · obtain ⟨w, hvw, hw⟩ := hT v hv
+      obtain ⟨_, _, unique⟩ := Finset.card_eq_one_iff_existsUnique.mp hw
+      have eqw : p w = q w := ih w hvw
+      have e : G.Adj (p.symm (q v)) w := by
+        apply (hp _ _).mp
+        rw [p.apply_symm_apply, eqw]
+        exact (hq _ _).mpr hvw
+      have z := (unique v (Digraph.mem_parentsOf.mpr hvw)).trans
+        (unique _ (Digraph.mem_parentsOf.mpr e)).symm
+      simpa only [Equiv.apply_symm_apply] using congrArg p z
+    · exact hl v (Digraph.mem_leaves.mpr fun w h => hv ⟨w, h⟩)
+
+private def restrictToLeaves {V : Type*} [Fintype V] (G : Digraph V) [DecidableRel G.Adj]
+    (p : Equiv.Perm.inducedOn G.Adj (id : V → V)) :
+    Equiv.Perm.inducedOn G.Adj (Subtype.val : ↥G.leaves → V) := by
+  have hep := adj_of_induced_id G p.val p.property
+  have hl (v : V) : v ∈ G.leaves ↔ p.val v ∈ G.leaves := by
+    simp only [Digraph.mem_leaves]
+    constructor
+    · intro h w hw
+      obtain ⟨z, rfl⟩ := p.val.surjective w
+      exact h z ((hep _ _).1 hw)
+    · intro h w hw
+      exact h (p.val w) ((hep _ _).2 hw)
+  exact ⟨p.val.subtypeEquiv hl, p.val, hep, fun _ => rfl⟩
+
+/-- On a finite acyclic tree-child digraph with decidable adjacency, the vertex and leaf
+labelings of its fixed unlabeled shape satisfy `n! · L = ℓ! · V`, where `L` counts distinct
+leaf labelings, `V` distinct vertex labelings, `n` is the number of vertices, and `ℓ` the
+number of leaves. Both counts are cosets of the corresponding induced permutation group.
+Every nonleaf has a child with a unique parent, so an automorphism fixing all leaves fixes
+all vertices by induction from the sinks. In particular this applies to normal networks.
+
+Sources: Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81 (2021), pp. 259–260,
+https://ajc.maths.uq.edu.au/v81.p257 (vertex/leaf factorial conversion); the per-shape
+argument for finite acyclic tree-child digraphs is derived here. -/
+theorem factorial_mul_leafLabellings {V : Type*} [Fintype V] (G : Digraph V) [DecidableRel G.Adj]
+    (hD : G.IsAcyclic) (hT : TreeChild G) :
+    (Fintype.card V).factorial * Nat.card ((Equiv.Perm ↥G.leaves) ⧸
+        Equiv.Perm.inducedOn G.Adj (Subtype.val : ↥G.leaves → V)) =
+      (Fintype.card ↥G.leaves).factorial * Nat.card ((Equiv.Perm V) ⧸
+        Equiv.Perm.inducedOn G.Adj (id : V → V)) := by
+  have bij : Function.Bijective (restrictToLeaves G) := by
+    constructor
+    · intro p q h
+      apply Subtype.ext
+      apply restrict_injective G hD hT p.val q.val
+        (adj_of_induced_id G p.val p.property) (adj_of_induced_id G q.val q.property)
+      intro v hv
+      exact congrArg (fun z => ((z : Equiv.Perm ↥G.leaves) ⟨v,hv⟩).val) (congrArg Subtype.val h)
+    · rintro ⟨p, g, hg, hi⟩
+      refine ⟨⟨g, g, hg, fun _ => rfl⟩, Subtype.ext (Equiv.ext fun x => Subtype.ext (hi x))⟩
+  have e := Nat.card_congr (Equiv.ofBijective _ bij)
+  rw [← Equiv.Perm.card_labellings_mul_card_inducedOn G.Adj (id : V → V),
+    ← Equiv.Perm.card_labellings_mul_card_inducedOn G.Adj (Subtype.val : ↥G.leaves → V), e]
+  ac_rfl
+
 end PhylogeneticNetwork

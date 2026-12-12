@@ -48,7 +48,7 @@ def numeratorB (normal : Bool) (j : Fin 3) : List ℤ :=
   if normal then ![[2,-1], [0,-8,42,-28], [0,0,64,-564,1860,-1455,110]] j
   else ![[0,1], [0,0,0,8], [0,0,0,0,0,175,34]] j
 
-/-- The four-parameter table's rational part `r(n)` for `k=j+1` (`j=0,1,2`), with
+/-- The rational factor `r(x)` for `k=j+1` (`j=0,1,2`), with
 `false` for tree-child, `true` for normal. Input `x` is rational; division is totalized
 as usual in Lean. The count formulas use natural indices ≥1, so `2x-1` never vanishes.
 
@@ -93,7 +93,7 @@ private theorem lower_coeff (r : ℚ) (hr : r < 0) (n j : ℕ) :
   induction j with
   | zero => simp [lowerFactor]
   | succ j ih =>
-    have nz : r-(j : ℚ) ≠ 0 := by have := Nat.cast_nonneg (R := ℚ) j; linarith
+    have nz : r-(j : ℚ) ≠ 0 := by have := Nat.cast_nonneg (α := ℚ) j; linarith
     have h := coeff_twoBinomialPower_lower (r-j) n
     have e := (eq_div_iff nz).2 ((mul_comm _ _).trans h)
     rw [Nat.cast_add_one, ← sub_sub, e, ih, lowerFactor]
@@ -137,10 +137,12 @@ theorem coeff_fewReticulationSeries_odd (normal : Bool) (j : Fin 3) (n : ℕ)
     coeff_intNumerator_mul_twoBinomialPower, coeff_intNumerator_mul_twoBinomialPower]
   by_cases hsmall : n = 1
   · subst n
+    have linearTerm (a : ℚ) : coeff 1 (twoBinomialPower a) = -2*a := by
+      rw [twoBinomialPower, coeff_rescale, binomialSeries_coeff, Ring.choose_one_right]
+      simp [smul_eq_mul]
     fin_cases j <;> cases normal <;>
       norm_num [numeratorA, numeratorB, rationalFactor, polynomialFactor, numeratorDifferences,
-        twoBinomialPower, coeff_rescale, binomialSeries_coeff, smul_eq_mul, Nat.centralBinom,
-        Nat.choose] at *
+        linearTerm, Nat.centralBinom, Nat.choose] at *
   have hn' : (1 : ℚ) < n := by exact_mod_cast (show 1 < n by omega)
   have dpos : 2*(n:ℚ)-1 ≠ 0 := by linarith
   have dneg : 1-2*(n:ℚ) ≠ 0 := by linarith
@@ -158,11 +160,13 @@ theorem coeff_fewReticulationSeries_odd (normal : Bool) (j : Fin 3) (n : ℕ)
   have i4 := lower_coeff (-1) (by norm_num) n 4
   norm_num [lowerFactor] at h0 h1 h2 h3 h4 h5 i0 i1 i2 i3 i4
   have cz : coeff n (twoBinomialPower 0) = 0 := by
-    simp [twoBinomialPower, coeff_rescale, coeff_one, (by omega : n ≠ 0)]
+    simp [twoBinomialPower, coeff_one]
+    omega
   have co : coeff n (twoBinomialPower 1) = 0 := by
     have e : binomialSeries ℚ (1 : ℚ) = 1 + X := by
       simpa using (binomialSeries_nat (R := ℚ) (A := ℚ) 1)
-    simp [twoBinomialPower, coeff_rescale, e, coeff_one, coeff_X, hsmall, (by omega : n ≠ 0)]
+    simp [twoBinomialPower, e, coeff_one, coeff_X, hsmall]
+    omega
   fin_cases j <;> cases normal <;>
     norm_num [numeratorA, numeratorB, polynomialFactor, rationalFactor, numeratorDifferences] <;>
     simp only [h1, h2, h3, h4, h5, i1, i2, i3, i4, cplus, cz, co,
