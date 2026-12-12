@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Gamma
+public import MathlibExt.Probability.Distributions.GammaMoments
 
 /-!
 # Viral-load dose–response model of the individual reproduction number
@@ -51,22 +52,42 @@ open scoped ENNReal
 /-- The **Hill dose–response function** `P[V] = V^α / (λ^α + V^α)` of a viral load `V ≥ 0`
 (copies/mL), where `λ > 0` is the viral load that gives probability `1/2` and `α > 0` is the Hill
 coefficient that sets the slope. It is used both for contagiousness (passage of virus to the
-airway of an exposure contact) and for infectiousness (infection given airway exposure). -/
+airway of an exposure contact) and for infectiousness (infection given airway exposure). The
+definition is total, through `Real.rpow`; it is meaningful only for `λ > 0`, `α > 0` and `V ≥ 0`,
+and it takes other values (for instance `0` at `λ = 0`) that the model does not use. -/
 noncomputable def doseResponse (lam alpha V : ℝ) : ℝ :=
   V ^ alpha / (lam ^ alpha + V ^ alpha)
 
 /-- The law of the number `η` of exposure contacts of the transmitter in a step of one day: gamma
-with shape `θ / ρ` and scale `ρ` (rate `1 / ρ`), so mean `θ`, the mean daily exposure-contact
-rate, and dispersion controlled by `ρ > 0`. -/
+with shape `θ / ρ` and scale `ρ` (rate `1 / ρ`). For `θ > 0` and `ρ > 0` it is a probability
+measure with mean `θ`, the mean daily exposure-contact rate (`integral_exposureContactLaw`), and
+variance `θ ρ` (`variance_exposureContactLaw`), so `ρ` controls the dispersion. For other values
+of `θ` and `ρ` it is not a probability measure and the model does not use it. -/
 noncomputable def exposureContactLaw (theta rho : ℝ) : Measure ℝ :=
   gammaMeasure (theta / rho) (1 / rho)
+
+/-- For `θ > 0` and `ρ > 0`, the mean of the exposure-contact law is `θ`, the mean daily
+exposure-contact rate. -/
+theorem integral_exposureContactLaw {theta rho : ℝ} (htheta : 0 < theta) (hrho : 0 < rho) :
+    ∫ x, x ∂exposureContactLaw theta rho = theta := by
+  rw [exposureContactLaw, integral_id_gammaMeasure (div_pos htheta hrho) (one_div_pos.2 hrho)]
+  field_simp
+
+/-- For `θ > 0` and `ρ > 0`, the variance of the exposure-contact law is `θ ρ`. -/
+theorem variance_exposureContactLaw {theta rho : ℝ} (htheta : 0 < theta) (hrho : 0 < rho) :
+    variance id (exposureContactLaw theta rho) = theta * rho := by
+  rw [exposureContactLaw, variance_id_gammaMeasure (div_pos htheta hrho) (one_div_pos.2 hrho)]
+  field_simp
 
 /-- The law of the number `T = Ber(P) · P · η` of secondary infections in a step, for a
 dose–response probability `P ∈ [0, 1]` and an exposure-contact law `η`: with probability `1 - P`
 (one minus the infectiousness) there is no transmission (`T = 0`), and with probability `P` the
 step produces `P η` secondary infections, the exposure contacts `η` weighted by the
 contagiousness `P`, with `η` drawn from the exposure-contact law independently of the Bernoulli
-draw. The same dose–response probability `P` is the infectiousness and the contagiousness. -/
+draw. The same dose–response probability `P` is the infectiousness and the contagiousness. It is
+a probability measure only for `P ∈ [0, 1]` and a probability measure `η`
+(`isProbabilityMeasure_stepTransmissionLaw`); the model uses it for the dose–response probability
+of a nonnegative viral load. -/
 noncomputable def stepTransmissionLaw (P : ℝ) (η : Measure ℝ) : Measure ℝ :=
   ENNReal.ofReal (1 - P) • Measure.dirac 0 + ENNReal.ofReal P • η.map (fun x => P * x)
 
@@ -86,7 +107,7 @@ noncomputable def individualReproductionLaw (lam alpha theta rho : ℝ) (V : Fin
       stepTransmissionLaw (doseResponse lam alpha (V d)) (exposureContactLaw theta rho)).map
     fun t => ∑ d, t d
 
-/-- The dose–response probability is nonnegative for a nonnegative viral load. -/
+/-- For `λ > 0` and a viral load `V ≥ 0`, the dose–response probability is nonnegative. -/
 theorem doseResponse_nonneg {lam alpha V : ℝ} (hlam : 0 < lam) (hV : 0 ≤ V) :
     0 ≤ doseResponse lam alpha V := by
   unfold doseResponse
@@ -94,7 +115,7 @@ theorem doseResponse_nonneg {lam alpha V : ℝ} (hlam : 0 < lam) (hV : 0 ≤ V) 
   have h2 : 0 < lam ^ alpha := rpow_pos_of_pos hlam alpha
   positivity
 
-/-- The dose–response probability is at most `1`. -/
+/-- For `λ > 0` and a viral load `V ≥ 0`, the dose–response probability is at most `1`. -/
 theorem doseResponse_le_one {lam alpha V : ℝ} (hlam : 0 < lam) (hV : 0 ≤ V) :
     doseResponse lam alpha V ≤ 1 := by
   unfold doseResponse
@@ -103,7 +124,8 @@ theorem doseResponse_le_one {lam alpha V : ℝ} (hlam : 0 < lam) (hV : 0 ≤ V) 
   rw [div_le_one (by positivity)]
   linarith
 
-/-- The viral load `λ` gives dose–response probability `1/2`. -/
+/-- For `λ > 0` and every Hill coefficient `α`, the viral load `λ` gives dose–response
+probability `1/2`. -/
 theorem doseResponse_self {lam alpha : ℝ} (hlam : 0 < lam) :
     doseResponse lam alpha lam = 1 / 2 := by
   unfold doseResponse
@@ -116,17 +138,13 @@ law of the secondary infections in a step is a probability measure. -/
 theorem isProbabilityMeasure_stepTransmissionLaw {P : ℝ} (hP₀ : 0 ≤ P) (hP₁ : P ≤ 1)
     (η : Measure ℝ) [IsProbabilityMeasure η] : IsProbabilityMeasure (stepTransmissionLaw P η) := by
   refine ⟨?_⟩
-  have hmap : (η.map (fun x => P * x)) Set.univ = 1 := by
-    rw [Measure.map_apply (by fun_prop) MeasurableSet.univ]
-    simp
   simp only [stepTransmissionLaw, add_apply, smul_apply, smul_eq_mul,
-    measure_univ, hmap, mul_one]
+    measure_univ, mul_one]
   rw [← ENNReal.ofReal_add (by linarith) hP₀]
   simp
 
-/-- For a Hill function with `λ > 0`, `α > 0` and nonnegative viral loads, and a gamma
-exposure-contact law with `θ, ρ > 0`, the law of the individual reproduction number is a
-probability measure. -/
+/-- For `λ > 0`, every Hill coefficient `α`, `θ > 0`, `ρ > 0` and nonnegative viral loads
+`V d`, the law of the individual reproduction number is a probability measure. -/
 theorem isProbabilityMeasure_individualReproductionLaw {lam alpha theta rho : ℝ} (hlam : 0 < lam)
     (htheta : 0 < theta) (hrho : 0 < rho) {V : Fin horizonDays → ℝ} (hV : ∀ d, 0 ≤ V d) :
     IsProbabilityMeasure (individualReproductionLaw lam alpha theta rho V) := by
@@ -136,12 +154,7 @@ theorem isProbabilityMeasure_individualReproductionLaw {lam alpha theta rho : �
       (stepTransmissionLaw (doseResponse lam alpha (V d)) (exposureContactLaw theta rho)) :=
     fun d => isProbabilityMeasure_stepTransmissionLaw (doseResponse_nonneg hlam (hV d))
       (doseResponse_le_one hlam (hV d)) _
-  have := hstep
   unfold individualReproductionLaw
-  have hmeas : AEMeasurable (fun t : Fin horizonDays → ℝ => ∑ d, t d)
-      (Measure.pi fun d : Fin horizonDays =>
-        stepTransmissionLaw (doseResponse lam alpha (V d)) (exposureContactLaw theta rho)) :=
-    (Finset.measurable_sum _ fun d _ => measurable_pi_apply d).aemeasurable
-  exact ⟨by rw [Measure.map_apply_of_aemeasurable hmeas MeasurableSet.univ]; simp⟩
+  infer_instance
 
 end Domains.Biology.Epidemiology.ViralLoadDoseResponse
