@@ -20,26 +20,27 @@ namespace DomainsTest.Biology.Ecology.WolbachiaOptimalRelease
 
 open Domains.Biology.Ecology.WolbachiaOptimalRelease
 
-/-- Parameters with `b₁⁰ = 10`, `b₂⁰ = 9` (slight fecundity reduction), `d₁ = 1`, `d₂ = 2`
-(life-span reduction), almost complete cytoplasmic incompatibility `s_h = 9/10` and carrying
-capacity `K = 1`. Then `d₁ b₂⁰ / (d₂ b₁⁰) = 9/20`. -/
+/-- The source's biologically motivated values: a slight fecundity reduction
+`b₂⁰/b₁⁰ = 9/10`, a slight life-span reduction `d₂/d₁ = 11/10`, almost complete cytoplasmic
+incompatibility `s_h = 9/10`, and carrying capacity `K = 1`. Then
+`d₁ b₂⁰ / (d₂ b₁⁰) = 9/11`. -/
 noncomputable def testParams : Parameters where
   b₁ := 10
   b₂ := 9
-  d₁ := 1
-  d₂ := 2
+  d₁ := 10
+  d₂ := 11
   sh := 9 / 10
   K := 1
 
 /-- The test parameters satisfy the source's standing assumptions, including condition (6)
-`1 - s_h < d₁ b₂⁰ / (d₂ b₁⁰) < 1`, here `1/10 < 9/20 < 1`. -/
+`1 - s_h < d₁ b₂⁰ / (d₂ b₁⁰) < 1`, here `1/10 < 9/11 < 1`. -/
 theorem hypotheses_testParams : Hypotheses testParams := by
   refine ⟨by norm_num [testParams], by norm_num [testParams], by norm_num [testParams],
     by norm_num [testParams], ⟨by norm_num [testParams], by norm_num [testParams]⟩,
     by norm_num [testParams], by norm_num [testParams], by norm_num [testParams]⟩
 
-/-- The invasion threshold of the test parameters is `(10/9)(1 - 9/20) = 11/18`. -/
-theorem invasionThreshold_testParams : testParams.invasionThreshold = 11 / 18 := by
+/-- The invasion threshold of the test parameters is `(10/9)(1 - 9/11) = 20/99`. -/
+theorem invasionThreshold_testParams : testParams.invasionThreshold = 20 / 99 := by
   norm_num [Parameters.invasionThreshold, testParams]
 
 /-- The threshold lies strictly between `0` and `1`. -/
@@ -47,17 +48,17 @@ theorem invasionThreshold_mem_testParams : testParams.invasionThreshold ∈ Ioo 
   hypotheses_testParams.invasionThreshold_mem_Ioo
 
 /-- The drift vanishes at the threshold. -/
-theorem freqDrift_threshold_testParams : testParams.freqDrift (11 / 18) = 0 := by
+theorem freqDrift_threshold_testParams : testParams.freqDrift (20 / 99) = 0 := by
   have h := hypotheses_testParams.freqDrift_threshold
   rwa [invasionThreshold_testParams] at h
 
-/-- Below the threshold the infection decays: `f(1/2) < 0`. -/
-theorem freqDrift_half_neg : testParams.freqDrift (1 / 2) < 0 := by
+/-- Below the threshold the infection decays: `f(1/10) < 0`. -/
+theorem freqDrift_tenth_neg : testParams.freqDrift (1 / 10) < 0 := by
   refine hypotheses_testParams.freqDrift_neg_of_lt_threshold (by norm_num) ?_
   rw [invasionThreshold_testParams]; norm_num
 
-/-- Above the threshold it spreads: `f(9/10) > 0`. -/
-theorem freqDrift_nine_tenths_pos : 0 < testParams.freqDrift (9 / 10) := by
+/-- Above the threshold it spreads: `f(1/2) > 0`. -/
+theorem freqDrift_half_pos : 0 < testParams.freqDrift (1 / 2) := by
   refine hypotheses_testParams.freqDrift_pos_of_threshold_lt ?_ (by norm_num)
   rw [invasionThreshold_testParams]; norm_num
 

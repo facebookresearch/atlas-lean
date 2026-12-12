@@ -43,10 +43,14 @@ over the invasion threshold `θ`, and at the start when it can.
 * `criticalStock P M = ∫₀^θ M / (f + M g)`, the stock `C*(M)` a full-rate release spends to
   carry the frequency from `0` to `θ`.
 * `IsAdmissibleRelease T C M u`, `IsFrequencySolution`, `reducedCost` and `IsOptimalRelease`:
-  the admissible set `𝒰_{T,C,M}`, the reduced dynamics, the limit cost `(1 - p(T))²` and its
-  minimizers.
+  the admissible set `𝒰_{T,C,M}`, the reduced dynamics in Carathéodory form, the limit cost
+  `(1 - p(T))²` and its minimizers.
 * `IsFullSolution`, `fullCost`, `IsOptimalFullRelease`: the two-population dynamics at
-  fecundity `1/ε`, the cost `½ n₁(T)² + ½ ((n₂* - n₂(T))₊)²` and its minimizers.
+  fecundity `1/ε`, started at the wild equilibrium `wildEquilibrium P ε` of that fecundity,
+  the cost `½ n₁(T)² + ½ ((n₂* - n₂(T))₊)²` against `infectedEquilibrium P ε`, and its
+  minimizers.
+* `reducedValue` and `fullValue`: the values of the two problems, for the Γ-convergence
+  clause.
 
 ## Main results
 
@@ -271,13 +275,18 @@ def IsAdmissibleRelease (T C M : ℝ) (u : ℝ → ℝ) : Prop :=
   (∀ᵐ t ∂volume.restrict (Icc 0 T), u t ∈ Icc (0 : ℝ) M) ∧
     IntegrableOn u (Icc 0 T) ∧ (∫ t in (0 : ℝ)..T, u t) ≤ C
 
-/-- **A solution of the reduced frequency equation** `ṗ = f(p) + u g(p)`, `p(0) = 0`.
+/-- **A solution of the reduced frequency equation** `ṗ = f(p) + u g(p)`, `p(0) = 0`, in the
+Carathéodory sense: `p` is continuous and equal to the integral of the right-hand side, so it
+solves the equation at almost every time. A bang-bang release has no two-sided derivative at
+its switching times, which is why the integral form is the right one.
 
 Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
-Section 2, equation (15). -/
+Section 2, equation (15) (its solutions are Lipschitz and solve the equation almost
+everywhere). -/
 def IsFrequencySolution (P : Parameters) (T : ℝ) (u p : ℝ → ℝ) : Prop :=
-  p 0 = 0 ∧ ∀ t ∈ Icc (0 : ℝ) T,
-    HasDerivWithinAt p (P.freqDrift (p t) + u t * P.releaseGain (p t)) (Icc 0 T) t
+  ContinuousOn p (Icc 0 T) ∧
+    ∀ t ∈ Icc (0 : ℝ) T,
+      p t = ∫ τ in (0 : ℝ)..t, (P.freqDrift (p τ) + u τ * P.releaseGain (p τ))
 
 /-- **The limit cost** `(1 - p(T))²`: the squared shortfall of the infection frequency at the
 end of the window.
@@ -296,37 +305,69 @@ def IsOptimalRelease (P : Parameters) (T C M : ℝ) (u p : ℝ → ℝ) : Prop :
     ∀ w q : ℝ → ℝ, IsAdmissibleRelease T C M w → IsFrequencySolution P T w q →
       reducedCost T p ≤ reducedCost T q
 
-/-- **A solution of the two-population model at fecundity `1/ε`**: the wild and infected
-densities of the source's system (1), with the birth rates `b_i⁰/ε`, started at the wild
-equilibrium `n₁*` with no infection.
+/-- **The wild equilibrium at fecundity `b₁⁰/ε`**, `K (1 - ε d₁ / b₁⁰)`: the positive rest
+point of the uninfected logistic equation.
 
 Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
-Section 2, the system (1) and its initial condition. -/
-def IsFullSolution (P : Parameters) (T ε n₁star : ℝ) (u n₁ n₂ : ℝ → ℝ) : Prop :=
-  n₁ 0 = n₁star ∧ n₂ 0 = 0 ∧
-    (∀ t ∈ Icc (0 : ℝ) T, HasDerivWithinAt n₁
-      (P.b₁ / ε * n₁ t * (1 - P.sh * (n₂ t / (n₁ t + n₂ t))) *
-        (1 - (n₁ t + n₂ t) / P.K) - P.d₁ * n₁ t) (Icc 0 T) t) ∧
-    ∀ t ∈ Icc (0 : ℝ) T, HasDerivWithinAt n₂
-      (P.b₂ / ε * n₂ t * (1 - (n₁ t + n₂ t) / P.K) - P.d₂ * n₂ t + u t) (Icc 0 T) t
+Section 2, the initial state of the system (1). -/
+noncomputable def wildEquilibrium (P : Parameters) (ε : ℝ) : ℝ := P.K * (1 - ε * P.d₁ / P.b₁)
 
-/-- **The cost of the full problem** `½ n₁(T)² + ½ ((n₂* - n₂(T))₊)²`: the squared residual
-wild population plus the squared shortfall of the infected population against its own
-equilibrium `n₂*`.
+/-- **The infected equilibrium at fecundity `b₂⁰/ε`**, `K (1 - ε d₂ / b₂⁰)`: the target of the
+replacement, and the reference level of the cost.
 
 Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
 Section 2, the cost (7). -/
-noncomputable def fullCost (T n₂star : ℝ) (n₁ n₂ : ℝ → ℝ) : ℝ :=
-  (n₁ T) ^ 2 / 2 + (max (n₂star - n₂ T) 0) ^ 2 / 2
+noncomputable def infectedEquilibrium (P : Parameters) (ε : ℝ) : ℝ :=
+  P.K * (1 - ε * P.d₂ / P.b₂)
+
+/-- **A solution of the two-population model at fecundity `1/ε`**, in the Carathéodory sense:
+the wild and infected densities of the source's system (1) with the birth rates `b_i⁰/ε`,
+started at the wild equilibrium of that fecundity with no infection.
+
+Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
+Section 2, the system (1) and its initial condition. -/
+def IsFullSolution (P : Parameters) (T ε : ℝ) (u n₁ n₂ : ℝ → ℝ) : Prop :=
+  ContinuousOn n₁ (Icc 0 T) ∧ ContinuousOn n₂ (Icc 0 T) ∧
+    n₁ 0 = wildEquilibrium P ε ∧ n₂ 0 = 0 ∧
+    (∀ t ∈ Icc (0 : ℝ) T, n₁ t = wildEquilibrium P ε +
+      ∫ τ in (0 : ℝ)..t, (P.b₁ / ε * n₁ τ * (1 - P.sh * (n₂ τ / (n₁ τ + n₂ τ))) *
+        (1 - (n₁ τ + n₂ τ) / P.K) - P.d₁ * n₁ τ)) ∧
+    ∀ t ∈ Icc (0 : ℝ) T, n₂ t =
+      ∫ τ in (0 : ℝ)..t, (P.b₂ / ε * n₂ τ * (1 - (n₁ τ + n₂ τ) / P.K) - P.d₂ * n₂ τ + u τ)
+
+/-- **The cost of the full problem** `½ n₁(T)² + ½ ((n₂* - n₂(T))₊)²`: the squared residual
+wild population plus the squared shortfall of the infected population against its own
+equilibrium.
+
+Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
+Section 2, the cost (7). -/
+noncomputable def fullCost (P : Parameters) (T ε : ℝ) (n₁ n₂ : ℝ → ℝ) : ℝ :=
+  (n₁ T) ^ 2 / 2 + (max (infectedEquilibrium P ε - n₂ T) 0) ^ 2 / 2
 
 /-- **An optimal release for the full problem**.
 
 Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
 Section 2, the problem `(P_full)`. -/
-def IsOptimalFullRelease (P : Parameters) (T C M ε n₁star n₂star : ℝ)
-    (u n₁ n₂ : ℝ → ℝ) : Prop :=
-  IsAdmissibleRelease T C M u ∧ IsFullSolution P T ε n₁star u n₁ n₂ ∧
-    ∀ w m₁ m₂ : ℝ → ℝ, IsAdmissibleRelease T C M w → IsFullSolution P T ε n₁star w m₁ m₂ →
-      fullCost T n₂star n₁ n₂ ≤ fullCost T n₂star m₁ m₂
+def IsOptimalFullRelease (P : Parameters) (T C M ε : ℝ) (u n₁ n₂ : ℝ → ℝ) : Prop :=
+  IsAdmissibleRelease T C M u ∧ IsFullSolution P T ε u n₁ n₂ ∧
+    ∀ w m₁ m₂ : ℝ → ℝ, IsAdmissibleRelease T C M w → IsFullSolution P T ε w m₁ m₂ →
+      fullCost P T ε n₁ n₂ ≤ fullCost P T ε m₁ m₂
+
+/-- **The value of the reduced problem**: the infimum of `(1 - p(T))²` over admissible
+releases.
+
+Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
+Section 3, the problem `(P_reduced)`. -/
+noncomputable def reducedValue (P : Parameters) (T C M : ℝ) : ℝ :=
+  sInf {c | ∃ u p : ℝ → ℝ, IsAdmissibleRelease T C M u ∧ IsFrequencySolution P T u p ∧
+    c = reducedCost T p}
+
+/-- **The value of the full problem at fecundity `1/ε`**.
+
+Source: L. Almeida, Y. Privat, M. Strugarek and N. Vauchelet, arXiv:1909.02727 (2019),
+Section 2, the problem `(P_full)`. -/
+noncomputable def fullValue (P : Parameters) (T C M ε : ℝ) : ℝ :=
+  sInf {c | ∃ u n₁ n₂ : ℝ → ℝ, IsAdmissibleRelease T C M u ∧ IsFullSolution P T ε u n₁ n₂ ∧
+    c = fullCost P T ε n₁ n₂}
 
 end Domains.Biology.Ecology.WolbachiaOptimalRelease
