@@ -1,6 +1,6 @@
 # Encoding a binary predicate as a System F type
 
-For each binary relation symbol $p$, fix distinct type variables $p_1,p_2,p_3$; use distinct triples for distinct symbols. Reserve two further type variables $b$ and $s$ for the markers written $\bullet$ and $\star$ in the source. For any types $A,B$, set $A^b=A\to b$ and define
+For each binary relation symbol $p$, choose marker variables $p_1,p_2,p_3$. All predicate markers are pairwise distinct, including across different predicates, and none is one of the five other distinguished variables $\spadesuit,\bullet,\circ_1,\circ_2,\star$. Write $b$ for $\bullet$ and $s$ for $\star$. For any types $A,B$, set $A^b=A\to b$ and define
 
 $$
  p_{AB}=(A^b\to p_1)\to(B^b\to p_2)\to p_3,
