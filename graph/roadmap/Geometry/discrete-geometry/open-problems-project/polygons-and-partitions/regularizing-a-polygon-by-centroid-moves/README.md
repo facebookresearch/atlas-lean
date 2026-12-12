@@ -2,7 +2,7 @@
 
 [TOPP 60](https://topp.openproblem.net/p60) asks whether moving one vertex at a time along its line through the vertex centroid can make a polygon regular. The entry does not specify whether moves must be positive, whether every intermediate polygon must remain simple, or what happens when the chosen vertex is already at the centroid. The pages below separate those choices.
 
-- [Positive vertex-centroid control of simple polygons](positive-vertex-centroid-control-of-simple-polygons.md)
+- [Positive vertex-centroid regularization through simple polygons](positive-vertex-centroid-control-of-simple-polygons.md)
 - [Regularization under the immobile convention](immobile-vertex-centroid-regularization.md)
 - [Regularization under the permissive convention](permissive-vertex-centroid-regularization.md)
 - [Can area-centroid moves make a simple polygon regular?](area-centroid-polygon-regularization.md)

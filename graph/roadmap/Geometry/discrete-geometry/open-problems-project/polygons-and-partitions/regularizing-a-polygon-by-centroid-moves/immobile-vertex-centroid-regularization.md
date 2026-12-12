@@ -14,7 +14,7 @@ $$
 
 for some $\lambda\in\mathbb R$, following the straight segment between the two positions. Under the immobile convention, if $p_i=c_i(P)$ at the start, the move is the identity. A move is inward when $0<\lambda<1$ and outward when $\lambda>1$.
 
-Can a finite sequence of these moves take $P$ to a nondegenerate regular $n$-gon, with the labels in cyclic order, if and only if $P$ is not collinear? When $P$ is not collinear, can this be done using inward moves only, and can it be done using outward moves only?
+Can a finite sequence of these moves take $P$ to a nondegenerate regular $n$-gon, with the labels in cyclic order, if and only if $P$ is not collinear?
 
 ## Depends on
 
@@ -22,7 +22,7 @@ Can a finite sequence of these moves take $P$ to a nondegenerate regular $n$-gon
 
 ## Proof depends on
 
-The questions do not assume an answer.
+The question does not assume an answer.
 
 ## Remarks
 

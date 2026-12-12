@@ -1,6 +1,6 @@
-# Can positive vertex-centroid moves connect simple polygons of the same orientation?
+# Can positive vertex-centroid moves regularize a simple polygon while preserving simplicity?
 
-Let $P=(p_1,\ldots,p_n)$ and $Q=(q_1,\ldots,q_n)$ be simple labeled planar $n$-gons, with $n\geq 3$, the same orientation, and straight angles allowed. For a chosen vertex $p_i$, let
+Let $P=(p_1,\ldots,p_n)$ be a simple labeled planar $n$-gon, with $n\geq 3$ and straight angles allowed. For a chosen vertex $p_i$, let
 
 $$
 c_i(P)=\frac{1}{n-1}\sum_{j\neq i}p_j
@@ -14,7 +14,7 @@ $$
 
 for some $\lambda>0$. It is inward when $0<\lambda<1$ and outward when $\lambda>1$.
 
-Must a finite sequence of positive moves take $P$ exactly to $Q$, while every intermediate configuration along every segment remains a simple polygon? Separately, if the target is required only up to translation and positive scaling, can the execution use inward moves only, and can it use outward moves only? Taking $Q$ regular gives the corresponding simple-polygon regularization questions.
+Is there a finite sequence of positive moves taking $P$ to a nondegenerate regular $n$-gon with the labels in cyclic order, while every intermediate configuration along every segment remains a simple polygon? The target must have the same orientation as $P$, since orientation cannot change along a path of simple polygons.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ Must a finite sequence of positive moves take $P$ exactly to $Q$, while every in
 
 ## Proof depends on
 
-The questions do not assume an answer.
+The question does not assume an answer.
 
 ## Remarks
 
