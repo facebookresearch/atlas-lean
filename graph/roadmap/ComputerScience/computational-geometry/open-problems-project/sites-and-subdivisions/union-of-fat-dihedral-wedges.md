@@ -1,4 +1,4 @@
-# The union of fat dihedral wedges has nearly quadratic complexity
+# The union of fat dihedral wedges has at most nearly quadratic complexity
 
 A *dihedral wedge* in $\mathbb{R}^3$ is the intersection of two half-spaces whose boundary consists of a line, its *edge*, and two half-planes bounded by that line. For $\alpha>0$, a dihedral wedge is *$\alpha$-fat* if its dihedral angle is at least $\alpha$. The *combinatorial complexity* of a polyhedral set is the total number of its faces of all dimensions.
 

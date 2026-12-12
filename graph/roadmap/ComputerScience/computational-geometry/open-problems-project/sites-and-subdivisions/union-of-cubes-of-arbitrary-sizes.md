@@ -1,4 +1,4 @@
-# The union of cubes of arbitrary sizes and orientations has nearly quadratic complexity
+# The union of cubes of arbitrary sizes and orientations has at most nearly quadratic complexity
 
 Consider a finite family of cubes in $\mathbb{R}^3$, of arbitrary orientations and arbitrary side lengths. Their facets decompose $\mathbb{R}^3$ into an arrangement, whose vertices, edges, faces and three-dimensional cells are the maximal connected sets contained in the intersection of a fixed subfamily of the facets and meeting no other facet. The *combinatorial complexity* of the union of the cubes is the number of vertices, edges and faces of this arrangement on the boundary of the union.
 
@@ -10,7 +10,7 @@ None.
 
 ## Proof depends on
 
-- [The union of fat tetrahedra has nearly quadratic complexity](union-of-fat-tetrahedra.md)
+- [The union of fat tetrahedra has at most nearly quadratic complexity](union-of-fat-tetrahedra.md)
 
 ## Expansion
 
@@ -18,7 +18,7 @@ The source derives the theorem from [the bound for fat tetrahedra](union-of-fat-
 
 This page becomes ready once:
 
-- a page states that a cube in $\mathbb{R}^3$ can be partitioned into a bounded number of tetrahedra whose solid angles are all at least a fixed constant $\alpha>0$, with a source that settles it (proof prerequisite; not yet stated)
+- a page states that there are constants $k$ and $\alpha>0$ such that every cube in $\mathbb{R}^3$ is the union of at most $k$ tetrahedra with pairwise disjoint interiors, each with all four solid angles at least $\alpha$, with a source that settles it (proof prerequisite; not yet stated)
 
 ## Remarks
 
