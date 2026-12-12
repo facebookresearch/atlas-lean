@@ -144,8 +144,8 @@ structure Setting (n m : ℕ) where
   /-- The symbol is uniformly elliptic. -/
   A_elliptic : 0 < ellipticLower ∧ ∀ z v, ellipticLower * pairing v v ≤ A z v v ∧
     A z v v ≤ ellipticUpper * pairing v v
-  /-- The symbol is continuous, as the source's coefficients are. -/
-  A_continuous : ∀ v v' : Point n m, Continuous fun z => A z v v'
+  /-- The symbol is smooth in the square-root variables, as the source's coefficients are. -/
+  A_smooth : ∀ v v' : Point n m, ContDiff ℝ (⊤ : ℕ∞) fun z => A z v v'
   /-- The symbol is constant outside a compact set. -/
   A_const : ∃ (K : Set (Point n m)) (A₀ : Point n m → Point n m → ℝ), IsCompact K ∧
     ∀ z ∉ K, A z = A₀
@@ -216,18 +216,28 @@ def IsAdmissibleField (X : Point n m → Point n m) : Prop :=
         M * (B.indicator (fun z' : Point n m => ∑ i, |Real.log (z'.1 i)| ^ k) z + 1) ^ 2
 
 /-- `u` is a weak solution of `∂ₜu = (L_Q - V_X - c)u` on the space-time set `W`: each slice has
-a weak gradient, every pairing below is integrable, and against every continuously
-differentiable test function supported in `W` the time derivative of `u` pairs with the
-Dirichlet form, the first-order term `V_X` defined by `X` and the zeroth-order term `c`.
+a weak gradient and lies in the form domain, square-integrable with finite energy for the
+weighted measure and square-integrable in time; every pairing below is integrable; and against
+every continuously differentiable test function whose support meets the space in a compact
+subset of `W` the time derivative of `u` pairs with the Dirichlet form, the first-order term
+`V_X` defined by `X` and the zeroth-order term `c`.
 
-The integrability is part of the definition: a Bochner integral of a function that is not
-integrable is zero, so without it the equation would hold for functions that solve nothing.
+The energy class is the source's `𝒟(Q_B)`, which its Moser iteration runs in; without it the
+class would hold functions whose gradient is merely locally integrable, which the source's
+theorem does not cover. The integrability is part of the definition too: a Bochner integral of
+a function that is not integrable is zero, so without it the equation would hold for functions
+that solve nothing. Test functions are not asked to vanish on the boundary faces `{wᵢ = 0}`,
+which is how the identity carries the natural boundary condition.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, the operator `L_Q - V_X - c` obtained
-from the Dirichlet form, and Section 4, Theorem 4.1. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, the form domain of `Q_B`, and
+Section 4, the weak local solutions of `L_Q - V_X - c` and Theorem 4.1. -/
 def IsWeakSolution (X : Point n m → Point n m) (c : Point n m → ℝ)
     (W : Set (ℝ × Point n m)) (u : ℝ → Point n m → ℝ) (g : ℝ → Point n m → Point n m) : Prop :=
   (∀ t, HasWeakGradient {z | (t, z) ∈ W} (u t) (g t)) ∧
+    (∀ t, IntegrableOn (fun z => u t z ^ 2) {z | (t, z) ∈ W} S.measure ∧
+      IntegrableOn (fun z => S.A z (g t z) (g t z)) {z | (t, z) ∈ W} S.measure) ∧
+    Integrable (fun t => ∫ z in {z | (t, z) ∈ W}, (u t z ^ 2 + S.A z (g t z) (g t z))
+      ∂S.measure) ∧
     ∀ φ : ℝ × Point n m → ℝ, ContDiff ℝ 1 φ →
       IsCompact (tsupport φ ∩ Set.univ ×ˢ space n m) →
       tsupport φ ∩ Set.univ ×ˢ space n m ⊆ W →
