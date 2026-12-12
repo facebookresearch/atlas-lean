@@ -14,3 +14,5 @@
 - [Polar codes achieve the capacity of BMS channels](polar-codes-achieve-symmetric-capacity.md)
 - [Guruswami-Xia: polar codes have polynomial gap to capacity](polynomial-gap-to-capacity-for-polar-codes.md)
 - [Guruswami-Riazanov-Ye: polar codes with near-optimal convergence to capacity](polar-codes-with-near-optimal-convergence-to-capacity.md)
+- [Korada–Şaşoğlu–Urbanke exponent of polar kernels](korada-sasoglu-urbanke-kernel-exponent.md)
+- [Şaşoğlu–Telatar–Arıkan polarization for arbitrary discrete memoryless channels](sasoglu-telatar-arikan-qary-polarization.md)

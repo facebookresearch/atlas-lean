@@ -10,3 +10,5 @@
 - [Distinct-parsing inequality for the LZ78 parse](mul-length-parse-le.md)
 - [LZ78 phrase-count bound](length-parse-lt-div.md)
 - [A periodic sequence has `O(√n)` LZ78 phrases](length-parse-le-of-periodic.md)
+- [Universal compression and redundancy](universal-compression-and-redundancy/README.md)
+- [Ziv–Lempel asymptotic optimality of LZ78](lz78-asymptotic-optimality.md)

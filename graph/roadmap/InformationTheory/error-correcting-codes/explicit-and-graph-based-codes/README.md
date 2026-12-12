@@ -19,3 +19,4 @@
 - [First Wozencraft block](wozencraft-encode-left.md)
 - [Second Wozencraft block](wozencraft-encode-right.md)
 - [Equality of Wozencraft encodings](wozencraft-encode-eq-iff.md)
+- [Spielman linear-time encodable and decodable codes](spielman-linear-time-codes.md)

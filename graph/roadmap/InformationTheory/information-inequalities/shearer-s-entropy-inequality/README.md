@@ -11,6 +11,7 @@
 - [Marginal entropy on all coordinates is the full entropy](shearer-marginal-entropy-univ.md)
 - [Shearer's entropy inequality for every cover multiplicity](shearer-entropy-inequality-general.md)
 - [Shearer's entropy inequality](shearer-entropy-inequality.md)
+- [Madiman–Tetali fractional upper and lower entropy inequalities](madiman-tetali-fractional-entropy.md)
 
 ## Related topics
 

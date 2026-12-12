@@ -15,3 +15,5 @@
 - [Chain rule for mutual information](finite-mutual-information-chain-rule.md)
 - [Data-processing inequality](finite-mutual-information-le-left-of-mar.md)
 - [Data-processing inequality](finite-mutual-information-le-right-of-ma.md)
+- [Gács–Körner common information](gacs-korner-common-information.md)
+- [Wyner common information](wyner-common-information.md)

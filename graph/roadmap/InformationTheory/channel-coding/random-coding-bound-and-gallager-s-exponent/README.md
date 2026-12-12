@@ -60,6 +60,8 @@ follows.
 - [Removing code words does not increase the error](ml-error-prob-comp-le.md)
 - [Selecting the better half of a code](exists-injective-le-two-mul.md)
 - [Expurgated random coding bound, maximal error](exists-code-ml-error-prob-le.md)
+- [Arimoto strong converse exponent](arimoto-strong-converse-exponent.md)
+- [Shannon–Gallager–Berlekamp sphere-packing bound](shannon-gallager-berlekamp-sphere-packing.md)
 
 ## Related topics
 

@@ -16,3 +16,6 @@
 - [Candidate selected by the advice](advice-candidate.md)
 - [Reed–Muller local decoder along a line with advice](local-decode-2.md)
 - [Newton–Hensel lifting of the advice](hensel-approx.md)
+- [Kudekar et al. Reed–Muller codes achieve capacity on erasure channels](kudekar-reed-muller-capacity-erasure.md)
+- [Abbe–Sandon Reed–Muller codes achieve capacity on symmetric channels](abbe-sandon-reed-muller-capacity.md)
+- [Abbe–Shpilka–Wigderson Reed–Muller codes for random erasures and errors](abbe-shpilka-wigderson-rm-random-errors.md)

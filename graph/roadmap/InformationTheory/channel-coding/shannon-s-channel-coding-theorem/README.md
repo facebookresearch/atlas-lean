@@ -15,6 +15,10 @@ the rates from above.
 
 - [Strong converse for discrete memoryless channels](channel-coding-strong-converse.md)
 - [Weak converse for discrete memoryless channels](channel-coding-weak-converse.md)
+- [Broadcast, wiretap and state-dependent channels](broadcast-wiretap-and-state-channels/README.md)
+- [Interference, relay and feedback channels](interference-relay-and-feedback/README.md)
+- [Zero-error, compound and arbitrarily varying channels](zero-error-compound-and-arbitrarily-varying/README.md)
+- [Polyanskiy–Poor–Verdú normal approximation and channel dispersion](polyanskiy-poor-verdu-dispersion.md)
 
 ## Related topics
 

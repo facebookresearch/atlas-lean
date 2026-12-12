@@ -16,3 +16,5 @@
 - [Downward closure of finite-block achievable rates in the nonnegative quadrant](mac-block-achievable-rates-downward.md)
 - [Operational capacity region of a two-user discrete memoryless channel](mac-capacity-region.md)
 - [Capacity-region membership](mem-mac-capacity-region-iff.md)
+- [Cover–Leung achievable region for the MAC with feedback](cover-leung-mac-feedback.md)
+- [Cover–El Gamal–Salehi correlated sources over the MAC](cover-el-gamal-salehi-correlated-mac.md)
