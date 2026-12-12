@@ -38,10 +38,8 @@ On the unit interval with Lebesgue measure, fix a cut $t\in[0,1]$ and values $a,
 Put $g(u)=a$ for $u\le t$ and $g(u)=b$ otherwise. For any $F:\mathbb R\to\mathbb R$,
 $F\circ g$ is integrable and its integral is $tF(a)+(1-t)F(b)$.
 
-Source: The hint on p. 431 supplies the two-valued cut test for the problem posed as an exercise
-in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §8.3, Exercise 8.9, p. 76,
-https://bass.math.uconn.edu/. Integrability and the explicit formula for an arbitrary composite
-are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.9, p. 76, hint p. 431. -/
 theorem integral_comp_two_value_cut (F : ℝ → ℝ) (t : I) (a b : ℝ) :
     Integrable (fun u ↦ F (J t a b u)) ∧
       (∫ u, F (J t a b u)) = (t : ℝ) * F a + (1 - t) * F b := by
@@ -59,13 +57,11 @@ theorem integral_comp_two_value_cut (F : ℝ → ℝ) (t : I) (a b : ℝ) :
 /-- **Two-valued tests on the unit interval characterize convexity.**
 A real function $F$ on $\mathbb R$ is convex precisely when
 $F(\int g)\le\int F(g)$ for every function $g$ on the unit interval that has some constant
-value $a$ on $[0,t]$ and another constant value $b$ on $(t,1]$, with $t\in[0,1]$. Both
+value $a$ on $[0,t]$ and a constant value $b$ on $(t,1]$, with $t\in[0,1]$. Both
 integrals use Lebesgue measure.
 
-Source: The converse is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §8.3, Exercise 8.9, p. 76, https://bass.math.uconn.edu/. The hint on p.
-431 gives the single-cut test for that direction. The two-direction characterization for this test
-family is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.9, p. 76, hint p. 431. -/
 theorem convexOn_iff_jensen_two_value_cut (F : ℝ → ℝ) : ConvexOn ℝ univ F ↔
     ∀ (t : I) (a b : ℝ), F (∫ u, J t a b u) ≤ ∫ u, F (J t a b u) := by
   have hmean (t : I) (a b : ℝ) : (∫ u, J t a b u) = (t : ℝ) * a + (1 - t) * b :=
@@ -82,12 +78,12 @@ theorem convexOn_iff_jensen_two_value_cut (F : ℝ → ℝ) : ConvexOn ℝ univ 
 
 /-- **A real function satisfying Jensen's inequality for bounded measurable tests is convex.**
 Suppose $F:\mathbb R\to\mathbb R$ satisfies $F(\int g)\le\int F(g)$ for all bounded
-measurable $g:[0,1]\to\mathbb R$, with Lebesgue measure on the unit interval. Then $F$ is
-convex on $\mathbb R$.
+measurable $g:[0,1]\to\mathbb R$, with Lebesgue measure on the unit interval. The integral
+of $F\circ g$ is taken to be zero when this composite is not integrable. Then $F$ is convex
+on $\mathbb R$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, §8.3, Exercise 8.9, p. 76, https://bass.math.uconn.edu/. The hint on p. 431 chooses two
-values on the intervals separated by the desired mixing weight. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.9, p. 76, hint p. 431. -/
 theorem convexOn_of_jensen_bounded_measurable (F : ℝ → ℝ)
     (h : ∀ g : I → ℝ, Measurable g → (∃ M : ℝ, ∀ u, |g u| ≤ M) →
       F (∫ u, g u) ≤ ∫ u, F (g u)) : ConvexOn ℝ univ F := by
