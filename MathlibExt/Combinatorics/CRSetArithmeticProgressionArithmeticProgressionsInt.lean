@@ -111,11 +111,11 @@ private theorem ps_finite_union {G I : Type*} [AddCommSemigroup G]
   induction F using Finset.induction_on with
   | empty =>
       obtain ⟨T, hT⟩ := ps_iff.mp h
-      obtain ⟨x, hx⟩ := hT ∅
+      obtain ⟨x, -⟩ := hT ∅
       obtain ⟨y, hy⟩ := hT {x}
-      obtain ⟨t, ht, hfalse⟩ := hy x (Finset.mem_singleton_self x)
+      obtain ⟨t, -, hfalse⟩ := hy x (Finset.mem_singleton_self x)
       simp at hfalse
-  | @insert i F hi ih =>
+  | @insert i F _ ih =>
       have hu : (⋃ j ∈ insert i F, A j) = A i ∪ ⋃ j ∈ F, A j := by
         simp
       rw [hu] at h
