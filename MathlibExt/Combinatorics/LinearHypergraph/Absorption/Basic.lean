@@ -703,4 +703,20 @@ theorem exists_extension_of_step [DecidableEq ι] {E : ι → Finset V} {s : Fin
   rw [hcov i]
   exact (hMP i).2.2.2
 
+/-- **Vertex set of a matching with one more edge.** $V(M \cup \{e\}) = e \cup V(M)$. -/
+theorem covered_id_insert (e : Finset V) (M : Finset (Finset V)) :
+    covered id (insert e M) = e ∪ covered id M := by
+  unfold covered
+  rw [biUnion_insert]
+  rfl
+
+/-- **Adding a disjoint edge to a matching.** If $M$ is a matching and $e$ is disjoint from
+$V(M)$, then $M \cup \{e\}$ is a matching. -/
+theorem IsMatchingFam.insert_of_disjoint {M : Finset (Finset V)} (hM : IsMatchingFam id M)
+    {e : Finset V} (he : Disjoint e (covered id M)) : IsMatchingFam id (insert e M) := by
+  unfold IsMatchingFam at hM ⊢
+  rw [coe_insert]
+  refine hM.insert fun f hf _ => ?_
+  exact he.mono_right (subset_biUnion_of_mem (s := M) id (mem_coe.1 hf))
+
 end MathlibExt.Combinatorics.LinearHypergraph
