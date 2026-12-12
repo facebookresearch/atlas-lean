@@ -8,24 +8,8 @@ $$
 \sum_{a_{-i}, t_{-i}, \theta} \psi(\theta)\, \pi((t_i, t_{-i}) \mid \theta)\, \sigma((a_i, a_{-i}) \mid (t_i, t_{-i}), \theta)\, \bigl[u_i((a_i, a_{-i}), \theta) - u_i((a_i', a_{-i}), \theta)\bigr] \ge 0 .
 $$
 
-A *Bayes correlated equilibrium* (BCE) of $(G, S)$ is an obedient decision rule. The *outcome* induced by $\sigma$ is $\nu : \Theta \to \Delta(A)$,
-
-$$
-\nu(a \mid \theta) = \sum_{t \in T} \sigma(a \mid t, \theta)\, \pi(t \mid \theta),
-$$
-
-and a BCE outcome of $(G, S)$ is an outcome induced by some BCE of $(G, S)$.
-
-Read as a mediator's recommendation scheme, $\sigma$ draws an action profile after seeing the state and every player's signal and tells each player only her own action; obedience says that no player, knowing her signal and her recommendation, gains by deviating.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None: a definition has no proof.
+A *Bayes correlated equilibrium* (BCE) of $(G, S)$ is an obedient decision rule.
 
 ## Sources
 
-- D. Bergemann and S. Morris, "Bayes correlated equilibrium and the comparison of information structures in games", *Theoretical Economics* 11(2) (2016), 487–522, <https://doi.org/10.3982/te1808>: Section 2.1 (basic game, information structure, decision rule (1)), Definitions 1 and 2, and the definition of outcome in Section 4.
+- D. Bergemann and S. Morris, "Bayes correlated equilibrium and the comparison of information structures in games", *Theoretical Economics* 11(2) (2016), 487–522, <https://doi.org/10.3982/te1808>: Section 2.1 (basic game, information structure, decision rule (1)), and Definitions 1 and 2.
