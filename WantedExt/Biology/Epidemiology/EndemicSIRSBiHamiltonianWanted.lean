@@ -28,7 +28,8 @@ model with conserved population is Hamiltonian for the first structure.
 
 Source: A. Ballesteros, A. Blasco and I. Gutierrez-Sagredo, "Hamiltonian structure of
 compartmental epidemiological models", Physica D 413 (2020), 132656,
-https://doi.org/10.1016/j.physd.2020.132656, Section 6.1, Proposition 5 and Example 5.
+https://doi.org/10.1016/j.physd.2020.132656, Section 6.1, Proposition 5, and Section 7,
+Example 5.
 -/
 
 @[expose] public section
@@ -40,8 +41,8 @@ open Domains.Biology.Epidemiology.CompartmentalHamiltonian
 /-- **Bi-Hamiltonian structure and exact solution of the endemic SIRS model.** Let `α β μ : ℝ`
 with `β ≠ 0`. The sign conditions `α, β > 0`, `μ ≥ 0` and the nonnegativity of the
 compartments are not assumed. Index the coordinates of `x : Fin 3 → ℝ` as `S = x 0`, `I = x 1`,
-`R = x 2`, and put `g = -β S I + μ I = -(β S - μ) I`. The vector field of the model is
-`(g, β S I - (α + μ) I, α I)`, a function of `(S, I)`.
+`R = x 2`, and put `g = -β S I + μ I = -(β S - μ) I`. The vector field of the model, named
+`rate` in the statement, is `(g, β S I - (α + μ) I, α I)`, a function of `(S, I)`.
 
 *Poisson structures.* Let `B₁ = poissonMatrix 2 rate` be the first structure, with
 `{S, I}₁ = 0`, `{S, R}₁ = g`, `{I, R}₁ = β S I - (α + μ) I`. Let `B₂` be the structure with
@@ -54,15 +55,11 @@ compartments are not assumed. Index the coordinates of `x : Fin 3 → ℝ` as `S
   `H₂ = -R - (α / β) log (β S - μ)`;
 * `H₁` is a Casimir of `B₂`: `{H₁, k}₂ = 0` for every function `k`.
 
-The sign of the logarithm in `H₂` is the one for which Hamilton's equations reproduce the
-model; Eq. (52) of the source, as printed, has the opposite sign there.
-
 *Exact solution.* Let `S I R : ℝ → ℝ` solve the model on a set `J ⊆ ℝ` that is an interval
 containing `0` (the equations hold, as derivatives within `J`, at every `t ∈ J`), with
 `β S(t) > μ` for every `t ∈ J`, `R(0) = 0`, `I(0) = 1 - S(0)` and `S(0) < 1` (that is,
-`I(0) > 0`; if `S(0) = 1` the solution is stationary, `S ≡ S(0)`, and the quadrature below
-cannot recover `t`). Then `C = R + (α / β) log (β S - μ)` has derivative `0` along the solution
-on `J`, and for every `t ∈ J`
+`I(0) > 0`). Then `C = R + (α / β) log (β S - μ)` has derivative `0` along the solution on `J`,
+and for every `t ∈ J`
 `R(t) = (α / β) log ((β S(0) - μ) / (β S(t) - μ))`, `I(t) = 1 - S(t) - R(t)` and
 `t = ∫_{S(0)}^{S(t)} dζ / (-(β ζ - μ) (1 - ζ - (α / β) log ((β S(0) - μ) / (β ζ - μ))))`,
 so that `S` is the inverse function of this quadrature. For `μ = 0` this is the exact solution
