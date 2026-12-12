@@ -12,8 +12,8 @@ import Domains.Biology.Ecology.HoltPulliamSourceSink
 import Mathlib.Tactic.NormNum
 
 /-! Tests for the Holt–Pulliam source–sink model: the threshold and the positive equilibrium of
-a concrete parameter set, total abundance above the source's carrying capacity there, and
-extinction below the threshold. -/
+a concrete parameter set, total abundance above the source's carrying capacity there, and, below
+the threshold, the origin as the only nonnegative equilibrium. -/
 
 namespace DomainsTest.Biology.Ecology.HoltPulliamSourceSink
 

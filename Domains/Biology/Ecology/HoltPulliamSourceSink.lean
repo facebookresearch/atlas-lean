@@ -21,6 +21,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.InvariantRegions
 import MathlibExt.Analysis.ODE.LyapunovIntegral
@@ -32,14 +33,21 @@ import MathlibExt.Analysis.ODE.LyapunovStability
 The two-patch source–sink model couples a source with logistic growth to a sink with mortality
 by dispersal between them. The theorem
 `WantedExt.Biology.HoltPulliamSourceSinkWanted.source_sink_persistence_threshold` states, for
-$r_1 > 0$, $K_1 > 0$, $s_2 > 0$, $d_{12} > 0$ and $d_{21} \ge 0$, its persistence threshold, its
-equilibria in the nonnegative quadrant, and the behaviour of every solution that starts there.
+$r_1 > 0$, $K_1 > 0$, $s_2 > 0$, $d_{12} > 0$ and $d_{21} \ge 0$, its persistence threshold and,
+below and above it, the equilibria and the behaviour of the solutions listed under Main results.
 
 ## Main results
 
 * `WantedExt.Biology.HoltPulliamSourceSinkWanted.source_sink_persistence_threshold`: the
-  threshold $\theta = d_{12} s_2 / (s_2 + d_{21})$ and, on each side of it, the equilibria and
-  the convergence and stability of solutions.
+  threshold $\theta = d_{12} s_2 / (s_2 + d_{21})$ is positive. If $r_1 \le \theta$, the origin
+  is the only nonnegative equilibrium and every solution that starts in the nonnegative quadrant
+  converges to it. If $r_1 > \theta$, there is a unique positive equilibrium $(N_1^*, N_2^*)$,
+  with $N_1^* = K_1 (1 - \theta / r_1)$ and $N_2^* = d_{12} N_1^* / (s_2 + d_{21})$. When
+  $d_{21} > 0$, every solution that starts in the quadrant away from the origin converges to it,
+  and stays within any given distance of it if it starts close enough. When $d_{21} = 0$, every
+  solution with $N_1(0) > 0$ and $N_2(0) \ge 0$ converges to it, and a solution with
+  $N_1(0) = 0$ and $N_2(0) \ge 0$ stays on the axis $N_1 = 0$, where $N_2$ decays exponentially
+  to $0$. If moreover $s_2 (1 + d_{12} / (s_2 + d_{21})) < r_1$, then $N_1^* + N_2^* > K_1$.
 
 ## Implementation notes
 
@@ -58,7 +66,8 @@ equilibria in the nonnegative quadrant, and the behaviour of every solution that
   $V' \le -(r_1/K_1)(N_1 - N_1^*)^2$. This gives convergence as above and, for $d_{21} > 0$,
   stability, since $V$ is small only near the equilibrium.
 * A solution that starts on the boundary of the quadrant away from the origin (with
-  $N_1(0) > 0$ when $d_{21} = 0$) is positive after some time. With $d_{21} = 0$ and
+  $N_1(0) > 0$ when $d_{21} = 0$) is positive after some time
+  (`MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_pos`). With $d_{21} = 0$ and
   $N_1(0) = 0$, Grönwall's inequality gives $N_1 = 0$ for all times.
 -/
 
@@ -236,17 +245,7 @@ private theorem IsSolution.snd_pos (hd12 : 0 ≤ d12) (hd21 : 0 ≤ d21)
   have hexp := Real.exp_pos (-(s2 + d21) * t)
   nlinarith [mul_pos hexp h2]
 
-private theorem exists_pos_of_hasDerivAt {f : ℝ → ℝ} {L : ℝ} (hf : HasDerivAt f L 0)
-    (h0 : f 0 = 0) (hL : 0 < L) : ∃ t, 0 < t ∧ 0 < f t := by
-  have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t⁻¹ • (f (0 + t) - f 0) :=
-    hf.tendsto_slope_zero_right.eventually (lt_mem_nhds hL)
-  obtain ⟨t, ht, ht0⟩ := (hev.and self_mem_nhdsWithin).exists
-  refine ⟨t, ht0, ?_⟩
-  simp only [zero_add, h0, sub_zero, smul_eq_mul] at ht
-  by_contra hc
-  push Not at hc
-  linarith [mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 (le_of_lt ht0)) hc]
-
+open MathlibExt.Analysis.Calculus (eventually_lt_of_hasDerivAt_pos) in
 private theorem IsSolution.exists_pos (hr1 : 0 < r1) (hK1 : 0 < K1) (hs2 : 0 < s2)
     (hd12 : 0 < d12) (hd21 : 0 ≤ d21) (h : IsSolution r1 K1 s2 d12 d21 N1 N2)
     (h1 : 0 ≤ N1 0) (h2 : 0 ≤ N2 0) (hstart : 0 < N1 0 ∨ (0 < N2 0 ∧ 0 < d21)) :
@@ -254,14 +253,16 @@ private theorem IsSolution.exists_pos (hr1 : 0 < r1) (hK1 : 0 < K1) (hs2 : 0 < s
   rcases hstart with h1p | ⟨h2p, hd21p⟩
   · rcases h2.lt_or_eq with h2p | h2z
     · exact ⟨0, le_rfl, h1p, h2p⟩
-    · obtain ⟨t, ht, hNt⟩ := exists_pos_of_hasDerivAt (h.hasDerivAt_sink 0 le_rfl) h2z.symm
-        (by rw [← h2z]; nlinarith [mul_pos hd12 h1p])
-      exact ⟨t, ht.le, h.fst_pos hr1 hK1 hs2 hd12.le hd21 h1p h2 ht.le, hNt⟩
+    · obtain ⟨t, hNt, ht⟩ := ((eventually_lt_of_hasDerivAt_pos (h.hasDerivAt_sink 0 le_rfl)
+        (by rw [← h2z]; nlinarith [mul_pos hd12 h1p])).1.and self_mem_nhdsWithin).exists
+      rw [← h2z] at hNt
+      exact ⟨t, le_of_lt ht, h.fst_pos hr1 hK1 hs2 hd12.le hd21 h1p h2 (le_of_lt ht), hNt⟩
   · rcases h1.lt_or_eq with h1p | h1z
     · exact ⟨0, le_rfl, h1p, h2p⟩
-    · obtain ⟨t, ht, hNt⟩ := exists_pos_of_hasDerivAt (h.hasDerivAt_source 0 le_rfl) h1z.symm
-        (by rw [← h1z]; nlinarith [mul_pos hd21p h2p])
-      exact ⟨t, ht.le, hNt, h.snd_pos hd12.le hd21 h1 h2p ht.le⟩
+    · obtain ⟨t, hNt, ht⟩ := ((eventually_lt_of_hasDerivAt_pos (h.hasDerivAt_source 0 le_rfl)
+        (by rw [← h1z]; nlinarith [mul_pos hd21p h2p])).1.and self_mem_nhdsWithin).exists
+      rw [← h1z] at hNt
+      exact ⟨t, le_of_lt ht, hNt, h.snd_pos hd12.le hd21 h1 h2p (le_of_lt ht)⟩
 
 private theorem tendsto_zero_of_deriv_le {W W' g : ℝ → ℝ} {k M : ℝ} (hk : 0 < k)
     (hW : ∀ τ, 0 ≤ τ → HasDerivWithinAt W (W' τ) (Set.Ici 0) τ)
