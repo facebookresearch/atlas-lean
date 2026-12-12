@@ -587,6 +587,28 @@ public theorem ncPullback_comp_homotopic {X Y Z : Prestack k} (f : X ⟶ Y) (g :
   rw [pullbackOf_comp] at ⊢
   exact hhom
 
+/-- Let `f : X ⟶ Y` be a map of prestacks over a commutative ring `k`. Fix an algebra replacement
+functor `Q`, an affine de Rham system `D` over `Q`, a weight `p : ℕ`, and a negative-cyclic diagram
+`NC` of weight `p` for `D`. Both global models `GY` and `GX` use the same `D` and `NC`, with fixed
+injectively fibrant replacements of the resulting cochain diagrams on the affine families of
+`Y` and `X`.
+
+Let `ℓ` and `ℓ'` be natural transformations from the reindexed replacement on `Y` to the
+replacement on `X`. For each lift, the reindexed augmentation of `GY` followed by the lift
+must equal the augmentation of `GX` (`IsNCPullbackLift`). Then the induced maps of limits
+`ncPullbackOf f GY GX ℓ` and `ncPullbackOf f GY GX ℓ'`, both cochain maps from `ncComplex GY`
+to `ncComplex GX`, are cochain homotopic.
+
+The proof is ATLAS’s existing lift-independence argument for `ncPullback_comp_homotopic`. -/
+public theorem
+    _root_.WantedExt.AlgebraicGeometry.DerivedPullbackFunctorialityWanted.ncPullbackOf_homotopic
+    {X Y : Prestack k} (f : X ⟶ Y)
+    (GY : GlobalNCModel D p NC Y) (GX : GlobalNCModel D p NC X)
+    {ℓ ℓ' : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram}
+    (hℓ : IsNCPullbackLift f GY GX ℓ) (hℓ' : IsNCPullbackLift f GY GX ℓ') :
+    Nonempty (Homotopy (ncPullbackOf f GY GX ℓ) (ncPullbackOf f GY GX ℓ')) :=
+  pullbackOf_homotopic f hℓ hℓ'
+
 end NC
 
 end MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
