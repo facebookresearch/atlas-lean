@@ -4,6 +4,8 @@ No algorithm decides, given finitely many $4 \times 4$ integer matrices and a ma
 
 **Theorem (Ko and Potapov).** Let $G = \{M_1, \dots, M_n\} \subseteq \mathbb{Z}^{4 \times 4}$ be a finite set of matrices and $S = \langle G \rangle$ the semigroup they generate under matrix multiplication. A *factorization* of $M \in S$ over $G$ is a finite nonempty sequence $(i_1, \dots, i_k)$ of indices with $M = M_{i_1} M_{i_2} \cdots M_{i_k}$. There is no algorithm that [decides](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md), given $G$ and a matrix $M \in S$, whether $M$ has more than one factorization over $G$ (Theorem 13 of the source).
 
+The proof reduces from the fixed element Post correspondence problem restricted to instances in which no nonempty product of pairs reduces to $(\varepsilon, \varepsilon)$.
+
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
