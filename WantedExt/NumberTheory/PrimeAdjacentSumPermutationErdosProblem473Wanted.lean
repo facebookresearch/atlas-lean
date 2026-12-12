@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.PrimeAdjacentSumPermutationErdosProblem473Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #473, https://www.erdosproblems.com/473 (status
-PROVED). UnsolvedMath record UM-30006887 (`EP-473`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006887 (`EP-473`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The permutation is an equivalence `ℕ ≃ ℕ+` (indices shifted to start at `0`). The finite version
 (permutations of `{1, …, n}`) and Watts's greedy-sequence question appear in the page commentary,

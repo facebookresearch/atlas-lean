@@ -276,20 +276,26 @@ private theorem kurStep_three_mul_add_one (j : ℕ) : kurStep (3 * j + 1) = kurS
 private theorem kurS12_cancel (X : Equiv.Perm (Fin 3)) : kurS12 * (kurS12 * X) = X := by
   rw [← mul_assoc, kurS12_sq', one_mul]
 
+/-- The step at a position `t` with `t % 3 = 0` is `kurS01`. -/
+private theorem kurStep_of_mod_zero (t : ℕ) (h : t % 3 = 0) : kurStep t = kurS01 := by
+  have ht : t = 3 * (t / 3) := by omega
+  rw [ht]
+  exact kurStep_three_mul (t / 3)
+
+/-- The step at a position `t` with `t % 3 = 1` is `kurS12`. -/
+private theorem kurStep_of_mod_one (t : ℕ) (h : t % 3 = 1) : kurStep t = kurS12 := by
+  have ht : t = 3 * (t / 3) + 1 := by omega
+  rw [ht]
+  exact kurStep_three_mul_add_one (t / 3)
+
 private theorem kurStep_mem : ∀ k : ℕ, kurStep k = kurS01 ∨ kurStep k = kurS12 := by
   intro k
   exact Nat.strong_induction_on k (fun k ih => by
     have hmod : k % 3 < 3 := Nat.mod_lt _ (by omega)
     have hsplit : k = 3 * (k / 3) + k % 3 := (Nat.div_add_mod k 3).symm
     match he : k % 3 with
-    | 0 =>
-      have hk : k = 3 * (k / 3) := by omega
-      rw [hk]
-      exact Or.inl (kurStep_three_mul _)
-    | 1 =>
-      have hk : k = 3 * (k / 3) + 1 := by omega
-      rw [hk]
-      exact Or.inr (kurStep_three_mul_add_one _)
+    | 0 => exact Or.inl (kurStep_of_mod_zero k he)
+    | 1 => exact Or.inr (kurStep_of_mod_one k he)
     | 2 =>
       have hk : k = 3 * (k / 3) + 2 := by omega
       have hj : k / 3 < k := by omega
@@ -413,17 +419,8 @@ private theorem kurGam_rep_short (q s m : ℕ) (_hq : 1 ≤ q) (hq3 : q % 3 ≠ 
       · exact ⟨0, by omega, by omega⟩
       · exact ⟨2, by omega, by omega⟩
       · exact ⟨1, by omega, by omega⟩
-    have hs1 : kurStep (s + j) = kurS01 := by
-      have hjj : s + j = 3 * ((s + j) / 3) := by omega
-      rw [hjj]
-      exact kurStep_three_mul _
-    have hs2 : kurStep (s + j + q) = kurS12 := by
-      have hmod : (s + j + q) % 3 = 1 := by omega
-      have hjj : s + j + q = 3 * ((s + j + q) / 3) + 1 := by omega
-      rw [hjj]
-      exact kurStep_three_mul_add_one _
     have hst := hstep j hj2
-    rw [hs1, hs2] at hst
+    rw [kurStep_of_mod_zero (s + j) hjm, kurStep_of_mod_one (s + j + q) (by omega)] at hst
     exact kurStep01_ne hst
   · obtain ⟨j, hj2, hjm⟩ : ∃ j, j ≤ 2 ∧ (s + j) % 3 = 1 := by
       have hs : s % 3 = 0 ∨ s % 3 = 1 ∨ s % 3 = 2 := by
@@ -433,17 +430,8 @@ private theorem kurGam_rep_short (q s m : ℕ) (_hq : 1 ≤ q) (hq3 : q % 3 ≠ 
       · exact ⟨1, by omega, by omega⟩
       · exact ⟨0, by omega, by omega⟩
       · exact ⟨2, by omega, by omega⟩
-    have hs1 : kurStep (s + j) = kurS12 := by
-      have hjj : s + j = 3 * ((s + j) / 3) + 1 := by omega
-      rw [hjj]
-      exact kurStep_three_mul_add_one _
-    have hs2 : kurStep (s + j + q) = kurS01 := by
-      have hmod : (s + j + q) % 3 = 0 := by omega
-      have hjj : s + j + q = 3 * ((s + j + q) / 3) := by omega
-      rw [hjj]
-      exact kurStep_three_mul _
     have hst := hstep j hj2
-    rw [hs1, hs2] at hst
+    rw [kurStep_of_mod_one (s + j) hjm, kurStep_of_mod_zero (s + j + q) (by omega)] at hst
     exact kurStep01_ne hst.symm
 
 private theorem kurGam_rep_one (s m : ℕ)
@@ -498,30 +486,12 @@ private theorem kurGam_rep_two (s m : ℕ)
     have h := Nat.mod_lt s (by omega : 0 < 3)
     omega
   rcases hs3 with hs | hs | hs
-  · have v0 : kurStep s = kurS01 := by
-      have h : s = 3 * (s / 3) := by omega
-      rw [h]; exact kurStep_three_mul _
-    have v1 : kurStep (s + 1) = kurS12 := by
-      have h : s + 1 = 3 * ((s + 1) / 3) + 1 := by omega
-      rw [h]; exact kurStep_three_mul_add_one _
-    rw [v0, v1] at estep1
+  · rw [kurStep_of_mod_zero s hs, kurStep_of_mod_one (s + 1) (by omega)] at estep1
     exact kurStep01_ne estep1
-  · have v0 : kurStep s = kurS12 := by
-      have h : s = 3 * (s / 3) + 1 := by omega
-      rw [h]; exact kurStep_three_mul_add_one _
-    have v2 : kurStep (s + 2) = kurS01 := by
-      have h : s + 2 = 3 * ((s + 2) / 3) := by omega
-      rw [h]; exact kurStep_three_mul _
-    rw [v2] at estep2
-    rw [v0, estep2] at estep1
+  · rw [kurStep_of_mod_zero (s + 2) (by omega)] at estep2
+    rw [kurStep_of_mod_one s hs, estep2] at estep1
     exact kurStep01_ne estep1.symm
-  · have v1 : kurStep (s + 1) = kurS01 := by
-      have h : s + 1 = 3 * ((s + 1) / 3) := by omega
-      rw [h]; exact kurStep_three_mul _
-    have v2 : kurStep (s + 2) = kurS12 := by
-      have h : s + 2 = 3 * ((s + 2) / 3) + 1 := by omega
-      rw [h]; exact kurStep_three_mul_add_one _
-    rw [v1, v2] at estep2
+  · rw [kurStep_of_mod_zero (s + 1) (by omega), kurStep_of_mod_one (s + 2) (by omega)] at estep2
     exact kurStep01_ne estep2
 
 private theorem kurGam_rep_bound : ∀ q s m : ℕ, 1 ≤ q →
@@ -861,22 +831,10 @@ private theorem kurPatternOK_bits (k K : ℕ) : kurPatternOK (k % 3) (kurBits k 
     omega
   rcases hki with h0 | h1 | h2
   · rw [ite_eq_left h0]
-    have hstep : kurStep (k + i) = kurS01 := by
-      have e : k + i = 3 * ((k + i) / 3) := by
-        have hdm := Nat.div_add_mod (k + i) 3
-        omega
-      rw [e]
-      exact kurStep_three_mul _
-    rw [kurStepBit_false hstep]
+    rw [kurStepBit_false (kurStep_of_mod_zero (k + i) h0)]
     rfl
   · rw [ite_eq_right (by omega), ite_eq_left h1]
-    have hstep : kurStep (k + i) = kurS12 := by
-      have e : k + i = 3 * ((k + i) / 3) + 1 := by
-        have hdm := Nat.div_add_mod (k + i) 3
-        omega
-      rw [e]
-      exact kurStep_three_mul_add_one _
-    rw [kurStepBit_true hstep]
+    rw [kurStepBit_true (kurStep_of_mod_one (k + i) h1)]
     rfl
   · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
@@ -973,35 +931,12 @@ private theorem kurWord_rep_nomod (p s m : ℕ) (hp3 : p % 3 ≠ 0) (h : ORep s 
   have hlt : p + 8 < m := by omega
   have hlists : (List.range 9).map (fun i => kurWord (s + i)) =
       (List.range 9).map (fun i => kurWord (s + p + i)) := by
-    apply List.ext_getElem?
-    intro n
-    by_cases hn : n < 9
-    · have hnp : n + p < m := by omega
-      have e := h n hnp
-      have ee : s + n + p = s + p + n := by omega
-      rw [ee] at e
-      have h1 : ((List.range 9).map (fun i => kurWord (s + i)))[n]? =
-          some (kurWord (s + n)) := by
-        rw [List.getElem?_map, List.getElem?_range hn, Option.map_some]
-      have h2 : ((List.range 9).map (fun i => kurWord (s + p + i)))[n]? =
-          some (kurWord (s + p + n)) := by
-        rw [List.getElem?_map, List.getElem?_range hn, Option.map_some]
-      rw [h1, h2, e]
-    · have h1 : ((List.range 9).map (fun i => kurWord (s + i)))[n]? = none := by
-        rw [List.getElem?_map]
-        have hrn : (List.range 9)[n]? = none := by
-          apply List.getElem?_eq_none
-          have h9 : (List.range 9).length = 9 := by simp
-          omega
-        rw [hrn, Option.map_none _]
-      have h2 : ((List.range 9).map (fun i => kurWord (s + p + i)))[n]? = none := by
-        rw [List.getElem?_map]
-        have hrn : (List.range 9)[n]? = none := by
-          apply List.getElem?_eq_none
-          have h9 : (List.range 9).length = 9 := by simp
-          omega
-        rw [hrn, Option.map_none _]
-      rw [h1, h2]
+    apply List.map_congr_left
+    intro n hn
+    rw [List.mem_range] at hn
+    have e := h n (by omega)
+    have ee : s + n + p = s + p + n := by omega
+    rwa [ee] at e
   have e1 := kurPhase9_window s
   have e2 := kurPhase9_window (s + p)
   rw [hlists] at e1
@@ -1091,20 +1026,16 @@ private theorem kurWord_rep_small_conseq (p s m : ℕ) (hmem : p ∈ [1, 2, 4, 5
   obtain ⟨i, hi, hdi⟩ := hrow
   rw [List.mem_range] at hi
   have hne := of_decide_eq_true hdi
-  have e1 : (kurModelWin (kurBlock (s / 3))
-      [kurStepBit (s / 3), kurStepBit (s / 3 + 1), kurStepBit (s / 3 + 2),
-        kurStepBit (s / 3 + 3), kurStepBit (s / 3 + 4), kurStepBit (s / 3 + 5)])[s % 3 + i]? =
-      some (kurWord (s + i)) := by
-    rw [← hbits]
-    have hMW := hwin.2 (s % 3 + i) (by omega)
-    rwa [show 3 * (s / 3) + (s % 3 + i) = s + i from by omega] at hMW
-  have e2 : (kurModelWin (kurBlock (s / 3))
-      [kurStepBit (s / 3), kurStepBit (s / 3 + 1), kurStepBit (s / 3 + 2),
-        kurStepBit (s / 3 + 3), kurStepBit (s / 3 + 4), kurStepBit (s / 3 + 5)])[s % 3 + i + p]? =
-      some (kurWord (s + i + p)) := by
-    rw [← hbits]
-    have hMW := hwin.2 (s % 3 + i + p) (by omega)
-    rwa [show 3 * (s / 3) + (s % 3 + i + p) = s + i + p from by omega] at hMW
+  have hat : ∀ n, s % 3 + n < 3 * (6 + 1) →
+      (kurModelWin (kurBlock (s / 3)) (kurBits (s / 3) 6))[s % 3 + n]? =
+        some (kurWord (s + n)) := by
+    intro n hn
+    have hMW := hwin.2 (s % 3 + n) hn
+    rwa [show 3 * (s / 3) + (s % 3 + n) = s + n from by omega] at hMW
+  have e1 := hat i (by omega)
+  have e2 := hat (i + p) (by omega)
+  rw [hbits] at e1 e2
+  rw [← Nat.add_assoc (s % 3) i p, ← Nat.add_assoc s i p] at e2
   have e3 : kurWord (s + i) = kurWord (s + i + p) := h i (by omega)
   rw [e1, e2] at hne
   exact hne (by rw [e3])

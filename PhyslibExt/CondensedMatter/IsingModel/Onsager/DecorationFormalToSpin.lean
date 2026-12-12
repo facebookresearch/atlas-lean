@@ -77,7 +77,7 @@ lemma ons_weightedRootIdentity_of_decoratedFormal
       hweight (ons_portEdge L d)
   have hroot :=
     ons_detWalkRoot_eq_decoratedFullWeightedSpinSum_of_formal
-      L hformal decWeight a b q hq hall hext hcard
+      L hformal decWeight a b q hall hext hcard
   rw [ons_KWmatDecorationWeightedPhase_specialized,
     ons_decoratedFullWeightedSpinSum_specialized] at hroot
   exact hroot
