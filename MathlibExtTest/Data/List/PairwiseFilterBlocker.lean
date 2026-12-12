@@ -16,7 +16,7 @@ endpoint is retained because it is compatible with that endpoint. -/
 
 private def separated (x y : ℕ) : Prop := x + 1 < y ∨ y + 1 < x
 
-private instance : DecidableRel separated := fun x y => inferInstanceAs
+private instance instDecidableSeparated : DecidableRel separated := fun x y => inferInstanceAs
   (Decidable (x + 1 < y ∨ y + 1 < x))
 
 example : [0, 1, 2].pwFilter separated = [0, 2] := by decide

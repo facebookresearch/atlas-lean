@@ -218,8 +218,8 @@ theorem Study.logLikelihood_eq_log_likelihood {V J : Type*} [Fintype J] [Decidab
     let l := d.leads r gwas
     d.logLikelihood r gwas T A S β =
       Real.log (likelihood (d.design l A S) (fun i => decide (d.p (l.get i) < T)) β) := by
-  simp only [Study.logLikelihood, Cslib.MachineLearning.LogisticRegression.risk_eq_neg_log_likelihood,
-    neg_neg]
+  simp only [Study.logLikelihood,
+    Cslib.MachineLearning.LogisticRegression.risk_eq_neg_log_likelihood, neg_neg]
 
 /-- For any study, GWAS list, pruning radius, threshold and subset of a finite annotation family,
 the adjusted log-likelihood is concave jointly in all coefficients on the whole parameter space.

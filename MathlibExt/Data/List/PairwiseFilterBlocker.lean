@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Data.List.Pairwise
+public import Mathlib.Data.List.Pairwise
 
 /-!
 # Witnesses for rejection by greedy pairwise filtering
