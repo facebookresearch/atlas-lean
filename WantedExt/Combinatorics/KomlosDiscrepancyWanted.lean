@@ -31,16 +31,6 @@ open MatrixDiscrepancy
 
 namespace KomlosDiscrepancyWanted
 
-/-- **Beck–Spencer–Gluskin logarithmic upper bound (statement).** The statement that there are a
-real number $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$,
-the Komlós constant in dimension $n$ is at most $c \log n$, where $\log$ is the natural logarithm.
-
-Source: optimization catalogue C24a, line 35, Beck (1981), Spencer (1985), and
-Gluskin (1989); their full original theorem texts remain a primary-source gap. -/
-def beckSpencerGluskinLogUpperBound : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-    dimensionConstant n ≤ ENNReal.ofReal (c * Real.log n)
-
 /-- **Statement of Banaszczyk's Komlós bound.** The proposition that there are a real constant
 $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós
 constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural logarithm.
@@ -88,15 +78,6 @@ Source: optimization catalogue C24a, line 38, and BJ2025's retained abstract. -/
 def bansalJiang2025LittleSqrtLogUpperBound : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
     dimensionConstant n ≤ ENNReal.ofReal (ε * Real.sqrt (Real.log n))
-
-/-- **Beck–Spencer–Gluskin logarithmic upper bound for the Komlós constant.** There are a real
-number $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
-Komlós constant in dimension $n$ (the supremum of the discrepancy of real $n \times n$ matrices
-whose columns all have Euclidean norm at most $1$, taken in $[0, \infty]$) is at most $c \log n$,
-where $\log$ is the natural logarithm.
-
-Source: optimization catalogue C24a, line 35, Beck, Spencer, and Gluskin. -/
-theorem_wanted beckSpencerGluskinLogUpperBound_holds : beckSpencerGluskinLogUpperBound
 
 /-- **Banaszczyk's bound for the Komlós problem.** There are a real constant $c > 0$ and a
 natural number $N \ge 3$ such that for every natural number $n \ge N$, the Komlós constant in
