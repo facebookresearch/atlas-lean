@@ -18,7 +18,7 @@ has $u$ negative roots, $v$ roots at zero and $w$ positive roots, again counted 
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with real coefficients, for the two degree-$n$ inputs and the output.
-- [Binomial coefficients and identities](../../../../Combinatorics/binomial-coefficients/README.md) supplies the weights in the coefficient convention of Kostov–Shapiro (p. 1 of the cited manuscript).
+- [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md), for the ordinary binomial weights in the three coefficient expansions.
 - [Real-rooted polynomials](../is-real-rooted.md), with the root multiset split according to whether a root is below, equal to or above zero.
 
 ## Proof depends on
@@ -26,6 +26,7 @@ has $u$ negative roots, $v$ roots at zero and $w$ positive roots, again counted 
 - Kostov–Shapiro, Proposition 2 (p. 1), supplies real-rootedness of the composition along the deformation of the negative roots of the second factor.
 - In the proof of Proposition 5 (p. 3), $(1+x)^n$ is the identity for composition and the constant term of a composition is the product of the constant terms.
 - [Roots of a polynomial depend continuously on its coefficients](../../../../Analysis/complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md) is used in the deformation to $(1+x)^n$ and the continuity argument for a root at zero in the proof of Proposition 5 (p. 3).
+- [Coefficients of a product of affine linear polynomials](../../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), for the zero-root case in the PR Notes: all coefficients of the strictly negative-rooted factor are nonzero, so the zero multiplicity stays exactly $v$ along the deformation.
 
 ## Expansion
 
