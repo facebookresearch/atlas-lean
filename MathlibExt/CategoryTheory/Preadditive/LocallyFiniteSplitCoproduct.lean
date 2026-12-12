@@ -36,7 +36,9 @@ namespace CategoryTheory.Limits
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 
-/-- Orthogonal projections with a finite complete projector sum vanish above that cutoff. -/
+/-- Let $C$ be a preadditive category, $F_j\in C$ a family indexed by $j\in\mathbb N$, $X\in C$,
+$i_j:F_j\to X$ and $p_j:X\to F_j$ morphisms, and $N\in\mathbb N$. If $p_k\circ i_j=0$ for
+$j\ne k$ and $\sum_{j=0}^{N}i_j\circ p_j=\operatorname{id}_X$, then $p_j=0$ for every $j>N$. -/
 theorem finiteSplitCoproduct_support_of_sum (F : ℕ → C) {X : C}
     (i : ∀ j : ℕ, F j ⟶ X) (p : ∀ j : ℕ, X ⟶ F j) (N : ℕ)
     (hcross : ∀ j k : ℕ, j ≠ k → i j ≫ p k = 0)

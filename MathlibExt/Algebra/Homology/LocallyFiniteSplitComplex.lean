@@ -20,7 +20,8 @@ Let C be a preadditive category with countable coproducts, and let K and
 F_j, j ∈ ℕ, be complexes of any common shape on ι. Suppose chain maps
 i_j : F_j → K and p_j : K → F_j satisfy
 p_j ∘ i_j = id_(F_j) and p_k ∘ i_j = 0 for j ≠ k.
-Assume ∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n).
+Let $N:\iota\to\mathbb N$ be a cutoff function. Assume
+∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n) in every degree $n\in\iota$.
 The cross and completeness equations force (p_j)_n = 0 for j > N(n).
 
 The coproduct map D : ⨁_j F_j → K has restriction i_j.
@@ -158,12 +159,10 @@ include hsplit hcross hsum in
 /-- Let $C$ be a preadditive category with countable coproducts, $\iota$ an index type, $c$ a complex
 shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by $j\in\mathbb N$. Let $i_j:F_j\to
 K$ and $p_j:K\to F_j$ be chain maps and $N:\iota\to\mathbb N$ a cutoff function. Write
-$D:\coprod_jF_j\to K$ for the descent of the $i_j$ and
-$V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$, where $\kappa_j:F_j\to\coprod_jF_j$ are the
-coproduct inclusions. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$ and $p_k\circ i_j=0$ for $j\ne
-k$. Assume $\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$ in every degree
-$n\in\iota$. For every $n\in\iota$, the descent component $D_n:(\coprod_jF_j)_n\to K_n$ is an
-isomorphism. -/
+$D:\coprod_jF_j\to K$ for the descent of the $i_j$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$
+and $p_k\circ i_j=0$ for $j\ne k$. Assume
+$\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$ in every degree $n\in\iota$. For
+every $n\in\iota$, the descent component $D_n:(\coprod_jF_j)_n\to K_n$ is an isomorphism. -/
 theorem isIso_splitComplexCoproductMap_f (n : ι) :
     IsIso ((Sigma.desc i).f n) := by
   let e : (∐ F).X n ≅ K.X n :=
@@ -178,11 +177,10 @@ include hsplit hcross hsum in
 /-- Let $C$ be a preadditive category with countable coproducts, $\iota$ an index type, $c$ a complex
 shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by $j\in\mathbb N$. Let $i_j:F_j\to
 K$ and $p_j:K\to F_j$ be chain maps and $N:\iota\to\mathbb N$ a cutoff function. Write
-$D:\coprod_jF_j\to K$ for the descent of the $i_j$ and
-$V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$, where $\kappa_j:F_j\to\coprod_jF_j$ are the
-coproduct inclusions. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$ and $p_k\circ i_j=0$ for $j\ne
-k$. Assume $\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$ in every degree
-$n\in\iota$. The coproduct descent gives an isomorphism of complexes $\coprod_jF_j\cong K$. -/
+$D:\coprod_jF_j\to K$ for the descent of the $i_j$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$
+and $p_k\circ i_j=0$ for $j\ne k$. Assume
+$\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$ in every degree $n\in\iota$. The
+coproduct descent gives an isomorphism of complexes $\coprod_jF_j\cong K$. -/
 def locallyFiniteSplitComplexCoproductIso : (∐ F) ≅ K := by
   letI : ∀ n : ι, IsIso ((Sigma.desc i).f n) :=
     fun n => isIso_splitComplexCoproductMap_f K F i p hsplit hcross N hsum n

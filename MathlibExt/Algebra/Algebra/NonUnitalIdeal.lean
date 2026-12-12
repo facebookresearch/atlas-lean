@@ -109,7 +109,7 @@ theorem mapQuotient_quotientMap (a : A) :
 
 /-- Let $k$ be a commutative ring and $A,B$ nonunital rings with $k$-module structures. Let $I\subseteq
 A$ and $J\subseteq B$ be nonunital $k$-subalgebras, and $f:A\to B$ an additive, multiplicative and
-$k$-linear map with $f(I)\subseteq J$. Assume both $I$ and $J$ are two-sided. Restriction of $f$
+$k$-linear map with $f(I)\subseteq J$. Restriction of $f$
 gives an additive, multiplicative and $k$-linear map $f_I:I\to J$, with $f_I(x)$ having value
 $f(x)$ in $B$. -/
 def mapIdeal : ↥I →ₙₐ[k] ↥J :=

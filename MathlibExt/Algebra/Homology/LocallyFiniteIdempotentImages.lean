@@ -22,7 +22,8 @@ e_k ∘ e_j = e_j for j = k and zero for j ≠ k.
 Write I_j = Im(e_j), with image inclusion i_j and factor p_j.
 Then p_j ∘ i_j = id_(I_j), while p_k ∘ i_j = 0 for j ≠ k.
 
-Suppose ∑_(j=0)^(N(n)) (e_j)_n = id_(K_n).
+Let $N:\iota\to\mathbb N$ be a cutoff function. Suppose
+∑_(j=0)^(N(n)) (e_j)_n = id_(K_n) in every degree $n\in\iota$.
 Orthogonality and this completeness equation force (e_j)_n = 0 for j > N(n).
 If C has countable coproducts, the image inclusions give
 ⨁_j I_j ≅ K as complexes. In degree n the inverse is the finite sum
@@ -56,7 +57,11 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 include he hsum in
 omit [HasColimitsOfShape (Discrete ℕ) C] in
-/-- A finite complete sum of orthogonal idempotents forces every later component to vanish. -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K$ a
+complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain endomorphisms with
+$e_k\circ e_j=e_j$ for $j=k$ and $e_k\circ e_j=0$ for $j\ne k$, and let $N:\iota\to\mathbb N$ satisfy
+$\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every degree. Then $(e_j)_n=0$ whenever
+$n\in\iota$ and $j>N(n)$. -/
 theorem idempotentImage_support_of_sum (n : ι) (j : ℕ) (hj : N n < j) :
     (e j).f n = 0 := by
   rw [← Category.id_comp ((e j).f n), ← hsum n, Preadditive.sum_comp]

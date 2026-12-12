@@ -38,7 +38,7 @@ variable {k : Type u} [CommRing k] {A : Type v} [NonUnitalRing A] [Module k A]
 /-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
 nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
 be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
-by $\pi(a)=a-s(q(a))\in I$. Assume $I$ is two-sided. The associated $k$-linear ideal projection is
+by $\pi(a)=a-s(q(a))\in I$. The associated $k$-linear ideal projection is
 the map $A\to I$ sending $a$ to $\pi(a)$. -/
 def projection : A →ₗ[k] I.toSubmodule :=
   (LinearMap.id - s.sectionMap.comp (Quotient.mkL I)).codRestrict I.toSubmodule (fun a => by
@@ -95,14 +95,14 @@ theorem reconstruct (a : A) :
 /-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
 nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
 be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
-by $\pi(a)=a-s(q(a))\in I$. Assume $I$ is two-sided. The $k$-linear component map $A\to
+by $\pi(a)=a-s(q(a))\in I$. The $k$-linear component map $A\to
 I\times(A/I)$ sends $a$ to $(\pi(a),q(a))$. -/
 def toProduct : A →ₗ[k] I.toSubmodule × I.Quotient :=
   s.projection.prod (Quotient.mkL I)
 
 /-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
 nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
-be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Assume $I$ is two-sided. The
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. The
 $k$-linear reconstruction map $I\times(A/I)\to A$ sends $(x,y)$ to $x+s(y)$, using the inclusion of
 $I$ in $A$. -/
 def fromProduct : I.toSubmodule × I.Quotient →ₗ[k] A :=
@@ -121,7 +121,7 @@ theorem fromProduct_apply (x : I.toSubmodule) (q : I.Quotient) :
 /-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
 nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
 be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
-by $\pi(a)=a-s(q(a))\in I$. Assume $I$ is two-sided. The linear decomposition $I\times(A/I)\simeq_k
+by $\pi(a)=a-s(q(a))\in I$. The linear decomposition $I\times(A/I)\simeq_k
 A$ sends $(x,y)$ to $x+s(y)$; its inverse is $a\mapsto(\pi(a),q(a))$ by `productEquiv_symm_apply`. -/
 def productEquiv : (I.toSubmodule × I.Quotient) ≃ₗ[k] A :=
   ((Function.Exact.splitSurjectiveEquiv

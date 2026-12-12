@@ -18,7 +18,8 @@ public import MathlibExt.Algebra.Homology.TotalComplexSymmetryUpInt
 
 Let C be preadditive and braided monoidal with tensor product additive in each variable. Let I
 be an additive commutative monoid with decidable equality, and c a complex shape on I with
-tensor signs and a total-complex shape symmetry. When both tensor complexes exist, the signed
+tensor signs and a total-complex shape symmetry. Let $K,L$ be complexes of shape $c$.
+When both tensor complexes exist, the signed
 total flip and cellwise braiding give K ⊗ L ≅ L ⊗ K.
 
 On the coprojection from bidegree (p,q) into degree n = p + q, the forward map is the shape
@@ -52,8 +53,8 @@ assume C is braided. Let I be an additive commutative monoid with decidable equa
 complex shape on I with TensorSigns and TotalComplexShapeSymmetry c c c. Let K,L be
 c-complexes whose tensor complexes exist in both orders. koszulTensorBraidingIso : tensorObj K
 L ≅ tensorObj L K is the inverse total-bifunctor flip followed by totalization of the
-reverse-oriented cellwise braiding. It exchanges bidegrees (p,q) and (q,p) with the sign c.σ c
-c p q. -/
+reverse-oriented cellwise braiding. It exchanges bidegrees (p,q) and (q,p), for p,q : I, with the sign c.σ c c p q (by
+`ιTensorObj_koszulTensorBraidingIso_hom`). -/
 noncomputable def koszulTensorBraidingIso
     (K L : HomologicalComplex C c) [HasTensor K L] [HasTensor L K] :
     tensorObj K L ≅ tensorObj L K :=
