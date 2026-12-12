@@ -10,7 +10,7 @@ module
 public import Domains.Biology.Dynamics.LaplacianDynamicsMatrixTree
 public import MathlibExt.Algebra.MvPolynomial.ClearSubstitution
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.ReachableRoot
-public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -58,7 +58,7 @@ Sources: Feliu and Wiuf (2012), §8, Propositions 8.9 and 8.11. -/
   /-- `some T` prescribes the cut total `T ≥ 0`; `none` fixes the auxiliary activity at one.
 
 Sources: Feliu and Wiuf (2012), §8, equations (8.7)–(8.11). -/
-  cutTotal : Option ℝ≥0
+  cutTotal : Option NNReal
 
 namespace Component
 
@@ -108,12 +108,14 @@ def Balanced (B : Component C V) (y : C → ℝ) (u : V → ℝ) : Prop :=
   u ᵥ* B.generator y = 0 ∧
     match B.cutTotal with | some T => ∑ i, u i = (T : ℝ) | none => u B.root = 1
 
+omit [Fintype V] [DecidableEq V] in
 private theorem label_nonneg (B : Component C V) {y : C → ℝ} (hy : ∀ c, 0 < y c) (i j : V) :
     0 ≤ eval y (B.weight i j) := by
   rw [MvPolynomial.eval_eq]
   exact sum_nonneg fun m _ => mul_nonneg (B.coeff_nonneg i j m)
     (prod_nonneg fun c _ => pow_nonneg (hy c).le _)
 
+omit [Fintype V] [DecidableEq V] in
 private theorem label_pos (B : Component C V) {y : C → ℝ} (hy : ∀ c, 0 < y c) {i j : V}
     (h : B.weight i j ≠ 0) : 0 < eval y (B.weight i j) := by
   rw [MvPolynomial.eval_eq]
@@ -131,6 +133,7 @@ private theorem rate_valid (B : Component C V) {y : C → ℝ} (hy : ∀ c, 0 < 
     intro j hj
     simp [(ne_of_mem_erase hj).symm]
 
+omit [Fintype V] [DecidableEq V] in
 private theorem tree_step_ne {j : V} {t : V → V} (ht : IsInTree j t) {i : V} (hi : i ≠ j) :
     i ≠ t i := by
   intro h
