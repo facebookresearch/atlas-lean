@@ -15,6 +15,7 @@
 - [Real-rootedness of univariate specializations of real stable polynomials](is-real-rooted-univariate-specialization.md)
 - [Subtracting a partial derivative preserves stability](sub-pderiv.md)
 - [Subtracting a partial derivative preserves real stability](sub-pderiv-2.md)
+- [Partial symmetrization of stable multi-affine polynomials](partial-symmetrization-of-stable-multiaffine-polynomials.md)
 - [The mixed differential preserves stability](mixed-differential.md)
 - [The mixed differential preserves real stability](mixed-differential-2.md)
 
