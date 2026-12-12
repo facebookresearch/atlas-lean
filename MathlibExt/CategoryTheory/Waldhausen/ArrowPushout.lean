@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Waldhausen.CofibrationArrow
+import Mathlib.CategoryTheory.Limits.Comma
 
 /-!
 # Pointwise pushouts in the Waldhausen arrow category
@@ -103,89 +104,14 @@ noncomputable def ofPointwiseCofibration
 property in `Arrow C`. -/
 theorem isPushout (P : ArrowPushoutPresentation C i g) :
     IsPushout g i P.inl P.inr := by
-  refine IsPushout.mk' ?_ ?_ ?_
-  · apply Arrow.hom_ext
-    · simpa only [Arrow.comp_left] using P.isPushout_left.w
-    · simpa only [Arrow.comp_right] using P.isPushout_right.w
-  · intro T φ φ' hZ hY
-    have hZl : P.inl.left ≫ φ.left = P.inl.left ≫ φ'.left := by
-      simpa only [Arrow.comp_left] using congrArg Arrow.Hom.left hZ
-    have hYl : P.inr.left ≫ φ.left = P.inr.left ≫ φ'.left := by
-      simpa only [Arrow.comp_left] using congrArg Arrow.Hom.left hY
-    have hZr : P.inl.right ≫ φ.right = P.inl.right ≫ φ'.right := by
-      simpa only [Arrow.comp_right] using congrArg Arrow.Hom.right hZ
-    have hYr : P.inr.right ≫ φ.right = P.inr.right ≫ φ'.right := by
-      simpa only [Arrow.comp_right] using congrArg Arrow.Hom.right hY
-    apply Arrow.hom_ext
-    · apply P.isPushout_left.hom_ext
-      · exact hZl
-      · exact hYl
-    · apply P.isPushout_right.hom_ext
-      · exact hZr
-      · exact hYr
-  · intro T a b hab
-    have habL : g.left ≫ a.left = i.left ≫ b.left := by
-      simpa only [Arrow.comp_left] using congrArg Arrow.Hom.left hab
-    have habR : g.right ≫ a.right = i.right ≫ b.right := by
-      simpa only [Arrow.comp_right] using congrArg Arrow.Hom.right hab
-    let l : P.apex.left ⟶ T.left :=
-      P.isPushout_left.desc a.left b.left habL
-    let r : P.apex.right ⟶ T.right :=
-      P.isPushout_right.desc a.right b.right habR
-    have hlr : l ≫ T.hom = P.apex.hom ≫ r := by
-      apply P.isPushout_left.hom_ext
-      · dsimp only [l, r]
-        calc
-          P.inl.left ≫ (P.isPushout_left.desc a.left b.left habL ≫ T.hom) =
-              (P.inl.left ≫ P.isPushout_left.desc a.left b.left habL) ≫
-                T.hom := (Category.assoc _ _ _).symm
-          _ = a.left ≫ T.hom := by rw [P.isPushout_left.inl_desc]
-          _ = Z.hom ≫ a.right := a.w
-          _ = Z.hom ≫
-              (P.inl.right ≫ P.isPushout_right.desc a.right b.right habR) := by
-            rw [P.isPushout_right.inl_desc]
-          _ = (Z.hom ≫ P.inl.right) ≫
-              P.isPushout_right.desc a.right b.right habR :=
-            (Category.assoc _ _ _).symm
-          _ = (P.inl.left ≫ P.apex.hom) ≫
-              P.isPushout_right.desc a.right b.right habR := by rw [P.inl.w]
-          _ = P.inl.left ≫
-              (P.apex.hom ≫ P.isPushout_right.desc a.right b.right habR) :=
-            Category.assoc _ _ _
-      · dsimp only [l, r]
-        calc
-          P.inr.left ≫ (P.isPushout_left.desc a.left b.left habL ≫ T.hom) =
-              (P.inr.left ≫ P.isPushout_left.desc a.left b.left habL) ≫
-                T.hom := (Category.assoc _ _ _).symm
-          _ = b.left ≫ T.hom := by rw [P.isPushout_left.inr_desc]
-          _ = Y.hom ≫ b.right := b.w
-          _ = Y.hom ≫
-              (P.inr.right ≫ P.isPushout_right.desc a.right b.right habR) := by
-            rw [P.isPushout_right.inr_desc]
-          _ = (Y.hom ≫ P.inr.right) ≫
-              P.isPushout_right.desc a.right b.right habR :=
-            (Category.assoc _ _ _).symm
-          _ = (P.inr.left ≫ P.apex.hom) ≫
-              P.isPushout_right.desc a.right b.right habR := by rw [P.inr.w]
-          _ = P.inr.left ≫
-              (P.apex.hom ≫ P.isPushout_right.desc a.right b.right habR) :=
-            Category.assoc _ _ _
-    let d : P.apex ⟶ T := Arrow.homMk l r hlr
-    refine ⟨d, ?_, ?_⟩
-    · apply Arrow.hom_ext
-      · change P.inl.left ≫ l = a.left
-        dsimp only [l]
-        exact P.isPushout_left.inl_desc a.left b.left habL
-      · change P.inl.right ≫ r = a.right
-        dsimp only [r]
-        exact P.isPushout_right.inl_desc a.right b.right habR
-    · apply Arrow.hom_ext
-      · change P.inr.left ≫ l = b.left
-        dsimp only [l]
-        exact P.isPushout_left.inr_desc a.left b.left habL
-      · change P.inr.right ≫ r = b.right
-        dsimp only [r]
-        exact P.isPushout_right.inr_desc a.right b.right habR
+  have w : g ≫ P.inl = i ≫ P.inr :=
+    Arrow.hom_ext _ _ P.isPushout_left.w P.isPushout_right.w
+  exact IsPushout.of_isColimit
+    (Comma.fstSndJointlyReflectColimit (L := 𝟭 C) (R := 𝟭 C)
+      ((isColimitMapCoconePushoutCoconeEquiv (Comma.fst (𝟭 C) (𝟭 C)) w).symm
+        P.isPushout_left.isColimit)
+      ((isColimitMapCoconePushoutCoconeEquiv (Comma.snd (𝟭 C) (𝟭 C)) w).symm
+        P.isPushout_right.isColimit))
 
 end ArrowPushoutPresentation
 
