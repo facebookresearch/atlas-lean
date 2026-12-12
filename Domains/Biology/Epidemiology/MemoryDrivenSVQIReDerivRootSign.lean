@@ -54,46 +54,34 @@ private noncomputable def Rf (L : ℝ) (z : ℂ) : ℂ :=
 private noncomputable def P2 (c : CharCoeffs) (L : ℝ) (z : ℂ) : ℂ :=
   Qp c z * Rf L z
 
-private theorem hasDerivAt_pow2 (z : ℂ) : HasDerivAt (fun z : ℂ => z ^ 2) (2 * z) z := by
-  have h := (hasDerivAt_id z).pow 2
-  have hval : (2 : ℂ) * z = ↑2 * id z ^ (2 - 1) * 1 := by simp
-  rw [hval]
-  exact h
-
-private theorem hasDerivAt_pow3 (z : ℂ) : HasDerivAt (fun z : ℂ => z ^ 3) (3 * z ^ 2) z := by
-  have h := (hasDerivAt_id z).pow 3
-  have hval : (3 : ℂ) * z ^ 2 = ↑3 * id z ^ (3 - 1) * 1 := by simp
-  rw [hval]
-  exact h
-
-private theorem hasDerivAt_pow4 (z : ℂ) : HasDerivAt (fun z : ℂ => z ^ 4) (4 * z ^ 3) z := by
-  have h := (hasDerivAt_id z).pow 4
-  have hval : (4 : ℂ) * z ^ 3 = ↑4 * id z ^ (4 - 1) * 1 := by simp
-  rw [hval]
-  exact h
-
 private theorem hasDerivAt_P1 (c : CharCoeffs) (z : ℂ) :
     HasDerivAt (P1 c) (4 * z ^ 3 + 3 * c.A₃ * z ^ 2 + 2 * c.A₂ * z + c.A₁) z := by
-  have h3 := HasDerivAt.const_mul (c.A₃ : ℂ) (hasDerivAt_pow3 z)
-  have h2 := HasDerivAt.const_mul (c.A₂ : ℂ) (hasDerivAt_pow2 z)
+  have h3 := HasDerivAt.const_mul (c.A₃ : ℂ) (hasDerivAt_pow 3 z)
+  have h2 := HasDerivAt.const_mul (c.A₂ : ℂ) (hasDerivAt_pow 2 z)
   have h1 : HasDerivAt (fun z : ℂ => (c.A₁ : ℂ) * z) ((c.A₁ : ℂ) * 1) z :=
     HasDerivAt.const_mul (c.A₁ : ℂ) (hasDerivAt_id z)
   have h0 : HasDerivAt (fun _ : ℂ => (c.A₀ : ℂ)) 0 z := hasDerivAt_const z _
-  have h := ((((hasDerivAt_pow4 z).add h3).add h2).add h1).add h0
+  have h := ((((hasDerivAt_pow 4 z).add h3).add h2).add h1).add h0
   have hval : (4 : ℂ) * z ^ 3 + 3 * c.A₃ * z ^ 2 + 2 * c.A₂ * z + c.A₁ =
-      4 * z ^ 3 + (c.A₃ : ℂ) * (3 * z ^ 2) + (c.A₂ : ℂ) * (2 * z) + (c.A₁ : ℂ) * 1 + 0 := by
+      ↑4 * z ^ (4 - 1) + (c.A₃ : ℂ) * (↑3 * z ^ (3 - 1)) +
+        (c.A₂ : ℂ) * (↑2 * z ^ (2 - 1)) + (c.A₁ : ℂ) * 1 + 0 := by
+    rw [show (4 : ℕ) - 1 = 3 from rfl, show (3 : ℕ) - 1 = 2 from rfl,
+      show (2 : ℕ) - 1 = 1 from rfl]
     ring
   rw [hval]
   exact h
 
 private theorem hasDerivAt_Qp (c : CharCoeffs) (z : ℂ) :
     HasDerivAt (Qp c) (2 * c.B₂ * z + c.B₁) z := by
-  have h2 := HasDerivAt.const_mul (c.B₂ : ℂ) (hasDerivAt_pow2 z)
+  have h2 := HasDerivAt.const_mul (c.B₂ : ℂ) (hasDerivAt_pow 2 z)
   have h1 : HasDerivAt (fun z : ℂ => (c.B₁ : ℂ) * z) ((c.B₁ : ℂ) * 1) z :=
     HasDerivAt.const_mul (c.B₁ : ℂ) (hasDerivAt_id z)
   have h0 : HasDerivAt (fun _ : ℂ => (c.B₀ : ℂ)) 0 z := hasDerivAt_const z _
   have h := ((h2.add h1).add h0)
-  have hval : (2 : ℂ) * c.B₂ * z + c.B₁ = (c.B₂ : ℂ) * (2 * z) + (c.B₁ : ℂ) * 1 + 0 := by ring
+  have hval : (2 : ℂ) * c.B₂ * z + c.B₁ =
+      (c.B₂ : ℂ) * (↑2 * z ^ (2 - 1)) + (c.B₁ : ℂ) * 1 + 0 := by
+    rw [show (2 : ℕ) - 1 = 1 from rfl]
+    ring
   rw [hval]
   exact h
 
