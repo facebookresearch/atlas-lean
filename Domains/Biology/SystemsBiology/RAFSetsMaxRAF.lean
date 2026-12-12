@@ -24,10 +24,10 @@ when that family is empty. The bound on pruning rounds is not a bound on element
 
 @[expose] public section
 
-/-- A catalytic reaction system on molecule types `M` and reaction labels `R` assigns a finite
-food set, reactant and product sets, and a catalyst set to each reaction (the food set is common
-to the whole system). Membership of `x` in the catalysts of `r` represents the pair `(x, r)` in
-the catalysis relation. The finite-system algorithm takes `M` and `R` to be finite types.
+/-- A catalytic reaction system on molecule types `M` and reaction labels `R` specifies a finite
+food set and, for each reaction, finite sets of reactants, products and catalysts. Membership of
+`x` in the catalysts of `r` represents the pair `(x, r)` in the catalysis relation. The
+finite-system algorithm takes `M` and `R` to be finite types.
 
 Sources: Sousa, Hordijk, Steel & Martin, *Autocatalytic sets in E. coli metabolism*,
 “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7. -/
@@ -44,8 +44,8 @@ Sources: Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208
 
 Sources: Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
   products : R → Finset M
-  /-- For each reaction `r`, the set of molecule types `x` for which `(x, r)` is in the
-  catalysis relation. One such molecule suffices to catalyse `r`.
+  /-- For each reaction `r`, the set of molecule types `x` for which `(x, r)` is in the catalysis
+relation. One such molecule suffices to catalyse `r`.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7. -/
   catalysts : R → Finset M
@@ -54,8 +54,9 @@ namespace CatalyticReactionSystem
 
 variable {M R : Type*} [DecidableEq M] (Q : CatalyticReactionSystem M R)
 
-/-- Given finite reaction and molecule sets `S` and `W`, a food-closure round takes the food
-and all products of reactions in `S` whose reactants are contained in `W`, ignoring catalysts.
+/-- Given finite reaction and molecule sets `S` and `W`, with decidable equality of molecules, a
+food-closure round takes the food and all products of reactions in `S` whose reactants are
+contained in `W`, ignoring catalysts.
 
 Sources: derived from Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
 def foodStep (S : Finset R) (W : Finset M) : Finset M :=
@@ -74,17 +75,18 @@ private theorem foodStep_mono (S : Finset R) : Monotone (Q.foodStep S) := by
 
 variable [Fintype M]
 
-/-- For a finite molecule type `M` and a finite reaction set `S`, the food closure is obtained
-by starting with no molecules and repeatedly taking food together with the products of reactions
-in `S` whose reactants are present. The iteration uses `|M|` steps and ignores catalysis.
+/-- For a finite molecule type `M` with decidable equality and a finite reaction set `S`, the food
+closure is obtained by starting with no molecules and repeatedly taking food together with the
+products of reactions in `S` whose reactants are present. The iteration uses `|M|` steps and
+ignores catalysis.
 
 Sources: Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2;
 the bounded iteration is derived here. -/
 def foodClosure (S : Finset R) : Finset M := Finset.lfpFin (Q.foodStep S)
 
-/-- For a finite molecule type and a finite reaction set `S`, its food closure is the least
-molecule set `W` containing the food such that, for each `r ∈ S`, containment of all its
-reactants in `W` implies containment of all its products in `W`.
+/-- For a finite molecule type with decidable equality and a finite reaction set `S`, its food
+closure is the least molecule set `W` containing the food such that, for each `r ∈ S`, containment
+of all its reactants in `W` implies containment of all its products in `W`.
 
 Sources: Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
 theorem isLeast_foodClosure (S : Finset R) :
@@ -102,8 +104,8 @@ theorem isLeast_foodClosure (S : Finset R) :
     · exact hW.1 hx
     · exact hW.2 r hr hρ hx
 
-/-- With finitely many molecule types, enlarging the finite reaction set can only enlarge its
-food closure, with the same food, reactants and products.
+/-- With finitely many molecule types and decidable molecule equality, enlarging the finite
+reaction set can only enlarge its food closure, with the same food, reactants and products.
 
 Sources: derived from Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
 theorem foodClosure_mono : Monotone Q.foodClosure := by
@@ -111,36 +113,40 @@ theorem foodClosure_mono : Monotone Q.foodClosure := by
   obtain ⟨hF, hT⟩ := (Q.isLeast_foodClosure T).1
   exact (Q.isLeast_foodClosure S).2 ⟨hF, fun r hr => hT r (hST hr)⟩
 
-/-- With finitely many molecule types, a finite reaction set `S` is food-generated when each
-reactant of every reaction of `S` belongs to the food closure under `S` itself.
+/-- With finitely many molecule types and decidable molecule equality, a finite reaction set `S`
+is food-generated when each reactant of every reaction of `S` belongs to the food closure under
+`S` itself.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7. -/
 def IsFoodGenerated (S : Finset R) : Prop :=
   ∀ r ∈ S, Q.reactants r ⊆ Q.foodClosure S
 
-/-- With finitely many molecule types, a finite reaction set `S` is reflexively autocatalytic
-when each of its reactions has at least one catalyst in the food closure under `S` itself.
+/-- With finitely many molecule types and decidable molecule equality, a finite reaction set `S`
+is reflexively autocatalytic when each of its reactions has at least one catalyst in the food
+closure under `S` itself.
 
 Sources: Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
 def IsReflexivelyAutocatalytic (S : Finset R) : Prop :=
   ∀ r ∈ S, ∃ x ∈ Q.catalysts r, x ∈ Q.foodClosure S
 
-/-- For a finite molecule type, a finite reaction set `S` is a RAF precisely when it is nonempty,
-food-generated, and reflexively autocatalytic. Both conditions refer to the closure under `S`.
+/-- For a finite molecule type with decidable equality, a finite reaction set `S` is a RAF
+precisely when it is nonempty, food-generated, and reflexively autocatalytic. Both conditions
+refer to the closure under `S`.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7;
 Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
 def IsRAF (S : Finset R) : Prop := S.Nonempty ∧ Q.IsFoodGenerated S ∧ Q.IsReflexivelyAutocatalytic S
 
-/-- With finitely many molecule types, a finite reaction set `S` is an irreducible RAF when it
-is a RAF and no proper subset of `S` is a RAF. This is inclusion-minimality, not minimum size.
+/-- With finitely many molecule types and decidable molecule equality, a finite reaction set `S`
+is an irreducible RAF when it is a RAF and no proper subset of `S` is a RAF. This is
+inclusion-minimality, not minimum size.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7. -/
 def IsIrreducibleRAF (S : Finset R) : Prop := Minimal Q.IsRAF S
 
-/-- With finitely many molecule types, one pruning round on a finite reaction set `S` retains
-exactly the reactions in `S` whose reactants and at least one catalyst lie in its food closure.
-The closure is recomputed for `S` at each round.
+/-- With finitely many molecule types and decidable molecule equality, one pruning round on a
+finite reaction set `S` retains exactly the reactions in `S` whose reactants and at least one
+catalyst lie in its food closure. The closure is recomputed for `S` at each round.
 
 Sources: Hordijk, Smith & Steel, “Pseudo-RAFs and their use in a modified RAF algorithm” (2015),
 doi:10.1186/s13015-015-0042-8. -/
@@ -158,8 +164,9 @@ private theorem prune_mono : Monotone Q.prune := by
   have hclosure := Q.foodClosure_mono hST
   exact Q.mem_prune.mpr ⟨hST hr, hρ.trans hclosure, x, hx, hclosure hF⟩
 
-/-- With finitely many molecule types, a finite reaction set `S` is a RAF if and only if it is
-nonempty and one pruning round leaves it unchanged. The empty fixed point is not a RAF.
+/-- With finitely many molecule types and decidable molecule equality, a finite reaction set `S`
+is a RAF if and only if it is nonempty and one pruning round leaves it unchanged. The empty fixed
+point is not a RAF.
 
 Sources: Hordijk, Smith & Steel, “Pseudo-RAFs and their use in a modified RAF algorithm” (2015),
 doi:10.1186/s13015-015-0042-8. -/
@@ -172,8 +179,8 @@ theorem isRAF_iff_prune_eq (S : Finset R) : Q.IsRAF S ↔ S.Nonempty ∧ Q.prune
     have hmem (r : R) (hr : r ∈ S) := Q.mem_prune.mp (hfix.ge hr)
     exact ⟨hS, fun r hr => (hmem r hr).2.1, fun r hr => (hmem r hr).2.2⟩
 
-/-- With finitely many molecule types, if finite reaction sets `S` and `T` are both RAFs in the
-same system, their union is a RAF.
+/-- Assume finitely many molecule types and decidable equality on molecules and reactions. If
+finite reaction sets `S` and `T` are both RAFs in the same system, their union is a RAF.
 
 Sources: Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2;
 the union property is derived here from monotonicity. -/
@@ -190,22 +197,25 @@ theorem isRAF_union [DecidableEq R] {S T : Finset R} (hS : Q.IsRAF S) (hT : Q.Is
 section
 variable [Fintype R]
 
-/-- For finite molecule and reaction types, `maxRAF` is the result of `|R|` successive pruning
-rounds starting from all reactions. The empty result represents absence of a RAF.
+/-- For finite molecule and reaction types with decidable molecule equality, `maxRAF` is the
+result of `|R|` successive pruning rounds starting from all reactions. The empty result represents
+absence of a RAF.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7;
 Hordijk, Smith & Steel (2015), doi:10.1186/s13015-015-0042-8. -/
 def maxRAF : Finset R := Finset.gfpFin Q.prune
 
-/-- For finite molecule and reaction types, the reaction sets obtained by successive pruning
-from the full set are decreasing: a later round is a subset of every earlier round.
+/-- For finite molecule and reaction types with decidable molecule equality, the reaction sets
+obtained by successive pruning from the full set are decreasing: a later round is a subset of
+every earlier round.
 
 Sources: Hordijk, Smith & Steel (2015), doi:10.1186/s13015-015-0042-8. -/
 theorem antitone_prune_iterate : Antitone (fun n : ℕ => Q.prune^[n] Finset.univ) :=
   Q.prune_mono.antitone_iterate_of_map_le (Finset.subset_univ _)
 
-/-- For finite molecule and reaction types and `n ≥ |R|`, the `n`-th pruning iterate from all
-reactions equals `maxRAF`. Thus even when there is no RAF at most `|R|` rounds are needed.
+/-- For finite molecule and reaction types with decidable molecule equality and `n ≥ |R|`, the
+`n`-th pruning iterate from all reactions equals `maxRAF`. Thus even when there is no RAF at most
+`|R|` rounds are needed.
 
 Sources: bound derived here from the reduction in Hordijk, Smith & Steel (2015),
 doi:10.1186/s13015-015-0042-8. -/
@@ -217,15 +227,26 @@ theorem prune_iterate_eq_maxRAF {n : ℕ} (hn : Fintype.card R ≤ n) :
     rw [Function.iterate_succ_apply', ih]
     exact Finset.gfpFin_fixed Q.prune_mono
 
+/-- For finite molecule and reaction types with decidable molecule equality, if pruning does not
+change the `n`-th iterate from all reactions, that iterate already equals the algorithm's output,
+even when `n < |R|`.
+
+Sources: Hordijk, Smith & Steel, “The basic RAF algorithm” (2015), doi:10.1186/s13015-015-0042-8. -/
+theorem prune_iterate_eq_maxRAF_of_fixed {n : ℕ}
+    (h : Q.prune (Q.prune^[n] Finset.univ) = Q.prune^[n] Finset.univ) :
+    Q.prune^[n] Finset.univ = Q.maxRAF := by
+  have hbound := Q.prune_iterate_eq_maxRAF (Nat.le_add_right (Fintype.card R) n)
+  rwa [Function.iterate_add_apply, Function.iterate_fixed h] at hbound
+
 private theorem subset_maxRAF {S : Finset R} (h : Q.IsRAF S) : S ⊆ Q.maxRAF :=
   Finset.le_gfpFin Q.prune_mono ((Q.isRAF_iff_prune_eq S).mp h).2.ge
 
 private theorem isRAF_maxRAF_of_nonempty (h : Q.maxRAF.Nonempty) : Q.IsRAF Q.maxRAF :=
   (Q.isRAF_iff_prune_eq _).mpr ⟨h, Finset.gfpFin_fixed Q.prune_mono⟩
 
-/-- For finite molecule and reaction types and any reaction `r`, the maxRAF algorithm retains
-`r` exactly when some RAF contains `r`. Its output is thus the union of all RAFs, with the
-union of an empty family interpreted as the empty set.
+/-- For finite molecule and reaction types with decidable molecule equality and any reaction `r`,
+the maxRAF algorithm retains `r` exactly when some RAF contains `r`. Its output is thus the union
+of all RAFs, with the union of an empty family interpreted as the empty set.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7;
 Smith, Steel & Hordijk, “Definitions” (2014), doi:10.1186/1759-2208-5-2. -/
@@ -233,8 +254,8 @@ theorem mem_maxRAF_iff {r : R} : r ∈ Q.maxRAF ↔ ∃ S, Q.IsRAF S ∧ r ∈ S
   ⟨fun hr => ⟨Q.maxRAF, Q.isRAF_maxRAF_of_nonempty ⟨r, hr⟩, hr⟩,
     fun ⟨_, hS, hr⟩ => Q.subset_maxRAF hS hr⟩
 
-/-- For finite molecule and reaction types, pruning all reactions returns the empty set if and
-only if there is no RAF in the system.
+/-- For finite molecule and reaction types with decidable molecule equality, pruning all reactions
+returns the empty set if and only if there is no RAF in the system.
 
 Sources: Hordijk, Smith & Steel (2015), doi:10.1186/s13015-015-0042-8. -/
 theorem maxRAF_eq_empty_iff : Q.maxRAF = ∅ ↔ ¬ ∃ S, Q.IsRAF S := by
@@ -243,8 +264,8 @@ theorem maxRAF_eq_empty_iff : Q.maxRAF = ∅ ↔ ¬ ∃ S, Q.IsRAF S := by
   exact ⟨fun h => ⟨_, Q.isRAF_maxRAF_of_nonempty h⟩,
     fun ⟨_, h⟩ => h.1.mono (Q.subset_maxRAF h)⟩
 
-/-- For finite molecule and reaction types, if there is at least one RAF, the algorithm returns
-a RAF containing every RAF in the system.
+/-- For finite molecule and reaction types with decidable molecule equality, if there is at least
+one RAF, the algorithm returns a RAF containing every RAF in the system.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7. -/
 theorem isGreatest_maxRAF (h : ∃ S, Q.IsRAF S) : IsGreatest {S | Q.IsRAF S} Q.maxRAF := by
@@ -253,12 +274,12 @@ theorem isGreatest_maxRAF (h : ∃ S, Q.IsRAF S) : IsGreatest {S | Q.IsRAF S} Q.
 
 end
 
-/-- For finite molecule and reaction types, if the system contains a RAF, it has exactly one
-inclusion-maximal RAF.
+/-- For finite molecule and reaction types with decidable molecule equality, if the system
+contains a RAF, it has exactly one inclusion-maximal RAF.
 
 Sources: Sousa et al., “Autocatalytic sets” (2015), doi:10.1186/s13322-015-0009-7. -/
 theorem existsUnique_maximal_isRAF [Finite R] (h : ∃ S, Q.IsRAF S) : ∃! S, Maximal Q.IsRAF S := by
-  letI := Fintype.ofFinite R
+  let _ := Fintype.ofFinite R
   obtain ⟨hm, hgreat⟩ := Q.isGreatest_maxRAF h
   refine ⟨Q.maxRAF, ⟨hm, fun _ hS _ => hgreat hS⟩, ?_⟩
   intro S hS
