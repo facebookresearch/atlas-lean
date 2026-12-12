@@ -21,4 +21,4 @@ On the right the derivative is intrinsic to the open subset $U\cap L$ of $L$. In
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=149), v4.5 (December 9, 2026), §4.5, proof of Corollary 4.5.4, printed p. 149. The proof uses this identity to restrict a primitive; the verification for arbitrary bidegree is posed as Exercise 4.5.6 on the same page. See pp. 146–147 for affine coordinates and restriction of forms, and §4.4, Definition 4.4.1, p. 138 for the coordinate formula.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=149), v4.5 (December 9, 2026), §4.5, proof of Corollary 4.5.4, printed p. 149. The proof uses this identity to restrict a primitive; the verification for arbitrary bidegree is posed as an exercise in Exercise 4.5.6 on the same page. See pp. 146–147 for affine coordinates and restriction of forms, and §4.4, Definition 4.4.1, p. 138 for the coordinate formula.
