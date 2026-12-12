@@ -16,8 +16,13 @@ public import Domains.Biology.Dynamics.StochasticCRNLLN
 
 The multistage Michaelis–Menten mechanism has `q + 1` enzyme–substrate complexes. Substrate and
 product counts are of order `N`, complex and free-enzyme counts are of order one, the binding rate
-is unscaled, and every other rate is multiplied by `N`. The source's functional law of large
-numbers averages the fast complex counts and gives a two-dimensional Michaelis–Menten ODE.
+is unscaled, and every other rate is multiplied by `N`. Ganguly–KhudaBukhsh (2027)'s functional law
+of large numbers averages the fast complex counts and gives a two-dimensional Michaelis–Menten ODE.
+
+## References
+
+* [A. Ganguly and W. R. KhudaBukhsh, *Statistical inference for a multiscale stochastic model of
+enzyme kinetics via propagation of chaos*](https://doi.org/10.1016/j.spa.2026.105122)
 -/
 
 @[expose] public section
@@ -53,10 +58,10 @@ inductive Reaction (q : ℕ) where
 /-- Positive stochastic rate constants for a multistage Michaelis–Menten mechanism. `forward i`
 and `backward i` are the rates between complexes `i` and `i + 1` (zero-based indices).
 
-The paper describes reaction rates as nonnegative in its model statement, but Lemma 3.2 invokes
-Appendix B, whose stationary-distribution lemma assumes every rate is positive; its displayed
-constants also divide by these rates. The positivity fields record the assumptions used by that
-proof. -/
+Ganguly–KhudaBukhsh (2027) describe reaction rates as nonnegative in their model statement, but
+Lemma 3.2 invokes Appendix B, whose stationary-distribution lemma assumes every rate is positive;
+its displayed constants also divide by these rates. The positivity fields record the assumptions
+used by that proof. -/
 structure Rates (q : ℕ) where
   /-- Binding rate `κ₁`. -/
   binding : ℝ
@@ -95,10 +100,11 @@ def reactionNetwork (q : ℕ) : ReactionNetwork (Species q) (Reaction q) where
 def boundEnzyme {q : ℕ} (x : Species q → ℕ) : ℕ :=
   ∑ i, x (.complex i)
 
-/-- The source's scaled family is indexed here by `n : ℕ` with system size `N = n + 1`, avoiding a
-zero denominator. Binding is unscaled; unbinding, intermediate transitions and catalysis are
-multiplied by `N`. The substrate count itself is order `N`, so binding also has order-`N`
-propensity. Truncated subtraction gives the free-enzyme count `J - boundEnzyme x`. -/
+/-- The scaled family of Ganguly–KhudaBukhsh (2027) is indexed here by `n : ℕ` with system
+size `N = n + 1`, avoiding a zero denominator. Binding is unscaled; unbinding, intermediate
+transitions and catalysis are multiplied by `N`. The substrate count itself is order `N`, so binding
+also has order-`N` propensity. Truncated subtraction gives the free-enzyme count
+`J - boundEnzyme x`. -/
 noncomputable def modelPropensity {q : ℕ} (p : Rates q) (J n : ℕ) (r : Reaction q)
     (x : Species q → ℕ) : ℝ :=
   let N : ℝ := n + 1
@@ -214,7 +220,7 @@ noncomputable def slowScaled {q : ℕ} (n : ℕ) (x : Species q → ℕ) : Fin 2
   fun i => if i = 0 then (x .substrate : ℝ) / (n + 1) else (x .product : ℝ) / (n + 1)
 
 /-- Deterministic initial slow counts converging after scaling to a nonnegative vector. Zero
-coordinates are allowed, as in Theorem 3.1 and Assumption 3.1 of the source. -/
+coordinates are allowed, as in Theorem 3.1 and Assumption 3.1 of Ganguly–KhudaBukhsh (2027). -/
 def HasDeterministicInitial {q : ℕ} {Ω : Type*} (X : ℕ → Ω → ℝ → Species q → ℕ)
     (z₀ : Fin 2 → ℝ) : Prop :=
   (∀ i, 0 ≤ z₀ i) ∧ ∃ x₀ : ℕ → Fin 2 → ℕ,
@@ -234,7 +240,7 @@ def IsEffectiveRecursion {q : ℕ} (p : Rates q) (a : Fin q → ℝ) : Prop :=
 noncomputable def inversePrefix {q : ℕ} (a : Fin q → ℝ) (m : ℕ) : ℝ :=
   ∏ j ∈ Finset.range m, if h : j < q then (a ⟨j, h⟩)⁻¹ else 1
 
-/-- The source's constants `c₁, c₂, c₃`. -/
+/-- The constants `c₁, c₂, c₃` of Ganguly–KhudaBukhsh (2027). -/
 noncomputable def effectiveConstants {q : ℕ} (p : Rates q) (a : Fin q → ℝ) : Fin 3 → ℝ :=
   ![1 + ∑ i : Fin q, inversePrefix a (i.val + 1),
     p.unbinding / p.binding + p.catalytic / p.binding * inversePrefix a q,
@@ -246,7 +252,7 @@ noncomputable def effectiveRate {q : ℕ} (p : Rates q) (J : ℕ) (a : Fin q →
   J * c 2 * y / (c 0 * y + c 1)
 
 /-- Stationary probability for one enzyme to occupy complex `i`. This is the continuous extension
-at substrate level zero of the probabilities in Lemma 3.2. -/
+at substrate level zero of the probabilities in Ganguly–KhudaBukhsh (2027), Lemma 3.2. -/
 noncomputable def complexProbability {q : ℕ} (p : Rates q) (a : Fin q → ℝ) (y : ℝ)
     (i : Fin (q + 1)) : ℝ :=
   y / (effectiveConstants p a 0 * y + effectiveConstants p a 1) * inversePrefix a i.val
@@ -292,8 +298,8 @@ independent of the initial state, and they drive chain paths of this family. The
 count is almost surely at most the fixed total `J` at every nonnegative time.
 
 If the scaled deterministic substrate–product initial states converge to `z₀ ∈ ℝ₊²` (zero
-coordinates included), then there are constants satisfying the source's backward recursion and a
-nonnegative limit path `Z` solving
+coordinates included), then there are constants satisfying Ganguly–KhudaBukhsh's backward
+recursion and a nonnegative limit path `Z` solving
 `Z_S' = -J c₃ Z_S / (c₁ Z_S + c₂)` and
 `Z_P' = J c₃ Z_S / (c₁ Z_S + c₂)`. On every finite positive time interval, the slow path converges
 uniformly in probability to `Z`, and the fast-state occupation measures converge weakly in
@@ -301,15 +307,17 @@ probability to `π_{Z_S(t)}(dz) dt`; weak convergence is stated by bounded conti
 functions.
 
 The planned page writes the initial limit as strictly positive and describes `J` only as conserved
-and order one. The source's Theorem 3.1 and standing Assumption 3.1 instead allow a nonnegative
-initial limit and require `J` to be deterministic and independent of `n`; this declaration follows
-the source. The paper describes rates as nonnegative, but the proof of Lemma 3.2 invokes Appendix
-B's stationary-distribution lemma for positive rates, so positivity is included here.
+and order one. Ganguly–KhudaBukhsh (2027), Theorem 3.1 and Assumption 3.1, instead allow a
+nonnegative initial limit and require `J` to be deterministic and independent of `n`; this
+declaration follows them. Ganguly–KhudaBukhsh describe rates as nonnegative, but the proof of
+Lemma 3.2 invokes Appendix B's stationary-distribution lemma for positive rates, so positivity is
+included here.
 
 Source: A. Ganguly and W. R. KhudaBukhsh, *Statistical inference for a multiscale stochastic model
 of enzyme kinetics via propagation of chaos*, Stochastic Processes and their Applications 203
-(2027), 105122, Section 2, scaling (11), Assumption 3.1, Lemma 3.2, Theorem 3.1 and equations
-(27), (30)–(31), https://doi.org/10.1016/j.spa.2026.105122. -/
+(2027), 105122, Section 2 (the model, equations (5)–(7)); Section 3, scaling (11), Assumption 3.1,
+Lemma 3.2, Theorem 3.1 and equations (27), (30)–(31),
+https://doi.org/10.1016/j.spa.2026.105122. Numbering as in arXiv:2409.06565v5. -/
 public theorem_wanted law_of_large_numbers
     {q : ℕ} (p : Rates q) (J : ℕ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ]
