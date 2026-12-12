@@ -153,19 +153,35 @@ Sources: Iotchkova et al. (2019), Methods, “Data processing”, doi:10.1038/s4
 def Study.overlaps {V : Type*} (d : Study V) (A : Set V) (v : V) : Prop :=
   v ∈ A ∨ ∃ w ∈ d.proxies v, w ∈ A
 
-/-- Bin a natural-valued observation `x` with respect to a sample into `k+1` ordered categories.
-For each remaining group of `q` bins, the first cutoff is the empirical `1/q` quantile of the
-remaining sample (nearest rank, `⌈n/q⌉`); ties at the cutoff stay together. Recurse above the
-cutoff. One bin, or an empty remaining sample, assigns category zero at that stage.
+/-- Bin a proxy count `x` from `xs` into `k+1` ordered categories. For each remaining `q`, peel
+at the first `1/q` quantile and recurse on counts strictly above it. On observed counts the
+right-closed split at the R type-7 interpolated quantile is exactly the split at order statistic
+`⌈n/q⌉`: interpolation cannot cross another observation. Ties stay together. An empty residual
+sample receives category zero at that stage rather than an undefined break.
 
 Sources: Iotchkova et al. (2019), Methods, “Quantifying enrichment and statistical significance”,
-doi:10.1038/s41588-018-0322-6; nearest-rank convention made explicit here. -/
+doi:10.1038/s41588-018-0322-6; GARFIELD v2, `garfield-test.R`, lines 136–154. -/
 def quantileBin : (k : ℕ) → List ℕ → ℕ → Fin (k + 1)
   | 0, _, _ => 0
   | k + 1, xs, x =>
     match (xs.mergeSort)[(xs.length - 1) / (k + 2)]? with
     | none => 0
     | some c => if x ≤ c then 0 else (quantileBin k (xs.filter (c < ·)) x).succ
+
+/-- For a TSS distance `x` occurring in the retained sample `xs`, assign one of five
+right-closed bins using the four type-7 quintile breaks of the *whole* sample. If `L` values
+are strictly below `x` and `n` is the sample size, break `k/5` is strictly below `x` exactly
+when `k(n−1) < 5L`: the interpolated order statistic has zero-based rank `k(n−1)/5`, and the
+first occurrence of `x` has rank `L`. Equality remains in the lower bin. This matches `cut` for
+observed values with distinct breaks; repeated breaks, which R rejects, are counted here too.
+
+Sources: GARFIELD v2, `garfield-test.R`, lines 107–108; R `stats::quantile`, type 7;
+Iotchkova et al. (2019), Methods, doi:10.1038/s41588-018-0322-6. -/
+def tssQuintile (xs : List ℕ) (x : ℕ) : Fin 5 :=
+  let rank := 5 * xs.countP (· < x)
+  let span := xs.length - 1
+  if rank ≤ span then 0 else if rank ≤ 2 * span then 1 else if rank ≤ 3 * span then 2
+    else if rank ≤ 4 * span then 3 else 4
 
 /-- Regression coefficient indices: intercept, five TSS-distance categories, fifteen proxy-count
 categories, and annotations indexed by `J`. The full categorical coding need not be identifiable;
@@ -176,7 +192,8 @@ doi:10.1038/s41588-018-0322-6. -/
 abbrev Column (J : Type*) := Unit ⊕ Fin 5 ⊕ Fin 15 ⊕ J
 
 /-- For TSS category `t`, proxy-count category `c` and the finite set `hits` of included
-annotations overlapped by the lead, put a one in each indicated column and zero elsewhere.
+annotations overlapped by the lead, the intercept column is always `1`. The selected TSS and
+proxy-count columns and the columns indexed by `hits` are `1`; all remaining entries are `0`.
 
 Sources: Iotchkova et al. (2019), Methods, “Quantifying enrichment and statistical significance”,
 doi:10.1038/s41588-018-0322-6. -/
@@ -195,7 +212,7 @@ def Study.design {V J : Type*} [DecidableEq J] (d : Study V) (leads : List V) (A
     (S : Finset J) (i : Fin leads.length) : Column J → ℝ :=
   let v := leads.get i
   let counts := fun w => (d.proxies w).card
-  row (quantileBin 4 (leads.map d.tssDistance) (d.tssDistance v))
+  row (tssQuintile (leads.map d.tssDistance) (d.tssDistance v))
     (quantileBin 14 (leads.map counts) (counts v)) (S.filter fun j => d.overlaps (A j) v)
 
 /-- For a finite annotation family `A`, included set `S`, GWAS candidate list and pruning radius
@@ -295,35 +312,81 @@ def Study.additionPValue {V J : Type*} [Fintype J] [DecidableEq J] (d : Study V)
   let best := fun s => sSup (Set.range (d.logLikelihood r gwas T A s))
   (ProbabilityTheory.chiSquareSurvival 1 (2 * (best (insert j S) - best S))).toReal
 
-/-- Rank candidate annotations by increasing single-annotation p-value; starting from the empty
-set, add a new candidate exactly if its conditional one-column deviance p-value is less than
-`0.05`. For use with estimable additions; ties follow input order.
+/-- Screen annotations using their *marginal* p-values: discard those at or above `adjusted`,
+then rank the survivors by increasing marginal p-value, resolving ties in input order. Seed the
+model with the first survivor without another test. For each remaining new annotation `j`, keep
+it iff `conditional S j ≤ cutoff` given the currently retained set `S`. An empty screen returns
+no annotations. The two cutoffs and the two p-values serve different purposes.
 
-Sources: Iotchkova et al. (2019), Methods, “Quantifying enrichment and statistical significance”
-and “Software”, doi:10.1038/s41588-018-0322-6. -/
+Sources: GARFIELD v2, `garfield-test.R`, lines 214–251 and 257–259;
+Iotchkova et al. (2019), Methods, doi:10.1038/s41588-018-0322-6. -/
+def selectAnnotations {J : Type*} [DecidableEq J] (candidates : List J) (marginal : J → ℝ)
+    (conditional : Finset J → J → ℝ) (adjusted cutoff : ℝ) : Finset J :=
+  let eligible := candidates.filter fun j => decide (marginal j < adjusted)
+  match eligible.mergeSort (fun a b => decide (marginal a ≤ marginal b)) with
+  | [] => ∅
+  | first :: rest => rest.foldl (fun s j =>
+      if j ∉ s ∧ conditional s j ≤ cutoff then insert j s else s) {first}
+
+/-- At one fixed GWAS threshold `T`, `estimate j` and `se j > 0` are the fitted annotation
+coefficient and reported standard error from the matched, single-annotation logistic fit for `j`.
+These summaries are inputs, as in GARFIELD's conditional pass. Screen and rank by the two-sided
+Wald p-value `Pr(χ²₁ > (estimate j / se j)²)`, equivalently the two-sided standard-normal tail.
+The screen uses strict `p < adjusted` (the supplied multiple-testing cutoff). Seed with the
+best survivor, then retain an estimable additional annotation when its conditional one-degree-
+of-freedom deviance p-value is at most `cutoff` (default `0.05`). This describes finite fitted
+summaries for nonaliased columns; it does not claim every fit exists.
+
+Sources: GARFIELD v2, `garfield-test.R`, lines 195–200, 214–230 and 241–259;
+Iotchkova et al. (2019), Methods, doi:10.1038/s41588-018-0322-6. -/
 def Study.forwardSelection {V J : Type*} [Fintype J] [DecidableEq J] (d : Study V) (r : ℕ)
-    (gwas : List V) (T : unitInterval) (A : J → Set V) (candidates : List J) : Finset J :=
-  let pval := d.additionPValue r gwas T A
-  let ordered := candidates.mergeSort fun a b => decide (pval ∅ a ≤ pval ∅ b)
-  ordered.foldl (fun s j => if j ∉ s ∧ pval s j < 0.05 then insert j s else s) ∅
+    (gwas : List V) (T : unitInterval) (A : J → Set V) (candidates : List J)
+    (estimate : J → ℝ) (se : J → {s : ℝ // 0 < s}) (adjusted : ℝ) (cutoff : ℝ := 0.05) :
+    Finset J :=
+  let wald := fun j => (ProbabilityTheory.chiSquareSurvival 1 ((estimate j / se j) ^ 2)).toReal
+  selectAnnotations candidates wald (d.additionPValue r gwas T A) adjusted cutoff
 
 open Classical in
-/-- On an independent subsample of variants, form the binary proxy-overlap column of each of a
-finite family of annotations. Subtract its empirical mean and divide by its Euclidean norm;
-write `λᵢ` for the eigenvalues of the Gram matrix of the resulting columns. The effective-test
-Bonferroni threshold at nominal level `α` is `α / ((∑ √λᵢ)² / ∑ λᵢ)`, with no rounding.
-The Gram matrix is the Pearson correlation matrix for nonconstant columns on a nonempty sample.
-A constant column is zero after normalization; Lean division gives zero at a zero denominator.
+/-- Form binary annotation-overlap columns on `sample`, center them by their empirical means,
+and normalize by their Euclidean norms. The off-diagonals are the normalized inner products,
+zero for a constant column. Set *every* diagonal to one, including for constant annotations.
+For at least two variants this is R `cor` with undefined off-diagonals replaced by zero. Empty
+and singleton samples also give a Hermitian matrix under Lean's totalized division convention.
 
-Sources: Iotchkova et al. (2019), Supplementary Note §2, “Effective number of annotations”,
-doi:10.1038/s41588-018-0322-6, following Galwey (2009), Eq. 16, doi:10.1002/gepi.20408. -/
-def Study.effectiveBonferroniCutoff {V J : Type*} [Fintype J] [DecidableEq J] (d : Study V)
-    (sample : Finset V) (A : J → Set V) (α : unitInterval) : ℝ :=
+Sources: GARFIELD v2, `garfield-Meff-Padj.R`, lines 42–47; Iotchkova et al. (2019),
+Supplementary Note §2, doi:10.1038/s41588-018-0322-6. -/
+def Study.annotationCorrelation {V J : Type*} [DecidableEq J] (d : Study V) (sample : Finset V)
+    (A : J → Set V) : {C : Matrix J J ℝ // C.IsHermitian} :=
   let x := fun (v : sample) (j : J) => if d.overlaps (A j) v then (1 : ℝ) else 0
   let centered := fun (v : sample) (j : J) => x v j - (∑ w : sample, x w j) / sample.card
   let Z : Matrix sample J ℝ := fun v j =>
     centered v j / Real.sqrt (∑ w : sample, (centered w j) ^ 2)
-  let ev := (Matrix.isHermitian_conjTranspose_mul_self Z).eigenvalues
-  (α : ℝ) / ((∑ j, Real.sqrt (ev j)) ^ 2 / ∑ j, ev j)
+  let gram := Z.conjTranspose * Z
+  let correction := fun j => 1 - gram j j
+  ⟨gram + Matrix.diagonal correction,
+    (Matrix.isHermitian_conjTranspose_mul_self Z).add (Matrix.isHermitian_diagonal correction)⟩
+
+/-- For any subsample and any annotation `j`, its diagonal entry in the completed correlation
+matrix is one, whether or not its binary overlap column has positive variance.
+
+Sources: GARFIELD v2, `garfield-Meff-Padj.R`, lines 42–47 (R `cor` diagonal convention). -/
+theorem Study.annotationCorrelation_diag {V J : Type*} [DecidableEq J] (d : Study V)
+    (sample : Finset V) (A : J → Set V) (j : J) :
+    (d.annotationCorrelation sample A).1 j j = 1 := by
+  simp [Study.annotationCorrelation, Matrix.add_apply]
+
+/-- For a finite annotation family on an independent subsample, use the eigenvalues `λᵢ` of
+the completed annotation correlation matrix (unit diagonal, undefined off-diagonals set to zero).
+With `eᵢ = max(0, λᵢ)` the effective-test Bonferroni cutoff at nominal level `α ∈ [0,1]` is
+`α / ((∑ √eᵢ)² / ∑ eᵢ)` without rounding. Use `α = 0.05` for the published implementation;
+Lean division returns zero at zero, including an empty annotation family.
+
+Sources: Iotchkova et al. (2019), Supplementary Note §2, doi:10.1038/s41588-018-0322-6;
+GARFIELD v2, `garfield-Meff-Padj.R`, lines 42–51; Galwey (2009), Eq. 16, doi:10.1002/gepi.20408. -/
+def Study.effectiveBonferroniCutoff {V J : Type*} [Fintype J] [DecidableEq J] (d : Study V)
+    (sample : Finset V) (A : J → Set V) (α : unitInterval) : ℝ :=
+  let eig := (d.annotationCorrelation sample A).2.eigenvalues
+  let e := fun j => max 0 (eig j)
+  (α : ℝ) / ((∑ j, Real.sqrt (e j)) ^ 2 / ∑ j, e j)
 
 end StatisticalGenetics.Garfield

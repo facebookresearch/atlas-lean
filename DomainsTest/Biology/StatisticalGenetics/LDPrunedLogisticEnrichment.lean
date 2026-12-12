@@ -47,6 +47,33 @@ example : (quantileBin 2 [0, 0, 0, 1, 2, 3] 0).val = 0 ∧
     (quantileBin 2 [0, 0, 0, 1, 2, 3] 3).val = 2 := by
   simp (disch := decide) [quantileBin, List.mergeSort_of_pairwise]
 
+-- With seven ordered distances, 4 is in the third full-sample quintile but the second
+-- stepwise bin. The second internal full-sample break is 3.4, not 4.
+example : (tssQuintile [1, 2, 3, 4, 5, 6, 7] 4).val = 2 ∧
+    (quantileBin 4 [1, 2, 3, 4, 5, 6, 7] 4).val = 1 := by
+  simp (disch := decide) [tssQuintile, quantileBin, List.mergeSort_of_pairwise]
+
+-- Reversing the marginal order would seed the wrong model: conditional tests all fail.
+example : selectAnnotations [true, false] (fun j => if j then 0.02 else 0.01)
+    (fun _ _ => 1) 0.03 0.05 = {false} := by
+  norm_num [selectAnnotations]
+
+-- Screen equality is excluded, even if the subsequent conditional test would pass.
+example : selectAnnotations [true, false] (fun j => if j then 0.03 else 0.01)
+    (fun _ _ => 0) 0.03 0.05 = {false} := by
+  norm_num [selectAnnotations]
+
+-- In contrast, an eligible second hit at the conditional cutoff is kept.
+example : selectAnnotations [true, false] (fun j => if j then 0.02 else 0.01)
+    (fun _ _ => 0.05) 0.03 0.05 = {true, false} := by
+  norm_num [selectAnnotations]
+
+-- Both annotations are constant. The completed correlation matrix is the identity, not zero.
+example : ((panel 0).annotationCorrelation Finset.univ (fun _ : Bool => ∅)).1 = 1 := by
+  ext i j
+  simp [Study.annotationCorrelation, Study.overlaps, Matrix.mul_apply, Matrix.one_apply,
+    Matrix.diagonal_apply]
+
 -- Putting the less significant variant first in the input must not give it priority.
 example : (panel 500000).leads 500000 [true, false] = [false] := by
   norm_num [Study.leads, panel, List.pwFilter, Study.Linked, Nat.dist]
