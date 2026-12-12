@@ -1,12 +1,10 @@
 # Shortest remaining processing time minimizes total flow time
 
-For jobs with release times and processing times on a single machine with preemption allowed, the shortest-remaining-processing-time rule, which at every moment runs a released unfinished job with the least remaining processing time, minimizes the total flow time $\sum_j (C_j - r_j)$. Since $\sum_j r_j$ does not depend on the schedule, this is the same as minimizing the total completion time $\sum_j C_j$.
+For finitely many jobs $J_1, \dots, J_n$ on a single machine, with release times $r_j \ge 0$ and processing times $p_j$, and with preemption allowed, consider the [preemptive schedules](../../concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/preemptive-schedules-of-jobs-on-one-processor.md) of these jobs, in which a job never runs before its release, and the completion time $C_j$ of each job (the processing time $p_j$ is the job's execution requirement; deadlines play no role here). The shortest-remaining-processing-time rule, which at every moment runs a released unfinished job with the least remaining processing time, minimizes the total flow time $\sum_j (C_j - r_j)$ among the schedules in which every job completes. Since $\sum_j r_j$ does not depend on the schedule, this is the same as minimizing the total completion time $\sum_j C_j$.
 
-## Expansion
+## Depends on
 
-This page becomes ready once these prerequisites are stated:
-
-- Single-machine preemptive schedules with release times and their completion times (statement prerequisite)
+- [Preemptive schedules of jobs on one processor](../../concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/preemptive-schedules-of-jobs-on-one-processor.md)
 
 ## Sources
 
