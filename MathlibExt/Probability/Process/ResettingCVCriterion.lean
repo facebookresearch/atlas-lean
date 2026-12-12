@@ -23,25 +23,37 @@ import Mathlib.Tactic
 Let `T` be a nonnegative completion time with finite second moment and positive mean, and write
 `L(r) = E[e^{−rT}]`. Under Poisson resetting at rate `r > 0` the mean completion time is
 `(1 − L(r)) / (r L(r))` (the universal mean first-passage formula, a separate result not formalized
-here; `meanReset` is this expression). This module proves:
+here; `meanReset` is this expression). The formula is for `r > 0`: the raw Lean expression
+`meanReset P T 0` is `0` by totalized division, not `E[T]`. The right slope and the local minimum
+at `0` below concern the extension of `r ↦ meanReset P T r` on `(0, ∞)` by the value `E[T]` at
+`r = 0`; every statement is about positive rates. This module proves:
 
 * `tendsto_rem`: `1 − L(r) = r E[T] − r² E[T²]/2 + o(r²)` as `r → 0⁺`, by dominated convergence
   with the bound `T²/2`;
-* `tendsto_slope`, `tendsto_slope_cv2`: `meanReset P T r = E[T] + (E[T]²/2)(1 − CV²) r + o(r)`, with
+* `tendsto_slope`, `tendsto_slope_cv2`: for `r > 0`,
+  `meanReset P T r = E[T] + (E[T]²/2)(1 − CV²) r + o(r)` as `r → 0⁺`, with
   `CV² = E[T²]/E[T]² − 1` (`cv2`);
 * `exists_speedup`: if `CV² > 1`, every small enough positive rate strictly lowers the mean below
   `E[T]`;
-* `exists_slowdown`: if `CV² < 1`, every small enough positive rate strictly raises it, so `r = 0`
-  is a strict local minimum.
+* `exists_slowdown`: if `CV² < 1`, every small enough positive rate strictly raises it above
+  `E[T]`, so `r = 0` is a strict local minimum of the extension taking the value `E[T]` at `0`.
+
+Nothing here concerns a global optimum or the case `CV² = 1`.
 
 The hypotheses are weaker than strict positivity: `T ≥ 0` almost surely suffices.
 
 ## References
 
-* A. Pal and S. Reuveni, "First passage under restart", Phys. Rev. Lett. 118 (2017), 030603,
-  Eqs. (4) and (10).
+* A. Pal and S. Reuveni, "First passage under restart", arXiv:1607.06048v3, Supplemental
+  Material §4, Eqs. (4.1)–(4.5) (exponential restart: the quotient (4.1), the Laplace remainder
+  (4.2), the linear coefficient (4.4) and the speedup criterion (4.5)); published in Phys. Rev.
+  Lett. 118 (2017), 030603, whose equation numbering was not checked here. That supplement states
+  a stronger final `o(r²)` in (4.4); under a finite second moment only the `o(r)` claim for the
+  mean is made here, while the Laplace remainder is `o(r²)`.
 * A. Pal and V. V. Prasad, "Landau-like expansion for phase transitions in stochastic resetting",
-  Phys. Rev. Research 1 (2019), 032001.
+  Phys. Rev. Research 1 (2019), 032001(R), p. 032001-2, paragraph "Physical meaning of the
+  coefficients" (the quotient, `a₁ = m₁² − m₂/2`, and that `CV > 1` is locally sufficient, not
+  necessary, for a benefit).
 -/
 
 open Real Set Filter MeasureTheory
@@ -88,23 +100,26 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The Laplace transform `r ↦ E[e^{−r T}]` of a completion time `T`.
 
-Source: A. Pal and S. Reuveni, "First passage under restart", Phys. Rev. Lett. 118 (2017),
-030603, Eq. (4) (the Laplace transform of the unreset completion time). -/
+Source: A. Pal and S. Reuveni, "First passage under restart", arXiv:1607.06048v3, Supplemental
+Material §4, Eq. (4.1) (the Laplace transform of the unreset completion time). -/
 noncomputable def laplace (P : Measure Ω) (T : Ω → ℝ) (r : ℝ) : ℝ := ∫ ω, exp (-(r * T ω)) ∂P
 
-/-- The mean completion time under Poisson resetting at rate `r`,
+/-- The mean completion time under Poisson resetting at rate `r > 0`,
 `(1 − E[e^{−r T}]) / (r E[e^{−r T}])`. That this is `E[T_r]` for the identically restarted
-process is the universal mean first-passage formula, a separate result not formalized here.
+process is the universal mean first-passage formula, a separate result not formalized here. At
+`r = 0` the Lean expression is `0` by totalized division; it is not the unreset mean `E[T]`.
 
-Source: A. Pal and S. Reuveni, "First passage under restart", Phys. Rev. Lett. 118 (2017),
-030603, Eq. (4) (the mean first-passage time under restart at rate `r`). -/
+Source: A. Pal and S. Reuveni, "First passage under restart", arXiv:1607.06048v3, Supplemental
+Material §4, Eq. (4.1) (the mean first-passage time under exponential restart at rate
+`r`). -/
 noncomputable def meanReset (P : Measure Ω) (T : Ω → ℝ) (r : ℝ) : ℝ :=
   (1 - laplace P T r) / (r * laplace P T r)
 
 /-- The squared coefficient of variation `E[T²]/E[T]² − 1`.
 
-Source: A. Pal and S. Reuveni, "First passage under restart", Phys. Rev. Lett. 118 (2017),
-030603, Eq. (10) (the coefficient of variation of the unreset completion time). -/
+Source: A. Pal and S. Reuveni, "First passage under restart", arXiv:1607.06048v3, Supplemental
+Material §4, Eqs. (4.4)–(4.5) (the coefficient of variation of the unreset completion
+time). -/
 noncomputable def cv2 (P : Measure Ω) (T : Ω → ℝ) : ℝ :=
   (∫ ω, T ω ^ 2 ∂P) / (∫ ω, T ω ∂P) ^ 2 - 1
 
@@ -212,7 +227,9 @@ theorem tendsto_rem (hTm : AEMeasurable T P) (hT0 : ∀ᵐ ω ∂P, 0 ≤ T ω)
   exact integral_rem hTm hT0 h2 hr.le
 
 /-- **Right slope of the mean under resetting at `r = 0`.** With `T ≥ 0` and `E[T²] < ∞`,
-`(meanReset P T r − E[T]) / r → E[T]² − E[T²]/2` as `r → 0⁺`.
+`(meanReset P T r − E[T]) / r → E[T]² − E[T²]/2` as `r → 0⁺` through positive rates: the right
+derivative at `0` of the extension taking the value `E[T]` there, not of the raw expression, whose
+value at `0` is `0`.
 
 Derived here, from `tendsto_rem`. -/
 theorem tendsto_slope (hTm : AEMeasurable T P) (hT0 : ∀ᵐ ω ∂P, 0 ≤ T ω)
@@ -261,10 +278,10 @@ difference quotient tends to `(E[T]²/2)(1 − CV²)`.
 
 Derived here, from `tendsto_slope`.
 
-Source: A. Pal and S. Reuveni, "First passage under restart", Phys. Rev. Lett. 118 (2017),
-030603, Eq. (10); A. Pal and V. V. Prasad, "Landau-like expansion for phase transitions in
-stochastic resetting", Phys. Rev. Research 1 (2019), 032001, paragraph "Physical meaning of the
-coefficients". -/
+Source: A. Pal and S. Reuveni, "First passage under restart", arXiv:1607.06048v3, Supplemental
+Material §4, Eqs. (4.4)–(4.5); A. Pal and V. V. Prasad, "Landau-like expansion for phase
+transitions in stochastic resetting", Phys. Rev. Research 1 (2019), 032001(R), p. 032001-2,
+paragraph "Physical meaning of the coefficients". -/
 theorem tendsto_slope_cv2 (hTm : AEMeasurable T P) (hT0 : ∀ᵐ ω ∂P, 0 ≤ T ω)
     (h2 : Integrable (fun ω => T ω ^ 2) P) (hm1 : 0 < ∫ ω, T ω ∂P) :
     Tendsto (fun r => (meanReset P T r - ∫ ω, T ω ∂P) / r) (𝓝[>] 0)
@@ -280,10 +297,10 @@ there is `r₀ > 0` such that `meanReset P T r < E[T]` for every `r ∈ (0, r₀
 
 Derived here, from `tendsto_slope_cv2`.
 
-Source: A. Pal and S. Reuveni, "First passage under restart", Phys. Rev. Lett. 118 (2017),
-030603, Eq. (10); A. Pal and V. V. Prasad, "Landau-like expansion for phase transitions in
-stochastic resetting", Phys. Rev. Research 1 (2019), 032001, paragraph "Physical meaning of the
-coefficients". -/
+Source: A. Pal and S. Reuveni, "First passage under restart", arXiv:1607.06048v3, Supplemental
+Material §4, Eqs. (4.4)–(4.5); A. Pal and V. V. Prasad, "Landau-like expansion for phase
+transitions in stochastic resetting", Phys. Rev. Research 1 (2019), 032001(R), p. 032001-2,
+paragraph "Physical meaning of the coefficients". -/
 theorem exists_speedup (hTm : AEMeasurable T P) (hT0 : ∀ᵐ ω ∂P, 0 ≤ T ω)
     (h2 : Integrable (fun ω => T ω ^ 2) P) (hm1 : 0 < ∫ ω, T ω ∂P) (hcv : 1 < cv2 P T) :
     ∃ r₀ > 0, ∀ r ∈ Ioo 0 r₀, meanReset P T r < ∫ ω, T ω ∂P := by
@@ -300,14 +317,16 @@ theorem exists_speedup (hTm : AEMeasurable T P) (hT0 : ∀ᵐ ω ∂P, 0 ≤ T �
   linarith
 
 /-- **`r = 0` is a strict local minimum when `CV < 1`.** With `T ≥ 0`, `E[T²] < ∞`, `E[T] > 0` and
-`CV² < 1`, there is `r₀ > 0` such that `E[T] < meanReset P T r` for every `r ∈ (0, r₀)`.
+`CV² < 1`, there is `r₀ > 0` such that `E[T] < meanReset P T r` for every `r ∈ (0, r₀)`: `0` is a
+strict local minimum of the extension taking the value `E[T]` at `0` (the raw expression is `0`
+there). Nothing follows about a global minimum.
 
 Derived here, from `tendsto_slope_cv2`.
 
-Source: A. Pal and S. Reuveni, "First passage under restart", Phys. Rev. Lett. 118 (2017),
-030603, Eq. (10); A. Pal and V. V. Prasad, "Landau-like expansion for phase transitions in
-stochastic resetting", Phys. Rev. Research 1 (2019), 032001, paragraph "Physical meaning of the
-coefficients". -/
+Source: A. Pal and S. Reuveni, "First passage under restart", arXiv:1607.06048v3, Supplemental
+Material §4, Eqs. (4.4)–(4.5); A. Pal and V. V. Prasad, "Landau-like expansion for phase
+transitions in stochastic resetting", Phys. Rev. Research 1 (2019), 032001(R), p. 032001-2,
+paragraph "Physical meaning of the coefficients". -/
 theorem exists_slowdown (hTm : AEMeasurable T P) (hT0 : ∀ᵐ ω ∂P, 0 ≤ T ω)
     (h2 : Integrable (fun ω => T ω ^ 2) P) (hm1 : 0 < ∫ ω, T ω ∂P) (hcv : cv2 P T < 1) :
     ∃ r₀ > 0, ∀ r ∈ Ioo 0 r₀, ∫ ω, T ω ∂P < meanReset P T r := by
