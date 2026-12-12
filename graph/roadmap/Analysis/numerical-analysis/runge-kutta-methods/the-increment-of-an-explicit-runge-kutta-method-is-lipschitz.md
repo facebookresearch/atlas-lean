@@ -16,10 +16,6 @@ $$\|k_r(y) - k_r(z)\| \le L\Big(\|y - z\| + h\sum_{s<r}|b_{rs}|\,\|k_s(y) - k_s(
 
 and $1 + t(1 + t)^{r-2} \le (1 + t)^{r-1}$ for $t \ge 0$. Part 2 follows by summing with weights $|c_r|$ and bounding $(1 + hL\beta)^{r-1}$ by $(1 + h_0L\beta)^{R-1}$. In part 3, at $h = 0$ every stage equals $f(x, y)$, so $\Phi(x, y; 0) = (\sum_r c_r) f(x, y)$; consistency, continuity of $\Phi$ and the Lipschitz bound give convergence. For the order-$p$ bound, the recursion of the linked page with the truncation error in place of its defect gives $\|e_{n+1}\| \le (1 + hL_\Phi)\|e_n\| + Kh^{p+1}$, so from $e_0 = 0$ the geometric sum gives $\|e_n\| \le Kh^p\big((1 + hL_\Phi)^n - 1\big)/L_\Phi \le \frac{K}{L_\Phi}\big(e^{L_\Phi(X - x_0)} - 1\big)h^p$ for $x_n \le X$.
 
-## Proof depends on
-
-- [Global error of a one-step method from its local defect](../euler-method/global-error-of-a-one-step-method-from-its-local-defect.md): the global error bound from a Lipschitz increment and the local truncation error
-
 ## Background
 
 - [Explicit Runge–Kutta method](explicit-rk.md): the Butcher tableau and the stages
