@@ -138,7 +138,7 @@ least `τ / (2 * K^3)`. These conditions imply `K > 0`; degenerate triangles are
 Source: Atlas, “Triangle area after projective normalization”, using
 [`orientedTriangleArea_eq_det`](https://github.com/facebookresearch/atlas-lean/blob/d87e011873a4372df7f55abb975e29a11306ac29/MathlibExt/Geometry/TwoD.lean#L201-L222)
 and Mathlib's
-[`Matrix.det_mul_column`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L306-L310).
+[`Matrix.det_updateCol_smul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L429-L432).
 -/
 public theorem triangleAreaAfterProjectiveNormalization
     (x1 y1 w1 x2 y2 w2 x3 y3 w3 : ℝ)
