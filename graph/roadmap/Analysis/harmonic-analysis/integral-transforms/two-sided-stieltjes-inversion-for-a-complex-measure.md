@@ -24,4 +24,4 @@ These interval limits determine $\mu$ uniquely. The operation on the left is a d
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4, Problem 3.29, printed p. 128, which poses the inversion and uniqueness statement for complex measures. The positive-measure kernel computation is Theorem 3.23, (3.104), pp. 123–124. The next problem on p. 128 asks for a concrete complex transform; it is not a proof of the inversion formula.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4: the inversion and uniqueness statement for complex measures is posed as an exercise in Problem 3.29, printed p. 128, and is proved on this page. The positive-measure kernel computation is Theorem 3.23, (3.104), pp. 123–124. The next problem on p. 128 asks for a concrete complex transform; it is not a proof of the inversion formula.
