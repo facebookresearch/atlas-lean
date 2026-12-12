@@ -26,14 +26,6 @@ $r(c) = k/c$ with $c_{Af} = 1$ and $k\tau = 1/4$, the plug-flow balance $dc/d\ta
 outlet $c = 1/\sqrt{2}$, while the stirred-tank balance $c_{Af} - c = \tau\, r(c)$ gives
 $c = 1/2$: the stirred tank converts more.
 
-## Depends on
-
-## Proof depends on
-
-- [A constant-flow plug-flow reactor is a batch reactor in residence time](plug-flow-reactor-as-a-batch-reactor-in-residence-time.md), for the plug-flow outlet
-- [Uniqueness of the first-order solution](../rate-laws/first-order-sol-unique.md), for the batch state $c_{Af} e^{-k\tau}$
-- [Steady concentration of a continuous stirred-tank reactor](../continuous-stirred-tank-reactor/steady.md), for $c_{\mathrm{ss}} = c_{Af}/(1 + k\tau)$
-
 ## Sources
 
 - J. B. Rawlings and J. G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*, 2nd edition, paperback, seventh printing (November 2026), Nob Hill Publishing; freely distributed by the authors at <https://sites.engineering.ucsb.edu/~jbraw/chemreacfun/> (page numbers below are the printed ones): Section 4.7, "Some PFR-CSTR Comparisons" (pp. 156–159): the plug-flow reactor is more
