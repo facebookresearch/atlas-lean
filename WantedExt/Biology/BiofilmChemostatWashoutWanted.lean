@@ -183,17 +183,16 @@ parameters:
    saddle with stable manifold `{w = w₀}`: the Jacobian has a positive eigenvalue, and a rescaled
    solution starting in `Ω` converges to `E_w` if and only if it starts on the face `{w = w₀}`.
 4. (Lemma 4.1) If `E_w` is locally exponentially stable, then `E₀` is unstable.
-5. (Lemma 4.2) For `β < g(1)`, a solution of the original system does not reach the clogged state
-   in infinite time: no solution on `[0, ∞)` inside `{w < w₀}` converges to `E_w`. The source's
-   proof assumes `ν = g(1) - β > 0`; the statement for `β = g(1)` is false in general (take
-   `f = g = id`, `α = 2`, `β = g(1) = 1`, `w₀ = 1`: the rescaled time to reach `w₀` is infinite),
-   and the case `β > g(1)` is not covered.
+5. (Lemma 4.2, which the source proves for `β < g(1)`) For `β < g(1)`, no solution of the original
+   system on `[0, ∞)` inside `{w < w₀}` converges to `E_w`: it reaches the clogged state in
+   finite time.
 6. (Theorem 4.3) If `f(1) - α < 1`, there is `β₀ > 0` such that for every sloughing rate
    `0 < β < β₀` (the other data fixed), `E_w` attracts all interior solutions of the rescaled
    system.
 
-Source: Duan and Pilyugin (2025), Theorems 2.1, 3.1, 3.2 and 4.3 and Lemmas 4.1 and 4.2 (numbering
-as in arXiv:2411.05213), <https://doi.org/10.1137/24m1704890>. -/
+Source: Duan and Pilyugin (2025), Theorems 2.1, 3.1, 3.2 and 4.3, Remark 3.3 (the rescaled and
+original systems have the same equilibria) and Lemmas 4.1 and 4.2 (numbering as in
+arXiv:2411.05213), <https://doi.org/10.1137/24m1704890>. -/
 theorem_wanted washout_and_clogging_in_biofilm_chemostat (P : Params) (hP : P.Admissible) :
     ((∀ x : Fin 3 → ℝ, x 2 ≠ P.w₀ → P.field x = (1 - x 2 / P.w₀) • P.originalField x) ∧
       (∀ y : ℝ → Fin 3 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ P.Omega →
