@@ -22,15 +22,17 @@ hashing before signing.
 * `targetCollisionScheme` samples a fresh hash key for every signature and signs the key together
   with the resulting digest.
 
-`hashAndSignSecurity` states the concrete reductions. The first construction loses by the
-collision-finding advantage. For a forger making at most `Q` signing queries, the second loses by
-`Q` times the target-collision advantage. The Framework does not model running time, so the
-statement records the reductions as existential adversaries and explicitly preserves the signing
-query bound; admissible classes used for asymptotic security must additionally contain these
-standard wrappers.
+The reductions are explicit wrappers around a forger. Their signing oracles are deterministic
+algorithms supplied with presampled uniform coin tapes. `hashAndSign_secure` records the concrete
+bounds: an additive collision-finding term for the first construction, and `Q` times the
+target-collision advantage for a positive `Q`-query bound in the second. The Framework does not
+model running time, so the asymptotic conclusion that the schemes are secure is not stated; an
+admissible class must additionally be closed under these wrappers.
 
-The hash-key law is `HashFamily.gen`; taking it to be uniform gives the constructions in the
-source.
+For the collision-resistant construction, the source's unkeyed hash is the one-point key case; the
+roadmap page instead publishes a uniformly sampled key. The definitions allow any `HashFamily.gen`.
+For the target-collision construction, the bound assumes that `HashFamily.gen` is uniform, as in the
+source and the roadmap page.
 
 ## Reference
 
@@ -43,6 +45,8 @@ source.
 namespace Cslib.Crypto.Signatures.HashAndSign
 
 open Cslib.Crypto.Framework
+
+local notation "U" => Cslib.Probability.PMF.uniformOfFintype
 
 /-- Hash-and-sign with one public hash key: key generation samples both the signature key pair and
 one hash key, signing hashes the message with that key, and verification recomputes the hash. The
@@ -67,38 +71,198 @@ noncomputable def targetCollisionScheme {T PK SK S K X : Type*}
   verify pk message signature :=
     Sg.verify pk (signature.2, H.hash signature.2 message) signature.1
 
-/-- The concrete security claim for the one-key collision-resistant construction. Every forger
-against `collisionScheme` yields a forger against the underlying signature scheme and a collision
-finder whose advantages sum to at least the original forgery advantage. The signature reduction
-preserves every signing-query bound. -/
-def CollisionSecurity : Prop :=
-  ∀ {M PK SK S K X R : Type*} [DecidableEq M] [DecidableEq X]
-    (Sg : SigScheme M PK SK S) (H : HashFamily K X M)
-    (A : SigForger X (PK × K) S R),
-    ∃ (RS RH : Type*) (BS : SigForger M PK S RS) (BH : CollisionFinder K X RH),
-      (∀ Q, A.QueryBounded Q → BS.QueryBounded Q) ∧
-      sigAdvantage (collisionScheme Sg H) A ≤ sigAdvantage Sg BS + collAdvantage H BH
+/-! ### Collision-resistant hashing -/
 
-/-- The concrete security claim for the fresh-key target-collision-resistant construction. Every
-forger making at most `Q` signing queries yields a `Q`-query forger against the underlying scheme
-and a target-collision adversary such that the original advantage is at most the signature
-advantage plus `Q` times the target-collision advantage. -/
-def TargetCollisionSecurity : Prop :=
-  ∀ {T PK SK S K X R : Type*} [DecidableEq T] [DecidableEq K] [DecidableEq X]
-    (Sg : SigScheme (K × T) PK SK S) (H : HashFamily K X T) (Q : ℕ)
-    (A : SigForger X PK (S × K) R),
+/-- The signature-forger reduction for the collision-resistant construction. Its coins are a hash
+key followed by the original forger's coins. It runs the forger with public key `(pk, k)`, maps
+every signing query `m` to `H k m`, and maps the forged message the same way. -/
+noncomputable def collisionSignatureReduction {M PK S K X R : Type*}
+    (H : HashFamily K X M) (A : SigForger X (PK × K) S R) :
+    SigForger M PK S (K × R) where
+  coins := H.gen.bind fun k => A.coins.map fun r => (k, r)
+  forge pk coins := OracleComp.relabel (H.hash coins.1) (A.forge (pk, coins.1) coins.2)
+
+private theorem isQueryBounded_relabel {X X' Y : Type*} (e : X → X') :
+    ∀ {Q : ℕ} {c : OracleComp X Y (X × Y)}, FreeM.IsQueryBounded Q c →
+      FreeM.IsQueryBounded Q (OracleComp.relabel e c)
+  | _, .pure _, _ => trivial
+  | 0, .liftBind _ _, h => h.elim
+  | _ + 1, .liftBind _ _cont, h => fun y => isQueryBounded_relabel e (h y)
+
+/-- The collision signature reduction makes no more signing queries than the original forger. -/
+theorem collisionSignatureReduction_queryBounded {M PK S K X R : Type*}
+    (H : HashFamily K X M) (A : SigForger X (PK × K) S R) {Q : ℕ}
+    (hA : A.QueryBounded Q) : (collisionSignatureReduction H A).QueryBounded Q := by
+  intro pk coins
+  exact isQueryBounded_relabel (H.hash coins.1) (hA (pk, coins.1) coins.2)
+
+/-- Read entry `i` of a finite tape, using the default value once its length has been passed. -/
+def tapeGet {α : Type*} [Inhabited α] {Q : ℕ} (tape : Fin Q → α) (i : ℕ) : α :=
+  if h : i < Q then tape ⟨i, h⟩ else default
+
+/-- Coins for the collision finder: an independently generated signature key pair, the original
+forger's coins, and a tape of signing randomness. -/
+structure CollisionFinderCoins (PK SK R Rnd : Type*) (Q : ℕ) where
+  /-- The independently generated public verification key. -/
+  publicKey : PK
+  /-- The matching secret signing key. -/
+  secretKey : SK
+  /-- The original forger's coins. -/
+  adversary : R
+  /-- One signing-randomness value for each possible query position. -/
+  signingTape : Fin Q → Rnd
+
+/-- The first queried message whose digest equals the forged message's digest, or a default message
+if there is no such query. -/
+def matchingQuery {K X M : Type*} [DecidableEq M] [Inhabited X]
+    (H : K → X → M) (k : K) (queries : List X) (forged : X) : X :=
+  (queries.find? fun message => H k message = H k forged).getD default
+
+/-- The collision finder from Theorem 13.1. It generates a signature key pair, runs the forger
+against a deterministic signer supplied with a uniform tape, and returns a queried message and the
+forged message with the same digest. -/
+noncomputable def collisionFinder {M PK SK S K X R Rnd : Type*} [DecidableEq M] [Inhabited X]
+    [Fintype Rnd] [Nonempty Rnd] [Inhabited Rnd]
+    (Sg : SigScheme M PK SK S) (H : HashFamily K X M) (Q : ℕ)
+    (A : SigForger X (PK × K) S R) (signR : SK → M → Rnd → S) :
+    CollisionFinder K X (CollisionFinderCoins PK SK R Rnd Q) where
+  coins := Sg.gen.bind fun keys => A.coins.bind fun r =>
+    (U (Fin Q → Rnd)).map fun tape => ⟨keys.1, keys.2, r, tape⟩
+  find k coins :=
+    let signer := fun i message =>
+      signR coins.secretKey (H.hash k message) (tapeGet coins.signingTape i)
+    let run := OracleComp.runStateful signer 0 (A.forge (coins.publicKey, k) coins.adversary)
+    let forged := run.1.1
+    (matchingQuery H.hash k (run.2.map Prod.fst) forged, forged)
+
+/-- The concrete security claim for collision-resistant hash-and-sign. The source's randomized
+signer is represented by the deterministic `signR` on a uniform coin, and the bound names the
+explicit signature forger and collision finder above. -/
+def CollisionSecurity : Prop :=
+  ∀ {M PK SK S K X R Rnd : Type*} [DecidableEq M] [DecidableEq X] [Inhabited X]
+    [Fintype Rnd] [Nonempty Rnd] [Inhabited Rnd]
+    (Sg : SigScheme M PK SK S) (H : HashFamily K X M) (Q : ℕ)
+    (A : SigForger X (PK × K) S R) (signR : SK → M → Rnd → S),
+    (∀ sk message, Sg.sign sk message = (U Rnd).map (signR sk message)) →
     A.QueryBounded Q →
-    ∃ (RS RH : Type*) (BS : SigForger (K × T) PK S RS) (BH : TCRAdversary K X RH),
-      BS.QueryBounded Q ∧
-      sigAdvantage (targetCollisionScheme Sg H) A ≤
-        sigAdvantage Sg BS + (Q : ℝ) * tcrAdvantage H BH
+    sigAdvantage (collisionScheme Sg H) A ≤
+      sigAdvantage Sg (collisionSignatureReduction H A) +
+        collAdvantage H (collisionFinder Sg H Q A signR)
+
+/-! ### Target-collision-resistant hashing -/
+
+/-- Relabel a forger's first `Q` signing queries using a tape of fresh hash keys. A query `m` at
+position `i` becomes `(kᵢ, H kᵢ m)`; the signature returned to the forger is `(σ, kᵢ)`. The final
+forgery is relabeled using the key included in its signature. -/
+def targetProgram {T S K X : Type*} [Inhabited T] [Inhabited S] [Inhabited K]
+    (H : K → X → T) : OracleComp X (S × K) (X × (S × K)) → (Q : ℕ) →
+      (Fin Q → K) → OracleComp (K × T) S ((K × T) × S)
+  | .pure output, _, _ => .pure ((output.2.2, H output.2.2 output.1), output.2.1)
+  | .liftBind _ _, 0, _ => .pure default
+  | .liftBind message cont, Q + 1, keys =>
+      .liftBind (keys 0, H (keys 0) message) fun signature =>
+        targetProgram H (cont (signature, keys 0)) Q (Fin.tail keys)
+
+/-- The signature-forger reduction for the target-collision construction. It presamples `Q` uniform
+hash keys, uses them to translate the original forger's signing queries, and translates the final
+forgery back to a message for the underlying scheme. -/
+noncomputable def targetSignatureReduction {T PK S K X R : Type*} [Fintype K] [Nonempty K]
+    [Inhabited K] [Inhabited T] [Inhabited S]
+    (H : HashFamily K X T) (Q : ℕ) (A : SigForger X PK (S × K) R) :
+    SigForger (K × T) PK S ((Fin Q → K) × R) where
+  coins := (U (Fin Q → K)).bind fun keys => A.coins.map fun r => (keys, r)
+  forge pk coins := targetProgram H.hash (A.forge pk coins.2) Q coins.1
+
+private theorem isQueryBounded_targetProgram {T S K X : Type*} [Inhabited T] [Inhabited S]
+    [Inhabited K] (H : K → X → T) :
+    ∀ {Q : ℕ} (c : OracleComp X (S × K) (X × (S × K))) (keys : Fin Q → K),
+      FreeM.IsQueryBounded Q c → FreeM.IsQueryBounded Q (targetProgram H c Q keys)
+  | Q, .pure output, keys, _ => by
+      change FreeM.IsQueryBounded Q
+        (.pure ((output.2.2, H output.2.2 output.1), output.2.1))
+      trivial
+  | 0, .liftBind _ _, _, h => h.elim
+  | Q + 1, .liftBind _ cont, keys, h => fun signature =>
+      isQueryBounded_targetProgram H (cont (signature, keys 0)) (Fin.tail keys)
+        (h (signature, keys 0))
+
+/-- The target-collision signature reduction makes no more signing queries than the original
+forger. -/
+theorem targetSignatureReduction_queryBounded {T PK S K X R : Type*} [Fintype K] [Nonempty K]
+    [Inhabited K] [Inhabited T] [Inhabited S]
+    (H : HashFamily K X T) (Q : ℕ) (A : SigForger X PK (S × K) R)
+    (hA : A.QueryBounded Q) : (targetSignatureReduction H Q A).QueryBounded Q := by
+  intro pk coins
+  exact isQueryBounded_targetProgram H.hash (A.forge pk coins.2) coins.1 (hA pk coins.2)
+
+/-- Coins for the target-collision adversary: a signature key pair, the original forger's coins, a
+uniformly guessed query position, tapes of hash keys and signing coins. -/
+structure TargetCollisionCoins (PK SK R K Rnd : Type*) (Q : ℕ) where
+  /-- The independently generated public verification key. -/
+  publicKey : PK
+  /-- The matching secret signing key. -/
+  secretKey : SK
+  /-- The original forger's coins. -/
+  adversary : R
+  /-- The uniformly guessed signing-query position. -/
+  guess : Fin Q
+  /-- The fresh hash key assigned to each possible query position. -/
+  hashTape : Fin Q → K
+  /-- One signing-randomness value for each possible query position. -/
+  signingTape : Fin Q → Rnd
+
+/-- The deterministic signing oracle used by the target-collision reduction. -/
+def targetSigner {T SK S K X Rnd : Type*} [Inhabited K] [Inhabited Rnd]
+    (H : K → X → T) (signR : SK → K × T → Rnd → S) (sk : SK)
+    {Q : ℕ} (hashTape : Fin Q → K) (signingTape : Fin Q → Rnd) (i : ℕ) (message : X) : S × K :=
+  let k := tapeGet hashTape i
+  (signR sk (k, H k message) (tapeGet signingTape i), k)
+
+/-- The target-collision adversary from Theorem 13.2. Before seeing the challenge key it commits to
+the message at a uniformly guessed signing-query position. After receiving the challenge key it
+replays the forger with that key substituted at the guessed position and outputs the forged
+message. -/
+noncomputable def targetCollisionAdversary {T PK SK S K X R Rnd : Type*}
+    [Fintype K] [Nonempty K] [Inhabited K] [Fintype Rnd] [Nonempty Rnd] [Inhabited Rnd]
+    [Inhabited X]
+    (Sg : SigScheme (K × T) PK SK S) (H : HashFamily K X T) (Q : ℕ) [NeZero Q]
+    (A : SigForger X PK (S × K) R) (signR : SK → K × T → Rnd → S) :
+    TCRAdversary K X (TargetCollisionCoins PK SK R K Rnd Q) where
+  coins := Sg.gen.bind fun keys => A.coins.bind fun r =>
+    (U (Fin Q)).bind fun guess => (U (Fin Q → K)).bind fun hashTape =>
+      (U (Fin Q → Rnd)).map fun signingTape =>
+        ⟨keys.1, keys.2, r, guess, hashTape, signingTape⟩
+  commit coins :=
+    let signer := targetSigner H.hash signR coins.secretKey coins.hashTape coins.signingTape
+    (OracleComp.queryAt signer 0 (A.forge coins.publicKey coins.adversary) coins.guess.val).getD
+      default
+  find challenge coins :=
+    let hashTape := Function.update coins.hashTape coins.guess challenge
+    let signer := targetSigner H.hash signR coins.secretKey hashTape coins.signingTape
+    (OracleComp.runStateful signer 0 (A.forge coins.publicKey coins.adversary)).1.1
+
+/-- The concrete security claim for target-collision-resistant hash-and-sign. The hash and signer
+coins are uniform finite tapes, `Q` is positive, and the bound names the explicit signature and
+TCR reductions above. -/
+def TargetCollisionSecurity : Prop :=
+  ∀ {T PK SK S K X R Rnd : Type*} [DecidableEq T] [DecidableEq K] [DecidableEq X]
+    [Fintype K] [Nonempty K] [Inhabited K] [Fintype Rnd] [Nonempty Rnd] [Inhabited Rnd]
+    [Inhabited X] [Inhabited T] [Inhabited S]
+    (Sg : SigScheme (K × T) PK SK S) (H : HashFamily K X T) (Q : ℕ) [NeZero Q]
+    (A : SigForger X PK (S × K) R) (signR : SK → K × T → Rnd → S),
+    H.gen = U K →
+    (∀ sk message, Sg.sign sk message = (U Rnd).map (signR sk message)) →
+    A.QueryBounded Q →
+    sigAdvantage (targetCollisionScheme Sg H) A ≤
+      sigAdvantage Sg (targetSignatureReduction H Q A) +
+        (Q : ℝ) * tcrAdvantage H (targetCollisionAdversary Sg H Q A signR)
 
 /-- **Security of hash-and-sign.** Hashing with one public collision-resistant key preserves
 signature security with an additive collision term. Hashing with an independently sampled key in
 each signature preserves security with at most `Q` times the target-collision advantage for a
-`Q`-query forger.
+positive `Q`-query forger.
 
 The reductions are the elementary wrappers of Boneh and Shoup, Theorems 13.1 and 13.2. -/
-theorem_wanted hashAndSignSecurity : CollisionSecurity ∧ TargetCollisionSecurity
+theorem_wanted hashAndSign_secure : CollisionSecurity ∧ TargetCollisionSecurity
 
 end Cslib.Crypto.Signatures.HashAndSign
