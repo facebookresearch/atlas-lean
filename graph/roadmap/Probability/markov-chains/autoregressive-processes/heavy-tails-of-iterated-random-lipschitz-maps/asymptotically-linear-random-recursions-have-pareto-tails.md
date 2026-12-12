@@ -5,7 +5,7 @@ Let $\theta_1, \theta_2, \dots$ be independent with law $\mu$ on a metric space 
 
 $$\int \bigl(|\log L_\theta| + \log^+ |\psi_\theta(x_0)|\bigr)\, d\mu < \infty$$
 
-for some $x_0$, so that the recursion $X_n = \psi_{\theta_n}(X_{n-1})$ has a unique stationary law $\nu$; let $S$ have law $\nu$. Write $\psi_{\theta, t}(x) = t\, \psi_\theta(t^{-1} x)$ for $t > 0$. Assume:
+for some $x_0$, and let $\nu$ be a stationary probability law of the recursion $X_n = \psi_{\theta_n}(X_{n-1})$; let $S$ have law $\nu$. Write $\psi_{\theta, t}(x) = t\, \psi_\theta(t^{-1} x)$ for $t > 0$. Assume:
 
 - (H1) for every $\theta$ there is a map $\bar\psi_\theta$ with $\psi_{\theta, t}(x) \to \bar\psi_\theta(x)$ as $t \to 0$ for every $x$, and $\bar\psi_\theta(x) = M_\theta x$ for every $x \in \operatorname{supp} \nu$, where $M_\theta$ takes values in $G = \mathbb R^*_+ \times K$ for a closed subgroup $K$ of the orthogonal group;
 - (H2) for every $\theta$ there is $N_\theta$ with $|\psi_\theta(x) - M_\theta x| \le |N_\theta|$ for every $x \in \operatorname{supp} \nu$;
@@ -15,7 +15,7 @@ for some $x_0$, so that the recursion $X_n = \psi_{\theta_n}(X_{n-1})$ has a uni
 - (H6) $\mathbb E\bigl(|M|^\alpha\, |\log |M||\bigr) < \infty$;
 - (H7) $\mathbb E |N|^\alpha < \infty$.
 
-Then, with $m_\alpha = \mathbb E\bigl(|M|^\alpha \log |M|\bigr)$,
+Then $\nu$ is the only stationary probability law of the recursion and, with $m_\alpha = \mathbb E\bigl(|M|^\alpha \log |M|\bigr)$,
 
 $$\lim_{t \to \infty} t^\alpha\, \mathbb P(|S| > t) = \frac{1}{\alpha\, m_\alpha}\, \mathbb E\bigl(|\psi(S)|^\alpha - |M S|^\alpha\bigr),$$
 
