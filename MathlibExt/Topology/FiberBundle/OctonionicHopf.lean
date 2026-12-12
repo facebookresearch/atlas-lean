@@ -12,6 +12,9 @@ public import Mathlib.Analysis.Quaternion
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Topology.Homotopy.HSpaces
+import Mathlib.Algebra.Ring.Identities
+import Mathlib.Analysis.Normed.Module.Normalize
+import Mathlib.Topology.Compactification.OnePoint.Sphere
 
 /-!
 # The octonionic Hopf sphere bundle
@@ -58,8 +61,6 @@ private lemma star_times (x y : O) : conj (times x y) = times (conj y) (conj x) 
 private lemma sum_sq (x : O) : ‖x‖ ^ 2 = N x.fst + N x.snd := by
   rw [WithLp.prod_norm_sq_eq_of_L2, Quaternion.normSq_eq_norm_mul_self,
     Quaternion.normSq_eq_norm_mul_self, sq, sq]
-private lemma real_cycle (a b : Q) : (a * b).re = (b * a).re := by simp; ring
-
 /-- **The octonion norm is multiplicative.** For any octonions in the quaternion-pair
 model, the Euclidean length of their Cayley–Dickson product is the product of their
 lengths. This identity is for the nonassociative product.
@@ -68,19 +69,13 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author's online edition, Example 4.47, p. 379, identity (3). -/
 theorem norm_times (x y : O) : ‖times x y‖ = ‖x‖ * ‖y‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mp
-  rw [mul_pow, sum_sq, sum_sq, sum_sq]
-  change N (x.fst * y.fst - star y.snd * x.snd) + N (x.snd * star y.fst + y.snd * x.fst) = _
-  rw [sub_eq_add_neg, normSq_add, normSq_add]; simp only [map_mul, normSq_neg, normSq_star,
-    star_neg, star_mul, star_star, mul_neg, Quaternion.re_neg]
-  have eq : (x.fst * y.fst * (star x.snd * y.snd)).re =
-      (x.snd * star y.fst * (star x.fst * star y.snd)).re := by
-    rw [← Quaternion.re_star (x.snd * star y.fst * (star x.fst * star y.snd))]
-    simp only [star_mul, star_star]
-    calc
-      _ = ((x.fst * y.fst * star x.snd) * y.snd).re := by simp only [mul_assoc]
-      _ = (y.snd * (x.fst * y.fst * star x.snd)).re := real_cycle _ _
-      _ = _ := by simp only [mul_assoc]
-  linarith only [eq]
+  simp only [mul_pow, sum_sq, normSq_def', ← add_assoc]
+  rw [sum_eight_sq_mul_sum_eight_sq]
+  repeat' apply congrArg₂ (· + ·)
+  all_goals
+    apply congrArg (· ^ (2 : ℕ))
+    simp [times]
+    ring
 
 private lemma norm_conj (x : O) : ‖conj x‖ = ‖x‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
@@ -140,21 +135,19 @@ private lemma unit_id : ‖identity‖ = 1 := by
 continuous multiplication on the round seven-sphere with strict two-sided identity
 $(1,0)$. This supplies an H-space structure, not a group structure.
 
-Source: Derived here from the multiplication and norm identity in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Example 4.47, pp. 378–379. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §3.C, pp. 281–282 (the unit octonions as an H-space), and
+Example 4.47, pp. 378–379 (quaternion-pair multiplication and norm). -/
 @[instance_reducible] def sphereHSpace : HSpace UnitO := by
-  let e : UnitO := ⟨identity, mem_sphere_zero_iff_norm.mpr unit_id⟩
-  let m : C(UnitO × UnitO, UnitO) := ⟨fun p ↦ ⟨times p.1.val p.2.val,
-    mem_sphere_zero_iff_norm.mpr (by rw [norm_times, unit_norm, unit_norm, mul_one])⟩, by
-      apply Continuous.subtype_mk
-      exact c_times.comp ((continuous_subtype_val.comp continuous_fst).prodMk
-        (continuous_subtype_val.comp continuous_snd))⟩
-  exact { hmul := m, e := e, hmul_e_e := Subtype.ext (unit_l _)
-          eHmul := (ContinuousMap.HomotopyRel.refl _ _).cast rfl
-            (ContinuousMap.ext fun z ↦ Subtype.ext (unit_l z.val))
-          hmulE := (ContinuousMap.HomotopyRel.refl _ _).cast rfl
-            (ContinuousMap.ext fun z ↦ Subtype.ext (unit_r z.val)) }
+  letI : MulOneClass UnitO := {
+    one := ⟨identity, mem_sphere_zero_iff_norm.mpr unit_id⟩
+    mul := fun u v ↦ ⟨times u.val v.val, mem_sphere_zero_iff_norm.mpr (by
+      rw [norm_times, unit_norm, unit_norm, mul_one])⟩
+    one_mul := fun u ↦ Subtype.ext (unit_l u.val)
+    mul_one := fun u ↦ Subtype.ext (unit_r u.val) }
+  letI : ContinuousMul UnitO := ⟨(c_times.comp ((continuous_subtype_val.comp continuous_fst).prodMk
+    (continuous_subtype_val.comp continuous_snd))).subtype_mk _⟩
+  exact IsTopologicalGroup.toHSpace UnitO
 
 -- Half-size affine coordinates (w,t) of the target; the round point is (2w,2t−1).
 private def w (b : Target) : O := (1 / 2 : ℝ) • b.val.fst
@@ -196,6 +189,10 @@ def hopf : C(Domain, Target) := ⟨fun z ↦ ⟨WithLp.toLp 2
   exact ((c_times.comp (cx.prodMk (c_conj.comp cy))).const_smul (2 : ℝ)).prodMk
     ((continuous_const.mul (cy.norm.pow 2)).sub continuous_const)⟩
 
+theorem hopf_apply (z : Domain) : WithLp.ofLp (hopf z).val =
+    ((2 : ℝ) • times z.val.fst (conj z.val.snd), 2 * ‖z.val.snd‖ ^ 2 - 1) := by
+  unfold hopf; rfl
+
 private lemma w_hopf (z : Domain) : w (hopf z) = times z.val.fst (conj z.val.snd) := by
   change (1 / 2 : ℝ) • ((2 : ℝ) • _) = _; rw [smul_smul]; norm_num
 private lemma t_hopf (z : Domain) : t (hopf z) = ‖z.val.snd‖ ^ 2 := by
@@ -222,10 +219,9 @@ private lemma hopf_build (b : U) (u : UnitO) : hopf (build b u) = b.val := by
   · rw [t_hopf]; change ‖radius b • u.val‖ ^ 2 = _
     rw [norm_smul, unit_norm, mul_one, Real.norm_eq_abs, abs_of_pos (radius_pos b), radius_sq]
 private def readUnit (z : hopf ⁻¹' U) : UnitO :=
-  ⟨(‖z.val.val.snd‖)⁻¹ • z.val.val.snd, mem_sphere_zero_iff_norm.mpr (by
-    have h : 0 < ‖z.val.val.snd‖ ^ 2 := t_hopf z.val ▸ z.2
-    have hn : 0 < ‖z.val.val.snd‖ := lt_of_le_of_ne (norm_nonneg _) (fun eq ↦ by simp [← eq] at h)
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hn), inv_mul_cancel₀ hn.ne'])⟩
+  ⟨NormedSpace.normalize z.val.val.snd, mem_sphere_zero_iff_norm.mpr (NormedSpace.norm_normalize (by
+    have h : 0 < t (hopf z.val) := z.2
+    rwa [t_hopf, sq_pos_iff, norm_ne_zero_iff] at h))⟩
 private lemma build_read (z : hopf ⁻¹' U) : build ⟨hopf z.val, z.2⟩ (readUnit z) = z.val := by
   let b : U := ⟨hopf z.val, z.2⟩
   have r : radius b = ‖z.val.val.snd‖ := by
@@ -247,8 +243,8 @@ private def firstChart : U × UnitO ≃ₜ hopf ⁻¹' U where
     · exact Subtype.ext (hopf_build b u)
     · apply Subtype.ext
       change ‖radius b • u.val‖⁻¹ • (radius b • u.val) = u.val
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (radius_pos b), unit_norm, mul_one,
-        inv_smul_smul₀ (radius_pos b).ne']
+      exact (NormedSpace.normalize_smul_of_pos (radius_pos b) u.val).trans
+        (NormedSpace.normalize_eq_self_of_norm_eq_one (unit_norm u))
   continuous_toFun := by
     apply Continuous.subtype_mk; apply Continuous.subtype_mk
     apply (WithLp.prod_continuous_toLp ..).comp
@@ -267,13 +263,11 @@ private def firstChart : U × UnitO ≃ₜ hopf ⁻¹' U where
       intro eq; simp [eq] at h)).smul cy
 
 -- Swapping the domain entries conjugates the horizontal base coordinate and reverses height.
-private def flipD : Domain ≃ₜ Domain where
-  toFun z := ⟨WithLp.toLp 2 (z.val.snd, z.val.fst), make_mem ((add_comm ..).trans (domain_norm z))⟩
-  invFun z := ⟨WithLp.toLp 2 (z.val.snd, z.val.fst), make_mem ((add_comm ..).trans (domain_norm z))⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := by apply Continuous.subtype_mk; fun_prop
-  continuous_invFun := by apply Continuous.subtype_mk; fun_prop
+private def flipD : Domain ≃ₜ Domain :=
+  let e := LinearIsometryEquiv.withLpProdComm 2 ℝ O O
+  e.toHomeomorph.subtype fun x ↦ by
+    change x ∈ sphere (0 : WithLp 2 (O × O)) 1 ↔ e x ∈ sphere 0 1
+    simp only [mem_sphere_zero_iff_norm, e.norm_map]
 private def flipBVal (z : Target) : Target := ⟨WithLp.toLp 2 (conj z.val.fst, -z.val.snd), by
   apply mem_sphere_zero_iff_norm.mpr; apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
   rw [WithLp.prod_norm_sq_eq_of_L2]; change ‖conj z.val.fst‖ ^ 2 + ‖ - z.val.snd‖ ^ 2 = _
@@ -335,41 +329,7 @@ theorem local_products (b : Target) : ∃ A : Set Target, IsOpen A ∧ b ∈ A �
 -- unspecified identification of the compactified plane with a sphere.
 private def mass (q : O) : ℝ := (1 + ‖q‖ ^ 2)⁻¹
 private lemma mass_pos (q : O) : 0 < mass q := by unfold mass; positivity
-private def finiteVal (q : O) : Target := ⟨WithLp.toLp 2
-    ((2 * mass q) • q, 2 * mass q - 1), by
-  apply mem_sphere_zero_iff_norm.mpr; apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
-  rw [WithLp.prod_norm_sq_eq_of_L2]; change ‖(2 * mass q) • q‖ ^ 2 + ‖2 * mass q - 1‖ ^ 2 = _
-  rw [norm_smul, Real.norm_eq_abs, abs_of_pos (mul_pos (by norm_num) (mass_pos q)),
-    Real.norm_eq_abs, sq_abs]
-  unfold mass; field_simp [show 1 + ‖q‖ ^ 2 ≠ 0 by positivity]; ring⟩
-private lemma finite_w (q : O) : w (finiteVal q) = mass q • q := by
-  change (1 / 2 : ℝ) • ((2 * mass q) • q) = _; rw [smul_smul]; congr 1; ring
-private lemma finite_t (q : O) : t (finiteVal q) = mass q := by
-  change (2 * mass q - 1 + 1) / 2 = _; ring
-private def coords : O ≃ₜ U where
-  toFun q := ⟨finiteVal q, by change 0 < t (finiteVal q); rw [finite_t]; exact mass_pos q⟩
-  invFun b := (t b.val)⁻¹ • w b.val
-  left_inv q := by
-    change (t _)⁻¹ • w _ = q; rw [finite_w, finite_t, inv_smul_smul₀ (mass_pos q).ne']
-  right_inv b := by
-    have h : 0 < t b.val := b.2
-    have eq : mass ((t b.val)⁻¹ • w b.val) = t b.val := by
-      unfold mass
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr h), mul_pow, inv_pow, relation]
-      apply inv_eq_of_mul_eq_one_right; field_simp [h.ne']; ring
-    apply Subtype.ext; apply base_ext
-    · rw [finite_w, eq, smul_inv_smul₀ h.ne']
-    · rw [finite_t, eq]
-  continuous_toFun := by
-    apply Continuous.subtype_mk; apply Continuous.subtype_mk
-    apply (WithLp.prod_continuous_toLp ..).comp
-    have cm : Continuous mass := (continuous_const.add (continuous_norm.pow 2)).inv₀
-      (fun q ↦ by change 1 + ‖q‖ ^ 2 ≠ 0; positivity)
-    have k : Continuous (fun q : O ↦ 2 * mass q) := continuous_const.mul cm
-    exact (k.smul continuous_id).prodMk (k.sub continuous_const)
-  continuous_invFun := by
-    have ir := (ct.comp continuous_subtype_val).inv₀ (fun b : U ↦ (show 0 < t b.val from b.2).ne')
-    exact ir.smul (cw.comp continuous_subtype_val)
+private abbrev A := WithLp 2 (O × ℝ)
 private def pole : Target := ⟨WithLp.toLp 2 ((0 : O), (-1 : ℝ)), by
   apply mem_sphere_zero_iff_norm.mpr; apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
   rw [WithLp.prod_norm_sq_eq_of_L2]; change ‖(0 : O)‖ ^ 2 + ‖(-1 : ℝ)‖ ^ 2 = _; norm_num⟩
@@ -386,6 +346,61 @@ private lemma not_u {b : Target} : b ∉ U ↔ b = pole := by
     · exact tz.trans pole_t.symm
   · rintro rfl; change ¬0 < t pole; rw [pole_t]; exact lt_irrefl _
 
+private lemma hor (z : A) : z ∈ (ℝ ∙ pole.val)ᗮ ↔ z.snd = 0 := by
+  rw [Submodule.mem_orthogonal_singleton_iff_inner_right, WithLp.prod_inner_apply]; simp [pole]
+private def horizontal : O ≃ₜ (ℝ ∙ pole.val)ᗮ where
+  toFun q := ⟨WithLp.toLp 2 ((2:ℝ) • q, 0), (hor _).mpr rfl⟩
+  invFun w := (1/2:ℝ) • w.val.fst
+  left_inv q := by change (1/2:ℝ) • ((2:ℝ) • q) = q; rw [smul_smul];norm_num
+  right_inv z := by
+    apply Subtype.ext; apply (WithLp.equiv 2 (O × ℝ)).injective; apply Prod.ext
+    · change (2:ℝ) • ((1/2:ℝ) • z.val.fst) = _; rw [smul_smul];norm_num
+    · exact ((hor _).mp z.2).symm
+  continuous_toFun := by apply Continuous.subtype_mk;fun_prop
+  continuous_invFun := by fun_prop
+private def compactModel := horizontal.onePointCongr.trans
+  (onePointHyperplaneHomeoUnitSphere (mem_sphere_zero_iff_norm.mp pole.2))
+private abbrev finiteVal (q : O) : Target := compactModel (q : OnePoint O)
+private lemma finiteVal_pair (q : O) : WithLp.ofLp (finiteVal q).val =
+    ((2 * (1 + ‖q‖ ^ 2)⁻¹) • q, 2 * (1 + ‖q‖ ^ 2)⁻¹ - 1) := by
+  change WithLp.ofLp ((stereoInvFun (mem_sphere_zero_iff_norm.mp pole.2) (horizontal q) : A)) = _
+  rw [stereoInvFun_apply]
+  have h : ‖(horizontal q).val‖ ^ 2 = 4 * ‖q‖ ^ 2 := by
+    rw [WithLp.prod_norm_sq_eq_of_L2]; change ‖(2:ℝ) • q‖ ^ 2 + ‖(0:ℝ)‖ ^ 2 = _
+    rw [norm_smul];norm_num;ring
+  change ‖horizontal q‖ ^ 2 = _ at h
+  rw [h]; apply Prod.ext
+  · change (4 * ‖q‖ ^ 2 + 4)⁻¹ • ((4:ℝ) • ((2:ℝ) • q) + (4 * ‖q‖ ^ 2 - 4) • (0:O)) = _
+    rw [smul_zero,add_zero,smul_smul,smul_smul];congr 1;field_simp; ring
+  · change (4 * ‖q‖ ^ 2 + 4)⁻¹ * (4 * 0 + (4 * ‖q‖ ^ 2 - 4) * (-1)) = _
+    field_simp; ring
+private lemma finite_w (q : O) : w (finiteVal q) = mass q • q := by
+  have h := congrArg Prod.fst (finiteVal_pair q)
+  change (finiteVal q).val.fst = (2 * mass q) • q at h
+  unfold w; rw [h,smul_smul]; congr 1; ring
+private lemma finite_t (q : O) : t (finiteVal q) = mass q := by
+  have h := congrArg Prod.snd (finiteVal_pair q)
+  change (finiteVal q).val.snd = 2 * mass q - 1 at h
+  unfold t; rw [h]; ring
+private def coords : O ≃ₜ U where
+  toFun q := ⟨finiteVal q, by change 0 < t (finiteVal q); rw [finite_t]; exact mass_pos q⟩
+  invFun b := (t b.val)⁻¹ • w b.val
+  left_inv q := by
+    change (t _)⁻¹ • w _ = q; rw [finite_w, finite_t, inv_smul_smul₀ (mass_pos q).ne']
+  right_inv b := by
+    obtain ⟨q, hq⟩ := compactModel.surjective b.val
+    cases q using OnePoint.rec with
+    | infty => exact ((not_u.mpr hq.symm) b.2).elim
+    | coe q =>
+      change finiteVal q = b.val at hq
+      apply Subtype.ext
+      change finiteVal ((t b.val)⁻¹ • w b.val) = b.val
+      rw [← hq, finite_t, finite_w, inv_smul_smul₀ (mass_pos q).ne']
+  continuous_toFun := (compactModel.continuous.comp OnePoint.continuous_coe).subtype_mk (fun q ↦
+    show 0 < t (finiteVal q) by rw [finite_t]; exact mass_pos q)
+  continuous_invFun := by
+    have ir := (ct.comp continuous_subtype_val).inv₀ (fun b : U ↦ (show 0 < t b.val from b.2).ne')
+    exact ir.smul (cw.comp continuous_subtype_val)
 /-- **Compactified octonion coordinates on the eight-sphere.** In the round coordinates
 $(2w,2t-1)$, the chart $t>0$ has finite coordinate $w/t$. The remaining point is the
 pole $(0,-1)$, corresponding to infinity in the one-point compactification of the
@@ -394,14 +409,7 @@ real eight-dimensional octonion space.
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.47, p. 378. The explicit round-coordinate change is
 derived here for the indicated sign of the height. -/
-def compactified : OnePoint O ≃ₜ Target := by
-  apply OnePoint.equivOfIsEmbeddingOfRangeEq pole finiteVal
-  · exact IsEmbedding.subtypeVal.comp coords.isEmbedding
-  · ext b; change (∃ q, finiteVal q = b) ↔ b ≠ pole
-    have hu : b ∈ U ↔ b ≠ pole := by simpa only [not_not] using not_congr (not_u (b := b))
-    rw [← hu]; constructor
-    · rintro ⟨q, rfl⟩; exact (coords q).property
-    · intro hb; exact ⟨coords.symm ⟨b, hb⟩, congrArg Subtype.val (coords.apply_symm_apply ⟨b, hb⟩)⟩
+def compactified : OnePoint O ≃ₜ Target := compactModel
 
 /-- **The octonion ratio formula for the Hopf projection.** For a unit pair $(x,y)$ with
 $y\ne0$, its projection in compactified octonion coordinates is $x y^{-1}$, i.e.
@@ -620,7 +628,7 @@ private lemma left_cancel_unit (u : UnitO) (y : O) :
   · have h := congrArg conj H.2
     simpa only [star_times, star_star', unit_norm, one_pow, one_smul] using h
 
-/-- **The clutching rotations of the octonionic Hopf bundle.** Left multiplication
+/-- **The orthogonal clutching maps of the octonionic Hopf bundle.** Left multiplication
 by a unit octonion is an orthogonal transformation of the real eight-dimensional
 coordinate space. Its inverse is left multiplication by the conjugate. Thus each
 individual change of fiber phase in the Hopf overlap is an isometry; this does not
@@ -641,6 +649,9 @@ def leftIsometry (u : UnitO) : O ≃ₗᵢ[ℝ] O where
   norm_map' x := (norm_times u.val x).trans (by rw [unit_norm, one_mul])
 
 theorem leftIsometry_apply (u : UnitO) (x : O) : leftIsometry u x = times u.val x := by rfl
+
+theorem leftIsometry_symm_apply (u : UnitO) (x : O) :
+    (leftIsometry u).symm x = times (conj u.val) x := by unfold leftIsometry; rfl
 
 /-- **Equatorial clutching for the octonionic Hopf bundle.** On the equator, where
 the finite slope $q$ has norm one, the two coordinate systems have transition
