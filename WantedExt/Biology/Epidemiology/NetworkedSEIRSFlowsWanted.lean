@@ -10,10 +10,30 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
+public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Block
-public import Mathlib.Topology.Instances.Matrix
+
+/-!
+# Healthy state and endemic equilibria of a networked SEIRS epidemic with travel flows
+
+Sub-populations of constant sizes are connected by travel and each runs an SEIRS epidemic
+locally. This module fixes that model — its parameters, its flow matrix, its standing
+assumptions, its state matrix and vector field, its healthy state, the reduced system in the
+exposed, infected and recovered proportions, the block of the Jacobian that decides the
+stability of the healthy state, and the notion of an endemic equilibrium — and states, as a
+target, the invariance of the proportions, the stability dichotomy for the healthy state, the
+failure of the source's sufficient condition for an endemic equilibrium, and the uniqueness of
+an endemic equilibrium.
+
+## References
+
+* B. A. Butler, R. Stern and P. E. Paré, "Analysis and applications of population flows in a
+  networked SEIRS epidemic process", arXiv:2309.11588 (2023), Sections 3 and 4,
+  <https://doi.org/10.48550/arXiv.2309.11588>. Published version: IEEE Transactions on Network
+  Science and Engineering 11 (2024), 6664–6677, <https://doi.org/10.1109/tnse.2024.3468991>.
+-/
+
 
 @[expose] public section
 
@@ -58,12 +78,14 @@ before it. -/
 noncomputable def flow (p : Params ι) : Matrix ι ι ℝ :=
   fun i j => p.size j / p.size i * p.share i j * p.outflow j
 
-/-- The standing assumptions on a networked SEIRS model with travel flows: the sub-population
-sizes and the rates `α i`, `β i`, `σ i`, `δ i` are positive and the travel fractions `γ i` are
-nonnegative (Assumption 2); the travel shares are nonnegative, a sub-population sends none of
-its travelers to itself, and the shares of the travelers leaving a sub-population sum to one;
-and the total inflow of each sub-population equals its total outflow (Assumption 1), written
-here, as the source writes it, as `γ i = ∑ j, Φ i j`.
+/-- The standing assumptions on a networked SEIRS model with travel flows: the rates `α i`,
+`β i`, `σ i`, `δ i` are positive (Assumption 2); the sub-population sizes are positive and the
+travel fractions `γ i` nonnegative; the travel shares are nonnegative, a sub-population sends
+none of its travelers to itself, and the shares of the travelers leaving a sub-population that
+does travel sum to one, which is how the source defines them, as a quotient by the total flow
+out of that sub-population, leaving them unconstrained where that flow is zero; and the total
+inflow of each sub-population equals its total outflow (Assumption 1), written here, as the
+source writes it, as `γ i = ∑ j, Φ i j`.
 
 Source: B. A. Butler, R. Stern and P. E. Paré, "Analysis and applications of population flows
 in a networked SEIRS epidemic process" (arXiv:2309.11588), Section 3, the definitions of `γ j`
@@ -72,7 +94,8 @@ and `w i j` after Eq. (3), Assumptions 1 and 2, and the proof of Proposition 3 (
 def Admissible (p : Params ι) : Prop :=
   (∀ i, 0 < p.size i) ∧ (∀ i, 0 < p.immunityLoss i) ∧ (∀ i, 0 < p.infection i) ∧
   (∀ i, 0 < p.incubation i) ∧ (∀ i, 0 < p.healing i) ∧ (∀ i, 0 ≤ p.outflow i) ∧
-  (∀ i j, 0 ≤ p.share i j) ∧ (∀ i, p.share i i = 0) ∧ (∀ j, ∑ i, p.share i j = 1) ∧
+  (∀ i j, 0 ≤ p.share i j) ∧ (∀ i, p.share i i = 0) ∧
+  (∀ j, 0 < p.outflow j → ∑ i, p.share i j = 1) ∧
   (∀ i, ∑ j, flow p i j = p.outflow i)
 
 /-- The local transition rate from compartment `c` to compartment `d` at sub-population `i`,
@@ -183,12 +206,12 @@ system `field` for the proportions `(s, e, x, r)`. Under those assumptions:
 * every forward solution of `field` that starts with nonnegative proportions summing to one at
   each sub-population keeps its proportions in `[0, 1]` and summing to one at every time
   `t ≥ 0`, and the healthy state `(1, 0, 0, 0)` is an equilibrium;
-* if every eigenvalue of `U` has negative real part, that is `s(U) < 0`, the healthy state of
-  the reduced system `reducedField` in `(e, x, r)` is locally exponentially stable, and if some
-  eigenvalue has positive real part, that is `s(U) > 0`, it is unstable, meaning not Lyapunov
-  stable. The spectrum of a square matrix over a nonempty finite index type is finite and
-  nonempty, so these two conditions are `s(U) < 0` and `s(U) > 0` for the spectral abscissa
-  `s`, the largest real part of an eigenvalue;
+* if `U` is Hurwitz, every eigenvalue having negative real part, that is `s(U) < 0`, the
+  healthy state of the reduced system `reducedField` in `(e, x, r)` is locally exponentially
+  stable, and if some eigenvalue has positive real part, that is `s(U) > 0`, it is unstable,
+  meaning not Lyapunov stable. The spectrum of a square matrix over a nonempty finite index
+  type is finite and nonempty, so these two conditions are `s(U) < 0` and `s(U) > 0` for the
+  spectral abscissa `s`, the largest real part of an eigenvalue;
 * the vector that weighs each coordinate `(c, i)` by `N i` is a left null vector of the state
   matrix `H(z)` at every state `z`, and at every state with nonnegative infected proportions
   `s(H(z)) = 0`, so the hypothesis `inf_{t ≥ t₀} s(H(t)) > 0` of the source's Theorem 2 holds
@@ -201,7 +224,10 @@ Stability is that of Khalil's definitions, relative to forward solutions defined
 `t ≥ 0`. The source states local exponential stability and instability for the full system (6)
 and proves both from the Jacobian (16) of the reduced system (13), which is the system stated
 here: the healthy state is not exponentially stable in the full state space, where the states
-`(1 + c) · (1, 0, 0, 0)` are equilibria for every `c`. The condition `γ i ≤ β i` is the
+`(1 + c) · (1, 0, 0, 0)` are equilibria for every `c`. The travel shares of a sub-population are
+required to sum to one only where that sub-population travels, since the source defines them by
+dividing by its total outflow; a lone sub-population, which Assumption 1 then leaves with no
+outflow, is the classical SEIRS model. The condition `γ i ≤ β i` is the
 source's sufficient condition for uniqueness; the source's Remark 1 says that it is not
 necessary for an endemic equilibrium to exist.
 
@@ -211,15 +237,14 @@ Lemma 5) and Section 4 (Propositions 2–3, Corollary 1, Theorems 2–3),
 https://doi.org/10.48550/arXiv.2309.11588. Published version: IEEE Transactions on Network
 Science and Engineering 11 (2024), 6664–6677, https://doi.org/10.1109/tnse.2024.3468991. The
 source does not prove that the hypothesis of its Theorem 2 fails for this model; that
-consequence of Assumption 1 and of the travel shares summing to one is derived here. -/
+consequence of the travel shares summing to one is derived here. -/
 public theorem_wanted networkedSEIRS_healthyState_and_endemicEquilibria
     {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] (p : Params ι) (hp : Admissible p) :
     (∀ z : ℝ → (Fin 4 × ι → ℝ), IsForwardSolution (field p) z → (∀ a, 0 ≤ z 0 a) →
         (∀ i, ∑ c, z 0 (c, i) = 1) → ∀ t, 0 ≤ t →
         (∀ a, z t a ∈ Set.Icc (0 : ℝ) 1) ∧ ∀ i, ∑ c, z t (c, i) = 1) ∧
       field p (healthy ι) = 0 ∧
-      ((∀ μ ∈ spectrum ℂ ((jacobianBlock p).map (algebraMap ℝ ℂ)), μ.re < 0) →
-        IsLocallyExponentiallyStable (reducedField p) 0) ∧
+      ((jacobianBlock p).IsHurwitz → IsLocallyExponentiallyStable (reducedField p) 0) ∧
       ((∃ μ ∈ spectrum ℂ ((jacobianBlock p).map (algebraMap ℝ ℂ)), 0 < μ.re) →
         ¬ IsLyapunovStable (reducedField p) 0) ∧
       (∀ z : Fin 4 × ι → ℝ, (fun a : Fin 4 × ι => p.size a.2) ᵥ* stateMatrix p z = 0) ∧
