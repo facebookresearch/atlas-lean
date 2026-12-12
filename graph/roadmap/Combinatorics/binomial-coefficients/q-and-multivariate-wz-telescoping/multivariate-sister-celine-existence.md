@@ -30,9 +30,13 @@ The proof is not broken down here.
 
 ## Expansion
 
-Record the counting argument as its own pages. A single term of the recurrence, put over the common denominator, contributes to the numerator a polynomial in $\mathbf{k}$ of degree at most $\beta I + \gamma J + \deg P$, where $$
-\gamma = \sum_{s=1}^{p} a_s^{+} + \left( - \sum_{s=1}^{p} a_s \right)^{+} + \left( \sum_{s=1}^{q} u_s \right)^{+} + \sum_{s=1}^{q} (-u_s)^{+}, \qquad x^{+} = \max(x, 0).
-$$ That bound comes from the numerator and denominator degrees of a single term; that a polynomial of degree $\beta I + \gamma J + \deg P$ in $r$ variables has $C(r + \beta I + \gamma J + \deg P,\, r)$ monomials, every coefficient of which must vanish; that the available coefficients $\alpha(\mathbf{i}, j, n)$ number $(J+1)(I+1)^r$; and that $(J+1)(I+1)^r$ exceeds the number of conditions for all large $I$ once $J > \beta^r / r! - 1$, which gives the stated order.
+Record the counting argument as its own pages. A single term of the recurrence, put over the common denominator, contributes to the numerator a polynomial in $\mathbf{k}$ of degree at most $\beta I + \gamma J + \deg P$, where
+
+$$
+\gamma = \sum_{s=1}^{p} a_s^{+} + \left( - \sum_{s=1}^{p} a_s \right)^{+} + \left( \sum_{s=1}^{q} u_s \right)^{+} + \sum_{s=1}^{q} (-u_s)^{+}, \qquad x^{+} = \max(x, 0),
+$$
+
+and that bound comes from the numerator and denominator degrees of a single term. A polynomial of that degree in $r$ variables has $C(r + \beta I + \gamma J + \deg P,\, r)$ monomials, every coefficient of which must vanish, while the available coefficients $\alpha(\mathbf{i}, j, n)$ number $(J+1)(I+1)^r$; the latter exceeds the former for all large $I$ once $J > \beta^r / r! - 1$, which gives the stated order.
 
 ## Sources
 
