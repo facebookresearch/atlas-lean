@@ -80,7 +80,14 @@ Derived here with the first-root convention and Eq. (32)'s corrected mixed
 term. The transversality premise uses actual derivatives in the delay, not
 an inference that `B` is differentiable from `β ∈ C¹`.
 
-Source: Crauste, <https://arxiv.org/abs/0904.2495v1>, Theorem 5.1 and Eq. (32). -/
+Under (H1), `χ(0)=0` and antitonicity imply that `χ(s)=0` at any positive
+`s` on the branch would force `χ=0` on `[0,s]`. The derivative of `β` would
+then vanish on `(0,s)`, contradicting strict decrease. Thus `χ(S*)<0`, and
+Eq. (21) gives `B<A` everywhere on the positive branch, excluding a zero
+characteristic root. Strict decrease without (H1) can allow a zero linear
+root; by itself this does not imply nonlinear instability.
+
+Source: Crauste, <https://arxiv.org/abs/0904.2495v1>, Theorem 5.1, Eqs. (21), (32). -/
 theorem_wanted stability_and_hopf (q : Recruitment) (d : ℝ) (hd : 0 < d) (h0 : d < q.beta 0)
     (hβ : ContDiffOn ℝ 1 q.beta (Ici 0)) (s N : ℝ → ℝ) (hE : IsEquilibriumBranch q d s N)
     (h1 : AntitoneOn (fun x => x * derivWithin q.beta (Ici 0) x) (Icc 0 (s 0)))

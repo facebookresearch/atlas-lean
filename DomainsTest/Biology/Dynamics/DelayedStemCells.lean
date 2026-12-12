@@ -68,20 +68,41 @@ example : fullCharacteristic 1 2 4 (1 / 2) 0 3 = 8 ∧
     characteristic 3 4 0 1 = 0 := by
   norm_num [fullCharacteristic, characteristic]
 
+private theorem frequency_three_five : frequency 3 (-5) = 4 := by
+  unfold frequency
+  norm_num
+  convert Real.sqrt_sq (show 0 ≤ (4 : ℝ) by norm_num) using 1
+  norm_num
+
 -- A nonzero-frequency root sees both components, and the principal phase
 -- is strictly obtuse. At the same positive magnitude the cosine reflected
 -- through 2π has the wrong sine sign.
 example : frequency 3 (-5) = 4 ∧ Real.pi / 2 < Real.arccos (3 / (-5 : ℝ)) ∧
     characteristic 3 (-5) (branchDelay 3 (-5) 0) (4 * Complex.I) = 0 := by
-  have hf : frequency 3 (-5) = 4 := by
-    unfold frequency
-    norm_num
-    convert Real.sqrt_sq (show 0 ≤ (4 : ℝ) by norm_num) using 1
-    norm_num
   have hp := principal_phase (A := 3) (B := -5) (by norm_num) (by norm_num)
   have h := imaginary_at_branchDelay (A := 3) (B := -5) (by norm_num) (by norm_num) 0
-  rw [hf] at h
-  exact ⟨hf, hp.2.1, by simpa using h⟩
+  rw [frequency_three_five] at h
+  exact ⟨frequency_three_five, hp.2.1, by simpa using h⟩
+
+-- The k=1 delay includes a full extra turn, not just the principal phase.
+-- At 4i it is a root, and its derivative is nonzero with real part 1+3τ.
+example : let τ := branchDelay 3 (-5) 1
+    τ = (Real.arccos (3 / (-5 : ℝ)) + 2 * Real.pi) / 4 ∧
+    characteristic 3 (-5) τ ((↑(4 : ℝ) : ℂ) * Complex.I) = 0 ∧
+    ∃ D : ℂ, HasDerivAt (characteristic 3 (-5) τ) D ((↑(4 : ℝ) : ℂ) * Complex.I) ∧
+      D.re = 1 + 3 * τ ∧ D ≠ 0 := by
+  intro τ
+  have hA : (0 : ℝ) < 3 := by norm_num
+  have hB : (-5 : ℝ) < -3 := by norm_num
+  have hτ : 0 ≤ τ := ((branchDelay_order hA hB 1).1.trans_le (branchDelay_order hA hB 1).2).le
+  have hr : characteristic 3 (-5) τ ((↑(4 : ℝ) : ℂ) * Complex.I) = 0 :=
+    (imaginary_iff_branch hA hB hτ (by norm_num)).mpr ⟨frequency_three_five.symm, 1, rfl⟩
+  refine ⟨?_, hr, ?_⟩
+  · dsimp only [τ]
+    rw [branchDelay, frequency_three_five]
+    norm_num
+  · obtain ⟨D, hD, hre, hne⟩ := imag_root_simple hA hτ hr
+    exact ⟨D, hD, by simpa only [mul_comm τ (3 : ℝ)] using hre, hne⟩
 
 -- The correction is -A·B′, not -B·A′. Choose unequal slopes so the
 -- two formulas give different values even before dividing by the norm.

@@ -119,7 +119,7 @@ theorem extinctionFunctional_derivative {d delay t : ℝ} {rest flux : ℝ → �
 nonpositive on nonnegative states. Negative net gain is handled separately;
 multiplying a decreasing-rate comparison by a negative gain would reverse it.
 
-Derived here from the sign of gain and the recruitment bound at age zero.
+Derived here from the sign of gain and the recruitment bound at zero total population.
 
 Source: Crauste, <https://arxiv.org/abs/0904.2495v1>, proof of Proposition 4.2, Eq. (19). -/
 theorem extinction_derivative_nonpos (q : Recruitment) (d delay s N : ℝ)
