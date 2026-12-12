@@ -92,8 +92,9 @@ $\Pi(a_s, c) = \max\{\Pi^e(a_s, c) - K, \beta \mathbb E_s \Pi(a_{s'}, c)\}$
 (`Model.SatisfiesBellman`), and the entry cutoff $c_s^U$ in state $s$ is the cost at which the two
 terms are equal (`Model.IsEntryCutoff`). Finally $\omega = (\tau_2 / \tau_1)^{-\sigma}$ is the
 ratio of operating profits in the high state to those in the intermediate state (`Model.omega`),
-$u(\gamma) = \gamma \lambda_2 \beta / (1 - \beta)$ the expected time a firm in the intermediate
-state spends under the high tariff (`Model.spell`), and
+$u(\gamma) = \gamma \lambda_2 \beta / (1 - \beta)$, which Handley and Limão interpret as the average
+spell that a firm starting in the intermediate state expects to spend under the high tariff
+(`Model.spell`), and
 $U(\omega, \gamma) = [(1 + u(\gamma) \omega) / (1 + u(\gamma))]^{1/(\sigma - 1)}$ the uncertainty
 factor (`Model.uncertaintyFactor`).
 
@@ -382,8 +383,9 @@ China and the United States", American Economic Review 107(9) (2017), Section I.
 noncomputable def omega : ℝ :=
   (M.τ 2 / M.τ 1) ^ (-M.σ)
 
-/-- **Expected spell under the high tariff.** `u(γ) = γ λ₂ β / (1 - β)`, the expected time a firm
-in state `1` spends under the tariff of state `2`.
+/-- **The spell term of the uncertainty factor.** `u(γ) = γ λ₂ β / (1 - β)`, which Handley and
+Limão interpret as the average spell that a firm starting in state `1` expects to spend under the
+tariff of state `2`.
 
 Source: K. Handley and N. Limão, "Policy uncertainty, trade, and welfare: theory and evidence for
 China and the United States", American Economic Review 107(9) (2017), Section I.D. -/
