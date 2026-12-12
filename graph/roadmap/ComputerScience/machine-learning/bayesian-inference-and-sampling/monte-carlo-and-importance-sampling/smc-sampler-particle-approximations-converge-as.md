@@ -1,6 +1,6 @@
 # Particle approximations of sequential Monte Carlo samplers converge
 
-Let $E_0,\dots,E_T$ be measurable spaces, $\gamma_t$ unnormalized target densities with respect to reference measures and normalizing constants $Z_t>0$, $\pi_t=\gamma_t/Z_t$, and run the [sequential Monte Carlo sampler](smc-sampler-unbiasedness-of-the-normalizing-cons.md) with measurable forward kernels $K_t$, backward kernels $L_{t-1}$, initial particles iid from $\pi_0$ and multinomial resampling at every step. Assume the incremental weights are bounded: $0\le\tilde w_t\le C_t<\infty$ for $t=1,\dots,T$. For bounded measurable $f:E_T\to\mathbb R$ let
+Let $E_0,\dots,E_T$ be measurable spaces, $\gamma_t$ unnormalized target densities with respect to reference measures and normalizing constants $Z_t>0$, $\pi_t=\gamma_t/Z_t$, and run the [sequential Monte Carlo sampler](smc-sampler-with-forward-and-backward-kernels.md) with measurable forward kernels $K_t$, backward kernels $L_{t-1}$, initial particles iid from $\pi_0$ and multinomial resampling at every step. Assume the incremental weights are bounded: $0\le\tilde w_t\le C_t<\infty$ for $t=1,\dots,T$. For bounded measurable $f:E_T\to\mathbb R$ let
 
 $$\pi_T^N(f)=\sum_{i=1}^NW_T^i\,f(X_T^i),\qquad W_T^i=\frac{w_T^i}{\sum_jw_T^j},$$
 
@@ -12,7 +12,7 @@ and in particular $\pi_T^N(f)\to\pi_T(f)$ in probability as $N\to\infty$. For $T
 
 ## Depends on
 
-- [Sequential Monte Carlo samplers give unbiased normalizing-constant estimates](smc-sampler-unbiasedness-of-the-normalizing-cons.md)
+- [Sequential Monte Carlo sampler with forward and backward kernels](smc-sampler-with-forward-and-backward-kernels.md)
 
 ## Proof depends on
 
