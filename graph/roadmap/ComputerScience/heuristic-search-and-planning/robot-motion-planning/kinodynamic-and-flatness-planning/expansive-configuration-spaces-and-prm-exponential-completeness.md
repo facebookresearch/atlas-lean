@@ -38,7 +38,7 @@ The source's argument (Lemma 2) builds linking sequences of about $1.39/\beta$ m
 
 ## Background
 
-- [Probabilistic completeness of the simplified probabilistic roadmap](../sampling-based-motion-planning/probabilistic-completeness-of-the-simplified-probabilistic-r.md): a fixed-radius roadmap analysis for robustly feasible problems, a different completeness result.
+- [Exponential success bound for a fixed-radius simplified roadmap](../sampling-based-motion-planning/sprm-exponential-success.md): a fixed-radius roadmap analysis for robustly feasible problems, a different completeness result.
 
 ## Sources
 
