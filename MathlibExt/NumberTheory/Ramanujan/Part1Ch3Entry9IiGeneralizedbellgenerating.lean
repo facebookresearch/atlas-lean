@@ -31,26 +31,14 @@ open Entry9IiGeneralizedbellgeneratingDefining (generalizedBellGenerating)
 /-- Exponential series for `Complex.exp`, via `NormedSpace.expSeries_hasSum_exp`. -/
 private theorem hasSum_complex_pow_div_factorial (z : ℂ) :
     HasSum (fun n : ℕ => z ^ n / (Nat.factorial n : ℂ)) (Complex.exp z) := by
-  have h := NormedSpace.expSeries_hasSum_exp (𝕂 := ℂ) (𝔸 := ℂ) z
-  rw [← Complex.exp_eq_exp_ℂ] at h
-  have heq : (fun n : ℕ => (NormedSpace.expSeries ℂ ℂ n) fun _ => z)
-      = (fun n : ℕ => z ^ n / (Nat.factorial n : ℂ)) := by
-    funext n
-    rw [NormedSpace.expSeries_apply_eq]
-    rw [smul_eq_mul, div_eq_mul_inv, mul_comm]
-  rwa [heq] at h
+  rw [Complex.exp_eq_exp_ℂ]
+  exact NormedSpace.expSeries_div_hasSum_exp z
 
 /-- Exponential series for `Real.exp`, via `NormedSpace.expSeries_hasSum_exp`. -/
 private theorem hasSum_real_pow_div_factorial (t : ℝ) :
     HasSum (fun n : ℕ => t ^ n / (Nat.factorial n : ℝ)) (Real.exp t) := by
-  have h := NormedSpace.expSeries_hasSum_exp (𝕂 := ℝ) (𝔸 := ℝ) t
-  rw [← Real.exp_eq_exp_ℝ] at h
-  have heq : (fun n : ℕ => (NormedSpace.expSeries ℝ ℝ n) fun _ => t)
-      = (fun n : ℕ => t ^ n / (Nat.factorial n : ℝ)) := by
-    funext n
-    rw [NormedSpace.expSeries_apply_eq]
-    rw [smul_eq_mul, div_eq_mul_inv, mul_comm]
-  rwa [heq] at h
+  rw [Real.exp_eq_exp_ℝ]
+  exact NormedSpace.expSeries_div_hasSum_exp t
 
 /-- Double-series term: the `n`-th summand of the goal, with the `k`-sum pushed inside. -/
 private noncomputable def auxTerm (y a b x : ℂ) (n k : ℕ) : ℂ :=
@@ -75,34 +63,22 @@ Proves `Wanted` entry `ramanujan_part1_ch3_entry9_ii_generalizedbellgenerating`.
 theorem ramanujan_part1_ch3_entry9_ii_generalizedbellgenerating (a b x y : ℂ) :
     HasSum (fun n : ℕ => y ^ n / (Nat.factorial n : ℂ) * generalizedBellGenerating a b x n)
         (x * Complex.exp ((a + b) * y) * Complex.exp (x * (Complex.exp (b * y) - 1))) := by
-  have hM_row : ∀ k : ℕ, Summable (fun n : ℕ => auxMajor y a b x n k) := by
+  have hM_col : ∀ k : ℕ, HasSum (fun n : ℕ => auxMajor y a b x n k)
+      (‖x‖ ^ (k + 1) / (Nat.factorial k : ℝ) *
+        Real.exp (‖y‖ * (‖a‖ + ‖b‖ * ((k + 1 : ℕ) : ℝ)))) := by
     intro k
-    have hD := Real.summable_pow_div_factorial (‖y‖ * (‖a‖ + ‖b‖ * ((k + 1 : ℕ) : ℝ)))
-    have hC := hD.mul_left (‖x‖ ^ (k + 1) / (Nat.factorial k : ℝ))
-    refine hC.congr fun n => ?_
+    have hbase := hasSum_real_pow_div_factorial (‖y‖ * (‖a‖ + ‖b‖ * ((k + 1 : ℕ) : ℝ)))
+    have hmul := hbase.mul_left (‖x‖ ^ (k + 1) / (Nat.factorial k : ℝ))
+    refine hmul.congr_fun fun n => ?_
     rw [mul_pow]
     unfold auxMajor
     ring
-  have hM_row_tsum : ∀ k : ℕ, (∑' n : ℕ, auxMajor y a b x n k)
-      = ‖x‖ ^ (k + 1) / (Nat.factorial k : ℝ) *
-        Real.exp (‖y‖ * (‖a‖ + ‖b‖ * ((k + 1 : ℕ) : ℝ))) := by
-    intro k
-    have h1 : (fun n : ℕ => auxMajor y a b x n k)
-        = (fun n : ℕ => (‖x‖ ^ (k + 1) / (Nat.factorial k : ℝ)) *
-          ((‖y‖ * (‖a‖ + ‖b‖ * ((k + 1 : ℕ) : ℝ))) ^ n / (Nat.factorial n : ℝ))) := by
-      funext n
-      rw [mul_pow]
-      unfold auxMajor
-      ring
-    rw [h1, tsum_mul_left]
-    congr 1
-    exact (hasSum_real_pow_div_factorial _).tsum_eq
   have hM_rowsum : Summable (fun k : ℕ => ∑' n : ℕ, auxMajor y a b x n k) := by
     have hexp : ∀ k : ℕ, (∑' n : ℕ, auxMajor y a b x n k)
         = Real.exp (‖y‖ * ‖a‖) *
           ((‖x‖ * Real.exp (‖y‖ * ‖b‖)) ^ (k + 1) / (Nat.factorial k : ℝ)) := by
       intro k
-      rw [hM_row_tsum k]
+      rw [(hM_col k).tsum_eq]
       have e1 : ‖y‖ * (‖a‖ + ‖b‖ * ((k + 1 : ℕ) : ℝ))
           = ‖y‖ * ‖a‖ + ((k + 1 : ℕ) : ℝ) * (‖y‖ * ‖b‖) := by ring
       rw [e1, Real.exp_add, Real.exp_nat_mul]
@@ -129,31 +105,10 @@ theorem ramanujan_part1_ch3_entry9_ii_generalizedbellgenerating (a b x y : ℂ) 
     intro p
     obtain ⟨k, n⟩ := p
     exact hMnn n k
-  have hMswap : Summable (Function.uncurry (fun k n => auxMajor y a b x n k)) := by
-    have hrows : ∀ k : ℕ,
-        Summable (fun n : ℕ => Function.uncurry (fun k n => auxMajor y a b x n k) (k, n)) := by
-      intro k
-      have h := hM_row k
-      refine h.congr fun n => ?_
-      rfl
-    have hsums : Summable
-        (fun k : ℕ => ∑' n : ℕ, Function.uncurry (fun k n => auxMajor y a b x n k) (k, n)) := by
-      have h := hM_rowsum
-      refine h.congr fun k => ?_
-      apply tsum_congr
-      intro n
-      rfl
-    exact (summable_prod_of_nonneg hMnonneg).mpr ⟨hrows, hsums⟩
-  have hM' : Summable (Function.uncurry (fun n k => auxMajor y a b x n k)) := by
-    have heq : Function.uncurry (fun k n => auxMajor y a b x n k)
-        = (Function.uncurry (fun n k => auxMajor y a b x n k)) ∘ (Equiv.prodComm ℕ ℕ) := by
-      funext p
-      obtain ⟨k, n⟩ := p
-      rfl
-    have h2 := (Equiv.prodComm ℕ ℕ).summable_iff
-      (f := Function.uncurry (fun n k => auxMajor y a b x n k))
-    rw [← heq] at h2
-    exact h2.mp hMswap
+  have hMswap : Summable (Function.uncurry (fun k n => auxMajor y a b x n k)) :=
+    (summable_prod_of_nonneg hMnonneg).mpr ⟨fun k => (hM_col k).summable, hM_rowsum⟩
+  have hM' : Summable (Function.uncurry (fun n k => auxMajor y a b x n k)) :=
+    hMswap.prod_symm
   have hbound : ∀ n k : ℕ, ‖auxTerm y a b x n k‖ ≤ auxMajor y a b x n k := by
     intro n k
     have hkn : ((k : ℂ) + 1) = ((k + 1 : ℕ) : ℂ) := by
@@ -176,62 +131,15 @@ theorem ramanujan_part1_ch3_entry9_ii_generalizedbellgenerating (a b x y : ℂ) 
     unfold auxMajor
     rw [mul_div_assoc]
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hZn (by positivity)) (by positivity)
-  have hNn : Summable (Function.uncurry (fun n k : ℕ => ‖auxTerm y a b x n k‖)) := by
-    apply Summable.of_nonneg_of_le _ _ hM'
-    · intro p
-      obtain ⟨n, k⟩ := p
-      exact norm_nonneg _
-    · intro p
-      obtain ⟨n, k⟩ := p
-      exact hbound n k
-  have hNnonneg : 0 ≤ Function.uncurry (fun n k : ℕ => ‖auxTerm y a b x n k‖) := by
-    intro p
-    obtain ⟨n, k⟩ := p
-    exact norm_nonneg _
   have hS : Summable (Function.uncurry (fun n k => auxTerm y a b x n k)) :=
     hM'.of_norm_bounded (fun p => by obtain ⟨n, k⟩ := p; exact hbound n k)
-  have hinj_row : ∀ n : ℕ, Function.Injective (fun k : ℕ => (n, k)) := by
-    intro n a b h
-    simpa using congrArg Prod.snd h
-  have hg_row : ∀ n : ℕ, Summable (fun k : ℕ => auxTerm y a b x n k) := by
-    intro n
-    have h0 := hS.comp_injective (i := fun k : ℕ => (n, k)) (hinj_row n)
-    have heq : ((Function.uncurry (fun n k => auxTerm y a b x n k)) ∘ (fun k : ℕ => (n, k)))
-        = (fun k : ℕ => auxTerm y a b x n k) := by
-      funext k
-      rfl
-    rw [heq] at h0
-    exact h0
-  have hNn_row : ∀ n : ℕ, Summable (fun k : ℕ => ‖auxTerm y a b x n k‖) := by
-    intro n
-    have h0 := hNn.comp_injective (i := fun k : ℕ => (n, k)) (hinj_row n)
-    have heq : ((Function.uncurry (fun n k : ℕ => ‖auxTerm y a b x n k‖)) ∘ (fun k : ℕ => (n, k)))
-        = (fun k : ℕ => ‖auxTerm y a b x n k‖) := by
-      funext k
-      rfl
-    rw [heq] at h0
-    exact h0
-  have hIterNorm : Summable (fun n : ℕ => ∑' k : ℕ, ‖auxTerm y a b x n k‖) := by
-    have h := (summable_prod_of_nonneg hNnonneg).mp hNn
-    have h2 := h.2
-    have heq :
-        (fun n : ℕ => ∑' k : ℕ, Function.uncurry (fun n k : ℕ => ‖auxTerm y a b x n k‖) (n, k))
-        = (fun n : ℕ => ∑' k : ℕ, ‖auxTerm y a b x n k‖) := by
-      funext n
-      apply tsum_congr
-      intro k
-      rfl
-    rw [heq] at h2
-    exact h2
-  have hIter : Summable (fun n : ℕ => ∑' k : ℕ, auxTerm y a b x n k) := by
-    apply hIterNorm.of_norm_bounded
-    intro n
-    exact norm_tsum_le_tsum_norm (hNn_row n)
+  have hg_row : ∀ n : ℕ, Summable (fun k : ℕ => auxTerm y a b x n k) :=
+    fun n => hS.prod_factor n
   have hHasN : HasSum (fun n : ℕ => ∑' k : ℕ, auxTerm y a b x n k)
       (∑' p : ℕ × ℕ, Function.uncurry (fun n k => auxTerm y a b x n k) p) := by
     have heq := hS.tsum_prod_uncurry hg_row
     rw [heq]
-    exact hIter.hasSum
+    exact hS.prod.hasSum
   have hCol : ∀ k : ℕ, HasSum (fun n : ℕ => auxTerm y a b x n k)
       (x ^ (k + 1) / (Nat.factorial k : ℂ) * Complex.exp (y * (a + b * ((k : ℂ) + 1)))) := by
     intro k
