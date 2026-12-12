@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.EntireDerivativesVanishingOnSetsErdosProblem229Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #229, https://www.erdosproblems.com/229 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006781 (`EP-229`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006781 (`EP-229`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 No finite limit point is `derivedSet (S n) = ∅`; transcendental means not a polynomial function (for
 a polynomial, large `k_n` make the question trivial). The sequence is indexed by `n ∈ ℕ`. Compared

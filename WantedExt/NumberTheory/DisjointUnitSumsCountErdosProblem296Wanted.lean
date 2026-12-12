@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DisjointUnitSumsCountErdosProblem296Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #296, https://www.erdosproblems.com/296 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980). UnsolvedMath record UM-30006811 (`EP-296`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980). UnsolvedMath record UM-30006811 (`EP-296`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Two targets: the estimate `k(N) = (1 + o(1)) log N` and the question `k(N) = o(log N)` (answered
 no). `k(N)` is a maximum, as every such `k` is at most `∑_{n ≤ N} 1/n` (not proved here). Compared

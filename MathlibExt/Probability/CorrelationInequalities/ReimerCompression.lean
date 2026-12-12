@@ -265,10 +265,7 @@ lemma indicator_indep_compl {A : Set (ConfigSpace E)} (P : E → Prop) [Decidabl
     intro e he; simp only [Set.mem_ofPred_eq] at he
     rw [Equiv.piEquivPiSubtypeProd_symm_apply, Equiv.piEquivPiSubtypeProd_symm_apply,
       dite_eq_left he, dite_eq_left he]
-  have := hA _ _ hag
-  by_cases h : ((Equiv.piEquivPiSubtypeProd P (fun _ => Bool)).symm (a, b)) ∈ A
-  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (this.mp h)]
-  · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (fun hc => h (this.mpr hc))]
+  exact Set.indicator_const_eq_indicator_const (hA _ _ hag)
 
 lemma indicator_indep_pred {B : Set (ConfigSpace E)} (P : E → Prop) [DecidablePred P]
     (hB : DependsOn B {x | ¬ P x}) (a a' : {x // P x} → Bool) (b : {x // ¬ P x} → Bool) :
@@ -281,10 +278,19 @@ lemma indicator_indep_pred {B : Set (ConfigSpace E)} (P : E → Prop) [Decidable
     intro e he; simp only [Set.mem_ofPred_eq] at he
     rw [Equiv.piEquivPiSubtypeProd_symm_apply, Equiv.piEquivPiSubtypeProd_symm_apply,
       dite_eq_right he, dite_eq_right he]
-  have := hB _ _ hag
-  by_cases h : ((Equiv.piEquivPiSubtypeProd P (fun _ => Bool)).symm (a, b)) ∈ B
-  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (this.mp h)]
-  · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (fun hc => h (this.mpr hc))]
+  exact Set.indicator_const_eq_indicator_const (hB _ _ hag)
+
+/-- For finite index types `α` and `β` and a fixed `b0 : β`, suppose `F a b = F a b0` and
+`W a b = WP a * WQ b` for every `a` and `b`, and `∑ b, WQ b = 1`. Then
+`∑ a, ∑ b, F a b * W a b = ∑ a, F a b0 * WP a`. -/
+private lemma sum_sum_mul_eq_of_split {α β : Type*} [Fintype α] [Fintype β]
+    (F W : α → β → ℝ) (WP : α → ℝ) (WQ : β → ℝ) (b0 : β) (hF : ∀ a b, F a b = F a b0)
+    (hW : ∀ a b, W a b = WP a * WQ b) (hWQ : ∑ b, WQ b = 1) :
+    ∑ a, ∑ b, F a b * W a b = ∑ a, F a b0 * WP a := by
+  refine Finset.sum_congr rfl fun a _ => ?_
+  calc ∑ b, F a b * W a b = ∑ b, F a b0 * WP a * WQ b :=
+        Finset.sum_congr rfl fun b _ => by rw [hF a b, hW a b, mul_assoc]
+    _ = F a b0 * WP a := by rw [← Finset.mul_sum, hWQ, mul_one]
 
 /-- Events depending on complementary coordinate sets are independent under a product
 probability weight. -/
@@ -319,24 +325,13 @@ theorem wprob_inter_mul_of_split [Fintype E] [DecidableEq E] (P : E → Prop)
     rw [hABind a b, pweight_split, hIAb a b, hIBa a b]; ring
   have hwA : wprob φ A = ∑ a, IA a b0 * WP a := by
     rw [wprob_reindex P φ A]
-    apply Finset.sum_congr rfl; intro a _
-    calc (∑ b : {x // ¬ P x} → Bool,
-            A.indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) * pweight φ (e.symm (a, b)))
-        = ∑ b : {x // ¬ P x} → Bool, IA a b0 * WP a * WQ b := by
-          apply Finset.sum_congr rfl; intro b _
-          rw [pweight_split,
-            show A.indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) = IA a b from rfl, hIAb a b]; ring
-      _ = IA a b0 * WP a := by rw [← Finset.mul_sum, hsumWQ, mul_one]
+    exact sum_sum_mul_eq_of_split IA (fun a b => pweight φ (e.symm (a, b))) WP WQ b0 hIAb
+      (pweight_split P φ) hsumWQ
   have hwB : wprob φ B = ∑ b, IB a0 b * WQ b := by
     rw [wprob_reindex P φ B, Finset.sum_comm]
-    apply Finset.sum_congr rfl; intro b _
-    calc (∑ a : {x // P x} → Bool,
-            B.indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) * pweight φ (e.symm (a, b)))
-        = ∑ a : {x // P x} → Bool, IB a0 b * WQ b * WP a := by
-          apply Finset.sum_congr rfl; intro a _
-          rw [pweight_split,
-            show B.indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) = IB a b from rfl, hIBa a b]; ring
-      _ = IB a0 b * WQ b := by rw [← Finset.mul_sum, hsumWP, mul_one]
+    exact sum_sum_mul_eq_of_split (fun b a => IB a b) (fun b a => pweight φ (e.symm (a, b)))
+      WQ WP a0 (fun b a => hIBa a b)
+      (fun b a => (pweight_split P φ a b).trans (mul_comm (WP a) (WQ b))) hsumWP
   rw [hwAB, hwA, hwB]
 
 /-- Reimer's inequality, with equality, for events depending on disjoint coordinate sets. -/

@@ -20,10 +20,11 @@ profile `U(x) = W(x) - W(x - a) + s`. For a solution whose excited region is a m
 ends; hence a bump of width `a*` attracts nearby widths when `w(a*) < 0` and repels them when
 `w(a*) > 0`.
 
-Recorded here: the necessary condition and profile, the interface equation, and the stability
-criterion it yields. The sufficiency direction of existence needs shape conditions on the
-lateral-inhibition kernel that the statement used for this module does not fix, so it is not
-stated.
+Recorded here: the interface equation and the stability criterion it yields.
+`bump_condition_and_profile` is proved in
+`Domains.Biology.Neuroscience.AmariBumpBumpConditionAndProfile`. The sufficiency direction of
+existence needs shape conditions on the lateral-inhibition kernel that the statement used for
+this module does not fix, so it is not stated.
 
 Sources: S. Amari, "Dynamics of pattern formation in lateral-inhibition type neural fields",
 Biol. Cybern. 27 (1977) 77–87.
@@ -35,25 +36,13 @@ public import Domains.Biology.Neuroscience.AmariBump
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.Neuroscience.AmariBumpBumpConditionAndProfile
 
 @[expose] public section
 
 namespace WantedExt.Biology.Neuroscience.AmariBumpWanted
 
 open MeasureTheory
-
-/-- **Necessary condition and bump profile** (Amari 1977). Let `w` be continuous, even and
-integrable, `h, s ∈ ℝ`, `a > 0`, and let `U : ℝ → ℝ` be continuous with `U x = fieldInput w h s U x`
-for every `x` (a stationary solution) and excited region `{x | h < U x} = (0, a)`. Then
-`W(a) + s = h` and `U x = W(x) - W(x - a) + s` for every `x`.
-
-Source: S. Amari, "Dynamics of pattern formation in lateral-inhibition type neural fields",
-Biol. Cybern. 27 (1977) 77–87. -/
-public theorem_wanted bump_condition_and_profile {w : ℝ → ℝ} (hw : IsKernel w) (h s a : ℝ)
-    (ha : 0 < a) (U : ℝ → ℝ) (hU : Continuous U) (hstat : ∀ x, U x = fieldInput w h s U x)
-    (hex : {x | h < U x} = Set.Ioo 0 a) :
-    kernelPrimitive w a + s = h ∧
-      ∀ x, U x = kernelPrimitive w x - kernelPrimitive w (x - a) + s
 
 /-- **Amari's stability criterion for bump widths** (Amari 1977). Let `w` be continuous, even and
 integrable, and let `a* > 0` satisfy `W(a*) + s = h`. If `w(a*) < 0`, there is `δ > 0` such that

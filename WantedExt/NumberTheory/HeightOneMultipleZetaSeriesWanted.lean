@@ -17,7 +17,18 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaMulNat
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaMulNegNat
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaSeries
-public import WantedExt.NumberTheory.BernoulliStirlingHarmonicWanted
+public import MathlibExt.NumberTheory.Bernoulli.EulerValueSumModPrime
+public import MathlibExt.NumberTheory.Bernoulli.PolyBernoulliPoly
+public import MathlibExt.NumberTheory.Bernoulli.StirlingHarmonic
+public import MathlibExt.NumberTheory.Bernoulli.SumModPrime
+public import MathlibExt.NumberTheory.Bernoulli.SumPolyBernoulli
+public import MathlibExt.NumberTheory.Bernoulli.TruncatedSumModPrime
+public import MathlibExt.NumberTheory.Bernoulli.WeightedSum
+public import MathlibExt.NumberTheory.EulerPolynomialFormulasComplete
+public import WantedExt.NumberTheory.GobelSequenceWanted
+public import Mathlib.NumberTheory.Harmonic.Defs
+public import MathlibExt.NumberTheory.BernoulliStirlingHarmonicPrimeMulSumBernoulliDivModPrime
+public import MathlibExt.NumberTheory.BernoulliStirlingHarmonicSumBernoulliHarmonicPowerIdentity
 public import WantedExt.NumberTheory.HyperharmonicEulerSumsWanted
 
 /-! # Series of height one multiple zeta functions

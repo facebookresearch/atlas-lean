@@ -47,7 +47,8 @@ Schur's lemma.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.50 (D. V.
-Lytkina). UnsolvedMath record UM-00701598 (`KOU-19.50`), dataset ulamai/UnsolvedMath v1.8.0.
+Lytkina). UnsolvedMath record UM-00701598 (`KOU-19.50`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section
@@ -236,13 +237,12 @@ theorem hasIntegralSpectrum_adjMatrix_mulCayley_of_involutions {G : Type*} [Grou
   simp
 
 /--
-**Cayley graphs on normal sets of involutions are integral.** Let $G$ be a finite group and let
-$R \subseteq G$ be a set of involutions ($r^2 = 1$ and $r \ne 1$ for every $r \in R$) that is
-closed under conjugation ($g r g^{-1} \in R$ for all $r \in R$ and $g \in G$) and generates $G$.
-Then the Cayley graph $\mathrm{Cay}(G, R)$, whose vertices are the elements of $G$ with distinct
-$x$ and $y$ adjacent when $x^{-1} y \in R$ or $y^{-1} x \in R$, is integral: every eigenvalue of
-its integer adjacency matrix (every complex root of the characteristic polynomial of that matrix)
-is an integer.
+**The Kourovka 19.50(a) integrality claim, as a statement.** Let $G$ be a finite group and let
+$R \subseteq G$ be a set of involutions ($r^2 = 1$ and $r \ne 1$ for every $r \in R$) that is closed
+under conjugation ($g r g^{-1} \in R$ for all $r \in R$ and $g \in G$) and generates $G$. Then the
+Cayley graph $\mathrm{Cay}(G, R)$, whose vertices are the elements of $G$ with distinct $x$ and $y$
+adjacent when $x^{-1} y \in R$ or $y^{-1} x \in R$, is integral: every eigenvalue of its integer
+adjacency matrix (every complex root of the characteristic polynomial of that matrix) is an integer.
 
 The Kourovka Archive proof: every eigenvalue of $\mathrm{Cay}(G, R)$ has the form
 $\frac{1}{\chi(1)} \sum_{r \in R} \chi(r)$ for an irreducible character $\chi$ of $G$; this number
