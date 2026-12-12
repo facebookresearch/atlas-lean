@@ -25,5 +25,16 @@ example {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fi
 -- Boundary: an inconsistent system can nevertheless have a zero test statistic when m ≤ n.
 example (A : Matrix (Fin 1) (Fin 2) ℝ) (b : EuclideanSpace ℝ (Fin 1)) :
     (fromCols A (replicateCol Unit b)).toEuclideanLin.singularValues 2 = 0 := by
-  apply LinearMap.singularValues_eq_zero_iff_le_finrank_range.mpr
+  let T := (fromCols A (replicateCol Unit b)).toEuclideanLin
+  apply T.singularValues_eq_zero_iff_le_finrank_range.mpr
   exact (Submodule.finrank_le _).trans (by simp)
+
+-- With noiseless observations, independent augmented columns give strict rejection.
+example {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+    (hinj : Function.Injective (fromCols A (replicateCol Unit b)).toEuclideanLin) :
+    b ∉ LinearMap.range A.toEuclideanLin := by
+  let T := (fromCols A (replicateCol Unit b)).toEuclideanLin
+  have hpos := T.injective_iff_forall_lt_finrank_singularValues_pos.mp hinj n (by simp)
+  intro hb
+  obtain ⟨h₁, h₂⟩ := singularValues_augmented_le_of_mem_range A A b b hb
+  exact (not_lt_of_ge (by simpa [T] using h₁.trans h₂)) hpos

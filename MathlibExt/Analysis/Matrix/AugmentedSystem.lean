@@ -29,6 +29,7 @@ open MathlibExt.Analysis.InnerProductSpace.SingularValuePerturbation
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n]
 
+omit [Fintype m] in
 private theorem augmented_apply (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m)
     (x : EuclideanSpace 𝕜 (n ⊕ Unit)) :
     (fromCols A (replicateCol Unit b)).toEuclideanLin x =
