@@ -31,6 +31,10 @@ example : (-((jacobian 1 1 F G)ᵀ * 1 + 1 * jacobian 1 1 F G +
     (2 * (1 / 2 : ℝ)) • (1 : Matrix (Fin 2) (Fin 2) ℝ))).PosDef := by
   convert (Matrix.PosDef.one : (1 : Matrix (Fin 2) (Fin 2) ℝ).PosDef) using 1
   rw [example_matrix]
+  have ht : (!![-1, 1; -1, -1] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ = !![-1, -1; 1, -1] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  rw [ht]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.one_apply]
 
