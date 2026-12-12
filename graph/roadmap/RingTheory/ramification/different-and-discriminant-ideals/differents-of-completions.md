@@ -20,6 +20,11 @@ statement. The compatibility with localization is the corresponding step for loc
 - [Base change to a finite completion as a product of completions](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/completion-tensor-product-alg-equiv.md), for the decomposition $\mathbb{Q}_p \otimes_{\mathbb{Q}} K \cong \prod_{v \mid p} K_v$ of the field factor (its case of the extension $K/\mathbb{Q}$), on which the trace pairing is computed
 - [Base change of the ring of integers to a finite completion](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/ring-of-integers-completion-tensor-product.md), for the integral decomposition $\mathbb{Z}_p \otimes_{\mathbb{Z}} \mathcal{O}_K \cong \prod_{v \mid p} \mathcal{O}_v$ (its case of the extension $K/\mathbb{Q}$), which identifies the lattice whose trace dual is computed; the field decomposition alone does not identify it
 
+## Remarks
+
+It covers the comparison of the global different with the differents of the
+completions that the self-dual measures on the adeles use.
+
 ## Sources
 
 - A. V. Sutherland, 18.785 Number theory I, Fall 2021, Lecture 12, "The different and the discriminant",

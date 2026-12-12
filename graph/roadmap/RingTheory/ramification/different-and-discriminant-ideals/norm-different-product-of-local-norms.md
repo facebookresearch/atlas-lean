@@ -3,12 +3,11 @@
 Let $K$ be a number field with ring of integers $\mathcal{O}_K$ and different $\mathfrak{d}_K$, and for each finite place
 $v$ of $K$, above a prime $p$, let $\mathcal{O}_v$ be the completion of $\mathcal{O}_K$ at $v$ and $\mathfrak{d}_v$ the
 different of $\mathcal{O}_v$ over $\mathbb{Z}_p$. For a nonzero ideal $I$ of $R = \mathcal{O}_K$ or $R = \mathcal{O}_v$ write
-$N(I) = \#(R/I)$. Then $N(\mathfrak{d}_v) = 1$ for all but finitely many $v$, and
+$N(I) = \#(R/I)$. Then
 
 $$N(\mathfrak{d}_K) = \prod_v N(\mathfrak{d}_v),$$
 
-the product over the finite places of $K$. It is a consequence of the compatibility of the different with
-completion.
+the product over the finite places of $K$.
 
 ## Depends on
 
@@ -18,6 +17,11 @@ completion.
 
 - [The different commutes with completion](differents-of-completions.md), for $\mathfrak{d}_K \mathcal{O}_v = \mathfrak{d}_v$
 - [The norm of the different commutes with localization](map-span-norm-different-ideal-eq-localiz.md), for the localization of the norm of the different, a step toward the local factorization of the norm
+
+## Remarks
+
+- **Norms.** Consequently $N(\mathfrak{d}_K) = \prod_v N(\mathfrak{d}_v)$, the product over the finite places of $\#(\mathcal{O}_v/\mathfrak{d}_v)$, and
+  $\lvert d_K \rvert = N(\mathfrak{d}_K)$.
 
 ## Sources
 
