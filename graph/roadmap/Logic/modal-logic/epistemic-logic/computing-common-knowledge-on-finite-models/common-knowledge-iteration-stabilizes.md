@@ -13,6 +13,14 @@ and from then on the stages are constant. Hence the iteration terminates after a
 - [The common-knowledge stages form a decreasing chain](common-knowledge-stages-decrease.md)
 - [The common-knowledge stage operator is monotone](common-knowledge-stage-operator-is-monotone.md)
 
+## Informally uses
+
+- [Greatest fixed point of a finset map by finite iteration](../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/gfp-fin.md)
+  and [Finite iteration from the whole type reaches a fixed point](../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/gfp-fin-fixed.md),
+  for the second route in the proof outline below, which reads the statement off the general
+  finite greatest-fixed-point computation instead of counting directly. The first route needs
+  neither.
+
 ## Proof outline
 
 The [stages decrease](common-knowledge-stages-decrease.md), so $X_0 \supseteq X_1 \supseteq \cdots$ is a chain of subsets of the finite set $W$. As long as no two consecutive stages are equal, each step removes at least one world, so after at most $|W|$ strict steps the chain can decrease no further and some $k \le |W|$ has $X_{k+1} = X_k$. Once two consecutive stages agree, every later stage equals them, since each is determined by its predecessor.
