@@ -164,6 +164,11 @@ private theorem legendreSym_five_eq_one_of_mod_five (p : ℕ) [Fact (Nat.Prime p
   · rw [h4]
     norm_cast
 
+/-- For `a ≤ b`, the natural-number identity `p ^ b - p ^ a = p ^ a * (p ^ (b - a) - 1)`. -/
+private theorem pow_sub_pow_eq_mul (p a b : ℕ) (hab : a ≤ b) :
+    p ^ b - p ^ a = p ^ a * (p ^ (b - a) - 1) := by
+  rw [Nat.mul_sub_one, ← pow_add, Nat.add_sub_cancel' hab]
+
 /-- N4: rank is coprime to p and divides p^b - p^a. -/
 private theorem rank_coprime_and_dvd_pow_sub_pow (p : ℕ) [Fact (Nat.Prime p)]
     (hp2lt : 2 < p) (_hp5 : p ≠ 5) (z : ℕ) (_hz0 : 0 < z)
@@ -196,10 +201,7 @@ private theorem rank_coprime_and_dvd_pow_sub_pow (p : ℕ) [Fact (Nat.Prime p)]
     have h4 : p = 1 := Nat.dvd_one.mp h2
     omega
   refine ⟨hcop, ?_⟩
-  have hdecomp : p ^ b - p ^ a = p ^ a * (p ^ (b - a) - 1) := by
-    have hb : b = a + (b - a) := by omega
-    conv_lhs => rw [hb, pow_add]
-    rw [Nat.mul_sub_one]
+  have hdecomp := pow_sub_pow_eq_mul p a b hab
   have hbase : z ∣ p ^ (b - a) - 1 := by
     rcases hbranch with hb | hpar
     · have hleg := legendreSym_five_eq_one_of_mod_five p hp2 hb
@@ -280,36 +282,46 @@ private theorem fib_mul_eq_sum_choose (m u : ℕ) (hm : 1 ≤ m) :
     rw [hdeq] at hirr
     exact absurd hirr (Int.not_irrational K)
 
+/-- For `m ≥ 1` and `n ≥ 1`, the expansion
+`F_{mn} = ∑_{i ≤ n} C(n, i) F_m^i F_{m-1}^(n-i) F_i` with the vanishing `i = 0` term dropped
+and the `i = 1` term `n * F_m * F_{m-1}^(n-1)` split off; the remaining sum runs over
+`i = j + 2` for `j < n - 1`, that is `2 ≤ i ≤ n`. -/
+private theorem fib_mul_eq_head_add_tail (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    Nat.fib (m * n) = n * Nat.fib m * Nat.fib (m - 1) ^ (n - 1) +
+      ∑ j ∈ Finset.range (n - 1),
+        n.choose (j + 2) * Nat.fib m ^ (j + 2) * Nat.fib (m - 1) ^ (n - (j + 2)) *
+          Nat.fib (j + 2) := by
+  rw [fib_mul_eq_sum_choose m n hm]
+  have hn1 : n + 1 = (n - 1) + 1 + 1 := by omega
+  rw [hn1, Finset.sum_range_succ', Finset.sum_range_succ']
+  have hf0 : n.choose 0 * Nat.fib m ^ 0 * Nat.fib (m - 1) ^ (n - 0) * Nat.fib 0 = 0 := by
+    simp
+  have hf1 : n.choose (0 + 1) * Nat.fib m ^ (0 + 1) * Nat.fib (m - 1) ^ (n - (0 + 1)) *
+      Nat.fib (0 + 1) = n * Nat.fib m * Nat.fib (m - 1) ^ (n - 1) := by
+    change n.choose 1 * Nat.fib m ^ 1 * Nat.fib (m - 1) ^ (n - 1) * Nat.fib 1 = _
+    rw [Nat.choose_one_right, Nat.fib_one]
+    ring
+  rw [hf0, hf1, add_zero, add_comm]
+
 /-- N6: first-order Fibonacci LTE shape. -/
 private theorem fib_mul_eq_fib_mul_add (m u : ℕ) (hm : 1 ≤ m) (hu : 1 ≤ u) :
     ∃ W : ℕ, Nat.fib (m * u)
       = Nat.fib m * (u * Nat.fib (m - 1) ^ (u - 1) + Nat.fib m * W) := by
-  rw [fib_mul_eq_sum_choose m u hm]
-  have hu1 : u + 1 = (u - 1) + 1 + 1 := by omega
-  rw [hu1, Finset.sum_range_succ', Finset.sum_range_succ']
+  rw [fib_mul_eq_head_add_tail m u hm hu]
   refine ⟨∑ j ∈ Finset.range (u - 1),
-    u.choose (j + 1 + 1) * Nat.fib m ^ j * Nat.fib (m - 1) ^ (u - (j + 1 + 1)) *
-      Nat.fib (j + 1 + 1), ?_⟩
-  have hf0 : u.choose 0 * Nat.fib m ^ 0 * Nat.fib (m - 1) ^ (u - 0) * Nat.fib 0 = 0 := by
-    simp
-  have hf1 : u.choose (0 + 1) * Nat.fib m ^ (0 + 1) * Nat.fib (m - 1) ^ (u - (0 + 1)) *
-      Nat.fib (0 + 1) = u * Nat.fib m * Nat.fib (m - 1) ^ (u - 1) := by
-    change u.choose 1 * Nat.fib m ^ 1 * Nat.fib (m - 1) ^ (u - 1) * Nat.fib 1 = _
-    rw [Nat.choose_one_right, Nat.fib_one]
-    ring
-  have htail : (∑ k ∈ Finset.range (u - 1),
-      u.choose (k + 1 + 1) * Nat.fib m ^ (k + 1 + 1) * Nat.fib (m - 1) ^ (u - (k + 1 + 1)) *
-        Nat.fib (k + 1 + 1))
+    u.choose (j + 2) * Nat.fib m ^ j * Nat.fib (m - 1) ^ (u - (j + 2)) * Nat.fib (j + 2), ?_⟩
+  have htail : (∑ j ∈ Finset.range (u - 1),
+      u.choose (j + 2) * Nat.fib m ^ (j + 2) * Nat.fib (m - 1) ^ (u - (j + 2)) *
+        Nat.fib (j + 2))
       = Nat.fib m ^ 2 * (∑ j ∈ Finset.range (u - 1),
-        u.choose (j + 1 + 1) * Nat.fib m ^ j * Nat.fib (m - 1) ^ (u - (j + 1 + 1)) *
-          Nat.fib (j + 1 + 1)) := by
+        u.choose (j + 2) * Nat.fib m ^ j * Nat.fib (m - 1) ^ (u - (j + 2)) *
+          Nat.fib (j + 2)) := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro j _
-    have hjj : j + 1 + 1 = 2 + j := by ring
-    rw [hjj, pow_add]
+    rw [pow_add]
     ring
-  rw [htail, hf0, hf1]
+  rw [htail]
   ring
 
 /-- N7: second-order Fibonacci LTE shape. -/
@@ -321,33 +333,24 @@ private theorem fib_mul_prime_eq (m p : ℕ) (hm : 1 ≤ m) (hp : Nat.Prime p)
     have h2 := hp.two_le
     omega
   obtain ⟨v, hv⟩ := hdvd
-  rw [fib_mul_eq_sum_choose m p hm]
-  have hp1 : p + 1 = (p - 1) + 1 + 1 := by omega
-  rw [hp1, Finset.sum_range_succ', Finset.sum_range_succ']
-  have hf0 : p.choose 0 * Nat.fib m ^ 0 * Nat.fib (m - 1) ^ (p - 0) * Nat.fib 0 = 0 := by
-    simp
-  have hf1 : p.choose (0 + 1) * Nat.fib m ^ (0 + 1) * Nat.fib (m - 1) ^ (p - (0 + 1)) *
-      Nat.fib (0 + 1) = p * Nat.fib m * Nat.fib (m - 1) ^ (p - 1) := by
-    change p.choose 1 * Nat.fib m ^ 1 * Nat.fib (m - 1) ^ (p - 1) * Nat.fib 1 = _
-    rw [Nat.choose_one_right, Nat.fib_one]
-    ring
-  have htail : p ^ 2 * Nat.fib m ∣ (∑ k ∈ Finset.range (p - 1),
-      p.choose (k + 1 + 1) * Nat.fib m ^ (k + 1 + 1) * Nat.fib (m - 1) ^ (p - (k + 1 + 1)) *
-        Nat.fib (k + 1 + 1)) := by
+  rw [fib_mul_eq_head_add_tail m p hm (by omega)]
+  have htail : p ^ 2 * Nat.fib m ∣ (∑ j ∈ Finset.range (p - 1),
+      p.choose (j + 2) * Nat.fib m ^ (j + 2) * Nat.fib (m - 1) ^ (p - (j + 2)) *
+        Nat.fib (j + 2)) := by
     apply Finset.dvd_sum
     intro j hj
     have hjp : j + 2 ≤ p := by
       have := Finset.mem_range.mp hj
       omega
-    by_cases h : j + 1 + 1 < p
-    · obtain ⟨c1, hc1⟩ := hp.dvd_choose_self (show j + 1 + 1 ≠ 0 by omega) h
-      have hpow : Nat.fib m ^ (j + 1 + 1) = Nat.fib m ^ 2 * Nat.fib m ^ j := by
-        rw [show j + 1 + 1 = 2 + j from by ring, pow_add]
+    by_cases h : j + 2 < p
+    · obtain ⟨c1, hc1⟩ := hp.dvd_choose_self (show j + 2 ≠ 0 by omega) h
+      have hpow : Nat.fib m ^ (j + 2) = Nat.fib m ^ 2 * Nat.fib m ^ j := by
+        rw [add_comm j 2, pow_add]
       refine ⟨c1 * v * Nat.fib m ^ j
-        * Nat.fib (m - 1) ^ (p - (j + 1 + 1)) * Nat.fib (j + 1 + 1), ?_⟩
+        * Nat.fib (m - 1) ^ (p - (j + 2)) * Nat.fib (j + 2), ?_⟩
       rw [hc1, hpow, hv]
       ring
-    · have hjjp : j + 1 + 1 = p := by omega
+    · have hjjp : j + 2 = p := by omega
       have e1 : p = 2 + (p - 2) := by omega
       have e2 : p - 2 = 1 + (p - 3) := by omega
       refine ⟨v ^ 2 * Nat.fib m ^ (p - 3) * Nat.fib p, ?_⟩
@@ -360,7 +363,7 @@ private theorem fib_mul_prime_eq (m p : ℕ) (hm : 1 ≤ m) (hp : Nat.Prime p)
       rw [hpw1, hpw2, hv]
       ring
   obtain ⟨W, hW⟩ := htail
-  exact ⟨W, by rw [hW, hf0, hf1]; ring⟩
+  exact ⟨W, by rw [hW]; ring⟩
 
 /-- **Lifting the exponent for Fibonacci numbers.** Let $p$ be an odd prime and $m \ge 1$ an
 integer such that $p$ divides the Fibonacci number $F_m$, and write $v_p$ for the $p$-adic
@@ -414,10 +417,7 @@ theorem padicValNat_fib_mul (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
       have hBnot : ¬ p ∣ (Nat.fib (m * p ^ s - 1) ^ (p - 1) + p * W) := by
         intro hd
         have h1 : p ∣ p * W := dvd_mul_right p W
-        have h2 : p ∣ Nat.fib (m * p ^ s - 1) ^ (p - 1) := by
-          have hsub : p ∣ (Nat.fib (m * p ^ s - 1) ^ (p - 1) + p * W) - p * W :=
-            Nat.dvd_sub hd h1
-          rwa [Nat.add_sub_cancel] at hsub
+        have h2 : p ∣ Nat.fib (m * p ^ s - 1) ^ (p - 1) := (Nat.dvd_add_left h1).mp hd
         exact hnot s (hp.prime.dvd_of_dvd_pow h2)
       have hB0 : multiplicity p (Nat.fib (m * p ^ s - 1) ^ (p - 1) + p * W) = 0 :=
         multiplicity_eq_zero_of_not_dvd hBnot
@@ -443,9 +443,7 @@ theorem padicValNat_fib_mul (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
   have hBnot : ¬ p ∣ (t * Nat.fib (m * p ^ s - 1) ^ (t - 1) + Nat.fib (m * p ^ s) * W) := by
     intro hd
     have h1 : p ∣ Nat.fib (m * p ^ s) * W := (hdvd' s).trans (dvd_mul_right _ _)
-    have h2 : p ∣ t * Nat.fib (m * p ^ s - 1) ^ (t - 1) := by
-      have hsub := Nat.dvd_sub hd h1
-      rwa [Nat.add_sub_cancel] at hsub
+    have h2 : p ∣ t * Nat.fib (m * p ^ s - 1) ^ (t - 1) := (Nat.dvd_add_left h1).mp hd
     rcases hp.dvd_mul.mp h2 with h3 | h3
     · exact ht h3
     · exact hnot s (hp.prime.dvd_of_dvd_pow h3)
@@ -478,9 +476,7 @@ private theorem padicValNat_fib_prod_range (p : ℕ) [Fact (Nat.Prime p)] (hp2 :
         = (∏ i ∈ Finset.range N, Nat.fib (i + 1)) * Nat.fib (N + 1) := by
       rw [Finset.prod_range_succ]
     have hFFne : (∏ i ∈ Finset.range N, Nat.fib (i + 1)) ≠ 0 := by
-      rw [Finset.prod_ne_zero_iff]
-      intro i _
-      exact (Nat.fib_pos.mpr (Nat.succ_pos i)).ne'
+      simp [Finset.prod_ne_zero_iff]
     have hFne : Nat.fib (N + 1) ≠ 0 := (Nat.fib_pos.mpr (Nat.succ_pos N)).ne'
     by_cases hzdvd : z ∣ N + 1
     · set q := N / z with hq
@@ -551,10 +547,7 @@ private theorem div_rank_split (p z a b : ℕ) (hp0 : 0 < p) (hz1 : 1 < z)
   · have h2 : p ^ b = (p ^ b - p ^ a) + p ^ a := by omega
     conv_lhs => rw [h2]
     rw [Nat.add_div_of_dvd_right hdvd, add_comm]
-  · have hdecomp : p ^ b - p ^ a = p ^ a * (p ^ (b - a) - 1) := by
-      have hb : b = a + (b - a) := by omega
-      conv_lhs => rw [hb, pow_add]
-      rw [Nat.mul_sub_one]
+  · have hdecomp := pow_sub_pow_eq_mul p a b hab
     have hdvd2 : z ∣ p ^ (b - a) - 1 :=
       hcop_pow.dvd_of_dvd_mul_left (by rw [← hdecomp]; exact hdvd)
     rw [hdecomp, Nat.mul_div_assoc _ hdvd2]
@@ -603,13 +596,9 @@ theorem fibonomial_primePower_padicVal_eq_zero
   have hle : p ^ a ≤ p ^ b := Nat.pow_le_pow_right hp.pos hab
   have hdvd := fib_prod_range_mul_dvd (p ^ a) (p ^ b) hle
   have hne1 : (∏ i ∈ Finset.range (p ^ a), Nat.fib (i + 1)) ≠ 0 := by
-    rw [Finset.prod_ne_zero_iff]
-    intro i _
-    exact (Nat.fib_pos.mpr (Nat.succ_pos i)).ne'
+    simp [Finset.prod_ne_zero_iff]
   have hne2 : (∏ i ∈ Finset.range (p ^ b - p ^ a), Nat.fib (i + 1)) ≠ 0 := by
-    rw [Finset.prod_ne_zero_iff]
-    intro i _
-    exact (Nat.fib_pos.mpr (Nat.succ_pos i)).ne'
+    simp [Finset.prod_ne_zero_iff]
   have hsplit := padicValNat_fib_prod_prime_pow_split p a b hp2 hp5 hab hbranch
   simp only [Nat.padicValNat_def] at hsplit ⊢
   rw [Nat.multiplicity_div_of_dvd hdvd, Nat.multiplicity_mul hne1 hne2, hsplit, Nat.sub_self]
