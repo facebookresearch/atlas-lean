@@ -24,6 +24,10 @@ import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 /-!
 # Global perfection of schemes over the prime field
 
+We construct perfection on the quasi-compact, quasi-separated $\mathbb{F}_p$-schemes of
+`FpSchemes p`; Bertapelle and González-Avilés ([arXiv:1611.02060](https://arxiv.org/abs/1611.02060),
+§5) give the affine description and the universal property (5.2)–(5.3).
+
 A map into the perfection is a sequence of maps compatible with Frobenius.
 This presheaf is represented on affine schemes by the spectrum of the direct
 colimit. Its restriction to an open chart is the pullback along the zeroth
