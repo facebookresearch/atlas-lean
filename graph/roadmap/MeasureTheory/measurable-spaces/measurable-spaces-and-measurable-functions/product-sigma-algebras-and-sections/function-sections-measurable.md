@@ -18,4 +18,5 @@ Let $(X,\mathcal S)$ and $(Y,\mathcal T)$ be measurable spaces. Suppose $f:X\tim
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, 5.9, p. 119.
+- D. Penneys, [Ohio State Math 6211, *Products and Differentiation*](https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf) (archived PDF of 10 December 2020), Corollary 3.9.6, p. 70.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

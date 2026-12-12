@@ -22,10 +22,10 @@ alphabet, keep the start states and all letter transitions, but choose a new sub
 states as final. A word is accepted when some run on the whole word ends in $F$. No transition
 consumes the empty word.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, Exercise 2.9, p. 84,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>,
-for finite automata and flipping the original choice of final states. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Exercise 2.9, p. 84, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The
+exercise asks whether flipping final states complements a binary NFA or DFA language. Changing to
+an arbitrary final set on an epsilon-free machine with an arbitrary start set is defined here. -/
 def withFinals (M : NFA α Q) (F : Set Q) : NFA α Q := {M with accept := F}
 
 private theorem accepted {M : NFA α Q} {F : Set Q} {w : List α} :
@@ -59,10 +59,10 @@ complement accepts exactly the previously rejected words if and only if, after e
 word, the set of possible endpoints is nonempty and is either contained in $F$ or disjoint
 from $F$. Neither the state space nor the alphabet needs to be finite.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, Exercise 2.9, p. 84,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The exercise compares the two models; the exact criterion is proved here. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Exercise 2.9, p. 84, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The
+exercise asks whether flipping final states complements a binary NFA or DFA language. The endpoint
+criterion for a fixed final set is proved here, with no finiteness assumption. -/
 theorem flip_finals_iff (M : NFA α Q) (F : Set Q) :
     (M.withFinals Fᶜ).accepts = (M.withFinals F).acceptsᶜ ↔
       ∀ w, (M.eval w).Nonempty ∧ (M.eval w ⊆ F ∨ Disjoint (M.eval w) F) := by
@@ -83,11 +83,10 @@ nondeterministic automaton on any state space and alphabet. Swapping final and n
 complements the accepted language for every choice of final set if and only if every finite
 input word, including the empty word, reaches exactly one state.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, Exercise 2.9, p. 84,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>,
-for contrasting deterministic and nondeterministic complementation. The characterization
-is proved here. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Exercise 2.9, p. 84, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The
+exercise asks whether flipping final states complements a binary NFA or DFA language. The
+criterion quantified over all final sets is proved here for arbitrary state and letter types. -/
 theorem flip_all_finals_iff (M : NFA α Q) :
     (∀ F : Set Q, (M.withFinals Fᶜ).accepts = (M.withFinals F).acceptsᶜ) ↔
       ∀ w, ∃ q, M.eval w = {q} := by
@@ -112,10 +111,10 @@ with no empty-word transitions, over any alphabet. Every finite word has a uniqu
 when there is one initial state and, from every state reached by some word, each letter has exactly
 one successor. Transitions out of states unreachable from the initial set are unrestricted.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-29 August 2024, Exercise 2.9, p. 84,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>,
-for the complementation comparison. The condition on reachable states is derived here. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Exercise 2.9, p. 84, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The
+exercise asks whether flipping final states complements a binary NFA or DFA language. The local
+reachable-successor characterization is proved here, not posed in the exercise. -/
 theorem singleton_endpoints_iff (M : NFA α Q) :
     (∀ w, ∃ q, M.eval w = {q}) ↔ (∃ q, M.start = {q}) ∧
       ∀ w q, q ∈ M.eval w → ∀ a, ∃ r, M.step q a = {r} := by
