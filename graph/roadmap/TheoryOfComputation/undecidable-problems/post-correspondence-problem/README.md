@@ -1,5 +1,7 @@
 # Post correspondence problem
 
+Post embedding replaces equality of the two images by scattered subword inclusion. The regular Post embedding problem is decidable but not primitive recursive. A second regular language can select the prefixes, or instead the suffixes, on which to require embedding as well, without losing decidability. Requiring **both** directions at every cut is different. See Karandikar and Schnoebelen, [“Generalized Post Embedding Problems”](https://doi.org/10.1007/s00224-014-9561-9), [arXiv:1109.1691v4](https://arxiv.org/abs/1109.1691v4), §§1, 4 and 7.
+
 - [Infinite solutions tested on lists](is-infinite-solution-iff-forall-prefix.md)
 - [Infinite PCP by comparable finite images](infinite-pcp-iff-forall-prefix.md)
 - [A common erased letter gives an infinite solution](infinite-pcp-of-erasing.md)
@@ -84,7 +86,15 @@
 - [The unary code of an injective indexing is uniquely decodable](unary-hom-injective.md)
 - [PCP over a finite alphabet many-one reduces to PCP over the binary alphabet](many-one-reducible-pcp-bool.md)
 - [The Post correspondence problem is undecidable over the binary alphabet](not-tm2-decidable-pcp-bool.md)
-- [Post embedding with combined directness constraints is Σ⁰₁-complete](post-embedding-with-combined-directness-constrai.md)
+- [The regular Post embedding problem](regular-post-embedding.md)
+- [The finite Post correspondence problem is Σ⁰₁-complete](finite-pcp-sigma01-complete.md)
+- [A two-marker reduction from PCP to partial codirectness](pcp-to-partial-codirect-post-embedding.md)
+- [Partial codirectness with a deterministic context-free suffix filter is Σ⁰₁-complete](codirect-post-embedding-dcfl.md)
+- [Partial codirectness with a Presburger suffix filter is Σ⁰₁-complete](codirect-post-embedding-presburger.md)
+- [Encoding Turing machines with length-preserving rewriting](length-preserving-machine-encoding.md)
+- [Regular-to-regular reachability in length-preserving semi-Thue systems is Σ⁰₁-complete](length-preserving-regular-reachability.md)
+- [Encoding a length-preserving derivation by a direct and codirect solution](regular-reachability-to-post-embedding.md)
+- [Simultaneously direct and codirect Post embedding is Σ⁰₁-complete](direct-and-codirect-post-embedding.md)
 - [The conjugate Post correspondence problem is undecidable](conjugate-post-correspondence-problem-is-undecidable.md)
 - [The reverse Post correspondence problem with a regular filter is undecidable](the-reverse-post-correspondence-problem-with-a-r.md)
 - [Non-ultimately periodic infinite solutions of size-6 PCP instances are undecidable](non-ultimately-periodic-infinite-solutions-of-si.md)
