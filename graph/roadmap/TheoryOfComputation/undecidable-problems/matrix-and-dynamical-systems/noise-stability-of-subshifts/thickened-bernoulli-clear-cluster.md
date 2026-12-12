@@ -14,7 +14,7 @@ The open sites after thickening need not be independent. The estimate is for ind
 
 ## Proof depends on
 
-None.
+- [Uniqueness of the infinite clear cluster after thickening](uniqueness-after-thickening.md)
 
 ## Sources
 

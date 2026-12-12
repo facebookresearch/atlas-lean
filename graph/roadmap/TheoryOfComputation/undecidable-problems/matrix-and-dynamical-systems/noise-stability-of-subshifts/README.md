@@ -11,6 +11,7 @@ A noisy tiling can violate a forbidden pattern only where the pattern meets an o
 - [The red–black Robinson tiling is unstable](red-black-robinson-instability.md)
 - [Almost periodicity off a sparse grid](periodic-off-a-grid.md)
 - [Local reconstruction off a periodic grid](reconstruction-off-a-grid.md)
+- [Uniqueness of the infinite clear cluster after thickening](uniqueness-after-thickening.md)
 - [Frequency bound for the infinite clear cluster](thickened-bernoulli-clear-cluster.md)
 - [A single-scale Besicovitch bound from reconstruction](single-scale-besicovitch-bound.md)
 - [Stability from reconstruction on successively sparser grids](multiscale-reconstruction-stability.md)
