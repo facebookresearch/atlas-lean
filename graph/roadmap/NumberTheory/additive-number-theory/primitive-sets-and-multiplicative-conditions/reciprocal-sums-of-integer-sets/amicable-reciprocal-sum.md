@@ -17,6 +17,18 @@ Each member contributes once, so both members of each pair contribute. Perfect n
 - [Reciprocal bound for the earlier amicable cases](amicable-prior-cases-bound.md).
 - [Reciprocal bound for the final amicable congruence class](amicable-final-congruence-class.md).
 
+The source's bounds for the sets of members behind these two estimates have their own pages:
+
+- [Reciprocal sum of the amicable numbers in $\mathcal A_0$](amicable-reciprocal-sum-proof/a0-reciprocal-sum.md)
+- [Amicable pairs with a member in $\mathcal A_1$](amicable-reciprocal-sum-proof/a1-pairs-reciprocal-sum.md)
+- [Amicable pairs with a member in $\mathcal A_2$](amicable-reciprocal-sum-proof/a2-pairs-reciprocal-sum.md)
+- [Amicable pairs in $\mathcal A_3$](amicable-reciprocal-sum-proof/a3-pairs-reciprocal-sum.md)
+- [Even amicable numbers of moderate size](amicable-reciprocal-sum-proof/even-amicables-of-moderate-size.md)
+- [Amicable pairs with a member in $\mathcal A_4$](amicable-reciprocal-sum-proof/a4-pairs-reciprocal-sum.md)
+- [Amicable pairs with a member in $\mathcal A_5$](amicable-reciprocal-sum-proof/a5-pairs-reciprocal-sum.md)
+- [Amicable pairs with a member in $\mathcal A_6$](amicable-reciprocal-sum-proof/a6-pairs-reciprocal-sum.md)
+- [Amicable pairs with a member in $\mathcal A_7$](amicable-reciprocal-sum-proof/a7-pairs-reciprocal-sum.md)
+
 Every amicable number has a unique partner. Regrouping the nonnegative terms by unordered pair therefore preserves the sum. The earlier-case and final-class bounds together give a total less than $204.267+9.879=214.146<215$. The same estimates bound every finite subsum and hence also establish convergence.
 
 ## Remarks
@@ -28,6 +40,12 @@ A(x)\le Cx\exp\bigl(-(\log x)^{1/3}\bigr).
 $$
 
 Partial summation reduces the tail to a boundary term tending to zero and an integral bounded by a constant times $\int_1^\infty \exp(- (\log t)^{1/3})\,dt/t$. The substitution $v=(\log t)^{1/3}$ makes this integral finite. This argument does not give the numerical bound $215$.
+
+For odd amicable numbers of moderate size with odd partners, expand Proposition 3.5 of
+Nguyen and Pomerance for integers $K \ge 50$, including the numerical evaluation of the
+Euler product (3.11) at $j=18$ and $j=44$. The proof gives $0.023773(K+1.28)$. Since
+$0.023773\cdot1.28=0.03042944$, this yields the upper bound $0.023773K+0.031$,
+not the smaller allowance $0.030$ in the printed statement.
 
 ## Sources
 
