@@ -19,7 +19,7 @@ A good expansion breaks this rule into the steps of the source's proof (Appendix
 
 ## Proof depends on
 
-- [Ordinary generating function of a sequence class](sequence-generating-function.md)
+- [Ordinary generating function of a sequence class](sequence-class-ogf.md)
 - [Möbius inversion formula for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 - [Size of a tuple rotation orbit](../../../necklaces-over-a-group-with-identity-product/ncard-tuple-rotation-orbit-eq-minimal-pe.md)
 - [Totient-weighted divisor sum identity](../../../necklaces-over-a-group-with-identity-product/sum-div-mul-eq-sum-totient-mul.md)
