@@ -1,6 +1,6 @@
 # Types of irreducible representations of the quaternion group
 
-For the quaternion group $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$, the four one-dimensional irreducible complex representations are of real type. The unique two-dimensional irreducible complex representation, up to isomorphism, is of quaternionic type.
+For the quaternion group $Q_8=\{\pm1,\pm i,\pm j,\pm k\}$ under quaternion multiplication, the four one-dimensional irreducible complex representations, up to isomorphism, are of real type. The unique two-dimensional irreducible complex representation, up to isomorphism, is of quaternionic type.
 
 ## Depends on
 

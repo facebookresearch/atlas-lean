@@ -1,6 +1,6 @@
 # Types of irreducible representations of a cyclic group
 
-Let $n\geq 1$. Among the irreducible complex representations of $\mathbb Z/n\mathbb Z$, the trivial representation is of real type. When $n$ is even, there is one further representation of real type, the one-dimensional representation in which $[m]$ acts by $(-1)^m$. All the other irreducibles are of complex type.
+Let $n\geq 1$ and write $[m]$ for the class of $m\in\mathbb Z$ in $\mathbb Z/n\mathbb Z$. Up to isomorphism, among the irreducible complex representations of $\mathbb Z/n\mathbb Z$, the trivial representation is of real type. When $n$ is even, there is one further representation of real type, the one-dimensional representation in which $[m]$ acts by $(-1)^m$. All the other irreducibles are of complex type.
 
 ## Depends on
 

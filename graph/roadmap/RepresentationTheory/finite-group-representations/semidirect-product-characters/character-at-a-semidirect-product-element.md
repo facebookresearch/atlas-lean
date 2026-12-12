@@ -20,4 +20,8 @@ $$
 
 ## Sources
 
-Source: S. Andrews, [*Supercharacter theories constructed by the method of little groups*](https://arxiv.org/pdf/1405.5479v2), [*Communications in Algebra* 44 (2016), 2152–2179](https://doi.org/10.1080/00927872.2015.1044096), §3, conjugation convention on p. 4, Corollary 3.5, equation (1) and Lemma 3.6 on p. 5, and its proof on p. 6 of the author version. Here the subgroup in Lemma 3.6 is the full stabilizer $H_x$.
+- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), 23 February 2016 version, §4.3, Proposition 4.3.5 and its proof, p. 57 (the induced-character sum over coset representatives and its equivalent normalized sum).
+- G. I. Lehrer, [*Discrete series and the unipotent subgroup*](https://www.numdam.org/item/CM_1974__28_1_9_0.pdf), §1, proof of Proposition 1.2, p. 10 (the common coset representatives in the acting group and the conjugation test).
+- T. Ceccherini-Silberstein, F. Scarabotti and F. Tolli, [*Homogeneous spaces of semidirect products and finite Gelfand pairs*](https://arxiv.org/pdf/2405.08371v1), §3, (3.1)–(3.3), p. 5, and §4, (4.2), p. 9, and (4.7), p. 10 (semidirect product law and the inducing representation to which the character formula is applied).
+- H. Wang, [*Representation theory of semidirect products of a compact quantum group with a finite group*](https://arxiv.org/pdf/1909.02359v3), preprint, Remark 1.3, pp. 7–8, especially (1.10); Proposition 5.1, (5.2)–(5.3), p. 18, and Remark 5.4, p. 21 (the corresponding normalized sum over the acting group for ordinary compact groups).
+- S. Andrews, *Supercharacter theories constructed by the method of little groups*, arXiv:1405.5479v2, §3, p. 4; Corollary 3.5, equation (1), Lemma 3.6 and its proof, pp. 5–6; *Communications in Algebra* 44 (2016), 2152–2179.

@@ -84,9 +84,9 @@ setting.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 9.15, p. 257, for sums of independent hypercontractive
-inputs. The finite-support case with finite real exponents is proved here using the mixed-norm
-comparison indicated in Exercise 10.2, p. 313; no claim for infinite exponents or general laws
-is made. -/
+inputs. The mixed-norm comparison is posed as an exercise in Exercise 10.2, p. 313. The
+finite-support case with finite real exponents is proved here; no claim for infinite exponents
+or general laws is made. -/
 theorem independent_affine_test_sum {A B : Type*} [Fintype A] [Fintype B]
     (u : {d : A → ℝ // (∑ x, d x) = 1}) (w : {d : B → ℝ // (∑ y, d y) = 1})
     (hu : ∀ x, 0 ≤ u.val x) (hw : ∀ y, 0 ≤ w.val y) (X : A → ℝ) (Y : B → ℝ)
