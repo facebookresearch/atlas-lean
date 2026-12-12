@@ -9,6 +9,7 @@ module
 
 public import Domains.Biology.StatisticalGenetics.FineMapping
 public import MathlibExt.Probability.Independence.FiniteUnion
+import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral
 
 /-!
 # Locus-level colocalization probability
@@ -16,8 +17,9 @@ public import MathlibExt.Probability.Independence.FiniteUnion
 A candidate locus is the intersection of two fine-mapping signal clusters. Each trait has
 at most one causal SNP there, encoded by an optional SNP. A shared SNP is a diagonal cell of the
 joint posterior; both traits having a signal is a whole block of cells, including its diagonal.
-The non-overlapping-study calculation combines a molecular signal posterior with a GWAS update
-conditional on that signal. It does not assume independence of causal variants between traits.
+For the non-overlapping-study calculation, the block table takes two inputs: the molecular
+signal mass and the conditional GWAS mass from Equation 11. Its aggregate LCP does not require
+independence of causal variants or determine their locations within the blocks.
 
 Sources: A. Hukku, M. G. Sampson, F. Luca, R. Pique-Regi and X. Wen, *Analyzing and reconciling
 colocalization and transcriptome-wide association studies from the perspective of inferential
@@ -357,13 +359,15 @@ theorem locusProbability_clusterPosterior {ι : Type*} [Fintype ι]
   change (∑ i, ∑ j, E.val * q.val * both (i, j)) = _
   simp only [← Finset.mul_sum, ← Fintype.sum_prod_type, both.sum_weight, mul_one, mul_comm E.val]
 
-/-- For a finite nonempty intersected cluster in the non-overlapping-study model, LCP is the
-molecular PIP sum times the informed GWAS update computed from the agnostic GWAS PIP sum. Each
-trait admits only the null and one-SNP configurations. Likelihoods are nonnegative, molecular
-evidence is positive, and the GWAS null has positive prior and likelihood. Agnostic SNP prior
-odds relative to null are `π/(1−π)` with `0 < π < 1`. The molecular mass `E` excludes its null;
-conditional on it, `q` updates the one/null weights with rates `πe, πne ∈ [0,1)` by the ratio of
-mean one-SNP to null GWAS likelihood. Within each posterior block the location law is arbitrary.
+/-- **Aggregate LCP identity, conditional on the supplied Equation 11 update.** For a finite
+nonempty cluster with null and one-SNP states for each trait, let `E, q ∈ [0,1]` be the two
+masses supplied to `clusterPosterior`. Assume `E` equals one minus the molecular null posterior,
+and `q` is the Equation 11 update of the one/null odds with rates `πe, πne ∈ [0,1)` by the mean
+one-SNP to null GWAS likelihood ratio. The normalized study priors have nonnegative likelihoods,
+positive molecular evidence, and positive GWAS null weight and likelihood; each agnostic GWAS
+SNP has prior odds `π/(1−π)` relative to the null for `0 < π < 1`. Then the table's full-locus
+mass is the molecular PIP sum times the informed update evaluated with the agnostic GWAS PIP sum.
+The three normalized within-block location laws are arbitrary, not derived from either study.
 
 Sources: Hukku et al. (2022), Equations 2–11, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
 theorem locusProbability_from_fineMapping {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -385,10 +389,11 @@ theorem locusProbability_from_fineMapping {ι : Type*} [Fintype ι] [Nonempty ι
     locusBayesFactor_eq_likelihood_ratio wG LG π hπ.1 hπ.2 hw hLG h₀ hprior,
     informedPriorOdds_eq_weight_ratio _ he hne, hq]
 
-/-- Under a factorized posterior on the two trait locations, the locus probability on a finite
-region is the product of its two marginal signal probabilities. RCP instead sums the per-SNP
-products. Only the pairs inside the region must factor; independent observation samples alone
-do not imply this factorization of the posterior.
+/-- Suppose a normalized joint posterior `P` has at most one causal SNP per trait and every
+cell `(some i, some j)` with `i, j ∈ s` factors as `E (some i) * G (some j)`, for normalized
+weights `E` and `G` on null and one-SNP states. The RCP is the sum of the diagonal products;
+the LCP is the product of the sums of the two factors over the finite region `s`. These are
+factors of the selected block, not necessarily the row and column marginals of `P`.
 
 Sources: derived here from the locus and regional events of Hukku et al. (2022),
 https://doi.org/10.1016/j.ajhg.2022.04.005. -/
@@ -412,19 +417,9 @@ Sources: derived here by comparing the shared-SNP events of Hukku et al. (2022) 
 independent-event product in Equation 1, https://doi.org/10.1016/j.ajhg.2022.04.005. -/
 theorem independenceApproximation_le_regionalProbability {ι : Type*} [Fintype ι]
     (P : PriorWeights (Option ι × Option ι)) (s : Finset ι) :
-    1 - ∏ i ∈ s, (1 - snpProbability P i) ≤ regionalProbability P s := by
-  classical
-  unfold regionalProbability
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s his ih =>
-    rw [Finset.prod_insert his, Finset.sum_insert his]
-    have hprod : ∏ j ∈ s, (1 - snpProbability P j) ≤ 1 :=
-      Finset.prod_le_one₀ (fun j _ ↦ sub_nonneg.mpr (singleton_reduction P j).2.2.2)
-        (fun j _ ↦ sub_le_self 1 (P.weight_nonneg _))
-    have h := mul_le_mul_of_nonneg_left hprod (P.weight_nonneg (some i, some i))
-    change snpProbability P i * _ ≤ snpProbability P i * 1 at h
-    linarith only [ih, h]
+    1 - ∏ i ∈ s, (1 - snpProbability P i) ≤ regionalProbability P s :=
+  MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.one_sub_prod_one_sub_le_sum s
+    (fun i _ ↦ (singleton_reduction P i).2.2.1) (fun i _ ↦ (singleton_reduction P i).2.2.2)
 
 /-- For a finite matched collection of signal clusters, each with a normalized single-signal
 posterior for each trait (jointly distributed within a cluster), the gene-level RCP complement
