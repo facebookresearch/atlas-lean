@@ -163,7 +163,7 @@ private theorem tendsto_avg_span {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi
     exact (hP.const_mul c).congr fun n ↦ (avg_smul γ c _ n).symm
 
 /-- **Averages of a periodic function along an irrational rotation.** Let $f:\mathbb R\to\mathbb R$
-be continuous with $f(x+2\pi)=f(x)$, and let $\gamma/(2\pi)$ be irrational. Then
+be continuous with $f(x+2\pi)=f(x)$ for all real $x$, and let $\gamma/(2\pi)$ be irrational. Then
 $\frac1n\sum_{j=1}^nf(j\gamma)\to\frac1{2\pi}\int_0^{2\pi}f$.
 
 Source: proved here; irrationality of $\gamma$ alone is not enough (see
