@@ -11,11 +11,15 @@ There are countries $i = 1, \dots, n$ with populations $L_i$ and wages $w_i$, on
 - **A1 (choke price).** $D(x) = 0$ for all $x \ge 1$ (the choke price normalized to $1$, so that $P$ is the choke price).
 - **Firms.** Monopolistic competition with either restricted entry (an exogenous measure $\bar N_i$ of firms in country $i$) or free entry (firms hire $F_i > 0$ units of labor to enter, and aggregate profits net of entry costs $w_i F_i$ are zero). A firm of country $i$ with productivity $z$ delivers a unit to country $j$ at constant cost $w_i \tau_{ij}/z$, with iceberg costs $\tau_{ij} \ge 1$ and $\tau_{ii} = 1$; there are no fixed costs of market access, markets are segmented and parallel trade is prohibited, so each firm charges its monopoly price in each market.
 - **A2 (Pareto).** Productivities are drawn independently across firms from $G_i(z) = 1 - (b_i/z)^{\theta}$ for $z \ge b_i$, with a common $\theta > 0$.
-- **Markups.** With $\varepsilon_D(x) = -\, d\ln D(x)/d\ln x$, a firm of relative efficiency $v = P/c$ (with $c$ its marginal cost) charges the markup $m = \mu(v)$, assumed to be the unique solution of $m = \varepsilon_D(m/v)/(\varepsilon_D(m/v) - 1)$ for every $v > 0$. The *average markup elasticity* is the constant
+- **Markups.** With $\varepsilon_D(x) = -\, d\ln D(x)/d\ln x$ for $0 < x < 1$, a firm of relative efficiency $v = P/c$ (with $c$ its marginal cost) sells in the market only if $c \le P$, that is $v \ge 1$. It charges the markup $m = \mu(v)$, assumed to be the unique solution of $m = \varepsilon_D(m/v)/(\varepsilon_D(m/v) - 1)$ for every $v > 1$, and $\mu(1) = 1$. The *average markup elasticity* is the constant
 
     $$\rho = \int_1^\infty \frac{d\ln\mu(v)}{d\ln v} \, \frac{(\mu(v)/v) D(\mu(v)/v) v^{-\theta-1}}{\int_1^\infty (\mu(v')/v') D(\mu(v')/v') v'^{-\theta-1} \, dv'} \, dv.$$
 
 $\lambda_{jj}$ denotes the share of country $j$'s expenditure on domestic goods, and a *small trade shock* is a change of trade costs from $\tau$ to $\tau + d\tau$.
+
+## Remarks
+
+The source, Section 3.1.1, after equation (5): "We assume that for any $v>0$, there exists a unique $m\equiv\mu(v)$ that solves equation (5)."
 
 ## Depends on
 

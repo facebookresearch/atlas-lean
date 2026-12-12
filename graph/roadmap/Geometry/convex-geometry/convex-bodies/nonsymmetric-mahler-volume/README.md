@@ -5,4 +5,4 @@ Without an assumption of symmetry, the Mahler volume product uses the infimum of
 - [Mahler Volume](mahler-volume.md)
 - [General Mahler volume-product bound and simplex equality](general-mahler-volume-product.md)
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [Nonsymmetric Mahler Volume (claim)](conjecture-holds.md)

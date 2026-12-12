@@ -38,6 +38,10 @@ private def body (a : ℝ) : Set ℂ :=
 private theorem cap_le_one (x : ℝ) : cap x ≤ 1 :=
   (Real.sqrt_le_left zero_le_one).2 (by nlinarith [sq_nonneg x])
 
+/-- The notch vanishes outside its diameter: `notch a x = 0` whenever `0 ≤ a ≤ |x|`. -/
+private theorem notch_eq_zero_of_le_abs {a x : ℝ} (ha : 0 ≤ a) (h : a ≤ |x|) : notch a x = 0 :=
+  Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr (sq_le_sq.2 (by rwa [abs_of_nonneg ha])))
+
 private theorem notch_le_outer {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1) (x : ℝ) :
     notch a x ≤ outer a x := by
   by_cases hx : x ∈ Icc (-a) a
@@ -46,8 +50,7 @@ private theorem notch_le_outer {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1) (x : ℝ
     apply (Real.sqrt_le_left zero_le_one).2
     nlinarith [sq_nonneg x, mul_nonneg ha (sub_nonneg.mpr ha')]
   · have hax : a ≤ |x| := le_of_not_ge (fun h ↦ hx (abs_le.mp h))
-    have h : a ^ 2 ≤ x ^ 2 := by simpa using (sq_le_sq₀ ha (abs_nonneg x)).2 hax
-    rw [notch, Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr h)]
+    rw [notch_eq_zero_of_le_abs ha hax]
     exact Real.sqrt_nonneg _
 
 -- Clamping the depth in each vertical section gives a continuous surjection from a rectangle.
@@ -85,10 +88,8 @@ private theorem section_integral {a : ℝ} (ha : 0 < a) :
         rw [uIcc_of_le (by linarith)]
         intro x hx
         have h := hx.2
-        have hsq : a ^ 2 ≤ x ^ 2 := by
-          nlinarith [mul_nonneg (by linarith : 0 ≤ -a - x) (by linarith : 0 ≤ a - x)]
-        simp [f, outer, center, notch, min_eq_right (by linarith : x ≤ a), max_eq_left h,
-          Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr hsq)]
+        have hn := notch_eq_zero_of_le_abs ha.le ((by linarith : a ≤ -x).trans (neg_le_abs x))
+        simp [f, outer, center, hn, min_eq_right (by linarith : x ≤ a), max_eq_left h]
       _ = _ := by rw [intervalIntegral.integral_comp_add_right]; congr 1 <;> ring
   have hright : (∫ x in a..(a + 1), f x) = ∫ x in (0 : ℝ)..1, cap x := by
     calc
@@ -97,10 +98,8 @@ private theorem section_integral {a : ℝ} (ha : 0 < a) :
         rw [uIcc_of_le (by linarith)]
         intro x hx
         have h := hx.1
-        have hsq : a ^ 2 ≤ x ^ 2 := by
-          nlinarith [mul_nonneg (by linarith : 0 ≤ x - a) (by linarith : 0 ≤ x + a)]
-        simp [f, outer, center, notch, min_eq_left h, max_eq_right (by linarith : -a ≤ a),
-          Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr hsq)]
+        have hn := notch_eq_zero_of_le_abs ha.le (h.trans (le_abs_self x))
+        simp [f, outer, center, hn, min_eq_left h, max_eq_right (by linarith : -a ≤ a)]
       _ = _ := by rw [intervalIntegral.integral_comp_sub_right]; congr 1 <;> ring
   have hmid : (∫ x in (-a)..a, f x) = 2 * a - a ^ 2 * (π / 2) := by
     calc

@@ -127,59 +127,49 @@ lemma PeriodicGraph.connectedWithinSet_mono_region
   exact ⟨l, hchain, hlast, fun v hv => hAB (hA v hv)⟩
 
 omit [Countable V] in
+/-- If there is an open path of `P` from `x` to `y` inside `A` in configuration `omega`, then
+`P.configTranslate z omega` has an open path from `P.shift z x` to `P.shift z y` inside
+`P.shift z '' A`. -/
+private lemma PeriodicGraph.configTranslate_mem_connectedWithinSet
+    (P : PeriodicGraph V) (z : Site 2)
+    {omega : ConfigSpace (Sym2 V)} {A : Set V} {x y : V}
+    (h : omega ∈ P.connectedWithinSet A x y) :
+    P.configTranslate z omega ∈
+      P.connectedWithinSet (P.shift z '' A) (P.shift z x) (P.shift z y) := by
+  obtain ⟨l, hchain, hlast, hregion⟩ := h
+  let lz := l.map (P.shift z)
+  refine ⟨lz, ?_, ?_, ?_⟩
+  · have hmap := List.isChain_map_of_isChain (P.shift z)
+        (fun a b hab => (P.openSubgraphTranslateHom z omega).map_rel hab)
+        hchain
+    simpa [lz] using hmap
+  · calc
+      (P.shift z x :: lz).getLast (List.cons_ne_nil _ _) =
+          P.shift z ((x :: l).getLast (List.cons_ne_nil _ _)) := by
+            simpa [lz] using
+              (List.getLast_map
+                (f := P.shift z) (l := x :: l) (by simp))
+      _ = P.shift z y := congrArg (P.shift z) hlast
+  · intro v hv
+    change v ∈ P.shift z x :: l.map (P.shift z) at hv
+    rcases List.mem_cons.mp hv with hv | hv
+    · subst v
+      exact ⟨x, hregion x (by simp), rfl⟩
+    · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hv
+      exact ⟨a, hregion a (by simp [ha]), rfl⟩
+
+omit [Countable V] in
 lemma PeriodicGraph.connectedWithinSet_configTranslate
     (P : PeriodicGraph V) (z : Site 2)
     (omega : ConfigSpace (Sym2 V)) (A : Set V) (x y : V) :
     P.configTranslate z omega ∈
         P.connectedWithinSet (P.shift z '' A) (P.shift z x) (P.shift z y) ↔
       omega ∈ P.connectedWithinSet A x y := by
-  constructor
-  · rintro ⟨l, hchain, hlast, hregion⟩
-    let l₀ := l.map (P.shift (-z))
-    refine ⟨l₀, ?_, ?_, ?_⟩
-    · have hmap := List.isChain_map_of_isChain (P.shift (-z))
-          (fun a b hab =>
-            (P.openSubgraphTranslateHom (-z)
-              (P.configTranslate z omega)).map_rel hab) hchain
-      simpa [l₀] using hmap
-    · calc
-        (x :: l₀).getLast (List.cons_ne_nil _ _) =
-            (P.shift (-z))
-              ((P.shift z x :: l).getLast (List.cons_ne_nil _ _)) := by
-                simpa [l₀] using
-                  (List.getLast_map
-                    (f := P.shift (-z))
-                    (l := P.shift z x :: l) (by simp))
-        _ = (P.shift (-z)) (P.shift z y) := congrArg (P.shift (-z)) hlast
-        _ = y := P.shift_neg_shift z y
-    · intro v hv
-      have hvmap : P.shift z v ∈ P.shift z x :: l := by
-        have := List.mem_map_of_mem (f := P.shift z) hv
-        simpa [l₀, List.map_map, Function.comp_def] using this
-      obtain ⟨a, ha, hav⟩ := hregion (P.shift z v) hvmap
-      have hav' : a = v := (P.shift z).injective hav
-      simpa only [hav'] using ha
-  · rintro ⟨l, hchain, hlast, hregion⟩
-    let lz := l.map (P.shift z)
-    refine ⟨lz, ?_, ?_, ?_⟩
-    · have hmap := List.isChain_map_of_isChain (P.shift z)
-          (fun a b hab => (P.openSubgraphTranslateHom z omega).map_rel hab)
-          hchain
-      simpa [lz] using hmap
-    · calc
-        (P.shift z x :: lz).getLast (List.cons_ne_nil _ _) =
-            P.shift z ((x :: l).getLast (List.cons_ne_nil _ _)) := by
-              simpa [lz] using
-                (List.getLast_map
-                  (f := P.shift z) (l := x :: l) (by simp))
-        _ = P.shift z y := congrArg (P.shift z) hlast
-    · intro v hv
-      change v ∈ P.shift z x :: l.map (P.shift z) at hv
-      rcases List.mem_cons.mp hv with hv | hv
-      · subst v
-        exact ⟨x, hregion x (by simp), rfl⟩
-      · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hv
-        exact ⟨a, hregion a (by simp [ha]), rfl⟩
+  refine ⟨fun h => ?_, P.configTranslate_mem_connectedWithinSet z⟩
+  have hback := P.configTranslate_mem_connectedWithinSet (-z) h
+  have hA : P.shift (-z) '' (P.shift z '' A) = A := by
+    simp [Set.image_image, P.shift_neg_shift]
+  rwa [P.configTranslate_neg, hA, P.shift_neg_shift, P.shift_neg_shift] at hback
 
 /-- The event that some vertex of `S` is joined to some vertex of `T` by an open path inside `A`. -/
 def PeriodicGraph.setConnectionWithin

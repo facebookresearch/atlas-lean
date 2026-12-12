@@ -10,4 +10,4 @@ The forbidden subgraph need not be induced: two disjoint sets of $t$ vertices wi
 
 ## Sources
 
-- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023; full version arXiv:2302.00352v3, §3.1 (graph classes and weak sparsity).
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023; full version arXiv:2302.00352v3, §3.1 (graph classes and weak sparsity) (not read; unverified).

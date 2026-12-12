@@ -62,8 +62,7 @@ cutoff $s$ if every point has norm one and distinct points of $C$ have inner pro
 The empty set is allowed, and neither the dimension nor the cutoff is restricted.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (updated August 6,
-2026), a preprint, Chapter 2, Section 1 (p. 28), where a spherical code in the unit
-sphere has maximum inner product at most $s$ when distinct points have inner product at most $s$.
+2026), an unrefereed preprint.
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf
 
 Source: Claimed statement: `SpherePacking.SphericalCode`, in OpenAI's formal development
@@ -117,8 +116,7 @@ zero if all admissible sets are empty, and infinity if their sizes are unbounded
 configuration in dimension $n$.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (updated August 6,
-2026), a preprint, Chapter 2, Section 1 (p. 28), where $A(n,s)$ is the largest size of a
-spherical code in the unit sphere of $\mathbb R^n$ with maximum inner product at most $s$.
+2026), an unrefereed preprint.
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf
 
 Source: Claimed statement: `SpherePacking.sphericalCodeNumber` and `SpherePacking.kissingNumber`,
