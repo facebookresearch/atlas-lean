@@ -260,6 +260,42 @@ theorem fixation_convolution (a d t : ℝ) (hne : d ≠ a) :
   rw [← he]
   ring
 
+/-- Suppose the interior extinction rate `ρ` is nonnegative and strictly below both
+endpoint rates `d₀,d₁`, with nonnegative exit fractions `p₀,p₁`. There is a unique triple
+of nonnegative mixture weights with strictly positive interior weight, summing to one,
+whose endpoint-to-interior ratios are `ρ pᵢ/(dᵢ-ρ)`. The weights are ordered zero, one, interior.
+
+Sources: A. Velleret, arXiv:1912.00921v2, Proposition 2.2.2; arXiv:1903.10161v3, (2.12).
+Normalization and uniqueness from the ratios are derived here. -/
+theorem unique_mixed_weights {ρ d₀ d₁ p₀ p₁ : ℝ} (hρ : 0 ≤ ρ) (h₀ : ρ < d₀) (h₁ : ρ < d₁)
+    (hp₀ : 0 ≤ p₀) (hp₁ : 0 ≤ p₁) :
+    ∃! w : ℝ × ℝ × ℝ, 0 ≤ w.1 ∧ 0 ≤ w.2.1 ∧ 0 < w.2.2 ∧ w.1 + w.2.1 + w.2.2 = 1 ∧
+      w.1 = w.2.2 * (ρ * p₀ / (d₀ - ρ)) ∧ w.2.1 = w.2.2 * (ρ * p₁ / (d₁ - ρ)) := by
+  let k := ρ * p₀ / (d₀ - ρ)
+  let l := ρ * p₁ / (d₁ - ρ)
+  have hk : 0 ≤ k := div_nonneg (mul_nonneg hρ hp₀) (sub_nonneg.mpr h₀.le)
+  have hl : 0 ≤ l := div_nonneg (mul_nonneg hρ hp₁) (sub_nonneg.mpr h₁.le)
+  have hd : 0 < 1 + k + l := by linarith
+  let y := (1 + k + l)⁻¹
+  have hy : 0 < y := inv_pos.mpr hd
+  have hsum : y * k + y * l + y = 1 := by
+    calc
+      _ = y * (1 + k + l) := by ring
+      _ = 1 := inv_mul_cancel₀ hd.ne'
+  refine ⟨(y * k, y * l, y), ⟨mul_nonneg hy.le hk, mul_nonneg hy.le hl, hy, hsum, rfl, rfl⟩, ?_⟩
+  rintro ⟨z, o, u⟩ ⟨_, _, _, htotal, hz, ho⟩
+  change z = u * k at hz
+  change o = u * l at ho
+  change z + o + u = 1 at htotal
+  have hu : u = y := by
+    apply mul_right_cancel₀ hd.ne'
+    calc
+      u * (1 + k + l) = z + o + u := by rw [hz, ho]; ring
+      _ = 1 := htotal
+      _ = y * (1 + k + l) := (inv_mul_cancel₀ hd.ne').symm
+  change (z, o, u) = (y * k, y * l, y)
+  rw [hz, ho, hu]
+
 /-- Suppose a killed transition at a fixed time multiplies each monomorphic atom by its
 survival factor `d₀` or `d₁`, and sends the interior measure `α` to `c α` plus endpoint
 influxes `b₀ δ₀ + b₁ δ₁`. If the two endpoint mass balance equations hold, the full mixture
@@ -276,7 +312,7 @@ theorem mixed_eigenmeasure (K : Kernel unitInterval unitInterval) (α : Measure 
     (hz : y₀ * d₀ + y * b₀ = c * y₀) (ho : y₁ * d₁ + y * b₁ = c * y₁) :
     K ∘ₘ (y • α + y₀ • Measure.dirac 0 + y₁ • Measure.dirac 1) =
       c • (y • α + y₀ • Measure.dirac 0 + y₁ • Measure.dirac 1) := by
-  have shuffle {M : Type*} [AddCommMonoid M] (a b c d e : M) :
+  have shuffle (a b c d e : Measure unitInterval) :
       a + b + c + d + e = a + (d + b) + (e + c) := by ac_rfl
   have atom (x : unitInterval) : K ∘ₘ Measure.dirac x = K x := Measure.dirac_bind K.measurable x
   calc

@@ -133,7 +133,8 @@ theorem tilted_eq_cond_exponential_clock {α : Type*} [MeasurableSpace α] (P : 
   have mass : P.prod (expMeasure 1) E = ENNReal.ofReal (∫ x, exp (U x) ∂P) := by
     have ht := congrArg (fun μ : Measure α => μ univ) hm
     simpa [Measure.map_apply measurable_fst MeasurableSet.univ, withDensity_apply,
-      g, ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun x => (exp_pos (U x)).le)] using ht
+      g, ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun x => (exp_pos (U x)).le)]
+      using ht
   change P.tilted U = (cond (P.prod (expMeasure 1)) E).map Prod.fst
   rw [cond, Measure.map_smul _ measurable_fst.aemeasurable, hm, mass, ← withDensity_smul _ hg,
     Measure.tilted]
