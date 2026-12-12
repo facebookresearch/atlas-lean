@@ -29,10 +29,6 @@ The source's claims beyond the statement above. Other pages state them as follow
 
 The source also reports, from its stability analysis of the endemic equilibrium and numerical simulations: "The analytical results, supported by numerical simulations, show that attitude changes induced by disease prevalence can destabilize endemic disease equilibria, resulting in limit cycles." (Abstract.)
 
-## Proof sketch
-
-Infected individuals in both attitude classes infect at the same rate and recover at the same rate, so the next-generation operator has rank one. $R_v$ is then $\beta/(\gamma+\mu)$ times the total susceptible fraction at the disease-free state. Vaccination and pro-vaccination switching lower that fraction, which is why a minimal $\Omega(0)$ is needed. The endemic-stability analysis uses a slow–fast limit ($\epsilon\to0$) in which demography is slow. In that limit the Routh–Hurwitz conditions reduce to three inequalities on $\Omega',\Psi'$ at the equilibrium.
-
 ## Sources
 
 - Yi Jiang, Kristin M. Kurianski, Jane HyoJin Lee, Yanping Ma, Daniel Cicala and Glenn Ledder, "Incorporating changeable attitudes toward vaccination into compartment models for infectious diseases", *Mathematical Biosciences and Engineering* 22 (2025), 260–289, <https://doi.org/10.3934/mbe.2025011>. Table 2, (2.2), (2.6), (2.8) and Propositions 1–3 of the published version. Preprint version, under the title "Incorporating changeable attitudes toward vaccination into an SIR infectious disease model" and with lifespan-scaled vaccination: arXiv:2405.03931 (2024), Section 2 (model schematic and variables), Propositions 1–3, <https://doi.org/10.48550/arXiv.2405.03931>.
