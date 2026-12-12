@@ -37,8 +37,9 @@ def inducedOn {L V : Type*} (R : V → V → Prop) (ι : L → V) : Subgroup (Eq
     rintro p ⟨g, hg, hi⟩
     refine ⟨g.symm, fun a b => ?_, fun i => ?_⟩
     · simpa only [Equiv.apply_symm_apply] using (hg (g.symm a) (g.symm b)).symm
-    · apply g.injective
-      simpa only [Equiv.apply_symm_apply] using (hi (p.symm i)).symm
+    · change g.symm (ι i) = ι (p.symm i)
+      apply g.injective
+      rw [Equiv.apply_symm_apply, hi, Equiv.apply_symm_apply]
 
 /-- For a finite type `L` of labels, any relation `R` on `V`, and a family `ι : L → V`,
 the number of left cosets of the group of induced permutations times the order of that
