@@ -41,8 +41,7 @@ The properties of the Cantor function are proved through an auxiliary function, 
 of the iterates of the self-similarity operator `cantorT`, which is shown to agree with
 `cantorFunction`.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified)
 -/
 
 @[expose] public section
@@ -91,8 +90,7 @@ private lemma volume_preCantorSet_le (n : ℕ) :
 $C_{n+1} = \{x/3 : x \in C_n\} \cup \{(2 + x)/3 : x \in C_n\}$. Then the Lebesgue measure of
 $C$ is $0$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified) -/
 theorem volume_cantorSet : volume cantorSet = 0 := by
   refine le_antisymm ?_ bot_le
   have hlt : (2 / 3 : ENNReal) < 1 := by
@@ -108,8 +106,7 @@ an interval (a set containing every real number that lies between two of its ele
 set, single points and unbounded intervals included) and $I \subseteq C$, then $I$ has at most one
 element.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified) -/
 theorem subsingleton_of_ordConnected_of_subset_cantorSet {s : Set ℝ} (hs : s.OrdConnected)
     (hC : s ⊆ cantorSet) : s.Subsingleton := by
   have key : ∀ x ∈ s, ∀ y ∈ s, ¬ x < y := by
@@ -449,8 +446,7 @@ where $c_i = 1$ if $d_i \ne 0$ and none of $d_0, \ldots, d_{i-1}$ equals $1$, an
 otherwise. In words: truncate the base-3 expansion after its first digit $1$ (if any), replace
 every remaining digit $2$ by $1$, and read the resulting string in base $2$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: defined here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified)
 For the digit rule on the unit interval, see Eric W. Weisstein, [“Cantor
 Function”](https://mathworld.wolfram.com/CantorFunction.html), opening paragraph. -/
 noncomputable def cantorFunction (x : ℝ) : ℝ :=
@@ -503,8 +499,7 @@ $$\Lambda(x) = \sum_{i \ge 0} \frac{a_i}{2} \, 2^{-(i+1)},$$
 that is, $\Lambda(x)$ is obtained by replacing every digit $2$ by $1$ and reading the string in
 base $2$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified)
 For the digit rule on the unit interval, see Eric W. Weisstein, [“Cantor
 Function”](https://mathworld.wolfram.com/CantorFunction.html), opening paragraph. -/
 theorem cantorFunction_ofDigits_of_ne_one {a : ℕ → Fin 3} (ha : ∀ i, a i ≠ 1) :
@@ -520,8 +515,7 @@ $$\Lambda(x) = \sum_{i=0}^{n-1} \frac{a_i}{2} \, 2^{-(i+1)} + 2^{-(n+1)},$$
 that is, $\Lambda(x)$ is obtained by truncating the expansion after its first digit $1$, replacing
 every earlier digit $2$ by $1$ and reading the string in base $2$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified)
 For the digit rule on the unit interval, see Eric W. Weisstein, [“Cantor
 Function”](https://mathworld.wolfram.com/CantorFunction.html), opening paragraph. -/
 theorem cantorFunction_ofDigits_of_eq_one {a : ℕ → Fin 3} {n : ℕ} (hn : a n = 1)
@@ -534,8 +528,7 @@ theorem cantorFunction_ofDigits_of_eq_one {a : ℕ → Fin 3} {n : ℕ} (hn : a 
 /-- **The Cantor function is continuous.** The Cantor function $\Lambda$ is continuous on
 $\mathbb{R}$; in particular its restriction $\Lambda : [0, 1] \to [0, 1]$ is continuous.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified)
 For the unit-interval statement, see Robert Gardner, [Real Analysis I,
 §2.7](https://faculty.etsu.edu/gardnerr/5210/notes/2-7.pdf), Proposition 2.20, p. 4. -/
 theorem continuous_cantorFunction : Continuous cantorFunction := by
@@ -545,8 +538,7 @@ theorem continuous_cantorFunction : Continuous cantorFunction := by
 /-- **The Cantor function is increasing.** For all real $x \le y$, the Cantor function satisfies
 $\Lambda(x) \le \Lambda(y)$; in particular $\Lambda$ is increasing on $[0, 1]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified)
 For the unit-interval statement, see Robert Gardner, [Real Analysis I,
 §2.7](https://faculty.etsu.edu/gardnerr/5210/notes/2-7.pdf), Proposition 2.20, p. 4. -/
 theorem monotone_cantorFunction : Monotone cantorFunction := by
@@ -556,8 +548,7 @@ theorem monotone_cantorFunction : Monotone cantorFunction := by
 /-- **The Cantor function maps $[0, 1]$ onto $[0, 1]$.** The image of $[0, 1]$ under the Cantor
 function $\Lambda$ is $[0, 1]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified)
 For the unit-interval statement, see Robert Gardner, [Real Analysis I,
 §2.7](https://faculty.etsu.edu/gardnerr/5210/notes/2-7.pdf), Proposition 2.20, p. 4. -/
 theorem image_cantorFunction_Icc : cantorFunction '' Icc 0 1 = Icc 0 1 := by
@@ -573,8 +564,7 @@ be the Cantor ternary set, where $C_0 = [0, 1]$ and
 $C_{n+1} = \{x/3 : x \in C_n\} \cup \{(2 + x)/3 : x \in C_n\}$. The image of $C$ under the
 Cantor function $\Lambda$ is $[0, 1]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified) -/
 theorem image_cantorFunction_cantorSet : cantorFunction '' cantorSet = Icc 0 1 := by
   refine Subset.antisymm ?_ ?_
   · rw [← image_cantorFunction_Icc]
@@ -596,8 +586,7 @@ theorem image_cantorFunction_cantorSet : cantorFunction '' cantorSet = Icc 0 1 :
 set, where $C_0 = [0, 1]$ and $C_{n+1} = \{x/3 : x \in C_n\} \cup \{(2 + x)/3 : x \in C_n\}$.
 Then $C$ is not countable.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified) -/
 theorem not_countable_cantorSet : ¬ cantorSet.Countable := by
   intro h
   have h1 := (h.image cantorFunction).measure_zero volume
@@ -637,8 +626,7 @@ $\Lambda(A)$ under the Cantor function $\Lambda$ is not Lebesgue measurable. Her
 Lebesgue measurable when it differs from a Borel set by a subset of a Borel set of Lebesgue
 measure zero.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. (not read; unverified) -/
 theorem exists_null_image_cantorFunction_not_nullMeasurableSet :
     ∃ A ⊆ Icc (0 : ℝ) 1, NullMeasurableSet A volume ∧ volume A = 0 ∧
       ¬ NullMeasurableSet (cantorFunction '' A) volume := by
