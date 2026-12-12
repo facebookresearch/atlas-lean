@@ -666,11 +666,6 @@ private theorem reindex_smulTower_eq_monomial (n : ℕ)
   rw [hS]
   exact key _
 
-/-- The empty index type has a unique subset. -/
-private instance uniqueFinsetFinZero : Unique (Finset (Fin 0)) where
-  default := ∅
-  uniq := fun _ => Finset.eq_empty_iff_forall_notMem.mpr (fun j _ => Fin.elim0 j)
-
 /-- Monomials at height zero are trivial. -/
 private theorem monomial_zero_eq_one (S : Finset (Fin 0)) : monomial 0 S = 1 := by
   have hS : S = ∅ := Finset.eq_empty_iff_forall_notMem.mpr (fun j _ => Fin.elim0 j)
