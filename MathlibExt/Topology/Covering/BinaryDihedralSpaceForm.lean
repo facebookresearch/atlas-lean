@@ -149,9 +149,9 @@ theorem representation_xa (i : ZMod (2 * m)) :
   MulAction.compHom _ (representation m)
 attribute [local instance] action
 
-private instance : ContinuousConstSMul (QuaternionGroup m) Sphere :=
+private instance instContinuousBinaryAction : ContinuousConstSMul (QuaternionGroup m) Sphere :=
   ⟨fun _ ↦ continuous_const.mul continuous_id⟩
-private instance : IsCancelSMul (QuaternionGroup m) Sphere where
+private instance instCancelBinaryAction : IsCancelSMul (QuaternionGroup m) Sphere where
   right_cancel' _ _ _ h := representation_injective m (mul_right_cancel h)
 private instance simply : SimplyConnectedSpace Sphere :=
   simplyConnectedSpace_sphere_of_three_le_finrank (by rw [Quaternion.finrank_eq_four]; decide)
@@ -233,21 +233,35 @@ theorem label_change_mark {x : Space m} (v w : (project m) ⁻¹' {x}) (h : Quat
     h * ((qc m).fundamentalGroupToMulOpposite v γ).unop⁻¹ * h⁻¹
   simp [mul_assoc]
 
--- The rotations written in the additive exponent coordinate.
-private def exponents (m : ℕ) : Multiplicative (ZMod (2 * m)) →* QuaternionGroup m where
-  toFun i := .a i.toAdd
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
 /-- **The rotation subgroup of the binary dihedral group.** Inside the dicyclic group
 of order $4m$ with $m>0$, this is the cyclic subgroup consisting of the elements $a^i$.
 In the spherical representation these are the $2m$ complex roots of unity in the
 quaternionic three-sphere.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, p. 75. The exponent-range definition also makes sense
+author's online edition, §1.3, p. 75. The cyclic-subgroup definition also makes sense
 at $m=0$, which is not one of the finite groups under discussion. -/
-def rotations (m : ℕ) : Subgroup (QuaternionGroup m) := (exponents m).range
+def rotations (m : ℕ) : Subgroup (QuaternionGroup m) := Subgroup.zpowers (.a 1)
+
+omit [NeZero m] in
+private lemma a_one_zpow (k : ℤ) : (QuaternionGroup.a 1 : QuaternionGroup m) ^ k = .a k := by
+  cases k with
+  | ofNat k =>
+    change (QuaternionGroup.a 1 : QuaternionGroup m) ^ (k : ℤ) = .a ((k : ℤ) : ZMod (2 * m))
+    rw [zpow_natCast, Int.cast_natCast, QuaternionGroup.a_one_pow]
+  | negSucc k =>
+    rw [zpow_negSucc, QuaternionGroup.a_one_pow]; apply inv_eq_of_mul_eq_one_right
+    rw [QuaternionGroup.a_mul_a, Int.cast_negSucc, Nat.cast_add, Nat.cast_one, add_neg_cancel,
+      QuaternionGroup.a_zero]
+
+omit [NeZero m] in
+theorem mem_rotations_iff (g : QuaternionGroup m) :
+    g ∈ rotations m ↔ ∃ i, g = QuaternionGroup.a i := by
+  change g ∈ Subgroup.zpowers (.a 1) ↔ _
+  rw [Subgroup.mem_zpowers_iff]; constructor
+  · rintro ⟨k, rfl⟩; exact ⟨_, a_one_zpow m k⟩
+  · rintro ⟨i, rfl⟩; obtain ⟨k, hk⟩ := ZMod.intCast_surjective i
+    exact ⟨k, (a_one_zpow m k).trans (congrArg QuaternionGroup.a hk)⟩
 
 /-- **The rotation intermediate space of a binary dihedral quotient.** For $m>0$,
 identify unit quaternions under the rotations $v\mapsto\zeta^i v$, with
@@ -260,9 +274,9 @@ edition, §1.3, p. 75 and Proposition 1.40, p. 72. -/
 abbrev RotationSpace := MulAction.orbitRel.Quotient (rotations m) Sphere
 
 @[expose] def projectRotation : Sphere → RotationSpace m := Quotient.mk _
-private instance : ContinuousConstSMul (rotations m) Sphere :=
+private instance instContinuousRotationAction : ContinuousConstSMul (rotations m) Sphere :=
   ⟨fun g ↦ (continuous_const (y := representation m g.val)).mul continuous_id⟩
-private instance : IsCancelSMul (rotations m) Sphere where
+private instance instCancelRotationAction : IsCancelSMul (rotations m) Sphere where
   right_cancel' _ _ _ h := Subtype.ext (representation_injective m (mul_right_cancel h))
 private theorem rcov : IsQuotientCoveringMap (projectRotation m) (rotations m) :=
   isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul
@@ -270,8 +284,11 @@ private theorem rcov : IsQuotientCoveringMap (projectRotation m) (rotations m) :
 private lemma rotation_eq_iff (u v : Sphere) : projectRotation m u = projectRotation m v ↔
     ∃ i : ZMod (2 * m), rot m i * v = u := by
   rw [(rcov m).apply_eq_iff_mem_orbit]; constructor
-  · rintro ⟨⟨_, i, rfl⟩, h⟩; exact ⟨i.toAdd, h⟩
-  · rintro ⟨i, hi⟩; exact ⟨⟨.a i, Multiplicative.ofAdd i, rfl⟩, hi⟩
+  · rintro ⟨g, h⟩
+    obtain ⟨i, hi⟩ := (mem_rotations_iff m g.val).mp g.property
+    change representation m g.val * v = u at h
+    rw [hi] at h; exact ⟨i, h⟩
+  · rintro ⟨i, hi⟩; exact ⟨⟨.a i, (mem_rotations_iff m _).mpr ⟨i, rfl⟩⟩, hi⟩
 
 /-- **The rotation quotient maps to the binary dihedral quotient.** Forgetting whether
 two unit quaternions differ by a rotation or by a quaternion in the other coset defines
@@ -287,20 +304,6 @@ def compare : C(RotationSpace m, Space m) where
 
 @[simp] theorem compare_projectRotation (v : Sphere) :
     compare m (projectRotation m v) = project m v := by rfl
-
-private lemma local_factor {E X Y : Type*} [TopologicalSpace E] [TopologicalSpace X]
-    [TopologicalSpace Y] {p : E → X} {q : X → Y} (s : Surjective p)
-    (hp : IsLocalHomeomorph p) (hq : IsLocalHomeomorph (q ∘ p)) : IsLocalHomeomorph q := by
-  apply IsLocalHomeomorph.mk
-  intro x; obtain ⟨u, rfl⟩ := s x
-  obtain ⟨a, ha, pa⟩ := hp u
-  obtain ⟨b, hb, qb⟩ := hq u
-  refine ⟨a.symm.trans b, ?_, ?_⟩
-  · rw [pa]; refine ⟨a.map_source ha, ?_⟩
-    change a.symm (a u) ∈ b.source; rw [a.left_inv ha]; exact hb
-  · intro y hy
-    change q y = b (a.symm y); rw [← congrFun qb]; change q y = q (p (a.symm y))
-    rw [pa, a.right_inv hy.1]
 
 private lemma other_distinct (v : Sphere) : projectRotation m v ≠ projectRotation m (flip * v) := by
   intro h
@@ -325,8 +328,7 @@ private lemma two_fiber (v : Sphere) : (compare m) ⁻¹' {project m v} =
 
 /-- **The intermediate rotation quotient is a double cover.** For $m>0$, the map from
 the cyclic rotation quotient of the unit quaternion sphere to the full binary dihedral
-quotient is a covering with exactly two points in each fiber. Over the orbit of $v$ the
-two points are the distinct rotation orbits of $v$ and $jv$.
+quotient is a covering with exactly two points in each fiber.
 
 Source: Derived here by applying covering-space theory to the index-two subgroup in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -335,11 +337,22 @@ theorem rotation_double_cover : IsCoveringMap (compare m) ∧
     ∀ x : Space m, Nat.card ((compare m) ⁻¹' {x}) = 2 := by
   constructor
   · apply isLocalHomeomorph_iff_isCoveringMap.mp
-    exact local_factor (rcov m).surjective (rcov m).isLocalHomeomorph (qc m).isLocalHomeomorph
+    apply isLocalHomeomorph_iff_isLocalHomeomorphOn_univ.mpr
+    have h := IsLocalHomeomorphOn.of_comp_right (f := projectRotation m) (g := compare m)
+      (s := univ) (qc m).isLocalHomeomorph.isLocalHomeomorphOn
+      (rcov m).isLocalHomeomorph.isLocalHomeomorphOn
+    simpa only [image_univ, (rcov m).surjective.range_eq] using h
   · intro x; obtain ⟨v, rfl⟩ := (qc m).surjective x
     change ((compare m) ⁻¹' {project m v}).ncard = 2
     exact ncard_eq_two.mpr ⟨_, _, other_distinct m v, two_fiber m v⟩
 
+/-- **The two sheets over a binary dihedral orbit.** For $m>0$, the fiber over the orbit of a
+unit quaternion $v$ in the intermediate double cover consists of the two distinct rotation
+orbits of $v$ and $jv$.
+
+Source: Derived from A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author’s online edition, §1.3, Proposition 1.40, p. 72, and the index-two subgroup on p. 75. -/
 theorem rotation_fiber (v : Sphere) :
     (compare m) ⁻¹' {project m v} =
       {projectRotation m v, projectRotation m (representation m (.xa 0) * v)} ∧
@@ -351,8 +364,8 @@ theorem rotation_fiber (v : Sphere) :
 /-- **Loops that close in the intermediate double cover.** Lift a loop in a binary
 dihedral space form to a path of unit quaternions starting at the marked $v$. Its
 projection to the rotation quotient is closed if and only if the loop's binary dihedral
-label is a rotation $a^i$. Thus the other coset, not the order of a label, detects a
-change of sheet.
+label is a rotation $a^i$. The other coset changes sheets; element order alone does not
+distinguish the sheets for every $m$.
 
 Source: Derived here from A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -364,20 +377,12 @@ theorem rotation_closes_iff {x : Space m} (v : (project m) ⁻¹' {x}) (γ : Pat
   rw [h0, rotation_eq_iff]; constructor
   · rintro ⟨i, hi⟩
     have hz := (label_eq_iff m v γ L hL h0 (.a i)).mpr hi.symm
-    rw [hz]; apply (rotations m).inv_mem; exact ⟨Multiplicative.ofAdd i, rfl⟩
+    rw [hz]; apply (rotations m).inv_mem; exact (mem_rotations_iff m _).mpr ⟨i, rfl⟩
   · intro h
-    obtain ⟨i, hi⟩ := (rotations m).inv_mem h
-    have hz : label m v (.fromPath (.mk γ)) = (.a i.toAdd : QuaternionGroup m)⁻¹ := by
-      change label m v (.fromPath (.mk γ)) = ((exponents m) i)⁻¹
-      simpa only [inv_inv] using congrArg Inv.inv hi.symm
-    exact ⟨i.toAdd,((label_eq_iff m v γ L hL h0 (.a i.toAdd)).mp hz).symm⟩
-
-omit [NeZero m] in
-theorem mem_rotations_iff (g : QuaternionGroup m) :
-    g ∈ rotations m ↔ ∃ i, g = QuaternionGroup.a i := by
-  constructor
-  · rintro ⟨i, rfl⟩; exact ⟨i.toAdd, rfl⟩
-  · rintro ⟨i, rfl⟩; exact ⟨Multiplicative.ofAdd i, rfl⟩
+    obtain ⟨i, hi⟩ := (mem_rotations_iff m _).mp ((rotations m).inv_mem h)
+    have hz : label m v (.fromPath (.mk γ)) = (.a i : QuaternionGroup m)⁻¹ := by
+      simpa only [inv_inv] using congrArg Inv.inv hi
+    exact ⟨i, ((label_eq_iff m v γ L hL h0 (.a i)).mp hz).symm⟩
 
 /-- **The rotation subgroup is the image on fundamental groups.** At the rotation
 orbit of a unit quaternion $v$, the map from the intermediate double cover to the
