@@ -1,15 +1,21 @@
 # Cauchy-type integral of a continuous density
 
-Let $C$ be an oriented contour with piecewise smooth parametrization $\gamma:[a,b]\to\mathbb C$, regular on its smooth pieces, and write $K=\gamma([a,b])$. Let $g:K\to\mathbb C$ be continuous. The unnormalized Cauchy-type integral of $g$ is the function off $K$ defined by
+Let $C$ be an oriented contour with piecewise smooth parametrization $\gamma:[a,b]\to\mathbb C$, regular on its smooth pieces, and write $K=\gamma([a,b])$. Here $a<b$ and $\gamma(t)=\eta.\mathrm{extend}((t-a)/(b-a))$ for a Mathlib path $\eta:\mathrm{Path}\ x\ y$, so $K=\mathrm{range}\,\eta$. Fix a finite subdivision $a=p_0<\cdots<p_n=b$. On each closed piece $[p_k,p_{k+1}]$, $\gamma$ is continuously differentiable and its derivative within that piece is nonzero, including the one-sided derivatives at the endpoints.
+
+Let $g:K\to\mathbb C$ be continuous, where $K$ has the subspace topology. The unnormalized Cauchy-type integral of $g$ is the function $G:\mathbb C\setminus K\to\mathbb C$ defined by
 
 $$
-G(z)=\int_C\frac{g(s)}{s-z}\,ds
-    =\int_a^b\frac{g(\gamma(t))\,\gamma'(t)}{\gamma(t)-z}\,dt,\qquad z\notin K.
+G(z)=\sum_{k=0}^{n-1}\int_{p_k}^{p_{k+1}}
+\frac{g(\gamma(t))\,\gamma'_k(t)}{\gamma(t)-z}\,dt,\qquad z\notin K,
 $$
+
+where $\gamma'_k(t)$ is the derivative of $\gamma$ within $[p_k,p_{k+1}]$.
 
 The parameter integral is taken over the smooth pieces in order. Neither simplicity nor closedness of the contour is required.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the orientation is given by the direction of the parameter.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the real parameter on each smooth piece.
