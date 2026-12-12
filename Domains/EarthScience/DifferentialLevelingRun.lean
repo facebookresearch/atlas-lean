@@ -8,13 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 
-/-! # Differential leveling run between benchmarks -/
+import Mathlib.Tactic.Ring
+
+/-!
+# Differential leveling run between benchmarks
+
+Instrument heights, observed elevations, misclosure and sight lengths of a leveling run. The
+observed elevation of each point is the starting elevation plus the accumulated
+backsight-minus-foresight differences of the setups before it.
+-/
 
 namespace WantedExt.EarthScience
+
+open Finset
 
 /-- A differential leveling run with `n ≥ 1` setups visits the points `P 0, …, P n`.
 The starting and closing benchmarks have known elevations `H₀` and `Hstar` on the same
@@ -40,7 +49,7 @@ https://www.tpub.com/inteng/7b.htm; J. Mahun, *Open Access Surveying Library*, C
 https://jerrymahun.com/index.php/home/open-access/9-elevations/172-elevations-chap-e-new?start=2
 and the same chapter with `start=3`, for observed-minus-known misclosure in the worked
 examples. -/
-public def_wanted differential_leveling_run
+@[expose] public noncomputable def differential_leveling_run
     {Point : Type*} (n : ℕ) (hn : 1 ≤ n) (P : Fin (n + 1) → Point)
     (H₀ Hstar : ℝ) (hloop : P (Fin.last n) = P 0 → Hstar = H₀)
     (b f sB sF : Fin n → ℝ)
@@ -56,6 +65,26 @@ public def_wanted differential_leveling_run
         E = H (Fin.last n) - Hstar ∧
         (∀ i : Fin n, ℓ i = sB i + sF i) ∧
         L = ∑ i : Fin n, ℓ i ∧
-        ∀ i j : Fin n, i.val + 1 = j.val → P i.succ = P j.castSucc}
+        ∀ i j : Fin n, i.val + 1 = j.val → P i.succ = P j.castSucc} :=
+  let H : Fin (n + 1) → ℝ := fun k => H₀ + ∑ i : Fin n with i.val < k.val, (b i - f i)
+  ⟨(fun i => H i.castSucc + b i, H, H (Fin.last n) - Hstar, fun i => sB i + sF i,
+      ∑ i : Fin n, (sB i + sF i)),
+    by simp [H], fun i => ⟨rfl, by
+      simp only [H, Fin.val_succ, Fin.val_castSucc]
+      have : (univ.filter fun j : Fin n => j.val < i.val + 1) =
+          insert i (univ.filter fun j : Fin n => j.val < i.val) := by
+        ext j
+        simp only [mem_filter, mem_univ, true_and, mem_insert]
+        constructor
+        · intro h
+          rcases Nat.lt_succ_iff_lt_or_eq.mp h with h | h
+          · exact Or.inr h
+          · exact Or.inl (Fin.ext h)
+        · rintro (rfl | h) <;> omega
+      rw [this, sum_insert (by simp)]
+      ring⟩, rfl, fun _ => rfl, rfl, fun i j hij => by
+      congr 1
+      ext
+      simp [hij]⟩
 
 end WantedExt.EarthScience
