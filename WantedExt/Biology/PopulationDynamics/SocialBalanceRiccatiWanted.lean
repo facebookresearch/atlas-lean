@@ -177,9 +177,10 @@ theorem_wanted tendsto_normalize_of_isSolutionA (X : ℝ → Matrix (Fin n) (Fin
     Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (normalize (vecMulVec u v)))
 
 /-- **Model B conserves the skew part and blows up** (Traag, Van Dooren and De Leenheer,
-Supporting Text S1, Theorem 5). Along a solution of `Ẋ = XXᵀ`, the skew part is constant,
-since `d(X - Xᵀ)/dt = XXᵀ - XXᵀ = 0`. If the skew part of the initial matrix is nonzero, the
-solution cannot be continued for all forward time: there is none on `[0, ∞)`.
+Supporting Text S1, the model B subsection, and the main text). Along a solution of
+`Ẋ = XXᵀ`, the skew part is constant, since `d(X - Xᵀ)/dt = XXᵀ - XXᵀ = 0`. If the skew part
+of the initial matrix is nonzero, the solution cannot be continued for all forward time:
+there is none on `[0, ∞)`.
 
 Supporting Text S1 proves its blow-up under an assumption on the data, which it then shows to
 be generic; the unconditional form stated here is the main text's, and the page's.
