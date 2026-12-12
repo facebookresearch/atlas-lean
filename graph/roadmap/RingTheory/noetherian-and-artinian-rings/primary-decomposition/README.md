@@ -29,6 +29,10 @@ is always $(x,y)$.
 - [Irreducible ideals in a Noetherian ring are primary](irreducible-implies-primary.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../lasker-noether-theorem.md)
 
+## Monomial ideals
+
+- [Recovering irreducible monomial components from socle monomials](recovering-irreducible-monomial-components-from/README.md)
+
 ## Uniqueness and localization
 
 - [Minimal primary decompositions of ideals](minimal-decomposition.md)
