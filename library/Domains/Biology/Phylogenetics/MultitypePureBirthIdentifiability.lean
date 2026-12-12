@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Basic.NNReal.Defs
+public import MathlibExt.LinearAlgebra.Matrix.AllOnesKrylov
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Analysis.Matrix.Normed
@@ -56,9 +57,8 @@ namespace WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted
 open scoped BigOperators NNReal
 
 /-- The matrix with columns `1, U 1, …, U^(m - 1) 1`, indexed by `Fin m`. -/
-noncomputable def krylovMatrix {m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) :
-    Matrix (Fin m) (Fin m) ℝ :=
-  fun i k => ((U ^ k.val).mulVec (fun _ => 1)) i
+noncomputable abbrev krylovMatrix {m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) :
+    Matrix (Fin m) (Fin m) ℝ := U.allOnesKrylov m
 
 /-- The edge-length CDF for initial type `i` at nonnegative time `t`, where
 `U = S - diag(λ)`: the `i`th entry of `1 - exp(t U) 1`. -/
@@ -572,7 +572,8 @@ public theorem identifiable_of_nodeCDF_eq {m : ℕ}
   have hV : (Matrix.of fun k j : Fin m => v (k.val + 1) j).det ≠ 0 := by
     have e : (Matrix.of fun k j : Fin m => v (k.val + 1) j) = (U * krylovMatrix U)ᵀ := by
       ext k j
-      simp only [Matrix.of_apply, Matrix.transpose_apply, Matrix.mul_apply, krylovMatrix, hvdef,
+      simp only [Matrix.of_apply, Matrix.transpose_apply, Matrix.mul_apply, krylovMatrix,
+        Matrix.allOnesKrylov, hvdef,
         mulVec_pow_succ]
       simp [Matrix.mulVec, dotProduct]
     rw [e, det_transpose, det_mul]

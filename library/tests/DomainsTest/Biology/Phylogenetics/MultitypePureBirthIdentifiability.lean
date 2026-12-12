@@ -35,7 +35,7 @@ example {m : ℕ} (rates : Fin m → ℝ) (S : Matrix (Fin m) (Fin m) ℝ) (u : 
 /-- The first column of the Krylov matrix is the all-ones vector. -/
 example {m : ℕ} (U : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (i : Fin (m + 1)) :
     krylovMatrix U i 0 = 1 := by
-  simp [krylovMatrix]
+  simp [krylovMatrix, Matrix.allOnesKrylov]
 
 /-- A generic model compared with itself: the theorem returns some relabelling. -/
 example {m : ℕ} (rates : Fin m → ℝ) (S : Matrix (Fin m) (Fin m) ℝ) (u : Fin m → ℝ)
