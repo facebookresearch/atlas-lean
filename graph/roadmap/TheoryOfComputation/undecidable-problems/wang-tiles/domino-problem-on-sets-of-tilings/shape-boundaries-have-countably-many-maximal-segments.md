@@ -4,9 +4,10 @@
 countably many maximal straight-line segments, where a segment is maximal when it is not contained in a larger segment
 of the boundary.
 
-Under a homeomorphism from $t$ to the closed unit disk, the maximal segments map to pairwise disjoint connected subsets
-of the unit circle. Each such interval contains a point $e^{r\pi i}$ for some rational $r$, so there are at most countably
-many.
+Under a homeomorphism from $t$ to the closed unit disk, every maximal segment maps to a nondegenerate arc of the unit
+circle. Distinct maximal segments have arcs with pairwise disjoint interiors: if two segments shared more than one point,
+they would lie on the same line and their union would contradict maximality. The interior of each image arc contains a
+point $e^{r\pi i}$ for some rational $r$, so there are at most countably many maximal segments.
 
 ## Depends on
 

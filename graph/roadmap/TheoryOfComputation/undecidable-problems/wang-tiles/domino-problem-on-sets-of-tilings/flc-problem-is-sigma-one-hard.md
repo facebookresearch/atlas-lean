@@ -2,8 +2,8 @@
 
 **Lemma.** The finite-local-complexity problem for purely geometric subshifts is $\Sigma^0_1$-hard under computable
 many-one reductions. More precisely, from a Turing machine $M$ one can effectively construct a finite polygon shapeset
-$\mathcal S_M$ with rational vertices whose purely geometric subshift is nonempty and has finite local complexity if and
-only if $M$ halts on the empty tape.
+$\mathcal S_M$ with rational vertices whose purely geometric subshift is nonempty for every $M$, and has finite local
+complexity if and only if $M$ halts on the empty tape.
 
 The construction geometrizes Robinson tiles modified by Gurevich and Koryakov. If $M$ halts, the smallest hierarchical
 square witnessing the halting computation forces a periodic tiling. If $M$ does not halt, there are tilings made from two
@@ -20,7 +20,6 @@ the resulting shear line prevents finite local complexity.
 
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
-- [Polygon tilings have finite local complexity exactly when they have no shear line](polygon-tilings-have-flc-iff-no-shear-line.md)
 
 ## Expansion
 
