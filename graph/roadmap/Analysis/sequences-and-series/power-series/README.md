@@ -9,3 +9,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Touchard polynomials and generalized Bell series](touchard-polynomials-and-generalized-bell-series/README.md)
 - [Transformations of factorial series](transformations-of-factorial-series/README.md)
 - [Recurrence for the coefficients of $e^{f(x)}$](ramanujan-part1-ch3-entry11.md)
+
+## Differential equations for power series
+
+- [The normalized differential equation determines the exponential series](the-normalized-differential-equation-determines-the-exponential-series.md)
