@@ -2325,7 +2325,6 @@
   "WantedExt/ComputerScience/DlogRandomSelfReductionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Discrete-Logarithm and Diffie–Hellman Problems"},
   "WantedExt/ComputerScience/DoublyConnectedEdgeListWanted": {"to": "ComputerScience/computational-geometry", "title": "Line segment intersection reporting"},
   "WantedExt/ComputerScience/DualRegevEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
-  "WantedExt/ComputerScience/DynamicFingerBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs"},
   "WantedExt/ComputerScience/DynamicInformationFlowWanted": {"to": "ComputerScience/computer-security", "title": "Dynamic information flow"},
   "WantedExt/ComputerScience/ECDSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
   "WantedExt/ComputerScience/EfficientInteractiveMachinesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Asymptotic security"},
