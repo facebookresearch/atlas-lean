@@ -24,7 +24,7 @@ Sharper constant in item 1: Hoeffding's lemma bounds the moment generating funct
 
 ## Depends on
 
-- [PAC-Bayes bound (McAllester form)](../pac-bayes-bound.md)
+- [PAC-Bayes bound (McAllester form)](../pac-bayes-bound-in-mcallester-form.md)
 - [PAC-Bayes bound for finite classes](../pac-bayes-bound-for-finite-classes.md)
 - [Donsker–Varadhan variational formula](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/kl-div-eq-i-sup.md)
 

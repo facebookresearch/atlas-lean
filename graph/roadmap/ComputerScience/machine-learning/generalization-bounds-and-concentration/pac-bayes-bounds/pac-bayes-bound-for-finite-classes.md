@@ -11,7 +11,7 @@ $L(\delta_h) = L(h)$. The bound holds simultaneously for all posteriors, hence f
 
 ## Depends on
 
-- [PAC-Bayes bound (McAllester form)](pac-bayes-bound.md)
+- [PAC-Bayes bound (McAllester form)](pac-bayes-bound-in-mcallester-form.md)
 
 ## Sources
 
