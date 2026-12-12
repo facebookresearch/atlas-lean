@@ -33,7 +33,7 @@ unique endemic equilibrium above it, the forward transcritical bifurcation, and 
 
 * B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale model
   for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024), 20240006,
-  https://doi.org/10.1515/cmb-2024-0006; arXiv:2108.12150v1, Sections 2.2–2.4.
+  https://doi.org/10.1515/cmb-2024-0006; arXiv:2108.12150v1, Sections 2.1–2.4.
 -/
 
 @[expose] public section
@@ -44,7 +44,12 @@ open Filter MeasureTheory Set Topology intervalIntegral
 
 noncomputable section
 
-/-- The between-host compartments `(S, E, I)`: susceptible, exposed and infectious hosts. -/
+/-- The between-host compartments `(S, E, I)`: susceptible, exposed and infectious hosts.
+
+Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
+model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
+20240006, https://doi.org/10.1515/cmb-2024-0006;
+arXiv:2108.12150v1, Section 2.1, eqs. (2.18)–(2.20). -/
 abbrev State := Fin 3 → ℝ
 
 /-- Parameters of the nested viral-load-weighted SEI model. The within-host infected-cell
@@ -57,7 +62,7 @@ coefficient `d`.
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2, eqs. (2.17)–(2.20). -/
+arXiv:2108.12150v1, Section 2.1, eqs. (2.17)–(2.20). -/
 structure Params where
   /-- Recruitment rate `Λ`. -/
   Lambda : ℝ
@@ -93,7 +98,7 @@ the viral load curve over the infectious window `[d₁, d₂]`.
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2, eq. (2.17). -/
+arXiv:2108.12150v1, Section 2.1, eq. (2.17). -/
 def Params.Nh (P : Params) : ℝ :=
   P.alpha * (∫ s in P.d1..P.d2, P.Ustar s) / (P.clearance + P.muV)
 
@@ -103,7 +108,7 @@ and the integrable within-host infected-cell trajectory is positive throughout t
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2. -/
+arXiv:2108.12150v1, Section 2.1. -/
 def Params.Positive (P : Params) : Prop :=
   0 < P.Lambda ∧ 0 < P.beta ∧ 0 < P.alpha ∧ 0 < P.clearance ∧ 0 < P.muV ∧
     0 ≤ P.d1 ∧ P.d1 < P.d2 ∧ IntervalIntegrable P.Ustar volume P.d1 P.d2 ∧
@@ -137,7 +142,7 @@ def Params.R0 (P : Params) : ℝ := P.r0OfNh P.Nh
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2, eqs. (2.18)–(2.20). -/
+arXiv:2108.12150v1, Section 2.1, eqs. (2.18)–(2.20). -/
 def Params.field (P : Params) (x : State) : State :=
   ![P.Lambda - P.beta * P.Nh * x 0 * x 2 - P.mu * x 0,
     P.beta * P.Nh * x 0 * x 2 - (P.mu + P.pi + P.gamma1) * x 1,
@@ -149,7 +154,7 @@ every time `t ≥ 0`.
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2, eqs. (2.18)–(2.20). -/
+arXiv:2108.12150v1, Section 2.1, eqs. (2.18)–(2.20). -/
 def Params.IsSolution (P : Params) (x : ℝ → State) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt x (P.field (x t)) t
 
@@ -295,7 +300,7 @@ def Params.withBeta (P : Params) (beta : ℝ) : Params := { P with beta := beta 
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2, eq. (2.17). -/
+arXiv:2108.12150v1, Section 2.1, eq. (2.17). -/
 def Params.withClearance (P : Params) (y : ℝ) : Params := { P with clearance := y }
 
 /-- Replace the within-host infected-cell trajectory `U*` while holding every other parameter
@@ -304,7 +309,7 @@ fixed.
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2, eq. (2.17). -/
+arXiv:2108.12150v1, Section 2.1, eq. (2.17). -/
 def Params.withUstar (P : Params) (U : ℝ → ℝ) : Params := { P with Ustar := U }
 
 /-- Two parameter sets share their between-host parameters `Λ, β, μ, π, γ₁, γ₂, d`; they may
@@ -313,7 +318,7 @@ differ in the within-host quantities `α, y, μ_v, d₁, d₂, U*`.
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Section 2.2. -/
+arXiv:2108.12150v1, Section 2.1. -/
 def Params.SameBetweenHost (P Q : Params) : Prop :=
   Q.Lambda = P.Lambda ∧ Q.beta = P.beta ∧ Q.mu = P.mu ∧ Q.pi = P.pi ∧
     Q.gamma1 = P.gamma1 ∧ Q.gamma2 = P.gamma2 ∧ Q.d = P.d
@@ -375,7 +380,8 @@ $\dot I = \pi E - (\mu + \gamma_2 + d N_h) I$ satisfies:
 * the within-host model enters the field and $R_0$ only through $N_h$; $R_0$ is strictly
   increasing in $N_h$; faster immune clearance $y$ of virions lowers $N_h$ and $R_0$; and so does a
   smaller infected-cell trajectory $U^*$, the route by which faster clearance of infected cells
-  acts.
+  acts. The effect of the infected-cell clearance rate $x$ of the within-host model on $U^*$ is
+  not stated.
 
 The source shows the effect of the two clearance rates only in simulations (Section 2.6.3,
 Figures 9–10); the monotonicity in $N_h$ stated here follows from (2.17) and (2.26). For
@@ -386,8 +392,8 @@ threshold, as in Theorem 8.
 Source: B. Chhetri and K. K. V. Dasu, "Stability and bifurcation analysis of a nested multi-scale
 model for COVID-19 viral infection", *Computational and Mathematical Biophysics* 12 (2024),
 20240006, https://doi.org/10.1515/cmb-2024-0006;
-arXiv:2108.12150v1, Lemmas 1–2, Section 2.3 (eq. (2.26), Theorems 3, 5 and 6), Section 2.4
-(Theorem 8) and Section 2.6.3 (Figures 9–10). -/
+arXiv:2108.12150v1, Section 2.1 (eqs. (2.17)–(2.20)), Lemmas 1–2, Section 2.3 (eq. (2.26),
+Theorems 3, 5 and 6), Section 2.4 (Theorem 8) and Section 2.6.3 (Figures 9–10). -/
 theorem_wanted viralLoadWeightedSEI_threshold_dynamics (P : Params) (hP : P.Positive) :
     0 < P.Nh ∧
       (∀ x, P.IsSolution x → PositiveState (x 0) →
