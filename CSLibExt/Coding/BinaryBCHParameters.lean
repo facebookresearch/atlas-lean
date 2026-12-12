@@ -31,9 +31,10 @@ variable (F : Type*) [Field F] [Finite F]
 /-- **Nonzero evaluation points.** Enumerating the units and forgetting their inverses puts
 each nonzero field element in exactly one coordinate of the evaluation table.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105 (evaluation set). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, setup of Exercise 5.11, p. 105, enumerates all nonzero
+elements of a field of order $2^m$. The units enumeration used here works for any finite field. -/
 noncomputable def points : Fin (Nat.card Fˣ) ↪ F :=
   (Finite.equivFin Fˣ).symm.toEmbedding.trans ⟨(↑), Units.val_injective⟩
 
@@ -66,9 +67,11 @@ private noncomputable def binaryCheck (k : ℕ) :=
 length $|F|-1$ is retained precisely when, viewed over $F$, it is the table of a polynomial of
 degree less than $k$ on the nonzero points.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, setup of Exercise 5.11, p. 105, defines the binary BCH code
+as the binary subfield subcode of Reed–Solomon for $0\le k\le |F|-1$. The kernel definition
+here uses any natural $k$; the link to that subfield condition is proved below. -/
 noncomputable def code (k : ℕ) : LinearCode (ZMod 2) (Fin (Nat.card Fˣ)) :=
   (binaryCheck F k).ker
 
@@ -98,10 +101,11 @@ theorem length_eq : Nat.card Fˣ = 2 ^ finrank (ZMod 2) F - 1 := by
 and let $k$ be a natural number. Two distinct words of the binary BCH code differ on at least
 $n-k+1$ coordinates if $k\le n$, and on at least one coordinate if $k>n$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105 (the exercise states the bound for $k\le
-n$). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.11(1), p. 105, asks to prove distance at least
+$n-k+1$ for $k\le n$. This proves that bound; for $k>n$ the clipped natural difference gives
+only the lower bound one. -/
 theorem le_minDist_code (k : ℕ) : ((Nat.card Fˣ - k + 1 : ℕ) : ℕ∞) ≤ (code F k).minDist := by
   classical
   apply le_minDist_iff.mpr
