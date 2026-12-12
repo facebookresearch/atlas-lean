@@ -4,19 +4,19 @@ The two identities that characterize EF-definability can be checked on the multi
 
 Use a bottom-up automaton on unranked forests. A transition at a parent reads its label and an arbitrary finite list of child states. The acceptance test reads the ordered list of states at the roots.
 
-**Theorem.** There is an algorithm that decides, given such an automaton recognizing a [regular](regular-forest-languages-are-recognized-by-finite-forest-algebras.md) forest language $L$, whether $L$ is [definable in EF](temporal-logic-ef.md).
+**Theorem.** There is an algorithm that decides, given such an automaton recognizing a [regular](regularity-is-recognition-by-a-finite-forest-algebra.md) forest language $L$, whether $L$ is [definable in EF](temporal-logic-ef.md).
 
 The algorithm computes the [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ of $L$ from the automaton and checks [the two identities](ef-definable-forest-languages.md) on the multiplication tables of $H_L$ and $V_L$. For a language of single trees the test must instead be restricted to those inputs.
 
 ## Depends on
 
 - [The temporal logic EF over forests](temporal-logic-ef.md)
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [Regular forest languages are those recognized by finite forest algebras](regularity-is-recognition-by-a-finite-forest-algebra.md)
 
 ## Proof depends on
 
 - [Forest languages definable in the temporal logic EF](ef-definable-forest-languages.md)
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [Regular forest languages are those recognized by finite forest algebras](regularity-is-recognition-by-a-finite-forest-algebra.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
 
 ## Sources

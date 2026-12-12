@@ -2,7 +2,10 @@
 
 - [Forest algebra](forest-algebra.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [Monadic second-order logic over forests](monadic-second-order-logic-over-forests.md)
+- [Regular forest languages](regular-forest-languages.md)
+- [A forest language is regular if and only if a finite forest algebra recognizes it](regularity-is-recognition-by-a-finite-forest-algebra.md)
+- [A forest language is regular if and only if its syntactic forest algebra is finite](regular-forest-languages-have-finite-syntactic-forest-algebras.md)
 - [The temporal logic EF over forests](temporal-logic-ef.md)
 - [Language composition and the temporal logic with a language base](language-composition-and-language-bases.md)
 - [The language base of EF](language-base-of-ef.md)

@@ -2,7 +2,7 @@
 
 A regular forest language is definable in the temporal logic EF exactly when its syntactic forest algebra satisfies two identities.
 
-**Theorem.** A [regular](regular-forest-languages-are-recognized-by-finite-forest-algebras.md) forest language $L \subseteq H_A$ is [definable in EF](temporal-logic-ef.md) if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ satisfies
+**Theorem.** A [regular](regularity-is-recognition-by-a-finite-forest-algebra.md) forest language $L \subseteq H_A$ is [definable in EF](temporal-logic-ef.md) if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ satisfies
 
 1. $H_L$ is idempotent and commutative: $h + h = h$ and $g + h = h + g$ for all $g, h \in H_L$; and
 2. $vh + h = vh$ for all $v \in V_L$ and $h \in H_L$.
@@ -13,16 +13,18 @@ The source credits the theorem to Bojańczyk and Walukiewicz's chapter "Forest a
 
 ## Depends on
 
+- [Regular forest languages](regular-forest-languages.md)
 - [The temporal logic EF over forests](temporal-logic-ef.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [Regular forest languages are those recognized by finite forest algebras](regularity-is-recognition-by-a-finite-forest-algebra.md)
 
 ## Proof depends on
 
+- [A forest language is regular if and only if its syntactic forest algebra is finite](regular-forest-languages-have-finite-syntactic-forest-algebras.md)
 - [Forest languages recognized by iterated wreath products of $U_1$](ef-definable-languages-and-iterated-wreath-products-of-u1.md)
 - [Finite forest algebras dividing an iterated wreath product of copies of $U_1$](forest-algebras-dividing-iterated-wreath-products-of-u1.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [Regular forest languages are those recognized by finite forest algebras](regularity-is-recognition-by-a-finite-forest-algebra.md)
 
 ## Sources
 
