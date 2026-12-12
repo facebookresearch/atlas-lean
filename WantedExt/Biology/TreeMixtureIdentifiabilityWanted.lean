@@ -50,13 +50,14 @@ public theorem_wanted generic_identifiability_of_large_mixtures {κ : ℕ} (hκ 
     TreeParamsIdentifiable μ T ∧ ContinuousParamsIdentifiable μ T
 
 /-- **Generic identifiability of large mixtures of the nucleotide models** (Corollary 2.7). For the
-Jukes–Cantor, Kimura 2- and 3-parameter, strand symmetric and general Markov models on four states,
-with `n ≥ 2k + 1` and `r ≤ 2^k - k` (written `r + k ≤ 2^k`), both the tree parameters and the
-continuous parameters of the mixture of `r` trees are generically identifiable on every `r`-tuple
-`𝐓` of the class `𝒯(r, n, k)`.
+Jukes–Cantor, Kimura 2-parameter, Kimura 3-parameter, strand symmetric and general Markov models on
+four states, with `n ≥ 2k + 1` and `r ≤ 2^k - k` (written `r + k ≤ 2^k`), both the tree parameters
+and the continuous parameters of the mixture of `r` trees are generically identifiable on every
+`r`-tuple `𝐓` of the class `𝒯(r, n, k)`.
 
-Source: Kagy and Sullivant (2026), Corollary 2.7 (numbering of the published text), for the models
-named on the page; the published statement is for every equivariant model on four states. -/
+Source: Kagy and Sullivant (2026), Corollary 2.7 (numbering of the published text), which states it
+for every equivariant model on four states; version 1 (arXiv:2508.05832v1), Corollary 2.6, states
+it for exactly the five models above. -/
 public theorem_wanted generic_identifiability_of_nucleotide_mixtures (μ : MarkovModel 4)
     (hμ : μ = jcModel ∨ μ = k2pModel ∨ μ = k3pModel ∨ μ = ssmModel ∨ μ = gmmModel 4)
     {r n k : ℕ} (hr : r + k ≤ 2 ^ k) (hn : 2 * k + 1 ≤ n) (T : Fin r → RootedPhyloTree (Fin n))

@@ -59,7 +59,7 @@ Kimura two- and three-parameter, strand symmetric and general Markov models.
 * The source calls a property of a parameter *generic* without a definition. `GenericIn S P` says
   that `P` holds on `S` outside a Zariski-closed set of real coordinates that contains no
   relatively open nonempty subset of `S`. For the parameter spaces of the five nucleotide models,
-  which are full-dimensional convex subsets of linear subspaces, this is the usual notion (outside
+  which are full-dimensional convex subsets of affine subspaces, this is the usual notion (outside
   a proper algebraic subvariety). Generic *distributions* `P_i ∈ M^μ_{T_i}` are taken to be
   `P_i = ψ_{T_i}(s_i)` for generic parameters `s_i`.
 * The rank of a matrix is its rank over `ℝ`.
@@ -67,14 +67,18 @@ Kimura two- and three-parameter, strand symmetric and general Markov models.
   leaves indexed `0, …, n - 1`: `Flat_{[n-1]|n}` has the states of the first `n - 1` leaves as rows
   and the state of the last leaf as columns, and `Flat_{[n-1]|{n,n+1}}` the states of the last two
   leaves of an `(n+1)`-leaf tree as columns.
-* The No Shuffling Property asks that the `κ` chosen columns of `Q`, as a tensor, do not belong to
-  the cone over `M^μ_T` (a positive multiple of a distribution of `M^μ_T`). The source writes
-  `P ∈ M^μ_T`; the tensor is not normalized (its entries are weighted by the mixing weights `π_i`),
-  so membership in the model itself is a non-generic coincidence, and the cone is what its proof by
-  homogeneous invariants (Lemma 8.2) tests.
+* The No Shuffling Property asks that the tensor `P` of the `κ` chosen columns of `Q` is not, up to
+  a positive factor for each column (a positive multiple of each slice of the last leaf), a
+  distribution of `M^μ_T`. The source writes `P ∈ M^μ_T`; the tensor is not normalized (its entries
+  are weighted by the mixing weights `π_i`), so membership in the model itself is a non-generic
+  coincidence, and the factors are what the proof of Lemma 6.11 (which recovers the columns only up
+  to separate scalars) and the invariants of Lemma 8.2 (homogeneous in each slice) use.
 * In `IsStandard` the identity matrix is required to be a transition matrix of the model, and the
   linear independence of columns is required of generic pairs `(M₁, M₂)` of transition matrices, as
-  in the source.
+  in the source. The identifiability on trees is required of the binary trees `T` (the source uses
+  it for the binary components of `𝒯(r, n, k)`; `T'` is any tree), since a binary tree and a
+  resolution of a non-binary tree with the identity matrix on the new edge have the same
+  distribution.
 * The five nucleotide models use the states `A, C, G, T = 0, 1, 2, 3`; the Jukes–Cantor, Kimura and
   strand symmetric transition matrices are the ones displayed in Section 3 of the source, with the
   uniform root distribution for the group-based models and a root distribution fixed by the
@@ -319,11 +323,12 @@ def ExtendedRankProperty (μ : MarkovModel κ) (r : ℕ) : ℕ → Prop
               (fun p => flatLast (psi (tupleComp (fun c => v (Sum.inr c)) p.1)) a p.2) c).rank =
             (r - 1) * κ + κ ^ 2
 
-/-- **A standard model** (Definition 6.5): the model is generically identifiable on trees, contains
+/-- **A standard model** (Definition 6.5): the model is generically identifiable on binary trees
+(for generic parameters of a binary tree `T`, equal distributions force the same splits), contains
 the identity matrix, and for generic transition matrices `M₁`, `M₂` of the model any two columns of
 `M₁`, or a column of `M₁` and a column of `M₂`, are linearly independent. -/
 def IsStandard (μ : MarkovModel κ) : Prop :=
-  (∀ (n : ℕ) (T : RootedPhyloTree (Fin n)),
+  (∀ (n : ℕ) (T : RootedPhyloTree (Fin n)), IsBinary T →
     GenericIn (treeParams μ T) fun s =>
       ∀ (T' : RootedPhyloTree (Fin n)) (s' : TreeParam κ T'), s' ∈ treeParams μ T' →
         (∀ x, psi s' x = psi s x) → SameTree T T') ∧
@@ -337,19 +342,20 @@ def IsStandard (μ : MarkovModel κ) : Prop :=
 /-- **The No Shuffling Property** (Definition 6.7): for `r` trees on `n ≥ 3` leaves, generic
 distributions `P_i` and generic weights `π`, if `κ` (not necessarily distinct) columns of
 `(π₁ Flat_{[n-1]|n}(P_1) ⋯ π_r Flat_{[n-1]|n}(P_r))` form, as a tensor, a distribution of the model
-`M^μ_{T'}` for some tree `T'` (up to a positive factor: see the module documentation), then all of
-them come from the same `P_i`. A choice of columns is a map `c` from the `κ` states of the last leaf
-to the pairs (distribution, state of the last leaf). -/
+`M^μ_{T'}` for some tree `T'` (up to a positive factor for each column, as the proof of Lemma 6.11
+and the invariants of Lemma 8.2 require: see the module documentation), then all of them come from
+the same `P_i`. A choice of columns is a map `c` from the `κ` states of the last leaf to the pairs
+(distribution, state of the last leaf). -/
 def NoShuffling (μ : MarkovModel κ) : Prop :=
   ∀ (r m : ℕ), 2 ≤ m → ∀ T : Fin r → RootedPhyloTree (Fin (m + 1)),
     GenericIn (mixParams μ T) fun w =>
       ∀ c : Fin κ → Fin r × Fin κ,
-        (∃ (T' : RootedPhyloTree (Fin (m + 1))) (s' : TreeParam κ T') (t : ℝ),
-          s' ∈ treeParams μ T' ∧ 0 < t ∧
+        (∃ (T' : RootedPhyloTree (Fin (m + 1))) (s' : TreeParam κ T') (ℓ : Fin κ → ℝ),
+          s' ∈ treeParams μ T' ∧ (∀ b, 0 < ℓ b) ∧
             (fun x : Fin (m + 1) → Fin κ =>
-                mixWeights w (c (x (Fin.last m))).1 *
+                ℓ (x (Fin.last m)) * (mixWeights w (c (x (Fin.last m))).1 *
                   flatLast (psi (tupleComp (mixTuple w) (c (x (Fin.last m))).1)) (Fin.init x)
-                    (c (x (Fin.last m))).2) = t • psi s') →
+                    (c (x (Fin.last m))).2)) = psi s') →
         ∀ b b', (c b).1 = (c b').1
 
 end Properties
