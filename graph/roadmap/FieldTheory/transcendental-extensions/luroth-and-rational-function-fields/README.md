@@ -10,6 +10,7 @@ it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every interm
 - [Nonconstant rational functions are transcendental over the constants](nonconstant-transcendental.md)
 - [The reduced relation polynomial over the generated field is irreducible](irreducible-relation.md)
 - [The extension degree given by a reduced rational function](extension-degree.md)
+- [Normal forms for quadratic rational functions](quadratic-rational-functions.md)
 
 ## From an intermediate field to a generator
 
