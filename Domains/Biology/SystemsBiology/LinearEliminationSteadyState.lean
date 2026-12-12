@@ -283,7 +283,9 @@ theorem treeRatio_coefficients (B : Component C V) (h : B.HasRootedTree) :
   · intro j m
     cases ht : B.cutTotal with
     | none => simpa only [numerator, ht] using B.tree_coeff j m
-    | some t => simpa only [numerator, ht, coeff_C_mul] using mul_nonneg t.2 (B.tree_coeff j m)
+    | some t =>
+      simp only [numerator, ht, coeff_C_mul]
+      exact mul_nonneg t.2 (B.tree_coeff j m)
 
 end Component
 
