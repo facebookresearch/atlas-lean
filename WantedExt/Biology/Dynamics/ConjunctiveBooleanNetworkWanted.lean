@@ -14,6 +14,7 @@ public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Nat.GCD.BigOperators
 public import Mathlib.Dynamics.PeriodicPts.Defs
+public import MathlibExt.Dynamics.FiniteTransformationPowers
 public import Mathlib.Order.Interval.Finset.Nat
 
 /-! # Limit cycles of conjunctive Boolean networks from the loop number
@@ -134,6 +135,9 @@ def IsExponent (A : Fin n → Fin n → Bool) (c k : ℕ) : Prop :=
 
 /-- The height of the network: the least $s$ such that $f^s(u)$ is periodic for every state $u$.
 
+The source asks for the least *positive* $s$. The least $s \ge 0$ is taken here, matching the
+convention of `IsExponent`, so that a network that permutes the states has height $0$.
+
 Source: A. S. Jarrah, R. Laubenbacher and A. Veliz-Cuba, "The dynamics of conjunctive and
 disjunctive Boolean network models", *Bulletin of Mathematical Biology* 72 (2010), 1425–1447,
 https://doi.org/10.1007/s11538-010-9501-z; numbering as in arXiv:0805.0275, Section 1
@@ -141,18 +145,6 @@ https://doi.org/10.1007/s11538-010-9501-z; numbering as in arXiv:0805.0275, Sect
 def IsHeight (f : (Fin n → Bool) → Fin n → Bool) (s : ℕ) : Prop :=
   (∀ u, f^[s] u ∈ Function.periodicPts f) ∧
     ∀ s', (∀ u, f^[s'] u ∈ Function.periodicPts f) → s ≤ s'
-
-/-- The period of the network: the least common multiple of the lengths of its limit cycles,
-that is, a positive $p$ divisible by the minimal period of every periodic state and dividing
-every such common multiple.
-
-Source: A. S. Jarrah, R. Laubenbacher and A. Veliz-Cuba, "The dynamics of conjunctive and
-disjunctive Boolean network models", *Bulletin of Mathematical Biology* 72 (2010), 1425–1447,
-https://doi.org/10.1007/s11538-010-9501-z; numbering as in arXiv:0805.0275, Section 1
-(period). -/
-def IsPeriod (f : (Fin n → Bool) → Fin n → Bool) (p : ℕ) : Prop :=
-  0 < p ∧ (∀ u ∈ Function.periodicPts f, Function.minimalPeriod f u ∣ p) ∧
-    ∀ q, 0 < q → (∀ u ∈ Function.periodicPts f, Function.minimalPeriod f u ∣ q) → p ∣ q
 
 open Classical in
 /-- The states of exact period $m$: the periodic states whose minimal period is $m$.
@@ -183,7 +175,8 @@ occurs in $f_i$):
    `boolPow A s i j = true`. If $c$ is the loop number of the graph (`IsGeneralLoopNumber`, the
    least common multiple over its nontrivial strongly connected components, as the source
    defines it for an arbitrary graph) and $k$ the exponent (`IsExponent`), then $k$ is the height
-   (`IsHeight`) and the period (`IsPeriod`) divides $c$.
+   (`IsHeight`) and the period of the network, the least common multiple of the lengths of its
+   limit cycles (`Function.recurrentPeriod`), divides $c$.
 3. **Strongly connected case.** Suppose the dependency graph is strongly connected with loop
    number $c$. If $c = 1$, the periodic states are exactly the two constant states, so the only
    limit cycles are the two fixed points. If $c > 1$ and $m \mid c$, then, writing $S$ for the
@@ -212,7 +205,7 @@ public theorem_wanted conjunctive_limit_cycles (A : Fin n → Fin n → Bool) :
     (∀ u, disjStep A (fun i => !u i) = fun i => !step A u i) ∧
     ((∀ s u i, (step A)^[s] u i = decide (∀ j, boolPow A s i j = true → u j = true)) ∧
       ∀ c k, IsGeneralLoopNumber A c → IsExponent A c k →
-        IsHeight (step A) k ∧ ∀ p, IsPeriod (step A) p → p ∣ c) ∧
+        IsHeight (step A) k ∧ Function.recurrentPeriod (step A) ∣ c) ∧
     (∀ c, IsStronglyConnected A → IsLoopNumber A c →
       (c = 1 → ∀ u, u ∈ Function.periodicPts (step A) ↔
         (u = fun _ => false) ∨ (u = fun _ => true)) ∧
