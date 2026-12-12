@@ -26127,6 +26127,7 @@
   "WantedExt/Biology/AbsorptionFeedbackGastricEmptyingWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Digestion, transit and emptying"},
   "Domains/Biology/Neuroscience/AdaptiveKalmanLearningRate": {"to": "Biology/mathematical-neuroscience", "title": "Adaptive learning of neural encoding models"},
   "WantedExt/Biology/AdaptiveMonteCarloMultipleTestingWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
+  "WantedExt/Biology/AdequateContactMatrixWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "Domains/Biology/StatisticalGenetics/AssociationTests/AdditiveInteraction": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions", "folder": "scale-dependence-of-gene-environment-interactions"},
   "WantedExt/Biology/AgeStructuredChemostatStabilizationWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/AgeStructuredSIRFomiteWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
