@@ -393,7 +393,7 @@ Over any field, if the rectangular matrices $A,G$ satisfy $AGA=A$, then $GAG=G$ 
 equivalent to $\operatorname{rank}G=\operatorname{rank}A$. This does not assert that two
 arbitrary matrices of equal rank are generalized inverses.
 
-Source: Proved here by eliminating the free off-diagonal blocks. I. V. Jovović and B. J.
+Source: The proof is given here. I. V. Jovović and B. J.
 Malešević, *A note on solutions of the matrix equation $AXB=C$*, Sci. Publ. State Univ. Novi
 Pazar Ser. A 6 (2014), no. 1, 45–55, [DOI](https://doi.org/10.5937/spsunp1401045j), read in
 [arXiv:1307.5058v2, §1, (3)–(4), p. 2](https://arxiv.org/pdf/1307.5058v2#page=2), give the
