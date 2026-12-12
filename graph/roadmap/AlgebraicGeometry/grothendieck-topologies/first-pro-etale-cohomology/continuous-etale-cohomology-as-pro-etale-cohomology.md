@@ -37,7 +37,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Cohomology](../../not-yet-classified/pro-etale-cohomology-functoriality/cohomology.md), for the
   cohomology $H^i(X_{\text{proét}}, -)$ of a sheaf of modules on the small pro-étale site
-- [Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md), for
+- [The derived limit of an inverse system of abelian groups is computed by the product complex](derived-limit-computed-by-the-product-complex.md), for
   the derived limit $R\varprojlim_n R\Gamma(X_{\mathrm{et}}, F_n)$ in $D(\mathrm{Ab})$
 
 ## Sources
