@@ -43,36 +43,30 @@ variable {E_SM : Type*} [NormedAddCommGroup E_SM] [NormedSpace ℝ E_SM]
   [ChartedSpace H_SM ↥(Manifold.unitTangentBundle I M)]
   [IsManifold I_SM ∞ ↥(Manifold.unitTangentBundle I M)]
 
-/-- **Projection of the unit tangent bundle.** The projection $\pi : SM \to M$ from the unit
-tangent bundle $SM$ to its base manifold $M$. -/
+-- Projection `π : SM → M` from the unit tangent bundle to its base manifold.
 def smProj : ↥(Manifold.unitTangentBundle I M) → M :=
   fun p ↦ (p : TangentBundle I M).proj
 
-/-- **Unit vector of a point of the unit tangent bundle.** The fiber component $v$ of a point
-$(x, v)$ of the unit tangent bundle $SM$. -/
+-- The unit vector at a point of `SM`: the fiber component `v` of `(x, v) ∈ SM`.
 def smVec (p : ↥(Manifold.unitTangentBundle I M)) :
     TangentSpace I (smProj p) :=
   (p : TangentBundle I M).snd
 
-/-- **Inclusion of the unit tangent bundle into the tangent bundle.** The inclusion of the unit
-tangent bundle $SM$ into the tangent bundle $TM$. -/
+-- Inclusion of the unit tangent bundle `SM` into the tangent bundle `TM`.
 def smIncl : ↥(Manifold.unitTangentBundle I M) → TangentBundle I M :=
   Subtype.val
 
-/-- **Differential of the unit tangent bundle projection.** The differential
-$d\pi : T\,SM \to TM$ of the projection $\pi : SM \to M$. -/
+-- Differential `dπ : T SM → TM` of the projection `π : SM → M`.
 def smDProj (p : ↥(Manifold.unitTangentBundle I M)) :
     TangentSpace I_SM p →L[ℝ] TangentSpace I (smProj p) :=
   mfderiv I_SM I smProj p
 
-/-- **Vertical space of the unit tangent bundle.** The vertical space at $q \in SM$ is
-$\mathcal{V}(q) = \ker d\pi_q$, for the projection $\pi : SM \to M$. -/
+-- Vertical space at `q ∈ SM`: `𝒱(q) = ker dπ_q`.
 def smVert (q : ↥(Manifold.unitTangentBundle I M)) :
     Submodule ℝ (TangentSpace I_SM q) :=
   LinearMap.ker (smDProj (I_SM := I_SM) q).toLinearMap
 
-/-- **Horizontal space of the unit tangent bundle.** For a connection map $K$, the horizontal
-space at $q \in SM$ is $\mathcal{H}(q) = \ker K_q$. -/
+-- Horizontal space at `q ∈ SM` for a connection map `K`: `ℋ(q) = ker K_q`.
 def smHoriz (K : ∀ q : ↥(Manifold.unitTangentBundle I M),
       TangentSpace I_SM q →L[ℝ] TangentSpace I (smProj q))
     (q : ↥(Manifold.unitTangentBundle I M)) :
@@ -93,9 +87,7 @@ along-curve identity $\frac{d}{dt}|_{0}\, g(V(t), W(c(t))) = g(\mathcal{K}\xi, W
 g(v, \nabla_{d\pi\xi} W)$ for every curve $t \mapsto (c(t), V(t))$ in $SM$ with velocity $\xi$
 and every vector field $W$ differentiable at $c(0)$; the Sasaki metric
 $G(\xi,\eta) = g(d\pi\xi, d\pi\eta) + g(K\xi, K\eta)$; and the Liouville form
-$\alpha(\xi) = g(v, d\pi\xi)$. Moreover $\mathcal{H} = \ker \mathcal{K}$ and
-$\mathcal{V} = \ker d\pi$ are complementary, $T\, SM = \mathcal{H} \oplus \mathcal{V}$,
-orthogonally for $G$.
+$\alpha(\xi) = g(v, d\pi\xi)$.
 
 Sources: G. P. Paternain, *Geodesic Flows*, Progress in Mathematics 180, Birkhäuser, 1999, §1.3,
 https://doi.org/10.1007/978-1-4612-1600-1; G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric
@@ -133,11 +125,6 @@ public def_wanted canonicalContactStructure
           (inner ℝ (K (c 0) ξ) (W (smProj (c 0))) +
             inner ℝ (smVec (c 0))
               (cov W (smProj (c 0)) (smDProj (c 0) ξ))) 0) ∧
-      (∀ q : ↥(Manifold.unitTangentBundle I M),
-        IsCompl (smHoriz K q) (smVert q)) ∧
-      (∀ (q : ↥(Manifold.unitTangentBundle I M))
-        (ξ η : TangentSpace I_SM q),
-        K q ξ = 0 → smDProj q η = 0 → G.inner q ξ η = 0) ∧
       (∀ (q : ↥(Manifold.unitTangentBundle I M))
         (ξ η : TangentSpace I_SM q),
         G.inner q ξ η =
@@ -145,5 +132,45 @@ public def_wanted canonicalContactStructure
             inner ℝ (K q ξ) (K q η)) ∧
       (∀ (q : ↥(Manifold.unitTangentBundle I M)) (ξ : TangentSpace I_SM q),
         α q ξ = inner ℝ (smVec q) (smDProj q ξ))}
+
+/-- **Horizontal–vertical splitting of the unit tangent bundle.** In the setting of
+`canonicalContactStructure`, let $\mathcal{K}$ be a connection map satisfying its two defining
+clauses: $g(\mathcal{K}\xi, v) = 0$, and the weak along-curve identity
+$\frac{d}{dt}|_{0}\, g(V(t), W(c(t))) = g(\mathcal{K}\xi, W) + g(v, \nabla_{d\pi\xi} W)$ for every
+curve $t \mapsto (c(t), V(t))$ in $SM$ with velocity $\xi$ and every vector field $W$
+differentiable at $c(0)$. Then the horizontal space $\mathcal{H}(x,v) = \ker \mathcal{K}_{(x,v)}$
+and the vertical space $\mathcal{V}(x,v) = \ker d\pi_{(x,v)}$ are complementary subspaces of
+$T_{(x,v)} SM$ at every $(x,v) \in SM$: $T_{(x,v)} SM = \mathcal{H}(x,v) \oplus \mathcal{V}(x,v)$.
+
+Sources: G. P. Paternain, *Geodesic Flows*, Progress in Mathematics 180, Birkhäuser, 1999, §1.3,
+https://doi.org/10.1007/978-1-4612-1600-1; G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric
+Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.6,
+https://doi.org/10.1017/9781009039901. -/
+public theorem_wanted horizontal_vertical_isCompl
+    [I.Boundaryless] [T2Space M] [I_SM.Boundaryless]
+    (hdim : 2 ≤ Module.finrank ℝ E)
+    (hι : ContMDiff I_SM I.tangent ∞ (smIncl (I := I) (M := M)))
+    (hinj : ∀ p : ↥(Manifold.unitTangentBundle I M),
+      Function.Injective (mfderiv I_SM I.tangent (smIncl (I := I) (M := M)) p))
+    (cov : CovariantDerivative I E (TangentSpace I (M := M)))
+    [CovariantDerivative.ContMDiffCovariantDerivative cov ∞]
+    (htor : cov.torsion = 0) (hmet : IsMetricCompatible cov)
+    (K : ∀ p : ↥(Manifold.unitTangentBundle I M),
+      TangentSpace I_SM p →L[ℝ] TangentSpace I (smProj p))
+    (hKv : ∀ (q : ↥(Manifold.unitTangentBundle I M)) (ξ : TangentSpace I_SM q),
+      inner ℝ (K q ξ) (smVec q) = 0)
+    (hKcurve : ∀ (c : ℝ → ↥(Manifold.unitTangentBundle I M))
+      (ξ : TangentSpace I_SM (c 0))
+      (W : ∀ x : M, TangentSpace I x),
+      HasMFDerivAt 𝓘(ℝ, ℝ) I_SM c 0
+        (ContinuousLinearMap.toSpanSingleton ℝ ξ) →
+      MDiffAt (T% W) (smProj (c 0)) →
+      HasDerivAt
+        (fun t : ℝ ↦ inner ℝ (c t : TangentBundle I M).snd (W (smProj (c t))))
+        (inner ℝ (K (c 0) ξ) (W (smProj (c 0))) +
+          inner ℝ (smVec (c 0))
+            (cov W (smProj (c 0)) (smDProj (c 0) ξ))) 0)
+    (q : ↥(Manifold.unitTangentBundle I M)) :
+    IsCompl (smHoriz K q) (smVert q)
 
 end MathlibExt.Geometry.CanonicalContactUnitTangentWanted

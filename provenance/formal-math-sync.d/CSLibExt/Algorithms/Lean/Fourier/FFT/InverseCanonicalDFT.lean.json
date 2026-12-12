@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Fourier/FFT/InverseCanonicalDFT.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "35adbf8b89ba766c5f2f044ab80792aa9f7eca94eca59faad9c3886665ce38ad", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "50213bb4dd5167bdf72415b1fb331b4ebf7b635a4ff517b239b92abb422b9969"}
-  ]
-}

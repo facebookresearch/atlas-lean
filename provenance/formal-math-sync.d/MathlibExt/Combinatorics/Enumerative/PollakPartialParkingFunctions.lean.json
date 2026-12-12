@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/PollakPartialParkingFunctions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0c1fe2fd13d4cb2f617ef87bd0cdc74760e8c30bf4d2eca95f40dfe91ac8201", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also adapted to the v4.36.0 toolchain bump. Also: Expose the linear-probing step lemmas and the assignment of a successful run, used by the lucky-car boundary counts, with docstrings that state them.", "upstream_sha256": "4de281d497c09e2ad5bcef20f3405368bea63899a58cba501f65de536684d460"}
-  ]
-}

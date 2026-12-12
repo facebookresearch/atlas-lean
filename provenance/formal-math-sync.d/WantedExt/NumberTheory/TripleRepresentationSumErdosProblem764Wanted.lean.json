@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/TripleRepresentationSumErdosProblem764Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82fa87f93d83b516083e36d348ab97fa3e049e26d2ebab016382c431fcc7a97b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Restate the docstring of tripleRepresentationSumLinear_refuted as the guard-approved refutation text, crediting Vaughan only (route-(b) docstrings, Graph guard GO). No statement changes.", "upstream_sha256": "edaf14a2347fb4164b756f05126cf11e22004aaaef8cae7e18315167d213b644"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Graph/ShortestPath/Dijkstra.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "61a4c92aadf16d24ae9ee0d8782b3c2c2f34e4e21150598bfd54ff75ff4146e5", "rationale": "Record the ATLAS-side changes already merged in fe958fe9484462f202f86e975aaff8dd18a5d407 (CSLibExt/Algorithms: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also adapted to the v4.36.0 toolchain bump. Also: adjacencyEntryCount moved verbatim to Graph/DirectedAdjacency.lean, which defines the graph type (#12572). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ca4976851603327a6274c6312da6bda4176a6e7f3bce474932999b1be68c5420"}
-  ]
-}

@@ -50,7 +50,7 @@ def initCounts (N : ℕ) : Fin (N + 1) → ℕ :=
 
 /-- **Predecessor index.** The array index `r - 1` for `1 ≤ r`. -/
 def predIndex {N : ℕ} (r : Fin (N + 1)) (h : 1 ≤ r.val) : Fin (N + 1) :=
-  ⟨r.val - 1, by have := r.isLt; omega⟩
+  ⟨r.val - 1, Nat.lt_trans (Nat.sub_lt (Nat.lt_of_lt_of_le Nat.one_pos h) Nat.one_pos) r.isLt⟩
 
 /-- **One descending sweep.** `sweepDescend N a K` updates the row `a` in place at the indices
 `j = K, K - 1, …, 1`, in this order, skipping any `j > N`: each such entry becomes its current value
@@ -60,7 +60,7 @@ def sweepDescend (N : ℕ) (a : Fin (N + 1) → ℕ) : ℕ → (Fin (N + 1) → 
   | k + 1 =>
     if h : k + 1 < N + 1 then
       let r : Fin (N + 1) := ⟨k + 1, h⟩
-      let rPred : Fin (N + 1) := ⟨k, by omega⟩
+      let rPred : Fin (N + 1) := ⟨k, Nat.lt_of_succ_lt h⟩
       sweepDescend N (Function.update a r (a r + a rPred)) k
     else
       sweepDescend N a k
