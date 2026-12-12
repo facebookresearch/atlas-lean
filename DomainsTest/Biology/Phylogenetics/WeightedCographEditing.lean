@@ -145,3 +145,94 @@ example : crossCost distinctCost original .spec {0} {2} = 5 := by
       · intro _ _
         rfl
     _ = _ := by simp [distinctCost]
+
+section SpeciesCuts
+
+open WantedExt.Biology.ComputationalBiology.LCAReconciliationWanted
+
+-- The same five-node rooted-binary fixture shape as in GeneDuplicationTriples:
+-- leaves a, b, c are 0, 1, 2; the parent of b and c is 3; the global root is 4.
+private def speciesParent (v : Fin 5) : Option (Fin 5) :=
+  if v = 4 then none else if v = 1 ∨ v = 2 then some 3 else some 4
+
+private def speciesTree : RootedBinTree (Fin 5) where
+  parent := speciesParent
+  root := 4
+  parent_root := rfl
+  parent_isSome := by decide
+  reach_root := by
+    intro v
+    fin_cases v <;> first | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | exact ⟨2, rfl⟩
+  binary := by
+    intro u
+    fin_cases u <;> simp [Fin.univ_succ, Finset.filter_insert, speciesParent]
+
+private def speciesLabel (g : Fin 3) : {v // speciesTree.IsLeaf v} :=
+  ⟨Fin.castLE (by decide : 3 ≤ 5) g, by
+    fin_cases g <;> simp [RootedBinTree.IsLeaf, RootedBinTree.children, speciesTree,
+      speciesParent, Fin.forall_fin_succ]⟩
+
+-- Every genuine ancestor occurs within the first three iterates of this fixture.
+private theorem speciesTree_le (v u : Fin 5) : speciesTree.Le v u ↔
+    v = u ∨ speciesParent v = some u ∨ (speciesParent v).bind speciesParent = some u := by
+  have gone (v : Fin 5) : speciesTree.ancestor 3 v = none := by fin_cases v <;> rfl
+  constructor
+  · rintro ⟨k, hk⟩
+    rcases k with _ | _ | _ | k
+    · exact Or.inl (Option.some.inj hk)
+    · exact Or.inr (Or.inl hk)
+    · exact Or.inr (Or.inr hk)
+    · have hn : speciesTree.ancestor (k + 3) v = none := by
+        rw [RootedBinTree.ancestor, Function.iterate_add_apply]
+        change Nat.iterate (fun o => o.bind speciesParent) k (speciesTree.ancestor 3 v) = none
+        rw [gone]
+        exact Function.iterate_fixed rfl k
+      rw [hn] at hk
+      cases hk
+  · rintro (rfl | h | h)
+    · exact ⟨0, rfl⟩
+    · exact ⟨1, h⟩
+    · exact ⟨2, h⟩
+
+-- On the full family only the global root's two clades are admissible.
+example : SpeciesSplit speciesTree speciesLabel univ {0} {1, 2} := by
+  refine ⟨4, 0, 3, by decide, rfl, rfl, ?_, ?_, ?_, ?_⟩
+  · intro g _
+    fin_cases g <;> first | exact ⟨1, rfl⟩ | exact ⟨2, rfl⟩
+  · intro q h
+    have ha : speciesTree.Le 0 q := h 0 (mem_univ _)
+    have hb : speciesTree.Le 1 q := h 1 (mem_univ _)
+    fin_cases q <;> first | exact ⟨0, rfl⟩ | simp [speciesTree_le, speciesParent] at ha hb
+  · intro g hg
+    obtain rfl := mem_singleton.mp hg
+    exact ⟨0, rfl⟩
+  · intro g hg
+    simp only [mem_insert, mem_singleton] at hg
+    obtain rfl | rfl := hg <;> exact ⟨1, rfl⟩
+
+example : ¬ SpeciesSplit speciesTree speciesLabel univ {0, 1} {2} := by
+  rintro ⟨p, a, _, _, hparent, _, _, _, hleft, _⟩
+  have ha : speciesTree.Le 0 a := hleft 0 (by decide)
+  have hb : speciesTree.Le 1 a := hleft 1 (by decide)
+  rw [speciesTree_le] at ha hb
+  fin_cases a <;> simp [speciesTree, speciesParent, Fin.ext_iff] at hparent ha hb
+
+-- Restricting the gene family to b and c moves the split below the global root.
+example : SpeciesSplit speciesTree speciesLabel {1, 2} {1} {2} := by
+  refine ⟨3, 1, 2, by decide, rfl, rfl, ?_, ?_, ?_, ?_⟩
+  · intro g hg
+    simp only [mem_insert, mem_singleton] at hg
+    obtain rfl | rfl := hg <;> exact ⟨1, rfl⟩
+  · intro q h
+    have hb : speciesTree.Le 1 q := h 1 (by decide)
+    have hc : speciesTree.Le 2 q := h 2 (by decide)
+    fin_cases q <;>
+      first | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | simp [speciesTree_le, speciesParent] at hb hc
+  · intro g hg
+    obtain rfl := mem_singleton.mp hg
+    exact ⟨0, rfl⟩
+  · intro g hg
+    obtain rfl := mem_singleton.mp hg
+    exact ⟨0, rfl⟩
+
+end SpeciesCuts
