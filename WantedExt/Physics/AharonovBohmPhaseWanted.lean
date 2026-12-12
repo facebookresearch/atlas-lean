@@ -50,15 +50,10 @@ namespace WantedExt.Physics.AharonovBohmPhase
 @[expose] public noncomputable def xyProjection (x : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   (x 0 : ℂ) + Complex.I * (x 1 : ℂ)
 
-/-- Continuity of the transverse projection. -/
-public theorem continuous_xyProjection : Continuous xyProjection := by
-  unfold xyProjection
-  fun_prop
-
 /-- The transverse projection of a path. -/
 @[expose] public noncomputable def xyPath {x y : EuclideanSpace ℝ (Fin 3)} (γ : Path x y) :
     Path (xyProjection x) (xyProjection y) :=
-  γ.map continuous_xyProjection
+  γ.map (by unfold xyProjection; fun_prop)
 
 /-- A closed path winds `n` times around the `z`-axis. -/
 @[expose] public def HasAxisWinding {x : EuclideanSpace ℝ (Fin 3)} (γ : Path x x) (n : ℤ) : Prop :=
@@ -87,11 +82,13 @@ path phase only by the endpoint factor and leaves every closed-loop phase unchan
 
 For a global `C¹` vector potential whose curl is an axial field supported inside a cylinder, the
 circulation around an exterior loop of winding number `n` is `n` times the total magnetic flux.
-Two exterior paths whose concatenation winds once therefore have relative phase
-`exp (i q Φ / ℏ)`. This factor is one exactly when `q Φ / (2πℏ)` is an integer. The magnetic field,
-and hence the Lorentz force, vanishes on the exterior; the local classical force law there is
-independent of the enclosed flux, and `C²` trajectories with the same initial position and velocity
-coincide throughout their common time interval.
+Two exterior paths such that `γ₁` followed by the reverse of `γ₂` winds once around the axis
+therefore have relative phase `exp (i q Φ / ℏ)`. Under the ideal model in which each field-free
+partial amplitude is multiplied by its path phase, the interference pattern is unchanged exactly
+when `q Φ / (2πℏ)` is an integer. The magnetic field, and hence the Lorentz force, vanishes on the
+exterior; the local classical force law there is independent of the enclosed flux, and `C²`
+trajectories with the same initial position and velocity coincide throughout their common time
+interval.
 
 Sources: Y. Aharonov and D. Bohm, "Significance of electromagnetic potentials in the quantum
 theory", *Physical Review* 115 (1959), 485–491, https://doi.org/10.1103/PhysRev.115.485;
@@ -125,7 +122,6 @@ public theorem_wanted aharonov_bohm_phase
       ∀ {x : EuclideanSpace ℝ (Fin 3)} (γ : Path x x), γ.IsPiecewiseC1 → range γ ⊆ Ω →
         phase q ℏ A' γ = phase q ℏ A γ) ∧
     ∀ (R₀ : ℝ) (hR₀ : 0 < R₀) (Bz : ℝ × ℝ → ℝ),
-      Continuous Bz → Integrable Bz →
       (∀ p : ℝ × ℝ, R₀ ^ 2 < p.1 ^ 2 + p.2 ^ 2 → Bz p = 0) →
       ∀ (Afull : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)), ContDiff ℝ 1 Afull →
         (∀ x, euclideanCurl Afull x = axialField Bz x) →
@@ -139,7 +135,8 @@ public theorem_wanted aharonov_bohm_phase
           HasAxisWinding (γ₁.trans γ₂.symm) 1 →
           phase q ℏ Afull γ₁ / phase q ℏ Afull γ₂ =
             Complex.exp (Complex.I * ((q * Φ / ℏ : ℝ) : ℂ)) ∧
-          (phase q ℏ Afull γ₁ / phase q ℏ Afull γ₂ = 1 ↔
+          ((∀ ψ₁ ψ₂ : ℂ,
+            ‖phase q ℏ Afull γ₁ * ψ₁ + phase q ℏ Afull γ₂ * ψ₂‖ = ‖ψ₁ + ψ₂‖) ↔
             ∃ n : ℤ, q * Φ / (2 * Real.pi * ℏ) = n)) ∧
         (∀ x ∈ solenoidExterior R₀, axialField Bz x = 0 ∧
           ∀ v : EuclideanSpace ℝ (Fin 3),
