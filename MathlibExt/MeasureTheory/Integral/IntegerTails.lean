@@ -20,9 +20,12 @@ import MathlibExt.Probability.Statistics.WaldInequalities
 Counting the positive integer thresholds reached by a finite height gives its floor.
 For a nonnegative measurable function, the sum of the masses of its positive integer
 superlevel sets is at most its integral. The integral is at most this sum plus the total mass
-of the space. Each threshold includes its endpoint. On a finite measure space, integrability is
-equivalent to summability of these masses; counting measure on the natural numbers shows that
-finite total mass is needed.
+of the space. Each threshold includes its endpoint.
+On a finite measure space, a nonnegative measurable real function is integrable exactly when the
+real masses of its positive integer superlevel sets are summable
+(`integrable_nonneg_iff_summable_integer_tails`). On the natural numbers with counting measure,
+the constant function $1/2$ is not integrable although all of its positive integer superlevel
+sets have measure zero (`count_half_not_integrable_zero_integer_tails`).
 -/
 
 public section
@@ -116,9 +119,8 @@ theorem integrable_nonneg_iff_summable_integer_tails [IsFiniteMeasure μ] {f : X
 On the natural numbers with counting measure, the constant function with value $1/2$ is not
 integrable, although every one of its superlevel sets at a positive integer has measure zero.
 
-Source: proved here, to show that the integrability criterion above needs finite total
-measure. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3, Exercise 8.6,
-p. 75. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.6, p. 75. -/
 theorem count_half_not_integrable_zero_integer_tails :
     ¬Integrable (fun _ : ℕ ↦ (1 / 2 : ℝ)) Measure.count ∧
       ∀ n : ℕ, Measure.count {x : ℕ | (n : ℝ) + 1 ≤ (fun _ ↦ (1 / 2 : ℝ)) x} = 0 := by
