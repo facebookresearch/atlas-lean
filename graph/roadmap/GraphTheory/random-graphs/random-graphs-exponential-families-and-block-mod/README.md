@@ -1,5 +1,7 @@
 # Random graphs: exponential families and block models
 
+- [Identifiability of two-class stochastic block models on at least 16 nodes](identifiability-of-two-class-block-models.md)
+- [Proof of identifiability of two-class stochastic block models](two-class-block-model-identifiability-proof/README.md)
 - [Normalizing constant of an exponential random graph model](ergm-normalizer.md)
 - [Exponential-family random graph law](ergm-prob.md)
 - [Exponential random graph probabilities are positive](ergm-prob-pos.md)
