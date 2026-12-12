@@ -12,12 +12,9 @@ There is one fixed finite-control simulator given only the read-only input word 
 
 ## Proof depends on
 
-- [Capped two-fifths-space simulation](capped-two-fifths-space-simulation.md), a cap search yielding a cap within a constant factor of $t+2$, and reusable scratch-space bounds for the successive simulations.
-
-## Expansion
-
-Prove that caps can be supplied internally, workspace can be cleared or reused between trials, and outcome/state correctness survives moving from a sufficiently large cap to any halted time. Keep the access hypothesis uniform in all caps, not just one chosen after the actual halt.
+- [Capped one-writable-tape simulation in two-fifths-power space](../capped-two-fifths-space-simulation.md), a cap search yielding a cap within a constant factor of $t+2$, and reusable scratch-space bounds for the successive simulations.
+- [The outcome of a halted source machine is the same at every later time](outcome-constant-after-halting.md)
 
 ## Sources
 
-- OpenAI, [machine, accessor and unknown-time statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OneTapeSpace.lean#L11-L271).
+- OpenAI, [the unknown-time statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OneTapeSpace.lean#L265-L271), with [the machine, work-bit and access definitions it uses](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OneTapeSpace.lean#L11-L256).
