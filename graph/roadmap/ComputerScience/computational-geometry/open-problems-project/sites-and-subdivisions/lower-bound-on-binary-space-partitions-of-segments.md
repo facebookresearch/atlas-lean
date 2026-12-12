@@ -1,0 +1,17 @@
+# Disjoint planar segments can require binary space partitions of size n log n / log log n
+
+For $n \ge 1$, let $b(n)$ be the least $m$ such that every set of $n$ pairwise disjoint line segments in the plane admits a [binary space partition](binary-space-partition-of-disjoint-planar-segments.md) of size at most $m$. Then $b(n) = \Omega(n \log n / \log\log n)$ (Tóth): there are sets of $n$ disjoint segments for which every BSP has size $\Omega(n \log n / \log\log n)$. Together with the [matching upper bound](binary-space-partitions-of-size-n-log-n-over-log-log-n.md), $b(n) = \Theta(n \log n / \log\log n)$.
+
+## Depends on
+
+- [Binary space partition of disjoint planar segments](binary-space-partition-of-disjoint-planar-segments.md)
+
+## Remarks
+
+The source's claims beyond the statement above. TOPP 14 records that "Tóth improved the trivial $\Omega(n)$ lower bound to $\Omega(n\log n/\log\log n)$" (Partial and Related Results).
+
+## Sources
+
+- Cs. D. Tóth, "A note on binary plane partitions", *Discrete & Computational Geometry* 30 (2003), 3–16, doi:[10.1007/s00454-003-2921-x](https://doi.org/10.1007/s00454-003-2921-x).
+- Cs. D. Tóth, "Binary plane partitions for disjoint line segments", *Discrete & Computational Geometry* 45 (2011), 617–646, doi:[10.1007/s00454-011-9341-0](https://doi.org/10.1007/s00454-011-9341-0); author version at <http://csabatoth.org/bsp16.pdf>: Section 1 ("there are sets of $n$ disjoint line segments for which any BSP has $\Omega(n \log n/ \log \log n)$ size", citing the note above).
+- [The Open Problems Project, problem 14](https://topp.openproblem.net/p14), source file `Problems/P.000014` at revision [e82a6ed](https://github.com/edemaine/topp/tree/e82a6ed90c6e5ee6f6b8b3ad16b356f570864d4d/Problems): Partial and Related Results.
