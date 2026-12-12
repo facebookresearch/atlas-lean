@@ -976,10 +976,7 @@ private lemma rmap_sqrt_trick {U : Set ℂ} (hUo : IsOpen U)
     intro z hz w hw hzw
     have hzw' : s z ^ 2 = s w ^ 2 := congrArg (· ^ 2) hzw
     rw [hsq z hz, hsq w hw] at hzw'
-    have hmob : rmap_mob (-c) (rmap_mob c (f z))
-        = rmap_mob (-c) (rmap_mob c (f w)) := congrArg _ hzw'
-    rw [rmap_mob_inv hc (hfnorm z hz), rmap_mob_inv hc (hfnorm w hw)] at hmob
-    exact hfinj hz hw hmob
+    exact hfinj hz hw (rmap_mob_injOn hc (hmaps hz) (hmaps hw) hzw')
   refine ⟨s z₀, hsnorm z₀ hz₀, fun z => rmap_mob (s z₀) (s z), ?_, ?_⟩
   · have hFdiff : DifferentiableOn ℂ (fun z => rmap_mob (s z₀) (s z)) U :=
       (rmap_mob_diffOn (hsnorm z₀ hz₀)).comp hsdiff
@@ -990,12 +987,8 @@ private lemma rmap_sqrt_trick {U : Set ℂ} (hUo : IsOpen U)
         rmap_mob_maps (hsnorm z₀ hz₀) (hsnorm z hz)
     have hFinj : Set.InjOn (fun z => rmap_mob (s z₀) (s z)) U := by
       intro z hz w hw heq
-      have heq' : rmap_mob (s z₀) (s z) = rmap_mob (s z₀) (s w) := heq
-      have hmob : rmap_mob (-(s z₀)) (rmap_mob (s z₀) (s z))
-          = rmap_mob (-(s z₀)) (rmap_mob (s z₀) (s w)) := congrArg _ heq'
-      rw [rmap_mob_inv (hsnorm z₀ hz₀) (hsnorm z hz),
-        rmap_mob_inv (hsnorm z₀ hz₀) (hsnorm w hw)] at hmob
-      exact hsinj hz hw hmob
+      exact hsinj hz hw
+        (rmap_mob_injOn (hsnorm z₀ hz₀) (hsmem z hz) (hsmem w hw) heq)
     have hFz0 : (fun z => rmap_mob (s z₀) (s z)) z₀ = 0 := rmap_mob_self _
     exact ⟨hFdiff, hFinj, hFmaps, hFz0⟩
   · intro z hz
@@ -1125,26 +1118,29 @@ private lemma rmap_rotate {U : Set ℂ} (hUo : IsOpen U)
   · rw [hFder, Complex.ofReal_re]
     exact norm_pos_iff.mpr hd0
 
-/-- Schwarz comparison of two normalized disc bijections. -/
-private lemma rmap_schwarz_le {U : Set ℂ} (hUo : IsOpen U)
+/-- Let `U` be open with `z₀ ∈ U`, and let `f, g` be differentiable on `U`, bijections
+from `U` onto the unit disc, with `f z₀ = g z₀ = 0`. Then `h = g ∘ invFunOn f U` is
+differentiable on the unit disc, satisfies `h 0 = 0`, maps the unit disc into the closed
+unit ball around `h 0`, and has derivative `deriv g z₀ * (deriv f z₀)⁻¹` at `0`. -/
+private lemma rmap_comp_inv_mapsTo_closedBall_hasDerivAt {U : Set ℂ} (hUo : IsOpen U)
     {z₀ : ℂ} (hz₀ : z₀ ∈ U) {f g : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f U) (hfbij : Set.BijOn f U (ball 0 1))
     (hg : DifferentiableOn ℂ g U) (hgbij : Set.BijOn g U (ball 0 1))
     (hfz0 : f z₀ = 0) (hgz0 : g z₀ = 0) :
     DifferentiableOn ℂ (fun w => g (Function.invFunOn f U w)) (ball 0 1) ∧
+    (fun w => g (Function.invFunOn f U w)) 0 = 0 ∧
+    Set.MapsTo (fun w => g (Function.invFunOn f U w)) (ball 0 1)
+      (Metric.closedBall ((fun w => g (Function.invFunOn f U w)) 0) 1) ∧
     HasDerivAt (fun w => g (Function.invFunOn f U w))
-      (deriv g z₀ * (deriv f z₀)⁻¹) 0 ∧
-    ‖deriv g z₀‖ ≤ ‖deriv f z₀‖ := by
-  have hfinv_maps : Set.MapsTo (Function.invFunOn f U) (ball 0 1) U := by
-    intro w hw
-    exact (rmap_invFunOn_mem hfbij hw).1
+      (deriv g z₀ * (deriv f z₀)⁻¹) 0 := by
+  have hfinv_maps : Set.MapsTo (Function.invFunOn f U) (ball 0 1) U :=
+    hfbij.surjOn.mapsTo_invFunOn
   have hdiff : DifferentiableOn ℂ (fun w => g (Function.invFunOn f U w))
       (ball 0 1) :=
     hg.comp (rmap_invFunOn_diffOn hUo hf hfbij) hfinv_maps
   have hmaps : Set.MapsTo (fun w => g (Function.invFunOn f U w))
-      (ball 0 1) (ball 0 1) := by
-    intro w hw
-    exact hgbij.mapsTo (hfinv_maps hw)
+      (ball 0 1) (ball 0 1) :=
+    hgbij.mapsTo.comp hfinv_maps
   have hfinv0 : Function.invFunOn f U 0 = z₀ := by
     rw [← hfz0]
     exact rmap_invFunOn_eq hfbij.injOn hz₀
@@ -1161,14 +1157,28 @@ private lemma rmap_schwarz_le {U : Set ℂ} (hUo : IsOpen U)
   have hcompLam : HasDerivAt (fun w => g (Function.invFunOn f U w))
       (deriv g z₀ * (deriv f z₀)⁻¹) 0 :=
     HasDerivAt.comp_of_eq 0 hg_der hfinv_der hfinv0.symm
-  have hfne : deriv f z₀ ≠ 0 :=
-    rmap_deriv_ne_zero_of_injOn hUo hf hfbij.injOn hz₀
-  have hpos : 0 < ‖deriv f z₀‖ := norm_pos_iff.mpr hfne
   have hmaps_closed : Set.MapsTo (fun w => g (Function.invFunOn f U w))
       (ball 0 1)
       (Metric.closedBall ((fun w => g (Function.invFunOn f U w)) 0) 1) := by
     rw [hh0]
     exact fun w hw => Metric.ball_subset_closedBall (hmaps hw)
+  exact ⟨hdiff, hh0, hmaps_closed, hcompLam⟩
+
+/-- Schwarz comparison of two normalized disc bijections. -/
+private lemma rmap_schwarz_le {U : Set ℂ} (hUo : IsOpen U)
+    {z₀ : ℂ} (hz₀ : z₀ ∈ U) {f g : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f U) (hfbij : Set.BijOn f U (ball 0 1))
+    (hg : DifferentiableOn ℂ g U) (hgbij : Set.BijOn g U (ball 0 1))
+    (hfz0 : f z₀ = 0) (hgz0 : g z₀ = 0) :
+    DifferentiableOn ℂ (fun w => g (Function.invFunOn f U w)) (ball 0 1) ∧
+    HasDerivAt (fun w => g (Function.invFunOn f U w))
+      (deriv g z₀ * (deriv f z₀)⁻¹) 0 ∧
+    ‖deriv g z₀‖ ≤ ‖deriv f z₀‖ := by
+  obtain ⟨hdiff, -, hmaps_closed, hcompLam⟩ :=
+    rmap_comp_inv_mapsTo_closedBall_hasDerivAt hUo hz₀ hf hfbij hg hgbij hfz0 hgz0
+  have hfne : deriv f z₀ ≠ 0 :=
+    rmap_deriv_ne_zero_of_injOn hUo hf hfbij.injOn hz₀
+  have hpos : 0 < ‖deriv f z₀‖ := norm_pos_iff.mpr hfne
   have hbound := Complex.norm_deriv_le_div_of_mapsTo_ball hdiff hmaps_closed
     (by norm_num : (0 : ℝ) < 1)
   have hder0 : deriv (fun w => g (Function.invFunOn f U w)) 0
@@ -1186,9 +1196,8 @@ private lemma rmap_schwarz_eqOn {U : Set ℂ} (hUo : IsOpen U)
     (hfz0 : f z₀ = 0) (hgz0 : g z₀ = 0)
     (hdeq : deriv g z₀ = deriv f z₀) :
     Set.EqOn g f U := by
-  have hschw := rmap_schwarz_le hUo hz₀ hf hfbij hg hgbij hfz0 hgz0
-  have hdiff := hschw.1
-  have hcompLam := hschw.2.1
+  obtain ⟨hdiff, hh0, hmaps_closed, hcompLam⟩ :=
+    rmap_comp_inv_mapsTo_closedBall_hasDerivAt hUo hz₀ hf hfbij hg hgbij hfz0 hgz0
   have hfne : deriv f z₀ ≠ 0 :=
     rmap_deriv_ne_zero_of_injOn hUo hf hfbij.injOn hz₀
   have hdslope : dslope (fun w => g (Function.invFunOn f U w)) 0 0 = 1 := by
@@ -1196,22 +1205,6 @@ private lemma rmap_schwarz_eqOn {U : Set ℂ} (hUo : IsOpen U)
   have hnorm : ‖dslope (fun w => g (Function.invFunOn f U w)) 0 0‖
       = 1 / 1 := by
     rw [hdslope, norm_one, div_one]
-  have hfinv0 : Function.invFunOn f U 0 = z₀ := by
-    rw [← hfz0]
-    exact rmap_invFunOn_eq hfbij.injOn hz₀
-  have hh0 : (fun w => g (Function.invFunOn f U w)) 0 = 0 := by
-    have hbeta : (fun w => g (Function.invFunOn f U w)) 0
-        = g (Function.invFunOn f U 0) := rfl
-    rw [hbeta, hfinv0, hgz0]
-  have hmaps : Set.MapsTo (fun w => g (Function.invFunOn f U w))
-      (ball 0 1) (ball 0 1) := by
-    intro w hw
-    exact hgbij.mapsTo ((rmap_invFunOn_mem hfbij hw).1)
-  have hmaps_closed : Set.MapsTo (fun w => g (Function.invFunOn f U w))
-      (ball 0 1)
-      (Metric.closedBall ((fun w => g (Function.invFunOn f U w)) 0) 1) := by
-    rw [hh0]
-    exact fun w hw => Metric.ball_subset_closedBall (hmaps hw)
   have haff := Complex.affine_of_mapsTo_ball_of_norm_dslope_eq_div hdiff
     hmaps_closed (Metric.mem_ball_self (by norm_num : (0 : ℝ) < 1)) hnorm
   intro z hz
