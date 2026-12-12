@@ -1,6 +1,7 @@
 # Contour integrals and antiderivatives
 
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md)
+- [Contour integral operations and uniform limits](contour-integral-operations-and-uniform-limits/README.md)
 - [ML estimate for contour integrals](norm-contour-integral-le.md)
 - [Change of variables in a complex line integral](curve-integral-map-eq-comp-mul-deriv.md)
 - [The reciprocal function has no antiderivative on an annulus](not-exists-has-deriv-at-inv-on-annulus.md)
