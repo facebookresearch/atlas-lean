@@ -23,6 +23,4 @@ Isolate the endomorphism-module rank bound used in the rank-one case (Papikian, 
 
 ## Sources
 
-- A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, Definition 6.1.1 and proof of Lemma 6.1.2 (rank and scalar action).
-- A. Eggink, [*Diophantine Maps*](https://studenttheses.uu.nl/handle/20.500.12932/47603), Utrecht University master’s thesis (2024), Definition 7.1.3 and proof of Lemma 7.1.4.
-- M. Papikian, [*Drinfeld Modules*](https://doi.org/10.1007/978-3-031-19707-9_3), Graduate Texts in Mathematics 296 (2023), chapter 3, Theorem 3.4.1 (endomorphism-module bound used for rank one).
+- A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745. Version read and numbered here: [arXiv:2410.03485v1](https://arxiv.org/abs/2410.03485v1), Definition 6.1.1 and proof of Lemma 6.1.2, citing Papikian [10, Theorem 3.4.1] for the rank bound.

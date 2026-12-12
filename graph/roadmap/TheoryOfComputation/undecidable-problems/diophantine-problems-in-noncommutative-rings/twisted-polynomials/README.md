@@ -14,7 +14,7 @@ Let $q$ be a power of a prime $p$ and let $K$ be a field containing $\mathbb F_q
 The polynomial case transfers Denef’s negative answer over $\mathbb F_q[T]$ to $K\{\tau\}$. The translation preserves simultaneous solvability, not just individual equations. Choosing $\gamma$ to be evaluation at zero leaves only $\tau$ to name besides the ring constants (Eggink, Remark 6.1.4).
 
 - [Finite systems of equations in a ring with named constants](systems-of-ring-equations.md)
-- [Effective Diophantine maps between rings with named constants](effective-diophantine-map-of-rings.md)
+- [Diophantine maps](diophantine-maps.md)
 - [Transfer of Hilbert’s tenth problem along an effective Diophantine map](effective-diophantine-transfer.md)
 - [Hilbert’s tenth problem over a finite-field polynomial ring with the indeterminate named](hilbert-tenth-finite-field-polynomials.md)
 - [The Carlitz module is an effective Diophantine map](effective-carlitz-model.md)
@@ -33,6 +33,4 @@ Eggink also states that recursively enumerable and Diophantine sets coincide ove
 
 ## Sources
 
-- A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, Definitions 1.2.1 and 1.3.1, Theorem 1.2.2, and §§5–6.5. Numbered results on this page refer to this version.
-- A. Eggink, [*Diophantine Maps*](https://studenttheses.uu.nl/handle/20.500.12932/47603), Utrecht University master’s thesis (2024), §§4.1–4.3, chapter 5 and §§7.1–7.6.
-- Journal publication: A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745.
+- A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745. Version read and numbered here: [arXiv:2410.03485v1](https://arxiv.org/abs/2410.03485v1), Definitions 1.2.1 and 1.3.1, Theorem 1.2.2 and §§5–6.5.

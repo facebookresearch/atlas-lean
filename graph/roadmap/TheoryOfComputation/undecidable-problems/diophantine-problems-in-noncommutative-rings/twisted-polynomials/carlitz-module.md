@@ -20,6 +20,4 @@ None.
 
 ## Sources
 
-- A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, Definition 1.3.1 and Remark 6.1.4.
-- A. Eggink, [*Diophantine Maps*](https://studenttheses.uu.nl/handle/20.500.12932/47603), Utrecht University master’s thesis (2024), Definition 1.3.1 and Notation 7.1.1.
-- M. Papikian, [*Drinfeld Modules*](https://doi.org/10.1007/978-3-031-19707-9_3), Graduate Texts in Mathematics 296 (2023), chapter 3, Definition 3.2.5.
+- A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745. Version read and numbered here: [arXiv:2410.03485v1](https://arxiv.org/abs/2410.03485v1), Definition 1.3.1 and Remark 6.1.4.

@@ -19,6 +19,4 @@ None.
 
 ## Sources
 
-- A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, Definition 1.2.1 and the coefficient formula in the proof of Lemma 6.1.6.
-- A. Eggink, [*Diophantine Maps*](https://studenttheses.uu.nl/handle/20.500.12932/47603), Utrecht University master’s thesis (2024), Definition 1.3.1 and Notation 7.1.1.
-- The general skew-polynomial construction in pinned Mathlib is [`SkewPolynomial`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/SkewPolynomial/Basic.lean#L94 "SkewPolynomial"); the endomorphism here is the $q$-power Frobenius.
+- A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745. Version read and numbered here: [arXiv:2410.03485v1](https://arxiv.org/abs/2410.03485v1), Definition 1.2.1 and the coefficient formula in the proof of Lemma 6.1.6.

@@ -10,16 +10,12 @@ Let $q=p^e$ for a prime $p$ and an integer $e\geq 1$. In the ordinary polynomial
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-Denef’s Diophantine interpretation of arithmetic in positive-characteristic polynomial rings (Denef, cited below).
+Denef’s positive-characteristic polynomial-ring theorem, cited as [4] in the proof of Theorem 6.1.7.
 
 ## Expansion
 
-Isolate Denef’s Diophantine interpretation of arithmetic in polynomial rings of positive characteristic, the input beyond undecidability over the natural numbers (Denef, cited below).
+Separate the proof ingredients of the positive-characteristic polynomial-ring result used by Eggink. The proof of Theorem 6.1.7 invokes Denef [4] for this input.
 
 ## Sources
 
-- A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, §1.1 and the proof of Theorem 6.1.7, which invokes Denef for precisely $(\mathbb F_q[T],L_T)$.
-- A. Eggink, [*Diophantine Maps*](https://studenttheses.uu.nl/handle/20.500.12932/47603), Utrecht University master’s thesis (2024), proof of Theorem 7.1.7.
-- J. Denef, [“The Diophantine problem for polynomial rings of positive characteristic”](https://doi.org/10.1016/S0049-237X(08)71623-9), in *Logic Colloquium ’78* (1979), pp. 131–145. See also J. Demeyer, [*Inventiones Mathematicae* 170 (2007), 655–670](https://doi.org/10.1007/s00222-007-0078-6), §1, on the positive-characteristic polynomial case and the Diophantine model of arithmetic.
+- A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745. Version read and numbered here: [arXiv:2410.03485v1](https://arxiv.org/abs/2410.03485v1), §§1.1 and 4 and proof of Theorem 6.1.7, citing Denef [4] in the language with $T$ named.

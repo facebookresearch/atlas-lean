@@ -2,7 +2,7 @@
 
 Let $R$ be an associative ring with identity, not necessarily commutative. Fix a finite list of elements of $R$ as named constants, in addition to $0$ and $1$. A ring term is built from these constants and variables using addition and multiplication, in the indicated order. A finite system is a conjunction of equalities between pairs of such terms. A solution assigns elements of $R$ to the variables and makes every equality true.
 
-Hilbert’s tenth problem in this language asks whether there is an algorithm that, on input a finite system, decides whether it has a solution in $R$. The input names the constants by symbols; the elements of the solution need not have computable codes.
+Hilbert’s tenth problem in this language asks whether an algorithm can decide solvability of these systems. Eggink takes this problem to exist when a computably presented subring contains all the named constants and each of its elements has a Diophantine singleton in $R$: a finite system with auxiliary variables defines that element alone in one designated coordinate. The unknowns range over $R$, not just this subring.
 
 ## Depends on
 
@@ -15,5 +15,4 @@ None.
 
 ## Sources
 
-- A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, §1.1, §3 (conventions), Definition 5.0.1 and the introduction to Definition 5.0.4.
-- A. Eggink, [*Diophantine Maps*](https://studenttheses.uu.nl/handle/20.500.12932/47603), Utrecht University master’s thesis (2024), Definitions 2.2.1 and 4.1.7 (the systems version, not its single-relation variant).
+- A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745. Version read and numbered here: [arXiv:2410.03485v1](https://arxiv.org/abs/2410.03485v1), §1.1, §3 (ring and language conventions), Definition 5.0.1, Notation 5.0.2 and Definition 5.0.4.

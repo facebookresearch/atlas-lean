@@ -10,18 +10,12 @@ Let $q=p^e$ for a prime $p$ and an integer $e\geq1$, and let $F=\mathbb F_q(T)$ 
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-The interpretations of arithmetic over rational function fields in the cited papers of Pheidas and Videla.
+Pheidas’s odd-characteristic result [11] and Videla’s characteristic-two result [14], cited in the proof of Theorem 6.2.8.
 
 ## Expansion
 
-Separate the proof prerequisites for the two characteristic cases: Pheidas’s interpretation over odd-characteristic rational function fields and Videla’s characteristic-two reduction (Eggink, proof of Theorem 6.2.8).
+Separate the two inputs Eggink cites in the proof of Theorem 6.2.8: Pheidas [11] when $p\geq3$ and Videla [14] when $p=2$.
 
 ## Sources
 
-- A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, §1.1 and the proof of Theorem 6.2.8 (Pheidas for odd characteristic; Videla for characteristic two).
-- A. Eggink, [*Diophantine Maps*](https://studenttheses.uu.nl/handle/20.500.12932/47603), Utrecht University master’s thesis (2024), §1.1, Theorem 5.2.12 (odd characteristic), and the proof of Theorem 7.3.7.
-- T. Pheidas, [“Hilbert’s tenth problem for fields of rational functions over finite fields”](https://doi.org/10.1007/BF01239506), *Inventiones Mathematicae* 103 (1991), 1–8; C. Videla, [“Hilbert’s tenth problem for rational function fields in characteristic 2”](https://doi.org/10.2307/2160192), *Proceedings of the AMS* 120 (1994), 249–253.
-- J. Koenigsmann, [“Undecidability in number theory”](https://doi.org/10.1007/978-3-642-54936-6_5), §5.2 ([arXiv:1309.0441v1](https://arxiv.org/abs/1309.0441v1)).
-- The ordinary rational function field is [`RatFunc`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/Defs.lean#L66 "RatFunc") in pinned Mathlib.
+- A. Eggink, [“Hilbert’s tenth problem for some noncommutative rings”](https://doi.org/10.1016/j.apal.2026.103745), *Annals of Pure and Applied Logic* 177 (2026), article 103745. Version read and numbered here: [arXiv:2410.03485v1](https://arxiv.org/abs/2410.03485v1), §§1.1 and 4 and proof of Theorem 6.2.8, citing Pheidas [11] for odd characteristic and Videla [14] for characteristic two.
