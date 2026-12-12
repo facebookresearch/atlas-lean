@@ -11,7 +11,7 @@ Consider parametric timed automata $\mathcal{A}$ with exactly four clocks and tw
 
 ## Proof depends on
 
-- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed.md)
+- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed-automata-is-undecidable.md)
 
 ## Sources
 
