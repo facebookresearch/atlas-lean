@@ -1,7 +1,7 @@
 # The decomposition $z = \tau p + q$
 
-For `τ ∈ 𝔖_g`, every `z ∈ ℂ^g` is `τ p + q` for exactly
-one pair `(p, q)` of real vectors.
+For $\tau \in \mathfrak S_g$, every $z \in \mathbb C^g$
+is $\tau p + q$ for exactly one pair $(p, q)$ of real vectors.
 
 ## Sources
 

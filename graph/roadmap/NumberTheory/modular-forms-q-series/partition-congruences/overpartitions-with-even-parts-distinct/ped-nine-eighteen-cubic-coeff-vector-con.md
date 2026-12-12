@@ -1,4 +1,4 @@
-# Congruences modulo 27 for (9, 18)-overpartitions from the cubic coefficient vectors
+# Congruences modulo 27 for [9, 18]-overpartitions from the cubic coefficient vectors
 
 Let
 $\mathrm{ped}_{9,18}(n)$ be the number of $[9, 18]$-overpartitions of $n$ with even parts

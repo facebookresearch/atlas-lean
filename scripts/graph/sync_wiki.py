@@ -253,8 +253,11 @@ CITATION_KEY = r"`(?:integers|jis|fq)-\d{4}-[0-9A-Za-z.]+(?:-[0-9A-Za-z.]+)+`"
 KEY_SEPARATOR = r"\s*(?:[,;]\s*(?:and\s+)?|and\s+)"
 CITATION_KEYS = rf"{CITATION_KEY}(?:{KEY_SEPARATOR}{CITATION_KEY})*"
 # Parentheses that hold citation keys and nothing else, with the spaces before them and, when they open a line of a
-# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays.
-ONLY_KEYS = re.compile(rf"(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
+# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays. Those that open a
+# paragraph, at the start of the text or after a blank line, go with the spaces after them, so that the paragraph
+# starts with its first word: "(`k`) Lemma 7." is "Lemma 7.".
+ONLY_KEYS = re.compile(rf"(?:\A|(?<=\n\n))(?:[ \t]*\({CITATION_KEYS}\))+[ \t]*"
+                       rf"|(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
 # Keys that parentheses hold beside other text, with their separator: "(`k`; arXiv:1)" is "(arXiv:1)", and
 # "(Theorem 2; `k`)" is "(Theorem 2)".
 KEY_FIRST = re.compile(rf"(?<=\(){CITATION_KEYS}\s*[;,]\s*")
@@ -319,8 +322,8 @@ def links_file(path: Path) -> Path:
 
 
 def reader():
-    """Autoform's annotation reader (autoform_cli.annotations, at the commit .github/autoform-ref pins): a row's page,
-    its ends and their credit are read with its own helpers, so that they cannot drift from it."""
+    """Autoform's annotation reader (autoform_cli.annotations, as autoform/ has it): a row's page, its ends and their
+    credit are read with its own helpers, so that they cannot drift from it."""
     from autoform_cli import annotations
 
     return annotations
@@ -1605,7 +1608,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         print(f"error: {len(stray)} roadmap pages have no annotation row in {LINKS.relative_to(wiki.ROOT)}",
               file=sys.stderr)
         return 1
-    index = index_project(wiki.ROOT, exclude_roots=("v1",))
+    index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
     # With the index, a row an earlier sync wrote with a module and a name stands for a declaration too; no credit
     # overrides a held marker; and every kind a page records is one lean-facts takes.
     problems = (owner_problems(read_annotations(), index) + held_conflicts(read_annotations(), index)
@@ -3288,8 +3291,9 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# What the Lean index leaves out (see run_declarations): the archived release.
-EXCLUDED = ("v1",)
+# What the Lean index leaves out (see run_declarations): the archived release, and AutoformBot's own tree, whose
+# Lean files are test fixtures and probe templates.
+EXCLUDED = ("v1", "autoform")
 # The graph's files outside its folder, graph/ or blueprint/ (docs/graph/rules.md), and the folders of them: the move
 # ledger's fragments, each of which a pull request adds (docs/graph/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",

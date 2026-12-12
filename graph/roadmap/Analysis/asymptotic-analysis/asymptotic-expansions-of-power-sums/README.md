@@ -27,3 +27,5 @@
 - [Chapter9 Phi R](chapter9-phi-r.md)
 - [Chapter9 Power Sum R](chapter9-power-sum-r.md)
 - [Asymptotic expansion of partial sums of powers times logarithms](ramanujan-part1-ch9-entry27-clausen.md)
+- [$\log n!$ is $n \log n - n + o(n)$](tendsto-log-factorial-div-sub-log.md)
+- [The average of $\log (1 + k/n)$ tends to $2 \log 2 - 1$](tendsto-log-factorial-two-mul-sub-div-su.md)

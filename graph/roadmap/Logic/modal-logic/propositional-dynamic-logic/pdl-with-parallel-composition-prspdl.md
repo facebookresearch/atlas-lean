@@ -16,7 +16,11 @@ with $p$ a propositional variable and $a$ an atomic program term.
 - $(s, t) \in R_{r_1}$ iff $s \in t \ast u$ for some $u$, and $(s, t) \in R_{r_2}$ iff $s \in u \ast t$ for some $u$;
 - $(s, t) \in R_{s_1}$ iff $t \in s \ast u$ for some $u$, and $(s, t) \in R_{s_2}$ iff $t \in u \ast s$ for some $u$.
 
-These are the *$\ast$-separated* models, with no further condition on $\ast$. Satisfiability and validity are as for PDL. The *variable-free fragment* consists of the formulas without propositional variables, built from $\bot$ alone.
+No further condition is placed on $\ast$. Satisfiability and validity are as for PDL. The *variable-free fragment* consists of the formulas without propositional variables, built from $\bot$ alone.
+
+## Remarks
+
+Rybakov and Shkatov write of these models: "The models thus defined are referred to in [2] as “$\ast$-separated.”" (p. 5), where [2] is Balbiani and Tinchev's paper. Balbiani and Tinchev call a frame $\ast$-separated only under a further condition on $\ast$: "$\ast$-separated frames, i.e. frames $\mathcal{F} = (W, R, \ast)$ such that for all $x, y, z, t \in W$, if $(x \ast y) \cap (z \ast t) \neq \emptyset$, then $x = z$ and $y = t$" (p. 19); the page [∗-separated PRSPDL models](variable-free-prspdl/star-separated-prspdl-models.md) states that condition.
 
 ## Depends on
 
@@ -31,8 +35,9 @@ None.
 
 ## Expansion
 
-Balbiani and Tinchev introduced the logic and several variants that differ in the conditions imposed on $\ast$; satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
+The logic was introduced by Benevides et al., as reported in Balbiani and Tinchev (p. 17); several variants differ in the conditions imposed on $\ast$, and satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
 
 ## Sources
 
 - M. Rybakov and D. Shkatov, "Complexity and expressivity of propositional dynamic logics with finitely many variables", *Logic Journal of the IGPL* 26(5):539–547, 2018, doi:10.1093/jigpal/jzy014; read as arXiv:1901.06407v1, <https://arxiv.org/abs/1901.06407v1>: Section 2 (syntax and semantics of IPDL, PDL and PRSPDL over $\ast$-separated models, and variable-free fragments).
+- P. Balbiani and T. Tinchev, "Definability and computability for PRSPDL", in R. Goré, B. Kooi and A. Kurucz (eds.), *Advances in Modal Logic* 10, College Publications, 2014, pp. 16–33, [PDF](http://www.aiml.net/volumes/volume10/Balbiani-Tinchev.pdf): Section 2.2, p. 19 ($\ast$-separated frames).

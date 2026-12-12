@@ -21,12 +21,12 @@ $$
 - [Every face has first charge at least seven](first-charge-lower-bound.md).
 - [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md).
 - [Adjacent large faces cannot both have first charge seven](../adjacent-large-faces-cannot-both-have-charge-seven.md): Proposition 2 excludes this for distinct adjacent faces outside the stated exception.
-- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md).
+- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 - [The charge retained by a donor in the 1/24 step](second-charge-donor-bound.md).
 
 ## Expansion
 
-Record the initial double count of edge sides, with multiplicities, and conservation under the three transfers. Derived here, not stated by the cited sources: spell out the $1/24$ receipts of a large face with first charge exactly $7$, then check the $1/288$ transfers separately for $6$-faces, $8$-faces, and larger faces, including the loss bound when the size can exceed $8$.
+Record the initial double count of edge sides, with multiplicities, and conservation under the three transfers.
 
 ## Sources
 
