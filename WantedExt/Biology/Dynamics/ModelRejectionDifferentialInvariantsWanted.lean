@@ -20,9 +20,7 @@ For the noise model `IsHadamardNoise` of
 * `gaussian_hadamard_tail`: the tail bound `P (‖C ∘ Z‖ ≥ x) ≤ (m + n) exp (−x² / (2σ²))` for the
   Hadamard product of a fixed matrix with a standard Gaussian matrix (Theorem 4.1); the hypotheses
   `htailA` and `htailb` of `pvalue_bound_of_tail` are its instances for `C` and for a one-column
-  matrix;
-* `gaussian_linear_combination_law`: the additivity formula `∑ₖ aₖ Zₖ = ‖a‖ Z` for independent
-  standard Gaussians, with which the source motivates its noise model.
+  matrix.
 
 ## References
 
@@ -45,26 +43,16 @@ open Domains.Biology.Dynamics.ModelRejectionDifferentialInvariants
 `σ² = max (max_i ∑_j C_{ij}², max_j ∑_i C_{ij}²)` (`noiseScale C`; when `σ² = 0` the bound is
 `m + n ≥ 1`).
 
-Source: Harrington, Ho and Meshkat (2019), Theorem 4.1 (a matrix Bernstein-type inequality for
-Gaussian series; Tropp, *User-friendly tail bounds for sums of random matrices*, 2012, Theorem 4.1).
-The preprint writes only `Z_{ij} ∼ N(0, 1)`; the independence of the entries, stated on the page, is
-needed (for correlated entries the bound can fail) and is part of `IsStdGaussianMatrix`. -/
+Source: Harrington, Ho and Meshkat (2019), Theorem 4.1 (the matrix Gaussian series bound of Tropp,
+*User-friendly tail bounds for sums of random matrices*, 2012, Section 4.3, equation (4.3), through
+Corollary 4.2). The noise model of Section 4.1 states independent standard normal entries; only the
+statement of Theorem 4.1 omits the independence, which is needed (for correlated entries the bound
+can fail) and is part of `IsStdGaussianMatrix`. -/
 theorem_wanted gaussian_hadamard_tail {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (C : Matrix (Fin m) (Fin n) ℝ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (Z : Ω → Matrix (Fin m) (Fin n) ℝ) (hZ : IsStdGaussianMatrix P Z)
     {x : ℝ} (hx : 0 ≤ x) :
     P {ω | x ≤ ‖C ⊙ Z ω‖} ≤
       ENNReal.ofReal ((m + n) * Real.exp (-(x ^ 2) / (2 * noiseScale C)))
-
-/-- **The additivity formula for independent standard Gaussians**: `∑ₖ aₖ Zₖ` has the normal law
-with mean `0` and variance `∑ₖ aₖ²`, that is `∑ₖ aₖ Zₖ = ‖a‖ Z` in law for a standard normal `Z`
-(the source corrects an earlier use of `a Z₁ + b Z₂ = (a + b) Z`, which is conservative).
-
-Source: Harrington, Ho and Meshkat (2019), Section 4.1, equation (4.1) and its footnote. -/
-theorem_wanted gaussian_linear_combination_law {K : ℕ} {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) (Z : Ω → Fin K → ℝ) (hlaw : ∀ k, HasLaw (fun ω => Z ω k) (gaussianReal 0 1) P)
-    (hindep : iIndepFun (fun k ω => Z ω k) P) (a : Fin K → ℝ) :
-    HasLaw (fun ω => ∑ k, a k * Z ω k)
-      (gaussianReal 0 ⟨∑ k, a k ^ 2, Finset.sum_nonneg fun k _ => sq_nonneg (a k)⟩) P
 
 end WantedExt.Biology.Dynamics.ModelRejectionDifferentialInvariantsWanted
