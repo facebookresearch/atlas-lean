@@ -183569,6 +183569,7 @@
 "Rat.mem_range_intCast_iff_forall_two_exists_seventeen_poonen": "717c0ace8cb41fcf",
 "Rat.mem_reducedTraceSet_iff": "2859d4378628440d",
 "Rat.mem_reducedTraceSet_iff_forall_local": "cc7e3f04b65edd35",
+"Rat.mem_reducedTraceSet_iff_forall_padic": "e5dcd170b315c054",
 "Rat.mem_reducedTraceSet_of_not_isSquare": "1caf2a09220ba611",
 "Rat.mem_reducedTraceSumSet_add_reducedTraceSumSet_iff": "68c6432c9a4722c4",
 "Rat.mod_eight_of_padicHilbertSymbol_two_mul_eq_neg_one": "7d342789a3e4252e",

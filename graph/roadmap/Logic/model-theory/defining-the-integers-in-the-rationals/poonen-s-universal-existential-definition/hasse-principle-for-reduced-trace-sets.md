@@ -19,11 +19,13 @@ a positive and a negative one (if $a, b > 0$ then $-ab < 0$; otherwise $a$ and $
 signs), and a diagonal real form with coefficients of both signs takes every nonzero real value. By
 the Hasse principle, $f$ represents $c$ over $\mathbb{Q}$, so $s \in S_{a,b}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The reduced-trace sets $S_{a,b}$](reduced-trace-sets.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hasse–Minkowski theorem for representations of rationals](../../../../NumberTheory/quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-for-representations.md), applied to $a X^2 + b Y^2 - ab Z^2$ and $s^2/4 - 1$
 
