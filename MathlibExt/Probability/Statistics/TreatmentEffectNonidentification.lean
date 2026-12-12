@@ -44,18 +44,8 @@ every point. -/
 theorem obsDatum_eq_of_eqOn {Ω 𝒳 : Type*} {T : Set Ω} (X : Ω → 𝒳) {Y₀ Y₁ Y₀' Y₁' : Ω → ℝ}
     (h₁ : Set.EqOn Y₁' Y₁ T) (h₀ : Set.EqOn Y₀' Y₀ Tᶜ) :
     obsDatum T X Y₀' Y₁' = obsDatum T X Y₀ Y₁ := by
-  funext ω
-  have e : observed T Y₀' Y₁' ω = observed T Y₀ Y₁ ω := by
-    simp only [observed, Pi.add_apply]
-    by_cases hω : ω ∈ T
-    · have hc : ω ∉ Tᶜ := by simpa using hω
-      rw [Set.indicator_of_mem hω Y₁', Set.indicator_of_mem hω Y₁,
-        Set.indicator_of_notMem hc, Set.indicator_of_notMem hc, h₁ hω]
-    · have hc : ω ∈ Tᶜ := (Set.mem_compl_iff T ω).mpr hω
-      rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω,
-        Set.indicator_of_mem hc Y₀', Set.indicator_of_mem hc Y₀, h₀ hc]
-  simp only [obsDatum]
-  rw [e]
+  unfold obsDatum observed
+  rw [Set.indicator_congr h₁, Set.indicator_congr h₀]
 
 /-- **Same observed law, different unobserved potential outcomes.** Changing `Y₀` on the
 treated and `Y₁` on the controls leaves the observed-data law unchanged, for every measure. -/
@@ -80,55 +70,21 @@ theorem exists_obsLaw_eq_integral_sub_eq {Ω 𝒳 : Type*} [MeasurableSpace Ω]
       Integrable Y₁' μ ∧ Set.EqOn Y₁' Y₁ T ∧ Set.EqOn Y₀' Y₀ Tᶜ ∧
       (∀ ω, Y₁' ω - Y₀' ω = t) ∧ obsLaw μ T X Y₀' Y₁' = obsLaw μ T X Y₀ Y₁ ∧
       ∫ ω, (Y₁' ω - Y₀' ω) ∂μ = t := by
-  refine ⟨T.indicator (fun ω => Y₁ ω - t) + Tᶜ.indicator Y₀,
-    T.indicator Y₁ + Tᶜ.indicator (fun ω => Y₀ ω + t),
+  set Y₀' := T.indicator (fun ω => Y₁ ω - t) + Tᶜ.indicator Y₀
+  set Y₁' := T.indicator Y₁ + Tᶜ.indicator (fun ω => Y₀ ω + t)
+  have hAgreeTreated : Set.EqOn Y₁' Y₁ T := fun ω hω => by simp [Y₁', hω]
+  have hAgreeControl : Set.EqOn Y₀' Y₀ Tᶜ := fun ω hω => by
+    simp [Y₀', hω, Set.notMem_of_mem_compl hω]
+  have hConstantEffect : ∀ ω, Y₁' ω - Y₀' ω = t := fun ω => by
+    by_cases hω : ω ∈ T <;> simp [Y₀', Y₁', hω]
+  refine ⟨Y₀', Y₁',
     ((hY₁.sub measurable_const).indicator hT).add (hY₀.indicator hT.compl),
     (hY₁.indicator hT).add ((hY₀.add measurable_const).indicator hT.compl),
     ((hY₁i.sub (integrable_const t)).indicator hT).add (hY₀i.indicator hT.compl),
     ((hY₁i.indicator hT).add ((hY₀i.add (integrable_const t)).indicator hT.compl)),
-    ?_, ?_, ?_, ?_, ?_⟩
-  · intro ω hω
-    have hc : ω ∉ Tᶜ := by simpa using hω
-    simp only [Pi.add_apply, Set.indicator_of_mem hω Y₁,
-      Set.indicator_of_notMem hc, add_zero]
-  · intro ω hω
-    have hn : ω ∉ T := (Set.mem_compl_iff T ω).mp hω
-    simp only [Pi.add_apply, Set.indicator_of_notMem hn,
-      Set.indicator_of_mem hω Y₀, zero_add]
-  · intro ω
-    simp only [Pi.add_apply]
-    by_cases hω : ω ∈ T
-    · have hc : ω ∉ Tᶜ := by simpa using hω
-      rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω,
-        Set.indicator_of_notMem hc, Set.indicator_of_notMem hc]
-      ring
-    · have hc : ω ∈ Tᶜ := (Set.mem_compl_iff T ω).mpr hω
-      rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω,
-        Set.indicator_of_mem hc, Set.indicator_of_mem hc]
-      ring
-  · apply obsLaw_eq_of_eqOn
-    · intro ω hω
-      have hc : ω ∉ Tᶜ := by simpa using hω
-      simp only [Pi.add_apply, Set.indicator_of_mem hω Y₁,
-        Set.indicator_of_notMem hc, add_zero]
-    · intro ω hω
-      have hn : ω ∉ T := (Set.mem_compl_iff T ω).mp hω
-      simp only [Pi.add_apply, Set.indicator_of_notMem hn,
-        Set.indicator_of_mem hω Y₀, zero_add]
-  · have hfun : (fun ω => (T.indicator Y₁ + Tᶜ.indicator (fun ω => Y₀ ω + t)) ω -
-      (T.indicator (fun ω => Y₁ ω - t) + Tᶜ.indicator Y₀) ω) = fun _ => t := by
-      funext ω
-      simp only [Pi.add_apply]
-      by_cases hω : ω ∈ T
-      · have hc : ω ∉ Tᶜ := by simpa using hω
-        rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω,
-          Set.indicator_of_notMem hc, Set.indicator_of_notMem hc]
-        ring
-      · have hc : ω ∈ Tᶜ := (Set.mem_compl_iff T ω).mpr hω
-        rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω,
-          Set.indicator_of_mem hc, Set.indicator_of_mem hc]
-        ring
-    rw [hfun, integral_const, probReal_univ, one_smul]
+    hAgreeTreated, hAgreeControl, hConstantEffect,
+    obsLaw_eq_of_eqOn μ X hAgreeTreated hAgreeControl, ?_⟩
+  simp only [hConstantEffect, integral_const, probReal_univ, one_smul]
 
 /-- **No functional of the observed law recovers the ATE at any model.** Under a probability
 measure `μ`, for a measurable treated set `T`, every measurable covariate, every measurable,
