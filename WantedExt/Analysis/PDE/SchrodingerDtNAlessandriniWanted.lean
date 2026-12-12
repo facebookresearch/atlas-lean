@@ -21,16 +21,19 @@ domain and avoids requiring a pointwise trace operator. A bounded bilinear form 
 representatives, invariant under `H¹₀(U)` changes, equivalently represents a bounded operator from
 `H¹/²(∂U)` to its dual `H⁻¹/²(∂U)`.
 
-For a bounded real potential `q`, the weak Schrödinger equation is the repository's divergence-form
-weak equation with principal coefficient `δⁱʲ`, zero first-order coefficient and zeroth-order
-coefficient `q`, hence `(-Δ + q)u = 0`.
+The weak pairing below is the standard equivalent of Uhlmann's strong definition
+`Λ_q f = ∂_ν u|∂U`: Green's identity expresses its dual pairing as the interior Schrödinger energy
+form. This module specializes to real-valued potentials because the repository's weak Sobolev
+and elliptic-equation infrastructure is real-valued. Uhlmann's bounded-potential hypothesis is
+represented by `q ∈ L∞(U)`; the complex-valued extension requires corresponding complex
+weak-Sobolev infrastructure.
 
 ## Reference
 
 * G. Uhlmann, “Electrical impedance tomography and Calderón's problem”, *Inverse Problems* 25
-  (2009), 123011, §5, equations (36)–(37), for the Schrödinger Cauchy data and Dirichlet-to-Neumann
-  map, and §6.1, equation (38), for the integral identity,
-  <https://doi.org/10.1088/0266-5611/25/12/123011>.
+  (2009), 123011, read in the author's revised copy (2009): §5, equations (36)–(37), for the
+  Schrödinger Cauchy data and Dirichlet-to-Neumann map, and §6.1, equation (38), for the integral
+  identity, <https://doi.org/10.1088/0266-5611/25/12/123011>.
 -/
 
 @[expose] public noncomputable section
@@ -77,72 +80,104 @@ def NoZeroDirichletEigenvalue {d : ℕ} (U : Set (E d)) (q : E d → ℝ) : Prop
     u =ᵐ[volume.restrict U] 0
 
 /-- The weak Schrödinger bilinear form
-`∫_U (∇u · ∇w + q u w)`, for chosen weak gradients. -/
+`∫_U (∇u · ∇g + q u g)`, for chosen weak gradients. -/
 def schrodingerForm {d : ℕ} (U : Set (E d)) (q u : E d → ℝ)
-    (Du : Fin d → E d → ℝ) (w : E d → ℝ) (Dw : Fin d → E d → ℝ) : ℝ :=
-  ∫ x in U, (∑ i, Du i x * Dw i x) + q x * u x * w x
+    (Du : Fin d → E d → ℝ) (g : E d → ℝ) (Dg : Fin d → E d → ℝ) : ℝ :=
+  ∫ x in U, (∑ i, Du i x * Dg i x) + q x * u x * g x
 
-/-- **Weak Schrödinger Dirichlet-to-Neumann map.** This structure presents
-`Λ_q : H¹/²(∂U) → H⁻¹/²(∂U)` as its bounded bilinear pairing on `H¹(U)` representatives. The
-pairing is bilinear, invariant under changing either representative by `H¹₀(U)`, bounded in the
-quotient trace norm, and symmetric. It also records unique weak solvability for every represented
-boundary datum and the weak energy formula
-`⟨Λ_q f, g⟩ = ∫_U (∇u_f · ∇w_g + q u_f w_g)`.
+/-- A chosen weak solution of `(-Δ + q)u = 0` with boundary representative `f`, when one exists,
+and the zero function otherwise. This total choice is used only to define the pairing; the wanted
+solvability theorem below ensures that the non-default branch applies under its hypotheses. -/
+noncomputable def chosenSchrodingerSolution {d : ℕ} (U : Set (E d)) (q f : E d → ℝ) :
+    E d → ℝ :=
+  open Classical in
+  if h : ∃ u, IsSchrodingerWeakSolution U q u ∧ SameBoundaryTrace U u f then h.choose else 0
 
-This is the weak definition of the Dirichlet-to-Neumann map in G. Uhlmann, “Electrical impedance
-tomography and Calderón's problem”, *Inverse Problems* 25 (2009), 123011, §5, equations (36)–(37),
-expressed through `H¹(U) / H¹₀(U)` instead of an explicit trace operator. -/
-structure WeakSchrodingerDtNMap {d : ℕ} (U : Set (E d)) (q : E d → ℝ) where
-  /-- The dual pairing `⟨Λ_q f, g⟩` on `H¹` representatives of boundary traces. -/
-  pairing : (E d → ℝ) → (E d → ℝ) → ℝ
-  /-- Additivity in the first boundary datum. -/
-  map_add_left : ∀ {f g h}, MemH1On U f → MemH1On U g → MemH1On U h →
-    pairing (f + g) h = pairing f h + pairing g h
-  /-- Homogeneity in the first boundary datum. -/
-  map_smul_left : ∀ (a : ℝ) {f g}, MemH1On U f → MemH1On U g →
-    pairing (a • f) g = a * pairing f g
-  /-- Additivity in the second boundary datum. -/
-  map_add_right : ∀ {f g h}, MemH1On U f → MemH1On U g → MemH1On U h →
-    pairing f (g + h) = pairing f g + pairing f h
-  /-- Homogeneity in the second boundary datum. -/
-  map_smul_right : ∀ (a : ℝ) {f g}, MemH1On U f → MemH1On U g →
-    pairing f (a • g) = a * pairing f g
-  /-- The pairing depends only on the first boundary trace. -/
-  congr_left : ∀ {f f' g}, MemH1On U f → MemH1On U f' → MemH1On U g →
-    SameBoundaryTrace U f f' → pairing f g = pairing f' g
-  /-- The pairing depends only on the second boundary trace. -/
-  congr_right : ∀ {f g g'}, MemH1On U f → MemH1On U g → MemH1On U g' →
-    SameBoundaryTrace U g g' → pairing f g = pairing f g'
-  /-- The pairing is bounded for the quotient norms representing `H¹/²(∂U)`. -/
-  bounded : ∃ C ≥ 0, ∀ f g, MemH1On U f → MemH1On U g →
-    |pairing f g| ≤ C * boundaryTraceNorm U f * boundaryTraceNorm U g
-  /-- The real Schrödinger Dirichlet-to-Neumann pairing is symmetric. -/
-  symmetric : ∀ {f g}, MemH1On U f → MemH1On U g → pairing f g = pairing g f
-  /-- Every represented boundary datum has a weak Schrödinger solution. -/
-  exists_solution : ∀ f, MemH1On U f → ∃ u, IsSchrodingerWeakSolution U q u ∧
-    SameBoundaryTrace U u f
-  /-- The weak solution with a fixed boundary trace is unique almost everywhere. -/
-  unique_solution : ∀ {f u v}, MemH1On U f → IsSchrodingerWeakSolution U q u →
-    SameBoundaryTrace U u f → IsSchrodingerWeakSolution U q v → SameBoundaryTrace U v f →
-    u =ᵐ[volume.restrict U] v
-  /-- Weak definition of the pairing using a solution and any extension of the second trace. -/
-  pairing_eq_form : ∀ {f g u w Du Dw}, MemH1On U f → MemH1On U g →
-    IsSchrodingerWeakSolution U q u → SameBoundaryTrace U u f → IsWeakGradient U u Du →
-    MemH1On U w → IsWeakGradient U w Dw → SameBoundaryTrace U w g →
-    pairing f g = schrodingerForm U q u Du w Dw
+/-- A chosen weak gradient of `u` on `U`, when one exists, and the zero field otherwise. -/
+noncomputable def chosenWeakGradient {d : ℕ} (U : Set (E d)) (u : E d → ℝ) :
+    Fin d → E d → ℝ :=
+  open Classical in
+  if h : ∃ Du, IsWeakGradient U u Du then h.choose else 0
 
-/-- **The Schrödinger Dirichlet-to-Neumann map.** Let `d ≥ 2` and let `U ⊆ ℝᵈ` be a nonempty,
-connected, bounded Lipschitz domain. For a real potential `q ∈ L∞(U)` such that zero is not a
-Dirichlet eigenvalue of `-Δ + q`, the Dirichlet problem has a unique weak solution for every
-boundary trace and defines a bounded symmetric map `Λ_q : H¹/²(∂U) → H⁻¹/²(∂U)`. It is
-represented here by the equivalent weak bilinear form on `H¹(U) / H¹₀(U)`.
+/-- **Weak Schrödinger Dirichlet-to-Neumann pairing.** Choose the weak solution `u_f` with boundary
+representative `f`, a weak gradient of `u_f`, and a weak gradient of the second representative `g`,
+defaulting each unavailable choice to zero, and evaluate
+`∫_U (∇u_f · ∇g + q u_f g)`.
+
+Under the hypotheses of the wanted theorems below, this is the standard weak realization of
+`⟨Λ_q f, g⟩`, equivalent by Green's identity to Uhlmann's strong normal-derivative definition.
 
 Source: G. Uhlmann, “Electrical impedance tomography and Calderón's problem”, *Inverse Problems* 25
-(2009), 123011, §5, equations (36)–(37). -/
-public def_wanted schrodingerDtNMap (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d))
-    (_hU : IsBoundedLipschitzDomain U) (_hne : U.Nonempty) (_hconn : IsConnected U)
-    (q : E d → ℝ) (_hq : MemLp q ⊤ (volume.restrict U))
-    (_hzero : NoZeroDirichletEigenvalue U q) : WeakSchrodingerDtNMap U q
+(2009), 123011, read in the author's revised copy (2009), §5, equations (36)–(37). -/
+noncomputable def schrodingerDtNMap {d : ℕ} (U : Set (E d)) (q f g : E d → ℝ) : ℝ :=
+  let u := chosenSchrodingerSolution U q f
+  let Du := chosenWeakGradient U u
+  let Dg := chosenWeakGradient U g
+  schrodingerForm U q u Du g Dg
+
+/-- Bilinearity of a pairing on `H¹(U)` representatives. -/
+def IsBilinearOnH1 {d : ℕ} (U : Set (E d))
+    (B : (E d → ℝ) → (E d → ℝ) → ℝ) : Prop :=
+  (∀ {f g h}, MemH1On U f → MemH1On U g → MemH1On U h →
+      B (f + g) h = B f h + B g h) ∧
+    (∀ (a : ℝ) {f g}, MemH1On U f → MemH1On U g → B (a • f) g = a * B f g) ∧
+    (∀ {f g h}, MemH1On U f → MemH1On U g → MemH1On U h →
+      B f (g + h) = B f g + B f h) ∧
+    ∀ (a : ℝ) {f g}, MemH1On U f → MemH1On U g → B f (a • g) = a * B f g
+
+/-- **Unique weak solvability of the Schrödinger Dirichlet problem.** On a nonempty connected
+bounded Lipschitz domain in dimension at least two, a bounded real potential for which zero is not a
+Dirichlet eigenvalue has, for every represented boundary trace, a weak solution unique almost
+everywhere among solutions with that trace.
+
+This module uses real-valued potentials because `IsWeakSolutionOn` is currently real-valued; the
+source states the bounded-potential problem in the corresponding `L∞` setting.
+
+Source: Uhlmann (2009), author's revised copy, §5, equations (36)–(37). -/
+public theorem_wanted existsUnique_schrodingerWeakSolution
+    (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
+    (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
+    (_hq : MemLp q ⊤ (volume.restrict U)) (_hzero : NoZeroDirichletEigenvalue U q)
+    (f : E d → ℝ) (_hf : MemH1On U f) :
+    ∃ u, IsSchrodingerWeakSolution U q u ∧ SameBoundaryTrace U u f ∧
+      ∀ v, IsSchrodingerWeakSolution U q v → SameBoundaryTrace U v f →
+        v =ᵐ[volume.restrict U] u
+
+/-- The weak Schrödinger Dirichlet-to-Neumann pairing is bilinear on `H¹(U)` boundary
+representatives. -/
+public theorem_wanted schrodingerDtNMap_bilinear
+    (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
+    (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
+    (_hq : MemLp q ⊤ (volume.restrict U)) (_hzero : NoZeroDirichletEigenvalue U q) :
+    IsBilinearOnH1 U (schrodingerDtNMap U q)
+
+/-- The weak Schrödinger Dirichlet-to-Neumann pairing depends only on the two boundary traces, not
+on their `H¹(U)` representatives. -/
+public theorem_wanted schrodingerDtNMap_congr
+    (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
+    (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
+    (_hq : MemLp q ⊤ (volume.restrict U)) (_hzero : NoZeroDirichletEigenvalue U q)
+    {f f' g g' : E d → ℝ} (_hf : MemH1On U f) (_hf' : MemH1On U f')
+    (_hg : MemH1On U g) (_hg' : MemH1On U g')
+    (_htracef : SameBoundaryTrace U f f') (_htraceg : SameBoundaryTrace U g g') :
+    schrodingerDtNMap U q f g = schrodingerDtNMap U q f' g'
+
+/-- The weak Schrödinger Dirichlet-to-Neumann pairing is bounded in the quotient trace norm, hence
+represents a bounded map `H¹/²(∂U) → H⁻¹/²(∂U)`. -/
+public theorem_wanted schrodingerDtNMap_bounded
+    (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
+    (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
+    (_hq : MemLp q ⊤ (volume.restrict U)) (_hzero : NoZeroDirichletEigenvalue U q) :
+    ∃ C ≥ 0, ∀ f g, MemH1On U f → MemH1On U g →
+      |schrodingerDtNMap U q f g| ≤ C * boundaryTraceNorm U f * boundaryTraceNorm U g
+
+/-- For a real bounded potential, the weak Schrödinger Dirichlet-to-Neumann pairing is symmetric. -/
+public theorem_wanted schrodingerDtNMap_symmetric
+    (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
+    (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
+    (_hq : MemLp q ⊤ (volume.restrict U)) (_hzero : NoZeroDirichletEigenvalue U q)
+    {f g : E d → ℝ} (_hf : MemH1On U f) (_hg : MemH1On U g) :
+    schrodingerDtNMap U q f g = schrodingerDtNMap U q g f
 
 /-- **Alessandrini identity for Schrödinger Dirichlet-to-Neumann maps.** Let `d ≥ 2` and let
 `U ⊆ ℝᵈ` be a nonempty, connected, bounded Lipschitz domain. Let `q₁, q₂ ∈ L∞(U)` be real
@@ -152,23 +187,24 @@ unique weak solutions of `(-Δ + q₁)u₁ = 0` and `(-Δ + q₂)u₂ = 0`. Then
 
 `⟨(Λ_{q₁} - Λ_{q₂})f₁, f₂⟩ = ∫_U (q₁ - q₂) u₁ u₂`.
 
-The left side uses the bounded symmetric weak maps `schrodingerDtNMap`; `SameBoundaryTrace` states
-the boundary conditions without requiring a pointwise trace operator.
+The pairing is the plain choice-based definition `schrodingerDtNMap`; its independence from boundary
+representatives, boundedness, bilinearity, and symmetry are separate wanted theorems above. The
+weak energy pairing is equivalent to the strong normal-derivative map by Green's identity.
 
-Source: G. Uhlmann, “Electrical impedance tomography and Calderón's problem”, *Inverse Problems* 25
-(2009), 123011, §6.1, equation (38), together with the Dirichlet-to-Neumann graph in §5,
-equations (36)–(37). -/
+This is the real-valued specialization supported by the repository's weak-equation infrastructure.
+
+Source: Uhlmann (2009), author's revised copy, §6.1, equation (38), together with the
+Dirichlet-to-Neumann graph in §5, equations (36)–(37). -/
 public theorem_wanted alessandriniIdentity
-    (d : ℕ) (hd : 2 ≤ d) (U : Set (E d)) (hU : IsBoundedLipschitzDomain U)
-    (hne : U.Nonempty) (hconn : IsConnected U) (q₁ q₂ : E d → ℝ)
-    (hq₁ : MemLp q₁ ⊤ (volume.restrict U)) (hq₂ : MemLp q₂ ⊤ (volume.restrict U))
-    (hzero₁ : NoZeroDirichletEigenvalue U q₁) (hzero₂ : NoZeroDirichletEigenvalue U q₂)
-    (f₁ f₂ u₁ u₂ : E d → ℝ) (hf₁ : MemH1On U f₁) (hf₂ : MemH1On U f₂)
-    (hu₁ : IsSchrodingerWeakSolution U q₁ u₁) (hu₂ : IsSchrodingerWeakSolution U q₂ u₂)
-    (htrace₁ : SameBoundaryTrace U u₁ f₁) (htrace₂ : SameBoundaryTrace U u₂ f₂) :
-    let Λ₁ := ❰schrodingerDtNMap❱ d hd U hU hne hconn q₁ hq₁ hzero₁
-    let Λ₂ := ❰schrodingerDtNMap❱ d hd U hU hne hconn q₂ hq₂ hzero₂
-    Λ₁.pairing f₁ f₂ - Λ₂.pairing f₁ f₂ =
+    (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
+    (_hne : U.Nonempty) (_hconn : IsConnected U) (q₁ q₂ : E d → ℝ)
+    (_hq₁ : MemLp q₁ ⊤ (volume.restrict U)) (_hq₂ : MemLp q₂ ⊤ (volume.restrict U))
+    (_hzero₁ : NoZeroDirichletEigenvalue U q₁) (_hzero₂ : NoZeroDirichletEigenvalue U q₂)
+    (f₁ f₂ u₁ u₂ : E d → ℝ) (_hf₁ : MemH1On U f₁) (_hf₂ : MemH1On U f₂)
+    (_hu₁ : IsSchrodingerWeakSolution U q₁ u₁)
+    (_hu₂ : IsSchrodingerWeakSolution U q₂ u₂)
+    (_htrace₁ : SameBoundaryTrace U u₁ f₁) (_htrace₂ : SameBoundaryTrace U u₂ f₂) :
+    schrodingerDtNMap U q₁ f₁ f₂ - schrodingerDtNMap U q₂ f₁ f₂ =
       ∫ x in U, (q₁ x - q₂ x) * u₁ x * u₂ x
 
 end MathlibExt.Analysis.PDE.SchrodingerDtNAlessandrini
