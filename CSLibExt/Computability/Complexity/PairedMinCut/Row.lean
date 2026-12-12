@@ -110,7 +110,12 @@ inductive Lab | head | bit | dec | we (s : Site) (l : EmitWeightedEdge.Lab) | ne
 instance : Fintype Lab where
   elems := {Lab.head, .bit, .dec, .next, .done} ∪
     Finset.univ.image (fun p : Site × EmitWeightedEdge.Lab => Lab.we p.1 p.2)
-  complete l := by cases l <;> simp
+  complete l := by
+    cases l with
+    | we s l =>
+      apply Finset.mem_union.mpr
+      exact Or.inr (Finset.mem_image.mpr ⟨(s, l), Finset.mem_univ _, rfl⟩)
+    | head | bit | dec | next | done => exact Finset.mem_union.mpr (Or.inl (by simp))
 
 /-- Prepend the four edges in reverse call order so their final list order is e0,e1,e2,e3. -/
 def redirect (s : Site) : EmitWeightedEdge.Lab → Lab
