@@ -8,9 +8,8 @@ $L(M)$ is dense (Proposition 14).
 
 The proof reduces the halting problem for a machine $Z$ with no input and two unrestricted
 counters, both initially zero. It uses that such a machine may be assumed to run, when it does
-not halt, into an infinite loop with increasing counter values; the source states this with
-its reference to Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics
-in theory of Turing machines", *Annals of Mathematics* 74 (1961) 3, pp. 437–455. On input $a^k$, between its end-markers, $M$
+not halt, into an [infinite loop with increasing counter values](halting-of-two-counter-machines-with-unbounded-counters.md); the source
+states this right after citing Minsky for the undecidability of halting. On input $a^k$, between its end-markers, $M$
 simulates $Z$, holding the first counter of $Z$ in its own counter and the second in the
 position of its input head; $M$ accepts if the simulation tries to move past the right
 end-marker, and rejects if $Z$ halts. So $L(M) = a^*$ when $Z$ does not halt and $L(M)$ is
@@ -31,6 +30,7 @@ is [undecidable](density-of-two-way-two-counter-machines.md) again.
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable for two-counter machines that run away when they do not halt](halting-of-two-counter-machines-with-unbounded-counters.md)
 
 ## Sources
 

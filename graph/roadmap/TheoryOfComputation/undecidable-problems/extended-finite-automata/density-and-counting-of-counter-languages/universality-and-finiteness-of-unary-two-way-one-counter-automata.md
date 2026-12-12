@@ -23,6 +23,7 @@ it halts.
 
 - [Density is undecidable for unary two-way automata with one counter](density-of-unary-two-way-one-counter-automata.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable for two-counter machines that run away when they do not halt](halting-of-two-counter-machines-with-unbounded-counters.md)
 
 ## Sources
 

@@ -34,6 +34,7 @@ Whether the prefixes, suffixes or infixes of a language exhaust all words, wheth
 - [Density is undecidable for two-way deterministic automata with two reversal-bounded counters](density-of-two-way-two-counter-machines.md)
 - [Density is undecidable for unary nondeterministic two-pushdown automata with one reversal each](density-is-undecidable-for-unary-nondeterministi.md)
 - [Unary two-way reversal-bounded counter machines are finite automata](unary-two-way-reversal-bounded-counter-machines-are-finite-automata.md)
+- [Halting is undecidable for two-counter machines that run away when they do not halt](halting-of-two-counter-machines-with-unbounded-counters.md)
 - [Density is decidable for unary two-way machines with reversal-bounded counters](density-is-decidable-for-unary-two-way-reversal-bounded-counter-machines.md)
 - [Density is undecidable for unary two-way automata with one counter](density-of-unary-two-way-one-counter-automata.md)
 - [Universality and finiteness are undecidable for unary two-way automata with one counter](universality-and-finiteness-of-unary-two-way-one-counter-automata.md)
