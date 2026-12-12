@@ -21,28 +21,15 @@ $(X_0(24), P_{24})$, with origin $P_{24}$.
 
 ## Proof depends on
 
-Its proof uses the inputs listed in the expansion note.
+- [The modular curve $X_0(24)$ has genus $1$](genus-of-x0-24.md), for the genus
+- [The cusps $0$ and $i\infty$ give rational points of $X_0(24)$](rationality-of-the-cusps-of-x0-24.md), for the rationality of $P_1$ and $P_{24}$
+- [A Weierstrass equation of $X_0(24)$ with origin the cusp $0$](weierstrass-equation-of-x0-24.md), for the equation of $(X_0(24), P_1)$
+- [The equation of $X_0(24)$ has the least discriminant among its changes of variables](least-discriminant-of-the-equation-of-x0-24.md), for the minimality
+- [Changing the origin of $X_0(24)$ from $P_1$ to $P_{24}$](change-of-origin-on-x0-24.md), for the translation by $P_{24} - P_1$
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links, following Ligozat's construction of the
-minimal equations (§§4.1–4.2, pp. 41–45):
-
-- the genus of $X_0(24)$: $24 \in \mathfrak{M}_1$, the levels of genus $1$ (p. 13), from the genus formula of §1.3 (p. 12);
-- the rationality of $P_1$ and $P_{24}$ (p. 12, citing [15, 2.1]);
-- Fricke's model $F_{24}$ of $X_0(24)$: the functions $\sigma$, $\tau$ of §4.1 with $j(z)$ and $j(24z)$ rational in them,
-  and their behaviour at the cusps: for $N = 24$, $\sigma(z) = 6 + O(q)$ and $\tau(z) = 12q + O(q^2)$ as $q \to 0$, and
-  $\tau$, $\sigma$ tend to $+\infty$ as $\mathrm{Im}(z)$ tends to $0^+$ on the imaginary axis (p. 41);
-  Lemme 4.1.1 ($\theta_N \colon F_N \to X_N$ is birational) and its Corollaire (the normalization of $F_N$ is isomorphic over
-  $\mathbb{Q}$ to $X_N$) (p. 42), and Fricke's equation of $F_{24}$, $\sigma^2 = \tau^3 + 11\tau^2 + 36\tau + 36$ (table (4.2.4),
-  row $24$, p. 44);
-- the change of variables (4.2.5) for $N = 24$, $\sigma = y$, $\tau = x - 4$ (p. 45), under which the point at infinity of
-  the minimal equation, the neutral element $(0,1,0)$ of (4.2.0) (p. 42), is the image of the cusp $0$, and the cusp
-  $i\infty$ goes to $(4, 6)$;
-- the minimality of the resulting equation: Définition 4.2.1 and Proposition 4.2.2 (p. 43), with the algorithm for a
-  minimal equation that Ligozat cites there;
-- translation by a rational point is an automorphism of the curve, carrying one origin to another; here by
-  $P_{24} - P_1$, of order $4$ (table (3.3.1), p. 40).
+The rest of its proof is that of the sources below: an isomorphism between two Weierstrass curves over $\mathbb{Q}$ that
+sends the point at infinity to the point at infinity is a change of variables (Milne, Theorem 2.4(b), p. 52), so every
+equation in the comparison is obtained from $y^2 = x^3 - x^2 - 4x + 4$ by a change of variables over $\mathbb{Q}$.
 
 ## Sources
 
@@ -60,3 +47,7 @@ minimal equations (§§4.1–4.2, pp. 41–45):
   discriminant;
   p. 43, Définition 4.2.1 of a minimal equation, and the table (4.2.4) of Fricke's equations $\sigma^2 = a\tau^4 + b\tau^3 + c\tau^2 + d\tau + e$ of $F_N$, row $24$: $a = 0$, $b = 1$, $c = 11$, $d = 36$, $e = 36$ (p. 44);
   p. 45, the passage (4.2.5) to a minimal equation for $N = 24$, $\sigma = y$, $\tau = x - 4$, and the table (4.2.6), column $24$: $\lambda = 0$, $\mu = 0$, $\alpha = -1$, $\beta = -4$, $\gamma = 4$.
+- J. S. Milne, *Elliptic Curves*, 2nd ed., author's version, <https://jmilne.org/math/Books/EC2.pdf>, cited by the page
+  numbers printed in that version: Chapter II, Theorem 2.4(b), p. 52 (an isomorphism $E(a_1', \dots) \to E(a_1, \dots)$
+  sending $O$ to $O'$ is $(x : y : z) \mapsto (u^2 x + rz : u^3 y + s u^2 x + tz : z)$ for some $u \in k^\times$ and
+  $r, s, t \in k$, with $u^{12} \Delta' = \Delta$).
