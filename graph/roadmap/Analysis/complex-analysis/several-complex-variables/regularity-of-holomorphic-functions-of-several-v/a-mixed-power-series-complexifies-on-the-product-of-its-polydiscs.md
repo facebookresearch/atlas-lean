@@ -16,6 +16,7 @@ Its sum is holomorphic on $P\times P^*$ and satisfies $F(z,\bar z)=f(z)$ for eve
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): each coordinate disc uses the complex modulus.
 - [Polyradius Weight](../rings-of-convergent-power-series/polyradius-weight.md): the absolute value of a monomial is a product of coordinate radii raised to the multi-index powers.
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): the two coordinates range independently in the doubled space.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy of $F$ means complex Fréchet differentiability in all $2n$ coordinates jointly at each point of $P\times P^*$.
 
 ## Proof depends on
 
