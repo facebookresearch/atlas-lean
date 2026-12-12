@@ -34,11 +34,14 @@ removed and the names restated in Mathlib style.
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import MathlibExt.NumberTheory.ModularForms.SupersingularJSet
 
 import all MathlibExt.AlgebraicGeometry.EllipticCurve.TorsionCardinality
 import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
 import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.LinearCombination
@@ -60,6 +63,14 @@ nonzero constant `c` and `Φ q = X ^ q ^ 2 + C β`, so `x ↦ c * x - β` sends 
 the two-torsion polynomial of `E` to those of its `q ^ 2`-Frobenius twist. Comparing the
 two-torsion polynomials of a variable change of `E` and of the twist gives the
 `j`-invariant identity.
+
+It follows that every supersingular elliptic curve over an algebraic closure of `ZMod p` is
+isomorphic, by a variable change, to a curve defined over the field `GaloisField p 2` with `p ^ 2`
+elements (`WeierstrassCurve.Affine.IsSupersingular.exists_variableChange_eq_map`): its
+`j`-invariant is the image of an element `j₀` of that field, and two elliptic curves over an
+algebraically closed field with the same `j`-invariant are isomorphic
+(`WeierstrassCurve.exists_variableChange_of_j_eq`), here to the base change of
+`WeierstrassCurve.ofJ j₀`.
 -/
 
 @[expose] public section
@@ -664,5 +675,44 @@ theorem ssJSet_finite (p : ℕ) [Fact p.Prime] : (ssJSet p).Finite := by
   exact pow_sq_of_mem_ssJSet ha
 
 end ModularCurve
+
+namespace WeierstrassCurve.Affine.IsSupersingular
+
+/-- **Supersingular curves are defined over $\mathbb{F}_{p^2}$ up to isomorphism.** Let $p$ be a
+prime and let $E$ be a supersingular elliptic curve over an algebraic closure
+$\overline{\mathbb{F}}_p$ of $\mathbb{Z}/p\mathbb{Z}$ (`WeierstrassCurve.Affine.IsSupersingular`).
+Then $E$ is isomorphic over $\overline{\mathbb{F}}_p$ to an elliptic curve defined over the field
+$\mathbb{F}_{p^2}$ with $p^2$ elements (`GaloisField p 2`): there are an elliptic curve $E_0$ over
+$\mathbb{F}_{p^2}$, a field embedding $\iota : \mathbb{F}_{p^2} \to \overline{\mathbb{F}}_p$ and a
+variable change $C$ over $\overline{\mathbb{F}}_p$ with $C \cdot E = \iota(E_0)$, the curve whose
+coefficients are those of $E_0$ mapped by $\iota$.
+
+Source: David Jao, Luca De Feo, "Towards Quantum-Resistant Cryptosystems from Supersingular
+Elliptic Curve Isogenies", PQCrypto (2011), Sections 2 and 2.2 (numbering of the authors' report
+CACR 2011-32). -/
+theorem exists_variableChange_eq_map {p : ℕ} [Fact p.Prime]
+    {E : WeierstrassCurve (AlgebraicClosure (ZMod p))} [E.IsElliptic]
+    (hE : E.toAffine.IsSupersingular) :
+    ∃ (E₀ : WeierstrassCurve (GaloisField p 2)) (_ : E₀.IsElliptic)
+      (ι : GaloisField p 2 →+* AlgebraicClosure (ZMod p))
+      (C : VariableChange (AlgebraicClosure (ZMod p))), C • E = E₀.map ι := by
+  classical
+  have hj : E.j ^ (p ^ 2) = E.j :=
+    WeierstrassCurve.j_pow_q_sq_eq_j_of_forall_q_zsmul_eq_zero p E
+      (fun P hP => hE P (by rwa [natCast_zsmul] at hP))
+  let ι : GaloisField p 2 →ₐ[ZMod p] AlgebraicClosure (ZMod p) := IsAlgClosed.lift
+  have hp : 1 < p ^ 2 := Nat.one_lt_pow two_ne_zero (Fact.out : p.Prime).one_lt
+  have hroot : E.j ∈ (X ^ p ^ 2 - X : (ZMod p)[X]).rootSet (AlgebraicClosure (ZMod p)) := by
+    rw [mem_rootSet_of_ne (X_pow_sub_X_ne_zero hp)]
+    simp [hj]
+  have hsplit :
+      ((X ^ p ^ 2 - X : (ZMod p)[X]).map (algebraMap (ZMod p) (GaloisField p 2))).Splits :=
+    SplittingField.splits _
+  rw [← hsplit.image_rootSet ι] at hroot
+  obtain ⟨j₀, -, hj₀⟩ := hroot
+  refine ⟨ofJ j₀, inferInstance, ι.toRingHom, ?_⟩
+  exact exists_variableChange_of_j_eq E _ (by rw [map_j, ofJ_j]; exact hj₀.symm)
+
+end WeierstrassCurve.Affine.IsSupersingular
 
 end
