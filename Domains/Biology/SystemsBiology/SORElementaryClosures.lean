@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.ChemicalOrganizationCycles
-public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Order.Closure
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -32,6 +32,7 @@ namespace Biology.OrganizationalReactions
 
 open MathlibExt.Biology.Dynamics.ComplexBalanced
 open WantedExt.Biology.ChemicalOrganizationCyclesWanted
+open scoped NNReal
 
 variable {S ρ : Type*} [Fintype S] [Fintype ρ] [DecidableEq S]
 
@@ -58,7 +59,8 @@ noncomputable def speciesClosure (N : ReactionNetwork S ρ) : ClosureOperator (F
     apply (mem A x).2
     intro B hAB hB
     have hsub : cl A ⊆ B := fun y hy => (mem A y).1 hy B hAB hB
-    exact hB r (mem_on.2 ((mem_on.1 hr).trans hsub)) hx
+    have hr' : Support N r ⊆ cl A := (Finset.mem_filter.1 hr).2
+    exact hB r (Finset.mem_filter.2 ⟨Finset.mem_univ _, hr'.trans hsub⟩) hx
   · intro A B hAB hB x hx
     exact (mem A x).1 hx B hAB hB
 
@@ -197,7 +199,8 @@ the elementary closures indexed by that support is empty. Nevertheless the empty
 is not organizational: the inflow is active in every compartment of a nonempty distribution.
 
 Sources: Counterexample derived here from Peter, Woitke, Dittrich and Ibrahim (2023),
-Definitions 2 and 4 and the inflow constraint in (29), https://doi.org/10.1038/s41598-023-44244-x. -/
+Definitions 2 and 4 and the inflow constraint in (29),
+https://doi.org/10.1038/s41598-023-44244-x. -/
 theorem empty_inflow_counterexample :
     let N : ReactionNetwork Unit Unit := ⟨fun _ _ => 0, fun _ _ => 1⟩
     let R : Finset Unit := ∅
