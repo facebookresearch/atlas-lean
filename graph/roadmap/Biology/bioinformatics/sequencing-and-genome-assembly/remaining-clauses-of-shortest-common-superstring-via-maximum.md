@@ -16,7 +16,7 @@ A sound expansion has separate pages for:
 
 ## Related topics
 
-- [Approximation ratio of the greedy superstring algorithm](../../../ComputerScience/approximation-algorithms/approximation-ratio-of-the-greedy-superstring-algorithm.md)
+- [The exact worst-case length ratio of GREEDY](../../../ComputerScience/approximation-algorithms/greedy-superstring/exact-ratio-question.md)
 
 ## Sources
 
