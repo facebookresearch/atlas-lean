@@ -197,6 +197,21 @@ theorem two_mul_le_amplifyCount_mul_sq {p q : ℕ} {c s : ℝ} (hgap : 1 ≤ (q 
   push_cast
   nlinarith [hgap2, hpn]
 
+/-- For `s ≤ c` and `2 p ≤ k (c - s) ^ 2`, the threshold `k (c + s) / 2` lies between `k s` and
+`k c`, and the Hoeffding bounds for its distance `k (c - s) / 2` to either end are at most `2⁻ᵖ`. -/
+private theorem amplify_midpoint_order_and_exp_le {k p : ℕ} {c s : ℝ} (hsc : s ≤ c)
+    (hk : 2 * (p : ℝ) ≤ (k : ℝ) * (c - s) ^ 2) :
+    (k : ℝ) * s ≤ (k : ℝ) * (c + s) / 2 ∧ (k : ℝ) * (c + s) / 2 ≤ (k : ℝ) * c ∧
+      Real.exp (-2 * ((k : ℝ) * (c + s) / 2 - (k : ℝ) * s) ^ 2 / (k : ℝ)) ≤ ((2 : ℝ) ^ p)⁻¹ ∧
+      Real.exp (-2 * ((k : ℝ) * c - (k : ℝ) * (c + s) / 2) ^ 2 / (k : ℝ)) ≤ ((2 : ℝ) ^ p)⁻¹ := by
+  have h1 : (0 : ℝ) ≤ (k : ℝ) * (c - s) := mul_nonneg (Nat.cast_nonneg k) (sub_nonneg.mpr hsc)
+  have hlow : (k : ℝ) * (c + s) / 2 - (k : ℝ) * s = (k : ℝ) * (c - s) / 2 := by ring
+  have hhigh : (k : ℝ) * c - (k : ℝ) * (c + s) / 2 = (k : ℝ) * (c - s) / 2 := by ring
+  have hExp := amplify_exp_le_inv_two_pow (d := c - s) hk
+  refine ⟨by linarith, by linarith, ?_, ?_⟩
+  · simpa only [hlow] using hExp
+  · simpa only [hhigh] using hExp
+
 /-- **Amplified soundness.** For `s ≤ c` and `2 p ≤ k (c - s) ^ 2`, if every unit vector has
 `Re ⟪ψ, Q ψ⟫ ≤ s` under `0 ≤ Q ≤ 1`, then at threshold `k (c + s) / 2` every unit `k`-block vector,
 entangled or not, has threshold expectation at most `2⁻ᵖ`. -/
@@ -206,18 +221,8 @@ theorem thresholdOp_amplify_sound {k m p : ℕ} {Q : Matrix (Fin (2 ^ m)) (Fin (
     (hs : ∀ ψ : Fin (2 ^ m) → ℂ, sqNorm ψ = 1 → (star ψ ⬝ᵥ (Q *ᵥ ψ)).re ≤ s)
     (Ψ : Fin (2 ^ (k * m)) → ℂ) (hΨ : sqNorm Ψ = 1) :
     (star Ψ ⬝ᵥ (thresholdOp k Q ((k : ℝ) * (c + s) / 2) *ᵥ Ψ)).re ≤ ((2 : ℝ) ^ p)⁻¹ := by
-  have hkn : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-  have hT : (k : ℝ) * s ≤ (k : ℝ) * (c + s) / 2 := by
-    have h1 : (0 : ℝ) ≤ (k : ℝ) * (c - s) := mul_nonneg hkn (sub_nonneg.mpr hsc)
-    linarith
-  have hTS : ((k : ℝ) * (c + s) / 2) - (k : ℝ) * s = (k : ℝ) * (c - s) / 2 := by ring
-  have hexp_le :
-      Real.exp (-2 * (((k : ℝ) * (c + s) / 2) - (k : ℝ) * s) ^ 2 / (k : ℝ)) ≤
-        ((2 : ℝ) ^ p)⁻¹ := by
-    rw [hTS]
-    exact amplify_exp_le_inv_two_pow hk
-  have hbound := re_star_dotProduct_thresholdOp_mulVec_le_exp hQ0 hQ1 hs hT Ψ hΨ
-  exact hbound.trans hexp_le
+  obtain ⟨hT, -, hexp_le, -⟩ := amplify_midpoint_order_and_exp_le hsc hk
+  exact (re_star_dotProduct_thresholdOp_mulVec_le_exp hQ0 hQ1 hs hT Ψ hΨ).trans hexp_le
 
 /-- **Amplified completeness.** For `s ≤ c` and `2 p ≤ k (c - s) ^ 2`, if the unit vector `ψ` has
 `c ≤ Re ⟪ψ, Q ψ⟫` under `0 ≤ Q ≤ 1`, then at threshold `k (c + s) / 2` its `k`-fold product has
@@ -229,22 +234,10 @@ theorem thresholdOp_amplify_complete {k m p : ℕ} {Q : Matrix (Fin (2 ^ m)) (Fi
     1 - ((2 : ℝ) ^ p)⁻¹ ≤
       (star (blockProd (fun _ : Fin k => ψ)) ⬝ᵥ
         (thresholdOp k Q ((k : ℝ) * (c + s) / 2) *ᵥ blockProd (fun _ : Fin k => ψ))).re := by
-  have hkn : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-  have hT : (k : ℝ) * (c + s) / 2 ≤ (k : ℝ) * c := by
-    have h1 : (0 : ℝ) ≤ (k : ℝ) * (c - s) := mul_nonneg hkn (sub_nonneg.mpr hsc)
-    linarith
-  have hTS : (k : ℝ) * c - (k : ℝ) * (c + s) / 2 = (k : ℝ) * (c - s) / 2 := by ring
-  have hexp_le :
-      Real.exp (-2 * ((k : ℝ) * c - (k : ℝ) * (c + s) / 2) ^ 2 / (k : ℝ)) ≤
-        ((2 : ℝ) ^ p)⁻¹ := by
-    rw [hTS]
-    exact amplify_exp_le_inv_two_pow hk
+  obtain ⟨-, hT, -, hexp_le⟩ := amplify_midpoint_order_and_exp_le hsc hk
   have hbound :=
     one_sub_exp_le_re_star_dotProduct_thresholdOp_mulVec_blockProd hQ0 hQ1 ψ hψ hc hT
-  have hmono : 1 - ((2 : ℝ) ^ p)⁻¹ ≤
-      1 - Real.exp (-2 * ((k : ℝ) * c - (k : ℝ) * (c + s) / 2) ^ 2 / (k : ℝ)) := by
-    linarith [hexp_le]
-  exact hmono.trans hbound
+  linarith [hexp_le, hbound]
 
 private theorem filter_one_eq_singleton {T : ℝ} (hT0 : 0 < T) (hT1 : T ≤ 1) :
     Finset.univ.filter (fun b : Fin 1 → Bool => T ≤ acceptCount b) = {fun _ => true} := by
