@@ -243,7 +243,8 @@ theorem feedback_thresholds (p : Params) (x vx : ℝ) :
   · rw [min_eq_left_iff, le_max_iff, le_div_iff₀ hc]
     simp [not_le_of_gt p.cap_pos, mul_comm]
 
-/-- Higher continuation value cannot raise effort at a nonnegative stock level.
+/-- Higher marginal continuation value (the stock derivative `V_X`) cannot raise
+effort at a nonnegative stock level.
 
 Derived here: the marginal value decreases and interval projection is monotone.
 

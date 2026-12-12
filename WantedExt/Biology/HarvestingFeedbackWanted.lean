@@ -96,8 +96,10 @@ theorem_wanted bounded_verification {Ω : Type*} {m : MeasurableSpace Ω} (p : P
 
 /-- Under actual drift linear growth and uniform local spatial regularity of the
 candidate's stock derivative, the closed-loop equation is well posed and the
-projected feedback attains the value. Every optimal admissible effort agrees
-with it up to a time–probability null set, not necessarily at every time.
+projected feedback attains the value. Every optimal admissible effort agrees with
+it for Lebesgue time × probability almost every pair, not necessarily at every
+time. This is the detailed conclusion of Proposition 4, rather than its opening
+wording about indistinguishability.
 
 Derived here with the positive-state open-loop and moment assumptions of the
 verification setup retained. Linear growth alone does not guarantee positivity

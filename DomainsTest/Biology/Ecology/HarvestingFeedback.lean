@@ -102,6 +102,10 @@ example : pathGain p 0 1 (fun _ (_ : Unit) => 1) (fun _ _ => 1) () =
     ∫ s in (0 : ℝ)..1, 3 * Real.exp (-s) := by
   norm_num [p, pathGain, profit, mul_comm]
 
+example : pathGain p 1 2 (fun _ (_ : Unit) => 1) (fun _ _ => 1) () =
+    ∫ s in (1 : ℝ)..2, 3 * Real.exp (-(s - 1)) := by
+  norm_num [p, pathGain, profit, mul_comm]
+
 example (T : ℝ≥0) : payoff p (Measure.dirac ()) T T (fun _ _ => 1) (fun _ _ => 2) = 0 :=
   payoff_terminal p _ T _ _
 
