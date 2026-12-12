@@ -26,8 +26,13 @@ Statements about the free-boundary problem of
 
 ## Corrections of the source
 
-Assumption 3.1 (iii) is printed with `G' < 0` on `(0, ρ^M]`, which is incompatible with `G ∈ C³(ℝ)`
-and `G = 0` on `[ρ^M, ∞)` (they force `G'(ρ^M) = 0`); the open interval `(0, ρ^M)` is used.
+* The condition `F_l ∈ H¹(0, ∞)` of Assumption 3.1 (i) is dropped: it contradicts the lower bound
+  `D_l ≥ d_l > 0` on `(ρ_l^eq, ∞)` and neither proof uses it.
+* `F_l'(1/ρ) = 0` is required for `ρ < ρ_l^eq` only: a derivative has no jump discontinuity, so it
+  cannot vanish at `ρ_l^eq` while `D_l ≥ d_l > 0` above it.
+* Assumption 3.1 (iii) is printed with `G' < 0` on `(0, ρ^M]`, which is incompatible with
+  `G ∈ C³(ℝ)` and `G = 0` on `[ρ^M, ∞)` (they force `G'(ρ^M) = 0`); the open interval `(0, ρ^M)`
+  is used.
 
 ## References
 

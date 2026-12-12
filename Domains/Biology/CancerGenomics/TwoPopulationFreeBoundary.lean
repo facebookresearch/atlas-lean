@@ -45,10 +45,16 @@ equations (3.2) of the free boundaries, `ṡ₁ = -∂ₓF_A(1/ρ_A) / (η_A ρ_
   domains is expressed as the existence of the weak derivatives `∂ₜρ_l, ∂ₓρ_l, ∂ₓ²ρ_l` in `L²` of
   the space-time domain `{(t, x) : 0 < t < T, x ∈ Ω_l(t)}`; the boundary conditions are required
   for almost every `t` for a `C¹` representative of `x ↦ ρ_l(t, x)` on the closed interval.
-* The lower bound `D_l ≥ d_l > 0` of the diffusion coefficient is required on `(ρ_l^eq, R)` for
-  every `R` (with `d_l` depending on `R`), and `F_l'(1/ρ) = 0` for `ρ < ρ_l^eq`.
 * The initial condition `ρ_l(0, ·) = ρ_l⁰` holds in `L²`; the initial data are `C³` on the closed
   interval, satisfy `ρ_l⁰ ≥ ρ_l^eq` and the boundary and transmission conditions (3.1) at `t = 0`.
+
+## Corrections of the source
+
+* The condition `F_l ∈ H¹(0, ∞)` of Assumption 3.1 (i) is dropped: it contradicts the lower bound
+  `D_l ≥ d_l > 0` on `(ρ_l^eq, ∞)` and neither proof uses it.
+* `F_l'(1/ρ) = 0` is required for `ρ < ρ_l^eq` only: a derivative has no jump discontinuity, so it
+  cannot vanish at `ρ_l^eq` while `D_l ≥ d_l > 0` above it.
+* The sign condition on `G'` is on the open interval `(0, ρ^M)`, as the page states.
 
 ## References
 
@@ -112,13 +118,6 @@ Source: Lorenzi–Murray–Ptashnyk (2020), Eq. (2.20). -/
 noncomputable def diffusion (η : ℝ) (F : ℝ → ℝ) (ρ : ℝ) : ℝ :=
   -deriv F (1 / ρ) / (η * ρ ^ 2)
 
-/-- `F ∈ H¹(0, ∞)`: `F` and a weak derivative of `F` on `(0, ∞)` are in `L²`. -/
-def MemH1Ioi (F : ℝ → ℝ) : Prop :=
-  MemLp F 2 (volume.restrict (Ioi (0 : ℝ))) ∧
-    ∃ g : ℝ → ℝ, MemLp g 2 (volume.restrict (Ioi (0 : ℝ))) ∧
-      ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ioi 0 →
-        ∫ x in Ioi (0 : ℝ), F x * deriv φ x = -∫ x in Ioi (0 : ℝ), g x * φ x
-
 /-- `s ∈ W^{1,3}(0, T)`: `s` is continuous on `[0, T]`, in `L³` and has a weak derivative in
 `L³` on `(0, T)`. -/
 def MemW13 (T : ℝ) (s : ℝ → ℝ) : Prop :=
@@ -128,15 +127,14 @@ def MemW13 (T : ℝ) (s : ℝ → ℝ) : Prop :=
         ∫ t in Ioo 0 T, s t * deriv φ t = -∫ t in Ioo 0 T, g t * φ t
 
 /-- The assumptions on the force `F`, the drag coefficient `η` and the equilibrium density `ρeq` of
-a population: `F ∈ H¹(0, ∞)`; `ρ ↦ F(1/ρ)` is `C³` on `(ρeq, ∞)`; `F(1/ρ) = 0` for `ρ ≤ ρeq` and
-`F'(1/ρ) = 0` for `ρ < ρeq`; `F(1/ρ) > 0` and `F'(1/ρ) < 0` for `ρ > ρeq`; the diffusion
-coefficient is `C²` on `(ρeq, ∞)`, bounded on `(0, R)` for every `R`, and bounded below by a
-positive constant on `(ρeq, R)` for every `R`.
+a population: `ρ ↦ F(1/ρ)` is `C³` on `(ρeq, ∞)`; `F(1/ρ) = 0` for `ρ ≤ ρeq` and `F'(1/ρ) = 0` for
+`ρ < ρeq`; `F(1/ρ) > 0` and `F'(1/ρ) < 0` for `ρ > ρeq`; the diffusion coefficient is `C²` on
+`(ρeq, ∞)`, bounded on `(0, R)` for every `R` and at least a constant `d > 0` on `(ρeq, ∞)`.
 
-Source: Lorenzi–Murray–Ptashnyk (2020), Assumption 3.1 (i)–(ii) and Eq. (2.25). -/
+Source: Lorenzi–Murray–Ptashnyk (2020), Assumption 3.1 (i)–(ii) and Eq. (2.25), without the
+condition `F ∈ H¹(0, ∞)` and with `F'(1/ρ) = 0` only for `ρ < ρeq` (see the corrections in the
+module documentation). -/
 structure ForceAssumptions (η : ℝ) (F : ℝ → ℝ) (ρeq : ℝ) : Prop where
-  /-- `F ∈ H¹(0, ∞)`. -/
-  h1 : MemH1Ioi F
   /-- `ρ ↦ F(1/ρ)` is `C³` on `(ρeq, ∞)`. -/
   smooth : ContDiffOn ℝ 3 (fun ρ => F (1 / ρ)) (Ioi ρeq)
   /-- The force vanishes at densities up to the equilibrium density. -/
@@ -149,8 +147,8 @@ structure ForceAssumptions (η : ℝ) (F : ℝ → ℝ) (ρeq : ℝ) : Prop wher
   diffusion_smooth : ContDiffOn ℝ 2 (diffusion η F) (Ioi ρeq)
   /-- The diffusion coefficient is bounded on `(0, R)`. -/
   diffusion_bdd : ∀ R : ℝ, ∃ C : ℝ, ∀ ρ ∈ Ioo 0 R, |diffusion η F ρ| ≤ C
-  /-- The diffusion coefficient is bounded below on `(ρeq, R)`. -/
-  diffusion_pos : ∀ R : ℝ, ∃ d : ℝ, 0 < d ∧ ∀ ρ : ℝ, ρeq < ρ → ρ < R → d ≤ diffusion η F ρ
+  /-- The diffusion coefficient is bounded below above the equilibrium density. -/
+  diffusion_pos : ∃ d : ℝ, 0 < d ∧ ∀ ρ : ℝ, ρeq < ρ → d ≤ diffusion η F ρ
 
 /-- **Assumption 3.1 (i)–(iii)**: the assumptions on the two forces and on the growth rate
 `G ∈ C³(ℝ)`, positive on `(0, ρ^M)`, zero on `[ρ^M, ∞)` and with `G' < 0` on `(0, ρ^M)`.
@@ -206,9 +204,9 @@ def HasRegularity (U : Set (E 2)) (ρeq : ℝ) (ρ ρt ρx ρxx : ℝ → ℝ �
     (∀ᵐ q ∂volume.restrict U, ρeq ≤ spaceTime ρ q) ∧
     ∃ C : ℝ, ∀ᵐ q ∂volume.restrict U, spaceTime ρ q ≤ C
 
-/-- The **initial data** `ρ_A⁰` on `[s₀, s₁*]` and `ρ_B⁰` on `[s₁*, s₂*]`: `C³`, at least the
-equilibrium densities, and compatible with the boundary and transmission conditions (3.1) at
-`t = 0`.
+/-- The **initial data** `ρ_A⁰` on `[s₀, s₁*]` and `ρ_B⁰` on `[s₁*, s₂*]`: `C³` and at least the
+equilibrium densities, as in Assumption 3.1 (iv), and, added to it, compatible with the boundary and
+transmission conditions (3.1) at `t = 0`.
 
 Source: Lorenzi–Murray–Ptashnyk (2020), Assumption 3.1 (iv), Eq. (2.24) and Eq. (3.1). -/
 structure InitialData (p : Params) (s1 s2 : ℝ) (ρA0 ρB0 : ℝ → ℝ) : Prop where
