@@ -238,6 +238,17 @@ theorem sub_eq_const_of_forall_hasDerivAt {F G : ℂ → ℂ} {f : ℍ → ℂ}
     (D := fun z => F z - G z)
     (fun σ => by have h := (hF σ).sub (hG σ); rw [sub_self] at h; exact h) τ UpperHalfPlane.I
 
+/-- Chain rule through `ofComplex`: if `G ∘ ofComplex` has derivative `g σ` at every `σ ∈ ℍ`
+and `z ↦ φ (ofComplex z)` has derivative `d` at `τ`, then `z ↦ G (φ (ofComplex z))` has
+derivative `g (φ τ) * d` at `τ`. -/
+private theorem hasDerivAt_comp_ofComplex {G g : ℍ → ℂ}
+    (hG : ∀ σ : ℍ, HasDerivAt (G ∘ ofComplex) (g σ) ↑σ) {φ : ℍ → ℍ} {d : ℂ} {τ : ℍ}
+    (hφ : HasDerivAt (fun z : ℂ => (φ (ofComplex z) : ℂ)) d ↑τ) :
+    HasDerivAt (fun z : ℂ => G (φ (ofComplex z))) (g (φ τ) * d) ↑τ := by
+  have houter : HasDerivAt (G ∘ ofComplex) (g (φ τ)) (φ (ofComplex ↑τ) : ℂ) := by
+    simpa only [ofComplex_apply] using hG (φ τ)
+  simpa only [Function.comp_def, ofComplex_apply] using houter.comp (↑τ : ℂ) hφ
+
 end PeriodMapPort.Internal.Constancy
 
 -- ===== P2M.Sol.S_ModularCurve_Period_CuspForm_exists_equivariantPrimitive_gamma0 =====
@@ -360,19 +371,8 @@ theorem hasDerivAt_smul_ofComplex (γ : SL(2, ℤ)) (τ : ℍ) :
 theorem hasDerivAt_comp_smul {G : ℍ → ℂ} {g : ℍ → ℂ}
     (hG : ∀ τ : ℍ, HasDerivAt (G ∘ ofComplex) (g τ) ↑τ) (γ : SL(2, ℤ)) (τ : ℍ) :
     HasDerivAt (fun z : ℂ => G (γ • ofComplex z)) ((g ∣[(2:ℤ)] γ) τ) ↑τ := by
-
-  have hfun : (fun z : ℂ => G (γ • ofComplex z))
-      = (G ∘ ofComplex) ∘ (fun z : ℂ => ((γ • ofComplex z : ℍ) : ℂ)) := by
-    funext z
-    simp only [Function.comp_apply, ofComplex_apply]
-
-  have houter : HasDerivAt (G ∘ ofComplex) (g (γ • τ))
-      ((fun z : ℂ => ((γ • ofComplex z : ℍ) : ℂ)) ↑τ) := by
-    simpa only [ofComplex_apply] using hG (γ • τ)
-  have hcomp := houter.comp (↑τ : ℂ) (hasDerivAt_smul_ofComplex γ τ)
-  rw [← hfun] at hcomp
-  convert hcomp using 1 <;> try rfl
-  exact SL_slash_apply (g : ℍ → ℂ) γ τ
+  rw [SL_slash_apply]
+  exact hasDerivAt_comp_ofComplex hG (φ := (γ • ·)) (hasDerivAt_smul_ofComplex γ τ)
 
 end ChainRule
 
@@ -861,20 +861,11 @@ theorem hasDerivAt_comp_smul_of_det_pos {G : ℍ → ℂ} {g : ℍ → ℂ}
     (hG : ∀ τ : ℍ, HasDerivAt (G ∘ ofComplex) (g τ) ↑τ) {β : GL (Fin 2) ℝ}
     (hβ : 0 < β.val.det) (τ : ℍ) :
     HasDerivAt (fun z : ℂ => G (β • ofComplex z)) ((g ∣[(2 : ℤ)] β) τ) ↑τ := by
-  have hfun : (fun z : ℂ => G (β • ofComplex z))
-      = (G ∘ ofComplex) ∘ fun z : ℂ => ((β • ofComplex z : ℍ) : ℂ) := by
-    funext z
-    simp only [Function.comp_apply, ofComplex_apply]
-  have houter : HasDerivAt (G ∘ ofComplex) (g (β • τ))
-      ((fun z : ℂ => ((β • ofComplex z : ℍ) : ℂ)) ↑τ) := by
-    simpa only [ofComplex_apply] using hG (β • τ)
   have hinner : HasDerivAt (fun z : ℂ => ((β • ofComplex z : ℍ) : ℂ))
       (↑β.val.det / denom β ↑τ ^ 2) ↑τ :=
     (UpperHalfPlane.hasStrictDerivAt_smul hβ τ).hasDerivAt
-  have hcomp := houter.comp (↑τ : ℂ) hinner
-  rw [← hfun] at hcomp
   rw [slash_two_apply_of_det_pos g hβ τ]
-  exact hcomp
+  exact hasDerivAt_comp_ofComplex hG (φ := (β • ·)) hinner
 
 end ChainRule
 open scoped PeriodMapPort.Internal.S_ModularCurve_periodMap_heckeTLin.ModularCurve.Period.SolHeckeT.HeckeAnalytic
