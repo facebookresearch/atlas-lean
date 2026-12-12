@@ -2,11 +2,13 @@
 
 Every conjunctive query $q$ is monotone: for all databases $D \subseteq D'$ over its schema, $q(D) \subseteq q(D')$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Conjunctive queries are preserved under homomorphisms](conjunctive-queries-are-preserved-under-homomorphisms.md)
 
