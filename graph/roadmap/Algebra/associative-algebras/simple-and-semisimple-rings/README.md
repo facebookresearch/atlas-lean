@@ -4,6 +4,13 @@ Simplicity tests the two-sided ideals of a ring. Semisimplicity asks a different
 question: do all left ideals have complements? The Artin–Wedderburn theorem describes
 the latter rings as finite products of matrix rings over division rings.
 
+## Homomorphisms from simple rings
+
+- [A homomorphism from a simple ring is injective unless its target is trivial](injective-or-trivial.md)
+- [Testing simplicity by homomorphisms to nontrivial semirings](simplicity-test-by-homomorphisms.md)
+- [Nontrivial surjective images of simple rings are simple](simplicity-of-surjective-images.md)
+- [Ring isomorphisms preserve simplicity](simplicity-under-isomorphism.md)
+
 ## Simple modules and their endomorphisms
 
 Schur’s lemma says that a homomorphism between simple left modules is either zero or
