@@ -58,29 +58,39 @@ private theorem dangerNum_last_digit {c k r s : ℕ} (hk : 3 ≤ k) (hs : s < c)
   rw [dangerNum, Nat.add_assoc, Nat.add_mod, hbase, Nat.mul_add_mod_of_lt hs,
     Nat.zero_add, Nat.mod_eq_of_lt hs]
 
+/-- If `dangerNum c k r s = dangerNum c k r' s'` and `s, s' < c`, then `r = r'` and `s = s'`. -/
+private theorem dangerNum_inj {c k r s r' s' : ℕ} (hs : s < c) (hs' : s' < c)
+    (h : dangerNum c k r s = dangerNum c k r' s') : r = r' ∧ s = s' := by
+  have hdigits : s + c * r = s' + c * r' := by
+    rw [dangerNum, dangerNum, Nat.mul_comm r c, Nat.mul_comm r' c] at h
+    omega
+  obtain ⟨hq, hm⟩ := (Nat.div_mod_unique (by omega : 0 < c)).2 ⟨hdigits, hs⟩
+  obtain ⟨hq', hm'⟩ := (Nat.div_mod_unique (by omega : 0 < c)).2 ⟨rfl, hs'⟩
+  exact ⟨hq.symm.trans hq', hm.symm.trans hm'⟩
+
+/-- For `c ≥ 2`, `k ≥ 3`, `r < c` and `0 < s < c`, `m` is a base-`c` comma successor of
+`dangerNum c k r s` iff `m = dangerNum c k (r + s + 1) (s - 1)` (the carry) with `m < c^k`,
+or `m = dangerNum c k r s + c * s + 1` with `c^k ≤ m`. -/
+private theorem isCommaSucc_dangerNum_iff {c k r s m : ℕ} (hc : 2 ≤ c) (hk : 3 ≤ k)
+    (hr : r < c) (hs : s < c) (hs₀ : 0 < s) :
+    IsCommaSucc c (dangerNum c k r s) m ↔
+      (m = dangerNum c k (r + s + 1) (s - 1) ∧ m < c ^ k) ∨
+      (m = dangerNum c k r s + c * s + 1 ∧ c ^ k ≤ m) := by
+  have hlo : c ^ k - c ^ 2 ≤ dangerNum c k r s := by simp [dangerNum, Nat.add_assoc]
+  have hcarry : dangerNum c k r s + c * s + (c - 1) = dangerNum c k (r + s + 1) (s - 1) := by
+    simp only [dangerNum, Nat.add_mul, Nat.one_mul, Nat.mul_comm c s]
+    omega
+  rw [isCommaSucc_iff_near_pow hc hk hlo ((dangerNum_lt_pow_iff hc hk hs).2 hr),
+    dangerNum_last_digit hk hs, hcarry]
+
 private theorem dangerNum_succ_iff_digits {c k x y r s : ℕ} (hc : 2 ≤ c) (hk : 3 ≤ k)
     (hx : x < c) (hy : 0 < y) (hyc : y < c) (hr : r < c) (hs : s < c) :
     IsCommaSucc c (dangerNum c k x y) (dangerNum c k r s) ↔ r = x + y + 1 ∧ s = y - 1 := by
-  have hn := (dangerNum_lt_pow_iff hc hk hyc).2 hx
   have hm := (dangerNum_lt_pow_iff hc hk hs).2 hr
-  have hlo : c ^ k - c ^ 2 ≤ dangerNum c k x y := by
-    unfold dangerNum
-    omega
-  rw [isCommaSucc_iff_near_pow hc hk hlo hn, dangerNum_last_digit hk hyc]
+  rw [isCommaSucc_dangerNum_iff hc hk hx hyc hy]
   simp only [hm, Nat.not_le_of_lt hm, and_true, and_false, or_false]
-  have hcarry : dangerNum c k x y + c * y + (c - 1) = dangerNum c k (x + y + 1) (y - 1) := by
-    simp only [dangerNum, Nat.add_mul, Nat.one_mul, Nat.mul_comm c y]
-    omega
-  rw [hcarry]
   constructor
-  · intro h
-    have he : r * c + s = (x + y + 1) * c + (y - 1) := by
-      unfold dangerNum at h
-      omega
-    have hrem := congrArg (· % c) he
-    have hs' : s = y - 1 := by
-      simpa only [Nat.mul_add_mod_of_lt hs, Nat.mul_add_mod_of_lt (by omega : y - 1 < c)] using hrem
-    exact ⟨Nat.mul_right_cancel (by omega : 0 < c) (by omega), hs'⟩
+  · exact dangerNum_inj hs (by omega : y - 1 < c)
   · rintro ⟨rfl, rfl⟩
     rfl
 
@@ -115,12 +125,6 @@ private theorem staysBelow_pos_digit {c k r s : ℕ} (hc : 2 ≤ c) (hk : 3 ≤ 
   let n := dangerNum c k r s
   let next := dangerNum c k (r + s + 1) (s - 1)
   have hn : n < c ^ k := (dangerNum_lt_pow_iff hc hk hs).2 hr
-  have hlo : c ^ k - c ^ 2 ≤ n := by
-    simp only [n, dangerNum]
-    omega
-  have hnext : n + c * s + (c - 1) = next := by
-    simp only [n, next, dangerNum, Nat.add_mul, Nat.one_mul, Nat.mul_comm c s]
-    omega
   have hshort : next < c ^ k ↔ r + s + 1 < c := dangerNum_lt_pow_iff hc hk (by omega)
   have hexit : c ^ k ≤ n + c * s + 1 ↔ c ≤ r + s ∨ (r = 0 ∧ s + 1 = c) := by
     by_cases hlast : s + 1 = c
@@ -137,12 +141,8 @@ private theorem staysBelow_pos_digit {c k r s : ℕ} (hc : 2 ≤ c) (hk : 3 ≤ 
   have hsucc (m : ℕ) : IsCommaSucc c n m ↔
       (m = next ∧ r + s + 1 < c) ∨
       (m = n + c * s + 1 ∧ (c ≤ r + s ∨ (r = 0 ∧ s + 1 = c))) := by
-    rw [isCommaSucc_iff_near_pow hc hk hlo hn, dangerNum_last_digit hk hs, hnext]
-    constructor <;> rintro (⟨rfl, h⟩ | ⟨rfl, h⟩)
-    · exact Or.inl ⟨rfl, hshort.1 h⟩
-    · exact Or.inr ⟨rfl, hexit.1 h⟩
-    · exact Or.inl ⟨rfl, hshort.2 h⟩
-    · exact Or.inr ⟨rfl, hexit.2 h⟩
+    rw [isCommaSucc_dangerNum_iff hc hk hr hs hs₀]
+    exact or_congr (and_congr_right fun hm => hm ▸ hshort) (and_congr_right fun hm => hm ▸ hexit)
   by_cases hi : r + s + 1 < c
   · rw [ite_eq_left hi]
     have hnotExit : ¬ (c ≤ r + s ∨ (r = 0 ∧ s + 1 = c)) := by omega
@@ -241,13 +241,8 @@ public theorem commaNotReach_shift_injection (b k : ℕ) (hb : 3 ≤ b) (hk : 3 
     refine ⟨by omega, (dangerNum_lt_pow_iff hc' hk (by omega)).2 (by omega), ?_⟩
     exact (staysBelow_shift_iff hc hk hr hs (Or.inr he)).1 hstay
   · intro r s r' s' _ hs _ hs' h
-    have hdigits : (r + 1) * (c + 1) + s = (r' + 1) * (c + 1) + s' := by omega
-    have hrem := congrArg (· % (c + 1)) hdigits
-    have heq : s = s' := by
-      simpa only [Nat.mul_add_mod_of_lt (by omega : s < c + 1),
-        Nat.mul_add_mod_of_lt (by omega : s' < c + 1)] using hrem
-    have hmul : (r + 1) * (c + 1) = (r' + 1) * (c + 1) := by omega
-    have hrow := Nat.mul_right_cancel (by omega : 0 < c + 1) hmul
+    have hdigits : dangerNum (c + 1) k (r + 1) s = dangerNum (c + 1) k (r' + 1) s' := h
+    obtain ⟨hrow, heq⟩ := dangerNum_inj (by omega : s < c + 1) (by omega : s' < c + 1) hdigits
     exact ⟨by omega, heq⟩
   · intro w hw hmiss
     obtain ⟨hwl, hwh, hwstay⟩ := hw
