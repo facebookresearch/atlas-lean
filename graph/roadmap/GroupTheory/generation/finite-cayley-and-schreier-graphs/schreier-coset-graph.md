@@ -9,13 +9,11 @@ Let $G$ be a finite group, let $H \le G$ be a subgroup, and let $S$ be a finite 
 
 Unlike simple Cayley graphs, $\mathrm{Sch}(G, H, S)$ retains self-loops whenever $Hgs = Hg$ (that is, $g s g^{-1} \in H$) and multiple parallel edges whenever distinct elements $s_1, s_2 \in S$ satisfy $Hgs_1 = Hgs_2$. When $H = \{1\}$ and $S \subseteq G \setminus \{1\}$ is a set without repeated elements, $\mathrm{Sch}(G, \{1\}, S)$ coincides with the simple Cayley graph $\mathrm{Cay}(G, S)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Subgroup](../../group-basics/subgroup.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
