@@ -13,7 +13,7 @@ The inner probability is over the algorithm's coins for a fixed input. Thus the 
 
 ## Depends on
 
-None.
+- [Probabilistic polynomial-time Turing machines](../../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
 
 ## Proof depends on
 
@@ -21,5 +21,5 @@ None.
 
 ## Sources
 
-- A. Bogdanov and L. Trevisan, *Average-Case Complexity*, Foundations and Trends in Theoretical Computer Science 2 (2006), Definitions 11, 14 and 15 and the heuristic scheme following Definition 11. <https://arxiv.org/pdf/cs/0606037v3>
+- A. Bogdanov and L. Trevisan, *Average-Case Complexity*, Foundations and Trends in Theoretical Computer Science 2 (2006), Definition 14 for the nested probability bound and the heuristic scheme following Definition 11 for the running time. <https://arxiv.org/pdf/cs/0606037v3>
 - S. Hirahara and M. Nanashima, *A Sharp Characterization of Pessiland*, ECCC TR26-052, revision 1 (2026), §1.1 after Corollary 1.4, for the error-prone convention. <https://eccc.weizmann.ac.il/report/2026/052/revision/1/download/>

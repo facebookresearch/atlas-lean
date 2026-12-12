@@ -4,20 +4,15 @@ Does average-case hardness of an NP decision problem suffice for one-way functio
 
 Suppose there are a language $L\in\mathsf{NP}$ and an ensemble $D=(D_n)_{n\ge 1}$ such that a single randomized polynomial-time sampler on the unary input $1^n$ has output distribution exactly $D_n$, but $(L,D)$ has no randomized heuristic scheme. In other words, no one algorithm decides membership with bounded error outside an exceptional set of mass at most $\delta$ in time polynomial in $n$ and $1/\delta$ for every $n$ and every $0<\delta\le 1$. This is a distributional assumption, not just the worst-case assumption $\mathsf{P}\ne\mathsf{NP}$.
 
-Must there exist a uniformly polynomial-time computable family $f_n:\{0,1\}^{m(n)}\to\{0,1\}^{\ell(n)}$, with polynomial input and output lengths, that is one-way infinitely often? For every uniform randomized polynomial-time inverter $A$, its success probability must be below a negligible bound for infinitely many $n$:
-
-$$
-\Pr_{r,A}\!\left[A(1^n,f_n(r))\in f_n^{-1}(f_n(r))\right]<\varepsilon(n).
-$$
-
-Here $r$ is uniform on $\{0,1\}^{m(n)}$, the other randomness is that of $A$, and negligible means eventually smaller than every inverse positive polynomial. Any preimage counts; the inverter need not recover $r$. Infinitely many security parameters, not all sufficiently large parameters, are required in this formulation.
+Must there exist an [infinitely-often one-way function family](uniform-average-case-models/infinitely-often-one-way-function-families.md)? That is, the family must be uniformly computable in polynomial time, but every uniform randomized polynomial-time inverter must have negligible success on an infinite set of security parameters. The inverter is given the parameter in unary and the image of a uniform seed; it succeeds if it finds *any* preimage. The infinite set can depend on the inverter.
 
 Hirahara and Nanashima identify the classical question as open in the June 2026 revision cited below. The [Impagliazzo–Rudich oracle separation](impagliazzo-rudich-oracle-separation.md) is a relativized result, not an answer in the ordinary model.
 
 ## Depends on
 
 - [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Randomized heuristic schemes for distributional decisions](randomized-heuristic-schemes.md)
+- [Randomized heuristic schemes for distributional decisions](uniform-average-case-models/randomized-heuristic-schemes.md)
+- [Infinitely-often one-way function families](uniform-average-case-models/infinitely-often-one-way-function-families.md)
 - [Negligible functions](../../complexity-classes/time-and-space-complexity-classes/negligible.md)
 
 ## Proof depends on

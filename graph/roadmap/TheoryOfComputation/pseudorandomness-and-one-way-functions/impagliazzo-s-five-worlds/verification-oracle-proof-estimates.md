@@ -9,6 +9,7 @@ A breakdown of this proof should separate the hard-bit estimate (Lemmas 1 and 4)
 ## Depends on
 
 - [Permutation verification in the Impagliazzo–Rudich oracle](permutation-verification-oracle.md)
+- [Inner product modulo 2](../goldreich-levin-theorem/xor-dot.md)
 
 ## Proof depends on
 
