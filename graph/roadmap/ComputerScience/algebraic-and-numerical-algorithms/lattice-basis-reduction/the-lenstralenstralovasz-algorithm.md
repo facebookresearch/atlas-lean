@@ -11,7 +11,7 @@ A basis $b_1, \dots, b_n$ of $L$ is *reduced* if
 
 Write $\lambda_1(L)$ for the length of a shortest nonzero vector of $L$.
 
-**The algorithm.** It keeps a current index $k$, starting at $k = 2$, and a basis of $L$ whose first $k-1$ vectors satisfy both conditions. It replaces $b_k$ by $b_k - r b_{k-1}$, with $r$ the integer nearest to $\mu_{k,k-1}$, so that $|\mu_{k,k-1}| \le \frac12$. If then $k > 2$ and $\|b_k^* + \mu_{k,k-1} b_{k-1}^*\|^2 < \frac34 \|b_{k-1}^*\|^2$, it interchanges $b_{k-1}$ and $b_k$ and replaces $k$ by $k-1$. Otherwise it repeats, as long as some $\mu_{k,l}$ with $l < k$ has $|\mu_{k,l}| > \frac12$, the replacement of $b_k$ by $b_k - r b_l$ for the largest such $l$ and the integer $r$ nearest to $\mu_{k,l}$, and then replaces $k$ by $k+1$. It stops when $k = n+1$.
+**The algorithm.** It keeps a current index $k$, starting at $k = 2$, and a basis of $L$ whose first $k-1$ vectors satisfy both conditions. If $|\mu_{k,k-1}| > \frac12$ it replaces $b_k$ by $b_k - r b_{k-1}$, with $r$ the integer nearest to $\mu_{k,k-1}$, so that $|\mu_{k,k-1}| \le \frac12$. If then $\|b_k^* + \mu_{k,k-1} b_{k-1}^*\|^2 < \frac34 \|b_{k-1}^*\|^2$, it interchanges $b_{k-1}$ and $b_k$ and, if $k > 2$, replaces $k$ by $k-1$. Otherwise it repeats, as long as some $\mu_{k,l}$ with $l < k$ has $|\mu_{k,l}| > \frac12$, the replacement of $b_k$ by $b_k - r b_l$ for the largest such $l$ and the integer $r$ nearest to $\mu_{k,l}$, and then replaces $k$ by $k+1$. It stops when $k = n+1$.
 
 **Theorem.** 1. The algorithm terminates, and its output is a reduced basis of $L$. It interchanges two basis vectors $O(n^2 \log B)$ times, and it performs $O(n^4 \log B)$ arithmetic operations (additions, subtractions, multiplications and divisions of integers) on integers of binary length $O(n \log B)$.
 
@@ -21,7 +21,7 @@ $$\|b_1\|^2 \le 2^{\,n-1} \|x\|^2, \qquad\text{so}\qquad \|b_1\| \le 2^{(n-1)/2}
 
 ## Remarks
 
-The source's claims beyond the statement above. Its constant $\tfrac34$ is not essential: "The constant $\tfrac34$ in (1.5) is arbitrarily chosen, and may be replaced by any fixed real number $y$ with $\tfrac14 < y < 1$", and "If $\tfrac34$ in (1.5) is replaced by $y$, with $\tfrac14 < y < 1$, then the powers of $2$ appearing in (1.7), (1.8) and (1.9) must be replaced by the same powers of $4/(4y-1)$" (Section 1, after (1.5) and (1.6)). For such a $y$, the argument of Proposition (1.11) then gives $\|b_1\|^2 \le \bigl(4/(4y-1)\bigr)^{n-1}\|x\|^2$ for every nonzero $x \in L$. The source also bounds the first vector of a reduced basis by the determinant, $\|b_1\| \le 2^{(n-1)/4}\, d(L)^{1/n}$ (1.9), and proves $\|b_j\|^2 \le 2^{n-1}\max\{\|x_1\|^2, \dots, \|x_t\|^2\}$ for $j \le t$ and linearly independent $x_1, \dots, x_t \in L$ (Proposition 1.12).
+The source's claims beyond the statement above. Its constant $\tfrac34$ is not essential: "The constant $\tfrac34$ in (1.5) is arbitrarily chosen, and may be replaced by any fixed real number $y$ with $\tfrac14 < y < 1$", and "If $\tfrac34$ in (1.5) is replaced by $y$, with $\tfrac14 < y < 1$, then the powers of $2$ appearing in (1.7), (1.8) and (1.9) must be replaced by the same powers of $4/(4y-1)$" (Section 1, after (1.5) and (1.6)). The source also bounds the first vector of a reduced basis by the determinant, $\|b_1\| \le 2^{(n-1)/4}\, d(L)^{1/n}$ (1.9), and proves $\|b_j\|^2 \le 2^{n-1}\max\{\|x_1\|^2, \dots, \|x_t\|^2\}$ for $j \le t$ and linearly independent $x_1, \dots, x_t \in L$ (Proposition 1.12).
 
 ## Sources
 
