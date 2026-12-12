@@ -4,6 +4,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 
 - [Scalar spectral measure of a vector](exists-spectral-measure.md)
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](bounded-self-adjoint-spectral-multiplica.md)
+- [Pure point spectral type of the Cantor staircase multiplier](spectral-types-of-the-cantor-staircase-multiplier.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 
 ## Sources
