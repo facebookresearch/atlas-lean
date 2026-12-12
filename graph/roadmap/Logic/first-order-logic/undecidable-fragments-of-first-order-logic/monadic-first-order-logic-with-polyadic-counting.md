@@ -14,17 +14,6 @@ Interpreted over finite structures, the resulting logic is called $\mathsf{MFO}^
 
 The polyadic comparisons are what matter: with counting over single variables only, the monadic logic over finite models expresses only Boolean combinations of linear inequalities between the sizes of regions. The source also recalls the theorem of Herre et al. (1991) that the validities of first-order logic with the Härtig counting quantifier are neither $\Pi^1_2$ nor $\Sigma^1_2$.
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-
-## Proof depends on
-
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
-- [Post's theorem for multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md)
-
 ## Expansion
 
 Every Diophantine inequality $m_1(\mathbf v)+\dots+m_k(\mathbf v)\ge m'_1(\mathbf v)+\dots+m'_j(\mathbf v)$ between sums of monomials with positive natural coefficients is expressible by a sentence of $\mathsf{MFO}^\phi(\sharp)$ whose finite models correspond to its solutions, the variables $\mathsf v_i$ being read as the sizes $|S_i|$ of unary predicates: a monomial $a\mathsf v_1^{e_1}\cdots\mathsf v_n^{e_n}$ is the number of tuples $(x_0,x_1,\dots)$ with $e_i$ coordinates in $S_i$ and $x_0$ among $a$ fixed distinct elements, and the finitely many small solutions this misses are added by explicit disjuncts. Conjunctions of such inequalities express all Diophantine equations, so a decision procedure for finite satisfiability would decide whether a Diophantine equation has a solution in natural numbers, contradicting the unsolvability of Hilbert's tenth problem, which follows from the Davis–Putnam–Robinson–Matiyasevich theorem applied to the halting set of such a machine, which is recursively enumerable and undecidable. Satisfiable formulas can be enumerated, so validity, the complement of satisfiability of the negation, is not computably enumerable: otherwise satisfiability would be both recognizable and co-recognizable, hence decidable by Post's theorem (Proposition 5 of the source and the text before it).
