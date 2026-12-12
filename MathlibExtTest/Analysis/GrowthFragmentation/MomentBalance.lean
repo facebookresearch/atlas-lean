@@ -25,7 +25,6 @@ example (t : ℝ) : HasDerivAt (fun s : ℝ ↦ ∫ _x in (0 : ℝ)..1, s) 1 t :
   have hr : MomentRegularAt 0 1 t (fun _ ↦ 1) F (fun _ ↦ 0)
       (fun _ _ ↦ 0) (fun s _ ↦ s) := by
     constructor
-    · exact continuous_neg.continuousOn
     · simpa only [funext (fun x ↦ (hF x).deriv)] using
         (intervalIntegrable_const (μ := volume) (a := 0) (b := 1) (c := (-1 : ℝ)))
     · exact intervalIntegrable_const
@@ -36,7 +35,7 @@ example (t : ℝ) : HasDerivAt (fun s : ℝ ↦ ∫ _x in (0 : ℝ)..1, s) 1 t :
       filter_upwards with x _
       intro s _ r _
       simp
-  have h := hasDerivAt_moment (d := 0) (w' := fun _ ↦ 0) zero_le_one hr
+  have h := hasDerivAt_moment (d := 0) (w' := fun _ ↦ 0) zero_le_one hr continuous_neg.continuousOn
     (fun x _ ↦ (hF x).differentiableAt) continuousOn_const
     (fun x _ ↦ hasDerivAt_const x 1) intervalIntegrable_const (fun x _ ↦ by
       simpa [balanceRate, (hF x).deriv] using hasDerivAt_id' t)

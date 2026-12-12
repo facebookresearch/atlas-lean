@@ -22,7 +22,8 @@ Integro-Differential Equations*, arXiv:2104.06777v1, §2.1. Time is the first ar
 trajectory. The two-Gaussian daughter kernel is the formula (2.6), not a renormalized kernel.
 The daughter normalization (2.8) is a modeling desideratum, not an identity of that formula.
 The moment calculation therefore retains the actual kernel moments until the corresponding
-per-parent hypotheses are supplied. Cell number and biomass use different weights.
+per-parent hypotheses are supplied. The solution predicate defaults to the raw kernel; the same
+balances also apply to a supplied daughter kernel. Cell number and biomass use different weights.
 -/
 
 @[expose] public section
@@ -36,8 +37,8 @@ namespace YeastFermentation
 /-- Parameters of the finite mass interval, temperature-dependent kinetics, binary division and
 yields. Mass endpoints are nonnegative and ordered; Michaelis constants, oxygen offset, ethanol
 tolerance, ethanol-death parameters and yields are positive. Affine-law coefficients, division
-parameters and natural mortality are nonnegative. Rate signs at the chosen temperature are
-imposed on solutions rather than extrapolated to every real temperature.
+parameters and natural mortality are nonnegative, with `transition < division`. Rate signs at the
+chosen temperature are imposed on solutions rather than extrapolated to every real temperature.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1, (2.1)–(2.20). -/
 structure Parameters where
   /-- Minimum cell mass, nonnegative.
@@ -128,7 +129,8 @@ noncomputable def Parameters.growth (q : Parameters) (e T N S O m : ℝ) : ℝ :
     (mmRate 1 q.kO O + e) * m
 
 /-- Ethanol production at mass `m` is `(β₁T−β₂) S/(K_S+S) K_E(T)/(K_E(T)+E) m`,
-where `K_E(T) = K_E2−K_E1 T`; division by zero is totalized to zero.
+where `K_E(T) = K_E2−K_E1 T`; division by zero is totalized to zero for the bare rate.
+A solution requires `K_E(T)+E > 0`, so this convention is not used on its trajectory.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.20) and the following paragraph. -/
 noncomputable def Parameters.ethanolRate (q : Parameters) (T S E m : ℝ) : ℝ :=
   let K := (q.inhibition.2 : ℝ) - q.inhibition.1 * T
@@ -220,13 +222,15 @@ noncomputable def Parameters.divisions (q : Parameters) (X : State) (t m : ℝ) 
 
 /-- A classical solution on the time window `[0,τ]` consists of a physical trajectory with
 initial data `W₀,N₀,S₀,O₀,E₀=0`, time continuity up to both endpoints, nonnegative
-concentrations, density and temperature rates,
-finite mass integrals, no transport through either endpoint, the growth–fragmentation equation
+concentrations, density and temperature rates, positive ethanol-inhibition denominator, finite
+mass integrals, continuous mass flux with zero boundary traces, the growth–fragmentation equation
 in the open mass interval, and the nitrogen, oxygen, sugar and ethanol balances. Differential
-equations are imposed at interior times. This predicate makes no assertion of existence or
-of normalization of the specific two-Gaussian kernel.
+equations are imposed at interior times. The daughter kernel defaults to the two-Gaussian
+formula (2.6); replacing it changes only the birth integral. No normalization or existence
+claim is made.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1, (2.1)–(2.20). -/
-structure IsSolution (q : Parameters) (X : State) (T W₀ : ℝ → ℝ) (N₀ S₀ O₀ τ : ℝ) : Prop where
+structure IsSolution (q : Parameters) (X : State) (T W₀ : ℝ → ℝ) (N₀ S₀ O₀ τ : ℝ)
+    (p : ℝ → ℝ → ℝ := q.partition) : Prop where
   /-- The observation horizon is positive.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1 (positive-time evolution). -/
   horizon_pos : 0 < τ
@@ -251,9 +255,16 @@ Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1 (densities and concentration
 Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1, following (2.20). -/
   temperature : ∀ t ∈ Icc 0 τ, 0 ≤ (q.mu.1 : ℝ) * T t - q.mu.2 ∧
     0 ≤ (q.alcohol.1 : ℝ) * T t - q.alcohol.2 ∧ 0 ≤ (q.inhibition.2 : ℝ) - q.inhibition.1 * T t
+  /-- The product-inhibition denominator `K_E(T(t))+E(t)` is strictly positive on `[0,τ]`.
+Sources: domain of the quotient in Schenk & Schulz, arXiv:2104.06777v1, (2.20). -/
+  inhibition_pos : ∀ t ∈ Icc 0 τ, 0 < (q.inhibition.2 : ℝ) - q.inhibition.1 * T t + X.E t
   /-- At each time in the window the number density is integrable over the finite mass interval.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1 (cell number density). -/
   finite_density : ∀ t ∈ Icc 0 τ, IntervalIntegrable (X.W t) volume q.lo q.hi
+  /-- At each observed time the flux is continuous in mass up to both boundaries, so the
+endpoint values in (2.3) agree with the one-sided traces of the interior flux.
+Sources: classical no-flux boundary condition in Schenk & Schulz, arXiv:2104.06777v1, (2.3). -/
+  flux_cont : ∀ t ∈ Icc 0 τ, ContinuousOn (q.flux X T t) (Icc q.lo q.hi : Set ℝ)
   /-- At each time in `[0,τ]` the mass flux vanishes at both endpoints.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.3). -/
   no_flux : ∀ t ∈ Icc 0 τ, q.flux X T t q.lo = 0 ∧ q.flux X T t q.hi = 0
@@ -266,7 +277,7 @@ arXiv:2104.06777v1, (2.1). -/
 Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.1). -/
   pbe : ∀ t ∈ Ioo 0 τ, ∀ m ∈ (Ioo q.lo q.hi : Set ℝ), HasDerivAt (fun s ↦ X.W s m)
     (GrowthFragmentation.balanceRate q.lo q.hi (q.ethanolDeath (X.E t) + q.naturalDeath)
-      (q.flux X T t) (q.divisions X t) (X.W t) q.partition m) t
+      (q.flux X T t) (q.divisions X t) (X.W t) p m) t
   /-- At interior times, `N' = −k₁∫ rε W` and `O' = −k₄∫ r₀ W`: only oxygen uptake
 uses the offset-free growth rate.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.10), (2.12), (2.14). -/
@@ -282,42 +293,45 @@ Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.15), (2.17), (2.18), (2.20). -/
         q.k₃.1 * q.growth q.epsilon (T t) (X.N t) (X.S t) (X.O t) m) * X.W t m)) t ∧
     HasDerivAt X.E (∫ m in (q.lo : ℝ)..q.hi, q.ethanolRate (T t) (X.S t) (X.E t) m * X.W t m) t
 
-/-- For a solution with the specified initial data, at an interior time `t`, let `w` be
-continuous on the closed mass interval, with integrable derivative `w'` in its interior.
-Assume `MomentRegularAt`: continuous flux, integrable flux derivative and weighted densities,
+/-- For a solution with daughter kernel `p` and the specified initial data, at an interior time `t`,
+let `w` be continuous on the closed mass interval, with integrable derivative `w'` in its interior.
+Assume `MomentRegularAt`: integrable flux derivative and weighted densities,
 product-integrable weighted births and locally measurable weighted density with an integrable
 local time-Lipschitz envelope. With `B=ΓW` and `D=Φ(E)+k_d`, the derivative of `∫wW` is
 `∫w'F + 2∫(∫w p)B − ∫wB − D∫wW`. Both boundary terms vanish by (2.3).
 Sources: derived here from Schenk & Schulz, arXiv:2104.06777v1, (2.1)–(2.3). -/
 theorem IsSolution.hasDerivAt_moment {q : Parameters} {X : State} {T W₀ : ℝ → ℝ}
-    {N₀ S₀ O₀ τ t : ℝ} (sol : IsSolution q X T W₀ N₀ S₀ O₀ τ) (ht : t ∈ Ioo 0 τ)
+    {N₀ S₀ O₀ τ t : ℝ} {p : ℝ → ℝ → ℝ} (sol : IsSolution q X T W₀ N₀ S₀ O₀ τ p)
+    (ht : t ∈ Ioo 0 τ)
     {w w' : ℝ → ℝ} (reg : GrowthFragmentation.MomentRegularAt q.lo q.hi t w (q.flux X T t)
-      (q.divisions X t) q.partition X.W) (hw : ContinuousOn w (uIcc q.lo q.hi : Set ℝ))
+      (q.divisions X t) p X.W) (hw : ContinuousOn w (uIcc q.lo q.hi : Set ℝ))
     (hw' : ∀ x ∈ (Ioo q.lo q.hi : Set ℝ), HasDerivAt w (w' x) x)
     (hwi : IntervalIntegrable w' volume q.lo q.hi) :
     HasDerivAt (fun s ↦ ∫ x in (q.lo : ℝ)..q.hi, w x * X.W s x)
       ((∫ x in (q.lo : ℝ)..q.hi, w' x * q.flux X T t x) +
-        2 * (∫ y in (q.lo : ℝ)..q.hi, (∫ x in (q.lo : ℝ)..q.hi, w x * q.partition x y) *
+        2 * (∫ y in (q.lo : ℝ)..q.hi, (∫ x in (q.lo : ℝ)..q.hi, w x * p x y) *
           q.divisions X t y) - (∫ x in (q.lo : ℝ)..q.hi, w x * q.divisions X t x) -
           (q.ethanolDeath (X.E t) + q.naturalDeath) *
             ∫ x in (q.lo : ℝ)..q.hi, w x * X.W t x) t := by
   obtain ⟨ha, hb⟩ := sol.no_flux t ⟨ht.1.le, ht.2.le⟩
   simpa only [ha, hb, mul_zero, sub_zero, zero_add] using
     GrowthFragmentation.hasDerivAt_moment (show (q.lo : ℝ) ≤ q.hi from q.lt_mass.le) reg
-      (sol.flux_diff t ht) hw hw' hwi (sol.pbe t ht)
+      (by simpa only [uIcc_of_le (show (q.lo : ℝ) ≤ q.hi from q.lt_mass.le)] using
+        sol.flux_cont t ⟨ht.1.le, ht.2.le⟩) (sol.flux_diff t ht) hw hw' hwi (sol.pbe t ht)
 
 /-- At an interior time of a solution with the specified initial data, assume moment regularity
-for weight one (continuous flux, integrable flux derivative, density, division and joint birth
-densities, local measurability and an integrable time-Lipschitz envelope). If the daughter
+for weight one (integrable flux derivative, density, division and joint birth
+densities, local measurability and an integrable time-Lipschitz envelope). If the supplied daughter
 kernel has unit integral for each dividing interior parent, then the derivative of cell number
 is `∫ΓW − (Φ(E)+k_d)∫W`. One division adds one cell, not two.
 Sources: derived here from Schenk & Schulz, arXiv:2104.06777v1, (2.1), (2.3), (2.8). -/
 theorem IsSolution.hasDerivAt_cellNumber {q : Parameters} {X : State} {T W₀ : ℝ → ℝ}
-    {N₀ S₀ O₀ τ t : ℝ} (sol : IsSolution q X T W₀ N₀ S₀ O₀ τ) (ht : t ∈ Ioo 0 τ)
+    {N₀ S₀ O₀ τ t : ℝ} {p : ℝ → ℝ → ℝ} (sol : IsSolution q X T W₀ N₀ S₀ O₀ τ p)
+    (ht : t ∈ Ioo 0 τ)
     (reg : GrowthFragmentation.MomentRegularAt q.lo q.hi t (fun _ ↦ 1) (q.flux X T t)
-      (q.divisions X t) q.partition X.W)
+      (q.divisions X t) p X.W)
     (hn : ∀ y ∈ (Ioo q.lo q.hi : Set ℝ), q.divisionRate y ≠ 0 →
-      (∫ x in (q.lo : ℝ)..q.hi, q.partition x y) = 1) :
+      (∫ x in (q.lo : ℝ)..q.hi, p x y) = 1) :
     HasDerivAt (fun s ↦ ∫ x in (q.lo : ℝ)..q.hi, X.W s x)
       ((∫ x in (q.lo : ℝ)..q.hi, q.divisions X t x) -
         (q.ethanolDeath (X.E t) + q.naturalDeath) * ∫ x in (q.lo : ℝ)..q.hi, X.W t x) t := by
@@ -325,7 +339,7 @@ theorem IsSolution.hasDerivAt_cellNumber {q : Parameters} {X : State} {T W₀ : 
     (fun x _ ↦ hasDerivAt_const x 1) intervalIntegrable_const
   simp only [zero_mul, intervalIntegral.integral_zero, zero_add, one_mul] at h
   apply h.congr_deriv
-  have eq : (∫ y in (q.lo : ℝ)..q.hi, (∫ x in (q.lo : ℝ)..q.hi, q.partition x y) *
+  have eq : (∫ y in (q.lo : ℝ)..q.hi, (∫ x in (q.lo : ℝ)..q.hi, p x y) *
       q.divisions X t y) = ∫ y in (q.lo : ℝ)..q.hi, q.divisions X t y := by
     apply intervalIntegral.integral_congr_Ioo_of_le (show (q.lo : ℝ) ≤ q.hi from q.lt_mass.le)
     intro y hy
@@ -336,18 +350,19 @@ theorem IsSolution.hasDerivAt_cellNumber {q : Parameters} {X : State} {T W₀ : 
   ring
 
 /-- At an interior time of a solution with the specified initial data, assume moment regularity
-for weight `m` (continuous flux, integrable flux derivative and mass-weighted population,
+for weight `m` (integrable flux derivative and mass-weighted population,
 division and joint birth densities, local measurability and integrable time-Lipschitz bound).
-If twice the daughter first moment equals each dividing interior parent's mass, then total
-biomass has derivative `∫rε W − (Φ(E)+k_d)∫mW`. No division or boundary term remains.
+If twice the supplied kernel's daughter first moment equals each dividing interior parent's mass,
+then biomass has derivative `∫rε W − (Φ(E)+k_d)∫mW`. No division or boundary term remains.
 Sources: derived here from Schenk & Schulz, arXiv:2104.06777v1, (2.1), (2.3), with the
 mass-conservation condition on the actual integration interval made explicit; cf. (2.8)–(2.9). -/
 theorem IsSolution.hasDerivAt_totalBiomass {q : Parameters} {X : State} {T W₀ : ℝ → ℝ}
-    {N₀ S₀ O₀ τ t : ℝ} (sol : IsSolution q X T W₀ N₀ S₀ O₀ τ) (ht : t ∈ Ioo 0 τ)
+    {N₀ S₀ O₀ τ t : ℝ} {p : ℝ → ℝ → ℝ} (sol : IsSolution q X T W₀ N₀ S₀ O₀ τ p)
+    (ht : t ∈ Ioo 0 τ)
     (reg : GrowthFragmentation.MomentRegularAt q.lo q.hi t id (q.flux X T t)
-      (q.divisions X t) q.partition X.W)
+      (q.divisions X t) p X.W)
     (hm : ∀ y ∈ (Ioo q.lo q.hi : Set ℝ), q.divisionRate y ≠ 0 →
-      2 * (∫ x in (q.lo : ℝ)..q.hi, x * q.partition x y) = y) :
+      2 * (∫ x in (q.lo : ℝ)..q.hi, x * p x y) = y) :
     HasDerivAt (fun s ↦ ∫ x in (q.lo : ℝ)..q.hi, x * X.W s x)
       ((∫ x in (q.lo : ℝ)..q.hi, q.flux X T t x) -
         (q.ethanolDeath (X.E t) + q.naturalDeath) * ∫ x in (q.lo : ℝ)..q.hi, x * X.W t x) t := by
@@ -356,13 +371,13 @@ theorem IsSolution.hasDerivAt_totalBiomass {q : Parameters} {X : State} {T W₀ 
   simp only [id_eq, one_mul] at h
   apply h.congr_deriv
   rw [← intervalIntegral.integral_const_mul]
-  have eq : (∫ y in (q.lo : ℝ)..q.hi, 2 * ((∫ x in (q.lo : ℝ)..q.hi, x * q.partition x y) *
+  have eq : (∫ y in (q.lo : ℝ)..q.hi, 2 * ((∫ x in (q.lo : ℝ)..q.hi, x * p x y) *
       q.divisions X t y)) = ∫ y in (q.lo : ℝ)..q.hi, y * q.divisions X t y := by
     apply intervalIntegral.integral_congr_Ioo_of_le (show (q.lo : ℝ) ≤ q.hi from q.lt_mass.le)
     intro y hy
     by_cases hΓ : q.divisionRate y = 0
     · simp [Parameters.divisions, hΓ]
-    · change 2 * ((∫ x in (q.lo : ℝ)..q.hi, x * q.partition x y) * q.divisions X t y) =
+    · change 2 * ((∫ x in (q.lo : ℝ)..q.hi, x * p x y) * q.divisions X t y) =
         y * q.divisions X t y
       rw [← mul_assoc, hm y hy hΓ]
   rw [eq]
