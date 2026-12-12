@@ -5209,6 +5209,7 @@
   "CSLibExt/Crypto/PublicKey/Trapdoor": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "CSLibExt/Crypto/Quantum/OneWayPuzzle": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Microcrypt and Quantum One-Wayness"},
   "CSLibExt/Crypto/Quantum/Wiesner": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
+  "CSLibExt/Crypto/RandomnessExtraction": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
   "CSLibExt/Crypto/RandomnessExtraction/LeftoverHash": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
   "CSLibExt/Crypto/Signatures/Lamport": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lamport signature"},
   "CSLibExt/Crypto/Signatures/MLDSA/Decompositions": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Post-Quantum Signatures"},
