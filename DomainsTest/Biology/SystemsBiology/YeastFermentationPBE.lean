@@ -13,6 +13,8 @@ import Mathlib.Tactic.NormNum
 
 /-! # Boundary and consistency checks for the wine fermentation model -/
 
+@[expose] public section
+
 open YeastFermentation Set MeasureTheory
 open MathlibExt.Biology.Dynamics.MichaelisMenten (mmRate)
 
@@ -20,6 +22,15 @@ open MathlibExt.Biology.Dynamics.MichaelisMenten (mmRate)
 example (q : Parameters) (T N S m : ℝ) : q.growth 0 T N S 0 m = 0 ∧
     q.growth q.epsilon T N S 0 m = ((q.mu.1 : ℝ) * T - q.mu.2) * mmRate 1 q.kN N *
       mmRate 1 q.kS₁ S * q.epsilon.1 * m := by simp [Parameters.growth, mmRate]
+
+-- At positive concentrations the two growth rates are distinct, and ethanol inhibits production.
+example (q : Parameters) :
+    let k : Ioi (0 : ℝ) := ⟨1, zero_lt_one⟩
+    let r := { q with mu := (2, 0), alcohol := (1, 0), inhibition := (1, 5),
+      kN := k, kS₁ := k, kO := k, kS := k, epsilon := k }
+    r.growth r.epsilon 3 1 1 1 4 = 9 ∧ r.growth 0 3 1 1 1 4 = 3 ∧
+      r.ethanolRate 3 1 2 4 = 3 ∧ r.ethanolRate 3 1 0 4 = 6 := by
+  norm_num [Parameters.growth, Parameters.ethanolRate, mmRate]
 
 -- At the two breakpoints the division rate takes the outer branch values.
 example (q : Parameters) : q.divisionRate q.transition = 0 ∧
@@ -41,6 +52,9 @@ example (q : Parameters) (T : ℝ) (hμ : 0 ≤ (q.mu.1 : ℝ) * T - q.mu.2)
     (hβ : 0 ≤ (q.alcohol.1 : ℝ) * T - q.alcohol.2)
     (hK : 0 ≤ (q.inhibition.2 : ℝ) - q.inhibition.1 * T) :
     IsSolution q sterile (fun _ ↦ T) (fun _ ↦ 0) 1 1 1 1 := by
+  have hf (s : ℝ) : q.flux sterile (fun _ ↦ T) s = fun _ ↦ (0 : ℝ) := by
+    funext m
+    simp [Parameters.flux, sterile]
   constructor
   · exact zero_lt_one
   · simp [sterile, EqOn]
@@ -51,10 +65,11 @@ example (q : Parameters) (T : ℝ) (hμ : 0 ≤ (q.mu.1 : ℝ) * T - q.mu.2)
   · exact fun _ _ ↦ intervalIntegrable_const
   · simp [Parameters.flux, sterile]
   · intro t _ m _
-    simpa [Parameters.flux, sterile] using (differentiableAt_const (x := m) (c := (0 : ℝ)))
+    rw [hf]
+    exact differentiableAt_const (𝕜 := ℝ) 0
   · intro t _ m _
-    simpa [GrowthFragmentation.balanceRate, Parameters.flux, Parameters.divisions, sterile] using
-      (hasDerivAt_const t (0 : ℝ))
+    simp only [GrowthFragmentation.balanceRate, hf]
+    simpa [Parameters.divisions, sterile] using hasDerivAt_const t (0 : ℝ)
   · intro t _
     simp [Parameters.flux, sterile, hasDerivAt_const]
   · intro t _
