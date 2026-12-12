@@ -29,6 +29,7 @@ fitness is `1`, the attenuated exponent of the resident is `3/5`).
 -/
 
 open Set
+open scoped ENNReal
 open Domains.Biology.PopulationGenetics.PowerLawMutationLogScale
 
 namespace DomainsTest.Biology.PopulationGenetics.PowerLawMutationLogScale
@@ -137,5 +138,137 @@ example : phaseExponent model2 (5 / 2) ![1, 3 / 5] ![1, 0] (fun _ => 0) 1 (1 / 5
       norm_num
   · simp [invasionFitness_model2_one, graphDist_model2_one_one]
     norm_num
+
+/-! ### A trait that never arises -/
+
+/-- Three traits in a chain `0 → 1 → 2 → 2`: a resident `0`, a trait `1` with the negative invasion
+fitness `-1`, and a trait `2` that can arise only from `1`. -/
+noncomputable def model3 : Model (Fin 3) where
+  E v w := (v = 0 ∧ w = 1) ∨ (v = 1 ∧ w = 2) ∨ (v = 2 ∧ w = 2)
+  b := ![2, 1, 1]
+  d := ![1, 1, 1]
+  c _ _ := 1
+  m v w := if (v = 0 ∧ w = 1) ∨ (v = 1 ∧ w = 2) ∨ (v = 2 ∧ w = 2) then 1 else 0
+  b_nonneg i := by fin_cases i <;> norm_num
+  d_nonneg i := by fin_cases i <;> norm_num
+  c_nonneg _ _ := by norm_num
+  c_diag_pos _ := by norm_num
+  m_nonneg _ _ := by split_ifs <;> norm_num
+  m_sum v := by fin_cases v <;> simp
+  m_pos_iff _ _ := by split_ifs with h <;> simp [h]
+
+/-- No walk leaves the trait `2`. -/
+theorem not_reach_model3 (n : ℕ) : ¬ Reach model3 n (2 : Fin 3) 1 := by
+  induction n with
+  | zero =>
+    intro h
+    have h21 : (2 : Fin 3) = 1 := h
+    exact absurd h21 (by decide)
+  | succ n ih =>
+    rintro ⟨u, hE, hR⟩
+    have hu : u = 2 := by
+      rcases hE with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, h⟩
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · exact h
+    subst hu
+    exact ih hR
+
+/-- The trait `1` is not reachable from the trait `2`. -/
+theorem graphDist_model3_two_one : graphDist model3 2 1 = ⊤ := by
+  unfold graphDist
+  exact iInf_eq_top.2 fun n => iInf_eq_top.2 fun h => absurd h (not_reach_model3 n)
+
+/-- The distance from the resident `0` to the trait `2` is at least `2`. -/
+theorem two_le_graphDist_model3_zero_two : 2 ≤ graphDist model3 0 2 := by
+  unfold graphDist
+  refine le_iInf fun n => le_iInf fun h => ?_
+  rcases n with _ | _ | n
+  · have h02 : (0 : Fin 3) = 2 := h
+    exact absurd h02 (by decide)
+  · obtain ⟨u, hE, hR⟩ := h
+    have hu : u = 2 := hR
+    subst hu
+    rcases hE with ⟨_, h⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> exact absurd h (by decide)
+  · exact_mod_cast (by omega : 2 ≤ n + 1 + 1)
+
+/-- The distance from the trait `2` to itself is `0`. -/
+theorem graphDist_model3_two_two : graphDist model3 2 2 = 0 := by
+  have h : Reach model3 0 (2 : Fin 3) 2 := rfl
+  unfold graphDist
+  exact le_zero_iff.1 (iInf_le_of_le 0 (iInf_le_of_le h (by simp)))
+
+/-- The distance from the resident `0` to the trait `1` is `1`. -/
+theorem graphDist_model3_zero_one : graphDist model3 0 1 = 1 := by
+  have h : Reach model3 1 (0 : Fin 3) 1 := ⟨1, Or.inl ⟨rfl, rfl⟩, rfl⟩
+  unfold graphDist
+  refine le_antisymm (iInf_le_of_le 1 (iInf_le_of_le h (by simp)))
+    (le_iInf fun n => le_iInf fun hn => ?_)
+  cases n with
+  | zero =>
+    have h01 : (0 : Fin 3) = 1 := hn
+    exact absurd h01 (by decide)
+  | succ n => simp
+
+/-- The distance from the trait `1` to itself is `0`. -/
+theorem graphDist_model3_one_one : graphDist model3 1 1 = 0 := by
+  have h : Reach model3 0 (1 : Fin 3) 1 := rfl
+  unfold graphDist
+  exact le_zero_iff.1 (iInf_le_of_le 0 (iInf_le_of_le h (by simp)))
+
+/-- The invasion fitness of the resident `0` against its equilibrium `(1, 0, 0)` is `0`. -/
+theorem invasionFitness_model3_zero : invasionFitness model3 ![1, 0, 0] 0 = 0 := by
+  simp [invasionFitness, model3, Fin.sum_univ_three]
+  norm_num
+
+/-- The invasion fitness of the trait `1` against the resident `0` is `-1`. -/
+theorem invasionFitness_model3_one : invasionFitness model3 ![1, 0, 0] 1 = -1 := by
+  simp [invasionFitness, model3, Fin.sum_univ_three]
+
+/-- The trait `2`, absent at the start of the first phase, never arises: the exponent of its only
+in-neighbour `1` is `1/3` for all `t ≥ 0`, below `1 / α = 2/3` (a backward extrapolation to
+negative times is excluded by `0 ≤ t`). -/
+theorem arrival_model3_two {τ : Fin 3 → ℝ≥0∞}
+    (h : IsArrivalTimes model3 (3 / 2) ![1, 1 / 3, 0] ![1, 0, 0] 0 τ) : τ 2 = ⊤ := by
+  have h1 : τ 1 = 0 := by
+    have h1' := h 1
+    simpa using h1'
+  have hF : ∀ t : ℝ, 0 ≤ t →
+      phaseExponent model3 (3 / 2) ![1, 1 / 3, 0] ![1, 0, 0] τ 1 t = 1 / 3 := by
+    intro t ht
+    have h0 : graphDist model3 0 1 ≠ ⊤ := by rw [graphDist_model3_zero_one]; simp
+    have h1' : graphDist model3 1 1 ≠ ⊤ := by rw [graphDist_model3_one_one]; simp
+    unfold phaseExponent
+    have : Nonempty {u : Fin 3 // graphDist model3 u 1 ≠ ⊤} := ⟨⟨0, h0⟩⟩
+    refine le_antisymm (max_le (ciSup_le ?_) (by norm_num))
+      (le_max_of_le_left (le_ciSup_of_le (Set.finite_range _).bddAbove ⟨0, h0⟩ ?_))
+    · rintro ⟨u, hu⟩
+      fin_cases u
+      · simp [invasionFitness_model3_zero, graphDist_model3_zero_one]
+        norm_num
+      · simp [invasionFitness_model3_one, graphDist_model3_one_one, h1]
+        linarith
+      · exact absurd graphDist_model3_two_one hu
+    · simp [invasionFitness_model3_zero, graphDist_model3_zero_one]
+      norm_num
+  have h2 := h 2
+  have hr : (![1, 1 / 3, 0] : Fin 3 → ℝ) 2 = 0 := by simp
+  simp only [hr, ↓reduceIte] at h2
+  rw [h2]
+  refine iInf_eq_top.2 fun t => iInf_eq_top.2 fun hP => ?_
+  obtain ⟨ht, _, u, hu, hpe⟩ := hP
+  have hu1 : u = 1 := by
+    fin_cases u
+    · have hu0 : graphDist model3 0 2 = 1 := hu
+      have h2le := two_le_graphDist_model3_zero_two
+      rw [hu0] at h2le
+      norm_num at h2le
+    · rfl
+    · have hu2 : graphDist model3 2 2 = 1 := hu
+      rw [graphDist_model3_two_two] at hu2
+      norm_num at hu2
+  subst hu1
+  rw [hF t ht] at hpe
+  norm_num at hpe
 
 end DomainsTest.Biology.PopulationGenetics.PowerLawMutationLogScale

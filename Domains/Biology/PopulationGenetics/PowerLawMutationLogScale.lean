@@ -229,16 +229,17 @@ noncomputable def phaseExponent (M : Model V) (α : ℝ) (r n : V → ℝ) (τ :
       ((graphDist M u w).toNat : ℝ) / α) 0
 
 /-- `τ` are the **arrival times** of the traits in the phase that starts at the time `σ` with the
-exponents `r` and the resident equilibrium `n`: the trait `w` arises at the first time `t ≥ σ` at
-which an in-neighbour `u` of `w` has the phase exponent `1 / α` (`∞` if there is none) if `w` is
-absent at `σ` (`r_w = 0`), and at `σ` otherwise. The phase exponents (`phaseExponent`) depend on
-`τ` only through the arrival times before `t`, so this fixed-point system determines `τ`.
+exponents `r` and the resident equilibrium `n`: the trait `w` arises at the first time `t ≥ σ`,
+`t ≥ 0`, at which an in-neighbour `u` of `w` has the phase exponent `1 / α` (`∞` if there is none)
+if `w` is absent at `σ` (`r_w = 0`), and at `σ` otherwise. The phase exponents (`phaseExponent`)
+depend on `τ` only through the arrival times before `t`, so this fixed-point system determines
+`τ`.
 
 Source: Coquille–Kraut–Smadi (2021), Eq. (2.6) of the preprint. -/
 def IsArrivalTimes (M : Model V) (α : ℝ) (r n : V → ℝ) (σ : ℝ≥0∞) (τ : V → ℝ≥0∞) : Prop :=
   ∀ w, τ w =
     if r w = 0 then
-      ⨅ (t : ℝ) (_ : σ ≤ ENNReal.ofReal t ∧
+      ⨅ (t : ℝ) (_ : 0 ≤ t ∧ σ ≤ ENNReal.ofReal t ∧
           ∃ u, graphDist M u w = 1 ∧ phaseExponent M α r n τ u t = 1 / α), ENNReal.ofReal t
     else σ
 
@@ -307,7 +308,8 @@ structure IsConstruction (M : Model V) (α : ℝ) (v₀ : Finset V) (s : ℕ →
 unique positive globally attractive equilibrium, otherwise the construction of `IsConstruction`
 with `T_0 = s_N` at the first invasion `N` at which it stops, and `T_0` the supremum of the
 invasion times if it never stops. The exponents are determined on `[0, T_0]` by the
-construction.
+construction, and they are continuous there (including at an accumulation point `T_0` of the
+invasion times).
 
 Source: Coquille–Kraut–Smadi (2021), Theorem 2.2 of the preprint. -/
 def IsLimitProfile (M : Model V) (α : ℝ) (v₀ : Finset V) (T0 : ℝ≥0∞) (s : ℕ → ℝ≥0∞)
@@ -315,6 +317,7 @@ def IsLimitProfile (M : Model V) (α : ℝ) (v₀ : Finset V) (T0 : ℝ≥0∞) 
   (∀ w, β w 0 = initialExponent M α v₀ w) ∧
     ((¬ ∃ n, HasPositiveAttractor M v₀ n) ∧ T0 = 0 ∨
       IsConstruction M α v₀ s res eqm arr β ∧
+        (∀ w, ContinuousOn (β w) {t : ℝ | 0 ≤ t ∧ ENNReal.ofReal t ≤ T0}) ∧
         ((∃ N, IsLeast {k | 1 ≤ k ∧ Stops M res β arr s k} N ∧ T0 = s N) ∨
           ((∀ k, 1 ≤ k → ¬ Stops M res β arr s k) ∧ T0 = ⨆ k, s k)))
 
