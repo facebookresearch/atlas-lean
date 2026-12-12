@@ -104,6 +104,20 @@ private theorem map_eq_target_iff (k : ρ → ℝ) (M : C.rows → ℝ) (x : Fin
     · simpa [equilibriumMap, target, hi] using hM ⟨i, hi⟩
     · simp [equilibriumMap, target, hi, hf]
 
+/-- If `x₀` is a full mass-action equilibrium at rates `k₀`, then at rates `k` the extended
+    rate function equals its base value precisely at the equilibria in `x₀ + S`, where `S` is
+    the stoichiometric subspace. This characterization requires no positivity or nondegeneracy.
+
+Sources: Jin and Rempala (2026), equations (23)–(25), (39),
+https://doi.org/10.1007/s00285-026-02352-y. -/
+theorem equilibriumMap_eq_iff (k k₀ : ρ → ℝ) (x x₀ : Fin (n + 1) → ℝ)
+    (h₀ : N.massActionField k₀ x₀ = 0) :
+    C.equilibriumMap k x = C.equilibriumMap k₀ x₀ ↔
+      N.massActionField k x = 0 ∧ x - x₀ ∈ N.stoichiometricSubspace := by
+  have hb := (C.map_eq_target_iff k₀ (fun i => C.law i ⬝ᵥ x₀) x₀).mpr ⟨h₀, fun _ => rfl⟩
+  rw [hb, C.map_eq_target_iff, C.mem_iff]
+  simp only [dotProduct_sub, sub_eq_zero]
+
 /-- A positive, locally unique smooth branch `g` through `x` at input `t₀` for rates `k(t)`
     and totals `M(t)`: nearby its values are positive full mass-action equilibria with the stated
     totals, and locally every equilibrium with those totals lies on its graph.
@@ -171,7 +185,8 @@ theorem rate_homeostasis_iff [DecidableEq ρ] (k : ρ → ℝ) (x : Fin (n + 1) 
     (hp : p ∉ C.rows) {c : ℝ} (hc : c ≠ 0) (hr : N.reactionVector r = Pi.single p c)
     (hJ : (C.reducedJacobian k x).det ≠ 0) :
     ∃ g, C.IsEquilibriumBranch (Function.update k r) (fun _ i => C.law i ⬝ᵥ x) (k r) x g ∧
-      (deriv (fun t => g t (Fin.last n)) (k r) = 0 ↔ (C.reducedHomeostasisMatrix k x p).det = 0) := by
+      (deriv (fun t => g t (Fin.last n)) (k r) = 0 ↔
+        (C.reducedHomeostasisMatrix k x p).det = 0) := by
   let a := ∏ j, x j ^ N.src r j
   have ha : 0 < a := Finset.prod_pos fun j _ => Real.rpow_pos_of_pos (hx j) _
   have hin : HasDerivAt (fun t => N.massActionField (Function.update k r t) x)
@@ -198,7 +213,7 @@ theorem rate_homeostasis_iff [DecidableEq ρ] (k : ρ → ℝ) (x : Fin (n + 1) 
     intro i
     by_cases hi : i ∈ C.rows
     · have hip : i ≠ p := fun h => hp (h ▸ hi)
-      simp [equilibriumMap, target, hi, Pi.single_eq_of_ne hip]
+      simp [equilibriumMap, target, hi, Pi.single_eq_of_ne hip, hasDerivAt_const]
     · have hv := hasDerivAt_pi.mp hin i
       by_cases hip : i = p
       · subst i
@@ -206,7 +221,9 @@ theorem rate_homeostasis_iff [DecidableEq ρ] (k : ρ → ℝ) (x : Fin (n + 1) 
       · simpa [equilibriumMap, target, hi, hr, Pi.single_eq_of_ne hip] using hv
   simpa using C.exists_branch (k := Function.update k r) (M := fun _ i => C.law i ⬝ᵥ x)
     hx (by simpa using heq) (fun _ => rfl) (fun s => by
-      by_cases h : s = r <;> simp [h] <;> fun_prop)
+      by_cases h : s = r
+      · subst s; simp only [Function.update_self]; exact contDiffAt_id
+      · simp only [Function.update_of_ne h]; exact contDiffAt_const)
     (fun _ => contDiffAt_const) p (mul_ne_zero ha.ne' hc) hparam (by simpa using hJ)
 
 /-- **Conserved-total input.** In a finite real-exponent mass-action network with conservation
@@ -221,7 +238,8 @@ theorem total_robustness_iff (k : ρ → ℝ) (x : Fin (n + 1) → ℝ) (hx : �
     (heq : N.massActionField k x = 0) (hJ : (C.reducedJacobian k x).det ≠ 0) (i : C.rows) :
     let M := fun j => C.law j ⬝ᵥ x
     ∃ g, C.IsEquilibriumBranch (fun _ => k) (Function.update M i) (M i) x g ∧
-      (deriv (fun t => g t (Fin.last n)) (M i) = 0 ↔ (C.reducedHomeostasisMatrix k x i).det = 0) := by
+      (deriv (fun t => g t (Fin.last n)) (M i) = 0 ↔
+        (C.reducedHomeostasisMatrix k x i).det = 0) := by
   let M := fun j => C.law j ⬝ᵥ x
   have ht : HasDerivAt (fun t => C.equilibriumMap k x - C.target (Function.update M i t))
       (Pi.single i.val (-1)) (M i) := by
@@ -236,7 +254,9 @@ theorem total_robustness_iff (k : ρ → ℝ) (x : Fin (n + 1) → ℝ) (hx : �
       · simp [target, hj, Pi.single_eq_of_ne hji, hasDerivAt_const]
   exact C.exists_branch (k := fun _ => k) (M := Function.update M i) hx heq (by simp [M])
     (fun _ => contDiffAt_const) (fun j => by
-      by_cases h : j = i <;> simp [h] <;> fun_prop)
+      by_cases h : j = i
+      · subst j; simpa only [Function.update_self] using (contDiffAt_id (x := M i) (𝕜 := ℝ))
+      · simp only [Function.update_of_ne h]; exact contDiffAt_const)
     i.val (by norm_num) ht hJ
 
 /-- **Complete infinitesimal concentration robustness.** At fixed rates in a finite real-exponent
