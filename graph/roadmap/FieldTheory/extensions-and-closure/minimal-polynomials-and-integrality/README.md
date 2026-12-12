@@ -1,4 +1,7 @@
 # Minimal polynomials and integrality
+## Cardinality
+
+- [Counting elements of an algebraic extension](counting-elements-of-an-algebraic-extension/README.md)
 
 ## Minimal polynomials
 
