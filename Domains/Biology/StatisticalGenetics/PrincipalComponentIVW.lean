@@ -104,6 +104,35 @@ noncomputable def componentCount (x s : Fin J → ℝ) {ρ : Matrix (Fin J) (Fin
     t * A.trace < (Wᵀ * A * W).trace
   exact if hn : counts.Nonempty then counts.min' hn else Fin.last J
 
+/-- When the symmetric weighted matrix `Ψ` has positive trace and the target fraction is less
+than one, the selected count is the *least* `k` whose leading eigenvalues explain strictly more
+than the target fraction. In particular the fallback branch is not needed under these conditions.
+
+Sources:
+Derived here from Burgess et al. (2017), §3.3 and Appendix A.1, DOI 10.1002/gepi.22077. -/
+theorem componentCount_isLeast (x s : Fin J → ℝ) {ρ : Matrix (Fin J) (Fin J) ℝ}
+    (hr : ρ.IsSymm) {t : ℝ} (ht : t < 1) (htr : 0 < (weightedCorrelation x s ρ).trace) :
+    IsLeast {n : Fin (J + 1) | let W := pcLoadings x s hr (Nat.le_of_lt_succ n.isLt)
+      t * (weightedCorrelation x s ρ).trace < (Wᵀ * weightedCorrelation x s ρ * W).trace}
+      (componentCount x s hr t) := by
+  classical
+  let A := weightedCorrelation x s ρ
+  let mass (n : Fin (J + 1)) :=
+    let W := pcLoadings x s hr (Nat.le_of_lt_succ n.isLt)
+    (Wᵀ * A * W).trace
+  let counts := Finset.univ.filter fun n => t * A.trace < mass n
+  have hfull : mass (Fin.last J) = A.trace := by
+    let U := pcLoadings x s hr (le_refl J)
+    have hU : Uᵀ * U = 1 := (weightedHermitian x s hr).leadingFrame_orthonormal _
+    change (Uᵀ * A * U).trace = A.trace
+    rw [trace_mul_cycle, Matrix.mul_eq_one_comm.mp hU, Matrix.one_mul]
+  have hex : counts.Nonempty := ⟨Fin.last J, Finset.mem_filter.mpr
+    ⟨Finset.mem_univ _, by rw [hfull]; exact mul_lt_of_lt_one_left htr ht⟩⟩
+  have hs : componentCount x s hr t = counts.min' hex := dif_pos hex
+  rw [hs]
+  exact ⟨(Finset.mem_filter.mp (counts.min'_mem hex)).2,
+    fun i hi => counts.min'_le i (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩)⟩
+
 /-- For vectors of associations `x,y` and outcome covariance `V`, the correlated IVW slope
 through the origin is `(xᵀ V⁻¹ y)/(xᵀ V⁻¹ x)`. The ordinary estimator requires invertible
 covariance and nonzero information; the totalized expression is zero at zero information.
@@ -123,7 +152,7 @@ Burgess et al. (2017), §1.2, equation (2), DOI 10.1002/gepi.22077. -/
 theorem correlatedIVW_eq_gls (x y : Fin J → ℝ) (V : Matrix (Fin J) (Fin J) ℝ) :
     correlatedIVW x y V = (glsMatrix (replicateCol Unit x) V *ᵥ y) () := by
   simp only [correlatedIVW, glsMatrix, transpose_replicateCol, Matrix.mul_assoc,
-    ← replicateCol_mulVec, replicateRow_mul_replicateCol, inv_subsingleton, of_apply,
+    ← replicateCol_mulVec, replicateCol_apply, inv_subsingleton,
     Ring.inverse_eq_inv, ← mulVec_mulVec, mulVec_diagonal, replicateRow_mulVec_eq_const,
     Function.const_apply, div_eq_inv_mul]
 
@@ -141,8 +170,8 @@ theorem correlatedIVW_uncorrelated (x y s : Fin J → ℝ) (hs : ∀ i, 0 < s i)
     by_cases hij : i = j
     · subst j
       simp [outcomeCov, ← sq, (hs i).ne']
-    · simp [outcomeCov, Matrix.one_apply_ne hij, hij]
-  simp only [correlatedIVW, hi, ivw, ivwWeight, dotProduct, mulVec_diagonal, div_eq_mul_inv]
+    · simp [outcomeCov, Matrix.one_apply_ne hij]
+  simp only [correlatedIVW, hi, ivw, ivwWeight, dotProduct, mulVec_diagonal]
   congr 1 <;> apply Finset.sum_congr rfl <;> intro i _ <;> ring
 
 /-- For `k ≤ J`, symmetric variant correlations `ρ`, fixed exposure slopes `x`, outcome slopes
@@ -273,7 +302,7 @@ theorem correlatedIVW_eq_twoStage {N : ℕ} (Z : Matrix (Fin N) (Fin J) ℝ) (X 
   have hD : IsUnit D := (Matrix.PosDef.diagonal fun i => hpd.diag_pos (i := i)).isUnit
   have hL : IsUnit L.det := (isUnit_iff_isUnit_det L).mp (isUnit_nonsing_inv_iff.mpr hD)
   have ht : Lᵀ = L := by simp [L, D, transpose_nonsing_inv]
-  letI : Invertible v := invertibleOfNonzero hv.ne'
+  let : Invertible v := invertibleOfNonzero hv.ne'
   have hi : (v • H)⁻¹ = v⁻¹ • H⁻¹ := by
     rw [Matrix.inv_smul H v ((isUnit_iff_isUnit_det _).mp hZ), invOf_eq_inv]
   have hb (a b : Fin J → ℝ) : (L *ᵥ a) ⬝ᵥ ((v • (L * H * L))⁻¹ *ᵥ (L *ᵥ b)) =
