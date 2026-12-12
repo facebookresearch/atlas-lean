@@ -101,7 +101,7 @@ theorem derivation_ext_of_etale_coordinates {k ι A M : Type*} [CommRing k] [Com
     apply Derivation.liftKaehlerDifferential_unique
     apply Derivation.ext
     intro r
-    simp only [Derivation.coe_comp, Function.comp_apply, LinearMap.comp_apply,
+    simp only [Derivation.coe_comp, LinearMap.comp_apply,
       LinearMap.restrictScalars_apply, Derivation.coeFn_coe, KaehlerDifferential.map_D,
       Derivation.liftKaehlerDifferential_comp_D]
     exact DFunLike.congr_fun hr r

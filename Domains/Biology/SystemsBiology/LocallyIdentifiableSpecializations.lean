@@ -372,10 +372,16 @@ private theorem compare_input_coefficients {K E : Type*} [Field K] [Field E] [Al
     linear_combination h
   have hm := congrArg (fun p : MvPolynomial Bool K => p.coeff (Finsupp.single false 1)) hp
   have hbm := congrArg (fun p : MvPolynomial Bool K => p.coeff (Finsupp.single true 1)) hp
-  have hd : (Finsupp.single false 1 : Bool →₀ ℕ) ≠ Finsupp.single true 1 := by decide
-  have hm' : m = 1 := by simpa [coeff_X, hd, Ne.symm hd] using hm
+  have hd : (Finsupp.single false 1 : Bool →₀ ℕ) ≠ Finsupp.single true 1 := by
+    intro e
+    simpa using congrArg (fun q : Bool →₀ ℕ => q false) e
+  have hn (j : Bool) : (0 : Bool →₀ ℕ) ≠ Finsupp.single j 1 := by
+    intro e
+    simpa using congrArg (fun q : Bool →₀ ℕ => q j) e
+  simp only [MvPolynomial.coeff_add, coeff_C_mul, coeff_C, coeff_X] at hm hbm
+  have hm' : m = 1 := by simpa [Ne.symm hd, hn] using hm
   refine ⟨hm', ?_⟩
-  simpa [coeff_X, hd, Ne.symm hd, hm'] using hbm
+  simpa [hd, hn, hm'] using hbm
 
 private theorem chain_on_etale_states {A E : Type*} [Field A] [CharZero A] [Field E] [CharZero E]
     [Algebra A E] [Algebra (MvPolynomial (Fin 4) ℚ) A] [Algebra (MvPolynomial (Fin 4) ℚ) E]
@@ -449,7 +455,7 @@ theorem free_input_parameter_eq {E : Type*} [Field E] [CharZero E] [Algebra Stat
   let w' : A := ⟨w, mem_algebraicClosure_iff.mpr hw⟩
   let c' : A := ⟨c, mem_algebraicClosure_iff.mpr hc⟩
   obtain ⟨dx, dh, _, _, hchain⟩ := chain_on_etale_states (A := A) input D (by
-    intro i
+    intro z i
     fin_cases i
     · exact hb
     · exact hx
