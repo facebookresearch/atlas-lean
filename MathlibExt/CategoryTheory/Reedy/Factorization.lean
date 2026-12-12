@@ -632,18 +632,27 @@ variable {J : Type uJ} [Category.{vJ} J]
   [HasPushouts C] [HasPullbacks C]
   {X Y : J ⥤ C} (f : X ⟶ Y) {P Q : MorphismProperty C} (F : FactorizationData P Q) (j : J)
 
+/-- Let `J` and `C` be categories, `D` a well-founded linear order, and `r : ReedyStructure J D`.
+Assume `C` has the matching limits and latching colimits of `r` at every object of `J`, and has
+pushouts and pullbacks. For `f : X ⟶ Y` between functors `J ⥤ C`, factorization data
+`F : FactorizationData P Q` for morphism properties `P`, `Q` on `C`, and `j : J`, the coefficient
+record of the glued factor `factor r f F` at `j` equals the component at `j` of
+`StageFactory.nextPrefix`, built from `lowerAt r f F` at the degree `r.degree j`. -/
+private theorem factor_coefficient_nextPrefix :
+    PrefixGluing.coefficient (factor r f F) j =
+      (StageFactory.nextPrefix r f (lowerAt r f F (r.degree j)) F).component j le_rfl := by
+  rw [factor_coefficient r f F j (r.degree j) le_rfl, prefixAt_eq_nextPrefix]
+  rfl
+
 /-- The actual global object is the original source coefficient factory object at the object's
 own degree. -/
 theorem factor_obj_new_eq :
     (factor r f F).Z.obj j =
       (StageFactory.coefficientFactor r f (lowerAt r f F (r.degree j)) F j rfl).Z := by
   calc
-    _ = (prefixAt r f F (r.degree j)).Z.obj (⟨j, le_rfl⟩ : r.Through (r.degree j)) :=
-      congrArg MapFactorizationData.Z (factor_coefficient r f F j (r.degree j) le_rfl)
     _ = (StageFactory.nextPrefix r f (lowerAt r f F (r.degree j)) F).Z.obj
         (⟨j, le_rfl⟩ : r.Through (r.degree j)) :=
-      congrArg (fun a : PrefixFactor r f (r.degree j) => a.Z.obj ⟨j, le_rfl⟩)
-        (prefixAt_eq_nextPrefix r f F (r.degree j))
+      congrArg MapFactorizationData.Z (factor_coefficient_nextPrefix r f F j)
     _ = _ := (StageFactory.layer r f (lowerAt r f F (r.degree j)) F).extension_obj_new
       (⟨j, le_rfl⟩ : r.Through (r.degree j)) rfl
 
@@ -651,12 +660,7 @@ theorem factor_obj_new_eq :
 factory left map. -/
 theorem factor_i_new_heq :
     HEq ((factor r f F).i.app j) (StageFactory.newI r f (lowerAt r f F (r.degree j)) F j rfl) := by
-  have hi : HEq ((factor r f F).i.app j)
-      ((prefixAt r f F (r.degree j)).i.app (⟨j, le_rfl⟩ : r.Through (r.degree j))) :=
-    Eq.mp (congrArg (fun a => HEq ((factor r f F).i.app j) a.i)
-      (factor_coefficient r f F j (r.degree j) le_rfl)) HEq.rfl
-  apply hi.trans
-  rw [prefixAt_eq_nextPrefix]
+  apply (congr_arg_heq MapFactorizationData.i (factor_coefficient_nextPrefix r f F j)).trans
   have hs := StageFactory.leftTransformation_new r f (lowerAt r f F (r.degree j)) F
     (⟨j, le_rfl⟩ : r.Through (r.degree j)) rfl
   exact (heq_of_eq hs).trans (comp_eqToHom_heq _
@@ -667,12 +671,7 @@ theorem factor_i_new_heq :
 target projection. -/
 theorem factor_p_new_heq :
     HEq ((factor r f F).p.app j) (StageFactory.newP r f (lowerAt r f F (r.degree j)) F j rfl) := by
-  have hp : HEq ((factor r f F).p.app j)
-      ((prefixAt r f F (r.degree j)).p.app (⟨j, le_rfl⟩ : r.Through (r.degree j))) :=
-    Eq.mp (congrArg (fun a => HEq ((factor r f F).p.app j) a.p)
-      (factor_coefficient r f F j (r.degree j) le_rfl)) HEq.rfl
-  apply hp.trans
-  rw [prefixAt_eq_nextPrefix]
+  apply (congr_arg_heq MapFactorizationData.p (factor_coefficient_nextPrefix r f F j)).trans
   have hs := StageFactory.rightTransformation_new r f (lowerAt r f F (r.degree j)) F
     (⟨j, le_rfl⟩ : r.Through (r.degree j)) rfl
   exact (heq_of_eq hs).trans (eqToHom_comp_heq _
