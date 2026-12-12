@@ -8,7 +8,7 @@ $$
 \sum_{n=0}^{\infty} s^n \,\mathbb{E}\bigl[e^{-\lambda M_n}\bigr] = \frac{1}{\sqrt{1 - s}} \exp\!\left(-\frac{\lambda}{\pi} \int_0^{\infty} \frac{\ln\bigl(1 - s\hat{f}(k)\bigr)}{\lambda^2 + k^2}\,dk\right).
 $$
 
-For the continuous-time Lévy counterpart, see the [Wiener–Hopf factorization for real Lévy processes](../../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/spitzer-baxter-wiener-hopf-factorization.md).
+For the continuous-time Lévy counterpart, see the [Wiener–Hopf factorization of $q/(q + \Psi)$ for real Lévy processes](../../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/wiener-hopf-factorization-for-real-levy-processes.md) and the [Fristedt–Spitzer formulas for the supremum and infimum at an independent exponential time](../../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/fristedt-spitzer-formula-for-the-supremum.md).
 
 ## Depends on
 
