@@ -47,7 +47,13 @@ def secondAdditiveCompound [Add R] [Neg R]
      M 2 1, M 0 0 + M 2 2, M 0 1;
      -(M 2 0), M 1 0, M 1 1 + M 2 2]
 
-/-- The explicit entry table for the second additive compound in order `(01, 02, 12)`. -/
+/-- The entry table is the definitional expansion of `Matrix.secondAdditiveCompound` in the
+ordered coordinates `(01, 02, 12)`.
+
+Source: Khan et al. (2021), [§3.1](https://doi.org/10.1016/j.rinp.2020.103703), for the compound of
+the reduced Jacobian.
+
+The general entry table is derived in the definition's documentation; this theorem unfolds it. -/
 theorem secondAdditiveCompound_eq [Add R] [Neg R] (M : Matrix (Fin 3) (Fin 3) R) :
     secondAdditiveCompound M =
       !![M 0 0 + M 1 1, M 1 2, -(M 0 2);

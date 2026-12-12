@@ -52,19 +52,18 @@ theorem_wanted diseaseFree_locallyAsymptoticallyStable (p : Rates) (hp : p.Admis
     (∃ δ > 0, ∀ x : ℝ → Fin 5 → ℝ, Sol x → dist (x 0) p.diseaseFree < δ →
       Tendsto x atTop (𝓝 p.diseaseFree))
 
-/-- At an endemic equilibrium `x` (a nonnegative state with positive infectious coordinate and
-zero vector field), the characteristic polynomial of the full SEIQR Jacobian is that of the
-`(S,E,I)` block multiplied by `X + (μ+τ)` and `X + μ`. Thus the two additional eigenvalues are
-`−(μ+τ)` and `−μ`, with algebraic multiplicities.
+/-- At every state `x` and for arbitrary real rates, the characteristic polynomial of the full
+SEIQR Jacobian is that of its `(S,E,I)` block multiplied by `X + (μ+τ)` and `X + μ`. The two
+additional eigenvalues are `−(μ+τ)` and `−μ`, counted with algebraic multiplicity. In particular,
+this factorization applies at any endemic equilibrium.
 
 Source: Khan et al. (2021), [§3.1, proof of Theorem 2](https://doi.org/10.1016/j.rinp.2020.103703),
-identifies the two eigenvalues in the displayed endemic Jacobian.
+identifies those two eigenvalues in the displayed endemic Jacobian.
 
-The source does not give this polynomial identity for the plus-sign incidence of Eq. (1).
-It follows from the same block structure: `Q` and `R` do not feed into `(S,E,I)`, and the
-`(Q,R)` block is lower triangular in Eq. (1). No endemic existence or stability is asserted. -/
-theorem_wanted endemicJacobian_charpoly (p : Rates) (x : Fin 5 → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hI : 0 < x 2) (hEq : p.field x = 0) :
+The source does not state the full polynomial identity for Eq. (1) at arbitrary states. In Eq. (1),
+`Q` and `R` do not feed into `(S,E,I)`, and the `(Q,R)` block is lower triangular with constant
+diagonal entries `−(μ+τ)` and `−μ`. No endemic existence or stability is asserted. -/
+theorem_wanted jacobian_charpoly (p : Rates) (x : Fin 5 → ℝ) :
     let J : Matrix (Fin 5) (Fin 5) ℝ := LinearMap.toMatrix' (fderiv ℝ p.field x).toLinearMap
     let embed : Fin 3 → Fin 5 := Fin.castLE (by decide)
     J.charpoly = (J.submatrix embed embed).charpoly *
