@@ -32,8 +32,8 @@ Source: Dexter Chua, *Part III — Stochastic Calculus and Applications*, §2.4,
 variation
 (https://dec41.user.srcf.net/h/III_L/stochastic_calculus_and_applications/2_4),
 proof of the bounded-martingale case, second-moment estimate, whose sum runs over the
-untruncated grid up to `⌈2 ^ n * T⌉ * 2 ^ -n`; the bound for the grid truncated at `T` is
-derived here by the same calculation. -/
+untruncated grid up to `⌈2 ^ n * T⌉ * 2 ^ -n`. The source does not prove the bound for
+the grid truncated at `T`. -/
 public theorem_wanted Martingale.dyadic_squared_increments_second_moment_le
     {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ]
