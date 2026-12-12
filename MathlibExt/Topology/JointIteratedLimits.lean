@@ -17,7 +17,8 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 A joint limit of a double sequence forces every existing iterated limit to equal it, since the
 estimate defining the joint limit survives passing to the limit in one index. The sequence
-$(-1)^{n+m}/\min\{n,m\}$ has joint limit zero although no row and no column converges.
+$(-1)^{n+m}/\min\{n,m\}$ for $n,m\ge1$ has joint limit zero although no row and no column
+converges.
 -/
 
 public section
