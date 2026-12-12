@@ -14,6 +14,11 @@ import Mathlib.Tactic.NormNum
 open scoped Pointwise
 open MetaMathlibExt
 
+-- The empty set satisfies the positivity hypothesis vacuously.
+example : ¬ IsMPTQSet (∅ : Finset ℝ) := by
+  rw [isMPTQSet_iff_card_log_sub_lt_card_log_add (by simp : ∀ x ∈ (∅ : Finset ℝ), 0 < x)]
+  simp
+
 -- The logarithms of these five positive numbers are not centrally symmetric and have
 -- just five distinct positive differences (in units of `log 2`).
 example : (({1, 2, 4, 8, 32} : Finset ℝ) * {1, 2, 4, 8, 32}).card ≤

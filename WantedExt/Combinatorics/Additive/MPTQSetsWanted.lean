@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.Coprime.Basic
 public import MathlibExt.Combinatorics.Additive.MPTQSets
 public import MathlibExt.Combinatorics.Additive.MPTQSetsCardFive
 public import MathlibExt.Combinatorics.Additive.MPTQSetsOneNegative
+public import MathlibExt.Combinatorics.Additive.MPTQSetsPositive
 public import MathlibExt.Combinatorics.Additive.MPTQSetsSmall
 public import MathlibExt.Combinatorics.Additive.MPTQSetsTwoNegative
 public import WantedExt.Combinatorics.Additive.UnionTwoAPNotMSTDWanted
@@ -52,14 +53,6 @@ INTEGERS 24 (2024), Article A96, Theorem 1 (`integers-2024-A96-thm-1`). -/
 public theorem_wanted isMSTDSet_int_of_card_eq_eight_iff (A : Finset ℤ) (hA : A.card = 8) :
     IsMSTDSet (A.image ((↑) : ℤ → ℝ)) ↔
       ∃ a b : ℤ, a ≠ 0 ∧ A = ({0, 2, 3, 4, 7, 11, 12, 14} : Finset ℤ).image (fun s => a * s + b)
-
-/-- **Chu's bound for MPTQ sets of positive reals.** Every MPTQ set whose elements are all
-positive real numbers has at least $8$ elements.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Theorem 2 (`integers-2024-A96-thm-2`). -/
-public theorem_wanted eight_le_card_of_isMPTQSet_of_pos {A : Finset ℝ} (hA : IsMPTQSet A)
-    (hpos : ∀ a ∈ A, 0 < a) : 8 ≤ A.card
 
 end
 
