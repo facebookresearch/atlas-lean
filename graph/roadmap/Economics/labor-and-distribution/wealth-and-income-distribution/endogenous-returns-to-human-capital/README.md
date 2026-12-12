@@ -13,7 +13,11 @@ Up to the threshold, families can match the financial return with financial bequ
 - [Steady-state wage functions have two phases](steady-state-wage-functions-have-two-phases.md)
 - [Steady-state wages are continuous in training costs](steady-state-wages-are-continuous-in-training-costs.md)
 - [HARA preferences give a unique limit wealth](hara-preferences-give-a-unique-limit-wealth.md)
-- [Bequests and occupational choice with a continuum of training costs](bequests-and-occupational-choice-with-a-continuum-of-training-costs.md): the definitions
+- [Competitive equilibrium with occupational choice](competitive-equilibrium-with-occupational-choice.md)
+- [Occupational-choice economy and steady state](occupational-choice-economy-and-steady-state.md)
+- [Equivalent representation of steady-state wages](equivalent-representation-of-steady-state-wages.md)
+- [Benchmark bequest problem and limit wealth](benchmark-bequest-problem-and-limit-wealth.md)
+- [Average return to occupational investment](average-return-to-occupational-investment.md)
 
 ## Sources
 - D. Mookherjee and D. Ray, "Inequality and markets: some implications of occupational diversity", *American Economic Journal: Microeconomics* 2(4):38–76, 2010, <https://doi.org/10.1257/mic.2.4.38>
