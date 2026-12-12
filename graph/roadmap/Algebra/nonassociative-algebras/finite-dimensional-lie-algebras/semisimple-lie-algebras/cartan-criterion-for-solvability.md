@@ -22,11 +22,13 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 
 ## Expansion
 
-Attach the linear trace criterion on the algebra paired with its derived algebra, used for the adjoint image in Burde, Proposition 2.2.9 and Corollary 2.2.10, pp. 43–44.
+Attach the linear trace criterion for a Lie algebra of endomorphisms, applied to the adjoint image in Elduque, Chapter 2, §1, Proposition 1.11 and the proof of Theorem 1.12, p. 21.
 
 ## Sources
 
-Source: D. Burde, [*Lie algebras and representation theory*](https://homepage.univie.ac.at/Dietrich.Burde/papers/burde_70_lie_algebra_course.pdf), 2021 lecture notes ([author’s 2021 course page](https://homepage.univie.ac.at/Dietrich.Burde/lie_5.html)), §2.2, Corollary 2.2.10 and its proof, p. 44, for the equivalence over a characteristic-zero field; Proposition 2.2.9 and its proof, pp. 43–44, for the linear criterion.
+Source: A. Elduque, [*Lie algebras: Course Notes*](https://personal.unizar.es/elduque/files/LAElduque.pdf), Chapter 2, §1, p. 17 (finite-dimensional convention); Proposition 1.11 and Theorem 1.12 with their proofs, p. 21 (the linear trace criterion and the adjoint criterion over a characteristic-zero field); p. 22 (the Killing form).
+
+Source: D. Burde, *Lie algebras and representation theory*, 2021 lecture notes, §2.2, Proposition 2.2.9 and proof, pp. 43–44; Corollary 2.2.10 and proof, p. 44.
 
 ## Remarks
 
