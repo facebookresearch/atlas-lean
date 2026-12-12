@@ -61,11 +61,12 @@ theorem continuous_iff_arc [IsTopologicalGroup G] (f : G →* Circle) : Continuo
     have hs : π / 2 ^ (n + 1) ≤ π := div_le_self pi_nonneg (one_le_pow₀ one_le_two)
     simpa only [div_div, ← pow_succ, Nat.cast_ofNat] using Circle.mem_centeredArc_div hs hg h2
 
-/-- **A circle character descends continuously to a projection image.** Let $q:G\to H$
-be a homomorphism and $\chi$ a continuous circle character of $G$. If the preimage of
+/-- **A circle character descends continuously to a projection image.** Let $G$ be a group
+with a topology, $H$ a topological group, $q:G\to H$ a group homomorphism, and $\chi$ a
+continuous circle character of $G$. If the preimage of
 some identity neighborhood of $H$ is sent by $\chi$ into the open right semicircle,
 then $\chi$ factors through a unique continuous character on the image of $q$ with its
-subspace topology. No openness or surjectivity of $q$ onto $H$ is required.
+subspace topology. The map $q$ need not be continuous, open, or onto.
 
 Source: H. Glöckner, R. Gramlich and T. Hartnick, [*Final Group Topologies, Kac-Moody
 Groups and Pontryagin Duality*](https://arxiv.org/pdf/math/0603537v3), proof of Lemma 8.1(a),
@@ -212,11 +213,12 @@ theorem factor_dense [IsCofiltered J] [∀ j, IsTopologicalGroup (F.obj j)]
   factor F hc (fun i ψ ↦ (extend_dense (project F i).toMonoidHom.range (hd i) ψ).exists) χ
 
 include hc in
-/-- **Two coordinates separate a tuple from the projective limit.** If circle characters
-separate points at every stage, each incompatible tuple is detected by a continuous
-character of the product which is trivial on all compatible tuples but not on that one.
-The detector is the ratio of two stage-character evaluations across a failed arrow;
-there is no need for dense projection images.
+/-- **One failed bonding equation separates a tuple from the limit.** Consider a diagram of
+abelian groups with topologies and continuous bonding homomorphisms. If continuous circle
+characters separate points at every stage, each incompatible tuple is detected by a product
+character that is trivial on all compatible tuples but not on that tuple. It is the ratio of
+two evaluations of one stage character across a failed arrow. It uses at most two coordinates:
+the two ends may be the same index. Neither cofilteredness nor dense projection images are required.
 
 Source: H. Glöckner, R. Gramlich and T. Hartnick, [*Final Group Topologies, Kac-Moody
 Groups and Pontryagin Duality*](https://arxiv.org/pdf/math/0603537v3), Lemma 8.1(b),
