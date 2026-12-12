@@ -2,11 +2,11 @@
 
 Adding length constraints or regular constraints to word equations strictly increases the languages they express, the two extensions are incomparable, and adding both strictly exceeds either alone, while staying within the recursively enumerable languages.
 
-Let $\Sigma$ be a finite alphabet with at least three letters, and let $\mathrm{RE}_\Sigma$ be the class of recursively enumerable languages over $\Sigma$, those accepted by a Turing machine. For each $T \in \{\text{WE + LEN},\ \text{WE + REG}\}$,
+For a finite alphabet $\Sigma$, let $\mathrm{RE}_\Sigma$ be the class of recursively enumerable languages over $\Sigma$, those accepted by a Turing machine. There is a constant $N$ such that the following holds for every finite alphabet $\Sigma$ with more than $N$ letters, that is, every "sufficiently large" finite alphabet. For each $T \in \{\text{WE + LEN},\ \text{WE + REG}\}$,
 
 $$\mathcal L_\Sigma(\text{WE}) \subsetneq \mathcal L_\Sigma(T) \subsetneq \mathcal L_\Sigma(\text{WE + LEN + REG}) \subseteq \mathrm{RE}_\Sigma,$$
 
-and neither of $\mathcal L_\Sigma(\text{WE + LEN})$ and $\mathcal L_\Sigma(\text{WE + REG})$ contains the other. If $\Sigma$ is the alphabet of the six letters $a$, $b$, $c$, $d$, `@` and `$`, the last inclusion is strict as well.
+and neither of $\mathcal L_\Sigma(\text{WE + LEN})$ and $\mathcal L_\Sigma(\text{WE + REG})$ contains the other. Moreover, for the alphabet $\Sigma$ of the six letters $a$, $b$, $c$, $d$, `@` and `$`, some recursively enumerable language over $\Sigma$ is not expressible in WE + LEN + REG over $\Sigma$.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ and neither of $\mathcal L_\Sigma(\text{WE + LEN})$ and $\mathcal L_\Sigma(\text
 
 ## Sources
 
-- Joel D. Day, Vijay Ganesh, Nathan Grewal, Matthew Konefal and Florin Manea, "A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, <https://doi.org/10.1007/s00224-023-10154-8>, Theorem 4 and its proof, Section 3 (opening paragraph: every expressed language is recursively enumerable; and the paragraph before Lemma 6), Lemma 6, Lemma 8 and Theorem 3.
+- Joel D. Day, Vijay Ganesh, Nathan Grewal, Matthew Konefal and Florin Manea, "A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, <https://doi.org/10.1007/s00224-023-10154-8>, Remark 1 (a sufficiently large alphabet), Theorem 4 and its proof, Section 3 (opening paragraph, p. 337: every expressed language is recursively enumerable, and the strict inclusions of L(WE) from Karhumäki, Mignosi and Plandowski and from Büchi and Senger; and the paragraph before Lemma 6), Lemma 6, Lemma 8 and Theorem 3.
