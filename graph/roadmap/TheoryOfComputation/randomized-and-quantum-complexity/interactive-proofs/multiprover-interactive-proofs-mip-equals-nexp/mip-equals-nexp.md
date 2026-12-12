@@ -10,12 +10,14 @@ For the forward inclusion, reduce a language in $\mathrm{NEXP}$ to Oracle 3-SAT,
 
 ## Depends on
 
+- [$\mathrm{NEXP}$-completeness of Oracle 3-SAT](oracle-3sat-nexp-completeness.md)
 - [Robust oracle protocol for Oracle 3-SAT](robust-oracle-protocol-for-oracle-3sat.md)
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
 - [Upper bound $\mathrm{MIP}\subseteq\mathrm{NEXP}$](mip-contained-in-nexp.md)
 
 ## Proof depends on
 
+- [$\mathrm{NEXP}$-completeness of Oracle 3-SAT](oracle-3sat-nexp-completeness.md)
 - [Robust oracle protocol for Oracle 3-SAT](robust-oracle-protocol-for-oracle-3sat.md)
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
 - [Upper bound $\mathrm{MIP}\subseteq\mathrm{NEXP}$](mip-contained-in-nexp.md)
