@@ -48,7 +48,11 @@ $\Psi(w) = N \int_\Omega c(\xi)\bigl(1 - e^{-a(\xi) w}\bigr)\,\Phi(d\xi)$ of a p
 size $N$ with trait distribution $\Phi$, relative susceptibility $a$ and relative
 infectiousness $c$: the $c$-weighted average over traits of the homogeneous response
 `response N` at the trait-specific cumulative force of infection $a(\xi) w$. The integral is
-taken to be $0$ when the integrand is not integrable. -/
+taken to be $0$ when the integrand is not integrable.
+
+Source: O. Diekmann and H. Inaba, "A systematic procedure for incorporating separable static
+heterogeneity into compartmental epidemic models", Journal of Mathematical Biology (2023),
+Section 5, Equation (5.6), https://doi.org/10.1007/s00285-023-01865-0. -/
 noncomputable def depletion (N : ℝ) (Φ : Measure Ω) (a c : Ω → ℝ) (w : ℝ) : ℝ :=
   ∫ ξ, c ξ * response N (a ξ * w) ∂Φ
 
@@ -56,7 +60,11 @@ noncomputable def depletion (N : ℝ) (Φ : Measure Ω) (a c : Ω → ℝ) (w : 
 explicit formula the source gives for the derivative of the trait-averaged depletion function
 `depletion`. This definition is that formula; that it is the derivative of `depletion` is a
 conclusion of `separable_static_heterogeneity`, under the hypotheses stated there. The
-integral is taken to be $0$ when the integrand is not integrable. -/
+integral is taken to be $0$ when the integrand is not integrable.
+
+Source: O. Diekmann and H. Inaba, "A systematic procedure for incorporating separable static
+heterogeneity into compartmental epidemic models", Journal of Mathematical Biology (2023),
+Section 6, Equation (6.7), https://doi.org/10.1007/s00285-023-01865-0. -/
 noncomputable def depletionDeriv (N : ℝ) (Φ : Measure Ω) (a c : Ω → ℝ) (w : ℝ) : ℝ :=
   N * ∫ ξ, c ξ * a ξ * Real.exp (-(a ξ * w)) ∂Φ
 
@@ -85,26 +93,26 @@ force of infection on trait `x`. The model is `∂ₜ s(t, x) = -F(t, x) s(t, x)
    `w` with `∫_{-∞}^t F(σ, x) dσ = a(x) w(t)` satisfies `w = -log s̄`; moreover
    `s(t, x) = s̄(t) ^ a(x)`, so the fraction of the population still susceptible is
    `∫_Ω s̄(t) ^ a(ξ) Φ(dξ)`; the integrals defining `Y` converge; and the standard form
-   `s̄' = -F̄ s̄`, `Y' = Σ Y + (F̄ Ψ'(-log s̄)) V`, `F̄ = U Y` holds. Its first equation
-   restates the model's first law at the reference trait, and `c(x̄) = 1` is the source's
-   normalization, which the conclusions of this item do not use.
-
-Measurability of `a`, `c` and `b`, joint measurability of `s` and `F` and continuity of `F`
-in time, nonnegativity of `a`, `c`, `F` and of `b` on `[0, ∞)`, boundedness of `a` and `c`,
-and integrability of `F(·, x)` on every past half-line are regularity assumptions that make
-the integrals and the differentiations meaningful; the source leaves them implicit. The
-source does not prove item 2: it differentiates under the integral sign without comment. The
-stability of `Σ` is the hypothesis under which `integrated_compartmental_models` reads the
-convolution state, and is not stated in the source either. The source's remarks that `Ψ` is
-the homogeneous response when `a` and `c` are identically one, and that only the mean of `c`
-matters when `a` is identically one, are not part of this statement.
+   `s̄' = -F̄ s̄`, `Y' = Σ Y + (F̄ Ψ'(-log s̄)) V`, `F̄ = U Y` holds, whose first equation
+   restates the model's first law at the reference trait.
 
 Source: O. Diekmann and H. Inaba, "A systematic procedure for incorporating separable static
 heterogeneity into compartmental epidemic models", Journal of Mathematical Biology (2023),
 Section 5, Equations (5.1)–(5.7) (items 1 and 3), and Section 6, Equations (6.1)–(6.10)
-(items 2 and 4), https://doi.org/10.1007/s00285-023-01865-0. -/
+(items 2 and 4), https://doi.org/10.1007/s00285-023-01865-0. Measurability of `a`, `c` and
+`b`, joint measurability of `s` and `F` and continuity of `F` in time, nonnegativity of `a`,
+`c`, `F` and of `b` on `[0, ∞)`, and boundedness of `a` and `c` are regularity assumptions
+that make the integrals and the differentiations meaningful; the source leaves them implicit,
+as it leaves the stability of `Σ`, the hypothesis under which
+`integrated_compartmental_models` reads the convolution state. The source does not prove
+item 2: it differentiates under the integral sign without comment. The conclusions hold for
+every real `N`, since for `N ≤ 0` the law for `F` forces `F = 0`, so `N > 0`, the source's
+population size, is kept only as `_hN`; likewise the source's normalization `c(x̄) = 1`, which
+item 4 does not use, is kept only as `_hcbar`. The source's remarks that `Ψ` is the
+homogeneous response when `a` and `c` are identically one, and that only the mean of `c`
+matters when `a` is identically one, are not part of this statement. -/
 theorem_wanted separable_static_heterogeneity
-    (N : ℝ) (hN : 0 < N) (Φ : Measure Ω) [IsProbabilityMeasure Φ]
+    (N : ℝ) (_hN : 0 < N) (Φ : Measure Ω) [IsProbabilityMeasure Φ]
     (a c : Ω → ℝ) (hameas : Measurable a) (hcmeas : Measurable c)
     (hanonneg : ∀ ξ, 0 ≤ a ξ) (hcnonneg : ∀ ξ, 0 ≤ c ξ)
     (habdd : ∃ C, ∀ ξ, a ξ ≤ C) (hcbdd : ∃ C, ∀ ξ, c ξ ≤ C)
@@ -113,7 +121,6 @@ theorem_wanted separable_static_heterogeneity
     (s F : ℝ → Ω → ℝ)
     (hsmeas : Measurable (Function.uncurry s)) (hFmeas : Measurable (Function.uncurry F))
     (hFcont : ∀ x, Continuous fun t => F t x) (hFnonneg : ∀ t x, 0 ≤ F t x)
-    (hFint : ∀ t x, IntegrableOn (fun σ => F σ x) (Iic t))
     (hspast : ∀ x, Tendsto (fun t => s t x) atBot (𝓝 1))
     (hsderiv : ∀ t x, HasDerivAt (fun r => s r x) (-(F t x * s t x)) t)
     (hforce : ∀ t x, F t x =
@@ -142,7 +149,7 @@ theorem_wanted separable_static_heterogeneity
       (∀ z ∈ spectrum ℂ
         ((LinearMap.toMatrix' sigma.toLinearMap).map Complex.ofReal), z.re < 0) →
       (∀ τ, 0 ≤ τ → b τ = infectionKernel U sigma V τ) →
-      a xbar = 1 → c xbar = 1 →
+      a xbar = 1 → (_hcbar : c xbar = 1) →
       let sbar : ℝ → ℝ := fun t => s t xbar
       let Fbar : ℝ → ℝ := fun t => F t xbar
       let Y : ℝ → (Fin n → ℝ) := fun t =>
