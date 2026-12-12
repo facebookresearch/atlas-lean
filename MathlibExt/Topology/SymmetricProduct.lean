@@ -40,7 +40,8 @@ author's online edition, §4.K, “Symmetric Products”, p. 481. -/
 @[expose] public def unordered {X : Type*} {n : ℕ} (a : Fin n → X) : Sym X n :=
   ⟨Finset.univ.val.map a, by simp⟩
 
-public scoped instance {X : Type*} [TopologicalSpace X] {n : ℕ} : TopologicalSpace (Sym X n) :=
+public scoped instance instPermutationQuotientTopology {X : Type*} [TopologicalSpace X] {n : ℕ} :
+    TopologicalSpace (Sym X n) :=
   TopologicalSpace.coinduced unordered inferInstance
 
 /-- **Finite symmetric products have the quotient topology.**
@@ -57,7 +58,8 @@ public theorem isQuotientMap_unordered {X : Type*} [TopologicalSpace X] (n : ℕ
     change l.length = n at hs; subst n
     exact ⟨l.get, Subtype.ext (by simp [unordered])⟩
 
-public scoped instance {X : Type*} [TopologicalSpace X] [CompactSpace X] (n : ℕ) :
+public scoped instance instCompactPermutationQuotient {X : Type*} [TopologicalSpace X]
+    [CompactSpace X] (n : ℕ) :
     CompactSpace (Sym X n) :=
   Function.Surjective.compactSpace (isQuotientMap_unordered n).continuous
     (isQuotientMap_unordered n).surjective
