@@ -26655,6 +26655,7 @@
   "Domains/Biology/StatisticalGenetics/QuotientCombiner": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Multiple testing with e-value weights"},
   "WantedExt/Biology/RFOptimalRefinementWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "RF-optimal gene tree refinement and completion"},
   "WantedExt/Biology/RNABranchingPolytopeWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA branching polytope and parametric folding"},
+  "WantedExt/Biology/RaceModelInequalityWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/RankOneMarkovLyapunovWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/RankedTreeCherriesWanted": {"to": "Biology/coalescent-theory", "title": "Cherry and pitchfork statistics of ranked trees"},
