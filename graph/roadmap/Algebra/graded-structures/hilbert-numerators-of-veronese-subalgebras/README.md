@@ -1,6 +1,6 @@
 # Hilbert numerators of Veronese subalgebras
 
-Keeping only the pieces in degrees divisible by $r$ changes both the grading and the Hilbert numerator. A bounded count of tuples gives the new coefficients. If the old coefficients are nonnegative, this count also singles out the indices where an increase is guaranteed.
+The $r$-th Veronese subalgebra has $A_{rn}$ in degree $n$. A bounded count of tuples gives the new coefficients. If the old coefficients are nonnegative, this count also singles out the indices where an increase is guaranteed.
 
 - [The Hilbert numerator after taking every r-th graded piece](coefficient-formula.md)
 - [Which coefficients of a Veronese numerator dominate the original ones](comparison-with-the-original-numerator.md)
