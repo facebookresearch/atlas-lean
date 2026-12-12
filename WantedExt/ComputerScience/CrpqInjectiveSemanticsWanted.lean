@@ -157,8 +157,8 @@ Source: Figueira and Romero, arXiv:2304.06232v1, Section 2, conjunctive queries 
 def IsCq (Q : Crpq A Var) : Prop :=
   ∀ a ∈ Q.atoms, ∃ c : A, a.re = RegularExpression.char c
 
-/-- A conjunctive regular path query lies in `CRPQ^fin` when no regular expression uses the
-Kleene star, so each denotes a finite language.
+/-- A regular expression is *star-free* when it uses no Kleene star; it then denotes a finite
+language.
 
 Source: Figueira and Romero, arXiv:2304.06232v1, Section 2, the class `CRPQ^fin`. -/
 def IsStarFree : RegularExpression A → Prop
@@ -280,16 +280,22 @@ theorem_wanted eval_subset_of_semantics {A V Var : Type} [Finite V] (G : GraphDb
     eval Semantics.queryInjective G Q ⊆ eval Semantics.atomInjective G Q ∧
       eval Semantics.atomInjective G Q ⊆ eval Semantics.standard G Q
 
-/-- **The hierarchy is strict.** Some conjunctive regular path query and graph database have an
-atom-injective answer that is not query-injective, and some have a standard answer that is not
-atom-injective; so neither converse inclusion holds in general.
+/-- **The hierarchy is strict.** Over an alphabet with three distinct letters, some conjunctive
+regular path query and finite graph database have an atom-injective answer that is not
+query-injective, and some have a standard answer that is not atom-injective; so neither
+converse inclusion holds in general.
+
+The three letters are the source's: its separating query is
+`Q(x, y) = x -[(ab)*]-> y ∧ y -[c*]-> x`. Fewer letters suffice, but the source does not say
+so.
 
 Source: Diego Figueira and Miguel Romero, "Conjunctive Regular Path Queries under Injective
 Semantics", in Proceedings of the 42nd ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of
 Database Systems (PODS 2023), ACM, 2023, pp. 231–240,
 https://doi.org/10.1145/3584372.3588664, read as arXiv:2304.06232v1; Section 2.1, Remark 2.1
 with the separating graph databases of Example 2.1. -/
-theorem_wanted exists_eval_ssubset {A : Type} [Inhabited A] :
+theorem_wanted exists_eval_ssubset {A : Type} (a b c : A) (hab : a ≠ b) (hac : a ≠ c)
+    (hbc : b ≠ c) :
     (∃ (V : Type) (_ : Finite V) (Var : Type) (_ : Finite Var) (G : GraphDb A V)
         (Q : Crpq A Var),
         ¬ eval Semantics.atomInjective G Q ⊆ eval Semantics.queryInjective G Q) ∧
