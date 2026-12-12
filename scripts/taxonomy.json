@@ -26945,6 +26945,7 @@
   "WantedExt/Biology/WeaklyPenalizedElasticityWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
   "WantedExt/Biology/WeightedInvasionExtinctionWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/WhiteNoiseTransmissionWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic differential equation models"},
+  "WantedExt/Biology/WhittleMinorOutbreakWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/WicksellKibbleBetaValueWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/WilsonCowanConnectomeWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/WilsonCowanStabilityWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
