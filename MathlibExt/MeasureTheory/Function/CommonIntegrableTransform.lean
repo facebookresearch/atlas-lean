@@ -149,8 +149,9 @@ theorem exists_common_integrable_increasing_transform {X : Type*} [MeasurableSpa
 
 /-- **Finite measure is equivalent to integrability after a suitable increasing transform.**
 A measure space has finite total mass if and only if for every measurable finite nonnegative
-function $f$ there is a continuous, strictly increasing, unbounded self-map $g$ of the
-nonnegative half-line such that $g\circ f$ is integrable. The choice of $g$ may depend on $f$.
+function $f$ there is a continuous, strictly increasing self-map $g$ of the nonnegative
+half-line with $g(t)\to\infty$ as $t\to\infty$, such that $g\circ f$ is integrable. The choice
+of $g$ may depend on $f$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §6.2,
 Exercise 6.9, p. 56, hint pp. 425–426. -/
