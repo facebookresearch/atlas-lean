@@ -3,6 +3,7 @@
 Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Young, Bauer–Fike, Peierls–Klein for self-adjoint operators; statements only about finite matrices move to LinearAlgebra.
 
 - [Schur's theorem on diagonals of self-adjoint operators](schur-diagonal-eigenvalues-doubly-stocha.md)
+- [Expectation of a state in a spectral subspace](expectation-of-a-state-in-a-spectral-subspace.md)
 - [Bauer–Fike theorem](bauer-fike-theorem/README.md)
 - [Courant–Fischer min–max theorem](courant-fischer-min-max-theorem/README.md)
 - [Cauchy interlacing theorem](cauchy-interlacing-theorem/README.md)
