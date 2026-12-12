@@ -105,8 +105,7 @@ Source: R. Greenfeld and T. Tao, `A counterexample to the periodic tiling conjec
 -/
 theorem corollary_1_7 : ∀ᶠ d in atTop, ∃ σ : Set (Fin d → ℝ), IsBounded σ ∧ MeasurableSet σ ∧
     0 < volume σ ∧ IsAperiodicContinuousTilingEquation σ :=
-  (corollary_1_6.and (eventually_ge_atTop 1)).mono fun _ ⟨⟨_, hfin, hne, h⟩, hd⟩ =>
-    exists_aperiodicContinuous_of_aperiodic hd hfin hne h
+  corollary_1_6.mono fun _ ⟨_, hfin, hne, h⟩ => exists_aperiodicContinuous_of_aperiodic hfin hne h
 
 end PeriodicTilingConjecture
 

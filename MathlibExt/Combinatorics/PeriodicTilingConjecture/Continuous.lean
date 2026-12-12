@@ -34,12 +34,10 @@ open MathlibExt.Combinatorics.PeriodicTiling.ContinuousLib
 
 /-- **Lifting a discrete aperiodic tiling equation to a continuous one** (Greenfeld–Tao,
 Theorem 2.1). -/
-theorem exists_aperiodicContinuous_of_aperiodic {d : ℕ} (hd : 1 ≤ d) {F : Set (Fin d → ℤ)}
+theorem exists_aperiodicContinuous_of_aperiodic {d : ℕ} {F : Set (Fin d → ℤ)}
     (hfin : F.Finite) (hne : F.Nonempty) (h : IsAperiodicTilingEquation F) :
     ∃ σ : Set (Fin d → ℝ), IsBounded σ ∧ MeasurableSet σ ∧ 0 < volume σ ∧
       IsAperiodicContinuousTilingEquation σ := by
-  -- The construction works in every dimension; the hypothesis `1 ≤ d` is not needed.
-  have _ : 0 < d := hd
   classical
   set R := rigidCube d
   set σ : Set (Fin d → ℝ) := ⋃ f ∈ F, zcast f +ᵥ R
