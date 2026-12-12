@@ -1,7 +1,10 @@
 # Sites, arrangements and subdivisions
 
 - TOPP 2: [Changes of a moving Voronoi diagram](changes-of-a-moving-voronoi-diagram.md)
-- TOPP 3: [Spatial Voronoi diagrams of lines and segments](spatial-voronoi-diagrams-of-lines-and-segments.md)
+- [Euclidean Voronoi diagram of lines in space](voronoi-diagram-of-lines-in-space.md) (TOPP 3)
+- [Euclidean Voronoi diagram of segments in space](voronoi-diagram-of-segments-in-space.md) (TOPP 3)
+- [Complexity of the Voronoi diagram of lines in space](complexity-of-the-voronoi-diagram-of-lines-in-space.md) (TOPP 3)
+- [Complexity of the Voronoi diagram of segments in space](complexity-of-the-voronoi-diagram-of-segments-in-space.md) (TOPP 3)
 - TOPP 4: [Union complexity of fat solids](union-complexity-of-fat-solids.md)
 - TOPP 5: [Euclidean minimum spanning trees in higher dimensions](euclidean-minimum-spanning-trees-in-higher-dimensions.md)
 - TOPP 6: [Exact minimum-length planar matching](exact-minimum-length-planar-matching.md)
