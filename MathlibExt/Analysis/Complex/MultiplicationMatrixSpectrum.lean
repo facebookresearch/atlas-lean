@@ -32,10 +32,11 @@ A real matrix $A$ of size two commutes with multiplication by $i$ precisely when
 $z\in\mathbb C$ acts by $A$ in the real basis $(1,i)$. The first column of $A$ gives the real
 and imaginary parts of that scalar.
 
-Source: derived here. The matrix action and multiplication law are posed as an exercise in
-Jiří Lebl, *Basic Analysis II*, v6.3, §11.1,
-Exercise 11.1.6(a)–(b), p. 143, https://www.jirka.org/ra/. The characterization by commuting
-with a single quarter turn is proved here. -/
+Source: the commutant characterization is proved here. The matrix action and multiplication
+law are posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, §11.1,
+Exercise 11.1.6(a)–(b), p. 143, https://www.jirka.org/ra/. Mathlib supplies the coordinate
+matrix (`Algebra.leftMulMatrix_complex`), its action (`Algebra.leftMulMatrix_mulVec_repr`), and
+the multiplication law through the algebra map `Algebra.leftMulMatrix basisOneI`. -/
 theorem commute_quarterTurn_iff_existsUnique_leftMul (A : Matrix (Fin 2) (Fin 2) ℝ) :
     Commute A (Algebra.leftMulMatrix basisOneI I) ↔
       ∃! z : ℂ, Algebra.leftMulMatrix basisOneI z = A := by
@@ -62,9 +63,11 @@ complex numbers. Its spectrum is $\{z,\overline z\}$. Its characteristic polynom
 $(X-z)(X-\overline z)$ even if $z$ is real, in which case there is one root of multiplicity two.
 
 Source: the eigenvalue computation is posed as an exercise in Jiří Lebl, *Basic Analysis II*,
-v6.3, §11.1, Exercise 11.1.6(c), p. 143,
-https://www.jirka.org/ra/. The exercise recalls the singular-matrix criterion for an eigenvalue.
-The polynomial factorization, including the repeated root, is derived here from trace and norm. -/
+v6.3, §11.1, Exercise 11.1.6(c), p. 143, https://www.jirka.org/ra/. The exercise recalls the
+singular-matrix criterion. In ATLAS, `complexPair_eq_leftMulMatrix` identifies the same real
+matrix and `complexPair_mul_eigenbasis` diagonalizes it after complexification, giving the two
+eigenvalues. The explicit spectrum and characteristic polynomial are proved here, including the
+repeated factor when $z$ is real. -/
 theorem charpoly_and_spectrum_complexified_leftMul (z : ℂ) :
     let A := (Algebra.leftMulMatrix basisOneI z).map (algebraMap ℝ ℂ)
     A.charpoly = (X - C z) * (X - C (conj z)) ∧ spectrum ℂ A = {z, conj z} := by
