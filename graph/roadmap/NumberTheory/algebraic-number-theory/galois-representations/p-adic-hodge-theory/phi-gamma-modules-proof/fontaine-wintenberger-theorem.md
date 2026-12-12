@@ -1,6 +1,6 @@
 # The Fontaine–Wintenberger theorem for the cyclotomic tower
 
-Let $K_0$, $\bar K$, $R$, $\pi$, $K_0^{\mathrm{cyc}}$ and $H_{K_0}$ be as in [The invariants of R under the Galois group of the cyclotomic extension of K_0](h-invariants-of-r-for-the-cyclotomic-tower.md), let $G_{K_0} = \operatorname{Gal}(\bar K/K_0)$, let $E_0 = k((\pi)) \subset \operatorname{Frac} R$, and let $E_0^s$ be the separable closure of $E_0$ in $\operatorname{Frac} R$. Then $E_0^s$ is dense in $\operatorname{Frac} R$ and stable under $G_{K_0}$. Every $g \in H_{K_0}$ restricts to an element $g|_{E_0^s}$ of $\operatorname{Gal}(E_0^s/E_0)$, and $g \mapsto g|_{E_0^s}$ is an isomorphism $H_{K_0} \to \operatorname{Gal}(E_0^s/E_0)$.
+This node is still to be broken down. Let $K_0$, $\bar K$, $R$, $\pi$, $K_0^{\mathrm{cyc}}$ and $H_{K_0}$ be as in [The invariants of R under the Galois group of the cyclotomic extension of K_0](h-invariants-of-r-for-the-cyclotomic-tower.md), let $G_{K_0} = \operatorname{Gal}(\bar K/K_0)$, let $E_0 = k((\pi)) \subset \operatorname{Frac} R$, and let $E_0^s$ be the separable closure of $E_0$ in $\operatorname{Frac} R$. Then $E_0^s$ is dense in $\operatorname{Frac} R$ and stable under $G_{K_0}$. Every $g \in H_{K_0}$ restricts to an element $g|_{E_0^s}$ of $\operatorname{Gal}(E_0^s/E_0)$, and $g \mapsto g|_{E_0^s}$ is an isomorphism $H_{K_0} \to \operatorname{Gal}(E_0^s/E_0)$.
 
 ## Depends on
 
@@ -10,17 +10,34 @@ Let $K_0$, $\bar K$, $R$, $\pi$, $K_0^{\mathrm{cyc}}$ and $H_{K_0}$ be as in [Th
 
 ## Proof depends on
 
-- [The fraction field of R is algebraically closed](../period-rings/ring-r-and-b-dr/frac-r-is-algebraically-closed.md), so the algebraic closure $\overline{E}_0$ of $E_0$ in $\operatorname{Frac} R$ is algebraically closed, and $\theta_0(\mathcal{O}_{\overline{E}_0}) = \mathcal{O}_{\bar K}/p\mathcal{O}_{\bar K}$ gives the density of $\overline{E}_0$, hence of $E_0^s$, whose completion is algebraically closed
-- [Fontaine's ring R and its valuation](../period-rings/ring-r-and-b-dr/the-ring-r.md), for $R$ as the inverse limit of $\mathcal{O}_{\bar K}/p\mathcal{O}_{\bar K}$, the surjectivity of $\theta_0 \colon \operatorname{Frac} R \to C$ used for the injectivity, and the continuity of the action
-- [The element ε of R and the cyclotomic character](../period-rings/ring-r-and-b-dr/the-element-epsilon.md), for $g(\pi) = (1+\pi)^{\chi(g)} - 1$, hence $g(E_0) = E_0$ and the stability of $E_0^s$
-- [Krasner's lemma for closest conjugates](../../../../p-adic-numbers/krasner-s-lemma/adjoin-le.md), for $\nu_n \in K_{0,n}(g_0^{-1}b)$ in the proof of (5.10)
-- [Galois conjugates of uniformizers along the cyclotomic tower](conjugates-of-uniformizers-along-the-cyclotomic-tower.md), for (5.10)
-- [The invariants of R under the Galois group of the cyclotomic extension of K_0](h-invariants-of-r-for-the-cyclotomic-tower.md), for $(\operatorname{Frac} R)^{H_{K_0}} = \widehat{E_0^{\mathrm{rad}}}$ in the surjectivity
-- [No separable extension inside the completed perfect closure](no-separable-extension-in-the-completed-perfect-closure.md), applied to $E_0$, for the surjectivity: otherwise $E_0 \subsetneq (E_0^s)^{H_{K_0}} \subset \widehat{E_0^{\mathrm{rad}}}$
+- [Totally ramified layers of the cyclotomic tower after a finite extension](totally-ramified-cyclotomic-layers.md), for the reduction in the proof of the degree formula (item 3 under Expansion)
+- the steps listed under Expansion
+
+## Expansion
+
+A good expansion states and links the steps of Brinon–Conrad's proof through norm fields, for the base field $W(k)[1/p]$ (their $F_0$, here $K_0$), each with its locator:
+
+1. the perfect norm field $\operatorname{Frac}(R_L)$ of an extension $L$ of $K_0$ inside $\bar K$, and the invariants $R^H = R_L$ and $\operatorname{Frac}(R)^H = \operatorname{Frac}(R_L)$ for a closed subgroup $H$ of $G_{K_0}$ with fixed field $L$ (§13.2, Definition 13.2.3 and Proposition 13.2.4, p. 207);
+2. the imperfect norm field $E_M$ of a finite extension $M$ of $K_0^{\mathrm{cyc}}$, with $E_{K_0^{\mathrm{cyc}}} = E_0$, and the density of the subring of $p$-power roots of elements of its valuation ring in $R_M$ (§13.3, Proposition 13.3.11, p. 215), with Corollary 13.3.12 (p. 216): an element of $\operatorname{Gal}(M'/M)$ acting trivially on $R_{M'}$ is trivial;
+3. the degree $[E_{M'} : E_M] = [M' : M]$ for a finite tower $M'/M/K_0^{\mathrm{cyc}}$ (§13.4, Proposition 13.4.1, p. 216), whose proof first arranges, by the page linked above, that the layers $L_n/L$ of the tower are totally ramified;
+4. the identification of $\operatorname{Gal}(M'/M)$ with $\operatorname{Aut}(E_{M'}/E_M)$ for a finite Galois tower (Proposition 13.4.2, p. 217);
+5. the essential surjectivity: every finite separable extension of $E_M$ inside $\operatorname{Frac} R$ is $E_{M'}$ for a finite extension $M'/M$ inside $\bar K$ (Proposition 13.4.4, pp. 218–219);
+6. the equivalence of Galois categories $M \mapsto E_M$ between finite extensions of $K_0^{\mathrm{cyc}}$ inside $\bar K$ and finite separable extensions of $E_0$ inside $\operatorname{Frac} R$ (Theorem 13.4.3, p. 218), and its consequences that the union of the $E_M$ is the separable closure $E_0^s$ of $E_0$ in $\operatorname{Frac} R$ and that $H_{K_0}$, acting on it, maps isomorphically onto $\operatorname{Gal}(E_0^s/E_0)$ (§13.5, proof of Lemma 13.5.7, p. 224);
+7. the density of $E_0^s$ in $\operatorname{Frac} R$ and its stability under $G_{K_0}$, from a source that presents them as established; Brinon–Conrad pose the density as Exercise 13.7.6 (2), p. 231.
 
 ## Sources
 
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009),
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: §13.4, Theorem 13.4.3, p. 218, the equivalence of Galois
+  categories between finite extensions of the cyclotomic extension inside $\bar K$ and finite separable extensions of
+  its imperfect norm field inside $\operatorname{Frac} R$; §13.5, proof of Lemma 13.5.7, p. 224, which deduces from it
+  that the union of the norm fields of finite extensions is the separable closure of the norm field of the base inside
+  $\operatorname{Frac} R$ and identifies the Galois group of the cyclotomic extension with the Galois group of that
+  separable closure; Propositions 13.2.4 (p. 207), 13.3.11 (p. 215), 13.4.1 (p. 216), 13.4.2 (p. 217) and 13.4.4
+  (pp. 218–219) and Corollary 13.3.12 (p. 216) for the proof.
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface dated May 24, 2022),
-  <https://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  - §5.2.3, Theorem 5.13, p. 122: "Let $E_0^s$ be the separable closure of $E_0 = k((\pi))$ in $\operatorname{Fr} R$, then $E_0^s$ is dense in $\operatorname{Fr} R$, and is stable under $G_{K_0}$. Moreover, for any $g \in \operatorname{Gal}(\overline{K}/K_0^{\mathrm{cyc}})$, $g|_{E_0^s} \in \operatorname{Gal}(E_0^s/E_0)$, and the map $\operatorname{Gal}(\overline{K}/K_0^{\mathrm{cyc}}) \to \operatorname{Gal}(E_0^s/E_0)$, $g \mapsto g|_{E_0^s}$ is an isomorphism."
-  - its proof, pp. 122–123: "As $E_0^s$ is separably closed, $\widehat{E_0^s}$ is algebraically closed. Let $\overline{E}_0$ be the algebraic closure of $E_0$ in $\operatorname{Fr} R$. It is enough to check that $\overline{E}_0$ is dense in $\operatorname{Fr} R$"; "As $\overline{E}_0$ is algebraically closed, it suffices to show that $\theta_0(\mathcal{O}_{\overline{E}_0}) = \mathcal{O}_{\overline{K}}/p\mathcal{O}_{\overline{K}}$"; "By Krasner's Lemma, $\nu_n \in K_{0,n}(g_0^{-1}b)$"; "To prove $g(a) \in E_0^s$, it is enough to show $g(E_0) = E_0$, which follows from the fact $g(\pi) = (1+\pi)^{\chi(g)} - 1$"; "but the map $\theta_0 : \operatorname{Fr} R \to C$ is surjective, so $g$ acts trivially on $C$"; "If the above map is not onto, we have $E_0 \subsetneq F = (E_0^s)^H \subset (\operatorname{Fr} R)^H = \widehat{E_0^{\mathrm{rad}}}$, that is, $F$ is a separable proper extension of $E_0$ contained in $\widehat{E_0^{\mathrm{rad}}}$."
+  <https://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §5.2.3, Theorem 5.13,
+  p. 122, which states the density of $E_0^s$ in $\operatorname{Fr} R$, its stability under $G_{K_0}$ and the
+  restriction isomorphism, with a proof on pp. 122–123 through the algebraic closure of $E_0$ in $\operatorname{Fr} R$,
+  Krasner's lemma and their Lemma 5.15 (p. 124).
+- Attribution, not read for this page: J.-M. Fontaine and J.-P. Wintenberger, *C. R. Acad. Sci. Paris* 288 (1979); J.-P. Wintenberger, *Ann. Sci. École Norm. Sup.* 16 (1983).
