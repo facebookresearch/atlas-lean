@@ -104,11 +104,6 @@ def_wanted resolved_native_cotangent_forms (k : Type u) [CommRing k] [Algebra �
     (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k)
     (D : AffineDRSystem Q) (A : SAlg k) : ResolvedCotangentModule N D A
 
-/-- Assemble the literal signed polynomial/simplex wedge coefficients into their native cochain map. -/
-def_wanted normalized_native_form_wedge (k : Type u) [CommRing k] [Algebra ℚ k]
-    (Q : AlgebraReplacementFunctor k) (D : AffineDRSystem Q) (A : SAlg k) :
-    NormalizedFormWedge (D.forms A)
-
 /-- Split the actual native rational skew projector of the balanced derived module tensor. -/
 def_wanted native_module_exterior_square (k : Type u) [CommRing k] [Algebra ℚ k]
     (C : DGCat k) (o : C) (hC : IsCommutativeCoefficient C o)
