@@ -1,5 +1,6 @@
 # Weierstrass preparation theorem
 
+- [Global holomorphic labels for slice zeros over a simply connected base](global-holomorphic-labels-for-slice-zeros-over-a-simply-connected-base.md)
 - [Tail Proj](tail-proj.md)
 - [Taylor Coeff comp tail Proj](taylor-coeff-comp-tail-proj.md)
 - [Taylor Series eval zero](taylor-series-eval-zero.md)
