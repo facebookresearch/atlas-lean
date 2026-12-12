@@ -20,7 +20,9 @@ With $q(v_j) = p_i(v_j, b_{-i})$, incentive compatibility at this slice is the s
 - *Implementable.* Two alternatives $x, y$, reports $v_0 = (0, 1)$, $v_1 = (0, 3)$, $v_2 = (0, 4)$ (values at $x$ and $y$), and $f(v_0) = x$, $f(v_1) = f(v_2) = y$. The gains are $\ell_{01} = 3$, $\ell_{02} = 4$, $\ell_{10} = \ell_{20} = -1$ and $\ell_{12} = \ell_{21} = 0$. Bellman–Ford returns the distances $d = (-1, 0, 0)$ for the reports. With the payments $(-1, 0, 0)$, true valuation $v_k$ reporting $v_0, v_1, v_2$ gets utilities $(1, 1, 1)$ for $k = 0$, $(1, 3, 3)$ for $k = 1$ and $(1, 4, 4)$ for $k = 2$, so truthful reporting is optimal; adding $1$ to every payment gives the posted price $1$ for $y$.
 - *Not implementable.* Three alternatives $0, 1, 2$, reports $v_0 = (2, 0, 3)$, $v_1 = (3, 2, 0)$, $v_2 = (0, 3, 2)$ (values at $0, 1, 2$), and $f(v_t) = t$. Every closed sequence of two steps through two distinct reports has gain $1$, so $f$ is weakly monotone, but $\ell_{01} + \ell_{12} + \ell_{20} = (2 - 3) + (2 - 3) + (2 - 3) = -3$, and Bellman–Ford returns a negative cycle witness whose cycle is $0 \to 1 \to 2 \to 0$ up to rotation, the only simple negative cycle, up to rotation. No payments implement $f$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cyclic monotonicity of a social choice rule](is-cyclically-monotone.md)
 - [Dominant-strategy incentive compatibility on the admissible reports](../revelation-principle/is-dominant-strategy-incentive-compatibl.md)
@@ -29,7 +31,7 @@ With $q(v_j) = p_i(v_j, b_{-i})$, incentive compatibility at this slice is the s
 - [Bellman-Ford distance table](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/distances.md)
 - [Reachable negative cycle witness](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/reachable-negative-cycle.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Rochet's characterization of implementability](implementable-rules-are-weakly-monotone-cyclic-monotonicity-characterizes-implem.md)
 - [Bellman-Ford succeeds exactly when no negative cycle is reachable](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-distances-iff.md)
