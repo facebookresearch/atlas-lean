@@ -19,7 +19,13 @@ For a set-additive score, keeping the best partial solution per (colorset, verte
 
 ## Depends on
 
-- [NP-hardness of the max connected k-set log-rank problem](np-hardness-of-the-max-connected-k-set-log-rank-problem.md)
+- [Connected k-set instances](../part-02/connected-kset-instance.md)
+- [The interaction graph of a connected k-set instance](../part-02/graph.md)
+- [Feasible sets of a connected k-set instance](../part-02/feasible-2.md)
+- [Coverage of a gene set](../part-02/coverage.md)
+- [The log-rank statistic](../part-02/log-rank.md)
+- [The subnetwork score](../part-02/score.md)
+- [Maximizing over connected k-sets](../part-02/is-max-connected-kset.md)
 
 ## Sources
 
