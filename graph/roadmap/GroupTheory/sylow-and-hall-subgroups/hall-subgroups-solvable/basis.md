@@ -8,7 +8,9 @@ $$
 
 These are equalities of subsets of $G$: $P_pP_q$ consists of the products $xy$ with $x\in P_p$ and $y\in P_q$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sylow p-subgroup: a maximal p-subgroup](../sylow-theorems/sylow-subgroup.md)
 - [Permuting subgroups](../../subgroup-embedding/propermutable-subgroups/permutes.md)
