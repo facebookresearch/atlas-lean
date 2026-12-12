@@ -47,14 +47,14 @@ private def coefficient (r : ℤ) : 𝟭 Ab ⟶ 𝟭 Ab where
 
 private theorem coefficient_one : coefficient 1 = 𝟙 (𝟭 Ab) := by
   apply NatTrans.ext
-  intro M
+  funext M
   change (1 : ℤ) • (𝟙 M) = 𝟙 M
   simp only [one_smul]
 
 private theorem coefficient_comp (r s : ℤ) :
     coefficient r ≫ coefficient s = coefficient (r * s) := by
   apply NatTrans.ext
-  intro M
+  funext M
   change (r • (𝟙 M)) ≫ (s • (𝟙 M)) = (r * s) • (𝟙 M)
   rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.id_comp, smul_smul]
 
