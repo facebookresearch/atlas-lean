@@ -9,7 +9,7 @@ module
 
 import MathlibExt.Analysis.InnerProductSpace.OrthonormalBasisPerturbation
 
--- Bass's setting: a sequence close to a Hilbert basis indexed by `ℕ` in a complex Hilbert space.
+-- A sequence close to a Hilbert basis indexed by `ℕ` in a complex Hilbert space.
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     (e : HilbertBasis ℕ ℂ E) {f : ℕ → E} (hf : Orthonormal ℂ f)
     (hs : Summable fun n ↦ ‖e n - f n‖) (hlt : ∑' n, ‖e n - f n‖ < 1) :
