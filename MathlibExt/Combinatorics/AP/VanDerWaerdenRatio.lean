@@ -233,6 +233,16 @@ lemma le_W_of_bad_coloring {k L : ℕ} (hL : 0 < L)
   · rintro m ⟨x, hx, rfl⟩
     exact hcol x hx
 
+/-- An arithmetic progression of length `k` contained in a finset `t` of natural numbers
+has `k ≤ t.card`. -/
+private lemma le_card_of_isAPOfLength_subset {s : Set ℕ} {k : ℕ} (hs : s.IsAPOfLength k)
+    {t : Finset ℕ} (hst : s ⊆ t) : k ≤ t.card := by
+  have h := Set.encard_le_encard hst
+  rw [Set.encard_coe_eq_coe_finsetCard] at h
+  change ENat.card s ≤ _ at h
+  rw [hs.card] at h
+  exact_mod_cast h
+
 lemma exists_bad_coloring_of_lt_two_mul_sub_one {k N : ℕ} (hk : 1 ≤ k)
     (hN : N < 2 * k - 1) :
     ∃ coloring : Finset.Icc 1 N → Fin 2,
@@ -241,7 +251,6 @@ lemma exists_bad_coloring_of_lt_two_mul_sub_one {k N : ℕ} (hk : 1 ≤ k)
     if x.val < k then 0 else 1
   refine ⟨coloring, ?_⟩
   rintro ⟨c, ap, hap, hmono⟩
-  have himage : ENat.card ((fun x => x.1) '' ap) = k := hap.card
   fin_cases c
   · have hsub : (fun x => x.1) '' ap ⊆ (Finset.Ico 1 k : Set ℕ) := by
       rintro z ⟨m, hm, rfl⟩
@@ -251,12 +260,8 @@ lemma exists_bad_coloring_of_lt_two_mul_sub_one {k N : ℕ} (hk : 1 ≤ k)
         simp [coloring, Nat.lt_of_not_ge hn] at hc
         exact hn hc
       exact Finset.mem_Ico.mpr ⟨(Finset.mem_Icc.mp m.property).1, hlt⟩
-    have hcard := Set.encard_le_encard hsub
-    change ENat.card ((fun x => x.1) '' ap) ≤
-      ENat.card (Finset.Ico 1 k : Set ℕ) at hcard
-    rw [himage, ENat.card_eq_coe_fintype_card] at hcard
+    have hcard := le_card_of_isAPOfLength_subset hap hsub
     simp at hcard
-    have : k ≤ k - 1 := by exact_mod_cast hcard
     omega
   · have hsub : (fun x => x.1) '' ap ⊆ (Finset.Icc k N : Set ℕ) := by
       rintro z ⟨m, hm, rfl⟩
@@ -266,12 +271,8 @@ lemma exists_bad_coloring_of_lt_two_mul_sub_one {k N : ℕ} (hk : 1 ≤ k)
         have hlt : m.val < k := Nat.lt_of_not_ge hn
         simp [coloring, hlt] at hc
       exact Finset.mem_Icc.mpr ⟨hge, (Finset.mem_Icc.mp m.property).2⟩
-    have hcard := Set.encard_le_encard hsub
-    change ENat.card ((fun x => x.1) '' ap) ≤
-      ENat.card (Finset.Icc k N : Set ℕ) at hcard
-    rw [himage, ENat.card_eq_coe_fintype_card] at hcard
+    have hcard := le_card_of_isAPOfLength_subset hap hsub
     simp at hcard
-    have hh : k ≤ N + 1 - k := by exact_mod_cast hcard
     omega
 
 
@@ -318,15 +319,8 @@ lemma W_ge_length (k : ℕ) : k ≤ W k := by
   have hsub : (fun x => x.1) '' ap ⊆ (Finset.Icc 1 N : Set ℕ) := by
     rintro z ⟨m, hm, rfl⟩
     exact m.property
-  have hcard := Set.encard_le_encard hsub
-  change ENat.card ((fun x => x.1) '' ap) ≤
-    ENat.card (Finset.Icc 1 N : Set ℕ) at hcard
-  rw [hap.card] at hcard
-  have hIcc : ENat.card (Finset.Icc 1 N : Set ℕ) = N := by
-    rw [ENat.card_eq_coe_fintype_card]
-    simp
-  rw [hIcc] at hcard
-  have : k ≤ N := by exact_mod_cast hcard
+  have hcard := le_card_of_isAPOfLength_subset hap hsub
+  simp at hcard
   omega
 
 lemma W_zero : W 0 = 0 := by
@@ -524,30 +518,22 @@ lemma primitiveBinaryUnit_order {p : ℕ} (hp : Nat.Prime p) :
   congr 1
   exact GaloisField.card 2 p hp.ne_zero
 
+/-- For `p` prime, a power `β ^ m` of the primitive element `β` of `GF(2 ^ p)` equals `1`
+exactly when `2 ^ p - 1 ∣ m`. -/
+private lemma primitiveBinaryUnit_val_pow_eq_one_iff {p m : ℕ} (hp : Nat.Prime p) :
+    (primitiveBinaryUnit p : BinaryGaloisField p) ^ m = 1 ↔ 2 ^ p - 1 ∣ m := by
+  rw [← orderOf_dvd_iff_pow_eq_one, orderOf_units, primitiveBinaryUnit_order hp]
+
 lemma primitiveBinaryUnit_pow_period {p n : ℕ} (hp : Nat.Prime p) :
     (primitiveBinaryUnit p : BinaryGaloisField p) ^ (n + (2 ^ p - 1)) =
       (primitiveBinaryUnit p : BinaryGaloisField p) ^ n := by
-  have hu : (primitiveBinaryUnit p) ^ (2 ^ p - 1) = 1 := by
-    rw [← primitiveBinaryUnit_order hp]
-    exact pow_orderOf_eq_one _
-  have hv : (primitiveBinaryUnit p : BinaryGaloisField p) ^ (2 ^ p - 1) = 1 := by
-    have hv' := congrArg (fun u : (BinaryGaloisField p)ˣ =>
-      (u : BinaryGaloisField p)) hu
-    simpa only [Units.val_pow_eq_pow_val, Units.val_one] using hv'
-  rw [pow_add, hv]
-  simp
+  rw [pow_add, (primitiveBinaryUnit_val_pow_eq_one_iff hp).mpr dvd_rfl, mul_one]
 
 lemma primitiveBinaryUnit_pow_ne_one_of_not_dvd {p d : ℕ} (hp : Nat.Prime p)
     (hd : ¬ 2 ^ p - 1 ∣ d) :
     (primitiveBinaryUnit p : BinaryGaloisField p) ^ d ≠ 1 := by
   intro h
-  have hu : (primitiveBinaryUnit p) ^ d = 1 := by
-    ext
-    simpa only [Units.val_pow_eq_pow_val, Units.val_one] using h
-  have hh : orderOf (primitiveBinaryUnit p) ∣ d :=
-    orderOf_dvd_iff_pow_eq_one.mpr hu
-  rw [primitiveBinaryUnit_order hp] at hh
-  exact hd hh
+  exact hd ((primitiveBinaryUnit_val_pow_eq_one_iff hp).mp h)
 
 lemma minpoly_primitiveBinaryUnit_pow_natDegree {p d : ℕ} (hp : Nat.Prime p)
     (hd : ¬ 2 ^ p - 1 ∣ d) :
@@ -781,15 +767,7 @@ lemma combinedDifference_eq_sum (S : Finset ℕ) (a d i : ℕ) :
 lemma primitiveBinaryUnit_pow_eq_one_of_dvd {p m : ℕ} (hp : Nat.Prime p)
     (hm : 2 ^ p - 1 ∣ m) :
     (primitiveBinaryUnit p : BinaryGaloisField p) ^ m = 1 := by
-  obtain ⟨t, rfl⟩ := hm
-  rw [pow_mul]
-  have hu : (primitiveBinaryUnit p) ^ (2 ^ p - 1) = 1 := by
-    rw [← primitiveBinaryUnit_order hp]
-    exact pow_orderOf_eq_one _
-  have hv := congrArg (fun u : (BinaryGaloisField p)ˣ =>
-    (u : BinaryGaloisField p)) hu
-  simp only [Units.val_pow_eq_pow_val, Units.val_one] at hv
-  rw [hv, one_pow]
+  exact (primitiveBinaryUnit_val_pow_eq_one_iff hp).mpr hm
 
 lemma componentDifference_add_period {p a d i T : ℕ} (hp : Nat.Prime p)
     (hT : 2 ^ p - 1 ∣ T) :
