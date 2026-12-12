@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Distributions.DirichletMultinomialMarginal
+public import MathlibExt.Probability.Distributions.DirichletSecondMoment
 
 /-! # The Chao–Lee species-richness estimator from add-λ and Turing–Good estimates
 
@@ -16,19 +16,20 @@ A population holds an unknown number $T$ of species. A sample of size $n$ sees $
 $n_1$ of them exactly once. Two estimates of the probability mass of the unseen species are the
 Turing–Good estimate $\widehat U_{TG} = n_1/n$ and the extended add-$\lambda$ estimate
 $\widehat U_\lambda(T) = (T - N)\lambda/(T\lambda + n)$, which adds $\lambda > 0$ to the count of
-each of $T$ species. For $n_1 < n$ the two agree at exactly one $T$ with $T\lambda + n \ne 0$, the
-Chao–Lee estimator with squared coefficient of variation $\gamma^2 = 1/\lambda$; for $n_1 = n$ and
-$N \ge 0$ they agree nowhere. Under a symmetric Dirichlet prior with parameter $\lambda$ on the
-species proportions, the posterior given the species counts $m_i$ is Dirichlet with parameters
+each of $T$ species. For $n_1 < n$, among the $T$ with $T\lambda + n \ne 0$, the two agree only at
+the Chao–Lee estimator with squared coefficient of variation $\gamma^2 = 1/\lambda$, and they agree
+there when $N\lambda + n \ne 0$, in particular when $N \ge 0$; for $n_1 = n$ and $N \ge 0$ they
+agree nowhere. Under a symmetric Dirichlet prior with parameter $\lambda$ on the species
+proportions, the posterior given the species counts $m_i$ is Dirichlet with parameters
 $m_i + \lambda$, and its means are the add-$\lambda$ estimates.
 
 ## Main results
 
-- `addLambdaUnseen_eq_turingGood_iff`: for $\lambda > 0$ and $n > 0$, if $n_1 < n$ the equation
-  $\widehat U_\lambda(T) = \widehat U_{TG}$ has the unique solution $n(N + n_1/\lambda)/(n - n_1)$
-  among the real $T$ with $T\lambda + n \ne 0$, which is the Chao–Lee estimator with
-  $\gamma^2 = 1/\lambda$; if $n_1 = n$ and $N \ge 0$ it has no real solution, and
-  $\widehat U_\lambda(T) < 1$ for every $T \ge 0$.
+- `addLambdaUnseen_eq_turingGood_iff`: for $\lambda > 0$ and $n > 0$, if $n_1 < n$, the equation
+  $\widehat U_\lambda(T) = \widehat U_{TG}$ holds, among the real $T$ with $T\lambda + n \ne 0$,
+  exactly at $T = n(N + n_1/\lambda)/(n - n_1)$, the Chao–Lee estimator with $\gamma^2 = 1/\lambda$,
+  and that value lies among them exactly when $N\lambda + n \ne 0$; if $n_1 = n$ and $N \ge 0$
+  the equation has no real solution, and $\widehat U_\lambda(T) < 1$ for every $T \ge 0$.
 - `sq_coefficientOfVariation`: for proportions $p_1, \dots, p_T$ summing to $1$, the squared
   coefficient of variation is $T\sum_k p_k^2 - 1$.
 - `dirichlet_posterior`: for $\lambda > 0$ the posterior of a symmetric Dirichlet prior given the
@@ -48,8 +49,8 @@ the likelihood is a constant and cancels.
 - L. Cecconi, A. Gandolfi and C. C. A. Sastri, "A new estimator for the number of species in a
   population", arXiv:0804.1030v1 (2008), read: Section 2 (Eqs. (3)–(4)), Section 3 (Lemma 3.1),
   Section 4 and Appendix 1.
-- The published version, *Sankhyā A* 74(1) (2012), 80–100, doi:10.1007/s13171-012-0012-x, was not
-  read.
+- The published version: *Sankhyā A* 74(1) (2012), 80–100, doi:10.1007/s13171-012-0012-x
+  (not read).
 -/
 
 @[expose] public section
@@ -88,15 +89,19 @@ the count of each of $T$ species. Let
 $$\widehat T_{CL}(\gamma^2) = \frac{N}{1 - \widehat U_{TG}}
   + \frac{n\widehat U_{TG}}{1 - \widehat U_{TG}}\,\gamma^2$$
 
-be the Chao–Lee estimator for a squared coefficient of variation $\gamma^2$. Then:
+be the Chao–Lee estimator for a squared coefficient of variation $\gamma^2$, and for $n_1 < n$ let
+
+$$\widehat T_\lambda = n\,\frac{N + n_1/\lambda}{n - n_1}.$$
+
+Then:
 
 - if $n_1 < n$, then for every real $T$ with $T\lambda + n \ne 0$,
-  $\widehat U_\lambda(T) = \widehat U_{TG}$ if and only if $T = \widehat T_\lambda$, where
+  $\widehat U_\lambda(T) = \widehat U_{TG}$ if and only if $T = \widehat T_\lambda$; also
+  $\widehat T_\lambda\lambda + n \ne 0$ if and only if $N\lambda + n \ne 0$ (as when $N \ge 0$),
+  and then $\widehat U_\lambda(\widehat T_\lambda) = \widehat U_{TG}$; and
+  $\widehat T_\lambda = (N + n\widehat U_{TG}/\lambda)/(1 - \widehat U_{TG})
+  = \widehat T_{CL}(1/\lambda)$ and $\widehat T_{CL}(0) = N/(1 - \widehat U_{TG})$;
 
-$$\widehat T_\lambda = n\,\frac{N + n_1/\lambda}{n - n_1}
-  = \frac{N + n\widehat U_{TG}/\lambda}{1 - \widehat U_{TG}} = \widehat T_{CL}(1/\lambda);$$
-
-  also $\widehat T_{CL}(0) = N/(1 - \widehat U_{TG})$;
 - if $n_1 = n$ and $N \ge 0$, then $1 - \widehat U_{TG} = 0$ (the denominator of
   $\widehat T_{CL}$), $\widehat U_\lambda(T) \ne \widehat U_{TG}$ for every real $T$, and
   $\widehat U_\lambda(T) < 1$ for every $T \ge 0$.
@@ -104,12 +109,17 @@ $$\widehat T_\lambda = n\,\frac{N + n_1/\lambda}{n - n_1}
 Source: L. Cecconi, A. Gandolfi and C. C. A. Sastri, "A new estimator for the number of species in a
 population", arXiv:0804.1030v1 (2008), Section 2, Eq. (3) (the Chao–Lee estimator), and Section 3,
 Eqs. (8)–(9) and Lemma 3.1, which are stated there for the number $T$ of species, with (8) solved
-for $T$; the statement for real $T$ with $T\lambda + n \ne 0$, real $n > 0$, $n_1$ and $N$, and
-$\lambda > 0$, the value $\widehat T_{CL}(0)$, and the case $n_1 = n$ are derived here. -/
+for $T$ and (9) dividing by $n - n_1$; the statement for real $T$ with $T\lambda + n \ne 0$ and real
+$n > 0$, $n_1$ and $N$, the hypothesis $n_1 < n$, the condition $N\lambda + n \ne 0$ for
+$\widehat T_\lambda$ to be a solution, the value $\widehat T_{CL}(0)$, and the case $n_1 = n$ are
+derived here. -/
 theorem addLambdaUnseen_eq_turingGood_iff {N n n₁ lam : ℝ} (hlam : 0 < lam) (hn : 0 < n) :
     (n₁ < n →
       (∀ T : ℝ, T * lam + n ≠ 0 →
         (addLambdaUnseen N n lam T = turingGood n n₁ ↔ T = n * (N + n₁ / lam) / (n - n₁))) ∧
+      (n * (N + n₁ / lam) / (n - n₁) * lam + n ≠ 0 ↔ N * lam + n ≠ 0) ∧
+      (N * lam + n ≠ 0 →
+        addLambdaUnseen N n lam (n * (N + n₁ / lam) / (n - n₁)) = turingGood n n₁) ∧
       n * (N + n₁ / lam) / (n - n₁) = (N + n * turingGood n n₁ / lam) / (1 - turingGood n n₁) ∧
       n * (N + n₁ / lam) / (n - n₁) = chaoLee N n n₁ (1 / lam) ∧
       chaoLee N n n₁ 0 = N / (1 - turingGood n n₁)) ∧
@@ -122,8 +132,10 @@ theorem addLambdaUnseen_eq_turingGood_iff {N n n₁ lam : ℝ} (hlam : 0 < lam) 
     have hU : 1 - turingGood n n₁ = (n - n₁) / n := by
       unfold turingGood
       field_simp
-    refine ⟨fun T hT => ?_, ?_, ?_, ?_⟩
-    · unfold addLambdaUnseen turingGood
+    have hiff : ∀ T : ℝ, T * lam + n ≠ 0 →
+        (addLambdaUnseen N n lam T = turingGood n n₁ ↔ T = n * (N + n₁ / lam) / (n - n₁)) := by
+      intro T hT
+      unfold addLambdaUnseen turingGood
       rw [div_eq_div_iff hT hn.ne', eq_div_iff hd.ne']
       constructor
       · intro h
@@ -132,6 +144,14 @@ theorem addLambdaUnseen_eq_turingGood_iff {N n n₁ lam : ℝ} (hlam : 0 < lam) 
       · intro h
         field_simp at h
         nlinarith [h]
+    -- `T̂ λ + n = n (N λ + n) / (n - n₁)`.
+    have hTl : n * (N + n₁ / lam) / (n - n₁) * lam + n = n * (N * lam + n) / (n - n₁) := by
+      field_simp
+      ring
+    have hdom : n * (N + n₁ / lam) / (n - n₁) * lam + n ≠ 0 ↔ N * lam + n ≠ 0 := by
+      rw [hTl, div_ne_zero_iff, mul_ne_zero_iff]
+      exact ⟨fun h => h.1.2, fun h => ⟨⟨hn.ne', h⟩, hd.ne'⟩⟩
+    refine ⟨hiff, hdom, fun h => (hiff _ (hdom.2 h)).2 rfl, ?_, ?_, ?_⟩
     · rw [hU]
       unfold turingGood
       field_simp
@@ -179,49 +199,22 @@ theorem sq_coefficientOfVariation {T : ℕ} (hT : 0 < T) (p : Fin T → ℝ) (hp
   rw [hexp]
   field_simp
 
--- Second moments of the Dirichlet distribution: `E(θᵢ θⱼ) = αᵢ (αⱼ + [j = i]) / (α₀ (α₀ + 1))`,
--- as a lower integral.
-private theorem lintegral_mul_dirichletMeasure {K : ℕ} {α : Fin (K + 1) → ℝ}
-    (hα : ∀ i, 0 < α i) (i j : Fin (K + 1)) :
-    ∫⁻ θ, ENNReal.ofReal (θ i) * ENNReal.ofReal (θ j) ∂dirichletMeasure α =
-      ENNReal.ofReal (α i * (α j + if j = i then 1 else 0) /
-        ((∑ l, α l) * (∑ l, α l + 1))) := by
-  classical
-  set c₁ : Fin (K + 1) → ℕ := fun l => (fun _ => 0) l + if l = i then 1 else 0 with hc₁
-  set c₂ : Fin (K + 1) → ℕ := fun l => c₁ l + if l = j then 1 else 0 with hc₂
-  have hprod : ∀ θ : Fin (K + 1) → ℝ,
-      ∏ l, ENNReal.ofReal (θ l) ^ c₂ l = ENNReal.ofReal (θ i) * ENNReal.ofReal (θ j) := by
-    intro θ
-    simp only [hc₂, hc₁, zero_add, pow_add, Finset.prod_mul_distrib]
-    simp [pow_ite, Finset.prod_ite_eq']
-  have hfun : (fun θ : Fin (K + 1) → ℝ => ENNReal.ofReal (θ i) * ENNReal.ofReal (θ j)) =
-      fun θ => ∏ l, ENNReal.ofReal (θ l) ^ c₂ l := funext fun θ => (hprod θ).symm
-  rw [hfun, lintegral_prod_pow_dirichletMeasure hα c₂, hc₂,
-    dirichletMarginal_add_indicator hα, hc₁, dirichletMarginal_add_indicator hα,
-    dirichletMarginal_zero hα]
-  have hA : 0 < ∑ l, α l := Finset.sum_pos (fun l _ => hα l) Finset.univ_nonempty
-  congr 1
-  simp only [Nat.cast_zero, add_zero, Finset.sum_const_zero, Nat.cast_ite, Nat.cast_one, zero_add,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  field_simp
-
-/-- **The Dirichlet posterior of the add-λ estimate and its moments.** Let $T = K + 1$ species have
-counts $m_1, \dots, m_T$ in a sample, with $n = \sum_i m_i$ and $q = \sum_i m_i^2$, and let
-$\lambda > 0$. Let the prior on the species proportions be the symmetric Dirichlet distribution
+/-- **The Dirichlet posterior behind the add-λ estimates and its moments.** Let $T = K + 1$
+species have counts $m_1, \dots, m_T$ in a sample, with $n = \sum_i m_i$ and $q = \sum_i m_i^2$, and
+let $\lambda > 0$. Let the prior on the species proportions be the symmetric Dirichlet distribution
 $\mathrm{Dir}(\lambda, \dots, \lambda)$, a probability measure on $\mathbb R^T$ concentrated on the
 proportions $p_i > 0$ with $\sum_i p_i = 1$, whose density is proportional to
 $\prod_i p_i^{\lambda - 1}$ there. Let the posterior be the prior weighted by the likelihood
-$\prod_i \max(p_i, 0)^{m_i}$ of the counts and normalized to total mass $1$. Then:
-
-- the posterior is the Dirichlet distribution with parameters $m_i + \lambda$;
-- under it, for all species $i$, $j \ne i$ and $k$,
+$\prod_i \max(p_i, 0)^{m_i}$ of the counts and normalized to total mass $1$. Then the posterior is
+the Dirichlet distribution with parameters $m_i + \lambda$, and under it, for all species $i$,
+$j \ne i$ and $k$,
 
 $$\mathbb E(p_i) = \frac{m_i + \lambda}{T\lambda + n}, \qquad
   \mathbb E(p_i p_j) = \frac{(m_i + \lambda)(m_j + \lambda)}{(T\lambda + n + 1)(T\lambda + n)},
   \qquad
-  \mathbb E(p_k^2) = \frac{(m_k + \lambda + 1)(m_k + \lambda)}{(T\lambda + n + 1)(T\lambda + n)};$$
+  \mathbb E(p_k^2) = \frac{(m_k + \lambda + 1)(m_k + \lambda)}{(T\lambda + n + 1)(T\lambda + n)},$$
 
-- and
+and
 
 $$\sum_{k=1}^T \mathbb E(p_k^2)
   = \frac{q + n(2\lambda + 1) + T(\lambda^2 + \lambda)}{(T\lambda + n + 1)(T\lambda + n)}.$$
