@@ -22,6 +22,10 @@
 - [Invertible Kronecker products](is-unit-det-finset-kron.md)
 - [Factorwise fixed matrices fix the Kronecker product](finset-kron-mul-finset-kron-of-mul-eq.md)
 
+## Row-wise tensor products
+
+- [Generic rank of row-wise tensor products of matrices](generic-rank-of-row-wise-tensor-products.md)
+
 ## Singular values and the left pseudoinverse
 
 - [Lower bound on a singular value](is-singular-lower-bound.md)
