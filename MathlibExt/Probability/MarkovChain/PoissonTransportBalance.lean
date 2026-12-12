@@ -19,7 +19,11 @@ import Mathlib.Tactic.Ring
 
 The one-site Poisson recursion gives pointwise global balance for immigration, removal, and
 first-order transport. Neither the rates nor the intensities need to be divided by a stationary
-mean, so unoccupied sites are included.
+mean, so unoccupied sites are included. If every site can reach removal at a positive rate,
+the product law is the unique stationary probability. For uniqueness, take the minimum of two
+stationary weights scaled to agree at the empty state. The minimum is stationary by conservation
+of its total flux, which is finite because it is bounded by the scaled Poisson weight. Both
+nonnegative differences vanish at the empty state, hence along every path draining there.
 -/
 
 @[expose] public section
@@ -45,9 +49,9 @@ private theorem poisson_succ (c : ℝ≥0) (n : ℕ) :
   field_simp
 
 /-- **Global balance for immigration, removal, and transport.** For a finite set of sites and a
-measure `Q` of finite total mass on natural count vectors, write `w x = Q.real {x}`. At every
-state, the sum of the
-incoming immigration, transfer, and removal fluxes equals `w x` times the total outgoing rate.
+measure `Q` on natural count vectors, require that `Q` has finite total mass. Writing
+`w x = Q.real {x}`, require at each state that the sum of incoming immigration, transfer, and
+removal fluxes equals `w x` times the total outgoing rate.
 `b` and `d` are the immigration and per-particle removal coefficients; `T i j` is the
 per-particle rate from `i` to `j`. Self-transfers `T i i` appear on both sides and cancel.
 As an equality the flux formula also applies to signed rates.
