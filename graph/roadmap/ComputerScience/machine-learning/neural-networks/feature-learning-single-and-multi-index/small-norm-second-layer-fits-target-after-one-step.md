@@ -23,6 +23,8 @@ $$
 3. **The whole target (Lemma 24).** Write $f^*(x) = \sum_{k \le p} \langle T_k, x^{\otimes k} \rangle$ with $T_k$ supported on $S^*$ and $\|T_k\|_F \lesssim r^{(p-k)/4}$ (Lemma 35), and sum: $h = \sum_k h_{T_k}$ fits $f^*$ on the sample to mean squared error $\lesssim 1/n$, with $\mathbb{E}[h^2] \lesssim r^p \kappa^{2p} \iota^{3p}$ and $\sup |h| \lesssim r^p \kappa^{2p} \iota^{6p}$.
 4. **Finite width.** Take $a^*_j = \frac{1}{m} h(a_j, w_j, b_j)$. The network $f_{\theta^*}$ is an average of independent copies over the symmetric pairs of neurons, so Bernstein's inequality bounds its deviation from the infinite-width network by $\sqrt{r^p \kappa^{2p} \iota^{6p+1} / m}$ at each sample point, and a second Bernstein bound gives $\|a^*\|_2^2 \lesssim r^p \kappa^{2p} \iota^{6p} / m$.
 
+The source's Lemma 23 takes $\eta_1 = \sqrt{d / (C^2 \iota^3)}$, while Corollary 24 and Lemma 25 take $\eta_1 = \sqrt{d / \iota^3}$. With the latter choice, the truncation in step 2 needs the bound of Lemma 16 with an extra factor $\frac{1}{2}$, which, derived here, a larger constant $C_\iota$ in $\iota$ absorbs.
+
 ## Depends on
 
 - [One-step feature training of a two-layer ReLU network](one-step-feature-training-of-two-layer-relu-networks.md)
