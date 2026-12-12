@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/NegRFibonacciGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "78e201ed0a959a4d57bb9101399d2ddf7b074aa531c97a549e68efff79410621", "rationale": "Moved from WantedExt/NumberTheory/RFibonacciPolynomialWanted.lean when the generating function of the negative-order Fibonacci polynomials was proved, preserving the declaration name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/RFibonacciPolynomialWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the companion generating function by comparing coefficients using the public recurrence and initial values."}
-  ]
-}

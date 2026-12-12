@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.CannonThurstonMapHyperbolicSubgroupAMR61Problem
 /-!
 Source: M. Kapovich, Problems on boundaries of groups and Kleinian groups (collected at a 2005 AIM
 workshop), Problem 67 (M. Mitra). UnsolvedMath record UM-06200067 (`AMR-061-0067`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The map asked for is the Cannon–Thurston map, the boundary map induced by the inclusion `H → G` (the
 list's Problem 66 calls such a map a Cannon–Thurston map, and Baker–Riley §1 state Mitra's question

@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.CountableFamilyGeneratingVarietiesKourovka4Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.47 (A. Yu.
-Olshanskii). UnsolvedMath record UM-00700254 (`KOU-4.47`), dataset ulamai/UnsolvedMath v1.8.0.
+Olshanskii). UnsolvedMath record UM-00700254 (`KOU-4.47`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A countable family is a sequence `(Fᵢ)_{i ∈ ℕ}` of groups (finite families repeat a member). Laws
 are words in `FreeGroup ℕ`, and `SatisfiesLaws W G` (of the Kourovka 11.21 entry, reused here) says

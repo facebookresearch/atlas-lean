@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.RandomGraphLongPathErdosProblem900Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #900, https://www.erdosproblems.com/900 (status
-PROVED). UnsolvedMath record UM-30007077 (`EP-900`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007077 (`EP-900`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The random graph is the uniform model `G(n, ⌊c n⌋)` on `Fin n`; with high probability is probability
 tending to `1`. `f(c) > 0` for every `c > 1/2` is required: without it `f ≤ 0` near `1/2` would make

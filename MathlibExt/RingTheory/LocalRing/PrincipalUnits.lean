@@ -21,7 +21,7 @@ and the corresponding `P2M/Sol/S_IsLocalRing_*.lean` files
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -62,8 +62,9 @@ level `min (p * k) (k + e)`, and ring automorphisms preserve every level.
 
 namespace IsLocalRing
 
-/-- The subgroup of principal units of level `k`: units `u` of a local ring
-with `u - 1` in the `k`-th power of the maximal ideal. -/
+/-- **Principal units of a local ring.** Let `R` be a commutative local ring with maximal ideal `𝔪`,
+and let `k` be a natural number. The principal units of level `k` form the subgroup of `Rˣ`
+consisting of the units `u` with `u - 1 ∈ 𝔪 ^ k`. -/
 def principalUnits (R : Type*) [CommRing R] [IsLocalRing R] (k : ℕ) :
     Subgroup Rˣ where
   carrier := {u | (u : R) - 1 ∈ maximalIdeal R ^ k}

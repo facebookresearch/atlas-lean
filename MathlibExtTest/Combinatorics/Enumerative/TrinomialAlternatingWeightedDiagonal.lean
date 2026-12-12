@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingWeightedDiagonal
 import Mathlib.Algebra.Polynomial.Eval.Coeff
+import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -96,3 +97,28 @@ example : (lambdaSequence 6 : ℚ) = 12 := by
     simp [trinomialCoefficient, Polynomial.coeff_zero_eq_eval_zero]
   norm_num [unsignedWeightedSum, Finset.sum_range_succ, h₀, trinomialCoefficient_one_one] at h
   exact h.symm
+
+open PowerSeries
+
+private noncomputable def diagonalKernel (n : ℕ) (f : PowerSeries ℚ) : ℚ :=
+  coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
+    f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹))
+
+-- Probe the constant, linear and quadratic inputs; the last is exactly at the cutoff for n = 3.
+example : diagonalKernel 1 1 = 1 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 1 (by decide)]
+  norm_num [Finset.sum_range_succ, trinomialCoefficient, Polynomial.coeff_zero_eq_eval_zero]
+
+example : diagonalKernel 2 X = 2 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 2 (by decide)]
+  norm_num [Finset.sum_range_succ, coeff_X, trinomialCoefficient_one_one]
+
+example : diagonalKernel 3 (X ^ 2) = 3 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 3 (by decide)]
+  norm_num [Finset.sum_range_succ, coeff_X_pow, trinomialCoefficient, Polynomial.coeff_one,
+    Polynomial.coeff_X, Polynomial.coeff_X_pow]
+
+-- The same monomial is already beyond the cutoff at n = 2.
+example : diagonalKernel 2 (X ^ 2) = 0 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 2 (by decide)]
+  norm_num [Finset.sum_range_succ, coeff_X_pow]

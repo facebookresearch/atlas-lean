@@ -197,22 +197,61 @@ private theorem quartic {β : ℝ} {a : ℕ → ℕ} (hpos : ∀ n, 0 < a n)
         mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
     _ = (β + 1 / 3) ^ 3 * (a (n + 2) : ℝ) := by ring
 
+/-- If `0 < a n` and `|a n ^ 2 / a (n + 1) - β| ≤ 1 / 3` for all `n`, then
+`(a n ^ 2 / a (n + 1)) ^ 2 / a n ≤ (β + 1 / 3) ^ 2 / a n` for every `n`. -/
+private theorem sq_ratio_div_le {β : ℝ} {a : ℕ → ℕ} (hpos : ∀ n, 0 < a n)
+    (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3) (n : ℕ) :
+    ((a n : ℝ) ^ 2 / a (n + 1)) ^ 2 / (a n : ℝ) ≤ (β + 1 / 3) ^ 2 / (a n : ℝ) := by
+  have hsq : ((a n : ℝ) ^ 2 / a (n + 1)) ^ 2 ≤ (β + 1 / 3) ^ 2 :=
+    pow_le_pow_left₀ (ratio_nonneg hpos n) (ratio_le hratio n) 2
+  exact div_le_div_of_nonneg_right hsq (pos_real hpos n).le
+
 private theorem v_bound {β : ℝ} {a : ℕ → ℕ} (hpos : ∀ n, 0 < a n)
     (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)
     {n : ℕ} (hlarge : 8 * (β + 1 / 3) ^ 2 ≤ (a n : ℝ)) :
     ((a n : ℝ) ^ 2 / a (n + 1)) ^ 2 / (a n : ℝ) ≤ 1 / 8 := by
   have han : 0 < (a n : ℝ) := pos_real hpos n
-  have hnn := ratio_nonneg hpos n
-  have hle := ratio_le hratio n
-  have hsq : ((a n : ℝ) ^ 2 / a (n + 1)) ^ 2 ≤ (β + 1 / 3) ^ 2 :=
-    pow_le_pow_left₀ hnn hle 2
-  have hdiv : ((a n : ℝ) ^ 2 / a (n + 1)) ^ 2 / (a n : ℝ) ≤ (β + 1 / 3) ^ 2 / (a n : ℝ) := by
-    apply div_le_div_of_nonneg_right _ han.le
-    exact hsq
   have hB2 : (β + 1 / 3) ^ 2 / (a n : ℝ) ≤ 1 / 8 := by
     rw [div_le_iff₀ han]
     linarith [hlarge]
-  exact le_trans hdiv hB2
+  exact le_trans (sq_ratio_div_le hpos hratio n) hB2
+
+/-- Let `0 ≤ β`, let `0 < a m` and `|a m ^ 2 / a (m + 1) - β| ≤ 1 / 3` for all `m`, and
+assume the real series `∑ m, 1 / a m` converges to `r`. If `8 (β + 1 / 3) ^ 2 ≤ a n`, then
+`a n ^ 2 * (r - ∑_{k < n + 2} 1 / a k) ≤ (8 (β + 1 / 3) ^ 3 / 5) * ((1 / a n) * (1 / a n))`. -/
+private theorem a_sq_mul_rem_le {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos : ∀ n, 0 < a n)
+    (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)
+    (hsum : HasSum (fun n => 1 / (a n : ℝ)) r)
+    {n : ℕ} (hlarge : 8 * (β + 1 / 3) ^ 2 ≤ (a n : ℝ)) :
+    (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) ≤
+      (8 * (β + 1 / 3) ^ 3 / 5) * ((1 / (a n : ℝ)) * (1 / (a n : ℝ))) := by
+  have han : 0 < (a n : ℝ) := pos_real hpos n
+  have ha2 : 0 < (a (n + 2) : ℝ) := pos_real hpos (n + 2)
+  have hane : (a n : ℝ) ≠ 0 := ne_of_gt han
+  have htail := tail_bound hβ hpos hratio hsum hlarge (Nat.le_add_right n 2)
+  have hq := quartic hpos hratio n
+  have hsqpos : 0 < (a n : ℝ) ^ 2 := pow_pos han 2
+  have hdiv : (a n : ℝ) ^ 2 / (a (n + 2) : ℝ) ≤ (β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2 := by
+    rw [div_le_div_iff₀ ha2 hsqpos]
+    have heq : (a n : ℝ) ^ 2 * (a n : ℝ) ^ 2 = (a n : ℝ) ^ 4 := by ring
+    rw [heq]
+    exact hq
+  have hmul : (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) ≤
+      (a n : ℝ) ^ 2 * ((1 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ)) :=
+    mul_le_mul_of_nonneg_left htail (sq_nonneg _)
+  have heq1 : (a n : ℝ) ^ 2 * ((1 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ)) =
+      ((a n : ℝ) ^ 2 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) := by ring
+  rw [heq1] at hmul
+  have hle2 : ((a n : ℝ) ^ 2 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) ≤
+      ((β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2) * (8 / 5 : ℝ) :=
+    mul_le_mul_of_nonneg_right hdiv (by norm_num)
+  have heq2 : ((β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2) * (8 / 5 : ℝ) =
+      (8 * (β + 1 / 3) ^ 3 / 5) * ((1 / (a n : ℝ)) * (1 / (a n : ℝ))) := by
+    field_simp
+  calc (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ))
+        ≤ ((a n : ℝ) ^ 2 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) := hmul
+    _ ≤ ((β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2) * (8 / 5 : ℝ) := hle2
+    _ = (8 * (β + 1 / 3) ^ 3 / 5) * ((1 / (a n : ℝ)) * (1 / (a n : ℝ))) := heq2
 
 private theorem w2_bound {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos : ∀ n, 0 < a n)
     (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)
@@ -220,73 +259,29 @@ private theorem w2_bound {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos :
     {n : ℕ} (hlarge : 8 * (β + 1 / 3) ^ 2 ≤ (a n : ℝ)) :
     (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) ≤ 1 / 8 := by
   have hB := b_pos hβ
-  have hBm : (1 / 3 : ℝ) ≤ β + 1 / 3 := by linarith
   have han : 0 < (a n : ℝ) := pos_real hpos n
-  have ha2 : 0 < (a (n + 2) : ℝ) := pos_real hpos (n + 2)
-  have htail : (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) ≤
-      (1 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) :=
-    tail_bound hβ hpos hratio hsum hlarge (Nat.le_add_right n 2)
-  have hmul : (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) ≤
-      (a n : ℝ) ^ 2 * ((1 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ)) :=
-    mul_le_mul_of_nonneg_left htail (sq_nonneg _)
-  have heq : (a n : ℝ) ^ 2 * ((1 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ)) =
-      (((a n : ℝ) ^ 2) / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) := by ring
-  rw [heq] at hmul
-  have hdiv : ((a n : ℝ) ^ 2) / (a (n + 2) : ℝ) ≤ 5 / 64 := by
-    rw [div_le_iff₀ ha2]
-    have hgoal : 64 * (a n : ℝ) ^ 2 ≤ 5 * (a (n + 2) : ℝ) := by
-      have hq := quartic hpos hratio n
-      have hB3pos : 0 < (β + 1 / 3) ^ 3 := pow_pos hB 3
-      have hB3nn : 0 ≤ (β + 1 / 3) ^ 3 := hB3pos.le
-      have hcube : 64 * (β + 1 / 3) ^ 3 ≤ 5 * (a n : ℝ) ^ 2 := by
-        have h83nn : 0 ≤ 8 * (β + 1 / 3) ^ 2 := by positivity
-        have hpow := pow_le_pow_left₀ h83nn hlarge 2
-        have heq4 : (8 * (β + 1 / 3) ^ 2) ^ 2 = 64 * (β + 1 / 3) ^ 4 := by ring
-        rw [heq4] at hpow
-        have h320 : (64 : ℝ) ≤ 320 * (β + 1 / 3) := by linarith [hBm]
-        have h64B : 64 * (β + 1 / 3) ^ 3 ≤ (320 * (β + 1 / 3)) * (β + 1 / 3) ^ 3 :=
-          mul_le_mul_of_nonneg_right h320 hB3nn
-        have hB4eq : (320 * (β + 1 / 3)) * (β + 1 / 3) ^ 3 = 320 * (β + 1 / 3) ^ 4 := by ring
-        rw [hB4eq] at h64B
-        have h5 : 5 * (64 * (β + 1 / 3) ^ 4) ≤ 5 * (a n : ℝ) ^ 2 :=
-          mul_le_mul_of_nonneg_left hpow (by norm_num)
-        calc 64 * (β + 1 / 3) ^ 3 ≤ 320 * (β + 1 / 3) ^ 4 := h64B
-          _ = 5 * (64 * (β + 1 / 3) ^ 4) := by ring
-          _ ≤ 5 * (a n : ℝ) ^ 2 := h5
-      have h4 : 64 * (β + 1 / 3) ^ 3 * (a n : ℝ) ^ 2 ≤ 5 * (a n : ℝ) ^ 4 := by
-        have h := mul_le_mul_of_nonneg_right hcube (sq_nonneg ((a n : ℝ)))
-        calc 64 * (β + 1 / 3) ^ 3 * (a n : ℝ) ^ 2
-            = (64 * (β + 1 / 3) ^ 3) * (a n : ℝ) ^ 2 := by ring
-          _ ≤ (5 * (a n : ℝ) ^ 2) * (a n : ℝ) ^ 2 := h
-          _ = 5 * (a n : ℝ) ^ 4 := by ring
-      have h5 : 5 * (a n : ℝ) ^ 4 ≤ 5 * ((β + 1 / 3) ^ 3 * (a (n + 2) : ℝ)) :=
-        mul_le_mul_of_nonneg_left hq (by norm_num)
-      have h6 : (64 * (a n : ℝ) ^ 2) * ((β + 1 / 3) ^ 3) ≤
-          (5 * (a (n + 2) : ℝ)) * ((β + 1 / 3) ^ 3) := by
-        calc (64 * (a n : ℝ) ^ 2) * ((β + 1 / 3) ^ 3)
-            = 64 * (β + 1 / 3) ^ 3 * (a n : ℝ) ^ 2 := by ring
-          _ ≤ 5 * (a n : ℝ) ^ 4 := h4
-          _ ≤ 5 * ((β + 1 / 3) ^ 3 * (a (n + 2) : ℝ)) := h5
-          _ = (5 * (a (n + 2) : ℝ)) * ((β + 1 / 3) ^ 3) := by ring
-      exact le_of_mul_le_mul_right h6 hB3pos
-    linarith [hgoal]
+  have hsq : (8 * (β + 1 / 3) ^ 2) ^ 2 ≤ (a n : ℝ) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) hlarge 2
+  have hB5 : (β + 1 / 3) ^ 3 * 1 ≤ (β + 1 / 3) ^ 3 * (5 * (β + 1 / 3)) :=
+    mul_le_mul_of_nonneg_left (by linarith) (pow_pos hB 3).le
   calc (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ))
-      ≤ (((a n : ℝ) ^ 2) / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) := hmul
-    _ ≤ (5 / 64) * (8 / 5) := mul_le_mul_of_nonneg_right hdiv (by norm_num)
-    _ = 1 / 8 := by norm_num
+      ≤ (8 * (β + 1 / 3) ^ 3 / 5) * ((1 / (a n : ℝ)) * (1 / (a n : ℝ))) :=
+        a_sq_mul_rem_le hβ hpos hratio hsum hlarge
+    _ = (8 * (β + 1 / 3) ^ 3 / 5) / (a n : ℝ) ^ 2 := by ring
+    _ ≤ 1 / 8 := by
+        rw [div_le_iff₀ (pow_pos han 2)]
+        linarith [hsq, hB5]
 
-private theorem approx_abs {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos : ∀ n, 0 < a n)
-    (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)
-    (hsum : HasSum (fun n => 1 / (a n : ℝ)) r)
-    {n : ℕ} (hlarge : 8 * (β + 1 / 3) ^ 2 ≤ (a n : ℝ)) :
-    |(r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ + β - (a n : ℝ)| ≤ 11 / 24 := by
+private theorem D_eq {r : ℝ} {a : ℕ → ℕ} (hpos : ∀ n, 0 < a n)
+    (hsum : HasSum (fun n => 1 / (a n : ℝ)) r) (n : ℕ) :
+    (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ - (a n : ℝ) +
+        (a n : ℝ) ^ 2 / (a (n + 1) : ℝ) =
+      ((a n : ℝ) * ((a n : ℝ) / (a (n + 1) : ℝ)) ^ 2 -
+        (a n : ℝ) * (1 - (a n : ℝ) / (a (n + 1) : ℝ)) *
+          ((a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)))) /
+        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) := by
   have han : 0 < (a n : ℝ) := pos_real hpos n
-  have ha1 : 0 < (a (n + 1) : ℝ) := pos_real hpos (n + 1)
-  have hane : (a n : ℝ) ≠ 0 := ne_of_gt han
-  have ha1ne : (a (n + 1) : ℝ) ≠ 0 := ne_of_gt ha1
-  have hx : 0 < (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ)) := rem_pos hpos hsum n
   have hx1 : 0 < (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := rem_pos hpos hsum (n + 1)
-  have hx2 : 0 < (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) := rem_pos hpos hsum (n + 2)
   have hadd : (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ)) =
       1 / (a n : ℝ) + (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := rem_add n
   have hadd1 : (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) =
@@ -312,35 +307,55 @@ private theorem approx_abs {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos
   have hinv : (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ =
       (a n : ℝ) / (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) := by
     rw [hxn, inv_div]
+  rw [eq_div_iff hU1ne]
+  have hD1 : ((r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ - (a n : ℝ) +
+        (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
+        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) =
+      (a n : ℝ) - ((a n : ℝ) - (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
+        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) := by
+    rw [hinv]
+    field_simp
+    ring
+  have hD2 : (a n : ℝ) - ((a n : ℝ) - (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
+        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) =
+      (a n : ℝ) * ((a n : ℝ) / (a (n + 1) : ℝ)) ^ 2 -
+        (a n : ℝ) * (1 - (a n : ℝ) / (a (n + 1) : ℝ)) *
+          ((a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ))) := by
+    rw [hc, hU]
+    ring
+  rw [hD1]
+  exact hD2
+
+private theorem approx_abs {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos : ∀ n, 0 < a n)
+    (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)
+    (hsum : HasSum (fun n => 1 / (a n : ℝ)) r)
+    {n : ℕ} (hlarge : 8 * (β + 1 / 3) ^ 2 ≤ (a n : ℝ)) :
+    |(r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ + β - (a n : ℝ)| ≤ 11 / 24 := by
+  have han : 0 < (a n : ℝ) := pos_real hpos n
+  have ha1 : 0 < (a (n + 1) : ℝ) := pos_real hpos (n + 1)
+  have hane : (a n : ℝ) ≠ 0 := ne_of_gt han
+  have ha1ne : (a (n + 1) : ℝ) ≠ 0 := ne_of_gt ha1
+  have hx : 0 < (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ)) := rem_pos hpos hsum n
+  have hx1 : 0 < (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := rem_pos hpos hsum (n + 1)
+  have hx2 : 0 < (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) := rem_pos hpos hsum (n + 2)
   have hstep := geom_step hβ hpos hratio hlarge (le_rfl : (a n : ℝ) ≤ (a n : ℝ))
   have hlt : (a n : ℝ) < (a (n + 1) : ℝ) := by linarith [hstep, han]
   have hv1 : (a n : ℝ) / (a (n + 1) : ℝ) < 1 := (div_lt_one ha1).mpr hlt
   have hvnn : 0 ≤ (a n : ℝ) / (a (n + 1) : ℝ) := div_nonneg han.le ha1.le
   have hwpos : 0 ≤ (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) :=
     mul_nonneg han.le hx2.le
+  have h1U : (1 : ℝ) ≤ 1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := by
+    have hnn : 0 ≤ (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) :=
+      mul_nonneg han.le hx1.le
+    linarith
   have hD : ((r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ - (a n : ℝ) +
         (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
         (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) =
       (a n : ℝ) * ((a n : ℝ) / (a (n + 1) : ℝ)) ^ 2 -
         (a n : ℝ) * (1 - (a n : ℝ) / (a (n + 1) : ℝ)) *
           ((a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ))) := by
-    have hD1 : ((r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ - (a n : ℝ) +
-          (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
-          (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) =
-        (a n : ℝ) - ((a n : ℝ) - (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
-          (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) := by
-      rw [hinv]
-      field_simp
-      ring
-    have hD2 : (a n : ℝ) - ((a n : ℝ) - (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
-          (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) =
-        (a n : ℝ) * ((a n : ℝ) / (a (n + 1) : ℝ)) ^ 2 -
-          (a n : ℝ) * (1 - (a n : ℝ) / (a (n + 1) : ℝ)) *
-            ((a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ))) := by
-      rw [hc, hU]
-      ring
-    rw [hD1]
-    exact hD2
+    rw [D_eq hpos hsum n]
+    exact div_mul_cancel₀ _ (by linarith [h1U])
   have hanv2 : (a n : ℝ) * ((a n : ℝ) / (a (n + 1) : ℝ)) ^ 2 =
       ((a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) ^ 2 / (a n : ℝ) := by
     field_simp
@@ -353,10 +368,6 @@ private theorem approx_abs {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos
       1 / 8 := by
     rw [hanw]
     exact w2_bound hβ hpos hratio hsum hlarge
-  have h1U : (1 : ℝ) ≤ 1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := by
-    have hnn : 0 ≤ (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) :=
-      mul_nonneg han.le hx1.le
-    linarith
   have hupper : (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ - (a n : ℝ) +
       (a n : ℝ) ^ 2 / (a (n + 1) : ℝ) ≤ 1 / 8 := by
     have hnn : 0 ≤ (a n : ℝ) * (1 - (a n : ℝ) / (a (n + 1) : ℝ)) *
@@ -534,14 +545,9 @@ private theorem tendsto_c_sq_div_a {β r : ℝ} {a : ℕ → ℕ} (hpos : ∀ n,
   · intro n
     exact div_nonneg (sq_nonneg _) (pos_real hpos n).le
   · intro n
-    have han : 0 < (a n : ℝ) := pos_real hpos n
-    have hnn := ratio_nonneg hpos n
-    have hle := ratio_le hratio n
-    have hsq : ((a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) ^ 2 ≤ (β + 1 / 3) ^ 2 :=
-      pow_le_pow_left₀ hnn hle 2
     have heq : (β + 1 / 3) ^ 2 * (1 / (a n : ℝ)) = (β + 1 / 3) ^ 2 / (a n : ℝ) := by ring
     rw [heq]
-    exact div_le_div_of_nonneg_right hsq han.le
+    exact sq_ratio_div_le hpos hratio n
 
 private theorem tendsto_a_sq_mul_rem {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos : ∀ n, 0 < a n)
     (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)
@@ -565,33 +571,7 @@ private theorem tendsto_a_sq_mul_rem {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤
     exact mul_nonneg (sq_nonneg _) (rem_pos hpos hsum (n + 2)).le
   · have hev := eventually_hlarge (β := β) hpos hsum
     filter_upwards [hev] with n hn
-    have han : 0 < (a n : ℝ) := pos_real hpos n
-    have ha2 : 0 < (a (n + 2) : ℝ) := pos_real hpos (n + 2)
-    have hane : (a n : ℝ) ≠ 0 := ne_of_gt han
-    have htail := tail_bound hβ hpos hratio hsum hn (Nat.le_add_right n 2)
-    have hq := quartic hpos hratio n
-    have hsqpos : 0 < (a n : ℝ) ^ 2 := pow_pos han 2
-    have hdiv : (a n : ℝ) ^ 2 / (a (n + 2) : ℝ) ≤ (β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2 := by
-      rw [div_le_div_iff₀ ha2 hsqpos]
-      have heq : (a n : ℝ) ^ 2 * (a n : ℝ) ^ 2 = (a n : ℝ) ^ 4 := by ring
-      rw [heq]
-      exact hq
-    have hmul : (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) ≤
-        (a n : ℝ) ^ 2 * ((1 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ)) :=
-      mul_le_mul_of_nonneg_left htail (sq_nonneg _)
-    have heq1 : (a n : ℝ) ^ 2 * ((1 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ)) =
-        ((a n : ℝ) ^ 2 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) := by ring
-    rw [heq1] at hmul
-    have hle2 : ((a n : ℝ) ^ 2 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) ≤
-        ((β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2) * (8 / 5 : ℝ) :=
-      mul_le_mul_of_nonneg_right hdiv (by norm_num)
-    have heq2 : ((β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2) * (8 / 5 : ℝ) =
-        (8 * (β + 1 / 3) ^ 3 / 5) * ((1 / (a n : ℝ)) * (1 / (a n : ℝ))) := by
-      field_simp
-    calc (a n : ℝ) ^ 2 * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ))
-          ≤ ((a n : ℝ) ^ 2 / (a (n + 2) : ℝ)) * (8 / 5 : ℝ) := hmul
-      _ ≤ ((β + 1 / 3) ^ 3 / (a n : ℝ) ^ 2) * (8 / 5 : ℝ) := hle2
-      _ = (8 * (β + 1 / 3) ^ 3 / 5) * ((1 / (a n : ℝ)) * (1 / (a n : ℝ))) := heq2
+    exact a_sq_mul_rem_le hβ hpos hratio hsum hn
 
 private theorem tendsto_U {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos : ∀ n, 0 < a n)
     (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)
@@ -636,60 +616,6 @@ private theorem tendsto_U {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos 
       (fun n => (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) :=
     Filter.Eventually.of_forall (fun n => (hadd_eq n).symm)
   exact Tendsto.congr' hev2 hadd_lim
-
-private theorem D_eq {r : ℝ} {a : ℕ → ℕ} (hpos : ∀ n, 0 < a n)
-    (hsum : HasSum (fun n => 1 / (a n : ℝ)) r) (n : ℕ) :
-    (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ - (a n : ℝ) +
-        (a n : ℝ) ^ 2 / (a (n + 1) : ℝ) =
-      ((a n : ℝ) * ((a n : ℝ) / (a (n + 1) : ℝ)) ^ 2 -
-        (a n : ℝ) * (1 - (a n : ℝ) / (a (n + 1) : ℝ)) *
-          ((a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)))) /
-        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) := by
-  have han : 0 < (a n : ℝ) := pos_real hpos n
-  have hx1 : 0 < (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := rem_pos hpos hsum (n + 1)
-  have hadd : (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ)) =
-      1 / (a n : ℝ) + (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := rem_add n
-  have hadd1 : (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) =
-      1 / (a (n + 1) : ℝ) + (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) :=
-    rem_add (n + 1)
-  have hc : (a n : ℝ) ^ 2 / (a (n + 1) : ℝ) =
-      ((a n : ℝ) / (a (n + 1) : ℝ)) * (a n : ℝ) := by ring
-  have hU : (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) =
-      (a n : ℝ) / (a (n + 1) : ℝ) +
-        (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ)) := by
-    rw [hadd1]
-    ring
-  have hU1pos : 0 < 1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) := by
-    have hnn : 0 ≤ (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) :=
-      mul_nonneg han.le hx1.le
-    linarith
-  have hU1ne : 1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ)) ≠ 0 :=
-    ne_of_gt hU1pos
-  have hxn : (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ)) =
-      (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) / (a n : ℝ) := by
-    rw [hadd]
-    field_simp
-  have hinv : (r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ =
-      (a n : ℝ) / (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) := by
-    rw [hxn, inv_div]
-  rw [eq_div_iff hU1ne]
-  have hD1 : ((r - ∑ k ∈ Finset.range n, 1 / (a k : ℝ))⁻¹ - (a n : ℝ) +
-        (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
-        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) =
-      (a n : ℝ) - ((a n : ℝ) - (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
-        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) := by
-    rw [hinv]
-    field_simp
-    ring
-  have hD2 : (a n : ℝ) - ((a n : ℝ) - (a n : ℝ) ^ 2 / (a (n + 1) : ℝ)) *
-        (1 + (a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 1), 1 / (a k : ℝ))) =
-      (a n : ℝ) * ((a n : ℝ) / (a (n + 1) : ℝ)) ^ 2 -
-        (a n : ℝ) * (1 - (a n : ℝ) / (a (n + 1) : ℝ)) *
-          ((a n : ℝ) * (r - ∑ k ∈ Finset.range (n + 2), 1 / (a k : ℝ))) := by
-    rw [hc, hU]
-    ring
-  rw [hD1]
-  exact hD2
 
 private theorem tendsto_D0 {β r : ℝ} {a : ℕ → ℕ} (hβ : 0 ≤ β) (hpos : ∀ n, 0 < a n)
     (hratio : ∀ n, |(a n : ℝ) ^ 2 / a (n + 1) - β| ≤ 1 / 3)

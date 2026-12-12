@@ -16,7 +16,7 @@ import Mathlib.Data.Nat.ModEq
 import Mathlib.Order.Fin.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.TFAE
-import MathlibExt.Combinatorics.EuclideanChainLength
+public import MathlibExt.Combinatorics.EuclideanChainLength
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.List.TFAE
@@ -33,14 +33,18 @@ successive differences are positive and nondecreasing.
 
 When at least one leaf is present and the positive leaf labels are proper divisors of the
 central label, with no common divisor of all the prescribed labels except one, a reversed
-Euclidean chain gives the unique path length and smooth labeling.
+Euclidean chain gives the unique path length and smooth labeling. For any smooth
+structure on a nonempty path, the path length is one less than the chain length
+starting from the leaf sum and the centre label.
 
 ## References
 
 * Alexander Diaz-Lopez, Brian Ha, Pamela E. Harris, Jonathan Rogers, Theo Koss, and Dorian Smith,
   *Arithmetical Structures on Coconut Trees*, INTEGERS **25** (2025), Article A82, pp. 1–23,
-  Definitions 1–3, Lemmas 1–3, and Propositions 7 (pp. 19–20) and 8. The smoothness
-  characterization is Lemma 2; the chain construction is Proposition 7.
+  Definitions 1–3, Lemmas 1–3, Propositions 7 (pp. 19–20) and 8, and
+  Corollaries 6 (p. 20) and 7 (p. 21).
+  The smoothness characterization is Lemma 2; the chain construction and path length formula
+  are Proposition 7 and Corollary 6, respectively.
 * K. Archer, A. C. Bishop, A. Diaz-Lopez, L. D. García Puente, D. Glass, and J. Louwsma,
   *Arithmetical structures on bidents*, Discrete Mathematics **343**, no. 7 (2020),
   Article 111850, Lemma 2.1, credited for the path monotonicity argument in Lemma 1 above.
@@ -258,15 +262,22 @@ private theorem levelSum_lt_succ {p s : ℕ} {d r : Fin p ⊕ Fin s → ℕ}
     change levelSum r (k + 1) < levelSum r (k + 2)
     omega
 
+/-- For a smooth arithmetical structure $(d, r)$ on $CT(n + 1, s)$ with central vertex $v_{n+1}$
+and leaves $\ell_1, \dots, \ell_s$, we have $d(v_{n+1}) r(v_{n+1}) = q + \sum_j r(\ell_j)$ for some
+$q < r(v_{n+1})$. -/
+private theorem center_equation {n s : ℕ} {d r : Fin (n + 1) ⊕ Fin s → ℕ}
+    (h : IsSmoothCoconut (n + 1) s d r) :
+    ∃ q < r (.inl (Fin.last n)),
+      d (.inl (Fin.last n)) * r (.inl (Fin.last n)) = q + ∑ j, r (.inr j) := by
+  have hc : levelSum r (n + 1) = r (.inl (Fin.last n)) := levelSum_path r (Fin.last n)
+  refine ⟨levelSum r n, hc ▸ levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n), ?_⟩
+  simpa only [Fin.val_last, hc, levelSum_leaves] using path_equation h.1 (Fin.last n)
+
 -- The centre's equation forces a positive leaf sum, even for a one-vertex path.
 private theorem leafSum_pos {n s : ℕ} {d r : Fin (n + 1) ⊕ Fin s → ℕ}
     (h : IsSmoothCoconut (n + 1) s d r) : 0 < ∑ j, r (.inr j) := by
-  have heq := path_equation h.1 (Fin.last n)
-  have hbound := Nat.mul_le_mul_right (levelSum r (n + 1)) (h.1.1 (.inl (Fin.last n)))
-  simp only [Fin.val_last] at heq
-  rw [← levelSum_leaves r]
-  change 0 < levelSum r (n + 2)
-  have hlt := levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n)
+  obtain ⟨q, hq, heq⟩ := center_equation h
+  have hbound := Nat.mul_le_mul_right (r (.inl (Fin.last n))) (h.1.1 (.inl (Fin.last n)))
   omega
 
 private theorem sum_neighbors_leaf {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (hp : 0 < p) (j : Fin s) :
@@ -432,12 +443,7 @@ public theorem IsSmoothCoconut.one_lt_center_iff {p s : ℕ} (hp : 0 < p)
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hp)
   let c : Fin (n + 1) ⊕ Fin s := .inl (Fin.last n)
   change 1 < d c ↔ r c < ∑ j, r (.inr j)
-  have hc : levelSum r (n + 1) = r c := levelSum_path r (Fin.last n)
-  have hprev := levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n)
-  rw [hc] at hprev
-  have heq := path_equation h.1 (Fin.last n)
-  simp only [Fin.val_last, hc, levelSum_leaves] at heq
-  change d c * r c = _ at heq
+  obtain ⟨q, hprev, heq⟩ : ∃ q < r c, d c * r c = q + ∑ j, r (.inr j) := center_equation h
   constructor
   · intro hd
     have hmul := Nat.mul_le_mul_right (r c) (show 2 ≤ d c from hd)
@@ -468,12 +474,7 @@ public theorem IsSmoothCoconut.center_le_one_of_two {p : ℕ} (hp : 0 < p)
     have h₀ := hleaf 0
     have h₁ := hleaf 1
     omega
-  have hc : levelSum r (n + 1) = r c := levelSum_path r (Fin.last n)
-  have hprev := levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n)
-  rw [hc] at hprev
-  have heq := path_equation h.1 (Fin.last n)
-  simp only [Fin.val_last, hc, levelSum_leaves] at heq
-  change d c * r c = _ at heq
+  obtain ⟨q, hprev, heq⟩ : ∃ q < r c, d c * r c = q + ∑ j, r (.inr j) := center_equation h
   have hmul : d c * r c < 2 * r c := by omega
   exact Nat.le_of_lt_succ ((Nat.mul_lt_mul_right (h.1.2.1 c)).mp hmul)
 
@@ -567,8 +568,20 @@ private theorem reverse_levelSum_eq_coconutChain {p s : ℕ} (hp : 0 < p)
 
 -- The last path vertex in the reversed chain is positive, and the next entry is zero.
 open IsSmoothCoconut in
-private theorem path_length_eq_chainLength_sub_one {p s : ℕ} (hp : 0 < p)
-    {d r : Fin p ⊕ Fin s → ℕ} (h : IsSmoothCoconut p s d r) :
+/-- **Path length of a smooth arithmetical structure on a coconut tree.** Let $F$ be the
+Euclidean chain function, let $p \ge 1$, and let $(d, r)$ be a smooth arithmetical structure on
+the coconut tree $\mathrm{CT}(p, s)$, with path vertices $v_1, \dots, v_p$ and leaves
+$v_{\ell_1}, \dots, v_{\ell_s}$. Then $p = F(r(v_{\ell_1}) + \dots + r(v_{\ell_s}), r(v_p)) - 1$.
+
+The source states this for the smooth arithmetical structure that Proposition 7 constructs from
+labels $a_1, \dots, a_s$ and $c$; every smooth arithmetical structure is the one constructed from
+its own labels $a_j = r(v_{\ell_j})$ and $c = r(v_p)$.
+
+Source: Diaz-Lopez, Ha, Harris, Rogers, Koss and Smith, *Arithmetical
+Structures on Coconut Trees*, INTEGERS 25 (2025), Article A82, Corollary 6
+(`integers-2025-A82-cor-6`). -/
+public theorem IsSmoothCoconut.eq_euclideanChainLength_sub_one {p s : ℕ}
+    (hp : 0 < p) {d r : Fin p ⊕ Fin s → ℕ} (h : IsSmoothCoconut p s d r) :
     p = euclideanChainLength (∑ j, r (.inr j)) (r (.inl ⟨p - 1, by omega⟩)) - 1 := by
   let x := ∑ j, r (.inr j)
   let y := r (.inl ⟨p - 1, by omega⟩)
@@ -708,7 +721,7 @@ public theorem existsUnique_isSmoothCoconut {s : ℕ} (hs : 1 ≤ s) {c : ℕ}
       exact (hanti (show k + 1 ≤ p - (i.val + 1) by dsimp [k]; omega)).trans_lt
         (hlt_step k ((hfpos k).2 hk))
     · rintro q ⟨hq, d, r, h, hleaf, hcenter⟩
-      simpa only [hleaf, hcenter] using path_length_eq_chainLength_sub_one hq h
+      simpa only [hleaf, hcenter] using h.eq_euclideanChainLength_sub_one hq
   · intro q hq d r d' r' h hleaf hcenter h' hleaf' hcenter'
     have hrr' : r = r' := by
       funext v

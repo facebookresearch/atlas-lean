@@ -197,6 +197,14 @@ private theorem cos_vertex_angle_of_tangent_contacts (ρ : Orientation ℝ V (Fi
   rw [← ha, ← InnerProductGeometry.inner_eq_cos_angle_of_norm_eq_one hu hv]
   exact hi
 
+omit [Fact (Module.finrank ℝ V = 2)] in
+private theorem sphere_not_collinear_of_mem_distinct {s : Sphere P} {a b c : P}
+    (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    ¬ Collinear ℝ ({a, b, c} : Set P) :=
+  affineIndependent_iff_not_collinear_set.mp
+    ((cospherical_iff_exists_sphere.mpr ⟨s, Set.Subset.rfl⟩).affineIndependent_of_mem_of_ne
+      ha hb hc hab hac hbc)
+
 private theorem cos_opposite_angles_sum_zero
     [Oriented ℝ V (Fin 2)] {a b c d : P} (s : Sphere P)
     (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s) (hd : d ∈ s)
@@ -212,16 +220,8 @@ private theorem cos_opposite_angles_sum_zero
       · exact hc
       · exact ha
       · exact hd⟩
-  have hnc : ¬ Collinear ℝ ({b, a, d} : Set P) := by
-    apply affineIndependent_iff_not_collinear_set.mp
-    apply Cospherical.affineIndependent_of_ne _ hba hbd hda.symm
-    exact cospherical_iff_exists_sphere.mpr ⟨s, by
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact hb
-      · exact ha
-      · exact hd⟩
+  have hnc : ¬ Collinear ℝ ({b, a, d} : Set P) :=
+    sphere_not_collinear_of_mem_distinct hb ha hd hba hbd hda.symm
   have han : a ∉ line[ℝ, b, d] := by
     intro hh
     exact hnc (collinear_triple_of_mem_affineSpan_pair
@@ -430,14 +430,6 @@ private theorem fuss_of_contact_coordinates (ρ : Orientation ℝ V (Fin 2))
       real_inner_smul_right, real_inner_smul_right, horth, hselfn, mul_zero, sub_zero, mul_one]
   rw [hs2, hd2]
   exact fuss_algebra ha' hb' hr hprod hx hy
-
-omit [Fact (Module.finrank ℝ V = 2)] in
-private theorem sphere_not_collinear_of_mem_distinct {s : Sphere P} {a b c : P}
-    (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    ¬ Collinear ℝ ({a, b, c} : Set P) :=
-  affineIndependent_iff_not_collinear_set.mp
-    ((cospherical_iff_exists_sphere.mpr ⟨s, Set.Subset.rfl⟩).affineIndependent_of_mem_of_ne
-      ha hb hc hab hac hbc)
 
 /-- If four distinct vertices on an outer circle have strictly crossing diagonals and a
 positive-radius incircle tangent to the closed sides, then the distance `x` between the

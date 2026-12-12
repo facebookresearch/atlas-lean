@@ -21,11 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnectedDefs
 
 @[expose] public section
 
@@ -68,21 +64,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph is
-locally connected (every neighbourhood induces a connected graph). -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧
-    ∀ v, ((Graph i).induce ((Graph i).neighborSet v)).Connected
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on locally connected graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitLocallyConnectedDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
-
 /-- **HAMILTONIAN CIRCUIT on locally connected graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted hamiltonianCircuitLocallyConnected_mem_NP :
@@ -91,8 +72,8 @@ public theorem_wanted hamiltonianCircuitLocallyConnected_mem_NP :
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on locally connected graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Gordon, Orlovich, Potts
-and Strusevich (2011). -/
+For the underlying NP-hardness result: Gordon, Orlovich, Potts and Strusevich (2011), Theorem 8
+(NP-complete already for maximum degree at most 7). -/
 public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitLocallyConnected :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec hamiltonianCircuitLocallyConnectedDec

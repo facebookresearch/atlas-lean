@@ -43,39 +43,36 @@ def copointedOverLeft (ε : L ⟶ 𝟭 C) (B : C) : Over B ⥤ Over B where
 def copointedOverRight (a : L ⊣ R) (ε : L ⟶ 𝟭 C) (B : C) : Over B ⥤ Over B :=
   Over.post R ⋙ Over.pullback (a.homEquiv B B (ε.app B))
 
+omit [HasPullbacks C] in
+/-- In a category `C`, let `a : L ⊣ R`, `ε : L ⟶ 𝟭 C`, `B : C`, and `X Y : Over B`.
+For `f : L.obj X.left ⟶ Y.left`, the transpose of `f` composed with `R.map Y.hom`
+equals `X.hom` composed with the transpose of `ε.app B` exactly when `f` is an over-map
+from `ε.app X.left ≫ X.hom` to `Y.hom`. -/
+private lemma homEquiv_comp_hom_eq_iff (a : L ⊣ R) (ε : L ⟶ 𝟭 C) (B : C) {X Y : Over B}
+    (f : L.obj X.left ⟶ Y.left) :
+    a.homEquiv X.left Y.left f ≫ R.map Y.hom = X.hom ≫ a.homEquiv B B (ε.app B) ↔
+      f ≫ Y.hom = ε.app X.left ≫ X.hom := by
+  refine Iff.trans eq_comm
+    (Iff.trans (a.homEquiv_naturality_left_square_iff X.hom (ε.app B) f Y.hom) ?_)
+  rw [ε.naturality X.hom]
+  exact eq_comm
+
 /-- Whole original over-maps transpose through the same adjunction and supplied pullback. -/
 def copointedOverHomEquiv (a : L ⊣ R) (ε : L ⟶ 𝟭 C) (B : C)
     (X Y : Over B) :
     ((copointedOverLeft ε B).obj X ⟶ Y) ≃
       (X ⟶ (copointedOverRight a ε B).obj Y) where
   toFun f := Over.homMk
-    (pullback.lift (a.homEquiv X.left Y.left f.left) X.hom (by
-      let f₀ : L.obj X.left ⟶ Y.left := f.left
-      change a.homEquiv X.left Y.left f₀ ≫ R.map Y.hom =
-        X.hom ≫ a.homEquiv B B (ε.app B)
-      rw [← a.homEquiv_naturality_right, ← a.homEquiv_naturality_left]
-      exact congrArg (a.homEquiv X.left B)
-        ((Over.w f).trans (ε.naturality X.hom).symm)))
+    (pullback.lift (a.homEquiv X.left Y.left f.left) X.hom
+      ((homEquiv_comp_hom_eq_iff a ε B f.left).2 (Over.w f)))
     (pullback.lift_snd _ _ _)
   invFun g := Over.homMk
     ((a.homEquiv X.left Y.left).symm (g.left ≫ pullback.fst _ _)) (by
-      let t : pullback (R.map Y.hom) (a.homEquiv B B (ε.app B)) ⟶ R.obj Y.left :=
-        pullback.fst _ _
-      let b : pullback (R.map Y.hom) (a.homEquiv B B (ε.app B)) ⟶ B := pullback.snd _ _
       let g₀ : X.left ⟶ pullback (R.map Y.hom) (a.homEquiv B B (ε.app B)) := g.left
-      change (a.homEquiv X.left Y.left).symm (g₀ ≫ t) ≫ Y.hom = ε.app X.left ≫ X.hom
-      apply (a.homEquiv X.left B).injective
-      rw [a.homEquiv_naturality_right, Equiv.apply_symm_apply]
-      calc
-        (g₀ ≫ t) ≫ R.map Y.hom = g₀ ≫ b ≫ a.homEquiv B B (ε.app B) := by
-          rw [Category.assoc, show t ≫ R.map Y.hom = b ≫
-            a.homEquiv B B (ε.app B) from pullback.condition]
-        _ = X.hom ≫ a.homEquiv B B (ε.app B) := by rw [← Category.assoc, show g₀ ≫
-          b = X.hom from Over.w g]
-        _ = a.homEquiv X.left B (L.map X.hom ≫ ε.app B) :=
-          (a.homEquiv_naturality_left X.hom (ε.app B)).symm
-        _ = a.homEquiv X.left B (ε.app X.left ≫ X.hom) :=
-          congrArg (a.homEquiv X.left B) (ε.naturality X.hom))
+      refine (homEquiv_comp_hom_eq_iff a ε B
+        ((a.homEquiv X.left Y.left).symm (g₀ ≫ pullback.fst _ _))).1 ?_
+      rw [Equiv.apply_symm_apply, Category.assoc, pullback.condition, ← Category.assoc]
+      exact Over.w g =≫ a.homEquiv B B (ε.app B))
   left_inv f := by
     apply Over.OverMorphism.ext
     let f₀ : L.obj X.left ⟶ Y.left := f.left
