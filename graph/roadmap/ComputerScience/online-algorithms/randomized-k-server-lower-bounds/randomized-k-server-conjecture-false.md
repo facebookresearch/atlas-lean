@@ -9,7 +9,7 @@ Immediate from the $\Omega(\log^2 k)$ lower bound on $(k+1)$-point metrics, sinc
 ## Depends on
 
 - [The randomized k-server conjecture](../randomized-k-server-by-mirror-descent/randomized-k-server-conjecture.md)
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 - [Hierarchically separated trees](../metrical-task-systems-and-hst-embeddings/hierarchically-separated-tree.md)
 
 ## Proof depends on

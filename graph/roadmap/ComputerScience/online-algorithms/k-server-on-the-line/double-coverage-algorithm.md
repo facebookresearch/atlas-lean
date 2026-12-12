@@ -4,7 +4,7 @@ The *Double Coverage* algorithm for $k$ servers on the line serves a request $r$
 
 ## Depends on
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 
 ## Sources
 
