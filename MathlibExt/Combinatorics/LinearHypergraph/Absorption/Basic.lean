@@ -527,7 +527,7 @@ theorem exists_perfect_matching_of_upperReg [Fintype V] {R : Finset (Finset V)}
 
 /-- **Edges between two sets are monotone.** If $G \subseteq G'$ then
 $e_G(S, T) \le e_{G'}(S, T)$. -/
-theorem eBetween_mono {G G' : Finset (Finset V)} (h : G ⊆ G') (S T : Finset V) :
+theorem eBetween_mono_graph {G G' : Finset (Finset V)} (h : G ⊆ G') (S T : Finset V) :
     eBetween G S T ≤ eBetween G' S T := by
   unfold eBetween
   apply card_le_card

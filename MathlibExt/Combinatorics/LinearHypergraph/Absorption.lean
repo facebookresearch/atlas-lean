@@ -87,6 +87,6 @@ theorem obs_7_3 : Obs73Statement := by
   · refine le_trans ?_ (hreg S T hST hS hT)
     have : nearFullGraph E s ε ∩ R' ⊆ nearFullGraph E s ε ∩ R := fun x hx =>
       mem_inter.2 ⟨(mem_inter.1 hx).1, hR'R (mem_inter.1 hx).2⟩
-    exact_mod_cast eBetween_mono this S T
+    exact_mod_cast eBetween_mono_graph this S T
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
