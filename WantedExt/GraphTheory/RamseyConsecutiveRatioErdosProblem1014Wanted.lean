@@ -24,7 +24,8 @@ namespace MathlibExt.GraphTheory.RamseyConsecutiveRatioErdosProblem1014Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1014, https://www.erdosproblems.com/1014 (status
-PROVED (LEAN)). UnsolvedMath record UM-00002439 (`EP-1014`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED (LEAN)). UnsolvedMath record UM-00002439 (`EP-1014`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `R(k, l)` is `MathlibExt`'s `SimpleGraph.graphRamsey k l`, the least `N` such that every graph on
 `Fin N` contains `K_k` or its complement contains `K_l` (an independent set of size `l`); graphs on

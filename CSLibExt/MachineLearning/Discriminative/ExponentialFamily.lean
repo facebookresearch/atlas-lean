@@ -83,7 +83,17 @@ noncomputable def logPartition (h : X → ℝ) (T : X → ι → ℝ) (η : ι �
 noncomputable def density (h : X → ℝ) (T : X → ι → ℝ) (η : ι → ℝ) (x : X) : ℝ :=
   h x * exp (η ⬝ᵥ T x - logPartition h T η)
 
-/-- The mean of the sufficient statistic under `density h T η`. -/
+/-- **Mean of the sufficient statistic.** Let $X$ be a finite set, $\iota$ a finite index set,
+$h : X \to \mathbb{R}$ base weights and $T : X \to \mathbb{R}^\iota$ a sufficient statistic, with
+density $p_\eta(x) = h(x) e^{\eta \cdot T(x) - A(\eta)}$, where
+$A(\eta) = \log \sum_x h(x) e^{\eta \cdot T(x)}$ is the log-partition function, with
+$\log y = \log|y|$ for $y < 0$ and $\log 0 = 0$. The mean of the sufficient statistic at
+$\eta \in \mathbb{R}^\iota$ is
+
+$$\mu(\eta) = \sum_{x \in X} p_\eta(x)\, T(x),$$
+
+for any real $h$. For $h \ge 0$ with $\sum_x h(x) > 0$, see `sum_density`. Compare
+`MathlibExt.Probability.FiniteExponentialFamily.meanParameter`. -/
 noncomputable def mean (h : X → ℝ) (T : X → ι → ℝ) (η : ι → ℝ) : ι → ℝ :=
   ∑ x, density h T η x • T x
 
@@ -110,7 +120,15 @@ omit hpos in
 theorem density_nonneg (η : ι → ℝ) (x : X) : 0 ≤ density h T η x :=
   mul_nonneg (hh x) (exp_pos _).le
 
-/-- The density is a probability distribution. -/
+/-- **The density of an exponential family sums to one.** Let $X$ be a finite set, $\iota$ a finite
+index set, $h : X \to \mathbb{R}$ base weights with $h(x) \ge 0$ for every $x$ and
+$\sum_{x} h(x) > 0$, and $T : X \to \mathbb{R}^\iota$ a sufficient statistic. Write
+$A(\eta) = \log \sum_{x} h(x) e^{\eta \cdot T(x)}$ for the log-partition function,
+$p_\eta(x) = h(x) e^{\eta \cdot T(x) - A(\eta)}$ for the density and
+$\mu(\eta) = \sum_x p_\eta(x) T(x)$ for the mean of the statistic, at $\eta \in \mathbb{R}^\iota$.
+Then for every $\eta$,
+
+$$\sum_{x \in X} p_\eta(x) = 1.$$ -/
 theorem sum_density (η : ι → ℝ) : ∑ x, density h T η x = 1 := by
   simp only [density_eq hh hpos T, ← sum_div]
   exact div_self (partition_pos hh hpos T η).ne'
@@ -158,7 +176,15 @@ theorem hasDerivAt_logPartition_line (η v : ι → ℝ) :
     HasDerivAt (fun t : ℝ => logPartition h T (η + t • v)) (v ⬝ᵥ mean h T η) 0 :=
   hasDerivAt_line_of_hasFDerivAt (hasFDerivAt_logPartition hh hpos T η) v
 
-/-- The supporting-hyperplane inequality for the log-partition function. -/
+/-- **Supporting-hyperplane inequality for the log-partition function.** Let $X$ be a finite set,
+$\iota$ a finite index set, $h : X \to \mathbb{R}$ base weights with $h(x) \ge 0$ for every $x$ and
+$\sum_{x} h(x) > 0$, and $T : X \to \mathbb{R}^\iota$ a sufficient statistic. Write
+$A(\eta) = \log \sum_{x} h(x) e^{\eta \cdot T(x)}$ for the log-partition function,
+$p_\eta(x) = h(x) e^{\eta \cdot T(x) - A(\eta)}$ for the density and
+$\mu(\eta) = \sum_x p_\eta(x) T(x)$ for the mean of the statistic, at $\eta \in \mathbb{R}^\iota$.
+Then for all $\eta, \eta' \in \mathbb{R}^\iota$,
+
+$$(\eta' - \eta) \cdot \mu(\eta) \le A(\eta') - A(\eta).$$ -/
 theorem logPartition_sub_ge (η η' : ι → ℝ) :
     (η' - η) ⬝ᵥ mean h T η ≤ logPartition h T η' - logPartition h T η := by
   have hZ := partition_pos hh hpos T η
@@ -246,7 +272,13 @@ theorem density_bernoulli_true (η : ℝ) :
   ring
 
 omit hh hpos in
-/-- For the Bernoulli family the mean is the logistic function. -/
+/-- **The Bernoulli mean is the logistic function.** Take $X = \{\text{false}, \text{true}\}$, base
+weights $h \equiv 1$, the one-dimensional sufficient statistic $T(b) = 1$ if $b$ is true and
+$T(b) = 0$ otherwise, and a natural parameter $\eta \in \mathbb{R}$, with log-partition function
+$A(\eta) = \log \sum_{b} e^{\eta T(b)}$ and density $p_\eta(b) = e^{\eta T(b) - A(\eta)}$. Then the
+mean of the sufficient statistic is the logistic function:
+
+$$\sum_{b} p_\eta(b)\, T(b) = \sigma(\eta), \qquad \sigma(\eta) = \frac{1}{1 + e^{-\eta}}.$$ -/
 theorem mean_bernoulli (η : ℝ) :
     mean (fun _ : Bool => (1 : ℝ)) (fun (b : Bool) (_ : Unit) => LogisticRegression.ind b)
       (fun _ => η) () = sigmoid η := by
@@ -329,7 +361,13 @@ theorem hasDerivAt_glmLoss_line {A A' : ℝ → ℝ} (hA : ∀ z, HasDerivAt A (
   convert hasDerivAt_line_of_hasFDerivAt (hasFDerivAt_glmLoss hA X Y θ) v using 1
   simp [dotProduct_sum, dotProduct_smul, mul_comm]
 
-/-- **Logistic regression is the Bernoulli GLM**: its risk is the GLM loss with the softplus. -/
+/-- **Logistic regression is the Bernoulli GLM.** For data $(X_k, Y_k)_{k < m}$ with features
+$X_k \in \mathbb{R}^\iota$, for a finite index set $\iota$, and Boolean labels $Y_k$, write
+$y_k = 1$ if $Y_k$ is true and $y_k = 0$ otherwise. For every weight vector
+$w \in \mathbb{R}^\iota$, the empirical risk of logistic regression,
+$R(w) = \sum_{k < m} \bigl(\log(1 + e^{w \cdot X_k}) - y_k\, w \cdot X_k\bigr)$, equals the loss
+$L_A(w) = \sum_{k < m} \bigl(A(w \cdot X_k) - y_k\, w \cdot X_k\bigr)$ of the canonical generalized
+linear model with cumulant function $A(z) = \log(1 + e^{z})$, features $X_k$ and responses $y_k$. -/
 theorem risk_eq_glmLoss (X : Fin m → ι → ℝ) (Y : Fin m → Bool) (w : ι → ℝ) :
     LogisticRegression.risk X Y w =
       glmLoss softplus X (fun k => LogisticRegression.ind (Y k)) w := by

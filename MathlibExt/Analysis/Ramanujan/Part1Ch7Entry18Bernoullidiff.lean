@@ -145,25 +145,12 @@ private lemma betaFE (r : ℂ) (hr : Complex.sin ((Real.pi : ℂ) * r) ≠ 0) :
       (((Real.pi / 2 : ℝ) : ℂ)) ^ (r - 1) *
       Complex.Gamma (1 - r) * ZMod.LFunction chapter7BetaCharacter (1 - r) := by
   have hNe : NeZero 4 := ⟨by decide⟩
-  have hrNat : ∀ n : ℕ, r ≠ -(((n : ℕ)) : ℂ) := by
-    intro n hn
-    subst hn
-    apply hr
-    have e1 : (Real.pi : ℂ) * -(((n : ℕ)) : ℂ) = (((-((n : ℝ) * Real.pi) : ℝ)) : ℂ) := by
-      push_cast; ring
-    rw [e1, ← Complex.ofReal_sin, Real.sin_neg, Real.sin_nat_mul_pi]
-    simp
   have hrNat1 : ∀ m : ℕ, (1 - r) ≠ -(((m : ℕ)) : ℂ) := by
     intro m hm
     apply hr
     have hrm : r = 1 + (((m : ℕ)) : ℂ) := by linear_combination -hm
-    rw [hrm]
-    have e2 : (Real.pi : ℂ) * (1 + (((m : ℕ)) : ℂ)) =
-        ((((m : ℝ) + 1) * Real.pi : ℝ) : ℂ) := by push_cast; ring
-    rw [e2, ← Complex.ofReal_sin]
-    have e3 : ((m : ℝ) + 1) * Real.pi = (((m + 1 : ℕ)) : ℝ) * Real.pi := by
-      push_cast; ring
-    rw [e3, Real.sin_nat_mul_pi, Complex.ofReal_zero]
+    rw [hrm, Complex.sin_eq_zero_iff]
+    exact ⟨m + 1, by push_cast; ring⟩
   have hFE := ZMod.LFunction_one_sub chapter7BetaCharacter (s := 1 - r) hrNat1 (Or.inl betaChar0)
   rw [sub_sub_cancel, show (1 - r - 1 : ℂ) = -r from by ring] at hFE
   rw [betaDft, betaDftNeg, betaLFunctionMul, betaLFunctionMul] at hFE
@@ -248,44 +235,40 @@ private lemma betaFE (r : ℂ) (hr : Complex.sin ((Real.pi : ℂ) * r) ≠ 0) :
 private lemma betaDirichletMeromorphic : MeromorphicOn chapter7DirichletBeta Set.univ :=
   fun x _ => (Differentiable.analyticAt betaDirichletEntire x).meromorphicAt
 
+/-- The function `s ↦ (π / 2) ^ s` is meromorphic on `ℂ`. -/
+private lemma cpowPiDivTwoMeromorphic :
+    MeromorphicOn (fun s : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) Set.univ := by
+  have dCpow : Differentiable ℂ (fun s : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) :=
+    Differentiable.const_cpow differentiable_id (Or.inl
+      (Complex.ofReal_ne_zero.mpr (by positivity : (Real.pi / 2 : ℝ) ≠ 0)))
+  exact fun x _ => (Differentiable.analyticAt dCpow x).meromorphicAt
+
+/-- The function `chapter7EulerStar s = 2 * Γ s * chapter7DirichletBeta s / (π / 2) ^ s` is
+meromorphic on `ℂ`. -/
+private lemma eulerStarMeromorphic : MeromorphicOn chapter7EulerStar Set.univ := by
+  change MeromorphicOn (fun s => 2 * Complex.Gamma s * chapter7DirichletBeta s /
+    ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) Set.univ
+  exact (((MeromorphicOn.const (2 : ℂ) (U := Set.univ)).mul MeromorphicOn.Gamma).mul
+    betaDirichletMeromorphic).div cpowPiDivTwoMeromorphic
+
 private lemma entry18LeftMeromorphic : MeromorphicOn chapter7Entry18Left Set.univ := by
   have hNe : NeZero 4 := ⟨by decide⟩
   have dCos : Differentiable ℂ (fun r : ℂ => Complex.cos ((Real.pi : ℂ) * r / 2)) := by
     fun_prop
   have mCos : MeromorphicOn (fun r : ℂ => Complex.cos ((Real.pi : ℂ) * r / 2)) Set.univ :=
     fun x _ => (Differentiable.analyticAt dCos x).meromorphicAt
-  have dCpow : Differentiable ℂ (fun s : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) :=
-    Differentiable.const_cpow differentiable_id (Or.inl
-      (Complex.ofReal_ne_zero.mpr (by positivity : (Real.pi / 2 : ℝ) ≠ 0)))
-  have mCpow : MeromorphicOn (fun s : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) Set.univ :=
-    fun x _ => (Differentiable.analyticAt dCpow x).meromorphicAt
-  have mEuler : MeromorphicOn chapter7EulerStar Set.univ := by
-    change MeromorphicOn (fun s => 2 * Complex.Gamma s * chapter7DirichletBeta s /
-      ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) Set.univ
-    exact (((MeromorphicOn.const (2 : ℂ) (U := Set.univ)).mul MeromorphicOn.Gamma).mul
-        betaDirichletMeromorphic).div mCpow
   have hAn : AnalyticOnNhd ℂ (fun r : ℂ => 1 - r) Set.univ := by fun_prop
   have mComp : MeromorphicOn (chapter7EulerStar ∘ (fun r : ℂ => 1 - r)) Set.univ :=
-    mEuler.comp_analyticOnNhd hAn (Set.mapsTo_univ _ _)
+    eulerStarMeromorphic.comp_analyticOnNhd hAn (Set.mapsTo_univ _ _)
   change MeromorphicOn (fun r => Complex.cos ((Real.pi : ℂ) * r / 2) * chapter7EulerStar (1 - r))
       Set.univ
   exact mCos.mul mComp
 
 private lemma entry18RightMeromorphic : MeromorphicOn chapter7Entry18Right Set.univ := by
   have hNe : NeZero 4 := ⟨by decide⟩
-  have dCpow : Differentiable ℂ (fun s : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) :=
-    Differentiable.const_cpow differentiable_id (Or.inl
-      (Complex.ofReal_ne_zero.mpr (by positivity : (Real.pi / 2 : ℝ) ≠ 0)))
-  have mCpow : MeromorphicOn (fun s : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) Set.univ :=
-    fun x _ => (Differentiable.analyticAt dCpow x).meromorphicAt
-  have mEuler : MeromorphicOn chapter7EulerStar Set.univ := by
-    change MeromorphicOn (fun s => 2 * Complex.Gamma s * chapter7DirichletBeta s /
-      ((((Real.pi / 2 : ℝ)) : ℂ)) ^ s) Set.univ
-    exact (((MeromorphicOn.const (2 : ℂ) (U := Set.univ)).mul MeromorphicOn.Gamma).mul
-      betaDirichletMeromorphic).div mCpow
   change MeromorphicOn (fun r => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ r * chapter7EulerStar r /
     Complex.Gamma r) Set.univ
-  exact (mCpow.mul mEuler).div MeromorphicOn.Gamma
+  exact (cpowPiDivTwoMeromorphic.mul eulerStarMeromorphic).div MeromorphicOn.Gamma
 
 private lemma entry18FRMeromorphic : MeromorphicOn chapter7Entry18FunctionalRight Set.univ := by
   have hNe : NeZero 4 := ⟨by decide⟩
@@ -293,13 +276,9 @@ private lemma entry18FRMeromorphic : MeromorphicOn chapter7Entry18FunctionalRigh
     fun_prop
   have mCos : MeromorphicOn (fun r : ℂ => Complex.cos ((Real.pi : ℂ) * r / 2)) Set.univ :=
     fun x _ => (Differentiable.analyticAt dCos x).meromorphicAt
-  have hc : ((((Real.pi / 2 : ℝ)) : ℂ)) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (by positivity : (Real.pi / 2 : ℝ) ≠ 0)
-  have hSub : Differentiable ℂ (fun r : ℂ => r - 1) := differentiable_id.sub_const 1
-  have dCpowS : Differentiable ℂ (fun r : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ (r - 1)) :=
-    Differentiable.const_cpow hSub (Or.inl hc)
+  have hSub : AnalyticOnNhd ℂ (fun r : ℂ => r - 1) Set.univ := by fun_prop
   have mCpowS : MeromorphicOn (fun r : ℂ => ((((Real.pi / 2 : ℝ)) : ℂ)) ^ (r - 1)) Set.univ :=
-    fun x _ => (Differentiable.analyticAt dCpowS x).meromorphicAt
+    cpowPiDivTwoMeromorphic.comp_analyticOnNhd hSub (Set.mapsTo_univ _ _)
   have hAn : AnalyticOnNhd ℂ (fun r : ℂ => 1 - r) Set.univ := by fun_prop
   have mGamma : MeromorphicOn (fun r : ℂ => Complex.Gamma (1 - r)) Set.univ :=
     MeromorphicOn.Gamma.comp_analyticOnNhd hAn (Set.mapsTo_univ _ _)
@@ -343,15 +322,10 @@ private lemma entry18LeftEqMiddle (r : ℂ) (hr : Complex.sin ((Real.pi : ℂ) *
 private lemma entry18MiddleEqRight (r : ℂ) (hr : Complex.sin ((Real.pi : ℂ) * r) ≠ 0) :
     chapter7Entry18Middle r = chapter7Entry18Right r := by
   have hNe : NeZero 4 := ⟨by decide⟩
-  have hrNat : ∀ n : ℕ, r ≠ -(((n : ℕ)) : ℂ) := by
-    intro n hn
-    subst hn
-    apply hr
-    have e1 : (Real.pi : ℂ) * -(((n : ℕ)) : ℂ) = (((-((n : ℝ) * Real.pi) : ℝ)) : ℂ) := by
-      push_cast; ring
-    rw [e1, ← Complex.ofReal_sin, Real.sin_neg, Real.sin_nat_mul_pi]
-    simp
-  have hGr : Complex.Gamma r ≠ 0 := Complex.Gamma_ne_zero hrNat
+  have hGG : Complex.Gamma r * Complex.Gamma (1 - r) ≠ 0 := by
+    rw [Complex.Gamma_mul_Gamma_one_sub]
+    exact div_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero) hr
+  have hGr : Complex.Gamma r ≠ 0 := left_ne_zero_of_mul hGG
   have hc : ((((Real.pi / 2 : ℝ)) : ℂ)) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (by positivity : (Real.pi / 2 : ℝ) ≠ 0)
   have hcr : ((((Real.pi / 2 : ℝ)) : ℂ)) ^ r ≠ 0 :=

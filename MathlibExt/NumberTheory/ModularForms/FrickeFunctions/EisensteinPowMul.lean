@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -307,70 +307,53 @@ variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex] {k : ℤ} {a b m}
 variable (hk : k + 4 * a + 6 * b = 12 * m) {F : ℍ → ℂ} (hF : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F)
 
 include hF in
-private theorem exists_div_E₄ (h : ∃ G : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G ∧
-      ∀ τ : ℍ, (F τ * Δ τ ^ m) ^ 3 = E₄ τ ^ (3 * a) * G τ) :
-    ∃ H : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) H ∧ ∀ τ : ℍ, H τ * E₄ τ ^ a = F τ * Δ τ ^ m := by
+/-- Let `F E G : ℍ → ℂ` be holomorphic, with `E τ ≠ 0` for some `τ`, and let `0 < d`. If
+`(F τ * Δ τ ^ m) ^ d = E τ ^ (d * e) * G τ` for all `τ`, then `E ^ e` divides `F * Δ ^ m`
+holomorphically: some holomorphic `H` satisfies `H τ * E τ ^ e = F τ * Δ τ ^ m` for all `τ`. -/
+private theorem exists_div_pow_of_pow_eq {E G : ℍ → ℂ} {d e : ℕ} (hd : 0 < d)
+    (hE : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) E) (hE0 : ∃ τ : ℍ, E τ ≠ 0)
+    (hG : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G)
+    (hrel : ∀ τ : ℍ, (F τ * Δ τ ^ m) ^ d = E τ ^ (d * e) * G τ) :
+    ∃ H : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) H ∧ ∀ τ : ℍ, H τ * E τ ^ e = F τ * Δ τ ^ m := by
   classical
-  obtain ⟨G, hG, hrel⟩ := h
   let P : ℍ → ℂ := fun τ => F τ * Δ τ ^ m
-  let B : ℍ → ℂ := fun τ => E₄ τ ^ a
+  let B : ℍ → ℂ := fun τ => E τ ^ e
   let c : ℕ → ℍ → ℂ := fun i => if i = 0 then -G else 0
   have hP : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) P := hF.mul (mdifferentiable_disc.pow m)
-  have hB : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) B := mdifferentiable_E₄.pow a
+  have hB : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) B := hE.pow e
   have hB0 : B ≠ 0 := by
-    obtain ⟨τ, hτ⟩ := exists_E₄_ne_zero
+    obtain ⟨τ, hτ⟩ := hE0
     intro hB0
-    exact pow_ne_zero a hτ (by simpa [B] using congrFun hB0 τ)
-  have hc : ∀ i < 3, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (c i) := by
+    exact pow_ne_zero e hτ (by simpa [B] using congrFun hB0 τ)
+  have hc : ∀ i < d, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (c i) := by
     intro i _
     by_cases hi : i = 0
     · simpa [c, hi] using hG.neg
     · have h__af := (mdifferentiable_const : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) fun _ : ℍ => (0 : ℂ))
       simp [c, hi] at h__af ⊢
       exact h__af
-  have hmonic : P ^ 3 + ∑ i ∈ Finset.range 3, c i * B ^ (3 - i) * P ^ i = 0 := by
+  have hmonic : P ^ d + ∑ i ∈ Finset.range d, c i * B ^ (d - i) * P ^ i = 0 := by
+    -- only the `i = 0` term `-G * B ^ d` of the sum survives
+    rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 hd) fun i _ hi => by simp [c, hi]]
     funext τ
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Pi.add_apply, Pi.mul_apply,
-        Pi.pow_apply,
-      Pi.zero_apply, c, P, B]
-    simp only [ite_true, show (1 : ℕ) ≠ 0 from one_ne_zero, show (2 : ℕ) ≠ 0 from two_ne_zero,
-        ite_false,
-      Pi.neg_apply, Pi.zero_apply]
-    rw [hrel τ]; ring
+    simp [c, P, B, hrel τ, ← pow_mul']
+    ring
   obtain ⟨H, hH, hHB⟩ := UpperHalfPlane.exists_mdifferentiable_div_of_monicRel hP hB hB0 hc hmonic
   exact ⟨H, hH, fun τ => by simpa [P, B] using congrFun hHB τ⟩
+
+include hF in
+private theorem exists_div_E₄ (h : ∃ G : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G ∧
+      ∀ τ : ℍ, (F τ * Δ τ ^ m) ^ 3 = E₄ τ ^ (3 * a) * G τ) :
+    ∃ H : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) H ∧ ∀ τ : ℍ, H τ * E₄ τ ^ a = F τ * Δ τ ^ m := by
+  obtain ⟨G, hG, hrel⟩ := h
+  exact exists_div_pow_of_pow_eq hF three_pos mdifferentiable_E₄ exists_E₄_ne_zero hG hrel
 
 include hF in
 private theorem exists_div_E₆ (h : ∃ G : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G ∧
       ∀ τ : ℍ, (F τ * Δ τ ^ m) ^ 2 = E₆ τ ^ (2 * b) * G τ) :
     ∃ H : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) H ∧ ∀ τ : ℍ, H τ * E₆ τ ^ b = F τ * Δ τ ^ m := by
-  classical
   obtain ⟨G, hG, hrel⟩ := h
-  let P : ℍ → ℂ := fun τ => F τ * Δ τ ^ m
-  let B : ℍ → ℂ := fun τ => E₆ τ ^ b
-  let c : ℕ → ℍ → ℂ := fun i => if i = 0 then -G else 0
-  have hP : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) P := hF.mul (mdifferentiable_disc.pow m)
-  have hB : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) B := mdifferentiable_E₆.pow b
-  have hB0 : B ≠ 0 := by
-    obtain ⟨τ, hτ⟩ := exists_E₆_ne_zero
-    intro hB0
-    exact pow_ne_zero b hτ (by simpa [B] using congrFun hB0 τ)
-  have hc : ∀ i < 2, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (c i) := by
-    intro i _
-    by_cases hi : i = 0
-    · simpa [c, hi] using hG.neg
-    · have h__af := (mdifferentiable_const : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) fun _ : ℍ => (0 : ℂ))
-      simp [c, hi] at h__af ⊢
-      exact h__af
-  have hmonic : P ^ 2 + ∑ i ∈ Finset.range 2, c i * B ^ (2 - i) * P ^ i = 0 := by
-    funext τ
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Pi.add_apply, Pi.mul_apply,
-        Pi.pow_apply,
-      Pi.zero_apply, c, P, B]
-    simp only [ite_true, show (1 : ℕ) ≠ 0 from one_ne_zero, ite_false, Pi.neg_apply, Pi.zero_apply]
-    rw [hrel τ]; ring
-  obtain ⟨H, hH, hHB⟩ := UpperHalfPlane.exists_mdifferentiable_div_of_monicRel hP hB hB0 hc hmonic
-  exact ⟨H, hH, fun τ => by simpa [P, B] using congrFun hHB τ⟩
+  exact exists_div_pow_of_pow_eq hF two_pos mdifferentiable_E₆ exists_E₆_ne_zero hG hrel
 
 include hk hF in
 private theorem backward

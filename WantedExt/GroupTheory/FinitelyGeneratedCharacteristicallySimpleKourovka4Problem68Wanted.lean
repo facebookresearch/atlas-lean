@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FinitelyGeneratedCharacteristicallySimpleKourov
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.68 (J.
-Wiegold). UnsolvedMath record UM-00700275 (`KOU-4.68`), dataset ulamai/UnsolvedMath v1.8.0.
+Wiegold). UnsolvedMath record UM-00700275 (`KOU-4.68`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Characteristically simple means non-trivial with no characteristic subgroups other than `1` and the
 whole group (Mathlib's `Subgroup.Characteristic`). A direct power of a simple group `S` is written

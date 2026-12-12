@@ -176,9 +176,14 @@ in every coordinate. -/
 def glmDomain (X : Matrix ι κ ℝ) (o : ι → ℝ) : Set (κ → ℝ) :=
   {β | ∀ i, glmPredictor X o β i ∈ F.natDomain}
 
-/-- The canonical-link log-likelihood objective with fixed dispersion `φ > 0`:
-`ℓ(β) = ∑ᵢ (yᵢ ηᵢ(β) - b (ηᵢ(β))) / φ`. For an exponential family with log-partition function `b`
-it is the log likelihood up to a `β`-free term. -/
+/-- **Log-likelihood of a canonical-link generalized linear model.** Let $(\Theta, b, \mu, V)$ be a
+canonical cumulant specification: an open convex natural-parameter domain
+$\Theta \subseteq \mathbb{R}$, a cumulant $b$ with $b' = \mu$ and $\mu' = V \ge 0$ on $\Theta$. For
+a design $X$, offset $o$, responses $y$ and dispersion $\varphi > 0$, the log-likelihood objective
+is
+
+$$\ell(\beta) = \frac1\varphi\sum_i\big(y_i\eta_i(\beta) - b(\eta_i(\beta))\big), \qquad \eta(\beta)
+= X\beta + o.$$ -/
 noncomputable def glmLogLik [Fintype ι] (φ : Dispersion) (X : Matrix ι κ ℝ) (o y : ι → ℝ)
     (β : κ → ℝ) : ℝ :=
   ∑ i, (y i * glmPredictor X o β i - F.cumulant (glmPredictor X o β i)) / (φ : ℝ)
@@ -192,7 +197,14 @@ noncomputable def glmScore [Fintype ι] (φ : Dispersion) (X : Matrix ι κ ℝ)
 def glmWeights (X : Matrix ι κ ℝ) (o : ι → ℝ) (β : κ → ℝ) : ι → ℝ :=
   fun i => F.variance (glmPredictor X o β i)
 
-/-- The Hessian `-Xᵀ W X / φ` of the log likelihood. -/
+/-- **Hessian of a canonical-link generalized linear model.** Let $(\Theta, b, \mu, V)$ be a
+canonical cumulant specification: an open convex natural-parameter domain
+$\Theta \subseteq \mathbb{R}$, a cumulant $b$ with $b' = \mu$ and $\mu' = V \ge 0$ on $\Theta$. For
+a design $X$, offset $o$ and dispersion $\varphi > 0$, the Hessian matrix is
+$-X^\top W(\beta)X/\varphi$, where $W(\beta)$ is the diagonal matrix of working weights
+$V(\eta_i(\beta))$ and $\eta(\beta) = X\beta + o$. The companion result
+`CanonicalCumulant.hasFDerivAt_glmScore` gives that on the coefficient domain it is the derivative
+of the score. -/
 noncomputable def glmHessian [Fintype ι] [DecidableEq ι] [DecidableEq κ] (φ : Dispersion)
     (X : Matrix ι κ ℝ) (o : ι → ℝ) (β : κ → ℝ) : Matrix κ κ ℝ :=
   -((φ : ℝ)⁻¹ • IRLS.weightedGram X (F.glmWeights X o β))
