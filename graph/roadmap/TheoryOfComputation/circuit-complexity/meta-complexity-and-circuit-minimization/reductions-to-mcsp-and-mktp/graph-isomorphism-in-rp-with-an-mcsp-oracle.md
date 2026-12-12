@@ -19,7 +19,7 @@ Let $f_G(\tau)=\tau(G)$, computable in time polynomial in the length of $\tau$. 
 
 ## Proof depends on
 
-- [Dense KT-random oracles invert polynomial-time functions](kt-random-oracles-invert-polynomial-time-functions.md)
+- [Dense KT-random oracles invert polynomial-time functions](dense-kt-random-oracles-invert-polynomial-time-functions.md)
 
 ## Sources
 
