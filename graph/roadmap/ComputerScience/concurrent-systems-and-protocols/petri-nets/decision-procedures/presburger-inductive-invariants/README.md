@@ -1,0 +1,25 @@
+# Presburger inductive invariants for vector addition systems
+
+Leroux's proof that a configuration of a vector addition system is not reachable from another exactly when a forward inductive invariant definable in Presburger arithmetic contains the first and not the second: the Kosaraju–Lambert–Mayr–Sacerdote–Tenney decomposition into perfect marked reachability graph sequences, the pseudo-linearity of their Parikh images, Petri sets, a dimension for sets of vectors, and the extension of Presburger separators to complete ones.
+
+- [Vector addition systems with labelled actions](labelled-vector-addition-systems.md)
+- [Marked reachability graph sequences](marked-reachability-graph-sequences.md)
+- [Characteristic system, large solution condition and loop conditions](characteristic-system-of-a-reachability-graph-sequence.md)
+- [Euler's lemma for flows on a strongly connected graph](euler-s-lemma-for-flows-on-a-strongly-connected-graph.md)
+- [The large solution condition by integer and rational solutions](large-solution-condition-by-integer-and-rational-solutions.md)
+- [Characterization of perfect marked reachability graph sequences](characterization-of-perfect-sequences.md)
+- [The Kosaraju–Lambert–Mayr–Sacerdote–Tenney decomposition](klmst-decomposition.md)
+- [Pseudo-linear sets, semi-pseudo-linear sets and Petri sets](pseudo-linear-sets.md)
+- [Interior of a finitely generated monoid](interior-of-a-finitely-generated-monoid.md)
+- [Affine images of pseudo-linear sets are pseudo-linear](affine-images-of-pseudo-linear-sets.md)
+- [Parikh images of perfect sequences are pseudo-linear](parikh-images-of-perfect-sequences-are-pseudo-linear.md)
+- [Parikh images of vector addition system languages are semi-pseudo-linear](parikh-images-of-vas-languages-are-semi-pseudo-linear.md)
+- [Reachability sets from semilinear sets are Petri sets](reachability-sets-from-semilinear-sets-are-petri-sets.md)
+- [Dimension of a set of rational vectors](dimension-of-a-set-of-rational-vectors.md)
+- [The dimension of a monoid is the rank of the vector space it generates](dimension-of-a-monoid-is-the-rank-of-its-span.md)
+- [Linearizations have the dimension of the set](linearizations-have-the-dimension-of-the-set.md)
+- [Intersection of two linear sets of integer vectors](intersection-of-two-integer-linear-sets.md)
+- [Linearizations of disjoint pseudo-linear sets meet in lower dimension](linearizations-of-disjoint-pseudo-linear-sets-meet-in-lower-dimension.md)
+- [Separators and inductive invariants of a vector addition system](separators-of-a-vector-addition-system.md)
+- [Presburger separators extend to complete Presburger separators](presburger-separators-extend-to-complete-separators.md)
+- [Non-reachability in vector addition systems has a Presburger inductive invariant](non-reachability-in-vass-has-a-presburger-inductive-invariant.md)

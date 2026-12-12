@@ -20,6 +20,7 @@ Decision procedures for Petri nets in their foundations: the monotonicity of fir
 - [Petri nets are well-structured transition systems](petri-nets-are-well-structured-transition-systems.md)
 - [Semilinear sets are the sets definable in Presburger arithmetic](semilinear-sets-are-the-presburger-definable-sets.md)
 - [Non-reachability in Petri nets has a semilinear inductive invariant](non-reachability-has-a-semilinear-inductive-invariant.md)
+- [Presburger inductive invariants for vector addition systems](presburger-inductive-invariants/README.md)
 - [Deadlock-freedom reduces to reaching a marking empty on a set of places](deadlock-freedom-reduces-to-emptying-a-set-of-places.md)
 - [Reaching a marking empty on a set of places reduces to reachability](emptying-a-set-of-places-reduces-to-reachability.md)
 - [Deadlock-freedom of Petri nets is decidable](deadlock-freedom-is-decidable.md)
