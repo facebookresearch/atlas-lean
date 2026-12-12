@@ -33,11 +33,8 @@ Suppose that two points of $V\subseteq\mathbb R$ whose difference is rational mu
 Then every Lebesgue measurable subset of $V$ has measure zero. The set $V$ itself need not be
 measurable or bounded, nor must it meet every coset.
 
-Source: posed for the selector in §4.4 as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §4.6, Exercise 4.13, p. 40, https://bass.math.uconn.edu/.
-The hint on p. 419 uses disjoint rational translates inside a bounded interval. The proof here
-instead applies Steinhaus’s theorem (also posed as Exercise 4.11, p. 40) to a Borel subset of
-equal measure. This argument works for any partial selector. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.13, p. 40, hint p. 419; §4.4; §4.6, Exercise 4.11, p. 40. -/
 theorem volume_eq_zero_of_subset_rational_selector {V B : Set ℝ}
     (hV : ∀ x ∈ V, ∀ y ∈ V, ∀ q : ℚ, x - y = q → x = y)
     (hB : B ⊆ V) (hm : NullMeasurableSet B volume) : volume B = 0 := by
@@ -59,12 +56,8 @@ set $V$ which is not Lebesgue measurable and which meets each rational coset rep
 exactly once. The covering by rational translates expresses existence of a representative; the
 difference condition gives uniqueness. No measurability hypothesis on $A$ is needed.
 
-Source: the question for measurable $A$ is posed as an exercise in Richard F. Bass, *Real
-Analysis for Graduate Students*, version 5.0, §4.6, Exercise 4.14, p. 40,
-https://bass.math.uconn.edu/. The hint on pp. 419–420 rescales to the unit interval and
-intersects $A$ with shifts of the fixed selector from §4.4. We retain its contradiction by a
-countable union of null translates, using rational shifts of both signs. Choosing the
-representatives in $A$ gives the stronger conclusion and does not need $A$ to be measurable. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.14, p. 40, hint pp. 419–420; §4.4. -/
 theorem volume_pos_iff_exists_nonmeasurable_rational_selector (A : Set ℝ) :
     0 < volume A ↔ ∃ V ⊆ A, ¬ NullMeasurableSet V volume ∧
       (∀ x ∈ V, ∀ y ∈ V, ∀ q : ℚ, x - y = q → x = y) ∧
