@@ -14,9 +14,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 open Complex MeasureTheory Set
 
-/- The Fourier transform `∫ e^{iux} χ_[a,b](x) dx` of the indicator of `[a, b]`, for `a ≤ b`. It
-follows directly from Mathlib's `integral_exp_mul_complex`. See also R. F. Bass, *Real Analysis for
-Graduate Students*, v5.0, Exercise 16.1, p. 169. -/
+/- Let $a,b,u\in\mathbb R$ with $a\le b$. With $i$ the imaginary unit, the Fourier transform at $u$
+of the indicator of $[a,b]$, with kernel $x\mapsto e^{iux}$, equals $\int_a^b e^{iux}\,dx$. This
+identity is proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0,
+Exercise 16.1, p. 169. -/
 private theorem integral_exp_indicator {a b : ℝ} (hab : a ≤ b) (u : ℝ) :
     ∫ x : ℝ, exp (u * x * I) * (Icc a b).indicator (fun _ ↦ (1 : ℂ)) x =
       ∫ x in a..b, exp (u * I * x) := by
@@ -45,7 +46,9 @@ example : ∫ x : ℝ, exp ((0 : ℝ) * x * I) * (Icc (2 : ℝ) 5).indicator (fu
   rw [integral_exp_indicator (by norm_num)]
   norm_num
 
--- The interval `[-n, n]`: the transform is `2 sin(nu) / u`.
+-- Let $i$ be the imaginary unit. For $n,u\in\mathbb R$ with $n\ge0$ and $u\ne0$, the Fourier
+-- transform at $u$ of the indicator of $[-n,n]$, with kernel $x\mapsto e^{iux}$, equals
+-- $2\sin(nu)/u$.
 example {n u : ℝ} (hn : 0 ≤ n) (hu : u ≠ 0) :
     ∫ x : ℝ, exp (u * x * I) * (Icc (-n) n).indicator (fun _ ↦ (1 : ℂ)) x =
       2 * Real.sin (n * u) / u := by
