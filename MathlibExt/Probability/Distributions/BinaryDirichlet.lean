@@ -63,7 +63,9 @@ theorem dirichletMeasure_fin_two_eq_map_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < 
   have hmap : Measurable (fun x : ℝ ↦ ![x, 1 - x]) := by
     apply measurable_pi_iff.mpr
     intro i
-    fin_cases i <;> simp <;> fun_prop
+    fin_cases i
+    · exact measurable_id
+    · exact measurable_const.sub measurable_id
   have hD (x : ℝ) : dirichletDensity ![a, b] (fun _ : Fin 1 ↦ x) /
       ENNReal.ofReal (multiBeta ![a, b]) = betaPDF a b x := by
     have hm : multiBeta ![a, b] = beta a b := by
@@ -117,7 +119,8 @@ theorem gammaPDFReal_mass_fraction {a b r z u : ℝ} (ha : 0 < a) (hb : 0 < b) (
     congr 1
     ring
   simp only [gammaPDFReal, betaPDFReal, beta, ite_eq_left (mul_nonneg hz.le hu.1.le),
-    ite_eq_left (mul_nonneg hz.le hv.le), ite_eq_left hz.le, ite_eq_left ⟨hu.1, hu.2⟩,
+    ite_eq_left (mul_nonneg hz.le hv.le), ite_eq_left hz.le,
+    ite_eq_left (show 0 < u ∧ u < 1 from hu),
     Real.mul_rpow hz.le hu.1.le, Real.mul_rpow hz.le hv.le, Real.rpow_add hr a b, hp, he]
   field_simp [(Real.Gamma_pos_of_pos ha).ne', (Real.Gamma_pos_of_pos hb).ne',
     (Real.Gamma_pos_of_pos (add_pos ha hb)).ne']

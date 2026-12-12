@@ -24,3 +24,9 @@ example : eve (fun _ _ v ↦ if v < 1 / 3 then 0 else 1) 2 ≤ 1 / 3 := by
 
 example : (betaMeasure 1 (4 / 2)).map (fun x ↦ 1 - x) = betaMeasure (4 / 2) 1 :=
   map_one_sub_betaMeasure ..
+
+example : stepSum true false 0 0 0 1 (fun t a (_ : Unit) ↦ t * a)
+    (fun _ _ ↦ 1 / 2) 0 () = 1 := by
+  norm_num [stepSum, atBoundary, grid, drift, Finset.sum_range_succ]
+
+example : eve (fun _ _ _ ↦ 0) 0 = 1 := by simp [eve]
