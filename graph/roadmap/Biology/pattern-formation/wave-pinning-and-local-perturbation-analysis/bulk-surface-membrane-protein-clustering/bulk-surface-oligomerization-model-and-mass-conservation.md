@@ -23,13 +23,18 @@ $$
 \partial_t u = D_u \nabla^2 u \ \text{ in } \Omega, \qquad -D_u\, \mathbf{n}\cdot\nabla u = f(u, a_1, a_N) \ \text{ on } \Gamma, \qquad \partial_t a_j = D_j \Delta_\Gamma a_j + R_j(u, a) \ \text{ on } \Gamma \quad (1 \le j \le N),
 $$
 
-where $\mathbf{n}$ is the [outward normal](outward-normal.md) and $\Delta_\Gamma$ the [Laplace–Beltrami operator](surface-laplacian.md). The concentrations are real valued, continuous up to $t = 0$, $C^2$ in space and $C^1$ in time for $t > 0$; the membrane fields are restrictions of ambient extensions. A [classical solution of the well-mixed reduced model](is-classical-reduced-solution.md) $(U, a_1, \dots, a_N)$, with $U$ a function of time alone, satisfies, for $t > 0$,
+where $\mathbf{n}$ is the [outward normal](outward-normal.md), the gradient of the signed distance $\rho$, and $\Delta_\Gamma$ the [Laplace–Beltrami operator](surface-laplacian.md), computed on an ambient extension $g$ as $\Delta g - \nabla^2 g(\mathbf{n}, \mathbf{n}) - (\Delta\rho)\, \partial_{\mathbf{n}} g$. The concentrations are real valued, and the membrane fields are restrictions of ambient extensions. Their regularity is as follows:
+
+- for each $t > 0$, $u(t, \cdot)$ is $C^2$ on an open set containing $\overline\Omega$, and each $a_j(t, \cdot)$ is $C^2$ on the tube;
+- $u$ is jointly continuous on $[0, \infty) \times \overline\Omega$, and each $a_j$ on $[0, \infty) \times \Gamma$;
+- for $t > 0$, $u$ is differentiable in $t$ at every point of $\overline\Omega$, and each $a_j$ at every point of $\Gamma$;
+- these time derivatives are jointly continuous on $(0, \infty) \times \overline\Omega$ and on $(0, \infty) \times \Gamma$. A [classical solution of the well-mixed reduced model](is-classical-reduced-solution.md) $(U, a_1, \dots, a_N)$, with $U$ a function of time alone that is continuous on $[0, \infty)$ and differentiable at every $t > 0$, satisfies, for $t > 0$,
 
 $$
 |\Omega|\, U'(t) = -\int_\Gamma f\big(U(t), a_1, a_N\big)\, ds, \qquad \partial_t a_j = D_j \Delta_\Gamma a_j + R_j(U(t), a) \ \text{ on } \Gamma \quad (1 \le j \le N),
 $$
 
-with the same regularity of the membrane fields; it imposes neither the bulk equation nor the boundary condition. Write $\mathcal{A}(t) = \sum_{j=1}^{N} j \int_\Gamma a_j(x, t)\, ds$ for the [membrane mass](membrane-mass.md) (each $j$-mer counted $j$ times, $ds$ the surface measure) and $M(t) = \int_\Omega u(x, t)\, dx + \mathcal{A}(t)$ for the [total mass](total-mass.md).
+with the same regularity of the membrane fields; it imposes neither the bulk equation nor the boundary condition, and the statement below makes no claim about a limit $D_u \to \infty$. Write $\mathcal{A}(t) = \sum_{j=1}^{N} j \int_\Gamma a_j(x, t)\, ds$ for the [membrane mass](membrane-mass.md) (each $j$-mer counted $j$ times, $ds$ the surface measure) and $M(t) = \int_\Omega u(x, t)\, dx + \mathcal{A}(t)$ for the [total mass](total-mass.md).
 
 **Theorem (mass conservation and the well-mixed closure).**
 
@@ -41,7 +46,7 @@ with the same regularity of the membrane fields; it imposes neither the bulk equ
 
 ## Remarks
 
-The source's claims beyond the statement above. Stolerman et al. state: "All parameters and variables are non-negative real numbers." (p. 5). Their reduction is formal: "Formally, if we assume $D_u \to \infty$ and if the initial concentration of $\hat u$ is constant over $\hat\Omega$, then $\hat u$ no longer depends on space and $u = u(t)$. Therefore, the mass conservation law given by (2.8) implies $\hat u(t)|\hat\Omega| + \sum_{j=1}^{N} j \cdot \int_{\hat\Gamma} \hat a_j\, ds = M_0$ (2.22)" (Section 2.5, p. 8). The statement above takes the reduced model as its own system and makes no claim about the limit $D_u \to \infty$.
+The source's claims beyond the statement above. Stolerman et al. state: "All parameters and variables are non-negative real numbers." (p. 5). Their reduction is formal: "Formally, if we assume $D_u \to \infty$ and if the initial concentration of $\hat u$ is constant over $\hat\Omega$, then $\hat u$ no longer depends on space and $u = u(t)$. Therefore, the mass conservation law given by (2.8) implies $\hat u(t)|\hat\Omega| + \sum_{j=1}^{N} j \cdot \int_{\hat\Gamma} \hat a_j\, ds = M_0$ (2.22)" (Section 2.5, p. 8).
 
 ## Proof sketch
 
