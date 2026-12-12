@@ -12,7 +12,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Modal.StandardTranslation
-public import Batteries.Util.ProofWanted
 
 @[expose] public section
 
@@ -80,9 +79,10 @@ Source: J. Michaliszyn, J. Otop and P. Witkowski, "Satisfiability vs. Finite Sat
 in Elementary Modal Logics", GandALF 2012, EPTCS 96 (2012), 141-154,
 https://doi.org/10.4204/EPTCS.96.11, §2 (p. 144, degree abbreviation and ramification),
 §4.1 (p. 147) and §5.1 (p. 150). -/
-public def_wanted degreeGuardedClauses :
+def degreeGuardedClauses :
     { p : Cslib.Modal.frameLanguage.BoundedFormula Empty 10 ×
         Cslib.Modal.frameLanguage.BoundedFormula Empty 12 //
-      p.1 = transClause ∧ p.2 = gridClause }
+      p.1 = transClause ∧ p.2 = gridClause } :=
+  ⟨(transClause, gridClause), rfl, rfl⟩
 
 end MathlibExt.Logic.DegreeGuardedTransGridWanted
