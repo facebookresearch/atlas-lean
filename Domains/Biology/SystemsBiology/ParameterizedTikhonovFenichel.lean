@@ -241,7 +241,7 @@ theorem exists_parameterizedSolution (hreg : ∀ᶠ w in 𝓝 v, RegularAt Φ P 
   have hγ : IsIntegralCurveAt γ (fun _ => U) t₀ := by
     filter_upwards [Ioo_mem_nhds (by linarith : t₀ - ε < t₀) (by linarith : t₀ < t₀ + ε)]
       with t ht using hder t ht
-  have ht : Tendsto γ (𝓝 t₀) (𝓝 v) := by simpa only [← hγ₀] using hγ.continuousAt
+  have ht : Tendsto γ (𝓝 t₀) (𝓝 v) := by simpa only [hγ₀] using hγ.continuousAt.tendsto
   have hamb : IsIntegralCurveAt (Φ ∘ γ) (fun _ => V) t₀ := by
     filter_upwards [ht.eventually hreg, hγ] with t hw hd
     have hf := (parameterizedReductionFormula hw).2.2.2.2.1
@@ -251,8 +251,9 @@ theorem exists_parameterizedSolution (hreg : ∀ᶠ w in 𝓝 v, RegularAt Φ P 
     exact hv' ▸ hchain
   obtain ⟨K, s, hs, hLip⟩ := hV.exists_lipschitzOnWith
   have hinit : x t₀ = (Φ ∘ γ) t₀ := by simp [hx₀, hγ₀]
-  have hxs : ∀ᶠ t in 𝓝 t₀, x t ∈ s := hx.continuousAt (by simpa only [hx₀] using hs)
-  have hgs : ∀ᶠ t in 𝓝 t₀, (Φ ∘ γ) t ∈ s := hamb.continuousAt (by simpa [hγ₀] using hs)
+  have hxs : ∀ᶠ t in 𝓝 t₀, x t ∈ s := hx.continuousAt.tendsto (by simpa only [hx₀] using hs)
+  have hgs : ∀ᶠ t in 𝓝 t₀, (Φ ∘ γ) t ∈ s :=
+    hamb.continuousAt.tendsto (by simpa only [Function.comp_apply, hγ₀] using hs)
   exact ⟨γ, hγ₀, hγ, ODE_solution_unique_of_eventually (v := fun _ => V) (s := fun _ => s)
     (Eventually.of_forall fun _ => hLip) (hx.and hxs) (hamb.and hgs) hinit⟩
 
