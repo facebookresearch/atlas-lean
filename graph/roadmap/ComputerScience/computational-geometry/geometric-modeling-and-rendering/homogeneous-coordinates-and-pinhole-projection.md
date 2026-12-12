@@ -1,0 +1,8 @@
+# Homogeneous coordinates and pinhole projection
+
+Points $(x, y, z) \in \mathbb{R}^3$ correspond to the homogeneous coordinates $[x : y : z : 1]$ in real projective 3-space, and every invertible $4 \times 4$ matrix acts as a projective transformation. The pinhole perspective projection with focal length $f > 0$, $(x, y, z) \mapsto (f x/z, f y/z)$ for $z > 0$, maps every segment lying in the half-space $z > 0$ onto a segment of the image plane, a single point when the segment's line passes through the camera center $(0, 0, 0)$; it preserves collinearity and incidence but in general not ratios of lengths along a line, while it preserves the cross-ratio of four collinear points on any line that does not pass through the camera center.
+
+## Sources
+
+- R. Hartley and A. Zisserman, [*Multiple View Geometry in Computer Vision*, 2nd ed.](https://mirrors.pdp-11.net/_books/%d0%98%d0%bd%d1%84%d0%be%d1%80%d0%bc%d0%b0%d1%82%d0%b8%d0%ba%d0%b0,%20%d0%ba%d0%be%d0%bc%d0%bf%d1%8c%d1%8e%d1%82%d0%b5%d1%80%d1%8b%20(%d0%be%d0%b1%d1%89%d0%b5%d0%b5)/Artificial%20Intelligence%20(%d0%98%d0%98)/English/Computer%20vision/Multiple%20View%20Geometry%20in%20Computer%20Vision%202ed%20-%20Hartley%20R.,%20Zisserman%20A.pdf), Cambridge University Press, 2004, §3.1, pp. 65–66 (homogeneous 4-vectors and nonsingular $4 \times 4$ projectivities), and §6.1, pp. 153–155, equations (6.1)–(6.2) (the pinhole projection).
+- R. Hartley and A. Zisserman, [*Projective Geometry and Transformations of 2D*](https://opi-lab.github.io/computer-vision/Hartley-Zisserman-chapter-02.pdf), chapter 2 excerpt from the same book, §§2.3, 2.4.4, and 2.5, pp. 33–46 (collinearity and incidence, failure of length-ratio invariance, and cross-ratio invariance).
