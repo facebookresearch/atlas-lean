@@ -90,12 +90,13 @@ public structure PulseSchedule where
 @[expose] public def PulseSchedule.regrow (s : PulseSchedule) (initial elapsed : ℝ) : ℝ :=
   s.maxCapacity + (initial - s.maxCapacity) * Real.exp (-(s.regrowthRate * elapsed))
 
-/-- Capacity just after pulse `n`. `initial` is already the right-hand value at time zero;
-`removal (n + 1)` is the fraction removed at time `(n + 1) * period`. -/
+/-- Capacity just after pulse `n`. `initial` is already the right-hand value at time zero.
+The first entry `removal 0` applies at time `period`, and `removal n` applies at
+`(n + 1) * period`. -/
 @[expose] public def PulseSchedule.postPulse (s : PulseSchedule) (removal : ℕ → ℝ) (initial : ℝ) :
     ℕ → ℝ
   | 0 => initial
-  | n + 1 => (1 - removal (n + 1)) * s.regrow (s.postPulse removal initial n) s.period
+  | n + 1 => (1 - removal n) * s.regrow (s.postPulse removal initial n) s.period
 
 /-- Right-continuous capacity on nonnegative time, obtained by regrowing from the most recent
 post-pulse value. -/
@@ -104,16 +105,37 @@ post-pulse value. -/
   let n := ⌊t / s.period⌋₊
   s.regrow (s.postPulse removal initial n) (t - (n : ℝ) * s.period)
 
+/-- At each pulse time, capacity is the value just after removal. -/
+public theorem PulseSchedule.capacity_at_pulse (s : PulseSchedule) (hperiod : s.period ≠ 0)
+    (removal : ℕ → ℝ) (initial : ℝ) (n : ℕ) :
+    s.capacity removal initial ((n : ℝ) * s.period) = s.postPulse removal initial n := by
+  simp [PulseSchedule.capacity, PulseSchedule.regrow, hperiod]
+
+/-- An exactly periodic capacity on nonnegative time with a nonzero pre-pulse value must have
+constant removed fractions. This concerns the actual capacity, not a limiting periodic orbit. -/
+public theorem PulseSchedule.removal_eq_of_periodic_capacity (s : PulseSchedule)
+    (hperiod : 0 < s.period) (removal : ℕ → ℝ) (initial : ℝ)
+    (hregrow : s.regrow initial s.period ≠ 0)
+    (hperiodic : ∀ t ≥ 0, s.capacity removal initial (t + s.period) = s.capacity removal initial t)
+    (n : ℕ) : removal n = removal 0 := by
+  have hpost (i : ℕ) : s.postPulse removal initial i = initial := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      rw [← s.capacity_at_pulse hperiod.ne' removal initial (i + 1), Nat.cast_add, Nat.cast_one,
+        add_mul, one_mul, hperiodic _ (mul_nonneg (Nat.cast_nonneg i) hperiod.le),
+        s.capacity_at_pulse hperiod.ne', ih]
+  have hstep (i : ℕ) : (1 - removal i) * s.regrow initial s.period = initial := by
+    simpa only [PulseSchedule.postPulse, hpost i] using hpost (i + 1)
+  have heq := mul_right_cancel₀ hregrow ((hstep n).trans (hstep 0).symm)
+  exact sub_right_inj.mp heq
+
 /-- The closed-form limiting capacity for a constant fraction `fraction` removed at each
 pulse. Integer floor extends the periodic expression to all real times. -/
 @[expose] public def PulseSchedule.periodicCapacity (s : PulseSchedule) (fraction t : ℝ) : ℝ :=
   let elapsed := t - (⌊t / s.period⌋ : ℤ) * s.period
   (1 - fraction * Real.exp (-(s.regrowthRate * elapsed)) /
     (1 - (1 - fraction) * Real.exp (-(s.regrowthRate * s.period)))) * s.maxCapacity
-
-/-- Times away from the pulses, on the nonnegative time axis. -/
-@[expose] public def PulseSchedule.regularTimes (s : PulseSchedule) : Set ℝ :=
-  {t | 0 ≤ t ∧ ∀ n : ℕ, t ≠ (n : ℝ) * s.period}
 
 /-- The sufficient persistence bound of Dumont and Thuilliez, Proposition 4, first bullet.
 The removal fraction is the limiting fraction at a pulse. -/

@@ -23,8 +23,14 @@ example (removal : ℕ → ℝ) (initial : ℝ) :
 
 example (removal : ℕ → ℝ) (initial : ℝ) :
     schedule.capacity removal initial 1 =
-      (1 - removal 1) * (10 + (initial - 10) * Real.exp (-2)) := by
+      (1 - removal 0) * (10 + (initial - 10) * Real.exp (-2)) := by
   simp [schedule, PulseSchedule.capacity, PulseSchedule.postPulse, PulseSchedule.regrow]
+
+-- A time strictly inside the first interval has not reached any removal.
+example (removal : ℕ → ℝ) (initial : ℝ) :
+    schedule.capacity removal initial (1 / 2) = 10 + (initial - 10) * Real.exp (-1) := by
+  have hfloor : ⌊(1 / 2 : ℝ)⌋₊ = 0 := Nat.floor_eq_zero.mpr (by norm_num)
+  norm_num [schedule, PulseSchedule.capacity, hfloor, PulseSchedule.postPulse, PulseSchedule.regrow]
 
 -- At the aquatic ceiling recruitment vanishes, even with adults present.
 example (p : Rates) (capacity adults : ℝ) (hcapacity : capacity ≠ 0) :
