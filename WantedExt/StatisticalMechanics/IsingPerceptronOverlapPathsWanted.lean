@@ -18,15 +18,12 @@ open MeasureTheory ProbabilityTheory
 
 namespace WantedExt.StatisticalMechanics.IsingPerceptronOverlapPaths
 
-/-- Lebesgue almost-everywhere classes on `(0,1)` admitting a nondecreasing representative
-with values in `[0,1]`. -/
 def OverlapPath :=
   {q : ℝ →ₘ[volume.restrict (Set.Ioo 0 1)] ℝ //
     ∃ r : ℝ → ℝ, MonotoneOn r (Set.Ioo 0 1) ∧
       (∀ u ∈ Set.Ioo (0 : ℝ) 1, r u ∈ Set.Icc (0 : ℝ) 1) ∧
       (q : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo 0 1)] r}
 
-/-- An arbitrary finite partition and ordered nonnegative field heights. -/
 structure FieldSteps where
   count : ℕ
   count_pos : 0 < count
@@ -38,22 +35,18 @@ structure FieldSteps where
   heights_nonneg : ∀ i, 0 ≤ heights i
   heights_monotone : Monotone heights
 
-/-- The first listed transform is outermost. -/
 def composeTransforms (T : ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ)
     (steps : List (ℝ × ℝ)) (f : ℝ → ℝ) : ℝ → ℝ :=
   steps.foldr (fun sd U => T sd.1 sd.2 U) f
 
-/-- The `k + 1` transforms indexed by `0,...,k`, evaluated at zero. -/
 noncomputable def patternApproximation (T : ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ)
     (v : ℤ → ℝ) (k : ℕ) (f : ℝ → ℝ) : ℝ :=
   composeTransforms T ((List.range (k + 1)).map fun i =>
     (v (i : ℤ) - v ((i : ℤ) - 1), (i : ℝ) / (k : ℝ))) f 0
 
-/-- A total indexing convention; only indices below `count` occur in the field value. -/
 noncomputable def heightAt (h : FieldSteps) (i : ℕ) : ℝ :=
   if hi : i < h.count then h.heights ⟨i, hi⟩ else 0
 
-/-- The field composition with terminal function `log cosh x - h_last / 2`. -/
 noncomputable def fieldComposition (T : ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ)
     (h : FieldSteps) : ℝ :=
   composeTransforms T ((List.finRange h.count).map fun (i : Fin h.count) =>
@@ -61,7 +54,6 @@ noncomputable def fieldComposition (T : ℝ → ℝ → (ℝ → ℝ) → ℝ �
       h.cuts i.castSucc))
     (fun x => Real.log (Real.cosh x) - heightAt h (h.count - 1) / 2) 0
 
-/-- Data specifying the Gaussian field transform, pattern limit and field-step supremum. -/
 structure IsingPerceptronFunctionals where
   transform : ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ
   transform_positive : ∀ (s d : ℝ) (U : ℝ → ℝ) (x : ℝ), 0 < d →
@@ -92,16 +84,31 @@ structure IsingPerceptronFunctionals where
       ((fieldValue h + (1 / 2 : ℝ) *
         ∫ u in Set.Ioo (0 : ℝ) 1, stepFunction h u * q.val u : ℝ) : EReal))
 
-/-- Construct the Ising perceptron overlap-path and field-step functionals. The transform has
-its logarithmic Gaussian expectation branch for `d > 0` and its expectation branch for `d = 0`.
-Overlap paths are almost-everywhere classes with nondecreasing `[0,1]` representatives.
-Their equal-cell averages have appended levels `v_{-1} = 0` and `v_k = 1`; the pattern
-functional is the filter limit of the `k + 1` transforms, with index zero outermost.
-`Filter.limUnder` supplies an unspecified value when no limit exists. Every finite strictly
-increasing partition of `[0,1]` and ordered nonnegative collection of heights contributes
-its field composition and open-cell step function, zero at the cuts, to the extended-real
-entropy supremum. Open-cell Lebesgue integrals agree with the displayed interval integrals.
-The behavior of the transform for negative `d` is unspecified, as in the statement.
+/-- The Ising perceptron overlap-path and field-step functionals, specified by these equations.
+For real `s`, `d`, `x` and `U : ℝ → ℝ`, with `Z ∼ N(0,1)` represented by `gaussianReal 0 1`,
+`T_{s,d} U(x) = d⁻¹ log 𝔼 exp(d U(x + √s Z))` for `d > 0`, and
+`T_{s,0} U(x) = 𝔼 U(x + √s Z)`; negative `d` is unspecified. Integrals, logarithms, square roots
+and division use Mathlib's total operations, without integrability assumptions.
+
+An overlap path `q` is a Lebesgue almost-everywhere class on `(0,1)` with a nondecreasing
+representative valued in `[0,1]`. For positive `k`, its levels satisfy `v_{-1} = 0`, `v_k = 1`
+and `v_i = k ∫_{(i/k,(i+1)/k)} q(u) du` for `0 ≤ i < k`; other integer indices are unspecified.
+Composition satisfies `composeTransforms T [] f = f` and
+`composeTransforms T ((s,d) :: steps) f = T s d (composeTransforms T steps f)`.
+Thus `patternApproximation T v k f = (T_{v_0-v_{-1},0/k} ∘ ⋯ ∘ T_{v_k-v_{k-1},k/k}) f (0)`,
+with index `0` outermost. This helper accepts `k = 0` using total real division, while
+`P(f,q) = Filter.limUnder Filter.atTop (fun n => patternApproximation T v (n+1) f)`, where `v`
+uses the levels for `k = n+1`; no convergence is asserted, and absence of a limit gives an
+unspecified default value.
+
+A field step datum has `m ≥ 1`, cuts `0 = t_0 < ⋯ < t_m = 1`, and one height per open cell with
+`0 ≤ h_0 ≤ ⋯ ≤ h_{m-1}`. `heightAt h i = h_i` for `i < m` and `0` otherwise. With `h_{-1} = 0`,
+`L(h) = (T_{h_0,0} ∘ T_{h_1-h_0,t_1} ∘ ⋯ ∘ T_{h_{m-1}-h_{m-2},t_{m-1}})
+(fun x => log cosh x - h_{m-1}/2) (0)`, with the first transform outermost; this is
+`fieldValue h = fieldComposition T h`. The step function is `h(u) = h_i` on `(t_i,t_{i+1})`
+and `0` at every cut, with values outside `[0,1]` unspecified. The entropy is
+`S(q) = sup_h [L(h) + ½∫_{(0,1)} h(u) q(u) du]`, the `EReal` `sSup` of these real objective
+values, with the supremum over all such finite field step data.
 
 Source: [Pinned model definitions, lines 11–84][source].
 
