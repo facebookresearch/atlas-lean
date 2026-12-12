@@ -76,12 +76,13 @@ theorem volumePreserving_finAppend (A : Type*) [MeasureSpace A] [SigmaFinite (vo
   exact appendEquiv_preserving
 
 /-- **Outer measure of the image of a set of coordinate pairs.** Let $\mu$ be σ-finite on
-$A$ and let $m,n\ge0$. For a subset $S\subseteq A^m\times A^n$, its outer measure for the
-product of the two coordinate-block measures equals the outer measure of $J(S)$ for the
-$(m+n)$-fold product, where $J$ appends the second tuple to the first. No measurability of
-$S$ is assumed.
+$A$, let $m,n\ge0$, and let $J:A^m\times A^n\to A^{m+n}$ append the second tuple to the first.
+For a subset $S\subseteq A^m\times A^n$, its outer measure for
+$\mu^{\otimes m}\times\mu^{\otimes n}$ equals the outer measure of $J(S)$ for
+$\mu^{\otimes(m+n)}$. No measurability of $S$ is assumed.
 
-Source: proved here for arbitrary subsets using the measure-preserving measurable equivalence.
+Source: proved here for arbitrary subsets, since $J$ is a measure-preserving measurable
+equivalence.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem volume_image_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A)]
     (S : Set ((Fin m → A) × (Fin n → A))) :
@@ -89,15 +90,14 @@ theorem volume_image_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A
   rw [← appendEquiv_coe, ← (appendEquiv_preserving (A := A) (m := m) (n := n)).map_eq,
     (appendEquiv A m n).measurableEmbedding.map_apply, (appendEquiv A m n).injective.preimage_image]
 
-/-- **Integration in two finite coordinate blocks.** Let $\mu$ be σ-finite on $A$, and let
-$f:A^{m+n}\to[0,\infty]$ be measurable for the product σ-algebra, with $m,n\ge0$. Integrating
-$f$ for the $(m+n)$-fold product gives the same result as integrating $f(J(x,y))$ first in
-$y$ with the $n$-fold product and then in $x$ with the $m$-fold product. Here $J$ appends the
-second tuple to the first.
+/-- **Integration in two finite coordinate blocks.** Let $\mu$ be σ-finite on $A$, let
+$m,n\ge0$, let $J:A^m\times A^n\to A^{m+n}$ append the second tuple to the first, and let
+$f:A^{m+n}\to[0,\infty]$ be measurable for the product σ-algebra. The integral of $f$ for
+$\mu^{\otimes(m+n)}$ equals the integral of $f(J(x,y))$ taken first in $y$ for
+$\mu^{\otimes n}$ and then in $x$ for $\mu^{\otimes m}$.
 
-Source: derived here from measure preservation and Tonelli’s theorem. For iterated integration
-on two σ-finite factors, see Richard F. Bass, *Real Analysis for Graduate Students*, v5.0,
-§11.2, Theorem 11.3, pp. 93–94.
+Source: proved here from measure preservation and Tonelli’s theorem. See also R. F. Bass, *Real
+Analysis for Graduate Students*, v5.0, §11.2, Theorem 11.3, pp. 93–94.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A)]
     (m n : ℕ) {f : (Fin (m + n) → A) → ℝ≥0∞} (hf : Measurable f) :
