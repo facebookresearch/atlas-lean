@@ -15,5 +15,5 @@ For the last arrow of the sequence, see [Passing to a larger base in a tower sur
 ## Sources
 
 - The Stacks Project, *Commutative Algebra*, [Lemma 10.131.7 (Tag 00RS)](https://stacks.math.columbia.edu/tag/00RS), revision 58aa52616ac4dd2abbe09658e4f090f126371076, exactness at the middle term.
-- The CRing Project, [*The CRing Project*](https://math.uchicago.edu/~amathew/CRing.pdf), PDF of 8 October 2011, Chapter 12, Proposition 2.9, p. 324, for the first exact sequence.
+- The CRing Project, [*The CRing Project*](https://math.uchicago.edu/~amathew/CRing.pdf), 2011 edition, Chapter 12, Proposition 2.9, p. 324, for the first exact sequence.
 - Pinned Mathlib: [KaehlerDifferential.exact_mapBaseChange_map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Basic.lean#L781 "KaehlerDifferential.exact_mapBaseChange_map").
