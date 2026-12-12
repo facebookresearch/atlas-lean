@@ -1,11 +1,11 @@
 # Logarithmic dynamic planar nearest-neighbor queries
 
-Is there a deterministic [dynamic planar nearest-neighbor](dynamic-planar-nearest-neighbor-queries.md) data structure in which, with $n$ the current number of sites,
+Is there a [dynamic planar nearest-neighbor](dynamic-planar-nearest-neighbor-queries.md) data structure in which, with $n$ the current number of sites,
 
-- each insertion and each deletion takes $O(\log n)$ [amortized](../../../data-structures/amortized-analysis/amortized-cost.md) time, and
+- each insertion and each deletion takes $O(\log n)$ [amortized](../../../data-structures/amortized-analysis/amortized-cost.md) time, expected amortized time if the structure is randomized, and
 - each nearest-neighbor query takes $O(\log n)$ worst-case time?
 
-The same question with $O(\log n)$ worst-case bounds for insertions and deletions as well is stronger.
+The source asks only for "$O(\log n)$ time"; this page measures the time of updates and of queries as the partial results the source lists do. The same question with $O(\log n)$ worst-case bounds for insertions and deletions, or for a deterministic structure, is stronger.
 
 ## Depends on
 
