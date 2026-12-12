@@ -43,7 +43,7 @@ The second congruence is interpreted in the integers.
 
 ## Remarks
 
-The source's claims beyond the statement above. Harvey uses this arithmetic step with a word-size prime $p$ and twiddle factors that are powers of a primitive root of unity, in a decimation-in-time transform and its inverse. The checked arithmetic statement itself assumes neither primality nor a root of unity.
+The source's claims beyond the statement above. Harvey works in this setting: “We work over $\mathbb F_p = \mathbb Z/p\mathbb Z$ where $p$ is a word-sized prime, and we assume that $p = 1 \pmod L$, where $L = 2^\ell$ is the transform length” (§1). On this butterfly: “In some situations one requires a butterfly of the form $(X,Y)\mapsto(X+WY,X-WY)$. This appears if one switches from a ‘decimation-in-frequency’ transform to a ‘decimation-in-time’ transform. It also appears naturally in the inverse FFT obtained by running Algorithm 1 backwards.” (§4)
 
 ## Sources
 
