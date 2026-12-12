@@ -7,9 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+/-!
+# Fixed-area plot tally
+
+The plot record of a fixed-area forest-inventory plot: its ID, its horizontal area and the finite
+set of eligible stems whose reference points lie in the plot footprint.
+-/
 
 @[expose] public section
 
@@ -33,7 +39,7 @@ FAO, *National Forest Inventory Field Manual: Template*, §6.2.1 and §6.4, Fig.
 https://www.fao.org/4/ae578e/AE578E06.htm;
 University of Minnesota Duluth, "Sampling Trees", "Density" and the 10 m by 10 m plot,
 https://wormwatch.d.umn.edu/research/research-methods/sampling-trees. -/
-public def_wanted fixedAreaTally {PlotId StemId : Type*}
+public noncomputable def fixedAreaTally {PlotId StemId : Type*}
     (plotId : PlotId) (footprint : Set (ℝ × ℝ)) (plotArea : ℝ≥0)
     (hmeasurable : MeasurableSet footprint)
     (harea : volume footprint = (plotArea : ℝ≥0∞))
@@ -41,6 +47,7 @@ public def_wanted fixedAreaTally {PlotId StemId : Type*}
     (hfinite : Set.Finite {stem | eligible stem ∧ referencePoint stem ∈ footprint}) :
     {result : PlotId × ℝ≥0 × Finset StemId //
       result.1 = plotId ∧ result.2.1 = plotArea ∧
-        ∀ stem : StemId, stem ∈ result.2.2 ↔ eligible stem ∧ referencePoint stem ∈ footprint}
+        ∀ stem : StemId, stem ∈ result.2.2 ↔ eligible stem ∧ referencePoint stem ∈ footprint} :=
+  ⟨(plotId, plotArea, hfinite.toFinset), rfl, rfl, fun stem => by simp⟩
 
 end WantedExt.EarthScience.FixedAreaTallyWanted
