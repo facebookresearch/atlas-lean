@@ -72,9 +72,10 @@ space-time form of eq. (2.1) against tests of algebraic growth in the voltage. T
 turn that form into the source's eq. (2.2) for such `φ`, which is how the source states the
 condition. `IsRegularDominatedSolution` collects the regularity and the domination by the steady
 state that the source assumes throughout its Section 4: the density is `C²` in the voltage on
-each side of the reset — across it the flux jump `∂ᵥp(V_R⁻) - ∂ᵥp(V_R⁺) = N` rules smoothness
-out — vanishes at the threshold, is differentiable in time, and gives the firing rate through the
-threshold flux as in eq. (4.1).
+each side of the reset — across it the jump `a₀ (∂ᵥp(V_R⁻) - ∂ᵥp(V_R⁺)) = N` that integrating
+the equation gives rules smoothness out, and the source's Section 1 displays that jump condition
+without the diffusion factor — vanishes at the threshold, is differentiable in time, and gives
+the firing rate through the threshold flux as in eq. (4.1).
 -/
 
 /-- The stationary density profile of the NNLIF model at firing rate `N`, for drift
@@ -191,8 +192,7 @@ diffusion `a(N) = a₀ + a₁ N` with `a₀, a₁ > 0`, and reset `V_R < V_F`. U
 `2 a₀ b + 2 a₁ V_R < (V_F - V_R)² V_R`, the NNLIF model has at least one steady state `(p, N)`.
 
 Source: Cáceres, Carrillo and Perthame (2011), Corollary 3.5(i), which states the second
-alternative without the condition `0 < V_R`; the module documentation gives an instance in which
-the corollary's own item (iii) then contradicts it. -/
+alternative without the condition `0 < V_R`. -/
 public theorem_wanted exists_steadyState_linearDiffusion
     (V_R V_F a₀ a₁ b : ℝ) (hreset : V_R < V_F) (ha₀ : 0 < a₀) (ha₁ : 0 < a₁)
     (hb : b < V_F - V_R ∨
@@ -205,8 +205,7 @@ public theorem_wanted exists_steadyState_linearDiffusion
 steady states, with distinct firing rates.
 
 Source: Cáceres, Carrillo and Perthame (2011), Corollary 3.5(ii), which states it without the
-condition `0 < V_R`; the module documentation gives an instance in which the corollary's own
-item (iii) then contradicts it. -/
+condition `0 < V_R`. -/
 public theorem_wanted exists_two_steadyStates_linearDiffusion
     (V_R V_F a₀ a₁ b : ℝ) (hreset : V_R < V_F) (hV_R : 0 < V_R) (ha₀ : 0 < a₀) (ha₁ : 0 < a₁)
     (hnoise : 2 * a₀ * b + 2 * a₁ * V_R < (V_F - V_R) ^ 2 * V_R) (hb : V_F - V_R < b) :
@@ -266,9 +265,9 @@ structure IsFastDecayingWeakSolution (V_R V_F : ℝ) (h : ℝ → ℝ → ℝ) (
 /-- The regularity and domination that the source assumes of the solutions of its linear problem
 with diffusion `a₀`: at each positive time the density is continuous up to the threshold, where it
 vanishes, is twice continuously differentiable in the voltage on each side of the reset `V_R`,
-across which its voltage derivative jumps by the firing rate, and gives that firing rate through
-the threshold flux `N(t) = -a₀ ∂ᵥp(V_F, t)`; it is differentiable in time; and on each time
-interval `[0, T]` it is dominated by a multiple `C_T p_∞` of the steady state.
+and gives the firing rate through the threshold flux `N(t) = -a₀ ∂ᵥp(V_F, t)`; it is
+differentiable in time; and on each time interval `[0, T]` it is dominated by a multiple
+`C_T p_∞` of the steady state.
 
 Source: Cáceres, Carrillo and Perthame (2011), eq. (4.1) and the standing assumption stated
 before Theorem 4.1 in its Section 4. -/
