@@ -1,0 +1,27 @@
+# The global barred equation on a plane domain
+
+Let $U\subseteq\mathbb C$ be a domain and let $g:U\to\mathbb C$ be smooth in the real variables $x,y$, where $z=x+iy$. There is a smooth complex-valued function $u$ on all of $U$ satisfying
+
+$$\frac{\partial u}{\partial\bar z}=\frac12\left(\frac{\partial u}{\partial x}+i\frac{\partial u}{\partial y}\right)=g.$$
+
+Equivalently, $H^{0,1}_{\bar\partial}(U)=0$: every smooth form $g\,d\bar z$ is closed in complex dimension one, and the equation says it is exact. Neither compact support of $g$ nor a smooth boundary of $U$ is required.
+
+## Depends on
+
+- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md): the given open set is connected; it need not be a disc or simply connected.
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the coefficient and the solution are smooth over the real scalars on the domain, not necessarily up to its boundary.
+- [The Wirtinger derivative with respect to z̄](../hartogs-extension-theorem/bar-deriv.md): the operator here is the barred Wirtinger derivative in one complex variable.
+- [Dolbeault complex and cohomology](../../../../AlgebraicGeometry/hodge-theory/kahler-hodge-theory/dolbeault-complex-and-cohomology.md): there are no $(0,2)$-forms in one complex dimension. Thus $H^{0,1}$ is the space of smooth $(0,1)$-forms modulo barred differentials of smooth functions.
+
+## Expansion
+
+Attach the global existence step of Exercise 4.4.19: local solutions must be made compatible on an exhaustion of an arbitrary plane domain, rather than only on a smaller disc.
+
+## Related topics
+
+- [The `∂̄`-equation on a disc](../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/exists-cont-diff-bar-deriv-eq-on-ball.md): this local result solves the equation on a smaller disc; it does not by itself produce a solution on an arbitrary domain.
+- [Solving the ∂̄-equation for compactly supported C¹ data](../hartogs-extension-theorem/exists-differentiable-bar-deriv-eq-of-ha.md): this whole-plane result assumes compactly supported, continuously differentiable data and gives a real-differentiable solution.
+
+## Sources
+
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=141), v4.5 (December 9, 2026), §4.4, prose following Lemma 4.4.6, printed p. 141. The vanishing and scalar formulation are stated there; the global vanishing is posed for proof in [Exercise 4.4.19, p. 145](https://www.jirka.org/scv/scv.pdf#page=145). For smooth forms and bidegrees see [Definition 4.4.1, p. 138](https://www.jirka.org/scv/scv.pdf#page=138).
