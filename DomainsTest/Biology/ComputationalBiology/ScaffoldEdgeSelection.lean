@@ -229,8 +229,7 @@ example : ∀ i, sharedEnd ∈ (threeEdgeGraph.link i).edge →
     ¬threeEdgeGraph.IsSelected nearTieWeight i := by
   apply threeEdgeGraph.no_selection_at_end_of_close_highestTwo nearTieWeight
     nearTie_highestTwo
-  · norm_num [nearTieWeight, best]
-  · norm_num [nearTieWeight, best, close]
+  norm_num [nearTieWeight, best, close]
 
 private theorem clear_selectedEdges :
     threeEdgeGraph.selectedEdges clearWeight =

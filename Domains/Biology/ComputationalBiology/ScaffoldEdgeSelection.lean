@@ -17,19 +17,22 @@ public import Domains.Biology.ComputationalBiology.ScaffoldingCount
 
 This file formalizes the graph-selection part of K. Sahlin et al., *BESST — Efficient
 scaffolding of large fragmented assemblies* (2014), doi:10.1186/1471-2105-15-281,
-Background, “Formalizing scaffolding”, and Methods, “Scoring edges”. Numerical scores are
-not restated: every edge uses `ScaffoldEdgeScore.linkScore`, including its placement law,
-variation score, dispersity score, component cutoffs, and total score.
+Background, “Link inconsistency detection”, and Methods, “Scaffolding of larger contigs” and
+“Scoring edges”. Numerical scores are not restated: every edge uses
+`ScaffoldEdgeScore.linkScore`, including its placement law, variation score, dispersity score,
+component cutoffs, and total score.
 
 A paired-read library supplies one read length, mean and positive standard deviation for the
 whole graph. A `LinkObservation` records a positive number of read pairs between oriented ends
 of distinct contigs. The long-contig subgraph uses the source's strict cutoff
 `length > μ + 4σ`.
 
-The source says that a correct side of a contig has at most one true partner. Here that claim
-is represented by a symmetric partial partner map, not by an unconstrained correctness
-predicate. Consequently, two distinct raw candidate edges at the same end cannot both agree
-with the true layout: degree greater than one is evidence that at least one link is erroneous.
+The source says that a correct side of a long contig has at most one true partner in the order
+obtained after removing short contigs. Here that claim is represented by a symmetric partial
+partner map. An indexed link agrees with that layout only when both of its contigs are long and
+its endpoints are partners. Consequently, two distinct eligible candidate edges at the same end
+cannot both agree with the true long-contig layout: degree greater than one in that subgraph is
+evidence that at least one link is erroneous.
 
 Selection is generic in a weight so that the finite rule can be tested directly, and is then
 specialized to the exact `linkScore`. A positive eligible edge is selected when its strongest
@@ -37,13 +40,14 @@ eligible competitor, divided by its own weight, is at most `0.9`. Hence selected
 matching. `HighestTwoAtEnd` records genuine highest and second-highest incident edges; if the
 second/highest ratio is strictly greater than `0.9`, no edge at that end is selected.
 
-For the source's component-finding claim, `componentTraversal` runs the verified union-find
-connected-components algorithm on a duplicate-free list containing every internal contig edge
-and selected adjacency exactly once. It computes the actual genome-graph components. If that
-list has `m = n + |S|` edges, it makes at most `2m` MAKE-SET, `2m` FIND-SET and `2m` UNION calls.
-The vertex term is absorbed because the `2n` contig ends are covered by the `n` internal contig
-edges. These are call counts, not a bound on union-find parent-pointer visits. This is the
-paper's edge-visit component mapping, rather than a threshold pass over precomputed scores;
+The source says components can be found by visiting every genome-graph edge and describes this
+as `O(|E|)` time. Here `componentTraversal` runs the verified union-find connected-components
+algorithm on a duplicate-free list containing every internal contig edge and selected adjacency
+exactly once, and computes the actual genome-graph components. If that list has
+`m = n + |S|` edges, the formal cost records at most `2m` MAKE-SET, `2m` FIND-SET and `2m`
+UNION calls. This is a derived implementation and does **not** prove the source's running-time
+claim: union-find parent-pointer work and the later component-label reads are not counted. The
+call-count model is therefore stated explicitly rather than presented as an `O(|E|)` time bound;
 `Cslib.Bioinformatics.Assembly.HiCBestBuddy.bestBuddyWeight_spec` is only a design analogue for
 separating stored numerical weights from graph work.
 
@@ -186,7 +190,8 @@ theorem ScaffoldLinkGraph.score_le_two {n : ℕ} (G : ScaffoldLinkGraph n)
     simp [hz]
   · exact h.2
 
-/-- A true scaffold layout as a symmetric partial partner map on contig ends. -/
+/-- The true order of retained long contigs, represented as a symmetric partial partner map on
+contig ends. Short contigs have first been removed from this order. -/
 structure TrueScaffoldLayout (n : ℕ) where
   /-- The unique true partner of an end, when it has one. -/
   partner : ContigEnd n → Option (ContigEnd n)
@@ -245,14 +250,21 @@ theorem TrueScaffoldLayout.eq_of_contains_of_common_end {n : ℕ}
           have hac : a = c := Option.some.inj (he'.symm.trans hf'')
           exact Sym2.eq_iff.mpr (Or.inl ⟨hac, hbd⟩)
 
-/-- Two distinct raw candidate edges at one end cannot both agree with the true layout. This
-formalizes high degree as evidence that at least one link is erroneous, before filtering. -/
+/-- An indexed candidate agrees with the modeled true long-contig order when both endpoint
+contigs pass the strict length cutoff and the endpoints are partners in that order. -/
+def ScaffoldLinkGraph.AgreesWithLongLayout {n : ℕ} (G : ScaffoldLinkGraph n)
+    (L : TrueScaffoldLayout n) (i : Fin G.edgeCount) : Prop :=
+  G.IsEligible i ∧ L.Contains (G.link i).edge
+
+/-- Two distinct eligible candidate edges at one end cannot both agree with the true order of the
+long contigs. Under the source's long-contig model, this makes high degree in that subgraph
+evidence that at least one link is erroneous. -/
 theorem ScaffoldLinkGraph.not_both_layout_edges_of_conflict {n : ℕ}
     (G : ScaffoldLinkGraph n) (L : TrueScaffoldLayout n)
     {i j : Fin G.edgeCount} (hne : (G.link i).edge ≠ (G.link j).edge)
     (hshare : G.ShareEnd i j) :
-    ¬(L.Contains (G.link i).edge ∧ L.Contains (G.link j).edge) := by
-  rintro ⟨hi, hj⟩
+    ¬(G.AgreesWithLongLayout L i ∧ G.AgreesWithLongLayout L j) := by
+  rintro ⟨⟨-, hi⟩, ⟨-, hj⟩⟩
   obtain ⟨x, hxi, hxj⟩ := hshare
   exact hne (L.eq_of_contains_of_common_end hi hj hxi hxj)
 
@@ -347,9 +359,12 @@ no decision at that end: none of its incident edges is selected. Equality at `0.
 theorem ScaffoldLinkGraph.no_selection_at_end_of_close_highestTwo {n : ℕ}
     (G : ScaffoldLinkGraph n) (weight : Fin G.edgeCount → ℝ)
     {x : ContigEnd n} {best second : Fin G.edgeCount}
-    (h : G.HighestTwoAtEnd weight x best second) (hbest : 0 < weight best)
+    (h : G.HighestTwoAtEnd weight x best second)
     (hclose : (9 / 10 : ℝ) * weight best < weight second) :
     ∀ i, x ∈ (G.link i).edge → ¬G.IsSelected weight i := by
+  have hbest : 0 < weight best := by
+    have hle := h.best_is_highest second h.second_eligible h.second_incident
+    linarith
   intro i hxi hi
   by_cases hib : i = best
   · subst i
@@ -376,10 +391,10 @@ theorem ScaffoldLinkGraph.score_lt_of_competes_with_retained {n : ℕ}
 /-- The close-highest-two no-decision theorem specialized to exact `linkScore` weights. -/
 theorem ScaffoldLinkGraph.no_retention_at_end_of_close_highestTwo {n : ℕ}
     (G : ScaffoldLinkGraph n) {x : ContigEnd n} {best second : Fin G.edgeCount}
-    (h : G.HighestTwoAtEnd G.score x best second) (hbest : 0 < G.score best)
+    (h : G.HighestTwoAtEnd G.score x best second)
     (hclose : (9 / 10 : ℝ) * G.score best < G.score second) :
     ∀ i, x ∈ (G.link i).edge → ¬G.IsRetained i :=
-  G.no_selection_at_end_of_close_highestTwo G.score h hbest hclose
+  G.no_selection_at_end_of_close_highestTwo G.score h hclose
 
 /-- Indices selected for a supplied finite weight function. -/
 noncomputable def ScaffoldLinkGraph.selectedIndices {n : ℕ} (G : ScaffoldLinkGraph n)
@@ -565,7 +580,8 @@ noncomputable def componentTraversal {n : ℕ} (S : Finset (Sym2 (ContigEnd n)))
     TimeM (ℕ × ℕ × ℕ) {u : UnionFind // u.size = 2 * n} :=
   UnionFind.connectedComponents (2 * n) (componentEdgeList S)
 
-/-- The component label returned for a contig end by the edge traversal. -/
+/-- The component label read from the traversal's resulting union-find state for one contig end.
+This `rootD` read is not charged to `componentTraversal`'s recorded call counts. -/
 noncomputable def componentMap {n : ℕ} (S : Finset (Sym2 (ContigEnd n)))
     (x : ContigEnd n) : ℕ :=
   (componentTraversal S).ret.val.rootD (endEquivFin n x).val
@@ -582,9 +598,11 @@ theorem componentMap_eq_iff_reachable {n : ℕ}
   exact SimpleGraph.Iso.reachable_iff
     (φ := SimpleGraph.Iso.map (endEquivFin n) (genomeGraph S))
 
-/-- The traversal computes the actual genome-graph components and has linear call counts in its
-edge list. More precisely, for `m = n + |S|`, every call count is at most `2m`, and FIND-SET is
-exactly `2m`. The bound `2n ≤ 2m` comes from the internal contig edge incident to every end. -/
+/-- The traversal computes the actual genome-graph components and has linear primitive-call counts
+in its edge list. More precisely, for `m = n + |S|`, every recorded MAKE-SET, FIND-SET or UNION
+call count is at most `2m`, and FIND-SET is exactly `2m`. The bound `2n ≤ 2m` comes from the
+internal contig edge incident to every end. These counts do not bound parent-pointer work or the
+subsequent `componentMap` label reads. -/
 theorem componentTraversal_spec {n : ℕ} (S : Finset (Sym2 (ContigEnd n)))
     (hne : ∀ x y, s(x, y) ∈ S → x.1 ≠ y.1) :
     (∀ x y : ContigEnd n,
@@ -619,36 +637,39 @@ theorem componentTraversal_spec {n : ℕ} (S : Finset (Sym2 (ContigEnd n)))
           (fun p => s(p.1, p.2))}).ConnectedComponent ≤ 2 * (n + S.card)
     omega
 
-/-- **Scored scaffold edges give a matching and a linear edge-visit component map.** Let `G` be a
+/-- **Scored scaffold edges give a matching and bounded union-find call counts.** Let `G` be a
 finite graph of distinct paired-read links from one library, scored exactly by
-`ScaffoldEdgeScore.linkScore`, and let `layout` be a symmetric partial true-partner map. Then:
+`ScaffoldEdgeScore.linkScore`, and let `layout` model the true order of the long contigs after
+short contigs have been removed. Then:
 
-1. two distinct raw candidate edges sharing an end cannot both agree with `layout`, so high degree
-   is evidence that at least one link is erroneous (Sahlin et al. 2014, Background);
+1. two distinct eligible candidate edges sharing an end cannot both agree with `layout`, so high
+   degree in the long-contig subgraph is evidence that at least one link is erroneous (source
+   Methods, “Scaffolding of larger contigs” and “Scoring edges”);
 2. every retained eligible edge strictly beats every eligible competitor (source selection rule);
 3. if genuine highest and second-highest incident scores have ratio strictly above `0.9`, no edge
    at that end is retained; equality at `0.9` still permits a decision (source no-decision rule);
 4. the retained edges form a matching (derived here);
 5. under the explicit no-cycle consistency assumption, they are `Admissible` and every component
    has exactly two telomeres (derived here from `ScaffoldingCount`);
-6. the verified component traversal computes genome-graph reachability and uses at most twice the
-   number of genome-graph edges in each recorded call count (source edge-visit claim, realized here
-   with union-find).
+6. a derived union-find traversal computes genome-graph reachability and records at most twice the
+   number of genome-graph edges in each primitive call count.
+
+Clause 6 formalizes an edge list that contains each genome-graph edge exactly once, but only counts
+MAKE-SET, FIND-SET and UNION calls. It does not count find-path work or subsequent label reads, and
+therefore does not prove the source's `O(|E|)` running-time claim in Background,
+“Link inconsistency detection”.
 
 Source: K. Sahlin et al., *BESST — Efficient scaffolding of large fragmented assemblies*, BMC
-Bioinformatics 15 (2014), 281, doi:10.1186/1471-2105-15-281, Background “Formalizing scaffolding”
-and Methods “Scoring edges”.
-
-Graph: new
-Place: Biology/bioinformatics/sequencing-and-genome-assembly -/
-public theorem scaffoldEdgeSelection_matching_and_componentTraversal {n : ℕ}
+Bioinformatics 15 (2014), 281, doi:10.1186/1471-2105-15-281, Background “Link inconsistency
+detection”, and Methods “Scaffolding of larger contigs” and “Scoring edges”. -/
+public theorem scaffoldEdgeSelection_matching_and_componentCallCounts {n : ℕ}
     (G : ScaffoldLinkGraph n) (layout : TrueScaffoldLayout n) :
     (∀ i j, (G.link i).edge ≠ (G.link j).edge → G.ShareEnd i j →
-      ¬(layout.Contains (G.link i).edge ∧ layout.Contains (G.link j).edge)) ∧
+      ¬(G.AgreesWithLongLayout layout i ∧ G.AgreesWithLongLayout layout j)) ∧
     (∀ i, G.IsRetained i → ∀ j, G.IsEligible j → j ≠ i →
       G.ShareEnd i j → G.score j < G.score i) ∧
     (∀ x best second, G.HighestTwoAtEnd G.score x best second →
-      0 < G.score best → (9 / 10 : ℝ) * G.score best < G.score second →
+      (9 / 10 : ℝ) * G.score best < G.score second →
       ∀ i, x ∈ (G.link i).edge → ¬G.IsRetained i) ∧
     (∀ e ∈ G.retainedEdges, ∀ f ∈ G.retainedEdges, e ≠ f →
       ∀ x ∈ e, x ∉ f) ∧
@@ -669,8 +690,8 @@ public theorem scaffoldEdgeSelection_matching_and_componentTraversal {n : ℕ}
     exact G.not_both_layout_edges_of_conflict layout hne hshare
   · intro i hi j hj hji hshare
     exact G.score_lt_of_competes_with_retained hi hj hji hshare
-  · intro x best second h hbest hclose i hi
-    exact G.no_retention_at_end_of_close_highestTwo h hbest hclose i hi
+  · intro x best second h hclose i hi
+    exact G.no_retention_at_end_of_close_highestTwo h hclose i hi
   · intro e he f hf hne x hxe
     exact G.selectedEdges_matching G.score he hf hne x hxe
   · intro hacyclic
