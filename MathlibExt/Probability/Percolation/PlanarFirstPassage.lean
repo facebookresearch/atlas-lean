@@ -155,15 +155,9 @@ theorem passageTime_comm (τ : Edge → ℝ) (x y : Vertex) :
 theorem passageTime_triangle (τ : Edge → ℝ) (hτ : ∀ e, 0 ≤ τ e) (x y z : Vertex) :
     passageTime τ x z ≤ passageTime τ x y + passageTime τ y z := by
   have h : passageTime τ x z - passageTime τ y z ≤ passageTime τ x y := by
-    change passageTime τ x z - passageTime τ y z ≤
-      sInf (Set.range fun p : Walk x y => walkCost τ p)
-    refine le_csInf (costs_nonempty τ x y) ?_
-    rintro _ ⟨p, rfl⟩
+    refine le_passageTime τ x y fun p => ?_
     have hp : passageTime τ x z - walkCost τ p ≤ passageTime τ y z := by
-      change passageTime τ x z - walkCost τ p ≤
-        sInf (Set.range fun q : Walk y z => walkCost τ q)
-      refine le_csInf (costs_nonempty τ y z) ?_
-      rintro _ ⟨q, rfl⟩
+      refine le_passageTime τ y z fun q => ?_
       have hq := passageTime_le_walkCost τ hτ (p.append q)
       rw [walkCost_append] at hq
       linarith

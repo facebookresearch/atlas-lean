@@ -347,17 +347,8 @@ private lemma mem_blockedA {n q : ℕ} (adj : Fin n → Fin n → Bool) (c : Fin
     exact ⟨j, by simp [hadj], hcj⟩
 
 private lemma mem_blockedB {n q : ℕ} (adj : Fin n → Fin n → Bool) (d : Fin n → Fin q) (i : Fin n) (col : Fin q) :
-    col ∈ blockedB adj d i ↔ ∃ j, adj i j = true ∧ d j = col := by
-  unfold blockedB neigh
-  constructor
-  · intro h
-    obtain ⟨j, hj, hcj⟩ := Finset.mem_image.mp h
-    have hadj : adj i j = true := by simp at hj; exact hj
-    exact ⟨j, hadj, hcj⟩
-  · intro h
-    obtain ⟨j, hadj, hcj⟩ := h
-    apply Finset.mem_image.mpr
-    exact ⟨j, by simp [hadj], hcj⟩
+    col ∈ blockedB adj d i ↔ ∃ j, adj i j = true ∧ d j = col :=
+  mem_blockedA adj d i col
 
 private lemma accept_eq_notmem {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (hadj : ∀ i j, adj i j = true → adj j i = true)
@@ -388,28 +379,8 @@ private lemma accept_eq_notmem {n q : ℕ} (adj : Fin n → Fin n → Bool)
 private lemma accept_eq_notmemB {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (hadj : ∀ i j, adj i j = true → adj j i = true)
     (d : Fin n → Fin q) (hd : IsProper adj d) (i : Fin n) (col : Fin q) :
-    IsProper adj (Function.update d i col) ↔ col ∉ blockedB adj d i := by
-  rw [accept_iff adj hadj d hd i col]
-  have hns : adj i i ≠ true := no_self adj d hd i
-  constructor
-  · intro h hmem
-    obtain ⟨havoid, _⟩ := h
-    rw [mem_blockedB] at hmem
-    obtain ⟨j, hadj', hcj⟩ := hmem
-    have hji : j ≠ i := by
-      intro heq
-      rw [heq] at hadj'
-      exact hns hadj'
-    have hne : col ≠ d j := havoid j hadj' hji
-    rw [hcj] at hne
-    exact hne rfl
-  · intro h
-    constructor
-    · intro j hij hji heq
-      apply h
-      rw [mem_blockedB]
-      exact ⟨j, hij, heq.symm⟩
-    · exact hns
+    IsProper adj (Function.update d i col) ↔ col ∉ blockedB adj d i :=
+  accept_eq_notmem adj hadj d hd i col
 
 private lemma self_not_blockedA {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (c : Fin n → Fin q) (hc : IsProper adj c) (i : Fin n) :
@@ -423,13 +394,8 @@ private lemma self_not_blockedA {n q : ℕ} (adj : Fin n → Fin n → Bool)
 
 private lemma self_not_blockedB {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (d : Fin n → Fin q) (hd : IsProper adj d) (i : Fin n) :
-    d i ∉ blockedB adj d i := by
-  rw [mem_blockedB]
-  intro h
-  obtain ⟨j, hadj, hcj⟩ := h
-  have hne : d i ≠ d j := hd i j hadj
-  rw [hcj] at hne
-  exact hne rfl
+    d i ∉ blockedB adj d i :=
+  self_not_blockedA adj d hd i
 
 private lemma blocked_ne_selfA {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (c : Fin n → Fin q) (hc : IsProper adj c) (i : Fin n) (col : Fin q)
@@ -440,10 +406,8 @@ private lemma blocked_ne_selfA {n q : ℕ} (adj : Fin n → Fin n → Bool)
 
 private lemma blocked_ne_selfB {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (d : Fin n → Fin q) (hd : IsProper adj d) (i : Fin n) (col : Fin q)
-    (hmem : col ∈ blockedB adj d i) : col ≠ d i := by
-  intro heq
-  rw [heq] at hmem
-  exact self_not_blockedB adj d hd i hmem
+    (hmem : col ∈ blockedB adj d i) : col ≠ d i :=
+  blocked_ne_selfA adj d hd i col hmem
 
 -- Helper: value at i after update
 
@@ -460,10 +424,8 @@ open Classical in
 private lemma upd_val_d {n q : ℕ} (adj : Fin n → Fin n → Bool) (d : Fin n → Fin q)
     (i : Fin n) (col : Fin q) :
     (if IsProper adj (Function.update d i col) then Function.update d i col else d) i =
-      (if IsProper adj (Function.update d i col) then col else d i) := by
-  by_cases h : IsProper adj (Function.update d i col)
-  · simp [h, Function.update_self]
-  · simp [h]
+      (if IsProper adj (Function.update d i col) then col else d i) :=
+  upd_val_c adj d i col
 
 open Classical in
 private lemma after_disagreeing {n q : ℕ} (adj : Fin n → Fin n → Bool)
@@ -474,74 +436,13 @@ private lemma after_disagreeing {n q : ℕ} (adj : Fin n → Fin n → Bool)
     let d' := (if IsProper adj (Function.update d i col) then Function.update d i col else d)
     (c' i ≠ d' i ↔ (col ∈ blockedA adj c i ∨ col ∈ blockedB adj d i)) := by
   intro c' d'
-  have hacc_c := (accept_eq_notmem adj hadj c hc i col)
-  have hacc_d := (accept_eq_notmemB adj hadj d hd i col)
-  by_cases hCc : IsProper adj (Function.update c i col)
-  · by_cases hDd : IsProper adj (Function.update d i col)
-    · have hc_i : c' i = col := by
-        simp only [c']
-        simp [hCc, Function.update_self]
-      have hd_i : d' i = col := by
-        simp only [d']
-        simp [hDd, Function.update_self]
-      have hnmemA : col ∉ blockedA adj c i := hacc_c.mp hCc
-      have hnmemB : col ∉ blockedB adj d i := hacc_d.mp hDd
-      constructor
-      · intro hne
-        rw [hc_i, hd_i] at hne
-        exact absurd rfl hne
-      · intro hor
-        cases hor with
-        | inl hmem => exact absurd hmem hnmemA
-        | inr hmem => exact absurd hmem hnmemB
-    · have hc_i : c' i = col := by
-        simp only [c']
-        simp [hCc, Function.update_self]
-      have hd_i : d' i = d i := by
-        simp only [d']
-        simp [hDd]
-      have hmemB : col ∈ blockedB adj d i := by
-        by_contra hnmem
-        exact hDd (hacc_d.mpr hnmem)
-      have hne_col : col ≠ d i := blocked_ne_selfB adj d hd i col hmemB
-      constructor
-      · intro _
-        exact Or.inr hmemB
-      · intro _
-        rw [hc_i, hd_i]
-        exact hne_col
-  · by_cases hDd : IsProper adj (Function.update d i col)
-    · have hc_i : c' i = c i := by
-        simp only [c']
-        simp [hCc]
-      have hd_i : d' i = col := by
-        simp only [d']
-        simp [hDd, Function.update_self]
-      have hmemA : col ∈ blockedA adj c i := by
-        by_contra hnmem
-        exact hCc (hacc_c.mpr hnmem)
-      have hne_col : c i ≠ col := Ne.symm (blocked_ne_selfA adj c hc i col hmemA)
-      constructor
-      · intro _
-        exact Or.inl hmemA
-      · intro _
-        rw [hc_i, hd_i]
-        exact hne_col
-    · have hc_i : c' i = c i := by
-        simp only [c']
-        simp [hCc]
-      have hd_i : d' i = d i := by
-        simp only [d']
-        simp [hDd]
-      have hmemA : col ∈ blockedA adj c i := by
-        by_contra hnmem
-        exact hCc (hacc_c.mpr hnmem)
-      constructor
-      · intro _
-        exact Or.inl hmemA
-      · intro _
-        rw [hc_i, hd_i]
-        exact hdis
+  simp only [c', d', upd_val_c]
+  simp only [accept_eq_notmem adj hadj c hc i col, accept_eq_notmemB adj hadj d hd i col, ite_not]
+  split_ifs with hA hB hB
+  · exact iff_of_true hdis (Or.inl hA)
+  · exact iff_of_true (blocked_ne_selfA adj c hc i col hA).symm (Or.inl hA)
+  · exact iff_of_true (blocked_ne_selfB adj d hd i col hB) (Or.inr hB)
+  · simp [hA, hB]
 
 open Classical in
 private lemma after_agreeing {n q : ℕ} (adj : Fin n → Fin n → Bool)
@@ -553,81 +454,13 @@ private lemma after_agreeing {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (c' i ≠ d' i ↔ ((col ∈ blockedA adj c i ∧ col ∉ blockedB adj d i) ∨
       (col ∉ blockedA adj c i ∧ col ∈ blockedB adj d i))) := by
   intro c' d'
-  have hacc_c := (accept_eq_notmem adj hadj c hc i col)
-  have hacc_d := (accept_eq_notmemB adj hadj d hd i col)
-  by_cases hCc : IsProper adj (Function.update c i col)
-  · by_cases hDd : IsProper adj (Function.update d i col)
-    · have hc_i : c' i = col := by
-        simp only [c']
-        simp [hCc, Function.update_self]
-      have hd_i : d' i = col := by
-        simp only [d']
-        simp [hDd, Function.update_self]
-      have hnmemA : col ∉ blockedA adj c i := hacc_c.mp hCc
-      have hnmemB : col ∉ blockedB adj d i := hacc_d.mp hDd
-      constructor
-      · intro hne
-        rw [hc_i, hd_i] at hne
-        exact absurd rfl hne
-      · intro hor
-        cases hor with
-        | inl h => exact absurd h.1 hnmemA
-        | inr h => exact absurd h.2 hnmemB
-    · have hc_i : c' i = col := by
-        simp only [c']
-        simp [hCc, Function.update_self]
-      have hd_i : d' i = d i := by
-        simp only [d']
-        simp [hDd]
-      have hnmemA : col ∉ blockedA adj c i := hacc_c.mp hCc
-      have hmemB : col ∈ blockedB adj d i := by
-        by_contra hnmem
-        exact hDd (hacc_d.mpr hnmem)
-      have hne_col : col ≠ d i := blocked_ne_selfB adj d hd i col hmemB
-      constructor
-      · intro _
-        exact Or.inr ⟨hnmemA, hmemB⟩
-      · intro _
-        rw [hc_i, hd_i]
-        exact hne_col
-  · by_cases hDd : IsProper adj (Function.update d i col)
-    · have hc_i : c' i = c i := by
-        simp only [c']
-        simp [hCc]
-      have hd_i : d' i = col := by
-        simp only [d']
-        simp [hDd, Function.update_self]
-      have hmemA : col ∈ blockedA adj c i := by
-        by_contra hnmem
-        exact hCc (hacc_c.mpr hnmem)
-      have hnmemB : col ∉ blockedB adj d i := hacc_d.mp hDd
-      have hne_col : c i ≠ col := Ne.symm (blocked_ne_selfA adj c hc i col hmemA)
-      constructor
-      · intro _
-        exact Or.inl ⟨hmemA, hnmemB⟩
-      · intro _
-        rw [hc_i, hd_i]
-        exact hne_col
-    · have hc_i : c' i = c i := by
-        simp only [c']
-        simp [hCc]
-      have hd_i : d' i = d i := by
-        simp only [d']
-        simp [hDd]
-      have hmemA : col ∈ blockedA adj c i := by
-        by_contra hnmem
-        exact hCc (hacc_c.mpr hnmem)
-      have hmemB : col ∈ blockedB adj d i := by
-        by_contra hnmem
-        exact hDd (hacc_d.mpr hnmem)
-      constructor
-      · intro hne
-        rw [hc_i, hd_i, hagr] at hne
-        exact absurd rfl hne
-      · intro hor
-        cases hor with
-        | inl h => exact absurd hmemB h.2
-        | inr h => exact absurd hmemA h.1
+  simp only [c', d', upd_val_c]
+  simp only [accept_eq_notmem adj hadj c hc i col, accept_eq_notmemB adj hadj d hd i col, ite_not]
+  split_ifs with hA hB hB
+  · simp [hagr, hA, hB]
+  · exact iff_of_true (blocked_ne_selfA adj c hc i col hA).symm (Or.inl ⟨hA, hB⟩)
+  · exact iff_of_true (blocked_ne_selfB adj d hd i col hB) (Or.inr ⟨hA, hB⟩)
+  · simp [hA, hB]
 
 open Classical in
 private lemma update_other {n q : ℕ} (adj : Fin n → Fin n → Bool) (c : Fin n → Fin q)
@@ -765,6 +598,24 @@ private lemma card_symm_le {n q : ℕ} (adj : Fin n → Fin n → Bool) (c d : F
 
 
 open Classical in
+/-- Let `adj` be any Boolean adjacency relation on `Fin n`, let `c d : Fin n → Fin q`, and let
+`i : Fin n`. For a proposal `col : Fin q`, each map moves to its update at `i` by `col` when
+that updated map is proper for `adj`, and otherwise keeps its old value. Summed over all
+proposals `col`, the Hamming distance of the moved maps is `q` times the current distance
+minus `q` times the indicator of `c i ≠ d i`, plus the number of proposals after which the
+moved maps disagree at `i`. -/
+private lemma sum_hamming_step {n q : ℕ} (adj : Fin n → Fin n → Bool) (c d : Fin n → Fin q)
+    (i : Fin n) :
+    (∑ col, ((hammingDist (if IsProper adj (Function.update c i col) then Function.update c i col else c) (if IsProper adj (Function.update d i col) then Function.update d i col else d) : ℕ) : ℝ))
+      = (q : ℝ) * (((hammingDist c d : ℕ) : ℝ) - (if c i ≠ d i then (1 : ℝ) else 0))
+        + ((Finset.univ.filter (fun col =>
+          (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
+            (if IsProper adj (Function.update d i col) then Function.update d i col else d) i)).card : ℝ) := by
+  rw [Finset.sum_congr rfl (fun col _ => hamming_update_eq adj c d i col),
+    Finset.sum_add_distrib, Finset.sum_boole, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+
+open Classical in
 private lemma per_site_dis {n q : ℕ} [Nonempty (Fin n)] [Nonempty (Fin q)]
     (adj : Fin n → Fin n → Bool)
     (hadj : ∀ i j, adj i j = true → adj j i = true)
@@ -773,67 +624,18 @@ private lemma per_site_dis {n q : ℕ} [Nonempty (Fin n)] [Nonempty (Fin q)]
     (i : Fin n) (hdis : c i ≠ d i) :
     (∑ col, ((hammingDist (if IsProper adj (Function.update c i col) then Function.update c i col else c) (if IsProper adj (Function.update d i col) then Function.update d i col else d) : ℕ) : ℝ))
       ≤ (q : ℝ) * ((hammingDist c d : ℕ) : ℝ) - (q : ℝ) + (Δ : ℝ) + ((disNeigh adj c d i).card : ℝ) := by
-  have hpt : ∀ col : Fin q,
-      ((hammingDist (if IsProper adj (Function.update c i col) then Function.update c i col else c) (if IsProper adj (Function.update d i col) then Function.update d i col else d) : ℕ) : ℝ)
-      = ((hammingDist c d : ℕ) : ℝ) - 1 + (if (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-          (if IsProper adj (Function.update d i col) then Function.update d i col else d) i then (1 : ℝ) else 0) := by
-    intro col
-    have hcol := hamming_update_eq adj c d i col
-    simp only at hcol
-    rw [ite_eq_left hdis] at hcol
-    exact hcol
-  have hsum_eq : (∑ col, ((hammingDist (if IsProper adj (Function.update c i col) then Function.update c i col else c) (if IsProper adj (Function.update d i col) then Function.update d i col else d) : ℕ) : ℝ))
-      = (q : ℝ) * (((hammingDist c d : ℕ) : ℝ) - 1) + ∑ col, (if (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-          (if IsProper adj (Function.update d i col) then Function.update d i col else d) i then (1 : ℝ) else 0) := by
-    rw [Finset.sum_congr rfl (fun col _ => hpt col)]
-    rw [Finset.sum_add_distrib]
-    congr 1
-    rw [Finset.sum_const]
-    simp [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  rw [hsum_eq]
   have hfilter : (Finset.univ.filter (fun col =>
       (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
         (if IsProper adj (Function.update d i col) then Function.update d i col else d) i))
       = blockedA adj c i ∪ blockedB adj d i := by
-    have hcongr : ∀ col ∈ (Finset.univ : Finset (Fin q)),
-        (((if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-          (if IsProper adj (Function.update d i col) then Function.update d i col else d) i)
-          ↔ col ∈ blockedA adj c i ∪ blockedB adj d i) := by
-      intro col _
-      have haf := after_disagreeing adj hadj c d hc hd i col hdis
-      simp only at haf
-      rw [haf]
-      rw [Finset.mem_union]
-    have h1 := Finset.filter_congr hcongr
-    rw [Finset.filter_univ_mem] at h1
-    exact h1
-  have hafter_eq : (∑ col, (if (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-      (if IsProper adj (Function.update d i col) then Function.update d i col else d) i then (1 : ℝ) else 0))
-      = (((blockedA adj c i ∪ blockedB adj d i).card : ℕ) : ℝ) := by
-    have hboole : (∑ x ∈ (Finset.univ : Finset (Fin q)), (if (if IsProper adj (Function.update c i x) then Function.update c i x else c) i ≠
-        (if IsProper adj (Function.update d i x) then Function.update d i x else d) i then (1 : ℝ) else 0))
-        = ((((Finset.univ.filter (fun col =>
-          (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-            (if IsProper adj (Function.update d i col) then Function.update d i col else d) i)).card : ℕ)) : ℝ) :=
-      Finset.sum_boole _ _
-    rw [hfilter] at hboole
-    simpa using hboole
-  rw [hafter_eq]
-  have hcard_le : ((blockedA adj c i ∪ blockedB adj d i).card : ℝ) ≤ (Δ : ℝ) + ((disNeigh adj c d i).card : ℝ) := by
-    have hnat : (blockedA adj c i ∪ blockedB adj d i).card ≤ Δ + (disNeigh adj c d i).card :=
-      card_union_le_add adj c d i Δ hdeg
-    calc (((blockedA adj c i ∪ blockedB adj d i).card : ℕ) : ℝ)
-        ≤ ((Δ + (disNeigh adj c d i).card : ℕ) : ℝ) := by
-          apply Nat.cast_le.mpr
-          exact hnat
-      _ = (Δ : ℝ) + ((disNeigh adj c d i).card : ℝ) := by
-          push_cast
-          ring
-  calc (q : ℝ) * (((hammingDist c d : ℕ) : ℝ) - 1) + (((blockedA adj c i ∪ blockedB adj d i).card : ℕ) : ℝ)
-      ≤ (q : ℝ) * (((hammingDist c d : ℕ) : ℝ) - 1) + ((Δ : ℝ) + ((disNeigh adj c d i).card : ℝ)) := by
-        apply add_le_add_right
-        exact hcard_le
-    _ = (q : ℝ) * ((hammingDist c d : ℕ) : ℝ) - (q : ℝ) + (Δ : ℝ) + ((disNeigh adj c d i).card : ℝ) := by ring
+    ext col
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
+    exact after_disagreeing adj hadj c d hc hd i col hdis
+  have hcard : ((blockedA adj c i ∪ blockedB adj d i).card : ℝ)
+      ≤ (Δ : ℝ) + ((disNeigh adj c d i).card : ℝ) := by
+    exact_mod_cast card_union_le_add adj c d i Δ hdeg
+  rw [sum_hamming_step adj c d i, hfilter, ite_eq_left hdis, mul_sub, mul_one]
+  linarith
 
 open Classical in
 private lemma per_site_agr {n q : ℕ} [Nonempty (Fin n)] [Nonempty (Fin q)]
@@ -844,91 +646,18 @@ private lemma per_site_agr {n q : ℕ} [Nonempty (Fin n)] [Nonempty (Fin q)]
     (i : Fin n) (hagr : c i = d i) :
     (∑ col, ((hammingDist (if IsProper adj (Function.update c i col) then Function.update c i col else c) (if IsProper adj (Function.update d i col) then Function.update d i col else d) : ℕ) : ℝ))
       ≤ (q : ℝ) * ((hammingDist c d : ℕ) : ℝ) + 2 * ((disNeigh adj c d i).card : ℝ) := by
-  have hnot : ¬ (c i ≠ d i) := fun h => h hagr
-  have hpt : ∀ col : Fin q,
-      ((hammingDist (if IsProper adj (Function.update c i col) then Function.update c i col else c) (if IsProper adj (Function.update d i col) then Function.update d i col else d) : ℕ) : ℝ)
-      = ((hammingDist c d : ℕ) : ℝ) + (if (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-          (if IsProper adj (Function.update d i col) then Function.update d i col else d) i then (1 : ℝ) else 0) := by
-    intro col
-    have hcol := hamming_update_eq adj c d i col
-    simp only at hcol
-    rw [ite_eq_right hnot] at hcol
-    -- hcol : ((hammingDist ...  : ℕ) : ℝ)= ((hammingDist   : ℕ) : ℝ)- 0 + after; need = ((hammingDist   : ℕ) : ℝ)+ after
-    have hsub : ((hammingDist c d : ℕ) : ℝ) - (0 : ℝ) = ((hammingDist c d : ℕ) : ℝ) := by ring
-    rw [hsub] at hcol
-    exact hcol
-  have hsum_eq : (∑ col, ((hammingDist (if IsProper adj (Function.update c i col) then Function.update c i col else c) (if IsProper adj (Function.update d i col) then Function.update d i col else d) : ℕ) : ℝ))
-      = (q : ℝ) * ((hammingDist c d : ℕ) : ℝ) + ∑ col, (if (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-          (if IsProper adj (Function.update d i col) then Function.update d i col else d) i then (1 : ℝ) else 0) := by
-    rw [Finset.sum_congr rfl (fun col _ => hpt col)]
-    rw [Finset.sum_add_distrib]
-    congr 1
-    rw [Finset.sum_const]
-    simp [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  rw [hsum_eq]
   have hfilter : (Finset.univ.filter (fun col =>
       (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
         (if IsProper adj (Function.update d i col) then Function.update d i col else d) i))
       = (blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i) := by
-    have hcongr : ∀ col ∈ (Finset.univ : Finset (Fin q)),
-        (((if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-          (if IsProper adj (Function.update d i col) then Function.update d i col else d) i)
-          ↔ col ∈ (blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i)) := by
-      intro col _
-      have haf := after_agreeing adj hadj c d hc hd i col hagr
-      simp only at haf
-      constructor
-      · intro hafter
-        rw [haf] at hafter
-        rw [Finset.mem_union]
-        cases hafter with
-        | inl h =>
-          exact Or.inl (Finset.mem_sdiff.mpr h)
-        | inr h =>
-          obtain ⟨hnA, hmB⟩ := h
-          exact Or.inr (Finset.mem_sdiff.mpr ⟨hmB, hnA⟩)
-      · intro hmem
-        rw [Finset.mem_union] at hmem
-        rw [haf]
-        cases hmem with
-        | inl h =>
-          have hm := Finset.mem_sdiff.mp h
-          exact Or.inl hm
-        | inr h =>
-          have hm := Finset.mem_sdiff.mp h
-          obtain ⟨hmB, hnA⟩ := hm
-          exact Or.inr ⟨hnA, hmB⟩
-    have h1 := Finset.filter_congr hcongr
-    rw [Finset.filter_univ_mem] at h1
-    exact h1
-  have hafter_eq : (∑ col, (if (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-      (if IsProper adj (Function.update d i col) then Function.update d i col else d) i then (1 : ℝ) else 0))
-      = ((((blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i)).card : ℕ) : ℝ) := by
-    have hboole : (∑ x ∈ (Finset.univ : Finset (Fin q)), (if (if IsProper adj (Function.update c i x) then Function.update c i x else c) i ≠
-        (if IsProper adj (Function.update d i x) then Function.update d i x else d) i then (1 : ℝ) else 0))
-        = ((((Finset.univ.filter (fun col =>
-          (if IsProper adj (Function.update c i col) then Function.update c i col else c) i ≠
-            (if IsProper adj (Function.update d i col) then Function.update d i col else d) i)).card : ℕ)) : ℝ) :=
-      Finset.sum_boole _ _
-    rw [hfilter] at hboole
-    simpa using hboole
-  rw [hafter_eq]
-  have hcard_le : ((((blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i)).card : ℕ) : ℝ)
+    ext col
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, Finset.mem_sdiff]
+    exact (after_agreeing adj hadj c d hc hd i col hagr).trans (or_congr Iff.rfl and_comm)
+  have hcard : (((blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i)).card : ℝ)
       ≤ 2 * ((disNeigh adj c d i).card : ℝ) := by
-    have hnat : ((blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i)).card
-        ≤ 2 * (disNeigh adj c d i).card :=
-      card_symm_le adj c d i
-    calc (((((blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i)).card : ℕ)) : ℝ)
-        ≤ ((2 * (disNeigh adj c d i).card : ℕ) : ℝ) := by
-          apply Nat.cast_le.mpr
-          exact hnat
-      _ = 2 * ((disNeigh adj c d i).card : ℝ) := by
-          push_cast
-          ring
-  calc (q : ℝ) * ((hammingDist c d : ℕ) : ℝ) + (((((blockedA adj c i \ blockedB adj d i) ∪ (blockedB adj d i \ blockedA adj c i)).card : ℕ)) : ℝ)
-      ≤ (q : ℝ) * ((hammingDist c d : ℕ) : ℝ) + (2 * ((disNeigh adj c d i).card : ℝ)) := by
-        apply add_le_add_right
-        exact hcard_le
+    exact_mod_cast card_symm_le adj c d i
+  rw [sum_hamming_step adj c d i, hfilter, ite_eq_right (not_not.mpr hagr), sub_zero]
+  linarith
 
 private lemma double_count {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (hadj : ∀ i j, adj i j = true → adj j i = true)
