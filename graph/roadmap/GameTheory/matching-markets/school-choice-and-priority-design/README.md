@@ -10,6 +10,7 @@ School choice and college admissions in which schools rank students by prioritie
 - [Multidimensional affirmative action privileges](multidimensional-affirmative-action-privileges/README.md)
 - [Branching with price-responsive priorities](branching-with-price-responsive-priorities/README.md)
 - [Hospital Tie Stability](hospital-tie-stability/README.md)
+- [Two-sided matching and school choice theorems](two-sided-matching-and-school-choice/README.md)
 
 ## Related topics
 

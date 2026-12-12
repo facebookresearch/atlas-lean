@@ -5,6 +5,7 @@ Matching markets in which agents arrive over time and matches, once formed, are 
 - [Dynamically stable matching](dynamically-stable-matching/README.md)
 - [Optimal dynamic matching](optimal-dynamic-matching/README.md)
 - [Dynamic kidney exchange](dynamic-kidney-exchange/README.md)
+- [Matching with contracts and large markets](matching-with-contracts-and-large-markets/README.md)
 
 ## Related topics
 

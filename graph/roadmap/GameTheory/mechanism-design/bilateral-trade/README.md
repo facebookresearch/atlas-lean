@@ -19,3 +19,4 @@
 - [Posted prices are not efficient](posted-price-not-efficient.md)
 - [Bilateral trade with probabilities and net transfers](bilateral-trade-with-probabilities-and-net-trans/README.md)
 - [Partnership Quote Risk](partnership-quote-risk/README.md)
+- [Auction theory and double auctions](auction-theory-and-double-auctions/README.md)
