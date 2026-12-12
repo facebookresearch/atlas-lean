@@ -1,28 +1,22 @@
 # Poisson network SIR as a reparametrized classical SIR model
 
-**Setting.** An SIR epidemic spreads on a configuration-model random graph on $n$ nodes with Poisson degree distribution of mean $\mu$, per-edge transmission rate $\beta$ and recovery rate $\gamma$. Since the Poisson law has excess mean degree $\mu_{ex} = \mu$ ($\kappa = \mu_{ex}/\mu = 1$), the pairwise closure $[ASI] \approx \kappa[AS][SI]/[S]$ is exact as $n \to \infty$, and the limiting proportions with $S(0) = 1$, $I(0) = \rho$ satisfy
+**Setting.** An SIR epidemic spreads on a configuration-model random graph on $n$ nodes with Poisson degree distribution of mean $\mu$, per-edge transmission rate $\beta$ and recovery rate $\gamma$. The Poisson network SIR model with $S(0) = 1$, $I(0) = \rho$ is
 
 $$\dot S = -\tilde\beta\,S\big(1 + \rho - S + \tilde{\mathcal R}^{-1}\log S\big), \qquad \dot I = -\dot S - \gamma I, \qquad R = 1 + \rho - S - I,$$
 
 with $\tilde\beta = \mu\beta$, $\tilde\gamma = \beta + \gamma$ and the network reproduction number $\tilde{\mathcal R} = \tilde\beta/\tilde\gamma = \mu\beta/(\beta + \gamma)$.
 
-The classical SIR model with initial infected fraction $d$, infection rate $b$ and recovery rate $c$ has the same structure,
+For $b, c > 0$, the classical SIR model $\dot S = -bSI$, $\dot I = bSI - cI$, $\dot R = cI$ with $S(0) = 1$, $I(0) = d$, $R(0) = 0$ satisfies
 
 $$\dot S = -b\,S\big(1 + d - S + \mathcal{R}_0^{-1}\log S\big), \qquad \dot I = -\dot S - cI, \qquad \mathcal{R}_0 = b/c .$$
 
-**Proposition.** The epidemic-curve equations (hence the $S$-curves) of the Poisson network model and of the classical SIR model coincide iff $b = \tilde\beta$, $d = \rho$ and $c = \tilde\gamma$; then $\mathcal R_0 = \tilde{\mathcal R}$. In that case, if $\mathcal R_0 < \mu$, the network model's infection curve satisfies
+**Proposition.** Let $b, c, \beta, \gamma > 0$ and $\mu > 0$. The epidemic-curve equations (hence the $S$-curves) of the Poisson network model and of the classical SIR model coincide iff $b = \tilde\beta$, $d = \rho$ and $c = \tilde\gamma$; then $\mathcal R_0 = \tilde{\mathcal R} < \mu$, and the network model's infection curve satisfies
 
-$$\dot I = -\dot S - c\Big(1 - \frac{\mathcal R_0}{\mu}\Big)I,$$
+$$\dot I = -\dot S - c\Big(1 - \frac{\mathcal R_0}{\mu}\Big)I.$$
 
-so the two models differ only through the recovery term, by the factor $1 - \mathcal R_0/\mu$, which tends to $1$ as the mean degree grows: the classical SIR model is the dense-network limit, and the mean degree $\mu$ is one extra parameter capturing contact heterogeneity.
+## Remarks
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
-## Expansion
-
-In the classical model $\dot I = -\dot S - cI$ and $\dot S = -bSI$; integrating $\dot S/S = -b I$ and eliminating $I$ with the conservation law yields the closed $S$ equation with the $\log S$ term. For the Poisson network the exact pairwise closure leads to the same closed form with $(\tilde\beta, \tilde\gamma, \rho)$, where the effective "recovery" $\tilde\gamma = \beta + \gamma$ in the $S$ equation includes edges lost when a partner transmits. The infected compartment however still recovers at rate $\gamma = \tilde\gamma - \tilde\beta/\mu = c(1 - \mathcal R_0/\mu)$, which gives the corrected infection curve. Matching coefficients of the two closed $S$ equations proves the "iff".
+The source's claims beyond the statement above. Section II.B, p. 5: "and consequently implies that $\mu = \Psi'(1) = \Psi''(1)/\mu = \mu_{ex}$, so that $\kappa = 1$ (see also Theorem 1)." Theorem 1 [Exact pairwise closure], p. 4: "The system (3) may be closed exactly by setting $[ASI] \simeq \kappa \frac{[AS][SI]}{[S]}$ for $A \in \{S, I\}$ iff the degree distribution $p$ is binomial, Poisson or negative binomial. The closure is exact in the sense that the equality in (1) with both sides multiplied by $n^{-1}$ holds asymptotically as $n \to \infty$." Section II.B, p. 5, after Proposition 1: "The result above indicates that the Poisson network SIR model will closely approximate the classical SIR model in terms of its Susceptible-Infected-Recovered (SIR) curves when the mean degree of the Poisson network ($\mu$) is high. In this scenario, the factor $1 - R_0/\mu$ approaches one." and "The lowest curve corresponds to $\mu = \infty$ which is the classical SIR model represented by ODEs (1) and (2)."
 
 ## Sources
 
