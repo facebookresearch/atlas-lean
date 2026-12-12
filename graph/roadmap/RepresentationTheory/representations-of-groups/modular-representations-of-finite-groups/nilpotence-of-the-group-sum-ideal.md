@@ -13,4 +13,4 @@ Let $G$ be a finite group and $k$ a field. Write $s=\sum_{g\in G}g$ in $k[G]$. T
 
 ## Sources
 
-- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016. Ideality and the nilpotence criterion are posed in §6.6, Exercise 2(a–b), p. 97.
+- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), 23 February 2016. Ideality and the nilpotence criterion are posed in §6.6, Exercise 2(a–b), p. 97.
