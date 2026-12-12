@@ -14,7 +14,8 @@ Brooks' theorem guarantees existence. The algorithm samples small palettes as in
 
 - [Brooks' theorem](../../../../GraphTheory/graph-coloring/part-01/brooks.md)
 - [Assadi-Chen-Khanna palette sparsification theorem for (Delta + 1)-coloring](palette-sparsification-theorem-delta-plus-one.md)
-- [Sparse-dense decomposition of graphs of maximum degree Delta into sparse vertices and almost-cliques](sparse-dense-decomposition-of-bounded-degree-graphs.md)
+- [Edge count in neighborhoods of sparse vertices](edge-count-in-neighborhoods-of-sparse-vertices.md)
+- [Sparse-dense decomposition into almost-cliques](sparse-dense-decomposition-into-almost-cliques.md)
 
 ## Sources
 
