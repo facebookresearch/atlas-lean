@@ -5,3 +5,7 @@
 - [Fatou–Bieberbach domains](is-fatou-bieberbach-domain.md)
 - [Pseudoconvex domains](is-pseudoconvex-domain.md)
 - [Bounded-iterate Fatou set of a self-map of ℂ²](fatou-set.md)
+
+## Holomorphic extension from slices
+
+- [Holomorphic extension from an off-center ball section](holomorphic-extension-from-an-off-center-ball-section.md)
