@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.SystemsBiology.GRNMultiplicativeNoiseStability
+import Mathlib.Algebra.Order.Star.Real
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped NNReal Matrix
