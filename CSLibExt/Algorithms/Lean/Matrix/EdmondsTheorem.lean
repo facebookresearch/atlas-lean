@@ -31,7 +31,7 @@ $\mathbb{Z}[x_{ij}]$, with $(E_G)_{ij} = x_{ij}$ if $ij$ is an edge and $0$ othe
 matching of $G$ pairs every right vertex $j$ with a left vertex $\sigma(j)$ by a permutation
 $\sigma$ using only edges. Then $\det E_G \ne 0$ as a polynomial if and only if $G$ has a
 perfect matching. Consequently, if the variables are replaced by values drawn independently and
-uniformly from a finite subset $T$ of a field (or of $\mathbb{Z}$, or of any integral domain),
+uniformly from a finite subset $T$ of an integral domain (for example a field or $\mathbb{Z}$),
 then: if $G$ has no perfect matching the determinant is always $0$; if $G$ has one, the
 determinant is $0$ with probability at most $n/|T|$. The probability is
 `edmondsSingularFraction adj T`, the fraction of substitutions in $T^{n^2}$ at which the
