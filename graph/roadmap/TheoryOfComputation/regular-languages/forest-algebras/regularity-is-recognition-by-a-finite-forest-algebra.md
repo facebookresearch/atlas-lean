@@ -15,7 +15,11 @@ None.
 
 ## Expansion
 
-The sources state this equivalence without proof, one of them calling it easy to show. A proof would need a precise unranked forest automaton model, the closure of the regular forest languages under Boolean operations, and the translation between automata and finite forest algebras, which the sources only mention in passing; each gets a page once a source settles it.
+This node still needs its proof broken down. The sources state the equivalence without proof, one of them calling it easy to show. The pages to add are:
+
+- the forest automaton model for unranked ordered forests: a modification of the bottom-up tree automaton whose transition function copes with unbounded branching and whose acceptance condition looks at the sequence of states at the roots of the trees of the forest, for which Bojańczyk, Straubing and Walukiewicz refer to Bojańczyk and Walukiewicz, "Forest algebras", in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008, pp. 107–132 (Section 3 of their paper);
+- the equivalence of monadic second-order definability and recognition by forest automata, which Bojańczyk, Segoufin and Straubing credit to Comon et al., *Tree automata techniques and applications*, Chapter 8, including the closure of regular languages under the Boolean operations and under projection of an extended alphabet that the translation from sentences to automata uses;
+- the translation between forest automata and finite forest algebras, for which Bojańczyk, Straubing and Walukiewicz refer to the same chapter by Bojańczyk and Walukiewicz (there for computing the syntactic forest algebra from an automaton), and of which Bojańczyk, Segoufin and Straubing note that the translation from automata into forest algebras is exponential.
 
 ## Sources
 

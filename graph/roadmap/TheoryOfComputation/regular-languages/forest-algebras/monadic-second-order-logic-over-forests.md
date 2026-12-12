@@ -1,6 +1,6 @@
 # Monadic second-order logic over forests
 
-Monadic second-order logic over forests speaks about the nodes of a forest and sets of nodes, with the ancestor relation and the order of siblings as its only relations.
+Monadic second-order logic over forests speaks about the nodes of a forest and sets of nodes, through the letter predicates, the ancestor relation and the order of siblings.
 
 Fix a finite alphabet $A$. A forest $t \in H_A$ (see [forest algebra](forest-algebra.md)) is viewed as a relational structure whose domain is the set of nodes of $t$ (the empty forest gives the structure with empty domain), with
 

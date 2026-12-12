@@ -4,9 +4,9 @@ The syntactic forest algebra is the smallest recognizing algebra, so a forest la
 
 Let $A$ be a finite alphabet and $L \subseteq H_A$ a forest language. Then $L$ is [regular](regular-forest-languages.md) if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ is finite.
 
-The syntactic morphism recognizes $L$ and $(H_L, V_L)$ divides every forest algebra that recognizes $L$, so the equivalence follows from the [characterization of regularity by finite recognizing algebras](regularity-is-recognition-by-a-finite-forest-algebra.md): if $(H_L, V_L)$ is finite, the syntactic morphism shows that $L$ is regular; if $L$ is regular, some finite forest algebra recognizes it, and $(H_L, V_L)$, a quotient of a subalgebra of it, is finite.
+## Remarks
 
-**Remarks.** The source's claims beyond the statement above, on computing the syntactic forest algebra:
+The source's claims beyond the statement above. They concern computing the syntactic forest algebra:
 
 - "An important fact in applications of this theory is that one can effectively compute the syntactic morphism and algebra of a regular forest language $L$ from any automaton that recognizes $L$. (See [3].)" (Bojańczyk, Straubing and Walukiewicz, Section 4.2, last sentences of the first paragraph; the reference [3] there is Bojańczyk and Walukiewicz, "Forest algebras".)
 - "We assume the language is given by its syntactic forest algebra, which can be computed in polynomial time from any recognizing forest algebra." (Bojańczyk, Segoufin and Straubing, Section 4, proof of Corollary 4.2.)

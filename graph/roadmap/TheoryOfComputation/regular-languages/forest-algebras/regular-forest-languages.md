@@ -2,9 +2,11 @@
 
 The regular forest languages are the forest languages that finite automata on unranked ordered forests recognize, and equally the ones that monadic second-order logic defines.
 
-Over a finite alphabet $A$, call a forest language $L \subseteq H_A$ *regular* when it is [MSO-definable](monadic-second-order-logic-over-forests.md): $L = L_\varphi$ for a sentence $\varphi$ of monadic second-order logic over forests, whose relations are the ancestor relation and the order of siblings.
+Over a finite alphabet $A$, call a forest language $L \subseteq H_A$ *regular* when it is [MSO-definable](monadic-second-order-logic-over-forests.md): $L = L_\varphi$ for a sentence $\varphi$ of monadic second-order logic over forests, which has the letter predicates, the ancestor relation and the order of siblings.
 
-**Remarks.** The source's claims beyond the statement above. The sources define regularity through automata and state its agreement with this logic:
+## Remarks
+
+The source's claims beyond the statement above. The sources define regularity through automata and state its agreement with this logic:
 
 - "There are several notions of automata for unranked ordered trees, see for instance [8, chapter 8]. They all recognize the same class of forest languages, called regular, which also corresponds to definability in MSO as defined below." (Bojańczyk, Segoufin and Straubing, Section 2, paragraph "Regular forest languages"; the reference [8] there is Comon et al., *Tree automata techniques and applications*.)
 - "In particular a language is definable in MSO$(<, <_h)$ iff it is regular [8, chapter 8]." (the same paper, Section 2, paragraph "Logic", where "$<_h$" is the sibling relation.)
