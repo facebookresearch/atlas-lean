@@ -69,3 +69,4 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 
 - [Stochastic processes and stopping times](stochastic-processes/README.md)
 - [Statistical decision theory and minimax testing](statistical-decision-theory/README.md)
+- [Asymptotic and semiparametric statistics](asymptotic-statistics/README.md)
