@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciproc
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumPrimitiveNondeficientPrimeReciprocalSumGe
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectPrimeReciprocalSumLeOfGcdFifteen
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumPrimitiveNondeficientPrimeReciprocalSumLtOfSingleOddExponent
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectPrimeReciprocalSumLtLogTwoSub
 
 /-! # Prime reciprocal sums of odd perfect and primitive non-deficient numbers
 
@@ -42,18 +43,6 @@ open MathlibExt.NumberTheory.PrimitiveNondeficientWanted
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Zelinsky's upper bound on the prime reciprocal sum of an odd perfect number.** Let $n$ be an
-odd perfect number whose least prime factor $p_1$ satisfies $p_1 \ge 11$, and let
-$T(n) = \sum_{p \mid n} 1/p$, the sum over the primes $p$ dividing $n$. Then
-$T(n) < \log 2 - \frac{11}{50 p_1^2}$.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Corollary 1 (`integers-2025-A59-cor-1`). -/
-public theorem_wanted oddPerfect_primeReciprocalSum_lt_log_two_sub
-    (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
-    ∑ p ∈ n.primeFactors, (1 : ℝ) / p < Real.log 2 - 11 / (50 * (n.minFac : ℝ) ^ 2)
 
 /-- **Lower bound for the prime-counting function at primes $p \ge 19$.** For every prime
 $p \ge 19$, the number $\pi(p)$ of primes at most $p$ satisfies $\pi(p) \ge p/\log p + 1$,

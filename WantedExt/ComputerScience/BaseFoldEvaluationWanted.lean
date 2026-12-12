@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Coding.FoldableLinearCode
-public import WantedExt.Complexity.KeyTheorems.AlgebrizationWanted
+public import CSLibExt.Complexity.KeyTheorems.MultilinearExtension
 public import Mathlib.Algebra.MvPolynomial.Eval
 
 /-!
@@ -55,9 +55,9 @@ noncomputable def coefficientPolynomial {F : Type*} [Field F] (n : ℕ)
   ∑ a : Fin n → Bool, MvPolynomial.C (m (coefficientIndex n a)) *
     ∏ i : Fin n, if a i then MvPolynomial.X i else 1
 
-/-- **Folding a foldable encoding computes a multilinear evaluation.** Over any field,
-one fold of an encoded message is the lower-level encoding of `m₀ + r m₁`, with
-contiguous halves. The divisor in `foldWord` is nonzero by `C.scale_ne`.
+/-- **Fold-step identity and terminal multilinear evaluation for foldable codes.** Over any field,
+one fold of an encoded message is the lower-level encoding of `m₀ + r m₁`, with contiguous halves.
+The divisor in `foldWord` is nonzero by `C.scale_ne`.
 
 When `k₀ = 1`, a trajectory starting at the level-`d` encoding and folding with
 challenges `r₁, …, r_d` ends at the base encoding of the scalar
