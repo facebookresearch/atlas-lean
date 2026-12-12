@@ -54,7 +54,6 @@ example (a b l : ℝ) (n : ℕ) (j : ℤ) :
     simp [hk]
 
 -- An all-pass multiplier does not have a strict modulus gap away from a proposed zero tangency.
-open Classical in
 example : ¬ (∀ θ ∈ Set.Icc (-Real.pi) Real.pi,
     θ ∉ ({0} : Finset ℝ) → ‖amplification 0 0 0 θ‖ < 1) := by
   intro h
@@ -69,6 +68,43 @@ example : ¬ HasFiniteDissipativeTangencies 0 0 0 := by
   obtain ⟨θ, hθ, hne⟩ := (Set.Icc_infinite
     (by linarith [Real.pi_pos] : -Real.pi < Real.pi)).exists_notMem_finset K
   simpa [amplification] using hgap θ hθ hne
+
+-- Strictly dissipative tangency cannot describe a constant unit-modulus multiplier.
+example : ¬ HasDissipativeTangency 0 0 0 0 := by
+  rintro ⟨c, σ, μ, _, hσ, r, hr, he⟩
+  obtain ⟨C, hC, hbound⟩ := Asymptotics.isBigO_iff'.mp hr
+  have hexp : Filter.Eventually (fun θ : ℝ =>
+      (1 : ℂ) = Complex.exp (-(c : ℂ) * (θ : ℂ) * Complex.I -
+        σ * (θ : ℂ) ^ (2 * μ) + r θ)) (nhds 0) := by
+    simpa [amplification] using he
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp (hbound.and hexp)
+  let t := min (ε / 2) (σ.re / (2 * C))
+  have ht : 0 < t := lt_min (by positivity) (by positivity)
+  have htε : t < ε := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+  have htC : C * t ≤ σ.re / 2 := by
+    have h := min_le_right (ε / 2) (σ.re / (2 * C))
+    have h' := (le_div_iff₀ (by positivity : 0 < 2 * C)).mp h
+    dsimp [t]
+    linarith
+  have hsmall : C * t < σ.re := lt_of_le_of_lt htC (by linarith)
+  obtain ⟨hbnd, heq⟩ := hball (y := t)
+    (by simpa [Real.dist_eq, abs_of_pos ht] using htε)
+  have hb : ‖r t‖ ≤ C * t ^ (2 * μ + 1) := by
+    simpa [norm_pow, Complex.norm_real, abs_of_pos ht] using hbnd
+  have hn := congrArg norm heq
+  rw [norm_one, Complex.norm_exp] at hn
+  have hz : (-(c : ℂ) * (t : ℂ) * Complex.I -
+      σ * (t : ℂ) ^ (2 * μ) + r t).re = 0 := by
+    simpa using hn.symm
+  have hre : σ.re * t ^ (2 * μ) = (r t).re := by
+    simp [Complex.mul_re, ← Complex.ofReal_pow] at hz
+    linarith
+  have hle : σ.re * t ^ (2 * μ) ≤ C * t ^ (2 * μ + 1) := by
+    rw [hre]
+    exact (Complex.re_le_norm (r t)).trans hb
+  rw [pow_succ] at hle
+  have hp : 0 < t ^ (2 * μ) := pow_pos ht _
+  nlinarith [mul_pos (sub_pos.mpr hsmall) hp]
 
 -- A local expansion witness uses the source's positive even order and error inside exp.
 example (a b l θ₀ c : ℝ) (σ : ℂ) (μ : ℕ) (r : ℝ → ℂ) (hμ : 0 < μ) (hσ : 0 < σ.re)

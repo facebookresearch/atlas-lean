@@ -68,14 +68,14 @@ def HasDissipativeTangency (a b l θ₀ : ℝ) : Prop :=
 
 /-- There is a finite set of frequencies in `[-π,π]` with amplification modulus one; all other
 frequencies in that interval have modulus strictly below one. At each member the local
-expansion has positive real diffusion and a positive integer even order as recorded by
-`HasDissipativeTangency`. The two endpoint representatives are allowed in the finite set.
+expansion has a diffusion coefficient with positive real part and a positive integer even order
+as recorded by `HasDissipativeTangency`. The real weights are `a`, `b`, `l`.
+The two endpoint representatives are allowed in the finite set.
 
 Source: Faye–Fouilhé–VanRullen (2023), Theorem 1. This records its hypotheses, not a stability
 bound, and imposes no particular number or location of tangent frequencies. -/
-def HasFiniteDissipativeTangencies (a b l : ℝ) : Prop := by
-  classical
-  exact ∃ K : Finset ℝ,
+def HasFiniteDissipativeTangencies (a b l : ℝ) : Prop :=
+  ∃ K : Finset ℝ,
     (∀ θ ∈ K, θ ∈ Set.Icc (-Real.pi) Real.pi ∧ ‖amplification a b l θ‖ = 1) ∧
     (∀ θ ∈ Set.Icc (-Real.pi) Real.pi, θ ∉ K → ‖amplification a b l θ‖ < 1) ∧
     ∀ θ ∈ K, HasDissipativeTangency a b l θ

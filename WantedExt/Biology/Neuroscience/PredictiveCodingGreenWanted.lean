@@ -80,14 +80,17 @@ public theorem_wanted green_norm_root_limit (a b l : ℝ) (hb : 0 ≤ b) (hb' : 
 /-- Suppose the real weights satisfy `0 ≤ b < 1` and `0 ≤ a + l ≤ 1`.
 If the amplification has finitely many unit-modulus frequencies in `[-π,π]`, modulus strictly
 less than one elsewhere on that interval, and at each such frequency an expansion
-`exp(-i c θ - σ θ^(2μ) + O(θ^(2μ+1)))` with real `c`, positive integer `μ` and `Re(σ) > 0`,
+`amplification(θₖ+θ)/amplification(θₖ) = exp(-i c θ - σ θ^(2μ) + O(θ^(2μ+1)))`
+as `θ → 0`, with real `c`, positive integer `μ` and `Re(σ) > 0`,
 there is a single constant `C > 0` such that every real initial sequence bounded by `M`
 has `|response a b l h n j| ≤ C M` at every positive natural time and integer layer.
 `C` may depend on the model weights but not on the initial sequence, its bound, time or layer.
 The finite-tangency condition is the hypothesis, not a substituted stability conclusion.
 
 Source: Faye–Fouilhé–VanRullen (2023), Theorem 1 and the definition of marginal stability
-following equation (14). -/
+following equation (14). The theorem is attributed there to Thomée (1965), Diaconis and
+Saloff-Coste (2014), Randles and Saloff-Coste (2015), Coulombel and Faye (2022), and
+Coeuret (2022); these works were not separately read here. -/
 public theorem_wanted marginal_stability (a b l : ℝ) (hb : 0 ≤ b) (hb' : b < 1)
     (_hs : 0 ≤ a + l ∧ a + l ≤ 1) (ht : HasFiniteDissipativeTangencies a b l) :
     ∃ C : ℝ, 0 < C ∧ ∀ (h : ℤ → ℝ) (M : ℝ), (∀ j : ℤ, |h j| ≤ M) →
