@@ -57,7 +57,7 @@ theorem crossing (hn : Odd (Fintype.card ι)) {A : Matrix ι ι ℝ} (p : Path A
     rw [e, p.source] at ht; exact h (neg_eq_zero.mp ht)
 
 omit [DecidableEq ι] in
-/-- **A continuous matrix family has a singular value along every antipodally matched path.**
+/-- **A path with opposite odd-size real endpoint matrices has a nontrivial kernel somewhere.**
 Suppose $F:X\to M_n(\mathbb R)$ is continuous, $n$ is odd, and $F(y)=-F(x)$. On
 every path from $x$ to $y$ there is a point where $F$ has a nonzero kernel vector.
 Thus an odd map on a sphere with a path joining antipodes cannot take values only
@@ -99,7 +99,7 @@ theorem pencil (hn : Odd (Fintype.card ι)) (A B : Matrix ι ι ℝ) :
 variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
   [FiniteDimensional ℝ F]
 
-/-- **Every parameter plane contains a zero divisor for a bilinear family in odd dimension.**
+/-- **Each parameter plane contains a singular direction for an odd-dimensional real target.**
 Let $b:E\times F\to F$ be real bilinear, with $F$ finite-dimensional of odd dimension.
 In the span of *each* independent pair $x,y\in E$ there is a nonzero $sx+ty$ with
 $s^2+t^2=1$ for which $b(sx+ty,v)=0$ for some nonzero $v$. Neither continuity of
@@ -123,9 +123,9 @@ theorem plane_kernel (b : E →ₗ[ℝ] F →ₗ[ℝ] F) (hn : Odd (finrank ℝ 
   have ⟨hs, ht⟩ := LinearIndependent.pair_iff.mp hxy s t h
   simp [hs, ht] at hst
 
-/-- **Nonsingular bilinear families on an odd-dimensional target have parameter rank at most one.**
-If $b:E\times F\to F$ vanishes on no pair of nonzero vectors, with $F$ finite and
-odd-dimensional over $\mathbb R$, then $\operatorname{rank}_{\mathbb R} E\le1$.
+/-- **Nonsingular real bilinear families have parameter rank at most one for odd target dimension.**
+If $b:E\times F\to F$ vanishes on no pair of nonzero vectors and $F$ has finite odd
+dimension over $\mathbb R$, then $\operatorname{rank}_{\mathbb R} E\le1$.
 Cardinal rank is used, so an infinite-dimensional parameter space is excluded as well.
 
 Source: Derived here from the determinant argument in the problem posed as an exercise in
@@ -146,7 +146,8 @@ out a division product without assuming commutativity, associativity or a unit.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.B, Exercise 8, p. 177. The zero-divisor formulation is derived here. -/
+edition, §2.B, Exercise 8, p. 177. The discussion of Theorem 2B.5 on p. 173 identifies
+finite-dimensional division with absence of nonzero zero divisors. -/
 theorem zero_divisors (b : F →ₗ[ℝ] F →ₗ[ℝ] F) (hn : Odd (finrank ℝ F)) (hd : 1 < finrank ℝ F) :
     ∃ x y : F, x ≠ 0 ∧ y ≠ 0 ∧ b x y = 0 := by
   by_contra! h
