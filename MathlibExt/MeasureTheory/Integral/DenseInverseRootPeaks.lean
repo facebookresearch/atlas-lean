@@ -33,9 +33,8 @@ namespace MeasureTheory
 On the real line this function is $|x|^{-1/2}$ for $0<|x|\le1$ and zero elsewhere, including
 at the origin. The value chosen at the singular point does not affect its Lebesgue integral.
 
-Source: the kernel's integral is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §9.2, Exercise 9.3(1), p. 80, https://bass.math.uconn.edu/.
-Here the value at the origin is fixed to zero. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
+Exercise 9.3(1), p. 80. -/
 @[expose] noncomputable def cutoffInverseRoot (x : ℝ) : ℝ :=
   (Iic (1 : ℝ)).indicator (fun t ↦ t ^ (-(1 / 2) : ℝ)) |x|
 
@@ -50,9 +49,8 @@ private lemma peak_nonneg (x : ℝ) : 0 ≤ cutoffInverseRoot x :=
 The unit cutoff inverse-square-root peak is integrable on the line. Its mass is four, with
 two units contributed by each side of zero.
 
-Source: the evaluation is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §9.2, Exercise 9.3(1), p. 80, https://bass.math.uconn.edu/.
-The numerical value is calculated here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
+Exercise 9.3(1), p. 80. -/
 theorem integral_cutoffInverseRoot :
     Integrable cutoffInverseRoot ∧ (∫ x, cutoffInverseRoot x) = 4 := by
   have he : (∫ x, cutoffInverseRoot x) = 4 := by
@@ -80,10 +78,8 @@ $w_n g(x-d_n)$ of the unit cutoff inverse-square-root peak $g$ is integrable and
 four. Inside each nonempty bounded open interval, every finite level is exceeded on a set of
 positive Lebesgue measure. The nonnegative series is understood almost everywhere.
 
-Source: derived here. The evaluation with dyadic weights and rational centers is posed as an
-exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §9.2,
-Exercise 9.3(2), p. 80, https://bass.math.uconn.edu/. The book notes unboundedness on each
-open interval. Positive-measure superlevel sets and arbitrary dense centers are proved here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
+Exercise 9.3(2), p. 80. -/
 theorem dense_inverseRoot_mixture {d : ℕ → ℝ} (hd : DenseRange d) {w : ℕ → ℝ≥0}
     (hw : ∀ n, 0 < w n) (hs : (∑' n, (w n : ℝ≥0∞)) = 1) :
     let f := fun x : ℝ ↦ ∑' n, (w n : ℝ) * cutoffInverseRoot (x - d n)
@@ -135,10 +131,8 @@ Enumerate the rationals by $q_0,q_1,\ldots$ and sum $2^{-n-1}g(x-q_n)$ over $n\g
 $g$ is the unit cutoff inverse-square-root peak. The resulting function is integrable with
 integral four and takes arbitrarily large values in every nonempty open interval.
 
-Source: the evaluation is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §9.2, Exercise 9.3(2), p. 80, https://bass.math.uconn.edu/.
-The exercise notes the local unboundedness; the integral is evaluated here. The zero-based
-index uses weights $2^{-n-1}$ to retain the normalization of the exercise. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
+Exercise 9.3(2), p. 80. -/
 theorem rational_dyadic_inverseRoot_integral (q : ℕ ≃ ℚ) :
     let f := fun x : ℝ ↦ ∑' n : ℕ, ((2 : ℝ)⁻¹) ^ (n + 1) * cutoffInverseRoot (x - q n)
     Integrable f ∧ (∫ x, f x) = 4 ∧ ∀ a b : ℝ, a < b → ∀ T : ℝ, ∃ x ∈ Ioo a b, T < f x := by
