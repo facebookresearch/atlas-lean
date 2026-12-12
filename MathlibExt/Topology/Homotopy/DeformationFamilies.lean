@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Topology.Homotopy.Contractible
 public import MathlibExt.Topology.ContinuousMap.ParametricPrecomposition
+import Mathlib.Topology.Algebra.Algebra
 
 /-!
 # Families of deformation retractions onto a fixed subspace
@@ -90,16 +91,10 @@ private lemma full (s : I) : (schedule s).1 = 1 ∨ (schedule s).2 = 1 := by
   · exact Or.inl rfl
   · exact Or.inr rfl
 
-private lemma continuous_time_mul {D : Type*} [TopologicalSpace D] {f g : D → I}
-    (hf : Continuous f) (hg : Continuous g) : Continuous (fun d => f d * g d) :=
-  ((continuous_subtype_val.comp hf).mul (continuous_subtype_val.comp hg)).subtype_mk _
-
 -- With G fixed, changing the two time coordinates is precomposition by this family over I.
 private def change (G : A.DeformationRetraction) : C(I × (I × X), I × X) :=
   ⟨fun w => ((schedule w.1).1 * w.2.1, G.val ((schedule w.1).2 * w.2.1, w.2.2)),
-    (continuous_time_mul (schedule.continuous.comp continuous_fst).fst continuous_snd.fst).prodMk
-      (G.val.continuous.comp ((continuous_time_mul (schedule.continuous.comp continuous_fst).snd
-        continuous_snd.fst).prodMk continuous_snd.snd))⟩
+    by fun_prop⟩
 
 /-- **Interpolation through deformation retractions.**
 Given two deformations $F,G$ of $X$ onto $A$, each intermediate stage is another deformation
