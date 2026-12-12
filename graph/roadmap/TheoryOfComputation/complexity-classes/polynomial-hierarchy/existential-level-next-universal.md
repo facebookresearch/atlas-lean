@@ -26,5 +26,9 @@ universal block range over the empty bitstring.
 - Markus Krötzsch, Stephan Mennicke and Lukas Gerlach, *Complexity Theory*, Lecture 17:
   The Polynomial Hierarchy, TU Dresden, 11 December 2023,
   <https://iccl.inf.tu-dresden.de/w/images/e/e5/CT2023-Lecture-17-print.pdf>, Theorems 17.7 and
-  17.9. The zero-block case is the same dummy-certificate argument applied to the verifier
-  evaluated on the empty list.
+  17.9, for the positive levels.
+- The Lean proof
+  [`Cslib.PolynomialHierarchyCollapseWanted.sigma_subset_pi_succ`](https://github.com/facebookresearch/atlas-lean/blob/fa16442af9f88405d3cddad18a5dcbd03535a642/CSLibExt/Complexity/KeyTheorems/PolynomialHierarchyCollapse.lean#L319-L350)
+  proves the inclusion for every natural $k$, including zero, with the certificate conventions
+  above. Its polynomial-time encoded verifier ignores the first certificate. The theorem is
+  module-private and is cited here as the source for the zero-block case.

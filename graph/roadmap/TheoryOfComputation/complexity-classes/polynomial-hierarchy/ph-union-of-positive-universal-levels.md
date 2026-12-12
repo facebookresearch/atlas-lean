@@ -26,5 +26,8 @@ hence in $\Pi_{k+1}^p$. Complementing again places the original problem in $\Sig
 - Markus Krötzsch, Stephan Mennicke and Lukas Gerlach, *Complexity Theory*, Lecture 17:
   The Polynomial Hierarchy, TU Dresden, 11 December 2023,
   <https://iccl.inf.tu-dresden.de/w/images/e/e5/CT2023-Lecture-17-print.pdf>, slide 14 after
-  Theorem 17.7. Including the zero existential level does not change the union, since that
-  level is contained in the first universal level.
+  Theorem 17.7, for the union of the positive levels.
+- The zero existential level is contained in the first universal level by the $k=0$ case of
+  [`Cslib.PolynomialHierarchyCollapseWanted.sigma_subset_pi_succ`](https://github.com/facebookresearch/atlas-lean/blob/fa16442af9f88405d3cddad18a5dcbd03535a642/CSLibExt/Complexity/KeyTheorems/PolynomialHierarchyCollapse.lean#L333-L350).
+  This module-private Lean proof settles the implication that including the zero existential
+  level does not change the positive-universal union.
