@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Comonad/CobarCoaugmentation.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "4beb90870822fd4175867f90d272bad6c75d4e39b9fdaa880ad9a31b04dba1db",
+      "rationale": "Import the general fixed-comonad cobar maps, cobalanced copairings and native balanced-cotensor equalizer with the original generic clients. Reuse canonical Main Comodule/Cobar/cosimplicial and augmentation owners. Preserve all original Lean code, hypotheses, independent universes and author notices; replace source-consumer commentary with mathematical documentation.",
+      "upstream_commit": "3745eb266176a8c0d55f788d203a4e8efe4ea450",
+      "upstream_sha256": "e681a45aa0138820b5ae935bf8d7ba1a15e079cf3abbdf7a9d6319dc1ea9df29"
+    }
+  ]
+}
