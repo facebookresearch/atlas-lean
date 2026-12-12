@@ -136,9 +136,7 @@ scores `c i` of the child, `m i` of the mother and `f i` of the father, write
 `∑_j (MP_j - MP̄) ^ 2 / (n - 1)` of the mid-parent scores `MP_j = (m j + f j) / 2` is not `0`, the
 pTDT statistic is `√n x̄ / s_x`, where `x̄ = (∑_i x i) / n` is the mean of the differences and
 `s_x` their sample standard deviation, the square root of `∑_i (x i - x̄) ^ 2 / (n - 1)`; where
-`s_x = 0` both sides are `0`, by the convention `x / 0 = 0`. So the statistic does not depend on
-the standard deviation of the mid-parent scores, which only makes the mean deviation comparable
-between scores.
+`s_x = 0` both sides are `0`, by the convention `x / 0 = 0`.
 
 Source: derived here, for the pTDT statistic of D. J. Weiner, E. M. Wigdor, S. Ripke et al.,
 "Polygenic transmission disequilibrium confirms that common and rare variation act additively to
@@ -369,10 +367,6 @@ score `(Mo 0 + Fa 0) / 2` has finite, positive variance. Then the pTDT statistic
 first `n` families (`ptdtStatistic`) converges in distribution, as `n → ∞`, to a random variable
 `Z` (on any probability space) with the standard normal law `N(0, 1)`.
 
-Without the positive variance of the mid-parent score, the mid-parent scores could be almost
-surely all equal, and then `t_n = 0` for every `n`; without that of `X`, `X = 0` almost surely
-and again `t_n = 0`.
-
 Source: derived here, from the central limit theorem, the strong law of large numbers and
 Slutsky's theorem, for the pTDT statistic of D. J. Weiner, E. M. Wigdor, S. Ripke et al.,
 "Polygenic transmission disequilibrium confirms that common and rare variation act additively to
@@ -464,10 +458,6 @@ variance. Then the pTDT statistic `t_n` of the first `n` families (`ptdtStatisti
 scores `S^c_k`, `polygenicScore β g^m_k` and `polygenicScore β g^f_k`) converges in
 distribution, as `n → ∞`, to a random variable `Z` (on any probability space) with the standard
 normal law `N(0, 1)`.
-
-Without the positive variance of `S_MP,0`, the mid-parent scores could be almost surely all
-equal, and then `t_n = 0` for every `n`; without that of `S^c_0 - S_MP,0`, the child's score
-almost surely equals the mid-parent score and again `t_n = 0`.
 
 Source: derived here, from `offspring_polygenicScore_mendelian_expectation` (in the module
 `Domains.Biology.StatisticalGenetics.PolygenicTransmission`) and the central limit theorem, for
