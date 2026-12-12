@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Topology.Order.Compact
 
 /-!
 # Signals as partitions and their strengthening
@@ -210,5 +211,39 @@ noncomputable def Signal.trivial (Ω : Type*) [Fintype Ω] [Nonempty Ω] :
 def strengthening (Ω : Type*) [Fintype Ω] [Nonempty Ω]
     (P : Signal Ω → Signal Ω → Prop) : Signal Ω → Signal Ω → Prop :=
   fun π π' => ∀ πh : Signal Ω, P (Signal.join Ω π πh) (Signal.join Ω π' πh)
+
+abbrev DecisionProblem (Ω : Type*) :=
+  {A : Set (Ω → ℝ) // A.Nonempty ∧ IsCompact A}
+
+noncomputable def sectionProbability (Ω : Type*) (s : Set (Ω × ℝ)) (ω : Ω) : ℝ :=
+  MeasureTheory.volume.real {x : ℝ | (ω, x) ∈ s}
+
+noncomputable def eventProbability (Ω : Type*) [Fintype Ω]
+    (μ : Ω → ℝ) (s : Set (Ω × ℝ)) : ℝ :=
+  ∑ ω, μ ω * sectionProbability Ω s ω
+
+noncomputable def signalValue (Ω : Type*) [Fintype Ω] [Nonempty Ω]
+    (μ : Ω → ℝ) (D : DecisionProblem Ω) (π : Signal Ω) : ℝ :=
+  ∑ s ∈ π.realizations,
+    sSup ((fun a : Ω → ℝ => ∑ ω, μ ω * sectionProbability Ω s ω * a ω) '' D.val)
+
+def valueDominates (Ω : Type*) [Fintype Ω] [Nonempty Ω]
+    (μ : Ω → ℝ) (𝒟 : Set (DecisionProblem Ω)) (π π' : Signal Ω) : Prop :=
+  ∀ D ∈ 𝒟, signalValue Ω μ D π' ≤ signalValue Ω μ D π
+
+def blackwellDominates (Ω : Type*) [Fintype Ω] [Nonempty Ω]
+    (μ : Ω → ℝ) : Signal Ω → Signal Ω → Prop :=
+  valueDominates Ω μ Set.univ
+
+def IsDiscriminating (Ω : Type*) (𝒟 : Set (DecisionProblem Ω)) : Prop :=
+  ∀ ω₁ ω₂ : Ω, ω₁ ≠ ω₂ → ∃ D ∈ 𝒟,
+    ¬ ∃ a ∈ D.val, IsMaxOn (fun b => b ω₁) D.val a ∧
+      IsMaxOn (fun b => b ω₂) D.val a
+
+def revealOrRefine (Ω : Type*) [Fintype Ω] [Nonempty Ω]
+    (μ : Ω → ℝ) (π π' : Signal Ω) : Prop :=
+  ∀ s ∈ π.realizations, 0 < eventProbability Ω μ s →
+    Set.Subsingleton {ω : Ω | 0 < sectionProbability Ω s ω} ∨
+      ∃ s' ∈ π'.realizations, eventProbability Ω μ (s \ s') = 0
 
 end Domains.Economics.SignalStrengthening

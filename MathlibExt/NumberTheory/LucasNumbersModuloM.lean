@@ -49,6 +49,8 @@ Write `L_n` for `MetaMathlibExt.lucasNumber n` and `F_n` for `Nat.fib n`.
   above it modulo `3^(k+2)`.
 * A modulus all of whose prime factors lie in `{2, 3, 7}` and that is divisible by none of
   `8, 12, 18, 21, 28, 49` is one of `2, 4, 6, 7, 14` or a power of `3`.
+
+UnsolvedMath record `OPG-37402`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.LucasNumbersModuloMWanted

@@ -31,6 +31,9 @@ volume comparison works even when the original hull is not full-dimensional.
 * An earlier Lean formalization by GPT-5.2 Thinking, Codex and Coder-Osman uses the slab and
   volume argument with an affine-span reduction instead of thickening:
   https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos224.lean
+
+Source: T. F. Bloom, Erdős Problems, Problem #224, https://www.erdosproblems.com/224 (status PROVED
+(LEAN)). UnsolvedMath record UM-30006776 (`EP-224`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.Geometry.ObtuseAngleAmongPointsErdosProblem224Wanted

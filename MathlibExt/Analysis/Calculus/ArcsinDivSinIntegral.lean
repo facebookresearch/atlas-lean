@@ -206,69 +206,49 @@ private lemma ads_integral_eq_j :
   rw [Set.uIoc_of_le (by positivity)] at hx
   exact ads_rawIntegrand_eq_j hx
 
+/-- If `x / 2 + c ∈ (0, π/2)`, then `y ↦ log (tan (y / 2 + c))` has derivative
+`1 / sin (2 * (x / 2 + c))` at `x`. -/
+private lemma ads_hasDerivAt_log_tan_half_add (c : ℝ) {x : ℝ}
+    (hu : x / 2 + c ∈ Set.Ioo 0 (Real.pi / 2)) :
+    HasDerivAt (fun y : ℝ => Real.log (Real.tan (y / 2 + c)))
+      (1 / Real.sin (2 * (x / 2 + c))) x := by
+  rw [Set.mem_Ioo] at hu
+  have hsin : 0 < Real.sin (x / 2 + c) :=
+    Real.sin_pos_of_pos_of_lt_pi hu.1 (by linarith [hu.2, Real.pi_pos])
+  have hcos : 0 < Real.cos (x / 2 + c) := Real.cos_pos_of_mem_Ioo
+    ⟨by linarith [hu.1, Real.pi_pos], hu.2⟩
+  have htan : 0 < Real.tan (x / 2 + c) := by
+    rw [Real.tan_eq_sin_div_cos]
+    exact div_pos hsin hcos
+  have hinner : HasDerivAt (fun y : ℝ => y / 2 + c) (1 / 2) x :=
+    (hasDerivAt_id x).div_const 2 |>.add_const c
+  have htan_deriv := (Real.hasDerivAt_tan (ne_of_gt hcos)).comp x hinner
+  have hlog := (Real.hasDerivAt_log (ne_of_gt htan)).comp x htan_deriv
+  have hval : (Real.tan (x / 2 + c))⁻¹ * (1 / Real.cos (x / 2 + c) ^ 2 * (1 / 2)) =
+      1 / Real.sin (2 * (x / 2 + c)) := by
+    rw [Real.tan_eq_sin_div_cos, Real.sin_two_mul]
+    field_simp [ne_of_gt hsin, ne_of_gt hcos]
+  rw [hval] at hlog
+  exact hlog
+
 private lemma ads_logTanHalf_hasDerivAt {x : ℝ}
     (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt adsLogTanHalf (1 / Real.sin x) x := by
   rw [Set.mem_Ioo] at hx
-  have hu : x / 2 ∈ Set.Ioo 0 (Real.pi / 2) := by
-    constructor <;> linarith [hx.1, hx.2]
-  have hsin : 0 < Real.sin (x / 2) :=
-    Real.sin_pos_of_pos_of_lt_pi hu.1 (by linarith [hu.2, Real.pi_pos])
-  have hcos : 0 < Real.cos (x / 2) := Real.cos_pos_of_mem_Ioo
-    ⟨by linarith [hu.1, Real.pi_pos], hu.2⟩
-  have htan : 0 < Real.tan (x / 2) := by
-    rw [Real.tan_eq_sin_div_cos]
-    exact div_pos hsin hcos
-  have hinner : HasDerivAt (fun y : ℝ => y / 2) (1 / 2) x :=
-    (hasDerivAt_id x).div_const 2
-  have htan_deriv := (Real.hasDerivAt_tan (ne_of_gt hcos)).comp x hinner
-  have hlog := (Real.hasDerivAt_log (ne_of_gt htan)).comp x htan_deriv
-  have hsin_two : Real.sin x = 2 * Real.sin (x / 2) * Real.cos (x / 2) := by
-    nth_rewrite 1 [show x = 2 * (x / 2) by ring]
-    rw [Real.sin_two_mul]
-  have hval : (Real.tan (x / 2))⁻¹ *
-      (1 / Real.cos (x / 2) ^ 2 * (1 / 2)) = 1 / Real.sin x := by
-    rw [Real.tan_eq_sin_div_cos, hsin_two]
-    field_simp [ne_of_gt hsin, ne_of_gt hcos]
-  rw [hval] at hlog
-  have hfun : adsLogTanHalf = Real.log ∘ Real.tan ∘ fun y : ℝ => y / 2 := by
-    funext y
-    rfl
-  rw [hfun]
-  exact hlog
+  have hderiv := ads_hasDerivAt_log_tan_half_add 0 (x := x)
+    (by constructor <;> linarith [hx.1, hx.2])
+  simp only [add_zero, show 2 * (x / 2) = x by ring] at hderiv
+  exact hderiv
 
 private lemma ads_logTanShift_hasDerivAt {x : ℝ}
     (hx : x ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt adsLogTanShift (1 / Real.cos x) x := by
   rw [Set.mem_Ioo] at hx
-  let u := x / 2 + Real.pi / 4
-  have hu : u ∈ Set.Ioo 0 (Real.pi / 2) := by
-    dsimp [u]
-    constructor <;> linarith [hx.1, hx.2, Real.pi_pos]
-  have hsin : 0 < Real.sin u :=
-    Real.sin_pos_of_pos_of_lt_pi hu.1 (by linarith [hu.2, Real.pi_pos])
-  have hcos : 0 < Real.cos u := Real.cos_pos_of_mem_Ioo
-    ⟨by linarith [hu.1, Real.pi_pos], hu.2⟩
-  have htan : 0 < Real.tan u := by
-    rw [Real.tan_eq_sin_div_cos]
-    exact div_pos hsin hcos
-  have hinner : HasDerivAt (fun y : ℝ => y / 2 + Real.pi / 4) (1 / 2) x :=
-    (hasDerivAt_id x).div_const 2 |>.add_const (Real.pi / 4)
-  have htan_deriv := (Real.hasDerivAt_tan (ne_of_gt hcos)).comp x hinner
-  have hlog := (Real.hasDerivAt_log (ne_of_gt htan)).comp x htan_deriv
-  have hsin_two : Real.sin (2 * u) = Real.cos x := by
-    rw [show 2 * u = x + Real.pi / 2 by dsimp [u]; ring, Real.sin_add_pi_div_two]
-  have hval : (Real.tan u)⁻¹ * (1 / Real.cos u ^ 2 * (1 / 2)) =
-      1 / Real.cos x := by
-    rw [Real.tan_eq_sin_div_cos, ← hsin_two, Real.sin_two_mul]
-    field_simp [ne_of_gt hsin, ne_of_gt hcos]
-  rw [hval] at hlog
-  have hfun : adsLogTanShift = Real.log ∘ Real.tan ∘
-      fun y : ℝ => y / 2 + Real.pi / 4 := by
-    funext y
-    rfl
-  rw [hfun]
-  exact hlog
+  have hderiv := ads_hasDerivAt_log_tan_half_add (Real.pi / 4) (x := x)
+    (by constructor <;> linarith [hx.1, hx.2, Real.pi_pos])
+  rw [show 2 * (x / 2 + Real.pi / 4) = x + Real.pi / 2 by ring,
+    Real.sin_add_pi_div_two] at hderiv
+  exact hderiv
 
 private lemma ads_sinc_pos_of_mem_Icc {x : ℝ}
     (hx : x ∈ Set.Icc 0 (Real.pi / 4)) : 0 < Real.sinc x := by
@@ -321,67 +301,38 @@ private lemma ads_intervalIntegrable_x_div_cos :
   exact Real.cos_pos_of_mem_Ioo
     ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, Real.pi_pos]⟩
 
+private lemma ads_logTan_intervalIntegrable (a b : ℝ) :
+    IntervalIntegrable (fun x : ℝ => Real.log (Real.tan x)) volume a b := by
+  have hsub := (intervalIntegrable_log_sin (a := a) (b := b)).sub
+    (intervalIntegrable_log_cos (a := a) (b := b))
+  have hsin : Real.sin ⁻¹' {0}ᶜ ∈ Filter.codiscrete ℝ :=
+    Real.analyticOnNhd_sin.preimage_zero_mem_codiscrete (x := Real.pi / 2) (by simp)
+  have hcos : Real.cos ⁻¹' {0}ᶜ ∈ Filter.codiscrete ℝ :=
+    Real.analyticOnNhd_cos.preimage_zero_mem_codiscrete (x := 0) (by simp)
+  apply hsub.congr_codiscreteWithin
+  filter_upwards [Filter.codiscreteWithin_mono (Set.subset_univ _) hsin,
+    Filter.codiscreteWithin_mono (Set.subset_univ _) hcos] with x hs hc
+  simp only [Set.preimage_compl, Set.mem_compl_iff, Set.mem_preimage,
+    Set.mem_singleton_iff] at hs hc
+  simp only [Function.comp_apply]
+  rw [Real.tan_eq_sin_div_cos, Real.log_div hs hc]
+
 private lemma ads_logTanHalf_intervalIntegrable :
     IntervalIntegrable adsLogTanHalf volume 0 (Real.pi / 4) := by
-  have hsin : IntervalIntegrable (fun x : ℝ => Real.log (Real.sin (x / 2)))
-      volume 0 (Real.pi / 4) := by
-    convert
-      (intervalIntegrable_log_sin (a := (0 : ℝ)) (b := Real.pi / 8)).comp_mul_left
-        (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> ring_nf
-  have hcos : IntervalIntegrable (fun x : ℝ => Real.log (Real.cos (x / 2)))
-      volume 0 (Real.pi / 4) := by
-    convert
-      (intervalIntegrable_log_cos (a := (0 : ℝ)) (b := Real.pi / 8)).comp_mul_left
-        (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> ring_nf
-  have hsub := hsin.sub hcos
-  have heq : Set.EqOn
-      (fun x : ℝ => Real.log (Real.sin (x / 2)) - Real.log (Real.cos (x / 2)))
-      adsLogTanHalf (Set.uIoc 0 (Real.pi / 4)) := by
-    intro x hx
-    rw [Set.uIoc_of_le (by positivity), Set.mem_Ioc] at hx
-    have hs : Real.sin (x / 2) ≠ 0 := ne_of_gt
-      (Real.sin_pos_of_pos_of_lt_pi (by linarith [hx.1])
-        (by linarith [hx.2, Real.pi_pos]))
-    have hc : Real.cos (x / 2) ≠ 0 := ne_of_gt (Real.cos_pos_of_mem_Ioo
-      ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, Real.pi_pos]⟩)
-    unfold adsLogTanHalf
-    rw [Real.tan_eq_sin_div_cos, Real.log_div hs hc]
-  exact (intervalIntegrable_congr heq).mp hsub
+  convert (ads_logTan_intervalIntegrable 0 (Real.pi / 8)).comp_mul_left
+    (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> ring_nf
+  funext x
+  rw [adsLogTanHalf]
+  ring_nf
 
 private lemma ads_logTanShift_intervalIntegrable :
     IntervalIntegrable adsLogTanShift volume 0 (Real.pi / 4) := by
-  have hsin : IntervalIntegrable
-      (fun x : ℝ => Real.log (Real.sin (x / 2 + Real.pi / 4)))
-      volume 0 (Real.pi / 4) := by
-    convert ((intervalIntegrable_log_sin (a := Real.pi / 4)
-      (b := 3 * Real.pi / 8)).comp_add_right (Real.pi / 4)).comp_mul_left
-        (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> try ring_nf
-    funext x
-    rw [add_comm]
-  have hcos : IntervalIntegrable
-      (fun x : ℝ => Real.log (Real.cos (x / 2 + Real.pi / 4)))
-      volume 0 (Real.pi / 4) := by
-    convert ((intervalIntegrable_log_cos (a := Real.pi / 4)
-      (b := 3 * Real.pi / 8)).comp_add_right (Real.pi / 4)).comp_mul_left
-        (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> try ring_nf
-    funext x
-    rw [add_comm]
-  have hsub := hsin.sub hcos
-  have heq : Set.EqOn
-      (fun x : ℝ => Real.log (Real.sin (x / 2 + Real.pi / 4)) -
-        Real.log (Real.cos (x / 2 + Real.pi / 4)))
-      adsLogTanShift (Set.uIoc 0 (Real.pi / 4)) := by
-    intro x hx
-    rw [Set.uIoc_of_le (by positivity), Set.mem_Ioc] at hx
-    have hu : x / 2 + Real.pi / 4 ∈ Set.Ioo 0 (Real.pi / 2) := by
-      constructor <;> linarith [hx.1, hx.2, Real.pi_pos]
-    have hs : Real.sin (x / 2 + Real.pi / 4) ≠ 0 := ne_of_gt
-      (Real.sin_pos_of_pos_of_lt_pi hu.1 (by linarith [hu.2, Real.pi_pos]))
-    have hc : Real.cos (x / 2 + Real.pi / 4) ≠ 0 := ne_of_gt
-      (Real.cos_pos_of_mem_Ioo ⟨by linarith [hu.1, Real.pi_pos], hu.2⟩)
-    unfold adsLogTanShift
-    rw [Real.tan_eq_sin_div_cos, Real.log_div hs hc]
-  exact (intervalIntegrable_congr heq).mp hsub
+  convert ((ads_logTan_intervalIntegrable (Real.pi / 4)
+    (3 * Real.pi / 8)).comp_add_right (Real.pi / 4)).comp_mul_left
+      (c := (1 / 2 : ℝ)) using 1 <;> norm_num <;> ring_nf
+  funext x
+  rw [adsLogTanShift]
+  ring_nf
 
 private lemma ads_halfProduct_continuousOn :
     ContinuousOn (fun x : ℝ => x * adsLogTanHalf x) (Set.Icc 0 (Real.pi / 4)) := by
@@ -508,22 +459,6 @@ private lemma ads_logTanProducts_endpoints :
           Real.pi / 4 * (Real.log (Real.tan (Real.pi / 8)) +
             Real.log (Real.tan (3 * Real.pi / 8))) := by ring
       _ = 0 := by rw [hlogs, mul_zero]
-
-private lemma ads_logTan_intervalIntegrable (a b : ℝ) :
-    IntervalIntegrable (fun x : ℝ => Real.log (Real.tan x)) volume a b := by
-  have hsub := (intervalIntegrable_log_sin (a := a) (b := b)).sub
-    (intervalIntegrable_log_cos (a := a) (b := b))
-  have hsin : Real.sin ⁻¹' {0}ᶜ ∈ Filter.codiscrete ℝ :=
-    Real.analyticOnNhd_sin.preimage_zero_mem_codiscrete (x := Real.pi / 2) (by simp)
-  have hcos : Real.cos ⁻¹' {0}ᶜ ∈ Filter.codiscrete ℝ :=
-    Real.analyticOnNhd_cos.preimage_zero_mem_codiscrete (x := 0) (by simp)
-  apply hsub.congr_codiscreteWithin
-  filter_upwards [Filter.codiscreteWithin_mono (Set.subset_univ _) hsin,
-    Filter.codiscreteWithin_mono (Set.subset_univ _) hcos] with x hs hc
-  simp only [Set.preimage_compl, Set.mem_compl_iff, Set.mem_preimage,
-    Set.mem_singleton_iff] at hs hc
-  simp only [Function.comp_apply]
-  rw [Real.tan_eq_sin_div_cos, Real.log_div hs hc]
 
 private lemma ads_integral_log_terms_and_j_eq_zero :
     (∫ x in (0 : ℝ)..(Real.pi / 4),
@@ -1358,49 +1293,37 @@ private lemma ads_tsum_mod_four {f : ℕ → ℝ} (hf : Summable f) :
     (∑' m : ℕ, f (2 + 4 * m)) + ∑' m : ℕ, f (3 + 4 * m)) = _
   ring_nf
 
+/-- If `2 * k + 1 = 8 * n + j`, then the `k`-th sine term at `π / 8` equals
+`sin ((8 * n + j) * (π / 4)) * (1 / (8 * n + j) ^ 2)`. -/
+private lemma ads_SineTerm_pi_div_eight (n j : ℕ) {k : ℕ} (hk : 2 * k + 1 = 8 * n + j) :
+    adsSineTerm (Real.pi / 8) k = Real.sin (((8 * n + j : ℕ) : ℝ) * (Real.pi / 4)) *
+      ((1 : ℝ) / (((8 * n + j : ℕ) : ℝ) ^ 2)) := by
+  unfold adsSineTerm
+  rw [hk]
+  have harg : 2 * ((8 * n + j : ℕ) : ℝ) * (Real.pi / 8) =
+      ((8 * n + j : ℕ) : ℝ) * (Real.pi / 4) := by ring
+  rw [harg]
+  ring
+
 private lemma ads_SineTerm_pi_div_eight_residue_one (n : ℕ) :
     adsSineTerm (Real.pi / 8) (4 * n) = Real.sqrt 2 / 2 *
       ((1 : ℝ) / (((8 * n + 1 : ℕ) : ℝ) ^ 2)) := by
-  unfold adsSineTerm
-  have hk : 2 * (4 * n) + 1 = 8 * n + 1 := by omega
-  rw [hk]
-  have harg : 2 * ((8 * n + 1 : ℕ) : ℝ) * (Real.pi / 8) =
-      ((8 * n + 1 : ℕ) : ℝ) * (Real.pi / 4) := by ring
-  rw [harg, ads_sin_residue_one]
-  ring
+  rw [ads_SineTerm_pi_div_eight n 1 (by omega), ads_sin_residue_one]
 
 private lemma ads_SineTerm_pi_div_eight_residue_three (n : ℕ) :
     adsSineTerm (Real.pi / 8) (4 * n + 1) = Real.sqrt 2 / 2 *
       ((1 : ℝ) / (((8 * n + 3 : ℕ) : ℝ) ^ 2)) := by
-  unfold adsSineTerm
-  have hk : 2 * (4 * n + 1) + 1 = 8 * n + 3 := by omega
-  rw [hk]
-  have harg : 2 * ((8 * n + 3 : ℕ) : ℝ) * (Real.pi / 8) =
-      ((8 * n + 3 : ℕ) : ℝ) * (Real.pi / 4) := by ring
-  rw [harg, ads_sin_residue_three]
-  ring
+  rw [ads_SineTerm_pi_div_eight n 3 (by omega), ads_sin_residue_three]
 
 private lemma ads_SineTerm_pi_div_eight_residue_five (n : ℕ) :
     adsSineTerm (Real.pi / 8) (4 * n + 2) = -(Real.sqrt 2 / 2) *
       ((1 : ℝ) / (((8 * n + 5 : ℕ) : ℝ) ^ 2)) := by
-  unfold adsSineTerm
-  have hk : 2 * (4 * n + 2) + 1 = 8 * n + 5 := by omega
-  rw [hk]
-  have harg : 2 * ((8 * n + 5 : ℕ) : ℝ) * (Real.pi / 8) =
-      ((8 * n + 5 : ℕ) : ℝ) * (Real.pi / 4) := by ring
-  rw [harg, ads_sin_residue_five]
-  ring
+  rw [ads_SineTerm_pi_div_eight n 5 (by omega), ads_sin_residue_five]
 
 private lemma ads_SineTerm_pi_div_eight_residue_seven (n : ℕ) :
     adsSineTerm (Real.pi / 8) (4 * n + 3) = -(Real.sqrt 2 / 2) *
       ((1 : ℝ) / (((8 * n + 7 : ℕ) : ℝ) ^ 2)) := by
-  unfold adsSineTerm
-  have hk : 2 * (4 * n + 3) + 1 = 8 * n + 7 := by omega
-  rw [hk]
-  have harg : 2 * ((8 * n + 7 : ℕ) : ℝ) * (Real.pi / 8) =
-      ((8 * n + 7 : ℕ) : ℝ) * (Real.pi / 4) := by ring
-  rw [harg, ads_sin_residue_seven]
-  ring
+  rw [ads_SineTerm_pi_div_eight n 7 (by omega), ads_sin_residue_seven]
 
 private lemma ads_tsum_SineTerm_pi_div_eight_residue_one :
     (∑' n : ℕ, adsSineTerm (Real.pi / 8) (4 * n)) =

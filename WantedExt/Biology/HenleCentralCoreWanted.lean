@@ -85,7 +85,8 @@ renal counterflow system", Kidney International 2(2) (1972), 85–94,
 https://doi.org/10.1038/ki.1972.75.
 
 Source: A. T. Layton and A. Edwards, Mathematical Modeling in Renal Physiology,
-Springer (2014), Chapter 4. -/
+Springer (2014), Chapter 3, "Urine Concentration", pp. 43–61,
+https://doi.org/10.1007/978-3-642-27367-4_3. -/
 public def_wanted central_core_countercurrent_model (L c₀ : ℝ)
     (Fv Fs c : Fin 4 → ℝ → ℝ) (Jv Js : Fin 3 → ℝ → ℝ) :
     { model : Prop × Prop //
