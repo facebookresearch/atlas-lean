@@ -37,17 +37,25 @@ convexity facts about them.
   (`not_convex_attitudeKeepOutQuat`).
 
 Vectors of `ℝ³` are functions `Fin 3 → ℝ`, matrices act by `Matrix.mulVec`, `vᵀ w` is
-`v ⬝ᵥ w`, and `‖v‖₂ = √(vᵀ v)` (`euclidNorm`). Unit quaternions act through
-`QuaternionRotation.rotMatrix`.
+`v ⬝ᵥ w`, and `‖v‖₂` is the norm of `WithLp.toLp 2 v` in `EuclideanSpace ℝ (Fin 3)`. Unit
+quaternions act through `QuaternionRotation.rotMatrix`.
+
+The sources state the corridor as `‖r - r_port‖₂ cos γ ≤ (r - r_port)ᵀ ê_dock` and the keep-out
+zone as `‖H r - c‖₂ ≥ 1`; `mem_losCorridor_iff_cos` and `mem_kozFeasible_mul_self_iff` prove
+these forms equivalent to the ones used here.
 
 ## References
 
-* D. Morgan, S.-J. Chung and F. Y. Hadaegh, *Model predictive control of swarms of spacecraft
-  using sequential convex programming*, Journal of Guidance, Control, and Dynamics 37(6) (2014),
-  1725–1740, Section II (keep-out zones and approach corridors).
-* Y. Kim, M. Mesbahi, G. Singh and F. Y. Hadaegh, *On the convex parameterization of constrained
-  spacecraft reorientation*, IEEE Transactions on Aerospace and Electronic Systems 46(3) (2010),
-  1097–1109, Section II (attitude keep-out cone formulation).
+* D. Malyuta, T. P. Reynolds, M. Szmuk, B. Açıkmeşe and M. Mesbahi, *Fast trajectory optimization
+  via successive convexification for spacecraft rendezvous with integer constraints*,
+  arXiv:1906.04857v1 (2019), Section II.D, equation (6) (approach cone).
+* D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone and B. Açıkmeşe, *Convex
+  optimization for trajectory generation: a tutorial on generating dynamically feasible
+  trajectories reliably and efficiently*, IEEE Control Systems Magazine 42(5) (2022);
+  arXiv:2106.09125v1 (2021), equation (113) (ellipsoidal keep-out zones).
+* M. M. Nicotra, D. Liao-McPherson, L. Burlion and I. V. Kolmanovsky, *Spacecraft attitude control
+  with nonconvex constraints: an explicit reference governor approach*, arXiv:1905.00387v1
+  (2019), Section III, equations (3) and (7) (exclusion cones).
 -/
 
 @[expose] public section
@@ -57,12 +65,9 @@ namespace Domains.Physics.Mechanics.ProximityKeepOutConstraints
 open Matrix Set
 open scoped Quaternion
 
-/-- The Euclidean norm `‖v‖₂ = √(vᵀ v)` of a vector `v ∈ ℝ³`. -/
-noncomputable def euclidNorm (v : Fin 3 → ℝ) : ℝ := Real.sqrt (v ⬝ᵥ v)
-
-theorem euclidNorm_eq_norm (v : Fin 3 → ℝ) :
-    euclidNorm v = ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ := by
-  rw [euclidNorm, EuclideanSpace.norm_eq]
+private theorem norm_toLp_eq_sqrt (v : Fin 3 → ℝ) :
+    ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ = Real.sqrt (v ⬝ᵥ v) := by
+  rw [EuclideanSpace.norm_eq]
   congr 1
   simp [dotProduct, sq]
 
@@ -74,21 +79,24 @@ private theorem dotProduct_self_nonneg_three (v : Fin 3 → ℝ) : 0 ≤ v ⬝�
 /-- **Line-of-sight docking corridor.** For a docking-axis vector `ê_dock`, a corridor half-angle
 `γ` and a docking port origin `r_port`, the set of target-relative positions `r ∈ ℝ³` with
 `‖(I₃ - ê_dock ê_dockᵀ)(r - r_port)‖₂ ≤ tan γ · ê_dockᵀ (r - r_port)`. The vector
-`(I₃ - ê ê ᵀ) v` is written `v - (êᵀ v) ê`.
+`(I₃ - ê ê ᵀ) v` is written `v - (êᵀ v) ê`, and `‖w‖₂` is the norm of `w` in
+`EuclideanSpace ℝ (Fin 3)`. For a unit axis and `γ ∈ (0, π/2)` this is the approach cone
+`‖r - r_port‖₂ cos γ ≤ (r - r_port)ᵀ ê_dock` of the source (`mem_losCorridor_iff_cos`).
 
-Source: D. Morgan, S.-J. Chung and F. Y. Hadaegh, *Model predictive control of swarms of
-spacecraft using sequential convex programming*, Journal of Guidance, Control, and Dynamics 37(6)
-(2014), 1725–1740, Section II (approach corridors). -/
+Source: D. Malyuta, T. P. Reynolds, M. Szmuk, B. Açıkmeşe and M. Mesbahi, *Fast trajectory
+optimization via successive convexification for spacecraft rendezvous with integer constraints*,
+arXiv:1906.04857v1 (2019), Section II.D, equation (6) (approach cone, with
+`γ ∈ (0, π/2)` and the docking axis in the inertial frame). -/
 def losCorridor (eDock rPort : Fin 3 → ℝ) (γ : ℝ) : Set (Fin 3 → ℝ) :=
-  {r | euclidNorm ((r - rPort) - (eDock ⬝ᵥ (r - rPort)) • eDock) ≤
-    Real.tan γ * (eDock ⬝ᵥ (r - rPort))}
+  {r | ‖(WithLp.toLp 2 ((r - rPort) - (eDock ⬝ᵥ (r - rPort)) • eDock) :
+      EuclideanSpace ℝ (Fin 3))‖ ≤ Real.tan γ * (eDock ⬝ᵥ (r - rPort))}
 
 /-- **The docking corridor is convex.** For every axis, half-angle and port, the line-of-sight
 docking corridor is a convex subset of `ℝ³` (derived here). -/
 theorem convex_losCorridor (eDock rPort : Fin 3 → ℝ) (γ : ℝ) :
     Convex ℝ (losCorridor eDock rPort γ) := by
   intro x hx y hy a b ha hb hab
-  simp only [losCorridor, mem_ofPred_eq, euclidNorm_eq_norm] at hx hy ⊢
+  simp only [losCorridor, mem_ofPred_eq] at hx hy ⊢
   have hv : a • x + b • y - rPort = a • (x - rPort) + b • (y - rPort) := by
     have h1 : rPort = a • rPort + b • rPort := by rw [← add_smul, hab, one_smul]
     calc a • x + b • y - rPort = a • x + b • y - (a • rPort + b • rPort) := by rw [← h1]
@@ -116,7 +124,7 @@ theorem convex_losCorridor (eDock rPort : Fin 3 → ℝ) (γ : ℝ) :
 theorem add_smul_sub_mem_losCorridor {eDock rPort : Fin 3 → ℝ} {γ : ℝ} {r : Fin 3 → ℝ}
     (hr : r ∈ losCorridor eDock rPort γ) {c : ℝ} (hc : 0 ≤ c) :
     rPort + c • (r - rPort) ∈ losCorridor eDock rPort γ := by
-  simp only [losCorridor, mem_ofPred_eq, euclidNorm_eq_norm] at hr ⊢
+  simp only [losCorridor, mem_ofPred_eq] at hr ⊢
   rw [add_sub_cancel_left, dotProduct_smul, smul_eq_mul, mul_smul, ← smul_sub,
     WithLp.toLp_smul, norm_smul, Real.norm_of_nonneg hc]
   calc c * ‖WithLp.toLp 2 ((r - rPort) - (eDock ⬝ᵥ (r - rPort)) • eDock)‖
@@ -129,20 +137,82 @@ theorem dotProduct_nonneg_of_mem_losCorridor {eDock rPort : Fin 3 → ℝ} {γ :
     (hγ₀ : 0 < γ) (hγ₁ : γ < Real.pi / 2) {r : Fin 3 → ℝ}
     (hr : r ∈ losCorridor eDock rPort γ) : 0 ≤ eDock ⬝ᵥ (r - rPort) := by
   have htan : 0 < Real.tan γ := Real.tan_pos_of_pos_of_lt_pi_div_two hγ₀ hγ₁
-  have hn : 0 ≤ euclidNorm ((r - rPort) - (eDock ⬝ᵥ (r - rPort)) • eDock) := Real.sqrt_nonneg _
+  have hn : 0 ≤ ‖(WithLp.toLp 2 ((r - rPort) - (eDock ⬝ᵥ (r - rPort)) • eDock) :
+      EuclideanSpace ℝ (Fin 3))‖ := norm_nonneg _
   have h0 : 0 ≤ Real.tan γ * (eDock ⬝ᵥ (r - rPort)) := hn.trans hr
   by_contra hneg
   push Not at hneg
   linarith [mul_neg_of_pos_of_neg htan hneg]
 
+/-- **The corridor is the source's approach cone.** For a unit docking axis `ê_dock` and
+`γ ∈ (0, π/2)`, a position `r` lies in the docking corridor if and only if
+`‖r - r_port‖₂ cos γ ≤ (r - r_port)ᵀ ê_dock`.
+
+Source: D. Malyuta, T. P. Reynolds, M. Szmuk, B. Açıkmeşe and M. Mesbahi, *Fast trajectory
+optimization via successive convexification for spacecraft rendezvous with integer constraints*,
+arXiv:1906.04857v1 (2019), Section II.D, equation (6). -/
+theorem mem_losCorridor_iff_cos {eDock rPort : Fin 3 → ℝ} (he : eDock ⬝ᵥ eDock = 1) {γ : ℝ}
+    (hγ₀ : 0 < γ) (hγ₁ : γ < Real.pi / 2) (r : Fin 3 → ℝ) :
+    r ∈ losCorridor eDock rPort γ ↔
+      ‖(WithLp.toLp 2 (r - rPort) : EuclideanSpace ℝ (Fin 3))‖ * Real.cos γ ≤
+        eDock ⬝ᵥ (r - rPort) := by
+  set v := r - rPort with hv
+  set s := eDock ⬝ᵥ v with hs
+  have hcos : 0 < Real.cos γ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hγ₁⟩
+  have htan : Real.tan γ = Real.sin γ / Real.cos γ := Real.tan_eq_sin_div_cos γ
+  have hsc : Real.sin γ ^ 2 + Real.cos γ ^ 2 = 1 := Real.sin_sq_add_cos_sq γ
+  have hsin : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi hγ₀ (by linarith)
+  have hPP : (v - s • eDock) ⬝ᵥ (v - s • eDock) = v ⬝ᵥ v - s ^ 2 := by
+    simp only [sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+      he, dotProduct_comm v eDock, ← hs]
+    ring
+  have hvv := dotProduct_self_nonneg_three v
+  have hPn := dotProduct_self_nonneg_three (v - s • eDock)
+  simp only [losCorridor, mem_ofPred_eq, norm_toLp_eq_sqrt, ← hv, ← hs]
+  rw [hPP] at hPn ⊢
+  constructor
+  · intro h
+    have hs0 : 0 ≤ s := by
+      by_contra hneg
+      push Not at hneg
+      have : Real.tan γ * s < 0 := mul_neg_of_pos_of_neg (by rw [htan]; positivity) hneg
+      linarith [Real.sqrt_nonneg (v ⬝ᵥ v - s ^ 2)]
+    have h2 : v ⬝ᵥ v - s ^ 2 ≤ (Real.tan γ * s) ^ 2 := by
+      have := Real.sq_sqrt hPn
+      nlinarith [Real.sqrt_nonneg (v ⬝ᵥ v - s ^ 2)]
+    rw [htan, div_mul_eq_mul_div, div_pow] at h2
+    have h3 : v ⬝ᵥ v * Real.cos γ ^ 2 ≤ s ^ 2 := by
+      rw [le_div_iff₀ (by positivity)] at h2
+      nlinarith
+    calc Real.sqrt (v ⬝ᵥ v) * Real.cos γ = Real.sqrt (v ⬝ᵥ v * Real.cos γ ^ 2) := by
+          rw [Real.sqrt_mul hvv, Real.sqrt_sq hcos.le]
+      _ ≤ Real.sqrt (s ^ 2) := Real.sqrt_le_sqrt h3
+      _ = s := Real.sqrt_sq hs0
+  · intro h
+    have hs0 : 0 ≤ s := le_trans (by positivity) h
+    have h3 : v ⬝ᵥ v * Real.cos γ ^ 2 ≤ s ^ 2 := by
+      have h' : Real.sqrt (v ⬝ᵥ v * Real.cos γ ^ 2) ≤ s := by
+        rwa [Real.sqrt_mul hvv, Real.sqrt_sq hcos.le]
+      have := Real.sq_sqrt (mul_nonneg hvv (sq_nonneg (Real.cos γ)))
+      nlinarith [Real.sqrt_nonneg (v ⬝ᵥ v * Real.cos γ ^ 2)]
+    have h4 : v ⬝ᵥ v - s ^ 2 ≤ (Real.tan γ * s) ^ 2 := by
+      rw [htan, div_mul_eq_mul_div, div_pow, le_div_iff₀ (by positivity)]
+      nlinarith
+    calc Real.sqrt (v ⬝ᵥ v - s ^ 2) ≤ Real.sqrt ((Real.tan γ * s) ^ 2) := Real.sqrt_le_sqrt h4
+      _ = Real.tan γ * s := Real.sqrt_sq (mul_nonneg (by rw [htan]; positivity) hs0)
+
 /-! ### The ellipsoidal keep-out zone -/
 
 /-- **Keep-out zone function.** For a shape matrix `Q` and an obstacle center `r₀`, the function
-`g_koz(r) = 1 - (r - r₀)ᵀ Q (r - r₀)`.
+`g_koz(r) = 1 - (r - r₀)ᵀ Q (r - r₀)`. For `Q = H H` with `H` symmetric, `g_koz(r) ≤ 0` is the
+source's ellipsoidal keep-out constraint `‖H r - c‖₂ ≥ 1` with center `c = H r₀`
+(`mem_kozFeasible_mul_self_iff`).
 
-Source: D. Morgan, S.-J. Chung and F. Y. Hadaegh, *Model predictive control of swarms of
-spacecraft using sequential convex programming*, Journal of Guidance, Control, and Dynamics 37(6)
-(2014), 1725–1740, Section II (keep-out zones). -/
+Source: D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone and B. Açıkmeşe,
+*Convex optimization for trajectory generation: a tutorial on generating dynamically feasible
+trajectories reliably and efficiently*, IEEE Control Systems Magazine 42(5) (2022);
+arXiv:2106.09125v1 (2021), equation (113) (ellipsoidal keep-out zones
+`‖H_j r - c_j‖₂ ≥ 1` with `H_j` symmetric positive definite). -/
 def kozFunction (Q : Matrix (Fin 3) (Fin 3) ℝ) (r₀ r : Fin 3 → ℝ) : ℝ :=
   1 - (r - r₀) ⬝ᵥ Q *ᵥ (r - r₀)
 
@@ -159,6 +229,31 @@ theorem kozFeasible_eq_compl (Q : Matrix (Fin 3) (Fin 3) ℝ) (r₀ : Fin 3 → 
     kozFeasible Q r₀ = (kozEllipsoid Q r₀)ᶜ := by
   ext r
   simp [kozFeasible, kozEllipsoid, kozFunction]
+
+/-- **The keep-out constraint in the source's form.** For a symmetric matrix `H`, a position `r`
+satisfies `g_koz(r) ≤ 0` for the shape matrix `Q = H H` if and only if `‖H r - H r₀‖₂ ≥ 1`.
+Every symmetric positive-definite `Q` is `H H` for its symmetric positive-definite square root
+`H`.
+
+Source: D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew, R. Bonalli, M. Pavone and B. Açıkmeşe,
+*Convex optimization for trajectory generation: a tutorial on generating dynamically feasible
+trajectories reliably and efficiently*, IEEE Control Systems Magazine 42(5) (2022);
+arXiv:2106.09125v1 (2021), equation (113). -/
+theorem mem_kozFeasible_mul_self_iff {H : Matrix (Fin 3) (Fin 3) ℝ} (hH : Hᵀ = H)
+    (r₀ r : Fin 3 → ℝ) :
+    r ∈ kozFeasible (H * H) r₀ ↔
+      1 ≤ ‖(WithLp.toLp 2 (H *ᵥ r - H *ᵥ r₀) : EuclideanSpace ℝ (Fin 3))‖ := by
+  have hq : (r - r₀) ⬝ᵥ (H * H) *ᵥ (r - r₀) = (H *ᵥ r - H *ᵥ r₀) ⬝ᵥ (H *ᵥ r - H *ᵥ r₀) := by
+    rw [← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose, hH, mulVec_sub]
+  have hn := dotProduct_self_nonneg_three (H *ᵥ r - H *ᵥ r₀)
+  simp only [kozFeasible, kozFunction, mem_ofPred_eq, hq, norm_toLp_eq_sqrt, sub_nonpos]
+  constructor
+  · intro h
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_le_sqrt h
+  · intro h
+    have := Real.sq_sqrt hn
+    nlinarith [Real.sqrt_nonneg ((H *ᵥ r - H *ᵥ r₀) ⬝ᵥ (H *ᵥ r - H *ᵥ r₀))]
 
 private theorem quad_smul_add {Q : Matrix (Fin 3) (Fin 3) ℝ} (hQ : Qᵀ = Q)
     (u w : Fin 3 → ℝ) (a b : ℝ) :
@@ -251,15 +346,21 @@ theorem not_convex_kozFeasible {Q : Matrix (Fin 3) (Fin 3) ℝ} (hQ : Q.PosDef)
 `n_s` and an exclusion half-angle `θ_ko`, the body-to-inertial attitude matrices `R ∈ SO(3)` with
 `n_sᵀ R n_b ≤ cos θ_ko`, as a subset of the real `3 × 3` matrices.
 
-Source: Y. Kim, M. Mesbahi, G. Singh and F. Y. Hadaegh, *On the convex parameterization of
-constrained spacecraft reorientation*, IEEE Transactions on Aerospace and Electronic Systems
-46(3) (2010), 1097–1109, Section II (attitude keep-out cone formulation). -/
+Source: M. M. Nicotra, D. Liao-McPherson, L. Burlion and I. V. Kolmanovsky, *Spacecraft attitude
+control with nonconvex constraints: an explicit reference governor approach*,
+arXiv:1905.00387v1 (2019), Section III, equation (7) (exclusion cone `hᵀ R(q) eᵢ ≤ cos ψᵢ` for
+a unit body-frame sensor axis `eᵢ`, a unit inertial heading `h` and the body-to-inertial
+rotation matrix `R(q)` of equation (3)). -/
 def attitudeKeepOut (nb ns : Fin 3 → ℝ) (θ : ℝ) : Set (Matrix (Fin 3) (Fin 3) ℝ) :=
   {R | R ∈ specialOrthogonalGroup (Fin 3) ℝ ∧ ns ⬝ᵥ R *ᵥ nb ≤ Real.cos θ}
 
 /-- **Attitude keep-out cone in unit-quaternion coordinates.** The unit quaternions `q` whose
-rotation matrix `R(q)` (`QuaternionRotation.rotMatrix`) satisfies `n_sᵀ R(q) n_b ≤ cos θ_ko`,
-as a subset of the quaternions `ℍ ≅ ℝ⁴`. -/
+rotation matrix `R(q)` (`QuaternionRotation.rotMatrix`, the matrix of `v ↦ q v q⋆`) satisfies
+`n_sᵀ R(q) n_b ≤ cos θ_ko`, as a subset of the quaternions `ℍ ≅ ℝ⁴`.
+
+Source: M. M. Nicotra, D. Liao-McPherson, L. Burlion and I. V. Kolmanovsky, *Spacecraft attitude
+control with nonconvex constraints: an explicit reference governor approach*,
+arXiv:1905.00387v1 (2019), Section III, equations (3) and (7). -/
 def attitudeKeepOutQuat (nb ns : Fin 3 → ℝ) (θ : ℝ) : Set ℍ :=
   {q | ‖q‖ = 1 ∧ ns ⬝ᵥ QuaternionRotation.rotMatrix q *ᵥ nb ≤ Real.cos θ}
 
@@ -417,7 +518,10 @@ private theorem eq_of_midpoint_mem_orthogonalGroup {A B : Matrix (Fin 3) (Fin 3)
 /-- **The attitude keep-out set is not convex in `R`.** For unit vectors `n_b`, `n_s` and every
 `θ_ko`, the feasible attitudes form a nonconvex subset of the real `3 × 3` matrices: it contains
 two different rotations, and no two different rotations have a rotation as their midpoint
-(derived here). -/
+(derived here). The nonconvexity comes from `SO(3)` itself, not from the keep-out condition: it
+holds for every `θ_ko`, including `θ_ko = 0`, where the condition holds for every rotation. For
+`θ_ko ∈ (0, π)` the condition does cut `SO(3)`
+(`exists_mem_attitudeKeepOut_and_exists_notMem`). -/
 theorem not_convex_attitudeKeepOut {nb ns : Fin 3 → ℝ} (hnb : nb ⬝ᵥ nb = 1)
     (hns : ns ⬝ᵥ ns = 1) (θ : ℝ) : ¬ Convex ℝ (attitudeKeepOut nb ns θ) := by
   intro hconv
@@ -454,6 +558,28 @@ theorem not_convex_attitudeKeepOut {nb ns : Fin 3 → ℝ} (hnb : nb ⬝ᵥ nb =
   exact hne (eq_of_midpoint_mem_orthogonalGroup (mem_specialOrthogonalGroup_iff.mp hR₁so).1
     (mem_specialOrthogonalGroup_iff.mp h₂.1).1 (mem_specialOrthogonalGroup_iff.mp hmid.1).1)
 
+/-- **The keep-out condition cuts `SO(3)`.** For unit vectors `n_b`, `n_s` and
+`θ_ko ∈ (0, π)`, some rotation satisfies the keep-out condition (one sending `n_b` to `-n_s`)
+and some rotation violates it (one sending `n_b` to `n_s`) (derived here). -/
+theorem exists_mem_attitudeKeepOut_and_exists_notMem {nb ns : Fin 3 → ℝ} (hnb : nb ⬝ᵥ nb = 1)
+    (hns : ns ⬝ᵥ ns = 1) {θ : ℝ} (hθ₀ : 0 < θ) (hθπ : θ < Real.pi) :
+    (∃ R, R ∈ attitudeKeepOut nb ns θ) ∧
+      ∃ R ∈ specialOrthogonalGroup (Fin 3) ℝ, R ∉ attitudeKeepOut nb ns θ := by
+  obtain ⟨m, hm, hmn⟩ := exists_halfTurn_eq_neg hnb hns
+  have hns' : (-ns) ⬝ᵥ (-ns) = 1 := by rw [neg_dotProduct, dotProduct_neg, neg_neg, hns]
+  obtain ⟨m', hm', hmn'⟩ := exists_halfTurn_eq_neg hnb hns'
+  have hR := QuaternionRotation.rotMatrix_mem_specialOrthogonalGroup (norm_pureQuat hm)
+  have hR' := QuaternionRotation.rotMatrix_mem_specialOrthogonalGroup (norm_pureQuat hm')
+  refine ⟨⟨_, hR, ?_⟩, _, hR', fun h ↦ ?_⟩
+  · rw [rotMatrix_pureQuat hm, halfTurn_mulVec, hmn, dotProduct_neg, hns]
+    exact Real.neg_one_le_cos θ
+  · have h2 := h.2
+    rw [rotMatrix_pureQuat hm', halfTurn_mulVec, hmn', neg_neg, hns] at h2
+    have : Real.cos θ < 1 := by
+      rw [← Real.cos_zero]
+      exact Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hθπ.le hθ₀
+    linarith
+
 /-- **Unit quaternions and attitudes.** A unit quaternion `q` satisfies the keep-out constraint
 if and only if its rotation matrix does. -/
 theorem mem_attitudeKeepOutQuat_iff {nb ns : Fin 3 → ℝ} {θ : ℝ} {q : ℍ} (hq : ‖q‖ = 1) :
@@ -464,7 +590,9 @@ theorem mem_attitudeKeepOutQuat_iff {nb ns : Fin 3 → ℝ} {θ : ℝ} {q : ℍ}
 
 /-- **The attitude keep-out set is not convex in unit-quaternion coordinates.** For unit vectors
 `n_b`, `n_s` and every `θ_ko`, the feasible unit quaternions form a nonconvex subset of `ℍ`: with
-`q` they contain `-q`, but not the midpoint `0` (derived here). -/
+`q` they contain `-q`, but not the midpoint `0` (derived here). The nonconvexity comes from the
+unit sphere of `ℍ`, not from the keep-out condition: it holds for every `θ_ko`, including
+`θ_ko = 0`, where the condition holds for every unit quaternion. -/
 theorem not_convex_attitudeKeepOutQuat {nb ns : Fin 3 → ℝ} (hnb : nb ⬝ᵥ nb = 1)
     (hns : ns ⬝ᵥ ns = 1) (θ : ℝ) : ¬ Convex ℝ (attitudeKeepOutQuat nb ns θ) := by
   intro hconv

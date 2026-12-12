@@ -15,7 +15,7 @@ open Domains.Physics.Mechanics.ProximityKeepOutConstraints Matrix
 
 -- The docking port itself lies in every corridor.
 example (e r : Fin 3 → ℝ) (γ : ℝ) : r ∈ losCorridor e r γ := by
-  simp [losCorridor, euclidNorm]
+  simp [losCorridor]
 
 -- The center of a keep-out ball violates the keep-out constraint.
 example (r₀ : Fin 3 → ℝ) : r₀ ∉ kozFeasible 1 r₀ := by
