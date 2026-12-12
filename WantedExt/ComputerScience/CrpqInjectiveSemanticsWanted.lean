@@ -20,7 +20,7 @@ where the paths are arbitrary; the atom-injective one, where each path is simple
 query-injective one, where the assignment is injective as well and distinct paths share no
 internal node.
 
-`GraphDb` is an edge-labelled graph database over an alphabet, `IsPath` its paths and
+`GraphDb` is a finite edge-labelled graph database over an alphabet, `IsPath` its paths and
 `IsSimplePath`, `IsSimpleCycle` and `internalNodes` the notions the injective semantics use.
 `Query` is a conjunctive query whose atoms carry languages, `Crpq` one whose atoms carry
 regular expressions, and `Crpq.toQuery` reads a `Crpq` as a `Query`. `IsCq` and `IsCrpqFin`
@@ -48,13 +48,16 @@ namespace WantedExt.ComputerScience.CrpqInjectiveSemanticsWanted
 
 open List
 
-/-- A graph database over an alphabet `A`: a finite edge-labelled graph on a finite vertex
-type.
+/-- A graph database over an alphabet `A`: an edge-labelled graph on a vertex type, whose
+edge set is finite, together with the finiteness of the vertex type that the source asks for
+and the statements below carry as an instance.
 
 Source: Figueira and Romero, arXiv:2304.06232v1, Section 2, graph databases. -/
 structure GraphDb (A : Type*) (V : Type*) where
   /-- The labelled edges of the graph. -/
   edges : Set (V × A × V)
+  /-- The graph is finite, as the source's is. -/
+  edges_finite : edges.Finite
 
 variable {A V Var : Type*}
 
@@ -256,12 +259,12 @@ def eval (sem : Semantics) (G : GraphDb A V) (Q : Crpq A Var) : Set (List V) :=
   {vs | IsAnswer sem G Q.toQuery vs}
 
 /-- `Contained sem Q₁ Q₂` says that `Q₁` is contained in `Q₂` under the semantics `sem`: every
-answer of `Q₁` over a graph database is an answer of `Q₂` over it. The quantification is over
-graph databases on every vertex type, as the source's "for every graph database `G`".
+answer of `Q₁` over a graph database is an answer of `Q₂` over it, over the finite graph
+databases the source's "for every graph database `G`" ranges over.
 
 Source: Figueira and Romero, arXiv:2304.06232v1, Section 4, the containment problem. -/
 def Contained (sem : Semantics) (Q₁ Q₂ : Crpq A Var) : Prop :=
-  ∀ (V : Type) (G : GraphDb A V), eval sem G Q₁ ⊆ eval sem G Q₂
+  ∀ (V : Type) (_ : Finite V) (G : GraphDb A V), eval sem G Q₁ ⊆ eval sem G Q₂
 
 /-- **The three semantics form a hierarchy.** Every query-injective answer is an
 atom-injective answer, and every atom-injective answer is a standard answer, for every
@@ -272,7 +275,8 @@ Semantics", in Proceedings of the 42nd ACM SIGMOD-SIGACT-SIGAI Symposium on Prin
 Database Systems (PODS 2023), ACM, 2023, pp. 231–240,
 https://doi.org/10.1145/3584372.3588664, read as arXiv:2304.06232v1; Section 2.1,
 Remark 2.1. -/
-theorem_wanted eval_subset_of_semantics {A V Var : Type} (G : GraphDb A V) (Q : Crpq A Var) :
+theorem_wanted eval_subset_of_semantics {A V Var : Type} [Finite V] (G : GraphDb A V)
+    (Q : Crpq A Var) :
     eval Semantics.queryInjective G Q ⊆ eval Semantics.atomInjective G Q ∧
       eval Semantics.atomInjective G Q ⊆ eval Semantics.standard G Q
 
@@ -286,9 +290,11 @@ Database Systems (PODS 2023), ACM, 2023, pp. 231–240,
 https://doi.org/10.1145/3584372.3588664, read as arXiv:2304.06232v1; Section 2.1, Remark 2.1
 with the separating graph databases of Example 2.1. -/
 theorem_wanted exists_eval_ssubset {A : Type} [Inhabited A] :
-    (∃ (V : Type) (Var : Type) (G : GraphDb A V) (Q : Crpq A Var),
+    (∃ (V : Type) (_ : Finite V) (Var : Type) (_ : Finite Var) (G : GraphDb A V)
+        (Q : Crpq A Var),
         ¬ eval Semantics.atomInjective G Q ⊆ eval Semantics.queryInjective G Q) ∧
-      ∃ (V : Type) (Var : Type) (G : GraphDb A V) (Q : Crpq A Var),
+      ∃ (V : Type) (_ : Finite V) (Var : Type) (_ : Finite Var) (G : GraphDb A V)
+        (Q : Crpq A Var),
         ¬ eval Semantics.standard G Q ⊆ eval Semantics.atomInjective G Q
 
 end WantedExt.ComputerScience.CrpqInjectiveSemanticsWanted
