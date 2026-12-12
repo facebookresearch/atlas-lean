@@ -29,9 +29,12 @@ import Mathlib.Tactic.Ring
 For one acid–base pair of total concentration `C`, the base taken up per litre counted from the
 fully protonated form is the titration curve `B(p) = C * α(p)` with deprotonated fraction
 `α(p) = 1 / (1 + 10 ^ (pKa - p))`, and the buffer capacity is its slope `β(p) = dB/dp`.
-The main theorem computes this slope as `β = ln 10 * C * α * (1 - α)`, hence
-`ln 10 * C * Ka * h / (Ka + h)^2` at equilibrium; shows `β` is largest at `pH = pKa`, where
-it equals `ln 10 * C / 4`; and gives `[HA] = [A⁻]` at `pH = pKa`.
+Under the Henderson–Hasselbalch hypotheses `0 < Ka`, `0 < h`, `pH = -Real.logb 10 h`,
+`pKa = -Real.logb 10 Ka`, `h * A = Ka * HA`, `HA + A = C` and `0 < C`, the main theorem gives
+this slope at the equilibrium `pH` as
+`β(pH) = ln 10 * C * (A / C) * (1 - A / C) = ln 10 * C * Ka * h / (Ka + h)^2`,
+shows that `β` is largest at `pKa`, where it equals `ln 10 * C / 4`, and gives `HA = A`
+when `pH = pKa`.
 
 ## Main results
 
