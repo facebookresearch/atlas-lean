@@ -41,6 +41,8 @@ pulse-width signal of period `X + Y` and duty cycle `DC = X / (X + Y)`.
   on `sirSimplex N`.
 * `periodMean_fpspModulation`: the mean modulation of the lockdown policy is
   `DC βp + (1 - DC) βm`, and its reproduction number is `DC R₀(βp) + (1 - DC) R₀(βm)`.
+* `exists_norm_sub_le_mul_period_fpsp`: for a fixed `X`-open, `Y`-lockdown policy and equal
+  initial states, the switched and mean-modulation solutions differ by at most `α₂(t) (X + Y)`.
 * `tendstoUniformlyOn_fpsp`: at a fixed duty cycle, as the period tends to zero, the switched SIR
   epidemic converges uniformly on every `[0, τ]` to the SIR epidemic with the mean modulation.
 
@@ -387,6 +389,47 @@ theorem periodMean_fpspModulation {X Y βp βm σ α : ℝ} (hX : 0 ≤ X) (hY :
   rw [hmean]
   unfold reproductionNumber
   ring
+
+/-- **Linear averaging bound for the fast periodic switching policy.** Let `α ≥ 0`, `σ ≥ 0`,
+`N > 0` and `βm ≤ βp`. There is a function `α₂ : ℝ → ℝ`, strictly increasing and nonnegative on
+`[0, ∞)`, with the following property. For every `X ≥ 0`, `Y ≥ 0` with `X + Y > 0`, every
+`x₀ ∈ sirSimplex N`, every solution `x` of the system with drift `sirDrift α`, input field
+`sirTransmission σ N` and modulation `fpspModulation X Y βp βm` from `x₀`, and every solution `y`
+of the same system with the constant mean modulation
+`X / (X + Y) * βp + (1 - X / (X + Y)) * βm` from the same `x₀`, satisfy
+`‖x s - y s‖ ≤ α₂ t * (X + Y)` for every `t ≥ 0` and `s ∈ [0, t]`.
+
+Source: Bin et al., PLoS Comput. Biol. 17 (2021) e1008604, doi:10.1371/journal.pcbi.1008604,
+Results, Eq. (5), and Methods, "Mathematical results", Theorem 1 and Comment A1, specialized to
+the policy of Eq. (3). -/
+theorem exists_norm_sub_le_mul_period_fpsp {α σ N βp βm : ℝ} (hα : 0 ≤ α) (hσ : 0 ≤ σ)
+    (hN : 0 < N) (hβ : βm ≤ βp) :
+    ∃ α₂ : ℝ → ℝ, (StrictMonoOn α₂ (Ici 0) ∧ ∀ t, 0 ≤ t → 0 ≤ α₂ t) ∧
+      ∀ X Y, 0 ≤ X → 0 ≤ Y → 0 < X + Y →
+      ∀ x₀ ∈ sirSimplex N, ∀ x y,
+      IsSolution (sirDrift α) (fun _ : Fin 1 => sirTransmission σ N)
+        (fun _ => fpspModulation X Y βp βm) x₀ x →
+      IsSolution (sirDrift α) (fun _ : Fin 1 => sirTransmission σ N)
+        (fun _ _ => X / (X + Y) * βp + (1 - X / (X + Y)) * βm) x₀ y →
+      ∀ t, 0 ≤ t → ∀ s ∈ Icc 0 t, ‖x s - y s‖ ≤ α₂ t * (X + Y) := by
+  obtain ⟨α₂, hα₂, hbound⟩ := exists_norm_sub_le_mul_iSup_period
+    (ι := Fin 1) (f₀ := sirDrift α) (f := fun _ => sirTransmission σ N)
+    (lo := fun _ => βm) (hi := fun _ => βp) (K := sirSimplex N)
+    (contDiff_sirDrift α) (fun _ => contDiff_sirTransmission σ N) (isCompact_sirSimplex N)
+    (isPositivelyInvariant_sirSimplex hα hσ hN)
+  refine ⟨α₂, hα₂, fun X Y hX hY hXY x₀ hx₀ x y hx hy t ht s hs => ?_⟩
+  have hper : Function.Periodic (fpspModulation X Y βp βm) (X + Y) := by
+    intro u
+    simp only [fpspModulation]
+    rw [pwmSignal_const_periodic (c := X / (X + Y)) hXY u]
+  have hmean : periodMean (X + Y) (fpspModulation X Y βp βm) =
+      X / (X + Y) * βp + (1 - X / (X + Y)) * βm :=
+    (periodMean_fpspModulation (βp := βp) (βm := βm) (σ := σ) (α := α) hX hY hXY).1
+  have h := hbound x₀ hx₀ (fun _ : Fin 1 => X + Y)
+    (fun _ => fpspModulation X Y βp βm)
+    (fun _ => X / (X + Y) * βp + (1 - X / (X + Y)) * βm) (fun _ => hXY)
+    (fpsp_admissible hβ) (fun _ => hper) (fun _ => hmean) x y hx hy t ht s hs
+  simpa using h
 
 /-- **Fast switching converges to the averaged SIR epidemic.** Let `α ≥ 0`, `σ ≥ 0`, `N > 0`,
 `DC ∈ [0, 1]` and `βm ≤ βp`. For `k` in a type with a filter `l`, let `T k > 0` with `T k`
