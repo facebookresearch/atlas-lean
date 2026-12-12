@@ -116,15 +116,15 @@ private def ping : ConvenienceRate (Fin 4 → ℝ) :=
 private theorem ping_signature : ping.HasFamilyTerms .pingPong subs prods := by
   refine ⟨rfl, rfl, by norm_num [ping, ofTerms], by decide, rfl, ?_, ?_⟩
   · intro a ha
-    simp only [subs, List.mem_cons, List.mem_singleton] at ha
-    rcases ha with rfl | rfl
+    rcases List.mem_cons.mp ha with rfl | h
     · exact occurs (L := subOmit 0) (by simp)
-    · exact occurs (L := subOmit 1) (by simp)
+    · obtain rfl := List.mem_singleton.mp h
+      exact occurs (L := subOmit 1) (by simp)
   · intro a ha
-    simp only [prods, List.mem_cons, List.mem_singleton] at ha
-    rcases ha with rfl | rfl
+    rcases List.mem_cons.mp ha with rfl | h
     · exact occurs (L := prodOmit 2) (by simp)
-    · exact occurs (L := prodOmit 3) (by simp)
+    · obtain rfl := List.mem_singleton.mp h
+      exact occurs (L := prodOmit 3) (by simp)
 
 example : StrictConvexOn ℝ {y | Compatible (fun _ : Unit => ping.rateAtLog y) (fun _ => -1)}
     (fun y => enzymeCost (fun _ : Unit => ping.rateAtLog y) (fun _ => -1)) := by
