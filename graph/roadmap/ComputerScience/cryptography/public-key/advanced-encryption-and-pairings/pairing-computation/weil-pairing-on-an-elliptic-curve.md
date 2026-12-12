@@ -24,6 +24,10 @@ Moreover, if $P$ has order $n$ and $Q\in E[n]$, the order of $e_n(P,Q)$ in $\mu_
 - [Evaluation of a divisor against a function](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/evaluation-of-curve-divisors/eval.md)
 - [Miller functions](miller-functions.md)
 
+## Related topics
+
+- [The Weil pairing through a Poincaré divisor](../../../../../NumberTheory/arithmetic-geometry/cassels-tate-pairing/construction-of-the-cassels-tate-pairing/weil-pairing-through-a-poincare-divisor.md), the Weil pairing of an abelian variety, which the [principal polarization of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/principal-polarization-of-an-elliptic-curve.md) carries to a pairing on $E[n]$; that the two definitions agree, up to sign convention, is a separate result.
+
 ## Expansion
 
 This node bundles a definition and several theorems. Its statement still uses vocabulary without pages of its own:

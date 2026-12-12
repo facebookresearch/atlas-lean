@@ -17,5 +17,5 @@ Let $a\in\{0,1\}$, let $E_a:y^2+y=x^3+x+a$ over $\mathbb{F}_2$, and let $\psi(x,
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 chapters, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, Example 26.6.1 (the curves $E_a$) and Example 26.6.5 (the automorphism $\psi$).
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 chapters, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, Example 26.6.1 (the curves $E_a$), Example 26.6.5 (the automorphism $\psi$), and Section 26.5.2 (two points of order $r$ with $Q\notin\langle P\rangle$ generate $E[r]$, and then $e_r(P, Q)\ne1$ by non-degeneracy of the Weil pairing).
 - A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023, <https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf>, Corollary 23.31 (the Weil pairing of two points of order $r$ is nontrivial exactly when they generate a non-cyclic group).
