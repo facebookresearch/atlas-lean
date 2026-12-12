@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinar
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentZeroCyclicIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryTwoDigitsCompleteIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentRelIso
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeThreeCyclic
 
 /-!
 # Exact covering system digraphs of degree 2
@@ -55,9 +56,11 @@ theorem `negabinary_two_digits_complete_iff` is proved in
 theorem `ecsd_one_component_iff` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff`, the
 theorem `ecsd_single_component_zero_cyclic_iff` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentZeroCyclicIff`, and the
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentZeroCyclicIff`, the
 theorem `ecsd_single_component_relIso` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentRelIso`.
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentRelIso`, and the
+theorem `ecsd_type_three_three_cyclic` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeThreeCyclic`.
 
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
@@ -128,37 +131,6 @@ Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 8
 theorem_wanted ecsd_neg_two_descendant_modEq (a₁ a₂ m n : ℤ) (k : ℕ)
     (h : IsKDescendant (ecsdAdj ![-2, -2] ![a₁, a₂]) k m n) :
     n ≡ (-2) ^ k * m + a₁ * ((1 - (-2) ^ k) / 3) [ZMOD |a₁ - a₂|]
-
-
-
-/-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ and their residues when $a \equiv 2 \pmod 3$.** Let
-$a$ be an even integer with $a \equiv 2 \pmod 3$, and call an integer $m$ cyclic if the digraph
-$G(-2n + 1, -2n + a)$ on $\mathbb{Z}$, with an edge $x \to -2x + 1$ and an edge $x \to -2x + a$
-for every integer $x$, has a directed walk of positive length from $m$ back to $m$. Then: if
-$a \ge 2$, every integer $m$ with $-(a - 1)/3 < m < 2a/3$ is cyclic; if $a \le -2$, every integer
-$m$ with $-2(|a| + 1)/3 < m < (|a| + 3)/3$ is cyclic; every residue class modulo $|a - 1|$
-contains a cyclic integer; and there are a least cyclic integer $\ell$ and a greatest cyclic
-integer $h$ such that $\ell \equiv h \pmod{|a - 1|}$, the list $(\ell, h)$ is a cycle, and any
-two distinct cyclic integers that are congruent modulo $|a - 1|$ are $\ell$ and $h$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 13
-(`integers-2026-A107-thm-13`). -/
-theorem_wanted ecsd_type_three_three_cyclic (a : ℤ) (ha : Even a) (ha3 : a % 3 = 2) :
-    (∀ m : ℤ, ((2 ≤ a ∧ -(a - 1) < 3 * m ∧ 3 * m < 2 * a) ∨
-        (a ≤ -2 ∧ -2 * (|a| + 1) < 3 * m ∧ 3 * m < |a| + 3)) →
-      Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m) ∧
-    (∀ c : ℤ, ∃ m : ℤ,
-      Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m ∧ m ≡ c [ZMOD |a - 1|]) ∧
-    ∃ lo hi : ℤ,
-      Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) lo lo ∧
-      Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) hi hi ∧
-      (∀ m : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m → lo ≤ m ∧ m ≤ hi) ∧
-      lo ≡ hi [ZMOD |a - 1|] ∧
-      IsDigraphCycle (ecsdAdj ![-2, -2] ![1, a]) [lo, hi] ∧
-      ∀ m m' : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m →
-        Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m' m' → m ≡ m' [ZMOD |a - 1|] →
-        m ≠ m' → ({m, m'} : Set ℤ) = {lo, hi}
 
 end
 
