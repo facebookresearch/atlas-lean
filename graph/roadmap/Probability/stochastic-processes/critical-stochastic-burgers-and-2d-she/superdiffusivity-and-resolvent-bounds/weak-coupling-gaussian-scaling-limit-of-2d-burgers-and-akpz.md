@@ -29,12 +29,12 @@ preserving the spatial white-noise invariant measure.
 
 ## Depends on
 
-- [Diagonal replacement lemma for the iterated operator $\mathcal{A}_- (\mu - \mathcal{L}_0 G(\mu - \mathcal{L}_0))^{-1} \mathcal{A}_+$](replacement-lemma-for-2d-burgers-and-akpz-operators.md)
+- [Iterative diagonal replacement bounds for 2D Burgers and AKPZ resolvents](iterative-diagonal-replacement-bounds-for-burgers-and-akpz.md)
 - [Green–Kubo bulk diffusivity and Laplace-transform resolvent identity](bulk-diffusivity-and-green-kubo-resolvent-representation.md)
 
 ## Proof depends on
 
-- [Diagonal replacement lemma for the iterated operator $\mathcal{A}_- (\mu - \mathcal{L}_0 G(\mu - \mathcal{L}_0))^{-1} \mathcal{A}_+$](replacement-lemma-for-2d-burgers-and-akpz-operators.md)
+- [Iterative diagonal replacement bounds for 2D Burgers and AKPZ resolvents](iterative-diagonal-replacement-bounds-for-burgers-and-akpz.md)
 - [Green–Kubo bulk diffusivity and Laplace-transform resolvent identity](bulk-diffusivity-and-green-kubo-resolvent-representation.md)
 
 ## Expansion
