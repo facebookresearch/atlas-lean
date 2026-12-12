@@ -11,8 +11,8 @@ A set is lightface $\Delta^1_1$ if it is both lightface $\Sigma^1_1$ and
 lightface $\Pi^1_1$.
 
 This is the standard-model, set-quantifier presentation. For the
-function-oracle presentation of the hierarchy, see the
-[analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
+function-oracle presentation, see the [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md) and the
+[Equivalence of the set- and function-quantifier definitions at level one](set-function-analytical-level-one-equivalence.md).
 
 ## Depends on
 

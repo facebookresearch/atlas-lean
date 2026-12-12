@@ -16,5 +16,5 @@ ordinal or a single oracle that works for the entire class.
 
 ## Sources
 
-- W. Dean and A. Naibo, *Recursive Functions*, Stanford Encyclopedia of Philosophy, [Spring 2025 archive, §3.6.2](https://plato.stanford.edu/archives/spr2025/entries/recursive-functions/#AnalHier), the definition of HYP preceding Theorem 3.15.
+- W. Dean and A. Naibo, *Recursive Functions*, Stanford Encyclopedia of Philosophy, [Spring 2025 archive, §3.6.2](https://plato.stanford.edu/archives/spr2025/entries/recursive-functions/#AnalHier), the informal characterization of HYP preceding Theorem 3.15.
 - R. Weisshaar, *Some Results in Computability Theory*, University of Notre Dame doctoral dissertation (2019), [version 1](https://doi.org/10.7274/pr76f19199j), §1.2.2, the definition of hyperarithmetical reducibility with the empty oracle.

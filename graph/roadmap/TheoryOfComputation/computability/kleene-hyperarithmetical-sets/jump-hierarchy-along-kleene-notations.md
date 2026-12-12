@@ -19,8 +19,7 @@ agree for different notations of the same ordinal.
 ## Depends on
 
 - [Kleene's system of ordinal notations](kleene-ordinal-notations.md)
-- [Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
-- [Computable pairing function](../../degrees-and-hierarchies/arithmetical-hierarchy/computable-pair.md)
+- [The Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
 
 ## Sources
 
