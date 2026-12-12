@@ -16,6 +16,8 @@ Authors: P. Manrique, H. Xia, S. Szeider. Licensed under Apache 2.0
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.Ramsey
+-- Reuse the private degree, non-neighbourhood, sublist and order-nine lemmas of the R(3, 5)
+-- proof (`degree_lt_of_no_indepSet`, `nonneighbors`, `cliqueFree_of_sublists`, `card_lt_nine`).
 import all MathlibExt.Combinatorics.SimpleGraph.RamseyThreeFive
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
