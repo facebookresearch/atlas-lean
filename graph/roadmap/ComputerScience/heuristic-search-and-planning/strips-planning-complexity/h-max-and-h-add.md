@@ -23,7 +23,7 @@ A good expansion adds a page for the pending prerequisite below and links it und
 
 ## Depends on
 
-- [Delete relaxation](delete-relaxation.md)
+- [Delete relaxation](delete-relaxation-of-strips-tasks.md)
 
 ## Sources
 

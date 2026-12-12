@@ -13,7 +13,7 @@ For a STRIPS task in positive normal form with atom set $F$ and operator set $O$
 
 ## Depends on
 
-- [Delete relaxation](delete-relaxation.md)
+- [Delete relaxation](delete-relaxation-of-strips-tasks.md)
 
 ## Sources
 
