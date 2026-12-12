@@ -28,9 +28,7 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 
 - [Completeness for completely additive algebras is undecidable](undecidability-of-v-completeness.md)
 - [Complete additivity of modal operators is first-order definable](v-bao-first-order.md)
-- [Condition (R) for an operator of a Boolean algebra with operators](condition-r.md)
-- [Condition (R) implies complete additivity](condition-r-implies-complete-additivity.md)
-- [Complete additivity implies condition (R)](complete-additivity-implies-condition-r.md)
+- [Complete additivity is first-order definable: the steps](v-bao-first-order-proof/README.md)
 - [Consequence over completely additive algebras is recursively axiomatizable](v-consequence-recursively-axiomatizable.md)
 
 ## Unimodal simulation

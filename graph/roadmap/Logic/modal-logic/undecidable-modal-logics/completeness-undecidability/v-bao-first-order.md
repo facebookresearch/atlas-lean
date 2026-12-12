@@ -11,12 +11,12 @@ $$
 ## Depends on
 
 - [Completely additive Boolean algebra with operators](completely-additive-bao.md)
-- [Condition (R) for an operator of a Boolean algebra with operators](condition-r.md)
+- [Condition (R) for an operator of a Boolean algebra with operators](v-bao-first-order-proof/condition-r.md)
 
 ## Proof depends on
 
-- [Condition (R) implies complete additivity](condition-r-implies-complete-additivity.md)
-- [Complete additivity implies condition (R)](complete-additivity-implies-condition-r.md)
+- [Condition (R) implies complete additivity](v-bao-first-order-proof/condition-r-implies-complete-additivity.md)
+- [Complete additivity implies condition (R)](v-bao-first-order-proof/complete-additivity-implies-condition-r.md)
 
 ## Sources
 

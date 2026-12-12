@@ -5,7 +5,7 @@ Let $A$ be a Boolean algebra with operators and $\Diamond_i$ one of its operator
 ## Depends on
 
 - [Condition (R) for an operator of a Boolean algebra with operators](condition-r.md)
-- [Completely additive Boolean algebra with operators](completely-additive-bao.md)
+- [Completely additive Boolean algebra with operators](../completely-additive-bao.md)
 
 ## Proof depends on
 
