@@ -29,7 +29,7 @@ private noncomputable def rejecting : SymmEncScheme Bool Unit (Bool × Bool) :=
 
 private theorem rejecting_game {R : Type} (A : CtxtForger Bool (Bool × Bool) R) :
     ptxtGame rejecting A = PMF.pure false := by
-  simp only [ptxtGame, rejecting, tagged, PMF.pure_bind, PMF.map, Function.comp_def, PMF.bind_const]
+  simp only [ptxtGame, rejecting, tagged, PMF.map, Function.comp_def, PMF.bind_const]
 
 -- No forger, even one with unrestricted oracle access and coins, wins against rejection.
 example : (plaintextIntegrity (fun _ _ => True)).1 (fun _ => rejecting) := by
@@ -45,13 +45,14 @@ private noncomputable def afterQuery (m tag : Bool) : CtxtForger Bool (Bool × B
 -- A fresh message wins. Both the literal replay and a new encoding of the same message lose.
 private theorem afterQuery_game (m tag : Bool) :
     ptxtGame tagged (afterQuery m tag) = PMF.pure m := by
-  cases m <;> simp [ptxtGame, tagged, afterQuery, OracleComp.evalLog, PMF.pure_map]
+  simp only [ptxtGame, tagged, afterQuery, OracleComp.evalLog, PMF.pure_bind, PMF.pure_map]
+  cases m <;> rfl
 
 -- The alternate tag gives a fresh ciphertext but not a fresh plaintext.
 example : ptxtGame tagged (afterQuery false true) = PMF.pure false ∧
     ctxtGame tagged (afterQuery false true) = PMF.pure true := by
   refine ⟨afterQuery_game _ _, ?_⟩
-  simp [ctxtGame, tagged, afterQuery, OracleComp.evalLog, PMF.pure_map]
+  simp only [ctxtGame, tagged, afterQuery, OracleComp.evalLog, PMF.pure_bind, PMF.pure_map]
 
 -- A single query per parameter suffices to refute integrity when all forgers are admitted.
 example : ¬ (plaintextIntegrity (fun _ _ => True)).1 (fun _ => tagged) := by
