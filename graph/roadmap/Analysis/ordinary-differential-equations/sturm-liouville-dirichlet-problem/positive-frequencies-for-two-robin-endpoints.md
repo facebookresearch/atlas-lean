@@ -20,7 +20,7 @@ $$\begin{array}{c|c}
 ## Proof depends on
 
 - [Green's first identity](../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): integration by parts gives $\lambda\int X^2=\int (X^{\prime})^2+\alpha X(0)^2+\beta X(L)^2$. Vanishing of the right side would make $X$ constant and then zero.
-- [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the left condition determines the sine and cosine coefficients up to scale; imposing the right condition gives the undivided root equation. Equivalently $\omega L-\arctan(\alpha/\omega)-\arctan(\beta/\omega)=(n-1)\pi$. The left side is strictly increasing for $\omega>0$; hence ordered roots can be followed without crossing poles of the tangent.
+- [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the left condition determines the sine and cosine coefficients up to scale; imposing the right condition gives the undivided root equation. Equivalently $\omega L-\arctan(\alpha/\omega)-\arctan(\beta/\omega)=(n-1)\pi$. The left side is strictly increasing for $\omega>0$; hence ordered roots can be followed without crossing poles of the tangent. For fixed $n$ and fixed $\omega>0$, $\delta_\alpha+\delta_\beta$ tends to $0$, $\pi$ or $\pi/2$ in the three regimes; evaluating $\Phi$ at fixed frequencies slightly below and above $(n-1)\pi/L$, $n\pi/L$ or $(n-\tfrac12)\pi/L$ and using monotonicity of $\Phi$ brackets $\omega_n$, which gives the three limits.
 
 ## Sources
 
