@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.BasicLogGeometricGhosts
+meta import Batteries.Tactic.Lint.Misc
 
 /-!
 # Change of geometric field in a characteristic stalk
@@ -83,8 +84,11 @@ private def fieldFiberIso {S : Scheme.{0}} {K L : Type}
       apply Over.OverMorphism.ext
       exact (Category.assoc _ _ _).symm)
 
+-- [InverseImageTheory.{0}] is retained only to match BasicLogGhostNormalizationsWanted.lean.
+set_option linter.concreteInstances false in
 /-- Generic geometric field-extension integration, fixed on every native
 small-étale lift and log-section generator. -/
+@[nolint unusedArguments]
 public def fieldExtensionGhostComparison [InverseImageTheory.{0}]
     (Y : LogScheme.{0}) (K L : Type) [Field K] [IsSepClosed K] [Field L] [IsSepClosed L]
     (f : K →+* L) (x : Spec (.of K) ⟶ Y.scheme) (y : Spec (.of L) ⟶ Y.scheme)
