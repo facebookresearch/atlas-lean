@@ -13,7 +13,7 @@ rate below the mutual information.
 - [Capacity of the binary deletion channel](capacity-of-the-binary-deletion-channel.md)
 - [Capacity region of the two-receiver broadcast channel](capacity-region-of-the-two-receiver-broadcast-channel.md)
 - [Two-user discrete memoryless multiple-access channel and its capacity region](two-user-discrete-memoryless-multiple-access-channel-and-its.md)
-- [Capacity of BSC, BEC and symmetric channels](capacity-of-bsc-bec-and-symmetric-channels.md)
+- [Maximum mutual information of weakly symmetric channels](capacity-of-bsc-bec-and-symmetric-channels.md)
 - [Differential entropy and Gaussian maximum entropy](differential-entropy-and-gaussian-maximum-entropy.md)
 - [Law of large numbers for information density](law-of-large-numbers-for-information-density.md)
 - [Single-letter capacity region of the two-user multiple-access channel](remaining-clauses-of-two-user-discrete-memoryless-mac-and-ac.md)

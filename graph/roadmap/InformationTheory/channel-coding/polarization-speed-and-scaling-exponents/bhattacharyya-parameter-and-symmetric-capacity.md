@@ -10,7 +10,7 @@ which equals its Shannon capacity, and its *Bhattacharyya parameter* is $Z(W) = 
 
 ## Depends on
 
-- [Capacity of BSC, BEC and symmetric channels](../capacity-of-bsc-bec-and-symmetric-channels.md)
+- [Maximum mutual information of weakly symmetric channels](../capacity-of-bsc-bec-and-symmetric-channels.md)
 
 ## Sources
 

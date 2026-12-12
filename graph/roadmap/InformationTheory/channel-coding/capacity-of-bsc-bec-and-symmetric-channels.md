@@ -1,23 +1,15 @@
-# Capacity of BSC, BEC and symmetric channels
+# Maximum mutual information of weakly symmetric channels
 
-For the binary symmetric channel with crossover probability $\delta \in [0,1]$ and the binary erasure channel with erasure
-probability $\varepsilon \in [0,1]$, the maximum of $I(X;Y)$ over input distributions is $1 - h(\delta)$ and
-$1 - \varepsilon$ bits respectively, attained by the uniform input. More generally, for a weakly symmetric channel with finite input and output alphabets (rows are
-permutations of each other and column sums are equal) the uniform input maximizes $I(X;Y)$, with value
-$\log_2 \lvert Y \rvert - H(\text{row})$ bits. The equality of this maximum with the operational capacity is Shannon's channel
-coding theorem, a separate result.
+Let $W$ be a channel from a finite nonempty input alphabet $\mathcal{X}$ to a finite output alphabet $\mathcal{Y}$: a
+probability law $W(\cdot \mid x)$ on $\mathcal{Y}$ for each input $x$. Suppose that, for some input $x_0$, every row is a
+permutation of the row at $x_0$ (for each $x$ there is a bijection $\sigma_x$ of $\mathcal{Y}$ with
+$W(y \mid x) = W(\sigma_x^{-1}(y) \mid x_0)$ for all $y$) and that all column sums $\sum_{x} W(y \mid x)$ are equal. Then for
+every input law $p$ on $\mathcal{X}$, the [mutual information](../entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md)
+$I(X; Y)$ in bits of the joint law $p(x)\, W(y \mid x)$ satisfies
 
-## Proof of the weakly symmetric clause
+$$I(X; Y) \le \log_2 \lvert \mathcal{Y} \rvert - H\bigl(W(\cdot \mid x_0)\bigr),$$
 
-Let the channel $W(y \mid x)$ have finite input alphabet $\mathcal{X}$ and finite output alphabet $Y$. Every row
-$W(\cdot \mid x)$ is a permutation of the first, so $H(Y \mid X = x) = H(\text{row})$ for every $x$, and
-$I(X; Y) = H(Y) - H(\text{row}) \le \log_2 \lvert Y \rvert - H(\text{row})$ for every input law. Each column sum equals
-$\lvert \mathcal{X} \rvert / \lvert Y \rvert$, so the uniform input gives the output law
-$P(y) = \frac{1}{\lvert \mathcal{X} \rvert} \sum_x W(y \mid x) = 1/\lvert Y \rvert$, which attains $H(Y) = \log_2 \lvert Y \rvert$.
-
-## Depends on
-
-- [Mutual information of a finite joint law](../entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md)
+where $H$ is the Shannon entropy in bits, with equality when $p$ is the uniform law on $\mathcal{X}$.
 
 ## Related topics
 
@@ -26,5 +18,7 @@ $P(y) = \frac{1}{\lvert \mathcal{X} \rvert} \sum_x W(y \mid x) = 1/\lvert Y \rve
 
 ## Sources
 
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006, §7.2, Theorem 7.2.1 (weakly
+  symmetric channels).
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025 (author draft),
-  Section 19.3 (BSC: $C = \log 2 - h(\delta)$; BEC: $C = 1 - \delta$ bits); the weakly symmetric clause is derived above. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+  Section 19.3 (BSC: $C = \log 2 - h(\delta)$; BEC: $C = 1 - \delta$ bits). <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
