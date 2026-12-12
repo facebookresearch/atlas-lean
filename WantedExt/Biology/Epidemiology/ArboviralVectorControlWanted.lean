@@ -84,13 +84,18 @@ open MathlibExt.Analysis.ODE (IsForwardSolution)
 
 /-- **Parameters of the arboviral control model** (source Section 2, Tables 2 and 3): human
 recruitment `Λh`, natural mortality `μh`, vaccination rate `ξ`, waning rate `ω`, vaccine
-efficacy `ε`, biting rate `a`, transmission probabilities `βhv` (vector to human) and `βvh`
-(human to vector), human incubation rate `γh`, disease-induced death rate `δ`, recovery rate
-`σ`, infectiousness factors `ηh` (exposed humans) and `ηv` (exposed vectors), vector natural
-mortality `μv`, vector incubation rate `γv`, pupa-to-adult rate `θ`, egg-laying rate `μb`,
-breeding-site capacities `ΓE` (eggs) and `ΓL` (larvae), aquatic death rates `μE`, `μL`, `μP`,
-egg-to-larva rate `s`, larva-to-pupa rate `l`, chemical egg and larva mortalities `η₁`, `η₂`,
-individual protection `α₁`, mechanical-control efficacy `α₂` and adulticide mortality `cm`. -/
+efficacy `ε`, biting rate `a`, transmission parameters `βhv` (vector to human) and `βvh`
+(human to vector), which the source calls transmission probabilities, human incubation rate
+`γh`, disease-induced death rate `δ`, recovery rate `σ`, infectiousness factors `ηh` (exposed
+humans) and `ηv` (exposed vectors), vector natural mortality `μv`, vector incubation rate `γv`,
+pupa-to-adult rate `θ`, egg-laying rate `μb`, breeding-site capacities `ΓE` (eggs) and `ΓL`
+(larvae), aquatic death rates `μE`, `μL`, `μP`, egg-to-larva rate `s`, larva-to-pupa rate `l`,
+chemical egg and larva mortalities `η₁`, `η₂`, individual protection `α₁`, mechanical-control
+efficacy `α₂` and adulticide mortality `cm`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2, Tables 2 and 3. -/
 structure Params where
   /-- Recruitment rate of humans `Λ_h`. -/
   Λh : ℝ
@@ -104,9 +109,11 @@ structure Params where
   ε : ℝ
   /-- Biting rate `a`. -/
   a : ℝ
-  /-- Transmission probability from vectors to humans `β_hv`. -/
+  /-- Transmission parameter from vectors to humans `β_hv` (the source's transmission
+  probability). -/
   βhv : ℝ
-  /-- Transmission probability from humans to vectors `β_vh`. -/
+  /-- Transmission parameter from humans to vectors `β_vh` (the source's transmission
+  probability). -/
   βvh : ℝ
   /-- Progression rate of humans from `E_h` to `I_h`, `γ_h`. -/
   γh : ℝ
@@ -152,10 +159,14 @@ structure Params where
   cm : ℝ
 
 /-- **Admissible parameters** (source Section 2 and Tables 2 and 3): positive recruitment,
-natural mortalities, biting rate, transmission probabilities, incubation and recovery rates,
+natural mortalities, biting rate, transmission parameters, incubation and recovery rates,
 aquatic transition, death and laying rates and breeding-site capacities; nonnegative
 vaccination and waning rates, disease-induced death rate and control mortalities `η₁`, `η₂`,
-`cm`; vaccine efficacy and infectiousness factors in `[0, 1]`; `0 ≤ α₁ < 1` and `0 < α₂ ≤ 1`. -/
+`cm`; vaccine efficacy and infectiousness factors in `[0, 1]`; `0 ≤ α₁ < 1` and `0 < α₂ ≤ 1`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2, Tables 2 and 3. -/
 structure ParamHyps (p : Params) : Prop where
   Λh_pos : 0 < p.Λh
   μh_pos : 0 < p.μh
@@ -194,58 +205,126 @@ structure ParamHyps (p : Params) : Prop where
 
 namespace Params
 
-/-- The parameters with the transmission probability `β_hv` replaced by `b`. -/
+/-- The parameters with the transmission parameter `β_hv` replaced by `b`.
+
+Source: introduced here, for the bifurcation parameter `β_hv` of H. Abboubakar, J. C. Kamgang and D.
+Tieudjo, *Backward bifurcation and control in transmission dynamics of arboviral diseases*,
+Mathematical Biosciences 278 (2016) 100–129, arXiv:1509.04919v1, Section 3.2.2. -/
 def withβhv (p : Params) (b : ℝ) : Params := { p with βhv := b }
 
-/-- `k₁ = ξ + μ_h` (source (4)). -/
+/-- `k₁ = ξ + μ_h` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₁ (p : Params) : ℝ := p.ξ + p.μh
 
-/-- `k₂ = ω + μ_h` (source (4)). -/
+/-- `k₂ = ω + μ_h` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₂ (p : Params) : ℝ := p.ω + p.μh
 
-/-- `k₃ = μ_h + γ_h` (source (4)). -/
+/-- `k₃ = μ_h + γ_h` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₃ (p : Params) : ℝ := p.μh + p.γh
 
-/-- `k₄ = μ_h + δ + σ` (source (4)). -/
+/-- `k₄ = μ_h + δ + σ` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₄ (p : Params) : ℝ := p.μh + p.δ + p.σ
 
-/-- `k₅ = s + μ_E + η₁` (source (4)). -/
+/-- `k₅ = s + μ_E + η₁` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₅ (p : Params) : ℝ := p.s + p.μE + p.η₁
 
-/-- `k₆ = l + μ_L + η₂` (source (4)). -/
+/-- `k₆ = l + μ_L + η₂` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₆ (p : Params) : ℝ := p.l + p.μL + p.η₂
 
-/-- `k₇ = θ + μ_P` (source (4)). -/
+/-- `k₇ = θ + μ_P` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₇ (p : Params) : ℝ := p.θ + p.μP
 
-/-- `k₈ = μ_v + c_m` (source (4)). -/
+/-- `k₈ = μ_v + c_m` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₈ (p : Params) : ℝ := p.μv + p.cm
 
-/-- `k₉ = μ_v + γ_v + c_m` (source (4)). -/
+/-- `k₉ = μ_v + γ_v + c_m` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def k₉ (p : Params) : ℝ := p.μv + p.γv + p.cm
 
-/-- Egg capacity under mechanical control `K_E = α₂ Γ_E` (source (4)). -/
+/-- Egg capacity under mechanical control `K_E = α₂ Γ_E` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def KE (p : Params) : ℝ := p.α₂ * p.ΓE
 
-/-- Larva capacity under mechanical control `K_L = α₂ Γ_L` (source (4)). -/
+/-- Larva capacity under mechanical control `K_L = α₂ Γ_L` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def KL (p : Params) : ℝ := p.α₂ * p.ΓL
 
-/-- The vaccine leak `π = 1 - ε` (source (4)). -/
+/-- The vaccine leak `π = 1 - ε` (source (4)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (4). -/
 def leak (p : Params) : ℝ := 1 - p.ε
 
 end Params
 
 /-- A state `(S_h, V_h, E_h, I_h, R_h, S_v, E_v, I_v, E, L, P)` of the model, at indices
-`0, …, 10`. -/
+`0, …, 10`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2.1, the state vector `X` of Eq. (5). -/
 abbrev State := Fin 11 → ℝ
 
-/-- The human population `N_h = S_h + V_h + E_h + I_h + R_h`. -/
+/-- The human population `N_h = S_h + V_h + E_h + I_h + R_h`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2. -/
 def humanTotal (x : State) : ℝ := x 0 + x 1 + x 2 + x 3 + x 4
 
-/-- The adult female vector population `N_v = S_v + E_v + I_v`. -/
+/-- The adult female vector population `N_v = S_v + E_v + I_v`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2.1. -/
 def adultVectors (x : State) : ℝ := x 5 + x 6 + x 7
 
-/-- A positive vector population at some stage: `0 < S_v + E_v + I_v + E + L + P`. -/
+/-- A positive vector population at some stage: `0 < S_v + E_v + I_v + E + L + P`.
+
+Source: introduced here, for the statement of the threshold and bifurcation results of H.
+Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in transmission dynamics
+of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129, arXiv:1509.04919v1. -/
 def HasVectors (x : State) : Prop := 0 < adultVectors x + x 8 + x 9 + x 10
 
 /-- **The vector field for given forces of infection** `λ_h` (`fh`) and `λ_v` (`fv`), the
@@ -255,7 +334,11 @@ right-hand side of the source's system (3):
 `R_h' = σ I_h - μ_h R_h`, `S_v' = θ P - λ_v S_v - (μ_v + c_m) S_v`,
 `E_v' = λ_v S_v - (μ_v + γ_v + c_m) E_v`, `I_v' = γ_v E_v - (μ_v + c_m) I_v`,
 `E' = μ_b (1 - E/(α₂ Γ_E)) N_v - (s + μ_E + η₁) E`,
-`L' = s E (1 - L/(α₂ Γ_L)) - (l + μ_L + η₂) L` and `P' = l L - (θ + μ_P) P`. -/
+`L' = s E (1 - L/(α₂ Γ_L)) - (l + μ_L + η₂) L` and `P' = l L - (θ + μ_P) P`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eqs. (2) and (3). -/
 def fieldWith (p : Params) (fh fv : ℝ) (x : State) : State :=
   ![p.Λh + p.ω * x 1 - (fh + p.ξ + p.μh) * x 0,
     p.ξ * x 0 - ((1 - p.ε) * fh + p.ω + p.μh) * x 1,
@@ -270,93 +353,166 @@ def fieldWith (p : Params) (fh fv : ℝ) (x : State) : State :=
     p.l * x 9 - (p.θ + p.μP) * x 10]
 
 /-- Force of infection on humans with standard incidence (source (2)):
-`λ_h^c = (1 - α₁) a β_hv (η_v E_v + I_v) / N_h`. -/
+`λ_h^c = (1 - α₁) a β_hv (η_v E_v + I_v) / N_h`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2 and Eq. (2). -/
 def forceOnHumans (p : Params) (x : State) : ℝ :=
   (1 - p.α₁) * (p.a * p.βhv * (p.ηv * x 6 + x 7) / humanTotal x)
 
 /-- Force of infection on vectors with standard incidence (source (2)):
-`λ_v^c = (1 - α₁) a β_vh (η_h E_h + I_h) / N_h`. -/
+`λ_v^c = (1 - α₁) a β_vh (η_h E_h + I_h) / N_h`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2 and Eq. (2). -/
 def forceOnVectors (p : Params) (x : State) : ℝ :=
   (1 - p.α₁) * (p.a * p.βvh * (p.ηh * x 2 + x 3) / humanTotal x)
 
-/-- **The model with standard incidence**, the source's system (3). -/
+/-- **The model with standard incidence**, the source's system (3).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eqs. (2) and (3). -/
 def field (p : Params) (x : State) : State :=
   fieldWith p (forceOnHumans p x) (forceOnVectors p x) x
 
 /-- **The model with mass-action incidence** (source Section 3.3.2, (22)): system (3) with
-`λ_h^m = a (1 - α₁) β_hv (η_v E_v + I_v)` and `λ_v^m = a (1 - α₁) β_vh (η_h E_h + I_h)`. -/
+`λ_h^m = a (1 - α₁) β_hv (η_v E_v + I_v)` and `λ_v^m = a (1 - α₁) β_vh (η_h E_h + I_h)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.3.2, Eq. (22). -/
 def massField (p : Params) (x : State) : State :=
   fieldWith p (p.a * (1 - p.α₁) * p.βhv * (p.ηv * x 6 + x 7))
     (p.a * (1 - p.α₁) * p.βvh * (p.ηh * x 2 + x 3)) x
 
 /-- **Net reproductive number of the vector population** (source (7)):
-`𝒩 = μ_b θ l s / (k₅ k₆ k₇ k₈)`. -/
+`𝒩 = μ_b θ l s / (k₅ k₆ k₇ k₈)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (7). -/
 def netReproductiveNumber (p : Params) : ℝ :=
   p.μb * p.θ * p.l * p.s / (p.k₅ * p.k₆ * p.k₇ * p.k₈)
 
 /-- Susceptible humans at the disease-free equilibria, `S_h⁰ = Λ_h k₂ / (μ_h (k₂ + ξ))`
-(source (6)). -/
+(source (6)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def humanS₀ (p : Params) : ℝ := p.Λh * p.k₂ / (p.μh * (p.k₂ + p.ξ))
 
 /-- Vaccinated humans at the disease-free equilibria, `V_h⁰ = ξ Λ_h / (μ_h (k₂ + ξ))`
-(source (6)). -/
+(source (6)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def humanV₀ (p : Params) : ℝ := p.ξ * p.Λh / (p.μh * (p.k₂ + p.ξ))
 
 /-- Adult vectors at `𝓔₁`, `N_v⁰ = K_E K_L k₅ k₆ (𝒩 - 1) / (μ_b (K_E s + k₆ K_L))`
-(source (6)). -/
+(source (6)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def vectors₀ (p : Params) : ℝ :=
   p.KE * p.KL * p.k₅ * p.k₆ * (netReproductiveNumber p - 1) /
     (p.μb * (p.KE * p.s + p.k₆ * p.KL))
 
 /-- Eggs at `𝓔₁`, `E = K_E K_L k₅ k₆ k₇ k₈ (𝒩 - 1) / (s (μ_b l K_L θ + k₅ k₇ k₈ K_E))`
-(source (6)). -/
+(source (6)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def eggs₀ (p : Params) : ℝ :=
   p.KE * p.KL * p.k₅ * p.k₆ * p.k₇ * p.k₈ * (netReproductiveNumber p - 1) /
     (p.s * (p.μb * p.l * p.KL * p.θ + p.k₅ * p.k₇ * p.k₈ * p.KE))
 
 /-- Larvae at `𝓔₁`, `L = K_E K_L k₅ k₆ k₇ k₈ (𝒩 - 1) / (μ_b θ l (K_E s + k₆ K_L))`
-(source (6)). -/
+(source (6)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def larvae₀ (p : Params) : ℝ :=
   p.KE * p.KL * p.k₅ * p.k₆ * p.k₇ * p.k₈ * (netReproductiveNumber p - 1) /
     (p.μb * p.θ * p.l * (p.KE * p.s + p.k₆ * p.KL))
 
-/-- Pupae at `𝓔₁`, `P = K_E K_L k₅ k₆ k₈ (𝒩 - 1) / (μ_b θ (K_E s + k₆ K_L))` (source (6)). -/
+/-- Pupae at `𝓔₁`, `P = K_E K_L k₅ k₆ k₈ (𝒩 - 1) / (μ_b θ (K_E s + k₆ K_L))` (source (6)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def pupae₀ (p : Params) : ℝ :=
   p.KE * p.KL * p.k₅ * p.k₆ * p.k₈ * (netReproductiveNumber p - 1) /
     (p.μb * p.θ * (p.KE * p.s + p.k₆ * p.KL))
 
 /-- **The trivial equilibrium** `𝓔₀ = (S_h⁰, V_h⁰, 0, …, 0)`, without vectors and disease
-(source Section 3.1). -/
+(source Section 3.1).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def trivialEquilibrium (p : Params) : State :=
   ![humanS₀ p, humanV₀ p, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
 /-- **The disease-free equilibrium with vectors**
-`𝓔₁ = (S_h⁰, V_h⁰, 0, 0, 0, N_v⁰, 0, 0, E, L, P)` (source (6)). -/
+`𝓔₁ = (S_h⁰, V_h⁰, 0, 0, 0, N_v⁰, 0, 0, E, L, P)` (source (6)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1, Eq. (6). -/
 def diseaseFreeEquilibrium (p : Params) : State :=
   ![humanS₀ p, humanV₀ p, 0, 0, 0, vectors₀ p, 0, 0, eggs₀ p, larvae₀ p, pupae₀ p]
 
 /-- The square `R₀²` of the basic reproduction number, the radicand of the source's (8):
 `a² (1 - α₁)² β_hv β_vh μ_h k₅ k₆ (γ_h + k₄ η_h) (γ_v + k₈ η_v) (k₂ + π ξ) K_E K_L (𝒩 - 1)`
-divided by `k₃ k₄ k₈ k₉ μ_b Λ_h (k₂ + ξ) (k₆ K_L + s K_E)`. -/
+divided by `k₃ k₄ k₈ k₉ μ_b Λ_h (k₂ + ξ) (k₆ K_L + s K_E)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Theorem 3.1, Eq. (8). -/
 def r0Sq (p : Params) : ℝ :=
   p.a ^ 2 * (1 - p.α₁) ^ 2 * p.βhv * p.βvh * p.μh * p.k₅ * p.k₆ * (p.γh + p.k₄ * p.ηh) *
       (p.γv + p.k₈ * p.ηv) * (p.k₂ + p.leak * p.ξ) * p.KE * p.KL *
       (netReproductiveNumber p - 1) /
     (p.k₃ * p.k₄ * p.k₈ * p.k₉ * p.μb * p.Λh * (p.k₂ + p.ξ) * (p.k₆ * p.KL + p.s * p.KE))
 
-/-- **The basic reproduction number** `R₀ = √(r0Sq p)` (source (8)). -/
+/-- **The basic reproduction number** `R₀ = √(r0Sq p)` (source (8)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Theorem 3.1, Eq. (8). -/
 def r0 (p : Params) : ℝ := Real.sqrt (r0Sq p)
 
 /-- **The threshold `R_c`** of the source's (11): `R_c = ((μ_h + δ)/μ_h) R₀`, so that
-`R_c² = ((μ_h + δ)/μ_h)² R₀²` (Remark 3.1). -/
+`R_c² = ((μ_h + δ)/μ_h)² R₀²` (Remark 3.1).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Eq. (11) and Remark 3.1. -/
 def rc (p : Params) : ℝ := (p.μh + p.δ) / p.μh * r0 p
 
-/-- **The threshold `R₁ = R₀² |_{δ = 0}`** (source Section 3.2.1). -/
+/-- **The threshold `R₁ = R₀² |_{δ = 0}`** (source Section 3.2.1).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.2.1. -/
 def r1 (p : Params) : ℝ := r0Sq { p with δ := 0 }
 
-/-- **The critical transmission probability** `β_hv*` solving `R₀ = 1` (source (12)):
+/-- **The critical transmission parameter** `β_hv*` of the source's (12), at which `R₀ = 1`
+when `𝒩 > 1`:
 `k₃ k₄ k₈ k₉ μ_b Λ_h (ξ + k₂) (k₆ K_L + s K_E)` divided by
-`a² (1 - α₁)² β_vh μ_h k₅ k₆ (γ_h + k₄ η_h) (γ_v + k₈ η_v) (π ξ + k₂) K_E K_L (𝒩 - 1)`. -/
+`a² (1 - α₁)² β_vh μ_h k₅ k₆ (γ_h + k₄ η_h) (γ_v + k₈ η_v) (π ξ + k₂) K_E K_L (𝒩 - 1)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.2.2, Eq. (12). -/
 def betaStar (p : Params) : ℝ :=
   p.k₃ * p.k₄ * p.k₈ * p.k₉ * p.μb * p.Λh * (p.ξ + p.k₂) * (p.k₆ * p.KL + p.s * p.KE) /
     (p.a ^ 2 * (1 - p.α₁) ^ 2 * p.βvh * p.μh * p.k₅ * p.k₆ * (p.γh + p.k₄ * p.ηh) *
@@ -366,7 +522,11 @@ def betaStar (p : Params) : ℝ :=
 /-- **The reproduction number of the mass-action model** (source (23)):
 `R_{0,m} = √(R^m_hv R^m_vh)` with
 `R^m_hv = a (1 - α₁) β_hv Λ_h (γ_h + k₄ η_h) (π ξ + k₂) / (μ_h k₃ k₄ (ξ + k₂))` and
-`R^m_vh = a (1 - α₁) β_vh (γ_v + k₈ η_v) θ P / (k₈² k₉)`, with `P` the pupae of `𝓔₁`. -/
+`R^m_vh = a (1 - α₁) β_vh (γ_v + k₈ η_v) θ P / (k₈² k₉)`, with `P` the pupae of `𝓔₁`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.3.2, Eq. (23). -/
 def r0Mass (p : Params) : ℝ :=
   Real.sqrt
     (p.a * (1 - p.α₁) * p.βhv * p.Λh * (p.γh + p.k₄ * p.ηh) * (p.leak * p.ξ + p.k₂) /
@@ -375,76 +535,135 @@ def r0Mass (p : Params) : ℝ :=
         (p.k₈ ^ 2 * p.k₉)))
 
 /-- **The region `D`** (source Section 2.1): states with nonnegative components, `N_h ≤ Λ_h/μ_h`,
-`E ≤ K_E`, `L ≤ K_L`, `P ≤ l K_L / k₇` and `N_v ≤ θ l K_L / (k₇ k₈)`. -/
+`E ≤ K_E`, `L ≤ K_L`, `P ≤ l K_L / k₇` and `N_v ≤ θ l K_L / (k₇ k₈)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 2.1. -/
 def regionD (p : Params) : Set State :=
   {x | (∀ i, 0 ≤ x i) ∧ humanTotal x ≤ p.Λh / p.μh ∧ x 8 ≤ p.KE ∧ x 9 ≤ p.KL ∧
     x 10 ≤ p.l * p.KL / p.k₇ ∧ adultVectors x ≤ p.θ * p.l * p.KL / (p.k₇ * p.k₈)}
 
 /-- **The region `G`** (source Section 3.1.3): the states of `D` with
-`Λ_h/(μ_h + δ) ≤ N_h`. -/
+`Λ_h/(μ_h + δ) ≤ N_h`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.1.3. -/
 def regionG (p : Params) : Set State :=
   {x | x ∈ regionD p ∧ p.Λh / (p.μh + p.δ) ≤ humanTotal x}
 
 /-- **The region `D₃`** as the source defines it (Section 3.3.2): the states of `D` with
-`S_v ≤ N_v⁰` and `P ≤ l K_L / (k₇ k₈)`. -/
+`S_v ≤ N_v⁰` and `P ≤ l K_L / (k₇ k₈)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.3.2. -/
 def regionD₃ (p : Params) : Set State :=
   {x | x ∈ regionD p ∧ x 5 ≤ vectors₀ p ∧ x 10 ≤ p.l * p.KL / (p.k₇ * p.k₈)}
 
 /-- **Lyapunov stability relative to `S`.** For every `ε > 0` there is `r > 0` such that every
 forward solution of `x' = f x` that starts in `S` within `r` of `e` stays within `ε` of `e` at
-all times `t ≥ 0`. -/
+all times `t ≥ 0`.
+
+Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.1, Definition 4.1 (p.
+112), relative to a set of initial states, introduced here. -/
 def IsLyapunovStableOn (f : State → State) (S : Set State) (e : State) : Prop :=
   ∀ ε > 0, ∃ r > 0, ∀ x : ℝ → State, IsForwardSolution f x → x 0 ∈ S → ‖x 0 - e‖ < r →
     ∀ t, 0 ≤ t → ‖x t - e‖ < ε
 
 /-- **Local asymptotic stability relative to `S`.** `e` is Lyapunov stable relative to `S`, and
 there is `r > 0` such that every forward solution of `x' = f x` that starts in `S` within `r`
-of `e` tends to `e`. -/
+of `e` tends to `e`.
+
+Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.1, Definition 4.1 (p.
+112), relative to a set of initial states, introduced here. -/
 def IsLocallyAsymptoticallyStableOn (f : State → State) (S : Set State) (e : State) : Prop :=
   IsLyapunovStableOn f S e ∧
     ∃ r > 0, ∀ x : ℝ → State, IsForwardSolution f x → x 0 ∈ S → ‖x 0 - e‖ < r →
       Tendsto x atTop (𝓝 e)
 
 /-- **Global asymptotic stability relative to `S`.** `e` is Lyapunov stable relative to `S`, and
-every forward solution of `x' = f x` that starts in `S` tends to `e`. -/
+every forward solution of `x' = f x` that starts in `S` tends to `e`.
+
+Source: introduced here, for the global stability on a region in Theorems 3.2, 3.4 and 3.11 of H.
+Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in transmission dynamics
+of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129, arXiv:1509.04919v1. -/
 def IsGloballyAsymptoticallyStableOn (f : State → State) (S : Set State) (e : State) : Prop :=
   IsLyapunovStableOn f S e ∧
     ∀ x : ℝ → State, IsForwardSolution f x → x 0 ∈ S → Tendsto x atTop (𝓝 e)
 
 /-- **Endemic equilibrium** of the model with standard incidence: an equilibrium with
-nonnegative components and positive `E_h`, `I_h`, `E_v`, `I_v`. -/
+nonnegative components and positive `E_h`, `I_h`, `E_v`, `I_v`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Appendix D; the positivity convention, positive in the infected components only,
+is introduced here. -/
 def IsEndemicEquilibrium (p : Params) (x : State) : Prop :=
   field p x = 0 ∧ (∀ i, 0 ≤ x i) ∧ 0 < x 2 ∧ 0 < x 3 ∧ 0 < x 6 ∧ 0 < x 7
 
-/-- **Jacobian** of the model at `x`, with entries `∂f_k/∂x_i`. -/
+/-- **Jacobian** of the model at `x`, with entries `∂f_k/∂x_i`.
+
+Source: introduced here; at `(𝓔₁, β_hv*)` it is the matrix of Eq. (13) of H. Abboubakar, J. C.
+Kamgang and D. Tieudjo, *Backward bifurcation and control in transmission dynamics of arboviral
+diseases*, Mathematical Biosciences 278 (2016) 100–129, arXiv:1509.04919v1. -/
 def jacobian (p : Params) (x : State) : Matrix (Fin 11) (Fin 11) ℝ :=
   Matrix.of fun k i => deriv (fun t : ℝ => field p (Function.update x i t) k) (x i)
 
-/-- Second partial derivative `∂²f_k/∂x_i∂x_j` of the model at `x`. -/
+/-- Second partial derivative `∂²f_k/∂x_i∂x_j` of the model at `x`.
+
+Source: introduced here, for the coefficient `𝒜₁` of Eq. (14) of H. Abboubakar, J. C. Kamgang and D.
+Tieudjo, *Backward bifurcation and control in transmission dynamics of arboviral diseases*,
+Mathematical Biosciences 278 (2016) 100–129, arXiv:1509.04919v1. -/
 def secondPartial (p : Params) (k i j : Fin 11) (x : State) : ℝ :=
   deriv (fun u : ℝ => deriv (fun t : ℝ => field p (Function.update (Function.update x i u) j t) k)
     (Function.update x i u j)) (x i)
 
-/-- Mixed second partial derivative `∂²f_k/∂x_i∂β_hv` of the model at `x`. -/
+/-- Mixed second partial derivative `∂²f_k/∂x_i∂β_hv` of the model at `x`.
+
+Source: introduced here, for the coefficient `𝒜₂` of Eq. (14) of H. Abboubakar, J. C. Kamgang and D.
+Tieudjo, *Backward bifurcation and control in transmission dynamics of arboviral diseases*,
+Mathematical Biosciences 278 (2016) 100–129, arXiv:1509.04919v1. -/
 def betaPartial (p : Params) (k i : Fin 11) (x : State) : ℝ :=
   deriv (fun u : ℝ => deriv (fun b : ℝ => field (p.withβhv b) (Function.update x i u) k) p.βhv)
     (x i)
 
-/-- The parameters at the critical value, `β_hv = β_hv*`. -/
+/-- The parameters at the critical value, `β_hv = β_hv*`.
+
+Source: introduced here, for the critical value of Eq. (12) of H. Abboubakar, J. C. Kamgang and D.
+Tieudjo, *Backward bifurcation and control in transmission dynamics of arboviral diseases*,
+Mathematical Biosciences 278 (2016) 100–129, arXiv:1509.04919v1. -/
 def criticalParams (p : Params) : Params := p.withβhv (betaStar p)
 
-/-- The Jacobian of the model at `(𝓔₁, β_hv*)` (source (13)). -/
+/-- The Jacobian of the model at `(𝓔₁, β_hv*)` (source (13)).
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.2.2, Eq. (13). -/
 def criticalJacobian (p : Params) : Matrix (Fin 11) (Fin 11) ℝ :=
   jacobian (criticalParams p) (diseaseFreeEquilibrium p)
 
 /-- **The bifurcation coefficient `𝒜₁`** (source (14)):
-`∑_{k,i,j} v_k w_i w_j ∂²f_k/∂x_i∂x_j` at `(𝓔₁, β_hv*)`. -/
+`∑_{k,i,j} v_k w_i w_j ∂²f_k/∂x_i∂x_j` at `(𝓔₁, β_hv*)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.2.2, Eq. (14); C. Castillo-Chavez and B. Song, *Dynamical models of
+tuberculosis and their applications*, Mathematical Biosciences and Engineering 1 (2004) 361–404,
+Theorem 4.1. -/
 def bifurcationA₁ (p : Params) (v w : State) : ℝ :=
   ∑ k, ∑ i, ∑ j, v k * w i * w j *
     secondPartial (criticalParams p) k i j (diseaseFreeEquilibrium p)
 
 /-- **The bifurcation coefficient `𝒜₂`** (source (14)):
-`∑_{k,i} v_k w_i ∂²f_k/∂x_i∂β_hv` at `(𝓔₁, β_hv*)`. -/
+`∑_{k,i} v_k w_i ∂²f_k/∂x_i∂β_hv` at `(𝓔₁, β_hv*)`.
+
+Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
+transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
+arXiv:1509.04919v1, Section 3.2.2, Eq. (14); C. Castillo-Chavez and B. Song, *Dynamical models of
+tuberculosis and their applications*, Mathematical Biosciences and Engineering 1 (2004) 361–404,
+Theorem 4.1. -/
 def bifurcationA₂ (p : Params) (v w : State) : ℝ :=
   ∑ k, ∑ i, v k * w i * betaPartial (criticalParams p) k i (diseaseFreeEquilibrium p)
 
@@ -452,7 +671,11 @@ def bifurcationA₂ (p : Params) (v w : State) : ℝ :=
 stability relative to `D`: for `β_hv < β_hv*` close to `β_hv*`, `𝓔₁` is locally asymptotically
 stable and an endemic equilibrium `e(β_hv)`, tending to `𝓔₁` as `β_hv → β_hv*`, is not
 Lyapunov stable; for `β_hv > β_hv*` close to `β_hv*`, `𝓔₁` is not Lyapunov stable, and some
-neighbourhood of `𝓔₁` holds no endemic equilibrium. -/
+neighbourhood of `𝓔₁` holds no endemic equilibrium.
+
+Source: C. Castillo-Chavez and B. Song, *Dynamical models of tuberculosis and their applications*,
+Mathematical Biosciences and Engineering 1 (2004) 361–404, Theorem 4.1(i); stability relative to `D`
+is introduced here. -/
 def IsBackwardBifurcation (p : Params) : Prop :=
   (∀ᶠ b in 𝓝[<] betaStar p, IsLocallyAsymptoticallyStableOn (field (p.withβhv b)) (regionD p)
     (diseaseFreeEquilibrium p)) ∧
@@ -468,7 +691,11 @@ def IsBackwardBifurcation (p : Params) : Prop :=
 stability relative to `D`: for `β_hv < β_hv*` close to `β_hv*`, `𝓔₁` is locally asymptotically
 stable and some neighbourhood of `𝓔₁` holds no endemic equilibrium; for `β_hv > β_hv*` close
 to `β_hv*`, `𝓔₁` is not Lyapunov stable and an endemic equilibrium `e(β_hv)`, tending to `𝓔₁`
-as `β_hv → β_hv*`, is locally asymptotically stable. -/
+as `β_hv → β_hv*`, is locally asymptotically stable.
+
+Source: C. Castillo-Chavez and B. Song, *Dynamical models of tuberculosis and their applications*,
+Mathematical Biosciences and Engineering 1 (2004) 361–404, Theorem 4.1(iv); stability relative to
+`D` is introduced here. -/
 def IsForwardBifurcation (p : Params) : Prop :=
   (∀ᶠ b in 𝓝[<] betaStar p, IsLocallyAsymptoticallyStableOn (field (p.withβhv b)) (regionD p)
     (diseaseFreeEquilibrium p)) ∧
@@ -510,17 +737,15 @@ Moreover, each of the following occurs for some admissible parameters with `δ >
 `R₀ < 1` (Theorem 3.5, case 4): no endemic equilibrium, exactly one endemic equilibrium, and two
 distinct endemic equilibria.
 
-The source states Theorems 3.4 and 3.11 on all of `G` and `D₃`, which hold `𝓔₀`; the
-attraction to `𝓔₁` is stated here for their states with vectors. The source asserts without
-proof that the zero eigenvalue at `(𝓔₁, β_hv*)` is simple with every other eigenvalue in the
-open left half-plane, and it does not prove the realizability of the three cases of
-Theorem 3.5, case 4: it shows two endemic equilibria for `R₀ < 1` numerically (Figure 2).
-
 Source: H. Abboubakar, J. C. Kamgang and D. Tieudjo, *Backward bifurcation and control in
 transmission dynamics of arboviral diseases*, Mathematical Biosciences 278 (2016) 100–129,
-arXiv:1509.04919v1, Section 2.1, Theorems 3.1, 3.2, 3.4, 3.5, 3.6 and 3.11, Remarks 3.1 and
-3.2; C. Castillo-Chavez and B. Song, Mathematical Biosciences and Engineering 1 (2004) 361–404,
-Theorem 4.1. -/
+arXiv:1509.04919v1, Section 2.1, Theorems 3.1, 3.2, 3.4, 3.5, 3.6 and 3.11, Remarks 3.1 and 3.2;
+C. Castillo-Chavez and B. Song, Mathematical Biosciences and Engineering 1 (2004) 361–404,
+Theorem 4.1. The source states Theorems 3.4 and 3.11 on all of `G` and `D₃`, which hold `𝓔₀`;
+the attraction to `𝓔₁` is restricted here to their states with vectors. The source does not prove
+that the zero eigenvalue at `(𝓔₁, β_hv*)` is simple with every other eigenvalue in the open left
+half-plane, which it asserts, nor that the three cases of Theorem 3.5, case 4 occur: it shows two
+endemic equilibria for `R₀ < 1` numerically (Figure 2). -/
 theorem_wanted threshold_dynamics_and_bifurcation :
     (∀ p : Params, ParamHyps p →
       (∀ x : ℝ → State, IsForwardSolution (field p) x → x 0 ∈ regionD p →
