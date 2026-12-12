@@ -2,6 +2,8 @@
 
 Can the ability to compose encrypted computations be used to construct a circular-secure encryption scheme? Micciancio distinguishes this question from Gentry's bootstrapping construction, which starts with an encryption of the secret key already available. This distinction matters because publishing such an encryption is a security assumption, whereas correctly evaluating a function on ciphertexts is a correctness property.
 
+An affirmative answer to the conjecture would give an efficient transformation from any eligible fully composable scheme to a possibly different scheme, together with a reduction proving that the output is circular-secure.
+
 - [Public evaluation on ciphertexts](public-evaluation.md)
 - [Homomorphic correctness on fresh encryptions](fresh-input-correctness.md)
 - [Full composability on decryptable ciphertexts](full-composability.md)
