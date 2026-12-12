@@ -6,6 +6,7 @@ Compactly supported distributions, the Paley–Wiener–Schwartz and Schwartz ke
 - [Paley–Wiener–Schwartz theorem](paley-wiener-schwartz-theorem.md)
 - [Schwartz kernel theorem](schwartz-kernel-theorem.md)
 - [Non-stationary phase estimate](non-stationary-phase-estimate.md)
+- [Unit improper mass for a self-similar solution of the free Schrödinger equation](unit-improper-mass-for-schrodinger-similarity-profiles.md)
 - [Stationary phase asymptotic expansion](stationary-phase-asymptotics.md)
 - [Phase functions and oscillatory integrals](phase-function-and-oscillatory-integral.md)
 - [Regularization and singular support of oscillatory integrals](oscillatory-integral-regularization-and-sing-supp.md)
