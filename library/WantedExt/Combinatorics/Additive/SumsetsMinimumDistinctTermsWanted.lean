@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTerms
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsDiasDaSilvaHamidoune
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsAtLeastDistinctSumsetCardGeInt
+public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsAtLeastDistinctSumsetCardGeZMod
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsPlagneMinNsmulCard
 
 namespace MetaMathlibExt
@@ -50,24 +51,6 @@ Article A12, Section 1, Definition 1. -/
 theorem atLeastDistinctSumset_three_two_zero_one_two :
     atLeastDistinctSumset 3 2 ({0, 1, 2} : Finset ℤ) = {1, 2, 3, 4, 5} := by
   decide
-
-/-- **Sharp lower bound for sums with at least $r$ distinct terms modulo a prime.** Let $p$ be a
-prime, and for natural numbers $h, r$ and a finite set $A \subseteq \mathbb{Z}/p\mathbb{Z}$ write
-$h^{(\ge r)}A$ for the set of sums of $h$ elements of $A$, repetitions allowed, in which at least
-$r$ distinct elements occur. If $A$ is nonempty with $|A| = k$, $1 \le r \le k$ and $r \le h$,
-then $|h^{(\ge r)}A| \ge \min\{p,\ h(k - 1) - r(r - 1) + 1\}$. The bound is sharp: for all
-natural numbers $k, r, h$ with $1 \le r \le k \le p$, $r \le h$ and
-$h(k - 1) - r(r - 1) + 1 \le p$ there is a set $A \subseteq \mathbb{Z}/p\mathbb{Z}$ with
-$|A| = k$ and $|h^{(\ge r)}A| = h(k - 1) - r(r - 1) + 1$.
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 9, equation (6) (`integers-2025-A12-thm-9`). -/
-public theorem_wanted atLeastDistinctSumset_card_ge_zmod {p : ℕ} (hp : p.Prime) :
-    (∀ (A : Finset (ZMod p)), A.Nonempty → ∀ r h : ℕ, 1 ≤ r → r ≤ A.card → r ≤ h →
-      min p (h * (A.card - 1) - r * (r - 1) + 1) ≤ (atLeastDistinctSumset h r A).card) ∧
-    ∀ k r h : ℕ, 1 ≤ r → r ≤ k → k ≤ p → r ≤ h → h * (k - 1) - r * (r - 1) + 1 ≤ p →
-      ∃ A : Finset (ZMod p), A.card = k ∧
-        (atLeastDistinctSumset h r A).card = h * (k - 1) - r * (r - 1) + 1
 
 /-- **Lev's lower bound for iterated sumsets.** Let $A$ be a finite set of integers with
 $k = |A| \ge 3$ elements, smallest element $\min A = 0$ and $\gcd(A) = 1$. For $n \ge 1$ let
