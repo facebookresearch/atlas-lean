@@ -4,7 +4,9 @@ Let $G \subseteq \mathbb{C}$, let $f : G \to \mathbb{C}$ and let $z_0$ be an int
 
 $$\left| \frac{f(z) - f(z_0)}{z - z_0} - w \right| < \varepsilon \quad \text{for all } z \in G \text{ with } 0 < |z - z_0| < \delta.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
