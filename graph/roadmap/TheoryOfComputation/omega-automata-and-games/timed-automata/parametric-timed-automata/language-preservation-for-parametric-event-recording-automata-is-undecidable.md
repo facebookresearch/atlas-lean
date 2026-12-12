@@ -9,7 +9,7 @@ No algorithm decides, given a parametric event-recording automaton and a referen
 The source's claims beyond the statement above.
 
 - Section 1: “In [AM15], we showed that the following language preservation problem is undecidable for PTAs: “given a PTA and a reference parameter valuation, does there exist another valuation with the same untimed language?”.”
-- Section 3: “Our encoding requires a single parameter p and four actions at, a1, a2, and az […]”.
+- Section 3: “Our encoding requires a single parameter $p$ and four actions $a_t$, $a_1$, $a_2$, and $a_z$ […]”.
 - Section 4.2: “We can wonder whether the undecidability comes from our definition of the language (consistent with [AM15]). We briefly discuss other cases to show that it does not.”
 
 ## Depends on
