@@ -87,6 +87,28 @@ example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := 
     exact ite_eq_right fun h => hT ((isolated_rootComponent T).mp h)
   · simp
 
+open Classical in
+private theorem vectors_singleton {l : ℕ} {V : Type*} [Fintype V] (N : Diagram l V)
+    (tag : Diagram.Tag) (p : (V → V → Bool) → V → Prop) (f : Fin l → ℕ)
+    (hw : ∃ s v, N.IsRooting s ∧ p s v) (hv : ∀ s v, N.IsRooting s → p s v → ∀ i,
+      (N.oriented s).shortWalkCount v (N.leaf i) = f i) : N.vectors tag p = {(f, tag)} := by
+  ext x
+  rw [Diagram.mem_vectors, Finset.mem_singleton]
+  constructor
+  · rintro ⟨s, v, hs, hp, rfl⟩
+    exact Prod.ext (funext (hv s v hs hp)) rfl
+  · rintro rfl
+    obtain ⟨s, v, hs, hp⟩ := hw
+    exact ⟨s, v, hs, hp, Prod.ext (funext (hv s v hs hp)) rfl⟩
+
+private theorem singleton_ne_vectors {l : ℕ} {V : Type*} [Fintype V] (N : Diagram l V)
+    (p : (V → V → Bool) → V → Prop) (f : Fin l → ℕ) {a b : Diagram.Tag} (hab : a ≠ b) :
+    ({(f, a)} : Finset _) ≠ N.vectors b p := by
+  intro h
+  have hm : (f, a) ∈ N.vectors b p := h ▸ Finset.mem_singleton_self _
+  obtain ⟨_, _, _, _, he⟩ := Diagram.mem_vectors.mp hm
+  exact hab (congrArg Prod.snd he).symm
+
 private def parallelArcs : Diagram 1 (Fin 2) :=
   ⟨fun u v => if u = 0 ∧ v = 1 then 2 else 0, ⊥, fun _ => 1⟩
 
@@ -100,6 +122,42 @@ example : ¬ parallelArcs.StronglyTreeChild := by
     simp [Diagram.IsRooting, Diagram.IsOrientation, parallelArcs]
   obtain ⟨v, hv, hd⟩ := h.2 s hs 0 ⟨1, by simp [Diagram.oriented, parallelArcs]⟩
   fin_cases v <;> simp [Diagram.oriented, parallelArcs] at hv hd
+
+-- The full representation contains exactly two copies of the hybrid singleton, not one.
+example : parallelArcs.edgeRepresentation.count {((fun _ => 1), Diagram.Tag.hybrid)} = 2 := by
+  classical
+  let H : Finset ((Fin 1 → ℕ) × Diagram.Tag) := {((fun _ => 1), Diagram.Tag.hybrid)}
+  have hc : parallelArcs.completion = parallelArcs := by
+    apply Diagram.ext
+    · ext u v; simp [Diagram.completion, parallelArcs]
+    · ext u v; simp [Diagram.completion, parallelArcs]
+    · rfl
+  have he : parallelArcs.directedEntry 1 = H := by
+    have hdeg : 1 < ∑ w, parallelArcs.arcs w 1 := by decide
+    rw [Diagram.directedEntry, ite_eq_left hdeg]
+    apply vectors_singleton parallelArcs .hybrid (fun _ v => v = 1) (fun _ => 1)
+    · exact ⟨fun _ _ => false, 1, by simp [Diagram.IsRooting, Diagram.IsOrientation, parallelArcs],
+        rfl⟩
+    · intro s v _ h i
+      subst v
+      have hm : parallelArcs.oriented s = parallelArcs.arcs := by
+        ext u v; simp [Diagram.oriented, parallelArcs]
+      rw [hm, Subsingleton.elim (fun a b : Fin 2 => Classical.propDecidable (a = b))
+        (instDecidableEqFin 2)]
+      fin_cases i <;> decide
+  have hl (a : Sym2 (Fin 2)) : parallelArcs.linkContribution a = 0 :=
+    Sym2.inductionOn a fun _ _ => by simp [Diagram.linkContribution, Diagram.linkTerm, parallelArcs]
+  have hr (T : Finset (Fin 2)) : (parallelArcs.rootTerm T).count H = 0 := by
+    unfold Diagram.rootTerm
+    split
+    · exact Multiset.count_singleton _ _ |>.trans (ite_eq_right
+        (singleton_ne_vectors parallelArcs _ (fun _ => 1) (by decide : Diagram.Tag.hybrid ≠ .root)))
+    · simp
+  change parallelArcs.edgeRepresentation.count H = 2
+  rw [Diagram.edgeRepresentation, hc, Diagram.entries]
+  simp only [hl, Finset.sum_const_zero, add_zero, Multiset.count_add, Multiset.count_sum', hr]
+  have ha (u v : Fin 2) : parallelArcs.arcs u v = (if u = 0 ∧ v = 1 then 2 else 0) := rfl
+  simp [Fin.sum_univ_two, ha, he, Multiset.count_replicate_self]
 
 /- The two internal vertices 0 and 1 share a reversible link; each has its own labelled child. -/
 private def twoSided : Diagram 2 (Fin 4) where
@@ -146,3 +204,38 @@ example (b : Bool) : twoSided.IsRooting (mark b) ∧
   · cases b <;> decide
   · rw [twoSided_matrix]
     cases b <;> fin_cases i <;> decide
+
+private def sourceEnd (b : Bool) : Fin 4 := if b then 0 else 1
+private def childEnd (b : Bool) : Fin 4 := if b then 1 else 0
+private def childVector (b : Bool) (i : Fin 2) : ℕ := if (i = 1) ↔ b = true then 1 else 0
+
+private theorem twoSided_direction (b : Bool) :
+    twoSided.direction (sourceEnd b) (childEnd b) = {(childVector b, Diagram.Tag.tree)} := by
+  apply vectors_singleton twoSided .tree
+    (fun s z => s (sourceEnd b) (childEnd b) = true ∧ z = childEnd b) (childVector b)
+  · refine ⟨mark b, childEnd b, twoSided_rooting b, ?_, rfl⟩
+    cases b <;> decide
+  · intro s v hs ⟨hd, hv⟩ i
+    subst v
+    have h01 := hs.1 0 1 (Or.inl ⟨rfl, rfl⟩)
+    have hmarks (u v : Fin 4) (ha : twoSided.links.Adj u v) : s u v = mark b u v := by
+      rcases ha with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> cases b <;>
+        cases h : s 0 1 <;> cases h' : s 1 0 <;> simp_all [sourceEnd, childEnd, mark]
+    have hmat : twoSided.oriented s = twoSided.oriented (mark b) := by
+      ext u v
+      by_cases ha : twoSided.links.Adj u v
+      · simp [Diagram.oriented, ha, hmarks u v ha]
+      · simp [Diagram.oriented, ha]
+    rw [hmat, twoSided_matrix,
+      Subsingleton.elim (fun a c : Fin 4 => Classical.propDecidable (a = c)) (instDecidableEqFin 4)]
+    cases b <;> fin_cases i <;> decide
+
+-- One unordered link contributes one occurrence of the two-element set, not two singletons.
+example : twoSided.linkContribution s(0, 1) =
+    {{(childVector false, Diagram.Tag.tree), (childVector true, Diagram.Tag.tree)}} := by
+  change twoSided.linkTerm 0 1 = _
+  rw [Diagram.linkTerm, ite_eq_left (show twoSided.links.Adj 0 1 from Or.inl ⟨rfl, rfl⟩)]
+  have hf : twoSided.direction 1 0 = _ := twoSided_direction false
+  have ht : twoSided.direction 0 1 = _ := twoSided_direction true
+  rw [hf, ht]
+  simp [Finset.pair_comm]

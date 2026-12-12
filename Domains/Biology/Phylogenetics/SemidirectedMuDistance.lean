@@ -140,8 +140,10 @@ Sources: Maxfield, Xu and Ané, Definition 13. -/
   deriving DecidableEq
 
 open Classical in
-/-- On a finite diagram, collect the tagged vectors of every rooted-partner vertex satisfying
- the selection predicate. Each coordinate counts paths to its labelled leaf.
+/-- For every marked orientation of a finite diagram satisfying `IsRooting`, and every selected
+ vertex, collect the tagged vector counting directed walks of length `< |V|` from that vertex
+ to each designated vertex. Under `IsLNetwork` these are rooted partners, the designated vertices
+ are their labelled leaves, and these walks are all directed paths to the leaves.
 Sources: Maxfield, Xu and Ané, Definitions 10–13; finite-set formulation used here. -/
 def vectors (N : Diagram l V) (tag : Tag) (p : (V → V → Bool) → V → Prop) :
     Finset ((Fin l → ℕ) × Tag) :=
@@ -149,9 +151,10 @@ def vectors (N : Diagram l V) (tag : Tag) (p : (V → V → Bool) → V → Prop
     fun q => (fun i => (N.oriented q.1).shortWalkCount q.2 (N.leaf i), tag)
 
 open Classical in
-/-- Membership in the tagged vector set for a finite diagram means that there is a genuine
- hybrid-preserving rooting and a selected vertex in it whose leaf-path vector has the given tag
- and coordinates. On an acyclic network these counts include all directed paths.
+/-- An entry belongs to the vector set of a finite diagram exactly when a marking satisfying
+ `IsRooting` and a selected vertex give its tag and coordinates. The coordinates count directed
+ walks of length `< |V|` to the designated vertices. Under `IsLNetwork` this is the vector of
+ all paths from that vertex to the labelled leaves in the corresponding rooted partner.
 Sources: Maxfield, Xu and Ané, Definitions 10–13. -/
 theorem mem_vectors {N : Diagram l V} {tag : Tag} {p : (V → V → Bool) → V → Prop}
     {x : (Fin l → ℕ) × Tag} : x ∈ N.vectors tag p ↔ ∃ s v, N.IsRooting s ∧ p s v ∧
@@ -333,12 +336,6 @@ private theorem component_map {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     rw [← h.1]
     exact hzero v (by simpa [Equiv.finsetCongr_apply] using hx) w
 
-private def pairEquiv (e : V ≃ W) : Sym2 V ≃ Sym2 W where
-  toFun := Sym2.map e
-  invFun := Sym2.map e.symm
-  left_inv a := Sym2.inductionOn a fun x y => by simp
-  right_inv a := Sym2.inductionOn a fun x y => by simp
-
 private theorem entries_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) : N.entries = M.entries := by
   classical
@@ -352,8 +349,10 @@ private theorem entries_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
       rw [Fintype.sum_equiv e (fun w => N.arcs w v) (fun w => M.arcs w (e v))
         (fun w => h.1 w v)]
       exact vectors_congr h _ fun _ z => e.injective.eq_iff.symm
-    · refine Fintype.sum_equiv (pairEquiv e) _ _ fun a => ?_
-      refine Sym2.inductionOn a fun u v => ?_
+    · have hsurj : Function.Surjective (Sym2.map e) := fun a =>
+        ⟨a.map e.symm, by rw [Sym2.map_map]; simp⟩
+      refine Fintype.sum_bijective (Sym2.map e) ⟨Sym2.map.injective e.injective, hsurj⟩ _ _
+        fun a => Sym2.inductionOn a fun u v => ?_
       change N.linkTerm u v = M.linkTerm (e u) (e v)
       have hd (a b : V) : N.direction a b = M.direction (e a) (e b) := by
         apply vectors_congr h
