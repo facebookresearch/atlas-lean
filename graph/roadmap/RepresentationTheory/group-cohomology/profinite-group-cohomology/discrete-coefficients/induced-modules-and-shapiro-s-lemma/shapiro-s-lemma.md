@@ -4,7 +4,7 @@ Let $G$ be a profinite group, $H$ a closed subgroup and $A$ a discrete $H$-modul
 $\operatorname{Ind}_G^H(A)$ is the group of continuous maps $x \colon G \to A$ with $x(\tau\sigma) = \tau\, x(\sigma)$
 for all $\tau \in H$, a discrete $G$-module under $(\rho x)(\sigma) = x(\sigma\rho)$; the map
 $\pi \colon \operatorname{Ind}_G^H(A) \to A$, $x \mapsto x(1)$, is a homomorphism of $H$-modules. Then for every
-$n \ge 0$ there is a canonical isomorphism of [cohomology](cohomology-with-discrete-coefficients.md) groups
+$n \ge 0$ there is a canonical isomorphism of [cohomology](../cohomology-with-discrete-coefficients.md) groups
 
 $$
 \mathrm{sh} \colon H^n(G, \operatorname{Ind}_G^H(A)) \xrightarrow{\ \sim\ } H^n(H, A),
@@ -20,12 +20,12 @@ subgroup `S`; the statement here is the one for closed subgroups of profinite gr
 
 ## Depends on
 
-- [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
+- [Cohomology of a profinite group with discrete coefficients](../cohomology-with-discrete-coefficients.md), for
   the cohomology of $G$ and of $H$
 
 ## Proof depends on
 
-- [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
+- [Cohomology of a profinite group with discrete coefficients](../cohomology-with-discrete-coefficients.md), for
   the isomorphism $X^n(G, \operatorname{Ind}_G^H(A))^G \cong X^n(G, A)^H$, $y \mapsto x$ with
   $x(\sigma_0, \dots, \sigma_n)(\sigma) = y(\sigma\sigma_0, \dots, \sigma\sigma_n)$, used in the proof
 - [Induced modules are cohomologically trivial](induced-modules-are-cohomologically-trivial.md), for the

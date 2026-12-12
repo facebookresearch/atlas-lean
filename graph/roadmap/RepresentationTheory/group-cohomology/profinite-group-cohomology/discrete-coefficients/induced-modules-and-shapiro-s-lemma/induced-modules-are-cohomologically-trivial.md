@@ -19,7 +19,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Induced modules are acyclic](induced-modules-are-acyclic.md), for $\operatorname{Ind}_G(A)$ and acyclicity
-- [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
+- [Cohomology of a profinite group with discrete coefficients](../cohomology-with-discrete-coefficients.md), for
   the cohomology of the closed subgroups $H$
 
 ## Proof depends on

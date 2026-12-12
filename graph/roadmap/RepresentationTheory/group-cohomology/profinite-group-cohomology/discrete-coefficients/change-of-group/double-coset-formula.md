@@ -22,14 +22,14 @@ $N_{G/V} a = \sum_\sigma N_{U/U \cap \sigma V\sigma^{-1}}(\sigma a)$ for $a \in 
 
 ## Proof depends on
 
-- [Induced modules are cohomologically trivial](../induced-modules-are-cohomologically-trivial.md), for $H^n(U, \operatorname{Ind}_G(A)) = H^n(V, \operatorname{Ind}_G(A)) = 0$ in the dimension shifting
+- [Induced modules are cohomologically trivial](../induced-modules-and-shapiro-s-lemma/induced-modules-are-cohomologically-trivial.md), for $H^n(U, \operatorname{Ind}_G(A)) = H^n(V, \operatorname{Ind}_G(A)) = 0$ in the dimension shifting
 - [Cohomology as a direct limit over finite quotients](../cohomology-as-a-direct-limit-over-finite-quotients.md),
   [Conjugation commutes with inflation, restriction and corestriction](conjugation-commutes-with-inflation-restriction-and-corestriction.md)
   and [Inflation commutes with restriction and corestriction](inflation-commutes-with-restriction-and-corestriction.md),
   for the reduction to a finite group $G$
 - [Functoriality and the connecting homomorphisms](functoriality-and-connecting-homomorphisms.md),
   [the long exact cohomology sequence](../long-exact-cohomology-sequence.md) and
-  [Induced modules are acyclic](../induced-modules-are-acyclic.md), for the dimension shifting to degree $0$
+  [Induced modules are acyclic](../induced-modules-and-shapiro-s-lemma/induced-modules-are-acyclic.md), for the dimension shifting to degree $0$
 - [The cochain formula for corestriction](cochain-formula-for-corestriction.md), for $\operatorname{cor}$ in degree
   $0$ as the norm
 
