@@ -244,6 +244,14 @@ example : viLhs c0 S0 adj0 (0, 0, 0, 0) = -9 / 4 := by
 
 example : (0, 0, 0, 0) ∈ Uad M0 := zero_mem_Uad assumptions_M0
 
+/-- The full admissible box contains a control with positive active transport whenever its
+active-transport upper bound is positive. This checks admissibility, not optimality. -/
+theorem exists_mem_Uad_activeTransport_pos {d : ℕ} {M : ModelData d}
+    (hM : Assumptions M) (hηmax : 0 < M.ηmax) :
+    ∃ u ∈ Uad M, 0 < u.2.2.1 := by
+  obtain ⟨hP, hχ, _, hC⟩ := zero_mem_Uad hM
+  exact ⟨(0, 0, M.ηmax, 0), ⟨hP, hχ, ⟨hηmax.le, le_rfl⟩, hC⟩, hηmax⟩
+
 example : 0 < epsZero M0 2 := epsZero_pos M0 two_pos
 
 /-- The norm of the state space vanishes at zero; this exercises each component norm
