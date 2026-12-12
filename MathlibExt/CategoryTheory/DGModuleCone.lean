@@ -197,6 +197,50 @@ def coneModule {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) : RightModule
     (fun x => coneCochain_dgId f x)
     (fun {x y z} {_ _ _} a b h => coneCochain_dgComp f x y z a b h)⟩
 
+/-- The component of the cone action at the canonical index. -/
+@[simp]
+theorem coneModule_dgMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) (x y : Cᵒᵖ) (p : ℤ)
+    (a : DGHom k p x y) :
+    ((coneModule f).toEnrichedFunctor.dgMap p a : Cochain _ _ p) = coneCochain f x y p a := by
+  simp [coneModule, coneLinearMap]
+
+/-- The component of the cone module's action. -/
+theorem coneModule_dgMap_v {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) (x y : Cᵒᵖ)
+    (p r r' : ℤ) (h : r + p = r') (a : DGHom k p x y) :
+    ((coneModule f).toEnrichedFunctor.dgMap p a : Cochain _ _ p).v r r' h =
+      coneAction f x y p r r' h a := by
+  rw [coneModule_dgMap, coneCochain_v]
+
+set_option maxHeartbeats 1000000 in
+-- The statement names the action of the assembled cone module, whose elaboration unfolds the
+-- enriched functor built from the three elementwise laws; that exceeds the default budget.
+/-- The pointwise inclusion `mappingCone.inr` is natural for the cone action. -/
+theorem inr_naturality {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) {x y : Cᵒᵖ} (n : ℤ)
+    (a : DGHom k n x y) :
+    dgComp k (N.toEnrichedFunctor.dgMap n a)
+        (Cochain.ofHom (CochainComplex.mappingCone.inr (moduleComponent f y)) : DGHom k 0 _ _)
+        (add_zero n) =
+      dgComp k (Cochain.ofHom (CochainComplex.mappingCone.inr (moduleComponent f x)) :
+          DGHom k 0 _ _)
+        ((coneModule f).toEnrichedFunctor.dgMap n a) (zero_add n) := by
+  refine Cochain.ext _ _ fun r r' hrr' ↦ ?_
+  rw [dgComp_v k _ _ (add_zero n) r r' r' hrr' (add_zero r'),
+    dgComp_v k _ _ (zero_add n) r r r' (add_zero r) hrr', coneModule_dgMap_v, coneAction]
+  simp only [mul_zero, zero_mul, Int.negOnePow_zero, one_smul, Cochain.ofHom_v,
+    Preadditive.comp_add, Linear.comp_units_smul, Linear.units_smul_comp,
+    CochainComplex.mappingCone.inr_f_fst_v_assoc, CochainComplex.mappingCone.inr_f_snd_v_assoc]
+  simp only [Limits.zero_comp, smul_zero, zero_add]
+
+set_option maxHeartbeats 1000000 in
+-- Same elaboration cost as `inr_naturality`: the target type names the assembled cone module.
+/-- The inclusion of the target module into the cone, pointwise `mappingCone.inr`. -/
+def coneInclusion {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) : N ⟶ coneModule f :=
+  DGNatTrans.ofDGApp
+    (fun x => (Cochain.ofHom (CochainComplex.mappingCone.inr (moduleComponent f x)) :
+      DGHom k 0 _ _))
+    (fun _ => (mem_dgCycles k).2 ((dgDifferential_linearHomComplex k 0 _).trans (δ_ofHom _)))
+    (fun {_ _} n a => inr_naturality f n a)
+
 end MathlibExt.CategoryTheory.DGModuleConeShiftModels
 
 end
