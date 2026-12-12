@@ -17,7 +17,7 @@ There are only finitely many open gaps between the spectral bands of $L$. Here a
 
 ## Expansion
 
-Attach the continuum Floquet identification (13.4.10)–(13.4.11) and the proof of the high-energy coverage assertion in Example 13.4.8(b), p. 386: for the smooth periodic continuum operator in $d\ge2$, every energy above a finite threshold is attained by a cell eigenvalue at some quasimomentum. Also attach uniform escape of the ordered cell eigenvalues on the compact quasimomentum torus, to exclude infinitely many gaps below that threshold. The direct-integral explanation on p. 388 gives the band picture but no estimate ruling out high-energy gaps.
+Ivrii states (b) without proof (p. 386). Attach the band representation of $\sigma(L)$ by the quasiperiodic cell operators, (13.4.10)–(13.4.11), pp. 386 and 388, and a proof of the theorem from it.
 
 ## Related topics
 
