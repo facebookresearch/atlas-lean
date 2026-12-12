@@ -1,14 +1,8 @@
 # Comparison trees
 
-A *comparison tree* on $n$ keys is a finite binary tree whose internal nodes are labelled by comparisons $x_i < x_j$ and whose leaves are labelled by outputs (a permutation for sorting, an index or answer for searching). On an input of distinct keys the tree is run by following, from the root, the branch given by the true answer at each node, and its output is the label of the leaf reached. The cost on an input is the length of the root-to-leaf path it follows, and the worst-case cost is the maximum of this length over inputs of distinct keys, that is, the greatest depth of a leaf reached by some input. It equals the depth of the tree when every leaf is reached by some input, which can always be arranged by pruning unreachable branches without increasing any input's cost. An algorithm in the comparison model accesses the keys only through such comparisons.
-
-## Expansion
-
-This page becomes ready once:
-
-- The statement must be checked against the cited sources, which have not been opened
+A *comparison tree* on $n$ keys $x_1, \dots, x_n$ is a finite binary tree whose internal nodes are labelled by comparisons $x_i < x_j$, with one outgoing branch for each answer, and whose leaves are labelled by outputs (a permutation for sorting, an index or answer for searching). On an input of distinct keys the tree is run by following, from the root, the branch given by the true answer at each node, and its output is the label of the leaf reached. The cost on an input is the number of comparisons on the root-to-leaf path it follows, and the worst-case cost is the maximum of this number over inputs of distinct keys, that is, the greatest depth of a leaf reached by some input; when every leaf is reached by some input, it is the depth of the tree. An algorithm in the comparison model accesses the keys only through such comparisons, so it treats two inputs alike whenever every comparison gives the same answer on both.
 
 ## Sources
 
-- J. Erickson, *Algorithms*, 1st ed., 2019, <https://jeffe.cs.illinois.edu/teaching/algorithms/>
-- T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*, 4th ed., MIT Press, 2022
+- J. Erickson, *Algorithms*, 1st ed., 2019, Chapter 1, Exercise 18 (p. 53): a decision tree is "A binary tree where each internal node contains a comparison of the form “A[i] ≷ A[j]?” and each leaf contains an index into the array", <https://jeffe.cs.illinois.edu/teaching/algorithms/>
+- J. Erickson, *Algorithms*, lecture notes, "Lecture 12: Lower Bounds" [Fa'13] (revision © 2018), §12.2 (decision trees, the running time on an input as the number of queries on its root-to-leaf path, the worst case as the depth of the tree), §12.5 (comparison trees for sorting distinct numbers, with a permutation as output; only the order of the inputs matters) and §12.6 (the comparison tree model for the maximum), <https://jeffe.cs.illinois.edu/teaching/algorithms/notes/12-lowerbounds.pdf>
