@@ -6,9 +6,11 @@ For a property given by a deterministic timed Muller automaton, both forms of mo
 
 **Corollary.** Strong and weak monitorability are decidable for properties given by deterministic timed Muller automata.
 
+Here $L(\mathcal{A})$ is the set of the source's infinite timed words accepted by $\mathcal{A}$, runs being as on the linked page.
+
 ## Remarks
 
-The source's claims beyond the statement above. "The key difference to TBA (which have undecidable monitorability problems) is that they are trivially closed under complement [3], which we rely on in our proof. This again demonstrates the importance of having automata for the property and its complement." (published article, Section 4).
+The source's claims beyond the statement above. "The key difference to TBA, for which we have shown that monitorability is undecidable, is that they are trivially closed under complement [3], which we rely on in our proof. This again demonstrates the importance of having automata for the property and its complement, as noted throughout this paper." (published article, Section 4, page 11).
 
 ## Depends on
 
