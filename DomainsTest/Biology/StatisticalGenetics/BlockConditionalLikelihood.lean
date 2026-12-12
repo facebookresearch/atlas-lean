@@ -55,9 +55,9 @@ private theorem residualLaw (b : Bool) :
     condDistrib R Z coin (Z b) = bernoulliMeasure v (-v) fairWeight := by
   have h := condDistrib_comp_map (μ := coin) (X := Z) (Y := R)
     measurable_const.aemeasurable (measurable_of_finite _).aemeasurable
-  have hz : coin.map Z = Measure.dirac (Z b) := by simp [Z]
+  have hz : Measure.map Z coin = Measure.dirac (Z b) := by simp [Z]
   rw [hz] at h
-  change (Measure.dirac (Z b)).bind (condDistrib R Z coin) = coin.map R at h
+  change (Measure.dirac (Z b)).bind (condDistrib R Z coin) = Measure.map R coin at h
   rwa [Measure.dirac_bind (Kernel.measurable _) _, map_bernoulliMeasure] at h
 
 -- At H = 0 the score has conditional second moment 1/4 even though the residual is
@@ -80,15 +80,18 @@ example : IsStandardized X ∧ (∀ b, (∑ k, R b k) = 0 ∧ (∑ k, R b k ^ 2)
       (measurable_of_finite _).aemeasurable 0 (Filter.Eventually.of_forall fun b => ?_)
       (fun _ => Integrable.of_finite) (fun _ _ => Integrable.of_finite)
     · have hd := hX.ldCorr_self (by decide) 0
-      simpa [Z, hd, sq] using model.2 0 0
+      have hof : Matrix.of (fun i j => X i j) = X := rfl
+      have hz : ((ldCorr X : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ (0 : Fin 1 → ℝ)) 0 = 0 :=
+        congrFun (Matrix.mulVec_zero (Matrix.of (ldCorr X))) 0
+      simpa [Z, hof, hd, hz, sq] using model.2 0 0
     · dsimp only
       rw [residualLaw]
-      refine ⟨fun k => (memLp_two_iff_integrable_sq (by fun_prop)).2
+      refine ⟨fun k => (memLp_two_iff_integrable_sq (measurable_pi_apply k).aestronglyMeasurable).2
         (integrable_bernoulliMeasure _ _ _ _), h0, ?_⟩
       change Xᵀ * (Matrix.of (fun k l => cov[fun r => r k, fun r => r l; Q]) * X) =
         (1 - 0 : ℝ) • (Xᵀ * X)
       ext i j
-      norm_num [Matrix.mul_apply, Matrix.transpose_apply, hC, X, v, Fin.sum_univ_succ,
-        Real.mul_self_sqrt]
+      norm_num [Matrix.mul_apply, Function.swap, hC, X, v, Fin.sum_univ_succ,
+        Real.mul_self_sqrt] <;> nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
 end CenteredBlockTest
