@@ -111,11 +111,12 @@ variable {k : Type u} [CommRing k] [Algebra ℚ k] [IsNoetherianRing k]
     {S : AffineScalarSystem N} {M : AffineModuleFibration N S} {U : RegularUnitSystem M}
     {R : RawModuleRealization M} {L : CochainLiftModel k} {V : NerveLiftModel L}
 
+-- The affine square and adjunction determine the map; retain compactness for the stated API.
 /-- Lift the already computed projection/counit mate to its actual native A-linear module map. -/
 public noncomputable def native_affine_mapping_gamma_module_map
     {X F : Prestack k} {RF : FibrantReplacement F} (E : EvaluationModel Q X F RF)
     (B : MappingTangentSources (U := U) (R := R) (L := L) (D := D) (NC := NC) E)
-    (BX : SourcedScalarFamily M U R Q L V X) (compact : IsSourcedOCompact BX.family)
+    (BX : SourcedScalarFamily M U R Q L V X) (_compact : IsSourcedOCompact BX.family)
     (A : SAlg k) (f : affineMapping k Q A ⟶ mappingPrestackFunctor k Q X F RF)
     (C : AffineMappingGammaSources E B BX.family.model A f) :
     AffineGammaModuleMap E B BX.family.model A f C := by
