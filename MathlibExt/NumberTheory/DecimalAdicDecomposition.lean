@@ -20,8 +20,7 @@ an isomorphism on the full rings of compatible families, not just on finite quot
 
 ## References
 
-* K. Kedlaya, UC San Diego Math 204A, fall 2022, problem set 6, problem 6(b), p. 1,
-  <https://kskedlaya.org/math204a-fall22/ps6.pdf>.
+* K. Kedlaya, UC San Diego Math 204A, fall 2022, problem set 6, problem 6(b), p. 1.
 -/
 
 namespace MathlibExt.NumberTheory
@@ -31,8 +30,8 @@ A decimal-adic integer is a sequence whose $n$-th term is a residue modulo $10 ^
 $n\ge0$, and whose reduction to any lower precision agrees with the term at that precision.
 Addition and multiplication are componentwise.
 
-Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1,
-<https://kskedlaya.org/math204a-fall22/ps6.pdf>. -/
+Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1.
+The definition is stated in full here. -/
 @[expose] public noncomputable def decimalAdicIntegers : Subring (∀ n : ℕ, ZMod (10 ^ n)) where
   carrier := {x | ∀ i j (h : i ≤ j), ZMod.castHom (pow_dvd_pow 10 h) _ (x j) = x i}
   zero_mem' := fun _ _ _ ↦ map_zero _
@@ -91,8 +90,8 @@ The ring of decimal-adic integers is isomorphic to $\mathbb Z_2\times\mathbb Z_5
 product of the rings of $2$-adic and $5$-adic integers. At every precision $n$ the two
 components are the reductions of the original residue modulo $2^n$ and $5^n$.
 
-Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1,
-<https://kskedlaya.org/math204a-fall22/ps6.pdf>. The isomorphism is derived here. -/
+Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1.
+The isomorphism is proved here. -/
 public noncomputable def decimalAdicEquiv :
     letI : Fact (Nat.Prime 5) := ⟨by decide⟩
     decimalAdicIntegers ≃+* ℤ_[2] × ℤ_[5] := by
@@ -112,8 +111,8 @@ public noncomputable def decimalAdicEquiv :
 At precision $n$, reducing the two components of a decimal-adic integer $x$ modulo $2^n$
 and $5^n$ gives the corresponding reductions of its residue modulo $10^n$.
 
-Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1,
-<https://kskedlaya.org/math204a-fall22/ps6.pdf>. The coordinate description is derived here. -/
+Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1.
+The coordinate description is proved here. -/
 public theorem decimalAdicEquiv_residues (x : decimalAdicIntegers) (n : ℕ) :
     letI : Fact (Nat.Prime 5) := ⟨by decide⟩
     PadicInt.toZModPow n (decimalAdicEquiv x).1 = ZMod.cast (x.val n) ∧
@@ -124,8 +123,8 @@ public theorem decimalAdicEquiv_residues (x : decimalAdicIntegers) (n : ℕ) :
 In the decimal-adic integers there is an element $e$ other than zero and one such that
 $e^2=e$ and $e(1-e)=0$. In particular the ring is not an integral domain.
 
-Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1,
-<https://kskedlaya.org/math204a-fall22/ps6.pdf>. The idempotent witness is derived here. -/
+Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1.
+The idempotent witness is constructed and checked here. -/
 public theorem decimalAdic_nontrivial_idempotent :
     ∃ e : decimalAdicIntegers, e ≠ 0 ∧ e ≠ 1 ∧ e^2 = e ∧ e*(1-e) = 0 := by
   let q : ℤ_[2] × ℤ_[5] := (1,0)
