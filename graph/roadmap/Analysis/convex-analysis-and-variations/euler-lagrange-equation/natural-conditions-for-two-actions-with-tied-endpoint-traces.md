@@ -2,13 +2,17 @@
 
 Let $u$ be real and $C^4$ on $[0,1]$. Stationary means that the first derivative of the functional at $u$ along each $C^4$ variation preserving the prescribed traces is zero. In the following two cases the interior equation and the two natural boundary conditions, together with the prescribed traces, are necessary and sufficient for stationarity.
 
-1. For continuous real $f$, consider $\int_0^1((u'')^2+(u')^2+2fu)\,dx-u(1)^2$, subject to $u(0)=u(1)$ and $u'(0)=u'(1)$. The equation and natural conditions are
+**Periodic values and slopes.** For continuous real $f$, consider $\int_0^1((u'')^2+(u')^2+2fu)\,dx-u(1)^2$, subject to $u(0)=u(1)$ and $u'(0)=u'(1)$. The equation and natural conditions are
 
-   $$u^{(4)}-u''+f=0,\qquad u''(1)=u''(0),\qquad u^{\prime\prime\prime}(0)-u^{\prime\prime\prime}(1)=u(1).$$
+$$
+u^{(4)}-u''+f=0,\qquad u''(1)=u''(0),\qquad u^{\prime\prime\prime}(0)-u^{\prime\prime\prime}(1)=u(1).
+$$
 
-2. Consider $\int_0^1((u'')^2-2(u')^2+u^2)\,dx+2u(1)$, subject to $u(0)=-u(1)$ and $u'(0)=u'(1)$. In this case they are
+**Opposite values and equal slopes.** Consider $\int_0^1((u'')^2-2(u')^2+u^2)\,dx+2u(1)$, subject to $u(0)=-u(1)$ and $u'(0)=u'(1)$. In this case they are
 
-   $$u^{(4)}+2u''+u=0,\qquad u''(1)=u''(0),\qquad u^{\prime\prime\prime}(1)+u^{\prime\prime\prime}(0)+4u'(0)=1.$$
+$$
+u^{(4)}+2u''+u=0,\qquad u''(1)=u''(0),\qquad u^{\prime\prime\prime}(1)+u^{\prime\prime\prime}(0)+4u'(0)=1.
+$$
 
 The sign change in the second prescribed value trace does not apply to the derivative trace.
 
