@@ -57,9 +57,11 @@ def IsFirstPriceSymmetricBayesNash (μ : Measure Ω) (X : Fin n → Ω → ℝ)
 for each competitor, its continuous, strictly increasing bid equals the fixed bid
 with probability zero.
 
-Source: Brown University CS1951k/2951z, [*Bayes-Nash Equilibrium in the First-Price Auction*](https://cs.brown.edu/courses/cs1951k/lectures/2020/first_price_BNE.pdf), 2020-01-29, Theorem 0.1 and the Technical Note.
+Source: Brown University CS1951k/2951z, [*Bayes-Nash Equilibrium in the First-Price Auction*](https://cs.brown.edu/courses/cs1951k/lectures/2020/first_price_BNE.pdf), 2020-01-29, Theorem 0.1 and the p. 1 Technical Note, for the winning probability and its saturation.
 
-The endpoint and saturated branch are included in the exact expression proved here. -/
+In the note's threshold calculation, `v′` is the highest rival **value**, despite the prose
+calling it a bid. Shading it once gives the highest rival bid. The exact endpoints and the
+least-index tie treatment are proved here. -/
 theorem measureReal_firstPriceUniformBid_win (hn : 2 ≤ n) (hX : ∀ j, Measurable (X j))
     (hind : iIndepFun X μ) (hlaw : ∀ j, μ.map (X j) = volume.restrict (Icc 0 1))
     (i : Fin n) {b : ℝ} (hb : 0 ≤ b) :
@@ -103,9 +105,11 @@ theorem measureReal_firstPriceUniformBid_win (hn : 2 ≤ n) (hX : ∀ j, Measura
 /-- Against the shaded profile, interim utility is the capped win probability times
 `v - b`. At and above the maximum shaded bid it is exactly `v - b`.
 
-Source: Brown University CS1951k/2951z, [*Bayes-Nash Equilibrium in the First-Price Auction*](https://cs.brown.edu/courses/cs1951k/lectures/2020/first_price_BNE.pdf), 2020-01-29, Theorem 0.1 and the Technical Note.
+Source: Brown University CS1951k/2951z, [*Bayes-Nash Equilibrium in the First-Price Auction*](https://cs.brown.edu/courses/cs1951k/lectures/2020/first_price_BNE.pdf), 2020-01-29, Theorem 0.1 and the p. 1 Technical Note, for the payoff formula and saturation.
 
-The formula is proved here for all nonnegative bids, not just for bids in range. -/
+The endpoint proof is derived here. The note's final paragraph on p. 2 incorrectly says
+neither endpoint gives positive utility. With `n = 3` and `v = 1`, the cap `b = 2/3` is
+exactly the equilibrium bid and gives payoff `1/3`. -/
 theorem firstPriceInterimPayoff_uniformBid (hn : 2 ≤ n) (hX : ∀ j, Measurable (X j))
     (hind : iIndepFun X μ) (hlaw : ∀ j, μ.map (X j) = volume.restrict (Icc 0 1))
     (i : Fin n) (v : ℝ) {b : ℝ} (hb : 0 ≤ b) :
@@ -141,10 +145,12 @@ equilibrium of the first-price auction; truthful bidding is not. The expected fi
 receipts at the equilibrium and second-price receipts under truthful bidding are both
 `(n-1)/(n+1)`. In both auctions the highest bid wins, with least-index tie-breaking.
 
-Source: V. Krishna, [*Auction Theory*](https://www.sciencedirect.com/book/monograph/9780123745071/auction-theory), 2nd ed., Academic Press, 2010, Chapter 2, and Brown University CS1951k/2951z, [*Bayes-Nash Equilibrium in the First-Price Auction*](https://cs.brown.edu/courses/cs1951k/lectures/2020/first_price_BNE.pdf), Theorem 0.1.
+Source: Brown University CS1951k/2951z, [*Bayes-Nash Equilibrium in the First-Price Auction*](https://cs.brown.edu/courses/cs1951k/lectures/2020/first_price_BNE.pdf), Theorem 0.1, for the shaded bid. Background: V. Krishna, [*Auction Theory*](https://www.sciencedirect.com/book/monograph/9780123745071/auction-theory), 2nd ed., Academic Press, 2010, Chapter 2.
 
-This combines the existing best-response and receipt theorems with the strict truthful-profile
-counterexample. The equality concerns expected receipts, not pointwise payments. -/
+The proof combines the existing all-bids best response with the strict truthful-profile
+counterexample. The expected receipts reuse `integral_firstPrice_revenue_uniform` and
+`integral_vickrey_revenue_uniform` from `AuctionFormats`, not the Brown note. The equality
+concerns expected receipts, not pointwise payments. -/
 theorem firstPrice_uniform_equilibrium_and_revenue (hn : 2 ≤ n)
     (hX : ∀ j, Measurable (X j)) (hind : iIndepFun X μ)
     (hlaw : ∀ j, μ.map (X j) = volume.restrict (Icc 0 1)) :

@@ -52,6 +52,14 @@ example : firstPriceInterimPayoff (prior 3) (values 3) (firstPriceUniformBid 3)
     rw [firstPriceInterimPayoff_uniformBid (by decide) (measurable_values 3)
       (independent_values 3) (law_values 3) 2 _ (by norm_num)] <;> norm_num
 
+-- For the highest type, the cap is the equilibrium bid and its payoff is positive.
+example : firstPriceUniformBid 3 1 = 2 / 3 ∧
+    firstPriceInterimPayoff (prior 3) (values 3) (firstPriceUniformBid 3) 2 1 (2 / 3) = 1 / 3 := by
+  refine ⟨by norm_num [firstPriceUniformBid], ?_⟩
+  rw [firstPriceInterimPayoff_uniformBid (by decide) (measurable_values 3)
+    (independent_values 3) (law_values 3) 2 1 (by norm_num)]
+  norm_num
+
 -- At a zero bid the least-index bidder does not win a positive mass of ties.
 example : firstPriceInterimPayoff (prior 2) (values 2) (firstPriceUniformBid 2) 0 1 0 = 0 := by
   rw [firstPriceInterimPayoff_uniformBid (by decide) (measurable_values 2)
