@@ -44,6 +44,22 @@ example (v : Fin 1 → Bool) : eval (fun i => bit ℤ (v i)) (x ^ 2) =
     eval (fun i => bit ℤ (v i)) x := by
   cases h : v 0 <;> simp [bit, h]
 
+-- Multilinearization keeps the values on the cube: `x ^ 3` and `x` agree there, over `ℤ` and over
+-- the semiring `ℕ`.
+example (v : Fin 1 → Bool) :
+    eval (fun i => bit ℤ (v i)) ((X (0 : Fin 1) : MvPolynomial (Fin 1) ℤ) ^ (2 + 1)) =
+      eval (fun i => bit ℤ (v i)) (X 0) := by
+  rw [← eval_multilinearize v, multilinearize_X_pow_succ]
+
+example (v : Fin 1 → Bool) :
+    eval (fun i => bit ℕ (v i)) ((X (0 : Fin 1) : MvPolynomial (Fin 1) ℕ) ^ (2 + 1)) =
+      eval (fun i => bit ℕ (v i)) (X 0) := by
+  rw [← eval_multilinearize v, multilinearize_X_pow_succ]
+
+-- A product with a Boolean axiom stays within the degree bound `deg r + 2`.
+example : booleanAxiom ℤ (0 : Fin 1) * X 0 ∈ restrictTotalDegree (Fin 1) ℤ 3 :=
+  booleanAxiom_mul_mem_restrictTotalDegree 0 (by simp)
+
 example : ¬ (x ^ 2).degreeOf 0 ≤ 1 := by
   rw [degreeOf_X_self_pow]
   decide
