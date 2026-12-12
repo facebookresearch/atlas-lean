@@ -18,6 +18,7 @@ The action is evaluated along the chosen smooth family, not along arbitrary path
 ## Proof depends on
 
 - [Parameter derivative of a fixed-interval integral](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): vary the trajectory at fixed integration variable $s$. Integration by parts produces the interior term $(\partial_q L-\dot p)\cdot\delta\gamma$, which vanishes on an extremal, leaving the terminal pairing $p\cdot\delta\gamma(t)$ since the initial point is fixed.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): the integration by parts above is this theorem applied to the continuously differentiable product $s\mapsto p(s)\cdot\delta\gamma(s)$, whose derivative is $\dot p\cdot\delta\gamma+p\cdot\delta\dot\gamma$; since $\delta\gamma(t_0)=0$, only the terminal value $p\cdot\delta\gamma(t)$ remains.
 - [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): varying the upper limit adds $L\,\delta t$. The endpoint constraint gives $\delta q=\delta\gamma(t)+\dot\gamma(t)\,\delta t$; combining the two contributions yields $dS=p\cdot dq-H\,dt$, hence the equation.
 
 ## Sources
