@@ -16,6 +16,10 @@ Here $U_m$ is the uniform distribution on $\{0,1\}^m$, and $s$ denotes the inter
 
 The source's claims beyond the statement above. Allender et al. write: "Theorem 24 states that if there exists a distinguisher with access to an oracle $L$ that distinguishes the output of $G^{\mathrm{HILL}}_f$ from the uniform distribution, then oracle access to $L$ suffices to invert $f$ on a nonnegligible fraction of the inputs." (Section 5).
 
+## Expansion
+
+A good expansion defines the generator $G^{\mathrm{HILL}}_g$ from $g$ as Håstad, Impagliazzo, Levin and Luby do, with its polynomial-time computability given oracle access to $g$, and proves their reduction from a distinguisher to an inverter. That reduction is black-box: the inverter $N$ uses the distinguisher $M$ only as a subroutine and $f$ only through evaluations. A good expansion therefore also shows that the reduction holds relative to every oracle $L$, as the theorem asserts.
+
 ## Depends on
 
 - [Polynomial time with an oracle](../../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
