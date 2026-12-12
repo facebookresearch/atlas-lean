@@ -227,6 +227,28 @@ def TransformationGroup : Subgroup (GL (Fin 4) ℤ) :=
 
 open scoped Pointwise
 
+/-- **Sets preserved by the generators and by permutations are preserved by the transformation
+group.** Let $V \subseteq \mathbb{Z}^4$ be a set such that $S_i v \in V$ for each Apollonian
+generator $S_1, S_2, S_3, S_4$ and every $v \in V$, and such that $v \circ \sigma \in V$ for
+every permutation $\sigma$ of the four coordinates and every $v \in V$. Then every element $g$ of
+the transformation group maps $V$ into itself. -/
+private lemma transformationGroup_smul_subset_of_gen_of_perm {V : Set (Fin 4 → ℤ)}
+    (hgen : ∀ X ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ)), ∀ v ∈ V, X • v ∈ V)
+    (hperm : ∀ σ : Equiv.Perm (Fin 4), ∀ v ∈ V, v ∘ σ ∈ V)
+    (g : GL (Fin 4) ℤ) (hg : g ∈ TransformationGroup) : g • V ⊆ V := by
+  replace hg : g ∈ Subgroup.closure
+      ({S₁, S₂, S₃, S₄} ∪ ↑(permMatrixHom.toHomUnits.range : Subgroup (GL (Fin 4) ℤ))) := by
+    rwa [Subgroup.closure_union, Subgroup.closure_eq, ← ApollonianGroup, ← TransformationGroup]
+  refine Set.smul_set_subset_iff.mpr fun v hv ↦ Subgroup.smul_mem_of_mem_closure_of_mem ?_ ?_ hg hv
+  · rintro X (hX | hX)
+    · left
+      rcases hX with rfl | rfl | rfl | rfl <;> simp
+    · exact Or.inr (Subgroup.inv_mem _ hX)
+  · rintro X (hX | ⟨σ, rfl⟩) w hw
+    · exact hgen X hX w hw
+    · simpa only [GeneralLinearGroup.smul_def, MonoidHom.coe_toHomUnits, permMatrixHom_apply,
+        permMatrix_mulVec, Equiv.Perm.coe_inv] using hperm σ⁻¹ w hw
+
 /-- **The transformation group preserves integral primitive Descartes quadruples.**
 For every $g$ in the transformation group, $g$ maps the set of integral primitive Descartes
 quadruples into itself: if $v \in \mathbb{Z}^4$ is an integral primitive Descartes quadruple,
@@ -234,28 +256,15 @@ then so is $g v$. -/
 theorem transformationGroup_smul_integralPrimitiveDescartesQuadruple
     (g : GL (Fin 4) ℤ) (hg : g ∈ TransformationGroup) :
     g • integralPrimitiveDescartesQuadruple ⊆ integralPrimitiveDescartesQuadruple := by
-  revert g
-  rw [← MulAction.le_stabilizer_iff_smul_le]
-  apply sup_le
-  · suffices h1 : ∀ X ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ)),
-        X • integralPrimitiveDescartesQuadruple ⊆ integralPrimitiveDescartesQuadruple by
-      rw [ApollonianGroup, Subgroup.closure_le]
-      simp_rw [Set.subset_def, SetLike.mem_coe, MulAction.mem_stabilizer_iff,
-        Set.Subset.antisymm_iff, forall_and, Set.subset_smul_set_iff, and_iff_right h1]
-      rw [show ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ)) = {S₁, S₂, S₃, S₄}⁻¹ by simp]
-      simpa only [Set.mem_inv, Set.forall_inv_mem]
-    simp only [Set.smul_set_subset_iff]
-    rintro X hX v ⟨hv1, hv2⟩
+  refine transformationGroup_smul_subset_of_gen_of_perm ?_ ?_ g hg
+  · rintro X hX v ⟨hv1, hv2⟩
     refine ⟨?_, DescartesOrthogonalGroupAction.smul_mem
       ⟨X, apollonianGroup_le_descartesOrthogonalGroup (Subgroup.subset_closure hX)⟩ hv2⟩
     simp only [Fin.sum_univ_four] at hv1 hv2
     rcases hX with rfl | rfl | rfl | rfl <;> simp [Fin.sum_univ_four, mulVec_eq_sum] <;> nlinarith
-  · rw [MulAction.le_stabilizer_iff_smul_le]
-    simp only [Set.smul_set_subset_iff]
-    rintro X ⟨σ, rfl⟩ v ⟨hv1, hv2, hv3⟩
-    simp only [GeneralLinearGroup.smul_def, MonoidHom.coe_toHomUnits, permMatrixHom_apply,
-      permMatrix_mulVec, Equiv.Perm.coe_inv, mem_integralPrimitiveDescartesQuadruple_iff,
-      Function.comp_apply, Equiv.sum_comp, gt_iff_lt]
+  · rintro σ v ⟨hv1, hv2, hv3⟩
+    simp only [mem_integralPrimitiveDescartesQuadruple_iff, Function.comp_apply, Equiv.sum_comp,
+      gt_iff_lt]
     refine ⟨hv1, ?_, ?_⟩
     · refine hv2.trans ?_
       congr 1
@@ -263,7 +272,7 @@ theorem transformationGroup_smul_integralPrimitiveDescartesQuadruple
     · rw [← Finset.normalize_gcd, ← Int.abs_eq_normalize]
       apply Int.eq_one_of_dvd_one (abs_nonneg _)
       rw [Int.abs_eq_normalize, Finset.normalize_gcd, ← hv3, Finset.dvd_gcd_iff]
-      exact fun i hi ↦ (Finset.gcd_dvd (Finset.mem_univ (σ i))).trans (by simp)
+      exact fun i _ ↦ (Finset.gcd_dvd (Finset.mem_univ (σ⁻¹ i))).trans (by simp)
 
 /-- **Action of the transformation group on integral primitive Descartes quadruples.** Each
 element $g$ of the transformation group sends an integral primitive Descartes quadruple $v$ to
@@ -881,25 +890,8 @@ open scoped Pointwise
 
 private lemma transformation_preserves_obstructed (X : GL (Fin 4) ℤ) (hX : X ∈ TransformationGroup)
     {v : Fin 4 → ℤ} (hv : obstructedVec v) : obstructedVec (X • v) := by
-  let V : Set (Fin 4 → ℤ) := {v | obstructedVec v}
-  have hle : TransformationGroup ≤ MulAction.stabilizer (GL (Fin 4) ℤ) V := by
-    unfold TransformationGroup
-    apply sup_le
-    · rw [ApollonianGroup, Subgroup.closure_le]
-      intro g hg
-      rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, Set.Subset.antisymm_iff,
-        Set.subset_smul_set_iff]
-      have hginv : g⁻¹ ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ)) := by
-        rcases hg with rfl | rfl | rfl | rfl <;> simp
-      exact ⟨Set.smul_set_subset_iff.mpr (obstructedVec_gen hg),
-        Set.smul_set_subset_iff.mpr (obstructedVec_gen hginv)⟩
-    · rw [MulAction.le_stabilizer_iff_smul_le]
-      simp only [Set.smul_set_subset_iff]
-      rintro g ⟨σ, rfl⟩ w hw
-      simpa only [V, Set.mem_ofPred_eq, GeneralLinearGroup.smul_def, MonoidHom.coe_toHomUnits,
-        permMatrixHom_apply, permMatrix_mulVec, Equiv.Perm.coe_inv] using
-        obstructedVec_perm σ⁻¹ w hw
-  exact (Set.smul_set_subset_iff.mp ((MulAction.le_stabilizer_iff_smul_le V _).mp hle X hX)) hv
+  exact transformationGroup_smul_subset_of_gen_of_perm (V := {v | obstructedVec v})
+    (fun X hX ↦ obstructedVec_gen hX) obstructedVec_perm X hX ⟨v, hv, rfl⟩
 
 private lemma twoPartSign_odd {n : ℕ} (h : n % 2 = 1) : twoPartSign n = 1 := by
   rw [twoPartSign, ite_eq_right (by omega)]

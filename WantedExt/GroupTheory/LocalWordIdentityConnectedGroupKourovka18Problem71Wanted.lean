@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.LocalWordIdentityConnectedGroupKourovka18Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.71 (J. Mycielski). UnsolvedMath record
-UM-00701500 (`KOU-18.71`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701500 (`KOU-18.71`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `W` is an element of the free group on `x, y`, evaluated by `FreeGroup.lift`; the open subset is
 nonempty (an empty one makes the hypothesis vacuous). Topological groups are taken Hausdorff: this

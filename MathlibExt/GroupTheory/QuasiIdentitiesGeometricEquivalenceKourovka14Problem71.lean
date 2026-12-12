@@ -44,7 +44,8 @@ namespace MathlibExt.GroupTheory.QuasiIdentitiesGeometricEquivalenceKourovka14Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.71 (B. I.
-Plotkin). UnsolvedMath record UM-00701056 (`KOU-14.71`), dataset ulamai/UnsolvedMath v1.8.0.
+Plotkin). UnsolvedMath record UM-00701056 (`KOU-14.71`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Homomorphisms `F_n → G` are given by the images of the basis; `T` ranges over all subsets (possibly
 infinite), which is where the two notions can differ. Quasi-identities are `∀ x (w₁ = 1 ∧ ⋯ ∧ wₖ = 1
@@ -735,9 +736,10 @@ private theorem mem_gClosure_wreath :
   exact (comm_prod_eq_one_iff).mpr hcomm
 
 /--
-**Groups with the same quasi-identities need not be geometrically equivalent.** The statement
-of Kourovka Problem 14.71 is false: there are groups $G$ and $H$ such that every quasi-identity
-holds in $G$ if and only if it holds in $H$, but $G$ and $H$ are not geometrically equivalent.
+**Negation of Kourovka 14.71 on quasi-identities and geometric equivalence, as a statement.** The
+statement of Kourovka Problem 14.71 is false: there are groups $G$ and $H$ such that every
+quasi-identity holds in $G$ if and only if it holds in $H$, but $G$ and $H$ are not geometrically
+equivalent.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group
 Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,

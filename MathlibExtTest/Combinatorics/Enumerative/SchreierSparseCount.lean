@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.SchreierSparseCount
 
+open scoped BigOperators
 open MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 
 -- Equal consecutive gaps and equality in the Schreier bound are both allowed.
@@ -85,4 +86,19 @@ example : partitionDistinctMinPartCount 4 2 = 1 ∧ partitionDistinctMinPartCoun
 example : stronglySparseStrongCount 6 1 = 6 := by
   rw [stronglySparseStrongCount_eq_sum 6 1 (by decide)]
   simp_rw [partitionDistinctMinPartCount_eq_card_powerset]
+  decide
+
+-- The empty partition corresponds to the singleton at the smallest maximum.
+example : (∑ i ∈ Finset.range 1, partitionMinPartCount i 3) = 1 := by
+  rw [← sparseStrongCount_eq_sum (n := 1) (l := 2) (hn := by decide)]
+  decide
+
+-- At ℓ = 0 the consecutive set {1, 2, 3, 4} contributes three equal parts.
+example : (∑ i ∈ Finset.range 4, partitionMinPartCount i 1) = 7 := by
+  rw [← sparseStrongCount_eq_sum (n := 4) (l := 0) (hn := by decide)]
+  decide
+
+-- With ℓ = 2, {6} and the pairs with minima 3, 4 and 5 are exactly the four sets.
+example : (∑ i ∈ Finset.range 6, partitionMinPartCount i 3) = 4 := by
+  rw [← sparseStrongCount_eq_sum (n := 6) (l := 2) (hn := by decide)]
   decide

@@ -31,7 +31,8 @@ The theorem `groupNotOuterAutOfMetabelian_refuted` gives a realization for every
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.26 (R.
-Göbel). UnsolvedMath record UM-00700719 (`KOU-11.26`), dataset ulamai/UnsolvedMath v1.8.0.
+Göbel). UnsolvedMath record UM-00700719 (`KOU-11.26`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `Out(M) ≅ G` is stated without forming the quotient: some surjective homomorphism `Aut(M) → G` has
 kernel the inner automorphism group (the range of `MulAut.conj`). Metabelian is `derivedSeries M 2 =
@@ -814,9 +815,9 @@ private theorem ringProj_ker (d : Rˣ) (hd : (d : R) = 2)
 end Affine
 
 /--
-**Every group is the outer automorphism group of a centreless metabelian group.** For every group
-$G$ there is a metabelian group $M$ (one whose second derived subgroup $M''$ is trivial) with
-trivial centre such that the outer automorphism group
+**Negation of Kourovka 11.26 on automorphisms of centreless metabelian groups, as a statement.** For
+every group $G$ there is a metabelian group $M$ (one whose second derived subgroup $M''$ is trivial)
+with trivial centre such that the outer automorphism group
 $\operatorname{Out}(M) = \operatorname{Aut}(M)/\operatorname{Inn}(M)$ is isomorphic to $G$. This
 answers Kourovka Problem 11.26 (Göbel) in the negative (Göbel and Paras).
 

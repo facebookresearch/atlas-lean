@@ -37,7 +37,7 @@ exponential $e^{az}$ with $a \ne 0$, as in Eremenko–Liao–Ng's class $W$. The
 entire solutions (a subclass of meromorphic solutions), derivative order $n \ge 1$, and a
 nonzero polynomial $F$. Identities involving a quotient are required only where its denominator
 is nonzero. This is the reading of UnsolvedMath record `UM-02301036` (`AMR-022-1036`),
-`ulamai/UnsolvedMath` v1.8.0.
+`ulamai/UnsolvedMath` v1.8.0, CC BY 4.0.
 
 ## References
 

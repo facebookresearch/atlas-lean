@@ -30,7 +30,7 @@ hypergraph on `n` vertices are colored with `t` colors. Prove that some color cl
 pairwise disjoint edges.
 
 Source: T. F. Bloom, Erdős Problems, Problem #780, https://www.erdosproblems.com/780 (status
-PROVED). UnsolvedMath record UM-30007030 (`EP-780`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007030 (`EP-780`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A coloring is any `c : Finset (Fin n) → Fin t` (only its values on `r`-subsets matter). The
 statement assumes `r ≥ 1` and `t ≥ 1`: for `r = 0` the empty set is the only edge and is disjoint

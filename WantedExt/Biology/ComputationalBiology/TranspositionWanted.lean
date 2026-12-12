@@ -33,57 +33,23 @@ are cleared of denominators. Framed permutations, transpositions and sorting wit
 are `WellFormed` and `SortingByTranspositionsFeasible` of
 `MetaMathlibExt.Complexity.NPComplete.SortingByTranspositions`, for a list of length `n + 2`.
 
+The cycle graph (`cycleSucc`, `cycleOf`, `oddCycles`) and the proof of Theorem 2.4
+(`add_one_le_two_mul_add_oddCycles`) are in
+`CSLibExt.Bioinformatics.Rearrangement.TranspositionOddCycles`.
+
 Sources: V. Bafna and P. A. Pevzner, "Sorting by transpositions", SIAM J. Discrete Math.
 11(2):224-240, 1998, doi:10.1137/S089548019528280X, Theorem 2.4 and Corollaries 6.10-6.11.
 -/
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Complexity.NPComplete.SortingByTranspositionsWanted
-public import Mathlib.Data.List.Perm.Basic
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Algebra.Order.Group.Nat
-public import Mathlib.Algebra.Group.Nat.Even
-public import Mathlib.Algebra.Ring.Parity
-public import Mathlib.Logic.Function.Iterate
-public import Mathlib.Order.Interval.Finset.Nat
+public import CSLibExt.Bioinformatics.Rearrangement.TranspositionOddCycles
 
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.TranspositionWanted
 
 open MetaMathlibExt.Complexity.NPComplete.SortingByTranspositions
-
-/-- The successor of black edge `i` in its alternating cycle: the position of `p_{i-1} + 1`. -/
-def cycleSucc (p : List ℕ) (i : ℕ) : ℕ :=
-  p.idxOf (p.getD (i - 1) 0 + 1)
-
-open Classical in
-/-- The black edges in the alternating cycle of black edge `i`, a subset of `{1, …, n + 1}`. -/
-noncomputable def cycleOf (n : ℕ) (p : List ℕ) (i : ℕ) : Finset ℕ :=
-  (Finset.Icc 1 (n + 1)).filter fun j => ∃ t, (cycleSucc p)^[t] i = j
-
-open Classical in
-/-- `c_odd(p)`: the number of alternating cycles with an odd number of black edges, each counted
-once at its least black edge. -/
-noncomputable def oddCycles (n : ℕ) (p : List ℕ) : ℕ :=
-  ((Finset.Icc 1 (n + 1)).filter fun i =>
-    (∀ j ∈ cycleOf n p i, i ≤ j) ∧ Odd (cycleOf n p i).card).card
-
-/-- **Odd-cycle lower bound** (Bafna–Pevzner 1998, Theorem 2.4). Let `p` be a framed
-permutation of `1, …, n`: a list of length `n + 2` that `WellFormed (p, m)` makes a permutation
-of `[0, 1, …, n + 1]` with first entry `0` and last entry `n + 1`. If at most `m`
-transpositions sort `p` (`SortingByTranspositionsFeasible (p, m)`), then
-`n + 1 ≤ 2m + c_odd(p)`; that is, `d(p) ≥ (n + 1 - c_odd(p))/2`.
-
-Source: V. Bafna and P. A. Pevzner, SIAM J. Discrete Math. 11 (1998) 224-240, Theorem 2.4.
-
-Source: A. Labarre, *Combinatorial aspects of genome rearrangements and haplotype networks*,
-PhD thesis, Université libre de Bruxelles, 2008, Theorem 3.1,
-<https://theses.hal.science/tel-00482196v1>. -/
-theorem_wanted add_one_le_two_mul_add_oddCycles (n : ℕ) {p : List ℕ} (hlen : p.length = n + 2)
-    {m : ℕ} (hp : WellFormed (p, m)) (hm : SortingByTranspositionsFeasible (p, m)) :
-    n + 1 ≤ 2 * m + oddCycles n p
 
 /-- **Odd-cycle upper bound on the transposition distance** (implied by Bafna–Pevzner 1998,
 Corollary 6.10). Let `p` be a framed permutation of `1, …, n`: a list of length `n + 2` with

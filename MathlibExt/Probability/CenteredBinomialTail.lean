@@ -23,8 +23,8 @@ order, give the centered binomial variable before any modular reduction. For a r
 `B > 0`, the probability that its absolute value is at least `B` is at most
 `4 * exp (-B² / (2η))`.
 
-The event is covered by four one-sided deviations: each block sum can be at least `B / 2`
-above or below its mean. Apply Hoeffding to each deviation and use a union bound.
+The event is covered by two deviations: one of the block sums is at least `B / 2` away
+from its mean. Apply the two-sided Hoeffding bound to each block and use a union bound.
 
 ## References
 
@@ -64,8 +64,7 @@ theorem measureReal_abs_sub_bit_sums_ge_le {Ω : Type*} [MeasurableSpace Ω]
   have ht : 0 ≤ t := div_nonneg hB.le (by positivity)
   let d (j : Fin 2) (ω : Ω) : ℝ :=
     (1 / η : ℝ) * (∑ i, X (j, i) ω) - (1 / η : ℝ) * ∑ i, ∫ x, X (j, i) x ∂μ
-  let upper (j : Fin 2) : Set Ω := {ω | t ≤ d j ω}
-  let lower (j : Fin 2) : Set Ω := {ω | t ≤ -d j ω}
+  let dev (j : Fin 2) : Set Ω := {ω | t ≤ |d j ω|}
   have hblock (j : Fin 2) : iIndepFun (fun i : Fin η => X (j, i)) μ :=
     hind.precomp (g := fun i : Fin η => (j, i)) (fun _ _ h => congrArg Prod.snd h)
   have hrange (i : Fin 2 × Fin η) : ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (0 : ℝ) 1 := by
@@ -76,27 +75,10 @@ theorem measureReal_abs_sub_bit_sums_ge_le {Ω : Type*} [MeasurableSpace Ω]
     field_simp
     ring
   open MathlibExt.Probability.HoeffdingBounded in
-  have hupper (j : Fin 2) : μ.real (upper j) ≤ Real.exp (-B ^ 2 / (2 * η)) := by
-    simpa only [hexp] using measureReal_avg_sub_ge_le
+  have hdev (j : Fin 2) : μ.real (dev j) ≤ 2 * Real.exp (-B ^ 2 / (2 * η)) := by
+    simpa only [hexp] using measureReal_abs_avg_sub_ge_le
       (hblock j) (fun i => hmeas (j, i)) (fun i => hrange (j, i)) ht
-  open MathlibExt.Probability.HoeffdingBounded in
-  have hlower (j : Fin 2) : μ.real (lower j) ≤ Real.exp (-B ^ 2 / (2 * η)) := by
-    have hindNeg : iIndepFun (fun (i : Fin η) ω => -X (j, i) ω) μ :=
-      (hblock j).comp (fun _ x => -x) (fun _ => measurable_neg)
-    have hrangeNeg (i : Fin η) : ∀ᵐ ω ∂μ, -X (j, i) ω ∈ Set.Icc (-1 : ℝ) 0 := by
-      filter_upwards [hrange (j, i)] with ω h using
-        ⟨neg_le_neg h.2, neg_nonpos.mpr h.1⟩
-    have hdNeg (ω : Ω) : (1 / η : ℝ) * (∑ i : Fin η, -X (j, i) ω) -
-        (1 / η : ℝ) * (∑ i : Fin η, ∫ x, -X (j, i) x ∂μ) = -d j ω := by
-      simp only [integral_neg, Finset.sum_neg_distrib, mul_neg, d]
-      ring
-    have hexpNeg : (-2 * (η : ℝ) * t ^ 2 / (0 - -1) ^ 2) = -B ^ 2 / (2 * η) := by
-      norm_num at hexp ⊢
-      exact hexp
-    simpa only [hdNeg, hexpNeg] using measureReal_avg_sub_ge_le
-      hindNeg (fun i => (hmeas (j, i)).neg) hrangeNeg ht
-  have hcover : {ω | B ≤ |(∑ i, X (0, i) ω) - ∑ i, X (1, i) ω|} ⊆
-      (upper 0 ∪ lower 0) ∪ (upper 1 ∪ lower 1) := by
+  have hcover : {ω | B ≤ |(∑ i, X (0, i) ω) - ∑ i, X (1, i) ω|} ⊆ dev 0 ∪ dev 1 := by
     intro ω hω
     simp only [Set.mem_ofPred_eq] at hω
     have hd : d 0 ω - d 1 ω = ((∑ i, X (0, i) ω) - ∑ i, X (1, i) ω) / (η : ℝ) := by
@@ -107,14 +89,11 @@ theorem measureReal_abs_sub_bit_sums_ge_le {Ω : Type*} [MeasurableSpace Ω]
       rw [hd, abs_div, abs_of_pos hηR, hscale]
       exact div_le_div_of_nonneg_right hω hηR.le
     by_contra h
-    simp only [Set.mem_union, upper, lower, Set.mem_ofPred_eq, not_or, not_le] at h
-    rcases le_abs'.mp hlarge with hlarge | hlarge <;> linarith [h.1.1, h.1.2, h.2.1, h.2.2]
-  have hpair (j : Fin 2) : μ.real (upper j ∪ lower j) ≤
-      Real.exp (-B ^ 2 / (2 * η)) + Real.exp (-B ^ 2 / (2 * η)) :=
-    (measureReal_union_le _ _).trans (add_le_add (hupper j) (hlower j))
+    simp only [Set.mem_union, dev, Set.mem_ofPred_eq, not_or, not_le] at h
+    linarith [abs_sub (d 0 ω) (d 1 ω)]
   calc
-    _ ≤ μ.real ((upper 0 ∪ lower 0) ∪ (upper 1 ∪ lower 1)) := measureReal_mono hcover
-    _ ≤ μ.real (upper 0 ∪ lower 0) + μ.real (upper 1 ∪ lower 1) := measureReal_union_le _ _
-    _ ≤ _ := (add_le_add (hpair 0) (hpair 1)).trans_eq (by ring)
+    _ ≤ μ.real (dev 0 ∪ dev 1) := measureReal_mono hcover
+    _ ≤ μ.real (dev 0) + μ.real (dev 1) := measureReal_union_le _ _
+    _ ≤ _ := (add_le_add (hdev 0) (hdev 1)).trans_eq (by ring)
 
 end ProbabilityTheory

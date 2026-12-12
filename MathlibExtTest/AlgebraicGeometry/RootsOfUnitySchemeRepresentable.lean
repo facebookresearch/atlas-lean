@@ -23,7 +23,7 @@ namespace RootsOfUnitySchemeRepresentableTest
 
 variable (X : Scheme.{0})
 
-/-- An `X`-morphism to `μ₂` is a square root of unity on its source. -/
+/-- For `l = 2`, an `X`-morphism to `μ₂` is a square root of unity on its source. -/
 noncomputable example (U : Over X) : (U ⟶ rootsOfUnityOver X 2) ≃ rootsOfUnity 2 Γ(U.left, ⊤) :=
   homEquivRootsOfUnity X 2 U
 
@@ -35,5 +35,10 @@ example (U : Over X) (φ : U ⟶ rootsOfUnityOver X 3) :
 
 /-- `μ₅` over `X` is a commutative group object in `X`-schemes. -/
 noncomputable example : CommGrpObj (rootsOfUnityOver X 5) := inferInstance
+
+/-- The `X`-morphism built from a section `ζ` with `ζ ^ l = 1` pulls the coordinate back to `ζ`. -/
+example (l : ℕ) (U : Over X) (ζ : Γ(U.left, ⊤)) (hζ : ζ ^ l = 1) :
+    (homOfRootOfUnity U ζ hζ).left.appTop.hom (coordinate X l) = ζ :=
+  homOfRootOfUnity_coordinate U ζ hζ
 
 end RootsOfUnitySchemeRepresentableTest

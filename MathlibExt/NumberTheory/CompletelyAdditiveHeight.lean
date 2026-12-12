@@ -499,6 +499,25 @@ realization). -/
 public noncomputable def seqHeightIndex (π : ℕ → ℕ) (i : ℕ) : ℕ :=
   sInf {k | i ≤ profilePartialSum π k}
 
+/-- **Block index for a positive constant profile.** If every height has the same positive
+multiplicity `d`, the least block index covering `i` is the rounded-up quotient of `i` by `d`,
+including index zero. -/
+public theorem seqHeightIndex_const {d : ℕ} (hd : 0 < d) (i : ℕ) :
+    seqHeightIndex (fun _ => d) i = (i + d - 1) / d := by
+  have h (k : ℕ) : profilePartialSum (fun _ => d) k = d * k := by
+    simp [profilePartialSum, Nat.mul_comm]
+  simp only [seqHeightIndex, h]
+  have hmem : i ≤ d * ((i + d - 1) / d) := by
+    have hdiv := Nat.div_add_mod (i + d - 1) d
+    have hmod := Nat.mod_lt (i + d - 1) hd
+    omega
+  refine le_antisymm (Nat.sInf_le hmem) (le_csInf ⟨_, hmem⟩ ?_)
+  intro k hk
+  change i ≤ d * k at hk
+  apply Nat.lt_succ_iff.mp ((Nat.div_lt_iff_lt_mul hd).mpr ?_)
+  rw [Nat.succ_mul, Nat.mul_comm k d]
+  omega
+
 /-- **Block index of the constant profile.** For the constant profile $\pi_k = 1$, whose cumulative
 profile is $\Pi_k = \sum_{j=1}^{k} \pi_j = k$, the block index $k(i)$, the least $k$ with
 $i \le \Pi_k$, equals $i$ for every natural number $i$.
@@ -507,10 +526,7 @@ Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, 
 and Inverse Growth*, INTEGERS 26 (2026), Article A116, Section 7.2 (canonical sequential
 realization). -/
 public theorem seqHeightIndex_const_one (i : ℕ) : seqHeightIndex (fun _ => 1) i = i := by
-  have h : ∀ k, profilePartialSum (fun _ => 1) k = k := fun k => by simp [profilePartialSum]
-  simp only [seqHeightIndex, h]
-  exact le_antisymm (Nat.sInf_le (show i ≤ i from le_rfl))
-    (le_csInf ⟨i, show i ≤ i from le_rfl⟩ fun k hk => hk)
+  simpa using seqHeightIndex_const Nat.one_pos i
 
 /-- **Canonical sequential realization of a profile.** Let $(\pi_k)_{k \ge 1}$ be a sequence of
 nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$. For $i \ge 1$ let
