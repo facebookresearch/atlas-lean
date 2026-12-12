@@ -31,6 +31,10 @@ continuum time `σ² / Y(0)` between generations, converge to the coefficients o
 
 ## Modelling choices
 
+* The source does not prove this: it gives the generator (3) as the diffusion limit "in the sense
+  of Kimura" and refers to Burden and Wei (2018, Section 3) for the derivation of the forward
+  equation. The convergence of the first two infinitesimal moments is the content of that sense,
+  computed here.
 * The diffusion limit is meant in the sense of Kimura, as in the source: the convergence of the
   first two infinitesimal moments, with only finite mean and variance of the number of offspring.
   The convergence of the processes themselves would need a control of the tails of the number of
@@ -65,12 +69,18 @@ matrix `γ`, and `y k / Y0 k → x`. Then, with the continuum time `Δt = σ² /
 and the increment `ΔX̃ᵢ = (W k i - y k i) / Y0 k`, `E[ΔX̃ᵢ] / Δt → α xᵢ + ∑ⱼ γⱼᵢ xⱼ` and
 `Cov(ΔX̃ᵢ, ΔX̃ⱼ) / Δt → δᵢⱼ xᵢ`, the drift and the diffusion coefficients of the generator `𝓛`.
 
+`Pr(S = 0) > 0` and the rate-matrix property of `γ` are the source's assumptions; the first is not
+needed for these moments and the second follows from the scaling.
+
 Source: Burden and Griffiths (2023), Section 2, Eqs. (1)–(3) and the diffusion limit in the sense
-of Kimura of Section 1. -/
+of Kimura of Section 1. The source does not prove this: it gives (3) as the diffusion limit "in
+the sense of Kimura" and refers to Burden and Wei (2018, Section 3) for the derivation of the
+forward equation; the convergence of the first two infinitesimal moments is the content of that
+sense, computed here. -/
 theorem_wanted infinitesimal_moments_converge (σ2 α : ℝ) (hσ2 : 0 < σ2)
-    (γ : Matrix (Fin d) (Fin d) ℝ) (hγ : ProbabilityTheory.IsRateMatrix γ) (x : Fin d → ℝ)
+    (γ : Matrix (Fin d) (Fin d) ℝ) (_hγ : ProbabilityTheory.IsRateMatrix γ) (x : Fin d → ℝ)
     (Y0 : ℕ → ℕ) (hY0 : Tendsto Y0 atTop atTop) (ν : ℕ → Measure ℕ)
-    [∀ k, IsProbabilityMeasure (ν k)] (lam : ℕ → ℝ) (hν0 : ∀ k, 0 < ν k {0})
+    [∀ k, IsProbabilityMeasure (ν k)] (lam : ℕ → ℝ) (_hν0 : ∀ k, 0 < ν k {0})
     (hsq : ∀ k, Integrable (fun s : ℕ => (s : ℝ) ^ 2) (ν k))
     (hmean : ∀ k, ∫ s, (s : ℝ) ∂ν k = lam k)
     (hvar : ∀ k, ∫ s, ((s : ℝ) - lam k) ^ 2 ∂ν k = σ2) (hlam : Tendsto lam atTop (𝓝 1))
