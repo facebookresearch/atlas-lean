@@ -1,6 +1,6 @@
 # Oriented angles in the Euclidean plane
 
-In a Euclidean affine plane with an oriented two-dimensional real inner product space of translations, the angle at $B$ from $A$ to $C$ is the turn from the displacement $A-B$ to the displacement $C-B$, modulo $2\pi$. It is zero if $A=B$ or $C=B$.
+Let $A$, $B$ and $C$ be arbitrary points of a Euclidean affine plane with an oriented two-dimensional real inner product space of translations. The angle at $B$ from $A$ to $C$ is the turn from the displacement $A-B$ to the displacement $C-B$, modulo $2\pi$. It is zero if $A=B$ or $C=B$.
 
 ## Idea
 
