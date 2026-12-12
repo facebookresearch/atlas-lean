@@ -12,7 +12,10 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Topology.MetricSpace.Basic
 
 /-! # Large deviation principle for piecewise-deterministic reaction networks
@@ -36,7 +39,7 @@ of Sanov type.
 
 namespace WantedExt.Biology.Dynamics.PDMPLargeDeviationsWanted
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
 
 /-! ### The Skorokhod metric -/
 
@@ -112,10 +115,14 @@ structure IsPath (ξ : Fin M → Fin d → ℤ) (A : (Fin m → ℝ) → (Fin d 
     HasDerivAt u (A (u t) (x t)) t
 
 /-- The distance on the path space: the largest Skorokhod distance between the reaction counters,
-which by the source's Lemma 1.2 controls the concentrations and the continuous variables, so that
-it metrizes the product topology of the Skorokhod $J_1$ topologies on $\Upsilon$. -/
-noncomputable def pathDist (z z' : Fin M → ℝ → ℝ) : ℝ :=
-  ⨆ α, skorokhodDistInf (z α) (z' α)
+together with the distance between the initial concentrations. The source's Lemma 1.2 bounds the
+differences of the concentrations and of the continuous variables by the first part, because its
+path space has $x = \sum_\alpha z_\alpha \xi_\alpha$; the page writes
+$x(t) = x(0) + \sum_\alpha z_\alpha(t)\xi_\alpha$, leaving $x(0)$ free, so the initial term is
+added here and the two together metrize the product topology on the path space. -/
+noncomputable def pathDist (zx : (Fin M → ℝ → ℝ) × (ℝ → Fin d → ℝ))
+    (zx' : (Fin M → ℝ → ℝ) × (ℝ → Fin d → ℝ)) : ℝ :=
+  (⨆ α, skorokhodDistInf (zx.1 α) (zx'.1 α)) + ‖zx.2 0 - zx'.2 0‖
 
 /-! ### The rate function -/
 
@@ -129,12 +136,15 @@ $$\mathcal J(z, x, u) = \sum_\alpha \int_0^\infty
 \ell\Bigl(\frac{\dot z_\alpha(r)}{\lambda_\alpha(x(r), u(r))}\Bigr)\lambda_\alpha(x(r), u(r))\,dr,$$
 taken over the times where no $\dot z_\alpha$ is positive while its rate vanishes.
 
-`IsRateFunction lam xhat0 z x u J` says that $J$ is this value at the path, and that $J$ is infinite
-— here, that the clause fails — unless $x(0) = \hat x_0$, every $z_\alpha$ is absolutely
-continuous, and the set of times at which some $\dot z_\alpha \ne 0$ while
-$\lambda_\alpha(x, u) = 0$ is Lebesgue null. The value is carried as a hypothesis-style predicate
-rather than an $\mathbb R_{\ge 0}^\infty$-valued function, so that the infinite case is the
-absence of a finite value.
+`IsRateFunction lam xhat0 z x u J` says that $J$ is this value at the path, and that $J$ is
+infinite — here, that no $J$ satisfies the clause — unless $x(0) = \hat x_0$, every $z_\alpha$ is
+absolutely continuous on every $[0, t]$ with a.e. derivative $\dot z_\alpha$ (written as the
+integral of a locally integrable $\dot z_\alpha$), the set of times at which some
+$\dot z_\alpha \ne 0$ while $\lambda_\alpha(x, u) = 0$ is Lebesgue null, and every integrand is
+integrable on $(0, \infty)$. The value is carried as a predicate rather than as an
+$\mathbb R_{\ge 0}^\infty$-valued function, so that the infinite case is the absence of a finite
+value; in particular a path whose cost diverges has no $J$, instead of the $0$ that a
+non-integrable Bochner integral would give.
 
 Source: G. Barbet, J. MacLaurin and M. Silverstein, "Large deviations of piecewise-deterministic
 Markov processes with application to stochastic calcium waves", arXiv:2406.12493, Section 1.1,
@@ -142,8 +152,13 @@ the rate function and the exceptional set. -/
 def IsRateFunction (lam : (Fin d → ℝ) → (Fin m → ℝ) → Fin M → ℝ) (xhat0 : Fin d → ℝ)
     (z : Fin M → ℝ → ℝ) (x : ℝ → Fin d → ℝ) (u : ℝ → Fin m → ℝ) (J : ℝ) : Prop :=
   x 0 = xhat0 ∧
-    (∃ zdot : Fin M → ℝ → ℝ, (∀ α, ∀ t ≥ (0 : ℝ), HasDerivAt (z α) (zdot α t) t) ∧
+    (∃ zdot : Fin M → ℝ → ℝ,
+      (∀ α, ∀ t ≥ (0 : ℝ), IntegrableOn (zdot α) (Ioc 0 t) ∧
+        z α t = z α 0 + ∫ r in Ioc (0 : ℝ) t, zdot α r) ∧
       volume {t : ℝ | 0 ≤ t ∧ ∃ α, zdot α t ≠ 0 ∧ lam (x t) (u t) α = 0} = 0 ∧
+      (∀ α, IntegrableOn
+        (fun r => poissonCramer (zdot α r / lam (x r) (u r) α) * lam (x r) (u r) α)
+        (Ioi (0 : ℝ))) ∧
       J = ∑ α, ∫ r in Ioi (0 : ℝ),
         poissonCramer (zdot α r / lam (x r) (u r) α) * lam (x r) (u r) α)
 
@@ -154,8 +169,8 @@ reaction network with $M$ reactions of reaction vectors $\xi_\alpha \in \mathbb 
 $\lambda_\alpha(x, u) \ge 0$, coupled to continuous variables $u \in \mathbb R^m$ driven by
 $\dot u = A(u, x)$, with:
 
-* rates continuous and bounded by $K$, vanishing whenever the reaction would make a concentration
-  negative;
+* rates nonnegative and bounded by $K$, and vanishing whenever the reaction would make a
+  concentration negative, as the source's model asks;
 * $A$ continuous with $\|A(u, x)\| \le K(1 + \|u\|)$;
 * $A$ and $\lambda$ uniformly Lipschitz in $(u, x)$;
 * non-random initial conditions $u(0) = \hat u_0$ and $x^N(0) = \hat x^N_0 \to \hat x_0$, with
@@ -163,8 +178,11 @@ $\dot u = A(u, x)$, with:
 
 For each system size $N$, let $(z^N, x^N, u^N)$ be the process on a probability space
 $(\Omega, \mathbb P)$: a path of the model (`IsPath`) for every outcome, with the reaction
-counters given by the random time change of independent unit-intensity Poisson processes,
-$z^N_\alpha(t) = N^{-1} Y^N_\alpha\bigl(N\int_0^t \lambda_\alpha(x^N(s), u^N(s))\,ds\bigr)$.
+counters given by the random time change
+$z^N_\alpha(t) = N^{-1} Y^N_\alpha\bigl(N\int_0^t \lambda_\alpha(x^N(s), u^N(s))\,ds\bigr)$ of
+processes $Y^N_\alpha$ that are independent across reactions, start at $0$, have independent
+increments, and whose increment over $[s, t]$ is Poisson with mean $t - s$: independent
+unit-intensity Poisson processes.
 
 Let $\mathcal A$ and $\mathcal O$ be sets of paths, $\mathcal A$ closed and $\mathcal O$ open for
 the metric `pathDist` of the path space (closedness and openness are spelled out with that
@@ -175,10 +193,14 @@ function (`IsRateFunction`),
 $$\limsup_N N^{-1}\log\mathbb P\bigl((z^N, x^N, u^N) \in \mathcal A\bigr)
   \le -\inf_{\mathcal A}\mathcal J, \qquad
 \liminf_N N^{-1}\log\mathbb P\bigl((z^N, x^N, u^N) \in \mathcal O\bigr)
-  \ge -\inf_{\mathcal O}\mathcal J,$$
+  \ge -\inf_{\mathcal O}\mathcal J.$$
 
-where the infimum of $\mathcal J$ over a set is taken over the finite values its paths have, and
-is $+\infty$ — stated here as: every lower bound holds — when no path of the set has one.
+The two bounds are stated through probabilities rather than logarithms: for every lower bound $b$
+of $\mathcal J$ on $\mathcal A$ and every $\varepsilon > 0$, eventually
+$\mathbb P(\mathcal A) \le e^{-N(b - \varepsilon)}$; and for every path of $\mathcal O$ with
+rate $J$ and every $\varepsilon > 0$, eventually
+$\mathbb P(\mathcal O) \ge e^{-N(J + \varepsilon)}$. This keeps the $+\infty$ conventions of the
+infimum and of $\log 0$, which Lean's `Real.log 0 = 0` would otherwise destroy.
 
 The source's Theorem 1.1 also asserts that $\mathcal J$ is lower semicontinuous with compact level
 sets. That is not stated here: with the rate function carried as the predicate
@@ -194,6 +216,8 @@ public theorem_wanted pdmp_large_deviations
     (ξ : Fin M → Fin d → ℤ) (lam : (Fin d → ℝ) → (Fin m → ℝ) → Fin M → ℝ)
     (A : (Fin m → ℝ) → (Fin d → ℝ) → Fin m → ℝ) (K C : ℝ) (hK : 0 < K)
     (hlam_nonneg : ∀ x u α, 0 ≤ lam x u α) (hlam_bdd : ∀ x u α, lam x u α ≤ K)
+    (hlam_nonneg_state : ∀ (N : ℕ) x u α, 0 < N → (∃ i, x i + (N : ℝ)⁻¹ * (ξ α i : ℝ) < 0) →
+      lam x u α = 0)
     (hA_bdd : ∀ u x, ‖A u x‖ ≤ K * (1 + ‖u‖))
     (hA_lip : ∀ u x u' x', ‖A u x - A u' x'‖ ≤ C * (‖u - u'‖ + ‖x - x'‖))
     (hlam_lip : ∀ x u x' u' α, |lam x u α - lam x' u' α| ≤ C * (‖u - u'‖ + ‖x - x'‖))
@@ -205,22 +229,29 @@ public theorem_wanted pdmp_large_deviations
     (Y : ℕ → Ω → Fin M → ℝ → ℝ)
     (htimechange : ∀ N ω α t, 0 < N → 0 ≤ t →
       z N ω α t = (N : ℝ)⁻¹ * Y N ω α ((N : ℝ) * ∫ s in Ioc (0 : ℝ) t, lam (x N ω s) (u N ω s) α))
+    (hY_start : ∀ N ω α, Y N ω α 0 = 0)
+    (hY_poisson : ∀ (N : ℕ) α (s t : ℝ), 0 ≤ s → s ≤ t →
+      P.map (fun ω => Y N ω α t - Y N ω α s) =
+        (poissonMeasure (Real.toNNReal (t - s))).map fun k : ℕ => (k : ℝ))
+    (hY_indep_reactions : ∀ N, iIndepFun (fun (α : Fin M) (ω : Ω) => Y N ω α) P)
+    (hY_indep_increments : ∀ (N n : ℕ) α (t : Fin (n + 1) → ℝ), 0 ≤ t 0 → StrictMono t →
+      iIndepFun (fun (i : Fin n) (ω : Ω) => Y N ω α (t i.succ) - Y N ω α (t i.castSucc)) P)
     (𝒜 𝒪 : Set ((Fin M → ℝ → ℝ) × (ℝ → Fin d → ℝ) × (ℝ → Fin m → ℝ)))
     (hsub : ∀ p ∈ 𝒜 ∪ 𝒪, IsPath ξ A uhat0 p.1 p.2.1 p.2.2)
     (hclosed : ∀ p, IsPath ξ A uhat0 p.1 p.2.1 p.2.2 →
-      (∀ ε > 0, ∃ q ∈ 𝒜, pathDist p.1 q.1 < ε) → p ∈ 𝒜)
+      (∀ ε > 0, ∃ q ∈ 𝒜, pathDist (p.1, p.2.1) (q.1, q.2.1) < ε) → p ∈ 𝒜)
     (hopen : ∀ p ∈ 𝒪, ∃ ε > 0, ∀ q, IsPath ξ A uhat0 q.1 q.2.1 q.2.2 →
-      pathDist p.1 q.1 < ε → q ∈ 𝒪)
+      pathDist (p.1, p.2.1) (q.1, q.2.1) < ε → q ∈ 𝒪)
     (hrates : ∀ T > (0 : ℝ), ∃ ε > 0, ∀ p ∈ 𝒜 ∪ 𝒪, ∀ α, ∀ s ∈ Icc 0 T,
       ε ≤ lam (p.2.1 s) (p.2.2 s) α)
     (hmeas : ∀ N, MeasurableSet {ω | (z N ω, x N ω, u N ω) ∈ 𝒜} ∧
       MeasurableSet {ω | (z N ω, x N ω, u N ω) ∈ 𝒪}) :
     (∀ b : ℝ, (∀ p ∈ 𝒜, ∀ J, IsRateFunction lam xhat0 p.1 p.2.1 p.2.2 J → b ≤ J) →
-      Filter.limsup (fun N : ℕ => (N : ℝ)⁻¹ *
-        Real.log (P {ω | (z N ω, x N ω, u N ω) ∈ 𝒜}).toReal) Filter.atTop ≤ -b) ∧
+      ∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in Filter.atTop,
+        (P {ω | (z N ω, x N ω, u N ω) ∈ 𝒜}).toReal ≤ Real.exp (-((N : ℝ) * (b - ε)))) ∧
     ∀ p ∈ 𝒪, ∀ J, IsRateFunction lam xhat0 p.1 p.2.1 p.2.2 J →
-      -J ≤ Filter.liminf (fun N : ℕ => (N : ℝ)⁻¹ *
-        Real.log (P {ω | (z N ω, x N ω, u N ω) ∈ 𝒪}).toReal) Filter.atTop
+      ∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in Filter.atTop,
+        Real.exp (-((N : ℝ) * (J + ε))) ≤ (P {ω | (z N ω, x N ω, u N ω) ∈ 𝒪}).toReal
 
 /-- **Reduced Lagrangian of a two-state channel.** For $N$ channels switching from open to closed
 at rate $\lambda_1(x, u)$ and from closed to open at rate $\lambda_2(x, u)$, with $x$ the open
