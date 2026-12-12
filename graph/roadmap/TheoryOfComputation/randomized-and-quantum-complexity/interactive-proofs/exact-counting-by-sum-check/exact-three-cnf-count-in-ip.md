@@ -1,42 +1,25 @@
 # An interactive proof for the exact number of 3-CNF models
 
-Let $\#\mathrm{SAT}_D$ consist of the pairs $\langle\varphi,K\rangle$ in
-which $\varphi$ is a 3-CNF formula on $n$ Boolean variables and the natural
-number $K$ is the number of satisfying assignments in $\{0,1\}^n$. This
-language is in $\mathsf{IP}$: a probabilistic polynomial-time verifier can
-check the claimed count by interacting with a prover.
+Encode the formula as $\langle 1^n,\varphi\rangle$, with $n\ge 0$ in unary
+and $\varphi$ a CNF formula with at most three literals per clause over
+$x_1,\ldots,x_n$. For a natural number $K$ written in binary, the language
+$\#\mathrm{SAT}_D$ consists of the triples $\langle 1^n,\varphi,K\rangle$
+for which exactly $K$ assignments in $\{0,1\}^n$ satisfy $\varphi$. Every
+declared variable is counted, including unused ones. An empty clause is
+false and the empty conjunction is true.
 
-## Proof sketch
-
-Arithmetize the formula and use its Boolean sum as the claimed count. For a
-count in $[0,2^n]$, working modulo a prime $p>2^n$ does not lose the integer
-value. For $n\ge 1$, the Arora–Barak draft has the prover send a prime
-$2^n<p\le 2^{2n}$ and the verifier test primality. With $m$ clauses the
-polynomial has total degree at most $3m$.
-
-Here is the recursive sum check in their proof. Let $g$ be the current
-polynomial in $t$ remaining variables over $\mathbb F_p$, and $k$ the claimed
-sum. For $t>1$ the prover sends a univariate polynomial $s$ of degree at
-most the degree bound for $g$, claimed to be
-
-$$
-s(X)=\sum_{b\in\{0,1\}^{t-1}}g(X,b).
-$$
-
-The verifier rejects unless $s(0)+s(1)=k$. It chooses a fresh uniformly
-random $a\in\mathbb F_p$ and checks recursively that $g(a,\cdot)$ has sum
-$s(a)$. With one variable left it checks $g(0)+g(1)=k$ itself. An honest
-prover always passes. For a false sum, a false partial-sum polynomial that
-passes the endpoint check must agree with the true one at the random point
-to turn the claim into a true one. The univariate root bound controls this
-probability round by round.
+This language belongs to $\mathsf{IP}$: it has an interactive proof with a
+probabilistic polynomial-time verifier.
 
 ## Expansion
 
-A formal verifier must specify its inputs when $n=0$, its treatment of counts
-outside $[0,2^n]$, and its checks on the prime and on the degree of each
-message. The soundness estimate for the chosen field must give the required
-constant error for the specified input encoding and size bounds.
+For a proof via prime-field sum-check, the field must do two different
+jobs: distinguish the possible integer counts and give soundness error at
+most $1/3$ for the permitted polynomial degrees and number of rounds.
+A verifier specification must justify both for every valid input, including
+small $n$, and specify how out-of-range counts, invalid primes and messages
+above the degree bound are rejected. The $2^n<p\le 2^{2n}$ interval in the
+Arora–Barak draft is not used here as a uniform soundness guarantee.
 
 ## Depends on
 

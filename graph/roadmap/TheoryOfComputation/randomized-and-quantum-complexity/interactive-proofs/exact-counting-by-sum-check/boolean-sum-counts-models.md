@@ -1,8 +1,11 @@
 # The Boolean sum of a 3-CNF polynomial counts its models
 
-Let $\varphi$ be a 3-CNF formula on $n$ Boolean variables with $m$ clauses.
-Its arithmetization $P_\varphi$ has total degree at most $3m$. On a Boolean
-vector $b$ it takes the value $1$ if $b$ satisfies $\varphi$, and $0$
+Let $\langle 1^n,\varphi\rangle$ encode a 3-CNF formula with $m$ clauses:
+its unary header declares $n\ge 0$ variables, not all of which need occur.
+Use the 3-CNF arithmetization, with $0$ for an empty clause and $1$ for an
+empty conjunction. Its polynomial $P_\varphi$ has total degree at most
+$3m$. On a Boolean vector $b$ it takes the value $1$ if $b$ satisfies
+$\varphi$, and $0$
 otherwise. In particular, for a prime $p$, the sum in $\mathbb F_p$ is
 
 $$
