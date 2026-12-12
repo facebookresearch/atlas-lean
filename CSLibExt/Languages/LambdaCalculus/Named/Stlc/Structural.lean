@@ -13,8 +13,9 @@ public import Mathlib.Data.Finset.Basic
 # Structural lemmas for the simply typed lambda calculus
 
 A named presentation of the simply typed lambda calculus with booleans, arrow types and contexts
-as partial maps. The substitution operation in this file substitutes a closed term, so descending
-under a different binder cannot capture one of the substituted term's variables.
+as partial maps. `Term.subst` accepts any replacement term; `substitution_preserves_typing` uses it
+only with a term typed in the empty context. Such a replacement is closed, so descending under a
+different binder cannot capture one of its variables.
 
 The main results are the canonical forms lemmas, `free_in_context`, `context_invariance` and
 `substitution_preserves_typing`. The theorem `structural_lemmas_for_typing_judgments` packages
@@ -43,9 +44,10 @@ inductive Ty where
 
 namespace Ty
 
-infixr:60 " ⇒ " => arr
-
 end Ty
+
+/-- **Arrow types.** `A ⇒ B` is the type of functions from `A` to `B`. -/
+scoped infixr:60 " ⇒ " => Ty.arr
 
 /-- **Named terms of the simply typed lambda calculus with booleans.** -/
 inductive Term (Var : Type u) where
@@ -68,28 +70,27 @@ def empty : Context Var := fun _ ↦ none
 /-- **Extend or shadow a typing context.** `bind Γ x A` maps `x` to `A` and agrees with `Γ`
 elsewhere. -/
 def bind [DecidableEq Var] (Γ : Context Var) (x : Var) (A : Ty) : Context Var :=
-  fun y ↦ if y = x then some A else Γ y
+  Function.update Γ x (some A)
 
 @[simp] theorem empty_apply (x : Var) : (empty : Context Var) x = none := rfl
 
 @[simp] theorem bind_self [DecidableEq Var] (Γ : Context Var) (x : Var) (A : Ty) :
-    bind Γ x A x = some A := by simp [bind]
+    bind Γ x A x = some A := by
+  exact Function.update_self x (some A) Γ
 
 @[simp] theorem bind_of_ne [DecidableEq Var] (Γ : Context Var) {x y : Var} (A : Ty)
-    (h : y ≠ x) : bind Γ x A y = Γ y := by simp [bind, h]
+    (h : y ≠ x) : bind Γ x A y = Γ y := by
+  exact Function.update_of_ne h (some A) Γ
 
 /-- **Shadowing the same name keeps the latest binding.** -/
 theorem bind_shadow [DecidableEq Var] (Γ : Context Var) (x : Var) (A B : Ty) :
     bind (bind Γ x A) x B = bind Γ x B := by
-  funext y
-  by_cases h : y = x <;> simp [bind, h]
+  exact Function.update_idem (a := x) (some A) (some B) Γ
 
 /-- **Bindings of distinct names commute.** -/
 theorem bind_comm [DecidableEq Var] (Γ : Context Var) {x y : Var} (A B : Ty) (h : x ≠ y) :
     bind (bind Γ x A) y B = bind (bind Γ y B) x A := by
-  funext z
-  by_cases hzx : z = x <;> by_cases hzy : z = y <;>
-    simp [bind, hzx, hzy, h, Ne.symm h]
+  exact Function.update_comm h (some A) (some B) Γ
 
 end Context
 
@@ -274,9 +275,13 @@ theorem substitution_preserves_typing [DecidableEq Var] {Γ : Context Var} {x : 
       | ite hc ht he => exact HasType.ite (ihc hc) (iht ht) (ihe he)
 
 /-- **Structural lemmas for typing judgments.** In the named simply typed lambda calculus with
-booleans: closed boolean and function values have their canonical forms; every free variable of a
-typed term is assigned a type by its context; typing depends only on the context's assignments to
-free variables; and substituting a closed term for a typed variable preserves typing.
+booleans, a value typed `bool` in the empty context is `tru` or `fls`, and a value typed `A ⇒ B`
+in the empty context is `abs x A body` for some `x` and `body`. If `x ∈ t.freeVars` and
+`HasType Γ t A`, then `Γ x = some B` for some `B`. If `HasType Γ t A` and `Γ'` agrees with `Γ`
+on every name in `t.freeVars`, then `HasType Γ' t A`. Finally, if
+`HasType (Context.bind Γ x U) t A` and `v` has type `U` in the empty context, then
+`HasType Γ (Term.subst x v t) A`: the substitution replaces the free occurrences of `x`, and it
+causes no capture because `v` is closed.
 
 Source: Software Foundations 4.0, chapter `StlcProp`. -/
 theorem structural_lemmas_for_typing_judgments [DecidableEq Var] :
