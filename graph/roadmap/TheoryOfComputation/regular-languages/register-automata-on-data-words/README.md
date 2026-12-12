@@ -12,7 +12,7 @@ Finite automata with registers storing data values from an infinite domain, comp
 - [Emptiness of class memory automata is equivalent to Petri-net reachability](emptiness-of-class-memory-automata-is-equivalent-to-petri-net-reachability.md)
 - [Nested data sets](nested-data-sets.md)
 - [Nested data class memory automata](nested-data-class-memory-automata.md)
-- [Level-one nested data class memory automata are class memory automata](level-one-ndcma-and-class-memory-automata-are-equivalent.md)
+- [Level-one nested data class memory automata and class memory automata recognize the same languages](level-one-ndcma-and-class-memory-automata-are-equivalent.md)
 - [Reset-net reachability reduces to nested data class memory automaton emptiness](reset-net-reachability-reduces-to-ndcma-emptiness.md)
 - [Emptiness of nested data class memory automata is undecidable](emptiness-of-nested-data-class-memory-automata-is-undecidable.md)
 - [Coverability of reset Petri nets is Ackermann-hard](coverability-of-reset-petri-nets-is-ackermann-hard.md)

@@ -17,6 +17,13 @@ acceptance condition, so tokens beyond those required by the target do not preve
 
 - [Class memory automata](class-memory-automata.md)
 
+## Expansion
+
+The source states this qualitative reduction and sketches its place-bag, token-child and reset construction, but does
+not give an explicit bound on the construction's running time or output size. To use it for an Ackermann-hardness
+transfer, a complete expansion must give or cite a primitive-recursive bound (for example, a polynomial-time bound).
+Until then this page remains not ready.
+
 ## Sources
 
 - C. Cotton-Barratt, A. S. Murawski and C.-H. L. Ong, "Weak and Nested Class Memory Automata", in *Language and Automata Theory and Applications (LATA 2015)*, Lecture Notes in Computer Science 8977, pp. 188–199, 2015, doi:[10.1007/978-3-319-15579-1_14](https://doi.org/10.1007/978-3-319-15579-1_14). Read in arXiv:1409.1136v2 ([arXiv](https://arxiv.org/abs/1409.1136v2)), Example 2 (coverability and weak class memory automata) and Example 8 (reset arcs and the weak level-$2$ nested encoding).

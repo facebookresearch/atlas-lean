@@ -1,7 +1,8 @@
 # Coverability of reset Petri nets is Ackermann-hard
 
 Given a Petri net with reset arcs, an initial marking $M_0$ and a target marking $M$, deciding whether the net has a
-reachable marking $M'$ with $M'\ge M$ pointwise is Ackermann-hard.
+reachable marking $M'$ with $M'\ge M$ pointwise is Ackermann-hard. Under the finite counter-machine encoding used by
+the source, this means that no decision algorithm has a primitive-recursive worst-case running-time bound.
 
 ## Depends on
 
@@ -13,4 +14,4 @@ None.
 
 ## Sources
 
-- C. Cotton-Barratt, A. S. Murawski and C.-H. L. Ong, "Weak and Nested Class Memory Automata", in *Language and Automata Theory and Applications (LATA 2015)*, Lecture Notes in Computer Science 8977, pp. 188–199, 2015, doi:[10.1007/978-3-319-15579-1_14](https://doi.org/10.1007/978-3-319-15579-1_14). Read in arXiv:1409.1136v2 ([arXiv](https://arxiv.org/abs/1409.1136v2)), the proof of Theorem 9 (the Ackermann-hardness statement for reset-net coverability, citing Schnoebelen as reference [15]).
+- Philippe Schnoebelen, "Revisiting Ackermann-Hardness for Lossy Counter Machines and Reset Petri Nets", in *Mathematical Foundations of Computer Science 2010*, Lecture Notes in Computer Science 6281, pp. 616–628, 2010, doi:[10.1007/978-3-642-15155-2_54](https://doi.org/10.1007/978-3-642-15155-2_54): the introduction and Hardness Theorem (meaning and consequence of Ackermann-hardness), and Section 6, especially Theorem 6.2 and the reduction conclusion immediately after it (reset-net coverability).

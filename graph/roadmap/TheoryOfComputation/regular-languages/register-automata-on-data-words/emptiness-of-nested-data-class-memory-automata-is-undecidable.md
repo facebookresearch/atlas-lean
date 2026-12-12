@@ -6,6 +6,7 @@ decides whether its language is empty.
 ## Depends on
 
 - [Nested data class memory automata](nested-data-class-memory-automata.md)
+- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

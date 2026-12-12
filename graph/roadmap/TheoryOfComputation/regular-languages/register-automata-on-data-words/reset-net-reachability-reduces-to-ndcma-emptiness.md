@@ -6,8 +6,7 @@ language is nonempty exactly when the target marking is reachable.
 
 The construction represents each place by a level-$1$ data value and each token in that place by a level-$2$ child.
 A reset moves the place's current level-$1$ value to a dead state, after which neither it nor its children are used
-again, and selects a fresh level-$1$ value for later tokens. The local acceptance condition rules out tokens left
-outside the target marking.
+again, and selects a fresh level-$1$ value for later tokens.
 
 ## Depends on
 

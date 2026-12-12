@@ -1,4 +1,4 @@
-# Level-one nested data class memory automata are class memory automata
+# Level-one nested data class memory automata and class memory automata recognize the same languages
 
 The data languages recognized by level-$1$ [nested data class memory automata](nested-data-class-memory-automata.md)
 are exactly the data languages recognized by ordinary [class memory automata](class-memory-automata.md).

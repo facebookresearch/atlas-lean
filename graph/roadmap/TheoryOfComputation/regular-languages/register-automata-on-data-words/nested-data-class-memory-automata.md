@@ -1,7 +1,7 @@
 # Nested data class memory automata
 
 Fix a [nested data set](nested-data-sets.md) $\langle D,\operatorname{pred}\rangle$ of level $l$ and a finite alphabet
-$\Sigma$. A *nested data class memory automaton* (NDCMA) of level $l$ is a tuple
+$\Sigma$. A *nested data class memory automaton* (NDCMA) $A$ of level $l$ is a tuple
 $\langle Q,\Sigma,\delta,q_0,F_L,F_G\rangle$, where $Q$ is a finite set of states, $q_0 \in Q$ is the initial state,
 $F_G \subseteq F_L \subseteq Q$, and $\delta=\bigcup_{1\le i\le l}\delta_i$ with
 
@@ -25,7 +25,8 @@ f'=f[d\mapsto q,\operatorname{pred}(d)\mapsto q,\ldots,\operatorname{pred}^{i-1}
 $$
 
 A run accepts when its final configuration $(q,f)$ has $q\in F_G$ and $f(d)\in F_L\cup\{\bot\}$ for every
-$d\in D$. The NDCMA is *weak* when $F_L=Q$.
+$d\in D$. The language $L(A)\subseteq(\Sigma\times D)^*$ is the set of data words on which $A$ has an accepting
+run. The NDCMA is *weak* when $F_L=Q$.
 
 ## Depends on
 
