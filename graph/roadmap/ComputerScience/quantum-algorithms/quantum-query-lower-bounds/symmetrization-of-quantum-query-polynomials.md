@@ -13,4 +13,5 @@
 
 ## Sources
 
-- R. Beals, H. Buhrman, R. Cleve, M. Mosca and R. de Wolf, "Quantum lower bounds by polynomials", *Journal of the ACM* 48(4):778–797, 2001, <https://doi.org/10.1145/502090.502097>, arXiv:quant-ph/9802049, numbered as in arXiv version 3: Lemma 3.2 (Minsky–Papert), Lemma 4.2, and the arguments of Theorem 4.5, Theorem 4.8 and Lemma 6.3, where the symmetrization of the acceptance probability or of an approximating polynomial is replaced by $q(|X|)$.
+- R. Beals, H. Buhrman, R. Cleve, M. Mosca and R. de Wolf, "Quantum lower bounds by polynomials", *Journal of the ACM* 48(4):778–797, 2001, <https://doi.org/10.1145/502090.502097>, arXiv:quant-ph/9802049, numbered as in arXiv version 3: Lemma 3.2 (Minsky–Papert) and Lemma 4.2, and the symmetrization step in the proof of Lemma 6.3.
+- R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, Section 11.2 (applications of the polynomial method: symmetrizing a polynomial that approximates a symmetric function within $1/3$ gives a univariate polynomial of no larger degree that still approximates it).
