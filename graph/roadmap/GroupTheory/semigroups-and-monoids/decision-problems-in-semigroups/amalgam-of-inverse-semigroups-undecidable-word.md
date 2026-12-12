@@ -21,6 +21,7 @@ This contrasts with amalgamated free products of finite inverse semigroups, whos
 ## Proof depends on
 
 - [Every partial recursive function is computed by a two-counter program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/partial-recursive-functions-are-computed-by-two-counter-programs.md)
+- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 
