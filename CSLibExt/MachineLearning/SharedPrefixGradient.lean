@@ -21,19 +21,21 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 Group-based policy optimization methods such as GRPO train a language model on a group of
 responses $o_1, \dots, o_G$ to one prompt $x$, through a clipped surrogate objective whose terms
 weight token-level ratios $s_{i,t}(\theta)$ by coefficients $\alpha_{i,t}$ and by the
-group-centred advantages $A_i = r_i - \frac1G \sum_j r_j$ of the rewards $r_i$. Where every term
-is in its unclipped branch, the gradient of the advantage part of the surrogate is a sum of score
-functions $\nabla_\theta \log \pi_\theta(o_{i,t} \mid x, o_{i,<t})$ weighted by
-$\omega_{i,t} A_i$, with $\omega_{i,t} = \alpha_{i,t} s_{i,t}(\theta)$. On a prefix shared by
-several responses the score functions coincide, so the prefix receives its score functions times
-the weighted sum $\sum_i \omega_{i,t} A_i$: this vanishes for weights that do not depend on the
-response when the whole group shares the prefix, as the centred advantages sum to zero, but not in
-general, for instance for the length weights $\alpha_{i,t} = 1/|o_i|$ of GRPO's token average.
+group-centred advantages $A_i = r_i - \frac1G \sum_j r_j$ of the rewards $r_i$. At a point where
+every term is strictly inside its unclipped branch, the gradient of the advantage part of the
+surrogate is a sum of score functions $\nabla_\theta \log \pi_\theta(o_{i,t} \mid x, o_{i,<t})$
+weighted by $\omega_{i,t} A_i$, with $\omega_{i,t} = \alpha_{i,t} s_{i,t}(\theta)$. On a prefix
+shared by several responses the score functions coincide, so the prefix receives its score
+functions times the weighted sum $\sum_i \omega_{i,t} A_i$: this vanishes for weights that do not
+depend on the response when the whole group shares the prefix, as the centred advantages sum to
+zero, but not in general, for instance for the length weights $\alpha_{i,t} = 1/|o_i|$ of GRPO's
+token average.
 
 ## Main results
 
-* `sharedPrefix_gradient`: at a point where every term is strictly inside its unclipped branch,
-  each term equals its unclipped product near the point; the advantage part has the gradient
+* `sharedPrefix_gradient`: the centred advantages sum to $0$; at a point where every term is
+  strictly inside its unclipped branch, each term equals its unclipped product near the point;
+  the advantage part has the gradient
   $\sum_i A_i \sum_t \omega_{i,t} \nabla_\theta \log \pi_\theta(o_{i,t} \mid x, o_{i,<t})$; the
   positions of a shared prefix contribute its score functions times $\sum_i \omega_{i,t} A_i$,
   which is $0$ for weights that do not depend on the response over the whole group; and for every
