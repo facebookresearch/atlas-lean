@@ -64,9 +64,10 @@ started from one individual: at every time `P t` is a probability vector on `ℕ
 an individual at rate `λ`, a catastrophe strikes at rate `1`, and the extinction state `0` is
 absorbing, so that `P t 0` is the probability of having died out by time `t`.
 
-The forward equations alone leave `P` free, since each one determines `P t (m + 1)` from the
-lower states; asking `P t` to be a probability vector picks out the law of the process, which is
-non-explosive here.
+The forward equations alone need not determine `P`; asking `P t` to be a probability vector
+picks out the law of the process, since every nonnegative solution dominates the minimal one,
+which is honest here because births come at the bounded rate `λ` and the chain does not
+explode.
 
 Source: Duque, Junior, Machado and Roldán-Correa, arXiv:2302.02826v4, Section 2.2. -/
 def IsColonyLaw (lam p : ℝ) (P : ℝ → ℕ → ℝ) : Prop :=
@@ -83,9 +84,9 @@ process started from one colony, in which each colony lives an exponential time 
 is then replaced by a number of colonies drawn from `b`: at every time `P t` is a probability
 vector on `ℕ` and solves the forward equations.
 
-As for `IsColonyLaw`, the forward equations alone leave `P` free, and asking `P t` to be a
-probability vector picks out the law of the process, which is non-explosive for the offspring
-laws used here.
+The forward equations alone leave `P` free, since the `m`-th determines `P t (m + 1)` from the
+lower states; as for `IsColonyLaw`, asking `P t` to be a probability vector picks out the law of
+the process, which is non-explosive for the offspring laws used here.
 
 Source: Duque, Junior, Machado and Roldán-Correa, arXiv:2302.02826v4, Section 2.5. -/
 def IsBranchingLaw (b : ℕ → ℝ) (P : ℝ → ℕ → ℝ) : Prop :=
