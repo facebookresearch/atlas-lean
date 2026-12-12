@@ -12,7 +12,7 @@ if and only if $d^* \le c$. Here $d^*$ is read as a real number, with an infinit
 
 ## Related topics
 
-- [Hajek's cooling-schedule theorem](hajek-s-cooling-schedule-theorem.md): the general criterion $\sum_k e^{-d^*/T_k} = \infty$ for any cooling schedule, of which this is the logarithmic case.
+- [Hajek's convergence theorem for simulated annealing](hajek-s-convergence-theorem-for-simulated-annealing.md): the general criterion $\sum_k e^{-d^*/T_k} = \infty$ for any cooling schedule, of which this is the logarithmic case.
 
 ## Sources
 
