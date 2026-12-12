@@ -104,4 +104,25 @@ public theorem exponential_growth_generation_time
       have hsub : t - t₀ ≠ 0 := ne_of_gt (sub_pos.mpr hlt)
       field_simp
 
+/-- **Generation time in exponential growth.** A population model grows exponentially with
+generation time `g` when, on a nondegenerate real time interval `I` (`Set.OrdConnected` with two
+distinct points) with reference time `t₀ ∈ I`, initial population size or cell density `N₀ > 0`
+and `g > 0`, its size `N t` is `N₀ * 2 ^ ((t - t₀) / g)` at every `t ∈ I`. The *generation
+time*, also called the population doubling time, is `g`, and `(t - t₀) / g` is the number of
+generations relative to `t₀`. The exponent is a real power, so the model interpolates the
+source's discrete law `N₀ * 2 ^ n` over whole numbers `n` of generations and allows an arbitrary
+reference time; `N` is a population size or density, and the definition makes no claim that
+observed integer cell counts vary continuously. It describes balanced exponential growth under
+fixed conditions, not every phase of a culture. The consequences of the law, among them
+`N t₀ = N₀`, the doubling `N (t + g) = 2 * N t` and the logarithmic form of the generation
+count, are `exponential_growth_generation_time` above.
+
+Source: N. Parker, M. Schneegurt, A.-H. Thi Tu, P. Lister and B. M. Forster,
+*Microbiology*, OpenStax (2016), Section 9.1, "Generation Time" (generation or doubling time,
+with the discrete law `Nₙ = N₀ * 2 ^ n`) and "The Log Phase",
+https://openstax.org/books/microbiology/pages/9-1-how-microbes-grow. -/
+public def HasExponentialGrowthWithGenerationTime (I : Set ℝ) (N : ℝ → ℝ) (t₀ N₀ g : ℝ) : Prop :=
+  Set.OrdConnected I ∧ (∃ a ∈ I, ∃ b ∈ I, a < b) ∧ t₀ ∈ I ∧ 0 < N₀ ∧ 0 < g ∧
+    ∀ t ∈ I, N t = N₀ * (2 : ℝ) ^ ((t - t₀) / g)
+
 end WantedExt.Biology.GenerationTimeWanted
