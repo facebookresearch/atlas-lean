@@ -13,3 +13,6 @@ Separation criteria and Markov properties of directed and undirected graphical m
 - [Verma and Pearl: same d-separations give the same skeleton and v-structures](verma-and-pearl-same-d-separations-give-the-same/README.md)
 - [The Bayes-ball algorithm for d-separation](bayes-ball/README.md)
 - [The PC algorithm recovers the skeleton and v-structures](pcorientation/README.md)
+- [Convex relaxations and message-passing algorithms](convex-relaxations-and-message-passing/README.md)
+- [Loopy belief propagation and the Bethe free energy](loopy-belief-propagation-and-bethe-free-energy/README.md)
+- [Structure learning and identifiability guarantees](graphical-model-structure-learning-guarantees/README.md)
