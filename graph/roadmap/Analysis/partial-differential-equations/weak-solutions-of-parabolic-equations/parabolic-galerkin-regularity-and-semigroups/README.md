@@ -10,6 +10,7 @@ Bochner–Sobolev Lions–Magenes continuity, Aubin–Lions–Simon compactness,
 - [Galerkin energy estimates, existence and uniqueness for linear parabolic PDEs](parabolic-galerkin-energy-estimates-and-existence.md)
 - [Improved H² spatial and H¹ temporal regularity for linear parabolic equations](parabolic-improved-h2-regularity.md)
 - [Weak maximum principle for second-order uniformly parabolic operators](weak-maximum-principle-for-parabolic-operators.md)
+- [Failure of the parabolic maximum principle for sign-changing diffusion](sign-changing-diffusion-and-the-parabolic-maximum-principle.md)
 - [Strong maximum principle for uniformly parabolic operators](strong-maximum-principle-for-parabolic-operators.md)
 - [Moser parabolic Harnack inequality](moser-parabolic-harnack-inequality.md)
 - [Analytic semigroup generation by smooth uniformly elliptic Dirichlet operators](elliptic-operator-generates-analytic-semigroup.md)
