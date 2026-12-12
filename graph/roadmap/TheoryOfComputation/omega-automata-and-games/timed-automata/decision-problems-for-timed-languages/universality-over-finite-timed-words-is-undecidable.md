@@ -2,9 +2,9 @@
 
 No algorithm decides whether a timed automaton accepts every finite timed word over its alphabet.
 
-**Theorem.** One cannot decide, for a given [timed automaton](timed-automata-over-finite-timed-words.md) $\mathcal{A}$ with input alphabet $\Sigma$, whether $L(\mathcal{A}) = (\mathbb{R} \times \Sigma)^\star$.
+**Theorem.** It is undecidable, given a [timed automaton](timed-automata-over-finite-timed-words.md) $\mathcal{A}$ over an alphabet $\Sigma$, whether $L(\mathcal{A})$ is the set of all finite timed words over $\Sigma$. The question remains undecidable when $\mathcal{A}$ has two clocks and a one-event alphabet, and when $\mathcal{A}$ has two clocks and uses a single nonzero constant.
 
-This is the finite-word form of the problem; for timed Büchi automata on infinite timed words [universality is Π¹₁-hard](../universality-of-timed-automata-is-undecidable.md).
+Over infinite timed words the corresponding question for timed Büchi automata is [Π¹₁-hard](../universality-of-timed-automata-is-undecidable.md).
 
 ## Depends on
 
@@ -17,4 +17,5 @@ None.
 
 ## Sources
 
-- R. Alur and D. L. Dill, "A theory of timed automata", *Theoretical Computer Science* 126(2):183–235, 1994, doi:[10.1016/0304-3975(94)90010-8](https://doi.org/10.1016/0304-3975(94)90010-8); that paper was not read here, and the statement is quoted from the citation of it in O. Finkel, "Undecidable problems about timed automata", FORMATS 2006, Lecture Notes in Computer Science 4202, pp. 187–199, doi:[10.1007/11867340_14](https://doi.org/10.1007/11867340_14), read in arXiv:0712.1363v1 ([arXiv](https://arxiv.org/abs/0712.1363v1)), in the proof of its Theorem 1.
+- J. Ouaknine and J. Worrell, "On the language inclusion problem for timed automata: closing a decidability gap", in *19th Annual IEEE Symposium on Logic in Computer Science (LICS 2004)*, pp. 54–63, IEEE, 2004, doi:[10.1109/LICS.2004.1319600](https://doi.org/10.1109/LICS.2004.1319600); read in the authors' copy: Section 3, where "a timed trace is a finite sequence of timed events" and $TT$ is the set of all timed traces, and Section 5, whose Theorem 21 gives the restricted forms above and which records that for arbitrary timed automata the problem "was shown to be undecidable" by Alur and Dill.
+- R. Alur and D. L. Dill, "A theory of timed automata", *Theoretical Computer Science* 126(2):183–235, 1994, doi:[10.1016/0304-3975(94)90010-8](https://doi.org/10.1016/0304-3975(94)90010-8); read in the authors' copy: Theorem 5.2, page 211, which proves the corresponding statement for infinite timed words, the setting of that paper.
