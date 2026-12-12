@@ -12,6 +12,7 @@ The gamma, digamma and trigamma functions: series and integral representations, 
 - [Ramanujan's asymptotic expansion of $((x + 1/2)/e^{\psi(x+1)})^{4n}$](ramanujan-part1-ch8-entry15-doublegamma.md)
 - [Ramanujan's multiplication formula for the series $\sum_k (\log k/k - \log(k+x)/(k+x))$](ramanujan-part1-ch8-entry17-loggammainte.md)
 - [Shifting the Gamma function by a natural number](gamma-add-nat-eq.md)
+- [Meromorphic continuation of the gamma function](meromorphic-continuation-of-the-gamma-function/README.md)
 - [Recurrence of the gamma function](gamma-function-recurrence.md)
 - [The beta integral in terms of the gamma function](gamma-beta-relation.md)
 - [The complex gamma function has no zeros away from its poles](gamma-function-no-zeros.md)
