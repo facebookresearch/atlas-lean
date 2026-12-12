@@ -6,28 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Square products of disjoint blocks of consecutive integers (Erdős Problem 363)
-
-Erdős Problem 363: are there only finitely many collections of disjoint intervals `I₁, …, Iₙ` of
-integers with `|Iᵢ| ≥ 4` such that `∏ᵢ ∏_{m ∈ Iᵢ} m` is a square?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Group.Even
-public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.NumberTheory.SquareProductDisjointIntervalsErdosProblem363FinitelyManySquareIntervalProductsOfSizesRefuted
+
+/-!
+# Infinitely many square products of disjoint blocks of consecutive integers
+
+Erdős Problem 363 asks whether only finitely many collections of disjoint intervals of integers,
+each with at least `4` elements, have a square product. The answer is no even when the number of
+intervals is fixed: a collection with prescribed sizes `k₁, …, kₙ ≥ 4` has `n` intervals of at least
+`4` elements each, so the refutation of the fixed-size assertion refutes the fixed-count one.
+
+## Main results
+
+* `finitelyManySquareIntervalProducts_refuted`: for some number of intervals, infinitely many
+  collections of disjoint intervals of at least `4` positive integers have a square product.
+
+## References
+
+* T. F. Bloom, Erdős Problems, Problem #363, https://www.erdosproblems.com/363.
+* M. Ulas, On products of disjoint blocks of consecutive integers, Enseign. Math. (2) (2005),
+  331–334 (as recorded on the problem page; not consulted).
+-/
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.SquareProductDisjointIntervalsErdosProblem363Wanted
 
 /-!
-Source: T. F. Bloom, Erdős Problems, Problem #363, https://www.erdosproblems.com/363.
-UnsolvedMath record UM-30006839 (`EP-363`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+Source: T. F. Bloom, Erdős Problems, Problem #363, https://www.erdosproblems.com/363 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006839 (`EP-363`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Intervals consist of positive integers (an interval containing `0` has product `0`, a square).
 Collections are lists of `Finset.Icc` intervals. `finitelyManySquareIntervalProducts` states the
@@ -59,7 +69,18 @@ December 2026, in a stored copy of 28 November 2026); M. Ulas, On products of di
 consecutive integers, Enseign. Math. (2) (2005), 331–334; M. Bauer and M. A. Bennett, On a question
 of Erdős and Graham, Enseign. Math. (2) (2007), 259–264.
 -/
-public theorem_wanted finitelyManySquareIntervalProducts_refuted :
-    ¬ finitelyManySquareIntervalProducts
+public theorem finitelyManySquareIntervalProducts_refuted :
+    ¬ finitelyManySquareIntervalProducts := by
+  intro h
+  apply finitelyManySquareIntervalProductsOfSizes_refuted
+  intro ks hks
+  apply (h ks.length).subset
+  intro S hS
+  have hc := congrArg List.length hS.2.2.1
+  refine ⟨by simpa using hc, ?_, hS.1, hS.2.1, rfl, hS.2.2.2⟩
+  intro I hI
+  apply hks I.card
+  rw [← hS.2.2.1]
+  exact List.mem_map.mpr ⟨I, hI, rfl⟩
 
 end MathlibExt.NumberTheory.SquareProductDisjointIntervalsErdosProblem363Wanted
