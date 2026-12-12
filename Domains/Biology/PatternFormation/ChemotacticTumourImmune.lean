@@ -22,7 +22,9 @@ public import Mathlib.Topology.Order.IntermediateValue
 /-! # Tumour-free threshold and coexistence in a chemotactic tumour–immune model
 
 The nondimensional chemotactic tumour–immune model couples a tumour density $u$, an immune effector
-density $v$ and a chemokine concentration $w$ on a bounded domain with no-flux boundary conditions:
+density $v$ and a chemokine concentration $w$ on a bounded domain with no-flux boundary conditions,
+with diffusivities $d_1, d_2, d_3$, a chemotactic sensitivity $\xi$, rates
+$\sigma_0, \sigma_1, \delta, \beta, \alpha, \gamma, \ell$ and the Laplacian $\Delta$:
 
 $$u_t = d_1\Delta u + u(1 - u - v), \qquad
   v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v
@@ -32,9 +34,10 @@ $$u_t = d_1\Delta u + u(1 - u - v), \qquad
 Its tumour-free equilibrium is $E_0 = (0, \sigma_0/\delta, 0)$. On a mode with eigenvalue $\mu$ of
 $-\Delta$, the linearization at $E_0$ has a matrix that is lower triangular in the order
 $(u, w, v)$, so the tumour-free state is stable mode by mode exactly when $\sigma_0 > \delta$,
-whatever the chemotactic sensitivity $\xi$. The spatially homogeneous coexistence equilibria are
-given by the zeros in $(0, 1)$ of one scalar function $F$, and the intermediate value theorem gives
-one when $\sigma_0 < \delta$.
+whatever the chemotactic sensitivity $\xi$. The spatially homogeneous coexistence equilibria are the
+states $(u, 1 - u, w(u))$ with $0 < u < 1$, $w(u) = u(\alpha + \gamma(1 - u))/\ell > 0$ and
+$F(u) = 0$, where $F(u) = \sigma_0 + \sigma_1 w(u)/(1 + w(u)) - (\delta + \beta u)(1 - u)$, and the
+intermediate value theorem gives a zero of $F$ in $(0, 1)$ when $\sigma_0 < \delta$ and $F(1) > 0$.
 
 ## Main results
 
@@ -114,10 +117,11 @@ $\sigma_0, \sigma_1, \beta, \alpha, \gamma$ be real and $\delta, \ell$ nonzero r
 $$R(u, v, w) = \Big(u(1 - u - v),\ \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v - \beta u v,\
   \alpha u + \gamma u v - \ell w\Big),$$
 
-with $w/(1 + w)$ read as $0$ at $w = -1$, be the reaction terms of the chemotactic tumour–immune
-model $u_t = d_1\Delta u + R_1$, $v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + R_2$,
-$w_t = d_3\Delta w + R_3$ for a tumour density $u$, an immune effector density $v$ and a chemokine
-concentration $w$. Then:
+with $w/(1 + w)$ read as $0$ at $w = -1$, be the reaction terms $R = (R_1, R_2, R_3)$ of the
+chemotactic tumour–immune model $u_t = d_1\Delta u + R_1$,
+$v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + R_2$, $w_t = d_3\Delta w + R_3$ for a tumour
+density $u$, an immune effector density $v$ and a chemokine concentration $w$, with diffusivities
+$d_1, d_2, d_3$, a chemotactic sensitivity $\xi$ and the Laplacian $\Delta$. Then:
 
 - a state $(0, v, w)$ has $R(0, v, w) = 0$ exactly when $v = \sigma_0/\delta$ and $w = 0$, so the
   tumour-free equilibrium is $E_0 = (0, \sigma_0/\delta, 0)$;
@@ -228,8 +232,9 @@ private theorem isRoot_modeMatrix_iff (d₁ d₂ d₃ ξ σ₀ σ₁ δ β α γ
   · rintro (h | h | h) <;> simp [h]
 
 /-- **Mode-wise tumour-free threshold of the chemotactic tumour–immune model.** Let
-$d_1, d_2, d_3 \ge 0$, let $\xi, \sigma_0, \sigma_1, \beta, \alpha, \gamma$ be real, and let
-$\delta > 0$ and $\ell > 0$. For $\mu \in \mathbb R$ let
+$d_1, d_2, d_3 \ge 0$ be diffusivities, $\xi$ a chemotactic sensitivity,
+$\sigma_0, \sigma_1, \beta, \alpha, \gamma$ real parameters, and $\delta > 0$ and $\ell > 0$. For
+$\mu \in \mathbb R$ let
 
 $$M(\mu) = \begin{pmatrix} 1 - \sigma_0/\delta - d_1\mu & 0 & 0 \\
   -\beta\sigma_0/\delta & -\delta - d_2\mu & \sigma_1 + \xi\sigma_0\mu/\delta \\
@@ -243,16 +248,17 @@ $$u_t = d_1\Delta u + u(1 - u - v), \qquad
     - \beta u v, \qquad
   w_t = d_3\Delta w + \alpha u + \gamma u v - \ell w$$
 
-on a mode with eigenvalue $\mu$ of $-\Delta$: the Jacobian matrix of the reaction terms at $E_0$,
-minus $\mu\,\mathrm{diag}(d_1, d_2, d_3)$ from the diffusion, plus $\xi\sigma_0\mu/\delta$ in the
-$(v, w)$ entry from the chemotactic term, which linearizes at $E_0$ to
-$-\xi(\sigma_0/\delta)\Delta w$. The eigenvalues of $M(\mu)$ are the complex roots of its
+for a tumour density $u$, an immune effector density $v$ and a chemokine concentration $w$, on a
+mode with eigenvalue $\mu$ of $-\Delta$, where $\Delta$ is the Laplacian: the Jacobian matrix of the
+reaction terms at $E_0$, minus $\mu\,\mathrm{diag}(d_1, d_2, d_3)$ from the diffusion, plus
+$\xi\sigma_0\mu/\delta$ in the $(v, w)$ entry from the chemotactic term, which linearizes at $E_0$
+to $-\xi(\sigma_0/\delta)\Delta w$. The eigenvalues of $M(\mu)$ are the complex roots of its
 characteristic polynomial. Let $S \subseteq [0, \infty)$ be a set of mode eigenvalues with
 $0 \in S$, such as the eigenvalues $0 = \mu_0 < \mu_1 \le \mu_2 \le \cdots$ of $-\Delta$ with
 Neumann boundary conditions on a bounded domain. Then:
 
-- for every $\mu$, the characteristic polynomial of $M(\mu)$ is
-  $(X - (1 - \sigma_0/\delta - d_1\mu))(X + \delta + d_2\mu)(X + \ell + d_3\mu)$, so the
+- for every $\mu$, the characteristic polynomial $\det(X I - M(\mu))$ of $M(\mu)$, in the variable
+  $X$, is $(X - (1 - \sigma_0/\delta - d_1\mu))(X + \delta + d_2\mu)(X + \ell + d_3\mu)$, so the
   eigenvalues do not involve $\xi$;
 - every eigenvalue of $M(\mu)$ has negative real part for every $\mu \in S$ ($E_0$ is linearly
   stable, mode by mode) if and only if $\sigma_0 > \delta$;
@@ -372,17 +378,20 @@ $\sigma_0, \sigma_1, \delta, \beta, \alpha, \gamma$ be real and $\ell \ne 0$, an
 $$R(u, v, w) = \Big(u(1 - u - v),\ \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v - \beta u v,\
   \alpha u + \gamma u v - \ell w\Big),$$
 
-with $w/(1 + w)$ read as $0$ at $w = -1$, be the reaction terms of the chemotactic tumour–immune
-model $u_t = d_1\Delta u + R_1$, $v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + R_2$,
-$w_t = d_3\Delta w + R_3$ for a tumour density $u$, an immune effector density $v$ and a chemokine
-concentration $w$. A spatially homogeneous coexistence equilibrium is a state $(u, v, w)$ with
-$u > 0$, $v > 0$, $w > 0$ and $R(u, v, w) = 0$. Let
+with $w/(1 + w)$ read as $0$ at $w = -1$, be the reaction terms $R = (R_1, R_2, R_3)$ of the
+chemotactic tumour–immune model $u_t = d_1\Delta u + R_1$,
+$v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + R_2$, $w_t = d_3\Delta w + R_3$ for a tumour
+density $u$, an immune effector density $v$ and a chemokine concentration $w$, with diffusivities
+$d_1, d_2, d_3$, a chemotactic sensitivity $\xi$ and the Laplacian $\Delta$. A spatially homogeneous
+coexistence equilibrium is a state $(u^*, v^*, w^*)$ with $u^* > 0$, $v^* > 0$, $w^* > 0$ and
+$R(u^*, v^*, w^*) = 0$. Let
 
 $$w(u) = \frac{u\,(\alpha + \gamma(1 - u))}{\ell}, \qquad
   F(u) = \sigma_0 + \sigma_1\frac{w(u)}{1 + w(u)} - (\delta + \beta u)(1 - u),$$
 
-with $w(u)/(1 + w(u))$ read as $0$ when $w(u) = -1$. Then $(u, v, w)$ is a coexistence equilibrium
-if and only if $0 < u < 1$, $v = 1 - u$, $w = w(u)$, $w(u) > 0$ and $F(u) = 0$.
+with $w(u)/(1 + w(u))$ read as $0$ when $w(u) = -1$. Then $(u^*, v^*, w^*)$ is a coexistence
+equilibrium if and only if $0 < u^* < 1$, $v^* = 1 - u^*$, $w^* = w(u^*)$, $w(u^*) > 0$ and
+$F(u^*) = 0$.
 
 Source: Z. Liu, J. Yu, L. S. Wang, L. Su, Y. Liang, Y. Du and J. Liu, "Computational oncology of
 chemotaxis-driven tumour–immune spatial patterning and stability", *Bioengineering* 13(8) (2026),
@@ -421,10 +430,11 @@ $\sigma_0, \sigma_1, \delta, \beta$ be real, $\alpha \ge 0$, $\gamma \ge 0$ and 
 $$R(u, v, w) = \Big(u(1 - u - v),\ \sigma_0 + \sigma_1\frac{w}{1 + w} - \delta v - \beta u v,\
   \alpha u + \gamma u v - \ell w\Big),$$
 
-with $w/(1 + w)$ read as $0$ at $w = -1$, be the reaction terms of the chemotactic tumour–immune
-model $u_t = d_1\Delta u + R_1$, $v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + R_2$,
-$w_t = d_3\Delta w + R_3$ for a tumour density $u$, an immune effector density $v$ and a chemokine
-concentration $w$. Let
+with $w/(1 + w)$ read as $0$ at $w = -1$, be the reaction terms $R = (R_1, R_2, R_3)$ of the
+chemotactic tumour–immune model $u_t = d_1\Delta u + R_1$,
+$v_t = d_2\Delta v - \xi\nabla\cdot(v\nabla w) + R_2$, $w_t = d_3\Delta w + R_3$ for a tumour
+density $u$, an immune effector density $v$ and a chemokine concentration $w$, with diffusivities
+$d_1, d_2, d_3$, a chemotactic sensitivity $\xi$ and the Laplacian $\Delta$. Let
 
 $$w(u) = \frac{u\,(\alpha + \gamma(1 - u))}{\ell}, \qquad
   F(u) = \sigma_0 + \sigma_1\frac{w(u)}{1 + w(u)} - (\delta + \beta u)(1 - u),$$
