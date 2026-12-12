@@ -1,6 +1,6 @@
 # Can positive vertex-centroid moves make a polygon regular?
 
-Given a labeled planar configuration of $n\ge3$ points, can finitely many **positive** vertex-centroid moves — each keeping its vertex on its side of the mean of the others — bring it to a regular $n$-gon? The one-sided versions, in which every move is inward or every move is outward, are asked the same way.
+Given a labeled planar configuration of $n\ge3$ points, with no constraint during the motion, can finitely many positive vertex-centroid moves — each keeping its vertex on its side of the mean of the others — bring it to a nondegenerate regular $n$-gon with the labels in cyclic order? It is asked under each convention.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-The source's claims beyond the question above. "Inward-only or outward-only moves reach every target of the same orientation up to translation and positive scaling." (Abstract.) The source is an unrefereed preprint, so the question stands here.
+The source's claims beyond the statement above. "For vertex-centroid moves with $n\geq 3$, a labeled planar configuration of $n$ points can be made regular under the immobile convention if and only if it is not collinear; in that case, inward-only moves suffice, as do outward-only moves." (Corollary 2.) The source is an unrefereed preprint.
 
 ## Sources
 

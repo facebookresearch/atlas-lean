@@ -4,7 +4,7 @@ Given a labeled planar configuration of $n\ge3$ points, with repeated points and
 
 ## Depends on
 
-- [The vertex-centroid move](vertex-centroid-move.md), with its positivity and its convention at the centroid.
+- [The vertex-centroid move](vertex-centroid-move.md), with its convention at the centroid.
 
 ## Proof depends on
 
@@ -12,7 +12,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-The source's claims beyond the question above. "For vertex-centroid moves with $n\geq 3$, a labeled planar configuration of $n$ points can be made regular under the immobile convention if and only if it is not collinear; in that case, inward-only moves suffice, as do outward-only moves. Under the permissive convention, every labeled planar configuration of $n$ points can be made regular." (Corollary 2.) The source is an unrefereed preprint, so the question stands here.
+The source's claims beyond the statement above. "For vertex-centroid moves with $n\geq 3$, a labeled planar configuration of $n$ points can be made regular under the immobile convention if and only if it is not collinear; in that case, inward-only moves suffice, as do outward-only moves. Under the permissive convention, every labeled planar configuration of $n$ points can be made regular." (Corollary 2.) The source is an unrefereed preprint.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Can vertex-centroid moves make a polygon regular through simple polygons?
 
-Given a simple labeled planar $n$-gon with $n\ge3$, can finitely many vertex-centroid moves bring it to a regular $n$-gon so that every polygon along every move is simple and the labels stay in cyclic order?
+Given a simple labeled planar $n$-gon $P=(p_1,\dots,p_n)$ with $n\ge3$, straight angles allowed, can finitely many vertex-centroid moves, under either convention, bring it to a regular $n$-gon traversed as $p_1\dots p_n$, with every polygon along every move simple?
 
 ## Depends on
 
@@ -13,7 +13,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-The source's claims beyond the question above. "We prove that two simple labeled $n$-gons, with straight angles allowed, are joined through simple polygons by finitely many positive moves exactly when they have the same orientation". (Abstract; Theorem 1.) The source is an unrefereed preprint, so the question stands here.
+The source's claims beyond the statement above. "We prove that two simple labeled $n$-gons, with straight angles allowed, are joined through simple polygons by finitely many positive moves exactly when they have the same orientation". (Abstract; Theorem 1.) The source is an unrefereed preprint.
 
 ## Sources
 
