@@ -104,12 +104,13 @@ def gridPoint (P : ℝ) (N k : ℕ) : ℝ :=
 
 /-- **Grid index.** For a period `P`, `N : ℕ` and `x : ℝ`, the index `⌈x N / P⌉ - 1` of the grid
 step `(P k / N, P (k + 1) / N]` that contains `x` when `0 < x ≤ P`. -/
-def gridIndex (P : ℝ) (N : ℕ) (x : ℝ) : ℕ :=
+private def gridIndex (P : ℝ) (N : ℕ) (x : ℝ) : ℕ :=
   ⌈x * N / P⌉₊ - 1
 
 /-- For `0 < x ≤ P` and `N ≥ 1`, the grid index `k` of `x` satisfies `k < N` and
 `x - P / N ≤ P k / N < x ≤ P (k + 1) / N`. -/
-theorem gridIndex_spec {P : ℝ} (hP : 0 < P) {N : ℕ} (hN : 1 ≤ N) {x : ℝ} (hx : x ∈ Ioc 0 P) :
+private theorem gridIndex_spec {P : ℝ} (hP : 0 < P) {N : ℕ} (hN : 1 ≤ N) {x : ℝ}
+    (hx : x ∈ Ioc 0 P) :
     gridIndex P N x < N ∧ gridPoint P N (gridIndex P N x) < x ∧
       x ≤ gridPoint P N (gridIndex P N x + 1) ∧ x - P / N ≤ gridPoint P N (gridIndex P N x) := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
@@ -135,18 +136,18 @@ theorem gridIndex_spec {P : ℝ} (hP : 0 < P) {N : ℕ} (hN : 1 ≤ N) {x : ℝ}
     nlinarith
 
 /-- **Lift to `(0, P]`.** The point `x` itself, except that `0` is replaced by `P`. -/
-def liftPeriod (P x : ℝ) : ℝ :=
+private def liftPeriod (P x : ℝ) : ℝ :=
   if x = 0 then P else x
 
 /-- For `x ∈ [0, P)`, the lifted point `liftPeriod P x` lies in `(0, P]`. -/
-theorem liftPeriod_mem {P x : ℝ} (hx : x ∈ Ico 0 P) : liftPeriod P x ∈ Ioc 0 P := by
+private theorem liftPeriod_mem {P x : ℝ} (hx : x ∈ Ico 0 P) : liftPeriod P x ∈ Ioc 0 P := by
   unfold liftPeriod
   split_ifs with h
   · exact ⟨by linarith [hx.1, hx.2], le_rfl⟩
   · exact ⟨lt_of_le_of_ne hx.1 (Ne.symm h), hx.2.le⟩
 
 /-- The lift `liftPeriod P` is injective on `[0, P)`. -/
-theorem liftPeriod_injOn {P : ℝ} : InjOn (liftPeriod P) (Ico 0 P) := by
+private theorem liftPeriod_injOn {P : ℝ} : InjOn (liftPeriod P) (Ico 0 P) := by
   intro x hx y hy hxy
   unfold liftPeriod at hxy
   split_ifs at hxy with h1 h2 h2

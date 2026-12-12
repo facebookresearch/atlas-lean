@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib
+public import MathlibExt.Analysis.SpecialFunctions.Elliptic.ArgumentPrincipleSteps
 public import MathlibExt.Geometry.FaryMilnorShared
 
 /-!
@@ -29,6 +30,10 @@ The objects that the steps of the proof of the Fáry–Milnor theorem share.
 * `FaryMilnor.IsHeightNormalForm ρ e` says that `ρ` is such a curve whose height in the unit
   direction `e` is exactly `-cos θ`.
 * `FaryMilnor.sphereMeasure` is the surface measure on the unit sphere of `ℝ³`.
+
+It also collects basic facts that several steps use: the period `2π` is positive, the height of
+a smooth knot is real-analytic and `2π`-periodic with derivative `⟪v, r'⟫`, and any two vectors of
+`ℝ³` have a common orthogonal unit vector.
 
 ## References
 
@@ -117,5 +122,67 @@ structure IsHeightNormalForm (ρ : ℝ → Space) (e : Space) : Prop where
   regular : ∀ θ, deriv ρ θ ≠ 0
   injOn : InjOn ρ (Ico 0 period)
   height_eq : ∀ θ, height ρ e θ = -Real.cos θ
+
+/-! ### Basic facts shared by the steps of the proof -/
+
+/-- The period `2π` of a parametrised knot is positive. -/
+theorem period_pos : 0 < period := by
+  unfold period; positivity
+
+/-- Two points of `[0, 2π)` that differ by an integer multiple of `2π` are equal. -/
+theorem eq_of_mem_Ico_of_eq_add {x y : ℝ} (hx : x ∈ Ico 0 period) (hy : y ∈ Ico 0 period)
+    (k : ℤ) (h : y = x + k * period) : y = x := by
+  have e1 : toIcoMod period_pos 0 y = y := (toIcoMod_eq_self period_pos).2 (by simpa using hy)
+  have e2 : toIcoMod period_pos 0 x = x := (toIcoMod_eq_self period_pos).2 (by simpa using hx)
+  rw [← e1, ← e2, h, ← zsmul_eq_mul, toIcoMod_add_zsmul]
+
+/-- Any two vectors of `ℝ³` are orthogonal to a common unit vector. -/
+theorem exists_unit_orthogonal (a c : Space) :
+    ∃ B : Space, ‖B‖ = 1 ∧ inner ℝ B a = 0 ∧ inner ℝ B c = 0 := by
+  set K := Submodule.span ℝ (Set.range ![a, c]) with hK
+  have hKle : Module.finrank ℝ K ≤ 2 := by
+    have := finrank_range_le_card (R := ℝ) (b := ![a, c])
+    rw [Fintype.card_fin] at this
+    exact this
+  have hsum := Submodule.finrank_add_finrank_orthogonal K
+  rw [finrank_euclideanSpace_fin] at hsum
+  have hne : Kᗮ ≠ ⊥ := by
+    intro h
+    rw [h, finrank_bot] at hsum
+    omega
+  obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  have hxn : 0 < ‖x‖ := norm_pos_iff.2 hx0
+  have ha : inner ℝ a x = 0 :=
+    Submodule.inner_right_of_mem_orthogonal
+      (Submodule.subset_span (Set.mem_range_self (0 : Fin 2))) hx
+  have hc : inner ℝ c x = 0 :=
+    Submodule.inner_right_of_mem_orthogonal
+      (Submodule.subset_span (Set.mem_range_self (1 : Fin 2))) hx
+  refine ⟨‖x‖⁻¹ • x, ?_, ?_, ?_⟩
+  · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hxn.ne']
+  · rw [real_inner_smul_left, real_inner_comm, ha, mul_zero]
+  · rw [real_inner_smul_left, real_inner_comm, hc, mul_zero]
+
+variable {r : ℝ → Space}
+
+/-- The height of a smooth knot in any direction is real-analytic on `ℝ`. -/
+theorem analyticOnNhd_height (hr : IsSmoothKnot r) (v : Space) :
+    AnalyticOnNhd ℝ (height r v) univ := by
+  have hA : AnalyticOnNhd ℝ r univ := hr.smooth.analyticOnNhd
+  intro t _
+  have := ((innerSL ℝ v).analyticAt (r t)).comp (hA t (mem_univ t))
+  change AnalyticAt ℝ (fun x => inner ℝ v (r x)) t
+  simpa [Function.comp_def] using this
+
+/-- The height of a smooth knot in any direction is `2π`-periodic. -/
+theorem periodic_height (hr : IsSmoothKnot r) (v : Space) :
+    Function.Periodic (height r v) period := fun t => by
+  simp only [height, hr.periodic t]
+
+/-- The height `⟪v, r⟫` of a smooth knot has derivative `⟪v, r'(t)⟫` at every `t`. -/
+theorem hasDerivAt_height (hr : IsSmoothKnot r) (v : Space) (t : ℝ) :
+    HasDerivAt (height r v) (inner ℝ v (deriv r t)) t :=
+  ((innerSL ℝ v).hasFDerivAt (x := r t)).comp_hasDerivAt t
+    ((hr.smooth.differentiable (by simp)) t).hasDerivAt
 
 end MathlibExt.Geometry.FaryMilnor

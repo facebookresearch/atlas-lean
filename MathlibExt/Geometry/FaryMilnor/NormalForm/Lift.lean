@@ -34,7 +34,8 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- **Hadamard's lemma.** A `C²` function `f` with `f a = 0` is `f x = (x - a) • g x` for a `C¹`
 function `g` with `g a = f' a`. -/
-theorem exists_contDiff_eq_sub_smul [CompleteSpace F] {f : ℝ → F} (hf : ContDiff ℝ 2 f) {a : ℝ}
+private theorem exists_contDiff_eq_sub_smul [CompleteSpace F] {f : ℝ → F} (hf : ContDiff ℝ 2 f)
+    {a : ℝ}
     (ha : f a = 0) :
     ∃ g : ℝ → F, ContDiff ℝ 1 g ∧ g a = deriv f a ∧ ∀ x, f x = (x - a) • g x := by
   have hd : ContDiff ℝ 1 (deriv f) := (contDiff_succ_iff_deriv.1 hf).2.2
@@ -122,7 +123,7 @@ theorem divSin_neg {Z : ℝ → F} (hodd : ∀ t, Z (-t) = -Z t) (t : ℝ) :
 /-- `divSin Z` is `2π`-periodic when `Z` is. -/
 theorem divSin_periodic {Z : ℝ → F} (hper : Periodic Z period) : Periodic (divSin Z) period := by
   intro t
-  have hd := periodic_deriv hper t
+  have hd := hper.deriv t
   unfold divSin
   rw [hd, hper t, show period = 2 * π from rfl, Real.sin_add_two_pi, Real.cos_add_two_pi]
 
@@ -175,7 +176,7 @@ theorem exists_log_lift {W : ℝ → ℂ} (hW : ContDiff ℝ 1 W) (hW0 : ∀ t, 
     rw [h0, Complex.exp_neg] at hconst
     exact ((mul_inv_eq_one₀ (Complex.exp_ne_zero (L t))).1 hconst).symm
   · have hqper : Periodic q period := fun t => by
-      simp only [hq, periodic_deriv hper t, hper t]
+      simp only [hq, hper.deriv t, hper t]
     have hψ : ∀ t, HasDerivAt (fun t => L (t + period) - L t) 0 t := by
       intro t
       have h1 : HasDerivAt (fun t => L (t + period) - L t) (q (t + period) - q t) t :=

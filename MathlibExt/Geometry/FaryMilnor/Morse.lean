@@ -167,11 +167,6 @@ private lemma nonneg_of_hasDerivAt_of_right {φ : ℝ → ℝ} {a b φ' : ℝ} (
   rw [slope_def_field, h0, sub_zero]
   exact div_nonneg (hpos t ht) (sub_nonneg.2 ht.1.le)
 
-/-- The derivative of a periodic function is periodic. -/
-private lemma periodic_deriv {f : ℝ → ℝ} {c : ℝ} (hf : Function.Periodic f c) :
-    Function.Periodic (deriv f) c := fun t => by
-  rw [← deriv_comp_add_const f c t, show (fun x => f (x + c)) = f from funext hf]
-
 /-- A continuous periodic function is bounded. -/
 private lemma exists_abs_le {f : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) (hf : Continuous f)
     (hper : Function.Periodic f c) : ∃ M, ∀ t, |f t| ≤ M := by
@@ -323,7 +318,7 @@ theorem exists_isMorseUnimodal {r : ℝ → Space} (hr : IsSmoothKnot r) {v : Sp
   have hwd' : ContDiff ℝ ∞ (deriv w) := (contDiff_infty_iff_deriv.1 hw).2
   have hwdc : Continuous (deriv w) := hwd'.continuous
   obtain ⟨M₁, hM₁⟩ := exists_abs_le hp.ne' hwc hwper
-  obtain ⟨M₂, hM₂⟩ := exists_abs_le hp.ne' hwdc (periodic_deriv hwper)
+  obtain ⟨M₂, hM₂⟩ := exists_abs_le hp.ne' hwdc hwper.deriv
   set M := max M₁ M₂
   have hM0 : 0 ≤ M := le_trans (abs_nonneg _) ((hM₁ 0).trans (le_max_left _ _))
   have hH := IsC1KnotIsotopy.const hr1 hr.periodic (fun t => hr.regular t)

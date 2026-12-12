@@ -31,27 +31,10 @@ namespace MathlibExt.Geometry.FaryMilnor
 
 variable {r : ℝ → Space}
 
-/-- The height of a smooth knot in any direction is real-analytic on `ℝ`. -/
-theorem analyticOnNhd_height (hr : IsSmoothKnot r) (v : Space) :
-    AnalyticOnNhd ℝ (height r v) univ := by
-  have hA : AnalyticOnNhd ℝ r univ := hr.smooth.analyticOnNhd
-  intro t _
-  have := ((innerSL ℝ v).analyticAt (r t)).comp (hA t (mem_univ t))
-  change AnalyticAt ℝ (fun x => inner ℝ v (r x)) t
-  simpa [Function.comp_def] using this
-
-/-- The height of a smooth knot is `2π`-periodic. -/
-theorem periodic_height (hr : IsSmoothKnot r) (v : Space) :
-    Function.Periodic (height r v) period := fun t => by
-  simp only [height, hr.periodic t]
-
-private theorem period_pos : 0 < period := by
-  unfold period; positivity
-
 /-- If the height of a smooth knot in the direction `v` is nonconstant, it has a strict local
 maximum in `[0, 2π)`: its maximum over a period is attained, and it is strict because the height is
 real-analytic. -/
-theorem one_le_maxCount (hr : IsSmoothKnot r) {v : Space}
+private theorem one_le_maxCount (hr : IsSmoothKnot r) {v : Space}
     (hnc : ∃ t, height r v t ≠ height r v 0) : 1 ≤ maxCount r v := by
   have hcont : Continuous (height r v) := (analyticOnNhd_height hr v).continuous
   obtain ⟨t₀, -, ht₀⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := period)).exists_isMaxOn
@@ -77,7 +60,7 @@ theorem one_le_maxCount (hr : IsSmoothKnot r) {v : Space}
 /-- The unit directions in which a smooth knot has constant height form a null set: they are
 orthogonal to the chord `r 1 - r 0 ≠ 0`, and the great circle orthogonal to a nonzero vector is
 null (the sphere minus two open hemispheres of area `2π`). -/
-theorem sphereMeasure_constant_height_null (hr : IsSmoothKnot r) :
+private theorem sphereMeasure_constant_height_null (hr : IsSmoothKnot r) :
     sphereMeasure {v : Metric.sphere (0 : Space) 1 |
       ∀ t, height r (v : Space) t = height r (v : Space) 0} = 0 := by
   have h1 : (1 : ℝ) ∈ Ico 0 period := ⟨zero_le_one, by unfold period; linarith [Real.pi_gt_three]⟩

@@ -41,7 +41,7 @@ namespace Analytic
 
 /-! ### Density of trigonometric polynomials with polynomial coefficients -/
 
-private theorem fact_period_pos : Fact (0 < period) := ⟨Perturbation.period_pos⟩
+private theorem fact_period_pos : Fact (0 < period) := ⟨period_pos⟩
 
 attribute [local instance] fact_period_pos
 
@@ -50,31 +50,31 @@ private theorem contDiff_ofReal {n : WithTop ℕ∞} : ContDiff ℝ n (fun x : �
   Complex.ofRealCLM.contDiff
 
 /-- The cylinder `(ℝ / 2πℤ) × [0, 1]` on which the approximation takes place. -/
-abbrev Cyl := AddCircle period × Icc (0 : ℝ) 1
+private abbrev Cyl := AddCircle period × Icc (0 : ℝ) 1
 
 /-- The complex coordinate `(x, s) ↦ s` on the cylinder. -/
-def sCoord : C(Cyl, ℂ) := ⟨fun q => ((q.2 : ℝ) : ℂ), by fun_prop⟩
+private def sCoord : C(Cyl, ℂ) := ⟨fun q => ((q.2 : ℝ) : ℂ), by fun_prop⟩
 
 /-- The functions `(x, s) ↦ e^{ikx} s^j` on the cylinder, for `(k, j) ∈ ℤ × ℕ`. -/
-def trigMono (i : ℤ × ℕ) : C(Cyl, ℂ) := (fourier i.1).comp ContinuousMap.fst * sCoord ^ i.2
+private def trigMono (i : ℤ × ℕ) : C(Cyl, ℂ) := (fourier i.1).comp ContinuousMap.fst * sCoord ^ i.2
 
 /-- The value of `trigMono (k, j)` at `(x, s)` is `fourier k x * s ^ j`. -/
-theorem trigMono_apply (i : ℤ × ℕ) (q : Cyl) :
+private theorem trigMono_apply (i : ℤ × ℕ) (q : Cyl) :
     trigMono i q = fourier i.1 q.1 * ((q.2 : ℝ) : ℂ) ^ i.2 := by
   simp [trigMono, sCoord]
 
 /-- `trigMono` turns addition of indices into multiplication of functions. -/
-theorem trigMono_mul (i j : ℤ × ℕ) : trigMono i * trigMono j = trigMono (i + j) := by
+private theorem trigMono_mul (i j : ℤ × ℕ) : trigMono i * trigMono j = trigMono (i + j) := by
   ext q
   simp only [ContinuousMap.mul_apply, trigMono_apply, Prod.fst_add, Prod.snd_add, fourier_add,
     pow_add]
   ring
 
 /-- The complex span of the functions `trigMono`. -/
-def trigSpan : Submodule ℂ C(Cyl, ℂ) := Submodule.span ℂ (range trigMono)
+private def trigSpan : Submodule ℂ C(Cyl, ℂ) := Submodule.span ℂ (range trigMono)
 
 /-- `trigSpan` is closed under multiplication. -/
-theorem mul_mem_trigSpan {f g : C(Cyl, ℂ)} (hf : f ∈ trigSpan) (hg : g ∈ trigSpan) :
+private theorem mul_mem_trigSpan {f g : C(Cyl, ℂ)} (hf : f ∈ trigSpan) (hg : g ∈ trigSpan) :
     f * g ∈ trigSpan := by
   have h := Submodule.mul_mem_mul hf hg
   rw [trigSpan, Submodule.span_mul_span] at h
@@ -83,16 +83,16 @@ theorem mul_mem_trigSpan {f g : C(Cyl, ℂ)} (hf : f ∈ trigSpan) (hg : g ∈ t
   exact ⟨i + j, (trigMono_mul i j).symm⟩
 
 /-- The inclusion `ℝ → ℂ` as a continuous map. -/
-def ofRealCM : C(ℝ, ℂ) := ⟨fun x => (x : ℂ), Complex.continuous_ofReal⟩
+private def ofRealCM : C(ℝ, ℂ) := ⟨fun x => (x : ℂ), Complex.continuous_ofReal⟩
 
 /-- The real part as a continuous map. -/
-def reCM : C(ℂ, ℝ) := ⟨Complex.re, Complex.continuous_re⟩
+private def reCM : C(ℂ, ℝ) := ⟨Complex.re, Complex.continuous_re⟩
 
 /-- The imaginary part as a continuous map. -/
-def imCM : C(ℂ, ℝ) := ⟨Complex.im, Complex.continuous_im⟩
+private def imCM : C(ℂ, ℝ) := ⟨Complex.im, Complex.continuous_im⟩
 
 /-- The real functions on the cylinder whose complexification is in `trigSpan`. -/
-def trigAlg : Subalgebra ℝ C(Cyl, ℝ) where
+private def trigAlg : Subalgebra ℝ C(Cyl, ℝ) where
   carrier := {f | ofRealCM.comp f ∈ trigSpan}
   mul_mem' {f g} hf hg := by
     have : ofRealCM.comp (f * g) = ofRealCM.comp f * ofRealCM.comp g := by
@@ -112,7 +112,7 @@ def trigAlg : Subalgebra ℝ C(Cyl, ℝ) where
     exact trigSpan.smul_mem _ (Submodule.subset_span ⟨(0, 0), rfl⟩)
 
 /-- The algebra `trigAlg` separates the points of the cylinder. -/
-theorem trigAlg_separatesPoints : trigAlg.SeparatesPoints := by
+private theorem trigAlg_separatesPoints : trigAlg.SeparatesPoints := by
   have hre : (reCM.comp (trigMono (1, 0))) ∈ trigAlg := by
     have : ofRealCM.comp (reCM.comp (trigMono (1, 0))) =
         (1 / 2 : ℂ) • (trigMono (1, 0) + trigMono (-1, 0)) := by
@@ -151,17 +151,17 @@ theorem trigAlg_separatesPoints : trigAlg.SeparatesPoints := by
   · have h1 : fourier 1 x ≠ fourier 1 x' := by
       rw [fourier_one, fourier_one]
       intro h
-      exact hx (AddCircle.injective_toCircle Perturbation.period_pos.ne' (Subtype.ext h))
+      exact hx (AddCircle.injective_toCircle period_pos.ne' (Subtype.ext h))
     by_cases hre' : (fourier 1 x).re = (fourier 1 x').re
     · have him' : (fourier 1 x).im ≠ (fourier 1 x').im := fun h => h1 (Complex.ext hre' h)
       exact ⟨_, ⟨_, him, rfl⟩, by simpa [trigMono_apply, imCM] using him'⟩
     · exact ⟨_, ⟨_, hre, rfl⟩, by simpa [trigMono_apply, reCM] using hre'⟩
 
 /-- The function `(t, s) ↦ e^{ikt} s^j` on `ℝ × ℝ`, for `i = (k, j) ∈ ℤ × ℕ`. -/
-def trig (i : ℤ × ℕ) (t s : ℝ) : ℂ := Complex.exp (i.1 * t * Complex.I) * (s : ℂ) ^ i.2
+private def trig (i : ℤ × ℕ) (t s : ℝ) : ℂ := Complex.exp (i.1 * t * Complex.I) * (s : ℂ) ^ i.2
 
 /-- On the image of `ℝ × [0, 1]`, `trigMono i` is given by `trig i`. -/
-theorem trigMono_coe (i : ℤ × ℕ) (t : ℝ) (s : Icc (0 : ℝ) 1) :
+private theorem trigMono_coe (i : ℤ × ℕ) (t : ℝ) (s : Icc (0 : ℝ) 1) :
     trigMono i ((t : AddCircle period), s) = trig i t s := by
   rw [trigMono_apply, trig, fourier_coe_apply]
   congr 2
@@ -172,7 +172,7 @@ theorem trigMono_coe (i : ℤ × ℕ) (t : ℝ) (s : Icc (0 : ℝ) 1) :
 /-- **Trigonometric approximation on `ℝ × [0, 1]`.** A function `F` continuous on `ℝ × [0, 1]`
 and `2π`-periodic in its first variable is uniformly approximated there by the real parts of
 finite sums `∑ c_{k,j} e^{ikt} s^j`. -/
-theorem exists_trig_approx {F : ℝ → ℝ → ℝ}
+private theorem exists_trig_approx {F : ℝ → ℝ → ℝ}
     (hF : ContinuousOn (fun p : ℝ × ℝ => F p.1 p.2) (univ ×ˢ Icc 0 1))
     (hper : ∀ s ∈ Icc (0 : ℝ) 1, Function.Periodic (fun t => F t s) period) {ε : ℝ}
     (hε : 0 < ε) : ∃ (S : Finset (ℤ × ℕ)) (c : ℤ × ℕ → ℂ), ∀ t, ∀ s ∈ Icc (0 : ℝ) 1,
@@ -202,7 +202,7 @@ theorem exists_trig_approx {F : ℝ → ℝ → ℝ}
   exact h1
 
 /-- `trig i t s` is `2π`-periodic in `t`. -/
-theorem trig_periodic (i : ℤ × ℕ) (t s : ℝ) : trig i (t + period) s = trig i t s := by
+private theorem trig_periodic (i : ℤ × ℕ) (t s : ℝ) : trig i (t + period) s = trig i t s := by
   simp only [trig]
   congr 1
   rw [show (i.1 : ℂ) * ((t + period : ℝ) : ℂ) * Complex.I =
@@ -210,7 +210,7 @@ theorem trig_periodic (i : ℤ × ℕ) (t s : ℝ) : trig i (t + period) s = tri
     Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
 /-- The `t`-derivative of `trig (k, j) t s` is `i k · trig (k, j) t s`. -/
-theorem hasDerivAt_trig (i : ℤ × ℕ) (t s : ℝ) :
+private theorem hasDerivAt_trig (i : ℤ × ℕ) (t s : ℝ) :
     HasDerivAt (fun t => trig i t s) (i.1 * Complex.I * trig i t s) t := by
   have h1 : HasDerivAt (fun t : ℝ => (i.1 : ℂ) * (t : ℂ) * Complex.I) (i.1 * Complex.I) t := by
     simpa using (((hasDerivAt_id t).ofReal_comp).const_mul (i.1 : ℂ)).mul_const Complex.I
@@ -221,14 +221,14 @@ theorem hasDerivAt_trig (i : ℤ × ℕ) (t s : ℝ) :
   rw [e]; exact this
 
 /-- `trig i` is jointly real-analytic on `ℝ × ℝ`. -/
-theorem contDiff_trig (i : ℤ × ℕ) : ContDiff ℝ ⊤ (fun q : ℝ × ℝ => trig i q.1 q.2) := by
+private theorem contDiff_trig (i : ℤ × ℕ) : ContDiff ℝ ⊤ (fun q : ℝ × ℝ => trig i q.1 q.2) := by
   unfold trig; fun_prop
 
 /-- **`C¹` approximation by analytic periodic functions.** A real function `f t s`, `C¹` and
 `2π`-periodic in `t` for `s ∈ [0, 1]`, with `f` and `∂ₜf` continuous on `ℝ × [0, 1]`, is
 approximated there within `ε` in value and `t`-derivative by a jointly analytic function `p`
 on `ℝ × ℝ` that is `2π`-periodic in `t` and has `t`-derivative `p'`. -/
-theorem exists_c1_approx {f : ℝ → ℝ → ℝ}
+private theorem exists_c1_approx {f : ℝ → ℝ → ℝ}
     (hdiff : ∀ s ∈ Icc (0 : ℝ) 1, Differentiable ℝ (fun t => f t s))
     (hcont : ContinuousOn (fun p : ℝ × ℝ => f p.1 p.2) (univ ×ˢ Icc 0 1))
     (hdcont : ContinuousOn (fun p : ℝ × ℝ => deriv (fun t => f t p.2) p.1) (univ ×ˢ Icc 0 1))
@@ -240,13 +240,13 @@ theorem exists_c1_approx {f : ℝ → ℝ → ℝ}
       ∀ s ∈ Icc (0 : ℝ) 1, ∀ t,
         |p t s - f t s| < ε ∧ |p' t s - deriv (fun t => f t s) t| < ε := by
   classical
-  have hP := Perturbation.period_pos
+  have hP := period_pos
   set ε₁ := ε / (2 + 2 * period) with hε₁
   have hε₁0 : 0 < ε₁ := by positivity
   have hε₁e : ε₁ * (2 + 2 * period) = ε := by rw [hε₁]; field_simp
   have hdper : ∀ s ∈ Icc (0 : ℝ) 1,
       Function.Periodic (fun t => deriv (fun t => f t s) t) period :=
-    fun s hs => Perturbation.deriv_periodic_of_periodic (hper s hs)
+    fun s hs => (hper s hs).deriv
   obtain ⟨S, c, hc⟩ := exists_trig_approx hdcont hdper hε₁0
   set S₀ := S.filter (fun i => i.1 ≠ 0)
   set S₁ := S.filter (fun i => ¬ i.1 ≠ 0)
@@ -330,7 +330,7 @@ theorem exists_c1_approx {f : ℝ → ℝ → ℝ}
 /-- **`C¹` approximation of a `C¹` isotopy.** A `C¹` isotopy of closed curves `H` is
 approximated on `ℝ × [0, 1]` within `ε` in value and `t`-derivative by a jointly analytic map
 `P` on `ℝ × ℝ`, `2π`-periodic in `t`, with `t`-derivative `P'`. -/
-theorem exists_c1_approx_isotopy {H : ℝ → ℝ → Space} (hH : IsC1KnotIsotopy H) {ε : ℝ}
+private theorem exists_c1_approx_isotopy {H : ℝ → ℝ → Space} (hH : IsC1KnotIsotopy H) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ P P' : ℝ → ℝ → Space, ContDiff ℝ ⊤ (fun q : ℝ × ℝ => P q.1 q.2) ∧
       (∀ t s, HasDerivAt (fun t => P t s) (P' t s) t) ∧
@@ -381,7 +381,7 @@ theorem exists_c1_approx_isotopy {H : ℝ → ℝ → Space} (hH : IsC1KnotIsoto
       ⟨hbound _ _ fun i => (hp4 i s hs t).1, hbound _ _ fun i => (hp4 i s hs t).2⟩⟩
 
 /-- The standard circle is real-analytic. -/
-theorem contDiff_standardCircle : ContDiff ℝ ⊤ standardCircle := by
+private theorem contDiff_standardCircle : ContDiff ℝ ⊤ standardCircle := by
   refine (contDiff_piLp 2).2 fun i => ?_
   fin_cases i
   · simpa [standardCircle] using Real.contDiff_cos
@@ -389,7 +389,7 @@ theorem contDiff_standardCircle : ContDiff ℝ ⊤ standardCircle := by
   · simpa [standardCircle] using contDiff_const
 
 /-- The standard circle is `2π`-periodic. -/
-theorem standardCircle_periodic : Function.Periodic standardCircle period := fun t => by
+private theorem standardCircle_periodic : Function.Periodic standardCircle period := fun t => by
   simp [standardCircle, period]
 
 end Analytic

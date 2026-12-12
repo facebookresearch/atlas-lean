@@ -62,17 +62,8 @@ private theorem knot_analyticAt_deriv (hr : IsSmoothKnot r) (t : ℝ) :
     AnalyticAt ℝ (deriv r) t :=
   hr.smooth.contDiffAt.analyticAt.deriv
 
-private theorem knot_periodic_deriv (hr : IsSmoothKnot r) :
-    Function.Periodic (deriv r) period := by
-  intro t
-  have h : (fun s ↦ r (s + period)) = r := funext hr.periodic
-  rw [← deriv_comp_add_const, h]
-
 private theorem knot_deriv_ne_zero (hr : IsSmoothKnot r) (t : ℝ) : deriv r t ≠ 0 :=
   hr.regular t
-
-private theorem period_pos : 0 < period := by
-  unfold period; positivity
 
 end Regularity
 
@@ -138,12 +129,6 @@ private theorem drops_eq_card {r : ℝ → Space} (hr : IsSmoothKnot r) (N : ℕ
   simp only [indicator_apply, Pi.one_apply, mem_lune_unitTangent_iff hr]
   rw [Finset.sum_boole]
 
-private theorem hasDerivAt_height {r : ℝ → Space} (hr : IsSmoothKnot r) (v : Space) (t : ℝ) :
-    HasDerivAt (height r v) (inner ℝ v (deriv r t)) t := by
-  have h := ((innerSL ℝ v).hasFDerivAt (x := r t)).comp_hasDerivAt t
-    (knot_differentiable hr t).hasDerivAt
-  exact h
-
 private theorem deriv_height {r : ℝ → Space} (hr : IsSmoothKnot r) (v : Space) :
     deriv (height r v) = fun t ↦ inner ℝ v (deriv r t) :=
   funext fun t ↦ (hasDerivAt_height hr v t).deriv
@@ -183,7 +168,7 @@ private theorem maxCount_le_liminf_drops {r : ℝ → Space} (hr : IsSmoothKnot 
     intro F hF
     refine le_liminf_of_le (by isBoundedDefault) ?_
     have hev := eventually_card_le_card_drops (g := fun t ↦ inner ℝ (v : Space) (deriv r t))
-      period_pos (fun t ↦ by simp only [knot_periodic_deriv hr t]) F
+      period_pos (fun t ↦ by simp only [hr.periodic.deriv t]) F
       (fun a ha ↦ (hF ha).1)
       (fun a ha ↦ exists_window_of_isStrictLocalMaxAt hr _ (hF ha).2)
     filter_upwards [hev] with N hN

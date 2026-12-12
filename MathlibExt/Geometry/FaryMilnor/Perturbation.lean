@@ -27,23 +27,6 @@ open MathlibExt.Geometry.FaryMilnorWanted.Geometry.FaryMilnorProblem
 
 namespace MathlibExt.Geometry.FaryMilnor
 
-namespace Perturbation
-
-/-- The period `2π` of a parametrised knot is positive. -/
-theorem period_pos : 0 < period := by
-  unfold period; positivity
-
-/-- The derivative of a `2π`-periodic function is `2π`-periodic. -/
-theorem deriv_periodic_of_periodic {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {f : ℝ → F} (hf : Function.Periodic f period) :
-    Function.Periodic (deriv f) period := by
-  intro t
-  rw [← deriv_comp_add_const, show (fun x => f (x + period)) = f from funext hf]
-
-end Perturbation
-
-open Perturbation
-
 /-- A lower bound on the speed of a `C¹` isotopy of closed curves. -/
 private lemma exists_speed_lower_bound {H : ℝ → ℝ → Space} (hH : IsC1KnotIsotopy H) :
     ∃ m > 0, ∀ s ∈ Icc (0 : ℝ) 1, ∀ t, m ≤ ‖deriv (fun t => H t s) t‖ := by
@@ -55,7 +38,7 @@ private lemma exists_speed_lower_bound {H : ℝ → ℝ → Space} (hH : IsC1Kno
     norm_pos_iff.mpr (hH.regular p.2 hp.2 p.1)
   refine ⟨m, hm0, fun s hs t => ?_⟩
   obtain ⟨y, hy, hyt⟩ :=
-    (deriv_periodic_of_periodic (hH.periodic s hs)).exists_mem_Ico₀ period_pos t
+    (hH.periodic s hs).deriv.exists_mem_Ico₀ period_pos t
   rw [hyt]
   exact hm (y, s) ⟨Ico_subset_Icc_self hy, hs⟩
 
@@ -74,7 +57,7 @@ private lemma exists_deriv_uniform {H : ℝ → ℝ → Space} (hH : IsC1KnotIso
   have hle1 : min η₀ period / 2 < η₀ := by linarith [min_le_left η₀ period]
   have hle2 : min η₀ period / 2 ≤ period / 2 := by linarith [min_le_right η₀ period]
   set n := toIcoDiv hp 0 t
-  have hper := deriv_periodic_of_periodic (hH.periodic s hs)
+  have hper := (hH.periodic s hs).deriv
   have hy : t - n • period ∈ Ico 0 (0 + period) := toIcoMod_mem_Ico hp 0 t
   rw [← hper.sub_zsmul_eq n (x := τ), ← hper.sub_zsmul_eq n (x := t)]
   have habs : |(τ - n • period) - (t - n • period)| = |τ - t| := by ring_nf

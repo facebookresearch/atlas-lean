@@ -30,26 +30,26 @@ open MathlibExt.Geometry.FaryMilnorWanted.Geometry.FaryMilnorProblem
 namespace MathlibExt.Geometry.FaryMilnor.NormalForm
 
 /-- The real-linear map `ℂ → ℝ³`, `z ↦ re z • f₁ + im z • f₂`. -/
-def planeMap (f₁ f₂ : Space) : ℂ →L[ℝ] Space :=
+private def planeMap (f₁ f₂ : Space) : ℂ →L[ℝ] Space :=
   Complex.reCLM.smulRight f₁ + Complex.imCLM.smulRight f₂
 
 /-- `planeMap f₁ f₂ z = re z • f₁ + im z • f₂`. -/
-theorem planeMap_apply (f₁ f₂ : Space) (z : ℂ) :
+private theorem planeMap_apply (f₁ f₂ : Space) (z : ℂ) :
     planeMap f₁ f₂ z = z.re • f₁ + z.im • f₂ := by
   simp [planeMap]
 
 /-- The real-linear map `ℝ³ → ℂ`, `v ↦ ⟪f₁, v⟫ + ⟪f₂, v⟫ i`. -/
-def planeCoord (f₁ f₂ : Space) : Space →L[ℝ] ℂ :=
+private def planeCoord (f₁ f₂ : Space) : Space →L[ℝ] ℂ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v => ⟨inner ℝ f₁ v, inner ℝ f₂ v⟩
       map_add' := fun v w => by apply Complex.ext <;> simp [inner_add_right]
       map_smul' := fun r v => by apply Complex.ext <;> simp [inner_smul_right] }
 
 /-- The real part of `planeCoord f₁ f₂ v` is `⟪f₁, v⟫`. -/
-theorem planeCoord_re (f₁ f₂ v : Space) : (planeCoord f₁ f₂ v).re = inner ℝ f₁ v := rfl
+private theorem planeCoord_re (f₁ f₂ v : Space) : (planeCoord f₁ f₂ v).re = inner ℝ f₁ v := rfl
 
 /-- The imaginary part of `planeCoord f₁ f₂ v` is `⟪f₂, v⟫`. -/
-theorem planeCoord_im (f₁ f₂ v : Space) : (planeCoord f₁ f₂ v).im = inner ℝ f₂ v := rfl
+private theorem planeCoord_im (f₁ f₂ v : Space) : (planeCoord f₁ f₂ v).im = inner ℝ f₂ v := rfl
 
 /-- A unit vector `e` and a unit vector `f ⊥ e` extend to an orthonormal basis `e, f, g` of `ℝ³`,
 so every `v ⊥ e` is `⟪f, v⟫ • f + ⟪g, v⟫ • g`. -/

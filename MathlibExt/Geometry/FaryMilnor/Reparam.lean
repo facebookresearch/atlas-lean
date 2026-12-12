@@ -39,8 +39,6 @@ namespace MathlibExt.Geometry.FaryMilnor
 
 namespace Reparam
 
-private lemma period_pos : 0 < period := by unfold period; positivity
-
 private lemma one_sub_add_mul_pos {s a : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ha : 0 < a) :
     0 < 1 - s + s * a := by
   rcases eq_or_lt_of_le hs.1 with rfl | hs0
@@ -52,7 +50,8 @@ private lemma contDiff_height {r : ℝ → Space} {n : WithTop ℕ∞} (hr : Con
     (e : Space) : ContDiff ℝ n (height r e) :=
   contDiff_const.inner ℝ hr
 
-private lemma hasDerivAt_height {r : ℝ → Space} {r' : Space} {t : ℝ} (hr : HasDerivAt r r' t)
+private lemma hasDerivAt_height_of_hasDerivAt {r : ℝ → Space} {r' : Space} {t : ℝ}
+    (hr : HasDerivAt r r' t)
     (e : Space) : HasDerivAt (height r e) (inner ℝ e r') t := by
   have := (hasDerivAt_const t e).inner ℝ hr
   simp only [inner_zero_left, add_zero] at this
@@ -132,7 +131,7 @@ private lemma heightFamily {r : ℝ → Space} {e : Space} (he : ‖e‖ = 1) (h
   have hder : ∀ s t, deriv (fun t => r t + (s * (c * height r e t + d - height r e t)) • e) t =
       deriv r t + (s * (c * inner ℝ e (deriv r t) - inner ℝ e (deriv r t))) • e := by
     intro s t
-    have hht := hasDerivAt_height (hrd t).hasDerivAt e
+    have hht := hasDerivAt_height_of_hasDerivAt (hrd t).hasDerivAt e
     have := (hrd t).hasDerivAt.add
       (((((hht.const_mul c).add_const d).sub hht).const_mul s).smul_const e)
     refine this.deriv.trans ?_

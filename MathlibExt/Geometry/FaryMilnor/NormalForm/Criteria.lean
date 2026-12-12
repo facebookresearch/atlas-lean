@@ -34,11 +34,6 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-! ### Periodicity and parity -/
 
-/-- The period `2π` is positive. -/
-theorem period_pos : 0 < period := by
-  unfold period
-  positivity
-
 /-- A vector equal to its negative is zero. -/
 theorem eq_zero_of_eq_neg {v : F} (h : v = -v) : v = 0 := by
   have h2 : (2 : ℝ) • v = 0 := by
@@ -48,13 +43,14 @@ theorem eq_zero_of_eq_neg {v : F} (h : v = -v) : v = 0 := by
   exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
 
 /-- If `sin t = 0`, then `-t` differs from `t` by an integer multiple of the period. -/
-theorem exists_int_neg_eq_of_sin_eq_zero {t : ℝ} (h : Real.sin t = 0) :
+private theorem exists_int_neg_eq_of_sin_eq_zero {t : ℝ} (h : Real.sin t = 0) :
     ∃ k : ℤ, -t = t + k * period := by
   obtain ⟨n, rfl⟩ := Real.sin_eq_zero_iff.1 h
   exact ⟨-n, by simp only [period, Int.cast_neg]; ring⟩
 
 /-- A `2π`-periodic function takes the same value at `t` and `-t` when `sin t = 0`. -/
-theorem periodic_eq_neg_of_sin_eq_zero {α : Type*} {f : ℝ → α} (hf : Periodic f period) {t : ℝ}
+private theorem periodic_eq_neg_of_sin_eq_zero {α : Type*} {f : ℝ → α} (hf : Periodic f period)
+    {t : ℝ}
     (h : Real.sin t = 0) : f (-t) = f t := by
   obtain ⟨k, hk⟩ := exists_int_neg_eq_of_sin_eq_zero h
   rw [hk]
@@ -66,12 +62,6 @@ theorem eq_zero_of_odd_of_periodic {f : ℝ → F} (hodd : ∀ t, f (-t) = -f t)
   have h1 := periodic_eq_neg_of_sin_eq_zero hf h
   rw [hodd] at h1
   exact eq_zero_of_eq_neg h1.symm
-
-/-- The derivative of a `2π`-periodic function is `2π`-periodic. -/
-theorem periodic_deriv {f : ℝ → F} (hf : Periodic f period) : Periodic (deriv f) period := by
-  intro t
-  have h : (fun x => f (x + period)) = f := funext hf
-  rw [← deriv_comp_add_const, h]
 
 /-- The derivative of an even function is odd. -/
 theorem deriv_neg_of_even {f : ℝ → F} (heven : ∀ t, f (-t) = f t) (t : ℝ) :
@@ -93,7 +83,7 @@ theorem deriv_neg_of_odd {f : ℝ → F} (hodd : ∀ t, f (-t) = -f t) (t : ℝ)
 theorem deriv_eq_zero_of_even_of_periodic {f : ℝ → F} (heven : ∀ t, f (-t) = f t)
     (hf : Periodic f period) {t : ℝ} (h : Real.sin t = 0) : deriv f t = 0 := by
   have h1 := deriv_neg_of_even heven t
-  rw [periodic_eq_neg_of_sin_eq_zero (periodic_deriv hf) h] at h1
+  rw [periodic_eq_neg_of_sin_eq_zero hf.deriv h] at h1
   exact eq_zero_of_eq_neg h1
 
 /-- `cos t ≠ 0` where `sin t = 0`. -/
@@ -104,7 +94,7 @@ theorem cos_ne_zero_of_sin_eq_zero {t : ℝ} (h : Real.sin t = 0) : Real.cos t �
   norm_num at this
 
 /-- The only zeros of `sin` in `[0, 2π)` are `0` and `π`. -/
-theorem eq_zero_or_eq_pi_of_sin_eq_zero {x : ℝ} (hx : x ∈ Ico 0 period)
+private theorem eq_zero_or_eq_pi_of_sin_eq_zero {x : ℝ} (hx : x ∈ Ico 0 period)
     (h : Real.sin x = 0) : x = 0 ∨ x = π := by
   obtain ⟨n, rfl⟩ := Real.sin_eq_zero_iff.1 h
   simp only [period, mem_Ico] at hx
@@ -119,13 +109,6 @@ theorem eq_zero_or_eq_pi_of_sin_eq_zero {x : ℝ} (hx : x ∈ Ico 0 period)
   have h0' : (0 : ℤ) ≤ n := by exact_mod_cast h0
   have h2' : n < 2 := by exact_mod_cast h2
   interval_cases n <;> simp
-
-/-- Two points of `[0, 2π)` that differ by an integer multiple of the period are equal. -/
-theorem eq_of_mem_Ico_of_eq_add {x y : ℝ} (hx : x ∈ Ico 0 period) (hy : y ∈ Ico 0 period)
-    (k : ℤ) (h : y = x + k * period) : y = x := by
-  have e1 : toIcoMod period_pos 0 y = y := (toIcoMod_eq_self period_pos).2 (by simpa using hy)
-  have e2 : toIcoMod period_pos 0 x = x := (toIcoMod_eq_self period_pos).2 (by simpa using hx)
-  rw [← e1, ← e2, h, ← zsmul_eq_mul, toIcoMod_add_zsmul]
 
 /-- For a `2π`-periodic map injective on `[0, 2π)`, two times with the same value differ by an
 integer multiple of the period. -/
@@ -145,7 +128,7 @@ theorem exists_int_of_injOn {α : Type*} {r : ℝ → α} (hp : Periodic r perio
 
 /-- A curve `cos t • a + g t` with `a ≠ 0`, `g t ⊥ a`, `g` `2π`-periodic and `g t ≠ g (-t)`
 whenever `sin t ≠ 0` is injective on `[0, 2π)`. -/
-theorem injOn_cos_smul_add {a : Space} (ha : a ≠ 0) {g : ℝ → Space}
+private theorem injOn_cos_smul_add {a : Space} (ha : a ≠ 0) {g : ℝ → Space}
     (horth : ∀ t, inner ℝ a (g t) = 0) (hper : Periodic g period)
     (hodd : ∀ t, Real.sin t ≠ 0 → g t ≠ g (-t)) :
     InjOn (fun t => Real.cos t • a + g t) (Ico 0 period) := by
@@ -185,7 +168,7 @@ theorem inner_deriv_eq_zero {a : Space} {g : ℝ → Space} (hg : Differentiable
   simpa using h1.unique (hasDerivAt_const t 0)
 
 /-- The derivative of `cos t • a + g t`. -/
-theorem deriv_cos_smul_add {a : F} {g : ℝ → F} {t : ℝ} (hg : DifferentiableAt ℝ g t) :
+private theorem deriv_cos_smul_add {a : F} {g : ℝ → F} {t : ℝ} (hg : DifferentiableAt ℝ g t) :
     deriv (fun t => Real.cos t • a + g t) t = -Real.sin t • a + deriv g t :=
   (((Real.hasDerivAt_cos t).smul_const a).add hg.hasDerivAt).deriv
 
@@ -196,7 +179,7 @@ theorem deriv_sin_smul {v : ℝ → F} {t : ℝ} (hv : DifferentiableAt ℝ v t)
 
 /-- A curve `cos t • a + g t` with `a ≠ 0`, `g` differentiable, `g t ⊥ a` and `g' t ≠ 0` whenever
 `sin t = 0` is regular. -/
-theorem deriv_cos_smul_add_ne_zero {a : Space} (ha : a ≠ 0) {g : ℝ → Space}
+private theorem deriv_cos_smul_add_ne_zero {a : Space} (ha : a ≠ 0) {g : ℝ → Space}
     (hg : Differentiable ℝ g) (horth : ∀ t, inner ℝ a (g t) = 0)
     (hreg : ∀ t, Real.sin t = 0 → deriv g t ≠ 0) (t : ℝ) :
     deriv (fun t => Real.cos t • a + g t) t ≠ 0 := by
@@ -215,7 +198,8 @@ theorem deriv_cos_smul_add_ne_zero {a : Space} (ha : a ≠ 0) {g : ℝ → Space
 
 /-- The partial derivative in the first variable of a jointly `C¹` map of two real variables is
 continuous. -/
-theorem continuous_deriv_fst {G : ℝ → ℝ → F} (hG : ContDiff ℝ 1 fun p : ℝ × ℝ => G p.1 p.2) :
+private theorem continuous_deriv_fst {G : ℝ → ℝ → F}
+    (hG : ContDiff ℝ 1 fun p : ℝ × ℝ => G p.1 p.2) :
     Continuous fun p : ℝ × ℝ => deriv (fun t => G t p.2) p.1 := by
   have key : ∀ p : ℝ × ℝ, deriv (fun t => G t p.2) p.1 =
       fderiv ℝ (fun p : ℝ × ℝ => G p.1 p.2) p (1, 0) := by
@@ -231,7 +215,7 @@ theorem continuous_deriv_fst {G : ℝ → ℝ → F} (hG : ContDiff ℝ 1 fun p 
 
 /-- A jointly `C¹` family of `2π`-periodic regular curves injective on `[0, 2π)` is a `C¹` isotopy
 of closed curves. -/
-theorem isC1KnotIsotopy_of_contDiff {H : ℝ → ℝ → Space}
+private theorem isC1KnotIsotopy_of_contDiff {H : ℝ → ℝ → Space}
     (hC : ContDiff ℝ 1 fun p : ℝ × ℝ => H p.1 p.2)
     (hper : ∀ s ∈ Icc (0 : ℝ) 1, Periodic (fun t => H t s) period)
     (hreg : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t, deriv (fun t => H t s) t ≠ 0)
@@ -277,7 +261,8 @@ theorem c1Isotopic_of_cos_smul_add {a : ℝ → Space} {g : ℝ → ℝ → Spac
 
 /-- **Isotopy of ellipses.** For `C¹` families `a, b` of nonzero orthogonal vectors on `[0, 1]`,
 the ellipses `cos t • a s + sin t • b s` form a `C¹` isotopy. -/
-theorem c1Isotopic_ellipse {a b r₀ r₁ : ℝ → Space} (ha : ContDiff ℝ 1 a) (hb : ContDiff ℝ 1 b)
+private theorem c1Isotopic_ellipse {a b r₀ r₁ : ℝ → Space} (ha : ContDiff ℝ 1 a)
+    (hb : ContDiff ℝ 1 b)
     (ha0 : ∀ s ∈ Icc (0 : ℝ) 1, a s ≠ 0) (hb0 : ∀ s ∈ Icc (0 : ℝ) 1, b s ≠ 0)
     (hab : ∀ s ∈ Icc (0 : ℝ) 1, inner ℝ (a s) (b s) = 0)
     (h₀ : ∀ t, Real.cos t • a 0 + Real.sin t • b 0 = r₀ t)
@@ -300,7 +285,7 @@ theorem c1Isotopic_ellipse {a b r₀ r₁ : ℝ → Space} (ha : ContDiff ℝ 1 
     simp [ht, cos_ne_zero_of_sin_eq_zero ht, hb0 s hs]
 
 /-- A segment between two unit vectors that are not antipodal avoids `0`. -/
-theorem segment_ne_zero {u v : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : u ≠ -v) (s : ℝ) :
+private theorem segment_ne_zero {u v : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : u ≠ -v) (s : ℝ) :
     (1 - s) • u + s • v ≠ 0 := by
   intro h
   have h1 : (1 - s) • u = -(s • v) := eq_neg_of_add_eq_zero_left h
@@ -318,7 +303,7 @@ theorem segment_ne_zero {u v : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv
 
 /-- Moving the first axis of an ellipse with orthogonal axes along a segment of unit vectors
 orthogonal to the second axis is a `C¹` isotopy. -/
-theorem c1Isotopic_moveFst {u v b : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : u ≠ -v)
+private theorem c1Isotopic_moveFst {u v b : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : u ≠ -v)
     (hb : b ≠ 0) (hub : inner ℝ u b = 0) (hvb : inner ℝ v b = 0) :
     C1Isotopic (fun t => Real.cos t • u + Real.sin t • b)
       (fun t => Real.cos t • v + Real.sin t • b) :=
@@ -329,7 +314,7 @@ theorem c1Isotopic_moveFst {u v b : Space} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
 
 /-- Moving the second axis of an ellipse with orthogonal axes along a segment of unit vectors
 orthogonal to the first axis is a `C¹` isotopy. -/
-theorem c1Isotopic_moveSnd {a u v : Space} (ha : a ≠ 0) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
+private theorem c1Isotopic_moveSnd {a u v : Space} (ha : a ≠ 0) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
     (huv : u ≠ -v) (hau : inner ℝ a u = 0) (hav : inner ℝ a v = 0) :
     C1Isotopic (fun t => Real.cos t • a + Real.sin t • u)
       (fun t => Real.cos t • a + Real.sin t • v) :=
@@ -341,40 +326,21 @@ theorem c1Isotopic_moveSnd {a u v : Space} (ha : a ≠ 0) (hu : ‖u‖ = 1) (hv
 /-! ### The standard circle -/
 
 /-- The `i`-th standard basis vector of `ℝ³`. -/
-abbrev stdVec (i : Fin 3) : Space := EuclideanSpace.single i 1
+private abbrev stdVec (i : Fin 3) : Space := EuclideanSpace.single i 1
 
 /-- The standard basis vectors of `ℝ³` are unit vectors. -/
-theorem norm_stdVec (i : Fin 3) : ‖stdVec i‖ = 1 := by simp
+private theorem norm_stdVec (i : Fin 3) : ‖stdVec i‖ = 1 := by simp
 
 /-- The inner product of two standard basis vectors of `ℝ³`. -/
-theorem inner_stdVec (i j : Fin 3) : inner ℝ (stdVec i) (stdVec j) = if i = j then 1 else 0 := by
+private theorem inner_stdVec (i j : Fin 3) : inner ℝ (stdVec i)
+    (stdVec j) = if i = j then 1 else 0 := by
   simp [EuclideanSpace.inner_single_left, PiLp.single_apply]
 
 /-- The standard circle is `cos t • e₀ + sin t • e₁`. -/
-theorem standardCircle_eq (t : ℝ) :
+private theorem standardCircle_eq (t : ℝ) :
     standardCircle t = Real.cos t • stdVec 0 + Real.sin t • stdVec 1 := by
   ext i
   fin_cases i <;> simp [standardCircle]
-
-/-- Two vectors of `ℝ³` have a common orthogonal unit vector. -/
-theorem exists_unit_orthogonal (x y : Space) :
-    ∃ w : Space, ‖w‖ = 1 ∧ inner ℝ x w = 0 ∧ inner ℝ y w = 0 := by
-  set K := Submodule.span ℝ (Set.range ![x, y])
-  have hK : Kᗮ ≠ ⊥ := by
-    intro hbot
-    have htop : K = ⊤ := Submodule.orthogonal_eq_bot_iff.1 hbot
-    have h1 : Module.finrank ℝ K ≤ 2 := by
-      have := finrank_range_le_card (R := ℝ) ![x, y]
-      rw [Fintype.card_fin] at this
-      exact this
-    rw [htop, finrank_top, finrank_euclideanSpace_fin] at h1
-    norm_num at h1
-  obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK
-  refine ⟨(‖w‖⁻¹ : ℝ) • w, norm_smul_inv_norm hw0, ?_, ?_⟩
-  · rw [inner_smul_right, Submodule.inner_right_of_mem_orthogonal
-      (Submodule.subset_span (by simp : x ∈ Set.range ![x, y])) hw, mul_zero]
-  · rw [inner_smul_right, Submodule.inner_right_of_mem_orthogonal
-      (Submodule.subset_span (by simp : y ∈ Set.range ![x, y])) hw, mul_zero]
 
 /-- **From a circle to the standard circle.** For every unit vector `e` of `ℝ³` there is a unit
 vector `f ⊥ e` such that the circle `cos t • (-e) + sin t • f` is `C¹`-isotopic to the standard
@@ -409,7 +375,9 @@ theorem exists_c1Isotopic_standardCircle {e : Space} (he : ‖e‖ = 1) :
       (hinn 2 1 (by decide)) (hinn 0 1 (by decide))
     rw [← hstd]
     exact h1.trans h2
-  · obtain ⟨w, hw1, hew, h0w⟩ := exists_unit_orthogonal e (stdVec 0)
+  · obtain ⟨w, hw1, hwe, hw0⟩ := exists_unit_orthogonal e (stdVec 0)
+    have hew : inner ℝ e w = 0 := by rw [real_inner_comm]; exact hwe
+    have h0w : inner ℝ (stdVec 0) w = 0 := by rw [real_inner_comm]; exact hw0
     set f : Space := if w = -stdVec 1 then stdVec 1 else w with hf
     have hf1 : ‖f‖ = 1 := by rw [hf]; split_ifs <;> simp [hw1]
     have hef : inner ℝ e f = 0 := by

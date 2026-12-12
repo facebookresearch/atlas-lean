@@ -48,7 +48,7 @@ theorem norm_unitTangent {r : ℝ → Space} {t : ℝ} (h : deriv r t ≠ 0) :
 
 /-- **Lagrange's identity.** For vectors `u, w` of `ℝ³`,
 `‖u × w‖² = ‖u‖² ‖w‖² - ⟪u, w⟫²`. -/
-theorem norm_crossProduct_sq (u w : Space) :
+private theorem norm_crossProduct_sq (u w : Space) :
     ‖toLp 2 (crossProduct (ofLp u) (ofLp w))‖ ^ 2 = ‖u‖ ^ 2 * ‖w‖ ^ 2 - inner ℝ u w ^ 2 := by
   simp only [EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs, Fin.sum_univ_three,
     EuclideanSpace.inner_eq_star_dotProduct, dotProduct, cross_apply, star_trivial]

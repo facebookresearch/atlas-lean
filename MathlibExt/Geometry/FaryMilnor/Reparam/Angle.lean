@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib
+public import MathlibExt.Analysis.SpecialFunctions.Elliptic.ArgumentPrincipleSteps
 
 /-!
 # Angle reparametrization of a Morse unimodal periodic function
@@ -43,7 +44,7 @@ namespace MathlibExt.Geometry.FaryMilnor.Reparam
 
 /-- **Smoothness of the slope function.** If `f : ℝ → ℝ` is smooth, then so is its slope function
 `dslope f a`, equal to `(f t - f a) / (t - a)` for `t ≠ a` and to `f' a` at `a`. -/
-theorem contDiff_dslope {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (a : ℝ) :
+private theorem contDiff_dslope {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (a : ℝ) :
     ContDiff ℝ ∞ (dslope f a) := by
   have hd : ContDiff ℝ ∞ (deriv f) := (contDiff_infty_iff_deriv.1 hf).2
   have key : dslope f a = fun t => ∫ s in Ioc (0 : ℝ) 1, deriv f (a + s * (t - a)) := by
@@ -68,7 +69,7 @@ theorem contDiff_dslope {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (a : ℝ) :
 
 /-- **Hadamard factorization at a double zero.** A smooth function `k : ℝ → ℝ` with `k a = 0` and
 `k' a = 0` factors as `k t = (t - a) ^ 2 * g t` with `g` smooth and `k'' a = 2 * g a`. -/
-theorem exists_eq_sq_mul {k : ℝ → ℝ} (hk : ContDiff ℝ ∞ k) {a : ℝ} (h0 : k a = 0)
+private theorem exists_eq_sq_mul {k : ℝ → ℝ} (hk : ContDiff ℝ ∞ k) {a : ℝ} (h0 : k a = 0)
     (h1 : deriv k a = 0) :
     ∃ g : ℝ → ℝ, ContDiff ℝ ∞ g ∧ (∀ t, k t = (t - a) ^ 2 * g t) ∧
       deriv (deriv k) a = 2 * g a := by
@@ -100,13 +101,6 @@ theorem exists_eq_sq_mul {k : ℝ → ℝ} (hk : ContDiff ℝ ∞ k) {a : ℝ} (
       ((((hasDerivAt_id' a).sub_const a).pow 2).mul (hg'd a).hasDerivAt)
     convert this using 1; simp
   rw [hdk, h.deriv]; ring
-
-private lemma periodic_deriv {g : ℝ → ℝ} {c : ℝ} (hg : Periodic g c) : Periodic (deriv g) c :=
-  fun x => by
-    rw [← deriv_comp_add_const]
-    congr 1
-    funext y
-    exact hg y
 
 private lemma eq_of_hasDerivAt_zero {D : ℝ → ℝ} {a b : ℝ} (hc : ContinuousOn D (Icc a b))
     (hd : ∀ x ∈ Ioo a b, HasDerivAt D 0 x) : ∀ x ∈ Icc a b, D x = D a := by
@@ -160,7 +154,7 @@ def angle (f : ℝ → ℝ) (t₁ t : ℝ) : ℝ :=
 
 /-- Away from the points where `f t ^ 2 = 1`, where `f' t ≠ 0`, the square of the angular speed is
 smooth and positive near `t`. -/
-theorem contDiffAt_angleSpeedSq_of_sq_lt_one {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) {t : ℝ}
+private theorem contDiffAt_angleSpeedSq_of_sq_lt_one {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) {t : ℝ}
     (h1 : f t ^ 2 < 1) (h2 : deriv f t ≠ 0) :
     ContDiffAt ℝ ∞ (angleSpeedSq f) t ∧ 0 < angleSpeedSq f t := by
   have hd : ContDiff ℝ ∞ (deriv f) := (contDiff_infty_iff_deriv.1 hf).2
@@ -175,7 +169,7 @@ theorem contDiffAt_angleSpeedSq_of_sq_lt_one {f : ℝ → ℝ} (hf : ContDiff �
 
 /-- At a point `a` with `f a ^ 2 = 1`, `f' a = 0` and `-(f a * f'' a) > 0`, isolated among the
 points where `f ^ 2 = 1`, the square of the angular speed is smooth and positive near `a`. -/
-theorem contDiffAt_angleSpeedSq_of_sq_eq_one {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) {a : ℝ}
+private theorem contDiffAt_angleSpeedSq_of_sq_eq_one {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) {a : ℝ}
     (h1 : f a ^ 2 = 1) (hd0 : deriv f a = 0) (h2 : 0 < -(f a * deriv (deriv f) a))
     (hne : ∀ᶠ x in 𝓝[≠] a, f x ^ 2 ≠ 1) :
     ContDiffAt ℝ ∞ (angleSpeedSq f) a ∧ 0 < angleSpeedSq f a := by
@@ -301,8 +295,8 @@ private lemma sq_lt_one_right (hf : IsCosLike f t₁ t₂) {t : ℝ} (ht : t ∈
 
 private lemma periodic_angleSpeedSq (hf : IsCosLike f t₁ t₂) : Periodic (angleSpeedSq f) (2 * π) :=
   fun x => by
-    simp only [angleSpeedSq, hf.periodic x, periodic_deriv hf.periodic x,
-      periodic_deriv (periodic_deriv hf.periodic) x]
+    simp only [angleSpeedSq, hf.periodic x, hf.periodic.deriv x,
+      hf.periodic.deriv.deriv x]
 
 private lemma angleSpeedSq_spec_of_mem (hf : IsCosLike f t₁ t₂) {t : ℝ}
     (ht : t ∈ Ico t₁ (t₁ + 2 * π)) :
