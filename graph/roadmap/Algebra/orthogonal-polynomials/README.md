@@ -11,4 +11,5 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Moment generating functions as J-fractions](moment-generating-functions-as-j-fractions/README.md)
 - [Binomial theorem for rising factorials](asc-pochhammer-eval-add.md)
 - [Classical orthogonal polynomial family](classical-orthogonal-polynomial-family.md)
+- [Pairwise resultants of the Fibonacci and Lucas polynomials](fibonacci-and-lucas-polynomial-resultants.md)
 - [Meixner-type characterization of Riordan orthogonal polynomial arrays](riordan-coeff-orth-equiv.md)
