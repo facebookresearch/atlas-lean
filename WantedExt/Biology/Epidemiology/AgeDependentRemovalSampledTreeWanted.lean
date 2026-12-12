@@ -108,13 +108,14 @@ noncomputable def finiteLifetimeLaw (V : Measure ℝ≥0∞) : Measure ℝ :=
   (V.restrict (Ioo 0 ⊤)).map ENNReal.toReal
 
 /-- `W` is the `q`-scale function of the unsampled contour process (Lambert, Alexander and Stadler,
-Section 5, equation (5)): it is nonnegative, nondecreasing and differentiable on `(0,∞)`, satisfies
-`W(0)=1`, and its Laplace transform is `1 / (ψ₁(λ)-q)` for positive `λ` above the inverse root
-`φ(q)`, equivalently for `0 < λ` and `q < ψ₁(λ)`. Continuity on `[0,∞)` fixes the pointwise version
-needed for convolution against lifetime laws with atoms. -/
+Section 5, equation (5)): it is nonnegative and nondecreasing, satisfies `W(0)=1`, and its Laplace
+transform is `1 / (ψ₁(λ)-q)` for positive `λ` above the inverse root `φ(q)`, equivalently for
+`0 < λ` and `q < ψ₁(λ)`. Continuity on `[0,∞)` fixes the pointwise version needed for convolution
+against lifetime laws with atoms. No everywhere-differentiability assumption is made: atoms in
+`V₁` can produce nondifferentiability points of the canonical scale function. -/
 def IsScaleFunction (M : Model) (W : ℝ → ℝ) : Prop :=
   Measurable W ∧ (∀ x < 0, W x = 0) ∧ (∀ x, 0 ≤ W x) ∧ Monotone W ∧ W 0 = 1 ∧
-    ContinuousOn W (Ici 0) ∧ DifferentiableOn ℝ W (Ioi 0) ∧
+    ContinuousOn W (Ici 0) ∧
       ∀ lam, 0 < lam → q M < psi1 M lam →
         IntegrableOn (fun x => Real.exp (-lam * x) * W x) (Ioi 0) ∧
           ∫ x in Ioi 0, Real.exp (-lam * x) * W x = 1 / (psi1 M lam - q M)
@@ -212,6 +213,13 @@ noncomputable def contourPathLaw (M : Model) (P : Measure ContourInput) (n : ℕ
     Measure (SampledPath n) :=
   (P.restrict {ω | (contourSampleTime M ω n).isSome}).map (contourPath M n)
 
+/-- The subprobability law of an epidemic contour having exactly `n+1` sampled tips, with the
+sampling and coalescence times retained. -/
+noncomputable def exactContourPathLaw (M : Model) (P : Measure ContourInput) (n : ℕ) :
+    Measure (SampledPath n) :=
+  (P.restrict {ω | (contourSampleTime M ω n).isSome ∧
+    (contourSampleTime M ω (n + 1)).isNone}).map (contourPath M n)
+
 /-- `C₁⁽q⁾(z) = q ∫₀ᶻ W₁⁽q⁾(z-u) P(V₂ ∈ du)`. -/
 noncomputable def C (M : Model) (W : ℝ → ℝ) (z : ℝ) : ℝ :=
   q M * ∫ u in Ioc 0 z, W (z - u) ∂finiteLifetimeLaw M.V2
@@ -294,6 +302,24 @@ noncomputable def conditionedStep (L : SampledTreeLaw) (M : Model) (W : ℝ → 
     (x : ℝ) : Measure (ℝ × ℝ) :=
   (ENNReal.ofReal (1 - killProb M W x))⁻¹ • L.step x
 
+/-- The finite path law obtained after conditioning the first sample to exist and conditioning each
+of the first `n` transitions on continuation. Its transition kernel is
+`p(x; ·) / (1-k(x))`, the kernel in the remark following Theorem 6.3. -/
+noncomputable def conditionedChainPathLaw (L : SampledTreeLaw) (M : Model) (W : ℝ → ℝ) :
+    (n : ℕ) → Measure (SampledPath n)
+  | 0 => ((ENNReal.ofReal (nonemptyProb M W))⁻¹ • L.first).map
+      fun z => (fun _ => z, fun i => i.elim0)
+  | n + 1 => (conditionedChainPathLaw L M W n).bind fun p =>
+      (conditionedStep L M W (p.1 (Fin.last n))).map fun rs =>
+        (Fin.snoc (α := fun _ => ℝ) p.1 rs.2, Fin.snoc (α := fun _ => ℝ) p.2 rs.1)
+
+/-- The likelihood measure for a fixed sample count: generate the observed number of samples using
+the continuation-conditioned kernel, then weight the last sample by its killing probability. -/
+noncomputable def sampleCountConditionedTreeLaw (L : SampledTreeLaw) (M : Model) (W : ℝ → ℝ)
+    (n : ℕ) : Measure (SampledPath n) :=
+  (conditionedChainPathLaw L M W n).withDensity fun p =>
+    ENNReal.ofReal (killProb M W (p.1 (Fin.last n)))
+
 /-- The transition law written from the density `f`, supported on
 `0 ≤ R < min(x,S)` and `S < t`. -/
 noncomputable def transitionDensityLaw (M : Model) (W : ℝ → ℝ) (x : ℝ) :
@@ -321,16 +347,39 @@ noncomputable def sampleCountConditionedLikelihood (M : Model) (W : ℝ → ℝ)
     ∏ i, transitionDensity M W (z i.castSucc) (y i) (z i.succ) /
       (1 - killProb M W (z i.castSucc))
 
+/-- The valid domain for an oriented tree with `n+1` sampled tips: sampling times lie in `(0,t]`,
+and each intervening coalescence time is nonnegative and precedes both adjacent samples. -/
+def IsValidSampledPath (M : Model) (n : ℕ) (p : SampledPath n) : Prop :=
+  (∀ i, p.1 i ∈ Ioc 0 M.t) ∧
+    ∀ i, 0 ≤ p.2 i ∧ p.2 i < min (p.1 i.castSucc) (p.1 i.succ)
+
+/-- Lebesgue measure on valid oriented sampled-tree paths. -/
+noncomputable def sampledPathVolume (M : Model) (n : ℕ) : Measure (SampledPath n) :=
+  volume.restrict {p | IsValidSampledPath M n p}
+
+/-- The conditional-on-nonempty oriented-tree likelihood `L_S` as a density measure. -/
+noncomputable def sampledTreeDensityLaw (M : Model) (W : ℝ → ℝ) (n : ℕ) :
+    Measure (SampledPath n) :=
+  (sampledPathVolume M n).withDensity fun p =>
+    ENNReal.ofReal (sampledTreeLikelihood M W p.1 p.2)
+
+/-- The sample-count-conditioned likelihood `L_n` as a density measure. -/
+noncomputable def sampleCountConditionedDensityLaw (M : Model) (W : ℝ → ℝ) (n : ℕ) :
+    Measure (SampledPath n) :=
+  (sampledPathVolume M n).withDensity fun p =>
+    ENNReal.ofReal (sampleCountConditionedLikelihood M W p.1 p.2)
+
 /-- **Coalescence and sampling times of the sampled epidemic tree form a killed Markov chain**
 (Lambert, Alexander and Stadler 2013, Theorem 6.3 and Corollary 6.4). Let `P` carry the i.i.d.
 contour events of the age-dependent splitting-tree model. Then the actual times
 `contourSampleTime` and `contourCoalescenceTime` extracted from the reflected, killed jumping
 chronological contour have finite-dimensional laws generated by a sub-Markov sampled-tree law.
 Its first mass is the probability of any sample, its missing transition mass is the killing
-probability, and its tail transitions have the displayed scale-function density. If the finite
-part of `V₂` has a density, the first and transition laws have densities `g` and `f`; hence
-`sampledTreeLikelihood` and `sampleCountConditionedLikelihood` are the source's two oriented-tree
-likelihoods.
+probability, and its tail transitions have the displayed scale-function density. Conditioned on
+continuation, its transition kernel is `conditionedStep`, namely `p(x;·)/(1-k(x))`. If the finite
+part of `V₂` has a density, the exact contour path law divided by the nonempty probability has
+density `sampledTreeLikelihood` (`L_S`), while the path law generated by the continuation-
+conditioned chain and final killing has density `sampleCountConditionedLikelihood` (`L_n`).
 
 Source: Lambert, Alexander and Stadler (2013), Sections 3–6, Theorem 6.3 and Corollary 6.4. -/
 public theorem_wanted exists_sampledTreeLaw (M : Model) (P : Measure ContourInput)
@@ -350,6 +399,13 @@ public theorem_wanted exists_sampledTreeLaw (M : Model) (P : Measure ContourInpu
       ∀ v2 : ℝ → ℝ, Measurable v2 → (∀ z, 0 ≤ v2 z) →
         finiteLifetimeLaw M.V2 = volume.withDensity (fun z => ENNReal.ofReal (v2 z)) →
           L.first = firstDensityLaw M W ∧
-            ∀ x ∈ Ioc 0 M.t, L.step x = transitionDensityLaw M W x
+          (∀ x ∈ Ioc 0 M.t, L.step x = transitionDensityLaw M W x) ∧
+          (0 < nonemptyProb M W →
+            (∀ n, (ENNReal.ofReal (nonemptyProb M W))⁻¹ • exactContourPathLaw M P n =
+              sampledTreeDensityLaw M W n) ∧
+            ((∀ x ∈ Ioc 0 M.t, 0 < 1 - killProb M W x) →
+              (∀ x ∈ Ioc 0 M.t, conditionedStep L M W x univ = 1) ∧
+              ∀ n, sampleCountConditionedTreeLaw L M W n =
+                sampleCountConditionedDensityLaw M W n))
 
 end WantedExt.Biology.Epidemiology.AgeDependentRemovalSampledTreeWanted
