@@ -9,3 +9,4 @@
 - [Spectrum of the operator $x \mapsto f(x)\,y$](spectrum-smul-right.md)
 - [Spectrum of $x \mapsto f(x)\,y$ when $f(y) = 0$](spectrum-smul-right-of-apply-eq-zero.md)
 - [Spectrum of the operator $z \mapsto \langle y, z \rangle\,x$ on a Hilbert space](spectrum-rank-one.md)
+- [An inverse-moment test for atoms created by a rank-one perturbation](embedded-atoms-of-a-rank-one-perturbation.md)
