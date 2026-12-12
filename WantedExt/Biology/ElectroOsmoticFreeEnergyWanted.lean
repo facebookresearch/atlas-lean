@@ -34,14 +34,15 @@ namespace WantedExt.Biology.ElectroOsmoticFreeEnergyWanted
 open MeasureTheory Set
 open WantedExt.Biology.MembraneFreeEnergyWanted
 
-/-- The sum `κ_Γ` of the principal curvatures of the membrane at time `t` and point `x`, computed
-as the divergence `∇ · n` of the unit normal field `g.normal t` of the membrane level function, the
-normal pointing from the intracellular to the extracellular region (so `κ_Γ = 2 / r` on a sphere of
-radius `r`).
+/-- The divergence `∇ · n` at `x` of the normalized gradient `n = ∇L / |∇L|` (`g.normal t`) of
+the membrane level function `L = g.membraneLevel t`; `n` points from where `L < 0` (intracellular)
+to where `L > 0` (extracellular).
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
 its Energetic Structure" (2011), Section 3, after Eq. (3.10) and Eq. (3.18),
-https://doi.org/10.48550/arXiv.1101.5193; the source does not give the divergence formula. -/
+https://doi.org/10.48550/arXiv.1101.5193, for the sum `κ_Γ` of the principal curvatures of the
+membrane, which this divergence stands for on the membrane; the source does not give the divergence
+formula. -/
 noncomputable def curvature (g : Geometry) (t : ℝ) (x : Space) : ℝ :=
   spatialDivergence (g.normal t) x
 
@@ -59,7 +60,8 @@ pressure, fluxes and elastic energy), together with the elementary charge `q = c
 valences `zₖ = valence k`, the dielectric constant `ε = permittivity`, the one-sided extensions
 `φ = potential` of the electrostatic potential (`0` intracellular, `1` extracellular), the membrane
 capacitance per unit area `C_m = capacitance` as a function of the areal stretch, and the areal
-stretch `Q = stretch` of the membrane relative to its reference configuration.
+stretch `Q = stretch` of the membrane relative to a fixed rest configuration, which the membrane
+need not take on the time interval considered.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
 its Energetic Structure" (2011), Section 3, Eqs. (3.1)–(3.4),
@@ -90,7 +92,8 @@ electrochemical potential `μₖ`, the concentration `cₖ`, the velocity `u`, t
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
 its Energetic Structure" (2011), Eqs. (2.4)–(2.5) with Eq. (3.1),
-https://doi.org/10.48550/arXiv.1101.5193. -/
+https://doi.org/10.48550/arXiv.1101.5193. The source takes one diffusion coefficient per ion; here
+it may differ between the two sides. -/
 noncomputable def ElectroModel.soluteFlux (m : ElectroModel g N) (s : Fin 2) (t : ℝ)
     (x : Space) (k : Fin N) : Space :=
   m.concentration s t x k • m.velocity s t x -
@@ -144,7 +147,8 @@ gradient.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
 its Energetic Structure" (2011), Eq. (2.20) (`I_p`), with Eq. (3.1) as Theorem 3.1 directs,
-https://doi.org/10.48550/arXiv.1101.5193. -/
+https://doi.org/10.48550/arXiv.1101.5193. The source takes one diffusion coefficient per ion; here
+it may differ between the two sides. -/
 noncomputable def ElectroModel.bulkDissipationDensity (m : ElectroModel g N) (s : Fin 2) (t : ℝ)
     (x : Space) : ℝ :=
   m.viscosity * velocityGradientSq (m.velocity s t) x +
@@ -223,22 +227,23 @@ noncomputable def ElectroModel.totalFreeEnergy (m : ElectroModel g N) (t : ℝ) 
   m.toModel.totalFreeEnergy t + m.electricEnergy t
 
 /-- Smooth admissible charged fields on `[a, b]`: the regularity of the uncharged framework's
-`SmoothFields` for the shared fields, a positive dielectric constant, a smooth capacitance law on
-positive stretches, a positive smooth stretch on the membrane that relates the surface measures
-(`dm_Γ = Q dm_Γref`, transported by the material parametrization), smooth one-sided extensions of
-the potential, finite integrals of the charged dissipation and energy densities, and continuity of
-the total free energy at the time endpoints.
+`SmoothFields` for the shared fields, a smooth capacitance law on positive stretches, a positive
+smooth stretch on the membrane, smooth one-sided extensions of the potential, finite integrals of
+the charged dissipation and energy densities, and continuity of the total free energy at the time
+endpoints. The stretch relates the surface measures at time `t` and at the reference time `t₀` of
+the material parametrization by `dm_Γ(t) = (Q(t) / Q(t₀)) dm_Γ(t₀)`, transported by that
+parametrization, so that `Q` is measured against a fixed rest configuration (`dm_Γ = Q dm_Γref`),
+which the membrane need not take on `[a, b]`.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
-its Energetic Structure" (2011), Theorem 3.1 ("smooth functions") and Eqs. (2.12) and (3.4) for the
-stretch, https://doi.org/10.48550/arXiv.1101.5193. -/
+its Energetic Structure" (2011), Theorem 3.1 ("smooth functions"), the sentence after Eq. (2.12)
+and Eq. (3.4) for the stretch, https://doi.org/10.48550/arXiv.1101.5193. -/
 structure ElectroSmoothFields (m : ElectroModel g N) (a b : ℝ) : Prop where
   concentrationDomain_open : IsOpen m.concentrationDomain
   entropy_smooth : ContDiffOn ℝ ⊤ m.entropy m.concentrationDomain
   thermalEnergy_pos : 0 < m.thermalEnergy
   viscosity_pos : 0 < m.viscosity
   diffusion_nonneg : ∀ s k, 0 ≤ m.diffusion s k
-  permittivity_pos : 0 < m.permittivity
   capacitance_smooth : ContDiffOn ℝ ⊤ m.capacitance (Ioi 0)
   concentration_admissible : ∀ s t, t ∈ Icc a b → ∀ x ∈ closure (g.region s t),
     m.concentration s t x ∈ m.concentrationDomain ∧ ∀ k, 0 ≤ m.concentration s t x k
@@ -263,7 +268,7 @@ structure ElectroSmoothFields (m : ElectroModel g N) (a b : ℝ) : Prop where
   stretch_pos : ∀ t ∈ Icc a b, ∀ x ∈ g.membrane t, 0 < m.stretch t x
   stretch_measure : ∀ t ∈ Icc a b, g.surfaceMeasure t =
     Measure.map (g.position t) ((g.surfaceMeasure g.referenceTime).withDensity
-      (fun y => ENNReal.ofReal (m.stretch t (g.position t y))))
+      (fun y => ENNReal.ofReal (m.stretch t (g.position t y) / m.stretch g.referenceTime y)))
   entropy_integrable : ∀ s t, t ∈ Icc a b →
     IntegrableOn (fun x => m.entropy (m.concentration s t x)) (g.region s t)
   field_integrable : ∀ s t, t ∈ Icc a b →
@@ -296,7 +301,8 @@ potential `ψ` of the uncharged model.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
 its Energetic Structure" (2011), Eqs. (2.4)–(2.6), (2.13), (2.14), (2.16) and (3.1)–(3.3), (3.7),
-and the outer boundary conditions of Theorem 3.1, https://doi.org/10.48550/arXiv.1101.5193. -/
+and the outer boundary conditions of Theorem 3.1, https://doi.org/10.48550/arXiv.1101.5193. The
+source takes one diffusion coefficient per ion; here it may differ between the two sides. -/
 structure ElectroMembraneEquations (m : ElectroModel g N) (a b : ℝ) : Prop where
   nernst_planck : ∀ t ∈ Ioo a b, ∀ s x, x ∈ g.region s t → ∀ k,
     deriv (fun r => m.concentration s r x k) t +
@@ -334,14 +340,14 @@ structure ElectroMembraneEquations (m : ElectroModel g N) (a b : ℝ) : Prop whe
     inner ℝ (gradient (m.potential 1 t) x) (g.outerNormal x) = 0
   outer_noSlip : ∀ t ∈ Ioo a b, ∀ x ∈ frontier g.domain, m.velocity 1 t x = 0
 
-/-- The free energy law of the charged model on `[a, b]`: at every interior time
+/-- The proposition that, on `[a, b]`: at every interior time
 `d/dt (G_S + E_elas + E_elec) = -I_p - J_p - J_a`; the bulk and membrane passive dissipations are
-nonnegative on `[a, b]`; and if every active ion flux vanishes on the membrane, the total free
+nonnegative at every time; and, if every active ion flux vanishes on the membrane, the total free
 energy is nonincreasing on `[a, b]`, endpoints included.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
-its Energetic Structure" (2011), Theorem 3.1, Eq. (3.15) and the remark after it,
-https://doi.org/10.48550/arXiv.1101.5193. -/
+its Energetic Structure" (2011), Theorem 3.1 and Eq. (3.15), with the sign of `J_p` as noted after
+Eq. (2.21), https://doi.org/10.48550/arXiv.1101.5193. -/
 def ElectroModel.FreeEnergyLaw (m : ElectroModel g N) (a b : ℝ) : Prop :=
   (∀ t ∈ Ioo a b,
     HasDerivAt m.totalFreeEnergy
@@ -367,6 +373,13 @@ satisfying the equations of the charged model (`ElectroMembraneEquations`):
 The chemical potentials are electrochemical, `μₖ = ∂ω/∂cₖ + q zₖ φ`, in the ion fluxes and in
 `I_p`, `J_p` and `J_a`, while the water potential keeps its uncharged form. Diffusion coefficients
 may differ between the two regions, as in the uncharged framework.
+
+The source's smooth-solution assumptions are expressed (`SmoothGeometry`, `ElectroSmoothFields`)
+by regular level sets, a smooth material parametrization, smooth one-sided field extensions, an
+open entropy domain, nonnegative concentrations and diffusion coefficients, positive viscosity and
+thermal energy, a smooth capacitance law, a positive smooth stretch measured against a fixed rest
+configuration through the surface measures, integrable densities, and continuity of the total free
+energy at the time endpoints.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic Water Flow and
 its Energetic Structure" (2011), Section 3, Theorem 3.1, Eqs. (3.9)–(3.12) and (3.15),
