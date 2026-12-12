@@ -7,7 +7,6 @@ Given a rational resynchronizer $R$ such that $T_1\subseteq_o R(T_2)$, one can c
 ## Depends on
 
 - [Real-time one-way transducers and rational resynchronizers](real-time-one-way-transducers-and-rational-resynchronizers.md)
-- [Recursive functions are the Turing-computable functions](../../../../equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/turing-recursive-equiv.md)
 
 ## Proof depends on
 

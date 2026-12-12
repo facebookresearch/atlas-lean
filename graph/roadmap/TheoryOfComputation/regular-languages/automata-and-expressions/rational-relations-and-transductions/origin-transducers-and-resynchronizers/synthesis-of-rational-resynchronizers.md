@@ -6,7 +6,7 @@ For real-time one-way transducers $T_1,T_2$, no algorithm decides whether there 
 
 - [Real-time one-way transducers and rational resynchronizers](real-time-one-way-transducers-and-rational-resynchronizers.md)
 - [Origin semantics of transducers and bounded regular resynchronizers](origin-semantics-of-transducers-and-bounded-regu.md)
-- [Recursive functions are the Turing-computable functions](../../../../equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/turing-recursive-equiv.md)
+- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -16,7 +16,7 @@ For real-time one-way transducers $T_1,T_2$, no algorithm decides whether there 
 
 For functional one-way transducers, rational-resynchronizer synthesis is decidable and equivalent to classical containment (MFCS 2019, Theorem 4). The same is true for finite-valued one-way transducers (Corollary 7). For unrestricted one-way transducers, classical containment is undecidable while origin containment without resynchronization is decidable; synthesis lies between them (pp. 69:10–69:11).
 
-The published proof route goes through one-counter language-boundedness (Proposition 9 and Theorem 10). The paper identifies the latter as a result communicated by Piotr Hofman whose proof appears only in the extended version. The open source/model details of that route are recorded in the proof-dependency node above.
+The undecidability instances use empty final outputs: the published Proposition 9 gives the unary-output reduction, and the detailed construction in the extended version, Proposition 12, makes $T_1$ output one letter per consumed input symbol and uses only transition outputs for $T_2$. Thus both transducers produce the empty output on the empty input. This empty-input detail is taken from the unrefereed extended construction; it does not settle the blocked one-counter proof route.
 
 ## Sources
 
