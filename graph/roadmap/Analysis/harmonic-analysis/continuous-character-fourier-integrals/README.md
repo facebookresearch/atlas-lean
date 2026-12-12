@@ -8,3 +8,4 @@
 - [L¹ integral upper bound of a character Fourier value](norm-fourier-integral-le-integral-norm.md)
 - [Integrable domain unchanged by the inverse-character kernel](fourier-integral-convergent-iff.md)
 - [Additivity of character Fourier integrals on the integrable domain](fourier-integral-add.md)
+- [Reciprocal cell averages of lattice translates](reciprocal-cell-averages-of-lattice-translates/README.md)
