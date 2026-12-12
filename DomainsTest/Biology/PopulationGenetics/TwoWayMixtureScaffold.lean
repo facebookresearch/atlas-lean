@@ -50,11 +50,11 @@ example : Function.Injective (fun q : (ℝ × ℝ) × (ℝ × ℝ) =>
 -- This checks the statistic itself on the existing finite probability-space witness.
 open MathlibExtTest.Biology.PopulationGenetics.TreeFStatistics in
 example : f2 μ4 Ma.freq 3 0 = 3 / 128 := by
-  have hm := f2_eq_scaffoldRow Ma (fun _ : Unit => 0) () () () (Mx := 3)
+  have hm := f2_eq_scaffoldRow Ma (fun _ : Unit => 0) () () () () () (Mx := 3)
     (x := 0) (y := 1) (z := 2) (α := 1 / 2) (u := 0) (v := 0) (L := 0)
     (a := 0) (b := 0) (h := 0) (.middle 0) (by decide) (by decide) (by decide) Ma_weight
     (fun _ e => by fin_cases e <;> simp [Ma]) (fun _ e _ => by fin_cases e <;> simp [Ma])
     (by simp) (by simp) (by norm_num) (by rintro _ ⟨⟩; simp)
-    (by simp [ScaffoldSite.foot]) (by simp [ScaffoldSite.foot]) (by simp)
-  norm_num [Ma, T, ScaffoldSite.row, fitCoefficients, mixedDrift] at hm ⊢
-  exact hm.2
+    (by intro i j k l; simp) (by simp) (by simp) (by simp) (by simp) (by simp)
+    (by simp [ScaffoldSite.foot]) (by simp [ScaffoldSite.foot])
+  exact hm.2.trans (by norm_num [Ma, T, ScaffoldSite.row, fitCoefficients, mixedDrift])

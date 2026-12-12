@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.TreeFStatistics
+public import MathlibExt.Combinatorics.SimpleGraph.TreeSegmentDistance
 import MathlibExt.LinearAlgebra.AffineEvaluation
 
 /-!
@@ -120,7 +121,10 @@ the first two split lineages extended by `x,y` with weights `α,1-α`, then trav
 
 For `0 ≤ a ≤ u`, `0 ≤ b ≤ v`, `0 ≤ L`, the split points on the oriented path are at `-a,L+b`;
 the foot of `X` has coordinate `r = s.foot u v L` (a middle `t` lies in `[0,L]`). Assume the
-three scaffold path lengths are `h+|r+a|`, `h+|r-(L+b)|`, and `a+L+b` respectively. Then the
+scaffold path lengths satisfy the four-point condition. The outer endpoints `U,V` are distance
+`u+L+v` apart, their distances to `A` are `u-a,L+v+a`, to `B` are `u+L+b,v-b`, and to `X`
+are `h+(r+u),h+(L+v-r)`. These endpoint data determine the distances from the moving split
+points; no distance involving the mixture is an input. Then the
 squared drift is `α d(A,X) + (1-α) d(B,X) - α(1-α)d(A,B) + D`, and is also the explicit row
 plus `h`. Here `D = α² len(x) + (1-α)² len(y) + len(z)`. The algebra holds for every real `α`,
 including both endpoints of the proportion interval, without a positive-length assumption.
@@ -128,7 +132,7 @@ including both endpoints of the proportion interval, without a positive-length a
 Sources: Lipson et al. (2013), “Model Assumptions and f-Statistics”, “Two-Way Admixture Fitting”
 and Figure 2A, doi:10.1093/molbev/mst099; the symmetric path formula and rows are derived here. -/
 theorem f2_eq_scaffoldRow {Ω E P I : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [Fintype E] [DecidableEq E] (M : DriftModel μ E P) (pop : I → P) (A B X : I)
+    [Fintype E] [DecidableEq E] (M : DriftModel μ E P) (pop : I → P) (U V A B X : I)
     {Mx : P} {x y z : E} {α u v L a b h : ℝ} (s : ScaffoldSite)
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
     (hw : M.weight Mx = α • (M.weight (pop A) + Pi.single x 1) +
@@ -139,18 +143,38 @@ theorem f2_eq_scaffoldRow {Ω E P I : Type*} [MeasurableSpace Ω] {μ : Measure 
     (ht : ∀ t, s = .middle t → t ∈ Set.Icc 0 L) :
     let d := fun i j => ∑ e ∈ M.lineage (pop i) ∆ M.lineage (pop j), M.len e
     let D := mixedDrift α (M.len x) (M.len y) (M.len z)
-    d A X = h + |s.foot u v L + a| → d B X = h + |s.foot u v L - (L + b)| →
-    d A B = a + L + b →
+    MathlibExt.Biology.Phylogenetics.Buneman.FourPointCondition d →
+    d U V = u + L + v → d U A = u - a → d V A = L + v + a →
+    d U B = u + L + b → d V B = v - b →
+    d U X = h + (s.foot u v L + u) → d V X = h + (L + v - s.foot u v L) →
     f2 μ M.freq Mx (pop X) = α * d A X + (1 - α) * d B X - α * (1 - α) * d A B + D ∧
       f2 μ M.freq Mx (pop X) = h + s.row u v (fitCoefficients L α a b D) := by
-  intro d D hAX hBX hAB
+  intro d D hfour hUV hUA hVA hUB hVB hUX hVX
   let N : DriftModel μ E I := { M with weight := fun i => M.weight (pop i) }
   have hd (i j : I) : f2 μ M.freq (pop i) (pop j) = d i j :=
     N.f2_eq_sum_symmDiff hbinary i j
+  have hs (i j : I) : d i j = d j i := by rw [← hd, ← hd]; exact f2_comm _ _
+  have hdiag (i : I) : d i i = 0 := by rw [← hd, f2_self]
+  have seg {Y Z : I} {k t g : ℝ} (huY : d U Y = u + k) (hvY : d V Y = L + v - k)
+      (huZ : d U Z = g + (t + u)) (hvZ : d V Z = g + (L + v - t)) : d Y Z = g + |t - k| :=
+    hfour.dist_eq_height_add_abs_sub hs (hdiag Y) (l := -u) (r := L + v)
+      (by linarith only [hUV]) (by linarith only [huY]) hvY (by linarith only [huZ]) hvZ
+  have hA₁ : d U A = u + -a := by linarith only [hUA]
+  have hA₂ : d V A = L + v - -a := by linarith only [hVA]
+  have hB₁ : d U B = u + (L + b) := by linarith only [hUB]
+  have hB₂ : d V B = L + v - (L + b) := by linarith only [hVB]
+  have hAX := seg hA₁ hA₂ hUX hVX
+  have hBX := seg hB₁ hB₂ hUX hVX
+  have hAB := seg (Z := B) (t := L + b) (g := 0) hA₁ hA₂
+    (by linarith only [hUB]) (by linarith only [hVB])
+  rw [sub_neg_eq_add] at hAX hAB
+  rw [zero_add, abs_of_nonneg (show 0 ≤ L + b + a from add_nonneg (add_nonneg hL hb.1) ha.1)]
+    at hAB
+  have hAB' : d A B = a + L + b := by linarith only [hAB]
   have hm := f2_admixedBranch M hxy hxz hyz hw (hfree A) (hfree B) (hfree X)
   rw [hd A X, hd B X, hd A B] at hm
   refine ⟨hm, ?_⟩
-  rw [hm, hAX, hBX, hAB]
+  rw [hm, hAX, hBX, hAB']
   exact path_eq_row s ha hb hL ht
 
 /-- For any fixed split-edge lengths `u,v`, connecting length `L`, real mixture weight `α`
@@ -221,14 +245,17 @@ theorem scaffoldRows_injective_iff {I : Type*} (position : I → ℝ) :
       · exact ⟨0, fun i => (hi ⟨i⟩).elim⟩
     have he : (((0, 0), (1, -c)) : (ℝ × ℝ) × (ℝ × ℝ)) = ((0, 0), (0, 0)) := by
       apply hinj
-      apply Prod.ext rfl
-      funext i
-      simp [hc i]
+      refine Prod.ext ?_ ?_
+      · rfl
+      · funext i
+        simp [hc i]
     have := congrArg (fun q : (ℝ × ℝ) × (ℝ × ℝ) => q.2.1) he
     norm_num at this
   · rintro ⟨i, j, hij⟩ q q' h
-    refine Prod.ext (congrArg Prod.fst h) ?_
+    have h₁ := congrArg (fun w : (ℝ × ℝ) × (I → ℝ) => w.1) h
+    have h₂ := congrArg (fun w : (ℝ × ℝ) × (I → ℝ) => w.2) h
+    refine Prod.ext h₁ ?_
     apply (LinearEquiv.affineEvaluation (position i) (position j) hij).injective
-    exact Prod.ext (congrFun (congrArg Prod.snd h) i) (congrFun (congrArg Prod.snd h) j)
+    exact Prod.ext (congrFun h₂ i) (congrFun h₂ j)
 
 end MathlibExt.Biology.PopulationGenetics.TwoWayMixtureScaffold
