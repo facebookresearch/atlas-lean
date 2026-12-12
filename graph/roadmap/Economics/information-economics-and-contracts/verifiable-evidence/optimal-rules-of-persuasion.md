@@ -9,14 +9,6 @@ A speaker's type is a pair $x = (x_1, x_2) \in X = X_1 \times X_2$ of *aspects*,
 
 By part 1 the mistake vector of any mechanism is feasible for the linear program, and by part 2 the program's optimum is attained by a mechanism, so finding an optimal persuasion rule is a linear program whose constraints come from the L-principle: whenever the listener accepts a justified type, one of two unjustified types that each share one aspect with it can mimic it.
 
-## Depends on
-
-None: the statement introduces every object it uses.
-
-## Proof depends on
-
-None: the source proof uses only the model and its own computations.
-
 ## Sources
 
 - J. Glazer and A. Rubinstein, "On optimal rules of persuasion", *Econometrica* 72(6) (2004), 1715–1736, <https://doi.org/10.1111/j.1468-0262.2004.00551.x>: Section 2 (model and mechanisms), Proposition 0 with its proof, Section 5 (the program $P(X, A, p)$), Proposition 1 with its proof. Read in the published version.

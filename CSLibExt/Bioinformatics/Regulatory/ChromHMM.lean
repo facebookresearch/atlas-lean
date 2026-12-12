@@ -59,7 +59,7 @@ open Cslib.MachineLearning.Sequence
 open Cslib.MachineLearning.Sequence.BaumWelch (ValidHMM emitCount initCount transCount post pEmit
   pInit pTrans)
 open Cslib.MachineLearning.LatentVariable.ExpectationMaximization
-open Cslib.MachineLearning.LatentVariable.BernoulliMixture (bernPMF bernPMF_pos
+open Cslib.MachineLearning.LatentVariable.BernoulliMixture (bernPMF bernPMF_pos log_bernPMF
   sum_mul_log_le_sum_mul_log_div)
 
 variable {d : ℕ}
@@ -93,18 +93,7 @@ theorem sum_mul_log_bernPMF (c : (Fin d → Bool) → ℝ) {p : Fin d → ℝ} (
     ∑ o, c o * log (bernPMF p o) =
       ∑ j, (onesCount c j * log (p j) + zerosCount c j * log (1 - p j)) := by
   classical
-  have hlog (o : Fin d → Bool) :
-      log (bernPMF p o) = ∑ j, if o j then log (p j) else log (1 - p j) := by
-    unfold bernPMF
-    rw [Real.log_prod]
-    · apply Finset.sum_congr rfl
-      intro j _
-      cases o j <;> rfl
-    · intro j _
-      cases o j
-      · exact (sub_pos.mpr (hp1 j)).ne'
-      · exact (hp0 j).ne'
-  simp_rw [hlog, Finset.mul_sum]
+  simp_rw [log_bernPMF hp0 hp1, Finset.mul_sum]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro j _
@@ -119,27 +108,11 @@ private theorem bernoulli_log_le {a b q : ℝ} (ha : 0 < a) (hb : 0 < b)
     a * log q + b * log (1 - q) ≤
       a * log (a / (a + b)) + b * log (b / (a + b)) := by
   have hab : 0 < a + b := add_pos ha hb
-  have hr : 0 < a / (a + b) := div_pos ha hab
-  have hs : 0 < b / (a + b) := div_pos hb hab
-  have hq : 0 < 1 - q := sub_pos.mpr hq1
-  have hleft : a * (log q - log (a / (a + b))) ≤ q * (a + b) - a := by
-    rw [← Real.log_div hq0.ne' hr.ne']
-    calc
-      a * log (q / (a / (a + b))) ≤ a * (q / (a / (a + b)) - 1) :=
-        mul_le_mul_of_nonneg_left
-          (Real.log_le_sub_one_of_pos (div_pos hq0 hr)) ha.le
-      _ = q * (a + b) - a := by
-        field_simp [ha.ne', hb.ne', hab.ne']
-  have hright : b * (log (1 - q) - log (b / (a + b))) ≤
-      (1 - q) * (a + b) - b := by
-    rw [← Real.log_div hq.ne' hs.ne']
-    calc
-      b * log ((1 - q) / (b / (a + b))) ≤ b * ((1 - q) / (b / (a + b)) - 1) :=
-        mul_le_mul_of_nonneg_left
-          (Real.log_le_sub_one_of_pos (div_pos hq hs)) hb.le
-      _ = (1 - q) * (a + b) - b := by
-        field_simp [ha.ne', hb.ne', hab.ne']
-  linarith
+  have h := sum_mul_log_le_sum_mul_log_div (Z := Bool)
+    (c := fun o => if o then a else b) (w := fun o => if o then q else 1 - q)
+    (fun o => by cases o <;> simp [ha.le, hb.le]) (by simpa using hab)
+    (fun o => by cases o <;> simp [hq0, hq1]) (by simp)
+  simpa [add_comm b a] using h
 
 /-- **The factored update maximizes the expected log-likelihood** over all products of
 Bernoulli distributions with parameters in `(0, 1)`, for nonnegative weights `c` in which every

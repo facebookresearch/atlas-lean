@@ -179,6 +179,57 @@ def IsRCyclePerm (r n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=
 instance (r n : ℕ) : DecidablePred (IsRCyclePerm r n) :=
   fun σ => by unfold IsRCyclePerm; infer_instance
 
+section
+
+open Equiv Equiv.Perm
+
+-- Working with the orbit rather than the support also accounts for fixed points.
+private noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Perm α) (x : α) :
+    Finset α := by
+  classical
+  exact Finset.univ.filter (p.SameCycle x)
+
+private theorem mem_orbitFinset {α : Type*} [Fintype α] {p : Perm α} {x y : α} :
+    y ∈ orbitFinset p x ↔ p.SameCycle x y := by
+  classical
+  simp [orbitFinset]
+
+private theorem orbitFinset_eq_singleton {α : Type*} [Fintype α]
+    {p : Perm α} {x : α} (hx : p x = x) : orbitFinset p x = {x} := by
+  ext y
+  rw [mem_orbitFinset, Finset.mem_singleton]
+  exact ⟨fun h => (h.eq_of_left hx).symm, fun h => h.symm.sameCycle p⟩
+
+private theorem orbitFinset_eq_support {α : Type*} [Fintype α] [DecidableEq α]
+    {p : Perm α} {x : α} (hx : p x ≠ x) : orbitFinset p x = (p.cycleOf x).support := by
+  ext y
+  rw [mem_orbitFinset, mem_support_cycleOf_iff]
+  exact ⟨fun h => ⟨h, mem_support.mpr hx⟩, And.left⟩
+
+/-- For a permutation `σ` of a finite type with decidable equality and any predicate `P` on natural
+numbers, `P` holds for every cycle length in `σ.cycleType` if and only if it holds for the orbit
+size of every point that `σ` moves. -/
+private theorem forall_cycleType_iff_forall_orbit_card {α : Type*} [Fintype α] [DecidableEq α]
+    (P : ℕ → Prop) (σ : Perm α) :
+    (∀ k ∈ σ.cycleType, P k) ↔ ∀ x, σ x ≠ x → P (orbitFinset σ x).card := by
+  constructor
+  · intro h x hx
+    rw [orbitFinset_eq_support hx]
+    apply h
+    rw [cycleType_def, Multiset.mem_map]
+    exact ⟨σ.cycleOf x, Finset.mem_val.mpr
+      (cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)), rfl⟩
+  · intro h k hk
+    rw [cycleType_def, Multiset.mem_map] at hk
+    obtain ⟨c, hc, rfl⟩ := hk
+    have hc' : c ∈ σ.cycleFactorsFinset := Finset.mem_val.mp hc
+    obtain ⟨x, hx⟩ := (mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
+    have hσ : σ x ≠ x := mem_support.mp (mem_cycleFactorsFinset_support_le hc' hx)
+    simpa only [Function.comp_apply, cycle_is_cycleOf hx hc', ← orbitFinset_eq_support hσ]
+      using h x hσ
+
+end
+
 /-- **Cycle-type characterization of $r$-cycle permutations.** A permutation $\sigma$ of
 $\{0, 1, \dots, n-1\}$ has all its cycles, fixed points counted as cycles of length one, of length
 exactly $r$ if and only if every fixed point of $\sigma$ forces $r = 1$ and every cycle of $\sigma$
@@ -189,42 +240,14 @@ Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 2
 (2025), Article 25.5.7, Theorems 20-23 (cycle lengths of `(r)`-cycle permutations). -/
 theorem isRCyclePerm_iff {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
     IsRCyclePerm r n σ ↔ (∀ i, σ i = i → r = 1) ∧ ∀ k ∈ σ.cycleType, k = r := by
-  have key : ∀ i, σ i ≠ i →
-      Finset.univ.filter (σ.SameCycle i) = (σ.cycleOf i).support := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [Equiv.Perm.mem_support_cycleOf_iff]
-    exact ⟨fun h => ⟨h, Equiv.Perm.mem_support.mpr hi⟩, fun h => h.1⟩
-  have fixed : ∀ i, σ i = i → Finset.univ.filter (σ.SameCycle i) = {i} := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro h
-      exact (h.eq_of_left hi).symm
-    · rintro rfl
-      exact Equiv.Perm.SameCycle.refl σ j
-  constructor
-  · intro h
-    refine ⟨fun i hi => by rw [← h i, fixed i hi, Finset.card_singleton], fun k hk => ?_⟩
-    rw [Equiv.Perm.cycleType_def, Multiset.mem_map] at hk
-    obtain ⟨c, hc, rfl⟩ := hk
-    have hc' : c ∈ σ.cycleFactorsFinset := Finset.mem_val.mp hc
-    obtain ⟨a, ha⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
-    have hca : c = σ.cycleOf a := Equiv.Perm.cycle_is_cycleOf ha hc'
-    have hσa : σ a ≠ a :=
-      Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' ha)
-    simp only [Function.comp_apply]
-    rw [hca, ← key a hσa, h a]
-  · rintro ⟨h1, h2⟩ i
-    by_cases hi : σ i = i
-    · rw [fixed i hi, Finset.card_singleton, h1 i hi]
-    · rw [key i hi]
-      apply h2
-      rw [Equiv.Perm.cycleType_def, Multiset.mem_map]
-      exact ⟨σ.cycleOf i, Finset.mem_val.mpr
-        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hi)), rfl⟩
+  have h : IsRCyclePerm r n σ ↔ ∀ i, (orbitFinset σ i).card = r := by
+    unfold IsRCyclePerm orbitFinset
+    congr!
+  rw [h, forall_cycleType_iff_forall_orbit_card (· = r), ← forall_and]
+  refine forall_congr' fun i => ?_
+  by_cases hi : σ i = i
+  · simp [hi, orbitFinset_eq_singleton hi, eq_comm]
+  · simp [hi]
 
 /-- **$r$-cycle Stirling Eulerian numbers.** For natural numbers $r$, $n$ and $m$, the number
 $A^{(r)}_{n,m}$ is the number of permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose
@@ -314,17 +337,6 @@ section
 
 open Equiv Equiv.Perm
 
--- Working with the orbit rather than the support also accounts for fixed points.
-private noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Perm α) (x : α) :
-    Finset α := by
-  classical
-  exact Finset.univ.filter (p.SameCycle x)
-
-private theorem mem_orbitFinset {α : Type*} [Fintype α] {p : Perm α} {x y : α} :
-    y ∈ orbitFinset p x ↔ p.SameCycle x y := by
-  classical
-  simp [orbitFinset]
-
 private theorem orbitFinset_map {α β : Type*} [Fintype α] [Fintype β]
     (e : α ↪ β) (p : Perm α) (q : Perm β) (he : ∀ x, e (p x) = q (e x)) (x : α) :
     (orbitFinset p x).map e = orbitFinset q (e x) := by
@@ -342,39 +354,15 @@ private theorem orbitFinset_map {α β : Type*} [Fintype α] [Fintype β]
     obtain ⟨k, hk⟩ := hy.exists_nat_pow_eq
     exact ⟨(p ^ k) x, ⟨(k : ℤ), by rw [zpow_natCast]⟩, (hpow k x).trans hk⟩
 
-private theorem orbitFinset_eq_singleton {α : Type*} [Fintype α]
-    {p : Perm α} {x : α} (hx : p x = x) : orbitFinset p x = {x} := by
-  ext y
-  rw [mem_orbitFinset, Finset.mem_singleton]
-  exact ⟨fun h => (h.eq_of_left hx).symm, fun h => h.symm.sameCycle p⟩
-
-private theorem orbitFinset_eq_support {α : Type*} [Fintype α] [DecidableEq α]
-    {p : Perm α} {x : α} (hx : p x ≠ x) : orbitFinset p x = (p.cycleOf x).support := by
-  ext y
-  rw [mem_orbitFinset, mem_support_cycleOf_iff]
-  exact ⟨fun h => ⟨h, mem_support.mpr hx⟩, And.left⟩
-
 private theorem associated_iff_orbitFinset (r n : ℕ) (p : Perm (Fin n)) :
     IsRAssociatedCyclePerm r n p ↔ ∀ x, r < (orbitFinset p x).card := by
-  constructor
-  · intro h x
-    by_cases hx : p x = x
-    · simpa [orbitFinset_eq_singleton hx] using h.1 x hx
-    · rw [orbitFinset_eq_support hx]
-      apply h.2
-      rw [Multiset.mem_toFinset, cycleType_def, Multiset.mem_map]
-      exact ⟨p.cycleOf x, Finset.mem_val.mpr
-        (cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)), rfl⟩
-  · intro h
-    refine ⟨fun x hx => ?_, fun k hk => ?_⟩
-    · simpa [orbitFinset_eq_singleton hx] using h x
-    · rw [Multiset.mem_toFinset, cycleType_def, Multiset.mem_map] at hk
-      obtain ⟨c, hc, rfl⟩ := hk
-      have hc' : c ∈ p.cycleFactorsFinset := Finset.mem_val.mp hc
-      obtain ⟨x, hx⟩ := (mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
-      have hp : p x ≠ x := mem_support.mp (mem_cycleFactorsFinset_support_le hc' hx)
-      simpa only [Function.comp_apply, cycle_is_cycleOf hx hc', ← orbitFinset_eq_support hp]
-        using h x
+  rw [IsRAssociatedCyclePerm]
+  simp only [Multiset.mem_toFinset]
+  rw [forall_cycleType_iff_forall_orbit_card (r < ·), ← forall_and]
+  refine forall_congr' fun x => ?_
+  by_cases hx : p x = x
+  · simp [hx, orbitFinset_eq_singleton hx]
+  · simp [hx]
 
 private theorem circular_excedance_pos {n : ℕ} (hn : 2 ≤ n) (p : Perm (Fin n))
     (hp : ∀ x y, p.SameCycle x y) : 0 < excedanceCount n p := by

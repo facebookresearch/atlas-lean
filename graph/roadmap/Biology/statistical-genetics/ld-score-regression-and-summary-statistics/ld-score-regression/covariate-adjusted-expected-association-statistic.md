@@ -8,7 +8,7 @@ where $a$ captures population structure and other confounding.
 
 ## Depends on
 
-- [Covariate-adjusted LD score regression (cov-LDSC)](covariate-adjusted-ld-score-regression.md)
+- [Covariate-adjusted in-sample LD scores (cov-LDSC)](covariate-adjusted-ld-score-regression.md)
 
 ## Expansion
 

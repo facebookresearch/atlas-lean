@@ -28,19 +28,7 @@ appendix of Gaudron and Rémond. There it is
 2 i \pi\, {}^t n q\bigr)$ of a period matrix $\tau_\sigma$ of $(A_\sigma, L_\sigma)$ in Siegel's
 fundamental domain, $y_\sigma = \operatorname{Im} \tau_\sigma$, as $-\frac{1}{2}\bigl(h(A) +
 \frac{g}{2} \log (2\pi)\bigr) \le \frac{1}{[K : \mathbb{Q}]} \sum_\sigma \int_{(\mathbb{R}^g /
-\mathbb{Z}^g)^2} \log \lvert F_\sigma(\tau_\sigma p + q) \rvert \, dp \, dq$. The two forms agree:
-in the coordinates $z = \tau_\sigma p + q$ the Haar probability measure of $A_\sigma(\mathbb{C})$
-is $dp \, dq$; Autissier's metric of the cube on the theta section (p. 5), $\lVert s \rVert(z) =
-\det(y_\sigma)^{1/4} \exp\bigl(-\pi\, {}^t(\operatorname{Im} z)\, y_\sigma^{-1}
-(\operatorname{Im} z)\bigr) \lvert \theta_{\tau_\sigma}(z) \rvert$, satisfies $\lvert F_\sigma
-\rvert = 2^{g/4} \lVert s \rVert$; $I$ does not change when the metric is multiplied by a
-constant; and $\int \lvert F_\sigma \rvert^2 \, dp \, dq = 1$ (Gaudron and Rémond, Lemme 8.2 (1),
-pp. 34–35). Hence $I(A_\sigma; L_\sigma) = -\int \log \lvert F_\sigma \rvert \, dp \, dq$, and
-Théorème 8.1 is the bound above. The Lean library proves the relation between the two norms as
-`Siegel.thetaNorm_sq_eq_two_rpow_mul_norm_sq_normalizedTheta`, the normalization as
-`Siegel.integral_norm_sq_normalizedTheta`, and the rest of Lemme 8.2 as
-`Siegel.normalizedTheta_properties_of_mem_fundamentalDomain`; this step gets dependency links once
-the pages of these declarations are written.
+\mathbb{Z}^g)^2} \log \lvert F_\sigma(\tau_\sigma p + q) \rvert \, dp \, dq$.
 
 The bound depends only on the complex fibres through $I$, and Gaudron and Rémond deduce from
 Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-bound.md) $h(A) \ge
@@ -59,6 +47,9 @@ Théorème 8.1 [Bost's lower bound](../../stable-faltings-height/bost-lower-boun
 - [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
 - [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
   for the period matrix $\tau_\sigma$ in Siegel's fundamental domain
+- [The square of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/theta-norm-sq-eq-two-rpow-mul-norm-sq-no.md)
+- [The $L^2$ normalization of $F_\tau$](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-norm-sq-normalized-theta.md)
+- [Properties of the normalized theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/normalized-theta-properties-of-mem-funda.md)
 
 ## Sources
 
