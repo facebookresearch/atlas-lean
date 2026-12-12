@@ -34,7 +34,7 @@ variable {T : ButcherTableau s} {f : ℝ → E → E} {t h : ℝ} {y z : E}
 This map need not be injective on arbitrary tuples.
 
 Source: Kressner, <https://epfl.ch/labs/anchp/wp-content/uploads/2018/05/part2-1.pdf>,
-§3.2, Definition 3.7 and (3.11). -/
+§3.2, p. 35, the reconstruction display immediately before (3.10). -/
 def statesOfDerivatives (T : ButcherTableau s) (y : E) (h : ℝ) (k : Fin s → E) : Fin s → E :=
   fun i => y + h • ∑ j, T.a i j • k j
 
@@ -77,7 +77,7 @@ vector-field derivatives.
 Derived here by assembling the row equations into a function equality.
 
 Source: Kressner, <https://epfl.ch/labs/anchp/wp-content/uploads/2018/05/part2-1.pdf>,
-§3.2, (3.11) and the discussion before Theorem 3.8. -/
+§3.2, p. 35, the reconstruction display before (3.10) and the fixed-point equation (3.10). -/
 theorem IsStageSolution.statesOfDerivatives_eq {g : Fin s → E}
     (hg : T.IsStageSolution f t y h g) :
     T.statesOfDerivatives y h (T.derivativesOfStates f t h g) = g :=
@@ -89,7 +89,8 @@ reconstructed stages.
 Derived here by reading the derivative fixed-point equation pointwise.
 
 Source: Kressner, <https://epfl.ch/labs/anchp/wp-content/uploads/2018/05/part2-1.pdf>,
-§3.2, Definition 3.7 and (3.11). -/
+§3.2, Definition 3.7, the reconstruction display before (3.10) on p. 35,
+and the relation `kᵢ = f(t₀ + cᵢ h, gᵢ)` on p. 36. -/
 theorem IsDerivativeSolution.derivativesOfStates_eq {k : Fin s → E}
     (hk : T.IsDerivativeSolution f t y h k) :
     T.derivativesOfStates f t h (T.statesOfDerivatives y h k) = k :=
@@ -100,7 +101,8 @@ theorem IsDerivativeSolution.derivativesOfStates_eq {k : Fin s → E}
 Derived here using reconstruction of the stage states.
 
 Source: Kressner, <https://epfl.ch/labs/anchp/wp-content/uploads/2018/05/part2-1.pdf>,
-§3.2, Definition 3.7 and (3.11). -/
+§3.2, Definition 3.7, the reconstruction display and (3.10) on p. 35,
+and the stage-derivative equivalence on p. 36. -/
 theorem IsStageSolution.isDerivativeSolution {g : Fin s → E} (hg : T.IsStageSolution f t y h g) :
     T.IsDerivativeSolution f t y h (T.derivativesOfStates f t h g) := by
   intro i
@@ -112,7 +114,8 @@ stage-state equations, without any restriction on the step size.
 Derived here using the derivative fixed-point equation.
 
 Source: Kressner, <https://epfl.ch/labs/anchp/wp-content/uploads/2018/05/part2-1.pdf>,
-§3.2, Definition 3.7 and (3.11). -/
+§3.2, Definition 3.7, the reconstruction display and (3.10) on p. 35,
+and the stage-derivative equivalence on p. 36. -/
 theorem IsDerivativeSolution.isStageSolution {k : Fin s → E}
     (hk : T.IsDerivativeSolution f t y h k) :
     T.IsStageSolution f t y h (T.statesOfDerivatives y h k) := by
