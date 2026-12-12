@@ -4,6 +4,8 @@ Lower bounds for MCSP and MKTP against AC0[p] circuits, De Morgan formulas, one-
 
 ## Branching programs for MKTP
 
+The retired roadmap page explains the repeated-block encoding as follows. If two equal blocks occur at positions $i$ and $j$, omit block $j$ and keep all the surviving blocks in their original order. Record both original positions: $i$ identifies the surviving block to copy, and $j$ says where to reinsert the copy. For an $n$-bit string, the two positions together take $O(\log n)$ bits.
+
 - [Labeled-edge size of a branching program](branching-program-labeled-edge-size.md)
 - [Number of subfunctions on a block](block-subfunction-count.md)
 - [Nečiporuk’s subfunction bound for deterministic programs](neciporuk-deterministic-subfunction-bound.md)

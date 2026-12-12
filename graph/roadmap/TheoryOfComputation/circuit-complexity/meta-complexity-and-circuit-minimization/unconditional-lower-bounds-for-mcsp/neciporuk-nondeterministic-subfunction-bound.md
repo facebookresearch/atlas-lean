@@ -1,6 +1,6 @@
 # Nečiporuk’s subfunction bound for nondeterministic and parity programs
 
-Partition the inputs of a Boolean function $f:\{0,1\}^n\to\{0,1\}$ into $m$ disjoint blocks $V_i$ of equal size. Let $c_i(f)$ count the distinct functions on $V_i$ obtained by fixing every other bit. In the range $c_i(f)\ge4$ for each $i$, every nondeterministic or parity branching program computing $f$ has at least
+This is the large-count specialization of Cheraghchi, Hirahara, Myrisiotis and Yoshida’s Theorem 25 used for MKTP. Partition the inputs of a Boolean function $f:\{0,1\}^n\to\{0,1\}$ into $m$ disjoint blocks $V_i$ of equal size. Let $c_i(f)$ count the distinct functions on $V_i$ obtained by fixing every other bit. Suppose $c_i(f)\ge4$ for every $i$. Then every nondeterministic or parity branching program computing $f$ has at least
 
 $$
 \Omega\!\left(\sum_{i=1}^m\sqrt{\log c_i(f)}\right)
