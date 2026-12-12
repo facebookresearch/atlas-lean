@@ -15,14 +15,12 @@ and its mean sojourn time is $E[S_i] = E[W_i] + E[B_i]$. For $i = 1$ the formula
 
 ## Proof depends on
 
+- [Stationary regime of the non-preemptive priority queue](../non-preemptive-priority-queue/stationary-regime-of-non-preemptive-priorities.md): total load below one gives a stationary version of the multiclass queue.
 - [Poisson arrivals see time averages](../poisson-arrivals-see-time-averages.md): for each class, an arriving customer finds a class-$j$ customer in service with probability $\rho_j$ and then waits for its residual service time.
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
-
-- existence of the stationary regime of the multiclass queue when $\sigma_r < 1$;
-- the mean of the higher-priority work arriving during a waiting time, as in the derivation of equation (9.2) of the source.
+The remaining prerequisite is the mean of the higher-priority work arriving during a waiting time, as in the derivation of equation (9.2) of the source.
 
 ## Sources
 
