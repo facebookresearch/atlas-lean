@@ -34,13 +34,11 @@ $$
 
 Peak warming does not depend on the slope $\varphi$ of the marginal abatement cost curve: it rises one for one with the marginal cost $\phi$ of eliminating the last unit of emissions, and falls one for one with $\zeta$ and with $\gamma$. When $\varepsilon$ is large relative to $\rho - n$, the delay factor $(\rho - n + \varepsilon)/\varepsilon$ is close to $1$. The source calls $T^\ast$ optimal peak warming. Which solutions of the reduced equation converge to $S^\ast$ is treated on [solutions of the cumulative-emissions equation](solutions-of-the-cumulative-emissions-equation-and-the-stable-transition.md): with $\tilde g = g$ and $\vartheta = 0$, the bounded solutions converge to $S^\ast$. Optimality of that path is not claimed here.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The cumulative-emissions climate–economy model and its first-order conditions](cumulative-emissions-model-and-hamiltonian-first-order-conditions.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
