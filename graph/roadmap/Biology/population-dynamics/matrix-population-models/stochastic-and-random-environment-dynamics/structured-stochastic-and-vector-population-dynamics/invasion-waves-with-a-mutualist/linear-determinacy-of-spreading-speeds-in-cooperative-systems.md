@@ -1,35 +1,56 @@
 # Linear determinacy of spreading speeds in cooperative reaction–diffusion systems
 
-Let $f : \mathbb{R}^n \to \mathbb{R}^n$ be smooth with $f(0) = 0$ and $f(\beta) = 0$ for some $\beta \gg 0$, with no equilibrium $\nu \gg 0$ strictly between $0$ and $\beta$, and suppose $f$ is cooperative (nonnegative off-diagonal partial derivatives) on $\mathcal{V}_\beta = \{p : 0 \le p \le \beta\}$. Let $D$ be a positive diagonal matrix and consider $\dot p = f(p) + D p_{xx}$ on $\mathbb{R}$. For solutions with initial data $p(0,\cdot)$ with values in $\mathcal{V}_\beta$, compact support, and strictly positive on a sufficiently long interval, the **slowest spreading speed** $c^*$ is characterized by: for every $\varepsilon > 0$,
+For a cooperative reaction–diffusion system with a single invader, the spreading speeds of compactly supported invasions are bounded below by the speeds of the linearization at $0$. Under two further conditions they are equal to the linear speed of the invader.
 
-$$\lim_{t\to\infty}\ \sup_{|x| \le (c^*-\varepsilon)t}\big(\beta - p(t,x)\big) = 0 \quad\text{and, for some } i,\quad \lim_{t\to\infty}\ \sup_{|x| \ge (c^*+\varepsilon)t} p_i(t,x) = 0,$$
+**Setting.** Let $n \ge 1$ species interact through smooth ($C^\infty$) kinetics $f : \mathbb{R}^n \to \mathbb{R}^n$ with $f(0) = 0$ and $f(\beta) = 0$ for some [strongly positive](strongly-positive.md) $\beta \gg 0$. Assume:
+- no other strongly positive equilibrium $\nu \le \beta$ exists, that is, $f(\nu) \ne 0$ for $\nu \gg 0$ with $\nu \le \beta$ and $\nu \ne \beta$;
+- $f$ is cooperative on $\mathcal{V}_\beta = \{p : 0 \le p \le \beta\}$: its off-diagonal partial derivatives are nonnegative there.
 
-and the **fastest spreading speed** $c^*_f$ by: for every $\varepsilon > 0$,
+Let $D = \mathrm{diag}(d)$ with $d \gg 0$, and let $J = f'(0)$. The [mode matrix](mode-matrix.md) is $J + \mu^2 D$. The *Frobenius data* are a nonempty ordered partition of the species into blocks $1, \dots, k$ with the following properties:
+- $J$ is block lower-triangular;
+- each diagonal block is irreducible after a diagonal shift;
+- $\gamma_b(\mu)$, for every $\mu \ge 0$, is an eigenvalue of block $b$ of the mode matrix with a strictly positive eigenvector ([Frobenius data](is-frobenius-data.md)).
 
-$$\lim_{t\to\infty}\ \sup_{|x| \ge (c^*_f+\varepsilon)t} p(t,x) = 0 \quad\text{and, for some } i,\quad \limsup_{t\to\infty}\ \inf_{|x| \le (c^*_f-\varepsilon)t} p_i(t,x) > 0$$
+The [linear speed](linear-speed.md) of block $b$ is $c_b = \inf_{\mu > 0} \gamma_b(\mu)/\mu$, in the extended reals, and $c_f = \max_b c_b$ is the [fastest linear speed](fastest-linear-speed.md).
 
-(the source's (5)–(6)); $c^* \le c^*_f$. Put $f'(0) + \mu^2 D$ in Frobenius (block lower-triangular) form with diagonal-block principal eigenvalues $\gamma_i(\mu)$ and eigenvectors $\zeta_i(\mu)$, and define the linear speeds $c_i = \inf_{\mu > 0} \gamma_i(\mu)/\mu$, $c_f = \max_i c_i$.
+A [solution](is-solution-2.md) of $p_t = f(p) + D p_{xx}$ on $\mathbb{R}$ is a bounded classical solution for $t \ge 0$:
+- it is continuous up to $t = 0$ with values in $\mathcal{V}_\beta$;
+- for $t > 0$ it is twice differentiable in $x$, with continuous derivatives, and differentiable in $t$, where the equation holds.
 
-**Theorem.** Assume
+For a strongly positive seed $\eta \le \beta$ and a length $L$, [admissible initial data](is-admissible-initial-data.md) are compactly supported, take values in $\mathcal{V}_\beta$, and are at least $\eta$ on some interval of length $L$.
 
-- (I) $\gamma_1(0) > 0$, $\gamma_i(0) < \gamma_1(0)$ for $i > 1$, and $\zeta_1(0) \gg 0$.
+The [slowest spreading speed](is-slowest-spreading-speed.md) $c^*$ of a solution $p$ is defined by two conditions, for every $\varepsilon > 0$:
+- $\sup_{|x| \le (c^*-\varepsilon)t}(\beta_i - p_i(t,x)) \to 0$ for every $i$;
+- $\sup_{|x| \ge (c^*+\varepsilon)t} p_i(t,x) \to 0$ for some $i$.
 
-The page assumes a single invader: at $\mu = 0$ the principal eigenvalue of the first diagonal block exceeds those of all the others.
+The [fastest spreading speed](is-fastest-spreading-speed.md) $c^*_f$ is defined by two conditions, for every $\varepsilon > 0$:
+- $\sup_{|x| \ge (c^*_f+\varepsilon)t} p_i(t,x) \to 0$ for every $i$;
+- $\limsup_{t\to\infty} \inf_{|x| \le (c^*_f-\varepsilon)t} p_i(t,x) > 0$ for some $i$.
 
-Then $c^*$ and $c^*_f$ exist and $c^* \ge c_1$, $c^*_f \ge c_f$. If in addition
+The suprema are real suprema, $0$ on an empty set; the infima are extended-real infima, $+\infty$ on an empty set.
 
-- (II) $\gamma_1(\bar\mu) > \gamma_i(\bar\mu)$ for $i > 1$, where $\bar\mu$ attains $\inf_{\mu>0} \mu^{-1}\gamma_1(\mu)$, and
-- (III) $f(\rho\, \zeta_1(\bar\mu)) \le \rho\, f'(0)\, \zeta_1(\bar\mu)$ for all $\rho > 0$,
+**Theorem** (Weinberger, Lewis and Li; Hrynkiv and Koshkin's Theorem 1). Assume:
 
-then the system has a single spreading speed and is **linearly determinate**:
+- (I) $\gamma_1(0) > 0$, $\gamma_b(0) < \gamma_1(0)$ for every block $b > 1$, and $J\zeta_0 = \gamma_1(0)\zeta_0$ for some $\zeta_0 \gg 0$.
+
+Then there are reals $c^* \le c^*_f$ with $c_1 \le c^*$ and $c_f \le c^*_f$ with the following property. For every strongly positive seed $\eta \le \beta$ there is $L > 0$ such that every solution with admissible initial data for $\eta$ and $L$ has slowest spreading speed $c^*$ and fastest spreading speed $c^*_f$. Assume further:
+
+- (II) the infimum $c_1 = \gamma_1(\bar\mu)/\bar\mu$ is attained at some $\bar\mu > 0$, with $\gamma_b(\bar\mu) < \gamma_1(\bar\mu)$ for every $b > 1$;
+- (III) $f(\rho\zeta) \le \rho\, J\zeta$ for all $\rho > 0$, where $\zeta \gg 0$ satisfies $(J + \bar\mu^2 D)\zeta = \gamma_1(\bar\mu)\zeta$.
+
+Then the system is **linearly determinate**:
 
 $$
-c^*_f = c^* = c_f = c_1 = \inf_{\mu > 0} \frac{\gamma_1(\mu)}{\mu}.
+c^*_f = c^* = c_f = c_1 = \frac{\gamma_1(\bar\mu)}{\bar\mu}.
 $$
 
 ## Remarks
 
-**The source's version.** Hrynkiv and Koshkin state the first condition as "I) $\gamma_{1}(0)>0$ and has a strictly positive eigenvector $\zeta_{1}(0)\gg 0$" (Section 1, Theorem 1), with $\zeta_{i}(\mu)$ "the corresponding eigenvector of the entire matrix $C_{\mu}$ (it may not have all positive entries in general)" (Section 1). The source states (I) without the separation $\gamma_i(0) < \gamma_1(0)$ for $i > 1$. It reads the three conditions so: "Our first assumption then means that there is a single invader and at zero initial density its density grows. Second assumption requires the minimal block speed of the invader to dominate the minimal block speeds of all other species. Finally, III) roughly means that the growth rates decrease with population density (no Allee effect), at least along the direction of the invader's eigenvector." (Section 1, after Theorem 1, p. 5); it says that the theorem "follows from the results of [8, 13]" (Section 1), and it refers to "a basic condition of [13] on the absence of multiple invaders" (Section 2). Its reference [13], Weinberger, Lewis and Li, assume for reaction–diffusion systems that the Jacobian matrix at $0$ is in Frobenius form and that "The principal eigenvalue $\gamma_1(0)$ of its upper left diagonal block is positive and strictly larger than the principal eigenvalues $\gamma_\sigma(0)$ of its other diagonal blocks, and there is at least one nonzero entry to the left of each diagonal block other than the first one." (Section 4, Hypotheses 4.1, v, p. 205).
+The source's claims beyond the statement above.
+
+- Hrynkiv and Koshkin's first condition: "I) $\gamma_{1}(0)>0$ and has a strictly positive eigenvector $\zeta_{1}(0)\gg 0$" (Section 1, Theorem 1), with $\zeta_{i}(\mu)$ "the corresponding eigenvector of the entire matrix $C_{\mu}$ (it may not have all positive entries in general)" (Section 1).
+- Their reading of the conditions: "Our first assumption then means that there is a single invader and at zero initial density its density grows. Second assumption requires the minimal block speed of the invader to dominate the minimal block speeds of all other species. Finally, III) roughly means that the growth rates decrease with population density (no Allee effect), at least along the direction of the invader's eigenvector." (Section 1, after Theorem 1, p. 5). They say that the theorem "follows from the results of [8, 13]" (Section 1), and they refer to "a basic condition of [13] on the absence of multiple invaders" (Section 2).
+- Their reference [13], Weinberger, Lewis and Li, assume for reaction–diffusion systems that the Jacobian matrix at $0$ is in Frobenius form and that "The principal eigenvalue $\gamma_1(0)$ of its upper left diagonal block is positive and strictly larger than the principal eigenvalues $\gamma_\sigma(0)$ of its other diagonal blocks, and there is at least one nonzero entry to the left of each diagonal block other than the first one." (Section 4, Hypotheses 4.1, v, p. 205).
 
 ## Sources
 
